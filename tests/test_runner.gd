@@ -49,12 +49,12 @@ func _test_level(file: String) -> void:
 	var dt := 1.0 / 30.0
 	# idle for 2 seconds: enemies act, nothing should crash
 	for i in 60:
-		w._physics_process(dt)
+		w._process(dt)
 	# walk the player in each direction a bit
 	for d in [Vector2.RIGHT, Vector2.DOWN, Vector2.LEFT, Vector2.UP]:
 		for i in 10:
 			w.move_body(w.player, d * 8.0, false)
-			w._physics_process(dt)
+			w._process(dt)
 	# pilot: satisfy each story step
 	var guard := 0
 	while not w.won and guard < 40:
@@ -67,7 +67,7 @@ func _test_level(file: String) -> void:
 		for i in 5:
 			w.player.hp = w.player.max_hp
 			w.player.dead = false
-			w._physics_process(dt)
+			w._process(dt)
 	if not w.won:
 		var st: Array = w.steps()
 		_fail("%s: robot could not finish story step %d (%s)" % [file, w.step + 1, st[w.step].get("when", "") if w.step < st.size() else "?"])
@@ -128,7 +128,7 @@ func _hold(w: World, action: String, seconds: float) -> void:
 	Input.action_press(action)
 	for i in int(seconds * 30):
 		w.player.hp = w.player.max_hp
-		w._physics_process(1.0 / 30.0)
+		w._process(1.0 / 30.0)
 	Input.action_release(action)
 
 
@@ -154,7 +154,7 @@ func _test_moves() -> void:
 	pl.position = Vector2(772, 720)
 	pl.vel = Vector2.ZERO
 	for i in 45:
-		w._physics_process(1.0 / 30.0)
+		w._process(1.0 / 30.0)
 	if pl.position.y < 800:
 		_fail("moves: mud slide did not slide (y=%d)" % pl.position.y)
 	# vine: climb from the bottom of the vines up onto the plateau
@@ -166,10 +166,10 @@ func _test_moves() -> void:
 	pl.position = Vector2(1600, 1530)
 	pl.elev = 0.0
 	Input.action_press("jump")
-	w._physics_process(1.0 / 30.0)
+	w._process(1.0 / 30.0)
 	Input.action_release("jump")
 	for i in 40:
-		w._physics_process(1.0 / 30.0)
+		w._process(1.0 / 30.0)
 	if pl.position.x < 1900:
 		_fail("moves: tail swing did not cross the ravine (x=%d)" % pl.position.x)
 	# double jump: pressing jump in the air gives a second boost
@@ -179,10 +179,25 @@ func _test_moves() -> void:
 	pl.jumps = 1
 	await get_tree().process_frame
 	Input.action_press("jump")
-	w._physics_process(1.0 / 30.0)
+	w._process(1.0 / 30.0)
 	Input.action_release("jump")
 	if pl.vz < 150.0 or pl.jumps != 2:
 		_fail("moves: double jump did not trigger (vz=%d)" % pl.vz)
+	# weapons: crafted weapons can be selected, and the bow shoots arrows
+	Game.progress.gear = {"bow": true, "salgada": true}
+	Game.progress.weapon = "gada"
+	pl.z = 0.0
+	pl.cycle_weapon(1)
+	if Game.owned_weapons().size() != 3 or str(Game.progress.weapon) == "gada":
+		_fail("weapons: switching did not change the weapon (%s)" % Game.progress.weapon)
+	Game.progress.weapon = "bow"
+	var before: int = w.fx.shots.size()
+	pl.atk_cd = 0.0
+	pl._attack()
+	if w.fx.shots.size() != before + 1 or str(w.fx.shots[-1].kind) != "arrow":
+		_fail("weapons: the bow did not shoot an arrow")
+	Game.progress.gear = {}
+	Game.progress.weapon = "gada"
 	w.queue_free()
 	await get_tree().process_frame
 

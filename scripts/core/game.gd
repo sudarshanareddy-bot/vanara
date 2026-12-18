@@ -3,7 +3,7 @@ extends Node
 ## Holds the catalogue of things that can go in a level, the character
 ## styles, the list of levels and the player's saved progress.
 
-const VERSION := "0.1.0"
+const VERSION := "0.2.0"
 const PROGRESS_FILE := "user://progress.json"
 
 var catalog: Dictionary = {}        # data/catalog.json
@@ -202,10 +202,46 @@ func variant_info(t: String, v: String) -> Dictionary:
 func load_progress() -> void:
 	var p: Variant = read_json(PROGRESS_FILE, {})
 	progress = {"unlocked": 1, "done": {}, "bhakti": 0, "powers": [], "inventory": {},
-		"gear": {}, "settings": {"sound": true, "volume": 0.8}}
+		"gear": {}, "weapon": "gada", "settings": DEFAULT_SETTINGS.duplicate()}
 	if p is Dictionary:
 		for k in p:
 			progress[k] = p[k]
+	for k in DEFAULT_SETTINGS:
+		if not progress.settings.has(k):
+			progress.settings[k] = DEFAULT_SETTINGS[k]
+	apply_settings()
+
+
+# ------------------------------------------------------------------ settings
+const DEFAULT_SETTINGS := {"master": 0.8, "music": 0.6, "effects": 0.8, "screen_shake": false, "fullscreen": false}
+
+
+func setting(key: String, fallback: Variant = null) -> Variant:
+	return progress.get("settings", {}).get(key, DEFAULT_SETTINGS.get(key, fallback))
+
+
+func set_setting(key: String, value: Variant) -> void:
+	progress.settings[key] = value
+	apply_settings()
+	save_progress()
+
+
+func apply_settings() -> void:
+	## Volume sliders drive the Master, Music and Effects sound buses.
+	for b in ["Music", "Effects"]:
+		if AudioServer.get_bus_index(b) < 0:
+			AudioServer.add_bus()
+			AudioServer.set_bus_name(AudioServer.bus_count - 1, b)
+			AudioServer.set_bus_send(AudioServer.bus_count - 1, "Master")
+	for pair in [["Master", "master"], ["Music", "music"], ["Effects", "effects"]]:
+		var i := AudioServer.get_bus_index(pair[0])
+		var v := clampf(float(setting(pair[1], 0.8)), 0.0, 1.0)
+		AudioServer.set_bus_volume_db(i, linear_to_db(maxf(v, 0.0001)))
+		AudioServer.set_bus_mute(i, v <= 0.001)
+	if DisplayServer.get_name() != "headless":
+		var want := DisplayServer.WINDOW_MODE_FULLSCREEN if setting("fullscreen", false) else DisplayServer.WINDOW_MODE_WINDOWED
+		if DisplayServer.window_get_mode() != want and not (want == DisplayServer.WINDOW_MODE_WINDOWED and DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_MAXIMIZED):
+			DisplayServer.window_set_mode(want)
 
 
 func save_progress() -> void:
@@ -272,12 +308,13 @@ func _setup_input() -> void:
 		"move_up": [KEY_W, KEY_UP], "move_down": [KEY_S, KEY_DOWN],
 		"jump": [KEY_SPACE], "attack": [KEY_J], "roll": [KEY_SHIFT, KEY_K],
 		"use": [KEY_E], "power": [KEY_Q], "power_next": [KEY_TAB],
-		"craft": [KEY_C], "med1": [KEY_1], "med2": [KEY_2], "med3": [KEY_3],
+		"craft": [KEY_C], "weapon_next": [KEY_R], "weapon_prev": [KEY_F], "med1": [KEY_1], "med2": [KEY_2], "med3": [KEY_3],
 		"pause": [KEY_ESCAPE, KEY_P], "toggle_editor": [KEY_F2],
 	}
 	var pad := {"jump": JOY_BUTTON_A, "attack": JOY_BUTTON_X, "roll": JOY_BUTTON_B,
 		"use": JOY_BUTTON_Y, "power": JOY_BUTTON_RIGHT_SHOULDER, "power_next": JOY_BUTTON_LEFT_SHOULDER,
-		"pause": JOY_BUTTON_START, "craft": JOY_BUTTON_BACK}
+		"pause": JOY_BUTTON_START, "craft": JOY_BUTTON_BACK,
+		"weapon_next": JOY_BUTTON_DPAD_RIGHT, "weapon_prev": JOY_BUTTON_DPAD_LEFT}
 	for a in keys:
 		if not InputMap.has_action(a):
 			InputMap.add_action(a, 0.2)
@@ -297,3 +334,21 @@ func _setup_input() -> void:
 	var mb := InputEventMouseButton.new()
 	mb.button_index = MOUSE_BUTTON_LEFT
 	InputMap.action_add_event("attack", mb)
+	for wheel in [[MOUSE_BUTTON_WHEEL_DOWN, "weapon_next"], [MOUSE_BUTTON_WHEEL_UP, "weapon_prev"]]:
+		var wm := InputEventMouseButton.new()
+		wm.button_index = wheel[0]
+		InputMap.action_add_event(wheel[1], wm)
+
+
+# ------------------------------------------------------------------ weapons
+func owns_weapon(id: String) -> bool:
+	var w: Dictionary = catalog.get("weapons", {}).get(id, {})
+	return w.get("always", false) or progress.get("gear", {}).get(id, false)
+
+
+func owned_weapons() -> Array:
+	var out := []
+	for id in catalog.get("weapons", {}):
+		if owns_weapon(id):
+			out.append(id)
+	return out

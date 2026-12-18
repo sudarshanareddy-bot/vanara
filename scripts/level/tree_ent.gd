@@ -18,15 +18,22 @@ func setup() -> void:
 	var info := Game.variant_info("tree", variant)
 	radius = float(info.get("radius", 17.0)) * scale_f / 1.4
 	fruit = int(p("fruit", info.get("fruit", 0)))
+	if p("on_cliff", false):
+		radius = 0.0
+		set_process(world.edit_mode)   # scenery: drawn once, no sway (keeps big forests fast)
 	phase = position.x * 0.01
 	gathered = false
 
 
 func can_hide() -> bool:
+	if p("on_cliff", false):
+		return false
 	return Game.variant_info("tree", variant).get("hide", true)
 
 
 func interact_label() -> String:
+	if p("on_cliff", false):
+		return ""   # scenery tree on top of a cliff: out of reach
 	var info := Game.variant_info("tree", variant)
 	if info.get("sacred", false):
 		return "Pray" if not gathered else ""

@@ -402,7 +402,7 @@ GROUNDED = ("enemy", "boss", "npc", "shrine", "pebble", "pickup", "bench", "play
 
 def fix_placement(terr, base, ents, path):
     for e in ents:
-        if e["type"] not in GROUNDED:
+        if e["type"] not in GROUNDED or e.get("on_cliff"):
             continue
         p = (e["x"], e["y"])
         ok = lambda q: all(kind_at(terr, base, (q[0] + dx, q[1] + dy)) in ("low", "stone", "path", "high") for dx, dy in ((0, 0), (16, 0), (-16, 0), (0, 16), (0, -16)))
@@ -589,6 +589,406 @@ def build(num, name, summary, source, template, goal, ex):
     return lv
 
 
+# ------------------------------------------------------------------ level design v2 (18 Dec playtest)
+# Each level is a chain of "beats" (rooms with one idea each) joined by
+# corridors: a clearing to start, a grove to gather in, a river to leap, a mud
+# slide, a vine climb to a plateau, an ambush, a trap corridor with a side
+# pocket, a boss arena, the exit. The cliff tops between them are dressed
+# with dense forest (or rocks, huts, palms... by biome), so the playable path
+# is always clear and the screen is never an empty field.
+
+BEATS = {
+    "trail":  ["start", "traps", "grove", "river", "ambush", "exit"],
+    "garden": ["start", "grove", "pond", "shrine", "grove", "exit"],
+    "forest": ["start", "grove", "ambush", "shrine", "grove", "exit"],
+    "climb":  ["start", "traps", "climb", "ambush", "exit"],
+    "river":  ["start", "river", "mud", "swingriver", "exit"],
+    "cave":   ["start", "traps", "ambush", "shrine", "exit"],
+    "lake":   ["start", "lake", "grove", "exit"],
+    "arena":  ["start", "grove", "traps", "arena", "exit"],
+    "city":   ["start", "plaza", "ambush", "shrine", "plaza", "exit"],
+    "battle": ["start", "field", "ambush", "field", "exit"],
+    "shore":  ["start", "beach", "grove", "ambush", "beach", "exit"],
+}
+ROOM_R = {"start": 230, "grove": 290, "traps": 170, "river": 210, "swingriver": 210, "mud": 150, "climb": 210, "ambush": 280,
+          "shrine": 200, "pond": 250, "lake": 220, "arena": 370, "plaza": 300, "field": 330, "beach": 290, "exit": 220}
+DRESS = {  # what stands on the cliff tops, by biome
+    "kishkindha": ("trees", None), "forest": ("trees", None), "night": ("trees", None), "golden": ("trees", None),
+    "cave": ("rocks", None), "city": ("huts", "trees"), "lanka": ("walls", "rocks"), "battle": ("camp", "rocks"),
+    "shore": ("palms", "rocks"), "sea": ("palms", "rocks"),
+}
+
+
+def dist_seg(p, a, b):
+    ab = (b[0] - a[0], b[1] - a[1])
+    L2 = ab[0] ** 2 + ab[1] ** 2 or 1
+    t = max(0, min(1, ((p[0] - a[0]) * ab[0] + (p[1] - a[1]) * ab[1]) / L2))
+    return math.dist((a[0] + ab[0] * t, a[1] + ab[1] * t), p)
+
+
+def build2(num, name, summary, source, template, goal, ex):
+    R.seed(num * 7919)
+    ch = CHAPTER_OF(num)
+    beats = list(BEATS.get(template, BEATS["trail"]))
+    if goal == "boss" and "arena" not in beats:
+        beats.insert(-1, "arena")
+    if ex.get("swing") and not any(b in beats for b in ("river", "swingriver")):
+        beats.insert(2, "swingriver")
+    if ex.get("npc_top") and "climb" not in beats:
+        beats.insert(2, "climb")
+    if goal in ("fight", "defend", "survive") and not any(b in beats for b in ("ambush", "field", "plaza", "arena")):
+        beats.insert(-1, "ambush")
+    if ex.get("shrines", 1) > 1 and beats.count("shrine") < ex["shrines"]:
+        for i in range(ex["shrines"] - beats.count("shrine")):
+            beats.insert(-1 - i, "shrine")
+    biome = ex.get("biome", {"cave": "cave", "battle": "battle", "shore": "shore", "city": "city" if ch < 5 else "lanka"}.get(template, CH_BIOME[ch]))
+    H = 1400
+    STEP = 660
+    W = int(320 * 2 + STEP * (len(beats) - 1))
+    size = [W, H]
+    terr, ents, story = [], [], []
+    path_pts = []
+    rooms = []  # dicts: kind, c, r, a(entry), b(exit)
+    y = H / 2
+    for i, bk in enumerate(beats):
+        x = 320 + i * STEP
+        if bk == "climb":
+            y = H * 0.72
+        elif bk == "mud":
+            y = H * 0.5
+        elif i > 0:
+            y = max(380, min(H - 380, y + R.choice([-1, 1]) * R.uniform(120, 260)))
+        c = (x, y)
+        r = ROOM_R.get(bk, 240)
+        a = b = c
+        if bk == "mud":
+            a, b = (x, H * 0.24), (x, H * 0.78)
+        rooms.append({"kind": bk, "c": c, "r": r, "a": a, "b": b, "i": i})
+    # ground: rooms and corridors
+    for i, rm in enumerate(rooms):
+        if rm["kind"] == "mud":
+            terr.append(stroke("low", 150, [rm["a"], rm["b"]]))
+        elif rm["kind"] == "climb":
+            terr.append(stroke("low", rm["r"], [(rm["c"][0], rm["c"][1] + 60)]))
+        else:
+            terr.append(stroke("low", rm["r"], [rm["c"]]))
+        if i > 0:
+            prev = rooms[i - 1]
+            mid = ((prev["b"][0] + rm["a"][0]) / 2 + R.uniform(-40, 40), (prev["b"][1] + rm["a"][1]) / 2 + R.uniform(-60, 60))
+            seg = [prev["b"], mid, rm["a"]]
+            terr.append(stroke("low", 105, seg))
+            path_pts += seg if not path_pts else seg[1:]
+    terr.append(stroke("path", 30, path_pts))
+    # features that change the ground (drawn last so they win)
+    for rm in rooms:
+        cx, cy = rm["c"]
+        k = rm["kind"]
+        if k == "river" or k == "swingriver":
+            terr.append(stroke("water", 82, [(cx + R.uniform(-30, 30), -60), (cx + R.uniform(-30, 30), cy), (cx + R.uniform(-30, 30), H + 60)]))
+        if k == "pond":
+            terr.append(stroke("water", 120, [(cx, cy + 40)]))
+        if k == "lake":
+            terr.append(stroke("water", 260, [(cx, -40), (cx, H + 40)]))
+        if k == "mud":
+            terr.append(stroke("mud", 96, [(rm["a"][0], rm["a"][1] + 70), (rm["b"][0], rm["b"][1] - 90)]))
+        if k == "climb":
+            terr.append(stroke("high", 140, [(cx, cy - 250)]))
+            terr.append(stroke("high", 190, [(cx + 90, cy - 420)]))
+            terr.append({"kind": "vine", "r": 0, "shape": "rect", "points": [[int(cx - 50), int(cy - 140)], [int(cx + 50), int(cy - 10)]]})
+        if k == "beach":
+            terr.append(stroke("water", 200, [(cx - 400, H + 120), (cx + 400, H + 120)]))
+    base = "cliff"
+
+    def free_spot(p, spread, tries=30):
+        for _ in range(tries):
+            q = jitter(p, spread)
+            if kind_at(terr, base, q) in ("low", "path", "stone") and all(math.dist(q, (e["x"], e["y"])) > 46 for e in ents if e["type"] in ("tree", "rock", "boulder", "shrine", "bench", "npc", "stepstone")):
+                return q
+        return p
+
+    def side_pocket(rm, reward):
+        cx, cy = rm["c"]
+        dy = -1 if cy > H / 2 else 1
+        pc = (cx + R.uniform(-60, 60), cy + dy * (rm["r"] + 150))
+        terr.insert(len(terr) - 1, stroke("low", 95, [pc]))
+        terr.insert(len(terr) - 1, stroke("low", 62, [rm["c"], pc]))
+        ents.append(ent(*reward[:1], pc[0], pc[1], **reward[1]))
+        return pc
+
+    species = ex.get("trees", []) + CH_TREES[ch]
+    enemies = list(ex.get("enemies", []))
+    fight_rooms = [rm for rm in rooms if rm["kind"] in ("ambush", "field", "plaza")]
+    if not fight_rooms:
+        fight_rooms = [rm for rm in rooms if rm["kind"] in ("grove", "traps", "river", "shrine")] or rooms[1:-1]
+    mentor = ex.get("npc", CH_MENTOR[ch])
+    tags_story = []
+    lamp_count = 0
+    gate_tag = None
+    for rm in rooms:
+        cx, cy = rm["c"]
+        k = rm["kind"]
+        rr = rm["r"]
+        if k == "start":
+            ents.append(ent("player_start", cx - 110, cy + 20))
+            ents.append(ent("npc", cx + 40, cy - 70, variant=mentor, tag="mentor", lines=[summary + ".", "Go now, Angada. Rama's cause needs you."]))
+            for a in ex.get("allies", []):
+                ents.append(ent("ally", cx - 150, cy + 80, variant=a, follow=True))
+            if ex.get("bench") or num % 5 == 0:
+                ents.append(ent("bench", cx - 20, cy + 120))
+            for j in range(2):
+                q = free_spot((cx + R.choice([-1, 1]) * rr * 0.65, cy + R.choice([-1, 1]) * rr * 0.55), 30)
+                ents.append(ent("tree", q[0], q[1], variant=R.choice(species), scale=round(R.uniform(1.3, 1.5), 2)))
+        elif k in ("grove", "beach"):
+            n = 5 if k == "grove" else 3
+            for j in range(n):
+                ang = [0.9, 2.2, 3.9, 5.4, 1.57][j] + R.uniform(-0.2, 0.2)
+                q = free_spot((cx + math.cos(ang) * rr * 0.62, cy + math.sin(ang) * rr * 0.62), 25)
+                v = species[j % len(species)] if k == "grove" else "palm"
+                ents.append(ent("tree", q[0], q[1], variant=v, scale=round(R.uniform(1.35, 1.6), 2)))
+            q = free_spot((cx, cy + rr * 0.25), 60)
+            ents.append(ent("pebble", q[0], q[1]))
+            if ex.get("honey"):
+                q = free_spot((cx, cy - rr * 0.3), 60)
+                ents.append(ent("pickup", q[0], q[1], variant="honey"))
+        elif k == "traps":
+            prev = rooms[rm["i"] - 1]
+            kinds = CH_TRAPS[ch]
+            for j in range(2 + (1 if ch > 2 else 0)):
+                t = 0.35 + 0.3 * j / 2
+                p = lerp(prev["b"], rm["a"], t)
+                kind = kinds[j % len(kinds)]
+                e = ent("trap", p[0], p[1], variant=kind, w=90, h=60)
+                if kind == "darts":
+                    e.update({"y": int(p[1] - 130), "dx": 0, "dy": 1})
+                if kind == "log":
+                    e.update({"length": 260})
+                ents.append(e)
+            reward = ("pickup", {"variant": "blessing"}) if num % 3 == 0 else ("pickup", {"variant": "scroll", "text": LORE.get(num, "")})
+            side_pocket(rm, reward)
+            for j in range(3):
+                q = free_spot((cx, cy), rr * 0.6)
+                ents.append(ent("rock", q[0], q[1], scale=round(R.uniform(0.8, 1.2), 2)))
+        elif k in ("river", "swingriver"):
+            if k == "river" and not ex.get("swing"):
+                for j, dx in enumerate((-58, 0, 58)):
+                    ents.append(ent("stepstone", cx + dx, cy + R.uniform(-14, 14)))
+            else:
+                ents.append(ent("swing", cx - 170, cy, dx=340, dy=0))
+            ents.append(ent("zone", cx - rr * 0.7, cy, w=140, h=300, tag="crossing"))
+        elif k == "pond":
+            for j, dx in enumerate((-70, 0, 70)):
+                ents.append(ent("stepstone", cx + dx, cy + 40 + R.uniform(-10, 10)))
+            ents.append(ent("sacred_rock", cx - rr * 0.6, cy - rr * 0.45))
+        elif k == "lake":
+            for j in range(-2, 3):
+                ents.append(ent("stepstone", cx + j * 105, cy + math.sin(j * 1.3) * 30))
+            ents.append(ent("zone", cx - 330, cy, w=120, h=320, tag="crossing"))
+        elif k == "mud":
+            ents.append(ent("zone", rm["a"][0], rm["a"][1] + 10, w=240, h=120, tag="slope"))
+            for j in range(3):
+                ents.append(ent("rock", rm["a"][0] + R.choice([-1, 1]) * 115, rm["a"][1] + 160 + j * 170, scale=0.9))
+        elif k == "climb":
+            top = (cx + 90, cy - 430)
+            ents.append(ent("shrine", top[0] - 40, top[1] + 30, tag="lamp"))
+            lamp_count += 1
+            ents.append(ent("pickup", top[0] + 70, top[1] - 20, variant="scroll", text=LORE.get(num, "")))
+            ents.append(ent("tree", top[0] + 120, top[1] + 60, variant=R.choice(species), scale=1.4))
+            ents.append(ent("zone", cx, cy - 330, w=200, h=120, tag="summit_zone"))
+            if ex.get("npc_top"):
+                ents.append(ent("npc", top[0] + 20, top[1] - 70, variant=ex["npc_top"], tag="summit", lines=[summary + "."]))
+        elif k == "shrine":
+            pc = side_pocket(rm, ("shrine", {"tag": "lamp"}))
+            lamp_count += 1
+            ents.append(ent("tree", pc[0] + 55, pc[1] - 45, variant="peepal" if ch < 5 else R.choice(species), scale=1.5))
+            if num % 2 == 0:
+                ents.append(ent("pickup", cx + 60, cy, variant="scroll", text=LORE.get(num, "")))
+        elif k == "plaza":
+            for j in range(4):
+                ang = j * math.pi / 2 + 0.78
+                q = (cx + math.cos(ang) * rr * 0.62, cy + math.sin(ang) * rr * 0.5)
+                ents.append(ent("decor", q[0], q[1], variant="banner" if j % 2 else "fire"))
+        elif k == "field":
+            for j in range(4):
+                q = free_spot((cx, cy), rr * 0.7)
+                ents.append(ent("boulder", q[0], q[1]))
+        elif k == "arena":
+            for j in range(4):
+                ang = j * math.pi / 2 + 0.78
+                ents.append(ent("rock", cx + math.cos(ang) * rr * 0.62, cy + math.sin(ang) * rr * 0.62, scale=1.6))
+            ents.append(ent("zone", cx - rr * 0.55, cy, w=140, h=rr * 1.2, tag="arena"))
+        elif k == "exit":
+            ents.append(ent("exit", cx + 60, cy, w=150, h=150, tag="exit"))
+            if ex.get("end_decor"):
+                ents.append(ent("decor", cx + 80, cy - 150, variant=ex["end_decor"]))
+            elif template in ("arena", "climb", "cave"):
+                ents.append(ent("decor", cx + 90, cy - 170, variant="temple" if template != "cave" else "cave"))
+            if ex.get("npc_end"):
+                ents.append(ent("npc", cx - 90, cy + 70, variant=ex["npc_end"], tag="ending", lines=["You made it, Angada. " + LORE.get(num, "")[:160]]))
+    # enemies into the fight rooms; gate the way out of the first fight room for fight levels
+    for j, v in enumerate(enemies):
+        rm = fight_rooms[j % len(fight_rooms)]
+        q = free_spot(rm["c"], rm["r"] * 0.55)
+        ents.append(ent("enemy", q[0], q[1], variant=v, tag="foes"))
+    if goal in ("fight", "defend") and enemies:
+        rm = fight_rooms[0]
+        if rm["i"] + 1 < len(rooms):
+            nxt = rooms[rm["i"] + 1]
+            d = (nxt["a"][0] - rm["c"][0], nxt["a"][1] - rm["c"][1])
+            L = math.hypot(*d) or 1
+            gp = (rm["c"][0] + d[0] / L * (rm["r"] + 40), rm["c"][1] + d[1] / L * (rm["r"] + 40))
+            ents.append(ent("barrier", gp[0], gp[1], w=44, h=340, tag="gate"))
+            gate_tag = "gate"
+    for i, n2 in enumerate(ex.get("npc2", [])):
+        rm = rooms[len(rooms) // 2]
+        q = free_spot((rm["c"][0] - 60 + i * 80, rm["c"][1] - 50), 30)
+        ents.append(ent("npc", q[0], q[1], variant=n2, tag="witness" if i == 0 else "", lines=["Angada! " + summary + "."]))
+    boss = ex.get("boss")
+    if boss:
+        rm = [r for r in rooms if r["kind"] == "arena"][0]
+        if boss == "boar_alpha_enemy":
+            ents.append(ent("enemy", rm["c"][0] + 80, rm["c"][1], variant="boar_alpha", tag="boss", asleep=True))
+        else:
+            ents.append(ent("boss", rm["c"][0] + 90, rm["c"][1], variant=boss, tag="boss", asleep=True))
+    if num % 8 == 0:
+        rm = rooms[-2]
+        q = free_spot(rm["c"], rm["r"] * 0.5)
+        ents.append(ent("pickup", q[0], q[1], variant="blessing"))
+    if num % 3 == 0 and not any(e["type"] == "sacred_rock" for e in ents):
+        q = free_spot(rooms[0]["c"], 150)
+        ents.append(ent("sacred_rock", q[0], q[1]))
+    for kname in ("boats",):
+        if ex.get(kname):
+            ents.append(ent("decor", W * 0.6, H - 90, variant="boat"))
+    if ex.get("palace"):
+        ents.append(ent("decor", rooms[-1]["c"][0] - 60, rooms[-1]["c"][1] - 230, variant="palace"))
+    if ex.get("banners"):
+        rm = fight_rooms[0]
+        for i in range(3):
+            ents.append(ent("decor", rm["c"][0] - 100 + i * 100, rm["c"][1] - rm["r"] * 0.5, variant="banner", breakable=True, tag="banner"))
+    for i in range(ex.get("pebbles", 0)):
+        q = free_spot(rooms[1 + i % (len(rooms) - 2)]["c"], 120)
+        ents.append(ent("pebble", q[0], q[1]))
+
+    # ---- story: one clear goal at a time, with hints that teach the moves
+    talk_first = goal == "talk" and not ex.get("npc2") or ex.get("npc") or num in (1, 17, 33, 47, 63, 91)
+    hint_name = mentor.replace("_npc", "").replace("_", " ").title()
+    if talk_first:
+        story.append({"objective": name, "hint": "Talk to %s  [E]" % hint_name, "when": "talk:mentor"})
+    if goal == "explore" or goal == "swing":
+        for rm in rooms:
+            k = rm["kind"]
+            if k in ("river", "swingriver", "lake") and any(e.get("tag") == "crossing" for e in ents):
+                story.append({"objective": "Cross the water", "hint": "Run at the stepping stones to leap across" if k != "swingriver" else "Jump [Space] near the branch to swing by your tail", "when": "reach:crossing"})
+                break
+        if any(e.get("tag") == "slope" for e in ents):
+            story.append({"objective": "Down the slope", "hint": "Slide down the mud; steer left and right", "when": "reach:slope"})
+        if any(e.get("tag") == "summit_zone" for e in ents) and not ex.get("npc_top"):
+            story.append({"objective": "Climb the cliff", "hint": "Climb the vines up to the shrine", "when": "reach:summit_zone"})
+    if goal == "fight" and enemies:
+        st = {"objective": "Fight!", "hint": "Defeat or spare the enemies", "when": "defeat:foes", "then": ["say:The way is clear."]}
+        if gate_tag:
+            st["then"] = ["open:gate", "say:The gate opens. The way is clear."]
+        story.append(st)
+    elif goal == "defend" and enemies:
+        st = {"objective": "Hold the line", "hint": "Defeat every attacker", "when": "defeat:foes", "then": ["say:They are driven back!"]}
+        if gate_tag:
+            st["then"] = ["open:gate", "say:They are driven back! Move on."]
+        story.append(st)
+    elif goal == "collect":
+        item = ex.get("collect", "mango")
+        if item == "pebble_count":
+            story.append({"objective": "Bless the stones", "hint": "Light the shrine diya  [E]", "when": "light:1"})
+        elif item in ("bamboo", "softwood", "fibre"):
+            story.append({"objective": "Gather materials", "hint": "Stand by trees and press E to gather (%s)" % item, "when": "collect:%s:2" % item})
+        else:
+            story.append({"objective": "Collect %s" % item, "hint": "Shake fruit trees with E, or find them along the way", "when": "collect:%s:3" % item})
+    elif goal == "light":
+        story.append({"objective": "Light the lamps", "hint": "Light every diya  [E]", "when": "light:%d" % max(1, lamp_count)})
+    elif goal == "talk" and ex.get("npc2"):
+        story.append({"objective": "Find them", "hint": "Talk to %s" % ex["npc2"][0].replace("_", " ").title(), "when": "talk:witness"})
+    elif goal == "survive":
+        story.append({"objective": "Survive!", "hint": "Stay alive until dawn", "when": "survive:45"})
+    elif goal == "stealth":
+        story.append({"objective": "Stay hidden", "hint": "Jump into trees to hide; slip past to the far side", "when": "reach:exit"})
+    if gate_tag and not any(s.get("when") == "defeat:foes" for s in story):
+        story.append({"objective": "Clear the way", "hint": "Defeat or spare the enemies to open the gate", "when": "defeat:foes", "then": ["open:gate"]})
+    if ex.get("npc_top"):
+        story.append({"objective": "Climb up", "hint": "Climb the vines and talk to %s" % ex["npc_top"].replace("_", " ").title(), "when": "talk:summit"})
+    if boss:
+        story.append({"objective": "Onward", "hint": "Enter the arena", "when": "reach:arena", "then": ["wake:boss"]})
+        bname = boss.replace("_", " ").title() if boss != "boar_alpha_enemy" else "Boar alpha"
+        bthen = ["power:" + ex["power"]] if ex.get("power") else []
+        story.append({"objective": "Boss: " + bname, "hint": "Watch its attacks, strike when it is open", "when": "defeat:boss", "then": bthen + ["say:Victory!"]})
+    if ex.get("npc_end"):
+        story.append({"objective": "Report", "hint": "Talk to %s" % ex["npc_end"].replace("_", " ").title(), "when": "talk:ending"})
+    then_final = []
+    if ex.get("power") and not boss:
+        then_final.append("power:" + ex["power"])
+    if ex.get("bhakti"):
+        then_final.append("bhakti:%d" % ex["bhakti"])
+    if not story or story[-1].get("when") != "reach:exit":
+        story.append({"objective": "Move on", "hint": "Reach the flag", "when": "reach:exit", "then": then_final + ["win"]})
+    else:
+        story[-1]["then"] = then_final + ["win"]
+
+    fix_placement(terr, base, ents, path_pts)
+    dress(terr, base, ents, size, biome, species)
+    return {
+        "format": 1, "id": "ch%d_%02d" % (ch, num), "number": num, "chapter": ch, "name": name,
+        "summary": summary, "source": source, "unlocks": "", "biome": biome,
+        "size": size, "cliff_height": 48, "base": base,
+        "intro": summary + ".",
+        "cutscene_before": CUT_BEFORE.get(num, ""), "cutscene_after": CUT_AFTER.get(num, ""),
+        "lore": {"title": name, "text": LORE.get(num, "")},
+        "handmade": False, "revision": 0, "design": 2,
+        "terrain": terr, "entities": ents, "story": story,
+    }
+
+
+def dress(terr, base, ents, size, biome, species):
+    """Scenery on the cliff tops around the playable ground (not reachable)."""
+    W, H = size
+    main_kind, extra_kind = DRESS.get(biome, ("trees", None))
+    rng = random.Random(W * 31 + len(ents))
+    step = 120
+    for gy in range(40, H + 60, step):
+        for gx in range(30, W + 40, step):
+            p = (gx + rng.uniform(-45, 45), gy + rng.uniform(-45, 45))
+            here = kind_at(terr, base, p)
+            if here != "cliff":
+                continue
+            # keep the trunk on the cliff top, clear of the walkable edge (tops are drawn 48px up)
+            if any(kind_at(terr, base, (p[0] + dx, p[1] + dy)) != "cliff" for dx, dy in ((0, 60), (40, 30), (-40, 30), (0, -20), (55, 0), (-55, 0))):
+                continue
+            # a tall tree just below walkable ground would hide it: keep a clear band above trunks
+            clear_above = all(kind_at(terr, base, (p[0] + dx, p[1] + dy)) == "cliff" for dx, dy in ((0, -120), (0, -200), (0, -270), (70, -170), (-70, -170), (60, -250), (-60, -250)))
+            near = any(kind_at(terr, base, (p[0] + dx, p[1] + dy)) != "cliff" for dx, dy in ((0, 260), (200, 0), (-200, 0), (0, -200), (150, 150), (-150, 150)))
+            if not near and rng.random() < 0.55:
+                continue
+            kind = main_kind if (extra_kind is None or rng.random() < 0.75) else extra_kind
+            if not clear_above and kind in ("trees", "palms", "huts", "walls", "camp"):
+                if rng.random() < 0.82:
+                    continue
+                kind = "rocks"
+            if kind == "trees":
+                ents.append(ent("tree", p[0], p[1], variant=rng.choice(species[:4] + ["banyan", "sal", "neem"]), scale=round(rng.uniform(1.4, 1.9), 2), on_cliff=True))
+            elif kind == "palms":
+                ents.append(ent("tree", p[0], p[1], variant="palm", scale=round(rng.uniform(1.3, 1.7), 2), on_cliff=True))
+            elif kind == "rocks":
+                if main_kind != "rocks" and rng.random() < 0.5:
+                    continue
+                ents.append(ent("rock", p[0], p[1], scale=round(rng.uniform(1.0, 1.6), 2), on_cliff=True))
+            elif kind == "huts":
+                if rng.random() < 0.5:
+                    ents.append(ent("decor", p[0], p[1], variant="hut", on_cliff=True))
+                else:
+                    ents.append(ent("tree", p[0], p[1], variant=rng.choice(["mango", "neem", "peepal"]), scale=1.5, on_cliff=True))
+            elif kind == "walls":
+                ents.append(ent("decor", p[0], p[1], variant=rng.choice(["wall", "wall", "banner"]), on_cliff=True))
+            elif kind == "camp":
+                ents.append(ent("decor", p[0], p[1], variant=rng.choice(["fire", "banner", "bones", "hut"]), on_cliff=True))
+
+
 # ------------------------------------------------------------------ level 15 from the prototype
 def valley_trial():
     def b(pts, r, kind="low"):
@@ -709,8 +1109,11 @@ def main():
         num = row[0]
         if num == 15:
             lv = valley_trial()
-        else:
+        elif row[4] == "bridge":
             lv = build(*row)
+            dress(lv["terrain"], lv["base"], lv["entities"], lv["size"], lv["biome"], CH_TREES[lv["chapter"]])
+        else:
+            lv = build2(*row)
         files.append(write(lv, force))
     files.sort()
     json.dump(files, open(os.path.join(LEVELS, "index.json"), "w"), indent=1)

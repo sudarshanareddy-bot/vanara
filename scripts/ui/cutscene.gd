@@ -51,6 +51,17 @@ func _finish() -> void:
 		done_cb.call()
 
 
+var _figs := {}
+
+
+func _figure(id: String, st: Dictionary) -> Figure3D:
+	if not _figs.has(id):
+		var f := Figure3D.new(st, str(st.get("body", "")), 4.0)
+		add_child(f)
+		_figs[id] = f
+	return _figs[id]
+
+
 func _draw_panel() -> void:
 	var s := canvas.size
 	var panels: Array = scene.get("panels", [])
@@ -92,12 +103,18 @@ func _draw_panel() -> void:
 			var st := Game.char_style(id)
 			var sc := 2.4 * (1.0 / maxf(1.0, float(st.get("scale", 1.0)) * 0.7))
 			var feet := Vector2(x, base_y + 40)
-			var pose := {"face": Vector2(1 if k < cast.size() / 2.0 else -1, 0.3), "scale": sc, "moving": false}
+			var pose := {"face": Vector2(1 if k < cast.size() / 2.0 else -1, 0.5), "moving": false}
 			canvas.draw_set_transform(Vector2.ZERO)
-			if str(st.get("body", "")) != "":
-				Look.animal(canvas, feet, str(st.body), st, pose)
+			if Look.tex("char_" + id) != null:
+				pose.scale = sc
+				if str(st.get("body", "")) != "":
+					Look.animal(canvas, feet, id, st, pose)
+				else:
+					Look.stick(canvas, feet, st, pose)
 			else:
-				Look.stick(canvas, feet, st, pose)
+				var f := _figure(id, st)
+				f.pose_to(pose)
+				f.draw_on(canvas, feet, false, sc * 0.85)
 	canvas.draw_rect(frame, INK, false, 6.0)
 	var font := ThemeDB.fallback_font
 	canvas.draw_string(font, Vector2(90, 46), str(scene.get("title", "")), HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color("ffd98a"))

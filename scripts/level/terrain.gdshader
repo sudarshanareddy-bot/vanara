@@ -38,10 +38,8 @@ int K(vec2 wp) {
 
 void fragment() {
 	vec2 wp = UV * wsize;
-	// hand-drawn wobble: the outline shifts a little 10 times a second
-	float st = floor(tm * 10.0);
-	vec2 wob = vec2(sin(wp.y * 0.045 + st * 1.7), cos(wp.x * 0.045 + st * 2.3)) * 0.9;
-	vec2 p = wp + wob;
+	// the world stays perfectly still (no "boiling" hand-drawn wobble)
+	vec2 p = wp;
 
 	float topE = M(p + vec2(0.0, ch)).r;
 	float hereE = M(p).r;

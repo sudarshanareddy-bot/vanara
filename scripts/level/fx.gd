@@ -75,6 +75,11 @@ func _shots(dt: float) -> void:
 				kind = "net"
 			elif s.kind == "dart":
 				kind = "poison_bite"
+			if Game.progress.get("gear", {}).get("teakshield", false) and pl.face.dot(-s.v.normalized()) > 0.3 and s.kind != "boulder":
+				world.fx.text(pl.position + Vector2(0, -90 - pl.elev), "blocked", Color("ffd24a"))
+				Sfx.play("hit", 1.4)
+				s.t = 99.0
+				continue
 			pl.hurt(s.dmg, ground - s.v.normalized() * 20.0, 120.0, kind)
 			s.t = 99.0
 		if world.terrain.kind(ground) == Terrain.CLIFF and s.kind != "boulder":

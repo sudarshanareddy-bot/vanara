@@ -44,6 +44,8 @@ var power_i := 0
 var revive_used := false
 var step_t := 0.0
 var style := {}
+var weapon_flash := 0.0
+var last_input_mouse := false
 
 
 func setup() -> void:
@@ -85,6 +87,7 @@ func tick(dt: float) -> void:
 	shrink = maxf(0.0, shrink - dt)
 	stance = maxf(0.0, stance - dt)
 	tree_club = maxf(0.0, tree_club - dt)
+	weapon_flash = maxf(0.0, weapon_flash - dt)
 	sq = lerpf(sq, 1.0, minf(1.0, dt * 10.0))
 	if dead:
 		dead_t += dt
@@ -151,6 +154,9 @@ func _actions() -> void:
 			var to: Vector2 = world.get_global_mouse_position() - (position + Vector2(0, -elev))
 			if to.length() > 4:
 				face = to.normalized()
+			last_input_mouse = true
+		else:
+			last_input_mouse = false
 		if carry:
 			_throw()
 		elif z > 30.0 and not slam:
@@ -167,6 +173,10 @@ func _actions() -> void:
 		var target: Ent = world.focus
 		if target:
 			target.interact()
+	if Input.is_action_just_pressed("weapon_next"):
+		cycle_weapon(1)
+	if Input.is_action_just_pressed("weapon_prev"):
+		cycle_weapon(-1)
 	if Input.is_action_just_pressed("power"):
 		use_power()
 	if Input.is_action_just_pressed("power_next"):
@@ -336,27 +346,70 @@ func _do_swing(dt: float) -> void:
 		world.last_safe = position
 
 
+func weapon() -> Dictionary:
+	## The weapon in Angada's hands (from data/catalog.json "weapons").
+	var all: Dictionary = Game.catalog.get("weapons", {})
+	var id := str(Game.progress.get("weapon", "gada"))
+	if not all.has(id) or not Game.owns_weapon(id):
+		id = "gada"
+	var w: Dictionary = all.get(id, {"name": "Gada", "kind": "melee", "dmg": 1})
+	w = w.duplicate()
+	w.id = id
+	return w
+
+
+func cycle_weapon(step: int) -> void:
+	var owned := Game.owned_weapons()
+	if owned.size() <= 1:
+		world.toast("You only have your gada. Craft more weapons at a workbench [C].", 2.2)
+		return
+	var i := owned.find(str(Game.progress.get("weapon", "gada")))
+	i = posmod(i + step, owned.size())
+	Game.progress.weapon = owned[i]
+	Game.save_progress()
+	var w := weapon()
+	Sfx.play("click")
+	world.toast("%s  (%s)" % [w.name, "ranged" if w.kind == "ranged" else "melee"], 1.2)
+	weapon_flash = 0.6
+
+
+func _aim_dir() -> Vector2:
+	## Mouse players aim at the cursor; keyboard and gamepad players shoot where Angada faces.
+	if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or last_input_mouse:
+		var to: Vector2 = world.get_global_mouse_position() - (position + Vector2(0, -elev - 30))
+		if to.length() > 4:
+			return to.normalized()
+	return face
+
+
 func _attack() -> void:
 	if atk_cd > 0.0:
+		return
+	var w := weapon()
+	if str(w.get("kind", "melee")) == "ranged" and tree_club <= 0.0:
+		_shoot(w)
 		return
 	combo = (combo + 1) % 3 if combo_t > 0.0 else 0
 	combo_t = 0.55
 	atk = 0.26
-	atk_cd = 0.22 if combo < 2 else 0.4
+	atk_cd = float(w.get("cooldown", 0.22)) if combo < 2 else float(w.get("cooldown", 0.22)) + 0.18
 	var heavy := combo == 2
-	var dmg := 1 + _dmg_bonus() + (1 if heavy else 0)
-	var reach := 34.0
-	var r := 44.0 if not heavy else 56.0
+	var dmg := int(w.get("dmg", 1)) + (1 if heavy else 0)
+	var reach := float(w.get("reach", 34.0))
+	var r := float(w.get("radius", 44.0)) * (1.27 if heavy else 1.0)
+	var knock := (220.0 if heavy else 120.0) * float(w.get("knock", 1.0))
 	if tree_club > 0.0:
 		dmg += 2
 		reach = 50.0
 		r = 70.0
 	Sfx.play("swing", 1.2 if not heavy else 0.8)
-	var n: int = world.damage_area(position + face * reach, r, dmg, self, 220.0 if heavy else 120.0)
+	var n: int = world.damage_area(position + face * reach, r, dmg, self, knock)
 	if n > 0:
 		Sfx.play("hit")
 		if heavy:
 			world.shake(0.15)
+	if heavy and w.get("shockwave", false):
+		world.shockwave(position + face * reach, 110.0, 1, self)
 	# break boulders/gates with heavy hits
 	if heavy:
 		var b: Ent = world.nearest_ent(position + face * reach, 60.0, func(e): return e.data.get("type") == "decor" and e.p("breakable", false))
@@ -364,18 +417,22 @@ func _attack() -> void:
 			b.hit(dmg, position)
 
 
+func _shoot(w: Dictionary) -> void:
+	var dir := _aim_dir()
+	face = dir
+	atk = 0.22
+	atk_cd = float(w.get("cooldown", 0.5))
+	world.projectile(position + Vector2(0, -elev - 34) + dir * 14.0, dir * float(w.get("speed", 560.0)), int(w.get("dmg", 2)), self, str(w.get("shot", "stone")))
+	Sfx.play("swing", 1.5)
+
+
 func _dmg_bonus() -> int:
-	var g: Dictionary = Game.progress.get("gear", {})
-	var b := 0
-	if g.get("salgada", false): b += 1
-	if g.get("khairclub", false): b += 1
-	if g.get("valigada", false): b += 2
-	return b
+	return int(weapon().get("dmg", 1)) - 1
 
 
 func _throw() -> void:
 	carry = false
-	var dmg := 3 if Game.progress.get("gear", {}).get("sling", false) else 2
+	var dmg := 3
 	world.projectile(position + Vector2(0, -elev - 50), face * 520.0, dmg, self, "stone")
 	Sfx.play("swing")
 	atk = 0.2
@@ -514,6 +571,10 @@ func _draw() -> void:
 		"roll": (roll / 0.38) if roll > 0.0 else 0.0, "dead": dead_t if dead else 0.0,
 		"ouch": dead or flash > 0.0,
 	}
+	var w := weapon()
+	pose.weapon = str(w.get("look", "gada"))
+	if w.has("weapon_color"):
+		pose.weapon_color = w.weapon_color
 	if tree_club > 0.0:
 		pose.weapon = "tree"
 	if atk > 0.0:
@@ -522,9 +583,10 @@ func _draw() -> void:
 		pose.arm = base + prog * (2.6 if combo < 2 else 3.4)
 	elif snared > 0.0:
 		pose.arm = -1.6
-	Look.stick(self, feet(), style, pose)
+	pose.air = z > 2.0 and roll <= 0.0
+	draw_figure(style, pose)
 	if carry:
-		Look.prop(self, feet() + Vector2(0, -66), "pebble", 1.4)
+		Look.prop(self, feet() + Vector2(0, -92), "pebble", 1.4)
 	if shield > 0.0:
 		draw_arc(feet() + Vector2(0, -32), 38, 0, TAU, 32, Color(1, 0.85, 0.3, 0.8), 3.0, true)
 		draw_circle(feet() + Vector2(0, -32), 36, Color(1, 0.9, 0.4, 0.15))

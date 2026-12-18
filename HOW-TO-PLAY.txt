@@ -9,7 +9,13 @@ JUMP            Space (gamepad A). Press again in the air to double jump.
 TAIL SWING      Jump next to a swing branch.
 HIDE IN A TREE  Jump into a tree. Enemies lose track of you.
                 Attack while hidden to pounce. Move to climb down.
-GADA COMBO      J or left click (gamepad X). Three hits; the third is heavy.
+ATTACK          J or left click (gamepad X). Uses the weapon in your hand:
+                maces and clubs do a three-hit combo (third hit heavy);
+                the sling and bow shoot where the mouse points (keyboard
+                and gamepad: where Angada faces).
+SWITCH WEAPON   R / F or the mouse wheel (gamepad D-pad left/right).
+                The weapon bar is at the bottom right; crafted weapons
+                appear there.
 GROUND SLAM     Attack while high in the air.
 DODGE ROLL      Shift or K (gamepad B).
 USE             E (gamepad Y): talk, shake/gather trees, pick up stones,
@@ -20,7 +26,8 @@ POWERS          Q (gamepad RB) to use, Tab (LB) to switch.
 MEDICINES       1 Banyan sap (heals slowly), 2 Neem paste (cures poison),
                 3 Sal resin (smoke hides you).
 CRAFT           C or E at a workbench.
-PAUSE           Esc or P (gamepad Start).
+PAUSE           Esc or P (gamepad Start). Options (volume, full screen,
+                screen shake) are in the pause menu and on the main menu.
 LEVEL EDITOR    F2.
 
 TERRAIN

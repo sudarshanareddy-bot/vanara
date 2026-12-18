@@ -74,6 +74,29 @@ func _process(_dt: float) -> void:
 	queue_redraw()
 
 
+var fig: Figure3D = null   # solid 3D model (built on first draw)
+
+
+func draw_figure(style: Dictionary, pose: Dictionary, animal_kind := "") -> void:
+	## Draws the character as a solid 3D model. A drawing in art/char_<id>.png
+	## replaces it with a flat picture instead.
+	var id := str(style.get("id", ""))
+	if Look.tex("char_" + id) != null:
+		if animal_kind != "":
+			Look.animal(self, feet(), id, style, pose)
+		else:
+			Look.stick(self, feet(), style, pose)
+		return
+	if fig != null and (fig.style != style or fig.body_kind != animal_kind):
+		fig.queue_free()
+		fig = null
+	if fig == null:
+		fig = Figure3D.new(style, animal_kind)
+		add_child(fig)
+	fig.pose_to(pose)
+	fig.draw_on(self, feet(), bool(pose.get("flash", false)))
+
+
 func draw_editor_marks() -> void:
 	if world.edit_mode and tag != "":
 		draw_string(ThemeDB.fallback_font, Vector2(-30, -elev + 18), "#" + tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("2b1d14"))

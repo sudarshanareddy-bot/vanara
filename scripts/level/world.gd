@@ -39,6 +39,7 @@ var step_t := 0.0
 var flags := {}
 var waves: Array = []
 var shake_t := 0.0
+var cam_ready := false
 var lit_count := 0
 var run_bhakti := 0
 var down := {}             # tag -> number of enemies down
@@ -69,8 +70,7 @@ func load_level(data: Dictionary, file: String, editing: bool) -> void:
 	cam.limit_top = -int(terrain.cliff_h)
 	cam.limit_right = terrain.size.x
 	cam.limit_bottom = terrain.size.y
-	cam.position_smoothing_enabled = not editing
-	cam.position_smoothing_speed = 6.0
+	cam.position_smoothing_enabled = false   # smoothed by hand in _process, in step with movement
 	cam.make_current()
 	var start := Vector2(terrain.size) / 2.0
 	for e in level.get("entities", []):
@@ -116,7 +116,8 @@ func ui_blocking() -> bool:
 	return hud != null and hud.has_method("blocking") and hud.blocking()
 
 
-func _physics_process(dt: float) -> void:
+func _process(dt: float) -> void:
+	dt = minf(dt, 1.0 / 30.0)
 	if edit_mode or player == null:
 		return
 	if not running():
@@ -130,10 +131,11 @@ func _physics_process(dt: float) -> void:
 	_story(dt)
 	# camera follows the player, looking up a little when on high ground
 	var target := player.position + Vector2(0, -player.elev - 30.0) + player.vel * 0.15
-	cam.position = target
-	if shake_t > 0.0:
+	cam.position = cam.position.lerp(target, 1.0 - exp(-dt * 7.0)) if cam_ready else target
+	cam_ready = true
+	if shake_t > 0.0 and Game.setting("screen_shake", false):
 		shake_t -= dt
-		cam.offset = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * 10.0 * shake_t / 0.3
+		cam.offset = Vector2(sin(shake_t * 90.0), cos(shake_t * 77.0)) * 5.0 * shake_t / 0.3
 	else:
 		cam.offset = Vector2.ZERO
 

@@ -19,6 +19,15 @@ func _ready() -> void:
 	main.menu.open("levels")
 	await _wait(10)
 	await _shot("02_levels")
+	main.menu.open("chapter:1")
+	await _wait(10)
+	await _shot("02b_chapter1")
+	main.menu.open("title")
+	main.menu.root.add_child(Options.make(Callable()))
+	await _wait(10)
+	await _shot("02c_options")
+	Game.progress.gear = {"sling": true, "bow": true, "salgada": true}
+	Game.progress.weapon = "salgada"
 	var f15 := _file(15)
 	main.play_level(f15, true)
 	await _wait(30)

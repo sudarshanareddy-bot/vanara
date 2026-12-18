@@ -337,7 +337,7 @@
    "need": {
     "softwood": 3
    },
-   "desc": "A starter club (+0, but sturdy)."
+   "desc": "Light, very fast club."
   },
   {
    "id": "sling",
@@ -346,7 +346,16 @@
     "bamboo": 2,
     "fibre": 1
    },
-   "desc": "Thrown stones hit harder (3 damage)."
+   "desc": "Ranged weapon: hurls stones (aim with the mouse or the direction you face)."
+  },
+  {
+   "id": "bow",
+   "name": "Bamboo bow",
+   "need": {
+    "bamboo": 3,
+    "fibre": 2
+   },
+   "desc": "Ranged weapon: fast arrows that fly far."
   },
   {
    "id": "salgada",
@@ -373,7 +382,7 @@
     "teak": 4,
     "iron": 1
    },
-   "desc": "Blocks arrows from the front (coming soon)."
+   "desc": "Worn on your arm: blocks arrows and darts that hit you from the front."
   },
   {
    "id": "valigada",
@@ -924,6 +933,90 @@
    "c_water2": "#7ac8f0",
    "c_top": "#b8a878",
    "c_face": "#a88a60"
+  }
+ },
+ "weapons": {
+  "gada": {
+   "name": "Training gada",
+   "kind": "melee",
+   "dmg": 1,
+   "reach": 34,
+   "radius": 44,
+   "cooldown": 0.22,
+   "look": "gada",
+   "icon": "gada",
+   "desc": "Your starting mace. Hit three times in a row for a heavy finish.",
+   "always": true
+  },
+  "club": {
+   "name": "Mango-wood club",
+   "kind": "melee",
+   "dmg": 1,
+   "reach": 30,
+   "radius": 40,
+   "cooldown": 0.15,
+   "look": "club",
+   "icon": "club",
+   "desc": "Light and very fast."
+  },
+  "khairclub": {
+   "name": "Khair spiked club",
+   "kind": "melee",
+   "dmg": 2,
+   "reach": 34,
+   "radius": 44,
+   "cooldown": 0.22,
+   "look": "club",
+   "icon": "club",
+   "desc": "+1 damage on every hit."
+  },
+  "salgada": {
+   "name": "Sal gada",
+   "kind": "melee",
+   "dmg": 2,
+   "reach": 38,
+   "radius": 52,
+   "cooldown": 0.3,
+   "knock": 1.5,
+   "look": "gada",
+   "icon": "gada",
+   "desc": "Heavy mace: +1 damage, knocks foes far."
+  },
+  "valigada": {
+   "name": "Vali's gada",
+   "kind": "melee",
+   "dmg": 3,
+   "reach": 40,
+   "radius": 56,
+   "cooldown": 0.26,
+   "knock": 1.6,
+   "shockwave": true,
+   "look": "gada",
+   "weapon_color": "#ffd84a",
+   "icon": "gada",
+   "desc": "Your father's mace: +2 damage, the heavy finish makes a shockwave."
+  },
+  "sling": {
+   "name": "Bamboo sling",
+   "kind": "ranged",
+   "dmg": 2,
+   "speed": 560,
+   "cooldown": 0.55,
+   "shot": "stone",
+   "look": "sling",
+   "icon": "sling",
+   "desc": "Ranged: hurls stones at whatever you aim at."
+  },
+  "bow": {
+   "name": "Bamboo bow",
+   "kind": "ranged",
+   "dmg": 2,
+   "speed": 760,
+   "cooldown": 0.42,
+   "shot": "arrow",
+   "look": "bow",
+   "icon": "bow",
+   "desc": "Ranged: fast arrows that fly far."
   }
  }
 }

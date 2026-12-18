@@ -486,9 +486,9 @@ func _draw() -> void:
 	var c := Color(1, 1, 1, alpha)
 	modulate = c if not (world.edit_mode and not active) else Color(1, 1, 1, 0.5)
 	if info.get("animal", false):
-		Look.animal(self, feet(), str(info.get("look", "boar")), style, pose)
+		draw_figure(style, pose, str(style.get("body", "boar")))
 	else:
-		Look.stick(self, feet(), style, pose)
+		draw_figure(style, pose)
 	if smoke_form:
 		for i in 7:
 			draw_circle(feet() + Vector2(sin(Game.clock * 3 + i) * 26, -30 - i * 9), 18, Color(0.4, 0.4, 0.4, 0.4))

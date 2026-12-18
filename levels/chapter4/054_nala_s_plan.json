@@ -29,12 +29,12 @@
     {"type": "npc", "x": 390, "y": 860, "variant": "nala", "tag": "mentor", "lines": ["Place stones to the design of Nala, son of the divine architect Vishwakarma.", "Go now, Angada. Rama's cause needs you."]},
     {"type": "stepstone", "x": 1300, "y": 900},
     {"type": "stepstone", "x": 1894, "y": 900},
-    {"type": "pebble", "x": 1516, "y": 889},
-    {"type": "pebble", "x": 1155, "y": 861},
-    {"type": "pebble", "x": 884, "y": 864},
+    {"type": "pebble", "x": 866, "y": 916},
+    {"type": "pebble", "x": 1150, "y": 918},
+    {"type": "pebble", "x": 1660, "y": 934},
     {"type": "shrine", "x": 942, "y": 960, "tag": "lamp"},
-    {"type": "trap", "x": 1110, "y": 888, "variant": "snare", "w": 80, "h": 50},
-    {"type": "trap", "x": 1889, "y": 780, "variant": "darts", "w": 80, "h": 50, "dx": 0, "dy": 1},
+    {"type": "trap", "x": 1110, "y": 883, "variant": "snare", "w": 80, "h": 50},
+    {"type": "trap", "x": 1889, "y": 881, "variant": "snare", "w": 80, "h": 50},
     {"type": "exit", "x": 2700, "y": 900, "w": 140, "h": 140, "tag": "exit"}
   ],
   "story": [

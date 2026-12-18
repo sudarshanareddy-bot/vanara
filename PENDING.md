@@ -27,3 +27,7 @@ A plain list of everything not done yet in Vanara. Ticked items are done.
 
 ## Later
 - [ ] Steam release, controller testing, console versions (through Godot console partners).
+
+## v0.2.0 (18 Dec playtest fixes)
+- Done: main menu, chapter select, options (master/music/effects volume, full screen, screen shake), background music (placeholder, `tools/make_music.py`), no more shaking lines, solid 3D characters (`scripts/art/figure3d.gd`, drop-in `art/models/char_<id>.glb`), weapon bar and switching, sling and bamboo bow, teak shield blocks arrows, levels rebuilt room by room (`tools/gen_levels.py`, `build2`).
+- Still rough: 3D models are built from simple shapes (good for swapping in artist models later); levels other than 15 are generated drafts to polish in the editor.

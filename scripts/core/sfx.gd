@@ -33,13 +33,41 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	for i in 8:
 		var p := AudioStreamPlayer.new()
+		p.bus = "Effects"
 		add_child(p)
 		_players.append(p)
+	_music = AudioStreamPlayer.new()
+	_music.bus = "Music"
+	add_child(_music)
+
+
+var _music: AudioStreamPlayer
+var _music_name := ""
+
+
+func play_music(track: String) -> void:
+	## Background music: res://sounds/music_<track>.ogg or .wav (loops).
+	if track == _music_name:
+		return
+	_music_name = track
+	_music.stop()
+	if track == "":
+		return
+	for ext in ["ogg", "wav"]:
+		var path := "res://sounds/music_%s.%s" % [track, ext]
+		if ResourceLoader.exists(path):
+			var st: AudioStream = load(path)
+			if st is AudioStreamWAV:
+				st.loop_mode = AudioStreamWAV.LOOP_FORWARD
+				st.loop_end = int(st.get_length() * st.mix_rate)
+			elif st is AudioStreamOggVorbis:
+				st.loop = true
+			_music.stream = st
+			_music.play()
+			return
 
 
 func play(sound: String, pitch: float = 1.0) -> void:
-	if not Game.progress.get("settings", {}).get("sound", true):
-		return
 	var s: AudioStream = _sound(sound)
 	if s == null:
 		return
@@ -47,7 +75,7 @@ func play(sound: String, pitch: float = 1.0) -> void:
 		if not p.playing:
 			p.stream = s
 			p.pitch_scale = pitch * randf_range(0.94, 1.06)
-			p.volume_db = linear_to_db(float(Game.progress.get("settings", {}).get("volume", 0.8)))
+			p.volume_db = 0.0
 			p.play()
 			return
 

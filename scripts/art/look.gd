@@ -42,9 +42,10 @@ static func draw_tex(ci: CanvasItem, t: Texture2D, feet: Vector2, scale: float, 
 
 
 # ------------------------------------------------------------------ helpers
-static func jit(v: Vector2, i: int) -> Vector2:
-	var b := Game.boil
-	return v + Vector2(fmod(sin(i * 12.9898 + b * 78.233) * 43758.5453, 1.0), fmod(sin(i * 4.1414 + b * 39.425) * 24634.6345, 1.0)) * 1.3
+static func jit(v: Vector2, _i: int) -> Vector2:
+	# Lines used to "boil" (move a little 10 times a second). Removed after the
+	# 18 Dec playtest: everything must stay still.
+	return v
 
 
 static func line(ci: CanvasItem, pts: Array, col: Color, w: float, seed := 0) -> void:
@@ -256,6 +257,21 @@ static func stick(ci: CanvasItem, feet: Vector2, style: Dictionary, pose: Dictio
 	ci.draw_set_transform(Vector2.ZERO)
 
 
+static func weapon_icon(ci: CanvasItem, c: Vector2, w: String, style: Dictionary) -> void:
+	## Small picture of a weapon for the HUD weapon bar.
+	match w:
+		"sling":
+			line(ci, [c + Vector2(-16, 16), c + Vector2(0, -4), c + Vector2(16, 16)], Color("8a5a30"), 4.0)
+			line(ci, [c + Vector2(0, -4), c + Vector2(0, -18)], Color("8a5a30"), 4.0)
+			circ(ci, c + Vector2(0, -20), 5, Color("c8c2b8"), 2.0)
+		"bow":
+			ci.draw_arc(c + Vector2(-8, 0), 20, -1.2, 1.2, 14, Color("8a5a30"), 4.0, true)
+			ci.draw_line(c + Vector2(-8, 0) + Vector2(cos(-1.2), sin(-1.2)) * 20, c + Vector2(-8, 0) + Vector2(cos(1.2), sin(1.2)) * 20, INK, 1.5, true)
+			ci.draw_line(c + Vector2(-6, 0), c + Vector2(18, 0), INK, 2.5, true)
+		_:
+			_weapon(ci, w, c + Vector2(-12, 16), -0.9, style, false, INK)
+
+
 static func _weapon(ci: CanvasItem, w: String, hand: Vector2, a: float, style: Dictionary, flash: bool, ink: Color) -> void:
 	var big: float = float(style.get("weapon_size", 1.0))
 	match w:
@@ -285,6 +301,8 @@ static func _weapon(ci: CanvasItem, w: String, hand: Vector2, a: float, style: D
 			ellipse(ci, e, 12 * big, 7 * big, Color("c9ced4"), 2.4, a + PI / 2, ink)
 		"bow":
 			ci.draw_arc(hand, 16, a - 1.2, a + 1.2, 10, Color("8a5a30"), 3.0, true)
+		"sling":
+			line(ci, [hand, hand + Vector2(cos(a), sin(a)) * 14.0], Color("8a5a30"), 3.0, 34)
 		"staff":
 			var e := hand + Vector2(cos(a), sin(a)) * 40.0
 			line(ci, [hand - Vector2(cos(a), sin(a)) * 18, e], Color("8a5a30"), 3.0, 34)

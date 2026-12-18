@@ -73,6 +73,11 @@ func _start_play() -> void:
 	world.hud = hud
 	hud.world = world
 	world.load_level(current_level.duplicate(true), current_file, false)
+	var has_boss := false
+	for e in current_level.get("entities", []):
+		if str(e.get("type", "")) == "boss":
+			has_boss = true
+	Sfx.play_music("boss" if has_boss else "level")
 	world.level_won.connect(_on_won)
 	world.request_cutscene.connect(func(id): pass)
 	hud.pause_action.connect(_on_pause_action)
@@ -85,7 +90,7 @@ func _on_pause_action(what: String) -> void:
 	match what:
 		"restart": play_level(current_file, true)
 		"editor": open_editor(current_file)
-		"menu": show_menu("levels")
+		"menu": show_menu("title")
 
 
 func _on_won() -> void:

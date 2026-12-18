@@ -97,7 +97,7 @@ func set_paused(on: bool) -> void:
 	if pause_panel == null:
 		pause_panel = _panel("Paused")
 		var box: VBoxContainer = pause_panel.get_child(0)
-		for item in [["Resume", "resume"], ["Restart level", "restart"], ["Open this level in the editor", "editor"], ["Controls", "controls"], ["Quit to menu", "menu"]]:
+		for item in [["Resume", "resume"], ["Restart level", "restart"], ["Options (volume, screen)", "options"], ["Controls", "controls"], ["Open this level in the editor", "editor"], ["Quit to main menu", "menu"]]:
 			var b := _button(item[0])
 			var what: String = item[1]
 			b.pressed.connect(func(): _pause_pick(what))
@@ -112,11 +112,15 @@ func _pause_pick(what: String) -> void:
 	Sfx.play("click")
 	if what == "resume":
 		set_paused(false)
+	elif what == "options":
+		var op := Options.make(func(): pass)
+		add_child(op)
 	elif what == "controls":
 		show_dialog("Controls", [
 			"Move: WASD, arrow keys, gamepad stick, or hold the right mouse button to walk toward the pointer.",
 			"Space: jump (press again in the air to double jump). Jump near a swing branch to tail-swing. Jump into a tree to hide.",
-			"J or left click: gada combo (3 hits). Attack in the air: ground slam. Shift: dodge roll.",
+			"J or left click: attack with the weapon in your hand (melee: 3-hit combo; sling and bow: shoot where the mouse points, or where you face). Attack in the air: ground slam. Shift: dodge roll.",
+			"R / F or mouse wheel (gamepad: D-pad left/right): switch weapon. Craft new weapons at a workbench with C; they appear in the weapon bar, bottom right.",
 			"E: talk, shake trees, pick up stones, light diyas, spare enemies. Attack while carrying a stone throws it.",
 			"Q: use power, Tab: change power. 1, 2, 3: medicines. C: craft at a workbench. F2: level editor. Esc: pause.",
 		], Callable())
@@ -216,9 +220,13 @@ func _craft(r: Dictionary) -> void:
 		else:
 			Game.progress.inventory[k] = int(Game.progress.inventory[k]) - int(r.need[k])
 	Game.progress.gear[r.id] = true
+	if Game.catalog.get("weapons", {}).has(r.id):
+		Game.progress.weapon = r.id
+		toast("Crafted and equipped: %s. Switch weapons with R / F or the mouse wheel." % r.name, 4.0)
+	else:
+		toast("Crafted: %s. %s" % [r.name, r.desc], 3.0)
 	Game.save_progress()
 	Sfx.play("power")
-	toast("Crafted: %s. %s" % [r.name, r.desc], 3.0)
 	open_crafting()
 
 
@@ -234,6 +242,38 @@ func _box(r: Rect2, fill := PAPER) -> void:
 	sb.set_border_width_all(3)
 	sb.set_corner_radius_all(10)
 	canvas.draw_style_box(sb, r)
+
+
+func _draw_weapons(vs: Vector2, pl: Player) -> void:
+	## Weapon bar (bottom right): every weapon slot, the one in hand highlighted.
+	var all: Dictionary = Game.catalog.get("weapons", {})
+	var cur := str(pl.weapon().get("id", "gada"))
+	var n := all.size()
+	var slot := 64.0
+	var x0 := vs.x - 24.0 - n * (slot + 6.0)
+	var y0 := vs.y - 24.0 - slot
+	var pop := pl.weapon_flash / 0.6
+	_box(Rect2(x0 - 10, y0 - 44, n * (slot + 6.0) + 14, slot + 54), Color(1, 0.99, 0.95, 0.92))
+	var w: Dictionary = all.get(cur, {})
+	_txt(Vector2(x0, y0 - 16), "%s  ·  %s" % [w.get("name", cur), "ranged: aim with the mouse" if w.get("kind", "") == "ranged" else "melee"], 20)
+	var hint := "switch: R / F / wheel"
+	_txt(Vector2(vs.x - 30 - _font.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x, y0 - 16), hint, 16, Color("8a7060"))
+	var i := 0
+	for id in all:
+		var r := Rect2(x0 + i * (slot + 6.0), y0, slot, slot)
+		var owned: bool = Game.owns_weapon(id)
+		var on: bool = id == cur
+		if on:
+			r = r.grow(3.0 + pop * 4.0)
+		_box(r, Color("ffd98a") if on else (Color("fff4d8") if owned else Color("d8d0c0")))
+		if owned:
+			var wi: Dictionary = all[id]
+			var look := str(wi.get("look", "gada"))
+			var st := {"weapon_color": wi.get("weapon_color", "#f3c23f")}
+			Look.weapon_icon(canvas, r.get_center(), look, st)
+		else:
+			_txt(r.get_center() + Vector2(0, 9), "?", 26, Color("9a9080"), HORIZONTAL_ALIGNMENT_CENTER, 0)
+		i += 1
 
 
 func _draw_hud() -> void:
@@ -290,6 +330,7 @@ func _draw_hud() -> void:
 		x += 100
 	if pl.carry:
 		_txt(Vector2(x + 10, vs.y - 33), "Carrying a stone: attack to throw", 18, Color.WHITE)
+	_draw_weapons(vs, pl)
 	# interaction bubble
 	if world.focus and not blocking():
 		var e := world.focus
@@ -303,9 +344,10 @@ func _draw_hud() -> void:
 	for e in world.ents:
 		if e is Enemy and e.is_boss and e.active and not e.dead and e.noticed:
 			var bw := 600.0
-			_box(Rect2(vs.x / 2 - bw / 2, vs.y - 64, bw, 26), Color("3a2a20"))
-			canvas.draw_rect(Rect2(vs.x / 2 - bw / 2 + 3, vs.y - 61, (bw - 6) * maxf(0, e.hp) / e.max_hp, 20), Color("c0402a"))
-			_txt(Vector2(vs.x / 2, vs.y - 74), str(e.info.get("name", "Boss")), 24, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, 0)
+			var bx := vs.x / 2 - bw / 2 - 60
+			_box(Rect2(bx, 58, bw, 26), Color("3a2a20"))
+			canvas.draw_rect(Rect2(bx + 3, 61, (bw - 6) * maxf(0, e.hp) / e.max_hp, 20), Color("c0402a"))
+			_txt(Vector2(bx, 48), str(e.info.get("name", "Boss")), 26, Color.WHITE)
 			break
 	# toasts
 	var ty := vs.y - 130.0

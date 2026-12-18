@@ -83,9 +83,9 @@ func _draw() -> void:
 	if swing_t > 0.0:
 		pose.arm = -2.0 + (1.0 - swing_t / 0.25) * 2.6
 	if str(style.get("body", "")) != "":
-		Look.animal(self, feet(), str(style.get("body")), style, pose)
+		draw_figure(style, pose, str(style.get("body")))
 	else:
-		Look.stick(self, feet(), style, pose)
+		draw_figure(style, pose)
 	if not talked and interact_label() != "" and world.player and world.player.position.distance_to(position) > 80.0:
 		var b := feet() + Vector2(0, -95 * float(style.get("scale", 1.0)) + sin(Game.clock * 3.0) * 3.0)
 		Look.circ(self, b, 9, Color("fffdf4"), 2.4)
