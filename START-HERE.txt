@@ -3,7 +3,9 @@ VANARA v0.1.0 - HOW TO START IT
 
 ON YOUR PC (Windows)
  1. Open this folder: C:\Home Projects\Vanara\v0.1.0
- 2. Double-click Vanara.exe
+ 2. FIRST TIME ONLY: double-click "Put Vanara together.bat".
+    It joins the downloaded pieces into Vanara.exe and says Done.
+    Press any key to close it. Then double-click Vanara.exe
  3. If Windows says "Windows protected your PC", click "More info",
     then "Run anyway". (It says this because the game isn't signed yet.)
  4. On the title screen:
