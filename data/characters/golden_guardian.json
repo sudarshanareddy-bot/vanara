@@ -1,0 +1,13 @@
+{
+ "name": "Golden Guardian",
+ "style": "Tanjore gold leaf",
+ "head": "#f0c040",
+ "ink": "#7a4a10",
+ "eye": "#e02040",
+ "armor": "#e0a820",
+ "crown": "#40c080",
+ "weapon": "gada",
+ "weapon_color": "#40c0e0",
+ "scale": 2.0,
+ "id": "golden_guardian"
+}

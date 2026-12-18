@@ -1,0 +1,10 @@
+{
+ "name": "Bear warrior",
+ "head": "#4a3020",
+ "muzzle": "#a88060",
+ "ears": true,
+ "cloth": "#5a4030",
+ "weapon": "club",
+ "bulk": 1.3,
+ "id": "bear"
+}

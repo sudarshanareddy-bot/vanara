@@ -1,0 +1,10 @@
+{
+ "name": "Rakshasa soldier",
+ "head": "#8a5a5a",
+ "horns": true,
+ "angry": true,
+ "armor": "#3b2f4a",
+ "weapon": "sword",
+ "bulk": 1.2,
+ "id": "soldier"
+}

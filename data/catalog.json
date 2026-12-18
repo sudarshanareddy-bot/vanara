@@ -1,0 +1,929 @@
+{
+ "chapters": {
+  "1": "Kishkindha",
+  "2": "The Search South",
+  "3": "The Shore and Hanuman's Leap",
+  "4": "Building Rama Setu",
+  "5": "The War of Lanka",
+  "6": "Return to Kishkindha"
+ },
+ "sources": {
+  "Valmiki": "This event is in Valmiki's Ramayana.",
+  "Later tradition": "This comes from later retellings such as the Ramcharitmanas or folk tales, not Valmiki.",
+  "Side story": "This level is invented for the game, set around real events without changing them."
+ },
+ "types": {
+  "player_start": {
+   "label": "Player start",
+   "help": "Where Angada begins. One per level."
+  },
+  "tree": {
+   "label": "Tree",
+   "defaults": {
+    "variant": "mango",
+    "scale": 1.4
+   },
+   "fields": {
+    "scale": "float",
+    "fruit": "int"
+   },
+   "help": "Shake with E for fruit, medicine or wood. Jump into it to hide."
+  },
+  "enemy": {
+   "label": "Enemy",
+   "defaults": {
+    "variant": "spy"
+   },
+   "fields": {
+    "hp": "int"
+   },
+   "help": "Tag a group (e.g. spies) so a story step can wait for 'defeat:spies'. Tick Asleep to hide it until 'wake:TAG'."
+  },
+  "boss": {
+   "label": "Boss",
+   "defaults": {
+    "variant": "vikata",
+    "tag": "boss",
+    "asleep": true
+   },
+   "fields": {
+    "hp": "int"
+   },
+   "help": "Usually asleep until a story step does 'wake:boss'."
+  },
+  "npc": {
+   "label": "Character",
+   "defaults": {
+    "variant": "jambavan",
+    "lines": [
+     "Hello, Angada."
+    ]
+   },
+   "fields": {
+    "name": "str",
+    "lines": "text"
+   },
+   "help": "Press E to talk. Give it a tag so a story step can wait for 'talk:TAG'."
+  },
+  "ally": {
+   "label": "Ally (fights with you)",
+   "defaults": {
+    "variant": "vanara_soldier",
+    "follow": true
+   },
+   "fields": {
+    "name": "str",
+    "follow": "bool"
+   }
+  },
+  "rock": {
+   "label": "Rock",
+   "defaults": {
+    "scale": 1.0
+   },
+   "fields": {
+    "scale": "float"
+   }
+  },
+  "boulder": {
+   "label": "Boulder",
+   "defaults": {
+    "scale": 1.0
+   },
+   "fields": {
+    "scale": "float"
+   }
+  },
+  "pebble": {
+   "label": "Stone to throw",
+   "help": "Pick up with E, attack to throw."
+  },
+  "pickup": {
+   "label": "Pickup",
+   "defaults": {
+    "variant": "mango"
+   },
+   "fields": {
+    "text": "str"
+   },
+   "help": "Walk over it to collect. Scrolls can hold lore text."
+  },
+  "shrine": {
+   "label": "Diya shrine (checkpoint)",
+   "help": "Light with E: checkpoint, full health and Bhakti."
+  },
+  "sacred_rock": {
+   "label": "Sacred rock",
+   "help": "Chant Rama's name here with E for Bhakti."
+  },
+  "bench": {
+   "label": "Workbench",
+   "help": "Craft weapons here (E or C)."
+  },
+  "stepstone": {
+   "label": "River stone",
+   "defaults": {
+    "scale": 1.0
+   },
+   "help": "Walk toward water and Angada leaps to the next stone."
+  },
+  "swing": {
+   "label": "Swing branch",
+   "defaults": {
+    "dx": 260,
+    "dy": 0
+   },
+   "fields": {
+    "dx": "int",
+    "dy": "int"
+   },
+   "help": "Jump near it to tail-swing. dx/dy is where you land, measured from the branch."
+  },
+  "trap": {
+   "label": "Trap",
+   "defaults": {
+    "variant": "spike",
+    "w": 80,
+    "h": 44
+   },
+   "fields": {
+    "w": "int",
+    "h": "int",
+    "length": "int",
+    "dx": "float",
+    "dy": "float"
+   },
+   "help": "spike pit, snare net, rolling log (length), poison darts (dx/dy = direction), fire line, illusion floor, thorns (yours, hurts enemies)."
+  },
+  "barrier": {
+   "label": "Barrier / gate",
+   "defaults": {
+    "w": 60,
+    "h": 240,
+    "tag": "gate"
+   },
+   "fields": {
+    "w": "int",
+    "h": "int"
+   },
+   "help": "Blocks the way until a story step does 'open:TAG'."
+  },
+  "zone": {
+   "label": "Story zone (invisible)",
+   "defaults": {
+    "w": 200,
+    "h": 200,
+    "tag": "zone"
+   },
+   "fields": {
+    "w": "int",
+    "h": "int"
+   },
+   "help": "A story step 'reach:TAG' finishes when Angada walks in."
+  },
+  "exit": {
+   "label": "Level exit",
+   "defaults": {
+    "w": 140,
+    "h": 140,
+    "tag": "exit"
+   },
+   "fields": {
+    "w": "int",
+    "h": "int"
+   },
+   "help": "A flag gate. Story step 'reach:exit'."
+  },
+  "decor": {
+   "label": "Building / decoration",
+   "defaults": {
+    "variant": "temple",
+    "scale": 1.0
+   },
+   "fields": {
+    "scale": "float",
+    "breakable": "bool",
+    "color": "str"
+   }
+  }
+ },
+ "tree_variants": {
+  "mango": {
+   "name": "Mango",
+   "fruit": 3,
+   "fruit_item": "mango",
+   "wood": "softwood",
+   "wood_n": 2,
+   "tip": "Mango: the fruit restores a health petal; soft wood makes a starter club."
+  },
+  "banyan": {
+   "name": "Banyan",
+   "med": "sap",
+   "wood": "fibre",
+   "wood_n": 1,
+   "radius": 22,
+   "tip": "Banyan: the best hiding canopy. Its milky sap closes wounds (key 1); aerial roots make rope."
+  },
+  "peepal": {
+   "name": "Peepal",
+   "sacred": true,
+   "radius": 22,
+   "tip": "Peepal is sacred: never cut. Pray under it for Bhakti."
+  },
+  "neem": {
+   "name": "Neem",
+   "med": "neem",
+   "wood": "lightwood",
+   "wood_n": 1,
+   "tip": "Neem: its bitter paste cures poison (key 2). Snakes avoid it."
+  },
+  "bamboo": {
+   "name": "Bamboo",
+   "wood": "bamboo",
+   "wood_n": 2,
+   "hide": false,
+   "tip": "Bamboo poles make slings and javelins."
+  },
+  "sal": {
+   "name": "Sal",
+   "med": "resin",
+   "wood": "salwood",
+   "wood_n": 2,
+   "tip": "Sal: hard wood for strong maces; its resin smoke hides you (key 3)."
+  },
+  "teak": {
+   "name": "Teak",
+   "wood": "teak",
+   "wood_n": 2,
+   "tip": "Teak: hard, heavy wood for shields and hammers."
+  },
+  "arjuna": {
+   "name": "Arjuna",
+   "wood": "mediumwood",
+   "wood_n": 1,
+   "med": "sap",
+   "tip": "Arjuna grows by rivers; its bark tonic strengthens the heart."
+  },
+  "bael": {
+   "name": "Bael",
+   "fruit": 2,
+   "fruit_item": "bael",
+   "wood": "mediumwood",
+   "wood_n": 1,
+   "tip": "Bael: a hard temple fruit that cures sickness."
+  },
+  "amla": {
+   "name": "Amla",
+   "fruit": 3,
+   "fruit_item": "fruit",
+   "wood": "lightwood",
+   "wood_n": 1,
+   "hide": false,
+   "tip": "Amla: low and bushy; its fruit restores stamina."
+  },
+  "ashoka": {
+   "name": "Ashoka",
+   "wood": "finewood",
+   "wood_n": 1,
+   "tip": "Ashoka: red flowers; its bark removes fear. Sita waited in Lanka's Ashoka grove."
+  },
+  "sandalwood": {
+   "name": "Sandalwood",
+   "wood": "sandalwood",
+   "wood_n": 1,
+   "med": "sap",
+   "tip": "Sandalwood: rare and fragrant, for holy weapons."
+  },
+  "khair": {
+   "name": "Khair",
+   "wood": "thorns",
+   "wood_n": 3,
+   "hurts": true,
+   "hide": false,
+   "tip": "Khair (thorn acacia): thorny, hurts to touch. Thorns make spiked clubs."
+  },
+  "palm": {
+   "name": "Palmyra palm",
+   "fruit": 3,
+   "fruit_item": "coconut",
+   "wood": "fibre",
+   "wood_n": 1,
+   "hide": false,
+   "tip": "Palmyra palm: coconut water, palm-leaf scrolls and fibre rope."
+  }
+ },
+ "items": {
+  "softwood": "Soft wood",
+  "fibre": "Vine fibre",
+  "lightwood": "Light wood",
+  "bamboo": "Bamboo",
+  "salwood": "Sal wood",
+  "teak": "Teak",
+  "mediumwood": "Medium wood",
+  "finewood": "Fine wood",
+  "sandalwood": "Sandalwood",
+  "thorns": "Khair thorns",
+  "iron": "Iron scrap",
+  "sap": "Banyan sap",
+  "neem": "Neem paste",
+  "resin": "Sal resin",
+  "honey": "Honey",
+  "mango": "Mango"
+ },
+ "recipes": [
+  {
+   "id": "club",
+   "name": "Mango-wood club",
+   "need": {
+    "softwood": 3
+   },
+   "desc": "A starter club (+0, but sturdy)."
+  },
+  {
+   "id": "sling",
+   "name": "Bamboo sling",
+   "need": {
+    "bamboo": 2,
+    "fibre": 1
+   },
+   "desc": "Thrown stones hit harder (3 damage)."
+  },
+  {
+   "id": "salgada",
+   "name": "Sal gada",
+   "need": {
+    "salwood": 4,
+    "stone": 1
+   },
+   "desc": "Heavy mace: +1 damage on every hit."
+  },
+  {
+   "id": "khairclub",
+   "name": "Khair spiked club",
+   "need": {
+    "mediumwood": 2,
+    "thorns": 5
+   },
+   "desc": "+1 damage on every hit."
+  },
+  {
+   "id": "teakshield",
+   "name": "Teak shield",
+   "need": {
+    "teak": 4,
+    "iron": 1
+   },
+   "desc": "Blocks arrows from the front (coming soon)."
+  },
+  {
+   "id": "valigada",
+   "name": "Vali's gada",
+   "need": {
+    "sandalwood": 1,
+    "iron": 3,
+    "salwood": 2,
+    "teak": 2
+   },
+   "bhakti": 4,
+   "desc": "Your father's legendary mace: +2 damage."
+  }
+ ],
+ "pickup_variants": {
+  "mango": {},
+  "blessing": {},
+  "scroll": {},
+  "honey": {},
+  "iron": {},
+  "sap": {},
+  "neem": {},
+  "resin": {},
+  "softwood": {},
+  "bamboo": {},
+  "salwood": {},
+  "fibre": {}
+ },
+ "npc_variants": {
+  "jambavan": {},
+  "hanuman": {},
+  "sugriva": {},
+  "rama": {},
+  "lakshmana": {},
+  "tara": {},
+  "vali": {},
+  "nala": {},
+  "nila": {},
+  "vibhishana": {},
+  "dadhimukha_npc": {},
+  "swayamprabha": {},
+  "sampati": {},
+  "villager": {},
+  "sage": {},
+  "vanara_soldier": {},
+  "bear": {},
+  "squirrel": {},
+  "bharata": {},
+  "sita": {},
+  "garuda": {},
+  "sushena": {},
+  "matali": {},
+  "shuka_disguised": {}
+ },
+ "ally_variants": {
+  "vanara_soldier": {},
+  "bear": {},
+  "hanuman": {},
+  "nila": {},
+  "jambavan": {},
+  "lakshmana": {},
+  "sugriva": {}
+ },
+ "decor_variants": {
+  "temple": {
+   "radius": 100
+  },
+  "cave": {},
+  "hut": {
+   "radius": 40
+  },
+  "wall": {
+   "radius": 55
+  },
+  "palace": {
+   "radius": 130
+  },
+  "gate": {
+   "radius": 50
+  },
+  "boat": {
+   "radius": 50
+  },
+  "banner": {
+   "radius": 8
+  },
+  "fire": {
+   "radius": 14
+  },
+  "bridge": {},
+  "bones": {},
+  "bench": {
+   "radius": 26
+  }
+ },
+ "trap_variants": {
+  "spike": {},
+  "snare": {},
+  "log": {},
+  "darts": {},
+  "fire": {},
+  "illusion": {},
+  "thorns": {}
+ },
+ "enemy_variants": {
+  "boar": {
+   "name": "Wild boar",
+   "hp": 4,
+   "speed": 150,
+   "ai": "charge",
+   "animal": true,
+   "look": "boar",
+   "radius": 18
+  },
+  "boar_alpha": {
+   "name": "Boar alpha",
+   "hp": 10,
+   "speed": 160,
+   "dmg": 2,
+   "ai": "charge",
+   "animal": true,
+   "look": "boar_alpha",
+   "radius": 26
+  },
+  "snake": {
+   "name": "Forest serpent",
+   "hp": 2,
+   "speed": 80,
+   "ai": "lunge",
+   "poison": true,
+   "animal": true,
+   "look": "snake",
+   "radius": 12
+  },
+  "spy": {
+   "name": "Rakshasa spy",
+   "hp": 4,
+   "speed": 140,
+   "ai": "melee",
+   "surrender": true,
+   "look": "spy"
+  },
+  "scout": {
+   "name": "Rakshasa scout",
+   "hp": 4,
+   "speed": 150,
+   "ai": "melee",
+   "surrender": true,
+   "look": "scout"
+  },
+  "dart_scout": {
+   "name": "Dart scout",
+   "hp": 3,
+   "speed": 130,
+   "ai": "ranged",
+   "projectile": "dart",
+   "look": "scout",
+   "range": 260
+  },
+  "archer": {
+   "name": "Rakshasa archer",
+   "hp": 3,
+   "speed": 120,
+   "ai": "ranged",
+   "projectile": "arrow",
+   "look": "archer",
+   "surrender": true
+  },
+  "pishacha": {
+   "name": "Pishacha ghoul",
+   "hp": 2,
+   "speed": 190,
+   "ai": "melee",
+   "look": "pishacha",
+   "rate": 0.9
+  },
+  "illusion": {
+   "name": "Cave illusion",
+   "hp": 1,
+   "speed": 160,
+   "ai": "melee",
+   "look": "illusion"
+  },
+  "automaton": {
+   "name": "Golden automaton",
+   "hp": 8,
+   "speed": 90,
+   "ai": "melee",
+   "armor_front": true,
+   "look": "automaton"
+  },
+  "crab": {
+   "name": "Giant crab",
+   "hp": 5,
+   "speed": 100,
+   "ai": "melee",
+   "armor_front": true,
+   "animal": true,
+   "look": "crab",
+   "radius": 20
+  },
+  "raider": {
+   "name": "Rakshasa raider",
+   "hp": 4,
+   "speed": 130,
+   "ai": "ranged",
+   "projectile": "net",
+   "look": "raider",
+   "rate": 2.6
+  },
+  "croc": {
+   "name": "Crocodile",
+   "hp": 5,
+   "speed": 90,
+   "ai": "lunge",
+   "animal": true,
+   "look": "croc",
+   "radius": 22
+  },
+  "sea_serpent": {
+   "name": "Sea serpent",
+   "hp": 4,
+   "speed": 90,
+   "ai": "lunge",
+   "animal": true,
+   "look": "sea_serpent"
+  },
+  "shapeshifter": {
+   "name": "Shape-shifter",
+   "hp": 4,
+   "speed": 150,
+   "ai": "melee",
+   "look": "shapeshifter"
+  },
+  "soldier": {
+   "name": "Rakshasa soldier",
+   "hp": 6,
+   "speed": 120,
+   "ai": "melee",
+   "armor_front": true,
+   "surrender": true,
+   "look": "soldier"
+  },
+  "drummer": {
+   "name": "War drummer",
+   "hp": 4,
+   "speed": 100,
+   "ai": "support",
+   "look": "drummer"
+  },
+  "sorcerer": {
+   "name": "Mayavi sorcerer",
+   "hp": 5,
+   "speed": 110,
+   "ai": "caster",
+   "projectile": "fire",
+   "look": "sorcerer"
+  },
+  "elephant": {
+   "name": "War elephant",
+   "hp": 16,
+   "speed": 120,
+   "dmg": 2,
+   "ai": "charge",
+   "animal": true,
+   "look": "elephant",
+   "radius": 34
+  },
+  "chariot": {
+   "name": "Chariot rider",
+   "hp": 8,
+   "speed": 170,
+   "ai": "charge",
+   "look": "chariot",
+   "radius": 24
+  },
+  "naga": {
+   "name": "Naga serpent",
+   "hp": 4,
+   "speed": 110,
+   "ai": "ranged",
+   "projectile": "serpent",
+   "look": "naga"
+  },
+  "guard": {
+   "name": "Honey-grove guard",
+   "hp": 3,
+   "speed": 140,
+   "ai": "melee",
+   "look": "vanara_guard"
+  }
+ },
+ "boss_variants": {
+  "vikata": {
+   "name": "Vikata the Smoke Captain",
+   "hp": 16,
+   "speed": 120,
+   "patterns": [
+    "slam",
+    "smoke",
+    "slam"
+   ],
+   "needs_opening": true,
+   "look": "vikata",
+   "radius": 20
+  },
+  "forest_asura": {
+   "name": "The Forest Asura",
+   "hp": 22,
+   "speed": 100,
+   "patterns": [
+    "hurl",
+    "slam",
+    "charge"
+   ],
+   "projectile": "tree",
+   "look": "forest_asura",
+   "radius": 30
+  },
+  "golden_guardian": {
+   "name": "Hema's Golden Guardian",
+   "hp": 24,
+   "speed": 110,
+   "patterns": [
+    "clones",
+    "slam",
+    "charge"
+   ],
+   "look": "golden_guardian",
+   "radius": 26
+  },
+  "chhayagrahi": {
+   "name": "Chhayagrahi the Shadow Seizer",
+   "hp": 24,
+   "speed": 120,
+   "patterns": [
+    "shadow",
+    "hurl",
+    "shadow",
+    "slam"
+   ],
+   "projectile": "rock",
+   "look": "chhayagrahi",
+   "radius": 26
+  },
+  "dadhimukha": {
+   "name": "Old Dadhimukha",
+   "hp": 12,
+   "speed": 130,
+   "patterns": [
+    "summon",
+    "charge"
+   ],
+   "summon": "guard",
+   "nonlethal": true,
+   "yield_text": "Dadhimukha laughs and gives up. He will tell Sugriva!",
+   "look": "dadhimukha",
+   "radius": 16
+  },
+  "makara": {
+   "name": "Makara of the Deep",
+   "hp": 28,
+   "speed": 90,
+   "patterns": [
+    "whirl",
+    "hurl",
+    "rings"
+   ],
+   "projectile": "rock",
+   "look": "makara",
+   "radius": 32
+  },
+  "vajradamshtra": {
+   "name": "Vajradamshtra",
+   "hp": 28,
+   "speed": 120,
+   "patterns": [
+    "charge",
+    "slam",
+    "summon"
+   ],
+   "summon": "soldier",
+   "needs_opening": true,
+   "look": "vajradamshtra",
+   "radius": 24
+  },
+  "prahasta": {
+   "name": "Prahasta",
+   "hp": 30,
+   "speed": 115,
+   "patterns": [
+    "summon",
+    "slam",
+    "charge"
+   ],
+   "summon": "soldier",
+   "look": "prahasta",
+   "radius": 26
+  },
+  "kumbhakarna": {
+   "name": "Kumbhakarna",
+   "hp": 60,
+   "speed": 70,
+   "dmg": 2,
+   "patterns": [
+    "rings",
+    "slam",
+    "hurl",
+    "rings"
+   ],
+   "projectile": "boulder",
+   "look": "kumbhakarna",
+   "radius": 60
+  },
+  "narantaka": {
+   "name": "Narantaka",
+   "hp": 30,
+   "speed": 160,
+   "patterns": [
+    "dive",
+    "charge",
+    "dive"
+   ],
+   "look": "narantaka",
+   "radius": 24
+  },
+  "indrajit": {
+   "name": "Indrajit",
+   "hp": 34,
+   "speed": 130,
+   "patterns": [
+    "invisible",
+    "clones",
+    "hurl"
+   ],
+   "projectile": "serpent",
+   "look": "indrajit",
+   "radius": 20
+  },
+  "mahaparshva": {
+   "name": "Mahaparshva",
+   "hp": 32,
+   "speed": 115,
+   "patterns": [
+    "slam",
+    "rings",
+    "charge"
+   ],
+   "look": "mahaparshva",
+   "radius": 24
+  },
+  "ten_faced": {
+   "name": "The Ten-Faced Guard",
+   "hp": 40,
+   "speed": 130,
+   "patterns": [
+    "summon",
+    "clones",
+    "slam",
+    "hurl"
+   ],
+   "summon": "soldier",
+   "projectile": "fire",
+   "look": "ten_faced",
+   "radius": 24
+  },
+  "shuka": {
+   "name": "Shuka the Many-Formed",
+   "hp": 40,
+   "speed": 140,
+   "patterns": [
+    "smoke",
+    "clones",
+    "hurl",
+    "dive",
+    "shadow"
+   ],
+   "projectile": "fire",
+   "look": "shuka",
+   "radius": 20
+  }
+ },
+ "biomes": {
+  "kishkindha": {},
+  "forest": {
+   "c_grass": "#8fc43a",
+   "c_top": "#4f8f2a",
+   "c_high": "#6aa83a",
+   "c_face": "#9a7a52"
+  },
+  "cave": {
+   "c_grass": "#6a5a48",
+   "c_top": "#3a2e26",
+   "c_high": "#4a3e34",
+   "c_face": "#5a4a3a",
+   "c_face2": "#3a2e24",
+   "c_stone": "#8a7a68"
+  },
+  "golden": {
+   "c_grass": "#d8c060",
+   "c_top": "#b89a30",
+   "c_high": "#c8aa40",
+   "c_face": "#a8823a",
+   "c_stone": "#e8d080"
+  },
+  "shore": {
+   "c_grass": "#e8d49a",
+   "c_top": "#a9c860",
+   "c_high": "#b8d070",
+   "c_water": "#3aa8d8",
+   "c_face": "#c8a878"
+  },
+  "lanka": {
+   "c_grass": "#9a8a6a",
+   "c_top": "#6a5a48",
+   "c_high": "#7a6a58",
+   "c_face": "#5a4436",
+   "c_stone": "#b0a090",
+   "c_path": "#c8b088"
+  },
+  "battle": {
+   "c_grass": "#b8a868",
+   "c_top": "#7a7a4a",
+   "c_high": "#8a8a5a",
+   "c_face": "#8a6a4a",
+   "c_path": "#d0b880"
+  },
+  "city": {
+   "c_grass": "#b8c860",
+   "c_stone": "#d8ccb8",
+   "c_path": "#e8d8b0"
+  },
+  "night": {
+   "c_grass": "#3a5a40",
+   "c_top": "#2a4232",
+   "c_high": "#34503a",
+   "c_face": "#4a4048",
+   "c_face2": "#302a30",
+   "c_water": "#2a4a7a",
+   "c_water2": "#4a6a9a",
+   "c_stone": "#6a6a78",
+   "c_path": "#7a7060",
+   "c_mud": "#4a3a2a"
+  },
+  "sea": {
+   "c_grass": "#e8d49a",
+   "c_water": "#2a90c8",
+   "c_water2": "#7ac8f0",
+   "c_top": "#b8a878",
+   "c_face": "#a88a60"
+  }
+ }
+}

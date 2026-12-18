@@ -1,0 +1,16 @@
+{
+ "ears": true,
+ "muzzle": "#e8c29a",
+ "tail": "#5a3a1e",
+ "name": "Dadhimukha",
+ "style": "Madhubani",
+ "head": "#e0b060",
+ "ink": "#a01010",
+ "cloth": "#20a040",
+ "sash": "#e02060",
+ "beard": true,
+ "weapon": "staff",
+ "dots": true,
+ "scale": 1.2,
+ "id": "dadhimukha"
+}

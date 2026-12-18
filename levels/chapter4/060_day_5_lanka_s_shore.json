@@ -1,0 +1,48 @@
+{
+  "format": 1,
+  "id": "ch4_60",
+  "number": 60,
+  "chapter": 4,
+  "name": "Day 5: Lanka's Shore",
+  "summary": "The bridge is done; the first Vanaras land on Lanka",
+  "source": "Valmiki",
+  "unlocks": "",
+  "biome": "lanka",
+  "size": [3000, 1800],
+  "cliff_height": 48,
+  "base": "water",
+  "intro": "The bridge is done; the first Vanaras land on Lanka.",
+  "cutscene_before": "",
+  "cutscene_after": "",
+  "lore": {"title": "Day 5: Lanka's Shore", "text": "On the fifth day the bridge reached Lanka. The bridge is called Rama Setu (also Adam's Bridge), a chain of shoals between India and Sri Lanka."},
+  "handmade": false,
+  "revision": 0,
+  "terrain": [
+    {"kind": "low", "r": 260, "points": [[250, 900]]},
+    {"kind": "low", "r": 260, "points": [[2750, 900]]},
+    {"kind": "stone", "r": 85, "points": [[400, 900], [1170, 900]]},
+    {"kind": "stone", "r": 85, "points": [[1430, 900], [1764, 900]]},
+    {"kind": "stone", "r": 85, "points": [[2024, 900], [2600, 900]]}
+  ],
+  "entities": [
+    {"type": "player_start", "x": 260, "y": 900},
+    {"type": "npc", "x": 390, "y": 860, "variant": "nala", "tag": "mentor", "lines": ["The bridge is done; the first Vanaras land on Lanka.", "Go now, Angada. Rama's cause needs you."]},
+    {"type": "ally", "x": 240, "y": 960, "variant": "vanara_soldier", "follow": true},
+    {"type": "ally", "x": 240, "y": 960, "variant": "bear", "follow": true},
+    {"type": "stepstone", "x": 1300, "y": 900},
+    {"type": "stepstone", "x": 1894, "y": 900},
+    {"type": "pebble", "x": 1687, "y": 934},
+    {"type": "pebble", "x": 1423, "y": 864},
+    {"type": "pebble", "x": 1376, "y": 863},
+    {"type": "shrine", "x": 942, "y": 960, "tag": "lamp"},
+    {"type": "bench", "x": 880, "y": 844},
+    {"type": "pickup", "x": 2289, "y": 848, "variant": "scroll", "text": "On the fifth day the bridge reached Lanka. The bridge is called Rama Setu (also Adam's Bridge), a chain of shoals between India and Sri Lanka."},
+    {"type": "trap", "x": 1110, "y": 780, "variant": "darts", "w": 80, "h": 50, "dx": 0, "dy": 1},
+    {"type": "trap", "x": 1889, "y": 899, "variant": "snare", "w": 80, "h": 50},
+    {"type": "exit", "x": 2700, "y": 900, "w": 140, "h": 140, "tag": "exit"}
+  ],
+  "story": [
+    {"objective": "Day 5: Lanka's Shore", "hint": "Talk to Nala  [E]", "when": "talk:mentor"},
+    {"objective": "Move on", "hint": "Reach the flag", "when": "reach:exit", "then": ["win"]}
+  ]
+}

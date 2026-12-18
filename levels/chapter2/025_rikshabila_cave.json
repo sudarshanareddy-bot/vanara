@@ -1,0 +1,52 @@
+{
+  "format": 1,
+  "id": "ch2_25",
+  "number": 25,
+  "chapter": 2,
+  "name": "Rikshabila Cave",
+  "summary": "Enter the pitch-dark cave holding each other's hands",
+  "source": "Valmiki",
+  "unlocks": "",
+  "biome": "cave",
+  "size": [3000, 1800],
+  "cliff_height": 48,
+  "base": "cliff",
+  "intro": "Enter the pitch-dark cave holding each other's hands.",
+  "cutscene_before": "",
+  "cutscene_after": "",
+  "lore": {"title": "Rikshabila Cave", "text": "The cave was called Rikshabila. It was so dark that the Vanaras held on to each other as they walked."},
+  "handmade": false,
+  "revision": 0,
+  "terrain": [
+    {"kind": "low", "r": 90, "points": [[260, 1074], [756, 1197], [1252, 1038], [1748, 521], [2244, 840], [2740, 1221]]},
+    {"kind": "low", "r": 170, "points": [[260, 1074]]},
+    {"kind": "low", "r": 170, "points": [[1115, 1082]]},
+    {"kind": "low", "r": 170, "points": [[1665, 607]]},
+    {"kind": "low", "r": 170, "points": [[2269, 860]]},
+    {"kind": "low", "r": 170, "points": [[2740, 1221]]},
+    {"kind": "path", "r": 30, "points": [[260, 1074], [756, 1197], [1252, 1038], [1748, 521], [2244, 840], [2740, 1221]]}
+  ],
+  "entities": [
+    {"type": "player_start", "x": 220, "y": 1074},
+    {"type": "npc", "x": 350, "y": 1034, "variant": "jambavan", "tag": "mentor", "lines": ["Enter the pitch-dark cave holding each other's hands.", "Go now, Angada. Rama's cause needs you."]},
+    {"type": "tree", "x": 988, "y": 1046, "variant": "bamboo", "scale": 1.38},
+    {"type": "tree", "x": 2134, "y": 835, "variant": "neem", "scale": 1.57},
+    {"type": "pebble", "x": 1797, "y": 548},
+    {"type": "pebble", "x": 778, "y": 1176},
+    {"type": "pebble", "x": 2464, "y": 1013},
+    {"type": "shrine", "x": 1175, "y": 1152, "tag": "lamp"},
+    {"type": "bench", "x": 1075, "y": 992},
+    {"type": "trap", "x": 1045, "y": 1102, "variant": "snare", "w": 80, "h": 50},
+    {"type": "trap", "x": 1409, "y": 852, "variant": "spike", "w": 80, "h": 50},
+    {"type": "trap", "x": 1717, "y": 572, "variant": "spike", "w": 80, "h": 50},
+    {"type": "trap", "x": 2084, "y": 719, "variant": "log", "w": 80, "h": 50, "length": 300},
+    {"type": "enemy", "x": 1077, "y": 1034, "variant": "snake", "tag": "foes"},
+    {"type": "enemy", "x": 1670, "y": 595, "variant": "snake", "tag": "foes"},
+    {"type": "enemy", "x": 2234, "y": 799, "variant": "snake", "tag": "foes"},
+    {"type": "exit", "x": 2740, "y": 1221, "w": 140, "h": 140, "tag": "exit"}
+  ],
+  "story": [
+    {"objective": "Rikshabila Cave", "hint": "Talk to Jambavan  [E]", "when": "talk:mentor"},
+    {"objective": "Move on", "hint": "Reach the flag", "when": "reach:exit", "then": ["win"]}
+  ]
+}

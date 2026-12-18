@@ -1,0 +1,12 @@
+{
+ "name": "Narantaka",
+ "style": "Phad scroll",
+ "head": "#e0603a",
+ "ink": "#2a0a0a",
+ "cloth": "#e0c040",
+ "armor": "#3a6ac8",
+ "crown": "#f3c23f",
+ "weapon": "spear",
+ "scale": 1.8,
+ "id": "narantaka"
+}

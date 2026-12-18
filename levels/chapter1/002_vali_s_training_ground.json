@@ -1,0 +1,53 @@
+{
+  "format": 1,
+  "id": "ch1_02",
+  "number": 2,
+  "chapter": 1,
+  "name": "Vali's Training Ground",
+  "summary": "Learn the gada combo and dodge roll from your father's warriors",
+  "source": "Side story",
+  "unlocks": "",
+  "biome": "kishkindha",
+  "size": [2600, 1800],
+  "cliff_height": 48,
+  "base": "cliff",
+  "intro": "Learn the gada combo and dodge roll from your father's warriors.",
+  "cutscene_before": "",
+  "cutscene_after": "",
+  "lore": {"title": "Vali's Training Ground", "text": "Vali was a son of Indra, king of the gods, and so strong that no one in Kishkindha could match him in a duel."},
+  "handmade": false,
+  "revision": 0,
+  "terrain": [
+    {"kind": "low", "r": 260, "points": [[300, 900]]},
+    {"kind": "low", "r": 180, "points": [[300, 900], [1300, 900]]},
+    {"kind": "low", "r": 756, "points": [[1560, 900]]},
+    {"kind": "path", "r": 40, "points": [[300, 900], [1300, 900]]}
+  ],
+  "entities": [
+    {"type": "player_start", "x": 260, "y": 900},
+    {"type": "npc", "x": 390, "y": 860, "variant": "vali", "tag": "mentor", "lines": ["Learn the gada combo and dodge roll from your father's warriors.", "Go now, Angada. Rama's cause needs you."]},
+    {"type": "tree", "x": 338, "y": 819, "variant": "sal", "scale": 1.32},
+    {"type": "tree", "x": 498, "y": 961, "variant": "banyan", "scale": 1.42},
+    {"type": "tree", "x": 627, "y": 824, "variant": "banyan", "scale": 1.43},
+    {"type": "tree", "x": 694, "y": 990, "variant": "sal", "scale": 1.56},
+    {"type": "tree", "x": 773, "y": 827, "variant": "neem", "scale": 1.5},
+    {"type": "tree", "x": 896, "y": 965, "variant": "mango", "scale": 1.35},
+    {"type": "tree", "x": 990, "y": 834, "variant": "sal", "scale": 1.55},
+    {"type": "tree", "x": 1095, "y": 967, "variant": "banyan", "scale": 1.43},
+    {"type": "tree", "x": 1228, "y": 821, "variant": "banyan", "scale": 1.51},
+    {"type": "pebble", "x": 824, "y": 914},
+    {"type": "pebble", "x": 483, "y": 922},
+    {"type": "pebble", "x": 1129, "y": 891},
+    {"type": "shrine", "x": 1152, "y": 970, "tag": "lamp"},
+    {"type": "enemy", "x": 1086, "y": 903, "variant": "illusion", "tag": "foes"},
+    {"type": "enemy", "x": 1553, "y": 893, "variant": "illusion", "tag": "foes"},
+    {"type": "enemy", "x": 1588, "y": 912, "variant": "illusion", "tag": "foes"},
+    {"type": "enemy", "x": 1102, "y": 917, "variant": "illusion", "tag": "foes"},
+    {"type": "exit", "x": 2192, "y": 900, "w": 140, "h": 140, "tag": "exit"}
+  ],
+  "story": [
+    {"objective": "Vali's Training Ground", "hint": "Talk to Vali  [E]", "when": "talk:mentor"},
+    {"objective": "Fight!", "hint": "Defeat or spare the enemies", "when": "defeat:foes", "then": ["say:The way is clear."]},
+    {"objective": "Move on", "hint": "Reach the flag", "when": "reach:exit", "then": ["win"]}
+  ]
+}

@@ -1,0 +1,14 @@
+{
+ "name": "Ten-Faced Guard",
+ "style": "Kathakali",
+ "head": "#30a050",
+ "ink": "#000000",
+ "eye": "#ffffff",
+ "cloth": "#e0e0e0",
+ "armor": "#c02020",
+ "crown": "#e0c040",
+ "weapon": "sword",
+ "scale": 1.8,
+ "angry": true,
+ "id": "ten_faced"
+}

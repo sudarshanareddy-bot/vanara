@@ -1,0 +1,9 @@
+{
+ "name": "Rakshasa spy",
+ "head": "#7a6aa8",
+ "horns": true,
+ "angry": true,
+ "cloth": "#3a2f4a",
+ "weapon": "sword",
+ "id": "spy"
+}

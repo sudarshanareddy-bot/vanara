@@ -1,0 +1,9 @@
+{
+ "name": "Rakshasa archer",
+ "head": "#8a6a8a",
+ "horns": true,
+ "angry": true,
+ "cloth": "#4a2a3a",
+ "weapon": "bow",
+ "id": "archer"
+}

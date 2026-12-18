@@ -1,0 +1,46 @@
+{
+  "format": 1,
+  "id": "ch4_57",
+  "number": 57,
+  "chapter": 4,
+  "name": "Day 2: Twenty Yojanas",
+  "summary": "Storm winds; swing between floating stones",
+  "source": "Valmiki",
+  "unlocks": "",
+  "biome": "night",
+  "size": [3000, 1800],
+  "cliff_height": 48,
+  "base": "water",
+  "intro": "Storm winds; swing between floating stones.",
+  "cutscene_before": "",
+  "cutscene_after": "",
+  "lore": {"title": "Day 2: Twenty Yojanas", "text": "On the second day the Vanaras built 20 more yojanas of the bridge."},
+  "handmade": false,
+  "revision": 0,
+  "terrain": [
+    {"kind": "low", "r": 260, "points": [[250, 900]]},
+    {"kind": "low", "r": 260, "points": [[2750, 900]]},
+    {"kind": "stone", "r": 85, "points": [[400, 900], [1170, 900]]},
+    {"kind": "stone", "r": 85, "points": [[1430, 900], [1764, 900]]},
+    {"kind": "stone", "r": 85, "points": [[2024, 900], [2600, 900]]}
+  ],
+  "entities": [
+    {"type": "player_start", "x": 260, "y": 900},
+    {"type": "npc", "x": 390, "y": 860, "variant": "nala", "tag": "mentor", "lines": ["Storm winds; swing between floating stones.", "Go now, Angada. Rama's cause needs you."]},
+    {"type": "stepstone", "x": 1300, "y": 900},
+    {"type": "stepstone", "x": 1894, "y": 900},
+    {"type": "pebble", "x": 2360, "y": 862},
+    {"type": "pebble", "x": 1689, "y": 896},
+    {"type": "pebble", "x": 2197, "y": 897},
+    {"type": "shrine", "x": 942, "y": 960, "tag": "lamp"},
+    {"type": "trap", "x": 1110, "y": 896, "variant": "snare", "w": 80, "h": 50},
+    {"type": "trap", "x": 1889, "y": 780, "variant": "darts", "w": 80, "h": 50, "dx": 0, "dy": 1},
+    {"type": "enemy", "x": 900, "y": 899, "variant": "sea_serpent", "tag": "foes"},
+    {"type": "enemy", "x": 1500, "y": 908, "variant": "sea_serpent", "tag": "foes"},
+    {"type": "exit", "x": 2700, "y": 900, "w": 140, "h": 140, "tag": "exit"}
+  ],
+  "story": [
+    {"objective": "Day 2: Twenty Yojanas", "hint": "Talk to Nala  [E]", "when": "talk:mentor"},
+    {"objective": "Move on", "hint": "Reach the flag", "when": "reach:exit", "then": ["win"]}
+  ]
+}

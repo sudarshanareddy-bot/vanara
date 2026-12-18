@@ -1,0 +1,10 @@
+{
+ "name": "Sage",
+ "head": "#d8b088",
+ "beard": true,
+ "hair": "#e8e8e8",
+ "topknot": true,
+ "cloth": "#e0a040",
+ "weapon": "staff",
+ "id": "sage"
+}

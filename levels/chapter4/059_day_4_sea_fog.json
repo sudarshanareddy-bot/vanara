@@ -1,0 +1,49 @@
+{
+  "format": 1,
+  "id": "ch4_59",
+  "number": 59,
+  "chapter": 4,
+  "name": "Day 4: Sea Fog",
+  "summary": "Build blind in thick fog with sea raiders hiding in it",
+  "source": "Side story",
+  "unlocks": "",
+  "biome": "night",
+  "size": [3000, 1800],
+  "cliff_height": 48,
+  "base": "water",
+  "intro": "Build blind in thick fog with sea raiders hiding in it.",
+  "cutscene_before": "",
+  "cutscene_after": "",
+  "lore": {"title": "Day 4: Sea Fog", "text": "The fog level is invented for the game, set during the bridge's building."},
+  "handmade": false,
+  "revision": 0,
+  "terrain": [
+    {"kind": "low", "r": 260, "points": [[250, 900]]},
+    {"kind": "low", "r": 260, "points": [[2750, 900]]},
+    {"kind": "stone", "r": 85, "points": [[400, 900], [1170, 900]]},
+    {"kind": "stone", "r": 85, "points": [[1430, 900], [1764, 900]]},
+    {"kind": "stone", "r": 85, "points": [[2024, 900], [2600, 900]]}
+  ],
+  "entities": [
+    {"type": "player_start", "x": 260, "y": 900},
+    {"type": "npc", "x": 390, "y": 860, "variant": "nala", "tag": "mentor", "lines": ["Build blind in thick fog with sea raiders hiding in it.", "Go now, Angada. Rama's cause needs you."]},
+    {"type": "stepstone", "x": 1300, "y": 900},
+    {"type": "stepstone", "x": 1894, "y": 900},
+    {"type": "pebble", "x": 1564, "y": 897},
+    {"type": "pebble", "x": 1485, "y": 889},
+    {"type": "pebble", "x": 2097, "y": 933},
+    {"type": "shrine", "x": 942, "y": 960, "tag": "lamp"},
+    {"type": "trap", "x": 1110, "y": 913, "variant": "snare", "w": 80, "h": 50},
+    {"type": "trap", "x": 1889, "y": 901, "variant": "snare", "w": 80, "h": 50},
+    {"type": "enemy", "x": 878, "y": 913, "variant": "raider", "tag": "foes"},
+    {"type": "enemy", "x": 1494, "y": 911, "variant": "raider", "tag": "foes"},
+    {"type": "enemy", "x": 2163, "y": 887, "variant": "raider", "tag": "foes"},
+    {"type": "enemy", "x": 891, "y": 864, "variant": "raider", "tag": "foes"},
+    {"type": "exit", "x": 2700, "y": 900, "w": 140, "h": 140, "tag": "exit"}
+  ],
+  "story": [
+    {"objective": "Day 4: Sea Fog", "hint": "Talk to Nala  [E]", "when": "talk:mentor"},
+    {"objective": "Fight!", "hint": "Defeat or spare the enemies", "when": "defeat:foes", "then": ["say:The way is clear."]},
+    {"objective": "Move on", "hint": "Reach the flag", "when": "reach:exit", "then": ["win"]}
+  ]
+}

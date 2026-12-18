@@ -1,0 +1,11 @@
+{
+ "ears": true,
+ "muzzle": "#e8c29a",
+ "tail": "#5a3a1e",
+ "name": "Shape-shifter",
+ "head": "#9a8a7a",
+ "eye": "#c040c0",
+ "cloth": "#5a5a5a",
+ "weapon": "sword",
+ "id": "shapeshifter"
+}

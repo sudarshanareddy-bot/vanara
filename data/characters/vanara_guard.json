@@ -1,0 +1,10 @@
+{
+ "ears": true,
+ "muzzle": "#e8c29a",
+ "tail": "#5a3a1e",
+ "name": "Grove guard",
+ "head": "#a87a4a",
+ "cloth": "#6a8a3a",
+ "weapon": "staff",
+ "id": "vanara_guard"
+}

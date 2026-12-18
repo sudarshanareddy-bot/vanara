@@ -1,0 +1,10 @@
+{
+ "name": "Chariot rider",
+ "head": "#8a4a4a",
+ "horns": true,
+ "angry": true,
+ "armor": "#5a3a2a",
+ "weapon": "spear",
+ "scale": 1.2,
+ "id": "chariot"
+}

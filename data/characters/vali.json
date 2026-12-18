@@ -1,0 +1,13 @@
+{
+ "ears": true,
+ "muzzle": "#e8c29a",
+ "tail": "#5a3a1e",
+ "name": "Vali",
+ "head": "#c0904a",
+ "cloth": "#d0a020",
+ "crown": "#f3c23f",
+ "weapon": "gada",
+ "scale": 1.2,
+ "sash": "#e0402a",
+ "id": "vali"
+}

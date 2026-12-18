@@ -1,0 +1,61 @@
+VANARA - THE LEVEL EDITOR
+=========================
+
+Open it from the title screen, or press F2 while playing a level.
+
+THE SCREEN
+  Top bar ....... New, Open, Save, Save as, Undo, Redo, Level settings,
+                  Story steps, Check level, Playtest, Help, Exit
+  Left panel .... tools, ground to paint, thing to place
+  Right panel ... the selected thing: change its kind, position, tag, words
+  Bottom ........ where the mouse is and what ground is under it
+
+MOVE AROUND
+  Right-drag or middle-drag moves the view. WASD also works.
+  Mouse wheel zooms in and out.
+
+TOOLS
+  V  Select / move  Click a thing to change it on the right. Drag to move.
+                    Del deletes it, Ctrl+D duplicates it.
+  B  Paint ground   Choose the ground type and brush size, then drag.
+                    Grass = walkable, Cliff = blocks, Water = needs stones
+                    or a swing, Mud = slide, High plateau = only by Vine,
+                    Stone floor and Sand path = walkable.
+                    Later strokes cover earlier ones.
+  P  Place things   Choose a thing and its kind, then click.
+  X  Delete         Click things to remove them.
+  G  Snap to grid
+
+TAGS AND STORY STEPS
+  A level's goals are its "story steps", done in order. Open them with
+  the Story steps button. Each step has:
+    Objective  the big text at the top right
+    Hint       the small text under it
+    When       what finishes the step:
+                 talk:TAG        talk to the character with that tag
+                 defeat:TAG      beat (or spare) every enemy with that tag
+                 defeat_all      beat every enemy
+                 reach:TAG       walk into the zone (or exit) with that tag
+                 collect:mango:3 collect 3 mangoes (or bamboo, honey...)
+                 light:2         light 2 diyas
+                 survive:60      stay alive for 60 seconds
+    Then       what happens next (comma separated):
+                 say:TEXT        show a message
+                 open:TAG        open the barrier with that tag
+                 wake:TAG        wake things marked "asleep" (enemies, boss)
+                 power:leap      give a power
+                 bhakti:20       give Bhakti
+                 win             finish the level
+  Give things a tag in the right panel so steps can find them.
+  Tick "Asleep" to hide an enemy or boss until a step wakes it.
+
+SAVE AND PLAYTEST
+  Ctrl+S saves. The old version is kept in levels/_history/ first.
+  F5 plays the level as it is now. F2 comes back to the editor.
+  "Check level" finds common mistakes (missing start, a step waiting for
+  a tag nothing has, things standing in water).
+  Ctrl+Z / Ctrl+Y undo and redo.
+
+WHERE FILES GO
+  Playing Vanara.exe: in the "levels" folder next to Vanara.exe.
+  Running from Godot: straight into the project's levels/ folder.

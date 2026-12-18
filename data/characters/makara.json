@@ -1,0 +1,13 @@
+{
+ "name": "Makara",
+ "style": "Pattachitra",
+ "head": "#2a8a7a",
+ "ink": "#5a1a0a",
+ "eye": "#f0e030",
+ "armor": "#d04a20",
+ "horns": true,
+ "weapon": "spear",
+ "scale": 2.6,
+ "dots": true,
+ "id": "makara"
+}

@@ -1,0 +1,12 @@
+{
+ "name": "Prahasta",
+ "style": "Kalamkari",
+ "head": "#c05a3a",
+ "ink": "#2a1a0a",
+ "cloth": "#e0b060",
+ "armor": "#7a3a2a",
+ "crown": "#e0c040",
+ "weapon": "spear",
+ "scale": 2.0,
+ "id": "prahasta"
+}

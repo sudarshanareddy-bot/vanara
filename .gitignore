@@ -1,0 +1,34 @@
+# Godot's own cache (rebuilt automatically when you open the project)
+.godot/
+.import/
+*.tmp
+*.translation
+
+# Build outputs: game files you make from the source. These are big and
+# change every build, so they go on GitHub Releases, not in the code history.
+build/
+export/
+*.exe
+*.pck
+*.apk
+*.aab
+*.zip
+*.zip.0*
+*.apk.0*
+
+# Signing keys and private settings: never upload these
+*.keystore
+*.jks
+export_credentials.cfg
+.env
+
+
+.mono/
+data_*/
+mono_crash.*.json
+
+# System junk
+.DS_Store
+Thumbs.db
+desktop.ini
+shots/

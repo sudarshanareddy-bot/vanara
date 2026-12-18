@@ -1,0 +1,9 @@
+{
+ "name": "Pishacha",
+ "head": "#a8b8a0",
+ "eye": "#ff3030",
+ "angry": true,
+ "cloth": "#4a5a4a",
+ "scale": 0.9,
+ "id": "pishacha"
+}

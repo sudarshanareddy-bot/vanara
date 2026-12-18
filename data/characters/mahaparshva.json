@@ -1,0 +1,13 @@
+{
+ "name": "Mahaparshva",
+ "style": "Kerala mural",
+ "head": "#3a8a3a",
+ "ink": "#2a1a0a",
+ "cloth": "#e0a020",
+ "armor": "#c03020",
+ "crown": "#f3c23f",
+ "weapon": "axe",
+ "weapon_size": 1.6,
+ "scale": 2.0,
+ "id": "mahaparshva"
+}

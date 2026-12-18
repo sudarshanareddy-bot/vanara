@@ -1,0 +1,14 @@
+{
+ "name": "Forest Asura",
+ "style": "rough woodcut",
+ "head": "#7a5a3a",
+ "ink": "#000000",
+ "line": 5.0,
+ "horns": true,
+ "angry": true,
+ "cloth": "#4a3a20",
+ "weapon": "club",
+ "weapon_size": 1.6,
+ "scale": 2.4,
+ "id": "forest_asura"
+}

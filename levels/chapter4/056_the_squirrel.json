@@ -1,0 +1,48 @@
+{
+  "format": 1,
+  "id": "ch4_56",
+  "number": 56,
+  "chapter": 4,
+  "name": "The Squirrel",
+  "summary": "Help a little squirrel carry sand; Rama strokes its back, leaving three stripes",
+  "source": "Later tradition",
+  "unlocks": "",
+  "biome": "sea",
+  "size": [3000, 1800],
+  "cliff_height": 48,
+  "base": "water",
+  "intro": "Help a little squirrel carry sand; Rama strokes its back, leaving three stripes.",
+  "cutscene_before": "",
+  "cutscene_after": "",
+  "lore": {"title": "The Squirrel", "text": "The squirrel story is not in Valmiki. In later retellings Rama strokes a helpful squirrel, leaving three stripes on its back."},
+  "handmade": false,
+  "revision": 0,
+  "terrain": [
+    {"kind": "low", "r": 260, "points": [[250, 900]]},
+    {"kind": "low", "r": 260, "points": [[2750, 900]]},
+    {"kind": "stone", "r": 85, "points": [[400, 900], [1170, 900]]},
+    {"kind": "stone", "r": 85, "points": [[1430, 900], [1764, 900]]},
+    {"kind": "stone", "r": 85, "points": [[2024, 900], [2600, 900]]}
+  ],
+  "entities": [
+    {"type": "player_start", "x": 260, "y": 900},
+    {"type": "npc", "x": 390, "y": 860, "variant": "squirrel", "tag": "mentor", "lines": ["Help a little squirrel carry sand; Rama strokes its back, leaving three stripes.", "Go now, Angada. Rama's cause needs you."]},
+    {"type": "npc", "x": 1420, "y": 840, "variant": "rama", "tag": "witness", "lines": ["Angada! Help a little squirrel carry sand; Rama strokes its back, leaving three stripes."]},
+    {"type": "stepstone", "x": 1300, "y": 900},
+    {"type": "stepstone", "x": 1894, "y": 900},
+    {"type": "pebble", "x": 991, "y": 870},
+    {"type": "pebble", "x": 1794, "y": 928},
+    {"type": "pebble", "x": 1623, "y": 876},
+    {"type": "shrine", "x": 942, "y": 960, "tag": "lamp"},
+    {"type": "pickup", "x": 2285, "y": 849, "variant": "scroll", "text": "The squirrel story is not in Valmiki. In later retellings Rama strokes a helpful squirrel, leaving three stripes on its back."},
+    {"type": "pickup", "x": 2060, "y": 950, "variant": "blessing"},
+    {"type": "trap", "x": 1110, "y": 780, "variant": "darts", "w": 80, "h": 50, "dx": 0, "dy": 1},
+    {"type": "trap", "x": 1889, "y": 780, "variant": "darts", "w": 80, "h": 50, "dx": 0, "dy": 1},
+    {"type": "exit", "x": 2700, "y": 900, "w": 140, "h": 140, "tag": "exit"}
+  ],
+  "story": [
+    {"objective": "The Squirrel", "hint": "Talk to Squirrel  [E]", "when": "talk:mentor"},
+    {"objective": "Find them", "hint": "Talk to Rama", "when": "talk:witness"},
+    {"objective": "Move on", "hint": "Reach the flag", "when": "reach:exit", "then": ["bhakti:30", "win"]}
+  ]
+}

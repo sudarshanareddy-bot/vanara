@@ -1,0 +1,16 @@
+{
+ "name": "Kumbhakarna",
+ "style": "Gond dots",
+ "head": "#6a4a8a",
+ "ink": "#000000",
+ "line": 5.5,
+ "horns": true,
+ "angry": true,
+ "dots": true,
+ "cloth": "#e08a2a",
+ "armor": "#3a8a6a",
+ "weapon": "club",
+ "weapon_size": 2.0,
+ "scale": 6.0,
+ "id": "kumbhakarna"
+}

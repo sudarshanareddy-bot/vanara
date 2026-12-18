@@ -1,0 +1,9 @@
+{
+ "name": "War drummer",
+ "head": "#9a6a4a",
+ "horns": true,
+ "angry": true,
+ "cloth": "#6a2a2a",
+ "weapon": "drum",
+ "id": "drummer"
+}

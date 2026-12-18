@@ -1,0 +1,11 @@
+{
+ "ears": true,
+ "muzzle": "#e8c29a",
+ "tail": "#5a3a1e",
+ "name": "Dadhimukha",
+ "head": "#c8b8a0",
+ "cloth": "#6a8a3a",
+ "beard": true,
+ "weapon": "staff",
+ "id": "dadhimukha_npc"
+}

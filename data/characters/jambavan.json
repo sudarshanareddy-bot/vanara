@@ -1,0 +1,13 @@
+{
+ "name": "Jambavan",
+ "head": "#5a3a28",
+ "muzzle": "#c8a070",
+ "ears": true,
+ "beard": true,
+ "cloth": "#7a5a3a",
+ "weapon": "staff",
+ "weapon_color": "#f3c23f",
+ "scale": 1.15,
+ "bulk": 1.3,
+ "id": "jambavan"
+}

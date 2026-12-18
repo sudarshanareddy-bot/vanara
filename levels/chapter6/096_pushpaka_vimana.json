@@ -1,0 +1,48 @@
+{
+  "format": 1,
+  "id": "ch6_96",
+  "number": 96,
+  "chapter": 6,
+  "name": "Pushpaka Vimana",
+  "summary": "Fly home in the flying chariot as Rama points out the bridge and places of the war",
+  "source": "Valmiki",
+  "unlocks": "",
+  "biome": "sea",
+  "size": [3000, 1800],
+  "cliff_height": 48,
+  "base": "water",
+  "intro": "Fly home in the flying chariot as Rama points out the bridge and places of the war.",
+  "cutscene_before": "",
+  "cutscene_after": "",
+  "lore": {"title": "Pushpaka Vimana", "text": "Rama, Sita and the heroes flew home in the Pushpaka Vimana, the flying chariot, and Rama pointed out the places of the war."},
+  "handmade": false,
+  "revision": 0,
+  "terrain": [
+    {"kind": "low", "r": 260, "points": [[250, 900]]},
+    {"kind": "low", "r": 260, "points": [[2750, 900]]},
+    {"kind": "stone", "r": 85, "points": [[400, 900], [1170, 900]]},
+    {"kind": "stone", "r": 85, "points": [[1430, 900], [1764, 900]]},
+    {"kind": "stone", "r": 85, "points": [[2024, 900], [2600, 900]]}
+  ],
+  "entities": [
+    {"type": "player_start", "x": 260, "y": 900},
+    {"type": "npc", "x": 390, "y": 860, "variant": "hanuman", "tag": "mentor", "lines": ["Fly home in the flying chariot as Rama points out the bridge and places of the war.", "Go now, Angada. Rama's cause needs you."]},
+    {"type": "stepstone", "x": 1300, "y": 900},
+    {"type": "stepstone", "x": 1894, "y": 900},
+    {"type": "pebble", "x": 504, "y": 896},
+    {"type": "pebble", "x": 1673, "y": 907},
+    {"type": "pebble", "x": 1482, "y": 872},
+    {"type": "shrine", "x": 942, "y": 960, "tag": "lamp"},
+    {"type": "pickup", "x": 2460, "y": 957, "variant": "scroll", "text": "Rama, Sita and the heroes flew home in the Pushpaka Vimana, the flying chariot, and Rama pointed out the places of the war."},
+    {"type": "pickup", "x": 2060, "y": 950, "variant": "blessing"},
+    {"type": "trap", "x": 1110, "y": 926, "variant": "fire", "w": 80, "h": 50},
+    {"type": "trap", "x": 1889, "y": 888, "variant": "spike", "w": 80, "h": 50},
+    {"type": "exit", "x": 2700, "y": 900, "w": 140, "h": 140, "tag": "exit"},
+    {"type": "npc", "x": 2580, "y": 960, "variant": "rama", "tag": "ending", "lines": ["You made it, Angada. Rama, Sita and the heroes flew home in the Pushpaka Vimana, the flying chariot, and Rama pointed out the places of the war."]}
+  ],
+  "story": [
+    {"objective": "Pushpaka Vimana", "hint": "Talk to Hanuman  [E]", "when": "talk:mentor"},
+    {"objective": "Report", "hint": "Talk to Rama", "when": "talk:ending"},
+    {"objective": "Move on", "hint": "Reach the flag", "when": "reach:exit", "then": ["win"]}
+  ]
+}

@@ -1,0 +1,12 @@
+{
+ "name": "Shuka",
+ "style": "paper-cut silhouette",
+ "head": "#202020",
+ "ink": "#000000",
+ "eye": "#ffffff",
+ "cloth": "#303030",
+ "weapon": "staff",
+ "weapon_color": "#c040c0",
+ "scale": 1.6,
+ "id": "shuka"
+}

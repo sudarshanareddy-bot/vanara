@@ -1,0 +1,12 @@
+{
+ "ears": true,
+ "muzzle": "#e8c29a",
+ "tail": "#5a3a1e",
+ "name": "Hanuman",
+ "head": "#e07a3a",
+ "cloth": "#e0402a",
+ "crown": "#f3c23f",
+ "weapon": "gada",
+ "scale": 1.15,
+ "id": "hanuman"
+}

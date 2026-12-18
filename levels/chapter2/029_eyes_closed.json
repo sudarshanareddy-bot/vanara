@@ -1,0 +1,46 @@
+{
+  "format": 1,
+  "id": "ch2_29",
+  "number": 29,
+  "chapter": 2,
+  "name": "Eyes Closed",
+  "summary": "Swayamprabha carries you out if you close your eyes; move by sound alone",
+  "source": "Valmiki",
+  "unlocks": "",
+  "biome": "night",
+  "size": [3000, 1800],
+  "cliff_height": 48,
+  "base": "cliff",
+  "intro": "Swayamprabha carries you out if you close your eyes; move by sound alone.",
+  "cutscene_before": "",
+  "cutscene_after": "",
+  "lore": {"title": "Eyes Closed", "text": "Swayamprabha used her power to carry the party out of the cave, but only if they closed their eyes."},
+  "handmade": false,
+  "revision": 0,
+  "terrain": [
+    {"kind": "low", "r": 90, "points": [[260, 907], [756, 1256], [1252, 1016], [1748, 505], [2244, 590], [2740, 1004]]},
+    {"kind": "low", "r": 170, "points": [[260, 907]]},
+    {"kind": "low", "r": 170, "points": [[1025, 1126]]},
+    {"kind": "low", "r": 170, "points": [[1602, 655]]},
+    {"kind": "low", "r": 170, "points": [[2276, 617]]},
+    {"kind": "low", "r": 170, "points": [[2740, 1004]]},
+    {"kind": "path", "r": 30, "points": [[260, 907], [756, 1256], [1252, 1016], [1748, 505], [2244, 590], [2740, 1004]]}
+  ],
+  "entities": [
+    {"type": "player_start", "x": 220, "y": 907},
+    {"type": "npc", "x": 350, "y": 867, "variant": "jambavan", "tag": "mentor", "lines": ["Swayamprabha carries you out if you close your eyes; move by sound alone.", "Go now, Angada. Rama's cause needs you."]},
+    {"type": "tree", "x": 922, "y": 1108, "variant": "teak", "scale": 1.52},
+    {"type": "tree", "x": 2076, "y": 635, "variant": "amla", "scale": 1.45},
+    {"type": "pebble", "x": 1835, "y": 546},
+    {"type": "pebble", "x": 563, "y": 1119},
+    {"type": "pebble", "x": 2310, "y": 640},
+    {"type": "shrine", "x": 1085, "y": 1196, "tag": "lamp"},
+    {"type": "trap", "x": 1161, "y": 1049, "variant": "snare", "w": 80, "h": 50},
+    {"type": "trap", "x": 1838, "y": 526, "variant": "log", "w": 80, "h": 50, "length": 300},
+    {"type": "exit", "x": 2740, "y": 1004, "w": 140, "h": 140, "tag": "exit"}
+  ],
+  "story": [
+    {"objective": "Eyes Closed", "hint": "Talk to Jambavan  [E]", "when": "talk:mentor"},
+    {"objective": "Move on", "hint": "Reach the flag", "when": "reach:exit", "then": ["win"]}
+  ]
+}

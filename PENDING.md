@@ -1,0 +1,29 @@
+# What's still to do (as of 18 Dec 2026)
+
+A plain list of everything not done yet in Vanara. Ticked items are done.
+
+## First build (v0.1.0)
+- [x] Engine picked: Godot 4.8. Desktop (Windows) build.
+- [x] Core moves: 360° movement, jump, double jump, gada combo, roll, ground slam, mud slide, river auto-leap, vine climb, tail swing, hide in trees and pounce, pick up and throw stones.
+- [x] Trees that give fruit, medicine and wood (14 species); workbench crafting; Bhakti levels; 11 powers.
+- [x] 20+ enemy types and 14 bosses, each boss with its own attack pattern and colour style.
+- [x] Traps: spike pits, snares, rolling logs, poison darts, fire lines, illusion floors.
+- [x] All 100 levels as files, with story steps, lore cards and sources. Level 15 hand-built from the browser prototype.
+- [x] 12 illustrated cutscenes with narration.
+- [x] Level editor in the game: paint ground, place things, story steps, undo, save with history, playtest, level check.
+- [x] Characters and art replaceable via data files and drop-in PNGs.
+- [ ] Reddy play-tests v0.1.0 and sends feedback.
+- [ ] Put the v0.1.0 game on the GitHub Releases page (Reddy uploads; the robot can't).
+
+## Levels to polish (drafts made by tools/gen_levels.py)
+- [ ] Every level except 15 is a first draft from a template. Each needs a hand pass in the editor to match its story beat (special set pieces like the stand-firm mini-game in level 65, the sound-only level 29, the Pushpaka flight in level 96 are simple versions for now).
+- [ ] Bosses: Kumbhakarna (climb his body), Makara whirlpools on the bridge, Indrajit's clouds need their full special mechanics.
+- [ ] Tail grab, Kama-rupa grow, teak shield blocking, bait fruit and your own traps (vine snare, boulder drop) are listed in the design doc but not fully playable yet.
+
+## Art and sound
+- [ ] Real character art (hand-drawn, scanned) to replace the stick figures: drop PNGs into art/.
+- [ ] Each boss's full traditional art style (today: its colours and line style only).
+- [ ] Music: flute, mridangam, veena. Today only simple made-up sound effects.
+
+## Later
+- [ ] Steam release, controller testing, console versions (through Godot console partners).

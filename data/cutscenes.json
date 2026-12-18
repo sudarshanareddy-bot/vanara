@@ -1,0 +1,301 @@
+{
+ "opening": {
+  "title": "The Ramayana begins",
+  "panels": [
+   {
+    "text": "In the forest of Panchavati, Prince Rama of Ayodhya lived in exile with his wife Sita and his brother Lakshmana.",
+    "cast": [
+     "rama",
+     "sita",
+     "lakshmana"
+    ],
+    "backdrop": "forest"
+   },
+   {
+    "text": "Ravana, the ten-headed king of Lanka, tricked them with a golden deer and carried Sita away across the sea.",
+    "cast": [
+     "sita"
+    ],
+    "backdrop": "sky",
+    "sky": "#c8a0a0"
+   },
+   {
+    "text": "Rama and Lakshmana searched the forests of the south, asking every creature for news of her.",
+    "cast": [
+     "rama",
+     "lakshmana"
+    ],
+    "backdrop": "forest"
+   },
+   {
+    "text": "Far away, in the Vanara kingdom of Kishkindha, a young prince named Angada was about to be drawn into their story.",
+    "cast": [
+     "angada",
+     "vali"
+    ],
+    "backdrop": "temple"
+   }
+  ]
+ },
+ "alliance": {
+  "title": "The alliance is sworn",
+  "panels": [
+   {
+    "text": "Disguised as a wandering scholar, Hanuman met the two princes at the lake and brought them to Sugriva.",
+    "cast": [
+     "hanuman",
+     "rama",
+     "lakshmana"
+    ],
+    "backdrop": "forest"
+   },
+   {
+    "text": "Before a sacred fire, Rama and Sugriva swore friendship. Rama would help Sugriva win back his kingdom; Sugriva would help find Sita.",
+    "cast": [
+     "rama",
+     "sugriva"
+    ],
+    "backdrop": "fire",
+    "sky": "#f0b060"
+   }
+  ]
+ },
+ "four_directions": {
+  "title": "Sugriva sends the search parties",
+  "panels": [
+   {
+    "text": "Crowned king, Sugriva gathered the Vanara and bear armies from every mountain.",
+    "cast": [
+     "sugriva",
+     "jambavan",
+     "hanuman"
+    ],
+    "backdrop": "temple"
+   },
+   {
+    "text": "He sent parties east, west, north and south, with one month to find Sita. The southern party he gave to Angada, his crown prince.",
+    "cast": [
+     "angada",
+     "hanuman",
+     "jambavan",
+     "nila"
+    ],
+    "backdrop": "forest"
+   }
+  ]
+ },
+ "sampati": {
+  "title": "Sampati's news",
+  "panels": [
+   {
+    "text": "The old vulture Sampati heard that his brother Jatayu had died fighting Ravana. His burnt wings grew back.",
+    "cast": [
+     "sampati"
+    ],
+    "backdrop": "sky",
+    "sky": "#f6d28a"
+   },
+   {
+    "text": "From his cliff, Sampati could see far across the sea. \"Sita is in Lanka,\" he told them, \"a hundred yojanas to the south.\"",
+    "cast": [
+     "sampati",
+     "angada",
+     "hanuman"
+    ],
+    "backdrop": "sea"
+   }
+  ]
+ },
+ "hanumans_leap": {
+  "title": "Hanuman's leap",
+  "panels": [
+   {
+    "text": "Jambavan reminded Hanuman of the powers he had forgotten since childhood.",
+    "cast": [
+     "jambavan",
+     "hanuman"
+    ],
+    "backdrop": "sea"
+   },
+   {
+    "text": "Hanuman grew as tall as a mountain and leapt across the ocean toward Lanka.",
+    "cast": [
+     "hanuman"
+    ],
+    "backdrop": "sky",
+    "sky": "#8fd3ff"
+   }
+  ]
+ },
+ "ashoka_grove": {
+  "title": "In the Ashoka grove",
+  "panels": [
+   {
+    "text": "In Lanka, Hanuman found Sita in the Ashoka grove, guarded by rakshasis.",
+    "cast": [
+     "sita"
+    ],
+    "backdrop": "forest",
+    "ground": "#6a8a3a"
+   },
+   {
+    "text": "He gave her Rama's ring, and she gave him her hair jewel to take back as a sign.",
+    "cast": [
+     "hanuman",
+     "sita"
+    ],
+    "backdrop": "forest",
+    "ground": "#6a8a3a"
+   }
+  ]
+ },
+ "burning_lanka": {
+  "title": "Lanka burns",
+  "panels": [
+   {
+    "text": "Captured, Hanuman had his tail set on fire. He leapt from roof to roof and set Lanka ablaze.",
+    "cast": [
+     "hanuman"
+    ],
+    "backdrop": "fire",
+    "sky": "#e07030"
+   },
+   {
+    "text": "Then he leapt back across the sea, carrying Sita's jewel.",
+    "cast": [
+     "hanuman"
+    ],
+    "backdrop": "sea",
+    "sky": "#f0a060"
+   }
+  ]
+ },
+ "vibhishana": {
+  "title": "Vibhishana joins Rama",
+  "panels": [
+   {
+    "text": "Vibhishana begged his brother Ravana to return Sita. Ravana drove him out.",
+    "cast": [
+     "vibhishana"
+    ],
+    "backdrop": "lanka",
+    "sky": "#a08080"
+   },
+   {
+    "text": "Rama gave him refuge: \"Anyone who comes to me for shelter, I protect.\"",
+    "cast": [
+     "rama",
+     "vibhishana",
+     "sugriva"
+    ],
+    "backdrop": "sea"
+   }
+  ]
+ },
+ "ocean_god": {
+  "title": "The ocean god",
+  "panels": [
+   {
+    "text": "Rama's arrows made the sea boil. The ocean god rose from the waves.",
+    "cast": [
+     "rama"
+    ],
+    "backdrop": "sea",
+    "sky": "#6080c0"
+   },
+   {
+    "text": "\"Nala, son of Vishwakarma, can build a bridge. I will hold it up,\" the ocean promised.",
+    "cast": [
+     "rama",
+     "nala"
+    ],
+    "backdrop": "sea"
+   }
+  ]
+ },
+ "court": {
+  "title": "Angada, the envoy",
+  "panels": [
+   {
+    "text": "Rama sent Angada into Ravana's court as his envoy, with one last offer of peace.",
+    "cast": [
+     "rama",
+     "angada"
+    ],
+    "backdrop": "lanka"
+   },
+   {
+    "text": "Ravana tempted him: \"Rama killed your father. Join me.\" Angada refused.",
+    "cast": [
+     "angada",
+     "ten_faced"
+    ],
+    "backdrop": "palace",
+    "sky": "#a06060"
+   },
+   {
+    "text": "Later tellings say he planted his foot and dared any rakshasa to move it. None could.",
+    "cast": [
+     "angada"
+    ],
+    "backdrop": "palace",
+    "sky": "#a06060"
+   }
+  ]
+ },
+ "ravana_falls": {
+  "title": "Rama and Ravana",
+  "panels": [
+   {
+    "text": "Riding Indra's chariot, Rama fought Ravana for many days.",
+    "cast": [
+     "rama",
+     "ten_faced"
+    ],
+    "backdrop": "sky",
+    "sky": "#c06040"
+   },
+   {
+    "text": "At last Rama loosed the arrow of Brahma, and Ravana fell. Sita was free.",
+    "cast": [
+     "rama",
+     "sita"
+    ],
+    "backdrop": "sky",
+    "sky": "#f6d28a"
+   }
+  ]
+ },
+ "ending": {
+  "title": "Homecoming",
+  "panels": [
+   {
+    "text": "Rama was crowned in Ayodhya with Sita beside him. Everyone who had helped him was honoured.",
+    "cast": [
+     "sita",
+     "rama",
+     "lakshmana",
+     "hanuman"
+    ],
+    "backdrop": "palace"
+   },
+   {
+    "text": "Angada, once a grieving prince, returned to Kishkindha as a worthy heir. The Vanara Sena came home.",
+    "cast": [
+     "angada",
+     "sugriva",
+     "tara",
+     "jambavan"
+    ],
+    "backdrop": "forest"
+   },
+   {
+    "text": "Thank you for playing this test build of Vanara.",
+    "cast": [
+     "angada"
+    ],
+    "backdrop": "temple"
+   }
+  ]
+ }
+}

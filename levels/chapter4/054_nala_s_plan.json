@@ -1,0 +1,44 @@
+{
+  "format": 1,
+  "id": "ch4_54",
+  "number": 54,
+  "chapter": 4,
+  "name": "Nala's Plan",
+  "summary": "Place stones to the design of Nala, son of the divine architect Vishwakarma",
+  "source": "Valmiki",
+  "unlocks": "",
+  "biome": "sea",
+  "size": [3000, 1800],
+  "cliff_height": 48,
+  "base": "water",
+  "intro": "Place stones to the design of Nala, son of the divine architect Vishwakarma.",
+  "cutscene_before": "",
+  "cutscene_after": "",
+  "lore": {"title": "Nala's Plan", "text": "Nala was a son of Vishwakarma, the architect of the gods. The ocean god said Nala could build the bridge."},
+  "handmade": false,
+  "revision": 0,
+  "terrain": [
+    {"kind": "low", "r": 260, "points": [[250, 900]]},
+    {"kind": "low", "r": 260, "points": [[2750, 900]]},
+    {"kind": "stone", "r": 85, "points": [[400, 900], [1170, 900]]},
+    {"kind": "stone", "r": 85, "points": [[1430, 900], [1764, 900]]},
+    {"kind": "stone", "r": 85, "points": [[2024, 900], [2600, 900]]}
+  ],
+  "entities": [
+    {"type": "player_start", "x": 260, "y": 900},
+    {"type": "npc", "x": 390, "y": 860, "variant": "nala", "tag": "mentor", "lines": ["Place stones to the design of Nala, son of the divine architect Vishwakarma.", "Go now, Angada. Rama's cause needs you."]},
+    {"type": "stepstone", "x": 1300, "y": 900},
+    {"type": "stepstone", "x": 1894, "y": 900},
+    {"type": "pebble", "x": 1516, "y": 889},
+    {"type": "pebble", "x": 1155, "y": 861},
+    {"type": "pebble", "x": 884, "y": 864},
+    {"type": "shrine", "x": 942, "y": 960, "tag": "lamp"},
+    {"type": "trap", "x": 1110, "y": 888, "variant": "snare", "w": 80, "h": 50},
+    {"type": "trap", "x": 1889, "y": 780, "variant": "darts", "w": 80, "h": 50, "dx": 0, "dy": 1},
+    {"type": "exit", "x": 2700, "y": 900, "w": 140, "h": 140, "tag": "exit"}
+  ],
+  "story": [
+    {"objective": "Nala's Plan", "hint": "Talk to Nala  [E]", "when": "talk:mentor"},
+    {"objective": "Move on", "hint": "Reach the flag", "when": "reach:exit", "then": ["win"]}
+  ]
+}

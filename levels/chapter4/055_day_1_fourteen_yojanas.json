@@ -1,0 +1,49 @@
+{
+  "format": 1,
+  "id": "ch4_55",
+  "number": 55,
+  "chapter": 4,
+  "name": "Day 1: Fourteen Yojanas",
+  "summary": "Build the first stretch while sea serpents strike",
+  "source": "Valmiki",
+  "unlocks": "",
+  "biome": "sea",
+  "size": [3000, 1800],
+  "cliff_height": 48,
+  "base": "water",
+  "intro": "Build the first stretch while sea serpents strike.",
+  "cutscene_before": "",
+  "cutscene_after": "",
+  "lore": {"title": "Day 1: Fourteen Yojanas", "text": "Valmiki says the bridge was built in five days: 14 yojanas on the first day."},
+  "handmade": false,
+  "revision": 0,
+  "terrain": [
+    {"kind": "low", "r": 260, "points": [[250, 900]]},
+    {"kind": "low", "r": 260, "points": [[2750, 900]]},
+    {"kind": "stone", "r": 85, "points": [[400, 900], [1170, 900]]},
+    {"kind": "stone", "r": 85, "points": [[1430, 900], [1764, 900]]},
+    {"kind": "stone", "r": 85, "points": [[2024, 900], [2600, 900]]}
+  ],
+  "entities": [
+    {"type": "player_start", "x": 260, "y": 900},
+    {"type": "npc", "x": 390, "y": 860, "variant": "nala", "tag": "mentor", "lines": ["Build the first stretch while sea serpents strike.", "Go now, Angada. Rama's cause needs you."]},
+    {"type": "stepstone", "x": 1300, "y": 900},
+    {"type": "stepstone", "x": 1894, "y": 900},
+    {"type": "pebble", "x": 968, "y": 895},
+    {"type": "pebble", "x": 1551, "y": 867},
+    {"type": "pebble", "x": 772, "y": 883},
+    {"type": "shrine", "x": 942, "y": 960, "tag": "lamp"},
+    {"type": "bench", "x": 880, "y": 844},
+    {"type": "trap", "x": 1110, "y": 780, "variant": "darts", "w": 80, "h": 50, "dx": 0, "dy": 1},
+    {"type": "trap", "x": 1889, "y": 780, "variant": "darts", "w": 80, "h": 50, "dx": 0, "dy": 1},
+    {"type": "enemy", "x": 932, "y": 908, "variant": "sea_serpent", "tag": "foes"},
+    {"type": "enemy", "x": 1519, "y": 896, "variant": "sea_serpent", "tag": "foes"},
+    {"type": "enemy", "x": 2150, "y": 892, "variant": "sea_serpent", "tag": "foes"},
+    {"type": "exit", "x": 2700, "y": 900, "w": 140, "h": 140, "tag": "exit"}
+  ],
+  "story": [
+    {"objective": "Day 1: Fourteen Yojanas", "hint": "Talk to Nala  [E]", "when": "talk:mentor"},
+    {"objective": "Hold the line", "hint": "Defeat every attacker", "when": "defeat:foes", "then": ["say:They are driven back!"]},
+    {"objective": "Move on", "hint": "Reach the flag", "when": "reach:exit", "then": ["win"]}
+  ]
+}

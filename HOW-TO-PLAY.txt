@@ -1,0 +1,37 @@
+VANARA - CONTROLS
+=================
+
+MOVE
+  WASD or arrow keys, a gamepad stick, or hold the RIGHT mouse button
+  to walk toward the pointer. 360-degree movement.
+
+JUMP            Space (gamepad A). Press again in the air to double jump.
+TAIL SWING      Jump next to a swing branch.
+HIDE IN A TREE  Jump into a tree. Enemies lose track of you.
+                Attack while hidden to pounce. Move to climb down.
+GADA COMBO      J or left click (gamepad X). Three hits; the third is heavy.
+GROUND SLAM     Attack while high in the air.
+DODGE ROLL      Shift or K (gamepad B).
+USE             E (gamepad Y): talk, shake/gather trees, pick up stones,
+                light diyas (checkpoints), chant at sacred rocks,
+                spare an enemy who surrenders.
+THROW           Attack while carrying a stone.
+POWERS          Q (gamepad RB) to use, Tab (LB) to switch.
+MEDICINES       1 Banyan sap (heals slowly), 2 Neem paste (cures poison),
+                3 Sal resin (smoke hides you).
+CRAFT           C or E at a workbench.
+PAUSE           Esc or P (gamepad Start).
+LEVEL EDITOR    F2.
+
+TERRAIN
+  Mud slopes are slides: steer left and right.
+  Walk toward water and Angada leaps to the next river stone.
+  Vines climb up to high ground.
+  Cliffs block the way.
+
+BHAKTI (DEVOTION)
+  Light diyas, pray under the peepal, chant at sacred rocks, find lore
+  scrolls and spare enemies who surrender. Striking a foe who has
+  surrendered costs Bhakti. Bhakti levels give extra health and powers
+  (level 2: Rama Nama shield, 3: Kama-rupa, 5: Indra's thunder).
+  Missions also unlock powers (Uprooted tree after Chapter 1, and more).

@@ -1,0 +1,10 @@
+{
+ "name": "Mayavi sorcerer",
+ "head": "#6a4a8a",
+ "horns": true,
+ "eye": "#ff60ff",
+ "cloth": "#2a1a3a",
+ "weapon": "staff",
+ "weapon_color": "#c060ff",
+ "id": "sorcerer"
+}

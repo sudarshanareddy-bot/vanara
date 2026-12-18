@@ -1,0 +1,14 @@
+{
+ "name": "Indrajit",
+ "style": "leather shadow puppet",
+ "head": "#c06a2a",
+ "ink": "#000000",
+ "line": 4.0,
+ "cloth": "#a02020",
+ "armor": "#e0a040",
+ "crown": "#f3c23f",
+ "weapon": "bow",
+ "scale": 1.8,
+ "dots": true,
+ "id": "indrajit"
+}

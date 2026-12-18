@@ -1,0 +1,15 @@
+{
+ "name": "Vikata",
+ "style": "charcoal sketch",
+ "head": "#8a8a8a",
+ "ink": "#1a1a1a",
+ "line": 4.2,
+ "horns": true,
+ "angry": true,
+ "armor": "#5a5a5a",
+ "cloth": "#3a3a3a",
+ "weapon": "gada",
+ "weapon_color": "#9a9a9a",
+ "scale": 1.6,
+ "id": "vikata"
+}
