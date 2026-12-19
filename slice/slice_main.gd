@@ -12,7 +12,7 @@ var hud: SliceHud
 var menu: CanvasLayer
 var menu_box: VBoxContainer
 var paused := false
-var settings := {"master": 0.9, "music": 0.75, "effects": 0.9, "fullscreen": false, "shake": true}
+var settings := {"master": 0.9, "music": 0.75, "effects": 0.9, "fullscreen": false, "shake": true, "quality": 1, "fps": false}
 var font_title: Font
 var font_body: Font
 
@@ -28,6 +28,7 @@ func _ready() -> void:
 	_load_settings()
 	_apply_settings()
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	SliceLevel.quality = int(settings.quality)
 	level = SliceLevel.new()
 	level.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(level)
@@ -36,6 +37,7 @@ func _ready() -> void:
 	add_child(hud)
 	level.hud = hud
 	level.shake_enabled = settings.shake
+	hud.show_fps(settings.fps)
 	hud.set_play_visible(false)
 	level.finished.connect(_on_finished)
 	if "--slice-tests" in args:
@@ -235,6 +237,26 @@ func show_options(back: Callable) -> void:
 	sh.add_theme_font_size_override("font_size", 28)
 	sh.toggled.connect(func(v): settings.shake = v; level.shake_enabled = v; _save_settings())
 	box.add_child(sh)
+	var qrow := HBoxContainer.new()
+	box.add_child(qrow)
+	var ql := _text(qrow, "Graphics", font_body, 28, Color(0.8, 0.74, 0.66))
+	ql.custom_minimum_size = Vector2(260, 0)
+	var q := OptionButton.new()
+	for n in ["Low (fastest)", "Medium", "High"]:
+		q.add_item(n)
+	q.selected = int(settings.quality)
+	q.add_theme_font_override("font", font_body)
+	q.add_theme_font_size_override("font_size", 26)
+	q.item_selected.connect(func(i): settings.quality = i; level.apply_quality(i); _save_settings())
+	qrow.add_child(q)
+	_text(box, "Plant density changes the next time you start the game.", font_body, 20, Color(0.55, 0.5, 0.45))
+	var fp := CheckButton.new()
+	fp.text = "Show FPS"
+	fp.button_pressed = settings.fps
+	fp.add_theme_font_override("font", font_body)
+	fp.add_theme_font_size_override("font_size", 28)
+	fp.toggled.connect(func(v): settings.fps = v; hud.show_fps(v); _save_settings())
+	box.add_child(fp)
 	_button(box, "Back", back).grab_focus.call_deferred()
 
 

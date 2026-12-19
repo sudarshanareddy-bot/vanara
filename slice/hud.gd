@@ -294,7 +294,19 @@ func fade_to(a: float, t := 0.8) -> Tween:
 	return tw
 
 
+var fps_label: Label
+
+
+func show_fps(on: bool) -> void:
+	if fps_label == null:
+		fps_label = _label(font_title, 20, Color(0.7, 1.0, 0.6))
+		_pin(fps_label, Control.PRESET_TOP_LEFT, Vector2(16, 10), Vector2(200, 30))
+	fps_label.visible = on
+
+
 func _process(dt: float) -> void:
+	if fps_label and fps_label.visible:
+		fps_label.text = "%d FPS" % Engine.get_frames_per_second()
 	if level == null or level.hero == null:
 		return
 	var h := level.hero

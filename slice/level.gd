@@ -198,13 +198,14 @@ func _build_environment() -> void:
 	env.adjustment_saturation = 1.12
 	we.environment = env
 	add_child(we)
+	apply_quality(quality)
 	var sun := DirectionalLight3D.new()
 	sun.name = "Sun"
 	sun.light_color = Color(1.0, 0.9, 0.74)
 	sun.light_energy = 2.1
 	sun.rotation_degrees = Vector3(-50, 145, 0)
 	sun.shadow_enabled = true
-	sun.directional_shadow_max_distance = 60.0
+	sun.directional_shadow_max_distance = [30.0, 45.0, 60.0][quality]
 	sun.light_volumetric_fog_energy = 0.6
 	add_child(sun)
 	# rakshasa smoke hangs only over the corrupted clearings
@@ -224,6 +225,24 @@ func _build_environment() -> void:
 
 ## Rakshasa-corrupted clearings: x, z, radius. Everything else is lush jungle.
 const CORRUPT := [Vector3(0, 28, 13.0), Vector3(2, 74, 13.5), Vector3(-4, 108, 17.0)]
+
+
+## Graphics preset: effects and render scale change at once; plant density on next start.
+func apply_quality(q: int) -> void:
+	quality = q
+	env.ssao_enabled = q >= 2
+	env.volumetric_fog_enabled = q >= 1
+	env.glow_enabled = q >= 1
+	RenderingServer.directional_shadow_atlas_set_size([1024, 2048, 4096][q], true)
+	RenderingServer.directional_soft_shadow_filter_set_quality([RenderingServer.SHADOW_QUALITY_HARD, RenderingServer.SHADOW_QUALITY_SOFT_LOW, RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM][q])
+	RenderingServer.environment_set_volumetric_fog_volume_size(64 if q < 2 else 96, 48 if q < 2 else 64)
+	var vp := get_viewport()
+	if vp:
+		vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if q < 2 else Viewport.SCALING_3D_MODE_BILINEAR
+		vp.scaling_3d_scale = [0.67, 0.8, 1.0][q]
+	var sun := get_node_or_null("Sun") as DirectionalLight3D
+	if sun:
+		sun.directional_shadow_max_distance = [30.0, 45.0, 60.0][q]
 
 
 func corruption_at(x: float, z: float) -> float:
@@ -383,12 +402,12 @@ func _dress() -> void:
 				elif r < 0.9:
 					_mm_add("rock_moss_set_01", pos - Vector3(0, 0.1, 0), rng.randf_range(0.4, 0.8), yaw, true)
 			else:
-				if not blocks and r < 0.16:
-					if rng.randf() < 0.35:
+				if not blocks and r < 0.07 and d < 16.0:
+					if rng.randf() < 0.25:
 						_mm_add("jacaranda", pos - Vector3(0, 0.3, 0), rng.randf_range(10.0, 14.0), yaw)
 					else:
 						_mm_add("island_tree", pos - Vector3(0, 0.2, 0), rng.randf_range(6.5, 10.0), yaw)
-				elif not blocks and r < 0.3:
+				elif not blocks and r < 0.16:
 					_mm_add(["pachira_aquatica_01", "calathea_orbifolia_01", "shrub_04"][rng.randi() % 3], pos, rng.randf_range(1.6, 3.0), yaw)
 				elif r < 0.75:
 					_mm_add(ground[rng.randi() % ground.size()], pos, rng.randf_range(0.6, 1.3), yaw)
@@ -406,11 +425,16 @@ func _dress() -> void:
 var _mm := {}
 
 
+const LITE := ["jacaranda", "island_tree", "pachira_aquatica_01", "anthurium_botany_01", "calathea_orbifolia_01",
+	"shrub_04", "fern_02", "shrub_03", "flower_gazania", "shrub_sorrel_01"]
+const TREES := ["jacaranda", "island_tree"]
+## 0 low, 1 medium, 2 high. Set by the menu before the level is built.
+static var quality := 1
+
+
 func _mm_path(name: String) -> String:
-	if name == "jacaranda":
-		return ENV + "trees/jacaranda_tree.glb"
-	if name == "island_tree":
-		return ENV + "trees/island_tree_02.glb"
+	if name in LITE:
+		return ENV + "lite/" + name + ".glb"
 	return ENV + name + "/" + name + ".gltf"
 
 
@@ -439,6 +463,8 @@ func _mm_add(name: String, pos: Vector3, height: float, yaw: float, raw := false
 			vars.append({"parts": parts, "h": maxf(box.size.y, 0.01), "list": []})
 		inst.free()
 		_mm[name] = vars
+	if not name in TREES and randf() > [0.45, 0.7, 1.0][quality]:
+		return
 	var vs: Array = _mm[name]
 	var e: Dictionary = vs[randi() % vs.size()]
 	var sc: float = height if raw else height / e.h
@@ -454,24 +480,39 @@ func _rel_xform(root: Node3D, n: Node3D) -> Transform3D:
 	return xf
 
 
+const CELL := 16.0
+
+
 func _mm_build() -> void:
+	## One MultiMesh per mesh per 16 m cell, so plants off screen are culled.
 	for name in _mm:
+		var tree: bool = name in TREES
 		for e in _mm[name]:
-			if e.list.is_empty():
-				continue
-			for part in e.parts:
-				var mm := MultiMesh.new()
-				mm.transform_format = MultiMesh.TRANSFORM_3D
-				mm.mesh = part[0]
-				mm.instance_count = e.list.size()
-				for i in e.list.size():
-					mm.set_instance_transform(i, e.list[i] * part[1])
-				var mmi := MultiMeshInstance3D.new()
-				mmi.multimesh = mm
-				mmi.name = "MM_" + name
-				if name in ["flower_gazania", "shrub_sorrel_01", "shrub_03"]:
-					mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-				add_child(mmi)
+			var cells := {}
+			for xf in e.list:
+				var k := Vector2i(floori(xf.origin.x / CELL), floori(xf.origin.z / CELL))
+				if not cells.has(k):
+					cells[k] = []
+				cells[k].append(xf)
+			for k in cells:
+				var list: Array = cells[k]
+				for part in e.parts:
+					var mm := MultiMesh.new()
+					mm.transform_format = MultiMesh.TRANSFORM_3D
+					mm.mesh = part[0]
+					mm.instance_count = list.size()
+					for i in list.size():
+						mm.set_instance_transform(i, list[i] * part[1])
+					var mmi := MultiMeshInstance3D.new()
+					mmi.multimesh = mm
+					mmi.name = "MM_" + name
+					mmi.visibility_range_end = 70.0 if tree else 42.0
+					mmi.visibility_range_end_margin = 6.0
+					mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+					var shadows: bool = (tree and quality >= 1) or (name == "rock_moss_set_01" and quality >= 2)
+					if not shadows:
+						mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+					add_child(mmi)
 
 
 ## Procedural gnarled dead tree, merged into one mesh. Burning ones get fire.
