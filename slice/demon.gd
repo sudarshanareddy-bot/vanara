@@ -1,0 +1,523 @@
+class_name SliceDemon
+extends SliceActor
+## Rakshasas of the slice: "grunt" (claws), "spy" (Shuka's hooded casters,
+## blink away, throw violet bolts) and "brute" (Vikata, the Smoke Captain:
+## cleave, telegraphed ground slam, summons, enraged second phase).
+
+var kind := "grunt"
+var state := "dormant" ## dormant, emerge, chase, windup, strike, recover, exposed, dead
+var st_t := 0.0
+var speed := 4.0
+var dmg := 9.0
+var reach := 1.8
+var cd := 0.0
+var move_name := "claw"
+var target_pos := Vector3.ZERO
+var telegraph: MeshInstance3D
+var eyes_mat: StandardMaterial3D
+var eye_light: OmniLight3D
+var enraged := false
+var summons_done := 0
+var title := ""
+var hits_taken := 0
+var group := ""
+var _growl_t := 0.0
+var _dissolve := 0.0
+var aura: Node3D
+var sink := 0.0
+
+
+func setup(lv: Node3D, k: String) -> void:
+	level = lv
+	kind = k
+	match kind:
+		"grunt":
+			load_model("res://slice/assets/models/Xbot.glb", 1.0)
+			model.scale = Vector3(1.0, 1.12, 1.0)
+			set_skin(_flesh_mat(Color(0.09, 0.06, 0.05), SliceFx.EMBER, 4.5))
+			max_hp = 46.0
+			speed = 4.1 + randf() * 0.5
+			dmg = 9.0
+			reach = 1.8
+			radius = 0.5
+			_horns(0.9)
+			_eyes(SliceFx.EMBER)
+			if mod:
+				mod.hunch = 0.42
+				mod.left_arm = randf() < 0.5
+		"spy":
+			load_model("res://slice/assets/models/Xbot.glb", 0.95)
+			set_skin(_flesh_mat(Color(0.05, 0.03, 0.06), Color(0.55, 0.2, 0.85), 1.6))
+			max_hp = 30.0
+			speed = 4.6
+			dmg = 8.0
+			reach = 11.0
+			radius = 0.45
+			move_name = "cast"
+			_eyes(Color(0.75, 0.35, 1.0))
+			_hood()
+			aura = _smoke_aura(Color(0.25, 0.08, 0.35, 0.6), 0.6)
+			if mod:
+				mod.hunch = 0.2
+		"brute":
+			load_model("res://slice/assets/models/Soldier.glb", 2.05)
+			anim_names = {"idle": "Idle", "walk": "Walk", "run": "Run"}
+			var iron := _flesh_mat(Color(0.12, 0.1, 0.09), SliceFx.EMBER, 3.5, 0.6)
+			var visor := StandardMaterial3D.new()
+			visor.albedo_color = Color(0.1, 0.0, 0.0)
+			visor.emission_enabled = true
+			visor.emission = SliceFx.EMBER
+			visor.emission_energy_multiplier = 5.0
+			for m in meshes:
+				if m.name.contains("visor"):
+					for s in m.mesh.get_surface_count():
+						m.set_surface_override_material(s, visor)
+				else:
+					for s in m.mesh.get_surface_count():
+						m.set_surface_override_material(s, iron)
+			eyes_mat = visor
+			max_hp = 700.0
+			speed = 3.2
+			dmg = 22.0
+			reach = 3.5
+			radius = 1.1
+			move_name = "sweep_r"
+			title = "VIKATA, THE SMOKE CAPTAIN"
+			_horns(1.6)
+			aura = _smoke_aura(Color(0.04, 0.035, 0.03, 0.7), 1.6)
+			eye_light = OmniLight3D.new()
+			eye_light.light_color = SliceFx.EMBER
+			eye_light.light_energy = 3.0
+			eye_light.omni_range = 8.0
+			eye_light.position = Vector3(0, 3.6, 0.6)
+			add_child(eye_light)
+			if mod:
+				mod.hunch = 0.15
+	hp = max_hp
+	cd = randf_range(0.3, 1.0)
+
+
+static func _flesh_mat(base: Color, glow: Color, energy: float, metal := 0.1) -> ShaderMaterial:
+	var sh := Shader.new()
+	sh.code = """
+shader_type spatial;
+uniform vec4 base : source_color;
+uniform vec4 glow : source_color;
+uniform float energy = 2.0;
+uniform float metal = 0.1;
+uniform float burn = 0.0;
+uniform sampler2D cracks : repeat_enable;
+varying vec3 lp;
+void vertex() { lp = VERTEX * 0.01 + vec3(0.0, 0.0, 0.0); }
+void fragment() {
+	vec3 p = lp * 3.0;
+	float n = texture(cracks, p.xy * 0.9 + p.z * 0.4).r * 0.6 + texture(cracks, p.zy * 0.7 + 0.3).r * 0.4;
+	float c = smoothstep(0.47, 0.5, n) * smoothstep(0.53, 0.5, n);
+	float pulse = 0.75 + 0.25 * sin(TIME * 2.3 + lp.y * 30.0);
+	ALBEDO = base.rgb * (0.7 + 0.6 * n);
+	ROUGHNESS = 0.55 - metal * 0.25;
+	METALLIC = metal;
+	EMISSION = glow.rgb * c * energy * pulse + glow.rgb * burn * 3.0 * (1.0 - n);
+	RIM = 0.3;
+	RIM_TINT = 0.2;
+}
+"""
+	var m := ShaderMaterial.new()
+	m.shader = sh
+	m.set_shader_parameter("base", base)
+	m.set_shader_parameter("glow", glow)
+	m.set_shader_parameter("energy", energy)
+	m.set_shader_parameter("metal", metal)
+	var n := FastNoiseLite.new()
+	n.noise_type = FastNoiseLite.TYPE_CELLULAR
+	n.cellular_return_type = FastNoiseLite.RETURN_DISTANCE2_SUB
+	n.frequency = 0.03
+	var t := NoiseTexture2D.new()
+	t.noise = n
+	t.seamless = true
+	t.width = 256
+	t.height = 256
+	m.set_shader_parameter("cracks", t)
+	return m
+
+
+func _head_holder() -> Node3D:
+	if skel == null:
+		return null
+	var att := BoneAttachment3D.new()
+	att.bone_name = "mixamorig_Head"
+	skel.add_child(att)
+	var h := Node3D.new()
+	var s := 1.0 / maxf(skel.global_transform.basis.get_scale().x, 0.0001) if skel.is_inside_tree() else 100.0
+	h.scale = Vector3.ONE * s
+	att.add_child(h)
+	return h
+
+
+func _horns(size: float) -> void:
+	var h := _head_holder()
+	if h == null:
+		return
+	var bone := StandardMaterial3D.new()
+	bone.albedo_color = Color(0.22, 0.18, 0.13)
+	bone.roughness = 0.6
+	for side in [-1.0, 1.0]:
+		var root := Node3D.new()
+		root.position = Vector3(0.07 * side, 0.13, 0.02)
+		h.add_child(root)
+		var prev := root
+		for i in 4:
+			var seg := MeshInstance3D.new()
+			var c := CylinderMesh.new()
+			c.bottom_radius = (0.035 - i * 0.008) * size
+			c.top_radius = (0.027 - i * 0.008) * size if i < 3 else 0.0
+			c.height = 0.07 * size
+			seg.mesh = c
+			seg.material_override = bone
+			seg.position = Vector3(0, 0.06 * size, 0) if i > 0 else Vector3.ZERO
+			seg.rotation = Vector3(-0.35, 0, -0.45 * side)
+			prev.add_child(seg)
+			prev = seg
+
+
+func _eyes(col: Color) -> void:
+	var h := _head_holder()
+	if h == null:
+		return
+	eyes_mat = StandardMaterial3D.new()
+	eyes_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	eyes_mat.albedo_color = col * 3.0
+	eyes_mat.emission_enabled = true
+	eyes_mat.emission = col
+	eyes_mat.emission_energy_multiplier = 4.0
+	for side in [-1.0, 1.0]:
+		var e := MeshInstance3D.new()
+		var s := SphereMesh.new()
+		s.radius = 0.014
+		s.height = 0.022
+		e.mesh = s
+		e.material_override = eyes_mat
+		e.position = Vector3(0.032 * side, 0.075, 0.09)
+		h.add_child(e)
+	eye_light = OmniLight3D.new()
+	eye_light.light_color = col
+	eye_light.light_energy = 1.0
+	eye_light.omni_range = 3.0
+	eye_light.position = Vector3(0, 0.08, 0.25)
+	h.add_child(eye_light)
+
+
+func _hood() -> void:
+	var h := _head_holder()
+	if h == null:
+		return
+	var cloth := StandardMaterial3D.new()
+	cloth.albedo_color = Color(0.05, 0.02, 0.07)
+	cloth.roughness = 1.0
+	var hood := MeshInstance3D.new()
+	var c := CylinderMesh.new()
+	c.top_radius = 0.02
+	c.bottom_radius = 0.16
+	c.height = 0.36
+	hood.mesh = c
+	hood.material_override = cloth
+	hood.position = Vector3(0, 0.12, -0.03)
+	hood.rotation.x = -0.25
+	h.add_child(hood)
+
+
+func _smoke_aura(col: Color, size: float) -> Node3D:
+	var pm := ParticleProcessMaterial.new()
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_RING
+	pm.emission_ring_axis = Vector3.UP
+	pm.emission_ring_radius = 0.5 * size
+	pm.emission_ring_inner_radius = 0.1
+	pm.emission_ring_height = 0.1
+	pm.direction = Vector3.UP
+	pm.spread = 30
+	pm.initial_velocity_min = 0.2
+	pm.initial_velocity_max = 0.8
+	pm.gravity = Vector3(0, 0.4, 0)
+	pm.angle_min = -180
+	pm.angle_max = 180
+	pm.scale_curve = SliceFx.curve_tex([Vector2(0, 0.5), Vector2(1, 1.2)])
+	pm.color_ramp = SliceFx.ramp([Color(col, 0), col, Color(col, 0)], [0, 0.3, 1])
+	var p := SliceFx.particles(int(18 * size), 2.0, 1.0 * size, SliceFx.billboard_mat(SliceFx.smoke_tex(), false), pm)
+	add_child(p)
+	return p
+
+
+func wake() -> void:
+	if state != "dormant":
+		return
+	state = "emerge"
+	st_t = 0.0
+	visible = true
+	SliceFx.burst(level, global_position + Vector3(0, 0.3, 0), "ash", Vector3.UP, 1.0 if kind != "brute" else 2.2)
+	if kind == "spy":
+		SliceFx.burst(level, global_position + Vector3(0, 1, 0), "violet", Vector3.UP, 1.0)
+	level.audio.play_at("roar" if kind == "brute" else ("growl%d" % (randi() % 2)), global_position, 0.0 if kind == "brute" else -4.0, 1.0 if kind != "spy" else 1.5)
+
+
+func tick(dt: float) -> void:
+	st_t += dt
+	cd -= dt
+	if state == "dormant":
+		return
+	if state == "dead":
+		_dissolve += dt
+		sink += dt
+		if kind != "brute":
+			model.scale = model.scale.lerp(Vector3(1.0, 0.2, 1.0) * model.scale.x, clampf(dt * 2.0, 0, 1))
+		for m in meshes:
+			var mat := m.get_surface_override_material(0)
+			if mat is ShaderMaterial:
+				mat.set_shader_parameter("burn", clampf(_dissolve * 2.0, 0, 1))
+		if _dissolve > 1.6:
+			queue_free()
+		tick_common(dt)
+		model.position.y = -sink * sink * 1.2
+		return
+	refresh_space()
+	var hero: SliceHero = level.hero
+	var to_hero := hero.global_position - global_position
+	to_hero.y = 0
+	var dist := to_hero.length()
+	match state:
+		"emerge":
+			model.position.y = lerpf(-2.0, 0.0, clampf(st_t / 0.8, 0, 1))
+			play_clip("idle")
+			turn_towards(to_hero, dt, 6.0)
+			if st_t > 0.8:
+				_set_state("chase")
+		"chase":
+			if hero.dead:
+				play_clip("idle")
+				return _finish(dt)
+			if kind == "spy":
+				_spy_move(to_hero, dist, dt)
+			else:
+				turn_towards(to_hero, dt, 8.0)
+				if dist > reach * 0.85:
+					var sp := speed * (1.25 if enraged else 1.0)
+					position += to_hero.normalized() * sp * dt
+					play_clip("run", 0.2, 0.9 * sp / 4.0)
+				else:
+					play_clip("idle", 0.2)
+				if cd <= 0.0 and dist < reach + 0.2:
+					_choose_attack(dist)
+				elif kind == "brute" and cd <= 0.0 and dist < 9.0 and randf() < dt * 0.9:
+					_start_slam()
+		"windup":
+			turn_towards(to_hero, dt, 4.0 if kind == "brute" else 9.0)
+			play_clip("idle", 0.15)
+			if mod:
+				mod.phase = clampf(st_t / _windup(), 0, 1) * mod.windup_end
+			if eyes_mat:
+				eyes_mat.emission_energy_multiplier = 4.0 + 10.0 * clampf(st_t / _windup(), 0, 1)
+			if telegraph:
+				var k := clampf(st_t / _windup(), 0, 1)
+				telegraph.material_override.set_shader_parameter("fill", k)
+			if st_t >= _windup():
+				_strike(to_hero, dist)
+		"strike":
+			if mod:
+				mod.phase = minf(mod.windup_end + st_t / 0.45 * (1.0 - mod.windup_end), 0.999)
+			if st_t > 0.45:
+				_set_state("recover")
+		"recover":
+			if eyes_mat:
+				eyes_mat.emission_energy_multiplier = 4.0
+			if st_t > (0.5 if kind != "brute" else 0.8):
+				if mod:
+					mod.phase = -1
+				_set_state("chase")
+		"exposed":
+			play_clip("idle", 0.2, 0.4)
+			if mod:
+				mod.hunch = 0.7
+			if st_t > 1.8:
+				if mod:
+					mod.hunch = 0.15
+				_set_state("chase")
+		"blink":
+			if st_t > 0.35:
+				visible = true
+				_set_state("chase")
+	_finish(dt)
+
+
+func _finish(dt: float) -> void:
+	position = level.clamp_walk(position, radius)
+	_growl_t -= dt
+	if _growl_t <= 0.0 and state == "chase":
+		_growl_t = randf_range(4.0, 9.0)
+		if kind == "grunt":
+			level.audio.play_at("growl%d" % (randi() % 2), global_position, -10.0, randf_range(0.85, 1.15))
+	tick_common(dt)
+	if state != "emerge":
+		model.position.y = 0.0
+
+
+func _spy_move(to_hero: Vector3, dist: float, dt: float) -> void:
+	turn_towards(to_hero, dt, 8.0)
+	var want := 0.0
+	if dist < 6.0:
+		want = -1.0
+	elif dist > 10.0:
+		want = 1.0
+	var side := to_hero.normalized().cross(Vector3.UP) * sin(Time.get_ticks_msec() / 900.0 + position.x) * 0.6
+	position += (to_hero.normalized() * want + side) * speed * 0.7 * dt
+	play_clip("walk" if absf(want) > 0 else "idle", 0.2)
+	if dist < 3.2 and cd < 0.5:
+		blink()
+	elif cd <= 0.0 and dist < reach:
+		_set_state("windup")
+		if mod:
+			mod.attack("cast", 0.3, 0.55)
+
+
+func _windup() -> float:
+	match kind:
+		"brute":
+			return 1.15 if move_name == "slam" else 0.7
+		"spy":
+			return 0.6
+	return 0.5
+
+
+func _choose_attack(dist: float) -> void:
+	if kind == "brute" and randf() < 0.35:
+		_start_slam()
+		return
+	move_name = "sweep_r" if kind == "brute" else "claw"
+	_set_state("windup")
+	if mod:
+		mod.attack(move_name, 0.55, 0.75)
+	if kind == "brute":
+		level.audio.play_at("growl0", global_position, -2.0, 0.6)
+
+
+func _start_slam() -> void:
+	move_name = "slam"
+	target_pos = level.hero.global_position
+	_set_state("windup")
+	if mod:
+		mod.attack("slam", 0.55, 0.75)
+	telegraph = MeshInstance3D.new()
+	var q := PlaneMesh.new()
+	q.size = Vector2(9.0, 9.0)
+	telegraph.mesh = q
+	telegraph.material_override = SliceFx.ring_mat(Color(1.0, 0.12, 0.04), 0.1)
+	telegraph.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	level.add_child(telegraph)
+	telegraph.global_position = target_pos + Vector3(0, 0.08, 0)
+	level.audio.play_at("roar", global_position, -6.0, 1.3)
+
+
+func _strike(to_hero: Vector3, dist: float) -> void:
+	_set_state("strike")
+	cd = randf_range(0.9, 1.6) * (0.75 if enraged else 1.0)
+	if kind == "spy":
+		level.spawn_bolt(global_position + Vector3(0, 1.4, 0) + forward() * 0.5, level.hero.global_position + Vector3(0, 1.0, 0), dmg)
+		level.audio.play_at("bolt", global_position, -4.0)
+		cd = randf_range(1.8, 2.6)
+		return
+	if move_name == "slam":
+		if telegraph:
+			telegraph.queue_free()
+			telegraph = null
+		level.ground_impact(target_pos, 2.2)
+		if level.hero.global_position.distance_to(target_pos) < 4.6:
+			level.hero.take_hit(30.0, target_pos)
+		_set_state("exposed")
+		level.hud.toast("Vikata is exposed! Strike now")
+		cd = 2.5
+		return
+	level.audio.play_at("swing2" if kind == "brute" else "swing0", global_position, -6.0, 0.7 if kind == "brute" else 1.2)
+	var hero: SliceHero = level.hero
+	var ang := rad_to_deg(forward().angle_to(to_hero.normalized())) if dist > 0.01 else 0.0
+	if dist < reach + 0.4 and ang < 80.0:
+		hero.take_hit(dmg * (1.25 if enraged else 1.0), global_position)
+
+
+func blink() -> void:
+	SliceFx.burst(level, global_position + Vector3(0, 1, 0), "violet", Vector3.UP, 1.0)
+	level.audio.play_at("ward", global_position, -10.0, 1.6)
+	var hero_p: Vector3 = level.hero.global_position
+	for i in 8:
+		var a := randf() * TAU
+		var p := hero_p + Vector3(cos(a), 0, sin(a)) * randf_range(7.0, 10.0)
+		var c: Vector3 = level.clamp_walk(p, radius)
+		if c.distance_to(p) < 0.5:
+			position = c
+			break
+	_set_state("blink")
+	visible = false
+	cd = 1.2
+	SliceFx.burst(level, global_position + Vector3(0, 1, 0), "violet", Vector3.UP, 0.8)
+
+
+func _set_state(s: String) -> void:
+	state = s
+	st_t = 0.0
+
+
+func take_hit(amount: float, from: Vector3, power := 1.0) -> void:
+	if dead or state == "dormant" or state == "emerge":
+		return
+	if state == "exposed":
+		amount *= 1.7
+	hp -= amount
+	hits_taken += 1
+	last_hit = Time.get_ticks_msec() / 1000.0
+	flash(1.0)
+	var push := global_position - from
+	push.y = 0
+	var kb := 0.55 * power if kind != "brute" else 0.08 * power
+	if push.length() > 0.01:
+		position += push.normalized() * kb
+	if mod:
+		mod.flinch = 1.0 if kind != "brute" else 0.3
+	# light hits interrupt grunts mid-windup (stagger)
+	if kind == "grunt" and state == "windup" and power >= 1.0:
+		_set_state("recover")
+		if mod:
+			mod.phase = -1
+	if kind == "spy" and hits_taken % 2 == 0 and hp > 0.0:
+		blink()
+	if kind == "brute":
+		_check_phases()
+	if hp <= 0.0:
+		die(push)
+
+
+func _check_phases() -> void:
+	var f := hp / max_hp
+	if not enraged and f < 0.5:
+		enraged = true
+		level.hud.toast("Vikata is enraged")
+		level.audio.play_at("roar", global_position, 0.0, 0.85)
+		if aura:
+			aura.amount = 60
+		if eye_light:
+			eye_light.light_energy = 3.5
+	if summons_done == 0 and f < 0.7 or summons_done == 1 and f < 0.35:
+		summons_done += 1
+		level.boss_summon(self)
+
+
+func die(push: Vector3) -> void:
+	dead = true
+	_set_state("dead")
+	if telegraph:
+		telegraph.queue_free()
+	if mod:
+		mod.phase = -1
+	if anim:
+		anim.pause()
+	if eye_light:
+		eye_light.queue_free()
+		eye_light = null
+	level.on_demon_died(self, push)
+	died.emit(self)

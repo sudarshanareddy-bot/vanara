@@ -1,0 +1,123 @@
+class_name SliceActor
+extends Node3D
+## Base for the hero and the rakshasas: a skinned model with clip playback,
+## the procedural attack layer, hit flash, health and ground-following.
+
+signal died(actor)
+
+var level: Node3D
+var model: Node3D
+var skel: Skeleton3D
+var anim: AnimationPlayer
+var mod: SwingMod
+var meshes: Array[MeshInstance3D] = []
+var flash_mat: StandardMaterial3D
+var hp := 100.0
+var max_hp := 100.0
+var radius := 0.45
+var dead := false
+var facing := 0.0 ## yaw, radians; 0 looks down +Z
+var vel := Vector3.ZERO
+var anim_names := {"idle": "idle", "walk": "walk", "run": "run"}
+var _clip := ""
+var _flash := 0.0
+var last_hit := -100.0
+
+
+func load_model(path: String, scale_v: float) -> void:
+	model = (load(path) as PackedScene).instantiate()
+	model.scale = Vector3.ONE * scale_v
+	add_child(model)
+	skel = _find(model, "Skeleton3D")
+	anim = _find(model, "AnimationPlayer")
+	for m in _all(model, "MeshInstance3D"):
+		meshes.append(m)
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	if skel:
+		mod = SwingMod.new()
+		skel.add_child(mod)
+		mod.to_sk = (skel.global_transform.basis.inverse() * global_transform.basis).orthonormalized() if is_inside_tree() else Basis()
+	flash_mat = StandardMaterial3D.new()
+	flash_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	flash_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	flash_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	flash_mat.albedo_color = Color(1, 1, 1, 0)
+	for m in meshes:
+		m.material_overlay = flash_mat
+	if anim:
+		for a in anim.get_animation_list():
+			var res := anim.get_animation(a)
+			if a.to_lower() in ["idle", "walk", "run"]:
+				res.loop_mode = Animation.LOOP_LINEAR
+
+
+func refresh_space() -> void:
+	if mod and skel and is_inside_tree():
+		var rel := global_transform.basis.orthonormalized().inverse() * skel.global_transform.basis.orthonormalized()
+		mod.to_sk = rel.inverse()
+
+
+func set_skin(mat: Material, index := -1) -> void:
+	for m in meshes:
+		if index < 0:
+			for s in m.mesh.get_surface_count():
+				m.set_surface_override_material(s, mat)
+		elif index < m.mesh.get_surface_count():
+			m.set_surface_override_material(index, mat)
+
+
+func play_clip(key: String, blend := 0.2, speed := 1.0) -> void:
+	if anim == null:
+		return
+	var n: String = anim_names.get(key, key)
+	if not anim.has_animation(n):
+		return
+	anim.speed_scale = speed
+	if n == _clip:
+		return
+	_clip = n
+	anim.play(n, blend)
+
+
+func flash(strength := 0.9) -> void:
+	_flash = strength
+
+
+func tick_common(dt: float) -> void:
+	if _flash > 0.0:
+		_flash = maxf(0.0, _flash - dt * 7.0)
+		flash_mat.albedo_color = Color(1.0, 0.85, 0.7, _flash)
+	if mod:
+		mod.flinch = maxf(0.0, mod.flinch - dt * 5.0)
+	rotation.y = facing
+	if level:
+		position.y = level.height_at(position.x, position.z)
+
+
+func turn_towards(dir: Vector3, dt: float, rate := 14.0) -> void:
+	if dir.length_squared() < 0.0001:
+		return
+	var target := atan2(dir.x, dir.z)
+	facing = lerp_angle(facing, target, clampf(rate * dt, 0, 1))
+
+
+func forward() -> Vector3:
+	return Vector3(sin(facing), 0, cos(facing))
+
+
+static func _find(n: Node, cls: String) -> Node:
+	if n.is_class(cls):
+		return n
+	for c in n.get_children():
+		var r := _find(c, cls)
+		if r:
+			return r
+	return null
+
+
+static func _all(n: Node, cls: String, out: Array = []) -> Array:
+	if n.is_class(cls):
+		out.append(n)
+	for c in n.get_children():
+		_all(c, cls, out)
+	return out
