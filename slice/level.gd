@@ -331,7 +331,7 @@ func _dress() -> void:
 				if n == "namaqualand_boulder_02":
 					s = rng.randf_range(0.5, 1.0)
 				elif n == "rock_moss_set_01":
-					s = rng.randf_range(1.5, 3.0)
+					s = rng.randf_range(0.7, 1.2) if d < 2.0 else rng.randf_range(1.0, 1.6)
 				_place(n, Vector3(px, y - 0.1, pz), s, rng.randf() * TAU)
 			elif d >= 3.2 and d < 18.0 and rng.randf() < 0.1:
 				if rng.randf() < 0.55:
@@ -410,13 +410,14 @@ func _build_story_props() -> void:
 	corpse.albedo_color = Color(0.13, 0.08, 0.05)
 	corpse.roughness = 0.9
 	for p in [Vector3(2.2, 0, 6), Vector3(-1.8, 0, 11), Vector3(3, 0, 24), Vector3(-4, 0, 30), Vector3(5, 0, 33)]:
-		var c := (load("res://slice/assets/models/Xbot.glb") as PackedScene).instantiate() as Node3D
-		c.position = Vector3(p.x, height_at(p.x, p.z) + 0.12, p.z)
-		c.rotation = Vector3(-PI / 2, randf() * TAU, randf_range(-0.4, 0.4))
+		var c := (load(AnimLib.BASE) as PackedScene).instantiate() as Node3D
+		c.position = Vector3(p.x, height_at(p.x, p.z), p.z)
+		c.rotation = Vector3(0, randf() * TAU, 0)
 		add_child(c)
 		var ap := SliceActor._find(c, "AnimationPlayer") as AnimationPlayer
 		if ap:
-			ap.play("sad_pose")
+			ap.play("Death01")
+			ap.seek(ap.get_animation("Death01").length - 0.01, true)
 			ap.pause()
 		for m in SliceActor._all(c, "MeshInstance3D"):
 			for s in m.mesh.get_surface_count():
@@ -681,12 +682,11 @@ func _spawn(kind: String, p: Vector3, g: String, wake_now := true) -> SliceDemon
 	d.setup(self, kind)
 	d.group = g
 	demons.append(d)
+	d.visible = false
 	if wake_now:
 		get_tree().create_timer(randf_range(0.0, 0.7)).timeout.connect(func():
 			if is_instance_valid(d):
 				d.wake())
-	else:
-		d.visible = false
 	return d
 
 

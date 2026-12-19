@@ -5,10 +5,12 @@ extends SliceActor
 ## E interact. A warm light follows him, like the light radius in Diablo.
 
 const SPEED := 5.6
+## Each blow is a Quaternius clip; speed sets how snappy it feels and the
+## impact lands at the clip's fastest hand movement (AnimLib.hit_times).
 const COMBO := [
-	{"move": "sweep_r", "time": 0.46, "hit": 0.42, "dmg": 14.0, "range": 2.5, "arc": 150.0, "sound": "swing0"},
-	{"move": "sweep_l", "time": 0.46, "hit": 0.42, "dmg": 16.0, "range": 2.5, "arc": 150.0, "sound": "swing1"},
-	{"move": "slam", "time": 0.72, "hit": 0.47, "dmg": 30.0, "range": 3.3, "arc": 360.0, "sound": "swing2"},
+	{"move": "sweep_r", "clip": "Sword_Regular_A", "speed": 1.45, "dmg": 14.0, "range": 2.5, "arc": 150.0, "sound": "swing0"},
+	{"move": "sweep_l", "clip": "Sword_Regular_B", "speed": 1.45, "dmg": 16.0, "range": 2.5, "arc": 150.0, "sound": "swing1"},
+	{"move": "slam", "clip": "Sword_Regular_C", "speed": 1.25, "dmg": 30.0, "range": 3.3, "arc": 360.0, "sound": "swing2"},
 ]
 
 var bhakti := 30.0
@@ -40,7 +42,8 @@ var deaths := 0
 func setup(lv: Node3D) -> void:
 	level = lv
 	radius = 0.5
-	load_model("res://slice/assets/models/Xbot.glb", 1.0)
+	load_model(AnimLib.BASE, 1.0)
+	anim_names = {"idle": "Idle_Loop", "walk": "Walk_Loop", "run": "Jog_Fwd_Loop"}
 	var armour := StandardMaterial3D.new()
 	armour.albedo_color = Color(0.62, 0.42, 0.2)
 	armour.metallic = 0.8
@@ -53,11 +56,8 @@ func setup(lv: Node3D) -> void:
 	leather.albedo_color = Color(0.09, 0.055, 0.04)
 	leather.roughness = 0.85
 	for m in meshes:
-		if m.name.contains("Joints"):
-			m.set_surface_override_material(0, leather)
-		else:
-			for s in m.mesh.get_surface_count():
-				m.set_surface_override_material(s, armour)
+		for si in m.mesh.get_surface_count():
+			m.set_surface_override_material(si, armour if si == 0 else leather)
 	_build_mace()
 	_build_tail()
 	halo = OmniLight3D.new()
@@ -92,7 +92,7 @@ func _build_mace() -> void:
 	if skel == null:
 		return
 	var att := BoneAttachment3D.new()
-	att.bone_name = "mixamorig_RightHand"
+	att.bone_name = "DEF-hand.R"
 	skel.add_child(att)
 	var holder := Node3D.new()
 	# skeleton is in centimetres (armature scaled 0.01): undo that scale
@@ -112,7 +112,7 @@ func _build_mace() -> void:
 	handle.position = Vector3(0, 0.3, 0.02)
 	holder.add_child(handle)
 	mace_mat = StandardMaterial3D.new()
-	mace_mat.albedo_color = Color(0.55, 0.38, 0.16)
+	mace_mat.albedo_color = Color(0.42, 0.3, 0.14)
 	mace_mat.metallic = 0.9
 	mace_mat.roughness = 0.3
 	mace_mat.emission_enabled = true
@@ -120,8 +120,8 @@ func _build_mace() -> void:
 	mace_mat.emission_energy_multiplier = 0.0
 	mace_head = MeshInstance3D.new()
 	var sph := SphereMesh.new()
-	sph.radius = 0.17
-	sph.height = 0.38
+	sph.radius = 0.12
+	sph.height = 0.26
 	mace_head.mesh = sph
 	mace_head.material_override = mace_mat
 	mace_head.position = Vector3(0, 0.82, 0.02)
@@ -136,7 +136,7 @@ func _build_mace() -> void:
 		sp.material_override = mace_mat
 		var a := TAU * i / 8.0
 		var dir := Vector3(cos(a), 0.35 if i % 2 == 0 else -0.35, sin(a)).normalized()
-		sp.position = dir * 0.19
+		sp.position = dir * 0.13
 		sp.basis = Basis(Quaternion(Vector3.UP, dir))
 		mace_head.add_child(sp)
 	var band := MeshInstance3D.new()
@@ -153,7 +153,7 @@ func _build_tail() -> void:
 	if skel == null:
 		return
 	var att := BoneAttachment3D.new()
-	att.bone_name = "mixamorig_Hips"
+	att.bone_name = "DEF-hips"
 	skel.add_child(att)
 	var s := 1.0 / maxf(skel.global_transform.basis.get_scale().x, 0.0001) if skel.is_inside_tree() else 100.0
 	var root := Node3D.new()
@@ -199,41 +199,30 @@ func _input_dir() -> Vector3:
 func tick(dt: float) -> void:
 	if dead:
 		death_t += dt
-		if mod:
-			mod.phase = -1
-		model.rotation.x = lerpf(model.rotation.x, -PI / 2.1, clampf(dt * 6.0, 0, 1))
-		model.position.y = lerpf(model.position.y, 0.15, clampf(dt * 6.0, 0, 1))
 		tick_common(dt)
 		return
-	refresh_space()
 	invuln = maxf(0.0, invuln - dt)
 	dodge_cd = maxf(0.0, dodge_cd - dt)
 	power_cd = maxf(0.0, power_cd - dt)
 	var move := _input_dir()
 	if dodge_t > 0.0:
 		dodge_t -= dt
-		var k := dodge_t / 0.32
-		position += dodge_dir * (20.0 * k + 6.0) * dt
-		if mod:
-			mod.hunch = 0.6
-		play_clip("run", 0.08, 1.6)
+		var k := dodge_t / 0.45
+		position += dodge_dir * (14.0 * k + 5.0) * dt
 	elif attacking():
 		_tick_attack(dt)
-		position += move * SPEED * 0.18 * dt
-		play_clip("idle", 0.15)
+		position += move * SPEED * 0.15 * dt
 	else:
-		if mod:
-			mod.hunch = lerpf(mod.hunch, 0.12 if move.length() > 0.1 else 0.0, dt * 8.0)
 		position += move * SPEED * dt
 		if move.length() > 0.1:
 			turn_towards(move, dt, 16.0)
-			play_clip("run", 0.18, 1.05 * move.length() + 0.1)
+			play_clip("run", 0.15, (SPEED / 3.6) * move.length())
 			_step_t -= dt
 			if _step_t <= 0.0:
-				_step_t = 0.32
+				_step_t = 0.3
 				level.audio.play_at("step", global_position, -10.0)
 		else:
-			play_clip("idle", 0.25)
+			play_clip("idle", 0.2)
 	if input_enabled:
 		if Input.is_action_just_pressed("s_attack") or (Input.is_action_pressed("s_attack") and not attacking()):
 			start_attack()
@@ -250,7 +239,7 @@ func tick(dt: float) -> void:
 	vel = move * SPEED
 	position = level.clamp_walk(position, radius)
 	_tick_tail(dt)
-	mace_mat.emission_energy_multiplier = lerpf(mace_mat.emission_energy_multiplier, 0.15 + 1.1 * (bhakti / max_bhakti), dt * 4.0)
+	mace_mat.emission_energy_multiplier = lerpf(mace_mat.emission_energy_multiplier, 0.05 + 0.6 * (bhakti / max_bhakti), dt * 4.0)
 	tick_common(dt)
 
 
@@ -273,6 +262,10 @@ func start_attack() -> void:
 	_begin_swing()
 
 
+var atk_len := 0.5
+var atk_hit := 0.25
+
+
 func _begin_swing() -> void:
 	var c: Dictionary = COMBO[combo_i]
 	atk_t = 0.0
@@ -283,49 +276,49 @@ func _begin_swing() -> void:
 	if a.length() > 0.2:
 		aim = a.normalized()
 	facing = atan2(aim.x, aim.z)
-	if mod:
-		mod.attack(c.move, 0.3, 0.55)
+	atk_len = play_action(c.clip, c.speed, 0.06)
+	atk_hit = AnimLib.hit_times.get(c.clip, atk_len * c.speed * 0.45) / c.speed
+	if atk_len <= 0.0:
+		atk_len = 0.5
 	level.audio.play_at(c.sound, global_position, -4.0)
-	position += aim * 0.35
+	position += aim * 0.3
 
 
 func _tick_attack(dt: float) -> void:
 	var c: Dictionary = COMBO[combo_i]
 	atk_t += dt
-	var ph: float = atk_t / c.time
-	if mod:
-		mod.phase = minf(ph, 0.999)
 	turn_towards(aim, dt, 20.0)
-	if not atk_hit_done and ph >= c.hit:
+	if not atk_hit_done and atk_t >= atk_hit:
 		atk_hit_done = true
 		level.hero_strike(self, c)
 		if c.move == "slam":
 			level.ground_impact(global_position + forward() * 1.3, 1.0)
-	if ph >= 0.68 and queued and combo_i < COMBO.size() - 1:
+	# chain into the next blow once the impact has landed
+	var recover_from := atk_hit + 0.08
+	if atk_t >= recover_from and queued and combo_i < COMBO.size() - 1:
 		combo_i += 1
 		_begin_swing()
 		return
-	if ph >= 1.0:
+	if atk_t >= minf(atk_len, atk_hit + 0.45):
 		if queued or Input.is_action_pressed("s_attack"):
 			combo_i = (combo_i + 1) % COMBO.size()
 			_begin_swing()
 		else:
 			combo_i = -1
-			if mod:
-				mod.phase = -1
+			stop_action()
 
 
 func dodge(dir: Vector3) -> void:
 	if dead or dodge_cd > 0.0:
 		return
 	combo_i = -1
-	if mod:
-		mod.phase = -1
 	dodge_dir = dir.normalized()
 	facing = atan2(dodge_dir.x, dodge_dir.z)
-	dodge_t = 0.32
+	var l := anim.get_animation("Roll").length if anim and anim.has_animation("Roll") else 0.8
+	play_action("Roll", l / 0.45, 0.05)
+	dodge_t = 0.45
 	dodge_cd = 0.75
-	invuln = 0.38
+	invuln = 0.48
 	SliceFx.burst(level, global_position + Vector3(0, 0.1, 0), "dust", Vector3.UP, 0.6)
 	level.audio.play_at("swing1", global_position, -8.0, 0.7)
 
@@ -339,9 +332,7 @@ func bhakti_wave() -> void:
 	bhakti -= 40.0
 	power_cd = 1.0
 	combo_i = -1
-	if mod:
-		mod.attack("cast", 0.25, 0.4)
-		mod.phase = 0.3
+	play_action("Spell_Simple_Shoot", 1.6, 0.05)
 	level.bhakti_wave(global_position)
 
 
@@ -360,8 +351,8 @@ func take_hit(dmg: float, from: Vector3) -> bool:
 	hp -= dmg
 	last_hit = Time.get_ticks_msec() / 1000.0
 	flash(0.7)
-	if mod:
-		mod.flinch = 0.6
+	if not attacking() and dodge_t <= 0.0:
+		play_action("Hit_Chest", 1.6, 0.05)
 	var push := global_position - from
 	push.y = 0
 	if push.length() > 0.01:
@@ -375,6 +366,7 @@ func take_hit(dmg: float, from: Vector3) -> bool:
 		death_t = 0.0
 		combo_i = -1
 		deaths += 1
+		play_action("Death01", 1.0, 0.1)
 		died.emit(self)
 	return true
 
@@ -385,7 +377,6 @@ func revive(at: Vector3) -> void:
 	heal_left = 0.0
 	salves = max_salves
 	position = at
-	model.rotation.x = 0.0
-	model.position.y = 0.0
+	stop_action()
 	invuln = 1.5
 	combo_i = -1

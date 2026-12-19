@@ -24,8 +24,14 @@ var _flash := 0.0
 var last_hit := -100.0
 
 
+var action := "" ## one-shot clip currently playing (attack, hit, roll, death)
+var action_left := 0.0
+
+
 func load_model(path: String, scale_v: float) -> void:
 	model = (load(path) as PackedScene).instantiate()
+	if path == AnimLib.BASE:
+		AnimLib.prepare(model)
 	model.scale = Vector3.ONE * scale_v
 	add_child(model)
 	skel = _find(model, "Skeleton3D")
@@ -44,11 +50,6 @@ func load_model(path: String, scale_v: float) -> void:
 	flash_mat.albedo_color = Color(1, 1, 1, 0)
 	for m in meshes:
 		m.material_overlay = flash_mat
-	if anim:
-		for a in anim.get_animation_list():
-			var res := anim.get_animation(a)
-			if a.to_lower() in ["idle", "walk", "run"]:
-				res.loop_mode = Animation.LOOP_LINEAR
 
 
 func refresh_space() -> void:
@@ -66,17 +67,34 @@ func set_skin(mat: Material, index := -1) -> void:
 			m.set_surface_override_material(index, mat)
 
 
+func play_action(clip: String, speed := 1.0, blend := 0.08) -> float:
+	## Plays a one-shot clip; returns how long it lasts at that speed.
+	if anim == null or not anim.has_animation(clip):
+		return 0.0
+	action = clip
+	_clip = clip
+	anim.play(clip, blend, speed)
+	anim.seek(0.0, true)
+	action_left = anim.get_animation(clip).length / maxf(speed, 0.01)
+	return action_left
+
+
+func stop_action() -> void:
+	action = ""
+	action_left = 0.0
+
+
 func play_clip(key: String, blend := 0.2, speed := 1.0) -> void:
-	if anim == null:
+	if anim == null or action != "":
 		return
 	var n: String = anim_names.get(key, key)
 	if not anim.has_animation(n):
 		return
-	anim.speed_scale = speed
 	if n == _clip:
+		anim.play(n, blend, speed)
 		return
 	_clip = n
-	anim.play(n, blend)
+	anim.play(n, blend, speed)
 
 
 func flash(strength := 0.9) -> void:
@@ -84,6 +102,10 @@ func flash(strength := 0.9) -> void:
 
 
 func tick_common(dt: float) -> void:
+	if action != "":
+		action_left -= dt
+		if action_left <= 0.0 and not dead:
+			action = ""
 	if _flash > 0.0:
 		_flash = maxf(0.0, _flash - dt * 7.0)
 		flash_mat.albedo_color = Color(1.0, 0.85, 0.7, _flash)

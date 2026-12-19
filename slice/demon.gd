@@ -32,8 +32,9 @@ func setup(lv: Node3D, k: String) -> void:
 	kind = k
 	match kind:
 		"grunt":
-			load_model("res://slice/assets/models/Xbot.glb", 1.0)
-			model.scale = Vector3(1.0, 1.12, 1.0)
+			load_model(AnimLib.BASE, 1.0)
+			model.scale = Vector3(1.0, 1.1, 1.0)
+			anim_names = {"idle": "Zombie_Idle_Loop", "walk": "Walk_Loop", "run": "Jog_Fwd_Loop"}
 			set_skin(_flesh_mat(Color(0.09, 0.06, 0.05), SliceFx.EMBER, 4.5))
 			max_hp = 46.0
 			speed = 4.1 + randf() * 0.5
@@ -46,7 +47,8 @@ func setup(lv: Node3D, k: String) -> void:
 				mod.hunch = 0.42
 				mod.left_arm = randf() < 0.5
 		"spy":
-			load_model("res://slice/assets/models/Xbot.glb", 0.95)
+			load_model(AnimLib.BASE, 0.95)
+			anim_names = {"idle": "Spell_Simple_Idle_Loop", "walk": "Walk_Loop", "run": "Jog_Fwd_Loop"}
 			set_skin(_flesh_mat(Color(0.05, 0.03, 0.06), Color(0.55, 0.2, 0.85), 1.6))
 			max_hp = 30.0
 			speed = 4.6
@@ -60,22 +62,11 @@ func setup(lv: Node3D, k: String) -> void:
 			if mod:
 				mod.hunch = 0.2
 		"brute":
-			load_model("res://slice/assets/models/Soldier.glb", 2.05)
-			anim_names = {"idle": "Idle", "walk": "Walk", "run": "Run"}
+			load_model(AnimLib.BASE, 2.1)
+			anim_names = {"idle": "Idle_Loop", "walk": "Walk_Loop", "run": "Walk_Loop"}
 			var iron := _flesh_mat(Color(0.12, 0.1, 0.09), SliceFx.EMBER, 3.5, 0.6)
-			var visor := StandardMaterial3D.new()
-			visor.albedo_color = Color(0.1, 0.0, 0.0)
-			visor.emission_enabled = true
-			visor.emission = SliceFx.EMBER
-			visor.emission_energy_multiplier = 5.0
-			for m in meshes:
-				if m.name.contains("visor"):
-					for s in m.mesh.get_surface_count():
-						m.set_surface_override_material(s, visor)
-				else:
-					for s in m.mesh.get_surface_count():
-						m.set_surface_override_material(s, iron)
-			eyes_mat = visor
+			set_skin(iron)
+			_eyes(SliceFx.EMBER)
 			max_hp = 700.0
 			speed = 3.2
 			dmg = 22.0
@@ -85,6 +76,8 @@ func setup(lv: Node3D, k: String) -> void:
 			title = "VIKATA, THE SMOKE CAPTAIN"
 			_horns(1.6)
 			aura = _smoke_aura(Color(0.04, 0.035, 0.03, 0.7), 1.6)
+			if eye_light:
+				eye_light.queue_free()
 			eye_light = OmniLight3D.new()
 			eye_light.light_color = SliceFx.EMBER
 			eye_light.light_energy = 3.0
@@ -145,7 +138,7 @@ func _head_holder() -> Node3D:
 	if skel == null:
 		return null
 	var att := BoneAttachment3D.new()
-	att.bone_name = "mixamorig_Head"
+	att.bone_name = "DEF-head"
 	skel.add_child(att)
 	var h := Node3D.new()
 	var s := 1.0 / maxf(skel.global_transform.basis.get_scale().x, 0.0001) if skel.is_inside_tree() else 100.0
@@ -272,11 +265,11 @@ func tick(dt: float) -> void:
 		for m in meshes:
 			var mat := m.get_surface_override_material(0)
 			if mat is ShaderMaterial:
-				mat.set_shader_parameter("burn", clampf(_dissolve * 2.0, 0, 1))
-		if _dissolve > 1.6:
+				mat.set_shader_parameter("burn", clampf(_dissolve * 1.2, 0, 1))
+		if _dissolve > 2.4:
 			queue_free()
 		tick_common(dt)
-		model.position.y = -sink * sink * 1.2
+		model.position.y = -sink * sink * 2.0
 		return
 	refresh_space()
 	var hero: SliceHero = level.hero
@@ -311,8 +304,6 @@ func tick(dt: float) -> void:
 		"windup":
 			turn_towards(to_hero, dt, 4.0 if kind == "brute" else 9.0)
 			play_clip("idle", 0.15)
-			if mod:
-				mod.phase = clampf(st_t / _windup(), 0, 1) * mod.windup_end
 			if eyes_mat:
 				eyes_mat.emission_energy_multiplier = 4.0 + 10.0 * clampf(st_t / _windup(), 0, 1)
 			if telegraph:
@@ -321,24 +312,19 @@ func tick(dt: float) -> void:
 			if st_t >= _windup():
 				_strike(to_hero, dist)
 		"strike":
-			if mod:
-				mod.phase = minf(mod.windup_end + st_t / 0.45 * (1.0 - mod.windup_end), 0.999)
 			if st_t > 0.45:
 				_set_state("recover")
 		"recover":
 			if eyes_mat:
 				eyes_mat.emission_energy_multiplier = 4.0
 			if st_t > (0.5 if kind != "brute" else 0.8):
-				if mod:
-					mod.phase = -1
+				stop_action()
 				_set_state("chase")
 		"exposed":
-			play_clip("idle", 0.2, 0.4)
-			if mod:
-				mod.hunch = 0.7
+			if action == "":
+				play_action("Hit_Knockback", 0.5, 0.1)
 			if st_t > 1.8:
-				if mod:
-					mod.hunch = 0.15
+				stop_action()
 				_set_state("chase")
 		"blink":
 			if st_t > 0.35:
@@ -373,8 +359,15 @@ func _spy_move(to_hero: Vector3, dist: float, dt: float) -> void:
 		blink()
 	elif cd <= 0.0 and dist < reach:
 		_set_state("windup")
-		if mod:
-			mod.attack("cast", 0.3, 0.55)
+		_attack_clip("Spell_Simple_Shoot")
+
+
+func _attack_clip(clip: String) -> void:
+	## Plays the clip at the speed that makes its impact land when the windup ends.
+	if anim == null or not anim.has_animation(clip):
+		return
+	var impact: float = AnimLib.hit_times.get(clip, anim.get_animation(clip).length * 0.45)
+	play_action(clip, clampf(impact / _windup(), 0.35, 2.5), 0.1)
 
 
 func _windup() -> float:
@@ -392,8 +385,7 @@ func _choose_attack(dist: float) -> void:
 		return
 	move_name = "sweep_r" if kind == "brute" else "claw"
 	_set_state("windup")
-	if mod:
-		mod.attack(move_name, 0.55, 0.75)
+	_attack_clip("Sword_Attack" if kind == "brute" else ("Zombie_Scratch" if randf() < 0.6 else "Punch_Cross"))
 	if kind == "brute":
 		level.audio.play_at("growl0", global_position, -2.0, 0.6)
 
@@ -402,8 +394,7 @@ func _start_slam() -> void:
 	move_name = "slam"
 	target_pos = level.hero.global_position
 	_set_state("windup")
-	if mod:
-		mod.attack("slam", 0.55, 0.75)
+	_attack_clip("Sword_Regular_C")
 	telegraph = MeshInstance3D.new()
 	var q := PlaneMesh.new()
 	q.size = Vector2(9.0, 9.0)
@@ -477,13 +468,10 @@ func take_hit(amount: float, from: Vector3, power := 1.0) -> void:
 	var kb := 0.55 * power if kind != "brute" else 0.08 * power
 	if push.length() > 0.01:
 		position += push.normalized() * kb
-	if mod:
-		mod.flinch = 1.0 if kind != "brute" else 0.3
 	# light hits interrupt grunts mid-windup (stagger)
-	if kind == "grunt" and state == "windup" and power >= 1.0:
+	if kind != "brute" and state in ["windup", "chase", "recover"] and power >= 1.0 and hp > 0.0:
 		_set_state("recover")
-		if mod:
-			mod.phase = -1
+		play_action("Hit_Head" if randf() < 0.5 else "Hit_Chest", 1.5, 0.04)
 	if kind == "spy" and hits_taken % 2 == 0 and hp > 0.0:
 		blink()
 	if kind == "brute":
@@ -512,10 +500,7 @@ func die(push: Vector3) -> void:
 	_set_state("dead")
 	if telegraph:
 		telegraph.queue_free()
-	if mod:
-		mod.phase = -1
-	if anim:
-		anim.pause()
+	play_action("Death01", 1.3 if kind != "brute" else 0.8, 0.05)
 	if eye_light:
 		eye_light.queue_free()
 		eye_light = null

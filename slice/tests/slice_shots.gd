@@ -10,6 +10,7 @@ func _ready() -> void:
 	out = ProjectSettings.globalize_path("res://").path_join("shots/slice")
 	DirAccess.make_dir_recursive_absolute(out)
 	get_window().size = Vector2i(1600, 900)
+	Engine.max_physics_steps_per_frame = 200 # llvmpipe is slow: let game time keep up with real time
 	main.show_title()
 	await _wait(1.5)
 	await _shot("01_title")

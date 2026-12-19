@@ -5,8 +5,7 @@ Every third-party asset is listed here and in `slice/assets/credits.json`.
 
 | Asset | Used for | Source | Licence | Commercial OK |
 |---|---|---|---|---|
-| Xbot.glb | Angada, rakshasas, spies (stand-in) | three.js examples, originally Adobe Mixamo | Mixamo terms (in-game use only, no redistribution) | **REPLACE BEFORE COMMERCIAL RELEASE** |
-| Soldier.glb | Vikata, the Smoke Captain (stand-in) | three.js examples, originally Adobe Mixamo | Mixamo terms | **REPLACE BEFORE COMMERCIAL RELEASE** |
+| Mannequin + 90 animations | Angada, rakshasas, spies, Vikata (stand-in body) | [Quaternius Universal Animation Library 1](https://opengameart.org/content/universal-animation-library) and [2](https://opengameart.org/content/universal-animation-library-2) | CC0 | yes |
 | Rocks, dead trees, roots, stumps, shrubs, brass diya, ground textures | the Burned Grove | [Poly Haven](https://polyhaven.com) | CC0 | yes |
 | Cinzel, Cormorant Garamond | fonts | Google Fonts | SIL OFL 1.1 | yes |
 | All music and sound | everything you hear | made for Vanara (`tools/make_slice_audio.py`) | original | yes |
