@@ -161,61 +161,77 @@ func aim_point() -> Vector3:
 
 # ------------------------------------------------------------------ environment
 func _build_environment() -> void:
+	## Lush daytime Kishkindha jungle: warm afternoon sun, blue sky, light haze.
 	var we := WorldEnvironment.new()
 	env = Environment.new()
-	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color(0.01, 0.01, 0.014)
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.36, 0.33, 0.36)
-	env.ambient_light_energy = 1.0
+	var sky := Sky.new()
+	var pano := PanoramaSkyMaterial.new()
+	pano.panorama = load(ENV + "sky/kloofendal_48d_partly_cloudy_puresky_2k.hdr")
+	sky.sky_material = pano
+	env.sky = sky
+	env.background_mode = Environment.BG_SKY
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	env.ambient_light_energy = 0.9
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
-	env.tonemap_exposure = 1.45
+	env.tonemap_exposure = 0.95
 	env.ssao_enabled = true
-	env.ssao_radius = 1.4
-	env.ssao_intensity = 2.2
+	env.ssao_radius = 1.2
+	env.ssao_intensity = 1.6
 	env.glow_enabled = true
-	env.glow_intensity = 0.9
-	env.glow_bloom = 0.04
-	env.glow_hdr_threshold = 0.9
+	env.glow_intensity = 0.6
+	env.glow_bloom = 0.02
+	env.glow_hdr_threshold = 1.2
 	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
-	env.set_glow_level(3, 1.0)
-	env.set_glow_level(5, 0.6)
 	env.volumetric_fog_enabled = true
-	env.volumetric_fog_density = 0.018
-	env.volumetric_fog_albedo = Color(0.55, 0.5, 0.48)
-	env.volumetric_fog_emission = Color(0.012, 0.008, 0.008)
-	env.volumetric_fog_anisotropy = 0.35
-	env.volumetric_fog_length = 70.0
-	env.volumetric_fog_ambient_inject = 0.35
+	env.volumetric_fog_density = 0.006
+	env.volumetric_fog_albedo = Color(0.85, 0.9, 0.95)
+	env.volumetric_fog_anisotropy = 0.5
+	env.volumetric_fog_length = 80.0
+	env.volumetric_fog_ambient_inject = 0.25
 	env.fog_enabled = true
-	env.fog_light_color = Color(0.03, 0.025, 0.03)
-	env.fog_density = 0.004
-	env.fog_height = 3.0
-	env.fog_height_density = 0.06
+	env.fog_light_color = Color(0.62, 0.74, 0.86)
+	env.fog_density = 0.003
+	env.fog_sky_affect = 0.0
 	env.adjustment_enabled = true
-	env.adjustment_contrast = 1.12
-	env.adjustment_saturation = 0.85
+	env.adjustment_contrast = 1.06
+	env.adjustment_saturation = 1.12
 	we.environment = env
 	add_child(we)
-	var moon := DirectionalLight3D.new()
-	moon.light_color = Color(0.55, 0.63, 0.85)
-	moon.light_energy = 0.75
-	moon.rotation_degrees = Vector3(-48, 150, 0)
-	moon.shadow_enabled = true
-	moon.directional_shadow_max_distance = 55.0
-	moon.light_volumetric_fog_energy = 1.4
-	add_child(moon)
-	# ground mist
-	var fv := FogVolume.new()
-	fv.size = Vector3(160, 3.0, 200)
-	fv.position = Vector3(0, 0.6, 55)
-	var fm := FogMaterial.new()
-	fm.density = 0.09
-	fm.albedo = Color(0.5, 0.47, 0.46)
-	fm.height_falloff = 1.6
-	fm.edge_fade = 0.3
-	fv.material = fm
-	add_child(fv)
+	var sun := DirectionalLight3D.new()
+	sun.name = "Sun"
+	sun.light_color = Color(1.0, 0.9, 0.74)
+	sun.light_energy = 2.1
+	sun.rotation_degrees = Vector3(-50, 145, 0)
+	sun.shadow_enabled = true
+	sun.directional_shadow_max_distance = 60.0
+	sun.light_volumetric_fog_energy = 0.6
+	add_child(sun)
+	# rakshasa smoke hangs only over the corrupted clearings
+	for c in CORRUPT:
+		var fv := FogVolume.new()
+		fv.size = Vector3(c.z * 2.2, 5.0, c.z * 2.2)
+		fv.shape = RenderingServer.FOG_VOLUME_SHAPE_ELLIPSOID
+		fv.position = Vector3(c.x, 1.5, c.y)
+		var fm := FogMaterial.new()
+		fm.density = 0.07
+		fm.albedo = Color(0.28, 0.25, 0.25)
+		fm.height_falloff = 0.8
+		fm.edge_fade = 0.6
+		fv.material = fm
+		add_child(fv)
+
+
+## Rakshasa-corrupted clearings: x, z, radius. Everything else is lush jungle.
+const CORRUPT := [Vector3(0, 28, 13.0), Vector3(2, 74, 13.5), Vector3(-4, 108, 17.0)]
+
+
+func corruption_at(x: float, z: float) -> float:
+	var c := 0.0
+	for v in CORRUPT:
+		var d := Vector2(x - v.x, z - v.y).length()
+		c = maxf(c, 1.0 - smoothstep(v.z * 0.55, v.z, d))
+	return c
 
 
 func _tex(path: String) -> Texture2D:
@@ -241,6 +257,8 @@ func _build_ground() -> void:
 			for idx in [0, 1, 2, 0, 2, 3]:
 				var g: Vector2i = p[idx]
 				var v := Vector3(x0 + g.x * step, heights[g.y * (w + 1) + g.x], z0 + g.y * step)
+				var sd := shape_dist(Vector2(v.x, v.z))
+				st.set_color(Color(1.0 - smoothstep(-1.5, 1.2, sd), corruption_at(v.x, v.z), 0.0))
 				st.set_uv(Vector2(v.x, v.z))
 				st.add_vertex(v)
 	st.generate_normals()
@@ -253,6 +271,8 @@ func _build_ground() -> void:
 shader_type spatial;
 uniform sampler2D ga : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D gn : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D pa : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D pn : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D ba : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D bn : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D ra : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
@@ -260,31 +280,38 @@ uniform sampler2D rn : hint_normal, repeat_enable, filter_linear_mipmap_anisotro
 uniform sampler2D mask : repeat_enable;
 varying vec3 wp;
 varying vec3 wn;
-void vertex() { wp = VERTEX; wn = NORMAL; }
+varying vec2 pc;
+void vertex() { wp = VERTEX; wn = NORMAL; pc = COLOR.rg; }
 void fragment() {
-	vec2 uv = wp.xz * 0.2;
-	float m = texture(mask, wp.xz * 0.012).r;
-	float b = smoothstep(0.42, 0.62, m);
-	vec3 a = mix(texture(ga, uv).rgb, texture(ba, uv * 0.7).rgb, b);
-	vec3 n = mix(texture(gn, uv).rgb, texture(bn, uv * 0.7).rgb, b);
-	float slope = smoothstep(0.12, 0.4, 1.0 - wn.y);
+	vec2 uv = wp.xz * 0.22;
+	float m = texture(mask, wp.xz * 0.03).r;
+	// lush grass outside, red laterite earth on the trail with grass creeping in
+	float path = smoothstep(0.25, 0.75, pc.x + (m - 0.5) * 0.9);
+	vec3 a = mix(texture(ga, uv).rgb * vec3(0.62, 0.86, 0.42), texture(pa, uv * 0.8).rgb, path);
+	vec3 n = mix(texture(gn, uv).rgb, texture(pn, uv * 0.8).rgb, path);
+	// scorched earth only in the rakshasa clearings
+	float burn = smoothstep(0.2, 0.7, pc.y + (m - 0.5) * 0.6);
+	a = mix(a, texture(ba, uv * 0.7).rgb * 0.8, burn);
+	n = mix(n, texture(bn, uv * 0.7).rgb, burn);
+	float slope = smoothstep(0.18, 0.5, 1.0 - wn.y);
 	vec2 ruv = vec2(wp.x + wp.z, wp.y * 1.4) * 0.16;
-	a = mix(a, texture(ra, ruv).rgb * 0.9, slope);
-	n = mix(n, texture(rn, ruv).rgb, slope);
-	float wet = smoothstep(0.55, 0.7, texture(mask, wp.xz * 0.05 + 0.3).r);
-	ALBEDO = a * (0.62 - 0.18 * wet) * vec3(1.0, 0.93, 0.88);
+	a = mix(a, texture(ra, ruv).rgb, slope * 0.85);
+	n = mix(n, texture(rn, ruv).rgb, slope * 0.85);
+	ALBEDO = a;
 	NORMAL_MAP = n;
-	ROUGHNESS = mix(0.95, 0.35, wet);
+	ROUGHNESS = 0.92;
 }
 """
 	var mat := ShaderMaterial.new()
 	mat.shader = sh
-	mat.set_shader_parameter("ga", _tex("forest_ground_04/forest_ground_04_diff_1k.jpg"))
-	mat.set_shader_parameter("gn", _tex("forest_ground_04/forest_ground_04_nor_gl_1k.jpg"))
+	mat.set_shader_parameter("ga", _tex("leafy_grass/leafy_grass_diff_1k.jpg"))
+	mat.set_shader_parameter("gn", _tex("leafy_grass/leafy_grass_nor_gl_1k.jpg"))
+	mat.set_shader_parameter("pa", _tex("red_laterite_soil_stones/red_laterite_soil_stones_diff_1k.jpg"))
+	mat.set_shader_parameter("pn", _tex("red_laterite_soil_stones/red_laterite_soil_stones_nor_gl_1k.jpg"))
 	mat.set_shader_parameter("ba", _tex("burned_ground_01/burned_ground_01_diff_1k.jpg"))
 	mat.set_shader_parameter("bn", _tex("burned_ground_01/burned_ground_01_nor_gl_1k.jpg"))
-	mat.set_shader_parameter("ra", _tex("rocky_trail/rocky_trail_diff_1k.jpg"))
-	mat.set_shader_parameter("rn", _tex("rocky_trail/rocky_trail_nor_gl_1k.jpg"))
+	mat.set_shader_parameter("ra", _tex("mossy_rock/mossy_rock_diff_1k.jpg"))
+	mat.set_shader_parameter("rn", _tex("mossy_rock/mossy_rock_nor_gl_1k.jpg"))
 	var nt := NoiseTexture2D.new()
 	var nn := FastNoiseLite.new()
 	nn.frequency = 0.02
@@ -312,38 +339,139 @@ func _place(name: String, pos: Vector3, scale_v: float, yaw: float, tilt := 0.0)
 
 
 func _dress() -> void:
+	## Lush tropical jungle, scattered with MultiMeshes so thousands of plants stay cheap.
+	## Rakshasa clearings (CORRUPT) get dead, burning trees instead.
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 2026
-	var edge := ["namaqualand_boulder_02", "rock_moss_set_01", "root_cluster_01", "tree_stump_01", "shrub_02", "dead_tree_trunk_02", "dead_tree_trunk"]
-	var z := -26.0
+	var cam_dir := Vector2(1, 1).normalized()
+	var ground := ["fern_02", "calathea_orbifolia_01", "anthurium_botany_01", "flower_gazania", "shrub_sorrel_01", "fern_02", "shrub_03"]
+	var z := -28.0
 	while z < 140.0:
-		var x := -50.0
-		while x < 50.0:
-			var px := x + rng.randf_range(-0.9, 0.9)
-			var pz := z + rng.randf_range(-0.9, 0.9)
+		var x := -52.0
+		while x < 52.0:
+			var px := x + rng.randf_range(-0.7, 0.7)
+			var pz := z + rng.randf_range(-0.7, 0.7)
 			var d := shape_dist(Vector2(px, pz))
+			var cor := corruption_at(px, pz)
 			var y := height_at(px, pz)
-			if d > 0.4 and d < 3.2 and rng.randf() < 0.42:
-				var n: String = edge[rng.randi() % edge.size()]
-				if d < 1.6 and n in ["namaqualand_boulder_02", "dead_tree_trunk_02"]:
-					n = "shrub_02"
-				var s := rng.randf_range(0.9, 1.6)
-				if n == "namaqualand_boulder_02":
-					s = rng.randf_range(0.5, 1.0)
-				elif n == "rock_moss_set_01":
-					s = rng.randf_range(0.7, 1.2) if d < 2.0 else rng.randf_range(1.0, 1.6)
-				_place(n, Vector3(px, y - 0.1, pz), s, rng.randf() * TAU)
-			elif d >= 3.2 and d < 18.0 and rng.randf() < 0.1:
-				if rng.randf() < 0.55:
-					_dead_tree(Vector3(px, y - 0.2, pz), rng.randf_range(0.9, 1.6), rng.randi(), rng.randf() < 0.08)
-				else:
-					_place("namaqualand_boulder_02", Vector3(px, y - 0.3, pz), rng.randf_range(1.2, 2.6), rng.randf() * TAU)
-			x += 2.1
-		z += 2.1
-	# hand-placed burning trees along the route
-	for p in [Vector3(-6.5, 0, 8), Vector3(9, 0, 22), Vector3(-10, 0, 34), Vector3(14.5, 0, 56), Vector3(-9, 0, 70), Vector3(12, 0, 80), Vector3(-15, 0, 104), Vector3(8, 0, 112)]:
+			var pos := Vector3(px, y - 0.05, pz)
+			var yaw := rng.randf() * TAU
+			# would a tall thing here hide the hero from the camera?
+			var blocks := false
+			for k in [3.0, 6.0, 9.0, 12.0]:
+				var q: Vector2 = Vector2(px, pz) + cam_dir * k
+				if shape_dist(q) < 1.5:
+					blocks = true
+			var r := rng.randf()
+			# camera-side slopes rise toward the lens: keep them to bare grass and rock
+			if blocks and d > 1.0 and y > 1.6:
+				r = 2.0
+			if d < -0.5:
+				# a few grass tufts and flowers on the trail edges, none in fights
+				if cor < 0.3 and d > -1.6 and r < 0.18:
+					_mm_add(["flower_gazania", "shrub_sorrel_01", "shrub_03"][rng.randi() % 3], pos, rng.randf_range(0.2, 0.35), yaw)
+			elif cor > 0.45:
+				if d > 0.3 and d < 3.0 and r < 0.3:
+					_mm_add(["root_cluster_01", "tree_stump_01", "dead_tree_trunk"][rng.randi() % 3], pos, rng.randf_range(0.5, 1.2), yaw, true)
+				elif d >= 3.0 and r < 0.12 and not blocks:
+					_dead_tree(Vector3(px, y - 0.2, pz), rng.randf_range(0.9, 1.5), rng.randi(), rng.randf() < 0.12)
+			elif d < 2.5:
+				if r < 0.55:
+					_mm_add(ground[rng.randi() % ground.size()], pos, rng.randf_range(0.5, 1.0), yaw)
+				elif r < 0.8:
+					_mm_add(["flower_gazania", "shrub_sorrel_01", "shrub_03"][rng.randi() % 3], pos, rng.randf_range(0.25, 0.45), yaw)
+				elif r < 0.9:
+					_mm_add("rock_moss_set_01", pos - Vector3(0, 0.1, 0), rng.randf_range(0.4, 0.8), yaw, true)
+			else:
+				if not blocks and r < 0.16:
+					if rng.randf() < 0.35:
+						_mm_add("jacaranda", pos - Vector3(0, 0.3, 0), rng.randf_range(10.0, 14.0), yaw)
+					else:
+						_mm_add("island_tree", pos - Vector3(0, 0.2, 0), rng.randf_range(6.5, 10.0), yaw)
+				elif not blocks and r < 0.3:
+					_mm_add(["pachira_aquatica_01", "calathea_orbifolia_01", "shrub_04"][rng.randi() % 3], pos, rng.randf_range(1.6, 3.0), yaw)
+				elif r < 0.75:
+					_mm_add(ground[rng.randi() % ground.size()], pos, rng.randf_range(0.6, 1.3), yaw)
+				elif r <= 1.0:
+					_mm_add(["flower_gazania", "shrub_sorrel_01", "shrub_03"][rng.randi() % 3], pos, rng.randf_range(0.3, 0.5), yaw)
+			x += 1.5
+		z += 1.5
+	# fires the rakshasas set at the edge of each clearing
+	for p in [Vector3(9, 0, 22), Vector3(-10, 0, 34), Vector3(12, 0, 80), Vector3(-9, 0, 70), Vector3(-15, 0, 104), Vector3(8, 0, 112)]:
 		p.y = height_at(p.x, p.z)
 		_dead_tree(p, 1.3, int(p.x * 7 + p.z), true)
+	_mm_build()
+
+
+var _mm := {}
+
+
+func _mm_path(name: String) -> String:
+	if name == "jacaranda":
+		return ENV + "trees/jacaranda_tree.glb"
+	if name == "island_tree":
+		return ENV + "trees/island_tree_02.glb"
+	return ENV + name + "/" + name + ".gltf"
+
+
+## Queues one copy of a model (a random variant if the file holds several),
+## scaled so it stands `height` metres tall, or by `height` when raw is true.
+func _mm_add(name: String, pos: Vector3, height: float, yaw: float, raw := false) -> void:
+	if not _mm.has(name):
+		var inst := (load(_mm_path(name)) as PackedScene).instantiate() as Node3D
+		var vars := []
+		var meshes := SliceActor._all(inst, "MeshInstance3D", [])
+		# Poly Haven packs lay several variants side by side: one variant per mesh,
+		# except trees and pachira, whose meshes form one plant.
+		var whole := name in ["jacaranda", "island_tree", "pachira_aquatica_01"] or meshes.size() == 1
+		var groups := [meshes] if whole else meshes.map(func(m): return [m])
+		for g in groups:
+			var box := AABB()
+			var parts := []
+			for i in g.size():
+				var xf := _rel_xform(inst, g[i])
+				parts.append([g[i].mesh, xf])
+				var bb: AABB = xf * g[i].mesh.get_aabb()
+				box = bb if i == 0 else box.merge(bb)
+			var off := Transform3D(Basis(), -Vector3(box.get_center().x, box.position.y, box.get_center().z))
+			for part in parts:
+				part[1] = off * part[1]
+			vars.append({"parts": parts, "h": maxf(box.size.y, 0.01), "list": []})
+		inst.free()
+		_mm[name] = vars
+	var vs: Array = _mm[name]
+	var e: Dictionary = vs[randi() % vs.size()]
+	var sc: float = height if raw else height / e.h
+	e.list.append(Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * sc), pos))
+
+
+func _rel_xform(root: Node3D, n: Node3D) -> Transform3D:
+	var xf := Transform3D()
+	var c: Node = n
+	while c != root and c is Node3D:
+		xf = (c as Node3D).transform * xf
+		c = c.get_parent()
+	return xf
+
+
+func _mm_build() -> void:
+	for name in _mm:
+		for e in _mm[name]:
+			if e.list.is_empty():
+				continue
+			for part in e.parts:
+				var mm := MultiMesh.new()
+				mm.transform_format = MultiMesh.TRANSFORM_3D
+				mm.mesh = part[0]
+				mm.instance_count = e.list.size()
+				for i in e.list.size():
+					mm.set_instance_transform(i, e.list[i] * part[1])
+				var mmi := MultiMeshInstance3D.new()
+				mmi.multimesh = mm
+				mmi.name = "MM_" + name
+				if name in ["flower_gazania", "shrub_sorrel_01", "shrub_03"]:
+					mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				add_child(mmi)
 
 
 ## Procedural gnarled dead tree, merged into one mesh. Burning ones get fire.

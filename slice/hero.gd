@@ -43,7 +43,7 @@ func setup(lv: Node3D) -> void:
 	level = lv
 	radius = 0.5
 	load_model(AnimLib.BASE, 1.0)
-	anim_names = {"idle": "Idle_Loop", "walk": "Walk_Loop", "run": "Jog_Fwd_Loop"}
+	anim_names = {"idle": "Idle", "walk": "Walk", "run": "Jog_Fwd"}
 	var armour := StandardMaterial3D.new()
 	armour.albedo_color = Color(0.62, 0.42, 0.2)
 	armour.metallic = 0.8
@@ -62,7 +62,7 @@ func setup(lv: Node3D) -> void:
 	_build_tail()
 	halo = OmniLight3D.new()
 	halo.light_color = Color(1.0, 0.68, 0.38)
-	halo.light_energy = 3.0
+	halo.light_energy = 0.8
 	halo.omni_range = 11.0
 	halo.omni_attenuation = 1.6
 	halo.position = Vector3(0, 4.0, -0.6)

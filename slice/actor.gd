@@ -32,6 +32,8 @@ func load_model(path: String, scale_v: float) -> void:
 	model = (load(path) as PackedScene).instantiate()
 	if path == AnimLib.BASE:
 		AnimLib.prepare(model)
+	else:
+		AnimLib.attach(model)
 	model.scale = Vector3.ONE * scale_v
 	add_child(model)
 	skel = _find(model, "Skeleton3D")
@@ -73,6 +75,7 @@ func play_action(clip: String, speed := 1.0, blend := 0.08) -> float:
 		return 0.0
 	action = clip
 	_clip = clip
+	anim.speed_scale = 1.0
 	anim.play(clip, blend, speed)
 	anim.seek(0.0, true)
 	action_left = anim.get_animation(clip).length / maxf(speed, 0.01)
@@ -90,11 +93,12 @@ func play_clip(key: String, blend := 0.2, speed := 1.0) -> void:
 	var n: String = anim_names.get(key, key)
 	if not anim.has_animation(n):
 		return
-	if n == _clip:
-		anim.play(n, blend, speed)
+	if n == _clip and anim.is_playing():
+		anim.speed_scale = speed
 		return
 	_clip = n
-	anim.play(n, blend, speed)
+	anim.speed_scale = speed
+	anim.play(n, blend)
 
 
 func flash(strength := 0.9) -> void:

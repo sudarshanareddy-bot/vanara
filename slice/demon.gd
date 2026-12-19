@@ -32,10 +32,9 @@ func setup(lv: Node3D, k: String) -> void:
 	kind = k
 	match kind:
 		"grunt":
-			load_model(AnimLib.BASE, 1.0)
-			model.scale = Vector3(1.0, 1.1, 1.0)
-			anim_names = {"idle": "Zombie_Idle_Loop", "walk": "Walk_Loop", "run": "Jog_Fwd_Loop"}
-			set_skin(_flesh_mat(Color(0.09, 0.06, 0.05), SliceFx.EMBER, 4.5))
+			load_model("res://slice/assets/chars/night_demon.glb", 1.08)
+			anim_names = {"idle": "Zombie_Idle", "walk": "Walk", "run": "Jog_Fwd"}
+			set_skin(_flesh_mat(Color(0.55, 0.42, 0.38), SliceFx.EMBER, 3.0, 0.1, _orig_tex()))
 			max_hp = 46.0
 			speed = 4.1 + randf() * 0.5
 			dmg = 9.0
@@ -48,7 +47,7 @@ func setup(lv: Node3D, k: String) -> void:
 				mod.left_arm = randf() < 0.5
 		"spy":
 			load_model(AnimLib.BASE, 0.95)
-			anim_names = {"idle": "Spell_Simple_Idle_Loop", "walk": "Walk_Loop", "run": "Jog_Fwd_Loop"}
+			anim_names = {"idle": "Spell_Simple_Idle", "walk": "Walk", "run": "Jog_Fwd"}
 			set_skin(_flesh_mat(Color(0.05, 0.03, 0.06), Color(0.55, 0.2, 0.85), 1.6))
 			max_hp = 30.0
 			speed = 4.6
@@ -63,7 +62,7 @@ func setup(lv: Node3D, k: String) -> void:
 				mod.hunch = 0.2
 		"brute":
 			load_model(AnimLib.BASE, 2.1)
-			anim_names = {"idle": "Idle_Loop", "walk": "Walk_Loop", "run": "Walk_Loop"}
+			anim_names = {"idle": "Idle", "walk": "Walk", "run": "Walk"}
 			var iron := _flesh_mat(Color(0.12, 0.1, 0.09), SliceFx.EMBER, 3.5, 0.6)
 			set_skin(iron)
 			_eyes(SliceFx.EMBER)
@@ -90,7 +89,15 @@ func setup(lv: Node3D, k: String) -> void:
 	cd = randf_range(0.3, 1.0)
 
 
-static func _flesh_mat(base: Color, glow: Color, energy: float, metal := 0.1) -> ShaderMaterial:
+func _orig_tex() -> Texture2D:
+	for m in meshes:
+		var mat := m.get_active_material(0)
+		if mat is BaseMaterial3D and mat.albedo_texture:
+			return mat.albedo_texture
+	return null
+
+
+static func _flesh_mat(base: Color, glow: Color, energy: float, metal := 0.1, tex: Texture2D = null) -> ShaderMaterial:
 	var sh := Shader.new()
 	sh.code = """
 shader_type spatial;
@@ -100,14 +107,17 @@ uniform float energy = 2.0;
 uniform float metal = 0.1;
 uniform float burn = 0.0;
 uniform sampler2D cracks : repeat_enable;
+uniform sampler2D skin : source_color, filter_linear_mipmap;
+uniform float use_skin = 0.0;
 varying vec3 lp;
-void vertex() { lp = VERTEX * 0.01 + vec3(0.0, 0.0, 0.0); }
+void vertex() { lp = VERTEX; }
 void fragment() {
 	vec3 p = lp * 3.0;
 	float n = texture(cracks, p.xy * 0.9 + p.z * 0.4).r * 0.6 + texture(cracks, p.zy * 0.7 + 0.3).r * 0.4;
 	float c = smoothstep(0.47, 0.5, n) * smoothstep(0.53, 0.5, n);
 	float pulse = 0.75 + 0.25 * sin(TIME * 2.3 + lp.y * 30.0);
-	ALBEDO = base.rgb * (0.7 + 0.6 * n);
+	vec3 sk = mix(vec3(1.0), texture(skin, UV).rgb, use_skin);
+	ALBEDO = base.rgb * sk * (0.7 + 0.6 * n);
 	ROUGHNESS = 0.55 - metal * 0.25;
 	METALLIC = metal;
 	EMISSION = glow.rgb * c * energy * pulse + glow.rgb * burn * 3.0 * (1.0 - n);
@@ -131,6 +141,9 @@ void fragment() {
 	t.width = 256
 	t.height = 256
 	m.set_shader_parameter("cracks", t)
+	if tex:
+		m.set_shader_parameter("skin", tex)
+		m.set_shader_parameter("use_skin", 1.0)
 	return m
 
 

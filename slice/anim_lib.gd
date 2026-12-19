@@ -9,7 +9,11 @@ extends RefCounted
 const BASE := "res://slice/assets/anim/UAL1.glb"
 const EXTRA := "res://slice/assets/anim/UAL2.glb"
 const EXTRA_CLIPS := ["Sword_Regular_A", "Sword_Regular_B", "Sword_Regular_C", "Hit_Knockback",
-	"Zombie_Idle_Loop", "Zombie_Walk_Fwd_Loop", "Zombie_Scratch", "OverhandThrow", "Melee_Hook", "Sword_Block"]
+	"Zombie_Idle", "Zombie_Walk_Fwd", "Zombie_Scratch", "OverhandThrow", "Melee_Hook", "Sword_Block"]
+
+const LOOPS := ["Idle", "Idle_Talking", "Idle_Torch", "Walk", "Walk_Formal", "Jog_Fwd", "Sprint",
+	"Crouch_Idle", "Crouch_Fwd", "Spell_Simple_Idle", "Sword_Idle", "Pistol_Idle", "Swim_Idle", "Swim_Fwd",
+	"Sitting_Idle", "Zombie_Idle", "Zombie_Walk_Fwd", "Dance"]
 
 ## UAL2 bone -> UAL1 bone
 const MAP := {
@@ -32,6 +36,7 @@ const MAP := {
 }
 
 static var _ready_done := false
+static var library: AnimationLibrary
 static var hit_times := {} ## clip -> seconds of the fastest hand movement (the impact)
 
 
@@ -47,6 +52,7 @@ static func prepare(base_inst: Node) -> void:
 	var src_skel: Skeleton3D = SliceActor._find(src, "Skeleton3D")
 	var src_ap: AnimationPlayer = SliceActor._find(src, "AnimationPlayer")
 	var lib: AnimationLibrary = dst_ap.get_animation_library("")
+	library = lib
 	var dst_prefix := str(dst_ap.get_node(dst_ap.root_node).get_path_to(dst_skel))
 	var src_prefix := str(src_ap.get_node(src_ap.root_node).get_path_to(src_skel))
 	for clip in EXTRA_CLIPS:
@@ -54,10 +60,28 @@ static func prepare(base_inst: Node) -> void:
 			lib.add_animation(clip, _retarget(src_ap.get_animation(clip), src_skel, src_prefix, dst_skel, dst_prefix))
 	for a in lib.get_animation_list():
 		var res := lib.get_animation(a)
-		res.loop_mode = Animation.LOOP_LINEAR if a.ends_with("_Loop") or a in ["Sword_Idle"] else Animation.LOOP_NONE
+		# Godot strips the "_Loop" suffix on import, so loops are listed by name.
+		res.loop_mode = Animation.LOOP_LINEAR if a in LOOPS else Animation.LOOP_NONE
 		if a.begins_with("Sword") or a.begins_with("Punch") or a.begins_with("Zombie_Scratch") or a in ["Melee_Hook", "OverhandThrow", "Spell_Simple_Shoot"]:
 			hit_times[a] = _impact_time(res, dst_skel, dst_prefix)
 	src.free()
+
+
+## Gives a model rigged with tools/rig_to_ual.py the shared clip library.
+static func attach(model: Node) -> AnimationPlayer:
+	if not _ready_done:
+		var b: Node = (load(BASE) as PackedScene).instantiate()
+		prepare(b)
+		b.free()
+	var ap: AnimationPlayer = SliceActor._find(model, "AnimationPlayer")
+	if ap == null:
+		ap = AnimationPlayer.new()
+		ap.name = "AnimationPlayer"
+		model.add_child(ap)
+	if ap.has_animation_library(""):
+		ap.remove_animation_library("")
+	ap.add_animation_library("", library)
+	return ap
 
 
 static func _track_map(anim: Animation, prefix: String) -> Dictionary:

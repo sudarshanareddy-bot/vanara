@@ -282,7 +282,7 @@ func _on_finished(stats: Dictionary) -> void:
 	_text(box, "END OF THE PROLOGUE", font_title, 64, Color(0.85, 0.66, 0.38))
 	_text(box, "Time %d:%02d   ·   Rakshasas slain %d   ·   Falls %d" % [int(stats.time) / 60, int(stats.time) % 60, stats.kills, stats.deaths], font_body, 30, Color(0.8, 0.74, 0.66))
 	_text(box, "Story note: Shuka is Ravana's spy in the Valmiki Ramayana. This grove battle is a side story written for the game.", font_body, 24, Color(0.6, 0.55, 0.5))
-	_text(box, "Art: Poly Haven (CC0) scans; Quaternius (CC0) mannequin and animations as stand-ins. Fonts: Cinzel, Cormorant (OFL). Sound and music made for Vanara.", font_body, 22, Color(0.5, 0.46, 0.42))
+	_text(box, "Art: Poly Haven (CC0) scans; Quaternius (CC0) mannequin and animations as stand-ins; rakshasa model \"demon\" by Morgan Strauss (CC-BY 3.0). Fonts: Cinzel, Cormorant (OFL). Sound and music made for Vanara.", font_body, 22, Color(0.5, 0.46, 0.42))
 	_button(box, "Return to title", _restart).grab_focus.call_deferred()
 
 

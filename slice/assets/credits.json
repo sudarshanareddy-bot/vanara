@@ -9,6 +9,13 @@
       "commercial_ok": true
     },
     {
+      "path": "slice/assets/chars/night_demon.glb",
+      "use": "rakshasa grunt body (re-rigged to the Quaternius skeleton by tools/rig_to_ual.py)",
+      "source": "\"demon\" by Morgan Strauss, opengameart.org/content/night-demon",
+      "licence": "CC-BY 3.0 (attribution required)",
+      "commercial_ok": true
+    },
+    {
       "path": "slice/assets/env/*",
       "use": "rocks, dead trees, roots, stumps, shrubs, fire pit, brass diya lantern, ground and rock textures",
       "source": "Poly Haven (polyhaven.com)",
