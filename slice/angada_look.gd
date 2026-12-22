@@ -53,6 +53,50 @@ static func clips(skel: Skeleton3D) -> AnimationLibrary:
 	return library
 
 
+## Puts the clearer skin on the body and the layers of fur over it.
+static func dress(model: Node3D) -> void:
+	var skin: ShaderMaterial
+	var fur: MeshInstance3D
+	for m: MeshInstance3D in SliceActor._all(model, "MeshInstance3D"):
+		if m.name.begins_with("Fur"):
+			fur = m
+			continue
+		var src: BaseMaterial3D = m.mesh.surface_get_material(0)
+		skin = ShaderMaterial.new()
+		skin.shader = load("res://slice/angada_skin.gdshader")
+		skin.set_shader_parameter("albedo_tex", src.albedo_texture)
+		skin.set_shader_parameter("mr_tex", src.metallic_texture if src.metallic_texture else src.orm_texture)
+		skin.set_shader_parameter("normal_tex", src.normal_texture)
+		skin.set_shader_parameter("uv_per_metre", 0.387)
+		skin.set_shader_parameter("ao_tex", load("res://slice/assets/angada/angada_ao.png"))
+		m.material_override = skin
+		m.lod_bias = 100.0 # never swap in a cruder mesh
+	if fur == null or skin == null:
+		return
+	fur.lod_bias = 100.0
+	fur.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	fur.set_meta("albedo", skin.get_shader_parameter("albedo_tex"))
+	set_fur(model, SliceLevel.quality)
+
+
+## More layers look softer and cost more: none on Low, 8 on Medium, 14 on High.
+static func set_fur(model: Node3D, quality: int) -> void:
+	for m: MeshInstance3D in SliceActor._all(model, "MeshInstance3D"):
+		if not m.name.begins_with("Fur"):
+			continue
+		var count: int = [0, 8, 14][clampi(quality, 0, 2)]
+		m.visible = count > 0
+		var next: ShaderMaterial = null
+		for i in range(count, 0, -1):
+			var sm := ShaderMaterial.new()
+			sm.shader = load("res://slice/angada_fur.gdshader")
+			sm.set_shader_parameter("albedo_tex", m.get_meta("albedo"))
+			sm.set_shader_parameter("layer", float(i) / count)
+			sm.next_pass = next
+			next = sm
+		m.material_override = next
+
+
 func step(dt: float) -> void:
 	_todo += dt
 

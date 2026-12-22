@@ -52,7 +52,7 @@
     },
     {
       "path": "slice/assets/angada/angada.glb",
-      "use": "Angada's new look (waiting for approval), rigged by tools/rig_angada.py",
+      "use": "Angada, rigged by tools/rig_angada.py",
       "source": "Reddy's image-to-3D model, made with Meshy (meshy.ai), free plan",
       "licence": "CC BY 4.0 (credit Meshy)",
       "commercial_ok": false

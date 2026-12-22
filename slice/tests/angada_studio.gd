@@ -1,6 +1,6 @@
 extends Node3D
 ## Plain studio shots of Angada in clips, to check the rig without the jungle.
-##   godot --rendering-driver vulkan res://slice/tests/angada_studio.tscn -- [clip:time:yaw ...]
+##   godot --rendering-driver vulkan res://slice/tests/angada_studio.tscn -- [clip:time:yaw:distance:look_height ...]
 
 
 func _ready() -> void:
@@ -26,6 +26,9 @@ func _ready() -> void:
 	add_child(fl)
 	var m: Node3D = (load(AngadaLook.MODEL) as PackedScene).instantiate()
 	add_child(m)
+	SliceLevel.quality = 2
+	AngadaLook.dress(m)
+	get_viewport().msaa_3d = Viewport.MSAA_4X
 	var sk: Skeleton3D = SliceActor._find(m, "Skeleton3D")
 	var ap := AnimationPlayer.new()
 	m.add_child(ap)
@@ -38,7 +41,6 @@ func _ready() -> void:
 	cam.fov = 30
 	add_child(cam)
 	cam.current = true
-	print(ap.get_animation_list())
 	var i := 0
 	for a in OS.get_cmdline_user_args():
 		var p := a.split(":")
@@ -48,11 +50,11 @@ func _ready() -> void:
 		for k in 20:
 			look.step(0.05)
 			ap.seek(float(p[1]), true)
-			sk.advance(0.05) if sk.has_method("advance") and k < 0 else null
 			await get_tree().process_frame
 		var y := deg_to_rad(float(p[2]))
-		cam.position = Vector3(sin(y) * 5.2, 1.7, cos(y) * 5.2)
-		cam.look_at(Vector3(0, 1.0, 0))
+		var dist := 5.2 if p.size() < 4 else float(p[3])
+		cam.position = Vector3(sin(y) * dist, 1.0 + dist * 0.13, cos(y) * dist)
+		cam.look_at(Vector3(0, 1.0 if p.size() < 5 else float(p[4]), 0))
 		await get_tree().process_frame
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png("res://shots/angada/st_%02d.png" % i)

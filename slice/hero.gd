@@ -39,9 +39,8 @@ var kills := 0
 var deaths := 0
 
 
-## Reddy's decided look; stays off in play until Reddy approves the pictures.
-## Turn it on with:  Vanara.exe -- --new-angada
-static var new_look := false
+## Reddy's decided look (22 Dec 2026). Vanara.exe -- --old-angada shows the old body.
+static var new_look := true
 var look: AngadaLook
 var _last_facing := 0.0
 
@@ -54,10 +53,13 @@ func setup(lv: Node3D) -> void:
 		load_model(AngadaLook.MODEL, 1.0)
 		anim.remove_animation_library("")
 		anim.add_animation_library("", AngadaLook.clips(skel))
+		AngadaLook.dress(model)
 		look = AngadaLook.new()
 		skel.add_child(look)
 		mace_mat = AngadaLook.arm_him(skel)
 		_add_halo()
+		halo.light_color = Color(1.0, 0.9, 0.78)
+		halo.light_energy = 0.4
 		return
 	load_model(AnimLib.BASE, 1.0)
 	var armour := StandardMaterial3D.new()

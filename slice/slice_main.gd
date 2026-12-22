@@ -3,8 +3,9 @@ extends Node
 ## options, pause menu, the Prologue level and the end card.
 ##   --slice-shots   save review screenshots to shots/slice/
 ##   --slice-wildlife   save shots of the jungle animals
-##   --new-angada   play with Angada's new look (waiting for approval)
+##   --old-angada   play with the old stand-in body
 ##   --slice-angada   save shots of the new Angada in the jungle
+##   --slice-autoplay   play the first fight by itself and save the frames
 ##   --slice-tests   run the slice's automated checks
 ##   --run-tests / --screenshots   old 2D build checks (still kept)
 
@@ -31,7 +32,7 @@ func _ready() -> void:
 	_load_settings()
 	_apply_settings()
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	SliceHero.new_look = "--new-angada" in args or "--slice-angada" in args
+	SliceHero.new_look = not "--old-angada" in args
 	SliceLevel.quality = int(settings.quality)
 	level = SliceLevel.new()
 	level.process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -55,6 +56,9 @@ func _ready() -> void:
 		return
 	if "--slice-angada" in args:
 		add_child(load("res://slice/tests/angada_shots.gd").new())
+		return
+	if "--slice-autoplay" in args:
+		add_child(load("res://slice/tests/autoplay.gd").new())
 		return
 	if "--slice-shots" in args:
 		add_child(load("res://slice/tests/slice_shots.gd").new())
@@ -194,7 +198,7 @@ func show_title() -> void:
 	_button(box, "Options", show_options.bind(show_title))
 	_button(box, "Old 2D build (v0.2)", func(): get_tree().change_scene_to_file("res://scenes/main.tscn"))
 	_button(box, "Quit", func(): get_tree().quit())
-	_text(box, "Vertical slice v0.6.0 · stand-in art (free CC0 assets)", font_body, 20, Color(0.45, 0.4, 0.35))
+	_text(box, "Vertical slice v0.7.0 · stand-in art", font_body, 20, Color(0.45, 0.4, 0.35))
 	first.grab_focus.call_deferred()
 
 
@@ -314,7 +318,7 @@ func _on_finished(stats: Dictionary) -> void:
 	_text(box, "END OF THE PROLOGUE", font_title, 64, Color(0.85, 0.66, 0.38))
 	_text(box, "Time %d:%02d   ·   Rakshasas slain %d   ·   Falls %d" % [int(stats.time) / 60, int(stats.time) % 60, stats.kills, stats.deaths], font_body, 30, Color(0.8, 0.74, 0.66))
 	_text(box, "Story note: Shuka is Ravana's spy in the Valmiki Ramayana. This grove battle is a side story written for the game.", font_body, 24, Color(0.6, 0.55, 0.5))
-	_text(box, "Art: Poly Haven (CC0) scans; Quaternius (CC0) mannequin and animations as stand-ins; Mesh2Motion (CC0) animals; rakshasa model \"demon\" by Morgan Strauss (CC-BY 3.0). Fonts: Cinzel, Cormorant (OFL). Sound and music made for Vanara.", font_body, 22, Color(0.5, 0.46, 0.42))
+	_text(box, "Art: Poly Haven (CC0) scans; Angada model created with Meshy (CC BY 4.0); Quaternius (CC0) mannequin and animations as stand-ins; Mesh2Motion (CC0) animals; rakshasa model \"demon\" by Morgan Strauss (CC-BY 3.0). Fonts: Cinzel, Cormorant (OFL). Sound and music made for Vanara.", font_body, 22, Color(0.5, 0.46, 0.42))
 	_button(box, "Return to title", _restart).grab_focus.call_deferred()
 
 

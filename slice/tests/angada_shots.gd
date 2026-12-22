@@ -12,11 +12,11 @@ const SHOTS := [
 	["run_side", Vector3(0, 0, 4), 80.0, "Jog_Fwd", 0.32, 4.1, 14.0, 1.0],
 	["run_front", Vector3(0, 0, 4), 25.0, "Jog_Fwd", 0.66, 4.1, 14.0, 1.0],
 	["run_back", Vector3(0, 0, 4), 150.0, "Jog_Fwd", 0.3, 4.1, 22.0, 1.0],
-	["run_game", Vector3(0, 0, 4), 60.0, "Jog_Fwd", 0.32, 15.5, 56.0, 1.0],
+	["run_game", Vector3(0, 0, 4), 60.0, "Jog_Fwd", 0.32, 10.5, 49.0, 1.0],
 	["attack_wind", Vector3(0, 0, 4), -70.0, "Sword_Regular_A", 0.3, 5.0, 14.0, 1.15],
 	["attack_hit", Vector3(0, 0, 4), -40.0, "Sword_Regular_A", 0.55, 5.0, 14.0, 1.1],
 	["attack_slam", Vector3(0, 0, 4), 60.0, "Sword_Regular_C", 0.5, 5.0, 14.0, 1.1],
-	["fight_game", Vector3(-1, 0, 24), 60.0, "Sword_Regular_C", 0.5, 9.5, 48.0, 1.0],
+	["fight_game", Vector3(-1, 0, 24), 60.0, "Sword_Regular_C", 0.5, 10.5, 49.0, 1.0],
 ]
 
 

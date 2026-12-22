@@ -37,3 +37,7 @@ A plain list of everything not done yet in Vanara. Ticked items are done.
 - [ ] Reddy decides if the look and behaviour are right before more animals are added.
 - Fixed: leaves lost their cut-outs in v0.5.1 (dark cards behind every leaf); `tools/restore_leaf_alpha.mjs`.
 - [ ] Animal sounds (kite cry, dhole whistle).
+
+## v0.7.0 (22 Dec, Angada's new look)
+- Done: Angada is Reddy's Meshy model, rigged by `tools/rig_angada.py` (slow: about 5 minutes), with fur, tail and cloth in `slice/angada_look.gd` and the two `slice/angada_*.gdshader` files. Closer, lower camera.
+- An artist will remake him later. Known limits of the stand-in: one fused mesh (the dhoti stretches at full stride), no back armour.

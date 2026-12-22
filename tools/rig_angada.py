@@ -1,6 +1,8 @@
 """Rig Reddy's Meshy model of Angada to the shared Quaternius (UAL1) skeleton.
 
-  python tools/rig_angada.py <meshy.glb> <out.glb> [keep_ratio]
+  python tools/rig_angada.py <meshy.glb> <out.glb>
+
+Also writes angada_ao.png (baked contact shadows) beside the .glb.
 
 Needs Blender's Python (pip install bpy scipy). The model stands in an A-pose
 as one welded mesh, so this script:
@@ -10,7 +12,9 @@ as one welded mesh, so this script:
   3. adds bones for the tail (tail.01-10) and the hanging cloth
      (cloth_f.01-03, cloth_b.01-03), moved in game by slice/angada_look.gd;
   4. weights the body with heat weights and the cloth, tail and shoulder
-     plates by rule, then exports a lighter mesh.
+     plates by rule, and copies them to the untouched mesh, so Meshy's own
+     triangles and smooth shading are all kept;
+  5. adds a light "Fur" mesh over the furry skin for slice/angada_fur.gdshader.
 Joint positions below are in the source model's own units, left side (+X).
 """
 import os
@@ -24,7 +28,7 @@ from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components, dijkstra
 
 SRC, OUT = sys.argv[1], sys.argv[2]
-KEEP = float(sys.argv[3]) if len(sys.argv) > 3 else 0.5
+FUR_TRIS = 32000
 UAL = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "slice", "assets", "anim", "UAL1.glb")
 HEIGHT = 2.0
 
@@ -62,6 +66,10 @@ bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
 for o in list(bpy.data.objects):
     if o is not body:
         bpy.data.objects.remove(o)
+full = body.copy()  # the untouched mesh that ends up in the game
+full.data = body.data.copy()
+full.name = "Angada"
+bpy.context.scene.collection.objects.link(full)
 bm = bmesh.new()
 bm.from_mesh(body.data)
 bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
@@ -129,7 +137,7 @@ print("PARTS legs", legs.sum(), "tail", tail.sum(), "cloth", cloth.sum())
 bpy.ops.import_scene.gltf(filepath=UAL)
 rig = next(o for o in bpy.data.objects if o.type == "ARMATURE")
 for o in list(bpy.data.objects):
-    if o.type == "MESH" and o is not body:
+    if o.type == "MESH" and o not in (body, full):
         bpy.data.objects.remove(o)
 rig.animation_data_clear()
 for act in list(bpy.data.actions):
@@ -289,8 +297,8 @@ def panel(pfx, pts, member):
     return CW * (1 - member)[:, None] + PW * member[:, None]
 
 
-CW = panel("cloth_f", CF, sstep(.10, .072, np.abs(x)) * sstep(-.17, -.215, y))
-CW = panel("cloth_b", CB, sstep(.135, .10, np.abs(x)) * sstep(.02, .055, y))
+CW = panel("cloth_f", CF, sstep(.15, .06, np.abs(x)) * sstep(-.13, -.215, y))
+CW = panel("cloth_b", CB, sstep(.17, .08, np.abs(x)) * sstep(-.01, .06, y))
 CW = relax(np.where(cloth[:, None], CW, W), 3)
 W[cloth] = CW[cloth]
 # legs hidden under the cloth follow the thigh fully
@@ -314,26 +322,131 @@ top = np.argsort(-W, 1)[:, :4]
 keep = np.zeros_like(W)
 np.put_along_axis(keep, top, np.take_along_axis(W, top, 1), 1)
 W = keep / keep.sum(1, keepdims=True)
-body.vertex_groups.clear()
-for i, k in enumerate(names):
-    vg = body.vertex_groups.new(name=k)
-    nz = np.where(W[:, i] > 0)[0]
-    for v in nz:
-        vg.add([int(v)], float(W[v, i]), "REPLACE")
-if not any(m.type == "ARMATURE" for m in body.modifiers):
-    body.modifiers.new("Armature", "ARMATURE").object = rig
-if KEEP < 1:
-    d = body.modifiers.new("dec", "DECIMATE")
-    d.ratio = KEEP
-    bpy.context.view_layer.objects.active = body
-    bpy.ops.object.modifier_move_to_index(modifier="dec", index=0)
-    bpy.ops.object.modifier_apply(modifier="dec")
-me.shade_smooth()
-me.materials[0].use_backface_culling = True
-if "--blend" in sys.argv:
-    bpy.ops.wm.save_as_mainfile(filepath=OUT + ".blend")
+
+# ---------------------------------------------------------------- fur and cloth masks
+mr = [i for i in bpy.data.images if i.name.startswith("Image_1")][0]
+mw, mh = mr.size
+mp = np.array(mr.pixels[:], dtype=np.float32).reshape(mh, mw, 4)
+M = np.zeros(n)
+np.add.at(M, vi, mp[np.clip((uv[:, 1] * mh).astype(int), 0, mh - 1), np.clip((uv[:, 0] * mw).astype(int), 0, mw - 1), 2])
+M /= np.bincount(vi, minlength=n)
+val = C.max(1)
+furry = (val > .205) & (val < .50) & (sat > .42) & (C[:, 0] > C[:, 1] * 1.2) & (M < .35) & ~cloth
+furry &= ~((z > .02) & (z < .17) & ~tail)  # belt
+furry &= ~((np.abs(x) < .17) & (y < -.05) & (z < .6))  # chest armour
+furry |= tail | (legs & (z > -.72) & (M < .35))
+furry &= ~((z > .62) & (y < -.13) & (np.abs(x) < .062) & (z > .655) & (z < .83))  # face
+furry |= (z > .845) & (val < .55) & (M < .35)  # topknot
+furry &= ~((z > .5) & (z < .635) & (y < -.05) & (np.abs(x) < .17))  # beads
+furry &= ~(legs & (z < -.86)) & ~(arm & (z < .03))
+e = E[furry[E].all(1)]
+_, lab = connected_components(coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), (n, n)), directed=False)
+furry &= np.bincount(lab)[lab] > 250  # drop stray specks
+fur = relax(furry.astype(float), 5)
+fur = sstep(.45, .95, fur)
+length = np.full(n, .020)
+length[arm] = .015
+length[z > .6] = .026
+length[tail] = .016 + .030 * sstep(.72, .85, dist / TL)[re[tail]]
+length *= fur
+flow = np.tile(np.array([0, .15, -1.0]), (n, 1))
+for i in range(NT):
+    q = tail & (np.clip(u, 0, NT - .01).astype(int) == i)
+    flow[q] = cl[i + 1] - cl[i]
+flow /= np.linalg.norm(flow, axis=1, keepdims=True)
+
+
+def finish(ob, near):
+    """Give a mesh the rig, weights and masks of its nearest welded points."""
+    ob.vertex_groups.clear()
+    w2 = W[near]
+    for i, k in enumerate(names):
+        vg = ob.vertex_groups.new(name=k)
+        for v in np.where(w2[:, i] > 0)[0]:
+            vg.add([int(v)], float(w2[v, i]), "REPLACE")
+    ob.parent = rig
+    ob.modifiers.clear()
+    ob.modifiers.new("Armature", "ARMATURE").object = rig
+
+
+from mathutils.kdtree import KDTree
+kd = KDTree(n)
+for i, p in enumerate(P):
+    kd.insert(p, i)
+kd.balance()
+fm = full.data
+near = np.array([kd.find(v.co)[1] for v in fm.vertices])
+fm.transform(Matrix.Translation((0, 0, -Z0 * S)) @ Matrix.Scale(S, 4))
+finish(full, near)
+col = fm.color_attributes.new("Mask", "FLOAT_COLOR", "POINT")
+rgba = np.stack([fur[near], relax(cloth.astype(float), 2)[near], np.zeros(len(near)), np.ones(len(near))], 1)
+col.data.foreach_set("color", rgba.ravel())
+fm.color_attributes.active_color = col
+
+# fur shell base: only the furry skin, lighter, with length and lie direction
+fob = full.copy()
+fob.data = fm.copy()
+fob.name = "Fur"
+bpy.context.scene.collection.objects.link(fob)
+fd = fob.data
+bm = bmesh.new()
+bm.from_mesh(fd)
+lf = length[near]
+bmesh.ops.delete(bm, geom=[f for f in bm.faces if max(lf[v.index] for v in f.verts) < .002], context="FACES")
+bm.to_mesh(fd)
+bm.free()
+dec = fob.modifiers.new("dec", "DECIMATE")
+dec.ratio = min(1, FUR_TRIS / len(fd.polygons))
 bpy.ops.object.select_all(action="DESELECT")
-body.select_set(True)
-rig.select_set(True)
-bpy.ops.export_scene.gltf(filepath=OUT, export_format="GLB", use_selection=True, export_animations=False, export_image_format="AUTO")
-print("WROTE", OUT, "tris", sum(len(p.vertices) - 2 for p in body.data.polygons), "tail length", round(TL * S, 2))
+fob.select_set(True)
+bpy.context.view_layer.objects.active = fob
+bpy.ops.object.modifier_move_to_index(modifier="dec", index=0)
+bpy.ops.object.modifier_apply(modifier="dec")
+fd = fob.data
+for a_ in list(fd.color_attributes):
+    fd.color_attributes.remove(a_)
+fd.calc_tangents()
+fn = np.array([kd.find((v.co.x / S, v.co.y / S, v.co.z / S + Z0))[1] for v in fd.vertices])
+col = fd.color_attributes.new("Mask", "FLOAT_COLOR", "CORNER")
+for lp in fd.loops:
+    i = fn[lp.vertex_index]
+    fl, t, nn = Vector(flow[i]), lp.tangent, lp.normal
+    col.data[lp.index].color = (length[i] / .05, fl.dot(t) * .5 + .5, fl.dot(nn.cross(t)) * .5 + .5, 1)
+fd.color_attributes.active_color = col
+ar = sum(p.area for p in fd.polygons)
+fu = np.empty(len(fd.loops) * 2)
+fd.uv_layers[0].data.foreach_get("uv", fu)
+fu = fu.reshape(-1, 3, 2)
+ua = np.abs(np.cross(np.append(fu[:, 1] - fu[:, 0], np.zeros((len(fu), 1)), 1), np.append(fu[:, 2] - fu[:, 0], np.zeros((len(fu), 1)), 1))[:, 2]).sum() / 2
+print("UV per metre", round(float(np.sqrt(ua / ar)), 3), "fur tris", len(fd.polygons))
+
+# contact shadows, baked once (cloth over legs, plates over arms, under the chin);
+# slow, so an existing file is kept: delete it to bake again
+bpy.data.objects.remove(body)
+AO = os.path.join(os.path.dirname(os.path.abspath(OUT)), "angada_ao.png")
+if not os.path.exists(AO):
+    sc = bpy.context.scene
+    sc.render.engine = "CYCLES"
+    sc.cycles.samples = 24
+    sc.world = bpy.data.worlds.new("w")
+    sc.world.light_settings.distance = .25
+    ao = bpy.data.images.new("ao", 1024, 1024)
+    mt = fm.materials[0]
+    nt = mt.node_tree.nodes.new("ShaderNodeTexImage")
+    nt.image = ao
+    mt.node_tree.nodes.active = nt
+    fob.hide_render = True
+    bpy.ops.object.select_all(action="DESELECT")
+    full.select_set(True)
+    bpy.context.view_layer.objects.active = full
+    bpy.ops.object.bake(type="AO", margin=6)
+    ao.filepath_raw = AO
+    ao.file_format = "PNG"
+    ao.save()
+    mt.node_tree.nodes.remove(nt)
+    fob.hide_render = False
+for o in (full, fob, rig):
+    o.select_set(True)
+bpy.ops.export_scene.gltf(filepath=OUT, export_format="GLB", use_selection=True, export_animations=False,
+                          export_tangents=True, export_vertex_color="ACTIVE", export_image_format="AUTO")
+print("WROTE", OUT, "tris", len(fm.polygons), "tail length", round(TL * S, 2))

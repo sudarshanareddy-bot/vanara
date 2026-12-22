@@ -8,8 +8,8 @@ extends Node3D
 signal finished(stats)
 
 const ENV := "res://slice/assets/env/"
-const CAM_PITCH := 56.0
-const CAM_DIST := 15.5
+const CAM_PITCH := 49.0
+const CAM_DIST := 10.5
 
 ## Walkable area: capsules [a, b, radius] on the XZ plane.
 const SHAPES := [
@@ -240,8 +240,11 @@ func apply_quality(q: int) -> void:
 	RenderingServer.environment_set_volumetric_fog_volume_size(64 if q < 2 else 96, 48 if q < 2 else 64)
 	var vp := get_viewport()
 	if vp:
-		vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if q < 2 else Viewport.SCALING_3D_MODE_BILINEAR
-		vp.scaling_3d_scale = [0.67, 0.8, 1.0][q]
+		vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if q < 1 else Viewport.SCALING_3D_MODE_BILINEAR
+		vp.scaling_3d_scale = [0.7, 1.0, 1.0][q]
+		vp.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][q]
+	if hero and hero.look:
+		AngadaLook.set_fur(hero.model, q)
 	var sun := get_node_or_null("Sun") as DirectionalLight3D
 	if sun:
 		sun.directional_shadow_max_distance = [30.0, 45.0, 60.0][q]
