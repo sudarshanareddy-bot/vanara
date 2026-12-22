@@ -3,6 +3,8 @@ extends Node
 ## options, pause menu, the Prologue level and the end card.
 ##   --slice-shots   save review screenshots to shots/slice/
 ##   --slice-wildlife   save shots of the jungle animals
+##   --new-angada   play with Angada's new look (waiting for approval)
+##   --slice-angada   save shots of the new Angada in the jungle
 ##   --slice-tests   run the slice's automated checks
 ##   --run-tests / --screenshots   old 2D build checks (still kept)
 
@@ -29,6 +31,7 @@ func _ready() -> void:
 	_load_settings()
 	_apply_settings()
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	SliceHero.new_look = "--new-angada" in args or "--slice-angada" in args
 	SliceLevel.quality = int(settings.quality)
 	level = SliceLevel.new()
 	level.process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -49,6 +52,9 @@ func _ready() -> void:
 		return
 	if "--slice-wildlife" in args:
 		add_child(load("res://slice/tests/wildlife_shots.gd").new())
+		return
+	if "--slice-angada" in args:
+		add_child(load("res://slice/tests/angada_shots.gd").new())
 		return
 	if "--slice-shots" in args:
 		add_child(load("res://slice/tests/slice_shots.gd").new())

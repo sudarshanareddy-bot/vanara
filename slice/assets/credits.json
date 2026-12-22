@@ -49,6 +49,20 @@
       "source": "Mesh2Motion (app.mesh2motion.org, github.com/Mesh2Motion/mesh2motion-app), merged by tools/build_wildlife.mjs",
       "licence": "CC0",
       "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/angada/angada.glb",
+      "use": "Angada's new look (waiting for approval), rigged by tools/rig_angada.py",
+      "source": "Reddy's image-to-3D model, made with Meshy (meshy.ai), free plan",
+      "licence": "CC BY 4.0 (credit Meshy)",
+      "commercial_ok": false
+    },
+    {
+      "path": "slice/assets/angada/gada.glb",
+      "use": "Angada's gada",
+      "source": "made for Vanara by tools/make_gada.py",
+      "licence": "original, owned by the project",
+      "commercial_ok": true
     }
   ]
 }

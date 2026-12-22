@@ -39,11 +39,27 @@ var kills := 0
 var deaths := 0
 
 
+## Reddy's decided look; stays off in play until Reddy approves the pictures.
+## Turn it on with:  Vanara.exe -- --new-angada
+static var new_look := false
+var look: AngadaLook
+var _last_facing := 0.0
+
+
 func setup(lv: Node3D) -> void:
 	level = lv
 	radius = 0.5
-	load_model(AnimLib.BASE, 1.0)
 	anim_names = {"idle": "Idle", "walk": "Walk", "run": "Jog_Fwd"}
+	if new_look:
+		load_model(AngadaLook.MODEL, 1.0)
+		anim.remove_animation_library("")
+		anim.add_animation_library("", AngadaLook.clips(skel))
+		look = AngadaLook.new()
+		skel.add_child(look)
+		mace_mat = AngadaLook.arm_him(skel)
+		_add_halo()
+		return
+	load_model(AnimLib.BASE, 1.0)
 	var armour := StandardMaterial3D.new()
 	armour.albedo_color = Color(0.62, 0.42, 0.2)
 	armour.metallic = 0.8
@@ -60,6 +76,10 @@ func setup(lv: Node3D) -> void:
 			m.set_surface_override_material(si, armour if si == 0 else leather)
 	_build_mace()
 	_build_tail()
+	_add_halo()
+
+
+func _add_halo() -> void:
 	halo = OmniLight3D.new()
 	halo.light_color = Color(1.0, 0.68, 0.38)
 	halo.light_energy = 0.8
@@ -244,6 +264,12 @@ func tick(dt: float) -> void:
 
 
 func _tick_tail(dt: float) -> void:
+	if look:
+		look.speed = clampf(vel.length() / SPEED, 0.0, 1.0)
+		look.turn = angle_difference(_last_facing, facing) / maxf(dt, 0.001)
+		_last_facing = facing
+		look.step(dt)
+		return
 	var t := Time.get_ticks_msec() / 1000.0
 	var sp := vel.length() / SPEED
 	for i in tail.size():
