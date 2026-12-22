@@ -69,7 +69,7 @@ func _ready() -> void:
 static func setup_input() -> void:
 	var map := {
 		"s_up": [KEY_W, KEY_UP], "s_down": [KEY_S, KEY_DOWN], "s_left": [KEY_A, KEY_LEFT], "s_right": [KEY_D, KEY_RIGHT],
-		"s_dodge": [KEY_SPACE], "s_heal": [KEY_F, KEY_1], "s_interact": [KEY_E], "s_power": [KEY_Q], "s_pause": [KEY_ESCAPE],
+		"s_jump": [KEY_SPACE], "s_dodge": [KEY_SHIFT, KEY_CTRL], "s_heal": [KEY_F, KEY_1], "s_interact": [KEY_E], "s_power": [KEY_Q], "s_pause": [KEY_ESCAPE],
 		"s_attack": [], "s_aim_left": [], "s_aim_right": [], "s_aim_up": [], "s_aim_down": [],
 	}
 	for a in map:
@@ -86,7 +86,7 @@ static func setup_input() -> void:
 	var mr := InputEventMouseButton.new()
 	mr.button_index = MOUSE_BUTTON_RIGHT
 	InputMap.action_add_event("s_power", mr)
-	var pads := {"s_attack": JOY_BUTTON_X, "s_dodge": JOY_BUTTON_A, "s_power": JOY_BUTTON_Y, "s_heal": JOY_BUTTON_B, "s_interact": JOY_BUTTON_RIGHT_SHOULDER, "s_pause": JOY_BUTTON_START}
+	var pads := {"s_attack": JOY_BUTTON_X, "s_jump": JOY_BUTTON_A, "s_dodge": JOY_BUTTON_B, "s_power": JOY_BUTTON_Y, "s_heal": JOY_BUTTON_LEFT_SHOULDER, "s_interact": JOY_BUTTON_RIGHT_SHOULDER, "s_pause": JOY_BUTTON_START}
 	for a in pads:
 		var j := InputEventJoypadButton.new()
 		j.button_index = pads[a]
@@ -198,7 +198,7 @@ func show_title() -> void:
 	_button(box, "Options", show_options.bind(show_title))
 	_button(box, "Old 2D build (v0.2)", func(): get_tree().change_scene_to_file("res://scenes/main.tscn"))
 	_button(box, "Quit", func(): get_tree().quit())
-	_text(box, "Vertical slice v0.7.0 · stand-in art", font_body, 20, Color(0.45, 0.4, 0.35))
+	_text(box, "Vertical slice v0.8.0 · stand-in art", font_body, 20, Color(0.45, 0.4, 0.35))
 	first.grab_focus.call_deferred()
 
 
@@ -211,12 +211,15 @@ func show_controls() -> void:
 		"Mouse: aim your swing",
 		"Left click (hold) or X / RT: gada combo, third blow slams the ground",
 		"Right click, Q or Y: Bhakti Wave (costs 40 Bhakti; earn it by fighting)",
-		"Space or A: leap (dodge, you cannot be hit mid-leap)",
-		"F or B: Neem salve (heals; refilled at shrines)",
+		"Space or A: jump; press again in the air for a double jump",
+		"Climb: run or jump at any tree, cliff or ruin. Then up, down and sideways; Space bounds up, or leaps off if you steer away",
+		"Attack in the air: diving slam (stronger from higher up)",
+		"Shift or B: dodge (you cannot be hit), or let go while climbing",
+		"F or LB: Neem salve (heals; refilled at shrines)",
 		"E or RB: light a diya, interact",
 		"Esc or Start: pause",
 	]:
-		_text(box, line, font_body, 28, Color(0.8, 0.74, 0.66))
+		_text(box, line, font_body, 25, Color(0.8, 0.74, 0.66))
 	_button(box, "Back", show_title).grab_focus.call_deferred()
 
 
@@ -318,7 +321,7 @@ func _on_finished(stats: Dictionary) -> void:
 	_text(box, "END OF THE PROLOGUE", font_title, 64, Color(0.85, 0.66, 0.38))
 	_text(box, "Time %d:%02d   ·   Rakshasas slain %d   ·   Falls %d" % [int(stats.time) / 60, int(stats.time) % 60, stats.kills, stats.deaths], font_body, 30, Color(0.8, 0.74, 0.66))
 	_text(box, "Story note: Shuka is Ravana's spy in the Valmiki Ramayana. This grove battle is a side story written for the game.", font_body, 24, Color(0.6, 0.55, 0.5))
-	_text(box, "Art: Poly Haven (CC0) scans; Angada model created with Meshy (CC BY 4.0); Quaternius (CC0) mannequin and animations as stand-ins; Mesh2Motion (CC0) animals; rakshasa model \"demon\" by Morgan Strauss (CC-BY 3.0). Fonts: Cinzel, Cormorant (OFL). Sound and music made for Vanara.", font_body, 22, Color(0.5, 0.46, 0.42))
+	_text(box, "Art: Poly Haven (CC0) scans; Angada model created with Meshy (CC BY 4.0); Quaternius (CC0) mannequin and animations as stand-ins; Mesh2Motion (CC0) animals and climbing moves; rakshasa model \"demon\" by Morgan Strauss (CC-BY 3.0). Fonts: Cinzel, Cormorant (OFL). Sound and music made for Vanara.", font_body, 22, Color(0.5, 0.46, 0.42))
 	_button(box, "Return to title", _restart).grab_focus.call_deferred()
 
 

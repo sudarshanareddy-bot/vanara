@@ -319,6 +319,21 @@ static func burst(parent: Node, pos: Vector3, kind: String, dir := Vector3.UP, p
 			amount = int(30 * power)
 			life = 1.4
 			size = 1.2 * power
+		"water":
+			pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_RING
+			pm.emission_ring_axis = Vector3.UP
+			pm.emission_ring_radius = 0.5
+			pm.emission_ring_inner_radius = 0.1
+			pm.emission_ring_height = 0.1
+			pm.spread = 35.0
+			pm.initial_velocity_min = 2.0
+			pm.initial_velocity_max = 6.0 * power
+			pm.gravity = Vector3(0, -12, 0)
+			pm.color_ramp = ramp([Color(0.85, 0.95, 1.0, 0.8), Color(0.7, 0.85, 0.9, 0)], [0, 1])
+			mat = billboard_mat(soft_dot("s", 0.3), false)
+			amount = int(50 * power)
+			life = 0.9
+			size = 0.22
 		"violet":
 			pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
 			pm.emission_sphere_radius = 0.6

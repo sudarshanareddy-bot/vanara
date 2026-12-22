@@ -5,7 +5,7 @@ extends SliceActor
 ## cleave, telegraphed ground slam, summons, enraged second phase).
 
 var kind := "grunt"
-var state := "dormant" ## dormant, emerge, chase, windup, strike, recover, exposed, dead
+var state := "dormant" ## dormant, emerge, guard, return, leap, chase, windup, strike, recover, exposed, dead
 var st_t := 0.0
 var speed := 4.0
 var dmg := 9.0
@@ -22,9 +22,18 @@ var title := ""
 var hits_taken := 0
 var group := ""
 var _growl_t := 0.0
+var _goal_yaw := 0.0
 var _dissolve := 0.0
 var aura: Node3D
 var sink := 0.0
+var home := Vector3.ZERO
+var fall := 0.0 ## falling speed after a step off a ledge
+var stuck_t := 0.0 ## how long rock or trees have kept him from the hero
+var leap_cd := 0.0
+var _leap: Array = []
+const SEE := 9.5 ## how near a guard lets the hero come
+const SEE_ABOVE := 4.0 ## they seldom look up
+const LEASH := 34.0
 
 
 func setup(lv: Node3D, k: String) -> void:
@@ -265,9 +274,52 @@ func wake() -> void:
 	level.audio.play_at("roar" if kind == "brute" else ("growl%d" % (randi() % 2)), global_position, 0.0 if kind == "brute" else -4.0, 1.0 if kind != "spy" else 1.5)
 
 
+## Waits in camp until it sees, hears or feels him.
+func stand_guard() -> void:
+	state = "guard"
+	visible = true
+	facing = randf() * TAU
+	st_t = randf() * 5.0
+	play_clip("idle", 0.0)
+	anim.advance(randf() * 2.0)
+
+
+func rouse(call_others := true) -> void:
+	if not state in ["guard", "return"]:
+		return
+	_set_state("chase")
+	cd = randf_range(0.5, 1.2)
+	level.audio.play_at("growl%d" % (randi() % 2), global_position, -2.0, 1.0 if kind != "spy" else 1.5)
+	if call_others:
+		for d in level.demons:
+			if is_instance_valid(d) and d != self and d.group == group and not d.dead and d.position.distance_to(position) < 16.0:
+				get_tree().create_timer(randf_range(0.15, 0.6)).timeout.connect(func():
+					if is_instance_valid(d):
+						d.rouse(false))
+
+
+## Pushed by a blow or by the crowd, but never through rock or off a cliff.
+func nudge(v: Vector3) -> void:
+	if state == "leap":
+		return
+	var to: Vector3 = level.world.walk(position, position + v, radius).p
+	position = Vector3(to.x, position.y, to.z)
+
+
+## Rakshasas spring up and down cliffs after him.
+func _start_leap(to: Vector3) -> void:
+	_leap = [position, to, 0.55 + position.distance_to(to) * 0.035]
+	leap_cd = randf_range(3.0, 4.5)
+	stuck_t = 0.0
+	_set_state("leap")
+	play_action("NinjaJump_Start", 1.4, 0.08)
+	SliceFx.burst(level, position + Vector3(0, 0.1, 0), "dust", Vector3.UP, 0.7)
+
+
 func tick(dt: float) -> void:
 	st_t += dt
 	cd -= dt
+	leap_cd -= dt
 	if state == "dormant":
 		return
 	if state == "dead":
@@ -287,9 +339,45 @@ func tick(dt: float) -> void:
 	refresh_space()
 	var hero: SliceHero = level.hero
 	var to_hero := hero.global_position - global_position
+	var above := to_hero.y
 	to_hero.y = 0
 	var dist := to_hero.length()
+	var before := position
 	match state:
+		"guard":
+			play_clip("idle")
+			if st_t > 5.0:
+				st_t = randf() * 2.0
+				_goal_yaw = facing + randf_range(-1.4, 1.4)
+			facing = lerp_angle(facing, _goal_yaw, clampf(dt * 2.0, 0, 1))
+			if not hero.dead and dist < (SEE_ABOVE if above > 2.2 else SEE) and absf(above) < 14.0:
+				rouse()
+		"return":
+			var back := home - position
+			back.y = 0
+			turn_towards(back, dt, 6.0)
+			position += back.limit_length(1.0) * speed * 0.6 * dt
+			play_clip("walk", 0.2, 1.3)
+			hp = minf(max_hp, hp + max_hp * 0.2 * dt)
+			if not hero.dead and dist < SEE:
+				rouse()
+			elif back.length() < 0.6 or st_t > 25.0:
+				_goal_yaw = facing
+				_set_state("guard")
+		"leap":
+			var k := clampf(st_t / _leap[2], 0, 1)
+			var a: Vector3 = _leap[0]
+			var b: Vector3 = _leap[1]
+			position = a.lerp(b, k)
+			position.y += sin(k * PI) * (1.4 + absf(b.y - a.y) * 0.35)
+			turn_towards(b - a, dt, 12.0)
+			play_clip("NinjaJump_Idle")
+			if k >= 1.0:
+				position = b
+				fall = 0.0
+				stop_action()
+				SliceFx.burst(level, position + Vector3(0, 0.1, 0), "dust", Vector3.UP, 0.8)
+				_set_state("chase")
 		"emerge":
 			model.position.y = lerpf(-2.0, 0.0, clampf(st_t / 0.8, 0, 1))
 			play_clip("idle")
@@ -299,8 +387,34 @@ func tick(dt: float) -> void:
 		"chase":
 			if hero.dead:
 				play_clip("idle")
-				return _finish(dt)
-			if kind == "spy":
+				return _finish(dt, before)
+			if group != "boss" and (hero.position - home).length() > LEASH and dist > 14.0:
+				_set_state("return")
+				return _finish(dt, before)
+			var m: SliceMover = hero.mover
+			var level_with := absf(above) < 1.7
+			if not level_with and m.state != "air" and kind != "brute":
+				stuck_t += dt
+			var stands: bool = m.state == "ground" and m.floor_kind in ["land", "box"]
+			if kind != "brute" and leap_cd <= 0.0 and stands and stuck_t > 0.7 and dist < 13.0 and absf(above) < 11.0 and level.world.grad(position.x, position.z).length() < 1.0:
+				var land := hero.position - to_hero.normalized() * 1.3
+				land.y = level.world.floor_at(land + Vector3(0, 0.6, 0), 0.0, false).y
+				if absf(land.y - hero.position.y) < 0.8:
+					_start_leap(land)
+					return _finish(dt, before)
+			if kind == "grunt" and not level_with and dist < 12.0:
+				# out of reach up a tree or a wall: prowl below and hurl rocks
+				turn_towards(to_hero, dt, 8.0)
+				if dist > 5.0:
+					position += to_hero.normalized() * speed * 0.7 * dt
+					play_clip("run", 0.2, 0.7)
+				else:
+					play_clip("idle", 0.2)
+				if cd <= 0.0 and above > 0.0 and m.state != "swim":
+					move_name = "throw"
+					_set_state("windup")
+					_attack_clip("OverhandThrow")
+			elif kind == "spy":
 				_spy_move(to_hero, dist, dt)
 			else:
 				turn_towards(to_hero, dt, 8.0)
@@ -343,11 +457,12 @@ func tick(dt: float) -> void:
 			if st_t > 0.35:
 				visible = true
 				_set_state("chase")
-	_finish(dt)
+	_finish(dt, before)
 
 
-func _finish(dt: float) -> void:
-	position = level.clamp_walk(position, radius)
+func _finish(dt: float, before: Vector3) -> void:
+	if state != "leap":
+		_stand_on_world(dt, before)
 	_growl_t -= dt
 	if _growl_t <= 0.0 and state == "chase":
 		_growl_t = randf_range(4.0, 9.0)
@@ -356,6 +471,23 @@ func _finish(dt: float) -> void:
 	tick_common(dt)
 	if state != "emerge":
 		model.position.y = 0.0
+
+
+func _stand_on_world(dt: float, before: Vector3) -> void:
+	var w: SliceWorld = level.world
+	var step: Dictionary = w.walk(before, position, radius)
+	if step.blocked:
+		stuck_t += dt
+	elif absf(level.hero.position.y - before.y) < 1.7:
+		stuck_t = maxf(0.0, stuck_t - dt * 2.0)
+	var p: Vector3 = step.p
+	var y: float = w.floor_at(Vector3(p.x, before.y, p.z), 0.6, false).y
+	if before.y - y > 0.5:
+		fall += 30.0 * dt
+		y = maxf(y, before.y - fall * dt)
+	else:
+		fall = 0.0
+	position = Vector3(p.x, y, p.z)
 
 
 func _spy_move(to_hero: Vector3, dist: float, dt: float) -> void:
@@ -421,6 +553,13 @@ func _start_slam() -> void:
 
 func _strike(to_hero: Vector3, dist: float) -> void:
 	_set_state("strike")
+	var above := absf(level.hero.global_position.y - global_position.y)
+	if move_name == "throw":
+		move_name = "claw"
+		cd = randf_range(2.2, 3.6)
+		level.throw_stone(global_position + Vector3(0, 1.7, 0) + forward() * 0.4, level.hero.global_position + Vector3(0, 0.9, 0), dmg * 0.7)
+		level.audio.play_at("swing1", global_position, -6.0, 0.9)
+		return
 	cd = randf_range(0.9, 1.6) * (0.75 if enraged else 1.0)
 	if kind == "spy":
 		level.spawn_bolt(global_position + Vector3(0, 1.4, 0) + forward() * 0.5, level.hero.global_position + Vector3(0, 1.0, 0), dmg)
@@ -432,7 +571,9 @@ func _strike(to_hero: Vector3, dist: float) -> void:
 			telegraph.queue_free()
 			telegraph = null
 		level.ground_impact(target_pos, 2.2)
-		if level.hero.global_position.distance_to(target_pos) < 4.6:
+		# the shockwave runs along the ground: a jump clears it
+		var gap: Vector3 = level.hero.global_position - target_pos
+		if Vector2(gap.x, gap.z).length() < 4.6 and gap.y < 0.9:
 			level.hero.take_hit(30.0, target_pos)
 		_set_state("exposed")
 		level.hud.toast("Vikata is exposed! Strike now")
@@ -441,7 +582,7 @@ func _strike(to_hero: Vector3, dist: float) -> void:
 	level.audio.play_at("swing2" if kind == "brute" else "swing0", global_position, -6.0, 0.7 if kind == "brute" else 1.2)
 	var hero: SliceHero = level.hero
 	var ang := rad_to_deg(forward().angle_to(to_hero.normalized())) if dist > 0.01 else 0.0
-	if dist < reach + 0.4 and ang < 80.0:
+	if dist < reach + 0.4 and ang < 80.0 and above < (3.2 if kind == "brute" else 1.8):
 		hero.take_hit(dmg * (1.25 if enraged else 1.0), global_position)
 
 
@@ -452,9 +593,10 @@ func blink() -> void:
 	for i in 8:
 		var a := randf() * TAU
 		var p := hero_p + Vector3(cos(a), 0, sin(a)) * randf_range(7.0, 10.0)
-		var c: Vector3 = level.clamp_walk(p, radius)
-		if c.distance_to(p) < 0.5:
-			position = c
+		var w: SliceWorld = level.world
+		p.y = w.height(p.x, p.z)
+		if w.grad(p.x, p.z).length() < 0.8 and p.y > SliceWorld.WATER + 2.0 and w.collide(p, radius).n == Vector3.ZERO and w.in_ring(p, radius).distance_to(p) < 0.01:
+			position = p
 			break
 	_set_state("blink")
 	visible = false
@@ -470,6 +612,9 @@ func _set_state(s: String) -> void:
 func take_hit(amount: float, from: Vector3, power := 1.0) -> void:
 	if dead or state == "dormant" or state == "emerge":
 		return
+	if state in ["guard", "return"]:
+		amount *= 1.5 # caught unawares
+		rouse()
 	if state == "exposed":
 		amount *= 1.7
 	hp -= amount
@@ -480,9 +625,9 @@ func take_hit(amount: float, from: Vector3, power := 1.0) -> void:
 	push.y = 0
 	var kb := 0.55 * power if kind != "brute" else 0.08 * power
 	if push.length() > 0.01:
-		position += push.normalized() * kb
+		nudge(push.normalized() * kb)
 	# light hits interrupt grunts mid-windup (stagger)
-	if kind != "brute" and state in ["windup", "chase", "recover"] and power >= 1.0 and hp > 0.0:
+	if kind != "brute" and state in ["windup", "chase", "recover", "leap"] and power >= 1.0 and hp > 0.0:
 		_set_state("recover")
 		play_action("Hit_Head" if randf() < 0.5 else "Hit_Chest", 1.5, 0.04)
 	if kind == "spy" and hits_taken % 2 == 0 and hp > 0.0:

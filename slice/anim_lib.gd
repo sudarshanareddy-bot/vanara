@@ -9,11 +9,16 @@ extends RefCounted
 const BASE := "res://slice/assets/anim/UAL1.glb"
 const EXTRA := "res://slice/assets/anim/UAL2.glb"
 const EXTRA_CLIPS := ["Sword_Regular_A", "Sword_Regular_B", "Sword_Regular_C", "Hit_Knockback",
-	"Zombie_Idle", "Zombie_Walk_Fwd", "Zombie_Scratch", "OverhandThrow", "Melee_Hook", "Sword_Block"]
+	"Zombie_Idle", "Zombie_Walk_Fwd", "Zombie_Scratch", "OverhandThrow", "Melee_Hook", "Sword_Block",
+	"NinjaJump_Start", "NinjaJump_Idle", "NinjaJump_Land"]
+## Climbing, leaping and landing clips from Mesh2Motion (CC0), already moved
+## onto this rig by tools/build_moves.gd.
+const MOVES := "res://slice/assets/anim/moves.res"
 
 const LOOPS := ["Idle", "Idle_Talking", "Idle_Torch", "Walk", "Walk_Formal", "Jog_Fwd", "Sprint",
 	"Crouch_Idle", "Crouch_Fwd", "Spell_Simple_Idle", "Sword_Idle", "Pistol_Idle", "Swim_Idle", "Swim_Fwd",
-	"Sitting_Idle", "Zombie_Idle", "Zombie_Walk_Fwd", "Dance"]
+	"Sitting_Idle", "Zombie_Idle", "Zombie_Walk_Fwd", "Dance",
+	"NinjaJump_Idle", "Climb_Trunk", "Climb_Wall", "Ledge_Hang", "Freefall", "Leap_Super", "Jump_Air", "Tumble", "Wall_Run"]
 
 ## UAL2 bone -> UAL1 bone
 const MAP := {
@@ -58,11 +63,15 @@ static func prepare(base_inst: Node) -> void:
 	for clip in EXTRA_CLIPS:
 		if src_ap.has_animation(clip) and not lib.has_animation(clip):
 			lib.add_animation(clip, _retarget(src_ap.get_animation(clip), src_skel, src_prefix, dst_skel, dst_prefix))
+	var moves: AnimationLibrary = load(MOVES)
+	for clip in moves.get_animation_list():
+		if not lib.has_animation(clip):
+			lib.add_animation(clip, moves.get_animation(clip))
 	for a in lib.get_animation_list():
 		var res := lib.get_animation(a)
 		# Godot strips the "_Loop" suffix on import, so loops are listed by name.
 		res.loop_mode = Animation.LOOP_LINEAR if a in LOOPS else Animation.LOOP_NONE
-		if a.begins_with("Sword") or a.begins_with("Punch") or a.begins_with("Zombie_Scratch") or a in ["Melee_Hook", "OverhandThrow", "Spell_Simple_Shoot"]:
+		if a.begins_with("Sword") or a.begins_with("Punch") or a.begins_with("Zombie_Scratch") or a in ["Melee_Hook", "OverhandThrow", "Spell_Simple_Shoot", "Air_Slam", "Overhead_Slam", "Jump_Attack"]:
 			hit_times[a] = _impact_time(res, dst_skel, dst_prefix)
 	src.free()
 

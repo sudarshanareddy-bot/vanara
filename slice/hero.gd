@@ -1,8 +1,8 @@
 class_name SliceHero
 extends SliceActor
-## Angada in the dark slice. WASD / left stick to move, mouse to aim,
-## left click gada combo, right click Bhakti wave, Space leap, F neem salve,
-## E interact. A warm light follows him, like the light radius in Diablo.
+## Angada. WASD / left stick to move, mouse to aim, left click gada combo (in
+## the air: a diving slam), right click Bhakti wave, Space jump and double jump,
+## Shift dodge, F neem salve, E interact. Where he can go is in mover.gd.
 
 const SPEED := 5.6
 ## Each blow is a Quaternius clip; speed sets how snappy it feels and the
@@ -43,11 +43,22 @@ var deaths := 0
 static var new_look := true
 var look: AngadaLook
 var _last_facing := 0.0
+var mover: SliceMover
+var land_lock := 0.0 ## a heavy landing roots him for a moment
+var shadow: MeshInstance3D ## shows where he will come down
+var _gada: Node3D
+var _gada_home: Node3D
+var _gada_back: Node3D
+var _gada_grip := Transform3D()
 
 
 func setup(lv: Node3D) -> void:
 	level = lv
 	radius = 0.5
+	mover = SliceMover.new()
+	mover.world = lv.world
+	mover.place(position)
+	_add_shadow()
 	anim_names = {"idle": "Idle", "walk": "Walk", "run": "Jog_Fwd"}
 	if new_look:
 		load_model(AngadaLook.MODEL, 1.0)
@@ -57,6 +68,7 @@ func setup(lv: Node3D) -> void:
 		look = AngadaLook.new()
 		skel.add_child(look)
 		mace_mat = AngadaLook.arm_him(skel)
+		_sling()
 		_add_halo()
 		halo.light_color = Color(1.0, 0.9, 0.78)
 		halo.light_energy = 0.4
@@ -206,68 +218,250 @@ func attacking() -> bool:
 	return combo_i >= 0
 
 
-func _input_dir() -> Vector3:
+func _stick() -> Vector2:
+	## x = right, y = up on the screen.
 	if not input_enabled:
-		return Vector3.ZERO
+		return Vector2.ZERO
 	var v := Input.get_vector("s_left", "s_right", "s_up", "s_down")
-	if v.length() < 0.15:
-		return Vector3.ZERO
-	# camera looks along +X+Z diagonal (yaw 45 degrees)
-	var right := Vector3(-1, 0, 1).normalized()
-	var fwd := Vector3(1, 0, 1).normalized()
-	return (right * v.x - fwd * v.y).limit_length(1.0)
+	return Vector2(v.x, -v.y) if v.length() >= 0.15 else Vector2.ZERO
+
+
+## A strap position across his back, for when he needs both hands.
+func _sling() -> void:
+	var at := AngadaLook.back_mount(skel)
+	_gada_back = at
+	_gada_home = skel.get_node("GadaHand")
+	_gada = _gada_home.get_child(0)
+	_gada_grip = _gada.transform
+
+
+func _hands_free(yes: bool) -> void:
+	if _gada == null:
+		return
+	var to := _gada_back if yes else _gada_home
+	if _gada.get_parent() == to:
+		return
+	_gada.reparent(to, false)
+	_gada.transform = Transform3D() if yes else _gada_grip
+
+
+func _add_shadow() -> void:
+	shadow = MeshInstance3D.new()
+	var q := PlaneMesh.new()
+	q.size = Vector2(1.5, 1.5)
+	shadow.mesh = q
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.albedo_texture = SliceFx.soft_dot()
+	m.albedo_color = Color(0, 0, 0, 0.6)
+	shadow.material_override = m
+	shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	shadow.top_level = true
+	shadow.visible = false
+	add_child(shadow)
 
 
 func tick(dt: float) -> void:
+	# someone put him somewhere else: a checkpoint, the start of the level
+	if position.distance_squared_to(mover.pos) > 0.0001:
+		mover.place(position)
 	if dead:
 		death_t += dt
-		tick_common(dt)
+		mover.tick(dt, Vector3.ZERO, Vector3.ZERO, Vector2.ZERO, true)
+		mover.events.clear()
+		_pose(dt)
 		return
 	invuln = maxf(0.0, invuln - dt)
 	dodge_cd = maxf(0.0, dodge_cd - dt)
 	power_cd = maxf(0.0, power_cd - dt)
-	var move := _input_dir()
+	land_lock = maxf(0.0, land_lock - dt)
+	var screen := _stick()
+	# camera looks along +X+Z diagonal (yaw 45 degrees)
+	var move := (Vector3(-1, 0, 1).normalized() * screen.x + Vector3(1, 0, 1).normalized() * screen.y).limit_length(1.0)
+	if input_enabled:
+		_buttons(move)
+	var want := move * SPEED
 	if dodge_t > 0.0:
 		dodge_t -= dt
-		var k := dodge_t / 0.45
-		position += dodge_dir * (14.0 * k + 5.0) * dt
-	elif attacking():
+		want = dodge_dir * (14.0 * maxf(dodge_t, 0.0) / 0.45 + 5.0)
+	elif attacking() and mover.grounded():
+		want = move * SPEED * 0.15
+	elif land_lock > 0.0:
+		want = Vector3.ZERO
+	if attacking():
 		_tick_attack(dt)
-		position += move * SPEED * 0.15 * dt
-	else:
-		position += move * SPEED * dt
-		if move.length() > 0.1:
-			turn_towards(move, dt, 16.0)
-			play_clip("run", 0.15, (SPEED / 3.6) * move.length())
-			_step_t -= dt
-			if _step_t <= 0.0:
-				_step_t = 0.3
-				level.audio.play_at("step", global_position, -10.0)
-		else:
-			play_clip("idle", 0.2)
-	if input_enabled:
-		if Input.is_action_just_pressed("s_attack") or (Input.is_action_pressed("s_attack") and not attacking()):
-			start_attack()
-		if Input.is_action_just_pressed("s_power"):
-			bhakti_wave()
-		if Input.is_action_just_pressed("s_dodge"):
-			dodge(move if move.length() > 0.1 else forward())
-		if Input.is_action_just_pressed("s_heal"):
-			use_salve()
+	mover.tick(dt, want, move, screen, dodge_t > 0.0 or attacking() or land_lock > 0.0, Input.is_action_pressed("s_jump"))
+	for e in mover.events:
+		_show(e[0], e[1])
+	mover.events.clear()
+	_animate(move, dt)
 	if heal_left > 0.0:
 		var h := minf(heal_left, 40.0 * dt)
 		heal_left -= h
 		hp = minf(max_hp, hp + h)
-	vel = move * SPEED
-	position = level.clamp_walk(position, radius)
-	_tick_tail(dt)
+	vel = mover.vel if not mover.grounded() else want
 	mace_mat.emission_energy_multiplier = lerpf(mace_mat.emission_energy_multiplier, 0.05 + 0.6 * (bhakti / max_bhakti), dt * 4.0)
+	_pose(dt)
+
+
+func _buttons(move: Vector3) -> void:
+	if Input.is_action_just_pressed("s_jump"):
+		jump(move)
+	if Input.is_action_just_pressed("s_attack") or (Input.is_action_pressed("s_attack") and mover.grounded() and not attacking()):
+		start_attack()
+	if Input.is_action_just_pressed("s_power"):
+		bhakti_wave()
+	if Input.is_action_just_pressed("s_dodge"):
+		dodge(move if move.length() > 0.1 else forward())
+	if Input.is_action_just_pressed("s_heal"):
+		use_salve()
+
+
+func jump(move: Vector3) -> void:
+	if dead:
+		return
+	if dodge_t > 0.0 and mover.grounded():
+		# straight out of a dodge: a long, low leap
+		dodge_t = 0.0
+		mover.jump(dodge_dir)
+		return
+	if mover.grounded():
+		combo_i = -1
+		land_lock = 0.0
+		stop_action()
+	if not mover.jump(move):
+		mover.press_jump()
+
+
+## What each thing the mover did looks and sounds like.
+func _show(what: String, v: float) -> void:
+	match what:
+		"jump", "leap":
+			play_action("NinjaJump_Start", 1.9, 0.06)
+			level.audio.play_at("swing1", global_position, -12.0, 0.8)
+			SliceFx.burst(level, mover.pos + Vector3(0, 0.1, 0), "dust", Vector3.UP, 0.5)
+		"double":
+			play_action("Tumble", 2.9, 0.05)
+			level.audio.play_at("swing2", global_position, -8.0, 1.25)
+			SliceFx.burst(level, mover.pos + Vector3(0, 0.3, 0), "gold", Vector3.DOWN, 0.5)
+		"grab", "bound":
+			stop_action()
+			combo_i = -1
+			dodge_t = 0.0
+			level.audio.play_at("step", mover.pos, -5.0, 0.8)
+		"hoist":
+			play_action("NinjaJump_Start", 2.6, 0.08)
+		"splash":
+			stop_action()
+			level.audio.play_at("slam", mover.pos, -10.0, 1.6)
+			SliceFx.burst(level, mover.pos + Vector3(0, 1.0, 0), "water", Vector3.UP, 1.4)
+		"land":
+			level.audio.play_at("step", mover.pos, -4.0, 0.7)
+			if v > 5.0:
+				# the hero landing: one knee, one fist, the ground answers
+				play_action("Land_Hero", 1.7, 0.05)
+				anim.seek(0.42, true)
+				action_left = 0.42
+				land_lock = 0.24
+				level.ground_impact(mover.pos, clampf(v / 10.0, 0.6, 1.3))
+			elif v > 1.2:
+				SliceFx.burst(level, mover.pos + Vector3(0, 0.1, 0), "dust", Vector3.UP, 0.5)
+				play_action("NinjaJump_Land", 2.6, 0.05)
+				action_left = 0.16
+			else:
+				stop_action()
+		"slam":
+			anim.speed_scale = 1.0
+			play_action("Overhead_Slam", 1.5, 0.04)
+			anim.seek(0.86, true)
+			action_left = 0.5
+			land_lock = 0.32
+			var power := clampf(0.9 + v * 0.09, 1.0, 2.0)
+			level.hero_strike(self, {"move": "slam", "dmg": 26.0 + minf(v, 12.0) * 4.5, "range": 2.6 + power * 0.9, "arc": 360.0})
+			level.ground_impact(mover.pos + forward() * 0.8, power)
+
+
+func _animate(move: Vector3, dt: float) -> void:
+	var climb := mover.on_climb() or mover.state in ["hoist", "swim"]
+	_hands_free(climb)
+	if mover.plunging:
+		# hangs with the gada raised, and brings it down as he lands
+		if action == "Overhead_Slam" and anim.current_animation_position > 0.55:
+			anim.seek(0.55, true)
+			action_left = 9.0
+		return
+	match mover.state:
+		"ground":
+			if attacking() or dodge_t > 0.0:
+				return
+			if move.length() > 0.1 and land_lock <= 0.0:
+				turn_towards(move, dt, 16.0)
+				if action in ["NinjaJump_Land", "Land_Hero", "NinjaJump_Start", "Tumble"]:
+					stop_action()
+				play_clip("run", 0.15, (SPEED / 3.6) * move.length())
+				_step_t -= dt
+				if _step_t <= 0.0:
+					_step_t = 0.3
+					level.audio.play_at("step", global_position, -10.0)
+			else:
+				play_clip("Crouch_Idle" if mover.floor_kind in ["limb", "perch"] else "idle", 0.2)
+		"air":
+			if move.length() > 0.1:
+				turn_towards(move, dt, 9.0)
+			play_clip("Freefall" if mover.vel.y < -17.0 else "NinjaJump_Idle", 0.2)
+		"limb", "wall", "cliff":
+			var v := mover.climbing
+			var way := v.y if absf(v.y) > 0.1 else absf(v.x)
+			play_clip("Climb_Trunk" if mover.state == "limb" else "Climb_Wall", 0.15, clampf(way * 2.6, -2.6, 4.5))
+			_step_t -= dt * absf(way)
+			if _step_t <= 0.0:
+				_step_t = 0.26
+				level.audio.play_at("step", global_position, -14.0, 1.3)
+		"swim":
+			if move.length() > 0.1:
+				turn_towards(move, dt, 7.0)
+				play_clip("Swim_Fwd", 0.25, 1.3)
+			else:
+				play_clip("Swim_Idle", 0.3)
+
+
+## Puts the body where the mover says, leaning with whatever he is climbing.
+func _pose(dt: float) -> void:
+	position = mover.pos
+	if mover.on_climb() or mover.state == "hoist":
+		var f := mover.face
+		if Vector2(f.x, f.z).length() > 0.05:
+			facing = atan2(f.x, f.z)
+	var before := basis.orthonormalized()
 	tick_common(dt)
+	var up := mover.up
+	var ahead := forward()
+	ahead = (ahead - up * ahead.dot(up)).normalized()
+	var target := Basis(up.cross(ahead).normalized(), up, ahead)
+	var k := clampf(dt * (14.0 if mover.grounded() else 11.0), 0, 1)
+	if mover.grounded() and before.y.dot(Vector3.UP) > 0.999:
+		k = 1.0
+	basis = before.slerp(target, k).orthonormalized()
+	if mover.state == "swim":
+		# lying in the water when he moves, treading it when he is still
+		model.position.y = lerpf(model.position.y, 0.1 if vel.length() > 1.5 else -0.45, clampf(dt * 5.0, 0, 1))
+	else:
+		model.position.y = lerpf(model.position.y, 0.0, clampf(dt * 14.0, 0, 1))
+	_tick_tail(dt)
+	var air := mover.state == "air"
+	shadow.visible = air and visible
+	if air:
+		var y: float = level.world.floor_at(position, 0.1).y
+		if level.world.over_river(position.x, position.z):
+			y = SliceWorld.WATER
+		shadow.global_position = Vector3(position.x, y + 0.06, position.z)
+		shadow.scale = Vector3.ONE * clampf(1.2 - (position.y - y) * 0.05, 0.6, 1.2)
 
 
 func _tick_tail(dt: float) -> void:
 	if look:
-		look.speed = clampf(vel.length() / SPEED, 0.0, 1.0)
+		look.speed = clampf(vel.length() / SPEED, 0.0, 1.0) if not mover.on_climb() else 0.35
 		look.turn = angle_difference(_last_facing, facing) / maxf(dt, 0.001)
 		_last_facing = facing
 		look.step(dt)
@@ -281,7 +475,21 @@ func _tick_tail(dt: float) -> void:
 
 
 func start_attack() -> void:
-	if dead or dodge_t > 0.0:
+	if dead or dodge_t > 0.0 or land_lock > 0.0:
+		return
+	if mover.on_climb():
+		# springs off the bark into a diving blow
+		mover.let_go(4.0, 7.0)
+	if not mover.grounded():
+		var at: Vector3 = level.aim_point()
+		if mover.plunge(at):
+			var to := Vector3(at.x - position.x, 0, at.z - position.z)
+			if to.length() > 0.2:
+				aim = to.normalized()
+				facing = atan2(aim.x, aim.z)
+			play_action("Overhead_Slam", 2.6, 0.06)
+			action_left = 9.0
+			level.audio.play_at("swing2", global_position, -4.0, 0.8)
 		return
 	if attacking():
 		queued = true
@@ -309,7 +517,7 @@ func _begin_swing() -> void:
 	if atk_len <= 0.0:
 		atk_len = 0.5
 	level.audio.play_at(c.sound, global_position, -4.0)
-	position += aim * 0.3
+	mover.shove(aim * 0.3)
 
 
 func _tick_attack(dt: float) -> void:
@@ -337,9 +545,15 @@ func _tick_attack(dt: float) -> void:
 
 
 func dodge(dir: Vector3) -> void:
-	if dead or dodge_cd > 0.0:
+	if dead:
+		return
+	if mover.on_climb():
+		mover.let_go()
+		return
+	if dodge_cd > 0.0 or not mover.grounded():
 		return
 	combo_i = -1
+	land_lock = 0.0
 	dodge_dir = dir.normalized()
 	facing = atan2(dodge_dir.x, dodge_dir.z)
 	var l := anim.get_animation("Roll").length if anim and anim.has_animation("Roll") else 0.8
@@ -352,7 +566,7 @@ func dodge(dir: Vector3) -> void:
 
 
 func bhakti_wave() -> void:
-	if dead or power_cd > 0.0:
+	if dead or power_cd > 0.0 or mover.plunging:
 		return
 	if bhakti < 40.0:
 		level.hud.toast("Not enough Bhakti")
@@ -360,7 +574,8 @@ func bhakti_wave() -> void:
 	bhakti -= 40.0
 	power_cd = 1.0
 	combo_i = -1
-	play_action("Spell_Simple_Shoot", 1.6, 0.05)
+	if mover.grounded():
+		play_action("Spell_Simple_Shoot", 1.6, 0.05)
 	level.bhakti_wave(global_position)
 
 
@@ -379,12 +594,12 @@ func take_hit(dmg: float, from: Vector3) -> bool:
 	hp -= dmg
 	last_hit = Time.get_ticks_msec() / 1000.0
 	flash(0.7)
-	if not attacking() and dodge_t <= 0.0:
+	if not attacking() and dodge_t <= 0.0 and mover.grounded():
 		play_action("Hit_Chest", 1.6, 0.05)
 	var push := global_position - from
 	push.y = 0
 	if push.length() > 0.01:
-		position += push.normalized() * 0.4
+		mover.shove(push.normalized() * 0.4)
 	level.audio.play("hurt", -3.0)
 	level.hud.hurt()
 	SliceFx.burst(level, global_position + Vector3(0, 1.1, 0), "ichor", (push.normalized() + Vector3.UP * 0.4), 0.5)
@@ -393,6 +608,8 @@ func take_hit(dmg: float, from: Vector3) -> bool:
 		dead = true
 		death_t = 0.0
 		combo_i = -1
+		mover.let_go()
+		mover.plunging = false
 		deaths += 1
 		play_action("Death01", 1.0, 0.1)
 		died.emit(self)
@@ -404,7 +621,9 @@ func revive(at: Vector3) -> void:
 	hp = max_hp
 	heal_left = 0.0
 	salves = max_salves
-	position = at
+	mover.place(at)
+	position = mover.pos
+	land_lock = 0.0
 	stop_action()
 	invuln = 1.5
 	combo_i = -1

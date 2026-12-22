@@ -1,7 +1,7 @@
 class_name SliceActor
 extends Node3D
 ## Base for the hero and the rakshasas: a skinned model with clip playback,
-## the procedural attack layer, hit flash, health and ground-following.
+## the procedural attack layer, hit flash and health.
 
 signal died(actor)
 
@@ -116,8 +116,6 @@ func tick_common(dt: float) -> void:
 	if mod:
 		mod.flinch = maxf(0.0, mod.flinch - dt * 5.0)
 	rotation.y = facing
-	if level:
-		position.y = level.height_at(position.x, position.z)
 
 
 func turn_towards(dir: Vector3, dt: float, rate := 14.0) -> void:

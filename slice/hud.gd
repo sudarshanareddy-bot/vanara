@@ -181,11 +181,11 @@ func _orb(liq: Color, deep: Color) -> Control:
 
 func _skill_bar() -> void:
 	var bar := HBoxContainer.new()
-	_pin(bar, Control.PRESET_CENTER_BOTTOM, Vector2(-248, -110), Vector2(496, 84))
+	_pin(bar, Control.PRESET_CENTER_BOTTOM, Vector2(-310, -110), Vector2(620, 84))
 	bar.add_theme_constant_override("separation", 14)
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(bar)
-	for s in [["LMB", "Gada"], ["RMB", "Bhakti Wave"], ["SPACE", "Leap"], ["F", "Neem Salve"]]:
+	for s in [["LMB", "Gada"], ["RMB", "Bhakti Wave"], ["SPACE", "Jump"], ["SHIFT", "Dodge"], ["F", "Neem Salve"]]:
 		var p := Panel.new()
 		p.custom_minimum_size = Vector2(110, 80)
 		var sb := StyleBoxFlat.new()
@@ -326,9 +326,9 @@ func _process(dt: float) -> void:
 	(bh_orb.get_node("Value") as Label).text = "%d" % floor(h.bhakti)
 	slots[1].extra.text = "40 Bhakti"
 	slots[1].cover.size.y = 80.0 if h.bhakti < 40.0 else 0.0
-	slots[2].cover.size.y = 80.0 * (h.dodge_cd / 0.75)
-	slots[3].extra.text = "%d / %d" % [h.salves, h.max_salves]
-	slots[3].cover.size.y = 80.0 if h.salves == 0 else 0.0
+	slots[3].cover.size.y = 80.0 * (h.dodge_cd / 0.75)
+	slots[4].extra.text = "%d / %d" % [h.salves, h.max_salves]
+	slots[4].cover.size.y = 80.0 if h.salves == 0 else 0.0
 	slots[0].style.border_color = Color(0.85, 0.6, 0.25) if h.attacking() else Color(0.32, 0.23, 0.12)
 	draw_layer.queue_redraw()
 

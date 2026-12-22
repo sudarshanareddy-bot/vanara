@@ -206,6 +206,7 @@ func _bolt() -> void:
 			var q: Vector3 = position + dir * k
 			score += clampf(level.shape_dist(Vector2(q.x, q.z)), -4.0, 6.0) * 0.4
 			score -= level.corruption_at(q.x, q.z) * 4.0
+			score -= absf(level.height_at(q.x, q.z) - position.y) * 1.5
 		if score > best:
 			best = score
 			_goal = p

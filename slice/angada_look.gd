@@ -162,6 +162,7 @@ func _process_modification_with_delta(_delta: float) -> void:
 ## Puts the gada in his right fist: shaft across the palm, head past the thumb.
 static func arm_him(sk: Skeleton3D) -> StandardMaterial3D:
 	var att := BoneAttachment3D.new()
+	att.name = "GadaHand"
 	att.bone_name = "DEF-hand.R"
 	sk.add_child(att)
 	var g: Node3D = (load(GADA) as PackedScene).instantiate()
@@ -186,3 +187,17 @@ static func arm_him(sk: Skeleton3D) -> StandardMaterial3D:
 				mat.emission_energy_multiplier = 0.0
 			m.material_override = mat
 	return mat
+
+
+## Where the gada hangs when he climbs or swims: slung across his back.
+static func back_mount(sk: Skeleton3D) -> Node3D:
+	var att := BoneAttachment3D.new()
+	att.bone_name = "DEF-spine.003"
+	sk.add_child(att)
+	var spine := sk.get_bone_global_rest(sk.find_bone("DEF-spine.003"))
+	var hold := Node3D.new()
+	att.add_child(hold)
+	var up := Vector3(0.62, 0.78, 0.0).normalized()
+	var at := Vector3(-0.30, spine.origin.y - 0.38, spine.origin.z - 0.30)
+	hold.transform = spine.affine_inverse() * Transform3D(Basis(up.cross(Vector3.BACK).normalized(), up, Vector3.BACK).orthonormalized(), at)
+	return hold

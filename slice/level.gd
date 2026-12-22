@@ -1,9 +1,9 @@
 class_name SliceLevel
 extends Node3D
-## "Prologue: The Burned Grove", the dark vertical slice.
-## Builds the night forest (terrain, scanned rocks and dead trees, fires,
-## fog, moonlight), runs the camera, the fights, the shrine, Shuka's ward
-## and the boss, and owns hit feedback (hit-stop, numbers, blood, ash).
+## "Prologue: The Burned Grove".
+## Builds the jungle (ground, cliffs, trees, ruins, river, fires, light), runs
+## the camera, the open rakshasa camps, the shrine and the boss, and owns hit
+## feedback (hit-stop, numbers, blood, ash). What is solid is in world.gd.
 
 signal finished(stats)
 
@@ -11,7 +11,8 @@ const ENV := "res://slice/assets/env/"
 const CAM_PITCH := 49.0
 const CAM_DIST := 10.5
 
-## Walkable area: capsules [a, b, radius] on the XZ plane.
+## The trail and its clearings: capsules [a, b, radius] on the XZ plane. It
+## shapes the land and the planting; nobody is held to it.
 const SHAPES := [
 	[Vector2(0, -2), Vector2(0, 20), 4.0],
 	[Vector2(0, 28), Vector2(0, 28), 11.5],
@@ -24,8 +25,16 @@ const SHAPES := [
 ]
 const START := Vector3(0, 0, 0)
 const SHRINE := Vector3(8, 0, 50)
-const WARD_Z := 87.0
 const BOSS_C := Vector3(-4, 0, 108)
+const BOSS_WAKE := 12.0 ## how near he comes before Vikata rises
+const RING_R := 14.6
+
+## Rakshasa camps: where each one stands guard. Attack them from any side,
+## drop in from the trees, or leave them alone.
+const CAMPS := {
+	"a1": {"at": Vector3(0, 0, 28), "grunts": [Vector3(-4, 0, 30), Vector3(3, 0, 32), Vector3(-1, 0, 35), Vector3(6, 0, 26), Vector3(-7, 0, 25)], "spies": []},
+	"a2": {"at": Vector3(2, 0, 74), "grunts": [Vector3(-4, 0, 74), Vector3(7, 0, 76), Vector3(2, 0, 80), Vector3(0, 0, 69)], "spies": [Vector3(-5, 0, 80), Vector3(9, 0, 71)]},
+}
 
 var hero: SliceHero
 var hud: Node
@@ -36,12 +45,13 @@ var wildlife: Array = []
 var bolts: Array = []
 var orbs: Array = []
 var mode := "title" ## title, play, done
-var stage := "intro" ## intro, a1, shrine, a2, ward, boss, won
+var stage := "roam" ## roam, boss, won
 var checkpoint := START
 var shrine_lit := false
-var ward_up := true
-var ward: Node3D
-var ward_light: OmniLight3D
+var world: SliceWorld
+var camps_broken: Array = []
+var ring: Node3D ## Vikata's wall of smoke
+var cam_pitch := CAM_PITCH
 var boss: SliceDemon
 var boss_started := false
 var using_pad := false
@@ -50,38 +60,37 @@ var elapsed := 0.0
 var cam_dist := CAM_DIST
 var _kick := Vector3.ZERO
 var _cam_pos := Vector3.ZERO
+var _cam_focus := Vector3.ZERO
 var _title_t := 0.0
 var _hitstop_until := 0.0
-var _noise := FastNoiseLite.new()
-var _noise2 := FastNoiseLite.new()
 var _scenes := {}
-var _a2_wave2 := false
+var _reinforced := false
 var _respawn_t := -1.0
 var shrine_flame: Node3D
-var _waves := {}
+static var _globals_made := false
 var env: Environment
 var _won_t := -1.0
 
 
 func _ready() -> void:
-	_noise.seed = 11
-	_noise.frequency = 0.08
-	_noise2.seed = 4
-	_noise2.frequency = 0.025
-	_noise2.fractal_octaves = 4
+	world = SliceWorld.new(shape_dist)
+	if not _globals_made:
+		_globals_made = true
+		RenderingServer.global_shader_parameter_add("hero_chest", RenderingServer.GLOBAL_VAR_TYPE_VEC3, Vector3(0, -1000, 0))
 	audio = SliceAudio.new()
 	add_child(audio)
 	_build_environment()
 	_build_ground()
+	_build_ruins()
 	_dress()
 	_build_story_props()
 	_build_shrine()
-	_build_ward()
+	_build_water()
 	_build_wildlife()
 	cam = Camera3D.new()
 	cam.fov = 40.0
 	cam.near = 0.5
-	cam.far = 140.0
+	cam.far = 170.0
 	add_child(cam)
 	cam.current = true
 	var embers := SliceFx.ambient_embers()
@@ -93,12 +102,11 @@ func _ready() -> void:
 	hero.setup(self)
 	hero.died.connect(_on_hero_died)
 	hero.visible = false
-	_cam_pos = _cam_target(Vector3(0, 0, 18))
 
 
 # ------------------------------------------------------------------ world shape
 func shape_dist(p: Vector2) -> float:
-	## Signed distance to the walkable area (negative inside).
+	## Signed distance to the trail and clearings (negative on them).
 	var best := INF
 	for s in SHAPES:
 		var a: Vector2 = s[0]
@@ -111,36 +119,7 @@ func shape_dist(p: Vector2) -> float:
 
 
 func height_at(x: float, z: float) -> float:
-	var d := shape_dist(Vector2(x, z))
-	var inside := _noise.get_noise_2d(x, z) * 0.12
-	if d <= 0.0:
-		return inside
-	var k := smoothstep(0.0, 13.0, d)
-	return inside + pow(k, 1.3) * 7.0 + (_noise2.get_noise_2d(x, z) * 0.5 + 0.5) * 3.0 * smoothstep(0.0, 7.0, d)
-
-
-func clamp_walk(p: Vector3, r: float) -> Vector3:
-	var q := Vector2(p.x, p.z)
-	var best := Vector2.ZERO
-	var best_d := INF
-	for s in SHAPES:
-		var a: Vector2 = s[0]
-		var b: Vector2 = s[1]
-		var rad: float = float(s[2]) - r
-		var ab := b - a
-		var t := 0.0 if ab.length_squared() < 0.001 else clampf((q - a).dot(ab) / ab.length_squared(), 0, 1)
-		var c := a + ab * t
-		var off := q - c
-		var inside := q if off.length() <= rad else c + off.normalized() * rad
-		var dd := inside.distance_to(q)
-		if dd < best_d:
-			best_d = dd
-			best = inside
-			if dd == 0.0:
-				break
-	if ward_up and best.y > WARD_Z - 0.6:
-		best.y = WARD_Z - 0.6
-	return Vector3(best.x, p.y, best.y)
+	return world.height(x, z)
 
 
 func aim_point() -> Vector3:
@@ -263,33 +242,70 @@ func _tex(path: String) -> Texture2D:
 
 
 func _build_ground() -> void:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var x0 := -55.0
-	var z0 := -30.0
-	var w := 110
-	var h := 175
-	var step := 1.0
-	var heights := PackedFloat32Array()
-	heights.resize((w + 1) * (h + 1))
+	## Drawn in 32 m tiles, so the land behind the camera costs nothing.
+	const TILE := 32
+	var mat := _ground_material()
+	var i0 := 0
+	while i0 < SliceWorld.W:
+		var j0 := 0
+		while j0 < SliceWorld.H:
+			_ground_tile(i0, j0, mini(TILE, SliceWorld.W - i0), mini(TILE, SliceWorld.H - j0), mat)
+			j0 += TILE
+		i0 += TILE
+
+
+func _ground_tile(i0: int, j0: int, w: int, h: int, mat: Material) -> void:
+	var n := (w + 1) * (h + 1)
+	var pos := PackedVector3Array()
+	var nor := PackedVector3Array()
+	var tan := PackedFloat32Array()
+	var col := PackedColorArray()
+	var uv := PackedVector2Array()
+	pos.resize(n)
+	nor.resize(n)
+	col.resize(n)
+	uv.resize(n)
+	tan.resize(n * 4)
+	var row := SliceWorld.W + 1
+	var hs := world.heights
 	for j in h + 1:
 		for i in w + 1:
-			heights[j * (w + 1) + i] = height_at(x0 + i * step, z0 + j * step)
+			var gi := i0 + i
+			var gj := j0 + j
+			var k := j * (w + 1) + i
+			var x := float(SliceWorld.X0 + gi)
+			var z := float(SliceWorld.Z0 + gj)
+			pos[k] = Vector3(x, hs[gj * row + gi], z)
+			var dx := hs[gj * row + mini(gi + 1, SliceWorld.W)] - hs[gj * row + maxi(gi - 1, 0)]
+			var dz := hs[mini(gj + 1, SliceWorld.H) * row + gi] - hs[maxi(gj - 1, 0) * row + gi]
+			nor[k] = Vector3(-dx, 2.0, -dz).normalized()
+			tan[k * 4] = 1.0
+			tan[k * 4 + 3] = 1.0
+			uv[k] = Vector2(x, z)
+			var sd := shape_dist(Vector2(x, z))
+			col[k] = Color(1.0 - smoothstep(-1.5, 1.2, sd), corruption_at(x, z), 0.0)
+	var idx := PackedInt32Array()
 	for j in h:
 		for i in w:
-			var p := [Vector2i(i, j), Vector2i(i + 1, j), Vector2i(i + 1, j + 1), Vector2i(i, j + 1)]
-			for idx in [0, 1, 2, 0, 2, 3]:
-				var g: Vector2i = p[idx]
-				var v := Vector3(x0 + g.x * step, heights[g.y * (w + 1) + g.x], z0 + g.y * step)
-				var sd := shape_dist(Vector2(v.x, v.z))
-				st.set_color(Color(1.0 - smoothstep(-1.5, 1.2, sd), corruption_at(v.x, v.z), 0.0))
-				st.set_uv(Vector2(v.x, v.z))
-				st.add_vertex(v)
-	st.generate_normals()
-	st.generate_tangents()
-	var mesh := st.commit()
+			var a := j * (w + 1) + i
+			idx.append_array([a, a + 1, a + w + 2, a, a + w + 2, a + w + 1])
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = pos
+	arr[Mesh.ARRAY_NORMAL] = nor
+	arr[Mesh.ARRAY_TANGENT] = tan
+	arr[Mesh.ARRAY_COLOR] = col
+	arr[Mesh.ARRAY_TEX_UV] = uv
+	arr[Mesh.ARRAY_INDEX] = idx
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh
+	mi.material_override = mat
+	add_child(mi)
+
+
+func _ground_material() -> ShaderMaterial:
 	var sh := Shader.new()
 	sh.code = """
 shader_type spatial;
@@ -343,8 +359,7 @@ void fragment() {
 	nt.noise = nn
 	nt.seamless = true
 	mat.set_shader_parameter("mask", nt)
-	mi.material_override = mat
-	add_child(mi)
+	return mat
 
 
 func _scene(name: String) -> PackedScene:
@@ -364,67 +379,119 @@ func _place(name: String, pos: Vector3, scale_v: float, yaw: float, tilt := 0.0)
 
 func _dress() -> void:
 	## Lush tropical jungle, scattered with MultiMeshes so thousands of plants stay cheap.
-	## Rakshasa clearings (CORRUPT) get dead, burning trees instead.
+	## Rakshasa clearings (CORRUPT) get dead, burning trees instead. Every tree
+	## standing on Angada's side of the river can be climbed.
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 2026
-	var cam_dir := Vector2(1, 1).normalized()
+	seed(2026) # plant variants, so the same trees stand in the same places
 	var ground := ["fern_02", "calathea_orbifolia_01", "anthurium_botany_01", "flower_gazania", "shrub_sorrel_01", "fern_02", "shrub_03"]
-	var z := -28.0
-	while z < 140.0:
-		var x := -52.0
-		while x < 52.0:
+	for t in CAMP_TREES:
+		_grow(t[0], Vector3(t[1], height_at(t[1], t[2]), t[2]), t[3], rng.randf() * TAU)
+	var z := -62.0
+	while z < 180.0:
+		var x := -80.0
+		while x < 80.0:
 			var px := x + rng.randf_range(-0.7, 0.7)
 			var pz := z + rng.randf_range(-0.7, 0.7)
-			var d := shape_dist(Vector2(px, pz))
-			var cor := corruption_at(px, pz)
+			var r := rng.randf()
+			var yaw := rng.randf() * TAU
+			var size := rng.randf()
+			x += 1.5
+			var e := world.rim(px, pz)
+			if e > -1.5 and e < SliceWorld.RIVER_W + 7.0:
+				continue
 			var y := height_at(px, pz)
 			var pos := Vector3(px, y - 0.05, pz)
-			var yaw := rng.randf() * TAU
-			# would a tall thing here hide the hero from the camera?
-			var blocks := false
-			for k in [3.0, 6.0, 9.0, 12.0]:
-				var q: Vector2 = Vector2(px, pz) + cam_dir * k
-				if shape_dist(q) < 1.5:
-					blocks = true
-			var r := rng.randf()
-			# camera-side slopes rise toward the lens: keep them to bare grass and rock
-			if blocks and d > 1.0 and y > 1.6:
-				r = 2.0
+			if e > 0.0:
+				# the far bank: only its tree line is ever seen
+				if r < 0.05 and e < SliceWorld.RIVER_W + 20.0:
+					_mm_add("island_tree" if size < 0.7 else "jacaranda", pos - Vector3(0, 0.3, 0), 9.0 + size * 5.0, yaw)
+				continue
+			var steep := world.grad(px, pz).length()
+			if steep > 0.9 or _in_ruin(px, pz):
+				continue
+			var d := shape_dist(Vector2(px, pz))
+			var cor := corruption_at(px, pz)
 			if d < -0.5:
 				# a few grass tufts and flowers on the trail edges, none in fights
 				if cor < 0.3 and d > -1.6 and r < 0.18:
-					_mm_add(["flower_gazania", "shrub_sorrel_01", "shrub_03"][rng.randi() % 3], pos, rng.randf_range(0.2, 0.35), yaw)
+					_mm_add(["flower_gazania", "shrub_sorrel_01", "shrub_03"][rng.randi() % 3], pos, 0.2 + size * 0.15, yaw)
 			elif cor > 0.45:
 				if d > 0.3 and d < 3.0 and r < 0.3:
-					_mm_add(["root_cluster_01", "tree_stump_01", "dead_tree_trunk"][rng.randi() % 3], pos, rng.randf_range(0.5, 1.2), yaw, true)
-				elif d >= 3.0 and r < 0.12 and not blocks:
-					_dead_tree(Vector3(px, y - 0.2, pz), rng.randf_range(0.9, 1.5), rng.randi(), rng.randf() < 0.12)
+					_mm_add(["root_cluster_01", "tree_stump_01", "dead_tree_trunk"][rng.randi() % 3], pos, 0.5 + size * 0.7, yaw, true)
+				elif d >= 2.5 and r < 0.06:
+					_dead_tree(Vector3(px, y - 0.2, pz), 0.9 + size * 0.6, rng.randi(), rng.randf() < 0.12)
 			elif d < 2.5:
 				if r < 0.55:
-					_mm_add(ground[rng.randi() % ground.size()], pos, rng.randf_range(0.5, 1.0), yaw)
+					_mm_add(ground[rng.randi() % ground.size()], pos, 0.5 + size * 0.5, yaw)
 				elif r < 0.8:
-					_mm_add(["flower_gazania", "shrub_sorrel_01", "shrub_03"][rng.randi() % 3], pos, rng.randf_range(0.25, 0.45), yaw)
+					_mm_add(["flower_gazania", "shrub_sorrel_01", "shrub_03"][rng.randi() % 3], pos, 0.25 + size * 0.2, yaw)
 				elif r < 0.9:
-					_mm_add("rock_moss_set_01", pos - Vector3(0, 0.1, 0), rng.randf_range(0.4, 0.8), yaw, true)
+					_mm_add("rock_moss_set_01", pos - Vector3(0, 0.1, 0), 0.4 + size * 0.4, yaw, true)
 			else:
-				if not blocks and r < 0.07 and d < 16.0:
-					if rng.randf() < 0.25:
-						_mm_add("jacaranda", pos - Vector3(0, 0.3, 0), rng.randf_range(10.0, 14.0), yaw)
+				if r < 0.05 and _room_for_tree(px, pz):
+					if size < 0.3:
+						_grow("jacaranda", pos, 12.0 + size * 12.0, yaw)
 					else:
-						_mm_add("island_tree", pos - Vector3(0, 0.2, 0), rng.randf_range(6.5, 10.0), yaw)
-				elif not blocks and r < 0.16:
-					_mm_add(["pachira_aquatica_01", "calathea_orbifolia_01", "shrub_04"][rng.randi() % 3], pos, rng.randf_range(1.6, 3.0), yaw)
-				elif r < 0.75:
-					_mm_add(ground[rng.randi() % ground.size()], pos, rng.randf_range(0.6, 1.3), yaw)
-				elif r <= 1.0:
-					_mm_add(["flower_gazania", "shrub_sorrel_01", "shrub_03"][rng.randi() % 3], pos, rng.randf_range(0.3, 0.5), yaw)
-			x += 1.5
+						_grow("island_tree", pos, 6.0 + size * 4.5, yaw)
+				elif r < 0.11:
+					_mm_add(["pachira_aquatica_01", "calathea_orbifolia_01", "shrub_04"][rng.randi() % 3], pos, 1.4 + size * 1.2, yaw)
+				elif r < 0.62:
+					_mm_add(ground[rng.randi() % ground.size()], pos, 0.6 + size * 0.7, yaw)
+				elif r <= 0.85:
+					_mm_add(["flower_gazania", "shrub_sorrel_01", "shrub_03"][rng.randi() % 3], pos, 0.3 + size * 0.2, yaw)
 		z += 1.5
 	# fires the rakshasas set at the edge of each clearing
-	for p in [Vector3(9, 0, 22), Vector3(-10, 0, 34), Vector3(12, 0, 80), Vector3(-9, 0, 70), Vector3(-15, 0, 104), Vector3(8, 0, 112)]:
+	for p in [Vector3(10, 0, 21), Vector3(-10, 0, 35), Vector3(12, 0, 80), Vector3(-9, 0, 70), Vector3(-15, 0, 104), Vector3(8, 0, 112)]:
 		p.y = height_at(p.x, p.z)
 		_dead_tree(p, 1.3, int(p.x * 7 + p.z), true)
 	_mm_build()
+	randomize()
+
+
+## Trees placed by hand beside the camps, to drop in from: kind, x, z, height.
+const CAMP_TREES := [
+	["island_tree", -8.5, 18.0, 9.0], ["island_tree", 13.0, 26.0, 9.5], ["jacaranda", -14.5, 34.0, 14.0],
+	["island_tree", 15.5, 67.0, 9.5], ["island_tree", -12.0, 71.0, 9.0], ["island_tree", 12.0, 87.0, 10.0],
+	["island_tree", 3.6, 8.0, 8.5], ["jacaranda", 16.5, 51.0, 13.5],
+]
+
+## The solid wood of each tree model, measured from its mesh: x, y, z, radius,
+## and which point it grows from. In the model's own metres.
+const WOOD := {
+	"island_tree": [
+		[0.0, 0.0, 0.0, 0.22, -1], [-0.05, 0.4, 0.13, 0.20, 0], [-0.10, 0.75, 0.33, 0.20, 1],
+		[0.12, 0.95, 0.52, 0.11, 2], [0.26, 1.3, 0.71, 0.09, 3], [0.39, 1.7, 1.13, 0.09, 4], [0.45, 1.9, 1.41, 0.10, 5], [0.70, 2.25, 1.57, 0.11, 6],
+		[-0.48, 0.95, 0.36, 0.11, 2], [-0.64, 1.3, 0.57, 0.10, 8], [-0.67, 1.7, 1.03, 0.10, 9], [-0.86, 1.95, 1.34, 0.13, 10],
+		[0.17, 1.1, 0.38, 0.10, 2], [0.31, 1.5, 0.27, 0.075, 12], [0.42, 1.9, 0.21, 0.065, 13], [0.46, 2.2, 0.14, 0.055, 14],
+	],
+	"jacaranda": [
+		[-0.03, 0.0, -0.35, 0.75, -1], [0.14, 1.0, -0.53, 0.66, 0], [0.25, 1.35, -0.5, 0.6, 1],
+		[-0.28, 1.7, -0.77, 0.4, 2], [-0.3, 2.7, -0.9, 0.35, 3], [-0.15, 3.8, -1.03, 0.28, 4], [0.08, 5.2, -1.23, 0.29, 5], [0.12, 6.6, -1.52, 0.29, 6], [0.2, 7.3, -2.12, 0.19, 7], [0.23, 8.0, -2.64, 0.2, 8], [0.05, 8.7, -3.4, 0.2, 9],
+		[-1.24, 3.8, -0.54, 0.3, 4], [-1.85, 4.5, -0.32, 0.29, 11], [-3.12, 5.9, -0.25, 0.28, 12],
+		[0.87, 1.7, -0.21, 0.38, 2], [1.14, 2.4, -0.17, 0.44, 14], [1.0, 3.1, 0.15, 0.35, 15], [1.38, 4.5, 0.94, 0.32, 16], [1.46, 5.9, 1.42, 0.33, 17], [1.5, 6.6, 1.63, 0.36, 18], [1.18, 8.0, 1.46, 0.19, 19], [1.41, 9.4, 1.83, 0.18, 20], [1.5, 10.1, 2.0, 0.2, 21],
+		[2.0, 3.1, -0.32, 0.3, 15], [2.71, 3.8, -0.34, 0.3, 23], [3.42, 5.2, -0.03, 0.27, 24], [3.83, 6.6, -0.49, 0.27, 25], [4.86, 8.0, -0.37, 0.19, 26],
+	],
+}
+
+var _tree_spots: Array[Vector2] = []
+
+
+func _room_for_tree(x: float, z: float) -> bool:
+	for t in _tree_spots:
+		if absf(t.x - x) < 4.5 and t.distance_to(Vector2(x, z)) < 4.5:
+			return false
+	return true
+
+
+## A living tree he can climb: the model, and its wood in the solid world.
+func _grow(kind: String, pos: Vector3, tall: float, yaw: float) -> void:
+	_tree_spots.append(Vector2(pos.x, pos.z))
+	var at := pos - Vector3(0, 0.2, 0)
+	_mm_add(kind, at, tall, yaw)
+	var e: Dictionary = _mm[kind][0]
+	var sc: float = tall / e.h
+	world.add_tree(WOOD[kind], Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * sc), at) * (e.off as Transform3D), sc)
 
 
 var _mm := {}
@@ -465,7 +532,7 @@ func _mm_add(name: String, pos: Vector3, height: float, yaw: float, raw := false
 			var off := Transform3D(Basis(), -Vector3(box.get_center().x, box.position.y, box.get_center().z))
 			for part in parts:
 				part[1] = off * part[1]
-			vars.append({"parts": parts, "h": maxf(box.size.y, 0.01), "list": []})
+			vars.append({"off": off, "parts": parts, "h": maxf(box.size.y, 0.01), "list": []})
 		inst.free()
 		_mm[name] = vars
 	if not name in TREES and randf() > [0.45, 0.7, 1.0][quality]:
@@ -483,6 +550,31 @@ func _rel_xform(root: Node3D, n: Node3D) -> Transform3D:
 		xf = (c as Node3D).transform * xf
 		c = c.get_parent()
 	return xf
+
+
+const TALL := ["pachira_aquatica_01", "shrub_04", "calathea_orbifolia_01"]
+var _clear := {}
+
+
+## The same plant, drawn so that it opens up in front of Angada.
+func _see_through(mesh: Mesh) -> Mesh:
+	if _clear.has(mesh):
+		return _clear[mesh]
+	var out: Mesh = mesh.duplicate()
+	for i in out.get_surface_count():
+		var m := out.surface_get_material(i) as BaseMaterial3D
+		if m == null:
+			continue
+		var sm := ShaderMaterial.new()
+		sm.shader = load("res://slice/foliage.gdshader")
+		sm.set_shader_parameter("albedo_tex", m.albedo_texture)
+		sm.set_shader_parameter("normal_tex", m.normal_texture)
+		sm.set_shader_parameter("orm_tex", m.roughness_texture)
+		sm.set_shader_parameter("tint", m.albedo_color)
+		sm.set_shader_parameter("cut", 0.0 if m.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED else maxf(m.alpha_scissor_threshold, 0.3))
+		out.surface_set_material(i, sm)
+	_clear[mesh] = out
+	return out
 
 
 const CELL := 16.0
@@ -504,7 +596,7 @@ func _mm_build() -> void:
 				for part in e.parts:
 					var mm := MultiMesh.new()
 					mm.transform_format = MultiMesh.TRANSFORM_3D
-					mm.mesh = part[0]
+					mm.mesh = _see_through(part[0]) if tree or name in TALL else part[0]
 					mm.instance_count = list.size()
 					for i in list.size():
 						mm.set_instance_transform(i, list[i] * part[1])
@@ -531,6 +623,8 @@ func _dead_tree(pos: Vector3, s: float, seed_v: int, burning: bool) -> void:
 	mi.rotation.y = float(seed_v % 628) / 100.0
 	mi.scale = Vector3.ONE * s
 	add_child(mi)
+	world.add_tree(_dead_wood[absi(seed_v) % 7], mi.transform, s)
+	_tree_spots.append(Vector2(pos.x, pos.z))
 	if burning:
 		var f := SliceFx.fire(1.1)
 		f.position = pos + Vector3(0, 2.6 * s, 0)
@@ -553,13 +647,25 @@ func _make_tree_mesh(variant: int) -> ArrayMesh:
 	bark.albedo_color = Color(0.32, 0.28, 0.26)
 	bark.uv1_scale = Vector3(2, 3, 1)
 	bark.roughness = 0.95
-	st.set_material(bark)
-	_branch(st, rng, Transform3D(), 0.42, 4.2 + rng.randf() * 1.5, 0)
+	var wood := [[0.0, 0.0, 0.0, 0.42, -1]]
+	_branch(st, rng, Transform3D(), 0.42, 4.2 + rng.randf() * 1.5, 0, wood, 0)
+	_dead_wood[variant] = wood
 	st.generate_normals()
-	return st.commit()
+	var mesh := st.commit()
+	var sm := ShaderMaterial.new()
+	sm.shader = load("res://slice/foliage.gdshader")
+	sm.set_shader_parameter("albedo_tex", bark.albedo_texture)
+	sm.set_shader_parameter("normal_tex", bark.normal_texture)
+	sm.set_shader_parameter("tint", bark.albedo_color)
+	mesh.surface_set_material(0, sm)
+	return mesh
 
 
-func _branch(st: SurfaceTool, rng: RandomNumberGenerator, xf: Transform3D, r: float, length: float, depth: int) -> void:
+var _dead_wood := {}
+
+
+## wood collects the solid pieces he can climb: x, y, z, radius, parent.
+func _branch(st: SurfaceTool, rng: RandomNumberGenerator, xf: Transform3D, r: float, length: float, depth: int, wood: Array, from: int) -> void:
 	var cyl := CylinderMesh.new()
 	cyl.top_radius = r * 0.62
 	cyl.bottom_radius = r
@@ -570,12 +676,14 @@ func _branch(st: SurfaceTool, rng: RandomNumberGenerator, xf: Transform3D, r: fl
 	if depth >= 3 or r < 0.05:
 		return
 	var tip := xf * Transform3D(Basis(), Vector3(0, length * 0.92, 0))
+	wood.append([tip.origin.x, tip.origin.y, tip.origin.z, r * 0.65, from])
+	var me := wood.size() - 1
 	var n := rng.randi_range(2, 3)
 	for i in n:
 		var yaw := TAU * i / n + rng.randf_range(-0.5, 0.5)
 		var pitch := rng.randf_range(0.35, 0.9)
 		var b := Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, pitch)
-		_branch(st, rng, tip * Transform3D(b, Vector3.ZERO), r * 0.6, length * rng.randf_range(0.55, 0.75), depth + 1)
+		_branch(st, rng, tip * Transform3D(b, Vector3.ZERO), r * 0.6, length * rng.randf_range(0.55, 0.75), depth + 1, wood, me)
 
 
 func _build_story_props() -> void:
@@ -650,6 +758,9 @@ func _build_shrine() -> void:
 	base.material_override = stone
 	base.position = SHRINE + Vector3(0, height_at(SHRINE.x, SHRINE.z) + 0.15, 0)
 	add_child(base)
+	var by := base.position.y
+	world.add_box(Vector2(SHRINE.x, SHRINE.z), Vector2(1.7, 1.7), 0.0, by - 0.5, by + 0.22)
+	world.add_box(Vector2(SHRINE.x, SHRINE.z), Vector2(0.23, 0.23), 0.0, by, by + 3.2)
 	var post := MeshInstance3D.new()
 	var bx := BoxMesh.new()
 	bx.size = Vector3(0.45, 3.0, 0.45)
@@ -676,42 +787,141 @@ func _build_shrine() -> void:
 		d.name = "Offering%d" % i
 
 
-func _build_ward() -> void:
-	ward = Node3D.new()
-	ward.position = Vector3(-0.8, height_at(-0.8, WARD_Z), WARD_Z)
-	add_child(ward)
+## Old temple stones. Each is [x, z, half width, half depth, turn, bottom, top],
+## heights above the ground at the ruin's middle.
+const RUINS := [
+	{"at": Vector2(18, 26), "turn": 0.35, "stones": [ # pillared hall beside the first camp
+		[0, 0, 5.0, 3.6, 0, -2, 1.0], [0, -4.1, 1.6, 0.6, 0, -2, 0.5],
+		[-4, -2.6, 0.38, 0.38, 0, 1, 4.6], [-1.4, -2.6, 0.38, 0.38, 0, 1, 4.6], [1.4, -2.6, 0.38, 0.38, 0, 1, 4.6], [4, -2.6, 0.38, 0.38, 0, 1, 2.7],
+		[-4, 2.6, 0.38, 0.38, 0, 1, 4.6], [-1.4, 2.6, 0.38, 0.38, 0, 1, 3.2], [1.4, 2.6, 0.38, 0.38, 0, 1, 4.6], [4, 2.6, 0.38, 0.38, 0, 1, 4.6],
+		[-1.3, -2.6, 3.2, 0.5, 0, 4.6, 5.1], [-4, 0, 0.5, 3.1, 0, 5.1, 5.6], [2.7, 2.6, 1.8, 0.5, 0, 4.6, 5.1],
+		[2.6, 5.4, 1.5, 0.45, 0.5, -1, 0.7], [6.6, -1.5, 0.4, 1.6, 0.4, -1, 0.75],
+	]},
+	{"at": Vector2(19, 60), "turn": -0.2, "stones": [ # stepped tower over the shrine
+		[0, 0, 4.0, 4.0, 0, -3, 1.4], [0, 0, 3.1, 3.1, 0, 1.4, 4.0], [0, 0, 2.4, 2.4, 0, 4.0, 6.2], [0, 0, 1.7, 1.7, 0, 6.2, 8.0], [0, 0, 0.9, 0.9, 0.78, 8.0, 9.2],
+		[-4.8, 3.0, 0.5, 0.5, 0.2, -2, 2.6], [-4.6, -3.2, 0.5, 0.5, 0.1, -2, 3.8], [-6.0, 0.5, 1.2, 0.4, 1.2, -1, 0.7],
+	]},
+	{"at": Vector2(-17, 74), "turn": 0.15, "stones": [ # broken wall above the second camp
+		[0, -5, 0.6, 2.4, 0, -2, 4.4], [0, -0.6, 0.6, 2.0, 0, -2, 3.1], [0, 3.2, 0.6, 1.8, 0, -2, 4.9], [0.1, 6.2, 0.6, 1.2, 0, -2, 1.9],
+		[-3.4, -5.6, 2.8, 0.55, 0, -2, 3.4], [2.3, 1.4, 0.7, 0.5, 0.5, -1, 0.8],
+	]},
+	{"at": Vector2(13, 98), "turn": 0.5, "stones": [ # gateway on the way to Vikata
+		[-2.6, 0, 0.9, 0.9, 0, -2, 5.2], [2.6, 0, 0.9, 0.9, 0, -2, 5.2], [0, 0, 3.9, 0.8, 0, 5.2, 6.1], [0, 0, 2.2, 0.7, 0, 6.1, 6.9],
+		[6.2, 0.6, 2.0, 0.6, 0.1, -2, 2.2],
+	]},
+]
+
+
+func _in_ruin(x: float, z: float) -> bool:
+	for b in world.boxes:
+		var q := b.local(Vector3(x, 0, z)).abs()
+		if q.x < b.h.x + 0.8 and q.y < b.h.y + 0.8:
+			return true
+	return false
+
+
+func _build_ruins() -> void:
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://slice/ruin.gdshader")
+	mat.set_shader_parameter("wall", _tex("rabdentse_ruins_wall/rabdentse_ruins_wall_diff_1k.jpg"))
+	mat.set_shader_parameter("wall_n", _tex("rabdentse_ruins_wall/rabdentse_ruins_wall_nor_gl_1k.jpg"))
+	mat.set_shader_parameter("moss", _tex("mossy_rock/mossy_rock_diff_1k.jpg"))
+	var nt := NoiseTexture2D.new()
+	nt.noise = FastNoiseLite.new()
+	nt.noise.frequency = 0.02
+	nt.seamless = true
+	mat.set_shader_parameter("patches", nt)
+	for r in RUINS:
+		var base := height_at(r.at.x, r.at.y)
+		for s in r.stones:
+			var c: Vector2 = r.at + Vector2(s[0], s[1]).rotated(-r.turn)
+			var b := world.add_box(c, Vector2(s[2], s[3]), r.turn + s[4], base + s[5], base + s[6])
+			var mi := MeshInstance3D.new()
+			mi.mesh = _stone_mesh(Vector3(s[2] * 2.0, s[6] - s[5], s[3] * 2.0))
+			mi.material_override = mat
+			mi.position = Vector3(c.x, (b.y0 + b.y1) * 0.5, c.y)
+			mi.rotation.y = b.yaw
+			add_child(mi)
+
+
+## A block with worn, bevelled edges.
+func _stone_mesh(size: Vector3) -> ArrayMesh:
+	var bev := minf(0.09, minf(size.x, minf(size.y, size.z)) * 0.2)
+	var h := size * 0.5
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rings := [[-h.y, 0.0], [h.y - bev, 0.0], [h.y, bev]]
+	var corners := [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]
+	var at := func(ring: Array, k: int) -> Vector3:
+		# eight points a ring: every corner is cut
+		var c: Vector2 = corners[(k / 2) % 4]
+		var nx: Vector2 = corners[((k / 2) + (1 if k % 2 else 3)) % 4]
+		var full := Vector2(c.x * (h.x - ring[1]), c.y * (h.z - ring[1]))
+		var to := Vector2(nx.x * (h.x - ring[1]), nx.y * (h.z - ring[1]))
+		var p: Vector2 = full + (to - full).normalized() * bev
+		return Vector3(p.x, ring[0], p.y)
+	for i in 2:
+		for k in 8:
+			var a: Vector3 = at.call(rings[i], k)
+			var b: Vector3 = at.call(rings[i], (k + 1) % 8)
+			var c: Vector3 = at.call(rings[i + 1], (k + 1) % 8)
+			var d: Vector3 = at.call(rings[i + 1], k)
+			for v in [a, c, b, a, d, c]:
+				st.add_vertex(v)
+	for k in range(1, 7):
+		for v in [at.call(rings[2], 0), at.call(rings[2], k + 1), at.call(rings[2], k)]:
+			st.add_vertex(v)
+	st.generate_normals()
+	st.index()
+	return st.commit()
+
+
+func _build_water() -> void:
 	var sh := Shader.new()
 	sh.code = """
 shader_type spatial;
-render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled;
-uniform float fade = 1.0;
+render_mode cull_disabled;
+uniform sampler2D ripple : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D foam : repeat_enable, filter_linear_mipmap;
+uniform sampler2D depth_tex : hint_depth_texture, filter_nearest;
+varying vec3 wp;
+void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 void fragment() {
-	vec2 uv = UV;
-	float w = sin(uv.y * 40.0 - TIME * 3.0 + sin(uv.x * 12.0 + TIME) * 2.0) * 0.5 + 0.5;
-	float runes = step(0.93, fract(sin(dot(floor(uv * vec2(18.0, 8.0)), vec2(12.9, 78.2))) * 43758.5)) * (0.6 + 0.4 * sin(TIME * 4.0));
-	float edge = smoothstep(0.0, 0.25, uv.x) * smoothstep(1.0, 0.75, uv.x) * smoothstep(1.0, 0.4, uv.y);
-	vec3 c = vec3(0.55, 0.18, 0.85) * (0.25 + w * 0.5) + vec3(0.9, 0.5, 1.0) * runes;
-	ALBEDO = c * edge * fade;
-	ALPHA = edge * fade;
+	vec2 flow = vec2(0.05, 0.16) * TIME;
+	vec3 n1 = texture(ripple, wp.xz * 0.07 - flow * 0.35).rgb;
+	vec3 n2 = texture(ripple, wp.xz * 0.17 - flow * 0.8).rgb;
+	float raw = texture(depth_tex, SCREEN_UV).r;
+	vec4 vp = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, raw, 1.0);
+	float deep = clamp((VERTEX.z - vp.z / vp.w) / 5.0, 0.0, 1.0);
+	float f = texture(foam, wp.xz * 0.11 - flow * 0.6).r;
+	float white = smoothstep(0.62, 0.8, f + (1.0 - smoothstep(0.0, 0.22, deep)) * 0.4);
+	ALBEDO = mix(mix(vec3(0.10, 0.34, 0.30), vec3(0.015, 0.11, 0.13), deep), vec3(0.75, 0.85, 0.85), white * 0.7);
+	NORMAL_MAP = mix(n1, n2, 0.5);
+	NORMAL_MAP_DEPTH = 0.7;
+	ROUGHNESS = 0.08 + white * 0.5;
+	SPECULAR = 0.6;
+	ALPHA = mix(0.55, 0.96, deep);
 }
 """
 	var m := ShaderMaterial.new()
 	m.shader = sh
-	var wall := MeshInstance3D.new()
-	var q := QuadMesh.new()
-	q.size = Vector2(10.0, 5.0)
-	wall.mesh = q
-	wall.material_override = m
-	wall.position.y = 2.3
-	wall.rotation.y = 0.3
-	wall.name = "Wall"
-	ward.add_child(wall)
-	ward_light = OmniLight3D.new()
-	ward_light.light_color = Color(0.55, 0.2, 0.9)
-	ward_light.light_energy = 2.0
-	ward_light.omni_range = 9.0
-	ward_light.position = Vector3(0, 2, -1)
-	ward.add_child(ward_light)
+	for pair in [["ripple", true], ["foam", false]]:
+		var t := NoiseTexture2D.new()
+		t.noise = FastNoiseLite.new()
+		t.noise.frequency = 0.012
+		t.noise.fractal_octaves = 4
+		t.seamless = true
+		t.as_normal_map = pair[1]
+		t.bump_strength = 6.0
+		m.set_shader_parameter(pair[0], t)
+	var mi := MeshInstance3D.new()
+	var q := PlaneMesh.new()
+	q.size = Vector2(SliceWorld.W, SliceWorld.H)
+	mi.mesh = q
+	mi.material_override = m
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.position = Vector3(SliceWorld.X0 + SliceWorld.W * 0.5, SliceWorld.WATER, SliceWorld.Z0 + SliceWorld.H * 0.5)
+	add_child(mi)
 
 
 ## Living jungle: kind, home (x, z), perch height above ground (kites only).
@@ -723,6 +933,7 @@ const WILDLIFE := [
 	["dhole", Vector2(7.6, 60.0), 0.0],
 	["kite", Vector2(0.5, 8.5), -1.0],
 	["kite", Vector2(8.0, 50.0), 3.35],
+	["kite", Vector2(-24.0, 59.0), -1.0],
 ]
 
 
@@ -739,10 +950,14 @@ func start_play() -> void:
 	mode = "play"
 	hero.visible = true
 	hero.position = START
-	stage = "intro"
+	stage = "roam"
+	for g in CAMPS:
+		for p in CAMPS[g].grunts:
+			_spawn("grunt", p, g, false).stand_guard()
+		for p in CAMPS[g].spies:
+			_spawn("spy", p, g, false).stand_guard()
 	hud.story("PROLOGUE", "The Burned Grove", "Southern forest of Kishkindha. Shuka, Ravana's spy, has led rakshasas into the sacred grove.")
-	hud.objective("Follow the smoke into the grove")
-	_cam_pos = _cam_target(hero.global_position)
+	snap_camera()
 
 
 func _process(dt: float) -> void:
@@ -775,18 +990,47 @@ func _process(dt: float) -> void:
 
 
 func _cam_target(focus: Vector3) -> Vector3:
-	var p := deg_to_rad(CAM_PITCH)
+	var p := deg_to_rad(cam_pitch)
 	var back := Vector3(-1, 0, -1).normalized() * cam_dist * cos(p)
 	return focus + back + Vector3(0, cam_dist * sin(p), 0)
 
 
+## The lowest camera angle from which no rock stands between it and him.
+func _clear_pitch(focus: Vector3) -> float:
+	for a in [CAM_PITCH, 55.0, 61.0, 67.0, 73.0, 79.0]:
+		var p := deg_to_rad(a)
+		var ray := Vector3(-0.7071 * cos(p), sin(p), -0.7071 * cos(p))
+		var ok := true
+		for k in 14:
+			var q := focus + Vector3(0, 0.9, 0) + ray * (0.5 + k * 0.85)
+			if height_at(q.x, q.z) > q.y - 0.25:
+				ok = false
+				break
+		if ok:
+			return a
+	return 79.0
+
+
 func _tick_camera(dt: float) -> void:
 	var focus := hero.global_position
-	var want := _cam_target(focus)
-	_cam_pos = _cam_pos.lerp(want, clampf(dt * 6.0, 0, 1))
+	cam_pitch = lerpf(cam_pitch, _clear_pitch(focus), clampf(dt * 4.0, 0, 1))
+	# step back a little when he is off the ground, to show where he can go
+	var high: float = focus.y - height_at(focus.x, focus.z)
+	var off: bool = hero.mover.on_climb() or high > 2.5
+	cam_dist = lerpf(cam_dist, CAM_DIST + (3.0 if off else 0.0), clampf(dt * 1.6, 0, 1))
+	var follow := Vector3(6, 6.0 + absf(hero.mover.vel.y) * 0.4, 6) * dt
+	_cam_focus = Vector3(lerpf(_cam_focus.x, focus.x, minf(follow.x, 1)), lerpf(_cam_focus.y, focus.y, minf(follow.y, 1)), lerpf(_cam_focus.z, focus.z, minf(follow.z, 1)))
+	_cam_pos = _cam_target(_cam_focus)
 	_kick = _kick.lerp(Vector3.ZERO, clampf(dt * 14.0, 0, 1))
 	cam.global_position = _cam_pos + _kick
-	cam.look_at(_cam_pos + _kick - _cam_target(Vector3.ZERO) + Vector3(0, 1.0, 0))
+	cam.look_at(_cam_focus + _kick + Vector3(0, 1.0, 0))
+	RenderingServer.global_shader_parameter_set("hero_chest", focus + Vector3(0, 1.1, 0))
+
+
+func snap_camera() -> void:
+	_cam_focus = hero.global_position
+	cam_pitch = _clear_pitch(_cam_focus)
+	_cam_pos = _cam_target(_cam_focus)
 
 
 func kick(amount: float) -> void:
@@ -798,7 +1042,7 @@ func kick(amount: float) -> void:
 func _live_demons() -> int:
 	var n := 0
 	for d in demons:
-		if is_instance_valid(d) and not d.dead and d.state != "dormant":
+		if is_instance_valid(d) and not d.dead and not d.state in ["dormant", "guard", "return"]:
 			n += 1
 	return n
 
@@ -815,62 +1059,43 @@ func _tick_stage(_dt: float) -> void:
 	if hero.dead:
 		return
 	var hp := hero.global_position
+	if not shrine_lit and stage != "won":
+		if hp.distance_to(SHRINE) < 4.2:
+			hud.prompt("Press E to light the diya")
+			if Input.is_action_just_pressed("s_interact"):
+				light_shrine()
+		else:
+			hud.prompt("")
+	for g in CAMPS:
+		if g in camps_broken:
+			continue
+		var n := _group_left(g)
+		if g == "a2" and not _reinforced and n <= 3:
+			_reinforced = true
+			for p in [Vector3(-9, 0, 68), Vector3(11, 0, 76), Vector3(0, 0, 63)]:
+				_spawn("grunt", p, g)
+			hud.toast("More rakshasas claw out of the ash")
+		elif n == 0:
+			camps_broken.append(g)
+			hud.toast("Camp broken. Vikata will have fewer fighters to call")
 	match stage:
-		"intro":
-			if hp.z > 15.0:
-				stage = "a1"
-				_spawn_group("a1", [Vector3(-6, 0, 31), Vector3(5, 0, 34), Vector3(-2, 0, 37), Vector3(7, 0, 26), Vector3(-8, 0, 24)], [])
-				hud.objective("Slay the rakshasas")
-				hud.toast("Rakshasas rise from the ash")
-		"a1":
-			hud.objective("Slay the rakshasas  %d left" % _group_left("a1"))
-			if _group_left("a1") == 0:
-				stage = "shrine"
-				hud.objective("Light the defiled diya at the shrine  [E]")
-				hud.toast("The grove's shrine lies ahead")
-		"shrine":
-			if hp.distance_to(SHRINE) < 3.6:
-				hud.prompt("Press E to light the diya")
-				if Input.is_action_just_pressed("s_interact"):
-					light_shrine()
-			else:
-				hud.prompt("")
-		"a2":
-			if hp.z > 64.0 and not _waves.has("a2"):
-				_waves["a2"] = true
-				_spawn_group("a2", [Vector3(-6, 0, 76), Vector3(8, 0, 78), Vector3(2, 0, 83), Vector3(-3, 0, 70)], [Vector3(-7, 0, 82), Vector3(10, 0, 72)])
-				hud.toast("Shuka's spies guard the ward")
-			if _waves.has("a2"):
-				var spies := 0
-				for d in demons:
-					if is_instance_valid(d) and not d.dead and d.group == "a2" and d.kind == "spy":
-						spies += 1
-				hud.objective("Break Shuka's ward: slay his spies  %d left" % spies)
-				if not _a2_wave2 and _group_left("a2") <= 3:
-					_a2_wave2 = true
-					_spawn_group("a2", [Vector3(-9, 0, 68), Vector3(11, 0, 76), Vector3(0, 0, 63)], [])
-				if spies == 0 and _a2_wave2:
-					break_ward()
-		"ward":
-			if hp.z > 96.0:
+		"roam":
+			hud.objective("Find Vikata, beyond the second camp    Camps broken  %d / %d" % [camps_broken.size(), CAMPS.size()])
+			if Vector2(hp.x - BOSS_C.x, hp.z - BOSS_C.z).length() < BOSS_WAKE and hero.mover.state != "swim":
 				_start_boss()
 		"boss":
 			if boss and is_instance_valid(boss) and not boss.dead:
+				hud.objective("Bring down Vikata")
 				hud.boss_bar(boss.title, boss.hp / boss.max_hp, boss.enraged)
-
-
-func _spawn_group(g: String, grunts: Array, spies: Array) -> void:
-	for p in grunts:
-		_spawn("grunt", p, g)
-	for p in spies:
-		_spawn("spy", p, g)
 
 
 func _spawn(kind: String, p: Vector3, g: String, wake_now := true) -> SliceDemon:
 	var d := SliceDemon.new()
 	add_child(d)
-	d.position = clamp_walk(Vector3(p.x, 0, p.z), 0.6)
-	d.position.y = height_at(d.position.x, d.position.z)
+	d.position = world.collide(Vector3(p.x, height_at(p.x, p.z), p.z), 0.6).p
+	d.position = world.in_ring(d.position, 0.6)
+	d.position.y = world.floor_at(d.position + Vector3(0, 0.6, 0), 0.0, false).y
+	d.home = d.position
 	var to_hero := hero.global_position - d.position
 	d.facing = atan2(to_hero.x, to_hero.z)
 	d.setup(self, kind)
@@ -886,7 +1111,6 @@ func _spawn(kind: String, p: Vector3, g: String, wake_now := true) -> SliceDemon
 
 func light_shrine() -> void:
 	shrine_lit = true
-	stage = "a2"
 	checkpoint = SHRINE + Vector3(0, 0, 3.5)
 	hud.prompt("")
 	var f := SliceFx.fire(0.35)
@@ -904,27 +1128,74 @@ func light_shrine() -> void:
 	hero.hp = hero.max_hp
 	hero.salves = hero.max_salves
 	hud.toast("Bhakti restored. Salves refilled. The diya will guide you back.")
-	hud.objective("Push on toward the violet light")
 
 
-func break_ward() -> void:
-	ward_up = false
-	stage = "ward"
-	audio.play("ward", 0.0, 0.0)
-	SliceFx.burst(self, ward.global_position + Vector3(0, 2, 0), "violet", Vector3.UP, 2.5)
-	var wall := ward.get_node("Wall") as MeshInstance3D
+## Vikata breathes a wall of smoke round the fight: the one place Angada
+## cannot simply leave. It goes when either of them falls.
+func _raise_ring() -> void:
+	world.ring_c = Vector2(BOSS_C.x, BOSS_C.z)
+	world.ring_r = RING_R
+	var sh := Shader.new()
+	sh.code = """
+shader_type spatial;
+render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
+uniform sampler2D smoke : repeat_enable;
+uniform float fade = 0.0;
+void fragment() {
+	vec2 uv = UV * vec2(6.0, 1.0);
+	float a = texture(smoke, uv * vec2(1.0, 0.6) + vec2(TIME * 0.05, TIME * 0.16)).r;
+	float b = texture(smoke, uv * vec2(1.7, 0.9) + vec2(-TIME * 0.07, TIME * 0.24)).r;
+	float body = smoothstep(0.25, 0.75, a * 0.6 + b * 0.6);
+	float low = smoothstep(0.0, 0.55, UV.y);
+	ALBEDO = mix(vec3(0.05, 0.04, 0.045), vec3(1.0, 0.28, 0.05), smoothstep(0.55, 0.95, b) * low * low * 0.8);
+	ALPHA = clamp(body * low * 1.25, 0.0, 0.92) * fade;
+}
+"""
+	var m := ShaderMaterial.new()
+	m.shader = sh
+	var t := NoiseTexture2D.new()
+	t.noise = FastNoiseLite.new()
+	t.noise.frequency = 0.012
+	t.noise.fractal_octaves = 5
+	t.seamless = true
+	m.set_shader_parameter("smoke", t)
+	var wall := MeshInstance3D.new()
+	var c := CylinderMesh.new()
+	c.top_radius = RING_R + 1.0
+	c.bottom_radius = RING_R + 0.2
+	c.height = 5.0
+	c.cap_top = false
+	c.cap_bottom = false
+	c.radial_segments = 64
+	wall.mesh = c
+	wall.material_override = m
+	wall.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	ring = Node3D.new()
+	ring.position = BOSS_C + Vector3(0, height_at(BOSS_C.x, BOSS_C.z) + 2.0, 0)
+	ring.add_child(wall)
+	ring.set_meta("mat", m)
+	add_child(ring)
+	create_tween().tween_method(func(v): m.set_shader_parameter("fade", v), 0.0, 1.0, 0.8)
+
+
+func _drop_ring() -> void:
+	world.ring_r = 0.0
+	if ring == null:
+		return
+	var r := ring
+	ring = null
+	var m: ShaderMaterial = r.get_meta("mat")
 	var tw := create_tween()
-	tw.tween_method(func(v): wall.material_override.set_shader_parameter("fade", v), 1.0, 0.0, 1.2)
-	tw.parallel().tween_property(ward_light, "light_energy", 0.0, 1.2)
-	tw.tween_callback(ward.queue_free)
-	hud.toast("Shuka's ward shatters")
-	hud.objective("Find the rakshasa captain")
+	tw.tween_method(func(v): m.set_shader_parameter("fade", v), 1.0, 0.0, 1.0)
+	tw.tween_callback(r.queue_free)
 
 
 func _start_boss() -> void:
 	stage = "boss"
 	boss_started = true
 	checkpoint = Vector3(-2, 0, 92)
+	_raise_ring()
+	hud.toast("A ring of smoke closes round you")
 	boss = _spawn("brute", BOSS_C + Vector3(0, 0, 4), "boss", false)
 	boss.died.connect(func(_b): _on_boss_dead())
 	get_tree().create_timer(0.6).timeout.connect(func():
@@ -935,7 +1206,8 @@ func _start_boss() -> void:
 
 
 func boss_summon(b: SliceDemon) -> void:
-	for i in 3:
+	# every camp he broke on the way leaves Vikata one fighter short
+	for i in 3 - camps_broken.size():
 		var a := TAU * i / 3.0 + randf()
 		_spawn("grunt", BOSS_C + Vector3(cos(a), 0, sin(a)) * 11.0, "boss")
 	hud.toast("Vikata calls his warband")
@@ -943,6 +1215,8 @@ func boss_summon(b: SliceDemon) -> void:
 
 func _on_boss_dead() -> void:
 	stage = "won"
+	_drop_ring()
+	hud.objective("")
 	hud.boss_bar("", -1.0, false)
 	for d in demons:
 		if is_instance_valid(d) and not d.dead and d != boss:
@@ -965,15 +1239,19 @@ func _respawn() -> void:
 	hero.revive(checkpoint)
 	hud.revive()
 	if stage == "boss" and boss and is_instance_valid(boss) and not boss.dead:
-		boss.hp = boss.max_hp
-		boss.enraged = false
-		boss.summons_done = 0
-		boss.position = BOSS_C + Vector3(0, 0, 4)
+		# Vikata settles again until Angada comes back for him
+		_drop_ring()
+		stage = "roam"
+		boss_started = false
+		hud.boss_bar("", -1.0, false)
 		for d in demons:
-			if is_instance_valid(d) and not d.dead and d != boss and d.group == "boss":
+			if is_instance_valid(d) and d.group == "boss":
+				if d.telegraph:
+					d.telegraph.queue_free()
 				d.queue_free()
-		demons = demons.filter(func(x): return is_instance_valid(x) and (x == boss or x.group != "boss"))
-	_cam_pos = _cam_target(hero.global_position)
+		demons = demons.filter(func(x): return is_instance_valid(x) and x.group != "boss")
+		boss = null
+	snap_camera()
 
 
 # ------------------------------------------------------------------ combat
@@ -986,9 +1264,10 @@ func hero_strike(h: SliceHero, c: Dictionary) -> void:
 		if not is_instance_valid(d) or d.dead or d.state in ["dormant", "emerge", "blink"]:
 			continue
 		var to: Vector3 = d.global_position - center
+		var rise := absf(to.y)
 		to.y = 0
 		var dist: float = to.length() - d.radius
-		if dist > c.range:
+		if dist > c.range or rise > 2.0 + (1.5 if d.kind == "brute" else 0.0):
 			continue
 		if not slam and dist > 0.3:
 			var ang := rad_to_deg(h.forward().angle_to(to.normalized()))
@@ -1126,6 +1405,7 @@ func _drop_orb(p: Vector3) -> void:
 	o.add_child(l)
 	add_child(o)
 	o.global_position = p + Vector3(randf_range(-0.6, 0.6), 0.5, randf_range(-0.6, 0.6))
+	o.set_meta("y", world.floor_at(o.global_position + Vector3(0, 0.3, 0), 0.3, false).y)
 	orbs.append(o)
 
 
@@ -1135,7 +1415,7 @@ func _tick_orbs(_dt: float) -> void:
 		if not is_instance_valid(o):
 			orbs.erase(o)
 			continue
-		o.position.y = height_at(o.position.x, o.position.z) + 0.5 + sin(t * 3.0 + o.position.x) * 0.1
+		o.position.y = o.get_meta("y") + 0.5 + sin(t * 3.0 + o.position.x) * 0.1
 		if not hero.dead and o.global_position.distance_to(hero.global_position + Vector3(0, 0.5, 0)) < 1.3 and hero.hp < hero.max_hp:
 			hero.hp = minf(hero.max_hp, hero.hp + 18.0)
 			audio.play("bell", -16.0)
@@ -1173,24 +1453,46 @@ func spawn_bolt(from: Vector3, to: Vector3, dmg: float) -> void:
 	b.add_child(trail)
 	add_child(b)
 	b.global_position = from
-	var dir := to - from
-	dir.y = 0
-	bolts.append({"node": b, "dir": dir.normalized(), "life": 3.0, "dmg": dmg})
+	bolts.append({"node": b, "dir": (to - from).normalized(), "life": 3.0, "dmg": dmg, "speed": 9.0, "drop": 0.0, "fx": "violet"})
+
+
+## A rock hurled in an arc at someone up a tree.
+func throw_stone(from: Vector3, to: Vector3, dmg: float) -> void:
+	var b := MeshInstance3D.new()
+	var s := SphereMesh.new()
+	s.radius = 0.17
+	s.height = 0.28
+	s.radial_segments = 7
+	s.rings = 4
+	b.mesh = s
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.3, 0.27, 0.24)
+	m.roughness = 0.95
+	b.material_override = m
+	add_child(b)
+	b.global_position = from
+	const SPEED := 15.0
+	const DROP := 0.5
+	var t := from.distance_to(to) / SPEED
+	var dir := (to - from).normalized()
+	dir.y += DROP * t * 0.5
+	bolts.append({"node": b, "dir": dir, "life": 3.0, "dmg": dmg, "speed": SPEED, "drop": DROP, "fx": "dust"})
 
 
 func _tick_bolts(dt: float) -> void:
 	for bd in bolts.duplicate():
 		var b: Node3D = bd.node
 		bd.life -= dt
-		b.global_position += bd.dir * 9.0 * dt
+		bd.dir.y -= bd.drop * dt
+		b.global_position += bd.dir * bd.speed * dt
 		var hit := false
 		if not hero.dead and b.global_position.distance_to(hero.global_position + Vector3(0, 1.0, 0)) < 0.8:
 			hit = hero.take_hit(bd.dmg, b.global_position)
 			if hit or hero.invuln > 0.0:
 				hit = true
 		var gp := b.global_position
-		if hit or bd.life <= 0.0 or clamp_walk(gp, 0.0).distance_to(gp) > 0.5:
-			SliceFx.burst(self, gp, "violet", Vector3.UP, 0.6)
+		if hit or bd.life <= 0.0 or (bd.life < 2.9 and world.solid(gp)):
+			SliceFx.burst(self, gp, bd.fx, Vector3.UP, 0.6)
 			b.queue_free()
 			bolts.erase(bd)
 
@@ -1205,14 +1507,16 @@ func _separate() -> void:
 			var a: SliceActor = all[i]
 			var b: SliceActor = all[j]
 			var dv := b.position - a.position
+			if absf(dv.y) > 1.5:
+				continue
 			dv.y = 0
 			var min_d := a.radius + b.radius
 			var dist := dv.length()
 			if dist < min_d and dist > 0.0001:
 				var push := dv / dist * (min_d - dist)
 				if a == hero:
-					b.position += push * 0.85
-					a.position -= push * 0.15
+					b.nudge(push * 0.85)
+					hero.mover.shove(push * -0.15)
 				else:
-					a.position -= push * 0.5
-					b.position += push * 0.5
+					a.nudge(push * -0.5)
+					b.nudge(push * 0.5)
