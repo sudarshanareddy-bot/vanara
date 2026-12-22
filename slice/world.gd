@@ -15,7 +15,7 @@ const RIM_C := Vector2(0, 58)
 const RIM_HALF := Vector2(46, 84)
 const RIVER_W := 34.0
 const STEEP := 1.2 ## rise per metre above which ground is climbed, not walked
-const LIMB_FLAT := 0.62 ## limbs leaning flatter than this are walked along
+const LIMB_FLAT := 0.42 ## limbs leaning flatter than this are walked along
 const CELL := 4.0
 
 ## Rock tables: x, z, radius, height. Overlapping ones make terraces.
@@ -233,11 +233,12 @@ func floor_at(p: Vector3, up: float, trees := true) -> Dictionary:
 ## Returns {p, n, limb, box}: n is zero when nothing was touched.
 func collide(p: Vector3, radius: float, skip: Limb = null) -> Dictionary:
 	var out := {"p": p, "n": Vector3.ZERO, "limb": null, "box": null}
+	var deepest := 0.0
 	for l: Limb in near_limbs(p):
 		if not l.steep() or l == skip or maxf(l.ra, l.rb) < 0.08:
 			continue
 		var y := p.y + 0.8
-		if y < l.a.y - 0.8 or y > l.b.y + 0.1:
+		if y < l.a.y - (1.2 if l.prev == null else 0.05) or y > l.b.y + 0.05:
 			continue
 		var t := clampf((y - l.a.y) / maxf(l.b.y - l.a.y, 0.01), 0, 1)
 		var c := l.a.lerp(l.b, t)
@@ -247,8 +248,10 @@ func collide(p: Vector3, radius: float, skip: Limb = null) -> Dictionary:
 		if dist < need:
 			var n := v / dist if dist > 0.001 else Vector3(-0.7071, 0, -0.7071)
 			out.p += n * (need - dist)
-			out.n = n
-			out.limb = l
+			if need - dist > deepest:
+				deepest = need - dist
+				out.n = n
+				out.limb = l
 	for b in boxes:
 		if out.p.y > b.y1 - 0.55 or out.p.y + 1.5 < b.y0:
 			continue

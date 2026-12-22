@@ -429,7 +429,7 @@ func _dress() -> void:
 				elif r < 0.9:
 					_mm_add("rock_moss_set_01", pos - Vector3(0, 0.1, 0), 0.4 + size * 0.4, yaw, true)
 			else:
-				if r < 0.05 and _room_for_tree(px, pz):
+				if r < 0.075 and _room_for_tree(px, pz):
 					if size < 0.3:
 						_grow("jacaranda", pos, 12.0 + size * 12.0, yaw)
 					else:
@@ -451,7 +451,7 @@ func _dress() -> void:
 
 ## Trees placed by hand beside the camps, to drop in from: kind, x, z, height.
 const CAMP_TREES := [
-	["island_tree", -8.5, 18.0, 9.0], ["island_tree", 13.0, 26.0, 9.5], ["jacaranda", -14.5, 34.0, 14.0],
+	["island_tree", -8.5, 18.0, 9.0], ["island_tree", 10.5, 34.5, 9.5], ["jacaranda", -14.5, 34.0, 14.0],
 	["island_tree", 15.5, 67.0, 9.5], ["island_tree", -12.0, 71.0, 9.0], ["island_tree", 12.0, 87.0, 10.0],
 	["island_tree", 3.6, 8.0, 8.5], ["jacaranda", 16.5, 51.0, 13.5],
 ]
@@ -478,6 +478,9 @@ var _tree_spots: Array[Vector2] = []
 
 
 func _room_for_tree(x: float, z: float) -> bool:
+	for o in [Vector2(2, 0), Vector2(-2, 0), Vector2(0, 2), Vector2(0, -2)]:
+		if world.grad(x + o.x, z + o.y).length() > 0.9:
+			return false
 	for t in _tree_spots:
 		if absf(t.x - x) < 4.5 and t.distance_to(Vector2(x, z)) < 4.5:
 			return false
@@ -487,10 +490,14 @@ func _room_for_tree(x: float, z: float) -> bool:
 ## A living tree he can climb: the model, and its wood in the solid world.
 func _grow(kind: String, pos: Vector3, tall: float, yaw: float) -> void:
 	_tree_spots.append(Vector2(pos.x, pos.z))
-	var at := pos - Vector3(0, 0.2, 0)
-	_mm_add(kind, at, tall, yaw)
+	_mm_load(kind)
 	var e: Dictionary = _mm[kind][0]
 	var sc: float = tall / e.h
+	# the models are centred on their leaves: stand the trunk on the spot instead
+	var foot: Vector3 = (e.off as Transform3D) * Vector3(WOOD[kind][0][0], 0, WOOD[kind][0][2])
+	var side := Basis(Vector3.UP, yaw) * Vector3(foot.x, 0, foot.z) * sc
+	var at := pos - side - Vector3(0, 0.2, 0)
+	_mm_add(kind, at, tall, yaw)
 	world.add_tree(WOOD[kind], Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * sc), at) * (e.off as Transform3D), sc)
 
 
@@ -513,6 +520,16 @@ func _mm_path(name: String) -> String:
 ## Queues one copy of a model (a random variant if the file holds several),
 ## scaled so it stands `height` metres tall, or by `height` when raw is true.
 func _mm_add(name: String, pos: Vector3, height: float, yaw: float, raw := false) -> void:
+	_mm_load(name)
+	if not name in TREES and randf() > [0.45, 0.7, 1.0][quality]:
+		return
+	var vs: Array = _mm[name]
+	var e: Dictionary = vs[randi() % vs.size()]
+	var sc: float = height if raw else height / e.h
+	e.list.append(Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * sc), pos))
+
+
+func _mm_load(name: String) -> void:
 	if not _mm.has(name):
 		var inst := (load(_mm_path(name)) as PackedScene).instantiate() as Node3D
 		var vars := []
@@ -535,12 +552,6 @@ func _mm_add(name: String, pos: Vector3, height: float, yaw: float, raw := false
 			vars.append({"off": off, "parts": parts, "h": maxf(box.size.y, 0.01), "list": []})
 		inst.free()
 		_mm[name] = vars
-	if not name in TREES and randf() > [0.45, 0.7, 1.0][quality]:
-		return
-	var vs: Array = _mm[name]
-	var e: Dictionary = vs[randi() % vs.size()]
-	var sc: float = height if raw else height / e.h
-	e.list.append(Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * sc), pos))
 
 
 func _rel_xform(root: Node3D, n: Node3D) -> Transform3D:

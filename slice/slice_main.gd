@@ -6,6 +6,7 @@ extends Node
 ##   --old-angada   play with the old stand-in body
 ##   --slice-angada   save shots of the new Angada in the jungle
 ##   --slice-autoplay   play the first fight by itself and save the frames
+##   --slice-moves   film running, climbing, leaping and striking
 ##   --slice-tests   run the slice's automated checks
 ##   --run-tests / --screenshots   old 2D build checks (still kept)
 
@@ -56,6 +57,9 @@ func _ready() -> void:
 		return
 	if "--slice-angada" in args:
 		add_child(load("res://slice/tests/angada_shots.gd").new())
+		return
+	if "--slice-moves" in args:
+		add_child(load("res://slice/tests/move_shots.gd").new())
 		return
 	if "--slice-autoplay" in args:
 		add_child(load("res://slice/tests/autoplay.gd").new())

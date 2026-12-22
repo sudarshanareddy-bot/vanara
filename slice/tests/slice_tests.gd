@@ -1,5 +1,6 @@
 extends Node
-## Automated checks for the dark slice. Plays the level by calling the
+## Automated checks for the slice. Run all of it, or in three parts side by
+## side: -- --slice-tests part=moves1 | part=moves2 | part=story. Plays the level by calling the
 ## same functions the controls use, and checks every stage can be finished.
 
 var fails := 0
@@ -10,11 +11,11 @@ func _ready() -> void:
 	main = get_parent()
 	await get_tree().process_frame
 	var lv: SliceLevel = main.level
-	_check(lv.shape_dist(Vector2(0, 28)) < 0, "arena 1 is walkable")
-	_check(lv.shape_dist(Vector2(30, 28)) > 0, "far side is blocked")
-	var c := lv.clamp_walk(Vector3(40, 0, 28), 0.5)
-	_check(lv.shape_dist(Vector2(c.x, c.z)) <= 0.01, "clamp pulls back inside")
-	_check(lv.clamp_walk(Vector3(-2, 0, 99), 0.5).z < SliceLevel.WARD_Z, "ward blocks the boss path")
+	var only := OS.get_cmdline_user_args()
+	if not "part=story" in only:
+		load("res://slice/tests/move_tests.gd").new().run(self, lv.world)
+	if "part=moves1" in only or "part=moves2" in only:
+		return _done()
 	_check(lv.wildlife.size() >= 2, "wildlife placed")
 	for a in lv.wildlife:
 		_check(lv.corruption_at(a.home.x, a.home.z) < 0.3, "%s lives in healthy jungle" % a.kind)
@@ -23,34 +24,45 @@ func _ready() -> void:
 	var h := lv.hero
 	_check(h.visible and lv.mode == "play", "play starts")
 	await _wildlife(lv)
-	h.position = Vector3(0, 0, 18)
+	await _controls(h)
+	_check(lv.demons.size() == 11 and lv._live_demons() == 0, "camps stand guard from the start")
+	h.position = Vector3(0, 0, 12)
 	await _frames(5)
-	_check(lv.stage == "a1", "arena 1 triggers")
-	await get_tree().create_timer(1.8).timeout
-	_check(lv._live_demons() == 5, "five rakshasas awake (%d)" % lv._live_demons())
+	_check(lv._live_demons() == 0, "guards do not see him from afar")
+	h.position = Vector3(0, 0, 22)
+	await _frames(5)
+	await get_tree().create_timer(1.0).timeout
+	_check(lv._live_demons() == 5, "the whole camp wakes when he is near (%d)" % lv._live_demons())
+	await _up_a_tree(lv)
 	await _clear_group(lv, "a1")
 	await _frames(3)
-	_check(lv.stage == "shrine", "arena 1 clears")
+	_check("a1" in lv.camps_broken, "first camp breaks")
 	h.position = SliceLevel.SHRINE + Vector3(0, 0, 2.5)
 	h.hp = 40
 	await _frames(2)
 	lv.light_shrine()
 	_check(h.hp == h.max_hp and lv.checkpoint.z > 50, "shrine heals and saves")
-	h.position = Vector3(2, 0, 66)
-	await _frames(5)
-	await get_tree().create_timer(1.5).timeout
-	await _clear_group(lv, "a2")
-	await _frames(5)
-	await get_tree().create_timer(1.5).timeout
-	await _clear_group(lv, "a2")
-	await _frames(5)
-	_check(not lv.ward_up and lv.stage == "ward", "ward breaks after spies die (stage %s)" % lv.stage)
+	# skip the second camp and walk straight in on Vikata
 	h.position = Vector3(-3, 0, 98)
 	await _frames(5)
-	_check(lv.stage == "boss" and lv.boss != null, "boss arena triggers")
+	_check(lv.stage == "boss" and lv.boss != null, "boss wakes, second camp skipped")
 	await get_tree().create_timer(1.8).timeout
-	# real combat: swing at the boss until it summons
+	h.position = SliceLevel.BOSS_C + Vector3(30, 0, 0)
+	await _frames(3)
+	_check(Vector2(h.position.x - SliceLevel.BOSS_C.x, h.position.z - SliceLevel.BOSS_C.z).length() <= SliceLevel.RING_R, "the ring of smoke holds him in the fight")
+	# a fall in the fight: the ring drops and Vikata waits again
+	h.invuln = 0.0
+	h.dodge_t = 0.0
+	h.take_hit(9999, h.position + Vector3.FORWARD)
+	lv._respawn()
+	await _frames(3)
+	_check(lv.stage == "roam" and lv.world.ring_r == 0.0, "the ring opens when he falls")
+	h.position = Vector3(-3, 0, 98)
+	await _frames(5)
+	_check(lv.stage == "boss" and is_instance_valid(lv.boss), "and the fight can start again")
+	await get_tree().create_timer(1.8).timeout
 	var b := lv.boss
+	# real combat: swing at the boss until it summons
 	h.position = b.position + Vector3(0, 0, -2.6)
 	h.hp = 9999
 	h.max_hp = 9999
@@ -63,7 +75,7 @@ func _ready() -> void:
 	_check(b.summons_done >= 1, "boss summons its warband")
 	b.take_hit(b.hp + 1, h.global_position)
 	await get_tree().create_timer(2.0, true, false, true).timeout
-	_check(lv.stage == "won", "boss dies and the slice is won")
+	_check(lv.stage == "won" and lv.world.ring_r == 0.0, "boss dies, the ring opens and the slice is won")
 	Engine.time_scale = 1.0
 	# hero death and respawn
 	h.max_hp = 100
@@ -74,8 +86,64 @@ func _ready() -> void:
 	_check(h.dead, "hero can die")
 	lv._respawn()
 	_check(not h.dead and h.hp == h.max_hp, "hero respawns")
+	_done()
+
+
+func _done() -> void:
 	print("SLICE TESTS: %s (%d failed)" % ["PASS" if fails == 0 else "FAIL", fails])
 	get_tree().quit(1 if fails else 0)
+
+
+## The real buttons, through the real hero.
+func _controls(h: SliceHero) -> void:
+	h.position = Vector3(0, 0, 4)
+	await _frames(3)
+	var y := h.position.y
+	var at := h.position
+	Input.action_press("s_jump")
+	var top := 0.0
+	for i in 40:
+		await get_tree().process_frame
+		top = maxf(top, h.position.y - y)
+		if h.mover.grounded() and i > 5:
+			break
+	Input.action_release("s_jump")
+	_check(top > 1.0 and Vector2(h.position.x - at.x, h.position.z - at.z).length() < 0.2, "the jump button jumps up (%.1f m)" % top)
+	await get_tree().create_timer(0.8).timeout
+	at = h.position
+	h.dodge_cd = 0.0
+	await get_tree().process_frame
+	Input.action_press("s_dodge")
+	await get_tree().create_timer(0.6).timeout
+	Input.action_release("s_dodge")
+	_check(h.position.distance_to(at) > 2.5 and absf(h.position.y - at.y) < 0.6, "the dodge button dodges (%.1f m)" % h.position.distance_to(at))
+
+
+## Up a tree the claws cannot reach him, but thrown rocks can.
+func _up_a_tree(lv: SliceLevel) -> void:
+	var h := lv.hero
+	h.max_hp = 1000.0
+	h.hp = 1000.0
+	var best: SliceWorld.Limb = null
+	for k in lv.world.limbs:
+		for l in lv.world.limbs[k]:
+			if l.nexts.is_empty() and l.steep() and l.b.y > 5.0 and (best == null or Vector2(l.b.x, l.b.z - 28).length() < Vector2(best.b.x, best.b.z - 28).length()):
+				best = l
+	h.mover.pos = best.b
+	h.mover._stand()
+	h.position = h.mover.pos
+	await _frames(2)
+	_check(h.mover.floor_kind == "perch", "he can sit at the top of a tree by the camp")
+	var threw := false
+	for i in 80:
+		await get_tree().create_timer(0.1).timeout
+		for b in lv.bolts:
+			threw = threw or b.fx == "dust"
+		if threw:
+			break
+	_check(threw, "grunts throw rocks at him up there")
+	h.max_hp = 100.0
+	h.hp = 100.0
 
 
 func _wildlife(lv: SliceLevel) -> void:
@@ -95,7 +163,7 @@ func _wildlife(lv: SliceLevel) -> void:
 	_run(dog, 40.0)
 	_check(dog.position.distance_to(dog.home) < 5.0, "dhole comes back later (%s)" % dog.state)
 	var kite: SliceWildlife = lv.wildlife.filter(func(a): return a.state == "perched")[0]
-	h.position = kite.home + Vector3(-3, 0, -3)
+	h.position = kite.home + Vector3(-2.5, 0, -2.5)
 	_run(kite, 3.0)
 	_check(kite.state == "circle", "kite takes off (%s)" % kite.state)
 	var low := INF

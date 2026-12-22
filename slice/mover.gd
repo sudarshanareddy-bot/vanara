@@ -141,12 +141,12 @@ func _ground(h: float, want: Vector3, stick: Vector3, busy: bool) -> void:
 		to = pos
 	var hit := world.collide(to, 0.36)
 	to = hit.p
-	if hit.n != Vector3.ZERO and not busy and stick.dot(-hit.n) > 0.55:
+	if hit.n != Vector3.ZERO and not busy and stick.dot(-hit.n) > 0.2:
 		_push_t += h
-		if _push_t > 0.16 and _take_hold(hit, stick):
+		if _push_t > 0.14 and _take_hold(hit, stick):
 			return
 	else:
-		_push_t = 0.0
+		_push_t = maxf(0.0, _push_t - h * 2.0)
 	var f := world.floor_at(to, 0.6)
 	var drop: float = pos.y - f.y
 	if drop > 0.4 + step.length() * 1.6:
@@ -307,6 +307,8 @@ func _air(h: float, stick: Vector3) -> void:
 				pos += out * 0.08
 				pos.y = maxf(pos.y, world.height(pos.x, pos.z))
 			return
+		if vel.y > 0.0:
+			to.y = ground
 	if to.y <= SliceWorld.WATER - 1.0 and world.over_river(to.x, to.z):
 		pos = Vector3(to.x, SliceWorld.WATER - 1.0, to.z)
 		events.append(["splash", -vel.y])
