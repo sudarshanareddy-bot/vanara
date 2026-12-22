@@ -32,6 +32,7 @@ var hud: Node
 var audio: SliceAudio
 var cam: Camera3D
 var demons: Array = []
+var wildlife: Array = []
 var bolts: Array = []
 var orbs: Array = []
 var mode := "title" ## title, play, done
@@ -76,6 +77,7 @@ func _ready() -> void:
 	_build_story_props()
 	_build_shrine()
 	_build_ward()
+	_build_wildlife()
 	cam = Camera3D.new()
 	cam.fov = 40.0
 	cam.near = 0.5
@@ -707,6 +709,26 @@ void fragment() {
 	ward_light.omni_range = 9.0
 	ward_light.position = Vector3(0, 2, -1)
 	ward.add_child(ward_light)
+
+
+## Living jungle: kind, home (x, z), perch height above ground (kites only).
+## Only in the healthy forest; animals stay away from the rakshasa clearings.
+const WILDLIFE := [
+	["dhole", Vector2(3.6, 7.5), 0.0],
+	["dhole", Vector2(2.6, 10.5), 0.0],
+	["dhole", Vector2(11.5, 53.5), 0.0],
+	["dhole", Vector2(7.6, 60.0), 0.0],
+	["kite", Vector2(0.5, 8.5), -1.0],
+	["kite", Vector2(8.0, 50.0), 3.35],
+]
+
+
+func _build_wildlife() -> void:
+	for w in WILDLIFE:
+		var a := SliceWildlife.new()
+		add_child(a)
+		a.setup(self, w[0], w[1], w[2])
+		wildlife.append(a)
 
 
 # ------------------------------------------------------------------ flow

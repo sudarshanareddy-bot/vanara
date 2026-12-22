@@ -42,6 +42,13 @@
       "source": "synthesized for Vanara by tools/make_slice_audio.py",
       "licence": "original, owned by the project",
       "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/wildlife/*.glb",
+      "use": "jungle animals: dholes (fox model) and brahminy kites (eagle model), recoloured in slice/wildlife.gd, with their animations",
+      "source": "Mesh2Motion (app.mesh2motion.org, github.com/Mesh2Motion/mesh2motion-app), merged by tools/build_wildlife.mjs",
+      "licence": "CC0",
+      "commercial_ok": true
     }
   ]
 }

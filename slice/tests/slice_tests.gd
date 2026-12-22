@@ -15,10 +15,14 @@ func _ready() -> void:
 	var c := lv.clamp_walk(Vector3(40, 0, 28), 0.5)
 	_check(lv.shape_dist(Vector2(c.x, c.z)) <= 0.01, "clamp pulls back inside")
 	_check(lv.clamp_walk(Vector3(-2, 0, 99), 0.5).z < SliceLevel.WARD_Z, "ward blocks the boss path")
+	_check(lv.wildlife.size() >= 2, "wildlife placed")
+	for a in lv.wildlife:
+		_check(lv.corruption_at(a.home.x, a.home.z) < 0.3, "%s lives in healthy jungle" % a.kind)
 	main._begin()
 	await _frames(5)
 	var h := lv.hero
 	_check(h.visible and lv.mode == "play", "play starts")
+	await _wildlife(lv)
 	h.position = Vector3(0, 0, 18)
 	await _frames(5)
 	_check(lv.stage == "a1", "arena 1 triggers")
@@ -72,6 +76,46 @@ func _ready() -> void:
 	_check(not h.dead and h.hp == h.max_hp, "hero respawns")
 	print("SLICE TESTS: %s (%d failed)" % ["PASS" if fails == 0 else "FAIL", fails])
 	get_tree().quit(1 if fails else 0)
+
+
+func _wildlife(lv: SliceLevel) -> void:
+	var h := lv.hero
+	for a in lv.wildlife:
+		a.set_process(false)
+	var dog: SliceWildlife = lv.wildlife.filter(func(a): return a.kind == "dhole")[0]
+	h.position = dog.position + Vector3(-7, 0, 0)
+	_run(dog, 0.5)
+	_check(dog.state == "watch", "dhole watches the hero (%s)" % dog.state)
+	h.position = dog.position + Vector3(-3, 0, 0)
+	_run(dog, 0.2)
+	_check(dog.state == "flee", "dhole bolts when he is close (%s)" % dog.state)
+	_run(dog, 4.0)
+	_check(dog.state == "hidden" and dog._hero_dist(dog.position) > 10.0, "dhole reaches the trees (%s)" % dog.state)
+	h.position = dog.home + Vector3(-20, 0, 0)
+	_run(dog, 40.0)
+	_check(dog.position.distance_to(dog.home) < 5.0, "dhole comes back later (%s)" % dog.state)
+	var kite: SliceWildlife = lv.wildlife.filter(func(a): return a.state == "perched")[0]
+	h.position = kite.home + Vector3(-3, 0, -3)
+	_run(kite, 3.0)
+	_check(kite.state == "circle", "kite takes off (%s)" % kite.state)
+	var low := INF
+	var far := 0.0
+	for i in 600:
+		_run(kite, 1.0 / 60.0)
+		low = minf(low, kite.position.y - lv.height_at(kite.position.x, kite.position.z))
+		far = maxf(far, Vector2(kite.position.x - kite.home.x, kite.position.z - kite.home.z).length())
+	_check(low > 1.4 and far < 12.0, "kite stays up and near home (low %.1f, far %.1f)" % [low, far])
+	h.position = kite.home + Vector3(-30, 0, 0)
+	_run(kite, 60.0)
+	_check(kite.state == "perched" and kite.position.distance_to(kite.perch) < 0.05, "kite lands on its perch (%s)" % kite.state)
+	for a in lv.wildlife:
+		a.set_process(true)
+
+
+func _run(a: SliceWildlife, secs: float) -> void:
+	for i in maxi(1, int(secs * 60)):
+		a.anim.advance(1.0 / 60.0)
+		a.tick(1.0 / 60.0)
 
 
 func _clear_group(lv: SliceLevel, g: String) -> void:

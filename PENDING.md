@@ -31,3 +31,9 @@ A plain list of everything not done yet in Vanara. Ticked items are done.
 ## v0.2.0 (18 Dec playtest fixes)
 - Done: main menu, chapter select, options (master/music/effects volume, full screen, screen shake), background music (placeholder, `tools/make_music.py`), no more shaking lines, solid 3D characters (`scripts/art/figure3d.gd`, drop-in `art/models/char_<id>.glb`), weapon bar and switching, sling and bamboo bow, teak shield blocks arrows, levels rebuilt room by room (`tools/gen_levels.py`, `build2`).
 - Still rough: 3D models are built from simple shapes (good for swapping in artist models later); levels other than 15 are generated drafts to polish in the editor.
+
+## v0.6.0 (22 Dec wildlife trial)
+- Done: dholes (red wild dogs) and brahminy kites in the jungle (`slice/wildlife.gd`), from the free Mesh2Motion library. Rebuild the models with `tools/build_wildlife.mjs`; add or move animals in the `WILDLIFE` list in `slice/level.gd`.
+- [ ] Reddy decides if the look and behaviour are right before more animals are added.
+- Fixed: leaves lost their cut-outs in v0.5.1 (dark cards behind every leaf); `tools/restore_leaf_alpha.mjs`.
+- [ ] Animal sounds (kite cry, dhole whistle).

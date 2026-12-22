@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bjh1gu8p8da8n"
-path="res://.godot/imported/pachira_aquatica_01_pachira_aquatica_01_leaves_diff_1k.jpg-88787cd2ebf5c545d753bf477720f62b.ctex"
+uid="uid://b5s51biouk5e5"
+path="res://.godot/imported/eagle_color-palette.png-d7a117bab5bf98e2e49f7c2b8ce364ab.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "e0562bd8264fbfa3f2c52e37150e1b6f"
+"md5": "742d9e9152beb466850f4b5621321275"
 }
 
 [deps]
 
-source_file="res://slice/assets/env/lite/pachira_aquatica_01_pachira_aquatica_01_leaves_diff_1k.jpg"
-dest_files=["res://.godot/imported/pachira_aquatica_01_pachira_aquatica_01_leaves_diff_1k.jpg-88787cd2ebf5c545d753bf477720f62b.ctex"]
+source_file="res://slice/assets/wildlife/eagle_color-palette.png"
+dest_files=["res://.godot/imported/eagle_color-palette.png-d7a117bab5bf98e2e49f7c2b8ce364ab.ctex"]
 
 [params]
 
