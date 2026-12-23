@@ -299,6 +299,12 @@ func _the_mission() -> void:
 		await _put(c.at + Vector3(sin(c.node.rotation.y), 0, cos(c.node.rotation.y)) * 1.2, true)
 		await _press("s_interact", 1.4)
 		t._check(c.free, "a scout is untied (%s, he stands at %s)" % [c.at, h.position])
+		if not m.done:
+			t._check(lv.world.cover_at(lv.checkpoint.x, lv.checkpoint.z) and lv.checkpoint.distance_to(c.at) < 6.0, "he would start again from the leaves nearby (%.1f m)" % lv.checkpoint.distance_to(c.at))
+			lv._respawn()
+			lv._respawn_t = -1.0
+			await _wait(1.5)
+			t._check(h.hidden() and not m.seen, "and lies hidden there, unseen")
 	t._check(m.done and lv.scouts_freed, "all three free: the task is done")
 	await _wait(3.5)
 	t._check(m.captives.all(func(c): return not is_instance_valid(c.who)), "and they are away through the trees")
