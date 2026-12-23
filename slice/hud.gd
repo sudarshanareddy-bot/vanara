@@ -485,7 +485,7 @@ func _draw_stealth() -> void:
 			open = 0.45
 		if hunted:
 			word = "Hunted"
-			col = Color(1.0, 0.2, 0.1)
+			col = Color(1.0, 0.42, 0.3)
 			open = 1.0
 		elif most > 0.05 and not h.hidden():
 			col = Color(1.0, 0.6, 0.1)
