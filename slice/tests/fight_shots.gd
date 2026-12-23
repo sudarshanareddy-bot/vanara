@@ -321,10 +321,11 @@ func _beat() -> void:
 	await _wait(0.8)
 	var drew := step
 	for i in 400:
-		step = 24 # waiting for him: a picture now and then
+		step = maxi(24, drew) # waiting for him: a picture now and then
 		await _frame(Vector3.ZERO)
 		var q := h._silent_prey()
 		if q and not q.drop:
+			print("bough: within reach after %.1f s" % (i / 24.0))
 			break
 	step = drew
 	await _press("s_interact", 2)
