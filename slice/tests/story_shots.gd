@@ -109,7 +109,7 @@ func _gatetalk() -> void:
 
 func _bundle() -> void:
 	for l in lv.story.d.leaves:
-		await _at(Vector3(l.at[0] - 1.0, 0, l.at[1] - 0.8))
+		await _at(Vector3(l.at[0] + 1.3, 0, l.at[1] - 1.1))
 		lv.snap_camera()
 		await _wait(0.6)
 		await _snap("bundle_" + l.card)
