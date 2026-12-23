@@ -23,22 +23,66 @@ const KINDS := {
 	]},
 }
 
+## Scans and models whose blocks were measured by tools/prepare_props.py and
+## stand beside the model as <kind>.blocks.json. age: how much moss has grown.
+const SCANS := {
+	"gopuram_old": {"tint": Color(0.86, 0.84, 0.78), "age": 0.8},
+	"arch": {"tint": Color(0.95, 0.9, 0.82), "age": 0.9, "wall": "rabdentse_ruins_wall/rabdentse_ruins_wall_diff_1k.jpg"},
+	"wall": {"age": 0.6}, "pillar": {"tint": Color(0.85, 0.88, 0.88), "age": 0.7},
+	"elephant_stone": {"age": 0.5}, "nandi": {"age": 0.25}, "hut": {"age": 0.0, "tint": Color(0.8, 0.76, 0.68)},
+}
+
 ## What stands where: kind, x, z, turn, size.
 const PLACES := [
 	["hall", 25.5, 27.0, 0.12, 0.9],
 	["gopuram", 19.0, 60.0, -0.95, 0.95],
+	["gopuram_old", -28.0, 38.5, 0.8, 0.8],
+	["arch", -1.0, 90.0, -0.29, 1.35], # the gate to Vikata's ground
+	["hut", -11.0, -4.0, 1.1, 0.95], ["hut", -13.5, 5.5, 1.9, 0.85], ["hut", 10.5, -6.5, -0.7, 0.9],
+	["nandi", 13.2, 45.6, -0.85, 1.0],
+	["elephant_stone", 16.0, 18.5, 2.2, 1.0], ["elephant_stone", 6.5, 87.5, -2.5, 0.9],
+	["wall", -15.5, 84.5, 0.35, 0.62], ["wall", 14.0, 96.5, 1.2, 0.62],
+	["pillar", -11.5, 66.0, 0.3, 0.9], ["pillar", -14.2, 65.4, 1.8, 0.75], ["pillar", -10.6, 87.0, 0.9, 0.9],
+	["pillar", 11.0, 99.5, 0.2, 0.85], ["pillar", -19.5, 34.0, 0.8, 0.95], ["pillar", -21.0, 44.5, 2.4, 0.95],
 ]
 
 static var _mats := {}
 
 
+static var _feet: Array = []
+static var _blocks := {}
+
+
+static func blocks(kind: String) -> Array:
+	if kind in KINDS:
+		return KINDS[kind].blocks
+	if not _blocks.has(kind):
+		_blocks[kind] = (load(DIR + kind + ".blocks.json") as JSON).data
+	return _blocks[kind]
+
+
 ## The ground is levelled for them before anything is built: [x, z, half width, half depth, turn].
 static func footings() -> Array:
-	var out := []
-	for p in PLACES:
-		var f: Vector2 = KINDS[p[0]].flat * float(p[4])
-		out.append([p[1], p[2], f.x, f.y, p[3]])
-	return out
+	if _feet.is_empty():
+		for p in PLACES:
+			var b: Array = blocks(p[0])[0]
+			var f: Vector2 = KINDS[p[0]].flat if p[0] in KINDS else Vector2(absf(b[0]) + b[2] + 0.5, absf(b[1]) + b[3] + 0.5)
+			_feet.append([p[1], p[2], f.x * p[4], f.y * p[4], p[3]])
+	return _feet
+
+
+## Too near a building for a tree: open ground all round, and more on the side
+## the camera looks from, so the stone is seen and not just its roof.
+static func crowds(x: float, z: float, room := 2.5) -> bool:
+	for f in footings():
+		var here := Vector2(x, z) - Vector2(f[0], f[1])
+		if here.length_squared() > 900.0:
+			continue
+		for k in 3 if f[2] > 3.0 else 1:
+			var q := (here + Vector2(3.5, 3.5) * k).rotated(f[4])
+			if absf(q.x) < f[2] + room and absf(q.y) < f[3] + room:
+				return true
+	return false
 
 
 func build(lv: SliceLevel) -> void:
@@ -56,8 +100,8 @@ func _raise(lv: SliceLevel, kind: String, at: Vector2, turn: float, size: float)
 	for m: MeshInstance3D in SliceActor._all(n, "MeshInstance3D", []):
 		m.visibility_range_end = 110.0
 		for i in m.mesh.get_surface_count():
-			m.set_surface_override_material(i, _stone(lv, m.mesh.surface_get_material(i), KINDS[kind]))
-	for b in KINDS[kind].blocks:
+			m.set_surface_override_material(i, _stone(lv, m.mesh.surface_get_material(i), KINDS.get(kind, SCANS.get(kind, {}))))
+	for b in blocks(kind):
 		var c := at + Vector2(b[0], b[1]).rotated(-turn) * size
 		lv.world.add_box(c, Vector2(b[2], b[3]) * size, turn, y + b[4] * size, y + b[5] * size)
 
@@ -67,7 +111,7 @@ func _stone(lv: SliceLevel, src: BaseMaterial3D, spec: Dictionary) -> ShaderMate
 		return _mats[src]
 	var m := ShaderMaterial.new()
 	m.shader = load("res://slice/temple.gdshader")
-	m.set_shader_parameter("albedo_tex", src.albedo_texture)
+	m.set_shader_parameter("albedo_tex", lv._tex(spec.wall) if "wall" in spec else src.albedo_texture)
 	if src.normal_texture:
 		m.set_shader_parameter("normal_tex", src.normal_texture)
 	m.set_shader_parameter("moss", lv._tex("mossy_rock/mossy_rock_diff_1k.jpg"))

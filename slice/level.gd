@@ -411,7 +411,9 @@ func _dress() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 2026
 	seed(2026) # plant variants, so the same trees stand in the same places
-	var ground := ["fern_02", "calathea_orbifolia_01", "anthurium_botany_01", "flower_gazania", "shrub_sorrel_01", "fern_02", "shrub_03"]
+	var patch := FastNoiseLite.new() # what grows together: ferns here, broad leaves there
+	patch.seed = 9
+	patch.frequency = 0.045
 	for t in CAMP_TREES:
 		_grow(t[0], Vector3(t[1], height_at(t[1], t[2]), t[2]), t[3], rng.randf() * TAU)
 	var z := -62.0
@@ -425,6 +427,8 @@ func _dress() -> void:
 			var size := rng.randf()
 			x += 1.5
 			var e := world.rim(px, pz)
+			if e > 4.5 and e < 13.0 and r < 0.1:
+				_mm_add("k_lotus", Vector3(px, SliceWorld.WATER + 0.03, pz), 0.9 + size * 0.7, yaw, true)
 			if e > -1.5 and e < SliceWorld.RIVER_W + 7.0:
 				continue
 			var y := height_at(px, pz)
@@ -432,41 +436,46 @@ func _dress() -> void:
 			if e > 0.0:
 				# the far bank: only its tree line is ever seen
 				if r < 0.05 and e < SliceWorld.RIVER_W + 20.0:
-					_mm_add("island_tree" if size < 0.7 else "jacaranda", pos - Vector3(0, 0.3, 0), 9.0 + size * 5.0, yaw)
+					_mm_add(["k_palm", "island_tree", "k_banyan"][int(size * 2.99)], pos - Vector3(0, 0.3, 0), 9.0 + size * 5.0, yaw)
 				continue
 			var steep := world.grad(px, pz).length()
 			if steep > 0.9 or _in_ruin(px, pz):
 				continue
 			var d := shape_dist(Vector2(px, pz))
 			var cor := corruption_at(px, pz)
+			var wet := patch.get_noise_2d(px, pz) * 1.6 # -1 dry and flowery, 1 deep green
 			if d < -0.5:
-				# a few grass tufts and flowers on the trail edges, none in fights
-				if cor < 0.3 and d > -1.6 and r < 0.18:
-					_mm_add(["flower_gazania", "shrub_sorrel_01", "shrub_03"][rng.randi() % 3], pos, 0.2 + size * 0.15, yaw)
+				# a few flowers on the trail edges, none in fights
+				if cor < 0.3 and d > -1.6 and r < 0.12:
+					_mm_add(["flower_gazania", "shrub_sorrel_01"][rng.randi() % 2], pos, 0.2 + size * 0.15, yaw)
 			elif cor > 0.45:
 				if d > 0.3 and d < 3.0 and r < 0.3:
 					_mm_add(["root_cluster_01", "tree_stump_01", "dead_tree_trunk"][rng.randi() % 3], pos, 0.5 + size * 0.7, yaw, true)
 				elif d >= 2.5 and r < 0.06:
 					_dead_tree(Vector3(px, y - 0.2, pz), 0.9 + size * 0.6, rng.randi(), rng.randf() < 0.12)
 			elif d < 2.5:
-				if r < 0.55:
-					_mm_add(ground[rng.randi() % ground.size()], pos, 0.5 + size * 0.5, yaw)
-				elif r < 0.8:
-					_mm_add(["flower_gazania", "shrub_sorrel_01", "shrub_03"][rng.randi() % 3], pos, 0.25 + size * 0.2, yaw)
-				elif r < 0.9:
+				if r < 0.42:
+					_mm_add(_low_plant(wet, rng), pos, 0.45 + size * 0.45, yaw)
+				elif r < 0.52 and wet < 0.2:
+					_mm_add("k_ixora", pos, 0.7 + size * 0.4, yaw)
+				elif r < 0.7:
+					_mm_add(["flower_gazania", "shrub_sorrel_01"][rng.randi() % 2], pos, 0.25 + size * 0.2, yaw)
+				elif r < 0.78:
 					_mm_add("rock_moss_set_01", pos - Vector3(0, 0.1, 0), 0.4 + size * 0.4, yaw, true)
 			else:
-				if r < 0.075 and _room_for_tree(px, pz):
-					if size < 0.3:
-						_grow("jacaranda", pos, 12.0 + size * 12.0, yaw)
-					else:
-						_grow("island_tree", pos, 6.0 + size * 4.5, yaw)
-				elif r < 0.11:
-					_mm_add(["pachira_aquatica_01", "calathea_orbifolia_01", "shrub_04"][rng.randi() % 3], pos, 1.4 + size * 1.2, yaw)
-				elif r < 0.62:
-					_mm_add(ground[rng.randi() % ground.size()], pos, 0.6 + size * 0.7, yaw)
-				elif r <= 0.85:
-					_mm_add(["flower_gazania", "shrub_sorrel_01", "shrub_03"][rng.randi() % 3], pos, 0.3 + size * 0.2, yaw)
+				var t := _tree_for(pz, e, size, rng) if r < 0.09 else []
+				if not t.is_empty() and d > t[2] * 0.45 and _room_for_tree(px, pz, t[2]):
+					_grow(t[0], pos, t[1], yaw, t[2])
+				elif r < 0.17:
+					_mm_add(_tall_plant(wet, rng), pos, 1.3 + size * 1.1, yaw)
+				elif r < 0.2:
+					_mm_add(["k_banana", "k_banana2"][rng.randi() % 2], pos, 2.4 + size * 1.3, yaw)
+				elif r < 0.58:
+					_mm_add(_low_plant(wet, rng), pos, 0.5 + size * 0.7, yaw)
+				elif r < 0.64 and wet < 0.1:
+					_mm_add("k_ixora", pos, 0.8 + size * 0.5, yaw)
+				elif r <= 0.8:
+					_mm_add(["flower_gazania", "shrub_sorrel_01"][rng.randi() % 2], pos, 0.3 + size * 0.2, yaw)
 		z += 1.5
 	# fires the rakshasas set at the edge of each clearing
 	for p in [Vector3(10, 0, 21), Vector3(-10, 0, 35), Vector3(12, 0, 80), Vector3(-9, 0, 70), Vector3(-15, 0, 104), Vector3(8, 0, 112)]:
@@ -476,11 +485,65 @@ func _dress() -> void:
 	randomize()
 
 
+func _low_plant(wet: float, rng: RandomNumberGenerator) -> String:
+	if wet > 0.15:
+		return ["k_fern1", "k_fern2", "k_fern3", "k_fern4", "k_fern5", "k_fern2"][rng.randi() % 6]
+	return ["k_bush", "calathea_orbifolia_01", "anthurium_botany_01", "k_bush", "k_fern2"][rng.randi() % 5]
+
+
+func _tall_plant(wet: float, rng: RandomNumberGenerator) -> String:
+	if wet > -0.1:
+		return ["k_monstera1", "k_monstera2", "k_monstera3"][rng.randi() % 3]
+	return ["pachira_aquatica_01", "shrub_04", "k_ixora"][rng.randi() % 3]
+
+
+## Which tree grows here, how tall, and how much room it wants. Each stretch of
+## the way has its own: mango at the start, banyans round the first camp and
+## the hall, peepal by the shrine, bamboo by the second camp, dark old banyans
+## near Vikata, coconut and arecanut palms along the river.
+func _tree_for(z: float, rim: float, size: float, rng: RandomNumberGenerator) -> Array:
+	var k := rng.randf()
+	if rim > -9.0:
+		return ["k_palm", 8.0 + size * 4.0, 5.0] if k < 0.6 else ["k_arecanut%d" % (1 + rng.randi() % 3), 6.0 + size * 3.0, 3.0]
+	var grove: Array
+	if z < 22.0:
+		grove = [["k_mango", 0.5], ["k_arecanut1", 0.65], ["k_peepal", 0.75], ["island_tree", 1.0]]
+	elif z < 46.0:
+		grove = [["k_banyan", 0.3], ["k_banyan_old", 0.45], ["k_mango", 0.65], ["island_tree", 0.85], ["k_arecanut2", 1.0]]
+	elif z < 64.0:
+		grove = [["k_peepal", 0.35], ["k_bamboo", 0.6], ["island_tree", 0.8], ["k_mango", 1.0]]
+	elif z < 94.0:
+		grove = [["k_bamboo", 0.6], ["k_arecanut3", 0.75], ["k_banyan", 0.85], ["island_tree", 1.0]]
+	else:
+		grove = [["k_banyan_old", 0.4], ["k_banyan", 0.6], ["k_bamboo", 0.8], ["island_tree", 1.0]]
+	for g in grove:
+		if k <= g[1]:
+			var t: Array = {
+				"k_mango": [7.0, 3.0, 6.5], "k_peepal": [9.5, 3.0, 9.0], "k_banyan": [11.0, 4.0, 11.0], "k_banyan_old": [13.0, 5.0, 10.0],
+				"k_bamboo": [6.5, 3.5, 2.4], "island_tree": [6.0, 4.0, 4.5],
+			}.get(g[0], [6.0, 3.0, 3.0])
+			return [g[0], t[0] + size * t[1], t[2]]
+	return []
+
+
+static var _woods := {}
+
+
+## The climbable limbs of a tree: measured by hand (WOOD), or by
+## tools/prepare_plants.py, which leaves them beside the model.
+static func _wood(kind: String) -> Array:
+	if kind in WOOD:
+		return WOOD[kind]
+	if not _woods.has(kind):
+		_woods[kind] = (load(ENV + "kish/" + kind + ".wood.json") as JSON).data
+	return _woods[kind]
+
+
 ## Trees placed by hand beside the camps, to drop in from: kind, x, z, height.
 const CAMP_TREES := [
-	["island_tree", -8.5, 18.0, 9.0], ["island_tree", 10.5, 34.5, 9.5], ["jacaranda", -14.5, 34.0, 14.0],
+	["island_tree", -8.5, 18.0, 9.0], ["island_tree", 10.5, 34.5, 9.5], ["k_banyan", -15.5, 34.0, 13.0],
 	["island_tree", 15.5, 67.0, 9.5], ["island_tree", -12.0, 71.0, 9.0], ["island_tree", 12.0, 87.0, 10.0],
-	["island_tree", 3.6, 8.0, 8.5], ["jacaranda", 16.5, 51.0, 13.5],
+	["k_mango", 5.6, 8.0, 8.0], ["k_peepal", 18.0, 50.0, 10.5], ["k_mango", -6.0, 3.0, 7.5],
 ]
 
 ## The solid wood of each tree model, measured from its mesh: x, y, z, radius,
@@ -501,31 +564,35 @@ const WOOD := {
 	],
 }
 
-var _tree_spots: Array[Vector2] = []
+var _tree_spots: Array[Vector3] = [] ## x, z and the room each tree wants
 
 
-func _room_for_tree(x: float, z: float) -> bool:
+func _room_for_tree(x: float, z: float, gap := 4.5) -> bool:
 	for o in [Vector2(2, 0), Vector2(-2, 0), Vector2(0, 2), Vector2(0, -2)]:
 		if world.grad(x + o.x, z + o.y).length() > 0.9:
 			return false
+	if SliceBuildings.crowds(x, z, gap * 0.5):
+		return false
 	for t in _tree_spots:
-		if absf(t.x - x) < 4.5 and t.distance_to(Vector2(x, z)) < 4.5:
+		var room := maxf(gap, t.z) if minf(gap, t.z) > 4.0 else maxf(minf(gap, t.z), maxf(gap, t.z) * 0.45)
+		if absf(t.x - x) < room and Vector2(t.x, t.y).distance_to(Vector2(x, z)) < room:
 			return false
 	return true
 
 
 ## A living tree he can climb: the model, and its wood in the solid world.
-func _grow(kind: String, pos: Vector3, tall: float, yaw: float) -> void:
-	_tree_spots.append(Vector2(pos.x, pos.z))
+func _grow(kind: String, pos: Vector3, tall: float, yaw: float, room := 4.5) -> void:
+	_tree_spots.append(Vector3(pos.x, pos.z, room))
 	_mm_load(kind)
 	var e: Dictionary = _mm[kind][0]
 	var sc: float = tall / e.h
 	# the models are centred on their leaves: stand the trunk on the spot instead
-	var foot: Vector3 = (e.off as Transform3D) * Vector3(WOOD[kind][0][0], 0, WOOD[kind][0][2])
+	var wood := _wood(kind)
+	var foot: Vector3 = (e.off as Transform3D) * Vector3(wood[0][0], 0, wood[0][2])
 	var side := Basis(Vector3.UP, yaw) * Vector3(foot.x, 0, foot.z) * sc
 	var at := pos - side - Vector3(0, 0.2, 0)
 	_mm_add(kind, at, tall, yaw)
-	world.add_tree(WOOD[kind], Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * sc), at) * (e.off as Transform3D), sc)
+	world.add_tree(wood, Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * sc), at) * (e.off as Transform3D), sc)
 
 
 var _mm := {}
@@ -533,12 +600,17 @@ var _mm := {}
 
 const LITE := ["jacaranda", "island_tree", "pachira_aquatica_01", "anthurium_botany_01", "calathea_orbifolia_01",
 	"shrub_04", "fern_02", "shrub_03", "flower_gazania", "shrub_sorrel_01"]
-const TREES := ["jacaranda", "island_tree"]
+const TREES := ["jacaranda", "island_tree", "k_banyan", "k_banyan_old", "k_peepal", "k_mango", "k_palm", "k_bamboo",
+	"k_arecanut1", "k_arecanut2", "k_arecanut3"]
+## Leaves of scans that were shot in poor light, brought back to life.
+const TINTS := {"k_mango": Color(1.9, 2.0, 1.3), "k_banyan_old": Color(1.5, 1.6, 1.2), "k_lotus": Color(1.5, 1.5, 1.5)}
 ## 0 low, 1 medium, 2 high. Set by the menu before the level is built.
 static var quality := 1
 
 
 func _mm_path(name: String) -> String:
+	if name.begins_with("k_"):
+		return ENV + "kish/" + name + ".glb"
 	if name in LITE:
 		return ENV + "lite/" + name + ".glb"
 	return ENV + name + "/" + name + ".gltf"
@@ -563,7 +635,7 @@ func _mm_load(name: String) -> void:
 		var meshes := SliceActor._all(inst, "MeshInstance3D", [])
 		# Poly Haven packs lay several variants side by side: one variant per mesh,
 		# except trees and pachira, whose meshes form one plant.
-		var whole := name in ["jacaranda", "island_tree", "pachira_aquatica_01"] or meshes.size() == 1
+		var whole := name.begins_with("k_") or name in ["jacaranda", "island_tree", "pachira_aquatica_01"] or meshes.size() == 1
 		var groups := [meshes] if whole else meshes.map(func(m): return [m])
 		for g in groups:
 			var box := AABB()
@@ -590,12 +662,12 @@ func _rel_xform(root: Node3D, n: Node3D) -> Transform3D:
 	return xf
 
 
-const TALL := ["pachira_aquatica_01", "shrub_04", "calathea_orbifolia_01"]
+const TALL := ["pachira_aquatica_01", "shrub_04", "calathea_orbifolia_01", "k_monstera1", "k_monstera2", "k_monstera3", "k_banana", "k_banana2"]
 var _clear := {}
 
 
 ## The same plant, drawn so that it opens up in front of Angada.
-func _see_through(mesh: Mesh) -> Mesh:
+func _see_through(mesh: Mesh, name: String) -> Mesh:
 	if _clear.has(mesh):
 		return _clear[mesh]
 	var out: Mesh = mesh.duplicate()
@@ -608,9 +680,11 @@ func _see_through(mesh: Mesh) -> Mesh:
 		sm.set_shader_parameter("albedo_tex", m.albedo_texture)
 		sm.set_shader_parameter("normal_tex", m.normal_texture)
 		sm.set_shader_parameter("orm_tex", m.roughness_texture)
-		var leafy := m.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED
+		var leafy := m.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED or m.resource_name.ends_with("_leaf")
+		var ours := name.begins_with("k_")
 		# the scans were shot in a dry season: leaves get their monsoon green back
-		sm.set_shader_parameter("tint", m.albedo_color * (Color(0.66, 0.9, 0.42) if leafy else Color.WHITE))
+		sm.set_shader_parameter("tint", m.albedo_color * (TINTS.get(name, Color.WHITE) if ours else Color(0.66, 0.9, 0.42) if leafy else Color.WHITE))
+		sm.set_shader_parameter("see_through", 1.0 if name in TREES or name in TALL else 0.0)
 		sm.set_shader_parameter("cut", maxf(m.alpha_scissor_threshold, 0.3) if leafy else 0.0)
 		out.surface_set_material(i, sm)
 	_clear[mesh] = out
@@ -636,7 +710,7 @@ func _mm_build() -> void:
 				for part in e.parts:
 					var mm := MultiMesh.new()
 					mm.transform_format = MultiMesh.TRANSFORM_3D
-					mm.mesh = _see_through(part[0]) if tree or name in TALL else part[0]
+					mm.mesh = _see_through(part[0], name) if tree or name in TALL or name.begins_with("k_") else part[0]
 					mm.instance_count = list.size()
 					for i in list.size():
 						mm.set_instance_transform(i, list[i] * part[1])
@@ -664,7 +738,7 @@ func _dead_tree(pos: Vector3, s: float, seed_v: int, burning: bool) -> void:
 	mi.scale = Vector3.ONE * s
 	add_child(mi)
 	world.add_tree(_dead_wood[absi(seed_v) % 7], mi.transform, s)
-	_tree_spots.append(Vector2(pos.x, pos.z))
+	_tree_spots.append(Vector3(pos.x, pos.z, 4.5))
 	if burning:
 		var f := SliceFx.fire(1.1)
 		f.position = pos + Vector3(0, 2.6 * s, 0)
@@ -833,10 +907,6 @@ const RUINS := [
 	{"at": Vector2(-17, 74), "turn": 0.15, "stones": [ # broken wall above the second camp
 		[0, -5, 0.6, 2.4, 0, -2, 4.4], [0, -0.6, 0.6, 2.0, 0, -2, 3.1], [0, 3.2, 0.6, 1.8, 0, -2, 4.9], [0.1, 6.2, 0.6, 1.2, 0, -2, 1.9],
 		[-3.4, -5.6, 2.8, 0.55, 0, -2, 3.4], [2.3, 1.4, 0.7, 0.5, 0.5, -1, 0.8],
-	]},
-	{"at": Vector2(13, 98), "turn": 0.5, "stones": [ # gateway on the way to Vikata
-		[-2.6, 0, 0.9, 0.9, 0, -2, 5.2], [2.6, 0, 0.9, 0.9, 0, -2, 5.2], [0, 0, 3.9, 0.8, 0, 5.2, 6.1], [0, 0, 2.2, 0.7, 0, 6.1, 6.9],
-		[6.2, 0.6, 2.0, 0.6, 0.1, -2, 2.2],
 	]},
 ]
 

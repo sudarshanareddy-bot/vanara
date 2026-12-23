@@ -14,6 +14,9 @@ void vertex() {
 	vec3 root = MODEL_MATRIX[3].xyz;
 	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	up = UV.y;
+	// close to the camera (cliff tops) blades sink away instead of looming
+	float loom = smoothstep(4.0, 9.0, distance(root, INV_VIEW_MATRIX[3].xyz));
+	w = root + (w - root) * mix(0.15, 1.0, loom);
 	float tall = w.y - root.y;
 	// wind: long slow gusts over the meadow, a quick flutter at the tips
 	float gust = texture(mask, root.xz * 0.018 + vec2(TIME * 0.022, TIME * 0.013)).r - 0.35;
