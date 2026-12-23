@@ -224,6 +224,37 @@ func toast(t: String) -> void:
 	_toast_tw.tween_property(_toast, "modulate:a", 0.0, 0.6)
 
 
+## A small flame in the corner: the journey is saved.
+func saved() -> void:
+	if _saved == null:
+		_saved = Control.new()
+		_saved.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		SliceUi.pin(_saved, Control.PRESET_TOP_RIGHT, Vector2(-190, 40), Vector2(160, 40))
+		_saved.draw.connect(func():
+			var bob := sin(Time.get_ticks_msec() * 0.011) * 1.2
+			var c := Vector2(22, 26)
+			for f in [[9.0, 25.0, Color(1.0, 0.45, 0.08)], [5.0, 15.0, Color(1.0, 0.85, 0.4)]]:
+				var pts := PackedVector2Array()
+				for i in 17: # a drop with its point up
+					var a := TAU * i / 16.0
+					pts.append(c + Vector2(sin(a) * f[0] * (0.5 - 0.5 * cos(a)) ** 0.7 + bob * maxf(cos(a), 0.0), 2.0 - f[1] * 0.42 * (cos(a) + 1.0)))
+				_saved.draw_colored_polygon(pts, f[2])
+			_saved.draw_colored_polygon(PackedVector2Array([c + Vector2(-15, 1), c + Vector2(15, 1), c + Vector2(8, 10), c + Vector2(-8, 10)]), SliceUi.GOLD)
+			SliceUi.draw_line(_saved, Vector2(50, 24), "Saved", font_body, 23, SliceUi.IVORY, 6))
+		root.add_child(_saved)
+	if _saved_tw:
+		_saved_tw.kill()
+	_saved.modulate.a = 0.0
+	_saved_tw = create_tween()
+	_saved_tw.tween_property(_saved, "modulate:a", 1.0, 0.25)
+	_saved_tw.tween_method(func(_v): _saved.queue_redraw(), 0.0, 1.0, 1.6)
+	_saved_tw.tween_property(_saved, "modulate:a", 0.0, 0.7)
+
+
+var _saved: Control
+var _saved_tw: Tween
+
+
 func story(kicker: String, title: String, body: String, hold_for := 3.0) -> void:
 	story_kicker.text = kicker.capitalize() if kicker == kicker.to_upper() else kicker
 	story_title.text = title.capitalize() if title == title.to_upper() else title

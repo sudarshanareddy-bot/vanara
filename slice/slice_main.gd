@@ -37,6 +37,11 @@ func _ready() -> void:
 	if not _testing:
 		_load_settings()
 	setup_input()
+	if _testing: # checks never touch the player's own journey
+		SliceSave.dir = "user://test_saves/"
+		if not "keep" in args:
+			SliceSave.wipe()
+	SliceSave.open()
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	SliceHero.new_look = not "--old-angada" in args
 	SliceRakshasa.old = "--old-enemies" in args
@@ -114,6 +119,8 @@ func _input(ev: InputEvent) -> void:
 
 
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and level and level.progress:
+		level.progress.save()
 	# he switches to another window in the middle of a fight
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and level and level.mode == "play" and not paused and not _testing:
 		toggle_pause()
@@ -127,6 +134,9 @@ func show_title() -> void:
 	hud.set_play_visible(false)
 	menu.title()
 	_pointer()
+	if SliceSave.trouble != "":
+		menu.say(SliceSave.trouble)
+		SliceSave.trouble = ""
 
 
 ## From a menu. Waits until the button that chose it is no longer "just pressed".
@@ -151,6 +161,7 @@ func toggle_pause(to_moves := false) -> void:
 	paused = not paused
 	if paused:
 		get_tree().paused = true
+		level.progress.save()
 		Engine.time_scale = 1.0 # a blow may have slowed time; the level sets it again
 		if to_moves:
 			menu.moves(toggle_pause)
@@ -173,6 +184,7 @@ func last_light() -> void:
 
 
 func leave() -> void:
+	level.progress.save()
 	get_tree().paused = false
 	Engine.time_scale = 1.0
 	get_tree().reload_current_scene()

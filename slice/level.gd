@@ -58,7 +58,14 @@ var bolts: Array = []
 var orbs: Array = []
 var mode := "title" ## title, play, done
 var stage := "roam" ## roam, boss, won
-var checkpoint := START
+var checkpoint := START: ## where he wakes after a fall; a new one is saved
+	set(v):
+		if not v.is_equal_approx(checkpoint):
+			checkpoint = v
+			if progress:
+				progress.want()
+var progress: SliceProgress
+var lamps: Array[SliceLamp] = []
 var shrine_lit := false
 var world: SliceWorld
 var camps_broken: Array = []
@@ -95,6 +102,7 @@ var _won_t := -1.0
 
 
 func _ready() -> void:
+	progress = SliceProgress.new(self)
 	world = SliceWorld.new(shape_dist)
 	if not _globals_made:
 		_globals_made = true
@@ -119,6 +127,11 @@ func _ready() -> void:
 	meadow.build(self, ground_mask)
 	_build_story_props()
 	_build_shrine()
+	for line in SliceLamp.PROLOGUE:
+		var l := SliceLamp.new()
+		add_child(l)
+		l.setup(self, line)
+		lamps.append(l)
 	_plant_palms()
 	_build_water()
 	for m in missions:
@@ -1367,9 +1380,11 @@ func _title_scene(dt: float) -> void:
 	cam.look_at(Vector3(-8.0, 3.0 + height_at(6.0, 6.0), -2.0))
 
 
-## Where he may start: "start", "watchers", "shrine" or "vikata" (menu Journey).
+## Where he may start: "start", "watchers", "shrine" or "vikata" (menu Journey),
+## or "continue", the saved journey.
 func start_play(place := "start") -> void:
 	mode = "play"
+	progress.clear()
 	cam.fov = 40.0
 	hero.input_enabled = true
 	hero.visible = true
@@ -1393,9 +1408,16 @@ func start_play(place := "start") -> void:
 			light_shrine()
 			hero.position = checkpoint
 		"vikata":
-			checkpoint = Vector3(-2, 0, 92)
+			progress.lamp("smoke").kindle(true)
+			checkpoint = progress.lamp("smoke").at
 			hero.position = checkpoint
 			hero.bhakti = hero.max_bhakti
+	if place == "continue":
+		progress.go_on()
+		hud.story("The journey goes on", progress.where(), "", 2.5)
+		snap_camera()
+		return
+	progress.begin(place)
 	if place != "watchers": # that place tells its own story
 		hud.story("PROLOGUE", "The Burned Grove", "Southern forest of Kishkindha. Shuka, Ravana's spy, has led rakshasas into the sacred grove.")
 	snap_camera()
@@ -1429,6 +1451,7 @@ func _process(dt: float) -> void:
 	_tick_palms(dt)
 	_tick_orbs(dt)
 	_tick_stage(dt)
+	progress.tick(dt)
 	view.tick(dt)
 	_tick_camera(dt)
 	if _respawn_t >= 0.0:
@@ -1597,16 +1620,11 @@ func _tick_stage(dt: float) -> void:
 	var busy := false
 	for m in missions:
 		busy = m.tick(dt) or busy
-	if not shrine_lit and stage != "won":
-		if hp.distance_to(SHRINE) < 4.2:
-			hud.prompt("[s_interact]  Light the diya")
-			tip = ""
-			if Input.is_action_just_pressed("s_interact"):
-				light_shrine()
-		else:
-			hud.prompt("")
-	else:
-		hud.prompt("")
+	if stage == "roam" and tip == "":
+		for l in lamps:
+			if l.reach(hp):
+				l.offer(hero)
+	hud.prompt("")
 	if tip != "":
 		hud.prompt(tip)
 	for g in CAMPS:
@@ -1614,12 +1632,11 @@ func _tick_stage(dt: float) -> void:
 			continue
 		var n := _group_left(g)
 		if g == "a2" and not _reinforced and n <= 3:
-			_reinforced = true
-			for p in [Vector3(-9, 0, 68), Vector3(11, 0, 76), Vector3(0, 0, 63)]:
-				_spawn("grunt", p, g)
+			reinforce()
 			hud.toast("More rakshasas claw out of the ash")
 		elif n == 0:
 			camps_broken.append(g)
+			progress.want()
 			hud.toast("Camp broken. Vikata will have fewer fighters to call")
 	match stage:
 		"roam":
@@ -1631,6 +1648,15 @@ func _tick_stage(dt: float) -> void:
 			if boss and is_instance_valid(boss) and not boss.dead:
 				hud.objective("Bring down Vikata")
 				hud.boss_bar(boss.title, boss.hp / boss.max_hp, boss.enraged)
+
+
+## Three more for the second camp; on a journey that goes on they stand ready.
+func reinforce(wake_now := true) -> void:
+	_reinforced = true
+	for p in [Vector3(-9, 0, 68), Vector3(11, 0, 76), Vector3(0, 0, 63)]:
+		var d := _spawn("grunt", p, "a2", wake_now)
+		if not wake_now:
+			d.stand_guard()
 
 
 func _spawn(kind: String, p: Vector3, g: String, wake_now := true) -> SliceDemon:
@@ -1645,6 +1671,9 @@ func _spawn(kind: String, p: Vector3, g: String, wake_now := true) -> SliceDemon
 	d.facing = atan2(to_hero.x, to_hero.z)
 	d.setup(self, kind)
 	d.group = g
+	if g != "boss":
+		d.set_meta("post", "%s@%.1f,%.1f" % [g, p.x, p.z]) # how a save knows him
+		progress.placed[d.get_meta("post")] = true
 	demons.append(d)
 	d.visible = false
 	if wake_now:
@@ -1655,24 +1684,7 @@ func _spawn(kind: String, p: Vector3, g: String, wake_now := true) -> SliceDemon
 
 
 func light_shrine() -> void:
-	shrine_lit = true
-	checkpoint = SHRINE + Vector3(0, 0, 3.5)
-	hud.prompt("")
-	var f := SliceFx.fire(0.35)
-	var l := f.get_child(f.get_child_count() - 1) as FlickerLight
-	if l:
-		l.light_color = Color(1.0, 0.72, 0.35)
-		l.base_energy = 4.5
-		l.omni_range = 12.0
-		l.shadow_enabled = true
-	shrine_flame.add_child(f)
-	SliceFx.burst(self, SHRINE + Vector3(0, 0.5, 0), "gold", Vector3.UP, 1.6)
-	audio.play("ignite", -4.0)
-	audio.play("bell", -2.0, 0.0)
-	hero.bhakti = hero.max_bhakti
-	hero.hp = hero.max_hp
-	hero.salves = hero.max_salves
-	hud.toast("Bhakti restored. Salves refilled. The diya will guide you back.")
+	progress.lamp("shrine").kindle()
 
 
 ## Vikata breathes a wall of smoke round the fight: the one place Angada
@@ -1740,7 +1752,7 @@ func _drop_ring() -> void:
 func _start_boss() -> void:
 	stage = "boss"
 	boss_started = true
-	checkpoint = Vector3(-2, 0, 92)
+	checkpoint = progress.lamp("smoke").at
 	_raise_ring()
 	hud.toast("A ring of smoke closes round you")
 	boss = _spawn("brute", BOSS_C + Vector3(0, 0, 4), "boss", false)
@@ -1761,6 +1773,7 @@ func boss_summon(b: SliceDemon) -> void:
 
 
 func _on_boss_dead() -> void:
+	progress.won()
 	stage = "won"
 	_drop_ring()
 	hud.objective("")

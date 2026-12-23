@@ -4,11 +4,11 @@ extends CanvasLayer
 ## the page after the last fight. main (slice_main.gd) keeps the settings and
 ## starts or stops the game; this only shows pages and asks it to.
 
-const PLACES := [ ## where one can start in the level that exists: [where, name, what]
-	["start", "From the beginning", "The edge of the grove, and the first rakshasa camp"],
-	["watchers", "The Eight Watchers", "A quiet mission: free three captive scouts unseen"],
-	["shrine", "The diya shrine", "Halfway: the lamp is lit, the second camp is ahead"],
-	["vikata", "Vikata's ring", "The Smoke Captain waits"],
+const PLACES := [ ## where one can start in the level that exists: [where, name, what, its lamp]
+	["start", "From the beginning", "The edge of the grove, and the first rakshasa camp", ""],
+	["watchers", "The Eight Watchers", "A quiet mission: free three captive scouts unseen", ""],
+	["shrine", "The Old Diya Shrine", "Halfway: the lamp is lit, the second camp is ahead", "shrine"],
+	["vikata", "Vikata's ring", "The Smoke Captain waits", "smoke"],
 ]
 const CHAPTERS := [
 	["Prologue", "The Burned Grove", "Shuka, Ravana's spy, has led rakshasas into the sacred grove. Angada, son of Vali, goes to meet them.", 0],
@@ -49,7 +49,7 @@ const MOVES := [
 	]],
 	["Healing", [
 		["[s_heal]", "Neem salve gives petals back"],
-		["[s_interact]", "Light a diya: heals you, and saves your place"],
+		["[s_interact]", "Light a diya, or rest at one: heals you and saves"],
 	]],
 ]
 
@@ -250,14 +250,18 @@ func title() -> void:
 	var k := minf(1.0, _root.get_viewport_rect().size.y / 860.0)
 	logo.position *= k
 	logo.scale = Vector2.ONE * k
-	_column([
-		["Play", main.begin_from.bind("start")],
+	var on: bool = main.level.progress.can_continue()
+	var items := [["Continue", main.begin_from.bind("continue")], ["New journey", anew.bind("start")]] if on else [["Play", main.begin_from.bind("start")]]
+	_column(items + [
 		["Journey", journey],
 		["Moves", moves.bind(title)],
 		["Settings", settings.bind(title)],
 		["Credits", credits.bind(title)],
 		["Quit", func(): get_tree().quit()],
-	], Vector2(100, 330 * k), 380.0)
+	], Vector2(100, (330 if not on else 318) * k), 380.0)
+	if on: # where the journey stands, beside its leaf
+		var l := SliceUi.label(_root, _stands(), SliceUi.body_font(), 23, SliceUi.IVORY, 6)
+		l.position = Vector2(526, 332 * k)
 	var v := SliceUi.label(_root, "Version %s   ·   test level, stand-in art" % ProjectSettings.get_setting("application/config/version"), SliceUi.body_font(), 18, Color(SliceUi.IVORY, 0.8), 5)
 	SliceUi.pin(v, Control.PRESET_BOTTOM_RIGHT, Vector2(-460, -52), Vector2(430, 30))
 	v.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -298,12 +302,58 @@ func _chapter(box: VBoxContainer, i: int) -> void:
 	_writing(pad_box, c[2], 24)
 	box.add_child(pad_box)
 	if i == 0:
+		var rec: Dictionary = main.level.progress.level_record()
+		if rec.done > 0:
+			var best := "   ·   best time %s" % clock(rec.best) if rec.best > 0.0 else ""
+			box.add_child(SliceRow.make("note", "Finished %s%s" % ["once" if rec.done == 1 else "%d times" % rec.done, best]))
+		var on: bool = main.level.progress.can_continue()
+		if on:
+			var go := SliceRow.make("go", "Continue your journey", null, [], _stands().replace("\n", "   ·   "))
+			go.on_press = main.begin_from.bind("continue")
+			box.add_child(go)
 		for p in PLACES:
-			var r := SliceRow.make("go", p[1], null, [], p[2])
-			r.on_press = main.begin_from.bind(p[0])
+			var lit: bool = p[3] in main.level.progress.level_record().lamps
+			var r := SliceRow.make("go", p[1], null, [], p[2] if not lit else p[2] + "   ·   you have lit this lamp")
+			r.on_press = anew.bind(p[0]) if on else main.begin_from.bind(p[0])
 			box.add_child(r)
 	else:
 		box.add_child(SliceRow.make("note", "%d levels are planned. None is built yet." % c[3]))
+
+
+## "The Old Diya Shrine" and how far he has come.
+func _stands() -> String:
+	var r := SliceSave.fit(main.level.progress.run(), SliceProgress.RUN)
+	return "%s\n%s played   ·   %d rakshasa%s brought down" % [r.place, clock(r.time), r.kills, "" if r.kills == 1 else "s"]
+
+
+static func clock(secs: float) -> String:
+	return "%d:%02d" % [int(secs) / 60, int(secs) % 60]
+
+
+## One journey is kept at a time: ask before another takes its place.
+func anew(place: String) -> void:
+	var back := title if page == "title" else journey
+	if not main.level.progress.can_continue():
+		return main.begin_from(place)
+	_open("anew", back, 0.35)
+	_heading("Begin a new journey?", "", 96)
+	var box := _sheet(100.0, 190.0, 620.0, 300.0)
+	box.add_theme_constant_override("separation", 10)
+	_writing(box, "It takes the place of the one you are on:", 24)
+	_writing(box, _stands(), 25, SliceUi.RED)
+	_writing(box, "Gifts you have won, and the places you have reached, stay yours.", 24)
+	_column([["Keep my journey", back], ["Begin the new one", main.begin_from.bind(place)]], Vector2(100, 480), 400.0)
+	_go()
+
+
+## A line at the foot of the title that fades by itself.
+func say(t: String) -> void:
+	var l := SliceUi.label(_root, t, SliceUi.body_font(), 22, SliceUi.GOLD, 6)
+	SliceUi.pin(l, Control.PRESET_BOTTOM_RIGHT, Vector2(-760, -92), Vector2(730, 34))
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	var tw := l.create_tween()
+	tw.tween_interval(9.0)
+	tw.tween_property(l, "modulate:a", 0.0, 1.5)
 
 
 # ------------------------------------------------------------------ the moves
@@ -478,7 +528,7 @@ func pause() -> void:
 		["Moves", moves.bind(pause)],
 		["Settings", settings.bind(pause)],
 		["Restart from the last lamp", main.last_light],
-		["Quit to title", main.leave],
+		["Save and quit to title", main.leave],
 	], Vector2(100, 196), 440.0)
 	_go()
 
@@ -490,7 +540,7 @@ func finished(stats: Dictionary) -> void:
 	var box := _sheet(560.0, 150.0, 110.0, 200.0)
 	box.add_theme_constant_override("separation", 10)
 	_writing(box, "Vikata has fallen. In the ashes Angada finds Shuka's seal. The spy has fled south, toward Lanka.", 26)
-	for r in [["Time", "%d:%02d" % [int(stats.time) / 60, int(stats.time) % 60]], ["Rakshasas brought down", str(stats.kills)], ["Times he fell", str(stats.deaths)]]:
+	for r in [["Time", clock(stats.time)], ["Rakshasas brought down", str(stats.kills)], ["Times he fell", str(stats.deaths)]]:
 		var row := Control.new()
 		row.custom_minimum_size.y = 46
 		row.draw.connect(func():

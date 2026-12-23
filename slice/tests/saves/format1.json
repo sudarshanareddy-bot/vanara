@@ -1,0 +1,64 @@
+{
+	"format": 1,
+	"game": "0.13.0",
+	"hero": {
+		"gifts": [
+			"watchers_unseen"
+		],
+		"once": []
+	},
+	"levels": {
+		"prologue": {
+			"best": 0.0,
+			"done": 0,
+			"falls": 0,
+			"lamps": [
+				"edge"
+			]
+		}
+	},
+	"run": {
+		"at": [
+			-0.6000000238418579,
+			-0.03941725939512253,
+			91.5999984741211
+		],
+		"bhakti": 100.0,
+		"camps": [
+			"a1"
+		],
+		"deaths": 0,
+		"from": "start",
+		"kills": 9,
+		"lamps": [
+			"edge"
+		],
+		"level": "prologue",
+		"missions": {
+			"watchers": {
+				"done": true,
+				"drum_cut": true,
+				"entered": true,
+				"free": [
+					0,
+					1,
+					2
+				]
+			}
+		},
+		"more": false,
+		"place": "The Edge of the Smoke",
+		"slain": [
+			"a1@-4.0,30.0",
+			"a1@3.0,32.0",
+			"a1@-1.0,35.0",
+			"a1@6.0,26.0",
+			"a1@-7.0,25.0",
+			"a2@-4.0,74.0",
+			"a2@7.0,76.0"
+		],
+		"time": 300.1333333333332,
+		"weapon": "spear"
+	},
+	"when": 1798010743
+}
