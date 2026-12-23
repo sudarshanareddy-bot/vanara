@@ -14,8 +14,9 @@ func _begin(stage := 0) -> SliceVikata:
 	h.hp = 100.0
 	h.mover.pos = Vector3(-5, lv.height_at(-5, 100), 100)
 	h.mover._go("ground")
+	if lv.stage != "boss":
+		lv._start_boss()
 	await _at(h.mover.pos)
-	lv._start_boss()
 	var v := lv.boss as SliceVikata
 	v._next = ""
 	v.cd = 99.0
@@ -91,7 +92,7 @@ func _flood() -> void:
 	h.position = h.mover.pos
 	v.begin("flood")
 	await _wait(0.6)
-	await _hold(Vector3(1, 0, 0), 4.0, func(): return h.position.y > p.y + 3.5 and h.mover.grounded())
+	await _hold(Vector3(1, 0, 0), 4.0, func(): return h.position.y > lv.arena.pillars[1].top - 0.4 and h.mover.state != "hoist")
 	for i in 110:
 		var to: Vector3 = (v.position - h.position) * Vector3(1, 0, 1)
 		if v.state == "under" and v.st_t > 2.0 and to.length() < 5.0:
@@ -165,3 +166,31 @@ func _again() -> void:
 	h.dead = false
 	h.revive(Vector3(-2, 0, 92))
 	n = 0
+
+
+## Climbs a drum from eight sides, as a player would: headless, prints seconds.
+func _climb() -> void:
+	var v := await _begin(1)
+	var sk: Skeleton3D = v.find_children("*", "Skeleton3D", true, false)[0]
+	for c in ["Fixing_Kneeling", "Idle_Hurt", "Sitting_Idle", "Crouch_Idle", "Land_Hero", "PickUp_Table"]:
+		v.anim.play(c)
+		for i in 7:
+			v.anim.seek(v.anim.get_animation(c).length * i / 7.0, true)
+			var row := []
+			for b in sk.get_bone_count():
+				if b < 7 and i == 0 or "ead" in sk.get_bone_name(b) or "pelvis" in sk.get_bone_name(b).to_lower() or "ip" in sk.get_bone_name(b):
+					row.append("%s %.2f" % [sk.get_bone_name(b), (sk.global_transform * sk.get_bone_global_pose(b)).origin.y - v.position.y])
+			print("POSE %s %.1f/%.1f %s" % [c, v.anim.current_animation_position, v.anim.get_animation(c).length, row])
+	for p in lv.arena.pillars:
+		for i in 6:
+			var d := Vector3(0, 0, -1).rotated(Vector3.UP, TAU * i / 6.0)
+			await _at(lv.world.in_ring(p.at + d * 3.0, 0.8))
+			await _wait(0.3)
+			var n := 0
+			while n < 150 and not (h.mover.grounded() and h.position.y > p.top - 0.3):
+				var to: Vector3 = (p.at - h.position) * Vector3(1, 0, 1)
+				await _frame(to.normalized())
+				n += 1
+				if i == 1 and n % 4 == 0 and n < 90:
+					print("TR %d %s y %.2f off %.2f" % [n, h.mover.state, h.position.y - p.at.y, to.length()])
+			print("CLIMB side %d %.2f s height %.1f" % [i, n / 24.0, p.top - p.at.y])

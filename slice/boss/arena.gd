@@ -39,12 +39,14 @@ func _raise_pillar(q: Array) -> void:
 	node.position = Vector3(q[0], base, q[1])
 	node.rotation.y = q[2]
 	add_child(node)
-	var mine := []
+	# to the hands the shaft is one stone: a ledge at every drum would throw him off
+	var mine := [
+		level.world.add_box(Vector2(q[0], q[1]), Vector2(0.95, 0.95), q[2], base - 1.0, base + 0.42 * q[3]),
+		level.world.add_box(Vector2(q[0], q[1]), Vector2(0.64, 0.64), q[2], base - 1.0, base + 4.1 * q[3])]
 	# half width, bottom, top, turn
 	for d in [[0.95, -1.0, 0.42, 0.0], [0.62, 0.42, 1.62, 0.05], [0.6, 1.62, 2.75, -0.06], [0.6, 2.75, 3.75, 0.04], [0.68, 3.75, 4.1, 0.0]]:
 		var y0: float = d[1] * q[3]
 		var y1: float = d[2] * q[3]
-		mine.append(level.world.add_box(Vector2(q[0], q[1]), Vector2(d[0], d[0]), q[2] + d[3], base + y0, base + y1))
 		var m := MeshInstance3D.new()
 		m.mesh = level._stone_mesh(Vector3(d[0] * 2.0, y1 - y0, d[0] * 2.0))
 		m.material_override = _stone()
@@ -329,7 +331,8 @@ func lean() -> Vector3:
 	if not up() or not is_instance_valid(_intro_for) or _intro_for.dead or not _intro_for.visible:
 		return Vector3.ZERO
 	var to: Vector3 = (_intro_for.position - level.hero.position) * Vector3(1, 0, 1)
-	return (to * 0.42).limit_length(4.2)
+	# he is tall and stands under his own bar of health: both sit a little lower
+	return (to * 0.42).limit_length(4.2) + Vector3(0.9, 0, 0.9)
 
 
 func intro_on() -> bool:

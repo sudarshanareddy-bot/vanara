@@ -88,3 +88,12 @@ A plain list of everything not done yet in Vanara. Ticked items are done.
 - Pictures: `slice/tests/rakshasa_studio.tscn`; in the jungle `--slice-fight scene=lineup near medium` and `scene=foes foe=scout near`.
 - [ ] Tune their strength after a playtest. Measure the frame rate on Reddy's PC.
 - [ ] The archer's bowstring does not bend, and skirts are stiff cloth, not simulated.
+
+## v0.14.0 (23 Dec, saving and lamp shrines)
+- [x] The journey is saved by itself (`slice/save.gd` the file, `slice/progress.gd` what is in it): a torn file falls back to the one before, a save from an older or newer game still opens.
+- [x] Diya shrines beside the trail (`slice/lamp.gd`): heal, save, and shelter him where he wakes.
+- [x] Continue, New journey (asks first) and Chapters in the menu; best time and lit lamps remembered.
+- [x] Checks: `part=save`, and `tools/test_saves.sh`, which really kills and reopens the game.
+- To save something new (wood, herbs, powers): `SliceSave.part("bag", {"wood": 0})`, change it, then `level.progress.want()`. Read the rules at the top of `slice/save.gd`.
+- [ ] Places not reached yet can still be chosen under Chapters, for testing. Lock them when the chapters are real.
+- [ ] One journey at a time; more than one player on a PC would need slots.
