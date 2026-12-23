@@ -109,6 +109,7 @@ Everything may be left out except `name`; what it is then stands in `FIRST` in
 | `great` | tall palms he can uproot once he has that power; give them open sky | `[x, z]` |
 | `traps` | what rakshasas have laid; they catch rakshasas too. A turn of 0 looks along +z | below |
 | `loose` | what he can lift and throw: stone, boulder, log, pot, firepot (`slice/loose/loose.json`) | `[kind, x,z]` |
+| `allies` | who comes along and fights beside Angada: chapala, laghu, hanuman, jambavan | below |
 | `camps` | guards who are home there | `{id, at, burnt, guards, more, beaten, returns}` |
 | `tasks` | the steps, below; or the name of a file in `slice/missions` | list |
 | `boss` | | `{file, at, ring, lamp, goal, ...}`; `file` is in `slice/boss` |
@@ -120,6 +121,24 @@ Everything may be left out except `name`; what it is then stands in `FIRST` in
 A guard is `{"kind": "warrior", "at": [x,z]}`, with `"beat": [[x,z],[x,z]]` if he
 walks a round, or `"looks": [degrees]` if he stands and looks. Kinds: warrior,
 scout, archer, brute, sorcerer.
+
+### Companions (`allies`)
+
+`{"who": "chapala", "when": ["said:meet"]}` joins as soon as the story has got
+that far (the same facts as in a story file; several lines for one companion:
+whichever comes first). With `"at": [x,z]` and `"yaw"` they stand there and wait
+until Angada walks up. Once joined they stay, also after a fall and in a saved
+journey. Whoever is a figure of the story just then goes on from where it stands.
+
+They follow on foot, leap where he climbs, keep low when he does, keep out of a
+quiet errand and of a boss's ring, and never strike the last blow: that is left to
+Angada. Hurt too badly they go down, get up by themselves after a
+while, or at once when he helps. G calls: each has one great deed of their own.
+A new companion is one entry in `KINDS` at the top of `slice/allies/ally.gd`, a
+name in `slice/stories/people.json` and a body (`tools/rakshasa/vanaras.py`).
+Who may be where: Hanuman stays with Sugriva in exile and Jambavan is not met
+before Sugriva gathers his army, after Vali's fall; Chapala and Laghu are ours. One or two are company, more
+are a crowd: give the camps a guard more for each.
 
 ### Traps (`traps`)
 

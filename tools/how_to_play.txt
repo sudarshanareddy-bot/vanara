@@ -42,6 +42,8 @@ be changed under Settings, Controls.
   Lift and throw ... E lifts a stone, log, pot or body, left click / X
                      throws it, E again sets it down without a sound
   Set a trap ....... T / D-pad left   hold it to choose which one
+  Call companions .. G / hold D-pad right   Chapala leaps in, Laghu throws
+                     three quick stones; with nobody near: wait here, or come
   Pause ............ Esc / Start
 
 THINGS TO TRY
@@ -52,6 +54,9 @@ THINGS TO TRY
   * The sling hits from a distance and from the trees.
   * Stand by a young palm and press E. Then swing it. It breaks after 7 blows.
   * When an enemy sways, dazed, press E beside him.
+  * NEW, COMPANIONS: Chapala and her spear come along once you have met her,
+    Laghu and his sling once you have freed him. They daze enemies and leave
+    the last blow to you. When one goes down, stand close and press E.
   * NEW, LIFT AND THROW: stones, logs, boulders and clay pots lie about.
     Press E to lift one over your head, aim, and throw. A pot makes them see
     stars, a fire pot sets the ground alight, a log or boulder bowls them over.

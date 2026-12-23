@@ -69,6 +69,21 @@ func _all() -> void:
 			_tell(true, "Something to throw is a \"%s\", and there is no such thing" % l[0], [l[1], l[2]])
 		else:
 			_reach("A " + SliceLoose.book[l[0]].name, [l[1], l[2]], false)
+	var here := {}
+	for l in d.allies:
+		var at: Variant = l.get("at")
+		if not SliceAlly.KINDS.has(l.get("who", "")):
+			_tell(true, "A companion is \"%s\", and there is nobody of that name" % l.get("who", ""), at)
+			continue
+		var name_: String = SliceAlly.KINDS[l.who].title
+		if at == null:
+			if not l.has("when"):
+				_tell(false, "%s comes along from the first moment, for nothing says when or where they meet" % name_)
+			continue
+		if here.has(l.who):
+			_tell(true, "%s stands in two places. Take one away" % name_, at)
+		here[l.who] = true
+		_reach(name_, at)
 	if plan.boss.is_empty() and not lv.missions.any(func(m): return m.d.main):
 		_tell(true, "Nothing ends this level: mark a step as \"must be done\", or give it a boss")
 	if not plan.boss.is_empty():

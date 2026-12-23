@@ -221,6 +221,7 @@ func run(test: Node, level: SliceLevel) -> void:
 	await _go(-4, 100)
 	t._check(await _until(func(): return lv.stage == "boss", 4.0), "Vikata wakes")
 	t._check(await _until(func(): return lv.world.ring_r > 0.0 and [c, l].all(func(a): return not a.leaping() and Vector2(a.position.x, a.position.z).distance_to(lv.world.ring_c) > lv.world.ring_r), 8.0), "his smoke keeps them out")
+	t._check(await _until(func(): return h.input_enabled, 15.0), "his entrance ends")
 	var bh := lv.boss.hp
 	await _press("s_ally")
 	await _wait(2.0)
@@ -243,7 +244,10 @@ func run(test: Node, level: SliceLevel) -> void:
 		await t._frames(3)
 		a.call_cd = 0.0
 		await _press("s_ally")
-		t._check(await _until(func(): return some.all(func(x): return x.hp < x.max_hp), 5.0), "his call reaches more than one")
+		var both: bool = await _until(func(): return some.all(func(x): return x.hp < x.max_hp), 5.0)
+		if not both:
+			print("  he: ", a.state, " ", a.position, "  they: ", some.map(func(x): return [x.position, x.hp, x.state]))
+		t._check(both, "%s: his call reaches more than one" % who)
 		if who == "jambavan":
 			t._check(some.any(func(x): return x.prey == a.ward), "and draws them to him")
 		await _clear()

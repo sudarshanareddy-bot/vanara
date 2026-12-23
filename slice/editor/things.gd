@@ -14,6 +14,7 @@ const TOOLS := [
 	["Rakshasas", [["camp", "New camp"], ["foe:warrior", "Warrior"], ["foe:scout", "Scout"], ["foe:archer", "Archer"], ["foe:brute", "Brute"], ["foe:sorcerer", "Sorcerer"], ["boss", "Boss: Vikata"]]],
 	["Traps", [["trap:pit", "Pit"], ["trap:snare", "Net snare"], ["trap:log", "Rolling log"], ["trap:darts", "Dart face"], ["trap:fire", "Fire line"], ["trap:rocks", "Hanging rocks"]]],
 	["To throw", [["loose:stone", "Stone"], ["loose:boulder", "Boulder"], ["loose:log", "Log"], ["loose:pot", "Clay pot"], ["loose:firepot", "Fire pot"]]],
+	["Companions", [["ally:chapala", "Chapala, spear"], ["ally:laghu", "Laghu, sling"], ["ally:hanuman", "Hanuman, mace"], ["ally:jambavan", "Jambavan, claws"]]],
 	["Animals", [["animal:chital", "Spotted deer"], ["animal:blackbuck", "Blackbuck"], ["animal:peacock", "Peacock"], ["animal:macaque", "Monkey"], ["animal:elephant", "Elephant"],
 		["animal:dhole", "Wild dog"], ["animal:myna", "Myna"], ["animal:kite", "Kite"]]],
 	["Story", [["start", "Start here"], ["lamp", "Lamp shrine"], ["stone", "Name stone"], ["step:reach", "Go somewhere"], ["step:fight", "Clear a place"], ["step:gather", "Gather things"], ["step:run", "Timed run"],
@@ -140,6 +141,12 @@ static func things(d: Dictionary) -> Array:
 	_rows(out, d, "great", "Great palm", "plant", 0)
 	for k in d.stones.size():
 		_make(out, "stones/%d" % k, "Name stone", "story", d.stones[k].at, 0, d.stones, d.stones[k]).tip = "Angada kneels and chants here. Its face looks to the camera"
+	for k in d.allies.size():
+		if d.allies[k].has("at"): # the others come by themselves, when the story is ready for them
+			var l: Dictionary = d.allies[k]
+			var t := _make(out, "allies/%d" % k, _name("ally", l.who).get_slice(",", 0), "story", l.at, 0, d.allies, l, [pick("Who", l, "who", _options("ally"))])
+			t.tip = "Waits here and comes along once Angada walks up"
+			t.builds = false
 	_rows(out, d, "hides", "Hiding ferns", "plant", 0, func(h): return [num("How wide", h, 2, 1.0, 3.0, 0.1)], 2)
 	_rows(out, d, "burning", "Burning tree", "burnt", 0)
 	for k in d.rocks.size():
@@ -386,6 +393,7 @@ static func add(d: Dictionary, tool: String, at: Vector2, near := "") -> String:
 				a.up = -1
 			return _put(d, "animals", a)
 		"loose": return _put(d, "loose", [kind] + here)
+		"ally": return _put(d, "allies", {"who": kind, "at": here, "yaw": 180.0})
 		"trap":
 			var r := {"kind": kind, "at": here}
 			match kind:

@@ -215,7 +215,7 @@ func _follow(dt: float, h: SliceHero) -> void:
 	var near := 3.4 + 0.9 * band.band.find(self)
 	var walking := state == "with" and _moved != Vector3.INF
 	if far > near + (0.0 if walking else 1.3):
-		var pace: float = k.speed * (1.0 if far < 8.0 else 1.22)
+		var pace: float = k.speed * (1.0 if far < 4.8 else 1.12 if far < 8.0 else 1.25)
 		if h.vel.length() < 3.0 and far < 6.0:
 			pace = 2.6
 		if low:
