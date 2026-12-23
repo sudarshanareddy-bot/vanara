@@ -169,7 +169,12 @@ func nock(k: float) -> void:
 		return
 	var from := fist()
 	var to := left_fist()
-	SliceGoods.pull(b, b.global_transform.affine_inverse() * from)
+	var at: Vector3 = b.global_transform.affine_inverse() * from
+	if Vector2(at.x, at.y).length() > 0.3: # his hand is still on its way to the string
+		SliceGoods.pull(b, Vector3.INF)
+		arrow.visible = false
+		return
+	SliceGoods.pull(b, at)
 	arrow.global_transform = Transform3D(Basis(Quaternion(Vector3.UP, (to - from).normalized())), from)
 
 

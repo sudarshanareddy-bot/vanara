@@ -91,6 +91,18 @@ func _bow() -> void:
 	await _fight("bow", 6.5)
 
 
+## One arrow and one full draw, every frame, to see the arrow fly.
+func _arrow() -> void:
+	await _spot()
+	_own("bow")
+	h.facing = PI * 0.25
+	_foe(h.position + Vector3(1, 0, 1).normalized() * 8.0, 900.0)
+	await _press("s_attack")
+	await _wait(0.6)
+	await _press("s_heavy", 18)
+	await _wait(0.4)
+
+
 func _look() -> void: # the three made weapons in his hand, standing, running and shown off
 	for w in ["club", "hammer", "bow"]:
 		await _spot()
