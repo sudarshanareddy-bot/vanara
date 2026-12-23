@@ -72,10 +72,9 @@ func _pour(m: Material) -> void:
 	m = m.duplicate()
 	var oil := m as StandardMaterial3D
 	oil.cull_mode = BaseMaterial3D.CULL_DISABLED
-	oil.albedo_color = Color(0.045, 0.03, 0.02) # black with a brown cast, wet but no mirror of the sky
-	oil.metallic = 0.0
-	oil.metallic_specular = 0.25
-	oil.roughness = 0.42
+	oil.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED # lit, it mirrors the blue sky and reads as water
+	oil.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	oil.albedo_color = Color(0.05, 0.032, 0.02, 0.86)
 	o.material_override = m
 	add_child(o)
 

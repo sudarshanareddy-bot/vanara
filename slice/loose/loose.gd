@@ -39,6 +39,9 @@ var _lift_t := 0.0
 var _throw_t := -1.0
 var _after := 0.0 ## his hands stay empty until the throw is over
 var _aim_to := Vector3.ZERO
+var _prey: SliceDemon ## whom he means to hit, if anybody
+var _prey_at := Vector3.ZERO ## where that one stood last frame
+var _prey_v := Vector3.ZERO ## and how fast he runs
 var _from := Vector3.ZERO
 var _dots: Array[MeshInstance3D] = []
 var _ring: MeshInstance3D
@@ -153,7 +156,7 @@ func near(h: SliceHero) -> Thing:
 		if absf(to.y) > 1.2:
 			continue
 		to.y = 0
-		var far := to.length() - (0.2 if th.kind != "body" else 0.0)
+		var far := to.length() - (0.2 if th.kind != "body" else 0.7) # a body is meant before a stone beside it
 		if far > 0.5 and h.forward().dot(to.normalized()) < 0.0:
 			far += 0.5
 		if far < least:
@@ -317,6 +320,11 @@ func target() -> Vector3:
 		if off < least and Vector2(d.position.x - h.position.x, d.position.z - h.position.z).length() < far + 1.0:
 			least = off
 			prey = d
+	if prey != _prey:
+		_prey = prey
+		_prey_v = Vector3.ZERO
+		if prey:
+			_prey_at = prey.position
 	if prey:
 		return prey.position + Vector3(0, prey.tall() * 0.45, 0)
 	mark.y = lv.world.floor_at(Vector3(mark.x, h.position.y + 1.0, mark.z), 1.5, false).y + float(held.d.r)
@@ -337,6 +345,12 @@ func _over_head(h: SliceHero) -> Vector3:
 func _throw() -> void:
 	var h := lv.hero
 	var th := held
+	if is_instance_valid(_prey) and not _prey.dead: # he throws to where the runner will be
+		var secs := maxf(h.position.distance_to(_prey.position) / float(th.d.speed), 0.28)
+		_aim_to = _prey.position + Vector3(0, _prey.tall() * 0.45, 0) + _prey_v * secs * 0.9
+		var to := (_aim_to - h.position) * Vector3(1, 0, 1)
+		if to.length() > 0.2:
+			h.facing = atan2(to.x, to.z)
 	var at := _over_head(h) + h.forward() * 0.35
 	var v := _arc(at, _aim_to, th.d.speed)
 	_let_go()
@@ -395,6 +409,9 @@ func _tick_held(dt: float) -> void:
 	var h := lv.hero
 	if h.dead or not h.takedown.is_empty() or h.mover.state in ["hang", "swim", "hoist"] or h.mover.on_climb():
 		return drop()
+	if is_instance_valid(_prey) and dt > 0.0:
+		_prey_v = _prey_v.lerp(((_prey.position - _prey_at) / dt * Vector3(1, 0, 1)).limit_length(9.0), minf(1.0, dt * 14.0))
+		_prey_at = _prey.position
 	_lift_t = minf(1.0, _lift_t + dt / float(held.d.lift))
 	var k := smoothstep(0.35, 1.0, _lift_t)
 	var top := _over_head(h)

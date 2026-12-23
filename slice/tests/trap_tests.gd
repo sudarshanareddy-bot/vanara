@@ -133,6 +133,27 @@ func _throws() -> void:
 		if th in lv.loose.all:
 			lv.loose.all.erase(th)
 			th.node.queue_free()
+	# at somebody who runs across
+	var hits := 0
+	for side in [-1.0, 1.0]:
+		await _at()
+		lv.loose.lay("stone", lv.ground([X, 3.8]))
+		var d := _foe(lv.ground([X - side * 3.0, 9.5]), 400.0)
+		d.net_him()
+		await _press("s_interact")
+		await _wait(0.6)
+		h.facing = atan2(d.position.x - h.position.x, d.position.z - h.position.z)
+		for i in 75:
+			d.position.x += side * 3.5 / 60.0
+			if i == 20:
+				Input.action_press("s_attack")
+			if i == 23:
+				Input.action_release("s_attack")
+			await _wait(1.0 / 60.0)
+		hits += int(d.hp < 400.0)
+	t._check(hits == 2, "a stone meets one who runs across (%d of 2)" % hits)
+	_clear_demons()
+	lv.loose.clear()
 	# noise
 	await _at()
 	_clear_demons()
