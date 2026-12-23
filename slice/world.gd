@@ -5,31 +5,14 @@ extends RefCounted
 ## Nothing here is an invisible wall. The land is a great table of rock with a
 ## river all round it; the current turns swimmers back in midstream.
 
-const X0 := -92
-const Z0 := -76
-const W := 184
-const H := 272
 const WATER := -8.0
 const BED := -12.5
-const RIM_C := Vector2(0, 58)
-const RIM_HALF := Vector2(46, 84)
 const RIVER_W := 34.0
 const STEEP := 1.2 ## rise per metre above which ground is climbed, not walked
 const LIMB_FLAT := 0.42 ## limbs leaning flatter than this are walked along
 const CELL := 4.0
 const ROWS := 6
 const SIDES := 16
-
-## Rock tables: x, z, radius, height. Overlapping ones make terraces.
-const MESAS := [
-	[20.0, 13.0, 8.0, 5.0], [22.0, 11.0, 4.0, 3.5],
-	[-21.0, 19.0, 7.0, 4.5], [-23.0, 17.0, 3.8, 4.0],
-	[25.0, 41.0, 9.0, 6.0], [27.0, 43.0, 5.0, 5.0],
-	[-23.0, 57.0, 10.0, 6.5], [-25.0, 59.0, 6.0, 4.5], [-26.0, 60.0, 3.0, 4.0],
-	[25.0, 79.0, 8.0, 5.0], [-21.0, 90.0, 6.0, 5.0],
-	[24.0, 113.0, 8.0, 6.0], [26.0, 115.0, 4.0, 5.0], [-31.0, 113.0, 7.0, 4.5],
-	[29.0, -5.0, 7.0, 4.0], [-30.0, -5.0, 8.0, 6.0],
-]
 
 
 ## One straight piece of trunk or branch.
@@ -88,10 +71,15 @@ class Box:
 		return Vector3(w.x, y, w.y)
 
 
+var plan: SlicePlan
+var x0 := 0 ## corner of the square metres the land is kept in
+var z0 := 0
+var wide := 0 ## and how many there are
+var deep := 0
+var feet: Array = [] ## where buildings stand: SliceBuildings.footings
 var heights := PackedFloat32Array()
 var limbs := {} ## cell -> Array[Limb]
 var boxes: Array[Box] = []
-var trail: Callable ## signed distance to the trail (negative on it)
 var ring_c := Vector2.ZERO ## Vikata's ring of smoke, only during his fight
 var ring_r := 0.0
 var _noise := FastNoiseLite.new()
@@ -99,8 +87,14 @@ var _roll := FastNoiseLite.new()
 var _edge := FastNoiseLite.new()
 
 
-func _init(trail_dist: Callable) -> void:
-	trail = trail_dist
+func _init(of: SlicePlan) -> void:
+	plan = of
+	# river and far bank are part of it: 46 m past the land on each side
+	x0 = floori(plan.middle.x - plan.half.x) - 46
+	wide = ceili(plan.middle.x + plan.half.x) + 46 - x0
+	z0 = floori(plan.middle.y - plan.half.y) - 50
+	deep = ceili(plan.middle.y + plan.half.y) + 54 - z0
+	feet = SliceBuildings.footings(plan.d.buildings)
 	_noise.seed = 11
 	_noise.frequency = 0.08
 	_roll.seed = 4
@@ -108,20 +102,21 @@ func _init(trail_dist: Callable) -> void:
 	_roll.fractal_octaves = 4
 	_edge.seed = 9
 	_edge.frequency = 0.09
-	heights.resize((W + 1) * (H + 1))
-	for j in H + 1:
-		for i in W + 1:
-			heights[j * (W + 1) + i] = _shape(X0 + i, Z0 + j)
-	for f in SliceBuildings.footings():
+	heights.resize((wide + 1) * (deep + 1))
+	for j in deep + 1:
+		for i in wide + 1:
+			heights[j * (wide + 1) + i] = _shape(x0 + i, z0 + j)
+	for f in feet:
 		_level_off(f)
-	for p in PONDS:
+	for p in plan.ponds:
 		_dig(p)
 
 
 ## Distance past the edge of the land: negative inside, positive over the river.
 func rim(x: float, z: float) -> float:
-	var q := (Vector2(x, z) - RIM_C).abs() - RIM_HALF + Vector2(30, 30)
-	return q.max(Vector2.ZERO).length() + minf(maxf(q.x, q.y), 0.0) - 30.0 + _edge.get_noise_2d(x * 0.6, z * 0.6) * 5.0
+	var corner := minf(30.0, minf(plan.half.x, plan.half.y))
+	var q := (Vector2(x, z) - plan.middle).abs() - plan.half + Vector2(corner, corner)
+	return q.max(Vector2.ZERO).length() + minf(maxf(q.x, q.y), 0.0) - corner + _edge.get_noise_2d(x * 0.6, z * 0.6) * 5.0
 
 
 func _shape(x: float, z: float) -> float:
@@ -131,10 +126,10 @@ func _shape(x: float, z: float) -> float:
 		if e < RIVER_W - 1.0:
 			return BED
 		return lerpf(BED, 7.0 + roll * 7.0, smoothstep(RIVER_W, RIVER_W + 7.0, e))
-	var d: float = trail.call(Vector2(x, z))
+	var d: float = plan.trail_dist(Vector2(x, z))
 	var y := _noise.get_noise_2d(x, z) * 0.12 + roll * 3.0 * smoothstep(1.0, 14.0, d)
 	var rough := _edge.get_noise_2d(x, z) * 2.2
-	for m in MESAS:
+	for m in plan.d.hills:
 		var q: float = Vector2(x - m[0], z - m[1]).length() - m[2] + rough
 		if q < 0.7:
 			y += m[3] * (1.0 - smoothstep(-0.7, 0.7, q))
@@ -143,15 +138,13 @@ func _shape(x: float, z: float) -> float:
 	return y
 
 
-## Lotus ponds one can wade through: x, z, how wide, how deep.
-const PONDS := [Vector4(-7.0, 52.5, 5.2, 0.62)]
 var pond_level := PackedFloat32Array()
 
 
 ## Metres inside the uneven edge of a pond; negative outside.
 func pond_at(x: float, z: float) -> float:
 	var best := -INF
-	for p in PONDS:
+	for p in plan.ponds:
 		var v := Vector2(x - p.x, z - p.y)
 		var a := v.angle()
 		best = maxf(best, p.z * (1.0 + 0.13 * sin(a * 2.0 + 0.7) + 0.08 * sin(a * 3.0 + p.x)) - v.length())
@@ -162,12 +155,12 @@ func _dig(p: Vector4) -> void:
 	var y := height(p.x, p.y)
 	pond_level.append(y - 0.10)
 	var reach := ceili(p.z * 1.25) + 4
-	for j in range(int(p.y) - reach - Z0, int(p.y) + reach - Z0 + 1):
-		for i in range(int(p.x) - reach - X0, int(p.x) + reach - X0 + 1):
-			var d := pond_at(X0 + i, Z0 + j)
+	for j in range(int(p.y) - reach - z0, int(p.y) + reach - z0 + 1):
+		for i in range(int(p.x) - reach - x0, int(p.x) + reach - x0 + 1):
+			var d := pond_at(x0 + i, z0 + j)
 			if d < -4.0:
 				continue
-			var k := j * (W + 1) + i
+			var k := j * (wide + 1) + i
 			heights[k] = lerpf(heights[k], y, smoothstep(-4.0, -0.6, d)) - (0.1 + p.w) * smoothstep(-0.7, 1.7, d)
 
 
@@ -176,30 +169,30 @@ func _level_off(f: Array) -> void:
 	var c := Vector2(f[0], f[1])
 	var y := height(c.x, c.y)
 	var reach := ceili(Vector2(f[2], f[3]).length()) + 3
-	for j in range(int(c.y) - reach - Z0, int(c.y) + reach - Z0 + 1):
-		for i in range(int(c.x) - reach - X0, int(c.x) + reach - X0 + 1):
-			var q := (Vector2(X0 + i, Z0 + j) - c).rotated(f[4]).abs() - Vector2(f[2], f[3])
+	for j in range(int(c.y) - reach - z0, int(c.y) + reach - z0 + 1):
+		for i in range(int(c.x) - reach - x0, int(c.x) + reach - x0 + 1):
+			var q := (Vector2(x0 + i, z0 + j) - c).rotated(f[4]).abs() - Vector2(f[2], f[3])
 			var d := q.max(Vector2.ZERO).length()
-			var k := j * (W + 1) + i
+			var k := j * (wide + 1) + i
 			heights[k] = lerpf(y, heights[k], smoothstep(0.0, 3.0, d))
 
 
 # ------------------------------------------------------------------ ground
 func height(x: float, z: float) -> float:
 	## Exactly the drawn ground: the same two triangles per square metre.
-	var gx := clampf(x - X0, 0.0, W - 0.001)
-	var gz := clampf(z - Z0, 0.0, H - 0.001)
+	var gx := clampf(x - x0, 0.0, wide - 0.001)
+	var gz := clampf(z - z0, 0.0, deep - 0.001)
 	var i := int(gx)
 	var j := int(gz)
 	var fx := gx - i
 	var fz := gz - j
-	var k := j * (W + 1) + i
+	var k := j * (wide + 1) + i
 	var h0 := heights[k]
-	var h2 := heights[k + W + 2]
+	var h2 := heights[k + wide + 2]
 	if fx >= fz:
 		var h1 := heights[k + 1]
 		return h0 + (h1 - h0) * fx + (h2 - h1) * fz
-	var h3 := heights[k + W + 1]
+	var h3 := heights[k + wide + 1]
 	return h0 + (h3 - h0) * fz + (h2 - h3) * fx
 
 
@@ -648,17 +641,17 @@ var covers: Array[Vector3] = [] ## x, z, radius of every hiding place
 
 
 func _sq(x: float, z: float) -> int:
-	var i := int((x - X0) * SQ)
-	var j := int((z - Z0) * SQ)
-	if i < 0 or j < 0 or i >= W * SQ or j >= H * SQ:
+	var i := int((x - x0) * SQ)
+	var j := int((z - z0) * SQ)
+	if i < 0 or j < 0 or i >= wide * SQ or j >= deep * SQ:
 		return -1
-	return j * W * SQ + i
+	return j * wide * SQ + i
 
 
 ## Leaves thick and tall enough to crouch in.
 func add_cover(x: float, z: float, r: float) -> void:
 	if _leaves.is_empty():
-		_leaves.resize(W * SQ * H * SQ)
+		_leaves.resize(wide * SQ * deep * SQ)
 	covers.append(Vector3(x, z, r))
 	_squares(x, z, r, func(k): _leaves[k] = 1)
 
@@ -681,10 +674,10 @@ func _squares(x: float, z: float, r: float, what: Callable) -> void:
 
 ## Once everything stands. Roofs and arches people walk under do not count.
 func measure_sight() -> void:
-	_tops.resize(W * SQ * H * SQ)
-	for j in H * SQ:
-		for i in W * SQ:
-			_tops[j * W * SQ + i] = height(X0 + (i + 0.5) / SQ, Z0 + (j + 0.5) / SQ)
+	_tops.resize(wide * SQ * deep * SQ)
+	for j in deep * SQ:
+		for i in wide * SQ:
+			_tops[j * wide * SQ + i] = height(x0 + (i + 0.5) / SQ, z0 + (j + 0.5) / SQ)
 	for b in boxes:
 		var ground := height(b.c.x, b.c.y)
 		if b.y0 > ground + 1.0:
@@ -727,32 +720,32 @@ var _ways: AStarGrid2D ## one-metre squares a rakshasa can walk on
 ## After measure_sight: where one can walk, for whoever must find a way there.
 func measure_ways() -> void:
 	_ways = AStarGrid2D.new()
-	_ways.region = Rect2i(0, 0, W, H)
+	_ways.region = Rect2i(0, 0, wide, deep)
 	_ways.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
 	_ways.default_compute_heuristic = AStarGrid2D.HEURISTIC_OCTILE
 	_ways.default_estimate_heuristic = AStarGrid2D.HEURISTIC_OCTILE
 	_ways.update()
 	var shut := PackedByteArray()
-	shut.resize(W * H)
-	for j in H:
-		for i in W:
-			var y := height(X0 + i + 0.5, Z0 + j + 0.5)
+	shut.resize(wide * deep)
+	for j in deep:
+		for i in wide:
+			var y := height(x0 + i + 0.5, z0 + j + 0.5)
 			var bad := y < WATER + 0.3
 			for q in SQ * SQ:
-				var k := (j * SQ + q / SQ) * W * SQ + i * SQ + q % SQ
+				var k := (j * SQ + q / SQ) * wide * SQ + i * SQ + q % SQ
 				bad = bad or absf(_tops[k] - y) > STEP_UP + 0.25 * STEEP
 			if bad:
-				shut[j * W + i] = 1
+				shut[j * wide + i] = 1
 				_ways.set_point_solid(Vector2i(i, j))
-	for j in range(1, H - 1): # keep a little off walls where there is room
-		for i in range(1, W - 1):
-			var k := j * W + i
-			if shut[k] == 0 and shut[k - 1] + shut[k + 1] + shut[k - W] + shut[k + W] > 0:
+	for j in range(1, deep - 1): # keep a little off walls where there is room
+		for i in range(1, wide - 1):
+			var k := j * wide + i
+			if shut[k] == 0 and shut[k - 1] + shut[k + 1] + shut[k - wide] + shut[k + wide] > 0:
 				_ways.set_point_weight_scale(Vector2i(i, j), 2.0)
 
 
 func _way_sq(p: Vector3) -> Vector2i:
-	var c := Vector2i(floori(p.x) - X0, floori(p.z) - Z0).clamp(Vector2i.ZERO, Vector2i(W - 1, H - 1))
+	var c := Vector2i(floori(p.x) - x0, floori(p.z) - z0).clamp(Vector2i.ZERO, Vector2i(wide - 1, deep - 1))
 	if not _ways.is_point_solid(c):
 		return c
 	var best := Vector2i(-1, -1)
@@ -761,7 +754,7 @@ func _way_sq(p: Vector3) -> Vector2i:
 		for i in range(-3, 4):
 			var q := c + Vector2i(i, j)
 			if _ways.is_in_boundsv(q) and not _ways.is_point_solid(q):
-				var far := Vector2(X0 + q.x + 0.5 - p.x, Z0 + q.y + 0.5 - p.z).length()
+				var far := Vector2(x0 + q.x + 0.5 - p.x, z0 + q.y + 0.5 - p.z).length()
 				if far < least:
 					least = far
 					best = q
@@ -773,7 +766,7 @@ func open_way(a: Vector3, b: Vector3) -> bool:
 	var n := ceili(Vector2(b.x - a.x, b.z - a.z).length() * 2.0)
 	for i in range(1, n):
 		var p := a.lerp(b, float(i) / n)
-		var c := Vector2i(floori(p.x) - X0, floori(p.z) - Z0)
+		var c := Vector2i(floori(p.x) - x0, floori(p.z) - z0)
 		if not _ways.is_in_boundsv(c) or _ways.is_point_solid(c):
 			return false
 	return true
@@ -791,8 +784,8 @@ func way(a: Vector3, b: Vector3) -> PackedVector3Array:
 	ids.reverse()
 	var at := a
 	for i in range(1, ids.size()): # only the squares where he must turn
-		var here := Vector3(X0 + ids[i].x + 0.5, a.y, Z0 + ids[i].y + 0.5)
-		if i == ids.size() - 1 or not open_way(at, Vector3(X0 + ids[i + 1].x + 0.5, a.y, Z0 + ids[i + 1].y + 0.5)):
+		var here := Vector3(x0 + ids[i].x + 0.5, a.y, z0 + ids[i].y + 0.5)
+		if i == ids.size() - 1 or not open_way(at, Vector3(x0 + ids[i + 1].x + 0.5, a.y, z0 + ids[i + 1].y + 0.5)):
 			out.append(here)
 			at = here
 	return out

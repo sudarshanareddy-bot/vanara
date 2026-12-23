@@ -1,7 +1,7 @@
 class_name SlicePond
 extends Node3D
 ## Still water in the meadow, knee-deep: lotus on it, rushes round it, rings
-## where Angada wades. The basin itself is dug in world.gd (PONDS).
+## where Angada wades. The basin itself is dug in world.gd.
 
 const WATER := """
 shader_type spatial;
@@ -55,8 +55,8 @@ func build(level: SliceLevel) -> void:
 	mat.set_shader_parameter("ripple", t)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 31
-	for i in SliceWorld.PONDS.size():
-		var p: Vector4 = SliceWorld.PONDS[i]
+	for i in lv.plan.ponds.size():
+		var p: Vector4 = lv.plan.ponds[i]
 		var y: float = lv.world.pond_level[i]
 		var mi := MeshInstance3D.new()
 		var q := PlaneMesh.new()

@@ -50,26 +50,25 @@ func _ready() -> void:
 				var p := l.at(l.length * i / n)
 				var r := maxi(1, int(l.r(l.length * i / n) * s)) if l.prev == null else 1
 				_dot(img, a, s, p.x, p.z, r, Color(0.5, 0.28, 0.1) if l.prev == null else Color(0.42, 0.3, 0.2))
-	for g in lv.CAMPS:
-		for kind in ["grunts", "spies"]:
-			for p in lv.CAMPS[g][kind]:
-				_dot(img, a, s, p.x, p.z, 4, Color(1, 0.1, 0.1) if kind == "grunts" else Color(0.8, 0.2, 1))
+	var guards: Array = lv.plan.camps.values().reduce(func(all, c): return all + c.guards, [])
 	for m in lv.missions:
-		for g in m.d.guards:
-			var path: Array = g.get("beat", [])
-			for i in path.size():
-				var p := Vector2(path[i][0], path[i][1])
-				var q := Vector2(path[(i + 1) % path.size()][0], path[(i + 1) % path.size()][1])
-				for k in 40:
-					_dot(img, a, s, lerpf(p.x, q.x, k / 40.0), lerpf(p.y, q.y, k / 40.0), 1, Color(1, 0.5, 0.2))
-			var at: Array = g.at if path.is_empty() else path[0]
-			_dot(img, a, s, at[0], at[1], 5, Color(1, 0.1, 0.1) if g.kind == "grunt" else Color(0.8, 0.2, 1))
-			for l in g.get("looks", []):
-				for k in 20:
-					_dot(img, a, s, at[0] + sin(deg_to_rad(l)) * k * 0.15, at[1] + cos(deg_to_rad(l)) * k * 0.15, 1, Color(1, 0.8, 0.3))
-		for c in m.d.captives:
+		guards += m.d.guards
+		for c in m.d.get("captives", []):
 			_dot(img, a, s, c.at[0], c.at[1], 5, Color(0.3, 0.7, 1))
-		_dot(img, a, s, m.d.drum[0], m.d.drum[1], 6, Color(1, 1, 0.2))
+		if not m.d.get("drum", []).is_empty():
+			_dot(img, a, s, m.d.drum[0], m.d.drum[1], 6, Color(1, 1, 0.2))
+	for g in guards:
+		var path: Array = g.get("beat", [])
+		for i in path.size():
+			var p := Vector2(path[i][0], path[i][1])
+			var q := Vector2(path[(i + 1) % path.size()][0], path[(i + 1) % path.size()][1])
+			for k in 40:
+				_dot(img, a, s, lerpf(p.x, q.x, k / 40.0), lerpf(p.y, q.y, k / 40.0), 1, Color(1, 0.5, 0.2))
+		var at: Array = g.at if path.is_empty() else path[0]
+		_dot(img, a, s, at[0], at[1], 5, Color(1, 0.1, 0.1) if g.kind == "grunt" else Color(0.8, 0.2, 1))
+		for l in g.get("looks", []):
+			for k in 20:
+				_dot(img, a, s, at[0] + sin(deg_to_rad(l)) * k * 0.15, at[1] + cos(deg_to_rad(l)) * k * 0.15, 1, Color(1, 0.8, 0.3))
 	for m in range(int(a.x / 10) * 10, int(b.x), 10):
 		for j in img.get_height():
 			if j % 8 == 0 and m > a.x:

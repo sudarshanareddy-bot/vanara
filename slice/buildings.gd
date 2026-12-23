@@ -32,24 +32,9 @@ const SCANS := {
 	"elephant_stone": {"age": 1.0, "tint": Color(0.6, 0.6, 0.58)}, "nandi": {"age": 0.25}, "hut": {"age": 0.0, "tint": Color(0.8, 0.76, 0.68)},
 }
 
-## What stands where: kind, x, z, turn, size.
-const PLACES := [
-	["hall", 25.5, 27.0, 0.12, 0.9],
-	["gopuram", 19.0, 60.0, -0.95, 0.95],
-	["gopuram_old", -28.0, 38.5, 0.8, 0.8],
-	["arch", -1.0, 90.0, -0.29, 1.35], # the gate to Vikata's ground
-	["hut", -11.0, -4.0, 1.1, 0.95], ["hut", -13.5, 5.5, 1.9, 0.85], ["hut", 10.5, -6.5, -0.7, 0.9],
-	["nandi", 13.2, 45.6, -0.85, 1.0],
-	["elephant_stone", 16.0, 18.5, 2.2, 1.0], ["elephant_stone", 6.5, 87.5, -2.5, 0.9],
-	["wall", -15.5, 84.5, 0.35, 0.62], ["wall", 14.0, 96.5, 1.2, 0.62],
-	["pillar", -11.5, 66.0, 0.3, 0.9], ["pillar", -14.2, 65.4, 1.8, 0.75], ["pillar", -10.6, 87.0, 0.9, 0.9],
-	["pillar", 11.0, 99.5, 0.2, 0.85], ["pillar", -19.5, 34.0, 0.8, 0.95], ["pillar", -21.0, 44.5, 2.4, 0.95],
-]
-
 static var _mats := {}
 
 
-static var _feet: Array = []
 static var _blocks := {}
 
 
@@ -62,19 +47,19 @@ static func blocks(kind: String) -> Array:
 
 
 ## The ground is levelled for them before anything is built: [x, z, half width, half depth, turn].
-static func footings() -> Array:
-	if _feet.is_empty():
-		for p in PLACES:
-			var b: Array = blocks(p[0])[0]
-			var f: Vector2 = KINDS[p[0]].flat if p[0] in KINDS else Vector2(absf(b[0]) + b[2] + 0.5, absf(b[1]) + b[3] + 0.5)
-			_feet.append([p[1], p[2], f.x * p[4], f.y * p[4], p[3]])
-	return _feet
+static func footings(places: Array) -> Array:
+	var feet := []
+	for p in places:
+		var b: Array = blocks(p[0])[0]
+		var f: Vector2 = KINDS[p[0]].flat if p[0] in KINDS else Vector2(absf(b[0]) + b[2] + 0.5, absf(b[1]) + b[3] + 0.5)
+		feet.append([p[1], p[2], f.x * p[4], f.y * p[4], p[3]])
+	return feet
 
 
 ## Too near a building for a tree: open ground all round, and more on the side
 ## the camera looks from, so the stone is seen and not just its roof.
-static func crowds(x: float, z: float, room := 2.5) -> bool:
-	for f in footings():
+static func crowds(feet: Array, x: float, z: float, room := 2.5) -> bool:
+	for f in feet:
 		var here := Vector2(x, z) - Vector2(f[0], f[1])
 		if here.length_squared() > 900.0:
 			continue
@@ -86,7 +71,7 @@ static func crowds(x: float, z: float, room := 2.5) -> bool:
 
 
 func build(lv: SliceLevel) -> void:
-	for p in PLACES:
+	for p in lv.plan.d.buildings:
 		_raise(lv, p[0], Vector2(p[1], p[2]), p[3], p[4])
 
 

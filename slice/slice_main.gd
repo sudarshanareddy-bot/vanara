@@ -20,6 +20,9 @@ extends Node
 
 const SETTINGS := "user://slice_settings.cfg"
 
+static var next_level := "" ## which level to build when the scene is loaded again
+static var next_place := "" ## and where to begin at once; "" shows the title
+
 var level: SliceLevel
 var hud: SliceHud
 var menu: SliceMenu
@@ -54,6 +57,7 @@ func _ready() -> void:
 	SliceRakshasa.old = "--old-enemies" in args
 	SliceLevel.quality = int(settings.quality)
 	level = SliceLevel.new()
+	level.plan = SlicePlan.open(_which_level(args))
 	level.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(level)
 	hud = SliceHud.new()
@@ -114,7 +118,23 @@ func _ready() -> void:
 	if "--slice-shots" in args:
 		add_child(load("res://slice/tests/slice_shots.gd").new())
 		return
+	if next_place != "":
+		var place := next_place
+		next_place = ""
+		return begin_from(place)
 	show_title()
+
+
+## The one asked for, else that of the journey under way, else the first.
+func _which_level(args: Array) -> String:
+	for a: String in args:
+		if a.begins_with("level="):
+			return a.substr(6)
+	var id := next_level
+	next_level = ""
+	if id == "":
+		id = str(SliceSave.part("run", {}).get("level", ""))
+	return id if SlicePlan.exists(id) else "prologue"
 
 
 static func setup_input() -> void:
@@ -159,7 +179,11 @@ func show_title() -> void:
 
 
 ## From a menu. Waits until the button that chose it is no longer "just pressed".
-func begin_from(place: String) -> void:
+func begin_from(place: String, id := "") -> void:
+	if place == "continue":
+		id = level.progress.run().level
+	if id != "" and id != level.plan.id:
+		return open_level(id, place)
 	menu.close()
 	hud.fade.color.a = 1.0
 	if place == "start":
@@ -167,6 +191,18 @@ func begin_from(place: String) -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	_begin(place)
+
+
+## Builds another level, and begins it at this place.
+func open_level(id: String, place := "") -> void:
+	next_level = id
+	next_place = place
+	menu.wait_for(SlicePlan.open(id).title)
+	for i in 3: # the page must be seen before the work begins
+		await get_tree().process_frame
+	get_tree().paused = false
+	Engine.time_scale = 1.0
+	get_tree().reload_current_scene()
 
 
 func _begin(place := "start") -> void:
@@ -213,11 +249,12 @@ func leave() -> void:
 
 ## A film out of the level's story, over everything; the land stands still behind it.
 func _show(what: String) -> void:
-	if _testing and not films:
+	var pictures := level.story.film(what)
+	if _testing and not films or pictures.is_empty():
 		return
 	get_tree().paused = true
 	get_viewport().disable_3d = true
-	film.play(level.story.film(what))
+	film.play(pictures)
 	await film.over
 	get_viewport().disable_3d = false
 	get_tree().paused = false

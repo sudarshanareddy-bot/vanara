@@ -1,6 +1,8 @@
 {
 	"about": "A place built into the level: who guards it and how they walk, where one can hide, what must be done. x and z in metres (tools: godot --headless -- --slice-map draws the plan). Yaw in degrees: 0 looks along +z (away from the camera, to the upper left of the screen), 90 along +x.",
+	"type": "sneak",
 	"id": "watchers",
+	"gift": "watchers_unseen",
 	"title": "The Eight Watchers",
 	"kicker": "SIDE STORY",
 	"intro": "Ravana has set eight rakshasas in these woods to watch Rama. They have caught three vanara scouts. Crouch, and go in quietly: over the wall, round it, or through the trees.",
@@ -51,6 +53,7 @@
 	"wave_every": 14,
 	"patrol_after": 7,
 	"done": {
+		"kicker": "ALL THREE SCOUTS SAVED",
 		"title": "The Scouts Are Free",
 		"lore": "Valmiki tells that Ravana sent eight rakshasas to Janasthana to watch Rama, and that Sita dropped her jewels among five vanaras on a hill. The scouts and their rescue are made up for this game."
 	}

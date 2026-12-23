@@ -87,7 +87,7 @@ func _ready() -> void:
 			for d in lv.demons:
 				d.queue_free()
 			lv.demons.clear()
-			lv.camps_broken = lv.CAMPS.keys()
+			lv.camps_broken = lv.plan.camps.keys()
 			for q in spots:
 				_stand(q)
 				await _run(secs)

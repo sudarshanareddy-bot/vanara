@@ -1,22 +1,13 @@
 class_name SliceMission
-extends Node3D
-## A place with a task of its own inside the level, read from a file in
-## slice/missions/: guards and their beats, hiding places, captives, a war drum.
+extends SliceTask
+## The task "sneak": guards and their beats, hiding places, captives, a war drum.
 ## Nothing here ends the game: being seen only makes it a fight or a flight.
 
-const DIR := "res://slice/missions/"
-
-var d := {}
-var id := ""
-var lv: SliceLevel
-var entered := false
-var done := false
 var seen := false ## has any of them recognised him?
 var alarm := false
 var captives: Array = [] ## {node, at, says, free}
 var drum: Node3D
 var drum_cut := false
-var _hold := 0.0 ## how long E is held at a captive or the drum
 var _called: Array = [] ## whom the drum brought
 var _runner_t := 0.0
 var _posts := {} ## name of a guard: he himself
@@ -30,91 +21,26 @@ var _wave := 0 ## how many times the drum has brought more
 var _wave_t := 0.0
 
 
-static func open(file: String) -> SliceMission:
-	var m := SliceMission.new()
-	m.d = (load(DIR + file + ".json") as JSON).data
-	m.id = m.d.id
-	m.name = m.id
-	return m
-
-
-func area_dist(p: Vector3) -> float:
-	return Vector2(p.x - d.area[0], p.z - d.area[1]).length() - d.area[2]
-
-
-## Open ground: only grass and low plants grow here.
-func keeps_clear(x: float, z: float) -> bool:
-	for c in d.clear:
-		if Vector2(x - c[0], z - c[1]).length() < c[2]:
-			return true
-	return false
+func first() -> Dictionary:
+	return {"goal": "Free the captives", "captive": "scout", "shout": 8.5, "cry": 1.7, "at_once": 3, "fury": 2.4, "fury_from": 5, "fury_over": 14,
+		"captives": [], "drum": [], "reinforce": [], "wave_every": 14, "patrol_after": 7, "weakens_boss": true}
 
 
 # ------------------------------------------------------------------ building
-## Before the jungle is scattered, so that it grows round this.
-func plant(level: SliceLevel) -> void:
-	lv = level
-	for t in d.trees:
-		lv._grow(t[0], _ground(t[1], t[2]), t[3], fposmod(t[1] * 1.7, TAU), 5.0)
-	for r in d.rocks:
-		lv._mm_add(r[0], _ground(r[1], r[2]) - Vector3(0, 0.08, 0), r[3], r[4], true)
-	for h in d.hides:
-		lv.grow_hide(h[0], h[1], h[2])
-
-
-## After it, when the boughs over the beats can find room.
-func plant_boughs() -> void:
-	for q in d.boughs:
-		lv._grow_over(q[0], Vector3(q[1], 0, q[2]), Vector3(q[3], 0, q[4]))
-
-
 func build() -> void:
-	for f in d.fires:
-		_campfire(_ground(f[0], f[1]))
-	for s in d.stakes:
-		lv.war_stake(_ground(s[0], s[1]))
-	_build_drum(_ground(d.drum[0], d.drum[1]))
+	super()
+	for i in d.guards.size():
+		if not d.guards[i].has("name"):
+			d.guards[i].name = "guard %d" % i
+	if d.drum.is_empty():
+		drum = Node3D.new() # none to hear
+		add_child(drum)
+		drum.position = Vector3(0, -1000, 0)
+		drum_cut = true
+	else:
+		_build_drum(_ground(d.drum[0], d.drum[1]))
 	for c in d.captives:
 		_build_captive(c)
-
-
-func _ground(x: float, z: float) -> Vector3:
-	return Vector3(x, lv.height_at(x, z), z)
-
-
-func _mat(col: Color, rough := 0.9) -> StandardMaterial3D:
-	var m := StandardMaterial3D.new()
-	m.albedo_color = col
-	m.roughness = rough
-	return m
-
-
-func _rod(a: Vector3, b: Vector3, r: float, mat: Material, parent: Node3D) -> MeshInstance3D:
-	var m := MeshInstance3D.new()
-	var c := CylinderMesh.new()
-	c.top_radius = r * 0.85
-	c.bottom_radius = r
-	c.height = a.distance_to(b)
-	c.radial_segments = 8
-	m.mesh = c
-	m.material_override = mat
-	parent.add_child(m)
-	m.position = (a + b) * 0.5
-	m.basis = Basis(Quaternion(Vector3.UP, (b - a).normalized()))
-	return m
-
-
-func _campfire(at: Vector3) -> void:
-	var n := Node3D.new()
-	n.position = at
-	add_child(n)
-	var wood := _mat(Color(0.1, 0.06, 0.04))
-	for i in 5:
-		var a := TAU * i / 5.0
-		_rod(Vector3(cos(a), 0.05, sin(a)) * 0.62, Vector3(-cos(a) * 0.1, 0.42, -sin(a) * 0.1), 0.07, wood, n)
-	n.add_child(SliceFx.fire(0.55))
-	SliceFx.stain(lv, at, 2.6, true)
-	lv.world.add_box(Vector2(at.x, at.z), Vector2(0.4, 0.4), 0.0, at.y - 0.3, at.y + 0.35)
 
 
 func _build_drum(at: Vector3) -> void:
@@ -191,13 +117,7 @@ func start() -> void:
 
 ## Puts a guard in his place.
 func _post(g: Dictionary) -> void:
-	var path: Array = g.get("beat", [])
-	var at: Array = path[0] if not path.is_empty() else g.at
-	var one := lv._spawn(g.kind, Vector3(at[0], 0, at[1]), id, false)
-	one.looks = g.get("looks", []).map(func(a): return deg_to_rad(a))
-	one.stand_guard()
-	one.beat = path.map(func(p): return Vector3(p[0], 0, p[1]))
-	_posts[g.name] = one
+	_posts[g.name] = _guard(g)
 
 
 ## A journey goes on: those already slain then stay slain after a fall too.
@@ -270,7 +190,7 @@ func _hands(dt: float) -> void:
 		_hold = 0.0
 		lv.hud.hold(0.0)
 		return
-	lv.tip = "Hold [s_interact]  Untie the scout" if not pick.is_empty() else "Hold [s_interact]  Cut the drum skin"
+	lv.tip = "Hold [s_interact]  Untie the %s" % d.captive if not pick.is_empty() else "Hold [s_interact]  Cut the drum skin"
 	if Input.is_action_pressed("s_interact") and h.input_enabled and h._stick().length() < 0.3:
 		_hold += dt
 		var to: Vector3 = (pick.at if not pick.is_empty() else drum.position) - h.position
@@ -318,6 +238,9 @@ func _free(c: Dictionary) -> void:
 	c.who.go_free(self, _way_out(c.at))
 	if left_to_free() == 0:
 		_finish()
+	elif d.hides.is_empty():
+		lv.checkpoint = c.at
+		_gone = _empty_posts()
 	else: # if he falls, he starts again from the leaves nearest to here
 		var best: Array = d.hides[0]
 		for one in d.hides:
@@ -341,15 +264,15 @@ func _way_out(from: Vector3) -> Vector3:
 
 func _finish() -> void:
 	done = true
-	lv.scouts_freed = true
+	lv.scouts_freed = lv.scouts_freed or d.weakens_boss
 	lv.progress.want()
-	var gift := not seen and lv.progress.gift("watchers_unseen")
+	var gift: bool = not seen and d.gift != "" and lv.progress.gift(d.gift)
 	if not seen:
 		lv.hero.bhakti = lv.hero.max_bhakti
 		lv.hero.max_salves += 1 if gift else 0
 		lv.hero.salves = lv.hero.max_salves
 	get_tree().create_timer(5.5).timeout.connect(func():
-		lv.hud.story("NEVER SEEN: ONE MORE SALVE TO CARRY" if gift else "NEVER SEEN" if not seen else "ALL THREE SCOUTS SAVED", d.done.title, d.done.lore, 8.0))
+		lv.hud.story("NEVER SEEN: ONE MORE SALVE TO CARRY" if gift else "NEVER SEEN" if not seen else d.done.get("kicker", ""), d.done.get("title", d.title), d.done.get("lore", ""), 8.0))
 
 
 # ------------------------------------------------------------------ the alarm
@@ -447,6 +370,22 @@ func roused() -> bool:
 	return heat > d.fury_from
 
 
+func at_once() -> int:
+	return d.at_once if roused() else 2
+
+
+func shout() -> float:
+	return d.shout
+
+
+func drum_whole() -> bool:
+	return not drum_cut and not alarm
+
+
+func drum_spot() -> Vector3:
+	return drum.position
+
+
 ## From 1 up to what the file says.
 func fury() -> float:
 	return 1.0 + (d.fury - 1.0) * clampf((heat - d.fury_from) / d.fury_over, 0.0, 1.0)
@@ -508,7 +447,7 @@ func memory() -> Dictionary:
 func recall(s: Dictionary) -> void:
 	entered = s.get("entered") == true
 	done = s.get("done") == true
-	lv.scouts_freed = lv.scouts_freed or done
+	lv.scouts_freed = lv.scouts_freed or (done and d.weakens_boss)
 	if s.get("drum_cut") == true:
 		_open_skins()
 	var gone: Array = s.free if s.get("free") is Array else []

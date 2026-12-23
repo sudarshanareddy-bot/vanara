@@ -74,6 +74,10 @@ var look := {} ## his line in SliceRakshasa.KINDS
 var gear: Array[ShaderMaterial] = [] ## what he wears and holds: his eyes glow through it
 var arrow: MeshInstance3D ## on the string while he draws
 var arms := {} ## side -> the weapon in that hand
+var prey: SliceWard ## what he has come to break; Angada only when he stands in the way
+var flee_to := Vector3.ZERO ## where he runs to in the state "flee" (tasks/chase.gd)
+var _vexed := 0.0 ## seconds he minds Angada more than his prey
+var _claw_t := -1.0 ## a blow at the prey is on its way
 
 
 func setup(lv: Node3D, k: String) -> void:
@@ -479,6 +483,9 @@ func tick(dt: float) -> void:
 	var dist := to_hero.length()
 	var before := position
 	wary = maxf(0.0, wary - dt)
+	_vexed -= dt
+	if prey and state in ["guard", "return", "search", "suspect"]:
+		_set_state("chase") # he has not come to stand about
 	if state in ["chase", "windup", "strike", "recover", "leap", "to_drum", "drumming"]:
 		_track(dt, dist, above)
 	elif state in ["guard", "return", "suspect", "search"]:
@@ -581,7 +588,14 @@ func tick(dt: float) -> void:
 			turn_towards(to_hero, dt, 6.0)
 			if st_t > 0.8:
 				_set_state("chase")
+		"flee":
+			var by := _towards(flee_to)
+			turn_towards(by, dt, 9.0)
+			position += by * speed * dt
+			play_clip("run", 0.2, speed / 4.0)
 		"chase":
+			if _harries(dt, dist, absf(above)):
+				return _finish(dt, before)
 			if hero.dead:
 				play_clip("idle")
 				return _finish(dt, before)
@@ -693,6 +707,41 @@ func tick(dt: float) -> void:
 				visible = true
 				_set_state("chase")
 	_finish(dt, before)
+
+
+## He goes for what he came to break. False when Angada is the nearer trouble.
+func _harries(dt: float, dist: float, above: float) -> bool:
+	if not is_instance_valid(prey) or prey.down or not melee():
+		return false
+	if _vexed > 0.0 or dist < 2.6 and above < 1.7:
+		_claw_t = -1.0
+		_vexed = maxf(_vexed, 1.5)
+		return false
+	lost = 0.0
+	known = level.hero.position
+	var to := (prey.global_position - position) * Vector3(1, 0, 1)
+	var near := to.length() - prey.radius
+	if _claw_t >= 0.0:
+		_claw_t += dt
+		turn_towards(to, dt, 9.0)
+		if _claw_t >= _windup():
+			_claw_t = -1.0
+			cd = randf_range(1.3, 2.0)
+			if near < reach + 0.4:
+				prey.hit(dmg)
+	elif near > reach * 0.75:
+		var by := _towards(prey.global_position)
+		turn_towards(by, dt, 9.0)
+		position += by * speed * 0.85 * dt
+		play_clip("run", 0.2, 0.8 * speed / 4.0)
+	else:
+		turn_towards(to, dt, 8.0)
+		play_clip("idle", 0.2)
+		if cd <= 0.0:
+			_claw_t = 0.0
+			move_name = "claw"
+			_attack_clip(look.blows[randi() % look.blows.size()] if not look.is_empty() else "Zombie_Scratch")
+	return true
 
 
 ## Which way to step so that they come at him from all sides: -1 to 1.
@@ -1286,7 +1335,7 @@ func _react(effect: String, push: Vector3, power: float) -> void:
 		if stars == null:
 			stars = SliceFx.daze(tall())
 			add_child(stars)
-	elif state in ["windup", "chase", "recover", "leap", "strike", "to_drum", "drumming"] and power >= 1.0:
+	elif state in ["windup", "chase", "recover", "leap", "strike", "to_drum", "drumming", "flee"] and power >= 1.0:
 		_set_state("recover")
 		play_action("Hit_Head" if randf() < 0.5 else "Hit_Chest", 1.5, 0.04)
 
@@ -1311,6 +1360,8 @@ func take_hit(amount: float, from: Vector3, power := 1.0, effect := "", wear := 
 		amount *= 1.25
 	hp -= amount
 	hits_taken += 1
+	_vexed = 4.0
+	_claw_t = -1.0
 	last_hit = Time.get_ticks_msec() / 1000.0
 	flash(1.0)
 	var push := global_position - from

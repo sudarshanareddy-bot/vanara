@@ -77,7 +77,7 @@ func _ready() -> void:
 	await _clear_group(lv, "a1")
 	await _frames(3)
 	_check("a1" in lv.camps_broken, "first camp breaks")
-	h.position = SliceLevel.SHRINE + Vector3(0, 0, 2.5)
+	h.position = lv.ground(lv.plan.lamp("shrine").at) + Vector3(0, 0, 2.5)
 	h.hp = 40
 	await _frames(2)
 	lv.light_shrine()
@@ -87,9 +87,9 @@ func _ready() -> void:
 	await _frames(5)
 	_check(lv.stage == "boss" and lv.boss != null, "boss wakes, second camp skipped")
 	await get_tree().create_timer(1.8).timeout
-	h.position = SliceLevel.BOSS_C + Vector3(30, 0, 0)
+	h.position = lv.plan.boss_at + Vector3(30, 0, 0)
 	await _frames(3)
-	_check(Vector2(h.position.x - SliceLevel.BOSS_C.x, h.position.z - SliceLevel.BOSS_C.z).length() <= SliceLevel.RING_R, "the ring of smoke holds him in the fight")
+	_check(Vector2(h.position.x - lv.plan.boss_at.x, h.position.z - lv.plan.boss_at.z).length() <= lv.plan.ring, "the ring of smoke holds him in the fight")
 	# a fall in the fight: the ring drops and Vikata waits again
 	h.invuln = 0.0
 	h.dodge_t = 0.0

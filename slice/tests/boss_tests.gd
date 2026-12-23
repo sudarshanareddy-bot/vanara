@@ -225,7 +225,7 @@ func _pillars() -> void:
 	var p: Dictionary = lv.arena.pillars[0]
 	var boxes: int = lv.world.boxes.size()
 	for n in 2:
-		var side: Vector3 = SliceLevel.BOSS_C - p.at
+		var side: Vector3 = lv.plan.boss_at - p.at
 		side = (side * Vector3(1, 0, 1)).normalized()
 		v.position = p.at + side * 7.0
 		v.position.y = lv.height_at(v.position.x, v.position.z)
@@ -268,7 +268,7 @@ func _the_flood() -> void:
 	await _secs(1.5)
 	t._check(h.hp == was and h.position.y > top - 0.4, "on top of a pillar he is safe")
 	await _secs(8.0, func(): return v.state == "chase")
-	_put(SliceLevel.BOSS_C)
+	_put(lv.plan.boss_at)
 	await _secs(8.0, func(): return v.state == "exposed")
 	t._check(v.state == "exposed", "when the smoke is spent, so is he (%s)" % v.state)
 

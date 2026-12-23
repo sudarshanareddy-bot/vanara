@@ -5,6 +5,7 @@ extends Node
 ## Same text = the level is the same: land, plants, solid things, people.
 
 var out: PackedStringArray = []
+var _digits := RegEx.create_from_string("-?\\d+\\.\\d+(e-?\\d+)?")
 
 
 func _ready() -> void:
@@ -33,12 +34,13 @@ func _ready() -> void:
 	_line("palms", lv.palms.map(func(q): return q.at))
 	_line("lamps", lv.lamps.map(func(l): return [l.id, l.title, l.position, l.at]))
 	_line("animals", lv.wildlife.map(func(a): return [a.kind, a.home]))
-	for c in lv.get_children():
+	for name_ in lv._mm:
+		for e in lv._mm[name_]:
+			_line(name_, e.list)
+	_line("flower beds", lv.meadow.beds)
+	for c in lv.meadow.get_children(): # without a screen the places themselves cannot be read back
 		if c is MultiMeshInstance3D:
-			_line(c.get_meta("plant", "?"), c.multimesh.buffer)
-	for c in lv.meadow.get_children():
-		if c is MultiMeshInstance3D:
-			_line("meadow %s" % c.position, c.multimesh.buffer)
+			_line("meadow", [c.position, c.multimesh.instance_count])
 	for f in get_tree().get_nodes_in_group("camp_fire"):
 		_line("fire", f.position)
 	main._begin()
@@ -59,4 +61,11 @@ func _ready() -> void:
 
 func _line(what: String, v: Variant) -> void:
 	var t := var_to_str(v)
+	if t.length() < 40000: # a thousandth of a millimetre is no difference
+		var short := ""
+		var at := 0
+		for m in _digits.search_all(t):
+			short += t.substr(at, m.get_start() - at) + "%.4f" % float(m.get_string())
+			at = m.get_end()
+		t = (short + t.substr(at)).replace("-0.0000", "0.0000")
 	out.append("%s  %d  %s" % [what, v.size() if v is Array or v is PackedFloat32Array or v is PackedVector3Array else 1, t.md5_text() if t.length() > 400 else t.replace("\n", " ")])

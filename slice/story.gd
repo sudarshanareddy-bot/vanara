@@ -47,7 +47,7 @@ static func found() -> Array:
 
 func setup(level: SliceLevel, file: String) -> void:
 	lv = level
-	d = read(file)
+	d = SlicePlan.filled(read(file) if file != "" else {}, {"films": {}, "cast": {}, "talks": [], "barks": [], "leaves": [], "earned": []})
 	box = SliceTalkBox.new()
 	add_child(box)
 	for l in d.leaves:

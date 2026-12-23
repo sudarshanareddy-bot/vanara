@@ -42,10 +42,10 @@ func build(lv: SliceLevel, mask: Texture2D) -> void:
 	tuft.seed = 21
 	tuft.frequency = 0.07
 	var w := lv.world
-	var x0 := SliceWorld.RIM_C.x - SliceWorld.RIM_HALF.x - 4.0
-	var z0 := SliceWorld.RIM_C.y - SliceWorld.RIM_HALF.y - 4.0
-	var nx := ceili((SliceWorld.RIM_HALF.x * 2.0 + 8.0) / CELL)
-	var nz := ceili((SliceWorld.RIM_HALF.y * 2.0 + 8.0) / CELL)
+	var x0 := lv.plan.middle.x - lv.plan.half.x - 4.0
+	var z0 := lv.plan.middle.y - lv.plan.half.y - 4.0
+	var nx := ceili((lv.plan.half.x * 2.0 + 8.0) / CELL)
+	var nz := ceili((lv.plan.half.y * 2.0 + 8.0) / CELL)
 	var step := 1.0 / PER_M
 	for cz in nz:
 		for cx in nx:

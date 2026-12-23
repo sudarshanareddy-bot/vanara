@@ -12,7 +12,7 @@ func run(tests: Node, level: SliceLevel) -> void:
 	t = tests
 	lv = level
 	h = lv.hero
-	m = lv.missions[0]
+	m = (lv.missions[0] as SliceMission)
 	lv.using_pad = true
 	_layout()
 	await _reachable()

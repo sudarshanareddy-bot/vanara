@@ -154,7 +154,7 @@ func _sling() -> void:
 
 
 func _palm() -> void:
-	var p: Vector3 = lv.PALMS[0]
+	var p: Vector3 = lv.palms[0].at
 	await _stand(p + Vector3(0.6, 0, -0.9))
 	var d := _foe(p + Vector3(0.5, 0, 2.6))
 	var e := _more(p + Vector3(-1.2, 0, 2.4))
@@ -185,7 +185,7 @@ func _finisher() -> void:
 
 
 func _takedown() -> void:
-	t._check(lv.over_beat.size() == lv.OVER_BEAT.size() + lv.missions[0].d.boughs.size(), "a bough hangs over every guard's beat")
+	t._check(lv.over_beat.size() == lv.plan.d.boughs.size() + (lv.missions[0] as SliceMission).d.boughs.size(), "a bough hangs over every guard's beat")
 	h.max_hp = 1000.0
 	var slowest := 0
 	for key in lv.world.limbs: # choosing the camera's place must not be felt, on any bough
@@ -194,7 +194,7 @@ func _takedown() -> void:
 		lv._clear_view(l.at(l.length * 0.5))
 		slowest = maxi(slowest, Time.get_ticks_usec() - since)
 	print("choosing a view takes at most %.1f ms" % (slowest / 1000.0))
-	for b in lv.over_beat.slice(0, lv.OVER_BEAT.size()):
+	for b in lv.over_beat.slice(0, lv.plan.d.boughs.size()):
 		var kills := h.kills
 		var l := _bough(b)
 		t._check(l != null, "a bough to hang from at %s" % b)

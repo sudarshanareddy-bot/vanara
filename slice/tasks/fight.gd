@@ -1,0 +1,23 @@
+class_name SliceFight
+extends SliceTask
+## The task "fight": drive every one of its guards out of the place.
+
+
+func first() -> Dictionary:
+	return {"goal": "Drive the rakshasas out"}
+
+
+func tick(_dt: float) -> bool:
+	if done:
+		return false
+	var near := area_dist(lv.hero.position)
+	if not entered and near < 6.0:
+		_enter()
+	var left := foes().size()
+	if entered and left == 0:
+		_finish()
+		return false
+	if near < 14.0:
+		lv.hud.objective("%s    %d left" % [d.goal, left])
+		return true
+	return false

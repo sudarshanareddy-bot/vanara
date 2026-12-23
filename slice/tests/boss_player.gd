@@ -81,7 +81,7 @@ func run(from) -> void:
 				print("%6.1f   hurt %.0f by %s, hp %.0f (%s)" % [_now(), _was - h.hp, by, h.hp, h.mover.state])
 		_was = h.hp
 		if not is_instance_valid(b) or b.dead or lv.stage != "boss":
-			await s._frame(((SliceLevel.BOSS_C - h.position) * Vector3(1, 0, 1)).normalized())
+			await s._frame(((lv.plan.boss_at - h.position) * Vector3(1, 0, 1)).normalized())
 			continue
 		if tell and b.state != last_state:
 			last_state = b.state
