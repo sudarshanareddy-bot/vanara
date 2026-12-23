@@ -87,6 +87,7 @@ func _ready() -> void:
 	h.dodge_t = 0.0
 	h.take_hit(9999, h.position + Vector3.FORWARD)
 	lv._respawn()
+	lv._respawn_t = -1.0 # not a second time by itself
 	await _frames(3)
 	_check(lv.stage == "roam" and lv.world.ring_r == 0.0, "the ring opens when he falls")
 	h.position = Vector3(-3, 0, 98)

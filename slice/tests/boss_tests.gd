@@ -78,6 +78,18 @@ func _put(p: Vector3) -> void:
 	h.mover._go("ground")
 
 
+## Leans the stick this way over the land.
+func _push(to: Vector3) -> void:
+	var d := (to * Vector3(1, 0, 1)).normalized()
+	var r := d.dot(Vector3(-1, 0, 1).normalized())
+	var f := d.dot(Vector3(1, 0, 1).normalized())
+	for p in [["s_right", r], ["s_left", -r], ["s_up", f], ["s_down", -f]]:
+		if p[1] > 0.05:
+			Input.action_press(p[0], p[1])
+		else:
+			Input.action_release(p[0])
+
+
 ## Every number the kit reads is there, for every boss in the folder.
 func _the_file() -> void:
 	for f in DirAccess.get_files_at("res://slice/boss"):
@@ -228,6 +240,21 @@ func _pillars() -> void:
 
 func _the_flood() -> void:
 	var v := await _fight(1)
+	var slow := []
+	for p in lv.arena.pillars:
+		if p.down:
+			continue
+		for i in 4:
+			var n := 0
+			_put(lv.world.in_ring(p.at + Vector3(0, 0, -2.6).rotated(Vector3.UP, TAU * i / 4.0), 1.0))
+			while n < 180 and not (h.mover.grounded() and h.position.y > p.top - 0.3):
+				_push(p.at - h.position)
+				n += 1
+				await _frames(1)
+			if n >= 150:
+				slow.append([i, n])
+	_push(Vector3.ZERO)
+	t._check(slow.is_empty(), "every stone can be climbed from every side %s" % [slow])
 	h.hp = 1000.0
 	_put(lv.arena.pillars[3].at + Vector3(-3, 0, 0))
 	v.begin("flood")

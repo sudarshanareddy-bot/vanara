@@ -549,20 +549,29 @@ func _to_his_knees() -> void:
 	stars = SliceFx.daze(tall())
 	add_child(stars)
 	level.audio.play_at("roar", position, -2.0, 0.7)
-	level.slow_motion(0.8, 0.3)
+	level.slow_motion(0.6, 0.4)
 	for d in level.demons.duplicate():
 		if is_instance_valid(d) and d != self and d.group == group and not d.dead:
 			d.die(Vector3.UP)
 
 
 func _on_stunned(dt: float, _to: Vector3, _dist: float) -> void:
-	play_clip("Fixing_Kneeling", 0.35, 0.4)
+	_kneel(0.0)
 	if stars:
 		stars.rotation.y += dt * 5.0
 
 
+## Sinks to his knees and stays there, whatever hits him.
+func _kneel(from: float) -> void:
+	if action != "Fixing_Kneeling":
+		play_action("Fixing_Kneeling", 1.6, 0.2)
+		anim.seek(from, true)
+		action_left = 9.0
+	_hold_clip("Fixing_Kneeling", 1.6)
+
+
 func _on_held(_dt: float, _to: Vector3, _dist: float) -> void:
-	play_clip("Dizzy", 0.2)
+	_kneel(1.2)
 	if st_t > 4.0:
 		die(Vector3.ZERO)
 
