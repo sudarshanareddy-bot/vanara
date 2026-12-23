@@ -48,15 +48,19 @@ class Gear:
         self.c.append(c)
         k = np.full(len(v), KINDS[kind] + 0.5) / 16.0
         self.uv.append(np.stack([k, np.zeros(len(v)) if along is None else np.asarray(along, float)], axis=1))
-        if bone == "skin":
+        if bone in ("skin", "trunk"):
             w = {}
             for i, p in enumerate(v):
                 near = self.kd.find_n(p, 4)
                 tot = sum(1.0 / (d + 0.01) for _, _, d in near)
                 for _, j, d in near:
                     for b, a in self.bw.items():
+                        if bone == "trunk" and ("arm" in b or "thigh" in b or "head" in b):
+                            continue
                         if a[j] > 0.01:
                             w.setdefault(b, np.zeros(len(v)))[i] += a[j] / (d + 0.01) / tot
+            tot = sum(w.values())
+            w = {b: a / np.maximum(tot, 1e-6) for b, a in w.items()}
         elif isinstance(bone, dict):
             w = {b: np.broadcast_to(np.asarray(a, float), (len(v),)).copy() for b, a in bone.items()}
         else:
@@ -220,7 +224,7 @@ class Gear:
         self.sweep(p, prof, col, kind, w, out=d, closed=True, prof_closed=False)
         for i in range(beads):
             k = int(i * n / beads)
-            self.ball(p[k] + d[k] * thick, width * 0.17, bead_col or col, kind, w, 6, 4)
+            self.ball(p[k] + d[k] * thick, min(width * 0.17, 0.0085), bead_col or col, kind, w, 6, 4)
         return p, d
 
     def string(self, p, every, r, col, kind, bone="skin", closed=True, vary=0.0, seg=6):
@@ -244,7 +248,7 @@ class Gear:
         rng = np.random.default_rng(seed)
         ang = np.linspace(0, 2 * np.pi, n, endpoint=False)
         hip = self.bones["DEF-hips"][0]
-        low = self.body[(self.body[:, 2] < top + 0.03) & (np.abs(self.body[:, 0]) < 0.6)]
+        low = self.body[(self.body[:, 2] < top + 0.004) & (np.abs(self.body[:, 0]) < 0.6)]
         zs = np.linspace(top, hem, rows)
         cx, cy = 0.0, hip[1]
         R = np.zeros((rows, n))
@@ -415,15 +419,15 @@ class Gear:
     def eyes(self, l, r_, size, iris, bone="DEF-head", white=(0.75, 0.66, 0.5), look=(0, -1, -0.12), glow=True):
         for p in (l, r_):
             d = unit(look)
-            self.ball(p, size, white, "eye", bone, 14, 9, axis=d)
+            self.ball(p, size, white, "eye", bone, 16, 14, axis=d)
             v = self.v[-1]
             k = unit(v - p) @ d
             c = self.c[-1]
-            c[k > 0.72] = iris
-            c[k > 0.93] = (0.01, 0.005, 0.005)
+            c[k > 0.62] = iris
+            c[k > 0.95] = (0.01, 0.005, 0.005)
             if glow:
-                self.uv[-1][k > 0.72, 0] = (KINDS["glow"] + 0.5) / 16
-                self.uv[-1][k > 0.93, 0] = (KINDS["eye"] + 0.5) / 16
+                self.uv[-1][k > 0.62, 0] = (KINDS["glow"] + 0.5) / 16
+                self.uv[-1][k > 0.95, 0] = (KINDS["eye"] + 0.5) / 16
 
     def shade(self, rays=20, reach=0.22, seed=2, others=None):
         """Darkens the colours where little sky reaches (baked soft shadow)."""

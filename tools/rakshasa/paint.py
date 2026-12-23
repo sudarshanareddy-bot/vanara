@@ -105,7 +105,7 @@ def skin(p, no, ao, curve, w, m, d, seed=9):
     bz = m["brow"][2]
     mouth = np.linalg.norm((p - m["lip"] - [0, 0, -0.022]) * [0.62, 0.5, 1.5], axis=1)
     c = mix(c, np.array([0.16, 0.012, 0.012]), step(0.036, 0.022, mouth + wob * 0.006) * head * 0.8)
-    kohl = step(2.7, 1.7, eye + wob * 0.8) * front
+    kohl = step(2.1, 1.35, eye + wob * 0.6) * front
     c = mix(c, [0.012, 0.008, 0.008], kohl * 0.92)
     paint = k["paint"]
     if paint in ("guard", "stripes"):
@@ -129,7 +129,7 @@ def skin(p, no, ao, curve, w, m, d, seed=9):
         c = mix(c, [0.02, 0.012, 0.01], step(0.4, 0.7, cheek) * step(0.045, 0.062, x) * front * 0.85)
     if paint == "ash":
         dust = step(0.42, 0.7, N.fbm(p + 4, 14, 4)) * (0.35 + 0.65 * step(0.4, 0.65, curve))
-        c = mix(c, [0.52, 0.5, 0.45], dust * 0.55 * (1 - w["ends"]))
+        c = mix(c, [0.52, 0.5, 0.45], dust * 0.4 * (1 - w["ends"]))
         for z0 in (bz + 0.012, bz + 0.024, bz + 0.036):
             c = mix(c, [0.68, 0.64, 0.56], step(0.0045, 0.003, np.abs(p[:, 2] - z0) + wob * 0.002) * step(0.05, 0.04, x) * front)
         for z0 in (0.0, 0.025, 0.05):
@@ -146,8 +146,8 @@ def skin(p, no, ao, curve, w, m, d, seed=9):
         c = mix(c, [0.24, 0.03, 0.012], hand * step(0.35, 0.6, N.fbm(p, 20, 3)) * 0.6)
     if paint == "theyyam":
         c = mix(c, [0.52, 0.07, 0.012], front * step(0.4, 0.55, 0.5 + 0.3 * wob) * step(-0.05, -0.035, p[:, 2] - m["mouth"][2] + 0.0) * 0.95)
-        c = mix(c, [0.012, 0.008, 0.008], step(3.4, 3.0, eye + wob * 0.3) * front)
-        ringd = np.abs(eye - 3.7)
+        c = mix(c, [0.012, 0.008, 0.008], step(2.5, 2.2, eye + wob * 0.3) * front)
+        ringd = np.abs(eye - 2.75)
         c = mix(c, [0.7, 0.62, 0.5], step(0.22, 0.12, ringd + wob * 0.1) * front)
         z = (p[:, 2] - bz) / 0.05
         c = mix(c, [0.72, 0.5, 0.05], step(0.011, 0.008, x) * step(-0.2, 0, z) * step(1.2, 1.0, z) * front)

@@ -9,7 +9,7 @@ moustache, flame hair and tall crowns follow South Indian door guardians
 """
 import numpy as np
 
-from gear import BLACK, BONE, CRIMSON, GOLD, IRON, OLDGOLD, unit
+from gear import BONE, CRIMSON, GOLD, IRON, OLDGOLD, frame, unit
 
 M = "macrodetails/"
 MY = M + "universal-male-young-"
@@ -143,7 +143,7 @@ def flames(g, m, n, length, r, col, tip, back=0.4, seed=5, spread=0.35, front=0.
         q = np.array([no[0] * (1 + spread), no[1] + back * t, max(no[2], 0) * 0.6 + 0.55 + 1.2 * t])
         q[0] *= 1 - 0.9 * t
         return q
-    g.locks(roots, flow, length, r, col, tip, seed=seed, curl=0.55, seg=9, sides=5)
+    g.locks(roots, flow, length, r, col, tip, seed=seed, curl=0.55, seg=10, sides=5)
 
 
 def mane(g, m, n, length, r, col, tip=None, seed=6, curl=0.35, front=0.03):
@@ -166,14 +166,32 @@ def beard(g, m, n, length, r, col, tip=None, seed=8):
     g.locks((pts, nos), lambda p, no, t: np.array([no[0] * 0.5, -0.55 + 0.5 * t, -0.9]), length, r, col, tip, seed=seed, curl=0.3, seg=6)
 
 
-def necklace(g, drop, off, r, col, kind="brass", every=0.02, base=None, vary=0.3, pend=None, bone="skin"):
+def necklace(g, drop, off, r, col, kind="brass", every=0.02, vary=0.3, wide=1.0):
     """Hangs round the neck down on the chest. drop: how deep the front hangs."""
-    n0 = g.bones["DEF-neck"][0]
-    c = np.asarray(base if base is not None else n0 + [0, 0.0, 0.035])
-    dip = lambda a: -drop * (0.5 + 0.5 * np.cos(a)) ** 1.6
-    p, d, ang, _ = g.around(c, (0, 0, 1), 56, off, dip=dip, soft=4)
+    n0, h0 = g.bones["DEF-neck"][0], g.bones["DEF-head"][0]
+    c = n0 * 0.6 + h0 * 0.4
+    side = max(g.out(c, np.array([1.0, 0, 0])) or 0.06, 0.05) * 1.25 * wide
+    ang = np.linspace(0, 2 * np.pi, 56, endpoint=False)
+    p, d = [], []
+    for a in ang:
+        f = (0.5 + 0.5 * np.cos(a))
+        x = np.sin(a) * (side + 0.35 * drop * f)
+        q = np.array([x, c[1] - np.cos(a) * side * 0.9, c[2] - 0.02 - (drop + 0.05) * f ** 1.7])
+        if np.cos(a) > 0:
+            q[1] -= 0.12 * f
+        at, no = g.nearest(q)
+        p.append(at)
+        d.append(no)
+    p, d = np.array(p), np.array(d)
+    for _ in range(3):
+        p = (np.roll(p, 1, 0) + 2 * p + np.roll(p, -1, 0)) / 4
+        d = unit(np.roll(d, 1, 0) + 2 * d + np.roll(d, -1, 0))
+    # smoothing must not sink it into him
+    for i in range(len(p)):
+        at, no = g.nearest(p[i])
+        p[i] = p[i] + no * max(0.0, off - (p[i] - at) @ no)
     if every:
-        g.string(p, every, r, col, kind, bone, vary=vary)
+        g.string(p, every, r, col, kind, "trunk", vary=vary)
     return p, d
 
 
@@ -265,7 +283,7 @@ def shield(g):
 
 def club(g):
     """A tree trunk bound and spiked with iron."""
-    shaft(g, -0.32, 0.4, 0.034, (0.1, 0.055, 0.028), wraps=((-0.26, 0.18, (0.1, 0.05, 0.03), "leather"),))
+    shaft(g, -0.3, 0.4, 0.03, (0.1, 0.055, 0.028), wraps=((-0.26, 0.18, (0.1, 0.05, 0.03), "leather"),))
     z = np.linspace(0.3, 1.32, 9)
     r = np.array([0.045, 0.062, 0.085, 0.108, 0.125, 0.138, 0.145, 0.138, 0.09])
     g.tube(np.stack([np.sin(z * 6) * 0.01, np.cos(z * 5) * 0.01, z], 1), r, (0.13, 0.075, 0.04), "wood", "w", 12, along=z)
@@ -366,7 +384,7 @@ def dress_warrior(g, m):
     necklace(g, 0.05, 0.012, 0.014, GOLD, every=0.024)
     q, d = necklace(g, 0.13, 0.012, 0.011, GOLD, every=0.021)
     for i in range(-5, 6):
-        g.leaf(q[i] + d[i] * 0.006, (0, 0, -1), d[i], 0.032, 0.05, GOLD, "brass", "skin", 0.004, 0.1)
+        g.leaf(q[i] + d[i] * 0.006, (0, 0, -1), d[i], 0.032, 0.05, GOLD, "brass", "trunk", 0.004, 0.1)
     armlets(g)
     bracers(g)
     anklets(g)
@@ -396,9 +414,9 @@ def dress_scout(g, m):
         g.tube(p + [0, 0, z], 0.013, (0.16, 0.09, 0.04), "leather", "DEF-hips", 6, closed=True)
     g.panel(p[20] + [0.05, 0.015, 0], 0.09, 0.03, 0.5, hide, None, kind="hide", out=(0, 1, 0), folds=1, depth=0.004, stripes=dark, sway=0.35)
     g.skull(p[-6] + d[-6] * 0.03 - [0, 0, 0.035], 0.085, d[-6], "DEF-hips")
-    q, d = necklace(g, 0.12, 0.01, 0.007, (0.2, 0.1, 0.05), "leather", every=0.018)
+    q, d = necklace(g, 0.17, 0.01, 0.007, (0.2, 0.1, 0.05), "leather", every=0.018)
     for i in range(-7, 8):
-        g.tooth(q[i] + d[i] * 0.004, unit([d[i][0] * 0.3, -0.25, -1]), 0.05 + 0.014 * (i % 2), 0.009, "skin")
+        g.tooth(q[i] + d[i] * 0.004, unit([d[i][0] * 0.3, -0.25, -1]), 0.05 + 0.014 * (i % 2), 0.009, "trunk")
     for S in "LR":
         for t in np.linspace(0.3, 0.86, 7):
             g.band("DEF-forearm." + S, t, 0.026, 0.005, (0.13 + 0.05 * (int(t * 20) % 2), 0.055, 0.03), "leather", off=0.001, n=16, lip=False, tilt=(0, 0.2, 0.1))
@@ -416,7 +434,9 @@ def dress_scout(g, m):
     roots = g.scalp(46, lambda p, no: p[2] > m["brow"][2] + 0.03 - 0.9 * max(0, p[1] - m["ear"][1]) and p[1] > m["brow"][1] + 0.025, 4)
     pts, nos = roots
     for i, (a, no) in enumerate(zip(pts, nos)):
-        mid = (a + k) / 2 + no * 0.02
+        hc = np.array([0, m["ear"][1], m["brow"][2] + 0.02])
+        mid = (a + k) / 2
+        mid = hc + unit(mid - hc) * max(np.linalg.norm(a - hc), np.linalg.norm(mid - hc)) * 1.22
         t = np.linspace(0, 1, 6)[:, None]
         path = (1 - t) ** 2 * a + 2 * t * (1 - t) * mid + t ** 2 * k
         g.tube(path, [0.012, 0.0125, 0.012, 0.011, 0.01, 0.008], np.array([0.05, 0.04, 0.035]) * (0.7 + 0.6 * ((i * 7) % 5) / 5), "hair", "DEF-head", 5, 0.6, along=np.linspace(0, 1, 6))
@@ -424,7 +444,7 @@ def dress_scout(g, m):
     rr = np.random.default_rng(3)
     a = rr.random(20) * 6.283
     kn = np.stack([np.cos(a), np.sin(a), 0.7 + 0 * a], 1)
-    g.locks((k + kn * 0.02 + [0, 0.005, 0.02], unit(kn)), lambda p, no, t: np.array([no[0] * (0.4 + t), no[1] * 0.4 + 0.75 * t, 1.6 - 3.1 * t]), 0.3, 0.013, (0.05, 0.04, 0.035), (0.16, 0.1, 0.07), seed=9, curl=0.4, seg=8)
+    g.locks((k + kn * 0.02 + [0, 0.005, 0.02], unit(kn)), lambda p, no, t: np.array([no[0] * (0.4 + t), no[1] * 0.4 + 0.75 * t, 1.6 - 3.1 * t]), 0.3, 0.013, (0.05, 0.04, 0.035), (0.16, 0.1, 0.07), seed=9, curl=0.4, seg=12)
     for s in (1, -1):
         a = np.linspace(0, 6.283, 12, endpoint=False)
         for j, h in enumerate((0.0, 0.03)):
@@ -522,12 +542,17 @@ def crown(g, m, tiers, col, height, wide=1.0, gem=(0.4, 0.015, 0.012), bone="DEF
     r = r0 * wide
     for i in range(tiers):
         k = 1 - i / tiers
-        q = r * (0.28 + 0.75 * k)
+        q = r * (0.24 + 0.72 * k ** 1.15)
         s = height / tiers
-        o += [[q * 0.86, h], [q * 1.0, h + s * 0.2], [q * 1.03, h + s * 0.45], [q * 0.93, h + s * 0.72], [q * 0.74, h + s * 0.95]]
+        o += [[q * 0.84, h], [q * 0.98, h + s * 0.08], [q * 0.98, h + s * 0.2], [q * 0.88, h + s * 0.26], [q * 0.95, h + s * 0.5], [q * 0.8, h + s * 0.9]]
+        for j in range(14 if i < tiers - 1 else 0):
+            a = 6.283 * (j + 0.5 * (i % 2)) / 14
+            F = frame(ax)
+            e = F[:, 0] * np.cos(a) + F[:, 1] * np.sin(a)
+            g.leaf(c + ax * (h + s * 0.18) + e * q * 0.96, unit(ax + e * 0.25), e, q * 0.36, s * 0.8, col, "brass", bone, 0.003, 0.05)
         h += s
-    o += [[r * 0.2, h + 0.005], [r * 0.26, h + 0.025], [r * 0.12, h + 0.05], [0.0, h + 0.085]]
-    g.lathe(c, ax, o, col, "brass", bone, 28, flute=0.03, flutes=14)
+    o += [[r * 0.16, h + 0.004], [r * 0.22, h + 0.022], [r * 0.1, h + 0.045], [0.0, h + 0.09]]
+    g.lathe(c, ax, o, col, "brass", bone, 28, flute=0.02, flutes=14)
     for i in range(40):
         if i % 3:
             continue
@@ -561,12 +586,12 @@ def dress_archer(g, m):
     necklace(g, 0.04, 0.012, 0.012, line, every=0.021)
     q, e = necklace(g, 0.1, 0.012, 0.009, (0.35, 0.02, 0.015), every=0.017)
     for i in range(-4, 5):
-        g.leaf(q[i] + e[i] * 0.006, (0, 0, -1), e[i], 0.03, 0.045, line, "brass", "skin", 0.004, 0.1)
+        g.leaf(q[i] + e[i] * 0.006, (0, 0, -1), e[i], 0.03, 0.045, line, "brass", "trunk", 0.004, 0.1)
     armlets(g, t=0.45, plate=0.08)
     bracers(g, t=(0.4, 0.88))
     anklets(g)
     earrings(g, m, 0.03)
-    crown(g, m, 4, line, 0.25)
+    crown(g, m, 5, line, 0.27)
     mane(g, m, 40, 0.3, 0.017, (0.02, 0.015, 0.018), (0.05, 0.035, 0.035), front=0.09)
     moustache(g, m, 0.066, 0.0085, (0.015, 0.01, 0.01), up=1.15)
     fangs(g, m, 0.024, 0.005)
@@ -595,13 +620,13 @@ def dress_sorcerer(g, m):
     # strips of red and white cloth over the robe, as Theyyam dancers wear
     for k, i in enumerate((0, 5, 10, 16, 22, 28, 34, 39)):
         g.panel(p[i] + d[i] * 0.012 - [0, 0, 0.02], 0.075, 0.12, (0.62 if k % 2 else 0.8), hem if k % 2 == 0 else (0.5, 0.42, 0.3), OLDGOLD, out=d[i], folds=2, curve=0.17, sway=0.4)
-    q, e = necklace(g, 0.31, 0.03, 0.006, (0.1, 0.05, 0.03), "leather", every=0.016)
+    q, e = necklace(g, 0.27, 0.03, 0.006, (0.1, 0.05, 0.03), "leather", every=0.016, wide=1.25)
     n = len(q)
     s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(np.vstack([q, q[:1]]), axis=0), axis=1))])
-    for i in range(11):
-        x = (i - 5) * 0.098 % s[-1]
+    for i in range(9):
+        x = (i - 4) * 0.092 % s[-1]
         k = int(np.searchsorted(s, x)) % n
-        g.skull(q[k] + e[k] * 0.02 - [0, 0, 0.02], 0.088, unit(e[k] * [1, 1, 0.2]), "skin")
+        g.skull(q[k] + e[k] * 0.02 - [0, 0, 0.02], 0.088, unit(e[k] * [1, 1, 0.2]), "trunk")
     necklace(g, 0.06, 0.012, 0.013, (0.4, 0.02, 0.015), every=0.022)
     for S in "LR":
         for t in (0.35, 0.5, 0.65):
@@ -681,7 +706,7 @@ DESIGNS = {
                     "torso/torso-muscle-pectoral-incr": 1.0, "torso/torso-muscle-dorsi-incr": 1.0, "torso/torso-vshape-incr": 0.9, "stomach/stomach-tone-incr": 1.0,
                     "legs/~-upperleg-muscle-incr": 0.8, "legs/~-lowerleg-muscle-incr": 1.0, "neck/neck-scale-horiz-incr": 1.0},
         "scale": {"DEF-head": (1.2, 1.2), "DEF-hand": (1.16, 1.1), "DEF-forearm": (1.14, 1.04), "DEF-upper_arm": (1.1, 1.0), "DEF-spine.003": (1.07, 1.0), "DEF-foot": (1.12, 1.1), "DEF-neck": (1.18, 0.9)},
-        "stoop": (10, 6), "eye": 1.32, "carve": 1.5,
+        "stoop": (10, 6), "eye": 1.6, "carve": 1.5,
         "skin": {"base": (0.235, 0.05, 0.03), "dark": (0.05, 0.012, 0.011), "light": (0.4, 0.13, 0.07), "paint": "guard", "cracks": 0.0},
         "dress": dress_warrior, "height": 1.9},
     "scout": {
@@ -691,7 +716,7 @@ DESIGNS = {
                     "chin/chin-width-incr": 0.0, "chin/chin-triangle": 1.0, "chin/chin-prognathism-incr": 1.0, "head/head-scale-horiz-decr": 0.7,
                     "stomach/stomach-tone-incr": 1.0, "torso/torso-muscle-dorsi-incr": 0.6},
         "scale": {"DEF-head": (1.18, 1.18), "DEF-hand": (1.22, 1.18), "DEF-forearm": (0.98, 1.12), "DEF-upper_arm": (0.95, 1.08), "DEF-foot": (1.05, 1.2), "DEF-neck": (0.95, 1.25), "DEF-hips": (0.94, 1.0), "DEF-spine.001": (0.9, 1.0)},
-        "stoop": (24, 14), "eye": 1.42, "carve": 2.0,
+        "stoop": (24, 14), "eye": 1.7, "carve": 2.0,
         "skin": {"base": (0.13, 0.16, 0.17), "dark": (0.03, 0.036, 0.045), "light": (0.36, 0.38, 0.36), "paint": "ash", "cracks": 0.0},
         "dress": dress_scout, "height": 1.72},
     "brute": {
@@ -700,7 +725,7 @@ DESIGNS = {
                     "chin/chin-prognathism-incr": 1.4, "chin/chin-width-incr": 2.0, "neck/neck-double-incr": 1.0, "arms/~-upperarm-muscle-incr": 1.0, "arms/~-lowerarm-muscle-incr": 1.2, "arms/~-upperarm-shoulder-muscle-incr": 1.4, "torso/torso-muscle-dorsi-incr": 1.2, "torso/torso-muscle-pectoral-incr": 0.8,
                     "ears/~-ear-scale-incr": 0.8, "ears/~-ear-lobe-incr": 1.2, "forehead/forehead-scale-vert-decr": 1.0},
         "scale": {"DEF-head": (1.0, 0.98), "DEF-hand": (1.42, 1.3), "DEF-forearm": (1.38, 1.12), "DEF-upper_arm": (1.3, 1.08), "DEF-shoulder": (1.15, 1.2), "DEF-spine.003": (1.2, 1.1), "DEF-spine.002": (1.18, 1.05), "DEF-spine.001": (1.15, 1.0), "DEF-hips": (1.12, 1.0), "DEF-thigh": (1.12, 0.84), "DEF-shin": (1.18, 0.82), "DEF-foot": (1.3, 1.15), "DEF-neck": (1.35, 0.7)},
-        "stoop": (16, 8), "eye": 1.2, "carve": 1.3,
+        "stoop": (16, 8), "eye": 1.55, "carve": 1.3, "belly": 0.13,
         "skin": {"base": (0.055, 0.075, 0.105), "dark": (0.012, 0.016, 0.024), "light": (0.2, 0.24, 0.27), "paint": "scars", "cracks": 0.0},
         "dress": dress_brute, "height": 2.65},
     "archer": {
@@ -708,7 +733,7 @@ DESIGNS = {
         "targets": {**SNARL, X + "mouth-open": 0.2, "ears/~-ear-scale-incr": 0.8, "ears/~-ear-shape-pointed": 1.2, "torso/torso-vshape-incr": 1.0, "stomach/stomach-tone-incr": 1.0,
                     "nose/nose-scale-horiz-incr": 0.4, "nose/nose-hump-incr": 0.8, "nose/nose-scale-vert-incr": 0.6, "chin/chin-width-incr": 0.5, "arms/~-upperarm-muscle-incr": 0.8, "arms/~-upperarm-shoulder-muscle-incr": 1.0, "torso/torso-muscle-pectoral-incr": 0.6},
         "scale": {"DEF-head": (1.1, 1.1), "DEF-hand": (1.1, 1.08), "DEF-thigh": (1.0, 1.06), "DEF-shin": (1.0, 1.07), "DEF-spine.003": (1.04, 1.03)},
-        "stoop": (0, 0), "eye": 1.3, "carve": 1.5,
+        "stoop": (0, 0), "eye": 1.6, "carve": 1.5,
         "skin": {"base": (0.4, 0.2, 0.06), "dark": (0.09, 0.035, 0.016), "light": (0.58, 0.36, 0.14), "paint": "stripes", "cracks": 0.0},
         "dress": dress_archer, "height": 2.0},
     "sorcerer": {
@@ -716,7 +741,7 @@ DESIGNS = {
         "targets": {**SNARL, X + "mouth-open": 0.35, "ears/~-ear-scale-incr": 1.2, "ears/~-ear-shape-pointed": 1.6, "nose/nose-hump-incr": 1.4, "nose/nose-scale-vert-incr": 1.0, "nose/nose-scale-horiz-incr": 0.3, "nose/nose-point-down": 1.0,
                     "cheek/~-cheek-inner-decr": 1.0, "chin/chin-width-incr": 0.2, "chin/chin-triangle": 0.8, "head/head-age-incr": 1.0},
         "scale": {"DEF-head": (1.16, 1.18), "DEF-hand": (1.18, 1.25), "DEF-f_index": (0.9, 1.2), "DEF-f_middle": (0.9, 1.2), "DEF-f_ring": (0.9, 1.2), "DEF-forearm": (1.0, 1.08), "DEF-neck": (0.95, 1.1)},
-        "stoop": (14, 10), "eye": 1.3, "carve": 2.0,
+        "stoop": (14, 10), "eye": 1.6, "carve": 2.0,
         "skin": {"base": (0.2, 0.15, 0.2), "dark": (0.045, 0.025, 0.055), "light": (0.45, 0.4, 0.42), "paint": "theyyam", "cracks": 0.0},
         "dress": dress_sorcerer, "height": 1.95},
     "vikata": {
@@ -725,7 +750,7 @@ DESIGNS = {
                     "chin/chin-prognathism-incr": 0.8, "chin/chin-width-incr": 1.8, "arms/~-upperarm-muscle-incr": 1.4, "arms/~-lowerarm-muscle-incr": 1.4, "arms/~-upperarm-shoulder-muscle-incr": 1.6, "torso/torso-muscle-dorsi-incr": 1.4, "torso/torso-muscle-pectoral-incr": 1.4, "stomach/stomach-tone-incr": 1.0,
                     "legs/~-upperleg-muscle-incr": 1.0, "legs/~-lowerleg-muscle-incr": 1.2, "ears/~-ear-scale-incr": 1.0, "ears/~-ear-shape-pointed": 1.0},
         "scale": {"DEF-head": (1.06, 1.06), "DEF-hand": (1.34, 1.25), "DEF-forearm": (1.3, 1.08), "DEF-upper_arm": (1.24, 1.05), "DEF-shoulder": (1.12, 1.15), "DEF-spine.003": (1.18, 1.08), "DEF-spine.002": (1.06, 1.02), "DEF-thigh": (1.1, 0.92), "DEF-shin": (1.14, 0.94), "DEF-foot": (1.22, 1.12), "DEF-neck": (1.35, 0.72)},
-        "stoop": (12, 6), "eye": 1.25, "carve": 1.6,
+        "stoop": (12, 6), "eye": 1.6, "carve": 1.6,
         "skin": {"base": (0.075, 0.05, 0.045), "dark": (0.014, 0.01, 0.01), "light": (0.2, 0.15, 0.13), "paint": "guard", "cracks": 1.0},
         "dress": dress_vikata, "height": 3.7},
 }

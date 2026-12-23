@@ -23,8 +23,7 @@ void fragment() {
 	float metal = 0.0;
 	vec3 glow = vec3(0.0);
 	if (k == 0) { // cloth: a weave, and dirt at the hem
-		vec2 w = UV2 * 420.0;
-		float weave = 0.86 + 0.14 * sin(w.x) * sin(w.y);
+		float weave = 0.8 + 0.4 * texture(noise_tex, vec2(UV2.x * 26.0, UV2.y * 2.0)).r;
 		c *= cloth_tint * weave * (0.8 + 0.4 * n1);
 		c = mix(c, vec3(0.09, 0.065, 0.045), smoothstep(0.7, 1.05, UV.y + (n2 - 0.5) * 0.35) * 0.55);
 		rough = 0.92;
@@ -43,7 +42,6 @@ void fragment() {
 		rough = mix(0.42, 0.85, rust);
 	} else if (k == 4) { // bone and horn
 		c *= 0.7 + 0.55 * n2;
-		c *= 0.85 + 0.15 * sin(UV.y * 90.0);
 		rough = 0.5;
 	} else if (k == 5) { // matted hair: fine strands along the lock
 		float strand = texture(noise_tex, vec2(UV2.x * 9.0 + UV2.y * 1.5, UV.y * 0.35)).r;

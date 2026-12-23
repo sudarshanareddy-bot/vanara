@@ -185,11 +185,15 @@ def make(name):
     v, bones, faces = shape(base, r, d)
     m = marks(base, v, bones, d)
     low = v[:B.BODY_VERTS]
+    if d.get("belly"):
+        q = bones["DEF-spine.001"][0]
+        push(low, q + [0, -0.12, 0.05], 0.3, [0, -d["belly"], -d["belly"] * 0.1], (0.85, 0.8, 1))
+        m["waist"] -= 0.085
     # bulging eyes: the lids are pushed out over them
     e = m["eye_size"] * d["eye"]
     for k in ("eye_l", "eye_r"):
         push(low, m[k] + [0, -e * 0.5, 0], e * 2.6, [0, -e * 0.32, 0])
-        m[k] = m[k] + np.array([0, -e * 0.12, 0])
+        m[k] = m[k] + np.array([0, -e * 0.3, 0])
     m["eye_size"] = e
     # a heavy brow over them
     push(low, m["brow"] + [0, 0, 0.004], 0.055, [0, -0.012, -0.004], (0.55, 1, 1.4))
