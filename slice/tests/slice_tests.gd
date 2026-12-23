@@ -40,6 +40,9 @@ func _ready() -> void:
 	if "part=tale" in only:
 		await load("res://slice/tests/tale_tests.gd").new().run(self, lv)
 		return _done()
+	if "part=editor" in only:
+		await load("res://slice/tests/editor_tests.gd").new().run(self, lv)
+		return _done()
 	if "part=plan" in only:
 		for q in SlicePlanCheck.of(lv):
 			_check(not q.bad, "%s: %s %s" % [lv.plan.id, q.says, q.at])

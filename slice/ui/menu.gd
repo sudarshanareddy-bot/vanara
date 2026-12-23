@@ -603,7 +603,7 @@ func pause() -> void:
 		["Moves", moves.bind(pause)],
 		["Settings", settings.bind(pause)],
 		["Restart from the last lamp", main.last_light],
-		["Save and quit to title", main.leave],
+		["Save and quit to title" if not SliceDesk.trying else "Back to the title" if SliceDesk.only_play else "Back to the editor", main.leave],
 	], Vector2(100, 196), 440.0)
 	_go()
 
@@ -624,7 +624,7 @@ func finished(stats: Dictionary) -> void:
 			var w := SliceUi.line_width(r[1], SliceUi.title_font(), 32)
 			SliceUi.draw_line(row, Vector2(row.size.x - w - 8, 23), r[1], SliceUi.title_font(), 32, SliceUi.RED))
 		box.add_child(row)
-	_column([["Back to the title", main.leave], ["Credits", credits.bind(finished.bind(stats))]], Vector2(100, 200), 380.0)
+	_column([["Back to the title" if not SliceDesk.trying else "Back to the title" if SliceDesk.only_play else "Back to the editor", main.leave], ["Credits", credits.bind(finished.bind(stats))]], Vector2(100, 200), 380.0)
 	# he may still be jumping about: that must not choose anything
 	var first := _first
 	get_tree().create_timer(0.9).timeout.connect(func():
@@ -634,4 +634,29 @@ func finished(stats: Dictionary) -> void:
 
 # ------------------------------------------------------------------ the level editor's list
 func levels(back: Callable) -> void:
-	pass
+	_open("levels", back)
+	_heading("Level editor", "Make levels of your own, with mouse and keyboard")
+	_column([["A new level", main.edit.bind("")], ["Back", back]], Vector2(100, 200), 380.0)
+	var box := _sheet(540.0, 150.0, 90.0)
+	var own := []
+	var games := []
+	for id in SlicePlan.list():
+		var p := SlicePlan.open(id)
+		(own if p.mine else games).append(p)
+	box.add_child(SliceRow.make("head", "Your levels"))
+	if own.is_empty():
+		box.add_child(SliceRow.make("note", "None yet. Begin a new one, or change a copy of one below."))
+	for p: SlicePlan in own:
+		var r := SliceRow.make("go", p.title, null, [], "Change it" if p.trouble == "" else p.trouble)
+		r.on_press = main.edit.bind(p.id)
+		box.add_child(r)
+		if p.trouble == "":
+			var play := SliceRow.make("go", "      Play it")
+			play.on_press = main.edit.bind(p.id, true)
+			box.add_child(play)
+	box.add_child(SliceRow.make("head", "The game's levels"))
+	for p: SlicePlan in games:
+		var r := SliceRow.make("go", p.title, null, [], "Change a copy of it. The game keeps its own")
+		r.on_press = main.edit.bind(p.id)
+		box.add_child(r)
+	_go()

@@ -1432,6 +1432,14 @@ func start_play(place := "start") -> void:
 	snap_camera()
 
 
+## Puts him down here, wherever the level begins.
+func stand_at(p: Vector3) -> void:
+	hero.position = world.collide(ground([p.x, p.z]) + Vector3(0, 0.2, 0), 0.5).p
+	hero.mover.place(hero.position)
+	checkpoint = hero.position
+	snap_camera()
+
+
 ## A guard of a camp: {kind, at, beat, looks}.
 func _guard(q: Dictionary, g: String) -> void:
 	var d := _spawn(SlicePlan.rakshasa(q.kind), SlicePlan.v3(q.at), g, false)

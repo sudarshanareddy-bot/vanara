@@ -203,6 +203,8 @@ func save(show := false) -> void:
 
 
 func _write(show: bool) -> void:
+	if not keeps:
+		return
 	if not SliceSave.write():
 		lv.hud.toast("The journey could not be saved. Is the disk full?")
 	elif show:
