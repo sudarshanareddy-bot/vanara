@@ -277,10 +277,10 @@ static func burst(parent: Node, pos: Vector3, kind: String, dir := Vector3.UP, p
 			pm.gravity = Vector3(0, -14, 0)
 			pm.scale_min = 0.4
 			pm.scale_max = 1.2
-			pm.color_ramp = ramp([Color(0.35, 0.03, 0.02, 1), Color(0.12, 0.01, 0.01, 1), Color(0.05, 0, 0, 0)], [0, 0.6, 1])
+			pm.color_ramp = ramp([Color(0.22, 0.012, 0.01, 1), Color(0.1, 0.005, 0.005, 1), Color(0.05, 0, 0, 0)], [0, 0.6, 1])
 			mat = billboard_mat(soft_dot("i", 0.6), false)
-			amount = int(30 * power)
-			size = 0.14
+			amount = int(34 * power)
+			size = 0.075
 		"ash":
 			pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
 			pm.emission_sphere_radius = 0.6 * power
@@ -430,6 +430,25 @@ static func burst(parent: Node, pos: Vector3, kind: String, dir := Vector3.UP, p
 	parent.add_child(p)
 	p.global_position = pos
 	p.finished.connect(p.queue_free)
+
+
+## Small stars that circle the head of somebody dazed.
+static func daze(tall: float) -> Node3D:
+	var root := Node3D.new()
+	root.position.y = tall + 0.12
+	for i in 4:
+		var m := MeshInstance3D.new()
+		var q := QuadMesh.new()
+		q.size = Vector2.ONE * 0.24
+		m.mesh = q
+		var mat := billboard_mat(star_tex(), true, Color(2.0, 1.5, 0.5))
+		mat.vertex_color_use_as_albedo = false
+		mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		m.material_override = mat
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		m.position = Vector3(cos(i * TAU / 4), 0.04 * (i % 2), sin(i * TAU / 4)) * 0.36
+		root.add_child(m)
+	return root
 
 
 ## Dark blood / scorch decal on the ground.

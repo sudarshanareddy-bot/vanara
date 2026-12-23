@@ -329,7 +329,7 @@ func _process(dt: float) -> void:
 	hurt_t = maxf(0.0, hurt_t - dt * 2.2)
 	var low := clampf(1.0 - h.hp / (h.max_hp * 0.3), 0, 1) if not h.dead else 0.0
 	var post := get_node("Post") as ColorRect
-	post.material.set_shader_parameter("hurt", hurt_t)
+	post.material.set_shader_parameter("hurt", hurt_t * 0.5)
 	post.material.set_shader_parameter("low", low)
 	if low > 0.0 and level.mode == "play":
 		heart_t -= dt

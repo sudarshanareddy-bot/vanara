@@ -290,7 +290,7 @@ func _boughs() -> void:
 
 ## The takedown as the player meets it: a guard on his beat, the game's own camera.
 func _beat() -> void:
-	var b := _on_bough(lv.over_beat[1 if "second" in OS.get_cmdline_user_args() else 0])
+	var b := _on_bough(lv.over_beat[1 if "second" in OS.get_cmdline_user_args() else (2 if "third" in OS.get_cmdline_user_args() else 0)])
 	await _wait(0.6)
 	await _press("s_hang", 2)
 	await _wait(0.8)

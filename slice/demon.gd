@@ -33,6 +33,7 @@ var stuck_t := 0.0 ## how long rock or trees have kept him from the hero
 var leap_cd := 0.0
 var _leap: Array = []
 var beat: Array = [] ## two places a guard walks between
+var stars: Node3D ## round his head while he is dazed
 var glanced := false ## the last blow only caught him on its way to another
 var seized := false ## held by Angada: he moves the body now
 var poise := 0.0 ## Vikata's balance: heavy blows wear it down
@@ -341,6 +342,8 @@ func tick(dt: float) -> void:
 	if state == "dormant":
 		return
 	if state == "dead":
+		if _dissolve < 0.9 and _dissolve + dt >= 0.9:
+			level.turn_to_ash(self)
 		_dissolve += dt
 		sink = maxf(0.0, _dissolve - 1.7)
 		if fly != Vector3.ZERO:
@@ -395,6 +398,8 @@ func tick(dt: float) -> void:
 				_set_state("chase")
 		"stunned":
 			play_clip("Dizzy", 0.2)
+			if stars:
+				stars.rotation.y += dt * 5.0
 			if st_t > 4.5:
 				_set_state("chase")
 				hp = maxf(hp, max_hp * 0.3)
@@ -704,6 +709,9 @@ func blink() -> void:
 func _set_state(s: String) -> void:
 	state = s
 	st_t = 0.0
+	if stars and s != "stunned" and s != "held":
+		stars.queue_free()
+		stars = null
 
 
 var _broken := false
@@ -807,7 +815,9 @@ func _react(effect: String, push: Vector3, power: float) -> void:
 		_was_stunned = true
 		_set_state("stunned")
 		stop_action()
-		SliceFx.burst(level, global_position + Vector3(0, 2.0, 0), "gold", Vector3.UP, 0.4)
+		if stars == null:
+			stars = SliceFx.daze(tall())
+			add_child(stars)
 	elif state in ["windup", "chase", "recover", "leap", "strike"] and power >= 1.0:
 		_set_state("recover")
 		play_action("Hit_Head" if randf() < 0.5 else "Hit_Chest", 1.5, 0.04)

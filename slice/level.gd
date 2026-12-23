@@ -996,7 +996,7 @@ func _build_story_props() -> void:
 	cloth.albedo_color = Color(0.22, 0.03, 0.02)
 	cloth.roughness = 1.0
 	cloth.cull_mode = BaseMaterial3D.CULL_DISABLED
-	for p in [Vector3(3.4, 0, 15), Vector3(-3.4, 0, 17), Vector3(9, 0, 30), Vector3(-9.5, 0, 23), Vector3(-2, 0, 64), Vector3(9, 0, 68), Vector3(-1.5, 0, 82), Vector3(4, 0, 84)]:
+	for p in [Vector3(3.4, 0, 15), Vector3(-3.4, 0, 17), Vector3(9, 0, 30), Vector3(-12.5, 0, 29.5), Vector3(-6.5, 0, 63), Vector3(9, 0, 68), Vector3(-1.5, 0, 82), Vector3(4, 0, 84)]:
 		var stake := MeshInstance3D.new()
 		var cy := CylinderMesh.new()
 		cy.top_radius = 0.02
@@ -1319,7 +1319,7 @@ func _tick_camera(dt: float) -> void:
 	_duck = move_toward(_duck, 1.0 if ducks else 0.0, dt / maxf(Engine.time_scale, 0.1) * 1.8)
 	var low := smoothstep(0.0, 1.0, _duck)
 	if ducks:
-		focus.y = height_at(focus.x, focus.z) + 1.0
+		focus.y = height_at(focus.x, focus.z) + 0.75
 	# step back a little when he is off the ground, to show where he can go
 	var high: float = focus.y - height_at(focus.x, focus.z)
 	var off: bool = hero.mover.on_climb() or high > 2.5
@@ -1337,7 +1337,7 @@ func _tick_camera(dt: float) -> void:
 			a += 6.0
 		_duck_pitch = lerpf(_duck_pitch, a, clampf(dt * 5.0, 0, 1))
 		var p := deg_to_rad(lerpf(cam_pitch, _duck_pitch, low))
-		var far := lerpf(cam_dist, 6.6, low)
+		var far := lerpf(cam_dist, 7.0, low)
 		_cam_pos = _cam_focus + Vector3(-0.7071 * cos(p), 0, -0.7071 * cos(p)) * far + Vector3(0, far * sin(p), 0)
 	_kick = _kick.lerp(Vector3.ZERO, clampf(dt * 14.0, 0, 1))
 	cam.global_position = _cam_pos + _kick
@@ -1834,7 +1834,7 @@ func lay_spear(at: Vector3) -> void:
 
 # ------------------------------------------------------------------ young palms
 ## Slim young palms he can tear out and swing. They grow back after a while.
-const PALMS := [Vector3(3.6, 0, 12.5), Vector3(-9.0, 0, 26.5), Vector3(8.5, 0, 31.0), Vector3(9.5, 0, 70.5), Vector3(-7.0, 0, 77.5),
+const PALMS := [Vector3(3.6, 0, 12.5), Vector3(-11.5, 0, 21.0), Vector3(8.5, 0, 31.0), Vector3(9.5, 0, 70.5), Vector3(-7.0, 0, 77.5),
 	Vector3(-12.5, 0, 102.5), Vector3(4.5, 0, 115.0), Vector3(-5.0, 0, 118.0)]
 var palms: Array = []
 
@@ -2028,13 +2028,20 @@ func on_demon_died(d: SliceDemon, push: Vector3) -> void:
 	hero.kills += 1
 	hero.bhakti = minf(hero.max_bhakti, hero.bhakti + 8.0)
 	var big := 2.4 if d.kind == "brute" else 1.0
-	SliceFx.burst(self, d.global_position + Vector3(0, 1.0 * big, 0), "ash", Vector3.UP, big)
-	SliceFx.burst(self, d.global_position + Vector3(0, 1.0 * big, 0), "embers", Vector3.UP, big)
-	SliceFx.burst(self, d.global_position + Vector3(0, 1.0 * big, 0), "ichor", (push.normalized() + Vector3.UP).normalized(), 1.5 * big)
-	SliceFx.stain(self, d.global_position, 2.4 * big, true)
-	audio.play_at("death", d.global_position, 0.0, 0.7 if d.kind == "brute" else randf_range(0.9, 1.2))
+	if not d.quiet:
+		SliceFx.burst(self, d.global_position + Vector3(0, 1.0 * big, 0), "ichor", (push.normalized() + Vector3.UP).normalized(), 1.4 * big)
+	audio.play_at("death", d.global_position, -14.0 if d.quiet else 0.0, 0.7 if d.kind == "brute" else randf_range(0.9, 1.2))
 	if d.kind != "brute" and randf() < 0.35:
 		_drop_orb(d.global_position)
+
+
+## The body burns away to ash where it fell.
+func turn_to_ash(d: SliceDemon) -> void:
+	var big := 2.2 if d.kind == "brute" else 0.8
+	var at := d.global_position + Vector3(0, 0.3 * big, 0)
+	SliceFx.burst(self, at, "ash", Vector3.UP, big)
+	SliceFx.burst(self, at, "embers", Vector3.UP, big * 0.6)
+	SliceFx.stain(self, d.global_position, 2.4 * big, true)
 
 
 func _drop_orb(p: Vector3) -> void:
