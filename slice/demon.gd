@@ -1,8 +1,10 @@
 class_name SliceDemon
 extends SliceActor
-## Rakshasas of the slice: "grunt" (claws), "spy" (Shuka's hooded casters,
-## blink away, throw violet bolts) and "brute" (Vikata, the Smoke Captain:
-## cleave, telegraphed ground slam, summons, enraged second phase).
+## Rakshasas of the slice: "grunt" (warrior with a khadga), "scout" (darts in
+## with a spear), "bruiser" (pot-bellied, club and ground slam), "archer",
+## "spy" (Shuka's sorcerers: blink away, throw violet bolts) and "brute"
+## (Vikata, the Smoke Captain: cleave, telegraphed ground slam, summons,
+## enraged second phase). Bodies, weapons and numbers: slice/rakshasa.gd.
 
 var kind := "grunt"
 var state := "dormant" ## dormant, emerge, guard, suspect (goes to look), search (has lost him), return,
@@ -37,6 +39,7 @@ var beat: Array = [] ## two places a guard walks between
 var stars: Node3D ## round his head while he is dazed
 var glanced := false ## the last blow only caught him on its way to another
 var seized := false ## held by Angada: he moves the body now
+var tired := false ## his club is stuck: a longer moment to hit him
 var poise := 0.0 ## Vikata's balance: heavy blows wear it down
 var fly := Vector3.ZERO ## speed while a blow carries him through the air
 var spin_hit := 0.0
@@ -67,9 +70,19 @@ var _been_at := Vector3.INF ## where he stood a while ago, to see that he is stu
 var _been_t := 0.0
 
 
+var look := {} ## his line in SliceRakshasa.KINDS
+var gear: Array[ShaderMaterial] = [] ## what he wears and holds: his eyes glow through it
+var arrow: MeshInstance3D ## on the string while he draws
+var arms := {} ## side -> the weapon in that hand
+
+
 func setup(lv: Node3D, k: String) -> void:
 	level = lv
 	kind = k
+	if not SliceRakshasa.old:
+		_new_look()
+		return
+	kind = SliceRakshasa.BEFORE.get(k, k)
 	match kind:
 		"grunt":
 			load_model("res://slice/assets/chars/night_demon.glb", 1.08)
@@ -127,6 +140,69 @@ func setup(lv: Node3D, k: String) -> void:
 				mod.hunch = 0.15
 	hp = max_hp
 	cd = randf_range(0.3, 1.0)
+
+
+func _new_look() -> void:
+	look = SliceRakshasa.KINDS[kind]
+	load_model(SliceRakshasa.DIR + look.body + ".glb", 1.0)
+	anim.remove_animation_library("")
+	anim.add_animation_library("", SliceRakshasa.clips(skel, look.body))
+	anim_names = {"idle": look.idle, "walk": look.get("walk", "Walk"), "run": look.run}
+	SliceRakshasa.dress(meshes, look.body, look.tints[randi() % look.tints.size()])
+	for side in [["R", look.right], ["L", look.left]]:
+		if side[1] != "":
+			var w := SliceRakshasa.give(skel, side[1], side[0], SliceRakshasa.grip(look))
+			w.material_overlay = flash_mat
+			arms[side[0]] = w
+			meshes.append(w)
+	for m in meshes:
+		var mat := m.get_surface_override_material(0) as ShaderMaterial
+		if mat and mat.shader.resource_path.ends_with("gear.gdshader"):
+			gear.append(mat)
+	max_hp = look.hp
+	speed = look.speed + (randf() * 0.4 if melee() else 0.0)
+	dmg = look.dmg
+	reach = look.reach
+	radius = look.radius
+	match kind:
+		"spy":
+			move_name = "cast"
+			aura = _smoke_aura(Color(0.25, 0.08, 0.35, 0.6), 0.6)
+		"archer":
+			arrow = SliceRakshasa.weapon("arrow")
+			arrow.top_level = true
+			arrow.visible = false
+			add_child(arrow)
+		"brute":
+			move_name = "sweep_r"
+			title = "VIKATA, THE SMOKE CAPTAIN"
+			aura = _smoke_aura(Color(0.04, 0.035, 0.03, 0.7), 1.6)
+			eye_light = OmniLight3D.new()
+			eye_light.light_color = SliceFx.EMBER
+			eye_light.light_energy = 2.0
+			eye_light.omni_range = 7.0
+			eye_light.position = Vector3(0, 3.2, 1.2)
+			add_child(eye_light)
+	hp = max_hp
+	cd = randf_range(0.3, 1.0)
+
+
+## Fights hand to hand, taking turns with the others.
+func melee() -> bool:
+	return look.get("melee", false) if not look.is_empty() else kind == "grunt"
+
+
+## Too heavy to be stopped by a light blow or carried off.
+func heavy() -> bool:
+	return look.get("heavy", false) if not look.is_empty() else kind == "brute"
+
+
+## His eyes flare up while he winds up a blow: 0 to 1.
+func _flare(k: float) -> void:
+	if eyes_mat:
+		eyes_mat.emission_energy_multiplier = 4.0 + 10.0 * k
+	for m in gear:
+		m.set_shader_parameter("glow_power", 4.0 + 12.0 * k)
 
 
 func _orig_tex() -> Texture2D:
@@ -537,7 +613,7 @@ func tick(dt: float) -> void:
 				if absf(land.y - hero.position.y) < 0.8:
 					_start_leap(land)
 					return _finish(dt, before)
-			if kind == "grunt" and not level_with and dist < 12.0:
+			if melee() and not level_with and dist < 12.0:
 				# out of reach up a tree or a wall: prowl below and hurl rocks
 				turn_towards(to_hero, dt, 8.0)
 				if dist > 5.0:
@@ -549,17 +625,17 @@ func tick(dt: float) -> void:
 					move_name = "throw"
 					_set_state("windup")
 					_attack_clip("OverhandThrow")
-			elif kind == "spy":
+			elif kind in ["spy", "archer"]:
 				_spy_move(to_hero, dist, dt)
 			else:
 				turn_towards(to_hero, dt, 8.0)
 				# grunts who must wait their turn prowl round him, spread out
-				var waits: bool = kind == "grunt" and (cd > 0.35 or level.attackers() >= 2)
+				var waits: bool = melee() and (cd > 0.35 or level.attackers() >= 2)
 				var want := 3.1 if waits else reach * 0.85
 				var by := _towards(hero.position) if dist > 2.5 else to_hero.normalized()
 				if by.dot(to_hero.normalized()) < 0.9:
 					turn_towards(by, dt, 16.0)
-				var side := _elbow_room(dist) if kind == "grunt" and dist < 7.0 else 0.0
+				var side := _elbow_room(dist) if melee() and dist < 7.0 else 0.0
 				if dist > want:
 					var sp := speed * (1.25 if enraged else 1.0)
 					if waits and dist < 5.0:
@@ -576,17 +652,19 @@ func tick(dt: float) -> void:
 					play_clip("idle", 0.2)
 				if cd <= 0.0 and dist < reach + 0.2:
 					# never more than two at once, so that a crowd can be read
-					if kind == "grunt" and level.attackers() >= 2:
+					if melee() and level.attackers() >= 2:
 						cd = randf_range(0.2, 0.5)
 					else:
 						_choose_attack(dist)
 				elif kind == "brute" and cd <= 0.0 and dist < 9.0 and randf() < dt * 0.9:
 					_start_slam()
 		"windup":
-			turn_towards(to_hero, dt, 4.0 if kind == "brute" else 9.0)
+			if kind != "archer" or st_t < _windup() - 0.22: # he lets go where he last aimed
+				turn_towards(to_hero, dt, 4.0 if heavy() else 9.0)
 			play_clip("idle", 0.15)
-			if eyes_mat:
-				eyes_mat.emission_energy_multiplier = 4.0 + 10.0 * clampf(st_t / _windup(), 0, 1)
+			_flare(clampf(st_t / _windup(), 0, 1))
+			if arrow:
+				_nock(hero)
 			if telegraph:
 				var k := clampf(st_t / _windup(), 0, 1)
 				telegraph.material_override.set_shader_parameter("fill", k)
@@ -596,9 +674,12 @@ func tick(dt: float) -> void:
 			if st_t > 0.45:
 				_set_state("recover")
 		"recover":
-			if eyes_mat:
-				eyes_mat.emission_energy_multiplier = 4.0
-			if st_t > (0.5 if kind != "brute" else 0.8):
+			_flare(0.0)
+			if kind == "scout" and st_t < 0.4 and dist < 4.5:
+				# in and out again
+				position -= to_hero.normalized() * speed * 1.1 * dt
+			if st_t > (1.3 if tired else 0.8 if kind == "brute" else 0.5):
+				tired = false
 				stop_action()
 				_set_state("chase")
 		"exposed":
@@ -620,7 +701,7 @@ func _elbow_room(dist: float) -> float:
 	var mine := atan2(position.x - hero.x, position.z - hero.z)
 	var push := 0.0
 	for d in level.demons:
-		if not is_instance_valid(d) or d == self or d.dead or d.kind != "grunt" or d.state in ["guard", "return", "suspect", "dormant"]:
+		if not is_instance_valid(d) or d == self or d.dead or not d.melee() or d.state in ["guard", "return", "suspect", "dormant"]:
 			continue
 		if Vector2(d.position.x - hero.x, d.position.z - hero.z).length() > 7.0:
 			continue
@@ -639,8 +720,8 @@ func _finish(dt: float, before: Vector3) -> void:
 	_growl_t -= dt
 	if _growl_t <= 0.0 and state == "chase":
 		_growl_t = randf_range(4.0, 9.0)
-		if kind == "grunt":
-			level.audio.play_at("growl%d" % (randi() % 2), global_position, -10.0, randf_range(0.85, 1.15))
+		if melee():
+			level.audio.play_at("growl%d" % (randi() % 2), global_position, -10.0, randf_range(0.85, 1.15) * (0.7 if heavy() else 1.25 if kind == "scout" else 1.0))
 	tick_common(dt)
 	if state != "emerge":
 		model.position.y = 0.0
@@ -666,18 +747,28 @@ func _stand_on_world(dt: float, before: Vector3) -> void:
 func _spy_move(to_hero: Vector3, dist: float, dt: float) -> void:
 	turn_towards(to_hero, dt, 8.0)
 	var want := 0.0
-	if dist < 6.0:
+	var near := 6.0 if kind == "spy" else 7.5
+	if dist < near:
 		want = -1.0
-	elif dist > 10.0:
+	elif dist > (10.0 if kind == "spy" else 13.0):
 		want = 1.0
 	var side := to_hero.normalized().cross(Vector3.UP) * sin(Time.get_ticks_msec() / 900.0 + position.x) * 0.6
 	position += (to_hero.normalized() * want + side) * speed * 0.7 * dt
-	play_clip("walk" if absf(want) > 0 else "idle", 0.2)
-	if dist < 3.2 and cd < 0.5:
+	if kind == "archer": # he shuffles to and fro on his own feet; the sorcerer glides
+		play_clip("walk", 0.2, -1.0 if want < 0.0 else 1.0)
+	else:
+		play_clip("walk" if absf(want) > 0 else "idle", 0.2)
+	if kind == "spy" and dist < 3.2 and cd < 0.5:
 		blink()
-	elif cd <= 0.0 and dist < reach:
+	elif kind == "archer" and dist < 2.2 and cd < 0.6:
+		# cornered: he kicks
+		move_name = "kick"
 		_set_state("windup")
-		_attack_clip("Spell_Simple_Shoot")
+		_attack_clip("Kick_Front")
+	elif cd <= 0.0 and dist < reach:
+		move_name = "cast"
+		_set_state("windup")
+		_attack_clip("Spell_Simple_Shoot" if kind == "spy" else "Bow_Draw")
 
 
 func _attack_clip(clip: String) -> void:
@@ -689,6 +780,10 @@ func _attack_clip(clip: String) -> void:
 
 
 func _windup() -> float:
+	if move_name == "kick":
+		return 0.45
+	if not look.is_empty():
+		return 1.15 if move_name == "slam" else look.windup if move_name != "throw" else 0.62
 	match kind:
 		"brute":
 			return 1.15 if move_name == "slam" else 0.7
@@ -698,13 +793,16 @@ func _windup() -> float:
 
 
 func _choose_attack(dist: float) -> void:
-	if kind == "brute" and randf() < 0.35:
+	if heavy() and randf() < 0.35:
 		_start_slam()
 		return
-	move_name = "sweep_r" if kind == "brute" else "claw"
+	move_name = "sweep_r" if heavy() else "claw"
 	_set_state("windup")
-	_attack_clip("Sword_Attack" if kind == "brute" else ("Zombie_Scratch" if randf() < 0.6 else "Punch_Cross"))
-	if kind == "brute":
+	if not look.is_empty():
+		_attack_clip(look.blows[randi() % look.blows.size()])
+	else:
+		_attack_clip("Sword_Attack" if kind == "brute" else ("Zombie_Scratch" if randf() < 0.6 else "Punch_Cross"))
+	if heavy():
 		level.audio.play_at("growl0", global_position, -2.0, 0.6)
 
 
@@ -712,16 +810,28 @@ func _start_slam() -> void:
 	move_name = "slam"
 	target_pos = level.hero.global_position
 	_set_state("windup")
-	_attack_clip("Sword_Regular_C")
+	_attack_clip("Sword_Regular_C" if kind == "brute" else "Overhead_Slam")
 	telegraph = MeshInstance3D.new()
 	var q := PlaneMesh.new()
-	q.size = Vector2(9.0, 9.0)
+	q.size = Vector2(9.0, 9.0) if kind == "brute" else Vector2(5.4, 5.4)
 	telegraph.mesh = q
 	telegraph.material_override = SliceFx.ring_mat(Color(1.0, 0.12, 0.04), 0.1)
 	telegraph.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	level.add_child(telegraph)
 	telegraph.global_position = target_pos + Vector3(0, 0.08, 0)
-	level.audio.play_at("roar", global_position, -6.0, 1.3)
+	level.audio.play_at("roar", global_position, -6.0 if kind == "brute" else -10.0, 1.3)
+
+
+## The arrow lies from his drawing hand to the bow, and its tip glints.
+func _nock(hero: SliceHero) -> void:
+	arrow.visible = move_name == "cast" and st_t > 0.3 * _windup()
+	if not arrow.visible:
+		return
+	var from := skel.global_transform * skel.get_bone_global_pose(skel.find_bone("DEF-hand.R")).origin
+	var to := skel.global_transform * skel.get_bone_global_pose(skel.find_bone("DEF-hand.L")).origin
+	arrow.global_transform = Transform3D(Basis(Quaternion(Vector3.UP, (to - from).normalized())), from)
+	if st_t < _windup() - 0.22:
+		target_pos = hero.global_position + Vector3(0, 0.95, 0)
 
 
 func _strike(to_hero: Vector3, dist: float) -> void:
@@ -734,6 +844,19 @@ func _strike(to_hero: Vector3, dist: float) -> void:
 		level.audio.play_at("swing1", global_position, -6.0, 0.9)
 		return
 	cd = randf_range(0.9, 1.6) * (0.75 if enraged else 1.0)
+	if move_name == "kick":
+		move_name = "cast"
+		cd = randf_range(0.6, 1.0)
+		if dist < 2.4 and above < 1.6:
+			hero_hit(dmg * 0.6)
+		return
+	if kind == "archer":
+		arrow.visible = false
+		var out := global_position + Vector3(0, 1.45, 0) + forward() * 0.6
+		level.loose_arrow(out, target_pos, dmg)
+		level.audio.play_at("swing1", global_position, -4.0, 1.7)
+		cd = randf_range(1.5, 2.4)
+		return
 	if kind == "spy":
 		level.spawn_bolt(global_position + Vector3(0, 1.4, 0) + forward() * 0.5, level.hero.global_position + Vector3(0, 1.0, 0), dmg)
 		level.audio.play_at("bolt", global_position, -4.0)
@@ -743,20 +866,31 @@ func _strike(to_hero: Vector3, dist: float) -> void:
 		if telegraph:
 			telegraph.queue_free()
 			telegraph = null
-		level.ground_impact(target_pos, 2.2)
+		var wide := 1.0 if kind == "brute" else 0.6
+		level.ground_impact(target_pos, 2.2 * wide)
 		# the shockwave runs along the ground: a jump clears it
 		var gap: Vector3 = level.hero.global_position - target_pos
-		if Vector2(gap.x, gap.z).length() < 4.6 and gap.y < 0.9:
-			level.hero.take_hit(30.0, target_pos)
+		if Vector2(gap.x, gap.z).length() < 4.6 * wide and gap.y < 0.9:
+			level.hero.take_hit(30.0 if kind == "brute" else 20.0, target_pos)
+		if kind != "brute":
+			# the club is stuck in the ground: the moment to hit him
+			tired = true
+			cd = 1.8
+			_set_state("recover")
+			return
 		_set_state("exposed")
 		level.hud.toast("Vikata is exposed! Strike now")
 		cd = 2.5
 		return
-	level.audio.play_at("swing2" if kind == "brute" else "swing0", global_position, -6.0, 0.7 if kind == "brute" else 1.2)
+	level.audio.play_at("swing2" if heavy() else "swing0", global_position, -6.0, 0.7 if heavy() else 1.2)
 	var hero: SliceHero = level.hero
 	var ang := rad_to_deg(forward().angle_to(to_hero.normalized())) if dist > 0.01 else 0.0
-	if dist < reach + 0.4 and ang < 80.0 and above < (3.2 if kind == "brute" else 1.8):
+	if dist < reach + 0.4 and ang < 80.0 and above < (3.2 if kind == "brute" else 2.3 if heavy() else 1.8):
 		hero.take_hit(dmg * (1.25 if enraged else 1.0), global_position)
+
+
+func hero_hit(amount: float) -> void:
+	level.hero.take_hit(amount, global_position)
 
 
 func blink() -> void:
@@ -792,7 +926,7 @@ var quiet := false ## died without a sound
 
 
 func tall() -> float:
-	return 3.7 if kind == "brute" else 1.85
+	return look.tall if not look.is_empty() else 3.7 if kind == "brute" else 1.85
 
 
 # ------------------------------------------------------------------ senses
@@ -1117,9 +1251,19 @@ func _react(effect: String, push: Vector3, power: float) -> void:
 	var away := push.normalized() if push.length() > 0.01 else -forward()
 	if kind == "brute":
 		return
+	if heavy() and hp >= max_hp * 0.3 or heavy() and _was_stunned:
+		# only what would throw another man makes him stagger
+		if (effect != "" or power >= 2.0) and state in ["windup", "chase", "strike"] and mercy <= 0.0:
+			mercy = 2.5
+			_leave_ground_marks()
+			_set_state("recover")
+			play_action("Hit_Chest", 1.0, 0.06)
+		return
 	if glanced and state in ["windup", "strike"]:
 		return # his own blow is on its way, a graze does not stop it
 	_leave_ground_marks()
+	if arrow:
+		arrow.visible = false
 	facing = atan2(-away.x, -away.z)
 	if effect in ["launch", "down"] and mercy <= 0.0:
 		mercy = 1.0
@@ -1169,7 +1313,7 @@ func take_hit(amount: float, from: Vector3, power := 1.0, effect := "", wear := 
 	flash(1.0)
 	var push := global_position - from
 	push.y = 0
-	var kb := 0.55 * power if kind != "brute" else 0.08 * power
+	var kb := 0.55 * power if not heavy() else (0.08 if kind == "brute" else 0.18) * power
 	if push.length() > 0.01 and state != "launched":
 		_slide = push.normalized() * minf(kb, 1.6) * 9.0
 	if hp > 0.0:
@@ -1213,6 +1357,8 @@ func die(push: Vector3, how := "") -> void:
 	var was_up := state == "launched" or state == "down"
 	dead = true
 	seized = false
+	if arrow:
+		arrow.visible = false
 	_drop_spear()
 	_set_state("dead")
 	if telegraph:

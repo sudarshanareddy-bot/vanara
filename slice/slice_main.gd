@@ -3,6 +3,7 @@ extends Node
 ## options, pause menu, the Prologue level and the end card.
 ##   --slice-shots   save review screenshots to shots/slice/
 ##   --slice-wildlife   save shots of the jungle animals
+##   --old-enemies   play against the former rakshasas
 ##   --old-angada   play with the old stand-in body
 ##   --slice-angada   save shots of the new Angada in the jungle
 ##   --slice-autoplay   play the first fight by itself and save the frames
@@ -39,6 +40,7 @@ func _ready() -> void:
 	setup_input()
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	SliceHero.new_look = not "--old-angada" in args
+	SliceRakshasa.old = "--old-enemies" in args
 	SliceLevel.quality = int(settings.quality)
 	level = SliceLevel.new()
 	level.process_mode = Node.PROCESS_MODE_PAUSABLE

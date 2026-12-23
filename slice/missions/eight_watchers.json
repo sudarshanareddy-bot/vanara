@@ -16,7 +16,7 @@
 		{"name": "drummer", "kind": "grunt", "at": [-33.0, 80.0], "looks": [120, 30]},
 		{"name": "seer", "kind": "spy", "at": [-34.5, 75.5], "looks": [100, 200, 300]},
 		{"name": "bank", "kind": "grunt", "beat": [[-41.0, 70.0], [-41.5, 79.0]]},
-		{"name": "south", "kind": "grunt", "beat": [[-27.0, 84.5], [-35.5, 85.5]]},
+		{"name": "south", "kind": "scout", "beat": [[-27.0, 84.5], [-35.5, 85.5]]},
 		{"name": "shore", "kind": "grunt", "at": [-39.5, 85.5], "looks": [170, 80]}
 	],
 	"hides": [

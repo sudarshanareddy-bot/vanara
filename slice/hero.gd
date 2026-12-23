@@ -1067,7 +1067,7 @@ func _prey_beside() -> Dictionary:
 	var best := {}
 	var least := 2.3 if not hidden() else 3.0
 	for d in level.demons:
-		if not is_instance_valid(d) or d.dead or d.kind == "brute" or not d.unaware():
+		if not is_instance_valid(d) or d.dead or d.heavy() or not d.unaware():
 			continue
 		var to: Vector3 = d.position - position
 		if absf(to.y) > 1.2:
@@ -1151,7 +1151,7 @@ func _silent_prey() -> Dictionary:
 	var best := {}
 	var least := INF
 	for d in level.demons:
-		if not is_instance_valid(d) or d.dead or d.kind == "brute" or not d.unaware():
+		if not is_instance_valid(d) or d.dead or d.heavy() or not d.unaware():
 			continue
 		var from: Vector3 = mover.bough.p if mover.state == "hang" else position
 		var to: Vector3 = d.position - from

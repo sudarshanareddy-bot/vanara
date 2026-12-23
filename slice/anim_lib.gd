@@ -72,7 +72,7 @@ static func prepare(base_inst: Node) -> void:
 		var res := lib.get_animation(a)
 		# Godot strips the "_Loop" suffix on import, so loops are listed by name.
 		res.loop_mode = Animation.LOOP_LINEAR if a in LOOPS else Animation.LOOP_NONE
-		if a.begins_with("Sword") or a.begins_with("Punch") or a.begins_with("Zombie_Scratch") or a in ["Melee_Hook", "OverhandThrow", "Spell_Simple_Shoot", "Air_Slam", "Overhead_Slam", "Jump_Attack"]:
+		if a.begins_with("Sword") or a.begins_with("Punch") or a.begins_with("Zombie_Scratch") or a in ["Melee_Hook", "OverhandThrow", "Spell_Simple_Shoot", "Air_Slam", "Overhead_Slam", "Jump_Attack", "Two_Hand_Swing", "Spear_Thrust"]:
 			hit_times[a] = _impact_time(res, dst_skel, dst_prefix)
 	src.free()
 

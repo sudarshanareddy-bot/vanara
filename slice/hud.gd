@@ -726,7 +726,7 @@ func _draw_world_ui() -> void:
 			continue
 		if d.hp >= d.max_hp and now - d.last_hit > 3.0:
 			continue
-		var p: Vector3 = d.global_position + Vector3(0, 2.3, 0)
+		var p: Vector3 = d.global_position + Vector3(0, d.tall() + 0.45, 0)
 		if level.cam.is_position_behind(p):
 			continue
 		var s := _on_screen(p)
@@ -734,4 +734,4 @@ func _draw_world_ui() -> void:
 		draw_layer.draw_style_box(SliceUi.box(Color(SliceUi.SHADE, 0.9), 5), Rect2(s.x - W / 2 - 2, s.y - 2, W + 4, 11))
 		var f := clampf(d.hp / d.max_hp, 0, 1)
 		if f > 0.03:
-			draw_layer.draw_style_box(SliceUi.box(SliceUi.EVIL if d.kind == "grunt" else Color("a35bd6"), 4), Rect2(s.x - W / 2, s.y, W * f, 7))
+			draw_layer.draw_style_box(SliceUi.box(SliceUi.EVIL if d.kind != "spy" else Color("a35bd6"), 4), Rect2(s.x - W / 2, s.y, W * f, 7))

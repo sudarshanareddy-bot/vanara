@@ -81,3 +81,10 @@ A plain list of everything not done yet in Vanara. Ticked items are done.
 - Tests: `godot --headless --fixed-fps 60 -- --slice-tests part=ui`. Pictures: `--slice-ui scene=title,play,wheel`.
 - [ ] Try it with a real gamepad (only pretend presses were tested) and measure the speed on Reddy's PC.
 - [ ] Chapters 1 to 6 are listed on the journey page but not built. The journey does not remember progress between visits yet.
+
+## v0.13.0 (23 Dec, new rakshasas)
+- Done: six rakshasas, each with his own body, weapon and way of fighting. One line each in `KINDS` in `slice/rakshasa.gd` (health, speed, blows); what they see is in `slice/senses.gd`; who stands where is `kinds` in `CAMPS` in `slice/level.gd`. Going back: start with `-- --old-enemies`.
+- To change a body: edit `tools/rakshasa/designs.py`, then `python build.py warrior` (Blender's bpy and the MakeHuman data from the PyPI wheel `anny`; see `tools/rakshasa/body.py`).
+- Pictures: `slice/tests/rakshasa_studio.tscn`; in the jungle `--slice-fight scene=lineup near medium` and `scene=foes foe=scout near`.
+- [ ] Tune their strength after a playtest. Measure the frame rate on Reddy's PC.
+- [ ] The archer's bowstring does not bend, and skirts are stiff cloth, not simulated.

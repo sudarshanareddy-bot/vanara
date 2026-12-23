@@ -331,7 +331,7 @@ func send_runner() -> void:
 			continue
 		if g.state in ["to_drum", "drumming"]:
 			return
-		if g.state != "chase" or g.kind != "grunt" or g.position.distance_to(lv.hero.position) < 5.0:
+		if g.state != "chase" or not g.melee() or g.heavy() or g.position.distance_to(lv.hero.position) < 5.0:
 			continue
 		var far: float = g.position.distance_to(drum.position)
 		if far < least:
@@ -353,7 +353,7 @@ func ring() -> void:
 			g.known = lv.hero.position
 			g.rouse(false)
 	for p in d.reinforce:
-		var one := lv._spawn("grunt", Vector3(p[0], 0, p[1]), id)
+		var one := lv._spawn("scout" if _called.size() % 2 == 0 else "grunt", Vector3(p[0], 0, p[1]), id)
 		one.known = lv.hero.position
 		_called.append(one)
 
