@@ -189,6 +189,9 @@ func _great_tree() -> void:
 	_reset(0)
 	var great: Array = lv.palms.filter(func(q): return q.great)
 	t._check(great.size() == 3, "three great palms stand")
+	for q in great: # else E would mean two things at once, or the tree would stand under another
+		var near: Array = (lv.plan.d.lamps + lv.plan.d.stones).map(func(x): return x.at) + (lv.plan.d.trees + lv.plan.d.boughs).map(func(x): return [x[1], x[2]])
+		t._check(near.all(func(x): return Vector2(x[0] - q.at.x, x[1] - q.at.z).length() > 4.0), "room round the great palm at %.0f, %.0f" % [q.at.x, q.at.z])
 	for q in great.slice(0, 2): # the third stands in Vikata's ring
 		_put(lv.world.collide(q.at + Vector3(-1.1, 0, -0.7), 0.5).p)
 		await _wait(0.3)
