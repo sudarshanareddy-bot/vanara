@@ -94,6 +94,16 @@ func _gada() -> void:
 	await _wait(0.6)
 
 
+func _ash() -> void: # how the dead go
+	await _spot()
+	var d := _foe(Vector3(2.0, 0, 5.0), 10.0)
+	await _press("s_attack", 2)
+	await _wait(0.5)
+	if is_instance_valid(d) and d.state != "dead":
+		d.die(Vector3(0.7, 0, 0.7))
+	await _wait(2.4)
+
+
 func _heavy() -> void:
 	await _spot()
 	_foe(Vector3(2.2, 0, 5.2))

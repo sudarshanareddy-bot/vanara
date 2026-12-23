@@ -600,7 +600,7 @@ func _grow_over(kind: String, spot: Vector3, camp: Vector3) -> void:
 					# the camera ducks in from (-1, 0, -1): keep the trunk out of its way
 					if (trunk - spot).normalized().dot(Vector3(0.7071, 0, 0.7071)) < -0.2:
 						continue
-					var score := trunk.distance_to(camp) + out * 0.5 - absf(rise - 3.8) * 3.0
+					var score := trunk.distance_to(camp) + out * 0.8 - absf(rise - 3.8) * 3.0
 					if score > most:
 						most = score
 						best = {"trunk": trunk, "tall": tall, "yaw": yaw, "bough": Vector3(spot.x, height_at(spot.x, spot.z) + rise, spot.z)}
@@ -1368,7 +1368,10 @@ func _tick_camera(dt: float) -> void:
 	var aloft: bool = hero.mover.floor_kind in ["limb", "perch"] and hero.mover.grounded()
 	_room = lerpf(_room, 2.0 if ducks else (1.45 if aloft else 1.0), clampf(dt * 5.0, 0, 1))
 	RenderingServer.global_shader_parameter_set("hero_room", _room)
-	RenderingServer.global_shader_parameter_set("hero_chest", focus + Vector3(0, 0.8 if hero.mover.floor_kind == "perch" and hero.mover.grounded() else 1.1, 0))
+	var chest: Vector3 = focus + Vector3(0, 0.8 if hero.mover.floor_kind == "perch" and hero.mover.grounded() else 1.1, 0)
+	if low > 0.0: # and behind him too, so that no sprig hangs between him and the guard
+		chest += (chest - _cam_pos).normalized() * 1.1 * low
+	RenderingServer.global_shader_parameter_set("hero_chest", chest)
 
 
 func snap_camera() -> void:
