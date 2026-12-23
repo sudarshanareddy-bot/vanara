@@ -48,10 +48,15 @@ func _spot(at := Vector3(0, 0, 3)) -> void:
 
 
 func _press(a: String, frames := 1, d := Vector3.ZERO) -> void:
-	Input.action_press(a)
-	for i in frames:
-		await _frame(d)
-	Input.action_release(a)
+	# sent as an event: a press made after a frame was drawn would come too late
+	for down in [true, false]:
+		var ev := InputEventAction.new()
+		ev.action = a
+		ev.pressed = down
+		Input.parse_input_event(ev)
+		if down:
+			for i in frames:
+				await _frame(d)
 
 
 func _process(_dt: float) -> void:
@@ -60,6 +65,8 @@ func _process(_dt: float) -> void:
 		if h.mover.state == "hang":
 			f = h.mover.bough.p + Vector3(0, -1.4, 0)
 		var side := look_at_side
+		if h.takedown or not h.finishing.is_empty():
+			f = h.position + Vector3(0, 1.0, 0) if h.mover.state != "hang" else f
 		lv.cam.global_position = f + side * far_off
 		lv.cam.look_at(f)
 		lv.cam.fov = 45.0

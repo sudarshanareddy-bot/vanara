@@ -1,0 +1,40 @@
+VANARA @VERSION@ - PROLOGUE: THE BURNED GROVE (the jungle of Kishkindha)
+
+1. Double-click "Put Vanara together.bat" once. It makes Vanara.exe from the
+   @PARTS@ part files.
+2. Double-click Vanara.exe. Choose "Begin the Prologue".
+
+CONTROLS (keyboard + mouse, or a controller)
+  Move ............. WASD / left stick
+  Aim .............. mouse / right stick
+  Light blow ....... left click / X      keep clicking for a combo
+  Heavy blow ....... right click / RT    hold to charge it
+  Change weapon .... 1 gada, 2 spear, 3 sling, or mouse wheel / D-pad
+  Use .............. E / RB   finish a dazed enemy, silent takedown,
+                              tear out a young palm, light the diya
+  Hang by the tail . C / LT   on a branch, or while jumping under one.
+                              Move to swing, Space to fling off, C to climb up
+  Jump ............. Space / A   (again in the air for a double jump)
+  Climb ............ run or jump at any tree, cliff or ruin
+  Dodge ............ Shift / B   (at the last moment, time slows)
+  Diving slam ...... left click while in the air
+  Bhakti Wave ...... Q / Y    (costs 40 Bhakti, earned by fighting)
+  Neem salve ....... F / LB
+  Pause ............ Esc / Start
+
+THINGS TO TRY
+  * Light, light, heavy with the gada throws an enemy into the air.
+    Light, heavy spins. Hold heavy for a great slam.
+  * Throw the spear with a heavy blow: it pins an enemy. Walk over it to
+    pick it up again. You carry three.
+  * The sling hits from a distance and from the trees.
+  * Stand by a young palm and press E. Then swing it. It breaks after 7 blows.
+  * When an enemy sways, dazed, press E beside him.
+  * Two guards of the first camp and one of the second walk under a branch.
+    Climb that tree unseen, stand on the branch, press C to hang, wait until
+    he is below you and press E. Nobody else wakes.
+
+GRAPHICS: Options > Graphics (Low / Medium / High). Turn on "Show FPS" to see
+the frame rate. If it runs slowly, choose Low.
+Needs a graphics card that supports Vulkan or DirectX 12.
+Art is stand-in: see CREDITS.md for every asset and its licence.

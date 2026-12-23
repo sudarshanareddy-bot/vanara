@@ -59,3 +59,11 @@ A plain list of everything not done yet in Vanara. Ticked items are done.
 - [ ] Elephants stand and feed; they do not walk yet. Monkeys stay on the ground.
 - [ ] Animal sounds. Teak, sal, neem, ashoka and the other trees on the design doc's list.
 - [ ] The mood switch when rakshasas are near.
+
+## v0.10.0 (23 Dec, richer combat)
+- Done: gada, spear, sling and torn-up young palms, each with its own light, heavy, charged and running blows (`slice/moveset.gd`, one line per blow: tune feel there); weapon models and hands (`slice/arsenal.gd`); enemies stagger, fly, fall, get pinned and stand dazed (`slice/demon.gd`); finishers; last-moment dodge.
+- Done: hang by the tail, swing, silent takedown (`hang` in `slice/mover.gd`, `_begin_takedown` in `slice/hero.gd`). `OVER_BEAT` in `slice/level.gd` grows a tree with a fitting bough over a guard's beat, whatever the tree model looks like.
+- Checks: `godot --headless --fixed-fps 60 -- --slice-tests part=fight`. Films: `-- --slice-fight scene=gada,heavy,spear,sling,tree,finish,hang,swing,drop,beat near every=3 size=480x360`; add `tell every=9999` under `--headless` for words instead of pictures. The first picture takes a minute or two.
+- New clips: add names to `CLIPS` in `tools/build_moves.gd`; look at them first with `slice/tests/clip_sheet.tscn`.
+- Build: export, then `tools/pack_build.sh <version> <folder>`.
+- [ ] New sounds for the new blows (sound is held off for now).
