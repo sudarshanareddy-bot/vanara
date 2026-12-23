@@ -156,7 +156,7 @@ func near(h: SliceHero) -> Thing:
 		if absf(to.y) > 1.2:
 			continue
 		to.y = 0
-		var far := to.length() - (0.2 if th.kind != "body" else 0.0)
+		var far := to.length() - (0.2 if th.kind != "body" else 0.7) # a body is meant before a stone beside it
 		if far > 0.5 and h.forward().dot(to.normalized()) < 0.0:
 			far += 0.5
 		if far < least:
