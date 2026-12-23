@@ -20,7 +20,7 @@ SPECS = {
     "pillar": ("pillar", 5.0, 2, .06, 4, {}),
     "elephant_stone": ("elestatue", 4.2, 1, .05, 3, {}),
     "nandi": ("nandi", 2.6, 1, .15, 3, {}),
-    "hut": ("hut", 6.6, 0, .5, 5, {}),
+    "hut": ("hut", 6.6, 0, .5, 5, {"solid": [[0, 0, 2.85, 2.85, -2, 2.2], [0, 0, 2.3, 2.3, 2.2, 3.2], [0, 0, 1.5, 1.5, 3.2, 4.3], [0, 0, .7, .7, 4.3, 5.3]]}),
 }
 
 
@@ -115,6 +115,7 @@ def prepare(name, packs, dest):
     if name != "arch":
         o.data.polygons.foreach_set("use_smooth", [True] * len(o.data.polygons))
     b = arch_blocks(co) if name == "arch" else blocks(co, n)
+    b = opt.get("solid", b)
     if "deep" in opt:  # two scans stand back to back
         b[0][3] = opt["deep"]
     json.dump([[round(float(v), 2) for v in r] for r in b], open("%s/%s.blocks.json" % (dest, name), "w"))

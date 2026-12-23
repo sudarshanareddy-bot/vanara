@@ -54,6 +54,8 @@ func _ready() -> void:
 		get_viewport().get_texture().get_image().save_jpg("res://shots/lush/%s_%s.jpg" % [tag, k], 0.92)
 		print("shot ", k, " tris ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME),
 			" draws ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
+		if OS.get_cmdline_user_args().has("cost"):
+			await _cost(lv, k)
 	for k in WIDE:
 		if only.is_empty() or not k in only:
 			continue
@@ -69,6 +71,37 @@ func _ready() -> void:
 	if "zoo" in only:
 		await _zoo(lv, tag)
 	get_tree().quit()
+
+
+## What each kind of thing adds to the picture, in triangles (shadows included).
+func _cost(lv: SliceLevel, place: String) -> void:
+	var groups := {}
+	for n in lv.get_children():
+		if n is Node3D:
+			var g: String = n.name.rstrip("0123456789") if n.name.begins_with("MM_") or n.name.begins_with("@MM_") else n.get_class() if n.get_script() == null else n.get_script().resource_path.get_file()
+			if g == "Node3D":
+				g = "%s %s" % [n.name, n.scene_file_path.get_file()]
+			if n is MultiMeshInstance3D:
+				g = str(n.get_meta("plant", g))
+			groups.get_or_add(g, []).append(n)
+	var all := await _tris()
+	var list := []
+	for g in groups:
+		for n in groups[g]:
+			n.visible = not n.visible
+		list.append([all - await _tris(), g])
+		for n in groups[g]:
+			n.visible = not n.visible
+	list.sort()
+	list.reverse()
+	print("cost ", place, " all ", all, " ", list.slice(0, 14))
+
+
+func _tris() -> int:
+	for i in 2:
+		await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	return RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
 
 
 ## Close looks at every kind of animal: standing, feeding, walking, running.

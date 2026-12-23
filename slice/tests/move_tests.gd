@@ -18,6 +18,7 @@ func run(runner: Node, world: SliceWorld) -> void:
 	if not "part=moves2" in a:
 		_jumps()
 		_ruins()
+		_rocks()
 		_cliffs()
 		_trees()
 	if not "part=moves1" in a:
@@ -66,11 +67,13 @@ func _jumps() -> void:
 
 
 func _trees() -> void:
-	var roots := {}
+	# one trunk for each tree: where several limbs start at its foot, the most upright
+	var trunks := {}
 	for k in w.limbs:
 		for l in w.limbs[k]:
-			if l.prev == null:
-				roots[l] = true
+			if l.prev == null and (not trunks.has(l.a) or trunks[l.a].dir.y < l.dir.y):
+				trunks[l.a] = l
+	var roots := trunks.values()
 	var bad := 0
 	var n := 0
 	var bad_down := 0
@@ -87,8 +90,8 @@ func _trees() -> void:
 		var up := _go(dir, 7.0, func(): return m.grounded() and (m.floor_kind in ["perch", "limb"] or m.pos.y > l.a.y + 4.0))
 		if not up:
 			bad += 1
-			if bad < 6:
-				print("    tree at %.1v: ended %s %s at %.1v" % [l.a, m.state, m.floor_kind, m.pos])
+			if bad < 30:
+				print("    %s at %.1v lean %.1f r %.2f: ended %s %s at %.1v" % [l.tree.get("kind", "?"), l.a, l.dir.y, l.ra, m.state, m.floor_kind, m.pos])
 			continue
 		_go(-dir, 3.0)
 		_go(Vector3.ZERO, 3.0)
@@ -119,6 +122,31 @@ func _ruins() -> void:
 			bad += 1
 			print("    ruin block at %.1v top %.1f: ended %s at %.1v" % [b.c, b.y1, m.state, m.pos])
 	t._check(bad == 0, "every ruin can be climbed (%d of %d)" % [n - bad, n])
+
+
+## Walks straight at every rock, stump and root: over the low ones, round or
+## against the tall ones, never into them.
+func _rocks() -> void:
+	var seen := {}
+	var bad := 0
+	for k in w._lumps:
+		for l: SliceWorld.Lump in w._lumps[k]:
+			if seen.has(l):
+				continue
+			seen[l] = true
+			var c := l.inv.affine_inverse().origin
+			for d: Vector3 in [Vector3(1, 0, 0), Vector3(-0.6, 0, 0.8)]:
+				m.place(c - d * 2.2)
+				var deep := 0.0
+				for i in 45:
+					m.tick(DT, d * SliceMover.SPEED, d, _screen(d), false, true)
+					if m.state == "ground":
+						deep = maxf(deep, l.top(m.pos.x, m.pos.z) - m.pos.y)
+				if deep > SliceWorld.STEP_UP + 0.05:
+					bad += 1
+					if bad < 5:
+						print("    rock at %.1v: %.2f m deep" % [c, deep])
+	t._check(bad == 0, "rocks, stumps and roots are solid (%d of them)" % seen.size())
 
 
 func _cliffs() -> void:

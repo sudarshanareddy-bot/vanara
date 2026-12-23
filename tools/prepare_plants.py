@@ -23,7 +23,7 @@ SPECS = {
     "k_peepal": ("peepal", 11.0, {"Material_0": ("wood", .07), "Material.001": ("leaf", .75), "Material.002": ("leaf", .75), "Material.003": ("leaf", .75)}, {"tex": 2048}),
     "k_banyan_old": ("cbanyan", 16.0, {"BanyanTreeBark": ("wood", .1), "BanyanTreeLeaves_1": ("leaf", .4), "BanyanTreeLeaves_2": ("leaf", .4), "Branches_03": ("leaf", .6), "Branches_04": ("leaf", .6), "Cap_03": None, "Vines_01": ("leaf", 1)}, {}),
     "k_mango": ("mango", 8.5, {"Material.002": ("wood", .13), "Material.004": None, "Material.001": ("leaf", .3)}, {"tex": 1024, "black": True}),
-    "k_palm": ("palm", 10.0, {"Tree_0Mat": ("wood", 1), "Tree_1Mat": ("solid", 1), "Tree_2Mat": ("leaf", 1), "Tree_3Mat": ("solid", .5), "Tree_4Mat": ("solid", .3)}, {}),
+    "k_palm": ("palm", 10.0, {"Tree_0Mat": ("wood", 1), "Tree_1Mat": ("solid", 1), "Tree_2Mat": ("leaf", 1), "Tree_3Mat": ("solid", .5), "Tree_4Mat": ("solid", .3)}, {"stems": 2}),
     "k_bamboo": ("bamboo", 8.0, {"Tree_0Mat": ("wood", 1), "Tree_1Mat": ("leaf", 1)}, {"pole": .3}),
     "k_banana": ("banana", 3.2, {"Tree_0Mat": ("solid", 1), "Tree_1Mat": ("leaf", 1), "Tree_2Mat": ("leaf", 1), "Tree_3Mat": ("leaf", 1), "Tree_4Mat": ("solid", .2)}, {}),
     "k_ixora": ("ixora_g", .95, {"Ixora_branches": ("solid", .2), "Ixora_bud": ("solid", .1), "Ixora_flower_01": ("leaf", 1), "Ixora_flower_02": ("leaf", 1), "Ixora_flower_03": ("leaf", 1), "Ixora_leaf_01a": ("leaf", .45), "Ixora_leaf_01d": ("leaf", .35)}, {}),
@@ -36,7 +36,7 @@ for n, o in enumerate(["B074", "B071", "B072"]):
 for n, o in enumerate(["B0512", "B0522", "B0532", "B052_", "B053_"]):
     SPECS["k_fern%d" % (n + 1)] = ("tropical", [.6, .6, .6, 1.1, 1.1][n], {B + "B051": ("leaf", 1), B + "B052": ("leaf", 1), B + "B053": ("leaf", 1)}, {"only": "SM_MZRa_Fern_" + o})
 for n, o in enumerate(["B081", "B082", "B083"]):
-    SPECS["k_arecanut%d" % (n + 1)] = ("tropical", [6.0, 7.5, 6.5][n], {"MI_MZRa_Palm_B08a": ("leaf", 1), "MI_MZRa_Palm_B08b": ("wood", .5)}, {"only": "Palm_" + o, "limbs": 12})
+    SPECS["k_arecanut%d" % (n + 1)] = ("tropical", [6.0, 7.5, 6.5][n], {"MI_MZRa_Palm_B08a": ("leaf", 1), "MI_MZRa_Palm_B08b": ("wood", .5)}, {"only": "Palm_" + o, "stems": 1, "thick": 1.6})
 SPECS["k_banana2"] = ("tropical", 2.8, {"MI_MZRa_Banana_B09a": ("leaf", 1), "MI_MZRa_Banana_B09b": ("solid", 1)}, {"only": "Banana_B092"})
 
 
@@ -206,6 +206,35 @@ def limbs(p, tall, most=44):
     return out
 
 
+def stems(p, tall, n):
+    """Palms: one or two bare stems from a shared foot, sliced by height."""
+    out, last = [], [-1] * n
+    for i in range(12):
+        q = p[(p[:, 2] >= tall * i / 14) & (p[:, 2] < tall * (i + 1) / 14)]
+        if len(q) < 4:
+            continue
+        q = q[np.argsort(q[:, 0])]
+        parts = [q] * n
+        if n == 2:
+            gap = np.diff(q[:, 0])
+            k = int(np.argmax(gap))
+            if gap[k] > tall * .025:
+                parts = [q[:k + 1], q[k + 1:]]
+        for s, a in enumerate(parts):
+            c = (a.min(0) + a.max(0)) / 2
+            wide = float((a[:, :2].max(0) - a[:, :2].min(0)).max() / 2)
+            if last[s] is None or wide > tall * .06:
+                last[s] = None  # the crown starts here
+                continue
+            if s == 1 and parts[0] is parts[1]:
+                last[1] = last[0]
+                continue
+            at = [round(float(c[0]), 3), round(tall * (i + .5) / 14 if out else 0, 3), round(float(-c[1]), 3), round(max(wide * .9, .1), 3), last[s]]
+            last[s] = len(out)
+            out.append(at)
+    return out
+
+
 def prepare(name, packs, dest):
     pack, tall, parts, opt = SPECS[name]
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -252,6 +281,15 @@ def prepare(name, packs, dest):
         o.data.vertices.foreach_set("co", co.astype(np.float32).ravel())
         o.data.update()
         if what == "wood":
+            if "thick" in opt:  # a stem he can put his arms round
+                line = np.array(stems(co, tall, 1))
+                top = line[-1, 1]
+                x, y = np.interp(co[:, 2], line[:, 1], line[:, 0]), -np.interp(co[:, 2], line[:, 1], line[:, 2])
+                f = 1 + (opt["thick"] - 1) * np.clip((top + .5 - co[:, 2]) / .5, 0, 1)
+                co[:, 0] = x + (co[:, 0] - x) * f
+                co[:, 1] = y + (co[:, 1] - y) * f
+                o.data.vertices.foreach_set("co", co.astype(np.float32).ravel())
+                o.data.update()
             wood.append(co)
         if what == "leaf":
             thin(o, share)
@@ -280,6 +318,8 @@ def prepare(name, packs, dest):
         if "pole" in opt:
             x, y = np.median(w[:, 0]), np.median(w[:, 1])
             ls = [[round(float(x), 3), round(tall * .75 * k / 3, 3), round(float(-y), 3), opt["pole"], k - 1] for k in range(4)]
+        elif "stems" in opt:
+            ls = stems(w, tall, opt["stems"])
         else:
             ls = limbs(w, tall, opt.get("limbs", 44))
         json.dump(ls, open("%s/%s.wood.json" % (dest, name), "w"))

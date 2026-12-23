@@ -457,7 +457,7 @@ func _dress() -> void:
 				if r < 0.42:
 					_mm_add(_low_plant(wet, rng), pos, 0.45 + size * 0.45, yaw)
 				elif r < 0.52 and wet < 0.2:
-					_mm_add("k_ixora", pos, 0.7 + size * 0.4, yaw)
+					_mm_add("k_ixora", pos, 0.55 + size * 0.3, yaw)
 				elif r < 0.7:
 					_mm_add(["flower_gazania", "shrub_sorrel_01"][rng.randi() % 2], pos, 0.25 + size * 0.2, yaw)
 				elif r < 0.78:
@@ -473,7 +473,7 @@ func _dress() -> void:
 				elif r < 0.58:
 					_mm_add(_low_plant(wet, rng), pos, 0.5 + size * 0.7, yaw)
 				elif r < 0.64 and wet < 0.1:
-					_mm_add("k_ixora", pos, 0.8 + size * 0.5, yaw)
+					_mm_add("k_ixora", pos, 0.6 + size * 0.4, yaw)
 				elif r <= 0.8:
 					_mm_add(["flower_gazania", "shrub_sorrel_01"][rng.randi() % 2], pos, 0.3 + size * 0.2, yaw)
 		z += 1.5
@@ -494,7 +494,7 @@ func _low_plant(wet: float, rng: RandomNumberGenerator) -> String:
 func _tall_plant(wet: float, rng: RandomNumberGenerator) -> String:
 	if wet > -0.1:
 		return ["k_monstera1", "k_monstera2", "k_monstera3"][rng.randi() % 3]
-	return ["pachira_aquatica_01", "shrub_04", "k_ixora"][rng.randi() % 3]
+	return ["pachira_aquatica_01", "shrub_04"][rng.randi() % 2]
 
 
 ## Which tree grows here, how tall, and how much room it wants. Each stretch of
@@ -806,6 +806,7 @@ func _mm_build() -> void:
 					var mmi := MultiMeshInstance3D.new()
 					mmi.multimesh = mm
 					mmi.name = "MM_" + name
+					mmi.set_meta("plant", name)
 					mmi.visibility_range_end = 70.0 if tree else 42.0
 					mmi.visibility_range_end_margin = 6.0
 					mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
@@ -906,6 +907,7 @@ func _build_story_props() -> void:
 			ap.seek(ap.get_animation("Death01").length - 0.01, true)
 			ap.pause()
 		for m in SliceActor._all(c, "MeshInstance3D"):
+			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF # they lie flat
 			for s in m.mesh.get_surface_count():
 				m.set_surface_override_material(s, corpse)
 		SliceFx.stain(self, c.position, 2.6)

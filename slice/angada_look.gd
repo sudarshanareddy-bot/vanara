@@ -77,12 +77,30 @@ static func dress(model: Node3D) -> void:
 		skin.next_pass = outline
 		m.material_override = skin
 		m.lod_bias = 100.0 # never swap in a cruder mesh
+		_cast_from(m)
 	if fur == null or skin == null:
 		return
 	fur.lod_bias = 100.0
 	fur.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	fur.set_meta("albedo", skin.get_shader_parameter("albedo_tex"))
 	set_fur(model, SliceLevel.quality)
+
+
+## A light copy of the body casts the shadow (tools/make_shadow_body.py): the
+## full one, drawn again for every shadow layer, was the dearest thing on screen.
+static func _cast_from(body: MeshInstance3D) -> void:
+	var src := (load("res://slice/assets/angada/angada_shadow.glb") as PackedScene).instantiate()
+	var light: MeshInstance3D = SliceActor._all(src, "MeshInstance3D")[0]
+	var caster := MeshInstance3D.new()
+	caster.name = "ShadowBody"
+	caster.mesh = light.mesh
+	caster.skin = light.skin
+	caster.transform = body.transform
+	caster.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	body.get_parent().add_child(caster)
+	caster.skeleton = body.skeleton
+	src.free()
+	body.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 ## More layers look softer and cost more: none on Low, 8 on Medium, 14 on High.
