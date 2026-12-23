@@ -808,7 +808,7 @@ func _mark(s: Vector2, sign_: String, col: Color, fill: float) -> void:
 	for c in Geometry2D.intersect_polygons(body, PackedVector2Array([Vector2(s.x - 40, y), Vector2(s.x + 40, y), Vector2(s.x + 40, s.y + 5), Vector2(s.x - 40, s.y + 5)])):
 		part = c
 		break
-	if part.size() >= 3:
+	if not Geometry2D.triangulate_polygon(part).is_empty(): # a sliver cannot be drawn
 		draw_layer.draw_colored_polygon(part, col)
 	body.append(body[0])
 	draw_layer.draw_polyline(body, col, 2.0, true)

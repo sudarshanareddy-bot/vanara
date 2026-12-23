@@ -119,7 +119,8 @@ func _ready() -> void:
 		lv.hero_strike(h, SliceMoves.M.g4)
 		await _frames(2)
 	_check(b.stage == 1, "real blows bring him to his second stage")
-	for i in 1200:
+	var since := lv.elapsed
+	while lv.elapsed - since < 20.0: # seconds of play, however fast the frames go
 		if b.summons_done >= 1 and b.state != "call":
 			break
 		h.hp = 9999

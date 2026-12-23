@@ -752,7 +752,7 @@ func _spy_move(to_hero: Vector3, dist: float, dt: float) -> void:
 		want = -1.0
 	elif dist > (10.0 if kind == "spy" else 13.0):
 		want = 1.0
-	var side := to_hero.normalized().cross(Vector3.UP) * sin(Time.get_ticks_msec() / 900.0 + position.x) * 0.6
+	var side := to_hero.normalized().cross(Vector3.UP) * sin(level.elapsed / 0.9 + home.x) * 0.6
 	position += (to_hero.normalized() * want + side) * speed * 0.7 * dt
 	if kind == "archer": # he shuffles to and fro on his own feet; the sorcerer glides
 		play_clip("walk", 0.2, -1.0 if want < 0.0 else 1.0)

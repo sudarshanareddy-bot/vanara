@@ -6,6 +6,7 @@ extends RefCounted
 ##   godot --headless --fixed-fps 24 -- --slice-stealth scene=play every=9999
 ##     way=breach|south|west  seed=1  secs=300  bold (runs at them)
 ##     rush (never hides, only fights; may go with clumsy)
+##     without=call|take|leaves (what is that tool worth?)
 ##     clumsy (a beginner: late to see the fans, dodges one blow in four, slow to strike)
 ## The last line, PLAY, says how it went.
 
@@ -28,6 +29,7 @@ var slain := 0
 var _fell := {}
 var clumsy := false
 var rush := false
+var without := ""
 var _seen_blow = null ## a beginner makes up his mind once for each blow
 var tally := {"seen": 0, "taken": 0, "fought": 0, "falls": 0, "calls": 0, "freed": [], "hid": 0}
 
@@ -75,6 +77,7 @@ func run(from) -> void:
 	rush = "rush" in OS.get_cmdline_user_args()
 	bold = rush or "bold" in OS.get_cmdline_user_args()
 	clumsy = "clumsy" in OS.get_cmdline_user_args()
+	without = _arg("without", "")
 	seed(int(_arg("seed", "1")))
 	var way := _arg("way", "breach")
 	await s._low(WAYS[way])
@@ -112,7 +115,7 @@ func run(from) -> void:
 			_tell("... %s path %d waited %d cliff %s goal %.0v" % [h.mover.state, path.size(), waited, h.crouching, _goal()])
 		await _sneak()
 	tally.done = m.done
-	print("PLAY way=%s seed=%s style=%s done=%s secs=%.0f seen=%d falls=%d taken=%d calls=%d freed_at=%s drum_cut=%s alarm=%s hp=%.0f slain=%d low=%.0f" % [way, _arg("seed", "1"), "-".join(["rush" if rush else ("bold" if bold else "careful")] + (["clumsy"] if clumsy else [])), m.done, _now(), tally.seen, tally.falls, tally.taken, tally.calls, tally.freed, m.drum_cut, m.alarm, h.hp, slain, lowest])
+	print("PLAY way=%s seed=%s style=%s done=%s secs=%.0f seen=%d falls=%d taken=%d calls=%d freed_at=%s drum_cut=%s alarm=%s hp=%.0f slain=%d low=%.0f" % [way, _arg("seed", "1"), "-".join(["rush" if rush else ("bold" if bold else "careful")] + (["clumsy"] if clumsy else []) + (["no", without] if without else [])), m.done, _now(), tally.seen, tally.falls, tally.taken, tally.calls, tally.freed, m.drum_cut, m.alarm, h.hp, slain, lowest])
 
 
 # ------------------------------------------------------------------ hunted
@@ -160,7 +163,7 @@ func _hunted(after: Array) -> void:
 func _flee(after: Array) -> void:
 	var den := Vector3.INF
 	var best := -INF
-	for c in w.covers:
+	for c in ([] if without == "leaves" else w.covers):
 		var p := Vector3(c.x, w.height(c.x, c.y), c.y)
 		var mine := p.distance_to(h.position)
 		if mine > 24.0 or mine < 5.0 or c.z < 1.0:
@@ -206,6 +209,8 @@ func _flee(after: Array) -> void:
 # ------------------------------------------------------------------ unseen
 ## Whoever stands within reach with his back turned.
 func _strike() -> bool:
+	if without == "take":
+		return false
 	var prey := h._silent_prey()
 	if prey.is_empty() or not h.takedown.is_empty():
 		return false
@@ -274,6 +279,10 @@ func _sneak() -> void:
 
 ## Nothing opens up: into the nearest leaves, and calls one over.
 func _lure() -> void:
+	if without in ["call", "leaves"]:
+		plan_at = 0
+		await s._wait(1.0)
+		return
 	if h.hidden():
 		_tell("calls from the leaves")
 		tally.calls += 1

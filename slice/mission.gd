@@ -180,7 +180,7 @@ func _build_captive(c: Dictionary) -> void:
 		r.position = Vector3(0, y, -0.05)
 		r.scale = Vector3(1.0, 1.0, 0.95)
 		bonds.add_child(r)
-	captives.append({"node": n, "who": who, "bonds": bonds, "at": at, "says": c.says, "free": false})
+	captives.append({"node": n, "who": who, "bonds": bonds, "at": at, "says": c.says, "name": c.get("who", "Vanara scout"), "free": false})
 
 
 # ------------------------------------------------------------------ playing
@@ -230,8 +230,8 @@ func tick(dt: float) -> bool:
 	if not entered:
 		if near < 3.0 and h.mover.state != "swim":
 			entered = true
-			lv.checkpoint = _ground(d.entry[0], d.entry[1])
 			_gone = _empty_posts()
+			lv.checkpoint = _ground(d.entry[0], d.entry[1])
 			lv.hud.story(d.kicker, d.title, d.intro, 4.0)
 		return false
 	_runner_t -= dt
@@ -314,7 +314,7 @@ func _free(c: Dictionary) -> void:
 	c.bonds.queue_free()
 	lv.audio.play_at("bell", c.at, -12.0, 1.3)
 	lv.hero.bhakti = minf(lv.hero.max_bhakti, lv.hero.bhakti + 20.0)
-	lv.hud.say(c.get("who", "Vanara scout"), c.says)
+	lv.hud.say(c.name, c.says)
 	c.who.go_free(self, _way_out(c.at))
 	if left_to_free() == 0:
 		_finish()
@@ -323,8 +323,8 @@ func _free(c: Dictionary) -> void:
 		for one in d.hides:
 			if Vector2(one[0] - c.at.x, one[1] - c.at.z).length() < Vector2(best[0] - c.at.x, best[1] - c.at.z).length():
 				best = one
+		_gone = _empty_posts() # before the checkpoint, which saves the game
 		lv.checkpoint = _ground(best[0], best[1])
-		_gone = _empty_posts()
 
 
 ## Up into the nearest tree and away.
@@ -500,7 +500,7 @@ func reset() -> void:
 # ------------------------------------------------------------------ saving
 ## What a save keeps of this place. Add lasting facts here and in recall().
 func memory() -> Dictionary:
-	return {"entered": entered, "done": done, "drum_cut": drum_cut,
+	return {"entered": entered, "done": done, "drum_cut": drum_cut, "slain": _gone,
 		"free": range(captives.size()).filter(func(i): return captives[i].free)}
 
 
@@ -517,3 +517,4 @@ func recall(s: Dictionary) -> void:
 			captives[i].free = true
 			captives[i].bonds.queue_free()
 			captives[i].who.queue_free()
+	_gone = s.slain.duplicate() if s.get("slain") is Array else []

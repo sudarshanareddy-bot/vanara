@@ -93,7 +93,7 @@ func _shrinetalk() -> void:
 func _freedtalk() -> void:
 	lv.story.said.append("meet")
 	lv.missions[0].recall({"entered": true, "done": true, "free": [0, 1, 2]})
-	await _talk("freed", Vector3(-15.6, 0, 54.2))
+	await _talk("freed", Vector3(-19.5, 0, 53.8))
 
 
 func _gatetalk() -> void:
@@ -109,7 +109,44 @@ func _gatetalk() -> void:
 
 func _bundle() -> void:
 	for l in lv.story.d.leaves:
-		await _at(Vector3(l.at[0] - 1.0, 0, l.at[1] - 0.8))
+		await _at(Vector3(l.at[0] + 1.3, 0, l.at[1] - 1.1))
 		lv.snap_camera()
 		await _wait(0.6)
 		await _snap("bundle_" + l.card)
+
+
+## Where can two people stand and talk? Prints flat, open places that no guard
+## sees: godot --headless --fixed-fps 24 -- --slice-story scene=spots box=x0,z0,x1,z1
+func _spots() -> void:
+	var box := [-26.0, 44.0, 12.0, 66.0]
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("box="):
+			box = Array(a.substr(4).split(",")).map(func(s): return float(s))
+	var eyes := []
+	for d in lv.demons:
+		for p in [d.position] + d.beat:
+			eyes.append([p, SliceSenses.KINDS[d.kind].far])
+	var good := []
+	for x in range(int(box[0]), int(box[2]) + 1):
+		for z in range(int(box[1]), int(box[3]) + 1):
+			var p := Vector3(x, lv.height_at(x, z), z)
+			var bad := 0.0
+			var room := INF
+			for e in eyes:
+				room = minf(room, (Vector2(x, z) - Vector2(e[0].x, e[0].z)).length() - e[1])
+			if room < 1.0 or lv.world.pond_at(x, z) > -0.8:
+				continue
+			for i in 24:
+				var q := p + Vector3.BACK.rotated(Vector3.UP, i * TAU / 8.0) * (1.0 + i / 8)
+				q.y = lv.height_at(q.x, q.z)
+				bad += absf(q.y - p.y) * 0.5
+				if lv.world.in_stone(q + Vector3(0, 0.8, 0)) or lv.world.solid(q + Vector3(0, 0.8, 0)):
+					bad += 2.0
+				if lv.world.cover_at(q.x, q.z):
+					bad += 0.6
+				if absf(float(lv.world.floor_at(q + Vector3(0, 1.0, 0), 1.0).y) - q.y) > 0.25:
+					bad += 2.0
+			good.append([bad, x, z, room])
+	good.sort_custom(func(a, b): return a[0] < b[0])
+	for g in good.slice(0, 14):
+		print("SPOT %d, %d   bad %.1f   %.1f m out of sight" % [g[1], g[2], g[0], g[3]])
