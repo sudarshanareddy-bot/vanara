@@ -104,7 +104,7 @@ func _ready() -> void:
 	bh_orb = _orb(Color(1.0, 0.62, 0.16), Color(0.35, 0.15, 0.0))
 	_pin(bh_orb, Control.PRESET_BOTTOM_RIGHT, Vector2(-204, -200), Vector2(164, 164))
 	_skill_bar()
-	obj_label = _label(font_title, 22, Color(0.85, 0.78, 0.65))
+	obj_label = _label(font_title, 22, Color(0.95, 0.9, 0.78))
 	_pin(obj_label, Control.PRESET_TOP_RIGHT, Vector2(-720, 30), Vector2(690, 40))
 	obj_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	toast_label = _label(font_title, 26, Color(0.95, 0.82, 0.55))
@@ -181,11 +181,11 @@ func _orb(liq: Color, deep: Color) -> Control:
 
 func _skill_bar() -> void:
 	var bar := HBoxContainer.new()
-	_pin(bar, Control.PRESET_CENTER_BOTTOM, Vector2(-427, -110), Vector2(854, 84))
+	_pin(bar, Control.PRESET_CENTER_BOTTOM, Vector2(-489, -110), Vector2(978, 84))
 	bar.add_theme_constant_override("separation", 14)
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(bar)
-	for s in [["LMB", "Gada"], ["Q", "Bhakti Wave"], ["RMB", "Heavy"], ["SHIFT", "Dodge"], ["F", "Neem Salve"], ["C", "Tail hang"], ["SPACE", "Jump"]]:
+	for s in [["LMB", "Gada"], ["Q", "Bhakti Wave"], ["RMB", "Heavy"], ["SHIFT", "Dodge"], ["F", "Neem Salve"], ["C", "Tail hang"], ["SPACE", "Jump"], ["CTRL", "Crouch"]]:
 		var p := Panel.new()
 		p.custom_minimum_size = Vector2(110, 80)
 		var sb := StyleBoxFlat.new()
@@ -247,7 +247,7 @@ func _label(f: Font, size: int, col: Color, parent: Control = null) -> Label:
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", col)
 	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
-	l.add_theme_constant_override("outline_size", 6)
+	l.add_theme_constant_override("outline_size", mini(6, int(size * 0.2))) # small letters drown in a thick one
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	(parent if parent else root).add_child(l)
 	return l
@@ -341,6 +341,7 @@ func _process(dt: float) -> void:
 	(hp_orb.get_node("Value") as Label).text = "%d" % ceil(h.hp)
 	(bh_orb.get_node("Value") as Label).text = "%d" % floor(h.bhakti)
 	slots[1].extra.text = "40 Bhakti"
+	slots[7].style.border_color = Color(0.55, 0.85, 0.45) if h.crouching else Color(0.32, 0.23, 0.12)
 	slots[1].cover.size.y = 80.0 if h.bhakti < 40.0 else 0.0
 	slots[3].cover.size.y = 80.0 * (h.dodge_cd / 0.75)
 	slots[4].extra.text = "%d / %d" % [h.salves, h.max_salves]
@@ -503,6 +504,41 @@ func _draw_stealth() -> void:
 		draw_layer.draw_arc(me, 34.0, -PI / 2, -PI / 2 + TAU * minf(_hold, 1.0), 32, Color(1.0, 0.8, 0.4), 6.0, true)
 
 
+func _draw_plate(l: Label) -> void:
+	var wide := font_title.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x + 44.0
+	var r := l.get_global_rect()
+	var x := r.end.x - wide + 22.0 if l.horizontal_alignment == HORIZONTAL_ALIGNMENT_RIGHT else r.get_center().x - wide * 0.5
+	draw_layer.draw_style_box(_plate(l.modulate.a * 0.8), Rect2(x, r.position.y - 4.0, wide, minf(r.size.y, 40.0) + 4.0))
+
+
+## Where the task wants him: a small saffron mark, at the edge of the screen
+## when the place is out of sight.
+func _draw_goals() -> void:
+	for m in level.missions:
+		for at: Vector3 in m.goals():
+			var s := _on_screen(at + Vector3(0, 2.75, 0))
+			if level.cam.is_position_behind(at):
+				s = draw_layer.size - s
+			var room := Rect2(Vector2(70, 100), draw_layer.size - Vector2(140, 330))
+			var col := Color(1.0, 0.72, 0.25)
+			var away := not room.has_point(s)
+			if away:
+				var c := room.get_center()
+				var v := s - c
+				v *= minf(room.size.x * 0.5 / maxf(absf(v.x), 0.01), room.size.y * 0.5 / maxf(absf(v.y), 0.01))
+				s = c + v
+				var d := v.normalized()
+				var tip := s + d * 26.0
+				var side := d.orthogonal() * 8.0
+				draw_layer.draw_colored_polygon(PackedVector2Array([tip, s + d * 13.0 + side, s + d * 13.0 - side]), col)
+			for q in [[10.5, Color(0, 0, 0, 0.75)], [7.0, col]]:
+				draw_layer.draw_colored_polygon(PackedVector2Array([s + Vector2(0, -q[0]), s + Vector2(q[0], 0), s + Vector2(0, q[0]), s + Vector2(-q[0], 0)]), q[1])
+			if away:
+				var far := "%d m" % roundi(at.distance_to(level.hero.position))
+				draw_layer.draw_string_outline(font_body, s + Vector2(-14, 28), far, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, 5, Color(0, 0, 0, 0.8))
+				draw_layer.draw_string(font_body, s + Vector2(-14, 28), far, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(0.95, 0.9, 0.8))
+
+
 ## The dark plate behind words that must be read over any leaf or stone.
 func _plate(show: float) -> StyleBoxFlat:
 	if _plate_box == null:
@@ -541,6 +577,10 @@ func _mark(s: Vector2, sign_: String, col: Color, fill: float) -> void:
 func _draw_world_ui() -> void:
 	if level == null or level.cam == null or level.mode != "play":
 		return
+	for l: Label in [obj_label, prompt_label, toast_label]:
+		if l.text != "" and l.modulate.a > 0.01 and l.visible:
+			_draw_plate(l)
+	_draw_goals()
 	_draw_stealth()
 	var now := Time.get_ticks_msec() / 1000.0
 	for d in level.demons:

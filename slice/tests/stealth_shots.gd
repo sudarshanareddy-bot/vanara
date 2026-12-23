@@ -81,6 +81,7 @@ func _behind() -> void:
 		if not h._silent_prey().is_empty():
 			break
 		await _frame(((d.position - h.position) * Vector3(1, 0, 1)).normalized())
+	look_at_side = h.forward().cross(Vector3.UP) + Vector3(0, 0.25, 0)
 	await _press("s_interact", 2)
 	await _wait(1.8)
 

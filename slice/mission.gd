@@ -186,6 +186,13 @@ func left_to_free() -> int:
 	return captives.filter(func(c): return not c.free).size()
 
 
+## The places the screen should point to.
+func goals() -> Array:
+	if not entered or done or area_dist(lv.hero.position) > 12.0:
+		return []
+	return captives.filter(func(c): return not c.free).map(func(c): return c.at)
+
+
 ## True while he is about this task, so that it owns the objective line.
 func tick(dt: float) -> bool:
 	var h := lv.hero
@@ -246,7 +253,7 @@ func _cut_drum() -> void:
 	for n in ["SkinL", "SkinR"]:
 		(drum.get_node(n) as MeshInstance3D).material_override = _mat(Color(0.09, 0.05, 0.035))
 	lv.audio.play_at("swing0", drum.position, -10.0, 1.5)
-	lv.hud.toast("The war drum is dumb. Nobody can raise the alarm")
+	lv.hud.toast("The war drum is silenced. Nobody can raise the alarm")
 
 
 func _free(c: Dictionary) -> void:

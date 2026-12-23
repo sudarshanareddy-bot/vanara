@@ -516,7 +516,7 @@ func _on_limb(h: float, stick: Vector3, screen: Vector2) -> void:
 	var want := low - d * 0.15 + out * (HOLD + bulge)
 	var was := pos
 	pos = pos.lerp(want, clampf(h * 18.0, 0, 1))
-	up = up.slerp(d, clampf(h * 9.0, 0, 1)).normalized() if up.dot(d) > -0.9 else d
+	up = up.lerp(d, clampf(h * 9.0, 0, 1)).normalized() if up.dot(d) > -0.9 else d
 	d = up
 	# where trunks fork or bend, the rest of him must clear them as well
 	for again in 2:
