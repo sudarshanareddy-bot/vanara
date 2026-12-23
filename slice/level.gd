@@ -1996,7 +1996,7 @@ func _mission(g: String) -> SliceMission:
 ## How far a shout wakes the others of his camp.
 func shout_of(g: String) -> float:
 	var m := _mission(g)
-	return m.d.shout if m else 16.0
+	return m.d.shout if m else 26.0 # the whole camp hears, wherever each guard has paced to
 
 
 func drum_of(g: String) -> Vector3:
