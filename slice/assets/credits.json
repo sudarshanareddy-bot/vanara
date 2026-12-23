@@ -259,6 +259,13 @@
       "source": "drawn for Vanara in code",
       "licence": "original, owned by the project",
       "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/rakshasa/*",
+      "use": "warrior, scout, brute, archer, sorcerer and Vikata: bodies, clothes, weapons and skins",
+      "source": "Made for Vanara by tools/rakshasa. The bodies start from the MakeHuman base mesh and shape targets (mpfb2 data, makehumancommunity.org)",
+      "licence": "CC0 (base mesh and targets); the rest is our own",
+      "commercial_ok": true
     }
   ]
 }
