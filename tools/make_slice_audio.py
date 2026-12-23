@@ -295,6 +295,37 @@ def ignite():
     return x + fire()[: len(t)] * 0.4 * np.exp(-t / 0.8)
 
 
+def koel():
+    # the Asian koel: rising, whistled "ko-el, ko-el"
+    out = []
+    for k in range(2):
+        for f0, f1, sec in [(1050 + k * 70, 1180 + k * 70, 0.13), (1250 + k * 70, 1620 + k * 90, 0.3)]:
+            t = t_of(sec)
+            f = np.linspace(f0, f1, len(t)) + 12 * np.sin(2 * np.pi * 22 * t)
+            ph = 2 * np.pi * np.cumsum(f) / SR
+            out.append((np.sin(ph) + 0.18 * np.sin(2 * ph)) * np.sin(np.pi * t / sec) ** 0.6)
+            out.append(np.zeros(int(0.03 * SR)))
+        out.append(np.zeros(int(0.16 * SR)))
+    return np.concatenate(out)
+
+
+def wardrum():
+    x = np.zeros(int(1.1 * SR))
+    for s, a in [(0.0, 1.0), (0.28, 0.8), (0.5, 1.0)]:
+        d = drum_hit(70, 0.45, 0.25) * a
+        k = int(s * SR)
+        x[k:k + len(d)] += d[: len(x) - k]
+    return x
+
+
+def notice(up):
+    sec = 0.35
+    t = t_of(sec)
+    f = 220 * (1 + (0.5 if up else 0.12) * t / sec)
+    x = np.sin(2 * np.pi * np.cumsum(f) / SR) + 0.5 * np.sin(4.02 * np.pi * np.cumsum(f) / SR)
+    return x * env(len(t), 0.01, 0.12)
+
+
 def step():
     sec = 0.12
     t = t_of(sec)
@@ -323,4 +354,8 @@ if __name__ == "__main__":
     save("click", click(), 0.5)
     save("ignite", ignite(), 0.7)
     save("step", step(), 0.25)
+    save("koel", koel(), 0.6)
+    save("wardrum", wardrum(), 0.95)
+    save("notice", notice(False), 0.45)
+    save("spotted", notice(True), 0.6)
     print("audio written to", os.path.abspath(OUT))

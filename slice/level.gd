@@ -38,6 +38,13 @@ const CAMPS := {
 		"beats": {3: [Vector3(-2.6, 0, 67.0), Vector3(3.8, 0, 65.4)]}},
 }
 
+## Tasks built into the level, each a file in slice/missions/.
+const MISSIONS := ["eight_watchers"]
+
+var missions: Array[SliceMission] = []
+var view: SliceStealthView
+var trail := {} ## group -> [where they last saw him, when]
+var scouts_freed := false
 var hero: SliceHero
 var hud: Node
 var audio: SliceAudio
@@ -97,6 +104,11 @@ func _ready() -> void:
 	buildings = SliceBuildings.new()
 	add_child(buildings)
 	buildings.build(self)
+	for f in MISSIONS:
+		var m := SliceMission.open(f)
+		missions.append(m)
+		add_child(m)
+		m.lv = self
 	_dress()
 	meadow = SliceMeadow.new()
 	add_child(meadow)
@@ -105,6 +117,13 @@ func _ready() -> void:
 	_build_shrine()
 	_plant_palms()
 	_build_water()
+	for m in missions:
+		m.build()
+	world.measure_sight()
+	world.measure_ways()
+	view = SliceStealthView.new()
+	add_child(view)
+	view.setup(self)
 	_build_wildlife()
 	cam = Camera3D.new()
 	cam.fov = 40.0
@@ -424,6 +443,8 @@ func _dress() -> void:
 	var patch := FastNoiseLite.new() # what grows together: ferns here, broad leaves there
 	patch.seed = 9
 	patch.frequency = 0.045
+	for m in missions:
+		m.plant(self)
 	for t in CAMP_TREES:
 		_grow(t[0], Vector3(t[1], height_at(t[1], t[2]), t[2]), t[3], rng.randf() * TAU)
 	var z := -62.0
@@ -450,6 +471,10 @@ func _dress() -> void:
 				continue
 			var steep := world.grad(px, pz).length()
 			if steep > 0.9 or _in_ruin(px, pz):
+				continue
+			if missions.any(func(m): return m.keeps_clear(px, pz)):
+				if r < 0.12 and not world.cover_at(px, pz):
+					_mm_add(["flower_gazania", "shrub_sorrel_01"][rng.randi() % 2], pos, 0.2 + size * 0.15, yaw)
 				continue
 			var d := shape_dist(Vector2(px, pz))
 			var cor := corruption_at(px, pz)
@@ -493,8 +518,38 @@ func _dress() -> void:
 		_dead_tree(p, 1.3, int(p.x * 7 + p.z), true)
 	for q in OVER_BEAT:
 		_grow_over(q[0], Vector3(q[1], 0, q[2]), Vector3(q[3], 0, q[4]))
+	for m in missions:
+		m.plant_boughs()
 	_mm_build()
 	randomize()
+
+
+## A place to hide: chest-high ferns, thick in the middle, with red ixora
+## round the edge. Red flowers in tall fern always mean "crouch here".
+func grow_hide(x: float, z: float, r: float) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(x * 91.0 + z * 57.0)
+	world.add_cover(x, z, r)
+	var n := int(r * r * 5.0)
+	for i in n:
+		# sunflower spiral: even, without rows
+		var q := sqrt((i + 0.5) / n)
+		var a := i * 2.39996 + rng.randf() * 0.4
+		var px := x + cos(a) * q * r * 0.95
+		var pz := z + sin(a) * q * r * 0.95
+		var at := Vector3(px, height_at(px, pz) - 0.05, pz)
+		if q > 0.82 and i % 3 == 0:
+			_plant_sure("k_ixora", at, 0.75 + rng.randf() * 0.2, rng.randf() * TAU)
+		else:
+			_plant_sure(["k_fern1", "k_fern2", "k_fern4"][rng.randi() % 3], at, 1.05 + rng.randf() * 0.35, rng.randf() * TAU)
+
+
+## Like _mm_add, but on every graphics setting.
+func _plant_sure(name: String, pos: Vector3, tall: float, yaw: float) -> void:
+	_mm_load(name)
+	var vs: Array = _mm[name]
+	var e: Dictionary = vs[randi() % vs.size()]
+	e.list.append(Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * tall / e.h), pos))
 
 
 func _low_plant(wet: float, rng: RandomNumberGenerator) -> String:
@@ -598,7 +653,7 @@ func _grow_over(kind: String, spot: Vector3, camp: Vector3) -> void:
 					var yaw := turn * TAU / 24.0
 					var trunk := spot - Basis(Vector3.UP, yaw) * Vector3(m.x, 0, m.z)
 					var rise := height_at(trunk.x, trunk.z) + m.y - height_at(spot.x, spot.z)
-					if rise < 3.55 or rise > 4.25 or not _room_for_tree(trunk.x, trunk.z, 3.0):
+					if rise < 3.55 or rise > 4.25 or not _room_for_tree(trunk.x, trunk.z, 3.0) or _in_ruin(trunk.x, trunk.z):
 						continue
 					# the camera ducks in from (-1, 0, -1): keep the trunk out of its way
 					if (trunk - spot).normalized().dot(Vector3(0.7071, 0, 0.7071)) < -0.2:
@@ -741,6 +796,8 @@ func _mm_add(name: String, pos: Vector3, height: float, yaw: float, raw := false
 	var sc: float = height if raw else height / e.h
 	var xf := Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * sc), pos)
 	e.list.append(xf)
+	if name in HIDING and height > 1.25:
+		world.add_cover(pos.x, pos.z, height * 0.42)
 	if name in LUMPS:
 		if not e.has("lump"):
 			e.lump = SliceWorld.measure_lump(e.parts[0][0], e.parts[0][1])
@@ -785,6 +842,7 @@ func _rel_xform(root: Node3D, n: Node3D) -> Transform3D:
 const LUMPS := ["rock_moss_set_01", "root_cluster_01", "tree_stump_01", "dead_tree_trunk"]
 
 const TALL := ["pachira_aquatica_01", "shrub_04", "calathea_orbifolia_01", "k_monstera1", "k_monstera2", "k_monstera3", "k_banana", "k_banana2"]
+const HIDING := ["k_monstera1", "k_monstera2", "k_monstera3", "k_banana", "k_banana2", "shrub_04", "pachira_aquatica_01"] ## big enough to crouch under
 var _clear := {}
 
 
@@ -1030,6 +1088,11 @@ func _build_story_props() -> void:
 				m.set_surface_override_material(s, corpse)
 		SliceFx.stain(self, c.position, 2.6)
 	# Rakshasa stakes with tattered banners
+	for p in [Vector3(3.4, 0, 15), Vector3(-3.4, 0, 17), Vector3(9, 0, 30), Vector3(-12.5, 0, 29.5), Vector3(-6.5, 0, 63), Vector3(9, 0, 68), Vector3(-1.5, 0, 82), Vector3(4, 0, 84)]:
+		war_stake(Vector3(p.x, height_at(p.x, p.z), p.z))
+
+
+func war_stake(at: Vector3) -> void:
 	var wood := StandardMaterial3D.new()
 	wood.albedo_color = Color(0.08, 0.05, 0.035)
 	wood.roughness = 0.9
@@ -1037,34 +1100,33 @@ func _build_story_props() -> void:
 	cloth.albedo_color = Color(0.22, 0.03, 0.02)
 	cloth.roughness = 1.0
 	cloth.cull_mode = BaseMaterial3D.CULL_DISABLED
-	for p in [Vector3(3.4, 0, 15), Vector3(-3.4, 0, 17), Vector3(9, 0, 30), Vector3(-12.5, 0, 29.5), Vector3(-6.5, 0, 63), Vector3(9, 0, 68), Vector3(-1.5, 0, 82), Vector3(4, 0, 84)]:
-		var stake := MeshInstance3D.new()
-		var cy := CylinderMesh.new()
-		cy.top_radius = 0.02
-		cy.bottom_radius = 0.07
-		cy.height = 3.2
-		stake.mesh = cy
-		stake.material_override = wood
-		stake.position = Vector3(p.x, height_at(p.x, p.z) + 1.5, p.z)
-		stake.rotation = Vector3(randf_range(-0.15, 0.15), 0, randf_range(-0.15, 0.15))
-		add_child(stake)
-		var ban := MeshInstance3D.new()
-		var q := QuadMesh.new()
-		q.size = Vector2(0.6, 1.3)
-		ban.mesh = q
-		ban.material_override = cloth
-		ban.position = Vector3(0.32, 0.7, 0)
-		stake.add_child(ban)
-		var skull := MeshInstance3D.new()
-		var sp := SphereMesh.new()
-		sp.radius = 0.12
-		sp.height = 0.26
-		skull.mesh = sp
-		var bone := StandardMaterial3D.new()
-		bone.albedo_color = Color(0.42, 0.37, 0.3)
-		skull.material_override = bone
-		skull.position = Vector3(0, 1.65, 0)
-		stake.add_child(skull)
+	var stake := MeshInstance3D.new()
+	var cy := CylinderMesh.new()
+	cy.top_radius = 0.02
+	cy.bottom_radius = 0.07
+	cy.height = 3.2
+	stake.mesh = cy
+	stake.material_override = wood
+	stake.position = at + Vector3(0, 1.5, 0)
+	stake.rotation = Vector3(randf_range(-0.15, 0.15), 0, randf_range(-0.15, 0.15))
+	add_child(stake)
+	var ban := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(0.6, 1.3)
+	ban.mesh = q
+	ban.material_override = cloth
+	ban.position = Vector3(0.32, 0.7, 0)
+	stake.add_child(ban)
+	var skull := MeshInstance3D.new()
+	var sp := SphereMesh.new()
+	sp.radius = 0.12
+	sp.height = 0.26
+	skull.mesh = sp
+	var bone := StandardMaterial3D.new()
+	bone.albedo_color = Color(0.42, 0.37, 0.3)
+	skull.material_override = bone
+	skull.position = Vector3(0, 1.65, 0)
+	stake.add_child(skull)
 
 
 func _build_shrine() -> void:
@@ -1277,6 +1339,8 @@ func start_play() -> void:
 			d.beat = CAMPS[g].get("beats", {}).get(CAMPS[g].grunts.find(p), [])
 		for p in CAMPS[g].spies:
 			_spawn("spy", p, g, false).stand_guard()
+	for m in missions:
+		m.start()
 	hud.story("PROLOGUE", "The Burned Grove", "Southern forest of Kishkindha. Shuka, Ravana's spy, has led rakshasas into the sacred grove.")
 	snap_camera()
 
@@ -1303,6 +1367,7 @@ func _process(dt: float) -> void:
 	_tick_palms(dt)
 	_tick_orbs(dt)
 	_tick_stage(dt)
+	view.tick(dt)
 	_tick_camera(dt)
 	if _respawn_t >= 0.0:
 		_respawn_t -= dt / maxf(Engine.time_scale, 0.01)
@@ -1409,7 +1474,7 @@ func _tick_camera(dt: float) -> void:
 		# leans in for a finisher or a silent kill
 		cam_dist = lerpf(cam_dist, 7.2, clampf(dt / maxf(Engine.time_scale, 0.1) * 6.0, 0, 1))
 	else:
-		cam_dist = lerpf(cam_dist, CAM_DIST + (3.0 if off and hero.mover.state != "hang" else 0.0), clampf(dt * (1.6 if cam_dist > CAM_DIST - 0.5 else 4.0), 0, 1))
+		cam_dist = lerpf(cam_dist, CAM_DIST + (3.0 if off and hero.mover.state != "hang" else (2.5 if hero.crouching else 0.0)), clampf(dt * (1.6 if cam_dist > CAM_DIST - 0.5 else 4.0), 0, 1))
 	var follow := Vector3(6, 6.0 + absf(hero.mover.vel.y) * 0.4, 6) * dt
 	_cam_focus = Vector3(lerpf(_cam_focus.x, focus.x, minf(follow.x, 1)), lerpf(_cam_focus.y, focus.y, minf(follow.y, 1)), lerpf(_cam_focus.z, focus.z, minf(follow.z, 1)))
 	_cam_pos = _cam_target(_cam_focus)
@@ -1427,7 +1492,7 @@ func _tick_camera(dt: float) -> void:
 	cam.look_at(_cam_focus + _kick + Vector3(0, 1.0, 0))
 	# the leaves open wider where he stands on a bough or hangs from it
 	var aloft: bool = hero.mover.floor_kind in ["limb", "perch"] and hero.mover.grounded()
-	_room = lerpf(_room, 2.0 if ducks else (1.45 if aloft else 1.0), clampf(dt * 5.0, 0, 1))
+	_room = lerpf(_room, 2.0 if ducks else (1.45 if aloft else (1.7 if hero.crouching else 1.0)), clampf(dt * 5.0, 0, 1))
 	RenderingServer.global_shader_parameter_set("hero_room", _room)
 	var chest: Vector3 = focus + Vector3(0, 0.8 if hero.mover.floor_kind == "perch" and hero.mover.grounded() else 1.1, 0)
 	if low > 0.0: # and behind him too, so that no sprig hangs between him and the guard
@@ -1450,7 +1515,7 @@ func kick(amount: float) -> void:
 func _live_demons() -> int:
 	var n := 0
 	for d in demons:
-		if is_instance_valid(d) and not d.dead and not d.state in ["dormant", "guard", "return"]:
+		if is_instance_valid(d) and not d.dead and not d.state in ["dormant", "guard", "return", "suspect"]:
 			n += 1
 	return n
 
@@ -1463,10 +1528,13 @@ func _group_left(g: String) -> int:
 	return n
 
 
-func _tick_stage(_dt: float) -> void:
+func _tick_stage(dt: float) -> void:
 	if hero.dead:
 		return
 	var hp := hero.global_position
+	var busy := false
+	for m in missions:
+		busy = m.tick(dt) or busy
 	if not shrine_lit and stage != "won":
 		if hp.distance_to(SHRINE) < 4.2:
 			hud.prompt("Press E to light the diya")
@@ -1493,7 +1561,8 @@ func _tick_stage(_dt: float) -> void:
 			hud.toast("Camp broken. Vikata will have fewer fighters to call")
 	match stage:
 		"roam":
-			hud.objective("Find Vikata, beyond the second camp    Camps broken  %d / %d" % [camps_broken.size(), CAMPS.size()])
+			if not busy:
+				hud.objective("Find Vikata, beyond the second camp    Camps broken  %d / %d" % [camps_broken.size(), CAMPS.size()])
 			if Vector2(hp.x - BOSS_C.x, hp.z - BOSS_C.z).length() < BOSS_WAKE and hero.mover.state != "swim":
 				_start_boss()
 		"boss":
@@ -1623,10 +1692,10 @@ func _start_boss() -> void:
 
 func boss_summon(b: SliceDemon) -> void:
 	# every camp he broke on the way leaves Vikata one fighter short
-	for i in 3 - camps_broken.size():
+	for i in maxi(3 - camps_broken.size() - (1 if scouts_freed else 0), 0):
 		var a := TAU * i / 3.0 + randf()
 		_spawn("grunt", BOSS_C + Vector3(cos(a), 0, sin(a)) * 11.0, "boss")
-	hud.toast("Vikata calls his warband")
+	hud.toast("Vikata calls his warband" if camps_broken.size() < 2 or not scouts_freed else "Vikata calls, and nobody comes")
 
 
 func _on_boss_dead() -> void:
@@ -1652,6 +1721,12 @@ func _on_hero_died(_h) -> void:
 
 func _respawn() -> void:
 	hero.revive(checkpoint)
+	trail.clear()
+	for d in demons:
+		if is_instance_valid(d) and not d.dead and d.group != "boss":
+			d.go_home()
+	for m in missions:
+		m.reset()
 	hud.revive()
 	if stage == "boss" and boss and is_instance_valid(boss) and not boss.dead:
 		# Vikata settles again until Angada comes back for him
@@ -1707,6 +1782,7 @@ func hero_strike(h: SliceHero, c: Dictionary) -> void:
 		any = true
 		killed = killed or d.dead
 	if any:
+		noise(h.global_position, SliceSenses.FIGHT)
 		hitstop(0.13 if killed or hard else 0.07)
 		kick(0.3 if hard else 0.12)
 
@@ -1795,6 +1871,132 @@ func silent_kill(h: SliceHero, d: SliceDemon) -> void:
 	kick(0.08)
 	slow_motion(0.35, 0.4)
 	hud.toast("Silent takedown")
+	# but whoever sees it happen comes running
+	for o in demons:
+		if is_instance_valid(o) and o != d and not o.dead and o.unaware() and o.position.distance_to(d.position) < 12.0:
+			var to: Vector3 = d.position - o.position
+			if absf(angle_difference(o.facing, atan2(to.x, to.z))) < deg_to_rad(55.0) and world.sees(o.eye(), d.position + Vector3(0, 1.0, 0)):
+				o.aware = 0.85
+				o.suspect(d.position)
+
+
+# ------------------------------------------------------------------ what they hear and know
+## A sound at this place: [how far it carries, how much it alarms].
+func noise(at: Vector3, how: Array) -> void:
+	var heard := false
+	for d in demons:
+		if is_instance_valid(d) and not d.dead and d.unaware():
+			var far: float = d.position.distance_to(at)
+			if far < how[0]:
+				d.hear(at, how[1] * (1.0 - 0.6 * far / how[0]))
+				heard = true
+	# steps are drawn only when somebody is near enough to hear them
+	if how != SliceSenses.STEP or heard:
+		view.noise_ring(at, how[0], how[1])
+
+
+## The nearest guard who has noticed nothing.
+func _callable(p: Vector3) -> SliceDemon:
+	var best: SliceDemon = null
+	var least: float = SliceSenses.CALL[0]
+	for d in demons:
+		if is_instance_valid(d) and not d.dead and d.kind != "brute" and d.state in ["guard", "return"] and d.position.distance_to(p) < least:
+			least = d.position.distance_to(p)
+			best = d
+	return best
+
+
+func someone_to_call() -> bool:
+	return _callable(hero.position) != null
+
+
+func call_one(at: Vector3) -> void:
+	view.noise_ring(at, SliceSenses.CALL[0], SliceSenses.CALL[1])
+	var d := _callable(at)
+	if d:
+		d.called = true
+		d.hear(at, SliceSenses.CALL[1])
+
+
+## Hiding places round the spot, nearest first, shared out among the searchers.
+func places_to_search(who: SliceDemon, at: Vector3) -> Array:
+	var near: Array = []
+	for c in world.covers:
+		var far := Vector2(c.x - at.x, c.y - at.z).length()
+		if far < 10.0:
+			near.append([far - c.z, Vector3(c.x, 0, c.y)])
+	near.sort_custom(func(a, b): return a[0] < b[0])
+	var others := demons.filter(func(d): return is_instance_valid(d) and d != who and not d.dead and d.state == "search" and d.group == who.group)
+	var out: Array = [at] if others.is_empty() else []
+	for i in mini(near.size(), 9):
+		if i % 3 == others.size() % 3:
+			out.append(near[i][1])
+	for i in 3:
+		var a := randf() * TAU
+		out.append(at + Vector3(cos(a), 0, sin(a)) * randf_range(4.0, 8.0))
+	return out
+
+
+func _mission(g: String) -> SliceMission:
+	for m in missions:
+		if m.id == g:
+			return m
+	return null
+
+
+## How far a shout wakes the others of his camp.
+func shout_of(g: String) -> float:
+	var m := _mission(g)
+	return m.d.shout if m else 16.0
+
+
+func drum_of(g: String) -> Vector3:
+	return _mission(g).drum.position
+
+
+func drum_whole(g: String) -> bool:
+	var m := _mission(g)
+	return m != null and not m.drum_cut and not m.alarm
+
+
+func beat_drum(g: String) -> void:
+	audio.play_at("wardrum", drum_of(g), 4.0)
+	view.noise_ring(drum_of(g), 18.0, 1.0)
+
+
+func ring_alarm(g: String) -> void:
+	_mission(g).ring()
+
+
+func on_suspects(d: SliceDemon) -> void:
+	audio.play_at("notice", d.position + Vector3(0, 1.5, 0), -2.0)
+
+
+func on_roused(d: SliceDemon, _again: bool) -> void:
+	audio.play_at("spotted", d.position + Vector3(0, 1.5, 0), 0.0)
+	var m := _mission(d.group)
+	if m:
+		m.on_roused(d)
+
+
+var _told := -100.0
+
+
+func on_search(d: SliceDemon) -> void:
+	if d.chased and elapsed - _told > 8.0:
+		_told = elapsed
+		hud.toast("They have lost sight of you. Keep away from where they saw you last")
+
+
+func on_gave_up(d: SliceDemon) -> void:
+	if not d.chased:
+		return
+	d.chased = false
+	for o in demons:
+		if is_instance_valid(o) and not o.dead and o.group == d.group and o.state in ["chase", "search"]:
+			return
+	_told = elapsed
+	hud.toast("They give up the search")
 
 
 # ------------------------------------------------------------------ what he shoots
@@ -1866,6 +2068,7 @@ func _tick_shots(dt: float) -> void:
 			if s.life <= 0.0 or world.solid(p) or p.y < SliceWorld.WATER:
 				SliceFx.burst(self, p, "dust", Vector3.UP, 0.35)
 				audio.play_at("step", p, -4.0, 1.6)
+				noise(p, SliceSenses.STONE)
 				if s.c.shot == "spear":
 					# it stands where it struck, until he fetches it
 					n.get_child(1).emitting = false

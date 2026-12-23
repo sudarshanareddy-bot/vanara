@@ -9,6 +9,8 @@ extends Node
 ##   --slice-lush   save stills of the land from fixed places
 ##   --slice-moves   film running, climbing, leaping and striking
 ##   --slice-fight   film the weapons, finishers and the tail hang
+##   --slice-map   draw the level from above as a plan
+##   --slice-stealth   film sneaking and the Eight Watchers
 ##   --slice-tests   run the slice's automated checks
 ##   --run-tests / --screenshots   old 2D build checks (still kept)
 
@@ -51,6 +53,9 @@ func _ready() -> void:
 	if "--slice-tests" in args:
 		add_child(load("res://slice/tests/slice_tests.gd").new())
 		return
+	if "--slice-map" in args:
+		add_child(load("res://slice/tests/map_shot.gd").new())
+		return
 	if "--slice-closeup" in args:
 		add_child(load("res://slice/tests/closeup.gd").new())
 		return
@@ -65,6 +70,9 @@ func _ready() -> void:
 		return
 	if "--slice-moves" in args:
 		add_child(load("res://slice/tests/move_shots.gd").new())
+		return
+	if "--slice-stealth" in args:
+		add_child(load("res://slice/tests/stealth_shots.gd").new())
 		return
 	if "--slice-fight" in args:
 		add_child(load("res://slice/tests/fight_shots.gd").new())
@@ -81,7 +89,7 @@ func _ready() -> void:
 static func setup_input() -> void:
 	var map := {
 		"s_up": [KEY_W, KEY_UP], "s_down": [KEY_S, KEY_DOWN], "s_left": [KEY_A, KEY_LEFT], "s_right": [KEY_D, KEY_RIGHT],
-		"s_jump": [KEY_SPACE], "s_dodge": [KEY_SHIFT, KEY_CTRL], "s_heal": [KEY_F], "s_interact": [KEY_E], "s_power": [KEY_Q], "s_pause": [KEY_ESCAPE],
+		"s_jump": [KEY_SPACE], "s_dodge": [KEY_SHIFT], "s_crouch": [KEY_CTRL], "s_call": [KEY_V], "s_heal": [KEY_F], "s_interact": [KEY_E], "s_power": [KEY_Q], "s_pause": [KEY_ESCAPE],
 		"s_weapon1": [KEY_1], "s_weapon2": [KEY_2], "s_weapon3": [KEY_3], "s_hang": [KEY_C], "s_heavy": [], "s_next": [], "s_prev": [],
 		"s_attack": [], "s_aim_left": [], "s_aim_right": [], "s_aim_up": [], "s_aim_down": [],
 	}
@@ -104,7 +112,7 @@ static func setup_input() -> void:
 		e.button_index = w[1]
 		InputMap.action_add_event(w[0], e)
 	var pads := {"s_attack": JOY_BUTTON_X, "s_jump": JOY_BUTTON_A, "s_dodge": JOY_BUTTON_B, "s_power": JOY_BUTTON_Y, "s_heal": JOY_BUTTON_LEFT_SHOULDER, "s_interact": JOY_BUTTON_RIGHT_SHOULDER, "s_pause": JOY_BUTTON_START,
-		"s_next": JOY_BUTTON_DPAD_RIGHT, "s_prev": JOY_BUTTON_DPAD_LEFT}
+		"s_next": JOY_BUTTON_DPAD_RIGHT, "s_prev": JOY_BUTTON_DPAD_LEFT, "s_crouch": JOY_BUTTON_LEFT_STICK, "s_call": JOY_BUTTON_DPAD_UP}
 	for a in pads:
 		var j := InputEventJoypadButton.new()
 		j.button_index = pads[a]
@@ -236,6 +244,8 @@ func show_controls() -> void:
 		"1, 2, 3, mouse wheel or D-pad: gada, spear (heavy throws it), sling (heavy is a charged shot)",
 		"E or RB: finish a stunned enemy, silent takedown from above, tear out a young palm, light a diya",
 		"C or LT: hang by your tail from a branch, or catch one in mid-air; move to swing, jump to fly off",
+		"Ctrl or press the left stick: crouch. In tall leaves nobody sees you; press E to take down a guard from there or from behind",
+		"V or D-pad up: call like a koel, and the nearest guard comes to look",
 		"Q or Y: Bhakti Wave (costs 40 Bhakti; earn it by fighting)",
 		"Space or A: jump; press again in the air for a double jump",
 		"Climb: run or jump at any tree, cliff or ruin. Then up, down and sideways; Space bounds up, or leaps off if you steer away",
@@ -244,7 +254,7 @@ func show_controls() -> void:
 		"F or LB: Neem salve (heals; refilled at shrines)",
 		"Esc or Start: pause",
 	]:
-		_text(box, line, font_body, 23, Color(0.8, 0.74, 0.66))
+		_text(box, line, font_body, 21, Color(0.8, 0.74, 0.66))
 	_button(box, "Back", show_title).grab_focus.call_deferred()
 
 

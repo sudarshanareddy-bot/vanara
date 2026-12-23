@@ -1,6 +1,6 @@
 extends Node
-## Automated checks for the slice. Run all of it, or in four parts side by
-## side: -- --slice-tests part=moves1 | part=moves2 | part=story | part=fight. Plays the level by calling the
+## Automated checks for the slice. Run all of it, or in five parts side by
+## side: -- --slice-tests part=moves1 | part=moves2 | part=story | part=fight | part=stealth. Plays the level by calling the
 ## same functions the controls use, and checks every stage can be finished.
 
 var fails := 0
@@ -17,6 +17,11 @@ func _ready() -> void:
 		await _frames(5)
 		await load("res://slice/tests/fight_tests.gd").new().run(self, lv)
 		return _done()
+	if "part=stealth" in only:
+		main._begin()
+		await _frames(5)
+		await load("res://slice/tests/stealth_tests.gd").new().run(self, lv)
+		return _done()
 	if not "part=story" in only:
 		load("res://slice/tests/move_tests.gd").new().run(self, lv.world)
 	if "part=moves1" in only or "part=moves2" in only:
@@ -30,13 +35,18 @@ func _ready() -> void:
 	_check(h.visible and lv.mode == "play", "play starts")
 	await _wildlife(lv)
 	await _controls(h)
-	_check(lv.demons.size() == 11 and lv._live_demons() == 0, "camps stand guard from the start")
+	_check(lv.demons.size() == 19 and lv._live_demons() == 0, "camps stand guard from the start")
 	h.position = Vector3(0, 0, 12)
 	await _frames(5)
 	_check(lv._live_demons() == 0, "guards do not see him from afar")
-	h.position = Vector3(0, 0, 22)
+	h.position = Vector3(0, 0, 27)
+	h.max_hp = 1000.0
+	h.hp = 1000.0
 	await _frames(5)
-	await get_tree().create_timer(1.0).timeout
+	for i in 80: # game time, not clock time: a busy computer runs slowly
+		if lv._live_demons() == 5:
+			break
+		await get_tree().create_timer(0.1).timeout
 	_check(lv._live_demons() == 5, "the whole camp wakes when he is near (%d)" % lv._live_demons())
 	await _up_a_tree(lv)
 	await _clear_group(lv, "a1")

@@ -104,7 +104,7 @@ func _ready() -> void:
 	bh_orb = _orb(Color(1.0, 0.62, 0.16), Color(0.35, 0.15, 0.0))
 	_pin(bh_orb, Control.PRESET_BOTTOM_RIGHT, Vector2(-204, -200), Vector2(164, 164))
 	_skill_bar()
-	obj_label = _label(font_title, 22, Color(0.85, 0.78, 0.65))
+	obj_label = _label(font_title, 22, Color(0.95, 0.9, 0.78))
 	_pin(obj_label, Control.PRESET_TOP_RIGHT, Vector2(-720, 30), Vector2(690, 40))
 	obj_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	toast_label = _label(font_title, 26, Color(0.95, 0.82, 0.55))
@@ -181,11 +181,11 @@ func _orb(liq: Color, deep: Color) -> Control:
 
 func _skill_bar() -> void:
 	var bar := HBoxContainer.new()
-	_pin(bar, Control.PRESET_CENTER_BOTTOM, Vector2(-427, -110), Vector2(854, 84))
+	_pin(bar, Control.PRESET_CENTER_BOTTOM, Vector2(-489, -110), Vector2(978, 84))
 	bar.add_theme_constant_override("separation", 14)
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(bar)
-	for s in [["LMB", "Gada"], ["Q", "Bhakti Wave"], ["RMB", "Heavy"], ["SHIFT", "Dodge"], ["F", "Neem Salve"], ["C", "Tail hang"], ["SPACE", "Jump"]]:
+	for s in [["LMB", "Gada"], ["Q", "Bhakti Wave"], ["RMB", "Heavy"], ["SHIFT", "Dodge"], ["F", "Neem Salve"], ["C", "Tail hang"], ["SPACE", "Jump"], ["CTRL", "Crouch"]]:
 		var p := Panel.new()
 		p.custom_minimum_size = Vector2(110, 80)
 		var sb := StyleBoxFlat.new()
@@ -247,7 +247,7 @@ func _label(f: Font, size: int, col: Color, parent: Control = null) -> Label:
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", col)
 	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
-	l.add_theme_constant_override("outline_size", 6)
+	l.add_theme_constant_override("outline_size", mini(6, int(size * 0.2))) # small letters drown in a thick one
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	(parent if parent else root).add_child(l)
 	return l
@@ -341,6 +341,7 @@ func _process(dt: float) -> void:
 	(hp_orb.get_node("Value") as Label).text = "%d" % ceil(h.hp)
 	(bh_orb.get_node("Value") as Label).text = "%d" % floor(h.bhakti)
 	slots[1].extra.text = "40 Bhakti"
+	slots[7].style.border_color = Color(0.55, 0.85, 0.45) if h.crouching else Color(0.32, 0.23, 0.12)
 	slots[1].cover.size.y = 80.0 if h.bhakti < 40.0 else 0.0
 	slots[3].cover.size.y = 80.0 * (h.dodge_cd / 0.75)
 	slots[4].extra.text = "%d / %d" % [h.salves, h.max_salves]
@@ -354,12 +355,233 @@ func _process(dt: float) -> void:
 	for i in weapon_labels.size():
 		var on: bool = SliceMoves.ORDER[i] == h.weapon
 		weapon_labels[i].modulate = Color(1.0, 0.82, 0.45) if on else Color(0.75, 0.7, 0.62, 0.75)
+	_say_t = maxf(0.0, _say_t - dt)
+	if say_box:
+		say_box.modulate.a = clampf(_say_t * 1.5, 0.0, 1.0)
 	draw_layer.queue_redraw()
+
+
+var say_box: VBoxContainer
+var _say_who: Label
+var _say_what: Label
+var _say_t := 0.0
+var _hold := 0.0
+var _plate_box: StyleBoxFlat
+var _eye := 0.0 ## the eye under him fades in when he sneaks
+
+
+## Somebody speaks: a line near the foot of the screen.
+func say(who: String, what: String, secs := 6.0) -> void:
+	if say_box == null:
+		say_box = VBoxContainer.new()
+		say_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		root.add_child(say_box)
+		_pin(say_box, Control.PRESET_CENTER_BOTTOM, Vector2(-430, -330), Vector2(860, 90))
+		_say_who = _label(font_title, 20, Color(1.0, 0.72, 0.35), say_box)
+		_say_what = _label(font_body, 30, Color(0.95, 0.9, 0.82), say_box)
+		for l in [_say_who, _say_what]:
+			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_say_who.text = who
+	_say_what.text = what
+	_say_t = secs
+
+
+## How far a held button has got, 0 to 1.
+func hold(k: float) -> void:
+	_hold = k
+
+
+func _on_screen(p: Vector3) -> Vector2:
+	return level.cam.unproject_position(p)
+
+
+## An almond eye: shut when hidden, wide when they see him.
+func _draw_eye(c: Vector2, open: float, col: Color) -> void:
+	var up := PackedVector2Array()
+	var all := PackedVector2Array()
+	for i in 17:
+		var k := i / 16.0 * 2.0 - 1.0
+		up.append(c + Vector2(k * 19.0, -(1.0 - k * k) * 10.0 * open))
+	var down := PackedVector2Array()
+	for i in 17:
+		var k := i / 16.0 * 2.0 - 1.0
+		down.append(c + Vector2(k * 19.0, (1.0 - k * k) * maxf(10.0 * open, 3.0)))
+	if open > 0.15:
+		all.append_array(up)
+		var back := down.duplicate()
+		back.reverse()
+		all.append_array(back.slice(1, 16))
+		draw_layer.draw_colored_polygon(all, Color(0, 0, 0, 0.55 * col.a))
+		draw_layer.draw_circle(c, 5.5 * minf(open * 1.3, 1.0), col)
+	for q in [[up, 5.0, Color(0, 0, 0, 0.6 * col.a)], [down, 5.0, Color(0, 0, 0, 0.6 * col.a)], [up, 2.4, col], [down, 2.4, col]]:
+		if q[0] == up and open <= 0.15:
+			continue
+		draw_layer.draw_polyline(q[0], q[2], q[1], true)
+	if open <= 0.15:
+		for x in [-10.0, 0.0, 10.0]:
+			draw_layer.draw_line(c + Vector2(x, 3.0 - absf(x) * 0.08), c + Vector2(x * 1.35, 9.0 - absf(x) * 0.1), col, 2.2, true)
+
+
+## Who has noticed what: a mark over each head, an arc round Angada pointing
+## at everyone who is making him out, and the eye that says how well he is hidden.
+func _draw_stealth() -> void:
+	var h := level.hero
+	if h.dead:
+		return
+	var me := _on_screen(h.global_position + Vector3(0, 1.0, 0))
+	var most := 0.0
+	var hunted := false
+	var sought := false
+	for d in level.demons:
+		if not is_instance_valid(d) or d.dead or d.group == "boss" or not d.visible or d.state == "dormant":
+			continue
+		var hunts: bool = not d.unaware()
+		if d.position.distance_to(h.position) > 34.0:
+			continue
+		hunted = hunted or hunts and d.lost < 1.4
+		sought = sought or d.state == "search" or hunts
+		if d.unaware():
+			most = maxf(most, d.aware if d.state != "search" or d.noticing else 0.0)
+		var fresh: bool = hunts and d.st_t < 1.2 and d.state == "chase"
+		if not (d.aware > 0.03 and d.unaware() or fresh):
+			continue
+		var col := Color(1.0, 0.9, 0.6).lerp(Color(1.0, 0.5, 0.05), smoothstep(0.1, 0.45, d.aware))
+		if hunts or d.aware > 0.92:
+			col = Color(1.0, 0.16, 0.08)
+		var over: Vector3 = d.global_position + Vector3(0, d.tall() + 0.55, 0)
+		if not level.cam.is_position_behind(over):
+			var s := _on_screen(over)
+			var sign_: String = "!" if hunts else "?"
+			if d.state in ["suspect", "search"] or hunts:
+				_mark(s, sign_, col, d.aware)
+			else:
+				# an outline that fills as he makes up his mind
+				_mark(s, "", col, d.aware)
+		if d.noticing or fresh:
+			var to := _on_screen(d.global_position + Vector3(0, 1.0, 0)) - me
+			if level.cam.is_position_behind(d.global_position):
+				to = -to
+			var a := to.angle()
+			var w: float = 0.12 + 0.3 * d.aware
+			draw_layer.draw_arc(me, 92.0, a - w - 0.03, a + w + 0.03, 20, Color(0, 0, 0, 0.5), 9.0, true)
+			draw_layer.draw_arc(me, 92.0, a - w, a + w, 20, col, 5.0, true)
+	var show: bool = h.crouching or most > 0.05 or sought
+	_eye = move_toward(_eye, 1.0 if show else 0.0, 0.08)
+	if _eye > 0.0:
+		var word := "In the open"
+		var col := Color(0.95, 0.9, 0.8)
+		var open := 0.75
+		if h.hidden():
+			word = "Hidden"
+			col = Color(0.55, 0.95, 0.5)
+			open = 0.0
+		elif h.in_crown():
+			word = "In the leaves"
+			col = Color(0.55, 0.95, 0.5)
+			open = 0.25
+		elif h.crouching:
+			word = "Low"
+			open = 0.45
+		if hunted:
+			word = "Hunted"
+			col = Color(1.0, 0.2, 0.1)
+			open = 1.0
+		elif most > 0.05 and not h.hidden():
+			col = Color(1.0, 0.6, 0.1)
+			open = maxf(open, 0.6 + most * 0.4)
+			word = "Noticed" if most >= SliceSenses.SUSPECT else word
+		elif sought:
+			word += "  ·  they are searching"
+		col.a = _eye
+		var c := Vector2(draw_layer.size.x * 0.5, draw_layer.size.y - 212.0)
+		var wide := font_title.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
+		draw_layer.draw_style_box(_plate(_eye), Rect2(c.x - wide * 0.5 - 44.0, c.y - 20.0, wide + 88.0, 40.0))
+		_draw_eye(c + Vector2(-wide * 0.5 - 16.0, 0), open, col)
+		draw_layer.draw_string(font_title, c + Vector2(-wide * 0.5 + 16.0, 8.5), word, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, col)
+	if _hold > 0.0:
+		draw_layer.draw_arc(me, 34.0, 0, TAU, 32, Color(0, 0, 0, 0.55), 9.0, true)
+		draw_layer.draw_arc(me, 34.0, -PI / 2, -PI / 2 + TAU * minf(_hold, 1.0), 32, Color(1.0, 0.8, 0.4), 6.0, true)
+
+
+func _draw_plate(l: Label) -> void:
+	var wide := font_title.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x + 44.0
+	var r := l.get_global_rect()
+	var x := r.end.x - wide + 22.0 if l.horizontal_alignment == HORIZONTAL_ALIGNMENT_RIGHT else r.get_center().x - wide * 0.5
+	draw_layer.draw_style_box(_plate(l.modulate.a * 0.8), Rect2(x, r.position.y - 4.0, wide, minf(r.size.y, 40.0) + 4.0))
+
+
+## Where the task wants him: a small saffron mark, at the edge of the screen
+## when the place is out of sight.
+func _draw_goals() -> void:
+	for m in level.missions:
+		for at: Vector3 in m.goals():
+			var s := _on_screen(at + Vector3(0, 2.75, 0))
+			if level.cam.is_position_behind(at):
+				s = draw_layer.size - s
+			var room := Rect2(Vector2(70, 100), draw_layer.size - Vector2(140, 330))
+			var col := Color(1.0, 0.72, 0.25)
+			var away := not room.has_point(s)
+			if away:
+				var c := room.get_center()
+				var v := s - c
+				v *= minf(room.size.x * 0.5 / maxf(absf(v.x), 0.01), room.size.y * 0.5 / maxf(absf(v.y), 0.01))
+				s = c + v
+				var d := v.normalized()
+				var tip := s + d * 26.0
+				var side := d.orthogonal() * 8.0
+				draw_layer.draw_colored_polygon(PackedVector2Array([tip, s + d * 13.0 + side, s + d * 13.0 - side]), col)
+			for q in [[10.5, Color(0, 0, 0, 0.75)], [7.0, col]]:
+				draw_layer.draw_colored_polygon(PackedVector2Array([s + Vector2(0, -q[0]), s + Vector2(q[0], 0), s + Vector2(0, q[0]), s + Vector2(-q[0], 0)]), q[1])
+			if away:
+				var far := "%d m" % roundi(at.distance_to(level.hero.position))
+				draw_layer.draw_string_outline(font_body, s + Vector2(-14, 28), far, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, 5, Color(0, 0, 0, 0.8))
+				draw_layer.draw_string(font_body, s + Vector2(-14, 28), far, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(0.95, 0.9, 0.8))
+
+
+## The dark plate behind words that must be read over any leaf or stone.
+func _plate(show: float) -> StyleBoxFlat:
+	if _plate_box == null:
+		_plate_box = StyleBoxFlat.new()
+		_plate_box.set_corner_radius_all(20)
+	_plate_box.bg_color = Color(0.03, 0.03, 0.02, 0.62 * show)
+	return _plate_box
+
+
+## A lozenge that fills from below, with ? or ! beside it once he acts.
+func _mark(s: Vector2, sign_: String, col: Color, fill: float) -> void:
+	if sign_ != "":
+		var wide := font_title.get_string_size(sign_, HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x
+		draw_layer.draw_string_outline(font_title, s + Vector2(-wide * 0.5, 0), sign_, HORIZONTAL_ALIGNMENT_LEFT, -1, 40, 10, Color(0, 0, 0, 0.9))
+		draw_layer.draw_string(font_title, s + Vector2(-wide * 0.5, 0), sign_, HORIZONTAL_ALIGNMENT_LEFT, -1, 40, col)
+		if sign_ == "!":
+			return
+		draw_layer.draw_rect(Rect2(s.x - 17, s.y + 6, 34, 6), Color(0, 0, 0, 0.8))
+		draw_layer.draw_rect(Rect2(s.x - 16, s.y + 7, 32 * clampf(fill, 0, 1), 4), col)
+		return
+	const R := 11.0
+	var body := PackedVector2Array([s + Vector2(0, -2 * R), s + Vector2(R * 0.8, -R), s, s + Vector2(-R * 0.8, -R)])
+	draw_layer.draw_colored_polygon(body, Color(0, 0, 0, 0.7))
+	var k := clampf(fill / SliceSenses.SUSPECT, 0.02, 1.0)
+	var y := s.y - 2 * R * k
+	var part := PackedVector2Array()
+	for c in Geometry2D.intersect_polygons(body, PackedVector2Array([Vector2(s.x - 40, y), Vector2(s.x + 40, y), Vector2(s.x + 40, s.y + 5), Vector2(s.x - 40, s.y + 5)])):
+		part = c
+		break
+	if part.size() >= 3:
+		draw_layer.draw_colored_polygon(part, col)
+	body.append(body[0])
+	draw_layer.draw_polyline(body, col, 2.0, true)
 
 
 func _draw_world_ui() -> void:
 	if level == null or level.cam == null or level.mode != "play":
 		return
+	for l: Label in [obj_label, prompt_label, toast_label]:
+		if l.text != "" and l.modulate.a > 0.01 and l.visible:
+			_draw_plate(l)
+	_draw_goals()
+	_draw_stealth()
 	var now := Time.get_ticks_msec() / 1000.0
 	for d in level.demons:
 		if not is_instance_valid(d) or d.dead or d.kind == "brute" or d.state == "dormant" or not d.visible:

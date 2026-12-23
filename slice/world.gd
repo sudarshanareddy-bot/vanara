@@ -606,3 +606,194 @@ func solid(p: Vector3) -> bool:
 		if p.distance_to(l.at(t)) < l.r(t):
 			return true
 	return false
+
+
+# ------------------------------------------------------------------ sight and hiding
+## Half-metre squares: how high something stands there that nobody sees through
+## (land, walls, thick trunks, rocks), and whether leaves there hide a crouching man.
+const SQ := 2 ## squares along one metre
+var _tops := PackedFloat32Array()
+var _leaves := PackedByteArray()
+var covers: Array[Vector3] = [] ## x, z, radius of every hiding place
+
+
+func _sq(x: float, z: float) -> int:
+	var i := int((x - X0) * SQ)
+	var j := int((z - Z0) * SQ)
+	if i < 0 or j < 0 or i >= W * SQ or j >= H * SQ:
+		return -1
+	return j * W * SQ + i
+
+
+## Leaves thick and tall enough to crouch in.
+func add_cover(x: float, z: float, r: float) -> void:
+	if _leaves.is_empty():
+		_leaves.resize(W * SQ * H * SQ)
+	covers.append(Vector3(x, z, r))
+	_squares(x, z, r, func(k): _leaves[k] = 1)
+
+
+func cover_at(x: float, z: float) -> bool:
+	var k := _sq(x, z)
+	return k >= 0 and not _leaves.is_empty() and _leaves[k] > 0
+
+
+func _squares(x: float, z: float, r: float, what: Callable) -> void:
+	var n := ceili(r * SQ)
+	for j in range(-n, n + 1):
+		for i in range(-n, n + 1):
+			var q := Vector2(floorf(x * SQ + i) + 0.5, floorf(z * SQ + j) + 0.5) / SQ
+			if q.distance_to(Vector2(x, z)) <= maxf(r, 0.36):
+				var k := _sq(q.x, q.y)
+				if k >= 0:
+					what.call(k)
+
+
+## Once everything stands. Roofs and arches people walk under do not count.
+func measure_sight() -> void:
+	_tops.resize(W * SQ * H * SQ)
+	for j in H * SQ:
+		for i in W * SQ:
+			_tops[j * W * SQ + i] = height(X0 + (i + 0.5) / SQ, Z0 + (j + 0.5) / SQ)
+	for b in boxes:
+		var ground := height(b.c.x, b.c.y)
+		if b.y0 > ground + 1.0:
+			continue
+		var reach := b.h.length()
+		var n := ceili(reach * SQ)
+		for j in range(-n, n + 1):
+			for i in range(-n, n + 1):
+				var q := Vector2(floorf(b.c.x * SQ + i) + 0.5, floorf(b.c.y * SQ + j) + 0.5) / SQ
+				var l := b.local(Vector3(q.x, 0, q.y)).abs()
+				if l.x <= b.h.x + 0.15 and l.y <= b.h.y + 0.15:
+					var k := _sq(q.x, q.y)
+					if k >= 0:
+						_tops[k] = maxf(_tops[k], b.y1)
+	var seen := {}
+	for key in limbs:
+		for l: Limb in limbs[key]:
+			if seen.has(l) or maxf(l.ra, l.rb) < 0.16 or l.dir.y < 0.5:
+				continue
+			seen[l] = true
+			if l.a.y > height(l.a.x, l.a.z) + 1.6:
+				continue
+			var c := l.at(minf(l.length, 0.6))
+			_squares(c.x, c.z, l.ra, func(k): _tops[k] = maxf(_tops[k], maxf(l.b.y, l.a.y + 2.0)))
+	for key in _lumps:
+		for j in int(CELL) * SQ:
+			for i in int(CELL) * SQ:
+				var x: float = key.x * CELL + (i + 0.5) / SQ
+				var z: float = key.y * CELL + (j + 0.5) / SQ
+				var k := _sq(x, z)
+				if k >= 0:
+					for l: Lump in _lumps[key]:
+						_tops[k] = maxf(_tops[k], l.top(x, z))
+
+
+# ------------------------------------------------------------------ ways round things
+var _ways: AStarGrid2D ## one-metre squares a rakshasa can walk on
+
+
+## After measure_sight: where one can walk, for whoever must find a way there.
+func measure_ways() -> void:
+	_ways = AStarGrid2D.new()
+	_ways.region = Rect2i(0, 0, W, H)
+	_ways.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	_ways.default_compute_heuristic = AStarGrid2D.HEURISTIC_OCTILE
+	_ways.default_estimate_heuristic = AStarGrid2D.HEURISTIC_OCTILE
+	_ways.update()
+	var shut := PackedByteArray()
+	shut.resize(W * H)
+	for j in H:
+		for i in W:
+			var y := height(X0 + i + 0.5, Z0 + j + 0.5)
+			var bad := y < WATER + 0.3
+			for q in SQ * SQ:
+				var k := (j * SQ + q / SQ) * W * SQ + i * SQ + q % SQ
+				bad = bad or absf(_tops[k] - y) > STEP_UP + 0.25 * STEEP
+			if bad:
+				shut[j * W + i] = 1
+				_ways.set_point_solid(Vector2i(i, j))
+	for j in range(1, H - 1): # keep a little off walls where there is room
+		for i in range(1, W - 1):
+			var k := j * W + i
+			if shut[k] == 0 and shut[k - 1] + shut[k + 1] + shut[k - W] + shut[k + W] > 0:
+				_ways.set_point_weight_scale(Vector2i(i, j), 2.0)
+
+
+func _way_sq(p: Vector3) -> Vector2i:
+	var c := Vector2i(floori(p.x) - X0, floori(p.z) - Z0).clamp(Vector2i.ZERO, Vector2i(W - 1, H - 1))
+	if not _ways.is_point_solid(c):
+		return c
+	var best := Vector2i(-1, -1)
+	var least := INF
+	for j in range(-3, 4):
+		for i in range(-3, 4):
+			var q := c + Vector2i(i, j)
+			if _ways.is_in_boundsv(q) and not _ways.is_point_solid(q):
+				var far := Vector2(X0 + q.x + 0.5 - p.x, Z0 + q.y + 0.5 - p.z).length()
+				if far < least:
+					least = far
+					best = q
+	return best
+
+
+## Nothing in the way of walking straight from a to b?
+func open_way(a: Vector3, b: Vector3) -> bool:
+	var n := ceili(Vector2(b.x - a.x, b.z - a.z).length() * 2.0)
+	for i in range(1, n):
+		var p := a.lerp(b, float(i) / n)
+		var c := Vector2i(floori(p.x) - X0, floori(p.z) - Z0)
+		if not _ways.is_in_boundsv(c) or _ways.is_point_solid(c):
+			return false
+	return true
+
+
+## The corners to walk by from a to b. Empty when there is no way on foot.
+func way(a: Vector3, b: Vector3) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	var from := _way_sq(a)
+	var to := _way_sq(b)
+	if from.x < 0 or to.x < 0:
+		return out
+	# looked for from the far end: atop a cliff that is a small place, soon searched
+	var ids := _ways.get_id_path(to, from)
+	ids.reverse()
+	var at := a
+	for i in range(1, ids.size()): # only the squares where he must turn
+		var here := Vector3(X0 + ids[i].x + 0.5, a.y, Z0 + ids[i].y + 0.5)
+		if i == ids.size() - 1 or not open_way(at, Vector3(X0 + ids[i + 1].x + 0.5, a.y, Z0 + ids[i + 1].y + 0.5)):
+			out.append(here)
+			at = here
+	return out
+
+
+## Can an eye at a see the point b?
+func sees(a: Vector3, b: Vector3) -> bool:
+	var v := b - a
+	var far := Vector2(v.x, v.z).length()
+	var n := int(far * SQ)
+	for i in range(1, n):
+		var p := a + v * (float(i) / n)
+		var k := _sq(p.x, p.z)
+		if k >= 0 and _tops[k] > p.y:
+			return false
+	return true
+
+
+## How far someone at a can see a thing of this height above the ground, along dir.
+func sight_along(a: Vector3, dir: Vector3, far: float, rise: float) -> float:
+	var d := 0.75
+	var steepest := -INF
+	while d < far:
+		var x := a.x + dir.x * d
+		var z := a.z + dir.z * d
+		var k := _sq(x, z)
+		if k < 0:
+			return d
+		var top := _tops[k]
+		if top > a.y - 0.25 or (height(x, z) + rise - a.y) / d < steepest:
+			return d
+		steepest = maxf(steepest, (top - a.y) / d)
+		d += 0.5
+	return far

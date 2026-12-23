@@ -184,7 +184,7 @@ func _finisher() -> void:
 
 
 func _takedown() -> void:
-	t._check(lv.over_beat.size() == lv.OVER_BEAT.size(), "a bough hangs over every guard's beat")
+	t._check(lv.over_beat.size() == lv.OVER_BEAT.size() + lv.missions[0].d.boughs.size(), "a bough hangs over every guard's beat")
 	h.max_hp = 1000.0
 	var slowest := 0
 	for key in lv.world.limbs: # choosing the camera's place must not be felt, on any bough
@@ -193,7 +193,7 @@ func _takedown() -> void:
 		lv._clear_view(l.at(l.length * 0.5))
 		slowest = maxi(slowest, Time.get_ticks_usec() - since)
 	print("choosing a view takes at most %.1f ms" % (slowest / 1000.0))
-	for b in lv.over_beat:
+	for b in lv.over_beat.slice(0, lv.OVER_BEAT.size()):
 		var kills := h.kills
 		var l := _bough(b)
 		t._check(l != null, "a bough to hang from at %s" % b)
