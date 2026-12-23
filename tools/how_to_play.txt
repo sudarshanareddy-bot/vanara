@@ -43,7 +43,12 @@ THINGS TO TRY
   * The sling hits from a distance and from the trees.
   * Stand by a young palm and press E. Then swing it. It breaks after 7 blows.
   * When an enemy sways, dazed, press E beside him.
-  * NEW, THE EIGHT WATCHERS: just before the second camp a small saffron
+  * NEW, VIKATA: Chapters, Vikata takes you straight to him. His blows are drawn
+    on the ground before they land. While he is smoke your blows do little:
+    wait for his axe to stick in the ground, let him charge into a stone, or
+    blow the smoke off him with a Bhakti Wave. When he floods the ring, climb a
+    stone and drop on him. Fall, and you start again at the stage you reached.
+  * THE EIGHT WATCHERS: just before the second camp a small saffron
     mark points off the path, to the lower right of the screen. Follow it.
     Eight rakshasas hold three vanara
     scouts. Crouch. The light on the ground shows what each guard sees: the
