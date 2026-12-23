@@ -106,7 +106,9 @@ func _keeper() -> void:
 		if h.position.distance_to(m.who.position) < 2.5:
 			await _press("s_interact", 2)
 	while not m.done and n < 2600:
-		if not await _fights():
+		if n % 120 < 3 and "tell" in OS.get_cmdline_user_args():
+			print("keeper leg %d hp %d at %v, he %v, foes %s" % [m._leg, m.ward.hp, m.who.position, h.position, m.foes().map(func(q): return "%s %s %.0f %v" % [q.kind, q.state, q.hp, q.position])])
+		if not await _fights(20.0):
 			if is_instance_valid(m.who) and m.who.position.distance_to(h.position) > 3.5:
 				await _to(m.who.position)
 			else:
