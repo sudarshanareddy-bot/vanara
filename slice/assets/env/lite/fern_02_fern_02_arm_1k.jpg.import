@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://hf7p0tkyal7p"
-path="res://.godot/imported/fern_02_fern_02_arm_1k.jpg-95face4596f44d9649972a4676222305.ctex"
+path.s3tc="res://.godot/imported/fern_02_fern_02_arm_1k.jpg-95face4596f44d9649972a4676222305.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "b84bd12ba4300036f2d7cad52eff1f6d"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://slice/assets/env/lite/fern_02_fern_02_arm_1k.jpg"
-dest_files=["res://.godot/imported/fern_02_fern_02_arm_1k.jpg-95face4596f44d9649972a4676222305.ctex"]
+dest_files=["res://.godot/imported/fern_02_fern_02_arm_1k.jpg-95face4596f44d9649972a4676222305.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

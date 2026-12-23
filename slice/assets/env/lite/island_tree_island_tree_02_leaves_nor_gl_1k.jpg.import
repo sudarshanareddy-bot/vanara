@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d0rik71smyccg"
-path="res://.godot/imported/island_tree_island_tree_02_leaves_nor_gl_1k.jpg-4106a2d74924961e1f2bec951261a400.ctex"
+path.s3tc="res://.godot/imported/island_tree_island_tree_02_leaves_nor_gl_1k.jpg-4106a2d74924961e1f2bec951261a400.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "f6f70298237913109fe7b6917ad62918"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://slice/assets/env/lite/island_tree_island_tree_02_leaves_nor_gl_1k.jpg"
-dest_files=["res://.godot/imported/island_tree_island_tree_02_leaves_nor_gl_1k.jpg-4106a2d74924961e1f2bec951261a400.ctex"]
+dest_files=["res://.godot/imported/island_tree_island_tree_02_leaves_nor_gl_1k.jpg-4106a2d74924961e1f2bec951261a400.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

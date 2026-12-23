@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b25p3pm1en002"
-path="res://.godot/imported/jacaranda_jacaranda_tree_leaves_arm_1k.jpg-1ff45c90cb1bed4caa1a7d5da24c0c22.ctex"
+path.s3tc="res://.godot/imported/jacaranda_jacaranda_tree_leaves_arm_1k.jpg-1ff45c90cb1bed4caa1a7d5da24c0c22.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "7b340d57f092d992feac90b755d88091"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://slice/assets/env/lite/jacaranda_jacaranda_tree_leaves_arm_1k.jpg"
-dest_files=["res://.godot/imported/jacaranda_jacaranda_tree_leaves_arm_1k.jpg-1ff45c90cb1bed4caa1a7d5da24c0c22.ctex"]
+dest_files=["res://.godot/imported/jacaranda_jacaranda_tree_leaves_arm_1k.jpg-1ff45c90cb1bed4caa1a7d5da24c0c22.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

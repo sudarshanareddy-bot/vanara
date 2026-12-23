@@ -1,15 +1,26 @@
 class_name SliceWildlife
 extends Node3D
-## Harmless jungle animals (Mesh2Motion models and clips, CC0).
+## Harmless jungle animals: some with a skeleton and clips (dhole and kite from
+## Mesh2Motion, the elephant), the others moved by animal.gdshader.
 ## dhole: red wild dog of South India. Wanders by the trail, watches the hero,
 ##        bolts into the trees when he comes close or fights nearby.
 ## kite:  brahminy kite. Circles over the jungle; may sit on a perch, take off
 ##        when the hero walks up, and come back once he has gone.
+## chital, blackbuck: herds that graze, look up, and bolt.
+## macaque: runs about in troops and lets the hero come close.
+## myna: small flocks on the wing. peacock: shows its fan to the hero.
+## elephant: stands and feeds, too big to care. He can climb on its back.
 
 const DIR := "res://slice/assets/wildlife/"
 const KINDS := {
 	"dhole": {"file": "dhole", "scale": 0.5},
 	"kite": {"file": "eagle", "scale": 0.3},
+	"elephant": {"file": "elephant", "scale": 1.35},
+	"chital": {"file": "chital", "scale": 1.0, "watch": 10.0, "flee": 6.0, "walk": 0.8, "run": 7.0, "stride": 1.5},
+	"blackbuck": {"file": "blackbuck", "scale": 1.0, "watch": 11.0, "flee": 6.5, "walk": 0.8, "run": 7.5, "stride": 1.6},
+	"macaque": {"file": "macaque", "scale": 1.0, "watch": 5.5, "flee": 2.4, "walk": 1.1, "run": 5.0, "stride": 0.9},
+	"myna": {"file": "myna", "scale": 1.15},
+	"peacock": {"file": "peacock", "scale": 1.0},
 }
 const LOOPS := ["idle", "idle-alert", "walk", "run", "sit", "sneak", "glide", "flap"]
 const FAR := 45.0 ## beyond this from the hero the animal is hidden and asleep
@@ -38,6 +49,11 @@ var _goal := Vector3.ZERO
 var _from := Vector3.ZERO
 var _orbit := 0.0
 var _bank := 0.0
+var body: MeshInstance3D ## an animal without a skeleton: moved by its shader
+var _gait := 0.0
+var _want := Vector2.ZERO ## the gait and the bend of the neck it is changing to
+var _graze := 0.0
+var _phase := 0.0
 var _rng := RandomNumberGenerator.new()
 
 
@@ -49,14 +65,20 @@ func setup(lv: Node3D, k: String, at: Vector2, perch_h: float) -> void:
 	model = (load(DIR + KINDS[k].file + ".glb") as PackedScene).instantiate()
 	model.scale = Vector3.ONE * KINDS[k].scale
 	add_child(model)
-	paint(model, KINDS[k].file)
-	anim = SliceActor._find(model, "AnimationPlayer")
-	for c in LOOPS:
-		if anim.has_animation(c):
-			anim.get_animation(c).loop_mode = Animation.LOOP_LINEAR
 	facing = _rng.randf() * TAU
 	_orbit = _rng.randf() * TAU
 	position = home
+	if ResourceLoader.exists(DIR + KINDS[k].file + ".body.json"):
+		_make_puppet(KINDS[k].file)
+		return
+	anim = SliceActor._find(model, "AnimationPlayer")
+	if k == "elephant":
+		_settle_elephant()
+		return
+	paint(model, KINDS[k].file)
+	for c in LOOPS:
+		if anim.has_animation(c):
+			anim.get_animation(c).loop_mode = Animation.LOOP_LINEAR
 	if k == "dhole":
 		_rest()
 	elif perch_h >= 0.0:
@@ -67,6 +89,73 @@ func setup(lv: Node3D, k: String, at: Vector2, perch_h: float) -> void:
 		position = _orbit_point()
 		_enter("circle", "glide")
 	anim.seek(_rng.randf() * anim.current_animation_length, true)
+
+
+func _make_puppet(file: String) -> void:
+	body = SliceActor._all(model, "MeshInstance3D")[0]
+	if not _mats.has(file):
+		var src := body.mesh.surface_get_material(0) as BaseMaterial3D
+		var b: Dictionary = (load(DIR + file + ".body.json") as JSON).data
+		var mat := ShaderMaterial.new()
+		mat.shader = load("res://slice/animal.gdshader")
+		mat.set_shader_parameter("albedo_tex", src.albedo_texture)
+		mat.set_shader_parameter("painted", 0.0 if src.albedo_texture else 1.0)
+		for p in ["hip", "front", "back", "split", "neck_y", "neck_z"]:
+			mat.set_shader_parameter(p, b[p])
+		mat.set_shader_parameter("wing", 0.045 if kind == "myna" else 0.0)
+		mat.set_shader_parameter("fan", 1.0 if kind == "peacock" else 0.0)
+		mat.set_shader_parameter("tint", Color(1.0, 1.0, 1.0) if kind == "macaque" else Color(0.78, 0.76, 0.74))
+		_mats[file] = mat
+	body.material_override = _mats[file]
+	body.extra_cull_margin = 1.0
+	_phase = _rng.randf() * TAU
+	if kind == "myna":
+		position = _orbit_point()
+		_enter("circle", "flap")
+	elif kind == "peacock":
+		facing = -PI * 0.75
+		state = "show"
+		level.world.add_box(Vector2(home.x, home.z), Vector2(0.28, 0.4), facing, home.y - 1.0, home.y + 0.95)
+	else:
+		_rest()
+
+
+## It stays where it feeds: its body is a block to stand on, turned with it.
+func _settle_elephant() -> void:
+	state = "feed"
+	for m: MeshInstance3D in SliceActor._all(model, "MeshInstance3D"):
+		var hide_mat := (m.mesh.surface_get_material(0) as BaseMaterial3D).duplicate() as BaseMaterial3D
+		hide_mat.albedo_color = Color(0.5, 0.49, 0.48) # wet and dusty, not studio white
+		m.material_override = hide_mat
+	home = _flat_spot(home)
+	position = home
+	var size: float = KINDS.elephant.scale
+	for c in anim.get_animation_list():
+		if c.to_lower().contains("idle"):
+			anim.get_animation(c).loop_mode = Animation.LOOP_LINEAR
+			_idles.append(c)
+	facing = _rng.randf_range(-PI, PI)
+	rotation.y = facing
+	level.world.add_box(Vector2(home.x, home.z), Vector2(0.62, 1.25) * size, facing, home.y - 1.0, home.y + 1.95 * size)
+	anim.play(_idles[0])
+	anim.seek(_rng.randf() * 5.0, true)
+
+
+var _idles: Array = []
+
+
+## The nearest level, open ground.
+func _flat_spot(at: Vector3) -> Vector3:
+	for i in 160:
+		var a := i * 2.4
+		var p := at + Vector3(cos(a), 0, sin(a)) * sqrt(i) * 0.9
+		var ok: bool = level.shape_dist(Vector2(p.x, p.z)) > 1.5
+		for q in [Vector2.ZERO, Vector2(2, 0), Vector2(-2, 0), Vector2(0, 2), Vector2(0, -2)]:
+			ok = ok and level.world.grad(p.x + q.x, p.z + q.y).length() < 0.22
+		p.y = level.height_at(p.x, p.z)
+		if ok and level.world.collide(p, 1.6).n == Vector3.ZERO:
+			return p
+	return at
 
 
 ## Natural fur and feather colours over the flat-coloured source models.
@@ -139,6 +228,9 @@ func _enter(s: String, clip: String, blend := 0.25, speed := 1.0) -> void:
 
 
 func _play(clip: String, blend := 0.25, speed := 1.0) -> void:
+	if anim == null:
+		_want = Vector2({"walk": 1.0, "sneak": 0.8, "run": 2.0}.get(clip, 0.0), 1.0 if clip in ["scratch-ear", "sit"] and kind != "macaque" else 0.0)
+		return
 	if anim.current_animation != clip:
 		anim.play(clip, blend, speed)
 
@@ -151,17 +243,44 @@ func _process(dt: float) -> void:
 	var near := Vector2(position.x - eye.x, position.z - eye.z).length() < FAR
 	if near != visible:
 		visible = near
-		anim.active = near
+		if anim:
+			anim.active = near
 	if near:
 		tick(dt)
 
 
 func tick(dt: float) -> void:
 	_t += dt
-	if kind == "dhole":
-		_tick_dhole(dt)
-	else:
-		_tick_kite(dt)
+	match kind:
+		"kite", "myna":
+			_tick_kite(dt)
+		"elephant":
+			if _t > 14.0:
+				_t = 0.0
+				anim.play(_idles[_rng.randi() % _idles.size()], 0.8)
+		"peacock":
+			if _hero_dist(position) < 9.0:
+				_turn(level.hero.global_position - position, dt, 0.8)
+			rotation.y = facing
+		_:
+			_tick_dhole(dt)
+	if body:
+		_gait = move_toward(_gait, _want.x, dt * 4.0)
+		_graze = move_toward(_graze, _want.y, dt * (0.9 if _want.y > 0.5 else 2.5))
+		if kind == "myna":
+			_phase += dt * (17.0 if fmod(_t, 2.4) < 1.7 else 5.0)
+		else:
+			var pace: float = _pace(_gait)
+			_phase += dt * pace * TAU / (KINDS[kind].get("stride", 1.0) * maxf(_gait, 1.0) * 1.1)
+		body.set_instance_shader_parameter("phase", fposmod(_phase, TAU))
+		body.set_instance_shader_parameter("gait", _gait)
+		body.set_instance_shader_parameter("graze", _graze)
+
+
+## Metres a second at this gait.
+func _pace(g: float) -> float:
+	var w: float = KINDS[kind].get("walk", WALK_SPEED)
+	return g * w if g < 1.0 else lerpf(w, KINDS[kind].get("run", RUN_SPEED), g - 1.0)
 
 
 func _hero_dist(p: Vector3) -> float:
@@ -174,6 +293,8 @@ func _hero_dist(p: Vector3) -> float:
 # ------------------------------------------------------------------ dhole
 func _rest() -> void:
 	var clip: String = ["idle", "sit", "scratch-ear", "idle", "sneak"][_rng.randi() % 5]
+	if body and _rng.randf() < 0.6: # most of a herd has its nose in the grass
+		clip = "sit"
 	if clip == "sneak": # nose down, following a scent
 		_wander("sneak")
 		return
@@ -215,36 +336,37 @@ func _bolt() -> void:
 
 func _tick_dhole(dt: float) -> void:
 	var d := _hero_dist(position)
-	var scared: bool = d < FLEE_AT or (d < 11.0 and level.mode != "title" and level.hero.attacking())
+	var watch_at: float = KINDS[kind].get("watch", WATCH_AT)
+	var scared: bool = d < KINDS[kind].get("flee", FLEE_AT) or (d < 11.0 and level.mode != "title" and level.hero.attacking())
 	if scared and state != "flee":
 		_bolt()
 	match state:
 		"rest":
-			if d < WATCH_AT:
+			if d < watch_at:
 				_enter("watch", "idle-alert", 0.2)
-			elif _t > _goal.x or not anim.is_playing():
+			elif _t > _goal.x or (anim and not anim.is_playing()):
 				if _rng.randf() < 0.6:
 					_wander()
 				else:
 					_rest()
 		"watch":
 			_turn(level.hero.global_position - position, dt, 5.0)
-			if d > WATCH_AT + 1.5 and _t > 1.0:
+			if d > watch_at + 1.5 and _t > 1.0:
 				_rest()
 		"wander":
-			if d < WATCH_AT:
+			if d < watch_at:
 				_enter("watch", "idle-alert", 0.2)
-			elif _move(_goal, WALK_SPEED, dt, 4.0) or _t > 9.0:
+			elif _move(_goal, _pace(1.0), dt, 4.0) or _t > 9.0:
 				_rest()
 		"flee":
-			if _move(_goal, RUN_SPEED, dt, 9.0) or _t > 4.0:
+			if _move(_goal, KINDS[kind].get("run", RUN_SPEED), dt, 9.0) or _t > 4.0:
 				_enter("hidden", "idle-alert", 0.3)
 		"hidden":
 			if _t > 6.0 and _hero_dist(home) > 16.0:
 				_goal = home
 				_enter("return", "walk", 0.3, 1.6)
 		"return":
-			if _move(_goal, WALK_SPEED * 1.6, dt, 4.0) or _t > 20.0:
+			if _move(_goal, _pace(1.0) * 1.6, dt, 4.0) or _t > 20.0:
 				_rest()
 	position.y = level.height_at(position.x, position.z)
 	# lean with the slope so the feet stay on the ground uphill

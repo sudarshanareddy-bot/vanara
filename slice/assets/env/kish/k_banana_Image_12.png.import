@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b5qg2mut0hbcg"
-path="res://.godot/imported/k_banana_Image_12.png-8aed93c5f8654d8824acb6b8de2eea56.ctex"
+path.s3tc="res://.godot/imported/k_banana_Image_12.png-8aed93c5f8654d8824acb6b8de2eea56.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "54ea02a753abc146802242314543875b"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://slice/assets/env/kish/k_banana_Image_12.png"
-dest_files=["res://.godot/imported/k_banana_Image_12.png-8aed93c5f8654d8824acb6b8de2eea56.ctex"]
+dest_files=["res://.godot/imported/k_banana_Image_12.png-8aed93c5f8654d8824acb6b8de2eea56.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

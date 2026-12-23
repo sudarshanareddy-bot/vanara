@@ -16,7 +16,7 @@ import numpy as np
 SPECS = {
     "gopuram_old": ("gopuram2", 17.0, 2, .12, 9, {}),
     "arch": ("arch", 8.6, 2, .22, 0, {}),
-    "wall": ("wall", 9.0, 0, .08, 1, {}),
+    "wall": ("wall", 9.0, 0, .08, 1, {"deep": .85}),
     "pillar": ("pillar", 5.0, 2, .06, 4, {}),
     "elephant_stone": ("elestatue", 4.2, 1, .05, 3, {}),
     "nandi": ("nandi", 2.6, 1, .15, 3, {}),
@@ -115,6 +115,8 @@ def prepare(name, packs, dest):
     if name != "arch":
         o.data.polygons.foreach_set("use_smooth", [True] * len(o.data.polygons))
     b = arch_blocks(co) if name == "arch" else blocks(co, n)
+    if "deep" in opt:  # two scans stand back to back
+        b[0][3] = opt["deep"]
     json.dump([[round(float(v), 2) for v in r] for r in b], open("%s/%s.blocks.json" % (dest, name), "w"))
     bpy.ops.export_scene.gltf(filepath="%s/%s.glb" % (dest, name), export_format="GLB", export_animations=False, export_image_format="JPEG", export_jpeg_quality=88)
     print("OK", name, len(o.data.polygons), "size", np.round(co.max(0) - co.min(0), 2), "blocks", json.dumps([[round(float(v), 1) for v in r] for r in b]))

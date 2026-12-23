@@ -1,14 +1,13 @@
 shader_type spatial;
 render_mode cull_disabled;
 // Carved temple stone with its own painted texture, darkened by rain and mossy
-// where water sits. Opens up in front of Angada like the ruins and trees do.
+// where water sits. Always solid, like the ruins.
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D moss : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D patches : filter_linear_mipmap, repeat_enable;
 uniform vec3 tint : source_color = vec3(1.0);
 uniform float age = 1.0; // how far moss and rain have got
-global uniform vec3 hero_chest;
 varying vec3 wp;
 varying vec3 wn;
 
@@ -18,15 +17,8 @@ void vertex() {
 }
 
 void fragment() {
-	vec3 line = hero_chest - CAMERA_POSITION_WORLD;
-	float len = max(length(line), 0.01);
-	vec3 dir = line / len;
-	float along = dot(wp - CAMERA_POSITION_WORLD, dir);
-	if (along < len - 0.35) {
-		float off = length(wp - CAMERA_POSITION_WORLD - dir * along);
-		float grain = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));
-		if (off / mix(1.2, 2.5, clamp(along / len, 0.0, 1.0)) < 0.7 + 0.6 * grain) discard;
-	}
+	float grain = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));
+	if (1.0 - smoothstep(0.7, 1.8, length(wp - CAMERA_POSITION_WORLD)) > grain) discard; // against the lens
 	vec3 n = normalize(wn);
 	vec3 c = texture(albedo_tex, UV).rgb;
 	c = mix(vec3(dot(c, vec3(0.3, 0.59, 0.11))) * vec3(1.06, 1.0, 0.92), c, 0.5) * tint; // sun-greyed granite

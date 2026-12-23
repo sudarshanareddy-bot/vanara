@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b7e4nc3473ci8"
-path="res://.godot/imported/k_bamboo_Image_0.png-f2d5d9204bafa7824bbe4942cfed4936.ctex"
+path.s3tc="res://.godot/imported/k_bamboo_Image_0.png-f2d5d9204bafa7824bbe4942cfed4936.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "63681c7dd9b01337727c3d8e09f2a0d3"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://slice/assets/env/kish/k_bamboo_Image_0.png"
-dest_files=["res://.godot/imported/k_bamboo_Image_0.png-f2d5d9204bafa7824bbe4942cfed4936.ctex"]
+dest_files=["res://.godot/imported/k_bamboo_Image_0.png-f2d5d9204bafa7824bbe4942cfed4936.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://mgpl0qs3yuxk"
-path="res://.godot/imported/pachira_aquatica_01_pachira_aquatica_01_bark_arm_1k.jpg-152fda5a2e46de77f65dd21bcba55061.ctex"
+path.s3tc="res://.godot/imported/pachira_aquatica_01_pachira_aquatica_01_bark_arm_1k.jpg-152fda5a2e46de77f65dd21bcba55061.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "b7a12d6a163df4691d0eee7699340a88"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://slice/assets/env/lite/pachira_aquatica_01_pachira_aquatica_01_bark_arm_1k.jpg"
-dest_files=["res://.godot/imported/pachira_aquatica_01_pachira_aquatica_01_bark_arm_1k.jpg-152fda5a2e46de77f65dd21bcba55061.ctex"]
+dest_files=["res://.godot/imported/pachira_aquatica_01_pachira_aquatica_01_bark_arm_1k.jpg-152fda5a2e46de77f65dd21bcba55061.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

@@ -9,6 +9,18 @@ var h: SliceHero
 var stills := false
 var n := 0
 var scene := "tree"
+var folder := ""
+var probe := false ## "probe": draw nothing, measure how deep his body is in the wood
+var _poses: Array[Transform3D] = []
+var _body: Array = [] ## [bone, point in bone space, name]
+var _worst := {} ## state -> [depth, bone, frame]
+var _sums := {}
+var _was := Vector3.ZERO
+var _was_v := Vector3.ZERO
+var _was_n := -9
+var _was_state := ""
+var _jerks := 0
+var _parts := {} ## deepest per state and bone
 
 
 func _ready() -> void:
@@ -21,7 +33,13 @@ func _ready() -> void:
 			size = Vector2i(int(p[0]), int(p[1]))
 		if a == "stills":
 			stills = true
-	DirAccess.make_dir_recursive_absolute("res://shots/moves/" + scene)
+		if a == "probe":
+			probe = true
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("kind="):
+			folder = "_" + a.substr(5)
+	folder = scene + folder
+	DirAccess.make_dir_recursive_absolute("res://shots/moves/" + folder)
 	get_window().size = size
 	var main := get_parent()
 	if stills:
@@ -32,7 +50,15 @@ func _ready() -> void:
 	lv = main.level
 	h = lv.hero
 	lv.using_pad = true
+	if probe:
+		_ready_probe()
 	await call("_" + scene)
+	for k in _worst:
+		print("probe %-8s worst %.2f m (%s, frame %d)   usual %.2f m   nearest hand or foot %.2f m from bark" % [k, _worst[k][0], _worst[k][1], _worst[k][2], _sums[k][0] / _sums[k][1], _sums[k][2] / _sums[k][1]])
+	var deep := _parts.keys().filter(func(k): return _parts[k] > 0.03)
+	deep.sort_custom(func(a, b): return _parts[a] > _parts[b])
+	for k in deep.slice(0, 40):
+		print("probe   ", k, " %.2f" % _parts[k])
 	print("moves done: ", scene, " ", n, " frames, hp ", h.hp)
 	get_tree().quit()
 
@@ -183,14 +209,182 @@ func _frame(d: Vector3) -> void:
 			Input.action_press(p[0], p[1])
 		else:
 			Input.action_release(p[0])
-	var draw := not stills or n % 12 == 0
+	var draw := not probe and (not stills or n % 5 == 0)
 	RenderingServer.render_loop_enabled = draw
 	await get_tree().process_frame
 	if draw:
+		if "close" in OS.get_cmdline_user_args():
+			lv.cam.fov = 17.0
 		await RenderingServer.frame_post_draw
 		if n % 48 == 0:
 			print("frame %d: %d k triangles, %d draws" % [n, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1000, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
-		get_viewport().get_texture().get_image().save_jpg("res://shots/moves/%s/%04d.jpg" % [scene, n], 0.92)
+		get_viewport().get_texture().get_image().save_jpg("res://shots/moves/%s/%04d.jpg" % [folder, n], 0.92)
+	if probe:
+		_probe()
 	if Input.is_action_pressed("s_jump") and h.mover.vel.y < 4.0 and n % 2 == 0:
 		Input.action_release("s_jump")
 	n += 1
+
+
+# ------------------------------------------------------------------ the probe
+func _ready_probe() -> void:
+	var sk := h.skel
+	sk.skeleton_updated.connect(func():
+		_poses.resize(sk.get_bone_count())
+		for i in sk.get_bone_count():
+			_poses[i] = sk.get_bone_global_pose(i))
+	for m in h.meshes:
+		if m.name.begins_with("Fur") or m.skin == null:
+			continue
+		for s in m.mesh.get_surface_count():
+			var a := m.mesh.surface_get_arrays(s)
+			var vs: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+			var bones: PackedInt32Array = a[Mesh.ARRAY_BONES]
+			var weights: PackedFloat32Array = a[Mesh.ARRAY_WEIGHTS]
+			var per := bones.size() / vs.size()
+			for i in range(0, vs.size(), maxi(1, vs.size() / 700)):
+				var best := 0
+				for k in per:
+					if weights[i * per + k] > weights[i * per + best]:
+						best = k
+				var bind := bones[i * per + best]
+				var bone := m.skin.get_bind_bone(bind)
+				if bone < 0:
+					bone = sk.find_bone(m.skin.get_bind_name(bind))
+				var label := sk.get_bone_name(bone)
+				if label.begins_with("tail") or label.begins_with("cloth"):
+					continue
+				_body.append([bone, m.skin.get_bind_pose(bind) * vs[i], label])
+	print("probe: ", _body.size(), " points of his body")
+
+
+var _rays: Array[Vector3] = []
+var _outward := {}
+
+
+func _faces(tree: Dictionary) -> PackedVector3Array:
+	if not _outward.has(tree.mesh):
+		var f: PackedVector3Array = tree.source.get_faces()
+		var out := PackedVector3Array()
+		for i in range(0, f.size(), 3):
+			out.append(Plane(f[i], f[i + 1], f[i + 2]).normal)
+		_outward[tree.mesh] = out
+	return _outward[tree.mesh]
+
+
+## How deep a point lies in the drawn wood itself, asked with rays all round:
+## inside, most of them meet bark from behind. Below zero: clear of it.
+func _depth(p: Vector3, l: SliceWorld.Limb) -> float:
+	if _rays.is_empty():
+		for i in 22:
+			var y := 1.0 - 2.0 * (i + 0.5) / 22.0
+			var a := i * 2.39996
+			_rays.append(Vector3(cos(a) * sqrt(1.0 - y * y), y, sin(a) * sqrt(1.0 - y * y)))
+	var inv: Transform3D = l.tree.inv
+	var q := inv * p
+	var size := inv.basis.get_scale().x
+	var behind := 0
+	var near := INF
+	for d in _rays:
+		var hit: Dictionary = l.tree.mesh.intersect_ray(q, d)
+		if hit:
+			near = minf(near, q.distance_to(hit.position) / size)
+			if (_faces(l.tree)[hit.face_index] as Vector3).dot(d) > 0.0:
+				behind += 1
+	if near == INF:
+		return -9.0
+	return near if behind >= 14 else -near
+
+
+## Compares his posed body with the drawn bark of every tree near him.
+func _probe() -> void:
+	if _poses.is_empty():
+		return
+	var near := lv.world.near_limbs(h.position)
+	var state := h.mover.state
+	if state == "ground":
+		state += "_" + h.mover.floor_kind
+	var jump: Vector3 = h.position + h.basis.y * 0.9 - _was
+	if n - _was_n == 1 and (jump - _was_v).length() > 0.16 and state in ["limb", "ground_perch", "ground_limb"] and _was_state == state:
+		_jerks += 1
+		print("  jerk f%d %s %.2v after %.2v" % [n, state, jump, _was_v])
+	_was_v = jump
+	_was = h.position + h.basis.y * 0.9
+	_was_n = n
+	_was_state = state
+	var worst := 0.0
+	var who := ""
+	var grip := 9.0
+	for b in _body:
+		var p: Vector3 = h.skel.global_transform * (_poses[b[0]] * (b[1] as Vector3))
+		for l: SliceWorld.Limb in near:
+			if l.tree.is_empty():
+				continue
+			var t := (p - l.a).dot(l.dir)
+			if t < 0.0 or t > l.length:
+				continue
+			var c := l.at(t)
+			var off := p - c
+			var far := off.length()
+			if far > l.r(t) * 2.5 + 0.4 or far < 0.001:
+				continue
+			var skin := far + _depth(p, l)
+			var part: String = "%s %s" % [state, b[2]]
+			_parts[part] = maxf(_parts.get(part, 0.0), skin - far)
+			if skin - far > worst:
+				worst = skin - far
+				who = b[2]
+			if b[2].contains("hand") or b[2].contains("foot") or b[2].contains("toe"):
+				grip = minf(grip, absf(far - skin))
+	if worst > 0.12 and "trace" in OS.get_cmdline_user_args():
+		var q: SliceWorld.Limb = h.mover._limb
+		print("  f%d %s %s %.2f  t %.2f/%.2f r %.2f skin %.2f pos %.2v axis %.2v up %.2v n %.2v basis.y %.2v" % [n, state, who, worst, h.mover._t if q else 0.0, q.length if q else 0.0, q.r(h.mover._t) if q else 0.0, q.skin(h.mover._t, h.mover._n) if q else 0.0, h.mover.pos, q.at(h.mover._t) if q else Vector3.ZERO, h.mover.up, h.mover._n, h.basis.y])
+	if not _worst.has(state) or worst > _worst[state][0]:
+		_worst[state] = [worst, who, n]
+	if not _sums.has(state):
+		_sums[state] = [0.0, 0, 0.0]
+	_sums[state][0] += worst
+	_sums[state][1] += 1
+	_sums[state][2] += minf(grip, 1.0)
+
+
+## Into, up, on top of and off one tree of each kind.
+func _contact() -> void:
+	var seen := {}
+	var kinds := ["island_tree", "jacaranda", "dead", "island_tree", "jacaranda", "dead"]
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("kind="):
+			kinds = [a.substr(5)]
+		if a.begins_with("many="):
+			var one := kinds.duplicate()
+			kinds = []
+			for i in int(a.substr(5)):
+				kinds.append_array(one)
+	for want in kinds:
+		await _one_tree(want, seen)
+
+
+func _one_tree(want: String, seen: Dictionary) -> void:
+	var l: SliceWorld.Limb = null
+	for k in lv.world.limbs:
+		for q: SliceWorld.Limb in lv.world.limbs[k]:
+			if q.prev != null or seen.has(q) or q.tree.is_empty() or q.tree.kind != want:
+				continue
+			if lv.corruption_at(q.a.x, q.a.z) > 0.1 and want != "dead" or q.a.z > 80.0:
+				continue
+			if l == null:
+				l = q
+	if l == null:
+		return
+	seen[l] = true
+	var d := Vector3(0.9, 0, 0.45).normalized().rotated(Vector3.UP, (seen.size() - 1) * 2.4)
+	h.mover.place(l.a - d * 3.0)
+	await _at(h.mover.pos)
+	print("-- ", want, " at frame ", n)
+	await _run_to(l.a, 0.9)
+	await _hold(l.a - h.position, 4.5, func(): return h.mover.grounded() and h.mover.floor_kind in ["perch", "limb"])
+	await _wait(1.0)
+	await _leap(-d)
+	await _hold(-d, 0.9)
+	await _wait(0.3)
+	h.hp = h.max_hp

@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c2csnxk3f0bsp"
-path="res://.godot/imported/calathea_orbifolia_01_calathea_orbifolia_01_arm_1k.jpg-d217ae21588ac8b34304857cf4065d10.ctex"
+path.s3tc="res://.godot/imported/calathea_orbifolia_01_calathea_orbifolia_01_arm_1k.jpg-d217ae21588ac8b34304857cf4065d10.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "6b5afbdfda672a56ae70c1fc947b1cbb"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://slice/assets/env/lite/calathea_orbifolia_01_calathea_orbifolia_01_arm_1k.jpg"
-dest_files=["res://.godot/imported/calathea_orbifolia_01_calathea_orbifolia_01_arm_1k.jpg-d217ae21588ac8b34304857cf4065d10.ctex"]
+dest_files=["res://.godot/imported/calathea_orbifolia_01_calathea_orbifolia_01_arm_1k.jpg-d217ae21588ac8b34304857cf4065d10.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

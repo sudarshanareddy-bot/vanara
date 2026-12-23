@@ -43,7 +43,8 @@ func _ready() -> void:
 func _look(lv: SliceLevel, secs: float) -> void:
 	for i in int(secs * 60):
 		for a in lv.wildlife:
-			a.anim.advance(1.0 / 60.0)
+			if a.anim:
+				a.anim.advance(1.0 / 60.0)
 			a.tick(1.0 / 60.0)
 	lv._cam_pos = lv._cam_target(lv.hero.global_position)
 	for i in 3:

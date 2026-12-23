@@ -10,7 +10,8 @@ const DOUBLE := 10.0
 const CLIMB := 3.6
 const LEAP_UP := 10.0 ## speed of a bound up a trunk
 const SWIM := 3.8
-const HOLD := 0.27 ## how far his middle stays off the bark
+const HOLD := 0.3 ## how far his middle stays off the bark
+const GIRTH := 0.36 ## and how far when he stands or runs beside it
 
 var world: SliceWorld
 var state := "ground" ## ground, air, limb, wall, cliff, hoist, swim
@@ -34,6 +35,7 @@ var _n := Vector3.BACK ## outwards from what he is climbing
 var _box: SliceWorld.Box
 var _held := Vector3.ZERO ## the direction held when he took hold: it means "up"
 var _held_out := Vector3.ZERO ## after hauling himself up it still means "onwards"
+var _onward_t := 0.0 ## but only for a moment, then a direction is a direction again
 var _push_t := 0.0
 var _no_grab := 0.0
 var _coyote := 0.0
@@ -55,6 +57,11 @@ func place(p: Vector3) -> void:
 
 func on_climb() -> bool:
 	return state in ["limb", "wall", "cliff"]
+
+
+## How thick the wood is that he holds.
+func girth() -> float:
+	return _limb.r(_t) if _limb else 0.0
 
 
 func grounded() -> bool:
@@ -79,7 +86,8 @@ func _step(h: float, want: Vector3, stick: Vector3, screen: Vector2, busy: bool)
 	if _held != Vector3.ZERO and (stick.length() < 0.3 or stick.normalized().dot(_held) < 0.7):
 		_held = Vector3.ZERO
 	if _held_out != Vector3.ZERO:
-		if stick.length() < 0.3 or stick.normalized().dot(_held_out) < 0.7:
+		_onward_t -= h
+		if _onward_t <= 0.0 or stick.length() < 0.3 or stick.normalized().dot(_held_out) < 0.7:
 			_held_out = Vector3.ZERO
 		else:
 			var turn := Quaternion(_held_out, face) if _held_out.dot(face) > -0.99 else Quaternion(Vector3.UP, PI)
@@ -139,8 +147,19 @@ func _ground(h: float, want: Vector3, stick: Vector3, busy: bool) -> void:
 	# deep in a wall of rock while rolling or striking: stay on this side of it
 	if busy and world.height(to.x, to.z) > pos.y + 0.6:
 		to = pos
-	var hit := world.collide(to, 0.36)
+	var hit := world.collide(to, GIRTH, floor_kind in ["land", "box"])
 	to = hit.p
+	if floor_kind in ["land", "box"]:
+		# his head leads when he runs: it must not enter a leaning trunk
+		for lift in [1.35, 0.8]:
+			var ball: Vector3 = to + Vector3(0, lift, 0) + stick * (0.34 if lift > 1.0 else 0.15)
+			var push := world.clear_wood(ball, 0.24) - ball
+			push.y = 0.0
+			if push.length() > 0.003:
+				to += push * 1.3
+				if hit.n == Vector3.ZERO and world.touched.steep():
+					hit.n = push.normalized()
+					hit.limb = world.touched
 	if hit.n != Vector3.ZERO and not busy and stick.dot(-hit.n) > 0.2:
 		_push_t += h
 		if _push_t > 0.14 and _take_hold(hit, stick):
@@ -171,7 +190,7 @@ func shove(v: Vector3) -> void:
 	var to := pos + v
 	if world.height(to.x, to.z) > pos.y + 0.6:
 		return
-	to = world.in_ring(world.collide(to, 0.36).p, 0.5)
+	to = world.in_ring(world.collide(to, GIRTH, floor_kind in ["land", "box"]).p, 0.5)
 	var f := world.floor_at(to, 0.6)
 	if pos.y - f.y < 0.6:
 		pos = Vector3(to.x, f.y, to.z)
@@ -273,7 +292,7 @@ func _air(h: float, stick: Vector3) -> void:
 	var to := pos + vel * h
 	var can_grab := _no_grab <= 0.0 and not plunging
 	# trunks and walls
-	var hit := world.collide(to, 0.36)
+	var hit := world.collide(to, GIRTH)
 	if hit.n != Vector3.ZERO:
 		to = Vector3(hit.p.x, to.y, hit.p.z)
 		if can_grab and (stick.dot(-hit.n) > 0.25 or vel.dot(-hit.n) > 2.5) and _take_hold(hit, stick, to):
@@ -336,6 +355,8 @@ func _take_hold(hit: Dictionary, stick: Vector3, at := Vector3.INF) -> bool:
 		pos = Vector3(hit.p.x, pos.y, hit.p.z)
 	if hit.limb:
 		_limb = hit.limb
+		while _limb.prev and pos.y < _limb.a.y - 0.2:
+			_limb = _limb.prev
 		_t = clampf((pos.y - _limb.a.y) / maxf(_limb.dir.y, 0.1), 0.0, _limb.length)
 		_n = hit.n
 		_start_climb("limb", stick)
@@ -391,6 +412,32 @@ func _side(n: Vector3) -> Vector3:
 	return s if s.dot(right) >= 0.0 else -s
 
 
+## Where the climb goes on: thick branches first, then the way the player leans.
+func _next_limb(from: SliceWorld.Limb, stick: Vector3) -> SliceWorld.Limb:
+	var pick: SliceWorld.Limb = null
+	var best := -INF
+	for l in from.nexts:
+		var s := l.rb * 2.0 + l.dir.dot(from.dir) + (l.dir.dot(stick) if _held == Vector3.ZERO else 0.0) * 0.8
+		if s > best:
+			best = s
+			pick = l
+	return pick
+
+
+## The bark in front of him, so far above his feet.
+func _bark_at(above: float, stick: Vector3) -> Vector3:
+	var l := _limb
+	var t := _t + above
+	while t > l.length and not l.nexts.is_empty():
+		var n := _next_limb(l, stick)
+		if not n.steep():
+			break
+		t -= l.length
+		l = n
+	var out := (_n - l.dir * _n.dot(l.dir)).normalized()
+	return l.at(t) + out * l.skin(t, out)
+
+
 func _on_limb(h: float, stick: Vector3, screen: Vector2) -> void:
 	var v := _climb_input(h, stick, screen)
 	if state != "limb":
@@ -411,14 +458,7 @@ func _on_limb(h: float, stick: Vector3, screen: Vector2) -> void:
 		if _limb.nexts.is_empty():
 			break
 		var over := _t - _limb.length
-		var pick: SliceWorld.Limb = null
-		var best := -INF
-		for l in _limb.nexts:
-			# thick branches first, then the way the player leans
-			var s := l.rb * 2.0 + l.dir.dot(_limb.dir) + (l.dir.dot(stick) if _held == Vector3.ZERO else 0.0) * 0.8
-			if s > best:
-				best = s
-				pick = l
+		var pick := _next_limb(_limb, stick)
 		if not pick.steep():
 			pos = pick.at(minf(0.5, pick.length * 0.5)) + Vector3.UP * pick.ra
 			_haul(pos)
@@ -434,11 +474,25 @@ func _on_limb(h: float, stick: Vector3, screen: Vector2) -> void:
 			break
 		_limb = _limb.prev
 		_t += _limb.length
-	var d := _limb.dir
+	# his body lies along the bark from shins to chest, clear of any bulge
+	var low := _bark_at(0.15, stick)
+	var mid := _bark_at(0.75, stick)
+	var high := _bark_at(1.35, stick)
+	var d := (high - low).normalized()
 	var out := (_n - d * _n.dot(d)).normalized()
-	var want := _limb.at(_t) + out * (_limb.r(_t) + HOLD)
+	var bulge := maxf(0.0, (mid - low.lerp(high, 0.5)).dot(out))
+	var want := low - d * 0.15 + out * (HOLD + bulge)
+	var was := pos
 	pos = pos.lerp(want, clampf(h * 18.0, 0, 1))
-	up = d
+	up = up.slerp(d, clampf(h * 9.0, 0, 1)).normalized() if up.dot(d) > -0.9 else d
+	d = up
+	# where trunks fork or bend, the rest of him must clear them as well
+	for again in 2:
+		for lift in [1.5, 1.2, 0.85, 0.5, 0.2]:
+			var ball: Vector3 = pos + d * lift
+			pos += world.clear_wood(ball, 0.32 if lift > 1.0 else 0.28) - ball
+	# a fork may ask for a sudden change of place: he swings there, never jumps
+	pos = was.move_toward(pos, (12.0 if _bound > 0.0 else 4.6) * h)
 	face = -out
 	var g := world.height(pos.x, pos.z)
 	if pos.y < g + 0.05:
@@ -495,6 +549,7 @@ func _on_cliff(h: float, stick: Vector3, screen: Vector2) -> void:
 		if v.y >= 0.0:
 			face = -_n
 			_held_out = stick.normalized() if stick.length() > 0.3 else Vector3.ZERO
+			_onward_t = 0.4
 		_stand()
 		return
 	var n := Vector3(-g.x, 0, -g.y) / steep
@@ -526,6 +581,7 @@ func _haul(to: Vector3) -> void:
 	_hoist_t = 0.0
 	face = -Vector3(_n.x, 0, _n.z).normalized()
 	_held_out = _held
+	_onward_t = 0.7
 	_held = Vector3.ZERO
 	_go("hoist")
 	events.append(["hoist", 0.0])
@@ -536,7 +592,7 @@ func _on_hoist(h: float) -> void:
 	var k := clampf(_hoist_t, 0, 1)
 	var a: Vector3 = _hoist[0]
 	var b: Vector3 = _hoist[1]
-	var flat := a.lerp(b, smoothstep(0.35, 1.0, k))
+	var flat := a.lerp(b, smoothstep(0.5, 1.0, k))
 	pos = Vector3(flat.x, lerpf(a.y, b.y + 0.12, smoothstep(0.0, 0.6, k)) - 0.12 * smoothstep(0.7, 1.0, k), flat.z)
 	up = up.slerp(Vector3.UP, clampf(h * 12.0, 0, 1)) if up.dot(Vector3.UP) < 0.999 else Vector3.UP
 	if k >= 1.0:

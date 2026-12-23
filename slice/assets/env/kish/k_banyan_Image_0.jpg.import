@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://055m8mjxsy6p"
-path="res://.godot/imported/k_banyan_Image_0.jpg-44567fa6dfd8ba52b602b7591852752e.ctex"
+path.s3tc="res://.godot/imported/k_banyan_Image_0.jpg-44567fa6dfd8ba52b602b7591852752e.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "d417b21809fc27e5fac0022ea8b0b00b"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://slice/assets/env/kish/k_banyan_Image_0.jpg"
-dest_files=["res://.godot/imported/k_banyan_Image_0.jpg-44567fa6dfd8ba52b602b7591852752e.ctex"]
+dest_files=["res://.godot/imported/k_banyan_Image_0.jpg-44567fa6dfd8ba52b602b7591852752e.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

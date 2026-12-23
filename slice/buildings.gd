@@ -29,7 +29,7 @@ const SCANS := {
 	"gopuram_old": {"tint": Color(0.86, 0.84, 0.78), "age": 0.8},
 	"arch": {"tint": Color(0.95, 0.9, 0.82), "age": 0.9, "wall": "rabdentse_ruins_wall/rabdentse_ruins_wall_diff_1k.jpg"},
 	"wall": {"age": 0.6}, "pillar": {"tint": Color(0.85, 0.88, 0.88), "age": 0.7},
-	"elephant_stone": {"age": 0.5}, "nandi": {"age": 0.25}, "hut": {"age": 0.0, "tint": Color(0.8, 0.76, 0.68)},
+	"elephant_stone": {"age": 1.0, "tint": Color(0.6, 0.6, 0.58)}, "nandi": {"age": 0.25}, "hut": {"age": 0.0, "tint": Color(0.8, 0.76, 0.68)},
 }
 
 ## What stands where: kind, x, z, turn, size.
@@ -97,13 +97,25 @@ func _raise(lv: SliceLevel, kind: String, at: Vector2, turn: float, size: float)
 	n.rotation.y = turn
 	n.scale = Vector3.ONE * size
 	add_child(n)
+	if kind == "wall": # scanned from one side only: its twin stands at its back
+		var half := Vector3(sin(turn), 0, cos(turn)) * 0.45 * size
+		var twin := n.duplicate() as Node3D
+		n.position += half
+		twin.position -= half
+		twin.rotation.y = turn + PI
+		_dress(lv, twin, kind)
+		add_child(twin)
+	_dress(lv, n, kind)
+	for b in blocks(kind):
+		var c := at + Vector2(b[0], b[1]).rotated(-turn) * size
+		lv.world.add_box(c, Vector2(b[2], b[3]) * size, turn, y + b[4] * size, y + b[5] * size)
+
+
+func _dress(lv: SliceLevel, n: Node3D, kind: String) -> void:
 	for m: MeshInstance3D in SliceActor._all(n, "MeshInstance3D", []):
 		m.visibility_range_end = 110.0
 		for i in m.mesh.get_surface_count():
 			m.set_surface_override_material(i, _stone(lv, m.mesh.surface_get_material(i), KINDS.get(kind, SCANS.get(kind, {}))))
-	for b in blocks(kind):
-		var c := at + Vector2(b[0], b[1]).rotated(-turn) * size
-		lv.world.add_box(c, Vector2(b[2], b[3]) * size, turn, y + b[4] * size, y + b[5] * size)
 
 
 func _stone(lv: SliceLevel, src: BaseMaterial3D, spec: Dictionary) -> ShaderMaterial:

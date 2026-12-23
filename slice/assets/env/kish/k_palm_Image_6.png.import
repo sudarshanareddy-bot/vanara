@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ductx2l0oh71q"
-path="res://.godot/imported/k_palm_Image_6.png-c8ee1e3bafa388c9665f20e185abbecd.ctex"
+path.s3tc="res://.godot/imported/k_palm_Image_6.png-c8ee1e3bafa388c9665f20e185abbecd.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "5142b9895deab9aa6f77555c38d87de8"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://slice/assets/env/kish/k_palm_Image_6.png"
-dest_files=["res://.godot/imported/k_palm_Image_6.png-c8ee1e3bafa388c9665f20e185abbecd.ctex"]
+dest_files=["res://.godot/imported/k_palm_Image_6.png-c8ee1e3bafa388c9665f20e185abbecd.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

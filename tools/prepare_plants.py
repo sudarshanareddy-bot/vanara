@@ -22,7 +22,7 @@ SPECS = {
     "k_banyan": ("banyan", 14.0, {"Material_0": ("wood", .036), "Material.001": ("leaf", 1), "Material.002": ("leaf", 1), "Material.003": ("leaf", 1)}, {"tex": 2048}),
     "k_peepal": ("peepal", 11.0, {"Material_0": ("wood", .07), "Material.001": ("leaf", .75), "Material.002": ("leaf", .75), "Material.003": ("leaf", .75)}, {"tex": 2048}),
     "k_banyan_old": ("cbanyan", 16.0, {"BanyanTreeBark": ("wood", .1), "BanyanTreeLeaves_1": ("leaf", .4), "BanyanTreeLeaves_2": ("leaf", .4), "Branches_03": ("leaf", .6), "Branches_04": ("leaf", .6), "Cap_03": None, "Vines_01": ("leaf", 1)}, {}),
-    "k_mango": ("mango", 8.5, {"Material.002": ("wood", .13), "Material.004": None, "Material.001": ("leaf", .2)}, {"tex": 1024}),
+    "k_mango": ("mango", 8.5, {"Material.002": ("wood", .13), "Material.004": None, "Material.001": ("leaf", .3)}, {"tex": 1024, "black": True}),
     "k_palm": ("palm", 10.0, {"Tree_0Mat": ("wood", 1), "Tree_1Mat": ("solid", 1), "Tree_2Mat": ("leaf", 1), "Tree_3Mat": ("solid", .5), "Tree_4Mat": ("solid", .3)}, {}),
     "k_bamboo": ("bamboo", 8.0, {"Tree_0Mat": ("wood", 1), "Tree_1Mat": ("leaf", 1)}, {"pole": .3}),
     "k_banana": ("banana", 3.2, {"Tree_0Mat": ("solid", 1), "Tree_1Mat": ("leaf", 1), "Tree_2Mat": ("leaf", 1), "Tree_3Mat": ("leaf", 1), "Tree_4Mat": ("solid", .2)}, {}),
@@ -67,10 +67,11 @@ def shrink(im, size):
     return im
 
 
-def material(src, leaf, size):
+def material(src, what, size, black=False):
+    leaf = what == "leaf"
     b = next(n for n in src.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
     col, nor = pick(b.inputs["Base Color"]), pick(b.inputs["Normal"])
-    m = bpy.data.materials.new(src.name + ("_leaf" if leaf else "_solid"))
+    m = bpy.data.materials.new(src.name + {"leaf": "_leaves", "wood": "_wood", "solid": "_branches"}[what])
     m.use_nodes = True
     nt = m.node_tree
     p = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
@@ -79,6 +80,16 @@ def material(src, leaf, size):
     t = nt.nodes.new("ShaderNodeTexImage")
     t.image = shrink(col, size)
     nt.links.new(t.outputs["Color"], p.inputs["Base Color"])
+    if leaf and black:  # leaves painted on black: the black is air
+        px = np.empty(len(t.image.pixels), np.float32)
+        t.image.pixels.foreach_get(px)
+        px = px.reshape(-1, 4)
+        px[:, 3] = np.clip((px[:, :3].max(1) - .05) * 12, 0, 1)
+        px[px[:, 3] < .5, :3] = px[px[:, 3] > .9, :3].mean(0)
+        fresh = bpy.data.images.new("leaves", *t.image.size, alpha=True)
+        fresh.pixels.foreach_set(px.ravel())
+        fresh.pack()
+        t.image = fresh
     if leaf:
         nt.links.new(t.outputs["Alpha"], p.inputs["Alpha"])
     if nor:
@@ -253,7 +264,9 @@ def prepare(name, packs, dest):
                 bm.to_mesh(o.data)
                 bm.free()
             simplify(o, share)
-        mat = material(bpy.data.materials[m], what == "leaf", opt.get("tex", 1024))
+        mat = material(bpy.data.materials[m], what, opt.get("tex", 1024), "black" in opt)
+        while len(o.data.uv_layers) > 1:
+            o.data.uv_layers.remove(o.data.uv_layers[-1])
         o.data.materials.clear()
         o.data.materials.append(mat)
         o.data.polygons.foreach_set("use_smooth", [True] * len(o.data.polygons))

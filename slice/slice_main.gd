@@ -206,7 +206,7 @@ func show_title() -> void:
 	_button(box, "Options", show_options.bind(show_title))
 	_button(box, "Old 2D build (v0.2)", func(): get_tree().change_scene_to_file("res://scenes/main.tscn"))
 	_button(box, "Quit", func(): get_tree().quit())
-	_text(box, "Vertical slice v0.8.0 · stand-in art", font_body, 20, Color(0.45, 0.4, 0.35))
+	_text(box, "Vertical slice v0.8.1 · stand-in art", font_body, 20, Color(0.45, 0.4, 0.35))
 	first.grab_focus.call_deferred()
 
 

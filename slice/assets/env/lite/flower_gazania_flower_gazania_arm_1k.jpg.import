@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dtur63rjhjdpf"
-path="res://.godot/imported/flower_gazania_flower_gazania_arm_1k.jpg-a93e0bff5b65ace8923979dad48f4421.ctex"
+path.s3tc="res://.godot/imported/flower_gazania_flower_gazania_arm_1k.jpg-a93e0bff5b65ace8923979dad48f4421.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "6cbe89f41a80b1b559bc36e2736f9f85"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://slice/assets/env/lite/flower_gazania_flower_gazania_arm_1k.jpg"
-dest_files=["res://.godot/imported/flower_gazania_flower_gazania_arm_1k.jpg-a93e0bff5b65ace8923979dad48f4421.ctex"]
+dest_files=["res://.godot/imported/flower_gazania_flower_gazania_arm_1k.jpg-a93e0bff5b65ace8923979dad48f4421.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

@@ -66,4 +66,34 @@ func _ready() -> void:
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_jpg("res://shots/lush/%s_%s.jpg" % [tag, k], 0.92)
 		print("shot ", k)
+	if "zoo" in only:
+		await _zoo(lv, tag)
 	get_tree().quit()
+
+
+## Close looks at every kind of animal: standing, feeding, walking, running.
+func _zoo(lv: SliceLevel, tag: String) -> void:
+	lv.set_process(false)
+	lv.hero.visible = false
+	var seen := {}
+	for a: SliceWildlife in lv.wildlife:
+		a.set_process(false)
+	for a: SliceWildlife in lv.wildlife:
+		if seen.has(a.kind) or a.kind in ["dhole", "kite"]:
+			continue
+		seen[a.kind] = true
+		a.visible = true
+		for look in ([[0, 0, 0.0], [0, 1, 0.0], [1, 0, 0.8], [2, 0, 0.8], [2, 0, 3.6]] if a.body and not a.kind in ["myna", "peacock"] else [[0, 0, 0.0], [0, 0, 2.5]]):
+			if a.body:
+				a.body.set_instance_shader_parameter("gait", float(look[0]))
+				a.body.set_instance_shader_parameter("graze", float(look[1]))
+				a.body.set_instance_shader_parameter("phase", look[2])
+			var far := 7.0 if a.kind == "elephant" else 3.6 if a.kind == "peacock" else 1.4 if a.kind == "myna" else 2.6
+			var side := Vector3(cos(a.facing), 0.35, -sin(a.facing)) * far + Vector3(sin(a.facing), 0, cos(a.facing)) * far * (1.2 if a.kind == "peacock" else 0.5)
+			var mid := a.position + Vector3(0, far * 0.2, 0)
+			lv.cam.look_at_from_position(mid + side, mid)
+			for i in 2:
+				await get_tree().process_frame
+			await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_jpg("res://shots/lush/%s_zoo_%s_%d%d%d.jpg" % [tag, a.kind, look[0], look[1], int(look[2])], 0.92)
+		print("shot zoo ", a.kind)
