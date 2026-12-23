@@ -234,7 +234,7 @@ func _free(c: Dictionary) -> void:
 	c.bonds.queue_free()
 	lv.audio.play_at("bell", c.at, -12.0, 1.3)
 	lv.hero.bhakti = minf(lv.hero.max_bhakti, lv.hero.bhakti + 20.0)
-	lv.hud.say(c.get("who", "Vanara scout"), c.says)
+	lv.hud.say(c.get("name", "Vanara scout"), c.says)
 	c.who.go_free(self, _way_out(c.at))
 	if left_to_free() == 0:
 		_finish()

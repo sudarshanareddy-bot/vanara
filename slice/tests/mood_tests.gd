@@ -52,7 +52,7 @@ func run(t: Node, lv: SliceLevel) -> void:
 	await t._frames(60 * 14)
 	t._check(m.sick_at(SlicePlan.v3(lv.plan.camps.a1.at)) < 0.01, "a beaten camp heals")
 	t._check(m.sick_at(SlicePlan.v3(lv.plan.camps.a2.at)) > 0.95, "the other does not")
-	t._check(lv.wildlife.size() == n + lv.HOMECOMING.a1.size(), "animals come home to it")
+	t._check(lv.wildlife.size() == n + lv.plan.camps.a1.returns.size(), "animals come home to it")
 	for f in m._fires:
 		if Vector2(f.position.x, f.position.z).distance_to(Vector2(0, 28)) < 14.0:
 			t._check(not f.visible, "the fire there is out")
