@@ -198,12 +198,12 @@ func _post(g: Dictionary) -> void:
 	_posts[g.name] = one
 
 
-## Whose places are empty now.
 ## A journey goes on: those already slain then stay slain after a fall too.
 func recount() -> void:
 	_gone = _posts.keys().filter(func(n): return not _posts[n] in lv.demons)
 
 
+## Whose places are empty now.
 func _empty_posts() -> Array:
 	return _posts.keys().filter(func(n): return not is_instance_valid(_posts[n]) or _posts[n].dead)
 

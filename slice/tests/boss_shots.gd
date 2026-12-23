@@ -36,6 +36,7 @@ func _do(v: SliceVikata, id: String, secs: float) -> void:
 func _intro() -> void:
 	_clear()
 	await _at(Vector3(-3, 0, 93))
+	get_parent().hud.story_box.visible = true
 	await _hold(Vector3(0, 0, 1), 6.0)
 
 

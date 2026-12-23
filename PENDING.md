@@ -97,3 +97,11 @@ A plain list of everything not done yet in Vanara. Ticked items are done.
 - To save something new (wood, herbs, powers): `SliceSave.part("bag", {"wood": 0})`, change it, then `level.progress.want()`. Read the rules at the top of `slice/save.gd`.
 - [ ] Places not reached yet can still be chosen under Chapters, for testing. Lock them when the chapters are real.
 - [ ] One journey at a time; more than one player on a PC would need slots.
+
+## v0.15.0 (23 Dec, Vikata and the boss kit)
+- [x] The boss kit: `slice/boss/boss.gd` (its heading lists the rules every boss keeps), `mark.gd` (warnings on the ground), `arena.gd` (ring, stones, floor smoke, entrance film, camera). A boss is a file of numbers, `slice/boss/<name>.json`, plus a small script for a power of his own.
+- [x] Vikata: `slice/boss/vikata.json` (tune him here) and `vikata.gd` (smoke body, smoke step, hunt, flood).
+- To make the next boss: copy both files, change them, and start him the way `_start_boss` in `slice/level.gd` does.
+- Checks: `part=boss` (or `half=1` and `half=2` side by side). Robot players: `godot --headless --fixed-fps 24 -- --slice-boss scene=play skill=novice|usual|sharp seeds=1-3 every=9999`; the PLAY lines are the result. Films: `--slice-boss scene=intro,cleave,slam,step,rush,flood,hunt,finish,coals quick every=5 size=640x360`.
+- [ ] Tune after a playtest: robots know the moves, a person has to learn them.
+- [ ] No sounds of his own yet, and his roar and axe use the common ones.

@@ -1561,9 +1561,9 @@ func _tick_camera(dt: float) -> void:
 	var off: bool = hero.mover.on_climb() or high > 2.5
 	if _clock < _close_until:
 		# leans in for a finisher or a silent kill
-		cam_dist = lerpf(cam_dist, 10.5 if arena.up() else 7.2, clampf(dt / maxf(Engine.time_scale, 0.1) * 6.0, 0, 1))
+		cam_dist = lerpf(cam_dist, 10.5 if stage in ["boss", "won"] else 7.2, clampf(dt / maxf(Engine.time_scale, 0.1) * 6.0, 0, 1))
 	else:
-		cam_dist = lerpf(cam_dist, CAM_DIST + (3.4 if arena.up() else 0.0) + (3.0 if off and hero.mover.state != "hang" else (2.5 if hero.crouching else 0.0)), clampf(dt * (1.6 if cam_dist > CAM_DIST - 0.5 else 4.0), 0, 1))
+		cam_dist = lerpf(cam_dist, CAM_DIST + arena.back() + (3.0 if off and hero.mover.state != "hang" else (2.5 if hero.crouching else 0.0)), clampf(dt * (1.6 if cam_dist > CAM_DIST - 0.5 else 4.0), 0, 1))
 	var follow := Vector3(6, 6.0 + absf(hero.mover.vel.y) * 0.4, 6) * dt
 	_cam_focus = Vector3(lerpf(_cam_focus.x, focus.x, minf(follow.x, 1)), lerpf(_cam_focus.y, focus.y, minf(follow.y, 1)), lerpf(_cam_focus.z, focus.z, minf(follow.z, 1)))
 	_cam_pos = _cam_target(_cam_focus)
@@ -1716,7 +1716,7 @@ func _start_boss() -> void:
 	if first:
 		hero.input_enabled = false
 		hero._end_attack()
-		hud.story("", "VIKATA", v.plan.intro)
+		hud.story("", "VIKATA", v.plan.intro, 2.4, true)
 	else:
 		hud.toast("The smoke closes round you again")
 	boss.wake()

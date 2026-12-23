@@ -582,3 +582,10 @@ func die(push: Vector3, how := "") -> void:
 	_clear_marks()
 	_end_stars()
 	super.die(push, how)
+	# from his knees he topples over backwards, away from Angada
+	if push.length() > 0.01:
+		facing = atan2(-push.x, -push.z)
+	play_action("Death01", 0.8, 0.25)
+	anim.seek(0.75, true)
+	action_left = 9.0
+	fly = Vector3.ZERO
