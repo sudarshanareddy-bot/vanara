@@ -1,0 +1,94 @@
+{
+	"about": "A small level made only of data: no code was written for it. A good one to copy. How: docs/MAKING-LEVELS.md",
+	"format": 1,
+	"id": "mango_groves",
+	"name": "The Mango Groves",
+	"kicker": "CHAPTER ONE",
+	"intro": "Old Dadhimukha keeps the king's orchards. Tonight the first lamp of the harvest must burn, and rakshasas have been seen among the trees.",
+	"chapter": 1,
+	"source": "Side story",
+	"goal": "Help Dadhimukha light the harvest lamp",
+	"seed": 77,
+	"land": {"middle": [0, 40], "half": [44, 62]},
+	"start": [0, -4],
+	"trail": [
+		[0, -6, 0, 14, 4.5],
+		[0, 27, 0, 27, 12],
+		[2, 32, 10, 48, 3.8],
+		[10, 50, 10, 50, 6.5],
+		[9, 52, 0, 70, 3.8],
+		[0, 78, 0, 78, 13]
+	],
+	"hills": [
+		[21, 8, 7, 4.5],
+		[23, 6, 3.5, 4],
+		[-24, 2, 8, 5],
+		[26, 30, 8, 6],
+		[28, 32, 4.5, 4],
+		[-27, 46, 8, 5.5],
+		[-29, 48, 4.5, 4.5],
+		[-24, 72, 8, 5],
+		[25, 68, 9, 6],
+		[27, 71, 5, 5]
+	],
+	"ponds": [[-15.5, 30, 6.5, 0.7]],
+	"groves": [
+		{"below": 46, "trees": [["k_mango", 0.7], ["island_tree", 0.1], ["k_arecanut1", 0.2]]},
+		{"trees": [["k_mango", 0.45], ["k_peepal", 0.2], ["k_banyan", 0.15], ["k_arecanut2", 0.2]]}
+	],
+	"trees": [
+		["k_mango", -6.5, 20, 9],
+		["k_mango", 7, 23, 9.5],
+		["k_mango", -7.5, 34, 8.5],
+		["k_mango", 8.5, 33.5, 9],
+		["k_banyan", 17.5, 51, 12.5],
+		["k_peepal", -13, 66, 11],
+		["k_mango", 12.5, 84, 9]
+	],
+	"palms": [[4.5, 6], [-4.5, 10], [-9.5, 24.5], [-9, 37], [4, 58], [-10, 80]],
+	"buildings": [
+		["hut", -11, -3, 1.2, 0.95],
+		["hut", 11.5, -2, -0.9, 0.9],
+		["hut", 12.5, 16, -1.3, 0.9],
+		["pillar", -9, 72, 0.4, 0.9],
+		["pillar", 9.5, 73, 1.7, 0.9],
+		["pillar", -9, 86, 2.2, 0.9],
+		["gopuram", 0, 93.5, 0, 0.8],
+		["elephant_stone", -5, 68, 2.6, 0.9],
+		["elephant_stone", 6.2, 68, 3.6, 0.9],
+		["nandi", 16, 44, -1.2, 0.9]
+	],
+	"fallen": [[-12, 48]],
+	"lamps": [
+		{"id": "orchard", "name": "The Orchard Gate", "at": [3, 13], "wake": [1, 13.2]},
+		{"id": "bend", "name": "The Bend in the Road", "at": [13.2, 52.5], "wake": [11, 51]}
+	],
+	"camps": [],
+	"tasks": [
+		{"type": "marks", "id": "baskets", "title": "The First Mangoes", "kicker": "THE HARVEST", "intro": "Dadhimukha's pickers dropped their baskets and ran. Bring in the fruit.", "goal": "Gather the mango baskets", "area": [0, 27, 14], "entry": [0, 15], "what": "mango", "marks": [[-5, 24], [5.5, 29], [-1, 35], [-8, 40], [12.5, 25.5]], "main": true, "done": {"title": "The harvest is saved", "lore": "But somebody has made off with the lamp oil. There, between the trees!"}},
+		{"type": "chase", "id": "thief", "after": "baskets", "title": "The Oil Thief", "kicker": "THE HARVEST", "intro": "Without oil no lamp will burn tonight.", "goal": "Catch the oil thief", "area": [5, 38, 5], "entry": [2, 33], "at": [5, 39], "path": [[10, 48], [3, 56], [-9, 56], [-16, 50], [-15, 41], [-6, 37], [-2, 27], [3, 18], [10, 28], [8, 42], [8, 54], [0, 66]], "ambush": [[4, "grunt", -10, 40]], "says": "The oil goes to the fire! All of it goes to the fire!", "who": "Rakshasa scout", "main": true, "done": {"title": "The oil is safe", "lore": "Take it back to Dadhimukha, under the big mango tree."}},
+		{"type": "escort", "id": "keeper", "after": "thief", "title": "The Keeper's Road", "kicker": "THE HARVEST", "intro": "Dadhimukha will not leave the lighting to anyone else.", "goal": "Bring Dadhimukha to the great lamp", "area": [-3, 29, 6], "entry": [-1.5, 27.5], "name": "Dadhimukha", "look": "runner", "tint": "d8d2c8", "at": [-3, 29], "path": [[0, 33], [5, 40], [9.5, 48], [8, 54], [4, 63], [1, 71]], "waves": [{"at": 2, "guards": [["grunt", 16, 46], ["scout", 4, 50]]}, {"at": 4, "guards": [["grunt", -3, 66], ["archer", 8, 68]]}], "asks": "Vali's boy! Good. Walk with me, and keep those things off my heels.", "thanks": "Not a scratch. Now, my prince, light it.", "main": true, "done": {"title": "Dadhimukha is safe", "lore": "In Valmiki's Ramayana Dadhimukha guards Madhuvana, Sugriva's honey grove. One day Angada's own band will drink it dry."}},
+		{"type": "defend", "id": "harvest_lamp", "after": "keeper", "title": "The Harvest Lamp", "kicker": "THE HARVEST", "intro": "They will all see it burn. Let them come.", "goal": "Defend the harvest lamp", "area": [0, 78, 13], "entry": [0, 72], "at": [0, 79], "what": "lamp", "name": "The lamp", "hp": 280, "every": 30, "main": true, "waves": [[["grunt", -11, 82], ["scout", 10, 82]], [["grunt", 11, 76], ["archer", -9, 88], ["scout", -11, 74]], [["bruiser", 0, 66], ["scout", 10, 86], ["grunt", -11, 80]]]},
+		{"type": "marks", "id": "bell_run", "title": "The Garland Run", "kicker": "A RACE", "intro": "The pickers' children hung marigolds through the orchard. How fast is a prince?", "goal": "Run through the garlands", "area": [-6, 8, 5], "entry": [-6, 8], "what": "garland", "secs": 25, "marks": [[-8, 17], [-5, 28], [2, 38], [10, 48], [4, 57], [-7, 54], [-13, 45], [-9, 37], [-2, 24], [0, 12]], "gift": "garland_run", "done": {"title": "The garland run", "lore": "The children say that only Hanuman was ever faster."}}
+	],
+	"ending": {"title": "THE LAMP BURNS", "text": "From hill to hill the lamps of Kishkindha answer it.", "page": "The harvest is safe", "kicker": "The Mango Groves", "says": "The harvest lamp burns, and from hill to hill the lamps of Kishkindha answer it. Dadhimukha sends you off with the best mango of the year."},
+	"animals": [
+		{"kind": "peacock", "at": [-5, 5]},
+		{"kind": "macaque", "at": [6, 19]},
+		{"kind": "macaque", "at": [8, 20.5]},
+		{"kind": "macaque", "at": [-9, 21]},
+		{"kind": "chital", "at": [-22, 22]},
+		{"kind": "chital", "at": [-23, 25]},
+		{"kind": "chital", "at": [-19, 40]},
+		{"kind": "elephant", "at": [-24, 33]},
+		{"kind": "myna", "at": [0, 27], "up": -1},
+		{"kind": "myna", "at": [3, 24], "up": -1},
+		{"kind": "kite", "at": [0, 70], "up": -1},
+		{"kind": "blackbuck", "at": [20, 56]},
+		{"kind": "peacock", "at": [13, 79]}
+	],
+	"story": "mango_groves",
+	"places": [
+		{"id": "start", "name": "From the beginning", "what": "Gather, chase, guard and defend: one evening in the king's orchards"}
+	]
+}

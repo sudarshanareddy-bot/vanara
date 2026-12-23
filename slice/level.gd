@@ -1,9 +1,9 @@
 class_name SliceLevel
 extends Node3D
-## "Prologue: The Burned Grove".
-## Builds the jungle (ground, cliffs, trees, ruins, river, fires, light), runs
-## the camera, the open rakshasa camps, the shrine and the boss, and owns hit
-## feedback (hit-stop, numbers, blood, ash). What is solid is in world.gd.
+## Builds a level from its file (plan.gd): ground, cliffs, trees, ruins, river,
+## fires, light. Runs the camera, the open rakshasa camps, the tasks and the
+## boss, and owns hit feedback (hit-stop, numbers, blood, ash). What is solid
+## is in world.gd. Nothing in here belongs to one level alone.
 
 signal finished(stats)
 
@@ -11,40 +11,10 @@ const ENV := "res://slice/assets/env/"
 const CAM_PITCH := 49.0
 const CAM_DIST := 10.5
 
-## The trail and its clearings: capsules [a, b, radius] on the XZ plane. It
-## shapes the land and the planting; nobody is held to it.
-const SHAPES := [
-	[Vector2(0, -2), Vector2(0, 20), 4.0],
-	[Vector2(0, 28), Vector2(0, 28), 11.5],
-	[Vector2(0, 30), Vector2(8, 50), 3.8],
-	[Vector2(8, 50), Vector2(8, 50), 7.5],
-	[Vector2(8, 50), Vector2(2, 74), 3.8],
-	[Vector2(2, 74), Vector2(2, 74), 12.5],
-	[Vector2(2, 80), Vector2(-4, 100), 3.8],
-	[Vector2(-4, 108), Vector2(-4, 108), 15.0],
-]
-const START := Vector3(0, 0, 0)
-const SHRINE := Vector3(8, 0, 50)
-const BOSS_C := Vector3(-4, 0, 108)
-const BOSS_WAKE := 12.0 ## how near he comes before Vikata rises
-const RING_R := 14.6
 
-## Rakshasa camps: where each one stands guard. Attack them from any side,
-## drop in from the trees, or leave them alone.
-## grunts: where the fighters stand; kinds: which of them are not plain warriors.
-const CAMPS := {
-	"a1": {"at": Vector3(0, 0, 28), "grunts": [Vector3(-4, 0, 30), Vector3(3, 0, 32), Vector3(-1, 0, 35), Vector3(6, 0, 26), Vector3(-7, 0, 25)], "spies": [],
-		"kinds": {1: "scout", 3: "scout"},
-		"beats": {2: [Vector3(-5, 0, 39.0), Vector3(1.5, 0, 36.5)], 4: [Vector3(-9.0, 0, 26.5), Vector3(-4.6, 0, 23.5)]}},
-	"a2": {"at": Vector3(2, 0, 74), "grunts": [Vector3(-4, 0, 74), Vector3(7, 0, 76), Vector3(2, 0, 80), Vector3(0, 0, 69)], "spies": [Vector3(-5, 0, 80), Vector3(9, 0, 71)],
-		"kinds": {1: "archer", 2: "bruiser"},
-		"beats": {3: [Vector3(-2.6, 0, 67.0), Vector3(3.8, 0, 65.4)]}},
-}
-
-## Tasks built into the level, each a file in slice/missions/.
-const MISSIONS := ["eight_watchers"]
-
-var missions: Array[SliceMission] = []
+var plan: SlicePlan ## the level's file; set before this enters the tree
+var draft := false ## the editor's quick view: no wild plants, nobody plays
+var missions: Array[SliceTask] = [] ## the tasks of its file
 var view: SliceStealthView
 var pond: SlicePond
 var mood: SliceMood ## the land under the rakshasas' shadow, and free of it
@@ -62,7 +32,7 @@ var bolts: Array = []
 var orbs: Array = []
 var mode := "title" ## title, play, done
 var stage := "roam" ## roam, boss, won
-var checkpoint := START: ## where he wakes after a fall; a new one is saved
+var checkpoint := Vector3.ZERO: ## where he wakes after a fall; a new one is saved
 	set(v):
 		if not v.is_equal_approx(checkpoint):
 			checkpoint = v
@@ -92,7 +62,7 @@ var _cam_focus := Vector3.ZERO
 var _title_t := 0.0
 var _hitstop_until := 0.0
 var _scenes := {}
-var _reinforced := false
+var _reinforced: Array = [] ## camps whose second wave has come
 var _respawn_t := -1.0
 var shrine_flame: Node3D
 var _duck := 0.0 ## 1 when the camera has ducked under the crown
@@ -108,7 +78,10 @@ var _won_t := -1.0
 
 func _ready() -> void:
 	progress = SliceProgress.new(self)
-	world = SliceWorld.new(shape_dist)
+	if plan == null:
+		plan = SlicePlan.open("prologue")
+	checkpoint = plan.start
+	world = SliceWorld.new(plan)
 	if not _globals_made:
 		_globals_made = true
 		RenderingServer.global_shader_parameter_add("hero_chest", RenderingServer.GLOBAL_VAR_TYPE_VEC3, Vector3(0, -1000, 0))
@@ -128,9 +101,10 @@ func _ready() -> void:
 	buildings.build(self)
 	arena = SliceArena.new()
 	add_child(arena)
-	arena.build(self, SliceBoss.read("vikata"), BOSS_C, RING_R)
-	for f in MISSIONS:
-		var m := SliceMission.open(f)
+	if not plan.boss.is_empty():
+		arena.build(self, SliceBoss.read(plan.boss.file), plan.boss_at, plan.ring)
+	for f in plan.d.tasks:
+		var m := SliceTask.open(f)
 		missions.append(m)
 		add_child(m)
 		m.lv = self
@@ -142,8 +116,10 @@ func _ready() -> void:
 	add_child(flutter)
 	flutter.build(self, meadow.beds)
 	_build_story_props()
-	_build_shrine()
-	for line in SliceLamp.PROLOGUE:
+	for line in plan.d.lamps:
+		if line.get("great", false):
+			_build_shrine(ground(line.at))
+	for line in plan.d.lamps:
 		var l := SliceLamp.new()
 		add_child(l)
 		l.setup(self, line)
@@ -152,7 +128,7 @@ func _ready() -> void:
 	_build_water()
 	story = SliceStory.new()
 	add_child(story)
-	story.setup(self, "prologue")
+	story.setup(self, plan.d.story)
 	for m in missions:
 		m.build()
 	world.measure_sight()
@@ -175,7 +151,7 @@ func _ready() -> void:
 	add_child(mood)
 	hero = SliceHero.new()
 	add_child(hero)
-	hero.position = START
+	hero.position = plan.start
 	hero.setup(self)
 	hero.died.connect(_on_hero_died)
 	hero.visible = false
@@ -184,20 +160,16 @@ func _ready() -> void:
 
 # ------------------------------------------------------------------ world shape
 func shape_dist(p: Vector2) -> float:
-	## Signed distance to the trail and clearings (negative on them).
-	var best := INF
-	for s in SHAPES:
-		var a: Vector2 = s[0]
-		var b: Vector2 = s[1]
-		var ab := b - a
-		var t := 0.0 if ab.length_squared() < 0.001 else clampf((p - a).dot(ab) / ab.length_squared(), 0, 1)
-		var d := p.distance_to(a + ab * t) - float(s[2])
-		best = minf(best, d)
-	return best
+	return plan.trail_dist(p)
 
 
 func height_at(x: float, z: float) -> float:
 	return world.height(x, z)
+
+
+## A place written [x, z] in a level's file, on the ground.
+func ground(at: Array) -> Vector3:
+	return Vector3(at[0], height_at(at[0], at[1]), at[1])
 
 
 func aim_point() -> Vector3:
@@ -268,7 +240,7 @@ func _build_environment() -> void:
 	sun.light_volumetric_fog_energy = 0.6
 	add_child(sun)
 	# rakshasa smoke hangs only over the corrupted clearings
-	for c in CORRUPT:
+	for c in plan.burnt:
 		var fv := FogVolume.new()
 		fv.size = Vector3(c.z * 2.2, 5.0, c.z * 2.2)
 		fv.shape = RenderingServer.FOG_VOLUME_SHAPE_ELLIPSOID
@@ -281,10 +253,6 @@ func _build_environment() -> void:
 		fv.material = fm
 		fv.add_to_group("camp_smoke")
 		add_child(fv)
-
-
-## Rakshasa-corrupted clearings: x, z, radius. Everything else is lush jungle.
-const CORRUPT := [Vector3(0, 28, 13.0), Vector3(2, 74, 13.5), Vector3(-4, 108, 17.0)]
 
 
 ## Graphics preset: effects and render scale change at once; plant density on next start.
@@ -310,9 +278,10 @@ func apply_quality(q: int) -> void:
 		sun.directional_shadow_max_distance = [30.0, 45.0, 60.0][q]
 
 
+## How scorched the ground is by rakshasas, 0 to 1. Everything else is lush jungle.
 func corruption_at(x: float, z: float) -> float:
 	var c := 0.0
-	for v in CORRUPT:
+	for v in plan.burnt:
 		var d := Vector2(x - v.x, z - v.y).length()
 		c = maxf(c, 1.0 - smoothstep(v.z * 0.55, v.z, d))
 	return c
@@ -327,10 +296,10 @@ func _build_ground() -> void:
 	const TILE := 32
 	var mat := _ground_material()
 	var i0 := 0
-	while i0 < SliceWorld.W:
+	while i0 < world.wide:
 		var j0 := 0
-		while j0 < SliceWorld.H:
-			_ground_tile(i0, j0, mini(TILE, SliceWorld.W - i0), mini(TILE, SliceWorld.H - j0), mat)
+		while j0 < world.deep:
+			_ground_tile(i0, j0, mini(TILE, world.wide - i0), mini(TILE, world.deep - j0), mat)
 			j0 += TILE
 		i0 += TILE
 
@@ -347,18 +316,18 @@ func _ground_tile(i0: int, j0: int, w: int, h: int, mat: Material) -> void:
 	col.resize(n)
 	uv.resize(n)
 	tan.resize(n * 4)
-	var row := SliceWorld.W + 1
+	var row := world.wide + 1
 	var hs := world.heights
 	for j in h + 1:
 		for i in w + 1:
 			var gi := i0 + i
 			var gj := j0 + j
 			var k := j * (w + 1) + i
-			var x := float(SliceWorld.X0 + gi)
-			var z := float(SliceWorld.Z0 + gj)
+			var x := float(world.x0 + gi)
+			var z := float(world.z0 + gj)
 			pos[k] = Vector3(x, hs[gj * row + gi], z)
-			var dx := hs[gj * row + mini(gi + 1, SliceWorld.W)] - hs[gj * row + maxi(gi - 1, 0)]
-			var dz := hs[mini(gj + 1, SliceWorld.H) * row + gi] - hs[maxi(gj - 1, 0) * row + gi]
+			var dx := hs[gj * row + mini(gi + 1, world.wide)] - hs[gj * row + maxi(gi - 1, 0)]
+			var dz := hs[mini(gj + 1, world.deep) * row + gi] - hs[maxi(gj - 1, 0) * row + gi]
 			nor[k] = Vector3(-dx, 2.0, -dz).normalized()
 			tan[k * 4] = 1.0
 			tan[k * 4 + 3] = 1.0
@@ -481,22 +450,28 @@ func _place(name: String, pos: Vector3, scale_v: float, yaw: float, tilt := 0.0)
 
 func _dress() -> void:
 	## Lush tropical jungle, scattered with MultiMeshes so thousands of plants stay cheap.
-	## Rakshasa clearings (CORRUPT) get dead, burning trees instead. Every tree
+	## Rakshasa clearings (plan.burnt) get dead, burning trees instead. Every tree
 	## standing on Angada's side of the river can be climbed.
 	var rng := RandomNumberGenerator.new()
-	rng.seed = 2026
-	seed(2026) # plant variants, so the same trees stand in the same places
+	rng.seed = int(plan.d.seed)
+	seed(int(plan.d.seed)) # plant variants, so the same trees stand in the same places
 	var patch := FastNoiseLite.new() # what grows together: ferns here, broad leaves there
 	patch.seed = 9
 	patch.frequency = 0.045
 	for m in missions:
 		m.plant(self)
-	for t in CAMP_TREES:
+	for t in plan.d.trees:
 		_grow(t[0], Vector3(t[1], height_at(t[1], t[2]), t[2]), t[3], rng.randf() * TAU)
-	var z := -62.0
-	while z < 180.0:
-		var x := -80.0
-		while x < 80.0:
+	for h in plan.d.hides:
+		grow_hide(h[0], h[1], h[2])
+	for r in plan.d.rocks:
+		_mm_add(r[0], ground([r[1], r[2]]) - Vector3(0, 0.08, 0), r[3], r[4], true)
+	var from := plan.middle - plan.half - Vector2(34, 36)
+	var to := plan.middle + plan.half + Vector2(34, 38)
+	var z := from.y if not draft else INF
+	while z < to.y:
+		var x := from.x
+		while x < to.x:
 			var px := x + rng.randf_range(-0.7, 0.7)
 			var pz := z + rng.randf_range(-0.7, 0.7)
 			var r := rng.randf()
@@ -559,10 +534,10 @@ func _dress() -> void:
 					_mm_add(["flower_gazania", "shrub_sorrel_01"][rng.randi() % 2], pos, 0.3 + size * 0.2, yaw)
 		z += 1.5
 	# fires the rakshasas set at the edge of each clearing
-	for p in [Vector3(10, 0, 21), Vector3(-10, 0, 35), Vector3(12, 0, 80), Vector3(-9, 0, 70), Vector3(-15, 0, 104), Vector3(8, 0, 112)]:
-		p.y = height_at(p.x, p.z)
+	for q in plan.d.burning:
+		var p := ground(q)
 		_dead_tree(p, 1.3, int(p.x * 7 + p.z), true)
-	for q in OVER_BEAT:
+	for q in plan.d.boughs:
 		_grow_over(q[0], Vector3(q[1], 0, q[2]), Vector3(q[3], 0, q[4]))
 	for m in missions:
 		m.plant_boughs()
@@ -614,25 +589,12 @@ func _tall_plant(wet: float, rng: RandomNumberGenerator) -> String:
 
 
 ## Which tree grows here, how tall, and how much room it wants. Each stretch of
-## the way has its own: mango at the start, banyans round the first camp and
-## the hall, peepal by the shrine, bamboo by the second camp, dark old banyans
-## near Vikata, coconut and arecanut palms along the river.
+## the way has its own (the file's "groves"); palms stand along the river.
 func _tree_for(z: float, rim: float, size: float, rng: RandomNumberGenerator) -> Array:
 	var k := rng.randf()
 	if rim > -9.0:
 		return ["k_palm", 8.0 + size * 4.0, 5.0] if k < 0.6 else ["k_arecanut%d" % (1 + rng.randi() % 3), 6.0 + size * 3.0, 3.0]
-	var grove: Array
-	if z < 22.0:
-		grove = [["k_mango", 0.5], ["k_arecanut1", 0.65], ["k_peepal", 0.75], ["island_tree", 1.0]]
-	elif z < 46.0:
-		grove = [["k_banyan", 0.3], ["k_banyan_old", 0.45], ["k_mango", 0.65], ["island_tree", 0.85], ["k_arecanut2", 1.0]]
-	elif z < 64.0:
-		grove = [["k_peepal", 0.35], ["k_bamboo", 0.6], ["island_tree", 0.8], ["k_mango", 1.0]]
-	elif z < 94.0:
-		grove = [["k_bamboo", 0.6], ["k_arecanut3", 0.75], ["k_banyan", 0.85], ["island_tree", 1.0]]
-	else:
-		grove = [["k_banyan_old", 0.4], ["k_banyan", 0.6], ["k_bamboo", 0.8], ["island_tree", 1.0]]
-	for g in grove:
+	for g in plan.grove(z):
 		if k <= g[1]:
 			var t: Array = {
 				"k_mango": [7.0, 3.0, 6.5], "k_peepal": [9.5, 3.0, 9.0], "k_banyan": [11.0, 4.0, 11.0], "k_banyan_old": [13.0, 5.0, 10.0],
@@ -655,19 +617,7 @@ static func _wood(kind: String) -> Array:
 	return _measured[kind]
 
 
-## Trees placed by hand beside the camps, to drop in from: kind, x, z, height.
-const CAMP_TREES := [
-	["island_tree", -8.5, 18.0, 9.0], ["island_tree", 10.5, 34.5, 9.5], ["k_banyan", -15.5, 34.0, 13.0],
-	["island_tree", 15.5, 67.0, 9.5], ["island_tree", -12.0, 71.0, 9.0], ["island_tree", 12.0, 87.0, 10.0],
-	["k_mango", 5.6, 8.0, 8.0], ["k_peepal", 18.0, 50.0, 10.5], ["k_mango", -6.0, 3.0, 7.5],
-]
-
-## Trees with a bough right above a guard's beat, to hang from: kind, the spot
-## below the bough (x, z), and the camp the trunk should stand away from (x, z).
-const OVER_BEAT := [
-	["k_peepal", -6.8, 25.0, 0.0, 29.0], ["k_peepal", -1.8, 37.8, 0.0, 30.0], ["k_peepal", 0.6, 66.2, 2.0, 75.0],
-]
-var over_beat: Array = [] ## where those boughs came to be
+var over_beat: Array = [] ## boughs above a guard's beat, to hang from
 
 
 ## Turns and sizes a tree until one of its boughs passes over the spot, high
@@ -771,7 +721,7 @@ func _room_for_tree(x: float, z: float, gap := 4.5) -> bool:
 	for o in [Vector2(2, 0), Vector2(-2, 0), Vector2(0, 2), Vector2(0, -2)]:
 		if world.grad(x + o.x, z + o.y).length() > 0.9:
 			return false
-	if SliceBuildings.crowds(x, z, gap * 0.5):
+	if SliceBuildings.crowds(world.feet, x, z, gap * 0.5):
 		return false
 	for t in _tree_spots:
 		var room := maxf(gap, t.z) if minf(gap, t.z) > 4.0 else maxf(minf(gap, t.z), maxf(gap, t.z) * 0.45)
@@ -1157,10 +1107,10 @@ func _build_story_props() -> void:
 	ash.uv1_scale = Vector3.ONE * 1.6
 	ash.roughness = 1.0
 	var kin := load("res://slice/assets/angada/angada_shadow.glb") as PackedScene
-	for p in [Vector3(2.2, 0, 6), Vector3(-1.8, 0, 11), Vector3(3, 0, 24), Vector3(-4, 0, 30), Vector3(5, 0, 33)]:
+	for p in plan.d.fallen:
 		var c := kin.instantiate() as Node3D
 		c.scale = Vector3.ONE * randf_range(0.8, 0.95)
-		c.position = Vector3(p.x, height_at(p.x, p.z), p.z)
+		c.position = ground(p)
 		c.rotation = Vector3(0, randf() * TAU, 0)
 		add_child(c)
 		var sk := SliceActor._find(c, "Skeleton3D") as Skeleton3D
@@ -1177,8 +1127,8 @@ func _build_story_props() -> void:
 				m.set_surface_override_material(s, ash)
 		SliceFx.stain(self, c.position, 2.6)
 	# Rakshasa stakes with tattered banners
-	for p in [Vector3(3.4, 0, 15), Vector3(-3.4, 0, 17), Vector3(9, 0, 30), Vector3(-12.5, 0, 29.5), Vector3(-6.5, 0, 63), Vector3(9, 0, 68), Vector3(-1.5, 0, 82), Vector3(4, 0, 84)]:
-		war_stake(Vector3(p.x, height_at(p.x, p.z), p.z))
+	for p in plan.d.stakes:
+		war_stake(ground(p))
 
 
 func war_stake(at: Vector3) -> void:
@@ -1218,7 +1168,8 @@ func war_stake(at: Vector3) -> void:
 	stake.add_child(skull)
 
 
-func _build_shrine() -> void:
+## The great diya shrine; its lamp has "great": true in the file.
+func _build_shrine(at: Vector3) -> void:
 	var stone := StandardMaterial3D.new()
 	stone.albedo_texture = _tex("rocky_trail/rocky_trail_diff_1k.jpg")
 	stone.albedo_color = Color(0.45, 0.42, 0.4)
@@ -1231,11 +1182,11 @@ func _build_shrine() -> void:
 	cy.height = 0.45
 	base.mesh = cy
 	base.material_override = stone
-	base.position = SHRINE + Vector3(0, height_at(SHRINE.x, SHRINE.z) + 0.15, 0)
+	base.position = at + Vector3(0, 0.15, 0)
 	add_child(base)
 	var by := base.position.y
-	world.add_box(Vector2(SHRINE.x, SHRINE.z), Vector2(1.7, 1.7), 0.0, by - 0.5, by + 0.22)
-	world.add_box(Vector2(SHRINE.x, SHRINE.z), Vector2(0.23, 0.23), 0.0, by, by + 3.2)
+	world.add_box(Vector2(at.x, at.z), Vector2(1.7, 1.7), 0.0, by - 0.5, by + 0.22)
+	world.add_box(Vector2(at.x, at.z), Vector2(0.23, 0.23), 0.0, by, by + 3.2)
 	var post := MeshInstance3D.new()
 	var bx := BoxMesh.new()
 	bx.size = Vector3(0.45, 3.0, 0.45)
@@ -1262,16 +1213,6 @@ func _build_shrine() -> void:
 		d.name = "Offering%d" % i
 
 
-## Old temple stones. Each is [x, z, half width, half depth, turn, bottom, top],
-## heights above the ground at the ruin's middle.
-const RUINS := [
-	{"at": Vector2(-17, 74), "turn": 0.15, "stones": [ # broken wall above the second camp; its breach leads to the watchers
-		[0, -0.6, 0.6, 2.0, 0, -2, 3.1], [0, 3.2, 0.6, 1.8, 0, -2, 4.9], [0.1, 6.2, 0.6, 1.2, 0, -2, 1.9],
-		[-3.4, -5.6, 2.8, 0.55, 0, -2, 3.4], [2.3, 1.4, 0.7, 0.5, 0.5, -1, 0.8],
-	]},
-]
-
-
 func _in_ruin(x: float, z: float) -> bool:
 	for b in world.boxes:
 		var q := b.local(Vector3(x, 0, z)).abs()
@@ -1280,6 +1221,8 @@ func _in_ruin(x: float, z: float) -> bool:
 	return false
 
 
+## Old temple stones, each [x, z, half width, half depth, turn, bottom, top];
+## heights above the ground at the ruin's middle.
 func _build_ruins() -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = load("res://slice/ruin.gdshader")
@@ -1291,10 +1234,11 @@ func _build_ruins() -> void:
 	nt.noise.frequency = 0.02
 	nt.seamless = true
 	mat.set_shader_parameter("patches", nt)
-	for r in RUINS:
-		var base := height_at(r.at.x, r.at.y)
+	for r in plan.d.ruins:
+		var mid := Vector2(r.at[0], r.at[1])
+		var base := height_at(mid.x, mid.y)
 		for s in r.stones:
-			var c: Vector2 = r.at + Vector2(s[0], s[1]).rotated(-r.turn)
+			var c := mid + Vector2(s[0], s[1]).rotated(-r.turn)
 			var b := world.add_box(c, Vector2(s[2], s[3]), r.turn + s[4], base + s[5], base + s[6])
 			var mi := MeshInstance3D.new()
 			mi.mesh = _stone_mesh(Vector3(s[2] * 2.0, s[6] - s[5], s[3] * 2.0))
@@ -1380,79 +1324,54 @@ void fragment() {
 		m.set_shader_parameter(pair[0], t)
 	var mi := MeshInstance3D.new()
 	var q := PlaneMesh.new()
-	q.size = Vector2(SliceWorld.W, SliceWorld.H)
+	q.size = Vector2(world.wide, world.deep)
 	mi.mesh = q
 	mi.material_override = m
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mi.position = Vector3(SliceWorld.X0 + SliceWorld.W * 0.5, SliceWorld.WATER, SliceWorld.Z0 + SliceWorld.H * 0.5)
+	mi.position = Vector3(world.x0 + world.wide * 0.5, SliceWorld.WATER, world.z0 + world.deep * 0.5)
 	add_child(mi)
 
 
-## Living jungle: kind, home (x, z), perch height above ground (kites only).
-## Only in the healthy forest; animals stay away from the rakshasa clearings.
-const WILDLIFE := [
-	["dhole", Vector2(3.6, 7.5), 0.0],
-	["dhole", Vector2(2.6, 10.5), 0.0],
-	["dhole", Vector2(11.5, 53.5), 0.0],
-	["dhole", Vector2(12.0, 56.5), 0.0],
-	["kite", Vector2(0.5, 8.5), -1.0],
-	["kite", Vector2(8.0, 50.0), 3.35],
-	["kite", Vector2(-24.0, 59.0), -1.0],
-	["peacock", Vector2(-4.6, 9.5), 0.0], ["peacock", Vector2(15.0, 33.0), 0.0],
-	["macaque", Vector2(-7.0, 1.5), 0.0], ["macaque", Vector2(-8.5, 3.0), 0.0], ["macaque", Vector2(14.5, 47.0), 0.0],
-	["chital", Vector2(-13.0, 45.0), 0.0], ["chital", Vector2(-14.2, 49.5), 0.0], ["chital", Vector2(-8.5, 45.6), 0.0],
-	["blackbuck", Vector2(16.0, 41.5), 0.0], ["blackbuck", Vector2(24.0, 91.0), 0.0], ["chital", Vector2(14.0, 88.0), 0.0],
-	["elephant", Vector2(-10.0, 43.0), 0.0], ["elephant", Vector2(31.0, 55.0), 0.0],
-	["macaque", Vector2(-6.0, 9.5), 1.0], ["macaque", Vector2(-1.0, 47.5), 1.0], ["macaque", Vector2(13.0, 52.0), 1.0], ["macaque", Vector2(17.0, 50.0), 1.0],
-	["macaque", Vector2(20.0, 25.0), 1.0], ["macaque", Vector2(24.0, 29.0), 1.0], ["macaque", Vector2(-18.0, 41.0), 1.0], ["macaque", Vector2(-22.0, 34.0), 1.0],
-	["myna", Vector2(-2.4, 7.4), 0.0], ["myna", Vector2(-2.2, 7.6), 0.0], ["myna", Vector2(-2.8, 7.0), 0.0], ["myna", Vector2(-2.0, 6.8), 0.0], ["myna", Vector2(-2.6, 8.0), 0.0],
-	["myna", Vector2(4.5, 47.0), 0.0], ["myna", Vector2(4.7, 47.4), 0.0], ["myna", Vector2(4.1, 47.6), 0.0], ["myna", Vector2(5.0, 46.6), 0.0],
-	["myna", Vector2(-6.0, 6.0), -1.0], ["myna", Vector2(-5.0, 7.0), -1.0], ["myna", Vector2(3.0, 47.0), -1.0], ["myna", Vector2(24.0, 90.0), -1.0],
-]
-
-
-## Where each elephant feeds, in turn.
-const ROUNDS := [[Vector2(-10, 43), Vector2(-2, 43), Vector2(-0.5, 56)], [Vector2(31, 55), Vector2(29, 44), Vector2(33, 66)]]
-
-
+## Living jungle: {kind, at, up: perch height above ground (kites: -1 circles),
+## round: where an elephant feeds in turn}. Animals keep away from the camps.
 func _build_wildlife() -> void:
-	var tusk := 0
 	SliceWildlife._taken.clear()
-	for w in WILDLIFE:
-		var a := SliceWildlife.new()
-		add_child(a)
-		a.setup(self, w[0], w[1], w[2])
-		if w[0] == "elephant":
-			a.round_trip = ROUNDS[tusk]
-			tusk += 1
-		wildlife.append(a)
+	for w in plan.d.animals:
+		var a := _animal(w)
+		if w.has("round"):
+			a.round_trip.assign(w.round.map(func(p): return Vector2(p[0], p[1])))
 
 
-## Who comes home when a camp is beaten: kind, home (x, z), perch.
-const HOMECOMING := {
-	"a1": [["chital", Vector2(-4, 26), 0.0], ["chital", Vector2(-6, 28.5), 0.0], ["chital", Vector2(2.5, 31), 0.0], ["peacock", Vector2(5.0, 24.5), 0.0], ["myna", Vector2(1, 28), -1.0], ["myna", Vector2(-2, 30), -1.0], ["kite", Vector2(0, 28), -1.0]],
-	"a2": [["blackbuck", Vector2(5, 72), 0.0], ["blackbuck", Vector2(-1, 77), 0.0], ["chital", Vector2(7, 78), 0.0], ["macaque", Vector2(-3, 71), 0.0], ["myna", Vector2(2, 74), -1.0], ["myna", Vector2(4, 76), -1.0], ["kite", Vector2(2, 74), -1.0]],
-	"watchers": [["chital", Vector2(-26, 77), 0.0], ["blackbuck", Vector2(-32, 78), 0.0], ["macaque", Vector2(-29, 73), 0.0], ["myna", Vector2(-31, 76), -1.0], ["myna", Vector2(-29, 78), -1.0]],
-	"boss": [["chital", Vector2(-2, 104), 0.0], ["chital", Vector2(-8, 110), 0.0], ["peacock", Vector2(2, 111), 0.0], ["myna", Vector2(-4, 108), -1.0], ["myna", Vector2(-2, 106), -1.0], ["kite", Vector2(-4, 108), -1.0]],
-}
+func _animal(w: Dictionary) -> SliceWildlife:
+	var a := SliceWildlife.new()
+	add_child(a)
+	a.setup(self, w.kind, Vector2(w.at[0], w.at[1]), float(w.get("up", 0.0)))
+	wildlife.append(a)
+	return a
 
 
+## Who comes home when a camp is beaten: its "returns" in the file.
 func life_returns(id: String) -> void:
 	var wait := 2.5
-	for w in HOMECOMING.get(id, []):
+	for w in _returns(id):
 		wait += 0.9
 		get_tree().create_timer(wait).timeout.connect(func():
-			var a := SliceWildlife.new()
-			add_child(a)
-			a.setup(self, w[0], w[1], w[2])
-			a.come_home()
-			wildlife.append(a))
+			_animal(w).come_home())
+
+
+func _returns(id: String) -> Array:
+	if plan.camps.has(id):
+		return plan.camps[id].returns
+	if id == "boss":
+		return plan.boss.returns
+	var m := _mission(id)
+	return m.d.get("returns", []) if m else []
 
 
 # ------------------------------------------------------------------ flow
 ## Behind the title: Angada before the huts of his people, the wind in the palms.
 func _title_scene(dt: float) -> void:
-	var at := Vector3(2.4, 0, 2.2)
+	var at := plan.start + Vector3(2.4, 0, 2.2)
 	if _title_t == 0.0:
 		hero.visible = true
 		hero.input_enabled = false
@@ -1463,15 +1382,16 @@ func _title_scene(dt: float) -> void:
 	hero.facing = 1.02
 	hero.tick(dt)
 	hero.facing = 1.02
-	var eye := Vector3(6.0, 1.3, 6.0) + Vector3(0.45, 0.10, -0.8) * sin(_title_t * 0.11)
-	eye.y += height_at(6.0, 6.0)
+	var o := plan.start + Vector3(6.0, 0, 6.0)
+	o.y = height_at(o.x, o.z)
+	var eye := o + Vector3(0, 1.3, 0) + Vector3(0.45, 0.10, -0.8) * sin(_title_t * 0.11)
 	cam.fov = 48.0
 	cam.global_position = eye
-	cam.look_at(Vector3(-8.0, 3.0 + height_at(6.0, 6.0), -2.0))
+	cam.look_at(o + Vector3(-14.0, 3.0, -8.0))
 
 
-## Where he may start: "start", "watchers", "shrine" or "vikata" (menu Journey),
-## or "continue", the saved journey.
+## Where he may start: "start", one of the file's "places" (menu Chapters), or
+## "continue", the saved journey.
 func start_play(place := "start") -> void:
 	mode = "play"
 	progress.clear()
@@ -1479,39 +1399,45 @@ func start_play(place := "start") -> void:
 	cam.fov = 40.0
 	hero.input_enabled = true
 	hero.visible = true
-	hero.position = START
+	hero.position = plan.start
 	stage = "roam"
-	for g in CAMPS:
-		for p in CAMPS[g].grunts:
-			var d := _spawn(CAMPS[g].get("kinds", {}).get(CAMPS[g].grunts.find(p), "grunt"), p, g, false)
-			d.stand_guard()
-			d.beat = CAMPS[g].get("beats", {}).get(CAMPS[g].grunts.find(p), [])
-		for p in CAMPS[g].spies:
-			_spawn("spy", p, g, false).stand_guard()
+	for g in plan.camps:
+		for q in plan.camps[g].guards:
+			_guard(q, g)
 	for m in missions:
 		m.start()
-	match place:
-		"watchers":
-			var e: Array = missions[0].d.entry
-			checkpoint = Vector3(e[0], height_at(e[0], e[1]), e[1])
+	var quiet := false
+	for p in plan.places():
+		if p.id != place:
+			continue
+		if p.has("lamp"):
+			var l := progress.lamp(p.lamp)
+			l.kindle(not l.great)
+			checkpoint = l.at
 			hero.position = checkpoint
-		"shrine":
-			light_shrine()
+			if p.get("bhakti", false):
+				hero.bhakti = hero.max_bhakti
+		elif p.has("task"):
+			checkpoint = ground(_mission(p.task).d.entry)
 			hero.position = checkpoint
-		"vikata":
-			progress.lamp("smoke").kindle(true)
-			checkpoint = progress.lamp("smoke").at
-			hero.position = checkpoint
-			hero.bhakti = hero.max_bhakti
+			quiet = true # that place tells its own story
 	if place == "continue":
 		progress.go_on()
 		hud.story("The journey goes on", progress.where(), "", 2.5)
 		snap_camera()
 		return
 	progress.begin(place)
-	if place != "watchers": # that place tells its own story
-		hud.story("PROLOGUE", "The Burned Grove", "Southern forest of Kishkindha. Shuka, Ravana's spy, has led rakshasas into the sacred grove.")
+	if not quiet:
+		hud.story(plan.d.kicker, plan.title, plan.d.intro)
 	snap_camera()
+
+
+## A guard of a camp: {kind, at, beat, looks}.
+func _guard(q: Dictionary, g: String) -> void:
+	var d := _spawn(SlicePlan.rakshasa(q.kind), SlicePlan.v3(q.at), g, false)
+	d.looks = q.get("looks", []).map(func(a): return deg_to_rad(a))
+	d.stand_guard()
+	d.beat = q.get("beat", []).map(func(p): return SlicePlan.v3(p))
 
 
 ## The player gives up a fight: back to the last lamp, as after a fall, but
@@ -1716,7 +1642,8 @@ func _tick_stage(dt: float) -> void:
 	var hp := hero.global_position
 	var busy := false
 	for m in missions:
-		busy = m.tick(dt) or busy
+		if not m.waits():
+			busy = m.tick(dt) or busy
 	if stage == "roam" and tip == "":
 		for l in lamps:
 			if l.reach(hp):
@@ -1724,36 +1651,60 @@ func _tick_stage(dt: float) -> void:
 	hud.prompt("")
 	if tip != "":
 		hud.prompt(tip)
-	for g in CAMPS:
+	for g in plan.camps:
 		if g in camps_broken:
 			continue
 		var n := _group_left(g)
-		if g == "a2" and not _reinforced and n <= 3:
-			reinforce()
-			hud.toast("More rakshasas claw out of the ash")
+		var more: Dictionary = plan.camps[g].get("more", {})
+		if not more.is_empty() and not g in _reinforced and n <= int(more.when_left):
+			reinforce(g)
+			hud.toast(more.get("says", "More rakshasas come"))
 		elif n == 0:
 			camps_broken.append(g)
 			progress.want()
-			hud.toast("Camp broken. Vikata will have fewer fighters to call")
+			hud.toast(plan.camps[g].beaten)
 	match stage:
 		"roam":
 			if not busy:
-				hud.objective("Find Vikata, beyond the second camp    Camps broken  %d / %d" % [camps_broken.size(), CAMPS.size()])
-			if Vector2(hp.x - BOSS_C.x, hp.z - BOSS_C.z).length() < BOSS_WAKE and hero.mover.state != "swim":
-				_start_boss()
+				hud.objective(_goal())
+			if not plan.boss.is_empty():
+				if Vector2(hp.x - plan.boss_at.x, hp.z - plan.boss_at.z).length() < plan.boss.wake and hero.mover.state != "swim" and _main_done():
+					_start_boss()
+			elif _main_done() and missions.any(func(m): return m.d.main) and story.talk.is_empty():
+				_level_done()
 		"boss":
 			if boss and is_instance_valid(boss) and not boss.dead:
-				hud.objective("Bring down Vikata")
+				hud.objective(plan.boss.goal)
 				if boss.state == "stunned":
 					hud.prompt("[s_interact]  Finish him")
 				hud.boss_bar(boss.title, boss.hp / boss.max_hp, boss.enraged)
 
 
-## Three more for the second camp; on a journey that goes on they stand ready.
-func reinforce(wake_now := true) -> void:
-	_reinforced = true
-	for p in [Vector3(-9, 0, 68), Vector3(11, 0, 76), Vector3(0, 0, 63)]:
-		var d := _spawn("grunt", p, "a2", wake_now)
+## What the corner of the screen says while no task has the word: the next
+## thing that must be done, or else the level's own goal.
+func _goal() -> String:
+	for m in missions:
+		if m.d.main and not m.done and not m.waits():
+			return m.d.goal
+	return plan.d.goal + ("    Camps broken  %d / %d" % [camps_broken.size(), plan.camps.size()] if not plan.camps.is_empty() else "")
+
+
+## Is this task done, or this camp broken?
+func is_done(id: String) -> bool:
+	var m := _mission(id)
+	return m.done if m else id in camps_broken
+
+
+## Everything that must be done before the end.
+func _main_done() -> bool:
+	return missions.all(func(m): return m.done or not m.d.main)
+
+
+## The second wave of a camp; on a journey that goes on they stand ready.
+func reinforce(g: String, wake_now := true) -> void:
+	_reinforced.append(g)
+	for q in plan.camps[g].more.guards:
+		var d := _spawn(SlicePlan.rakshasa(q.kind), SlicePlan.v3(q.at), g, wake_now)
 		if not wake_now:
 			d.stand_guard()
 
@@ -1787,7 +1738,9 @@ func sheltered() -> bool:
 
 
 func light_shrine() -> void:
-	progress.lamp("shrine").kindle()
+	for l in lamps:
+		if l.great:
+			l.kindle()
 
 
 ## Vikata breathes a wall of smoke round the fight: the one place Angada
@@ -1797,10 +1750,11 @@ func _start_boss() -> void:
 		return
 	stage = "boss"
 	boss_started = true
-	checkpoint = progress.lamp("smoke").at
-	var v := SliceVikata.new()
-	boss = _spawn("brute", BOSS_C + Vector3(0, 0, 4), "boss", false, v)
-	v.prepare(SliceBoss.read("vikata"), arena, arena.reached)
+	if plan.boss.lamp != "":
+		checkpoint = progress.lamp(plan.boss.lamp).at
+	var v: SliceBoss = load("res://slice/boss/%s.gd" % plan.boss.file).new()
+	boss = _spawn("brute", plan.boss_at + Vector3(0, 0, 4), "boss", false, v)
+	v.prepare(SliceBoss.read(plan.boss.file), arena, arena.reached)
 	boss.died.connect(func(_b): _on_boss_dead())
 	var first: bool = not arena.told.has("intro") and arena.reached == 0
 	arena.told["intro"] = true
@@ -1809,7 +1763,7 @@ func _start_boss() -> void:
 	if first:
 		hero.input_enabled = false
 		hero._end_attack()
-		hud.story("", "VIKATA", v.plan.intro, 2.4, true)
+		hud.story("", v.plan.name.get_slice(",", 0).to_upper(), v.plan.intro, 2.4, true)
 	else:
 		hud.toast("The smoke closes round you again")
 	boss.wake()
@@ -1839,8 +1793,8 @@ func boss_summon(b: SliceDemon) -> void:
 	# every camp he broke on the way leaves Vikata one fighter short
 	for i in maxi(3 - camps_broken.size() - (1 if scouts_freed else 0), 0):
 		var a := TAU * i / 3.0 + randf()
-		_spawn("grunt", BOSS_C + Vector3(cos(a), 0, sin(a)) * 11.0, "boss")
-	hud.toast("Vikata calls his warband" if camps_broken.size() < 2 or not scouts_freed else "Vikata calls, and nobody comes")
+		_spawn("grunt", plan.boss_at + Vector3(cos(a), 0, sin(a)) * 11.0, "boss")
+	hud.toast(plan.boss.calls if camps_broken.size() + (1 if scouts_freed else 0) < 3 else plan.boss.calls_none)
 
 
 func _on_boss_dead() -> void:
@@ -1853,7 +1807,19 @@ func _on_boss_dead() -> void:
 		if is_instance_valid(d) and not d.dead and d != boss:
 			d.die(Vector3.UP)
 	slow_motion(1.2, 0.25)
-	hud.story("", "VIKATA FALLS", "The grove is quiet. In the ashes Angada finds Shuka's seal. The spy has fled south, toward Lanka.")
+	_end_card()
+
+
+## The last task is done, in a level without a boss.
+func _level_done() -> void:
+	progress.won()
+	stage = "won"
+	hud.objective("")
+	_end_card()
+
+
+func _end_card() -> void:
+	hud.story("", plan.d.ending.get("title", plan.title), plan.d.ending.get("text", ""))
 	get_tree().create_timer(7.0, true, false, true).timeout.connect(func():
 		mode = "done"
 		finished.emit({"time": elapsed, "kills": hero.kills, "deaths": hero.deaths}))
@@ -2097,7 +2063,7 @@ func places_to_search(who: SliceDemon, at: Vector3) -> Array:
 	return out
 
 
-func _mission(g: String) -> SliceMission:
+func _mission(g: String) -> SliceTask:
 	for m in missions:
 		if m.id == g:
 			return m
@@ -2107,7 +2073,7 @@ func _mission(g: String) -> SliceMission:
 ## How many may strike at the same time.
 func at_once(g: String) -> int:
 	var m := _mission(g)
-	return m.d.at_once if m and m.roused() else 2
+	return m.at_once() if m else 2
 
 
 ## Where the whole camp is up they brace themselves: light blows do not stop
@@ -2126,16 +2092,16 @@ func fury_of(g: String) -> float:
 ## How far a shout wakes the others of his camp.
 func shout_of(g: String) -> float:
 	var m := _mission(g)
-	return m.d.shout if m else 26.0 # the whole camp hears, wherever each guard has paced to
+	return m.shout() if m else 26.0 # the whole camp hears, wherever each guard has paced to
 
 
 func drum_of(g: String) -> Vector3:
-	return _mission(g).drum.position
+	return _mission(g).drum_spot()
 
 
 func drum_whole(g: String) -> bool:
 	var m := _mission(g)
-	return m != null and not m.drum_cut and not m.alarm
+	return m != null and m.drum_whole()
 
 
 func beat_drum(g: String) -> void:
@@ -2335,15 +2301,12 @@ func lay_spear(at: Vector3) -> void:
 
 # ------------------------------------------------------------------ young palms
 ## Slim young palms he can tear out and swing. They grow back after a while.
-const PALMS := [Vector3(3.6, 0, 12.5), Vector3(-4.0, 0, 19.5), Vector3(8.5, 0, 31.0), Vector3(9.5, 0, 70.5), Vector3(-7.0, 0, 77.5),
-	Vector3(-12.5, 0, 102.5), Vector3(4.5, 0, 115.0), Vector3(-5.0, 0, 118.0)]
 var palms: Array = []
 
 
 func _plant_palms() -> void:
-	for i in PALMS.size():
-		var at: Vector3 = PALMS[i]
-		at.y = height_at(at.x, at.z)
+	for i in plan.d.palms.size():
+		var at := ground(plan.d.palms[i])
 		var n := young_palm()
 		add_child(n)
 		n.position = at

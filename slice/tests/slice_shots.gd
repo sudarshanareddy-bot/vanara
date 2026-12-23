@@ -36,7 +36,7 @@ func _ready() -> void:
 		if is_instance_valid(d) and not d.dead:
 			d.take_hit(999, h.global_position)
 	await _wait(0.5)
-	h.position = SliceLevel.SHRINE + Vector3(0, 0, 3)
+	h.position = lv.ground(lv.plan.lamp("shrine").at) + Vector3(0, 0, 3)
 	await _wait(1.0)
 	lv.stage = "shrine"
 	lv.light_shrine()

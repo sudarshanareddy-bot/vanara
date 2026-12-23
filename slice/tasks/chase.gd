@@ -1,0 +1,137 @@
+class_name SliceChase
+extends SliceTask
+## The task "chase": somebody runs, and must be brought down before he is away.
+## He waits at `at` until Angada comes near, then flees along `path`. He tires:
+## Angada (5.6 m/s) gains on him, and he slows for whoever falls far behind. Each
+## blow that lands makes him stumble; `blows` of them end it. If he gets away
+## he can be found again where the chase began.
+## ambush: [[number of the path point, kind, x, z], ...]: those who bar the way.
+
+var runner: SliceDemon
+var _on := false
+var _leg := 0
+var _back := 0.0 ## until he is seen again
+var _sprung: Array = []
+var _helpers: Array = []
+
+
+func first() -> Dictionary:
+	return {"goal": "Catch the runner", "kind": "scout", "at": [0, 0], "path": [], "pace": 4.9, "blows": 3, "ambush": [],
+		"says": "", "who": "Rakshasa scout", "away": "He got away. Look for him where you first saw him"}
+
+
+func start() -> void:
+	super()
+	if not done:
+		_stand()
+
+
+func _stand() -> void:
+	runner = lv._spawn(SlicePlan.rakshasa(d.kind), _at(d.at), id, false)
+	runner.stand_guard()
+	runner.beat = []
+	_on = false
+	_leg = 0
+	_sprung.clear()
+
+
+func goals() -> Array:
+	if done or waits():
+		return []
+	return [runner.position] if is_instance_valid(runner) and not runner.dead else [_at(d.at)]
+
+
+func tick(dt: float) -> bool:
+	if done:
+		return false
+	var h := lv.hero
+	if _back > 0.0:
+		_back -= dt
+		if _back <= 0.0:
+			_stand()
+		return true
+	if not is_instance_valid(runner) or runner.dead:
+		if _on or entered:
+			entered = true
+			_send_away(_helpers)
+			_finish()
+		return false
+	var far := runner.position.distance_to(h.position)
+	if not _on:
+		if far < 9.0 or not runner.unaware() and far < 16.0:
+			_flee()
+		elif far > 26.0 and not d.main:
+			return false
+		lv.hud.objective(d.goal)
+		return true
+	for a in d.ambush:
+		if _leg >= int(a[0]) and not a in _sprung:
+			_sprung.append(a)
+			_helpers.append_array(_send_wave([a.slice(1)]))
+	# he looks back: fair to the slow, exciting for the quick
+	runner.speed = d.pace * clampf(remap(far, 5.0, 16.0, 1.03, 0.72), 0.72, 1.03)
+	var to: Vector3 = runner.flee_to - runner.position
+	if Vector2(to.x, to.z).length() < 1.1:
+		_leg += 1
+		if _leg >= d.path.size():
+			_escape()
+			return true
+		runner.flee_to = _at(d.path[_leg])
+	if runner.state in ["chase", "guard", "return", "search", "suspect"]: # back on his feet
+		runner._set_state("flee")
+	if runner.hits_taken >= int(d.blows):
+		runner.die((runner.position - h.position).normalized())
+	lv.hud.objective("%s    %d m" % [d.goal, roundi(far)])
+	return true
+
+
+func _flee() -> void:
+	if not entered:
+		_enter()
+	_on = true
+	_leg = 0
+	runner.hits_taken = 0
+	runner.max_hp = 9999.0 # only the number of blows counts
+	runner.hp = 9999.0
+	runner.flee_to = _at(d.path[0])
+	runner.stop_action()
+	runner._set_state("flee")
+	lv.audio.play_at("spotted", runner.position + Vector3(0, 1.5, 0), 0.0)
+	if d.says != "":
+		lv.hud.say(d.who, d.says, 3.0)
+
+
+func _escape() -> void:
+	SliceFx.burst(lv, runner.position + Vector3(0, 1, 0), "leaves", Vector3.UP, 1.6)
+	lv.rustle(runner.position + Vector3(0, 3, 0), 1.4)
+	_send_away([runner])
+	_send_away(_helpers)
+	_helpers.clear()
+	_on = false
+	_back = 4.0
+	lv.hud.toast(d.away)
+
+
+func reset() -> void:
+	super()
+	_send_away(_helpers)
+	_helpers.clear()
+	if not done:
+		if is_instance_valid(runner):
+			_send_away([runner])
+		_back = 0.0
+		_stand()
+
+
+func recall(s: Dictionary) -> void:
+	super(s)
+	if done and is_instance_valid(runner):
+		_send_away([runner])
+
+
+func at_once() -> int:
+	return 2
+
+
+func shout() -> float:
+	return 0.0

@@ -1,0 +1,139 @@
+extends "res://slice/tests/fight_shots.gd"
+## Films The Mango Groves being played, task by task, through the real buttons.
+##   godot --rendering-driver vulkan --fixed-fps 24 -- --slice-tasks level=mango_groves scene=views,gather,thief,keeper,lamp,garlands every=4 [quick|clip] [size=960x540]
+
+var _hit_t := 0
+
+
+func _task(id: String) -> SliceTask:
+	for m in lv.missions:
+		if m.id == id:
+			return m
+	return null
+
+
+func _before(id: String) -> void: # everything it waits for is done
+	h.max_hp = 600.0
+	h.hp = 600.0
+	var m := _task(id)
+	while m.d.after != "":
+		m = _task(m.d.after)
+		m.recall({"done": true, "entered": true})
+
+
+func _start_at(p: Vector3) -> void:
+	h.mover.pos = lv.world.collide(lv.ground([p.x, p.z]), 0.5).p
+	h.mover._go("ground")
+	h.mover.floor_kind = "land"
+	await _at(h.mover.pos)
+
+
+func _to(p: Vector3) -> void:
+	var to := p
+	if not lv.world.open_way(h.position, p):
+		for q in lv.world.way(h.position, p):
+			to = q
+			if Vector2(q.x - h.position.x, q.z - h.position.z).length() > 1.0:
+				break
+	var v := (to - h.position) * Vector3(1, 0, 1)
+	await _frame(v.normalized() if v.length() > 0.5 else Vector3.ZERO)
+
+
+## Fights whoever is near; true while somebody is.
+func _fights(far := 9.0) -> bool:
+	var foe_: SliceDemon = null
+	for q in lv.demons:
+		if is_instance_valid(q) and not q.dead and q.position.distance_to(h.position) < far and (foe_ == null or q.position.distance_to(h.position) < foe_.position.distance_to(h.position)):
+			foe_ = q
+	if foe_ == null:
+		return false
+	_hit_t -= 1
+	if foe_.position.distance_to(h.position) < 2.6:
+		if _hit_t <= 0:
+			_hit_t = 7
+			await _press("s_attack", 1, foe_.position - h.position)
+		else:
+			await _frame(Vector3.ZERO)
+	else:
+		await _to(foe_.position)
+	return true
+
+
+func _views() -> void:
+	for p in [[0, 0], [0, 25], [-9, 36], [9, 50], [0, 74]]:
+		await _start_at(SlicePlan.v3(p))
+		var was := step
+		step = 1000
+		await _wait(1.0)
+		step = 1
+		n = p[1]
+		await _frame(Vector3.ZERO)
+		step = was
+
+
+func _gather() -> void:
+	var m := _task("baskets") as SliceMarks
+	await _start_at(Vector3(0, 0, 11))
+	while not m.done and n < 900:
+		var next := range(m._nodes.size()).filter(func(i): return not i in m.got)
+		next.sort_custom(func(a, b): return m._nodes[a].position.distance_to(h.position) < m._nodes[b].position.distance_to(h.position))
+		await _to(m._nodes[next[0]].position)
+	await _wait(4.0)
+
+
+func _thief() -> void:
+	_before("thief")
+	var m := _task("thief") as SliceChase
+	await _start_at(Vector3(1, 0, 28))
+	while not m.done and n < 1400:
+		var to: Vector3 = m.runner.position if is_instance_valid(m.runner) else h.position
+		_hit_t -= 1
+		if m._on and to.distance_to(h.position) < 2.5 and _hit_t <= 0:
+			_hit_t = 14
+			await _press("s_attack", 1, to - h.position)
+		else:
+			await _to(to)
+	await _wait(3.0)
+
+
+func _keeper() -> void:
+	_before("keeper")
+	var m := _task("keeper") as SliceEscort
+	await _start_at(m.who.position + Vector3(1.4, 0, -3))
+	await _wait(1.0)
+	while not m._going:
+		await _to(m.who.position + Vector3(1.2, 0, 0))
+		if h.position.distance_to(m.who.position) < 2.5:
+			await _press("s_interact", 2)
+	while not m.done and n < 2600:
+		if not await _fights():
+			if is_instance_valid(m.who) and m.who.position.distance_to(h.position) > 3.5:
+				await _to(m.who.position)
+			else:
+				await _frame(Vector3.ZERO)
+	await _wait(3.0)
+
+
+func _lamp() -> void:
+	_before("harvest_lamp")
+	var m := _task("harvest_lamp") as SliceDefend
+	await _start_at(m.ward.position + Vector3(-1, 0, -6))
+	while not m.on() and n < 300:
+		await _to(m.ward.position)
+		if h.position.distance_to(m.ward.position) < 2.4:
+			await _press("s_interact", 2)
+	while not m.done and n < 3200:
+		if not await _fights(16.0):
+			await _to(m.ward.position + Vector3(0, 0, -2.5))
+	print("lamp %d%%, hero %d of %d" % [100 * m.ward.hp / m.ward.max_hp, h.hp, h.max_hp])
+	await _wait(6.0)
+
+
+func _garlands() -> void:
+	var m := _task("bell_run") as SliceMarks
+	await _start_at(m._at(m.d.entry) + Vector3(-1, 0, 0))
+	await _wait(0.4)
+	await _press("s_interact", 2)
+	while m.left > 0.0 and n < 1400:
+		await _to(m._nodes[m._next()].position)
+	await _wait(3.0)

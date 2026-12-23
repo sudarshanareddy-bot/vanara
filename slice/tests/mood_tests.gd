@@ -17,10 +17,10 @@ func run(t: Node, lv: SliceLevel) -> void:
 	t._check(m.sites.size() == 4, "the shaders have room for every camp (%d of 4)" % m.sites.size())
 	for a in lv.wildlife:
 		t._check(m.sick_at(a.home) < 0.5, "%s lives where the land is well (%.0f, %.0f)" % [a.kind, a.home.x, a.home.z])
-	for w in SliceWorld.PONDS:
+	for w in lv.plan.ponds:
 		t._check(m.sick_at(Vector3(w.x, 0, w.y)) < 0.05, "no shadow on the pond")
 	for id in ["a1", "a2"]:
-		var c: Vector3 = lv.CAMPS[id].at
+		var c: Vector3 = SlicePlan.v3(lv.plan.camps[id].at)
 		t._check(m.sick_at(c) > 0.95, "the land is sick in camp " + id)
 	# an animal beside the hunt leaves, and comes back when it is over
 	var deer: SliceWildlife = lv.wildlife.filter(func(a): return a.kind == "chital")[0]
@@ -50,16 +50,16 @@ func run(t: Node, lv: SliceLevel) -> void:
 		if is_instance_valid(x) and x.group == "a1":
 			x.die(Vector3.FORWARD)
 	await t._frames(60 * 14)
-	t._check(m.sick_at(lv.CAMPS.a1.at) < 0.01, "a beaten camp heals")
-	t._check(m.sick_at(lv.CAMPS.a2.at) > 0.95, "the other does not")
-	t._check(lv.wildlife.size() == n + lv.HOMECOMING.a1.size(), "animals come home to it")
+	t._check(m.sick_at(SlicePlan.v3(lv.plan.camps.a1.at)) < 0.01, "a beaten camp heals")
+	t._check(m.sick_at(SlicePlan.v3(lv.plan.camps.a2.at)) > 0.95, "the other does not")
+	t._check(lv.wildlife.size() == n + lv.plan.camps.a1.returns.size(), "animals come home to it")
 	for f in m._fires:
 		if Vector2(f.position.x, f.position.z).distance_to(Vector2(0, 28)) < 14.0:
 			t._check(not f.visible, "the fire there is out")
 	# after a fall nothing is lost
 	lv._respawn()
 	await t._frames(30)
-	t._check(m.sick_at(lv.CAMPS.a1.at) < 0.01, "it stays healed after a fall")
+	t._check(m.sick_at(SlicePlan.v3(lv.plan.camps.a1.at)) < 0.01, "it stays healed after a fall")
 	# the elephant walks and carries its block along
 	var e: SliceWildlife = lv.wildlife.filter(func(a): return a.kind == "elephant")[0]
 	var from := e.position

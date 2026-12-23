@@ -6,13 +6,12 @@ extends RefCounted
 ## chapter's lord that was not finished has not begun.
 ##
 ## Three parts of the save (see save.gd):
-##   run      the journey under way; {} when there is none
+##   run      the journey under way, in one level; {} when there is none
 ##   levels   for each level: how often finished, best time, lamps ever lit
 ##   hero     what stays with Angada for good: gifts won, things seen once
 
-const LEVEL := "prologue"
-const RUN := {"level": LEVEL, "from": "start", "place": "", "at": [], "time": 0.0, "kills": 0, "deaths": 0,
-	"slain": [], "camps": [], "more": false, "lamps": [], "missions": {}, "story": [], "weapon": "gada", "bhakti": 30.0}
+const RUN := {"level": "prologue", "from": "start", "place": "", "at": [], "time": 0.0, "kills": 0, "deaths": 0,
+	"slain": [], "camps": [], "more": false, "waves": [], "lamps": [], "missions": {}, "story": [], "weapon": "gada", "bhakti": 30.0}
 const RECORD := {"done": 0, "best": 0.0, "falls": 0, "lamps": []}
 const HERO := {"gifts": [], "once": []}
 const QUIET := 30.0 ## seconds between saves while nothing special happens
@@ -20,6 +19,7 @@ const QUIET := 30.0 ## seconds between saves while nothing special happens
 var lv: SliceLevel
 var placed := {} ## every rakshasa's post in this journey
 var going := false
+var keeps := true ## false while a level is tried out from the editor: nothing is saved
 var _from := "start"
 var _wanted := false
 var _t := 0.0
@@ -35,12 +35,12 @@ func run() -> Dictionary:
 
 
 func can_continue() -> bool:
-	return run().get("level") == LEVEL and run().get("at") is Array and run().at.size() == 3
+	return SlicePlan.exists(str(run().get("level", ""))) and run().get("at") is Array and run().at.size() == 3
 
 
-func level_record() -> Dictionary:
-	SliceSave.part("levels", {LEVEL: {}})
-	return SliceSave.fit(SliceSave.data.levels[LEVEL], RECORD)
+func level_record(id := lv.plan.id) -> Dictionary:
+	SliceSave.part("levels", {id: {}})
+	return SliceSave.fit(SliceSave.data.levels[id], RECORD)
 
 
 func hero_part() -> Dictionary:
@@ -78,7 +78,7 @@ func begin(place: String) -> void:
 	_from = place
 	_gifts()
 	lv.story.begin()
-	going = true
+	going = keeps
 	want()
 
 
@@ -107,9 +107,10 @@ func go_on() -> void:
 		if r.missions.get(m.id) is Dictionary:
 			m.recall(r.missions[m.id])
 	lv.story.begin(r.story)
-	if r.more:
-		lv.reinforce(false)
-	for g in SliceLevel.CAMPS:
+	for g in lv.plan.camps:
+		if g in r.waves or (r.more and r.waves.is_empty() and lv.plan.camps[g].has("more")): # saves before v0.19 knew one such camp
+			lv.reinforce(g, false)
+	for g in lv.plan.camps:
 		if g in r.camps:
 			lv.camps_broken.append(g)
 	for d in lv.demons.duplicate():
@@ -139,11 +140,11 @@ func _safe(a: Array) -> Vector3:
 		for l in lv.lamps:
 			if l.lit:
 				p = l.at
-	return SliceLevel.START if p == Vector3.INF else lv.world.collide(p, 0.5).p
+	return lv.plan.start if p == Vector3.INF else lv.world.collide(p, 0.5).p
 
 
 func _gifts() -> void:
-	lv.hero.max_salves = 3 + (1 if "watchers_unseen" in hero_part().gifts else 0)
+	lv.hero.max_salves = 3 + mini(hero_part().gifts.filter(func(g): return g.ends_with("_unseen")).size(), 3)
 	lv.hero.salves = lv.hero.max_salves
 	lv.bag.arm()
 
@@ -176,7 +177,7 @@ func save(show := false) -> void:
 			left[d.get_meta("post", "")] = true
 	var r := SliceSave.fit(run(), RUN)
 	var h := lv.hero
-	r.level = LEVEL
+	r.level = lv.plan.id
 	r.from = _from
 	r.place = where()
 	r.at = [lv.checkpoint.x, lv.checkpoint.y, lv.checkpoint.z]
@@ -185,7 +186,8 @@ func save(show := false) -> void:
 	r.deaths = h.deaths
 	r.slain = placed.keys().filter(func(k): return not left.has(k))
 	r.camps = lv.camps_broken.duplicate()
-	r.more = lv._reinforced
+	r.more = not lv._reinforced.is_empty()
+	r.waves = lv._reinforced.duplicate()
 	r.lamps = lv.lamps.filter(func(l): return l.lit).map(func(l): return l.id)
 	r.story = lv.story.said.duplicate()
 	r.missions = {}

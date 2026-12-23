@@ -61,8 +61,8 @@ func _ways() -> void:
 	lv.world.measure_ways()
 	print("measure_ways %.0f ms" % ((Time.get_ticks_usec() - t) / 1000.0))
 	var longest := 0
-	for a in lv.missions[0].d.hides:
-		for b in lv.missions[0].d.hides:
+	for a in (lv.missions[0] as SliceMission).d.hides:
+		for b in (lv.missions[0] as SliceMission).d.hides:
 			t = Time.get_ticks_usec()
 			var w := lv.world.way(Vector3(a[0], 0, a[1]), Vector3(b[0], 0, b[1]))
 			longest = maxi(longest, Time.get_ticks_usec() - t)
@@ -105,7 +105,7 @@ func _spotted() -> void:
 
 func _free() -> void:
 	_alone()
-	var c: Dictionary = lv.missions[0].captives[1]
+	var c: Dictionary = (lv.missions[0] as SliceMission).captives[1]
 	await _low(c.at + Vector3(sin(c.node.rotation.y), 0, cos(c.node.rotation.y)) * 1.3)
 	await _wait(0.4)
 	await _press("s_interact", 30)

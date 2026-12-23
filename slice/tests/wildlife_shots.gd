@@ -32,7 +32,7 @@ func _ready() -> void:
 	h.position = Vector3(5.0, 0, 44.5)
 	await _look(lv, 0.5)
 	await _shot(lv, "wl_4_perched")
-	h.position = SliceLevel.SHRINE + Vector3(-1, 0, -4)
+	h.position = lv.ground(lv.plan.lamp("shrine").at) + Vector3(-1, 0, -4)
 	await _look(lv, 0.9)
 	await _shot(lv, "wl_5_takeoff")
 	await _look(lv, 5.0)

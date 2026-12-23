@@ -64,7 +64,7 @@ func _squat(on: bool) -> void:
 
 
 func _sq(p: Vector3) -> Vector2i:
-	return Vector2i(floori(p.x) - SliceWorld.X0, floori(p.z) - SliceWorld.Z0)
+	return Vector2i(floori(p.x) - lv.world.x0, floori(p.z) - lv.world.z0)
 
 
 func run(from) -> void:
@@ -72,7 +72,7 @@ func run(from) -> void:
 	h = s.h
 	lv = s.lv
 	w = lv.world
-	m = lv.missions[0]
+	m = (lv.missions[0] as SliceMission)
 	grid = w._ways
 	rush = "rush" in OS.get_cmdline_user_args()
 	bold = rush or "bold" in OS.get_cmdline_user_args()
@@ -336,6 +336,6 @@ func _plan(goal: Vector3) -> void:
 					grid.set_point_weight_scale(c, 25.0)
 	path.clear()
 	for id in grid.get_id_path(w._way_sq(h.position), w._way_sq(goal)):
-		path.append(Vector3(SliceWorld.X0 + id.x + 0.5, 0, SliceWorld.Z0 + id.y + 0.5))
+		path.append(Vector3(lv.world.x0 + id.x + 0.5, 0, lv.world.z0 + id.y + 0.5))
 	if path.size() > 1:
 		path.remove_at(0)

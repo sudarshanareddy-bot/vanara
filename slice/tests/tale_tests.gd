@@ -150,7 +150,7 @@ func run(test: Node, level: SliceLevel) -> void:
 	t._check(story.talk.is_empty() and "shrine" in story.said and not main.paused, "Skip leaves the talk, not the game")
 
 	# ---- the captives freed: brother and sister
-	var m: SliceMission = lv.missions[0]
+	var m: SliceMission = (lv.missions[0] as SliceMission)
 	m.recall({"entered": true, "done": true, "free": [0, 1, 2]})
 	await t._frames(3)
 	t._check("eight" in SliceStory.found(), "seeing the watchers earns their leaf")

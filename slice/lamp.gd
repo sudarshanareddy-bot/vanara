@@ -3,12 +3,6 @@ extends Node3D
 ## A diya on a small stone shrine by the trail. Lit, it heals him, fills his
 ## salves, saves the journey, and is where he wakes after a fall.
 
-## [id, name, where it stands, where he wakes]. Never rename an id: saves use it.
-const PROLOGUE := [
-	["edge", "The Edge of the Grove", Vector2(2.9, 10.5), Vector2(1.1, 10.2)],
-	["shrine", "The Old Diya Shrine", Vector2(8, 50), Vector2(8, 53.5)],
-	["smoke", "The Old Stone Gate", Vector2(1.6, 87.4), Vector2(-0.3, 87.2)],
-]
 const REACH := 2.3
 
 var lv: SliceLevel
@@ -20,14 +14,16 @@ var great := false ## the big shrine, which the level builds itself
 var flame: Node3D
 
 
-func setup(level: SliceLevel, line: Array) -> void:
+## line: {id, name, at: where it stands, wake: where he wakes, great}. Never
+## rename an id: saves use it.
+func setup(level: SliceLevel, line: Dictionary) -> void:
 	lv = level
-	id = line[0]
-	title = line[1]
+	id = line.id
+	title = line.name
 	name = "Lamp_" + id
-	great = id == "shrine"
-	position = Vector3(line[2].x, lv.height_at(line[2].x, line[2].y), line[2].y)
-	at = Vector3(line[3].x, lv.height_at(line[3].x, line[3].y), line[3].y)
+	great = line.get("great", false)
+	position = lv.ground(line.at)
+	at = lv.ground(line.wake)
 	if great:
 		flame = lv.shrine_flame
 	else:

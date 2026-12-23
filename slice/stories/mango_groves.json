@@ -1,0 +1,40 @@
+{
+	"about": "The Mango Groves. Dadhimukha is in Valmiki (Sundara Kanda 61 to 63) as keeper of the honey grove; this evening with him is a side story.",
+	"barks": [
+		{
+			"id": "hello",
+			"when": [
+				"start",
+				"!done:baskets"
+			],
+			"who": "dadhimukha",
+			"says": "Vali's boy! My pickers dropped everything and ran. Bring in the baskets before the monkeys do!"
+		},
+		{
+			"id": "oil",
+			"when": [
+				"done:baskets",
+				"!done:thief"
+			],
+			"who": "dadhimukha",
+			"says": "The oil! He has my lamp oil! Run, boy!"
+		},
+		{
+			"id": "come",
+			"when": [
+				"done:thief",
+				"!entered:keeper"
+			],
+			"who": "dadhimukha",
+			"says": "Good legs. Now come here, under the big mango tree."
+		}
+	],
+	"earned": [
+		{
+			"card": "dadhimukha",
+			"when": [
+				"done:keeper"
+			]
+		}
+	]
+}

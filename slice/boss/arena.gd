@@ -153,7 +153,7 @@ func drop() -> void:
 
 
 func up() -> bool:
-	return level.world.ring_r > 0.0
+	return level != null and level.world.ring_r > 0.0
 
 
 func _fade_wall(a: float, b: float, secs: float) -> void:

@@ -1,0 +1,193 @@
+{
+	"about": "A whole level. x and z in metres: +z leads away from the start, to the upper left of the screen; +x to the upper right. How to change or make one: docs/MAKING-LEVELS.md, or use the level editor in the game. Kinds of everything: slice/plan.gd.",
+	"format": 1,
+	"id": "prologue",
+	"name": "The Burned Grove",
+	"kicker": "PROLOGUE",
+	"intro": "Southern forest of Kishkindha. Shuka, Ravana's spy, has led rakshasas into the sacred grove.",
+	"chapter": 0,
+	"source": "Side story",
+	"goal": "Find Vikata, beyond the second camp",
+	"seed": 2026,
+	"land": {"middle": [0, 58], "half": [46, 84]},
+	"start": [0, 0],
+	"trail": [
+		[0, -2, 0, 20, 4], [0, 28, 0, 28, 11.5], [0, 30, 8, 50, 3.8], [8, 50, 8, 50, 7.5], [8, 50, 2, 74, 3.8],
+		[2, 74, 2, 74, 12.5], [2, 80, -4, 100, 3.8], [-4, 108, -4, 108, 15]
+	],
+	"hills": [
+		[20, 13, 8, 5], [22, 11, 4, 3.5], [-21, 19, 7, 4.5], [-23, 17, 3.8, 4], [25, 41, 9, 6], [27, 43, 5, 5], [-23, 57, 10, 6.5],
+		[-25, 59, 6, 4.5], [-26, 60, 3, 4], [25, 79, 8, 5], [-21, 90, 6, 5], [24, 113, 8, 6], [26, 115, 4, 5], [-31, 113, 7, 4.5],
+		[29, -5, 7, 4], [-30, -5, 8, 6]
+	],
+	"ponds": [[-7, 52.5, 5.2, 0.62]],
+	"groves": [
+		{"below": 22, "trees": [["k_mango", 0.5], ["k_arecanut1", 0.15], ["k_peepal", 0.1], ["island_tree", 0.25]]},
+		{"below": 46, "trees": [["k_banyan", 0.3], ["k_banyan_old", 0.15], ["k_mango", 0.2], ["island_tree", 0.2], ["k_arecanut2", 0.15]]},
+		{"below": 64, "trees": [["k_peepal", 0.35], ["k_bamboo", 0.25], ["island_tree", 0.2], ["k_mango", 0.2]]},
+		{"below": 94, "trees": [["k_bamboo", 0.6], ["k_arecanut3", 0.15], ["k_banyan", 0.1], ["island_tree", 0.15]]},
+		{"trees": [["k_banyan_old", 0.4], ["k_banyan", 0.2], ["k_bamboo", 0.2], ["island_tree", 0.2]]}
+	],
+	"trees": [
+		["island_tree", -8.5, 18, 9], ["island_tree", 10.5, 34.5, 9.5], ["k_banyan", -15.5, 34, 13],
+		["island_tree", 15.5, 67, 9.5], ["island_tree", -12, 71, 9], ["island_tree", 12, 87, 10], ["k_mango", 5.6, 8, 8],
+		["k_peepal", 18, 50, 10.5], ["k_mango", -6, 3, 7.5]
+	],
+	"boughs": [["k_peepal", -6.8, 25, 0, 29], ["k_peepal", -1.8, 37.8, 0, 30], ["k_peepal", 0.6, 66.2, 2, 75]],
+	"burning": [[10, 21], [-10, 35], [12, 80], [-9, 70], [-15, 104], [8, 112]],
+	"palms": [[3.6, 12.5], [-4, 19.5], [8.5, 31], [9.5, 70.5], [-7, 77.5], [-12.5, 102.5], [4.5, 115], [-5, 118]],
+	"buildings": [
+		["hall", 25.5, 27, 0.12, 0.9], ["gopuram", 19, 60, -0.95, 0.95], ["gopuram_old", -28, 38.5, 0.8, 0.8],
+		["arch", -1, 90, -0.29, 1.35], ["hut", -11, -4, 1.1, 0.95], ["hut", -13.5, 5.5, 1.9, 0.85], ["hut", 10.5, -6.5, -0.7, 0.9],
+		["nandi", 13.2, 45.6, -0.85, 1], ["elephant_stone", 16, 18.5, 2.2, 1], ["elephant_stone", 6.5, 87.5, -2.5, 0.9],
+		["wall", -15.5, 84.5, 0.35, 0.62], ["wall", 14, 96.5, 1.2, 0.62], ["pillar", -11.5, 66, 0.3, 0.9],
+		["pillar", -14.2, 65.4, 1.8, 0.75], ["pillar", -10.6, 87, 0.9, 0.9], ["pillar", 11, 99.5, 0.2, 0.85],
+		["pillar", -19.5, 34, 0.8, 0.95], ["pillar", -21, 44.5, 2.4, 0.95]
+	],
+	"ruins": [
+		{
+			"at": [-17, 74],
+			"turn": 0.15,
+			"stones": [
+				[0, -0.6, 0.6, 2, 0, -2, 3.1], [0, 3.2, 0.6, 1.8, 0, -2, 4.9], [0.1, 6.2, 0.6, 1.2, 0, -2, 1.9],
+				[-3.4, -5.6, 2.8, 0.55, 0, -2, 3.4], [2.3, 1.4, 0.7, 0.5, 0.5, -1, 0.8]
+			]
+		}
+	],
+	"fallen": [[2.2, 6], [-1.8, 11], [3, 24], [-4, 30], [5, 33]],
+	"stakes": [[3.4, 15], [-3.4, 17], [9, 30], [-12.5, 29.5], [-6.5, 63], [9, 68], [-1.5, 82], [4, 84]],
+	"lamps": [
+		{"id": "edge", "name": "The Edge of the Grove", "at": [2.9, 10.5], "wake": [1.1, 10.2]},
+		{"id": "shrine", "name": "The Old Diya Shrine", "at": [8, 50], "wake": [8, 53.5], "great": true},
+		{"id": "smoke", "name": "The Old Stone Gate", "at": [1.6, 87.4], "wake": [-0.3, 87.2]}
+	],
+	"camps": [
+		{
+			"id": "a1",
+			"at": [0, 28],
+			"burnt": 13,
+			"guards": [
+				{"kind": "grunt", "at": [-4, 30]},
+				{"kind": "scout", "at": [3, 32]},
+				{"kind": "grunt", "at": [-1, 35], "beat": [[-5, 39], [1.5, 36.5]]},
+				{"kind": "scout", "at": [6, 26]},
+				{"kind": "grunt", "at": [-7, 25], "beat": [[-9, 26.5], [-4.6, 23.5]]}
+			],
+			"beaten": "Camp broken. Vikata will have fewer fighters to call",
+			"returns": [
+				{"kind": "chital", "at": [-4, 26]},
+				{"kind": "chital", "at": [-6, 28.5]},
+				{"kind": "chital", "at": [2.5, 31]},
+				{"kind": "peacock", "at": [5, 24.5]},
+				{"kind": "myna", "at": [1, 28], "up": -1},
+				{"kind": "myna", "at": [-2, 30], "up": -1},
+				{"kind": "kite", "at": [0, 28], "up": -1}
+			]
+		},
+		{
+			"id": "a2",
+			"at": [2, 74],
+			"burnt": 13.5,
+			"guards": [
+				{"kind": "grunt", "at": [-4, 74]},
+				{"kind": "archer", "at": [7, 76]},
+				{"kind": "bruiser", "at": [2, 80]},
+				{"kind": "grunt", "at": [0, 69], "beat": [[-2.6, 67], [3.8, 65.4]]},
+				{"kind": "spy", "at": [-5, 80]},
+				{"kind": "spy", "at": [9, 71]}
+			],
+			"beaten": "Camp broken. Vikata will have fewer fighters to call",
+			"more": {
+				"when_left": 3,
+				"says": "More rakshasas claw out of the ash",
+				"guards": [{"kind": "grunt", "at": [-9, 68]}, {"kind": "grunt", "at": [11, 76]}, {"kind": "grunt", "at": [0, 63]}]
+			},
+			"returns": [
+				{"kind": "blackbuck", "at": [5, 72]},
+				{"kind": "blackbuck", "at": [-1, 77]},
+				{"kind": "chital", "at": [7, 78]},
+				{"kind": "macaque", "at": [-3, 71]},
+				{"kind": "myna", "at": [2, 74], "up": -1},
+				{"kind": "myna", "at": [4, 76], "up": -1},
+				{"kind": "kite", "at": [2, 74], "up": -1}
+			]
+		}
+	],
+	"tasks": ["eight_watchers"],
+	"boss": {
+		"file": "vikata",
+		"at": [-4, 108],
+		"burnt": 17,
+		"ring": 14.6,
+		"wake": 12,
+		"lamp": "smoke",
+		"goal": "Bring down Vikata",
+		"calls": "Vikata calls his warband",
+		"calls_none": "Vikata calls, and nobody comes",
+		"returns": [
+			{"kind": "chital", "at": [-2, 104]},
+			{"kind": "chital", "at": [-8, 110]},
+			{"kind": "peacock", "at": [2, 111]},
+			{"kind": "myna", "at": [-4, 108], "up": -1},
+			{"kind": "myna", "at": [-2, 106], "up": -1},
+			{"kind": "kite", "at": [-4, 108], "up": -1}
+		]
+	},
+	"ending": {
+		"title": "VIKATA FALLS",
+		"text": "The grove is quiet. In the ashes Angada finds Shuka's seal. The spy has fled south, toward Lanka.",
+		"page": "The grove is free",
+		"kicker": "End of the prologue",
+		"says": "Vikata has fallen. In the ashes Angada finds Shuka's seal. The spy has fled south, toward Lanka."
+	},
+	"animals": [
+		{"kind": "dhole", "at": [3.6, 7.5]},
+		{"kind": "dhole", "at": [2.6, 10.5]},
+		{"kind": "dhole", "at": [11.5, 53.5]},
+		{"kind": "dhole", "at": [12, 56.5]},
+		{"kind": "kite", "at": [0.5, 8.5], "up": -1},
+		{"kind": "kite", "at": [8, 50], "up": 3.35},
+		{"kind": "kite", "at": [-24, 59], "up": -1},
+		{"kind": "peacock", "at": [-4.6, 9.5]},
+		{"kind": "peacock", "at": [15, 33]},
+		{"kind": "macaque", "at": [-7, 1.5]},
+		{"kind": "macaque", "at": [-8.5, 3]},
+		{"kind": "macaque", "at": [14.5, 47]},
+		{"kind": "chital", "at": [-13, 45]},
+		{"kind": "chital", "at": [-14.2, 49.5]},
+		{"kind": "chital", "at": [-8.5, 45.6]},
+		{"kind": "blackbuck", "at": [16, 41.5]},
+		{"kind": "blackbuck", "at": [24, 91]},
+		{"kind": "chital", "at": [14, 88]},
+		{"kind": "elephant", "at": [-10, 43], "round": [[-10, 43], [-2, 43], [-0.5, 56]]},
+		{"kind": "elephant", "at": [31, 55], "round": [[31, 55], [29, 44], [33, 66]]},
+		{"kind": "macaque", "at": [-6, 9.5], "up": 1},
+		{"kind": "macaque", "at": [-1, 47.5], "up": 1},
+		{"kind": "macaque", "at": [13, 52], "up": 1},
+		{"kind": "macaque", "at": [17, 50], "up": 1},
+		{"kind": "macaque", "at": [20, 25], "up": 1},
+		{"kind": "macaque", "at": [24, 29], "up": 1},
+		{"kind": "macaque", "at": [-18, 41], "up": 1},
+		{"kind": "macaque", "at": [-22, 34], "up": 1},
+		{"kind": "myna", "at": [-2.4, 7.4]},
+		{"kind": "myna", "at": [-2.2, 7.6]},
+		{"kind": "myna", "at": [-2.8, 7]},
+		{"kind": "myna", "at": [-2, 6.8]},
+		{"kind": "myna", "at": [-2.6, 8]},
+		{"kind": "myna", "at": [4.5, 47]},
+		{"kind": "myna", "at": [4.7, 47.4]},
+		{"kind": "myna", "at": [4.1, 47.6]},
+		{"kind": "myna", "at": [5, 46.6]},
+		{"kind": "myna", "at": [-6, 6], "up": -1},
+		{"kind": "myna", "at": [-5, 7], "up": -1},
+		{"kind": "myna", "at": [3, 47], "up": -1},
+		{"kind": "myna", "at": [24, 90], "up": -1}
+	],
+	"story": "prologue",
+	"places": [
+		{"id": "start", "name": "From the beginning", "what": "The edge of the grove, and the first rakshasa camp"},
+		{"id": "watchers", "name": "The Eight Watchers", "what": "A quiet mission: free three captive scouts unseen", "task": "watchers"},
+		{"id": "shrine", "name": "The Old Diya Shrine", "what": "Halfway: the lamp is lit, the second camp is ahead", "lamp": "shrine"},
+		{"id": "vikata", "name": "The Old Stone Gate", "what": "Beyond it Vikata, the Smoke Captain, waits", "lamp": "smoke", "bhakti": true}
+	]
+}

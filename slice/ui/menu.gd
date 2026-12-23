@@ -4,12 +4,6 @@ extends CanvasLayer
 ## the page after the last fight. main (slice_main.gd) keeps the settings and
 ## starts or stops the game; this only shows pages and asks it to.
 
-const PLACES := [ ## where one can start in the level that exists: [where, name, what, its lamp]
-	["start", "From the beginning", "The edge of the grove, and the first rakshasa camp", ""],
-	["watchers", "The Eight Watchers", "A quiet mission: free three captive scouts unseen", ""],
-	["shrine", "The Old Diya Shrine", "Halfway: the lamp is lit, the second camp is ahead", "shrine"],
-	["vikata", "The Old Stone Gate", "Beyond it Vikata, the Smoke Captain, waits", "smoke"],
-]
 const CHAPTERS := [
 	["Prologue", "The Burned Grove", "Shuka, Ravana's spy, has led rakshasas into the sacred grove. Angada, son of Vali, goes to meet them.", 0],
 	["Chapter 1", "Kishkindha: The Training", "Learn from the elders. Rama and Lakshmana arrive, Sugriva becomes king, and the search for Sita is sworn.", 16],
@@ -259,6 +253,7 @@ func title() -> void:
 		["Leaves of lore", leaves.bind(title)],
 		["Moves", moves.bind(title)],
 		["Settings", settings.bind(title)],
+		["Level editor", levels.bind(title)],
 		["Credits", credits.bind(title)],
 		["Quit", func(): get_tree().quit()],
 	], Vector2(100, (330 if not on else 318) * k), 380.0)
@@ -269,6 +264,12 @@ func title() -> void:
 	SliceUi.pin(v, Control.PRESET_BOTTOM_RIGHT, Vector2(-460, -52), Vector2(430, 30))
 	v.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_go()
+
+
+## While another level is being built.
+func wait_for(name_: String) -> void:
+	_open("wait", Callable(), 1.0)
+	_heading(name_, "One moment")
 
 
 # ------------------------------------------------------------------ the journey: chapters and places
@@ -304,23 +305,32 @@ func _chapter(box: VBoxContainer, i: int) -> void:
 	pad_box.add_theme_constant_override("margin_bottom", 12)
 	_writing(pad_box, c[2], 24)
 	box.add_child(pad_box)
-	if i == 0:
-		var rec: Dictionary = main.level.progress.level_record()
-		if rec.done > 0:
-			var best := "   ·   best time %s" % clock(rec.best) if rec.best > 0.0 else ""
-			box.add_child(SliceRow.make("note", "Finished %s%s" % ["once" if rec.done == 1 else "%d times" % rec.done, best]))
-		var on: bool = main.level.progress.can_continue()
-		if on:
-			var go := SliceRow.make("go", "Continue your journey", null, [], _stands().replace("\n", "   ·   "))
-			go.on_press = main.begin_from.bind("continue")
-			box.add_child(go)
-		for p in PLACES:
-			var lit: bool = p[3] in main.level.progress.level_record().lamps
-			var r := SliceRow.make("go", p[1], null, [], p[2] if not lit else p[2] + "   ·   you have lit this lamp")
-			r.on_press = anew.bind(p[0]) if on else main.begin_from.bind(p[0])
-			box.add_child(r)
-	else:
-		box.add_child(SliceRow.make("note", "%d levels are planned. None is built yet." % c[3]))
+	var mine := SlicePlan.list().map(func(id): return SlicePlan.open(id)).filter(func(p): return not p.mine and p.d.chapter == i)
+	for p: SlicePlan in mine:
+		_level(box, p, mine.size() > 1 or i > 0)
+	if i > 0:
+		box.add_child(SliceRow.make("note", "%d levels are planned. %s built yet." % [c[3], "None is" if mine.is_empty() else "%d %s" % [mine.size(), "is" if mine.size() == 1 else "are"]]))
+
+
+## A level and the places one can begin it from.
+func _level(box: VBoxContainer, p: SlicePlan, named: bool) -> void:
+	var pr: SliceProgress = main.level.progress
+	if named:
+		box.add_child(SliceRow.make("head", p.title))
+	var rec := pr.level_record(p.id)
+	if rec.done > 0:
+		var best := "   ·   best time %s" % clock(rec.best) if rec.best > 0.0 else ""
+		box.add_child(SliceRow.make("note", "Finished %s%s" % ["once" if rec.done == 1 else "%d times" % rec.done, best]))
+	var on := pr.can_continue()
+	if on and pr.run().level == p.id:
+		var go := SliceRow.make("go", "Continue your journey", null, [], _stands().replace("\n", "   ·   "))
+		go.on_press = main.begin_from.bind("continue")
+		box.add_child(go)
+	for q in p.places():
+		var lit: bool = q.get("lamp", "") in rec.lamps
+		var r := SliceRow.make("go", q.name, null, [], q.what if not lit else q.what + "   ·   you have lit this lamp")
+		r.on_press = anew.bind(q.id, p.id) if on else main.begin_from.bind(q.id, p.id)
+		box.add_child(r)
 
 
 ## "The Old Diya Shrine" and how far he has come.
@@ -334,10 +344,10 @@ static func clock(secs: float) -> String:
 
 
 ## One journey is kept at a time: ask before another takes its place.
-func anew(place: String) -> void:
+func anew(place: String, level := "") -> void:
 	var back := title if page == "title" else journey
 	if not main.level.progress.can_continue():
-		return main.begin_from(place)
+		return main.begin_from(place, level)
 	_open("anew", back, 0.35)
 	_heading("Begin a new journey?", "", 96)
 	var box := _sheet(100.0, 190.0, 620.0, 300.0)
@@ -345,7 +355,7 @@ func anew(place: String) -> void:
 	_writing(box, "It takes the place of the one you are on:", 24)
 	_writing(box, _stands(), 25, SliceUi.RED)
 	_writing(box, "Your satchel, the gifts you have won and the places you have reached, stay yours.", 24)
-	_column([["Keep my journey", back], ["Begin the new one", main.begin_from.bind(place)]], Vector2(100, 480), 400.0)
+	_column([["Keep my journey", back], ["Begin the new one", main.begin_from.bind(place, level)]], Vector2(100, 480), 400.0)
 	_go()
 
 
@@ -598,10 +608,11 @@ func pause() -> void:
 # ------------------------------------------------------------------ the last page
 func finished(stats: Dictionary) -> void:
 	_open("finished", main.leave, 0.35)
-	_heading("The grove is free", "End of the prologue")
+	var bye: Dictionary = main.level.plan.farewell()
+	_heading(bye.page, bye.kicker)
 	var box := _sheet(560.0, 150.0, 110.0, 200.0)
 	box.add_theme_constant_override("separation", 10)
-	_writing(box, "Vikata has fallen. In the ashes Angada finds Shuka's seal. The spy has fled south, toward Lanka.", 26)
+	_writing(box, bye.says, 26)
 	for r in [["Time", clock(stats.time)], ["Rakshasas brought down", str(stats.kills)], ["Times he fell", str(stats.deaths)]]:
 		var row := Control.new()
 		row.custom_minimum_size.y = 46
@@ -616,3 +627,8 @@ func finished(stats: Dictionary) -> void:
 	get_tree().create_timer(0.9).timeout.connect(func():
 		if is_instance_valid(first) and page == "finished":
 			first.grab_focus())
+
+
+# ------------------------------------------------------------------ the level editor's list
+func levels(back: Callable) -> void:
+	pass

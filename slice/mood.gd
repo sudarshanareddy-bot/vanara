@@ -48,15 +48,15 @@ static func declare() -> void:
 func setup(level: SliceLevel) -> void:
 	lv = level
 	_sun = lv.get_node("Sun")
-	var i := 0
-	for g in SliceLevel.CAMPS:
-		var c: Vector3 = SliceLevel.CORRUPT[i]
-		sites.append({"id": g, "at": Vector2(c.x, c.y), "reach": c.z * REACH, "front": -9.0, "beaten": false})
-		i += 1
+	for g in lv.plan.camps:
+		var c: Dictionary = lv.plan.camps[g]
+		if c.burnt > 0:
+			sites.append({"id": g, "at": Vector2(c.at[0], c.at[1]), "reach": c.burnt * REACH, "front": -9.0, "beaten": false})
 	for m in lv.missions:
-		sites.append({"id": m.id, "at": Vector2(m.d.area[0], m.d.area[1]), "reach": m.d.area[2] + 5.0, "front": -9.0, "beaten": false})
-	var b: Vector3 = SliceLevel.CORRUPT[2]
-	sites.append({"id": "boss", "at": Vector2(b.x, b.y), "reach": b.z * REACH, "front": -9.0, "beaten": false})
+		if not m.d.guards.is_empty():
+			sites.append({"id": m.id, "at": Vector2(m.d.area[0], m.d.area[1]), "reach": m.d.area[2] + 5.0, "front": -9.0, "beaten": false})
+	if not lv.plan.boss.is_empty():
+		sites.append({"id": "boss", "at": Vector2(lv.plan.boss_at.x, lv.plan.boss_at.z), "reach": lv.plan.boss.burnt * REACH, "front": -9.0, "beaten": false})
 	for f in get_tree().get_nodes_in_group("camp_fire"):
 		_fires.append(f)
 	for v in get_tree().get_nodes_in_group("camp_smoke"):
@@ -196,6 +196,10 @@ func show_air(k: float, glad := 0.0) -> void:
 
 
 func _send() -> void:
+	if sites.size() > 4: # the shaders know four: those nearest to him
+		var h := lv.hero.global_position if lv.hero else lv.plan.start
+		var p := Vector2(h.x, h.z)
+		sites.sort_custom(func(a, b): return a.at.distance_to(p) - a.reach < b.at.distance_to(p) - b.reach)
 	for i in 4:
 		var v := Vector4(0, 0, 0, -9)
 		if i < sites.size():

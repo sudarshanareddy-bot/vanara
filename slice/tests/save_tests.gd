@@ -203,7 +203,7 @@ func across(tests: Node, level: SliceLevel, step: String) -> void:
 	main = t.main
 	lv = level
 	h = lv.hero
-	var m := lv.missions[0]
+	var m := (lv.missions[0] as SliceMission)
 	match step:
 		"save1": # plays, then is killed without any goodbye
 			main._begin("start")
@@ -234,7 +234,7 @@ func across(tests: Node, level: SliceLevel, step: String) -> void:
 			t._check(h.position.distance_to(m.captives[1].at) < 6.0, "he wakes near the scout he freed")
 			t._check(h.weapon == "spear" and absf(h.bhakti - 81.0) < 12.0, "same weapon, same Bhakti (%s, %.0f)" % [h.weapon, h.bhakti])
 			t._check(lv.camps_broken == ["a1"] and lv._group_left("a1") == 0, "the broken camp stays broken")
-			t._check(lv._group_left("a2") == SliceLevel.CAMPS.a2.grunts.size() + SliceLevel.CAMPS.a2.spies.size() - 2, "the slain stay slain (%d left)" % lv._group_left("a2"))
+			t._check(lv._group_left("a2") == lv.plan.camps.a2.guards.size() - 2, "the slain stay slain (%d left)" % lv._group_left("a2"))
 			t._check(m.drum_cut and m.captives[1].free and m.left_to_free() == 2 and not m.done, "the mission goes on where it was")
 			t._check(lv.elapsed >= 300.0 and lv.elapsed < 320.0 and h.kills == 7, "time and count go on (%.0f s, %d)" % [lv.elapsed, h.kills])
 			t._check(lv.lamps[0].lit and not lv.lamps[1].lit, "the lit lamp burns, the others wait")

@@ -152,7 +152,7 @@ func _rocks() -> void:
 func _cliffs() -> void:
 	var bad := 0
 	var n := 0
-	for mesa in SliceWorld.MESAS:
+	for mesa in w.plan.d.hills:
 		for k in 8:
 			var d := Vector3(cos(k * TAU / 8), 0, sin(k * TAU / 8))
 			var c := Vector3(mesa[0], 0, mesa[1])

@@ -118,7 +118,7 @@ func _wheel() -> void:
 
 ## Every sign at once: the boss bar, words spoken, a story card, a toast, a hint.
 func _signs() -> void:
-	await _spot(SliceLevel.SHRINE + Vector3(-2, 0, -2))
+	await _spot(lv.ground(lv.plan.lamp("shrine").at) + Vector3(-2, 0, -2))
 	var hud: SliceHud = get_parent().hud
 	h.hp = 26.0
 	h.bhakti = 75.0
@@ -163,7 +163,7 @@ func _fight() -> void:
 
 
 func _shrine() -> void:
-	await _spot(SliceLevel.SHRINE + Vector3(-2, 0, -2))
+	await _spot(lv.ground(lv.plan.lamp("shrine").at) + Vector3(-2, 0, -2))
 	await _wait(0.6)
 	await _snap("shrine")
 
