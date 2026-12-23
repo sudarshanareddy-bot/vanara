@@ -11,7 +11,7 @@ extends RefCounted
 ##   hero     what stays with Angada for good: gifts won, things seen once
 
 const RUN := {"level": "prologue", "from": "start", "place": "", "at": [], "time": 0.0, "kills": 0, "deaths": 0,
-	"slain": [], "camps": [], "more": false, "waves": [], "lamps": [], "missions": {}, "story": [], "weapon": "gada", "bhakti": 30.0}
+	"slain": [], "camps": [], "more": false, "waves": [], "lamps": [], "missions": {}, "traps": [], "story": [], "weapon": "gada", "bhakti": 30.0}
 const RECORD := {"done": 0, "best": 0.0, "falls": 0, "lamps": []}
 const HERO := {"gifts": [], "once": []}
 const QUIET := 30.0 ## seconds between saves while nothing special happens
@@ -106,6 +106,7 @@ func go_on() -> void:
 	for m in lv.missions:
 		if r.missions.get(m.id) is Dictionary:
 			m.recall(r.missions[m.id])
+	lv.traps.recall(r.traps)
 	lv.story.begin(r.story)
 	for g in lv.plan.camps:
 		if g in r.waves or (r.more and r.waves.is_empty() and lv.plan.camps[g].has("more")): # saves before v0.19 knew one such camp
@@ -193,6 +194,7 @@ func save(show := false) -> void:
 	r.missions = {}
 	for m in lv.missions:
 		r.missions[m.id] = m.memory()
+	r.traps = lv.traps.memory()
 	r.weapon = h.weapon if h.weapon in SliceMoves.ORDER else "gada"
 	r.bhakti = h.bhakti
 	var rec := level_record()

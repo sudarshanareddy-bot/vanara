@@ -26,6 +26,10 @@ var audio: SliceAudio
 var cam: Camera3D
 var demons: Array = []
 var bag: SliceBag ## what he carries and has made (craft/)
+var loose: SliceLoose ## what lies about to be lifted and thrown
+var traps: SliceTraps
+var tip_before := "" ## a hint somebody else gave last frame
+var trap_tip := ""
 var grove: SliceGrove ## the trees that give it
 var wildlife: Array = []
 var bolts: Array = []
@@ -131,8 +135,15 @@ func _ready() -> void:
 	story.setup(self, plan.d.story)
 	for m in missions:
 		m.build()
+	traps = SliceTraps.new()
+	add_child(traps)
+	traps.setup(self)
+	loose = SliceLoose.new()
+	add_child(loose)
+	loose.setup(self)
 	world.measure_sight()
 	world.measure_ways()
+	traps.settle()
 	view = SliceStealthView.new()
 	add_child(view)
 	view.setup(self)
@@ -1396,6 +1407,8 @@ func start_play(place := "start") -> void:
 	mode = "play"
 	progress.clear()
 	grove.clear()
+	loose.clear()
+	traps.clear()
 	cam.fov = 40.0
 	hero.input_enabled = true
 	hero.visible = true
@@ -1450,6 +1463,12 @@ func back_to_light() -> void:
 	snap_camera()
 
 
+## Does the use button already mean something else here? Whatever wrote a hint
+## that is neither his own nor a trap's comes first.
+func busy_hands(p: Vector3) -> bool:
+	return tip_before != "" or grove._other_use(p) or lamps.any(func(l): return l.reach(p))
+
+
 func _process(dt: float) -> void:
 	if mode == "title":
 		_title_scene(dt)
@@ -1466,6 +1485,8 @@ func _process(dt: float) -> void:
 	_tick_bolts(dt)
 	_tick_shots(dt)
 	_tick_palms(dt)
+	loose.tick(dt)
+	traps.tick(dt)
 	grove.tick(dt)
 	bag.tick(dt)
 	_tick_orbs(dt)
@@ -1839,6 +1860,8 @@ var falls := 0
 func _respawn() -> void:
 	falls += 1
 	hero.revive(checkpoint)
+	loose.clear()
+	traps.clear()
 	trail.clear()
 	for d in demons:
 		if is_instance_valid(d) and not d.dead and d.group != "boss":
@@ -1902,6 +1925,7 @@ func hero_strike(h: SliceHero, c: Dictionary) -> void:
 		any = true
 		killed = killed or d.dead
 	grove.struck(h, c, any)
+	traps.struck(h, c)
 	if any:
 		noise(h.global_position, SliceSenses.FIGHT)
 		hitstop(0.13 if killed or hard else 0.07)
@@ -1992,6 +2016,7 @@ func finish_blow(h: SliceHero, d: SliceDemon, last: bool) -> void:
 func silent_kill(h: SliceHero, d: SliceDemon, how := "limp") -> void:
 	d.hp = 0.0
 	d.die(Vector3.ZERO, how)
+	loose.body(d)
 	h.bhakti = minf(h.max_bhakti, h.bhakti + 15.0)
 	audio.play_at("hit1", d.global_position, -10.0, 1.5)
 	kick(0.08)
@@ -2237,7 +2262,7 @@ func _tick_shots(dt: float) -> void:
 				_shot_lands(s, struck, p)
 				break
 			grove.shot(p)
-			if s.life <= 0.0 or world.solid(p) or p.y < SliceWorld.WATER:
+			if traps.hit_by(p, 0.12, "sling" if s.c.shot in ["stone", "rock"] else s.c.shot) or s.life <= 0.0 or world.solid(p) or p.y < SliceWorld.WATER:
 				SliceFx.burst(self, p, "dust", Vector3.UP, 0.35)
 				audio.play_at("step", p, -4.0, 1.6)
 				noise(p, SliceSenses.STONE)

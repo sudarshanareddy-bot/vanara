@@ -40,6 +40,8 @@ var arrows := SliceMoves.QUIVER
 var arrow_back := 0.0
 var flourish := 0.0 ## he lifts what he has just made
 var focus := 0.0 ## how long he has just dodged at the last moment
+var caught = null ## the snare he hangs in (traps/snare.gd)
+var poison := 0.0 ## health a poisoned dart still takes
 var _shown := Vector3.INF ## where he was last drawn
 var _charged_fx := false
 var dodge_t := 0.0
@@ -287,6 +289,20 @@ func tick(dt: float) -> void:
 	power_cd = maxf(0.0, power_cd - dt)
 	land_lock = maxf(0.0, land_lock - dt)
 	call_cd = maxf(0.0, call_cd - dt)
+	if poison > 0.0:
+		var sip := minf(poison, 3.0 * dt)
+		poison -= sip
+		hp = maxf(minf(hp, 1.0), hp - sip) # it weakens, but never kills
+	level.tip_before = "" if level.tip in [_said, level.trap_tip] else level.tip
+	if caught != null:
+		level.tip = ""
+		play_clip("Freefall", 0.2, 1.4)
+		tick_common(dt)
+		_shown = position
+		vel = Vector3.ZERO
+		_tick_tail(dt)
+		arsenal.tick(dt)
+		return
 	_sneak(dt)
 	var screen := _stick()
 	# camera looks along +X+Z diagonal (yaw 45 degrees)
@@ -324,10 +340,16 @@ func tick(dt: float) -> void:
 		if input_enabled and Input.is_action_just_pressed("s_dodge"):
 			dodge(move if move.length() > 0.1 else forward())
 		move = Vector3.ZERO
+	elif level.traps.setting():
+		if input_enabled and Input.is_action_just_pressed("s_dodge"):
+			level.traps.stop()
+			dodge(move if move.length() > 0.1 else forward())
+		move = Vector3.ZERO
 	elif input_enabled:
 		_near_things()
+		_said = level.tip
 		_buttons(move)
-	var want := move * SPEED * (SliceMoves.KIT[weapon].speed as float) * (SNEAK if crouching else 1.0) * (1.18 if level.bag.swift > 0.0 else 1.0)
+	var want: Vector3 = move * SPEED * (SliceMoves.KIT[weapon].speed as float) * (SNEAK if crouching else 1.0) * (1.18 if level.bag.swift > 0.0 else 1.0) * level.loose.pace()
 	if dodge_t > 0.0:
 		dodge_t -= dt
 		want = dodge_dir * (14.0 * maxf(dodge_t, 0.0) / 0.45 + 5.0)
@@ -352,6 +374,8 @@ func tick(dt: float) -> void:
 
 
 func _buttons(move: Vector3) -> void:
+	if level.loose.buttons(self, move):
+		return
 	if Input.is_action_just_pressed("s_jump"):
 		jump(move)
 	if Input.is_action_just_pressed("s_interact") and _act():
@@ -379,6 +403,9 @@ func _buttons(move: Vector3) -> void:
 		bhakti_wave()
 	if Input.is_action_just_pressed("s_dodge"):
 		dodge(move if move.length() > 0.1 else forward())
+
+
+var _said := "" ## the hint he gave himself last
 
 
 func jump(move: Vector3) -> void:
@@ -472,7 +499,7 @@ func _show(what: String, v: float) -> void:
 
 func _animate(move: Vector3, dt: float) -> void:
 	var climb := mover.on_climb() or mover.state in ["hoist", "swim"] or mover.state == "hang" and not (weapon in SliceMoves.SHOOTS and attacking())
-	_hands_free(climb)
+	_hands_free(climb or level.loose.held != null or level.traps.setting())
 	if mover.plunging:
 		# hangs with the gada raised, and brings it down as he lands
 		if action == "Overhead_Slam" and anim.current_animation_position > 0.55:
@@ -495,7 +522,9 @@ func _animate(move: Vector3, dt: float) -> void:
 					play_clip("Crouch_Fwd", 0.2, 1.7 * move.length())
 					return
 				var pace: float = SPEED / 3.6 * move.length() * SliceMoves.KIT[weapon].speed
-				if weapon in ["spear", "tree", "hammer"]:
+				if level.loose.held:
+					play_clip("run", 0.15, pace * maxf(level.loose.pace(), 0.35))
+				elif weapon in ["spear", "tree", "hammer"]:
 					play_clip("Polearm_Run", 0.15, pace * 0.9)
 				else:
 					play_clip("run", 0.15, pace)
@@ -506,7 +535,7 @@ func _animate(move: Vector3, dt: float) -> void:
 					if move.length() > 0.6:
 						level.noise(global_position, SliceSenses.STEP)
 			else:
-				play_clip("Crouch_Idle" if crouching or mover.floor_kind in ["limb", "perch"] else ("Polearm_Idle" if weapon in ["spear", "tree", "hammer"] else "idle"), 0.2)
+				play_clip("Crouch_Idle" if crouching or mover.floor_kind in ["limb", "perch"] else ("Polearm_Idle" if weapon in ["spear", "tree", "hammer"] and level.loose.held == null else "idle"), 0.2)
 		"air":
 			if move.length() > 0.1:
 				turn_towards(move, dt, 9.0)
@@ -593,6 +622,8 @@ func _tick_tail(dt: float) -> void:
 
 ## Light or heavy. In the air it is a dive; hanging or perched, the sling still works.
 func start_attack(heavy := false) -> void:
+	if level.loose.held:
+		return
 	if dead or land_lock > 0.0 or not finishing.is_empty():
 		return
 	var shoots := weapon in SliceMoves.SHOOTS
@@ -931,6 +962,9 @@ func drop_palm(next := "gada") -> void:
 func _near_things() -> void:
 	if attacking():
 		return
+	if level.loose.held:
+		level.tip = "[s_attack]  Throw      [s_interact]  Set it down"
+		return
 	var prey: SliceDemon = _stunned()
 	if prey:
 		level.tip = "[s_interact]  Finish him"
@@ -938,6 +972,8 @@ func _near_things() -> void:
 		level.tip = "[s_interact]  Silent takedown"
 	elif hidden() and level.someone_to_call():
 		level.tip = "[s_call]  Call like a koel to draw one closer"
+	elif level.loose.near(self):
+		level.tip = level.loose.say(level.loose.near(self))
 	elif mover.grounded() and weapon != "tree" and not level.palm_near(position).is_empty():
 		level.tip = "[s_interact]  Tear out the palm"
 	elif mover.state == "hang":
@@ -961,6 +997,12 @@ func _act() -> bool:
 	var quiet := _silent_prey()
 	if not quiet.is_empty():
 		_begin_takedown(quiet)
+		return true
+	if level.traps.near():
+		return true
+	var thing: SliceLoose.Thing = level.loose.near(self)
+	if thing:
+		level.loose.lift(self, thing)
 		return true
 	if mover.grounded() and weapon != "tree":
 		var p: Dictionary = level.palm_near(position)
@@ -1349,6 +1391,7 @@ func use_salve() -> bool:
 	if dead or salves <= 0 or hp >= max_hp:
 		return false
 	salves -= 1
+	poison = 0.0
 	heal_left += 55.0
 	SliceFx.burst(level, global_position + Vector3(0, 1, 0), "gold", Vector3.UP, 0.4)
 	level.audio.play("bell", -14.0)
@@ -1362,6 +1405,8 @@ func take_hit(dmg: float, from: Vector3) -> bool:
 		return false
 	hp -= dmg
 	level.grove.stop(self)
+	level.traps.stop()
+	level.loose.drop()
 	if flourish > 0.0:
 		flourish = 0.0
 		anim.speed_scale = 1.0
@@ -1385,6 +1430,8 @@ func take_hit(dmg: float, from: Vector3) -> bool:
 		uproot = {}
 		gather = {}
 		takedown = {}
+		caught = null
+		poison = 0.0
 		mover.let_go()
 		mover.plunging = false
 		deaths += 1
@@ -1393,8 +1440,41 @@ func take_hit(dmg: float, from: Vector3) -> bool:
 	return true
 
 
+## The net has him: he hangs in it until he is through (traps/snare.gd).
+func net_him(trap) -> void:
+	_end_attack()
+	uproot = {}
+	level.grove.stop(self)
+	level.traps.stop()
+	crouch(false)
+	dodge_t = 0.0
+	land_lock = 0.0
+	stop_action()
+	_hands_free(true)
+	caught = trap
+
+
+func out_of_net(at: Vector3) -> void:
+	caught = null
+	mover.place(at)
+	position = mover.pos
+	land_lock = 0.3
+	invuln = maxf(invuln, 1.0)
+	stop_action()
+	play_action("NinjaJump_Land", 1.2, 0.05)
+
+
+## A poisoned dart: slow, but a salve or the balm ends it.
+func sting(much: float) -> void:
+	if poison <= 0.0:
+		level.hud.toast("Poison! Banyan balm or a salve stops it  [s_heal]")
+	poison = minf(poison + much, 30.0)
+
+
 func revive(at: Vector3) -> void:
 	dead = false
+	poison = 0.0
+	caught = null
 	crouching = false
 	hp = max_hp
 	heal_left = 0.0

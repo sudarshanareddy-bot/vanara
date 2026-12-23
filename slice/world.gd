@@ -110,6 +110,9 @@ func _init(of: SlicePlan) -> void:
 		_level_off(f)
 	for p in plan.ponds:
 		_dig(p)
+	for t in plan.d.traps:
+		if t.get("kind", "") == "pit":
+			_sink(t.at)
 
 
 ## Distance past the edge of the land: negative inside, positive over the river.
@@ -175,6 +178,54 @@ func _level_off(f: Array) -> void:
 			var d := q.max(Vector2.ZERO).length()
 			var k := j * (wide + 1) + i
 			heights[k] = lerpf(y, heights[k], smoothstep(0.0, 3.0, d))
+
+
+# ---- pits (slice/traps/pit.gd): a hole four squares wide, two at the bottom
+const HOLE := 2.4
+var holes: Array[Vector3] = [] ## x, z and rim height of those that lie open
+var lids: Array[Vector3] = [] ## x, z, radius of covers thrown over a pit
+var flung := false ## he who is asked about flies: no slope stops him
+var shy := false ## he who is asked about knows where the pits are
+
+
+## The land is kept in whole metres, so a pit stands between them.
+static func hole_at(p: Array) -> Vector2:
+	return Vector2(floorf(p[0]) + 0.5, floorf(p[1]) + 0.5)
+
+
+func _sink(p: Array) -> void:
+	var c := hole_at(p)
+	var y := height(c.x, c.y)
+	for j in range(-1, 3):
+		for i in range(-1, 3):
+			var k := (int(floorf(c.y)) + j - z0) * (wide + 1) + int(floorf(c.x)) + i - x0
+			heights[k] = y - (HOLE if i in [0, 1] and j in [0, 1] else 0.0)
+
+
+## Open or covered: on their beats rakshasas walk round it. Running, they do
+## not see a cover (open_way).
+func open_hole(at: Vector3, open: bool) -> void:
+	holes = holes.filter(func(q): return Vector2(q.x - at.x, q.y - at.z).length() > 0.1)
+	if open:
+		holes.append(Vector3(at.x, at.z, at.y))
+	if _ways == null:
+		return
+	for j in range(-2, 3):
+		for i in range(-2, 3):
+			var q := Vector2i(floori(at.x) + i - x0, floori(at.z) + j - z0)
+			_ways.set_point_solid(q)
+
+
+## Over the edge of an open pit?
+func in_hole(x: float, z: float) -> bool:
+	for q in holes:
+		if absf(q.x - x) < 1.5 and absf(q.y - z) < 1.5 and height(x, z) < q.z - 0.2:
+			return true
+	return false
+
+
+func _on_lid(p: Vector3) -> bool:
+	return lids.any(func(q): return Vector2(q.x - p.x, q.y - p.z).length() < q.z)
 
 
 # ------------------------------------------------------------------ ground
@@ -578,6 +629,8 @@ func walk(from: Vector3, to: Vector3, radius: float, inside := false) -> Diction
 		# look far enough ahead that nobody stops with a foot in the cliff
 		var ahead := from + step.normalized() * maxf(step.length(), radius)
 		var g := grad(ahead.x, ahead.z)
+		if flung or not shy and not lids.is_empty() and _on_lid(ahead):
+			g = Vector2.ZERO
 		if g.length() > STEEP and absf(g.dot(Vector2(step.x, step.z).normalized())) > 0.3:
 			var side := Vector2(-g.y, g.x).normalized()
 			var along := side * side.dot(Vector2(step.x, step.z))
@@ -767,7 +820,7 @@ func open_way(a: Vector3, b: Vector3) -> bool:
 	for i in range(1, n):
 		var p := a.lerp(b, float(i) / n)
 		var c := Vector2i(floori(p.x) - x0, floori(p.z) - z0)
-		if not _ways.is_in_boundsv(c) or _ways.is_point_solid(c):
+		if not _ways.is_in_boundsv(c) or _ways.is_point_solid(c) and (shy or lids.is_empty() or not _on_lid(p)):
 			return false
 	return true
 

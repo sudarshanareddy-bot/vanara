@@ -13,6 +13,7 @@ var front: Control ## prompt and Vikata's bar, over the signs
 var coach: SliceCoach
 var wheel: SliceWheel
 var cures: SliceCureWheel
+var trap_wheel: SliceTrapWheel
 var story_box: VBoxContainer
 var story_kicker: Label
 var story_title: Label
@@ -104,6 +105,9 @@ func _ready() -> void:
 	cures = SliceCureWheel.new()
 	cures.hud = self
 	root.add_child(cures)
+	trap_wheel = SliceTrapWheel.new()
+	trap_wheel.hud = self
+	root.add_child(trap_wheel)
 	fade = ColorRect.new()
 	fade.color = Color(0.02, 0.05, 0.045, 0)
 	fade.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -481,17 +485,27 @@ func _draw_salves(h: SliceHero, at: Vector2) -> void:
 		board.draw_arc(ring, 18.5, 0, TAU, 32, Color(SliceUi.GOLD, 0.9), 2.0, true)
 	if show_buttons:
 		SliceUi.draw_glyph(board, "s_heal", Vector2(x + 14, at.y), 18, 1.0 if want else 0.62)
+	# the trap he would set, beside the medicine
+	var own := bag.traps()
+	if own:
+		var id: String = bag.d.trap if bag.d.trap in own else own[0]
+		x += 62.0 if show_buttons else 34.0
+		board.draw_circle(Vector2(x, at.y), 17.5, Color(SliceUi.SHADE, 0.84), true, -1.0, true)
+		SliceUi.draw_icon(board, id, Vector2(x, at.y), 30.0)
+		_badge(board, Vector2(x + 13, at.y + 11), bag.has(id), 1.0, 10.0)
+		if show_buttons:
+			SliceUi.draw_glyph(board, "s_trap", Vector2(x + 36, at.y), 18, 0.62)
 	if want and (h.salves > 0 or other):
 		board.draw_arc(ring, 20.5 + 2.5 * sin(_t * 6.0), 0, TAU, 32, SliceUi.GOLD, 2.0, true)
 	# what is at work in him: a ring that runs out
 	var y := at.y - 100.0
-	for q in [["balm", bag.mend_left, 60.0], ["coconut", bag.swift, 20.0]]:
+	for q in [["poison", h.poison, 30.0], ["balm", bag.mend_left, 60.0], ["coconut", bag.swift, 20.0]]:
 		if q[1] <= 0.0:
 			continue
 		var c := Vector2(at.x + 14.0, y)
 		board.draw_circle(c, 19.0, Color(SliceUi.SHADE, 0.84), true, -1.0, true)
 		SliceUi.draw_icon(board, q[0], c, 30.0)
-		board.draw_arc(c, 19.0, -PI / 2, -PI / 2 + TAU * clampf(q[1] / q[2], 0, 1), 32, SliceUi.GREEN, 3.0, true)
+		board.draw_arc(c, 19.0, -PI / 2, -PI / 2 + TAU * clampf(q[1] / q[2], 0, 1), 32, SliceUi.GREEN if q[0] != "poison" else Color("b4ff3c"), 3.0, true)
 		at.x += 46.0
 
 

@@ -22,6 +22,7 @@ var _hook := {} ## the branch his tail is wound round, when he hangs
 var _hook_w := 0.0
 var _reach := Vector3.ZERO ## what both hands reach for
 var _reach_w := 0.0
+var _reach_wide := 0.12 ## half the space between his hands
 var _front := 0.0
 var _front_v := 0.0
 var _back := 0.0
@@ -326,7 +327,8 @@ func tail_hold(b: Dictionary, dt: float) -> void:
 	_hook_w = move_toward(_hook_w, 0.0 if b.is_empty() else 1.0, dt * (9.0 if b.is_empty() else 5.0))
 
 
-func reach_to(p: Vector3, w: float) -> void:
+func reach_to(p: Vector3, w: float, wide := 0.12) -> void:
+	_reach_wide = wide
 	_reach = p
 	_reach_w = w
 
@@ -393,7 +395,7 @@ func _reach_hand(sk: Skeleton3D, s: String) -> void:
 	var b: Vector3 = xf * sk.get_bone_global_pose(ids[1]).origin
 	var c: Vector3 = xf * sk.get_bone_global_pose(ids[2]).origin
 	var sg := 1.0 if s == ".L" else -1.0
-	var to := c.lerp(_reach + xf.basis.x.normalized() * sg * 0.12, _reach_w)
+	var to := c.lerp(_reach + xf.basis.x.normalized() * sg * _reach_wide, _reach_w)
 	var l1 := a.distance_to(b)
 	var l2 := b.distance_to(c)
 	var way := to - a

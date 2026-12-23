@@ -52,7 +52,7 @@ func _book() -> void:
 			var n: int = grove.trees.filter(func(x): return x.id == id).size()
 			t._check(n > 0, "%d %s in the land" % [n, id])
 	for r in b.recipes:
-		t._check(r.needs.keys().all(func(g): return b.goods.has(g)), "%s is made from known goods" % r.id)
+		t._check(r.needs.keys().all(func(g): return b.goods.has(g) or b.medicines.has(g)), "%s is made from known goods" % r.id)
 		if r.has("weapon"):
 			t._check(SliceMoves.KIT.has(r.id), "%s has its blows" % r.id)
 	t._check(SliceMoves.ORDER == ["gada", "spear", "sling"], "he starts with three weapons")

@@ -7,6 +7,7 @@
 		"  a new improvement a recipe with improves = a weapon, force = how much harder it hits, and any of: spears, bleed, far",
 		"  a new weapon      a recipe with weapon = true, its blows in moveset.gd (M and KIT) and its model in goods.gd",
 		"  a new medicine    a line in medicines: heals at once, mends = petals' worth over so many seconds, swift = seconds of quick feet",
+		"  a new trap        a recipe of kind trap: its line \"trap\" is what a level would write to place it (slice/traps); add its id to TRAPS in bag.gd",
 		"Never rename an id: saves use it."
 	],
 	"goods": {
@@ -72,7 +73,19 @@
 		{"id": "salve", "kind": "medicine", "name": "Neem salve", "needs": {"neem": 2, "leaf": 1}, "makes": 1,
 			"tell": "Heals more than half of you at once. Lamps refill it too.", "lore": "Neem paste is a very old Indian remedy for the skin."},
 		{"id": "balm", "kind": "medicine", "name": "Banyan balm", "needs": {"sap": 1, "leaf": 1}, "makes": 1,
-			"tell": "Six petals come back over twelve seconds, even while you fight.", "lore": "Ayurveda has long used the banyan's milky sap on cracked skin and sores."}
+			"tell": "Six petals come back over twelve seconds, even while you fight.", "lore": "Ayurveda has long used the banyan's milky sap on cracked skin and sores."},
+		{"id": "vine_snare", "kind": "trap", "name": "Vine snare", "needs": {"rope": 2, "bamboo": 1}, "makes": 1, "trap": {"kind": "snare", "holds": 7.0, "heavy": 3.0},
+			"tell": "Whoever steps in it is swung up and hangs there. Lead them over it, or lay fruit beside it.",
+			"lore": "Hunters of the forest tied such snares to a bent sapling. Vanaras learned them the hard way."},
+		{"id": "bamboo_spikes", "kind": "trap", "name": "Bamboo spikes", "needs": {"bamboo": 2}, "makes": 1, "trap": {"kind": "spikes"},
+			"tell": "Hurts and slows everyone who runs through. Lay it where they must come at you.",
+			"lore": "Split bamboo is as sharp as a knife. Whole forts were once ringed with it."},
+		{"id": "rockfall", "kind": "trap", "name": "Rockfall", "needs": {"stone": 3, "bamboo": 2, "rope": 1}, "makes": 1, "trap": {"kind": "rocks", "hurts": 85.0, "wide": 1.8},
+			"tell": "Rocks hung between two poles fall on whoever walks beneath. Even a big one goes down.",
+			"lore": "In Valmiki's war for Lanka the vanaras break the rakshasas' ranks with rocks and mountain tops."},
+		{"id": "mango_bait", "kind": "trap", "name": "Mango bait", "needs": {"mango": 2, "leaf": 1}, "makes": 1, "trap": {"kind": "bait"},
+			"tell": "A guard who smells it leaves his post to eat, with his back to you.",
+			"lore": "In the Sundara Kanda, the vanaras cannot resist Sugriva's honey grove. A rakshasa likes ripe fruit as well."}
 	],
 	"spoils": {"brute": 0, "bruiser": 2, "else": 1}
 }

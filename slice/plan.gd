@@ -17,6 +17,7 @@ const FIRST := {
 	"trees": [], "boughs": [], "hides": [], "rocks": [], "burning": [], "palms": [],
 	"buildings": [], "ruins": [], "fallen": [], "stakes": [],
 	"lamps": [], "camps": [], "tasks": [], "boss": {}, "ending": {}, "animals": [], "story": "", "places": [],
+	"traps": [], "loose": [],
 }
 const GROVES := [{"trees": [["k_mango", 0.3], ["k_banyan", 0.2], ["k_peepal", 0.2], ["island_tree", 0.3]]}]
 const CAMP := {"id": "", "at": [0, 0], "burnt": 12.0, "guards": [], "returns": [], "beaten": "Camp broken"}

@@ -9,6 +9,7 @@ extends Control
 
 const LESSONS := [ ## the first useful one is shown
 	["dodge", "[s_dodge]  Dodge just before the blow lands"],
+	["snare", "[s_interact]  Bite the net, again and again"],
 	["heal", "[s_heal]  Take a neem salve: it heals you"],
 	["light", "[s_attack]  Strike. Keep pressing for a combo"],
 	["heavy", "[s_heavy]  Heavy blow. Hold it to hit harder"],
@@ -21,11 +22,16 @@ const LESSONS := [ ## the first useful one is shown
 	["call", "[s_call]  Call like a koel: one guard comes to look"],
 	["gather", "[s_interact]  Shake it, and see what the tree gives"],
 	["bag", "[s_bag]  Open your satchel to make something"],
+	["lift", "[s_interact]  Lift it over your head"],
+	["throw", "[s_attack]  Throw it. The noise draws guards, too"],
+	["body", "[s_interact]  Carry him into the leaves before he is found"],
+	["disarm", "Hold [s_interact]  to make the trap harmless"],
+	["set_trap", "[s_trap]  Set a trap at your feet. Hold it to choose"],
 	["cure", "Hold [s_heal]  to choose another medicine"],
 	["wheel", "Hold [s_wheel]  to choose another weapon"],
 	["moves", "[s_moves]  See every move, at any time"],
 ]
-const FIGHT := ["dodge", "heal", "light", "heavy", "wave", "slam"]
+const FIGHT := ["dodge", "snare", "heal", "light", "heavy", "wave", "slam"]
 
 static var learned := {}
 static var enabled := true
@@ -159,6 +165,16 @@ func _useful(id: String, h: SliceHero, lv: SliceLevel) -> bool:
 				if is_instance_valid(d) and not d.dead and d.state == "windup" and d.position.distance_to(h.position) < 5.0:
 					return true
 			return false
+		"snare": return h.caught != null and h.caught.title() == "snare"
+		"lift":
+			var th := lv.loose.near(h)
+			return calm and th != null and th.who == null
+		"throw": return lv.loose.held != null and lv.loose.held.who == null
+		"body":
+			var th := lv.loose.near(h)
+			return calm and th != null and th.who != null and _near(h, lv, 26.0, false) > 0
+		"disarm": return calm and lv.traps.near()
+		"set_trap": return not lv.bag.traps().is_empty()
 		"heal": return h.hp < h.max_hp * 0.5 and h.salves > 0
 		"light": return fight > 0
 		"heavy": return fight > 0 and learned.has("light")
@@ -181,6 +197,12 @@ func _done(id: String, h: SliceHero, lv: SliceLevel) -> bool:
 	match id:
 		"dodge": return h.dodge_t > 0.0
 		"heal": return h.heal_left > 0.0
+		"snare": return h.caught != null and h.caught.title() == "snare" and h.caught.bitten > 0.5
+		"lift": return lv.loose.held != null
+		"throw": return lv.loose.held != null and lv.loose._throw_t >= 0.0
+		"body": return lv.loose.held != null and lv.loose.held.who != null
+		"disarm": return lv.traps.undone > 0
+		"set_trap": return lv.traps.setting()
 		"light": return h.combo_i >= 2 or h.attacking() and h.weapon == "sling"
 		"heavy": return h.attacking() and h.mv.has("charge") or h.charge > 0.3
 		"wave": return h.power_cd > 0.5

@@ -5,7 +5,8 @@ extends RefCounted
 ## The bag is his own and not one journey's: it stays when a new one begins.
 
 const FILE := "res://slice/craft/craft.json"
-const SHAPE := {"goods": {}, "cures": {}, "made": [], "met": [], "told": [], "cure": "salve"}
+const SHAPE := {"goods": {}, "cures": {}, "made": [], "met": [], "told": [], "cure": "salve", "traps": {}, "trap": "vine_snare"}
+const TRAPS := ["vine_snare", "bamboo_spikes", "rockfall", "mango_bait"]
 const START := ["gada", "spear", "sling"] ## what he owns from the first
 
 static var book: Dictionary = {}
@@ -43,12 +44,16 @@ static func name_of(id: String) -> String:
 func has(id: String) -> int:
 	if id == "salve":
 		return lv.hero.salves if lv.hero else 0
+	if TRAPS.has(id):
+		return int(d.traps.get(id, 0))
 	return int((d.cures if book.medicines.has(id) else d.goods).get(id, 0))
 
 
 func most(id: String) -> int:
 	if id == "salve":
 		return lv.hero.max_salves
+	if TRAPS.has(id):
+		return 3
 	return int((book.medicines if book.medicines.has(id) else book.goods).get(id, {}).get("most", 9))
 
 
@@ -127,7 +132,7 @@ func bar(id: String) -> String:
 		return "Made"
 	if r.has("improves") and not r.improves in SliceMoves.ORDER:
 		return "Make the %s first" % recipe(r.improves).name.to_lower()
-	if r.kind == "medicine" and full(id):
+	if r.kind in ["medicine", "trap"] and full(id):
 		return "You carry as many as you can"
 	for g in r.needs:
 		if has(g) < int(r.needs[g]):
@@ -144,8 +149,15 @@ func make(id: String) -> bool:
 		return false
 	var r := recipe(id)
 	for g in r.needs:
-		d.goods[g] = has(g) - int(r.needs[g])
-	if r.kind == "medicine":
+		if book.medicines.has(g):
+			d.cures[g] = has(g) - int(r.needs[g])
+		else:
+			d.goods[g] = has(g) - int(r.needs[g])
+	if r.kind == "trap":
+		d.traps[id] = has(id) + int(r.get("makes", 1))
+		if has(d.trap) <= 0:
+			d.trap = id
+	elif r.kind == "medicine":
 		if id == "salve":
 			lv.hero.salves += 1
 		else:
@@ -192,6 +204,21 @@ func spears() -> int:
 	return int(recipe("javelins").spears) if made("javelins") else SliceMoves.SPEARS
 
 
+# ------------------------------------------------------------------ traps
+func traps() -> Array:
+	return TRAPS.filter(func(id): return has(id) > 0)
+
+
+func spend(id: String) -> void:
+	d.traps[id] = maxi(0, has(id) - 1)
+	lv.progress.want()
+
+
+func give_back(id: String) -> void:
+	d.traps[id] = mini(has(id) + 1, 3)
+	lv.progress.want()
+
+
 # ------------------------------------------------------------------ medicine
 ## Every medicine he has, the salve always first.
 func cures() -> Array:
@@ -222,6 +249,7 @@ func use(id := "") -> bool:
 		h.heal_left += m.heals
 	if m.has("mends"):
 		mend_left = m.mends
+		h.poison = 0.0
 		mend_rate = m.mends / m.over
 	if m.has("swift"):
 		swift = m.swift

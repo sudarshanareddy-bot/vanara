@@ -1,0 +1,657 @@
+class_name SliceLoose
+extends Node3D
+## Things that lie about and can be lifted, carried overhead and thrown:
+## stones, boulders, logs, clay pots, fire pots, and rakshasas taken in silence.
+## What each one weighs and does is a line in loose.json. A level places them
+## with "loose": [[kind, x, z], ...] in its file. Anybody may also lay one down
+## while the game runs: lay(kind, at).
+
+const FILE := "res://slice/loose/loose.json"
+const REACH := 1.7
+const LIES := 45.0 ## seconds a silently slain rakshasa lies before he burns away
+const GRAVITY := 20.0
+const DOTS := 16
+
+static var book: Dictionary = {}
+
+
+## One of them.
+class Thing:
+	var kind := ""
+	var d: Dictionary ## its line in the book
+	var node: Node3D
+	var home := Vector3.ZERO
+	var placed := false ## part of the level: it comes back
+	var state := "lies" ## lies, held, flies, rolls, gone
+	var vel := Vector3.ZERO
+	var t := 0.0
+	var spin := 0.0
+	var turn := 0.0
+	var struck: Array = [] ## whom it has hit on this throw
+	var who: SliceDemon ## the body it is
+	var seen_by: Array = [] ## who has found this body
+
+
+var lv: SliceLevel
+var all: Array[Thing] = []
+var held: Thing ## what he carries now
+var _lift_t := 0.0
+var _throw_t := -1.0
+var _aim_to := Vector3.ZERO
+var _from := Vector3.ZERO
+var _dots: Array[MeshInstance3D] = []
+var _ring: MeshInstance3D
+var fires: Array = [] ## {node, at, r, t, tick}: burning ground
+
+
+static func read() -> Dictionary:
+	if book.is_empty():
+		book = JSON.parse_string(FileAccess.get_file_as_string(FILE))
+	return book
+
+
+func setup(level: SliceLevel) -> void:
+	lv = level
+	read()
+	for q in lv.plan.d.loose:
+		if book.has(q[0]) and q[0] != "_":
+			var th := lay(q[0], lv.ground([q[1], q[2]]))
+			th.placed = true
+	_build_aim()
+
+
+## Puts one down here.
+func lay(kind: String, at: Vector3) -> Thing:
+	var th := Thing.new()
+	th.kind = kind
+	th.d = book[kind]
+	th.home = at
+	th.turn = fposmod(at.x * 1.7 + at.z * 2.3, TAU)
+	th.node = SliceLooseModels.make(kind)
+	add_child(th.node)
+	_rest(th, at)
+	all.append(th)
+	return th
+
+
+func _rest(th: Thing, at: Vector3) -> void:
+	th.state = "lies"
+	th.t = 0.0
+	th.vel = Vector3.ZERO
+	if th.kind == "body":
+		if is_instance_valid(th.who):
+			th.who.model.transform.basis = Basis.from_scale(th.who.model.scale)
+			th.who.position = at
+			th.who.fly = Vector3.ZERO
+		return
+	th.node.visible = true
+	th.node.global_position = at + Vector3(0, float(th.d.r) * 0.92, 0)
+	th.node.rotation = Vector3(0, th.turn, 0)
+	th.node.scale = Vector3.ONE
+
+
+func place_of(th: Thing) -> Vector3:
+	if th.kind == "body":
+		return th.who.position if is_instance_valid(th.who) else Vector3.INF
+	return th.node.global_position - Vector3(0, float(th.d.r) * 0.92, 0)
+
+
+# ------------------------------------------------------------------ bodies
+## Slain without a sound: he lies here for a while, to be hidden or found.
+func body(d: SliceDemon) -> void:
+	var th := Thing.new()
+	th.kind = "body"
+	th.d = book.body
+	th.who = d
+	th.home = d.position
+	th.t = -0.9 # not before he has come to rest
+	d.lies = LIES
+	all.append(th)
+
+
+## A guard who comes upon a slain comrade.
+func _watch_bodies() -> void:
+	for th: Thing in all:
+		if th.kind != "body" or not is_instance_valid(th.who) or th.state != "lies" or th.t < 0.5:
+			continue
+		var p := th.who.position
+		var hid := lv.world.cover_at(p.x, p.z)
+		for o in lv.demons:
+			if not is_instance_valid(o) or o.dead or not o.calm() or o in th.seen_by or absf(o.position.y - p.y) > 3.0:
+				continue
+			var to: Vector3 = p - o.position
+			var far := Vector2(to.x, to.z).length()
+			if far > (1.2 if hid else 9.0):
+				continue
+			if far > 1.6 and absf(angle_difference(o.facing, atan2(to.x, to.z))) > deg_to_rad(SliceSenses.KINDS[o.kind].arc * 0.5):
+				continue
+			if not hid and not lv.world.sees(o.eye(), p + Vector3(0, 0.35, 0)):
+				continue
+			for q in lv.demons: # his whole watch is told, once
+				if is_instance_valid(q) and q.group == o.group:
+					th.seen_by.append(q)
+			o.wary = SliceSenses.WARY
+			o.aware = maxf(o.aware, 0.8)
+			o.suspect(p)
+			o.find_body(p)
+			lv.hud.toast("They have found a body")
+			break
+
+
+# ------------------------------------------------------------------ in his hands
+## What he could lift here, or null.
+func near(h: SliceHero) -> Thing:
+	if held or not h.mover.grounded() or h.mover.floor_kind in ["limb", "perch"] or h.weapon == "tree" or h.attacking() or not h.takedown.is_empty():
+		return null
+	var best: Thing = null
+	var least := REACH
+	for th: Thing in all:
+		if th.state != "lies" or th.t < 0.0 or th.kind == "body" and (not is_instance_valid(th.who) or th.who.lies <= 0.6):
+			continue
+		var to := place_of(th) - h.position
+		if absf(to.y) > 1.2:
+			continue
+		to.y = 0
+		var far := to.length() - (0.2 if th.kind != "body" else 0.0)
+		if far > 0.5 and h.forward().dot(to.normalized()) < 0.0:
+			far += 0.5
+		if far < least:
+			least = far
+			best = th
+	if best and (lv.grove._other_use(h.position) or lv.busy_hands(h.position)):
+		return null
+	return best
+
+
+func say(th: Thing) -> String:
+	return "[s_interact]  Lift the %s" % th.d.name
+
+
+func lift(h: SliceHero, th: Thing) -> void:
+	h._end_attack()
+	h.stop_action()
+	held = th
+	th.state = "held"
+	th.struck = []
+	_lift_t = 0.0
+	_throw_t = -1.0
+	_from = place_of(th)
+	var to := _from - h.position
+	if Vector2(to.x, to.z).length() > 0.15:
+		h.facing = atan2(to.x, to.z)
+	if th.kind == "body":
+		th.who.carried = true
+	h._hands_free(true)
+	lv.audio.play_at("step", h.position, -8.0, 0.7)
+	if th.kind in ["boulder", "log"]:
+		SliceFx.burst(lv, _from + Vector3(0, 0.1, 0), "dust", Vector3.UP, 0.6)
+
+
+## Both hands are taken: how fast he goes.
+func pace() -> float:
+	if held == null:
+		return 1.0
+	if _lift_t < 1.0 or _throw_t >= 0.0:
+		return 0.12
+	return held.d.pace
+
+
+## The buttons while he carries. True when this press was for it.
+func buttons(h: SliceHero, _move: Vector3) -> bool:
+	if held == null:
+		return false
+	if _lift_t < 1.0 or _throw_t >= 0.0:
+		return true
+	if Input.is_action_just_pressed("s_interact"):
+		set_down()
+		return true
+	if Input.is_action_just_pressed("s_attack") or Input.is_action_just_pressed("s_heavy"):
+		begin_throw()
+		return true
+	if Input.is_action_just_pressed("s_dodge"):
+		drop()
+		return false
+	if Input.is_action_just_pressed("s_jump") and not held.d.leap:
+		lv.hud.toast("Too heavy to jump with")
+		return true
+	for a in ["s_hang", "s_power", "s_weapon1", "s_weapon2", "s_weapon3", "s_weapon4", "s_weapon5", "s_weapon6", "s_next", "s_prev"]:
+		if Input.is_action_just_pressed(a):
+			set_down()
+			return false
+	return false
+
+
+## Gently, without a sound.
+func set_down() -> void:
+	if held == null:
+		return
+	var h := lv.hero
+	var at := h.position + h.forward() * 0.8
+	at = lv.world.collide(at, 0.35).p
+	at.y = lv.world.floor_at(at + Vector3(0, 0.4, 0), 0.4, false).y
+	if absf(at.y - h.position.y) > 0.8:
+		at = h.position
+	var th := held
+	_let_go()
+	th.turn = h.facing
+	if th.kind == "body" and is_instance_valid(th.who):
+		th.who.facing = h.facing + PI * 0.5
+	_rest(th, at)
+	if th.kind == "body" and lv.world.cover_at(at.x, at.z):
+		lv.rustle(at + Vector3(0, 0.6, 0), 0.6)
+		lv.hud.toast("Nobody will find him here")
+
+
+## Falls out of his hands: a blow, a dodge, a climb.
+func drop() -> void:
+	if held == null:
+		return
+	var th := held
+	var h := lv.hero
+	_let_go()
+	if th.d.get("breaks", false):
+		th.state = "flies"
+		th.vel = Vector3.ZERO
+		th.t = 0.0
+		if th.kind != "body":
+			th.node.global_position = h.position + h.forward() * 0.5 + Vector3(0, 1.6, 0)
+		return
+	var at := h.position + h.forward() * 0.6
+	at.y = lv.world.floor_at(at + Vector3(0, 0.5, 0), 0.4, false).y
+	_rest(th, at)
+	lv.audio.play_at("step", at, -3.0, 0.6)
+
+
+func _let_go() -> void:
+	var h := lv.hero
+	if held.kind == "body" and is_instance_valid(held.who):
+		held.who.carried = false
+	held = null
+	_throw_t = -1.0
+	h.look.reach_to(h.position, 0.0)
+	h._hands_free(false)
+	_show_aim(false)
+
+
+func begin_throw() -> void:
+	var h := lv.hero
+	h.crouch(false)
+	_throw_t = 0.0
+	_aim_to = target()
+	var to := (_aim_to - h.position) * Vector3(1, 0, 1)
+	if to.length() > 0.2:
+		h.facing = atan2(to.x, to.z)
+	h.play_action("Overhead_Slam", 1.0, 0.1)
+	h.anim.seek(0.42, true)
+	h.action_left = 9.0
+	lv.audio.play_at("swing1", h.position, -5.0, 0.8)
+
+
+## Where it would land: on the enemy he means, else where he points.
+func target() -> Vector3:
+	var h := lv.hero
+	var far: float = held.d.far
+	var a := lv.aim_point()
+	var flat := (a - h.position) * Vector3(1, 0, 1)
+	if lv.using_pad:
+		var rs := Input.get_vector("s_aim_left", "s_aim_right", "s_aim_up", "s_aim_down")
+		flat = flat.normalized() * far * (0.65 if rs.length() < 0.3 else rs.length())
+	var mark: Vector3 = h.position + flat.limit_length(far)
+	var prey: SliceDemon = null
+	var least := 1.7 if not lv.using_pad else 3.4 # a little help, never much
+	for d in lv.demons:
+		if not is_instance_valid(d) or d.dead or not d.visible or d.state in ["dormant", "emerge", "blink"] or absf(d.position.y - h.position.y) > 6.0:
+			continue
+		var off: float = Vector2(d.position.x - mark.x, d.position.z - mark.z).length() - d.radius
+		if lv.using_pad: # a stick only points: whoever stands nearest to that line
+			var to: Vector3 = (d.position - h.position) * Vector3(1, 0, 1)
+			var way := flat.normalized()
+			if to.dot(way) < 0.5 or to.angle_to(way) > 0.5:
+				continue
+			off = (to - way * to.dot(way)).length() + to.length() * 0.12
+		if off < least and Vector2(d.position.x - h.position.x, d.position.z - h.position.z).length() < far + 1.0:
+			least = off
+			prey = d
+	if prey:
+		return prey.position + Vector3(0, prey.tall() * 0.45, 0)
+	mark.y = lv.world.floor_at(Vector3(mark.x, h.position.y + 1.0, mark.z), 1.5, false).y + float(held.d.r)
+	return mark
+
+
+## The speed that brings it from a to b.
+func _arc(a: Vector3, b: Vector3, speed: float) -> Vector3:
+	var flat := (b - a) * Vector3(1, 0, 1)
+	var t := maxf(flat.length() / speed, 0.28)
+	return flat / t + Vector3.UP * ((b.y - a.y) / t + 0.5 * GRAVITY * t)
+
+
+func _over_head(h: SliceHero) -> Vector3:
+	return h.position + Vector3(0, 1.72 + float(held.d.r) * (1.0 if held.kind != "body" else 1.4) - (0.62 if h.crouching else 0.0), 0) + h.forward() * 0.1
+
+
+func _throw() -> void:
+	var h := lv.hero
+	var th := held
+	var at := _over_head(h) + h.forward() * 0.35
+	var v := _arc(at, _aim_to, th.d.speed)
+	_let_go()
+	th.state = "flies"
+	th.t = 0.0
+	th.vel = v
+	th.spin = 7.0 if th.kind != "log" else 3.0
+	th.turn = h.facing
+	_pose(th, at, 0.0)
+	h.action_left = 0.4
+	lv.audio.play_at("swing2", h.position, -3.0, 0.8)
+
+
+## Turns the thing (or the body) in the air, lying across his way.
+func _pose(th: Thing, at: Vector3, roll: float) -> void:
+	if th.kind != "body":
+		th.node.global_position = at
+		var b := Basis(Vector3.UP, th.turn)
+		th.node.basis = b * Basis(Vector3.RIGHT, roll)
+		return
+	if not is_instance_valid(th.who):
+		return
+	# he lies on his back in his own clip, a metre and a bit behind his feet
+	th.who.facing = th.turn + PI * 0.5
+	th.who.position = at - Vector3(sin(th.who.facing), 0, cos(th.who.facing)) * -th.who.tall() * 0.42 - Vector3(0, 0.12, 0)
+
+
+# ------------------------------------------------------------------ every frame
+func tick(dt: float) -> void:
+	_tick_held(dt)
+	for th: Thing in all.duplicate():
+		th.t += dt
+		if th.kind == "body" and (not is_instance_valid(th.who) or th.who.lies <= 0.0 and th.state != "flies"):
+			if th == held:
+				_let_go()
+			all.erase(th)
+			continue
+		match th.state:
+			"flies":
+				_fly(th, dt)
+			"rolls":
+				_roll(th, dt)
+			"gone":
+				if th.t > float(th.d.again) and th.placed and lv.hero.position.distance_to(th.home) > 9.0:
+					_rest(th, th.home)
+	_watch_bodies()
+	_tick_fires(dt)
+
+
+func _tick_held(dt: float) -> void:
+	if held == null:
+		return
+	var h := lv.hero
+	if h.dead or not h.takedown.is_empty() or h.mover.state in ["hang", "swim", "hoist"] or h.mover.on_climb():
+		return drop()
+	_lift_t = minf(1.0, _lift_t + dt / float(held.d.lift))
+	var k := smoothstep(0.35, 1.0, _lift_t)
+	var top := _over_head(h)
+	var at := (_from + Vector3(0, float(held.d.r), 0)).lerp(top, k)
+	at += h.forward() * sin(k * PI) * 0.35 # out and up, not through his chest
+	if _throw_t >= 0.0:
+		_throw_t += dt
+		var back := sin(clampf(_throw_t / 0.2, 0, 1) * PI) # draws back, then flings
+		at -= h.forward() * 0.35 * back
+		if _throw_t >= 0.2:
+			return _throw()
+	held.turn = h.facing
+	_pose(held, at, 0.0)
+	var wide: float = {"boulder": 0.42, "log": 0.5, "body": 0.38}.get(held.kind, 0.22)
+	h.look.reach_to(at - Vector3(0, float(held.d.r) * 0.55, 0), smoothstep(0.0, 0.3, _lift_t), wide)
+	h.model.position.y = -0.28 * sin(clampf(_lift_t * 1.15, 0, 1) * PI) if h.mover.grounded() else 0.0
+	_show_aim(_lift_t >= 1.0 and _throw_t < 0.0)
+
+
+func _fly(th: Thing, dt: float) -> void:
+	var left := dt
+	var p := th.who.position if th.who else th.node.global_position
+	var mid := Vector3.ZERO
+	if th.who: # where his middle is
+		mid = Vector3(sin(th.who.facing), 0, cos(th.who.facing)) * -th.who.tall() * 0.42 + Vector3(0, 0.12, 0)
+		p += mid
+	while left > 0.0:
+		var s := minf(left, 1.0 / 90.0)
+		left -= s
+		th.vel.y -= GRAVITY * s
+		var to := p + th.vel * s
+		for d in _touching(th, to, 0.25 + float(th.d.r)):
+			_strike(th, d, to)
+			if th.d.get("breaks", false) or th.kind in ["stone", "body"]:
+				return _land(th, to, true)
+			th.vel *= Vector3(0.6, 1.0, 0.6)
+		if lv.traps.hit_by(to, 0.3 + float(th.d.r), th.kind):
+			return _land(th, to, true)
+		if lv.grove.shot(to):
+			th.vel *= 0.5
+		var floor_y: float = lv.world.floor_at(Vector3(to.x, maxf(to.y, p.y) + 0.2, to.z), 0.3, false).y
+		if to.y - float(th.d.r) <= floor_y and th.vel.y < 0.0:
+			to.y = floor_y + float(th.d.r)
+			return _land(th, to, false)
+		if to.y < SliceWorld.WATER:
+			SliceFx.burst(lv, to, "water", Vector3.UP, 1.2)
+			lv.noise(to, SliceSenses.SPLASH)
+			return _gone(th)
+		if th.t > 0.06 and lv.world.solid(to):
+			th.vel = Vector3(-th.vel.x * 0.25, minf(th.vel.y, 0.0), -th.vel.z * 0.25)
+			lv.grove.shot_lands(to)
+			if th.d.get("breaks", false):
+				return _land(th, p, true)
+			to = p
+		p = to
+	if th.kind == "body":
+		_pose(th, p, 0.0)
+	else:
+		_pose(th, p, th.t * th.spin)
+
+
+func _touching(th: Thing, p: Vector3, r: float) -> Array:
+	var half := 1.2 if th.kind == "log" else 0.7 if th.kind == "body" else 0.0
+	var across := Vector3(cos(th.turn), 0, -sin(th.turn))
+	return lv.demons.filter(func(d):
+		if not is_instance_valid(d) or d.dead or not d.visible or d in th.struck or d.state in ["dormant", "emerge", "blink"]:
+			return false
+		var to: Vector3 = p - d.global_position
+		if to.y < -0.2 or to.y > d.tall() + r:
+			return false
+		var side := clampf(-to.dot(across), -half, half)
+		to += across * side
+		return Vector2(to.x, to.z).length() < d.radius + r)
+
+
+func _strike(th: Thing, d: SliceDemon, at: Vector3, share := 1.0) -> void:
+	th.struck.append(d)
+	var c: Dictionary = {"dmg": th.d.dmg, "power": th.d.power, "effect": th.d.effect if th.d.effect != "daze" else "", "poise": th.d.poise, "bhakti": 2.0}
+	var calm: bool = d.unaware()
+	lv._hurt(d, c, share, at - th.vel * 0.05, at)
+	lv.hitstop(0.08 if th.d.dmg < 30 else 0.13)
+	lv.kick(0.15 if th.d.dmg < 30 else 0.35)
+	if th.d.effect == "daze" and not d.dead and not d.heavy():
+		d.daze(1.8 if not calm else 3.0)
+
+
+func _land(th: Thing, at: Vector3, struck: bool) -> void:
+	var wide: float = th.d.get("wide", 0.0)
+	if wide > 0.0 and th.vel.length() > 3.0:
+		for d in _touching(th, at + Vector3(0, 0.4, 0), wide):
+			_strike(th, d, at + Vector3(0, 0.5, 0), 0.6)
+	if th.vel.length() > 3.0:
+		lv.noise(at, th.d.noise)
+	if th.d.get("breaks", false):
+		SliceFx.burst(lv, at, "shards", Vector3.UP, 1.0)
+		lv.audio.play_at("hit2", at, 0.0, 1.9)
+		lv.audio.play_at("step", at, 0.0, 1.6)
+		if th.d.has("fire"):
+			burn(at, th.d.wide, th.d.fire)
+		return _gone(th)
+	if th.kind == "body":
+		at.y = lv.world.floor_at(at + Vector3(0, 0.5, 0), 0.6, false).y
+		_rest(th, at)
+		SliceFx.burst(lv, at + Vector3(0, 0.1, 0), "dust", Vector3.UP, 0.9)
+		lv.audio.play_at("slam", at, -10.0, 1.4)
+		return
+	SliceFx.burst(lv, at, "dust", Vector3.UP, 0.4 if th.kind == "stone" else 1.1)
+	lv.audio.play_at("step" if th.kind == "stone" else "slam", at, 0.0 if th.kind == "stone" else -4.0, 0.7 if th.kind == "stone" else 1.1)
+	if th.kind != "stone":
+		lv.kick(0.2)
+	th.vel = th.vel * Vector3(0.55, 0, 0.55) + Vector3(0, minf(-th.vel.y * 0.25, 3.0), 0)
+	if struck:
+		th.vel *= 0.4
+	th.state = "rolls"
+	th.t = 0.0
+
+
+func _roll(th: Thing, dt: float) -> void:
+	var long: float = th.d.get("rolls", 0.45)
+	var n := th.node
+	th.vel.y -= GRAVITY * dt
+	var flat := Vector3(th.vel.x, 0, th.vel.z)
+	var p := n.global_position + th.vel * dt
+	var c := lv.world.collide(p, float(th.d.r))
+	if c.n != Vector3.ZERO:
+		p = Vector3(c.p.x, p.y, c.p.z)
+		th.vel = th.vel.bounce(c.n) * 0.3
+	var y: float = lv.world.floor_at(p + Vector3(0, 0.5, 0), 0.4, false).y + float(th.d.r) * 0.92
+	if p.y < y:
+		p.y = y
+		th.vel.y = maxf(th.vel.y, -th.vel.y * 0.25)
+		# downhill it goes on
+		var g := lv.world.grad(p.x, p.z).limit_length(1.0)
+		th.vel -= Vector3(g.x, 0, g.y) * 9.0 * dt
+	if flat.length() > 2.5 and th.d.has("rolls"):
+		for d in _touching(th, p, float(th.d.r) + 0.1):
+			_strike(th, d, p, 0.6)
+	th.vel *= Vector3(1, 1, 1) - Vector3(1, 0, 1) * clampf(dt * 1.9 / long, 0, 1)
+	n.global_position = p
+	if flat.length() > 0.2 and th.kind != "log":
+		n.global_rotate(Vector3.UP.cross(flat.normalized()).normalized(), flat.length() * dt / float(th.d.r))
+	elif th.kind == "log":
+		n.rotate_object_local(Vector3.RIGHT, flat.length() * dt / float(th.d.r))
+	if p.y < SliceWorld.WATER:
+		return _gone(th)
+	if flat.length() < 0.35 and th.t > 0.25 or th.t > 3.5:
+		th.state = "lies"
+		th.t = 0.0
+
+
+func _gone(th: Thing) -> void:
+	if th.kind == "body":
+		if is_instance_valid(th.who):
+			th.who.lies = 0.0
+		all.erase(th)
+		return
+	th.node.visible = false
+	th.state = "gone"
+	th.t = 0.0
+	if not th.placed or float(th.d.again) <= 0.0:
+		th.node.queue_free()
+		all.erase(th)
+
+
+# ------------------------------------------------------------------ fire on the ground
+func burn(at: Vector3, r: float, secs: float) -> void:
+	var root := Node3D.new()
+	add_child(root)
+	at.y = lv.world.floor_at(at + Vector3(0, 0.3, 0), 0.3, false).y
+	root.global_position = at
+	for i in 5:
+		var a := i * TAU / 4.0
+		var f := SliceFx.fire(0.55, i == 0)
+		root.add_child(f)
+		var q := at + (Vector3(cos(a), 0, sin(a)) * r * 0.62 if i > 0 else Vector3.ZERO)
+		q.y = lv.world.floor_at(q + Vector3(0, 0.6, 0), 0.6, false).y + 0.1
+		f.global_position = q
+	SliceFx.stain(lv, at, r * 2.2, true)
+	SliceFx.burst(lv, at + Vector3(0, 0.3, 0), "embers", Vector3.UP, 2.0)
+	fires.append({"node": root, "at": at, "r": r, "left": secs, "tick": 0.0})
+
+
+## Is this place burning? Fire asks nobody whose side he is on.
+func _tick_fires(dt: float) -> void:
+	for f in fires.duplicate():
+		f.left -= dt
+		f.tick -= dt
+		if f.left <= 0.0:
+			fires.erase(f)
+			for c in f.node.get_children():
+				for g in SliceActor._all(c, "GPUParticles3D"):
+					g.emitting = false
+				for l in SliceActor._all(c, "OmniLight3D"):
+					l.visible = false
+			(f.node as Node3D).create_tween().tween_callback(f.node.queue_free).set_delay(3.0)
+			continue
+		if f.tick <= 0.0:
+			f.tick = 0.5
+			scorch(f.at, f.r, 6.0)
+
+
+## One moment of flame: Angada and rakshasas alike. Sorcerers walk through it.
+func scorch(at: Vector3, r: float, dmg: float) -> void:
+	var h := lv.hero
+	var to := h.position - at
+	if Vector2(to.x, to.z).length() < r and to.y > -0.6 and to.y < 1.1:
+		h.take_hit(dmg, at)
+	for d in lv.demons:
+		if is_instance_valid(d) and not d.dead and d.kind != "spy" and d.state not in ["dormant", "emerge", "blink"]:
+			var off: Vector3 = d.position - at
+			if Vector2(off.x, off.z).length() < r + d.radius * 0.5 and absf(off.y) < 1.2:
+				d.take_hit(dmg * 1.4, at, 0.4)
+
+
+# ------------------------------------------------------------------ where it will fall
+func _build_aim() -> void:
+	var m := SliceFx.billboard_mat(SliceFx.soft_dot(), true, Color(1.0, 0.85, 0.5, 0.8))
+	m.no_depth_test = true
+	for i in DOTS:
+		var o := MeshInstance3D.new()
+		var q := QuadMesh.new()
+		q.size = Vector2.ONE * (0.2 - i * 0.005)
+		o.mesh = q
+		o.material_override = m
+		o.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		o.visible = false
+		add_child(o)
+		_dots.append(o)
+	_ring = MeshInstance3D.new()
+	var p := PlaneMesh.new()
+	p.size = Vector2(1.5, 1.5)
+	_ring.mesh = p
+	_ring.material_override = SliceFx.ring_mat(Color(1.0, 0.78, 0.35))
+	_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_ring.visible = false
+	add_child(_ring)
+
+
+func _show_aim(on: bool) -> void:
+	_ring.visible = on
+	for o in _dots:
+		o.visible = on
+	if not on:
+		return
+	var h := lv.hero
+	var a := _over_head(h) + h.forward() * 0.35
+	var b := target()
+	var v := _arc(a, b, held.d.speed)
+	var t := maxf(((b - a) * Vector3(1, 0, 1)).length() / float(held.d.speed), 0.28)
+	for i in DOTS:
+		var s := t * (i + 1.0) / (DOTS + 1.0)
+		_dots[i].global_position = a + v * s - Vector3(0, 0.5 * GRAVITY * s * s, 0)
+	_ring.global_position = Vector3(b.x, lv.world.floor_at(Vector3(b.x, b.y + 0.5, b.z), 0.2, false).y + 0.08, b.z)
+	_ring.scale = Vector3.ONE * maxf(1.0, float(held.d.wide) * 1.2)
+
+
+## A new journey, or he has fallen: everything back in its place.
+func clear() -> void:
+	if held:
+		var th := held
+		_let_go()
+		_rest(th, th.home if th.kind != "body" else lv.hero.position)
+	for f in fires:
+		f.node.queue_free()
+	fires.clear()
+	for th: Thing in all.duplicate():
+		if th.placed:
+			_rest(th, th.home)

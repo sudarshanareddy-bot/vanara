@@ -54,6 +54,14 @@ var _beat_i := 0
 var _was_stunned := false
 const LEASH := 34.0
 
+# ---- traps and thrown things (slice/traps, slice/loose)
+var lies := 0.0 ## seconds a silently slain one lies before he burns away
+var carried := false ## Angada has him over his head
+var slowed := 0.0 ## seconds his feet are hurt
+var _daze_for := 0.0
+var _found_body := false ## he looks for whoever did it
+var _eats := 0.0
+
 # ---- what he knows (the numbers are in senses.gd)
 var aware := 0.0 ## 0 has noticed nothing, 1 has recognised Angada
 var known := Vector3.ZERO ## where he last saw or heard something
@@ -457,10 +465,16 @@ func tick(dt: float) -> void:
 	if state == "dormant":
 		return
 	if state == "dead":
+		if lies > 0.0 and not carried:
+			lies -= dt
+		if lies > 0.0:
+			_dissolve = minf(_dissolve, 0.8 - dt)
 		if _dissolve < 0.9 and _dissolve + dt >= 0.9:
 			level.turn_to_ash(self)
 		_dissolve += dt
 		sink = maxf(0.0, _dissolve - 1.7)
+		if carried:
+			fly = Vector3.ZERO
 		if fly != Vector3.ZERO:
 			_fly(dt)
 		for m in meshes:
@@ -488,7 +502,7 @@ func tick(dt: float) -> void:
 		_set_state("chase") # he has not come to stand about
 	if state in ["chase", "windup", "strike", "recover", "leap", "to_drum", "drumming"]:
 		_track(dt, dist, above)
-	elif state in ["guard", "return", "suspect", "search"]:
+	elif state in ["guard", "return", "suspect", "search", "eat"]:
 		_watch(dt, dist, above)
 	else:
 		noticing = false
@@ -528,6 +542,21 @@ func tick(dt: float) -> void:
 			if st_t > 4.5:
 				_set_state("chase")
 				hp = maxf(hp, max_hp * 0.3)
+		"dazed":
+			play_clip("Dizzy", 0.2, 1.3)
+			if stars:
+				stars.rotation.y += dt * 5.0
+			if st_t > _daze_for:
+				_set_state("chase")
+		"eat":
+			if action == "" and st_t < _eats - 1.0:
+				play_action("Consume", 0.9, 0.25)
+			facing = lerp_angle(facing, _goal_yaw, clampf(dt * 5.0, 0, 1))
+			if st_t > _eats:
+				stop_action()
+				aware = 0.0
+				called = false
+				_set_state("return")
 		"held":
 			play_clip("Dizzy", 0.2)
 			if st_t > 3.5:
@@ -761,6 +790,9 @@ func _elbow_room(dist: float) -> float:
 
 
 func _finish(dt: float, before: Vector3) -> void:
+	if slowed > 0.0 and state != "leap":
+		slowed -= dt
+		position = before.lerp(position, 0.4)
 	if state != "leap":
 		if _slide.length() > 0.2:
 			position += _slide * dt
@@ -778,7 +810,9 @@ func _finish(dt: float, before: Vector3) -> void:
 
 func _stand_on_world(dt: float, before: Vector3) -> void:
 	var w: SliceWorld = level.world
+	w.shy = calm() and not called
 	var step: Dictionary = w.walk(before, position, radius, group == "boss")
+	w.shy = false
 	if step.blocked:
 		stuck_t += dt
 	elif absf(level.hero.position.y - before.y) < 1.7:
@@ -965,7 +999,7 @@ func _set_state(s: String) -> void:
 	st_t = 0.0
 	_been_at = Vector3.INF
 	_been_t = 0.0
-	if stars and s != "stunned" and s != "held":
+	if stars and not s in ["stunned", "held", "dazed"]:
 		stars.queue_free()
 		stars = null
 
@@ -981,12 +1015,12 @@ func tall() -> float:
 # ------------------------------------------------------------------ senses
 ## Has noticed nothing worth fighting about.
 func calm() -> bool:
-	return state in ["guard", "return", "suspect"]
+	return state in ["guard", "return", "suspect", "eat"]
 
 
 ## Can be taken from behind or from the leaves.
 func unaware() -> bool:
-	return state in ["guard", "return", "suspect", "search"]
+	return state in ["guard", "return", "suspect", "search", "eat"]
 
 
 func eye() -> Vector3:
@@ -1048,7 +1082,7 @@ func _watch(dt: float, dist: float, above: float) -> void:
 			aware = maxf(0.0 if state != "suspect" else SliceSenses.SUSPECT, aware - 0.22 * dt)
 	if aware >= 1.0:
 		rouse()
-	elif aware >= SliceSenses.SUSPECT and state in ["guard", "return"]:
+	elif aware >= SliceSenses.SUSPECT and state in ["guard", "return", "eat"]:
 		suspect(known)
 
 
@@ -1126,6 +1160,10 @@ func _go_and_look(dt: float) -> void:
 	if _look_t > 2.8:
 		_look_t = 0.0
 		called = false
+		if _found_body: # somebody did this, and cannot be far
+			_found_body = false
+			_begin_search()
+			return
 		aware = 0.25
 		_set_state("return")
 
@@ -1209,13 +1247,18 @@ func go_home() -> void:
 func _towards(there: Vector3) -> Vector3:
 	var v := (there - position) * Vector3(1, 0, 1)
 	var w: SliceWorld = level.world
-	if v.length() < 1.2 or w.open_way(position, there):
+	w.shy = calm() and not called
+	var open := v.length() < 1.2 or w.open_way(position, there)
+	if open:
+		w.shy = false
 		_way = PackedVector3Array()
 		return v.normalized()
 	if level.elapsed > _way_t or _way_to.distance_to(there) > 2.0:
 		_way = w.way(position, there)
+		w.shy = false
 		_way_t = level.elapsed + (1.0 if _way.size() > 0 else 2.5) + randf() * 0.3
 		_way_to = there
+	w.shy = false
 	while _way.size() > 0 and Vector2(_way[0].x - position.x, _way[0].z - position.z).length() < 0.5:
 		_way.remove_at(0)
 	return ((_way[0] - position) * Vector3(1, 0, 1)).normalized() if _way.size() > 0 else v.normalized()
@@ -1264,7 +1307,9 @@ func _fly(dt: float) -> void:
 	fly.y -= 24.0 * dt
 	var w: SliceWorld = level.world
 	var flat := Vector3(fly.x, 0, fly.z) * dt
+	w.flung = true
 	var to: Vector3 = w.walk(position, position + flat, radius, group == "boss").p
+	w.flung = false
 	if flat.length() > 0.001 and Vector2(to.x - position.x, to.z - position.z).length() < flat.length() * 0.3:
 		fly.x *= -0.3
 		fly.z *= -0.3
@@ -1282,6 +1327,72 @@ func _fly(dt: float) -> void:
 		else:
 			anim.speed_scale = 1.0
 		action_left = 1.0
+
+
+## A comrade lies dead here: he goes to look, then searches.
+func find_body(p: Vector3) -> void:
+	_found_body = true
+	called = false
+	known = p
+
+
+## Ripe fruit, and nobody watching. "away": he turns his back to that side.
+func eat(_at: Vector3, secs: float, away: Vector3) -> void:
+	_set_state("eat")
+	_eats = secs
+	_goal_yaw = atan2(away.x, away.z)
+	aware = 0.0
+	stop_action()
+
+
+## A pot on the head: he sees stars.
+func daze(secs: float) -> void:
+	if dead or heavy() or seized or kind == "brute":
+		return
+	_leave_ground_marks()
+	_daze_for = secs
+	_set_state("dazed")
+	stop_action()
+	if stars == null:
+		stars = SliceFx.daze(tall())
+		add_child(stars)
+
+
+## The ground gives way under him.
+func fall_in(to: Vector3) -> void:
+	_leave_ground_marks()
+	mercy = 0.0
+	_slide = Vector3.ZERO
+	_set_state("launched")
+	fly = to * 1.5 + Vector3.DOWN * 2.0
+	play_action("Hit_Knockback", 1.3, 0.05)
+	action_left = 9.0
+	level.audio.play_at("growl1", position, 0.0, 1.3)
+
+
+## Swung up in a net: the net moves him now.
+func net_him() -> void:
+	_leave_ground_marks()
+	if arrow:
+		arrow.visible = false
+	stop_action()
+	anim.speed_scale = 1.0
+	fly = Vector3.ZERO
+	_slide = Vector3.ZERO
+	_set_state("held")
+	seized = true
+	level.audio.play_at("growl0", position, 0.0, 1.35)
+
+
+func out_of_net() -> void:
+	seized = false
+	aware = 1.0
+	known = level.hero.position
+	mercy = 0.0
+	_set_state("launched")
+	fly = Vector3.DOWN
+	play_action("Hit_Knockback", 1.3, 0.05)
+	action_left = 9.0
 
 
 func held_still() -> void:

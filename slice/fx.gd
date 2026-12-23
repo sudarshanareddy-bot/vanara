@@ -418,6 +418,20 @@ static func burst(parent: Node, pos: Vector3, kind: String, dir := Vector3.UP, p
 			amount = int(18 * power)
 			life = 0.7
 			size = 0.13
+		"shards": # of a clay pot
+			pm.spread = 70.0
+			pm.initial_velocity_min = 1.5
+			pm.initial_velocity_max = 5.0 * power
+			pm.gravity = Vector3(0, -14, 0)
+			pm.angle_min = -180
+			pm.angle_max = 180
+			pm.scale_min = 0.5
+			pm.scale_max = 1.4
+			pm.color_ramp = ramp([Color(0.72, 0.34, 0.16, 1), Color(0.5, 0.22, 0.1, 1), Color(0.4, 0.18, 0.08, 0)], [0, 0.8, 1])
+			mat = billboard_mat(leaf_tex(), false)
+			amount = int(26 * power)
+			life = 0.75
+			size = 0.17
 		"stones":
 			pm.spread = 60.0
 			pm.initial_velocity_min = 1.5

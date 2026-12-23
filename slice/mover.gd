@@ -185,7 +185,7 @@ func _ground(h: float, want: Vector3, stick: Vector3, busy: bool) -> void:
 		_push_t = maxf(0.0, _push_t - h * 2.0)
 	var f := world.floor_at(to, 0.6)
 	var drop: float = pos.y - f.y
-	if drop > 0.4 + step.length() * 1.6:
+	if drop > 0.4 + step.length() * 1.6 or drop > 0.03 and f.kind == "land" and not world.holes.is_empty() and world.in_hole(to.x, to.z):
 		pos = to
 		vel = want
 		_go("air")

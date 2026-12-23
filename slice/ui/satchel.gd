@@ -14,7 +14,7 @@ var _now := {} ## what the right-hand leaf shows
 var _done_t := -10.0
 var _sheet_size := Vector2.ZERO
 
-const KINDS := {"weapon": "Weapons", "better": "Make a weapon better", "medicine": "Medicine"}
+const KINDS := {"weapon": "Weapons", "better": "Make a weapon better", "medicine": "Medicine", "trap": "Traps"}
 
 
 func build(root: Control, at := "") -> void:
@@ -128,7 +128,7 @@ class Row extends SliceRow:
 		elif able:
 			draw_circle(c, 9.0, SliceUi.SAFFRON, true, -1.0, true)
 			draw_circle(c, 4.0, SliceUi.LEAF_LIT, true, -1.0, true)
-		if r.kind == "medicine":
+		if r.kind in ["medicine", "trap"]:
 			var t := "%d / %d" % [page.bag.has(r.id), page.bag.most(r.id)]
 			SliceUi.draw_line(self, Vector2(size.x - 52 - SliceUi.line_width(t, SliceUi.body_font(), 20), y), t, SliceUi.body_font(), 20, SliceUi.INK_SOFT)
 
@@ -208,7 +208,7 @@ func _draw_side() -> void:
 	var say := "[code:%s]  Make it" % ("b:0" if SliceKeys.pad else "k:%d" % KEY_ENTER)
 	var col := SliceUi.LEAF_LIT
 	var back_ := SliceUi.RED
-	if just < 1.6 and r.kind == "medicine":
+	if just < 1.6 and r.kind in ["medicine", "trap"]:
 		say = "Made. You carry %d" % bag.has(r.id)
 		back_ = Color("2f6b1f")
 	elif bar == "Made":

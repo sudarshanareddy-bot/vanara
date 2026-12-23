@@ -1,0 +1,15 @@
+{
+	"_": [
+		"Everything Angada can lift, carry and throw. A level places them in its file: \"loose\": [[kind, x, z], ...].",
+		"lift = seconds to get it overhead, pace = how fast he walks with it (1 = as always), leap = may he jump and climb with it in his hands?",
+		"far = metres he can throw it, speed = how fast it flies, dmg / power / effect / poise = what it does to whom it strikes (moveset.gd), wide = metres round the landing that feel it too",
+		"noise = [how far it is heard, how much it alarms] where it lands; breaks = flies to pieces; rolls = seconds it goes on rolling and knocks others down; fire = seconds of flames it leaves",
+		"again = seconds until another lies in its place (0: never). r = its half height, lying on the ground"
+	],
+	"stone": {"name": "stone", "lift": 0.32, "pace": 0.92, "leap": true, "far": 16, "speed": 17, "dmg": 20, "power": 2.0, "effect": "", "poise": 10, "wide": 0, "noise": [12, 0.75], "r": 0.2, "again": 25},
+	"boulder": {"name": "boulder", "lift": 0.75, "pace": 0.55, "leap": false, "far": 11, "speed": 13, "dmg": 58, "power": 3.0, "effect": "down", "poise": 45, "wide": 1.9, "noise": [15, 1.0], "r": 0.5, "rolls": 0.7, "again": 60},
+	"log": {"name": "log", "lift": 0.6, "pace": 0.68, "leap": false, "far": 10, "speed": 13, "dmg": 30, "power": 3.0, "effect": "down", "poise": 28, "wide": 1.5, "noise": [13, 0.9], "r": 0.24, "rolls": 1.3, "again": 45},
+	"pot": {"name": "clay pot", "lift": 0.28, "pace": 0.95, "leap": true, "far": 15, "speed": 16, "dmg": 14, "power": 1.2, "effect": "daze", "poise": 6, "wide": 0, "noise": [13, 0.65], "r": 0.27, "breaks": true, "again": 60},
+	"firepot": {"name": "fire pot", "lift": 0.28, "pace": 0.95, "leap": true, "far": 15, "speed": 16, "dmg": 16, "power": 1.6, "effect": "", "poise": 12, "wide": 1.8, "noise": [13, 0.8], "r": 0.27, "breaks": true, "fire": 5.0, "again": 60},
+	"body": {"name": "rakshasa", "lift": 0.6, "pace": 0.6, "leap": false, "far": 7, "speed": 11, "dmg": 16, "power": 2.5, "effect": "down", "poise": 16, "wide": 0.8, "noise": [9, 0.7], "r": 0.2, "again": 0}
+}
