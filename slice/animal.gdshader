@@ -38,7 +38,15 @@ void vertex() {
 			p.x = sign(p.x) * (v.x + wing * 0.8);
 			p.y = v.y + hip * 1.6;
 		}
-		p.y -= sin(phase) * 0.03;
+		p.y -= sin(phase) * 0.03 * gait;
+		// on the ground the wings lie folded along the back
+		float shut = 1.0 - clamp(gait, 0.0, 1.0);
+		vec3 q = VERTEX;
+		float past = max(abs(q.x) - wing, 0.0);
+		q.x = sign(q.x) * min(abs(q.x), wing + past * 0.12);
+		q.z -= past * 0.75;
+		q.y -= past * 0.12;
+		p = mix(p, q, shut);
 	} else if (fan > 0.0) {
 		float high = smoothstep(0.5, 1.6, length(p.xy - vec2(0.0, 0.5))) * step(p.z, 0.25);
 		feather = smoothstep(0.55, 0.75, length(p.xy - vec2(0.0, 0.5)));

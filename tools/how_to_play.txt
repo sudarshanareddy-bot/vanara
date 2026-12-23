@@ -71,6 +71,14 @@ THINGS TO TRY
     Climb that tree unseen, stand on the branch, press C to hang, wait until
     he is below you and press E. Nobody else wakes.
 
+  * NEW, THE LIVING LAND: the jungle fades and mist creeps in where rakshasas
+    are, and pales round those who hunt you. Beat every one of them in a camp
+    and stay a moment: grass and flowers run back over the burnt ground, the
+    fires die and animals come home.
+  * NEW: wade into the lotus pond, to the lower right of the big shrine lamp.
+    Climb on the elephant's back; it waits for you. Look for monkeys on the
+    boughs and on the temple roofs.
+
 GRAPHICS: Settings, Graphics (Low / Medium / High). Turn on "Frames per second" to see
 the frame rate. If it runs slowly, choose Low.
 Needs a graphics card that supports Vulkan or DirectX 12.

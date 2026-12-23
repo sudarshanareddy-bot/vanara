@@ -4,6 +4,19 @@ extends "res://slice/tests/ui_shots.gd"
 ## opening, ending, leaf and leaves draw no land and take seconds.
 
 
+func _ready() -> void:
+	super()
+	step = 9999 # only the pictures are drawn, not the frames between
+
+
+func _snap(what: String) -> void:
+	if "tell" in OS.get_cmdline_user_args():
+		return print("snap ", what, "   talk: ", lv.story.talk.get("id", "-"), "   live: ", lv._live_demons())
+	RenderingServer.render_loop_enabled = true
+	await get_tree().process_frame # the first one brings the sky, fog and shadows up to date
+	await super(what)
+
+
 func _film_of(name_: String) -> void:
 	var main := get_parent()
 	get_viewport().disable_3d = true
@@ -80,13 +93,17 @@ func _shrinetalk() -> void:
 func _freedtalk() -> void:
 	lv.story.said.append("meet")
 	lv.missions[0].recall({"entered": true, "done": true, "free": [0, 1, 2]})
-	await _talk("freed", Vector3(-10.6, 0, 60.0))
+	await _talk("freed", Vector3(-15.6, 0, 54.2))
 
 
 func _gatetalk() -> void:
 	lv.story.said.append_array(["meet", "freed"])
 	lv.missions[0].recall({"entered": true, "done": true, "free": [0, 1, 2]})
 	lv.camps_broken.append("a2")
+	for d in lv.demons.duplicate(): # their camp has fallen
+		if d.group == "a2":
+			lv.demons.erase(d)
+			d.queue_free()
 	await _talk("gate", Vector3(-2.2, 0, 83.0))
 
 

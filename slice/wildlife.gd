@@ -9,7 +9,10 @@ extends Node3D
 ## chital, blackbuck: herds that graze, look up, and bolt.
 ## macaque: runs about in troops and lets the hero come close.
 ## myna: small flocks on the wing. peacock: shows its fan to the hero.
-## elephant: stands and feeds, too big to care. He can climb on its back.
+## elephant: feeds, then walks slowly to its next place, round everything that
+##        stands. He can climb on its back; then it waits for him.
+## All of them know when rakshasas are on the hunt: birds climb out of sight,
+## the rest run, and they come back when it is quiet again.
 
 const DIR := "res://slice/assets/wildlife/"
 const KINDS := {
@@ -34,6 +37,7 @@ const CIRCLE_R := 4.6
 const CIRCLE_H := 3.7
 
 static var _mats := {}
+static var _taken: Array = [] ## boughs that have their monkey
 
 var level: Node3D
 var kind := ""
@@ -49,6 +53,10 @@ var _goal := Vector3.ZERO
 var _from := Vector3.ZERO
 var _orbit := 0.0
 var _bank := 0.0
+var flock := false ## a small bird that feeds on the ground
+var high := false ## a monkey that lives up on a wall, a roof or a bough
+var limb: SliceWorld.Limb
+var _hops := 0
 var body: MeshInstance3D ## an animal without a skeleton: moved by its shader
 var _gait := 0.0
 var _want := Vector2.ZERO ## the gait and the bend of the neck it is changing to
@@ -64,6 +72,8 @@ func setup(lv: Node3D, k: String, at: Vector2, perch_h: float) -> void:
 	home = Vector3(at.x, level.height_at(at.x, at.y), at.y)
 	model = (load(DIR + KINDS[k].file + ".glb") as PackedScene).instantiate()
 	model.scale = Vector3.ONE * KINDS[k].scale
+	flock = k == "myna" and perch_h >= 0.0
+	high = k == "macaque" and perch_h != 0.0
 	add_child(model)
 	facing = _rng.randf() * TAU
 	_orbit = _rng.randf() * TAU
@@ -104,23 +114,109 @@ func _make_puppet(file: String) -> void:
 			mat.set_shader_parameter(p, b[p])
 		mat.set_shader_parameter("wing", 0.045 if kind == "myna" else 0.0)
 		mat.set_shader_parameter("fan", 1.0 if kind == "peacock" else 0.0)
-		mat.set_shader_parameter("tint", Color(1.0, 1.0, 1.0) if kind == "macaque" else Color(0.32, 0.36, 0.5) if kind == "peacock" else Color(0.78, 0.76, 0.74))
+		mat.set_shader_parameter("tint", Color(0.60, 0.70, 0.74) if kind == "macaque" else Color(0.32, 0.36, 0.5) if kind == "peacock" else Color(0.78, 0.76, 0.74))
 		_mats[file] = mat
 	body.material_override = _mats[file]
 	body.extra_cull_margin = 1.0
 	_phase = _rng.randf() * TAU
-	if kind == "myna":
+	if kind == "myna" and flock:
+		position = home + Vector3(_rng.randf_range(-1.6, 1.6), 0, _rng.randf_range(-1.6, 1.6))
+		position.y = level.height_at(position.x, position.z)
+		_goal.y = _rng.randf() * 2.0
+		_enter("peck", "idle")
+	elif kind == "myna":
 		position = _orbit_point()
 		_enter("circle", "flap")
 	elif kind == "peacock":
 		facing = -PI * 0.75
 		state = "show"
-		level.world.add_box(Vector2(home.x, home.z), Vector2(0.28, 0.4), facing, home.y - 1.0, home.y + 0.95)
+		_block = level.world.add_box(Vector2(home.x, home.z), Vector2(0.28, 0.4), facing, home.y - 1.0, home.y + 0.95)
+	elif high:
+		_settle_up()
 	else:
 		_rest()
 
 
-## It stays where it feeds: its body is a block to stand on, turned with it.
+## A monkey's seat: the bough nearest to its home, or whatever stands there.
+func _settle_up() -> void:
+	var best := INF
+	for c in level.world.limbs.values():
+		for l: SliceWorld.Limb in c:
+			var mid := l.at(l.length * 0.5)
+			var flat := Vector2(l.b.x - l.a.x, l.b.z - l.a.z).length()
+			var up: float = mid.y - level.height_at(mid.x, mid.z)
+			if flat < 0.4 or absf(l.b.y - l.a.y) > flat * 0.8 or up < 2.0 or up > 8.5 or l in _taken or l.r(l.length * 0.5) < 0.07:
+				continue
+			var far := Vector2(mid.x - home.x, mid.z - home.z).length()
+			if far < minf(best, 12.0):
+				best = far
+				limb = l
+	if limb and level.world.floor_at(home + Vector3(0, 9, 0), 0.0, false).y > home.y + 1.0:
+		limb = null # its home is a roof
+	if limb:
+		_taken.append(limb)
+		_orbit = _rng.randf_range(0.25, 0.75) * limb.length
+	else:
+		home = level.world.floor_at(home + Vector3(0, 9, 0), 0.0, false).y * Vector3.UP + Vector3(home.x, 0, home.z)
+		position = home
+	facing = _rng.randf() * TAU
+	_goal.x = _rng.randf_range(2.0, 7.0)
+	_enter("sit", "idle")
+
+
+## Up there it looks about, and scampers to the other end when he comes near.
+func _tick_high(dt: float) -> void:
+	var near := _hero_dist(position) < 3.2 and absf(level.hero.global_position.y - position.y) < 2.6
+	var scared := near or (_afraid() and state != "run" and _t > 2.0)
+	if state == "sit":
+		if _hero_dist(position) < 9.0:
+			_turn(level.hero.global_position - position, dt, 3.0)
+		if scared or _t > _goal.x:
+			_goal.x = _rng.randf_range(3.0, 9.0)
+			if limb:
+				_hops = _rng.randi_range(2, 4) if scared else _rng.randi_range(0, 2)
+				_goal.z = limb.length * (_rng.randf_range(0.2, 0.8) if not scared else (0.12 if _orbit > limb.length * 0.5 else 0.88))
+				_enter("run", "run" if scared else "walk")
+			else:
+				_from = position
+				for i in 12:
+					var a := _rng.randf() * TAU
+					var q := home + Vector3(cos(a), 0, sin(a)) * _rng.randf_range(0.6, 1.8)
+					var y: float = level.world.floor_at(q + Vector3(0, 0.8, 0), 0.0, false).y
+					if absf(y - home.y) < 0.35:
+						_from = Vector3(q.x, y, q.z)
+						break
+				_enter("run", "run" if scared else "walk")
+	else:
+		var pace := _pace(maxf(_gait, 0.6))
+		if limb:
+			var step := clampf(_goal.z - _orbit, -pace * dt, pace * dt)
+			_orbit += step
+			_turn((limb.b - limb.a) * signf(_goal.z - _orbit + step * 0.001), dt, 10.0)
+			if absf(_goal.z - _orbit) < 0.05:
+				# on along the next bough, while there is one it can run on
+				var on: Array = limb.nexts.duplicate() if _orbit > limb.length * 0.5 else ([limb.prev] if limb.prev else [])
+				on = on.filter(func(l): return absf(l.dir.y) < 0.85 and l.r(0.0) > 0.06)
+				_hops -= 1
+				if _hops < 0 or on.is_empty():
+					_enter("sit", "idle")
+				else:
+					var from := limb
+					limb = on[_rng.randi() % on.size()]
+					_orbit = limb.length if limb == from.prev else 0.0
+					_goal.z = limb.length * (0.1 if limb == from.prev else 0.9)
+		elif _move(_from, pace, dt, 10.0) or _t > 3.0:
+			_enter("sit", "idle")
+	if limb:
+		var seat: Vector3 = limb.at(_orbit)
+		seat.y += limb.r(_orbit) * 0.9
+		position = seat if position.distance_to(seat) > 1.5 else position.lerp(seat, clampf(dt * 14.0, 0, 1))
+	else:
+		position.y = level.world.floor_at(position + Vector3(0, 0.6, 0), 0.0, false).y
+	rotation = Vector3(0, facing, 0)
+
+
+## Its body is a block to stand on, turned with it as it goes.
 func _settle_elephant() -> void:
 	state = "feed"
 	for m: MeshInstance3D in SliceActor._all(model, "MeshInstance3D"):
@@ -136,12 +232,75 @@ func _settle_elephant() -> void:
 			_idles.append(c)
 	facing = _rng.randf_range(-PI, PI)
 	rotation.y = facing
-	level.world.add_box(Vector2(home.x, home.z), Vector2(0.62, 1.25) * size, facing, home.y - 1.0, home.y + 1.95 * size)
+	_block = level.world.add_box(Vector2(home.x, home.z), Vector2(0.62, 1.25) * size, facing, home.y - 1.0, home.y + 1.95 * size)
+	for c in anim.get_animation_list():
+		if c.to_lower().contains("walk"):
+			anim.get_animation(c).loop_mode = Animation.LOOP_LINEAR
+			_walk = c
 	anim.play(_idles[0])
 	anim.seek(_rng.randf() * 5.0, true)
 
 
 var _idles: Array = []
+var _walk := ""
+var _block: SliceWorld.Box
+var _path := PackedVector3Array()
+var round_trip: Array = [] ## the places it feeds at, x and z
+var _leg := 0
+const ELEPHANT_PACE := 0.95
+
+
+func _tick_elephant(dt: float) -> void:
+	var h: Vector3 = level.hero.global_position
+	var near := _hero_dist(position)
+	var ridden: bool = near < 2.6 and h.y > position.y + 1.2
+	if state == "feed":
+		if _t > 14.0 and _path.is_empty() and not round_trip.is_empty() and not ridden and near > 4.0:
+			_leg = (_leg + 1) % round_trip.size()
+			var to: Vector2 = round_trip[_leg]
+			_path = level.world.way(position, Vector3(to.x, position.y, to.y))
+			if not _path.is_empty():
+				_t = 0.0
+				state = "walk"
+				anim.play(_walk, 0.9, ELEPHANT_PACE)
+				return
+		if _t > 14.0:
+			_t = 0.0
+			anim.play(_idles[_rng.randi() % _idles.size()], 0.8)
+		return
+	# on its way; it stops for him, on its back or before its feet
+	var ahead := Vector3(sin(facing), 0, cos(facing))
+	var blocked: bool = ridden or (near < 4.2 and ahead.dot((h - position).normalized()) > 0.3)
+	if blocked:
+		if anim.current_animation == _walk:
+			anim.play(_idles[0], 0.7)
+		return
+	if anim.current_animation != _walk:
+		anim.play(_walk, 0.7, ELEPHANT_PACE)
+	if _path.is_empty():
+		_t = 0.0
+		state = "feed"
+		anim.play(_idles[0], 0.9)
+		return
+	var to := _path[0]
+	var dir := Vector3(to.x - position.x, 0, to.z - position.z)
+	if dir.length() < 0.7:
+		_path.remove_at(0)
+		return
+	var off := angle_difference(facing, atan2(dir.x, dir.z))
+	facing += clampf(off, -dt * 0.55, dt * 0.55)
+	position += Vector3(sin(facing), 0, cos(facing)) * ELEPHANT_PACE * dt * clampf(1.2 - absf(off), 0.25, 1.0)
+	# four feet on uneven ground: it stands on the mean of front and back
+	var f := Vector3(sin(facing), 0, cos(facing)) * 1.1
+	var y1: float = level.height_at(position.x + f.x, position.z + f.z)
+	var y2: float = level.height_at(position.x - f.x, position.z - f.z)
+	position.y = lerpf(position.y, (y1 + y2) * 0.5, clampf(dt * 5.0, 0, 1))
+	rotation = Vector3(lerp_angle(rotation.x, -atan2(y1 - y2, 2.2), clampf(dt * 3.0, 0, 1)), facing, 0)
+	var size: float = KINDS.elephant.scale
+	_block.c = Vector2(position.x, position.z)
+	_block.yaw = facing
+	_block.y0 = position.y - 1.0
+	_block.y1 = position.y + 1.95 * size
 
 
 ## The nearest level, open ground.
@@ -221,6 +380,31 @@ const _SHADER_TAIL := """
 """
 
 
+## Comes back to a beaten camp: birds from the sky, the rest out of the trees.
+func come_home() -> void:
+	if kind in ["kite", "myna"]:
+		position.y += 16.0
+		return
+	if kind == "peacock":
+		position.y += 9.0
+		model.scale.x = 0.25 * KINDS.peacock.scale
+		return
+	if kind == "elephant":
+		return
+	var out: Vector3 = Vector3(home.x, 0, home.z) - level.hero.global_position
+	out.y = 0.0
+	position = home + (out.normalized() if out.length() > 0.5 else Vector3.RIGHT).rotated(Vector3.UP, _rng.randf_range(-0.9, 0.9)) * 15.0
+	_goal = home
+	_enter("return", "run", 0.1)
+
+
+## Rakshasas on the hunt, or the shadow lying over this spot.
+func _afraid() -> bool:
+	if level.mode == "title" or level.mood == null:
+		return false
+	return level.mood.hunters_near(position) < 15.0 or (state in ["hidden", "gone"] and level.mood.sick_at(home) > 0.3)
+
+
 func _enter(s: String, clip: String, blend := 0.25, speed := 1.0) -> void:
 	state = s
 	_t = 0.0
@@ -254,11 +438,28 @@ func tick(dt: float) -> void:
 	match kind:
 		"kite", "myna":
 			_tick_kite(dt)
+		"macaque" when high:
+			_tick_high(dt)
 		"elephant":
-			if _t > 14.0:
-				_t = 0.0
-				anim.play(_idles[_rng.randi() % _idles.size()], 0.8)
+			_tick_elephant(dt)
 		"peacock":
+			if _afraid(): # folds its fan and flies up into the trees
+				state = "gone"
+				_t = 0.0
+			elif state == "gone" and _t > 8.0:
+				state = "show"
+			_block.y1 = home.y + 0.95 if position.y < home.y + 0.3 else home.y - 0.5
+			if state == "gone":
+				model.scale.x = move_toward(model.scale.x, 0.25 * KINDS.peacock.scale, dt * 2.5)
+				if position.y < home.y + 14.0 and model.scale.x < 0.4:
+					position += Vector3(sin(facing) * 2.0, 5.0, cos(facing) * 2.0) * dt
+				model.visible = position.y < home.y + 13.0
+			elif position.y > home.y + 0.01: # glides down, then opens its fan
+				model.visible = true
+				var down := maxf(home.y, position.y - dt * 4.0)
+				position = Vector3(lerpf(position.x, home.x, clampf(dt * 1.5, 0, 1)), down, lerpf(position.z, home.z, clampf(dt * 1.5, 0, 1)))
+			else:
+				model.scale.x = move_toward(model.scale.x, KINDS.peacock.scale, dt * 0.7)
 			if _hero_dist(position) < 9.0:
 				_turn(level.hero.global_position - position, dt, 0.8)
 			rotation.y = facing
@@ -268,6 +469,7 @@ func tick(dt: float) -> void:
 		_gait = move_toward(_gait, _want.x, dt * 4.0)
 		_graze = move_toward(_graze, _want.y, dt * (0.9 if _want.y > 0.5 else 2.5))
 		if kind == "myna":
+			_want.x = 0.0 if state == "peck" else 1.0
 			_phase += dt * (17.0 if fmod(_t, 2.4) < 1.7 else 5.0)
 		else:
 			var pace: float = _pace(_gait)
@@ -314,19 +516,19 @@ func _wander(clip := "walk") -> void:
 	_enter("rest", "idle", 0.4)
 
 
-func _bolt() -> void:
-	## Runs for the trees: away from the hero, never across the trail, and
+func _bolt(h: Vector3, far := 13.0) -> void:
+	## Runs for the trees: away from what scared it, never across the trail, and
 	## towards the far side of the screen where the player can see it go.
-	var h: Vector3 = level.hero.global_position
+	h.y = position.y
 	var best := -INF
 	for i in 16:
 		var dir := Vector3(sin(TAU * i / 16.0), 0, cos(TAU * i / 16.0))
-		var p := position + dir * 13.0
+		var p := position + dir * far
 		var score := dir.dot((position - h).normalized()) * 2.0 + dir.dot(Vector3(1, 0, 1).normalized())
 		for k in [4.0, 8.0, 13.0]:
 			var q: Vector3 = position + dir * k
 			score += clampf(level.shape_dist(Vector2(q.x, q.z)), -4.0, 6.0) * 0.4
-			score -= level.corruption_at(q.x, q.z) * 4.0
+			score -= level.corruption_at(q.x, q.z) * level.mood.sick_at(q) * 4.0
 			score -= absf(level.height_at(q.x, q.z) - position.y) * 1.5
 		if score > best:
 			best = score
@@ -338,8 +540,11 @@ func _tick_dhole(dt: float) -> void:
 	var d := _hero_dist(position)
 	var watch_at: float = KINDS[kind].get("watch", WATCH_AT)
 	var scared: bool = d < KINDS[kind].get("flee", FLEE_AT) or (d < 11.0 and level.mode != "title" and level.hero.attacking())
-	if scared and state != "flee":
-		_bolt()
+	var hunted := _afraid()
+	if hunted and state != "gone" and not (state == "flee" and _t < 4.0):
+		_bolt(level.mood.hunt_at(), 20.0)
+	elif scared and state != "flee" and state != "gone":
+		_bolt(level.hero.global_position)
 	match state:
 		"rest":
 			if d < watch_at:
@@ -362,13 +567,16 @@ func _tick_dhole(dt: float) -> void:
 			if _move(_goal, KINDS[kind].get("run", RUN_SPEED), dt, 9.0) or _t > 4.0:
 				_enter("hidden", "idle-alert", 0.3)
 		"hidden":
-			if _t > 6.0 and _hero_dist(home) > 16.0:
+			if _t > 6.0 and not _afraid() and (_hero_dist(home) > 16.0 or _t > 14.0):
 				_goal = home
 				_enter("return", "walk", 0.3, 1.6)
 		"return":
 			if _move(_goal, _pace(1.0) * 1.6, dt, 4.0) or _t > 20.0:
 				_rest()
 	position.y = level.height_at(position.x, position.z)
+	if state == "wander" or state == "return" or state == "flee":
+		var c: Dictionary = level.world.collide(position, 0.35) # round trees and walls, not through them
+		position = Vector3(c.p.x, position.y, c.p.z)
 	# lean with the slope so the feet stay on the ground uphill
 	var f := Vector3(sin(facing), 0, cos(facing)) * 0.4
 	var rise: float = level.height_at(position.x + f.x, position.z + f.z) - level.height_at(position.x - f.x, position.z - f.z)
@@ -394,9 +602,35 @@ func _orbit_point() -> Vector3:
 
 
 func _tick_kite(dt: float) -> void:
+	if _afraid() and not state in ["gone", "takeoff", "perched"]:
+		if state == "peck":
+			_rise()
+		else:
+			_enter("gone", "flap", 0.2, 1.3)
 	match state:
+		"gone": # up and away till it is quiet
+			var off: Vector3 = position - level.mood.hunt_at()
+			off.y = 0.0
+			_fly(position + off.normalized() * 6.0 + Vector3(0, 7.0 if position.y < home.y + 22.0 else 0.0, 0), dt, 1.9)
+			if off.length() > 40.0:
+				position -= off.normalized() * (off.length() - 40.0)
+			if _t > 6.0 and not _afraid():
+				_enter("circle", "flap", 0.3)
+		"peck": # on the ground, hopping about
+			_want.x = 0.0
+			if _hero_dist(position) < 5.0:
+				_rise()
+			elif _t > _goal.y:
+				_t = 0.0
+				_goal = Vector3(_rng.randf_range(-1, 1), _rng.randf_range(0.4, 2.2), _rng.randf_range(-1, 1))
+				facing = atan2(_goal.x, _goal.z)
+				_from = position
+			if _t < 0.22 and _from != Vector3.ZERO:
+				position = _from + Vector3(sin(facing), 0, cos(facing)) * _t * 1.4
+				position.y = level.height_at(position.x, position.z) + sin(_t / 0.22 * PI) * 0.09
+			rotation = Vector3(maxf(0.0, sin(_t * 9.0)) * 0.5 if _t > 0.3 and _goal.y > 1.0 else 0.0, facing, 0)
 		"perched":
-			if _hero_dist(perch) < 5.0:
+			if _hero_dist(perch) < 5.0 or _afraid():
 				_from = position
 				facing = PI * 0.25
 				_enter("takeoff", "take-off", 0.1)
@@ -414,8 +648,19 @@ func _tick_kite(dt: float) -> void:
 			var climbing := vel.y > 0.35
 			var beat := fmod(_t, 6.0) < 1.6
 			_play("flap" if climbing or beat else "glide", 0.35, 0.8)
-			if perch != Vector3.INF and _t > 12.0 and _hero_dist(perch) > 13.0:
+			if flock and _t > 13.0 + _phase and _hero_dist(home) > 12.0 and not _afraid():
+				_enter("down", "flap", 0.3)
+			elif perch != Vector3.INF and _t > 12.0 and _hero_dist(perch) > 13.0:
 				_enter("approach", "glide", 0.4)
+		"down":
+			var spot := Vector3(home.x + sin(_orbit) * 1.6, 0, home.z + cos(_orbit * 1.7) * 1.6)
+			spot.y = level.height_at(spot.x, spot.z)
+			_fly(spot, dt, 0.8, 0.0)
+			if position.distance_to(spot) < 0.35 or _t > 12.0:
+				position = spot
+				_from = Vector3.ZERO
+				_goal.y = 1.0
+				_enter("peck", "idle")
 		"approach":
 			_fly(perch + Vector3(0, 0.9, 0), dt)
 			if position.distance_to(perch) < 2.0:
@@ -433,19 +678,26 @@ func _tick_kite(dt: float) -> void:
 		rotation = Vector3(0, facing, 0)
 
 
+## The flock goes up at once, each its own way.
+func _rise() -> void:
+	vel = Vector3(sin(facing), 1.4, cos(facing)) * 2.5
+	_orbit = _rng.randf() * TAU
+	_enter("circle", "flap")
+
+
 ## The circle point a little ahead of the bird, so it banks round smoothly.
 func _orbit_lead(dt: float) -> Vector3:
 	_orbit += dt * FLY_SPEED / CIRCLE_R
 	return _orbit_point()
 
 
-func _fly(to: Vector3, dt: float) -> void:
-	var want := (to - position).normalized() * FLY_SPEED * clampf(position.distance_to(to) / 1.5, 0.75, 1.3)
+func _fly(to: Vector3, dt: float, fast := 1.0, low := 1.5) -> void:
+	var want := (to - position).normalized() * FLY_SPEED * fast * clampf(position.distance_to(to) / 1.5, 0.75, 1.3)
 	vel = vel.lerp(want, clampf(dt * 2.0, 0, 1))
 	if vel.length() < 0.1:
 		vel = Vector3(sin(facing), 0, cos(facing)) * FLY_SPEED
 	position += vel * dt
-	position.y = maxf(position.y, level.height_at(position.x, position.z) + 1.5)
+	position.y = maxf(position.y, level.height_at(position.x, position.z) + low)
 	var before := facing
 	_turn(vel, dt, 5.0)
 	var turn := angle_difference(before, facing) / maxf(dt, 0.001)

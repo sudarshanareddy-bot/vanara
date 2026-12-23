@@ -33,12 +33,12 @@
 			{"when": ["start", "!said:meet"], "at": [1.7, 3.6], "yaw": 205, "there": true},
 			{"when": ["said:meet", "!done:watchers", "!said:shrine"], "at": [5.2, 51.6], "yaw": 215},
 			{"when": ["!start", "!done:watchers", "!said:shrine"], "at": [5.2, 51.6], "yaw": 215},
-			{"when": ["done:watchers", "!said:freed"], "at": [-9.6, 62.0], "yaw": 250},
+			{"when": ["done:watchers", "!said:freed"], "at": [-14.6, 56.0], "yaw": 300},
 			{"when": ["said:freed", "camp:a2", "!said:gate"], "at": [-3.4, 84.6], "yaw": 200},
 			{"when": ["!done:watchers", "camp:a2", "!said:gate"], "at": [-3.4, 84.6], "yaw": 200}
 		],
 		"laghu": [
-			{"when": ["done:watchers", "!said:freed"], "at": [-8.2, 60.6], "yaw": 260}
+			{"when": ["done:watchers", "!said:freed"], "at": [-13.2, 54.8], "yaw": 310}
 		]
 	},
 	"talks": [

@@ -340,7 +340,6 @@ func _talking(dt: float) -> void:
 	var h := lv.hero
 	# somebody attacks: he has his hands free at once, and can talk again later
 	if h.dead or h.hp < _hp or lv._live_demons() > 0 or fig_of(talk.who) == null:
-		print("talk broken: ", h.dead, h.hp < _hp, lv._live_demons(), fig_of(talk.who))
 		return _stop()
 	_k = move_toward(_k, 1.0, dt * 1.6)
 	_line_t += dt

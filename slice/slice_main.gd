@@ -12,6 +12,7 @@ extends Node
 ##   --slice-fight   film the weapons, finishers and the tail hang
 ##   --slice-ui   save a picture of every screen, sign and hint
 ##   --slice-story   save pictures of talks, films and leaves of lore
+##   --slice-mood   film the land sickening near rakshasas, and healing
 ##   --slice-map   draw the level from above as a plan
 ##   --slice-stealth   film sneaking and the Eight Watchers
 ##   --slice-tests   run the slice's automated checks
@@ -85,6 +86,9 @@ func _ready() -> void:
 		return
 	if "--slice-lush" in args:
 		add_child(load("res://slice/tests/lush_shots.gd").new())
+		return
+	if "--slice-mood" in args:
+		add_child(load("res://slice/tests/mood_shots.gd").new())
 		return
 	if "--slice-moves" in args:
 		add_child(load("res://slice/tests/move_shots.gd").new())
