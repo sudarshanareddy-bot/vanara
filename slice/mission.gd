@@ -19,6 +19,15 @@ var drum_cut := false
 var _hold := 0.0 ## how long E is held at a captive or the drum
 var _called: Array = [] ## whom the drum brought
 var _runner_t := 0.0
+var _posts := {} ## name of a guard: he himself
+var _gone: Array = [] ## the guards already slain at the last checkpoint
+var _cry: SliceDemon ## draws breath to call the whole camp
+var _cry_t := 0.0
+var heat := 0.0 ## seconds he has fought on in their sight
+var _blow_t := 0.0 ## a while after his last blow
+var _cried := false
+var _wave := 0 ## how many times the drum has brought more
+var _wave_t := 0.0
 
 
 static func open(file: String) -> SliceMission:
@@ -175,12 +184,28 @@ func _build_captive(c: Dictionary) -> void:
 # ------------------------------------------------------------------ playing
 func start() -> void:
 	for g in d.guards:
-		var path: Array = g.get("beat", [])
-		var at: Array = path[0] if not path.is_empty() else g.at
-		var one := lv._spawn(g.kind, Vector3(at[0], 0, at[1]), id, false)
-		one.looks = g.get("looks", []).map(func(a): return deg_to_rad(a))
-		one.stand_guard()
-		one.beat = path.map(func(p): return Vector3(p[0], 0, p[1]))
+		_post(g)
+
+
+## Puts a guard in his place.
+func _post(g: Dictionary) -> void:
+	var path: Array = g.get("beat", [])
+	var at: Array = path[0] if not path.is_empty() else g.at
+	var one := lv._spawn(g.kind, Vector3(at[0], 0, at[1]), id, false)
+	one.looks = g.get("looks", []).map(func(a): return deg_to_rad(a))
+	one.stand_guard()
+	one.beat = path.map(func(p): return Vector3(p[0], 0, p[1]))
+	_posts[g.name] = one
+
+
+## Whose places are empty now.
+## A journey goes on: those already slain then stay slain after a fall too.
+func recount() -> void:
+	_gone = _posts.keys().filter(func(n): return not _posts[n] in lv.demons)
+
+
+func _empty_posts() -> Array:
+	return _posts.keys().filter(func(n): return not is_instance_valid(_posts[n]) or _posts[n].dead)
 
 
 func left_to_free() -> int:
@@ -204,11 +229,15 @@ func tick(dt: float) -> bool:
 		if near < 3.0 and h.mover.state != "swim":
 			entered = true
 			lv.checkpoint = _ground(d.entry[0], d.entry[1])
+			_gone = _empty_posts()
 			lv.hud.story(d.kicker, d.title, d.intro, 4.0)
 		return false
 	_runner_t -= dt
 	if seen:
 		send_runner()
+	_warm(dt)
+	_call_out(dt)
+	_waves(dt)
 	_hands(dt)
 	if done or near > 12.0:
 		return false
@@ -293,6 +322,7 @@ func _free(c: Dictionary) -> void:
 			if Vector2(one[0] - c.at.x, one[1] - c.at.z).length() < Vector2(best[0] - c.at.x, best[1] - c.at.z).length():
 				best = one
 		lv.checkpoint = _ground(best[0], best[1])
+		_gone = _empty_posts()
 
 
 ## Up into the nearest tree and away.
@@ -359,13 +389,93 @@ func ring() -> void:
 		if is_instance_valid(g) and not g.dead and g.group == id and g.unaware():
 			g.known = lv.hero.position
 			g.rouse(false)
-	for p in d.reinforce:
-		var one := lv._spawn("scout" if _called.size() % 2 == 0 else "grunt", Vector3(p[0], 0, p[1]), id)
+	_next_wave()
+
+
+## Whoever saw him first calls the whole camp, if he still has him in sight a
+## breath later. A blow stops him, and so does slipping out of his sight, but
+## then the next who sees him draws breath.
+func _call_out(dt: float) -> void:
+	if _cried or done or not seen:
+		return
+	if not _can_call(_cry):
+		_cry = null
+		for g in lv.demons:
+			if _can_call(g):
+				_cry = g
+				_cry_t = d.cry
+				break
+		if heat < 4.0 or _cry == null: # the noise of a longer fight wakes them anyway
+			return
+		_cry_t = 0.0
+	_cry_t -= dt
+	if _cry_t > 0.0:
+		return
+	_cried = true
+	lv.audio.play_at("roar", _cry.position, -4.0, 1.5)
+	lv.view.noise_ring(_cry.position, 22.0, 1.0)
+	lv.hud.toast("He calls the whole camp! Break out of their sight and hide")
+	for g in lv.demons:
+		if is_instance_valid(g) and not g.dead and g.group == id and g.unaware():
+			var life: int = lv.falls
+			get_tree().create_timer(0.4 + g.position.distance_to(_cry.position) * 0.05).timeout.connect(func():
+				if is_instance_valid(g) and not g.dead and lv.falls == life:
+					g.known = lv.hero.position
+					g.rouse(false))
+	_cry = null
+
+
+func _can_call(g) -> bool:
+	return is_instance_valid(g) and not g.dead and g.group == id and g.lost < 0.5 and g.state in ["chase", "windup", "strike", "to_drum"]
+
+
+## The longer he stands and fights them, the better they fight together. Whoever
+## runs instead cools them down again, so that a flight is always worth it.
+func _warm(dt: float) -> void:
+	var eyes := lv.demons.any(func(g): return is_instance_valid(g) and not g.dead and g.group == id and not g.unaware() and g.lost < 0.5)
+	_blow_t = 3.0 if lv.hero.attacking() else _blow_t - dt
+	heat = clampf(heat + (dt if eyes and _blow_t > 0.0 else -dt), 0.0, 30.0)
+
+
+func _fights() -> bool:
+	return heat > 0.0 and _blow_t > 0.0
+
+
+func roused() -> bool:
+	return heat > d.fury_from
+
+
+## From 1 up to what the file says.
+func fury() -> float:
+	return 1.0 + (d.fury - 1.0) * clampf((heat - d.fury_from) / d.fury_over, 0.0, 1.0)
+
+
+## The drum goes on calling while he fights them. Cut its skin, or get away
+## from them, and no more come.
+func _waves(dt: float) -> void:
+	if drum_cut and _wave == 0 and not alarm and not done and heat > d.patrol_after:
+		lv.hud.toast("A patrol has heard the fighting")
+		_next_wave() # the silent drum spares him the rest
+	if not alarm or done or drum_cut or _wave >= d.reinforce.size():
+		return
+	if _fights():
+		_wave_t -= dt
+		if _wave_t <= 0.0:
+			lv.hud.toast("The drum brings more of them. Cut its skin, or hide")
+			_next_wave()
+
+
+func _next_wave() -> void:
+	_wave_t = d.wave_every
+	for p in d.reinforce[_wave]:
+		var one := lv._spawn(p[0], Vector3(p[1], 0, p[2]), id)
 		one.known = lv.hero.position
 		_called.append(one)
+	_wave += 1
 
 
-## He fell: they go back to their places and calm down.
+## He fell: they go back to their places and calm down, and the camp is again
+## as it was when he last freed a scout.
 func reset() -> void:
 	alarm = false
 	seen = false
@@ -374,6 +484,14 @@ func reset() -> void:
 			lv.demons.erase(one)
 			one.queue_free()
 	_called.clear()
+	if entered and not done: # others take the places of those slain since the last checkpoint
+		for g in d.guards:
+			if not g.name in _gone and g.name in _empty_posts():
+				_post(g)
+	_cry = null
+	_cried = false
+	_wave = 0
+	heat = 0.0
 	_hold = 0.0
 
 

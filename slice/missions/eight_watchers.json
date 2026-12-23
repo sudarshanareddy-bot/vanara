@@ -8,16 +8,21 @@
 	"area": [-31, 76, 18.5],
 	"entry": [-14.5, 63.5],
 	"shout": 8.5,
+	"cry": 1.7,
+	"at_once": 3,
+	"fury": 2.4,
+	"fury_from": 5,
+	"fury_over": 14,
 	"clear": [[-37.6, 77.4, 2.2], [-24, 71, 4.5], [-31, 78, 6.5], [-39, 73, 4.5], [-38, 84, 4.5]],
 	"guards": [
 		{"name": "gate", "kind": "grunt", "at": [-22.0, 71.8], "looks": [115, 10]},
-		{"name": "path", "kind": "grunt", "beat": [[-25.5, 71.5], [-20.4, 78.0], [-26.6, 81.4]]},
-		{"name": "fire", "kind": "grunt", "at": [-29.0, 78.5], "looks": [250, 170]},
+		{"name": "path", "kind": "scout", "beat": [[-25.5, 71.5], [-20.4, 78.0], [-26.6, 81.4]]},
+		{"name": "fire", "kind": "bruiser", "at": [-29.0, 78.5], "looks": [250, 170]},
 		{"name": "drummer", "kind": "grunt", "at": [-33.0, 80.0], "looks": [120, 30]},
 		{"name": "seer", "kind": "spy", "at": [-34.5, 75.5], "looks": [100, 200, 300]},
 		{"name": "bank", "kind": "grunt", "beat": [[-41.0, 70.0], [-41.5, 79.0]]},
-		{"name": "south", "kind": "scout", "beat": [[-27.0, 84.5], [-35.5, 85.5]]},
-		{"name": "shore", "kind": "grunt", "at": [-39.5, 85.5], "looks": [170, 80]}
+		{"name": "south", "kind": "grunt", "beat": [[-27.0, 84.5], [-35.5, 85.5]]},
+		{"name": "shore", "kind": "archer", "at": [-39.5, 85.5], "looks": [170, 80]}
 	],
 	"hides": [
 		[-18.9, 80.0, 1.5], [-26.9, 74.4, 1.5], [-20.9, 75.2, 1.6], [-25.8, 79.6, 1.7], [-30.6, 73.4, 1.6],
@@ -38,7 +43,13 @@
 		{"at": [-32.6, 75.6], "yaw": 200, "says": "She let something fall on Rishyamukha, wrapped in golden silk. Five of Sugriva’s people keep it."},
 		{"at": [-41.0, 84.6], "yaw": 150, "says": "The watchers asked what fell from the sky. We told them nothing."}
 	],
-	"reinforce": [[-20, 88], [-42, 66], [-26, 90]],
+	"reinforce": [
+		[["grunt", -20, 88], ["archer", -42, 66], ["grunt", -26, 90]],
+		[["bruiser", -42, 66], ["scout", -20, 88], ["grunt", -44, 88]],
+		[["grunt", -20, 88], ["scout", -44, 88], ["archer", -26, 90]]
+	],
+	"wave_every": 14,
+	"patrol_after": 7,
 	"done": {
 		"title": "The Scouts Are Free",
 		"lore": "Valmiki tells that Ravana sent eight rakshasas to Janasthana to watch Rama, and that Sita dropped her jewels among five vanaras on a hill. The scouts and their rescue are made up for this game."
