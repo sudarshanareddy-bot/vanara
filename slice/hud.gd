@@ -239,7 +239,7 @@ func saved() -> void:
 	if _saved == null:
 		_saved = Control.new()
 		_saved.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		SliceUi.pin(_saved, Control.PRESET_TOP_RIGHT, Vector2(-360, 62), Vector2(130, 40))
+		SliceUi.pin(_saved, Control.PRESET_TOP_RIGHT, Vector2(-470, 14), Vector2(130, 40))
 		_saved.draw.connect(func():
 			var bob := sin(Time.get_ticks_msec() * 0.011) * 1.2
 			var c := Vector2(22, 26)
