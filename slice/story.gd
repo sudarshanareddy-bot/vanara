@@ -1,0 +1,523 @@
+class_name SliceStory
+extends Node3D
+## Tells the story of a level from a file in slice/stories/: people who stand
+## in the world and talk, lines called out in passing, films made of old
+## paintings, and leaves of lore to find. A new level needs a new file and
+## nothing here. It watches the level and never steers it.
+
+signal reads(card: String) ## he picks up a bundle of leaves
+
+const DIR := "res://slice/stories/"
+const NEAR := 3.2 ## how close he must be to talk
+const LORE := {"found": []}
+
+static var _files := {}
+
+var lv: SliceLevel
+var d := {}
+var said: Array = [] ## talks and calls already heard on this journey; saved with it
+var talk := {} ## the one going on
+var at_line := 0
+var box: SliceTalkBox
+var _cast := {} ## who -> {fig, spot, called}
+var _bundles: Array = []
+var _k := 0.0 ## 0 the game's camera, 1 the talk's
+var _view := Transform3D()
+var _side := 1.0
+var _quiet := 0.0 ## seconds until the next call or toast
+var _news: Array = [] ## leaves just earned, not told yet
+var _hp := 0.0
+var _hero_eyes: SliceLookMod
+var _line_t := 0.0
+
+
+static func read(file: String) -> Dictionary:
+	if not _files.has(file):
+		_files[file] = (load(DIR + file + ".json") as JSON).data
+	return _files[file]
+
+
+static func card(id: String) -> Dictionary:
+	return read("cards").cards.get(id, {})
+
+
+static func found() -> Array:
+	return SliceSave.part("lore", LORE).found
+
+
+func setup(level: SliceLevel, file: String) -> void:
+	lv = level
+	d = read(file)
+	box = SliceTalkBox.new()
+	add_child(box)
+	for l in d.leaves:
+		_lay(l)
+
+
+## A new journey, or one that goes on (then `heard` comes from the save).
+func begin(heard := []) -> void:
+	said = heard.duplicate()
+	for who in _cast:
+		if is_instance_valid(_cast[who].fig):
+			_cast[who].fig.queue_free()
+	_cast.clear()
+	_news.clear()
+	_quiet = 3.0
+	_stop()
+	_k = 0.0
+	for b in _bundles:
+		b.node.visible = true
+	# what was earned before is not told again
+	for e in d.earned:
+		if holds(e.when):
+			earn(e.card, false)
+
+
+# ------------------------------------------------------------------ facts
+func holds(when: Array) -> bool:
+	return when.all(func(w): return not _fact(w.substr(1)) if w.begins_with("!") else _fact(w))
+
+
+func _fact(w: String) -> bool:
+	var what := w.get_slice(":", 0)
+	var name_ := w.get_slice(":", 1)
+	match what:
+		"start": return lv.progress._from == "start"
+		"said": return name_ in said
+		"camp": return name_ in lv.camps_broken
+		"stage": return lv.stage == name_
+		"lamp": return lv.lamps.any(func(l): return l.id == name_ and l.lit)
+		"entered": return lv.missions.any(func(m): return m.id == name_ and m.entered)
+		"done": return lv.missions.any(func(m): return m.id == name_ and m.done)
+	push_error("story: no such fact: " + w)
+	return false
+
+
+func film(name_: String) -> Array:
+	return d.films.get(name_, []).filter(func(p): return holds(p.get("when", [])))
+
+
+func _hear(id: String) -> void:
+	if not id in said:
+		said.append(id)
+		lv.progress.want()
+
+
+# ------------------------------------------------------------------ every frame, before the level looks at its lamps
+func tick(dt: float) -> void:
+	var real := dt / maxf(Engine.time_scale, 0.01)
+	if not talk.is_empty():
+		return _talking(real)
+	_k = move_toward(_k, 0.0, real * 1.8)
+	_people()
+	_quiet -= real
+	if lv.hero.dead:
+		return
+	var calm := lv._live_demons() == 0 and lv.stage != "boss"
+	for e in d.earned:
+		if not e.card in found() and holds(e.when):
+			earn(e.card)
+	if not calm:
+		return
+	if lv.tip == "":
+		_offers()
+	if _quiet <= 0.0 and lv.stage == "roam" and lv.hud.story_box.modulate.a < 0.05:
+		_calls()
+
+
+func _offers() -> void:
+	var h := lv.hero
+	if not h.input_enabled or not h.mover.grounded() or h.attacking() or h.crouching and _guarded():
+		return
+	var t := _talk_here()
+	if not t.is_empty():
+		lv.tip = "[s_interact]  Talk to %s" % read("people")[t.who].name
+		if Input.is_action_just_pressed("s_interact"):
+			_start(t)
+		return
+	for b in _bundles:
+		if h.position.distance_to(b.at) < 1.9:
+			lv.tip = "[s_interact]  Read the palm leaves"
+			if Input.is_action_just_pressed("s_interact"):
+				earn(b.card, false)
+				lv.audio.play("click", -4.0)
+				reads.emit.call_deferred(b.card)
+			return
+
+
+func _guarded() -> bool:
+	return lv.demons.any(func(g): return is_instance_valid(g) and not g.dead and g.position.distance_to(lv.hero.position) < 9.0)
+
+
+func _talk_here() -> Dictionary:
+	for t in d.talks:
+		var c: Dictionary = _cast.get(t.who, {})
+		if c.is_empty() or not is_instance_valid(c.fig) or c.fig.leaping():
+			continue
+		if c.fig.position.distance_to(lv.hero.position) < NEAR and holds(t.when):
+			return t
+	return {}
+
+
+## Words shouted as he comes by, one at a time and never over a fight.
+func _calls() -> void:
+	if not _news.is_empty():
+		lv.hud.toast("A new leaf of lore: %s. Read it when you pause" % card(_news.pop_front()).title)
+		_quiet = 5.0
+		return
+	var h := lv.hero
+	for t in d.talks:
+		var c: Dictionary = _cast.get(t.who, {})
+		if t.has("calls") and not c.is_empty() and is_instance_valid(c.fig) and not c.get("called", false) and not c.fig.leaping() and holds(t.when) and c.fig.position.distance_to(h.position) < 11.0:
+			c.called = true
+			_say(t.who, t.calls, 3.5)
+			return
+	for b in d.barks:
+		if not b.id in said and holds(b.when) and (not b.has("past") or h.position.z > b.past[1]):
+			_hear(b.id)
+			_say(b.who, b.says, 5.0)
+			return
+
+
+func _say(who: String, what: String, secs: float) -> void:
+	lv.hud.say(read("people")[who].name, what, secs)
+	_quiet = secs + 2.0
+
+
+# ------------------------------------------------------------------ people
+func _ground(at: Array) -> Vector3:
+	return Vector3(at[0], lv.height_at(at[0], at[1]), at[1])
+
+
+## Up in the nearest tree, where they come from and go to.
+func _tree_by(from: Vector3) -> Vector3:
+	var best := from + Vector3(0, 7, 14)
+	var least := INF
+	for t in lv._tree_spots:
+		var far := Vector2(t.x - from.x, t.y - from.z).length()
+		if far > 4.0 and far < least:
+			least = far
+			best = Vector3(t.x, lv.height_at(t.x, t.y) + 6.5, t.y)
+	return best
+
+
+func _people() -> void:
+	var h := lv.hero
+	for who in d.cast:
+		var c: Dictionary = _cast.get_or_add(who, {"fig": null, "spot": -1})
+		var want := -1
+		for i in d.cast[who].size():
+			if holds(d.cast[who][i].when):
+				want = i
+		var fig: SliceVanara = c.fig if is_instance_valid(c.fig) else null
+		if want != c.spot:
+			if fig and fig.leaping():
+				continue
+			if fig:
+				var up := _tree_by(fig.position)
+				fig.eyes.at = Vector3.INF
+				fig.leap(up, 0.5, 1.2, func():
+					lv.rustle(up, 1.2)
+					fig.queue_free())
+			c.fig = null
+			c.spot = want
+			c.called = false
+			continue
+		if want < 0:
+			continue
+		var s: Dictionary = d.cast[who][want]
+		var at := lv.world.collide(_ground(s.at), 0.4).p as Vector3
+		var far := at.distance_to(h.position)
+		if fig == null:
+			if far < (30.0 if s.has("there") else 13.0):
+				c.fig = _enter(who, at, s)
+		elif far > 45.0:
+			fig.queue_free()
+			c.fig = null
+		else:
+			fig.eyes.at = h.position + Vector3(0, 1.55, 0) if far < 9.0 else Vector3.INF
+			if not fig.leaping():
+				var to := (h.position - fig.position) * Vector3(1, 0, 1)
+				var yaw := atan2(to.x, to.z) if far < 5.0 else deg_to_rad(s.yaw)
+				fig.rotation.y = lerp_angle(fig.rotation.y, yaw, clampf(get_process_delta_time() * 4.0, 0, 1))
+				fig.play_clip("Idle", 0.3)
+
+
+func _enter(who: String, at: Vector3, s: Dictionary) -> SliceVanara:
+	var p: Dictionary = read("people")[who]
+	var fig := SliceVanara.new()
+	add_child(fig)
+	fig.setup(p.look, Color(p.get("tint", "ffffff")))
+	fig.rotation.y = deg_to_rad(s.yaw)
+	fig.position = at
+	if not s.has("there"):
+		var up := _tree_by(at)
+		lv.rustle(up, 1.2)
+		fig.position = up
+		fig.leap(at, 0.25, 1.1)
+	return fig
+
+
+# ------------------------------------------------------------------ a talk
+func _start(t: Dictionary) -> void:
+	talk = t
+	at_line = -1
+	var h := lv.hero
+	_hp = h.hp
+	h.input_enabled = false
+	h.crouching = false
+	h.vel = Vector3.ZERO
+	lv.hud.set_play_visible(false)
+	if lv.hud.say_box:
+		lv.hud._say_t = 0.0
+	lv.audio.play("click", -10.0)
+	for who in _cast:
+		if is_instance_valid(_cast[who].fig):
+			_cast[who].fig.near(true)
+	if h.skel and h.skel.find_bone("DEF-head") >= 0 and _hero_eyes == null:
+		_hero_eyes = SliceLookMod.new()
+		h.skel.add_child(_hero_eyes)
+	_side = _clear_side()
+	_next()
+
+
+func fig_of(who: String) -> Node3D:
+	if who == "angada":
+		return lv.hero
+	var c: Dictionary = _cast.get(who, {})
+	return c.fig if not c.is_empty() and is_instance_valid(c.fig) else null
+
+
+func _next() -> void:
+	at_line += 1
+	if at_line >= talk.lines.size():
+		return _finish()
+	var l: Array = talk.lines[at_line]
+	_line_t = 0.0
+	box.show_line(read("people")[l[0]].name, l[1], at_line == talk.lines.size() - 1)
+	for who in _cast:
+		var f := fig_of(who) as SliceVanara
+		if f:
+			f.eyes.speaks = who == l[0]
+			var other := fig_of(l[0]) if who != l[0] else lv.hero as Node3D
+			if other == null:
+				other = lv.hero
+			f.eyes.at = other.position + Vector3(0, 1.5, 0)
+			f.play_clip("Idle_Talking" if who == l[0] else "Idle", 0.35)
+	if _hero_eyes:
+		_hero_eyes.speaks = l[0] == "angada"
+	_aim()
+
+
+## Heard to the end, or he had enough: either way it is said.
+func _finish() -> void:
+	var t := talk
+	_stop()
+	_hear(t.id)
+	if t.has("card"):
+		earn(t.card)
+
+
+func _stop() -> void:
+	if talk.is_empty():
+		return
+	talk = {}
+	box.close()
+	lv.hero.input_enabled = true
+	lv.hud.set_play_visible(true)
+	_quiet = 1.5
+	if _hero_eyes:
+		_hero_eyes.at = Vector3.INF
+		_hero_eyes.speaks = false
+	for who in _cast:
+		var f := fig_of(who) as SliceVanara
+		if f:
+			f.near(false)
+			f.eyes.speaks = false
+
+
+func _talking(dt: float) -> void:
+	var h := lv.hero
+	# somebody attacks: he has his hands free at once, and can talk again later
+	if h.dead or h.hp < _hp or lv._live_demons() > 0 or fig_of(talk.who) == null:
+		return _stop()
+	_k = move_toward(_k, 1.0, dt * 1.6)
+	_line_t += dt
+	var to := (fig_of(talk.who).position - h.position) * Vector3(1, 0, 1)
+	h.turn_towards(to, dt, 7.0)
+	for who in _cast:
+		var f := fig_of(who) as SliceVanara
+		if f and not f.leaping():
+			var back: Vector3 = (h.position - f.position) * Vector3(1, 0, 1)
+			f.rotation.y = lerp_angle(f.rotation.y, atan2(back.x, back.z), clampf(dt * 6.0, 0, 1))
+	if _hero_eyes:
+		var who: String = talk.lines[at_line][0]
+		var other := fig_of(who if who != "angada" else talk.who)
+		_hero_eyes.at = (other.position if other else h.position) + Vector3(0, 1.42, 0)
+	_aim()
+	if _line_t > 0.18:
+		for a in ["s_interact", "s_jump", "s_attack", "ui_accept"]:
+			if Input.is_action_just_pressed(a):
+				if box.writing():
+					box.write_all()
+				else:
+					lv.audio.play("click", -14.0)
+					_next()
+				return
+
+
+func _input(ev: InputEvent) -> void:
+	if not talk.is_empty() and SliceKeys.hit(ev, "s_pause") and not get_tree().paused:
+		get_viewport().set_input_as_handled()
+		_finish()
+
+
+# ------------------------------------------------------------------ the camera of a talk
+func _head(n: Node3D) -> Vector3:
+	return n.global_position + Vector3(0, 1.72 if n == lv.hero else 1.44, 0)
+
+
+## Over the listener's shoulder at the one who speaks.
+func _shot(speaker: Node3D, listener: Node3D, side: float) -> Array:
+	var a := _head(speaker)
+	var b := _head(listener)
+	var way := (a - b) * Vector3(1, 0, 1)
+	way = way.normalized() if way.length() > 0.1 else Vector3.BACK
+	var right := way.cross(Vector3.UP)
+	var from := b - way * 1.05 + right * side * 0.95 + Vector3(0, 0.12, 0)
+	from.y = maxf(from.y, lv.height_at(from.x, from.z) + 0.8)
+	return [from, a + Vector3(0, -0.22, 0) + right * side * 0.12]
+
+
+func _clear_side() -> float:
+	var best := 1.0
+	var least := INF
+	for side in [1.0, -1.0]:
+		var cost := 0.0
+		for pair in [[fig_of(talk.who), lv.hero], [lv.hero, fig_of(talk.who)]]:
+			var s := _shot(pair[0], pair[1], side)
+			for t in [0.0, 0.25, 0.5, 0.75]:
+				var p: Vector3 = s[0].lerp(s[1], t)
+				if lv.world.in_stone(p):
+					cost += 4.0
+				for l in lv.world.near_limbs(p):
+					if Geometry3D.get_closest_point_to_segment(p, l.a, l.b).distance_to(p) < l.r(0.0) + 0.35:
+						cost += 3.0
+				if lv.world.cover_at(p.x, p.z):
+					cost += 1.0
+		if cost < least:
+			least = cost
+			best = side
+	return best
+
+
+func _aim() -> void:
+	var who := fig_of(talk.lines[at_line][0])
+	var other: Node3D = lv.hero if who != lv.hero else fig_of(talk.who)
+	if who == null or other == null:
+		return
+	var s := _shot(who, other, _side)
+	var push := minf(_line_t * 0.02, 0.16) # drifts in while the words are read
+	var from: Vector3 = s[0].lerp(s[1], push)
+	_view = Transform3D(Basis(), from).looking_at(s[1])
+
+
+## Last word on the camera, after the level has placed it.
+func lean(cam: Camera3D) -> void:
+	if _k <= 0.0:
+		return
+	var k := smoothstep(0.0, 1.0, _k)
+	cam.global_transform = cam.global_transform.interpolate_with(_view, k)
+	cam.fov = lerpf(40.0, 34.0, k)
+	if k > 0.3: # leaves open round the two of them
+		RenderingServer.global_shader_parameter_set("hero_room", 1.9)
+
+
+# ------------------------------------------------------------------ leaves of lore
+## His for good, in every journey.
+func earn(id: String, tell := true) -> bool:
+	if id in found():
+		return false
+	found().append(id)
+	lv.progress.want()
+	if tell:
+		_news.append(id)
+	return true
+
+
+## A bundle of palm leaves on a flat stone, tied with red cord.
+func _lay(l: Dictionary) -> void:
+	var n := Node3D.new()
+	add_child(n)
+	var at := _ground(l.at)
+	n.position = at
+	n.rotation.y = deg_to_rad(l.yaw)
+	var part := func(size: Vector3, pos: Vector3, col: Color, turn := 0.0, rough := 0.85) -> MeshInstance3D:
+		var m := MeshInstance3D.new()
+		var b := BoxMesh.new()
+		b.size = size
+		m.mesh = b
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = col
+		mat.roughness = rough
+		m.material_override = mat
+		m.position = pos
+		m.rotation.y = turn
+		n.add_child(m)
+		return m
+	var stone := MeshInstance3D.new()
+	var c := CylinderMesh.new()
+	c.top_radius = 0.34
+	c.bottom_radius = 0.46
+	c.height = 0.7
+	c.radial_segments = 9
+	stone.mesh = c
+	stone.position.y = 0.12
+	var sm := StandardMaterial3D.new()
+	sm.albedo_texture = lv._tex("mossy_rock/mossy_rock_diff_1k.jpg")
+	sm.roughness = 0.95
+	stone.material_override = sm
+	n.add_child(stone)
+	part.call(Vector3(0.62, 0.02, 0.13), Vector3(0, 0.485, 0), Color(0.32, 0.12, 0.05))
+	for i in 9:
+		part.call(Vector3(0.58 + sin(i * 3.1) * 0.012, 0.008, 0.115), Vector3(sin(i * 2.3) * 0.006, 0.5 + i * 0.0095, cos(i * 1.7) * 0.004), Color(0.86, 0.72, 0.46).darkened(0.12 * (i % 2)), sin(i * 5.0) * 0.02)
+	part.call(Vector3(0.62, 0.02, 0.13), Vector3(0, 0.598, 0), Color(0.4, 0.15, 0.06))
+	for x in [-0.13, 0.13]:
+		part.call(Vector3(0.022, 0.15, 0.142), Vector3(x, 0.54, 0), Color(0.62, 0.05, 0.03))
+	part.call(Vector3(0.05, 0.02, 0.05), Vector3(-0.13, 0.618, 0), Color(1.0, 0.55, 0.1), 0.6)
+	var glow := OmniLight3D.new()
+	glow.light_color = Color(1.0, 0.78, 0.42)
+	glow.light_energy = 0.9
+	glow.omni_range = 2.2
+	glow.position.y = 1.1
+	n.add_child(glow)
+	n.add_child(_petals())
+	lv.world.add_box(Vector2(at.x, at.z), Vector2(0.36, 0.36), 0.0, at.y - 0.3, at.y + 0.48)
+	_bundles.append({"node": n, "card": l.card, "at": at})
+
+
+## A few gold motes rising, so that the eye finds it from the trail.
+func _petals() -> CPUParticles3D:
+	var p := CPUParticles3D.new()
+	p.amount = 7
+	p.lifetime = 2.6
+	p.preprocess = 2.0
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	p.emission_sphere_radius = 0.3
+	p.position.y = 0.6
+	p.direction = Vector3.UP
+	p.spread = 20.0
+	p.gravity = Vector3.ZERO
+	p.initial_velocity_min = 0.2
+	p.initial_velocity_max = 0.45
+	p.scale_amount_min = 0.5
+	p.scale_amount_max = 1.0
+	var q := QuadMesh.new()
+	q.size = Vector2(0.035, 0.035)
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = Color(1.0, 0.75, 0.3)
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	q.material = m
+	p.mesh = q
+	return p

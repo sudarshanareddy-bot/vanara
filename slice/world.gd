@@ -114,6 +114,8 @@ func _init(trail_dist: Callable) -> void:
 			heights[j * (W + 1) + i] = _shape(X0 + i, Z0 + j)
 	for f in SliceBuildings.footings():
 		_level_off(f)
+	for p in PONDS:
+		_dig(p)
 
 
 ## Distance past the edge of the land: negative inside, positive over the river.
@@ -139,6 +141,34 @@ func _shape(x: float, z: float) -> float:
 	if e > -1.0:
 		y = lerpf(y, BED, smoothstep(-1.0, 3.0, e))
 	return y
+
+
+## Lotus ponds one can wade through: x, z, how wide, how deep.
+const PONDS := [Vector4(-7.0, 52.5, 5.2, 0.62)]
+var pond_level := PackedFloat32Array()
+
+
+## Metres inside the uneven edge of a pond; negative outside.
+func pond_at(x: float, z: float) -> float:
+	var best := -INF
+	for p in PONDS:
+		var v := Vector2(x - p.x, z - p.y)
+		var a := v.angle()
+		best = maxf(best, p.z * (1.0 + 0.13 * sin(a * 2.0 + 0.7) + 0.08 * sin(a * 3.0 + p.x)) - v.length())
+	return best
+
+
+func _dig(p: Vector4) -> void:
+	var y := height(p.x, p.y)
+	pond_level.append(y - 0.10)
+	var reach := ceili(p.z * 1.25) + 4
+	for j in range(int(p.y) - reach - Z0, int(p.y) + reach - Z0 + 1):
+		for i in range(int(p.x) - reach - X0, int(p.x) + reach - X0 + 1):
+			var d := pond_at(X0 + i, Z0 + j)
+			if d < -4.0:
+				continue
+			var k := j * (W + 1) + i
+			heights[k] = lerpf(heights[k], y, smoothstep(-4.0, -0.6, d)) - (0.1 + p.w) * smoothstep(-0.7, 1.7, d)
 
 
 ## Levels the ground where a building stands, easing back over three metres.

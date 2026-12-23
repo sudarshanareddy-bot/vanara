@@ -196,7 +196,7 @@ func _weapons() -> void:
 			pins = {d: d.position, d2: d2.position}
 			await _wait(0.2)
 			if heavy:
-				await _press("s_heavy", 0.9)
+				await _press("s_heavy", 1.5)
 				await _wait(1.4)
 			else:
 				for i in 5:
@@ -204,8 +204,9 @@ func _weapons() -> void:
 					await _wait(0.38)
 			t._check(d.hp < d.max_hp, "%s %s hits for %d" % [w, "heavy" if heavy else "light", int(d.max_hp - d.hp)])
 			if w == "bow" and heavy:
-				t._check(h.arrows < SliceMoves.QUIVER or h.arrow_back > 0.0, "arrows are spent (%d)" % h.arrows)
 				t._check(d2.hp < d2.max_hp, "a full draw goes through to the next (%d)" % int(d2.max_hp - d2.hp))
+			if w == "bow" and not heavy:
+				t._check(h.arrows < SliceMoves.QUIVER or h.arrow_back > 0.0, "arrows are spent (%d)" % h.arrows)
 			if w == "club" and not heavy:
 				t._check(grove.bleeding.has(d), "the spiked club leaves a bleeding wound")
 			await _wait(0.8)

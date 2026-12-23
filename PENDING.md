@@ -105,3 +105,10 @@ A plain list of everything not done yet in Vanara. Ticked items are done.
 - Checks: `part=boss` (or `half=1` and `half=2` side by side). Robot players: `godot --headless --fixed-fps 24 -- --slice-boss scene=play skill=novice|usual|sharp seeds=1-3 every=9999`; the PLAY lines are the result. Films: `--slice-boss scene=intro,cleave,slam,step,rush,flood,hunt,finish,coals quick every=5 size=640x360`.
 - [ ] Tune after a playtest: robots know the moves, a person has to learn them.
 - [ ] No sounds of his own yet, and his roar and axe use the common ones.
+
+## v0.17.0 (23 Dec, the story in the game)
+- [x] `slice/story.gd`: people, talks, short calls, lore leaves and cutscenes of a level, all from one file, `slice/stories/<level>.json`. A next level is a new file; its names are listed at the top of story.gd. People are in `people.json`, leaves of lore for the whole game in `cards.json`, paintings in `pictures.json`.
+- [x] Chapala, captain of Angada's scouts, and her little brother Laghu. Bodies: `tools/rakshasa/vanaras.py` (`build.py chapala` or `runner`), in the game `slice/vanara.gd`.
+- Checks: `part=tale`. Pictures: `-- --slice-story scene=opening,ending,leaf,leaves,meet,shrinetalk,freedtalk,gatetalk,bundle quick size=1600x900` (one land scene can take several minutes on the build machine).
+- [ ] Reddy to confirm the story choices listed in the design doc.
+- [ ] No voices and no sound for scenes yet (on hold).

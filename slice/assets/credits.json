@@ -266,6 +266,20 @@
       "source": "Made for Vanara by tools/rakshasa. The bodies start from the MakeHuman base mesh and shape targets (mpfb2 data, makehumancommunity.org)",
       "licence": "CC0 (base mesh and targets); the rest is our own",
       "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/story/*.jpg",
+      "use": "paintings in the cutscenes and on the lore leaves",
+      "source": "deer: National Museum of Asian Art, Smithsonian, F1907.271 (FS-6994_01); jatayu: National Museum of Asian Art, Smithsonian, F1907.271 (FS-6994_03); ravana: National Museum of Asian Art, Smithsonian, F1907.271 (FS-6997_02); council: National Museum of Asian Art, Smithsonian, F1907.271 (FS-6994_07); grove: The Metropolitan Museum of Art, 1989.236.3, Gift of Doris Rubin, in memory of Harry Rubin, 1989; kishkindha: The Monkey King Vali's Funeral Pyre (detail), The Metropolitan Museum of Art, 2004.367, Cynthia Hazen Polsky and Leon B. Polsky Fund, 2004; search: Rama and Lakshmana Search in Vain for Sita, The Metropolitan Museum of Art, 1974.148, Purchase, T. Roland Berner Fund, 1974; hanuman: Hanuman before Rama and Lakshmana, The Metropolitan Museum of Art, 1976.16, Seymour Fund, 1976; shuka: Rama Releases the Demon Spies Shuka and Sarana, The Metropolitan Museum of Art, 19.24.1, Rogers Fund, 1919; angada: The Monkey Leader Angada Steals Ravana's Crown from His Fortress, The Metropolitan Museum of Art, 19.24.2, Rogers Fund, 1919",
+      "licence": "CC0 / public domain",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/vanara/*",
+      "use": "Chapala, vanara scout captain, and the young scouts",
+      "source": "made for Vanara by tools/rakshasa/vanaras.py on the MakeHuman base body",
+      "licence": "own work on CC0",
+      "commercial_ok": true
     }
   ]
 }

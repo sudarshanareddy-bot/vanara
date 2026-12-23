@@ -179,7 +179,7 @@ def body(name, d, base, r, low, faces, w, bones, m, g, k):
             faces2.append(f)
             keep += range(c, c + len(f))
         c += len(f)
-    o1 = build.mesh("Body", low * k, faces2, w, uv[keep], None, r)
+    o1 = build.mesh("Body", low * k, faces2, w, uv[keep], d["fur"](low, m, w, g) if "fur" in d else None, r)
     o2 = build.gear_mesh(g, r)
     second = o2.data.uv_layers.new(name="UV2")
     gv = np.concatenate(g.v) / k

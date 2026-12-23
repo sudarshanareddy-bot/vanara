@@ -871,6 +871,7 @@ func _shoot(c: Dictionary) -> void:
 		if arrows <= 0:
 			return
 		arrows -= 1
+		arrow_back = 0.0
 	var from := arsenal.fist() if arsenal else global_position + Vector3(0, 1.4, 0)
 	if arsenal and c.shot == "arrow":
 		from = arsenal.left_fist()

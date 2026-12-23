@@ -131,9 +131,14 @@ func near(h: SliceHero) -> Dictionary:
 		if cost < least:
 			least = cost
 			best = n
-	if best and (lv.lamps.any(func(l): return l.reach(h.position)) or not lv.bag.calm()):
+	if best and (_other_use(h.position) or lv.lamps.any(func(l): return l.reach(h.position)) or not lv.bag.calm()):
 		return {}
 	return best
+
+
+## The button already means something else here: a talk, a bundle of palm leaves.
+func _other_use(p: Vector3) -> bool:
+	return lv.story != null and (not lv.story._talk_here().is_empty() or lv.story._bundles.any(func(b): return p.distance_to(b.at) < 2.2))
 
 
 ## Nothing it gives would fit in the bag.

@@ -1,0 +1,192 @@
+class_name SliceVanara
+extends SliceActor
+## One of Angada's people: a furred body made by tools/rakshasa/vanaras.py, a
+## tail that moves by itself, eyes that follow whoever he talks to. Used for
+## everyone in slice/stories and for the captive scouts.
+
+const DIR := "res://slice/assets/vanara/"
+## body, how long the tail is, the colour of its fur
+const LOOKS := {
+	"chapala": {"body": "chapala", "tail": 0.95, "fur": Color(0.36, 0.2, 0.115)},
+	"runner": {"body": "runner", "tail": 0.85, "fur": Color(0.43, 0.29, 0.18)},
+}
+const FAR := 4 ## layers of fur when seen from the game's camera
+const NEAR := 14 ## and when the camera leans in for a talk
+
+static var _tail_mesh: ArrayMesh
+
+var look := "runner"
+var tint := Color.WHITE
+var eyes: SliceLookMod
+var _furs: Array[MeshInstance3D] = []
+var _tail: Node3D
+var _layers := 0
+var _path: Array = []
+var _t := 0.0
+var _gone := Callable()
+
+
+func setup(look_ := "runner", tint_ := Color.WHITE) -> void:
+	look = look_
+	tint = tint_
+	var body: String = LOOKS[look].body
+	model = (load(DIR + body + ".glb") as PackedScene).instantiate()
+	add_child(model)
+	skel = _find(model, "Skeleton3D")
+	for m in _all(model, "MeshInstance3D"):
+		meshes.append(m)
+		var skin: bool = m.name.begins_with("Body")
+		for s in m.mesh.get_surface_count():
+			m.set_surface_override_material(s, skin_mat(body, tint) if skin else SliceRakshasa.gear_mat())
+	anim = AnimationPlayer.new()
+	model.add_child(anim)
+	if SliceRakshasa.clips(skel, body):
+		anim.add_animation_library("", SliceRakshasa.clips(skel, body))
+	eyes = SliceLookMod.new()
+	skel.add_child(eyes)
+	var att := BoneAttachment3D.new()
+	att.bone_name = "DEF-hips"
+	skel.add_child(att)
+	_tail = Node3D.new()
+	att.add_child(_tail)
+	near(false)
+	play_clip("Idle")
+
+
+static func skin_mat(body: String, tint_: Color) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://slice/rakshasa_skin.gdshader")
+	m.set_shader_parameter("albedo_tex", load(DIR + body + "_skin.png"))
+	m.set_shader_parameter("normal_tex", load(DIR + body + "_normal.png"))
+	m.set_shader_parameter("noise_tex", SliceRakshasa.noise())
+	m.set_shader_parameter("tint", tint_)
+	return m
+
+
+## Thick fur costs much and shows only close by.
+func near(yes: bool) -> void:
+	var n := NEAR if yes else FAR
+	if n == _layers:
+		return
+	_layers = n
+	for f in _furs:
+		f.queue_free()
+	_furs.clear()
+	var body: String = LOOKS[look].body
+	var tex: Texture2D = load(DIR + body + "_skin.png")
+	for i in n + 1:
+		var m := ShaderMaterial.new()
+		m.shader = load("res://slice/vanara_fur.gdshader")
+		m.set_shader_parameter("layer", float(i) / n)
+		m.set_shader_parameter("albedo_tex", tex)
+		m.set_shader_parameter("tint", tint)
+		if i > 0:
+			for b in meshes:
+				if b.name.begins_with("Body"):
+					var f := MeshInstance3D.new()
+					f.mesh = b.mesh
+					f.skin = b.skin
+					f.material_override = m
+					f.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+					f.lod_bias = 4.0 if yes else 0.6
+					b.add_sibling(f)
+					f.transform = b.transform
+					f.skeleton = b.skeleton
+					_furs.append(f)
+		var t := MeshInstance3D.new()
+		t.mesh = tail_mesh()
+		var tm: ShaderMaterial = m.duplicate()
+		tm.set_shader_parameter("tail", LOOKS[look].tail)
+		tm.set_shader_parameter("tail_col", LOOKS[look].fur)
+		tm.set_shader_parameter("phase", float(get_instance_id() % 7))
+		t.material_override = tm
+		t.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if i == 0 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		t.custom_aabb = AABB(Vector3(-1, -1, -1.4), Vector3(2, 2, 1.8))
+		_tail.add_child(t)
+		_furs.append(t)
+
+
+## A straight tail; vanara_fur.gdshader bends it. Vertex: x, y which way out, z how thick there.
+static func tail_mesh() -> ArrayMesh:
+	if _tail_mesh:
+		return _tail_mesh
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	const RINGS := 28
+	const SIDES := 9
+	for j in RINGS + 1:
+		var s := j / float(RINGS)
+		var thick := lerpf(0.028, 0.013, s) * (1.0 if j < RINGS else 0.05)
+		var long := lerpf(0.3, 0.24, s) + 0.75 * smoothstep(0.72, 0.9, s) * (1.0 - smoothstep(0.97, 1.0, s) * 0.5)
+		for i in SIDES + 1:
+			var a := TAU * i / SIDES
+			st.set_uv(Vector2(i / float(SIDES), s))
+			st.set_color(Color(long, 0, 0))
+			st.set_normal(Vector3(cos(a), sin(a), 0))
+			st.add_vertex(Vector3(cos(a), sin(a), thick))
+	for j in RINGS:
+		for i in SIDES:
+			var q := j * (SIDES + 1) + i
+			for k in [q, q + 1, q + SIDES + 1, q + 1, q + SIDES + 2, q + SIDES + 1]:
+				st.add_index(k)
+	_tail_mesh = st.commit()
+	return _tail_mesh
+
+
+func _process(dt: float) -> void:
+	_t += dt
+	if action != "":
+		action_left -= dt
+		if action_left <= 0.0:
+			action = ""
+	if _tail and _tail.is_inside_tree():
+		# the tail grows from the hips but hangs as weight tells it to
+		var hips := (_tail.get_parent() as Node3D).global_transform
+		var yaw := global_rotation.y
+		_tail.global_transform = Transform3D(Basis(Vector3.UP, yaw), hips.origin + Basis(Vector3.UP, yaw) * Vector3(0, 0.035, -0.095))
+	if not _path.is_empty():
+		_leap()
+
+
+# ------------------------------------------------------------------ through the trees
+## Bounds from here to there, over `secs`, after a moment's wait.
+func leap(to: Vector3, wait := 0.0, secs := 1.1, then := Callable()) -> void:
+	_t = -wait
+	_path = [global_position, to, secs]
+	_gone = then
+
+
+func leaping() -> bool:
+	return not _path.is_empty()
+
+
+func _leap() -> void:
+	if _t < 0.0:
+		return
+	var a: Vector3 = _path[0]
+	var b: Vector3 = _path[1]
+	var k := clampf(_t / float(_path[2]), 0.0, 1.0)
+	var run := smoothstep(0.0, 1.0, k)
+	global_position = a.lerp(b, run) + Vector3(0, sin(run * PI) * (1.2 + a.distance_to(b) * 0.1), 0)
+	var flat := (b - a) * Vector3(1, 0, 1)
+	if flat.length() > 0.1:
+		facing = lerp_angle(global_rotation.y, atan2(flat.x, flat.z), clampf(get_process_delta_time() * 12.0, 0, 1))
+		global_rotation.y = facing
+	stop_action()
+	play_clip("NinjaJump_Idle", 0.12)
+	if k >= 1.0:
+		_path.clear()
+		if b.y <= a.y:
+			play_action("NinjaJump_Land", 1.2, 0.08)
+			play_clip("Idle", 0.25)
+		if _gone.is_valid():
+			_gone.call()
+
+
+## A freed captive: bows, then is up in the trees and away (used by mission.gd).
+func go_free(m: Node, to: Vector3) -> void:
+	play_clip("Idle", 0.3)
+	var lv: Node = m.lv
+	leap(to, 1.6, 1.5, func():
+		lv.rustle(to, 1.2)
+		queue_free())

@@ -266,7 +266,7 @@ func _camp_as_one() -> void:
 	post.known = h.position
 	post.rouse(false)
 	var life := 0.0
-	while not m._cried and life < 4.0:
+	while not m._cried and life < 7.0: # if he strikes first he must draw breath again
 		h.hp = 1000.0
 		await _wait(0.1)
 		life += 0.1

@@ -3,6 +3,12 @@ extends "res://slice/tests/fight_shots.gd"
 ##   godot --rendering-driver vulkan --fixed-fps 24 -- --slice-craft scene=trees,club,hammer,bow,page,cures [tree=mango,palm] [quick|near] [every=3] [size=640x360]
 
 
+func _ready() -> void:
+	if "flat" in OS.get_cmdline_user_args(): # signs and pages alone, without the land: seconds, not minutes
+		get_viewport().disable_3d = true
+	super()
+
+
 func _tree_of(id: String) -> Dictionary:
 	var best := {}
 	var least := INF

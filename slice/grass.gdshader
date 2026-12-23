@@ -1,14 +1,20 @@
 shader_type spatial;
 render_mode cull_disabled, specular_disabled, skip_vertex_transform;
+#include "res://slice/mood.gdshaderinc"
 // Meadow grass. Each clump takes its root colour from the same map as the
 // ground shader, so grass and earth read as one surface. It sways in the wind
 // and parts around Angada.
 uniform sampler2D mask : repeat_enable, filter_linear_mipmap;
 uniform vec3 low_a : source_color = vec3(0.15, 0.24, 0.07);
 uniform vec3 low_b : source_color = vec3(0.29, 0.37, 0.11);
+uniform float regrow = 0.0; // 1: grows only once the rakshasas have gone
+uniform float bloom = 0.0; // 1: meadow flowers
 global uniform vec3 hero_chest;
 varying vec3 tone;
 varying float up;
+varying float sick;
+varying float glad;
+varying float petal;
 
 void vertex() {
 	vec3 root = MODEL_MATRIX[3].xyz;
@@ -17,6 +23,12 @@ void vertex() {
 	// close to the camera (cliff tops) blades sink away instead of looming
 	float loom = smoothstep(4.0, 9.0, distance(root, INV_VIEW_MATRIX[3].xyz));
 	w = root + (w - root) * mix(0.15, 1.0, loom);
+	sick = blight(root.xz);
+	glad = wave(root.xz);
+	// under the shadow it droops and thins; burnt ground bears nothing; flowers close
+	float grown = mix(1.0, 0.8, sick);
+	if (regrow > 0.5 || bloom > 0.5) grown = 1.0 - smoothstep(0.05, 0.6, sick);
+	w = root + (w - root) * (grown + glad * 0.35);
 	float tall = w.y - root.y;
 	// wind: long slow gusts over the meadow, a quick flutter at the tips
 	float gust = texture(mask, root.xz * 0.018 + vec2(TIME * 0.022, TIME * 0.013)).r - 0.35;
@@ -34,11 +46,16 @@ void vertex() {
 	NORMAL = normalize((VIEW_MATRIX * vec4(mix(vec3(0.0, 1.0, 0.0), normalize(vec3(NORMAL.x, 0.6, NORMAL.z)), 0.25), 0.0)).xyz);
 	float m = texture(mask, root.xz * 0.03).r;
 	tone = mix(low_a, low_b, smoothstep(0.3, 0.7, m)) * mix(0.85, 1.15, COLOR.r);
+	petal = bloom * COLOR.b;
+	if (petal > 0.5) tone = INSTANCE_CUSTOM.rgb * mix(0.8, 1.0, COLOR.r);
+	if (COLOR.g > 0.5) tone = vec3(0.75, 0.45, 0.05);
 }
 
 void fragment() {
 	NORMAL = FRONT_FACING ? NORMAL : -NORMAL;
-	ALBEDO = tone * mix(0.62, 1.5, up * up);
-	BACKLIGHT = tone * 0.45 * up;
+	vec3 c = drained(tone, sick * 0.68, vec3(1.0, 0.90, 0.66));
+	ALBEDO = petal > 0.5 ? c : c * mix(0.52, 1.75, up * up);
+	BACKLIGHT = c * 0.45 * up;
+	EMISSION = vec3(0.30, 0.42, 0.06) * glad * up * 0.6;
 	ROUGHNESS = 0.9;
 }

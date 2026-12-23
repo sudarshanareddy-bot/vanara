@@ -63,6 +63,21 @@ func _ready() -> void:
 	var x: float = 0.0
 	var tall := 0.0
 	for w in who:
+		if SliceVanara.LOOKS.has(w[0]): # chapala:::Idle:0.5:20
+			var v := SliceVanara.new()
+			add_child(v)
+			v.setup(w[0])
+			v.near(close > 0.0 or not as_game)
+			v.anim.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+			v.anim.play(w[3])
+			v.anim.seek(float(w[4]), true)
+			tall = maxf(tall, 1.6)
+			x += 0.0 if players.is_empty() else 0.8
+			v.position.x = x
+			x += 0.8
+			v.rotation_degrees.y = float(w[5]) if w.size() > 5 else 0.0
+			players.append(v)
+			continue
 		var m: Node3D = (load(SliceRakshasa.DIR + w[0] + ".glb") as PackedScene).instantiate()
 		add_child(m)
 		var sk: Skeleton3D = SliceActor._find(m, "Skeleton3D")

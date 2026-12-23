@@ -263,8 +263,8 @@ func across(tests: Node, level: SliceLevel, step: String) -> void:
 			h.mover.place(Vector3(-3, 0, 98))
 			h.position = h.mover.pos
 			await t._frames(5)
-			await t._frames(120) # he rises
-			for i in 5: # each stage, his knees, the last blow
+			await t._frames(240) # his entrance
+			for i in 14: # each stage, his knees, the last blow; some land while nothing hurts him
 				lv.boss.take_hit(lv.boss.hp + 1, h.position)
 				await t._frames(150)
 				if lv.stage == "won":

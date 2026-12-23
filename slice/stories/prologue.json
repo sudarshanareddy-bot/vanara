@@ -1,0 +1,102 @@
+{
+	"about": "The story of a level: who stands where, what is said, which pictures are shown, which leaves are found. x and z in metres. 'when' lists facts that must all be true ('!' in front: must be false): said:<talk>, camp:<name> (broken), lamp:<name> (lit), entered:<mission>, done:<mission>, stage:<roam|boss|won>, start (began at the beginning). The engine is slice/story.gd; the look of talks, films and leaves is in slice/ui.",
+	"films": {
+		"opening": [
+			{"picture": "deer", "from": [0.32, 0.565, 0.6], "to": [0.55, 0.64, 0.9], "tag": "Valmiki, Aranya Kanda 42 to 44",
+				"says": "Deep in the forest, a golden deer led Rama away from his hut. It was no deer. It was Maricha, a rakshasa in disguise."},
+			{"picture": "jatayu", "from": [0.62, 0.66, 0.78], "to": [0.5, 0.36, 1.0], "tag": "Valmiki, Aranya Kanda 49 to 51",
+				"says": "Then Ravana, king of Lanka, carried Sita away. Jatayu, the old king of the vultures, fought him to save her, and fell."},
+			{"picture": "ravana", "from": [0.66, 0.285, 0.75], "to": [0.76, 0.25, 0.45], "tag": "Valmiki, Aranya Kanda 54",
+				"says": "High over the hills, Sita saw five vanaras on a peak. She let her jewels fall among them, so that someone would know."},
+			{"picture": "ravana", "from": [0.76, 0.605, 0.5], "to": [0.5, 0.42, 0.98], "tag": "Valmiki, Aranya Kanda 54",
+				"says": "Ravana did not notice. He sent eight rakshasas back to the forest, to watch Rama and to kill him if they could."},
+			{"picture": "grove", "from": [0.7, 0.66, 0.58], "to": [0.5, 0.72, 0.98], "tag": "Side story",
+				"says": "But others had seen him pass. So his spy Shuka led more rakshasas to a grove of old lamps, to find every vanara who saw, and silence them."},
+			{"picture": "kishkindha", "from": [0.5, 0.42, 0.98], "to": [0.84, 0.5, 0.4], "tag": "Side story",
+				"says": "The grove lies in Kishkindha, the land of the vanaras. Vali is king here. His young son Angada has seen the smoke."}
+		],
+		"ending": [
+			{"picture": "kishkindha", "from": [0.84, 0.5, 0.36], "to": [0.62, 0.42, 0.74], "tag": "Side story, leading to Valmiki, Kishkindha Kanda 15", "when": ["done:watchers"],
+				"says": "Angada brings the news home. A woman was carried south, calling for Rama. He tells the wisest person he knows: his mother, Tara."},
+			{"picture": "kishkindha", "from": [0.84, 0.5, 0.36], "to": [0.62, 0.42, 0.74], "tag": "Side story, leading to Valmiki, Kishkindha Kanda 15", "when": ["!done:watchers"],
+				"says": "With Vikata gone, the captive scouts are set free. They saw a woman carried south, calling for Rama. Angada takes the news to his mother, Tara."},
+			{"picture": "search", "from": [0.24, 0.6, 0.48], "to": [0.76, 0.6, 0.48], "tag": "Valmiki, Aranya Kanda 60 to 64",
+				"says": "Far to the north, Rama and Lakshmana search for Sita. They ask the trees, the river and the hills."},
+			{"picture": "hanuman", "from": [0.36, 0.52, 0.66], "to": [0.55, 0.52, 0.86], "tag": "Valmiki, Kishkindha Kanda 3",
+				"says": "Soon they will come to these hills, and a vanara with folded hands will go to meet them. His name is Hanuman."},
+			{"picture": "angada", "from": [0.6, 0.2, 0.5], "to": [0.52, 0.42, 0.96], "tag": "Valmiki, Yuddha Kanda 41",
+				"says": "And one day Angada will stand on the roof of Ravana's own palace. But he does not know that yet."}
+		]
+	},
+	"cast": {
+		"chapala": [
+			{"when": ["start", "!said:meet"], "at": [1.7, 3.6], "yaw": 205, "there": true},
+			{"when": ["said:meet", "!done:watchers", "!said:shrine"], "at": [5.2, 51.6], "yaw": 215},
+			{"when": ["!start", "!done:watchers", "!said:shrine"], "at": [5.2, 51.6], "yaw": 215},
+			{"when": ["done:watchers", "!said:freed"], "at": [-14.6, 56.0], "yaw": 300},
+			{"when": ["said:freed", "camp:a2", "!said:gate"], "at": [-3.4, 84.6], "yaw": 200},
+			{"when": ["!done:watchers", "camp:a2", "!said:gate"], "at": [-3.4, 84.6], "yaw": 200}
+		],
+		"laghu": [
+			{"when": ["done:watchers", "!said:freed"], "at": [-13.2, 54.8], "yaw": 310}
+		]
+	},
+	"talks": [
+		{"id": "meet", "who": "chapala", "when": ["start", "!said:meet"], "calls": "Prince Angada! Over here!",
+			"lines": [
+				["chapala", "Prince Angada! That smoke is the grove of lamps. Rakshasas are burning it."],
+				["angada", "So far from Lanka? Who showed them the way?"],
+				["chapala", "Shuka, Ravana's spy. And Vikata, the Smoke Captain, holds the old gate for him."],
+				["angada", "My father once carried Ravana round the world under his arm. And they dare to come here?"],
+				["chapala", "They are looking for my scouts. Three of them saw something in the sky, and now they are gone. One is Laghu, my little brother."],
+				["angada", "Then we find them first. Where?"],
+				["chapala", "West of the old shrine. Light the lamps as you go. I will follow through the trees."]
+			],
+			"card": "vali"},
+		{"id": "shrine", "who": "chapala", "when": ["!done:watchers", "!said:shrine"], "calls": "Angada! I have found their tracks.",
+			"lines": [
+				["chapala", "I found their tracks. Eight rakshasas camp behind the broken wall, over there in the west. My scouts are tied to posts between them."],
+				["angada", "Eight. I have fought more than eight."],
+				["chapala", "They have a war drum. If it sounds, more will come, and Laghu is in the middle of it. Go quietly. Keep to the tall leaves."],
+				["angada", "Quietly, then. For Laghu."]
+			]},
+		{"id": "freed", "who": "chapala", "when": ["done:watchers", "!said:freed"], "calls": "Angada! They are all here!",
+			"lines": [
+				["laghu", "Prince! They asked me what fell from the sky. I said it was a mango."],
+				["chapala", "He did, too. All three are safe, Angada. I will not forget this."],
+				["angada", "What did you really see, Laghu?"],
+				["laghu", "A rakshasa with many heads, flying south. He was carrying a woman. She called out two names, Rama and Lakshmana, and she let something fall on Rishyamukha."],
+				["angada", "Rishyamukha. My uncle Sugriva hides there. My father will not even hear that name."],
+				["chapala", "Then who will you tell?"],
+				["angada", "My mother. She listens. But first, Vikata."]
+			],
+			"card": "jewels"},
+		{"id": "gate", "who": "chapala", "when": ["done:watchers", "camp:a2", "!said:gate"], "calls": "Wait, Angada. Vikata is close.",
+			"lines": [
+				["chapala", "Vikata is behind that gate. He turns into smoke, and smoke cannot be hit. Wait until he is flesh again."],
+				["angada", "And his warband?"],
+				["chapala", "You broke it on the way. When he calls tonight, he will wonder where they all are."]
+			]},
+		{"id": "gate", "who": "chapala", "when": ["!done:watchers", "camp:a2", "!said:gate"], "calls": "Wait, Angada. Vikata is close.",
+			"lines": [
+				["chapala", "Vikata is behind that gate. He turns into smoke, and smoke cannot be hit. Wait until he is flesh again."],
+				["angada", "And your scouts?"],
+				["chapala", "Still tied up in the west, with eight rakshasas round them. If you leave those alive, they will come when Vikata calls."]
+			]}
+	],
+	"barks": [
+		{"id": "b_camp", "when": ["camp:a1", "said:meet"], "who": "chapala", "says": "One camp gone! I could hear them run from up here."},
+		{"id": "b_past", "when": ["start", "!said:meet"], "past": [0, 18], "who": "chapala", "says": "Three of my scouts are missing, prince! Look for them west of the old shrine!"}
+	],
+	"leaves": [
+		{"card": "vanaras", "at": [-2.6, 7.4], "yaw": 30},
+		{"card": "grove", "at": [11.4, 47.6], "yaw": 200},
+		{"card": "jatayu", "at": [-5.6, 45.0], "yaw": 120}
+	],
+	"earned": [
+		{"card": "eight", "when": ["entered:watchers"]},
+		{"card": "scouts", "when": ["stage:won"]},
+		{"card": "shuka", "when": ["stage:won"]},
+		{"card": "angada", "when": ["stage:won"]}
+	]
+}

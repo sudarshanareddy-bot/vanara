@@ -12,7 +12,7 @@ extends RefCounted
 
 const LEVEL := "prologue"
 const RUN := {"level": LEVEL, "from": "start", "place": "", "at": [], "time": 0.0, "kills": 0, "deaths": 0,
-	"slain": [], "camps": [], "more": false, "lamps": [], "missions": {}, "weapon": "gada", "bhakti": 30.0}
+	"slain": [], "camps": [], "more": false, "lamps": [], "missions": {}, "story": [], "weapon": "gada", "bhakti": 30.0}
 const RECORD := {"done": 0, "best": 0.0, "falls": 0, "lamps": []}
 const HERO := {"gifts": [], "once": []}
 const QUIET := 30.0 ## seconds between saves while nothing special happens
@@ -77,6 +77,7 @@ func clear() -> void:
 func begin(place: String) -> void:
 	_from = place
 	_gifts()
+	lv.story.begin()
 	going = true
 	want()
 
@@ -105,6 +106,7 @@ func go_on() -> void:
 	for m in lv.missions:
 		if r.missions.get(m.id) is Dictionary:
 			m.recall(r.missions[m.id])
+	lv.story.begin(r.story)
 	if r.more:
 		lv.reinforce(false)
 	for g in SliceLevel.CAMPS:
@@ -185,6 +187,7 @@ func save(show := false) -> void:
 	r.camps = lv.camps_broken.duplicate()
 	r.more = lv._reinforced
 	r.lamps = lv.lamps.filter(func(l): return l.lit).map(func(l): return l.id)
+	r.story = lv.story.said.duplicate()
 	r.missions = {}
 	for m in lv.missions:
 		r.missions[m.id] = m.memory()
