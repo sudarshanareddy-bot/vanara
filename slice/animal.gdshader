@@ -19,6 +19,8 @@ instance uniform float phase = 0.0; // where it is in its step or wing beat
 instance uniform float gait = 0.0; // 0 stands, 1 walks, 2 runs
 instance uniform float graze = 0.0; // 1: nose in the grass
 
+varying float feather; // 1 on a peacock's raised fan
+
 vec2 turn(vec2 v, float a) {
 	return vec2(v.x * cos(a) - v.y * sin(a), v.x * sin(a) + v.y * cos(a));
 }
@@ -26,6 +28,7 @@ vec2 turn(vec2 v, float a) {
 void vertex() {
 	vec3 p = VERTEX;
 	vec3 n = NORMAL;
+	feather = 0.0;
 	if (wing > 0.0) {
 		float out_x = max(abs(p.x) - wing, 0.0);
 		float a = (sin(phase) * 0.75 - 0.45) * smoothstep(0.0, 0.06, out_x);
@@ -38,6 +41,7 @@ void vertex() {
 		p.y -= sin(phase) * 0.03;
 	} else if (fan > 0.0) {
 		float high = smoothstep(0.5, 1.6, length(p.xy - vec2(0.0, 0.5))) * step(p.z, 0.25);
+		feather = smoothstep(0.55, 0.75, length(p.xy - vec2(0.0, 0.5)));
 		p.x += sin(TIME * 11.0 + p.x * 9.0) * 0.012 * high * fan;
 		p.z += sin(TIME * 1.3 + p.x * 2.0) * 0.05 * high;
 	} else {
@@ -76,7 +80,8 @@ void vertex() {
 
 void fragment() {
 	vec3 c = painted > 0.5 ? COLOR.rgb : texture(albedo_tex, UV).rgb;
-	ALBEDO = c * tint;
+	c *= tint;
+	ALBEDO = mix(c, c * vec3(5.5, 6.5, 4.0) + vec3(0.01, 0.035, 0.02), feather); // the eyes of the fan shine
 	ROUGHNESS = painted > 0.5 ? 0.6 : 0.85;
 	SPECULAR = 0.25;
 }
