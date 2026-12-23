@@ -286,11 +286,31 @@ func _beat() -> void:
 	var b := _on_bough(lv.over_beat[0])
 	await _wait(0.6)
 	await _press("s_hang", 2)
+	await _wait(0.8)
+	var drew := step
 	for i in 400:
+		step = 24 # waiting for him: a picture now and then
 		await _frame(Vector3.ZERO)
 		var q := h._silent_prey()
 		if q and not q.drop:
 			break
+	step = drew
 	await _press("s_interact", 2)
-	await _wait(2.5)
+	await _wait(2.0)
 	print("bough: camp awake ", lv._live_demons(), " kills ", h.kills)
+
+
+## The camp comes at him and he only stands there: do they surround him, how hard do they hit?
+func _crowd() -> void:
+	await _at(Vector3(0, 0, 21))
+	h.max_hp = 1000.0
+	h.hp = 1000.0
+	for i in 200:
+		await _frame(Vector3.ZERO)
+		if i % 25 == 0:
+			var angles := []
+			for d in lv.demons:
+				if is_instance_valid(d) and d.group == "a1" and not d.dead:
+					var o: Vector3 = d.position - h.position
+					angles.append("%d°/%.1f/%s" % [rad_to_deg(atan2(o.x, o.z)), o.length(), d.state])
+			print("brawl crowd ", i, " hp ", h.hp, " ", angles)

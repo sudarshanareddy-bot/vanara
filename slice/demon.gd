@@ -33,6 +33,7 @@ var stuck_t := 0.0 ## how long rock or trees have kept him from the hero
 var leap_cd := 0.0
 var _leap: Array = []
 var beat: Array = [] ## two places a guard walks between
+var glanced := false ## the last blow only caught him on its way to another
 var seized := false ## held by Angada: he moves the body now
 var poise := 0.0 ## Vikata's balance: heavy blows wear it down
 var fly := Vector3.ZERO ## speed while a blow carries him through the air
@@ -55,7 +56,7 @@ func setup(lv: Node3D, k: String) -> void:
 			load_model("res://slice/assets/chars/night_demon.glb", 1.08)
 			anim_names = {"idle": "Zombie_Idle", "walk": "Walk", "run": "Jog_Fwd"}
 			set_skin(_flesh_mat(Color(0.55, 0.42, 0.38), SliceFx.EMBER, 3.0, 0.1, _orig_tex()))
-			max_hp = 46.0
+			max_hp = 58.0
 			speed = 4.1 + randf() * 0.5
 			dmg = 9.0
 			reach = 1.8
@@ -479,10 +480,22 @@ func tick(dt: float) -> void:
 				_spy_move(to_hero, dist, dt)
 			else:
 				turn_towards(to_hero, dt, 8.0)
-				if dist > reach * 0.85:
+				# grunts who must wait their turn prowl round him, spread out
+				var waits: bool = kind == "grunt" and (cd > 0.35 or level.attackers() >= 2)
+				var want := 3.1 if waits else reach * 0.85
+				var side := _elbow_room(dist) if kind == "grunt" and dist < 7.0 else 0.0
+				if dist > want:
 					var sp := speed * (1.25 if enraged else 1.0)
-					position += to_hero.normalized() * sp * dt
+					if waits and dist < 5.0:
+						sp *= 0.5
+					position += (to_hero.normalized() + to_hero.normalized().cross(Vector3.UP) * side).limit_length(1.0) * sp * dt
 					play_clip("run", 0.2, 0.9 * sp / 4.0)
+				elif absf(side) > 0.25:
+					position += to_hero.normalized().cross(Vector3.UP) * side * speed * 0.55 * dt
+					play_clip("walk", 0.2, 1.4)
+				elif waits and dist < 2.3:
+					position -= to_hero.normalized() * speed * 0.35 * dt
+					play_clip("walk", 0.2, -1.0)
 				else:
 					play_clip("idle", 0.2)
 				if cd <= 0.0 and dist < reach + 0.2:
@@ -523,6 +536,22 @@ func tick(dt: float) -> void:
 				visible = true
 				_set_state("chase")
 	_finish(dt, before)
+
+
+## Which way to step so that they come at him from all sides: -1 to 1.
+func _elbow_room(dist: float) -> float:
+	var hero: Vector3 = level.hero.position
+	var mine := atan2(position.x - hero.x, position.z - hero.z)
+	var push := 0.0
+	for d in level.demons:
+		if not is_instance_valid(d) or d == self or d.dead or d.kind != "grunt" or d.state in ["guard", "return", "dormant"]:
+			continue
+		if Vector2(d.position.x - hero.x, d.position.z - hero.z).length() > 7.0:
+			continue
+		var off := angle_difference(mine, atan2(d.position.x - hero.x, d.position.z - hero.z))
+		if absf(off) < 1.3:
+			push += 1.6 * (1.3 - absf(off)) * (-1.0 if off > 0.0 or off == 0.0 and get_index() > d.get_index() else 1.0)
+	return clampf(push, -1.0, 1.0)
 
 
 func _finish(dt: float, before: Vector3) -> void:
@@ -758,6 +787,8 @@ func _react(effect: String, push: Vector3, power: float) -> void:
 	var away := push.normalized() if push.length() > 0.01 else -forward()
 	if kind == "brute":
 		return
+	if glanced and state in ["windup", "strike"]:
+		return # his own blow is on its way, a graze does not stop it
 	_leave_ground_marks()
 	facing = atan2(-away.x, -away.z)
 	if effect in ["launch", "down"] and mercy <= 0.0:
@@ -772,7 +803,7 @@ func _react(effect: String, push: Vector3, power: float) -> void:
 	elif effect == "pin":
 		_set_state("pinned")
 		stop_action()
-	elif hp < max_hp * 0.3 and not _was_stunned and state != "down":
+	elif hp < max_hp * 0.3 and not _was_stunned and state != "down" and not level.anyone_dazed(self):
 		_was_stunned = true
 		_set_state("stunned")
 		stop_action()

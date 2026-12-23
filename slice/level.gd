@@ -1587,8 +1587,10 @@ func hero_strike(h: SliceHero, c: Dictionary) -> void:
 			_:
 				if dist > c.range:
 					continue
+		# one he aims at takes it full, those beside only half
+		d.glanced = hard == false and is_instance_valid(h.target) and h.target != d
 		# a dive breaks whoever he lands on and only shakes those further out
-		var near: float = lerpf(1.0, 0.45, smoothstep(0.8, c.range, dist)) if c.has("dive") else 1.0
+		var near: float = lerpf(1.0, 0.45, smoothstep(0.8, c.range, dist)) if c.has("dive") else (0.55 if d.glanced else 1.0)
 		var from := h.global_position if not slam else center
 		_hurt(d, c, near, from, d.global_position + Vector3(0, minf(d.tall() * 0.62, 1.5), 0) - to.normalized() * d.radius * 0.6)
 		any = true
@@ -1633,7 +1635,7 @@ func spark(at: Vector3, size := 1.0) -> void:
 	tw.tween_property(m, "scale", Vector3.ONE * 1.25 * size, 0.04)
 	tw.tween_property(mat, "albedo_color:a", 0.0, 0.09)
 	tw.tween_callback(m.queue_free)
-	SliceFx.burst(self, at, "embers", Vector3.UP, 0.35 * size)
+	SliceFx.burst(self, at, "sparks", Vector3.UP, 0.9 * size)
 
 
 ## How many rakshasas are striking at him this moment.
@@ -1645,11 +1647,19 @@ func attackers() -> int:
 	return n
 
 
+## Whether another one already sways, open to a finisher. One at a time.
+func anyone_dazed(but: SliceDemon) -> bool:
+	for d in demons:
+		if is_instance_valid(d) and d != but and not d.dead and d.state in ["stunned", "held"]:
+			return true
+	return false
+
+
 ## A step of a finisher. The last one kills.
 func finish_blow(h: SliceHero, d: SliceDemon, last: bool) -> void:
 	var at := d.global_position + Vector3(0, 1.25, 0)
 	var push := (d.global_position - h.global_position) * Vector3(1, 0, 1)
-	spark(at, 2.0 if last else 1.2)
+	spark(at, 1.5 if last else 1.0)
 	SliceFx.burst(self, at, "ichor", (push.normalized() + Vector3.UP * 0.5).normalized(), 2.0 if last else 1.0)
 	audio.play_at("hit%d" % (randi() % 3), d.global_position, 3.0, 0.7)
 	hitstop(0.16 if last else 0.09)

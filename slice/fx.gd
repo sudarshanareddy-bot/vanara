@@ -299,6 +299,20 @@ static func burst(parent: Node, pos: Vector3, kind: String, dir := Vector3.UP, p
 			amount = int(40 * power)
 			life = 2.2
 			size = 0.9 * power
+		"sparks": # struck off by a blow: quick bright lines that fall
+			pm.spread = 70.0
+			pm.initial_velocity_min = 4.0 * power
+			pm.initial_velocity_max = 11.0 * power
+			pm.gravity = Vector3(0, -16, 0)
+			pm.damping_min = 4.0
+			pm.damping_max = 9.0
+			pm.scale_min = 0.5
+			pm.scale_max = 1.2
+			pm.color_ramp = ramp([Color(1, 0.85, 0.5, 1), Color(1, 0.5, 0.12, 1), Color(0.6, 0.1, 0, 0)], [0, 0.5, 1])
+			mat = billboard_mat(soft_dot("s", 0.3), true, Color(2.6, 1.8, 0.9))
+			amount = int(16 * power)
+			life = 0.38
+			size = 0.045
 		"embers":
 			pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
 			pm.emission_sphere_radius = 0.5 * power
@@ -405,6 +419,11 @@ static func burst(parent: Node, pos: Vector3, kind: String, dir := Vector3.UP, p
 			life = 1.2
 			size = 0.9
 	var p := particles(max(amount, 4), life, size, mat, pm)
+	if kind in ["sparks", "ichor"]: # drawn out along the way they fly
+		(mat as BaseMaterial3D).billboard_mode = BaseMaterial3D.BILLBOARD_DISABLED
+		(mat as BaseMaterial3D).cull_mode = BaseMaterial3D.CULL_DISABLED
+		p.transform_align = GPUParticles3D.TRANSFORM_ALIGN_Z_BILLBOARD_Y_TO_VELOCITY
+		(p.draw_pass_1 as QuadMesh).size = Vector2(size, size * (5.0 if kind == "sparks" else 2.6))
 	p.one_shot = true
 	p.explosiveness = 0.95
 	p.emitting = true
