@@ -223,8 +223,8 @@ func tick(dt: float) -> bool:
 	if not entered:
 		if near < 3.0 and h.mover.state != "swim":
 			entered = true
-			lv.checkpoint = _ground(d.entry[0], d.entry[1])
 			_gone = _empty_posts()
+			lv.checkpoint = _ground(d.entry[0], d.entry[1])
 			lv.hud.story(d.kicker, d.title, d.intro, 4.0)
 		return false
 	_runner_t -= dt
@@ -263,7 +263,7 @@ func _hands(dt: float) -> void:
 		_hold = 0.0
 		lv.hud.hold(0.0)
 		return
-	lv.tip = "Hold E   Untie the scout" if not pick.is_empty() else "Hold E   Cut the drum skin"
+	lv.tip = "Hold [s_interact]  Untie the scout" if not pick.is_empty() else "Hold [s_interact]  Cut the drum skin"
 	if Input.is_action_pressed("s_interact") and h.input_enabled and h._stick().length() < 0.3:
 		_hold += dt
 		var to: Vector3 = (pick.at if not pick.is_empty() else drum.position) - h.position
@@ -289,10 +289,15 @@ func _pressed(h: SliceHero) -> bool:
 	return false
 
 
-func _cut_drum() -> void:
+func _open_skins() -> void:
 	drum_cut = true
 	for n in ["SkinL", "SkinR"]:
 		(drum.get_node(n) as MeshInstance3D).material_override = _mat(Color(0.09, 0.05, 0.035))
+
+
+func _cut_drum() -> void:
+	_open_skins()
+	lv.progress.want()
 	lv.audio.play_at("swing0", drum.position, -10.0, 1.5)
 	lv.hud.toast("The war drum is silenced. Nobody can raise the alarm")
 
@@ -311,8 +316,8 @@ func _free(c: Dictionary) -> void:
 		for one in d.hides:
 			if Vector2(one[0] - c.at.x, one[1] - c.at.z).length() < Vector2(best[0] - c.at.x, best[1] - c.at.z).length():
 				best = one
+		_gone = _empty_posts() # before the checkpoint, which saves the game
 		lv.checkpoint = _ground(best[0], best[1])
-		_gone = _empty_posts()
 
 
 ## Up into the nearest tree and away.
@@ -330,12 +335,14 @@ func _way_out(from: Vector3) -> Vector3:
 func _finish() -> void:
 	done = true
 	lv.scouts_freed = true
+	lv.progress.want()
+	var gift := not seen and lv.progress.gift("watchers_unseen")
 	if not seen:
 		lv.hero.bhakti = lv.hero.max_bhakti
-		lv.hero.max_salves += 1
+		lv.hero.max_salves += 1 if gift else 0
 		lv.hero.salves = lv.hero.max_salves
 	get_tree().create_timer(5.5).timeout.connect(func():
-		lv.hud.story("NEVER SEEN: ONE MORE SALVE TO CARRY" if not seen else "ALL THREE SCOUTS SAVED", d.done.title, d.done.lore, 8.0))
+		lv.hud.story("NEVER SEEN: ONE MORE SALVE TO CARRY" if gift else "NEVER SEEN" if not seen else "ALL THREE SCOUTS SAVED", d.done.title, d.done.lore, 8.0))
 
 
 # ------------------------------------------------------------------ the alarm
@@ -481,3 +488,26 @@ func reset() -> void:
 	_wave = 0
 	heat = 0.0
 	_hold = 0.0
+
+
+# ------------------------------------------------------------------ saving
+## What a save keeps of this place. Add lasting facts here and in recall().
+func memory() -> Dictionary:
+	return {"entered": entered, "done": done, "drum_cut": drum_cut, "slain": _gone,
+		"free": range(captives.size()).filter(func(i): return captives[i].free)}
+
+
+## Puts it back, without the words and sounds of the first time.
+func recall(s: Dictionary) -> void:
+	entered = s.get("entered") == true
+	done = s.get("done") == true
+	lv.scouts_freed = lv.scouts_freed or done
+	if s.get("drum_cut") == true:
+		_open_skins()
+	var gone: Array = s.free if s.get("free") is Array else []
+	for i in captives.size():
+		if done or float(i) in gone or i in gone:
+			captives[i].free = true
+			captives[i].bonds.queue_free()
+			captives[i].who.queue_free()
+	_gone = s.slain.duplicate() if s.get("slain") is Array else []

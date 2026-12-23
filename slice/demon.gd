@@ -752,7 +752,7 @@ func _spy_move(to_hero: Vector3, dist: float, dt: float) -> void:
 		want = -1.0
 	elif dist > (10.0 if kind == "spy" else 13.0):
 		want = 1.0
-	var side := to_hero.normalized().cross(Vector3.UP) * sin(Time.get_ticks_msec() / 900.0 + position.x) * 0.6
+	var side := to_hero.normalized().cross(Vector3.UP) * sin(level.elapsed / 0.9 + home.x) * 0.6
 	position += (to_hero.normalized() * want + side) * speed * 0.7 * dt
 	if kind == "archer": # he shuffles to and fro on his own feet; the sorcerer glides
 		play_clip("walk", 0.2, -1.0 if want < 0.0 else 1.0)
@@ -949,6 +949,8 @@ func _notices(dist: float, above: float, hunting: bool) -> float:
 	var h: SliceHero = level.hero
 	if h.dead or not h.takedown.is_empty() or absf(above) > 16.0:
 		return 0.0
+	if not hunting and state != "search" and level.sheltered():
+		return 0.0 # he has just woken in the light of a lamp
 	var k: Dictionary = SliceSenses.KINDS[kind]
 	if h.hidden():
 		return 1.6 if absf(above) < 2.0 and dist < (SliceSenses.PROBE if state in ["search", "suspect"] or hunting else 0.8) else 0.0

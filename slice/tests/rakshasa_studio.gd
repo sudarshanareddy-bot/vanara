@@ -102,7 +102,7 @@ func _ready() -> void:
 	else:
 		cam.fov = 28
 		var aspect := float(size.x) / size.y
-		var wide := maxf(x + 0.6, tall * 1.35 * aspect)
+		var wide := maxf(x + 0.6, tall * (1.35 if who.size() > 1 else 1.75) * aspect)
 		var dist := wide / aspect / 2.0 / tan(deg_to_rad(14.0))
 		cam.position = Vector3(mid, tall * 0.62 + dist * 0.12, dist)
 		cam.look_at(Vector3(mid, tall * 0.54, 0))

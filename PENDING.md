@@ -73,4 +73,27 @@ A plain list of everything not done yet in Vanara. Ticked items are done.
 - Build: export, then `tools/pack_build.sh <version> <folder>`.
 - [ ] New sounds for the new blows (sound is held off for now).
 - v0.10.1: the camera drops under the crown while he hangs (`_duck` in `slice/level.gd`), grunts wait in a ring around him, a blow does 55 % to those beside its target, stars round a dazed head. Film with `quick` to see what the player sees, `clip` for footage to show.
-- [ ] Take in the tree climbing fix (branch `claude/project-thread-jq7wxw`), then film one takedown again.
+- v0.10.2: the tree climbing fix taken in; the dead char and crumble (`burn` in `slice/demon.gd`); the ducking camera steps round a bough in the way (`_clear_view` in `slice/level.gd`).
+
+## v0.12.0 (23 Dec, controls and menus)
+- Done: new menus in the look of a palm-leaf book (`slice/ui/`): title, journey (start at the ruins, the stealth mission, the shrine or Vikata), moves, settings, credits, pause. Weapon wheel on Tab / LB. Every button can be changed, gamepads work in every menu, signs show Xbox or PlayStation buttons. Thirteen short lessons teach the moves in play. Larger text setting.
+- Fixed: a camp guard who had paced out of earshot stood idle while the rest fought. The whole camp now hears the alarm.
+- Tests: `godot --headless --fixed-fps 60 -- --slice-tests part=ui`. Pictures: `--slice-ui scene=title,play,wheel`.
+- [ ] Try it with a real gamepad (only pretend presses were tested) and measure the speed on Reddy's PC.
+- [ ] Chapters 1 to 6 are listed on the journey page but not built. The journey does not remember progress between visits yet.
+
+## v0.13.0 (23 Dec, new rakshasas)
+- Done: six rakshasas, each with his own body, weapon and way of fighting. One line each in `KINDS` in `slice/rakshasa.gd` (health, speed, blows); what they see is in `slice/senses.gd`; who stands where is `kinds` in `CAMPS` in `slice/level.gd`. Going back: start with `-- --old-enemies`.
+- To change a body: edit `tools/rakshasa/designs.py`, then `python build.py warrior` (Blender's bpy and the MakeHuman data from the PyPI wheel `anny`; see `tools/rakshasa/body.py`).
+- Pictures: `slice/tests/rakshasa_studio.tscn`; in the jungle `--slice-fight scene=lineup near medium` and `scene=foes foe=scout near`.
+- [ ] Tune their strength after a playtest. Measure the frame rate on Reddy's PC.
+- [ ] The archer's bowstring does not bend, and skirts are stiff cloth, not simulated.
+
+## v0.14.0 (23 Dec, saving and lamp shrines)
+- [x] The journey is saved by itself (`slice/save.gd` the file, `slice/progress.gd` what is in it): a torn file falls back to the one before, a save from an older or newer game still opens.
+- [x] Diya shrines beside the trail (`slice/lamp.gd`): heal, save, and shelter him where he wakes.
+- [x] Continue, New journey (asks first) and Chapters in the menu; best time and lit lamps remembered.
+- [x] Checks: `part=save`, and `tools/test_saves.sh`, which really kills and reopens the game.
+- To save something new (wood, herbs, powers): `SliceSave.part("bag", {"wood": 0})`, change it, then `level.progress.want()`. Read the rules at the top of `slice/save.gd`.
+- [ ] Places not reached yet can still be chosen under Chapters, for testing. Lock them when the chapters are real.
+- [ ] One journey at a time; more than one player on a PC would need slots.

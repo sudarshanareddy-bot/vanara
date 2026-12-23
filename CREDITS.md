@@ -6,14 +6,16 @@ Every third-party asset is listed here and in `slice/assets/credits.json`.
 | Asset | Used for | Source | Licence | Commercial OK |
 |---|---|---|---|---|
 | Mannequin + 90 animations | Angada, rakshasas, spies, Vikata (stand-in body) | [Quaternius Universal Animation Library 1](https://opengameart.org/content/universal-animation-library) and [2](https://opengameart.org/content/universal-animation-library-2) | CC0 | yes |
-| "Night Demon" model by Morgan Strauss (re-rigged for Vanara) | rakshasa grunts | [OpenGameArt](https://opengameart.org/content/night-demon) | CC-BY 3.0 (credit required) | yes, with credit |
+| Warrior, scout, brute, archer, sorcerer and Vikata: made for Vanara (`tools/rakshasa`) | rakshasas | body starts from the [MakeHuman](http://www.makehumancommunity.org) base mesh and shape targets | CC0 | yes |
+| "Night Demon" model by Morgan Strauss (re-rigged for Vanara) | former rakshasa grunts (`--old-enemies`) | [OpenGameArt](https://opengameart.org/content/night-demon) | CC-BY 3.0 (credit required) | yes, with credit |
 | Rocks, dead trees, roots, stumps, shrubs, brass diya, ground textures | the Burned Grove | [Poly Haven](https://polyhaven.com) | CC0 | yes |
 | Fox and eagle models with their animations (recoloured as dholes and brahminy kites) | jungle animals | [Mesh2Motion](https://app.mesh2motion.org/) | CC0 | yes |
 | Human animation pack (jump, climb, swim, pull-up, landings; since v0.10.0 also spear, staff, kicks, throws, hanging and falls), copied onto the skeletons | Angada and the rakshasas | [Mesh2Motion](https://app.mesh2motion.org/) | CC0 | yes |
 | Rabdentse ruins wall texture | climbable temple ruins | [Poly Haven](https://polyhaven.com) | CC0 | yes |
 | Angada's new look: model created with [Meshy](https://www.meshy.ai/), free plan, from Reddy's character sheet (rigged for Vanara) | Angada (the hero since v0.7.0) | Reddy | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (credit Meshy) | **REPLACE BEFORE COMMERCIAL RELEASE** (an artist will remake him) |
 | Angada's gada | his weapon with the new look | made for Vanara (`tools/make_gada.py`) | original | yes |
-| Cinzel, Cormorant Garamond | fonts | Google Fonts | SIL OFL 1.1 | yes |
+| Eczar (Rosetta Type), Mukta (Ek Type) | fonts, both also made for Indian scripts | Google Fonts | SIL OFL 1.1 | yes |
+| Icons, button pictures, petals, palm leaves | menus and screen | drawn for Vanara (`slice/ui/`) | original | yes |
 | All music and sound | everything you hear | made for Vanara (`tools/make_slice_audio.py`) | original | yes |
 
 ## Jungle of Kishkindha, v0.9.0
