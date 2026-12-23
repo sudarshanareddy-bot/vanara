@@ -1179,8 +1179,8 @@ func _build_shrine() -> void:
 ## Old temple stones. Each is [x, z, half width, half depth, turn, bottom, top],
 ## heights above the ground at the ruin's middle.
 const RUINS := [
-	{"at": Vector2(-17, 74), "turn": 0.15, "stones": [ # broken wall above the second camp
-		[0, -5, 0.6, 2.4, 0, -2, 4.4], [0, -0.6, 0.6, 2.0, 0, -2, 3.1], [0, 3.2, 0.6, 1.8, 0, -2, 4.9], [0.1, 6.2, 0.6, 1.2, 0, -2, 1.9],
+	{"at": Vector2(-17, 74), "turn": 0.15, "stones": [ # broken wall above the second camp; its breach leads to the watchers
+		[0, -0.6, 0.6, 2.0, 0, -2, 3.1], [0, 3.2, 0.6, 1.8, 0, -2, 4.9], [0.1, 6.2, 0.6, 1.2, 0, -2, 1.9],
 		[-3.4, -5.6, 2.8, 0.55, 0, -2, 3.4], [2.3, 1.4, 0.7, 0.5, 0.5, -1, 0.8],
 	]},
 ]
@@ -1722,7 +1722,11 @@ func _on_hero_died(_h) -> void:
 	_respawn_t = 3.5
 
 
+var falls := 0
+
+
 func _respawn() -> void:
+	falls += 1
 	hero.revive(checkpoint)
 	trail.clear()
 	for d in demons:
@@ -1730,6 +1734,8 @@ func _respawn() -> void:
 			d.go_home()
 	for m in missions:
 		m.reset()
+		if m.entered and not m.done and m.area_dist(checkpoint) < 8.0:
+			hero.crouching = true # still on his quiet errand
 	hud.revive()
 	if stage == "boss" and boss and is_instance_valid(boss) and not boss.dead:
 		# Vikata settles again until Angada comes back for him
@@ -1866,9 +1872,9 @@ func finish_blow(h: SliceHero, d: SliceDemon, last: bool) -> void:
 
 
 ## Killed without a cry: nobody else in the camp hears it.
-func silent_kill(h: SliceHero, d: SliceDemon) -> void:
+func silent_kill(h: SliceHero, d: SliceDemon, how := "limp") -> void:
 	d.hp = 0.0
-	d.die(Vector3.ZERO, "limp")
+	d.die(Vector3.ZERO, how)
 	h.bhakti = minf(h.max_bhakti, h.bhakti + 15.0)
 	audio.play_at("hit1", d.global_position, -10.0, 1.5)
 	kick(0.08)

@@ -89,7 +89,7 @@ func tick(dt: float) -> void:
 		if d.state == "search":
 			tint = DOUBT
 		f.mat.set_shader_parameter("tint", tint)
-		f.mat.set_shader_parameter("show", f.show)
+		f.mat.set_shader_parameter("show", f.show * (1.0 - 0.65 * smoothstep(11.0, 20.0, far) * (1.0 - d.aware)))
 		if f.t <= 0.0:
 			f.t = 0.09 + 0.004 * far
 			_draw_fan(d, f.node)
@@ -130,7 +130,8 @@ func _draw_fan(d: SliceDemon, node: MeshInstance3D) -> void:
 		for r in RINGS:
 			var q := float(r) / (RINGS - 1)
 			var p := d.position + dir * far * q
-			p.y = w.floor_at(Vector3(p.x, d.position.y + 1.2, p.z), 0.6, false).y + 0.1
+			# up a cliff it runs on inside the rock, out of sight
+			p.y = minf(w.floor_at(Vector3(p.x, d.position.y + 1.2, p.z), 0.6, false).y, d.position.y + 1.5) + 0.1
 			pos.append(p)
 			uv.append(Vector2(q, float(i) / (RAYS - 1)))
 			uv2.append(Vector2(far, arc * far * q))

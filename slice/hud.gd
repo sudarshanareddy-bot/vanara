@@ -376,7 +376,7 @@ func say(who: String, what: String, secs := 6.0) -> void:
 		say_box = VBoxContainer.new()
 		say_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		root.add_child(say_box)
-		_pin(say_box, Control.PRESET_CENTER_BOTTOM, Vector2(-430, -330), Vector2(860, 90))
+		_pin(say_box, Control.PRESET_CENTER_BOTTOM, Vector2(-430, -425), Vector2(860, 110))
 		_say_who = _label(font_title, 20, Color(1.0, 0.72, 0.35), say_box)
 		_say_what = _label(font_body, 30, Color(0.95, 0.9, 0.82), say_box)
 		for l in [_say_who, _say_what]:
@@ -434,7 +434,7 @@ func _draw_stealth() -> void:
 	var hunted := false
 	var sought := false
 	for d in level.demons:
-		if not is_instance_valid(d) or d.dead or d.group == "boss" or not d.visible or d.state == "dormant":
+		if not is_instance_valid(d) or d.dead or d.seized or d.group == "boss" or not d.visible or d.state == "dormant":
 			continue
 		var hunts: bool = not d.unaware()
 		if d.position.distance_to(h.position) > 34.0:
@@ -466,7 +466,7 @@ func _draw_stealth() -> void:
 			var w: float = 0.12 + 0.3 * d.aware
 			draw_layer.draw_arc(me, 92.0, a - w - 0.03, a + w + 0.03, 20, Color(0, 0, 0, 0.5), 9.0, true)
 			draw_layer.draw_arc(me, 92.0, a - w, a + w, 20, col, 5.0, true)
-	var show: bool = h.crouching or most > 0.05 or sought
+	var show: bool = h.takedown.is_empty() and h.crouching or most > 0.05 or sought
 	_eye = move_toward(_eye, 1.0 if show else 0.0, 0.08)
 	if _eye > 0.0:
 		var word := "In the open"
@@ -485,7 +485,7 @@ func _draw_stealth() -> void:
 			open = 0.45
 		if hunted:
 			word = "Hunted"
-			col = Color(1.0, 0.2, 0.1)
+			col = Color(1.0, 0.42, 0.3)
 			open = 1.0
 		elif most > 0.05 and not h.hidden():
 			col = Color(1.0, 0.6, 0.1)
@@ -494,7 +494,7 @@ func _draw_stealth() -> void:
 		elif sought:
 			word += "  ·  they are searching"
 		col.a = _eye
-		var c := Vector2(draw_layer.size.x * 0.5, draw_layer.size.y - 212.0)
+		var c := Vector2(draw_layer.size.x * 0.5, draw_layer.size.y - 272.0) # above the prompt
 		var wide := font_title.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
 		draw_layer.draw_style_box(_plate(_eye), Rect2(c.x - wide * 0.5 - 44.0, c.y - 20.0, wide + 88.0, 40.0))
 		_draw_eye(c + Vector2(-wide * 0.5 - 16.0, 0), open, col)
@@ -580,6 +580,8 @@ func _draw_world_ui() -> void:
 	for l: Label in [obj_label, prompt_label, toast_label]:
 		if l.text != "" and l.modulate.a > 0.01 and l.visible:
 			_draw_plate(l)
+	if say_box and _say_t > 0.0 and _say_what.text != "":
+		draw_layer.draw_style_box(_plate(say_box.modulate.a), say_box.get_global_rect().grow_individual(24, 8, 24, 12))
 	_draw_goals()
 	_draw_stealth()
 	var now := Time.get_ticks_msec() / 1000.0

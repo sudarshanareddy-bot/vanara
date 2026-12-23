@@ -415,8 +415,9 @@ func rouse(call_others := true) -> void:
 	if call_others:
 		for d in level.demons:
 			if is_instance_valid(d) and d != self and d.group == group and not d.dead and d.position.distance_to(position) < level.shout_of(group):
+				var life: int = level.falls
 				get_tree().create_timer(randf_range(0.25, 0.8)).timeout.connect(func():
-					if is_instance_valid(d) and not d.dead:
+					if is_instance_valid(d) and not d.dead and level.falls == life:
 						d.known = known
 						d.rouse(false))
 
@@ -1368,6 +1369,9 @@ func die(push: Vector3, how := "") -> void:
 		play_action("Death_A", 2.6, 0.1)
 		anim.seek(1.7, true)
 		fly = Vector3(0, -0.5, 0)
+	elif how == "back": # let down on his back
+		play_action("Death01", 1.4, 0.2)
+		anim.seek(0.4, true)
 	elif was_up:
 		if action != "Hit_Knockback":
 			play_action("Hit_Knockback", 1.2, 0.05)
@@ -1383,7 +1387,7 @@ func die(push: Vector3, how := "") -> void:
 		play_action(["Death01", "Death_B", "Death_C"][randi() % 3], 1.5, 0.05)
 		fly = away * 3.0 + Vector3.UP * 2.0
 	action_left = 9.0
-	quiet = how == "limp"
+	quiet = how in ["limp", "back"]
 	if eye_light:
 		eye_light.queue_free()
 		eye_light = null
