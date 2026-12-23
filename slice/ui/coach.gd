@@ -82,6 +82,8 @@ func _process(dt: float) -> void:
 		if _good <= 0.0:
 			shown = ""
 			_idle_t = -0.6
+	elif learned.has(shown):
+		shown = ""
 	elif shown != "":
 		_shown_t += real
 		if not _useful(shown, h, lv):

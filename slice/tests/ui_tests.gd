@@ -21,6 +21,8 @@ func run(tests: Node, level: SliceLevel) -> void:
 	await _pad()
 	await _rebind()
 	await _wheel()
+	await _sticks()
+	await _restart()
 	await _lessons()
 	await _places()
 
@@ -132,6 +134,7 @@ func _rebind() -> void:
 	await _key(KEY_E)
 	t._check(h.mover.state == "air", "the new key jumps")
 	t._check(SliceKeys.rebind("s_jump", "k:%d" % KEY_ESCAPE, false) == "no", "Esc stays Pause")
+	t._check(SliceKeys.rebind("s_weapon1", "b:0", true) == "no" and SliceKeys.words("s_jump", true) == "A", "no move is left without a pad button")
 	SliceKeys.reset()
 	t._check(SliceKeys.words("s_jump", false) == "Space", "all back as they were")
 	for i in 90:
@@ -180,6 +183,62 @@ func _wheel() -> void:
 	await _ev(e)
 	t._check(h.weapon == "sling" and h.input_enabled and Engine.time_scale > 0.9, "let go, he holds the sling (%s)" % h.weapon)
 	h.equip("gada")
+	e = e.duplicate()
+	e.pressed = true
+	await _ev(e)
+	for i in 30:
+		await t._frames(1)
+	await _key(KEY_2)
+	t._check(h.weapon == "spear" and not w.open and h.input_enabled, "a number picks on the open wheel too")
+	e = e.duplicate()
+	e.pressed = false
+	await _ev(e)
+	h.equip("gada")
+
+
+## A stick or trigger sends many events for one push: they count as one.
+func _push(axis: int, way: float) -> void:
+	for v in [0.3, 0.6, 0.8, 1.0, 0.97, 1.0, 0.0]:
+		var m := InputEventJoypadMotion.new()
+		m.axis = axis as JoyAxis
+		m.axis_value = v * way
+		await _ev(m)
+
+
+func _sticks() -> void:
+	SliceKeys.rebind("s_moves", "a:5+", true)
+	await _push(JOY_AXIS_TRIGGER_RIGHT, 1.0)
+	t._check(main.paused and main.menu.page == "moves", "one squeeze of a trigger opens the moves and leaves them open")
+	await _button(JOY_BUTTON_B)
+	await t._frames(6)
+	SliceKeys.reset()
+	main.toggle_pause()
+	main.menu.settings(main.menu.pause, 3)
+	await t._frames(20)
+	var row: SliceRow = main.menu._scroll.get_child(0).get_child(1)
+	row.grab_focus()
+	var was: float = row.value
+	await _push(JOY_AXIS_LEFT_X, -1.0)
+	t._check(is_equal_approx(row.value, was - 0.05), "one push of the stick moves a slider one step (%.2f, %.2f)" % [was, row.value])
+	main.change("music", was)
+	main.toggle_pause()
+	await t._frames(6)
+
+
+func _restart() -> void:
+	h.mover.place(Vector3(0, 0, 3))
+	h.position = h.mover.pos
+	var d := lv._spawn("grunt", Vector3(0.6, 0, 4.0), "film", false)
+	d.stand_guard()
+	d.facing = 0.6
+	await t._frames(3)
+	h._begin_takedown({"d": d, "drop": false, "beside": true, "leaves": false})
+	await t._frames(10)
+	main.toggle_pause()
+	await t._frames(3)
+	main.last_light()
+	await t._frames(20)
+	t._check(h.position.distance_to(lv.checkpoint) < 1.5 and h.takedown.is_empty() and not d.dead and not d.seized, "a restart in the middle of a takedown lets the guard go")
 
 
 func _lessons() -> void:

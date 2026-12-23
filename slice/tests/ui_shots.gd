@@ -208,3 +208,35 @@ func _views() -> void:
 		lv.cam.look_at(q[1] + Vector3(0, lv.height_at(q[1].x, q[1].z), 0))
 		lv.cam.fov = 48.0
 		await _snap("v%d" % i)
+
+
+## A minute of learning by doing, for a film: every=2 clip size=960x540
+func _demo() -> void:
+	_clear()
+	SliceCoach.learned.clear()
+	SliceKeys.pad = "pad" in OS.get_cmdline_user_args()
+	await _spot(Vector3(-1, 0, 0))
+	await _wait(1.6)
+	await _hold(Vector3(0.7, 0, 0.7), 1.5)
+	await _wait(1.6)
+	await _press("s_jump", 3)
+	await _wait(0.25)
+	await _press("s_jump", 3)
+	await _wait(1.3)
+	_foe(h.position + Vector3(2.0, 0, 2.6), 90.0)
+	_foe(h.position + Vector3(0.2, 0, 3.4), 90.0)
+	await _wait(1.3)
+	for i in 4:
+		await _press("s_attack", 2)
+		await _wait(0.24)
+	await _wait(0.9)
+	Input.action_press("s_wheel")
+	var w: SliceWheel = get_parent().hud.wheel
+	for i in 40:
+		if i > 12:
+			w._point = (w._way(1) * 80.0).lerp(Vector2.ZERO, maxf(0.0, 1.0 - (i - 12) / 8.0))
+		await _frame(Vector3.ZERO)
+	Input.action_release("s_wheel")
+	await _wait(0.5)
+	await _press("s_heavy", 14)
+	await _wait(1.6)

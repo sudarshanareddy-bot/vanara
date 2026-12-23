@@ -103,10 +103,10 @@ func _input(ev: InputEvent) -> void:
 		_pointer()
 	level.using_pad = SliceKeys.pad
 	if level.mode == "play" and not paused:
-		if ev.is_action_pressed("s_pause"):
+		if SliceKeys.hit(ev, "s_pause"):
 			toggle_pause()
 			get_viewport().set_input_as_handled()
-		elif ev.is_action_pressed("s_moves"):
+		elif SliceKeys.hit(ev, "s_moves"):
 			toggle_pause(true)
 			get_viewport().set_input_as_handled()
 
@@ -177,6 +177,7 @@ func leave() -> void:
 
 
 func _on_finished(stats: Dictionary) -> void:
+	level.hero.input_enabled = false
 	hud.set_play_visible(false)
 	menu.finished(stats)
 	_pointer()

@@ -1324,6 +1324,18 @@ func revive(at: Vector3) -> void:
 	crouching = false
 	hp = max_hp
 	heal_left = 0.0
+	# whatever he was in the middle of is over
+	if not takedown.is_empty() and is_instance_valid(takedown.d) and not takedown.d.dead:
+		takedown.d.seized = false
+		takedown.d.model.rotation.x = 0.0
+		takedown.d.model.position.y = 0.0
+	takedown = {}
+	uproot = {}
+	dodge_t = 0.0
+	mover.aim_at = Vector3.INF
+	mover.plunging = false
+	if look:
+		look.reach_to(position, 0.0)
 	salves = max_salves
 	mover.place(at)
 	position = mover.pos

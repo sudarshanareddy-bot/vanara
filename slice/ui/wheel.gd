@@ -75,6 +75,10 @@ func _process(dt: float) -> void:
 					if pick != i:
 						pick = i
 						lv.audio.play("click", -14.0)
+		for i in SliceMoves.ORDER.size(): # or by its number
+			if open and Input.is_action_just_pressed("s_weapon%d" % (i + 1)):
+				pick = i
+				_close(true)
 	lv.wheel_open = open
 	_k = move_toward(_k, 1.0 if open else 0.0, real * 9.0)
 	visible = _k > 0.0

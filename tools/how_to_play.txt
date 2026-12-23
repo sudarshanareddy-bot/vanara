@@ -2,14 +2,18 @@ VANARA @VERSION@ - PROLOGUE: THE BURNED GROVE (the jungle of Kishkindha)
 
 1. Double-click "Put Vanara together.bat" once. It makes Vanara.exe from the
    @PARTS@ part files.
-2. Double-click Vanara.exe. Choose "Begin the Prologue".
+2. Double-click Vanara.exe. Choose Play. Journey lets you start at
+   the shrine, the stealth mission or Vikata instead.
 
-CONTROLS (keyboard + mouse, or a controller)
+CONTROLS (keyboard + mouse, or a controller). The game teaches them as you
+play and lists them under Moves (H, or View on a controller). Every button can
+be changed under Settings, Controls.
   Move ............. WASD / left stick
   Aim .............. mouse / right stick
   Light blow ....... left click / X      keep clicking for a combo
   Heavy blow ....... right click / RT    hold to charge it
   Change weapon .... 1 gada, 2 spear, 3 sling, or mouse wheel / D-pad
+                     hold Tab / LB for the weapon wheel, tap it to swap back
   Use .............. E / RB   finish a dazed enemy, silent takedown,
                               tear out a young palm, light the diya
   Hang by the tail . C / LT   on a branch, or while jumping under one.
@@ -21,7 +25,7 @@ CONTROLS (keyboard + mouse, or a controller)
   Crouch ........... Ctrl / press the left stick
   Bird call ........ V / D-pad up   lures one guard to where you hide
   Bhakti Wave ...... Q / Y    (costs 40 Bhakti, earned by fighting)
-  Neem salve ....... F / LB
+  Neem salve ....... F / D-pad down
   Pause ............ Esc / Start
 
 THINGS TO TRY
@@ -47,7 +51,7 @@ THINGS TO TRY
     Climb that tree unseen, stand on the branch, press C to hang, wait until
     he is below you and press E. Nobody else wakes.
 
-GRAPHICS: Options > Graphics (Low / Medium / High). Turn on "Show FPS" to see
+GRAPHICS: Settings, Graphics (Low / Medium / High). Turn on "Frames per second" to see
 the frame rate. If it runs slowly, choose Low.
 Needs a graphics card that supports Vulkan or DirectX 12.
 Art is stand-in: see CREDITS.md for every asset and its licence.

@@ -217,7 +217,7 @@ func _input(ev: InputEvent) -> void:
 	if _waits:
 		_catch(ev)
 		return
-	if ev.is_action_pressed("ui_cancel") or ev.is_action_pressed("s_pause") or (page == "moves" and ev.is_action_pressed("s_moves")):
+	if SliceKeys.hit(ev, "ui_cancel") or SliceKeys.hit(ev, "s_pause") or (page == "moves" and SliceKeys.hit(ev, "s_moves")):
 		get_viewport().set_input_as_handled()
 		if _back.is_valid():
 			press_sound()
@@ -310,6 +310,7 @@ func _chapter(box: VBoxContainer, i: int) -> void:
 func moves(back: Callable) -> void:
 	_open("moves", back, 0.3)
 	SliceCoach.learned["moves"] = true
+	main.save_settings()
 	_heading("Moves")
 	var box := _sheet(90.0, 136.0, 90.0)
 	var cols := HBoxContainer.new()
@@ -497,5 +498,9 @@ func finished(stats: Dictionary) -> void:
 			var w := SliceUi.line_width(r[1], SliceUi.title_font(), 32)
 			SliceUi.draw_line(row, Vector2(row.size.x - w - 8, 23), r[1], SliceUi.title_font(), 32, SliceUi.RED))
 		box.add_child(row)
-	_column([["Play again", main.leave], ["Credits", credits.bind(finished.bind(stats))]], Vector2(100, 200), 380.0)
-	_go()
+	_column([["Back to the title", main.leave], ["Credits", credits.bind(finished.bind(stats))]], Vector2(100, 200), 380.0)
+	# he may still be jumping about: that must not choose anything
+	var first := _first
+	get_tree().create_timer(0.9).timeout.connect(func():
+		if is_instance_valid(first) and page == "finished":
+			first.grab_focus())

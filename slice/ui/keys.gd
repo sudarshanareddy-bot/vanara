@@ -94,10 +94,12 @@ static func to_event(code: String) -> InputEvent:
 			return e
 		"b":
 			var e := InputEventJoypadButton.new()
+			e.device = -1 # any gamepad
 			e.button_index = int(what) as JoyButton
 			return e
 		"a":
 			var e := InputEventJoypadMotion.new()
+			e.device = -1
 			e.axis = int(what.left(-1)) as JoyAxis
 			e.axis_value = 1.0 if what.ends_with("+") else -1.0
 			return e
@@ -134,7 +136,7 @@ static func rebind(action: String, code: String, on_pad: bool) -> String:
 	var moved := ""
 	for a in ACTIONS:
 		if a[0] != action and bound(a[0], on_pad) == code:
-			if not a[4]:
+			if not a[4] or old == "": # it would be left with nothing
 				return "no"
 			custom[a[0] + tail] = old
 			moved = a[0]
@@ -146,6 +148,14 @@ static func rebind(action: String, code: String, on_pad: bool) -> String:
 static func reset() -> void:
 	custom.clear()
 	setup()
+
+
+## Was this action pressed by this very event? A stick or trigger sends many
+## events for one push, and only the first of them counts.
+static func hit(ev: InputEvent, action: String, again := false) -> bool:
+	if ev is InputEventJoypadMotion:
+		return Input.is_action_just_pressed_by_event(action, ev)
+	return ev.is_action_pressed(action, again)
 
 
 ## Which device was touched last? True when that changed.

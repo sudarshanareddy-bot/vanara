@@ -62,9 +62,9 @@ func _gui_input(ev: InputEvent) -> void:
 	if waiting:
 		return
 	var way := 0
-	if ev.is_action_pressed("ui_left", true):
+	if SliceKeys.hit(ev, "ui_left", true):
 		way = -1
-	elif ev.is_action_pressed("ui_right", true):
+	elif SliceKeys.hit(ev, "ui_right", true):
 		way = 1
 	elif ev.is_action_pressed("ui_accept"):
 		accept_event()
