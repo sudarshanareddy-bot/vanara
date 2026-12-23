@@ -3,7 +3,7 @@
 	"id": "watchers",
 	"title": "The Eight Watchers",
 	"kicker": "SIDE STORY",
-	"intro": "Ravana has set eight rakshasas in these woods to watch Rama. They have caught three vanara scouts. Go quietly.",
+	"intro": "Ravana has set eight rakshasas in these woods to watch Rama. They have caught three vanara scouts. Crouch, and go in quietly: over the wall, round it, or through the trees.",
 	"goal": "Free the scouts",
 	"area": [-31, 76, 18.5],
 	"entry": [-14.5, 63.5],
