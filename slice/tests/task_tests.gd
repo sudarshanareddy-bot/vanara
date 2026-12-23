@@ -133,6 +133,11 @@ func _gather(m: SliceMarks) -> void:
 func _chase(m: SliceChase) -> void:
 	await _put(m._at(m.d.entry))
 	t._check(not m.waits() and is_instance_valid(m.runner), "the thief is there")
+	for i in 600:
+		if "oil" in lv.story.said:
+			break
+		await t._frames(1)
+	t._check("oil" in lv.story.said and not m.done, "Dadhimukha cries thief while there is a thief to catch")
 	await _go(m.runner.position, 6.0)
 	t._check(m._on, "he runs when he sees Angada")
 	# somebody who stands still loses him

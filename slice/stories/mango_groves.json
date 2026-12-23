@@ -12,6 +12,7 @@
 		},
 		{
 			"id": "oil",
+			"now": true,
 			"when": [
 				"done:baskets",
 				"!done:thief"

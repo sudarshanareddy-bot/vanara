@@ -121,11 +121,14 @@ func tick(dt: float) -> void:
 	for e in d.earned:
 		if not e.card in found() and holds(e.when):
 			earn(e.card)
+	var may: bool = _quiet <= 0.0 and lv.stage == "roam" and lv.hud.story_box.modulate.a < 0.05
 	if not calm:
+		if may:
+			_barks(true)
 		return
 	if lv.tip == "":
 		_offers()
-	if _quiet <= 0.0 and lv.stage == "roam" and lv.hud.story_box.modulate.a < 0.05:
+	if may:
 		_calls()
 
 
@@ -163,7 +166,8 @@ func _talk_here() -> Dictionary:
 	return {}
 
 
-## Words shouted as he comes by, one at a time and never over a fight.
+## Words shouted as he comes by, one at a time and never over a fight, unless
+## they are marked "now": those belong to the fight, or to the chase.
 func _calls() -> void:
 	if not _news.is_empty():
 		lv.hud.toast("A new leaf of lore: %s. Read it when you pause" % card(_news.pop_front()).title)
@@ -176,7 +180,14 @@ func _calls() -> void:
 			c.called = true
 			_say(t.who, t.calls, 3.5)
 			return
+	_barks(false)
+
+
+func _barks(fighting: bool) -> void:
+	var h := lv.hero
 	for b in d.barks:
+		if fighting and not b.get("now", false):
+			continue
 		if not b.id in said and holds(b.when) and (not b.has("past") or h.position.z > b.past[1]):
 			_hear(b.id)
 			_say(b.who, b.says, 5.0)
