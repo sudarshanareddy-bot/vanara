@@ -49,3 +49,22 @@ All from [Sketchfab](https://sketchfab.com), [CC BY 4.0](https://creativecommons
 | [Low poly Curious Monkey 3d model free](https://sketchfab.com/3d-models/low-poly-curious-monkey-3d-model-free-6878f55b143c400e84e401a5e496dabd) | iRahulRajput | monkeys |
 | [Peacock 3D Model](https://sketchfab.com/3d-models/peacock-3d-model-28890ebd5b7a400d85a1477007053bd0) | Pratham Ambre | peacocks |
 | [Common Myna 3d Model Free](https://sketchfab.com/3d-models/common-myna-3d-model-free-102ccde8b113480fab81de79e432dcd5) | iRahulRajput | mynas |
+
+## Old paintings in the cutscenes and on the lore leaves (v0.17.0)
+
+From two museums' open collections. The Smithsonian's are [CC0](https://creativecommons.org/publicdomain/zero/1.0/), The Met's are public domain (Open Access, CC0). Cropped and recompressed, otherwise unchanged.
+
+| File | Painting | Source |
+|---|---|---|
+| slice/assets/story/deer.jpg | the Freer Ramayana, Mughal India, 1597 to 1605 | National Museum of Asian Art, Smithsonian, F1907.271 (FS-6994_01) |
+| slice/assets/story/jatayu.jpg | the Freer Ramayana, Mughal India, 1597 to 1605 | National Museum of Asian Art, Smithsonian, F1907.271 (FS-6994_03) |
+| slice/assets/story/ravana.jpg | the Freer Ramayana, Mughal India, 1597 to 1605 | National Museum of Asian Art, Smithsonian, F1907.271 (FS-6997_02) |
+| slice/assets/story/council.jpg | the Freer Ramayana, Mughal India, 1597 to 1605 | National Museum of Asian Art, Smithsonian, F1907.271 (FS-6994_07) |
+| slice/assets/story/grove.jpg | Bikaner or the Deccan, late 17th century | The Metropolitan Museum of Art, 1989.236.3, Gift of Doris Rubin, in memory of Harry Rubin, 1989 |
+| slice/assets/story/kishkindha.jpg | Kangra, about 1780 | The Monkey King Vali's Funeral Pyre (detail), The Metropolitan Museum of Art, 2004.367, Cynthia Hazen Polsky and Leon B. Polsky Fund, 2004 |
+| slice/assets/story/search.jpg | Mewar, about 1680 to 1690 | Rama and Lakshmana Search in Vain for Sita, The Metropolitan Museum of Art, 1974.148, Purchase, T. Roland Berner Fund, 1974 |
+| slice/assets/story/hanuman.jpg | Mankot, about 1710 to 1725 | Hanuman before Rama and Lakshmana, The Metropolitan Museum of Art, 1976.16, Seymour Fund, 1976 |
+| slice/assets/story/shuka.jpg | Manaku of Guler, about 1725 | Rama Releases the Demon Spies Shuka and Sarana, The Metropolitan Museum of Art, 19.24.1, Rogers Fund, 1919 |
+| slice/assets/story/angada.jpg | Manaku of Guler, about 1725 | The Monkey Leader Angada Steals Ravana's Crown from His Fortress, The Metropolitan Museum of Art, 19.24.2, Rogers Fund, 1919 |
+
+Chapala and the vanara scouts were modelled for this game with tools/rakshasa/vanaras.py, on the CC0 MakeHuman body.
