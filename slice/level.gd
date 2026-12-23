@@ -2228,7 +2228,7 @@ func hero_shot(from: Vector3, to: Vector3, c: Dictionary) -> void:
 		(streak.material_override as StandardMaterial3D).albedo_texture = null
 		(streak.material_override as StandardMaterial3D).cull_mode = BaseMaterial3D.CULL_DISABLED
 		(streak.material_override as StandardMaterial3D).albedo_color = Color(1, 0.85, 0.5, 0.45 + 0.35 * c.charge)
-		streak.rotation = Vector3(PI / 2, 0, PI / 2)
+		streak.rotation.x = PI / 2 # flat to the sky, its tail behind
 		streak.position.z = long.size.y * 0.5
 		streak.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		node.add_child(streak)
