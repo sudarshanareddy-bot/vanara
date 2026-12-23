@@ -295,7 +295,7 @@ class Gear:
                 k = (i + 1) % n
                 if open_front and min(ang[i], 2 * np.pi - ang[i]) < open_front * t[j]:
                     continue
-                f.append([j * n + i, j * n + k, (j + 1) * n + k, (j + 1) * n + i])
+                f.append([j * n + i, (j + 1) * n + i, (j + 1) * n + k, j * n + k])  # faces outward
         v = np.concatenate(v)
         tt = np.repeat(t, n)
         leg = np.clip((top - v[:, 2] - 0.05) / 0.16, 0, 0.94)

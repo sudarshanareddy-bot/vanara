@@ -116,6 +116,9 @@ func _ready() -> void:
 	if "--slice-traps" in args:
 		add_child(load("res://slice/tests/trap_shots.gd").new())
 		return
+	if "--slice-allies" in args:
+		add_child(load("res://slice/tests/ally_shots.gd").new())
+		return
 	if "--slice-bhakti" in args:
 		add_child(load("res://slice/tests/devotion_shots.gd").new())
 		return

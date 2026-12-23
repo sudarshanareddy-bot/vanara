@@ -3,6 +3,8 @@
 	"angada": {"name": "Angada"},
 	"chapala": {"name": "Chapala", "look": "chapala"},
 	"laghu": {"name": "Laghu", "look": "runner"},
+	"hanuman": {"name": "Hanuman", "look": "hanuman"},
+	"jambavan": {"name": "Jambavan", "look": "jambavan"},
 	"dadhimukha": {"name": "Dadhimukha", "look": "runner", "tint": "d8d2c8"},
 	"scout": {"name": "Vanara scout", "look": "runner"}
 }

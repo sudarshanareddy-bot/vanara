@@ -9,6 +9,8 @@ const DIR := "res://slice/assets/vanara/"
 const LOOKS := {
 	"chapala": {"body": "chapala", "tail": 0.95, "fur": Color(0.36, 0.2, 0.115)},
 	"runner": {"body": "runner", "tail": 0.85, "fur": Color(0.43, 0.29, 0.18)},
+	"hanuman": {"body": "hanuman", "tail": 1.15, "fur": Color(0.5, 0.29, 0.115)},
+	"jambavan": {"body": "jambavan", "tail": 0.14, "fur": Color(0.08, 0.058, 0.046)}, # the king of the bears
 }
 const FAR := 4 ## layers of fur when seen from the game's camera
 const NEAR := 14 ## and when the camera leans in for a talk

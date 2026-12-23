@@ -529,7 +529,7 @@ def shoulder_plate(g, S, col, kind, size, spikes=0, layers=3):
                 g.tooth(path[j] + out[j] * 0.006, out[j] - ax * 0.35, 0.13, 0.02, wt, bend=(0, 0, 0.02), col=(0.2, 0.18, 0.17))
 
 
-def crown(g, m, tiers, col, height, wide=1.0, gem=(0.4, 0.015, 0.012), bone="DEF-head"):
+def crown(g, m, tiers, col, height, wide=1.0, gem=(0.4, 0.015, 0.012), bone="DEF-head", monster=True):
     """The tall tiered crown (karanda mukuta) of the temple figures."""
     c = np.array([0, m["ear"][1] - 0.006, m["brow"][2] + 0.03])
     ax = unit([0, 0.16, 1])
@@ -559,6 +559,9 @@ def crown(g, m, tiers, col, height, wide=1.0, gem=(0.4, 0.015, 0.012), bone="DEF
         a = ang[i]
         fr = 0.5 + 0.5 * np.cos(a)
         g.leaf(p[i] + d[i] * 0.006 + [0, 0, 0.014], unit([d[i][0] * 0.3, d[i][1] * 0.3, 1]), d[i], 0.04, 0.045 + 0.06 * fr ** 3, col, "brass", bone, 0.004, 0.08)
+    if not monster:
+        g.ball(p[0] + d[0] * 0.016 + [0, 0, 0.03], 0.013, gem, "brass", bone)
+        return
     kirtimukha(g, p[0] + d[0] * 0.012 + [0, 0, 0.055], d[0], 0.055, col, bone)
     for s in (1, -1):
         e = m["ear"] * [s, 1, 1] + [s * 0.022, 0.012, 0.05]

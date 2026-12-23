@@ -258,7 +258,7 @@ def dress_hanuman(g, m):
     bracers(g, OLDGOLD, 0.007)
     anklets(g, OLDGOLD, bells=False)
     earrings(g, m, 0.02, OLDGOLD)
-    crown(g, m, 2, OLDGOLD, 0.11, wide=0.9)
+    crown(g, m, 2, OLDGOLD, 0.085, wide=0.8, monster=False)
     g.eyes(m["eye_l"], m["eye_r"], m["eye_size"], (0.42, 0.2, 0.03), white=(0.66, 0.6, 0.5), glow=False)
 
 
@@ -278,10 +278,14 @@ def dress_jambavan(g, m):
     g.band("DEF-upper_arm.L", 0.5, 0.03, 0.009, OLDGOLD, beads=9)
     g.band("DEF-upper_arm.R", 0.5, 0.03, 0.009, OLDGOLD, beads=9)
     g.claws(0.055, 0.0085, (0.06, 0.05, 0.045))
-    earrings(g, m, 0.017, OLDGOLD)
     beard(g, m, 46, 0.13, 0.0075, (0.16, 0.14, 0.12), (0.42, 0.39, 0.35))
+    for s in (1, -1):
+        e = np.array([s * m["ear"][0] * 0.8, m["ear"][1] - 0.012, m["brow"][2] + 0.05])
+        out = unit(np.array([s * 0.55, -0.1, 0.8]))
+        g.ball(e + out * 0.012, (0.027, 0.015, 0.029), (0.035, 0.024, 0.018), "cloth", "DEF-head", 14, 9)
+        g.ball(e + out * 0.013 + [0, -0.009, 0], (0.017, 0.011, 0.018), (0.07, 0.048, 0.035), "cloth", "DEF-head", 12, 8)
     # a broad black nose
-    g.ball(m["nose"] + [0, -0.004, 0.0], (0.024, 0.015, 0.016), (0.018, 0.014, 0.014), "flesh", "DEF-head", 12, 8)
+    g.ball(m["nose"] + [0, -0.002, 0.004], (0.029, 0.019, 0.02), (0.018, 0.014, 0.014), "flesh", "DEF-head", 12, 8)
     g.eyes(m["eye_l"], m["eye_r"], m["eye_size"], (0.2, 0.08, 0.02), white=(0.5, 0.42, 0.34), glow=False)
 
 
@@ -296,15 +300,32 @@ BEAR = {
 
 def bear_face(low, m, push):
     """A long blunt muzzle, small deep eyes, wide cheeks."""
-    lip = m["lip"] + [0, 0.012, -0.004]
-    push(low, lip, 0.1, [0, -0.07, 0.004], (0.85, 0.5, 1.0))
-    push(low, lip + [0, -0.03, 0.02], 0.055, [0, -0.02, 0.008], (0.8, 0.6, 1))
-    m["nose"] = m["nose"] + [0, -0.066, -0.002]
-    m["lip"] = m["lip"] + [0, -0.07, 0]
-    m["chin"] = m["chin"] + [0, -0.022, 0]
-    push(low, m["brow"] + [0, 0, -0.01], 0.045, [0, 0.008, 0], (0.6, 1, 1))
+    eyes = np.array([m["eye_l"], m["eye_r"]])  # they move with the lids
+    skin = low
+
+    def both(at, *a):
+        push(skin, at, *a)
+        push(eyes, at, *a)
+
+    lip = m["lip"] + [0, 0.012, 0.004]
+    both(lip, 0.125, [0, -0.075, 0.012], (0.95, 0.45, 1.0))
+    both(lip + [0, -0.05, 0.012], 0.075, [0, -0.05, 0.004], (0.85, 0.5, 0.95))
+    m["nose"] = m["nose"] + [0, -0.112, -0.004]
+    m["lip"] = m["lip"] + [0, -0.105, 0.008]
+    m["chin"] = m["chin"] + [0, -0.03, 0]
+    # a flat skull; heavy cheeks
+    both(m["brow"] + [0, 0.0, 0.05], 0.1, [0, 0.02, -0.014], (0.7, 1, 1))
     for s in (1, -1):
-        push(low, m["mouth"] * [0, 1, 1] + [s * 0.075, 0.03, 0.02], 0.055, [s * 0.012, 0, 0])
+        both(m["mouth"] * [0, 1, 1] + [s * 0.08, 0.05, 0.0], 0.09, [s * 0.026, 0.0, 0])
+    m["eye_l"], m["eye_r"] = eyes[0] + [0, 0.0035, 0], eyes[1] + [0, 0.0035, 0]
+    push(low, m["eye_l"] + [0, 0, 0.012], 0.016, [0, 0, 0.004])
+    push(low, m["eye_r"] + [0, 0, 0.012], 0.016, [0, 0, 0.004])
+    # a man's ears vanish into the fur (dress_jambavan sets round ones high on the head)
+    for s in (1, -1):
+        d = np.linalg.norm((low - m["ear"] * [s, 1, 1]) * [0.5, 1, 1], axis=1)
+        k = np.clip((0.07 - d) / 0.02, 0, 1)
+        side = m["ear"][0] * 0.86
+        low[:, 0] -= s * k * np.maximum(low[:, 0] * s - side, 0) * 0.9
 
 
 def bear_skin(p, m):
@@ -341,13 +362,13 @@ DESIGNS = {
                     "torso/torso-muscle-pectoral-incr": 0.8, "torso/torso-muscle-dorsi-incr": 1.0, "torso/torso-vshape-incr": 0.9, "legs/~-upperleg-muscle-incr": 0.7, "neck/neck-scale-horiz-incr": 0.7, "ears/~-ear-wing-incr": 0.9},
         "scale": {**LIMBS, "DEF-head": (1.12, 1.12), "DEF-neck": (1.2, 0.88), "DEF-upper_arm": (1.1, 1.03), "DEF-forearm": (1.14, 1.06), "DEF-hand": (1.16, 1.1), "DEF-spine.003": (1.08, 1.0)},
         "stoop": (4, 3), "eye": 1.22, "carve": 1.1, "teeth": False, "mould": ape_face, "fur": lambda low, m, w, g: fur(low, m, w, g, 0.8), "out": "vanara",
-        "skin": {"base": (0.36, 0.17, 0.045), "dark": (0.17, 0.066, 0.016), "light": (0.6, 0.38, 0.16), "face": (0.4, 0.135, 0.075), "paint": "vanara", "cracks": 0.0},
+        "skin": {"base": (0.3, 0.135, 0.036), "dark": (0.15, 0.055, 0.014), "light": (0.44, 0.24, 0.085), "face": (0.4, 0.135, 0.075), "paint": "vanara", "cracks": 0.0},
         "dress": dress_hanuman, "height": 1.95},
     "jambavan": {
         "macro": {M + "asian-male-young": 0.5, M + "african-male-young": 0.5, MY + "maxmuscle-maxweight": 1.0},
         "targets": {**BEAR, "stomach/stomach-pregnant-incr": 0.6, "torso/torso-scale-depth-incr": 0.8, "torso/torso-scale-horiz-incr": 0.8, "arms/~-upperarm-muscle-incr": 0.8, "arms/~-lowerarm-muscle-incr": 1.0, "torso/torso-muscle-dorsi-incr": 1.0},
-        "scale": {"DEF-head": (1.24, 1.12), "DEF-neck": (1.45, 0.7), "DEF-hand": (1.4, 1.15), "DEF-forearm": (1.25, 1.02), "DEF-upper_arm": (1.18, 1.0), "DEF-spine.003": (1.14, 1.04), "DEF-spine.002": (1.12, 1.02), "DEF-hips": (1.08, 1.0), "DEF-thigh": (1.1, 0.86), "DEF-shin": (1.15, 0.84), "DEF-foot": (1.28, 1.12)},
-        "stoop": (13, 7), "eye": 1.0, "carve": 0.4, "teeth": False, "mould": bear_face, "fur": lambda low, m, w, g: np.clip(fur(low, m, w, g, 1.45, bear_skin), 0, 1), "out": "vanara",
-        "skin": {"base": (0.03, 0.021, 0.017), "dark": (0.011, 0.009, 0.009), "light": (0.3, 0.2, 0.115), "face": (0.045, 0.034, 0.032), "face_of": "bear", "paint": "vanara", "cracks": 0.0},
+        "scale": {"DEF-head": (1.24, 1.12), "DEF-neck": (1.5, 0.55), "DEF-hand": (1.4, 1.15), "DEF-forearm": (1.25, 1.02), "DEF-upper_arm": (1.18, 1.0), "DEF-spine.003": (1.14, 1.04), "DEF-spine.002": (1.12, 1.02), "DEF-hips": (1.08, 1.0), "DEF-thigh": (1.1, 0.86), "DEF-shin": (1.15, 0.84), "DEF-foot": (1.28, 1.12)},
+        "stoop": (13, 7), "eye": 1.2, "carve": 0.4, "teeth": False, "mould": bear_face, "fur": lambda low, m, w, g: np.clip(fur(low, m, w, g, 1.45, bear_skin), 0, 1), "out": "vanara",
+        "skin": {"base": (0.05, 0.033, 0.024), "dark": (0.011, 0.009, 0.009), "light": (0.3, 0.2, 0.115), "face": (0.045, 0.034, 0.032), "face_of": "bear", "paint": "vanara", "cracks": 0.0},
         "dress": dress_jambavan, "height": 2.05},
 }
