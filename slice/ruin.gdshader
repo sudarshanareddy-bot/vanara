@@ -13,6 +13,8 @@ varying vec3 wn;
 void vertex() {
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	wn = normalize(mat3(MODEL_MATRIX) * NORMAL);
+	TANGENT = abs(NORMAL.x) > 0.6 ? vec3(0.0, 0.0, 1.0) : vec3(1.0, 0.0, 0.0);
+	BINORMAL = cross(NORMAL, TANGENT);
 }
 
 void fragment() {
@@ -20,10 +22,10 @@ void fragment() {
 	float len = max(length(line), 0.01);
 	vec3 dir = line / len;
 	float along = dot(wp - CAMERA_POSITION_WORLD, dir);
-	if (along < len - 0.75) {
+	if (along < len - 0.35) {
 		float off = length(wp - CAMERA_POSITION_WORLD - dir * along);
 		float grain = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));
-		if (off / mix(1.0, 1.9, clamp(along / len, 0.0, 1.0)) < 0.7 + 0.6 * grain) discard;
+		if (off / mix(1.2, 2.5, clamp(along / len, 0.0, 1.0)) < 0.7 + 0.6 * grain) discard;
 	}
 	vec3 n = normalize(wn);
 	vec2 uv = abs(n.y) > 0.6 ? wp.xz : (abs(n.x) > abs(n.z) ? wp.zy * vec2(1.0, -1.0) : wp.xy * vec2(1.0, -1.0));

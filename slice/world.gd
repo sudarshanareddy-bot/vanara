@@ -277,8 +277,8 @@ func in_ring(p: Vector3, r: float) -> Vector3:
 
 
 ## Moves a walking rakshasa: round trunks and walls, along the foot of cliffs.
-## Returns {p, blocked}.
-func walk(from: Vector3, to: Vector3, radius: float) -> Dictionary:
+## "inside": he belongs to the smoke ring's fight. Returns {p, blocked}.
+func walk(from: Vector3, to: Vector3, radius: float, inside := false) -> Dictionary:
 	var step := Vector3(to.x - from.x, 0, to.z - from.z)
 	var blocked := false
 	if step.length_squared() > 0.0000001:
@@ -296,7 +296,19 @@ func walk(from: Vector3, to: Vector3, radius: float) -> Dictionary:
 	var c := collide(Vector3(to.x, from.y, to.z), radius)
 	if c.n != Vector3.ZERO and step.dot(c.n) < 0.0:
 		blocked = blocked or step.normalized().dot(c.n) < -0.8
-	return {"p": in_ring(c.p, radius), "blocked": blocked}
+	var p: Vector3 = in_ring(c.p, radius) if inside else out_of_ring(from, c.p, radius)
+	return {"p": p, "blocked": blocked}
+
+
+## Whoever stands outside the smoke cannot come in; whoever is caught inside
+## without being part of the fight may still walk out.
+func out_of_ring(from: Vector3, to: Vector3, r: float) -> Vector3:
+	if ring_r <= 0.0 or Vector2(from.x, from.z).distance_to(ring_c) < ring_r:
+		return to
+	var v := Vector2(to.x, to.z) - ring_c
+	if v.length() < ring_r + r:
+		v = v.normalized() * (ring_r + r)
+	return Vector3(ring_c.x + v.x, to.y, ring_c.y + v.y)
 
 
 ## Does anything solid stand at this point? Used by thrown and cast things.

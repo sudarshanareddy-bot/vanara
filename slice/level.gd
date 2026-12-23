@@ -333,10 +333,17 @@ void fragment() {
 	float burn = smoothstep(0.2, 0.7, pc.y + (m - 0.5) * 0.6);
 	a = mix(a, texture(ba, uv * 0.7).rgb * 0.8, burn);
 	n = mix(n, texture(bn, uv * 0.7).rgb, burn);
-	float slope = smoothstep(0.18, 0.5, 1.0 - wn.y);
-	vec2 ruv = vec2(wp.x + wp.z, wp.y * 1.4) * 0.16;
-	a = mix(a, texture(ra, ruv).rgb, slope * 0.85);
-	n = mix(n, texture(rn, ruv).rgb, slope * 0.85);
+	// rock wherever it is steep, painted on from the side the face looks to
+	float slope = smoothstep(0.2, 0.42, 1.0 - wn.y + (m - 0.5) * 0.25);
+	vec3 w = pow(abs(normalize(wn)), vec3(3.0));
+	w /= w.x + w.y + w.z;
+	vec3 q = wp * 0.17;
+	vec3 rock = texture(ra, q.zy).rgb * w.x + texture(ra, q.xz).rgb * w.y + texture(ra, q.xy).rgb * w.z;
+	vec3 rockn = texture(rn, q.zy).rgb * w.x + texture(rn, q.xz).rgb * w.y + texture(rn, q.xy).rgb * w.z;
+	float seam = texture(mask, vec2(wp.x + wp.z, wp.y * 5.0) * 0.045).r;
+	rock *= mix(0.55, 1.15, smoothstep(0.3, 0.65, seam));
+	a = mix(a, rock, slope);
+	n = mix(n, rockn, slope);
 	ALBEDO = a;
 	NORMAL_MAP = n;
 	ROUGHNESS = 0.92;
@@ -861,6 +868,7 @@ func _stone_mesh(size: Vector3) -> ArrayMesh:
 	var h := size * 0.5
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_smooth_group(-1) # hewn stone: flat faces, sharp edges
 	var rings := [[-h.y, 0.0], [h.y - bev, 0.0], [h.y, bev]]
 	var corners := [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]
 	var at := func(ring: Array, k: int) -> Vector3:
@@ -905,12 +913,15 @@ void fragment() {
 	vec4 vp = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, raw, 1.0);
 	float deep = clamp((VERTEX.z - vp.z / vp.w) / 5.0, 0.0, 1.0);
 	float f = texture(foam, wp.xz * 0.11 - flow * 0.6).r;
-	float white = smoothstep(0.62, 0.8, f + (1.0 - smoothstep(0.0, 0.22, deep)) * 0.4);
-	ALBEDO = mix(mix(vec3(0.10, 0.34, 0.30), vec3(0.015, 0.11, 0.13), deep), vec3(0.75, 0.85, 0.85), white * 0.7);
+	// long thin streaks where the current runs, froth only along the rocks
+	float streak = texture(foam, vec2(wp.x * 0.21, wp.z * 0.035) - flow * vec2(0.4, 0.5)).r;
+	float shore = 1.0 - smoothstep(0.0, 0.35, deep);
+	float white = smoothstep(0.6, 0.95, f * 0.7 + shore * 0.55) * 0.55 + smoothstep(0.66, 0.9, streak) * smoothstep(0.45, 0.75, f) * 0.12;
+	ALBEDO = mix(mix(vec3(0.045, 0.10, 0.055), vec3(0.008, 0.036, 0.030), deep), vec3(0.42, 0.50, 0.46), white);
 	NORMAL_MAP = mix(n1, n2, 0.5);
-	NORMAL_MAP_DEPTH = 0.7;
-	ROUGHNESS = 0.08 + white * 0.5;
-	SPECULAR = 0.6;
+	NORMAL_MAP_DEPTH = 0.55;
+	ROUGHNESS = 0.16 + white * 0.5;
+	SPECULAR = 0.35;
 	ALPHA = mix(0.55, 0.96, deep);
 }
 """
@@ -1006,25 +1017,33 @@ func _cam_target(focus: Vector3) -> Vector3:
 	return focus + back + Vector3(0, cam_dist * sin(p), 0)
 
 
-## The lowest camera angle from which no rock stands between it and him.
+## Is the way from the camera to him clear of rock at this angle?
+func _pitch_clear(focus: Vector3, a: float) -> bool:
+	var p := deg_to_rad(a)
+	var ray := Vector3(-0.7071 * cos(p), sin(p), -0.7071 * cos(p))
+	var d := 0.8
+	while d < cam_dist + 0.9:
+		var q := focus + Vector3(0, 0.9 * (1.0 - d / (cam_dist + 0.9)), 0) + ray * d
+		if height_at(q.x, q.z) > q.y - minf(1.0, d / 6.0):
+			return false
+		d += 0.7
+	return true
+
+
+## The lowest camera angle from which no rock stands between it and him. Under
+## a cliff that is nearly straight down.
 func _clear_pitch(focus: Vector3) -> float:
-	for a in [CAM_PITCH, 55.0, 61.0, 67.0, 73.0, 79.0]:
-		var p := deg_to_rad(a)
-		var ray := Vector3(-0.7071 * cos(p), sin(p), -0.7071 * cos(p))
-		var ok := true
-		for k in 14:
-			var q := focus + Vector3(0, 0.9, 0) + ray * (0.5 + k * 0.85)
-			if height_at(q.x, q.z) > q.y - 0.25:
-				ok = false
-				break
-		if ok:
+	for a in [CAM_PITCH, 55.0, 61.0, 67.0, 73.0, 79.0, 84.0]:
+		if _pitch_clear(focus, a):
 			return a
-	return 79.0
+	return 88.0
 
 
 func _tick_camera(dt: float) -> void:
 	var focus := hero.global_position
-	cam_pitch = lerpf(cam_pitch, _clear_pitch(focus), clampf(dt * 4.0, 0, 1))
+	# rises quickly when a cliff comes between them, settles back slowly
+	var want := _clear_pitch(_cam_focus)
+	cam_pitch = lerpf(cam_pitch, want, clampf(dt * (14.0 if want > cam_pitch else 3.0), 0, 1))
 	# step back a little when he is off the ground, to show where he can go
 	var high: float = focus.y - height_at(focus.x, focus.z)
 	var off: bool = hero.mover.on_climb() or high > 2.5
@@ -1035,7 +1054,7 @@ func _tick_camera(dt: float) -> void:
 	_kick = _kick.lerp(Vector3.ZERO, clampf(dt * 14.0, 0, 1))
 	cam.global_position = _cam_pos + _kick
 	cam.look_at(_cam_focus + _kick + Vector3(0, 1.0, 0))
-	RenderingServer.global_shader_parameter_set("hero_chest", focus + Vector3(0, 1.1, 0))
+	RenderingServer.global_shader_parameter_set("hero_chest", focus + Vector3(0, 0.8 if hero.mover.floor_kind == "perch" and hero.mover.grounded() else 1.1, 0))
 
 
 func snap_camera() -> void:
@@ -1104,7 +1123,8 @@ func _spawn(kind: String, p: Vector3, g: String, wake_now := true) -> SliceDemon
 	var d := SliceDemon.new()
 	add_child(d)
 	d.position = world.collide(Vector3(p.x, height_at(p.x, p.z), p.z), 0.6).p
-	d.position = world.in_ring(d.position, 0.6)
+	if g == "boss":
+		d.position = world.in_ring(d.position, 0.6)
 	d.position.y = world.floor_at(d.position + Vector3(0, 0.6, 0), 0.0, false).y
 	d.home = d.position
 	var to_hero := hero.global_position - d.position
@@ -1156,10 +1176,12 @@ void fragment() {
 	vec2 uv = UV * vec2(6.0, 1.0);
 	float a = texture(smoke, uv * vec2(1.0, 0.6) + vec2(TIME * 0.05, TIME * 0.16)).r;
 	float b = texture(smoke, uv * vec2(1.7, 0.9) + vec2(-TIME * 0.07, TIME * 0.24)).r;
-	float body = smoothstep(0.25, 0.75, a * 0.6 + b * 0.6);
-	float low = smoothstep(0.0, 0.55, UV.y);
-	ALBEDO = mix(vec3(0.05, 0.04, 0.045), vec3(1.0, 0.28, 0.05), smoothstep(0.55, 0.95, b) * low * low * 0.8);
-	ALPHA = clamp(body * low * 1.25, 0.0, 0.92) * fade;
+	float body = smoothstep(0.3, 0.62, a * 0.55 + b * 0.55);
+	float h = clamp(UV.y * 2.0, 0.0, 1.0); // a cylinder's side uses half the UV height
+	float low = smoothstep(0.0, 0.7, h);
+	float hot = smoothstep(0.5, 0.75, b) * smoothstep(0.45, 1.0, h) + smoothstep(0.93, 1.0, h) * 0.8;
+	ALBEDO = mix(vec3(0.022, 0.018, 0.024), vec3(1.5, 0.36, 0.05), clamp(hot, 0.0, 1.0));
+	ALPHA = clamp(mix(body, 1.0, low * 0.45) * low * 1.3, 0.0, 0.95) * fade;
 }
 """
 	var m := ShaderMaterial.new()
@@ -1285,7 +1307,9 @@ func hero_strike(h: SliceHero, c: Dictionary) -> void:
 			if ang > c.arc * 0.5:
 				continue
 		var crit := randf() < 0.15
-		var raw: float = c.dmg * randf_range(0.85, 1.15) * (1.9 if crit else 1.0)
+		# a dive breaks whoever he lands on and only shakes those further out
+		var near: float = lerpf(1.0, 0.45, smoothstep(0.8, c.range, dist)) if c.has("dive") else 1.0
+		var raw: float = c.dmg * near * randf_range(0.85, 1.15) * (1.9 if crit else 1.0)
 		var amount: float = raw * (1.7 if d.state == "exposed" else 1.0)
 		var before_dead: bool = d.dead
 		d.take_hit(raw, h.global_position, 1.6 if slam else 1.0)

@@ -378,7 +378,7 @@ func _show(what: String, v: float) -> void:
 			action_left = 0.5
 			land_lock = 0.32
 			var power := clampf(0.9 + v * 0.09, 1.0, 2.0)
-			level.hero_strike(self, {"move": "slam", "dmg": 26.0 + minf(v, 12.0) * 4.5, "range": 2.6 + power * 0.9, "arc": 360.0})
+			level.hero_strike(self, {"move": "slam", "dive": true, "dmg": 24.0 + minf(v, 14.0) * 2.2, "range": 2.6 + power * 0.9, "arc": 360.0})
 			level.ground_impact(mover.pos + forward() * 0.8, power)
 
 

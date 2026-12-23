@@ -285,7 +285,7 @@ func stand_guard() -> void:
 
 
 func rouse(call_others := true) -> void:
-	if not state in ["guard", "return"]:
+	if not state in ["guard", "return"] or _shut_out():
 		return
 	_set_state("chase")
 	cd = randf_range(0.5, 1.2)
@@ -298,11 +298,16 @@ func rouse(call_others := true) -> void:
 						d.rouse(false))
 
 
+## The smoke ring is Vikata's own fight. The camps keep out of it.
+func _shut_out() -> bool:
+	return group != "boss" and level.world.ring_r > 0.0
+
+
 ## Pushed by a blow or by the crowd, but never through rock or off a cliff.
 func nudge(v: Vector3) -> void:
 	if state == "leap":
 		return
-	var to: Vector3 = level.world.walk(position, position + v, radius).p
+	var to: Vector3 = level.world.walk(position, position + v, radius, group == "boss").p
 	position = Vector3(to.x, position.y, to.z)
 
 
@@ -388,7 +393,7 @@ func tick(dt: float) -> void:
 			if hero.dead:
 				play_clip("idle")
 				return _finish(dt, before)
-			if group != "boss" and (hero.position - home).length() > LEASH and dist > 14.0:
+			if _shut_out() or group != "boss" and (hero.position - home).length() > LEASH and dist > 14.0:
 				_set_state("return")
 				return _finish(dt, before)
 			var m: SliceMover = hero.mover
@@ -475,7 +480,7 @@ func _finish(dt: float, before: Vector3) -> void:
 
 func _stand_on_world(dt: float, before: Vector3) -> void:
 	var w: SliceWorld = level.world
-	var step: Dictionary = w.walk(before, position, radius)
+	var step: Dictionary = w.walk(before, position, radius, group == "boss")
 	if step.blocked:
 		stuck_t += dt
 	elif absf(level.hero.position.y - before.y) < 1.7:
@@ -595,7 +600,7 @@ func blink() -> void:
 		var p := hero_p + Vector3(cos(a), 0, sin(a)) * randf_range(7.0, 10.0)
 		var w: SliceWorld = level.world
 		p.y = w.height(p.x, p.z)
-		if w.grad(p.x, p.z).length() < 0.8 and p.y > SliceWorld.WATER + 2.0 and w.collide(p, radius).n == Vector3.ZERO and w.in_ring(p, radius).distance_to(p) < 0.01:
+		if w.grad(p.x, p.z).length() < 0.8 and p.y > SliceWorld.WATER + 2.0 and w.collide(p, radius).n == Vector3.ZERO and (group != "boss" or w.in_ring(p, radius).distance_to(p) < 0.01):
 			position = p
 			break
 	_set_state("blink")

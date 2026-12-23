@@ -2,7 +2,8 @@ extends SceneTree
 ## Builds slice/assets/anim/moves.res: the climbing, leaping and landing clips
 ## from Mesh2Motion (CC0), moved onto the Library 1 rig every character shares.
 ##   git clone https://github.com/Mesh2Motion/mesh2motion-app <dir>
-##   godot --headless -s res://tools/build_moves.gd -- <dir>/static/assets/human/animations
+##   node tools/unpack_meshopt.mjs <dir>/static/assets/human/animations <clips>
+##   godot --headless -s res://tools/build_moves.gd -- <clips>
 
 const CLIPS := {
 	"climb-pipe": "Climb_Trunk", "climb-wall": "Climb_Wall", "ledge-hang": "Ledge_Hang", "ledge-climb-up": "Ledge_Climb",

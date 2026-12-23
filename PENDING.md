@@ -38,6 +38,11 @@ A plain list of everything not done yet in Vanara. Ticked items are done.
 - Fixed: leaves lost their cut-outs in v0.5.1 (dark cards behind every leaf); `tools/restore_leaf_alpha.mjs`.
 - [ ] Animal sounds (kite cry, dhole whistle).
 
+## v0.8.0 (23 Dec, free movement: step 1 of the five-step build order)
+- [x] Real upward jump, double jump, separate dodge; climb any tree, cliff or ruin, no stamina limit.
+- [x] No invisible walls: river and mountains are the edges. Open rakshasa camps; only Vikata's smoke ring confines.
+- [ ] Reddy's playtest verdict.
+
 ## v0.7.0 (22 Dec, Angada's new look)
 - Done: Angada is Reddy's Meshy model, rigged by `tools/rig_angada.py` (slow: about 5 minutes), with fur, tail and cloth in `slice/angada_look.gd` and the two `slice/angada_*.gdshader` files. Closer, lower camera.
 - An artist will remake him later. Known limits of the stand-in: one fused mesh (the dhoti stretches at full stride), no back armour.

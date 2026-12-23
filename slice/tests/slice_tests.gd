@@ -108,6 +108,7 @@ func _controls(h: SliceHero) -> void:
 		if h.mover.grounded() and i > 5:
 			break
 	Input.action_release("s_jump")
+	_check_camera()
 	_check(top > 1.0 and Vector2(h.position.x - at.x, h.position.z - at.z).length() < 0.2, "the jump button jumps up (%.1f m)" % top)
 	await get_tree().create_timer(0.8).timeout
 	at = h.position
@@ -205,3 +206,20 @@ func _check(ok: bool, what: String) -> void:
 	print(("  ok   " if ok else "  FAIL ") + what)
 	if not ok:
 		fails += 1
+
+
+## Wherever he stands or swims, the camera must have clear air to him.
+func _check_camera() -> void:
+	var lv: SliceLevel = main.level
+	var spots := 0
+	var blind := 0
+	for x in range(-88, 90, 3):
+		for z in range(-72, 194, 3):
+			var f := Vector3(x, maxf(lv.height_at(x, z), SliceWorld.WATER - 0.9), z)
+			spots += 1
+			var pitch := lv._clear_pitch(f)
+			var up := deg_to_rad(pitch)
+			var c := f + Vector3(-0.7071 * cos(up), sin(up), -0.7071 * cos(up)) * lv.cam_dist
+			if lv.height_at(c.x, c.z) > c.y - 0.2:
+				blind += 1
+	_check(blind == 0, "the camera never ends up inside a cliff (%d of %d places)" % [blind, spots])

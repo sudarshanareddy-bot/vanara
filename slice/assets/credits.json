@@ -63,6 +63,20 @@
       "source": "made for Vanara by tools/make_gada.py",
       "licence": "original, owned by the project",
       "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/anim/moves.res",
+      "use": "Angada's jump, climb, swim, hoist and landing clips, copied onto his skeleton by tools/build_moves.gd",
+      "source": "Mesh2Motion human animations (github.com/Mesh2Motion/mesh2motion-app)",
+      "licence": "CC0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/env/rabdentse_ruins_wall/*",
+      "use": "stone of the climbable ruins",
+      "source": "Poly Haven (polyhaven.com)",
+      "licence": "CC0",
+      "commercial_ok": true
     }
   ]
 }

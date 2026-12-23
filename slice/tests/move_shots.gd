@@ -24,6 +24,8 @@ func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute("res://shots/moves/" + scene)
 	get_window().size = size
 	var main := get_parent()
+	if stills:
+		main.level.apply_quality(1 if "medium" in OS.get_cmdline_user_args() else 0)
 	main._begin()
 	main.hud.fade.color.a = 0.0
 	main.hud.story_box.visible = false
@@ -106,7 +108,27 @@ func _river() -> void:
 func _boss() -> void:
 	await _at(Vector3(-3, 0, 94))
 	await _hold(Vector3(0, 0, 1), 1.2)
-	await _wait(3.0)
+	await _wait(3.5)
+	await _hold(Vector3(-1, 0, 0), 2.0)
+	await _wait(1.0)
+
+
+func _look() -> void:
+	await _at(Vector3(0, 0, 4))
+	await _wait(0.6)
+	await _at(Vector3(-9, 0, 50))
+	await _wait(0.6)
+
+
+func _ring() -> void:
+	# at the edge of Vikata's smoke, seen from inside and against the far wall
+	await _at(Vector3(-4, 0, 99))
+	await _wait(1.2)
+	print("ring ", lv.ring, " fade ", lv.ring.get_meta("mat").get_shader_parameter("fade") if lv.ring else null, " hero ", h.position, " ring y ", lv.ring.global_position if lv.ring else null)
+	await _at(Vector3(-13.5, 0, 99))
+	await _wait(0.6)
+	await _at(Vector3(4, 0, 118))
+	await _wait(0.6)
 
 
 func _tree_near(p: Vector3) -> SliceWorld.Limb:
@@ -166,7 +188,9 @@ func _frame(d: Vector3) -> void:
 	await get_tree().process_frame
 	if draw:
 		await RenderingServer.frame_post_draw
+		if n % 48 == 0:
+			print("frame %d: %d k triangles, %d draws" % [n, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1000, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
 		get_viewport().get_texture().get_image().save_jpg("res://shots/moves/%s/%04d.jpg" % [scene, n], 0.92)
-	if Input.is_action_pressed("s_jump") and h.mover.vel.y < 4.0:
+	if Input.is_action_pressed("s_jump") and h.mover.vel.y < 4.0 and n % 2 == 0:
 		Input.action_release("s_jump")
 	n += 1

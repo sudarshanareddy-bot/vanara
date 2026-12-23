@@ -22,12 +22,14 @@ void fragment() {
 	float len = max(length(line), 0.01);
 	vec3 dir = line / len;
 	float along = dot(wp - CAMERA_POSITION_WORLD, dir);
-	if (see_through > 0.5 && along < len - 0.75) {
+	if (see_through > 0.5 && along < len - 0.35) {
 		float off = length(wp - CAMERA_POSITION_WORLD - dir * along);
-		float hole = mix(1.0, 1.9, clamp(along / len, 0.0, 1.0));
+		float hole = mix(1.2, 2.5, clamp(along / len, 0.0, 1.0));
 		float grain = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));
 		if (off / hole < 0.7 + 0.6 * grain) discard;
 	}
+	// and no leaf hangs right in his face
+	if (see_through > 0.5 && cut > 0.0 && length(wp - hero_chest) < 1.15) discard;
 	ALBEDO = t.rgb * tint.rgb;
 	NORMAL_MAP = texture(normal_tex, UV).rgb;
 	ROUGHNESS = texture(orm_tex, UV).g;
