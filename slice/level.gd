@@ -70,6 +70,7 @@ var cam_pitch := CAM_PITCH
 var boss: SliceDemon
 var boss_started := false
 var using_pad := false
+var wheel_open := false ## he is choosing a weapon: time nearly stops
 var shake_enabled := true
 var elapsed := 0.0
 var cam_dist := CAM_DIST
@@ -1346,8 +1347,31 @@ func _build_wildlife() -> void:
 
 
 # ------------------------------------------------------------------ flow
-func start_play() -> void:
+## Behind the title: Angada before the huts of his people, the wind in the palms.
+func _title_scene(dt: float) -> void:
+	var at := Vector3(2.4, 0, 2.2)
+	if _title_t == 0.0:
+		hero.visible = true
+		hero.input_enabled = false
+		at.y = height_at(at.x, at.z)
+		hero.mover.place(at)
+		hero.position = hero.mover.pos
+	_title_t += dt
+	hero.facing = 1.02
+	hero.tick(dt)
+	hero.facing = 1.02
+	var eye := Vector3(6.0, 1.3, 6.0) + Vector3(0.45, 0.10, -0.8) * sin(_title_t * 0.11)
+	eye.y += height_at(6.0, 6.0)
+	cam.fov = 48.0
+	cam.global_position = eye
+	cam.look_at(Vector3(-8.0, 3.0 + height_at(6.0, 6.0), -2.0))
+
+
+## Where he may start: "start", "watchers", "shrine" or "vikata" (menu Journey).
+func start_play(place := "start") -> void:
 	mode = "play"
+	cam.fov = 40.0
+	hero.input_enabled = true
 	hero.visible = true
 	hero.position = START
 	stage = "roam"
@@ -1360,17 +1384,36 @@ func start_play() -> void:
 			_spawn("spy", p, g, false).stand_guard()
 	for m in missions:
 		m.start()
-	hud.story("PROLOGUE", "The Burned Grove", "Southern forest of Kishkindha. Shuka, Ravana's spy, has led rakshasas into the sacred grove.")
+	match place:
+		"watchers":
+			var e: Array = missions[0].d.entry
+			checkpoint = Vector3(e[0], height_at(e[0], e[1]), e[1])
+			hero.position = checkpoint
+		"shrine":
+			light_shrine()
+			hero.position = checkpoint
+		"vikata":
+			checkpoint = Vector3(-2, 0, 92)
+			hero.position = checkpoint
+			hero.bhakti = hero.max_bhakti
+	if place != "watchers": # that place tells its own story
+		hud.story("PROLOGUE", "The Burned Grove", "Southern forest of Kishkindha. Shuka, Ravana's spy, has led rakshasas into the sacred grove.")
+	snap_camera()
+
+
+## The player gives up a fight: back to the last lamp, as after a fall, but
+## it does not count as one.
+func back_to_light() -> void:
+	if mode != "play" or stage == "won":
+		return
+	_respawn_t = -1.0
+	_respawn()
 	snap_camera()
 
 
 func _process(dt: float) -> void:
 	if mode == "title":
-		_title_t += dt
-		var c := Vector3(0, 0, 22)
-		var a := _title_t * 0.06
-		cam.global_position = c + Vector3(sin(a) * 16.0, 9.0, -cos(a) * 16.0)
-		cam.look_at(c + Vector3(0, 1.5, 0))
+		_title_scene(dt)
 		return
 	elapsed += dt
 	_clock += dt / maxf(Engine.time_scale, 0.01)
@@ -1556,7 +1599,7 @@ func _tick_stage(dt: float) -> void:
 		busy = m.tick(dt) or busy
 	if not shrine_lit and stage != "won":
 		if hp.distance_to(SHRINE) < 4.2:
-			hud.prompt("Press E to light the diya")
+			hud.prompt("[s_interact]  Light the diya")
 			tip = ""
 			if Input.is_action_just_pressed("s_interact"):
 				light_shrine()
@@ -1972,7 +2015,7 @@ func _mission(g: String) -> SliceMission:
 ## How far a shout wakes the others of his camp.
 func shout_of(g: String) -> float:
 	var m := _mission(g)
-	return m.d.shout if m else 16.0
+	return m.d.shout if m else 26.0 # the whole camp hears, wherever each guard has paced to
 
 
 func drum_of(g: String) -> Vector3:
@@ -2269,13 +2312,13 @@ func close_up(dur: float) -> void:
 
 
 func _set_pace() -> void:
-	Engine.time_scale = 0.03 if _clock < _hitstop_until else (_slow if _clock < _slow_until else 1.0)
+	Engine.time_scale = SliceWheel.SLOW if wheel_open else (0.03 if _clock < _hitstop_until else (_slow if _clock < _slow_until else 1.0))
 
 
 func damage_number(pos: Vector3, amount: float, crit: bool) -> void:
 	var l := Label3D.new()
 	l.text = str(int(round(amount)))
-	l.font = load("res://slice/assets/fonts/Cinzel.ttf")
+	l.font = load("res://slice/assets/fonts/Eczar.ttf")
 	l.font_size = 72 if crit else 52
 	l.outline_size = 14
 	l.modulate = Color(1.0, 0.82, 0.3) if crit else Color(0.95, 0.92, 0.88)

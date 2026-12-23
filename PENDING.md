@@ -73,4 +73,11 @@ A plain list of everything not done yet in Vanara. Ticked items are done.
 - Build: export, then `tools/pack_build.sh <version> <folder>`.
 - [ ] New sounds for the new blows (sound is held off for now).
 - v0.10.1: the camera drops under the crown while he hangs (`_duck` in `slice/level.gd`), grunts wait in a ring around him, a blow does 55 % to those beside its target, stars round a dazed head. Film with `quick` to see what the player sees, `clip` for footage to show.
-- [ ] Take in the tree climbing fix (branch `claude/project-thread-jq7wxw`), then film one takedown again.
+- v0.10.2: the tree climbing fix taken in; the dead char and crumble (`burn` in `slice/demon.gd`); the ducking camera steps round a bough in the way (`_clear_view` in `slice/level.gd`).
+
+## v0.12.0 (23 Dec, controls and menus)
+- Done: new menus in the look of a palm-leaf book (`slice/ui/`): title, journey (start at the ruins, the stealth mission, the shrine or Vikata), moves, settings, credits, pause. Weapon wheel on Tab / LB. Every button can be changed, gamepads work in every menu, signs show Xbox or PlayStation buttons. Thirteen short lessons teach the moves in play. Larger text setting.
+- Fixed: a camp guard who had paced out of earshot stood idle while the rest fought. The whole camp now hears the alarm.
+- Tests: `godot --headless --fixed-fps 60 -- --slice-tests part=ui`. Pictures: `--slice-ui scene=title,play,wheel`.
+- [ ] Try it with a real gamepad (only pretend presses were tested) and measure the speed on Reddy's PC.
+- [ ] Chapters 1 to 6 are listed on the journey page but not built. The journey does not remember progress between visits yet.

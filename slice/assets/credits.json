@@ -23,16 +23,16 @@
       "commercial_ok": true
     },
     {
-      "path": "slice/assets/fonts/Cinzel.ttf",
-      "use": "titles and HUD",
-      "source": "Google Fonts",
+      "path": "slice/assets/fonts/Eczar.ttf",
+      "use": "titles and menus",
+      "source": "Eczar by Vaibhav Singh, Rosetta Type (Google Fonts)",
       "licence": "SIL Open Font License 1.1",
       "commercial_ok": true
     },
     {
-      "path": "slice/assets/fonts/CormorantGaramond.ttf",
-      "use": "body text",
-      "source": "Google Fonts",
+      "path": "slice/assets/fonts/Mukta-SemiBold.ttf",
+      "use": "all other words on screen",
+      "source": "Mukta by Ek Type (Google Fonts)",
       "licence": "SIL Open Font License 1.1",
       "commercial_ok": true
     },
@@ -251,6 +251,13 @@
       "use": "mynas",
       "source": "\"Common Myna 3d Model Free\" by iRahulRajput, https://sketchfab.com/3d-models/common-myna-3d-model-free-102ccde8b113480fab81de79e432dcd5",
       "licence": "CC BY 4.0 (attribution required; simplified and re-coloured for Vanara)",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/ui/icons/*.svg, all menu and screen drawings",
+      "use": "icons, buttons, petals, palm leaves",
+      "source": "drawn for Vanara in code",
+      "licence": "original, owned by the project",
       "commercial_ok": true
     }
   ]

@@ -13,7 +13,8 @@ Every third-party asset is listed here and in `slice/assets/credits.json`.
 | Rabdentse ruins wall texture | climbable temple ruins | [Poly Haven](https://polyhaven.com) | CC0 | yes |
 | Angada's new look: model created with [Meshy](https://www.meshy.ai/), free plan, from Reddy's character sheet (rigged for Vanara) | Angada (the hero since v0.7.0) | Reddy | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (credit Meshy) | **REPLACE BEFORE COMMERCIAL RELEASE** (an artist will remake him) |
 | Angada's gada | his weapon with the new look | made for Vanara (`tools/make_gada.py`) | original | yes |
-| Cinzel, Cormorant Garamond | fonts | Google Fonts | SIL OFL 1.1 | yes |
+| Eczar (Rosetta Type), Mukta (Ek Type) | fonts, both also made for Indian scripts | Google Fonts | SIL OFL 1.1 | yes |
+| Icons, button pictures, petals, palm leaves | menus and screen | drawn for Vanara (`slice/ui/`) | original | yes |
 | All music and sound | everything you hear | made for Vanara (`tools/make_slice_audio.py`) | original | yes |
 
 ## Jungle of Kishkindha, v0.9.0

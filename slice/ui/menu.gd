@@ -1,0 +1,506 @@
+class_name SliceMenu
+extends CanvasLayer
+## Every menu of the game: title, journey, moves, settings, credits, pause and
+## the page after the last fight. main (slice_main.gd) keeps the settings and
+## starts or stops the game; this only shows pages and asks it to.
+
+const PLACES := [ ## where one can start in the level that exists: [where, name, what]
+	["start", "From the beginning", "The edge of the grove, and the first rakshasa camp"],
+	["watchers", "The Eight Watchers", "A quiet mission: free three captive scouts unseen"],
+	["shrine", "The diya shrine", "Halfway: the lamp is lit, the second camp is ahead"],
+	["vikata", "Vikata's ring", "The Smoke Captain waits"],
+]
+const CHAPTERS := [
+	["Prologue", "The Burned Grove", "Shuka, Ravana's spy, has led rakshasas into the sacred grove. Angada, son of Vali, goes to meet them.", 0],
+	["Chapter 1", "Kishkindha: The Training", "Learn from the elders. Rama and Lakshmana arrive, Sugriva becomes king, and the search for Sita is sworn.", 16],
+	["Chapter 2", "The Search South", "Forests, the Vindhya hills and the enchanted cave of Swayamprabha. Sampati the vulture knows where Sita is.", 16],
+	["Chapter 3", "The Shore and the Leap", "Guard the camp on Mahendra hill while Hanuman leaps across the sea.", 14],
+	["Chapter 4", "Building Rama Setu", "Carry the stones that float, and hold the bridge against the sea.", 16],
+	["Chapter 5", "The War of Lanka", "Angada stands unmoved in Ravana's court. Then the great battle.", 28],
+	["Chapter 6", "Return to Kishkindha", "Free the captives and march home.", 10],
+]
+const MOVES := [
+	["Move", [
+		["[move]", "Walk and run"],
+		["[s_jump]", "Jump; again in the air for a double jump"],
+		["[s_dodge]", "Dodge; nothing can hit you. Lets go of a climb"],
+		["[move]", "Walk into a tree, cliff or ruin to climb it"],
+		["[s_hang]", "Hang by your tail; swing, then jump to fly off"],
+	]],
+	["Fight", [
+		["[s_attack]", "Light blows run on into a combo"],
+		["[s_heavy]", "Heavy blow. Hold it to charge"],
+		["[s_attack] [s_heavy]", "Whirl round, hitting all of them"],
+		["[s_attack] [s_attack] [s_heavy]", "Throw an enemy into the air"],
+		["[s_jump] [s_attack]", "Diving slam; harder from higher up"],
+		["[s_interact]", "Finish a dazed enemy; tear out a young palm"],
+		["[s_power]", "Bhakti Wave, for four petals of the lotus"],
+	]],
+	["Weapons", [
+		["[s_wheel]", "Hold: choose. Tap: the one before"],
+		["[wheel]", "Next weapon"],
+		["[s_heavy]", "Spear: throw it. Walk over it to pick it up"],
+		["[s_heavy]", "Sling: hold for a far, hard shot"],
+	]],
+	["Stealth", [
+		["[s_crouch]", "Crouch; tall leaves hide you"],
+		["[s_call]", "Call like a koel: one guard comes to look"],
+		["[s_interact]", "Silent takedown: from behind, leaves or above"],
+	]],
+	["Healing", [
+		["[s_heal]", "Neem salve gives petals back"],
+		["[s_interact]", "Light a diya: heals you, and saves your place"],
+	]],
+]
+
+var main: Node
+var page := ""
+var _back := Callable()
+var _root: Control
+var _first: Control
+var _tab := 0
+var _tabs: Array = []
+var _waits: SliceRow
+var _scroll: ScrollContainer
+var _quiet := 0.0
+
+
+func _init() -> void:
+	layer = 10
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	add_to_group("menu_sounds")
+
+
+func tick_sound() -> void:
+	if _quiet <= 0.0 and main.level.audio:
+		main.level.audio.play("click", -18.0)
+
+
+func press_sound() -> void:
+	main.level.audio.play("click", -7.0)
+
+
+func close() -> void:
+	page = ""
+	_waits = null
+	if _root:
+		_root.queue_free()
+		_root = null
+
+
+# ------------------------------------------------------------------ parts of a page
+func _open(name_: String, back: Callable, shade := 0.0) -> void:
+	close()
+	page = name_
+	_back = back
+	_tabs = []
+	_scroll = null
+	_first = null
+	_quiet = 0.2
+	_root = Control.new()
+	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(_root)
+	var veil := Control.new()
+	veil.set_anchors_preset(Control.PRESET_FULL_RECT)
+	veil.draw.connect(func():
+		var s := veil.size
+		if shade > 0.0:
+			veil.draw_rect(Rect2(Vector2.ZERO, s), Color(SliceUi.SHADE, shade))
+		var a := Color(SliceUi.SHADE, 0.82)
+		var b := Color(SliceUi.SHADE, 0.0)
+		veil.draw_polygon(PackedVector2Array([Vector2.ZERO, Vector2(s.x * 0.62, 0), Vector2(s.x * 0.5, s.y), Vector2(0, s.y)]), PackedColorArray([a, b, b, a])))
+	_root.add_child(veil)
+	var foot := Control.new()
+	foot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	SliceUi.pin(foot, Control.PRESET_BOTTOM_LEFT, Vector2(100, -58), Vector2(900, 40))
+	foot.draw.connect(func():
+		var t := "" if page in ["moves", "credits"] else "[code:%s]  Choose      " % ("b:0" if SliceKeys.pad else "k:%d" % KEY_ENTER)
+		if _back.is_valid():
+			t += "[code:%s]  Back" % ("b:1" if SliceKeys.pad else "k:%d" % KEY_ESCAPE)
+		if _tabs.size() > 1:
+			t += "      [code:%s] [code:%s]  Turn the page" % (["b:9", "b:10"] if SliceKeys.pad else ["k:%d" % KEY_Q, "k:%d" % KEY_E])
+		SliceUi.draw_line(foot, Vector2(0, 20), t, SliceUi.body_font(), 21, SliceUi.IVORY, 5))
+	foot.add_to_group("shows_buttons")
+	_root.add_child(foot)
+	_root.modulate.a = 0.0
+	create_tween().tween_property(_root, "modulate:a", 1.0, 0.18)
+
+
+func _heading(t: String, kicker := "", top := 54.0) -> void:
+	var y := top
+	if kicker != "":
+		var k := SliceUi.label(_root, kicker, SliceUi.body_font(), 23, SliceUi.GOLD)
+		k.position = Vector2(102, y)
+		y += 26.0
+	var l := SliceUi.label(_root, t, SliceUi.title_font(), 58, SliceUi.IVORY, 6)
+	l.position = Vector2(100, y - 6)
+
+
+func _column(items: Array, at: Vector2, wide := 420.0) -> SliceLeafButton.Column:
+	var c := SliceLeafButton.Column.new()
+	for i in items:
+		var b := c.put(SliceLeafButton.make(i[0], wide, i[1], i[2] if i.size() > 2 else "", i[3] if i.size() > 3 else false))
+		if _first == null:
+			_first = b
+	_root.add_child(c)
+	c.position = at
+	# with large text a long menu is drawn a little smaller rather than cut off
+	var room := _root.get_viewport_rect().size.y - at.y - 74.0
+	c.scale = Vector2.ONE * minf(1.0, room / c.size.y)
+	return c
+
+
+## A large sheet to write on. Returns the box its lines go into.
+func _sheet(left: float, top := 136.0, right := 90.0, foot := 88.0) -> VBoxContainer:
+	var sheet := Control.new()
+	sheet.set_anchors_preset(Control.PRESET_FULL_RECT)
+	sheet.offset_left = left
+	sheet.offset_top = top
+	sheet.offset_right = -right
+	sheet.offset_bottom = -foot
+	SliceUi.leaf(sheet, -1.0, true, 17.0)
+	_root.add_child(sheet)
+	_scroll = ScrollContainer.new()
+	_scroll.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_scroll.offset_left = 34
+	_scroll.offset_top = 32
+	_scroll.offset_right = -30
+	_scroll.offset_bottom = -32
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.follow_focus = true
+	_scroll.mouse_filter = Control.MOUSE_FILTER_PASS
+	var bar := _scroll.get_v_scroll_bar()
+	bar.add_theme_stylebox_override("scroll", SliceUi.box(Color(SliceUi.INK, 0.18), 4))
+	for s in ["grabber", "grabber_highlight", "grabber_pressed"]:
+		bar.add_theme_stylebox_override(s, SliceUi.box(Color(SliceUi.RED, 0.75), 4))
+	bar.custom_minimum_size.x = 8
+	sheet.add_child(_scroll)
+	var box := VBoxContainer.new()
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	box.add_theme_constant_override("separation", 4)
+	_scroll.add_child(box)
+	# no longer than what is written on it
+	var fit := func():
+		if sheet.is_inside_tree():
+			var most: float = _root.size.y - top - foot
+			sheet.size.y = clampf(box.get_combined_minimum_size().y + 68.0, 150.0, most)
+	box.minimum_size_changed.connect(func(): fit.call_deferred())
+	_root.resized.connect(func(): fit.call_deferred())
+	return box
+
+
+func _go(c: Control = null) -> void:
+	if c:
+		_first = c
+	if _first:
+		_first.grab_focus.call_deferred()
+
+
+func _writing(box: Control, t: String, size := 23, col := SliceUi.INK) -> Label:
+	var l := SliceUi.label(box, t, SliceUi.body_font(), size, col)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return l
+
+
+# ------------------------------------------------------------------ input shared by all pages
+func _process(dt: float) -> void:
+	_quiet -= dt
+	if page in ["moves", "credits"] and _scroll:
+		var v := Input.get_axis("ui_up", "ui_down")
+		_scroll.scroll_vertical += int(v * dt * 700.0)
+
+
+func _input(ev: InputEvent) -> void:
+	if page == "":
+		return
+	if _waits:
+		_catch(ev)
+		return
+	if SliceKeys.hit(ev, "ui_cancel") or SliceKeys.hit(ev, "s_pause") or (page == "moves" and SliceKeys.hit(ev, "s_moves")):
+		get_viewport().set_input_as_handled()
+		if _back.is_valid():
+			press_sound()
+			_back.call()
+	elif _tabs.size() > 1:
+		var turn := 0
+		if ev is InputEventJoypadButton and ev.pressed:
+			turn = {JOY_BUTTON_LEFT_SHOULDER: -1, JOY_BUTTON_RIGHT_SHOULDER: 1}.get(ev.button_index, 0)
+		elif ev is InputEventKey and ev.pressed and not ev.echo:
+			turn = {KEY_Q: -1, KEY_E: 1}.get(ev.physical_keycode, 0)
+		if turn != 0:
+			get_viewport().set_input_as_handled()
+			_tabs[posmod(_tab + turn, _tabs.size())].grab_focus()
+
+
+# ------------------------------------------------------------------ the title
+func title() -> void:
+	_open("title", Callable())
+	var logo := Control.new()
+	logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	SliceUi.pin(logo, Control.PRESET_TOP_LEFT, Vector2(100, 70), Vector2(620, 250))
+	logo.draw.connect(func():
+		var f := SliceUi.title_font()
+		SliceUi.draw_line(logo, Vector2(4, 26), "वानर", f, 46, SliceUi.SAFFRON)
+		logo.draw_string_outline(f, Vector2(0, 158), "Vanara", HORIZONTAL_ALIGNMENT_LEFT, -1, 148, 12, Color(SliceUi.SHADE, 0.7))
+		logo.draw_string(f, Vector2(3, 163), "Vanara", HORIZONTAL_ALIGNMENT_LEFT, -1, 148, Color("8a2416"))
+		logo.draw_string(f, Vector2(0, 158), "Vanara", HORIZONTAL_ALIGNMENT_LEFT, -1, 148, SliceUi.LEAF_LIT)
+		SliceUi.draw_line(logo, Vector2(6, 196), "Angada's journey through the Ramayana", SliceUi.body_font(), 25, SliceUi.IVORY, 5))
+	_root.add_child(logo)
+	var k := minf(1.0, _root.get_viewport_rect().size.y / 860.0)
+	logo.position *= k
+	logo.scale = Vector2.ONE * k
+	_column([
+		["Play", main.begin_from.bind("start")],
+		["Journey", journey],
+		["Moves", moves.bind(title)],
+		["Settings", settings.bind(title)],
+		["Credits", credits.bind(title)],
+		["Quit", func(): get_tree().quit()],
+	], Vector2(100, 330 * k), 380.0)
+	var v := SliceUi.label(_root, "Version %s   ·   test level, stand-in art" % ProjectSettings.get_setting("application/config/version"), SliceUi.body_font(), 18, Color(SliceUi.IVORY, 0.8), 5)
+	SliceUi.pin(v, Control.PRESET_BOTTOM_RIGHT, Vector2(-460, -52), Vector2(430, 30))
+	v.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_go()
+
+
+# ------------------------------------------------------------------ the journey: chapters and places
+func journey(at := 0) -> void:
+	_open("journey", title, 0.25)
+	_heading("Journey")
+	var items := []
+	for i in CHAPTERS.size():
+		var c: Array = CHAPTERS[i]
+		items.append([c[1], Callable(), "", i > 0])
+	var col := _column(items, Vector2(70, 146), 440.0)
+	var box := _sheet(590.0)
+	var leaves := col.get_children().filter(func(x): return x is SliceLeafButton)
+	for i in leaves.size():
+		leaves[i].focus_entered.connect(_chapter.bind(box, i))
+		leaves[i].pressed.connect(func():
+			for r in box.get_children():
+				if r is SliceRow and r.kind == "go":
+					r.grab_focus()
+					return)
+	_go(leaves[at])
+
+
+func _chapter(box: VBoxContainer, i: int) -> void:
+	for c in box.get_children():
+		box.remove_child(c)
+		c.queue_free()
+	var c: Array = CHAPTERS[i]
+	box.add_child(SliceRow.make("head", "%s   ·   %s" % [c[0], c[1]]))
+	var pad_box := MarginContainer.new()
+	pad_box.add_theme_constant_override("margin_left", 16)
+	pad_box.add_theme_constant_override("margin_right", 16)
+	pad_box.add_theme_constant_override("margin_bottom", 12)
+	_writing(pad_box, c[2], 24)
+	box.add_child(pad_box)
+	if i == 0:
+		for p in PLACES:
+			var r := SliceRow.make("go", p[1], null, [], p[2])
+			r.on_press = main.begin_from.bind(p[0])
+			box.add_child(r)
+	else:
+		box.add_child(SliceRow.make("note", "%d levels are planned. None is built yet." % c[3]))
+
+
+# ------------------------------------------------------------------ the moves
+func moves(back: Callable) -> void:
+	_open("moves", back, 0.3)
+	SliceCoach.learned["moves"] = true
+	main.save_settings()
+	_heading("Moves")
+	var box := _sheet(90.0, 136.0, 90.0)
+	var cols := HBoxContainer.new()
+	cols.add_theme_constant_override("separation", 30)
+	box.add_child(cols)
+	var sides: Array[VBoxContainer] = []
+	for i in 2 if _root.get_viewport_rect().size.x >= 1500.0 else 1:
+		var v := VBoxContainer.new()
+		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		v.size_flags_stretch_ratio = 1.0
+		v.add_theme_constant_override("separation", 0)
+		cols.add_child(v)
+		sides.append(v)
+	for i in MOVES.size():
+		var v := sides[0 if i < 2 or _root.get_viewport_rect().size.x < 1500.0 else 1]
+		v.add_child(SliceRow.make("head", MOVES[i][0]))
+		for m in MOVES[i][1]:
+			var r := Control.new()
+			r.custom_minimum_size.y = 43
+			r.draw.connect(func():
+				var w := SliceUi.line_width(m[0], SliceUi.body_font(), 21)
+				SliceUi.draw_line(r, Vector2(150 - w, 22), m[0], SliceUi.body_font(), 21, SliceUi.INK)
+				SliceUi.draw_line(r, Vector2(170, 22), m[1], SliceUi.body_font(), 22, SliceUi.INK))
+			r.add_to_group("shows_buttons")
+			v.add_child(r)
+	if not back.is_valid():
+		_back = main.toggle_pause
+
+
+# ------------------------------------------------------------------ settings
+func settings(back: Callable, tab := 0) -> void:
+	_open("settings", back, 0.3)
+	_heading("Settings")
+	var box: VBoxContainer
+	var col := _column([["Gameplay", Callable()], ["Controls", Callable()], ["Graphics", Callable()], ["Sound", Callable()]], Vector2(70, 146), 320.0)
+	box = _sheet(470.0)
+	_tabs = col.get_children().filter(func(x): return x is SliceLeafButton)
+	for i in _tabs.size():
+		_tabs[i].focus_entered.connect(_settings_page.bind(box, i))
+		_tabs[i].pressed.connect(func():
+			for r in box.get_children():
+				if r is SliceRow and r.focus_mode == Control.FOCUS_ALL:
+					r.grab_focus()
+					return)
+	_tab = -1
+	_go(_tabs[tab])
+
+
+func _settings_page(box: VBoxContainer, i: int) -> void:
+	if _tab == i:
+		return
+	_tab = i
+	_scroll.scroll_vertical = 0
+	for c in box.get_children():
+		box.remove_child(c)
+		c.queue_free()
+	var s: Dictionary = main.settings
+	var put := func(kind: String, t: String, key: String, options := []) -> SliceRow:
+		var v: Variant = s[key]
+		var r := SliceRow.make(kind, t, int(v) if kind == "choice" else v, options)
+		r.changed.connect(func(x): main.change(key, bool(x) if s[key] is bool else x))
+		box.add_child(r)
+		return r
+	match i:
+		0:
+			box.add_child(SliceRow.make("head", "Help while you play"))
+			put.call("choice", "Teach moves as I play", "hints", ["No", "Yes"])
+			put.call("choice", "Button hints on screen", "buttons", ["Hidden", "Shown"])
+			var again := SliceRow.make("go", "Teach me everything again from the start")
+			again.on_press = func():
+				SliceCoach.learned.clear()
+				main.save_settings()
+				again.words = "Done. The lessons start afresh"
+				again.queue_redraw()
+			box.add_child(again)
+			box.add_child(SliceRow.make("head", "Comfort"))
+			put.call("choice", "Text size", "text", ["Normal", "Large", "Largest"])
+			put.call("choice", "Crouch button", "hold_crouch", ["Press once", "Hold down"])
+			put.call("choice", "Camera shake on heavy hits", "shake", ["Off", "On"])
+		1:
+			box.add_child(SliceRow.make("note", "Choose a move, then press its new button. If another move has that button, the two change places."))
+			for a in SliceKeys.ACTIONS:
+				if not a[4]:
+					continue
+				var r := SliceRow.make("keys", a[1], a[0])
+				r.on_press = _wait_for.bind(r)
+				box.add_child(r)
+			var reset := SliceRow.make("go", "Put all buttons back as they were")
+			reset.on_press = func():
+				SliceKeys.reset()
+				main.save_settings()
+				for r in box.get_children():
+					r.queue_redraw()
+			box.add_child(reset)
+		2:
+			put.call("choice", "Window", "fullscreen", ["Window", "Full screen"])
+			put.call("choice", "Quality", "quality", ["Low, fastest", "Medium", "High"])
+			box.add_child(SliceRow.make("note", "How thickly the plants grow changes the next time you start the game."))
+			put.call("choice", "Frames per second", "fps", ["Hidden", "Shown"])
+		3:
+			put.call("slider", "Master volume", "master")
+			put.call("slider", "Music", "music")
+			put.call("slider", "Effects", "effects")
+
+
+func _wait_for(r: SliceRow) -> void:
+	if r.part == 1 and r.value.begins_with("s_weapon") and SliceKeys.bound(r.value, true) == "":
+		pass # the pad uses the wheel, but may have a button too
+	_waits = r
+	r.waiting = true
+	r.add_to_group("menu_waits")
+	_quiet = 0.25
+
+
+## The next button pressed becomes the new one. Esc or Start leaves it as it was.
+func _catch(ev: InputEvent) -> void:
+	if ev is InputEventMouseMotion:
+		return
+	get_viewport().set_input_as_handled()
+	if _quiet > 0.0:
+		return
+	var out: bool = ev is InputEventKey and ev.pressed and ev.physical_keycode == KEY_ESCAPE or ev is InputEventJoypadButton and ev.pressed and ev.button_index == JOY_BUTTON_START
+	var code := "" if out else SliceKeys.from_event(ev, _waits.part == 1)
+	if not out and code == "":
+		return
+	if code != "":
+		if SliceKeys.rebind(_waits.value, code, _waits.part == 1) == "no":
+			return
+		main.save_settings()
+		press_sound()
+	var r := _waits
+	r.waiting = false
+	r.remove_from_group("menu_waits")
+	for q in r.get_parent().get_children():
+		q.queue_redraw()
+	_quiet = 0.2
+	_let_go.call_deferred()
+
+
+func _let_go() -> void:
+	_waits = null
+
+
+# ------------------------------------------------------------------ who made it
+func credits(back: Callable) -> void:
+	_open("credits", back, 0.3)
+	_heading("Credits")
+	var box := _sheet(90.0, 136.0, 90.0)
+	box.add_theme_constant_override("separation", 7)
+	_writing(box, "Vanara is made by Reddy with Claude. The Ramayana it tells is Valmiki's.", 25, SliceUi.RED)
+	_writing(box, "Shuka is Ravana's spy in Valmiki's Ramayana. The fight in the grove is a side story written for this game.", 22)
+	var f := FileAccess.open("res://slice/assets/credits.json", FileAccess.READ)
+	var d: Variant = JSON.parse_string(f.get_as_text()) if f else null
+	if d is Dictionary:
+		for a in d.assets:
+			_writing(box, "%s:  %s  (%s)" % [str(a.use).left(1).to_upper() + str(a.use).substr(1), a.source, a.licence], 19, SliceUi.INK)
+
+
+# ------------------------------------------------------------------ pause
+func pause() -> void:
+	_open("pause", main.toggle_pause, 0.35)
+	_heading("Paused", "", 96)
+	_column([
+		["Resume", main.toggle_pause],
+		["Moves", moves.bind(pause)],
+		["Settings", settings.bind(pause)],
+		["Restart from the last lamp", main.last_light],
+		["Quit to title", main.leave],
+	], Vector2(100, 196), 440.0)
+	_go()
+
+
+# ------------------------------------------------------------------ the last page
+func finished(stats: Dictionary) -> void:
+	_open("finished", main.leave, 0.35)
+	_heading("The grove is free", "End of the prologue")
+	var box := _sheet(560.0, 150.0, 110.0, 200.0)
+	box.add_theme_constant_override("separation", 10)
+	_writing(box, "Vikata has fallen. In the ashes Angada finds Shuka's seal. The spy has fled south, toward Lanka.", 26)
+	for r in [["Time", "%d:%02d" % [int(stats.time) / 60, int(stats.time) % 60]], ["Rakshasas brought down", str(stats.kills)], ["Times he fell", str(stats.deaths)]]:
+		var row := Control.new()
+		row.custom_minimum_size.y = 46
+		row.draw.connect(func():
+			SliceUi.draw_line(row, Vector2(4, 23), r[0], SliceUi.body_font(), 25, SliceUi.INK)
+			var w := SliceUi.line_width(r[1], SliceUi.title_font(), 32)
+			SliceUi.draw_line(row, Vector2(row.size.x - w - 8, 23), r[1], SliceUi.title_font(), 32, SliceUi.RED))
+		box.add_child(row)
+	_column([["Back to the title", main.leave], ["Credits", credits.bind(finished.bind(stats))]], Vector2(100, 200), 380.0)
+	# he may still be jumping about: that must not choose anything
+	var first := _first
+	get_tree().create_timer(0.9).timeout.connect(func():
+		if is_instance_valid(first) and page == "finished":
+			first.grab_focus())
