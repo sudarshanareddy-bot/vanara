@@ -499,7 +499,7 @@ func _show(what: String, v: float) -> void:
 
 func _animate(move: Vector3, dt: float) -> void:
 	var climb := mover.on_climb() or mover.state in ["hoist", "swim"] or mover.state == "hang" and not (weapon in SliceMoves.SHOOTS and attacking())
-	_hands_free(climb or level.loose.held != null or level.traps.setting())
+	_hands_free(climb or level.loose.busy() or level.traps.setting())
 	if mover.plunging:
 		# hangs with the gada raised, and brings it down as he lands
 		if action == "Overhead_Slam" and anim.current_animation_position > 0.55:

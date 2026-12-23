@@ -37,7 +37,7 @@ func build() -> void:
 	trunk = Node3D.new()
 	add_child(trunk)
 	var g := SliceGoods
-	var bark := g.mat("trapbark", Color(0.31, 0.21, 0.13), 0.95)
+	var bark := SliceLooseModels._bark()
 	var half: float = d.long * 0.5
 	var m := g._turn(trunk, [[0.0, -half], [R * 0.95, -half], [R, -half * 0.6], [R * 0.93, 0.0], [R, half * 0.5], [R * 0.9, half], [0.0, half]], bark, 13)
 	m.rotation.z = PI / 2

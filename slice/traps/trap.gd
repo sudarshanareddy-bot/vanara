@@ -77,6 +77,8 @@ func set_up(level: SliceLevel, m: SliceTraps, line: Dictionary, name_: String) -
 	id = name_
 	d = first()
 	d.merge(line, true)
+	if not d.has("at"): # a trip line stands for itself
+		d.at = [(d.wire[0][0] + d.wire[1][0]) * 0.5, (d.wire[0][1] + d.wire[1][1]) * 0.5]
 	at = lv.ground(d.at)
 	position = at
 	build()
@@ -149,7 +151,7 @@ static func leaves(root: Node3D, r: float, n: int, seed_: int, fresh := false) -
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_
 	var q := QuadMesh.new()
-	q.size = Vector2(0.44, 0.24)
+	q.size = Vector2(0.32, 0.42)
 	q.orientation = PlaneMesh.FACE_Y
 	var m := StandardMaterial3D.new()
 	m.albedo_texture = SliceFx.leaf_tex()
@@ -157,6 +159,7 @@ static func leaves(root: Node3D, r: float, n: int, seed_: int, fresh := false) -
 	m.alpha_scissor_threshold = 0.4
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	m.vertex_color_use_as_albedo = true
+	m.vertex_color_is_srgb = true
 	m.roughness = 0.9
 	q.material = m
 	var mm := MultiMesh.new()
@@ -164,7 +167,7 @@ static func leaves(root: Node3D, r: float, n: int, seed_: int, fresh := false) -
 	mm.use_colors = true
 	mm.mesh = q
 	mm.instance_count = n
-	var tones := [Color(0.55, 0.36, 0.14), Color(0.66, 0.48, 0.18), Color(0.42, 0.26, 0.11), Color(0.6, 0.55, 0.22)]
+	var tones := [Color(0.46, 0.3, 0.13), Color(0.56, 0.4, 0.16), Color(0.34, 0.21, 0.1), Color(0.48, 0.42, 0.17)]
 	if fresh:
 		tones = [Color(0.3, 0.42, 0.14), Color(0.4, 0.5, 0.17), Color(0.55, 0.5, 0.2)]
 	for i in n:

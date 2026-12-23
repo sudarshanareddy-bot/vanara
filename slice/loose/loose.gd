@@ -37,6 +37,7 @@ var all: Array[Thing] = []
 var held: Thing ## what he carries now
 var _lift_t := 0.0
 var _throw_t := -1.0
+var _after := 0.0 ## his hands stay empty until the throw is over
 var _aim_to := Vector3.ZERO
 var _from := Vector3.ZERO
 var _dots: Array[MeshInstance3D] = []
@@ -185,6 +186,10 @@ func lift(h: SliceHero, th: Thing) -> void:
 	lv.audio.play_at("step", h.position, -8.0, 0.7)
 	if th.kind in ["boulder", "log"]:
 		SliceFx.burst(lv, _from + Vector3(0, 0.1, 0), "dust", Vector3.UP, 0.6)
+
+
+func busy() -> bool:
+	return held != null or _after > 0.0
 
 
 ## Both hands are taken: how fast he goes.
@@ -342,6 +347,8 @@ func _throw() -> void:
 	th.turn = h.facing
 	_pose(th, at, 0.0)
 	h.action_left = 0.4
+	_after = 0.45
+	h._hands_free(true)
 	lv.audio.play_at("swing2", h.position, -3.0, 0.8)
 
 
@@ -382,6 +389,7 @@ func tick(dt: float) -> void:
 
 
 func _tick_held(dt: float) -> void:
+	_after -= dt
 	if held == null:
 		return
 	var h := lv.hero
@@ -557,16 +565,20 @@ func burn(at: Vector3, r: float, secs: float) -> void:
 	add_child(root)
 	at.y = lv.world.floor_at(at + Vector3(0, 0.3, 0), 0.3, false).y
 	root.global_position = at
-	for i in 5:
-		var a := i * TAU / 4.0
-		var f := SliceFx.fire(0.55, i == 0)
-		root.add_child(f)
-		var q := at + (Vector3(cos(a), 0, sin(a)) * r * 0.62 if i > 0 else Vector3.ZERO)
-		q.y = lv.world.floor_at(q + Vector3(0, 0.6, 0), 0.6, false).y + 0.1
-		f.global_position = q
+	var feet := []
+	for i in ceili(r * 11.0):
+		var q := at + Vector3(cos(i * 2.39996), 0, sin(i * 2.39996)) * r * 0.9 * sqrt((i + 0.5) / ceilf(r * 11.0))
+		q.y = lv.world.floor_at(q + Vector3(0, 0.6, 0), 0.6, false).y + 0.05
+		feet.append(q)
+	var flames := SliceFlames.over(feet, 0.95)
+	root.add_child(flames)
+	flames.heat = 0.0
+	var glow := SliceFlames.light(1.4)
+	root.add_child(glow)
+	glow.position.y = 0.8
 	SliceFx.stain(lv, at, r * 2.2, true)
 	SliceFx.burst(lv, at + Vector3(0, 0.3, 0), "embers", Vector3.UP, 2.0)
-	fires.append({"node": root, "at": at, "r": r, "left": secs, "tick": 0.0})
+	fires.append({"node": root, "flames": flames, "light": glow, "at": at, "r": r, "left": secs, "tick": 0.0})
 
 
 ## Is this place burning? Fire asks nobody whose side he is on.
@@ -574,14 +586,11 @@ func _tick_fires(dt: float) -> void:
 	for f in fires.duplicate():
 		f.left -= dt
 		f.tick -= dt
+		f.flames.heat = minf(1.0, minf(f.left / 0.7, f.flames.heat + dt * 6.0))
+		f.light.light_energy = 2.2 * f.flames.heat * (0.9 + 0.1 * sin(lv.elapsed * 13.0))
 		if f.left <= 0.0:
 			fires.erase(f)
-			for c in f.node.get_children():
-				for g in SliceActor._all(c, "GPUParticles3D"):
-					g.emitting = false
-				for l in SliceActor._all(c, "OmniLight3D"):
-					l.visible = false
-			(f.node as Node3D).create_tween().tween_callback(f.node.queue_free).set_delay(3.0)
+			f.node.queue_free()
 			continue
 		if f.tick <= 0.0:
 			f.tick = 0.5

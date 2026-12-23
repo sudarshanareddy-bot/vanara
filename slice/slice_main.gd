@@ -11,6 +11,7 @@ extends Node
 ##   --slice-moves   film running, climbing, leaping and striking
 ##   --slice-fight   film the weapons, finishers and the tail hang
 ##   --slice-craft   film the trees, the crafted weapons and the satchel
+##   --slice-traps   film lifting, throwing and every trap
 ##   --slice-ui   save a picture of every screen, sign and hint
 ##   --slice-tasks   film The Mango Groves being played (level=mango_groves)
 ##   --slice-story   save pictures of talks, films and leaves of lore
@@ -108,6 +109,9 @@ func _ready() -> void:
 		return
 	if "--slice-craft" in args:
 		add_child(load("res://slice/tests/craft_shots.gd").new())
+		return
+	if "--slice-traps" in args:
+		add_child(load("res://slice/tests/trap_shots.gd").new())
 		return
 	if "--slice-tasks" in args:
 		add_child(load("res://slice/tests/task_shots.gd").new())

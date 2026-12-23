@@ -48,7 +48,7 @@ func build() -> void:
 	bundle = Node3D.new()
 	add_child(bundle)
 	for i in 6:
-		var r := g._rock(0.34 + 0.07 * sin(i * 2.0), i + 3, SliceLooseModels._stone(), Vector3(1.1, 0.9, 1.0))
+		var r := SliceLooseModels._lump(0.36 + 0.07 * sin(i * 2.0), i + 3, Vector3(1.1, 0.9, 1.0))
 		r.position = Vector3(cos(i * 1.26) * 0.36, 0.1 * (i % 2) - 0.1, sin(i * 1.26) * 0.36) if i < 5 else Vector3(0, 0.36, 0)
 		bundle.add_child(r)
 	var net := MeshInstance3D.new()

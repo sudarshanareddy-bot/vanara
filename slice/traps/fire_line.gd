@@ -5,7 +5,7 @@ extends SliceTrap
 
 var jar: Node3D
 var end := Vector3.ZERO
-var flames: Array = []
+var flames: SliceFlames
 var lights: Array = []
 var burning := false
 var _tick := 0.0
@@ -24,7 +24,7 @@ func build() -> void:
 	end = lv.ground(d.to)
 	_c = d.late
 	var long := at.distance_to(end)
-	var n := maxi(3, ceili(long / 0.75))
+	var n := maxi(3, ceili(long / 0.38))
 	var g := SliceGoods
 	jar = Node3D.new()
 	add_child(jar)
@@ -34,35 +34,49 @@ func build() -> void:
 	jar.rotate_object_local(Vector3.RIGHT, -1.25)
 	jar.scale = Vector3.ONE * 1.7
 	SliceLooseModels._pot(jar, true)
-	var oil := g.mat("oil", Color(0.035, 0.025, 0.02), 0.12, 0.3)
+	_pour(g.mat("oil", Color(0.045, 0.03, 0.02), 0.1, 0.25))
+	var feet := []
 	for i in n:
 		var p := at.lerp(end, (i + 0.5) / n)
-		p = ground(p.x, p.z)
-		var pool := MeshInstance3D.new()
-		var c := CylinderMesh.new()
-		c.top_radius = 0.44 + 0.09 * sin(i * 2.3)
-		c.bottom_radius = c.top_radius
-		c.height = 0.02
-		c.radial_segments = 11
-		pool.mesh = c
-		pool.material_override = oil
-		add_child(pool)
-		pool.global_position = p + Vector3(0, 0.035, 0)
-		pool.scale.x = 0.7 + 0.25 * sin(i * 1.7)
-		var f := SliceFx.fire(0.62, i % 3 == 1)
-		add_child(f)
-		f.global_position = p + Vector3(0, 0.08, 0)
-		flames.append(f)
-	for f in flames:
-		lights.append_array(SliceActor._all(f, "OmniLight3D"))
+		p += (end - at).normalized().cross(Vector3.UP) * 0.16 * sin(i * 2.4)
+		feet.append(ground(p.x, p.z) + Vector3(0, 0.05, 0))
+		if i % 5 == 2:
+			var l := SliceFlames.light(1.0)
+			add_child(l)
+			l.global_position = feet[i] + Vector3(0, 0.7, 0)
+			lights.append(l)
+	flames = SliceFlames.over(feet, 0.85)
+	add_child(flames)
 	_burn(false)
+
+
+## The oil on the ground: one long uneven spill.
+func _pour(m: Material) -> void:
+	var way := ((end - at) * Vector3(1, 0, 1)).normalized()
+	var side := way.cross(Vector3.UP)
+	var long := at.distance_to(end)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
+	var n := ceili(long / 0.22)
+	for i in n + 1:
+		var k := float(i) / n
+		var x := k * long
+		var ends := sqrt(clampf(minf(k, 1.0 - k) * long / 0.5, 0.0, 1.0))
+		for s in [-1.0, 1.0]:
+			var w: float = (0.36 + 0.1 * sin(x * 2.3 + s) + 0.07 * sin(x * 5.1 + s * 2.0)) * ends
+			var p: Vector3 = at + way * x + side * w * s
+			st.set_normal(Vector3.UP)
+			st.add_vertex(to_local(ground(p.x, p.z)) + Vector3(0, 0.035, 0))
+	var o := MeshInstance3D.new()
+	o.mesh = st.commit()
+	m = m.duplicate()
+	(m as BaseMaterial3D).cull_mode = BaseMaterial3D.CULL_DISABLED
+	o.material_override = m
+	add_child(o)
 
 
 func _burn(on: bool) -> void:
 	burning = on
-	for f in flames:
-		for p in SliceActor._all(f, "GPUParticles3D"):
-			p.emitting = on
 	for l in lights:
 		l.visible = on
 
@@ -73,6 +87,9 @@ func reset() -> void:
 
 
 func tick(dt: float) -> void:
+	var now := move_toward(flames.heat, 1.0 if burning else 0.0, dt * 5.0)
+	if now != flames.heat:
+		flames.heat = now
 	if state != "set":
 		return
 	_c = fposmod(_c + dt, float(d.on) + float(d.off))

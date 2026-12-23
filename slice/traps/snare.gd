@@ -4,7 +4,7 @@ extends SliceTrap
 ## rakshasa hangs until the net gives way. Angada's own vine snare is the same
 ## with a loop of vine.
 
-const HIGH := 1.15
+const HIGH := 1.4
 
 var pole: Node3D
 var net: Node3D
@@ -47,12 +47,12 @@ func build() -> void:
 	add_child(bagged)
 	var flat := MeshInstance3D.new()
 	var p := PlaneMesh.new()
-	p.size = Vector2(2.1, 2.1)
+	p.size = Vector2(1.7, 1.7)
 	flat.mesh = p
 	flat.material_override = _net_mat()
 	flat.position.y = 0.05
 	net.add_child(flat)
-	pile = leaves(net, 1.15, 48 if not mine else 34, int(at.x * 5 + at.z * 3), mine)
+	pile = leaves(net, 1.15, 74 if not mine else 34, int(at.x * 5 + at.z * 3), mine)
 	reset()
 
 
@@ -69,7 +69,7 @@ static func _net_mat() -> StandardMaterial3D:
 			var b := mini(posmod(x - y, 32), 32 - posmod(x - y, 32))
 			var on := mini(a, b) < 3
 			var s := 0.75 + 0.25 * sin((x + y * 0.5) * 1.6)
-			im.set_pixel(x, y, Color(0.74 * s, 0.6 * s, 0.38 * s, 1.0 if on else 0.0))
+			im.set_pixel(x, y, Color(0.5 * s, 0.38 * s, 0.22 * s, 1.0 if on else 0.0))
 	im.generate_mipmaps()
 	_nets = StandardMaterial3D.new()
 	_nets.albedo_texture = ImageTexture.create_from_image(im)

@@ -37,6 +37,9 @@ be changed under Settings, Controls.
   Bhakti Wave ...... Q / Y    (costs 40 Bhakti, earned by fighting)
   Medicine ......... F / D-pad down   hold it to choose which one
   Satchel .......... B / press the right stick   make weapons and medicine
+  Lift and throw ... E lifts a stone, log, pot or body, left click / X
+                     throws it, E again sets it down without a sound
+  Set a trap ....... T / D-pad left   hold it to choose which one
   Pause ............ Esc / Start
 
 THINGS TO TRY
@@ -47,7 +50,21 @@ THINGS TO TRY
   * The sling hits from a distance and from the trees.
   * Stand by a young palm and press E. Then swing it. It breaks after 7 blows.
   * When an enemy sways, dazed, press E beside him.
-  * NEW, TREES THAT GIVE: strike a tree, or stand by it and press E. What
+  * NEW, LIFT AND THROW: stones, logs, boulders and clay pots lie about.
+    Press E to lift one over your head, aim, and throw. A pot makes them see
+    stars, a fire pot sets the ground alight, a log or boulder bowls them over.
+    A stone thrown past a guard makes him go and look.
+  * NEW, BODIES: a guard you take down in silence lies there for a while. Lift
+    him and set him down in tall leaves, or the others find him and search.
+  * NEW, TRAPS: rakshasas have been at work. Odd heaps of dead leaves hide pits
+    and nets, a thin line lets a log roll, a stone face spits poison, oil burns
+    across the path. Crouch and a ring shows what is amiss. Hold E to make a
+    trap harmless. Better: lead them into it, throw them into it, or cut the
+    rope of the hanging rocks while they stand below.
+  * NEW, YOUR OWN TRAPS: make them in the satchel (B) from rope, bamboo, stones
+    and mangoes. Vine snare, bamboo spikes, a rockfall, and mangoes that draw a
+    guard away from his post. T sets one at your feet.
+  * TREES THAT GIVE: strike a tree, or stand by it and press E. What
     falls comes to you by itself. Bamboo gives poles, the banyan rope and
     healing sap, the mango fruit and wood, the coconut palm coconuts, old forest
     trees hard wood, banana plants broad leaves, mossy rocks stones. Slain
