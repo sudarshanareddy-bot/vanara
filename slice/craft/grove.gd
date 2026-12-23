@@ -16,6 +16,7 @@ const WAYS := { ## how he does it: clip, from, the moment it gives, to, speed, b
 	"pull": ["Rope_Pull", 0.0, 0.72, 1.0, 1.25, true],
 	"pray": ["Land_Hero", 0.42, 1.7, 2.1, 1.0, true],
 }
+const BIG := {"mango": 1.8, "coconut": 1.35, "bamboo": 1.0} ## larger than life, to be seen from the game's camera
 const FRUIT := {"mango": 0.2, "coconut": 0.2, "banana": 0.1}
 
 var lv: SliceLevel
@@ -90,7 +91,7 @@ func _bear(n: Dictionary, grow: bool) -> void:
 			add_child(m)
 			m.position = p + Vector3(_rng.randf_range(-0.3, 0.3), -_rng.randf_range(0.25, 0.5), _rng.randf_range(-0.3, 0.3))
 			m.rotation.y = _rng.randf() * TAU
-			var big := 1.25 if f == "mango" else 1.0
+			var big: float = BIG.get(f, 1.0)
 			for g: GeometryInstance3D in m.get_children():
 				g.visibility_range_end = 38.0
 				g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -350,8 +351,7 @@ func drop(id: String, at: Vector3, vel := Vector3.ZERO, wait := 0.0) -> void:
 	add_child(m)
 	m.global_position = at
 	m.rotation = Vector3(_rng.randf(), _rng.randf() * TAU, _rng.randf())
-	if id == "mango":
-		m.scale = Vector3.ONE * 1.25
+	m.scale = Vector3.ONE * BIG.get(id, 1.25)
 	drops.append({"id": id, "node": m, "vel": vel, "wait": wait, "t": 0.0, "rest": -1.0, "from": at.y, "spin": Vector3(_rng.randf_range(-6, 6), _rng.randf_range(-3, 3), _rng.randf_range(-6, 6)), "hurt": id == "coconut" or id == "mango"})
 
 

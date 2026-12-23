@@ -81,7 +81,7 @@ static func make(id: String) -> Node3D:
 			for i in 7:
 				_leaf(root, Vector3(-0.2 + i * 0.05, 0, 0), Vector3(0.5, 0.2, 1.0 if i % 2 else -1.0), 0.2, "neem", Color(0.2, 0.42, 0.1))
 		"stone":
-			root.add_child(_rock(0.17, 3, mat("stone", Color(0.44, 0.43, 0.4), 0.95)))
+			root.add_child(_rock(0.17, 3, mat("stone", Color(0.3, 0.29, 0.28), 0.95)))
 		"iron":
 			var plate := mat("iron", Color(0.36, 0.37, 0.4), 0.38, 0.85)
 			for q in [[Vector3(0.24, 0.03, 0.12), Vector3(0, 0, 0), Vector3(0.1, 0.4, 0.2)], [Vector3(0.14, 0.03, 0.15), Vector3(0.09, 0.04, 0.05), Vector3(-0.3, 1.2, 0.3)]]:
@@ -233,7 +233,7 @@ static func club(spikes := false) -> Node3D:
 static func hammer() -> Node3D:
 	var root := Node3D.new()
 	_turn(root, [[0.0, -0.36], [0.034, -0.35], [0.03, -0.3], [0.027, 0.0], [0.03, 0.7], [0.036, 1.08], [0.0, 1.1]], mat("hammerwood", Color(0.27, 0.15, 0.08), 0.75), 9)
-	var head := _rock(0.21, 11, mat("hammerstone", Color(0.5, 0.49, 0.47), 0.9), Vector3(0.82, 0.78, 1.45))
+	var head := _rock(0.21, 11, mat("hammerstone", Color(0.2, 0.2, 0.21), 0.95), Vector3(0.78, 0.76, 1.3))
 	head.position.y = 0.9
 	root.add_child(head)
 	for a in [0.62, -0.62]: # bound on crosswise

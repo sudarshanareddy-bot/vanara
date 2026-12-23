@@ -311,7 +311,7 @@ func tick(dt: float) -> void:
 		move = Vector3.ZERO
 	elif flourish > 0.0:
 		flourish -= dt
-		if anim.current_animation_position > 0.5:
+		if anim.current_animation_position > (0.95 if weapon == "bow" else 0.5):
 			anim.speed_scale = 0.0
 		if flourish <= 0.0 or _stick().length() > 0.3 and flourish < 0.7 or dodge_t > 0.0:
 			flourish = 0.0
@@ -562,7 +562,7 @@ func _pose(dt: float) -> void:
 	_shown = position
 	_tick_tail(dt)
 	if arsenal:
-		arsenal.nock((ct - 0.35) / 0.6 if weapon == "bow" and attacking() and not hit_done and move_id in ["b1", "b2"] else -1.0)
+		arsenal.nock((anim.current_animation_position - 0.35) / 0.6 if weapon == "bow" and flourish > 0.0 else (ct - 0.35) / 0.6 if weapon == "bow" and attacking() and not hit_done and move_id in ["b1", "b2"] else -1.0)
 		arsenal.tick(dt)
 	var air := mover.state == "air"
 	shadow.visible = air and visible
@@ -986,11 +986,11 @@ func _act() -> bool:
 func show_off(what: String) -> void:
 	equip(what)
 	level.close_up(1.5)
-	play_action("Overhead_Slam", 1.0, 0.15)
-	anim.seek(0.12, true)
+	play_action("Bow_Draw" if what == "bow" else "Overhead_Slam", 1.0, 0.15)
+	anim.seek(0.4 if what == "bow" else 0.12, true)
 	action_left = 99.0
 	flourish = 1.1
-	SliceFx.burst(level, global_position + Vector3(0, 2.0, 0), "gold", Vector3.UP, 0.6)
+	SliceFx.burst(level, global_position + Vector3(0, 2.8, 0), "blessing", Vector3.DOWN, 0.8)
 	level.audio.play("bell", -9.0)
 	level.hud.toast(SliceMoves.KIT[what].name + (": on your weapon wheel  [s_wheel]" if level.bag.made(what) else " is stronger now"))
 

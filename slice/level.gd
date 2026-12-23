@@ -2197,6 +2197,7 @@ func hero_shot(from: Vector3, to: Vector3, c: Dictionary) -> void:
 		node = Node3D.new()
 		var a := SliceGoods.arrow()
 		a.rotation.x = -PI / 2
+		a.scale = Vector3.ONE * 1.35
 		node.add_child(a)
 	else:
 		speed = (27.0 + 9.0 * c.charge) * c.get("far", 1.0)
@@ -2217,6 +2218,20 @@ func hero_shot(from: Vector3, to: Vector3, c: Dictionary) -> void:
 	var trail := SliceFx.particles(26, 0.22, 0.16, SliceFx.billboard_mat(SliceFx.soft_dot(), true), pm)
 	trail.local_coords = false
 	node.add_child(trail)
+	if c.shot == "arrow": # a streak behind it, or the eye would lose it
+		var streak := MeshInstance3D.new()
+		var long := PrismMesh.new()
+		long.size = Vector3(0.09, 1.5 + 1.4 * c.charge, 0.02)
+		streak.mesh = long
+		streak.material_override = SliceFx.billboard_mat(SliceFx.soft_dot(), true)
+		(streak.material_override as StandardMaterial3D).billboard_mode = BaseMaterial3D.BILLBOARD_DISABLED
+		(streak.material_override as StandardMaterial3D).albedo_texture = null
+		(streak.material_override as StandardMaterial3D).cull_mode = BaseMaterial3D.CULL_DISABLED
+		(streak.material_override as StandardMaterial3D).albedo_color = Color(1, 0.85, 0.5, 0.45 + 0.35 * c.charge)
+		streak.rotation = Vector3(PI / 2, 0, PI / 2)
+		streak.position.z = long.size.y * 0.5
+		streak.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		node.add_child(streak)
 	add_child(node)
 	node.global_position = from
 	var drop := 9.0 if c.shot != "arrow" else 5.0
@@ -2263,6 +2278,7 @@ func _tick_shots(dt: float) -> void:
 				grove.shot_lands(p)
 				if s.c.shot == "arrow" and p.y > SliceWorld.WATER:
 					n.get_child(1).emitting = false
+					n.get_child(2).queue_free()
 					n.create_tween().tween_callback(n.queue_free).set_delay(7.0)
 				elif s.c.shot == "spear":
 					# it stands where it struck, until he fetches it

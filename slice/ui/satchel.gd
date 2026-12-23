@@ -59,7 +59,10 @@ func build(root: Control, at := "") -> void:
 		box.add_child(SliceRow.make("note", "Shake one, and it is written here."))
 	for id in SliceBag.book.trees:
 		if id in bag.d.met:
-			box.add_child(_row({"id": id, "tree": true, "name": SliceBag.book.trees[id].name}))
+			var row := _row({"id": id, "tree": true, "name": SliceBag.book.trees[id].name})
+			box.add_child(row)
+			if id == at:
+				first = row
 	menu._go(first)
 
 
