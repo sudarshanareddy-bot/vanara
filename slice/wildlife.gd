@@ -130,7 +130,7 @@ func _make_puppet(file: String) -> void:
 	elif kind == "peacock":
 		facing = -PI * 0.75
 		state = "show"
-		level.world.add_box(Vector2(home.x, home.z), Vector2(0.28, 0.4), facing, home.y - 1.0, home.y + 0.95)
+		_block = level.world.add_box(Vector2(home.x, home.z), Vector2(0.28, 0.4), facing, home.y - 1.0, home.y + 0.95)
 	elif high:
 		_settle_up()
 	else:
@@ -443,8 +443,21 @@ func tick(dt: float) -> void:
 		"elephant":
 			_tick_elephant(dt)
 		"peacock":
-			if position.y > home.y + 0.01: # glides down, then opens its fan
-				position.y = maxf(home.y, position.y - dt * 4.0)
+			if _afraid(): # folds its fan and flies up into the trees
+				state = "gone"
+				_t = 0.0
+			elif state == "gone" and _t > 8.0:
+				state = "show"
+			_block.y1 = home.y + 0.95 if position.y < home.y + 0.3 else home.y - 0.5
+			if state == "gone":
+				model.scale.x = move_toward(model.scale.x, 0.25 * KINDS.peacock.scale, dt * 2.5)
+				if position.y < home.y + 14.0 and model.scale.x < 0.4:
+					position += Vector3(sin(facing) * 2.0, 5.0, cos(facing) * 2.0) * dt
+				model.visible = position.y < home.y + 13.0
+			elif position.y > home.y + 0.01: # glides down, then opens its fan
+				model.visible = true
+				var down := maxf(home.y, position.y - dt * 4.0)
+				position = Vector3(lerpf(position.x, home.x, clampf(dt * 1.5, 0, 1)), down, lerpf(position.z, home.z, clampf(dt * 1.5, 0, 1)))
 			else:
 				model.scale.x = move_toward(model.scale.x, KINDS.peacock.scale, dt * 0.7)
 			if _hero_dist(position) < 9.0:

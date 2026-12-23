@@ -1385,7 +1385,7 @@ const WILDLIFE := [
 
 
 ## Where each elephant feeds, in turn.
-const ROUNDS := [[Vector2(-10, 43), Vector2(-3, 45), Vector2(-1.5, 54), Vector2(-9, 60)], [Vector2(31, 55), Vector2(29, 44), Vector2(33, 66)]]
+const ROUNDS := [[Vector2(-10, 43), Vector2(-2, 43), Vector2(-0.5, 56)], [Vector2(31, 55), Vector2(29, 44), Vector2(33, 66)]]
 
 
 func _build_wildlife() -> void:
