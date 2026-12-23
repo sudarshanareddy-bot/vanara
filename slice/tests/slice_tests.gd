@@ -70,7 +70,7 @@ func _ready() -> void:
 		if b.summons_done > 0:
 			break
 		h.facing = 0.0
-		lv.hero_strike(h, SliceHero.COMBO[2])
+		lv.hero_strike(h, SliceMoves.M.g4)
 		await _frames(2)
 	_check(b.summons_done >= 1, "boss summons its warband")
 	b.take_hit(b.hp + 1, h.global_position)

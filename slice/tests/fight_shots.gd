@@ -1,0 +1,238 @@
+extends "res://slice/tests/move_shots.gd"
+## Films every weapon and the tail hang through the real buttons.
+##   godot --rendering-driver vulkan --fixed-fps 24 -- --slice-fight scene=gada|heavy|spear|sling|tree|finish|hang|swing|drop|boss [near] [stills] [size=640x400]
+## "near": a camera close beside him instead of the game's own.
+
+var look_at_side := Vector3(-0.35, 0.28, -1.0).normalized() ## where the near camera stands
+var far_off := 4.6
+
+
+func _foe(p: Vector3, hp := 400.0, still := true) -> SliceDemon:
+	var d := lv._spawn("grunt", p, "film", false)
+	d.visible = true
+	d.state = "chase"
+	d.max_hp = hp
+	d.hp = hp
+	d.cd = 999.0 if still else 0.5
+	return d
+
+
+func _clear() -> void:
+	for d in lv.demons:
+		if is_instance_valid(d):
+			d.queue_free()
+	lv.demons.clear()
+
+
+func _spot(at := Vector3(0, 0, 3)) -> void:
+	_clear()
+	await _at(at)
+	h.facing = PI * 0.25
+	h.bhakti = 60.0
+
+
+func _press(a: String, frames := 1, d := Vector3.ZERO) -> void:
+	Input.action_press(a)
+	for i in frames:
+		await _frame(d)
+	Input.action_release(a)
+
+
+func _process(_dt: float) -> void:
+	if "near" in OS.get_cmdline_user_args() and lv and lv.mode == "play":
+		var f := h.position + Vector3(0, 1.0, 0)
+		if h.mover.state == "hang":
+			f = h.mover.bough.p + Vector3(0, -1.4, 0)
+		var side := look_at_side.rotated(Vector3.UP, 0.0)
+		lv.cam.global_position = f + side * far_off
+		lv.cam.look_at(f)
+		lv.cam.fov = 45.0
+
+
+func _gada() -> void:
+	await _spot()
+	_foe(Vector3(2.2, 0, 5.2))
+	await _wait(0.2)
+	for i in 4:
+		await _press("s_attack", 2)
+		await _wait(0.24)
+	await _wait(0.6)
+
+
+func _heavy() -> void:
+	await _spot()
+	_foe(Vector3(2.2, 0, 5.2))
+	_foe(Vector3(0.6, 0, 5.8))
+	await _press("s_attack", 2)
+	await _press("s_heavy", 2)
+	await _wait(1.0)
+	await _press("s_attack", 2)
+	await _wait(0.2)
+	await _press("s_attack", 2)
+	await _press("s_heavy", 2)
+	await _wait(1.3)
+	await _press("s_heavy", 26)
+	await _wait(0.9)
+
+
+func _spear() -> void:
+	await _spot()
+	h.equip("spear")
+	_foe(Vector3(2.4, 0, 5.4))
+	await _wait(0.4)
+	for i in 3:
+		await _press("s_attack", 2)
+		await _wait(0.26)
+	await _wait(0.5)
+	await _press("s_attack", 2)
+	await _press("s_heavy", 2)
+	await _wait(0.8)
+	await _press("s_heavy", 12)
+	await _wait(1.0)
+
+
+func _sling() -> void:
+	await _spot()
+	h.equip("sling")
+	_foe(Vector3(5.5, 0, 8.6))
+	await _wait(0.4)
+	for i in 2:
+		await _press("s_attack", 2)
+		await _wait(0.4)
+	await _press("s_heavy", 28)
+	await _wait(0.9)
+
+
+func _tree() -> void:
+	await _spot(Vector3(3.0, 0, 11.6))
+	_foe(Vector3(1.0, 0, 15.5))
+	_foe(Vector3(3.0, 0, 15.8))
+	await _wait(0.2)
+	await _press("s_interact", 2)
+	await _wait(1.0)
+	await _hold(Vector3(-0.4, 0, 1), 0.4)
+	await _press("s_attack", 2)
+	await _wait(0.6)
+	await _press("s_attack", 2)
+	await _wait(1.0)
+	await _press("s_heavy", 6)
+	await _wait(1.0)
+
+
+func _finish() -> void:
+	for w in ["gada", "gada", "spear", "sling"]:
+		await _spot()
+		h.equip(w)
+		var d := _foe(Vector3(1.6, 0, 4.8), 46.0)
+		await _wait(0.15)
+		d.take_hit(35.0, h.position)
+		await _wait(0.3)
+		await _press("s_interact", 2)
+		await _wait(1.4)
+
+
+## A branch to hang from, with somebody walking below it.
+func _bough_near(p: Vector3) -> Dictionary:
+	var best := {}
+	var least := INF
+	for k in lv.world.limbs:
+		for l: SliceWorld.Limb in lv.world.limbs[k]:
+			if absf(l.dir.y) > 0.5 or l.length < 0.7 or l.r(0.3) < 0.08:
+				continue
+			var q := l.at(l.length * 0.5)
+			var far := Vector2(q.x - p.x, q.z - p.z).length()
+			if far < least and h.mover._room_to_hang(q, l.r(l.length * 0.5)):
+				least = far
+				best = {"p": q, "limb": l}
+	return best
+
+
+func _on_bough(p: Vector3) -> Dictionary:
+	var b := _bough_near(p)
+	var l: SliceWorld.Limb = b.limb
+	h.mover.pos = b.p + Vector3(0, l.r(l.length * 0.5), 0)
+	h.mover._go("ground")
+	h.mover.floor_kind = "limb"
+	h.mover.floor_limb = l
+	h.position = h.mover.pos
+	h._shown = h.position
+	lv.snap_camera()
+	print("bough ", b.p, " above ground ", b.p.y - lv.height_at(b.p.x, b.p.z), " kind ", l.tree.get("kind"))
+	return b
+
+
+func _hang() -> void:
+	_clear()
+	var where := Vector3(18, 0, 50)
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("at="):
+			var q := a.substr(3).split(",")
+			where = Vector3(float(q[0]), 0, float(q[1]))
+	var b := _on_bough(where)
+	var d := _foe(b.p + Vector3(0.7, 0, 0.5), 46.0)
+	d.state = "guard"
+	d.home = d.position
+	await _wait(0.5)
+	await _press("s_hang", 2)
+	await _wait(1.0)
+	await _press("s_interact", 2)
+	await _wait(2.2)
+	await _press("s_hang", 2)
+	await _wait(0.8)
+
+
+func _swing() -> void:
+	_clear()
+	var b := _on_bough(Vector3(18, 0, 50))
+	await _wait(0.2)
+	await _press("s_hang", 2)
+	await _wait(0.5)
+	for i in 3:
+		await _hold(Vector3(1, 0, 0.3), 0.5)
+		await _hold(Vector3(-1, 0, -0.3), 0.55)
+	await _hold(Vector3(1, 0, 0.3), 0.45)
+	await _leap(Vector3(1, 0, 0.3))
+	await _hold(Vector3(1, 0, 0.3), 1.2)
+
+
+func _drop() -> void:
+	_clear()
+	var l := _tree_near(Vector3(-8.5, 0, 18.0))
+	while not l.nexts.is_empty():
+		l = l.nexts[0]
+	h.mover.pos = l.b
+	h.mover._stand()
+	h.position = h.mover.pos
+	lv.snap_camera()
+	var d := _foe(l.b + Vector3(1.0, 0, 1.2), 46.0)
+	d.state = "guard"
+	await _wait(0.5)
+	await _press("s_interact", 2)
+	await _wait(2.2)
+
+
+## A real fight against the first camp, no help from the script but the buttons.
+func _brawl() -> void:
+	await _at(Vector3(0, 0, 21))
+	h.max_hp = 400.0
+	h.hp = 400.0
+	var t := 0
+	while t < 260:
+		var foe: SliceDemon = null
+		for d in lv.demons:
+			if is_instance_valid(d) and not d.dead and d.group == "a1" and (foe == null or d.position.distance_to(h.position) < foe.position.distance_to(h.position)):
+				foe = d
+		if foe == null:
+			break
+		var to := foe.position - h.position
+		if foe.state == "stunned" and to.length() < 3.0:
+			await _press("s_interact", 2)
+			t += 2
+		elif to.length() > 3.2:
+			await _frame((to * Vector3(1, 0, 1)).normalized())
+			t += 1
+		else:
+			await _press("s_heavy" if t % 7 == 0 else "s_attack", 2, (to * Vector3(1, 0, 1)).normalized())
+			t += 2
+	await _wait(1.0)
+	print("brawl: hp ", h.hp, " kills ", h.kills)

@@ -181,11 +181,11 @@ func _orb(liq: Color, deep: Color) -> Control:
 
 func _skill_bar() -> void:
 	var bar := HBoxContainer.new()
-	_pin(bar, Control.PRESET_CENTER_BOTTOM, Vector2(-310, -110), Vector2(620, 84))
+	_pin(bar, Control.PRESET_CENTER_BOTTOM, Vector2(-427, -110), Vector2(854, 84))
 	bar.add_theme_constant_override("separation", 14)
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(bar)
-	for s in [["LMB", "Gada"], ["RMB", "Bhakti Wave"], ["SPACE", "Jump"], ["SHIFT", "Dodge"], ["F", "Neem Salve"]]:
+	for s in [["LMB", "Gada"], ["Q", "Bhakti Wave"], ["RMB", "Heavy"], ["SHIFT", "Dodge"], ["F", "Neem Salve"], ["C", "Tail hang"], ["SPACE", "Jump"]]:
 		var p := Panel.new()
 		p.custom_minimum_size = Vector2(110, 80)
 		var sb := StyleBoxFlat.new()
@@ -214,7 +214,23 @@ func _skill_bar() -> void:
 		cover.size = Vector2(110, 0)
 		cover.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		p.add_child(cover)
-		slots.append({"panel": p, "extra": e, "cover": cover, "style": sb})
+		slots.append({"panel": p, "name": n, "extra": e, "cover": cover, "style": sb})
+
+
+	weapon_bar = HBoxContainer.new()
+	_pin(weapon_bar, Control.PRESET_CENTER_BOTTOM, Vector2(-427, -146), Vector2(854, 30))
+	weapon_bar.alignment = BoxContainer.ALIGNMENT_CENTER
+	weapon_bar.add_theme_constant_override("separation", 34)
+	weapon_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(weapon_bar)
+	for i in SliceMoves.ORDER.size():
+		var l := _label(font_title, 18, Color.WHITE, weapon_bar)
+		l.text = "%d  %s" % [i + 1, SliceMoves.KIT[SliceMoves.ORDER[i]].name]
+		weapon_labels.append(l)
+
+
+var weapon_bar: HBoxContainer
+var weapon_labels: Array[Label] = []
 
 
 func _pin(c: Control, preset: int, off: Vector2, sz: Vector2) -> void:
@@ -238,7 +254,7 @@ func _label(f: Font, size: int, col: Color, parent: Control = null) -> Label:
 
 
 func set_play_visible(v: bool) -> void:
-	for n in [hp_orb, bh_orb, obj_label, slots[0].panel.get_parent()]:
+	for n in [hp_orb, bh_orb, obj_label, weapon_bar, slots[0].panel.get_parent()]:
 		n.visible = v
 
 
@@ -330,6 +346,14 @@ func _process(dt: float) -> void:
 	slots[4].extra.text = "%d / %d" % [h.salves, h.max_salves]
 	slots[4].cover.size.y = 80.0 if h.salves == 0 else 0.0
 	slots[0].style.border_color = Color(0.85, 0.6, 0.25) if h.attacking() else Color(0.32, 0.23, 0.12)
+	slots[0].name.text = SliceMoves.KIT[h.weapon].name
+	slots[0].extra.text = "%d blows left" % h.palm_life if h.weapon == "tree" else ""
+	slots[2].extra.text = {"spear": "Throw  %d" % h.spears, "sling": "Charged shot", "tree": "Crush"}.get(h.weapon, "Hold: charge")
+	slots[2].cover.size.y = 80.0 * h.charge
+	slots[2].cover.color = Color(1.0, 0.7, 0.2, 0.35)
+	for i in weapon_labels.size():
+		var on: bool = SliceMoves.ORDER[i] == h.weapon
+		weapon_labels[i].modulate = Color(1.0, 0.82, 0.45) if on else Color(0.75, 0.7, 0.62, 0.75)
 	draw_layer.queue_redraw()
 
 

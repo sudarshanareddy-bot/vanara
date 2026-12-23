@@ -18,6 +18,10 @@ var clock := 0.0
 var world: SliceWorld ## the trees his hands and feet must rest on, not sink into
 var _off := Vector3.ZERO
 var gripping := false ## climbing: hands and feet reach for the bark
+var _hook := {} ## the branch his tail is wound round, when he hangs
+var _hook_w := 0.0
+var _reach := Vector3.ZERO ## what both hands reach for
+var _reach_w := 0.0
 var _front := 0.0
 var _front_v := 0.0
 var _back := 0.0
@@ -181,7 +185,12 @@ func _process_modification_with_delta(_delta: float) -> void:
 		var wave := sin(clock * (1.5 + 3.0 * _lift) - i * 0.55)
 		_bend(sk, n, Vector3.UP, wave * (0.035 + 0.05 * _lift) * (0.4 + k) - _swing * 0.12)
 		_bend(sk, n, Vector3.RIGHT, _lift * (0.42 if i == 0 else (0.10 if i < 5 else -0.05)) + cos(clock * 1.1 - i * 0.5) * 0.02)
-	if world and not world.near_limbs(sk.global_position).is_empty():
+	if _reach_w > 0.01:
+		for s in [".L", ".R"]:
+			_reach_hand(sk, s)
+	if _hook_w > 0.01:
+		_wind_tail(sk)
+	elif world and not world.near_limbs(sk.global_position).is_empty():
 		_lean_off(sk)
 		for s in [".L", ".R"]:
 			_rest(sk, "DEF-upper_arm" + s, "DEF-forearm" + s, "DEF-hand" + s, 0.11, 0.14)
@@ -307,3 +316,92 @@ static func back_mount(sk: Skeleton3D) -> Node3D:
 	var at := Vector3(-0.30, spine.origin.y - 0.38, spine.origin.z - 0.30)
 	hold.transform = spine.affine_inverse() * Transform3D(Basis(up.cross(Vector3.BACK).normalized(), up, Vector3.BACK).orthonormalized(), at)
 	return hold
+
+
+# ------------------------------------------------------------------ hanging
+## The hero says each frame which branch holds him ({} for none).
+func tail_hold(b: Dictionary, dt: float) -> void:
+	if not b.is_empty():
+		_hook = b
+	_hook_w = move_toward(_hook_w, 0.0 if b.is_empty() else 1.0, dt * (9.0 if b.is_empty() else 5.0))
+
+
+func reach_to(p: Vector3, w: float) -> void:
+	_reach = p
+	_reach_w = w
+
+
+## Lays the tail along a line from its root up to the branch and round it.
+func _wind_tail(sk: Skeleton3D) -> void:
+	var xf := sk.global_transform
+	var inv := xf.affine_inverse()
+	var first := sk.find_bone("tail.01")
+	var root: Vector3 = xf * sk.get_bone_global_pose(first).origin
+	var axis: Vector3 = _hook.axis
+	var r: float = _hook.r + 0.045
+	var c: Vector3 = _hook.p
+	# meets the branch on the side his back is turned to
+	var out := root - c
+	out = (out - axis * out.dot(axis)).normalized()
+	var side := axis.cross(out).normalized()
+	var line: Array[Vector3] = []
+	var touch := c + side * r
+	var bend := root.lerp(touch, 0.5) - xf.basis.z.normalized() * 0.16
+	for i in 13:
+		var t := i / 12.0
+		line.append(root.lerp(bend, t).lerp(bend.lerp(touch, t), t))
+	# then winds up and over, and along the branch
+	for i in range(1, 40):
+		var a := i * 0.28
+		line.append(c + side.rotated(axis, a) * r + axis * a * 0.03)
+	var bones: Array[int] = []
+	for i in 10:
+		bones.append(sk.find_bone("tail.%02d" % (i + 1)))
+	var size: float = 0.0
+	for i in 9:
+		size += sk.get_bone_global_rest(bones[i]).origin.distance_to(sk.get_bone_global_rest(bones[i + 1]).origin)
+	var straight := root.distance_to(touch)
+	# a long drop: the tail gives a little, so that some is left to hold on with
+	var stretch := clampf((straight + 0.5) / size, 1.0, 1.35)
+	var at := 0
+	var here := root
+	for i in 10:
+		var step: float = (size / 9.0 if i == 9 else sk.get_bone_global_rest(bones[i]).origin.distance_to(sk.get_bone_global_rest(bones[i + 1]).origin)) * stretch
+		var left := step
+		var p := here
+		while at < line.size() - 1 and p.distance_to(line[at + 1]) < left:
+			left -= p.distance_to(line[at + 1])
+			at += 1
+			p = line[at]
+		if at < line.size() - 1:
+			p += (line[at + 1] - p).normalized() * left
+		var g := sk.get_bone_global_pose(bones[i])
+		var y := (inv.basis * (p - here)).normalized()
+		var turn := Quaternion(g.basis.y.normalized(), y)
+		var want := Transform3D(Basis(turn) * g.basis, inv * here)
+		if _hook_w < 1.0:
+			want = g.interpolate_with(want, smoothstep(0.0, 1.0, _hook_w))
+		sk.set_bone_global_pose(bones[i], want)
+		here = p
+
+
+## Straightens an arm towards the thing he takes hold of.
+func _reach_hand(sk: Skeleton3D, s: String) -> void:
+	var xf := sk.global_transform
+	var ids := [sk.find_bone("DEF-upper_arm" + s), sk.find_bone("DEF-forearm" + s), sk.find_bone("DEF-hand" + s)]
+	var a: Vector3 = xf * sk.get_bone_global_pose(ids[0]).origin
+	var b: Vector3 = xf * sk.get_bone_global_pose(ids[1]).origin
+	var c: Vector3 = xf * sk.get_bone_global_pose(ids[2]).origin
+	var sg := 1.0 if s == ".L" else -1.0
+	var to := c.lerp(_reach + xf.basis.x.normalized() * sg * 0.12, _reach_w)
+	var l1 := a.distance_to(b)
+	var l2 := b.distance_to(c)
+	var way := to - a
+	var far := clampf(way.length(), absf(l1 - l2) + 0.02, (l1 + l2) * 0.99)
+	way = way.normalized()
+	var pole := xf.basis.x.normalized() * sg - xf.basis.z.normalized() * 0.4
+	pole = (pole - way * pole.dot(way)).normalized()
+	var along := (l1 * l1 - l2 * l2 + far * far) / (2.0 * far)
+	var b2 := a + way * along + pole * sqrt(maxf(l1 * l1 - along * along, 0.0))
+	_aim(sk, ids[0], b - a, a.lerp(b2, 1.0) - a)
+	_aim(sk, ids[1], xf * sk.get_bone_global_pose(ids[2]).origin - xf * sk.get_bone_global_pose(ids[1]).origin, a + way * far - b2)

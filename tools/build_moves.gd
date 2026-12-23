@@ -10,6 +10,12 @@ const CLIPS := {
 	"freefall": "Freefall", "flying-forward-super": "Leap_Super", "jump-running": "Run_Jump", "jump-air": "Jump_Air",
 	"land-three-point": "Land_Hero", "backflip": "Backflip", "tumbling": "Tumble", "jump-attack": "Jump_Attack",
 	"sword-attack-air-vertical": "Air_Slam", "two-handed-overhead-slam": "Overhead_Slam", "wall-run": "Wall_Run", "power-burst": "Power_Burst",
+	"spear-thrust": "Spear_Thrust", "spear-throw": "Spear_Throw", "staff-combo": "Staff_Combo", "staff-spin": "Staff_Spin",
+	"two-handed-horizontal-swing": "Two_Hand_Swing", "rope-hang": "Rope_Hang", "rope-swing": "Rope_Swing",
+	"kick-spin": "Kick_Spin", "kick-roundhouse": "Kick_Roundhouse", "kick-front": "Kick_Front", "polearm-idle": "Polearm_Idle", "polearm-run": "Polearm_Run",
+	"rope-pull": "Rope_Pull",
+	"golf-drive": "Golf_Drive", "sword-dash-rm": "Sword_Dash", "knife-throw": "Knife_Throw",
+	"death-a": "Death_A", "death-b": "Death_B", "death-c": "Death_C", "dizzy": "Dizzy", "idle-hurt": "Idle_Hurt", "laytoidle": "Get_Up",
 }
 
 

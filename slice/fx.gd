@@ -70,6 +70,21 @@ static func blood_tex(seed_v := 1) -> Texture2D:
 	return t
 
 
+## One leaf, pointed at both ends.
+static func leaf_tex() -> Texture2D:
+	if not _tex.has("leaf"):
+		var img := Image.create(32, 32, false, Image.FORMAT_RGBA8)
+		for y in 32:
+			for x in 32:
+				var v := (y - 15.5) / 15.5
+				var u := absf(x - 15.5) / 15.5
+				var wide := 0.42 * sin(PI * clampf((v + 1.0) * 0.5, 0, 1))
+				var c := 0.75 if u < 0.06 else 1.0
+				img.set_pixel(x, y, Color(c, c, c, 1.0 if u < wide else 0.0))
+		_tex["leaf"] = ImageTexture.create_from_image(img)
+	return _tex["leaf"]
+
+
 static func billboard_mat(tex: Texture2D, additive: bool, col := Color.WHITE) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -334,6 +349,26 @@ static func burst(parent: Node, pos: Vector3, kind: String, dir := Vector3.UP, p
 			amount = int(50 * power)
 			life = 0.9
 			size = 0.22
+		"leaves":
+			pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+			pm.emission_sphere_radius = 0.9 * power
+			pm.spread = 180
+			pm.initial_velocity_min = 0.4
+			pm.initial_velocity_max = 2.2 * power
+			pm.gravity = Vector3(0, -2.2, 0)
+			pm.damping_min = 0.6
+			pm.damping_max = 1.4
+			pm.angle_min = -180
+			pm.angle_max = 180
+			pm.angular_velocity_min = -160
+			pm.angular_velocity_max = 160
+			pm.turbulence_enabled = true
+			pm.turbulence_noise_strength = 1.2
+			pm.color_ramp = ramp([Color(0.32, 0.46, 0.12, 1), Color(0.2, 0.33, 0.07, 1), Color(0.2, 0.3, 0.05, 0)], [0, 0.8, 1])
+			mat = billboard_mat(leaf_tex(), false)
+			amount = int(26 * power)
+			life = 2.0
+			size = 0.17
 		"violet":
 			pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
 			pm.emission_sphere_radius = 0.6

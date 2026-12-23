@@ -1,27 +1,38 @@
 class_name SliceHero
 extends SliceActor
-## Angada. WASD / left stick to move, mouse to aim, left click gada combo (in
-## the air: a diving slam), right click Bhakti wave, Space jump and double jump,
-## Shift dodge, F neem salve, E interact. Where he can go is in mover.gd.
+## Angada. WASD / left stick to move, mouse to aim, left click light blow, right
+## click heavy blow (hold to charge), 1 2 3 or the wheel to change weapon, Space
+## jump and double jump, Shift dodge, C hang by the tail, E finish, take down or
+## uproot, Q Bhakti wave, F neem salve. Where he can go is in mover.gd, what his
+## blows are is in moveset.gd, the weapons themselves are in arsenal.gd.
 
 const SPEED := 5.6
-## Each blow is a Quaternius clip; speed sets how snappy it feels and the
-## impact lands at the clip's fastest hand movement (AnimLib.hit_times).
-const COMBO := [
-	{"move": "sweep_r", "clip": "Sword_Regular_A", "speed": 1.45, "dmg": 14.0, "range": 2.5, "arc": 150.0, "sound": "swing0"},
-	{"move": "sweep_l", "clip": "Sword_Regular_B", "speed": 1.45, "dmg": 16.0, "range": 2.5, "arc": 150.0, "sound": "swing1"},
-	{"move": "slam", "clip": "Sword_Regular_C", "speed": 1.25, "dmg": 30.0, "range": 3.3, "arc": 360.0, "sound": "swing2"},
-]
-
 var bhakti := 30.0
 var max_bhakti := 100.0
 var salves := 3
 var max_salves := 3
 var aim := Vector3.FORWARD
 var combo_i := -1
-var atk_t := 0.0
-var atk_hit_done := false
-var queued := false
+var move_id := "" ## the blow under way
+var mv := {}
+var ct := 0.0 ## where the blow's clip is, in seconds
+var hit_done := false
+var queued := "" ## the next blow asked for: "", light or heavy
+var charge := 0.0 ## 0..1, how long a heavy blow was held back
+var holding := false
+var target = null ## the SliceDemon he is striking at; may have died and gone
+var lunge := Vector3.ZERO ## speed of the step into a blow
+var weapon := "gada"
+var arsenal: SliceArsenal
+var spears := SliceMoves.SPEARS
+var spear_back := 0.0
+var palm_life := 0
+var finishing: Array = [] ## moves still to come of a finisher
+var takedown := {} ## a silent kill under way
+var uproot := {} ## the palm he is tearing out
+var focus := 0.0 ## how long he has just dodged at the last moment
+var _shown := Vector3.INF ## where he was last drawn
+var _charged_fx := false
 var dodge_t := 0.0
 var dodge_cd := 0.0
 var dodge_dir := Vector3.ZERO
@@ -46,10 +57,6 @@ var _last_facing := 0.0
 var mover: SliceMover
 var land_lock := 0.0 ## a heavy landing roots him for a moment
 var shadow: MeshInstance3D ## shows where he will come down
-var _gada: Node3D
-var _gada_home: Node3D
-var _gada_back: Node3D
-var _gada_grip := Transform3D()
 
 
 func setup(lv: Node3D) -> void:
@@ -68,8 +75,10 @@ func setup(lv: Node3D) -> void:
 		look = AngadaLook.new()
 		look.world = level.world
 		skel.add_child(look)
-		mace_mat = AngadaLook.arm_him(skel)
-		_sling()
+		arsenal = SliceArsenal.new()
+		add_child(arsenal)
+		arsenal.setup(skel)
+		mace_mat = arsenal.glow
 		_add_halo()
 		halo.light_color = Color(1.0, 0.9, 0.78)
 		halo.light_energy = 0.4
@@ -227,23 +236,12 @@ func _stick() -> Vector2:
 	return Vector2(v.x, -v.y) if v.length() >= 0.15 else Vector2.ZERO
 
 
-## A strap position across his back, for when he needs both hands.
-func _sling() -> void:
-	var at := AngadaLook.back_mount(skel)
-	_gada_back = at
-	_gada_home = skel.get_node("GadaHand")
-	_gada = _gada_home.get_child(0)
-	_gada_grip = _gada.transform
-
-
 func _hands_free(yes: bool) -> void:
-	if _gada == null:
+	if arsenal == null:
 		return
-	var to := _gada_back if yes else _gada_home
-	if _gada.get_parent() == to:
-		return
-	_gada.reparent(to, false)
-	_gada.transform = Transform3D() if yes else _gada_grip
+	if yes and weapon == "tree":
+		drop_palm()
+	arsenal.free_hands(yes)
 
 
 func _add_shadow() -> void:
@@ -265,7 +263,7 @@ func _add_shadow() -> void:
 
 func tick(dt: float) -> void:
 	# someone put him somewhere else: a checkpoint, the start of the level
-	if position.distance_squared_to(mover.pos) > 0.0001:
+	if position.distance_squared_to(_shown) > 0.0001:
 		mover.place(position)
 	if dead:
 		death_t += dt
@@ -274,25 +272,40 @@ func tick(dt: float) -> void:
 		_pose(dt)
 		return
 	invuln = maxf(0.0, invuln - dt)
+	focus = maxf(0.0, focus - dt)
 	dodge_cd = maxf(0.0, dodge_cd - dt)
 	power_cd = maxf(0.0, power_cd - dt)
 	land_lock = maxf(0.0, land_lock - dt)
 	var screen := _stick()
 	# camera looks along +X+Z diagonal (yaw 45 degrees)
 	var move := (Vector3(-1, 0, 1).normalized() * screen.x + Vector3(1, 0, 1).normalized() * screen.y).limit_length(1.0)
-	if input_enabled:
+	level.tip = ""
+	if spears < SliceMoves.SPEARS:
+		spear_back += dt
+		if spear_back > 9.0:
+			spear_back = 0.0
+			_get_spear()
+	if not takedown.is_empty():
+		_tick_takedown(dt)
+		screen = Vector2.ZERO
+		move = Vector3.ZERO
+	elif not uproot.is_empty():
+		_tick_uproot(dt)
+		move = Vector3.ZERO
+	elif input_enabled:
+		_near_things()
 		_buttons(move)
-	var want := move * SPEED
+	var want := move * SPEED * (SliceMoves.KIT[weapon].speed as float)
 	if dodge_t > 0.0:
 		dodge_t -= dt
 		want = dodge_dir * (14.0 * maxf(dodge_t, 0.0) / 0.45 + 5.0)
 	elif attacking() and mover.grounded():
-		want = move * SPEED * 0.15
+		want = lunge + move * SPEED * (0.3 if mv.get("shape", "") == "shot" else 0.08)
 	elif land_lock > 0.0:
 		want = Vector3.ZERO
 	if attacking():
 		_tick_attack(dt)
-	mover.tick(dt, want, move, screen, dodge_t > 0.0 or attacking() or land_lock > 0.0, Input.is_action_pressed("s_jump"))
+	mover.tick(dt, want, move, screen, dodge_t > 0.0 or attacking() or land_lock > 0.0 or not uproot.is_empty(), Input.is_action_pressed("s_jump"))
 	for e in mover.events:
 		_show(e[0], e[1])
 	mover.events.clear()
@@ -309,8 +322,21 @@ func tick(dt: float) -> void:
 func _buttons(move: Vector3) -> void:
 	if Input.is_action_just_pressed("s_jump"):
 		jump(move)
+	if Input.is_action_just_pressed("s_interact") and _act():
+		return
+	if Input.is_action_just_pressed("s_hang"):
+		tail_hang(move)
 	if Input.is_action_just_pressed("s_attack") or (Input.is_action_pressed("s_attack") and mover.grounded() and not attacking()):
 		start_attack()
+	if Input.is_action_just_pressed("s_heavy"):
+		start_attack(true)
+	for i in SliceMoves.ORDER.size():
+		if Input.is_action_just_pressed("s_weapon%d" % (i + 1)):
+			equip(SliceMoves.ORDER[i])
+	if Input.is_action_just_pressed("s_next"):
+		_cycle(1)
+	if Input.is_action_just_pressed("s_prev"):
+		_cycle(-1)
 	if Input.is_action_just_pressed("s_power"):
 		bhakti_wave()
 	if Input.is_action_just_pressed("s_dodge"):
@@ -328,7 +354,9 @@ func jump(move: Vector3) -> void:
 		mover.jump(dodge_dir)
 		return
 	if mover.grounded():
-		combo_i = -1
+		if attacking() and (not finishing.is_empty() or hit_done and ct < mv.out):
+			return
+		_end_attack()
 		land_lock = 0.0
 		stop_action()
 	if not mover.jump(move):
@@ -348,9 +376,20 @@ func _show(what: String, v: float) -> void:
 			SliceFx.burst(level, mover.pos + Vector3(0, 0.3, 0), "gold", Vector3.DOWN, 0.5)
 		"grab", "bound":
 			stop_action()
-			combo_i = -1
+			_end_attack()
 			dodge_t = 0.0
 			level.audio.play_at("step", mover.pos, -5.0, 0.8)
+		"hang":
+			stop_action()
+			_end_attack()
+			dodge_t = 0.0
+			play_clip("Freefall", 0.18, 0.5)
+			level.audio.play_at("step", mover.pos, -3.0, 0.7)
+			level.audio.play_at("swing0", mover.pos, -12.0, 0.7)
+			level.rustle(v_pos())
+		"fling":
+			play_action("Backflip" if v > 6.0 else "Tumble", 2.9, 0.08)
+			level.audio.play_at("swing2", global_position, -7.0, 1.1)
 		"hoist":
 			play_action("NinjaJump_Start", 2.6, 0.08)
 		"splash":
@@ -358,6 +397,8 @@ func _show(what: String, v: float) -> void:
 			level.audio.play_at("slam", mover.pos, -10.0, 1.6)
 			SliceFx.burst(level, mover.pos + Vector3(0, 1.0, 0), "water", Vector3.UP, 1.4)
 		"land":
+			if not takedown.is_empty():
+				return
 			level.audio.play_at("step", mover.pos, -4.0, 0.7)
 			if v > 5.0:
 				# the hero landing: one knee, one fist, the ground answers
@@ -379,12 +420,12 @@ func _show(what: String, v: float) -> void:
 			action_left = 0.5
 			land_lock = 0.32
 			var power := clampf(0.9 + v * 0.09, 1.0, 2.0)
-			level.hero_strike(self, {"move": "slam", "dive": true, "dmg": 24.0 + minf(v, 14.0) * 2.2, "range": 2.6 + power * 0.9, "arc": 360.0})
+			level.hero_strike(self, {"shape": "slam", "dive": true, "dmg": 24.0 + minf(v, 14.0) * 2.2, "range": 2.6 + power * 0.9, "power": 1.8, "poise": 20.0 + v * 2.0, "effect": "down"})
 			level.ground_impact(mover.pos + forward() * 0.8, power)
 
 
 func _animate(move: Vector3, dt: float) -> void:
-	var climb := mover.on_climb() or mover.state in ["hoist", "swim"]
+	var climb := mover.on_climb() or mover.state in ["hoist", "swim"] or mover.state == "hang" and not (weapon == "sling" and attacking())
 	_hands_free(climb)
 	if mover.plunging:
 		# hangs with the gada raised, and brings it down as he lands
@@ -392,21 +433,29 @@ func _animate(move: Vector3, dt: float) -> void:
 			anim.seek(0.55, true)
 			action_left = 9.0
 		return
+	if attacking():
+		return
 	match mover.state:
+		"hang":
+			play_clip("Freefall" if takedown.is_empty() else "Rope_Hang", 0.25, 0.5)
 		"ground":
-			if attacking() or dodge_t > 0.0:
+			if dodge_t > 0.0 or not uproot.is_empty():
 				return
 			if move.length() > 0.1 and land_lock <= 0.0:
 				turn_towards(move, dt, 16.0)
 				if action in ["NinjaJump_Land", "Land_Hero", "NinjaJump_Start", "Tumble"]:
 					stop_action()
-				play_clip("run", 0.15, (SPEED / 3.6) * move.length())
+				var pace: float = SPEED / 3.6 * move.length() * SliceMoves.KIT[weapon].speed
+				if weapon in ["spear", "tree"]:
+					play_clip("Polearm_Run", 0.15, pace * 0.9)
+				else:
+					play_clip("run", 0.15, pace)
 				_step_t -= dt
 				if _step_t <= 0.0:
 					_step_t = 0.3
 					level.audio.play_at("step", global_position, -10.0)
 			else:
-				play_clip("Crouch_Idle" if mover.floor_kind in ["limb", "perch"] else "idle", 0.2)
+				play_clip("Crouch_Idle" if mover.floor_kind in ["limb", "perch"] else ("Polearm_Idle" if weapon in ["spear", "tree"] else "idle"), 0.2)
 		"air":
 			if move.length() > 0.1:
 				turn_towards(move, dt, 9.0)
@@ -434,22 +483,35 @@ func _pose(dt: float) -> void:
 		var f := mover.face
 		if Vector2(f.x, f.z).length() > 0.05:
 			facing = atan2(f.x, f.z)
+	elif mover.state == "hang":
+		facing = atan2(mover.face.x, mover.face.z)
 	var before := basis.orthonormalized()
 	tick_common(dt)
 	var up := mover.up
 	var ahead := forward()
 	ahead = (ahead - up * ahead.dot(up)).normalized()
+	if mover.state == "hang":
+		ahead = (mover.chest - up * mover.chest.dot(up)).normalized()
+	elif before.y.dot(up) < -0.8:
+		# coming out of a hang he turns over forwards, not in any odd direction
+		before = Basis(before.x, 0.35) * before
 	var target := Basis(up.cross(ahead).normalized(), up, ahead)
-	var k := clampf(dt * (14.0 if mover.grounded() else (24.0 if mover.on_climb() else 11.0)), 0, 1)
+	var k := clampf(dt * (14.0 if mover.grounded() else (24.0 if mover.on_climb() else (60.0 if mover.state == "hang" else 11.0))), 0, 1)
 	if mover.grounded() and before.y.dot(Vector3.UP) > 0.999:
 		k = 1.0
 	basis = before.slerp(target, k).orthonormalized()
+	if mover.state in ["air", "hoist"]:
+		# off the ground he turns about his middle, not about his feet
+		position = mover.pos + (up - basis.y) * SliceMover.HIPS
 	if mover.state == "swim":
 		# lying in the water when he moves, treading it when he is still
 		model.position.y = lerpf(model.position.y, 0.1 if vel.length() > 1.5 else -0.45, clampf(dt * 5.0, 0, 1))
 	else:
 		model.position.y = lerpf(model.position.y, 0.0, clampf(dt * 14.0, 0, 1))
+	_shown = position
 	_tick_tail(dt)
+	if arsenal:
+		arsenal.tick(dt)
 	var air := mover.state == "air"
 	shadow.visible = air and visible
 	if air:
@@ -466,6 +528,7 @@ func _tick_tail(dt: float) -> void:
 		look.turn = angle_difference(_last_facing, facing) / maxf(dt, 0.001)
 		_last_facing = facing
 		look.gripping = mover.state == "limb"
+		look.tail_hold(mover.bough if mover.state == "hang" else {}, dt)
 		look.step(dt)
 		return
 	var t := Time.get_ticks_msec() / 1000.0
@@ -476,14 +539,26 @@ func _tick_tail(dt: float) -> void:
 		seg.rotation.y = sin(t * (1.6 + sp * 2.0) + i * 0.6) * (0.12 + sp * 0.08)
 
 
-func start_attack() -> void:
-	if dead or dodge_t > 0.0 or land_lock > 0.0:
+## Light or heavy. In the air it is a dive; hanging or perched, the sling still works.
+func start_attack(heavy := false) -> void:
+	if dead or land_lock > 0.0 or not finishing.is_empty():
+		return
+	var shoots := weapon == "sling"
+	if mover.state == "swim" or mover.state == "hoist":
 		return
 	if mover.on_climb():
 		# springs off the bark into a diving blow
 		mover.let_go(4.0, 7.0)
-	if not mover.grounded():
+	if mover.state == "hang" and not shoots:
+		if not _silent_prey().is_empty():
+			_begin_takedown(_silent_prey())
+			return
+		mover.let_go()
+	if not mover.grounded() and not shoots:
 		var at: Vector3 = level.aim_point()
+		var prey := _pick_target((at - position) * Vector3(1, 0, 1), 7.0, 60.0)
+		if prey:
+			at = prey.position
 		if mover.plunge(at):
 			var to := Vector3(at.x - position.x, 0, at.z - position.z)
 			if to.length() > 0.2:
@@ -491,70 +566,530 @@ func start_attack() -> void:
 				facing = atan2(aim.x, aim.z)
 			play_action("Overhead_Slam", 2.6, 0.06)
 			action_left = 9.0
+			arsenal_trail(true)
 			level.audio.play_at("swing2", global_position, -4.0, 0.8)
 		return
 	if attacking():
-		queued = true
+		queued = "heavy" if heavy else "light"
+		return
+	if dodge_t > 0.0:
+		if dodge_t > 0.3 or shoots:
+			return
+		# out of a roll straight into a blow
+		aim = dodge_dir
+		dodge_t = 0.0
+		combo_i = 0
+		_begin_move(SliceMoves.KIT[weapon].dash, true)
 		return
 	combo_i = 0
-	_begin_swing()
+	_begin_move(SliceMoves.KIT[weapon].heavy if heavy else SliceMoves.KIT[weapon].light[0])
 
 
-var atk_len := 0.5
-var atk_hit := 0.25
+## The enemy he means: near the way he aims, nearest first.
+func _pick_target(dir: Vector3, reach: float, cone := 55.0) -> SliceDemon:
+	dir.y = 0
+	if dir.length() < 0.1:
+		dir = forward()
+	var best: SliceDemon = null
+	var least := INF
+	for d in level.demons:
+		if not is_instance_valid(d) or d.dead or not d.visible or d.state in ["dormant", "emerge", "blink"]:
+			continue
+		var to: Vector3 = d.position - position
+		var rise := absf(to.y)
+		to.y = 0
+		var dist: float = to.length() - d.radius
+		if dist > reach or rise > (30.0 if weapon == "sling" else 2.4) and not mover.state == "air":
+			continue
+		var off := rad_to_deg(dir.angle_to(to)) if to.length() > 0.3 else 0.0
+		if off > cone:
+			continue
+		var cost: float = dist + off * 0.05
+		if cost < least:
+			least = cost
+			best = d
+	return best
 
 
-func _begin_swing() -> void:
-	var c: Dictionary = COMBO[combo_i]
-	atk_t = 0.0
-	atk_hit_done = false
-	queued = false
+func _begin_move(id: String, keep_aim := false) -> void:
+	move_id = id
+	mv = SliceMoves.M[id]
+	ct = mv.from
+	hit_done = false
+	queued = ""
+	charge = 0.0
+	holding = false
+	_charged_fx = false
+	if finishing.is_empty() and not keep_aim:
+		var a: Vector3 = level.aim_point() - global_position
+		if level.using_pad and _stick().length() > 0.3:
+			var st := _stick()
+			a = Vector3(-1, 0, 1).normalized() * st.x + Vector3(1, 0, 1).normalized() * st.y
+		a.y = 0
+		if a.length() > 0.2:
+			aim = a.normalized()
+	var reach: float = mv.get("range", 2.0)
+	if finishing.is_empty() or not is_instance_valid(target):
+		target = _pick_target(aim, reach + mv.get("lunge", 0.0), 40.0 if mv.get("shape", "") == "shot" else 60.0)
+	lunge = Vector3.ZERO
+	var windup: float = maxf((mv.hit - mv.from) / mv.wind, 0.05)
+	if target:
+		var to: Vector3 = target.position - position
+		to.y = 0
+		if to.length() > 0.1:
+			aim = to.normalized()
+		# steps in until the blow will just reach, and never through the enemy
+		var gap: float = to.length() - target.radius - radius - (0.35 if reach < 3.0 or mv.get("limb", false) else reach * 0.45)
+		lunge = aim * clampf(gap, -0.4, mv.get("lunge", 1.5)) / windup
+	elif mv.get("shape", "") != "shot":
+		lunge = aim * minf(mv.get("lunge", 0.0) * 0.4, 1.8) / windup
+	facing = atan2(aim.x, aim.z) if mover.state != "hang" else facing
+	play_action(mv.clip, 1.0, 0.07)
+	anim.seek(ct, true)
+	action_left = 99.0
+	level.audio.play_at(mv.sound, global_position, -4.0, 1.0 if weapon != "spear" else 1.25)
+
+
+## Ends whatever blow is under way.
+func _end_attack() -> void:
+	if combo_i < 0 and move_id == "":
+		return
+	combo_i = -1
+	move_id = ""
+	mv = {}
+	queued = ""
+	holding = false
+	charge = 0.0
+	finishing = []
+	lunge = Vector3.ZERO
+	arsenal_trail(false)
+	if arsenal:
+		arsenal.whirl = 0.0
+	if anim:
+		anim.speed_scale = 1.0
+	if model:
+		model.rotation.y = 0.0
+
+
+func arsenal_trail(on: bool, limb := false) -> void:
+	if arsenal:
+		arsenal.trail_on = on
+		arsenal.trail_limb = limb
+
+
+func _tick_attack(dt: float) -> void:
+	var left := dt
+	var id := move_id
+	var was := ct
+	while left > 0.0001 and attacking():
+		var h := minf(left, 1.0 / 120.0)
+		left -= h
+		_step_attack(h)
+	if move_id == id and id != "":
+		anim.speed_scale = maxf((ct - was) / dt, 0.001)
+		if absf(anim.current_animation_position - ct) > 0.05:
+			anim.seek(ct, true)
+
+
+func _step_attack(h: float) -> void:
+	# a slow draw, a blow too quick to follow, then weight: that is what a hit feels like
+	var speed: float = mv.wind
+	if ct >= mv.hit + 0.05:
+		speed = mv.rest
+	elif ct >= mv.hit - 0.1:
+		speed = mv.snap
+	if mv.has("hold") and not hit_done and ct >= mv.hold and ct < mv.hold + 0.1:
+		holding = input_enabled and Input.is_action_pressed("s_heavy") and charge < 1.0
+		if holding:
+			charge = minf(1.0, charge + h / 0.8)
+			speed = 0.05
+			if mv.get("shape", "") == "shot":
+				_aim_on()
+			if charge >= 1.0 and not _charged_fx:
+				_charged_fx = true
+				SliceFx.burst(level, arsenal.tip() if arsenal else global_position, "gold", Vector3.UP, 0.5)
+				level.audio.play_at("bell", global_position, -10.0, 1.4)
+	else:
+		holding = false
+	ct += h * speed
+	if ct < mv.hit:
+		turn_towards(aim, h, 22.0)
+	else:
+		lunge = Vector3.ZERO
+	if holding:
+		lunge = Vector3.ZERO
+	if arsenal:
+		arsenal_trail(ct > mv.hit - 0.13 and ct < mv.hit + 0.16, mv.get("limb", false))
+		arsenal.whirl = 1.0 if weapon == "sling" and ct < mv.hit and move_id != "f_round" else 0.0
+	if mv.has("spin"):
+		var sp: Array = mv.spin
+		model.rotation.y = TAU * sp[2] * smoothstep(sp[0], sp[1], ct)
+	if not hit_done and ct >= mv.hit:
+		hit_done = true
+		_land_blow()
+		if not attacking():
+			return
+	if not hit_done:
+		return
+	if not finishing.is_empty():
+		if ct >= mv.out and finishing.size() > 1:
+			finishing.pop_front()
+			_begin_move(finishing[0])
+		elif ct >= mv.to:
+			_end_attack()
+			stop_action()
+		return
+	if ct >= mv.out and (queued != "" or Input.is_action_pressed("s_attack") and input_enabled):
+		_chain()
+		return
+	# running on breaks off the recovery
+	if ct >= mv.to or ct >= mv.out + 0.06 and _stick().length() > 0.3:
+		_end_attack()
+		stop_action()
+
+
+func _chain() -> void:
+	var kit: Dictionary = SliceMoves.KIT[weapon]
+	var light: Array = kit.light
+	var was := light.find(move_id)
+	if queued == "heavy":
+		var after: Array = kit.after
+		_begin_move(after[mini(was, after.size() - 1)] if was >= 0 else kit.heavy)
+		if was < 0:
+			combo_i = 0
+		return
+	combo_i = (was + 1) % light.size() if was >= 0 else 0
+	_begin_move(light[combo_i])
+
+
+func _aim_on() -> void:
 	var a: Vector3 = level.aim_point() - global_position
 	a.y = 0
 	if a.length() > 0.2:
 		aim = a.normalized()
-	facing = atan2(aim.x, aim.z)
-	atk_len = play_action(c.clip, c.speed, 0.06)
-	atk_hit = AnimLib.hit_times.get(c.clip, atk_len * c.speed * 0.45) / c.speed
-	if atk_len <= 0.0:
-		atk_len = 0.5
-	level.audio.play_at(c.sound, global_position, -4.0)
-	mover.shove(aim * 0.3)
+	target = _pick_target(aim, mv.range, 30.0)
+	if target:
+		aim = ((target.position - position) * Vector3(1, 0, 1)).normalized()
+	if mover.state != "hang":
+		facing = lerp_angle(facing, atan2(aim.x, aim.z), 0.2)
 
 
-func _tick_attack(dt: float) -> void:
-	var c: Dictionary = COMBO[combo_i]
-	atk_t += dt
-	turn_towards(aim, dt, 20.0)
-	if not atk_hit_done and atk_t >= atk_hit:
-		atk_hit_done = true
-		level.hero_strike(self, c)
-		if c.move == "slam":
-			level.ground_impact(global_position + forward() * 1.3, 1.0)
-	# chain into the next blow once the impact has landed
-	var recover_from := atk_hit + 0.08
-	if atk_t >= recover_from and queued and combo_i < COMBO.size() - 1:
-		combo_i += 1
-		_begin_swing()
+func _land_blow() -> void:
+	if not finishing.is_empty():
+		_land_finish()
 		return
-	if atk_t >= minf(atk_len, atk_hit + 0.45):
-		if queued or Input.is_action_pressed("s_attack"):
-			combo_i = (combo_i + 1) % COMBO.size()
-			_begin_swing()
+	var c := mv.duplicate()
+	var strong: float = 1.0 + charge * mv.get("charge", 0.0)
+	c.dmg *= strong * (1.5 if focus > 0.0 else 1.0)
+	c.charge = charge
+	if c.shape == "shot":
+		_shoot(c)
+		return
+	if c.shape in ["slam", "ring"]:
+		c.range += charge * 1.2
+	level.hero_strike(self, c)
+	if c.shape == "slam" or c.has("crash"):
+		level.ground_impact(global_position + forward() * c.get("crash", 1.3), 1.0 + charge * 0.9)
+	if weapon == "tree":
+		palm_life -= int(mv.get("wear", 1))
+		level.rustle(global_position + forward() * 2.0 + Vector3(0, 1.2, 0), 1.6)
+		if palm_life <= 0:
+			SliceFx.burst(level, arsenal.tip(), "dust", Vector3.UP, 1.0)
+			level.hud.toast("The palm breaks")
+			drop_palm()
+
+
+func _shoot(c: Dictionary) -> void:
+	if c.shot == "spear":
+		if spears <= 0:
+			return
+		spears -= 1
+		arsenal.models.spear.visible = spears > 0
+	var from := arsenal.fist() if arsenal else global_position + Vector3(0, 1.4, 0)
+	if arsenal and c.shot != "spear":
+		from += forward() * 0.3
+	var to: Vector3
+	if is_instance_valid(target) and not target.dead:
+		to = target.global_position + Vector3(0, target.tall() * (0.85 if charge > 0.8 else 0.62), 0)
+	else:
+		var a: Vector3 = level.aim_point()
+		var flat := (a - global_position) * Vector3(1, 0, 1)
+		if level.using_pad or flat.length() < 1.0:
+			flat = aim * 11.0
+		to = global_position + flat
+		to.y = level.world.floor_at(Vector3(to.x, global_position.y + 1.0, to.z), 0.5, false).y + 0.5
+	level.hero_shot(from, to, c)
+
+
+# ------------------------------------------------------------------ weapons
+func equip(what: String) -> void:
+	if what == weapon or dead or arsenal == null or not finishing.is_empty() or not takedown.is_empty():
+		return
+	if attacking():
+		if not hit_done:
+			return
+		_end_attack()
+		stop_action()
+	if weapon == "tree":
+		drop_palm(what)
+		return
+	weapon = what
+	arsenal.draw(what)
+	arsenal.models.spear.visible = arsenal.models.spear.visible and spears > 0
+	level.audio.play_at("swing0", global_position, -10.0, 1.4)
+
+
+func _cycle(by: int) -> void:
+	var i := SliceMoves.ORDER.find(weapon)
+	equip(SliceMoves.ORDER[posmod(i + by, SliceMoves.ORDER.size())] if i >= 0 else "gada")
+
+
+func _get_spear() -> void:
+	spears = mini(spears + 1, SliceMoves.SPEARS)
+	if weapon == "spear" and not arsenal._hands_free:
+		arsenal.models.spear.visible = true
+
+
+func drop_palm(next := "gada") -> void:
+	if weapon != "tree":
+		return
+	weapon = next
+	arsenal.drop_tree()
+	arsenal.draw(next)
+
+
+# ------------------------------------------------------------------ what E does
+func _near_things() -> void:
+	if attacking():
+		return
+	var prey: SliceDemon = _stunned()
+	if prey:
+		level.tip = "E   Finish him"
+	elif not _silent_prey().is_empty():
+		level.tip = "E   Silent takedown"
+	elif mover.grounded() and weapon != "tree" and not level.palm_near(position).is_empty():
+		level.tip = "E   Tear out the palm"
+	elif mover.state == "hang":
+		level.tip = "Move to swing     Space   let go     C   climb back up"
+	elif level.hang_hints > 0 and mover.state in ["ground", "limb"] and mover.floor_kind in ["limb", "perch"] and not mover.find_bough().is_empty():
+		level.tip = "C   Hang by your tail"
+
+
+## True when E was used up here.
+func _act() -> bool:
+	if attacking() and not hit_done:
+		return false
+	var prey: SliceDemon = _stunned()
+	if prey:
+		_begin_finish(prey)
+		return true
+	var quiet := _silent_prey()
+	if not quiet.is_empty():
+		_begin_takedown(quiet)
+		return true
+	if mover.grounded() and weapon != "tree":
+		var p: Dictionary = level.palm_near(position)
+		if not p.is_empty():
+			_end_attack()
+			uproot = {"palm": p, "t": 0.0}
+			var to: Vector3 = p.at - position
+			to.y = 0
+			facing = atan2(to.x, to.z)
+			_hands_free(true)
+			play_action("Rope_Pull", 1.15, 0.12)
+			action_left = 99.0
+			level.audio.play_at("growl0", global_position, -8.0, 0.8)
+			return true
+	return false
+
+
+func _tick_uproot(dt: float) -> void:
+	var was: float = uproot.t
+	uproot.t += dt
+	var k: float = uproot.t / 0.85
+	var p: Dictionary = uproot.palm
+	level.shake_palm(p, k)
+	for beat in [0.25, 0.55]:
+		if was < beat and uproot.t >= beat:
+			SliceFx.burst(level, p.at + Vector3(0, 0.1, 0), "dust", Vector3.UP, 0.7)
+			level.kick(0.05)
+			level.audio.play_at("step", p.at, 0.0, 0.5)
+	if k < 1.0:
+		return
+	uproot = {}
+	stop_action()
+	arsenal.free_hands(false)
+	weapon = "tree"
+	palm_life = SliceMoves.PALM_LIFE
+	arsenal.take_tree(level.pull_palm(p))
+	level.ground_impact(p.at, 0.8)
+	level.hud.toast("Uprooted palm: sweep with light blows, crush with heavy ones")
+
+
+## A rakshasa too hurt to stand straight, close enough to finish.
+func _stunned() -> SliceDemon:
+	if not mover.grounded():
+		return null
+	var best: SliceDemon = null
+	for d in level.demons:
+		if is_instance_valid(d) and not d.dead and d.state == "stunned" and d.position.distance_to(position) < 3.6 + d.radius:
+			if best == null or d.position.distance_to(position) < best.position.distance_to(position):
+				best = d
+	return best
+
+
+func _begin_finish(d: SliceDemon) -> void:
+	_end_attack()
+	target = d
+	combo_i = 0
+	var sets: Array = SliceMoves.KIT[weapon].finish
+	finishing = (sets[randi() % sets.size()] as Array).duplicate()
+	d.held_still()
+	invuln = 3.0
+	level.close_up(2.2)
+	_begin_move(finishing[0])
+
+
+func _land_finish() -> void:
+	var last := finishing.size() == 1
+	if is_instance_valid(target) and not target.dead:
+		level.finish_blow(self, target, last)
+		if last:
+			invuln = 0.6
+			hp = minf(max_hp, hp + 12.0)
+			bhakti = minf(max_bhakti, bhakti + 12.0)
+	if last and mv.has("slam"):
+		level.ground_impact(global_position + forward() * 1.3, 1.5)
+
+
+## He slipped a blow at the very last moment: time slows, his next blows bite.
+func _last_moment() -> void:
+	focus = 2.0
+	bhakti = minf(max_bhakti, bhakti + 8.0)
+	level.slow_motion(0.3, 0.45)
+	level.hud.toast("Last-moment dodge! Stronger blows")
+	SliceFx.burst(level, global_position + Vector3(0, 0.8, 0), "gold", Vector3.UP, 0.7)
+	level.audio.play("bell", -10.0)
+
+
+# ------------------------------------------------------------------ the tail
+func v_pos() -> Vector3:
+	return mover.bough.p if not mover.bough.is_empty() else position
+
+
+func tail_hang(move: Vector3) -> void:
+	if dead or not finishing.is_empty() or dodge_t > 0.0:
+		return
+	if mover.state == "hang":
+		mover.climb_back()
+		return
+	if mover.state in ["ground", "air"]:
+		mover.face = forward()
+	if mover.hang(move):
+		level.hang_hints -= 1
+	elif mover.state in ["air", "ground", "limb"]:
+		level.hud.toast("No branch within reach of his tail")
+
+
+## Someone who has not seen him, right below: {d, drop}.
+func _silent_prey() -> Dictionary:
+	var above := mover.state == "hang" or mover.grounded() and mover.floor_kind in ["limb", "perch"]
+	if not above:
+		return {}
+	var best := {}
+	var least := INF
+	for d in level.demons:
+		if not is_instance_valid(d) or d.dead or d.kind == "brute" or not d.state in ["guard", "return"]:
+			continue
+		var from: Vector3 = mover.bough.p if mover.state == "hang" else position
+		var to: Vector3 = d.position - from
+		var flat := Vector2(to.x, to.z).length()
+		if to.y > -1.8 or to.y < -13.0 or flat > 2.7 or flat >= least:
+			continue
+		least = flat
+		var neck: Vector3 = d.position + Vector3(0, d.tall() * 0.92, 0)
+		var far: float = from.distance_to(neck) - SliceMover.HANDS
+		best = {"d": d, "drop": mover.state != "hang" or far > SliceMover.ROPE_MAX or far < 0.3 or to.y > -2.6}
+	return best
+
+
+func _begin_takedown(q: Dictionary) -> void:
+	_end_attack()
+	stop_action()
+	var d: SliceDemon = q.d
+	takedown = {"d": d, "t": 0.0, "drop": q.drop, "step": 0, "at": d.position, "yaw": d.facing}
+	d.seized = not q.drop
+	invuln = 2.5
+	level.close_up(2.0)
+	if q.drop:
+		if mover.state == "hang" or mover.on_climb():
+			mover.let_go(0.0)
 		else:
-			combo_i = -1
+			mover.leave_perch()
+		mover.dive_at(d.position)
+		play_action("Leap_Super", 1.0, 0.12)
+		action_left = 9.0
+
+
+func _tick_takedown(dt: float) -> void:
+	var k := takedown
+	var d = k.d
+	k.t += dt
+	invuln = maxf(invuln, 0.3)
+	if not is_instance_valid(d) or d.dead and k.step == 0:
+		mover.aim_at = Vector3.INF
+		takedown = {}
+		return
+	if k.drop:
+		if k.step == 0 and (position.y - d.position.y < 1.5 or mover.grounded()):
+			k.step = 1
+			level.silent_kill(self, d)
 			stop_action()
+			play_action("Land_Hero", 1.5, 0.05)
+			anim.seek(0.42, true)
+			action_left = 0.6
+			land_lock = 0.45
+			k.t = 0.0
+		elif k.step == 1 and k.t > 0.5:
+			takedown = {}
+		if k.t > 2.5:
+			takedown = {}
+		return
+	# hanging: reach down, take hold of the head, lift, twist, let fall
+	var neck: Vector3 = k.at + Vector3(0, d.tall() * 0.92, 0)
+	var lift := smoothstep(0.42, 0.72, k.t) * 0.45
+	if k.step < 2:
+		mover.aim_at = neck + Vector3(0, lift, 0)
+		d.position = k.at + Vector3(0, lift, 0)
+		look.reach_to(neck + Vector3(0, lift, 0), smoothstep(0.05, 0.38, k.t))
+	if k.step == 0 and k.t >= 0.4:
+		k.step = 1
+		d.play_action("Hit_Chest", 0.7, 0.08)
+		level.audio.play_at("hit0", d.position, -14.0, 1.3)
+	if k.step == 1:
+		d.facing = k.yaw + 2.1 * smoothstep(0.82, 0.9, k.t)
+		if k.t >= 0.9:
+			k.step = 2
+			look.reach_to(neck, 0.0)
+			mover.aim_at = Vector3.INF
+			d.seized = false
+			level.silent_kill(self, d)
+	if k.step == 2 and k.t > 1.25:
+		takedown = {}
 
 
 func dodge(dir: Vector3) -> void:
 	if dead:
 		return
-	if mover.on_climb():
+	if mover.on_climb() or mover.state == "hang":
 		mover.let_go()
+		return
+	if not finishing.is_empty():
 		return
 	if dodge_cd > 0.0 or not mover.grounded():
 		return
-	combo_i = -1
+	_end_attack()
+	uproot = {}
 	land_lock = 0.0
 	dodge_dir = dir.normalized()
 	facing = atan2(dodge_dir.x, dodge_dir.z)
@@ -568,14 +1103,14 @@ func dodge(dir: Vector3) -> void:
 
 
 func bhakti_wave() -> void:
-	if dead or power_cd > 0.0 or mover.plunging:
+	if dead or power_cd > 0.0 or mover.plunging or not finishing.is_empty() or not takedown.is_empty():
 		return
 	if bhakti < 40.0:
 		level.hud.toast("Not enough Bhakti")
 		return
 	bhakti -= 40.0
 	power_cd = 1.0
-	combo_i = -1
+	_end_attack()
 	if mover.grounded():
 		play_action("Spell_Simple_Shoot", 1.6, 0.05)
 	level.bhakti_wave(global_position)
@@ -592,6 +1127,8 @@ func use_salve() -> void:
 
 func take_hit(dmg: float, from: Vector3) -> bool:
 	if dead or invuln > 0.0 or dodge_t > 0.0:
+		if dodge_t > 0.22 and focus <= 0.0 and not dead:
+			_last_moment()
 		return false
 	hp -= dmg
 	last_hit = Time.get_ticks_msec() / 1000.0
@@ -609,7 +1146,9 @@ func take_hit(dmg: float, from: Vector3) -> bool:
 		hp = 0.0
 		dead = true
 		death_t = 0.0
-		combo_i = -1
+		_end_attack()
+		uproot = {}
+		takedown = {}
 		mover.let_go()
 		mover.plunging = false
 		deaths += 1
@@ -628,4 +1167,5 @@ func revive(at: Vector3) -> void:
 	land_lock = 0.0
 	stop_action()
 	invuln = 1.5
-	combo_i = -1
+	_end_attack()
+	spears = SliceMoves.SPEARS

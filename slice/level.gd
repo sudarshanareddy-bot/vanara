@@ -32,7 +32,8 @@ const RING_R := 14.6
 ## Rakshasa camps: where each one stands guard. Attack them from any side,
 ## drop in from the trees, or leave them alone.
 const CAMPS := {
-	"a1": {"at": Vector3(0, 0, 28), "grunts": [Vector3(-4, 0, 30), Vector3(3, 0, 32), Vector3(-1, 0, 35), Vector3(6, 0, 26), Vector3(-7, 0, 25)], "spies": []},
+	"a1": {"at": Vector3(0, 0, 28), "grunts": [Vector3(-4, 0, 30), Vector3(3, 0, 32), Vector3(-1, 0, 35), Vector3(6, 0, 26), Vector3(-7, 0, 25)], "spies": [],
+		"beats": {2: [Vector3(-5, 0, 39.0), Vector3(1.5, 0, 36.5)]}},
 	"a2": {"at": Vector3(2, 0, 74), "grunts": [Vector3(-4, 0, 74), Vector3(7, 0, 76), Vector3(2, 0, 80), Vector3(0, 0, 69)], "spies": [Vector3(-5, 0, 80), Vector3(9, 0, 71)]},
 }
 
@@ -94,6 +95,7 @@ func _ready() -> void:
 	meadow.build(self, ground_mask)
 	_build_story_props()
 	_build_shrine()
+	_plant_palms()
 	_build_water()
 	_build_wildlife()
 	cam = Camera3D.new()
@@ -1154,7 +1156,9 @@ func start_play() -> void:
 	stage = "roam"
 	for g in CAMPS:
 		for p in CAMPS[g].grunts:
-			_spawn("grunt", p, g, false).stand_guard()
+			var d := _spawn("grunt", p, g, false)
+			d.stand_guard()
+			d.beat = CAMPS[g].get("beats", {}).get(CAMPS[g].grunts.find(p), [])
 		for p in CAMPS[g].spies:
 			_spawn("spy", p, g, false).stand_guard()
 	hud.story("PROLOGUE", "The Burned Grove", "Southern forest of Kishkindha. Shuka, Ravana's spy, has led rakshasas into the sacred grove.")
@@ -1170,6 +1174,8 @@ func _process(dt: float) -> void:
 		cam.look_at(c + Vector3(0, 1.5, 0))
 		return
 	elapsed += dt
+	_clock += dt / maxf(Engine.time_scale, 0.01)
+	_set_pace()
 	if hero:
 		hero.tick(dt)
 	for d in demons.duplicate():
@@ -1177,6 +1183,8 @@ func _process(dt: float) -> void:
 			d.tick(dt)
 	_separate()
 	_tick_bolts(dt)
+	_tick_shots(dt)
+	_tick_palms(dt)
 	_tick_orbs(dt)
 	_tick_stage(dt)
 	_tick_camera(dt)
@@ -1234,7 +1242,11 @@ func _tick_camera(dt: float) -> void:
 	# step back a little when he is off the ground, to show where he can go
 	var high: float = focus.y - height_at(focus.x, focus.z)
 	var off: bool = hero.mover.on_climb() or high > 2.5
-	cam_dist = lerpf(cam_dist, CAM_DIST + (3.0 if off else 0.0), clampf(dt * 1.6, 0, 1))
+	if _clock < _close_until:
+		# leans in for a finisher or a silent kill
+		cam_dist = lerpf(cam_dist, 7.2, clampf(dt / maxf(Engine.time_scale, 0.1) * 6.0, 0, 1))
+	else:
+		cam_dist = lerpf(cam_dist, CAM_DIST + (3.0 if off and hero.mover.state != "hang" else 0.0), clampf(dt * (1.6 if cam_dist > CAM_DIST - 0.5 else 4.0), 0, 1))
 	var follow := Vector3(6, 6.0 + absf(hero.mover.vel.y) * 0.4, 6) * dt
 	_cam_focus = Vector3(lerpf(_cam_focus.x, focus.x, minf(follow.x, 1)), lerpf(_cam_focus.y, focus.y, minf(follow.y, 1)), lerpf(_cam_focus.z, focus.z, minf(follow.z, 1)))
 	_cam_pos = _cam_target(_cam_focus)
@@ -1279,10 +1291,15 @@ func _tick_stage(_dt: float) -> void:
 	if not shrine_lit and stage != "won":
 		if hp.distance_to(SHRINE) < 4.2:
 			hud.prompt("Press E to light the diya")
+			tip = ""
 			if Input.is_action_just_pressed("s_interact"):
 				light_shrine()
 		else:
 			hud.prompt("")
+	else:
+		hud.prompt("")
+	if tip != "":
+		hud.prompt(tip)
 	for g in CAMPS:
 		if g in camps_broken:
 			continue
@@ -1441,8 +1458,7 @@ func _on_boss_dead() -> void:
 	for d in demons:
 		if is_instance_valid(d) and not d.dead and d != boss:
 			d.die(Vector3.UP)
-	Engine.time_scale = 0.25
-	get_tree().create_timer(1.2, true, false, true).timeout.connect(func(): Engine.time_scale = 1.0)
+	slow_motion(1.2, 0.25)
 	hud.story("", "VIKATA FALLS", "The grove is quiet. In the ashes Angada finds Shuka's seal. The spy has fled south, toward Lanka.")
 	get_tree().create_timer(7.0, true, false, true).timeout.connect(func():
 		mode = "done"
@@ -1475,58 +1491,368 @@ func _respawn() -> void:
 
 
 # ------------------------------------------------------------------ combat
+## A blow of the hero's. c is a line of SliceMoves.M: its shape says whom it reaches.
 func hero_strike(h: SliceHero, c: Dictionary) -> void:
-	var slam: bool = c.move == "slam"
-	var center := h.global_position + (h.forward() * 1.3 if slam else Vector3.ZERO)
+	var slam: bool = c.shape == "slam"
+	var ahead := h.forward()
+	var center := h.global_position + (ahead * 1.3 if slam else Vector3.ZERO)
 	var any := false
 	var killed := false
-	for d in demons:
+	var hard: bool = c.get("effect", "") != "" or c.dmg >= 22.0
+	for d in demons.duplicate():
 		if not is_instance_valid(d) or d.dead or d.state in ["dormant", "emerge", "blink"]:
 			continue
 		var to: Vector3 = d.global_position - center
 		var rise := absf(to.y)
 		to.y = 0
 		var dist: float = to.length() - d.radius
-		if dist > c.range or rise > 2.0 + (1.5 if d.kind == "brute" else 0.0):
+		if rise > (2.0 if d.state != "launched" else 3.4) + (1.5 if d.kind == "brute" else 0.0):
 			continue
-		if not slam and dist > 0.3:
-			var ang := rad_to_deg(h.forward().angle_to(to.normalized()))
-			if ang > c.arc * 0.5:
-				continue
-		var crit := randf() < 0.15
+		match c.shape:
+			"line":
+				var along := to.dot(ahead)
+				if along < -0.2 or along - d.radius > c.range or absf(to.dot(ahead.cross(Vector3.UP))) > c.width * 0.5 + d.radius:
+					continue
+			"arc":
+				if dist > c.range or dist > 0.3 and rad_to_deg(ahead.angle_to(to)) > c.arc * 0.5:
+					continue
+			_:
+				if dist > c.range:
+					continue
 		# a dive breaks whoever he lands on and only shakes those further out
 		var near: float = lerpf(1.0, 0.45, smoothstep(0.8, c.range, dist)) if c.has("dive") else 1.0
-		var raw: float = c.dmg * near * randf_range(0.85, 1.15) * (1.9 if crit else 1.0)
-		var amount: float = raw * (1.7 if d.state == "exposed" else 1.0)
-		var before_dead: bool = d.dead
-		d.take_hit(raw, h.global_position, 1.6 if slam else 1.0)
+		var from := h.global_position if not slam else center
+		_hurt(d, c, near, from, d.global_position + Vector3(0, minf(d.tall() * 0.62, 1.5), 0) - to.normalized() * d.radius * 0.6)
 		any = true
-		h.bhakti = minf(h.max_bhakti, h.bhakti + 2.5)
-		var hp_pos: Vector3 = d.global_position + Vector3(0, 1.3 * (2.0 if d.kind == "brute" else 1.0), 0)
-		SliceFx.burst(self, hp_pos, "ichor", (to.normalized() + Vector3.UP * 0.5).normalized(), 1.0 if not slam else 1.4)
-		damage_number(hp_pos + Vector3(0, 0.4, 0), amount, crit)
-		audio.play_at("hit%d" % (randi() % 3), d.global_position, 0.0 if crit else -2.0)
-		if d.dead and not before_dead:
-			killed = true
+		killed = killed or d.dead
 	if any:
-		hitstop(0.11 if killed else (0.075 if slam else 0.055))
-		kick(0.12 if not slam else 0.25)
+		hitstop(0.13 if killed or hard else 0.07)
+		kick(0.3 if hard else 0.12)
+
+
+## One enemy takes one blow or shot.
+func _hurt(d: SliceDemon, c: Dictionary, share: float, from: Vector3, at: Vector3) -> void:
+	var h := hero
+	var crit: bool = randf() < 0.15 or c.get("sure", false)
+	var raw: float = c.dmg * share * randf_range(0.9, 1.1) * (1.9 if crit else 1.0)
+	var before: float = d.hp
+	d.take_hit(raw, from, c.power, c.get("effect", ""), c.get("poise", 5.0))
+	h.bhakti = minf(h.max_bhakti, h.bhakti + 2.5)
+	var away := (d.global_position - from) * Vector3(1, 0, 1)
+	var heavy: bool = c.dmg >= 22.0
+	spark(at, 1.5 if heavy or crit else 0.9)
+	SliceFx.burst(self, at, "ichor", (away.normalized() + Vector3.UP * 0.5).normalized(), 1.4 if heavy else 1.0)
+	damage_number(d.global_position + Vector3(0, d.tall() + 0.1, 0), maxf(before - d.hp, 1.0), crit)
+	audio.play_at("hit%d" % (randi() % 3), d.global_position, 1.0 if crit or heavy else -2.0, 0.8 if heavy else 1.0)
+
+
+## A short bright star where a blow lands.
+func spark(at: Vector3, size := 1.0) -> void:
+	var m := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(1, 1)
+	m.mesh = q
+	var mat := SliceFx.billboard_mat(SliceFx.soft_dot("star", 0.2), true, Color(2.4, 1.7, 0.9))
+	mat.vertex_color_use_as_albedo = false
+	mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	mat.billboard_keep_scale = true
+	m.material_override = mat
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(m)
+	m.global_position = at
+	m.scale = Vector3.ONE * 0.3 * size
+	var tw := create_tween()
+	tw.tween_property(m, "scale", Vector3.ONE * 1.5 * size, 0.05)
+	tw.tween_property(m, "scale", Vector3.ONE * 0.05, 0.1)
+	tw.tween_callback(m.queue_free)
+	SliceFx.burst(self, at, "embers", Vector3.UP, 0.35 * size)
+
+
+## How many rakshasas are striking at him this moment.
+func attackers() -> int:
+	var n := 0
+	for d in demons:
+		if is_instance_valid(d) and not d.dead and d.kind == "grunt" and d.state in ["windup", "strike"]:
+			n += 1
+	return n
+
+
+## A step of a finisher. The last one kills.
+func finish_blow(h: SliceHero, d: SliceDemon, last: bool) -> void:
+	var at := d.global_position + Vector3(0, 1.25, 0)
+	var push := (d.global_position - h.global_position) * Vector3(1, 0, 1)
+	spark(at, 2.0 if last else 1.2)
+	SliceFx.burst(self, at, "ichor", (push.normalized() + Vector3.UP * 0.5).normalized(), 2.0 if last else 1.0)
+	audio.play_at("hit%d" % (randi() % 3), d.global_position, 3.0, 0.7)
+	hitstop(0.16 if last else 0.09)
+	kick(0.35 if last else 0.15)
+	if last:
+		d.hp = 0.0
+		d.die(push, "hurl")
+		slow_motion(0.55, 0.3)
+		damage_number(at + Vector3(0, 0.8, 0), d.max_hp, true)
+	else:
+		d.facing = atan2(-push.x, -push.z)
+		d.play_action("Hit_Chest", 1.0, 0.04)
+		d.nudge(push.normalized() * 0.35)
+
+
+## Killed without a cry: nobody else in the camp hears it.
+func silent_kill(h: SliceHero, d: SliceDemon) -> void:
+	d.hp = 0.0
+	d.die(Vector3.ZERO, "limp")
+	h.bhakti = minf(h.max_bhakti, h.bhakti + 15.0)
+	audio.play_at("hit1", d.global_position, -10.0, 1.5)
+	kick(0.08)
+	slow_motion(0.35, 0.4)
+	hud.toast("Silent takedown")
+
+
+# ------------------------------------------------------------------ what he shoots
+var shots: Array = []
+var laid: Array = [] ## spears lying about
+
+
+func hero_shot(from: Vector3, to: Vector3, c: Dictionary) -> void:
+	var node: Node3D
+	var speed := 27.0
+	if c.shot == "spear":
+		node = Node3D.new()
+		var s := SliceArsenal.make_spear()
+		s.rotation.x = -PI / 2 # its point looks down the node's -Z
+		node.add_child(s)
+		speed = 25.0 + 8.0 * c.charge
+	else:
+		speed = 27.0 + 9.0 * c.charge
+		node = Node3D.new()
+		var m := MeshInstance3D.new()
+		var q := SphereMesh.new()
+		q.radius = 0.09 if c.shot == "stone" else 0.12
+		q.height = q.radius * 1.8
+		q.radial_segments = 8
+		q.rings = 5
+		m.mesh = q
+		m.material_override = SliceArsenal._mat(Color(0.42, 0.38, 0.33), 0.9)
+		node.add_child(m)
+	var pm := ParticleProcessMaterial.new()
+	pm.gravity = Vector3.ZERO
+	pm.initial_velocity_max = 0.2
+	pm.color_ramp = SliceFx.ramp([Color(1, 0.9, 0.7, 0.5), Color(1, 0.8, 0.5, 0)], [0, 1])
+	var trail := SliceFx.particles(26, 0.22, 0.16, SliceFx.billboard_mat(SliceFx.soft_dot(), true), pm)
+	trail.local_coords = false
+	node.add_child(trail)
+	add_child(node)
+	node.global_position = from
+	var drop := 9.0
+	var t := maxf(from.distance_to(to) / speed, 0.02)
+	var vel := (to - from) / t + Vector3.UP * drop * t * 0.5
+	shots.append({"node": node, "vel": vel, "drop": drop, "c": c, "life": 1.6, "from": from})
+	audio.play_at("swing2", from, -4.0, 1.7 if c.shot != "spear" else 1.1)
+
+
+func _tick_shots(dt: float) -> void:
+	for s in shots.duplicate():
+		var n: Node3D = s.node
+		var left := dt
+		while left > 0.0 and is_instance_valid(n):
+			var h := minf(left, 1.0 / 120.0)
+			left -= h
+			s.life -= h
+			s.vel.y -= s.drop * h
+			n.global_position += s.vel * h
+			var p := n.global_position
+			if s.c.shot == "spear":
+				n.look_at(p + s.vel, Vector3.UP if absf(s.vel.normalized().y) < 0.98 else Vector3.RIGHT)
+				p += s.vel.normalized() * 0.8
+			var struck: SliceDemon = null
+			for d in demons:
+				if is_instance_valid(d) and not d.dead and d.visible and not d.state in ["dormant", "emerge", "blink"]:
+					var to: Vector3 = p - d.global_position
+					if to.y > -0.15 and to.y < d.tall() + 0.1 and Vector2(to.x, to.z).length() < d.radius + 0.12:
+						struck = d
+						break
+			if struck:
+				_shot_lands(s, struck, p)
+				break
+			if s.life <= 0.0 or world.solid(p) or p.y < SliceWorld.WATER:
+				SliceFx.burst(self, p, "dust", Vector3.UP, 0.35)
+				audio.play_at("step", p, -4.0, 1.6)
+				if s.c.shot == "spear":
+					# it stands where it struck, until he fetches it
+					n.get_child(1).emitting = false
+					laid.append({"node": n, "t": 0.0})
+				else:
+					n.queue_free()
+				shots.erase(s)
+				break
+	for l in laid.duplicate():
+		l.t += dt
+		var near: bool = l.node.global_position.distance_to(hero.global_position + Vector3(0, 0.6, 0)) < 1.7
+		if near and l.t > 0.3 and hero.spears < SliceMoves.SPEARS:
+			hero._get_spear()
+			audio.play_at("step", hero.global_position, -4.0, 1.8)
+			l.t = 99.0
+		if l.t > 9.0:
+			l.node.queue_free()
+			laid.erase(l)
+
+
+func _shot_lands(s: Dictionary, d: SliceDemon, p: Vector3) -> void:
+	shots.erase(s)
+	var c: Dictionary = s.c
+	var head: bool = p.y > d.global_position.y + d.tall() * 0.78
+	if head and c.shot != "spear":
+		c.dmg *= 1.5
+		c.sure = c.charge > 0.8
+	var from: Vector3 = d.global_position - s.vel * 0.1
+	_hurt(d, c, 1.0, from, p)
+	hitstop(0.05 if c.shot == "stone" else 0.1)
+	kick(0.06 if c.shot == "stone" else 0.2)
+	if c.shot == "spear" and not d.dead and d.kind != "brute":
+		var n: Node3D = s.node
+		n.get_child(1).emitting = false
+		n.reparent(d)
+		d.spear = n
+	else:
+		if c.shot == "spear":
+			lay_spear(d.global_position)
+		s.node.queue_free()
+
+
+## A spear left on the ground for him to pick up.
+func lay_spear(at: Vector3) -> void:
+	var n := SliceArsenal.make_spear()
+	add_child(n)
+	at.y = world.floor_at(at + Vector3(0, 0.5, 0), 0.0, false).y
+	n.global_position = at + Vector3(0, 0.06, 0)
+	n.rotation = Vector3(PI / 2, randf() * TAU, 0)
+	laid.append({"node": n, "t": 0.0})
+
+
+# ------------------------------------------------------------------ young palms
+## Slim young palms he can tear out and swing. They grow back after a while.
+const PALMS := [Vector3(3.6, 0, 12.5), Vector3(-9.0, 0, 26.5), Vector3(8.5, 0, 31.0), Vector3(9.5, 0, 70.5), Vector3(-7.0, 0, 77.5),
+	Vector3(-12.5, 0, 102.5), Vector3(4.5, 0, 115.0), Vector3(-5.0, 0, 118.0)]
+var palms: Array = []
+
+
+func _plant_palms() -> void:
+	for i in PALMS.size():
+		var at: Vector3 = PALMS[i]
+		at.y = height_at(at.x, at.z)
+		var n := young_palm()
+		add_child(n)
+		n.position = at
+		n.rotation.y = i * 1.7
+		palms.append({"node": n, "at": at, "gone": -1.0, "yaw": n.rotation.y})
+
+
+## A palm of his own height and a half, standing with its foot at the origin.
+func young_palm() -> Node3D:
+	const KIND := "k_arecanut1"
+	_mm_load(KIND)
+	var e: Dictionary = _mm[KIND][0]
+	var sc: float = 3.5 / e.h
+	var wood := _wood(KIND)
+	var foot: Vector3 = (e.off as Transform3D) * Vector3(wood[0][0], 0, wood[0][2])
+	var root := Node3D.new()
+	for part in e.parts:
+		var m := MeshInstance3D.new()
+		m.mesh = _palm_mesh(part[0], KIND)
+		m.transform = Transform3D(Basis().scaled(Vector3.ONE * sc), Vector3(-foot.x, 0, -foot.z) * sc) * (part[1] as Transform3D)
+		root.add_child(m)
+	return root
+
+
+var _palm_meshes := {}
+
+
+## The same leaves as the other trees, but they never fold aside: he holds them.
+func _palm_mesh(mesh: Mesh, kind: String) -> Mesh:
+	if not _palm_meshes.has(mesh):
+		var out := _see_through(mesh, kind).duplicate() as ArrayMesh
+		for i in out.get_surface_count():
+			var m := out.surface_get_material(i)
+			if m is ShaderMaterial:
+				m = m.duplicate()
+				m.set_shader_parameter("folds", 0.0)
+				out.surface_set_material(i, m)
+		_palm_meshes[mesh] = out
+	return _palm_meshes[mesh]
+
+
+func palm_near(p: Vector3) -> Dictionary:
+	for q in palms:
+		if q.gone < 0.0 and (q.at as Vector3).distance_to(p) < 1.7:
+			return q
+	return {}
+
+
+func shake_palm(q: Dictionary, k: float) -> void:
+	var n: Node3D = q.node
+	n.rotation = Vector3(sin(k * 24.0) * 0.07 * k, q.yaw, cos(k * 19.0) * 0.06 * k)
+	n.position = q.at + Vector3(0, 0.35 * k * k, 0)
+
+
+func pull_palm(q: Dictionary) -> Node3D:
+	q.gone = 0.0
+	q.node.visible = false
+	SliceFx.burst(self, q.at, "dust", Vector3.UP, 1.2)
+	var held := young_palm()
+	var clod := MeshInstance3D.new()
+	var s := SphereMesh.new()
+	s.radius = 0.2
+	s.height = 0.34
+	s.radial_segments = 9
+	s.rings = 5
+	clod.mesh = s
+	clod.material_override = SliceArsenal._mat(Color(0.13, 0.08, 0.05), 1.0)
+	held.add_child(clod)
+	return held
+
+
+func _tick_palms(dt: float) -> void:
+	for q in palms:
+		if q.gone >= 0.0:
+			q.gone += dt
+			if q.gone > 45.0 and hero.position.distance_to(q.at) > 6.0:
+				q.gone = -1.0
+				q.node.visible = true
+				q.node.rotation = Vector3(0, q.yaw, 0)
+				q.node.position = q.at
+
+
+## Leaves shaken loose.
+func rustle(at: Vector3, power := 1.0) -> void:
+	SliceFx.burst(self, at, "leaves", Vector3.DOWN, power)
+
+
+# ------------------------------------------------------------------ time and camera
+var tip := "" ## what the hero can do here, shown at the foot of the screen
+var hang_hints := 6 ## how often the tail key is still explained
+var _clock := 0.0 ## seconds as the player feels them, slow motion or not
+var _slow_until := 0.0
+var _slow := 1.0
+var _close_until := 0.0
 
 
 func hitstop(dur: float) -> void:
-	var now := Time.get_ticks_msec() / 1000.0
-	_hitstop_until = maxf(_hitstop_until, now + dur)
-	if Engine.time_scale < 0.9:
-		return
-	Engine.time_scale = 0.04
-	_end_hitstop()
+	_hitstop_until = maxf(_hitstop_until, _clock + dur)
+	_set_pace()
 
 
-func _end_hitstop() -> void:
-	while Time.get_ticks_msec() / 1000.0 < _hitstop_until:
-		await get_tree().create_timer(0.01, true, false, true).timeout
-	if stage != "won":
-		Engine.time_scale = 1.0
+func slow_motion(dur: float, scale_v: float) -> void:
+	_slow_until = _clock + dur
+	_slow = scale_v
+	_set_pace()
+
+
+func close_up(dur: float) -> void:
+	_close_until = _clock + dur
+
+
+func _set_pace() -> void:
+	Engine.time_scale = 0.03 if _clock < _hitstop_until else (_slow if _clock < _slow_until else 1.0)
 
 
 func damage_number(pos: Vector3, amount: float, crit: bool) -> void:
@@ -1587,7 +1913,7 @@ func bhakti_wave(pos: Vector3) -> void:
 		var dist: float = d.global_position.distance_to(pos)
 		if dist < 7.5 + d.radius:
 			var amount := 45.0 * randf_range(0.9, 1.1)
-			d.take_hit(amount, pos, 4.0)
+			d.take_hit(amount, pos, 4.0, "down", 20.0)
 			damage_number(d.global_position + Vector3(0, 2.0, 0), amount, true)
 			any = true
 	if any:

@@ -6,7 +6,7 @@
 
 # Build outputs: game files you make from the source. These are big and
 # change every build, so they go on GitHub Releases, not in the code history.
-build/
+/build/
 export/
 *.exe
 *.pck

@@ -5,7 +5,8 @@ extends SliceActor
 ## cleave, telegraphed ground slam, summons, enraged second phase).
 
 var kind := "grunt"
-var state := "dormant" ## dormant, emerge, guard, return, leap, chase, windup, strike, recover, exposed, dead
+var state := "dormant" ## dormant, emerge, guard, return, leap, chase, windup, strike, recover, exposed,
+## launched (in the air), down, rising, pinned (by a spear), stunned (ready to be finished), dead
 var st_t := 0.0
 var speed := 4.0
 var dmg := 9.0
@@ -31,6 +32,16 @@ var fall := 0.0 ## falling speed after a step off a ledge
 var stuck_t := 0.0 ## how long rock or trees have kept him from the hero
 var leap_cd := 0.0
 var _leap: Array = []
+var beat: Array = [] ## two places a guard walks between
+var seized := false ## held by Angada: he moves the body now
+var poise := 0.0 ## Vikata's balance: heavy blows wear it down
+var fly := Vector3.ZERO ## speed while a blow carries him through the air
+var spin_hit := 0.0
+var spear: Node3D ## stuck in him
+var _slide := Vector3.ZERO ## pushed back by a blow, over a few frames
+var mercy := 0.0 ## a moment without a second launch
+var _beat_i := 0
+var _was_stunned := false
 const SEE := 9.5 ## how near a guard lets the hero come
 const SEE_ABOVE := 4.0 ## they seldom look up
 const LEASH := 34.0
@@ -324,24 +335,28 @@ func _start_leap(to: Vector3) -> void:
 func tick(dt: float) -> void:
 	st_t += dt
 	cd -= dt
+	mercy -= dt
 	leap_cd -= dt
 	if state == "dormant":
 		return
 	if state == "dead":
 		_dissolve += dt
-		sink += dt
-		if kind != "brute":
-			model.scale = model.scale.lerp(Vector3(1.0, 0.2, 1.0) * model.scale.x, clampf(dt * 2.0, 0, 1))
+		sink = maxf(0.0, _dissolve - 1.7)
+		if fly != Vector3.ZERO:
+			_fly(dt)
 		for m in meshes:
 			var mat := m.get_surface_override_material(0)
 			if mat is ShaderMaterial:
-				mat.set_shader_parameter("burn", clampf(_dissolve * 1.2, 0, 1))
-		if _dissolve > 2.4:
+				mat.set_shader_parameter("burn", clampf((_dissolve - 0.9) * 1.1, 0, 1))
+		if _dissolve > 2.9:
 			queue_free()
 		tick_common(dt)
 		model.position.y = -sink * sink * 2.0
 		return
 	refresh_space()
+	if seized:
+		tick_common(dt)
+		return
 	var hero: SliceHero = level.hero
 	var to_hero := hero.global_position - global_position
 	var above := to_hero.y
@@ -349,13 +364,54 @@ func tick(dt: float) -> void:
 	var dist := to_hero.length()
 	var before := position
 	match state:
+		"launched":
+			_fly(dt)
+			if fly == Vector3.ZERO:
+				_set_state("down")
+				level.ground_impact(position, 0.6)
+				hp -= 5.0
+				if hp <= 0.0:
+					die(Vector3.UP)
+					return
+			tick_common(dt)
+			return
+		"down":
+			if action != "Hit_Knockback" and st_t < 0.1:
+				play_action("Hit_Knockback", 1.0, 0.05)
+			# flat on his back
+			_hold_clip("Hit_Knockback", 1.05)
+			if st_t > 1.1:
+				_set_state("rising")
+				play_action("Get_Up", 1.35, 0.15)
+		"rising":
+			if action == "":
+				_set_state("chase")
+				cd = randf_range(0.3, 0.8)
+		"pinned":
+			play_clip("Dizzy", 0.2, 1.4)
+			if st_t > 2.4:
+				_drop_spear()
+				_set_state("chase")
+		"stunned":
+			play_clip("Dizzy", 0.2)
+			if st_t > 4.5:
+				_set_state("chase")
+				hp = maxf(hp, max_hp * 0.3)
+		"held":
+			play_clip("Dizzy", 0.2)
+			if st_t > 3.5:
+				_set_state("chase")
 		"guard":
-			play_clip("idle")
-			if st_t > 5.0:
+			if not beat.is_empty():
+				_walk_beat(dt)
+			else:
+				play_clip("idle")
+			if st_t > 5.0 and beat.is_empty():
 				st_t = randf() * 2.0
 				_goal_yaw = facing + randf_range(-1.4, 1.4)
-			facing = lerp_angle(facing, _goal_yaw, clampf(dt * 2.0, 0, 1))
-			if not hero.dead and dist < (SEE_ABOVE if above > 2.2 else SEE) and absf(above) < 14.0:
+			if beat.is_empty():
+				facing = lerp_angle(facing, _goal_yaw, clampf(dt * 2.0, 0, 1))
+			if not hero.dead and hero.takedown.is_empty() and dist < _sees(above) and absf(above) < 14.0:
 				rouse()
 		"return":
 			var back := home - position
@@ -430,7 +486,11 @@ func tick(dt: float) -> void:
 				else:
 					play_clip("idle", 0.2)
 				if cd <= 0.0 and dist < reach + 0.2:
-					_choose_attack(dist)
+					# never more than two at once, so that a crowd can be read
+					if kind == "grunt" and level.attackers() >= 2:
+						cd = randf_range(0.2, 0.5)
+					else:
+						_choose_attack(dist)
 				elif kind == "brute" and cd <= 0.0 and dist < 9.0 and randf() < dt * 0.9:
 					_start_slam()
 		"windup":
@@ -453,9 +513,9 @@ func tick(dt: float) -> void:
 				stop_action()
 				_set_state("chase")
 		"exposed":
-			if action == "":
-				play_action("Hit_Knockback", 0.5, 0.1)
-			if st_t > 1.8:
+			play_clip("Dizzy", 0.15)
+			if st_t > (2.6 if _broken else 1.8):
+				_broken = false
 				stop_action()
 				_set_state("chase")
 		"blink":
@@ -467,6 +527,9 @@ func tick(dt: float) -> void:
 
 func _finish(dt: float, before: Vector3) -> void:
 	if state != "leap":
+		if _slide.length() > 0.2:
+			position += _slide * dt
+			_slide *= exp(-9.0 * dt)
 		_stand_on_world(dt, before)
 	_growl_t -= dt
 	if _growl_t <= 0.0 and state == "chase":
@@ -526,7 +589,7 @@ func _windup() -> float:
 			return 1.15 if move_name == "slam" else 0.7
 		"spy":
 			return 0.6
-	return 0.5
+	return 0.62 # long enough to see it coming and roll
 
 
 func _choose_attack(dist: float) -> void:
@@ -614,7 +677,119 @@ func _set_state(s: String) -> void:
 	st_t = 0.0
 
 
-func take_hit(amount: float, from: Vector3, power := 1.0) -> void:
+var _broken := false
+var quiet := false ## died without a sound
+
+
+func tall() -> float:
+	return 3.7 if kind == "brute" else 1.85
+
+
+## How near he must come to be noticed. They seldom look up, and hardly ever
+## see someone who hangs still in the leaves.
+func _sees(above: float) -> float:
+	if above <= 2.2:
+		return SEE
+	return 1.0 if level.hero.mover.state == "hang" or level.hero.mover.floor_kind in ["limb", "perch"] and level.hero.mover.grounded() else SEE_ABOVE
+
+
+func _walk_beat(dt: float) -> void:
+	var to: Vector3 = beat[_beat_i] - position
+	to.y = 0
+	if to.length() < 0.4:
+		play_clip("idle", 0.3)
+		if st_t > 3.0:
+			_beat_i = 1 - _beat_i
+			st_t = 0.0
+		return
+	st_t = 0.0
+	turn_towards(to, dt, 4.0)
+	position += to.normalized() * 1.35 * dt
+	play_clip("walk", 0.3, 0.95)
+
+
+## Keeps a falling clip at the moment where he lies on the ground.
+func _hold_clip(clip: String, at: float) -> void:
+	if action == clip and anim.current_animation_position >= at:
+		anim.speed_scale = 0.001
+		action_left = 1.0
+
+
+## Carried through the air by a blow, stopped by rock and trunks.
+func _fly(dt: float) -> void:
+	fly.y -= 24.0 * dt
+	var w: SliceWorld = level.world
+	var flat := Vector3(fly.x, 0, fly.z) * dt
+	var to: Vector3 = w.walk(position, position + flat, radius, group == "boss").p
+	if flat.length() > 0.001 and Vector2(to.x - position.x, to.z - position.z).length() < flat.length() * 0.3:
+		fly.x *= -0.3
+		fly.z *= -0.3
+	var y := position.y + fly.y * dt
+	var floor_y: float = w.floor_at(Vector3(to.x, position.y, to.z), 0.6, false).y
+	if y <= floor_y and fly.y < 0.0:
+		y = floor_y
+		fly = Vector3.ZERO
+		SliceFx.burst(level, Vector3(to.x, y + 0.1, to.z), "dust", Vector3.UP, 0.8)
+	position = Vector3(to.x, y, to.z)
+	if state == "launched":
+		# turns on his back as he goes up, and stays there
+		if anim.current_animation == "Hit_Knockback" and anim.current_animation_position > 0.5 and fly.y > -9.0:
+			anim.speed_scale = 0.05
+		else:
+			anim.speed_scale = 1.0
+		action_left = 1.0
+
+
+func held_still() -> void:
+	_drop_spear()
+	_set_state("held")
+	stop_action()
+
+
+func _drop_spear() -> void:
+	if is_instance_valid(spear):
+		spear.queue_free()
+		level.lay_spear(position)
+	spear = null
+
+
+## What a blow does besides hurting: throws, fells, pins or stuns him.
+func _react(effect: String, push: Vector3, power: float) -> void:
+	var away := push.normalized() if push.length() > 0.01 else -forward()
+	if kind == "brute":
+		return
+	_leave_ground_marks()
+	facing = atan2(-away.x, -away.z)
+	if effect in ["launch", "down"] and mercy <= 0.0:
+		mercy = 1.0
+		_set_state("launched")
+		fly = away * (1.2 if effect == "launch" else 2.6 + power * 1.3) + Vector3.UP * (9.5 if effect == "launch" else 4.2)
+		play_action("Hit_Knockback", 1.3, 0.05)
+		action_left = 9.0
+	elif state == "launched":
+		# struck again in the air: up he goes once more
+		fly = away * 1.0 + Vector3.UP * 5.5
+	elif effect == "pin":
+		_set_state("pinned")
+		stop_action()
+	elif hp < max_hp * 0.3 and not _was_stunned and state != "down":
+		_was_stunned = true
+		_set_state("stunned")
+		stop_action()
+		SliceFx.burst(level, global_position + Vector3(0, 2.0, 0), "gold", Vector3.UP, 0.4)
+	elif state in ["windup", "chase", "recover", "leap", "strike"] and power >= 1.0:
+		_set_state("recover")
+		play_action("Hit_Head" if randf() < 0.5 else "Hit_Chest", 1.5, 0.04)
+
+
+func _leave_ground_marks() -> void:
+	if telegraph and kind != "brute":
+		telegraph.queue_free()
+		telegraph = null
+
+
+## effect: "", launch, down, pin. wear: how much it costs Vikata's balance.
+func take_hit(amount: float, from: Vector3, power := 1.0, effect := "", wear := 5.0) -> void:
 	if dead or state == "dormant" or state == "emerge":
 		return
 	if state in ["guard", "return"]:
@@ -622,6 +797,8 @@ func take_hit(amount: float, from: Vector3, power := 1.0) -> void:
 		rouse()
 	if state == "exposed":
 		amount *= 1.7
+	elif state in ["pinned", "launched", "down"]:
+		amount *= 1.25
 	hp -= amount
 	hits_taken += 1
 	last_hit = Time.get_ticks_msec() / 1000.0
@@ -629,16 +806,26 @@ func take_hit(amount: float, from: Vector3, power := 1.0) -> void:
 	var push := global_position - from
 	push.y = 0
 	var kb := 0.55 * power if kind != "brute" else 0.08 * power
-	if push.length() > 0.01:
-		nudge(push.normalized() * kb)
-	# light hits interrupt grunts mid-windup (stagger)
-	if kind != "brute" and state in ["windup", "chase", "recover", "leap"] and power >= 1.0 and hp > 0.0:
-		_set_state("recover")
-		play_action("Hit_Head" if randf() < 0.5 else "Hit_Chest", 1.5, 0.04)
-	if kind == "spy" and hits_taken % 2 == 0 and hp > 0.0:
+	if push.length() > 0.01 and state != "launched":
+		_slide = push.normalized() * minf(kb, 1.6) * 9.0
+	if hp > 0.0:
+		_react(effect, push, power)
+	if kind == "spy" and hits_taken % 3 == 0 and hp > 0.0 and state in ["chase", "recover", "windup"]:
 		blink()
 	if kind == "brute":
 		_check_phases()
+		poise += wear
+		if poise >= 100.0 and state != "exposed" and hp > 0.0:
+			poise = 0.0
+			_broken = true
+			if telegraph:
+				telegraph.queue_free()
+				telegraph = null
+			stop_action()
+			_set_state("exposed")
+			cd = 1.5
+			level.audio.play_at("roar", global_position, -4.0, 1.2)
+			level.hud.toast("Vikata loses his footing! Strike now")
 	if hp <= 0.0:
 		die(push)
 
@@ -658,12 +845,39 @@ func _check_phases() -> void:
 		level.boss_summon(self)
 
 
-func die(push: Vector3) -> void:
+func die(push: Vector3, how := "") -> void:
+	var was_up := state == "launched" or state == "down"
 	dead = true
+	seized = false
+	_drop_spear()
 	_set_state("dead")
 	if telegraph:
 		telegraph.queue_free()
-	play_action("Death01", 1.3 if kind != "brute" else 0.8, 0.05)
+	var away := push.normalized() if push.length() > 0.01 else Vector3.ZERO
+	anim.speed_scale = 1.0
+	if kind == "brute":
+		play_action("Death_A", 1.5, 0.1)
+		anim.seek(1.6, true)
+	elif how == "limp":
+		play_action("Death_A", 2.6, 0.1)
+		anim.seek(1.7, true)
+		fly = Vector3(0, -0.5, 0)
+	elif was_up:
+		if action != "Hit_Knockback":
+			play_action("Hit_Knockback", 1.2, 0.05)
+		if fly == Vector3.ZERO and position.y > level.world.floor_at(position, 0.3, false).y + 0.2:
+			fly = Vector3.DOWN
+	elif how == "hurl":
+		facing = atan2(-away.x, -away.z)
+		play_action("Hit_Knockback", 1.1, 0.04)
+		fly = away * 9.0 + Vector3.UP * 6.0
+	else:
+		if away != Vector3.ZERO:
+			facing = atan2(-away.x, -away.z)
+		play_action(["Death01", "Death_B", "Death_C"][randi() % 3], 1.5, 0.05)
+		fly = away * 3.0 + Vector3.UP * 2.0
+	action_left = 9.0
+	quiet = how == "limp"
 	if eye_light:
 		eye_light.queue_free()
 		eye_light = null
