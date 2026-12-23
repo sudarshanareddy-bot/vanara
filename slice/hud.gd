@@ -25,6 +25,7 @@ var boss_name := ""
 var boss_fill := -1.0
 var boss_ghost := 1.0
 var boss_enraged := false
+var boss_marks: Array = [0.7, 0.35] ## where a new stage of his begins
 var hurt_t := 0.0
 var heart_t := 0.0
 var show_buttons := true ## the buttons beside petals and weapon
@@ -508,7 +509,7 @@ func _draw_boss(s: Vector2) -> void:
 		front.draw_style_box(SliceUi.box(Color(1.0, 0.86, 0.7), 7), Rect2(r.position, Vector2(BW * boss_ghost, 14)))
 	if boss_fill > 0.01:
 		front.draw_style_box(SliceUi.box(Color("ff4a1c") if boss_enraged else SliceUi.EVIL, 7), Rect2(r.position, Vector2(BW * boss_fill, 14)))
-	for i in [0.7, 0.35]:
+	for i in boss_marks:
 		var c := Vector2(x + BW * i, 71)
 		front.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -11), c + Vector2(6, 0), c + Vector2(0, 11), c + Vector2(-6, 0)]), SliceUi.LEAF)
 

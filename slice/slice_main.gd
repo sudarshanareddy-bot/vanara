@@ -81,6 +81,9 @@ func _ready() -> void:
 	if "--slice-ui" in args:
 		add_child(load("res://slice/tests/ui_shots.gd").new())
 		return
+	if "--slice-boss" in args:
+		add_child(load("res://slice/tests/boss_shots.gd").new())
+		return
 	if "--slice-fight" in args:
 		add_child(load("res://slice/tests/fight_shots.gd").new())
 		return

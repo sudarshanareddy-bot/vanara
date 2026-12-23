@@ -8,6 +8,7 @@ uniform vec3 cloth_tint : source_color = vec3(1.0);
 uniform float glow_power = 5.0;
 uniform float lift = 1.0;
 uniform float burn = 0.0;
+uniform float smoke = 0.0; // 1: a charcoal drawing of himself (Vikata)
 varying float kind;
 
 void vertex() {
@@ -64,6 +65,27 @@ void fragment() {
 	}
 	float edge = pow(1.0 - clamp(abs(dot(NORMAL, VIEW)), 0.0, 1.0), 3.5);
 	EMISSION = glow + c * edge * 0.25;
+	SPECULAR = 0.5;
+	if (smoke > 0.0) {
+		// charcoal on paper, rubbed with a thumb: dark mass, strokes that follow
+		// the light, grey smudges, and an outline that drifts away
+		vec2 sp = FRAGCOORD.xy * 0.004;
+		vec3 up = (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz;
+		float tone = clamp(dot(NORMAL, normalize(up + vec3(-0.5, 0.0, 0.6))) * 0.5 + 0.5, 0.0, 1.0);
+		float s1 = texture(noise_tex, vec2(sp.x + sp.y, (sp.x - sp.y) * 0.12) * 5.0).r;
+		float s2 = texture(noise_tex, UV2 * 2.0 + vec2(0.0, -TIME * 0.12)).r;
+		float chalk = smoothstep(0.62 - tone * 0.35, 0.8 - tone * 0.35, s1) * tone;
+		float rim2 = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
+		if (smoke * (rim2 * 0.95 + s2 * 0.55) > 0.98) {
+			discard;
+		}
+		vec3 coal = mix(vec3(0.012), vec3(0.34, 0.335, 0.33), chalk * 0.75) + vec3(0.05) * s2;
+		c = mix(c, vec3(0.01), smoke);
+		EMISSION = mix(EMISSION, coal * 0.8 + glow, smoke);
+		SPECULAR *= 1.0 - smoke;
+		metal *= 1.0 - smoke;
+		rough = mix(rough, 1.0, smoke);
+	}
 	if (burn > 0.0) {
 		float eaten = burn * 1.35 - texture(noise_tex, UV2 * 5.0).r;
 		if (eaten > 0.18) {
@@ -75,5 +97,4 @@ void fragment() {
 	ALBEDO = c;
 	METALLIC = metal;
 	ROUGHNESS = rough;
-	SPECULAR = 0.5;
 }
