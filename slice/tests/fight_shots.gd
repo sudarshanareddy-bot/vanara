@@ -22,6 +22,10 @@ func _ready() -> void:
 		main.level.cam.far = 24.0
 		(main.level.get_node("Sun") as DirectionalLight3D).directional_shadow_max_distance = 16.0
 		get_viewport().scaling_3d_scale = 1.0
+	if "clip" in OS.get_cmdline_user_args(): # to show to people
+		var main := get_parent()
+		main.level.apply_quality(1)
+		main.level.cam.far = 70.0
 	super()
 
 

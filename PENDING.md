@@ -67,3 +67,5 @@ A plain list of everything not done yet in Vanara. Ticked items are done.
 - New clips: add names to `CLIPS` in `tools/build_moves.gd`; look at them first with `slice/tests/clip_sheet.tscn`.
 - Build: export, then `tools/pack_build.sh <version> <folder>`.
 - [ ] New sounds for the new blows (sound is held off for now).
+- v0.10.1: the camera drops under the crown while he hangs (`_duck` in `slice/level.gd`), grunts wait in a ring around him, a blow does 55 % to those beside its target, stars round a dazed head. Film with `quick` to see what the player sees, `clip` for footage to show.
+- [ ] Take in the tree climbing fix (branch `claude/project-thread-jq7wxw`), then film one takedown again.
