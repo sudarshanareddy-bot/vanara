@@ -52,6 +52,11 @@ A plain list of everything not done yet in Vanara. Ticked items are done.
 - Done: Angada is Reddy's Meshy model, rigged by `tools/rig_angada.py` (slow: about 5 minutes), with fur, tail and cloth in `slice/angada_look.gd` and the two `slice/angada_*.gdshader` files. Closer, lower camera.
 - An artist will remake him later. Known limits of the stand-in: one fused mesh (the dhoti stretches at full stride), no back armour.
 
+## v0.9.1 (23 Dec, trunks that hold)
+- [x] Banyan, old banyan, peepal and mango: the wood is cast anew as one closed
+      skin (simplifying had torn it into shards), limbs run through its heart,
+      and hanging roots and side branches fold aside in front of Angada.
+
 ## v0.9.0 (23 Dec, the lush jungle of Kishkindha)
 - Done: living grass (`slice/meadow.gd`), 24 models chosen by Reddy: trees by region (`_tree_for` in `slice/level.gd`), temple pieces (`PLACES` in `slice/buildings.gd`), animals (`WILDLIFE` in `slice/level.gd`, movement in `slice/animal.gdshader`).
 - To add a model: put it in its own folder as `src.glb`, add a line to `SPECS` in `tools/prepare_plants.py`, `prepare_props.py` or `prepare_animals.py`, and run it.

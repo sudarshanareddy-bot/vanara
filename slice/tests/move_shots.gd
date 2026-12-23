@@ -20,6 +20,7 @@ var _was_v := Vector3.ZERO
 var _was_n := -9
 var _was_state := ""
 var _jerks := 0
+var _times: Array[float] = []
 var _parts := {} ## deepest per state and bone
 
 
@@ -50,6 +51,10 @@ func _ready() -> void:
 	lv = main.level
 	h = lv.hero
 	lv.using_pad = true
+	if "alone" in OS.get_cmdline_user_args(): # nothing drawn but this kind of tree
+		for m in lv.get_children():
+			if m is MultiMeshInstance3D and str(m.get_meta("plant", "")) != folder.trim_prefix(scene + "_"):
+				m.visible = false
 	if probe:
 		_ready_probe()
 	await call("_" + scene)
@@ -59,6 +64,9 @@ func _ready() -> void:
 	deep.sort_custom(func(a, b): return _parts[a] > _parts[b])
 	for k in deep.slice(0, 40):
 		print("probe   ", k, " %.2f" % _parts[k])
+	if _times:
+		_times.sort()
+		print("frame: middle %.1f ms, slowest tenth %.1f ms" % [_times[_times.size() / 2], _times[_times.size() * 9 / 10]])
 	print("moves done: ", scene, " ", n, " frames, hp ", h.hp)
 	get_tree().quit()
 
@@ -219,7 +227,9 @@ func _frame(d: Vector3) -> void:
 		if n % 48 == 0:
 			print("frame %d: %d k triangles, %d draws" % [n, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1000, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
 		get_viewport().get_texture().get_image().save_jpg("res://shots/moves/%s/%04d.jpg" % [folder, n], 0.92)
-	if probe:
+	if "time" in OS.get_cmdline_user_args(): # with "probe": only how long a frame takes
+		_times.append(Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0)
+	elif probe:
 		_probe()
 	if Input.is_action_pressed("s_jump") and h.mover.vel.y < 4.0 and n % 2 == 0:
 		Input.action_release("s_jump")
@@ -370,7 +380,7 @@ func _one_tree(want: String, seen: Dictionary) -> void:
 		for q: SliceWorld.Limb in lv.world.limbs[k]:
 			if q.prev != null or seen.has(q) or q.tree.is_empty() or q.tree.kind != want:
 				continue
-			if lv.corruption_at(q.a.x, q.a.z) > 0.1 and want != "dead" or q.a.z > 80.0:
+			if not want.begins_with("k_") and (lv.corruption_at(q.a.x, q.a.z) > 0.1 and want != "dead" or q.a.z > 80.0):
 				continue
 			if l == null:
 				l = q

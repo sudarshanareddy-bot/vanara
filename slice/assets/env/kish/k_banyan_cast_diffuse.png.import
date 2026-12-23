@@ -2,20 +2,20 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://nyj30bwthav2"
-path.s3tc="res://.godot/imported/k_mango_Image_3.png-0c9a10a7658a6d77675ee305cdb22060.s3tc.ctex"
+uid="uid://cyey33pk4toay"
+path.s3tc="res://.godot/imported/k_banyan_cast_diffuse.png-5961af66b517a4bd394fe8d9f8a197f2.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
 generator_parameters={
-"md5": "58cfbfb1cf6d7791e4bae8b90bae457a"
+"md5": "dd34e0afe20e838bbd152921c31b3733"
 }
 
 [deps]
 
-source_file="res://slice/assets/env/kish/k_mango_Image_3.png"
-dest_files=["res://.godot/imported/k_mango_Image_3.png-0c9a10a7658a6d77675ee305cdb22060.s3tc.ctex"]
+source_file="res://slice/assets/env/kish/k_banyan_cast_diffuse.png"
+dest_files=["res://.godot/imported/k_banyan_cast_diffuse.png-5961af66b517a4bd394fe8d9f8a197f2.s3tc.ctex"]
 
 [params]
 
