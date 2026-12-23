@@ -1,0 +1,61 @@
+{
+	"about": "The hours of the day and the weathers any level may ask for (its file's \"sky\"). An hour says how the light is; a weather changes that light and adds rain, wind and wet. How they are used: slice/weather/weather.gd. Colours are red, green, blue. Night is blue and bright enough to fight in, never black.",
+	"times": {
+		"day": {
+			"name": "Day", "dome": 0.0, "top": [0.35, 0.55, 0.85], "sun": [1.0, 0.9, 0.74], "power": 2.1, "high": 50, "from": 145,
+			"sky": 0.9, "own": 0.0, "shade": [0.6, 0.7, 0.9], "back": 1.0,
+			"fog": [0.62, 0.74, 0.86], "fog_thick": 0.003, "mist": 0.006, "mist_col": [0.85, 0.9, 0.95],
+			"colour": 1.14, "contrast": 1.06, "sight": 1.0, "night": 0.0, "petals": 1.0, "pollen": 1.0, "fireflies": 0.0, "halo": 1.0
+		},
+		"morning": {
+			"name": "Early morning", "dome": 0.9, "top": [0.55, 0.68, 0.88], "sun": [1.0, 0.80, 0.58], "power": 1.75, "high": 30, "from": 205,
+			"sky": 0.85, "own": 0.35, "shade": [0.66, 0.74, 0.90], "back": 0.9,
+			"fog": [0.84, 0.80, 0.76], "fog_thick": 0.0045, "mist": 0.008, "mist_col": [0.98, 0.92, 0.84],
+			"colour": 1.12, "contrast": 1.04, "sight": 1.0, "night": 0.0, "petals": 0.7, "pollen": 1.0, "fireflies": 0.0, "halo": 1.0
+		},
+		"evening": {
+			"name": "Evening", "dome": 0.9, "top": [0.44, 0.5, 0.74], "sun": [1.0, 0.81, 0.57], "power": 2.15, "high": 30, "from": 128,
+			"sky": 0.95, "own": 0.45, "shade": [0.76, 0.72, 0.86], "back": 0.85,
+			"fog": [0.94, 0.78, 0.62], "fog_thick": 0.0035, "mist": 0.006, "mist_col": [1.0, 0.84, 0.66],
+			"colour": 1.16, "contrast": 1.06, "sight": 1.0, "night": 0.0, "petals": 1.0, "pollen": 1.0, "fireflies": 0.0, "halo": 1.0
+		},
+		"dusk": {
+			"name": "Dusk", "dome": 1.0, "top": [0.24, 0.25, 0.5], "sun": [1.0, 0.77, 0.64], "power": 1.5, "high": 26, "from": 118,
+			"sky": 1.35, "own": 0.75, "shade": [0.68, 0.72, 0.90], "back": 0.55,
+			"fog": [0.62, 0.58, 0.72], "fog_thick": 0.0045, "mist": 0.008, "mist_col": [0.84, 0.76, 0.92],
+			"colour": 1.08, "contrast": 1.06, "sight": 0.85, "night": 0.45, "petals": 0.5, "pollen": 0.0, "fireflies": 0.55, "halo": 1.5
+		},
+		"night": {
+			"name": "Night", "dome": 1.0, "top": [0.03, 0.06, 0.16], "sun": [0.66, 0.84, 1.0], "power": 1.45, "high": 56, "from": 215,
+			"sky": 1.4, "own": 0.92, "shade": [0.47, 0.62, 0.80], "back": 0.22,
+			"fog": [0.22, 0.36, 0.50], "fog_thick": 0.005, "mist": 0.006, "mist_col": [0.50, 0.62, 0.92],
+			"colour": 1.06, "contrast": 1.02, "sight": 0.62, "night": 1.0, "petals": 0.35, "pollen": 0.0, "fireflies": 1.0, "halo": 2.2,
+			"says": "Night. Keep out of the firelight, and they see you late"
+		}
+	},
+	"weathers": {
+		"clear": {
+			"name": "Clear", "sun": 1.0, "soft": 0.0, "sky": 1.0, "haze": 0.0, "mist": 0.0, "colour": 0.0,
+			"rain": 0.0, "wet": 0.0, "wind": 1.0, "low_mist": 0.0, "storm": 0.0, "sight": 1.0, "hear": 1.0, "petals": 1.0, "fireflies": 1.0
+		},
+		"clouds": {
+			"name": "Clouds", "sun": 0.55, "soft": 0.6, "sky": 1.12, "haze": 0.001, "mist": 0.001, "colour": 0.02,
+			"rain": 0.0, "wet": 0.0, "wind": 1.5, "low_mist": 0.0, "storm": 0.0, "sight": 1.0, "hear": 1.0, "petals": 1.0, "fireflies": 1.0
+		},
+		"mist": {
+			"name": "Mist", "sun": 0.75, "soft": 0.4, "sky": 1.05, "haze": 0.010, "mist": 0.009, "colour": 0.04,
+			"rain": 0.0, "wet": 0.35, "wind": 0.5, "low_mist": 1.0, "storm": 0.0, "sight": 0.62, "hear": 1.0, "petals": 0.3, "fireflies": 0.6,
+			"says": "Mist. Nobody sees far in it"
+		},
+		"rain": {
+			"name": "Rain", "sun": 0.55, "soft": 0.6, "sky": 1.3, "haze": 0.001, "mist": 0.0, "colour": 0.18,
+			"rain": 0.6, "wet": 1.0, "wind": 1.7, "low_mist": 0.12, "storm": 0.0, "sight": 0.85, "hear": 0.6, "petals": 0.0, "fireflies": 0.0,
+			"says": "Rain. It drowns the sound of your steps"
+		},
+		"monsoon": {
+			"name": "Monsoon storm", "sun": 0.42, "soft": 0.75, "sky": 1.22, "haze": 0.003, "mist": 0.002, "colour": 0.16,
+			"rain": 1.0, "wet": 1.0, "wind": 2.8, "low_mist": 0.2, "storm": 1.0, "sight": 0.75, "hear": 0.45, "petals": 0.0, "fireflies": 0.0,
+			"says": "The storm breaks. They hear little and see less"
+		}
+	}
+}

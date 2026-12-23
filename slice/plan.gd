@@ -17,7 +17,7 @@ const FIRST := {
 	"trees": [], "boughs": [], "hides": [], "rocks": [], "burning": [], "palms": [], "great": [],
 	"buildings": [], "ruins": [], "fallen": [], "stakes": [],
 	"lamps": [], "stones": [], "allies": [], "camps": [], "tasks": [], "boss": {}, "ending": {}, "animals": [], "story": "", "places": [],
-	"traps": [], "loose": [],
+	"traps": [], "loose": [], "sky": {"time": "day", "weather": "clear", "changes": []},
 }
 const GROVES := [{"trees": [["k_mango", 0.3], ["k_banyan", 0.2], ["k_peepal", 0.2], ["island_tree", 0.3]]}]
 const CAMP := {"id": "", "at": [0, 0], "burnt": 12.0, "guards": [], "yields": 2, "returns": [], "beaten": "Camp broken"}
@@ -116,6 +116,7 @@ static func filled(from: Dictionary, first: Dictionary) -> Dictionary:
 
 func take(from: Dictionary) -> void:
 	d = filled(from, FIRST)
+	d.sky = filled(d.sky, FIRST.sky)
 	id = d.id
 	title = d.name
 	middle = Vector2(d.land.middle[0], d.land.middle[1])

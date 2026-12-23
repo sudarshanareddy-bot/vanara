@@ -538,6 +538,7 @@ static func add_to(d: Dictionary, t: Thing, what: String) -> String:
 static func remove(d: Dictionary, t: Thing) -> bool:
 	if t.key == "boss":
 		d.boss = {}
+		d.sky.changes = d.sky.changes.filter(func(c): return c.get("after", "") != "boss" and c.get("at", "") != "boss")
 		return true
 	if t.list == null:
 		return false
@@ -548,6 +549,7 @@ static func remove(d: Dictionary, t: Thing) -> bool:
 				for s in d.tasks:
 					if s.after == t.item.id:
 						s.after = t.item.get("after", "")
+				d.sky.changes = d.sky.changes.filter(func(c): return c.get("after", "") != t.item.id and c.get("at", "") != t.item.id)
 			if "/beat/" in t.key and t.list.size() == 1:
 				for x in things(d):
 					if x.key == t.owner:

@@ -1090,6 +1090,7 @@ func _notices(dist: float, above: float, hunting: bool) -> float:
 		far *= 0.65 # waist deep in leaves
 	if hunting:
 		far *= 1.25
+	far *= level.weather.seen # rain, mist, darkness
 	var feel: float = k.feel * (0.3 if h.crouching else 1.0)
 	var near := dist < feel and absf(above) < 2.2
 	if not near:

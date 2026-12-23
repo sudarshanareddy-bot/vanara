@@ -35,7 +35,7 @@ void vertex() {
 	vec3 v = vec3(sign(VERTEX.x) * cos(a) * abs(VERTEX.x), sin(a) * abs(VERTEX.x), VERTEX.z);
 	vec2 f = normalize(far.xz + vec2(0.0001));
 	v = vec3(v.x * f.y + v.z * f.x, v.y, -v.x * f.x + v.z * f.y);
-	v *= 1.0 - smoothstep(0.1, 0.4, blight(home.xz));
+	v *= 1.0 - max(smoothstep(0.1, 0.4, blight(home.xz)), max(smoothstep(0.05, 0.3, weather.x), smoothstep(0.2, 0.5, weather.w))); // nor in rain, nor at night
 	VERTEX = (inverse(MODEL_MATRIX) * vec4(at + v, 1.0)).xyz;
 	NORMAL = vec3(0.0, 1.0, 0.0);
 }

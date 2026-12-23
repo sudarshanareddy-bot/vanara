@@ -64,6 +64,7 @@ func _all() -> void:
 		_task(m, seen)
 	for t in d.traps:
 		_trap(t)
+	_sky(d.sky, seen)
 	for l in d.loose:
 		if not SliceLoose.book.has(l[0]):
 			_tell(true, "Something to throw is a \"%s\", and there is no such thing" % l[0], [l[1], l[2]])
@@ -90,6 +91,19 @@ func _all() -> void:
 		_reach("The boss", plan.boss.at)
 	if d.lamps.is_empty() and lv.missions.size() + d.camps.size() > 2:
 		_tell(false, "There is no lamp shrine. After a fall he goes back to the start or the last step")
+
+
+func _sky(s: Dictionary, seen: Dictionary) -> void:
+	SliceWeather.read()
+	for c in [s] + s.changes:
+		for pair in [["time", "times", "hour"], ["weather", "weathers", "weather"]]:
+			var word: String = c.get(pair[0], "")
+			if word != "" and not SliceWeather.book[pair[1]].has(word):
+				_tell(true, "The sky asks for \"%s\", and there is no such %s" % [word, pair[2]])
+	for c in s.changes:
+		var id: String = c.get("after", "") if c.get("after", "") != "" else c.get("at", "")
+		if id == "" or id != "boss" and not seen.has(id):
+			_tell(true, "A change of the sky waits for \"%s\", and there is no such thing" % id)
 
 
 func _trap(t: Dictionary) -> void:

@@ -18,6 +18,7 @@ extends Node
 ##   --slice-tasks   film The Mango Groves being played (level=mango_groves)
 ##   --slice-story   save pictures of talks, films and leaves of lore
 ##   --slice-mood   film the land sickening near rakshasas, and healing
+##   --slice-sky   save pictures of every hour and weather
 ##   --slice-map   draw the level from above as a plan
 ##   --slice-print   write down where everything stands, to compare versions
 ##   --slice-stealth   film sneaking and the Eight Watchers
@@ -34,7 +35,7 @@ var hud: SliceHud
 var menu: SliceMenu
 var film: SliceFilm
 var paused := false
-var settings := {"master": 0.9, "music": 0.75, "effects": 0.9, "fullscreen": false, "shake": true, "quality": 1, "fps": false,
+var settings := {"master": 0.9, "music": 0.75, "effects": 0.9, "fullscreen": false, "shake": true, "flashes": true, "quality": 1, "fps": false,
 	"hints": true, "buttons": true, "text": 0, "hold_crouch": false}
 var films := false ## a check wants to see the films
 var _testing := false ## filmed or checked by a script: keeps nothing, never pauses by itself
@@ -103,6 +104,9 @@ func _ready() -> void:
 		return
 	if "--slice-mood" in args:
 		add_child(load("res://slice/tests/mood_shots.gd").new())
+		return
+	if "--slice-sky" in args:
+		add_child(load("res://slice/tests/sky_shots.gd").new())
 		return
 	if "--slice-moves" in args:
 		add_child(load("res://slice/tests/move_shots.gd").new())
@@ -383,6 +387,7 @@ func _apply_settings() -> void:
 		if i >= 0:
 			AudioServer.set_bus_volume_db(i, linear_to_db(maxf(settings[pair[1]], 0.0001)))
 	SliceCoach.enabled = settings.hints
+	SliceWeather.flashes = settings.flashes
 	SliceHero.hold_crouch = settings.hold_crouch
 	get_window().content_scale_factor = [1.0, 1.15, 1.3][int(settings.text)]
 	if level:

@@ -8,6 +8,7 @@ var _seed := 0.0
 
 
 func _ready() -> void:
+	add_to_group("firelight") # whoever stands in it is seen at night
 	_seed = randf() * 100.0
 	light_energy = base_energy
 

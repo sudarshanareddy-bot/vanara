@@ -6,6 +6,9 @@ global uniform vec4 blight_1;
 global uniform vec4 blight_2;
 global uniform vec4 blight_3;
 global uniform vec4 blight_4;
+// What the sky does (weather/weather.gd): rain falling 0..1, how wet everything
+// is 0..1, wind (1 = a mild day), night 0..1.
+global uniform vec4 weather;
 
 float blight_one(vec2 p, vec4 b) {
 	if (b.z <= 0.1) return 0.0;
@@ -36,4 +39,10 @@ float wave(vec2 p) {
 vec3 drained(vec3 c, float s, vec3 ash) {
 	float l = dot(c, vec3(0.3, 0.59, 0.11));
 	return mix(c, ash * (l * 1.15 + 0.012), s);
+}
+
+// Wet things are darker and fuller in colour.
+vec3 soaked(vec3 c, float much) {
+	float l = dot(c, vec3(0.3, 0.59, 0.11));
+	return max(mix(vec3(l), c, 1.0 + 0.22 * much), vec3(0.0)) * (1.0 - 0.34 * much);
 }

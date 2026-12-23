@@ -26,6 +26,9 @@ var _wait: Control
 var _side_box: PanelContainer
 
 
+var _page_shown := "-"
+
+
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	mouse_filter = MOUSE_FILTER_IGNORE
@@ -208,9 +211,11 @@ func show_thing() -> void:
 	for c in _side.get_children():
 		_side.remove_child(c)
 		c.queue_free()
-	_scroll.scroll_vertical = 0
 	_place = null
 	var t := ed.chosen
+	var page := t.key if t else "" # stay where one was reading
+	_scroll.set_deferred("scroll_vertical", _scroll.scroll_vertical if page == _page_shown else 0)
+	_page_shown = page
 	if t == null:
 		return _level_page()
 	_head(t.says)
@@ -277,6 +282,7 @@ func _level_page() -> void:
 		d.seed = randi() % 9000 + 1
 		ed.done("")
 		say("The wild plants stand differently now. Look at them with \"Whole jungle\"")))
+	_sky_part(d)
 	_head("Its wild trees")
 	if d.groves.size() > 1:
 		_small("This level has %d belts of jungle, one after the other along the way." % d.groves.size())
@@ -292,6 +298,85 @@ func _level_page() -> void:
 			d.groves[0].trees = mix.keys().filter(func(k): return mix[k] > 0.0).map(func(k): return [k, mix[k]])
 			if d.groves[0].trees.is_empty():
 				d.groves[0].trees = [["k_mango", 1.0]]}, true)
+
+
+## The hour, the weather, and when they change. The editor itself works by
+## daylight; a button shows the land as the player will see it.
+func _sky_part(d: Dictionary) -> void:
+	_head("The sky")
+	var hours := _of_book("times")
+	var kinds := _of_book("weathers")
+	_prop(SliceThings.pick("Hour at the beginning", d.sky, "time", hours), false)
+	_prop(SliceThings.pick("Weather at the beginning", d.sky, "weather", kinds), false)
+	_look_button(d.sky.time, d.sky.weather)
+	var same := [["", "As before"]]
+	var time: String = d.sky.time
+	var weather: String = d.sky.weather
+	for c: Dictionary in d.sky.changes:
+		var wait := {"when": "at:" + c.at if c.get("at", "") != "" else "after:" + c.get("after", "")}
+		var p := SliceThings.pick("It changes", wait, "when", _moments(d))
+		p.then = func():
+			c.erase("at")
+			c.erase("after")
+			c[wait.when.get_slice(":", 0)] = wait.when.get_slice(":", 1)
+		_prop(p, false)
+		for one in [["time", "Hour", hours], ["weather", "Weather", kinds]]:
+			var key: String = one[0] # a line that says nothing of the hour leaves it alone
+			var says := {key: c.get(key, "")}
+			var q := SliceThings.pick(one[1], says, key, same + one[2])
+			q.then = func():
+				if says[key] == "":
+					c.erase(key)
+				else:
+					c[key] = says[key]
+			_prop(q, false)
+		time = c.get("time", time)
+		weather = c.get("weather", weather)
+		_look_button(time, weather)
+		_side.add_child(_button("Take this change away", func():
+			for k in d.sky.changes.size():
+				if is_same(d.sky.changes[k], c):
+					d.sky.changes.remove_at(k)
+					break
+			ed.done("", false)))
+	var moments := _moments(d)
+	if moments.is_empty():
+		_small("With a camp or a story step in the level, the sky can change along the way.")
+	else:
+		_side.add_child(_button("The sky changes", func():
+			var w: String = moments[0][0]
+			d.sky.changes.append({w.get_slice(":", 0): w.get_slice(":", 1), "weather": "rain"})
+			ed.done("", false)))
+
+
+func _of_book(part: String) -> Array:
+	var b: Dictionary = SliceWeather.read()[part]
+	return b.keys().map(func(k): return [k, b[k].name])
+
+
+## Everything a change of the sky can wait for.
+func _moments(d: Dictionary) -> Array:
+	var out := []
+	for k in d.camps.size():
+		out.append(["after:" + d.camps[k].id, "Camp %d is beaten" % (k + 1)])
+	for s in d.tasks:
+		if s is Dictionary:
+			out.append(["at:" + s.id, "\"%s\" begins" % SliceThings.step_name(s)])
+			out.append(["after:" + s.id, "\"%s\" is done" % SliceThings.step_name(s)])
+	if not d.boss.is_empty():
+		out.append(["at:boss", "The boss wakes"])
+		out.append(["after:boss", "The boss is dead"])
+	return out
+
+
+func _look_button(time: String, weather: String) -> void:
+	var now := ed.lv.weather
+	var on := now.time != time or now.weather != weather
+	if not on and time == "day" and weather == "clear":
+		return
+	_side.add_child(_button("See it" if on else "Back to daylight", func():
+		ed.lv.weather.show_now(time if on else "day", weather if on else "clear")
+		show_thing()))
 
 
 func _prop(p: Dictionary, builds := true) -> void:

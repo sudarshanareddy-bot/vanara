@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled;
+#include "res://slice/mood.gdshaderinc"
 // Old temple stone, painted on from three sides, mossy on top. Always
 // solid: the camera rises to look over it.
 uniform sampler2D wall : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -26,8 +27,8 @@ void fragment() {
 	float m = texture(patches, wp.xz * 0.05 + wp.y * 0.03).r;
 	float green = smoothstep(0.35, 0.75, m + max(n.y, 0.0) * 0.35);
 	c = mix(c, texture(moss, uv * 1.3).rgb * vec3(0.85, 1.05, 0.6), green * 0.75);
-	ALBEDO = c;
+	ALBEDO = soaked(c, weather.y);
 	NORMAL_MAP = texture(wall_n, uv).rgb;
 	NORMAL_MAP_DEPTH = 0.8;
-	ROUGHNESS = 0.92;
+	ROUGHNESS = mix(0.92, 0.38, weather.y * max(n.y, 0.35));
 }

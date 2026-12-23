@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled;
+#include "res://slice/mood.gdshaderinc"
 // Carved temple stone with its own painted texture, darkened by rain and mossy
 // where water sits. Always solid, like the ruins.
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -30,8 +31,8 @@ void fragment() {
 	float green = age * smoothstep(0.42, 0.72, m * 0.75 + fine * 0.35 + max(n.y, 0.0) * 0.28 - 0.08);
 	vec2 uv = abs(n.y) > 0.6 ? wp.xz : (abs(n.x) > abs(n.z) ? wp.zy : wp.xy);
 	c = mix(c, texture(moss, uv * 0.5).rgb * vec3(0.34, 0.56, 0.2), green * 0.75);
-	ALBEDO = c;
+	ALBEDO = soaked(c, weather.y);
 	NORMAL_MAP = texture(normal_tex, UV).rgb;
-	ROUGHNESS = 0.93;
+	ROUGHNESS = mix(0.93, 0.38, weather.y * max(n.y, 0.35));
 	SPECULAR = 0.3;
 }

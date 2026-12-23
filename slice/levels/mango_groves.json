@@ -64,6 +64,13 @@
 		{"id": "orchard", "name": "The Orchard Gate", "at": [3, 13], "wake": [1, 13.2]},
 		{"id": "bend", "name": "The Bend in the Road", "at": [13.2, 52.5], "wake": [11, 51]}
 	],
+	"sky": {
+		"time": "evening", "weather": "clear",
+		"changes": [
+			{"after": "thief", "time": "dusk"},
+			{"after": "keeper", "time": "night"}
+		]
+	},
 	"camps": [],
 	"tasks": [
 		{"type": "marks", "id": "baskets", "title": "The First Mangoes", "kicker": "THE HARVEST", "intro": "Dadhimukha's pickers dropped their baskets and ran. Bring in the fruit.", "goal": "Gather the mango baskets", "area": [0, 27, 14], "entry": [0, 15], "what": "mango", "clear": [[0, 27, 11.5]], "marks": [[-5, 24], [5.5, 29], [-1, 35], [-8, 40], [12.5, 25.5]], "main": true, "done": {"title": "The harvest is saved", "lore": "But somebody has made off with the lamp oil. There, between the trees!"}},

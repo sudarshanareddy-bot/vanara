@@ -460,7 +460,9 @@ func tick(dt: float) -> void:
 				position = Vector3(lerpf(position.x, home.x, clampf(dt * 1.5, 0, 1)), down, lerpf(position.z, home.z, clampf(dt * 1.5, 0, 1)))
 			else:
 				model.scale.x = move_toward(model.scale.x, KINDS.peacock.scale, dt * 0.7)
-			if _hero_dist(position) < 9.0:
+			if level.weather.now.rain > 0.3 and state == "show" and position.y < home.y + 0.1:
+				facing += (0.9 + sin(_t * 1.7)) * dt # peacocks dance when it rains
+			elif _hero_dist(position) < 9.0:
 				_turn(level.hero.global_position - position, dt, 0.8)
 			rotation.y = facing
 		_:

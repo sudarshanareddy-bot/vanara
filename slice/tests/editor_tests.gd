@@ -25,6 +25,7 @@ func run(from: Node, _lv: SliceLevel) -> void:
 	await _mouse_work()
 	await _every_tool()
 	await _keys()
+	await _sky()
 	await _saving()
 	_copies()
 	SliceDesk.close()
@@ -236,3 +237,26 @@ func _copies() -> void:
 	t._check(SliceDesk.id == "" and SliceDesk.now().tasks[0] is Dictionary, "a level of the game is opened as a copy, its missions written out")
 	SliceDesk.save()
 	t._check(SliceDesk.id == "my_burned_grove" and SlicePlan.open("prologue").title == "The Burned Grove", "saved beside it (%s), the game's own untouched" % SliceDesk.id)
+
+
+func _on_page(says: String) -> void:
+	for b in ed.panel._side.find_children("*", "Button", true, false):
+		if b.text == says:
+			b.pressed.emit()
+			return
+	t._check(false, "there is a button \"%s\"" % says)
+
+
+## The hour and the weather, on the page of the level itself.
+func _sky() -> void:
+	ed.choose(null)
+	var had: int = ed.d.sky.changes.size()
+	_on_page("The sky changes")
+	t._check(ed.d.sky.changes.size() == had + 1 and ed.d.sky.changes.back().weather == "rain", "the sky can change along the way")
+	_on_page("See it")
+	t._check(ed.lv.weather.weather == "rain", "and be seen in the editor")
+	_on_page("Back to daylight")
+	t._check(ed.lv.weather.weather == "clear", "and daylight comes back")
+	_on_page("Take this change away")
+	t._check(ed.d.sky.changes.size() == had, "and the change can be taken away")
+	await t._frames(1)

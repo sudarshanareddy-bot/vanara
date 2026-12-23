@@ -49,6 +49,9 @@ Your levels are in `%APPDATA%\Godot\app_userdata\Vanara\levels\` (History, then
 "Open the folder"). To put one into the game itself, send Claude the file and
 say which chapter it belongs to.
 
+**The sky**: click on empty land, then on the right "The sky": hour, weather, and
+when they change. "See it" shows the land in that light.
+
 What the editor cannot do yet: people who talk, films and leaves of lore (they
 are in the story file, part 3), a mission's drum and its reinforcements, and
 bosses other than Vikata.
@@ -114,6 +117,7 @@ Everything may be left out except `name`; what it is then stands in `FIRST` in
 | `tasks` | the steps, below; or the name of a file in `slice/missions` | list |
 | `boss` | | `{file, at, ring, lamp, goal, ...}`; `file` is in `slice/boss` |
 | `animals` | `up`: -1 in the air or in a tree | `{kind, at, up}` |
+| `sky` | the hour of the day and the weather, and when they change | below |
 | `story` | a file in `slice/stories` (the top of `slice/story.gd` explains it). A shout in `barks` waits until no enemy is near; `"now": true` lets it be heard in a chase or a fight | text |
 | `ending` | the last page | `{page, kicker, says}` |
 | `places` | where Chapters lets one begin | `{id, name, what, lamp or task}` |
@@ -121,6 +125,33 @@ Everything may be left out except `name`; what it is then stands in `FIRST` in
 A guard is `{"kind": "warrior", "at": [x,z]}`, with `"beat": [[x,z],[x,z]]` if he
 walks a round, or `"looks": [degrees]` if he stands and looks. Kinds: warrior,
 scout, archer, brute, sorcerer.
+
+### The sky (`sky`)
+
+```
+"sky": {"time": "day", "weather": "clear", "changes": [
+	{"at": "watchers", "weather": "rain"},
+	{"after": "a2", "time": "evening", "weather": "clear"}]}
+```
+
+Hours: day, morning, evening, dusk, night. Weathers: clear, clouds, mist, rain,
+monsoon (rain with wind and lightning). `at`: while that step is under way.
+`after`: once that step or camp is over. `boss` works for both. Every change that
+holds is laid over those before it, so the later line wins, and a line without
+`time` leaves the hour alone. Nothing has to be saved: the sky follows from what
+has been done. Each turn takes 16 seconds. No `sky`: a clear day, as before.
+
+What it does in play: in rain guards hear less, in mist they see less, at night
+they see less except where firelight falls on Angada. So give a night camp fires
+and dark ways round them. Numbers and colours: `slice/weather/skies.json`; a new
+hour or weather is one more entry there. A new shader that paints something
+outdoors should include `mood.gdshaderinc` and use `soaked(colour, weather.y)`.
+Look at a place under any sky: `-- --slice-sky skies=night/clear,day/rain at=x,z`.
+
+Seasons: the prologue is in spring, before Vali's fall, so its rain is a mango
+shower, the short thunder rain of the last weeks before the harvest. The monsoon
+proper comes after Vali's fall, when Rama waits out the rains on Prasravana hill
+(Valmiki, Kishkindha Kanda 27 and 28). A level set then may rain from first to last.
 
 ### Companions (`allies`)
 

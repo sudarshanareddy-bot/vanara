@@ -33,7 +33,7 @@ void vertex() {
 	// wind: long slow gusts over the meadow, a quick flutter at the tips
 	float gust = texture(mask, root.xz * 0.018 + vec2(TIME * 0.022, TIME * 0.013)).r - 0.35;
 	float flut = sin(TIME * 2.6 + root.x * 1.7 + root.z * 2.3 + UV.x * 6.0);
-	vec2 lean = vec2(0.8, 0.6) * (gust * 0.9 + flut * 0.05) * up * up * 0.5;
+	vec2 lean = vec2(0.8, 0.6) * (gust * 0.9 + flut * 0.05) * min(weather.z, 2.2) * up * up * 0.5;
 	// and it bends away from his legs
 	vec2 off = root.xz - hero_chest.xz;
 	float near = 1.0 - smoothstep(0.25, 1.0, length(off));
@@ -54,6 +54,7 @@ void vertex() {
 void fragment() {
 	NORMAL = FRONT_FACING ? NORMAL : -NORMAL;
 	vec3 c = drained(tone, sick * 0.68, vec3(1.0, 0.90, 0.66));
+	c = soaked(c, weather.y * 0.45);
 	ALBEDO = petal > 0.5 ? c : c * mix(0.52, 1.75, up * up);
 	BACKLIGHT = c * 0.45 * up;
 	EMISSION = vec3(0.30, 0.42, 0.06) * glad * up * 0.6;

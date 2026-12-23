@@ -139,7 +139,12 @@ THINGS TO TRY
     are, and pales round those who hunt you. Beat every one of them in a camp
     and stay a moment: grass and flowers run back over the burnt ground, the
     fires die and animals come home.
-  * NEW: wade into the lotus pond, to the lower right of the big shrine lamp.
+  * NEW, WEATHER AND NIGHT: rain comes over The Eight Watchers and drowns the
+    sound of your steps. In mist nobody sees far. At night they see you late,
+    unless you stand in firelight. A storm breaks when Vikata wakes. In The
+    Mango Groves evening turns to night while you play. Lightning can be
+    switched off: Settings, Lightning flashes.
+  * Wade into the lotus pond, to the lower right of the big shrine lamp.
     Climb on the elephant's back; it waits for you. Look for monkeys on the
     boughs and on the temple roofs.
 

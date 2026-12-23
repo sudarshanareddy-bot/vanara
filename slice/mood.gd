@@ -12,13 +12,12 @@ const REACH := 1.45 ## how far past the burnt ground a camp's shadow lies
 const HEAL_SPEED := 4.2 ## metres a second the green runs
 const HUNT_REACH := 11.0 ## the shadow that goes with rakshasas on the hunt
 
-const CALM := {
-	"sun": Color(1.0, 0.9, 0.74), "sun_power": 2.1, "sky": 0.9, "fog": Color(0.62, 0.74, 0.86), "fog_thick": 0.003,
-	"mist": 0.006, "mist_col": Color(0.85, 0.9, 0.95), "colour": 1.14, "contrast": 1.06,
-}
+## What dread does to the light, whatever the hour and the weather (SliceWeather
+## says what those are): colours and "power" and "sky" are multiplied, the rest is
+## added. It turns the land pale, never dark.
 const DREAD := {
-	"sun": Color(0.90, 0.88, 0.90), "sun_power": 1.45, "sky": 0.95, "fog": Color(0.60, 0.60, 0.66), "fog_thick": 0.0085,
-	"mist": 0.012, "mist_col": Color(0.74, 0.74, 0.80), "colour": 1.04, "contrast": 1.12,
+	"sun": Color(0.90, 0.978, 1.216), "power": 0.69, "sky": 1.056, "fog": Color(0.968, 0.811, 0.767), "fog_thick": 0.0055,
+	"mist": 0.006, "mist_col": Color(0.871, 0.822, 0.842), "colour": -0.10, "contrast": 0.06,
 }
 
 var lv: SliceLevel
@@ -29,6 +28,7 @@ var hunt := Vector4(0, 0, 0, -9.0)
 var petals: GPUParticles3D
 var motes: GPUParticles3D
 var mist: GPUParticles3D
+var _mist_mat: StandardMaterial3D
 var _fires: Array[Node3D] = []
 var _smoke: Array = [] ## [FogMaterial, site]
 var _sun: DirectionalLight3D
@@ -43,6 +43,7 @@ static func declare() -> void:
 	_known = true
 	for i in 5:
 		RenderingServer.global_shader_parameter_add("blight_%d" % i, RenderingServer.GLOBAL_VAR_TYPE_VEC4, Vector4(0, 0, 0, -9))
+	RenderingServer.global_shader_parameter_add("weather", RenderingServer.GLOBAL_VAR_TYPE_VEC4, Vector4(0, 0, 1, 0)) # weather/weather.gd
 
 
 func setup(level: SliceLevel) -> void:
@@ -169,11 +170,14 @@ func _tick_air(dt: float) -> void:
 	show_air(air, joy)
 	for p: GPUParticles3D in [petals, motes, mist]:
 		p.global_position = Vector3(h.x, h.y, h.z)
-	petals.amount_ratio = clampf(1.0 - air * 1.6, 0.0, 1.0)
-	motes.amount_ratio = petals.amount_ratio
-	mist.amount_ratio = clampf(air * 1.3 - 0.2, 0.0, 1.0)
+	var sky := lv.weather.now
+	var well := clampf(1.0 - air * 1.6, 0.0, 1.0)
+	petals.amount_ratio = well * sky.petals
+	motes.amount_ratio = well * sky.pollen
+	mist.amount_ratio = clampf(maxf(air * 1.3 - 0.2, sky.low_mist), 0.0, 1.0)
+	_mist_mat.albedo_color = Color(0.80, 0.80, 0.86, 0.17).lerp(Color(0.92, 0.94, 0.96, 0.27), sky.low_mist).lerp(Color(0.40, 0.50, 0.74, 0.17), sky.night)
 	petals.emitting = petals.amount_ratio > 0.03
-	motes.emitting = petals.emitting
+	motes.emitting = motes.amount_ratio > 0.03
 	mist.emitting = mist.amount_ratio > 0.03
 	for e: GPUParticles3D in lv.get_node("Embers").get_children():
 		e.amount_ratio = clampf(air * 1.2 - 0.1, 0.0, 1.0)
@@ -182,17 +186,24 @@ func _tick_air(dt: float) -> void:
 
 ## Light and haze between calm (0) and dread (1); `glad` lifts it for a while.
 func show_air(k: float, glad := 0.0) -> void:
-	var e := lv.env
+	light(lv.env, _sun, lv.weather.now, k, glad)
+
+
+## The light of this sky, under this much dread.
+static func light(e: Environment, sun: DirectionalLight3D, s: Dictionary, k: float, glad: float) -> void:
 	var lift := glad * glad * (1.0 - k)
-	_sun.light_color = CALM.sun.lerp(DREAD.sun, k)
-	_sun.light_energy = lerpf(CALM.sun_power, DREAD.sun_power, k) * (1.0 + lift * 0.28)
-	e.ambient_light_energy = lerpf(CALM.sky, DREAD.sky, k)
-	e.fog_light_color = CALM.fog.lerp(DREAD.fog, k)
-	e.fog_density = lerpf(CALM.fog_thick, DREAD.fog_thick, k)
-	e.volumetric_fog_density = lerpf(CALM.mist, DREAD.mist, k)
-	e.volumetric_fog_albedo = CALM.mist_col.lerp(DREAD.mist_col, k)
-	e.adjustment_saturation = lerpf(CALM.colour, DREAD.colour, k) + lift * 0.1
-	e.adjustment_contrast = lerpf(CALM.contrast, DREAD.contrast, k)
+	sun.light_color = s.sun * Color.WHITE.lerp(DREAD.sun, k)
+	sun.light_energy = s.power * lerpf(1.0, DREAD.power, k) * (1.0 + lift * 0.28)
+	e.ambient_light_energy = s.sky * lerpf(1.0, DREAD.sky, k)
+	e.ambient_light_color = s.shade
+	e.ambient_light_sky_contribution = 1.0 - s.own
+	e.background_energy_multiplier = s.back
+	e.fog_light_color = s.fog * Color.WHITE.lerp(DREAD.fog, k)
+	e.fog_density = s.fog_thick + DREAD.fog_thick * k
+	e.volumetric_fog_density = s.mist + DREAD.mist * k
+	e.volumetric_fog_albedo = s.mist_col * Color.WHITE.lerp(DREAD.mist_col, k)
+	e.adjustment_saturation = s.colour + DREAD.colour * k + lift * 0.1
+	e.adjustment_contrast = s.contrast + DREAD.contrast * k
 
 
 func _send() -> void:
@@ -280,6 +291,7 @@ func _make_air() -> void:
 	var mat := SliceFx.billboard_mat(SliceFx.smoke_tex(), false, Color(0.80, 0.80, 0.86, 0.17))
 	mat.proximity_fade_enabled = true
 	mat.proximity_fade_distance = 0.9
+	_mist_mat = mat
 	mist = SliceFx.particles([10, 18, 26][SliceLevel.quality], 11.0, 7.5, mat, mm)
 	mist.visibility_aabb = AABB(Vector3(-25, -4, -25), Vector3(50, 10, 50))
 	add_child(mist)

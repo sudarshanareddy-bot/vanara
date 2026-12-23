@@ -114,6 +114,7 @@ func _new_fan() -> Dictionary:
 
 func _draw_fan(d: SliceDemon, node: MeshInstance3D) -> void:
 	var k: Dictionary = SliceSenses.KINDS[d.kind]
+	var clear := lv.weather.seen # as far as he would see Angada where Angada is now
 	var w := lv.world
 	var eye := d.eye()
 	var pos := PackedVector3Array()
@@ -126,7 +127,7 @@ func _draw_fan(d: SliceDemon, node: MeshInstance3D) -> void:
 	for i in RAYS:
 		var a: float = d.facing + arc * (float(i) / (RAYS - 1) - 0.5)
 		var dir := Vector3(sin(a), 0, cos(a))
-		var far := w.sight_along(eye, dir, k.far, 1.2)
+		var far := w.sight_along(eye, dir, k.far * clear, 1.2)
 		for r in RINGS:
 			var q := float(r) / (RINGS - 1)
 			var p := d.position + dir * far * q
@@ -135,7 +136,7 @@ func _draw_fan(d: SliceDemon, node: MeshInstance3D) -> void:
 			pos.append(p)
 			uv.append(Vector2(q, float(i) / (RAYS - 1)))
 			uv2.append(Vector2(far, arc * far * q))
-			col.append(Color(minf(k.low / maxf(far, 0.1), 1.0), 0, 0))
+			col.append(Color(minf(k.low * clear / maxf(far, 0.1), 1.0), 0, 0))
 			if i > 0 and r > 0:
 				var b := i * RINGS + r
 				idx.append_array([b, b - 1, b - RINGS, b - 1, b - RINGS - 1, b - RINGS])

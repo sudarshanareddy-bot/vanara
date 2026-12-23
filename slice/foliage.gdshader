@@ -32,6 +32,13 @@ void vertex() {
 		over = max(over, smoothstep(0.35, 1.0, len - along) * (1.0 - smoothstep(1.15, 1.9, off)));
 		if (folds > 1.5) over = smoothstep(0.0, 0.25, over); // a length of branch is there or gone, never crumpled
 		VERTEX = mix(VERTEX, CUSTOM0.xyz, over);
+		// in more than a mild wind the crown stirs, each leaf in its own time
+		float stir = max(weather.z - 1.0, 0.0);
+		if (stir > 0.01 && folds < 1.5) {
+			float gust = 0.6 + 0.4 * sin(TIME * 0.9 + mid.x * 0.11 + mid.z * 0.07);
+			vec3 sway = vec3(sin(TIME * 2.1 + mid.x * 0.5) + 0.5 * sin(TIME * 6.3 + CUSTOM0.w * 6.28), 0.5 * sin(TIME * 5.1 + CUSTOM0.w * 9.0), cos(TIME * 1.8 + mid.z * 0.5)) * stir * gust * 0.035;
+			VERTEX += (inverse(MODEL_MATRIX) * vec4(sway, 0.0)).xyz;
+		}
 	}
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	sick = blight(wp.xz) * (1.0 - keeps);
@@ -50,6 +57,8 @@ void fragment() {
 	ROUGHNESS = max(texture(orm_tex, UV).g, cut > 0.0 ? 0.62 : 0.0); // damp leaves, not glass
 	SPECULAR = cut > 0.0 ? 0.3 : 0.5;
 	METALLIC = 0.0;
+	ALBEDO = soaked(ALBEDO, weather.y * (cut > 0.0 ? 0.45 : 0.8));
+	ROUGHNESS = mix(ROUGHNESS, cut > 0.0 ? 0.36 : 0.45, weather.y * 0.8);
 	if (cut > 0.0) {
 		BACKLIGHT = drained(t.rgb, sick * 0.8, vec3(0.9, 0.85, 0.75)) * mix(0.35, 0.2, sick);
 		EMISSION = c * vec3(0.9, 1.1, 0.4) * glad * 0.8;

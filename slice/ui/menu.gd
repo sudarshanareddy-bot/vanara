@@ -491,6 +491,7 @@ func _settings_page(box: VBoxContainer, i: int) -> void:
 			put.call("choice", "Text size", "text", ["Normal", "Large", "Largest"])
 			put.call("choice", "Crouch button", "hold_crouch", ["Press once", "Hold down"])
 			put.call("choice", "Camera shake on heavy hits", "shake", ["Off", "On"])
+			put.call("choice", "Lightning flashes", "flashes", ["Off", "On"])
 		1:
 			box.add_child(SliceRow.make("note", "Choose a move, then press its new button. If another move has that button, the two change places."))
 			for a in SliceKeys.ACTIONS:

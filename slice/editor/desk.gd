@@ -77,6 +77,7 @@ static func close() -> void:
 ## A level with nothing left out, so that all of it can be changed.
 static func full(d: Dictionary) -> Dictionary:
 	var out := SlicePlan.filled(d, SlicePlan.FIRST)
+	out.sky = SlicePlan.filled(out.sky, SlicePlan.FIRST.sky)
 	out.camps = out.camps.map(func(c): return SlicePlan.filled(c, SlicePlan.CAMP))
 	if not out.boss.is_empty():
 		out.boss = SlicePlan.filled(out.boss, SlicePlan.BOSS)

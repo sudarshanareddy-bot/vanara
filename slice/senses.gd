@@ -4,6 +4,8 @@ extends RefCounted
 ## far: how far he sees someone standing in the open. low: and someone crouching.
 ## arc: how wide he looks (degrees). feel: how near he notices anyone, whichever
 ## way he faces. quick: how fast he makes up his mind (1 = normal).
+## Rain, mist and night shorten far and low, and rain drowns noises: "sight" and
+## "hear" in weather/skies.json. Firelight takes the night away again.
 const KINDS := {
 	"grunt": {"far": 13.0, "low": 6.0, "arc": 100.0, "feel": 2.4, "quick": 1.0},
 	"scout": {"far": 16.0, "low": 7.5, "arc": 130.0, "feel": 2.8, "quick": 1.3},

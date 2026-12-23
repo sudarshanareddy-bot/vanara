@@ -63,6 +63,16 @@
 		{"id": "shrine", "name": "The Old Diya Shrine", "at": [8, 50], "wake": [8, 53.5], "great": true},
 		{"id": "smoke", "name": "The Old Stone Gate", "at": [1.6, 87.4], "wake": [-0.3, 87.2]}
 	],
+	"sky": {
+		"time": "day", "weather": "clear",
+		"changes": [
+			{"after": "watchers", "weather": "mist"},
+			{"after": "a2", "time": "evening", "weather": "clear"},
+			{"at": "watchers", "weather": "rain"},
+			{"at": "boss", "weather": "monsoon"},
+			{"after": "boss", "time": "evening", "weather": "clear"}
+		]
+	},
 	"allies": [
 		{"who": "chapala", "when": ["said:meet"]},
 		{"who": "chapala", "when": ["said:shrine"]},

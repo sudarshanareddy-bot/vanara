@@ -53,6 +53,7 @@ var meadow: SliceMeadow
 var ground_mask: Texture2D ## the soft noise that ground and grass share
 var allies: SliceAllies ## companions who follow and fight (allies/)
 var story: SliceStory ## who talks, what is told (slice/stories/prologue.json)
+var weather: SliceWeather ## the hour and the weather (weather/)
 var arena: SliceArena ## Vikata's ground: the wall of smoke, pillars, the flood
 var cam_pitch := CAM_PITCH
 var boss: SliceDemon
@@ -175,6 +176,9 @@ func _ready() -> void:
 	hero.setup(self)
 	hero.died.connect(_on_hero_died)
 	hero.visible = false
+	weather = SliceWeather.new()
+	add_child(weather)
+	weather.setup(self)
 	mood.setup(self)
 
 
@@ -425,10 +429,21 @@ void fragment() {
 	rock *= mix(0.55, 1.15, smoothstep(0.3, 0.65, seam));
 	a = mix(a, rock, slope);
 	n = mix(n, rockn, slope);
+	// rain: the earth darkens, then water stands in the hollows of the trail
+	float rough = 0.92;
+	if (weather.y > 0.01) {
+		float hollow = texture(mask, wp.xz * 0.085 + 0.13).r + (texture(mask, wp.xz * 0.4).r - 0.5) * 0.12;
+		float pool = smoothstep(0.555, 0.64, hollow) * smoothstep(0.75, 1.0, path) * smoothstep(0.975, 0.995, wn.y) * smoothstep(0.35, 0.95, weather.y) * (1.0 - 0.8 * burn);
+		a = soaked(a, weather.y * mix(0.45, 1.1, path));
+		a = mix(a * (1.0 - 0.45 * smoothstep(0.0, 0.3, pool)), vec3(0.24, 0.28, 0.30) * (1.0 - 0.6 * weather.w), pool * pool * 0.62); // the bright sky in it
+		METALLIC = pool * 0.55;
+		n = mix(n, vec3(0.5, 0.5, 1.0), pool * 0.97);
+		rough = mix(mix(0.92, 0.55, weather.y * max(path, slope)), 0.07, pool);
+	}
 	ALBEDO = a;
 	EMISSION = vec3(0.22, 0.34, 0.05) * wave(wp.xz) * 0.5;
 	NORMAL_MAP = n;
-	ROUGHNESS = 0.92;
+	ROUGHNESS = rough;
 }
 """
 	var mat := ShaderMaterial.new()
@@ -1515,6 +1530,7 @@ func _process(dt: float) -> void:
 	_tick_stage(dt)
 	progress.tick(dt)
 	view.tick(dt)
+	weather.tick(dt)
 	mood.tick(dt)
 	_tick_camera(dt)
 	_tick_boss(dt)
@@ -2059,15 +2075,16 @@ func silent_kill(h: SliceHero, d: SliceDemon, how := "limp") -> void:
 ## A sound at this place: [how far it carries, how much it alarms].
 func noise(at: Vector3, how: Array) -> void:
 	var heard := false
+	var carries: float = how[0] * weather.now.hear
 	for d in demons:
 		if is_instance_valid(d) and not d.dead and d.unaware():
 			var far: float = d.position.distance_to(at)
-			if far < how[0]:
-				d.hear(at, how[1] * (1.0 - 0.6 * far / how[0]))
+			if far < carries:
+				d.hear(at, how[1] * (1.0 - 0.6 * far / carries))
 				heard = true
 	# steps are drawn only when somebody is near enough to hear them
 	if how != SliceSenses.STEP or heard:
-		view.noise_ring(at, how[0], how[1])
+		view.noise_ring(at, carries, how[1])
 
 
 ## The nearest guard who has noticed nothing.

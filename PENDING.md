@@ -153,3 +153,13 @@ A plain list of everything not done yet in Vanara. Ticked items are done.
 - [ ] Companions do not climb trees to stay there; they wait below and leap when he moves on. They stay out of The Eight Watchers and of Vikata's smoke.
 - [ ] No sounds or voices of their own yet. Strength is a first guess.
 - Checks: `part=allies`. Films: `--slice-allies scene=stand,follow,fight,call,down who=chapala|laghu|hanuman|jambavan [near|quick]`.
+
+## v0.23.0 (23 Dec, weather and night)
+- [x] Hours (day, morning, evening, dusk, night) and weathers (clear, clouds, mist, rain, monsoon) for any level: "sky" in its file, explained in docs/MAKING-LEVELS.md and set in the level editor. Code and numbers: `slice/weather`.
+- [x] Rain wets the land and leaves puddles, storms bring wind and lightning (can be switched off), nights have a moon, stars and fireflies. Rain drowns steps, mist and night shorten sight, firelight gives Angada away.
+- [x] The Burned Grove: mango shower at The Eight Watchers, mist after it, evening after the second camp, a storm for Vikata. The Mango Groves: evening, dusk, night.
+- [ ] No sound of rain or thunder yet (sound is held off).
+- [ ] The speed on a real graphics card is not measured. If rain is slow: DROPS and RINGS in `slice/weather/rain.gd`.
+- [ ] Kites still circle at night, and rain does not make rock or bark slippery (on purpose: he can go anywhere).
+- Checks: `part=sky`. Pictures: `--slice-sky skies=night/clear,day/rain at=x,z`.
+- `part=fight` fails now and then at "nobody noticed" (so did v0.21.0): one guard near the takedown trees sometimes wakes.

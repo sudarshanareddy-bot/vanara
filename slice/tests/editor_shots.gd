@@ -34,6 +34,14 @@ func _ready() -> void:
 		ed._want_far = 120.0
 		ed.focus = Vector2(0, 40)
 		await _shot("whole")
+	if _wants("sky"):
+		ed.lv.weather.show_now("night", "clear")
+		ed.focus = Vector2(2, 74)
+		ed._want_far = 46.0
+		ed.choose(null)
+		await get_tree().process_frame
+		ed.panel._scroll.scroll_vertical = 900
+		await _shot("sky")
 	if _wants("land"):
 		_pick("hills/2")
 		ed._want_far = 45.0
