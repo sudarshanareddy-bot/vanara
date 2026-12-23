@@ -1566,9 +1566,9 @@ func _tick_camera(dt: float) -> void:
 	var off: bool = hero.mover.on_climb() or high > 2.5
 	if _clock < _close_until:
 		# leans in for a finisher or a silent kill
-		cam_dist = lerpf(cam_dist, 10.5 if arena.up() else 7.2, clampf(dt / maxf(Engine.time_scale, 0.1) * 6.0, 0, 1))
+		cam_dist = lerpf(cam_dist, 10.5 if stage in ["boss", "won"] else 7.2, clampf(dt / maxf(Engine.time_scale, 0.1) * 6.0, 0, 1))
 	else:
-		cam_dist = lerpf(cam_dist, CAM_DIST + (3.4 if arena.up() else 0.0) + (3.0 if off and hero.mover.state != "hang" else (2.5 if hero.crouching else 0.0)), clampf(dt * (1.6 if cam_dist > CAM_DIST - 0.5 else 4.0), 0, 1))
+		cam_dist = lerpf(cam_dist, CAM_DIST + arena.back() + (3.0 if off and hero.mover.state != "hang" else (2.5 if hero.crouching else 0.0)), clampf(dt * (1.6 if cam_dist > CAM_DIST - 0.5 else 4.0), 0, 1))
 	var follow := Vector3(6, 6.0 + absf(hero.mover.vel.y) * 0.4, 6) * dt
 	_cam_focus = Vector3(lerpf(_cam_focus.x, focus.x, minf(follow.x, 1)), lerpf(_cam_focus.y, focus.y, minf(follow.y, 1)), lerpf(_cam_focus.z, focus.z, minf(follow.z, 1)))
 	_cam_pos = _cam_target(_cam_focus)
@@ -1722,7 +1722,7 @@ func _start_boss() -> void:
 	if first:
 		hero.input_enabled = false
 		hero._end_attack()
-		hud.story("", "VIKATA", v.plan.intro)
+		hud.story("", "VIKATA", v.plan.intro, 2.4, true)
 	else:
 		hud.toast("The smoke closes round you again")
 	boss.wake()
@@ -1733,6 +1733,7 @@ func _start_boss() -> void:
 ## A new stage of the fight has begun: after a fall he starts from here.
 func on_boss_stage(n: int) -> void:
 	arena.reached = n
+	arena.falls = 0
 
 
 func _tick_boss(dt: float) -> void:
@@ -1772,6 +1773,8 @@ func _on_boss_dead() -> void:
 
 
 func _on_hero_died(_h) -> void:
+	if stage == "boss":
+		arena.falls += 1
 	hud.death()
 	audio.play("roar", -10.0, 0.0)
 	_respawn_t = 3.5
@@ -2009,6 +2012,25 @@ func _mission(g: String) -> SliceMission:
 		if m.id == g:
 			return m
 	return null
+
+
+## How many may strike at the same time.
+func at_once(g: String) -> int:
+	var m := _mission(g)
+	return m.d.at_once if m and m.roused() else 2
+
+
+## Where the whole camp is up they brace themselves: light blows do not stop
+## a strike that is already on its way. Heavy ones do.
+func braced(g: String) -> bool:
+	var m := _mission(g)
+	return m != null and m.roused()
+
+
+## How much harder and quicker they strike where the whole camp is up.
+func fury_of(g: String) -> float:
+	var m := _mission(g)
+	return m.fury() if m else 1.0
 
 
 ## How far a shout wakes the others of his camp.

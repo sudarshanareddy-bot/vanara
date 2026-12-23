@@ -10,6 +10,7 @@ var centre := Vector3.ZERO
 var ring_r := 14.6
 var told := {} ## hints already given in this game
 var pillars: Array = [] ## {node, boxes, at, hurt, top, down}
+var falls := 0 ## how often Angada fell in this stage
 var reached := 0 ## the stage he starts from after a fall
 var wall: MeshInstance3D
 var layers: Array[MeshInstance3D] = []
@@ -332,7 +333,14 @@ func lean() -> Vector3:
 		return Vector3.ZERO
 	var to: Vector3 = (_intro_for.position - level.hero.position) * Vector3(1, 0, 1)
 	# he is tall and stands under his own bar of health: both sit a little lower
-	return (to * 0.42).limit_length(4.2) + Vector3(0.9, 0, 0.9)
+	return (to * 0.4).limit_length(2.7) + Vector3(0.6, 0, 0.6)
+
+
+## The camera steps back so far that both stay in the picture.
+func back() -> float:
+	if not up() or not is_instance_valid(_intro_for):
+		return 0.0
+	return 3.2 + clampf((_intro_for.position.distance_to(level.hero.position) - 6.0) * 0.45, 0.0, 3.6)
 
 
 func intro_on() -> bool:
@@ -355,9 +363,9 @@ func film(cam: Camera3D, real: float) -> void:
 	var from_h: Vector3 = ((level.hero.position - b) * Vector3(1, 0, 1)).normalized()
 	var side := from_h.cross(Vector3.UP)
 	var k := smoothstep(0.0, 1.0, intro_t / (INTRO - 0.7))
-	var eye := b + from_h * lerpf(6.4, 5.2, k) + side * lerpf(2.2, 0.8, k)
+	var eye := b + from_h * lerpf(8.2, 6.8, k) + side * lerpf(2.2, 0.8, k)
 	eye.y = maxf(level.height_at(eye.x, eye.z) + 0.5, b.y + lerpf(0.5, 1.5, k))
-	var look := Transform3D(Basis(), eye).looking_at(b + Vector3(0, lerpf(1.0, 2.5, k), 0))
+	var look := Transform3D(Basis(), eye).looking_at(b + Vector3(0, lerpf(1.9, 2.4, k), 0))
 	var blend := smoothstep(INTRO - 0.75, INTRO, intro_t)
 	cam.global_transform = look.interpolate_with(home, blend)
 	cam.fov = lerpf(46.0, 40.0, blend)

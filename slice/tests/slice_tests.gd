@@ -115,10 +115,13 @@ func _ready() -> void:
 		h.hp = 9999
 		await _frames(1)
 	_check(b.summons_done >= 1, "boss summons its warband")
-	for i in 3:
+	for i in 2: # the last stage, then his knees
 		b._set_state("chase")
 		b.take_hit(99999, h.global_position)
-	await _frames(40)
+	for i in 300:
+		if b.st_t > 0.7:
+			break
+		await _frames(1)
 	b.take_hit(1, h.global_position)
 	await get_tree().create_timer(2.0, true, false, true).timeout
 	_check(lv.stage == "won" and lv.world.ring_r == 0.0, "boss dies, the ring opens and the slice is won")

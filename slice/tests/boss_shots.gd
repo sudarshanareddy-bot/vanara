@@ -36,6 +36,7 @@ func _do(v: SliceVikata, id: String, secs: float) -> void:
 func _intro() -> void:
 	_clear()
 	await _at(Vector3(-3, 0, 93))
+	get_parent().hud.story_box.visible = true
 	await _hold(Vector3(0, 0, 1), 6.0)
 
 
@@ -106,9 +107,11 @@ func _flood() -> void:
 
 func _finish() -> void:
 	var v := await _begin(2)
-	h.position = v.position + Vector3(0, 0, -2.9)
+	h.mover.pos = v.position + Vector3(0, 0, -2.6)
+	h.position = h.mover.pos
+	h.facing = 0.0
 	v.hp = 5.0
-	v.veil = 0.0
+	v.solid_t = 9.0
 	await _press("s_attack", 2)
 	await _wait(1.6)
 	await _press("s_interact", 2)

@@ -117,6 +117,8 @@ func go_on() -> void:
 		if str(d.get_meta("post", "")) in r.slain or d.group in lv.camps_broken:
 			lv.demons.erase(d)
 			d.queue_free()
+	for m in lv.missions:
+		m.recount()
 	lv.checkpoint = _safe(r.at)
 	h.revive(lv.checkpoint)
 	h.invuln = 0.0

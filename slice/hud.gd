@@ -256,7 +256,9 @@ var _saved: Control
 var _saved_tw: Tween
 
 
-func story(kicker: String, title: String, body: String, hold_for := 3.0) -> void:
+func story(kicker: String, title: String, body: String, hold_for := 3.0, low := false) -> void:
+	# low: leaves the middle free for whoever is being introduced
+	SliceUi.pin(story_box, Control.PRESET_CENTER_BOTTOM if low else Control.PRESET_CENTER_TOP, Vector2(-520, -300 if low else 118), Vector2(1040, 250))
 	story_kicker.text = kicker.capitalize() if kicker == kicker.to_upper() else kicker
 	story_title.text = title.capitalize() if title == title.to_upper() else title
 	story_body.text = body
@@ -358,6 +360,10 @@ func _process(dt: float) -> void:
 	var bare: float = 0.0 if level.arena and level.arena.intro_on() else 1.0
 	board.modulate.a = move_toward(board.modulate.a, bare, real * 4.0)
 	front.modulate.a = board.modulate.a
+	draw_layer.modulate.a = board.modulate.a
+	if bare == 0.0 and _toast_tw:
+		_toast_tw.kill()
+		_toast.modulate.a = move_toward(_toast.modulate.a, 0.0, real * 4.0)
 	draw_layer.queue_redraw()
 	board.queue_redraw()
 	front.queue_redraw()

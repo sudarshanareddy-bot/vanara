@@ -16,7 +16,9 @@ extends SliceDemon
 ##   each blow is announced by a mark on the ground that fills up, and he stops
 ##   turning a moment before it lands, with a glint on his weapon;
 ##   after at most "open_by" moves comes one that leaves him open;
-##   a stage cannot be skipped, however hard he is hit.
+##   a stage cannot be skipped, however hard he is hit;
+##   whoever falls to him starts again at the same stage, and is warned a little
+##   longer each time, until he gets past it.
 
 const LOCK := 0.24 ## seconds before a blow lands when he stops turning
 
@@ -58,7 +60,7 @@ func prepare(p: Dictionary, a: SliceArena, from_stage := 0) -> void:
 	speed = p.speed
 	stage = from_stage
 	hp = max_hp * plan.stages[stage].from
-	quick = plan.stages[stage].get("quick", 1.0)
+	quick = plan.stages[stage].get("quick", 1.0) * (1.0 - 0.07 * mini(arena.falls, 3))
 	_next = plan.stages[stage].get("opener", "")
 	summons_done = stage
 	cd = 0.6
@@ -580,3 +582,10 @@ func die(push: Vector3, how := "") -> void:
 	_clear_marks()
 	_end_stars()
 	super.die(push, how)
+	# from his knees he topples over backwards, away from Angada
+	if push.length() > 0.01:
+		facing = atan2(-push.x, -push.z)
+	play_action("Death01", 0.8, 0.25)
+	anim.seek(0.75, true)
+	action_left = 9.0
+	fly = Vector3.ZERO
