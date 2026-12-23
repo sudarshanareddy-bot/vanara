@@ -1834,7 +1834,7 @@ func lay_spear(at: Vector3) -> void:
 
 # ------------------------------------------------------------------ young palms
 ## Slim young palms he can tear out and swing. They grow back after a while.
-const PALMS := [Vector3(3.6, 0, 12.5), Vector3(-11.5, 0, 21.0), Vector3(8.5, 0, 31.0), Vector3(9.5, 0, 70.5), Vector3(-7.0, 0, 77.5),
+const PALMS := [Vector3(3.6, 0, 12.5), Vector3(-4.0, 0, 19.5), Vector3(8.5, 0, 31.0), Vector3(9.5, 0, 70.5), Vector3(-7.0, 0, 77.5),
 	Vector3(-12.5, 0, 102.5), Vector3(4.5, 0, 115.0), Vector3(-5.0, 0, 118.0)]
 var palms: Array = []
 
