@@ -2,20 +2,20 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cwpexibr4exyr"
-path.s3tc="res://.godot/imported/k_peepal_Image_0.jpg-545fa4c3a29dfbad371f26afdaf31c1e.s3tc.ctex"
+uid="uid://bqfc6keh2db6o"
+path.s3tc="res://.godot/imported/k_peepal_cast_normal.png-f34d21034b9b6708162cabad5dfcdf16.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
 generator_parameters={
-"md5": "a6f350b5fd580d00f10423d05e16db0b"
+"md5": "5847eb35a59f246810fe37f1dc9adb36"
 }
 
 [deps]
 
-source_file="res://slice/assets/env/kish/k_peepal_Image_0.jpg"
-dest_files=["res://.godot/imported/k_peepal_Image_0.jpg-545fa4c3a29dfbad371f26afdaf31c1e.s3tc.ctex"]
+source_file="res://slice/assets/env/kish/k_peepal_cast_normal.png"
+dest_files=["res://.godot/imported/k_peepal_cast_normal.png-f34d21034b9b6708162cabad5dfcdf16.s3tc.ctex"]
 
 [params]
 
