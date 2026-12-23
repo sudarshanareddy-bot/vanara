@@ -216,6 +216,7 @@ func _fall_and_return() -> void:
 	await _frames(5)
 	var v := lv.boss as SliceVikata
 	t._check(lv.stage == "boss" and v and v.stage == 2, "he returns to the stage he had reached")
+	t._check(v.quick < v.plan.stages[2].quick, "and is warned a little longer")
 	t._check(h.input_enabled and not lv.arena.intro_on(), "without the entrance again")
 
 

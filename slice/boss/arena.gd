@@ -10,6 +10,7 @@ var centre := Vector3.ZERO
 var ring_r := 14.6
 var told := {} ## hints already given in this game
 var pillars: Array = [] ## {node, boxes, at, hurt, top, down}
+var falls := 0 ## how often Angada fell in this stage
 var reached := 0 ## the stage he starts from after a fall
 var wall: MeshInstance3D
 var layers: Array[MeshInstance3D] = []

@@ -1727,6 +1727,7 @@ func _start_boss() -> void:
 ## A new stage of the fight has begun: after a fall he starts from here.
 func on_boss_stage(n: int) -> void:
 	arena.reached = n
+	arena.falls = 0
 
 
 func _tick_boss(dt: float) -> void:
@@ -1766,6 +1767,8 @@ func _on_boss_dead() -> void:
 
 
 func _on_hero_died(_h) -> void:
+	if stage == "boss":
+		arena.falls += 1
 	hud.death()
 	audio.play("roar", -10.0, 0.0)
 	_respawn_t = 3.5
