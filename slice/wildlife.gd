@@ -104,7 +104,7 @@ func _make_puppet(file: String) -> void:
 			mat.set_shader_parameter(p, b[p])
 		mat.set_shader_parameter("wing", 0.045 if kind == "myna" else 0.0)
 		mat.set_shader_parameter("fan", 1.0 if kind == "peacock" else 0.0)
-		mat.set_shader_parameter("tint", Color(1.0, 1.0, 1.0) if kind == "macaque" else Color(0.78, 0.76, 0.74))
+		mat.set_shader_parameter("tint", Color(1.0, 1.0, 1.0) if kind == "macaque" else Color(0.32, 0.36, 0.5) if kind == "peacock" else Color(0.78, 0.76, 0.74))
 		_mats[file] = mat
 	body.material_override = _mats[file]
 	body.extra_cull_margin = 1.0

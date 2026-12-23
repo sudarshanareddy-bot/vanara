@@ -77,6 +77,6 @@ void vertex() {
 void fragment() {
 	vec3 c = painted > 0.5 ? COLOR.rgb : texture(albedo_tex, UV).rgb;
 	ALBEDO = c * tint;
-	ROUGHNESS = painted > 0.5 ? 0.45 : 0.85;
+	ROUGHNESS = painted > 0.5 ? 0.6 : 0.85;
 	SPECULAR = 0.25;
 }
