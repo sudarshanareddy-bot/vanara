@@ -1177,8 +1177,8 @@ func _build_shrine() -> void:
 ## Old temple stones. Each is [x, z, half width, half depth, turn, bottom, top],
 ## heights above the ground at the ruin's middle.
 const RUINS := [
-	{"at": Vector2(-17, 74), "turn": 0.15, "stones": [ # broken wall above the second camp
-		[0, -5, 0.6, 2.4, 0, -2, 4.4], [0, -0.6, 0.6, 2.0, 0, -2, 3.1], [0, 3.2, 0.6, 1.8, 0, -2, 4.9], [0.1, 6.2, 0.6, 1.2, 0, -2, 1.9],
+	{"at": Vector2(-17, 74), "turn": 0.15, "stones": [ # broken wall above the second camp; its breach leads to the watchers
+		[0, -0.6, 0.6, 2.0, 0, -2, 3.1], [0, 3.2, 0.6, 1.8, 0, -2, 4.9], [0.1, 6.2, 0.6, 1.2, 0, -2, 1.9],
 		[-3.4, -5.6, 2.8, 0.55, 0, -2, 3.4], [2.3, 1.4, 0.7, 0.5, 0.5, -1, 0.8],
 	]},
 ]
@@ -2281,7 +2281,7 @@ func _set_pace() -> void:
 func damage_number(pos: Vector3, amount: float, crit: bool) -> void:
 	var l := Label3D.new()
 	l.text = str(int(round(amount)))
-	l.font = load("res://slice/assets/fonts/Cinzel.ttf")
+	l.font = load("res://slice/assets/fonts/Eczar.ttf")
 	l.font_size = 72 if crit else 52
 	l.outline_size = 14
 	l.modulate = Color(1.0, 0.82, 0.3) if crit else Color(0.95, 0.92, 0.88)

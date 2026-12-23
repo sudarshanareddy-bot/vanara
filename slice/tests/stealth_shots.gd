@@ -128,6 +128,7 @@ func _play() -> void:
 	var next_plan := 0
 	var path := PackedVector3Array()
 	var falls := 0
+	var waited := 0
 	for i in 24 * 150:
 		if n % 48 == 0:
 			var close := lv.demons.filter(func(o): return is_instance_valid(o) and not o.dead and o.visible and o.position.distance_to(h.position) < 9.0).map(func(o): return "%s %s %.1f m %.2f" % [o.group, o.state, o.position.distance_to(h.position), o.aware])
@@ -193,7 +194,30 @@ func _play() -> void:
 				risky = risky or marked.has(c) and k > 0
 		# waits in the leaves, or where he is, while somebody looks that way
 		if risky and not m.seen and not marked.has(Vector2i(floori(h.position.x) - SliceWorld.X0, floori(h.position.z) - SliceWorld.Z0)):
-			await _frame(Vector3.ZERO)
+			waited += 1
+			if waited > 24 * 4:
+				# nothing opens up: into the nearest leaves, and call one over
+				var den := Vector3.INF
+				for c in w.covers:
+					var p := Vector3(c.x, 0, c.y)
+					if p.distance_to(h.position) < den.distance_to(h.position) and w.way(h.position, p).size() > 0:
+						den = p
+				waited = 0
+				if h.hidden():
+					print("%5.1f s  calls from the leaves at %.1v" % [n / 24.0, h.position])
+					await _press("s_call", 2)
+					for q in 24 * 9:
+						if h.dead or not h._silent_prey().is_empty() or m.seen:
+							break
+						await _frame(Vector3.ZERO)
+				elif den != Vector3.INF:
+					var walk := w.way(h.position, den)
+					walk.append(den)
+					for p in walk:
+						await _run_to(p, 5.0)
+			else:
+				await _frame(Vector3.ZERO)
 		else:
+			waited = maxi(0, waited - 2)
 			await _frame(((to - h.position) * Vector3(1, 0, 1)).normalized())
 	print("PLAY: done %s in %.0f s, seen %s, %d taken, %d falls, hp %.0f, alarm %s" % [m.done, n / 24.0, first_seen >= 0, kills, falls, h.hp, m.alarm])

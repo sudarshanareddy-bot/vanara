@@ -189,8 +189,10 @@ func left_to_free() -> int:
 
 ## The places the screen should point to.
 func goals() -> Array:
-	if not entered or done or area_dist(lv.hero.position) > 12.0:
+	if done or area_dist(lv.hero.position) > (12.0 if entered else 18.0):
 		return []
+	if not entered: # something is going on over there
+		return [_ground(d.entry[0], d.entry[1])]
 	return captives.filter(func(c): return not c.free).map(func(c): return c.at)
 
 
