@@ -73,6 +73,9 @@ var _reinforced := false
 var _respawn_t := -1.0
 var shrine_flame: Node3D
 var _duck := 0.0 ## 1 when the camera has ducked under the crown
+var _duck_view := Vector3(16, 0, 7) ## see _clear_view
+var _duck_for := Vector3.INF ## the bough it was chosen for
+var _duck_turn := 0.0
 var _duck_pitch := 16.0
 var _room := 1.0 ## how wide the leaves fold open round him
 static var _globals_made := false
@@ -601,6 +604,8 @@ func _grow_over(kind: String, spot: Vector3, camp: Vector3) -> void:
 					if (trunk - spot).normalized().dot(Vector3(0.7071, 0, 0.7071)) < -0.2:
 						continue
 					var score := trunk.distance_to(camp) + out * 0.8 - absf(rise - 3.8) * 3.0
+					if score + 100.0 > most and _in_view(at, pts, sc, i, m, yaw): # seen from the ducking camera
+						score += 100.0
 					if score > most:
 						most = score
 						best = {"trunk": trunk, "tall": tall, "yaw": yaw, "bough": Vector3(spot.x, height_at(spot.x, spot.z) + rise, spot.z)}
@@ -610,6 +615,20 @@ func _grow_over(kind: String, spot: Vector3, camp: Vector3) -> void:
 	var trunk: Vector3 = best.trunk
 	_grow(kind, Vector3(trunk.x, height_at(trunk.x, trunk.z), trunk.z), best.tall, best.yaw)
 	over_beat.append(best.bough)
+
+
+## No bough between the ducking camera and him, when the tree is turned by yaw.
+func _in_view(at: Array[Vector3], pts: Array, sc: float, i: int, m: Vector3, yaw: float) -> bool:
+	var to_cam := (Basis(Vector3.UP, -yaw) * Vector3(-0.7071, 0.36, -0.7071)).normalized()
+	for low in [0.5, 1.9]:
+		var body := m - Vector3(0, low, 0)
+		for k in pts.size():
+			if k == i or pts[k][4] < 0:
+				continue
+			var q := Geometry3D.get_closest_points_between_segments(body + to_cam * 0.6, body + to_cam * 7.0, at[pts[k][4]], at[k])
+			if q[0].distance_to(q[1]) < pts[k][3] * sc + 0.3:
+				return false
+	return true
 
 
 ## No other wood where he would hang below the point m of piece i.
@@ -1329,6 +1348,44 @@ func _clear_pitch(focus: Vector3) -> float:
 	return 88.0
 
 
+## Where the ducking camera sees him and the guard below the bough with no wood
+## in between: how steep (degrees), how far turned (radians) and how far away.
+## Turns only a little, so that left stays left.
+func _clear_view(bough: Vector3) -> Vector3:
+	var ground := height_at(bough.x, bough.z)
+	var best := Vector3(16.0, 0.0, 7.0)
+	var least := INF
+	for far in [7.0, 6.0, 5.2]:
+		for turn in [0.0, 0.3, -0.3, 0.6, -0.6]:
+			for a in [16.0, 24.0, 32.0]:
+				var p := deg_to_rad(a)
+				var eye: Vector3 = Vector3(bough.x, ground + 0.75, bough.z) + (Vector3(-0.7071 * cos(p), 0, -0.7071 * cos(p)).rotated(Vector3.UP, turn) + Vector3(0, sin(p), 0)) * far
+				var cost: float = (7.0 - far) * 0.5 + absf(turn) * 1.5 + (a - 16.0) * 0.04
+				if cost >= least:
+					continue
+				var limbs := {}
+				for t in [0.0, 0.35, 0.7, 1.0]:
+					for l in world.near_limbs(eye.lerp(bough, t)):
+						limbs[l] = true
+				for l in limbs:
+					if cost >= least:
+						break
+					if minf(l.a.distance_to(bough), l.b.distance_to(bough)) > 14.0:
+						continue
+					var c: Vector3 = Geometry3D.get_closest_point_to_segment(eye, l.a, l.b)
+					if c.distance_to(eye) < l.r(0.0) + 0.7: # wood right before the lens
+						cost += 6.0
+					for low in [0.7, 1.7, 2.6]:
+						var body: Vector3 = bough - Vector3(0, low, 0)
+						var q := Geometry3D.get_closest_points_between_segments(body + (eye - body).normalized() * 0.5, eye, l.a, l.b)
+						if q[0].distance_to(q[1]) < l.r(q[1].distance_to(l.a)) + 0.12:
+							cost += 2.0
+				if cost < least:
+					least = cost
+					best = Vector3(a, turn, far)
+	return best
+
+
 func _tick_camera(dt: float) -> void:
 	var focus := hero.global_position
 	# rises quickly when a cliff comes between them, settles back slowly
@@ -1341,6 +1398,9 @@ func _tick_camera(dt: float) -> void:
 	_duck = move_toward(_duck, 1.0 if ducks else 0.0, dt / maxf(Engine.time_scale, 0.1) * 1.8)
 	var low := smoothstep(0.0, 1.0, _duck)
 	if ducks:
+		if _duck_for != hero.mover.bough.p:
+			_duck_for = hero.mover.bough.p
+			_duck_view = _clear_view(_duck_for)
 		focus.y = height_at(focus.x, focus.z) + 0.75
 	# step back a little when he is off the ground, to show where he can go
 	var high: float = focus.y - height_at(focus.x, focus.z)
@@ -1354,13 +1414,14 @@ func _tick_camera(dt: float) -> void:
 	_cam_focus = Vector3(lerpf(_cam_focus.x, focus.x, minf(follow.x, 1)), lerpf(_cam_focus.y, focus.y, minf(follow.y, 1)), lerpf(_cam_focus.z, focus.z, minf(follow.z, 1)))
 	_cam_pos = _cam_target(_cam_focus)
 	if low > 0.0:
-		var a := 16.0
+		var a := _duck_view.x
 		while a < 45.0 and not _pitch_clear(_cam_focus, a, true):
 			a += 6.0
 		_duck_pitch = lerpf(_duck_pitch, a, clampf(dt * 5.0, 0, 1))
 		var p := deg_to_rad(lerpf(cam_pitch, _duck_pitch, low))
-		var far := lerpf(cam_dist, 7.0, low)
-		_cam_pos = _cam_focus + Vector3(-0.7071 * cos(p), 0, -0.7071 * cos(p)) * far + Vector3(0, far * sin(p), 0)
+		var far := lerpf(cam_dist, _duck_view.z, low)
+		_duck_turn = lerpf(_duck_turn, _duck_view.y, clampf(dt * 5.0, 0, 1))
+		_cam_pos = _cam_focus + Vector3(-0.7071 * cos(p), 0, -0.7071 * cos(p)).rotated(Vector3.UP, _duck_turn * low) * far + Vector3(0, far * sin(p), 0)
 	_kick = _kick.lerp(Vector3.ZERO, clampf(dt * 14.0, 0, 1))
 	cam.global_position = _cam_pos + _kick
 	cam.look_at(_cam_focus + _kick + Vector3(0, 1.0, 0))
