@@ -1,0 +1,51 @@
+{
+	"about": "The leaves of lore, for the whole game. tag: Valmiki (it is in his Ramayana), Later tradition (other tellings and customs) or Side story (made up for this game). where: kanda and sarga. picture: a file in slice/assets/story, with view = the middle (across, down) and the width shown, as shares of the picture.",
+	"order": ["vanaras", "vali", "scouts", "jatayu", "jewels", "eight", "grove", "shuka", "angada"],
+	"cards": {
+		"vanaras": {
+			"title": "The Vanaras", "tag": "Valmiki", "where": "Bala Kanda 17",
+			"picture": "council", "view": [0.56, 0.21, 0.88],
+			"text": "When Vishnu was born on earth as Rama, Brahma asked the gods for sons as strong as themselves to help him. So the vanaras came into the world: quick, brave and learned, at home in trees and mountains.\n\nIndra's son was Vali. The Sun's son was Sugriva. The Wind's son was Hanuman. Angada is Vali's son, so the king of the gods is his grandfather."
+		},
+		"vali": {
+			"title": "Ravana Under His Arm", "tag": "Valmiki", "where": "Uttara Kanda 34",
+			"picture": "ravana", "view": [0.4, 0.33, 0.8],
+			"text": "Ravana once crept up on Vali while the vanara king was saying his evening prayers. Vali heard him, caught him, and held him tight under one arm. Then he finished his prayers, leaping to all four oceans with Ravana still under his arm.\n\nRavana asked for friendship, and the two swore it before a fire. Many scholars think that this last book was added to the Ramayana later."
+		},
+		"scouts": {
+			"title": "Angada's Scouts", "tag": "Valmiki", "where": "Kishkindha Kanda 15",
+			"picture": "kishkindha", "view": [0.86, 0.47, 0.34],
+			"text": "Angada's mother Tara was known for her wisdom. One day she told Vali: our son went into the forest, and his scouts told him that Rama and Lakshmana, two princes of Ayodhya, have come to Sugriva. She asked Vali to make peace.\n\nSo Angada and his scouts are in Valmiki. Chapala, Laghu and the fight for the grove are a side story, made up for this game."
+		},
+		"jatayu": {
+			"title": "Jatayu", "tag": "Valmiki", "where": "Aranya Kanda 50 to 51 and 67 to 68",
+			"picture": "jatayu", "view": [0.63, 0.7, 0.72],
+			"text": "Jatayu, the old king of the vultures, was a friend of Rama's father. When Ravana carried Sita off, Jatayu alone stood in his way. He broke the chariot and the bow, though he was very old. Then Ravana cut off his wings.\n\nHe lived just long enough to tell Rama who had taken her. Rama gave him the last rites, as a son does for his father."
+		},
+		"jewels": {
+			"title": "The Jewels on the Hill", "tag": "Valmiki", "where": "Aranya Kanda 54 and Kishkindha Kanda 6",
+			"picture": "ravana", "view": [0.7, 0.29, 0.5],
+			"text": "Carried through the sky, Sita saw five vanaras on a mountain top. She wrapped her jewels in her golden silk and let them fall among the five, hoping they would tell Rama. Ravana, in his hurry, did not notice.\n\nThe five were Sugriva and his friends. When Rama later showed the jewels to Lakshmana, he knew only the anklets. He had seen them each day, when he bowed at her feet."
+		},
+		"eight": {
+			"title": "The Eight Rakshasas", "tag": "Valmiki", "where": "Aranya Kanda 54",
+			"picture": "grove", "view": [0.68, 0.72, 0.62],
+			"text": "Back in Lanka, Ravana called eight strong rakshasas. He sent them to Janasthana, where Rama had defeated Khara and his army. They were to watch Rama, bring news of him, and kill him if they could.\n\nThat they came to this forest and caught three scouts is a side story, made up for this game."
+		},
+		"grove": {
+			"title": "Forests of the Gods", "tag": "Later tradition", "where": "Karnataka, to this day",
+			"picture": "kishkindha", "view": [0.5, 0.3, 0.42],
+			"text": "All over India people still keep sacred groves: patches of old forest that belong to a god or goddess, where nobody may cut a tree. In Kodagu, in Karnataka, they are called devarakadu, forests of the gods.\n\nMany people hold that Kishkindha was the land of rocks and river round Hampi. The grove of lamps in this level is made up."
+		},
+		"shuka": {
+			"title": "Shuka the Spy", "tag": "Valmiki", "where": "Yuddha Kanda 20 and 25",
+			"picture": "shuka", "view": [0.72, 0.52, 0.5],
+			"text": "Shuka means parrot. Ravana sent him flying over the sea to turn Sugriva against Rama. The vanaras caught him, but Rama would not let them kill a messenger. Later Shuka came back in disguise with another spy, Sarana, to count the army. Rama let both of them go again.\n\nThe painting shows that moment. Shuka's part in the burning of this grove is made up for the game."
+		},
+		"angada": {
+			"title": "Angada in Lanka", "tag": "Valmiki", "where": "Yuddha Kanda 41",
+			"picture": "angada", "view": [0.55, 0.2, 0.62],
+			"text": "Before the great battle, Rama sends Angada alone to Ravana's court, with one last offer: give Sita back. Ravana orders him seized. Angada leaps to the palace roof with four rakshasas hanging on his arms, shakes them off, and breaks the tower with his foot.\n\nLater tellings add that nobody at court could move his planted foot, and that he carried off Ravana's crown, as this painting shows."
+		}
+	}
+}
