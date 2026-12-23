@@ -630,7 +630,7 @@ func tick(dt: float) -> void:
 			else:
 				turn_towards(to_hero, dt, 8.0)
 				# grunts who must wait their turn prowl round him, spread out
-				var waits: bool = melee() and (cd > 0.35 or level.attackers() >= 2)
+				var waits: bool = melee() and (cd > 0.35 or level.attackers() >= level.at_once(group))
 				var want := 3.1 if waits else reach * 0.85
 				var by := _towards(hero.position) if dist > 2.5 else to_hero.normalized()
 				if by.dot(to_hero.normalized()) < 0.9:
@@ -651,8 +651,8 @@ func tick(dt: float) -> void:
 				else:
 					play_clip("idle", 0.2)
 				if cd <= 0.0 and dist < reach + 0.2:
-					# never more than two at once, so that a crowd can be read
-					if melee() and level.attackers() >= 2:
+					# never more than two (three where the alarm is up), so that a crowd can be read
+					if melee() and level.attackers() >= level.at_once(group):
 						cd = randf_range(0.2, 0.5)
 					else:
 						_choose_attack(dist)
@@ -843,7 +843,7 @@ func _strike(to_hero: Vector3, dist: float) -> void:
 		level.throw_stone(global_position + Vector3(0, 1.7, 0) + forward() * 0.4, level.hero.global_position + Vector3(0, 0.9, 0), dmg * 0.7)
 		level.audio.play_at("swing1", global_position, -6.0, 0.9)
 		return
-	cd = randf_range(0.9, 1.6) * (0.75 if enraged else 1.0)
+	cd = randf_range(0.9, 1.6) * (0.75 if enraged else 1.0) / level.fury_of(group)
 	if move_name == "kick":
 		move_name = "cast"
 		cd = randf_range(0.6, 1.0)
@@ -886,7 +886,7 @@ func _strike(to_hero: Vector3, dist: float) -> void:
 	var hero: SliceHero = level.hero
 	var ang := rad_to_deg(forward().angle_to(to_hero.normalized())) if dist > 0.01 else 0.0
 	if dist < reach + 0.4 and ang < 80.0 and above < (3.2 if kind == "brute" else 2.3 if heavy() else 1.8):
-		hero.take_hit(dmg * (1.25 if enraged else 1.0), global_position)
+		hero.take_hit(dmg * (1.25 if enraged else 1.0) * level.fury_of(group), global_position)
 
 
 func hero_hit(amount: float) -> void:
@@ -1259,7 +1259,7 @@ func _react(effect: String, push: Vector3, power: float) -> void:
 			_set_state("recover")
 			play_action("Hit_Chest", 1.0, 0.06)
 		return
-	if glanced and state in ["windup", "strike"]:
+	if state in ["windup", "strike"] and (glanced or effect == "" and power < 1.5 and level.braced(group)):
 		return # his own blow is on its way, a graze does not stop it
 	_leave_ground_marks()
 	if arrow:

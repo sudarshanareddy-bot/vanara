@@ -24,6 +24,8 @@ var waited := 0
 var bold := false
 var hot := 0
 var lowest := 100.0
+var slain := 0
+var _fell := {}
 var clumsy := false
 var rush := false
 var _seen_blow = null ## a beginner makes up his mind once for each blow
@@ -89,6 +91,10 @@ func run(from) -> void:
 			_tell("starts again")
 			continue
 		lowest = minf(lowest, h.hp)
+		for d in lv.demons:
+			if is_instance_valid(d) and d.dead and not _fell.has(d.get_instance_id()):
+				_fell[d.get_instance_id()] = true
+				slain += 1
 		var after := _hunters()
 		if not after.is_empty():
 			if not was_seen:
@@ -106,12 +112,15 @@ func run(from) -> void:
 			_tell("... %s path %d waited %d cliff %s goal %.0v" % [h.mover.state, path.size(), waited, h.crouching, _goal()])
 		await _sneak()
 	tally.done = m.done
-	print("PLAY way=%s seed=%s style=%s done=%s secs=%.0f seen=%d falls=%d taken=%d calls=%d freed_at=%s drum_cut=%s alarm=%s hp=%.0f slain_of_18=%d low=%.0f" % [way, _arg("seed", "1"), "-".join(["rush" if rush else ("bold" if bold else "careful")] + (["clumsy"] if clumsy else [])), m.done, _now(), tally.seen, tally.falls, tally.taken, tally.calls, tally.freed, m.drum_cut, m.alarm, h.hp, 18 - lv.demons.filter(_alive).size(), lowest])
+	print("PLAY way=%s seed=%s style=%s done=%s secs=%.0f seen=%d falls=%d taken=%d calls=%d freed_at=%s drum_cut=%s alarm=%s hp=%.0f slain=%d low=%.0f" % [way, _arg("seed", "1"), "-".join(["rush" if rush else ("bold" if bold else "careful")] + (["clumsy"] if clumsy else [])), m.done, _now(), tally.seen, tally.falls, tally.taken, tally.calls, tally.freed, m.drum_cut, m.alarm, h.hp, slain, lowest])
 
 
 # ------------------------------------------------------------------ hunted
 func _hunted(after: Array) -> void:
 	path.clear()
+	if h.mover.state == "cliff": # up is up on the screen, wherever they stand
+		await s._frame(Vector3(1, 0, 1).normalized())
+		return
 	after.sort_custom(func(a, b): return a.position.distance_to(h.position) < b.position.distance_to(h.position))
 	var foe: SliceDemon = after[0]
 	if h.hp < 50.0 and h.salves > 0 and h.heal_left <= 0.0:

@@ -1969,6 +1969,25 @@ func _mission(g: String) -> SliceMission:
 	return null
 
 
+## How many may strike at the same time.
+func at_once(g: String) -> int:
+	var m := _mission(g)
+	return m.d.at_once if m and m.roused() else 2
+
+
+## Where the whole camp is up they brace themselves: light blows do not stop
+## a strike that is already on its way. Heavy ones do.
+func braced(g: String) -> bool:
+	var m := _mission(g)
+	return m != null and m.roused()
+
+
+## How much harder and quicker they strike where the whole camp is up.
+func fury_of(g: String) -> float:
+	var m := _mission(g)
+	return m.fury() if m else 1.0
+
+
 ## How far a shout wakes the others of his camp.
 func shout_of(g: String) -> float:
 	var m := _mission(g)
