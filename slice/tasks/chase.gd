@@ -22,7 +22,7 @@ func first() -> Dictionary:
 
 func start() -> void:
 	super()
-	if not done:
+	if not done and not waits(): # until then nobody is seen of him
 		_stand()
 
 
@@ -42,8 +42,10 @@ func goals() -> Array:
 
 
 func tick(dt: float) -> bool:
-	if done:
+	if done or waits():
 		return false
+	if runner == null:
+		_stand()
 	var h := lv.hero
 	if _back > 0.0:
 		_back -= dt
@@ -120,7 +122,8 @@ func reset() -> void:
 		if is_instance_valid(runner):
 			_send_away([runner])
 		_back = 0.0
-		_stand()
+		if not waits():
+			_stand()
 
 
 func recall(s: Dictionary) -> void:

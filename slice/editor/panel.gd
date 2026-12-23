@@ -27,7 +27,7 @@ var _side_box: PanelContainer
 
 
 func _ready() -> void:
-	set_anchors_preset(PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	mouse_filter = MOUSE_FILTER_IGNORE
 	theme = _look()
 	_top()
@@ -36,7 +36,7 @@ func _ready() -> void:
 	_hint = SliceUi.label(self, "", SliceUi.body_font(), 19, SliceUi.IVORY, 7)
 	SliceUi.pin(_hint, PRESET_BOTTOM_LEFT, Vector2(LEFT + 30, -40), Vector2(900, 30))
 	_news = SliceUi.label(self, "", SliceUi.body_font(), 23, SliceUi.LEAF_LIT, 9)
-	_news.set_anchors_preset(PRESET_TOP_WIDE)
+	_news.set_anchors_and_offsets_preset(PRESET_TOP_WIDE)
 	_news.offset_top = 74
 	_news.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	open_group("Land")
@@ -418,7 +418,7 @@ func wait(t: String) -> void:
 	_wait.set_anchors_preset(PRESET_FULL_RECT)
 	add_child(_wait)
 	var l := SliceUi.label(_wait, t, SliceUi.title_font(), 44, SliceUi.LEAF_LIT)
-	l.set_anchors_preset(PRESET_FULL_RECT)
+	l.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 
@@ -445,7 +445,7 @@ func _page(name_: String, title: String) -> VBoxContainer:
 	SliceUi.label(col, title, SliceUi.title_font(), 32, SliceUi.GOLD)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.custom_minimum_size = Vector2(690, 440)
+	scroll.custom_minimum_size = Vector2(690, clampf(size.y - 340.0, 300.0, 620.0))
 	col.add_child(scroll)
 	var list := VBoxContainer.new()
 	list.size_flags_horizontal = SIZE_EXPAND_FILL

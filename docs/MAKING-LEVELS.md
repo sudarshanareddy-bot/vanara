@@ -1,0 +1,175 @@
+# Making a level
+
+A level is one text file. Nothing in the code belongs to one level, so a new
+level is a new file and, if it tells a story, a second one.
+
+Two ways to make one:
+
+- **In the game** (no files, no code): title screen, **Level editor**.
+- **By hand or by Claude**: write `slice/levels/<id>.json`. Best start: copy
+  `slice/levels/mango_groves.json`, a small level made of data only.
+
+They are the same file. A level made in the editor can be moved into the game,
+and a level of the game can be opened in the editor (as a copy).
+
+---
+
+## Part 1. In the editor
+
+1. **A new level** gives a small piece of land with one path. Or pick one of the
+   game's levels: you change a copy, the game keeps its own.
+2. **Left**: things to place. Click one, then click on the land. Small things
+   (trees, animals, rakshasas) stay in your hand until you right-click.
+3. **Click a sign on the land** to choose it. Drag to move it. On the **right**
+   is everything that can be changed about it.
+4. **Story steps** work as soon as they are placed. A new one comes after the
+   one before; thin gold arrows show the order. Under "Comes after" and
+   "Earlier / Later" that can be changed.
+5. **Check** says in plain words what will not work ("The lamp lies in the
+   water"). Click a line and the picture goes there.
+6. **Play** (F5) plays it from the start, **Play from here** (F6) from the
+   middle of the picture. Esc, then **Back to the editor**. Trying a level never
+   touches your real journey.
+7. **Save** (Ctrl S). The copy before it is kept under **History** (the last 60).
+   If the game stops while you work, the next time brings your change back.
+
+| Key | Does |
+|---|---|
+| W A S D, or drag with the right button | look round |
+| Wheel | nearer, farther |
+| F | go to what is chosen |
+| R, Shift R | turn it |
+| Ctrl D | another one like it |
+| Delete | take it away |
+| Ctrl Z, Ctrl Y | undo, do again |
+| Shift while dragging | whole metres |
+| Esc | put the tool away, let go, leave |
+
+Your levels are in `%APPDATA%\Godot\app_userdata\Vanara\levels\` (History, then
+"Open the folder"). To put one into the game itself, send Claude the file and
+say which chapter it belongs to.
+
+What the editor cannot do yet: people who talk, films and leaves of lore (they
+are in the story file, part 3), a mission's drum and its reinforcements, and
+bosses other than Vikata.
+
+---
+
+## Part 2. What makes a level good
+
+Learned from building the first two. Worth reading before the first click.
+
+- **One idea a level.** The Mango Groves is "one evening in the orchards". Say it
+  in one sentence first; every step serves it.
+- **Loud, quiet, loud.** After a fight give half a minute of walking, climbing or
+  finding something. Two fights in a row feel like one long one.
+- **Show the goal early.** A tower, a great tree or smoke that can be seen from
+  the start and is reached at the end.
+- **Paths are 3.5 to 4 m wide, places to fight 7 to 9 m.** Bigger bare ground
+  looks empty. For more room to fight, use a step's `clear`: grass still grows.
+- **Something to climb near every fight,** and leaves to hide in (2 m from where
+  a guard walks, not farther).
+- **A lamp before anything hard,** and about one a minute and a half of play.
+- **A step is 1 to 3 minutes.** Four or five steps make a level of 8 to 12.
+- **Say where the story comes from.** `source` is "Valmiki", "Later tradition" or
+  "Side story", and nobody from the Ramayana does what they never would.
+
+Numbers that work: Angada runs 5.6 m/s. A runner at pace 4.9 can be caught in
+10 to 20 s. Whoever is escorted walks 2.7 m/s. First waves: two enemies; last
+wave of a defence: four, one of them a brute.
+
+---
+
+## Part 3. The file
+
+`x` goes to the upper right of the screen, `z` to the upper left, in metres.
+Everything may be left out except `name`; what it is then stands in `FIRST` in
+`slice/plan.gd`, the only place that reads these files.
+
+| Key | What | Written as |
+|---|---|---|
+| `name`, `kicker`, `intro` | the title, the small line over it, the first words | text |
+| `goal` | what the player reads when nothing else is asked of them | text |
+| `chapter` | 0 the prologue, 1 to 6; -1: only in the editor's list | number |
+| `source` | Valmiki, Later tradition or Side story | text |
+| `land` | middle and half size; river all round | `{"middle":[x,z],"half":[w,l]}` |
+| `seed` | another number, another jungle | number |
+| `start` | where Angada wakes | `[x,z]` |
+| `trail` | paths; both ends the same: a clearing | `[x,z, x,z, half width]` |
+| `hills`, `ponds` | | `[x,z, radius, height or depth]` |
+| `burnt`, `burning` | scorched ground, burning trees | `[x,z,radius]`, `[x,z]` |
+| `groves` | which trees grow wild, in belts along z | `{"below": z, "trees": [["k_mango",0.7], ...]}` |
+| `trees` | trees that must stand just there | `[kind, x,z, height]` |
+| `boughs` | a tree whose bough hangs over a guard's way | `[kind, x,z, toward x,z]` |
+| `hides` | ferns to hide in | `[x,z,radius]` |
+| `buildings` | | `[kind, x,z, turn, size]` |
+| `palms`, `stakes`, `fallen`, `rocks`, `ruins` | | see prologue.json |
+| `lamps` | shrines; **never change an `id` once players have it** | `{id, name, at, wake, great}` |
+| `camps` | guards who are home there | `{id, at, burnt, guards, more, beaten, returns}` |
+| `tasks` | the steps, below; or the name of a file in `slice/missions` | list |
+| `boss` | | `{file, at, ring, lamp, goal, ...}`; `file` is in `slice/boss` |
+| `animals` | `up`: -1 in the air or in a tree | `{kind, at, up}` |
+| `story` | a file in `slice/stories` (its first line explains it) | text |
+| `ending` | the last page | `{page, kicker, says}` |
+| `places` | where Chapters lets one begin | `{id, name, what, lamp or task}` |
+
+A guard is `{"kind": "warrior", "at": [x,z]}`, with `"beat": [[x,z],[x,z]]` if he
+walks a round, or `"looks": [degrees]` if he stands and looks. Kinds: warrior,
+scout, archer, brute, sorcerer.
+
+### Steps (`tasks`)
+
+All have `type`, `id`, `title`, `kicker`, `intro`, `goal`, `area` `[x,z,radius]`,
+`entry` `[x,z]` (he wakes there after a fall), `main` (must be done to finish),
+`after` (id of the step or camp before it), `done` `{title, lore}`, `gift`, and may
+bring their own `guards`, `trees`, `rocks`, `hides`, `clear`, `fires`, `stakes`.
+
+| `type` | He must | Its own keys |
+|---|---|---|
+| `reach` | get there | `up`: metres above the ground |
+| `fight` | drive the guards out | `guards` |
+| `marks` | touch every mark | `marks` `[x,z,height]`, `what` garland or mango, `secs` (0: no hurry) |
+| `chase` | bring the runner down | `kind`, `at`, `path`, `pace`, `blows`, `ambush` `[path point, kind, x,z]`, `says` |
+| `escort` | bring somebody home | `name`, `look`, `at`, `path`, `hp`, `waves` `{at: path point, guards: [[kind,x,z]]}`, `asks`, `thanks` |
+| `defend` | keep a thing whole | `what` lamp, stone or hut, `at`, `hp`, `every`, `waves` `[[[kind,x,z], ...], ...]` |
+| `sneak` | free captives unseen | `captives`, `guards`, `hides`, `drum`, `reinforce`, `cry`, `fury`: see `slice/missions/eight_watchers.json` |
+
+Whoever fails may always try again at once. A step never ends the game.
+
+---
+
+## Part 4. For Claude (or any programmer)
+
+**Making a level, start to finish**
+
+1. Copy `mango_groves.json`; decide path, places, steps on paper.
+2. `godot --headless -- --slice-map level=<id> from=x,z to=x,z scale=8` draws a
+   plan in `shots/map.png`. Look at it before anything else.
+3. `godot --headless -- --slice-tests part=plan level=<id>` reads it like the
+   editor's Check. Mend everything that fails.
+4. `godot --headless -- level=<id> --slice-story scene=spots box=x0,z0,x1,z1`
+   finds flat, open spots for people who talk.
+5. Let a robot play it: `slice/tests/task_tests.gd` (part=tasks) shows how;
+   films: `--slice-tasks`, `--slice-editor`.
+6. `level=<id>` on any command, or in the game's own start line, opens it.
+
+**A new kind of thing to place:** an empty default in `SlicePlan.FIRST`, code that
+reads `level.plan.d.<key>`, and in `slice/editor/things.gd` a line in `TOOLS`, in
+`things()` and in `add()`. If the player must be able to reach it, a line in
+`slice/plan_check.gd`.
+
+**A new kind of step:** a script beside the others in `slice/tasks` that extends
+`SliceTask`; its keys with defaults in `first()`; its name in `kinds()` in
+`task.gd`. Then `_step()` and `_new_step()` in `things.gd`, `_task()` in
+`plan_check.gd`, and a line in the table above. What must survive a save goes in
+`memory()` and `recall()`.
+
+**Rules that keep old levels and saves alive**
+
+- Never reuse a key for another meaning. New keys get a default that changes
+  nothing.
+- Never rename the `id` of a lamp, camp or step in a level that was given out.
+- The jungle is drawn from one line of luck: anything that draws a random number
+  while it is planted moves every tree after it. After touching `level.gd`,
+  compare: `godot --headless -- --slice-print to=/tmp/a.txt` before and after;
+  the two files must be the same.
