@@ -379,9 +379,9 @@ func _draw_board() -> void:
 		return
 	var h := level.hero
 	var s := board.size
+	_draw_devotion(Vector2(88, s.y - 88))
 	_draw_bhakti(h, Vector2(88, s.y - 88))
 	_draw_health(h, Vector2(184, s.y - 78))
-	_draw_devotion(Vector2(88, s.y - 88))
 	_draw_salves(h, Vector2(172, s.y - 40))
 	_draw_weapon(h, Vector2(s.x - 96, s.y - 92))
 	_draw_task(s)
@@ -410,6 +410,13 @@ func _draw_bhakti(h: SliceHero, at: Vector2) -> void:
 		board.draw_circle(at, 24.0 * beat, Color(SliceUi.GOLD, 0.22 * _bloom), true, -1.0, true)
 	board.draw_colored_polygon(SliceUi.petal(at + Vector2(0, 14), 32.0 * beat, 18.0 * beat), Color(0.35, 0.28, 0.2, 0.8).lerp(SliceUi.SAFFRON, _bloom))
 	board.draw_colored_polygon(SliceUi.petal(at + Vector2(0, 12), 19.0 * beat, 10.0 * beat), Color(0.5, 0.42, 0.3, 0.8).lerp(SliceUi.LEAF_LIT, _bloom))
+	var dv := level.devotion
+	if dv.d.level > 0:
+		_badge(board, at + Vector2(-51, 51), dv.d.level, 1.0, 14.0)
+	if dv.shield_left() > 0.0: # the shield runs out along the inside
+		board.draw_arc(at, 62.0, -PI * 0.5, -PI * 0.5 + TAU * dv.shield_left(), 60, SliceUi.LEAF_LIT, 4.0, true)
+	elif dv.has("shield") and show_buttons and dv.shield_button().begins_with("["):
+		SliceUi.draw_glyph(board, "s_shield", at + Vector2(48, 6), 17, 0.9 if level.hero.bhakti >= dv.power("shield").cost else 0.4)
 	if show_buttons:
 		SliceUi.draw_glyph(board, "s_power", at + Vector2(48, 48), 20, 0.55 + 0.45 * _bloom)
 
@@ -425,17 +432,11 @@ func _draw_devotion(at: Vector2) -> void:
 	if k > 0.004:
 		board.draw_arc(at, R, -PI * 0.5, -PI * 0.5 + TAU * k, 72, Color("ff7a1f").lerp(SliceUi.LEAF_LIT, lit), 4.5 + 2.5 * lit, true)
 		board.draw_circle(at + Vector2(0, -R).rotated(TAU * k), 4.0 + 3.0 * lit, SliceUi.LEAF_LIT, true, -1.0, true)
-	if dv.d.level > 0:
-		_badge(board, at + Vector2(-51, 51), dv.d.level, 1.0, 14.0)
-	if dv.shield_left() > 0.0: # the shield runs out along the inside
-		board.draw_arc(at, 62.0, -PI * 0.5, -PI * 0.5 + TAU * dv.shield_left(), 60, SliceUi.LEAF_LIT, 4.0, true)
-	elif dv.has("shield") and show_buttons and dv.shield_button().begins_with("["):
-		SliceUi.draw_glyph(board, "s_shield", at + Vector2(48, 6), 17, 0.9 if level.hero.bhakti >= dv.power("shield").cost else 0.4)
 	if dv.said.is_empty():
 		return
 	var a := clampf(dv.said.t * 4.0, 0.0, 1.0) * clampf((4.0 - dv.said.t) * 2.0, 0.0, 1.0)
 	var line: String = dv.said.says
-	var p := Vector2(30, at.y - 100 - 10.0 * (1.0 - a))
+	var p := Vector2(178, at.y - 66 + 8.0 * (1.0 - a)) # over the petals
 	var wide := SliceUi.line_width(line, font_body, 22) + 44
 	SliceUi.veil(board, Rect2(p + Vector2(-18, -20), Vector2(wide + 40, 40)), 0.7 * a, false)
 	var good: bool = dv.said.good

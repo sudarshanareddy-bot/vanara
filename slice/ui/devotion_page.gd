@@ -175,7 +175,7 @@ func _draw_side() -> void:
 		var need := int(SliceDevotion.read().levels[r.n - 1].need)
 		say = "This lamp burns" if r.have else "Lit at devotion %d. He has %d" % [need, dv.d.points]
 	elif r.sort == "power":
-		say = "His" if r.have else "Not in the game yet" if r.later != "" else dv.how(r.id)
+		say = "Angada has this power" if r.have else "Not in the game yet" if r.later != "" else dv.how(r.id)
 	if say != "":
 		var w := SliceUi.line_width(say, t, 25)
 		var foot := Rect2(s.x * 0.5 - w * 0.5 - 34, s.y - 80, w + 68, 52)

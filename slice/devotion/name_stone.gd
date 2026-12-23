@@ -5,6 +5,7 @@ extends Node3D
 ## and the letters keep a golden light. In the level's file: {id, at}.
 
 const REACH := 2.4
+const GLOW := 0.55
 const NAME := "राम"
 
 var lv: SliceLevel
@@ -32,7 +33,7 @@ func setup(level: SliceLevel, line: Dictionary) -> void:
 	slab.rotation = Vector3(-0.2, 0, 0.035) # old, and sunk a little to one side
 	# the smooth face the name was written on
 	var face := _block(Vector3(0.94, 1.36, 0.05), rock.duplicate())
-	(face.material_override as StandardMaterial3D).albedo_color = Color(1.25, 1.14, 0.96)
+	(face.material_override as StandardMaterial3D).albedo_color = Color(0.98, 0.88, 0.74)
 	face.reparent(slab, false)
 	face.position = Vector3(0, 0.18, 0.2)
 	letters = word(150, 0.0052)
@@ -75,7 +76,7 @@ static func word(size: int, pixel: float) -> Label3D:
 	l.pixel_size = pixel
 	l.outline_size = 10
 	l.outline_modulate = Color(0.55, 0.16, 0.0, 0.85)
-	l.modulate = Color(1.7, 1.2, 0.45)
+	l.modulate = Color(1.4, 0.86, 0.2)
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	l.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return l
@@ -96,18 +97,21 @@ func say(at: Vector3, n: int) -> void:
 	tw.parallel().tween_property(l, "outline_modulate:a", 0.0, 0.5)
 	tw.tween_callback(l.queue_free)
 	var up := create_tween()
-	up.tween_property(light, "light_energy", 0.7 * n, 0.3)
+	up.tween_property(light, "light_energy", 0.4 * n, 0.3)
 
 
 func shine() -> void:
 	lit(true)
 	var tw := create_tween()
-	tw.tween_property(light, "light_energy", 5.0, 0.15)
-	tw.tween_property(light, "light_energy", 1.3, 1.4)
+	tw.tween_property(light, "light_energy", 2.6, 0.15)
+	tw.tween_property(light, "light_energy", GLOW, 1.4)
 
 
 ## Once he has chanted here the letters keep their light.
 func lit(on: bool) -> void:
 	letters.shaded = not on
-	letters.modulate = Color(1.5, 0.78, 0.14) if on else Color(0.78, 0.07, 0.03)
-	light.light_energy = 1.3 if on else 0.0
+	# red still, but burning, with a rim of gold: pale gold would be lost on the stone
+	letters.modulate = Color(1.15, 0.2, 0.02) if on else Color(0.78, 0.07, 0.03)
+	letters.outline_size = 22 if on else 0
+	letters.outline_modulate = Color(1.6, 0.95, 0.25)
+	light.light_energy = GLOW if on else 0.0

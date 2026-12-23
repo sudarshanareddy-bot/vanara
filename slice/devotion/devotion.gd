@@ -14,7 +14,7 @@ extends Node3D
 const FILE := "res://slice/devotion/path.json"
 const SHAPE := {"points": 0, "level": 0, "deeds": [], "powers": [], "broken": 0}
 const FAR := 2.7 ## how near he must stand to let somebody go
-const WEAK := 0.35 ## a guard with less health than this may give up
+const WEAK := 0.5 ## a guard with less health than this may give up
 const KNEELS := 14.0 ## seconds; then he slips away by himself
 
 static var book: Dictionary = {}
@@ -77,8 +77,9 @@ func deed(kind: String, what: String, quiet := false) -> bool:
 	if id in d.deeds:
 		return false
 	d.deeds.append(id)
-	if not quiet:
+	if not quiet and (kind != "lore" or said.is_empty()): # a leaf often comes with the deed itself
 		said = {"says": line.says, "good": true, "t": 0.0}
+	if not quiet:
 		glow = 1.0
 	_grow(int(line.grows))
 	lv.progress.want()
@@ -571,9 +572,9 @@ func tick(dt: float) -> void:
 	if _look <= 0.0:
 		_look = 0.2
 		_calm = lv.bag.calm()
-		if lv.stage == "roam" and not h.dead:
-			_watch_them()
 		_give_powers()
+	if lv.stage == "roam" and not h.dead: # at once, before the next blow of a combo
+		_watch_them()
 	_still = _still + real if _calm and lv.stage == "roam" and spared.is_empty() else 0.0
 	if _calm and value("rest") > 0.0 and not h.dead and lv.stage == "roam":
 		h.hp = minf(h.max_hp, h.hp + value("rest") * dt)

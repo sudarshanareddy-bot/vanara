@@ -8,13 +8,13 @@ extends RefCounted
 const TOOLS := [
 	["Land", [["path", "Path"], ["clearing", "Clearing"], ["hill", "Hill"], ["pond", "Pond"], ["burnt", "Scorched ground"]]],
 	["Plants", [["tree:k_mango", "Mango tree"], ["tree:k_banyan", "Banyan"], ["tree:k_banyan_old", "Old banyan"], ["tree:k_peepal", "Peepal"], ["tree:k_bamboo", "Bamboo"],
-		["tree:island_tree", "Rain tree"], ["tree:k_arecanut1", "Areca palm"], ["palm", "Young palm"], ["hide", "Hiding ferns"], ["burning", "Burning tree"]]],
+		["tree:island_tree", "Rain tree"], ["tree:k_arecanut1", "Areca palm"], ["palm", "Young palm"], ["great", "Great palm"], ["hide", "Hiding ferns"], ["burning", "Burning tree"]]],
 	["Buildings", [["building:hall", "Temple hall"], ["building:gopuram", "Temple tower"], ["building:gopuram_old", "Old tower"], ["building:arch", "Stone gate"], ["building:hut", "Hut"],
 		["building:wall", "Broken wall"], ["building:pillar", "Pillar"], ["building:nandi", "Nandi"], ["building:elephant_stone", "Stone elephant"], ["stake", "War banner"], ["fallen", "Fallen vanara"]]],
 	["Rakshasas", [["camp", "New camp"], ["foe:warrior", "Warrior"], ["foe:scout", "Scout"], ["foe:archer", "Archer"], ["foe:brute", "Brute"], ["foe:sorcerer", "Sorcerer"], ["boss", "Boss: Vikata"]]],
 	["Animals", [["animal:chital", "Spotted deer"], ["animal:blackbuck", "Blackbuck"], ["animal:peacock", "Peacock"], ["animal:macaque", "Monkey"], ["animal:elephant", "Elephant"],
 		["animal:dhole", "Wild dog"], ["animal:myna", "Myna"], ["animal:kite", "Kite"]]],
-	["Story", [["start", "Start here"], ["lamp", "Lamp shrine"], ["step:reach", "Go somewhere"], ["step:fight", "Clear a place"], ["step:gather", "Gather things"], ["step:run", "Timed run"],
+	["Story", [["start", "Start here"], ["lamp", "Lamp shrine"], ["stone", "Name stone"], ["step:reach", "Go somewhere"], ["step:fight", "Clear a place"], ["step:gather", "Gather things"], ["step:run", "Timed run"],
 		["step:chase", "Chase"], ["step:escort", "Escort"], ["step:defend", "Defend"], ["step:sneak", "Free captives"]]],
 ]
 const FOES := [["warrior", "Warrior"], ["scout", "Scout"], ["archer", "Archer"], ["brute", "Brute"], ["sorcerer", "Sorcerer"]]
@@ -135,6 +135,9 @@ static func things(d: Dictionary) -> Array:
 		t.along = [[b, 3]]
 		t.tip = "A bough grows over this spot, to hang from"
 	_rows(out, d, "palms", "Young palm", "plant", 0)
+	_rows(out, d, "great", "Great palm", "plant", 0)
+	for k in d.stones.size():
+		_make(out, "stones/%d" % k, "Name stone", "story", d.stones[k].at, 0, d.stones, d.stones[k]).turn = [d.stones[k], "turn"]
 	_rows(out, d, "hides", "Hiding ferns", "plant", 0, func(h): return [num("How wide", h, 2, 1.0, 3.0, 0.1)], 2)
 	_rows(out, d, "burning", "Burning tree", "burnt", 0)
 	for k in d.rocks.size():
@@ -323,7 +326,7 @@ static func _step(out: Array, d: Dictionary, k: int) -> void:
 
 # ------------------------------------------------------------------ new things
 static func _free_id(d: Dictionary, stem: String) -> String:
-	var have := (d.camps + d.lamps + d.tasks).map(func(x): return x.id)
+	var have := (d.camps + d.lamps + d.stones + d.tasks).map(func(x): return x.id)
 	var n := 1
 	while "%s%d" % [stem, n] in have:
 		n += 1
@@ -350,6 +353,7 @@ static func add(d: Dictionary, tool: String, at: Vector2, near := "") -> String:
 		"burnt": return _put(d, "burnt", here + [9.0])
 		"tree": return _put(d, "trees", [kind] + here + [{"k_banyan": 12.0, "k_banyan_old": 13.0, "k_peepal": 10.5, "k_bamboo": 8.0}.get(kind, 9.0)])
 		"palm": return _put(d, "palms", here)
+		"great": return _put(d, "great", here)
 		"hide": return _put(d, "hides", here + [1.7])
 		"burning": return _put(d, "burning", here)
 		"building": return _put(d, "buildings", [kind] + here + [0.0, 0.9])
@@ -365,6 +369,7 @@ static func add(d: Dictionary, tool: String, at: Vector2, near := "") -> String:
 			return "start"
 		"lamp":
 			return _put(d, "lamps", {"id": _free_id(d, "lamp"), "name": "A lamp shrine", "at": here, "wake": _p(at, -1.8, -0.4), "great": false})
+		"stone": return _put(d, "stones", {"id": _free_id(d, "stone"), "at": here, "turn": 0.0})
 		"boss":
 			d.boss = SlicePlan.filled({"at": here, "goal": "Bring down Vikata", "calls": "Vikata calls his warband", "calls_none": "Vikata calls, and nobody comes"}, SlicePlan.BOSS)
 			return "boss"
@@ -511,7 +516,7 @@ static func twice(d: Dictionary, t: Thing) -> String:
 	if t.key.begins_with("trail/"):
 		key = "trail/%d" % (t.list.size() - 1) + ("/" + t.key.get_slice("/", 2) if t.key.get_slice_count("/") > 2 else "")
 	if t.item is Dictionary and t.item.has("id"):
-		t.list.back().id = _free_id(d, {"camps": "camp", "lamps": "lamp"}.get(t.key.get_slice("/", 0), "step"))
+		t.list.back().id = _free_id(d, {"camps": "camp", "lamps": "lamp", "stones": "stone"}.get(t.key.get_slice("/", 0), "step"))
 	for x in things(d):
 		if x.key == key:
 			if t.key.begins_with("trail/"):
