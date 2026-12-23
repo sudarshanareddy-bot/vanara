@@ -20,7 +20,7 @@ const KINDS := {
 		"idle": "Polearm_Idle", "run": "Polearm_Run", "hp": 40.0, "speed": 5.3, "dmg": 7.0, "reach": 2.5, "radius": 0.42,
 		"blows": ["Spear_Thrust"], "windup": 0.5},
 	"bruiser": {"body": "brute", "right": "club", "left": "", "tall": 2.65, "melee": true, "heavy": true,
-		"tints": [Color(1, 1, 1)],
+		"tints": [Color(0.74, 0.8, 0.95)],
 		"idle": "Idle", "run": "Walk", "hp": 190.0, "speed": 2.7, "dmg": 18.0, "reach": 2.9, "radius": 0.85,
 		"blows": ["Two_Hand_Swing"], "windup": 0.95},
 	"archer": {"body": "archer", "right": "", "left": "bow", "tall": 2.0,
@@ -63,6 +63,7 @@ static func noise() -> Texture2D:
 ## copies, because the burning is per body.
 static func dress(meshes: Array, body: String, tint: Color) -> void:
 	for m: MeshInstance3D in meshes:
+		m.lod_bias = 0.4 # a whole camp of them must stay cheap; nobody sees it from 10 m
 		for s in m.mesh.get_surface_count():
 			var skin: bool = m.name.begins_with("Body")
 			m.set_surface_override_material(s, skin_mat(body, tint) if skin else gear_mat())

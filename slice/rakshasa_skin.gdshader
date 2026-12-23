@@ -18,8 +18,8 @@ void fragment() {
 	float l = dot(c, vec3(0.3, 0.6, 0.1));
 	NORMAL_MAP = texture(normal_tex, UV).rgb;
 	NORMAL_MAP_DEPTH = 1.25;
-	ROUGHNESS = clamp(0.62 - l * 0.25 + (grain - 0.5) * 0.45, 0.3, 0.95);
-	SPECULAR = 0.45;
+	ROUGHNESS = clamp(0.7 - l * 0.2 + (grain - 0.5) * 0.4, 0.42, 0.95);
+	SPECULAR = 0.26; // more than this and black skin turns chalky in the sun
 	// a thin edge of sky light, so that dark skin does not sink into shade
 	float edge = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.5);
 	float g = texture(glow_tex, UV).r;

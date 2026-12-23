@@ -5,6 +5,8 @@ extends "res://slice/tests/move_shots.gd"
 
 var look_at_side := Vector3(-0.35, 0.28, -1.0).normalized() ## where the near camera stands
 var far_off := 4.6
+var foe: SliceDemon ## he is in the picture too
+var watch := Vector3.ZERO ## a fixed place to look at
 
 
 func _ready() -> void:
@@ -78,10 +80,14 @@ func _process(_dt: float) -> void:
 		var side := look_at_side
 		if h.takedown or not h.finishing.is_empty():
 			f = h.position + Vector3(0, 1.0, 0) if h.mover.state != "hang" else f
+		if watch != Vector3.ZERO:
+			f = watch
+		elif is_instance_valid(foe):
+			f = (f + foe.position + Vector3(0, foe.tall() * 0.5, 0)) * 0.5
 		lv.cam.global_position = f + side * far_off
 		lv.cam.look_at(f)
 		lv.cam.fov = 45.0
-		lv.cam.far = 11.0 # only what is around him, so that it films quickly
+		lv.cam.far = 26.0 if watch != Vector3.ZERO or foe else 11.0 # only what is around him, so that it films quickly
 
 
 func _gada() -> void:
@@ -335,3 +341,65 @@ func _crowd() -> void:
 					var o: Vector3 = d.position - h.position
 					angles.append("%d°/%.1f/%s" % [rad_to_deg(atan2(o.x, o.z)), o.length(), d.state])
 			print("brawl crowd ", i, " hp ", h.hp, " ", angles)
+
+
+## One of each new rakshasa in the jungle, and each one's way of striking.
+const LINE := ["scout", "archer", "grunt", "bruiser", "spy", "brute"]
+
+
+func _lineup() -> void:
+	await _spot(Vector3(1.0, 0, -1.5))
+	h.facing = 0.0
+	get_parent().hud.hide()
+	if "gamecam" in OS.get_cmdline_user_args(): # the player sees them like this
+		h.mover.pos = Vector3(0, 0, 9.5)
+		h.position = h.mover.pos
+		lv.snap_camera()
+	watch = Vector3(0, 1.3, 7.0)
+	look_at_side = Vector3(0.0, 0.3, -1.0).normalized()
+	far_off = 9.5
+	for i in LINE.size():
+		var d := lv._spawn(LINE[i], Vector3(4.6 - 1.85 * i, 0, 7.0 + 0.3 * absf(i - 2.5)), "film", false)
+		d.visible = true
+		d.state = "dormant"
+		d.facing = PI
+		d.rotation.y = PI
+		d.anim.play(d.anim_names.idle)
+		d.anim.advance(0.4 * i)
+	await _wait(0.9)
+	if "cost" in OS.get_cmdline_user_args(): # what the six of them add to a picture
+		var tris := []
+		for on in [true, false]:
+			for d in lv.demons:
+				d.visible = on
+			step = 1
+			for i in 3:
+				await _frame(Vector3.ZERO)
+			tris.append(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
+			tris.append(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
+		print("cost: triangles %d with them, %d without; draw calls %d and %d" % [tris[0], tris[2], tris[1], tris[3]])
+
+
+## foe=scout|archer|grunt|bruiser|spy|brute: he fights, Angada stands still.
+func _foes() -> void:
+	for a in OS.get_cmdline_user_args():
+		if not a.begins_with("foe="):
+			continue
+		for k in a.substr(4).split(","):
+			await _spot(Vector3(0, 0, 3.0))
+			h.max_hp = 4000.0
+			h.hp = 4000.0
+			var far := k in ["archer", "spy"]
+			var d := lv._spawn(k, Vector3(2.0, 0, 11.0 if far else 7.0), "film", false)
+			d.visible = true
+			d.state = "chase"
+			d.cd = 0.1
+			look_at_side = Vector3(-0.55, 0.32, 0.1).normalized() if far else Vector3(0.9, 0.3, -0.75).normalized()
+			var was := ""
+			foe = d
+			far_off = 9.0 if far else 6.5 if k == "brute" else 5.0
+			for i in 24 * 5:
+				if d.state != was:
+					was = d.state
+					print("%s frame %d: %s %s, distance %.1f, hero %d" % [k, n, was, d.move_name, d.position.distance_to(h.position), h.hp])
+				await _frame(Vector3.ZERO)
