@@ -56,7 +56,9 @@ func goals() -> Array:
 		return [_nodes[_next()].position] if left > 0.0 else [_at(d.entry)]
 	if area_dist(lv.hero.position) > 14.0:
 		return [_at(d.entry)]
-	return range(_nodes.size()).filter(func(i): return not i in got).map(func(i): return _nodes[i].position)
+	var open_ := range(_nodes.size()).filter(func(i): return not i in got).map(func(i): return _nodes[i].position)
+	open_.sort_custom(func(a, b): return a.distance_squared_to(lv.hero.position) < b.distance_squared_to(lv.hero.position))
+	return open_.slice(0, 2) # the nearest; all at once would only be a crowd of arrows
 
 
 func tick(dt: float) -> bool:
