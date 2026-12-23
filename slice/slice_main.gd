@@ -21,9 +21,11 @@ const SETTINGS := "user://slice_settings.cfg"
 var level: SliceLevel
 var hud: SliceHud
 var menu: SliceMenu
+var film: SliceFilm
 var paused := false
 var settings := {"master": 0.9, "music": 0.75, "effects": 0.9, "fullscreen": false, "shake": true, "quality": 1, "fps": false,
 	"hints": true, "buttons": true, "text": 0, "hold_crouch": false}
+var films := false ## a check wants to see the films
 var _testing := false ## filmed or checked by a script: keeps nothing, never pauses by itself
 
 
@@ -59,6 +61,9 @@ func _ready() -> void:
 	menu = SliceMenu.new()
 	menu.main = self
 	add_child(menu)
+	film = SliceFilm.new()
+	add_child(film)
+	level.story.reads.connect(_read)
 	_apply_settings()
 	hud.set_play_visible(false)
 	level.finished.connect(_on_finished)
@@ -128,7 +133,7 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST and level and level.progress:
 		level.progress.save()
 	# he switches to another window in the middle of a fight
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and level and level.mode == "play" and not paused and not _testing:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and level and level.mode == "play" and not paused and not _testing and not film.playing():
 		toggle_pause()
 
 
@@ -149,6 +154,8 @@ func show_title() -> void:
 func begin_from(place: String) -> void:
 	menu.close()
 	hud.fade.color.a = 1.0
+	if place == "start":
+		await _show("opening")
 	await get_tree().process_frame
 	await get_tree().process_frame
 	_begin(place)
@@ -196,9 +203,31 @@ func leave() -> void:
 	get_tree().reload_current_scene()
 
 
+## A film out of the level's story, over everything; the land stands still behind it.
+func _show(what: String) -> void:
+	if _testing and not films:
+		return
+	get_tree().paused = true
+	get_viewport().disable_3d = true
+	film.play(level.story.film(what))
+	await film.over
+	get_viewport().disable_3d = false
+	get_tree().paused = false
+
+
+## He picked up a bundle of palm leaves: the game waits while he reads.
+func _read(card: String) -> void:
+	if level.mode == "play" and not paused:
+		paused = true
+		get_tree().paused = true
+		menu.leaf(card)
+		_pointer()
+
+
 func _on_finished(stats: Dictionary) -> void:
 	level.hero.input_enabled = false
 	hud.set_play_visible(false)
+	await _show("ending")
 	menu.finished(stats)
 	_pointer()
 

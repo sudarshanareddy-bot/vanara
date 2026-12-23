@@ -151,9 +151,11 @@ func _build_captive(c: Dictionary) -> void:
 	n.rotation.y = deg_to_rad(c.yaw)
 	add_child(n)
 	_rod(Vector3(0, -0.2, -0.26), Vector3(0, 2.25, -0.26), 0.075, _mat(Color(0.15, 0.09, 0.055)), n)
-	var who := SliceScout.new()
+	var who := SliceVanara.new()
 	n.add_child(who)
-	who.setup()
+	who.setup("runner", Color(c.get("tint", "ffffff")))
+	who.anim_names["idle"] = "Idle_Hurt"
+	who.play_clip("Idle_Hurt")
 	var rope := _mat(Color(0.5, 0.38, 0.2))
 	var bonds := Node3D.new()
 	n.add_child(bonds)
@@ -283,7 +285,7 @@ func _free(c: Dictionary) -> void:
 	c.bonds.queue_free()
 	lv.audio.play_at("bell", c.at, -12.0, 1.3)
 	lv.hero.bhakti = minf(lv.hero.max_bhakti, lv.hero.bhakti + 20.0)
-	lv.hud.say("Vanara scout", c.says)
+	lv.hud.say(c.get("who", "Vanara scout"), c.says)
 	c.who.go_free(self, _way_out(c.at))
 	if left_to_free() == 0:
 		_finish()

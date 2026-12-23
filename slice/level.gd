@@ -72,6 +72,7 @@ var camps_broken: Array = []
 var buildings: SliceBuildings
 var meadow: SliceMeadow
 var ground_mask: Texture2D ## the soft noise that ground and grass share
+var story: SliceStory ## who talks, what is told (slice/stories/prologue.json)
 var arena: SliceArena ## Vikata's ground: the wall of smoke, pillars, the flood
 var cam_pitch := CAM_PITCH
 var boss: SliceDemon
@@ -137,6 +138,9 @@ func _ready() -> void:
 		lamps.append(l)
 	_plant_palms()
 	_build_water()
+	story = SliceStory.new()
+	add_child(story)
+	story.setup(self, "prologue")
 	for m in missions:
 		m.build()
 	world.measure_sight()
@@ -1453,6 +1457,7 @@ func _process(dt: float) -> void:
 	_tick_shots(dt)
 	_tick_palms(dt)
 	_tick_orbs(dt)
+	story.tick(dt)
 	_tick_stage(dt)
 	progress.tick(dt)
 	view.tick(dt)
@@ -1587,6 +1592,7 @@ func _tick_camera(dt: float) -> void:
 	if low > 0.0: # and behind him too, so that no sprig hangs between him and the guard
 		chest += (chest - _cam_pos).normalized() * 1.1 * low
 	RenderingServer.global_shader_parameter_set("hero_chest", chest)
+	story.lean(cam)
 
 
 func snap_camera() -> void:

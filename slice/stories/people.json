@@ -1,0 +1,7 @@
+{
+	"about": "Everyone who talks, in every level. look: a body from slice/vanara.gd LOOKS (Angada is the player and needs none). tint colours the fur.",
+	"angada": {"name": "Angada"},
+	"chapala": {"name": "Chapala", "look": "chapala"},
+	"laghu": {"name": "Laghu", "look": "runner"},
+	"scout": {"name": "Vanara scout", "look": "runner"}
+}

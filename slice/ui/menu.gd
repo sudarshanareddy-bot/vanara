@@ -254,6 +254,7 @@ func title() -> void:
 	var items := [["Continue", main.begin_from.bind("continue")], ["New journey", anew.bind("start")]] if on else [["Play", main.begin_from.bind("start")]]
 	_column(items + [
 		["Chapters", journey],
+		["Leaves of lore", leaves.bind(title)],
 		["Moves", moves.bind(title)],
 		["Settings", settings.bind(title)],
 		["Credits", credits.bind(title)],
@@ -514,9 +515,52 @@ func credits(back: Callable) -> void:
 	_writing(box, "Shuka is Ravana's spy in Valmiki's Ramayana. The fight in the grove is a side story written for this game.", 22)
 	var f := FileAccess.open("res://slice/assets/credits.json", FileAccess.READ)
 	var d: Variant = JSON.parse_string(f.get_as_text()) if f else null
+	var seen := {}
+	for p in SliceStory.read("pictures").values():
+		if p is Dictionary and not seen.has(p.source):
+			seen[p.source] = true
+			_writing(box, "Painting:  %s  (public domain, %s)" % [p.source, p.line], 19, SliceUi.INK)
 	if d is Dictionary:
 		for a in d.assets:
 			_writing(box, "%s:  %s  (%s)" % [str(a.use).left(1).to_upper() + str(a.use).substr(1), a.source, a.licence], 19, SliceUi.INK)
+
+
+# ------------------------------------------------------------------ leaves of lore
+## Every leaf found so far, and how many are still out there.
+func leaves(back: Callable) -> void:
+	_open("leaves", back, 0.45)
+	var all: Array = SliceStory.read("cards").order
+	var have := SliceStory.found()
+	_heading("Leaves of lore", "%d of %d found" % [all.filter(func(id): return id in have).size(), all.size()], 40.0)
+	var items := []
+	for id in all:
+		items.append([SliceStory.card(id).title if id in have else "Not found yet", Callable(), "", not id in have])
+	var col := _column(items, Vector2(70, 136), 400.0)
+	var box := _sheet(540.0, 60.0, 70.0, 76.0)
+	var kids := col.get_children().filter(func(x): return x is SliceLeafButton)
+	for i in kids.size():
+		kids[i].focus_entered.connect(_leaf_page.bind(box, all[i]))
+	_go(kids[maxi(0, all.find_custom(func(id): return id in have))])
+
+
+func _leaf_page(box: VBoxContainer, id: String) -> void:
+	_scroll.scroll_vertical = 0
+	if id in SliceStory.found():
+		return SliceLoreLeaf.write(box, id, 330.0)
+	for c in box.get_children():
+		box.remove_child(c)
+		c.queue_free()
+	_writing(box, "This leaf is still out there. Look for bundles of palm leaves tied with red cord, talk to people, and see things through.", 24)
+
+
+## One leaf, just picked up.
+func leaf(id: String) -> void:
+	_open("leaf", main.toggle_pause, 0.45)
+	var wide := minf(980.0, _root.get_viewport_rect().size.x - 160.0)
+	var side := (_root.get_viewport_rect().size.x - wide) * 0.5
+	SliceLoreLeaf.write(_sheet(side, 56.0, side, 124.0), id, 340.0)
+	_column([["Go on", main.toggle_pause]], Vector2(side, _root.get_viewport_rect().size.y - 118.0), 300.0)
+	_go()
 
 
 # ------------------------------------------------------------------ pause
@@ -525,6 +569,7 @@ func pause() -> void:
 	_heading("Paused", "", 96)
 	_column([
 		["Resume", main.toggle_pause],
+		["Leaves of lore", leaves.bind(pause)],
 		["Moves", moves.bind(pause)],
 		["Settings", settings.bind(pause)],
 		["Restart from the last lamp", main.last_light],
