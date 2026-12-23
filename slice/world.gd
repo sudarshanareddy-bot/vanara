@@ -690,6 +690,84 @@ func measure_sight() -> void:
 						_tops[k] = maxf(_tops[k], l.top(x, z))
 
 
+# ------------------------------------------------------------------ ways round things
+var _ways: AStarGrid2D ## one-metre squares a rakshasa can walk on
+
+
+## After measure_sight: where one can walk, for whoever must find a way there.
+func measure_ways() -> void:
+	_ways = AStarGrid2D.new()
+	_ways.region = Rect2i(0, 0, W, H)
+	_ways.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	_ways.default_compute_heuristic = AStarGrid2D.HEURISTIC_OCTILE
+	_ways.default_estimate_heuristic = AStarGrid2D.HEURISTIC_OCTILE
+	_ways.update()
+	var shut := PackedByteArray()
+	shut.resize(W * H)
+	for j in H:
+		for i in W:
+			var y := height(X0 + i + 0.5, Z0 + j + 0.5)
+			var bad := y < WATER + 0.3
+			for q in SQ * SQ:
+				var k := (j * SQ + q / SQ) * W * SQ + i * SQ + q % SQ
+				bad = bad or absf(_tops[k] - y) > STEP_UP + 0.25 * STEEP
+			if bad:
+				shut[j * W + i] = 1
+				_ways.set_point_solid(Vector2i(i, j))
+	for j in range(1, H - 1): # keep a little off walls where there is room
+		for i in range(1, W - 1):
+			var k := j * W + i
+			if shut[k] == 0 and shut[k - 1] + shut[k + 1] + shut[k - W] + shut[k + W] > 0:
+				_ways.set_point_weight_scale(Vector2i(i, j), 2.0)
+
+
+func _way_sq(p: Vector3) -> Vector2i:
+	var c := Vector2i(floori(p.x) - X0, floori(p.z) - Z0).clamp(Vector2i.ZERO, Vector2i(W - 1, H - 1))
+	if not _ways.is_point_solid(c):
+		return c
+	var best := Vector2i(-1, -1)
+	var least := INF
+	for j in range(-3, 4):
+		for i in range(-3, 4):
+			var q := c + Vector2i(i, j)
+			if _ways.is_in_boundsv(q) and not _ways.is_point_solid(q):
+				var far := Vector2(X0 + q.x + 0.5 - p.x, Z0 + q.y + 0.5 - p.z).length()
+				if far < least:
+					least = far
+					best = q
+	return best
+
+
+## Nothing in the way of walking straight from a to b?
+func open_way(a: Vector3, b: Vector3) -> bool:
+	var n := ceili(Vector2(b.x - a.x, b.z - a.z).length() * 2.0)
+	for i in range(1, n):
+		var p := a.lerp(b, float(i) / n)
+		var c := Vector2i(floori(p.x) - X0, floori(p.z) - Z0)
+		if not _ways.is_in_boundsv(c) or _ways.is_point_solid(c):
+			return false
+	return true
+
+
+## The corners to walk by from a to b. Empty when there is no way on foot.
+func way(a: Vector3, b: Vector3) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	var from := _way_sq(a)
+	var to := _way_sq(b)
+	if from.x < 0 or to.x < 0:
+		return out
+	# looked for from the far end: atop a cliff that is a small place, soon searched
+	var ids := _ways.get_id_path(to, from)
+	ids.reverse()
+	var at := a
+	for i in range(1, ids.size()): # only the squares where he must turn
+		var here := Vector3(X0 + ids[i].x + 0.5, a.y, Z0 + ids[i].y + 0.5)
+		if i == ids.size() - 1 or not open_way(at, Vector3(X0 + ids[i + 1].x + 0.5, a.y, Z0 + ids[i + 1].y + 0.5)):
+			out.append(here)
+			at = here
+	return out
+
+
 ## Can an eye at a see the point b?
 func sees(a: Vector3, b: Vector3) -> bool:
 	var v := b - a

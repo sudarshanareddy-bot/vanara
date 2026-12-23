@@ -117,6 +117,7 @@ func _ready() -> void:
 	for m in missions:
 		m.build()
 	world.measure_sight()
+	world.measure_ways()
 	view = SliceStealthView.new()
 	add_child(view)
 	view.setup(self)
@@ -1895,13 +1896,16 @@ func on_roused(d: SliceDemon, _again: bool) -> void:
 var _told := -100.0
 
 
-func on_search(_d: SliceDemon) -> void:
-	if elapsed - _told > 8.0:
+func on_search(d: SliceDemon) -> void:
+	if d.chased and elapsed - _told > 8.0:
 		_told = elapsed
 		hud.toast("They have lost sight of you. Keep away from where they saw you last")
 
 
 func on_gave_up(d: SliceDemon) -> void:
+	if not d.chased:
+		return
+	d.chased = false
 	for o in demons:
 		if is_instance_valid(o) and not o.dead and o.group == d.group and o.state in ["chase", "search"]:
 			return

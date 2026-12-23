@@ -365,6 +365,7 @@ var _say_who: Label
 var _say_what: Label
 var _say_t := 0.0
 var _hold := 0.0
+var _plate_box: StyleBoxFlat
 var _eye := 0.0 ## the eye under him fades in when he sneaks
 
 
@@ -493,13 +494,22 @@ func _draw_stealth() -> void:
 			word += "  ·  they are searching"
 		col.a = _eye
 		var c := Vector2(draw_layer.size.x * 0.5, draw_layer.size.y - 212.0)
-		_draw_eye(c, open, col)
-		var wide := font_title.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
-		draw_layer.draw_string_outline(font_title, c + Vector2(-wide * 0.5, 30.0), word, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, 6, Color(0, 0, 0, 0.85 * _eye))
-		draw_layer.draw_string(font_title, c + Vector2(-wide * 0.5, 30.0), word, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, col)
+		var wide := font_title.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
+		draw_layer.draw_style_box(_plate(_eye), Rect2(c.x - wide * 0.5 - 44.0, c.y - 20.0, wide + 88.0, 40.0))
+		_draw_eye(c + Vector2(-wide * 0.5 - 16.0, 0), open, col)
+		draw_layer.draw_string(font_title, c + Vector2(-wide * 0.5 + 16.0, 8.5), word, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, col)
 	if _hold > 0.0:
 		draw_layer.draw_arc(me, 34.0, 0, TAU, 32, Color(0, 0, 0, 0.55), 9.0, true)
 		draw_layer.draw_arc(me, 34.0, -PI / 2, -PI / 2 + TAU * minf(_hold, 1.0), 32, Color(1.0, 0.8, 0.4), 6.0, true)
+
+
+## The dark plate behind words that must be read over any leaf or stone.
+func _plate(show: float) -> StyleBoxFlat:
+	if _plate_box == null:
+		_plate_box = StyleBoxFlat.new()
+		_plate_box.set_corner_radius_all(20)
+	_plate_box.bg_color = Color(0.03, 0.03, 0.02, 0.62 * show)
+	return _plate_box
 
 
 ## A lozenge that fills from below, with ? or ! beside it once he acts.
