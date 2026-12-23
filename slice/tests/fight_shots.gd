@@ -310,16 +310,22 @@ func _boughs() -> void:
 
 ## The takedown as the player meets it: a guard on his beat, the game's own camera.
 func _beat() -> void:
-	var b := _on_bough(lv.over_beat[1 if "second" in OS.get_cmdline_user_args() else (2 if "third" in OS.get_cmdline_user_args() else 0)])
+	var which := 1 if "second" in OS.get_cmdline_user_args() else (2 if "third" in OS.get_cmdline_user_args() else 0)
+	for a in OS.get_cmdline_user_args(): # or bough=3, any of them
+		if a.begins_with("bough="):
+			which = int(a.substr(6))
+	print("boughs over beats: ", lv.over_beat)
+	var b := _on_bough(lv.over_beat[which])
 	await _wait(0.6)
 	await _press("s_hang", 2)
 	await _wait(0.8)
 	var drew := step
 	for i in 400:
-		step = 24 # waiting for him: a picture now and then
+		step = maxi(24, drew) # waiting for him: a picture now and then
 		await _frame(Vector3.ZERO)
 		var q := h._silent_prey()
 		if q and not q.drop:
+			print("bough: within reach after %.1f s" % (i / 24.0))
 			break
 	step = drew
 	await _press("s_interact", 2)

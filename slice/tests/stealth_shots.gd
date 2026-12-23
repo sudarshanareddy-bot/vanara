@@ -30,7 +30,7 @@ func _low(at: Vector3) -> void:
 
 ## The camp as he first meets it, from several hiding places.
 func _look() -> void:
-	for p in [Vector3(-13.5, 0, 82.5), Vector3(-18.9, 0, 80.0), Vector3(-26.9, 0, 74.4), Vector3(-30.6, 0, 73.4), Vector3(-37.6, 0, 71.6), Vector3(-36.6, 0, 82.2), Vector3(-31.6, 0, 87.2)]:
+	for p in [Vector3(-13.5, 0, 82.5), Vector3(-18.9, 0, 80.0), Vector3(-26.9, 0, 74.4), Vector3(-30.6, 0, 73.4), Vector3(-37.6, 0, 71.6), Vector3(-36.6, 0, 82.2), Vector3(-33.6, 0, 89.4)]:
 		await _low(p)
 		var was := step
 		step = 1000
@@ -99,7 +99,7 @@ func _spotted() -> void:
 	for q in [Vector3(-22.5, 0, 82.0), Vector3(-26.8, 0, 87.8)]:
 		await _run_to(q, 2.6)
 	h.crouching = true
-	await _run_to(Vector3(-31.6, 0, 87.2), 3.0)
+	await _run_to(Vector3(-33.6, 0, 89.4), 3.0)
 	await _wait(7.0)
 
 
