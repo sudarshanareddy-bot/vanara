@@ -44,6 +44,10 @@ var poise := 0.0 ## Vikata's balance: heavy blows wear it down
 var fly := Vector3.ZERO ## speed while a blow carries him through the air
 var spin_hit := 0.0
 var spear: Node3D ## stuck in him
+var chased := false ## he has seen Angada in this hunt
+var _way := PackedVector3Array()
+var _way_to := Vector3.INF
+var _way_t := 0.0
 var _slide := Vector3.ZERO ## pushed back by a blow, over a few frames
 var mercy := 0.0 ## a moment without a second launch
 var _beat_i := 0
@@ -232,7 +236,13 @@ void fragment() {
 	ALBEDO = base.rgb * sk * (0.7 + 0.6 * n);
 	ROUGHNESS = 0.55 - metal * 0.25;
 	METALLIC = metal;
-	EMISSION = glow.rgb * c * energy * pulse + glow.rgb * burn * 3.0 * (1.0 - n);
+	EMISSION = glow.rgb * c * energy * pulse;
+	if (burn > 0.0) { // he chars and is eaten away, with a thin glowing edge
+		float left = n - mix(0.22, 0.78, burn);
+		if (left < 0.0) discard;
+		ALBEDO *= mix(1.0, 0.12, smoothstep(0.0, 0.25, burn));
+		EMISSION = EMISSION * (1.0 - burn) + vec3(1.0, 0.3, 0.05) * smoothstep(0.035, 0.0, left) * 5.0;
+	}
 	RIM = 0.3;
 	RIM_TINT = 0.2;
 }
@@ -399,6 +409,7 @@ func rouse(call_others := true) -> void:
 		known = level.hero.position
 	_set_state("chase")
 	cd = randf_range(0.5, 1.2)
+	chased = true
 	level.on_roused(self, hunting)
 	level.audio.play_at("growl%d" % (randi() % 2), global_position, -2.0, 1.0 if kind != "spy" else 1.5)
 	if call_others:
@@ -541,8 +552,9 @@ func tick(dt: float) -> void:
 		"return":
 			var back := home - position
 			back.y = 0
-			turn_towards(back, dt, 6.0)
-			position += back.limit_length(1.0) * 1.7 * dt
+			var by := _towards(home)
+			turn_towards(by, dt, 6.0)
+			position += by * minf(back.length(), 1.0) * 1.7 * dt
 			play_clip("walk", 0.2, 1.2)
 			hp = minf(max_hp, hp + max_hp * 0.2 * dt)
 			if back.length() < 0.6 or st_t > 5.0 and _stuck(dt) or st_t > 40.0:
@@ -581,11 +593,12 @@ func tick(dt: float) -> void:
 				# out of sight: he runs to where he last saw him, and looks there
 				var to_last := known - position
 				to_last.y = 0
-				turn_towards(to_last, dt, 8.0)
+				var by := _towards(known)
+				turn_towards(by, dt, 8.0)
 				if to_last.length() < 1.4 or lost > 7.0 or lost > 2.5 and _stuck(dt):
 					_begin_search()
 				else:
-					position += to_last.normalized() * speed * dt
+					position += by * speed * dt
 					play_clip("run", 0.2, 0.9 * speed / 4.0)
 				return _finish(dt, before)
 			var m: SliceMover = hero.mover
@@ -618,12 +631,19 @@ func tick(dt: float) -> void:
 				# grunts who must wait their turn prowl round him, spread out
 				var waits: bool = melee() and (cd > 0.35 or level.attackers() >= 2)
 				var want := 3.1 if waits else reach * 0.85
+<<<<<<< HEAD
 				var side := _elbow_room(dist) if melee() and dist < 7.0 else 0.0
+=======
+				var by := _towards(hero.position) if dist > 2.5 else to_hero.normalized()
+				if by.dot(to_hero.normalized()) < 0.9:
+					turn_towards(by, dt, 16.0)
+				var side := _elbow_room(dist) if kind == "grunt" and dist < 7.0 else 0.0
+>>>>>>> origin/claude/project-thread-uv6wd3
 				if dist > want:
 					var sp := speed * (1.25 if enraged else 1.0)
 					if waits and dist < 5.0:
 						sp *= 0.5
-					position += (to_hero.normalized() + to_hero.normalized().cross(Vector3.UP) * side).limit_length(1.0) * sp * dt
+					position += (by + by.cross(Vector3.UP) * side).limit_length(1.0) * sp * dt
 					play_clip("run", 0.2, 0.9 * sp / 4.0)
 				elif absf(side) > 0.25:
 					position += to_hero.normalized().cross(Vector3.UP) * side * speed * 0.55 * dt
@@ -1043,8 +1063,9 @@ func _go_and_look(dt: float) -> void:
 		return
 	if _look_t <= 0.0:
 		if to.length() > (1.0 if called else 1.5) and not (st_t > 2.0 and _stuck(dt)) and st_t < 16.0:
-			turn_towards(to, dt, 6.0)
-			position += to.normalized() * 1.9 * dt
+			var by := _towards(known)
+			turn_towards(by, dt, 6.0)
+			position += by * 1.9 * dt
 			play_clip("walk", 0.2, 1.3)
 			return
 		_goal_yaw = facing
@@ -1078,8 +1099,9 @@ func _search(dt: float) -> void:
 	var to: Vector3 = _tour[0] - position
 	to.y = 0
 	if _look_t <= 0.0 and to.length() > 0.9 and not _stuck(dt):
-		turn_towards(to, dt, 7.0)
-		position += to.normalized() * 2.7 * dt
+		var by := _towards(_tour[0])
+		turn_towards(by, dt, 7.0)
+		position += by * 2.7 * dt
 		play_clip("walk", 0.2, 1.9)
 		return
 	if _look_t <= 0.0:
@@ -1100,11 +1122,12 @@ func _run_to_drum(dt: float) -> void:
 	if not level.drum_whole(group) or st_t > 14.0 or st_t > 2.0 and _stuck(dt):
 		_set_state("chase")
 		return
-	turn_towards(to, dt, 9.0)
+	var by := _towards(level.drum_of(group))
+	turn_towards(by, dt, 9.0)
 	if to.length() < 1.5:
 		_set_state("drumming")
 		return
-	position += to.normalized() * speed * 1.1 * dt
+	position += by * speed * 1.1 * dt
 	play_clip("run", 0.2, 1.1 * speed / 4.0)
 
 
@@ -1131,6 +1154,22 @@ func go_home() -> void:
 
 
 ## Has he hardly moved for a while, though he wants to?
+## Which way to walk to get there: straight, or round what stands between.
+func _towards(there: Vector3) -> Vector3:
+	var v := (there - position) * Vector3(1, 0, 1)
+	var w: SliceWorld = level.world
+	if v.length() < 1.2 or w.open_way(position, there):
+		_way = PackedVector3Array()
+		return v.normalized()
+	if level.elapsed > _way_t or _way_to.distance_to(there) > 2.0:
+		_way = w.way(position, there)
+		_way_t = level.elapsed + (1.0 if _way.size() > 0 else 2.5) + randf() * 0.3
+		_way_to = there
+	while _way.size() > 0 and Vector2(_way[0].x - position.x, _way[0].z - position.z).length() < 0.5:
+		_way.remove_at(0)
+	return ((_way[0] - position) * Vector3(1, 0, 1)).normalized() if _way.size() > 0 else v.normalized()
+
+
 func _stuck(dt: float) -> bool:
 	_been_t += dt
 	if _been_t < 0.8:
@@ -1156,8 +1195,9 @@ func _walk_beat(dt: float) -> void:
 			st_t = 0.0
 		return
 	st_t = 0.0
-	turn_towards(to, dt, 4.0)
-	position += to.normalized() * 1.35 * dt
+	var by := _towards(beat[_beat_i])
+	turn_towards(by, dt, 4.0)
+	position += by * 1.35 * dt
 	play_clip("walk", 0.3, 0.95)
 
 

@@ -43,7 +43,10 @@ func _ready() -> void:
 	h.max_hp = 1000.0
 	h.hp = 1000.0
 	await _frames(5)
-	await get_tree().create_timer(2.6).timeout
+	for i in 80: # game time, not clock time: a busy computer runs slowly
+		if lv._live_demons() == 5:
+			break
+		await get_tree().create_timer(0.1).timeout
 	_check(lv._live_demons() == 5, "the whole camp wakes when he is near (%d)" % lv._live_demons())
 	await _up_a_tree(lv)
 	await _clear_group(lv, "a1")

@@ -23,18 +23,23 @@ render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled, blend_m
 uniform vec4 tint : source_color;
 uniform float show = 0.0;
 varying float low;
-void vertex() { low = COLOR.r; }
+varying float reach;
+varying float wide;
+void vertex() { low = COLOR.r; reach = UV2.x; wide = UV2.y; }
 void fragment() {
-	// UV.x: 0 at his feet, 1 where his sight ends. UV.y: 0..1 across the fan
-	float side = smoothstep(0.0, 0.05, UV.y) * smoothstep(1.0, 0.95, UV.y);
+	// UV.x: 0 at his feet, 1 where his sight ends. UV.y: 0..1 across the fan.
+	// reach: metres he sees along this ray. wide: metres across the fan here.
+	float m = UV.x * reach;
+	float ends = min(UV.y, 1.0 - UV.y) * wide;
+	float line = smoothstep(0.17, 0.09, ends);
 	float inner = step(UV.x, low);
-	float edge = smoothstep(0.03, 0.0, abs(UV.x - low)) * step(low, 0.97);
-	float rim = smoothstep(0.93, 1.0, UV.x);
-	float line = 1.0 - smoothstep(0.0, 0.035, min(UV.y, 1.0 - UV.y));
-	float bars = 0.55 + 0.45 * step(0.5, fract(UV.x * 14.0));
-	float a = mix(0.13 * bars, 0.3, inner) * side + edge * 0.35 + rim * 0.3 + line * 0.3;
+	float ring = smoothstep(0.12, 0.05, abs(UV.x - low) * reach) * step(low, 0.97);
+	float rim = smoothstep(0.2, 0.1, reach - m);
+	float bars = smoothstep(0.42, 0.5, abs(fract(m * 0.8) - 0.5) * 2.0);
+	float body = mix(0.035 + 0.1 * bars, 0.17 + 0.1 * UV.x, inner);
+	float a = max(body, max(max(line, rim) * 0.62, ring * 0.8));
 	ALBEDO = tint.rgb;
-	ALPHA = clamp(a, 0.0, 0.8) * show * smoothstep(0.0, 0.06, UV.x);
+	ALPHA = a * show * smoothstep(0.35, 0.9, m);
 }
 """
 
@@ -113,6 +118,7 @@ func _draw_fan(d: SliceDemon, node: MeshInstance3D) -> void:
 	var eye := d.eye()
 	var pos := PackedVector3Array()
 	var uv := PackedVector2Array()
+	var uv2 := PackedVector2Array()
 	var col := PackedColorArray()
 	var idx := PackedInt32Array()
 	var arc := deg_to_rad(k.arc)
@@ -127,6 +133,7 @@ func _draw_fan(d: SliceDemon, node: MeshInstance3D) -> void:
 			p.y = w.floor_at(Vector3(p.x, d.position.y + 1.2, p.z), 0.6, false).y + 0.1
 			pos.append(p)
 			uv.append(Vector2(q, float(i) / (RAYS - 1)))
+			uv2.append(Vector2(far, arc * far * q))
 			col.append(Color(minf(k.low / maxf(far, 0.1), 1.0), 0, 0))
 			if i > 0 and r > 0:
 				var b := i * RINGS + r
@@ -135,6 +142,7 @@ func _draw_fan(d: SliceDemon, node: MeshInstance3D) -> void:
 	arr.resize(Mesh.ARRAY_MAX)
 	arr[Mesh.ARRAY_VERTEX] = pos
 	arr[Mesh.ARRAY_TEX_UV] = uv
+	arr[Mesh.ARRAY_TEX_UV2] = uv2
 	arr[Mesh.ARRAY_COLOR] = col
 	arr[Mesh.ARRAY_INDEX] = idx
 	var mesh := node.mesh as ArrayMesh

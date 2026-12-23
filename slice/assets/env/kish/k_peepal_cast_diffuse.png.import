@@ -2,20 +2,20 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://055m8mjxsy6p"
-path.s3tc="res://.godot/imported/k_banyan_Image_0.jpg-44567fa6dfd8ba52b602b7591852752e.s3tc.ctex"
+uid="uid://80x058s3c077"
+path.s3tc="res://.godot/imported/k_peepal_cast_diffuse.png-85cb4bfb168af52b85ee033ac5e7fe74.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
 generator_parameters={
-"md5": "d417b21809fc27e5fac0022ea8b0b00b"
+"md5": "c4d961f7661479b8b3b74e0e4082b58f"
 }
 
 [deps]
 
-source_file="res://slice/assets/env/kish/k_banyan_Image_0.jpg"
-dest_files=["res://.godot/imported/k_banyan_Image_0.jpg-44567fa6dfd8ba52b602b7591852752e.s3tc.ctex"]
+source_file="res://slice/assets/env/kish/k_peepal_cast_diffuse.png"
+dest_files=["res://.godot/imported/k_peepal_cast_diffuse.png-85cb4bfb168af52b85ee033ac5e7fe74.s3tc.ctex"]
 
 [params]
 

@@ -55,6 +55,23 @@ func _bush() -> void:
 	await _wait(1.9)
 
 
+## Every guard walks to the far side of the camp and back: does he get there?
+func _ways() -> void:
+	var t := Time.get_ticks_usec()
+	lv.world.measure_ways()
+	print("measure_ways %.0f ms" % ((Time.get_ticks_usec() - t) / 1000.0))
+	var longest := 0
+	for a in lv.missions[0].d.hides:
+		for b in lv.missions[0].d.hides:
+			t = Time.get_ticks_usec()
+			var w := lv.world.way(Vector3(a[0], 0, a[1]), Vector3(b[0], 0, b[1]))
+			longest = maxi(longest, Time.get_ticks_usec() - t)
+			if w.is_empty() and a != b:
+				print("no way ", a, b)
+	print("slowest way %.1f ms" % (longest / 1000.0))
+	await get_tree().process_frame
+
+
 func _behind() -> void:
 	_alone()
 	var d := _guard(Vector3(0, 0, 8), 0.6)
@@ -64,6 +81,7 @@ func _behind() -> void:
 		if not h._silent_prey().is_empty():
 			break
 		await _frame(((d.position - h.position) * Vector3(1, 0, 1)).normalized())
+	look_at_side = h.forward().cross(Vector3.UP) + Vector3(0, 0.25, 0)
 	await _press("s_interact", 2)
 	await _wait(1.8)
 

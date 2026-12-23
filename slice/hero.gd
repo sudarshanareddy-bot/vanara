@@ -1102,8 +1102,13 @@ func _tick_grab(dt: float) -> void:
 		_shown = mine
 		facing = atan2(way.x, way.z)
 		look.reach_to(at + Vector3(0, d.tall() * 0.84, 0) + way * 0.1, smoothstep(0.02, 0.22, k.t))
+		# bent back over his arm, the guard's knees give way
+		d.model.rotation.x = -0.42 * pull
+		d.model.position.y = -0.3 * pull
 		if k.t > 0.24 and not k.has("held"):
 			k.held = true
+			if not k.leaves:
+				play_clip("Idle", 0.22) # he rises behind him and hauls him back
 			d.play_action("Hit_Chest", 0.55, 0.08)
 			level.audio.play_at("hit0", d.position, -16.0, 1.3)
 			if k.leaves:
@@ -1114,7 +1119,10 @@ func _tick_grab(dt: float) -> void:
 			k.step = 1
 			look.reach_to(at, 0.0)
 			d.seized = false
+			d.model.rotation.x = 0.0
+			d.model.position.y = 0.0
 			level.silent_kill(self, d)
+			play_clip("Crouch_Idle", 0.35)
 	elif k.t > 1.3:
 		takedown = {}
 

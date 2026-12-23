@@ -120,6 +120,7 @@ func _ready() -> void:
 	for m in missions:
 		m.build()
 	world.measure_sight()
+	world.measure_ways()
 	view = SliceStealthView.new()
 	add_child(view)
 	view.setup(self)
@@ -657,7 +658,7 @@ func _grow_over(kind: String, spot: Vector3, camp: Vector3) -> void:
 					# the camera ducks in from (-1, 0, -1): keep the trunk out of its way
 					if (trunk - spot).normalized().dot(Vector3(0.7071, 0, 0.7071)) < -0.2:
 						continue
-					var score := trunk.distance_to(camp) + out * 0.5 - absf(rise - 3.8) * 3.0
+					var score := trunk.distance_to(camp) + out * 0.8 - absf(rise - 3.8) * 3.0
 					if score > most:
 						most = score
 						best = {"trunk": trunk, "tall": tall, "yaw": yaw, "bough": Vector3(spot.x, height_at(spot.x, spot.z) + rise, spot.z)}
@@ -730,6 +731,9 @@ func _grow(kind: String, pos: Vector3, tall: float, yaw: float, room := 4.5) -> 
 
 
 var _woods := {}
+## Trees whose trunk tools/prepare_plants.py cast anew: their limbs already
+## run through the heart of the wood.
+const CAST := ["k_banyan", "k_banyan_old", "k_peepal", "k_mango"]
 
 
 ## The measured bark of a kind of tree (its trunk mesh, not twigs or leaves).
@@ -738,7 +742,7 @@ func _wood_of(kind: String, e: Dictionary) -> Dictionary:
 		for part in e.parts:
 			var label: String = part[0].surface_get_material(0).resource_name
 			if not label.ends_with("leaves") and not label.ends_with("branches"):
-				_woods[kind] = SliceWorld.measure_bark(_wood(kind), part[0], (e.off as Transform3D).affine_inverse() * part[1], true)
+				_woods[kind] = SliceWorld.measure_bark(_wood(kind), part[0], (e.off as Transform3D).affine_inverse() * part[1], not kind in CAST)
 				_woods[kind].kind = kind
 	return _woods[kind]
 
@@ -844,9 +848,9 @@ func _see_through(mesh: Mesh, name: String) -> Mesh:
 		var leafy := m.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED
 		var ours := name.begins_with("k_")
 		# the scans were shot in a dry season: leaves get their monsoon green back
-		sm.set_shader_parameter("tint", m.albedo_color * (TINTS.get(name, Color(0.6, 0.76, 0.5) if leafy else Color.WHITE) if ours else Color(0.66, 0.9, 0.42) if leafy else Color.WHITE))
+		sm.set_shader_parameter("tint", m.albedo_color * (Color.WHITE if name in CAST and not leafy else TINTS.get(name, Color(0.6, 0.76, 0.5) if leafy else Color.WHITE) if ours else Color(0.66, 0.9, 0.42) if leafy else Color.WHITE))
 		sm.set_shader_parameter("cut", maxf(m.alpha_scissor_threshold, 0.3) if leafy else 0.0)
-		sm.set_shader_parameter("folds", 1.0 if tall and _folds(m) else 0.0)
+		sm.set_shader_parameter("folds", (2.0 if m.resource_name.ends_with("cast_branches") else 1.0) if tall and _folds(m) else 0.0)
 		out.surface_set_material(i, sm)
 	_clear[mesh] = out
 	return out
@@ -855,6 +859,9 @@ func _see_through(mesh: Mesh, name: String) -> Mesh:
 ## Leaves and twigs fold aside in front of the camera; trunks never do.
 func _folds(m: BaseMaterial3D) -> bool:
 	return m.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED or m.resource_name.ends_with("branches")
+
+
+const BRANCH_LENGTH := 0.8 ## as cut by tools/prepare_plants.py
 
 
 ## Copies a plant's mesh, telling every corner of a leaf where that leaf's
@@ -891,6 +898,22 @@ func _with_leaf_middles(mesh: ArrayMesh) -> ArrayMesh:
 				root[i] = a
 				sum[a] += vs[i]
 				count[a] += 1
+			if m.resource_name.ends_with("cast_branches"):
+				# lengths of branch, not leaves: all scraps of one length go together
+				var lengths := {}
+				for i in vs.size():
+					if root[i] == i:
+						var c := sum[i] / count[i]
+						lengths.get_or_add(Vector3i((c / BRANCH_LENGTH).floor()), []).append(i)
+				var into := PackedInt32Array(range(vs.size()))
+				for k in lengths:
+					var first: int = lengths[k][0]
+					for i in lengths[k].slice(1):
+						sum[first] += sum[i]
+						count[first] += count[i]
+						into[i] = first
+				for i in vs.size():
+					root[i] = into[root[i]]
 			var mids := PackedFloat32Array()
 			mids.resize(vs.size() * 4)
 			for i in vs.size():
@@ -1394,7 +1417,7 @@ func _tick_camera(dt: float) -> void:
 		# leans in for a finisher or a silent kill
 		cam_dist = lerpf(cam_dist, 7.2, clampf(dt / maxf(Engine.time_scale, 0.1) * 6.0, 0, 1))
 	else:
-		cam_dist = lerpf(cam_dist, CAM_DIST + (3.0 if off and hero.mover.state != "hang" else 0.0), clampf(dt * (1.6 if cam_dist > CAM_DIST - 0.5 else 4.0), 0, 1))
+		cam_dist = lerpf(cam_dist, CAM_DIST + (3.0 if off and hero.mover.state != "hang" else (2.5 if hero.crouching else 0.0)), clampf(dt * (1.6 if cam_dist > CAM_DIST - 0.5 else 4.0), 0, 1))
 	var follow := Vector3(6, 6.0 + absf(hero.mover.vel.y) * 0.4, 6) * dt
 	_cam_focus = Vector3(lerpf(_cam_focus.x, focus.x, minf(follow.x, 1)), lerpf(_cam_focus.y, focus.y, minf(follow.y, 1)), lerpf(_cam_focus.z, focus.z, minf(follow.z, 1)))
 	_cam_pos = _cam_target(_cam_focus)
@@ -1411,9 +1434,12 @@ func _tick_camera(dt: float) -> void:
 	cam.look_at(_cam_focus + _kick + Vector3(0, 1.0, 0))
 	# the leaves open wider where he stands on a bough or hangs from it
 	var aloft: bool = hero.mover.floor_kind in ["limb", "perch"] and hero.mover.grounded()
-	_room = lerpf(_room, 2.0 if ducks else (1.45 if aloft else 1.0), clampf(dt * 5.0, 0, 1))
+	_room = lerpf(_room, 2.0 if ducks else (1.45 if aloft else (1.7 if hero.crouching else 1.0)), clampf(dt * 5.0, 0, 1))
 	RenderingServer.global_shader_parameter_set("hero_room", _room)
-	RenderingServer.global_shader_parameter_set("hero_chest", focus + Vector3(0, 0.8 if hero.mover.floor_kind == "perch" and hero.mover.grounded() else 1.1, 0))
+	var chest: Vector3 = focus + Vector3(0, 0.8 if hero.mover.floor_kind == "perch" and hero.mover.grounded() else 1.1, 0)
+	if low > 0.0: # and behind him too, so that no sprig hangs between him and the guard
+		chest += (chest - _cam_pos).normalized() * 1.1 * low
+	RenderingServer.global_shader_parameter_set("hero_chest", chest)
 
 
 func snap_camera() -> void:
@@ -1898,13 +1924,16 @@ func on_roused(d: SliceDemon, _again: bool) -> void:
 var _told := -100.0
 
 
-func on_search(_d: SliceDemon) -> void:
-	if elapsed - _told > 8.0:
+func on_search(d: SliceDemon) -> void:
+	if d.chased and elapsed - _told > 8.0:
 		_told = elapsed
 		hud.toast("They have lost sight of you. Keep away from where they saw you last")
 
 
 func on_gave_up(d: SliceDemon) -> void:
+	if not d.chased:
+		return
+	d.chased = false
 	for o in demons:
 		if is_instance_valid(o) and not o.dead and o.group == d.group and o.state in ["chase", "search"]:
 			return
