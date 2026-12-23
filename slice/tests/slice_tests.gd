@@ -1,6 +1,6 @@
 extends Node
-## Automated checks for the slice. Run all of it, or in three parts side by
-## side: -- --slice-tests part=moves1 | part=moves2 | part=story. Plays the level by calling the
+## Automated checks for the slice. Run all of it, or in four parts side by
+## side: -- --slice-tests part=moves1 | part=moves2 | part=story | part=fight. Plays the level by calling the
 ## same functions the controls use, and checks every stage can be finished.
 
 var fails := 0
@@ -12,6 +12,11 @@ func _ready() -> void:
 	await get_tree().process_frame
 	var lv: SliceLevel = main.level
 	var only := OS.get_cmdline_user_args()
+	if "part=fight" in only:
+		main._begin()
+		await _frames(5)
+		await load("res://slice/tests/fight_tests.gd").new().run(self, lv)
+		return _done()
 	if not "part=story" in only:
 		load("res://slice/tests/move_tests.gd").new().run(self, lv.world)
 	if "part=moves1" in only or "part=moves2" in only:

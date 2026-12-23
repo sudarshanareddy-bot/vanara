@@ -33,8 +33,9 @@ const RING_R := 14.6
 ## drop in from the trees, or leave them alone.
 const CAMPS := {
 	"a1": {"at": Vector3(0, 0, 28), "grunts": [Vector3(-4, 0, 30), Vector3(3, 0, 32), Vector3(-1, 0, 35), Vector3(6, 0, 26), Vector3(-7, 0, 25)], "spies": [],
-		"beats": {2: [Vector3(-5, 0, 39.0), Vector3(1.5, 0, 36.5)]}},
-	"a2": {"at": Vector3(2, 0, 74), "grunts": [Vector3(-4, 0, 74), Vector3(7, 0, 76), Vector3(2, 0, 80), Vector3(0, 0, 69)], "spies": [Vector3(-5, 0, 80), Vector3(9, 0, 71)]},
+		"beats": {2: [Vector3(-5, 0, 39.0), Vector3(1.5, 0, 36.5)], 4: [Vector3(-9.0, 0, 26.5), Vector3(-4.6, 0, 23.5)]}},
+	"a2": {"at": Vector3(2, 0, 74), "grunts": [Vector3(-4, 0, 74), Vector3(7, 0, 76), Vector3(2, 0, 80), Vector3(0, 0, 69)], "spies": [Vector3(-5, 0, 80), Vector3(9, 0, 71)],
+		"beats": {3: [Vector3(-2.6, 0, 67.0), Vector3(3.8, 0, 65.4)]}},
 }
 
 var hero: SliceHero
@@ -483,6 +484,8 @@ func _dress() -> void:
 	for p in [Vector3(10, 0, 21), Vector3(-10, 0, 35), Vector3(12, 0, 80), Vector3(-9, 0, 70), Vector3(-15, 0, 104), Vector3(8, 0, 112)]:
 		p.y = height_at(p.x, p.z)
 		_dead_tree(p, 1.3, int(p.x * 7 + p.z), true)
+	for q in OVER_BEAT:
+		_grow_over(q[0], Vector3(q[1], 0, q[2]), Vector3(q[3], 0, q[4]))
 	_mm_build()
 	randomize()
 
@@ -547,6 +550,71 @@ const CAMP_TREES := [
 	["island_tree", 15.5, 67.0, 9.5], ["island_tree", -12.0, 71.0, 9.0], ["island_tree", 12.0, 87.0, 10.0],
 	["k_mango", 5.6, 8.0, 8.0], ["k_peepal", 18.0, 50.0, 10.5], ["k_mango", -6.0, 3.0, 7.5],
 ]
+
+## Trees with a bough right above a guard's beat, to hang from: kind, the spot
+## below the bough (x, z), and the camp the trunk should stand away from (x, z).
+const OVER_BEAT := [
+	["k_mango", -6.8, 25.0, 0.0, 29.0], ["k_peepal", -1.8, 37.8, 0.0, 30.0], ["k_mango", 0.6, 66.2, 2.0, 75.0],
+]
+var over_beat: Array = [] ## where those boughs came to be
+
+
+## Turns and sizes a tree until one of its boughs passes over the spot, high
+## enough to hang from and low enough to reach a guard's head.
+func _grow_over(kind: String, spot: Vector3, camp: Vector3) -> void:
+	_mm_load(kind)
+	var e: Dictionary = _mm[kind][0]
+	var pts: Array = _wood_of(kind, e).pts
+	var base: Array = _wood(kind)
+	var foot := (e.off as Transform3D) * Vector3(base[0][0], 0, base[0][2])
+	var best := {}
+	var most := -INF
+	for tall in [7.5, 8.5, 9.5, 10.5, 11.5]:
+		var sc: float = tall / e.h
+		var at: Array[Vector3] = [] # the wood, with the foot of the trunk at 0
+		for p in pts:
+			at.append(((e.off as Transform3D) * Vector3(p[0], p[1], p[2]) - foot) * sc - Vector3(0, 0.2, 0))
+		for i in pts.size():
+			if pts[i][4] < 0:
+				continue
+			var a := at[pts[i][4]]
+			var b := at[i]
+			var thick: float = minf(pts[i][3], pts[pts[i][4]][3]) * sc
+			if a.distance_to(b) < 0.6 or absf((b - a).normalized().y) > 0.6 or thick < 0.05:
+				continue
+			for t in [0.35, 0.65]:
+				var m := a.lerp(b, t)
+				var out := Vector2(m.x, m.z).length()
+				if m.y < 2.6 or m.y > 5.6 or out < 1.5 or not _open_below(at, pts, i, m):
+					continue
+				for turn in 24:
+					var yaw := turn * TAU / 24.0
+					var trunk := spot - Basis(Vector3.UP, yaw) * Vector3(m.x, 0, m.z)
+					var rise := height_at(trunk.x, trunk.z) + m.y - height_at(spot.x, spot.z)
+					if rise < 3.55 or rise > 4.25 or not _room_for_tree(trunk.x, trunk.z, 3.0):
+						continue
+					var score := trunk.distance_to(camp) + out * 0.5 - absf(rise - 3.8) * 3.0
+					if score > most:
+						most = score
+						best = {"trunk": trunk, "tall": tall, "yaw": yaw, "bough": Vector3(spot.x, height_at(spot.x, spot.z) + rise, spot.z)}
+	if best.is_empty():
+		push_warning("no bough of %s fits over %s" % [kind, spot])
+		return
+	var trunk: Vector3 = best.trunk
+	_grow(kind, Vector3(trunk.x, height_at(trunk.x, trunk.z), trunk.z), best.tall, best.yaw)
+	over_beat.append(best.bough)
+
+
+## No other wood where he would hang below the point m of piece i.
+func _open_below(at: Array[Vector3], pts: Array, i: int, m: Vector3) -> bool:
+	for k in pts.size():
+		if k == i or pts[k][4] < 0:
+			continue
+		var q := Geometry3D.get_closest_points_between_segments(m - Vector3(0, 0.6, 0), m - Vector3(0, 2.4, 0), at[pts[k][4]], at[k])
+		if q[0].distance_to(q[1]) < 0.55:
+			return false
+	return true
+
 
 ## The solid wood of each tree model, measured from its mesh: x, y, z, radius,
 ## and which point it grows from. In the model's own metres.

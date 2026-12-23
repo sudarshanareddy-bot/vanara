@@ -39,6 +39,8 @@ func _spot(at := Vector3(0, 0, 3)) -> void:
 	_clear()
 	h.mover.pos = at
 	h.mover._go("ground")
+	h.mover.floor_kind = "land"
+	h.mover.floor_limb = null
 	await _at(at)
 	h.facing = PI * 0.25
 	look_at_side = Vector3(-0.35, 0.28, -1.0).normalized()
@@ -175,6 +177,8 @@ func _on_bough(p: Vector3) -> Dictionary:
 	look_at_side = ((b.p - root.a) * Vector3(1, 0, 1)).normalized().rotated(Vector3.UP, 0.7) + Vector3(0, 0.12, 0)
 	h.mover.pos = b.p + Vector3(0, l.r(l.length * 0.5), 0)
 	h.mover._go("ground")
+	h.mover.floor_kind = "land"
+	h.mover.floor_limb = null
 	h.mover.floor_kind = "limb"
 	h.mover.floor_limb = l
 	h.position = h.mover.pos
@@ -261,3 +265,25 @@ func _brawl() -> void:
 			t += 2
 	await _wait(1.0)
 	print("brawl: hp ", h.hp, " kills ", h.kills)
+
+
+## What hangs over the guards' beats, in words.
+func _boughs() -> void:
+	for b in lv.over_beat:
+		var near := _bough_near(b)
+		print("bough planned ", b, "  found ", near.get("p", "none"), " up ", near.p.y - lv.height_at(near.p.x, near.p.z) if near else 0.0)
+
+
+## The takedown as the player meets it: a guard on his beat, the game's own camera.
+func _beat() -> void:
+	var b := _on_bough(lv.over_beat[0])
+	await _wait(0.6)
+	await _press("s_hang", 2)
+	for i in 400:
+		await _frame(Vector3.ZERO)
+		var q := h._silent_prey()
+		if q and not q.drop:
+			break
+	await _press("s_interact", 2)
+	await _wait(2.5)
+	print("bough: camp awake ", lv._live_demons(), " kills ", h.kills)

@@ -1,0 +1,260 @@
+extends RefCounted
+## Checks every weapon and the tail through the real buttons.
+##   godot --headless --fixed-fps 60 -- --slice-tests part=fight
+
+var t: Node
+var lv: SliceLevel
+var h: SliceHero
+
+
+func run(tests: Node, level: SliceLevel) -> void:
+	t = tests
+	lv = level
+	h = lv.hero
+	lv.using_pad = true
+	await _takedown() # first, while the camps are still asleep
+	for d in lv.demons:
+		if is_instance_valid(d):
+			d.queue_free()
+	lv.demons.clear()
+	await _light()
+	await _heavy()
+	await _spear()
+	await _sling()
+	await _palm()
+	await _finisher()
+	await _swing()
+	await _dodge_out()
+
+
+func _wait(sec: float) -> void:
+	for i in int(sec * 60):
+		await t.get_tree().process_frame
+
+
+func _press(a: String, sec := 0.05) -> void:
+	Input.action_press(a)
+	await _wait(sec)
+	Input.action_release(a)
+	await _wait(0.02)
+
+
+func _foe(at: Vector3, hp := 500.0) -> SliceDemon:
+	for d in lv.demons:
+		if is_instance_valid(d):
+			d.queue_free()
+	lv.demons.clear()
+	return _more(at, hp)
+
+
+func _more(at: Vector3, hp := 500.0) -> SliceDemon:
+	var d := lv._spawn("grunt", at, "test", false)
+	d.visible = true
+	d.state = "chase"
+	d.max_hp = hp
+	d.hp = hp
+	d.cd = 999.0
+	return d
+
+
+func _stand(at := Vector3(0, 0, 3), weapon := "gada") -> void:
+	h._end_attack()
+	h.finishing.clear()
+	h.takedown = {}
+	h.uproot = {}
+	h.stop_action()
+	h.hp = h.max_hp
+	h.mover.pos = Vector3(at.x, lv.height_at(at.x, at.z), at.z)
+	h.mover.vel = Vector3.ZERO
+	h.mover._go("ground")
+	h.mover.floor_kind = "land"
+	h.mover.floor_limb = null
+	h.position = h.mover.pos
+	h.facing = 0.0
+	if h.weapon == "tree":
+		h.drop_palm()
+	h.equip(weapon)
+	h.spears = SliceMoves.SPEARS
+	await _wait(0.3)
+
+
+func _light() -> void:
+	await _stand()
+	var d := _foe(Vector3(0, 0, 5))
+	var seen := {}
+	for i in 200:
+		if i % 6 == 0:
+			Input.action_press("s_attack")
+		elif i % 6 == 3:
+			Input.action_release("s_attack")
+		await t.get_tree().process_frame
+		if "trace" in OS.get_cmdline_user_args() and i % 8 == 0:
+			print(i, " ", h.position, " ", h.mover.state, " ", h.move_id, " %.2f " % h.ct, h.target, " f ", h.facing, " aim ", h.aim, " foe ", d.position, " ", d.state, d.hp)
+		if h.move_id != "":
+			seen[h.move_id] = true
+	Input.action_release("s_attack")
+	t._check(seen.has("g1") and seen.has("g2") and seen.has("g3") and seen.has("g4"), "four different gada blows follow each other %s" % [seen.keys()])
+	t._check(d.hp < 440.0, "and they hurt (%.0f), he at %s, it at %s %s" % [500.0 - d.hp, h.position, d.position, d.state])
+	await _wait(1.0)
+	t._check(not h.attacking(), "he comes to rest after a combo")
+
+
+func _heavy() -> void:
+	await _stand()
+	var d := _foe(Vector3(0, 0, 5))
+	await _press("s_heavy")
+	await _wait(0.9)
+	var quick := 500.0 - d.hp
+	t._check(quick > 20.0, "a heavy blow lands (%.0f)" % quick)
+	await _stand()
+	d = _foe(Vector3(0, 0, 5))
+	await _press("s_heavy", 1.6)
+	await _wait(0.9)
+	t._check(500.0 - d.hp > quick * 1.5, "held back, it lands far harder (%.0f)" % (500.0 - d.hp))
+	# light, light, heavy: up into the air
+	await _stand()
+	d = _foe(Vector3(0, 0, 5))
+	await _press("s_attack")
+	await _wait(0.25)
+	await _press("s_attack")
+	await _wait(0.1)
+	await _press("s_heavy")
+	var flew := false
+	for i in 90:
+		await t.get_tree().process_frame
+		flew = flew or is_instance_valid(d) and d.state == "launched"
+	t._check(flew, "light, light, heavy throws him into the air")
+	await _wait(3.5)
+	t._check(d.state in ["chase", "windup", "recover", "strike"], "and he gets up again (%s)" % d.state)
+
+
+func _spear() -> void:
+	await _stand(Vector3(0, 0, 3), "spear")
+	var d := _foe(Vector3(0, 0, 6.4))
+	await _press("s_attack")
+	await _wait(0.6)
+	t._check(d.hp < 500.0, "the spear reaches where the gada does not")
+	await _stand(Vector3(0, 0, 3), "spear")
+	d = _foe(Vector3(0, 0, 11))
+	await _press("s_heavy")
+	var held := false
+	for i in 80:
+		await t.get_tree().process_frame
+		held = held or d.state == "pinned"
+	t._check(held and h.spears == SliceMoves.SPEARS - 1, "a thrown spear pins him and is gone from the hand (%s, %d left)" % [d.state, h.spears])
+
+
+func _sling() -> void:
+	await _stand(Vector3(0, 0, 3), "sling")
+	var d := _foe(Vector3(0, 0, 13))
+	await _press("s_attack")
+	await _wait(1.0)
+	t._check(d.hp < 500.0, "a slung stone hits from ten metres")
+
+
+func _palm() -> void:
+	var p: Vector3 = lv.PALMS[0]
+	await _stand(p + Vector3(0.6, 0, -0.9))
+	var d := _foe(p + Vector3(0.5, 0, 2.6))
+	var e := _more(p + Vector3(-1.2, 0, 2.4))
+	await _press("s_interact")
+	await _wait(1.3)
+	t._check(h.weapon == "tree", "he tears a young palm out of the ground")
+	await _press("s_attack")
+	await _wait(1.2)
+	t._check(d.hp < 480.0 and e.hp < 480.0, "one sweep of it hits them both (%.0f, %.0f)" % [d.hp, e.hp])
+	for i in 12:
+		await _press("s_attack")
+		await _wait(0.9)
+	t._check(h.weapon != "tree", "and at last it breaks")
+
+
+func _finisher() -> void:
+	for w in ["gada", "spear", "sling"]:
+		await _stand(Vector3(0, 0, 3), w)
+		var d := _foe(Vector3(0, 0, 5), 46.0)
+		await _wait(0.1)
+		d.take_hit(35.0, h.position)
+		await _wait(0.3)
+		t._check(d.state == "stunned", "nearly beaten, he stands dazed")
+		await _press("s_interact")
+		await _wait(2.5)
+		t._check(not is_instance_valid(d) or d.dead, "the finisher with the %s kills" % w)
+		t._check(h.finishing.is_empty(), "and lets him go")
+
+
+func _takedown() -> void:
+	t._check(lv.over_beat.size() == lv.OVER_BEAT.size(), "a bough hangs over every guard's beat")
+	h.max_hp = 1000.0
+	for b in lv.over_beat:
+		var kills := h.kills
+		var l := _bough(b)
+		t._check(l != null, "a bough to hang from at %s" % b)
+		if l == null:
+			continue
+		h.mover.pos = l.at(l.length * 0.5) + Vector3(0, l.r(l.length * 0.5), 0)
+		h.mover._go("ground")
+		h.mover.floor_kind = "limb"
+		h.mover.floor_limb = l
+		h.position = h.mover.pos
+		await _wait(0.2)
+		await _press("s_hang")
+		await _wait(0.8)
+		t._check(h.mover.state == "hang", "he hangs by the tail")
+		for i in 1500:
+			await t.get_tree().process_frame
+			var q := h._silent_prey()
+			if q and not q.drop: # right below him
+				break
+		await _press("s_interact")
+		await _wait(2.0)
+		t._check(h.kills == kills + 1, "the guard below dies at %s" % b)
+		t._check(lv._live_demons() == 0, "and nobody noticed (%d awake)" % lv._live_demons())
+		await _press("s_hang")
+		await _wait(0.6)
+
+
+func _bough(p: Vector3) -> SliceWorld.Limb:
+	var best: SliceWorld.Limb = null
+	var least := 1.2
+	for k in lv.world.limbs:
+		for l: SliceWorld.Limb in lv.world.limbs[k]:
+			var far := l.at(l.length * 0.5).distance_to(p)
+			if absf(l.dir.y) < 0.75 and far < least:
+				least = far
+				best = l
+	return best
+
+
+func _swing() -> void:
+	var l := _bough(lv.over_beat[1])
+	await _stand()
+	h.mover.pos = l.at(l.length * 0.5) + Vector3(0, l.r(l.length * 0.5), 0)
+	h.mover.floor_kind = "limb"
+	h.mover.floor_limb = l
+	h.position = h.mover.pos
+	await _wait(0.1)
+	await _press("s_hang")
+	var wide := 0.0
+	for i in 240:
+		var a := "s_right" if i % 100 < 50 else "s_left"
+		Input.action_press(a)
+		Input.action_release("s_left" if a == "s_right" else "s_right")
+		await t.get_tree().process_frame
+		wide = maxf(wide, Vector2(h.position.x - h.mover.bough.p.x, h.position.z - h.mover.bough.p.z).length() if h.mover.state == "hang" else 0.0)
+	t._check(wide > 0.6, "he swings to and fro (%.1f m)" % wide)
+	Input.action_release("s_left")
+	Input.action_release("s_right")
+	await _press("s_jump")
+	t._check(h.mover.state == "air", "and flings himself off")
+	await _wait(2.0)
+
+
+func _dodge_out() -> void:
+	await _stand()
+	_foe(Vector3(0, 0, 5))
+	h.dodge_cd = 0.0
+	await _press("s_heavy")
+	await _press("s_dodge")
+	t._check(h.dodge_t > 0.0 and not h.attacking(), "a dodge breaks off any blow")
+	await _wait(0.8)
