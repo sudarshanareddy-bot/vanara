@@ -1,73 +1,63 @@
 class_name SliceHud
 extends CanvasLayer
-## Diablo-style HUD for the slice: health and Bhakti orbs, skill bar,
-## objective, toasts, story cards, boss bar, enemy bars, damage vignette,
-## death screen, plus a film grain + vignette overlay over everything.
+## What stands on the screen while he plays: health as a row of saffron
+## petals, Bhakti as a lotus, the weapon in his hand, the task, hints with the
+## right buttons in them, story cards, Vikata's bar, and the stealth signs.
+## How things look (colours, letters, leaves, buttons) is in ui/ui.gd.
 
 var level: SliceLevel
 var root: Control
-var hp_orb: Control
-var bh_orb: Control
-var obj_label: Label
-var toast_label: Label
-var prompt_label: Label
+var board: Control ## petals, lotus, weapon, task
+var draw_layer: Control ## signs that belong to places in the world
+var front: Control ## prompt and Vikata's bar, over the signs
+var coach: SliceCoach
+var wheel: SliceWheel
 var story_box: VBoxContainer
 var story_kicker: Label
 var story_title: Label
 var story_body: Label
-var boss_box: Control
-var boss_name: Label
-var boss_fill := -1.0
-var boss_enraged := false
-var draw_layer: Control
-var hurt_t := 0.0
 var death_box: Control
 var fade: ColorRect
-var slots: Array = []
-var heart_t := 0.0
+var fps_label: Label
 var font_title: Font
 var font_body: Font
+var boss_name := ""
+var boss_fill := -1.0
+var boss_ghost := 1.0
+var boss_enraged := false
+var hurt_t := 0.0
+var heart_t := 0.0
+var show_buttons := true ## the buttons beside petals and weapon
+var _task := ""
+var _task_t := 0.0 ## how long the task has read like this
+var _prompt := ""
+var _prompt_k := 0.0
+var _prompt_was := ""
+var _toast: Control
+var _toast_line := ""
+var _toast_tw: Tween
+var _story_tw: Tween
+var _death_tw: Tween
+var _ghost := 100.0 ## health just lost, still showing pale
+var _ghost_wait := 0.0
+var _weapon_was := ""
+var _weapon_t := 0.0
+var _bloom := 0.0 ## the lotus opens when the Wave is ready
+var _t := 0.0
 
-const ORB_SHADER := """
-shader_type canvas_item;
-uniform float fill = 1.0;
-uniform vec4 liquid : source_color;
-uniform vec4 deep : source_color;
-void fragment() {
-	vec2 p = UV * 2.0 - 1.0;
-	float r = length(p);
-	if (r > 1.0) discard;
-	float lvl = 1.0 - fill * 2.0;
-	float wave = sin(p.x * 6.0 + TIME * 2.0) * 0.03 + sin(p.x * 11.0 - TIME * 3.1) * 0.015;
-	float inside = step(lvl + wave, p.y);
-	float swirl = sin(p.x * 8.0 + p.y * 5.0 + TIME * 1.3) * 0.5 + 0.5;
-	vec3 liq = mix(deep.rgb, liquid.rgb, (1.0 - (p.y - lvl) * 0.5) * 0.8 + swirl * 0.2);
-	vec3 empty = vec3(0.02, 0.015, 0.015);
-	vec3 c = mix(empty, liq, inside);
-	float hl = smoothstep(0.55, 0.0, length(p - vec2(-0.35, -0.45))) * 0.35;
-	float rim = smoothstep(0.86, 1.0, r);
-	c = c * (1.0 - rim * 0.8) + hl;
-	float surf = (1.0 - smoothstep(0.0, 0.04, abs(p.y - (lvl + wave)))) * inside * 0.0 + (1.0 - smoothstep(0.0, 0.03, abs(p.y - (lvl + wave)))) * 0.6;
-	c += liquid.rgb * surf * step(0.02, fill) * step(fill, 0.98);
-	COLOR = vec4(c, 1.0);
-}
-"""
-
+const PETALS := 10
+const WAVE := 40.0
 const POST_SHADER := """
 shader_type canvas_item;
 uniform sampler2D screen : hint_screen_texture, filter_linear;
 uniform float hurt = 0.0;
 uniform float low = 0.0;
-float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 void fragment() {
 	vec3 c = texture(screen, SCREEN_UV).rgb;
 	vec2 q = SCREEN_UV - 0.5;
-	float v = smoothstep(0.85, 0.25, length(q * vec2(1.0, 1.25)));
-	c *= mix(0.35, 1.0, v);
-	float g = hash(SCREEN_UV * 731.0 + fract(TIME * 7.0)) - 0.5;
-	c += g * 0.035;
-	float edge = 1.0 - smoothstep(0.15, 0.62, length(q * vec2(1.0, 1.3)));
-	c = mix(c, vec3(0.35, 0.0, 0.0), (1.0 - edge) * (hurt * 0.8 + low * (0.35 + 0.15 * sin(TIME * 6.0))));
+	// only pain reddens the edges; in peace the picture is left alone
+	float edge = smoothstep(0.15, 0.62, length(q * vec2(1.0, 1.3)));
+	c = mix(c, vec3(0.42, 0.02, 0.0), edge * (hurt * 0.8 + low * (0.3 + 0.12 * sin(TIME * 6.0))));
 	COLOR = vec4(c, 1.0);
 }
 """
@@ -75,8 +65,8 @@ void fragment() {
 
 func _init() -> void:
 	layer = 5
-	font_title = load("res://slice/assets/fonts/Cinzel.ttf")
-	font_body = load("res://slice/assets/fonts/CormorantGaramond.ttf")
+	font_title = SliceUi.title_font()
+	font_body = SliceUi.body_font()
 
 
 func _ready() -> void:
@@ -89,205 +79,168 @@ func _ready() -> void:
 	pm.shader = ps
 	post.material = pm
 	post.name = "Post"
+	post.visible = false
 	add_child(post)
-	root = Control.new()
-	root.set_anchors_preset(Control.PRESET_FULL_RECT)
-	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root = _full(null)
+	root.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	add_child(root)
-	draw_layer = Control.new()
-	draw_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
-	draw_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	draw_layer = _full(root)
 	draw_layer.draw.connect(_draw_world_ui)
-	root.add_child(draw_layer)
-	hp_orb = _orb(Color(0.75, 0.05, 0.03), Color(0.2, 0.0, 0.0))
-	_pin(hp_orb, Control.PRESET_BOTTOM_LEFT, Vector2(40, -200), Vector2(164, 164))
-	bh_orb = _orb(Color(1.0, 0.62, 0.16), Color(0.35, 0.15, 0.0))
-	_pin(bh_orb, Control.PRESET_BOTTOM_RIGHT, Vector2(-204, -200), Vector2(164, 164))
-	_skill_bar()
-	obj_label = _label(font_title, 22, Color(0.95, 0.9, 0.78))
-	_pin(obj_label, Control.PRESET_TOP_RIGHT, Vector2(-720, 30), Vector2(690, 40))
-	obj_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	toast_label = _label(font_title, 26, Color(0.95, 0.82, 0.55))
-	_pin(toast_label, Control.PRESET_CENTER_TOP, Vector2(-600, 150), Vector2(1200, 40))
-	toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	toast_label.modulate.a = 0.0
-	prompt_label = _label(font_title, 24, Color(1.0, 0.85, 0.5))
-	_pin(prompt_label, Control.PRESET_CENTER_BOTTOM, Vector2(-400, -240), Vector2(800, 40))
-	prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	story_box = VBoxContainer.new()
-	_pin(story_box, Control.PRESET_CENTER, Vector2(-560, -330), Vector2(1120, 260))
-	story_box.alignment = BoxContainer.ALIGNMENT_CENTER
-	story_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root.add_child(story_box)
-	story_kicker = _label(font_title, 22, Color(0.7, 0.55, 0.35), story_box)
-	story_title = _label(font_title, 64, Color(0.92, 0.78, 0.5), story_box)
-	story_body = _label(font_body, 30, Color(0.82, 0.76, 0.68), story_box)
-	for l in [story_kicker, story_title, story_body]:
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	story_box.modulate.a = 0.0
-	boss_name = _label(font_title, 26, Color(0.9, 0.75, 0.6))
-	_pin(boss_name, Control.PRESET_CENTER_TOP, Vector2(-450, 40), Vector2(900, 36))
-	boss_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	death_box = VBoxContainer.new()
-	death_box.set_anchors_preset(Control.PRESET_FULL_RECT)
-	(death_box as VBoxContainer).alignment = BoxContainer.ALIGNMENT_CENTER
-	death_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root.add_child(death_box)
-	var dl := _label(font_title, 96, Color(0.6, 0.04, 0.02), death_box)
-	dl.text = "YOU HAVE FALLEN"
-	dl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var dl2 := _label(font_body, 30, Color(0.7, 0.6, 0.55), death_box)
-	dl2.text = "Rama's name carries you back to the last light"
-	dl2.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	death_box.modulate.a = 0.0
+	board = _full(root)
+	board.draw.connect(_draw_board)
+	front = _full(root)
+	front.draw.connect(_draw_front)
+	coach = SliceCoach.new()
+	coach.hud = self
+	root.add_child(coach)
+	_build_story()
+	_build_toast()
+	_build_death()
+	wheel = SliceWheel.new()
+	wheel.hud = self
+	root.add_child(wheel)
 	fade = ColorRect.new()
-	fade.color = Color(0, 0, 0, 0)
+	fade.color = Color(0.02, 0.05, 0.045, 0)
 	fade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(fade)
 
 
-func _orb(liq: Color, deep: Color) -> Control:
-	var frame := Panel.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.03, 0.025, 0.02)
-	sb.border_color = Color(0.36, 0.26, 0.14)
-	sb.set_border_width_all(6)
-	sb.set_corner_radius_all(90)
-	sb.shadow_color = Color(0, 0, 0, 0.8)
-	sb.shadow_size = 12
-	frame.add_theme_stylebox_override("panel", sb)
-	root.add_child(frame)
-	var r := ColorRect.new()
-	r.size = Vector2(148, 148)
-	r.position = Vector2(8, 8)
-	var m := ShaderMaterial.new()
-	var s := Shader.new()
-	s.code = ORB_SHADER
-	m.shader = s
-	m.set_shader_parameter("liquid", liq)
-	m.set_shader_parameter("deep", deep)
-	r.material = m
-	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	frame.add_child(r)
-	var l := _label(font_title, 20, Color(0.95, 0.9, 0.85), frame)
-	l.position = Vector2(0, 62)
-	l.size = Vector2(164, 30)
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.name = "Value"
-	return frame
+func _full(parent: Node) -> Control:
+	var c := Control.new()
+	c.set_anchors_preset(Control.PRESET_FULL_RECT)
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if parent:
+		parent.add_child(c)
+	return c
 
 
-func _skill_bar() -> void:
-	var bar := HBoxContainer.new()
-	_pin(bar, Control.PRESET_CENTER_BOTTOM, Vector2(-489, -110), Vector2(978, 84))
-	bar.add_theme_constant_override("separation", 14)
-	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root.add_child(bar)
-	for s in [["LMB", "Gada"], ["Q", "Bhakti Wave"], ["RMB", "Heavy"], ["SHIFT", "Dodge"], ["F", "Neem Salve"], ["C", "Tail hang"], ["SPACE", "Jump"], ["CTRL", "Crouch"]]:
-		var p := Panel.new()
-		p.custom_minimum_size = Vector2(110, 80)
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color(0.04, 0.03, 0.025, 0.92)
-		sb.border_color = Color(0.32, 0.23, 0.12)
-		sb.set_border_width_all(3)
-		sb.set_corner_radius_all(4)
-		p.add_theme_stylebox_override("panel", sb)
-		bar.add_child(p)
-		var k := _label(font_title, 15, Color(0.6, 0.5, 0.35), p)
-		k.text = s[0]
-		k.position = Vector2(0, 8)
-		k.size = Vector2(110, 20)
-		k.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		var n := _label(font_title, 15, Color(0.9, 0.8, 0.62), p)
-		n.text = s[1]
-		n.position = Vector2(0, 32)
-		n.size = Vector2(110, 20)
-		n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		var e := _label(font_body, 18, Color(0.75, 0.65, 0.5), p)
-		e.position = Vector2(0, 52)
-		e.size = Vector2(110, 20)
-		e.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		var cover := ColorRect.new()
-		cover.color = Color(0, 0, 0, 0.6)
-		cover.size = Vector2(110, 0)
-		cover.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		p.add_child(cover)
-		slots.append({"panel": p, "name": n, "extra": e, "cover": cover, "style": sb})
+func _build_story() -> void:
+	story_box = VBoxContainer.new()
+	SliceUi.pin(story_box, Control.PRESET_CENTER_TOP, Vector2(-520, 118), Vector2(1040, 250))
+	story_box.alignment = BoxContainer.ALIGNMENT_CENTER
+	story_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	story_box.add_theme_constant_override("separation", 2)
+	story_box.draw.connect(func():
+		var s := story_box.size
+		var tex := _glow()
+		story_box.draw_texture_rect(tex, Rect2(-s.x * 0.2, -s.y * 0.5, s.x * 1.4, s.y * 2.0), false, Color(1, 1, 1, 1)))
+	root.add_child(story_box)
+	story_kicker = SliceUi.label(story_box, "", font_body, 22, SliceUi.GOLD, 5)
+	story_title = SliceUi.label(story_box, "", font_title, 68, SliceUi.IVORY, 8)
+	var line := Control.new()
+	line.custom_minimum_size = Vector2(0, 30)
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	line.draw.connect(func(): SliceUi.divider(line, line.size * Vector2(0.5, 0.5), 260.0, SliceUi.GOLD, 9.0))
+	story_box.add_child(line)
+	story_body = SliceUi.label(story_box, "", font_body, 25, SliceUi.IVORY, 5)
+	for l in [story_kicker, story_title, story_body]:
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	story_box.modulate.a = 0.0
 
 
-	weapon_bar = HBoxContainer.new()
-	_pin(weapon_bar, Control.PRESET_CENTER_BOTTOM, Vector2(-427, -146), Vector2(854, 30))
-	weapon_bar.alignment = BoxContainer.ALIGNMENT_CENTER
-	weapon_bar.add_theme_constant_override("separation", 34)
-	weapon_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root.add_child(weapon_bar)
-	for i in SliceMoves.ORDER.size():
-		var l := _label(font_title, 18, Color.WHITE, weapon_bar)
-		l.text = "%d  %s" % [i + 1, SliceMoves.KIT[SliceMoves.ORDER[i]].name]
-		weapon_labels.append(l)
+## A soft round shade behind words in the middle of the screen.
+static var _glow_tex: GradientTexture2D
 
 
-var weapon_bar: HBoxContainer
-var weapon_labels: Array[Label] = []
+static func _glow() -> GradientTexture2D:
+	if _glow_tex == null:
+		var g := Gradient.new()
+		g.offsets = PackedFloat32Array([0.0, 0.45, 1.0])
+		g.colors = PackedColorArray([Color(SliceUi.SHADE, 0.84), Color(SliceUi.SHADE, 0.62), Color(SliceUi.SHADE, 0.0)])
+		_glow_tex = GradientTexture2D.new()
+		_glow_tex.gradient = g
+		_glow_tex.fill = GradientTexture2D.FILL_RADIAL
+		_glow_tex.fill_from = Vector2(0.5, 0.5)
+		_glow_tex.fill_to = Vector2(0.5, 0.0)
+		_glow_tex.width = 256
+		_glow_tex.height = 256
+	return _glow_tex
 
 
-func _pin(c: Control, preset: int, off: Vector2, sz: Vector2) -> void:
-	c.set_anchors_preset(preset)
-	c.offset_left = off.x
-	c.offset_top = off.y
-	c.offset_right = off.x + sz.x
-	c.offset_bottom = off.y + sz.y
+func _build_toast() -> void:
+	_toast = Control.new()
+	_toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	SliceUi.leaf(_toast, -1.0, false, 11.0)
+	_toast.draw.connect(func():
+		var w := SliceUi.line_width(_toast_line, font_body, 24)
+		SliceUi.draw_line(_toast, Vector2((_toast.size.x - w) * 0.5, _toast.size.y * 0.5), _toast_line, font_body, 24, SliceUi.INK))
+	root.add_child(_toast)
+	_toast.modulate.a = 0.0
 
 
-func _label(f: Font, size: int, col: Color, parent: Control = null) -> Label:
-	var l := Label.new()
-	l.add_theme_font_override("font", f)
-	l.add_theme_font_size_override("font_size", size)
-	l.add_theme_color_override("font_color", col)
-	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
-	l.add_theme_constant_override("outline_size", mini(6, int(size * 0.2))) # small letters drown in a thick one
-	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	(parent if parent else root).add_child(l)
-	return l
+func _build_death() -> void:
+	death_box = _full(root)
+	var wash := ColorRect.new()
+	wash.color = Color(0.20, 0.035, 0.03, 0.62)
+	wash.set_anchors_preset(Control.PRESET_FULL_RECT)
+	wash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	death_box.add_child(wash)
+	var box := VBoxContainer.new()
+	box.set_anchors_preset(Control.PRESET_FULL_RECT)
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	death_box.add_child(box)
+	var a := SliceUi.label(box, "Angada falls", font_title, 88, SliceUi.IVORY, 8)
+	var line := Control.new()
+	line.custom_minimum_size = Vector2(0, 34)
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	line.draw.connect(func(): SliceUi.divider(line, line.size * 0.5, 300.0, SliceUi.GOLD, 10.0))
+	box.add_child(line)
+	var b := SliceUi.label(box, "Rama's name carries you back to the last light", font_body, 27, SliceUi.LEAF_LIT, 5)
+	for l in [a, b]:
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	death_box.modulate.a = 0.0
 
 
 func set_play_visible(v: bool) -> void:
-	for n in [hp_orb, bh_orb, obj_label, weapon_bar, slots[0].panel.get_parent()]:
+	for n in [board, draw_layer, front, coach, _toast]:
 		n.visible = v
 
 
-# ------------------------------------------------------------------ API used by the level
+# ------------------------------------------------------------------ what the level says
 func objective(t: String) -> void:
-	obj_label.text = t
+	if t != _task:
+		_task = t
+		_task_t = 0.0
 
 
+## What he can do here and now, with the button in brackets: "[s_interact]  Light the diya".
 func prompt(t: String) -> void:
-	prompt_label.text = t
+	_prompt = t
 
 
 func toast(t: String) -> void:
-	toast_label.text = t
-	var tw := create_tween()
-	tw.tween_property(toast_label, "modulate:a", 1.0, 0.25)
-	tw.tween_interval(2.4)
-	tw.tween_property(toast_label, "modulate:a", 0.0, 0.8)
+	_toast_line = t
+	var w := SliceUi.line_width(t, font_body, 24) + 84.0
+	SliceUi.pin(_toast, Control.PRESET_CENTER_TOP, Vector2(-w * 0.5, 104), Vector2(w, 50))
+	_toast.queue_redraw()
+	if _toast_tw:
+		_toast_tw.kill()
+	_toast_tw = create_tween()
+	_toast_tw.tween_property(_toast, "modulate:a", 1.0, 0.16)
+	_toast_tw.tween_interval(clampf(1.4 + t.length() * 0.035, 2.2, 5.0))
+	_toast_tw.tween_property(_toast, "modulate:a", 0.0, 0.6)
 
 
-func story(kicker: String, title: String, body: String, hold := 3.0) -> void:
-	story_kicker.text = kicker
-	story_title.text = title
+func story(kicker: String, title: String, body: String, hold_for := 3.0) -> void:
+	story_kicker.text = kicker.capitalize() if kicker == kicker.to_upper() else kicker
+	story_title.text = title.capitalize() if title == title.to_upper() else title
 	story_body.text = body
 	story_kicker.visible = kicker != ""
-	var tw := create_tween()
-	tw.tween_property(story_box, "modulate:a", 1.0, 1.0)
-	tw.tween_interval(hold)
-	tw.tween_property(story_box, "modulate:a", 0.0, 1.2)
+	if _story_tw:
+		_story_tw.kill()
+	_story_tw = create_tween()
+	_story_tw.tween_property(story_box, "modulate:a", 1.0, 0.7)
+	_story_tw.tween_interval(maxf(hold_for, body.length() * 0.05))
+	_story_tw.tween_property(story_box, "modulate:a", 0.0, 1.0)
 
 
 func boss_bar(n: String, f: float, enraged: bool) -> void:
-	boss_name.text = n
+	if boss_fill < 0.0:
+		boss_ghost = f
+	boss_name = n.capitalize()
 	boss_fill = f
 	boss_enraged = enraged
 
@@ -297,11 +250,17 @@ func hurt() -> void:
 
 
 func death() -> void:
-	create_tween().tween_property(death_box, "modulate:a", 1.0, 1.2)
+	if _death_tw:
+		_death_tw.kill()
+	_death_tw = create_tween()
+	_death_tw.tween_property(death_box, "modulate:a", 1.0, 1.0)
 
 
 func revive() -> void:
-	create_tween().tween_property(death_box, "modulate:a", 0.0, 0.6)
+	if _death_tw:
+		_death_tw.kill()
+	_death_tw = create_tween()
+	_death_tw.tween_property(death_box, "modulate:a", 0.0, 0.6)
 
 
 func fade_to(a: float, t := 0.8) -> Tween:
@@ -310,64 +269,257 @@ func fade_to(a: float, t := 0.8) -> Tween:
 	return tw
 
 
-var fps_label: Label
-
-
 func show_fps(on: bool) -> void:
 	if fps_label == null:
-		fps_label = _label(font_title, 20, Color(0.7, 1.0, 0.6))
-		_pin(fps_label, Control.PRESET_TOP_LEFT, Vector2(16, 10), Vector2(200, 30))
+		fps_label = SliceUi.label(root, "", font_body, 20, SliceUi.GREEN, 5)
+		SliceUi.pin(fps_label, Control.PRESET_TOP_LEFT, Vector2(16, 10), Vector2(200, 30))
 	fps_label.visible = on
 
 
+# ------------------------------------------------------------------ every frame
 func _process(dt: float) -> void:
 	if fps_label and fps_label.visible:
 		fps_label.text = "%d FPS" % Engine.get_frames_per_second()
 	if level == null or level.hero == null:
 		return
+	var real := dt / maxf(Engine.time_scale, 0.01) # slow motion must not slow the signs
+	_t += real
+	_task_t += real
 	var h := level.hero
 	hurt_t = maxf(0.0, hurt_t - dt * 2.2)
-	var low := clampf(1.0 - h.hp / (h.max_hp * 0.3), 0, 1) if not h.dead else 0.0
+	var low := clampf(1.0 - h.hp / (h.max_hp * 0.3), 0, 1) if not h.dead and level.mode == "play" else 0.0
 	var post := get_node("Post") as ColorRect
-	post.material.set_shader_parameter("hurt", hurt_t * 0.5)
-	post.material.set_shader_parameter("low", low)
-	if low > 0.0 and level.mode == "play":
+	post.visible = hurt_t > 0.0 or low > 0.0
+	if post.visible:
+		post.material.set_shader_parameter("hurt", hurt_t * 0.5)
+		post.material.set_shader_parameter("low", low)
+	if low > 0.0:
 		heart_t -= dt
 		if heart_t <= 0.0:
 			heart_t = 1.0 - low * 0.35
 			level.audio.play("heartbeat", -6.0 + low * 4.0, 0.0)
-	(hp_orb.get_child(0) as ColorRect).material.set_shader_parameter("fill", h.hp / h.max_hp)
-	(bh_orb.get_child(0) as ColorRect).material.set_shader_parameter("fill", h.bhakti / h.max_bhakti)
-	(hp_orb.get_node("Value") as Label).text = "%d" % ceil(h.hp)
-	(bh_orb.get_node("Value") as Label).text = "%d" % floor(h.bhakti)
-	slots[1].extra.text = "40 Bhakti"
-	slots[7].style.border_color = Color(0.55, 0.85, 0.45) if h.crouching else Color(0.32, 0.23, 0.12)
-	slots[1].cover.size.y = 80.0 if h.bhakti < 40.0 else 0.0
-	slots[3].cover.size.y = 80.0 * (h.dodge_cd / 0.75)
-	slots[4].extra.text = "%d / %d" % [h.salves, h.max_salves]
-	slots[4].cover.size.y = 80.0 if h.salves == 0 else 0.0
-	slots[0].style.border_color = Color(0.85, 0.6, 0.25) if h.attacking() else Color(0.32, 0.23, 0.12)
-	slots[0].name.text = SliceMoves.KIT[h.weapon].name
-	slots[0].extra.text = "%d blows left" % h.palm_life if h.weapon == "tree" else ""
-	slots[2].extra.text = {"spear": "Throw  %d" % h.spears, "sling": "Charged shot", "tree": "Crush"}.get(h.weapon, "Hold: charge")
-	slots[2].cover.size.y = 80.0 * h.charge
-	slots[2].cover.color = Color(1.0, 0.7, 0.2, 0.35)
-	for i in weapon_labels.size():
-		var on: bool = SliceMoves.ORDER[i] == h.weapon
-		weapon_labels[i].modulate = Color(1.0, 0.82, 0.45) if on else Color(0.75, 0.7, 0.62, 0.75)
-	_say_t = maxf(0.0, _say_t - dt)
+	# lost petals stay pale for a moment before they drop
+	var share: float = 100.0 * h.hp / h.max_hp
+	if share >= _ghost:
+		_ghost = share
+		_ghost_wait = 0.5
+	else:
+		_ghost_wait -= real
+		if _ghost_wait <= 0.0:
+			_ghost = maxf(share, _ghost - real * 55.0)
+	if hurt_t > 0.95:
+		_ghost_wait = 0.5
+	if boss_fill >= 0.0:
+		boss_ghost = maxf(boss_fill, boss_ghost - real * 0.12)
+	_bloom = move_toward(_bloom, 1.0 if h.bhakti >= WAVE else 0.0, real * 3.0)
+	if h.weapon != _weapon_was:
+		_weapon_was = h.weapon
+		_weapon_t = 2.4
+	_weapon_t -= real
+	if _prompt != "":
+		_prompt_was = _prompt
+	_prompt_k = move_toward(_prompt_k, 1.0 if _prompt != "" else 0.0, real * 8.0)
 	if say_box:
+		_say_t = maxf(0.0, _say_t - real)
 		say_box.modulate.a = clampf(_say_t * 1.5, 0.0, 1.0)
 	draw_layer.queue_redraw()
+	board.queue_redraw()
+	front.queue_redraw()
 
 
+# ------------------------------------------------------------------ petals, lotus, weapon, task
+func _draw_board() -> void:
+	if level == null or level.hero == null:
+		return
+	var h := level.hero
+	var s := board.size
+	_draw_bhakti(h, Vector2(88, s.y - 88))
+	_draw_health(h, Vector2(184, s.y - 78))
+	_draw_salves(h, Vector2(172, s.y - 40))
+	_draw_weapon(h, Vector2(s.x - 96, s.y - 92))
+	_draw_task(s)
+
+
+func _draw_bhakti(h: SliceHero, at: Vector2) -> void:
+	board.draw_circle(at, 66.0, Color(SliceUi.SHADE, 0.80), true, -1.0, true)
+	board.draw_arc(at, 66.0, 0, TAU, 64, Color(SliceUi.GOLD, 0.55 + 0.35 * _bloom), 2.0, true)
+	var got: float = h.bhakti / h.max_bhakti * PETALS
+	var long := 32.0 + 3.0 * _bloom
+	for i in PETALS:
+		var a := TAU * i / PETALS
+		var foot := at + Vector2(0, -25).rotated(a)
+		var k := clampf(got - i, 0.0, 1.0)
+		var shape := SliceUi.petal(foot, long, 19.0, a)
+		board.draw_colored_polygon(shape, Color(0.02, 0.09, 0.085, 0.75))
+		if k > 0.02:
+			var full := SliceUi.petal(foot, long * k, 19.0 * minf(1.0, 0.35 + k * 0.65), a)
+			board.draw_colored_polygon(full, SliceUi.SAFFRON.lerp(SliceUi.GOLD, 0.35 + 0.65 * _bloom))
+		shape.append(shape[0])
+		board.draw_polyline(shape, Color(SliceUi.GOLD, 0.4 + 0.4 * k), 1.3, true)
+	# the flame in the middle burns when the Wave is ready
+	var beat := 1.0 + 0.06 * sin(_t * 4.0) * _bloom
+	if _bloom > 0.0:
+		board.draw_circle(at, 24.0 * beat, Color(SliceUi.GOLD, 0.22 * _bloom), true, -1.0, true)
+	board.draw_colored_polygon(SliceUi.petal(at + Vector2(0, 14), 32.0 * beat, 18.0 * beat), Color(0.35, 0.28, 0.2, 0.8).lerp(SliceUi.SAFFRON, _bloom))
+	board.draw_colored_polygon(SliceUi.petal(at + Vector2(0, 12), 19.0 * beat, 10.0 * beat), Color(0.5, 0.42, 0.3, 0.8).lerp(SliceUi.LEAF_LIT, _bloom))
+	if show_buttons:
+		SliceUi.draw_glyph(board, "s_power", at + Vector2(48, 48), 20, 0.55 + 0.45 * _bloom)
+
+
+func _draw_health(h: SliceHero, foot: Vector2) -> void:
+	var share: float = 100.0 * h.hp / h.max_hp
+	var low := share <= 30.0 and not h.dead
+	const STEP := 34.0
+	for i in PETALS:
+		var p := foot + Vector2(i * STEP, 0)
+		var lo := i * 100.0 / PETALS
+		var one := 100.0 / PETALS
+		var k := clampf((share - lo) / one, 0.0, 1.0)
+		var g := clampf((_ghost - lo) / one, 0.0, 1.0)
+		var beat := 1.0 + (0.07 * maxf(0.0, sin(_t * 7.0)) if low and k > 0.0 else 0.0)
+		board.draw_colored_polygon(SliceUi.petal(p + Vector2(0, 4), 52.0 * beat, 34.0 * beat), Color(SliceUi.SHADE, 0.8))
+		if g > k + 0.01:
+			_fill_petal(p, beat, g, Color(1.0, 0.93, 0.8, 0.95), Color(1.0, 0.93, 0.8, 0.95))
+		if k > 0.01:
+			if low:
+				_fill_petal(p, beat, k, Color("ff5a35"), Color("b3180f"))
+			else:
+				_fill_petal(p, beat, k, Color("ffc04a"), Color("f2620f"))
+		var edge := SliceUi.petal(p, 44.0 * beat, 27.0 * beat)
+		edge.append(edge[0])
+		board.draw_polyline(edge, Color(SliceUi.LEAF_LIT, 0.75 if k > 0.0 else 0.28), 1.4, true)
+
+
+## A petal filled from its foot up to k, pale at the tip.
+func _fill_petal(p: Vector2, beat: float, k: float, tip: Color, base: Color) -> void:
+	var body := SliceUi.petal(p, 44.0 * beat, 27.0 * beat)
+	if k < 0.99:
+		var top := p.y - 44.0 * beat * k
+		var cut := Geometry2D.intersect_polygons(body, PackedVector2Array([Vector2(p.x - 30, top), Vector2(p.x + 30, top), Vector2(p.x + 30, p.y + 5), Vector2(p.x - 30, p.y + 5)]))
+		if cut.is_empty():
+			return
+		body = cut[0]
+	if body.size() < 3 or Geometry2D.triangulate_polygon(body).is_empty():
+		return
+	var cols := PackedColorArray()
+	for q in body:
+		cols.append(base.lerp(tip, clampf((p.y - q.y) / 44.0, 0, 1)))
+	board.draw_polygon(body, cols)
+
+
+func _draw_salves(h: SliceHero, at: Vector2) -> void:
+	var x := at.x
+	var want: bool = h.salves > 0 and h.hp < h.max_hp * 0.6
+	for i in h.max_salves:
+		var on: bool = i < h.salves
+		board.draw_circle(Vector2(x + 14, at.y), 17.5, Color(SliceUi.SHADE, 0.84), true, -1.0, true)
+		SliceUi.draw_icon(board, "salve", Vector2(x + 14, at.y), 30.0, Color.WHITE if on else Color(0.45, 0.5, 0.48, 0.45))
+		x += 40.0
+	if show_buttons:
+		SliceUi.draw_glyph(board, "s_heal", Vector2(x + 14, at.y), 18, 1.0 if want else 0.62)
+		if want:
+			board.draw_arc(Vector2(x + 14, at.y), 19.0 + 2.5 * sin(_t * 6.0), 0, TAU, 32, SliceUi.GOLD, 2.0, true)
+
+
+func _draw_weapon(h: SliceHero, at: Vector2) -> void:
+	var ready_ := Color(SliceUi.GOLD, 0.9 if h.attacking() else 0.55)
+	board.draw_circle(at, 64.0, Color(SliceUi.SHADE, 0.84), true, -1.0, true)
+	board.draw_arc(at, 64.0, 0, TAU, 64, ready_, 2.0, true)
+	for i in 16: # a ring of beads, as on a temple lamp
+		board.draw_circle(at + Vector2(0, -57).rotated(TAU * i / 16.0), 1.7, Color(SliceUi.GOLD, 0.5), true, -1.0, true)
+	SliceUi.draw_icon(board, h.weapon, at, 88.0)
+	if h.charge > 0.02:
+		board.draw_arc(at, 64.0, -PI / 2, -PI / 2 + TAU * h.charge, 48, SliceUi.LEAF_LIT if h.charge >= 1.0 else SliceUi.SAFFRON, 7.0, true)
+	var count := {"spear": h.spears, "tree": h.palm_life}.get(h.weapon, -1) as int
+	if count >= 0:
+		var c := at + Vector2(46, -46)
+		board.draw_circle(c, 17.0, SliceUi.SHADE, true, -1.0, true)
+		board.draw_arc(c, 17.0, 0, TAU, 32, SliceUi.GOLD, 1.6, true)
+		_centre(board, str(count), c, 22, SliceUi.IVORY if count > 0 else Color("ff7a63"))
+	# the others, one press away
+	var x := at.x - 108.0
+	for i in range(SliceMoves.ORDER.size() - 1, -1, -1):
+		var w: String = SliceMoves.ORDER[i]
+		if w == h.weapon:
+			continue
+		var c := Vector2(x, at.y + 30)
+		board.draw_circle(c, 31.0, Color(SliceUi.SHADE, 0.80), true, -1.0, true)
+		SliceUi.draw_icon(board, w, c, 48.0, Color.WHITE)
+		if show_buttons and not SliceKeys.pad:
+			SliceUi.draw_glyph(board, "s_weapon%d" % (i + 1), c + Vector2(-23, -26), 17)
+		x -= 72.0
+	if show_buttons:
+		SliceUi.draw_glyph(board, "s_wheel", Vector2(x + (14 if SliceKeys.pad else 4), at.y + 30), 17, 0.8)
+		var heavy: String = {"spear": "Throw", "sling": "Far shot", "tree": "Crush"}.get(h.weapon, "Heavy")
+		var y := at.y - 92.0
+		for t: String in ["[s_heavy]  " + heavy, "[s_attack]  " + ("Shoot" if h.weapon == "sling" else "Strike")]:
+			var w := SliceUi.line_width(t, font_body, 21)
+			SliceUi.draw_line(board, Vector2(board.size.x - 32 - w, y), t, font_body, 21, SliceUi.IVORY, 7)
+			y -= 38.0
+	if _weapon_t > 0.0:
+		var n: String = SliceMoves.KIT[h.weapon].name
+		var a := minf(_weapon_t * 2.0, 1.0)
+		var w := font_title.get_string_size(n, HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x
+		SliceUi.draw_line(board, Vector2(at.x - 84.0 - w, at.y - 24), n, font_title, 28, Color(SliceUi.GOLD, a), 7)
+
+
+func _centre(ci: CanvasItem, t: String, at: Vector2, size: int, col: Color) -> void:
+	var w := font_body.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	ci.draw_string(font_body, at + Vector2(-w * 0.5, size * 0.34), t, HORIZONTAL_ALIGNMENT_LEFT, -1, size, col)
+
+
+func _draw_task(s: Vector2) -> void:
+	if _task == "":
+		return
+	var bits := _task.split("    ", false)
+	var a := 1.0 if _task_t < 6.0 else lerpf(1.0, 0.72, minf(_task_t - 6.0, 1.0))
+	var w := font_title.get_string_size(bits[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
+	var rest := "   ·   ".join(bits.slice(1))
+	var w2 := font_body.get_string_size(rest, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
+	var wide := maxf(w, w2)
+	SliceUi.veil(board, Rect2(s.x - wide - 130, 22, wide + 130, 72 if rest != "" else 44), 0.66 * a, true, false)
+	SliceUi.draw_line(board, Vector2(s.x - 34 - w, 45), bits[0], font_title, 24, Color(SliceUi.IVORY, a))
+	if rest != "":
+		SliceUi.draw_line(board, Vector2(s.x - 34 - w2, 75), rest, font_body, 20, Color(SliceUi.GOLD, a))
+
+
+func _draw_front() -> void:
+	if level == null or level.mode != "play":
+		return
+	var s := front.size
+	if _prompt_k > 0.0 and _prompt_was != "" and level.hero and not level.hero.dead:
+		var w := SliceUi.line_width(_prompt_was, font_body, 25)
+		var y := s.y - 118.0 + (1.0 - _prompt_k) * 8.0
+		front.draw_style_box(SliceUi.box(Color(SliceUi.SHADE, 0.80 * _prompt_k), 25, Color(SliceUi.GOLD, 0.5 * _prompt_k), 1), Rect2(s.x * 0.5 - w * 0.5 - 28, y - 25, w + 56, 50))
+		SliceUi.draw_line(front, Vector2((s.x - w) * 0.5, y), _prompt_was, font_body, 25, Color(SliceUi.IVORY, _prompt_k))
+	if boss_fill >= 0.0:
+		_draw_boss(s)
+
+
+func _draw_boss(s: Vector2) -> void:
+	const BW := 720.0
+	var x := (s.x - BW) * 0.5
+	var nw := font_title.get_string_size(boss_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x
+	SliceUi.veil(front, Rect2(x - 60, 18, BW + 120, 74), 0.6)
+	SliceUi.draw_line(front, Vector2((s.x - nw) * 0.5, 41), boss_name, font_title, 30, SliceUi.IVORY)
+	var r := Rect2(x, 64, BW, 14)
+	front.draw_style_box(SliceUi.box(Color(0.03, 0.06, 0.06, 0.95), 8, Color(SliceUi.LEAF, 0.8), 1), r.grow(2))
+	if boss_ghost > 0.01:
+		front.draw_style_box(SliceUi.box(Color(1.0, 0.86, 0.7), 7), Rect2(r.position, Vector2(BW * boss_ghost, 14)))
+	if boss_fill > 0.01:
+		front.draw_style_box(SliceUi.box(Color("ff4a1c") if boss_enraged else SliceUi.EVIL, 7), Rect2(r.position, Vector2(BW * boss_fill, 14)))
+	for i in [0.7, 0.35]:
+		var c := Vector2(x + BW * i, 71)
+		front.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -11), c + Vector2(6, 0), c + Vector2(0, 11), c + Vector2(-6, 0)]), SliceUi.LEAF)
+
+
+# ------------------------------------------------------------------ somebody speaks
 var say_box: VBoxContainer
 var _say_who: Label
 var _say_what: Label
 var _say_t := 0.0
 var _hold := 0.0
-var _plate_box: StyleBoxFlat
-var _eye := 0.0 ## the eye under him fades in when he sneaks
+var _eye := 0.0 ## the eye at the foot of the screen fades in when he sneaks
 
 
 ## Somebody speaks: a line near the foot of the screen.
@@ -375,10 +527,14 @@ func say(who: String, what: String, secs := 6.0) -> void:
 	if say_box == null:
 		say_box = VBoxContainer.new()
 		say_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		say_box.add_theme_constant_override("separation", -2)
+		say_box.draw.connect(func():
+			SliceUi.veil(say_box, Rect2(Vector2(-40, -10), say_box.size + Vector2(80, 20)), 0.74))
 		root.add_child(say_box)
-		_pin(say_box, Control.PRESET_CENTER_BOTTOM, Vector2(-430, -330), Vector2(860, 90))
-		_say_who = _label(font_title, 20, Color(1.0, 0.72, 0.35), say_box)
-		_say_what = _label(font_body, 30, Color(0.95, 0.9, 0.82), say_box)
+		SliceUi.pin(say_box, Control.PRESET_CENTER_BOTTOM, Vector2(-410, -266), Vector2(820, 90))
+		say_box.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		_say_who = SliceUi.label(say_box, "", font_title, 22, SliceUi.GOLD)
+		_say_what = SliceUi.label(say_box, "", font_body, 26, SliceUi.IVORY)
 		for l in [_say_who, _say_what]:
 			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -392,6 +548,7 @@ func hold(k: float) -> void:
 	_hold = k
 
 
+# ------------------------------------------------------------------ signs in the world
 func _on_screen(p: Vector3) -> Vector2:
 	return level.cam.unproject_position(p)
 
@@ -495,20 +652,13 @@ func _draw_stealth() -> void:
 			word += "  ·  they are searching"
 		col.a = _eye
 		var c := Vector2(draw_layer.size.x * 0.5, draw_layer.size.y - 272.0) # above the prompt
-		var wide := font_title.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
-		draw_layer.draw_style_box(_plate(_eye), Rect2(c.x - wide * 0.5 - 44.0, c.y - 20.0, wide + 88.0, 40.0))
+		var wide := font_body.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, 23).x
+		draw_layer.draw_style_box(SliceUi.box(Color(SliceUi.SHADE, 0.72 * _eye), 19), Rect2(c.x - wide * 0.5 - 44.0, c.y - 19.0, wide + 76.0, 38.0))
 		_draw_eye(c + Vector2(-wide * 0.5 - 16.0, 0), open, col)
-		draw_layer.draw_string(font_title, c + Vector2(-wide * 0.5 + 16.0, 8.5), word, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, col)
+		draw_layer.draw_string(font_body, c + Vector2(-wide * 0.5 + 16.0, 8.0), word, HORIZONTAL_ALIGNMENT_LEFT, -1, 23, col)
 	if _hold > 0.0:
 		draw_layer.draw_arc(me, 34.0, 0, TAU, 32, Color(0, 0, 0, 0.55), 9.0, true)
 		draw_layer.draw_arc(me, 34.0, -PI / 2, -PI / 2 + TAU * minf(_hold, 1.0), 32, Color(1.0, 0.8, 0.4), 6.0, true)
-
-
-func _draw_plate(l: Label) -> void:
-	var wide := font_title.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x + 44.0
-	var r := l.get_global_rect()
-	var x := r.end.x - wide + 22.0 if l.horizontal_alignment == HORIZONTAL_ALIGNMENT_RIGHT else r.get_center().x - wide * 0.5
-	draw_layer.draw_style_box(_plate(l.modulate.a * 0.8), Rect2(x, r.position.y - 4.0, wide, minf(r.size.y, 40.0) + 4.0))
 
 
 ## Where the task wants him: a small saffron mark, at the edge of the screen
@@ -537,15 +687,6 @@ func _draw_goals() -> void:
 				var far := "%d m" % roundi(at.distance_to(level.hero.position))
 				draw_layer.draw_string_outline(font_body, s + Vector2(-14, 28), far, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, 5, Color(0, 0, 0, 0.8))
 				draw_layer.draw_string(font_body, s + Vector2(-14, 28), far, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(0.95, 0.9, 0.8))
-
-
-## The dark plate behind words that must be read over any leaf or stone.
-func _plate(show: float) -> StyleBoxFlat:
-	if _plate_box == null:
-		_plate_box = StyleBoxFlat.new()
-		_plate_box.set_corner_radius_all(20)
-	_plate_box.bg_color = Color(0.03, 0.03, 0.02, 0.62 * show)
-	return _plate_box
 
 
 ## A lozenge that fills from below, with ? or ! beside it once he acts.
@@ -577,9 +718,6 @@ func _mark(s: Vector2, sign_: String, col: Color, fill: float) -> void:
 func _draw_world_ui() -> void:
 	if level == null or level.cam == null or level.mode != "play":
 		return
-	for l: Label in [obj_label, prompt_label, toast_label]:
-		if l.text != "" and l.modulate.a > 0.01 and l.visible:
-			_draw_plate(l)
 	_draw_goals()
 	_draw_stealth()
 	var now := Time.get_ticks_msec() / 1000.0
@@ -591,17 +729,9 @@ func _draw_world_ui() -> void:
 		var p: Vector3 = d.global_position + Vector3(0, 2.3, 0)
 		if level.cam.is_position_behind(p):
 			continue
-		var s := level.cam.unproject_position(p)
-		var w := 70.0
-		draw_layer.draw_rect(Rect2(s.x - w / 2 - 2, s.y - 2, w + 4, 9), Color(0, 0, 0, 0.85))
-		draw_layer.draw_rect(Rect2(s.x - w / 2, s.y, w * clampf(d.hp / d.max_hp, 0, 1), 5), Color(0.7, 0.05, 0.03) if d.kind == "grunt" else Color(0.55, 0.2, 0.8))
-	if boss_fill >= 0.0:
-		var vw := draw_layer.size.x
-		var bw := 760.0
-		var x := (vw - bw) / 2
-		draw_layer.draw_rect(Rect2(x - 4, 80, bw + 8, 22), Color(0.0, 0.0, 0.0, 0.9))
-		draw_layer.draw_rect(Rect2(x - 4, 80, bw + 8, 22), Color(0.4, 0.28, 0.14), false, 2.0)
-		var col := Color(0.75, 0.06, 0.03) if not boss_enraged else Color(0.95, 0.25, 0.05)
-		draw_layer.draw_rect(Rect2(x, 84, bw * boss_fill, 14), col)
-		for i in [0.7, 0.35]:
-			draw_layer.draw_line(Vector2(x + bw * i, 82), Vector2(x + bw * i, 100), Color(0.9, 0.75, 0.5, 0.7), 2.0)
+		var s := _on_screen(p)
+		const W := 72.0
+		draw_layer.draw_style_box(SliceUi.box(Color(SliceUi.SHADE, 0.9), 5), Rect2(s.x - W / 2 - 2, s.y - 2, W + 4, 11))
+		var f := clampf(d.hp / d.max_hp, 0, 1)
+		if f > 0.03:
+			draw_layer.draw_style_box(SliceUi.box(SliceUi.EVIL if d.kind == "grunt" else Color("a35bd6"), 4), Rect2(s.x - W / 2, s.y, W * f, 7))

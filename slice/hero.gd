@@ -9,6 +9,7 @@ extends SliceActor
 const SPEED := 5.6
 const SNEAK := 0.5 ## crouching, he goes at half that
 var crouching := false
+static var hold_crouch := false ## crouches only while the button is held (a setting)
 var hide_t := 0.0 ## how long he has been still enough in the leaves to be gone
 var call_cd := 0.0
 var bhakti := 30.0
@@ -330,7 +331,9 @@ func _buttons(move: Vector3) -> void:
 		jump(move)
 	if Input.is_action_just_pressed("s_interact") and _act():
 		return
-	if Input.is_action_just_pressed("s_crouch"):
+	if hold_crouch:
+		crouch(Input.is_action_pressed("s_crouch"))
+	elif Input.is_action_just_pressed("s_crouch"):
 		crouch(not crouching)
 	if Input.is_action_just_pressed("s_call"):
 		bird_call()
@@ -889,17 +892,17 @@ func _near_things() -> void:
 		return
 	var prey: SliceDemon = _stunned()
 	if prey:
-		level.tip = "E   Finish him"
+		level.tip = "[s_interact]  Finish him"
 	elif not _silent_prey().is_empty():
-		level.tip = "E   Silent takedown"
+		level.tip = "[s_interact]  Silent takedown"
 	elif hidden() and level.someone_to_call():
-		level.tip = "V   Call like a koel to draw one closer"
+		level.tip = "[s_call]  Call like a koel to draw one closer"
 	elif mover.grounded() and weapon != "tree" and not level.palm_near(position).is_empty():
-		level.tip = "E   Tear out the palm"
+		level.tip = "[s_interact]  Tear out the palm"
 	elif mover.state == "hang":
-		level.tip = "Move to swing     Space   let go     C   climb back up"
+		level.tip = "[move]  Swing      [s_jump]  Fly off      [s_hang]  Climb back up"
 	elif level.hang_hints > 0 and mover.state in ["ground", "limb"] and mover.floor_kind in ["limb", "perch"] and not mover.find_bough().is_empty():
-		level.tip = "C   Hang by your tail"
+		level.tip = "[s_hang]  Hang by your tail"
 
 
 ## True when E was used up here.

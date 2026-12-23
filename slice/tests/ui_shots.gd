@@ -1,6 +1,6 @@
 extends "res://slice/tests/fight_shots.gd"
 ## Pictures of every screen, sign and hint, as the player sees them.
-##   godot --rendering-driver vulkan --fixed-fps 24 -- --slice-ui scene=title,settings,moves,play,fight,sneak,shrine [quick] [size=1600x900]
+##   godot --rendering-driver vulkan --fixed-fps 24 -- --slice-ui scene=title,journey,settings,moves,credits,pause,end,wheel,signs,play,fight,sneak,shrine [quick] [pad|ps] [text=1.3] [clean|over] [size=1600x900]
 ## Saved in shots/moves/<scene>/. "quick" thins the jungle far away.
 
 
@@ -21,11 +21,20 @@ func _ready() -> void:
 		back.add_child(over)
 		add_child(back)
 	super()
+	if "pad" in OS.get_cmdline_user_args() or "ps" in OS.get_cmdline_user_args():
+		SliceKeys.pad = true
+		if "ps" in OS.get_cmdline_user_args():
+			SliceKeys.style = "ps"
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("text="):
+			get_window().content_scale_factor = float(a.substr(5))
 
 
 func _snap(what: String) -> void:
 	var clean := "clean" in OS.get_cmdline_user_args()
 	var file := "res://shots/bg/%s_%s.png" % [folder, what]
+	if over and not FileAccess.file_exists(file):
+		file = "res://shots/bg/play_play.png"
 	if clean:
 		for c in get_parent().get_children():
 			if c is CanvasLayer:
@@ -48,22 +57,93 @@ func _still(secs: float) -> void:
 		await get_tree().process_frame
 
 
+func _page(call_: Callable, what: String) -> void:
+	lv.mode = "title"
+	get_parent().hud.set_play_visible(false)
+	call_.call()
+	await _still(0.6)
+	await _snap(what)
+	get_parent().menu.close()
+	lv.mode = "play"
+	get_parent().hud.set_play_visible(true)
+
+
+func _menu() -> SliceMenu:
+	return get_parent().menu
+
+
 func _title() -> void:
-	get_parent().show_title()
-	await _still(1.5)
-	await _snap("title")
+	await _page(func(): _menu().title(), "title")
 
 
 func _settings() -> void:
-	get_parent().show_options(get_parent().show_title)
-	await _still(0.5)
-	await _snap("settings")
+	for i in 4:
+		await _page(func(): _menu().settings(_menu().title, i), "settings%d" % i)
 
 
 func _moves() -> void:
-	get_parent().show_controls()
+	await _page(func(): _menu().moves(_menu().title), "moves")
+
+
+func _journey() -> void:
+	await _page(func(): _menu().journey(0), "journey")
+	await _page(func(): _menu().journey(2), "journey2")
+
+
+func _credits() -> void:
+	await _page(func(): _menu().credits(_menu().title), "credits")
+
+
+func _pause() -> void:
+	await _spot()
+	await _page(func(): _menu().pause(), "pause")
+
+
+func _end() -> void:
+	await _page(func(): _menu().finished({"time": 754.0, "kills": 17, "deaths": 2}), "end")
+
+
+func _wheel() -> void:
+	await _spot()
+	var w: SliceWheel = get_parent().hud.wheel
+	w.open = true
+	w.pick = 1
+	w._down = true
+	Input.action_press("s_wheel")
 	await _still(0.5)
-	await _snap("moves")
+	await _snap("wheel")
+	Input.action_release("s_wheel")
+	await _still(0.3)
+
+
+## Every sign at once: the boss bar, words spoken, a story card, a toast, a hint.
+func _signs() -> void:
+	await _spot(SliceLevel.SHRINE + Vector3(-2, 0, -2))
+	var hud: SliceHud = get_parent().hud
+	h.hp = 26.0
+	h.bhakti = 75.0
+	h.salves = 2
+	h.weapon = "spear"
+	h.charge = 0.7
+	hud.boss_bar("VIKATA", 0.62, false)
+	hud.say("Vanara scout", "Prince! The others are held by the river. Go softly, there is a drum.", 9.0)
+	hud.toast("Camp broken. Vikata will have fewer fighters to call")
+	await _still(0.4)
+	await _snap("signs")
+	hud.boss_bar("", -1.0, false)
+	hud._say_t = 0.0
+	hud._toast.modulate.a = 0.0
+	hud.story_box.visible = true
+	hud.story("PROLOGUE", "The Burned Grove", "Southern forest of Kishkindha. Shuka, Ravana's spy, has led rakshasas into the sacred grove.")
+	await _still(1.2)
+	await _snap("story")
+	hud.story_box.modulate.a = 0.0
+	hud._story_tw.kill()
+	hud.death()
+	await _still(1.2)
+	await _snap("death")
+	hud.revive()
+	h.hp = 100.0
 
 
 func _play() -> void:
@@ -100,3 +180,30 @@ func _sneak() -> void:
 	d.stand_guard()
 	await _wait(0.8)
 	await _snap("sneak")
+
+
+## Places from which the title could be seen.
+func _views() -> void:
+	lv.mode = "still"
+	get_parent().hud.hide()
+	h.visible = true
+	var list := [ # camera, looks at, hero, his turn
+		[Vector3(-3.5, 1.3, -4.5), Vector3(-1.0, 1.7, 3.0), Vector3(-3.6, 0, 0.6), 3.5],
+		[Vector3(12.0, 2.2, 38.0), Vector3(12.0, 5.0, 52.0), Vector3(9.6, 0, 43.0), 3.4],
+		[Vector3(4.0, 1.4, 42.0), Vector3(13.0, 4.5, 56.0), Vector3(5.6, 0, 46.8), 3.6],
+		[Vector3(12.0, 1.6, 16.0), Vector3(22.0, 3.5, 27.0), Vector3(13.6, 0, 20.4), 3.6],
+		[Vector3(-8.0, 1.5, 44.0), Vector3(-18.0, 2.6, 50.0), Vector3(-11.6, 0, 44.6), 1.6],
+		[Vector3(6.0, 1.3, 6.0), Vector3(-6.0, 3.0, -4.0), Vector3(1.0, 0, 3.2), 0.9],
+	]
+	for i in list.size():
+		var q: Array = list[i]
+		h.position = Vector3(q[2].x, lv.height_at(q[2].x, q[2].z), q[2].z)
+		h.mover.place(h.position)
+		h.facing = q[3]
+		for k in 8:
+			h.tick(0.04)
+			h.facing = q[3]
+		lv.cam.global_position = q[0] + Vector3(0, lv.height_at(q[0].x, q[0].z), 0)
+		lv.cam.look_at(q[1] + Vector3(0, lv.height_at(q[1].x, q[1].z), 0))
+		lv.cam.fov = 48.0
+		await _snap("v%d" % i)

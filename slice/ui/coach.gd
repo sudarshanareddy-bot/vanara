@@ -1,0 +1,187 @@
+class_name SliceCoach
+extends Control
+## Teaches the moves while he plays: one small palm leaf at a time, shown when
+## the move is useful, gone once he has done it. What he has learned is kept,
+## so nobody is taught twice (Settings can start it afresh).
+##
+## To add a lesson, add a line to LESSONS and its two questions below:
+## _useful (is now a good moment?) and _done (did he just do it?).
+
+const LESSONS := [ ## the first useful one is shown
+	["dodge", "[s_dodge]  Dodge just before the blow lands"],
+	["heal", "[s_heal]  Neem salve heals you"],
+	["light", "[s_attack]  Strike. Keep pressing for a combo"],
+	["heavy", "[s_heavy]  Heavy blow. Hold it to hit harder"],
+	["wave", "[s_power]  Bhakti Wave throws them all back"],
+	["slam", "Leap at them, then [s_attack]  in the air to slam"],
+	["move", "[move]  Walk"],
+	["jump", "[s_jump]  Jump. Press it again in the air"],
+	["climb", "Walk into any tree, cliff or ruin to climb it"],
+	["crouch", "[s_crouch]  Crouch. Tall leaves hide you"],
+	["call", "[s_call]  Call like a koel: one guard comes to look"],
+	["wheel", "Hold [s_wheel]  to choose another weapon"],
+	["moves", "[s_moves]  See every move, at any time"],
+]
+const FIGHT := ["dodge", "heal", "light", "heavy", "wave", "slam"]
+
+static var learned := {}
+static var enabled := true
+
+var hud: SliceHud
+var shown := "" ## the lesson on the screen
+var _line := ""
+var _k := 0.0
+var _shown_t := 0.0
+var _idle_t := 0.0
+var _rest := {} ## lesson -> when it may be shown again
+var _clock := 0.0
+var _good := 0.0 ## the tick after he has done it
+var _from := Vector3.INF
+var _walked := 0.0
+var _weapon := ""
+var _leaf_box: Control
+
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_leaf_box = Control.new()
+	_leaf_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	SliceUi.leaf(_leaf_box, 24.0, false, 5.0)
+	_leaf_box.draw.connect(_draw_leaf)
+	add_child(_leaf_box)
+	_leaf_box.modulate.a = 0.0
+
+
+func learn(id: String) -> void:
+	if learned.has(id):
+		return
+	learned[id] = true
+	get_tree().call_group("keeps_settings", "save_settings")
+
+
+func _process(dt: float) -> void:
+	var lv := hud.level
+	if lv == null or lv.hero == null or lv.mode != "play" or get_tree().paused:
+		return
+	var real := dt / maxf(Engine.time_scale, 0.01)
+	_clock += real
+	var h := lv.hero
+	if _from != Vector3.INF:
+		_walked += minf(h.position.distance_to(_from), 0.5)
+	_from = h.position
+	# he may well find a move before he is told of it
+	for q in LESSONS:
+		if not learned.has(q[0]) and _done(q[0], h, lv):
+			learn(q[0])
+			if shown == q[0]:
+				_good = 0.9
+	_weapon = h.weapon
+	if _good > 0.0:
+		_good -= real
+		if _good <= 0.0:
+			shown = ""
+			_idle_t = -0.6
+	elif shown != "":
+		_shown_t += real
+		if not _useful(shown, h, lv):
+			_idle_t += real
+		else:
+			_idle_t = 0.0
+		var sooner := _next(h, lv)
+		if _idle_t > 2.5 or _shown_t > 16.0 or not enabled or h.dead:
+			_rest[shown] = _clock + (45.0 if _shown_t > 16.0 else 6.0)
+			shown = ""
+			_idle_t = 0.0
+		elif sooner != shown and sooner in FIGHT and not shown in FIGHT:
+			shown = "" # a fight cannot wait
+			_idle_t = 1.0
+	else:
+		_idle_t += real
+		if _idle_t > 0.9 and enabled and hud.story_box.modulate.a < 0.05 and not h.dead:
+			var id := _next(h, lv)
+			if id != "":
+				_show(id)
+	_k = move_toward(_k, 1.0 if shown != "" and enabled else 0.0, real * 5.0)
+	_leaf_box.modulate.a = _k
+	if _k > 0.0:
+		_leaf_box.position = Vector2(lerpf(6.0, 26.0, ease(_k, 0.4)), size.y - 250.0)
+		_leaf_box.size = Vector2(SliceUi.line_width(_line, SliceUi.body_font(), 24) + 86.0, 56)
+		_leaf_box.queue_redraw()
+
+
+func _next(h: SliceHero, lv: SliceLevel) -> String:
+	for q in LESSONS:
+		if not learned.has(q[0]) and _rest.get(q[0], 0.0) <= _clock and _useful(q[0], h, lv):
+			return q[0]
+	return ""
+
+
+func _show(id: String) -> void:
+	shown = id
+	_shown_t = 0.0
+	_idle_t = 0.0
+	for q in LESSONS:
+		if q[0] == id:
+			_line = q[1]
+
+
+func _draw_leaf() -> void:
+	var col := SliceUi.INK.lerp(Color("2f6b1f"), 1.0 if _good > 0.0 else 0.0)
+	SliceUi.draw_line(_leaf_box, Vector2(46, _leaf_box.size.y * 0.5), _line, SliceUi.body_font(), 24, col)
+	if _good > 0.0:
+		var c := Vector2(24, _leaf_box.size.y * 0.5)
+		_leaf_box.draw_circle(c, 15.0, Color("2f6b1f"), true, -1.0, true)
+		_leaf_box.draw_polyline(PackedVector2Array([c + Vector2(-6, 0), c + Vector2(-1.5, 5), c + Vector2(7, -6)]), SliceUi.IVORY, 3.0, true)
+
+
+# ------------------------------------------------------------------ the two questions
+## Enemies near him; roused: only those who are after him.
+func _near(h: SliceHero, lv: SliceLevel, far: float, roused: bool) -> int:
+	var n := 0
+	for d in lv.demons:
+		if is_instance_valid(d) and not d.dead and d.visible and d.unaware() != roused and d.state != "dormant" and d.position.distance_to(h.position) < far:
+			n += 1
+	return n
+
+
+func _useful(id: String, h: SliceHero, lv: SliceLevel) -> bool:
+	var fight := _near(h, lv, 9.0, true)
+	var calm := fight == 0
+	match id:
+		"dodge":
+			for d in lv.demons:
+				if is_instance_valid(d) and not d.dead and d.state == "windup" and d.position.distance_to(h.position) < 5.0:
+					return true
+			return false
+		"heal": return h.hp < h.max_hp * 0.5 and h.salves > 0
+		"light": return fight > 0
+		"heavy": return fight > 0 and learned.has("light")
+		"wave": return h.bhakti >= SliceHud.WAVE and _near(h, lv, 6.0, true) >= 2 and learned.has("heavy")
+		"slam": return h.in_crown() and h.mover.state != "hang" and fight > 0
+		"move": return _walked < 3.0
+		"jump": return calm and learned.has("move")
+		"climb": return calm and learned.has("jump") and h.mover.state == "ground" and not h.crouching
+		"crouch": return calm and h.mover.grounded() and _near(h, lv, 17.0, false) > 0
+		"call": return calm and h.hidden() and _near(h, lv, 16.0, false) > 0
+		"wheel": return calm and learned.has("heavy") and learned.has("climb")
+		"moves": return calm and learned.has("wheel")
+	return false
+
+
+func _done(id: String, h: SliceHero, lv: SliceLevel) -> bool:
+	match id:
+		"dodge": return h.dodge_t > 0.0
+		"heal": return h.heal_left > 0.0
+		"light": return h.combo_i >= 2 or h.attacking() and h.weapon == "sling"
+		"heavy": return h.attacking() and h.mv.has("charge") or h.charge > 0.3
+		"wave": return h.power_cd > 0.5
+		"slam": return h.mover.plunging
+		"move": return _walked > 4.0
+		"jump": return h.mover.state == "air" and h.mover.jumps_left <= 0
+		"climb": return h.mover.on_climb()
+		"crouch": return h.crouching
+		"call": return h.call_cd > 0.0
+		"wheel": return _weapon != "" and _weapon != h.weapon and h.weapon != "tree" and _weapon != "tree"
+		"moves": return false # the menu says so itself
+	return false

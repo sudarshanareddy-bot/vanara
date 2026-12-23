@@ -67,6 +67,7 @@ var cam_pitch := CAM_PITCH
 var boss: SliceDemon
 var boss_started := false
 var using_pad := false
+var wheel_open := false ## he is choosing a weapon: time nearly stops
 var shake_enabled := true
 var elapsed := 0.0
 var cam_dist := CAM_DIST
@@ -1327,7 +1328,8 @@ func _build_wildlife() -> void:
 
 
 # ------------------------------------------------------------------ flow
-func start_play() -> void:
+## Where he may start: "start", "watchers", "shrine" or "vikata" (menu Journey).
+func start_play(place := "start") -> void:
 	mode = "play"
 	hero.visible = true
 	hero.position = START
@@ -1341,7 +1343,30 @@ func start_play() -> void:
 			_spawn("spy", p, g, false).stand_guard()
 	for m in missions:
 		m.start()
-	hud.story("PROLOGUE", "The Burned Grove", "Southern forest of Kishkindha. Shuka, Ravana's spy, has led rakshasas into the sacred grove.")
+	match place:
+		"watchers":
+			var e: Array = missions[0].d.entry
+			checkpoint = Vector3(e[0], height_at(e[0], e[1]), e[1])
+			hero.position = checkpoint
+		"shrine":
+			light_shrine()
+			hero.position = checkpoint
+		"vikata":
+			checkpoint = Vector3(-2, 0, 92)
+			hero.position = checkpoint
+			hero.bhakti = hero.max_bhakti
+	if place != "watchers": # that place tells its own story
+		hud.story("PROLOGUE", "The Burned Grove", "Southern forest of Kishkindha. Shuka, Ravana's spy, has led rakshasas into the sacred grove.")
+	snap_camera()
+
+
+## The player gives up a fight: back to the last lamp, as after a fall, but
+## it does not count as one.
+func back_to_light() -> void:
+	if mode != "play" or stage == "won":
+		return
+	_respawn_t = -1.0
+	_respawn()
 	snap_camera()
 
 
@@ -1537,7 +1562,7 @@ func _tick_stage(dt: float) -> void:
 		busy = m.tick(dt) or busy
 	if not shrine_lit and stage != "won":
 		if hp.distance_to(SHRINE) < 4.2:
-			hud.prompt("Press E to light the diya")
+			hud.prompt("[s_interact]  Light the diya")
 			tip = ""
 			if Input.is_action_just_pressed("s_interact"):
 				light_shrine()
@@ -2250,7 +2275,7 @@ func close_up(dur: float) -> void:
 
 
 func _set_pace() -> void:
-	Engine.time_scale = 0.03 if _clock < _hitstop_until else (_slow if _clock < _slow_until else 1.0)
+	Engine.time_scale = SliceWheel.SLOW if wheel_open else (0.03 if _clock < _hitstop_until else (_slow if _clock < _slow_until else 1.0))
 
 
 func damage_number(pos: Vector3, amount: float, crit: bool) -> void:

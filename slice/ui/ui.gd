@@ -68,7 +68,7 @@ uniform float lit = 0.0;
 uniform float seed = 0.0;
 uniform float hole = -1.0;
 uniform float frame = 0.0;
-uniform float round = 6.0;
+uniform float round = 3.0;
 float h2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7)) + seed * 7.3) * 43758.5453); }
 float vn(vec2 p) {
 	vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -77,15 +77,18 @@ float vn(vec2 p) {
 void fragment() {
 	vec2 p = UV * size;
 	// the knife never cuts quite straight
-	vec2 w = vec2(vn(vec2(p.y * 0.07, 3.0)), vn(vec2(p.x * 0.012, 9.0))) * vec2(3.0, 3.4);
+	vec2 w = vec2(vn(vec2(p.y * 0.05, 3.0)), vn(vec2(p.x * 0.006, 9.0))) * vec2(3.5, 2.6);
 	vec2 q = abs(p - size * 0.5) - size * 0.5 + round + 1.0 + w;
 	float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - round;
-	float fibre = vn(vec2(p.x * 0.006, p.y * 0.42)) * 0.6 + vn(vec2(p.x * 0.02, p.y * 1.3)) * 0.4;
-	float blot = vn(p * 0.012) * 0.6 + vn(p * 0.05) * 0.4;
-	vec3 c = mix(vec3(0.80, 0.645, 0.40), vec3(0.955, 0.845, 0.625), fibre * 0.62 + 0.3);
-	c *= 0.90 + 0.17 * blot;
-	c = mix(c, c * vec3(0.60, 0.44, 0.30), smoothstep(-9.0, 0.0, d) * 0.75);
-	c = mix(c, vec3(1.0, 0.90, 0.66), lit * 0.62);
+	// the veins of a palm leaf run straight along it, close and fine
+	float vein = vn(vec2(p.x * 0.0015, p.y * 0.9)) * 0.55 + vn(vec2(p.x * 0.004, p.y * 2.3)) * 0.45;
+	float blot = vn(p * vec2(0.006, 0.03)) * 0.65 + vn(p * vec2(0.03, 0.09)) * 0.35;
+	vec3 c = mix(vec3(0.865, 0.745, 0.515), vec3(0.965, 0.885, 0.70), vein * 0.55 + 0.35);
+	c = mix(c, vec3(0.80, 0.64, 0.38), smoothstep(0.52, 0.95, blot) * mix(0.42, 0.16, frame));
+	c = mix(c, c * vec3(0.66, 0.50, 0.34), smoothstep(-5.0, 0.0, d) * 0.7);
+	// age browns the cut ends most
+	c = mix(c, c * vec3(0.78, 0.64, 0.46), smoothstep(26.0, 0.0, min(p.x, size.x - p.x) + 8.0 * blot) * 0.7);
+	c = mix(c, vec3(1.0, 0.93, 0.74), lit * 0.6);
 	if (frame > 0.5) {
 		float a = 1.0 - smoothstep(0.7, 1.7, abs(d + 15.0));
 		float b = 1.0 - smoothstep(0.3, 1.2, abs(d + 20.0));
@@ -94,8 +97,8 @@ void fragment() {
 	float al = 1.0 - smoothstep(-0.8, 0.5, d);
 	if (hole > 0.0) {
 		float r = length(p - vec2(hole, size.y * 0.5));
-		c = mix(c, vec3(0.36, 0.20, 0.11), 1.0 - smoothstep(6.5, 8.5, r));
-		c = mix(c, vec3(0.13, 0.09, 0.06), 1.0 - smoothstep(4.0, 5.5, r));
+		c = mix(c, vec3(0.36, 0.20, 0.11), 1.0 - smoothstep(6.0, 7.5, r));
+		c = mix(c, vec3(0.13, 0.09, 0.06), 1.0 - smoothstep(3.6, 5.0, r));
 	}
 	COLOR = vec4(c, al * COLOR.a);
 }
@@ -222,7 +225,7 @@ static func _code_width(c: String, h: float) -> float:
 	if c == "wasd":
 		return h * 2.62
 	if c[0] == "m":
-		return h * 0.78
+		return h * 0.86
 	if c.begins_with("b:") and int(c.substr(2)) in [4, 6, 9, 10]:
 		return h * 1.35
 	if c.begins_with("a:") and int(c.substr(2)) >= 4:
@@ -283,12 +286,12 @@ static func draw_code(ci: CanvasItem, c: String, at: Vector2, h: float, a := 1.0
 			_cap(ci, x + Vector2(q[1], q[2]) * gap, s, s, SliceKeys.key_name(int(SliceKeys.bound(q[0], false).substr(2))).left(2), a)
 		return
 	if c == "mouse" or c[0] == "m":
-		var w := h * 0.66
-		var r := Rect2(at - Vector2(w, h * 0.96) * 0.5, Vector2(w, h * 0.96))
+		var w := h * 0.78
+		var r := Rect2(at - Vector2(w, h * 1.12) * 0.5, Vector2(w, h * 1.12))
 		ci.draw_style_box(box(dark, w * 0.5), r)
 		ci.draw_style_box(box(pale, w * 0.46), r.grow(-1.8))
 		var n := int(c.substr(2)) if c != "mouse" else 0
-		var hot := Color(RED, a)
+		var hot := Color(Color("e23a1c"), a)
 		var mid := at.y - h * 0.06
 		if n in [1, 2]:
 			var side := -1.0 if n == 1 else 1.0
@@ -433,8 +436,13 @@ static func veil(ci: CanvasItem, r: Rect2, strength := 0.62, left := true, right
 
 
 # ------------------------------------------------------------------ the little pictures
+static var _icons := {}
+
+
 static func icon(what: String) -> Texture2D:
-	return load("res://slice/ui/icons/%s.svg" % what)
+	if not _icons.has(what): # kept: what is drawn must outlive the drawing
+		_icons[what] = load("res://slice/ui/icons/%s.svg" % what)
+	return _icons[what]
 
 
 static func draw_icon(ci: CanvasItem, what: String, at: Vector2, size: float, col := Color.WHITE) -> void:

@@ -237,7 +237,7 @@ func _hands(dt: float) -> void:
 		_hold = 0.0
 		lv.hud.hold(0.0)
 		return
-	lv.tip = "Hold E   Untie the scout" if not pick.is_empty() else "Hold E   Cut the drum skin"
+	lv.tip = "Hold [s_interact]  Untie the scout" if not pick.is_empty() else "Hold [s_interact]  Cut the drum skin"
 	if Input.is_action_pressed("s_interact") and h.input_enabled and h._stick().length() < 0.3:
 		_hold += dt
 		var to: Vector3 = (pick.at if not pick.is_empty() else drum.position) - h.position
