@@ -626,7 +626,7 @@ def dress_sorcerer(g, m):
     for i in range(9):
         x = (i - 4) * 0.092 % s[-1]
         k = int(np.searchsorted(s, x)) % n
-        g.skull(q[k] + e[k] * 0.02 - [0, 0, 0.02], 0.088, unit(e[k] * [1, 1, 0.2]), "trunk")
+        g.skull(q[k] + e[k] * 0.02 - [0, 0, 0.02], 0.088, unit(e[k] * [1, 1, 0.2]), "DEF-spine.003")
     necklace(g, 0.06, 0.012, 0.013, (0.4, 0.02, 0.015), every=0.022)
     for S in "LR":
         for t in (0.35, 0.5, 0.65):

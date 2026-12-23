@@ -329,11 +329,17 @@ func _beat() -> void:
 
 ## The camp comes at him and he only stands there: do they surround him, how hard do they hit?
 func _crowd() -> void:
-	await _at(Vector3(0, 0, 21))
+	await _at(Vector3(0, 0, 73) if "second" in OS.get_cmdline_user_args() else Vector3(0, 0, 21))
 	h.max_hp = 1000.0
 	h.hp = 1000.0
+	var was := {}
 	for i in 200:
 		await _frame(Vector3.ZERO)
+		if "tell" in OS.get_cmdline_user_args():
+			for d in lv.demons:
+				if is_instance_valid(d) and d.state != "guard" and was.get(d) != d.state:
+					was[d] = d.state
+					print("%d %s %s at %.1f, hp %d" % [i, d.kind, d.state, d.position.distance_to(h.position), h.hp])
 		if i % 25 == 0:
 			var angles := []
 			for d in lv.demons:
@@ -344,28 +350,29 @@ func _crowd() -> void:
 
 
 ## One of each new rakshasa in the jungle, and each one's way of striking.
-const LINE := ["scout", "archer", "grunt", "bruiser", "spy", "brute"]
+const LINE := {"scout": Vector3(3.5, 0, 6.4), "archer": Vector3(2.3, 0, 8.0), "grunt": Vector3(1.1, 0, 5.9),
+	"brute": Vector3(0.1, 0, 9.0), "bruiser": Vector3(-1.5, 0, 6.6), "spy": Vector3(-3.4, 0, 6.8)}
 
 
 func _lineup() -> void:
-	await _spot(Vector3(1.0, 0, -1.5))
+	await _spot(Vector3(1.0, 0, -4.5))
 	h.facing = 0.0
 	get_parent().hud.hide()
 	if "gamecam" in OS.get_cmdline_user_args(): # the player sees them like this
 		h.mover.pos = Vector3(0, 0, 9.5)
 		h.position = h.mover.pos
 		lv.snap_camera()
-	watch = Vector3(0, 1.3, 7.0)
-	look_at_side = Vector3(0.0, 0.3, -1.0).normalized()
-	far_off = 9.5
-	for i in LINE.size():
-		var d := lv._spawn(LINE[i], Vector3(4.6 - 1.85 * i, 0, 7.0 + 0.3 * absf(i - 2.5)), "film", false)
+	watch = Vector3(0.1, 1.75, 7.0)
+	look_at_side = Vector3(0.05, 0.12, -1.0).normalized()
+	far_off = 7.6
+	for k in LINE:
+		var d := lv._spawn(k, LINE[k], "film", false)
 		d.visible = true
 		d.state = "dormant"
 		d.facing = PI
-		d.rotation.y = PI
+		d.rotation.y = PI + LINE[k].x * 0.08
 		d.anim.play(d.anim_names.idle)
-		d.anim.advance(0.4 * i)
+		d.anim.advance(0.4 * LINE[k].x + 2.0)
 	await _wait(0.9)
 	if "cost" in OS.get_cmdline_user_args(): # what the six of them add to a picture
 		var tris := []

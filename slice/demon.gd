@@ -147,7 +147,7 @@ func _new_look() -> void:
 	load_model(SliceRakshasa.DIR + look.body + ".glb", 1.0)
 	anim.remove_animation_library("")
 	anim.add_animation_library("", SliceRakshasa.clips(skel, look.body))
-	anim_names = {"idle": look.idle, "walk": "Walk", "run": look.run}
+	anim_names = {"idle": look.idle, "walk": look.get("walk", "Walk"), "run": look.run}
 	SliceRakshasa.dress(meshes, look.body, look.tints[randi() % look.tints.size()])
 	for side in [["R", look.right], ["L", look.left]]:
 		if side[1] != "":
@@ -754,7 +754,10 @@ func _spy_move(to_hero: Vector3, dist: float, dt: float) -> void:
 		want = 1.0
 	var side := to_hero.normalized().cross(Vector3.UP) * sin(Time.get_ticks_msec() / 900.0 + position.x) * 0.6
 	position += (to_hero.normalized() * want + side) * speed * 0.7 * dt
-	play_clip("walk" if absf(want) > 0 else "idle", 0.2)
+	if kind == "archer": # he shuffles to and fro on his own feet; the sorcerer glides
+		play_clip("walk", 0.2, -1.0 if want < 0.0 else 1.0)
+	else:
+		play_clip("walk" if absf(want) > 0 else "idle", 0.2)
 	if kind == "spy" and dist < 3.2 and cd < 0.5:
 		blink()
 	elif kind == "archer" and dist < 2.2 and cd < 0.6:

@@ -1072,23 +1072,39 @@ func _branch(st: SurfaceTool, rng: RandomNumberGenerator, xf: Transform3D, r: fl
 
 func _build_story_props() -> void:
 	# The slain: fallen vanara scouts near the start and in the first clearing.
-	var corpse := StandardMaterial3D.new()
-	corpse.albedo_color = Color(0.13, 0.08, 0.05)
-	corpse.roughness = 0.9
+	var ash := StandardMaterial3D.new() # burnt black, still glowing in the cracks
+	var tex := NoiseTexture2D.new()
+	tex.noise = FastNoiseLite.new()
+	tex.noise.frequency = 0.02
+	tex.noise.fractal_octaves = 5
+	tex.seamless = true
+	var ramp := Gradient.new()
+	ramp.offsets = [0.25, 0.5, 0.75]
+	ramp.colors = [Color(0.03, 0.022, 0.02), Color(0.1, 0.065, 0.045), Color(0.3, 0.26, 0.23)]
+	tex.color_ramp = ramp
+	ash.albedo_texture = tex
+	ash.uv1_triplanar = true
+	ash.uv1_scale = Vector3.ONE * 1.6
+	ash.roughness = 1.0
+	var kin := load("res://slice/assets/angada/angada_shadow.glb") as PackedScene
 	for p in [Vector3(2.2, 0, 6), Vector3(-1.8, 0, 11), Vector3(3, 0, 24), Vector3(-4, 0, 30), Vector3(5, 0, 33)]:
-		var c := (load(AnimLib.BASE) as PackedScene).instantiate() as Node3D
+		var c := kin.instantiate() as Node3D
+		c.scale = Vector3.ONE * randf_range(0.8, 0.95)
 		c.position = Vector3(p.x, height_at(p.x, p.z), p.z)
 		c.rotation = Vector3(0, randf() * TAU, 0)
 		add_child(c)
-		var ap := SliceActor._find(c, "AnimationPlayer") as AnimationPlayer
-		if ap:
-			ap.play("Death01")
-			ap.seek(ap.get_animation("Death01").length - 0.01, true)
-			ap.pause()
+		var sk := SliceActor._find(c, "Skeleton3D") as Skeleton3D
+		var ap := AnimationPlayer.new()
+		c.add_child(ap)
+		ap.root_node = NodePath("..")
+		ap.add_animation_library("", AngadaLook.clips(sk))
+		ap.play("Death01")
+		ap.seek(ap.get_animation("Death01").length - 0.01, true)
+		ap.pause()
 		for m in SliceActor._all(c, "MeshInstance3D"):
 			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF # they lie flat
 			for s in m.mesh.get_surface_count():
-				m.set_surface_override_material(s, corpse)
+				m.set_surface_override_material(s, ash)
 		SliceFx.stain(self, c.position, 2.6)
 	# Rakshasa stakes with tattered banners
 	for p in [Vector3(3.4, 0, 15), Vector3(-3.4, 0, 17), Vector3(9, 0, 30), Vector3(-12.5, 0, 29.5), Vector3(-6.5, 0, 63), Vector3(9, 0, 68), Vector3(-1.5, 0, 82), Vector3(4, 0, 84)]:

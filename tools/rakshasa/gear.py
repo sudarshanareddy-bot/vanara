@@ -60,6 +60,9 @@ class Gear:
                         if a[j] > 0.01:
                             w.setdefault(b, np.zeros(len(v)))[i] += a[j] / (d + 0.01) / tot
             tot = sum(w.values())
+            if bone == "trunk":  # beside the arm nothing of the trunk may be near
+                w.setdefault("DEF-spine.003", np.zeros(len(v)))[tot < 0.05] = 1.0
+                tot = sum(w.values())
             w = {b: a / np.maximum(tot, 1e-6) for b, a in w.items()}
         elif isinstance(bone, dict):
             w = {b: np.broadcast_to(np.asarray(a, float), (len(v),)).copy() for b, a in bone.items()}

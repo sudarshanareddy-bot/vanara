@@ -12,7 +12,7 @@ const DIR := "res://slice/assets/rakshasa/"
 ## blows: clips he strikes with, windup: seconds of warning before one lands.
 const KINDS := {
 	"grunt": {"body": "warrior", "right": "khadga", "left": "", "tall": 1.9, "melee": true,
-		"tints": [Color(1, 1, 1), Color(0.62, 0.7, 0.8), Color(1.15, 1.05, 0.72)],
+		"tints": [Color(1, 1, 1), Color(0.62, 0.7, 0.8), Color(0.95, 0.88, 0.66)],
 		"idle": "Sword_Idle", "run": "Jog_Fwd", "hp": 58.0, "speed": 4.1, "dmg": 9.0, "reach": 1.9, "radius": 0.5,
 		"blows": ["Zombie_Scratch", "Sword_Regular_A", "Sword_Regular_B"], "windup": 0.62},
 	"scout": {"body": "scout", "right": "spear", "left": "", "tall": 1.72, "melee": true,
@@ -20,7 +20,7 @@ const KINDS := {
 		"idle": "Polearm_Idle", "run": "Polearm_Run", "hp": 40.0, "speed": 5.3, "dmg": 7.0, "reach": 2.5, "radius": 0.42,
 		"blows": ["Spear_Thrust"], "windup": 0.5},
 	"bruiser": {"body": "brute", "right": "club", "left": "", "tall": 2.65, "melee": true, "heavy": true,
-		"tints": [Color(0.74, 0.8, 0.95)],
+		"tints": [Color(0.74, 0.74, 0.76)],
 		"idle": "Idle", "run": "Walk", "hp": 190.0, "speed": 2.7, "dmg": 18.0, "reach": 2.9, "radius": 0.85,
 		"blows": ["Two_Hand_Swing"], "windup": 0.95},
 	"archer": {"body": "archer", "right": "", "left": "bow", "tall": 2.0,
@@ -29,7 +29,7 @@ const KINDS := {
 		"blows": ["Bow_Draw"], "windup": 1.05},
 	"spy": {"body": "sorcerer", "right": "staff", "left": "", "tall": 1.95,
 		"tints": [Color(1, 1, 1)],
-		"idle": "Spell_Simple_Idle", "run": "Walk", "hp": 30.0, "speed": 4.6, "dmg": 8.0, "reach": 11.0, "radius": 0.45,
+		"idle": "Spell_Simple_Idle", "walk": "Spell_Simple_Idle", "run": "Spell_Simple_Idle", "hp": 30.0, "speed": 4.6, "dmg": 8.0, "reach": 11.0, "radius": 0.45,
 		"blows": ["Spell_Simple_Shoot"], "windup": 0.6},
 	"brute": {"body": "vikata", "right": "parashu", "left": "", "tall": 3.7, "heavy": true,
 		"tints": [Color(1, 1, 1)],
@@ -67,6 +67,17 @@ static func dress(meshes: Array, body: String, tint: Color) -> void:
 		for s in m.mesh.get_surface_count():
 			var skin: bool = m.name.begins_with("Body")
 			m.set_surface_override_material(s, skin_mat(body, tint) if skin else gear_mat())
+		# a coarse copy throws the shadow: it is drawn again for every step of the sun's shadow
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var dark := MeshInstance3D.new()
+		dark.name = m.name + "Shadow"
+		dark.mesh = m.mesh
+		dark.skin = m.skin
+		dark.lod_bias = 0.05
+		dark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+		m.add_sibling(dark)
+		dark.transform = m.transform
+		dark.skeleton = m.skeleton
 
 
 static func skin_mat(body: String, tint: Color) -> ShaderMaterial:

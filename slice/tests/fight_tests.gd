@@ -25,6 +25,7 @@ func run(tests: Node, level: SliceLevel) -> void:
 	await _finisher()
 	await _swing()
 	await _dodge_out()
+	await _kinds()
 
 
 func _wait(sec: float) -> void:
@@ -265,3 +266,34 @@ func _dodge_out() -> void:
 	await _press("s_dodge")
 	t._check(h.dodge_t > 0.0 and not h.attacking(), "a dodge breaks off any blow")
 	await _wait(0.8)
+
+
+## Every kind of rakshasa comes for him in his own way, and lands his blow.
+func _kinds() -> void:
+	for k in ["grunt", "scout", "bruiser", "archer", "spy"]:
+		await _stand()
+		var d := _foe(Vector3(0, 0, 11), 500.0)
+		d.queue_free()
+		lv.demons.clear()
+		d = lv._spawn(k, Vector3(0, 0, 11), "test", false)
+		d.visible = true
+		d.state = "chase"
+		d.cd = 0.0
+		var nearest := 99.0
+		var hurt := false
+		for i in 60 * 7:
+			h.hp = maxf(h.hp, 50.0)
+			var was := h.hp
+			await t.get_tree().process_frame
+			nearest = minf(nearest, d.position.distance_to(h.position))
+			hurt = hurt or h.hp < was
+		t._check(hurt, "a %s comes and strikes him (nearest %.1f m)" % [k, nearest])
+		if k in ["archer", "spy"] and not SliceRakshasa.old:
+			t._check(nearest > 3.5, "and the %s keeps his distance" % k)
+		# a heavy one shrugs off a light blow, the others do not
+		d._set_state("chase")
+		d.take_hit(5.0, h.position)
+		t._check((d.state == "chase") == d.heavy(), "a light blow %s a %s" % ["does not stop" if d.heavy() else "stops", k])
+		d.take_hit(9999.0, h.position)
+		await _wait(0.2)
+		t._check(d.dead, "and he can be killed")
