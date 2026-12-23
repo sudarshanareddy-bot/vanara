@@ -282,6 +282,12 @@ func _free(c: Dictionary) -> void:
 	c.who.go_free(self, _way_out(c.at))
 	if left_to_free() == 0:
 		_finish()
+	else: # if he falls, he starts again from the leaves nearest to here
+		var best: Array = d.hides[0]
+		for one in d.hides:
+			if Vector2(one[0] - c.at.x, one[1] - c.at.z).length() < Vector2(best[0] - c.at.x, best[1] - c.at.z).length():
+				best = one
+		lv.checkpoint = _ground(best[0], best[1])
 
 
 ## Up into the nearest tree and away.
@@ -325,7 +331,7 @@ func send_runner() -> void:
 			continue
 		if g.state in ["to_drum", "drumming"]:
 			return
-		if g.state != "chase" or g.kind != "grunt" or g.position.distance_to(lv.hero.position) < 5.0:
+		if g.state != "chase" or not g.melee() or g.heavy() or g.position.distance_to(lv.hero.position) < 5.0:
 			continue
 		var far: float = g.position.distance_to(drum.position)
 		if far < least:
@@ -347,7 +353,7 @@ func ring() -> void:
 			g.known = lv.hero.position
 			g.rouse(false)
 	for p in d.reinforce:
-		var one := lv._spawn("grunt", Vector3(p[0], 0, p[1]), id)
+		var one := lv._spawn("scout" if _called.size() % 2 == 0 else "grunt", Vector3(p[0], 0, p[1]), id)
 		one.known = lv.hero.position
 		_called.append(one)
 
