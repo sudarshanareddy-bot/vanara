@@ -148,7 +148,8 @@ func tick(dt: float) -> bool:
 	var h := lv.hero
 	var near := area_dist(h.position)
 	if not entered:
-		if near < 3.0 and h.mover.state != "swim":
+		# one thing at a time: the fight he brings along is finished first
+		if near < 3.0 and h.mover.state != "swim" and not lv.demons.any(func(o): return is_instance_valid(o) and not o.dead and o.group != id and o.state != "dormant" and not o.state in ["guard", "return", "suspect"] and o.position.distance_to(h.position) < 25.0):
 			entered = true
 			_gone = _empty_posts()
 			lv.checkpoint = _ground(d.entry[0], d.entry[1])

@@ -1,0 +1,71 @@
+extends RefCounted
+## What the screen asks for: one step at a time, in order, and never a crowd.
+##   godot --headless --fixed-fps 60 -- --slice-tests part=goals
+
+var t: Node
+var lv: SliceLevel
+
+
+func _ids() -> Array:
+	return lv.objectives.list.map(func(o): return o.id)
+
+
+func _marks() -> int:
+	return lv.objectives.list.filter(func(o): return o.on).size()
+
+
+func _stand(x: float, z: float) -> void:
+	lv.stand_at(Vector3(x, 0, z))
+	await t._frames(3)
+
+
+func run(tests: Node, level: SliceLevel) -> void:
+	t = tests
+	lv = level
+	t.main._begin("start")
+	lv.hero.input_enabled = false
+	for d in lv.demons: # they may not come for him while he is moved about
+		d.set_process(false)
+	await _stand(0, -4)
+	var o := lv.objectives
+	t._check(_ids() == ["said:meet"], "first: talk to Chapala, and nothing else %s" % [_ids()])
+	t._check(o.list[0].kind == "talk" and o.list[0].at.size() == 1, "one green mark")
+	lv.story.said.append("meet")
+	await t._frames(3)
+	t._check(_ids() == ["camp:a1"] and o.list[0].goal == "Break the first camp", "then the first camp %s" % [_ids()])
+	await _clear("a1")
+	t._check(_ids()[0] == "lamp:shrine", "then the old shrine %s" % [_ids()])
+	lv.light_shrine()
+	await t._frames(3)
+	await _stand(8, 40)
+	t._check(_ids()[0] == "camp:a2" and _ids().size() <= 2, "then the second camp %s" % [_ids()])
+	lv.story.said.append("shrine")
+	await t._frames(3)
+	t._check(_ids() == ["camp:a2", "done:watchers"], "with the quiet mission beside it %s" % [_ids()])
+	t._check(o.list[0].kind != o.list[1].kind and SliceObjectives.colour(o.list[0].kind) != SliceObjectives.colour(o.list[1].kind), "in two colours")
+	t._check(not o.list[1].at.is_empty(), "which can be found from afar")
+	await _stand(-16.5, 64.5)
+	await _stand(-18.5, 66)
+	t._check(_ids()[0] == "done:watchers" and _marks() == 1, "inside it, only its own marks %s %d" % [_ids(), _marks()])
+	t._check("Unseen" in o.list[0].state or "Seen" in o.list[0].state, "and it says how it goes (%s)" % o.list[0].state)
+	await _stand(2, 63)
+	t._check(_ids()[0] == "camp:a2" and _marks() == 1, "in the second camp, only the camp %s" % [_ids()])
+	await _clear("a2")
+	await _stand(2, 82)
+	t._check("lamp:smoke" in _ids(), "then the lamp at the gate %s" % [_ids()])
+	lv.progress.lamp("smoke").kindle(true)
+	await t._frames(3)
+	t._check("stage:won" in _ids(), "then Vikata %s" % [_ids()])
+	t._check(lv.objectives.list.all(func(x): return SliceObjectives.KINDS.has(x.kind)), "every kind has a colour")
+	var c: SliceChart = t.main.hud.chart
+	t._check(c.land != null and c.land.get_width() > 60, "the map is drawn")
+	t._check(SliceChart.turn(1, 1).y < -1.0 and absf(SliceChart.turn(1, 1).x) < 0.01, "up on the map is up on the screen")
+
+
+func _clear(g: String) -> void:
+	for wave in 2: # a camp may have a second line
+		for d in lv.demons.duplicate():
+			if d.group == g:
+				lv.demons.erase(d)
+				d.queue_free()
+		await t._frames(3)

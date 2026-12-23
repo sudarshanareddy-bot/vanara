@@ -72,6 +72,7 @@ func _ready() -> void:
 	hud.level = level
 	add_child(hud)
 	level.hud = hud
+	hud.chart.setup(level, hud.board)
 	menu = SliceMenu.new()
 	menu.main = self
 	add_child(menu)
@@ -193,6 +194,9 @@ func _input(ev: InputEvent) -> void:
 		elif SliceKeys.hit(ev, "s_moves"):
 			toggle_pause(true)
 			get_viewport().set_input_as_handled()
+		elif SliceKeys.hit(ev, "s_map"):
+			toggle_pause(false, false, true)
+			get_viewport().set_input_as_handled()
 		elif SliceKeys.hit(ev, "s_bag") and not level.hero.dead:
 			toggle_pause(false, true)
 			get_viewport().set_input_as_handled()
@@ -272,7 +276,7 @@ func _begin(place := "start") -> void:
 	_pointer()
 
 
-func toggle_pause(to_moves := false, to_bag := false) -> void:
+func toggle_pause(to_moves := false, to_bag := false, to_map := false) -> void:
 	paused = not paused
 	if paused:
 		get_tree().paused = true
@@ -282,6 +286,8 @@ func toggle_pause(to_moves := false, to_bag := false) -> void:
 			menu.moves(toggle_pause)
 		elif to_bag:
 			menu.satchel(toggle_pause)
+		elif to_map:
+			menu.chart(toggle_pause)
 		else:
 			menu.pause()
 	else:

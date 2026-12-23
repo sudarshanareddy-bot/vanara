@@ -36,6 +36,7 @@ const ACTIONS := [
 	["s_trap", "Set a trap", "k:84", "b:13", true],
 	["s_next", "Next weapon", "m:5", "b:14", false],
 	["s_prev", "Previous weapon", "m:4", "", false],
+	["s_map", "Map", "k:77", "", true], # on a pad: in the pause menu
 	["s_moves", "List of moves", "k:72", "b:4", true],
 	["s_pause", "Pause", "k:4194305", "b:6", false],
 	["s_aim_left", "", "", "a:2-", false],

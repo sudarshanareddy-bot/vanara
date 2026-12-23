@@ -9,7 +9,7 @@ signal finished(stats)
 
 const ENV := "res://slice/assets/env/"
 const CAM_PITCH := 49.0
-const CAM_DIST := 10.5
+const CAM_DIST := 12.1 ## 15% farther back than before v0.24
 
 
 var plan: SlicePlan ## the level's file; set before this enters the tree
@@ -47,6 +47,7 @@ var progress: SliceProgress
 var lamps: Array[SliceLamp] = []
 var shrine_lit := false
 var world: SliceWorld
+var objectives := SliceObjectives.new() ## what the screen and the maps point to
 var camps_broken: Array = []
 var buildings: SliceBuildings
 var meadow: SliceMeadow
@@ -180,6 +181,7 @@ func _ready() -> void:
 	add_child(weather)
 	weather.setup(self)
 	mood.setup(self)
+	objectives.setup(self)
 
 
 # ------------------------------------------------------------------ world shape
@@ -1699,9 +1701,11 @@ func _tick_stage(dt: float) -> void:
 		return
 	var hp := hero.global_position
 	var busy := false
+	objectives.busy = null
 	for m in missions:
-		if not m.waits():
-			busy = m.tick(dt) or busy
+		if not m.waits() and m.tick(dt):
+			busy = true
+			objectives.busy = m
 	if stage == "roam" and tip == "":
 		for l in lamps:
 			if l.reach(hp):
@@ -1736,6 +1740,7 @@ func _tick_stage(dt: float) -> void:
 				if boss.state == "stunned":
 					hud.prompt("[s_interact]  Finish him")
 				hud.boss_bar(boss.title, boss.hp / boss.max_hp, boss.enraged)
+	objectives.tick(dt)
 
 
 ## What the corner of the screen says while no task has the word: the next

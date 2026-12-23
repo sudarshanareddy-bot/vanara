@@ -152,6 +152,14 @@
 		["stone", -25.6, 73.4], ["stone", -20.4, 76.6], ["stone", -36.4, 71.4], ["pot", -33.4, 77.2], ["firepot", -29.6, 82],
 		["boulder", 3.4, 102.6], ["boulder", -9.4, 105], ["log", -8.5, 114.5], ["firepot", 4.6, 110.6], ["firepot", -13.4, 109.6], ["stone", -4, 98.4]
 	],
+	"journey": [
+		{"do": "said:meet", "if": "start", "goal": "Talk to Chapala", "at": [1.7, 3.6]},
+		{"do": "camp:a1", "goal": "Break the first camp"},
+		{"do": "lamp:shrine", "goal": "Light the lamp at the old shrine"},
+		{"do": "camp:a2", "goal": "Break the second camp"},
+		{"do": "lamp:smoke", "goal": "Light the lamp at the stone gate"},
+		{"do": "stage:won", "goal": "Bring down Vikata"}
+	],
 	"tasks": ["eight_watchers"],
 	"boss": {
 		"file": "vikata",

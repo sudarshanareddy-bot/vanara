@@ -11,6 +11,7 @@ var board: Control ## petals, lotus, weapon, task
 var draw_layer: Control ## signs that belong to places in the world
 var front: Control ## prompt and Vikata's bar, over the signs
 var coach: SliceCoach
+var chart := SliceChart.new() ## the small map, and the picture for the large one
 var wheel: SliceWheel
 var cures: SliceCureWheel
 var trap_wheel: SliceTrapWheel
@@ -373,6 +374,7 @@ func _process(dt: float) -> void:
 		_toast_tw.kill()
 		_toast.modulate.a = move_toward(_toast.modulate.a, 0.0, real * 4.0)
 	draw_layer.queue_redraw()
+	chart.tick()
 	board.queue_redraw()
 	front.queue_redraw()
 
@@ -657,19 +659,33 @@ func _draw_band() -> void:
 		SliceUi.draw_line(board, Vector2(40, y - 6), level.allies.button() + "  Call them in", font_body, 20, SliceUi.IVORY, 5)
 
 
+## What to do now, under the small map: each with the sign and the colour that
+## its marks have in the world and on the map, and how far it is.
 func _draw_task(s: Vector2) -> void:
-	if _task == "" or boss_fill >= 0.0: # the bar says it
+	if boss_fill >= 0.0: # the bar says it
 		return
-	var bits := _task.split("    ", false)
-	var a := 1.0 if _task_t < 6.0 else lerpf(1.0, 0.72, minf(_task_t - 6.0, 1.0))
-	var w := font_title.get_string_size(bits[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
-	var rest := "   ·   ".join(bits.slice(1))
-	var w2 := font_body.get_string_size(rest, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
-	var wide := maxf(w, w2)
-	SliceUi.veil(board, Rect2(s.x - wide - 130, 22, wide + 130, 72 if rest != "" else 44), 0.66 * a, true, false)
-	SliceUi.draw_line(board, Vector2(s.x - 34 - w, 45), bits[0], font_title, 24, Color(SliceUi.IVORY, a))
-	if rest != "":
-		SliceUi.draw_line(board, Vector2(s.x - 34 - w2, 75), rest, font_body, 20, Color(SliceUi.GOLD, a))
+	var y := 26.0 + SliceChart.R * 2.0 + 40.0
+	for i in level.objectives.list.size():
+		var o: Dictionary = level.objectives.list[i]
+		var a := 1.0 if o.on else 0.6
+		var goal: String = o.goal if o.on else "Then: " + o.goal
+		var big := 24 if i == 0 else 21
+		var bits: Array = [] if o.state == "" or not o.on else [o.state]
+		if o.on and not o.at.is_empty():
+			bits.append("%d m" % roundi(o.at[0].distance_to(level.hero.position)))
+		var rest := "  ·  ".join(bits)
+		var w := font_title.get_string_size(goal, HORIZONTAL_ALIGNMENT_LEFT, -1, big).x
+		var w2 := font_body.get_string_size(rest, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
+		var wide := maxf(w, w2)
+		SliceUi.veil(board, Rect2(s.x - wide - 170, y - 22, wide + 170, 74 if rest != "" else 44), 0.74 * a, true, false)
+		if i == 0 and level.objectives.fresh > 0.0: # a new one: its colour runs under it
+			board.draw_rect(Rect2(s.x - 66 - w, y + 17, w, 2.5), Color(SliceObjectives.colour(o.kind), level.objectives.fresh))
+		SliceChart.sign_(board, Vector2(s.x - 40, y), (11.0 if i == 0 else 9.0) * (1.0 + 0.5 * (level.objectives.fresh if i == 0 else 0.0)), o.kind, a)
+		SliceUi.draw_line(board, Vector2(s.x - 66 - w, y), goal, font_title, big, Color(SliceUi.IVORY, a), 5)
+		if rest != "":
+			SliceUi.draw_line(board, Vector2(s.x - 66 - w2, y + 30), rest, font_body, 20, Color(SliceObjectives.colour(o.kind).lerp(SliceUi.IVORY, 0.35), a), 5)
+			y += 30.0
+		y += 48.0
 
 
 func _draw_front() -> void:
@@ -850,32 +866,45 @@ func _draw_stealth() -> void:
 		draw_layer.draw_arc(me, 34.0, -PI / 2, -PI / 2 + TAU * minf(_hold, 1.0), 32, Color(1.0, 0.8, 0.4), 6.0, true)
 
 
-## Where the task wants him: a small saffron mark, at the edge of the screen
-## when the place is out of sight.
+## Where to go: the sign of each objective in its own colour, over the leaves.
+## Out of sight it waits at the edge of the screen with an arrow.
 func _draw_goals() -> void:
-	for m in level.missions:
-		for at: Vector3 in m.goals():
-			var s := _on_screen(at + Vector3(0, 2.75, 0))
-			if level.cam.is_position_behind(at):
-				s = draw_layer.size - s
-			var room := Rect2(Vector2(70, 100), draw_layer.size - Vector2(140, 330))
-			var col := Color(1.0, 0.72, 0.25)
-			var away := not room.has_point(s)
-			if away:
-				var c := room.get_center()
-				var v := s - c
-				v *= minf(room.size.x * 0.5 / maxf(absf(v.x), 0.01), room.size.y * 0.5 / maxf(absf(v.y), 0.01))
-				s = c + v
-				var d := v.normalized()
-				var tip := s + d * 26.0
-				var side := d.orthogonal() * 8.0
-				draw_layer.draw_colored_polygon(PackedVector2Array([tip, s + d * 13.0 + side, s + d * 13.0 - side]), col)
-			for q in [[10.5, Color(0, 0, 0, 0.75)], [7.0, col]]:
-				draw_layer.draw_colored_polygon(PackedVector2Array([s + Vector2(0, -q[0]), s + Vector2(q[0], 0), s + Vector2(0, q[0]), s + Vector2(-q[0], 0)]), q[1])
-			if away:
-				var far := "%d m" % roundi(at.distance_to(level.hero.position))
-				draw_layer.draw_string_outline(font_body, s + Vector2(-14, 28), far, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, 5, Color(0, 0, 0, 0.8))
-				draw_layer.draw_string(font_body, s + Vector2(-14, 28), far, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(0.95, 0.9, 0.8))
+	for i in range(level.objectives.list.size() - 1, -1, -1):
+		var o: Dictionary = level.objectives.list[i]
+		if o.on:
+			for at: Vector3 in o.at:
+				_goal_mark(at, o.kind, 13.0 if i == 0 else 10.5, level.objectives.fresh if i == 0 else 0.0)
+
+
+func _goal_mark(at: Vector3, kind: String, r: float, fresh: float) -> void:
+	var s := _on_screen(at + Vector3(0, 2.9, 0))
+	if level.cam.is_position_behind(at):
+		s = draw_layer.size - s
+	# clear of the small map and the list on the right
+	var room := Rect2(Vector2(70, 100), draw_layer.size - Vector2(350, 330))
+	var col := SliceObjectives.colour(kind)
+	var far := at.distance_to(level.hero.position)
+	var away := not room.has_point(s)
+	r *= 1.0 + 0.35 * fresh * absf(sin(_t * 5.0))
+	if away and Rect2(Vector2(20, 60), draw_layer.size - Vector2(40, 260)).has_point(s) and not Rect2(draw_layer.size.x - 420, 0, 420, 400).has_point(s):
+		away = false
+	if away:
+		var c := room.get_center()
+		var v := s - c
+		v *= minf(room.size.x * 0.5 / maxf(absf(v.x), 0.01), room.size.y * 0.5 / maxf(absf(v.y), 0.01))
+		s = c + v
+		var d := v.normalized()
+		SliceChart._arrow(draw_layer, s + d * (r + 17.0), d, 10.0, col)
+	else: # a thread down to the place itself
+		var foot := _on_screen(at + Vector3(0, 0.1, 0))
+		draw_layer.draw_line(s, foot, Color(0, 0, 0, 0.5), 5.0, true)
+		draw_layer.draw_line(s, foot, Color(col, 0.85), 2.5, true)
+		draw_layer.draw_circle(foot, 5.0, col, true, -1.0, true)
+	SliceChart.sign_(draw_layer, s, r, kind)
+	if far > 6.0:
+		var t := "%d m" % roundi(far)
+		var w := font_body.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
+		SliceUi.draw_line(draw_layer, s + Vector2(-w * 0.5, r + 17.0) if away else s + Vector2(-w * 0.5, -r - 17.0), t, font_body, 20, SliceUi.IVORY, 7)
 
 
 ## A lozenge that fills from below, with ? or ! beside it once he acts.

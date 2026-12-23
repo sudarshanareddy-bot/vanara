@@ -3,6 +3,7 @@
 	"type": "sneak",
 	"id": "watchers",
 	"gift": "watchers_unseen",
+	"opens": ["said:shrine"],
 	"title": "The Eight Watchers",
 	"kicker": "SIDE STORY",
 	"intro": "Ravana has set eight rakshasas in these woods to watch Rama. They have caught three of Chapala's scouts. Crouch, and go in quietly: over the wall, round it, or through the trees.",

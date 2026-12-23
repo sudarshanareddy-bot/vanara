@@ -48,6 +48,9 @@ func _ready() -> void:
 		await _frames(5)
 		await load("res://slice/tests/mood_tests.gd").new().run(self, lv)
 		return _done()
+	if "part=goals" in only:
+		await load("res://slice/tests/goal_tests.gd").new().run(self, main.level)
+		return _done()
 	if "part=ui" in only:
 		await load("res://slice/tests/ui_tests.gd").new().run(self, lv)
 		return _done()

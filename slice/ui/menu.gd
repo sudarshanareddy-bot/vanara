@@ -88,7 +88,7 @@ func press_sound() -> void:
 
 
 func close() -> void:
-	if page in ["satchel", "bhakti"] and main.level.mode == "play":
+	if page in ["satchel", "bhakti", "map"] and main.level.mode == "play":
 		main.hud.set_play_visible(true)
 	page = ""
 	_waits = null
@@ -123,7 +123,7 @@ func _open(name_: String, back: Callable, shade := 0.0) -> void:
 	foot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	SliceUi.pin(foot, Control.PRESET_BOTTOM_LEFT, Vector2(100, -58), Vector2(900, 40))
 	foot.draw.connect(func():
-		var t := "" if page in ["moves", "credits"] else "[code:%s]  Choose      " % ("b:0" if SliceKeys.pad else "k:%d" % KEY_ENTER)
+		var t := "" if page in ["moves", "credits", "map"] else "[code:%s]  Choose      " % ("b:0" if SliceKeys.pad else "k:%d" % KEY_ENTER)
 		if _back.is_valid():
 			t += "[code:%s]  Back" % ("b:1" if SliceKeys.pad else "k:%d" % KEY_ESCAPE)
 		if _tabs.size() > 1:
@@ -226,7 +226,7 @@ func _input(ev: InputEvent) -> void:
 	if _waits:
 		_catch(ev)
 		return
-	if SliceKeys.hit(ev, "ui_cancel") or SliceKeys.hit(ev, "s_pause") or (page == "moves" and SliceKeys.hit(ev, "s_moves")) or (page == "satchel" and SliceKeys.hit(ev, "s_bag")):
+	if SliceKeys.hit(ev, "ui_cancel") or SliceKeys.hit(ev, "s_pause") or (page == "moves" and SliceKeys.hit(ev, "s_moves")) or (page == "satchel" and SliceKeys.hit(ev, "s_bag")) or (page == "map" and SliceKeys.hit(ev, "s_map")):
 		get_viewport().set_input_as_handled()
 		if _back.is_valid():
 			press_sound()
@@ -414,6 +414,50 @@ func moves(back: Callable) -> void:
 			v.add_child(r)
 	if not back.is_valid():
 		_back = main.toggle_pause
+
+
+# ------------------------------------------------------------------ the map
+func chart(back: Callable) -> void:
+	_open("map", back, 0.55)
+	main.hud.set_play_visible(false)
+	_heading("Map", main.level.plan.title, 34.0)
+	var side := Control.new()
+	side.set_anchors_preset(Control.PRESET_LEFT_WIDE)
+	side.offset_left = 102
+	side.offset_right = 520
+	side.offset_top = 150
+	var font := SliceUi.body_font()
+	side.draw.connect(func():
+		var y := 14.0
+		for o in main.level.objectives.list:
+			SliceChart.sign_(side, Vector2(14, y), 11.0, o.kind)
+			SliceUi.draw_line(side, Vector2(42, y), o.goal, SliceUi.title_font(), 25, SliceUi.IVORY)
+			if o.state != "":
+				SliceUi.draw_line(side, Vector2(42, y + 29), o.state, font, 20, SliceUi.GOLD)
+				y += 26.0
+			y += 44.0
+		y += 18.0
+		SliceUi.divider(side, Vector2(150, y), 140.0, SliceUi.LEAF)
+		y += 34.0
+		for k in SliceObjectives.KINDS:
+			SliceChart.sign_(side, Vector2(14, y), 8.0, k)
+			SliceUi.draw_line(side, Vector2(42, y), SliceObjectives.KINDS[k].name if k != "boss" else "The captain of the rakshasas", font, 20, SliceUi.IVORY)
+			y += 32.0
+		for q in [[SliceUi.GREEN, "A companion"], [SliceUi.LEAF_LIT, "A lamp that burns"], [Color("6b7a72"), "A lamp still dark"], [SliceUi.SAFFRON, "A name stone, for Bhakti"]]:
+			side.draw_circle(Vector2(14, y), 7.0, SliceUi.SHADE, true, -1.0, true)
+			side.draw_circle(Vector2(14, y), 5.0, q[0], true, -1.0, true)
+			SliceUi.draw_line(side, Vector2(42, y), q[1], font, 20, SliceUi.IVORY)
+			y += 32.0)
+	_root.add_child(side)
+	var sheet := Control.new()
+	sheet.set_anchors_preset(Control.PRESET_FULL_RECT)
+	sheet.offset_left = 550
+	sheet.offset_top = 34
+	sheet.offset_right = -50
+	sheet.offset_bottom = -34
+	sheet.clip_contents = true
+	sheet.draw.connect(func(): main.hud.chart.draw_large(sheet))
+	_root.add_child(sheet)
 
 
 # ------------------------------------------------------------------ the satchel
@@ -620,6 +664,7 @@ func pause() -> void:
 	_heading("Paused", "", 96)
 	_column([
 		["Resume", main.toggle_pause],
+		["Map", chart.bind(pause)],
 		["Satchel", satchel.bind(pause)],
 		["Bhakti", bhakti.bind(pause)],
 		["Leaves of lore", leaves.bind(pause)],
