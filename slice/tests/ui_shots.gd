@@ -247,3 +247,30 @@ func _send(action: String, down: bool) -> void:
 	ev.action = action
 	ev.pressed = down
 	Input.parse_input_event(ev)
+
+
+## A journey to go on with: the title, the question, the Journey page.
+func _saves() -> void:
+	SliceSave.data = JSON.parse_string(FileAccess.get_file_as_string("res://slice/tests/saves/format1.json"))
+	SliceSave.data.levels.prologue.merge({"done": 1.0, "best": 754.0, "lamps": ["edge", "shrine"]}, true)
+	var going := lv.progress.going
+	lv.progress.going = false
+	await _page(func(): _menu().title(), "title")
+	await _page(func():
+		_menu().title()
+		_menu().anew("start"), "anew")
+	await _page(func(): _menu().journey(0), "journey")
+	lv.progress.going = going
+
+
+## The two small lamp shrines and the great one, dark and lit, with the sign that it is saved.
+func _lamps() -> void:
+	for id in ["edge", "smoke", "shrine"] if not "small" in OS.get_cmdline_user_args() else ["edge", "smoke"]:
+		var l := lv.progress.lamp(id)
+		await _spot(l.at)
+		h.hp = 50.0
+		await _still(0.3)
+		await _snap(id + "_dark")
+		l.kindle()
+		await _still(1.0)
+		await _snap(id + "_lit")

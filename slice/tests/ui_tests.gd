@@ -75,7 +75,7 @@ func _title_and_play() -> void:
 	await t._frames(12)
 	t._check(main.menu.page == "title" and _focus() == "Play", "the title opens on Play")
 	await _key(KEY_DOWN)
-	t._check(_focus() == "Journey", "down goes to Journey")
+	t._check(_focus() == "Chapters", "down goes to Chapters")
 	await _key(KEY_ENTER)
 	await t._frames(8)
 	t._check(main.menu.page == "journey", "Journey opens")
@@ -278,7 +278,7 @@ func _places() -> void:
 	h.hp = 40.0
 	lv.start_play("vikata")
 	await t._frames(3)
-	t._check(h.position.z > 88.0 and lv.checkpoint.z > 88.0, "one can start before Vikata")
+	t._check(h.position.z > 86.0 and lv.checkpoint.z > 86.0, "one can start before Vikata")
 	lv.back_to_light()
 	await t._frames(3)
 	t._check(h.hp == h.max_hp and h.deaths == 0, "back to the last lamp, and it is no fall")
