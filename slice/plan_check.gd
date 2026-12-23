@@ -1,0 +1,138 @@
+class_name SlicePlanCheck
+extends RefCounted
+## Reads through a level the way a careful friend would and says, in plain
+## words, what will not work. The editor shows it; the checks run it on every
+## level of the game. Each finding: {bad: true when it must be mended, says, at}.
+
+var lv: SliceLevel ## as it was built from the plan
+var out: Array = []
+
+
+static func of(level: SliceLevel) -> Array:
+	var c := SlicePlanCheck.new()
+	c.lv = level
+	c._all()
+	return c.out
+
+
+func _tell(bad: bool, says: String, at: Variant = null) -> void:
+	out.append({"bad": bad, "says": says, "at": at})
+
+
+func _on_land(p: Array) -> bool:
+	return lv.world.rim(p[0], p[1]) < -1.0
+
+
+## Can somebody stand here, and walk here from the start?
+func _reach(what: String, p: Array, must := true) -> void:
+	if not _on_land(p):
+		_tell(true, "%s lies outside the land" % what, p)
+		return
+	var at := lv.ground(p)
+	if lv.world.pond_at(p[0], p[1]) > 0.0:
+		_tell(must, "%s lies in the water" % what, p)
+	elif lv.world.in_stone(at + Vector3(0, 1, 0)):
+		_tell(must, "%s is inside a building or a rock" % what, p)
+	elif lv.world.way(lv.plan.start, at).is_empty() and Vector2(at.x - lv.plan.start.x, at.z - lv.plan.start.z).length() > 2.0:
+		_tell(false, "There is no way on foot to %s; he would have to climb, and others cannot follow" % what[0].to_lower() + what.substr(1), p)
+
+
+func _all() -> void:
+	var plan := lv.plan
+	var d := plan.d
+	if plan.trouble != "":
+		return _tell(true, plan.trouble)
+	if d.trail.is_empty():
+		_tell(false, "There is no trail yet. Paths and clearings keep the jungle open where people walk and fight")
+	_reach("The start", d.start)
+	for l in d.lamps:
+		_reach("The lamp \"%s\"" % l.name, l.wake)
+	var seen := {}
+	for l in d.lamps + d.camps + lv.missions.map(func(m): return m.d):
+		if seen.has(l.id):
+			_tell(true, "Two things are both called \"%s\". A save could not tell them apart" % l.id, l.get("at"))
+		seen[l.id] = true
+	for id in plan.camps:
+		var c: Dictionary = plan.camps[id]
+		if c.guards.is_empty():
+			_tell(true, "The camp %s has no rakshasas, so it can never be beaten" % id, c.at)
+		for g in c.guards:
+			_guard("A guard of camp %s" % id, g)
+		if Vector2(c.at[0] - plan.start.x, c.at[1] - plan.start.z).length() < 15.0:
+			_tell(false, "The camp %s is so near the start that the fight begins at once" % id, c.at)
+	for m in lv.missions:
+		_task(m, seen)
+	if plan.boss.is_empty() and not lv.missions.any(func(m): return m.d.main):
+		_tell(true, "Nothing ends this level: mark a step as \"must be done\", or give it a boss")
+	if not plan.boss.is_empty():
+		_reach("The boss", plan.boss.at)
+	if d.lamps.is_empty() and lv.missions.size() + d.camps.size() > 2:
+		_tell(false, "There is no lamp shrine. After a fall he goes back to the start or the last step")
+
+
+func _kind(what: String, kind: String, at: Array) -> void:
+	if not SlicePlan.rakshasa(kind) in SlicePlan.RAKSHASAS.values():
+		_tell(true, "%s is a \"%s\", and there is no such rakshasa" % [what, kind], at)
+
+
+func _guard(what: String, g: Dictionary) -> void:
+	var beat: Array = g.get("beat", [])
+	if beat.is_empty():
+		beat = [g.at]
+	_kind(what, g.kind, beat[0])
+	for p in beat:
+		_reach(what, p)
+
+
+func _task(m: SliceTask, seen: Dictionary) -> void:
+	var d := m.d
+	var what := "The step \"%s\"" % (d.title if d.title != "" else m.id)
+	if d.after != "" and not seen.has(d.after) and d.after != "boss":
+		_tell(true, "%s waits for \"%s\", and there is no such thing" % [what, d.after], d.entry)
+	if d.after == m.id:
+		_tell(true, "%s waits for itself" % what, d.entry)
+	_reach(what, d.entry)
+	for g in d.guards:
+		_guard("A guard of " + what.substr(0, 1).to_lower() + what.substr(1), g)
+	match d.type:
+		"fight":
+			if d.guards.is_empty():
+				_tell(true, "%s has nobody to fight" % what, d.entry)
+		"marks":
+			if d.marks.is_empty():
+				_tell(true, "%s has nothing to touch" % what, d.entry)
+			for p in d.marks:
+				if p.size() < 3 or p[2] < 1.0:
+					_reach("A mark of " + what.to_lower(), p)
+			if d.secs > 0.0:
+				var far := 0.0
+				var from: Array = d.entry
+				for p in d.marks:
+					far += Vector2(p[0] - from[0], p[1] - from[1]).length()
+					from = p
+				if far / 5.6 > d.secs * 0.92:
+					_tell(true, "%s cannot be run in time: %d metres need about %d seconds" % [what, far, ceili(far / 5.0)], d.entry)
+		"chase":
+			_kind("The runner", d.kind, d.at)
+			_reach("The runner", d.at)
+			if d.path.size() < 3:
+				_tell(true, "%s needs a longer way to run: at least three points" % what, d.at)
+			for p in d.path:
+				_reach("The runner's way", p)
+		"escort":
+			_reach(str(d.name), d.at)
+			if d.path.is_empty():
+				_tell(true, "%s leads nowhere: give it a path" % what, d.at)
+			for p in d.path:
+				_reach("The way of " + str(d.name), p)
+			for w in d.waves:
+				for q in w.guards:
+					_kind("Somebody in a wave", q[0], [q[1], q[2]])
+					_reach("Somebody in a wave", [q[1], q[2]])
+		"defend":
+			if d.waves.is_empty():
+				_tell(true, "%s has no waves, so nothing would happen" % what, d.at)
+			for w in d.waves:
+				for q in w:
+					_kind("Somebody in a wave", q[0], [q[1], q[2]])
+					_reach("Somebody in a wave", [q[1], q[2]])

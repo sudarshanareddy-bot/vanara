@@ -1410,7 +1410,7 @@ func start_play(place := "start") -> void:
 
 ## A guard of a camp: {kind, at, beat, looks}.
 func _guard(q: Dictionary, g: String) -> void:
-	var d := _spawn(q.kind, SlicePlan.v3(q.at), g, false)
+	var d := _spawn(SlicePlan.rakshasa(q.kind), SlicePlan.v3(q.at), g, false)
 	d.looks = q.get("looks", []).map(func(a): return deg_to_rad(a))
 	d.stand_guard()
 	d.beat = q.get("beat", []).map(func(p): return SlicePlan.v3(p))
@@ -1678,7 +1678,7 @@ func _main_done() -> bool:
 func reinforce(g: String, wake_now := true) -> void:
 	_reinforced.append(g)
 	for q in plan.camps[g].more.guards:
-		var d := _spawn(q.kind, SlicePlan.v3(q.at), g, wake_now)
+		var d := _spawn(SlicePlan.rakshasa(q.kind), SlicePlan.v3(q.at), g, wake_now)
 		if not wake_now:
 			d.stand_guard()
 

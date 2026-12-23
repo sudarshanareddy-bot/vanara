@@ -135,7 +135,7 @@ func start() -> void:
 func _guard(g: Dictionary) -> SliceDemon:
 	var path: Array = g.get("beat", [])
 	var at: Array = path[0] if not path.is_empty() else g.at
-	var one := lv._spawn(g.kind, Vector3(at[0], 0, at[1]), id, false)
+	var one := lv._spawn(SlicePlan.rakshasa(g.kind), Vector3(at[0], 0, at[1]), id, false)
 	one.looks = g.get("looks", []).map(func(a): return deg_to_rad(a))
 	one.stand_guard()
 	one.beat = path.map(func(p): return Vector3(p[0], 0, p[1]))
@@ -219,7 +219,7 @@ func _send_away(some: Array) -> void:
 func _send_wave(line: Array, prey: SliceWard = null) -> Array:
 	var out := []
 	for p in line:
-		var one := lv._spawn(p[0], Vector3(p[1], 0, p[2]), id)
+		var one := lv._spawn(SlicePlan.rakshasa(p[0]), Vector3(p[1], 0, p[2]), id)
 		one.known = lv.hero.position
 		one.prey = prey
 		out.append(one)

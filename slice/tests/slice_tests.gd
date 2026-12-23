@@ -1,6 +1,6 @@
 extends Node
 ## Automated checks for the slice. Run all of it, or in five parts side by
-## side: -- --slice-tests part=moves1 | part=moves2 | part=story | part=fight | part=stealth | part=ui | part=save | part=mood | part=boss | part=tale. Plays the level by calling the
+## side: -- --slice-tests part=moves1 | part=moves2 | part=story | part=fight | part=stealth | part=ui | part=save | part=mood | part=boss | part=tale | part=tasks (with level=mango_groves). Plays the level by calling the
 ## same functions the controls use, and checks every stage can be finished.
 
 var fails := 0
@@ -34,6 +34,16 @@ func _ready() -> void:
 		return _done()
 	if "part=tale" in only:
 		await load("res://slice/tests/tale_tests.gd").new().run(self, lv)
+		return _done()
+	if "part=plan" in only:
+		for q in SlicePlanCheck.of(lv):
+			_check(not q.bad, "%s: %s %s" % [lv.plan.id, q.says, q.at])
+		_check(lv.plan.trouble == "", "%s is read and checked" % lv.plan.id)
+		return _done()
+	if "part=tasks" in only: # with level=mango_groves
+		main._begin()
+		await _frames(5)
+		await load("res://slice/tests/task_tests.gd").new().run(self, lv)
 		return _done()
 	if "part=lampmap" in only:
 		load("res://slice/tests/save_tests.gd").new().lamp_map(self, lv)

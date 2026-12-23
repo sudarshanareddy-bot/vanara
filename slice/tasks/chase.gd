@@ -27,7 +27,7 @@ func start() -> void:
 
 
 func _stand() -> void:
-	runner = lv._spawn(d.kind, _at(d.at), id, false)
+	runner = lv._spawn(SlicePlan.rakshasa(d.kind), _at(d.at), id, false)
 	runner.stand_guard()
 	runner.beat = []
 	_on = false

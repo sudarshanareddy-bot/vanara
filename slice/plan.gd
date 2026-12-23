@@ -23,6 +23,9 @@ const CAMP := {"id": "", "at": [0, 0], "burnt": 12.0, "guards": [], "returns": [
 const BOSS := {"file": "vikata", "at": [0, 0], "burnt": 17.0, "ring": 14.6, "wake": 12.0, "lamp": "", "goal": "Win the fight",
 	"calls": "He calls his warband", "calls_none": "He calls, and nobody comes", "returns": []}
 
+## Rakshasas by the names people use, and what the code calls them.
+const RAKSHASAS := {"warrior": "grunt", "scout": "scout", "archer": "archer", "brute": "bruiser", "sorcerer": "spy"}
+
 static var dir := "user://levels/" ## where the editor keeps levels
 
 var d := {} ## the file as it is written
@@ -93,6 +96,10 @@ static func list() -> Array[String]:
 
 
 # ------------------------------------------------------------------ reading
+static func rakshasa(word: String) -> String:
+	return RAKSHASAS.get(word, word)
+
+
 static func v3(a: Variant) -> Vector3:
 	return Vector3(a[0], 0, a[1])
 

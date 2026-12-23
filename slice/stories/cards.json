@@ -1,6 +1,6 @@
 {
 	"about": "The leaves of lore, for the whole game. tag: Valmiki (it is in his Ramayana), Later tradition (other tellings and customs) or Side story (made up for this game). where: kanda and sarga. picture: a file in slice/assets/story, with view = the middle (across, down) and the width shown, as shares of the picture.",
-	"order": ["vanaras", "vali", "scouts", "jatayu", "jewels", "eight", "grove", "shuka", "angada"],
+	"order": ["vanaras", "vali", "scouts", "jatayu", "jewels", "eight", "grove", "shuka", "angada", "dadhimukha"],
 	"cards": {
 		"vanaras": {
 			"title": "The Vanaras", "tag": "Valmiki", "where": "Bala Kanda 17",
@@ -41,6 +41,11 @@
 			"title": "Shuka the Spy", "tag": "Valmiki", "where": "Yuddha Kanda 20 and 25",
 			"picture": "shuka", "view": [0.72, 0.52, 0.5],
 			"text": "Shuka means parrot. Ravana sent him flying over the sea to turn Sugriva against Rama. The vanaras caught him, but Rama would not let them kill a messenger. Later Shuka came back in disguise with another spy, Sarana, to count the army. Rama let both of them go again.\n\nThe painting shows that moment. Shuka's part in the burning of this grove is made up for the game."
+		},
+		"dadhimukha": {
+			"title": "The Keeper of the Honey Grove", "tag": "Valmiki", "where": "Sundara Kanda 61 to 63",
+			"picture": "council", "view": [0.4, 0.2, 0.6],
+			"text": "Dadhimukha is Sugriva's uncle, his mother's brother, and he guards Madhuvana, the king's honey grove. When Hanuman comes back with news of Sita, Angada lets his whole band feast there. Dadhimukha tries to stop them, is thrown out, and flies to Sugriva to complain.\n\nSugriva only smiles. Nobody would dare to drink the king's honey unless they had found Sita. The mango harvest in this level is made up."
 		},
 		"angada": {
 			"title": "Angada in Lanka", "tag": "Valmiki", "where": "Yuddha Kanda 41",

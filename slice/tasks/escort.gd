@@ -141,9 +141,12 @@ func _lost() -> void:
 
 ## To the last place reached; whoever waits further on waits again.
 func _fall_back() -> void:
+	if foes().size() > 0: # to before the wave that beat them, so that there is a breath
+		_leg = mini(_leg, int(_sent.back().at))
+	_leg = maxi(_leg - 1, 0)
 	_send_away(_all)
 	_all.clear()
-	_sent = _sent.filter(func(w): return _leg > int(w.at) + 1)
+	_sent = _sent.filter(func(w): return _leg > int(w.at))
 	who.position = _at(d.at if _leg == 0 else d.path[_leg - 1])
 	who.stop_action()
 	ward.mend()
