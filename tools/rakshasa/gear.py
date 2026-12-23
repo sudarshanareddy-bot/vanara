@@ -301,6 +301,7 @@ class Gear:
         leg = np.clip((top - v[:, 2] - 0.05) / 0.16, 0, 0.94)
         left = np.clip(0.5 + v[:, 0] / 0.16, 0, 1)
         left = left * left * (3 - 2 * left)
+        self.wrap = (np.array(v), leg, left)
         self.add(v, f, np.concatenate(c), kind, {"DEF-hips": 1 - leg, "DEF-thigh.L": leg * left, "DEF-thigh.R": leg * (1 - left)}, np.concatenate(al))
         self.skirts = getattr(self, "skirts", []) + [(top, hem)]
         return R[0], ang
@@ -325,6 +326,20 @@ class Gear:
                 c.append(q)
                 al.append(t)
         f = [[j * n + i, j * n + i + 1, (j + 1) * n + i + 1, (j + 1) * n + i] for j in range(rows - 1) for i in range(n - 1)]
+        wrap = getattr(self, "wrap", None)
+        if bone is None and wrap is not None:
+            # it lies on the skirt and goes wherever the skirt goes, or the skirt would cut through it
+            sv, leg, left = wrap
+            v = np.array(v)
+            gap = np.linalg.norm(v[:, None] - sv[None], axis=2)
+            near = np.argsort(gap, axis=1)[:, :6]
+            short = np.take_along_axis(gap, near, 1)
+            share = 1 / (short + 0.02)
+            share /= share.sum(1, keepdims=True)
+            on = ((sv[near] @ o).max(1) + 0.014) - v @ o
+            v += o * np.clip(np.where(short[:, 0] < 0.15, on, 0), 0, 0.12)[:, None]
+            a, b = (leg[near] * share).sum(1), (left[near] * share).sum(1)
+            bone = {"DEF-hips": 1 - a, "DEF-thigh.L": a * b, "DEF-thigh.R": a * (1 - b)}
         if bone is None:
             k = np.array(al) * sway
             bone = {"DEF-hips": 1 - k, "DEF-thigh.L": k / 2, "DEF-thigh.R": k / 2}

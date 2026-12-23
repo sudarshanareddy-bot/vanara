@@ -171,7 +171,7 @@ def body(name, d, base, r, low, faces, w, bones, m, g, k):
     # skin that the skirt always covers would only poke through it
     faces2, keep = [], []
     top, hem = g.skirts[0]
-    hem = max(hem + (top - hem) * 0.38, m["knee"] + 0.08)
+    hem = max(hem + (top - hem) * 0.52, m["knee"] + 0.08)
     under = (low[:, 2] < top - 0.03) & (low[:, 2] > hem) & (mk["arm"] < 0.1)
     c = 0
     for f in faces:
