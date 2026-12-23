@@ -157,7 +157,7 @@ func _page() -> void:
 	await ui._key(KEY_ENTER)
 	t._check("club" in SliceMoves.ORDER, "Enter makes the club")
 	await ui._key(KEY_B)
-	t._check(not t.main.paused, "B closes it")
+	t._check(not t.main.paused and t.main.hud.board.visible, "B closes it, and the signs are back")
 	await _wait(0.4)
 	t._check(h.weapon == "club", "and the club is in his hand")
 	await _wait(1.5)
