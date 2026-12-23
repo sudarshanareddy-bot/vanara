@@ -31,10 +31,13 @@ const RING_R := 14.6
 
 ## Rakshasa camps: where each one stands guard. Attack them from any side,
 ## drop in from the trees, or leave them alone.
+## grunts: where the fighters stand; kinds: which of them are not plain warriors.
 const CAMPS := {
 	"a1": {"at": Vector3(0, 0, 28), "grunts": [Vector3(-4, 0, 30), Vector3(3, 0, 32), Vector3(-1, 0, 35), Vector3(6, 0, 26), Vector3(-7, 0, 25)], "spies": [],
+		"kinds": {1: "scout", 3: "scout"},
 		"beats": {2: [Vector3(-5, 0, 39.0), Vector3(1.5, 0, 36.5)], 4: [Vector3(-9.0, 0, 26.5), Vector3(-4.6, 0, 23.5)]}},
 	"a2": {"at": Vector3(2, 0, 74), "grunts": [Vector3(-4, 0, 74), Vector3(7, 0, 76), Vector3(2, 0, 80), Vector3(0, 0, 69)], "spies": [Vector3(-5, 0, 80), Vector3(9, 0, 71)],
+		"kinds": {1: "archer", 2: "bruiser"},
 		"beats": {3: [Vector3(-2.6, 0, 67.0), Vector3(3.8, 0, 65.4)]}},
 }
 
@@ -80,6 +83,9 @@ var _reinforced := false
 var _respawn_t := -1.0
 var shrine_flame: Node3D
 var _duck := 0.0 ## 1 when the camera has ducked under the crown
+var _duck_view := Vector3(16, 0, 7) ## see _clear_view
+var _duck_for := Vector3.INF ## the bough it was chosen for
+var _duck_turn := 0.0
 var _duck_pitch := 16.0
 var _room := 1.0 ## how wide the leaves fold open round him
 static var _globals_made := false
@@ -656,6 +662,8 @@ func _grow_over(kind: String, spot: Vector3, camp: Vector3) -> void:
 					if (trunk - spot).normalized().dot(Vector3(0.7071, 0, 0.7071)) < -0.2:
 						continue
 					var score := trunk.distance_to(camp) + out * 0.8 - absf(rise - 3.8) * 3.0
+					if score + 100.0 > most and _in_view(at, pts, sc, i, m, yaw): # seen from the ducking camera
+						score += 100.0
 					if score > most:
 						most = score
 						best = {"trunk": trunk, "tall": tall, "yaw": yaw, "bough": Vector3(spot.x, height_at(spot.x, spot.z) + rise, spot.z)}
@@ -665,6 +673,20 @@ func _grow_over(kind: String, spot: Vector3, camp: Vector3) -> void:
 	var trunk: Vector3 = best.trunk
 	_grow(kind, Vector3(trunk.x, height_at(trunk.x, trunk.z), trunk.z), best.tall, best.yaw)
 	over_beat.append(best.bough)
+
+
+## No bough between the ducking camera and him, when the tree is turned by yaw.
+func _in_view(at: Array[Vector3], pts: Array, sc: float, i: int, m: Vector3, yaw: float) -> bool:
+	var to_cam := (Basis(Vector3.UP, -yaw) * Vector3(-0.7071, 0.36, -0.7071)).normalized()
+	for low in [0.5, 1.9]:
+		var body := m - Vector3(0, low, 0)
+		for k in pts.size():
+			if k == i or pts[k][4] < 0:
+				continue
+			var q := Geometry3D.get_closest_points_between_segments(body + to_cam * 0.6, body + to_cam * 7.0, at[pts[k][4]], at[k])
+			if q[0].distance_to(q[1]) < pts[k][3] * sc + 0.3:
+				return false
+	return true
 
 
 ## No other wood where he would hang below the point m of piece i.
@@ -1050,23 +1072,39 @@ func _branch(st: SurfaceTool, rng: RandomNumberGenerator, xf: Transform3D, r: fl
 
 func _build_story_props() -> void:
 	# The slain: fallen vanara scouts near the start and in the first clearing.
-	var corpse := StandardMaterial3D.new()
-	corpse.albedo_color = Color(0.13, 0.08, 0.05)
-	corpse.roughness = 0.9
+	var ash := StandardMaterial3D.new() # burnt black, still glowing in the cracks
+	var tex := NoiseTexture2D.new()
+	tex.noise = FastNoiseLite.new()
+	tex.noise.frequency = 0.02
+	tex.noise.fractal_octaves = 5
+	tex.seamless = true
+	var ramp := Gradient.new()
+	ramp.offsets = [0.25, 0.5, 0.75]
+	ramp.colors = [Color(0.03, 0.022, 0.02), Color(0.1, 0.065, 0.045), Color(0.3, 0.26, 0.23)]
+	tex.color_ramp = ramp
+	ash.albedo_texture = tex
+	ash.uv1_triplanar = true
+	ash.uv1_scale = Vector3.ONE * 1.6
+	ash.roughness = 1.0
+	var kin := load("res://slice/assets/angada/angada_shadow.glb") as PackedScene
 	for p in [Vector3(2.2, 0, 6), Vector3(-1.8, 0, 11), Vector3(3, 0, 24), Vector3(-4, 0, 30), Vector3(5, 0, 33)]:
-		var c := (load(AnimLib.BASE) as PackedScene).instantiate() as Node3D
+		var c := kin.instantiate() as Node3D
+		c.scale = Vector3.ONE * randf_range(0.8, 0.95)
 		c.position = Vector3(p.x, height_at(p.x, p.z), p.z)
 		c.rotation = Vector3(0, randf() * TAU, 0)
 		add_child(c)
-		var ap := SliceActor._find(c, "AnimationPlayer") as AnimationPlayer
-		if ap:
-			ap.play("Death01")
-			ap.seek(ap.get_animation("Death01").length - 0.01, true)
-			ap.pause()
+		var sk := SliceActor._find(c, "Skeleton3D") as Skeleton3D
+		var ap := AnimationPlayer.new()
+		c.add_child(ap)
+		ap.root_node = NodePath("..")
+		ap.add_animation_library("", AngadaLook.clips(sk))
+		ap.play("Death01")
+		ap.seek(ap.get_animation("Death01").length - 0.01, true)
+		ap.pause()
 		for m in SliceActor._all(c, "MeshInstance3D"):
 			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF # they lie flat
 			for s in m.mesh.get_surface_count():
-				m.set_surface_override_material(s, corpse)
+				m.set_surface_override_material(s, ash)
 		SliceFx.stain(self, c.position, 2.6)
 	# Rakshasa stakes with tattered banners
 	for p in [Vector3(3.4, 0, 15), Vector3(-3.4, 0, 17), Vector3(9, 0, 30), Vector3(-12.5, 0, 29.5), Vector3(-6.5, 0, 63), Vector3(9, 0, 68), Vector3(-1.5, 0, 82), Vector3(4, 0, 84)]:
@@ -1315,7 +1353,7 @@ func start_play() -> void:
 	stage = "roam"
 	for g in CAMPS:
 		for p in CAMPS[g].grunts:
-			var d := _spawn("grunt", p, g, false)
+			var d := _spawn(CAMPS[g].get("kinds", {}).get(CAMPS[g].grunts.find(p), "grunt"), p, g, false)
 			d.stand_guard()
 			d.beat = CAMPS[g].get("beats", {}).get(CAMPS[g].grunts.find(p), [])
 		for p in CAMPS[g].spies:
@@ -1394,6 +1432,44 @@ func _clear_pitch(focus: Vector3) -> float:
 	return 88.0
 
 
+## Where the ducking camera sees him and the guard below the bough with no wood
+## in between: how steep (degrees), how far turned (radians) and how far away.
+## Turns only a little, so that left stays left.
+func _clear_view(bough: Vector3) -> Vector3:
+	var ground := height_at(bough.x, bough.z)
+	var best := Vector3(16.0, 0.0, 7.0)
+	var least := INF
+	for far in [7.0, 6.0, 5.2]:
+		for turn in [0.0, 0.3, -0.3, 0.6, -0.6]:
+			for a in [16.0, 24.0, 32.0]:
+				var p := deg_to_rad(a)
+				var eye: Vector3 = Vector3(bough.x, ground + 0.75, bough.z) + (Vector3(-0.7071 * cos(p), 0, -0.7071 * cos(p)).rotated(Vector3.UP, turn) + Vector3(0, sin(p), 0)) * far
+				var cost: float = (7.0 - far) * 0.5 + absf(turn) * 1.5 + (a - 16.0) * 0.04
+				if cost >= least:
+					continue
+				var limbs := {}
+				for t in [0.0, 0.35, 0.7, 1.0]:
+					for l in world.near_limbs(eye.lerp(bough, t)):
+						limbs[l] = true
+				for l in limbs:
+					if cost >= least:
+						break
+					if minf(l.a.distance_to(bough), l.b.distance_to(bough)) > 14.0:
+						continue
+					var c: Vector3 = Geometry3D.get_closest_point_to_segment(eye, l.a, l.b)
+					if c.distance_to(eye) < l.r(0.0) + 0.7: # wood right before the lens
+						cost += 6.0
+					for low in [0.7, 1.7, 2.6]:
+						var body: Vector3 = bough - Vector3(0, low, 0)
+						var q := Geometry3D.get_closest_points_between_segments(body + (eye - body).normalized() * 0.5, eye, l.a, l.b)
+						if q[0].distance_to(q[1]) < l.r(q[1].distance_to(l.a)) + 0.12:
+							cost += 2.0
+				if cost < least:
+					least = cost
+					best = Vector3(a, turn, far)
+	return best
+
+
 func _tick_camera(dt: float) -> void:
 	var focus := hero.global_position
 	# rises quickly when a cliff comes between them, settles back slowly
@@ -1406,6 +1482,9 @@ func _tick_camera(dt: float) -> void:
 	_duck = move_toward(_duck, 1.0 if ducks else 0.0, dt / maxf(Engine.time_scale, 0.1) * 1.8)
 	var low := smoothstep(0.0, 1.0, _duck)
 	if ducks:
+		if _duck_for != hero.mover.bough.p:
+			_duck_for = hero.mover.bough.p
+			_duck_view = _clear_view(_duck_for)
 		focus.y = height_at(focus.x, focus.z) + 0.75
 	# step back a little when he is off the ground, to show where he can go
 	var high: float = focus.y - height_at(focus.x, focus.z)
@@ -1419,13 +1498,14 @@ func _tick_camera(dt: float) -> void:
 	_cam_focus = Vector3(lerpf(_cam_focus.x, focus.x, minf(follow.x, 1)), lerpf(_cam_focus.y, focus.y, minf(follow.y, 1)), lerpf(_cam_focus.z, focus.z, minf(follow.z, 1)))
 	_cam_pos = _cam_target(_cam_focus)
 	if low > 0.0:
-		var a := 16.0
+		var a := _duck_view.x
 		while a < 45.0 and not _pitch_clear(_cam_focus, a, true):
 			a += 6.0
 		_duck_pitch = lerpf(_duck_pitch, a, clampf(dt * 5.0, 0, 1))
 		var p := deg_to_rad(lerpf(cam_pitch, _duck_pitch, low))
-		var far := lerpf(cam_dist, 7.0, low)
-		_cam_pos = _cam_focus + Vector3(-0.7071 * cos(p), 0, -0.7071 * cos(p)) * far + Vector3(0, far * sin(p), 0)
+		var far := lerpf(cam_dist, _duck_view.z, low)
+		_duck_turn = lerpf(_duck_turn, _duck_view.y, clampf(dt * 5.0, 0, 1))
+		_cam_pos = _cam_focus + Vector3(-0.7071 * cos(p), 0, -0.7071 * cos(p)).rotated(Vector3.UP, _duck_turn * low) * far + Vector3(0, far * sin(p), 0)
 	_kick = _kick.lerp(Vector3.ZERO, clampf(dt * 14.0, 0, 1))
 	cam.global_position = _cam_pos + _kick
 	cam.look_at(_cam_focus + _kick + Vector3(0, 1.0, 0))
@@ -1705,7 +1785,7 @@ func hero_strike(h: SliceHero, c: Dictionary) -> void:
 		var rise := absf(to.y)
 		to.y = 0
 		var dist: float = to.length() - d.radius
-		if rise > (2.0 if d.state != "launched" else 3.4) + (1.5 if d.kind == "brute" else 0.0):
+		if rise > (2.0 if d.state != "launched" else 3.4) + (1.5 if d.kind == "brute" else 0.6 if d.heavy() else 0.0):
 			continue
 		match c.shape:
 			"line":
@@ -1774,7 +1854,7 @@ func spark(at: Vector3, size := 1.0) -> void:
 func attackers() -> int:
 	var n := 0
 	for d in demons:
-		if is_instance_valid(d) and not d.dead and d.kind == "grunt" and d.state in ["windup", "strike"]:
+		if is_instance_valid(d) and not d.dead and d.melee() and d.state in ["windup", "strike"]:
 			n += 1
 	return n
 
@@ -1845,7 +1925,7 @@ func _callable(p: Vector3) -> SliceDemon:
 	var best: SliceDemon = null
 	var least: float = SliceSenses.CALL[0]
 	for d in demons:
-		if is_instance_valid(d) and not d.dead and d.kind != "brute" and d.state in ["guard", "return"] and d.position.distance_to(p) < least:
+		if is_instance_valid(d) and not d.dead and not d.heavy() and d.state in ["guard", "return"] and d.position.distance_to(p) < least:
 			least = d.position.distance_to(p)
 			best = d
 	return best
@@ -2261,7 +2341,7 @@ func bhakti_wave(pos: Vector3) -> void:
 func on_demon_died(d: SliceDemon, push: Vector3) -> void:
 	hero.kills += 1
 	hero.bhakti = minf(hero.max_bhakti, hero.bhakti + 8.0)
-	var big := 2.4 if d.kind == "brute" else 1.0
+	var big := 2.4 if d.kind == "brute" else 1.5 if d.heavy() else 1.0
 	if not d.quiet:
 		SliceFx.burst(self, d.global_position + Vector3(0, 1.0 * big, 0), "ichor", (push.normalized() + Vector3.UP).normalized(), 1.4 * big)
 	audio.play_at("death", d.global_position, -14.0 if d.quiet else 0.0, 0.7 if d.kind == "brute" else randf_range(0.9, 1.2))
@@ -2271,7 +2351,7 @@ func on_demon_died(d: SliceDemon, push: Vector3) -> void:
 
 ## The body burns away to ash where it fell.
 func turn_to_ash(d: SliceDemon) -> void:
-	var big := 2.2 if d.kind == "brute" else 0.8
+	var big := 2.2 if d.kind == "brute" else 1.3 if d.heavy() else 0.8
 	var at := d.global_position + Vector3(0, 0.3 * big, 0)
 	SliceFx.burst(self, at, "ash", Vector3.UP, big)
 	SliceFx.burst(self, at, "embers", Vector3.UP, big * 0.6)
@@ -2368,6 +2448,41 @@ func throw_stone(from: Vector3, to: Vector3, dmg: float) -> void:
 	var t := from.distance_to(to) / SPEED
 	var dir := (to - from).normalized()
 	dir.y += DROP * t * 0.5
+	bolts.append({"node": b, "dir": dir, "life": 3.0, "dmg": dmg, "speed": SPEED, "drop": DROP, "fx": "dust"})
+
+
+## An archer's arrow: fast and nearly straight.
+func loose_arrow(from: Vector3, to: Vector3, dmg: float) -> void:
+	var b := Node3D.new()
+	var m := SliceRakshasa.weapon("arrow")
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	m.rotation.x = PI / 2 # its point along +Z
+	b.add_child(m)
+	# a pale streak behind it, so that the eye can follow
+	var t := MeshInstance3D.new()
+	var c := CylinderMesh.new()
+	c.top_radius = 0.022
+	c.bottom_radius = 0.0
+	c.height = 1.5
+	c.radial_segments = 5
+	t.mesh = c
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	mat.albedo_color = Color(1.0, 0.7, 0.35, 0.45)
+	t.material_override = mat
+	t.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	t.rotation.x = PI / 2
+	t.position.z = -0.75
+	b.add_child(t)
+	add_child(b)
+	b.global_position = from
+	const SPEED := 24.0
+	const DROP := 0.12
+	var dir := (to - from).normalized()
+	dir.y += DROP * from.distance_to(to) / SPEED * 0.5
+	b.look_at(from + dir, Vector3.UP, true)
 	bolts.append({"node": b, "dir": dir, "life": 3.0, "dmg": dmg, "speed": SPEED, "drop": DROP, "fx": "dust"})
 
 
