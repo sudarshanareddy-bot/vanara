@@ -60,6 +60,12 @@ THINGS TO TRY
     fight, coconut water gives you quick feet. Hold F to choose.
   * Shoot or kick coconuts down onto a rakshasa's head. Climb bamboo
     and jump off: it flings you.
+  * NEW, THE MANGO GROVES: Chapters, Chapter One. A short second level:
+    gather, chase a thief, walk old Dadhimukha home, defend the harvest lamp.
+    Beside the first hut hangs a bell: ring it for a race through garlands.
+  * NEW, THE LEVEL EDITOR: title page, Level editor. Change a copy of a level
+    or make your own, with the mouse. Everything can be undone.
+    How: HOW-TO-EDIT-LEVELS.txt.
   * NEW, THE STORY: New journey opens with the story so far. Press E to turn a
     page, Esc to skip it. Chapala, captain of Angada's scouts, waits up the
     trail. Press E beside her to talk. She comes back as the level goes on.

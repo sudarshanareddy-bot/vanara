@@ -120,3 +120,12 @@ A plain list of everything not done yet in Vanara. Ticked items are done.
 - [ ] Neem is in the book but not in the land yet: as soon as a tree model `k_neem` is planted, its leaves and the salve recipe show up.
 - [ ] Bow, hammer, club and all goods are simple built shapes (`slice/craft/goods.gd`) for the artist to replace.
 - [ ] Sounds of chopping, fruit falling and the bowstring (sound is held off for now).
+
+## v0.19.0 (23 Dec, levels as files, kinds of missions, the level editor)
+- [x] A level is one file in `slice/levels` (read only by `slice/plan.gd`). The Burned Grove stands in it exactly as before: `--slice-print` of both versions is the same, line by line.
+- [x] Steps in `slice/tasks`: sneak, reach, fight, marks (timed run or gathering), chase, escort, defend.
+- [x] The Mango Groves (`mango_groves.json`), a small second level made of data only; Chapters, Chapter One.
+- [x] The level editor (`slice/editor`), and `docs/MAKING-LEVELS.md`.
+- [ ] In the editor: people who talk, leaves of lore and films; a mission's drum and reinforcements; pictures of what one is about to place.
+- [ ] No gamepad in the editor.
+- Checks: `part=plan`, `part=tasks half=1|2 level=mango_groves`, `part=editor`, `part=trial`.
