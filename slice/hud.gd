@@ -381,6 +381,7 @@ func _draw_board() -> void:
 	var s := board.size
 	_draw_bhakti(h, Vector2(88, s.y - 88))
 	_draw_health(h, Vector2(184, s.y - 78))
+	_draw_devotion(Vector2(88, s.y - 88))
 	_draw_salves(h, Vector2(172, s.y - 40))
 	_draw_weapon(h, Vector2(s.x - 96, s.y - 92))
 	_draw_task(s)
@@ -413,14 +414,45 @@ func _draw_bhakti(h: SliceHero, at: Vector2) -> void:
 		SliceUi.draw_glyph(board, "s_power", at + Vector2(48, 48), 20, 0.55 + 0.45 * _bloom)
 
 
+## Round the lotus: how far his devotion has grown towards the next blessing,
+## the number of the last one, and for a moment the deed that made it grow.
+func _draw_devotion(at: Vector2) -> void:
+	var dv := level.devotion
+	const R := 72.5
+	var lit: float = dv.glow
+	board.draw_arc(at, R, 0, TAU, 72, Color(SliceUi.SHADE, 0.75), 6.5, true)
+	var k: float = dv.shown
+	if k > 0.004:
+		board.draw_arc(at, R, -PI * 0.5, -PI * 0.5 + TAU * k, 72, Color("ff7a1f").lerp(SliceUi.LEAF_LIT, lit), 4.5 + 2.5 * lit, true)
+		board.draw_circle(at + Vector2(0, -R).rotated(TAU * k), 4.0 + 3.0 * lit, SliceUi.LEAF_LIT, true, -1.0, true)
+	if dv.d.level > 0:
+		_badge(board, at + Vector2(-51, 51), dv.d.level, 1.0, 14.0)
+	if dv.shield_left() > 0.0: # the shield runs out along the inside
+		board.draw_arc(at, 62.0, -PI * 0.5, -PI * 0.5 + TAU * dv.shield_left(), 60, SliceUi.LEAF_LIT, 4.0, true)
+	elif dv.has("shield") and show_buttons and dv.shield_button().begins_with("["):
+		SliceUi.draw_glyph(board, "s_shield", at + Vector2(48, 6), 17, 0.9 if level.hero.bhakti >= dv.power("shield").cost else 0.4)
+	if dv.said.is_empty():
+		return
+	var a := clampf(dv.said.t * 4.0, 0.0, 1.0) * clampf((4.0 - dv.said.t) * 2.0, 0.0, 1.0)
+	var line: String = dv.said.says
+	var p := Vector2(30, at.y - 100 - 10.0 * (1.0 - a))
+	var wide := SliceUi.line_width(line, font_body, 22) + 44
+	SliceUi.veil(board, Rect2(p + Vector2(-18, -20), Vector2(wide + 40, 40)), 0.7 * a, false)
+	var good: bool = dv.said.good
+	board.draw_colored_polygon(SliceUi.petal(p + Vector2(6, 9), 24.0, 14.0), Color(SliceUi.SAFFRON if good else Color("7a6a58"), a))
+	board.draw_colored_polygon(SliceUi.petal(p + Vector2(6, 7), 13.0, 7.0), Color(SliceUi.LEAF_LIT if good else Color("a39078"), a))
+	SliceUi.draw_line(board, p + Vector2(24, 0), line, font_body, 22, Color(SliceUi.IVORY if good else Color("ffb09a"), a))
+
+
 func _draw_health(h: SliceHero, foot: Vector2) -> void:
 	var share: float = 100.0 * h.hp / h.max_hp
 	var low := share <= 30.0 and not h.dead
 	const STEP := 34.0
-	for i in PETALS:
+	var many := clampi(roundi(h.max_hp / 10.0), PETALS, 14) # blessings add petals
+	for i in many:
 		var p := foot + Vector2(i * STEP, 0)
-		var lo := i * 100.0 / PETALS
-		var one := 100.0 / PETALS
+		var lo := i * 100.0 / many
+		var one := 100.0 / many
 		var k := clampf((share - lo) / one, 0.0, 1.0)
 		var g := clampf((_ghost - lo) / one, 0.0, 1.0)
 		var beat := 1.0 + (0.07 * maxf(0.0, sin(_t * 7.0)) if low and k > 0.0 else 0.0)

@@ -7,6 +7,8 @@ const SPEED := 5.6
 const AIR_SPEED := 6.4
 const JUMP := 10.6 ## about 2.1 m up
 const DOUBLE := 10.0
+var leap := 1.0 ## blessings: his second jump, and how far a tail swing flings him
+var swing := 1.0
 const CLIMB := 3.6
 const LEAP_UP := 10.0 ## speed of a bound up a trunk
 const SWIM := 3.8
@@ -233,7 +235,7 @@ func jump(stick: Vector3) -> bool:
 			if jumps_left > 0:
 				jumps_left -= 1
 				var flat := stick * AIR_SPEED if stick.length() > 0.2 else Vector3(vel.x, 0, vel.z)
-				vel = flat + Vector3.UP * DOUBLE
+				vel = flat * (1.0 + (leap - 1.0) * 0.6) + Vector3.UP * DOUBLE * leap
 				fall_from = pos.y
 				_no_grab = 0.1
 				_buffer = 0.0
@@ -244,7 +246,7 @@ func jump(stick: Vector3) -> bool:
 			var v := _sway * 1.25
 			var flat := Vector3(v.x, 0, v.z) + stick * 2.0
 			_drop_from_bough()
-			_leave(flat.limit_length(10.5), 7.0 + clampf(_sway.y, -1.0, 4.0), "fling")
+			_leave(flat.limit_length(10.5) * swing, 7.0 + clampf(_sway.y, -1.0, 4.0), "fling")
 			events[-1][1] = flat.length()
 			return true
 		"swim":

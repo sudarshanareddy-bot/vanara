@@ -35,6 +35,8 @@ var palm_life := 0
 var finishing: Array = [] ## moves still to come of a finisher
 var takedown := {} ## a silent kill under way
 var uproot := {} ## the palm he is tearing out
+var great := false ## the tree in his hands is a full-grown one (a power, devotion/)
+var _power_t := -1.0 ## how long the button of the Wave is held on a gamepad
 var gather := {} ## the tree he is shaking, cutting or praying under (craft/grove.gd)
 var arrows := SliceMoves.QUIVER
 var arrow_back := 0.0
@@ -320,13 +322,16 @@ func tick(dt: float) -> void:
 		else:
 			move = Vector3.ZERO
 	elif not gather.is_empty():
-		level.grove.work(self, dt)
+		if gather.has("stone"):
+			level.devotion.chant(self, dt)
+		else:
+			level.grove.work(self, dt)
 		if input_enabled and Input.is_action_just_pressed("s_dodge"):
 			dodge(move if move.length() > 0.1 else forward())
 		move = Vector3.ZERO
 	elif input_enabled:
 		_near_things()
-		_buttons(move)
+		_buttons(move, dt)
 	var want := move * SPEED * (SliceMoves.KIT[weapon].speed as float) * (SNEAK if crouching else 1.0) * (1.18 if level.bag.swift > 0.0 else 1.0)
 	if dodge_t > 0.0:
 		dodge_t -= dt
@@ -343,7 +348,7 @@ func tick(dt: float) -> void:
 	mover.events.clear()
 	_animate(move, dt)
 	if heal_left > 0.0:
-		var h := minf(heal_left, 40.0 * dt)
+		var h := minf(heal_left, 40.0 * (1.0 + level.devotion.value("mend")) * dt)
 		heal_left -= h
 		hp = minf(max_hp, hp + h)
 	vel = mover.vel if not mover.grounded() else want
@@ -351,7 +356,7 @@ func tick(dt: float) -> void:
 	_pose(dt)
 
 
-func _buttons(move: Vector3) -> void:
+func _buttons(move: Vector3, dt: float) -> void:
 	if Input.is_action_just_pressed("s_jump"):
 		jump(move)
 	if Input.is_action_just_pressed("s_interact") and _act():
@@ -375,10 +380,33 @@ func _buttons(move: Vector3) -> void:
 		_cycle(1)
 	if Input.is_action_just_pressed("s_prev"):
 		_cycle(-1)
-	if Input.is_action_just_pressed("s_power"):
-		bhakti_wave()
+	if Input.is_action_just_pressed("s_shield"):
+		level.devotion.raise_shield()
+	_wave_button(dt)
 	if Input.is_action_just_pressed("s_dodge"):
 		dodge(move if move.length() > 0.1 else forward())
+
+
+## A gamepad has no button to spare: there a held Wave button raises the shield,
+## so the Wave itself waits until the button is let go.
+func _wave_button(dt: float) -> void:
+	if not level.using_pad or not level.devotion.has("shield"):
+		_power_t = -1.0
+		if Input.is_action_just_pressed("s_power"):
+			bhakti_wave()
+		return
+	if Input.is_action_just_pressed("s_power"):
+		_power_t = 0.0
+	if _power_t < 0.0:
+		return
+	if not Input.is_action_pressed("s_power"):
+		_power_t = -1.0
+		bhakti_wave()
+		return
+	_power_t += dt / maxf(Engine.time_scale, 0.01)
+	if _power_t > 0.28:
+		_power_t = -1.0
+		level.devotion.raise_shield()
 
 
 func jump(move: Vector3) -> void:
@@ -674,6 +702,10 @@ func _pick_target(dir: Vector3, reach: float, cone := 55.0) -> SliceDemon:
 func _begin_move(id: String, keep_aim := false) -> void:
 	move_id = id
 	mv = SliceMoves.M[id]
+	if weapon == "tree" and great and mv.has("wear"):
+		mv = mv.duplicate()
+		mv.range *= 1.25
+		mv.dmg *= 1.6
 	ct = mv.from
 	hit_done = false
 	queued = ""
@@ -840,6 +872,9 @@ func _land_blow() -> void:
 		return
 	var c := mv.duplicate()
 	var strong: float = 1.0 + charge * mv.get("charge", 0.0)
+	if weapon == "tree" and great and c.has("charge") and charge > 0.9:
+		level.devotion.hurl(self, c)
+		return
 	level.bag.better(c, weapon)
 	c.dmg *= strong * (1.5 if focus > 0.0 else 1.0)
 	c.charge = charge
@@ -923,6 +958,7 @@ func drop_palm(next := "gada") -> void:
 	if weapon != "tree":
 		return
 	weapon = next
+	great = false
 	arsenal.drop_tree()
 	arsenal.draw(next)
 
@@ -939,7 +975,10 @@ func _near_things() -> void:
 	elif hidden() and level.someone_to_call():
 		level.tip = "[s_call]  Call like a koel to draw one closer"
 	elif mover.grounded() and weapon != "tree" and not level.palm_near(position).is_empty():
-		level.tip = "[s_interact]  Tear out the palm"
+		var p: Dictionary = level.palm_near(position)
+		level.tip = "[s_interact]  Tear out the palm" if not p.great else "[s_interact]  Uproot the great palm" if level.devotion.has("tree") else level.devotion.how("tree")
+	elif level.devotion.offer(self) != "":
+		level.tip = level.devotion.offer(self)
 	elif mover.state == "hang":
 		level.tip = "[move]  Swing      [s_jump]  Fly off      [s_hang]  Climb back up"
 	elif level.hang_hints > 0 and mover.state in ["ground", "limb"] and mover.floor_kind in ["limb", "perch"] and not mover.find_bough().is_empty():
@@ -962,16 +1001,18 @@ func _act() -> bool:
 	if not quiet.is_empty():
 		_begin_takedown(quiet)
 		return true
+	if level.devotion.act(self):
+		return true
 	if mover.grounded() and weapon != "tree":
 		var p: Dictionary = level.palm_near(position)
-		if not p.is_empty():
+		if not p.is_empty() and (not p.great or level.devotion.has("tree")):
 			_end_attack()
 			uproot = {"palm": p, "t": 0.0}
 			var to: Vector3 = p.at - position
 			to.y = 0
 			facing = atan2(to.x, to.z)
 			_hands_free(true)
-			play_action("Rope_Pull", 1.15, 0.12)
+			play_action("Rope_Pull", 1.15 if not p.great else 0.62, 0.12)
 			action_left = 99.0
 			level.audio.play_at("growl0", global_position, -8.0, 0.8)
 			return true
@@ -998,13 +1039,14 @@ func show_off(what: String) -> void:
 func _tick_uproot(dt: float) -> void:
 	var was: float = uproot.t
 	uproot.t += dt
-	var k: float = uproot.t / 0.85
 	var p: Dictionary = uproot.palm
+	var secs := 1.6 if p.great else 0.85
+	var k: float = uproot.t / secs
 	level.shake_palm(p, k)
-	for beat in [0.25, 0.55]:
+	for beat in [0.25, 0.55] if not p.great else [0.25, 0.6, 0.95, 1.3]:
 		if was < beat and uproot.t >= beat:
 			SliceFx.burst(level, p.at + Vector3(0, 0.1, 0), "dust", Vector3.UP, 0.7)
-			level.kick(0.05)
+			level.kick(0.05 if not p.great else 0.12)
 			level.audio.play_at("step", p.at, 0.0, 0.5)
 	if k < 1.0:
 		return
@@ -1012,11 +1054,15 @@ func _tick_uproot(dt: float) -> void:
 	stop_action()
 	arsenal.free_hands(false)
 	weapon = "tree"
-	palm_life = SliceMoves.PALM_LIFE
+	great = p.great
+	palm_life = SliceMoves.PALM_LIFE + (4 if great else 0)
 	arsenal.take_tree(level.pull_palm(p))
-	level.ground_impact(p.at, 0.8)
+	level.ground_impact(p.at, 1.6 if great else 0.8)
 	level.noise(p.at, SliceSenses.UPROOT)
-	level.hud.toast("Uprooted palm: sweep with light blows, crush with heavy ones")
+	if great:
+		level.kick(0.35)
+		level.devotion.shake_them(p.at)
+	level.hud.toast("Hold [s_heavy]  to hurl the whole tree" if great else "Uprooted palm: sweep with light blows, crush with heavy ones")
 
 
 ## A rakshasa too hurt to stand straight, close enough to finish.
@@ -1349,16 +1395,20 @@ func use_salve() -> bool:
 	if dead or salves <= 0 or hp >= max_hp:
 		return false
 	salves -= 1
-	heal_left += 55.0
+	heal_left += 55.0 * level.bag._more()
 	SliceFx.burst(level, global_position + Vector3(0, 1, 0), "gold", Vector3.UP, 0.4)
 	level.audio.play("bell", -14.0)
 	return true
 
 
-func take_hit(dmg: float, from: Vector3) -> bool:
+## magic: smoke, spells, curses. Some blessings and powers turn those aside.
+func take_hit(dmg: float, from: Vector3, magic := false) -> bool:
 	if dead or invuln > 0.0 or dodge_t > 0.0:
 		if dodge_t > 0.22 and focus <= 0.0 and not dead:
 			_last_moment()
+		return false
+	dmg = level.devotion.soften(dmg, from, magic)
+	if dmg <= 0.0:
 		return false
 	hp -= dmg
 	level.grove.stop(self)

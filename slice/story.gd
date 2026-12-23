@@ -93,6 +93,8 @@ func _fact(w: String) -> bool:
 		"lamp": return lv.lamps.any(func(l): return l.id == name_ and l.lit)
 		"entered": return lv.missions.any(func(m): return m.id == name_ and m.entered)
 		"done": return lv.missions.any(func(m): return m.id == name_ and m.done)
+		"deed": return lv.devotion.did(name_)
+		"power": return lv.devotion.has(name_)
 	push_error("story: no such fact: " + w)
 	return false
 
@@ -443,6 +445,7 @@ func earn(id: String, tell := true) -> bool:
 	if id in found():
 		return false
 	found().append(id)
+	lv.devotion.deed("lore", id)
 	lv.progress.want()
 	if tell:
 		_news.append(id)

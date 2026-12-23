@@ -218,7 +218,8 @@ func _blessed(h: SliceHero, n: Dictionary) -> void:
 	SliceFx.burst(lv, h.position + Vector3(0, 0.6, 0), "gold", Vector3.UP, 1.0)
 	lv.audio.play("bell", -8.0)
 	lv.rustle(h.position + Vector3(0, 3.4, 0), 1.0)
-	lv.hud.toast("The peepal hears you. Your Bhakti grows")
+	lv.devotion.deed("pray", "peepal")
+	lv.hud.toast("The peepal hears you. The lotus fills")
 	_spent(n)
 
 

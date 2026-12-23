@@ -182,7 +182,7 @@ func _draw_side() -> void:
 	var step := clampf((s.x - 80.0) / maxi(needs.size(), 1), 150.0, 250.0)
 	for g in needs:
 		var have := bag.has(g)
-		var need := int(needs[g])
+		var need := int(needs[g]) if tree else bag.cost(r, g)
 		var ok: bool = tree or have >= need or bag.made(r.id)
 		var b := Rect2(x, y - 20, step - 14, 92)
 		_side.draw_style_box(SliceUi.box(Color(1.0, 0.95, 0.78, 0.6) if ok else Color(0.45, 0.3, 0.15, 0.13), 9, Color(SliceUi.RED if not ok else SliceUi.INK_SOFT, 0.45), 1), b)
@@ -238,7 +238,7 @@ func _where(needs: Dictionary, r: Dictionary) -> String:
 		return ""
 	var out := []
 	for g in needs:
-		if bag.has(g) >= int(needs[g]):
+		if bag.has(g) >= bag.cost(r, g):
 			continue
 		if g == "iron":
 			out.append("iron from fallen rakshasas")

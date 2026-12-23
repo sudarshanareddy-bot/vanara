@@ -77,6 +77,7 @@ func clear() -> void:
 func begin(place: String) -> void:
 	_from = place
 	_gifts()
+	lv.devotion.begin()
 	lv.story.begin()
 	going = keeps
 	want()
@@ -93,6 +94,7 @@ func go_on() -> void:
 	var r := SliceSave.fit(run(), RUN)
 	_from = r.from
 	_gifts()
+	lv.devotion.begin()
 	var h := lv.hero
 	h.weapon = r.weapon if r.weapon in SliceMoves.ORDER else "gada"
 	h.arsenal.draw(h.weapon)
@@ -119,6 +121,7 @@ func go_on() -> void:
 			d.queue_free()
 	for m in lv.missions:
 		m.recount()
+	lv.devotion.recall()
 	lv.checkpoint = _safe(r.at)
 	h.revive(lv.checkpoint)
 	h.invuln = 0.0

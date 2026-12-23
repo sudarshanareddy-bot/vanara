@@ -79,6 +79,7 @@ func kindle(quiet := false) -> void:
 	lv.audio.play("ignite", -4.0)
 	lv.audio.play("bell", -2.0, 0.0)
 	h.bhakti = h.max_bhakti if great else minf(h.max_bhakti, h.bhakti + 25.0)
+	lv.devotion.deed("lamp", id)
 	_restore(h)
 	lv.hud.toast("%s. You will wake here if you fall" % title)
 
@@ -209,6 +210,11 @@ static var _gold: Array = []
 
 
 func _bloom(p: Vector3, r: float, i: int) -> void:
+	bloom(self, p, r, i)
+
+
+## A marigold, orange or yellow.
+static func bloom(to: Node3D, p: Vector3, r: float, i: int) -> void:
 	if _petal == null:
 		_petal = SphereMesh.new()
 		_petal.radius = 1.0
@@ -226,4 +232,4 @@ func _bloom(p: Vector3, r: float, i: int) -> void:
 	b.scale = Vector3.ONE * r
 	b.position = p
 	b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(b)
+	to.add_child(b)

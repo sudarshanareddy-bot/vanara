@@ -90,8 +90,18 @@ func _note(id: String, n: int, eaten := false) -> void:
 		feed.pop_front()
 
 
+## The healing hand: a blessing of Bhakti.
+func _more() -> float:
+	return 1.0 + lv.devotion.value("cure")
+
+
+## How many of a thing a recipe takes from him: a blessing can spare one.
+func cost(r: Dictionary, good: String) -> int:
+	return maxi(int(r.needs[good]) - int(lv.devotion.value("thrift")), 1)
+
+
 func _heal(n: float) -> void:
-	lv.hero.heal_left += n
+	lv.hero.heal_left += n * _more()
 	lv.audio.play("bell", -20.0)
 
 
@@ -130,7 +140,7 @@ func bar(id: String) -> String:
 	if r.kind == "medicine" and full(id):
 		return "You carry as many as you can"
 	for g in r.needs:
-		if has(g) < int(r.needs[g]):
+		if has(g) < cost(r, g):
 			return "Something is missing"
 	return ""
 
@@ -144,7 +154,7 @@ func make(id: String) -> bool:
 		return false
 	var r := recipe(id)
 	for g in r.needs:
-		d.goods[g] = has(g) - int(r.needs[g])
+		d.goods[g] = has(g) - cost(r, g)
 	if r.kind == "medicine":
 		if id == "salve":
 			lv.hero.salves += 1
@@ -219,10 +229,10 @@ func use(id := "") -> bool:
 		return false
 	d.cures[id] = has(id) - 1
 	if m.has("heals"):
-		h.heal_left += m.heals
+		h.heal_left += m.heals * _more()
 	if m.has("mends"):
-		mend_left = m.mends
-		mend_rate = m.mends / m.over
+		mend_left = m.mends * _more()
+		mend_rate = mend_left / m.over * (1.0 + lv.devotion.value("mend"))
 	if m.has("swift"):
 		swift = m.swift
 		h.dodge_cd = 0.0
