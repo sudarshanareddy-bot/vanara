@@ -376,7 +376,7 @@ func say(who: String, what: String, secs := 6.0) -> void:
 		say_box = VBoxContainer.new()
 		say_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		root.add_child(say_box)
-		_pin(say_box, Control.PRESET_CENTER_BOTTOM, Vector2(-430, -330), Vector2(860, 90))
+		_pin(say_box, Control.PRESET_CENTER_BOTTOM, Vector2(-430, -425), Vector2(860, 110))
 		_say_who = _label(font_title, 20, Color(1.0, 0.72, 0.35), say_box)
 		_say_what = _label(font_body, 30, Color(0.95, 0.9, 0.82), say_box)
 		for l in [_say_who, _say_what]:
@@ -580,6 +580,8 @@ func _draw_world_ui() -> void:
 	for l: Label in [obj_label, prompt_label, toast_label]:
 		if l.text != "" and l.modulate.a > 0.01 and l.visible:
 			_draw_plate(l)
+	if say_box and _say_t > 0.0 and _say_what.text != "":
+		draw_layer.draw_style_box(_plate(say_box.modulate.a), say_box.get_global_rect().grow_individual(24, 8, 24, 12))
 	_draw_goals()
 	_draw_stealth()
 	var now := Time.get_ticks_msec() / 1000.0

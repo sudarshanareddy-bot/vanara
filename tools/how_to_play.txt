@@ -33,7 +33,8 @@ THINGS TO TRY
   * Stand by a young palm and press E. Then swing it. It breaks after 7 blows.
   * When an enemy sways, dazed, press E beside him.
   * NEW, THE EIGHT WATCHERS: just before the second camp a small saffron
-    mark points off the path, to the lower right of the screen. Follow it. Eight rakshasas hold three vanara
+    mark points off the path, to the lower right of the screen. Follow it.
+    Eight rakshasas hold three vanara
     scouts. Crouch. The light on the ground shows what each guard sees: the
     full inner part sees you even crouched, the striped part only when you
     stand. Tall ferns with red flowers hide you.
