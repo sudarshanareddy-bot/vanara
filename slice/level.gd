@@ -43,6 +43,7 @@ const MISSIONS := ["eight_watchers"]
 
 var missions: Array[SliceMission] = []
 var view: SliceStealthView
+var mood: SliceMood ## the land under the rakshasas' shadow, and free of it
 var trail := {} ## group -> [where they last saw him, when]
 var scouts_freed := false
 var hero: SliceHero
@@ -97,6 +98,7 @@ func _ready() -> void:
 		_globals_made = true
 		RenderingServer.global_shader_parameter_add("hero_chest", RenderingServer.GLOBAL_VAR_TYPE_VEC3, Vector3(0, -1000, 0))
 		RenderingServer.global_shader_parameter_add("hero_room", RenderingServer.GLOBAL_VAR_TYPE_FLOAT, 1.0)
+	SliceMood.declare()
 	audio = SliceAudio.new()
 	add_child(audio)
 	_build_environment()
@@ -135,12 +137,15 @@ func _ready() -> void:
 	var embers := SliceFx.ambient_embers()
 	embers.name = "Embers"
 	add_child(embers)
+	mood = SliceMood.new()
+	add_child(mood)
 	hero = SliceHero.new()
 	add_child(hero)
 	hero.position = START
 	hero.setup(self)
 	hero.died.connect(_on_hero_died)
 	hero.visible = false
+	mood.setup(self)
 
 
 # ------------------------------------------------------------------ world shape
@@ -240,6 +245,7 @@ func _build_environment() -> void:
 		fm.height_falloff = 0.8
 		fm.edge_fade = 0.6
 		fv.material = fm
+		fv.add_to_group("camp_smoke")
 		add_child(fv)
 
 
@@ -350,6 +356,7 @@ func _ground_material() -> ShaderMaterial:
 	var sh := Shader.new()
 	sh.code = """
 shader_type spatial;
+#include "res://slice/mood.gdshaderinc"
 uniform sampler2D ga : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D gn : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D pa : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
@@ -364,12 +371,14 @@ uniform vec3 low_b : source_color = vec3(0.29, 0.37, 0.11);
 varying vec3 wp;
 varying vec3 wn;
 varying vec2 pc;
-void vertex() { wp = VERTEX; wn = NORMAL; pc = COLOR.rg; }
+varying float sick;
+void vertex() { wp = VERTEX; wn = NORMAL; pc = COLOR.rg; sick = blight(wp.xz); }
 void fragment() {
 	vec2 uv = wp.xz * 0.22;
 	float m = texture(mask, wp.xz * 0.03).r;
 	// lush grass outside, red laterite earth on the trail with grass creeping in
-	float path = smoothstep(0.3, 0.7, pc.x + (m - 0.5) * 0.9 + (texture(mask, wp.xz * 0.21).r - 0.5) * 0.5);
+	float regrown = pc.y * (1.0 - smoothstep(0.1, 0.7, sick)); // a camp that is no more
+	float path = smoothstep(0.3, 0.7, pc.x * (1.0 - regrown * 0.8) + (m - 0.5) * 0.9 + (texture(mask, wp.xz * 0.21).r - 0.5) * 0.5);
 	// fine speckle turns to static at this height, so the photos only shade a painted colour
 	float g_lum = dot(texture(ga, uv, 1.2).rgb, vec3(0.33));
 	vec3 green = mix(low_a, low_b, smoothstep(0.3, 0.7, m)) * mix(0.5, 1.0, smoothstep(0.03, 0.3, g_lum));
@@ -378,7 +387,8 @@ void fragment() {
 	vec3 a = mix(green, earth, path);
 	vec3 n = mix(texture(gn, uv).rgb, texture(pn, uv * 0.8).rgb, path);
 	// scorched earth only in the rakshasa clearings
-	float burn = smoothstep(0.2, 0.7, pc.y + (m - 0.5) * 0.6);
+	float burn = smoothstep(0.2, 0.7, pc.y * smoothstep(0.0, 0.6, sick) + (m - 0.5) * 0.6);
+	a = drained(a, sick * mix(0.8, 0.45, path), vec3(0.98, 0.95, 0.88));
 	a = mix(a, texture(ba, uv * 0.7).rgb * 0.8, burn);
 	n = mix(n, texture(bn, uv * 0.7).rgb, burn);
 	// rock wherever it is steep, painted on from the side the face looks to
@@ -393,6 +403,7 @@ void fragment() {
 	a = mix(a, rock, slope);
 	n = mix(n, rockn, slope);
 	ALBEDO = a;
+	EMISSION = vec3(0.22, 0.34, 0.05) * wave(wp.xz) * 0.5;
 	NORMAL_MAP = n;
 	ROUGHNESS = 0.92;
 }
@@ -842,6 +853,7 @@ func _rel_xform(root: Node3D, n: Node3D) -> Transform3D:
 ## Solid things to step on or walk round, measured from the model.
 const LUMPS := ["rock_moss_set_01", "root_cluster_01", "tree_stump_01", "dead_tree_trunk"]
 
+const LITTLE := ["flower_gazania", "shrub_sorrel_01"] ## flowers that keep the colours of their photographs
 const TALL := ["pachira_aquatica_01", "shrub_04", "calathea_orbifolia_01", "k_monstera1", "k_monstera2", "k_monstera3", "k_banana", "k_banana2"]
 const HIDING := ["k_monstera1", "k_monstera2", "k_monstera3", "k_banana", "k_banana2", "shrub_04", "pachira_aquatica_01"] ## big enough to crouch under
 var _clear := {}
@@ -865,9 +877,10 @@ func _see_through(mesh: Mesh, name: String) -> Mesh:
 		var leafy := m.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED
 		var ours := name.begins_with("k_")
 		# the scans were shot in a dry season: leaves get their monsoon green back
-		sm.set_shader_parameter("tint", m.albedo_color * (Color.WHITE if name in CAST and not leafy else TINTS.get(name, Color(0.6, 0.76, 0.5) if leafy else Color.WHITE) if ours else Color(0.66, 0.9, 0.42) if leafy else Color.WHITE))
+		sm.set_shader_parameter("tint", m.albedo_color * (Color.WHITE if name in CAST and not leafy else TINTS.get(name, Color(0.6, 0.76, 0.5) if leafy else Color.WHITE) if ours else Color.WHITE if name in LITTLE else Color(0.66, 0.9, 0.42) if leafy else Color.WHITE))
 		sm.set_shader_parameter("cut", maxf(m.alpha_scissor_threshold, 0.3) if leafy else 0.0)
 		sm.set_shader_parameter("folds", (2.0 if m.resource_name.ends_with("cast_branches") else 1.0) if tall and _folds(m) else 0.0)
+		sm.set_shader_parameter("keeps", 0.65 if name == "k_ixora" else 0.0) # its red still says "hide here"
 		out.surface_set_material(i, sm)
 	_clear[mesh] = out
 	return out
@@ -976,7 +989,7 @@ func _mm_build() -> void:
 				for part in e.parts:
 					var mm := MultiMesh.new()
 					mm.transform_format = MultiMesh.TRANSFORM_3D
-					mm.mesh = _see_through(part[0], name) if tree or name in TALL or name.begins_with("k_") else part[0]
+					mm.mesh = _see_through(part[0], name) if tree or name in TALL or name.begins_with("k_") or name in LITTLE else part[0]
 					mm.instance_count = list.size()
 					for i in list.size():
 						mm.set_instance_transform(i, list[i] * part[1])
@@ -1014,6 +1027,8 @@ func _dead_tree(pos: Vector3, s: float, seed_v: int, burning: bool) -> void:
 		var f2 := SliceFx.fire(0.6, false)
 		f2.position = pos + Vector3(0.4, 4.2 * s, 0.3)
 		add_child(f2)
+		f.add_to_group("camp_fire")
+		f2.add_to_group("camp_fire")
 		audio.attach_loop(f, "fire", -4.0)
 
 
@@ -1314,17 +1329,50 @@ const WILDLIFE := [
 	["macaque", Vector2(-7.0, 1.5), 0.0], ["macaque", Vector2(-8.5, 3.0), 0.0], ["macaque", Vector2(14.5, 47.0), 0.0],
 	["chital", Vector2(-13.0, 45.0), 0.0], ["chital", Vector2(-15.0, 47.5), 0.0], ["chital", Vector2(-10.5, 48.0), 0.0],
 	["blackbuck", Vector2(16.0, 41.5), 0.0], ["blackbuck", Vector2(-14.0, 97.0), 0.0], ["chital", Vector2(14.0, 88.0), 0.0],
-	["elephant", Vector2(-17.0, 51.0), 0.0], ["elephant", Vector2(31.0, 55.0), 0.0],
+	["elephant", Vector2(-10.0, 43.0), 0.0], ["elephant", Vector2(31.0, 55.0), 0.0],
+	["macaque", Vector2(-6.0, 9.5), 1.0], ["macaque", Vector2(-3.0, 41.0), 1.0], ["macaque", Vector2(13.0, 52.0), 1.0], ["macaque", Vector2(17.0, 50.0), 1.0],
+	["macaque", Vector2(12.5, 20.5), 1.0], ["macaque", Vector2(19.0, 27.0), 1.0], ["macaque", Vector2(-13.0, 38.0), 1.0], ["macaque", Vector2(-22.0, 34.0), 1.0],
+	["myna", Vector2(3.0, 14.0), 0.0], ["myna", Vector2(3.2, 14.2), 0.0], ["myna", Vector2(2.6, 13.6), 0.0], ["myna", Vector2(3.4, 13.4), 0.0], ["myna", Vector2(2.8, 14.6), 0.0],
+	["myna", Vector2(4.5, 47.0), 0.0], ["myna", Vector2(4.7, 47.4), 0.0], ["myna", Vector2(4.1, 47.6), 0.0], ["myna", Vector2(5.0, 46.6), 0.0],
 	["myna", Vector2(-6.0, 6.0), -1.0], ["myna", Vector2(-5.0, 7.0), -1.0], ["myna", Vector2(3.0, 47.0), -1.0], ["myna", Vector2(10.0, 88.0), -1.0],
 ]
 
 
+## Where each elephant feeds, in turn.
+const ROUNDS := [[Vector2(-10, 43), Vector2(-3, 45), Vector2(-1.5, 54), Vector2(-9, 60)], [Vector2(31, 55), Vector2(29, 44), Vector2(33, 66)]]
+
+
 func _build_wildlife() -> void:
+	var tusk := 0
 	for w in WILDLIFE:
 		var a := SliceWildlife.new()
 		add_child(a)
 		a.setup(self, w[0], w[1], w[2])
+		if w[0] == "elephant":
+			a.round_trip = ROUNDS[tusk]
+			tusk += 1
 		wildlife.append(a)
+
+
+## Who comes home when a camp is beaten: kind, home (x, z), perch.
+const HOMECOMING := {
+	"a1": [["chital", Vector2(-4, 26), 0.0], ["chital", Vector2(-6, 28.5), 0.0], ["chital", Vector2(2.5, 31), 0.0], ["peacock", Vector2(5.0, 24.5), 0.0], ["myna", Vector2(1, 28), -1.0], ["myna", Vector2(-2, 30), -1.0], ["kite", Vector2(0, 28), -1.0]],
+	"a2": [["blackbuck", Vector2(5, 72), 0.0], ["blackbuck", Vector2(-1, 77), 0.0], ["chital", Vector2(7, 78), 0.0], ["macaque", Vector2(-3, 71), 0.0], ["myna", Vector2(2, 74), -1.0], ["myna", Vector2(4, 76), -1.0], ["kite", Vector2(2, 74), -1.0]],
+	"watchers": [["chital", Vector2(-26, 77), 0.0], ["blackbuck", Vector2(-32, 78), 0.0], ["macaque", Vector2(-29, 73), 0.0], ["myna", Vector2(-31, 76), -1.0], ["myna", Vector2(-29, 78), -1.0]],
+	"boss": [["chital", Vector2(-2, 104), 0.0], ["chital", Vector2(-8, 110), 0.0], ["peacock", Vector2(2, 111), 0.0], ["myna", Vector2(-4, 108), -1.0], ["myna", Vector2(-2, 106), -1.0], ["kite", Vector2(-4, 108), -1.0]],
+}
+
+
+func life_returns(id: String) -> void:
+	var wait := 2.5
+	for w in HOMECOMING.get(id, []):
+		wait += 0.9
+		get_tree().create_timer(wait).timeout.connect(func():
+			var a := SliceWildlife.new()
+			add_child(a)
+			a.setup(self, w[0], w[1], w[2])
+			a.come_home()
+			wildlife.append(a))
 
 
 # ------------------------------------------------------------------ flow
@@ -1411,6 +1459,7 @@ func _process(dt: float) -> void:
 	_tick_orbs(dt)
 	_tick_stage(dt)
 	view.tick(dt)
+	mood.tick(dt)
 	_tick_camera(dt)
 	if _respawn_t >= 0.0:
 		_respawn_t -= dt / maxf(Engine.time_scale, 0.01)
