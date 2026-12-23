@@ -40,6 +40,9 @@ func _ready() -> void:
 	if "part=tale" in only:
 		await load("res://slice/tests/tale_tests.gd").new().run(self, lv)
 		return _done()
+	if "part=trial" in only:
+		await _trial(lv)
+		return
 	if "part=editor" in only:
 		await load("res://slice/tests/editor_tests.gd").new().run(self, lv)
 		return _done()
@@ -272,6 +275,46 @@ func _clear_group(lv: SliceLevel, g: String) -> void:
 				d.state = "chase"
 			d.take_hit(d.hp + 1, lv.hero.global_position)
 			await _frames(1)
+
+
+## From the editor into play, and back: the scene is built anew each time.
+static var _leg := 0
+static var _score := [0, 0]
+static var _was := ""
+
+func _trial(lv: SliceLevel) -> void:
+	fails = _score[0]
+	checks = _score[1]
+	_leg += 1
+	match _leg:
+		1:
+			SlicePlan.dir = "user://test_levels/"
+			SliceDesk.open("mango_groves")
+			var d := SliceDesk.now()
+			d.name = "Tried Out"
+			SliceDesk.remember(d)
+			SliceDesk.trying = true
+			SliceDesk.from = Vector3(2, 0, 60)
+			main.get_tree().reload_current_scene.call_deferred()
+		2:
+			_check(lv.plan.title == "Tried Out" and not lv.draft, "Play builds the level as it lies on the desk")
+			_was = JSON.stringify(SliceSave.data)
+			SliceSave.part("bag", {"wood": 0}).wood = 7
+			main._begin()
+			await _frames(5)
+			_check(Vector2(lv.hero.position.x - 2, lv.hero.position.z - 60).length() < 3.0, "and begins where the editor looked")
+			lv.progress.want()
+			lv.progress.save()
+			main.leave()
+		3:
+			_check(SliceDesk.on and not SliceDesk.trying and lv.draft, "leaving the game leads back to the editor")
+			_check(JSON.stringify(SliceSave.data) == _was, "the player's journey and satchel are as they were")
+			main.add_child(SliceEditor.new())
+			await _frames(3)
+			_check(SliceDesk.steps.size() == 2 and SliceDesk.now().name == "Tried Out", "with everything that could be undone")
+			SliceDesk.close()
+			_done()
+	_score = [fails, checks]
 
 
 func _frames(n: int) -> void:
