@@ -353,7 +353,26 @@ func gives_up(e: SliceDemon) -> void:
 	e.action_left = 999.0
 	lv.audio.play_at("step", e.position, 0.0, 1.5)
 	lv.hud.say("Rakshasa", ["Stop! I lay down my weapon.", "Enough! I yield, son of Vali."][spared.size() % 2], 4.0)
-	spared.append({"e": e, "t": 0.0, "at": e.position, "warned": -1.0, "gone": false, "way": Vector3.ZERO})
+	spared.append({"e": e, "t": 0.0, "to": _room_to_kneel(e), "at": e.position, "warned": -1.0, "gone": false, "way": Vector3.ZERO})
+
+
+## He staggers back and to one side first, or Angada would stand in front of him.
+func _room_to_kneel(e: SliceDemon) -> Vector3:
+	var h := lv.hero
+	var away := (e.position - h.position) * Vector3(1, 0, 1)
+	if away.length() > 2.4:
+		return e.position
+	var side := lv.cam.global_basis.x * Vector3(1, 0, 1)
+	side = side.normalized() * (1.0 if away.dot(side) >= 0.0 else -1.0)
+	var best := e.position
+	for way: Vector3 in [side, -side, away.normalized()]: # the first side with room for him
+		var to: Vector3 = lv.world.collide(h.position + way * 1.9 + away.limit_length(0.7), 0.5).p
+		to.y = lv.world.floor_at(to + Vector3(0, 0.6, 0), 0.0, false).y
+		var gap := (to - h.position) * Vector3(1, 0, 1)
+		if absf(to.y - e.position.y) < 0.5 and gap.length() > 1.3:
+			best = to
+			break
+	return best
 
 
 func _tick_spared(dt: float) -> void:
@@ -368,6 +387,8 @@ func _tick_spared(dt: float) -> void:
 		if s.gone:
 			_runs(s, dt)
 			continue
+		if s.t < 0.5:
+			e.position = e.position.lerp(s.to, 1.0 - exp(-9.0 * dt))
 		if e.anim.current_animation_position > 0.55: # on one knee before him
 			e.anim.seek(0.55, true)
 			e.anim.speed_scale = 0.0

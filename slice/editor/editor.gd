@@ -530,7 +530,9 @@ func _token(t: SliceThings.Thing) -> void:
 		_: board.draw_circle(p, r, col, true, -1, true)
 	if not t.turn.is_empty() and on:
 		var a: float = {"looks": 0.0}.get(t.turn[1], 0.0)
-		if t.turn[1] == "looks":
+		if t.turn[1] is int: # a row of numbers: its own place in it, never compared with a word
+			a = t.turn[0][t.turn[1]]
+		elif t.turn[1] == "looks":
 			a = deg_to_rad(t.turn[0].looks[0]) if t.turn[0].get("looks", []) else 0.0
 		elif t.turn[1] == "yaw":
 			a = deg_to_rad(t.turn[0].yaw)
