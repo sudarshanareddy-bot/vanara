@@ -469,7 +469,7 @@ func _centre(ci: CanvasItem, t: String, at: Vector2, size: int, col: Color) -> v
 
 
 func _draw_task(s: Vector2) -> void:
-	if _task == "":
+	if _task == "" or boss_fill >= 0.0: # the bar says it
 		return
 	var bits := _task.split("    ", false)
 	var a := 1.0 if _task_t < 6.0 else lerpf(1.0, 0.72, minf(_task_t - 6.0, 1.0))
@@ -489,7 +489,7 @@ func _draw_front() -> void:
 	var s := front.size
 	if _prompt_k > 0.0 and _prompt_was != "" and level.hero and not level.hero.dead:
 		var w := SliceUi.line_width(_prompt_was, font_body, 25)
-		var y := s.y - 118.0 + (1.0 - _prompt_k) * 8.0
+		var y := s.y - (118.0 if s.x > 1400.0 else 170.0) + (1.0 - _prompt_k) * 8.0
 		front.draw_style_box(SliceUi.box(Color(SliceUi.SHADE, 0.80 * _prompt_k), 25, Color(SliceUi.GOLD, 0.5 * _prompt_k), 1), Rect2(s.x * 0.5 - w * 0.5 - 28, y - 25, w + 56, 50))
 		SliceUi.draw_line(front, Vector2((s.x - w) * 0.5, y), _prompt_was, font_body, 25, Color(SliceUi.IVORY, _prompt_k))
 	if boss_fill >= 0.0:
@@ -531,7 +531,7 @@ func say(who: String, what: String, secs := 6.0) -> void:
 		say_box.draw.connect(func():
 			SliceUi.veil(say_box, Rect2(Vector2(-40, -10), say_box.size + Vector2(80, 20)), 0.74))
 		root.add_child(say_box)
-		SliceUi.pin(say_box, Control.PRESET_CENTER_BOTTOM, Vector2(-410, -266), Vector2(820, 90))
+		SliceUi.pin(say_box, Control.PRESET_CENTER_BOTTOM, Vector2(-410, -306), Vector2(820, 90))
 		say_box.grow_vertical = Control.GROW_DIRECTION_BEGIN
 		_say_who = SliceUi.label(say_box, "", font_title, 22, SliceUi.GOLD)
 		_say_what = SliceUi.label(say_box, "", font_body, 26, SliceUi.IVORY)
@@ -651,7 +651,7 @@ func _draw_stealth() -> void:
 		elif sought:
 			word += "  ·  they are searching"
 		col.a = _eye
-		var c := Vector2(draw_layer.size.x * 0.5, draw_layer.size.y - 272.0) # above the prompt
+		var c := Vector2(draw_layer.size.x * 0.5, draw_layer.size.y - 52.0)
 		var wide := font_body.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, 23).x
 		draw_layer.draw_style_box(SliceUi.box(Color(SliceUi.SHADE, 0.72 * _eye), 19), Rect2(c.x - wide * 0.5 - 44.0, c.y - 19.0, wide + 76.0, 38.0))
 		_draw_eye(c + Vector2(-wide * 0.5 - 16.0, 0), open, col)

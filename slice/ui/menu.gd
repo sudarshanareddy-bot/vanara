@@ -144,6 +144,9 @@ func _column(items: Array, at: Vector2, wide := 420.0) -> SliceLeafButton.Column
 			_first = b
 	_root.add_child(c)
 	c.position = at
+	# with large text a long menu is drawn a little smaller rather than cut off
+	var room := _root.get_viewport_rect().size.y - at.y - 74.0
+	c.scale = Vector2.ONE * minf(1.0, room / c.size.y)
 	return c
 
 
@@ -244,6 +247,9 @@ func title() -> void:
 		logo.draw_string(f, Vector2(0, 158), "Vanara", HORIZONTAL_ALIGNMENT_LEFT, -1, 148, SliceUi.LEAF_LIT)
 		SliceUi.draw_line(logo, Vector2(6, 196), "Angada's journey through the Ramayana", SliceUi.body_font(), 25, SliceUi.IVORY, 5))
 	_root.add_child(logo)
+	var k := minf(1.0, _root.get_viewport_rect().size.y / 860.0)
+	logo.position *= k
+	logo.scale = Vector2.ONE * k
 	_column([
 		["Play", main.begin_from.bind("start")],
 		["Journey", journey],
@@ -251,7 +257,7 @@ func title() -> void:
 		["Settings", settings.bind(title)],
 		["Credits", credits.bind(title)],
 		["Quit", func(): get_tree().quit()],
-	], Vector2(100, 330), 380.0)
+	], Vector2(100, 330 * k), 380.0)
 	var v := SliceUi.label(_root, "Version %s   ·   test level, stand-in art" % ProjectSettings.get_setting("application/config/version"), SliceUi.body_font(), 18, Color(SliceUi.IVORY, 0.8), 5)
 	SliceUi.pin(v, Control.PRESET_BOTTOM_RIGHT, Vector2(-460, -52), Vector2(430, 30))
 	v.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -310,7 +316,7 @@ func moves(back: Callable) -> void:
 	cols.add_theme_constant_override("separation", 30)
 	box.add_child(cols)
 	var sides: Array[VBoxContainer] = []
-	for i in 2:
+	for i in 2 if _root.get_viewport_rect().size.x >= 1500.0 else 1:
 		var v := VBoxContainer.new()
 		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		v.size_flags_stretch_ratio = 1.0
@@ -318,7 +324,7 @@ func moves(back: Callable) -> void:
 		cols.add_child(v)
 		sides.append(v)
 	for i in MOVES.size():
-		var v := sides[0 if i < 2 else 1]
+		var v := sides[0 if i < 2 or _root.get_viewport_rect().size.x < 1500.0 else 1]
 		v.add_child(SliceRow.make("head", MOVES[i][0]))
 		for m in MOVES[i][1]:
 			var r := Control.new()

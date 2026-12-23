@@ -149,6 +149,7 @@ func toggle_pause(to_moves := false) -> void:
 	paused = not paused
 	if paused:
 		get_tree().paused = true
+		Engine.time_scale = 1.0 # a blow may have slowed time; the level sets it again
 		if to_moves:
 			menu.moves(toggle_pause)
 		else:
