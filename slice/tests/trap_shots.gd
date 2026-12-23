@@ -146,8 +146,8 @@ func _log() -> void:
 
 func _darts() -> void:
 	var tr := _trap("darts")
-	await _here(tr.pad + Vector3(2.6, 0, -2.2))
-	await _hold(Vector3(-0.76, 0, 0.64), 0.65)
+	await _here(tr.pad + Vector3(1.4, 0, 2.9))
+	await _hold(Vector3(-0.43, 0, -0.9), 0.62)
 	await _wait(1.6)
 
 
