@@ -34,6 +34,7 @@ func _lift() -> void:
 
 
 func _throw() -> void:
+	_no_traps()
 	for kind_ in _kinds(["stone", "boulder", "log", "pot", "firepot"]):
 		await _here(OPEN)
 		var to := Vector3(1, 0, 1).normalized()
@@ -48,7 +49,16 @@ func _throw() -> void:
 		await _wait(1.6)
 
 
+## What an earlier scene has laid would be in the way.
+func _no_traps() -> void:
+	for tr in lv.traps.all.duplicate():
+		if tr.mine or tr.id == "snare8":
+			lv.traps.all.erase(tr)
+			tr.queue_free()
+
+
 func _bodies() -> void:
+	_no_traps()
 	await _here(OPEN)
 	var d := _foe(h.position + Vector3(0, 0, 1.2), 50.0)
 	d.state = "guard"
@@ -137,7 +147,7 @@ func _log() -> void:
 func _darts() -> void:
 	var tr := _trap("darts")
 	await _here(tr.pad + Vector3(2.6, 0, -2.2))
-	await _hold(Vector3(-0.76, 0, 0.64), 0.42)
+	await _hold(Vector3(-0.76, 0, 0.64), 0.65)
 	await _wait(1.6)
 
 
@@ -166,6 +176,7 @@ func _rocks() -> void:
 
 func _own() -> void:
 	for id in _kinds(["vine_snare", "bamboo_spikes", "rockfall"]):
+		_no_traps()
 		await _here(OPEN)
 		lv.bag.d.traps[id] = 1
 		lv.bag.d.trap = id
@@ -181,6 +192,7 @@ func _own() -> void:
 
 
 func _bait() -> void:
+	_no_traps()
 	await _here(OPEN)
 	lv.bag.d.traps.mango_bait = 1
 	lv.bag.d.trap = "mango_bait"

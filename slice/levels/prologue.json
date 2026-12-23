@@ -118,7 +118,7 @@
 	"traps": [
 		{"kind": "pit", "at": [-2.4, 14.4], "open": true},
 		{"kind": "pit", "at": [0.5, 18.5], "open": false},
-		{"kind": "rocks", "at": [-5, 39], "turn": 40, "peg": [-8.6, 36.2]},
+		{"kind": "rocks", "at": [-5, 39], "turn": 40, "peg": [-4.6, 34.6]},
 		{"kind": "snare", "at": [5.2, 42.6], "turn": 0},
 		{"kind": "darts", "at": [-8.4, 61.8], "plate": [-11.2, 59.4]},
 		{"kind": "log", "wire": [[3.4, 56.4], [9.4, 57.4]], "from": [4.9, 64], "to": [7.4, 53.4]},
