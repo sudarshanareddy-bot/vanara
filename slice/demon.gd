@@ -490,6 +490,8 @@ func tick(dt: float) -> void:
 	if seized:
 		tick_common(dt)
 		return
+	if position.y < SliceWorld.WATER - 1.2 and group != "boss":
+		return _drown()
 	var hero: SliceHero = level.hero
 	var to_hero := hero.global_position - global_position
 	var above := to_hero.y
@@ -1368,6 +1370,16 @@ func fall_in(to: Vector3) -> void:
 	play_action("Hit_Knockback", 1.3, 0.05)
 	action_left = 9.0
 	level.audio.play_at("growl1", position, 0.0, 1.3)
+
+
+## Knocked, thrown or lured into the river: iron and horns do not swim.
+func _drown() -> void:
+	var top := Vector3(position.x, SliceWorld.WATER, position.z)
+	SliceFx.burst(level, top, "water", Vector3.UP, 2.2)
+	level.audio.play_at("slam", top, -4.0, 1.3)
+	level.noise(top, SliceSenses.SPLASH)
+	fly = Vector3.ZERO
+	die(Vector3.ZERO)
 
 
 ## Swung up in a net: the net moves him now.

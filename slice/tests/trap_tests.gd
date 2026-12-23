@@ -423,6 +423,9 @@ func _own() -> void:
 
 
 func _saved() -> void:
+	var wet := _foe(lv.ground([-51, 65]), 100.0)
+	await _wait(0.4)
+	t._check(not is_instance_valid(wet) or wet.dead, "a rakshasa in the river drowns")
 	var before: int = lv.traps.memory().size()
 	for q in ["snare", "log"]:
 		lv.traps.add({"kind": q, "at": [0, 9], "from": [0, 12], "to": [0, 20], "wire": [[-1, 9], [1, 9]]}, q + "9").disarmed()
