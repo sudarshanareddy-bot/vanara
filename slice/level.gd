@@ -1116,7 +1116,7 @@ func _pitch_clear(focus: Vector3, a: float, ruins := false) -> bool:
 ## The lowest camera angle from which no rock stands between it and him. Under
 ## a cliff that is nearly straight down.
 func _clear_pitch(focus: Vector3) -> float:
-	for a in [CAM_PITCH, 55.0, 61.0, 67.0, 73.0, 79.0, 84.0]:
+	for a in [CAM_PITCH, 55.0, 61.0, 67.0, 73.0, 79.0, 84.0, 88.0]:
 		if _pitch_clear(focus, a, true):
 			return a
 	# under an arch there is no such angle: look from where the land allows
@@ -1130,7 +1130,9 @@ func _tick_camera(dt: float) -> void:
 	var focus := hero.global_position
 	# rises quickly when a cliff comes between them, settles back slowly
 	var want := _clear_pitch(_cam_focus)
-	cam_pitch = lerpf(cam_pitch, want, clampf(dt * (14.0 if want > cam_pitch else 3.0), 0, 1))
+	# and starts rising before he is behind it
+	want = maxf(want, _clear_pitch(_cam_focus + Vector3(hero.vel.x, 0, hero.vel.z) * 0.5))
+	cam_pitch = lerpf(cam_pitch, want, clampf(dt * ((40.0 if world.in_stone(cam.global_position) else 14.0) if want > cam_pitch else 3.0), 0, 1))
 	# step back a little when he is off the ground, to show where he can go
 	var high: float = focus.y - height_at(focus.x, focus.z)
 	var off: bool = hero.mover.on_climb() or high > 2.5

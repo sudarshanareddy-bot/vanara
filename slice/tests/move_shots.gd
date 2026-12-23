@@ -15,6 +15,11 @@ var _poses: Array[Transform3D] = []
 var _body: Array = [] ## [bone, point in bone space, name]
 var _worst := {} ## state -> [depth, bone, frame]
 var _sums := {}
+var _was := Vector3.ZERO
+var _was_v := Vector3.ZERO
+var _was_n := -9
+var _was_state := ""
+var _jerks := 0
 var _parts := {} ## deepest per state and bone
 
 
@@ -299,6 +304,14 @@ func _probe() -> void:
 	var state := h.mover.state
 	if state == "ground":
 		state += "_" + h.mover.floor_kind
+	var jump: Vector3 = h.position + h.basis.y * 0.9 - _was
+	if n - _was_n == 1 and (jump - _was_v).length() > 0.16 and state in ["limb", "ground_perch", "ground_limb"] and _was_state == state:
+		_jerks += 1
+		print("  jerk f%d %s %.2v after %.2v" % [n, state, jump, _was_v])
+	_was_v = jump
+	_was = h.position + h.basis.y * 0.9
+	_was_n = n
+	_was_state = state
 	var worst := 0.0
 	var who := ""
 	var grip := 9.0
@@ -342,6 +355,11 @@ func _contact() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("kind="):
 			kinds = [a.substr(5)]
+		if a.begins_with("many="):
+			var one := kinds.duplicate()
+			kinds = []
+			for i in int(a.substr(5)):
+				kinds.append_array(one)
 	for want in kinds:
 		await _one_tree(want, seen)
 
@@ -359,7 +377,7 @@ func _one_tree(want: String, seen: Dictionary) -> void:
 	if l == null:
 		return
 	seen[l] = true
-	var d := Vector3(0.9, 0, 0.45).normalized()
+	var d := Vector3(0.9, 0, 0.45).normalized().rotated(Vector3.UP, (seen.size() - 1) * 2.4)
 	h.mover.place(l.a - d * 3.0)
 	await _at(h.mover.pos)
 	print("-- ", want, " at frame ", n)
@@ -369,3 +387,4 @@ func _one_tree(want: String, seen: Dictionary) -> void:
 	await _leap(-d)
 	await _hold(-d, 0.9)
 	await _wait(0.3)
+	h.hp = h.max_hp

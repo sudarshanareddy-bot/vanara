@@ -23,6 +23,8 @@ void vertex() {
 		float along = dot(mid - eye, dir);
 		float off = length(mid - eye - dir * along) + CUSTOM0.w * 0.8;
 		float over = smoothstep(0.9, 2.2, len - along) * (1.0 - smoothstep(1.5, 2.7, off));
+		// right over his body even the near ones, or he is lost in the crown
+		over = max(over, smoothstep(0.35, 1.0, len - along) * (1.0 - smoothstep(1.15, 1.9, off)));
 		VERTEX = mix(VERTEX, CUSTOM0.xyz, over);
 	}
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;

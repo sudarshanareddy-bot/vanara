@@ -41,7 +41,12 @@ A plain list of everything not done yet in Vanara. Ticked items are done.
 ## v0.8.0 (23 Dec, free movement: step 1 of the five-step build order)
 - [x] Real upward jump, double jump, separate dodge; climb any tree, cliff or ruin, no stamina limit.
 - [x] No invisible walls: river and mountains are the edges. Open rakshasa camps; only Vikata's smoke ring confines.
-- [ ] Reddy's playtest verdict.
+- [x] Reddy's playtest: movement feels right, but he sank into trees and trees dissolved round him.
+
+## v0.8.1 (23 Dec, clean contact with trees)
+- [x] Solid shape of every tree measured from its drawn bark; head, body, hands and feet rest on it.
+- [x] Trunks always solid; leaves before the camera fold aside whole; an outline shows Angada behind wood or stone.
+- [ ] Rocks, stumps and roots on the ground can still be walked through.
 
 ## v0.7.0 (22 Dec, Angada's new look)
 - Done: Angada is Reddy's Meshy model, rigged by `tools/rig_angada.py` (slow: about 5 minutes), with fur, tail and cloth in `slice/angada_look.gd` and the two `slice/angada_*.gdshader` files. Closer, lower camera.

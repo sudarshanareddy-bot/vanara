@@ -35,6 +35,7 @@ var _n := Vector3.BACK ## outwards from what he is climbing
 var _box: SliceWorld.Box
 var _held := Vector3.ZERO ## the direction held when he took hold: it means "up"
 var _held_out := Vector3.ZERO ## after hauling himself up it still means "onwards"
+var _onward_t := 0.0 ## but only for a moment, then a direction is a direction again
 var _push_t := 0.0
 var _no_grab := 0.0
 var _coyote := 0.0
@@ -85,7 +86,8 @@ func _step(h: float, want: Vector3, stick: Vector3, screen: Vector2, busy: bool)
 	if _held != Vector3.ZERO and (stick.length() < 0.3 or stick.normalized().dot(_held) < 0.7):
 		_held = Vector3.ZERO
 	if _held_out != Vector3.ZERO:
-		if stick.length() < 0.3 or stick.normalized().dot(_held_out) < 0.7:
+		_onward_t -= h
+		if _onward_t <= 0.0 or stick.length() < 0.3 or stick.normalized().dot(_held_out) < 0.7:
 			_held_out = Vector3.ZERO
 		else:
 			var turn := Quaternion(_held_out, face) if _held_out.dot(face) > -0.99 else Quaternion(Vector3.UP, PI)
@@ -480,13 +482,17 @@ func _on_limb(h: float, stick: Vector3, screen: Vector2) -> void:
 	var out := (_n - d * _n.dot(d)).normalized()
 	var bulge := maxf(0.0, (mid - low.lerp(high, 0.5)).dot(out))
 	var want := low - d * 0.15 + out * (HOLD + bulge)
+	var was := pos
 	pos = pos.lerp(want, clampf(h * 18.0, 0, 1))
-	up = d
+	up = up.slerp(d, clampf(h * 9.0, 0, 1)).normalized() if up.dot(d) > -0.9 else d
+	d = up
 	# where trunks fork or bend, the rest of him must clear them as well
 	for again in 2:
 		for lift in [1.5, 1.2, 0.85, 0.5, 0.2]:
 			var ball: Vector3 = pos + d * lift
 			pos += world.clear_wood(ball, 0.32 if lift > 1.0 else 0.28) - ball
+	# a fork may ask for a sudden change of place: he swings there, never jumps
+	pos = was.move_toward(pos, (12.0 if _bound > 0.0 else 4.6) * h)
 	face = -out
 	var g := world.height(pos.x, pos.z)
 	if pos.y < g + 0.05:
@@ -543,6 +549,7 @@ func _on_cliff(h: float, stick: Vector3, screen: Vector2) -> void:
 		if v.y >= 0.0:
 			face = -_n
 			_held_out = stick.normalized() if stick.length() > 0.3 else Vector3.ZERO
+			_onward_t = 0.4
 		_stand()
 		return
 	var n := Vector3(-g.x, 0, -g.y) / steep
@@ -574,6 +581,7 @@ func _haul(to: Vector3) -> void:
 	_hoist_t = 0.0
 	face = -Vector3(_n.x, 0, _n.z).normalized()
 	_held_out = _held
+	_onward_t = 0.7
 	_held = Vector3.ZERO
 	_go("hoist")
 	events.append(["hoist", 0.0])

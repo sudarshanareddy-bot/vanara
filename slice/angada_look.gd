@@ -181,7 +181,7 @@ func _lean_off(sk: Skeleton3D) -> void:
 			push += world.clear_wood(at, part[2]) - at
 	push = push.limit_length(0.5)
 	# out at once, back gently, so that he never trembles on rough bark
-	_off = push if push.length() > _off.length() else _off.lerp(push, 0.25)
+	_off = _off.lerp(push, 0.6 if push.length() > _off.length() else 0.2)
 	if _off.length() < 0.002:
 		return
 	var i := sk.find_bone("DEF-hips")

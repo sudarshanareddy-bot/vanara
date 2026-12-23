@@ -13,8 +13,8 @@ void fragment() {
 	float hidden = (v.z / v.w) - VERTEX.z; // how far in front of him the thing is
 	vec3 at = (INV_VIEW_MATRIX * vec4(v.xyz / v.w, 1.0)).xyz;
 	// his own arms and back, and whatever he touches, do not count as hiding him
-	if (hidden < 0.5 || length(at - hero_chest) < 1.15) discard;
+	if (hidden < 0.5 || length(at - hero_chest) < 0.8) discard;
 	float rim = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 	ALBEDO = glow.rgb;
-	ALPHA = 0.10 + 0.6 * rim * rim;
+	ALPHA = 0.16 + 0.6 * rim * rim;
 }
