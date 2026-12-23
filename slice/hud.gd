@@ -354,12 +354,184 @@ func _process(dt: float) -> void:
 	for i in weapon_labels.size():
 		var on: bool = SliceMoves.ORDER[i] == h.weapon
 		weapon_labels[i].modulate = Color(1.0, 0.82, 0.45) if on else Color(0.75, 0.7, 0.62, 0.75)
+	_say_t = maxf(0.0, _say_t - dt)
+	if say_box:
+		say_box.modulate.a = clampf(_say_t * 1.5, 0.0, 1.0)
 	draw_layer.queue_redraw()
+
+
+var say_box: VBoxContainer
+var _say_who: Label
+var _say_what: Label
+var _say_t := 0.0
+var _hold := 0.0
+var _eye := 0.0 ## the eye under him fades in when he sneaks
+
+
+## Somebody speaks: a line near the foot of the screen.
+func say(who: String, what: String, secs := 6.0) -> void:
+	if say_box == null:
+		say_box = VBoxContainer.new()
+		say_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		root.add_child(say_box)
+		_pin(say_box, Control.PRESET_CENTER_BOTTOM, Vector2(-430, -330), Vector2(860, 90))
+		_say_who = _label(font_title, 20, Color(1.0, 0.72, 0.35), say_box)
+		_say_what = _label(font_body, 30, Color(0.95, 0.9, 0.82), say_box)
+		for l in [_say_who, _say_what]:
+			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_say_who.text = who
+	_say_what.text = what
+	_say_t = secs
+
+
+## How far a held button has got, 0 to 1.
+func hold(k: float) -> void:
+	_hold = k
+
+
+func _on_screen(p: Vector3) -> Vector2:
+	return level.cam.unproject_position(p)
+
+
+## An almond eye: shut when hidden, wide when they see him.
+func _draw_eye(c: Vector2, open: float, col: Color) -> void:
+	var up := PackedVector2Array()
+	var all := PackedVector2Array()
+	for i in 17:
+		var k := i / 16.0 * 2.0 - 1.0
+		up.append(c + Vector2(k * 19.0, -(1.0 - k * k) * 10.0 * open))
+	var down := PackedVector2Array()
+	for i in 17:
+		var k := i / 16.0 * 2.0 - 1.0
+		down.append(c + Vector2(k * 19.0, (1.0 - k * k) * maxf(10.0 * open, 3.0)))
+	if open > 0.15:
+		all.append_array(up)
+		var back := down.duplicate()
+		back.reverse()
+		all.append_array(back.slice(1, 16))
+		draw_layer.draw_colored_polygon(all, Color(0, 0, 0, 0.55 * col.a))
+		draw_layer.draw_circle(c, 5.5 * minf(open * 1.3, 1.0), col)
+	for q in [[up, 5.0, Color(0, 0, 0, 0.6 * col.a)], [down, 5.0, Color(0, 0, 0, 0.6 * col.a)], [up, 2.4, col], [down, 2.4, col]]:
+		if q[0] == up and open <= 0.15:
+			continue
+		draw_layer.draw_polyline(q[0], q[2], q[1], true)
+	if open <= 0.15:
+		for x in [-10.0, 0.0, 10.0]:
+			draw_layer.draw_line(c + Vector2(x, 3.0 - absf(x) * 0.08), c + Vector2(x * 1.35, 9.0 - absf(x) * 0.1), col, 2.2, true)
+
+
+## Who has noticed what: a mark over each head, an arc round Angada pointing
+## at everyone who is making him out, and the eye that says how well he is hidden.
+func _draw_stealth() -> void:
+	var h := level.hero
+	if h.dead:
+		return
+	var me := _on_screen(h.global_position + Vector3(0, 1.0, 0))
+	var most := 0.0
+	var hunted := false
+	var sought := false
+	for d in level.demons:
+		if not is_instance_valid(d) or d.dead or d.group == "boss" or not d.visible or d.state == "dormant":
+			continue
+		var hunts: bool = not d.unaware()
+		if d.position.distance_to(h.position) > 34.0:
+			continue
+		hunted = hunted or hunts and d.lost < 1.4
+		sought = sought or d.state == "search" or hunts
+		if d.unaware():
+			most = maxf(most, d.aware if d.state != "search" or d.noticing else 0.0)
+		var fresh: bool = hunts and d.st_t < 1.2 and d.state == "chase"
+		if not (d.aware > 0.03 and d.unaware() or fresh):
+			continue
+		var col := Color(1.0, 0.9, 0.6).lerp(Color(1.0, 0.5, 0.05), smoothstep(0.1, 0.45, d.aware))
+		if hunts or d.aware > 0.92:
+			col = Color(1.0, 0.16, 0.08)
+		var over: Vector3 = d.global_position + Vector3(0, d.tall() + 0.55, 0)
+		if not level.cam.is_position_behind(over):
+			var s := _on_screen(over)
+			var sign_: String = "!" if hunts else "?"
+			if d.state in ["suspect", "search"] or hunts:
+				_mark(s, sign_, col, d.aware)
+			else:
+				# an outline that fills as he makes up his mind
+				_mark(s, "", col, d.aware)
+		if d.noticing or fresh:
+			var to := _on_screen(d.global_position + Vector3(0, 1.0, 0)) - me
+			if level.cam.is_position_behind(d.global_position):
+				to = -to
+			var a := to.angle()
+			var w: float = 0.12 + 0.3 * d.aware
+			draw_layer.draw_arc(me, 92.0, a - w - 0.03, a + w + 0.03, 20, Color(0, 0, 0, 0.5), 9.0, true)
+			draw_layer.draw_arc(me, 92.0, a - w, a + w, 20, col, 5.0, true)
+	var show: bool = h.crouching or most > 0.05 or sought
+	_eye = move_toward(_eye, 1.0 if show else 0.0, 0.08)
+	if _eye > 0.0:
+		var word := "In the open"
+		var col := Color(0.95, 0.9, 0.8)
+		var open := 0.75
+		if h.hidden():
+			word = "Hidden"
+			col = Color(0.55, 0.95, 0.5)
+			open = 0.0
+		elif h.in_crown():
+			word = "In the leaves"
+			col = Color(0.55, 0.95, 0.5)
+			open = 0.25
+		elif h.crouching:
+			word = "Low"
+			open = 0.45
+		if hunted:
+			word = "Hunted"
+			col = Color(1.0, 0.2, 0.1)
+			open = 1.0
+		elif most > 0.05 and not h.hidden():
+			col = Color(1.0, 0.6, 0.1)
+			open = maxf(open, 0.6 + most * 0.4)
+			word = "Noticed" if most >= SliceSenses.SUSPECT else word
+		elif sought:
+			word += "  ·  they are searching"
+		col.a = _eye
+		var c := Vector2(draw_layer.size.x * 0.5, draw_layer.size.y - 212.0)
+		_draw_eye(c, open, col)
+		var wide := font_title.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
+		draw_layer.draw_string_outline(font_title, c + Vector2(-wide * 0.5, 30.0), word, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, 6, Color(0, 0, 0, 0.85 * _eye))
+		draw_layer.draw_string(font_title, c + Vector2(-wide * 0.5, 30.0), word, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, col)
+	if _hold > 0.0:
+		draw_layer.draw_arc(me, 34.0, 0, TAU, 32, Color(0, 0, 0, 0.55), 9.0, true)
+		draw_layer.draw_arc(me, 34.0, -PI / 2, -PI / 2 + TAU * minf(_hold, 1.0), 32, Color(1.0, 0.8, 0.4), 6.0, true)
+
+
+## A lozenge that fills from below, with ? or ! beside it once he acts.
+func _mark(s: Vector2, sign_: String, col: Color, fill: float) -> void:
+	if sign_ != "":
+		var wide := font_title.get_string_size(sign_, HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x
+		draw_layer.draw_string_outline(font_title, s + Vector2(-wide * 0.5, 0), sign_, HORIZONTAL_ALIGNMENT_LEFT, -1, 40, 10, Color(0, 0, 0, 0.9))
+		draw_layer.draw_string(font_title, s + Vector2(-wide * 0.5, 0), sign_, HORIZONTAL_ALIGNMENT_LEFT, -1, 40, col)
+		if sign_ == "!":
+			return
+		draw_layer.draw_rect(Rect2(s.x - 17, s.y + 6, 34, 6), Color(0, 0, 0, 0.8))
+		draw_layer.draw_rect(Rect2(s.x - 16, s.y + 7, 32 * clampf(fill, 0, 1), 4), col)
+		return
+	const R := 11.0
+	var body := PackedVector2Array([s + Vector2(0, -2 * R), s + Vector2(R * 0.8, -R), s, s + Vector2(-R * 0.8, -R)])
+	draw_layer.draw_colored_polygon(body, Color(0, 0, 0, 0.7))
+	var k := clampf(fill / SliceSenses.SUSPECT, 0.02, 1.0)
+	var y := s.y - 2 * R * k
+	var part := PackedVector2Array()
+	for c in Geometry2D.intersect_polygons(body, PackedVector2Array([Vector2(s.x - 40, y), Vector2(s.x + 40, y), Vector2(s.x + 40, s.y + 5), Vector2(s.x - 40, s.y + 5)])):
+		part = c
+		break
+	if part.size() >= 3:
+		draw_layer.draw_colored_polygon(part, col)
+	body.append(body[0])
+	draw_layer.draw_polyline(body, col, 2.0, true)
 
 
 func _draw_world_ui() -> void:
 	if level == null or level.cam == null or level.mode != "play":
 		return
+	_draw_stealth()
 	var now := Time.get_ticks_msec() / 1000.0
 	for d in level.demons:
 		if not is_instance_valid(d) or d.dead or d.kind == "brute" or d.state == "dormant" or not d.visible:

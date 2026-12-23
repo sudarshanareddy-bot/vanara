@@ -5,7 +5,8 @@ extends SliceActor
 ## cleave, telegraphed ground slam, summons, enraged second phase).
 
 var kind := "grunt"
-var state := "dormant" ## dormant, emerge, guard, return, leap, chase, windup, strike, recover, exposed,
+var state := "dormant" ## dormant, emerge, guard, suspect (goes to look), search (has lost him), return,
+## to_drum, drumming, leap, chase, windup, strike, recover, exposed,
 ## launched (in the air), down, rising, pinned (by a spear), stunned (ready to be finished), dead
 var st_t := 0.0
 var speed := 4.0
@@ -44,9 +45,22 @@ var _slide := Vector3.ZERO ## pushed back by a blow, over a few frames
 var mercy := 0.0 ## a moment without a second launch
 var _beat_i := 0
 var _was_stunned := false
-const SEE := 9.5 ## how near a guard lets the hero come
-const SEE_ABOVE := 4.0 ## they seldom look up
 const LEASH := 34.0
+
+# ---- what he knows (the numbers are in senses.gd)
+var aware := 0.0 ## 0 has noticed nothing, 1 has recognised Angada
+var known := Vector3.ZERO ## where he last saw or heard something
+var lost := 0.0 ## seconds since he last saw Angada, once he hunts him
+var wary := 0.0 ## seconds he stays watchful after a search
+var noticing := false ## Angada is in his sight this very moment
+var looks: Array = [] ## ways (yaw) a guard without a beat looks, one after the other
+var called := false ## he comes because he heard a bird call
+var _quiet_t := 0.0
+var _tour: Array = [] ## places still to be searched
+var _look_t := 0.0
+var _look_i := 0
+var _been_at := Vector3.INF ## where he stood a while ago, to see that he is stuck
+var _been_t := 0.0
 
 
 func setup(lv: Node3D, k: String) -> void:
@@ -291,23 +305,32 @@ func wake() -> void:
 func stand_guard() -> void:
 	state = "guard"
 	visible = true
-	facing = randf() * TAU
-	st_t = randf() * 5.0
+	facing = looks[0] if not looks.is_empty() else randf() * TAU
+	_goal_yaw = facing
+	aware = 0.0
+	st_t = randf() * 3.0
 	play_clip("idle", 0.0)
 	anim.advance(randf() * 2.0)
 
 
 func rouse(call_others := true) -> void:
-	if not state in ["guard", "return"] or _shut_out():
+	if not state in ["guard", "return", "suspect", "search"] or _shut_out():
 		return
+	var hunting := state == "search"
+	aware = 1.0
+	lost = 0.0
+	if call_others:
+		known = level.hero.position
 	_set_state("chase")
 	cd = randf_range(0.5, 1.2)
+	level.on_roused(self, hunting)
 	level.audio.play_at("growl%d" % (randi() % 2), global_position, -2.0, 1.0 if kind != "spy" else 1.5)
 	if call_others:
 		for d in level.demons:
-			if is_instance_valid(d) and d != self and d.group == group and not d.dead and d.position.distance_to(position) < 16.0:
-				get_tree().create_timer(randf_range(0.15, 0.6)).timeout.connect(func():
-					if is_instance_valid(d):
+			if is_instance_valid(d) and d != self and d.group == group and not d.dead and d.position.distance_to(position) < level.shout_of(group):
+				get_tree().create_timer(randf_range(0.25, 0.8)).timeout.connect(func():
+					if is_instance_valid(d) and not d.dead:
+						d.known = known
 						d.rouse(false))
 
 
@@ -367,6 +390,13 @@ func tick(dt: float) -> void:
 	to_hero.y = 0
 	var dist := to_hero.length()
 	var before := position
+	wary = maxf(0.0, wary - dt)
+	if state in ["chase", "windup", "strike", "recover", "leap", "to_drum", "drumming"]:
+		_track(dt, dist, above)
+	elif state in ["guard", "return", "suspect", "search"]:
+		_watch(dt, dist, above)
+	else:
+		noticing = false
 	match state:
 		"launched":
 			_fly(dt)
@@ -412,24 +442,35 @@ func tick(dt: float) -> void:
 				_walk_beat(dt)
 			else:
 				play_clip("idle")
-			if st_t > 5.0 and beat.is_empty():
-				st_t = randf() * 2.0
-				_goal_yaw = facing + randf_range(-1.4, 1.4)
-			if beat.is_empty():
+				if st_t > (3.6 if not looks.is_empty() else 5.0):
+					st_t = 0.0 if not looks.is_empty() else randf() * 2.0
+					_look_i += 1
+					_goal_yaw = looks[_look_i % looks.size()] if not looks.is_empty() else facing + randf_range(-1.4, 1.4)
 				facing = lerp_angle(facing, _goal_yaw, clampf(dt * 2.0, 0, 1))
-			if not hero.dead and hero.takedown.is_empty() and dist < _sees(above) and absf(above) < 14.0:
-				rouse()
+		"suspect":
+			_go_and_look(dt)
+		"search":
+			_search(dt)
+		"to_drum":
+			_run_to_drum(dt)
+		"drumming":
+			turn_towards(level.drum_of(group) - position, dt, 8.0)
+			if action == "":
+				play_action("Sword_Attack", 1.6, 0.1)
+				level.beat_drum(group)
+			if st_t > 1.9:
+				stop_action()
+				level.ring_alarm(group)
+				_set_state("chase")
 		"return":
 			var back := home - position
 			back.y = 0
 			turn_towards(back, dt, 6.0)
-			position += back.limit_length(1.0) * speed * 0.6 * dt
-			play_clip("walk", 0.2, 1.3)
+			position += back.limit_length(1.0) * 1.7 * dt
+			play_clip("walk", 0.2, 1.2)
 			hp = minf(max_hp, hp + max_hp * 0.2 * dt)
-			if not hero.dead and dist < SEE:
-				rouse()
-			elif back.length() < 0.6 or st_t > 25.0:
-				_goal_yaw = facing
+			if back.length() < 0.6 or st_t > 5.0 and _stuck(dt) or st_t > 40.0:
+				_goal_yaw = looks[0] if not looks.is_empty() else facing
 				_set_state("guard")
 		"leap":
 			var k := clampf(st_t / _leap[2], 0, 1)
@@ -456,7 +497,20 @@ func tick(dt: float) -> void:
 				play_clip("idle")
 				return _finish(dt, before)
 			if _shut_out() or group != "boss" and (hero.position - home).length() > LEASH and dist > 14.0:
+				aware = 0.0
+				wary = SliceSenses.WARY
 				_set_state("return")
+				return _finish(dt, before)
+			if lost > SliceSenses.LOST:
+				# out of sight: he runs to where he last saw him, and looks there
+				var to_last := known - position
+				to_last.y = 0
+				turn_towards(to_last, dt, 8.0)
+				if to_last.length() < 1.4 or lost > 7.0 or lost > 2.5 and _stuck(dt):
+					_begin_search()
+				else:
+					position += to_last.normalized() * speed * dt
+					play_clip("run", 0.2, 0.9 * speed / 4.0)
 				return _finish(dt, before)
 			var m: SliceMover = hero.mover
 			var level_with := absf(above) < 1.7
@@ -549,7 +603,7 @@ func _elbow_room(dist: float) -> float:
 	var mine := atan2(position.x - hero.x, position.z - hero.z)
 	var push := 0.0
 	for d in level.demons:
-		if not is_instance_valid(d) or d == self or d.dead or d.kind != "grunt" or d.state in ["guard", "return", "dormant"]:
+		if not is_instance_valid(d) or d == self or d.dead or d.kind != "grunt" or d.state in ["guard", "return", "suspect", "dormant"]:
 			continue
 		if Vector2(d.position.x - hero.x, d.position.z - hero.z).length() > 7.0:
 			continue
@@ -709,6 +763,8 @@ func blink() -> void:
 func _set_state(s: String) -> void:
 	state = s
 	st_t = 0.0
+	_been_at = Vector3.INF
+	_been_t = 0.0
 	if stars and s != "stunned" and s != "held":
 		stars.queue_free()
 		stars = null
@@ -722,21 +778,250 @@ func tall() -> float:
 	return 3.7 if kind == "brute" else 1.85
 
 
-## How near he must come to be noticed. They seldom look up, and hardly ever
-## see someone who hangs still in the leaves.
-func _sees(above: float) -> float:
-	if above <= 2.2:
-		return SEE
-	return 0.0 if level.hero.mover.state in ["hang", "hoist"] or level.hero.mover.floor_kind in ["limb", "perch"] and level.hero.mover.grounded() else SEE_ABOVE
+# ------------------------------------------------------------------ senses
+## Has noticed nothing worth fighting about.
+func calm() -> bool:
+	return state in ["guard", "return", "suspect"]
+
+
+## Can be taken from behind or from the leaves.
+func unaware() -> bool:
+	return state in ["guard", "return", "suspect", "search"]
+
+
+func eye() -> Vector3:
+	return position + Vector3(0, SliceSenses.EYE, 0)
+
+
+## How fast he is recognising Angada at this moment: 0 when he cannot see him.
+func _notices(dist: float, above: float, hunting: bool) -> float:
+	var h: SliceHero = level.hero
+	if h.dead or not h.takedown.is_empty() or absf(above) > 16.0:
+		return 0.0
+	var k: Dictionary = SliceSenses.KINDS[kind]
+	if h.hidden():
+		return 1.6 if absf(above) < 2.0 and dist < (SliceSenses.PROBE if state in ["search", "suspect"] or hunting else 0.8) else 0.0
+	var far: float = k.far
+	var slow := 1.0
+	if h.in_crown():
+		# among the leaves of a tree: they seldom look up until they hunt him
+		if not hunting and state != "search" or above < 1.0:
+			return 0.0
+		far = 11.0 if hunting else 6.0
+	elif above > 2.2:
+		far *= 0.55
+	if h.crouching:
+		far = minf(far, k.low)
+		slow = 0.75
+	elif level.world.cover_at(h.position.x, h.position.z):
+		far *= 0.65 # waist deep in leaves
+	if hunting:
+		far *= 1.25
+	var feel: float = k.feel * (0.3 if h.crouching else 1.0)
+	var near := dist < feel and absf(above) < 2.2
+	if not near:
+		if dist > far:
+			return 0.0
+		var to := h.position - position
+		var arc: float = 220.0 if hunting else k.arc
+		if absf(angle_difference(facing, atan2(to.x, to.z))) > deg_to_rad(arc * 0.5):
+			return 0.0
+	if not level.world.sees(eye(), h.position + Vector3(0, 0.6 if h.crouching else 1.3, 0)):
+		return 0.0
+	return k.quick * slow * (1.6 if wary > 0.0 else 1.0) / (0.45 if near else SliceSenses.time_to_know(dist, far))
+
+
+## On guard or searching: does he see him, and how sure is he?
+func _watch(dt: float, dist: float, above: float) -> void:
+	var rate := _notices(dist, above, false)
+	noticing = rate > 0.0
+	if noticing:
+		_quiet_t = 0.0
+		aware = minf(1.0, aware + rate * dt)
+		known = level.hero.position
+		called = false
+	else:
+		_quiet_t += dt
+		if _quiet_t > 0.8 and state != "search":
+			aware = maxf(0.0 if state != "suspect" else SliceSenses.SUSPECT, aware - 0.22 * dt)
+	if aware >= 1.0:
+		rouse()
+	elif aware >= SliceSenses.SUSPECT and state in ["guard", "return"]:
+		suspect(known)
+
+
+## Hunting him: keeps in mind where he last was, and tells the others.
+func _track(dt: float, dist: float, above: float) -> void:
+	var h: SliceHero = level.hero
+	if group == "boss" or level.world.ring_r > 0.0:
+		noticing = true
+		lost = 0.0
+		known = h.position
+		return
+	noticing = _notices(dist, above, true) > 0.0
+	if noticing:
+		lost = 0.0
+		known = h.position
+		level.trail[group] = [known, level.elapsed]
+		return
+	lost += dt
+	if lost < 0.5:
+		known = h.position # he saw which way he went
+	var t: Array = level.trail.get(group, [])
+	if not t.is_empty() and level.elapsed - t[1] < lost and position.distance_to(t[0]) < 22.0:
+		known = t[0]
+		lost = level.elapsed - t[1]
+
+
+## Something stirred over there.
+func suspect(at: Vector3) -> void:
+	known = at
+	aware = maxf(aware, SliceSenses.SUSPECT + 0.02)
+	_quiet_t = 0.0
+	if state != "suspect":
+		_set_state("suspect")
+		level.on_suspects(self)
+	elif st_t > 0.9:
+		st_t = 0.9 # already on his way: only the place changes
+	_look_t = 0.0
+
+
+func hear(at: Vector3, amount: float) -> void:
+	if dead or seized:
+		return
+	if state == "search":
+		if amount > 0.2:
+			_tour.push_front(at)
+			_look_t = 0.0
+		return
+	if not calm():
+		return
+	_quiet_t = 0.0
+	# a sound alone never tells him it is Angada
+	aware = maxf(aware, minf(aware + amount * (1.4 if wary > 0.0 else 1.0), 0.9))
+	if aware >= SliceSenses.SUSPECT:
+		suspect(at)
+
+
+func _go_and_look(dt: float) -> void:
+	var to := known - position
+	to.y = 0
+	if st_t < 0.9:
+		play_clip("idle", 0.2)
+		turn_towards(to, dt, 5.0)
+		return
+	if _look_t <= 0.0:
+		if to.length() > (1.0 if called else 1.5) and not (st_t > 2.0 and _stuck(dt)) and st_t < 16.0:
+			turn_towards(to, dt, 6.0)
+			position += to.normalized() * 1.9 * dt
+			play_clip("walk", 0.2, 1.3)
+			return
+		_goal_yaw = facing
+	_look_t += dt
+	play_clip("idle", 0.25)
+	facing = lerp_angle(facing, _goal_yaw + sin(_look_t * 2.0) * 1.1, clampf(dt * 3.5, 0, 1))
+	if _look_t > 2.8:
+		_look_t = 0.0
+		called = false
+		aware = 0.25
+		_set_state("return")
+
+
+## Lost him: looks through the leaves round the place, nearest first.
+func _begin_search() -> void:
+	_set_state("search")
+	aware = 0.6
+	_look_t = 0.0
+	_tour = level.places_to_search(self, known)
+	level.on_search(self)
+
+
+func _search(dt: float) -> void:
+	if st_t > SliceSenses.SEARCH or _tour.is_empty():
+		wary = SliceSenses.WARY
+		aware = 0.0
+		_tour = []
+		_set_state("return")
+		level.on_gave_up(self)
+		return
+	var to: Vector3 = _tour[0] - position
+	to.y = 0
+	if _look_t <= 0.0 and to.length() > 0.9 and not _stuck(dt):
+		turn_towards(to, dt, 7.0)
+		position += to.normalized() * 2.7 * dt
+		play_clip("walk", 0.2, 1.9)
+		return
+	if _look_t <= 0.0:
+		_goal_yaw = facing
+		if level.world.cover_at(position.x, position.z):
+			level.rustle(position + Vector3(0, 0.8, 0), 0.5)
+	_look_t += dt
+	play_clip("idle", 0.2)
+	facing = lerp_angle(facing, _goal_yaw + sin(_look_t * 3.0) * 1.2, clampf(dt * 5.0, 0, 1))
+	if _look_t > 1.5:
+		_look_t = 0.0
+		_tour.pop_front()
+
+
+func _run_to_drum(dt: float) -> void:
+	var to: Vector3 = level.drum_of(group) - position
+	to.y = 0
+	if not level.drum_whole(group) or st_t > 14.0 or st_t > 2.0 and _stuck(dt):
+		_set_state("chase")
+		return
+	turn_towards(to, dt, 9.0)
+	if to.length() < 1.5:
+		_set_state("drumming")
+		return
+	position += to.normalized() * speed * 1.1 * dt
+	play_clip("run", 0.2, 1.1 * speed / 4.0)
+
+
+## Angada fell: back at his post, as if nothing had happened.
+func go_home() -> void:
+	if state in ["dormant", "emerge"]:
+		return
+	position = home
+	visible = true
+	fly = Vector3.ZERO
+	_slide = Vector3.ZERO
+	_drop_spear()
+	_leave_ground_marks()
+	stop_action()
+	anim.speed_scale = 1.0
+	hp = max_hp
+	_was_stunned = false
+	wary = 0.0
+	lost = 0.0
+	_tour = []
+	_beat_i = 0
+	_set_state("guard")
+	stand_guard()
+
+
+## Has he hardly moved for a while, though he wants to?
+func _stuck(dt: float) -> bool:
+	_been_t += dt
+	if _been_t < 0.8:
+		return false
+	var here := position.distance_to(_been_at) < 0.35
+	_been_at = position
+	_been_t = 0.0
+	return here
 
 
 func _walk_beat(dt: float) -> void:
+	if aware > 0.12 and noticing:
+		# something caught his eye: he stops and stares
+		play_clip("idle", 0.25)
+		turn_towards(known - position, dt, 3.0)
+		return
 	var to: Vector3 = beat[_beat_i] - position
 	to.y = 0
 	if to.length() < 0.4:
 		play_clip("idle", 0.3)
 		if st_t > 3.0:
-			_beat_i = 1 - _beat_i
+			_beat_i = (_beat_i + 1) % beat.size()
 			st_t = 0.0
 		return
 	st_t = 0.0
@@ -818,7 +1103,7 @@ func _react(effect: String, push: Vector3, power: float) -> void:
 		if stars == null:
 			stars = SliceFx.daze(tall())
 			add_child(stars)
-	elif state in ["windup", "chase", "recover", "leap", "strike"] and power >= 1.0:
+	elif state in ["windup", "chase", "recover", "leap", "strike", "to_drum", "drumming"] and power >= 1.0:
 		_set_state("recover")
 		play_action("Hit_Head" if randf() < 0.5 else "Hit_Chest", 1.5, 0.04)
 
@@ -833,8 +1118,9 @@ func _leave_ground_marks() -> void:
 func take_hit(amount: float, from: Vector3, power := 1.0, effect := "", wear := 5.0) -> void:
 	if dead or state == "dormant" or state == "emerge":
 		return
-	if state in ["guard", "return"]:
+	if unaware():
 		amount *= 1.5 # caught unawares
+		known = from
 		rouse()
 	if state == "exposed":
 		amount *= 1.7
