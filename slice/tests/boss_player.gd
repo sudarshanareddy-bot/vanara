@@ -2,7 +2,7 @@ extends RefCounted
 ## Robot players who fight Vikata with the real buttons only, to see whether he
 ## is fair. They see what a player sees: the marks on the ground, the smoke,
 ## his colour. They differ in how quickly they see it and how greedy they are.
-##   godot --headless --fixed-fps 24 -- --slice-boss scene=play skill=novice|usual|sharp seeds=1-6 [bhakti=50] [secs=600] [camps] [log]
+##   godot --headless --fixed-fps 24 -- --slice-boss scene=play skill=novice|usual|sharp seeds=1-6 every=9999 quick [bhakti=50] [secs=600] [camps] [log]
 ## The last line, PLAY, says how it went.
 
 ## late: seconds before he reacts to a mark; slips: how often he misreads one;
