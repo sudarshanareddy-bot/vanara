@@ -62,9 +62,12 @@ func _files() -> void:
 			t._check(cards.has(l.card), "found leaf %s exists" % l.card)
 			t._check(lv.world.rim(l.at[0], l.at[1]) < -2.0, "leaf %s lies on land" % l.card)
 	# whatever is told must be reachable: every card is given somewhere
-	var d := SliceStory.read("prologue")
-	var given: Array = d.leaves.map(func(l): return l.card) + d.earned.map(func(l): return l.card) + d.talks.filter(func(q): return q.has("card")).map(func(q): return q.card)
-	t._check(cards.keys().all(func(c): return c in given), "every leaf can be found in the level")
+	var given := []
+	for id in ["prologue", "mango_groves"]:
+		var d := SliceStory.read(id)
+		given += d.get("leaves", []).map(func(l): return l.card) + d.get("earned", []).map(func(l): return l.card)
+		given += d.get("talks", []).filter(func(q): return q.has("card")).map(func(q): return q.card)
+	t._check(cards.keys().all(func(c): return c in given), "every leaf can be found in some level")
 
 
 func run(test: Node, level: SliceLevel) -> void:
