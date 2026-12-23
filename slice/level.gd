@@ -46,6 +46,8 @@ const MISSIONS := ["eight_watchers"]
 
 var missions: Array[SliceMission] = []
 var view: SliceStealthView
+var pond: SlicePond
+var mood: SliceMood ## the land under the rakshasas' shadow, and free of it
 var trail := {} ## group -> [where they last saw him, when]
 var scouts_freed := false
 var hero: SliceHero
@@ -72,7 +74,7 @@ var camps_broken: Array = []
 var buildings: SliceBuildings
 var meadow: SliceMeadow
 var ground_mask: Texture2D ## the soft noise that ground and grass share
-var ring: Node3D ## Vikata's wall of smoke
+var arena: SliceArena ## Vikata's ground: the wall of smoke, pillars, the flood
 var cam_pitch := CAM_PITCH
 var boss: SliceDemon
 var boss_started := false
@@ -108,6 +110,7 @@ func _ready() -> void:
 		_globals_made = true
 		RenderingServer.global_shader_parameter_add("hero_chest", RenderingServer.GLOBAL_VAR_TYPE_VEC3, Vector3(0, -1000, 0))
 		RenderingServer.global_shader_parameter_add("hero_room", RenderingServer.GLOBAL_VAR_TYPE_FLOAT, 1.0)
+	SliceMood.declare()
 	audio = SliceAudio.new()
 	add_child(audio)
 	_build_environment()
@@ -116,6 +119,9 @@ func _ready() -> void:
 	buildings = SliceBuildings.new()
 	add_child(buildings)
 	buildings.build(self)
+	arena = SliceArena.new()
+	add_child(arena)
+	arena.build(self, SliceBoss.read("vikata"), BOSS_C, RING_R)
 	for f in MISSIONS:
 		var m := SliceMission.open(f)
 		missions.append(m)
@@ -125,6 +131,9 @@ func _ready() -> void:
 	meadow = SliceMeadow.new()
 	add_child(meadow)
 	meadow.build(self, ground_mask)
+	var flutter := SliceFlutter.new()
+	add_child(flutter)
+	flutter.build(self, meadow.beds)
 	_build_story_props()
 	_build_shrine()
 	for line in SliceLamp.PROLOGUE:
@@ -151,12 +160,15 @@ func _ready() -> void:
 	var embers := SliceFx.ambient_embers()
 	embers.name = "Embers"
 	add_child(embers)
+	mood = SliceMood.new()
+	add_child(mood)
 	hero = SliceHero.new()
 	add_child(hero)
 	hero.position = START
 	hero.setup(self)
 	hero.died.connect(_on_hero_died)
 	hero.visible = false
+	mood.setup(self)
 
 
 # ------------------------------------------------------------------ world shape
@@ -256,6 +268,7 @@ func _build_environment() -> void:
 		fm.height_falloff = 0.8
 		fm.edge_fade = 0.6
 		fv.material = fm
+		fv.add_to_group("camp_smoke")
 		add_child(fv)
 
 
@@ -340,7 +353,7 @@ func _ground_tile(i0: int, j0: int, w: int, h: int, mat: Material) -> void:
 			tan[k * 4 + 3] = 1.0
 			uv[k] = Vector2(x, z)
 			var sd := shape_dist(Vector2(x, z))
-			col[k] = Color(1.0 - smoothstep(-1.5, 1.2, sd), corruption_at(x, z), 0.0)
+			col[k] = Color(1.0 - smoothstep(-1.5, 1.2, sd), corruption_at(x, z), smoothstep(-3.3, -1.0, sd))
 	var idx := PackedInt32Array()
 	for j in h:
 		for i in w:
@@ -366,6 +379,7 @@ func _ground_material() -> ShaderMaterial:
 	var sh := Shader.new()
 	sh.code = """
 shader_type spatial;
+#include "res://slice/mood.gdshaderinc"
 uniform sampler2D ga : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D gn : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D pa : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
@@ -379,13 +393,15 @@ uniform vec3 low_a : source_color = vec3(0.15, 0.24, 0.07); // the same greens a
 uniform vec3 low_b : source_color = vec3(0.29, 0.37, 0.11);
 varying vec3 wp;
 varying vec3 wn;
-varying vec2 pc;
-void vertex() { wp = VERTEX; wn = NORMAL; pc = COLOR.rg; }
+varying vec3 pc;
+varying float sick;
+void vertex() { wp = VERTEX; wn = NORMAL; pc = COLOR.rgb; sick = blight(wp.xz); }
 void fragment() {
 	vec2 uv = wp.xz * 0.22;
 	float m = texture(mask, wp.xz * 0.03).r;
 	// lush grass outside, red laterite earth on the trail with grass creeping in
-	float path = smoothstep(0.3, 0.7, pc.x + (m - 0.5) * 0.9 + (texture(mask, wp.xz * 0.21).r - 0.5) * 0.5);
+	float regrown = pc.y * (1.0 - smoothstep(0.1, 0.7, sick)); // a camp that is no more
+	float path = smoothstep(0.3, 0.7, pc.x * (1.0 - regrown * 0.8) - pc.z * 0.62 * (1.0 - pc.y) - smoothstep(0.42, 0.72, texture(mask, wp.zx * 0.052 + 0.3).r) * 0.75 * (1.0 - 0.85 * pc.x * pc.x) * (1.0 - pc.y) + (m - 0.5) * 0.9 + (texture(mask, wp.xz * 0.21).r - 0.5) * 0.5);
 	// fine speckle turns to static at this height, so the photos only shade a painted colour
 	float g_lum = dot(texture(ga, uv, 1.2).rgb, vec3(0.33));
 	vec3 green = mix(low_a, low_b, smoothstep(0.3, 0.7, m)) * mix(0.5, 1.0, smoothstep(0.03, 0.3, g_lum));
@@ -394,7 +410,8 @@ void fragment() {
 	vec3 a = mix(green, earth, path);
 	vec3 n = mix(texture(gn, uv).rgb, texture(pn, uv * 0.8).rgb, path);
 	// scorched earth only in the rakshasa clearings
-	float burn = smoothstep(0.2, 0.7, pc.y + (m - 0.5) * 0.6);
+	float burn = smoothstep(0.2, 0.7, pc.y * smoothstep(0.0, 0.6, sick) + (m - 0.5) * 0.6);
+	a = drained(a, sick * mix(0.65, 0.4, path), vec3(0.98, 0.90, 0.74));
 	a = mix(a, texture(ba, uv * 0.7).rgb * 0.8, burn);
 	n = mix(n, texture(bn, uv * 0.7).rgb, burn);
 	// rock wherever it is steep, painted on from the side the face looks to
@@ -409,6 +426,7 @@ void fragment() {
 	a = mix(a, rock, slope);
 	n = mix(n, rockn, slope);
 	ALBEDO = a;
+	EMISSION = vec3(0.22, 0.34, 0.05) * wave(wp.xz) * 0.5;
 	NORMAL_MAP = n;
 	ROUGHNESS = 0.92;
 }
@@ -537,6 +555,9 @@ func _dress() -> void:
 		_grow_over(q[0], Vector3(q[1], 0, q[2]), Vector3(q[3], 0, q[4]))
 	for m in missions:
 		m.plant_boughs()
+	pond = SlicePond.new()
+	add_child(pond)
+	pond.build(self)
 	_mm_build()
 	randomize()
 
@@ -751,6 +772,8 @@ func _room_for_tree(x: float, z: float, gap := 4.5) -> bool:
 ## A living tree he can climb: the model, and its wood in the solid world.
 func _grow(kind: String, pos: Vector3, tall: float, yaw: float, room := 4.5) -> void:
 	_tree_spots.append(Vector3(pos.x, pos.z, room))
+	if world.pond_at(pos.x, pos.z) > -1.2:
+		return
 	_mm_load(kind)
 	var e: Dictionary = _mm[kind][0]
 	var sc: float = tall / e.h
@@ -812,6 +835,8 @@ func _mm_add(name: String, pos: Vector3, height: float, yaw: float, raw := false
 	var e: Dictionary = vs[randi() % vs.size()]
 	var sc: float = height if raw else height / e.h
 	var xf := Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * sc), pos)
+	if name != "k_lotus" and world.pond_at(pos.x, pos.z) > -0.5:
+		return # drawn from the same luck, so that no other tree moves
 	e.list.append(xf)
 	if name in HIDING and height > 1.25:
 		world.add_cover(pos.x, pos.z, height * 0.42)
@@ -858,6 +883,7 @@ func _rel_xform(root: Node3D, n: Node3D) -> Transform3D:
 ## Solid things to step on or walk round, measured from the model.
 const LUMPS := ["rock_moss_set_01", "root_cluster_01", "tree_stump_01", "dead_tree_trunk"]
 
+const LITTLE := ["flower_gazania", "shrub_sorrel_01"] ## flowers that keep the colours of their photographs
 const TALL := ["pachira_aquatica_01", "shrub_04", "calathea_orbifolia_01", "k_monstera1", "k_monstera2", "k_monstera3", "k_banana", "k_banana2"]
 const HIDING := ["k_monstera1", "k_monstera2", "k_monstera3", "k_banana", "k_banana2", "shrub_04", "pachira_aquatica_01"] ## big enough to crouch under
 var _clear := {}
@@ -881,9 +907,10 @@ func _see_through(mesh: Mesh, name: String) -> Mesh:
 		var leafy := m.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED
 		var ours := name.begins_with("k_")
 		# the scans were shot in a dry season: leaves get their monsoon green back
-		sm.set_shader_parameter("tint", m.albedo_color * (Color.WHITE if name in CAST and not leafy else TINTS.get(name, Color(0.6, 0.76, 0.5) if leafy else Color.WHITE) if ours else Color(0.66, 0.9, 0.42) if leafy else Color.WHITE))
+		sm.set_shader_parameter("tint", m.albedo_color * (Color.WHITE if name in CAST and not leafy else TINTS.get(name, Color(0.6, 0.76, 0.5) if leafy else Color.WHITE) if ours else Color.WHITE if name in LITTLE else Color(0.66, 0.9, 0.42) if leafy else Color.WHITE))
 		sm.set_shader_parameter("cut", maxf(m.alpha_scissor_threshold, 0.3) if leafy else 0.0)
 		sm.set_shader_parameter("folds", (2.0 if m.resource_name.ends_with("cast_branches") else 1.0) if tall and _folds(m) else 0.0)
+		sm.set_shader_parameter("keeps", 0.65 if name == "k_ixora" else 0.0) # its red still says "hide here"
 		out.surface_set_material(i, sm)
 	_clear[mesh] = out
 	return out
@@ -992,7 +1019,7 @@ func _mm_build() -> void:
 				for part in e.parts:
 					var mm := MultiMesh.new()
 					mm.transform_format = MultiMesh.TRANSFORM_3D
-					mm.mesh = _see_through(part[0], name) if tree or name in TALL or name.begins_with("k_") else part[0]
+					mm.mesh = _see_through(part[0], name) if tree or name in TALL or name.begins_with("k_") or name in LITTLE else part[0]
 					mm.instance_count = list.size()
 					for i in list.size():
 						mm.set_instance_transform(i, list[i] * part[1])
@@ -1030,6 +1057,8 @@ func _dead_tree(pos: Vector3, s: float, seed_v: int, burning: bool) -> void:
 		var f2 := SliceFx.fire(0.6, false)
 		f2.position = pos + Vector3(0.4, 4.2 * s, 0.3)
 		add_child(f2)
+		f.add_to_group("camp_fire")
+		f2.add_to_group("camp_fire")
 		audio.attach_loop(f, "fire", -4.0)
 
 
@@ -1338,25 +1367,59 @@ const WILDLIFE := [
 	["dhole", Vector2(3.6, 7.5), 0.0],
 	["dhole", Vector2(2.6, 10.5), 0.0],
 	["dhole", Vector2(11.5, 53.5), 0.0],
-	["dhole", Vector2(7.6, 60.0), 0.0],
+	["dhole", Vector2(12.0, 56.5), 0.0],
 	["kite", Vector2(0.5, 8.5), -1.0],
 	["kite", Vector2(8.0, 50.0), 3.35],
 	["kite", Vector2(-24.0, 59.0), -1.0],
 	["peacock", Vector2(-4.6, 9.5), 0.0], ["peacock", Vector2(15.0, 33.0), 0.0],
 	["macaque", Vector2(-7.0, 1.5), 0.0], ["macaque", Vector2(-8.5, 3.0), 0.0], ["macaque", Vector2(14.5, 47.0), 0.0],
-	["chital", Vector2(-13.0, 45.0), 0.0], ["chital", Vector2(-15.0, 47.5), 0.0], ["chital", Vector2(-10.5, 48.0), 0.0],
-	["blackbuck", Vector2(16.0, 41.5), 0.0], ["blackbuck", Vector2(-14.0, 97.0), 0.0], ["chital", Vector2(14.0, 88.0), 0.0],
-	["elephant", Vector2(-17.0, 51.0), 0.0], ["elephant", Vector2(31.0, 55.0), 0.0],
-	["myna", Vector2(-6.0, 6.0), -1.0], ["myna", Vector2(-5.0, 7.0), -1.0], ["myna", Vector2(3.0, 47.0), -1.0], ["myna", Vector2(10.0, 88.0), -1.0],
+	["chital", Vector2(-13.0, 45.0), 0.0], ["chital", Vector2(-14.2, 49.5), 0.0], ["chital", Vector2(-8.5, 45.6), 0.0],
+	["blackbuck", Vector2(16.0, 41.5), 0.0], ["blackbuck", Vector2(24.0, 91.0), 0.0], ["chital", Vector2(14.0, 88.0), 0.0],
+	["elephant", Vector2(-10.0, 43.0), 0.0], ["elephant", Vector2(31.0, 55.0), 0.0],
+	["macaque", Vector2(-6.0, 9.5), 1.0], ["macaque", Vector2(-1.0, 47.5), 1.0], ["macaque", Vector2(13.0, 52.0), 1.0], ["macaque", Vector2(17.0, 50.0), 1.0],
+	["macaque", Vector2(20.0, 25.0), 1.0], ["macaque", Vector2(24.0, 29.0), 1.0], ["macaque", Vector2(-18.0, 41.0), 1.0], ["macaque", Vector2(-22.0, 34.0), 1.0],
+	["myna", Vector2(-2.4, 7.4), 0.0], ["myna", Vector2(-2.2, 7.6), 0.0], ["myna", Vector2(-2.8, 7.0), 0.0], ["myna", Vector2(-2.0, 6.8), 0.0], ["myna", Vector2(-2.6, 8.0), 0.0],
+	["myna", Vector2(4.5, 47.0), 0.0], ["myna", Vector2(4.7, 47.4), 0.0], ["myna", Vector2(4.1, 47.6), 0.0], ["myna", Vector2(5.0, 46.6), 0.0],
+	["myna", Vector2(-6.0, 6.0), -1.0], ["myna", Vector2(-5.0, 7.0), -1.0], ["myna", Vector2(3.0, 47.0), -1.0], ["myna", Vector2(24.0, 90.0), -1.0],
 ]
 
 
+## Where each elephant feeds, in turn.
+const ROUNDS := [[Vector2(-10, 43), Vector2(-2, 43), Vector2(-0.5, 56)], [Vector2(31, 55), Vector2(29, 44), Vector2(33, 66)]]
+
+
 func _build_wildlife() -> void:
+	var tusk := 0
+	SliceWildlife._taken.clear()
 	for w in WILDLIFE:
 		var a := SliceWildlife.new()
 		add_child(a)
 		a.setup(self, w[0], w[1], w[2])
+		if w[0] == "elephant":
+			a.round_trip = ROUNDS[tusk]
+			tusk += 1
 		wildlife.append(a)
+
+
+## Who comes home when a camp is beaten: kind, home (x, z), perch.
+const HOMECOMING := {
+	"a1": [["chital", Vector2(-4, 26), 0.0], ["chital", Vector2(-6, 28.5), 0.0], ["chital", Vector2(2.5, 31), 0.0], ["peacock", Vector2(5.0, 24.5), 0.0], ["myna", Vector2(1, 28), -1.0], ["myna", Vector2(-2, 30), -1.0], ["kite", Vector2(0, 28), -1.0]],
+	"a2": [["blackbuck", Vector2(5, 72), 0.0], ["blackbuck", Vector2(-1, 77), 0.0], ["chital", Vector2(7, 78), 0.0], ["macaque", Vector2(-3, 71), 0.0], ["myna", Vector2(2, 74), -1.0], ["myna", Vector2(4, 76), -1.0], ["kite", Vector2(2, 74), -1.0]],
+	"watchers": [["chital", Vector2(-26, 77), 0.0], ["blackbuck", Vector2(-32, 78), 0.0], ["macaque", Vector2(-29, 73), 0.0], ["myna", Vector2(-31, 76), -1.0], ["myna", Vector2(-29, 78), -1.0]],
+	"boss": [["chital", Vector2(-2, 104), 0.0], ["chital", Vector2(-8, 110), 0.0], ["peacock", Vector2(2, 111), 0.0], ["myna", Vector2(-4, 108), -1.0], ["myna", Vector2(-2, 106), -1.0], ["kite", Vector2(-4, 108), -1.0]],
+}
+
+
+func life_returns(id: String) -> void:
+	var wait := 2.5
+	for w in HOMECOMING.get(id, []):
+		wait += 0.9
+		get_tree().create_timer(wait).timeout.connect(func():
+			var a := SliceWildlife.new()
+			add_child(a)
+			a.setup(self, w[0], w[1], w[2])
+			a.come_home()
+			wildlife.append(a))
 
 
 # ------------------------------------------------------------------ flow
@@ -1453,7 +1516,9 @@ func _process(dt: float) -> void:
 	_tick_stage(dt)
 	progress.tick(dt)
 	view.tick(dt)
+	mood.tick(dt)
 	_tick_camera(dt)
+	_tick_boss(dt)
 	if _respawn_t >= 0.0:
 		_respawn_t -= dt / maxf(Engine.time_scale, 0.01)
 		if _respawn_t < 0.0:
@@ -1537,7 +1602,7 @@ func _clear_view(bough: Vector3) -> Vector3:
 
 
 func _tick_camera(dt: float) -> void:
-	var focus := hero.global_position
+	var focus := hero.global_position + arena.lean() # a boss is kept in the picture
 	# rises quickly when a cliff comes between them, settles back slowly
 	var want := _clear_pitch(_cam_focus)
 	# and starts rising before he is behind it
@@ -1557,9 +1622,9 @@ func _tick_camera(dt: float) -> void:
 	var off: bool = hero.mover.on_climb() or high > 2.5
 	if _clock < _close_until:
 		# leans in for a finisher or a silent kill
-		cam_dist = lerpf(cam_dist, 7.2, clampf(dt / maxf(Engine.time_scale, 0.1) * 6.0, 0, 1))
+		cam_dist = lerpf(cam_dist, 10.5 if stage in ["boss", "won"] else 7.2, clampf(dt / maxf(Engine.time_scale, 0.1) * 6.0, 0, 1))
 	else:
-		cam_dist = lerpf(cam_dist, CAM_DIST + (3.0 if off and hero.mover.state != "hang" else (2.5 if hero.crouching else 0.0)), clampf(dt * (1.6 if cam_dist > CAM_DIST - 0.5 else 4.0), 0, 1))
+		cam_dist = lerpf(cam_dist, CAM_DIST + arena.back() + (3.0 if off and hero.mover.state != "hang" else (2.5 if hero.crouching else 0.0)), clampf(dt * (1.6 if cam_dist > CAM_DIST - 0.5 else 4.0), 0, 1))
 	var follow := Vector3(6, 6.0 + absf(hero.mover.vel.y) * 0.4, 6) * dt
 	_cam_focus = Vector3(lerpf(_cam_focus.x, focus.x, minf(follow.x, 1)), lerpf(_cam_focus.y, focus.y, minf(follow.y, 1)), lerpf(_cam_focus.z, focus.z, minf(follow.z, 1)))
 	_cam_pos = _cam_target(_cam_focus)
@@ -1579,7 +1644,7 @@ func _tick_camera(dt: float) -> void:
 	var aloft: bool = hero.mover.floor_kind in ["limb", "perch"] and hero.mover.grounded()
 	_room = lerpf(_room, 2.0 if ducks else (1.45 if aloft else (1.7 if hero.crouching else 1.0)), clampf(dt * 5.0, 0, 1))
 	RenderingServer.global_shader_parameter_set("hero_room", _room)
-	var chest: Vector3 = focus + Vector3(0, 0.8 if hero.mover.floor_kind == "perch" and hero.mover.grounded() else 1.1, 0)
+	var chest: Vector3 = Vector3(hero.global_position.x, focus.y, hero.global_position.z) + Vector3(0, 0.8 if hero.mover.floor_kind == "perch" and hero.mover.grounded() else 1.1, 0)
 	if low > 0.0: # and behind him too, so that no sprig hangs between him and the guard
 		chest += (chest - _cam_pos).normalized() * 1.1 * low
 	RenderingServer.global_shader_parameter_set("hero_chest", chest)
@@ -1647,6 +1712,8 @@ func _tick_stage(dt: float) -> void:
 		"boss":
 			if boss and is_instance_valid(boss) and not boss.dead:
 				hud.objective("Bring down Vikata")
+				if boss.state == "stunned":
+					hud.prompt("[s_interact]  Finish him")
 				hud.boss_bar(boss.title, boss.hp / boss.max_hp, boss.enraged)
 
 
@@ -1659,8 +1726,8 @@ func reinforce(wake_now := true) -> void:
 			d.stand_guard()
 
 
-func _spawn(kind: String, p: Vector3, g: String, wake_now := true) -> SliceDemon:
-	var d := SliceDemon.new()
+func _spawn(kind: String, p: Vector3, g: String, wake_now := true, who: SliceDemon = null) -> SliceDemon:
+	var d := who if who else SliceDemon.new()
 	add_child(d)
 	d.position = world.collide(Vector3(p.x, height_at(p.x, p.z), p.z), 0.6).p
 	if g == "boss":
@@ -1692,80 +1759,48 @@ func light_shrine() -> void:
 
 
 ## Vikata breathes a wall of smoke round the fight: the one place Angada
-## cannot simply leave. It goes when either of them falls.
-func _raise_ring() -> void:
-	world.ring_c = Vector2(BOSS_C.x, BOSS_C.z)
-	world.ring_r = RING_R
-	var sh := Shader.new()
-	sh.code = """
-shader_type spatial;
-render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
-uniform sampler2D smoke : repeat_enable;
-uniform float fade = 0.0;
-void fragment() {
-	vec2 uv = UV * vec2(6.0, 1.0);
-	float a = texture(smoke, uv * vec2(1.0, 0.6) + vec2(TIME * 0.05, TIME * 0.16)).r;
-	float b = texture(smoke, uv * vec2(1.7, 0.9) + vec2(-TIME * 0.07, TIME * 0.24)).r;
-	float body = smoothstep(0.3, 0.62, a * 0.55 + b * 0.55);
-	float h = clamp(UV.y * 2.0, 0.0, 1.0); // a cylinder's side uses half the UV height
-	float low = smoothstep(0.0, 0.7, h);
-	float hot = smoothstep(0.5, 0.75, b) * smoothstep(0.45, 1.0, h) + smoothstep(0.93, 1.0, h) * 0.8;
-	ALBEDO = mix(vec3(0.022, 0.018, 0.024), vec3(1.5, 0.36, 0.05), clamp(hot, 0.0, 1.0));
-	ALPHA = clamp(mix(body, 1.0, low * 0.45) * low * 1.3, 0.0, 0.95) * fade;
-}
-"""
-	var m := ShaderMaterial.new()
-	m.shader = sh
-	var t := NoiseTexture2D.new()
-	t.noise = FastNoiseLite.new()
-	t.noise.frequency = 0.012
-	t.noise.fractal_octaves = 5
-	t.seamless = true
-	m.set_shader_parameter("smoke", t)
-	var wall := MeshInstance3D.new()
-	var c := CylinderMesh.new()
-	c.top_radius = RING_R + 1.0
-	c.bottom_radius = RING_R + 0.2
-	c.height = 5.0
-	c.cap_top = false
-	c.cap_bottom = false
-	c.radial_segments = 64
-	wall.mesh = c
-	wall.material_override = m
-	wall.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	ring = Node3D.new()
-	ring.position = BOSS_C + Vector3(0, height_at(BOSS_C.x, BOSS_C.z) + 2.0, 0)
-	ring.add_child(wall)
-	ring.set_meta("mat", m)
-	add_child(ring)
-	create_tween().tween_method(func(v): m.set_shader_parameter("fade", v), 0.0, 1.0, 0.8)
-
-
-func _drop_ring() -> void:
-	world.ring_r = 0.0
-	if ring == null:
-		return
-	var r := ring
-	ring = null
-	var m: ShaderMaterial = r.get_meta("mat")
-	var tw := create_tween()
-	tw.tween_method(func(v): m.set_shader_parameter("fade", v), 1.0, 0.0, 1.0)
-	tw.tween_callback(r.queue_free)
-
-
+## cannot simply leave. It goes when either of them falls (slice/boss/arena.gd).
 func _start_boss() -> void:
+	if stage == "boss" and is_instance_valid(boss):
+		return
 	stage = "boss"
 	boss_started = true
 	checkpoint = progress.lamp("smoke").at
-	_raise_ring()
-	hud.toast("A ring of smoke closes round you")
-	boss = _spawn("brute", BOSS_C + Vector3(0, 0, 4), "boss", false)
+	var v := SliceVikata.new()
+	boss = _spawn("brute", BOSS_C + Vector3(0, 0, 4), "boss", false, v)
+	v.prepare(SliceBoss.read("vikata"), arena, arena.reached)
 	boss.died.connect(func(_b): _on_boss_dead())
-	get_tree().create_timer(0.6).timeout.connect(func():
-		if is_instance_valid(boss):
-			boss.wake()
-			kick(0.6))
-	hud.story("", "VIKATA", "The Smoke Captain. Ravana's butcher of the southern woods.")
+	var first: bool = not arena.told.has("intro") and arena.reached == 0
+	arena.told["intro"] = true
+	arena.raise(boss, first)
+	hud.boss_marks = v.marks_on_bar()
+	if first:
+		hero.input_enabled = false
+		hero._end_attack()
+		hud.story("", "VIKATA", v.plan.intro, 2.4, true)
+	else:
+		hud.toast("The smoke closes round you again")
+	boss.wake()
+	boss.visible = not first
+	kick(0.4)
+
+
+## A new stage of the fight has begun: after a fall he starts from here.
+func on_boss_stage(n: int) -> void:
+	arena.reached = n
+	arena.falls = 0
+
+
+func _tick_boss(dt: float) -> void:
+	arena.tick(dt)
+	if arena.intro_t >= 0.0:
+		for a in ["s_attack", "s_jump", "s_interact", "s_dodge"]:
+			if Input.is_action_just_pressed(a):
+				arena.skip_intro()
+		arena.film(cam, dt / maxf(Engine.time_scale, 0.01))
+		if not arena.intro_on():
+			arena.intro_t = -1.0
+			hero.input_enabled = true
 
 
 func boss_summon(b: SliceDemon) -> void:
@@ -1779,7 +1814,7 @@ func boss_summon(b: SliceDemon) -> void:
 func _on_boss_dead() -> void:
 	progress.won()
 	stage = "won"
-	_drop_ring()
+	arena.drop()
 	hud.objective("")
 	hud.boss_bar("", -1.0, false)
 	for d in demons:
@@ -1793,6 +1828,8 @@ func _on_boss_dead() -> void:
 
 
 func _on_hero_died(_h) -> void:
+	if stage == "boss":
+		arena.falls += 1
 	hud.death()
 	audio.play("roar", -10.0, 0.0)
 	_respawn_t = 3.5
@@ -1815,7 +1852,7 @@ func _respawn() -> void:
 	hud.revive()
 	if stage == "boss" and boss and is_instance_valid(boss) and not boss.dead:
 		# Vikata settles again until Angada comes back for him
-		_drop_ring()
+		arena.drop()
 		stage = "roam"
 		boss_started = false
 		hud.boss_bar("", -1.0, false)
@@ -1875,6 +1912,8 @@ func hero_strike(h: SliceHero, c: Dictionary) -> void:
 ## One enemy takes one blow or shot.
 func _hurt(d: SliceDemon, c: Dictionary, share: float, from: Vector3, at: Vector3) -> void:
 	var h := hero
+	if d.state == "turn": # a boss between two stages
+		return
 	var crit: bool = randf() < 0.15 or c.get("sure", false)
 	var raw: float = c.dmg * share * randf_range(0.9, 1.1) * (1.9 if crit else 1.0)
 	var before: float = d.hp
@@ -1940,7 +1979,8 @@ func finish_blow(h: SliceHero, d: SliceDemon, last: bool) -> void:
 		d.hp = 0.0
 		d.die(push, "hurl")
 		slow_motion(0.55, 0.3)
-		damage_number(at + Vector3(0, 0.8, 0), d.max_hp, true)
+		if d != boss: # his end needs no number
+			damage_number(at + Vector3(0, 0.8, 0), d.max_hp, true)
 	else:
 		d.facing = atan2(-push.x, -push.z)
 		d.play_action("Hit_Chest", 1.0, 0.04)

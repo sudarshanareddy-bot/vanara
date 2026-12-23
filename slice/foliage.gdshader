@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled;
+#include "res://slice/mood.gdshaderinc"
 // Trees and tall plants. Wood is always solid, and so are the leaves round
 // Angada; leaves between him and the camera fold aside, whole. Where wood hides him, his
 // outline shows through it (angada_outline.gdshader).
@@ -8,10 +9,13 @@ uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap_anisotropic, re
 uniform sampler2D orm_tex : hint_default_white, filter_linear_mipmap, repeat_enable;
 uniform vec4 tint : source_color = vec4(1.0);
 uniform float cut = 0.0; // alpha cut-off; 0 for solid wood
+uniform float keeps = 0.0; // how much of its colour it keeps when the land sickens
 uniform float folds = 0.0; // leaves and twigs: CUSTOM0 = middle of the leaf, a random number; 2: branches
 global uniform vec3 hero_chest;
 global uniform float hero_room; // how wide they fold open
 varying vec3 wp;
+varying float sick;
+varying float glad;
 
 void vertex() {
 	if (folds > 0.5) {
@@ -30,6 +34,8 @@ void vertex() {
 		VERTEX = mix(VERTEX, CUSTOM0.xyz, over);
 	}
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	sick = blight(wp.xz) * (1.0 - keeps);
+	glad = wave(wp.xz);
 }
 
 void fragment() {
@@ -38,10 +44,14 @@ void fragment() {
 	// a branch pressed against the lens
 	float grain = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));
 	if (1.0 - smoothstep(0.7, 1.8, length(wp - CAMERA_POSITION_WORLD)) > grain) discard;
-	ALBEDO = t.rgb * tint.rgb;
+	vec3 c = t.rgb * tint.rgb;
+	ALBEDO = cut > 0.0 ? drained(c, sick * 0.62, vec3(1.0, 0.88, 0.62)) * mix(1.0, 0.85, sick) : drained(c, sick * 0.4, vec3(1.0, 0.97, 0.94));
 	NORMAL_MAP = texture(normal_tex, UV).rgb;
 	ROUGHNESS = max(texture(orm_tex, UV).g, cut > 0.0 ? 0.62 : 0.0); // damp leaves, not glass
 	SPECULAR = cut > 0.0 ? 0.3 : 0.5;
 	METALLIC = 0.0;
-	if (cut > 0.0) BACKLIGHT = t.rgb * 0.35;
+	if (cut > 0.0) {
+		BACKLIGHT = drained(t.rgb, sick * 0.8, vec3(0.9, 0.85, 0.75)) * mix(0.35, 0.2, sick);
+		EMISSION = c * vec3(0.9, 1.1, 0.4) * glad * 0.8;
+	}
 }

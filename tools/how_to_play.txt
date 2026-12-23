@@ -43,7 +43,12 @@ THINGS TO TRY
   * The sling hits from a distance and from the trees.
   * Stand by a young palm and press E. Then swing it. It breaks after 7 blows.
   * When an enemy sways, dazed, press E beside him.
-  * NEW, THE EIGHT WATCHERS: just before the second camp a small saffron
+  * NEW, VIKATA: Chapters, Vikata takes you straight to him. His blows are drawn
+    on the ground before they land. While he is smoke your blows do little:
+    wait for his axe to stick in the ground, let him charge into a stone, or
+    blow the smoke off him with a Bhakti Wave. When he floods the ring, climb a
+    stone and drop on him. Fall, and you start again at the stage you reached.
+  * THE EIGHT WATCHERS: just before the second camp a small saffron
     mark points off the path, to the lower right of the screen. Follow it.
     Eight rakshasas hold three vanara
     scouts. Crouch. The light on the ground shows what each guard sees: the
@@ -54,9 +59,23 @@ THINGS TO TRY
     so that nobody can raise the alarm.
   * Seen? Run, break their line of sight, crouch in leaves away from the place
     where they lost you (the red ring). They search, then give up.
-  * Two guards of the first camp and one of the second walk under a branch.
+  * Rushing in is the hard way. Whoever sees you calls the whole camp a breath
+    later, unless you strike him or slip out of his sight. The longer you stand
+    and fight, the fiercer they get, and the war drum brings more. Run, and
+    they cool down. The one with the big club cannot be taken by surprise: go
+    round him.
+  * Two guards of the first camp, one of the second and two of the Eight
+    Watchers walk under a branch.
     Climb that tree unseen, stand on the branch, press C to hang, wait until
     he is below you and press E. Nobody else wakes.
+
+  * NEW, THE LIVING LAND: the jungle fades and mist creeps in where rakshasas
+    are, and pales round those who hunt you. Beat every one of them in a camp
+    and stay a moment: grass and flowers run back over the burnt ground, the
+    fires die and animals come home.
+  * NEW: wade into the lotus pond, to the lower right of the big shrine lamp.
+    Climb on the elephant's back; it waits for you. Look for monkeys on the
+    boughs and on the temple roofs.
 
 GRAPHICS: Settings, Graphics (Low / Medium / High). Turn on "Frames per second" to see
 the frame rate. If it runs slowly, choose Low.

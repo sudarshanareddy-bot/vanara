@@ -165,7 +165,7 @@ func _ring() -> void:
 	# at the edge of Vikata's smoke, seen from inside and against the far wall
 	await _at(Vector3(-4, 0, 99))
 	await _wait(1.2)
-	print("ring ", lv.ring, " fade ", lv.ring.get_meta("mat").get_shader_parameter("fade") if lv.ring else null, " hero ", h.position, " ring y ", lv.ring.global_position if lv.ring else null)
+	print("ring ", lv.arena.up(), " hero ", h.position)
 	await _at(Vector3(-13.5, 0, 99))
 	await _wait(0.6)
 	await _at(Vector3(4, 0, 118))
