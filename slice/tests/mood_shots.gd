@@ -3,7 +3,7 @@ extends Node
 ##   godot --rendering-driver vulkan --fixed-fps 24 -- --slice-mood scene=near|heal|hunt|life [size=] [every=12]
 ## near: walks from the start into the first camp. heal: the camp falls and
 ## life returns. hunt: they chase him through the meadow. life: stands in a
-## calm place (at=x,z) and lets the animals be.
+## calm place or several (at=x,z_x,z) and lets the animals be.
 
 var lv: SliceLevel
 var _n := 0
@@ -14,6 +14,7 @@ var _every := 12
 func _ready() -> void:
 	var size := Vector2i(960, 540)
 	var at := Vector2(-6, 46)
+	var spots: Array[Vector2] = []
 	var secs := 10.0
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("scene="):
@@ -25,7 +26,9 @@ func _ready() -> void:
 		if a.begins_with("size="):
 			size = Vector2i(int(a.substr(5).split("x")[0]), int(a.substr(5).split("x")[1]))
 		if a.begins_with("at="):
-			at = Vector2(float(a.substr(3).split(",")[0]), float(a.substr(3).split(",")[1]))
+			for q in a.substr(3).split("_"):
+				spots.append(Vector2(float(q.split(",")[0]), float(q.split(",")[1])))
+			at = spots[0]
 	DirAccess.make_dir_recursive_absolute("res://shots/mood")
 	get_window().size = size
 	var main := get_parent()
@@ -62,8 +65,13 @@ func _ready() -> void:
 					d.die(Vector3.FORWARD)
 			await _run(secs * 0.8)
 		"life":
-			_stand(at)
-			await _run(secs)
+			for d in lv.demons:
+				d.queue_free()
+			lv.demons.clear()
+			lv.camps_broken = lv.CAMPS.keys()
+			for q in spots:
+				_stand(q)
+				await _run(secs)
 	get_tree().quit()
 
 
@@ -75,6 +83,8 @@ func _stand(p: Vector2) -> void:
 
 func _run(secs: float) -> void:
 	for i in int(secs * 24.0):
+		# drawing is slow without a graphics card: only one frame in six is drawn
+		RenderingServer.render_loop_enabled = _n % _every >= _every - 2 or _n % 6 == 0
 		await get_tree().process_frame
 		_n += 1
 		if _n % _every == 0:

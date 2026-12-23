@@ -46,6 +46,7 @@ const MISSIONS := ["eight_watchers"]
 
 var missions: Array[SliceMission] = []
 var view: SliceStealthView
+var pond: SlicePond
 var mood: SliceMood ## the land under the rakshasas' shadow, and free of it
 var trail := {} ## group -> [where they last saw him, when]
 var scouts_freed := false
@@ -119,6 +120,9 @@ func _ready() -> void:
 	meadow = SliceMeadow.new()
 	add_child(meadow)
 	meadow.build(self, ground_mask)
+	var flutter := SliceFlutter.new()
+	add_child(flutter)
+	flutter.build(self, meadow.beds)
 	_build_story_props()
 	_build_shrine()
 	_plant_palms()
@@ -391,7 +395,7 @@ void fragment() {
 	vec3 n = mix(texture(gn, uv).rgb, texture(pn, uv * 0.8).rgb, path);
 	// scorched earth only in the rakshasa clearings
 	float burn = smoothstep(0.2, 0.7, pc.y * smoothstep(0.0, 0.6, sick) + (m - 0.5) * 0.6);
-	a = drained(a, sick * mix(0.8, 0.45, path), vec3(0.98, 0.95, 0.88));
+	a = drained(a, sick * mix(0.65, 0.4, path), vec3(0.98, 0.90, 0.74));
 	a = mix(a, texture(ba, uv * 0.7).rgb * 0.8, burn);
 	n = mix(n, texture(bn, uv * 0.7).rgb, burn);
 	// rock wherever it is steep, painted on from the side the face looks to
@@ -535,6 +539,9 @@ func _dress() -> void:
 		_grow_over(q[0], Vector3(q[1], 0, q[2]), Vector3(q[3], 0, q[4]))
 	for m in missions:
 		m.plant_boughs()
+	pond = SlicePond.new()
+	add_child(pond)
+	pond.build(self)
 	_mm_build()
 	randomize()
 
@@ -749,6 +756,8 @@ func _room_for_tree(x: float, z: float, gap := 4.5) -> bool:
 ## A living tree he can climb: the model, and its wood in the solid world.
 func _grow(kind: String, pos: Vector3, tall: float, yaw: float, room := 4.5) -> void:
 	_tree_spots.append(Vector3(pos.x, pos.z, room))
+	if world.pond_at(pos.x, pos.z) > -1.2:
+		return
 	_mm_load(kind)
 	var e: Dictionary = _mm[kind][0]
 	var sc: float = tall / e.h
@@ -810,6 +819,8 @@ func _mm_add(name: String, pos: Vector3, height: float, yaw: float, raw := false
 	var e: Dictionary = vs[randi() % vs.size()]
 	var sc: float = height if raw else height / e.h
 	var xf := Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * sc), pos)
+	if name != "k_lotus" and world.pond_at(pos.x, pos.z) > -0.5:
+		return # drawn from the same luck, so that no other tree moves
 	e.list.append(xf)
 	if name in HIDING and height > 1.25:
 		world.add_cover(pos.x, pos.z, height * 0.42)
@@ -1346,7 +1357,7 @@ const WILDLIFE := [
 	["kite", Vector2(-24.0, 59.0), -1.0],
 	["peacock", Vector2(-4.6, 9.5), 0.0], ["peacock", Vector2(15.0, 33.0), 0.0],
 	["macaque", Vector2(-7.0, 1.5), 0.0], ["macaque", Vector2(-8.5, 3.0), 0.0], ["macaque", Vector2(14.5, 47.0), 0.0],
-	["chital", Vector2(-13.0, 45.0), 0.0], ["chital", Vector2(-15.0, 47.5), 0.0], ["chital", Vector2(-10.5, 48.0), 0.0],
+	["chital", Vector2(-13.0, 45.0), 0.0], ["chital", Vector2(-14.2, 49.5), 0.0], ["chital", Vector2(-8.5, 45.6), 0.0],
 	["blackbuck", Vector2(16.0, 41.5), 0.0], ["blackbuck", Vector2(-14.0, 97.0), 0.0], ["chital", Vector2(14.0, 88.0), 0.0],
 	["elephant", Vector2(-10.0, 43.0), 0.0], ["elephant", Vector2(31.0, 55.0), 0.0],
 	["macaque", Vector2(-6.0, 9.5), 1.0], ["macaque", Vector2(-3.0, 41.0), 1.0], ["macaque", Vector2(13.0, 52.0), 1.0], ["macaque", Vector2(17.0, 50.0), 1.0],

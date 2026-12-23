@@ -8,7 +8,7 @@ extends Node3D
 ## the shadow lies, and the light and the air round Angada.
 ## Figures, danger marks and the signs of the guards are never drained.
 
-const REACH := 1.75 ## how far past the burnt ground a camp's shadow lies
+const REACH := 1.45 ## how far past the burnt ground a camp's shadow lies
 const HEAL_SPEED := 4.2 ## metres a second the green runs
 const HUNT_REACH := 11.0 ## the shadow that goes with rakshasas on the hunt
 
@@ -17,8 +17,8 @@ const CALM := {
 	"mist": 0.006, "mist_col": Color(0.85, 0.9, 0.95), "colour": 1.14, "contrast": 1.06,
 }
 const DREAD := {
-	"sun": Color(0.90, 0.88, 0.90), "sun_power": 1.45, "sky": 0.95, "fog": Color(0.60, 0.60, 0.66), "fog_thick": 0.013,
-	"mist": 0.017, "mist_col": Color(0.74, 0.74, 0.80), "colour": 1.02, "contrast": 1.05,
+	"sun": Color(0.90, 0.88, 0.90), "sun_power": 1.45, "sky": 0.95, "fog": Color(0.60, 0.60, 0.66), "fog_thick": 0.0085,
+	"mist": 0.012, "mist_col": Color(0.74, 0.74, 0.80), "colour": 1.04, "contrast": 1.12,
 }
 
 var lv: SliceLevel
@@ -110,6 +110,10 @@ func _living(id: String) -> bool:
 func tick(dt: float) -> void:
 	for s in sites:
 		if not _living(s.id):
+			if not s.beaten and lv.elapsed < 1.0: # beaten in an earlier sitting: long since green
+				s.beaten = true
+				s.front = s.reach + 4.0
+				lv.life_returns(s.id)
 			if not s.beaten:
 				s.beaten = true
 				s.front = -3.0

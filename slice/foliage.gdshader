@@ -45,7 +45,7 @@ void fragment() {
 	float grain = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));
 	if (1.0 - smoothstep(0.7, 1.8, length(wp - CAMERA_POSITION_WORLD)) > grain) discard;
 	vec3 c = t.rgb * tint.rgb;
-	ALBEDO = cut > 0.0 ? drained(c, sick * 0.82, vec3(1.0, 0.93, 0.80)) : drained(c, sick * 0.4, vec3(1.0, 0.97, 0.94));
+	ALBEDO = cut > 0.0 ? drained(c, sick * 0.62, vec3(0.88, 0.80, 0.60)) * mix(1.0, 0.72, sick) : drained(c, sick * 0.4, vec3(1.0, 0.97, 0.94));
 	NORMAL_MAP = texture(normal_tex, UV).rgb;
 	ROUGHNESS = max(texture(orm_tex, UV).g, cut > 0.0 ? 0.62 : 0.0); // damp leaves, not glass
 	SPECULAR = cut > 0.0 ? 0.3 : 0.5;

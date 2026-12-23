@@ -12,8 +12,9 @@ const FAR := 40.0
 const THICK := [0.4, 0.7, 1.0] ## share of the clumps drawn: low, medium, high
 
 ## Kans white, gold, champa cream, violet of the vinca, pale rose.
-const HUES := [Color(0.88, 0.86, 0.78), Color(0.95, 0.62, 0.05), Color(0.50, 0.26, 0.72), Color(0.92, 0.80, 0.45), Color(0.86, 0.42, 0.62)]
+const HUES := [Color(0.62, 0.60, 0.52), Color(0.78, 0.42, 0.02), Color(0.30, 0.13, 0.52), Color(0.66, 0.50, 0.16), Color(0.60, 0.20, 0.38)]
 
+var beds := PackedVector3Array() ## where flowers stand thick: butterflies go there
 var _tiles: Array[MultiMeshInstance3D] = []
 
 
@@ -68,15 +69,21 @@ func build(lv: SliceLevel, mask: Texture2D) -> void:
 				var lush := clampf(tuft.get_noise_2d(here.x, here.y) * 1.3 + 0.55, 0.12, 1.0)
 				var edge := smoothstep(-0.9, 1.6, d) * (1.0 - smoothstep(0.1, 0.55, burn))
 				if scorched: # the green that comes back
-					edge = 0.55
+					edge = 0.8
+				var wet := w.pond_at(here.x, here.y)
+				if wet > 0.35:
+					continue
+				lush = maxf(lush, smoothstep(-1.6, 0.0, wet) * 1.35) # rushes along the water
 				var tall := lerpf(0.13, 0.27, edge) + lush * lush * 0.24 * edge
 				var f := drift.get_noise_2d(here.x, here.y) * 1.7 + (0.35 if scorched else 0.0)
 				var many := int(smoothstep(0.12, 0.65, f) * 3.4 * smoothstep(-0.4, 0.8, 1.0 if scorched else d) + rng.randf() * 0.9)
-				var hue: Color = HUES[int((sort.get_noise_2d(here.x, here.y) * 0.9 + 0.5 + rng.randf() * 0.12) * HUES.size()) % HUES.size()]
+				var hue: Color = HUES[int((sort.get_noise_2d(here.x, here.y) * 0.9 + 0.5 + rng.randf() * 0.3) * HUES.size()) % HUES.size()]
+				if many >= 3 and rng.randf() < 0.09 and w.pond_at(here.x, here.y) <= 0.0:
+					beds.append(Vector3(here.x, w.height(here.x, here.y), here.y))
 				for i in many:
 					var x := mx + rng.randf()
 					var z := mz + rng.randf()
-					var s := maxf(tall * 1.15, 0.24) * rng.randf_range(0.85, 1.35)
+					var s := maxf(tall * 1.15, 0.24) * rng.randf_range(0.75, 1.6)
 					heads.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(0.9 + s, s, 0.9 + s)), Vector3(x - o.x, w.height(x, z) - 0.015, z - o.z)))
 					hues.append(hue)
 				for i in int(PER_M * PER_M):
@@ -196,7 +203,7 @@ func _flower_mesh(mat: Material) -> ArrayMesh:
 		var face := (Vector3.UP * 1.6 + out * 0.5).normalized()
 		var u := face.cross(Vector3(0.3, 0, 1)).normalized()
 		var v := face.cross(u)
-		var wide := rng.randf_range(0.045, 0.065)
+		var wide := rng.randf_range(0.03, 0.05)
 		for i in 5:
 			var e := TAU * i / 5.0
 			var l := (u * cos(e) + v * sin(e))

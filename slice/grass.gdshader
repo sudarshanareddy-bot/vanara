@@ -53,7 +53,7 @@ void vertex() {
 
 void fragment() {
 	NORMAL = FRONT_FACING ? NORMAL : -NORMAL;
-	vec3 c = drained(tone, sick * 0.85, vec3(1.02, 0.95, 0.80));
+	vec3 c = drained(tone, sick * 0.68, vec3(1.0, 0.90, 0.66));
 	ALBEDO = petal > 0.5 ? c : c * mix(0.62, 1.5, up * up);
 	BACKLIGHT = c * 0.45 * up;
 	EMISSION = vec3(0.30, 0.42, 0.06) * glad * up * 0.6;

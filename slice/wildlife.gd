@@ -368,7 +368,11 @@ func come_home() -> void:
 	if kind in ["kite", "myna"]:
 		position.y += 16.0
 		return
-	if kind in ["peacock", "elephant"]:
+	if kind == "peacock":
+		position.y += 9.0
+		model.scale.x = 0.25 * KINDS.peacock.scale
+		return
+	if kind == "elephant":
 		return
 	var out: Vector3 = Vector3(home.x, 0, home.z) - level.hero.global_position
 	out.y = 0.0
@@ -422,6 +426,10 @@ func tick(dt: float) -> void:
 		"elephant":
 			_tick_elephant(dt)
 		"peacock":
+			if position.y > home.y + 0.01: # glides down, then opens its fan
+				position.y = maxf(home.y, position.y - dt * 4.0)
+			else:
+				model.scale.x = move_toward(model.scale.x, KINDS.peacock.scale, dt * 0.7)
 			if _hero_dist(position) < 9.0:
 				_turn(level.hero.global_position - position, dt, 0.8)
 			rotation.y = facing
@@ -571,7 +579,7 @@ func _tick_kite(dt: float) -> void:
 			_enter("gone", "flap", 0.2, 1.3)
 	match state:
 		"gone": # up and away till it is quiet
-			var off := position - level.mood.hunt_at()
+			var off: Vector3 = position - level.mood.hunt_at()
 			off.y = 0.0
 			_fly(position + off.normalized() * 6.0 + Vector3(0, 7.0 if position.y < home.y + 22.0 else 0.0, 0), dt, 1.9)
 			if off.length() > 40.0:
