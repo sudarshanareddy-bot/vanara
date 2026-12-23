@@ -77,6 +77,8 @@ func press_sound() -> void:
 
 
 func close() -> void:
+	if page == "satchel" and main.level.mode == "play":
+		main.hud.set_play_visible(true)
 	page = ""
 	_waits = null
 	if _root:
@@ -408,6 +410,7 @@ func satchel(back := Callable(), at := "") -> void:
 	if not back.is_valid():
 		back = main.toggle_pause
 	_open("satchel", back, 0.42)
+	main.hud.set_play_visible(false) # its strip of goods lies where the signs are
 	SliceCoach.learned["bag"] = true
 	main.save_settings()
 	_heading("Satchel", "", 34.0)
