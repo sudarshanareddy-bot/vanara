@@ -146,3 +146,10 @@ A plain list of everything not done yet in Vanara. Ticked items are done.
 - [ ] Illusion floors (the seventh trap of the design doc) and shaking a tree to drop things on heads.
 - [ ] No sounds of their own yet (sound is held off). Numbers are first guesses, judged by robots only.
 - Checks: `part=traps [only=lift,throws,body,pit,snare,log,darts,fire,rocks,own,saved,placed]`. Films: `--slice-traps scene=lift,throw,bodies,sign,pit,snare,netted,log,darts,fire,rocks,own,bait quick`.
+
+## v0.22.0 (23 Dec, companions)
+- [x] The ally kit (`slice/allies`): companions follow, leap after him, keep low, fight, take orders (G / hold D-pad right), go down and are helped up. Who there is: `KINDS` in `ally.gd`. Who comes along: "allies" in a level's file.
+- [x] Chapala (spear) and Laghu (sling) in The Burned Grove. Hanuman (gada) and Jambavan (claws, roar) have bodies and moves, for later levels and the level editor.
+- [ ] Companions do not climb trees to stay there; they wait below and leap when he moves on. They stay out of The Eight Watchers and of Vikata's smoke.
+- [ ] No sounds or voices of their own yet. Strength is a first guess.
+- Checks: `part=allies`. Films: `--slice-allies scene=stand,follow,fight,call,down who=chapala|laghu|hanuman|jambavan [near|quick]`.
