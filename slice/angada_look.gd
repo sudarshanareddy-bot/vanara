@@ -15,6 +15,9 @@ static var library: AnimationLibrary
 var speed := 0.0 ## 0..1 of run speed, set by the hero
 var turn := 0.0 ## turning speed, radians a second
 var clock := 0.0
+var world: SliceWorld ## the trees his hands and feet must rest on, not sink into
+var _off := Vector3.ZERO
+var gripping := false ## climbing: hands and feet reach for the bark
 var _front := 0.0
 var _front_v := 0.0
 var _back := 0.0
@@ -69,6 +72,9 @@ static func dress(model: Node3D) -> void:
 		skin.set_shader_parameter("normal_tex", src.normal_texture)
 		skin.set_shader_parameter("uv_per_metre", 0.387)
 		skin.set_shader_parameter("ao_tex", load("res://slice/assets/angada/angada_ao.png"))
+		var outline := ShaderMaterial.new()
+		outline.shader = load("res://slice/angada_outline.gdshader")
+		skin.next_pass = outline
 		m.material_override = skin
 		m.lod_bias = 100.0 # never swap in a cruder mesh
 	if fur == null or skin == null:
@@ -157,6 +163,88 @@ func _process_modification_with_delta(_delta: float) -> void:
 		var wave := sin(clock * (1.5 + 3.0 * _lift) - i * 0.55)
 		_bend(sk, n, Vector3.UP, wave * (0.035 + 0.05 * _lift) * (0.4 + k) - _swing * 0.12)
 		_bend(sk, n, Vector3.RIGHT, _lift * (0.42 if i == 0 else (0.10 if i < 5 else -0.05)) + cos(clock * 1.1 - i * 0.5) * 0.02)
+	if world and not world.near_limbs(sk.global_position).is_empty():
+		_lean_off(sk)
+		for s in [".L", ".R"]:
+			_rest(sk, "DEF-upper_arm" + s, "DEF-forearm" + s, "DEF-hand" + s, 0.11, 0.14)
+			_rest(sk, "DEF-thigh" + s, "DEF-shin" + s, "DEF-foot" + s, 0.15, 0.13)
+
+
+## Holds head, chest and hips off the bark, whatever pose they are in.
+func _lean_off(sk: Skeleton3D) -> void:
+	var xf := sk.global_transform
+	var push := Vector3.ZERO
+	for turn in 2:
+		for part in [["DEF-head", 0.12, 0.21], ["DEF-spine.003", 0.05, 0.25], ["DEF-spine.001", 0.0, 0.24], ["DEF-hips", 0.0, 0.24]]:
+			var g := sk.get_bone_global_pose(sk.find_bone(part[0]))
+			var at: Vector3 = xf * g.origin + (xf.basis * g.basis.y).normalized() * part[1] + push
+			push += world.clear_wood(at, part[2]) - at
+	push = push.limit_length(0.5)
+	# out at once, back gently, so that he never trembles on rough bark
+	_off = push if push.length() > _off.length() else _off.lerp(push, 0.25)
+	if _off.length() < 0.002:
+		return
+	var i := sk.find_bone("DEF-hips")
+	var hips := sk.get_bone_global_pose(i)
+	hips.origin += xf.basis.inverse() * _off
+	sk.set_bone_global_pose(i, hips)
+
+
+## Bends an arm or a leg so that its end lies on the bark instead of in it.
+func _rest(sk: Skeleton3D, top: String, middle: String, end: String, joint: float, sole: float) -> void:
+	var xf := sk.global_transform
+	var ids := [sk.find_bone(top), sk.find_bone(middle), sk.find_bone(end)]
+	var a: Vector3 = xf * sk.get_bone_global_pose(ids[0]).origin
+	var b: Vector3 = xf * sk.get_bone_global_pose(ids[1]).origin
+	var c: Vector3 = xf * sk.get_bone_global_pose(ids[2]).origin
+	var to := world.clear_wood(c, sole)
+	if gripping and to.distance_to(c) < 0.001:
+		# reach in until something is felt, but no further than a hand's length
+		var inward := xf.basis.z.normalized()
+		for k in 5:
+			var q := c + inward * 0.05 * (k + 1)
+			var r := world.clear_wood(q, sole)
+			to = r
+			if r.distance_to(q) > 0.001:
+				break
+			to = c
+	var knee := world.clear_wood(b, joint)
+	if to.distance_to(c) < 0.004 and knee.distance_to(b) < 0.004:
+		return
+	var l1 := a.distance_to(b)
+	var l2 := b.distance_to(c)
+	var way := to - a
+	var far := clampf(way.length(), absf(l1 - l2) + 0.01, (l1 + l2) * 0.995)
+	way = way.normalized()
+	var pole := knee - a
+	pole = (pole - way * pole.dot(way))
+	if pole.length() < 0.01:
+		return
+	pole = pole.normalized()
+	var along := (l1 * l1 - l2 * l2 + far * far) / (2.0 * far)
+	var out := sqrt(maxf(l1 * l1 - along * along, 0.0))
+	var b2 := a + way * along + pole * out
+	var c2 := a + way * far
+	_aim(sk, ids[0], b - a, b2 - a)
+	_aim(sk, ids[1], xf * sk.get_bone_global_pose(ids[2]).origin - xf * sk.get_bone_global_pose(ids[1]).origin, c2 - b2)
+	# the hand or foot itself lies along the bark
+	var g := sk.get_bone_global_pose(ids[2])
+	var tip := (xf.basis * g.basis.y).normalized()
+	var at: Vector3 = xf * g.origin + tip * 0.16
+	var free := world.clear_wood(at, 0.085)
+	if free.distance_to(at) > 0.002:
+		_aim(sk, ids[2], tip, free - xf * g.origin)
+
+
+## Turns a bone (and all that hangs on it) from one world direction to another.
+func _aim(sk: Skeleton3D, bone: int, from: Vector3, to: Vector3) -> void:
+	if from.length() < 0.001 or to.length() < 0.001:
+		return
+	var turn := Quaternion(from.normalized(), to.normalized())
+	var s := sk.global_transform.basis.orthonormalized()
+	var g := sk.get_bone_global_pose(bone)
+	g.basis = s.inverse() * Basis(turn) * s * g.basis
+	sk.set_bone_global_pose(bone, g)
 
 
 ## Puts the gada in his right fist: shaft across the palm, head past the thumb.

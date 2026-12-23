@@ -135,12 +135,13 @@ func _cliffs() -> void:
 			m.place(from)
 			# trees may stand in the way: he goes over them too
 			var ok := false
-			for tries in 6:
+			for tries in 48:
 				var goal := func(): return m.grounded() and Vector2(m.pos.x - c.x, m.pos.z - c.z).length() < mesa[2] - 1.0 and m.floor_kind == "land"
-				if _go(_flat(m.pos, c), 4.0, goal):
+				if _go(_flat(m.pos, c), 0.5, goal):
 					ok = true
 					break
-				m.jump(_flat(m.pos, c))
+				if tries % 8 == 7:
+					m.jump(_flat(m.pos, c))
 			if not ok:
 				bad += 1
 				print("    cliff at %.0f, %.0f from side %d: ended %s at %.1v" % [mesa[0], mesa[1], k, m.state, m.pos])

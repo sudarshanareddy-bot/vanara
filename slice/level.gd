@@ -505,7 +505,21 @@ func _grow(kind: String, pos: Vector3, tall: float, yaw: float) -> void:
 	var side := Basis(Vector3.UP, yaw) * Vector3(foot.x, 0, foot.z) * sc
 	var at := pos - side - Vector3(0, 0.2, 0)
 	_mm_add(kind, at, tall, yaw)
-	world.add_tree(WOOD[kind], Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * sc), at) * (e.off as Transform3D), sc)
+	world.add_tree(WOOD[kind], Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * sc), at) * (e.off as Transform3D), sc, _wood_of(kind, e))
+
+
+var _woods := {}
+
+
+## The measured bark of a kind of tree (its trunk mesh, not twigs or leaves).
+func _wood_of(kind: String, e: Dictionary) -> Dictionary:
+	if not _woods.has(kind):
+		for part in e.parts:
+			var label: String = part[0].surface_get_material(0).resource_name
+			if not label.ends_with("leaves") and not label.ends_with("branches"):
+				_woods[kind] = SliceWorld.measure_bark(WOOD[kind], part[0], (e.off as Transform3D).affine_inverse() * part[1], true)
+				_woods[kind].kind = kind
+	return _woods[kind]
 
 
 var _mm := {}
@@ -578,7 +592,7 @@ var _clear := {}
 func _see_through(mesh: Mesh) -> Mesh:
 	if _clear.has(mesh):
 		return _clear[mesh]
-	var out: Mesh = mesh.duplicate()
+	var out := _with_leaf_middles(mesh)
 	for i in out.get_surface_count():
 		var m := out.surface_get_material(i) as BaseMaterial3D
 		if m == null:
@@ -590,8 +604,74 @@ func _see_through(mesh: Mesh) -> Mesh:
 		sm.set_shader_parameter("orm_tex", m.roughness_texture)
 		sm.set_shader_parameter("tint", m.albedo_color)
 		sm.set_shader_parameter("cut", 0.0 if m.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED else maxf(m.alpha_scissor_threshold, 0.3))
+		sm.set_shader_parameter("folds", 1.0 if _folds(m) else 0.0)
 		out.surface_set_material(i, sm)
 	_clear[mesh] = out
+	return out
+
+
+## Leaves and twigs fold aside in front of the camera; trunks never do.
+func _folds(m: BaseMaterial3D) -> bool:
+	return m.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED or m.resource_name.ends_with("branches")
+
+
+## Copies a plant's mesh, telling every corner of a leaf where that leaf's
+## middle is. Keeps the simpler far-away versions of the mesh.
+func _with_leaf_middles(mesh: ArrayMesh) -> ArrayMesh:
+	var out := ArrayMesh.new()
+	for s in mesh.get_surface_count():
+		var m := mesh.surface_get_material(s) as BaseMaterial3D
+		var arrays := mesh.surface_get_arrays(s)
+		var vs: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var flags := 0
+		if m and _folds(m):
+			var ix: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+			var root := PackedInt32Array(range(vs.size()))
+			for i in range(0, ix.size(), 3):
+				var a := ix[i]
+				while root[a] != a:
+					root[a] = root[root[a]]
+					a = root[a]
+				for k in [1, 2]:
+					var b := ix[i + k]
+					while root[b] != b:
+						root[b] = root[root[b]]
+						b = root[b]
+					root[b] = a
+			var sum := PackedVector3Array()
+			sum.resize(vs.size())
+			var count := PackedInt32Array()
+			count.resize(vs.size())
+			for i in vs.size():
+				var a := i
+				while root[a] != a:
+					a = root[a]
+				root[i] = a
+				sum[a] += vs[i]
+				count[a] += 1
+			var mids := PackedFloat32Array()
+			mids.resize(vs.size() * 4)
+			for i in vs.size():
+				var c := sum[root[i]] / count[root[i]]
+				mids[i * 4] = c.x
+				mids[i * 4 + 1] = c.y
+				mids[i * 4 + 2] = c.z
+				mids[i * 4 + 3] = fposmod(root[i] * 0.618034, 1.0)
+			arrays[Mesh.ARRAY_CUSTOM0] = mids
+			flags = Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
+		var lods := {}
+		for l in RenderingServer.mesh_get_surface(mesh.get_rid(), s).get("lods", []):
+			var raw: PackedByteArray = l.index_data
+			var list := PackedInt32Array()
+			if vs.size() <= 65536:
+				list.resize(raw.size() / 2)
+				for i in list.size():
+					list[i] = raw.decode_u16(i * 2)
+			else:
+				list = raw.to_int32_array()
+			lods[l.edge_length] = list
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], lods, flags)
+		out.surface_set_material(s, m)
 	return out
 
 
@@ -635,13 +715,14 @@ func _dead_tree(pos: Vector3, s: float, seed_v: int, burning: bool) -> void:
 	var key := "tree%d" % (absi(seed_v) % 7)
 	if not _scenes.has(key):
 		_scenes[key] = _make_tree_mesh(absi(seed_v) % 7)
+		_woods[key] = SliceWorld.measure_bark(_dead_wood[absi(seed_v) % 7], _scenes[key], Transform3D())
 	var mi := MeshInstance3D.new()
 	mi.mesh = _scenes[key]
 	mi.position = pos
 	mi.rotation.y = float(seed_v % 628) / 100.0
 	mi.scale = Vector3.ONE * s
 	add_child(mi)
-	world.add_tree(_dead_wood[absi(seed_v) % 7], mi.transform, s)
+	world.add_tree(_dead_wood[absi(seed_v) % 7], mi.transform, s, _woods[key])
 	_tree_spots.append(Vector2(pos.x, pos.z))
 	if burning:
 		var f := SliceFx.fire(1.1)
@@ -1018,13 +1099,15 @@ func _cam_target(focus: Vector3) -> Vector3:
 
 
 ## Is the way from the camera to him clear of rock at this angle?
-func _pitch_clear(focus: Vector3, a: float) -> bool:
+func _pitch_clear(focus: Vector3, a: float, ruins := false) -> bool:
 	var p := deg_to_rad(a)
 	var ray := Vector3(-0.7071 * cos(p), sin(p), -0.7071 * cos(p))
 	var d := 0.8
 	while d < cam_dist + 0.9:
 		var q := focus + Vector3(0, 0.9 * (1.0 - d / (cam_dist + 0.9)), 0) + ray * d
 		if height_at(q.x, q.z) > q.y - minf(1.0, d / 6.0):
+			return false
+		if ruins and d > 1.2 and world.in_stone(q):
 			return false
 		d += 0.7
 	return true
@@ -1033,6 +1116,10 @@ func _pitch_clear(focus: Vector3, a: float) -> bool:
 ## The lowest camera angle from which no rock stands between it and him. Under
 ## a cliff that is nearly straight down.
 func _clear_pitch(focus: Vector3) -> float:
+	for a in [CAM_PITCH, 55.0, 61.0, 67.0, 73.0, 79.0, 84.0]:
+		if _pitch_clear(focus, a, true):
+			return a
+	# under an arch there is no such angle: look from where the land allows
 	for a in [CAM_PITCH, 55.0, 61.0, 67.0, 73.0, 79.0, 84.0]:
 		if _pitch_clear(focus, a):
 			return a

@@ -17,6 +17,8 @@ const RIVER_W := 34.0
 const STEEP := 1.2 ## rise per metre above which ground is climbed, not walked
 const LIMB_FLAT := 0.42 ## limbs leaning flatter than this are walked along
 const CELL := 4.0
+const ROWS := 6
+const SIDES := 16
 
 ## Rock tables: x, z, radius, height. Overlapping ones make terraces.
 const MESAS := [
@@ -40,6 +42,10 @@ class Limb:
 	var length: float
 	var prev: Limb
 	var nexts: Array[Limb] = []
+	var bark := PackedFloat32Array() ## measured off the drawn tree: ROWS x SIDES distances
+	var bu: Vector3 ## bark side 0 points this way, side SIDES / 4 along bv
+	var bv: Vector3
+	var tree: Dictionary = {} ## {mesh: TriangleMesh, inv: Transform3D}
 
 	func steep() -> bool:
 		return dir.y > LIMB_FLAT
@@ -49,6 +55,18 @@ class Limb:
 
 	func r(t: float) -> float:
 		return lerpf(ra, rb, clampf(t / length, 0, 1))
+
+	## How far the bark really stands out at t, on the side n points to.
+	func skin(t: float, n: Vector3) -> float:
+		if bark.is_empty():
+			return r(t)
+		var row := clampf(t / length, 0, 1) * (ROWS - 1)
+		var i := mini(int(row), ROWS - 2)
+		var side := fposmod(atan2(n.dot(bv), n.dot(bu)) / TAU * SIDES, SIDES)
+		var j := int(side) % SIDES
+		var j2 := (j + 1) % SIDES
+		var f := side - int(side)
+		return lerpf(lerpf(bark[i * SIDES + j], bark[i * SIDES + j2], f), lerpf(bark[(i + 1) * SIDES + j], bark[(i + 1) * SIDES + j2], f), row - i)
 
 
 class Box:
@@ -171,8 +189,65 @@ func add_limb(a: Vector3, b: Vector3, ra: float, rb: float, prev: Limb = null) -
 	return l
 
 
+static func _fit_wood(pts: Array, tm: TriangleMesh, inv: Transform3D) -> Array:
+	var out := pts.duplicate(true)
+	var size := inv.basis.get_scale().x
+	for i in pts.size():
+		var p := Vector3(pts[i][0], pts[i][1], pts[i][2])
+		var r: float = pts[i][3]
+		var along := Vector3.ZERO
+		if pts[i][4] >= 0:
+			var q: Array = pts[pts[i][4]]
+			along += (p - Vector3(q[0], q[1], q[2])).normalized()
+		for j in pts.size():
+			if pts[j][4] == i:
+				along += (Vector3(pts[j][0], pts[j][1], pts[j][2]) - p).normalized()
+				break
+		along = along.normalized()
+		var u := along.cross(Vector3.BACK if absf(along.z) < 0.8 else Vector3.RIGHT).normalized()
+		var v := along.cross(u)
+		var c := p + (along * r * 0.3 if pts[i][4] < 0 else Vector3.ZERO)
+		for pass_no in 4:
+			var spots: Array[Vector3] = []
+			for s in SIDES:
+				var n := u * cos(TAU * s / SIDES) + v * sin(TAU * s / SIDES)
+				var hit := tm.intersect_ray(inv * c, (inv.basis * n).normalized())
+				if hit:
+					var d: float = (hit.position - inv * c).length() / size
+					if d < r * 2.6:
+						spots.append(n * d)
+			if spots.size() < SIDES * 0.7:
+				break
+			# middle of the outline: opposite sides weigh the same
+			var mid := Vector3.ZERO
+			for a in [u, v, (u + v).normalized(), (u - v).normalized()]:
+				var hi := -INF
+				var lo := INF
+				for d in spots:
+					hi = maxf(hi, d.dot(a))
+					lo = minf(lo, d.dot(a))
+				mid += a * (hi + lo) * 0.25
+			c += mid
+			if (c - p).length() > r * 1.5:
+				c = p
+				break
+			var mean := 0.0
+			for d in spots:
+				mean += (d - mid).length() / spots.size()
+			out[i][3] = clampf(mean, r * 0.5, r * 1.6)
+		if pts[i][4] < 0:
+			c = Vector3(c.x, p.y, c.z)
+		out[i][0] = c.x
+		out[i][1] = c.y
+		out[i][2] = c.z
+	return out
+
+
 ## A whole tree from local points: [x, y, z, radius, index of the piece below].
-func add_tree(pts: Array, xf: Transform3D, scale_v: float) -> void:
+## bark and mesh: from measure_bark, so that what he touches is what he sees.
+func add_tree(pts: Array, xf: Transform3D, scale_v: float, wood := {}) -> void:
+	if not wood.is_empty():
+		pts = wood.pts
 	var made: Array[Limb] = []
 	made.resize(pts.size())
 	for i in pts.size():
@@ -181,6 +256,60 @@ func add_tree(pts: Array, xf: Transform3D, scale_v: float) -> void:
 			continue
 		var from: Array = pts[p[4]]
 		made[i] = add_limb(xf * Vector3(from[0], from[1], from[2]), xf * Vector3(p[0], p[1], p[2]), from[3] * scale_v, p[3] * scale_v, made[p[4]])
+		if not wood.is_empty():
+			var l := made[i]
+			var skin: PackedFloat32Array = wood.bark[i].duplicate()
+			for k in skin.size():
+				skin[k] *= scale_v
+			l.bark = skin
+			var turn := xf.basis.orthonormalized()
+			l.bu = turn * (wood.u[i] as Vector3)
+			l.bv = turn * (wood.v[i] as Vector3)
+			l.tree = {"mesh": wood.mesh, "source": wood.source, "inv": (xf * (wood.xf as Transform3D)).affine_inverse(), "kind": wood.get("kind", "dead")}
+
+
+## Measures the drawn wood round every climbable piece, once per kind of tree.
+## xf takes the mesh into the space of the points.
+## "fit": the points were placed by eye, so first move each one to the heart
+## of the wood it sits in.
+static func measure_bark(pts: Array, mesh: Mesh, xf: Transform3D, fit := false) -> Dictionary:
+	var tm := mesh.generate_triangle_mesh()
+	var inv := xf.affine_inverse()
+	var size := inv.basis.get_scale().x
+	if fit:
+		pts = _fit_wood(pts, tm, inv)
+	var out := {"mesh": tm, "source": mesh, "pts": pts, "xf": xf, "bark": [], "u": [], "v": []}
+	for i in pts.size():
+		var p: Array = pts[i]
+		var skin := PackedFloat32Array()
+		var u := Vector3.RIGHT
+		var v := Vector3.BACK
+		if p[4] >= 0:
+			var q: Array = pts[p[4]]
+			var a := Vector3(q[0], q[1], q[2])
+			var b := Vector3(p[0], p[1], p[2])
+			var d := (b - a).normalized()
+			u = d.cross(Vector3.BACK if absf(d.z) < 0.8 else Vector3.RIGHT).normalized()
+			v = d.cross(u)
+			for row in ROWS:
+				var k := row / (ROWS - 1.0)
+				var c := a.lerp(b, k)
+				var r := lerpf(q[3], p[3], k)
+				for s in SIDES:
+					var n := u * cos(TAU * s / SIDES) + v * sin(TAU * s / SIDES)
+					var best := 0.0
+					# from the heart outwards, and from outside inwards
+					var hit := tm.intersect_ray(inv * c, (inv.basis * n).normalized())
+					if hit and (hit.position - inv * c).length() / size < r * 2.2:
+						best = (hit.position - inv * c).length() / size
+					hit = tm.intersect_ray(inv * (c + n * r * 1.6), -(inv.basis * n).normalized())
+					if hit:
+						best = maxf(best, r * 1.6 - (hit.position - inv * (c + n * r * 1.6)).length() / size)
+					skin.append(best if best > r * 0.3 else r)
+		out.bark.append(skin)
+		out.u.append(u)
+		out.v.append(v)
+	return out
 
 
 func add_box(c: Vector2, half: Vector2, yaw: float, y0: float, y1: float) -> Box:
@@ -229,29 +358,68 @@ func floor_at(p: Vector3, up: float, trees := true) -> Dictionary:
 	return out
 
 
+var touched: Limb ## the wood clear_wood last pushed against
+
+
+## Moves a ball out of all wood, twigs excepted. Returns where it may be.
+func clear_wood(p: Vector3, radius: float) -> Vector3:
+	touched = null
+	for turn in 3:
+		var deepest := 0.0
+		var push := Vector3.ZERO
+		for l: Limb in near_limbs(p):
+			if maxf(l.ra, l.rb) < 0.05:
+				continue
+			var t := (p - l.a).dot(l.dir)
+			if t < -radius or t > l.length + radius:
+				continue
+			t = clampf(t, 0.0, l.length)
+			var off := p - l.at(t)
+			var far := off.length()
+			if far > maxf(l.ra, l.rb) * 2.5 + radius:
+				continue
+			var n := off / far if far > 0.001 else Vector3(-0.7071, 0, -0.7071)
+			var deep := l.skin(t, n) + radius - far
+			if deep > deepest:
+				deepest = deep
+				push = n * deep
+				touched = l
+		if deepest < 0.002:
+			break
+		p += push
+	return p
+
+
 ## Pushes a standing body out of trunks and walls.
 ## Returns {p, n, limb, box}: n is zero when nothing was touched.
-func collide(p: Vector3, radius: float, skip: Limb = null) -> Dictionary:
+## "whole": his shins and head must clear leaning trunks too, not only his chest.
+func collide(p: Vector3, radius: float, whole := false) -> Dictionary:
 	var out := {"p": p, "n": Vector3.ZERO, "limb": null, "box": null}
 	var deepest := 0.0
 	for l: Limb in near_limbs(p):
-		if not l.steep() or l == skip or maxf(l.ra, l.rb) < 0.08:
+		if not l.steep() or maxf(l.ra, l.rb) < 0.08:
 			continue
-		var y := p.y + 0.8
-		if y < l.a.y - (1.2 if l.prev == null else 0.05) or y > l.b.y + 0.05:
-			continue
-		var t := clampf((y - l.a.y) / maxf(l.b.y - l.a.y, 0.01), 0, 1)
-		var c := l.a.lerp(l.b, t)
-		var v := Vector3(out.p.x - c.x, 0, out.p.z - c.z)
-		var need := lerpf(l.ra, l.rb, t) + radius
-		var dist := v.length()
-		if dist < need:
+		for lift in ([0.8, 0.25, 1.4] if whole else [0.8]):
+			var y: float = p.y + lift
+			if y < l.a.y - (1.2 if l.prev == null else 0.05) or y > l.b.y + 0.05:
+				continue
+			var t := clampf((y - l.a.y) / maxf(l.b.y - l.a.y, 0.01), 0, 1)
+			var c := l.a.lerp(l.b, t)
+			var v := Vector3(out.p.x - c.x, 0, out.p.z - c.z)
+			var dist := v.length()
+			if dist > maxf(l.ra, l.rb) * 2.5 + radius + 0.3:
+				continue
 			var n := v / dist if dist > 0.001 else Vector3(-0.7071, 0, -0.7071)
-			out.p += n * (need - dist)
-			if need - dist > deepest:
-				deepest = need - dist
-				out.n = n
-				out.limb = l
+			# a leaning trunk is wider when cut level
+			var level := sqrt(maxf(1.0 - pow(n.dot(l.dir), 2.0), 0.2))
+			# running, he leans and reaches ahead of himself
+			var need := l.skin(t * l.length, n) / level + radius + ((0.28 if lift > 1.0 else 0.12) if whole else 0.0)
+			if dist < need:
+				out.p += n * (need - dist)
+				if need - dist > deepest:
+					deepest = need - dist
+					out.n = n
+					out.limb = l
 	for b in boxes:
 		if out.p.y > b.y1 - 0.55 or out.p.y + 1.5 < b.y0:
 			continue
@@ -309,6 +477,15 @@ func out_of_ring(from: Vector3, to: Vector3, r: float) -> Vector3:
 	if v.length() < ring_r + r:
 		v = v.normalized() * (ring_r + r)
 	return Vector3(ring_c.x + v.x, to.y, ring_c.y + v.y)
+
+
+func in_stone(p: Vector3) -> bool:
+	for b in boxes:
+		if p.y < b.y1 and p.y > b.y0:
+			var q := b.local(p).abs()
+			if q.x < b.h.x and q.y < b.h.y:
+				return true
+	return false
 
 
 ## Does anything solid stand at this point? Used by thrown and cast things.

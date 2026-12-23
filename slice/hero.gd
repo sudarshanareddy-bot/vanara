@@ -66,6 +66,7 @@ func setup(lv: Node3D) -> void:
 		anim.add_animation_library("", AngadaLook.clips(skel))
 		AngadaLook.dress(model)
 		look = AngadaLook.new()
+		look.world = level.world
 		skel.add_child(look)
 		mace_mat = AngadaLook.arm_him(skel)
 		_sling()
@@ -413,7 +414,7 @@ func _animate(move: Vector3, dt: float) -> void:
 		"limb", "wall", "cliff":
 			var v := mover.climbing
 			var way := v.y if absf(v.y) > 0.1 else absf(v.x)
-			play_clip("Climb_Trunk" if mover.state == "limb" else "Climb_Wall", 0.15, clampf(way * 2.6, -2.6, 4.5))
+			play_clip("Climb_Trunk" if mover.state == "limb" and mover.girth() < 0.3 else "Climb_Wall", 0.15, clampf(way * 2.6, -2.6, 4.5))
 			_step_t -= dt * absf(way)
 			if _step_t <= 0.0:
 				_step_t = 0.26
@@ -439,7 +440,7 @@ func _pose(dt: float) -> void:
 	var ahead := forward()
 	ahead = (ahead - up * ahead.dot(up)).normalized()
 	var target := Basis(up.cross(ahead).normalized(), up, ahead)
-	var k := clampf(dt * (14.0 if mover.grounded() else 11.0), 0, 1)
+	var k := clampf(dt * (14.0 if mover.grounded() else (24.0 if mover.on_climb() else 11.0)), 0, 1)
 	if mover.grounded() and before.y.dot(Vector3.UP) > 0.999:
 		k = 1.0
 	basis = before.slerp(target, k).orthonormalized()
@@ -464,6 +465,7 @@ func _tick_tail(dt: float) -> void:
 		look.speed = clampf(vel.length() / SPEED, 0.0, 1.0) if not mover.on_climb() else 0.35
 		look.turn = angle_difference(_last_facing, facing) / maxf(dt, 0.001)
 		_last_facing = facing
+		look.gripping = mover.state == "limb"
 		look.step(dt)
 		return
 	var t := Time.get_ticks_msec() / 1000.0

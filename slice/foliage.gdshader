@@ -1,35 +1,39 @@
 shader_type spatial;
 render_mode cull_disabled;
-// Trees and tall plants. Whatever stands between the camera and Angada opens
-// up in a soft hole, so he is never lost behind leaves or trunks.
+// Trees and tall plants. Wood is always solid, and so are the leaves round
+// Angada; leaves between him and the camera fold aside, whole. Where wood hides him, his
+// outline shows through it (angada_outline.gdshader).
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D orm_tex : hint_default_white, filter_linear_mipmap, repeat_enable;
 uniform vec4 tint : source_color = vec4(1.0);
 uniform float cut = 0.0; // alpha cut-off; 0 for solid wood
-uniform float see_through = 1.0;
+uniform float folds = 0.0; // leaves and twigs: CUSTOM0 = middle of the leaf, a random number
 global uniform vec3 hero_chest;
 varying vec3 wp;
 
 void vertex() {
+	if (folds > 0.5) {
+		// each leaf knows its own middle: it folds away whole, never in dots
+		vec3 mid = (MODEL_MATRIX * vec4(CUSTOM0.xyz, 1.0)).xyz;
+		vec3 eye = CAMERA_POSITION_WORLD;
+		vec3 dir = hero_chest - eye;
+		float len = max(length(dir), 0.01);
+		dir /= len;
+		float along = dot(mid - eye, dir);
+		float off = length(mid - eye - dir * along) + CUSTOM0.w * 0.8;
+		float over = smoothstep(0.9, 2.2, len - along) * (1.0 - smoothstep(1.5, 2.7, off));
+		VERTEX = mix(VERTEX, CUSTOM0.xyz, over);
+	}
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
 void fragment() {
 	vec4 t = texture(albedo_tex, UV);
 	if (cut > 0.0 && t.a < cut) discard;
-	vec3 line = hero_chest - CAMERA_POSITION_WORLD;
-	float len = max(length(line), 0.01);
-	vec3 dir = line / len;
-	float along = dot(wp - CAMERA_POSITION_WORLD, dir);
-	if (see_through > 0.5 && along < len - 0.35) {
-		float off = length(wp - CAMERA_POSITION_WORLD - dir * along);
-		float hole = mix(1.2, 2.5, clamp(along / len, 0.0, 1.0));
-		float grain = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));
-		if (off / hole < 0.7 + 0.6 * grain) discard;
-	}
-	// and no leaf hangs right in his face
-	if (see_through > 0.5 && cut > 0.0 && length(wp - hero_chest) < 1.15) discard;
+	// a branch pressed against the lens
+	float grain = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));
+	if (1.0 - smoothstep(0.7, 1.8, length(wp - CAMERA_POSITION_WORLD)) > grain) discard;
 	ALBEDO = t.rgb * tint.rgb;
 	NORMAL_MAP = texture(normal_tex, UV).rgb;
 	ROUGHNESS = texture(orm_tex, UV).g;
