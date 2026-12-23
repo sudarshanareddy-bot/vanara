@@ -1,0 +1,78 @@
+{
+	"_": [
+		"Everything Angada can gather and make. Change numbers and words here; no code is needed for:",
+		"  a new tree        a line in trees: kinds = the plant models it is grown from (level.gd), way = how it is gathered",
+		"                    (kick, cut, pull, pray, pluck, break), gives = goods and how many, again = seconds until it bears again",
+		"  a new good        a line in goods, a picture slice/ui/icons/<icon>.svg and, if it should look its own, a model in goods.gd",
+		"  a new improvement a recipe with improves = a weapon, force = how much harder it hits, and any of: spears, bleed, far",
+		"  a new weapon      a recipe with weapon = true, its blows in moveset.gd (M and KIT) and its model in goods.gd",
+		"  a new medicine    a line in medicines: heals at once, mends = petals' worth over so many seconds, swift = seconds of quick feet",
+		"Never rename an id: saves use it."
+	],
+	"goods": {
+		"softwood": {"name": "Mango wood", "most": 12},
+		"hardwood": {"name": "Hard wood", "most": 12},
+		"bamboo": {"name": "Bamboo", "most": 12},
+		"rope": {"name": "Root rope", "most": 12},
+		"stone": {"name": "Stone", "most": 12},
+		"iron": {"name": "Iron scrap", "most": 12},
+		"sap": {"name": "Banyan sap", "most": 8},
+		"leaf": {"name": "Banana leaf", "most": 8},
+		"neem": {"name": "Neem leaves", "most": 8}
+	},
+	"trees": {
+		"mango": {"name": "Mango tree", "kinds": ["k_mango"], "way": "kick", "say": "Shake the mango tree", "gives": {"mango": 3, "softwood": 1}, "again": 90,
+			"lore": "The mango is India's most loved fruit, and mango groves fill the Ramayana's forests. Its leaves still hang over doorways for luck.", "tells": "Shake it and ripe fruit falls. A wound mends as you eat."},
+		"banyan": {"name": "Banyan", "kinds": ["k_banyan", "k_banyan_old"], "way": "pull", "say": "Pull down hanging roots", "gives": {"rope": 2, "sap": 1}, "again": 90,
+			"lore": "Roots hang from a banyan's boughs until they reach the ground and become trunks. One tree can grow into a whole grove.", "tells": "Its hanging roots make rope. The milky sap closes wounds."},
+		"peepal": {"name": "Peepal", "kinds": ["k_peepal"], "way": "pray", "say": "Pray under the peepal", "gives": {}, "again": 150,
+			"lore": "In the Gita, Krishna says: among trees I am the ashvattha, the peepal. It is not to be cut.", "tells": "Sacred, and never cut. Pray under it and your Bhakti grows."},
+		"neem": {"name": "Neem", "kinds": ["k_neem"], "way": "pluck", "say": "Pluck neem leaves", "gives": {"neem": 2}, "again": 90,
+			"lore": "Neem is bitter and clean. Village healers have ground its leaves for the skin since ancient times.", "tells": "Its leaves make the salve that heals you."},
+		"bamboo": {"name": "Bamboo", "kinds": ["k_bamboo"], "way": "cut", "say": "Cut a bamboo pole", "gives": {"bamboo": 2}, "again": 75,
+			"lore": "Bamboo is a grass, not a tree. Light and springy, it has made India's bows, flutes and ladders for thousands of years.", "tells": "One blow cuts a pole. Climb it and leap, and it flings you."},
+		"palm": {"name": "Coconut palm", "kinds": ["k_palm"], "way": "kick", "say": "Kick the palm", "gives": {"coconut": 2, "rope": 1}, "again": 90,
+			"lore": "Every part of the coconut palm is used: water to drink, husk for rope, leaves for roofs. A coconut is broken before new work begins.", "tells": "Coconuts drop from high up. Mind who stands below!"},
+		"areca": {"name": "Arecanut palm", "kinds": ["k_arecanut1", "k_arecanut2", "k_arecanut3"], "way": "kick", "say": "Shake the arecanut palm", "gives": {"rope": 1}, "again": 75,
+			"lore": "Slender arecanut palms stand in rows in South India's gardens. Their fallen leaf sheaths make cups and plates.", "tells": "Its tough fibres twist into rope."},
+		"banana": {"name": "Banana plant", "kinds": ["k_banana", "k_banana2"], "way": "cut", "say": "Cut banana leaves", "gives": {"leaf": 2, "banana": 1}, "again": 75,
+			"lore": "Feasts in South India are still served on a banana leaf. Healers wrap their medicines in it.", "tells": "Broad leaves to wrap medicine in."},
+		"wild": {"name": "Wild hardwood", "kinds": ["island_tree"], "way": "kick", "say": "Break off a dead bough", "gives": {"hardwood": 2}, "again": 90,
+			"lore": "Vanaras fought with what the forest gave them. In the war of Lanka they tore up whole trees and swung them.", "tells": "A hard kick brings down heavy boughs."},
+		"rock": {"name": "Mossy rock", "kinds": ["rock_moss_set_01"], "way": "break", "say": "Break off a stone", "gives": {"stone": 1}, "again": 60, "low": true,
+			"lore": "Stones and boulders were the vanaras' first weapons, and later the bridge to Lanka.", "tells": "Strike it for stones."}
+	},
+	"medicines": {
+		"salve": {"name": "Neem salve", "tell": "Heals more than half of you at once.", "most": 0},
+		"mango": {"name": "Mango", "tell": "Sweet and quick: one petal back.", "most": 8, "heals": 10},
+		"balm": {"name": "Banyan balm", "tell": "Closes wounds slowly, even while you fight.", "most": 4, "mends": 60, "over": 12},
+		"coconut": {"name": "Coconut water", "tell": "Quick feet: you run faster and dodge twice as often.", "most": 4, "swift": 20}
+	},
+	"food": {
+		"banana": {"name": "Banana", "heals": 6}
+	},
+	"recipes": [
+		{"id": "club", "kind": "weapon", "name": "Mango-wood club", "needs": {"softwood": 2, "rope": 1}, "weapon": true,
+			"tell": "Light and very fast: five blows in the time of three. Every hit gives extra Bhakti.",
+			"lore": "Clubs, trees and rocks were the vanaras' weapons in Valmiki's Ramayana."},
+		{"id": "hammer", "kind": "weapon", "name": "Stone hammer", "needs": {"hardwood": 2, "stone": 2, "rope": 1}, "weapon": true,
+			"tell": "Slow and enormous. Every blow shakes the ground, and light armour is no help.",
+			"lore": "The mudgara, a great hammer, is named among the weapons of Lanka's war."},
+		{"id": "bow", "kind": "weapon", "name": "Bamboo bow", "needs": {"bamboo": 3, "rope": 2}, "weapon": true,
+			"tell": "Fast arrows that fly far. A full draw goes straight through a row of enemies.",
+			"lore": "Rama and Lakshmana are the great archers of this story. Old Indian bows were often made of bamboo."},
+		{"id": "spikes", "kind": "better", "name": "Iron spikes for the club", "needs": {"iron": 3, "hardwood": 1}, "improves": "club", "force": 1.15, "bleed": 4,
+			"tell": "The club leaves wounds that go on bleeding.", "lore": "Iron came from the enemy: Angada carries none of his own."},
+		{"id": "bound_gada", "kind": "better", "name": "Iron bands for the gada", "needs": {"iron": 4, "rope": 1}, "improves": "gada", "force": 1.25,
+			"tell": "Every blow of the gada lands a quarter harder.", "lore": "The gada is Hanuman's weapon, and Bhima's after him."},
+		{"id": "javelins", "kind": "better", "name": "Bamboo javelins", "needs": {"bamboo": 3, "stone": 2}, "improves": "spear", "force": 1.1, "spears": 6,
+			"tell": "Carry six spears to throw instead of three.", "lore": "Bamboo hardened over a fire keeps a sharp point."},
+		{"id": "staff_sling", "kind": "better", "name": "Bamboo staff sling", "needs": {"bamboo": 2, "rope": 1}, "improves": "sling", "force": 1.4, "far": 1.3,
+			"tell": "A longer arm for the sling: stones fly faster and hit much harder.", "lore": "Farmers in India still drive birds from their fields with slings."},
+		{"id": "salve", "kind": "medicine", "name": "Neem salve", "needs": {"neem": 2, "leaf": 1}, "makes": 1,
+			"tell": "Heals more than half of you at once. Lamps refill it too.", "lore": "Neem paste is a very old Indian remedy for the skin."},
+		{"id": "balm", "kind": "medicine", "name": "Banyan balm", "needs": {"sap": 1, "leaf": 1}, "makes": 1,
+			"tell": "Six petals come back over twelve seconds, even while you fight.", "lore": "Ayurveda has long used the banyan's milky sap on cracked skin and sores."}
+	],
+	"spoils": {"brute": 0, "bruiser": 2, "else": 1}
+}

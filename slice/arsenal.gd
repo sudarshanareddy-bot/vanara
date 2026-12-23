@@ -5,12 +5,14 @@ extends Node3D
 
 const IN_FIST := {"spear": Vector3(0, 0, 0), "sling": Vector3.ZERO, "tree": Vector3.ZERO}
 ## where the streak starts and ends along each weapon, in metres from his fist
-const EDGE := {"gada": [0.3, 0.82], "spear": [0.55, 1.35], "sling": [0.2, 0.7], "tree": [1.2, 3.0], "limb": [0.0, 0.18]}
+const EDGE := {"gada": [0.3, 0.82], "spear": [0.55, 1.35], "sling": [0.2, 0.7], "tree": [1.2, 3.0], "club": [0.25, 0.85], "hammer": [0.6, 1.1], "bow": [0.0, 0.1], "limb": [0.0, 0.18]}
 
 var sk: Skeleton3D
 var hand: Node3D ## the bone his right fist follows
 var grip := Transform3D()
 var back: Node3D
+var left: Node3D ## and his left one, for the bow
+var arrow: Node3D ## on the string
 var models := {} ## name -> Node3D
 var held := "gada"
 var glow: StandardMaterial3D ## the gada's gold, which shines with Bhakti
@@ -39,6 +41,18 @@ func setup(skel: Skeleton3D) -> void:
 	for n in ["spear", "sling"]:
 		hand.add_child(models[n])
 		models[n].transform = grip
+	left = _left_mount(sk)
+	models.club = SliceGoods.club()
+	models.hammer = SliceGoods.hammer()
+	models.hammer.set_meta("hold", Transform3D(Basis(), Vector3(0, -0.08, 0)))
+	models.bow = SliceGoods.bow()
+	models.bow.set_meta("mount", left)
+	for n in ["club", "hammer", "bow"]:
+		(models[n].get_meta("mount", hand) as Node3D).add_child(models[n])
+	arrow = SliceGoods.arrow()
+	arrow.top_level = true
+	arrow.visible = false
+	add_child(arrow)
 	_foot = sk.find_bone("DEF-foot.R")
 	_ribbon = MeshInstance3D.new()
 	_ribbon.mesh = _mesh
@@ -80,10 +94,10 @@ func _arrange() -> void:
 		m.visible = in_fist or (on_back and n != "sling")
 		if not m.visible:
 			continue
-		var to := hand if in_fist else back
+		var to: Node3D = m.get_meta("mount", hand) if in_fist else back
 		if m.get_parent() != to:
 			m.reparent(to, false)
-		m.transform = grip * (m.get_meta("hold", Transform3D()) as Transform3D) if in_fist else Transform3D()
+		m.transform = (grip if to == hand else Transform3D()) * (m.get_meta("hold", Transform3D()) as Transform3D) if in_fist else Transform3D()
 
 
 ## A palm torn from the ground, made by the level.
@@ -104,6 +118,59 @@ func drop_tree() -> void:
 func tip() -> Vector3:
 	var x: Transform3D = models[held].global_transform if models.has(held) else hand.global_transform
 	return x * Vector3(0, 1.0 if held != "tree" else 3.0, 0)
+
+
+## The club once iron spikes are driven in.
+func spike_the_club() -> void:
+	if models.club.has_meta("spiked"):
+		return
+	var c := SliceGoods.club(true)
+	c.set_meta("spiked", true)
+	models.club.get_parent().add_child(c)
+	models.club.queue_free()
+	models.club = c
+	_arrange()
+
+
+## Where his left hand closes round a bow: up along the thumb side, the belly
+## of the bow away from him.
+static func _left_mount(skel: Skeleton3D) -> Node3D:
+	var att := BoneAttachment3D.new()
+	att.name = "BowHand"
+	att.bone_name = "DEF-hand.L"
+	skel.add_child(att)
+	var hold := Node3D.new()
+	att.add_child(hold)
+	var wrist := skel.get_bone_global_rest(skel.find_bone("DEF-hand.L"))
+	var idx := skel.get_bone_global_rest(skel.find_bone("DEF-f_index.01.L")).origin
+	var pky := skel.get_bone_global_rest(skel.find_bone("DEF-f_pinky.01.L")).origin
+	var up := (idx - pky).normalized()
+	var out := ((idx + pky) * 0.5 - wrist.origin)
+	out = (out - up * out.dot(up)).normalized()
+	var palm := Vector3.LEFT
+	palm = (palm - up * palm.dot(up)).normalized()
+	hold.transform = wrist.affine_inverse() * Transform3D(Basis(up.cross(out), up, out), wrist.origin.lerp((idx + pky) * 0.5, 0.95) + palm * 0.03)
+	return hold
+
+
+func left_fist() -> Vector3:
+	return left.global_position
+
+
+## The arrow on the string while he draws, 0 to 1; below 0 there is none.
+func nock(k: float) -> void:
+	var b: Node3D = models.bow
+	arrow.visible = k >= 0.0 and b.visible
+	if not b.visible:
+		return
+	if k < 0.0 or b.get_parent() != left:
+		SliceGoods.pull(b, Vector3.INF)
+		arrow.visible = false
+		return
+	var from := fist()
+	var to := left_fist()
+	SliceGoods.pull(b, b.global_transform.affine_inverse() * from)
+	arrow.global_transform = Transform3D(Basis(Quaternion(Vector3.UP, (to - from).normalized())), from)
 
 
 func fist() -> Vector3:

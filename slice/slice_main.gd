@@ -122,6 +122,9 @@ func _input(ev: InputEvent) -> void:
 		elif SliceKeys.hit(ev, "s_moves"):
 			toggle_pause(true)
 			get_viewport().set_input_as_handled()
+		elif SliceKeys.hit(ev, "s_bag") and not level.hero.dead:
+			toggle_pause(false, true)
+			get_viewport().set_input_as_handled()
 
 
 func _notification(what: int) -> void:
@@ -163,7 +166,7 @@ func _begin(place := "start") -> void:
 	_pointer()
 
 
-func toggle_pause(to_moves := false) -> void:
+func toggle_pause(to_moves := false, to_bag := false) -> void:
 	paused = not paused
 	if paused:
 		get_tree().paused = true
@@ -171,6 +174,8 @@ func toggle_pause(to_moves := false) -> void:
 		Engine.time_scale = 1.0 # a blow may have slowed time; the level sets it again
 		if to_moves:
 			menu.moves(toggle_pause)
+		elif to_bag:
+			menu.satchel(toggle_pause)
 		else:
 			menu.pause()
 	else:

@@ -15,7 +15,6 @@ const RUN := {"level": LEVEL, "from": "start", "place": "", "at": [], "time": 0.
 	"slain": [], "camps": [], "more": false, "lamps": [], "missions": {}, "weapon": "gada", "bhakti": 30.0}
 const RECORD := {"done": 0, "best": 0.0, "falls": 0, "lamps": []}
 const HERO := {"gifts": [], "once": []}
-const WEAPONS := ["gada", "spear", "sling"]
 const QUIET := 30.0 ## seconds between saves while nothing special happens
 
 var lv: SliceLevel
@@ -94,7 +93,7 @@ func go_on() -> void:
 	_from = r.from
 	_gifts()
 	var h := lv.hero
-	h.weapon = r.weapon if r.weapon in WEAPONS else "gada"
+	h.weapon = r.weapon if r.weapon in SliceMoves.ORDER else "gada"
 	h.arsenal.draw(h.weapon)
 	h.bhakti = clampf(r.bhakti, 0.0, h.max_bhakti)
 	h.kills = maxi(r.kills, 0)
@@ -144,6 +143,7 @@ func _safe(a: Array) -> Vector3:
 func _gifts() -> void:
 	lv.hero.max_salves = 3 + (1 if "watchers_unseen" in hero_part().gifts else 0)
 	lv.hero.salves = lv.hero.max_salves
+	lv.bag.arm()
 
 
 # ------------------------------------------------------------------ saving
@@ -188,7 +188,7 @@ func save(show := false) -> void:
 	r.missions = {}
 	for m in lv.missions:
 		r.missions[m.id] = m.memory()
-	r.weapon = h.weapon if h.weapon in WEAPONS else "gada"
+	r.weapon = h.weapon if h.weapon in SliceMoves.ORDER else "gada"
 	r.bhakti = h.bhakti
 	var rec := level_record()
 	for l in r.lamps:

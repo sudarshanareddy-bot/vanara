@@ -47,8 +47,10 @@ const MOVES := [
 		["[s_call]", "Call like a koel: one guard comes to look"],
 		["[s_interact]", "Silent takedown: from behind, leaves or above"],
 	]],
-	["Healing", [
-		["[s_heal]", "Neem salve gives petals back"],
+	["Healing and making", [
+		["[s_heal]", "Take medicine. Hold: choose which"],
+		["[s_interact]", "Shake, cut or pull at a tree; a blow does it too"],
+		["[s_bag]", "Your satchel: make medicine and weapons"],
 		["[s_interact]", "Light a diya, or rest at one: heals you and saves"],
 	]],
 ]
@@ -217,7 +219,7 @@ func _input(ev: InputEvent) -> void:
 	if _waits:
 		_catch(ev)
 		return
-	if SliceKeys.hit(ev, "ui_cancel") or SliceKeys.hit(ev, "s_pause") or (page == "moves" and SliceKeys.hit(ev, "s_moves")):
+	if SliceKeys.hit(ev, "ui_cancel") or SliceKeys.hit(ev, "s_pause") or (page == "moves" and SliceKeys.hit(ev, "s_moves")) or (page == "satchel" and SliceKeys.hit(ev, "s_bag")):
 		get_viewport().set_input_as_handled()
 		if _back.is_valid():
 			press_sound()
@@ -341,7 +343,7 @@ func anew(place: String) -> void:
 	box.add_theme_constant_override("separation", 10)
 	_writing(box, "It takes the place of the one you are on:", 24)
 	_writing(box, _stands(), 25, SliceUi.RED)
-	_writing(box, "Gifts you have won, and the places you have reached, stay yours.", 24)
+	_writing(box, "Your satchel, the gifts you have won and the places you have reached, stay yours.", 24)
 	_column([["Keep my journey", back], ["Begin the new one", main.begin_from.bind(place)]], Vector2(100, 480), 400.0)
 	_go()
 
@@ -388,6 +390,20 @@ func moves(back: Callable) -> void:
 			v.add_child(r)
 	if not back.is_valid():
 		_back = main.toggle_pause
+
+
+# ------------------------------------------------------------------ the satchel
+func satchel(back := Callable(), at := "") -> void:
+	if not back.is_valid():
+		back = main.toggle_pause
+	_open("satchel", back, 0.42)
+	SliceCoach.learned["bag"] = true
+	main.save_settings()
+	_heading("Satchel", "", 34.0)
+	var p := SliceSatchel.new()
+	p.menu = self
+	p.back = back
+	p.build(_root, at)
 
 
 # ------------------------------------------------------------------ settings
@@ -525,6 +541,7 @@ func pause() -> void:
 	_heading("Paused", "", 96)
 	_column([
 		["Resume", main.toggle_pause],
+		["Satchel", satchel.bind(pause)],
 		["Moves", moves.bind(pause)],
 		["Settings", settings.bind(pause)],
 		["Restart from the last lamp", main.last_light],
