@@ -73,4 +73,4 @@ A plain list of everything not done yet in Vanara. Ticked items are done.
 - Build: export, then `tools/pack_build.sh <version> <folder>`.
 - [ ] New sounds for the new blows (sound is held off for now).
 - v0.10.1: the camera drops under the crown while he hangs (`_duck` in `slice/level.gd`), grunts wait in a ring around him, a blow does 55 % to those beside its target, stars round a dazed head. Film with `quick` to see what the player sees, `clip` for footage to show.
-- [ ] Take in the tree climbing fix (branch `claude/project-thread-jq7wxw`), then film one takedown again.
+- v0.10.2: the tree climbing fix taken in; the dead char and crumble (`burn` in `slice/demon.gd`); the ducking camera steps round a bough in the way (`_clear_view` in `slice/level.gd`).
