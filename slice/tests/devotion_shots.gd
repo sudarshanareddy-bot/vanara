@@ -106,6 +106,8 @@ func _tree() -> void:
 
 
 func _signs() -> void: # what the corner of the screen says
+	get_viewport().disable_3d = true # the land behind them would only cost minutes
+	get_parent().hud.story_box.visible = true
 	_have(0)
 	await _spot()
 	await _wait(0.2)
@@ -117,8 +119,11 @@ func _signs() -> void: # what the corner of the screen says
 	h.bhakti = 70.0
 	await _wait(0.6)
 	await _still("deed")
-	await _wait(6.4)
-	print("news ", dv._news.size(), " still ", dv._still, " box ", lv.hud.story_box.modulate.a, " talk ", lv.story.talk.size())
+	for i in 200: # the title waits until nobody speaks
+		if dv._news.is_empty():
+			break
+		await _wait(0.05)
+	await _wait(1.0)
 	await _still("news")
 	await _wait(7.0)
 	await _still("news2")
