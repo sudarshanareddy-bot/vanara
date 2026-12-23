@@ -30,4 +30,4 @@ const EYE := 1.6
 
 ## Seconds until someone seen at this distance is recognised.
 static func time_to_know(dist: float, far: float) -> float:
-	return lerpf(0.4, 2.2, clampf((dist - 2.0) / maxf(far - 2.0, 0.1), 0, 1))
+	return lerpf(0.55, 2.5, clampf((dist - 2.0) / maxf(far - 2.0, 0.1), 0, 1))
