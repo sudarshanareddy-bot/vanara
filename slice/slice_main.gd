@@ -10,6 +10,7 @@ extends Node
 ##   --slice-lush   save stills of the land from fixed places
 ##   --slice-moves   film running, climbing, leaping and striking
 ##   --slice-fight   film the weapons, finishers and the tail hang
+##   --slice-bhakti  film name stones, mercy, the shield, the great tree and the Bhakti page
 ##   --slice-craft   film the trees, the crafted weapons and the satchel
 ##   --slice-ui   save a picture of every screen, sign and hint
 ##   --slice-tasks   film The Mango Groves being played (level=mango_groves)
@@ -108,6 +109,9 @@ func _ready() -> void:
 		return
 	if "--slice-craft" in args:
 		add_child(load("res://slice/tests/craft_shots.gd").new())
+		return
+	if "--slice-bhakti" in args:
+		add_child(load("res://slice/tests/devotion_shots.gd").new())
 		return
 	if "--slice-tasks" in args:
 		add_child(load("res://slice/tests/task_shots.gd").new())

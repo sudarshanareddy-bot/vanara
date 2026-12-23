@@ -29,6 +29,8 @@ const MOVES := [
 		["[s_jump] [s_attack]", "Diving slam; harder from higher up"],
 		["[s_interact]", "Finish a dazed enemy; tear out a young palm"],
 		["[s_power]", "Bhakti Wave, for four petals of the lotus"],
+		["[s_shield]", "Rama Nama shield, from Bhakti 2 (pad: hold [s_power])"],
+		["[s_interact]", "Let one go who kneels and gives up"],
 	]],
 	["Weapons", [
 		["[s_wheel]", "Hold: choose. Tap: the one before"],
@@ -46,6 +48,7 @@ const MOVES := [
 		["[s_interact]", "Shake, cut or pull at a tree; a blow does it too"],
 		["[s_bag]", "Your satchel: make medicine and weapons"],
 		["[s_interact]", "Light a diya, or rest at one: heals you and saves"],
+		["[s_interact]", "Chant at a name stone: fills the lotus"],
 	]],
 ]
 
@@ -77,7 +80,7 @@ func press_sound() -> void:
 
 
 func close() -> void:
-	if page == "satchel" and main.level.mode == "play":
+	if page in ["satchel", "bhakti"] and main.level.mode == "play":
 		main.hud.set_play_visible(true)
 	page = ""
 	_waits = null
@@ -420,6 +423,16 @@ func satchel(back := Callable(), at := "") -> void:
 	p.build(_root, at)
 
 
+# ------------------------------------------------------------------ devotion
+func bhakti(back: Callable, at := "") -> void:
+	_open("bhakti", back, 0.42)
+	main.hud.set_play_visible(false)
+	_heading("Bhakti", "", 34.0)
+	var p := SliceDevotionPage.new()
+	p.menu = self
+	p.build(_root, at)
+
+
 # ------------------------------------------------------------------ settings
 func settings(back: Callable, tab := 0) -> void:
 	_open("settings", back, 0.3)
@@ -599,6 +612,7 @@ func pause() -> void:
 	_column([
 		["Resume", main.toggle_pause],
 		["Satchel", satchel.bind(pause)],
+		["Bhakti", bhakti.bind(pause)],
 		["Leaves of lore", leaves.bind(pause)],
 		["Moves", moves.bind(pause)],
 		["Settings", settings.bind(pause)],

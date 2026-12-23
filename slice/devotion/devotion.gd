@@ -69,7 +69,7 @@ func build() -> void:
 ## counted, which it does only once.
 func deed(kind: String, what: String, quiet := false) -> bool:
 	var line: Dictionary = book.deeds[kind]
-	if not quiet and line.fills > 0:
+	if not quiet and kind != "chant": # a stone gives less the second time, see chant()
 		_fill(line.fills)
 	if lv.plan.mine or not lv.progress.keeps: # levels of his own making do not make him a saint
 		return false
@@ -505,8 +505,7 @@ func chant(h: SliceHero, dt: float) -> void:
 		lv.audio.play("bell", -13.0 + 2.0 * g.said, 0.0)
 	if not g.done and g.ct > 2.75:
 		g.done = true
-		if not deed("chant", s.id):
-			_fill(50.0)
+		_fill(book.deeds.chant.fills if deed("chant", s.id) else 50.0)
 		s.shine()
 		SliceFx.burst(lv, h.position + Vector3(0, 0.5, 0), "gold", Vector3.UP, 1.1)
 		SliceFx.burst(lv, h.position + Vector3(0, 3.2, 0), "blessing", Vector3.DOWN, 1.3)

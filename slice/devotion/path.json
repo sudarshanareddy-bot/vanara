@@ -11,13 +11,13 @@
 		"Never rename an id or a kind: saves use them."
 	],
 	"deeds": {
-		"lamp": {"grows": 10, "fills": 0, "name": "Lighting a diya", "says": "A lamp is lit"},
-		"chant": {"grows": 12, "fills": 100, "name": "Chanting Rama's name at a name stone", "says": "Rama's name, chanted"},
-		"pray": {"grows": 8, "fills": 0, "name": "Praying under a peepal", "says": "A prayer under the peepal"},
-		"free": {"grows": 8, "fills": 0, "name": "Freeing a captive", "says": "A captive is free"},
-		"help": {"grows": 12, "fills": 30, "name": "Seeing a task through for others", "says": "He kept his word"},
-		"spare": {"grows": 6, "fills": 25, "name": "Sparing an enemy who gives himself up", "says": "He spared one who gave himself up"},
-		"lore": {"grows": 3, "fills": 0, "name": "Reading a leaf of lore", "says": "A leaf of lore, read"}
+		"lamp": {"icon": "diya", "grows": 10, "fills": 0, "name": "Lighting a diya", "says": "A lamp is lit", "each": "lamp", "lore": "In India a small oil lamp, a diya, is lit at dusk before the gods. Its light stands for knowledge that drives out the dark."},
+		"chant": {"icon": "namestone", "grows": 12, "fills": 100, "name": "Chanting Rama's name at a name stone", "says": "Rama's name, chanted", "each": "stone", "lore": "Rama Nama means the name of Rama. It is sung at work, on journeys and at the end of life, in all the languages of India."},
+		"pray": {"icon": "peepal", "grows": 8, "fills": 0, "name": "Praying under a peepal", "says": "A prayer under the peepal", "each": "land", "lore": "The peepal is a sacred tree. People walk round it, tie threads to it and do not like to cut it down."},
+		"free": {"icon": "rope", "grows": 8, "fills": 0, "name": "Freeing a captive", "says": "A captive is free", "each": "captive", "lore": "To help is the fruit of friendship, says Rama in Valmiki, when he has become Sugriva's friend."},
+		"help": {"icon": "lotus", "grows": 12, "fills": 30, "name": "Seeing a task through for others", "says": "He kept his word", "each": "task", "lore": "To keep a promise is dearer to Rama than a throne. He went into the forest so that his father’s word would stay true."},
+		"spare": {"icon": "hands", "grows": 6, "fills": 25, "name": "Sparing an enemy who gives himself up", "says": "He spared one who gave himself up", "each": "one who kneels", "lore": "In the war Rama tells Lakshmana not to kill one who does not fight, who hides, who flees or who asks for refuge with joined palms."},
+		"lore": {"icon": "lore", "grows": 3, "fills": 0, "name": "Reading a leaf of lore", "says": "A leaf of lore, read", "each": "leaf", "lore": "Valmiki’s poem was first learned by heart and sung. Rama’s own sons, Lava and Kusha, are said to have been its first singers."}
 	},
 	"broken": {"costs": 12, "says": "He struck one who had laid down his weapon"},
 	"levels": [
@@ -25,7 +25,7 @@
 			"lore": "Bhakti means loving devotion. It asks for no riches: a lamp, a flower or a kind deed is enough."},
 		{"need": 35, "name": "The Name", "gives": {"mend": 0.8, "rest": 1.0}, "tell": "Medicine works almost twice as fast, and petals slowly grow back when no enemy is after you.",
 			"lore": "Repeating a holy name is called japa. To many in India, Rama's name is the simplest prayer of all."},
-		{"need": 90, "name": "Son of the Wind's Friend", "gives": {"leap": 0.22}, "tell": "Your second jump carries you higher and further.",
+		{"need": 90, "name": "Leap of the Wind", "gives": {"leap": 0.22}, "tell": "Your second jump carries you higher and further.",
 			"lore": "Hanuman, the Wind's son, is the greatest leaper of the vanaras. In Valmiki, Angada says that he himself could leap a hundred yojanas, but was not sure of the way back."},
 		{"need": 300, "name": "The Banyan's Grip", "gives": {"swing": 0.25}, "tell": "Letting go of a tail swing flings you much further.",
 			"lore": "The vanaras are at home in the trees. Valmiki tells how the forest shook when they went by."},
@@ -37,13 +37,13 @@
 			"lore": "In the epic, illusions fall apart before Rama's arrows. The light round Angada is our own picture of that."}
 	],
 	"powers": [
-		{"id": "wave", "name": "Bhakti Wave", "by": {"start": true}, "cost": 40, "use": "[s_power]", "tell": "Throws back every enemy round you.",
+		{"id": "wave", "icon": "wave", "name": "Bhakti Wave", "by": {"start": true}, "cost": 40, "use": "[s_power]", "tell": "Throws back every enemy round you.",
 			"lore": "Made up for this game: his devotion, so strong that it can be felt."},
-		{"id": "shield", "name": "Rama Nama shield", "by": {"level": 2}, "cost": 30, "lasts": 6.0, "use": "[s_shield]", "tell": "Rama's name circles you for six seconds. Arrows, stones, magic and fire turn into petals. Blows hurt only half as much.",
+		{"id": "shield", "icon": "nameshield", "name": "Rama Nama shield", "by": {"level": 2}, "cost": 30, "lasts": 6.0, "use": "[s_shield]", "tell": "Rama's name circles you for six seconds. Arrows, stones, magic and fire turn into petals. Blows hurt only half as much.",
 			"lore": "In later tellings, the stones of the bridge to Lanka float because Rama's name is written on them."},
-		{"id": "tree", "name": "Uprooted tree", "by": {"done": "watchers"}, "cost": 0, "use": "[s_interact]", "tell": "Tear a great palm out of the ground and swing it. Hold a heavy blow, and you hurl it through a whole row of them.",
+		{"id": "tree", "icon": "palm", "name": "Uprooted tree", "by": {"done": "watchers"}, "cost": 0, "use": "[s_interact]", "tell": "Tear a great palm out of the ground and swing it. Hold a heavy blow, and you hurl it through a whole row of them.",
 			"lore": "Valmiki's vanaras fight with trees and rocks. In Lanka they tear up whole trees and throw them at the rakshasas."},
-		{"id": "boulder", "name": "Boulder hurl", "by": {"done": "level:ch2_boss"}, "built": false, "when": "Chapter 2", "tell": "Lift and throw boulders bigger than yourself."},
+		{"id": "boulder", "icon": "rock", "name": "Boulder hurl", "by": {"done": "level:ch2_boss"}, "built": false, "when": "Chapter 2", "tell": "Lift and throw boulders bigger than yourself."},
 		{"id": "leap", "name": "Mighty leap", "by": {"done": "level:ch2_shore"}, "built": false, "when": "Chapter 2", "tell": "A charged leap over rivers and walls."},
 		{"id": "kama", "name": "Kama-rupa", "by": {"level": 3}, "built": false, "when": "Chapter 2", "tell": "Take another form: small enough to slip past guards, or huge."},
 		{"id": "grip", "name": "Vali's grip", "by": {"done": "level:ch3"}, "built": false, "when": "Chapter 3", "tell": "Seize a large enemy and throw him, as your father could."},
