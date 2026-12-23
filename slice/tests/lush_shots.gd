@@ -4,16 +4,16 @@ extends Node
 ##   godot --rendering-driver vulkan -- --slice-lush [tag=before] [size=1280x720] [only=start,camp]
 
 const PLACES := {
-	"start": Vector3(0, 0, 4), "grove": Vector3(-13, 0, 6), "hall": Vector3(17, 0, 22.5),
+	"start": Vector3(0, 0, 4), "grove": Vector3(-13, 0, 6), "hall": Vector3(14.5, 0, 24),
 	"meadow": Vector3(-12, 0, 46), "shrine": Vector3(5, 0, 46), "tower": Vector3(16, 0, 55.5),
-	"camp": Vector3(2, 0, 66), "wall": Vector3(-12, 0, 80), "gate": Vector3(9, 0, 93), "bank": Vector3(37, 0, 58),
+	"camp": Vector3(2, 0, 66), "wall": Vector3(-17.5, 0, 81), "gate": Vector3(-2.5, 0, 86), "bank": Vector3(37, 0, 58),
 }
 
 ## Wider looks than the player gets, to judge the land as a whole: eye, target.
 const WIDE := {
 	"wide_hall": [Vector3(4, 16, 8), Vector3(24, 3, 28)], "wide_tower": [Vector3(2, 14, 44), Vector3(19, 5, 60)],
 	"wide_start": [Vector3(-10, 13, -14), Vector3(2, 0, 10)], "wide_wall": [Vector3(-2, 12, 60), Vector3(-17, 2, 76)],
-	"wide_bank": [Vector3(26, 13, 46), Vector3(42, -3, 62)], "wide_gate": [Vector3(2, 13, 84), Vector3(13, 2, 98)],
+	"wide_bank": [Vector3(26, 13, 46), Vector3(42, -3, 62)], "wide_gate": [Vector3(-6, 9, 74), Vector3(-1, 3, 90)],
 }
 
 

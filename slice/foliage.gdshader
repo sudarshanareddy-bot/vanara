@@ -38,7 +38,8 @@ void fragment() {
 	if (1.0 - smoothstep(0.7, 1.8, length(wp - CAMERA_POSITION_WORLD)) > grain) discard;
 	ALBEDO = t.rgb * tint.rgb;
 	NORMAL_MAP = texture(normal_tex, UV).rgb;
-	ROUGHNESS = texture(orm_tex, UV).g;
+	ROUGHNESS = max(texture(orm_tex, UV).g, cut > 0.0 ? 0.62 : 0.0); // damp leaves, not glass
+	SPECULAR = cut > 0.0 ? 0.3 : 0.5;
 	METALLIC = 0.0;
 	if (cut > 0.0) BACKLIGHT = t.rgb * 0.35;
 }

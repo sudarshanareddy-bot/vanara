@@ -27,7 +27,7 @@ const KINDS := {
 ## stand beside the model as <kind>.blocks.json. age: how much moss has grown.
 const SCANS := {
 	"gopuram_old": {"tint": Color(0.86, 0.84, 0.78), "age": 0.8},
-	"arch": {"tint": Color(0.95, 0.9, 0.82), "age": 0.9, "wall": "rabdentse_ruins_wall/rabdentse_ruins_wall_diff_1k.jpg"},
+	"arch": {"tint": Color(0.95, 0.9, 0.82), "age": 0.65, "wall": "rabdentse_ruins_wall/rabdentse_ruins_wall_diff_1k.jpg"},
 	"wall": {"age": 0.6}, "pillar": {"tint": Color(0.85, 0.88, 0.88), "age": 0.7},
 	"elephant_stone": {"age": 1.0, "tint": Color(0.6, 0.6, 0.58)}, "nandi": {"age": 0.25}, "hut": {"age": 0.0, "tint": Color(0.8, 0.76, 0.68)},
 }

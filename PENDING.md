@@ -46,8 +46,16 @@ A plain list of everything not done yet in Vanara. Ticked items are done.
 ## v0.8.1 (23 Dec, clean contact with trees)
 - [x] Solid shape of every tree measured from its drawn bark; head, body, hands and feet rest on it.
 - [x] Trunks always solid; leaves before the camera fold aside whole; an outline shows Angada behind wood or stone.
-- [ ] Rocks, stumps and roots on the ground can still be walked through.
+- [x] Rocks, stumps and roots on the ground are solid (done in v0.9.0).
 
 ## v0.7.0 (22 Dec, Angada's new look)
 - Done: Angada is Reddy's Meshy model, rigged by `tools/rig_angada.py` (slow: about 5 minutes), with fur, tail and cloth in `slice/angada_look.gd` and the two `slice/angada_*.gdshader` files. Closer, lower camera.
 - An artist will remake him later. Known limits of the stand-in: one fused mesh (the dhoti stretches at full stride), no back armour.
+
+## v0.9.0 (23 Dec, the lush jungle of Kishkindha)
+- Done: living grass (`slice/meadow.gd`), 24 models chosen by Reddy: trees by region (`_tree_for` in `slice/level.gd`), temple pieces (`PLACES` in `slice/buildings.gd`), animals (`WILDLIFE` in `slice/level.gd`, movement in `slice/animal.gdshader`).
+- To add a model: put it in its own folder as `src.glb`, add a line to `SPECS` in `tools/prepare_plants.py`, `prepare_props.py` or `prepare_animals.py`, and run it.
+- Angada's shadow uses a light copy of his body (`tools/make_shadow_body.py`): run it again when his model changes.
+- [ ] Elephants stand and feed; they do not walk yet. Monkeys stay on the ground.
+- [ ] Animal sounds. Teak, sal, neem, ashoka and the other trees on the design doc's list.
+- [ ] The mood switch when rakshasas are near.

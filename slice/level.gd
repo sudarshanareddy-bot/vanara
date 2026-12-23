@@ -488,7 +488,7 @@ func _dress() -> void:
 func _low_plant(wet: float, rng: RandomNumberGenerator) -> String:
 	if wet > 0.15:
 		return ["k_fern1", "k_fern2", "k_fern3", "k_fern4", "k_fern5", "k_fern2"][rng.randi() % 6]
-	return ["k_bush", "calathea_orbifolia_01", "anthurium_botany_01", "k_bush", "k_fern2"][rng.randi() % 5]
+	return ["k_bush", "calathea_orbifolia_01", "k_fern3", "k_bush", "k_fern2"][rng.randi() % 5]
 
 
 func _tall_plant(wet: float, rng: RandomNumberGenerator) -> String:

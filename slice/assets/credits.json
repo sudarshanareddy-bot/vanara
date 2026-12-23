@@ -77,6 +77,181 @@
       "source": "Poly Haven (polyhaven.com)",
       "licence": "CC0",
       "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/build/hall.glb, gopuram.glb",
+      "use": "temple hall and gate tower",
+      "source": "\"South Indian Temple - Modular Kit\" by rSquare, https://sketchfab.com/3d-models/25f0176668004faa98ec351e04e58920",
+      "licence": "CC BY 4.0 (attribution required; simplified and re-coloured for Vanara)",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/build/gopuram_old.*",
+      "use": "carved temple tower west of the first camp",
+      "source": "\"Ancient Hindu temple tower, gopuram\" by abhi_soni14, https://sketchfab.com/3d-models/ancient-hindu-temple-tower-gopuram-1449065e882445b188f08ca033d25218",
+      "licence": "CC BY 4.0 (attribution required; simplified and re-coloured for Vanara)",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/build/arch.*",
+      "use": "gate to Vikata (stone texture added)",
+      "source": "\"Temple arch-3DView\" by Er.B.Nijithkumar, https://sketchfab.com/3d-models/temple-arch-3dview-a724b52dd9004fc892c59b1b5f5ec1eb",
+      "licence": "CC BY 4.0 (attribution required; simplified and re-coloured for Vanara)",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/build/wall.*",
+      "use": "ruined temple walls",
+      "source": "\"Free - 3D Scan of 9th Century Temple Outer Wall\" by Akhanda Setu, https://sketchfab.com/3d-models/free-3d-scan-of-9th-century-temple-outer-wall-7ad2f66af45544deaa9465b678bc9f56",
+      "licence": "CC BY 4.0 (attribution required; simplified and re-coloured for Vanara)",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/build/pillar.*",
+      "use": "fallen temple pillars",
+      "source": "\"Free 3DScan 9th Century Pillar\" by Akhanda Setu, https://sketchfab.com/3d-models/free-3dscan-9th-century-pillar-f16d9708a3d84c0d8c36376dc176a9af",
+      "licence": "CC BY 4.0 (attribution required; simplified and re-coloured for Vanara)",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/build/elephant_stone.*",
+      "use": "stone elephants",
+      "source": "\"Broken Elephant Statue at Hampi\" by renderman47, https://sketchfab.com/3d-models/broken-elephant-statue-at-hampi-b62673759c7c4abdb0bbe20b97355a7e",
+      "licence": "CC BY 4.0 (attribution required; simplified and re-coloured for Vanara)",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/build/nandi.*",
+      "use": "Nandi by the shrine",
+      "source": "\"Nandi Bull DMA\" by pressefr, https://sketchfab.com/3d-models/nandi-bull-dma-294bbedb343144f2bf59497a8db049fd",
+      "licence": "CC BY 4.0 (attribution required; simplified and re-coloured for Vanara)",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/build/hut.*",
+      "use": "vanara huts at the start",
+      "source": "\"Hut with Thatched Pointed Roof\" by rhcreations, https://sketchfab.com/3d-models/hut-with-thatched-pointed-roof-f1bfdb0889564acd837bc95e8472c70b",
+      "licence": "CC BY 4.0 (attribution required; simplified and re-coloured for Vanara)",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/env/kish/k_banyan.*",
+      "use": "banyan trees",
+      "source": "\"Big banyan tree 3d model free\" by iGauravRajput, https://sketchfab.com/3d-models/big-banyan-tree-3d-model-free-730023dc312a45668e0734bf6c66c265",
+      "licence": "CC BY 4.0 (attribution required; simplified and re-coloured for Vanara)",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/env/kish/k_banyan_old.*",
+      "use": "old banyans with hanging roots",
+      "source": "\"Chinese Banyan (Ficus Microcarpa)\" by Valery.Li, https://sketchfab.com/3d-models/chinese-banyan-ficus-microcarpa-2a0dbcdf8f5d48f5ad79987c7a8170ce",
+      "licence": "CC BY 4.0 (attribution required; simplified and re-coloured for Vanara)",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/env/kish/k_mango.*",
+      "use": "mango trees",
+      "source": "\"Mango Tree\" by stealth86, https://sketchfab.com/3d-models/mango-tree-4b186052228d43d8b3fbb63213677de8",
+      "licence": "CC BY 4.0 (attribution required; simplified and re-coloured for Vanara)",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/env/kish/k_peepal.*",
+      "use": "peepal trees",
+      "source": "\"Peepal tree (Ficus religiosa), fig or Bodhi tree\" by iGauravRajput, https://sketchfab.com/3d-models/peepal-tree-ficus-religiosa-fig-or-bodhi-tree-5efc6feafea145a0bbf7604d49cc0d37",
+      "licence": "CC BY 4.0 (attribution required; simplified and re-coloured for Vanara)",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/env/kish/k_palm.*",
+      "use": "coconut palms",
+      "source": "\"Coconut Palm\" by evolveduk, https://sketchfab.com/3d-models/coconut-palm-26e787f2ff2e4c0fb004c3b0210805a3",
+      "licence": "CC BY 4.0 (attribution required; simplified and re-coloured for Vanara)",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/env/kish/k_bamboo.*",
+      "use": "bamboo",
+      "source": "\"bamboo\" by evolveduk, https://sketchfab.com/3d-models/bamboo-a02bf0e3ffe44617ad49daf3cd94fe59",
+      "licence": "CC BY 4.0 (attribution required; simplified and re-coloured for Vanara)",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/env/kish/k_banana.*",
+      "use": "banana plants",
+      "source": "\"Banana Plant\" by evolveduk, https://sketchfab.com/3d-models/banana-plant-85695b82c7ba4b3497a663616cc3bf25",
+      "licence": "CC BY 4.0 (attribution required; simplified and re-coloured for Vanara)",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/env/kish/k_banana2, k_monstera*, k_fern*, k_arecanut*",
+      "use": "ferns, broad-leaved plants, small palms",
+      "source": "\"Tropical Plants Pack M02P\" by MozzarellaARC, https://sketchfab.com/3d-models/tropical-plants-pack-m02p-2f093afb792742438f0f7ba7eaab90f0",
+      "licence": "CC BY 4.0 (attribution required; simplified and re-coloured for Vanara)",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/env/kish/k_bush.*",
+      "use": "low green bushes",
+      "source": "\"Realistic HD Chinese jungle geranium (6/10)\" by PlantCatalog, https://sketchfab.com/3d-models/realistic-hd-chinese-jungle-geranium-610-38916dda0334496c98b3aa19772fb3c7",
+      "licence": "CC BY 4.0 (attribution required; simplified and re-coloured for Vanara)",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/env/kish/k_ixora.*",
+      "use": "flowering Ixora bushes",
+      "source": "\"Realistic HD Chinese jungle geranium (2/10)\" by PlantCatalog, https://sketchfab.com/3d-models/realistic-hd-chinese-jungle-geranium-210-268a0cc517c24094b66b27b6b8047d7c",
+      "licence": "CC BY 4.0 (attribution required; simplified and re-coloured for Vanara)",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/env/kish/k_lotus.*",
+      "use": "lotus along the river bank",
+      "source": "\"Lotus Flower\" by Valery.Li, https://sketchfab.com/3d-models/lotus-flower-ebb4ed6bd8c442be88f9cdf7f0ebcf27",
+      "licence": "CC BY 4.0 (attribution required; simplified and re-coloured for Vanara)",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/wildlife/elephant.glb",
+      "use": "elephants",
+      "source": "\"Asian elephant\" by planeta-elefante, https://sketchfab.com/3d-models/asian-elephant-b84c5473df474f30b9637404ae42be61",
+      "licence": "CC BY 4.0 (attribution required; simplified and re-coloured for Vanara)",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/wildlife/chital.*",
+      "use": "chital deer",
+      "source": "\"Low poly Chital Deer Animal 3d model free\" by iRahulRajput, https://sketchfab.com/3d-models/low-poly-chital-deer-animal-3d-model-free-cc5692c5572d4624bc64434078a929d5",
+      "licence": "CC BY 4.0 (attribution required; simplified and re-coloured for Vanara)",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/wildlife/blackbuck.*",
+      "use": "blackbuck",
+      "source": "\"Blackbuck Indian antelope 3d model free\" by iRahulRajput, https://sketchfab.com/3d-models/blackbuck-indian-antelope-3d-model-free-87bd8a235c234d1fb8eb54e96cbdc156",
+      "licence": "CC BY 4.0 (attribution required; simplified and re-coloured for Vanara)",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/wildlife/macaque.*",
+      "use": "monkeys",
+      "source": "\"Low poly Curious Monkey 3d model free\" by iRahulRajput, https://sketchfab.com/3d-models/low-poly-curious-monkey-3d-model-free-6878f55b143c400e84e401a5e496dabd",
+      "licence": "CC BY 4.0 (attribution required; simplified and re-coloured for Vanara)",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/wildlife/peacock.*",
+      "use": "peacocks",
+      "source": "\"Peacock 3D Model\" by Pratham Ambre, https://sketchfab.com/3d-models/peacock-3d-model-28890ebd5b7a400d85a1477007053bd0",
+      "licence": "CC BY 4.0 (attribution required; simplified and re-coloured for Vanara)",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/wildlife/myna.*",
+      "use": "mynas",
+      "source": "\"Common Myna 3d Model Free\" by iRahulRajput, https://sketchfab.com/3d-models/common-myna-3d-model-free-102ccde8b113480fab81de79e432dcd5",
+      "licence": "CC BY 4.0 (attribution required; simplified and re-coloured for Vanara)",
+      "commercial_ok": true
     }
   ]
 }

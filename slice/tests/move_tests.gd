@@ -229,6 +229,8 @@ func _scramble() -> void:
 			var slow := DT if r % 3 else 0.09 # also on a computer that drops to 11 frames a second
 			m.tick(slow, d * SliceMover.SPEED, d, _screen(d), rng.randf() < 0.05, rng.randf() < 0.5)
 			m.events.clear()
+			if w.height(m.pos.x, m.pos.z) - m.pos.y > maxf(under, 0.12):
+				print("    %.2f m under at %.1v (%s)" % [w.height(m.pos.x, m.pos.z) - m.pos.y, m.pos, m.state])
 			under = maxf(under, w.height(m.pos.x, m.pos.z) - m.pos.y)
 			air = air + slow if m.state == "air" else 0.0
 			long_air = maxf(long_air, air)

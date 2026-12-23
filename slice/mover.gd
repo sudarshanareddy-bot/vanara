@@ -594,6 +594,8 @@ func _on_hoist(h: float) -> void:
 	var b: Vector3 = _hoist[1]
 	var flat := a.lerp(b, smoothstep(0.5, 1.0, k))
 	pos = Vector3(flat.x, lerpf(a.y, b.y + 0.12, smoothstep(0.0, 0.6, k)) - 0.12 * smoothstep(0.7, 1.0, k), flat.z)
+	# over a rounded edge the ground can be higher than either end
+	pos.y = maxf(pos.y, world.height(pos.x, pos.z) - 0.05)
 	up = up.slerp(Vector3.UP, clampf(h * 12.0, 0, 1)) if up.dot(Vector3.UP) < 0.999 else Vector3.UP
 	if k >= 1.0:
 		pos = b
