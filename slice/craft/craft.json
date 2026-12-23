@@ -37,7 +37,7 @@
 			"lore": "Slender arecanut palms stand in rows in South India's gardens. Their fallen leaf sheaths make cups and plates.", "tells": "Its tough fibres twist into rope."},
 		"banana": {"name": "Banana plant", "kinds": ["k_banana", "k_banana2"], "way": "cut", "say": "Cut banana leaves", "gives": {"leaf": 2, "banana": 1}, "again": 75,
 			"lore": "Feasts in South India are still served on a banana leaf. Healers wrap their medicines in it.", "tells": "Broad leaves to wrap medicine in."},
-		"wild": {"name": "Wild hardwood", "kinds": ["island_tree"], "way": "kick", "say": "Break off a dead bough", "gives": {"hardwood": 2}, "again": 90,
+		"wild": {"name": "Old forest tree", "kinds": ["island_tree"], "way": "kick", "say": "Break off a dead bough", "gives": {"hardwood": 2}, "again": 90,
 			"lore": "Vanaras fought with what the forest gave them. In the war of Lanka they tore up whole trees and swung them.", "tells": "A hard kick brings down heavy boughs."},
 		"rock": {"name": "Mossy rock", "kinds": ["rock_moss_set_01"], "way": "break", "say": "Break off a stone", "gives": {"stone": 1}, "again": 60, "low": true,
 			"lore": "Stones and boulders were the vanaras' first weapons, and later the bridge to Lanka.", "tells": "Strike it for stones."}

@@ -282,7 +282,9 @@ func shake(n: Dictionary, from: Vector3, power: float) -> void:
 			var hung := ff.filter(func(f): return f[0] == id)
 			if not hung.is_empty():
 				at = (hung[0][1] as Node3D).position
-				vel -= n.way * 0.3
+				vel = vel * 0.35 - n.way * 0.2 # nearly straight down: he can drop them on a head
+				if id == "coconut":
+					vel = _over_a_head(at, vel)
 				(hung[0][1] as Node3D).queue_free()
 				ff.erase(hung[0])
 			else: # torn or cut off, it springs away from the trunk towards him
@@ -297,6 +299,18 @@ func shake(n: Dictionary, from: Vector3, power: float) -> void:
 	_spent(n)
 	if lv.bag.meet(n.id):
 		lv.progress.want()
+
+
+## A rakshasa nearly below: the coconut leans his way.
+func _over_a_head(at: Vector3, vel: Vector3) -> Vector3:
+	for e in lv.demons:
+		if not is_instance_valid(e) or e.dead or not e.visible or e.state == "dormant":
+			continue
+		var to: Vector3 = e.global_position - at
+		var flat := to * Vector3(1, 0, 1)
+		if to.y < -1.5 and flat.length() < 2.4:
+			return flat / sqrt(2.0 * (-to.y - e.tall()) / 17.0) if -to.y > e.tall() + 0.5 else vel
+	return vel
 
 
 func _spent(n: Dictionary) -> void:

@@ -1361,7 +1361,9 @@ func take_hit(dmg: float, from: Vector3) -> bool:
 		return false
 	hp -= dmg
 	level.grove.stop(self)
-	flourish = 0.0
+	if flourish > 0.0:
+		flourish = 0.0
+		anim.speed_scale = 1.0
 	crouch(false)
 	last_hit = Time.get_ticks_msec() / 1000.0
 	flash(0.7)
