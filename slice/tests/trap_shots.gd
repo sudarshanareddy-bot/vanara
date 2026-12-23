@@ -3,6 +3,7 @@ extends "res://slice/tests/fight_shots.gd"
 ##   godot --rendering-driver vulkan --fixed-fps 24 -- --slice-traps scene=lift,throw,bodies,pit,snare,netted,log,darts,fire,rocks,own,bait [what=stone,log] [quick|near|clip] [every=4] [size=640x360]
 ## "sign": only how each trap of the level looks before anyone has touched it.
 
+const OPEN := Vector3(1, 0, 31) ## the first camp, once it is empty
 const A := Vector3(-8, 0, 4) ## open ground, away from the talk at the start
 
 
@@ -34,12 +35,12 @@ func _lift() -> void:
 
 func _throw() -> void:
 	for kind_ in _kinds(["stone", "boulder", "log", "pot", "firepot"]):
-		await _here()
+		await _here(OPEN)
 		var to := Vector3(1, 0, 1).normalized()
 		h.facing = atan2(to.x, to.z)
 		lv.loose.lay(kind_, h.position + to)
-		_foe(lv.ground([A.x + 5.0, A.z + 5.0]), 90.0)
-		_foe(lv.ground([A.x + 6.4, A.z + 4.6]), 90.0)
+		_foe(lv.ground([OPEN.x + 5.0, OPEN.z + 5.0]), 90.0)
+		_foe(lv.ground([OPEN.x + 6.4, OPEN.z + 4.6]), 90.0)
 		print("throw %s from frame %d" % [kind_, n])
 		await _press("s_interact")
 		await _wait(1.0)
@@ -48,7 +49,7 @@ func _throw() -> void:
 
 
 func _bodies() -> void:
-	await _here()
+	await _here(OPEN)
 	var d := _foe(h.position + Vector3(0, 0, 1.2), 50.0)
 	d.state = "guard"
 	d.facing = 0.0
@@ -113,9 +114,11 @@ func _snare() -> void:
 
 
 func _netted() -> void:
-	var tr := _trap("snare")
-	await _here(tr.at + Vector3(1, 0, 4.5))
-	var d := _foe(tr.at + Vector3(0, 0, -3.5), 90.0)
+	lv.traps.clear()
+	await _here(OPEN + Vector3(0.6, 0, 3.6))
+	var tr: SliceTrap = lv.traps.add({"kind": "snare", "at": [OPEN.x, OPEN.z]}, "snare8")
+	h.facing = PI
+	var d := _foe(tr.at + Vector3(0, 0, -3.0), 90.0)
 	d.cd = 999.0
 	await _wait(2.6)
 	await _press("s_attack")
@@ -163,7 +166,7 @@ func _rocks() -> void:
 
 func _own() -> void:
 	for id in _kinds(["vine_snare", "bamboo_spikes", "rockfall"]):
-		await _here()
+		await _here(OPEN)
 		lv.bag.d.traps[id] = 1
 		lv.bag.d.trap = id
 		h.facing = 0.8
@@ -178,7 +181,7 @@ func _own() -> void:
 
 
 func _bait() -> void:
-	await _here()
+	await _here(OPEN)
 	lv.bag.d.traps.mango_bait = 1
 	lv.bag.d.trap = "mango_bait"
 	await _press("s_trap")

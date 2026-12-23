@@ -70,7 +70,12 @@ func _pour(m: Material) -> void:
 	var o := MeshInstance3D.new()
 	o.mesh = st.commit()
 	m = m.duplicate()
-	(m as BaseMaterial3D).cull_mode = BaseMaterial3D.CULL_DISABLED
+	var oil := m as StandardMaterial3D
+	oil.cull_mode = BaseMaterial3D.CULL_DISABLED
+	oil.albedo_color = Color(0.045, 0.03, 0.02) # black with a brown cast, wet but no mirror of the sky
+	oil.metallic = 0.0
+	oil.metallic_specular = 0.25
+	oil.roughness = 0.42
 	o.material_override = m
 	add_child(o)
 
