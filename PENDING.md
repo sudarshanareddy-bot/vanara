@@ -112,3 +112,11 @@ A plain list of everything not done yet in Vanara. Ticked items are done.
 - Checks: `part=tale`. Pictures: `-- --slice-story scene=opening,ending,leaf,leaves,meet,shrinetalk,freedtalk,gatetalk,bundle quick size=1600x900` (one land scene can take several minutes on the build machine).
 - [ ] Reddy to confirm the story choices listed in the design doc.
 - [ ] No voices and no sound for scenes yet (on hold).
+
+## v0.18.0 (23 Dec, gathering and crafting)
+- [x] Ten kinds of trees, plants and rocks give goods, each gathered in its own way; everything flies to Angada by itself. `slice/craft/grove.gd`.
+- [x] Satchel page (B): three weapons to make, four improvements, one medicine; mango and coconut water come straight from the trees. All numbers and words are in `slice/craft/craft.json`: new trees, goods, medicines and improvements need no code.
+- [x] Medicine wheel (hold F), weapons 4 to 6 on the weapon wheel, arrows that come back by themselves.
+- [ ] Neem is in the book but not in the land yet: as soon as a tree model `k_neem` is planted, its leaves and the salve recipe show up.
+- [ ] Bow, hammer, club and all goods are simple built shapes (`slice/craft/goods.gd`) for the artist to replace.
+- [ ] Sounds of chopping, fruit falling and the bowstring (sound is held off for now).

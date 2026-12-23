@@ -9,7 +9,7 @@ extends Control
 
 const LESSONS := [ ## the first useful one is shown
 	["dodge", "[s_dodge]  Dodge just before the blow lands"],
-	["heal", "[s_heal]  Neem salve heals you"],
+	["heal", "[s_heal]  Take a neem salve: it heals you"],
 	["light", "[s_attack]  Strike. Keep pressing for a combo"],
 	["heavy", "[s_heavy]  Heavy blow. Hold it to hit harder"],
 	["wave", "[s_power]  Bhakti Wave throws them all back"],
@@ -19,6 +19,9 @@ const LESSONS := [ ## the first useful one is shown
 	["climb", "Walk into any tree, cliff or ruin to climb it"],
 	["crouch", "[s_crouch]  Crouch. Tall leaves hide you"],
 	["call", "[s_call]  Call like a koel: one guard comes to look"],
+	["gather", "[s_interact]  Shake it, and see what the tree gives"],
+	["bag", "[s_bag]  Open your satchel to make something"],
+	["cure", "Hold [s_heal]  to choose another medicine"],
 	["wheel", "Hold [s_wheel]  to choose another weapon"],
 	["moves", "[s_moves]  See every move, at any time"],
 ]
@@ -167,6 +170,9 @@ func _useful(id: String, h: SliceHero, lv: SliceLevel) -> bool:
 		"crouch": return calm and h.mover.grounded() and _near(h, lv, 17.0, false) > 0
 		"call": return calm and h.hidden() and _near(h, lv, 16.0, false) > 0
 		"wheel": return calm and learned.has("heavy") and learned.has("climb")
+		"gather": return calm and h.gather.is_empty() and not lv.grove.near(h).is_empty()
+		"bag": return calm and not lv.bag.could().is_empty()
+		"cure": return calm and lv.bag.cures().size() > 1 and learned.has("bag")
 		"moves": return calm and learned.has("wheel")
 	return false
 
@@ -185,5 +191,8 @@ func _done(id: String, h: SliceHero, lv: SliceLevel) -> bool:
 		"crouch": return h.crouching
 		"call": return h.call_cd > 0.0
 		"wheel": return _weapon != "" and _weapon != h.weapon and h.weapon != "tree" and _weapon != "tree"
+		"gather": return not h.gather.is_empty()
+		"bag": return false # nor this
+		"cure": return lv.bag.d.cure != "salve"
 		"moves": return false # the menu says so itself
 	return false

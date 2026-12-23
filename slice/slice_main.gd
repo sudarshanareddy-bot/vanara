@@ -10,6 +10,7 @@ extends Node
 ##   --slice-lush   save stills of the land from fixed places
 ##   --slice-moves   film running, climbing, leaping and striking
 ##   --slice-fight   film the weapons, finishers and the tail hang
+##   --slice-craft   film the trees, the crafted weapons and the satchel
 ##   --slice-ui   save a picture of every screen, sign and hint
 ##   --slice-tasks   film The Mango Groves being played (level=mango_groves)
 ##   --slice-story   save pictures of talks, films and leaves of lore
@@ -105,6 +106,9 @@ func _ready() -> void:
 	if "--slice-stealth" in args:
 		add_child(load("res://slice/tests/stealth_shots.gd").new())
 		return
+	if "--slice-craft" in args:
+		add_child(load("res://slice/tests/craft_shots.gd").new())
+		return
 	if "--slice-tasks" in args:
 		add_child(load("res://slice/tests/task_shots.gd").new())
 		return
@@ -162,6 +166,9 @@ func _input(ev: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		elif SliceKeys.hit(ev, "s_moves"):
 			toggle_pause(true)
+			get_viewport().set_input_as_handled()
+		elif SliceKeys.hit(ev, "s_bag") and not level.hero.dead:
+			toggle_pause(false, true)
 			get_viewport().set_input_as_handled()
 
 
@@ -222,7 +229,7 @@ func _begin(place := "start") -> void:
 	_pointer()
 
 
-func toggle_pause(to_moves := false) -> void:
+func toggle_pause(to_moves := false, to_bag := false) -> void:
 	paused = not paused
 	if paused:
 		get_tree().paused = true
@@ -230,6 +237,8 @@ func toggle_pause(to_moves := false) -> void:
 		Engine.time_scale = 1.0 # a blow may have slowed time; the level sets it again
 		if to_moves:
 			menu.moves(toggle_pause)
+		elif to_bag:
+			menu.satchel(toggle_pause)
 		else:
 			menu.pause()
 	else:

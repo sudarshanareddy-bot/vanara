@@ -31,6 +31,22 @@ const M := {
 	# the sling: from a distance, from the trees
 	"k1": {"clip": "Knife_Throw", "from": 0.08, "hit": 0.36, "out": 0.44, "to": 0.62, "wind": 1.35, "snap": 1.4, "rest": 1.0, "shape": "shot", "shot": "stone", "range": 17.0, "dmg": 11.0, "power": 0.6, "poise": 3.0, "lunge": 0.0, "sound": "swing1"},
 	"k2": {"clip": "Spear_Throw", "from": 0.12, "hold": 0.4, "hit": 0.6, "out": 0.76, "to": 1.05, "wind": 1.0, "snap": 1.3, "rest": 1.3, "shape": "shot", "shot": "big", "range": 22.0, "dmg": 24.0, "power": 2.0, "poise": 12.0, "lunge": 0.0, "effect": "down", "sound": "swing2", "charge": 1.6},
+	# the mango-wood club: light and very fast, every hit a small prayer
+	"c1": {"clip": "Sword_Regular_A", "from": 0.08, "hit": 0.24, "out": 0.28, "to": 0.43, "wind": 1.7, "snap": 1.9, "rest": 1.1, "shape": "arc", "range": 2.4, "arc": 130.0, "dmg": 8.5, "power": 0.5, "poise": 4.0, "lunge": 2.4, "sound": "swing0", "bhakti": 1.5},
+	"c2": {"clip": "Sword_Regular_B", "from": 0.12, "hit": 0.27, "out": 0.31, "to": 0.53, "wind": 1.7, "snap": 1.9, "rest": 1.2, "shape": "arc", "range": 2.4, "arc": 130.0, "dmg": 8.5, "power": 0.5, "poise": 4.0, "lunge": 1.8, "sound": "swing1", "bhakti": 1.5},
+	"c3": {"clip": "Kick_Front", "from": 0.2, "hit": 0.38, "out": 0.46, "to": 0.75, "wind": 1.9, "snap": 1.8, "rest": 1.6, "shape": "arc", "range": 2.1, "arc": 90.0, "dmg": 9.0, "power": 0.9, "poise": 5.0, "lunge": 1.8, "sound": "swing0", "limb": true, "bhakti": 1.5},
+	"c4": {"clip": "Sword_Regular_A", "from": 0.08, "hit": 0.24, "out": 0.28, "to": 0.43, "wind": 1.7, "snap": 1.9, "rest": 1.1, "shape": "arc", "range": 2.4, "arc": 130.0, "dmg": 9.0, "power": 0.5, "poise": 4.0, "lunge": 1.8, "sound": "swing1", "bhakti": 1.5},
+	"c5": {"clip": "Sword_Regular_C", "from": 0.3, "hit": 0.82, "out": 0.96, "to": 1.4, "wind": 2.4, "snap": 2.2, "rest": 1.9, "shape": "arc", "range": 2.8, "arc": 120.0, "dmg": 20.0, "power": 1.8, "poise": 12.0, "lunge": 2.2, "effect": "down", "sound": "swing2", "bhakti": 3.0},
+	"c_rush": {"clip": "Sword_Dash", "from": 0.12, "hold": 0.24, "hit": 0.34, "out": 0.46, "to": 0.9, "wind": 1.7, "snap": 1.5, "rest": 1.6, "shape": "line", "range": 3.4, "width": 1.5, "dmg": 22.0, "power": 1.6, "poise": 12.0, "lunge": 5.5, "effect": "down", "sound": "swing2", "charge": 1.0, "bhakti": 2.0},
+	"c_whirl": {"clip": "Two_Hand_Swing", "from": 0.26, "hit": 0.5, "out": 0.68, "to": 1.0, "wind": 1.9, "snap": 1.0, "rest": 1.6, "shape": "ring", "range": 2.7, "dmg": 15.0, "power": 1.6, "poise": 8.0, "lunge": 1.0, "sound": "swing2", "spin": [0.34, 0.68, 1.0], "again": 0.6, "bhakti": 1.5},
+	# the stone hammer: slow, and the ground feels every blow
+	"h1": {"clip": "Two_Hand_Swing", "from": 0.18, "hit": 0.52, "out": 0.8, "to": 1.25, "wind": 0.85, "snap": 1.1, "rest": 1.1, "shape": "arc", "range": 3.1, "arc": 170.0, "dmg": 30.0, "power": 3.0, "poise": 20.0, "lunge": 2.0, "effect": "down", "sound": "swing2"},
+	"h2": {"clip": "Overhead_Slam", "from": 0.12, "hit": 0.76, "out": 1.0, "to": 1.5, "wind": 1.0, "snap": 1.9, "rest": 1.1, "shape": "slam", "range": 3.6, "dmg": 40.0, "power": 2.2, "poise": 28.0, "lunge": 2.2, "effect": "down", "sound": "swing2"},
+	"h_quake": {"clip": "Overhead_Slam", "from": 0.08, "hold": 0.5, "hit": 0.76, "out": 1.1, "to": 1.6, "wind": 0.9, "snap": 1.9, "rest": 1.0, "shape": "slam", "range": 4.4, "dmg": 46.0, "power": 2.6, "poise": 36.0, "lunge": 2.0, "effect": "down", "sound": "swing2", "charge": 1.5},
+	"h_launch": {"clip": "Golf_Drive", "from": 0.98, "hit": 1.5, "out": 1.72, "to": 2.1, "wind": 1.15, "snap": 1.7, "rest": 1.0, "shape": "arc", "range": 3.2, "arc": 130.0, "dmg": 34.0, "power": 0.8, "poise": 28.0, "lunge": 2.0, "effect": "launch", "sound": "swing2"},
+	# the bamboo bow: fast and far; a full draw goes through a row of them
+	"b1": {"clip": "Bow_Draw", "from": 0.3, "hit": 1.06, "out": 1.18, "to": 1.6, "wind": 2.5, "snap": 1.6, "rest": 1.9, "shape": "shot", "shot": "arrow", "range": 24.0, "dmg": 14.0, "power": 0.5, "poise": 4.0, "lunge": 0.0, "sound": "swing0"},
+	"b2": {"clip": "Bow_Draw", "from": 0.2, "hold": 0.95, "hit": 1.06, "out": 1.25, "to": 1.7, "wind": 2.1, "snap": 1.4, "rest": 1.6, "shape": "shot", "shot": "arrow", "range": 30.0, "dmg": 22.0, "power": 1.4, "poise": 10.0, "lunge": 0.0, "effect": "down", "sound": "swing1", "charge": 1.3, "pierce": true},
 	# a young palm torn out of the ground: slow and enormous
 	"t1": {"clip": "Two_Hand_Swing", "from": 0.2, "hit": 0.52, "out": 0.86, "to": 1.3, "wind": 0.85, "snap": 0.9, "rest": 1.1, "shape": "arc", "range": 4.4, "arc": 200.0, "dmg": 34.0, "power": 4.0, "poise": 26.0, "lunge": 1.2, "effect": "down", "sound": "swing2", "wear": 1},
 	"t2": {"clip": "Two_Hand_Swing", "from": 0.26, "hit": 0.5, "out": 0.86, "to": 1.3, "wind": 0.8, "snap": 0.6, "rest": 1.1, "shape": "ring", "range": 4.4, "dmg": 38.0, "power": 4.5, "poise": 26.0, "lunge": 1.0, "effect": "down", "sound": "swing2", "spin": [0.36, 0.84, 1.0], "wear": 1},
@@ -52,9 +68,17 @@ const KIT := {
 		"finish": [["f_stab", "f_kick"]], "speed": 1.0},
 	"sling": {"name": "Sling", "light": ["k1"], "heavy": "k2", "after": ["k2"], "dash": "k1",
 		"finish": [["f_round", "f_spin"]], "speed": 1.0},
+	"club": {"name": "Mango-wood club", "light": ["c1", "c2", "c3", "c4", "c5"], "heavy": "c_rush", "after": ["c_whirl", "c_whirl", "g_launch", "c_rush"], "dash": "c_rush",
+		"finish": [["f_kick", "f_round", "f_over"]], "speed": 1.08},
+	"hammer": {"name": "Stone hammer", "light": ["h1", "h2"], "heavy": "h_quake", "after": ["h_launch", "h_quake"], "dash": "h2",
+		"finish": [["f_kick", "f_over"], ["f_golf"]], "speed": 0.9},
+	"bow": {"name": "Bamboo bow", "light": ["b1"], "heavy": "b2", "after": ["b2"], "dash": "b1",
+		"finish": [["f_round", "f_spin"]], "speed": 1.0},
 	"tree": {"name": "Uprooted palm", "light": ["t1", "t2"], "heavy": "t_over", "after": ["t_over", "t_over"], "dash": "t1",
 		"finish": [["f_over"]], "speed": 0.8},
 }
-const ORDER := ["gada", "spear", "sling"]
+static var ORDER: Array = ["gada", "spear", "sling"] ## what he owns; the bag adds what he makes
+const SHOOTS := ["sling", "bow"] ## strike from afar, also out of a tree
+const QUIVER := 12
 const PALM_LIFE := 7 ## blows before the palm breaks
 const SPEARS := 3

@@ -25,6 +25,8 @@ var hud: Node
 var audio: SliceAudio
 var cam: Camera3D
 var demons: Array = []
+var bag: SliceBag ## what he carries and has made (craft/)
+var grove: SliceGrove ## the trees that give it
 var wildlife: Array = []
 var bolts: Array = []
 var orbs: Array = []
@@ -87,6 +89,10 @@ func _ready() -> void:
 	SliceMood.declare()
 	audio = SliceAudio.new()
 	add_child(audio)
+	bag = SliceBag.new(self)
+	grove = SliceGrove.new()
+	add_child(grove)
+	grove.setup(self)
 	_build_environment()
 	_build_ground()
 	_build_ruins()
@@ -130,6 +136,7 @@ func _ready() -> void:
 	view = SliceStealthView.new()
 	add_child(view)
 	view.setup(self)
+	grove.ripen_all()
 	_build_wildlife()
 	cam = Camera3D.new()
 	cam.fov = 40.0
@@ -737,7 +744,19 @@ func _grow(kind: String, pos: Vector3, tall: float, yaw: float, room := 4.5) -> 
 	var side := Basis(Vector3.UP, yaw) * Vector3(foot.x, 0, foot.z) * sc
 	var at := pos - side - Vector3(0, 0.2, 0)
 	_mm_add(kind, at, tall, yaw)
-	world.add_tree(wood, Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * sc), at) * (e.off as Transform3D), sc, _wood_of(kind, e))
+	var stand := Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * sc), at) * (e.off as Transform3D)
+	world.add_tree(wood, stand, sc, _wood_of(kind, e))
+	if grove.wants(kind): # its fruit hangs from the outer, higher limbs
+		var crown := []
+		for p in wood:
+			var q := stand * Vector3(p[0], p[1], p[2])
+			if q.y - pos.y > (0.9 if kind == "k_palm" else 0.38) * _top_of(wood) * sc:
+				crown.append(q)
+		grove.planted(kind, at, pos, tall, clampf(wood[0][3] * sc, 0.12, 1.4), crown)
+
+
+func _top_of(wood: Array) -> float:
+	return wood.reduce(func(most, p): return maxf(most, p[1]), 0.01)
 
 
 var _woods := {}
@@ -794,6 +813,8 @@ func _mm_add(name: String, pos: Vector3, height: float, yaw: float, raw := false
 	e.list.append(xf)
 	if name in HIDING and height > 1.25:
 		world.add_cover(pos.x, pos.z, height * 0.42)
+	if grove.wants(name) and not name in TREES:
+		grove.planted(name, pos, pos, sc * e.h, 0.9 * sc if name in LUMPS else 0.35, [])
 	if name in LUMPS:
 		if not e.has("lump"):
 			e.lump = SliceWorld.measure_lump(e.parts[0][0], e.parts[0][1])
@@ -977,6 +998,8 @@ func _mm_build() -> void:
 					mm.instance_count = list.size()
 					for i in list.size():
 						mm.set_instance_transform(i, list[i] * part[1])
+						if grove.wants(name):
+							grove.drawn(name, list[i].origin, mm, i)
 					var mmi := MultiMeshInstance3D.new()
 					mmi.multimesh = mm
 					mmi.name = "MM_" + name
@@ -1372,6 +1395,7 @@ func _title_scene(dt: float) -> void:
 func start_play(place := "start") -> void:
 	mode = "play"
 	progress.clear()
+	grove.clear()
 	cam.fov = 40.0
 	hero.input_enabled = true
 	hero.visible = true
@@ -1442,6 +1466,8 @@ func _process(dt: float) -> void:
 	_tick_bolts(dt)
 	_tick_shots(dt)
 	_tick_palms(dt)
+	grove.tick(dt)
+	bag.tick(dt)
 	_tick_orbs(dt)
 	story.tick(dt)
 	_tick_stage(dt)
@@ -1875,6 +1901,7 @@ func hero_strike(h: SliceHero, c: Dictionary) -> void:
 		_hurt(d, c, near, from, d.global_position + Vector3(0, minf(d.tall() * 0.62, 1.5), 0) - to.normalized() * d.radius * 0.6)
 		any = true
 		killed = killed or d.dead
+	grove.struck(h, c, any)
 	if any:
 		noise(h.global_position, SliceSenses.FIGHT)
 		hitstop(0.13 if killed or hard else 0.07)
@@ -1890,7 +1917,9 @@ func _hurt(d: SliceDemon, c: Dictionary, share: float, from: Vector3, at: Vector
 	var raw: float = c.dmg * share * randf_range(0.9, 1.1) * (1.9 if crit else 1.0)
 	var before: float = d.hp
 	d.take_hit(raw, from, c.power, c.get("effect", ""), c.get("poise", 5.0))
-	h.bhakti = minf(h.max_bhakti, h.bhakti + 2.5)
+	h.bhakti = minf(h.max_bhakti, h.bhakti + 2.5 + c.get("bhakti", 0.0))
+	if c.has("bleed") and not d.dead:
+		grove.bleed(d, c.bleed)
 	var away := (d.global_position - from) * Vector3(1, 0, 1)
 	var heavy: bool = c.dmg >= 22.0
 	spark(at, 1.5 if heavy or crit else 0.9)
@@ -2129,8 +2158,15 @@ func hero_shot(from: Vector3, to: Vector3, c: Dictionary) -> void:
 		s.rotation.x = -PI / 2 # its point looks down the node's -Z
 		node.add_child(s)
 		speed = 25.0 + 8.0 * c.charge
+	elif c.shot == "arrow":
+		speed = 40.0 + 10.0 * c.charge
+		node = Node3D.new()
+		var a := SliceGoods.arrow()
+		a.rotation.x = -PI / 2
+		a.scale = Vector3.ONE * 1.35
+		node.add_child(a)
 	else:
-		speed = 27.0 + 9.0 * c.charge
+		speed = (27.0 + 9.0 * c.charge) * c.get("far", 1.0)
 		node = Node3D.new()
 		var m := MeshInstance3D.new()
 		var q := SphereMesh.new()
@@ -2148,13 +2184,28 @@ func hero_shot(from: Vector3, to: Vector3, c: Dictionary) -> void:
 	var trail := SliceFx.particles(26, 0.22, 0.16, SliceFx.billboard_mat(SliceFx.soft_dot(), true), pm)
 	trail.local_coords = false
 	node.add_child(trail)
+	if c.shot == "arrow": # a streak behind it, or the eye would lose it
+		var streak := MeshInstance3D.new()
+		var long := PrismMesh.new()
+		long.size = Vector3(0.09, 1.5 + 1.4 * c.charge, 0.02)
+		streak.mesh = long
+		streak.material_override = SliceFx.billboard_mat(SliceFx.soft_dot(), true)
+		(streak.material_override as StandardMaterial3D).billboard_mode = BaseMaterial3D.BILLBOARD_DISABLED
+		(streak.material_override as StandardMaterial3D).albedo_texture = null
+		(streak.material_override as StandardMaterial3D).cull_mode = BaseMaterial3D.CULL_DISABLED
+		(streak.material_override as StandardMaterial3D).albedo_color = Color(1, 0.85, 0.5, 0.45 + 0.35 * c.charge)
+		streak.rotation.x = PI / 2 # flat to the sky, its tail behind
+		streak.position.z = long.size.y * 0.5
+		streak.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		node.add_child(streak)
 	add_child(node)
 	node.global_position = from
-	var drop := 9.0
+	var drop := 9.0 if c.shot != "arrow" else 5.0
 	var t := maxf(from.distance_to(to) / speed, 0.02)
 	var vel := (to - from) / t + Vector3.UP * drop * t * 0.5
 	shots.append({"node": node, "vel": vel, "drop": drop, "c": c, "life": 1.6, "from": from})
 	audio.play_at("swing2", from, -4.0, 1.7 if c.shot != "spear" else 1.1)
+	c.through = []
 
 
 func _tick_shots(dt: float) -> void:
@@ -2168,24 +2219,34 @@ func _tick_shots(dt: float) -> void:
 			s.vel.y -= s.drop * h
 			n.global_position += s.vel * h
 			var p := n.global_position
-			if s.c.shot == "spear":
+			if s.c.shot in ["spear", "arrow"]:
 				n.look_at(p + s.vel, Vector3.UP if absf(s.vel.normalized().y) < 0.98 else Vector3.RIGHT)
 				p += s.vel.normalized() * 0.8
 			var struck: SliceDemon = null
 			for d in demons:
-				if is_instance_valid(d) and not d.dead and d.visible and not d.state in ["dormant", "emerge", "blink"]:
+				if is_instance_valid(d) and not d.dead and d.visible and not d.state in ["dormant", "emerge", "blink"] and not d in s.c.through:
 					var to: Vector3 = p - d.global_position
 					if to.y > -0.15 and to.y < d.tall() + 0.1 and Vector2(to.x, to.z).length() < d.radius + 0.12:
 						struck = d
 						break
 			if struck:
+				if s.c.get("pierce", false) and s.c.charge > 0.8 and s.c.through.size() < 4:
+					s.c.through.append(struck) # a full draw goes on to the next one
+					_hurt(struck, s.c, 1.0, p - s.vel * 0.1, p)
+					continue
 				_shot_lands(s, struck, p)
 				break
+			grove.shot(p)
 			if s.life <= 0.0 or world.solid(p) or p.y < SliceWorld.WATER:
 				SliceFx.burst(self, p, "dust", Vector3.UP, 0.35)
 				audio.play_at("step", p, -4.0, 1.6)
 				noise(p, SliceSenses.STONE)
-				if s.c.shot == "spear":
+				grove.shot_lands(p)
+				if s.c.shot == "arrow" and p.y > SliceWorld.WATER:
+					n.get_child(1).emitting = false
+					n.get_child(2).queue_free()
+					n.create_tween().tween_callback(n.queue_free).set_delay(7.0)
+				elif s.c.shot == "spear":
 					# it stands where it struck, until he fetches it
 					n.get_child(1).emitting = false
 					laid.append({"node": n, "t": 0.0})
@@ -2196,7 +2257,7 @@ func _tick_shots(dt: float) -> void:
 	for l in laid.duplicate():
 		l.t += dt
 		var near: bool = l.node.global_position.distance_to(hero.global_position + Vector3(0, 0.6, 0)) < 1.7
-		if near and l.t > 0.3 and hero.spears < SliceMoves.SPEARS:
+		if near and l.t > 0.3 and hero.spears < bag.spears():
 			hero._get_spear()
 			audio.play_at("step", hero.global_position, -4.0, 1.8)
 			l.t = 99.0
@@ -2214,8 +2275,9 @@ func _shot_lands(s: Dictionary, d: SliceDemon, p: Vector3) -> void:
 		c.sure = c.charge > 0.8
 	var from: Vector3 = d.global_position - s.vel * 0.1
 	_hurt(d, c, 1.0, from, p)
-	hitstop(0.05 if c.shot == "stone" else 0.1)
-	kick(0.06 if c.shot == "stone" else 0.2)
+	var small: bool = c.shot == "stone" or c.shot == "arrow" and c.charge < 0.5
+	hitstop(0.05 if small else 0.1)
+	kick(0.06 if small else 0.2)
 	if c.shot == "spear" and not d.dead and d.kind != "brute":
 		var n: Node3D = s.node
 		n.get_child(1).emitting = false
@@ -2433,6 +2495,7 @@ func on_demon_died(d: SliceDemon, push: Vector3) -> void:
 	if not d.quiet:
 		SliceFx.burst(self, d.global_position + Vector3(0, 1.0 * big, 0), "ichor", (push.normalized() + Vector3.UP).normalized(), 1.4 * big)
 	audio.play_at("death", d.global_position, -14.0 if d.quiet else 0.0, 0.7 if d.kind == "brute" else randf_range(0.9, 1.2))
+	grove.spoils(d)
 	if d.kind != "brute" and randf() < 0.35:
 		_drop_orb(d.global_position)
 

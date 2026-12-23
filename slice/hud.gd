@@ -12,6 +12,7 @@ var draw_layer: Control ## signs that belong to places in the world
 var front: Control ## prompt and Vikata's bar, over the signs
 var coach: SliceCoach
 var wheel: SliceWheel
+var cures: SliceCureWheel
 var story_box: VBoxContainer
 var story_kicker: Label
 var story_title: Label
@@ -100,6 +101,9 @@ func _ready() -> void:
 	wheel = SliceWheel.new()
 	wheel.hud = self
 	root.add_child(wheel)
+	cures = SliceCureWheel.new()
+	cures.hud = self
+	root.add_child(cures)
 	fade = ColorRect.new()
 	fade.color = Color(0.02, 0.05, 0.045, 0)
 	fade.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -380,6 +384,7 @@ func _draw_board() -> void:
 	_draw_salves(h, Vector2(172, s.y - 40))
 	_draw_weapon(h, Vector2(s.x - 96, s.y - 92))
 	_draw_task(s)
+	_draw_feed(s)
 
 
 func _draw_bhakti(h: SliceHero, at: Vector2) -> void:
@@ -449,18 +454,69 @@ func _fill_petal(p: Vector2, beat: float, k: float, tip: Color, base: Color) -> 
 	board.draw_polygon(body, cols)
 
 
+## Salves as before; beside them whatever else he has gathered. A ring marks
+## the one the button takes.
 func _draw_salves(h: SliceHero, at: Vector2) -> void:
 	var x := at.x
-	var want: bool = h.salves > 0 and h.hp < h.max_hp * 0.6
+	var bag := level.bag
+	var want: bool = h.hp < h.max_hp * 0.6 and bag.mend_left <= 0.0
+	var other: bool = bag.d.cure != "salve" and bag.has(bag.d.cure) > 0
 	for i in h.max_salves:
 		var on: bool = i < h.salves
 		board.draw_circle(Vector2(x + 14, at.y), 17.5, Color(SliceUi.SHADE, 0.84), true, -1.0, true)
 		SliceUi.draw_icon(board, "salve", Vector2(x + 14, at.y), 30.0, Color.WHITE if on else Color(0.45, 0.5, 0.48, 0.45))
 		x += 40.0
+	var ring := Vector2(at.x + 14 + maxi(h.salves - 1, 0) * 40.0, at.y)
+	for id in bag.cures():
+		if id == "salve":
+			continue
+		var c := Vector2(x + 18, at.y)
+		board.draw_circle(c, 17.5, Color(SliceUi.SHADE, 0.84), true, -1.0, true)
+		SliceUi.draw_icon(board, id, c, 30.0)
+		_badge(board, c + Vector2(13, 11), bag.has(id), 1.0, 10.0)
+		if id == bag.d.cure:
+			ring = c
+		x += 46.0
+	if bag.cures().size() > 1 and (other or h.salves > 0):
+		board.draw_arc(ring, 18.5, 0, TAU, 32, Color(SliceUi.GOLD, 0.9), 2.0, true)
 	if show_buttons:
 		SliceUi.draw_glyph(board, "s_heal", Vector2(x + 14, at.y), 18, 1.0 if want else 0.62)
-		if want:
-			board.draw_arc(Vector2(x + 14, at.y), 19.0 + 2.5 * sin(_t * 6.0), 0, TAU, 32, SliceUi.GOLD, 2.0, true)
+	if want and (h.salves > 0 or other):
+		board.draw_arc(ring, 20.5 + 2.5 * sin(_t * 6.0), 0, TAU, 32, SliceUi.GOLD, 2.0, true)
+	# what is at work in him: a ring that runs out
+	var y := at.y - 100.0
+	for q in [["balm", bag.mend_left, 60.0], ["coconut", bag.swift, 20.0]]:
+		if q[1] <= 0.0:
+			continue
+		var c := Vector2(at.x + 14.0, y)
+		board.draw_circle(c, 19.0, Color(SliceUi.SHADE, 0.84), true, -1.0, true)
+		SliceUi.draw_icon(board, q[0], c, 30.0)
+		board.draw_arc(c, 19.0, -PI / 2, -PI / 2 + TAU * clampf(q[1] / q[2], 0, 1), 32, SliceUi.GREEN, 3.0, true)
+		at.x += 46.0
+
+
+func _badge(ci: CanvasItem, c: Vector2, n: int, a := 1.0, r := 13.0) -> void:
+	ci.draw_circle(c, r, Color(SliceUi.SHADE, a), true, -1.0, true)
+	ci.draw_arc(c, r, 0, TAU, 24, Color(SliceUi.GOLD, 0.8 * a), 1.3, true)
+	_centre(ci, str(n), c, int(r * 1.45), Color(SliceUi.IVORY, a))
+
+
+## What he has just gathered, one line each, at the right edge.
+func _draw_feed(s: Vector2) -> void:
+	var y := s.y * 0.5 - 40.0
+	for f in level.bag.feed:
+		var a := minf(clampf((3.2 - f[2]) * 2.0, 0.0, 1.0), clampf(f[2] * 8.0, 0.0, 1.0))
+		var id: String = f[0]
+		var t := "%s%s" % [SliceBag.name_of(id), "" if f[1] == 1 else "  ×%d" % f[1]]
+		var after := "eaten" if f[3] or SliceBag.book.food.has(id) else ("full" if level.bag.full(id) else str(level.bag.has(id)))
+		var w := SliceUi.line_width(t, font_body, 23)
+		var w2 := SliceUi.line_width(after, font_body, 20)
+		var x := s.x - 34.0 - w2
+		SliceUi.veil(board, Rect2(x - w - 110, y - 21, s.x - x + w + 110, 42), 0.7 * a, true, false)
+		SliceUi.draw_line(board, Vector2(x, y), after, font_body, 20, Color(SliceUi.GOLD, a))
+		SliceUi.draw_line(board, Vector2(x - w - 16, y), t, font_body, 23, Color(SliceUi.IVORY, a))
+		SliceUi.draw_icon(board, id, Vector2(x - w - 42, y), 38.0 * (1.0 + 0.35 * maxf(0.0, 1.0 - f[2] * 5.0)), Color(1, 1, 1, a))
+		y += 46.0
 
 
 func _draw_weapon(h: SliceHero, at: Vector2) -> void:
@@ -472,7 +528,7 @@ func _draw_weapon(h: SliceHero, at: Vector2) -> void:
 	SliceUi.draw_icon(board, h.weapon, at, 88.0)
 	if h.charge > 0.02:
 		board.draw_arc(at, 64.0, -PI / 2, -PI / 2 + TAU * h.charge, 48, SliceUi.LEAF_LIT if h.charge >= 1.0 else SliceUi.SAFFRON, 7.0, true)
-	var count := {"spear": h.spears, "tree": h.palm_life}.get(h.weapon, -1) as int
+	var count := {"spear": h.spears, "tree": h.palm_life, "bow": h.arrows}.get(h.weapon, -1) as int
 	if count >= 0:
 		var c := at + Vector2(46, -46)
 		board.draw_circle(c, 17.0, SliceUi.SHADE, true, -1.0, true)
@@ -480,21 +536,22 @@ func _draw_weapon(h: SliceHero, at: Vector2) -> void:
 		_centre(board, str(count), c, 22, SliceUi.IVORY if count > 0 else Color("ff7a63"))
 	# the others, one press away
 	var x := at.x - 114.0
+	var small: float = 1.0 if SliceMoves.ORDER.size() <= 4 else 0.74 # with many weapons the row draws together
 	for i in range(SliceMoves.ORDER.size() - 1, -1, -1):
 		var w: String = SliceMoves.ORDER[i]
 		if w == h.weapon:
 			continue
 		var c := Vector2(x, at.y + 30)
-		board.draw_circle(c, 36.0, Color(SliceUi.SHADE, 0.84), true, -1.0, true)
-		SliceUi.draw_icon(board, w, c, 64.0, Color.WHITE)
+		board.draw_circle(c, 36.0 * small, Color(SliceUi.SHADE, 0.84), true, -1.0, true)
+		SliceUi.draw_icon(board, w, c, 64.0 * small, Color.WHITE)
 		if show_buttons and not SliceKeys.pad:
-			SliceUi.draw_glyph(board, "s_weapon%d" % (i + 1), c + Vector2(-26, -30), 18)
-		x -= 82.0
+			SliceUi.draw_glyph(board, "s_weapon%d" % (i + 1), c + Vector2(-26, -30) * small, 18 if small == 1.0 else 15)
+		x -= 82.0 * small
 	if show_buttons:
 		SliceUi.draw_glyph(board, "s_wheel", Vector2(x + (14 if SliceKeys.pad else 4), at.y + 30), 17, 0.8)
-		var heavy: String = {"spear": "Throw", "sling": "Far shot", "tree": "Crush"}.get(h.weapon, "Heavy")
+		var heavy: String = {"spear": "Throw", "sling": "Far shot", "bow": "Full draw", "tree": "Crush"}.get(h.weapon, "Heavy")
 		var y := at.y - 92.0
-		for t: String in ["[s_heavy]  " + heavy, "[s_attack]  " + ("Shoot" if h.weapon == "sling" else "Strike")]:
+		for t: String in ["[s_heavy]  " + heavy, "[s_attack]  " + ("Shoot" if h.weapon in SliceMoves.SHOOTS else "Strike")]:
 			var w := SliceUi.line_width(t, font_body, 21)
 			SliceUi.draw_line(board, Vector2(board.size.x - 32 - w, y), t, font_body, 21, SliceUi.IVORY, 7)
 			y -= 38.0

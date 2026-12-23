@@ -29,12 +29,16 @@ var target = null ## the SliceDemon he is striking at; may have died and gone
 var lunge := Vector3.ZERO ## speed of the step into a blow
 var weapon := "gada"
 var arsenal: SliceArsenal
-var spears := SliceMoves.SPEARS
+var spears: int = SliceMoves.SPEARS
 var spear_back := 0.0
 var palm_life := 0
 var finishing: Array = [] ## moves still to come of a finisher
 var takedown := {} ## a silent kill under way
 var uproot := {} ## the palm he is tearing out
+var gather := {} ## the tree he is shaking, cutting or praying under (craft/grove.gd)
+var arrows := SliceMoves.QUIVER
+var arrow_back := 0.0
+var flourish := 0.0 ## he lifts what he has just made
 var focus := 0.0 ## how long he has just dodged at the last moment
 var _shown := Vector3.INF ## where he was last drawn
 var _charged_fx := false
@@ -83,6 +87,7 @@ func setup(lv: Node3D) -> void:
 		arsenal = SliceArsenal.new()
 		add_child(arsenal)
 		arsenal.setup(skel)
+		SliceBowClip.add(anim.get_animation_library(""), skel)
 		mace_mat = arsenal.glow
 		_add_halo()
 		halo.light_color = Color(1.0, 0.9, 0.78)
@@ -287,7 +292,12 @@ func tick(dt: float) -> void:
 	# camera looks along +X+Z diagonal (yaw 45 degrees)
 	var move := (Vector3(-1, 0, 1).normalized() * screen.x + Vector3(1, 0, 1).normalized() * screen.y).limit_length(1.0)
 	level.tip = ""
-	if spears < SliceMoves.SPEARS:
+	if arrows < SliceMoves.QUIVER:
+		arrow_back += dt * (1.0 if weapon == "bow" and attacking() else 2.0)
+		if arrow_back > 2.4:
+			arrow_back = 0.0
+			arrows += 1
+	if spears < level.bag.spears():
 		spear_back += dt
 		if spear_back > 9.0:
 			spear_back = 0.0
@@ -299,10 +309,25 @@ func tick(dt: float) -> void:
 	elif not uproot.is_empty():
 		_tick_uproot(dt)
 		move = Vector3.ZERO
+	elif flourish > 0.0:
+		flourish -= dt
+		if anim.current_animation_position > (0.95 if weapon == "bow" else 0.5):
+			anim.speed_scale = 0.0
+		if flourish <= 0.0 or _stick().length() > 0.3 and flourish < 0.7 or dodge_t > 0.0:
+			flourish = 0.0
+			anim.speed_scale = 1.0
+			stop_action()
+		else:
+			move = Vector3.ZERO
+	elif not gather.is_empty():
+		level.grove.work(self, dt)
+		if input_enabled and Input.is_action_just_pressed("s_dodge"):
+			dodge(move if move.length() > 0.1 else forward())
+		move = Vector3.ZERO
 	elif input_enabled:
 		_near_things()
 		_buttons(move)
-	var want := move * SPEED * (SliceMoves.KIT[weapon].speed as float) * (SNEAK if crouching else 1.0)
+	var want := move * SPEED * (SliceMoves.KIT[weapon].speed as float) * (SNEAK if crouching else 1.0) * (1.18 if level.bag.swift > 0.0 else 1.0)
 	if dodge_t > 0.0:
 		dodge_t -= dt
 		want = dodge_dir * (14.0 * maxf(dodge_t, 0.0) / 0.45 + 5.0)
@@ -312,7 +337,7 @@ func tick(dt: float) -> void:
 		want = Vector3.ZERO
 	if attacking():
 		_tick_attack(dt)
-	mover.tick(dt, want, move, screen, dodge_t > 0.0 or attacking() or land_lock > 0.0 or not uproot.is_empty(), Input.is_action_pressed("s_jump"))
+	mover.tick(dt, want, move, screen, dodge_t > 0.0 or attacking() or land_lock > 0.0 or not uproot.is_empty() or not gather.is_empty(), Input.is_action_pressed("s_jump"))
 	for e in mover.events:
 		_show(e[0], e[1])
 	mover.events.clear()
@@ -354,8 +379,6 @@ func _buttons(move: Vector3) -> void:
 		bhakti_wave()
 	if Input.is_action_just_pressed("s_dodge"):
 		dodge(move if move.length() > 0.1 else forward())
-	if Input.is_action_just_pressed("s_heal"):
-		use_salve()
 
 
 func jump(move: Vector3) -> void:
@@ -373,8 +396,14 @@ func jump(move: Vector3) -> void:
 		_end_attack()
 		land_lock = 0.0
 		stop_action()
+	var from_bamboo: bool = mover.state == "limb" and mover._limb != null and str(mover._limb.tree.get("kind", "")) == "k_bamboo" or mover.grounded() and mover.floor_kind in ["limb", "perch"] and mover.floor_limb != null and str(mover.floor_limb.tree.get("kind", "")) == "k_bamboo"
+	var hold := mover.pos
 	if not mover.jump(move):
 		mover.press_jump()
+	elif from_bamboo and mover.state == "air":
+		# the stems spring back and throw him far
+		mover.vel = Vector3(mover.vel.x * 1.5, mover.vel.y * 1.28, mover.vel.z * 1.5)
+		level.grove.spring(hold, -mover.vel * Vector3(1, 0, 1))
 
 
 ## What each thing the mover did looks and sounds like.
@@ -442,7 +471,7 @@ func _show(what: String, v: float) -> void:
 
 
 func _animate(move: Vector3, dt: float) -> void:
-	var climb := mover.on_climb() or mover.state in ["hoist", "swim"] or mover.state == "hang" and not (weapon == "sling" and attacking())
+	var climb := mover.on_climb() or mover.state in ["hoist", "swim"] or mover.state == "hang" and not (weapon in SliceMoves.SHOOTS and attacking())
 	_hands_free(climb)
 	if mover.plunging:
 		# hangs with the gada raised, and brings it down as he lands
@@ -456,7 +485,7 @@ func _animate(move: Vector3, dt: float) -> void:
 		"hang":
 			play_clip("Freefall" if takedown.is_empty() else "Rope_Hang", 0.25, 0.5)
 		"ground":
-			if dodge_t > 0.0 or not uproot.is_empty():
+			if dodge_t > 0.0 or not uproot.is_empty() or not gather.is_empty():
 				return
 			if move.length() > 0.1 and land_lock <= 0.0:
 				turn_towards(move, dt, 16.0)
@@ -466,7 +495,7 @@ func _animate(move: Vector3, dt: float) -> void:
 					play_clip("Crouch_Fwd", 0.2, 1.7 * move.length())
 					return
 				var pace: float = SPEED / 3.6 * move.length() * SliceMoves.KIT[weapon].speed
-				if weapon in ["spear", "tree"]:
+				if weapon in ["spear", "tree", "hammer"]:
 					play_clip("Polearm_Run", 0.15, pace * 0.9)
 				else:
 					play_clip("run", 0.15, pace)
@@ -477,7 +506,7 @@ func _animate(move: Vector3, dt: float) -> void:
 					if move.length() > 0.6:
 						level.noise(global_position, SliceSenses.STEP)
 			else:
-				play_clip("Crouch_Idle" if crouching or mover.floor_kind in ["limb", "perch"] else ("Polearm_Idle" if weapon in ["spear", "tree"] else "idle"), 0.2)
+				play_clip("Crouch_Idle" if crouching or mover.floor_kind in ["limb", "perch"] else ("Polearm_Idle" if weapon in ["spear", "tree", "hammer"] else "idle"), 0.2)
 		"air":
 			if move.length() > 0.1:
 				turn_towards(move, dt, 9.0)
@@ -533,6 +562,7 @@ func _pose(dt: float) -> void:
 	_shown = position
 	_tick_tail(dt)
 	if arsenal:
+		arsenal.nock((anim.current_animation_position - 0.35) / 0.6 if weapon == "bow" and flourish > 0.0 else (ct - 0.35) / 0.6 if weapon == "bow" and attacking() and not hit_done and move_id in ["b1", "b2"] else -1.0)
 		arsenal.tick(dt)
 	var air := mover.state == "air"
 	shadow.visible = air and visible
@@ -565,7 +595,10 @@ func _tick_tail(dt: float) -> void:
 func start_attack(heavy := false) -> void:
 	if dead or land_lock > 0.0 or not finishing.is_empty():
 		return
-	var shoots := weapon == "sling"
+	var shoots := weapon in SliceMoves.SHOOTS
+	if weapon == "bow" and arrows <= 0:
+		level.hud.toast("He is out of arrows for a moment")
+		return
 	if mover.state == "swim" or mover.state == "hoist":
 		return
 	if mover.on_climb():
@@ -626,7 +659,7 @@ func _pick_target(dir: Vector3, reach: float, cone := 55.0) -> SliceDemon:
 		var rise := absf(to.y)
 		to.y = 0
 		var dist: float = to.length() - d.radius
-		if dist > reach or rise > (30.0 if weapon == "sling" else 2.4) and not mover.state == "air":
+		if dist > reach or rise > (30.0 if weapon in SliceMoves.SHOOTS else 2.4) and not mover.state == "air":
 			continue
 		var off := rad_to_deg(dir.angle_to(to)) if to.length() > 0.3 else 0.0
 		if off > cone and dist > 1.6: # one that close is meant wherever he looks
@@ -766,7 +799,7 @@ func _step_attack(h: float) -> void:
 			_end_attack()
 			stop_action()
 		return
-	if ct >= mv.out and (queued != "" or Input.is_action_pressed("s_attack") and input_enabled):
+	if ct >= mv.out and not (weapon == "bow" and arrows <= 0) and (queued != "" or Input.is_action_pressed("s_attack") and input_enabled):
 		_chain()
 		return
 	# running on breaks off the recovery
@@ -807,6 +840,7 @@ func _land_blow() -> void:
 		return
 	var c := mv.duplicate()
 	var strong: float = 1.0 + charge * mv.get("charge", 0.0)
+	level.bag.better(c, weapon)
 	c.dmg *= strong * (1.5 if focus > 0.0 else 1.0)
 	c.charge = charge
 	if c.shape == "shot":
@@ -833,8 +867,15 @@ func _shoot(c: Dictionary) -> void:
 			return
 		spears -= 1
 		arsenal.models.spear.visible = spears > 0
+	elif c.shot == "arrow":
+		if arrows <= 0:
+			return
+		arrows -= 1
+		arrow_back = 0.0
 	var from := arsenal.fist() if arsenal else global_position + Vector3(0, 1.4, 0)
-	if arsenal and c.shot != "spear":
+	if arsenal and c.shot == "arrow":
+		from = arsenal.left_fist()
+	elif arsenal and c.shot != "spear":
 		from += forward() * 0.3
 	var to: Vector3
 	if is_instance_valid(target) and not target.dead:
@@ -873,7 +914,7 @@ func _cycle(by: int) -> void:
 
 
 func _get_spear() -> void:
-	spears = mini(spears + 1, SliceMoves.SPEARS)
+	spears = mini(spears + 1, level.bag.spears())
 	if weapon == "spear" and not arsenal._hands_free:
 		arsenal.models.spear.visible = true
 
@@ -903,6 +944,10 @@ func _near_things() -> void:
 		level.tip = "[move]  Swing      [s_jump]  Fly off      [s_hang]  Climb back up"
 	elif level.hang_hints > 0 and mover.state in ["ground", "limb"] and mover.floor_kind in ["limb", "perch"] and not mover.find_bough().is_empty():
 		level.tip = "[s_hang]  Hang by your tail"
+	else:
+		var n: Dictionary = level.grove.near(self)
+		if n:
+			level.tip = "[s_interact]  " + level.grove.info(n).say
 
 
 ## True when E was used up here.
@@ -930,7 +975,24 @@ func _act() -> bool:
 			action_left = 99.0
 			level.audio.play_at("growl0", global_position, -8.0, 0.8)
 			return true
+		var n: Dictionary = level.grove.near(self)
+		if n:
+			level.grove.begin(self, n)
+			return true
 	return false
+
+
+## Lifts a weapon he has just made, for a moment.
+func show_off(what: String) -> void:
+	equip(what)
+	level.close_up(1.5)
+	play_action("Bow_Draw" if what == "bow" else "Overhead_Slam", 1.0, 0.15)
+	anim.seek(0.4 if what == "bow" else 0.12, true)
+	action_left = 99.0
+	flourish = 1.1
+	SliceFx.burst(level, global_position + Vector3(0, 2.8, 0), "blessing", Vector3.DOWN, 0.8)
+	level.audio.play("bell", -9.0)
+	level.hud.toast(SliceMoves.KIT[what].name + (": on your weapon wheel  [s_wheel]" if level.bag.made(what) else " is stronger now"))
 
 
 func _tick_uproot(dt: float) -> void:
@@ -1251,13 +1313,14 @@ func dodge(dir: Vector3) -> void:
 		return
 	_end_attack()
 	uproot = {}
+	level.grove.stop(self)
 	land_lock = 0.0
 	dodge_dir = dir.normalized()
 	facing = atan2(dodge_dir.x, dodge_dir.z)
 	var l := anim.get_animation("Roll").length if anim and anim.has_animation("Roll") else 0.8
 	play_action("Roll", l / 0.45, 0.05)
 	dodge_t = 0.45
-	dodge_cd = 0.75
+	dodge_cd = 0.75 if level.bag.swift <= 0.0 else 0.5
 	invuln = 0.48
 	SliceFx.burst(level, global_position + Vector3(0, 0.1, 0), "dust", Vector3.UP, 0.6)
 	level.audio.play_at("swing1", global_position, -8.0, 0.7)
@@ -1277,13 +1340,19 @@ func bhakti_wave() -> void:
 	level.bhakti_wave(global_position)
 
 
-func use_salve() -> void:
+## How much health he lacks that nothing is mending yet.
+func mend_wish() -> float:
+	return max_hp - hp - heal_left
+
+
+func use_salve() -> bool:
 	if dead or salves <= 0 or hp >= max_hp:
-		return
+		return false
 	salves -= 1
 	heal_left += 55.0
 	SliceFx.burst(level, global_position + Vector3(0, 1, 0), "gold", Vector3.UP, 0.4)
 	level.audio.play("bell", -14.0)
+	return true
 
 
 func take_hit(dmg: float, from: Vector3) -> bool:
@@ -1292,6 +1361,10 @@ func take_hit(dmg: float, from: Vector3) -> bool:
 			_last_moment()
 		return false
 	hp -= dmg
+	level.grove.stop(self)
+	if flourish > 0.0:
+		flourish = 0.0
+		anim.speed_scale = 1.0
 	crouch(false)
 	last_hit = Time.get_ticks_msec() / 1000.0
 	flash(0.7)
@@ -1310,6 +1383,7 @@ func take_hit(dmg: float, from: Vector3) -> bool:
 		death_t = 0.0
 		_end_attack()
 		uproot = {}
+		gather = {}
 		takedown = {}
 		mover.let_go()
 		mover.plunging = false
@@ -1331,6 +1405,7 @@ func revive(at: Vector3) -> void:
 		takedown.d.model.position.y = 0.0
 	takedown = {}
 	uproot = {}
+	gather = {}
 	dodge_t = 0.0
 	mover.aim_at = Vector3.INF
 	mover.plunging = false
@@ -1343,4 +1418,5 @@ func revive(at: Vector3) -> void:
 	stop_action()
 	invuln = 1.5
 	_end_attack()
-	spears = SliceMoves.SPEARS
+	spears = level.bag.spears()
+	arrows = SliceMoves.QUIVER

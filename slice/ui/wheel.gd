@@ -2,7 +2,7 @@ class_name SliceWheel
 extends Control
 ## The weapon wheel: hold the button, time nearly stops, point at a weapon and
 ## let go. A quick press changes back to the weapon he held before.
-## New weapons join by themselves when they join SliceMoves.ORDER.
+## New weapons join by themselves when he makes them (SliceMoves.ORDER).
 
 const TELL := {
 	"gada": ["Gada", "Heavy and slow. Breaks a guard, throws them about."],
@@ -22,6 +22,44 @@ var _point := Vector2.ZERO
 var _now := ""
 
 
+# ------------------------------------------------------------------ what is on it; the medicine wheel answers otherwise
+func button() -> String:
+	return "s_wheel"
+
+
+func items() -> Array:
+	return SliceMoves.ORDER
+
+
+func held() -> String:
+	return hud.level.hero.weapon
+
+
+func choose(id: String) -> void:
+	hud.level.hero.equip(id)
+
+
+func tap() -> void:
+	hud.level.hero.equip(last)
+
+
+func numbers() -> bool:
+	return true
+
+
+func picture(id: String) -> String:
+	return id
+
+
+## How many are left, or -1 when they are not counted.
+func count(id: String) -> int:
+	return {"spear": hud.level.hero.spears, "bow": hud.level.hero.arrows}.get(id, -1)
+
+
+func tell(id: String) -> Array:
+	return TELL.get(id, [SliceMoves.KIT[id].name, SliceBag.recipe(id).get("tell", "")])
+
+
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -38,12 +76,14 @@ func _process(dt: float) -> void:
 		return
 	var real := dt / maxf(Engine.time_scale, 0.01)
 	var h := lv.hero
-	if h.weapon != _now:
-		if _now in SliceMoves.ORDER and h.weapon in SliceMoves.ORDER:
+	if held() != _now:
+		if _now in items() and held() in items():
 			last = _now
-		_now = h.weapon
+		_now = held()
 	var may: bool = lv.mode == "play" and not get_tree().paused and not h.dead and (h.input_enabled or open)
-	if may and Input.is_action_just_pressed("s_wheel"):
+	if may and not lv.wheel_open and Input.is_action_just_pressed(button()):
+		if items().size() < 2:
+			return tap() # nothing to choose from: at once
 		_down = true
 		_held = 0.0
 		_point = Vector2.ZERO
@@ -51,15 +91,15 @@ func _process(dt: float) -> void:
 		_held += real
 		if not may:
 			_close(false)
-		elif not Input.is_action_pressed("s_wheel"):
+		elif not Input.is_action_pressed(button()):
 			if open:
 				_close(true)
 			else:
 				_down = false
-				h.equip(last)
+				tap()
 		elif not open and _held > 0.17:
 			open = true
-			pick = SliceMoves.ORDER.find(h.weapon)
+			pick = items().find(held())
 			h.input_enabled = false
 	if open:
 		var stick := Input.get_vector("s_aim_left", "s_aim_right", "s_aim_up", "s_aim_down")
@@ -68,18 +108,19 @@ func _process(dt: float) -> void:
 		var way := stick * 90.0 if SliceKeys.pad else _point
 		if way.length() > 30.0:
 			var least := INF
-			for i in SliceMoves.ORDER.size():
+			for i in items().size():
 				var off := absf(way.angle_to(_way(i)))
 				if off < least:
 					least = off
 					if pick != i:
 						pick = i
 						lv.audio.play("click", -14.0)
-		for i in SliceMoves.ORDER.size(): # or by its number
-			if open and Input.is_action_just_pressed("s_weapon%d" % (i + 1)):
+		for i in items().size(): # or by its number
+			if open and numbers() and Input.is_action_just_pressed("s_weapon%d" % (i + 1)):
 				pick = i
 				_close(true)
-	lv.wheel_open = open
+	if open:
+		lv.wheel_open = true
 	_k = move_toward(_k, 1.0 if open else 0.0, real * 9.0)
 	visible = _k > 0.0
 	if visible:
@@ -93,18 +134,18 @@ func _close(take: bool) -> void:
 		open = false
 		h.input_enabled = true
 		if take and pick >= 0:
-			h.equip(SliceMoves.ORDER[pick])
-	hud.level.wheel_open = false
+			choose(items()[pick])
+		hud.level.wheel_open = false
 
 
 func _way(i: int) -> Vector2:
-	return Vector2.UP.rotated(TAU * i / SliceMoves.ORDER.size())
+	return Vector2.UP.rotated(TAU * i / items().size())
 
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color(SliceUi.SHADE, 0.38 * _k))
 	var c := size * 0.5
-	var n := SliceMoves.ORDER.size()
+	var n := items().size()
 	var out := 190.0 * (0.85 + 0.15 * _k)
 	var each := TAU / n
 	for i in n:
@@ -120,8 +161,11 @@ func _draw() -> void:
 		pts.append(pts[0])
 		draw_polyline(pts, Color(SliceUi.RED if on else SliceUi.GOLD, (1.0 if on else 0.5) * _k), 2.4 if on else 1.6, true)
 		var at := c + _way(i) * (r1 + 74.0) * 0.5
-		SliceUi.draw_icon(self, SliceMoves.ORDER[i], at, 104.0 if on else 84.0, Color(1, 1, 1, _k))
-		if not SliceKeys.pad:
+		SliceUi.draw_icon(self, picture(items()[i]), at, 104.0 if on else 84.0, Color(1, 1, 1, _k))
+		var n_left := count(items()[i])
+		if n_left >= 0:
+			hud._badge(self, at + Vector2(30, 28), n_left, _k)
+		if not SliceKeys.pad and numbers():
 			SliceUi.draw_glyph(self, "s_weapon%d" % (i + 1), c + _way(i) * (r1 - 4.0), 17, _k)
 	draw_circle(c, 66.0, Color(SliceUi.SHADE, 0.9 * _k), true, -1.0, true)
 	draw_arc(c, 66.0, 0, TAU, 64, Color(SliceUi.GOLD, 0.6 * _k), 1.6, true)
@@ -130,8 +174,8 @@ func _draw() -> void:
 	else:
 		SliceUi.divider(self, c + Vector2(0, -2), 40.0, Color(SliceUi.GOLD, _k), 12.0)
 	if pick >= 0:
-		var id: String = SliceMoves.ORDER[pick]
-		var t: Array = TELL.get(id, [SliceMoves.KIT[id].name, ""])
+		var id: String = items()[pick]
+		var t: Array = tell(id)
 		var y := c.y + out + 56.0
 		var w := SliceUi.line_width(t[0], hud.font_title, 40)
 		var w2 := SliceUi.line_width(t[1], hud.font_body, 24)
