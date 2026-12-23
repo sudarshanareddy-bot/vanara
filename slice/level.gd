@@ -1552,18 +1552,18 @@ func spark(at: Vector3, size := 1.0) -> void:
 	var q := QuadMesh.new()
 	q.size = Vector2(1, 1)
 	m.mesh = q
-	var mat := SliceFx.billboard_mat(SliceFx.soft_dot("star", 0.2), true, Color(2.4, 1.7, 0.9))
+	var mat := SliceFx.billboard_mat(SliceFx.star_tex(), true, Color(1.9, 1.35, 0.7))
 	mat.vertex_color_use_as_albedo = false
-	mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	mat.billboard_keep_scale = true
+	mat.billboard_mode = BaseMaterial3D.BILLBOARD_DISABLED
+	mat.no_depth_test = true # seen through the body it lands on
 	m.material_override = mat
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(m)
-	m.global_position = at
-	m.scale = Vector3.ONE * 0.3 * size
+	m.global_transform = Transform3D(cam.global_basis * Basis(Vector3.BACK, randf() * TAU), at)
+	m.scale = Vector3.ONE * 0.5 * size
 	var tw := create_tween()
-	tw.tween_property(m, "scale", Vector3.ONE * 1.5 * size, 0.05)
-	tw.tween_property(m, "scale", Vector3.ONE * 0.05, 0.1)
+	tw.tween_property(m, "scale", Vector3.ONE * 1.25 * size, 0.04)
+	tw.tween_property(mat, "albedo_color:a", 0.0, 0.09)
 	tw.tween_callback(m.queue_free)
 	SliceFx.burst(self, at, "embers", Vector3.UP, 0.35 * size)
 

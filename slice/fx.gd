@@ -85,6 +85,27 @@ static func leaf_tex() -> Texture2D:
 	return _tex["leaf"]
 
 
+## The mark of a blow: a small hot heart with thin uneven rays, no soft ball.
+static func star_tex() -> Texture2D:
+	if not _tex.has("blow"):
+		var img := Image.create(128, 128, false, Image.FORMAT_RGBA8)
+		var rays := [[0.35, 1.0], [1.3, 0.55], [2.05, 0.9], [2.9, 0.5], [3.6, 1.0], [4.45, 0.6], [5.25, 0.85], [5.9, 0.45]]
+		for y in 128:
+			for x in 128:
+				var p := Vector2(x - 63.5, y - 63.5) / 63.5
+				var r := p.length()
+				var v := pow(maxf(0.0, 1.0 - r / 0.22), 1.5)
+				for q in rays:
+					var off := absf(angle_difference(p.angle(), q[0])) * r
+					var wide: float = 0.055 * maxf(0.0, 1.0 - r / q[1])
+					if wide > 0.0:
+						v = maxf(v, clampf(1.0 - off / wide, 0.0, 1.0) * (1.0 - r * 0.5))
+				img.set_pixel(x, y, Color(1, 1, 1, clampf(v, 0.0, 1.0)))
+		img.generate_mipmaps()
+		_tex["blow"] = ImageTexture.create_from_image(img)
+	return _tex["blow"]
+
+
 static func billboard_mat(tex: Texture2D, additive: bool, col := Color.WHITE) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED

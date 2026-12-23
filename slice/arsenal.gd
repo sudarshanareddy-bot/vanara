@@ -162,7 +162,7 @@ func _draw_ribbon() -> void:
 			var fade := pow(clampf(1.0 - age / 0.16, 0, 1), 1.5)
 			for side in 2:
 				var p: Vector3 = (_points[i][side] as Vector3).cubic_interpolate(_points[i + 1][side], _points[maxi(i - 1, 0)][side], _points[mini(i + 2, n - 1)][side], f)
-				var c := trail_colour * fade * (0.75 if side == 1 else 0.05)
+				var c := trail_colour * fade * (0.5 if side == 1 else 0.05)
 				_mesh.surface_set_color(Color(c.r, c.g, c.b, 1.0))
 				_mesh.surface_add_vertex(p)
 	_mesh.surface_end()

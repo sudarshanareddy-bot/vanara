@@ -602,7 +602,7 @@ func _pick_target(dir: Vector3, reach: float, cone := 55.0) -> SliceDemon:
 		if dist > reach or rise > (30.0 if weapon == "sling" else 2.4) and not mover.state == "air":
 			continue
 		var off := rad_to_deg(dir.angle_to(to)) if to.length() > 0.3 else 0.0
-		if off > cone:
+		if off > cone and dist > 1.6: # one that close is meant wherever he looks
 			continue
 		var cost: float = dist + off * 0.05
 		if cost < least:
@@ -1009,7 +1009,7 @@ func _silent_prey() -> Dictionary:
 		least = flat
 		var neck: Vector3 = d.position + Vector3(0, d.tall() * 0.92, 0)
 		var far: float = from.distance_to(neck) - SliceMover.HANDS
-		best = {"d": d, "drop": mover.state != "hang" or far > SliceMover.ROPE_MAX or far < 0.3 or to.y > -2.6}
+		best = {"d": d, "drop": mover.state != "hang" or far > SliceMover.ROPE_MAX or far < 0.05 or to.y > -2.6}
 	return best
 
 

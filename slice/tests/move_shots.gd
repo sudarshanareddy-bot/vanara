@@ -7,9 +7,11 @@ extends Node
 var lv: SliceLevel
 var h: SliceHero
 var stills := false
+var step := 1 ## draw one frame in so many
 var n := 0
 var scene := "tree"
 var folder := ""
+var kind := ""
 var probe := false ## "probe": draw nothing, measure how deep his body is in the wood
 var _poses: Array[Transform3D] = []
 var _body: Array = [] ## [bone, point in bone space, name]
@@ -33,13 +35,14 @@ func _ready() -> void:
 			size = Vector2i(int(p[0]), int(p[1]))
 		if a == "stills":
 			stills = true
+			step = 5
+		if a.begins_with("every="):
+			step = int(a.substr(6))
 		if a == "probe":
 			probe = true
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("kind="):
-			folder = "_" + a.substr(5)
-	folder = scene + folder
-	DirAccess.make_dir_recursive_absolute("res://shots/moves/" + folder)
+			kind = "_" + a.substr(5)
 	get_window().size = size
 	var main := get_parent()
 	if stills:
@@ -52,14 +55,18 @@ func _ready() -> void:
 	lv.using_pad = true
 	if probe:
 		_ready_probe()
-	await call("_" + scene)
+	for one in scene.split(","): # several scenes in one go, each in its own folder
+		n = 0
+		folder = one + kind
+		DirAccess.make_dir_recursive_absolute("res://shots/moves/" + folder)
+		await call("_" + one)
+		print("moves done: ", one, " ", n, " frames, hp ", h.hp)
 	for k in _worst:
 		print("probe %-8s worst %.2f m (%s, frame %d)   usual %.2f m   nearest hand or foot %.2f m from bark" % [k, _worst[k][0], _worst[k][1], _worst[k][2], _sums[k][0] / _sums[k][1], _sums[k][2] / _sums[k][1]])
 	var deep := _parts.keys().filter(func(k): return _parts[k] > 0.03)
 	deep.sort_custom(func(a, b): return _parts[a] > _parts[b])
 	for k in deep.slice(0, 40):
 		print("probe   ", k, " %.2f" % _parts[k])
-	print("moves done: ", scene, " ", n, " frames, hp ", h.hp)
 	get_tree().quit()
 
 
@@ -209,7 +216,7 @@ func _frame(d: Vector3) -> void:
 			Input.action_press(p[0], p[1])
 		else:
 			Input.action_release(p[0])
-	var draw := not probe and (not stills or n % 5 == 0)
+	var draw := not probe and step < 999 and n % step == 0
 	RenderingServer.render_loop_enabled = draw
 	await get_tree().process_frame
 	if draw:
@@ -219,6 +226,12 @@ func _frame(d: Vector3) -> void:
 		if n % 48 == 0:
 			print("frame %d: %d k triangles, %d draws" % [n, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1000, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
 		get_viewport().get_texture().get_image().save_jpg("res://shots/moves/%s/%04d.jpg" % [folder, n], 0.92)
+	if "tell" in OS.get_cmdline_user_args(): # what is going on, in words
+		var near := ""
+		for foe in lv.demons:
+			if is_instance_valid(foe) and foe.position.distance_to(h.position) < 6.0:
+				near += "  [%s %.0f %s %.1f m]" % [foe.state, foe.hp, foe.action, foe.position.distance_to(h.position)]
+		print("%3d %-7s %-12s move=%s hp %.0f%s" % [n, h.mover.state, h.action, h.move_id, h.hp, near])
 	if probe:
 		_probe()
 	if Input.is_action_pressed("s_jump") and h.mover.vel.y < 4.0 and n % 2 == 0:

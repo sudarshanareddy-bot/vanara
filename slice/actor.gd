@@ -111,8 +111,8 @@ func tick_common(dt: float) -> void:
 		if action_left <= 0.0 and not dead:
 			action = ""
 	if _flash > 0.0:
-		_flash = maxf(0.0, _flash - dt * 7.0)
-		flash_mat.albedo_color = Color(1.0, 0.85, 0.7, _flash)
+		_flash = maxf(0.0, _flash - dt * 9.0)
+		flash_mat.albedo_color = Color(1.0, 0.72, 0.5, _flash * 0.6)
 	if mod:
 		mod.flinch = maxf(0.0, mod.flinch - dt * 5.0)
 	rotation.y = facing

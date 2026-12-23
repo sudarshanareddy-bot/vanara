@@ -690,7 +690,7 @@ func tall() -> float:
 func _sees(above: float) -> float:
 	if above <= 2.2:
 		return SEE
-	return 1.0 if level.hero.mover.state == "hang" or level.hero.mover.floor_kind in ["limb", "perch"] and level.hero.mover.grounded() else SEE_ABOVE
+	return 0.0 if level.hero.mover.state == "hang" or level.hero.mover.floor_kind in ["limb", "perch"] and level.hero.mover.grounded() else SEE_ABOVE
 
 
 func _walk_beat(dt: float) -> void:

@@ -7,6 +7,17 @@ var look_at_side := Vector3(-0.35, 0.28, -1.0).normalized() ## where the near ca
 var far_off := 4.6
 
 
+func _ready() -> void:
+	if "near" in OS.get_cmdline_user_args():
+		var main := get_parent()
+		main.level.apply_quality(0)
+		main.level.meadow.visible = false
+		main.hud.hide()
+		(main.level.get_node("Sun") as DirectionalLight3D).directional_shadow_max_distance = 9.0
+		get_viewport().scaling_3d_scale = 1.0
+	super()
+
+
 func _foe(p: Vector3, hp := 400.0, still := true) -> SliceDemon:
 	var d := lv._spawn("grunt", p, "film", false)
 	d.visible = true
@@ -26,8 +37,11 @@ func _clear() -> void:
 
 func _spot(at := Vector3(0, 0, 3)) -> void:
 	_clear()
+	h.mover.pos = at
+	h.mover._go("ground")
 	await _at(at)
 	h.facing = PI * 0.25
+	look_at_side = Vector3(-0.35, 0.28, -1.0).normalized()
 	h.bhakti = 60.0
 
 
@@ -43,10 +57,11 @@ func _process(_dt: float) -> void:
 		var f := h.position + Vector3(0, 1.0, 0)
 		if h.mover.state == "hang":
 			f = h.mover.bough.p + Vector3(0, -1.4, 0)
-		var side := look_at_side.rotated(Vector3.UP, 0.0)
+		var side := look_at_side
 		lv.cam.global_position = f + side * far_off
 		lv.cam.look_at(f)
 		lv.cam.fov = 45.0
+		lv.cam.far = 11.0 # only what is around him, so that it films quickly
 
 
 func _gada() -> void:
@@ -141,6 +156,9 @@ func _bough_near(p: Vector3) -> Dictionary:
 				continue
 			var q := l.at(l.length * 0.5)
 			var far := Vector2(q.x - p.x, q.z - p.z).length()
+			var up := q.y - lv.height_at(q.x, q.z)
+			if up < 3.3 or up > 4.6:
+				continue
 			if far < least and h.mover._room_to_hang(q, l.r(l.length * 0.5)):
 				least = far
 				best = {"p": q, "limb": l}
@@ -150,6 +168,11 @@ func _bough_near(p: Vector3) -> Dictionary:
 func _on_bough(p: Vector3) -> Dictionary:
 	var b := _bough_near(p)
 	var l: SliceWorld.Limb = b.limb
+	# filmed from the side away from the trunk
+	var root := l
+	while root.prev:
+		root = root.prev
+	look_at_side = ((b.p - root.a) * Vector3(1, 0, 1)).normalized().rotated(Vector3.UP, 0.7) + Vector3(0, 0.12, 0)
 	h.mover.pos = b.p + Vector3(0, l.r(l.length * 0.5), 0)
 	h.mover._go("ground")
 	h.mover.floor_kind = "limb"
@@ -170,6 +193,7 @@ func _hang() -> void:
 			where = Vector3(float(q[0]), 0, float(q[1]))
 	var b := _on_bough(where)
 	var d := _foe(b.p + Vector3(0.7, 0, 0.5), 46.0)
+	d.beat = []
 	d.state = "guard"
 	d.home = d.position
 	await _wait(0.5)
@@ -205,6 +229,7 @@ func _drop() -> void:
 	h.position = h.mover.pos
 	lv.snap_camera()
 	var d := _foe(l.b + Vector3(1.0, 0, 1.2), 46.0)
+	d.beat = []
 	d.state = "guard"
 	await _wait(0.5)
 	await _press("s_interact", 2)
