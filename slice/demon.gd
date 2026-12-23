@@ -631,14 +631,10 @@ func tick(dt: float) -> void:
 				# grunts who must wait their turn prowl round him, spread out
 				var waits: bool = melee() and (cd > 0.35 or level.attackers() >= 2)
 				var want := 3.1 if waits else reach * 0.85
-<<<<<<< HEAD
-				var side := _elbow_room(dist) if melee() and dist < 7.0 else 0.0
-=======
 				var by := _towards(hero.position) if dist > 2.5 else to_hero.normalized()
 				if by.dot(to_hero.normalized()) < 0.9:
 					turn_towards(by, dt, 16.0)
-				var side := _elbow_room(dist) if kind == "grunt" and dist < 7.0 else 0.0
->>>>>>> origin/claude/project-thread-uv6wd3
+				var side := _elbow_room(dist) if melee() and dist < 7.0 else 0.0
 				if dist > want:
 					var sp := speed * (1.25 if enraged else 1.0)
 					if waits and dist < 5.0:
