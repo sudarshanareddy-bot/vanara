@@ -94,6 +94,8 @@ func _init(trail_dist: Callable) -> void:
 	for j in H + 1:
 		for i in W + 1:
 			heights[j * (W + 1) + i] = _shape(X0 + i, Z0 + j)
+	for f in SliceBuildings.footings():
+		_level_off(f)
 
 
 ## Distance past the edge of the land: negative inside, positive over the river.
@@ -119,6 +121,19 @@ func _shape(x: float, z: float) -> float:
 	if e > -1.0:
 		y = lerpf(y, BED, smoothstep(-1.0, 3.0, e))
 	return y
+
+
+## Levels the ground where a building stands, easing back over three metres.
+func _level_off(f: Array) -> void:
+	var c := Vector2(f[0], f[1])
+	var y := height(c.x, c.y)
+	var reach := ceili(Vector2(f[2], f[3]).length()) + 3
+	for j in range(int(c.y) - reach - Z0, int(c.y) + reach - Z0 + 1):
+		for i in range(int(c.x) - reach - X0, int(c.x) + reach - X0 + 1):
+			var q := (Vector2(X0 + i, Z0 + j) - c).rotated(f[4]).abs() - Vector2(f[2], f[3])
+			var d := q.max(Vector2.ZERO).length()
+			var k := j * (W + 1) + i
+			heights[k] = lerpf(y, heights[k], smoothstep(0.0, 3.0, d))
 
 
 # ------------------------------------------------------------------ ground

@@ -1,0 +1,130 @@
+class_name SliceMeadow
+extends Node3D
+## The living grass: tens of thousands of small clumps, drawn in 12 m squares
+## so only what the camera sees costs anything. It keeps off the trail, the
+## burnt camps, cliffs, ruins and water.
+
+const CELL := 12.0
+const PER_M := 3.5 ## clumps along one metre at full density
+const FAR := 40.0
+const THICK := [0.4, 0.7, 1.0] ## share of the clumps drawn: low, medium, high
+
+var _tiles: Array[MultiMeshInstance3D] = []
+
+
+func build(lv: SliceLevel, mask: Texture2D) -> void:
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://slice/grass.gdshader")
+	mat.set_shader_parameter("mask", mask)
+	var clump := _clump_mesh(mat)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 77
+	var tuft := FastNoiseLite.new()
+	tuft.seed = 21
+	tuft.frequency = 0.07
+	var w := lv.world
+	var x0 := SliceWorld.RIM_C.x - SliceWorld.RIM_HALF.x - 4.0
+	var z0 := SliceWorld.RIM_C.y - SliceWorld.RIM_HALF.y - 4.0
+	var nx := ceili((SliceWorld.RIM_HALF.x * 2.0 + 8.0) / CELL)
+	var nz := ceili((SliceWorld.RIM_HALF.y * 2.0 + 8.0) / CELL)
+	var step := 1.0 / PER_M
+	for cz in nz:
+		for cx in nx:
+			var o := Vector3(x0 + (cx + 0.5) * CELL, 0, z0 + (cz + 0.5) * CELL)
+			var spots: Array[Transform3D] = []
+			for m in int(CELL * CELL):
+				# decided once a square metre, then filled: cheap to build
+				var mx := x0 + cx * CELL + m % int(CELL)
+				var mz := z0 + cz * CELL + m / int(CELL)
+				var here := Vector2(mx + 0.5, mz + 0.5)
+				var d := lv.shape_dist(here)
+				if d < -0.9 or w.rim(here.x, here.y) > -0.6 or w.grad(here.x, here.y).length() > 0.95:
+					continue
+				var burn := lv.corruption_at(here.x, here.y)
+				if burn > 0.55 or lv._in_ruin(here.x, here.y):
+					continue
+				var lush := clampf(tuft.get_noise_2d(here.x, here.y) * 1.3 + 0.55, 0.12, 1.0)
+				var edge := smoothstep(-0.9, 1.6, d) * (1.0 - smoothstep(0.1, 0.55, burn))
+				var tall := lerpf(0.13, 0.27, edge) + lush * lush * 0.24 * edge
+				for i in int(PER_M * PER_M):
+					if rng.randf() > 0.25 + 0.75 * edge:
+						continue
+					var x := mx + rng.randf()
+					var z := mz + rng.randf()
+					var s := tall * rng.randf_range(0.75, 1.3)
+					var b := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(0.8 + s, s, 0.8 + s))
+					spots.append(Transform3D(b, Vector3(x - o.x, w.height(x, z) - 0.015, z - o.z)))
+			if spots.is_empty():
+				continue
+			_shuffle(spots, rng)
+			_tile(clump, spots, o)
+	set_quality(SliceLevel.quality)
+
+
+func set_quality(q: int) -> void:
+	for t in _tiles:
+		t.multimesh.visible_instance_count = int(t.multimesh.instance_count * THICK[q])
+
+
+func _shuffle(a: Array, rng: RandomNumberGenerator) -> void:
+	# so that drawing only the first part thins the grass evenly
+	for i in range(a.size() - 1, 0, -1):
+		var j := rng.randi() % (i + 1)
+		var t: Transform3D = a[i]
+		a[i] = a[j]
+		a[j] = t
+
+
+func _tile(clump: Mesh, spots: Array[Transform3D], o: Vector3) -> void:
+	var buf := PackedFloat32Array()
+	buf.resize(spots.size() * 12)
+	var k := 0
+	for t in spots:
+		for r in 3:
+			buf[k] = t.basis.x[r]
+			buf[k + 1] = t.basis.y[r]
+			buf[k + 2] = t.basis.z[r]
+			buf[k + 3] = t.origin[r]
+			k += 4
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = clump
+	mm.instance_count = spots.size()
+	mm.buffer = buf
+	var mi := MultiMeshInstance3D.new()
+	mi.multimesh = mm
+	mi.position = o
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.visibility_range_end = FAR
+	add_child(mi)
+	_tiles.append(mi)
+
+
+## Nine curved blades, one metre tall (scaled down when planted).
+func _clump_mesh(mat: Material) -> ArrayMesh:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for b in 9:
+		var a := TAU * b / 9.0 + rng.randf_range(-0.3, 0.3)
+		var out := Vector3(cos(a), 0, sin(a))
+		var side := Vector3(-out.z, 0, out.x)
+		var root := out * rng.randf_range(0.03, 0.17)
+		var tall := rng.randf_range(0.6, 1.0)
+		var bow := rng.randf_range(0.06, 0.2)
+		var wide := rng.randf_range(0.018, 0.028)
+		var shade := Color(rng.randf(), 0, 0)
+		var pts := []
+		for r in [[0.0, 1.0], [0.5, 0.85], [1.0, 0.0]]:
+			var p: Vector3 = root + Vector3(0, r[0] * tall, 0) + out * bow * r[0] * r[0]
+			pts.append([p - side * wide * r[1], p + side * wide * r[1], r[0]])
+		for t in [[0, 0, 0, 1, 1, 1], [0, 0, 1, 1, 1, 0], [1, 0, 1, 1, 2, 0]]:
+			for v in 3:
+				st.set_color(shade)
+				st.set_normal(out)
+				st.set_uv(Vector2(float(b) / 9.0, pts[t[v * 2]][2]))
+				st.add_vertex(pts[t[v * 2]][t[v * 2 + 1]])
+	st.index()
+	st.set_material(mat)
+	return st.commit()

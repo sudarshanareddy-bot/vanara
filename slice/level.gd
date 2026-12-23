@@ -50,6 +50,9 @@ var checkpoint := START
 var shrine_lit := false
 var world: SliceWorld
 var camps_broken: Array = []
+var buildings: SliceBuildings
+var meadow: SliceMeadow
+var ground_mask: Texture2D ## the soft noise that ground and grass share
 var ring: Node3D ## Vikata's wall of smoke
 var cam_pitch := CAM_PITCH
 var boss: SliceDemon
@@ -82,7 +85,13 @@ func _ready() -> void:
 	_build_environment()
 	_build_ground()
 	_build_ruins()
+	buildings = SliceBuildings.new()
+	add_child(buildings)
+	buildings.build(self)
 	_dress()
+	meadow = SliceMeadow.new()
+	add_child(meadow)
+	meadow.build(self, ground_mask)
 	_build_story_props()
 	_build_shrine()
 	_build_water()
@@ -222,6 +231,8 @@ func apply_quality(q: int) -> void:
 		vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if q < 1 else Viewport.SCALING_3D_MODE_BILINEAR
 		vp.scaling_3d_scale = [0.7, 1.0, 1.0][q]
 		vp.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][q]
+	if meadow:
+		meadow.set_quality(q)
 	if hero and hero.look:
 		AngadaLook.set_fur(hero.model, q)
 	var sun := get_node_or_null("Sun") as DirectionalLight3D
@@ -317,7 +328,9 @@ uniform sampler2D ba : source_color, repeat_enable, filter_linear_mipmap_anisotr
 uniform sampler2D bn : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D ra : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D rn : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
-uniform sampler2D mask : repeat_enable;
+uniform sampler2D mask : repeat_enable, filter_linear_mipmap;
+uniform vec3 low_a : source_color = vec3(0.15, 0.24, 0.07); // the same greens as grass.gdshader
+uniform vec3 low_b : source_color = vec3(0.29, 0.37, 0.11);
 varying vec3 wp;
 varying vec3 wn;
 varying vec2 pc;
@@ -326,8 +339,13 @@ void fragment() {
 	vec2 uv = wp.xz * 0.22;
 	float m = texture(mask, wp.xz * 0.03).r;
 	// lush grass outside, red laterite earth on the trail with grass creeping in
-	float path = smoothstep(0.25, 0.75, pc.x + (m - 0.5) * 0.9);
-	vec3 a = mix(texture(ga, uv).rgb * vec3(0.62, 0.86, 0.42), texture(pa, uv * 0.8).rgb, path);
+	float path = smoothstep(0.3, 0.7, pc.x + (m - 0.5) * 0.9 + (texture(mask, wp.xz * 0.21).r - 0.5) * 0.5);
+	// fine speckle turns to static at this height, so the photos only shade a painted colour
+	float g_lum = dot(texture(ga, uv, 1.2).rgb, vec3(0.33));
+	vec3 green = mix(low_a, low_b, smoothstep(0.3, 0.7, m)) * mix(0.5, 1.0, smoothstep(0.03, 0.3, g_lum));
+	vec3 pt = texture(pa, uv * 0.6, 1.0).rgb;
+	vec3 earth = mix(vec3(dot(pt, vec3(0.33))) * vec3(1.35, 0.72, 0.42), pt, 0.45) * mix(0.62, 0.95, smoothstep(0.3, 0.7, texture(mask, wp.xz * 0.075).r));
+	vec3 a = mix(green, earth, path);
 	vec3 n = mix(texture(gn, uv).rgb, texture(pn, uv * 0.8).rgb, path);
 	// scorched earth only in the rakshasa clearings
 	float burn = smoothstep(0.2, 0.7, pc.y + (m - 0.5) * 0.6);
@@ -365,6 +383,8 @@ void fragment() {
 	nn.fractal_octaves = 4
 	nt.noise = nn
 	nt.seamless = true
+	nt.generate_mipmaps = true
+	ground_mask = nt
 	mat.set_shader_parameter("mask", nt)
 	return mat
 
@@ -588,8 +608,10 @@ func _see_through(mesh: Mesh) -> Mesh:
 		sm.set_shader_parameter("albedo_tex", m.albedo_texture)
 		sm.set_shader_parameter("normal_tex", m.normal_texture)
 		sm.set_shader_parameter("orm_tex", m.roughness_texture)
-		sm.set_shader_parameter("tint", m.albedo_color)
-		sm.set_shader_parameter("cut", 0.0 if m.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED else maxf(m.alpha_scissor_threshold, 0.3))
+		var leafy := m.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED
+		# the scans were shot in a dry season: leaves get their monsoon green back
+		sm.set_shader_parameter("tint", m.albedo_color * (Color(0.66, 0.9, 0.42) if leafy else Color.WHITE))
+		sm.set_shader_parameter("cut", maxf(m.alpha_scissor_threshold, 0.3) if leafy else 0.0)
 		out.surface_set_material(i, sm)
 	_clear[mesh] = out
 	return out
@@ -808,17 +830,6 @@ func _build_shrine() -> void:
 ## Old temple stones. Each is [x, z, half width, half depth, turn, bottom, top],
 ## heights above the ground at the ruin's middle.
 const RUINS := [
-	{"at": Vector2(18, 26), "turn": 0.35, "stones": [ # pillared hall beside the first camp
-		[0, 0, 5.0, 3.6, 0, -2, 1.0], [0, -4.1, 1.6, 0.6, 0, -2, 0.5],
-		[-4, -2.6, 0.38, 0.38, 0, 1, 4.6], [-1.4, -2.6, 0.38, 0.38, 0, 1, 4.6], [1.4, -2.6, 0.38, 0.38, 0, 1, 4.6], [4, -2.6, 0.38, 0.38, 0, 1, 2.7],
-		[-4, 2.6, 0.38, 0.38, 0, 1, 4.6], [-1.4, 2.6, 0.38, 0.38, 0, 1, 3.2], [1.4, 2.6, 0.38, 0.38, 0, 1, 4.6], [4, 2.6, 0.38, 0.38, 0, 1, 4.6],
-		[-1.3, -2.6, 3.2, 0.5, 0, 4.6, 5.1], [-4, 0, 0.5, 3.1, 0, 5.1, 5.6], [2.7, 2.6, 1.8, 0.5, 0, 4.6, 5.1],
-		[2.6, 5.4, 1.5, 0.45, 0.5, -1, 0.7], [6.6, -1.5, 0.4, 1.6, 0.4, -1, 0.75],
-	]},
-	{"at": Vector2(19, 60), "turn": -0.2, "stones": [ # stepped tower over the shrine
-		[0, 0, 4.0, 4.0, 0, -3, 1.4], [0, 0, 3.1, 3.1, 0, 1.4, 4.0], [0, 0, 2.4, 2.4, 0, 4.0, 6.2], [0, 0, 1.7, 1.7, 0, 6.2, 8.0], [0, 0, 0.9, 0.9, 0.78, 8.0, 9.2],
-		[-4.8, 3.0, 0.5, 0.5, 0.2, -2, 2.6], [-4.6, -3.2, 0.5, 0.5, 0.1, -2, 3.8], [-6.0, 0.5, 1.2, 0.4, 1.2, -1, 0.7],
-	]},
 	{"at": Vector2(-17, 74), "turn": 0.15, "stones": [ # broken wall above the second camp
 		[0, -5, 0.6, 2.4, 0, -2, 4.4], [0, -0.6, 0.6, 2.0, 0, -2, 3.1], [0, 3.2, 0.6, 1.8, 0, -2, 4.9], [0.1, 6.2, 0.6, 1.2, 0, -2, 1.9],
 		[-3.4, -5.6, 2.8, 0.55, 0, -2, 3.4], [2.3, 1.4, 0.7, 0.5, 0.5, -1, 0.8],
