@@ -5,6 +5,7 @@ extends RefCounted
 ## Seen, it fights one or two, and from more it runs, hides and waits.
 ##   godot --headless --fixed-fps 24 -- --slice-stealth scene=play every=9999
 ##     way=breach|south|west  seed=1  secs=300  bold (runs at them)
+##     rush (never hides, only fights; may go with clumsy)
 ##     clumsy (a beginner: late to see the fans, dodges one blow in four, slow to strike)
 ## The last line, PLAY, says how it went.
 
@@ -22,7 +23,9 @@ var plan_at := 0
 var waited := 0
 var bold := false
 var hot := 0
+var lowest := 100.0
 var clumsy := false
+var rush := false
 var _seen_blow = null ## a beginner makes up his mind once for each blow
 var tally := {"seen": 0, "taken": 0, "fought": 0, "falls": 0, "calls": 0, "freed": [], "hid": 0}
 
@@ -67,7 +70,8 @@ func run(from) -> void:
 	w = lv.world
 	m = lv.missions[0]
 	grid = w._ways
-	bold = "bold" in OS.get_cmdline_user_args()
+	rush = "rush" in OS.get_cmdline_user_args()
+	bold = rush or "bold" in OS.get_cmdline_user_args()
 	clumsy = "clumsy" in OS.get_cmdline_user_args()
 	seed(int(_arg("seed", "1")))
 	var way := _arg("way", "breach")
@@ -84,6 +88,7 @@ func run(from) -> void:
 			was_seen = false
 			_tell("starts again")
 			continue
+		lowest = minf(lowest, h.hp)
 		var after := _hunters()
 		if not after.is_empty():
 			if not was_seen:
@@ -101,7 +106,7 @@ func run(from) -> void:
 			_tell("... %s path %d waited %d cliff %s goal %.0v" % [h.mover.state, path.size(), waited, h.crouching, _goal()])
 		await _sneak()
 	tally.done = m.done
-	print("PLAY way=%s seed=%s bold=%s clumsy=%s done=%s secs=%.0f seen=%d falls=%d taken=%d calls=%d freed_at=%s drum_cut=%s alarm=%s hp=%.0f" % [way, _arg("seed", "1"), bold, clumsy, m.done, _now(), tally.seen, tally.falls, tally.taken, tally.calls, tally.freed, m.drum_cut, m.alarm, h.hp])
+	print("PLAY way=%s seed=%s style=%s done=%s secs=%.0f seen=%d falls=%d taken=%d calls=%d freed_at=%s drum_cut=%s alarm=%s hp=%.0f slain_of_18=%d low=%.0f" % [way, _arg("seed", "1"), "-".join(["rush" if rush else ("bold" if bold else "careful")] + (["clumsy"] if clumsy else [])), m.done, _now(), tally.seen, tally.falls, tally.taken, tally.calls, tally.freed, m.drum_cut, m.alarm, h.hp, 18 - lv.demons.filter(_alive).size(), lowest])
 
 
 # ------------------------------------------------------------------ hunted
@@ -128,7 +133,7 @@ func _hunted(after: Array) -> void:
 	# below a cliff or up a tree there is nobody to hit: he runs instead
 	var reach := absf(foe.position.y - h.position.y) < 2.0 and h.mover.grounded()
 	hot += 0 if reach else 1
-	if (after.size() <= 2 or close <= 1 and h.hp > 40.0) and hot < 24 * 3:
+	if rush or (after.size() <= 2 or close <= 1 and h.hp > 40.0) and hot < 24 * 3:
 		var to := (foe.position - h.position) * Vector3(1, 0, 1)
 		if to.length() > 2.0:
 			await s._frame(to.normalized())
@@ -221,7 +226,7 @@ func _goal() -> Vector3:
 func _sneak() -> void:
 	if not bold:
 		await _squat(true)
-	if await _strike():
+	if not rush and await _strike():
 		return
 	var goal := _goal()
 	if goal.distance_to(h.position) < 1.75:
