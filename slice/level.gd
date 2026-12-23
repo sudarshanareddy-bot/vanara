@@ -350,7 +350,7 @@ func _ground_tile(i0: int, j0: int, w: int, h: int, mat: Material) -> void:
 			tan[k * 4 + 3] = 1.0
 			uv[k] = Vector2(x, z)
 			var sd := shape_dist(Vector2(x, z))
-			col[k] = Color(1.0 - smoothstep(-1.5, 1.2, sd), corruption_at(x, z), 0.0)
+			col[k] = Color(1.0 - smoothstep(-1.5, 1.2, sd), corruption_at(x, z), smoothstep(-3.3, -1.0, sd))
 	var idx := PackedInt32Array()
 	for j in h:
 		for i in w:
@@ -390,15 +390,15 @@ uniform vec3 low_a : source_color = vec3(0.15, 0.24, 0.07); // the same greens a
 uniform vec3 low_b : source_color = vec3(0.29, 0.37, 0.11);
 varying vec3 wp;
 varying vec3 wn;
-varying vec2 pc;
+varying vec3 pc;
 varying float sick;
-void vertex() { wp = VERTEX; wn = NORMAL; pc = COLOR.rg; sick = blight(wp.xz); }
+void vertex() { wp = VERTEX; wn = NORMAL; pc = COLOR.rgb; sick = blight(wp.xz); }
 void fragment() {
 	vec2 uv = wp.xz * 0.22;
 	float m = texture(mask, wp.xz * 0.03).r;
 	// lush grass outside, red laterite earth on the trail with grass creeping in
 	float regrown = pc.y * (1.0 - smoothstep(0.1, 0.7, sick)); // a camp that is no more
-	float path = smoothstep(0.3, 0.7, pc.x * (1.0 - regrown * 0.8) - smoothstep(0.42, 0.72, texture(mask, wp.zx * 0.052 + 0.3).r) * 0.75 * (1.0 - 0.85 * pc.x * pc.x) * (1.0 - pc.y) + (m - 0.5) * 0.9 + (texture(mask, wp.xz * 0.21).r - 0.5) * 0.5);
+	float path = smoothstep(0.3, 0.7, pc.x * (1.0 - regrown * 0.8) - pc.z * 0.62 * (1.0 - pc.y) - smoothstep(0.42, 0.72, texture(mask, wp.zx * 0.052 + 0.3).r) * 0.75 * (1.0 - 0.85 * pc.x * pc.x) * (1.0 - pc.y) + (m - 0.5) * 0.9 + (texture(mask, wp.xz * 0.21).r - 0.5) * 0.5);
 	// fine speckle turns to static at this height, so the photos only shade a painted colour
 	float g_lum = dot(texture(ga, uv, 1.2).rgb, vec3(0.33));
 	vec3 green = mix(low_a, low_b, smoothstep(0.3, 0.7, m)) * mix(0.5, 1.0, smoothstep(0.03, 0.3, g_lum));
@@ -1364,20 +1364,20 @@ const WILDLIFE := [
 	["dhole", Vector2(3.6, 7.5), 0.0],
 	["dhole", Vector2(2.6, 10.5), 0.0],
 	["dhole", Vector2(11.5, 53.5), 0.0],
-	["dhole", Vector2(7.6, 60.0), 0.0],
+	["dhole", Vector2(12.0, 56.5), 0.0],
 	["kite", Vector2(0.5, 8.5), -1.0],
 	["kite", Vector2(8.0, 50.0), 3.35],
 	["kite", Vector2(-24.0, 59.0), -1.0],
 	["peacock", Vector2(-4.6, 9.5), 0.0], ["peacock", Vector2(15.0, 33.0), 0.0],
 	["macaque", Vector2(-7.0, 1.5), 0.0], ["macaque", Vector2(-8.5, 3.0), 0.0], ["macaque", Vector2(14.5, 47.0), 0.0],
 	["chital", Vector2(-13.0, 45.0), 0.0], ["chital", Vector2(-14.2, 49.5), 0.0], ["chital", Vector2(-8.5, 45.6), 0.0],
-	["blackbuck", Vector2(16.0, 41.5), 0.0], ["blackbuck", Vector2(-14.0, 97.0), 0.0], ["chital", Vector2(14.0, 88.0), 0.0],
+	["blackbuck", Vector2(16.0, 41.5), 0.0], ["blackbuck", Vector2(24.0, 91.0), 0.0], ["chital", Vector2(14.0, 88.0), 0.0],
 	["elephant", Vector2(-10.0, 43.0), 0.0], ["elephant", Vector2(31.0, 55.0), 0.0],
-	["macaque", Vector2(-6.0, 9.5), 1.0], ["macaque", Vector2(-3.0, 41.0), 1.0], ["macaque", Vector2(13.0, 52.0), 1.0], ["macaque", Vector2(17.0, 50.0), 1.0],
-	["macaque", Vector2(20.0, 25.0), 1.0], ["macaque", Vector2(24.0, 29.0), 1.0], ["macaque", Vector2(-13.0, 38.0), 1.0], ["macaque", Vector2(-22.0, 34.0), 1.0],
-	["myna", Vector2(3.0, 14.0), 0.0], ["myna", Vector2(3.2, 14.2), 0.0], ["myna", Vector2(2.6, 13.6), 0.0], ["myna", Vector2(3.4, 13.4), 0.0], ["myna", Vector2(2.8, 14.6), 0.0],
+	["macaque", Vector2(-6.0, 9.5), 1.0], ["macaque", Vector2(-1.0, 47.5), 1.0], ["macaque", Vector2(13.0, 52.0), 1.0], ["macaque", Vector2(17.0, 50.0), 1.0],
+	["macaque", Vector2(20.0, 25.0), 1.0], ["macaque", Vector2(24.0, 29.0), 1.0], ["macaque", Vector2(-18.0, 41.0), 1.0], ["macaque", Vector2(-22.0, 34.0), 1.0],
+	["myna", Vector2(-2.4, 7.4), 0.0], ["myna", Vector2(-2.2, 7.6), 0.0], ["myna", Vector2(-2.8, 7.0), 0.0], ["myna", Vector2(-2.0, 6.8), 0.0], ["myna", Vector2(-2.6, 8.0), 0.0],
 	["myna", Vector2(4.5, 47.0), 0.0], ["myna", Vector2(4.7, 47.4), 0.0], ["myna", Vector2(4.1, 47.6), 0.0], ["myna", Vector2(5.0, 46.6), 0.0],
-	["myna", Vector2(-6.0, 6.0), -1.0], ["myna", Vector2(-5.0, 7.0), -1.0], ["myna", Vector2(3.0, 47.0), -1.0], ["myna", Vector2(10.0, 88.0), -1.0],
+	["myna", Vector2(-6.0, 6.0), -1.0], ["myna", Vector2(-5.0, 7.0), -1.0], ["myna", Vector2(3.0, 47.0), -1.0], ["myna", Vector2(24.0, 90.0), -1.0],
 ]
 
 

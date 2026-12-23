@@ -16,7 +16,7 @@ func run(t: Node, lv: SliceLevel) -> void:
 	t._check(m.air < 0.05, "calm where he starts (%.2f)" % m.air)
 	t._check(m.sites.size() == 4, "the shaders have room for every camp (%d of 4)" % m.sites.size())
 	for a in lv.wildlife:
-		t._check(m.sick_at(a.home) < 0.5, "%s lives where the land is well" % a.kind)
+		t._check(m.sick_at(a.home) < 0.5, "%s lives where the land is well (%.0f, %.0f)" % [a.kind, a.home.x, a.home.z])
 	for w in SliceWorld.PONDS:
 		t._check(m.sick_at(Vector3(w.x, 0, w.y)) < 0.05, "no shadow on the pond")
 	for id in ["a1", "a2"]:
@@ -36,6 +36,10 @@ func run(t: Node, lv: SliceLevel) -> void:
 	t._check(m.sick_at(d.position) > 0.6, "and the land pales round them")
 	t._check(deer.position.distance_to(was) > 4.0 or deer.state in ["flee", "hidden"], "a deer runs from them (%s)" % deer.state)
 	d.die(Vector3.FORWARD)
+	for x in lv.demons: # whoever else he woke
+		if is_instance_valid(x) and not x.dead:
+			x.go_home()
+	lv.trail.clear()
 	stand.call(0.0, 0.0)
 	await t._frames(60 * 12)
 	t._check(m.air < 0.1, "and it clears when the hunter is dead (%.2f)" % m.air)

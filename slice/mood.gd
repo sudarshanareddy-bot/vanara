@@ -235,7 +235,7 @@ func _make_air() -> void:
 	kinds.gradient.offsets = PackedFloat32Array([0.0, 0.34, 0.6, 0.8])
 	kinds.gradient.colors = PackedColorArray([Color(0.86, 0.30, 0.42), Color(0.84, 0.70, 0.46), Color(0.90, 0.50, 0.06), Color(0.32, 0.48, 0.10)])
 	pm.color_initial_ramp = kinds
-	petals = SliceFx.particles(70, 9.0, 0.13, _flutter_mat(), pm)
+	petals = SliceFx.particles(110, 9.0, 0.13, _flutter_mat(), pm)
 	petals.visibility_aabb = AABB(Vector3(-22, -8, -22), Vector3(44, 20, 44))
 	petals.preprocess = 6.0
 	add_child(petals)
