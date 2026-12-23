@@ -535,7 +535,7 @@ func leaves(back: Callable) -> void:
 	var items := []
 	for id in all:
 		items.append([SliceStory.card(id).title if id in have else "Not found yet", Callable(), "", not id in have])
-	var col := _column(items, Vector2(70, 136), 400.0)
+	var col := _column(items, Vector2(70, 148), 400.0)
 	var box := _sheet(540.0, 60.0, 70.0, 76.0)
 	var kids := col.get_children().filter(func(x): return x is SliceLeafButton)
 	for i in kids.size():
@@ -546,7 +546,7 @@ func leaves(back: Callable) -> void:
 func _leaf_page(box: VBoxContainer, id: String) -> void:
 	_scroll.scroll_vertical = 0
 	if id in SliceStory.found():
-		return SliceLoreLeaf.write(box, id, 330.0)
+		return SliceLoreLeaf.write(box, id, 316.0)
 	for c in box.get_children():
 		box.remove_child(c)
 		c.queue_free()
@@ -558,7 +558,7 @@ func leaf(id: String) -> void:
 	_open("leaf", main.toggle_pause, 0.45)
 	var wide := minf(980.0, _root.get_viewport_rect().size.x - 160.0)
 	var side := (_root.get_viewport_rect().size.x - wide) * 0.5
-	SliceLoreLeaf.write(_sheet(side, 56.0, side, 124.0), id, 340.0)
+	SliceLoreLeaf.write(_sheet(side, 56.0, side, 124.0), id, 276.0)
 	_column([["Go on", main.toggle_pause]], Vector2(side, _root.get_viewport_rect().size.y - 118.0), 300.0)
 	_go()
 

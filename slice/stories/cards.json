@@ -4,7 +4,7 @@
 	"cards": {
 		"vanaras": {
 			"title": "The Vanaras", "tag": "Valmiki", "where": "Bala Kanda 17",
-			"picture": "council", "view": [0.56, 0.21, 0.88],
+			"picture": "council", "view": [0.55, 0.188, 0.95],
 			"text": "When Vishnu was born on earth as Rama, Brahma asked the gods for sons as strong as themselves to help him. So the vanaras came into the world: quick, brave and learned, at home in trees and mountains.\n\nIndra's son was Vali. The Sun's son was Sugriva. The Wind's son was Hanuman. Angada is Vali's son, so the king of the gods is his grandfather."
 		},
 		"vali": {
@@ -19,12 +19,12 @@
 		},
 		"jatayu": {
 			"title": "Jatayu", "tag": "Valmiki", "where": "Aranya Kanda 50 to 51 and 67 to 68",
-			"picture": "jatayu", "view": [0.63, 0.7, 0.72],
+			"picture": "jatayu", "view": [0.6, 0.642, 0.8],
 			"text": "Jatayu, the old king of the vultures, was a friend of Rama's father. When Ravana carried Sita off, Jatayu alone stood in his way. He broke the chariot and the bow, though he was very old. Then Ravana cut off his wings.\n\nHe lived just long enough to tell Rama who had taken her. Rama gave him the last rites, as a son does for his father."
 		},
 		"jewels": {
 			"title": "The Jewels on the Hill", "tag": "Valmiki", "where": "Aranya Kanda 54 and Kishkindha Kanda 6",
-			"picture": "ravana", "view": [0.7, 0.29, 0.5],
+			"picture": "ravana", "view": [0.7, 0.245, 0.6],
 			"text": "Carried through the sky, Sita saw five vanaras on a mountain top. She wrapped her jewels in her golden silk and let them fall among the five, hoping they would tell Rama. Ravana, in his hurry, did not notice.\n\nThe five were Sugriva and his friends. When Rama later showed the jewels to Lakshmana, he knew only the anklets. He had seen them each day, when he bowed at her feet."
 		},
 		"eight": {
@@ -44,7 +44,7 @@
 		},
 		"angada": {
 			"title": "Angada in Lanka", "tag": "Valmiki", "where": "Yuddha Kanda 41",
-			"picture": "angada", "view": [0.55, 0.2, 0.62],
+			"picture": "angada", "view": [0.55, 0.163, 0.62],
 			"text": "Before the great battle, Rama sends Angada alone to Ravana's court, with one last offer: give Sita back. Ravana orders him seized. Angada leaps to the palace roof with four rakshasas hanging on his arms, shakes them off, and breaks the tower with his foot.\n\nLater tellings add that nobody at court could move his planted foot, and that he carried off Ravana's crown, as this painting shows."
 		}
 	}

@@ -4,11 +4,11 @@
 		"opening": [
 			{"picture": "deer", "from": [0.32, 0.565, 0.6], "to": [0.55, 0.64, 0.9], "tag": "Valmiki, Aranya Kanda 42 to 44",
 				"says": "Deep in the forest, a golden deer led Rama away from his hut. It was no deer. It was Maricha, a rakshasa in disguise."},
-			{"picture": "jatayu", "from": [0.66, 0.74, 0.66], "to": [0.5, 0.50, 1.0], "tag": "Valmiki, Aranya Kanda 49 to 51",
+			{"picture": "jatayu", "from": [0.62, 0.66, 0.78], "to": [0.5, 0.36, 1.0], "tag": "Valmiki, Aranya Kanda 49 to 51",
 				"says": "Then Ravana, king of Lanka, carried Sita away. Jatayu, the old king of the vultures, fought him to save her, and fell."},
-			{"picture": "ravana", "from": [0.62, 0.27, 0.7], "to": [0.74, 0.3, 0.45], "tag": "Valmiki, Aranya Kanda 54",
+			{"picture": "ravana", "from": [0.66, 0.285, 0.75], "to": [0.76, 0.25, 0.45], "tag": "Valmiki, Aranya Kanda 54",
 				"says": "High over the hills, Sita saw five vanaras on a peak. She let her jewels fall among them, so that someone would know."},
-			{"picture": "ravana", "from": [0.5, 0.44, 0.98], "to": [0.55, 0.6, 0.98], "tag": "Valmiki, Aranya Kanda 54",
+			{"picture": "ravana", "from": [0.76, 0.605, 0.5], "to": [0.5, 0.42, 0.98], "tag": "Valmiki, Aranya Kanda 54",
 				"says": "Ravana did not notice. He sent eight rakshasas back to the forest, to watch Rama and to kill him if they could."},
 			{"picture": "grove", "from": [0.7, 0.66, 0.58], "to": [0.5, 0.72, 0.98], "tag": "Side story",
 				"says": "But others had seen him pass. So his spy Shuka led more rakshasas to a grove of old lamps, to find every vanara who saw, and silence them."},
@@ -24,7 +24,7 @@
 				"says": "Far to the north, Rama and Lakshmana search for Sita. They ask the trees, the river and the hills."},
 			{"picture": "hanuman", "from": [0.36, 0.52, 0.66], "to": [0.55, 0.52, 0.86], "tag": "Valmiki, Kishkindha Kanda 3",
 				"says": "Soon they will come to these hills, and a vanara with folded hands will go to meet them. His name is Hanuman."},
-			{"picture": "angada", "from": [0.66, 0.22, 0.46], "to": [0.52, 0.42, 0.96], "tag": "Valmiki, Yuddha Kanda 41",
+			{"picture": "angada", "from": [0.6, 0.2, 0.5], "to": [0.52, 0.42, 0.96], "tag": "Valmiki, Yuddha Kanda 41",
 				"says": "And one day Angada will stand on the roof of Ravana's own palace. But he does not know that yet."}
 		]
 	},
