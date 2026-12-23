@@ -40,6 +40,25 @@ func _ready() -> void:
 	lv.hero.max_hp = 1e6
 	lv.hero.hp = 1e6
 	match _scene:
+		"walk": # no pictures: where the elephants go and where the monkeys sit
+			RenderingServer.render_loop_enabled = false
+			_stand(Vector2(1.5, 50))
+			for a: SliceWildlife in lv.wildlife:
+				if a.high:
+					a.tick(0.01)
+					print("monkey ", a.position, " above ground %.1f" % (a.position.y - lv.height_at(a.position.x, a.position.z)), " on a bough" if a.limb else "")
+			for i in int(secs * 24.0):
+				await get_tree().process_frame
+				if i % 96 == 0:
+					for a: SliceWildlife in lv.wildlife:
+						if a.kind == "elephant":
+							a.visible = true
+							a.tick(4.0 / 24.0) # the far one too
+							var hit := 0.0
+							for l: SliceWorld.Lump in lv.world.near_lumps(a.position):
+								hit = maxf(hit, l.top(a.position.x, a.position.z) - a.position.y)
+							var wood: Vector3 = lv.world.clear_wood(a.position + Vector3(0, 1.0, 0), 0.7) - a.position - Vector3(0, 1.0, 0)
+							print(i / 24, "s ", a.state, " %.1f %.1f %.1f" % [a.position.x, a.position.y, a.position.z], " stone %.2f wood %.2f" % [hit, wood.length()])
 		"near":
 			for i in 6:
 				_stand(Vector2(0, 4.0 + i * 4.0))
@@ -91,3 +110,4 @@ func _run(secs: float) -> void:
 			await RenderingServer.frame_post_draw
 			get_viewport().get_texture().get_image().save_jpg("res://shots/mood/%s_%04d.jpg" % [_scene, _n], 0.9)
 			print("shot ", _n, " air %.2f" % lv.mood.air, " tris ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
+

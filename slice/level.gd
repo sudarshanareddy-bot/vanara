@@ -398,7 +398,7 @@ void fragment() {
 	float m = texture(mask, wp.xz * 0.03).r;
 	// lush grass outside, red laterite earth on the trail with grass creeping in
 	float regrown = pc.y * (1.0 - smoothstep(0.1, 0.7, sick)); // a camp that is no more
-	float path = smoothstep(0.3, 0.7, pc.x * (1.0 - regrown * 0.8) + (m - 0.5) * 0.9 + (texture(mask, wp.xz * 0.21).r - 0.5) * 0.5);
+	float path = smoothstep(0.3, 0.7, pc.x * (1.0 - regrown * 0.8) - smoothstep(0.42, 0.72, texture(mask, wp.zx * 0.052 + 0.3).r) * 0.75 * (1.0 - 0.85 * pc.x * pc.x) * (1.0 - pc.y) + (m - 0.5) * 0.9 + (texture(mask, wp.xz * 0.21).r - 0.5) * 0.5);
 	// fine speckle turns to static at this height, so the photos only shade a painted colour
 	float g_lum = dot(texture(ga, uv, 1.2).rgb, vec3(0.33));
 	vec3 green = mix(low_a, low_b, smoothstep(0.3, 0.7, m)) * mix(0.5, 1.0, smoothstep(0.03, 0.3, g_lum));
@@ -1374,7 +1374,7 @@ const WILDLIFE := [
 	["blackbuck", Vector2(16.0, 41.5), 0.0], ["blackbuck", Vector2(-14.0, 97.0), 0.0], ["chital", Vector2(14.0, 88.0), 0.0],
 	["elephant", Vector2(-10.0, 43.0), 0.0], ["elephant", Vector2(31.0, 55.0), 0.0],
 	["macaque", Vector2(-6.0, 9.5), 1.0], ["macaque", Vector2(-3.0, 41.0), 1.0], ["macaque", Vector2(13.0, 52.0), 1.0], ["macaque", Vector2(17.0, 50.0), 1.0],
-	["macaque", Vector2(12.5, 20.5), 1.0], ["macaque", Vector2(19.0, 27.0), 1.0], ["macaque", Vector2(-13.0, 38.0), 1.0], ["macaque", Vector2(-22.0, 34.0), 1.0],
+	["macaque", Vector2(20.0, 25.0), 1.0], ["macaque", Vector2(24.0, 29.0), 1.0], ["macaque", Vector2(-13.0, 38.0), 1.0], ["macaque", Vector2(-22.0, 34.0), 1.0],
 	["myna", Vector2(3.0, 14.0), 0.0], ["myna", Vector2(3.2, 14.2), 0.0], ["myna", Vector2(2.6, 13.6), 0.0], ["myna", Vector2(3.4, 13.4), 0.0], ["myna", Vector2(2.8, 14.6), 0.0],
 	["myna", Vector2(4.5, 47.0), 0.0], ["myna", Vector2(4.7, 47.4), 0.0], ["myna", Vector2(4.1, 47.6), 0.0], ["myna", Vector2(5.0, 46.6), 0.0],
 	["myna", Vector2(-6.0, 6.0), -1.0], ["myna", Vector2(-5.0, 7.0), -1.0], ["myna", Vector2(3.0, 47.0), -1.0], ["myna", Vector2(10.0, 88.0), -1.0],
@@ -1387,6 +1387,7 @@ const ROUNDS := [[Vector2(-10, 43), Vector2(-3, 45), Vector2(-1.5, 54), Vector2(
 
 func _build_wildlife() -> void:
 	var tusk := 0
+	SliceWildlife._taken.clear()
 	for w in WILDLIFE:
 		var a := SliceWildlife.new()
 		add_child(a)

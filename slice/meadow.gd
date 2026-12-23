@@ -61,13 +61,16 @@ func build(lv: SliceLevel, mask: Texture2D) -> void:
 				var here := Vector2(mx + 0.5, mz + 0.5)
 				var d := lv.shape_dist(here)
 				var burn := lv.corruption_at(here.x, here.y)
-				if (d < -0.9 and burn < 0.2) or w.rim(here.x, here.y) > -0.6 or w.grad(here.x, here.y).length() > 0.95:
+				var verge := d < -0.9 and burn < 0.2 # tufts that creep in over the trail
+				if (verge and (d < -3.2 or drift.get_noise_2d(here.y, here.x) < 0.02 - d * 0.05)) or w.rim(here.x, here.y) > -0.6 or w.grad(here.x, here.y).length() > 0.95:
 					continue
 				if lv._in_ruin(here.x, here.y):
 					continue
-				var scorched := burn > 0.55 or d < -0.9
+				var scorched := burn > 0.55 or (d < -0.9 and not verge)
 				var lush := clampf(tuft.get_noise_2d(here.x, here.y) * 1.3 + 0.55, 0.12, 1.0)
 				var edge := smoothstep(-0.9, 1.6, d) * (1.0 - smoothstep(0.1, 0.55, burn))
+				if verge:
+					edge = 0.18
 				if scorched: # the green that comes back
 					edge = 0.8
 				var wet := w.pond_at(here.x, here.y)

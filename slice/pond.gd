@@ -25,13 +25,13 @@ void fragment() {
 	n.xy += normalize(off + vec2(0.001)) * ring * 0.22;
 	float sick = blight(wp.xz);
 	float rim = 1.0 - smoothstep(0.02, 0.13, deep);
-	vec3 c = mix(vec3(0.05, 0.13, 0.075), vec3(0.008, 0.045, 0.040), deep);
+	vec3 c = mix(vec3(0.045, 0.085, 0.030), vec3(0.006, 0.030, 0.020), deep);
 	c = drained(c, sick * 0.8, vec3(0.9, 0.9, 1.0));
 	ALBEDO = c + vec3(0.16, 0.18, 0.14) * (rim * 0.35 + max(ring, 0.0) * 0.45);
 	NORMAL_MAP = n;
 	NORMAL_MAP_DEPTH = 0.35;
-	ROUGHNESS = 0.07;
-	SPECULAR = 0.6;
+	ROUGHNESS = 0.1;
+	SPECULAR = 0.28;
 	ALPHA = mix(0.35, 0.93, smoothstep(0.0, 0.8, deep));
 }
 """

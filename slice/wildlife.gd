@@ -37,6 +37,7 @@ const CIRCLE_R := 4.6
 const CIRCLE_H := 3.7
 
 static var _mats := {}
+static var _taken: Array = [] ## boughs that have their monkey
 
 var level: Node3D
 var kind := ""
@@ -55,6 +56,7 @@ var _bank := 0.0
 var flock := false ## a small bird that feeds on the ground
 var high := false ## a monkey that lives up on a wall, a roof or a bough
 var limb: SliceWorld.Limb
+var _hops := 0
 var body: MeshInstance3D ## an animal without a skeleton: moved by its shader
 var _gait := 0.0
 var _want := Vector2.ZERO ## the gait and the bend of the neck it is changing to
@@ -112,7 +114,7 @@ func _make_puppet(file: String) -> void:
 			mat.set_shader_parameter(p, b[p])
 		mat.set_shader_parameter("wing", 0.045 if kind == "myna" else 0.0)
 		mat.set_shader_parameter("fan", 1.0 if kind == "peacock" else 0.0)
-		mat.set_shader_parameter("tint", Color(1.0, 1.0, 1.0) if kind == "macaque" else Color(0.32, 0.36, 0.5) if kind == "peacock" else Color(0.78, 0.76, 0.74))
+		mat.set_shader_parameter("tint", Color(0.60, 0.70, 0.74) if kind == "macaque" else Color(0.32, 0.36, 0.5) if kind == "peacock" else Color(0.78, 0.76, 0.74))
 		_mats[file] = mat
 	body.material_override = _mats[file]
 	body.extra_cull_margin = 1.0
@@ -143,13 +145,16 @@ func _settle_up() -> void:
 			var mid := l.at(l.length * 0.5)
 			var flat := Vector2(l.b.x - l.a.x, l.b.z - l.a.z).length()
 			var up: float = mid.y - level.height_at(mid.x, mid.z)
-			if flat < 1.6 or absf(l.b.y - l.a.y) > flat * 0.5 or up < 2.2 or up > 7.5 or l.r(l.length * 0.5) < 0.07:
+			if flat < 0.4 or absf(l.b.y - l.a.y) > flat * 0.8 or up < 2.0 or up > 8.5 or l in _taken or l.r(l.length * 0.5) < 0.07:
 				continue
 			var far := Vector2(mid.x - home.x, mid.z - home.z).length()
-			if far < minf(best, 5.0):
+			if far < minf(best, 12.0):
 				best = far
 				limb = l
+	if limb and level.world.floor_at(home + Vector3(0, 9, 0), 0.0, false).y > home.y + 1.0:
+		limb = null # its home is a roof
 	if limb:
+		_taken.append(limb)
 		_orbit = _rng.randf_range(0.25, 0.75) * limb.length
 	else:
 		home = level.world.floor_at(home + Vector3(0, 9, 0), 0.0, false).y * Vector3.UP + Vector3(home.x, 0, home.z)
@@ -169,6 +174,7 @@ func _tick_high(dt: float) -> void:
 		if scared or _t > _goal.x:
 			_goal.x = _rng.randf_range(3.0, 9.0)
 			if limb:
+				_hops = _rng.randi_range(2, 4) if scared else _rng.randi_range(0, 2)
 				_goal.z = limb.length * (_rng.randf_range(0.2, 0.8) if not scared else (0.12 if _orbit > limb.length * 0.5 else 0.88))
 				_enter("run", "run" if scared else "walk")
 			else:
@@ -188,12 +194,23 @@ func _tick_high(dt: float) -> void:
 			_orbit += step
 			_turn((limb.b - limb.a) * signf(_goal.z - _orbit + step * 0.001), dt, 10.0)
 			if absf(_goal.z - _orbit) < 0.05:
-				_enter("sit", "idle")
+				# on along the next bough, while there is one it can run on
+				var on: Array = limb.nexts.duplicate() if _orbit > limb.length * 0.5 else ([limb.prev] if limb.prev else [])
+				on = on.filter(func(l): return absf(l.dir.y) < 0.85 and l.r(0.0) > 0.06)
+				_hops -= 1
+				if _hops < 0 or on.is_empty():
+					_enter("sit", "idle")
+				else:
+					var from := limb
+					limb = on[_rng.randi() % on.size()]
+					_orbit = limb.length if limb == from.prev else 0.0
+					_goal.z = limb.length * (0.1 if limb == from.prev else 0.9)
 		elif _move(_from, pace, dt, 10.0) or _t > 3.0:
 			_enter("sit", "idle")
 	if limb:
-		position = limb.at(_orbit)
-		position.y += limb.r(_orbit) * 0.9
+		var seat: Vector3 = limb.at(_orbit)
+		seat.y += limb.r(_orbit) * 0.9
+		position = seat if position.distance_to(seat) > 1.5 else position.lerp(seat, clampf(dt * 14.0, 0, 1))
 	else:
 		position.y = level.world.floor_at(position + Vector3(0, 0.6, 0), 0.0, false).y
 	rotation = Vector3(0, facing, 0)
