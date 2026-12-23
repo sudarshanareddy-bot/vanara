@@ -95,6 +95,24 @@ func _lamps() -> void:
 	for l in lv.lamps:
 		var free: Vector3 = lv.world.collide(l.at, 0.45).p
 		t._check(Vector2(free.x - l.at.x, free.z - l.at.z).length() < 0.05, "nothing stands where %s wakes him" % l.title)
+		t._check(_wood_before(l.at) == 0 and _wood_before(l.position, 12) == 0, "no trunk hides %s from the camera (%d, %d)" % [l.title, _wood_before(l.at), _wood_before(l.position, 12)])
+	var gate: SliceLamp = lv.progress.lamp("smoke")
+	gate.kindle(true)
+	h.mover.place(gate.at)
+	h.position = h.mover.pos
+	for d in lv.demons: # they all look his way
+		if d.group == "a2":
+			d.looks = [atan2(h.position.x - d.position.x, h.position.z - d.position.z)]
+			d.facing = d.looks[0]
+	await t._frames(600)
+	t._check(lv._live_demons() == 0, "at the gate he can stand and breathe, though the second camp is near (%d)" % lv._live_demons())
+	h.mover.place(gate.at + Vector3(0, 0, -4.0))
+	h.position = h.mover.pos
+	await t._frames(300)
+	t._check(lv._live_demons() > 0, "but not a few steps further")
+	for d in lv.demons.duplicate():
+		if d.group == "a2":
+			d.go_home()
 	var l: SliceLamp = lv.lamps[0]
 	h.mover.place(l.at)
 	h.position = h.mover.pos
@@ -123,6 +141,35 @@ func _lamps() -> void:
 	await t._frames(2)
 	Input.action_release("s_interact")
 	t._check(h.hp == h.max_hp, "rest heals")
+
+
+## Trunks and thick boughs between the camera and this place.
+func _wood_before(p: Vector3, from := 1) -> int:
+	var up := deg_to_rad(SliceLevel.CAM_PITCH)
+	var a := p + Vector3(0, 1.0, 0)
+	var b := a + Vector3(-0.7071 * cos(up), sin(up), -0.7071 * cos(up)) * SliceLevel.CAM_DIST
+	var n := 0
+	for i in range(from, 40): # from 12: past the shrine itself
+		var q := a.lerp(b, i / 40.0) - Vector3(0, 0.8, 0)
+		n += int((lv.world.collide(q, 0.35).p as Vector3).distance_to(q) > 0.02)
+	return n
+
+
+## Where a lamp could stand (only to choose a place: part=lampmap).
+func lamp_map(tests: Node, level: SliceLevel) -> void:
+	t = tests
+	lv = level
+	for z in range(85, 96):
+		var row := "%3d " % z
+		for x2 in range(-14, 15):
+			var p := Vector3(x2 * 0.5, lv.height_at(x2 * 0.5, z), z)
+			var free: Vector3 = lv.world.collide(p, 1.0).p
+			row += "#" if free.distance_to(p) > 0.05 else ("t" if _wood_before(p) > 0 else ".")
+		print(row, "   x -7 .. 7")
+	for b in lv.world.boxes:
+		if Vector2(b.c.x + 1, b.c.y - 90).length() < 9:
+			print("box ", b.c, " half ", b.h, " y ", b.y0, " ", b.y1)
+	t._check(true, "map")
 
 
 # ------------------------------------------------------------------ menus
@@ -212,7 +259,7 @@ func across(tests: Node, level: SliceLevel, step: String) -> void:
 		"save4": # closed in the middle of the boss fight
 			main._begin("continue")
 			await t._frames(5)
-			t._check(lv.stage == "roam" and lv.world.ring_r == 0.0 and h.position.z > 88.0, "closed in the boss fight, he wakes before it")
+			t._check(lv.stage == "roam" and lv.world.ring_r == 0.0 and h.position.z > 86.0, "closed in the boss fight, he wakes before it")
 			h.mover.place(Vector3(-3, 0, 98))
 			h.position = h.mover.pos
 			await t._frames(5)

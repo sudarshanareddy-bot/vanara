@@ -7,7 +7,7 @@ extends Node3D
 const PROLOGUE := [
 	["edge", "The Edge of the Grove", Vector2(2.9, 10.5), Vector2(1.1, 10.2)],
 	["shrine", "The Old Diya Shrine", Vector2(8, 50), Vector2(8, 53.5)],
-	["smoke", "The Edge of the Smoke", Vector2(1.7, 91.4), Vector2(-0.6, 91.6)],
+	["smoke", "The Old Stone Gate", Vector2(1.6, 87.4), Vector2(-0.3, 87.2)],
 ]
 const REACH := 2.3
 
@@ -64,16 +64,18 @@ func kindle(quiet := false) -> void:
 	if lit:
 		return
 	lit = true
-	var f := SliceFx.fire(0.35 if great else 0.2)
-	var l := f.get_child(f.get_child_count() - 1) as FlickerLight
-	if l:
-		l.light_color = Color(1.0, 0.72, 0.35)
-		l.base_energy = 4.5 if great else 3.0
-		l.omni_range = 12.0 if great else 7.0
-		l.shadow_enabled = great
-	flame.add_child(f)
 	if great:
+		var f := SliceFx.fire(0.35)
+		var l := f.get_child(f.get_child_count() - 1) as FlickerLight
+		if l:
+			l.light_color = Color(1.0, 0.72, 0.35)
+			l.base_energy = 4.5
+			l.omni_range = 12.0
+			l.shadow_enabled = true
+		flame.add_child(f)
 		lv.shrine_lit = true
+	else:
+		_small_flame()
 	if quiet:
 		return
 	var h := lv.hero
@@ -97,47 +99,113 @@ func _restore(h: SliceHero) -> void:
 	lv.checkpoint = at
 
 
+const FLAME := """
+shader_type spatial;
+render_mode unshaded, cull_disabled, shadows_disabled, depth_draw_never;
+void vertex() { // turns to the camera, but stands upright
+	vec3 side = normalize(cross(vec3(0.0, 1.0, 0.0), INV_VIEW_MATRIX[2].xyz));
+	vec3 up = normalize(mix(vec3(0.0, 1.0, 0.0), INV_VIEW_MATRIX[1].xyz, 0.5));
+	vec3 foot = MODEL_MATRIX[3].xyz;
+	float t = TIME + foot.x;
+	float lean = (sin(t * 5.1) * 0.5 + sin(t * 8.7) * 0.3) * 0.05 * (1.0 - UV.y);
+	float tall = 1.0 + sin(t * 11.0) * 0.06 + sin(t * 6.3) * 0.05;
+	vec3 w = foot + side * (VERTEX.x + lean) + up * VERTEX.y * tall;
+	POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(w, 1.0);
+}
+void fragment() {
+	float y = 1.0 - UV.y;
+	float x = abs(UV.x - 0.5) * 2.0;
+	float wide = 0.62 * pow(sin(3.14159 * pow(clamp(y, 0.0, 1.0), 0.55)), 0.9) * (1.0 - y * 0.35); // a drop
+	float a = smoothstep(wide, wide * 0.55, x) * step(0.001, wide);
+	float heart = smoothstep(wide * 0.75, 0.0, x) * smoothstep(0.85, 0.1, y);
+	ALBEDO = mix(vec3(1.0, 0.24, 0.02), vec3(1.0, 0.78, 0.28), heart) * 1.25;
+	ALPHA = a * 0.95;
+}
+"""
+
+
+## A wick's flame: a drop of orange with a yellow heart, that leans and trembles.
+func _small_flame() -> void:
+	var m := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(0.3, 0.48)
+	q.center_offset = Vector3(0, 0.2, 0)
+	m.mesh = q
+	var sh := Shader.new()
+	sh.code = FLAME
+	var mat := ShaderMaterial.new()
+	mat.shader = sh
+	m.material_override = mat
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	m.extra_cull_margin = 1.0
+	flame.add_child(m)
+	var l := FlickerLight.new()
+	l.light_color = Color(1.0, 0.62, 0.28)
+	l.base_energy = 1.5
+	l.omni_range = 6.0
+	l.position.y = 0.7
+	flame.add_child(l)
+
+
+## In the light of a lamp that burns no guard notices him, so that he never
+## wakes in front of drawn swords. It ends when he strikes or walks on.
+func shelters(h: SliceHero) -> bool:
+	return lit and h.position.distance_to(at) < 2.6 and not h.attacking()
+
+
 # ------------------------------------------------------------------ the small shrine
 func _build() -> void:
 	var stone := StandardMaterial3D.new()
 	stone.albedo_texture = lv._tex("rocky_trail/rocky_trail_diff_1k.jpg")
-	stone.albedo_color = Color(0.72, 0.67, 0.62)
+	stone.albedo_color = Color(1.15, 1.02, 0.86)
 	stone.uv1_triplanar = true
 	stone.uv1_scale = Vector3(0.7, 0.7, 0.7)
 	stone.roughness = 0.92
 	var y := -0.25
-	for s in [[1.15, 0.43], [0.85, 0.18], [0.36, 0.5], [0.58, 0.1]]: # two steps, a post, the slab the lamp stands on
+	for s in [[1.7, 0.45], [1.25, 0.2], [0.5, 0.62], [0.8, 0.13]]: # two steps, a post, the slab the lamp stands on
 		var m := MeshInstance3D.new()
-		m.mesh = lv._stone_mesh(Vector3(s[0], s[1], s[0]))
+		var box := BoxMesh.new()
+		box.size = Vector3(s[0], s[1], s[0])
+		m.mesh = box
 		m.material_override = stone
 		m.position.y = y + s[1] * 0.5
 		add_child(m)
 		y += s[1]
 	var face := atan2(at.x - position.x, at.z - position.z)
 	rotation.y = face
-	lv.world.add_box(Vector2(position.x, position.z), Vector2(0.575, 0.575), face, position.y - 0.3, position.y + 0.18)
-	lv.world.add_box(Vector2(position.x, position.z), Vector2(0.29, 0.29), face, position.y, position.y + 0.96)
-	var diya := (lv._scene("brass_diya_lantern") as PackedScene).instantiate() as Node3D
-	diya.scale = Vector3.ONE * 1.5
-	diya.position.y = y
-	add_child(diya)
+	lv.world.add_box(Vector2(position.x, position.z), Vector2(0.85, 0.85), face, position.y - 0.3, position.y + 0.2)
+	lv.world.add_box(Vector2(position.x, position.z), Vector2(0.4, 0.4), face, position.y, position.y + y)
+	var brass := StandardMaterial3D.new()
+	brass.albedo_color = Color(0.95, 0.66, 0.25)
+	brass.metallic = 0.7
+	brass.roughness = 0.35
+	for c in [[0.13, 0.17, 0.05, 0.025], [0.27, 0.12, 0.11, 0.105]]: # a broad open bowl on a foot
+		var b := MeshInstance3D.new()
+		var cy := CylinderMesh.new()
+		cy.top_radius = c[0]
+		cy.bottom_radius = c[1]
+		cy.height = c[2]
+		b.mesh = cy
+		b.material_override = brass
+		b.position.y = y + c[3]
+		add_child(b)
 	flame = Node3D.new()
-	flame.position.y = y + 0.16
+	flame.position.y = y + 0.17
 	add_child(flame)
-	_garland(Vector3(0, y - 0.1, 0), 0.31, 22, 0.05)
+	_garland(Vector3(0, y - 0.05, 0), 0.43, 14, 0.07)
 	# marigolds laid on the step
 	for i in 7:
 		var a := -0.9 + i * 0.3
-		_bloom(Vector3(sin(a) * 0.36, 0.4, cos(a) * 0.36), 0.045, i)
+		_bloom(Vector3(sin(a) * 0.5, 0.44, cos(a) * 0.5), 0.06, i)
 
 
 func _garland(c: Vector3, half: float, n: int, dip: float) -> void:
-	for i in n * 2:
-		var k := float(i) / (n * 2) * 4.0
+	for i in n * 4:
+		var k := float(i) / n
 		var side := int(k)
 		var u := k - side
 		var p := Vector2(lerpf(-half, half, u), half).rotated(-PI * 0.5 * side)
-		_bloom(c + Vector3(p.x, -sin(u * PI) * dip * 2.4, p.y), 0.036, i)
+		_bloom(c + Vector3(p.x, -sin(u * PI) * dip * 2.4, p.y), 0.05, i)
 
 
 static var _petal: SphereMesh

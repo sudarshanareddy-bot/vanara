@@ -2,8 +2,15 @@ VANARA @VERSION@ - PROLOGUE: THE BURNED GROVE (the jungle of Kishkindha)
 
 1. Double-click "Put Vanara together.bat" once. It makes Vanara.exe from the
    @PARTS@ part files.
-2. Double-click Vanara.exe. Choose Play. Journey lets you start at
-   the shrine, the stealth mission or Vikata instead.
+2. Double-click Vanara.exe. Choose Play, or Continue once you have a
+   journey. Chapters lets you start at the shrine, the stealth mission or
+   Vikata instead.
+
+SAVING. The game saves by itself: at every lamp you light, when a camp breaks
+or a scout goes free, when you pause and when you close it. Light the small
+diya shrines beside the trail with E: they heal you, fill your salves, and are
+where you wake after a fall. A lit one lets you rest again. New versions of the
+game go on with the same journey.
 
 CONTROLS (keyboard + mouse, or a controller). The game teaches them as you
 play and lists them under Moves (H, or View on a controller). Every button can

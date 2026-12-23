@@ -8,7 +8,7 @@ const PLACES := [ ## where one can start in the level that exists: [where, name,
 	["start", "From the beginning", "The edge of the grove, and the first rakshasa camp", ""],
 	["watchers", "The Eight Watchers", "A quiet mission: free three captive scouts unseen", ""],
 	["shrine", "The Old Diya Shrine", "Halfway: the lamp is lit, the second camp is ahead", "shrine"],
-	["vikata", "Vikata's ring", "The Smoke Captain waits", "smoke"],
+	["vikata", "The Old Stone Gate", "Beyond it Vikata, the Smoke Captain, waits", "smoke"],
 ]
 const CHAPTERS := [
 	["Prologue", "The Burned Grove", "Shuka, Ravana's spy, has led rakshasas into the sacred grove. Angada, son of Vali, goes to meet them.", 0],
@@ -253,7 +253,7 @@ func title() -> void:
 	var on: bool = main.level.progress.can_continue()
 	var items := [["Continue", main.begin_from.bind("continue")], ["New journey", anew.bind("start")]] if on else [["Play", main.begin_from.bind("start")]]
 	_column(items + [
-		["Journey", journey],
+		["Chapters", journey],
 		["Moves", moves.bind(title)],
 		["Settings", settings.bind(title)],
 		["Credits", credits.bind(title)],
@@ -271,7 +271,7 @@ func title() -> void:
 # ------------------------------------------------------------------ the journey: chapters and places
 func journey(at := 0) -> void:
 	_open("journey", title, 0.25)
-	_heading("Journey")
+	_heading("Chapters")
 	var items := []
 	for i in CHAPTERS.size():
 		var c: Array = CHAPTERS[i]

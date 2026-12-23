@@ -24,6 +24,9 @@ func _ready() -> void:
 	if "part=save" in only:
 		await load("res://slice/tests/save_tests.gd").new().run(self, lv)
 		return _done()
+	if "part=lampmap" in only:
+		load("res://slice/tests/save_tests.gd").new().lamp_map(self, lv)
+		return _done()
 	for a in only:
 		if a.begins_with("part=save"):
 			await load("res://slice/tests/save_tests.gd").new().across(self, lv, a.substr(5))

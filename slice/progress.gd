@@ -226,4 +226,4 @@ func where() -> String:
 	for m in lv.missions:
 		if m.area_dist(lv.checkpoint) < 6.0:
 			return m.d.title
-	return "The Edge of the Smoke" if lv.checkpoint.z > 86.0 else "The start of the trail"
+	return "The start of the trail"

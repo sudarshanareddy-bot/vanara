@@ -1683,6 +1683,10 @@ func _spawn(kind: String, p: Vector3, g: String, wake_now := true) -> SliceDemon
 	return d
 
 
+func sheltered() -> bool:
+	return lamps.any(func(l): return l.shelters(hero))
+
+
 func light_shrine() -> void:
 	progress.lamp("shrine").kindle()
 

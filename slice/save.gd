@@ -83,8 +83,18 @@ static func write() -> bool:
 	if FileAccess.get_file_as_string(dir + "journey.new") != text:
 		return false # the disk is full
 	if FileAccess.file_exists(dir + FILE):
+		if FileAccess.file_exists(dir + LAST):
+			DirAccess.remove_absolute(dir + LAST)
 		DirAccess.rename_absolute(dir + FILE, dir + LAST)
-	return DirAccess.rename_absolute(dir + "journey.new", dir + FILE) == OK
+	if DirAccess.rename_absolute(dir + "journey.new", dir + FILE) == OK:
+		return true
+	# another program (a virus scanner) holds the file: write straight into it
+	f = FileAccess.open(dir + FILE, FileAccess.WRITE)
+	if f == null:
+		return false
+	f.store_string(text)
+	f.close()
+	return FileAccess.get_file_as_string(dir + FILE) == text
 
 
 ## Only the automated checks use this.
