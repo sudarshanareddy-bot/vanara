@@ -282,6 +282,12 @@ func _free(c: Dictionary) -> void:
 	c.who.go_free(self, _way_out(c.at))
 	if left_to_free() == 0:
 		_finish()
+	else: # if he falls, he starts again from the leaves nearest to here
+		var best: Array = d.hides[0]
+		for one in d.hides:
+			if Vector2(one[0] - c.at.x, one[1] - c.at.z).length() < Vector2(best[0] - c.at.x, best[1] - c.at.z).length():
+				best = one
+		lv.checkpoint = _ground(best[0], best[1])
 
 
 ## Up into the nearest tree and away.
