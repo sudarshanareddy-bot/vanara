@@ -1328,9 +1328,31 @@ func _build_wildlife() -> void:
 
 
 # ------------------------------------------------------------------ flow
+## Behind the title: Angada before the huts of his people, the wind in the palms.
+func _title_scene(dt: float) -> void:
+	var at := Vector3(2.4, 0, 2.2)
+	if _title_t == 0.0:
+		hero.visible = true
+		hero.input_enabled = false
+		at.y = height_at(at.x, at.z)
+		hero.mover.place(at)
+		hero.position = hero.mover.pos
+	_title_t += dt
+	hero.facing = 1.02
+	hero.tick(dt)
+	hero.facing = 1.02
+	var eye := Vector3(6.0, 1.3, 6.0) + Vector3(0.45, 0.10, -0.8) * sin(_title_t * 0.11)
+	eye.y += height_at(6.0, 6.0)
+	cam.fov = 48.0
+	cam.global_position = eye
+	cam.look_at(Vector3(-8.0, 3.0 + height_at(6.0, 6.0), -2.0))
+
+
 ## Where he may start: "start", "watchers", "shrine" or "vikata" (menu Journey).
 func start_play(place := "start") -> void:
 	mode = "play"
+	cam.fov = 40.0
+	hero.input_enabled = true
 	hero.visible = true
 	hero.position = START
 	stage = "roam"
@@ -1372,11 +1394,7 @@ func back_to_light() -> void:
 
 func _process(dt: float) -> void:
 	if mode == "title":
-		_title_t += dt
-		var c := Vector3(0, 0, 22)
-		var a := _title_t * 0.06
-		cam.global_position = c + Vector3(sin(a) * 16.0, 9.0, -cos(a) * 16.0)
-		cam.look_at(c + Vector3(0, 1.5, 0))
+		_title_scene(dt)
 		return
 	elapsed += dt
 	_clock += dt / maxf(Engine.time_scale, 0.01)

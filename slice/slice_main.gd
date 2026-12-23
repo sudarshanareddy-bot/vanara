@@ -102,7 +102,7 @@ func _input(ev: InputEvent) -> void:
 		get_tree().call_group("shows_buttons", "queue_redraw")
 		_pointer()
 	level.using_pad = SliceKeys.pad
-	if level.mode == "play" and not paused and not _testing:
+	if level.mode == "play" and not paused:
 		if ev.is_action_pressed("s_pause"):
 			toggle_pause()
 			get_viewport().set_input_as_handled()

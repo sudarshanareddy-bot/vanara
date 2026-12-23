@@ -72,6 +72,11 @@ static func setup() -> void:
 				InputMap.action_add_event(a[0], e)
 		if ALWAYS.has(a[0]):
 			InputMap.action_add_event(a[0], to_event("k:%d" % ALWAYS[a[0]]))
+	# Godot's own menus know the D-pad but not A and B
+	for q in [["ui_accept", "b:0"], ["ui_cancel", "b:1"]]:
+		var e := to_event(q[1])
+		if not InputMap.action_has_event(q[0], e):
+			InputMap.action_add_event(q[0], e)
 
 
 static func to_event(code: String) -> InputEvent:

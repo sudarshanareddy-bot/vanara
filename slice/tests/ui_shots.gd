@@ -185,6 +185,7 @@ func _sneak() -> void:
 ## Places from which the title could be seen.
 func _views() -> void:
 	lv.mode = "still"
+	lv.set_process(false)
 	get_parent().hud.hide()
 	h.visible = true
 	var list := [ # camera, looks at, hero, his turn
