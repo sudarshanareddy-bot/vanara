@@ -258,6 +258,45 @@ func _found_in_the_leaves() -> void:
 	_alone()
 
 
+## Rushing in: the camp calls together, gets fiercer while he fights, cools
+## down when he runs, and has its men back after a fall.
+func _camp_as_one() -> void:
+	var post: SliceDemon = m._posts["gate"]
+	await _put(post.position + Vector3(3, 0, 0))
+	post.known = h.position
+	post.rouse(false)
+	var life := 0.0
+	while not m._cried and life < 4.0:
+		h.hp = 1000.0
+		await _wait(0.1)
+		life += 0.1
+	t._check(m._cried and life > 1.0, "whoever sees him calls the whole camp a breath later (%.1f s)" % life)
+	t._check(is_equal_approx(m.fury(), 1.0), "nobody is fierce before a blow has fallen")
+	m.heat = 0.0
+	for i in 30:
+		h.hp = 1000.0
+		m._blow_t = 3.0
+		await _wait(0.2)
+	var hot := m.heat
+	t._check(hot > 4.0, "a fight in their sight heats them up (%.1f)" % hot)
+	m._blow_t = 0.0
+	for i in 10:
+		h.hp = 1000.0
+		await _wait(0.2)
+	t._check(m.heat < hot - 1.0, "running cools them down (%.1f)" % m.heat)
+	m._posts["gate"].die(Vector3.ZERO)
+	await _wait(0.1)
+	lv._respawn()
+	lv._respawn_t = -1.0
+	await _wait(0.2)
+	t._check(not m._posts["gate"].dead and m._gone.is_empty(), "after a fall another stands in the place of the slain")
+	t._check(m.heat == 0.0 and not m._cried and not m.alarm, "and the camp is calm")
+	m._posts["gate"].die(Vector3.ZERO)
+	m._gone = m._empty_posts()
+	m.reset()
+	t._check("gate" in m._empty_posts(), "whom he slew before a checkpoint stays slain")
+
+
 func _the_mission() -> void:
 	m.seen = false
 	m.start()
@@ -290,6 +329,7 @@ func _the_mission() -> void:
 		if is_instance_valid(d) and d.group == m.id and not (d.unaware() or d.state in ["emerge", "dormant"]):
 			print("    still up: ", d.state, " ", d.position, " home ", d.home, " st ", d.st_t, " aware ", d.aware)
 	t._check(lv.demons.all(func(d): return not is_instance_valid(d) or d.group != m.id or d.unaware() or d.state in ["emerge", "dormant"]), "after a fall they stand guard again")
+	await _camp_as_one()
 	_alone()
 	await _put(m.drum.position + Vector3(0, 0, 1.6), true)
 	await _press("s_interact", 1.4)

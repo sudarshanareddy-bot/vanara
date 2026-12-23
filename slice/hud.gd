@@ -25,6 +25,7 @@ var boss_name := ""
 var boss_fill := -1.0
 var boss_ghost := 1.0
 var boss_enraged := false
+var boss_marks: Array = [0.7, 0.35] ## where a new stage of his begins
 var hurt_t := 0.0
 var heart_t := 0.0
 var show_buttons := true ## the buttons beside petals and weapon
@@ -255,7 +256,9 @@ var _saved: Control
 var _saved_tw: Tween
 
 
-func story(kicker: String, title: String, body: String, hold_for := 3.0) -> void:
+func story(kicker: String, title: String, body: String, hold_for := 3.0, low := false) -> void:
+	# low: leaves the middle free for whoever is being introduced
+	SliceUi.pin(story_box, Control.PRESET_CENTER_BOTTOM if low else Control.PRESET_CENTER_TOP, Vector2(-520, -300 if low else 118), Vector2(1040, 250))
 	story_kicker.text = kicker.capitalize() if kicker == kicker.to_upper() else kicker
 	story_title.text = title.capitalize() if title == title.to_upper() else title
 	story_body.text = body
@@ -353,6 +356,14 @@ func _process(dt: float) -> void:
 	if say_box:
 		_say_t = maxf(0.0, _say_t - real)
 		say_box.modulate.a = clampf(_say_t * 1.5, 0.0, 1.0)
+	# nothing but the title while a boss makes his entrance
+	var bare: float = 0.0 if level.arena and level.arena.intro_on() else 1.0
+	board.modulate.a = move_toward(board.modulate.a, bare, real * 4.0)
+	front.modulate.a = board.modulate.a
+	draw_layer.modulate.a = board.modulate.a
+	if bare == 0.0 and _toast_tw:
+		_toast_tw.kill()
+		_toast.modulate.a = move_toward(_toast.modulate.a, 0.0, real * 4.0)
 	draw_layer.queue_redraw()
 	board.queue_redraw()
 	front.queue_redraw()
@@ -539,7 +550,7 @@ func _draw_boss(s: Vector2) -> void:
 		front.draw_style_box(SliceUi.box(Color(1.0, 0.86, 0.7), 7), Rect2(r.position, Vector2(BW * boss_ghost, 14)))
 	if boss_fill > 0.01:
 		front.draw_style_box(SliceUi.box(Color("ff4a1c") if boss_enraged else SliceUi.EVIL, 7), Rect2(r.position, Vector2(BW * boss_fill, 14)))
-	for i in [0.7, 0.35]:
+	for i in boss_marks:
 		var c := Vector2(x + BW * i, 71)
 		front.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -11), c + Vector2(6, 0), c + Vector2(0, 11), c + Vector2(-6, 0)]), SliceUi.LEAF)
 

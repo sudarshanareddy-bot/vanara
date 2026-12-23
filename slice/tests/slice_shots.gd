@@ -50,7 +50,7 @@ func _ready() -> void:
 	h.position = Vector3(-3, 0, 99)
 	await _wait(3.5)
 	await _shot("08_boss")
-	lv.boss._start_slam()
+	lv.boss.begin("slam")
 	await _wait(0.8)
 	await _shot("09_boss_slam")
 	get_tree().quit()

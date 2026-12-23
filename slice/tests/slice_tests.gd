@@ -1,6 +1,6 @@
 extends Node
 ## Automated checks for the slice. Run all of it, or in five parts side by
-## side: -- --slice-tests part=moves1 | part=moves2 | part=story | part=fight | part=stealth | part=ui | part=save | part=mood. Plays the level by calling the
+## side: -- --slice-tests part=moves1 | part=moves2 | part=story | part=fight | part=stealth | part=ui | part=save | part=mood | part=boss. Plays the level by calling the
 ## same functions the controls use, and checks every stage can be finished.
 
 var fails := 0
@@ -28,6 +28,9 @@ func _ready() -> void:
 		return _done()
 	if "part=save" in only:
 		await load("res://slice/tests/save_tests.gd").new().run(self, lv)
+		return _done()
+	if "part=boss" in only:
+		await load("res://slice/tests/boss_tests.gd").new().run(self, lv)
 		return _done()
 	if "part=lampmap" in only:
 		load("res://slice/tests/save_tests.gd").new().lamp_map(self, lv)
@@ -89,6 +92,7 @@ func _ready() -> void:
 	h.dodge_t = 0.0
 	h.take_hit(9999, h.position + Vector3.FORWARD)
 	lv._respawn()
+	lv._respawn_t = -1.0 # not a second time by itself
 	await _frames(3)
 	_check(lv.stage == "roam" and lv.world.ring_r == 0.0, "the ring opens when he falls")
 	h.position = Vector3(-3, 0, 98)
@@ -96,18 +100,31 @@ func _ready() -> void:
 	_check(lv.stage == "boss" and is_instance_valid(lv.boss), "and the fight can start again")
 	await get_tree().create_timer(1.8).timeout
 	var b := lv.boss
-	# real combat: swing at the boss until it summons
-	h.position = b.position + Vector3(0, 0, -2.6)
+	# real combat: swing at the boss until the next stage, then the warband comes
 	h.hp = 9999
 	h.max_hp = 9999
-	for i in 40:
-		if b.summons_done > 0:
+	for i in 400:
+		if b.stage > 0:
 			break
-		h.facing = 0.0
+		h.position = b.position + b.forward() * 2.6
+		h.facing = b.facing + PI
 		lv.hero_strike(h, SliceMoves.M.g4)
 		await _frames(2)
+	_check(b.stage == 1, "real blows bring him to his second stage")
+	for i in 1200:
+		if b.summons_done >= 1 and b.state != "call":
+			break
+		h.hp = 9999
+		await _frames(1)
 	_check(b.summons_done >= 1, "boss summons its warband")
-	b.take_hit(b.hp + 1, h.global_position)
+	for i in 2: # the last stage, then his knees
+		b._set_state("chase")
+		b.take_hit(99999, h.global_position)
+	for i in 300:
+		if b.st_t > 0.7:
+			break
+		await _frames(1)
+	b.take_hit(1, h.global_position)
 	await get_tree().create_timer(2.0, true, false, true).timeout
 	_check(lv.stage == "won" and lv.world.ring_r == 0.0, "boss dies, the ring opens and the slice is won")
 	Engine.time_scale = 1.0

@@ -264,8 +264,11 @@ func across(tests: Node, level: SliceLevel, step: String) -> void:
 			h.position = h.mover.pos
 			await t._frames(5)
 			await t._frames(120) # he rises
-			lv.boss.take_hit(lv.boss.hp + 1, h.position)
-			await t._frames(5)
+			for i in 5: # each stage, his knees, the last blow
+				lv.boss.take_hit(lv.boss.hp + 1, h.position)
+				await t._frames(150)
+				if lv.stage == "won":
+					break
 			t._check(lv.stage == "won", "Vikata falls")
 		"save5":
 			t._check(not lv.progress.can_continue() and lv.progress.level_record().done == 1, "closed in the last scene, the win still counts")

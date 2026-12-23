@@ -1,0 +1,371 @@
+class_name SliceArena
+extends Node3D
+## The ground a boss is fought on: a wall of smoke that holds the fight in,
+## pillars to climb (and for him to run into), smoke that floods the floor, and
+## the camera for his entrance. Numbers: "arena" in the boss's file.
+
+var level: Node3D
+var plan := {}
+var centre := Vector3.ZERO
+var ring_r := 14.6
+var told := {} ## hints already given in this game
+var pillars: Array = [] ## {node, boxes, at, hurt, top, down}
+var falls := 0 ## how often Angada fell in this stage
+var reached := 0 ## the stage he starts from after a fall
+var wall: MeshInstance3D
+var layers: Array[MeshInstance3D] = []
+var flood_k := 0.0 ## 0 no smoke on the floor, 1 full height
+var _flood_to := 0.0
+var _flood_rate := 1.0
+var _show: Tween
+var intro_t := -1.0
+var _intro_for: SliceDemon
+const INTRO := 3.4
+
+
+func build(lv: Node3D, p: Dictionary, at: Vector3, r: float) -> void:
+	level = lv
+	plan = p.arena
+	centre = Vector3(at.x, lv.height_at(at.x, at.z), at.z)
+	ring_r = r
+	for q in plan.pillars:
+		_raise_pillar(q)
+
+
+# ------------------------------------------------------------------ pillars
+## Drums of hewn stone, set a little askew, wide enough to climb and stand on.
+func _raise_pillar(q: Array) -> void:
+	var base: float = level.height_at(q[0], q[1])
+	var node := Node3D.new()
+	node.position = Vector3(q[0], base, q[1])
+	node.rotation.y = q[2]
+	add_child(node)
+	# to the hands the shaft is one stone: a ledge at every drum would throw him off
+	var mine := [
+		level.world.add_box(Vector2(q[0], q[1]), Vector2(0.95, 0.95), q[2], base - 1.0, base + 0.42 * q[3]),
+		level.world.add_box(Vector2(q[0], q[1]), Vector2(0.64, 0.64), q[2], base - 1.0, base + 4.1 * q[3])]
+	# half width, bottom, top, turn
+	for d in [[0.95, -1.0, 0.42, 0.0], [0.62, 0.42, 1.62, 0.05], [0.6, 1.62, 2.75, -0.06], [0.6, 2.75, 3.75, 0.04], [0.68, 3.75, 4.1, 0.0]]:
+		var y0: float = d[1] * q[3]
+		var y1: float = d[2] * q[3]
+		var m := MeshInstance3D.new()
+		m.mesh = level._stone_mesh(Vector3(d[0] * 2.0, y1 - y0, d[0] * 2.0))
+		m.material_override = _stone()
+		m.position.y = (y0 + y1) * 0.5
+		m.rotation.y = d[3]
+		node.add_child(m)
+	pillars.append({"node": node, "boxes": mine, "at": node.position, "turn": node.rotation, "hurt": 0, "top": mine[-1].y1, "down": false})
+
+
+var _stone_mat: ShaderMaterial
+
+
+func _stone() -> ShaderMaterial:
+	if _stone_mat == null:
+		_stone_mat = ShaderMaterial.new()
+		_stone_mat.shader = load("res://slice/ruin.gdshader")
+		_stone_mat.set_shader_parameter("wall", level._tex("rabdentse_ruins_wall/rabdentse_ruins_wall_diff_1k.jpg"))
+		_stone_mat.set_shader_parameter("wall_n", level._tex("rabdentse_ruins_wall/rabdentse_ruins_wall_nor_gl_1k.jpg"))
+		_stone_mat.set_shader_parameter("moss", level._tex("mossy_rock/mossy_rock_diff_1k.jpg"))
+		_stone_mat.set_shader_parameter("patches", _smoke())
+	return _stone_mat
+
+
+## He ran into something. The second time a pillar falls.
+func struck(box) -> void:
+	if box == null:
+		return
+	for p in pillars:
+		if not box in p.boxes:
+			continue
+		p.hurt += 1
+		var n: Node3D = p.node
+		SliceFx.burst(level, p.at + Vector3(0, 1.4, 0), "dust", Vector3.UP, 1.6)
+		var away: Vector3 = ((p.at as Vector3) - _intro_for.position) * Vector3(1, 0, 1) if is_instance_valid(_intro_for) else Vector3.BACK
+		var axis := Vector3.UP.cross(away.normalized())
+		if p.hurt < 2:
+			var tw := create_tween()
+			tw.tween_property(n, "quaternion", Quaternion(axis, 0.07) * Quaternion(n.basis.get_rotation_quaternion()), 0.12)
+			return
+		p.down = true
+		for b in p.boxes:
+			level.world.boxes.erase(b)
+		var h: SliceHero = level.hero
+		if Vector2(h.position.x - p.at.x, h.position.z - p.at.z).length() < 2.4 and h.position.y > p.at.y + 0.8:
+			h.mover.let_go(2.0, 4.0)
+		var fall := create_tween()
+		fall.tween_property(n, "quaternion", Quaternion(axis, 1.5) * n.basis.get_rotation_quaternion(), 0.75).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+		fall.tween_callback(func():
+			level.ground_impact(p.at + away.normalized() * 2.4, 1.6)
+			SliceFx.burst(level, p.at + away.normalized() * 3.0, "dust", Vector3.UP, 2.0))
+		fall.tween_property(n, "position:y", p.at.y - 2.6, 1.6).set_delay(1.2)
+		fall.tween_callback(n.hide)
+		return
+
+
+func _mend() -> void:
+	for p in pillars:
+		p.hurt = 0
+		p.node.show()
+		p.node.position = p.at
+		p.node.rotation = p.turn
+		if p.down:
+			p.down = false
+			level.world.boxes.append_array(p.boxes)
+
+
+# ------------------------------------------------------------------ the wall of smoke
+func raise(b: SliceDemon, with_intro: bool) -> void:
+	_mend()
+	_intro_for = b
+	intro_t = 0.0 if with_intro else -1.0
+	level.world.ring_c = Vector2(centre.x, centre.z)
+	level.world.ring_r = ring_r
+	if wall:
+		wall.queue_free()
+	var sh := Shader.new()
+	sh.code = WALL
+	var m := ShaderMaterial.new()
+	m.shader = sh
+	m.set_shader_parameter("smoke", _smoke())
+	wall = MeshInstance3D.new()
+	var c := CylinderMesh.new()
+	c.top_radius = ring_r + 1.0
+	c.bottom_radius = ring_r + 0.2
+	c.height = 5.0
+	c.cap_top = false
+	c.cap_bottom = false
+	c.radial_segments = 64
+	wall.mesh = c
+	wall.material_override = m
+	wall.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	wall.position = centre + Vector3(0, 2.0, 0)
+	add_child(wall)
+	_fade_wall(0.0, 1.0, 0.8)
+
+
+func drop() -> void:
+	level.world.ring_r = 0.0
+	intro_t = -1.0
+	flood(false, 0.6)
+	if wall:
+		_fade_wall(1.0, 0.0, 1.0)
+
+
+func up() -> bool:
+	return level.world.ring_r > 0.0
+
+
+func _fade_wall(a: float, b: float, secs: float) -> void:
+	var w := wall
+	if _show:
+		_show.kill()
+	_show = create_tween()
+	_show.tween_method(func(v): (w.material_override as ShaderMaterial).set_shader_parameter("fade", v), a, b, secs)
+	if b == 0.0:
+		_show.tween_callback(func():
+			w.queue_free()
+			if wall == w:
+				wall = null)
+
+
+static var _noise_tex: NoiseTexture2D
+
+
+static func _smoke() -> Texture2D:
+	if _noise_tex == null:
+		_noise_tex = NoiseTexture2D.new()
+		_noise_tex.noise = FastNoiseLite.new()
+		_noise_tex.noise.frequency = 0.012
+		_noise_tex.noise.fractal_octaves = 5
+		_noise_tex.seamless = true
+	return _noise_tex
+
+
+## Charcoal rubbed upwards with a thumb: dark strokes, grey smudges, embers on top.
+const WALL := """
+shader_type spatial;
+render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
+uniform sampler2D smoke : repeat_enable;
+uniform float fade = 0.0;
+void fragment() {
+	vec2 uv = UV * vec2(6.0, 1.0);
+	float a = texture(smoke, uv * vec2(1.0, 0.6) + vec2(TIME * 0.05, TIME * 0.16)).r;
+	float b = texture(smoke, uv * vec2(1.7, 0.9) + vec2(-TIME * 0.07, TIME * 0.24)).r;
+	float stroke = texture(smoke, uv * vec2(4.0, 0.5) + vec2(b * 0.12, TIME * 0.1)).r;
+	float body = smoothstep(0.3, 0.62, a * 0.55 + b * 0.55);
+	float h = clamp(UV.y * 2.0, 0.0, 1.0); // a cylinder's side uses half the UV height
+	float low = smoothstep(0.0, 0.7, h);
+	float hot = smoothstep(0.55, 0.8, b) * smoothstep(0.6, 1.0, h) + smoothstep(0.93, 1.0, h) * 0.8;
+	vec3 grey = mix(vec3(0.018, 0.017, 0.02), vec3(0.2, 0.195, 0.19), smoothstep(0.35, 0.85, stroke) * 0.7);
+	ALBEDO = mix(grey, vec3(1.5, 0.36, 0.05), clamp(hot, 0.0, 1.0));
+	ALPHA = clamp(mix(body, 1.0, low * 0.45) * low * 1.3, 0.0, 0.95) * fade;
+}
+"""
+
+# ------------------------------------------------------------------ smoke on the floor
+const FLOOR := """
+shader_type spatial;
+render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
+uniform sampler2D smoke : repeat_enable;
+uniform sampler2D depth_tex : hint_depth_texture, filter_linear;
+uniform float shown = 0.0;
+uniform float seed = 0.0;
+uniform float radius = 14.0;
+void fragment() {
+	vec2 p = UV;
+	float r = length(p) / radius;
+	float turn = TIME * 0.1 * (1.2 - r) + seed;
+	vec2 q = mat2(vec2(cos(turn), sin(turn)), vec2(-sin(turn), cos(turn))) * p;
+	float a = texture(smoke, q * 0.05 + vec2(TIME * 0.012, seed)).r;
+	float b = texture(smoke, q * 0.13 - vec2(seed, TIME * 0.03)).r;
+	float body = smoothstep(0.3, 0.62, a * 0.6 + b * 0.45);
+	// thin where something sticks out of it, so that there is no hard line
+	float raw = texture(depth_tex, SCREEN_UV).r;
+	vec4 v = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, raw, 1.0);
+	float deep = VERTEX.z - v.z / v.w;
+	float soft = smoothstep(0.0, 0.9, deep);
+	// it comes from the wall towards the middle
+	float come = smoothstep(1.0 - shown * 1.25, 1.25 - shown * 1.25, r + (a - 0.5) * 0.3);
+	ALBEDO = mix(vec3(0.05, 0.048, 0.052), vec3(0.3, 0.29, 0.285), smoothstep(0.3, 0.72, a * 0.4 + b * 0.6));
+	ALPHA = clamp(0.5 + body * 0.6, 0.0, 1.0) * soft * come * smoothstep(1.0, 0.94, r) * 0.6;
+}
+"""
+
+
+func flood(on: bool, secs: float) -> void:
+	_flood_to = 1.0 if on else 0.0
+	_flood_rate = 1.0 / maxf(secs, 0.05)
+	if on and layers.is_empty():
+		var sh := Shader.new()
+		sh.code = FLOOR
+		for i in 3:
+			var m := ShaderMaterial.new()
+			m.shader = sh
+			m.set_shader_parameter("smoke", _smoke())
+			m.set_shader_parameter("seed", i * 2.1)
+			m.set_shader_parameter("radius", ring_r)
+			m.render_priority = i
+			var l := MeshInstance3D.new()
+			l.mesh = _disc()
+			l.material_override = m
+			l.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			add_child(l)
+			l.position = centre
+			layers.append(l)
+
+
+func _disc() -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	const N := 28
+	for j in N:
+		for i in N:
+			for c in [[0, 0], [1, 0], [0, 1], [1, 0], [1, 1], [0, 1]]:
+				var x: float = lerpf(-ring_r, ring_r, float(i + c[0]) / N)
+				var z: float = lerpf(-ring_r, ring_r, float(j + c[1]) / N)
+				st.set_uv(Vector2(x, z))
+				st.add_vertex(Vector3(x, level.height_at(centre.x + x, centre.z + z) - centre.y, z))
+	return st.commit()
+
+
+## Is this place under the smoke? (feet, in the world)
+func in_smoke(p: Vector3) -> bool:
+	return flood_k > 0.75 and p.y - level.height_at(p.x, p.z) < plan.smoke_height - 0.5
+
+
+func tick(dt: float) -> void:
+	if flood_k != _flood_to:
+		flood_k = move_toward(flood_k, _flood_to, dt * _flood_rate)
+	for i in layers.size():
+		layers[i].visible = flood_k > 0.0
+		layers[i].position.y = centre.y + plan.smoke_height * (0.35 + 0.325 * i) * (0.3 + 0.7 * flood_k)
+		(layers[i].material_override as ShaderMaterial).set_shader_parameter("shown", flood_k)
+
+
+# ------------------------------------------------------------------ embers
+## A burning coal, thrown in an arc.
+func coal(from: Vector3, to: Vector3, dmg: float) -> void:
+	var b := MeshInstance3D.new()
+	var s := SphereMesh.new()
+	s.radius = 0.2
+	s.height = 0.34
+	s.radial_segments = 7
+	s.rings = 4
+	b.mesh = s
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.1, 0.05, 0.03)
+	m.emission_enabled = true
+	m.emission = Color(1.0, 0.3, 0.05)
+	m.emission_energy_multiplier = 5.0
+	b.material_override = m
+	var pm := ParticleProcessMaterial.new()
+	pm.spread = 180
+	pm.initial_velocity_max = 0.5
+	pm.gravity = Vector3(0, 0.6, 0)
+	pm.color_ramp = SliceFx.ramp([Color(1, 0.5, 0.15, 0.9), Color(0.12, 0.1, 0.1, 0.5), Color(0.1, 0.1, 0.1, 0)], [0, 0.3, 1])
+	var trail := SliceFx.particles(26, 0.6, 0.45, SliceFx.billboard_mat(SliceFx.smoke_tex(), false), pm)
+	trail.local_coords = false
+	b.add_child(trail)
+	level.add_child(b)
+	b.global_position = from
+	const SPEED := 14.0
+	const DROP := 0.55
+	var dir := (to - from).normalized()
+	dir.y += DROP * from.distance_to(to) / SPEED * 0.5
+	level.bolts.append({"node": b, "dir": dir, "life": 3.0, "dmg": dmg, "speed": SPEED, "drop": DROP, "fx": "embers"})
+
+
+## The last stage: his axe burns.
+func light_axe(d: SliceDemon) -> void:
+	if not d.arms.has("R") or d.arms.R.has_node("Blaze"):
+		return
+	var f := SliceFx.fire(0.32)
+	f.name = "Blaze"
+	d.arms.R.add_child(f)
+	f.position = Vector3(0, 0.75, 0)
+
+
+# ------------------------------------------------------------------ the camera
+## Where the fight's camera looks besides Angada, and how far it steps back.
+func lean() -> Vector3:
+	if not up() or not is_instance_valid(_intro_for) or _intro_for.dead or not _intro_for.visible:
+		return Vector3.ZERO
+	var to: Vector3 = (_intro_for.position - level.hero.position) * Vector3(1, 0, 1)
+	# he is tall and stands under his own bar of health: both sit a little lower
+	return (to * 0.4).limit_length(2.7) + Vector3(0.6, 0, 0.6)
+
+
+## The camera steps back so far that both stay in the picture.
+func back() -> float:
+	if not up() or not is_instance_valid(_intro_for):
+		return 0.0
+	return 3.2 + clampf((_intro_for.position.distance_to(level.hero.position) - 6.0) * 0.45, 0.0, 3.6)
+
+
+func intro_on() -> bool:
+	return intro_t >= 0.0 and intro_t < INTRO
+
+
+func skip_intro() -> void:
+	if intro_on():
+		intro_t = maxf(intro_t, INTRO - 0.45)
+
+
+## His entrance: low by the ground, up along him as the smoke becomes a body,
+## and back behind Angada.
+func film(cam: Camera3D, real: float) -> void:
+	if not intro_on() or not is_instance_valid(_intro_for):
+		return
+	intro_t += real
+	var b := _intro_for.position
+	var home := cam.global_transform
+	var from_h: Vector3 = ((level.hero.position - b) * Vector3(1, 0, 1)).normalized()
+	var side := from_h.cross(Vector3.UP)
+	var k := smoothstep(0.0, 1.0, intro_t / (INTRO - 0.7))
+	var eye := b + from_h * lerpf(8.2, 6.8, k) + side * lerpf(2.2, 0.8, k)
+	eye.y = maxf(level.height_at(eye.x, eye.z) + 0.5, b.y + lerpf(0.5, 1.5, k))
+	var look := Transform3D(Basis(), eye).looking_at(b + Vector3(0, lerpf(1.9, 2.4, k), 0))
+	var blend := smoothstep(INTRO - 0.75, INTRO, intro_t)
+	cam.global_transform = look.interpolate_with(home, blend)
+	cam.fov = lerpf(46.0, 40.0, blend)

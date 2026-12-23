@@ -74,7 +74,7 @@ var camps_broken: Array = []
 var buildings: SliceBuildings
 var meadow: SliceMeadow
 var ground_mask: Texture2D ## the soft noise that ground and grass share
-var ring: Node3D ## Vikata's wall of smoke
+var arena: SliceArena ## Vikata's ground: the wall of smoke, pillars, the flood
 var cam_pitch := CAM_PITCH
 var boss: SliceDemon
 var boss_started := false
@@ -119,6 +119,9 @@ func _ready() -> void:
 	buildings = SliceBuildings.new()
 	add_child(buildings)
 	buildings.build(self)
+	arena = SliceArena.new()
+	add_child(arena)
+	arena.build(self, SliceBoss.read("vikata"), BOSS_C, RING_R)
 	for f in MISSIONS:
 		var m := SliceMission.open(f)
 		missions.append(m)
@@ -1515,6 +1518,7 @@ func _process(dt: float) -> void:
 	view.tick(dt)
 	mood.tick(dt)
 	_tick_camera(dt)
+	_tick_boss(dt)
 	if _respawn_t >= 0.0:
 		_respawn_t -= dt / maxf(Engine.time_scale, 0.01)
 		if _respawn_t < 0.0:
@@ -1598,7 +1602,7 @@ func _clear_view(bough: Vector3) -> Vector3:
 
 
 func _tick_camera(dt: float) -> void:
-	var focus := hero.global_position
+	var focus := hero.global_position + arena.lean() # a boss is kept in the picture
 	# rises quickly when a cliff comes between them, settles back slowly
 	var want := _clear_pitch(_cam_focus)
 	# and starts rising before he is behind it
@@ -1618,9 +1622,9 @@ func _tick_camera(dt: float) -> void:
 	var off: bool = hero.mover.on_climb() or high > 2.5
 	if _clock < _close_until:
 		# leans in for a finisher or a silent kill
-		cam_dist = lerpf(cam_dist, 7.2, clampf(dt / maxf(Engine.time_scale, 0.1) * 6.0, 0, 1))
+		cam_dist = lerpf(cam_dist, 10.5 if stage in ["boss", "won"] else 7.2, clampf(dt / maxf(Engine.time_scale, 0.1) * 6.0, 0, 1))
 	else:
-		cam_dist = lerpf(cam_dist, CAM_DIST + (3.0 if off and hero.mover.state != "hang" else (2.5 if hero.crouching else 0.0)), clampf(dt * (1.6 if cam_dist > CAM_DIST - 0.5 else 4.0), 0, 1))
+		cam_dist = lerpf(cam_dist, CAM_DIST + arena.back() + (3.0 if off and hero.mover.state != "hang" else (2.5 if hero.crouching else 0.0)), clampf(dt * (1.6 if cam_dist > CAM_DIST - 0.5 else 4.0), 0, 1))
 	var follow := Vector3(6, 6.0 + absf(hero.mover.vel.y) * 0.4, 6) * dt
 	_cam_focus = Vector3(lerpf(_cam_focus.x, focus.x, minf(follow.x, 1)), lerpf(_cam_focus.y, focus.y, minf(follow.y, 1)), lerpf(_cam_focus.z, focus.z, minf(follow.z, 1)))
 	_cam_pos = _cam_target(_cam_focus)
@@ -1640,7 +1644,7 @@ func _tick_camera(dt: float) -> void:
 	var aloft: bool = hero.mover.floor_kind in ["limb", "perch"] and hero.mover.grounded()
 	_room = lerpf(_room, 2.0 if ducks else (1.45 if aloft else (1.7 if hero.crouching else 1.0)), clampf(dt * 5.0, 0, 1))
 	RenderingServer.global_shader_parameter_set("hero_room", _room)
-	var chest: Vector3 = focus + Vector3(0, 0.8 if hero.mover.floor_kind == "perch" and hero.mover.grounded() else 1.1, 0)
+	var chest: Vector3 = Vector3(hero.global_position.x, focus.y, hero.global_position.z) + Vector3(0, 0.8 if hero.mover.floor_kind == "perch" and hero.mover.grounded() else 1.1, 0)
 	if low > 0.0: # and behind him too, so that no sprig hangs between him and the guard
 		chest += (chest - _cam_pos).normalized() * 1.1 * low
 	RenderingServer.global_shader_parameter_set("hero_chest", chest)
@@ -1708,6 +1712,8 @@ func _tick_stage(dt: float) -> void:
 		"boss":
 			if boss and is_instance_valid(boss) and not boss.dead:
 				hud.objective("Bring down Vikata")
+				if boss.state == "stunned":
+					hud.prompt("[s_interact]  Finish him")
 				hud.boss_bar(boss.title, boss.hp / boss.max_hp, boss.enraged)
 
 
@@ -1720,8 +1726,8 @@ func reinforce(wake_now := true) -> void:
 			d.stand_guard()
 
 
-func _spawn(kind: String, p: Vector3, g: String, wake_now := true) -> SliceDemon:
-	var d := SliceDemon.new()
+func _spawn(kind: String, p: Vector3, g: String, wake_now := true, who: SliceDemon = null) -> SliceDemon:
+	var d := who if who else SliceDemon.new()
 	add_child(d)
 	d.position = world.collide(Vector3(p.x, height_at(p.x, p.z), p.z), 0.6).p
 	if g == "boss":
@@ -1753,80 +1759,48 @@ func light_shrine() -> void:
 
 
 ## Vikata breathes a wall of smoke round the fight: the one place Angada
-## cannot simply leave. It goes when either of them falls.
-func _raise_ring() -> void:
-	world.ring_c = Vector2(BOSS_C.x, BOSS_C.z)
-	world.ring_r = RING_R
-	var sh := Shader.new()
-	sh.code = """
-shader_type spatial;
-render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
-uniform sampler2D smoke : repeat_enable;
-uniform float fade = 0.0;
-void fragment() {
-	vec2 uv = UV * vec2(6.0, 1.0);
-	float a = texture(smoke, uv * vec2(1.0, 0.6) + vec2(TIME * 0.05, TIME * 0.16)).r;
-	float b = texture(smoke, uv * vec2(1.7, 0.9) + vec2(-TIME * 0.07, TIME * 0.24)).r;
-	float body = smoothstep(0.3, 0.62, a * 0.55 + b * 0.55);
-	float h = clamp(UV.y * 2.0, 0.0, 1.0); // a cylinder's side uses half the UV height
-	float low = smoothstep(0.0, 0.7, h);
-	float hot = smoothstep(0.5, 0.75, b) * smoothstep(0.45, 1.0, h) + smoothstep(0.93, 1.0, h) * 0.8;
-	ALBEDO = mix(vec3(0.022, 0.018, 0.024), vec3(1.5, 0.36, 0.05), clamp(hot, 0.0, 1.0));
-	ALPHA = clamp(mix(body, 1.0, low * 0.45) * low * 1.3, 0.0, 0.95) * fade;
-}
-"""
-	var m := ShaderMaterial.new()
-	m.shader = sh
-	var t := NoiseTexture2D.new()
-	t.noise = FastNoiseLite.new()
-	t.noise.frequency = 0.012
-	t.noise.fractal_octaves = 5
-	t.seamless = true
-	m.set_shader_parameter("smoke", t)
-	var wall := MeshInstance3D.new()
-	var c := CylinderMesh.new()
-	c.top_radius = RING_R + 1.0
-	c.bottom_radius = RING_R + 0.2
-	c.height = 5.0
-	c.cap_top = false
-	c.cap_bottom = false
-	c.radial_segments = 64
-	wall.mesh = c
-	wall.material_override = m
-	wall.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	ring = Node3D.new()
-	ring.position = BOSS_C + Vector3(0, height_at(BOSS_C.x, BOSS_C.z) + 2.0, 0)
-	ring.add_child(wall)
-	ring.set_meta("mat", m)
-	add_child(ring)
-	create_tween().tween_method(func(v): m.set_shader_parameter("fade", v), 0.0, 1.0, 0.8)
-
-
-func _drop_ring() -> void:
-	world.ring_r = 0.0
-	if ring == null:
-		return
-	var r := ring
-	ring = null
-	var m: ShaderMaterial = r.get_meta("mat")
-	var tw := create_tween()
-	tw.tween_method(func(v): m.set_shader_parameter("fade", v), 1.0, 0.0, 1.0)
-	tw.tween_callback(r.queue_free)
-
-
+## cannot simply leave. It goes when either of them falls (slice/boss/arena.gd).
 func _start_boss() -> void:
+	if stage == "boss" and is_instance_valid(boss):
+		return
 	stage = "boss"
 	boss_started = true
 	checkpoint = progress.lamp("smoke").at
-	_raise_ring()
-	hud.toast("A ring of smoke closes round you")
-	boss = _spawn("brute", BOSS_C + Vector3(0, 0, 4), "boss", false)
+	var v := SliceVikata.new()
+	boss = _spawn("brute", BOSS_C + Vector3(0, 0, 4), "boss", false, v)
+	v.prepare(SliceBoss.read("vikata"), arena, arena.reached)
 	boss.died.connect(func(_b): _on_boss_dead())
-	get_tree().create_timer(0.6).timeout.connect(func():
-		if is_instance_valid(boss):
-			boss.wake()
-			kick(0.6))
-	hud.story("", "VIKATA", "The Smoke Captain. Ravana's butcher of the southern woods.")
+	var first: bool = not arena.told.has("intro") and arena.reached == 0
+	arena.told["intro"] = true
+	arena.raise(boss, first)
+	hud.boss_marks = v.marks_on_bar()
+	if first:
+		hero.input_enabled = false
+		hero._end_attack()
+		hud.story("", "VIKATA", v.plan.intro, 2.4, true)
+	else:
+		hud.toast("The smoke closes round you again")
+	boss.wake()
+	boss.visible = not first
+	kick(0.4)
+
+
+## A new stage of the fight has begun: after a fall he starts from here.
+func on_boss_stage(n: int) -> void:
+	arena.reached = n
+	arena.falls = 0
+
+
+func _tick_boss(dt: float) -> void:
+	arena.tick(dt)
+	if arena.intro_t >= 0.0:
+		for a in ["s_attack", "s_jump", "s_interact", "s_dodge"]:
+			if Input.is_action_just_pressed(a):
+				arena.skip_intro()
+		arena.film(cam, dt / maxf(Engine.time_scale, 0.01))
+		if not arena.intro_on():
+			arena.intro_t = -1.0
+			hero.input_enabled = true
 
 
 func boss_summon(b: SliceDemon) -> void:
@@ -1840,7 +1814,7 @@ func boss_summon(b: SliceDemon) -> void:
 func _on_boss_dead() -> void:
 	progress.won()
 	stage = "won"
-	_drop_ring()
+	arena.drop()
 	hud.objective("")
 	hud.boss_bar("", -1.0, false)
 	for d in demons:
@@ -1854,6 +1828,8 @@ func _on_boss_dead() -> void:
 
 
 func _on_hero_died(_h) -> void:
+	if stage == "boss":
+		arena.falls += 1
 	hud.death()
 	audio.play("roar", -10.0, 0.0)
 	_respawn_t = 3.5
@@ -1876,7 +1852,7 @@ func _respawn() -> void:
 	hud.revive()
 	if stage == "boss" and boss and is_instance_valid(boss) and not boss.dead:
 		# Vikata settles again until Angada comes back for him
-		_drop_ring()
+		arena.drop()
 		stage = "roam"
 		boss_started = false
 		hud.boss_bar("", -1.0, false)
@@ -1936,6 +1912,8 @@ func hero_strike(h: SliceHero, c: Dictionary) -> void:
 ## One enemy takes one blow or shot.
 func _hurt(d: SliceDemon, c: Dictionary, share: float, from: Vector3, at: Vector3) -> void:
 	var h := hero
+	if d.state == "turn": # a boss between two stages
+		return
 	var crit: bool = randf() < 0.15 or c.get("sure", false)
 	var raw: float = c.dmg * share * randf_range(0.9, 1.1) * (1.9 if crit else 1.0)
 	var before: float = d.hp
@@ -2001,7 +1979,8 @@ func finish_blow(h: SliceHero, d: SliceDemon, last: bool) -> void:
 		d.hp = 0.0
 		d.die(push, "hurl")
 		slow_motion(0.55, 0.3)
-		damage_number(at + Vector3(0, 0.8, 0), d.max_hp, true)
+		if d != boss: # his end needs no number
+			damage_number(at + Vector3(0, 0.8, 0), d.max_hp, true)
 	else:
 		d.facing = atan2(-push.x, -push.z)
 		d.play_action("Hit_Chest", 1.0, 0.04)
@@ -2088,6 +2067,25 @@ func _mission(g: String) -> SliceMission:
 		if m.id == g:
 			return m
 	return null
+
+
+## How many may strike at the same time.
+func at_once(g: String) -> int:
+	var m := _mission(g)
+	return m.d.at_once if m and m.roused() else 2
+
+
+## Where the whole camp is up they brace themselves: light blows do not stop
+## a strike that is already on its way. Heavy ones do.
+func braced(g: String) -> bool:
+	var m := _mission(g)
+	return m != null and m.roused()
+
+
+## How much harder and quicker they strike where the whole camp is up.
+func fury_of(g: String) -> float:
+	var m := _mission(g)
+	return m.fury() if m else 1.0
 
 
 ## How far a shout wakes the others of his camp.
