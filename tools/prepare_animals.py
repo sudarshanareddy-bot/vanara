@@ -72,7 +72,8 @@ def prepare(name, packs, dest):
     pack, tall, share, hip, neck, start = SPECS[name]
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath="%s/%s/src.glb" % (packs, pack))
-    os = [o for o in bpy.data.objects if o.type == "MESH"]
+    # the peacock's crest is three picture cards; painted, they would be black slabs
+    os = [o for o in bpy.data.objects if o.type == "MESH" and not o.name.startswith("Object_7")]
     for o in os:
         o.data = o.data.copy()
         o.data.transform(o.matrix_world)
