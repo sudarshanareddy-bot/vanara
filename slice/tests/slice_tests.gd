@@ -4,6 +4,7 @@ extends Node
 ## same functions the controls use, and checks every stage can be finished.
 
 var fails := 0
+var checks := 0
 var main: Node
 
 
@@ -105,6 +106,10 @@ func _ready() -> void:
 
 
 func _done() -> void:
+	# a script that does not load runs no checks: that is no pass
+	if checks == 0 or not main.level or not main.level.hero:
+		fails += 1
+		print("  FAIL nothing was checked: did every script load?")
 	print("SLICE TESTS: %s (%d failed)" % ["PASS" if fails == 0 else "FAIL", fails])
 	get_tree().quit(1 if fails else 0)
 
@@ -219,6 +224,7 @@ func _frames(n: int) -> void:
 
 func _check(ok: bool, what: String) -> void:
 	print(("  ok   " if ok else "  FAIL ") + what)
+	checks += 1
 	if not ok:
 		fails += 1
 

@@ -17,6 +17,7 @@ var captives: Array = [] ## {node, at, says, free}
 var drum: Node3D
 var drum_cut := false
 var _hold := 0.0 ## how long E is held at a captive or the drum
+var _called: Array = [] ## whom the drum brought
 var _runner_t := 0.0
 
 
