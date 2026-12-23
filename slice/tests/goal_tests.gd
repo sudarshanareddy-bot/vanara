@@ -59,7 +59,12 @@ func run(tests: Node, level: SliceLevel) -> void:
 	t._check(lv.objectives.list.all(func(x): return SliceObjectives.KINDS.has(x.kind)), "every kind has a colour")
 	var c: SliceChart = t.main.hud.chart
 	t._check(c.land != null and c.land.get_width() > 60, "the map is drawn")
-	t._check(SliceChart.turn(1, 1).y < -1.0 and absf(SliceChart.turn(1, 1).x) < 0.01, "up on the map is up on the screen")
+	lv.snap_camera()
+	await t._frames(3)
+	var hp := lv.hero.position
+	for way in [Vector3(4, 0, 0), Vector3(0, 0, 4), Vector3(-3, 0, 2)]: # the map must turn as the camera does
+		var seen := lv.cam.unproject_position(hp + way) - lv.cam.unproject_position(hp)
+		t._check(absf(seen.angle_to(SliceChart.turn(way.x, way.z))) < 0.6, "the map points the way the screen does (%s)" % way)
 
 
 func _clear(g: String) -> void:

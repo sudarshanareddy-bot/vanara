@@ -85,7 +85,7 @@ wave of a defence: four, one of them a brute.
 
 ## Part 3. The file
 
-`x` goes to the upper right of the screen, `z` to the upper left, in metres.
+`x` goes to the upper left of the screen, `z` to the upper right, in metres.
 Everything may be left out except `name`; what it is then stands in `FIRST` in
 `slice/plan.gd`, the only place that reads these files.
 
@@ -117,6 +117,7 @@ Everything may be left out except `name`; what it is then stands in `FIRST` in
 | `tasks` | the steps, below; or the name of a file in `slice/missions` | list |
 | `boss` | | `{file, at, ring, lamp, goal, ...}`; `file` is in `slice/boss` |
 | `animals` | `up`: -1 in the air or in a tree | `{kind, at, up}` |
+| `journey` | what the screen asks for, one step after the other; left out: the main tasks, the camps, the boss | below |
 | `sky` | the hour of the day and the weather, and when they change | below |
 | `story` | a file in `slice/stories` (the top of `slice/story.gd` explains it). A shout in `barks` waits until no enemy is near; `"now": true` lets it be heard in a chase or a fight | text |
 | `ending` | the last page | `{page, kicker, says}` |
@@ -125,6 +126,16 @@ Everything may be left out except `name`; what it is then stands in `FIRST` in
 A guard is `{"kind": "warrior", "at": [x,z]}`, with `"beat": [[x,z],[x,z]]` if he
 walks a round, or `"looks": [degrees]` if he stands and looks. Kinds: warrior,
 scout, archer, brute, sorcerer.
+
+### The journey (`journey`)
+
+`{"do": "camp:a1", "goal": "Break the first camp"}`: a fact of the story that is
+true once the step is done (`said:`, `camp:`, `lamp:`, `done:`, `stage:won`) and the
+words on the screen. `at`: where to point, needed for `said:`. `"if": "start"`: only
+when that fact holds. The first step after the last one done is shown, so nobody is
+sent back to what he walked past. A task that is not `main` stands beside it once
+its `"opens": ["said:shrine"]` hold; without `opens`, from the start. Colours and
+shapes: `KINDS` in `slice/objectives.gd`, the only place that decides what is shown.
 
 ### The sky (`sky`)
 

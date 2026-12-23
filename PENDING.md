@@ -163,3 +163,11 @@ A plain list of everything not done yet in Vanara. Ticked items are done.
 - [ ] Kites still circle at night, and rain does not make rock or bark slippery (on purpose: he can go anywhere).
 - Checks: `part=sky`. Pictures: `--slice-sky skies=night/clear,day/rain at=x,z`.
 - `part=fight` fails now and then at "nobody noticed" (so did v0.21.0): one guard near the takedown trees sometimes wakes.
+
+## v0.24.0 (23 Dec, clear objectives)
+
+- [x] One main step at a time and at most one other (`slice/objectives.gd`, `journey` in the level's file); same colour and shape in the list, the world, the small map and the large map (M).
+- [x] A mission does not begin while another fight is still on him.
+- [x] Camera 15% farther back (`CAM_DIST` in `slice/level.gd`).
+- [ ] No map button of its own on a pad (pause menu only).
+- [ ] Camp, mission and boss still stand where they stood; if it is still crowded, move the second camp and The Eight Watchers apart.

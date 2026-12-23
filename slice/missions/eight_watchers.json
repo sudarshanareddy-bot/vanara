@@ -1,5 +1,5 @@
 {
-	"about": "A place built into the level: who guards it and how they walk, where one can hide, what must be done. x and z in metres (tools: godot --headless -- --slice-map draws the plan). Yaw in degrees: 0 looks along +z (away from the camera, to the upper left of the screen), 90 along +x.",
+	"about": "A place built into the level: who guards it and how they walk, where one can hide, what must be done. x and z in metres (tools: godot --headless -- --slice-map draws the plan). Yaw in degrees: 0 looks along +z (away from the camera, to the upper right of the screen), 90 along +x.",
 	"type": "sneak",
 	"id": "watchers",
 	"gift": "watchers_unseen",

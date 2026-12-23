@@ -274,3 +274,23 @@ func _lamps() -> void:
 		l.kindle()
 		await _still(1.0)
 		await _snap(id + "_lit")
+
+
+## Where to go: the list, the marks, the small map and the large one.
+func _goals() -> void:
+	SliceCoach.learned.clear()
+	for d in lv.demons:
+		if is_instance_valid(d):
+			d.set_process(false)
+	h.input_enabled = false
+	lv.story.said.append("meet")
+	for q in [["camp", Vector3(-1, 0, 9)], ["two", Vector3(6, 0, 46)], ["quiet", Vector3(-17.5, 0, 66)]]:
+		if q[0] == "two":
+			lv.light_shrine()
+			lv.story.said.append("shrine")
+		lv.stand_at(q[1])
+		await _still(1.0)
+		lv.hud.story_box.modulate.a = 0.0
+		await _snap(q[0])
+	get_parent().hud.chart.tick()
+	await _page(func(): _menu().chart(_menu().pause), "map")

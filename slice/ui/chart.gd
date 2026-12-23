@@ -16,7 +16,7 @@ uniform vec2 corner; uniform vec2 span; uniform vec2 at;
 uniform float dots; uniform float wide; uniform vec3 water : source_color;
 void fragment() {
 	vec2 p = (UV - 0.5) * wide;
-	vec2 q = at + vec2(p.x - p.y, -p.x - p.y) * 0.70710678 / dots;
+	vec2 q = at + vec2(-p.x - p.y, p.x - p.y) * 0.70710678 / dots;
 	vec2 uv = (q - corner) / span;
 	vec3 c = texture(land, uv).rgb;
 	vec2 out_ = step(uv, vec2(0.0)) + step(vec2(1.0), uv);
@@ -66,7 +66,7 @@ func tick() -> void:
 
 ## From metres on the land to a direction on the screen.
 static func turn(x: float, z: float) -> Vector2:
-	return Vector2(x - z, -x - z) * K
+	return Vector2(z - x, -x - z) * K
 
 
 func _paint() -> void:

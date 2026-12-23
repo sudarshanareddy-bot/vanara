@@ -44,7 +44,14 @@ be changed under Settings, Controls.
   Set a trap ....... T / D-pad left   hold it to choose which one
   Call companions .. G / hold D-pad right   Chapala leaps in, Laghu throws
                      three quick stones; with nobody near: wait here, or come
+  Map .............. M / Start, then Map
   Pause ............ Esc / Start
+
+WHERE TO GO. Top right: a small map, and under it what to do now. Each thing
+has one colour and one shape, the same on the list, on the map, on the rim of
+the map and over the place itself: red triangle a camp, blue eye a quiet
+mission, green speech sign somebody to talk to, gold the next step or lamp,
+violet a race, pink star the captain.
 
 THINGS TO TRY
   * Light, light, heavy with the gada throws an enemy into the air.
