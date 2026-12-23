@@ -11,6 +11,7 @@ var hp := 100.0
 var max_hp := 100.0
 var radius := 0.6
 var down := false
+var tells := true ## whoever goes for this knows where Angada is, too
 
 
 func setup(health: float, wide: float) -> SliceWard:

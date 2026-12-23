@@ -36,6 +36,7 @@ var finishing: Array = [] ## moves still to come of a finisher
 var takedown := {} ## a silent kill under way
 var uproot := {} ## the palm he is tearing out
 var great := false ## the tree in his hands is a full-grown one (a power, devotion/)
+var _next_t := -1.0 ## the same for "next weapon"
 var _power_t := -1.0 ## how long the button of the Wave is held on a gamepad
 var gather := {} ## the tree he is shaking, cutting or praying under (craft/grove.gd)
 var arrows := SliceMoves.QUIVER
@@ -400,8 +401,7 @@ func _buttons(move: Vector3, dt: float) -> void:
 	for i in SliceMoves.ORDER.size():
 		if Input.is_action_just_pressed("s_weapon%d" % (i + 1)):
 			equip(SliceMoves.ORDER[i])
-	if Input.is_action_just_pressed("s_next"):
-		_cycle(1)
+	_next_button(dt)
 	if Input.is_action_just_pressed("s_prev"):
 		_cycle(-1)
 	if Input.is_action_just_pressed("s_shield"):
@@ -412,6 +412,29 @@ func _buttons(move: Vector3, dt: float) -> void:
 
 
 var _said := "" ## the hint he gave himself last
+
+
+## On a gamepad a held "next weapon" calls the companions.
+func _next_button(dt: float) -> void:
+	if Input.is_action_just_pressed("s_ally"):
+		level.allies.order()
+	if not level.using_pad or level.allies.band.is_empty():
+		_next_t = -1.0
+		if Input.is_action_just_pressed("s_next"):
+			_cycle(1)
+		return
+	if Input.is_action_just_pressed("s_next"):
+		_next_t = 0.0
+	if _next_t < 0.0:
+		return
+	if not Input.is_action_pressed("s_next"):
+		_next_t = -1.0
+		_cycle(1)
+		return
+	_next_t += dt / maxf(Engine.time_scale, 0.01)
+	if _next_t > 0.28:
+		_next_t = -1.0
+		level.allies.order()
 
 
 ## A gamepad has no button to spare: there a held Wave button raises the shield,
@@ -1004,6 +1027,8 @@ func _near_things() -> void:
 	var prey: SliceDemon = _stunned()
 	if prey:
 		level.tip = "[s_interact]  Finish him"
+	elif level.allies.fallen_by(position):
+		level.tip = "[s_interact]  Help %s up" % level.allies.fallen_by(position).title
 	elif not _silent_prey().is_empty():
 		level.tip = "[s_interact]  Silent takedown"
 	elif hidden() and level.someone_to_call():
@@ -1032,6 +1057,11 @@ func _act() -> bool:
 	var prey: SliceDemon = _stunned()
 	if prey:
 		_begin_finish(prey)
+		return true
+	var friend: SliceAlly = level.allies.fallen_by(position)
+	if friend and mover.grounded():
+		friend.helped()
+		play_action("PickUp_Table", 1.4, 0.12)
 		return true
 	var quiet := _silent_prey()
 	if not quiet.is_empty():

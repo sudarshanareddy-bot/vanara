@@ -62,7 +62,7 @@ func setup(level: SliceLevel, file: String) -> void:
 func begin(heard := []) -> void:
 	said = heard.duplicate()
 	for who in _cast:
-		if is_instance_valid(_cast[who].fig):
+		if is_instance_valid(_cast[who].fig) and not _cast[who].fig is SliceAlly:
 			_cast[who].fig.queue_free()
 	_cast.clear()
 	_news.clear()
@@ -95,6 +95,7 @@ func _fact(w: String) -> bool:
 		"done": return lv.missions.any(func(m): return m.id == name_ and m.done)
 		"deed": return lv.devotion.did(name_)
 		"power": return lv.devotion.has(name_)
+		"ally": return lv.allies.has(name_)
 	push_error("story: no such fact: " + w)
 	return false
 
@@ -161,7 +162,7 @@ func _guarded() -> bool:
 func _talk_here() -> Dictionary:
 	for t in d.talks:
 		var c: Dictionary = _cast.get(t.who, {})
-		if c.is_empty() or not is_instance_valid(c.fig) or c.fig.leaping():
+		if c.is_empty() or not is_instance_valid(c.fig) or c.fig.leaping() or not _in_place(c):
 			continue
 		if c.fig.position.distance_to(lv.hero.position) < NEAR and holds(t.when):
 			return t
@@ -178,7 +179,7 @@ func _calls() -> void:
 	var h := lv.hero
 	for t in d.talks:
 		var c: Dictionary = _cast.get(t.who, {})
-		if t.has("calls") and not c.is_empty() and is_instance_valid(c.fig) and not c.get("called", false) and not c.fig.leaping() and holds(t.when) and c.fig.position.distance_to(h.position) < t.get("heard", 11.0):
+		if t.has("calls") and not c.is_empty() and is_instance_valid(c.fig) and not c.get("called", false) and not c.fig.leaping() and holds(t.when) and _in_place(c, t.get("heard", 11.0)) and c.fig.position.distance_to(h.position) < t.get("heard", 11.0):
 			c.called = true
 			_say(t.who, t.calls, 3.5)
 			return
@@ -218,6 +219,25 @@ func _tree_by(from: Vector3) -> Vector3:
 	return best
 
 
+## A companion has only something to tell where the story has a place for it.
+func _in_place(c: Dictionary, far := 9.0) -> bool:
+	return not c.fig is SliceAlly or c.fig.up() and c.spot >= 0 and lv.hero.position.distance_to(c.at) < far
+
+
+## Where a companion should go to tell his news, INF if there is none.
+func place_of(who: String) -> Vector3:
+	var c: Dictionary = _cast.get(who, {})
+	return c.at if c.get("spot", -1) >= 0 and c.has("at") else Vector3.INF
+
+
+## His figure, handed over: from now on he is a companion (allies/).
+func take_over(who: String) -> SliceVanara:
+	var c: Dictionary = _cast.get(who, {})
+	var fig: SliceVanara = c.fig if not c.is_empty() and is_instance_valid(c.fig) else null
+	_cast.erase(who)
+	return fig if not fig is SliceAlly else null
+
+
 func _people() -> void:
 	var h := lv.hero
 	for who in d.cast:
@@ -227,7 +247,18 @@ func _people() -> void:
 			if holds(d.cast[who][i].when):
 				want = i
 		var fig: SliceVanara = c.fig if is_instance_valid(c.fig) else null
+		var ally := lv.allies.one(who)
+		if ally:
+			if want != c.spot:
+				c.called = false
+			c.fig = ally
+			c.spot = want
+			if want >= 0:
+				c.at = lv.world.collide(_ground(d.cast[who][want].at), 0.4).p
+			continue
 		if want != c.spot:
+			if fig and lv.allies.wants(who):
+				continue # he stays: in a moment he comes along
 			if fig and fig.leaping():
 				continue
 			if fig:

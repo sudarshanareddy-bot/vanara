@@ -59,7 +59,7 @@ def face(p, m):
     return np.maximum(np.maximum(a, b), np.maximum(c, d))
 
 
-def fur(low, m, w, g, long=1.0):
+def fur(low, m, w, g, long=1.0, bare=None):
     """How long the fur is at each point (1 = 5 cm) and nothing where he is bare or dressed."""
     n = len(low)
     s = lambda *names: np.clip(sum(a[:n] for b, a in w.items() if any(q in b for q in names)), 0, 1)
@@ -76,7 +76,7 @@ def fur(low, m, w, g, long=1.0):
     r *= long
     # short on the back of hands and feet, none on the palms and soles
     r = r * (1 - paws) + 0.1 * paws
-    r *= 1 - face(low, m)
+    r *= 1 - (bare or face)(low, m)
     # what he wears lies flat on him
     from mathutils.kdtree import KDTree
     v = np.concatenate(g.v)
@@ -228,6 +228,96 @@ def dress_runner(g, m):
     g.eyes(m["eye_l"], m["eye_r"], m["eye_size"], (0.33, 0.13, 0.03), white=(0.62, 0.55, 0.45), glow=False)
 
 
+def saffron_cloth(g, m, top, hem, col, border):
+    """A dhoti: pleats all round, the gathered end hanging in front, a sash."""
+    g.skirt(top, hem, col, border, flare=0.05, pleats=20, depth=0.012, off=0.012)
+    p, d, _, _ = g.around(np.array([0, g.bones["DEF-hips"][0][1], top]), (0, 0, 1), 40, 0.018, soft=4)
+    g.panel(p[1] + d[1] * 0.014 - [0, 0, 0.01], 0.1, 0.17, top - hem - 0.02, col, border, folds=5, depth=0.012)
+    return p, d
+
+
+def thread(g, m, col=(0.7, 0.62, 0.42)):
+    """The sacred thread, from the left shoulder to the right hip."""
+    from designs import strap
+    strap(g, m["shoulder"] + 0.02, m["waist"] + 0.02, 0.012, 0.004, col, "cloth", off=0.01, side=-1)
+
+
+def dress_hanuman(g, m):
+    from designs import anklets, armlets, belt, bracers, crown, earrings, necklace
+    top = m["waist"] - 0.01
+    saffron_cloth(g, m, top, m["knee"] - 0.02, (0.5, 0.13, 0.012), OLDGOLD)
+    belt(g, top + 0.012, OLDGOLD, 0.04, 0.055, tassels=False, off=0.024)
+    thread(g, m)
+    necklace(g, 0.05, 0.008, 0.0085, OLDGOLD, "brass", every=0.017)
+    # a garland of tulsi leaves over the beads
+    p, d = necklace(g, 0.21, 0.012, 0.007, (0.2, 0.11, 0.05), "wood", every=0.014, wide=1.15)
+    for i in range(0, len(p)):
+        o = d[i]
+        g.leaf(p[i] + o * 0.008, unit(np.array([0.5 * (-1) ** i, 0, -1.0])), o, 0.02, 0.036, np.array([0.045, 0.13, 0.03]) * (0.8 + 0.5 * (i % 3) / 2), "cloth", "trunk", 0.003, 0.2)
+    armlets(g, OLDGOLD, 0.5, 0.055)
+    bracers(g, OLDGOLD, 0.007)
+    anklets(g, OLDGOLD, bells=False)
+    earrings(g, m, 0.02, OLDGOLD)
+    crown(g, m, 2, OLDGOLD, 0.11, wide=0.9)
+    g.eyes(m["eye_l"], m["eye_r"], m["eye_size"], (0.42, 0.2, 0.03), white=(0.66, 0.6, 0.5), glow=False)
+
+
+def dress_jambavan(g, m):
+    from designs import beard, bracers, earrings, necklace
+    top = m["waist"] - 0.02
+    p, d = saffron_cloth(g, m, top, m["knee"] + 0.05, (0.26, 0.03, 0.025), OLDGOLD)
+    for k, z in enumerate((0.024, 0.0, -0.022)):
+        g.tube(p + d * 0.004 + [0, 0, z], 0.0145, np.array(OCHRE) * (0.8 + 0.15 * k), "cloth", "DEF-hips", 6, closed=True)
+    # a necklace of old amber and bear's claws
+    seeds(g, 0.05, 0.011, [(0.5, 0.2, 0.03), (0.36, 0.12, 0.02), (0.62, 0.36, 0.09)], every=0.024)
+    q, o = necklace(g, 0.14, 0.012, 0.006, (0.2, 0.11, 0.05), "wood", every=0.016, wide=1.1)
+    for i in list(range(0, 13, 2)) + list(range(44, 56, 2)):
+        g.tooth(q[i] + o[i] * 0.01, (0, -0.25, -1), 0.055, 0.0095, "trunk", bend=(0, 0.012, 0))
+    thread(g, m)
+    bracers(g, OLDGOLD, 0.008)
+    g.band("DEF-upper_arm.L", 0.5, 0.03, 0.009, OLDGOLD, beads=9)
+    g.band("DEF-upper_arm.R", 0.5, 0.03, 0.009, OLDGOLD, beads=9)
+    g.claws(0.055, 0.0085, (0.06, 0.05, 0.045))
+    earrings(g, m, 0.017, OLDGOLD)
+    beard(g, m, 46, 0.13, 0.0075, (0.16, 0.14, 0.12), (0.42, 0.39, 0.35))
+    # a broad black nose
+    g.ball(m["nose"] + [0, -0.004, 0.0], (0.024, 0.015, 0.016), (0.018, 0.014, 0.014), "flesh", "DEF-head", 12, 8)
+    g.eyes(m["eye_l"], m["eye_r"], m["eye_size"], (0.2, 0.08, 0.02), white=(0.5, 0.42, 0.34), glow=False)
+
+
+# ------------------------------------------------------------------ the bear
+BEAR = {
+    "nose/nose-scale-depth-decr": 0.4, "nose/nose-scale-horiz-incr": 0.6, "nose/nose-scale-vert-decr": 0.5, "mouth/mouth-scale-horiz-incr": 0.8,
+    "mouth/mouth-upperlip-volume-decr": 1.0, "mouth/mouth-lowerlip-volume-decr": 0.9, "chin/chin-prominent-decr": 0.4, "chin/chin-width-incr": 0.8,
+    "forehead/forehead-trans-backward": 0.4, "ears/~-ear-scale-incr": 1.6, "ears/~-ear-wing-incr": 1.8, "ears/~-ear-shape-round": 1.0, "ears/~-ear-trans-up": 1.0,
+    "eyebrows/eyebrows-trans-forward": 0.5, "cheek/~-cheek-bones-incr": 0.8, "head/head-fat-incr": 0.8, "neck/neck-double-incr": 0.8,
+}
+
+
+def bear_face(low, m, push):
+    """A long blunt muzzle, small deep eyes, wide cheeks."""
+    lip = m["lip"] + [0, 0.012, -0.004]
+    push(low, lip, 0.1, [0, -0.07, 0.004], (0.85, 0.5, 1.0))
+    push(low, lip + [0, -0.03, 0.02], 0.055, [0, -0.02, 0.008], (0.8, 0.6, 1))
+    m["nose"] = m["nose"] + [0, -0.066, -0.002]
+    m["lip"] = m["lip"] + [0, -0.07, 0]
+    m["chin"] = m["chin"] + [0, -0.022, 0]
+    push(low, m["brow"] + [0, 0, -0.01], 0.045, [0, 0.008, 0], (0.6, 1, 1))
+    for s in (1, -1):
+        push(low, m["mouth"] * [0, 1, 1] + [s * 0.075, 0.03, 0.02], 0.055, [s * 0.012, 0, 0])
+
+
+def bear_skin(p, m):
+    """Bare: only the tip of the muzzle and a little round the eyes."""
+    e = np.minimum(np.linalg.norm(p - m["eye_l"], axis=1), np.linalg.norm(p - m["eye_r"], axis=1))
+    a = np.clip((0.02 - e) / 0.008, 0, 1)
+    b = np.clip((0.03 - np.linalg.norm((p - m["nose"]) * [0.9, 0.7, 1.0], axis=1)) / 0.01, 0, 1)
+    return np.maximum(a, b)
+
+
+FACES = {"ape": face, "bear": bear_skin}
+
+
 LIMBS = {"DEF-forearm": (1.02, 1.08), "DEF-hand": (1.08, 1.08), "DEF-foot": (1.08, 1.08), "DEF-upper_arm": (0.98, 1.05), "DEF-thigh": (1.0, 0.95), "DEF-shin": (1.0, 0.95)}
 WY, MY = M + "universal-female-young-", M + "universal-male-young-"
 DESIGNS = {
@@ -245,4 +335,19 @@ DESIGNS = {
         "stoop": (10, 8), "eye": 1.3, "carve": 0.3, "teeth": False, "mould": ape_face, "fur": fur, "out": "vanara",
         "skin": {"base": (0.22, 0.105, 0.04), "dark": (0.075, 0.032, 0.014), "light": (0.46, 0.27, 0.12), "face": (0.27, 0.135, 0.088), "paint": "vanara", "cracks": 0.0},
         "dress": dress_runner, "height": 1.55},
+    "hanuman": {
+        "macro": {**people("male"), MY + "maxmuscle-averageweight": 1.0},
+        "targets": {**APE, "stomach/stomach-tone-incr": 1.0, "arms/~-upperarm-muscle-incr": 1.0, "arms/~-lowerarm-muscle-incr": 1.0, "arms/~-upperarm-shoulder-muscle-incr": 1.0,
+                    "torso/torso-muscle-pectoral-incr": 0.8, "torso/torso-muscle-dorsi-incr": 1.0, "torso/torso-vshape-incr": 0.9, "legs/~-upperleg-muscle-incr": 0.7, "neck/neck-scale-horiz-incr": 0.7, "ears/~-ear-wing-incr": 0.9},
+        "scale": {**LIMBS, "DEF-head": (1.12, 1.12), "DEF-neck": (1.2, 0.88), "DEF-upper_arm": (1.1, 1.03), "DEF-forearm": (1.14, 1.06), "DEF-hand": (1.16, 1.1), "DEF-spine.003": (1.08, 1.0)},
+        "stoop": (4, 3), "eye": 1.22, "carve": 1.1, "teeth": False, "mould": ape_face, "fur": lambda low, m, w, g: fur(low, m, w, g, 0.8), "out": "vanara",
+        "skin": {"base": (0.36, 0.17, 0.045), "dark": (0.17, 0.066, 0.016), "light": (0.6, 0.38, 0.16), "face": (0.4, 0.135, 0.075), "paint": "vanara", "cracks": 0.0},
+        "dress": dress_hanuman, "height": 1.95},
+    "jambavan": {
+        "macro": {M + "asian-male-young": 0.5, M + "african-male-young": 0.5, MY + "maxmuscle-maxweight": 1.0},
+        "targets": {**BEAR, "stomach/stomach-pregnant-incr": 0.6, "torso/torso-scale-depth-incr": 0.8, "torso/torso-scale-horiz-incr": 0.8, "arms/~-upperarm-muscle-incr": 0.8, "arms/~-lowerarm-muscle-incr": 1.0, "torso/torso-muscle-dorsi-incr": 1.0},
+        "scale": {"DEF-head": (1.24, 1.12), "DEF-neck": (1.45, 0.7), "DEF-hand": (1.4, 1.15), "DEF-forearm": (1.25, 1.02), "DEF-upper_arm": (1.18, 1.0), "DEF-spine.003": (1.14, 1.04), "DEF-spine.002": (1.12, 1.02), "DEF-hips": (1.08, 1.0), "DEF-thigh": (1.1, 0.86), "DEF-shin": (1.15, 0.84), "DEF-foot": (1.28, 1.12)},
+        "stoop": (13, 7), "eye": 1.0, "carve": 0.4, "teeth": False, "mould": bear_face, "fur": lambda low, m, w, g: np.clip(fur(low, m, w, g, 1.45, bear_skin), 0, 1), "out": "vanara",
+        "skin": {"base": (0.03, 0.021, 0.017), "dark": (0.011, 0.009, 0.009), "light": (0.3, 0.2, 0.115), "face": (0.045, 0.034, 0.032), "face_of": "bear", "paint": "vanara", "cracks": 0.0},
+        "dress": dress_jambavan, "height": 2.05},
 }

@@ -390,6 +390,7 @@ func _draw_board() -> void:
 	_draw_weapon(h, Vector2(s.x - 96, s.y - 92))
 	_draw_task(s)
 	_draw_feed(s)
+	_draw_band()
 
 
 func _draw_bhakti(h: SliceHero, at: Vector2) -> void:
@@ -612,6 +613,48 @@ func _draw_weapon(h: SliceHero, at: Vector2) -> void:
 func _centre(ci: CanvasItem, t: String, at: Vector2, size: int, col: Color) -> void:
 	var w := font_body.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 	ci.draw_string(font_body, at + Vector2(-w * 0.5, size * 0.34), t, HORIZONTAL_ALIGNMENT_LEFT, -1, size, col)
+
+
+## His companions, top left: a ring for the strength they have left, a petal that
+## opens when they can be called again, and the button that calls them.
+func _draw_band() -> void:
+	var y := 60.0 if fps_label == null or not fps_label.visible else 84.0
+	var fight := level._live_demons() > 0
+	var any := false
+	for a in level.allies.band:
+		if a.state == "post":
+			continue
+		var c := Vector2(58, y)
+		var share: float = a.ward.hp / a.ward.max_hp
+		var down: bool = a.state == "down"
+		var out: bool = a.state == "apart"
+		var ready: bool = a.ready_to_call()
+		any = any or ready
+		var dim := 0.5 if out else 1.0
+		SliceUi.veil(board, Rect2(Vector2(20, y - 26), Vector2(230, 52)), 0.62 * dim, false)
+		board.draw_circle(c, 23.0, Color(SliceUi.SHADE, 0.92), true, -1.0, true)
+		board.draw_arc(c, 20.5, 0, TAU, 48, Color(SliceUi.IVORY, 0.16), 4.0, true)
+		var col := Color("ff5a35") if share < 0.35 else SliceUi.GREEN
+		if share > 0.01:
+			board.draw_arc(c, 20.5, -PI * 0.5, -PI * 0.5 + TAU * share, 48, Color(col, dim), 4.0, true)
+		if down:
+			var beat := 0.65 + 0.35 * sin(_t * 6.0)
+			board.draw_arc(c, 20.5, -PI * 0.5, -PI * 0.5 + TAU * clampf(a.st_t / SliceAlly.REST, 0, 1), 48, Color(1.0, 0.8, 0.45, beat), 4.0, true)
+		_centre(board, a.title.left(1), c + Vector2(0, 1), 25, Color(SliceUi.IVORY, dim))
+		var line: String = a.title
+		var under: String = "needs a hand" if down else "keeps watch" if out else "waits here" if a.state == "wait" else ""
+		SliceUi.draw_line(board, Vector2(92, y - (9 if under != "" else 0)), line, font_body, 22, Color(SliceUi.IVORY, dim))
+		if under != "":
+			SliceUi.draw_line(board, Vector2(92, y + 13), under, font_body, 18, Color(Color("ff9a70") if down else SliceUi.GOLD, dim))
+		elif fight or a.call_cd > 0.0:
+			var k := clampf(1.0 - a.call_cd / float(a.k.again), 0.0, 1.0)
+			var p := Vector2(104 + font_body.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x, y + 10)
+			board.draw_colored_polygon(SliceUi.petal(p, 24.0, 14.0), Color(SliceUi.SHADE, 0.9))
+			if k > 0.05:
+				board.draw_colored_polygon(SliceUi.petal(p, 23.0 * k, 13.0 * k), SliceUi.SAFFRON if ready else Color(SliceUi.LEAF, 0.55))
+		y += 58.0
+	if any and fight and level.stage != "boss":
+		SliceUi.draw_line(board, Vector2(40, y - 6), level.allies.button() + "  Call them in", font_body, 20, SliceUi.IVORY, 5)
 
 
 func _draw_task(s: Vector2) -> void:
@@ -866,6 +909,9 @@ func _draw_world_ui() -> void:
 		return
 	_draw_goals()
 	_draw_stealth()
+	for a in level.allies.band: # the one who needs a hand can be found in the crowd
+		if a.state == "down" and not level.cam.is_position_behind(a.position):
+			_mark(_on_screen(a.position + Vector3(0, 1.9, 0)), "!", SliceUi.GREEN, 1.0)
 	var now := Time.get_ticks_msec() / 1000.0
 	for d in level.demons:
 		if not is_instance_valid(d) or d.dead or d.kind == "brute" or d.state == "dormant" or not d.visible:

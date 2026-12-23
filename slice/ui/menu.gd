@@ -30,6 +30,8 @@ const MOVES := [
 		["[s_interact]", "Finish a dazed enemy; tear out a young palm"],
 		["[s_power]", "Bhakti Wave, for four petals of the lotus"],
 		["[s_shield]", "Rama Nama shield, from Bhakti 2 (pad: hold [s_power])"],
+		["[s_ally]", "Companions: strike now; no enemy near: wait, or come (pad: hold [s_next])"],
+		["[s_interact]", "Help up a companion who is down"],
 		["[s_interact]", "Let one go who kneels and gives up"],
 	]],
 	["Weapons", [

@@ -18,6 +18,11 @@ func _ready() -> void:
 		await _frames(5)
 		await load("res://slice/tests/fight_tests.gd").new().run(self, lv)
 		return _done()
+	if "part=allies" in only:
+		main._begin()
+		await _frames(5)
+		await load("res://slice/tests/ally_tests.gd").new().run(self, lv)
+		return _done()
 	if "part=craft" in only:
 		main._begin()
 		await _frames(5)

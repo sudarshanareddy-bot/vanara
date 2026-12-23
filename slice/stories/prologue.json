@@ -50,7 +50,7 @@
 				["angada", "My father once carried Ravana round the world under his arm. And they dare to come here?"],
 				["chapala", "They are looking for my scouts. Three of them saw something in the sky, and now they are gone. One is Laghu, my little brother."],
 				["angada", "Then we find them first. Where?"],
-				["chapala", "West of the old shrine. Light the lamps as you go. I will follow through the trees."]
+				["chapala", "West of the old shrine. Light the lamps as you go. My spear goes with you."]
 			],
 			"card": "vali"},
 		{"id": "shrine", "who": "chapala", "when": ["!done:watchers", "!said:shrine"], "calls": "Angada! I have found their tracks.",
@@ -58,7 +58,8 @@
 				["chapala", "I found their tracks. Eight rakshasas camp behind the broken wall, over there in the west. My scouts are tied to posts between them."],
 				["angada", "Eight. I have fought more than eight."],
 				["chapala", "They have a war drum. If it sounds, more will come, and Laghu is in the middle of it. Go quietly. Keep to the tall leaves."],
-				["angada", "Quietly, then. For Laghu."]
+				["angada", "Quietly, then. For Laghu."],
+				["chapala", "One is quieter than two. When you go in, I will keep watch outside."]
 			]},
 		{"id": "freed", "who": "chapala", "heard": 26, "when": ["done:watchers", "!said:freed"], "calls": "Angada! They are all here!",
 			"lines": [
@@ -68,7 +69,8 @@
 				["laghu", "A rakshasa with many heads, flying south. He was carrying a woman. She called out two names, Rama and Lakshmana, and she let something fall on Rishyamukha."],
 				["angada", "Rishyamukha. My uncle Sugriva hides there. My father will not even hear that name."],
 				["chapala", "Then who will you tell?"],
-				["angada", "My mother. She listens. But first, Vikata."]
+				["angada", "My mother. She listens. But first, Vikata."],
+				["laghu", "Then I am coming, too. My sling is faster than my feet."]
 			],
 			"card": "jewels"},
 		{"id": "gate", "who": "chapala", "when": ["done:watchers", "camp:a2", "!said:gate"], "calls": "Wait, Angada. Vikata is close.",
@@ -85,7 +87,7 @@
 			]}
 	],
 	"barks": [
-		{"id": "b_camp", "when": ["camp:a1", "said:meet"], "who": "chapala", "says": "One camp gone! I could hear them run from up here."},
+		{"id": "b_camp", "when": ["camp:a1", "said:meet"], "who": "chapala", "says": "One camp gone! They did not expect the son of Vali."},
 		{"id": "b_past", "when": ["start", "!said:meet"], "past": [0, 18], "who": "chapala", "says": "Three of my scouts are missing, prince! Look for them west of the old shrine!"}
 	],
 	"leaves": [

@@ -51,6 +51,7 @@ var camps_broken: Array = []
 var buildings: SliceBuildings
 var meadow: SliceMeadow
 var ground_mask: Texture2D ## the soft noise that ground and grass share
+var allies: SliceAllies ## companions who follow and fight (allies/)
 var story: SliceStory ## who talks, what is told (slice/stories/prologue.json)
 var arena: SliceArena ## Vikata's ground: the wall of smoke, pillars, the flood
 var cam_pitch := CAM_PITCH
@@ -138,6 +139,9 @@ func _ready() -> void:
 	story = SliceStory.new()
 	add_child(story)
 	story.setup(self, plan.d.story)
+	allies = SliceAllies.new()
+	add_child(allies)
+	allies.setup(self)
 	for m in missions:
 		m.build()
 	traps = SliceTraps.new()
@@ -1415,6 +1419,7 @@ func start_play(place := "start") -> void:
 	loose.clear()
 	traps.clear()
 	devotion.clear()
+	allies.clear()
 	cam.fov = 40.0
 	hero.input_enabled = true
 	hero.visible = true
@@ -1495,6 +1500,7 @@ func _process(dt: float) -> void:
 	for d in demons.duplicate():
 		if is_instance_valid(d):
 			d.tick(dt)
+	allies.tick(dt)
 	_separate()
 	_tick_bolts(dt)
 	_tick_shots(dt)
@@ -1875,6 +1881,7 @@ var falls := 0
 func _respawn() -> void:
 	falls += 1
 	hero.revive(checkpoint)
+	allies.regroup()
 	loose.clear()
 	traps.clear()
 	devotion.clear()
@@ -2701,6 +2708,7 @@ func _tick_bolts(dt: float) -> void:
 			if hit or hero.invuln > 0.0:
 				hit = true
 		var gp := b.global_position
+		hit = hit or allies.stops(gp, bd.dmg)
 		if hit or bd.life <= 0.0 or (bd.life < 2.9 and world.solid(gp)):
 			SliceFx.burst(self, gp, bd.fx, Vector3.UP, 0.6)
 			b.queue_free()
@@ -2709,6 +2717,7 @@ func _tick_bolts(dt: float) -> void:
 
 func _separate() -> void:
 	var all: Array = [hero]
+	all.append_array(allies.bodies())
 	for d in demons:
 		if is_instance_valid(d) and not d.dead and d.state != "dormant" and d.visible:
 			all.append(d)
@@ -2724,7 +2733,9 @@ func _separate() -> void:
 			var dist := dv.length()
 			if dist < min_d and dist > 0.0001:
 				var push := dv / dist * (min_d - dist)
-				if a == hero:
+				if a == hero and b is SliceAlly:
+					b.nudge(push) # companions make room and never hold him up
+				elif a == hero:
 					b.nudge(push * 0.85)
 					hero.mover.shove(push * -0.15)
 				else:

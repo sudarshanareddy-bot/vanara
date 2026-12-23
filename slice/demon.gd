@@ -84,6 +84,7 @@ var arrow: MeshInstance3D ## on the string while he draws
 var arms := {} ## side -> the weapon in that hand
 var prey: SliceWard ## what he has come to break; Angada only when he stands in the way
 var flee_to := Vector3.ZERO ## where he runs to in the state "flee" (tasks/chase.gd)
+var _hate_t := 0.0 ## seconds he still goes for the companion who struck him (allies/)
 var _vexed := 0.0 ## seconds he minds Angada more than his prey
 var _claw_t := -1.0 ## a blow at the prey is on its way
 
@@ -500,7 +501,11 @@ func tick(dt: float) -> void:
 	var before := position
 	wary = maxf(0.0, wary - dt)
 	_vexed -= dt
-	if prey and state in ["guard", "return", "search", "suspect"]:
+	if _hate_t > 0.0:
+		_hate_t -= dt
+		if _hate_t <= 0.0 or not is_instance_valid(prey) or prey.down:
+			_forgive()
+	elif prey and state in ["guard", "return", "search", "suspect"]:
 		_set_state("chase") # he has not come to stand about
 	if state in ["chase", "windup", "strike", "recover", "leap", "to_drum", "drumming"]:
 		_track(dt, dist, above)
@@ -748,8 +753,9 @@ func _harries(dt: float, dist: float, above: float) -> bool:
 		_claw_t = -1.0
 		_vexed = maxf(_vexed, 1.5)
 		return false
-	lost = 0.0
-	known = level.hero.position
+	if prey.tells:
+		lost = 0.0
+		known = level.hero.position
 	var to := (prey.global_position - position) * Vector3(1, 0, 1)
 	var near := to.length() - prey.radius
 	if _claw_t >= 0.0:
@@ -773,6 +779,35 @@ func _harries(dt: float, dist: float, above: float) -> bool:
 			move_name = "claw"
 			_attack_clip(look.blows[randi() % look.blows.size()] if not look.is_empty() else "Zombie_Scratch")
 	return true
+
+
+## A blow from one of Angada's companions. It hurts, and may turn him on them.
+## They leave the last blow to Angada: the first that would kill only dazes.
+func ally_hit(by: SliceWard, amount: float, from: Vector3, power := 1.0, effect := "") -> void:
+	if dead or state in ["dormant", "emerge", "blink"]:
+		return
+	if amount >= hp and not _was_stunned and not kind in ["brute", "spy"]:
+		amount = maxf(hp - 1.0, 0.0)
+	var vexed := _vexed
+	take_hit(amount, from, power, effect, 3.0)
+	_vexed = vexed # it was not Angada
+	if randf() < 0.6:
+		hate(by, randf_range(4.0, 7.0))
+
+
+## Goes for one of the companions for a while instead of Angada.
+func hate(who: SliceWard, secs: float) -> void:
+	if dead or not melee() or kind == "brute" or unaware() or prey and _hate_t <= 0.0:
+		return
+	prey = who
+	_hate_t = secs
+
+
+func _forgive() -> void:
+	if _hate_t != 0.0 or prey and not prey.tells:
+		prey = null
+		_claw_t = -1.0
+	_hate_t = 0.0
 
 
 ## Which way to step so that they come at him from all sides: -1 to 1.
@@ -1226,6 +1261,8 @@ func _run_to_drum(dt: float) -> void:
 func go_home() -> void:
 	if state in ["dormant", "emerge"]:
 		return
+	if _hate_t > 0.0:
+		_forgive()
 	position = home
 	visible = true
 	fly = Vector3.ZERO

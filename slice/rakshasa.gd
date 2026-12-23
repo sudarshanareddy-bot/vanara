@@ -155,11 +155,17 @@ static func weapon(what: String) -> MeshInstance3D:
 
 ## Closes a fist round the weapon. side: "R" or "L".
 static func give(skel: Skeleton3D, what: String, side: String, size := 1.0) -> MeshInstance3D:
+	var o := weapon(what)
+	hold(skel, o, side, size, what in ["bow", "shield"])
+	return o
+
+
+## The same for anything whose shaft lies along Y with the fist at 0.
+static func hold(skel: Skeleton3D, o: Node3D, side: String, size := 1.0, bow := false) -> void:
 	var att := BoneAttachment3D.new()
 	att.name = "Weapon" + side
 	att.bone_name = "DEF-hand." + side
 	skel.add_child(att)
-	var o := weapon(what)
 	att.add_child(o)
 	# between the palm and the curled fingers: the middle finger's root shows where
 	var hand := skel.get_bone_global_rest(skel.find_bone("DEF-hand." + side))
@@ -171,10 +177,9 @@ static func give(skel: Skeleton3D, what: String, side: String, size := 1.0) -> M
 	# shaft along the thumb side; the edge of a blade, or the belly of a bow, away from him
 	var up := Vector3.BACK
 	var b := Basis(along, up, along.cross(up))
-	if what in ["bow", "shield"]:
+	if bow:
 		b = Basis(up.cross(along), up, along)
 	o.transform = hand.affine_inverse() * Transform3D(b.scaled(Vector3.ONE * size), at)
-	return o
 
 
 ## Raising, drawing and loosing the bow: no free clip shows it, so it is made

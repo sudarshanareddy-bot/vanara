@@ -63,6 +63,12 @@
 		{"id": "shrine", "name": "The Old Diya Shrine", "at": [8, 50], "wake": [8, 53.5], "great": true},
 		{"id": "smoke", "name": "The Old Stone Gate", "at": [1.6, 87.4], "wake": [-0.3, 87.2]}
 	],
+	"allies": [
+		{"who": "chapala", "when": ["said:meet"]},
+		{"who": "chapala", "when": ["said:shrine"]},
+		{"who": "chapala", "when": ["said:gate"]},
+		{"who": "laghu", "when": ["said:freed"]}
+	],
 	"camps": [
 		{
 			"id": "a1",

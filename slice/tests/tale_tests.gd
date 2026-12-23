@@ -113,7 +113,7 @@ func run(test: Node, level: SliceLevel) -> void:
 	var before := lv.cam.global_position
 	await t._frames(80)
 	t._check(story._k == 0.0 and lv.cam.global_position.distance_to(before) > 2.0, "the camera goes back")
-	t._check(await _until(func(): return not is_instance_valid(c.fig)), "she is gone through the trees")
+	t._check(await _until(func(): return lv.allies.has("chapala")), "she comes along")
 
 	# ---- picking up a leaf, reading it, closing it
 	var l: Dictionary = SliceStory.read("prologue").leaves[0]

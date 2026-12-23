@@ -106,13 +106,20 @@ def pelt(p, no, ao, curve, w, m, k, N):
     # a tilak of sandal paste with a red drop
     x, z = np.abs(p[:, 0]), (p[:, 2] - m["brow"][2] - 0.004) / 0.03
     palm = w["ends"] * step(0.75, 0.95, w["ends"]) * step(0.1, 0.5, -no[:, 2] * (w["arm"] > 0.4) - no[:, 2] * (w["leg"] > 0.4))
-    f = np.clip(vanaras.face(p, m) * 1.5 - 0.25 + (N(p, 120) - 0.5) * 0.5, 0, 1) * w["head"]
+    f = np.clip(vanaras.FACES[k.get("face_of", "ape")](p, m) * 1.5 - 0.25 + (N(p, 120) - 0.5) * 0.5, 0, 1) * w["head"]
     c = c * (1 - f[:, None]) + s * f[:, None]
     pawc = np.broadcast_to(bare * [0.5, 0.42, 0.4], p.shape)
     c = c * (1 - palm[:, None]) + pawc * palm[:, None]
     toes = step(0.8, 1.0, w["ends"]) * 0.45
     c = mix(c, bare * 0.4, toes * (1 - palm))
     front = f * (p[:, 1] < m["ear"][1] - 0.03)
+    if k.get("face_of") == "bear":  # a pale muzzle in the dark fur, a crescent on the chest, no tilak on bare skin
+        q = np.linalg.norm((p - (m["lip"] + [0, 0, 0.004])) * [1.0, 0.6, 1.1], axis=1)
+        c = mix(c, light, step(0.075, 0.05, q + (N(p, 60) - 0.5) * 0.012) * w["head"] * (1 - f) * 0.9)
+        v = (p - [0, 0, m["chest"] + 0.02]) * [1, 0, 1]
+        arc = np.abs(v[:, 2] - 1.6 * v[:, 0] ** 2 / 0.16 * 0.5 + 0.03)
+        c = mix(c, light, step(0.03, 0.018, arc + (N(p, 50) - 0.5) * 0.012) * step(0.17, 0.13, np.abs(p[:, 0])) * (no[:, 1] < -0.1) * w["trunk"] * 0.9)
+        front = front * 0
     c = mix(c, [0.55, 0.025, 0.012], front * step(0.0042, 0.0028, x * (1 + 0.5 * np.clip(z, 0, 1))) * step(-0.25, -0.05, z) * step(0.75, 0.6, z))
     c *= (0.42 + 0.58 * np.clip(ao * 1.15, 0, 1) ** 1.1)[:, None]
     return np.clip(c, 0, 1), np.zeros(len(p), np.float32)

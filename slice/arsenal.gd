@@ -37,7 +37,8 @@ func setup(skel: Skeleton3D) -> void:
 	models.gada = hand.get_child(0)
 	grip = models.gada.transform
 	models.spear = make_spear()
-	models.sling = _make_sling()
+	models.sling = make_sling()
+	_cord = models.sling.get_child(0)
 	for n in ["spear", "sling"]:
 		hand.add_child(models[n])
 		models[n].transform = grip
@@ -294,14 +295,14 @@ static func make_spear() -> Node3D:
 	return root
 
 
-func _make_sling() -> Node3D:
+static func make_sling() -> Node3D:
 	var root := Node3D.new()
-	_cord = Node3D.new()
-	root.add_child(_cord)
+	var swings := Node3D.new()
+	root.add_child(swings)
 	var cord := _mat(Color(0.42, 0.33, 0.2), 1.0)
 	for side in [-1.0, 1.0]:
-		var c := _lathe(_cord, [[0.006, 0.0], [0.005, 0.32], [0.007, 0.62]], cord, 5)
+		var c := _lathe(swings, [[0.006, 0.0], [0.005, 0.32], [0.007, 0.62]], cord, 5)
 		c.rotation.z = side * 0.05
-	_lathe(_cord, [[0.0, 0.58], [0.05, 0.6], [0.065, 0.66], [0.05, 0.72], [0.0, 0.73]], _mat(Color(0.3, 0.16, 0.08), 0.95), 8, 0.7)
-	_lathe(_cord, [[0.0, 0.62], [0.035, 0.64], [0.045, 0.68], [0.03, 0.72], [0.0, 0.735]], _mat(Color(0.35, 0.33, 0.3), 0.9), 7)
+	_lathe(swings, [[0.0, 0.58], [0.05, 0.6], [0.065, 0.66], [0.05, 0.72], [0.0, 0.73]], _mat(Color(0.3, 0.16, 0.08), 0.95), 8, 0.7)
+	_lathe(swings, [[0.0, 0.62], [0.035, 0.64], [0.045, 0.68], [0.03, 0.72], [0.0, 0.735]], _mat(Color(0.35, 0.33, 0.3), 0.9), 7)
 	return root

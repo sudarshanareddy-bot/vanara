@@ -15,6 +15,8 @@ const LESSONS := [ ## the first useful one is shown
 	["heavy", "[s_heavy]  Heavy blow. Hold it to hit harder"],
 	["wave", "[s_power]  Bhakti Wave throws them all back"],
 	["shield", "[s_shield]  Raise the Rama Nama shield"],
+	["ally", "[s_ally]  Call your companions in"],
+	["revive", "Stand beside your companion. [s_interact]  helps them up"],
 	["spare", "He has given up. [s_interact]  lets him go"],
 	["slam", "Leap at them, then [s_attack]  in the air to slam"],
 	["move", "[move]  Walk"],
@@ -33,7 +35,7 @@ const LESSONS := [ ## the first useful one is shown
 	["wheel", "Hold [s_wheel]  to choose another weapon"],
 	["moves", "[s_moves]  See every move, at any time"],
 ]
-const FIGHT := ["dodge", "snare", "heal", "light", "heavy", "wave", "shield", "spare", "slam"]
+const FIGHT := ["dodge", "snare", "heal", "light", "heavy", "wave", "shield", "ally", "revive", "spare", "slam"]
 
 static var learned := {}
 static var enabled := true
@@ -136,7 +138,7 @@ func _show(id: String) -> void:
 	_idle_t = 0.0
 	for q in LESSONS:
 		if q[0] == id:
-			_line = (q[1] as String).replace("[s_shield]", hud.level.devotion.shield_button())
+			_line = (q[1] as String).replace("[s_shield]", hud.level.devotion.shield_button()).replace("[s_ally]", hud.level.allies.button())
 
 
 func _draw_leaf() -> void:
@@ -182,6 +184,8 @@ func _useful(id: String, h: SliceHero, lv: SliceLevel) -> bool:
 		"heavy": return fight > 0 and learned.has("light")
 		"wave": return h.bhakti >= SliceHud.WAVE and _near(h, lv, 6.0, true) >= 2 and learned.has("heavy")
 		"shield": return lv.devotion.has("shield") and h.bhakti >= 30.0 and (not lv.bolts.is_empty() or fight > 2)
+		"ally": return fight > 1 and learned.has("light") and lv.allies.band.any(func(a): return a.ready_to_call())
+		"revive": return lv.allies.band.any(func(a): return a.state == "down")
 		"spare": return lv.devotion.spared.any(func(s): return not s.gone)
 		"slam": return h.in_crown() and h.mover.state != "hang" and fight > 0
 		"move": return _walked < 3.0
@@ -200,6 +204,8 @@ func _useful(id: String, h: SliceHero, lv: SliceLevel) -> bool:
 func _done(id: String, h: SliceHero, lv: SliceLevel) -> bool:
 	match id:
 		"dodge": return h.dodge_t > 0.0
+		"ally": return lv.allies.band.any(func(a): return a.call_cd > 0.0)
+		"revive": return lv.allies.helped_up
 		"heal": return h.heal_left > 0.0
 		"snare": return h.caught != null and h.caught.title() == "snare" and h.caught.bitten > 0.5
 		"lift": return lv.loose.held != null

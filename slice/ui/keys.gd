@@ -21,6 +21,7 @@ const ACTIONS := [
 	["s_hang", "Hang by the tail", "k:67", "a:4+", true],
 	["s_power", "Bhakti Wave", "k:81", "b:3", true],
 	["s_shield", "Rama Nama shield", "k:82", "", true], # on a pad: hold the button of the Wave
+	["s_ally", "Call companions", "k:71", "", true], # on a pad: hold "next weapon"
 	["s_heal", "Medicine", "k:70", "b:12", true],
 	["s_crouch", "Crouch", "k:4194326", "b:7", true],
 	["s_call", "Koel call", "k:86", "b:11", true],
