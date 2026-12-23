@@ -1108,22 +1108,32 @@ func _tick_grab(dt: float) -> void:
 		if k.t > 0.24 and not k.has("held"):
 			k.held = true
 			if not k.leaves:
-				play_clip("Idle", 0.22) # he rises behind him and hauls him back
+				crouching = false # he rises behind him and hauls him back
+				play_clip("idle", 0.22)
 			d.play_action("Hit_Chest", 0.55, 0.08)
 			level.audio.play_at("hit0", d.position, -16.0, 1.3)
 			if k.leaves:
 				level.rustle(position + Vector3(0, 0.9, 0), 0.9)
-		if k.t >= 0.86:
-			d.facing += 1.7
 		if k.t >= 0.92:
 			k.step = 1
 			look.reach_to(at, 0.0)
 			d.seized = false
-			d.model.rotation.x = 0.0
-			d.model.position.y = 0.0
-			level.silent_kill(self, d)
-			play_clip("Crouch_Idle", 0.35)
-	elif k.t > 1.3:
+			level.silent_kill(self, d, "back")
+			var fall: Tween = d.create_tween().set_parallel()
+			fall.tween_property(d.model, "rotation:x", 0.0, 0.5)
+			fall.tween_property(d.model, "position:y", 0.0, 0.5)
+			crouching = true
+			k.back = position
+	elif k.t < 1.42:
+		# lets him down where he stood, stepping back from under him
+		play_clip("Crouch_Fwd", 0.15, -1.5)
+		var p: Vector3 = (k.back as Vector3) - way * 1.15 * smoothstep(0.92, 1.4, k.t)
+		p = level.world.collide(p, 0.35).p
+		p.y = level.world.floor_at(p + Vector3(0, 0.4, 0), 0.5, false).y
+		mover.pos = p
+		position = p
+		_shown = p
+	else:
 		takedown = {}
 
 

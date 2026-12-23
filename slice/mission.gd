@@ -230,6 +230,12 @@ func _hands(dt: float) -> void:
 		return
 	if not h._silent_prey().is_empty():
 		return # E takes the guard first
+	if _pressed(h):
+		# nobody unties knots with claws at his back
+		lv.tip = "Shake them off before you untie him" if not pick.is_empty() else "Shake them off first"
+		_hold = 0.0
+		lv.hud.hold(0.0)
+		return
 	lv.tip = "Hold E   Untie the scout" if not pick.is_empty() else "Hold E   Cut the drum skin"
 	if Input.is_action_pressed("s_interact") and h.input_enabled and h._stick().length() < 0.3:
 		_hold += dt
@@ -246,6 +252,14 @@ func _hands(dt: float) -> void:
 	else:
 		_hold = 0.0
 		lv.hud.hold(0.0)
+
+
+## Is somebody on his heels, near enough to stop him?
+func _pressed(h: SliceHero) -> bool:
+	for g in lv.demons:
+		if is_instance_valid(g) and not g.dead and not g.unaware() and g.lost < SliceSenses.LOST and g.position.distance_to(h.position) < 12.0:
+			return true
+	return false
 
 
 func _cut_drum() -> void:
@@ -332,9 +346,16 @@ func ring() -> void:
 	for p in d.reinforce:
 		var one := lv._spawn("grunt", Vector3(p[0], 0, p[1]), id)
 		one.known = lv.hero.position
+		_called.append(one)
 
 
 ## He fell: they go back to their places and calm down.
 func reset() -> void:
 	alarm = false
+	seen = false
+	for one in _called: # those the drum brought go back where they came from
+		if is_instance_valid(one) and not one.dead:
+			lv.demons.erase(one)
+			one.queue_free()
+	_called.clear()
 	_hold = 0.0

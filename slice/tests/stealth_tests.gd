@@ -286,6 +286,9 @@ func _the_mission() -> void:
 	lv._respawn()
 	lv._respawn_t = -1.0
 	await _wait(0.2)
+	for d in lv.demons:
+		if is_instance_valid(d) and d.group == m.id and not (d.unaware() or d.state in ["emerge", "dormant"]):
+			print("    still up: ", d.state, " ", d.position, " home ", d.home, " st ", d.st_t, " aware ", d.aware)
 	t._check(lv.demons.all(func(d): return not is_instance_valid(d) or d.group != m.id or d.unaware() or d.state in ["emerge", "dormant"]), "after a fall they stand guard again")
 	_alone()
 	await _put(m.drum.position + Vector3(0, 0, 1.6), true)

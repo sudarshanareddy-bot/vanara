@@ -1658,7 +1658,11 @@ func _on_hero_died(_h) -> void:
 	_respawn_t = 3.5
 
 
+var falls := 0
+
+
 func _respawn() -> void:
+	falls += 1
 	hero.revive(checkpoint)
 	trail.clear()
 	for d in demons:
@@ -1666,6 +1670,8 @@ func _respawn() -> void:
 			d.go_home()
 	for m in missions:
 		m.reset()
+		if m.entered and not m.done and m.area_dist(checkpoint) < 8.0:
+			hero.crouching = true # still on his quiet errand
 	hud.revive()
 	if stage == "boss" and boss and is_instance_valid(boss) and not boss.dead:
 		# Vikata settles again until Angada comes back for him
@@ -1802,9 +1808,9 @@ func finish_blow(h: SliceHero, d: SliceDemon, last: bool) -> void:
 
 
 ## Killed without a cry: nobody else in the camp hears it.
-func silent_kill(h: SliceHero, d: SliceDemon) -> void:
+func silent_kill(h: SliceHero, d: SliceDemon, how := "limp") -> void:
 	d.hp = 0.0
-	d.die(Vector3.ZERO, "limp")
+	d.die(Vector3.ZERO, how)
 	h.bhakti = minf(h.max_bhakti, h.bhakti + 15.0)
 	audio.play_at("hit1", d.global_position, -10.0, 1.5)
 	kick(0.08)
