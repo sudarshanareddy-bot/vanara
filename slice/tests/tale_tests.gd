@@ -154,7 +154,7 @@ func run(test: Node, level: SliceLevel) -> void:
 	m.recall({"entered": true, "done": true, "free": [0, 1, 2]})
 	await t._frames(3)
 	t._check("eight" in SliceStory.found(), "seeing the watchers earns their leaf")
-	await _go(-9.0, 59.4)
+	await _go(-19.5, 54.0)
 	t._check(await _until(func(): return story.fig_of("laghu") != null and "Talk to Chapala" in lv.hud._prompt, 700), "Chapala and Laghu meet him on the trail")
 	await _tap("s_interact")
 	await t._frames(10)

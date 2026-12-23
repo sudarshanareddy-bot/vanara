@@ -1,0 +1,12 @@
+{
+	"about": "The Mango Groves. Dadhimukha is in Valmiki (Sundara Kanda 61 to 63) as keeper of the honey grove; this evening with him is a side story.",
+	"talks": [],
+	"earned": [
+		{
+			"card": "dadhimukha",
+			"when": [
+				"done:keeper"
+			]
+		}
+	]
+}

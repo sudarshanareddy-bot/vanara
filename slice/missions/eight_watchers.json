@@ -5,7 +5,7 @@
 	"gift": "watchers_unseen",
 	"title": "The Eight Watchers",
 	"kicker": "SIDE STORY",
-	"intro": "Ravana has set eight rakshasas in these woods to watch Rama. They have caught three vanara scouts. Crouch, and go in quietly: over the wall, round it, or through the trees.",
+	"intro": "Ravana has set eight rakshasas in these woods to watch Rama. They have caught three of Chapala's scouts. Crouch, and go in quietly: over the wall, round it, or through the trees.",
 	"goal": "Free the scouts",
 	"area": [-31, 76, 18.5],
 	"entry": [-14.5, 63.5],
@@ -41,9 +41,9 @@
 	"stakes": [[-19.2, 82.6], [-27.6, 82.4], [-36.8, 74.0], [-40.6, 87.0]],
 	"drum": [-32.0, 82.2],
 	"captives": [
-		{"at": [-19.4, 71.0], "yaw": 320, "says": "A rakshasa flew south with a woman in his arms. She was calling for Rama."},
-		{"at": [-32.6, 75.6], "yaw": 200, "says": "She let something fall on Rishyamukha, wrapped in golden silk. Five of Sugriva’s people keep it."},
-		{"at": [-41.0, 84.6], "yaw": 150, "says": "The watchers asked what fell from the sky. We told them nothing."}
+		{"at": [-19.4, 71.0], "yaw": 320, "says": "A rakshasa flew south with a woman in his arms. She cried out for Rama and Lakshmana."},
+		{"at": [-32.6, 75.6], "yaw": 200, "says": "She dropped something on Rishyamukha, wrapped in golden silk. Sugriva and his four friends have it."},
+		{"at": [-41.0, 84.6], "yaw": 150, "who": "Laghu", "says": "Prince! Chapala is alive? Then I will run to her through the trees. Go!"}
 	],
 	"reinforce": [
 		[["grunt", -20, 88], ["archer", -42, 66], ["grunt", -26, 90]],
