@@ -15,6 +15,13 @@ func _ready() -> void:
 		main.hud.hide()
 		(main.level.get_node("Sun") as DirectionalLight3D).directional_shadow_max_distance = 9.0
 		get_viewport().scaling_3d_scale = 1.0
+	if "quick" in OS.get_cmdline_user_args(): # the game's own camera, but only the near jungle
+		var main := get_parent()
+		main.level.apply_quality(0)
+		main.level.meadow.visible = false
+		main.level.cam.far = 24.0
+		(main.level.get_node("Sun") as DirectionalLight3D).directional_shadow_max_distance = 16.0
+		get_viewport().scaling_3d_scale = 1.0
 	super()
 
 
@@ -283,7 +290,7 @@ func _boughs() -> void:
 
 ## The takedown as the player meets it: a guard on his beat, the game's own camera.
 func _beat() -> void:
-	var b := _on_bough(lv.over_beat[0])
+	var b := _on_bough(lv.over_beat[1 if "second" in OS.get_cmdline_user_args() else 0])
 	await _wait(0.6)
 	await _press("s_hang", 2)
 	await _wait(0.8)

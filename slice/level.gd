@@ -72,6 +72,9 @@ var _scenes := {}
 var _reinforced := false
 var _respawn_t := -1.0
 var shrine_flame: Node3D
+var _duck := 0.0 ## 1 when the camera has ducked under the crown
+var _duck_pitch := 16.0
+var _room := 1.0 ## how wide the leaves fold open round him
 static var _globals_made := false
 var env: Environment
 var _won_t := -1.0
@@ -82,6 +85,7 @@ func _ready() -> void:
 	if not _globals_made:
 		_globals_made = true
 		RenderingServer.global_shader_parameter_add("hero_chest", RenderingServer.GLOBAL_VAR_TYPE_VEC3, Vector3(0, -1000, 0))
+		RenderingServer.global_shader_parameter_add("hero_room", RenderingServer.GLOBAL_VAR_TYPE_FLOAT, 1.0)
 	audio = SliceAudio.new()
 	add_child(audio)
 	_build_environment()
@@ -554,7 +558,7 @@ const CAMP_TREES := [
 ## Trees with a bough right above a guard's beat, to hang from: kind, the spot
 ## below the bough (x, z), and the camp the trunk should stand away from (x, z).
 const OVER_BEAT := [
-	["k_mango", -6.8, 25.0, 0.0, 29.0], ["k_peepal", -1.8, 37.8, 0.0, 30.0], ["k_mango", 0.6, 66.2, 2.0, 75.0],
+	["k_peepal", -6.8, 25.0, 0.0, 29.0], ["k_peepal", -1.8, 37.8, 0.0, 30.0], ["k_peepal", 0.6, 66.2, 2.0, 75.0],
 ]
 var over_beat: Array = [] ## where those boughs came to be
 
@@ -592,6 +596,9 @@ func _grow_over(kind: String, spot: Vector3, camp: Vector3) -> void:
 					var trunk := spot - Basis(Vector3.UP, yaw) * Vector3(m.x, 0, m.z)
 					var rise := height_at(trunk.x, trunk.z) + m.y - height_at(spot.x, spot.z)
 					if rise < 3.55 or rise > 4.25 or not _room_for_tree(trunk.x, trunk.z, 3.0):
+						continue
+					# the camera ducks in from (-1, 0, -1): keep the trunk out of its way
+					if (trunk - spot).normalized().dot(Vector3(0.7071, 0, 0.7071)) < -0.2:
 						continue
 					var score := trunk.distance_to(camp) + out * 0.5 - absf(rise - 3.8) * 3.0
 					if score > most:
@@ -1307,6 +1314,12 @@ func _tick_camera(dt: float) -> void:
 	# and starts rising before he is behind it
 	want = maxf(want, _clear_pitch(_cam_focus + Vector3(hero.vel.x, 0, hero.vel.z) * 0.5))
 	cam_pitch = lerpf(cam_pitch, want, clampf(dt * ((40.0 if world.in_stone(cam.global_position) else 14.0) if want > cam_pitch else 3.0), 0, 1))
+	# under a bough near the ground the camera ducks beneath the leaves
+	var ducks: bool = hero.mover.state == "hang" and hero.mover.bough.p.y - height_at(focus.x, focus.z) < 6.0
+	_duck = move_toward(_duck, 1.0 if ducks else 0.0, dt / maxf(Engine.time_scale, 0.1) * 1.8)
+	var low := smoothstep(0.0, 1.0, _duck)
+	if ducks:
+		focus.y = height_at(focus.x, focus.z) + 1.0
 	# step back a little when he is off the ground, to show where he can go
 	var high: float = focus.y - height_at(focus.x, focus.z)
 	var off: bool = hero.mover.on_climb() or high > 2.5
@@ -1318,9 +1331,21 @@ func _tick_camera(dt: float) -> void:
 	var follow := Vector3(6, 6.0 + absf(hero.mover.vel.y) * 0.4, 6) * dt
 	_cam_focus = Vector3(lerpf(_cam_focus.x, focus.x, minf(follow.x, 1)), lerpf(_cam_focus.y, focus.y, minf(follow.y, 1)), lerpf(_cam_focus.z, focus.z, minf(follow.z, 1)))
 	_cam_pos = _cam_target(_cam_focus)
+	if low > 0.0:
+		var a := 16.0
+		while a < 45.0 and not _pitch_clear(_cam_focus, a, true):
+			a += 6.0
+		_duck_pitch = lerpf(_duck_pitch, a, clampf(dt * 5.0, 0, 1))
+		var p := deg_to_rad(lerpf(cam_pitch, _duck_pitch, low))
+		var far := lerpf(cam_dist, 6.6, low)
+		_cam_pos = _cam_focus + Vector3(-0.7071 * cos(p), 0, -0.7071 * cos(p)) * far + Vector3(0, far * sin(p), 0)
 	_kick = _kick.lerp(Vector3.ZERO, clampf(dt * 14.0, 0, 1))
 	cam.global_position = _cam_pos + _kick
 	cam.look_at(_cam_focus + _kick + Vector3(0, 1.0, 0))
+	# the leaves open wider where he stands on a bough or hangs from it
+	var aloft: bool = hero.mover.floor_kind in ["limb", "perch"] and hero.mover.grounded()
+	_room = lerpf(_room, 2.0 if ducks else (1.45 if aloft else 1.0), clampf(dt * 5.0, 0, 1))
+	RenderingServer.global_shader_parameter_set("hero_room", _room)
 	RenderingServer.global_shader_parameter_set("hero_chest", focus + Vector3(0, 0.8 if hero.mover.floor_kind == "perch" and hero.mover.grounded() else 1.1, 0))
 
 
