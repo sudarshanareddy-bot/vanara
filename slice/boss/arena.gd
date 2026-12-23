@@ -32,16 +32,40 @@ func build(lv: Node3D, p: Dictionary, at: Vector3, r: float) -> void:
 
 
 # ------------------------------------------------------------------ pillars
+## Drums of hewn stone, set a little askew, wide enough to climb and stand on.
 func _raise_pillar(q: Array) -> void:
-	var boxes: Array = level.world.boxes
-	var had := boxes.size()
-	level.buildings._raise(level, "pillar", Vector2(q[0], q[1]), q[2], q[3])
-	var node: Node3D = level.buildings.get_child(level.buildings.get_child_count() - 1)
-	var mine := boxes.slice(had)
-	var top := -INF
-	for b in mine:
-		top = maxf(top, b.y1)
-	pillars.append({"node": node, "boxes": mine, "at": node.position, "turn": node.rotation, "hurt": 0, "top": top, "down": false})
+	var base: float = level.height_at(q[0], q[1])
+	var node := Node3D.new()
+	node.position = Vector3(q[0], base, q[1])
+	node.rotation.y = q[2]
+	add_child(node)
+	var mine := []
+	# half width, bottom, top, turn
+	for d in [[0.95, -1.0, 0.42, 0.0], [0.62, 0.42, 1.62, 0.05], [0.6, 1.62, 2.75, -0.06], [0.6, 2.75, 3.75, 0.04], [0.68, 3.75, 4.1, 0.0]]:
+		var y0: float = d[1] * q[3]
+		var y1: float = d[2] * q[3]
+		mine.append(level.world.add_box(Vector2(q[0], q[1]), Vector2(d[0], d[0]), q[2] + d[3], base + y0, base + y1))
+		var m := MeshInstance3D.new()
+		m.mesh = level._stone_mesh(Vector3(d[0] * 2.0, y1 - y0, d[0] * 2.0))
+		m.material_override = _stone()
+		m.position.y = (y0 + y1) * 0.5
+		m.rotation.y = d[3]
+		node.add_child(m)
+	pillars.append({"node": node, "boxes": mine, "at": node.position, "turn": node.rotation, "hurt": 0, "top": mine[-1].y1, "down": false})
+
+
+var _stone_mat: ShaderMaterial
+
+
+func _stone() -> ShaderMaterial:
+	if _stone_mat == null:
+		_stone_mat = ShaderMaterial.new()
+		_stone_mat.shader = load("res://slice/ruin.gdshader")
+		_stone_mat.set_shader_parameter("wall", level._tex("rabdentse_ruins_wall/rabdentse_ruins_wall_diff_1k.jpg"))
+		_stone_mat.set_shader_parameter("wall_n", level._tex("rabdentse_ruins_wall/rabdentse_ruins_wall_nor_gl_1k.jpg"))
+		_stone_mat.set_shader_parameter("moss", level._tex("mossy_rock/mossy_rock_diff_1k.jpg"))
+		_stone_mat.set_shader_parameter("patches", _smoke())
+	return _stone_mat
 
 
 ## He ran into something. The second time a pillar falls.
@@ -165,12 +189,12 @@ void fragment() {
 	vec2 uv = UV * vec2(6.0, 1.0);
 	float a = texture(smoke, uv * vec2(1.0, 0.6) + vec2(TIME * 0.05, TIME * 0.16)).r;
 	float b = texture(smoke, uv * vec2(1.7, 0.9) + vec2(-TIME * 0.07, TIME * 0.24)).r;
-	float stroke = texture(smoke, uv * vec2(9.0, 0.35) + vec2(b * 0.12, TIME * 0.1)).r;
+	float stroke = texture(smoke, uv * vec2(4.0, 0.5) + vec2(b * 0.12, TIME * 0.1)).r;
 	float body = smoothstep(0.3, 0.62, a * 0.55 + b * 0.55);
 	float h = clamp(UV.y * 2.0, 0.0, 1.0); // a cylinder's side uses half the UV height
 	float low = smoothstep(0.0, 0.7, h);
 	float hot = smoothstep(0.55, 0.8, b) * smoothstep(0.6, 1.0, h) + smoothstep(0.93, 1.0, h) * 0.8;
-	vec3 grey = mix(vec3(0.018, 0.017, 0.02), vec3(0.2, 0.195, 0.19), smoothstep(0.42, 0.68, stroke) * (1.0 - h * 0.5));
+	vec3 grey = mix(vec3(0.018, 0.017, 0.02), vec3(0.2, 0.195, 0.19), smoothstep(0.35, 0.85, stroke) * 0.7);
 	ALBEDO = mix(grey, vec3(1.5, 0.36, 0.05), clamp(hot, 0.0, 1.0));
 	ALPHA = clamp(mix(body, 1.0, low * 0.45) * low * 1.3, 0.0, 0.95) * fade;
 }
@@ -200,8 +224,8 @@ void fragment() {
 	float soft = smoothstep(0.0, 0.9, deep);
 	// it comes from the wall towards the middle
 	float come = smoothstep(1.0 - shown * 1.25, 1.25 - shown * 1.25, r + (a - 0.5) * 0.3);
-	ALBEDO = mix(vec3(0.035, 0.033, 0.036), vec3(0.24, 0.235, 0.23), smoothstep(0.35, 0.7, b) * 0.8);
-	ALPHA = clamp(0.25 + body, 0.0, 1.0) * soft * come * smoothstep(1.0, 0.94, r) * 0.62;
+	ALBEDO = mix(vec3(0.05, 0.048, 0.052), vec3(0.3, 0.29, 0.285), smoothstep(0.3, 0.72, a * 0.4 + b * 0.6));
+	ALPHA = clamp(0.5 + body * 0.6, 0.0, 1.0) * soft * come * smoothstep(1.0, 0.94, r) * 0.6;
 }
 """
 
@@ -305,7 +329,7 @@ func lean() -> Vector3:
 	if not up() or not is_instance_valid(_intro_for) or _intro_for.dead or not _intro_for.visible:
 		return Vector3.ZERO
 	var to: Vector3 = (_intro_for.position - level.hero.position) * Vector3(1, 0, 1)
-	return (to * 0.32).limit_length(2.6)
+	return (to * 0.42).limit_length(4.2)
 
 
 func intro_on() -> bool:

@@ -27,21 +27,23 @@ void fragment() {
 	float pulse = 0.75 + 0.25 * sin(TIME * 2.1 + UV.y * 40.0);
 	EMISSION = ember * g * ember_power * pulse + c * edge * 0.35;
 	if (smoke > 0.0) {
-		// charcoal on paper, rubbed with a thumb: dark mass, strokes that follow
-		// the light, grey smudges, and an outline that drifts away
-		vec2 sp = FRAGCOORD.xy * 0.004;
-		vec3 up = (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz;
-		float tone = clamp(dot(NORMAL, normalize(up + vec3(-0.5, 0.0, 0.6))) * 0.5 + 0.5, 0.0, 1.0);
-		float s1 = texture(noise_tex, vec2(sp.x + sp.y, (sp.x - sp.y) * 0.12) * 5.0).r;
-		float s2 = texture(noise_tex, UV * 2.0 + vec2(0.0, -TIME * 0.12)).r;
-		float chalk = smoothstep(0.62 - tone * 0.35, 0.8 - tone * 0.35, s1) * tone;
-		float rim2 = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
-		if (smoke * (rim2 * 0.95 + s2 * 0.55) > 0.98) {
+		// a charcoal drawing of himself: his own lights and darks in grey, hatched
+		// where it is dark, chalk where the light strikes, the outline smudged
+		float own = dot(c, vec3(0.35, 0.5, 0.15));
+		vec3 sky = (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz;
+		float lit = clamp(dot(NORMAL, normalize(sky + vec3(-0.45, 0.0, 0.5))) * 0.6 + 0.4, 0.0, 1.0);
+		float tone = clamp(lit * lit * (0.35 + 1.5 * sqrt(own)), 0.0, 1.0);
+		vec2 sp = FRAGCOORD.xy * 0.012;
+		float hatch = texture(noise_tex, vec2((sp.x + sp.y) * 1.7, (sp.x - sp.y) * 0.09)).r;
+		float rubbed = texture(noise_tex, UV * 3.0 + vec2(0.0, -TIME * 0.1)).r;
+		float shade = tone + (hatch - 0.5) * 0.55 * (1.0 - tone);
+		float out_by = 1.0 - clamp(abs(dot(NORMAL, VIEW)), 0.0, 1.0);
+		if (smoke * (out_by * 0.8 + rubbed * 0.45) > 1.0) {
 			discard;
 		}
-		vec3 coal = mix(vec3(0.012), vec3(0.34, 0.335, 0.33), chalk * 0.75) + vec3(0.05) * s2;
-		c = mix(c, vec3(0.01), smoke);
-		EMISSION = mix(EMISSION, coal * 0.8 + ember * g * ember_power * 1.4, smoke);
+		vec3 coal = mix(vec3(0.015, 0.014, 0.016), vec3(0.46, 0.45, 0.44), smoothstep(0.12, 0.85, shade)) + vec3(0.22) * pow(out_by, 3.0);
+		c = mix(c, vec3(0.012), smoke);
+		EMISSION = mix(EMISSION, coal * 0.75 + ember * g * ember_power * 1.4, smoke);
 		ROUGHNESS = mix(ROUGHNESS, 1.0, smoke);
 		SPECULAR *= 1.0 - smoke;
 	}

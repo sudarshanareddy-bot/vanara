@@ -38,11 +38,11 @@ void fragment() {
 	in_by += (grain - 0.5) * 0.22;
 	float inside = smoothstep(0.0, 0.05, in_by);
 	float line = inside * (1.0 - smoothstep(0.1, 0.24, in_by));
-	float full = inside * step(along, fill) * (0.55 + 0.45 * fine);
+	float full = inside * step(along, fill) * (0.3 + 0.7 * smoothstep(0.35, 0.7, fine));
 	float front = inside * smoothstep(0.1, 0.0, abs(along - fill));
-	float smudge = inside * 0.38 * smoothstep(0.2, 0.7, grain);
-	vec3 ember = mix(vec3(0.9, 0.1, 0.02), vec3(2.2, 0.75, 0.15), fill * fill);
-	float hot = clamp(line + full * 0.5 + front * 0.6, 0.0, 1.0);
+	float smudge = inside * (0.3 + 0.35 * smoothstep(0.3, 0.7, grain));
+	vec3 ember = mix(vec3(0.85, 0.07, 0.015), vec3(2.0, 0.42, 0.06), fill * fill);
+	float hot = clamp(line + full * 0.32 + front * 0.45, 0.0, 1.0);
 	ALBEDO = mix(vec3(0.02), ember, hot);
 	ALPHA = clamp(smudge + hot, 0.0, 0.92) * shown;
 }

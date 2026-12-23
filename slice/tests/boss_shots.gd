@@ -10,8 +10,8 @@ func _begin(stage := 0) -> SliceVikata:
 	lv.stage = "roam"
 	lv.camps_broken = ["a1", "a2"]
 	lv.scouts_freed = true
-	h.max_hp = 1000.0
-	h.hp = 1000.0
+	h.max_hp = 100.0
+	h.hp = 100.0
 	h.mover.pos = Vector3(-5, lv.height_at(-5, 100), 100)
 	h.mover._go("ground")
 	await _at(h.mover.pos)
@@ -130,6 +130,7 @@ func _play() -> void:
 			seeds = Array(a.substr(6).split("-")).map(func(q): return int(q))
 	for i in range(seeds[0], seeds[-1] + 1):
 		if i > seeds[0]:
+			await _wait(7.5) # the end of the fight before has run its course
 			_again()
 		lv.arena.reached = from_stage
 		lv.arena.told["intro"] = true
@@ -157,6 +158,9 @@ func _again() -> void:
 	lv.boss_started = false
 	lv.stage = "roam"
 	lv.mode = "play"
+	h.input_enabled = true
+	get_tree().paused = false
+	get_parent().menu.hide()
 	Engine.time_scale = 1.0
 	h.dead = false
 	h.revive(Vector3(-2, 0, 92))

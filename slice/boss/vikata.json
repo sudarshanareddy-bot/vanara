@@ -2,7 +2,7 @@
 	"about": "Vikata, the Smoke Captain. Every number of his fight. A stage starts at a share of his health ('from') and lists the moves he may pick, with how eager he is for each. near and far: how many metres away Angada must be. A move that ends in an opening has 'open': how many seconds he can be struck with full force. 'wind' is the warning before a blow, in seconds. The engine is slice/boss/boss.gd; his smoke is slice/boss/vikata.gd.",
 	"name": "Vikata, the Smoke Captain",
 	"intro": "The Smoke Captain. Ravana's butcher of the southern woods.",
-	"hp": 1700,
+	"hp": 2100,
 	"speed": 3.6,
 	"smoke_share": 0.35,
 	"open_bonus": 1.35,
@@ -32,7 +32,7 @@
 		"hunt": {"kind": "step", "near": 0, "far": 30.0, "gone": 0.6, "times": 3, "every": 9,
 			"blow": {"clip": "Sword_Regular_A", "wind": 0.7, "arc": 150, "range": 4.4, "dmg": 16}, "then": "slam"},
 		"rush": {"kind": "rush", "near": 4.0, "far": 30.0, "wind": 1.2, "width": 2.6, "pace": 17.0, "dmg": 24, "open": 3.6, "tired": 1.4, "every": 7},
-		"flood": {"kind": "flood", "near": 0, "far": 30.0, "wind": 2.4, "last": 7.0, "dmg": 4, "open": 3.8, "every": 26},
+		"flood": {"kind": "flood", "near": 0, "far": 30.0, "wind": 3.0, "last": 7.0, "dmg": 4, "open": 3.8, "every": 26},
 		"coals": {"kind": "coals", "near": 9.0, "far": 30.0, "wind": 0.95, "shots": 3, "dmg": 9, "every": 6}
 	},
 	"arena": {

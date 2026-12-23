@@ -323,6 +323,10 @@ func _process(dt: float) -> void:
 	if say_box:
 		_say_t = maxf(0.0, _say_t - real)
 		say_box.modulate.a = clampf(_say_t * 1.5, 0.0, 1.0)
+	# nothing but the title while a boss makes his entrance
+	var bare: float = 0.0 if level.arena and level.arena.intro_on() else 1.0
+	board.modulate.a = move_toward(board.modulate.a, bare, real * 4.0)
+	front.modulate.a = board.modulate.a
 	draw_layer.queue_redraw()
 	board.queue_redraw()
 	front.queue_redraw()

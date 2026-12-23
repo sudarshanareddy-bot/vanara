@@ -116,6 +116,14 @@ func _on_emerge(_dt: float, to: Vector3, _dist: float) -> void:
 
 func _on_chase(dt: float, to: Vector3, dist: float) -> void:
 	turn_towards(to, dt, 7.0)
+	if summons_done < stage and _next == "" and cd <= 0.6:
+		# first he shows what is new, then he calls for help
+		summons_done = stage
+		if plan.stages[stage].has("calls"):
+			_set_state("call")
+			play_action("Power_Burst", 1.9, 0.15)
+			level.audio.play_at("roar", position, 0.0, 0.9)
+			return
 	if cd <= 0.0:
 		var id := _next if _next != "" else _choose(dist)
 		_next = ""
@@ -128,6 +136,16 @@ func _on_chase(dt: float, to: Vector3, dist: float) -> void:
 		play_clip("walk", 0.2, 1.25 * quick)
 	else:
 		play_clip("idle", 0.25)
+
+
+func _on_call(_dt: float, _to: Vector3, _dist: float) -> void:
+	if st_t > 1.0 and move_name != "called":
+		move_name = "called"
+		level.boss_summon(self)
+	if st_t > 1.8:
+		stop_action()
+		cd = 1.2
+		_set_state("chase")
 
 
 func _choose(dist: float) -> String:
@@ -517,10 +535,6 @@ func _turn_stage() -> void:
 
 
 func _on_turn(_dt: float, _to: Vector3, _dist: float) -> void:
-	if st_t > 0.8 and summons_done < stage:
-		summons_done = stage
-		if plan.stages[stage].has("calls"):
-			level.boss_summon(self)
 	if st_t > 1.7:
 		stop_action()
 		cd = 0.0
