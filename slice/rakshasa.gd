@@ -6,16 +6,38 @@ extends RefCounted
 
 const DIR := "res://slice/assets/rakshasa/"
 
-## body: which file. size: its scale. right, left: weapons. tints: skins to pick from.
+## body: which file, right and left: weapons, tall: metres (he is grabbed and hit by it),
+## tints: skins to pick from, idle and run: his clips, melee: takes his turn with the others,
+## heavy: light blows do not stop him and he cannot be carried off,
+## blows: clips he strikes with, windup: seconds of warning before one lands.
 const KINDS := {
-	"grunt": {"body": "warrior", "size": 1.0, "right": "khadga", "left": "",
-		"tints": [Color(1, 1, 1), Color(0.78, 0.86, 1.0), Color(1.12, 1.0, 0.8)]},
-	"scout": {"body": "scout", "size": 1.0, "right": "spear", "left": "", "tints": [Color(1, 1, 1)]},
-	"bruiser": {"body": "brute", "size": 1.0, "right": "club", "left": "", "tints": [Color(1, 1, 1)]},
-	"archer": {"body": "archer", "size": 1.0, "right": "", "left": "bow", "tints": [Color(1, 1, 1)]},
-	"spy": {"body": "sorcerer", "size": 1.0, "right": "staff", "left": "", "tints": [Color(1, 1, 1)]},
-	"brute": {"body": "vikata", "size": 1.0, "right": "parashu", "left": "", "tints": [Color(1, 1, 1)]},
+	"grunt": {"body": "warrior", "right": "khadga", "left": "", "tall": 1.9, "melee": true,
+		"tints": [Color(1, 1, 1), Color(0.62, 0.7, 0.8), Color(1.15, 1.05, 0.72)],
+		"idle": "Sword_Idle", "run": "Jog_Fwd", "hp": 58.0, "speed": 4.1, "dmg": 9.0, "reach": 1.9, "radius": 0.5,
+		"blows": ["Zombie_Scratch", "Sword_Regular_A", "Sword_Regular_B"], "windup": 0.62},
+	"scout": {"body": "scout", "right": "spear", "left": "", "tall": 1.72, "melee": true,
+		"tints": [Color(1, 1, 1), Color(1.0, 0.86, 0.72)],
+		"idle": "Polearm_Idle", "run": "Polearm_Run", "hp": 40.0, "speed": 5.3, "dmg": 7.0, "reach": 2.5, "radius": 0.42,
+		"blows": ["Spear_Thrust"], "windup": 0.5},
+	"bruiser": {"body": "brute", "right": "club", "left": "", "tall": 2.65, "melee": true, "heavy": true,
+		"tints": [Color(1, 1, 1)],
+		"idle": "Idle", "run": "Walk", "hp": 190.0, "speed": 2.7, "dmg": 18.0, "reach": 2.9, "radius": 0.85,
+		"blows": ["Two_Hand_Swing"], "windup": 0.95},
+	"archer": {"body": "archer", "right": "", "left": "bow", "tall": 2.0,
+		"tints": [Color(1, 1, 1)],
+		"idle": "Idle", "run": "Jog_Fwd", "hp": 42.0, "speed": 4.0, "dmg": 11.0, "reach": 15.0, "radius": 0.45,
+		"blows": ["Bow_Draw"], "windup": 1.05},
+	"spy": {"body": "sorcerer", "right": "staff", "left": "", "tall": 1.95,
+		"tints": [Color(1, 1, 1)],
+		"idle": "Spell_Simple_Idle", "run": "Walk", "hp": 30.0, "speed": 4.6, "dmg": 8.0, "reach": 11.0, "radius": 0.45,
+		"blows": ["Spell_Simple_Shoot"], "windup": 0.6},
+	"brute": {"body": "vikata", "right": "parashu", "left": "", "tall": 3.7, "heavy": true,
+		"tints": [Color(1, 1, 1)],
+		"idle": "Idle", "run": "Walk", "hp": 700.0, "speed": 3.2, "dmg": 22.0, "reach": 3.5, "radius": 1.1,
+		"blows": ["Sword_Attack"], "windup": 0.7},
 }
+## What stands in for the new kinds when the former enemies are asked for.
+const BEFORE := {"scout": "grunt", "bruiser": "grunt", "archer": "spy"}
 
 static var old := false ## the former enemies, for comparison
 static var _libs := {}
@@ -95,8 +117,15 @@ static func clips(skel: Skeleton3D, body: String) -> AnimationLibrary:
 				for i in a.track_get_key_count(t):
 					a.track_set_key_value(t, i, to + (a.track_get_key_value(t, i) - from) * k)
 		lib.add_animation(n, a)
+	if body == "archer":
+		_bow_clips(lib, skel)
 	_libs[body] = lib
 	return lib
+
+
+## Weapons are made for a man of 1.9 m. Big ones hold bigger ones, but not in full measure.
+static func grip(look: Dictionary) -> float:
+	return lerpf(1.0, look.tall / 1.9, 0.75 if look.tall > 1.95 else 0.0)
 
 
 static func weapon(what: String) -> MeshInstance3D:
@@ -127,9 +156,76 @@ static func give(skel: Skeleton3D, what: String, side: String, size := 1.0) -> M
 	# in the T-pose the palms look down and the thumbs point forward (+Z)
 	var palm := Vector3.DOWN
 	var at := knuckle + along * 0.012 * size + palm * 0.034 * size
-	# shaft along the thumb side, the edge of a blade away from the palm
+	# shaft along the thumb side; the edge of a blade, or the belly of a bow, away from him
 	var up := Vector3.BACK
-	var edge := along
-	var b := Basis(edge, up, edge.cross(up))
+	var b := Basis(along, up, along.cross(up))
+	if what in ["bow", "shield"]:
+		b = Basis(up.cross(along), up, along)
 	o.transform = hand.affine_inverse() * Transform3D(b.scaled(Vector3.ONE * size), at)
 	return o
+
+
+## Raising, drawing and loosing the bow: no free clip shows it, so it is made
+## here by pointing his arms. He faces +Z, his left side is +X.
+static func _bow_clips(lib: AnimationLibrary, skel: Skeleton3D) -> void:
+	var stance: Animation = lib.get_animation("Sword_Idle")
+	# time, how far the bow is raised, how far the string is drawn
+	for c in [["Bow_Draw", [[0.0, 0.0, 0.0], [0.35, 1.0, 0.0], [0.95, 1.0, 1.0], [1.05, 1.0, 1.0], [1.12, 1.0, 1.25], [1.5, 1.0, 0.9], [1.9, 0.0, 0.0]]]]:
+		var a := Animation.new()
+		var keys: Array = c[1]
+		a.length = keys[-1][0]
+		var tracks := {}
+		for k in keys:
+			var pose := _bow_pose(skel, stance, k[1], k[2])
+			for bone in pose:
+				if not tracks.has(bone):
+					var t := a.add_track(Animation.TYPE_ROTATION_3D)
+					a.track_set_path(t, _path(stance, bone))
+					tracks[bone] = t
+				a.rotation_track_insert_key(tracks[bone], k[0], pose[bone])
+		var hips := stance.find_track(_path(stance, "DEF-hips"), Animation.TYPE_POSITION_3D)
+		if hips >= 0:
+			var t := a.add_track(Animation.TYPE_POSITION_3D)
+			a.track_set_path(t, _path(stance, "DEF-hips"))
+			a.position_track_insert_key(t, 0.0, stance.position_track_interpolate(hips, 0.0))
+		lib.add_animation(c[0], a)
+	AnimLib.hit_times["Bow_Draw"] = 1.05
+
+
+static func _path(like: Animation, bone: String) -> NodePath:
+	return NodePath(str(like.track_get_path(0)).get_slice(":", 0) + ":" + bone)
+
+
+static func _bow_pose(skel: Skeleton3D, stance: Animation, raised: float, drawn: float) -> Dictionary:
+	var twist := {"DEF-spine.001": -14.0, "DEF-spine.002": -34.0, "DEF-spine.003": -56.0, "DEF-neck": -28.0, "DEF-head": -4.0}
+	var d := clampf(drawn, 0.0, 1.0)
+	var aim := {
+		"DEF-shoulder.L": Vector3(0.35, 0.0, 1.0), "DEF-upper_arm.L": Vector3(0.05, 0.0, 1.0), "DEF-forearm.L": Vector3(-0.03, 0.02, 1.0), "DEF-hand.L": Vector3(-0.03, 0.02, 1.0),
+		"DEF-upper_arm.R": Vector3(0.25, -0.12, 0.95).lerp(Vector3(-0.62, 0.12, -0.72), drawn),
+		"DEF-forearm.R": Vector3(0.45, 0.1, 0.9).lerp(Vector3(0.62, 0.05, 0.78), d), "DEF-hand.R": Vector3(0.35, 0.05, 0.95).lerp(Vector3(0.3, 0.0, 0.95), d)}
+	var out := {}
+	var glob := {}
+	for i in skel.get_bone_count():
+		var n := skel.get_bone_name(i)
+		var par := skel.get_bone_parent(i)
+		var up: Quaternion = glob.get(par, Quaternion.IDENTITY)
+		var track := stance.find_track(_path(stance, n), Animation.TYPE_ROTATION_3D)
+		var own: Quaternion = stance.rotation_track_interpolate(track, 0.0) if track >= 0 else skel.get_bone_rest(i).basis.get_rotation_quaternion()
+		var g := up * own
+		var rest := skel.get_bone_global_rest(i)
+		var rq := rest.basis.get_rotation_quaternion()
+		if twist.has(n):
+			g = g.slerp(Quaternion(Vector3.UP, deg_to_rad(twist[n])) * rq, raised)
+		elif aim.has(n):
+			var side := 1.0 if n.ends_with(".L") else -1.0
+			var to: Vector3 = aim[n].normalized()
+			var q := Quaternion(Vector3(side, 0, 0), to)
+			if side > 0.0 and not "shoulder" in n:
+				# the thumb up, so that the bow stands straight
+				var thumb := q * Vector3.BACK
+				q = Quaternion(to, thumb.signed_angle_to((Vector3.UP - to * to.y).normalized(), to)) * q
+			g = g.slerp(q * rq, raised)
+		glob[i] = g
+		if track >= 0 or twist.has(n) or aim.has(n):
+			out[n] = (up.inverse() * g).normalized()
+	return out

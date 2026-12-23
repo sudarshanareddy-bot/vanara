@@ -538,13 +538,13 @@ func _draw_world_ui() -> void:
 			continue
 		if d.hp >= d.max_hp and now - d.last_hit > 3.0:
 			continue
-		var p: Vector3 = d.global_position + Vector3(0, 2.3, 0)
+		var p: Vector3 = d.global_position + Vector3(0, d.tall() + 0.45, 0)
 		if level.cam.is_position_behind(p):
 			continue
 		var s := level.cam.unproject_position(p)
 		var w := 70.0
 		draw_layer.draw_rect(Rect2(s.x - w / 2 - 2, s.y - 2, w + 4, 9), Color(0, 0, 0, 0.85))
-		draw_layer.draw_rect(Rect2(s.x - w / 2, s.y, w * clampf(d.hp / d.max_hp, 0, 1), 5), Color(0.7, 0.05, 0.03) if d.kind == "grunt" else Color(0.55, 0.2, 0.8))
+		draw_layer.draw_rect(Rect2(s.x - w / 2, s.y, w * clampf(d.hp / d.max_hp, 0, 1), 5), Color(0.7, 0.05, 0.03) if d.kind != "spy" else Color(0.55, 0.2, 0.8))
 	if boss_fill >= 0.0:
 		var vw := draw_layer.size.x
 		var bw := 760.0

@@ -6,6 +6,9 @@ extends RefCounted
 ## way he faces. quick: how fast he makes up his mind (1 = normal).
 const KINDS := {
 	"grunt": {"far": 13.0, "low": 6.0, "arc": 100.0, "feel": 2.4, "quick": 1.0},
+	"scout": {"far": 16.0, "low": 7.5, "arc": 130.0, "feel": 2.8, "quick": 1.3},
+	"bruiser": {"far": 10.0, "low": 4.5, "arc": 80.0, "feel": 2.2, "quick": 0.7},
+	"archer": {"far": 18.0, "low": 8.0, "arc": 80.0, "feel": 2.2, "quick": 1.1},
 	"spy": {"far": 16.0, "low": 8.0, "arc": 70.0, "feel": 2.8, "quick": 1.3},
 	"brute": {"far": 40.0, "low": 40.0, "arc": 360.0, "feel": 40.0, "quick": 9.0},
 }

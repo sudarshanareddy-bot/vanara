@@ -31,10 +31,13 @@ const RING_R := 14.6
 
 ## Rakshasa camps: where each one stands guard. Attack them from any side,
 ## drop in from the trees, or leave them alone.
+## grunts: where the fighters stand; kinds: which of them are not plain warriors.
 const CAMPS := {
 	"a1": {"at": Vector3(0, 0, 28), "grunts": [Vector3(-4, 0, 30), Vector3(3, 0, 32), Vector3(-1, 0, 35), Vector3(6, 0, 26), Vector3(-7, 0, 25)], "spies": [],
+		"kinds": {1: "scout", 3: "scout"},
 		"beats": {2: [Vector3(-5, 0, 39.0), Vector3(1.5, 0, 36.5)], 4: [Vector3(-9.0, 0, 26.5), Vector3(-4.6, 0, 23.5)]}},
 	"a2": {"at": Vector3(2, 0, 74), "grunts": [Vector3(-4, 0, 74), Vector3(7, 0, 76), Vector3(2, 0, 80), Vector3(0, 0, 69)], "spies": [Vector3(-5, 0, 80), Vector3(9, 0, 71)],
+		"kinds": {1: "archer", 2: "bruiser"},
 		"beats": {3: [Vector3(-2.6, 0, 67.0), Vector3(3.8, 0, 65.4)]}},
 }
 
@@ -1292,7 +1295,7 @@ func start_play() -> void:
 	stage = "roam"
 	for g in CAMPS:
 		for p in CAMPS[g].grunts:
-			var d := _spawn("grunt", p, g, false)
+			var d := _spawn(CAMPS[g].get("kinds", {}).get(CAMPS[g].grunts.find(p), "grunt"), p, g, false)
 			d.stand_guard()
 			d.beat = CAMPS[g].get("beats", {}).get(CAMPS[g].grunts.find(p), [])
 		for p in CAMPS[g].spies:
@@ -1673,7 +1676,7 @@ func hero_strike(h: SliceHero, c: Dictionary) -> void:
 		var rise := absf(to.y)
 		to.y = 0
 		var dist: float = to.length() - d.radius
-		if rise > (2.0 if d.state != "launched" else 3.4) + (1.5 if d.kind == "brute" else 0.0):
+		if rise > (2.0 if d.state != "launched" else 3.4) + (1.5 if d.kind == "brute" else 0.6 if d.heavy() else 0.0):
 			continue
 		match c.shape:
 			"line":
@@ -1742,7 +1745,7 @@ func spark(at: Vector3, size := 1.0) -> void:
 func attackers() -> int:
 	var n := 0
 	for d in demons:
-		if is_instance_valid(d) and not d.dead and d.kind == "grunt" and d.state in ["windup", "strike"]:
+		if is_instance_valid(d) and not d.dead and d.melee() and d.state in ["windup", "strike"]:
 			n += 1
 	return n
 
@@ -1813,7 +1816,7 @@ func _callable(p: Vector3) -> SliceDemon:
 	var best: SliceDemon = null
 	var least: float = SliceSenses.CALL[0]
 	for d in demons:
-		if is_instance_valid(d) and not d.dead and d.kind != "brute" and d.state in ["guard", "return"] and d.position.distance_to(p) < least:
+		if is_instance_valid(d) and not d.dead and not d.heavy() and d.state in ["guard", "return"] and d.position.distance_to(p) < least:
 			least = d.position.distance_to(p)
 			best = d
 	return best
@@ -2226,7 +2229,7 @@ func bhakti_wave(pos: Vector3) -> void:
 func on_demon_died(d: SliceDemon, push: Vector3) -> void:
 	hero.kills += 1
 	hero.bhakti = minf(hero.max_bhakti, hero.bhakti + 8.0)
-	var big := 2.4 if d.kind == "brute" else 1.0
+	var big := 2.4 if d.kind == "brute" else 1.5 if d.heavy() else 1.0
 	if not d.quiet:
 		SliceFx.burst(self, d.global_position + Vector3(0, 1.0 * big, 0), "ichor", (push.normalized() + Vector3.UP).normalized(), 1.4 * big)
 	audio.play_at("death", d.global_position, -14.0 if d.quiet else 0.0, 0.7 if d.kind == "brute" else randf_range(0.9, 1.2))
@@ -2236,7 +2239,7 @@ func on_demon_died(d: SliceDemon, push: Vector3) -> void:
 
 ## The body burns away to ash where it fell.
 func turn_to_ash(d: SliceDemon) -> void:
-	var big := 2.2 if d.kind == "brute" else 0.8
+	var big := 2.2 if d.kind == "brute" else 1.3 if d.heavy() else 0.8
 	var at := d.global_position + Vector3(0, 0.3 * big, 0)
 	SliceFx.burst(self, at, "ash", Vector3.UP, big)
 	SliceFx.burst(self, at, "embers", Vector3.UP, big * 0.6)
@@ -2333,6 +2336,41 @@ func throw_stone(from: Vector3, to: Vector3, dmg: float) -> void:
 	var t := from.distance_to(to) / SPEED
 	var dir := (to - from).normalized()
 	dir.y += DROP * t * 0.5
+	bolts.append({"node": b, "dir": dir, "life": 3.0, "dmg": dmg, "speed": SPEED, "drop": DROP, "fx": "dust"})
+
+
+## An archer's arrow: fast and nearly straight.
+func loose_arrow(from: Vector3, to: Vector3, dmg: float) -> void:
+	var b := Node3D.new()
+	var m := SliceRakshasa.weapon("arrow")
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	m.rotation.x = PI / 2 # its point along +Z
+	b.add_child(m)
+	# a pale streak behind it, so that the eye can follow
+	var t := MeshInstance3D.new()
+	var c := CylinderMesh.new()
+	c.top_radius = 0.022
+	c.bottom_radius = 0.0
+	c.height = 1.5
+	c.radial_segments = 5
+	t.mesh = c
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	mat.albedo_color = Color(1.0, 0.7, 0.35, 0.45)
+	t.material_override = mat
+	t.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	t.rotation.x = PI / 2
+	t.position.z = -0.75
+	b.add_child(t)
+	add_child(b)
+	b.global_position = from
+	const SPEED := 24.0
+	const DROP := 0.12
+	var dir := (to - from).normalized()
+	dir.y += DROP * from.distance_to(to) / SPEED * 0.5
+	b.look_at(from + dir, Vector3.UP, true)
 	bolts.append({"node": b, "dir": dir, "life": 3.0, "dmg": dmg, "speed": SPEED, "drop": DROP, "fx": "dust"})
 
 
