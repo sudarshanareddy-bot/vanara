@@ -1387,7 +1387,7 @@ func take_hit(amount: float, from: Vector3, power := 1.0, effect := "", wear := 
 			cd = 1.5
 			level.audio.play_at("roar", global_position, -4.0, 1.2)
 			level.hud.toast("Vikata loses his footing! Strike now")
-	if hp <= 0.0:
+	if hp <= 0.0 and not level.devotion.begs(self):
 		die(push)
 
 

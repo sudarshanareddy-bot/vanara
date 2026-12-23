@@ -137,7 +137,7 @@ static func things(d: Dictionary) -> Array:
 	_rows(out, d, "palms", "Young palm", "plant", 0)
 	_rows(out, d, "great", "Great palm", "plant", 0)
 	for k in d.stones.size():
-		_make(out, "stones/%d" % k, "Name stone", "story", d.stones[k].at, 0, d.stones, d.stones[k]).turn = [d.stones[k], "turn"]
+		_make(out, "stones/%d" % k, "Name stone", "story", d.stones[k].at, 0, d.stones, d.stones[k]).tip = "Angada kneels and chants here. Its face looks to the camera"
 	_rows(out, d, "hides", "Hiding ferns", "plant", 0, func(h): return [num("How wide", h, 2, 1.0, 3.0, 0.1)], 2)
 	_rows(out, d, "burning", "Burning tree", "burnt", 0)
 	for k in d.rocks.size():
@@ -189,7 +189,6 @@ static func _guards(out: Array, list: Array, key: String, owner: String) -> void
 		for f in FOES:
 			if SlicePlan.rakshasa(f[0]) == SlicePlan.rakshasa(g.kind):
 				says = f[1]
-				g.kind = f[0]
 		var t := _make(out, "%s/%d" % [key, k], says, "foe", beat[0] if beat else g.at, 0, list, g, [pick("Kind", g, "kind", FOES), more("Add a point to his round", "beat")])
 		t.owner = owner
 		t.builds = false
@@ -263,10 +262,6 @@ static func _step(out: Array, d: Dictionary, k: int) -> void:
 			before.append([o.id, step_name(o)])
 	var props := [text("Title", s, "title"), text("Told when he arrives", s, "intro", true), text("What the player reads", s, "goal"),
 		tick("Must be done to finish the level", s, "main"), pick("Comes after", s, "after", before)]
-	if not s.done.has("lore"):
-		s.done.lore = ""
-	if not s.done.has("title"):
-		s.done.title = ""
 	var end := [text("Title when it is done", s.done, "title"), text("Told when it is done", s.done, "lore", true)]
 	var key := "tasks/%d" % k
 	match s.type:
@@ -296,8 +291,6 @@ static func _step(out: Array, d: Dictionary, k: int) -> void:
 		return q
 	for i in s.get("marks", []).size():
 		var m: Array = s.marks[i]
-		if m.size() < 3:
-			m.append(0.0)
 		part.call("marks/%d" % i, "%s %d" % ["Garland" if s.what == "garland" else "Basket", i + 1], m, 0, s.marks, "story", [num("How high up", m, 2, 0.0, 14.0, 0.5, " m")]).builds = true
 	for i in s.get("path", []).size():
 		part.call("path/%d" % i, "Point %d of the way" % (i + 1), s.path[i], 0, s.path)
@@ -326,7 +319,7 @@ static func _step(out: Array, d: Dictionary, k: int) -> void:
 
 # ------------------------------------------------------------------ new things
 static func _free_id(d: Dictionary, stem: String) -> String:
-	var have := (d.camps + d.lamps + d.stones + d.tasks).map(func(x): return x.id)
+	var have: Array = (d.camps + d.lamps + d.stones + d.tasks).map(func(x): return x.id)
 	var n := 1
 	while "%s%d" % [stem, n] in have:
 		n += 1
@@ -342,9 +335,6 @@ static func add(d: Dictionary, tool: String, at: Vector2, near := "") -> String:
 	var kind := tool.get_slice(":", 1) if ":" in tool else ""
 	var here := _p(at)
 	match tool.get_slice(":", 0):
-		"path":
-			d.trail.append(here + here + [3.8]) # the editor draws its other end out
-			return "trail/%d/1" % (d.trail.size() - 1)
 		"clearing":
 			d.trail.append(here + here + [8.0])
 			return "trail/%d" % (d.trail.size() - 1)
@@ -369,7 +359,7 @@ static func add(d: Dictionary, tool: String, at: Vector2, near := "") -> String:
 			return "start"
 		"lamp":
 			return _put(d, "lamps", {"id": _free_id(d, "lamp"), "name": "A lamp shrine", "at": here, "wake": _p(at, -1.8, -0.4), "great": false})
-		"stone": return _put(d, "stones", {"id": _free_id(d, "stone"), "at": here, "turn": 0.0})
+		"stone": return _put(d, "stones", {"id": _free_id(d, "stone"), "at": here})
 		"boss":
 			d.boss = SlicePlan.filled({"at": here, "goal": "Bring down Vikata", "calls": "Vikata calls his warband", "calls_none": "Vikata calls, and nobody comes"}, SlicePlan.BOSS)
 			return "boss"
@@ -430,6 +420,8 @@ static func _new_step(d: Dictionary, kind: String, at: Vector2) -> String:
 		"sneak":
 			s.merge({"title": "Quietly now", "goal": "Free the captives", "entry": _p(at, 0, -12), "area": _p(at) + [11.0], "clear": [_p(at) + [6.0]], "captives": [{"at": _p(at, 0, 2), "yaw": 180, "name": "Vanara", "says": "You came! I knew somebody would."}],
 				"guards": [{"kind": "warrior", "beat": [_p(at, -5, -3), _p(at, 5, -3)]}, {"kind": "scout", "beat": [_p(at, 6, 4), _p(at, -5, 6)]}], "hides": [_p(at, -7, -5) + [1.7], _p(at, 7, -5) + [1.7], _p(at, -7, 5) + [1.7], _p(at, 4, 8) + [1.7]]}, true)
+	for m in s.get("marks", []):
+		m.append(0.0) # on the ground
 	var made := SliceTask.open(s)
 	d.tasks.append(made.d)
 	made.free()
@@ -456,6 +448,8 @@ static func add_to(d: Dictionary, t: Thing, what: String) -> String:
 			var last: Vector2 = Vector2(list.back()[0], list.back()[1]) if list else at
 			var before: Vector2 = Vector2(list[-2][0], list[-2][1]) if list.size() > 1 else last - Vector2(0, 6)
 			list.append(_p(last + ((last - before).normalized() * 6.0 if last != before else Vector2(0, 6))))
+			if what == "mark":
+				list.back().append(0.0)
 			return "%s/%s/%d" % [t.key, "marks" if what == "mark" else "path", list.size() - 1]
 		"ambush":
 			var last: Array = s.path.back() if s.path else s.at

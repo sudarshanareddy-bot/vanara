@@ -227,6 +227,16 @@ func _mercy() -> void:
 	_reset(0)
 	lv.camps_broken.clear()
 	_put(lv.ground([0, 24]))
+	dv._gave.clear()
+	var c := _enemy("grunt", Vector3(0, 0, 26.5), "a1")
+	c.take_hit(c.max_hp * 0.3, h.position)
+	c.take_hit(c.max_hp * 3.0, h.position)
+	t._check(not c.dead and c.state == "yields", "the blow that would have killed the last one brings him to his knees")
+	dv.clear()
+	c.queue_free()
+	_reset(0)
+	lv.camps_broken.clear()
+	_put(lv.ground([0, 24]))
 	var a := _beaten("grunt", Vector3(0, 0, 26.5), "a1")
 	var others := []
 	for i in 3:

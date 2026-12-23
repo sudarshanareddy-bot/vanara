@@ -302,17 +302,30 @@ func _tick_trees(dt: float) -> void:
 ## no enemy: nothing that looks for enemies finds him.
 func _watch_them() -> void:
 	for e in lv.demons.duplicate():
-		if not is_instance_valid(e) or e.dead or not lv.plan.camps.has(e.group) or not e.state in ["chase", "recover"]:
-			continue
-		if e.hp > e.max_hp * WEAK or e.heavy() or e.kind in ["spy", "brute"] or e.look.is_empty() or e.seized:
-			continue
-		var camp: Dictionary = lv.plan.camps[e.group]
-		if camp.has("more") and not e.group in lv._reinforced:
-			continue
-		if lv._group_left(e.group) > int(camp.yields) or _gave.get(e.group, 0) >= int(camp.yields):
-			continue
-		_gave[e.group] = _gave.get(e.group, 0) + 1
-		gives_up(e)
+		if is_instance_valid(e) and e.state in ["chase", "recover"] and e.hp <= e.max_hp * WEAK and _may_yield(e):
+			_gave[e.group] = _gave.get(e.group, 0) + 1
+			gives_up(e)
+
+
+## The blow that would have killed one of the last of a camp brings him to his
+## knees instead. A silent takedown, or a man flung off his feet, is past that.
+func begs(e: SliceDemon) -> bool:
+	if e.hits_taken < 2 or lv.stage != "roam" or e.state in ["pinned", "launched", "down"] or not e in lv.demons or not _may_yield(e):
+		return false
+	_gave[e.group] = _gave.get(e.group, 0) + 1
+	e.hp = 1.0
+	gives_up(e)
+	return true
+
+
+## Is he one of the last of a camp who has nobody left to call?
+func _may_yield(e: SliceDemon) -> bool:
+	if e.dead or not lv.plan.camps.has(e.group) or e.heavy() or e.kind in ["spy", "brute"] or e.look.is_empty() or e.seized:
+		return false
+	var camp: Dictionary = lv.plan.camps[e.group]
+	if camp.has("more") and not e.group in lv._reinforced:
+		return false
+	return lv._group_left(e.group) <= int(camp.yields) and _gave.get(e.group, 0) < int(camp.yields)
 
 
 func gives_up(e: SliceDemon) -> void:
@@ -549,7 +562,8 @@ func clear() -> void:
 			s.e.queue_free()
 	spared.clear()
 	for f in _flying:
-		f.node.queue_free()
+		if is_instance_valid(f.node):
+			f.node.queue_free()
 	_flying.clear()
 	_gave.clear()
 	shield.lower()
