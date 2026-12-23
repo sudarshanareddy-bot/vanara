@@ -160,7 +160,13 @@ void fragment() {
 	ALBEDO = base.rgb * sk * (0.7 + 0.6 * n);
 	ROUGHNESS = 0.55 - metal * 0.25;
 	METALLIC = metal;
-	EMISSION = glow.rgb * c * energy * pulse + glow.rgb * burn * 3.0 * (1.0 - n);
+	EMISSION = glow.rgb * c * energy * pulse;
+	if (burn > 0.0) { // he chars and is eaten away, with a thin glowing edge
+		float left = n - mix(0.22, 0.78, burn);
+		if (left < 0.0) discard;
+		ALBEDO *= mix(1.0, 0.12, smoothstep(0.0, 0.25, burn));
+		EMISSION = EMISSION * (1.0 - burn) + vec3(1.0, 0.3, 0.05) * smoothstep(0.035, 0.0, left) * 5.0;
+	}
 	RIM = 0.3;
 	RIM_TINT = 0.2;
 }

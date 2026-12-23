@@ -22,6 +22,10 @@ func _ready() -> void:
 		main.level.cam.far = 24.0
 		(main.level.get_node("Sun") as DirectionalLight3D).directional_shadow_max_distance = 16.0
 		get_viewport().scaling_3d_scale = 1.0
+	if "clip" in OS.get_cmdline_user_args(): # to show to people
+		var main := get_parent()
+		main.level.apply_quality(1)
+		main.level.cam.far = 70.0
 	super()
 
 
@@ -88,6 +92,16 @@ func _gada() -> void:
 		await _press("s_attack", 2)
 		await _wait(0.24)
 	await _wait(0.6)
+
+
+func _ash() -> void: # how the dead go
+	await _spot()
+	var d := _foe(Vector3(2.0, 0, 5.0), 10.0)
+	await _press("s_attack", 2)
+	await _wait(0.5)
+	if is_instance_valid(d) and d.state != "dead":
+		d.die(Vector3(0.7, 0, 0.7))
+	await _wait(2.4)
 
 
 func _heavy() -> void:

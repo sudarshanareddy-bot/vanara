@@ -8,7 +8,7 @@ uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap_anisotropic, re
 uniform sampler2D orm_tex : hint_default_white, filter_linear_mipmap, repeat_enable;
 uniform vec4 tint : source_color = vec4(1.0);
 uniform float cut = 0.0; // alpha cut-off; 0 for solid wood
-uniform float folds = 0.0; // leaves and twigs: CUSTOM0 = middle of the leaf, a random number
+uniform float folds = 0.0; // leaves and twigs: CUSTOM0 = middle of the leaf, a random number; 2: branches
 global uniform vec3 hero_chest;
 global uniform float hero_room; // how wide they fold open
 varying vec3 wp;
@@ -26,6 +26,7 @@ void vertex() {
 		float over = smoothstep(0.9, 2.2, len - along) * (1.0 - smoothstep(1.5, 2.7, off));
 		// right over his body even the near ones, or he is lost in the crown
 		over = max(over, smoothstep(0.35, 1.0, len - along) * (1.0 - smoothstep(1.15, 1.9, off)));
+		if (folds > 1.5) over = smoothstep(0.0, 0.25, over); // a length of branch is there or gone, never crumpled
 		VERTEX = mix(VERTEX, CUSTOM0.xyz, over);
 	}
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
