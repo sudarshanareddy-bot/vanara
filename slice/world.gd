@@ -606,3 +606,116 @@ func solid(p: Vector3) -> bool:
 		if p.distance_to(l.at(t)) < l.r(t):
 			return true
 	return false
+
+
+# ------------------------------------------------------------------ sight and hiding
+## Half-metre squares: how high something stands there that nobody sees through
+## (land, walls, thick trunks, rocks), and whether leaves there hide a crouching man.
+const SQ := 2 ## squares along one metre
+var _tops := PackedFloat32Array()
+var _leaves := PackedByteArray()
+var covers: Array[Vector3] = [] ## x, z, radius of every hiding place
+
+
+func _sq(x: float, z: float) -> int:
+	var i := int((x - X0) * SQ)
+	var j := int((z - Z0) * SQ)
+	if i < 0 or j < 0 or i >= W * SQ or j >= H * SQ:
+		return -1
+	return j * W * SQ + i
+
+
+## Leaves thick and tall enough to crouch in.
+func add_cover(x: float, z: float, r: float) -> void:
+	if _leaves.is_empty():
+		_leaves.resize(W * SQ * H * SQ)
+	covers.append(Vector3(x, z, r))
+	_squares(x, z, r, func(k): _leaves[k] = 1)
+
+
+func cover_at(x: float, z: float) -> bool:
+	var k := _sq(x, z)
+	return k >= 0 and not _leaves.is_empty() and _leaves[k] > 0
+
+
+func _squares(x: float, z: float, r: float, what: Callable) -> void:
+	var n := ceili(r * SQ)
+	for j in range(-n, n + 1):
+		for i in range(-n, n + 1):
+			var q := Vector2(floorf(x * SQ + i) + 0.5, floorf(z * SQ + j) + 0.5) / SQ
+			if q.distance_to(Vector2(x, z)) <= maxf(r, 0.36):
+				var k := _sq(q.x, q.y)
+				if k >= 0:
+					what.call(k)
+
+
+## Once everything stands. Roofs and arches people walk under do not count.
+func measure_sight() -> void:
+	_tops.resize(W * SQ * H * SQ)
+	for j in H * SQ:
+		for i in W * SQ:
+			_tops[j * W * SQ + i] = height(X0 + (i + 0.5) / SQ, Z0 + (j + 0.5) / SQ)
+	for b in boxes:
+		var ground := height(b.c.x, b.c.y)
+		if b.y0 > ground + 1.0:
+			continue
+		var reach := b.h.length()
+		var n := ceili(reach * SQ)
+		for j in range(-n, n + 1):
+			for i in range(-n, n + 1):
+				var q := Vector2(floorf(b.c.x * SQ + i) + 0.5, floorf(b.c.y * SQ + j) + 0.5) / SQ
+				var l := b.local(Vector3(q.x, 0, q.y)).abs()
+				if l.x <= b.h.x + 0.15 and l.y <= b.h.y + 0.15:
+					var k := _sq(q.x, q.y)
+					if k >= 0:
+						_tops[k] = maxf(_tops[k], b.y1)
+	var seen := {}
+	for key in limbs:
+		for l: Limb in limbs[key]:
+			if seen.has(l) or maxf(l.ra, l.rb) < 0.16 or l.dir.y < 0.5:
+				continue
+			seen[l] = true
+			if l.a.y > height(l.a.x, l.a.z) + 1.6:
+				continue
+			var c := l.at(minf(l.length, 0.6))
+			_squares(c.x, c.z, l.ra, func(k): _tops[k] = maxf(_tops[k], maxf(l.b.y, l.a.y + 2.0)))
+	for key in _lumps:
+		for j in int(CELL) * SQ:
+			for i in int(CELL) * SQ:
+				var x: float = key.x * CELL + (i + 0.5) / SQ
+				var z: float = key.y * CELL + (j + 0.5) / SQ
+				var k := _sq(x, z)
+				if k >= 0:
+					for l: Lump in _lumps[key]:
+						_tops[k] = maxf(_tops[k], l.top(x, z))
+
+
+## Can an eye at a see the point b?
+func sees(a: Vector3, b: Vector3) -> bool:
+	var v := b - a
+	var far := Vector2(v.x, v.z).length()
+	var n := int(far * SQ)
+	for i in range(1, n):
+		var p := a + v * (float(i) / n)
+		var k := _sq(p.x, p.z)
+		if k >= 0 and _tops[k] > p.y:
+			return false
+	return true
+
+
+## How far someone at a can see a thing of this height above the ground, along dir.
+func sight_along(a: Vector3, dir: Vector3, far: float, rise: float) -> float:
+	var d := 0.75
+	var steepest := -INF
+	while d < far:
+		var x := a.x + dir.x * d
+		var z := a.z + dir.z * d
+		var k := _sq(x, z)
+		if k < 0:
+			return d
+		var top := _tops[k]
+		if top > a.y - 0.25 or (height(x, z) + rise - a.y) / d < steepest:
+			return d
+		steepest = maxf(steepest, (top - a.y) / d)
+		d += 0.5
+	return far

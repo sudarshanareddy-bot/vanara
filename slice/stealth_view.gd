@@ -1,0 +1,159 @@
+class_name SliceStealthView
+extends Node3D
+## Shows what the rakshasas can see and hear, drawn on the ground:
+## a fan before each guard (the inner part sees even a crouching man, the pale
+## outer part only one who stands), the ring of a noise he made, and a faint
+## footprint of light where they last saw him.
+
+const RAYS := 26
+const NEAR := 24.0 ## how far from Angada the fans are drawn
+const CALM := Color(1.0, 0.86, 0.5)
+const DOUBT := Color(1.0, 0.55, 0.08)
+const HUNT := Color(1.0, 0.12, 0.05)
+
+var lv: SliceLevel
+var _fans := {} ## demon -> {node, mat, t, show}
+var _ghost: MeshInstance3D
+var _ghost_mat: ShaderMaterial
+var _turn := 0
+
+const FAN := """
+shader_type spatial;
+render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled, blend_mix;
+uniform vec4 tint : source_color;
+uniform float show = 0.0;
+varying float low;
+void vertex() { low = COLOR.r; }
+void fragment() {
+	// UV.x: 0 at his feet, 1 where his sight ends. UV.y: 0..1 across the fan
+	float side = smoothstep(0.0, 0.05, UV.y) * smoothstep(1.0, 0.95, UV.y);
+	float inner = step(UV.x, low);
+	float edge = smoothstep(0.03, 0.0, abs(UV.x - low)) * step(low, 0.97);
+	float rim = smoothstep(0.93, 1.0, UV.x);
+	float line = 1.0 - smoothstep(0.0, 0.035, min(UV.y, 1.0 - UV.y));
+	float bars = 0.55 + 0.45 * step(0.5, fract(UV.x * 14.0));
+	float a = mix(0.13 * bars, 0.3, inner) * side + edge * 0.35 + rim * 0.3 + line * 0.3;
+	ALBEDO = tint.rgb;
+	ALPHA = clamp(a, 0.0, 0.8) * show * smoothstep(0.0, 0.06, UV.x);
+}
+"""
+
+
+func setup(level: SliceLevel) -> void:
+	lv = level
+	_ghost = MeshInstance3D.new()
+	var q := PlaneMesh.new()
+	q.size = Vector2(2.4, 2.4)
+	_ghost.mesh = q
+	_ghost_mat = SliceFx.ring_mat(HUNT)
+	_ghost.material_override = _ghost_mat
+	_ghost.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_ghost.visible = false
+	add_child(_ghost)
+
+
+func tick(dt: float) -> void:
+	var h := lv.hero
+	_turn += 1
+	for d in _fans.keys():
+		if not is_instance_valid(d) or d.dead:
+			_fans[d].node.queue_free()
+			_fans.erase(d)
+	var last := Vector3.INF
+	for one in lv.demons:
+		if not is_instance_valid(one):
+			continue
+		var d: SliceDemon = one
+		if d.dead or d.group == "boss" or not d.visible:
+			continue
+		var far := d.position.distance_to(h.position)
+		var on: bool = d.unaware() and far < NEAR and (h.crouching or d.aware > 0.05 or d.state == "search") and h.takedown.is_empty() and not d.seized
+		if d.state in ["chase", "search"] and d.lost > 0.6 and far < 30.0:
+			last = d.known
+		if not on and not _fans.has(d):
+			continue
+		if not _fans.has(d):
+			_fans[d] = _new_fan()
+		var f: Dictionary = _fans[d]
+		f.show = move_toward(f.show, 1.0 if on else 0.0, dt * 4.0)
+		f.t -= dt
+		f.node.visible = f.show > 0.01
+		if f.show <= 0.0:
+			continue
+		var tint := CALM.lerp(DOUBT, smoothstep(0.1, 0.45, d.aware)).lerp(HUNT, smoothstep(0.6, 1.0, d.aware))
+		if d.state == "search":
+			tint = DOUBT
+		f.mat.set_shader_parameter("tint", tint)
+		f.mat.set_shader_parameter("show", f.show)
+		if f.t <= 0.0:
+			f.t = 0.09 + 0.004 * far
+			_draw_fan(d, f.node)
+	_ghost.visible = last != Vector3.INF and not h.dead
+	if _ghost.visible:
+		_ghost.position = Vector3(last.x, lv.world.floor_at(last + Vector3(0, 0.5, 0), 0.5, false).y + 0.12, last.z)
+		_ghost_mat.set_shader_parameter("alpha", 0.65 + 0.25 * sin(lv.elapsed * 6.0))
+
+
+func _new_fan() -> Dictionary:
+	var m := MeshInstance3D.new()
+	var mat := ShaderMaterial.new()
+	var sh := Shader.new()
+	sh.code = FAN
+	mat.shader = sh
+	m.mesh = ArrayMesh.new()
+	m.material_override = mat
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(m)
+	return {"node": m, "mat": mat, "t": 0.0, "show": 0.0}
+
+
+func _draw_fan(d: SliceDemon, node: MeshInstance3D) -> void:
+	var k: Dictionary = SliceSenses.KINDS[d.kind]
+	var w := lv.world
+	var eye := d.eye()
+	var pos := PackedVector3Array()
+	var uv := PackedVector2Array()
+	var col := PackedColorArray()
+	var idx := PackedInt32Array()
+	var arc := deg_to_rad(k.arc)
+	const RINGS := 7
+	for i in RAYS:
+		var a: float = d.facing + arc * (float(i) / (RAYS - 1) - 0.5)
+		var dir := Vector3(sin(a), 0, cos(a))
+		var far := w.sight_along(eye, dir, k.far, 1.2)
+		for r in RINGS:
+			var q := float(r) / (RINGS - 1)
+			var p := d.position + dir * far * q
+			p.y = w.floor_at(Vector3(p.x, d.position.y + 1.2, p.z), 0.6, false).y + 0.1
+			pos.append(p)
+			uv.append(Vector2(q, float(i) / (RAYS - 1)))
+			col.append(Color(minf(k.low / maxf(far, 0.1), 1.0), 0, 0))
+			if i > 0 and r > 0:
+				var b := i * RINGS + r
+				idx.append_array([b, b - 1, b - RINGS, b - 1, b - RINGS - 1, b - RINGS])
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = pos
+	arr[Mesh.ARRAY_TEX_UV] = uv
+	arr[Mesh.ARRAY_COLOR] = col
+	arr[Mesh.ARRAY_INDEX] = idx
+	var mesh := node.mesh as ArrayMesh
+	mesh.clear_surfaces()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+
+
+## A ring that runs out as far as the sound carries.
+func noise_ring(at: Vector3, far: float, strong: float) -> void:
+	var ring := MeshInstance3D.new()
+	var q := PlaneMesh.new()
+	q.size = Vector2(2, 2)
+	ring.mesh = q
+	var mat := SliceFx.ring_mat(Color(0.75, 0.9, 1.0), 0.05)
+	ring.material_override = mat
+	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(ring)
+	ring.global_position = at + Vector3(0, 0.25, 0)
+	var tw := create_tween()
+	tw.tween_property(ring, "scale", Vector3(far, 1, far), 0.5).from(Vector3(0.4, 1, 0.4)).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	tw.parallel().tween_method(func(v): mat.set_shader_parameter("alpha", v), clampf(strong, 0.12, 0.6), 0.0, 0.6)
+	tw.tween_callback(ring.queue_free)
