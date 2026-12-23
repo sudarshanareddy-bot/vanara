@@ -129,3 +129,10 @@ A plain list of everything not done yet in Vanara. Ticked items are done.
 - [ ] In the editor: people who talk, leaves of lore and films; a mission's drum and reinforcements; pictures of what one is about to place.
 - [ ] No gamepad in the editor.
 - Checks: `part=plan`, `part=tasks half=1|2 level=mango_groves`, `part=editor`, `part=trial`.
+
+## v0.20.0 (23 Dec, Bhakti, blessings and powers)
+- [x] Good deeds, seven levels with lasting blessings, the Bhakti page, saved (`slice/devotion/`, all numbers in `path.json`).
+- [x] Name stones to chant at, rakshasas who give up and can be spared, the Rama Nama shield, great palms to uproot. All can be placed in the level editor.
+- [ ] Nine more powers stand on the page as "still to come"; each needs its own move when its chapter is built.
+- [ ] No sounds of their own yet (sound is held off). Points and costs are first guesses.
+- Checks: `part=bhakti`. Films: `--slice-bhakti scene=stone,mercy,shield,tree,page`.

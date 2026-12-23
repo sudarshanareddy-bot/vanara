@@ -105,6 +105,8 @@ Everything may be left out except `name`; what it is then stands in `FIRST` in
 | `buildings` | | `[kind, x,z, turn, size]` |
 | `palms`, `stakes`, `fallen`, `rocks`, `ruins` | | see prologue.json |
 | `lamps` | shrines; **never change an `id` once players have it** | `{id, name, at, wake, great}` |
+| `stones` | name stones, where Angada chants; **never change an `id`** | `{id, at}` |
+| `great` | tall palms he can uproot once he has that power; give them open sky | `[x, z]` |
 | `camps` | guards who are home there | `{id, at, burnt, guards, more, beaten, returns}` |
 | `tasks` | the steps, below; or the name of a file in `slice/missions` | list |
 | `boss` | | `{file, at, ring, lamp, goal, ...}`; `file` is in `slice/boss` |
@@ -173,3 +175,12 @@ reads `level.plan.d.<key>`, and in `slice/editor/things.gd` a line in `TOOLS`, i
   while it is planted moves every tree after it. After touching `level.gd`,
   compare: `godot --headless -- --slice-print to=/tmp/a.txt` before and after;
   the two files must be the same.
+
+## Bhakti, blessings and powers
+
+`slice/devotion/path.json` holds the good deeds, the seven levels and every power of the
+game, for all levels. A new deed or a changed number is a line there; `"built": false`
+marks a power that is shown on the Bhakti page as still to come. Code tells it that a deed
+was done with `level.devotion.deed(kind, what)`; the same `what` counts only once. A camp's
+`"yields"` is how many of its last rakshasas may give up (2 unless said otherwise, 0: none).
+Never change the names (ids) in that file: saved journeys use them.
