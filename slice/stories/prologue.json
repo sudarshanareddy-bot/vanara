@@ -33,12 +33,12 @@
 			{"when": ["start", "!said:meet"], "at": [1.7, 3.6], "yaw": 205, "there": true},
 			{"when": ["said:meet", "!done:watchers", "!said:shrine"], "at": [5.2, 51.6], "yaw": 215},
 			{"when": ["!start", "!done:watchers", "!said:shrine"], "at": [5.2, 51.6], "yaw": 215},
-			{"when": ["done:watchers", "!said:freed"], "at": [-14.6, 56.0], "yaw": 300},
+			{"when": ["done:watchers", "!said:freed"], "at": [-19.4, 51.8], "yaw": 5},
 			{"when": ["said:freed", "camp:a2", "!said:gate"], "at": [-3.4, 84.6], "yaw": 200},
 			{"when": ["!done:watchers", "camp:a2", "!said:gate"], "at": [-3.4, 84.6], "yaw": 200}
 		],
 		"laghu": [
-			{"when": ["done:watchers", "!said:freed"], "at": [-13.2, 54.8], "yaw": 310}
+			{"when": ["done:watchers", "!said:freed"], "at": [-18.0, 52.5], "yaw": 335}
 		]
 	},
 	"talks": [
@@ -60,7 +60,7 @@
 				["chapala", "They have a war drum. If it sounds, more will come, and Laghu is in the middle of it. Go quietly. Keep to the tall leaves."],
 				["angada", "Quietly, then. For Laghu."]
 			]},
-		{"id": "freed", "who": "chapala", "when": ["done:watchers", "!said:freed"], "calls": "Angada! They are all here!",
+		{"id": "freed", "who": "chapala", "heard": 26, "when": ["done:watchers", "!said:freed"], "calls": "Angada! They are all here!",
 			"lines": [
 				["laghu", "Prince! They asked me what fell from the sky. I said it was a mango."],
 				["chapala", "He did, too. All three are safe, Angada. I will not forget this."],
@@ -75,7 +75,7 @@
 			"lines": [
 				["chapala", "Vikata is behind that gate. He turns into smoke, and smoke cannot be hit. Wait until he is flesh again."],
 				["angada", "And his warband?"],
-				["chapala", "You broke it on the way. When he calls tonight, he will wonder where they all are."]
+				["chapala", "You broke most of it on the way. When he calls for help, few will come."]
 			]},
 		{"id": "gate", "who": "chapala", "when": ["!done:watchers", "camp:a2", "!said:gate"], "calls": "Wait, Angada. Vikata is close.",
 			"lines": [

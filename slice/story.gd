@@ -168,7 +168,7 @@ func _calls() -> void:
 	var h := lv.hero
 	for t in d.talks:
 		var c: Dictionary = _cast.get(t.who, {})
-		if t.has("calls") and not c.is_empty() and is_instance_valid(c.fig) and not c.get("called", false) and not c.fig.leaping() and holds(t.when) and c.fig.position.distance_to(h.position) < 11.0:
+		if t.has("calls") and not c.is_empty() and is_instance_valid(c.fig) and not c.get("called", false) and not c.fig.leaping() and holds(t.when) and c.fig.position.distance_to(h.position) < t.get("heard", 11.0):
 			c.called = true
 			_say(t.who, t.calls, 3.5)
 			return
@@ -386,7 +386,7 @@ func _shot(speaker: Node3D, listener: Node3D, side: float) -> Array:
 	var right := way.cross(Vector3.UP)
 	var from := b - way * 1.05 + right * side * 0.95 + Vector3(0, 0.12, 0)
 	from.y = maxf(from.y, lv.height_at(from.x, from.z) + 0.8)
-	return [from, a + Vector3(0, -0.22, 0) + right * side * 0.12]
+	return [from, a + Vector3(0, -0.27, 0) + right * side * 0.12]
 
 
 func _clear_side() -> float:
@@ -428,7 +428,7 @@ func lean(cam: Camera3D) -> void:
 		return
 	var k := smoothstep(0.0, 1.0, _k)
 	cam.global_transform = cam.global_transform.interpolate_with(_view, k)
-	cam.fov = lerpf(40.0, 34.0, k)
+	cam.fov = lerpf(40.0, 29.0, k)
 	if k > 0.3: # leaves open round the two of them
 		RenderingServer.global_shader_parameter_set("hero_room", 1.9)
 
