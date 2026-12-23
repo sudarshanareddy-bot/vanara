@@ -10,6 +10,7 @@ signal reads(card: String) ## he picks up a bundle of leaves
 const DIR := "res://slice/stories/"
 const NEAR := 3.2 ## how close he must be to talk
 const LORE := {"found": []}
+const PARTS := {"films": {}, "cast": {}, "talks": [], "barks": [], "leaves": [], "earned": []}
 
 static var _files := {}
 
@@ -47,7 +48,10 @@ static func found() -> Array:
 
 func setup(level: SliceLevel, file: String) -> void:
 	lv = level
-	d = read(file)
+	d = read(file) if file != "" else {}
+	for part in PARTS: # a level may have only some of them, or no story
+		if not d.has(part):
+			d[part] = PARTS[part].duplicate()
 	box = SliceTalkBox.new()
 	add_child(box)
 	for l in d.leaves:

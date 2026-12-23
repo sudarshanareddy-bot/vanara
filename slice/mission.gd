@@ -180,7 +180,7 @@ func _build_captive(c: Dictionary) -> void:
 		r.position = Vector3(0, y, -0.05)
 		r.scale = Vector3(1.0, 1.0, 0.95)
 		bonds.add_child(r)
-	captives.append({"node": n, "who": who, "bonds": bonds, "at": at, "says": c.says, "free": false})
+	captives.append({"node": n, "who": who, "bonds": bonds, "at": at, "says": c.says, "name": c.get("who", "Vanara scout"), "free": false})
 
 
 # ------------------------------------------------------------------ playing
@@ -314,7 +314,7 @@ func _free(c: Dictionary) -> void:
 	c.bonds.queue_free()
 	lv.audio.play_at("bell", c.at, -12.0, 1.3)
 	lv.hero.bhakti = minf(lv.hero.max_bhakti, lv.hero.bhakti + 20.0)
-	lv.hud.say(c.get("who", "Vanara scout"), c.says)
+	lv.hud.say(c.name, c.says)
 	c.who.go_free(self, _way_out(c.at))
 	if left_to_free() == 0:
 		_finish()
