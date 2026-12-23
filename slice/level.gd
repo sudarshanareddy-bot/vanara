@@ -31,6 +31,7 @@ var traps: SliceTraps
 var tip_before := "" ## a hint somebody else gave last frame
 var trap_tip := ""
 var grove: SliceGrove ## the trees that give it
+var devotion: SliceDevotion ## Bhakti: his good deeds, blessings and powers (devotion/)
 var wildlife: Array = []
 var bolts: Array = []
 var orbs: Array = []
@@ -94,6 +95,9 @@ func _ready() -> void:
 	audio = SliceAudio.new()
 	add_child(audio)
 	bag = SliceBag.new(self)
+	devotion = SliceDevotion.new()
+	add_child(devotion)
+	devotion.setup(self)
 	grove = SliceGrove.new()
 	add_child(grove)
 	grove.setup(self)
@@ -128,6 +132,7 @@ func _ready() -> void:
 		add_child(l)
 		l.setup(self, line)
 		lamps.append(l)
+	devotion.build()
 	_plant_palms()
 	_build_water()
 	story = SliceStory.new()
@@ -1409,6 +1414,7 @@ func start_play(place := "start") -> void:
 	grove.clear()
 	loose.clear()
 	traps.clear()
+	devotion.clear()
 	cam.fov = 40.0
 	hero.input_enabled = true
 	hero.visible = true
@@ -1442,6 +1448,14 @@ func start_play(place := "start") -> void:
 	progress.begin(place)
 	if not quiet:
 		hud.story(plan.d.kicker, plan.title, plan.d.intro)
+	snap_camera()
+
+
+## Puts him down here, wherever the level begins.
+func stand_at(p: Vector3) -> void:
+	hero.position = world.collide(ground([p.x, p.z]) + Vector3(0, 0.2, 0), 0.5).p
+	hero.mover.place(hero.position)
+	checkpoint = hero.position
 	snap_camera()
 
 
@@ -1489,6 +1503,7 @@ func _process(dt: float) -> void:
 	traps.tick(dt)
 	grove.tick(dt)
 	bag.tick(dt)
+	devotion.tick(dt)
 	_tick_orbs(dt)
 	story.tick(dt)
 	_tick_stage(dt)
@@ -1862,6 +1877,7 @@ func _respawn() -> void:
 	hero.revive(checkpoint)
 	loose.clear()
 	traps.clear()
+	devotion.clear()
 	trail.clear()
 	for d in demons:
 		if is_instance_valid(d) and not d.dead and d.group != "boss":
@@ -1926,6 +1942,7 @@ func hero_strike(h: SliceHero, c: Dictionary) -> void:
 		killed = killed or d.dead
 	grove.struck(h, c, any)
 	traps.struck(h, c)
+	devotion.struck(h, c)
 	if any:
 		noise(h.global_position, SliceSenses.FIGHT)
 		hitstop(0.13 if killed or hard else 0.07)
@@ -2330,21 +2347,27 @@ var palms: Array = []
 
 
 func _plant_palms() -> void:
-	for i in plan.d.palms.size():
-		var at := ground(plan.d.palms[i])
-		var n := young_palm()
+	var all: Array = plan.d.palms + plan.d.great
+	for i in all.size():
+		var at := ground(all[i])
+		var great: bool = i >= plan.d.palms.size()
+		var n := young_palm(GREAT if great else YOUNG)
 		add_child(n)
 		n.position = at
 		n.rotation.y = i * 1.7
-		palms.append({"node": n, "at": at, "gone": -1.0, "yaw": n.rotation.y})
+		palms.append({"node": n, "at": at, "gone": -1.0, "yaw": n.rotation.y, "great": great})
+
+
+const YOUNG := 3.5 ## metres
+const GREAT := 5.6 ## only the power of the uprooted tree moves one of these
 
 
 ## A palm of his own height and a half, standing with its foot at the origin.
-func young_palm() -> Node3D:
+func young_palm(high := YOUNG) -> Node3D:
 	const KIND := "k_arecanut1"
 	_mm_load(KIND)
 	var e: Dictionary = _mm[KIND][0]
-	var sc: float = 3.5 / e.h
+	var sc: float = high / e.h
 	var wood := _wood(KIND)
 	var foot: Vector3 = (e.off as Transform3D) * Vector3(wood[0][0], 0, wood[0][2])
 	var root := Node3D.new()
@@ -2375,7 +2398,7 @@ func _palm_mesh(mesh: Mesh, kind: String) -> Mesh:
 
 func palm_near(p: Vector3) -> Dictionary:
 	for q in palms:
-		if q.gone < 0.0 and (q.at as Vector3).distance_to(p) < 1.7:
+		if q.gone < 0.0 and (q.at as Vector3).distance_to(p) < (2.0 if q.great else 1.7):
 			return q
 	return {}
 
@@ -2389,12 +2412,12 @@ func shake_palm(q: Dictionary, k: float) -> void:
 func pull_palm(q: Dictionary) -> Node3D:
 	q.gone = 0.0
 	q.node.visible = false
-	SliceFx.burst(self, q.at, "dust", Vector3.UP, 1.2)
-	var held := young_palm()
+	SliceFx.burst(self, q.at, "dust", Vector3.UP, 2.2 if q.great else 1.2)
+	var held := young_palm(GREAT if q.great else YOUNG)
 	var clod := MeshInstance3D.new()
 	var s := SphereMesh.new()
-	s.radius = 0.2
-	s.height = 0.34
+	s.radius = 0.36 if q.great else 0.2
+	s.height = s.radius * 1.7
 	s.radial_segments = 9
 	s.rings = 5
 	clod.mesh = s
@@ -2407,7 +2430,7 @@ func _tick_palms(dt: float) -> void:
 	for q in palms:
 		if q.gone >= 0.0:
 			q.gone += dt
-			if q.gone > 45.0 and hero.position.distance_to(q.at) > 6.0:
+			if q.gone > (90.0 if q.great else 45.0) and hero.position.distance_to(q.at) > 6.0:
 				q.gone = -1.0
 				q.node.visible = true
 				q.node.rotation = Vector3(0, q.yaw, 0)
@@ -2668,9 +2691,13 @@ func _tick_bolts(dt: float) -> void:
 		bd.life -= dt
 		bd.dir.y -= bd.drop * dt
 		b.global_position += bd.dir * bd.speed * dt
+		if devotion.catches(b.global_position):
+			b.queue_free()
+			bolts.erase(bd)
+			continue
 		var hit := false
 		if not hero.dead and b.global_position.distance_to(hero.global_position + Vector3(0, 1.0, 0)) < 0.8:
-			hit = hero.take_hit(bd.dmg, b.global_position)
+			hit = hero.take_hit(bd.dmg, b.global_position, bd.fx == "violet")
 			if hit or hero.invuln > 0.0:
 				hit = true
 		var gp := b.global_position

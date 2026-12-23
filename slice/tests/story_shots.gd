@@ -45,7 +45,7 @@ func _ending() -> void:
 
 func _leaf() -> void:
 	get_viewport().disable_3d = true
-	for id in ["vanaras", "jatayu", "jewels", "shuka", "angada", "vali", "grove", "eight", "scouts"]:
+	for id in ["vanaras", "jatayu", "jewels", "shuka", "angada", "vali", "grove", "eight", "scouts", "name", "mercy", "trees"]:
 		await _page(func(): _menu().leaf(id), "leaf_" + id)
 
 

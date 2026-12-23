@@ -1,0 +1,97 @@
+extends Node
+## Pictures of the level editor at work, in shots/editor.
+##   godot --rendering-driver vulkan --fixed-fps 24 -- --slice-editor [only=whole,step,...] [level=mango_groves] [size=1600x900]
+
+var main: Node
+var ed: SliceEditor
+var _only: Array = []
+
+
+func _ready() -> void:
+	main = get_parent()
+	var id := "mango_groves"
+	get_window().mode = Window.MODE_WINDOWED
+	get_window().size = Vector2i(1600, 900)
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("only="):
+			_only = a.substr(5).split(",")
+		if a.begins_with("level="):
+			id = a.substr(6)
+		if a.begins_with("size="):
+			get_window().size = Vector2i(int(a.substr(5).get_slice("x", 0)), int(a.get_slice("x", 1)))
+	DirAccess.make_dir_recursive_absolute("res://shots/editor")
+	SlicePlan.dir = "user://test_levels/"
+	if _wants("menu"):
+		main.menu.levels(main.menu.title)
+		await _shot("menu")
+	SliceDesk.open(id)
+	ed = SliceEditor.new()
+	main.menu.close()
+	main.add_child(ed)
+	await get_tree().process_frame
+	ed.build()
+	if _wants("whole"):
+		ed._want_far = 120.0
+		ed.focus = Vector2(0, 40)
+		await _shot("whole")
+	if _wants("land"):
+		_pick("hills/2")
+		ed._want_far = 45.0
+		ed.panel.open_group("Plants")
+		await _shot("land")
+	if _wants("step"):
+		_pick("tasks/1")
+		ed.focus = Vector2(-2, 36)
+		ed._want_far = 60.0
+		ed.panel.open_group("Story")
+		await _shot("step")
+	if _wants("place"):
+		ed.panel.open_group("Buildings")
+		ed._want_far = 34.0
+		ed.focus = Vector2(0, 80)
+		ed.choose(null)
+		ed.take("building:hut")
+		await _shot("place")
+		ed.take("")
+	if _wants("checks"):
+		ed.d.tasks[1].path[3] = [200.0, 20.0]
+		ed.d.tasks[4].secs = 9.0
+		ed.done("")
+		ed.panel.checks()
+		await _shot("checks")
+		ed.panel.close_page()
+	if _wants("help"):
+		ed.panel.help()
+		await _shot("help")
+		ed.panel.close_page()
+	if _wants("grown"):
+		SliceLevel.quality = 1
+		ed.choose(null)
+		ed.focus = Vector2(0, 26)
+		ed._want_far = 60.0
+		await ed.grow(true)
+		await _shot("grown")
+	SliceDesk.close()
+	get_tree().quit()
+
+
+func _wants(what: String) -> bool:
+	return _only.is_empty() or what in _only
+
+
+func _pick(key: String) -> void:
+	for t in ed.things:
+		if t.key == key:
+			ed.choose(t)
+			ed.find()
+
+
+func _shot(what: String) -> void:
+	RenderingServer.render_loop_enabled = false
+	for i in 40: # the camera comes to rest
+		await get_tree().process_frame
+	RenderingServer.render_loop_enabled = true
+	for i in 2:
+		await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_jpg("res://shots/editor/%s.jpg" % what, 0.92)
+	print("editor picture: ", what)

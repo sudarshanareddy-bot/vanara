@@ -25,7 +25,8 @@ be changed under Settings, Controls.
   Use .............. E / RB   finish a dazed enemy, silent takedown,
                               tear out a young palm, light the diya,
                               talk, pick up a leaf of lore,
-                              shake, cut or pray at a tree
+                              shake, cut or pray at a tree,
+                              chant at a name stone, let an enemy go
   Hang by the tail . C / LT   on a branch, or while jumping under one.
                               Move to swing, Space to fling off, C to climb up
   Jump ............. Space / A   (again in the air for a double jump)
@@ -34,7 +35,8 @@ be changed under Settings, Controls.
   Diving slam ...... left click while in the air
   Crouch ........... Ctrl / press the left stick
   Bird call ........ V / D-pad up   lures one guard to where you hide
-  Bhakti Wave ...... Q / Y    (costs 40 Bhakti, earned by fighting)
+  Bhakti Wave ...... Q / Y    (costs four petals of the lotus)
+  Rama Nama shield . R / hold Y   (from Bhakti 2; costs three petals)
   Medicine ......... F / D-pad down   hold it to choose which one
   Satchel .......... B / press the right stick   make weapons and medicine
   Lift and throw ... E lifts a stone, log, pot or body, left click / X
@@ -64,24 +66,42 @@ THINGS TO TRY
   * NEW, YOUR OWN TRAPS: make them in the satchel (B) from rope, bamboo, stones
     and mangoes. Vine snare, bamboo spikes, a rockfall, and mangoes that draw a
     guard away from his post. T sets one at your feet.
+  * NEW, BHAKTI: good deeds make Angada's devotion grow: lighting diyas,
+    chanting at a stone with Rama's name on it, praying under a peepal, freeing
+    captives, keeping your word, reading leaves of lore, and sparing those who
+    give up. The ring round the lotus shows how far you are. There are seven
+    steps, and each gives a blessing for good. Pause, Bhakti, shows them all.
+  * NEW, MERCY: the last rakshasas of a camp may throw down their weapon and
+    kneel. Press E beside one to let him go. Strike him twice and the lotus
+    closes, and devotion falls.
+  * NEW, THE RAMA NAMA SHIELD (R, from Bhakti 2): for six seconds arrows,
+    stones, magic and smoke cannot touch you, and blows hurt half as much.
+  * NEW, THE GREAT PALMS: finish The Eight Watchers, and you can tear out the
+    three tall palms too. Hold right click to hurl the whole tree.
   * TREES THAT GIVE: strike a tree, or stand by it and press E. What
     falls comes to you by itself. Bamboo gives poles, the banyan rope and
     healing sap, the mango fruit and wood, the coconut palm coconuts, old forest
     trees hard wood, banana plants broad leaves, mossy rocks stones. Slain
     rakshasas leave iron. The peepal is sacred: pray under it for Bhakti.
-  * NEW, THE SATCHEL (B): make a mango-wood club (very fast), a stone hammer
+  * THE SATCHEL (B): make a mango-wood club (very fast), a stone hammer
     (slow, throws everyone down) and a bamboo bow (hold right click: the arrow
     goes through a row of enemies). They go on your weapon wheel at once and are
     yours for good. Four more things make your weapons better.
-  * NEW, MEDICINE: a mango is a quick bite, banyan balm heals slowly while you
+  * MEDICINE: a mango is a quick bite, banyan balm heals slowly while you
     fight, coconut water gives you quick feet. Hold F to choose.
   * Shoot or kick coconuts down onto a rakshasa's head. Climb bamboo
     and jump off: it flings you.
+  * NEW, THE MANGO GROVES: Chapters, Chapter One. A short second level:
+    gather, chase a thief, walk old Dadhimukha home, defend the harvest lamp.
+    Beside the first hut hangs a bell: ring it for a race through garlands.
+  * NEW, THE LEVEL EDITOR: title page, Level editor. Change a copy of a level
+    or make your own, with the mouse. Everything can be undone.
+    How: HOW-TO-EDIT-LEVELS.txt.
   * NEW, THE STORY: New journey opens with the story so far. Press E to turn a
     page, Esc to skip it. Chapala, captain of Angada's scouts, waits up the
     trail. Press E beside her to talk. She comes back as the level goes on.
   * NEW, LEAVES OF LORE: three bundles of palm leaves lie on stones near the
-    trail, and six more are earned by what you do. Each tells a piece of the
+    trail, and nine more are earned by what you do. Each tells a piece of the
     Ramayana and says how sure it is: Valmiki, Later tradition or Side story.
     Read them again under Leaves of lore, on the title page or when paused.
   * VIKATA: Chapters, Vikata takes you straight to him. His blows are drawn

@@ -14,13 +14,13 @@ const FIRST := {
 	"format": 1, "id": "", "name": "A new level", "kicker": "", "intro": "", "chapter": -1, "source": "", "goal": "Find the way",
 	"seed": 1, "land": {"middle": [0, 40], "half": [46, 60]}, "start": [0, 0],
 	"trail": [], "hills": [], "ponds": [], "burnt": [], "groves": [],
-	"trees": [], "boughs": [], "hides": [], "rocks": [], "burning": [], "palms": [],
+	"trees": [], "boughs": [], "hides": [], "rocks": [], "burning": [], "palms": [], "great": [],
 	"buildings": [], "ruins": [], "fallen": [], "stakes": [],
-	"lamps": [], "camps": [], "tasks": [], "boss": {}, "ending": {}, "animals": [], "story": "", "places": [],
+	"lamps": [], "stones": [], "camps": [], "tasks": [], "boss": {}, "ending": {}, "animals": [], "story": "", "places": [],
 	"traps": [], "loose": [],
 }
 const GROVES := [{"trees": [["k_mango", 0.3], ["k_banyan", 0.2], ["k_peepal", 0.2], ["island_tree", 0.3]]}]
-const CAMP := {"id": "", "at": [0, 0], "burnt": 12.0, "guards": [], "returns": [], "beaten": "Camp broken"}
+const CAMP := {"id": "", "at": [0, 0], "burnt": 12.0, "guards": [], "yields": 2, "returns": [], "beaten": "Camp broken"}
 const BOSS := {"file": "vikata", "at": [0, 0], "burnt": 17.0, "ring": 14.6, "wake": 12.0, "lamp": "", "goal": "Win the fight",
 	"calls": "He calls his warband", "calls_none": "He calls, and nobody comes", "returns": []}
 

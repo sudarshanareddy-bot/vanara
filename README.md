@@ -28,16 +28,14 @@ Controls are in [HOW-TO-PLAY.txt](HOW-TO-PLAY.txt).
 
 ## Changing levels (the level editor)
 
-The game has its own level editor, so levels can be changed without code.
-Open it from the title screen (**Level editor**), or press **F2** while playing a level.
-See [HOW-TO-EDIT-LEVELS.txt](HOW-TO-EDIT-LEVELS.txt).
+Title screen, **Level editor**: place, drag, undo, check, play and come back,
+all without code. How, and what makes a level good:
+[docs/MAKING-LEVELS.md](docs/MAKING-LEVELS.md).
 
-- Every level is one file in `levels/` (for example `levels/chapter1/015_the_valley_trial.json`).
-  The files are plain text, one thing per line, so GitHub shows exactly what changed.
-- Every save keeps the old version in `levels/_history/`, so nothing is lost.
-- When you run the finished game (`Vanara.exe`), edits are saved in a `levels`
-  folder next to the .exe. Send those files back (or put them in this repo's
-  `levels/` folder) to make them part of the game.
+- Every level is one file in `slice/levels/`; levels you make are kept in the
+  game's own folder on your PC (History, then "Open the folder").
+- Every save keeps the copy before it.
+- The `levels/` folder and its 100 drafts belong to the first, flat version of the game.
 
 ## Changing characters and art
 

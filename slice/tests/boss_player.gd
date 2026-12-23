@@ -2,7 +2,7 @@ extends RefCounted
 ## Robot players who fight Vikata with the real buttons only, to see whether he
 ## is fair. They see what a player sees: the marks on the ground, the smoke,
 ## his colour. They differ in how quickly they see it and how greedy they are.
-##   godot --headless --fixed-fps 24 -- --slice-boss scene=play skill=novice|usual|sharp seeds=1-6 [secs=600] [camps] [log]
+##   godot --headless --fixed-fps 24 -- --slice-boss scene=play skill=novice|usual|sharp seeds=1-6 [bhakti=50] [secs=600] [camps] [log]
 ## The last line, PLAY, says how it went.
 
 ## late: seconds before he reacts to a mark; slips: how often he misreads one;
@@ -51,6 +51,13 @@ func run(from) -> void:
 	skill = _arg("skill", "usual")
 	k = SKILLS[skill]
 	seed(number)
+	var dv := lv.devotion
+	for key in ["points", "level"]:
+		dv.d[key] = 0
+	dv.d.powers.clear()
+	dv.d.deeds.clear()
+	dv._grow(int(_arg("bhakti", "0"))) # his devotion in this fight
+	h.hp = h.max_hp
 	var limit := float(_arg("secs", "600"))
 	var falls := 0
 	var fell_in := []
@@ -126,6 +133,9 @@ func _turn(b: SliceBoss) -> void:
 		return
 	if h.hp < k.heals and h.salves > 0 and h.heal_left <= 0.0:
 		await s._press("s_heal", 2)
+		return
+	if lv.devotion.has("shield") and lv.devotion.shield.left <= 0.0 and h.bhakti >= 30.0 and (b.state == "under" and lv.arena.in_smoke(h.position) or h.hp < 45.0 and b.state == "windup") and randf() < k.sees * 0.3:
+		await s._press("s_shield", 2)
 		return
 	var to := (b.position - h.position) * Vector3(1, 0, 1)
 	# ---- a blow is announced

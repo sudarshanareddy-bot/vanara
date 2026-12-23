@@ -1,0 +1,62 @@
+{
+	"_": [
+		"Bhakti: how devotion grows and what it gives. Change numbers and words here.",
+		"  deeds    kind -> grows = how much his devotion grows, fills = how much of the lotus it fills. Each deed counts once in his life,",
+		"           by its own name (kind:level/what), so nothing can be done over and over to climb.",
+		"  levels   need = the devotion a level asks for; gives = what the blessing changes (see SliceDevotion.value):",
+		"           petals (more health), mend (medicine works faster), rest (health a second in peace), leap, swing,",
+		"           cure (medicine gives more), thrift (one less of each thing in a recipe), aura (rakshasa magic hurts less)",
+		"  powers   by = what gives it: start, level (Bhakti) or done (a task or camp, or the lord of a level as level:<id>).",
+		"           built = false: written of on the page, not yet in the game. cost = how much of the lotus it takes.",
+		"Never rename an id or a kind: saves use them."
+	],
+	"deeds": {
+		"lamp": {"icon": "diya", "grows": 10, "fills": 0, "name": "Lighting a diya", "says": "A lamp is lit", "each": "lamp", "lore": "In India a small oil lamp, a diya, is lit at dusk before the gods. Its light stands for knowledge that drives out the dark."},
+		"chant": {"icon": "namestone", "grows": 12, "fills": 100, "name": "Chanting Rama's name at a name stone", "says": "Rama's name, chanted", "each": "stone", "lore": "Rama Nama means the name of Rama. It is sung at work, on journeys and at the end of life, in all the languages of India."},
+		"pray": {"icon": "peepal", "grows": 8, "fills": 0, "name": "Praying under a peepal", "says": "A prayer under the peepal", "each": "land", "lore": "The peepal is a sacred tree. People walk round it, tie threads to it and do not like to cut it down."},
+		"free": {"icon": "rope", "grows": 8, "fills": 0, "name": "Freeing a captive", "says": "A captive is free", "each": "captive", "lore": "To help is the fruit of friendship, says Rama in Valmiki, when he has become Sugriva's friend."},
+		"help": {"icon": "lotus", "grows": 12, "fills": 30, "name": "Seeing a task through for others", "says": "He kept his word", "each": "task", "lore": "To keep a promise is dearer to Rama than a throne. He went into the forest so that his father’s word would stay true."},
+		"spare": {"icon": "hands", "grows": 6, "fills": 25, "name": "Sparing an enemy who gives himself up", "says": "He spared one who gave himself up", "each": "one who kneels", "lore": "In the war Rama tells Lakshmana not to kill one who does not fight, who hides, who flees or who asks for refuge with joined palms."},
+		"lore": {"icon": "lore", "grows": 3, "fills": 0, "name": "Reading a leaf of lore", "says": "A leaf of lore, read", "each": "leaf", "lore": "Valmiki’s poem was first learned by heart and sung. Rama’s own sons, Lava and Kusha, are said to have been its first singers."}
+	},
+	"broken": {"costs": 12, "says": "He struck one who had laid down his weapon"},
+	"levels": [
+		{"need": 10, "name": "The First Lamp", "gives": {"petals": 1}, "tell": "One more petal of health.",
+			"lore": "Bhakti means loving devotion. It asks for no riches: a lamp, a flower or a kind deed is enough."},
+		{"need": 35, "name": "The Name", "gives": {"mend": 0.8, "rest": 1.0}, "tell": "Medicine works almost twice as fast, and petals slowly grow back when no enemy is after you.",
+			"lore": "Repeating a holy name is called japa. To many in India, Rama's name is the simplest prayer of all."},
+		{"need": 90, "name": "Leap of the Wind", "gives": {"leap": 0.22}, "tell": "Your second jump carries you higher and further.",
+			"lore": "Hanuman, the Wind's son, is the greatest leaper of the vanaras. In Valmiki, Angada says that he himself could leap a hundred yojanas, but was not sure of the way back."},
+		{"need": 300, "name": "The Banyan's Grip", "gives": {"swing": 0.25}, "tell": "Letting go of a tail swing flings you much further.",
+			"lore": "The vanaras are at home in the trees. Valmiki tells how the forest shook when they went by."},
+		{"need": 800, "name": "The Healing Hand", "gives": {"cure": 0.4}, "tell": "Every medicine heals you almost half as much again.",
+			"lore": "In the war, Hanuman brings a whole mountain of healing herbs, because he cannot tell which one is needed."},
+		{"need": 1800, "name": "Nothing Wasted", "gives": {"thrift": 1}, "tell": "What you make takes one less of each thing.",
+			"lore": "Rama lived fourteen years in the forest on fruit and roots, and took no more than he needed."},
+		{"need": 3500, "name": "The Golden Light", "gives": {"aura": 0.5, "petals": 1}, "tell": "A golden light goes with you. Rakshasa magic does only half its harm, and you gain one more petal.",
+			"lore": "In the epic, illusions fall apart before Rama's arrows. The light round Angada is our own picture of that."}
+	],
+	"powers": [
+		{"id": "wave", "icon": "wave", "name": "Bhakti Wave", "by": {"start": true}, "cost": 40, "use": "[s_power]", "tell": "Throws back every enemy round you.",
+			"lore": "Made up for this game: his devotion, so strong that it can be felt."},
+		{"id": "shield", "icon": "nameshield", "name": "Rama Nama shield", "by": {"level": 2}, "cost": 30, "lasts": 6.0, "use": "[s_shield]", "tell": "Rama's name circles you for six seconds. Arrows, stones, magic and fire turn into petals. Blows hurt only half as much.",
+			"lore": "In later tellings, the stones of the bridge to Lanka float because Rama's name is written on them."},
+		{"id": "tree", "icon": "palm", "name": "Uprooted tree", "by": {"done": "watchers"}, "cost": 0, "use": "[s_interact]", "tell": "Tear a great palm out of the ground and swing it. Hold a heavy blow, and you hurl it through a whole row of them.",
+			"lore": "Valmiki's vanaras fight with trees and rocks. In Lanka they tear up whole trees and throw them at the rakshasas."},
+		{"id": "boulder", "icon": "rock", "name": "Boulder hurl", "by": {"done": "level:ch2_boss", "lore": "Valmiki's vanaras break off the tops of hills and throw them. Rakshasas and gates fall under them."}, "built": false, "when": "Chapter 2", "tell": "Lift and throw boulders bigger than yourself."},
+		{"id": "leap", "name": "Mighty leap", "by": {"done": "level:ch2_shore", "lore": "In Valmiki, Hanuman leaps a hundred yojanas over the sea to Lanka. The hill he springs from shakes under him."}, "built": false, "when": "Chapter 2", "tell": "A charged leap over rivers and walls."},
+		{"id": "kama", "name": "Kama-rupa", "by": {"level": 3}, "built": false, "when": "Chapter 2", "tell": "Take another form: small enough to slip past guards, or huge.", "lore": "Kama-rupa means: any shape at will. Valmiki gives this gift to the vanaras. Hanuman makes himself as small as a cat to slip into Lanka at night."},
+		{"id": "grip", "name": "Vali's grip", "by": {"done": "level:ch3", "lore": "The last book of the Ramayana tells how Vali caught Ravana under his arm and carried him over the four seas, and never stopped his prayers."}, "built": false, "when": "Chapter 3", "tell": "Seize a large enemy and throw him, as your father could."},
+		{"id": "thunder", "name": "Indra's thunder", "by": {"level": 5}, "built": false, "when": "Chapter 4", "tell": "A slam that calls down lightning. Indra is your grandfather.", "lore": "Vali is the son of Indra, the god of thunder and rain. So Angada is Indra's grandson."},
+		{"id": "stance", "name": "Unmoving stance", "by": {"done": "level:ch5_court", "lore": "A later tradition: in Ravana's court Angada plants his foot and dares them all to move it. Nobody can."}, "built": false, "when": "Chapter 5", "tell": "Plant your foot, and nobody can move you."},
+		{"id": "rally", "name": "Rally cry", "by": {"done": "level:ch5_kumbha", "lore": "In Valmiki, when the vanaras run from the giant Kumbhakarna, it is Angada who calls them back."}, "built": false, "when": "Chapter 5", "tell": "Fleeing friends turn back and fight at your side."},
+		{"id": "garuda", "name": "Garuda's feather", "by": {"done": "level:ch5_serpent", "lore": "In Valmiki, serpent arrows bind Rama and Lakshmana. The eagle Garuda comes, and the serpents flee."}, "built": false, "when": "Chapter 5", "tell": "Breaks bonds, poison and serpent magic."},
+		{"id": "sanjeevani", "name": "Sanjeevani blessing", "by": {"done": "level:ch5_mountain", "lore": "In Valmiki, Hanuman brings a mountain of healing herbs through the night, and the fallen stand up again."}, "built": false, "when": "Chapter 5", "tell": "Once in every level, rise again with all your petals."}
+	],
+	"thanks": [
+		"You could have struck. I will not forget it.",
+		"Mercy? From a vanara? Shuka never told us of this.",
+		"I go. I will not come back to this forest.",
+		"Whose name is that, on your lips? I will remember it."
+	]
+}

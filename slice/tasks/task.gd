@@ -170,6 +170,7 @@ func _finish() -> void:
 	if done:
 		return
 	done = true
+	lv.devotion.deed("help", id)
 	lv.checkpoint = lv.world.collide(_at(d.get("ends", d.entry)), 0.5).p
 	lv.scouts_freed = lv.scouts_freed or d.weakens_boss
 	lv.hero.bhakti = minf(lv.hero.max_bhakti, lv.hero.bhakti + 25.0)
@@ -177,7 +178,7 @@ func _finish() -> void:
 	if d.gift != "":
 		lv.progress.gift(d.gift)
 	lv.progress.want()
-	if d.done.has("title"):
+	if d.done.get("title", "") != "":
 		get_tree().create_timer(1.6).timeout.connect(func(): lv.hud.story(d.done.get("kicker", ""), d.done.title, d.done.get("lore", ""), 5.0))
 
 

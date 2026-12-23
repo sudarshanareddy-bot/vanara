@@ -423,7 +423,8 @@ func _own() -> void:
 
 
 func _saved() -> void:
+	var before: int = lv.traps.memory().size()
 	for q in ["snare", "log"]:
 		lv.traps.add({"kind": q, "at": [0, 9], "from": [0, 12], "to": [0, 20], "wire": [[-1, 9], [1, 9]]}, q + "9").disarmed()
 	var a := lv.traps.memory()
-	t._check("snare9" in a and "log9" in a and a.size() == 2, "traps made safe are remembered: %s" % [a])
+	t._check("snare9" in a and "log9" in a and a.size() == before + 2, "traps made safe are remembered: %s" % [a])

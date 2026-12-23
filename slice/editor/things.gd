@@ -8,13 +8,15 @@ extends RefCounted
 const TOOLS := [
 	["Land", [["path", "Path"], ["clearing", "Clearing"], ["hill", "Hill"], ["pond", "Pond"], ["burnt", "Scorched ground"]]],
 	["Plants", [["tree:k_mango", "Mango tree"], ["tree:k_banyan", "Banyan"], ["tree:k_banyan_old", "Old banyan"], ["tree:k_peepal", "Peepal"], ["tree:k_bamboo", "Bamboo"],
-		["tree:island_tree", "Rain tree"], ["tree:k_arecanut1", "Areca palm"], ["palm", "Young palm"], ["hide", "Hiding ferns"], ["burning", "Burning tree"]]],
+		["tree:island_tree", "Rain tree"], ["tree:k_arecanut1", "Areca palm"], ["palm", "Young palm"], ["great", "Great palm"], ["hide", "Hiding ferns"], ["burning", "Burning tree"]]],
 	["Buildings", [["building:hall", "Temple hall"], ["building:gopuram", "Temple tower"], ["building:gopuram_old", "Old tower"], ["building:arch", "Stone gate"], ["building:hut", "Hut"],
 		["building:wall", "Broken wall"], ["building:pillar", "Pillar"], ["building:nandi", "Nandi"], ["building:elephant_stone", "Stone elephant"], ["stake", "War banner"], ["fallen", "Fallen vanara"]]],
 	["Rakshasas", [["camp", "New camp"], ["foe:warrior", "Warrior"], ["foe:scout", "Scout"], ["foe:archer", "Archer"], ["foe:brute", "Brute"], ["foe:sorcerer", "Sorcerer"], ["boss", "Boss: Vikata"]]],
+	["Traps", [["trap:pit", "Pit"], ["trap:snare", "Net snare"], ["trap:log", "Rolling log"], ["trap:darts", "Dart face"], ["trap:fire", "Fire line"], ["trap:rocks", "Hanging rocks"]]],
+	["To throw", [["loose:stone", "Stone"], ["loose:boulder", "Boulder"], ["loose:log", "Log"], ["loose:pot", "Clay pot"], ["loose:firepot", "Fire pot"]]],
 	["Animals", [["animal:chital", "Spotted deer"], ["animal:blackbuck", "Blackbuck"], ["animal:peacock", "Peacock"], ["animal:macaque", "Monkey"], ["animal:elephant", "Elephant"],
 		["animal:dhole", "Wild dog"], ["animal:myna", "Myna"], ["animal:kite", "Kite"]]],
-	["Story", [["start", "Start here"], ["lamp", "Lamp shrine"], ["step:reach", "Go somewhere"], ["step:fight", "Clear a place"], ["step:gather", "Gather things"], ["step:run", "Timed run"],
+	["Story", [["start", "Start here"], ["lamp", "Lamp shrine"], ["stone", "Name stone"], ["step:reach", "Go somewhere"], ["step:fight", "Clear a place"], ["step:gather", "Gather things"], ["step:run", "Timed run"],
 		["step:chase", "Chase"], ["step:escort", "Escort"], ["step:defend", "Defend"], ["step:sneak", "Free captives"]]],
 ]
 const FOES := [["warrior", "Warrior"], ["scout", "Scout"], ["archer", "Archer"], ["brute", "Brute"], ["sorcerer", "Sorcerer"]]
@@ -135,6 +137,9 @@ static func things(d: Dictionary) -> Array:
 		t.along = [[b, 3]]
 		t.tip = "A bough grows over this spot, to hang from"
 	_rows(out, d, "palms", "Young palm", "plant", 0)
+	_rows(out, d, "great", "Great palm", "plant", 0)
+	for k in d.stones.size():
+		_make(out, "stones/%d" % k, "Name stone", "story", d.stones[k].at, 0, d.stones, d.stones[k]).tip = "Angada kneels and chants here. Its face looks to the camera"
 	_rows(out, d, "hides", "Hiding ferns", "plant", 0, func(h): return [num("How wide", h, 2, 1.0, 3.0, 0.1)], 2)
 	_rows(out, d, "burning", "Burning tree", "burnt", 0)
 	for k in d.rocks.size():
@@ -150,6 +155,11 @@ static func things(d: Dictionary) -> Array:
 	for k in d.animals.size():
 		var a: Dictionary = d.animals[k]
 		_make(out, "animals/%d" % k, _name("animal", a.kind), "animal", a.at, 0, d.animals, a, [pick("Kind", a, "kind", _options("animal"))])
+	for k in d.traps.size():
+		_trap(out, d, k)
+	for k in d.loose.size():
+		var l: Array = d.loose[k]
+		_make(out, "loose/%d" % k, _name("loose", l[0]), "stone", l, 1, d.loose, l, [pick("Kind", l, 0, _options("loose"))]).tip = "Angada can lift it and throw it"
 	for k in d.lamps.size():
 		var l: Dictionary = d.lamps[k]
 		var t := _make(out, "lamps/%d" % k, l.name, "story", l.at, 0, d.lamps, l, [text("Name", l, "name"), tick("Great shrine", l, "great")])
@@ -178,6 +188,30 @@ static func _rows(out: Array, d: Dictionary, name_: String, says: String, look: 
 			t.ring = r[ring]
 
 
+## The points that belong to each kind of trap: [key, what it is].
+const TRAP_POINTS := {"log": [["to", "Where the log stops"]], "darts": [["plate", "The stone he steps on"]], "fire": [["to", "Where the fire ends"]], "rocks": [["peg", "Where the rope is tied"]]}
+
+
+static func _trap(out: Array, d: Dictionary, k: int) -> void:
+	var r: Dictionary = d.traps[k]
+	var key := "traps/%d" % k
+	var props := []
+	if r.has("open"):
+		props = [tick("Open, so that all can see it", r, "open")]
+	var t := _make(out, key, _name("trap", r.kind), "foe", r.from if r.kind == "log" else r.at, 0, d.traps, r, props)
+	t.tip = "It catches whoever comes, rakshasas too"
+	if r.has("turn"):
+		t.turn = [r, "turn"]
+	var points: Array = TRAP_POINTS.get(r.kind, []).filter(func(p): return r.get(p[0], [])).map(func(p): return [r[p[0]], p[1], p[0]])
+	for e in r.get("wire", []).size():
+		points.append([r.wire[e], "Trip line, end %d" % (e + 1), "wire%d" % e])
+	for p in points:
+		t.along.append([p[0], 0])
+		var q := _make(out, "%s/%s" % [key, p[2]], p[1], "foe", p[0], 0, null, null)
+		q.small = true
+		q.owner = key
+
+
 static func _guards(out: Array, list: Array, key: String, owner: String) -> void:
 	for k in list.size():
 		var g: Dictionary = list[k]
@@ -186,7 +220,6 @@ static func _guards(out: Array, list: Array, key: String, owner: String) -> void
 		for f in FOES:
 			if SlicePlan.rakshasa(f[0]) == SlicePlan.rakshasa(g.kind):
 				says = f[1]
-				g.kind = f[0]
 		var t := _make(out, "%s/%d" % [key, k], says, "foe", beat[0] if beat else g.at, 0, list, g, [pick("Kind", g, "kind", FOES), more("Add a point to his round", "beat")])
 		t.owner = owner
 		t.builds = false
@@ -260,10 +293,6 @@ static func _step(out: Array, d: Dictionary, k: int) -> void:
 			before.append([o.id, step_name(o)])
 	var props := [text("Title", s, "title"), text("Told when he arrives", s, "intro", true), text("What the player reads", s, "goal"),
 		tick("Must be done to finish the level", s, "main"), pick("Comes after", s, "after", before)]
-	if not s.done.has("lore"):
-		s.done.lore = ""
-	if not s.done.has("title"):
-		s.done.title = ""
 	var end := [text("Title when it is done", s.done, "title"), text("Told when it is done", s.done, "lore", true)]
 	var key := "tasks/%d" % k
 	match s.type:
@@ -293,8 +322,6 @@ static func _step(out: Array, d: Dictionary, k: int) -> void:
 		return q
 	for i in s.get("marks", []).size():
 		var m: Array = s.marks[i]
-		if m.size() < 3:
-			m.append(0.0)
 		part.call("marks/%d" % i, "%s %d" % ["Garland" if s.what == "garland" else "Basket", i + 1], m, 0, s.marks, "story", [num("How high up", m, 2, 0.0, 14.0, 0.5, " m")]).builds = true
 	for i in s.get("path", []).size():
 		part.call("path/%d" % i, "Point %d of the way" % (i + 1), s.path[i], 0, s.path)
@@ -323,7 +350,7 @@ static func _step(out: Array, d: Dictionary, k: int) -> void:
 
 # ------------------------------------------------------------------ new things
 static func _free_id(d: Dictionary, stem: String) -> String:
-	var have := (d.camps + d.lamps + d.tasks).map(func(x): return x.id)
+	var have: Array = (d.camps + d.lamps + d.stones + d.tasks).map(func(x): return x.id)
 	var n := 1
 	while "%s%d" % [stem, n] in have:
 		n += 1
@@ -339,9 +366,6 @@ static func add(d: Dictionary, tool: String, at: Vector2, near := "") -> String:
 	var kind := tool.get_slice(":", 1) if ":" in tool else ""
 	var here := _p(at)
 	match tool.get_slice(":", 0):
-		"path":
-			d.trail.append(here + here + [3.8]) # the editor draws its other end out
-			return "trail/%d/1" % (d.trail.size() - 1)
 		"clearing":
 			d.trail.append(here + here + [8.0])
 			return "trail/%d" % (d.trail.size() - 1)
@@ -350,6 +374,7 @@ static func add(d: Dictionary, tool: String, at: Vector2, near := "") -> String:
 		"burnt": return _put(d, "burnt", here + [9.0])
 		"tree": return _put(d, "trees", [kind] + here + [{"k_banyan": 12.0, "k_banyan_old": 13.0, "k_peepal": 10.5, "k_bamboo": 8.0}.get(kind, 9.0)])
 		"palm": return _put(d, "palms", here)
+		"great": return _put(d, "great", here)
 		"hide": return _put(d, "hides", here + [1.7])
 		"burning": return _put(d, "burning", here)
 		"building": return _put(d, "buildings", [kind] + here + [0.0, 0.9])
@@ -360,11 +385,30 @@ static func add(d: Dictionary, tool: String, at: Vector2, near := "") -> String:
 			if kind in ["kite", "myna"]:
 				a.up = -1
 			return _put(d, "animals", a)
+		"loose": return _put(d, "loose", [kind] + here)
+		"trap":
+			var r := {"kind": kind, "at": here}
+			match kind:
+				"log":
+					r = {"kind": kind, "from": here, "to": _p(at, 0, -12), "wire": [_p(at, -3, -7), _p(at, 3, -7)]}
+				"darts":
+					r.plate = _p(at, 0, -4)
+				"fire":
+					r.to = _p(at, 6, 0)
+				"rocks":
+					r.peg = _p(at, -3.5, -3)
+					r.turn = 0.0
+				"pit":
+					r.open = false
+				"snare":
+					r.turn = 0.0
+			return _put(d, "traps", r)
 		"start":
 			d.start = here
 			return "start"
 		"lamp":
 			return _put(d, "lamps", {"id": _free_id(d, "lamp"), "name": "A lamp shrine", "at": here, "wake": _p(at, -1.8, -0.4), "great": false})
+		"stone": return _put(d, "stones", {"id": _free_id(d, "stone"), "at": here})
 		"boss":
 			d.boss = SlicePlan.filled({"at": here, "goal": "Bring down Vikata", "calls": "Vikata calls his warband", "calls_none": "Vikata calls, and nobody comes"}, SlicePlan.BOSS)
 			return "boss"
@@ -425,6 +469,8 @@ static func _new_step(d: Dictionary, kind: String, at: Vector2) -> String:
 		"sneak":
 			s.merge({"title": "Quietly now", "goal": "Free the captives", "entry": _p(at, 0, -12), "area": _p(at) + [11.0], "clear": [_p(at) + [6.0]], "captives": [{"at": _p(at, 0, 2), "yaw": 180, "name": "Vanara", "says": "You came! I knew somebody would."}],
 				"guards": [{"kind": "warrior", "beat": [_p(at, -5, -3), _p(at, 5, -3)]}, {"kind": "scout", "beat": [_p(at, 6, 4), _p(at, -5, 6)]}], "hides": [_p(at, -7, -5) + [1.7], _p(at, 7, -5) + [1.7], _p(at, -7, 5) + [1.7], _p(at, 4, 8) + [1.7]]}, true)
+	for m in s.get("marks", []):
+		m.append(0.0) # on the ground
 	var made := SliceTask.open(s)
 	d.tasks.append(made.d)
 	made.free()
@@ -451,6 +497,8 @@ static func add_to(d: Dictionary, t: Thing, what: String) -> String:
 			var last: Vector2 = Vector2(list.back()[0], list.back()[1]) if list else at
 			var before: Vector2 = Vector2(list[-2][0], list[-2][1]) if list.size() > 1 else last - Vector2(0, 6)
 			list.append(_p(last + ((last - before).normalized() * 6.0 if last != before else Vector2(0, 6))))
+			if what == "mark":
+				list.back().append(0.0)
 			return "%s/%s/%d" % [t.key, "marks" if what == "mark" else "path", list.size() - 1]
 		"ambush":
 			var last: Array = s.path.back() if s.path else s.at
@@ -511,7 +559,7 @@ static func twice(d: Dictionary, t: Thing) -> String:
 	if t.key.begins_with("trail/"):
 		key = "trail/%d" % (t.list.size() - 1) + ("/" + t.key.get_slice("/", 2) if t.key.get_slice_count("/") > 2 else "")
 	if t.item is Dictionary and t.item.has("id"):
-		t.list.back().id = _free_id(d, {"camps": "camp", "lamps": "lamp"}.get(t.key.get_slice("/", 0), "step"))
+		t.list.back().id = _free_id(d, {"camps": "camp", "lamps": "lamp", "stones": "stone"}.get(t.key.get_slice("/", 0), "step"))
 	for x in things(d):
 		if x.key == key:
 			if t.key.begins_with("trail/"):

@@ -810,7 +810,7 @@ func _finish(dt: float, before: Vector3) -> void:
 
 func _stand_on_world(dt: float, before: Vector3) -> void:
 	var w: SliceWorld = level.world
-	w.shy = calm() and not called
+	w.shy = (calm() or state == "search") and not called
 	var step: Dictionary = w.walk(before, position, radius, group == "boss")
 	w.shy = false
 	if step.blocked:
@@ -1247,7 +1247,7 @@ func go_home() -> void:
 func _towards(there: Vector3) -> Vector3:
 	var v := (there - position) * Vector3(1, 0, 1)
 	var w: SliceWorld = level.world
-	w.shy = calm() and not called
+	w.shy = (calm() or state == "search") and not called
 	var open := v.length() < 1.2 or w.open_way(position, there)
 	if open:
 		w.shy = false
@@ -1498,7 +1498,7 @@ func take_hit(amount: float, from: Vector3, power := 1.0, effect := "", wear := 
 			cd = 1.5
 			level.audio.play_at("roar", global_position, -4.0, 1.2)
 			level.hud.toast("Vikata loses his footing! Strike now")
-	if hp <= 0.0:
+	if hp <= 0.0 and not level.devotion.begs(self):
 		die(push)
 
 

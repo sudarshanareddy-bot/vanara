@@ -267,7 +267,7 @@ func _on_under(dt: float, to: Vector3, dist: float) -> void:
 		if arena.in_smoke(h.position):
 			tally[move_id][1] += 1 if h.dodge_t <= 0.0 and h.invuln <= 0.0 else 0
 			if h.dodge_t <= 0.0:
-				h.take_hit(move.dmg, h.position)
+				h.take_hit(move.dmg, h.position, true)
 
 
 ## Angada dropped on him out of the air.

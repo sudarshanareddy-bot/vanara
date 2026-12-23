@@ -231,6 +231,7 @@ func _cut_drum() -> void:
 
 func _free(c: Dictionary) -> void:
 	c.free = true
+	lv.devotion.deed("free", "%s%d" % [id, captives.find(c)])
 	c.bonds.queue_free()
 	lv.audio.play_at("bell", c.at, -12.0, 1.3)
 	lv.hero.bhakti = minf(lv.hero.max_bhakti, lv.hero.bhakti + 20.0)
@@ -264,6 +265,7 @@ func _way_out(from: Vector3) -> Vector3:
 
 func _finish() -> void:
 	done = true
+	lv.devotion.deed("help", id)
 	lv.scouts_freed = lv.scouts_freed or d.weakens_boss
 	lv.progress.want()
 	var gift: bool = not seen and d.gift != "" and lv.progress.gift(d.gift)

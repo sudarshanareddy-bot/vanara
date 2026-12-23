@@ -62,12 +62,33 @@ func _all() -> void:
 			_tell(false, "The camp %s is so near the start that the fight begins at once" % id, c.at)
 	for m in lv.missions:
 		_task(m, seen)
+	for t in d.traps:
+		_trap(t)
+	for l in d.loose:
+		if not SliceLoose.book.has(l[0]):
+			_tell(true, "Something to throw is a \"%s\", and there is no such thing" % l[0], [l[1], l[2]])
+		else:
+			_reach("A " + SliceLoose.book[l[0]].name, [l[1], l[2]], false)
 	if plan.boss.is_empty() and not lv.missions.any(func(m): return m.d.main):
 		_tell(true, "Nothing ends this level: mark a step as \"must be done\", or give it a boss")
 	if not plan.boss.is_empty():
 		_reach("The boss", plan.boss.at)
 	if d.lamps.is_empty() and lv.missions.size() + d.camps.size() > 2:
 		_tell(false, "There is no lamp shrine. After a fall he goes back to the start or the last step")
+
+
+func _trap(t: Dictionary) -> void:
+	var at: Array = t.wire[0] if t.get("wire", []) else t.get("at", t.get("from", [0, 0]))
+	if not SliceTraps.KINDS.has(t.kind):
+		return _tell(true, "A trap is a \"%s\", and there is no such trap" % t.kind, at)
+	for key in {"log": ["from", "to"], "darts": ["at", "plate"], "fire": ["at", "to"]}.get(t.kind, ["at"]):
+		if not t.has(key):
+			return _tell(true, "A trap (%s) does not say where its \"%s\" is" % [t.kind, key], at)
+	if t.kind != "log" or t.get("wire", []):
+		_reach("A trap (%s)" % t.kind, t.plate if t.kind == "darts" else at)
+	for l in lv.plan.d.lamps:
+		if Vector2(l.wake[0] - at[0], l.wake[1] - at[1]).length() < 4.0:
+			_tell(true, "A trap (%s) lies where he wakes at the lamp \"%s\"" % [t.kind, l.name], at)
 
 
 func _kind(what: String, kind: String, at: Array) -> void:

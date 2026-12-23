@@ -8,5 +8,6 @@ parts=$(cd "$out" && ls Vanara.exe.part* | paste -sd+)
 n=$(ls "$out"/Vanara.exe.part* | wc -l)
 printf '@echo off\r\ncd /d "%%~dp0"\r\ncopy /b %s Vanara.exe\r\nif errorlevel 1 (\r\n  echo Something went wrong. The part files were kept.\r\n  pause\r\n  exit /b 1\r\n)\r\ndel Vanara.exe.part*\r\necho Done. Double-click Vanara.exe to play.\r\npause\r\n' "$parts" > "$out/Put Vanara together.bat"
 sed "s/@VERSION@/$1/g; s/@PARTS@/$n/g" tools/how_to_play.txt > "$out/HOW-TO-PLAY.txt"
-cp CREDITS.md "$out/CREDITS.md"
+cp CREDITS.md HOW-TO-EDIT-LEVELS.txt "$out/"
+cp docs/MAKING-LEVELS.md "$out/"
 cat "$out"/Vanara.exe.part* | cmp - build/windows/Vanara.exe && echo "$n parts, whole"

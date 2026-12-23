@@ -10,9 +10,11 @@ extends Node
 ##   --slice-lush   save stills of the land from fixed places
 ##   --slice-moves   film running, climbing, leaping and striking
 ##   --slice-fight   film the weapons, finishers and the tail hang
+##   --slice-bhakti  film name stones, mercy, the shield, the great tree and the Bhakti page
 ##   --slice-craft   film the trees, the crafted weapons and the satchel
 ##   --slice-traps   film lifting, throwing and every trap
 ##   --slice-ui   save a picture of every screen, sign and hint
+##   --slice-editor   save pictures of the level editor at work
 ##   --slice-tasks   film The Mango Groves being played (level=mango_groves)
 ##   --slice-story   save pictures of talks, films and leaves of lore
 ##   --slice-mood   film the land sickening near rakshasas, and healing
@@ -61,7 +63,8 @@ func _ready() -> void:
 	SliceRakshasa.old = "--old-enemies" in args
 	SliceLevel.quality = int(settings.quality)
 	level = SliceLevel.new()
-	level.plan = SlicePlan.open(_which_level(args))
+	level.plan = SliceDesk.plan() if SliceDesk.on else SlicePlan.open(_which_level(args))
+	level.draft = SliceDesk.on and not SliceDesk.trying
 	level.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(level)
 	hud = SliceHud.new()
@@ -113,6 +116,12 @@ func _ready() -> void:
 	if "--slice-traps" in args:
 		add_child(load("res://slice/tests/trap_shots.gd").new())
 		return
+	if "--slice-bhakti" in args:
+		add_child(load("res://slice/tests/devotion_shots.gd").new())
+		return
+	if "--slice-editor" in args:
+		add_child(load("res://slice/tests/editor_shots.gd").new())
+		return
 	if "--slice-tasks" in args:
 		add_child(load("res://slice/tests/task_shots.gd").new())
 		return
@@ -133,6 +142,12 @@ func _ready() -> void:
 		return
 	if "--slice-shots" in args:
 		add_child(load("res://slice/tests/slice_shots.gd").new())
+		return
+	if SliceDesk.on:
+		if SliceDesk.trying:
+			_begin()
+		else:
+			add_child(SliceEditor.new())
 		return
 	if next_place != "":
 		var place := next_place
@@ -212,6 +227,20 @@ func begin_from(place: String, id := "") -> void:
 	_begin(place)
 
 
+## Opens the level editor: "" makes a new level.
+func edit(id: String, only_play := false) -> void:
+	if id == "":
+		SliceDesk.fresh()
+	else:
+		SliceDesk.open(id)
+	SliceDesk.only_play = only_play # a level of one's own never takes the place of the journey
+	SliceDesk.trying = only_play
+	menu.wait_for("The level editor" if not only_play else SlicePlan.open(id).title)
+	for i in 3:
+		await get_tree().process_frame
+	get_tree().reload_current_scene()
+
+
 ## Builds another level, and begins it at this place.
 func open_level(id: String, place := "") -> void:
 	next_level = id
@@ -227,7 +256,10 @@ func open_level(id: String, place := "") -> void:
 func _begin(place := "start") -> void:
 	menu.close()
 	hud.fade.color.a = 1.0
+	level.progress.keeps = not SliceDesk.trying
 	level.start_play(place)
+	if SliceDesk.trying and SliceDesk.from != Vector3.INF:
+		level.stand_at(SliceDesk.from)
 	hud.set_play_visible(true)
 	hud.fade_to(0.0, 1.6)
 	_pointer()
@@ -263,6 +295,9 @@ func last_light() -> void:
 
 func leave() -> void:
 	level.progress.save()
+	SliceDesk.trying = false # tried out from the editor: back to it
+	if SliceDesk.only_play:
+		SliceDesk.close()
 	get_tree().paused = false
 	Engine.time_scale = 1.0
 	get_tree().reload_current_scene()

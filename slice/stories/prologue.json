@@ -97,6 +97,9 @@
 		{"card": "eight", "when": ["entered:watchers"]},
 		{"card": "scouts", "when": ["stage:won"]},
 		{"card": "shuka", "when": ["stage:won"]},
-		{"card": "angada", "when": ["stage:won"]}
+		{"card": "angada", "when": ["stage:won"]},
+		{"card": "name", "when": ["deed:chant"]},
+		{"card": "mercy", "when": ["deed:spare"]},
+		{"card": "trees", "when": ["power:tree"]}
 	]
 }

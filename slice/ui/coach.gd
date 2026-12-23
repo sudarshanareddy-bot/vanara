@@ -14,6 +14,8 @@ const LESSONS := [ ## the first useful one is shown
 	["light", "[s_attack]  Strike. Keep pressing for a combo"],
 	["heavy", "[s_heavy]  Heavy blow. Hold it to hit harder"],
 	["wave", "[s_power]  Bhakti Wave throws them all back"],
+	["shield", "[s_shield]  Raise the Rama Nama shield"],
+	["spare", "He has given up. [s_interact]  lets him go"],
 	["slam", "Leap at them, then [s_attack]  in the air to slam"],
 	["move", "[move]  Walk"],
 	["jump", "[s_jump]  Jump. Press it again in the air"],
@@ -31,7 +33,7 @@ const LESSONS := [ ## the first useful one is shown
 	["wheel", "Hold [s_wheel]  to choose another weapon"],
 	["moves", "[s_moves]  See every move, at any time"],
 ]
-const FIGHT := ["dodge", "snare", "heal", "light", "heavy", "wave", "slam"]
+const FIGHT := ["dodge", "snare", "heal", "light", "heavy", "wave", "shield", "spare", "slam"]
 
 static var learned := {}
 static var enabled := true
@@ -134,7 +136,7 @@ func _show(id: String) -> void:
 	_idle_t = 0.0
 	for q in LESSONS:
 		if q[0] == id:
-			_line = q[1]
+			_line = (q[1] as String).replace("[s_shield]", hud.level.devotion.shield_button())
 
 
 func _draw_leaf() -> void:
@@ -179,6 +181,8 @@ func _useful(id: String, h: SliceHero, lv: SliceLevel) -> bool:
 		"light": return fight > 0
 		"heavy": return fight > 0 and learned.has("light")
 		"wave": return h.bhakti >= SliceHud.WAVE and _near(h, lv, 6.0, true) >= 2 and learned.has("heavy")
+		"shield": return lv.devotion.has("shield") and h.bhakti >= 30.0 and (not lv.bolts.is_empty() or fight > 2)
+		"spare": return lv.devotion.spared.any(func(s): return not s.gone)
 		"slam": return h.in_crown() and h.mover.state != "hang" and fight > 0
 		"move": return _walked < 3.0
 		"jump": return calm and learned.has("move")
@@ -206,6 +210,8 @@ func _done(id: String, h: SliceHero, lv: SliceLevel) -> bool:
 		"light": return h.combo_i >= 2 or h.attacking() and h.weapon == "sling"
 		"heavy": return h.attacking() and h.mv.has("charge") or h.charge > 0.3
 		"wave": return h.power_cd > 0.5
+		"shield": return lv.devotion.shield.left > 0.0
+		"spare": return lv.devotion.did("spare")
 		"slam": return h.mover.plunging
 		"move": return _walked > 4.0
 		"jump": return h.mover.state == "air" and h.mover.jumps_left <= 0

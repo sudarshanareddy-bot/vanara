@@ -91,6 +91,34 @@ func _bow() -> void:
 	await _fight("bow", 6.5)
 
 
+## A few large pictures to show to people.
+func _show_() -> void:
+	step = 1000
+	var bag := lv.bag
+	bag.d.goods = {"softwood": 3, "rope": 4, "hardwood": 1, "stone": 2, "bamboo": 5, "iron": 2, "sap": 3, "leaf": 4}
+	await _by(_tree_of("palm"))
+	foe = _foe(h.position + Vector3(-1.6, 0, 1.6), 900.0)
+	await _wait(0.3)
+	await _press("s_interact")
+	for i in 5:
+		await _wait(0.2)
+		await _still("palm%d" % i)
+	await _spot()
+	_own("hammer")
+	foe = _foe(h.position + Vector3(1, 0, 1).normalized() * 2.4, 900.0)
+	_foe(h.position + Vector3(1.6, 0, 0.4), 900.0)
+	await _wait(0.2)
+	await _press("s_attack")
+	for i in 4:
+		await _wait(0.13)
+		await _still("hammer%d" % i)
+	await _spot()
+	get_parent().toggle_pause(false, true)
+	for i in 14:
+		await get_tree().process_frame
+	await _still("satchel")
+
+
 ## One arrow and one full draw, every frame, to see the arrow fly.
 func _arrow() -> void:
 	await _spot()
@@ -167,6 +195,8 @@ func _cures() -> void:
 
 
 func _still(what: String) -> void:
+	RenderingServer.render_loop_enabled = true
+	await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png("res://shots/moves/%s/%s.png" % [folder, what])
 	print("snap ", what)

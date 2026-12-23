@@ -29,6 +29,8 @@ const MOVES := [
 		["[s_jump] [s_attack]", "Diving slam; harder from higher up"],
 		["[s_interact]", "Finish a dazed enemy; tear out a young palm"],
 		["[s_power]", "Bhakti Wave, for four petals of the lotus"],
+		["[s_shield]", "Rama Nama shield, from Bhakti 2 (pad: hold [s_power])"],
+		["[s_interact]", "Let one go who kneels and gives up"],
 	]],
 	["Weapons", [
 		["[s_wheel]", "Hold: choose. Tap: the one before"],
@@ -41,11 +43,18 @@ const MOVES := [
 		["[s_call]", "Call like a koel: one guard comes to look"],
 		["[s_interact]", "Silent takedown: from behind, leaves or above"],
 	]],
+	["Lift, throw, traps", [
+		["[s_interact]", "Lift a stone, log, pot or body; again: set it down"],
+		["[s_attack]", "Throw what you hold where you aim"],
+		["[s_interact]", "Hold beside a trap to make it harmless"],
+		["[s_trap]", "Set a trap of your own. Hold: choose which"],
+	]],
 	["Healing and making", [
 		["[s_heal]", "Take medicine. Hold: choose which"],
 		["[s_interact]", "Shake, cut or pull at a tree; a blow does it too"],
 		["[s_bag]", "Your satchel: make medicine and weapons"],
 		["[s_interact]", "Light a diya, or rest at one: heals you and saves"],
+		["[s_interact]", "Chant at a name stone: fills the lotus"],
 	]],
 ]
 
@@ -77,6 +86,8 @@ func press_sound() -> void:
 
 
 func close() -> void:
+	if page in ["satchel", "bhakti"] and main.level.mode == "play":
+		main.hud.set_play_visible(true)
 	page = ""
 	_waits = null
 	if _root:
@@ -408,12 +419,23 @@ func satchel(back := Callable(), at := "") -> void:
 	if not back.is_valid():
 		back = main.toggle_pause
 	_open("satchel", back, 0.42)
+	main.hud.set_play_visible(false) # its strip of goods lies where the signs are
 	SliceCoach.learned["bag"] = true
 	main.save_settings()
 	_heading("Satchel", "", 34.0)
 	var p := SliceSatchel.new()
 	p.menu = self
 	p.back = back
+	p.build(_root, at)
+
+
+# ------------------------------------------------------------------ devotion
+func bhakti(back: Callable, at := "") -> void:
+	_open("bhakti", back, 0.42)
+	main.hud.set_play_visible(false)
+	_heading("Bhakti", "", 34.0)
+	var p := SliceDevotionPage.new()
+	p.menu = self
 	p.build(_root, at)
 
 
@@ -596,11 +618,12 @@ func pause() -> void:
 	_column([
 		["Resume", main.toggle_pause],
 		["Satchel", satchel.bind(pause)],
+		["Bhakti", bhakti.bind(pause)],
 		["Leaves of lore", leaves.bind(pause)],
 		["Moves", moves.bind(pause)],
 		["Settings", settings.bind(pause)],
 		["Restart from the last lamp", main.last_light],
-		["Save and quit to title", main.leave],
+		["Save and quit to title" if not SliceDesk.trying else "Back to the title" if SliceDesk.only_play else "Back to the editor", main.leave],
 	], Vector2(100, 196), 440.0)
 	_go()
 
@@ -621,7 +644,7 @@ func finished(stats: Dictionary) -> void:
 			var w := SliceUi.line_width(r[1], SliceUi.title_font(), 32)
 			SliceUi.draw_line(row, Vector2(row.size.x - w - 8, 23), r[1], SliceUi.title_font(), 32, SliceUi.RED))
 		box.add_child(row)
-	_column([["Back to the title", main.leave], ["Credits", credits.bind(finished.bind(stats))]], Vector2(100, 200), 380.0)
+	_column([["Back to the title" if not SliceDesk.trying else "Back to the title" if SliceDesk.only_play else "Back to the editor", main.leave], ["Credits", credits.bind(finished.bind(stats))]], Vector2(100, 200), 380.0)
 	# he may still be jumping about: that must not choose anything
 	var first := _first
 	get_tree().create_timer(0.9).timeout.connect(func():
@@ -631,4 +654,29 @@ func finished(stats: Dictionary) -> void:
 
 # ------------------------------------------------------------------ the level editor's list
 func levels(back: Callable) -> void:
-	pass
+	_open("levels", back)
+	_heading("Level editor", "Make levels of your own, with mouse and keyboard")
+	_column([["A new level", main.edit.bind("")], ["Back", back]], Vector2(100, 200), 380.0)
+	var box := _sheet(540.0, 150.0, 90.0)
+	var own := []
+	var games := []
+	for id in SlicePlan.list():
+		var p := SlicePlan.open(id)
+		(own if p.mine else games).append(p)
+	box.add_child(SliceRow.make("head", "Your levels"))
+	if own.is_empty():
+		box.add_child(SliceRow.make("note", "None yet. Begin a new one, or change a copy of one below."))
+	for p: SlicePlan in own:
+		var r := SliceRow.make("go", p.title, null, [], "Change it" if p.trouble == "" else p.trouble)
+		r.on_press = main.edit.bind(p.id)
+		box.add_child(r)
+		if p.trouble == "":
+			var play := SliceRow.make("go", "      Play it")
+			play.on_press = main.edit.bind(p.id, true)
+			box.add_child(play)
+	box.add_child(SliceRow.make("head", "The game's levels"))
+	for p: SlicePlan in games:
+		var r := SliceRow.make("go", p.title, null, [], "Change a copy of it. The game keeps its own")
+		r.on_press = main.edit.bind(p.id)
+		box.add_child(r)
+	_go()

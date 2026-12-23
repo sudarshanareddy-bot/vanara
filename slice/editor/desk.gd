@@ -1,0 +1,251 @@
+class_name SliceDesk
+extends RefCounted
+## What lies on the level editor's desk: the level being made, every change
+## made to it (so that all of them can be undone), and its files. It outlives
+## the editor's window, so that trying the level out and coming back loses
+## nothing. Nothing in here draws anything.
+
+const KEEP := 60 ## older copies of a level that are kept
+const STEPS := 150 ## changes that can be undone
+
+static var on := false ## the editor is open (or its level is being tried out)
+static var trying := false ## the level is being played
+static var only_play := false ## chosen from the menu to be played, not changed
+static var from := Vector3.INF ## where the trial begins; INF: at the start
+static var id := "" ## "" until it is saved for the first time
+static var saved := "" ## how it is on disk
+static var steps: Array[String] = []
+static var at := 0
+static var view := [0.0, 0.0, 34.0] ## where the editor's camera was: x, z, how far
+static var chosen := ""
+static var news := "" ## to tell when the window opens
+
+
+# ------------------------------------------------------------------ opening
+## A new, small, empty level.
+static func fresh() -> void:
+	_lay("", {
+		"name": "My level", "chapter": -1, "seed": randi() % 9000 + 1, "land": {"middle": [0, 26], "half": [40, 46]}, "start": [0, 0],
+		"trail": [[0, -2, 0, 20, 4], [0, 28, 0, 28, 8]], "hills": [[18, 10, 7, 4.5], [-20, 34, 8, 5.5]],
+		"trees": [["k_mango", -7, 14, 9], ["k_banyan", 13, 32, 12]],
+	})
+	news = "A new level. Choose something on the left, then click on the land"
+
+
+## Opens a level. One of the game's own is copied: the game keeps its own.
+static func open(name_: String) -> void:
+	var p := SlicePlan.open(name_)
+	var d := p.d
+	if not p.mine:
+		d.name = "My " + p.title.trim_prefix("The ")
+		d.chapter = -1
+		d.erase("about")
+	_lay(name_ if p.mine else "", d)
+	if p.trouble != "":
+		news = p.trouble + ". An older copy may be under History"
+	var lost := _unsaved(id)
+	if p.mine and FileAccess.file_exists(lost):
+		var text := FileAccess.get_file_as_string(lost)
+		if JSON.parse_string(text) is Dictionary and text != saved:
+			steps.append(text)
+			at = 1
+			news = "Brought back what was not saved last time. Undo takes it away again"
+
+
+static func _lay(name_: String, d: Dictionary) -> void:
+	on = true
+	trying = false
+	id = name_
+	from = Vector3.INF
+	chosen = ""
+	news = ""
+	steps = [write(full(d))]
+	saved = steps[0] if id != "" else ""
+	at = 0
+	view = [float(d.start[0]), float(d.start[1]) + 12.0, 34.0] if d.has("start") else [0.0, 12.0, 34.0]
+
+
+static func close() -> void:
+	if id != "" or steps.size() > 1:
+		_forget()
+	on = false
+	trying = false
+	only_play = false
+	steps = []
+
+
+## A level with nothing left out, so that all of it can be changed.
+static func full(d: Dictionary) -> Dictionary:
+	var out := SlicePlan.filled(d, SlicePlan.FIRST)
+	out.camps = out.camps.map(func(c): return SlicePlan.filled(c, SlicePlan.CAMP))
+	if not out.boss.is_empty():
+		out.boss = SlicePlan.filled(out.boss, SlicePlan.BOSS)
+	out.tasks = out.tasks.map(func(t):
+		var one := SliceTask.open(t) # a step that has a file of its own is written in full
+		var s: Dictionary = one.d
+		one.free()
+		s.done = SlicePlan.filled(s.done, {"title": "", "lore": ""})
+		for m in s.get("marks", []):
+			if m.size() < 3:
+				m.append(0.0)
+		return s)
+	out.ending = {"page": out.ending.get("page", out.ending.get("title", "Well done")), "says": out.ending.get("says", out.ending.get("text", ""))}.merged(out.ending)
+	if out.groves.is_empty():
+		out.groves = SlicePlan.GROVES.duplicate(true)
+	return out
+
+
+# ------------------------------------------------------------------ changes
+static func now() -> Dictionary:
+	return full(JSON.parse_string(steps[at]))
+
+
+static func plan() -> SlicePlan:
+	var p := SlicePlan.new()
+	p.take(now())
+	p.id = id if id != "" else "my_new"
+	p.mine = true
+	return p
+
+
+## Remembers how the level is now. False when nothing has changed.
+static func remember(d: Dictionary) -> bool:
+	var text := write(d)
+	if text == steps[at]:
+		return false
+	steps.resize(at + 1)
+	steps.append(text)
+	if steps.size() > STEPS:
+		steps.pop_front()
+	at = steps.size() - 1
+	_put(_unsaved(id), text) # in case the power fails
+	return true
+
+
+static func undo() -> bool:
+	at -= 1
+	if at < 0:
+		at = 0
+		return false
+	return true
+
+
+static func redo() -> bool:
+	at += 1
+	if at >= steps.size():
+		at = steps.size() - 1
+		return false
+	return true
+
+
+static func changed() -> bool:
+	return steps[at] != saved
+
+
+# ------------------------------------------------------------------ files
+static func _past(name_: String) -> String:
+	return SlicePlan.dir + "history/" + name_ + "/"
+
+
+static func _unsaved(name_: String) -> String:
+	return SlicePlan.dir + "history/" + (name_ if name_ != "" else "my_new") + ".unsaved.json"
+
+
+static func _put(path: String, text: String) -> bool:
+	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+	var f := FileAccess.open(path + ".part", FileAccess.WRITE)
+	if f == null:
+		return false
+	f.store_string(text)
+	f.close()
+	# only a whole file takes the place of the old one
+	return DirAccess.rename_absolute(path + ".part", path) == OK
+
+
+static func _forget() -> void:
+	if FileAccess.file_exists(_unsaved(id)):
+		DirAccess.remove_absolute(_unsaved(id))
+
+
+## Saves the level, and keeps the copy it replaces. False when the disk refuses.
+static func save() -> bool:
+	if id == "":
+		_forget()
+		id = _new_id(now().name)
+	var path := SlicePlan.dir + id + ".json"
+	if FileAccess.file_exists(path):
+		var stamp := Time.get_datetime_string_from_system(false).replace(":", "-").replace("T", " ")
+		_put(_past(id) + stamp + ".json", FileAccess.get_file_as_string(path))
+		var all := past()
+		for old in all.slice(KEEP):
+			DirAccess.remove_absolute(_past(id) + old)
+	if not _put(path, steps[at]):
+		return false
+	saved = steps[at]
+	_forget()
+	return true
+
+
+## Older copies, the newest first.
+static func past() -> Array:
+	if id == "" or not DirAccess.dir_exists_absolute(_past(id)):
+		return []
+	var out := Array(DirAccess.get_files_at(_past(id)))
+	out.sort()
+	out.reverse()
+	return out
+
+
+static func bring_back(file: String) -> bool:
+	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(_past(id) + file))
+	return d is Dictionary and remember(full(d))
+
+
+static func _new_id(name_: String) -> String:
+	var stem := ""
+	for c in name_.to_lower():
+		stem += c if c in "abcdefghijklmnopqrstuvwxyz0123456789" else "_"
+	stem = "my_" + stem.trim_prefix("my ").trim_prefix("my_").replace("__", "_").trim_suffix("_").left(30)
+	if stem in ["my_", "my_new"]:
+		stem = "my_level"
+	var out := stem
+	var n := 2
+	while SlicePlan.exists(out):
+		out = "%s_%d" % [stem, n]
+		n += 1
+	return out
+
+
+# ------------------------------------------------------------------ writing
+## The file as a person would write it: one thing on each line, whole numbers
+## without a point, and nothing that is as it would be anyway.
+static func write(d: Dictionary) -> String:
+	var lines := []
+	for k in d:
+		if k != "format" and k != "id" and SlicePlan.FIRST.has(k) and _same(d[k], SlicePlan.FIRST[k]):
+			continue
+		if k == "id":
+			continue
+		var v: Variant = d[k]
+		if v is Array and not v.is_empty() and (v[0] is Array or v[0] is Dictionary):
+			lines.append("\t%s: [\n\t\t%s\n\t]" % [JSON.stringify(k), ",\n\t\t".join(v.map(func(x): return JSON.stringify(_tidy(x), "", false)))])
+		else:
+			lines.append("\t%s: %s" % [JSON.stringify(k), JSON.stringify(_tidy(v), "", false)])
+	return "{\n%s\n}\n" % ",\n".join(lines)
+
+
+static func _same(a: Variant, b: Variant) -> bool:
+	return JSON.stringify(_tidy(a)) == JSON.stringify(_tidy(b))
+
+
+static func _tidy(v: Variant) -> Variant:
+	if v is float:
+		return int(v) if v == roundf(v) and absf(v) < 1e9 else snappedf(v, 0.001)
+	if v is Array:
+		return v.map(_tidy)
+	if v is Dictionary:
+		var out := {}
+		for k in v:
+			out[k] = _tidy(v[k])
+		return out
+	return v
