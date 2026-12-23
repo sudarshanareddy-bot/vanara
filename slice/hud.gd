@@ -437,17 +437,17 @@ func _draw_weapon(h: SliceHero, at: Vector2) -> void:
 		board.draw_arc(c, 17.0, 0, TAU, 32, SliceUi.GOLD, 1.6, true)
 		_centre(board, str(count), c, 22, SliceUi.IVORY if count > 0 else Color("ff7a63"))
 	# the others, one press away
-	var x := at.x - 108.0
+	var x := at.x - 114.0
 	for i in range(SliceMoves.ORDER.size() - 1, -1, -1):
 		var w: String = SliceMoves.ORDER[i]
 		if w == h.weapon:
 			continue
 		var c := Vector2(x, at.y + 30)
-		board.draw_circle(c, 31.0, Color(SliceUi.SHADE, 0.80), true, -1.0, true)
-		SliceUi.draw_icon(board, w, c, 48.0, Color.WHITE)
+		board.draw_circle(c, 36.0, Color(SliceUi.SHADE, 0.84), true, -1.0, true)
+		SliceUi.draw_icon(board, w, c, 64.0, Color.WHITE)
 		if show_buttons and not SliceKeys.pad:
-			SliceUi.draw_glyph(board, "s_weapon%d" % (i + 1), c + Vector2(-23, -26), 17)
-		x -= 72.0
+			SliceUi.draw_glyph(board, "s_weapon%d" % (i + 1), c + Vector2(-26, -30), 18)
+		x -= 82.0
 	if show_buttons:
 		SliceUi.draw_glyph(board, "s_wheel", Vector2(x + (14 if SliceKeys.pad else 4), at.y + 30), 17, 0.8)
 		var heavy: String = {"spear": "Throw", "sling": "Far shot", "tree": "Crush"}.get(h.weapon, "Heavy")
@@ -460,7 +460,7 @@ func _draw_weapon(h: SliceHero, at: Vector2) -> void:
 		var n: String = SliceMoves.KIT[h.weapon].name
 		var a := minf(_weapon_t * 2.0, 1.0)
 		var w := font_title.get_string_size(n, HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x
-		SliceUi.draw_line(board, Vector2(at.x - 84.0 - w, at.y - 24), n, font_title, 28, Color(SliceUi.GOLD, a), 7)
+		SliceUi.draw_line(board, Vector2(at.x - 84.0 - w, at.y - 48), n, font_title, 28, Color(SliceUi.GOLD, a), 7)
 
 
 func _centre(ci: CanvasItem, t: String, at: Vector2, size: int, col: Color) -> void:

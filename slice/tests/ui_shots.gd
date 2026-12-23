@@ -230,13 +230,20 @@ func _demo() -> void:
 		await _press("s_attack", 2)
 		await _wait(0.24)
 	await _wait(0.9)
-	Input.action_press("s_wheel")
+	_send("s_wheel", true)
 	var w: SliceWheel = get_parent().hud.wheel
 	for i in 40:
 		if i > 12:
 			w._point = (w._way(1) * 80.0).lerp(Vector2.ZERO, maxf(0.0, 1.0 - (i - 12) / 8.0))
 		await _frame(Vector3.ZERO)
-	Input.action_release("s_wheel")
+	_send("s_wheel", false)
 	await _wait(0.5)
 	await _press("s_heavy", 14)
 	await _wait(1.6)
+
+
+func _send(action: String, down: bool) -> void:
+	var ev := InputEventAction.new()
+	ev.action = action
+	ev.pressed = down
+	Input.parse_input_event(ev)
