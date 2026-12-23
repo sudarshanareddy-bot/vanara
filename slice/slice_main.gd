@@ -38,7 +38,10 @@ func _ready() -> void:
 		_load_settings()
 	setup_input()
 	if _testing: # checks never touch the player's own journey
-		SliceSave.dir = "user://test_saves/"
+		var part := "".join(Array(args).filter(func(a): return a.begins_with("part="))).trim_prefix("part=")
+		if part.trim_prefix("save").is_valid_int():
+			part = "across" # one journey through several runs of the game
+		SliceSave.dir = "user://test_saves/%s/" % (part if part != "" else "other") # so that checks can run side by side
 		if not "keep" in args:
 			SliceSave.wipe()
 	SliceSave.open()
