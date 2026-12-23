@@ -136,3 +136,13 @@ A plain list of everything not done yet in Vanara. Ticked items are done.
 - [ ] Nine more powers stand on the page as "still to come"; each needs its own move when its chapter is built.
 - [ ] No sounds of their own yet (sound is held off). Points and costs are first guesses.
 - Checks: `part=bhakti`. Films: `--slice-bhakti scene=stone,mercy,shield,tree,page`.
+
+## v0.21.0 (23 Dec, traps, and lifting, carrying, throwing)
+- [x] Six rakshasa traps (`slice/traps`): pit, net snare, rolling log, dart face, fire line, hanging rocks. Each can be spotted, avoided, made harmless, or sprung on rakshasas.
+- [x] Four traps of Angada's own, made in the satchel: vine snare, bamboo spikes, rockfall, mango bait. T sets one.
+- [x] Stones, boulders, logs, pots, fire pots and silent bodies to lift, carry and throw (`slice/loose`, all numbers in `loose.json`).
+- [x] Guards find bodies; dazed heads from pots; rakshasas drown in the river.
+- [x] Both are lists in a level's file ("traps", "loose"), and tools in the level editor.
+- [ ] Illusion floors (the seventh trap of the design doc) and shaking a tree to drop things on heads.
+- [ ] No sounds of their own yet (sound is held off). Numbers are first guesses, judged by robots only.
+- Checks: `part=traps [only=lift,throws,body,pit,snare,log,darts,fire,rocks,own,saved,placed]`. Films: `--slice-traps scene=lift,throw,bodies,sign,pit,snare,netted,log,darts,fire,rocks,own,bait quick`.
