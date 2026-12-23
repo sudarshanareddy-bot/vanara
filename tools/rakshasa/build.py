@@ -1,6 +1,7 @@
 """Makes one rakshasa, or the weapons, for the game.
 
     /opt/bpyenv/bin/python tools/rakshasa/build.py warrior [look]      # look: only a quick picture in /tmp
+    /opt/bpyenv/bin/python tools/rakshasa/build.py chapala             # and "runner": vanaras (vanaras.py)
     /opt/bpyenv/bin/python tools/rakshasa/build.py weapons
 """
 import os
@@ -15,7 +16,9 @@ sys.path.insert(0, HERE)
 import body as B  # noqa: E402
 import designs as D  # noqa: E402
 import gear as G  # noqa: E402
+import vanaras  # noqa: E402
 
+D.DESIGNS.update(vanaras.DESIGNS)
 ROOT = os.path.join(HERE, "..", "..")
 OUT = os.path.join(ROOT, "slice", "assets", "rakshasa")
 
@@ -195,11 +198,13 @@ def make(name):
         push(low, m[k] + [0, -e * 0.5, 0], e * 2.6, [0, -e * 0.32, 0])
         m[k] = m[k] + np.array([0, -e * 0.3, 0])
     m["eye_size"] = e
-    # a heavy brow over them
-    push(low, m["brow"] + [0, 0, 0.004], 0.055, [0, -0.012, -0.004], (0.55, 1, 1.4))
+    if "mould" in d:
+        d["mould"](low, m, push)
+    else:  # a heavy brow over them
+        push(low, m["brow"] + [0, 0, 0.004], 0.055, [0, -0.012, -0.004], (0.55, 1, 1.4))
     w = four(base.weights, B.BODY_VERTS)
     g = G.Gear(low, faces, base.weights, bones)
-    for grp in ("helper-upper-teeth", "helper-lower-teeth"):
+    for grp in ("helper-upper-teeth", "helper-lower-teeth") if d.get("teeth", True) else ():
         ids = sorted({i for f in base.groups[grp] for i in base.faces[f]})
         at = {i: k for k, i in enumerate(ids)}
         g.add(v[ids], [[at[i] for i in base.faces[f]] for f in base.groups[grp]], (0.5, 0.4, 0.24), "bone", "DEF-head")
@@ -288,5 +293,6 @@ if __name__ == "__main__":
             print("done in %.0f s" % (time.time() - t0))
         else:
             import export
+            OUT = export.build.OUT = os.path.join(ROOT, "slice", "assets", d.get("out", "rakshasa"))
             export.body(name, d, base, r, low, faces, w, bones, m, g, k)
             print("done in %.0f s" % (time.time() - t0))

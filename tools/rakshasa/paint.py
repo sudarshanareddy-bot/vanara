@@ -60,6 +60,8 @@ def relief(v, no, w, m, d, seed=3):
     if d["skin"]["cracks"]:
         c = N.veins(v, 8.5, 0.03) * (1 - face * 0.7)
         h -= c * 0.005
+    if d["skin"]["paint"] == "vanara":
+        h *= 0.45  # soft, living skin
     if d["skin"]["paint"] in ("scars", "ash"):
         h += scars(v, m, N)[0] * 0.003
     return h
@@ -79,12 +81,51 @@ def scars(v, m, N):
     return s, None
 
 
+def pelt(p, no, ao, curve, w, m, k, N):
+    """A vanara: the colour of the fur, and the bare skin of face, ears, palms and soles."""
+    import vanaras
+    base, dark, light, bare = (np.array(k[q], np.float32) for q in ("base", "dark", "light", "face"))
+    c = np.broadcast_to(base, p.shape).copy()
+    big = N.fbm(p, 7, 3)
+    c = mix(c, light, np.clip(w["trunk"] * np.clip(-no[:, 1], 0, 1) * 0.55 + np.clip(-no[:, 2], 0, 1) * w["limb"] * 0.35, 0, 1))
+    c = mix(c, dark, np.clip(no[:, 1], 0, 1) * w["trunk"] * 0.55)
+    c = mix(c, dark, step(0.5, 0.75, big) * 0.35)
+    c = mix(c, dark, w["head"] * step(m["brow"][2], m["brow"][2] + 0.07, p[:, 2]) * 0.6)
+    c *= (0.8 + 0.4 * N(p, 160))[:, None]
+    # skin: warm where the blood is near, dark round the eyes, grey-brown on lips and nostrils
+    s = np.broadcast_to(bare, p.shape).copy()
+    s *= (0.86 + 0.28 * N.fbm(p, 60, 3))[:, None]
+    eye = np.minimum(np.linalg.norm((p - m["eye_l"]) * [0.8, 1, 1.1], axis=1), np.linalg.norm((p - m["eye_r"]) * [0.8, 1, 1.1], axis=1)) / m["eye_size"]
+    s = mix(s, [0.46, 0.16, 0.1], np.exp(-(np.linalg.norm((np.abs(p) - np.abs(m["mouth"] + [0.045, 0.0, 0.035])) * [1, 0.6, 1], axis=1) / 0.028) ** 2) * 0.45)
+    s = mix(s, bare * 0.5, step(2.6, 1.7, eye) * 0.55)
+    s = mix(s, bare * 0.16, step(1.5, 1.15, eye) * 0.9)
+    s = mix(s, bare * [0.62, 0.5, 0.5], step(0.03, 0.012, np.linalg.norm((p - m["lip"] - [0, 0, -0.022]) * [0.4, 0.4, 1.4], axis=1)) * 0.55)
+    s = mix(s, bare * 0.42, step(0.022, 0.01, np.linalg.norm((p - m["nose"] - [0, 0.004, -0.008]) * [0.9, 0.7, 1.2], axis=1)) * 0.6)
+    s = mix(s, bare * 0.3, step(0.45, 0.2, curve) * 0.5)
+    s = mix(s, bare * 1.35, step(0.6, 0.9, curve) * 0.35)
+    # a tilak of sandal paste with a red drop
+    x, z = np.abs(p[:, 0]), (p[:, 2] - m["brow"][2] - 0.004) / 0.03
+    palm = w["ends"] * step(0.75, 0.95, w["ends"]) * step(0.1, 0.5, -no[:, 2] * (w["arm"] > 0.4) - no[:, 2] * (w["leg"] > 0.4))
+    f = np.clip(vanaras.face(p, m) * 1.5 - 0.25 + (N(p, 120) - 0.5) * 0.5, 0, 1) * w["head"]
+    c = c * (1 - f[:, None]) + s * f[:, None]
+    pawc = np.broadcast_to(bare * [0.5, 0.42, 0.4], p.shape)
+    c = c * (1 - palm[:, None]) + pawc * palm[:, None]
+    toes = step(0.8, 1.0, w["ends"]) * 0.45
+    c = mix(c, bare * 0.4, toes * (1 - palm))
+    front = f * (p[:, 1] < m["ear"][1] - 0.03)
+    c = mix(c, [0.55, 0.025, 0.012], front * step(0.0042, 0.0028, x * (1 + 0.5 * np.clip(z, 0, 1))) * step(-0.25, -0.05, z) * step(0.75, 0.6, z))
+    c *= (0.42 + 0.58 * np.clip(ao * 1.15, 0, 1) ** 1.1)[:, None]
+    return np.clip(c, 0, 1), np.zeros(len(p), np.float32)
+
+
 def skin(p, no, ao, curve, w, m, d, seed=9):
     """p: place (metres, before he is scaled), ao and curve 0..1, w: masks per texel.
     Returns colour (linear) and how much it glows."""
     k = d["skin"]
     N = Noise(seed)
     p = p.astype(np.float32)
+    if k["paint"] == "vanara":
+        return pelt(p, no, ao, curve, w, m, k, N)
     big, fine = N.fbm(p, 9, 4), N.fbm(p, 70, 3)
     base, dark, light = (np.array(k[q], np.float32) for q in ("base", "dark", "light"))
     c = np.broadcast_to(base, p.shape).copy()
