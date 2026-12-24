@@ -37,6 +37,7 @@ def raiders():
     L.step("gift", "kubera", "The Lord of Treasures", 5, "Give thanks", area=L.at(5, 0, 3) + [5], gives="kubera", says="My brother took it from me, and you give it back without counting it. Then borrow it, for one evening. She is called Pushpaka. She goes where you think.", sky={"time": "evening", "weather": "clear"}, done=("Kubera's chariot", "It is made of flowers and gold, and it hums."))
     L.card("pushpaka", "The Flying Chariot", "Valmiki", "Uttara Kanda 15", "Pushpaka, \"the flowery one\", was made by Vishvakarma and belonged to Kubera, lord of treasures. Kubera was Ravana's elder half-brother and the first king of Lanka. Ravana drove him out and took the city and the chariot from him.\n\nAfter the war Rama flies home in it, and then sends it back to its owner.", "council", [0.5, 0.35, 0.5])
     L.ending("One Piece Missing", "\"That was Shuka,\" says Laghu. \"Wasn't it? He looked back.\"")
+    L.temples((1, "well"), (2, "mandapa_ruin"), (4, "lamp_tower"), (5, "hill_shrine"))
     return L
 
 
@@ -63,6 +64,7 @@ def laststand():
     L.boss("shuka", 3, "Stop Shuka", lamp="last", ring=15.0)
     L.card("shukafree", "Neither Cling nor Scorn", "Later tradition", "Adhyatma Ramayana, Yuddha Kanda", "In the Adhyatma Ramayana Shuka goes back to Ravana, tells him the truth and praises Rama before him. With that the curse ends. He becomes a sage again and goes back to his forest.\n\nThis game lets it take longer. Vali's last advice to Angada was: do not cling too much, and do not love too little. Both are great faults. Keep to the middle.", "shuka", [0.5, 0.5, 0.5], when=["stage:won"])
     L.ending("Use My Name", "\"Vajradamshtra is dead,\" said Angada. \"And a hut can be built again.\" In the morning an old man in bark clothes asked him to use his name. He had missed hearing it.")
+    L.temples((1, "relief_wall"), (2, "round_ruin", 0.8), (3, "rock_peak"))
     return L
 
 
@@ -77,7 +79,7 @@ def coronation():
     L.build("hall", 4, 0, 20, 3.14, 1.0)
     L.build("gopuram", 0, 0, -14, 0.0, 1.2)
     for q in [(1, 12, 3, -1.5), (2, -14, 4, 1.4), (3, -11, 2, 1.4)]:
-        L.build("hall", *q, 0.7)
+        L.build("mandapa", *q, 1.0)
     for q in [(2, -8, -5), (2, 8, -5), (4, -9, 4), (4, 9, 4)]:
         L.build("pillar", *q, 0.0, 1.0)
     L.lamp("gate", "The Gate of Ayodhya", 0, 6, 1)
@@ -115,6 +117,7 @@ def coronation():
     ], place=False, title="A Pair of Armlets", calls="Is Angada here? Let him through, please.")
     L.card("armlets", "Angada's Angadas", "Valmiki", "Yuddha Kanda 128", "Rama is crowned with water brought from the four seas and five hundred rivers. Then he gives gifts. Sugriva receives a golden garland, shining like the rays of the sun, and Angada a pair of armlets, set with cat's-eyes and jewels like moonbeams.\n\nThe Sanskrit word for an armlet worn on the upper arm is angada. Sita gives her own pearls to Hanuman.", "council", [0.5, 0.5, 0.55])
     L.ending("His Own Name", "On the way out Tara takes hold of his arm, and turns the armlet to the light, and says that it suits him. And has he eaten?")
+    L.temples((1, "mandapa"), (2, "tank"), (2, "lamp_tower"), (3, "tower_b"), (4, "lion_seated", 1.3), (4, "pillar_yali"), (0, "tower_a"))
     return L
 
 
@@ -181,4 +184,5 @@ def homecoming():
     L.film("ending",
            ("kishkindha", [0.5, 0.45, 0.45], [0.5, 0.45, 0.95], "The end", "He stood on the roof at the end of the race, out of breath, with forty small vanaras hanging on to him. The lamps were being lit. Down there somebody was laughing exactly like his father."),
            ("angada", [0.5, 0.4, 0.45], [0.5, 0.5, 0.9], "Vanara", "Know the time and the place. Bear what is pleasant and what is not. Do not love too much, or too little. He had it all by heart now. He looked round, to see who wanted to hear it."))
+    L.temples((0, "stone_chariot"), (1, "tank"), (2, "royal_platform", 0.8), (3, "mandapa"), (4, "lamp_tower"), (5, "well"), (6, "tower_b"))
     return L

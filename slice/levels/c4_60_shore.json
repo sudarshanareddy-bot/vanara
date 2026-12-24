@@ -143,6 +143,7 @@
 		{"id": "fog", "name": "The Fifth Day", "at": [5, 1], "wake": [3.0, 1.2]},
 		{"id": "beach", "name": "The Last Stone", "at": [6.5, 69], "wake": [4.5, 69.2]}
 	],
+	"buildings": [["guardian", 12.1, 103.0, -2.09, 1.0]],
 	"camps": [],
 	"folk": [
 		{"at": [5.2, 3.0], "yaw": 240, "look": "runner", "tint": "c0a070", "clip": "Idle", "when": []},

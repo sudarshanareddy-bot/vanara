@@ -41,6 +41,7 @@ def cursed():
     L.fight("clearing", "Fire in the Dark", 6, "ghoul ghoul ghoul ghoul ghoul brute", "Beat back the ghouls with your burning weapon", sky={"time": "night", "weather": "mist"},
             done=("Then it is quiet", "Too quiet. Even the ghouls are running, and not from you."))
     L.ending("One Lit Window", "Behind them, for the first time in years, there is a light in the dead forest. In front of them something very large turns over in its sleep.")
+    L.temples((2, "court_wall_broken"), (3, "round_ruin", 0.8), (4, "hero_stone", 1.2), (6, "temple_red"), (1, "doorway"))
     return L
 
 
@@ -73,6 +74,7 @@ def great_asura():
     L.film("ending",
            ("search", [0.4, 0.5, 0.6], [0.5, 0.5, 0.9], "Valmiki, Kishkindha Kanda 49 and 50", "They went on. The fire left Angada's hands. There were villages without lamps, and rivers full of teeth, and then days without any water at all."),
            ("hanuman", [0.6, 0.3, 0.5], [0.5, 0.4, 0.8], "Valmiki, Kishkindha Kanda 50", "Then birds flew out of a crack in the hill. Hanuman looked at them for a while. Their wings were wet."))
+    L.temples((1, "hero_stone"), (2, "terrace_ruin"), (3, "tower_c"), (4, "temple_red"))
     return L
 
 
@@ -116,6 +118,7 @@ def cave():
     L.stand("dvivida", 5, 4.6, 1.6)
     L.fight("last", "The Last of the Dark", 6, "ghoul ghoul brute ghoul ghoul", "Fight your way through, two against many", done=("A glow", "At the end of the cave, where there should be nothing at all, there is a golden light."))
     L.ending("Gold", "It is not the sun. It is trees.")
+    L.temples((2, "relief_wall"), (4, "carved_base"), (6, "doorway", 1.2), (5, "lion_seated"))
     return L
 
 
@@ -125,7 +128,7 @@ def golden_grove():
               realm="golden", sky=("day", "clear"), source="Valmiki, Kishkindha Kanda 50 and 51, and a side story", gift="ashvins", wide=3.4,
               intro="Trees of gold, fish of gold, a palace with nobody in it. Maya built it, and Maya loved tricks.", goal="Find who lives here")
     L.d["ponds"] = [L.at(2, -11, 3) + [5, 0.7], L.at(5, 9, 6) + [5, 0.7]]
-    L.build("hall", 6, 0, 16, 3.14, 0.8)
+    L.build("mandapa", 6, 0, 17, 3.14, 1.2)
     for q in [(1, -6, 3), (3, 7, 3), (4, -8, 2), (4, 8, 2)]:
         L.build("pillar", *q, 0.4, 0.95)
     L.build("elephant_stone", 2, 8, 5, -2.0, 0.9)
@@ -162,6 +165,7 @@ def golden_grove():
     ], place=False, title="The Keeper of the House", calls="Come closer. I do not bite, and the food is real.")
     L.card("svayamprabha", "Svayamprabha", "Valmiki", "Kishkindha Kanda 51 and 52", "Her name means \"she who shines by herself\". She is an ascetic dressed in deerskin, bright with the power of her long prayers. She feeds the starving vanaras and asks for their story.\n\nNobody who enters this cave can leave it alive by his own strength. She takes them out, with their eyes covered.", "search", [0.6, 0.5, 0.5])
     L.ending("The Keeper of the House", "She feeds them all. When they thank her, she says that there is just one difficulty about leaving.")
+    L.temples((1, "doorway"), (2, "tank"), (3, "carved_base"), (4, "tower_a"), (5, "lion_seated", 1.2), (6, "stone_temple"))
     return L
 
 
@@ -189,6 +193,7 @@ def guardian():
     L.film("ending",
            ("search", [0.6, 0.4, 0.5], [0.5, 0.5, 0.9], "Valmiki, Kishkindha Kanda 52 and 53", "They covered their eyes, and Svayamprabha led them out. When they looked again they saw the southern ocean. And the trees were in flower. The month was long over."),
            ("angada", [0.5, 0.45, 0.4], [0.5, 0.5, 0.8], "Valmiki, Kishkindha Kanda 53 to 55", "Angada sat down on the shore. Sugriva would never spare a son of Vali who came home with empty hands, he said. He would rather fast to death here. One by one, weeping, the others sat down beside him."))
+    L.temples((0, "doorway"), (1, "lion_seated", 1.2), (2, "stone_temple"), (3, "carved_base"), (4, "tower_b"))
     return L
 
 
@@ -238,6 +243,7 @@ def sampati():
     ], place=False, title="A Hundred Yojanas", others=[("laghu", -2, 2)], sky={"time": "morning", "weather": "clear"})
     L.card("sampati", "Wings Near the Sun", "Valmiki", "Kishkindha Kanda 58 to 63", "Sampati and Jatayu once raced to the sun. Jatayu grew weak, and Sampati covered him with his own wings, which burned away. He fell on the Vindhya and lived there for ages without flying.\n\nA sage had promised him that his wings would grow again on the day he told Rama's messengers where Sita was. In the middle of his story, while the vanaras watch, red feathers begin to sprout.", "jatayu", [0.6, 0.5, 0.7])
     L.ending("She Is Alive", "Alive. Nobody fasts any more. There is only one difficulty, and it is a hundred yojanas wide.")
+    L.temples((2, "shrine_carved"), (3, "hero_stone"), (5, "terrace_ruin"), (0, "rock_peak"))
     return L
 
 
@@ -285,4 +291,5 @@ def leap():
     L.film("ending",
            ("hanuman", [0.5, 0.55, 0.45], [0.5, 0.45, 0.95], "Valmiki, Kishkindha Kanda 67", "He grew until the flowers fell from the trees around him. He climbed Mahendra hill, and the hill groaned. \"I will go,\" he said, \"as an arrow goes from Rama's bow.\""),
            ("search", [0.3, 0.4, 0.5], [0.5, 0.4, 0.8], "Valmiki, Sundara Kanda 1", "And then the rock was empty, and there was a small dark dot over the sea. And there was nothing left for Angada to do but the thing that he was worst at. Wait."))
+    L.temples((0, "lamp_tower"), (2, "terrace_ruin"), (3, "rock_peak"), (4, "hill_shrine"))
     return L

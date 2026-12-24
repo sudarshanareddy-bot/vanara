@@ -22,7 +22,7 @@ def border():
     L.talk("asks", "tara", 0, [
         ("tara", "This stone is the border, Angada. Your father must never pass it."),
         ("angada", "He is afraid of nothing. Why should he fear a hill?"),
-        ("tara", "He once threw a dead demon, big as a house, and its blood fell on the hut of the sage Matanga. If Vali ever sets foot on this hill, he dies. Your uncle knows that. It is why he hides here."),
+        ("tara", "He once threw a dead demon, big as a house, and its blood fell on the hut of the sage Matanga. If Vali ever sets foot on this hill, he dies. That is why your uncle hides here."),
         ("?", [["Uncle Sugriva stole Father's throne.", "tara", "That is what your father believes. I was there. I believe it less every year."],
                ["Do you want me to fight him?", "tara", "I want you to look. That is harder."]]),
         ("tara", "See who his new friends are. Then come home and tell me, before you tell the king."),
@@ -56,6 +56,7 @@ def border():
     L.film("ending",
            ("hanuman", [0.62, 0.4, 0.5], [0.5, 0.45, 0.9], "Valmiki, Kishkindha Kanda 11 and 12", "Sugriva could not believe that anyone was strong enough to face Vali. So Rama set one arrow to his bow. It went through seven sala trees and the hill behind them, and came back to him."),
            ("search", [0.7, 0.55, 0.5], [0.5, 0.55, 0.8], "Side story", "Angada saw it from the hiding place of a boy who was told to go home. He understood it before anyone else in the palace. His father could die."))
+    L.temples((1, "lion_seated"), (2, "mandapa_ruin"), (4, "hill_shrine"), (6, "rock_peak"), (3, "doorway"))
     return L
 
 
@@ -64,12 +65,12 @@ def duel():
     L = Level("c1_08_duel", 8, 1, "The Duel", [(0, 0, 9), (-7, 21, 0), (2, 40, 10), (13, 58, 6), (4, 76, 8), (-9, 92, 0), (-6, 112, 13)],
               realm="garden", sky=("evening", "clouds"), source="Valmiki, Kishkindha Kanda 14 to 22",
               intro="A roar at the gates of Kishkindha. The whole city knows the voice.", goal="Reach your father")
-    L.build("hall", 0, 2, -14, 0, 0.9)
+    L.build("mandapa", 0, 2, -14, 0, 1.2)
     L.build("hut", 1, -9, 2, 1.4, 0.95)
     L.build("hut", 2, -14, 3, 1.5, 0.95)
     L.build("hut", 2, 15, -6, -1.3, 0.9)
     L.build("gopuram", 3, 15, 4, -0.9, 0.85)
-    L.build("arch", 5, 0, 0, 0.6, 1.2)
+    L.build("balance_gate", 5, 0, 0, 0.6, 1.4)
     for q in [(2, -8, 9), (2, 9, 9), (4, -9, 3), (4, 9, -2)]:
         L.build("pillar", *q, 0.4, 0.9)
     L.lamp("palace", "The Palace Steps", 0, 6, 2)
@@ -123,6 +124,7 @@ def duel():
     L.card("fourwords", "Four Things", "Valmiki", "Kishkindha Kanda 22", "Dying, Vali gives Sugriva the golden garland of Indra and asks him to treat Angada as his own son. Then he turns to Angada. Look to time and place. Bear pleasure and pain. Obey Sugriva and do not side with those who are against him. Be neither too fond nor without affection: keep to the middle.\n\nEverything Angada does afterwards can be read as an answer to those words.", "kishkindha", [0.45, 0.5, 0.5])
     L.card("ramaanswer", "Was It Just?", "Valmiki", "Kishkindha Kanda 17 and 18", "Vali accuses Rama for almost a whole chapter: you hid, I had no quarrel with you, what will good people say? Rama answers that a younger brother's wife is like a daughter, and that Vali broke that law.\n\nVali accepts the answer. Readers have argued about it for two thousand years, and the poem lets both of them speak.", "search", [0.5, 0.5, 0.6])
     L.ending("The King Is Dead", "He was still holding your hand.")
+    L.temples((2, "lamp_tower"), (2, "tank"), (3, "tower_b"), (4, "court_wall"), (1, "lion_seated"), (6, "tower_a"))
     return L
 
 
@@ -177,6 +179,7 @@ def grief():
     L.card("pyre", "The King's Pyre", "Valmiki", "Kishkindha Kanda 25", "Sugriva, Tara and Angada bring Vali to the river on a litter, and the whole city walks behind. Angada, weeping, lights the fire with Sugriva beside him, and walks round it. Then they all go down to the river and offer water.\n\nThe painting shows this day. It was made in the hills of Kangra about 1780.", "kishkindha", [0.5, 0.5, 0.8])
     L.ending("Lamps on the River", "In the morning Sugriva is crowned. At Rama's wish, Angada is named crown prince. The city cheers, and he hears it from very far away.")
     L.film("ending", ("kishkindha", [0.4, 0.4, 0.5], [0.5, 0.5, 0.9], "Valmiki, Kishkindha Kanda 26", "Sugriva was crowned king with water from the rivers and the seas. Rama asked for one thing: that Vali's son be named crown prince. Then the clouds came up from the south, and it began to rain."))
+    L.temples((6, "steps", 1.2), (6, "lamp_tower"), (4, "hero_stone", 1.2), (2, "shrine_carved"), (3, "tower_a"), (5, "well"))
     return L
 
 
@@ -225,6 +228,7 @@ def monsoon():
         ["lakshmana", "He has asked about you every day. Every single day. In the rain."], ["rama", "Is the village safe?"], ["angada", "Yes. All of them."], ["rama", "Then you brought more up this hill today than rice."]])
     L.card("rains", "Rama Waits Out the Rain", "Valmiki", "Kishkindha Kanda 27 and 28", "In the four months of the monsoon no army could move. Rama and Lakshmana lived in a cave on Prasravana hill. Valmiki stops the story there and lets Rama describe the rain: clouds like stairs to the sun, frogs like drums, a sky that seems wounded and bandaged with cloud.\n\nMany readers think it is the most beautiful chapter in the book.", "search", [0.4, 0.5, 0.6])
     L.ending("The Rain Hill", "Angada walks home in the rain and is not as angry as he was this morning. It annoys him.")
+    L.temples((0, "cave"), (2, "hill_shrine"), (3, "well"), (5, "rock_peak"), (6, "tank"))
     return L
 
 
@@ -234,7 +238,7 @@ def spy():
               realm="garden", paved=1, sky=("night", "rain"), source="Side story", gift="indra",
               intro="Somebody in the palace kitchens asks too many questions. And Chapala says he has no smell.", goal="Find the spy")
     L.build("hall", 0, -2, -14, 0.0, 0.9)
-    L.build("hall", 3, -17, 4, 1.45, 0.75)
+    L.build("mandapa", 3, -15, 4, 1.45, 1.0)
     L.build("gopuram", 6, 0, 15, 3.1, 0.85)
     L.build("hut", 1, 9, 3, -1.4, 0.95)
     L.build("hut", 2, 13, 3, -1.5, 0.95)
@@ -272,6 +276,7 @@ def spy():
     L.film("ending",
            ("council", [0.5, 0.5, 0.5], [0.5, 0.45, 0.9], "Valmiki, Kishkindha Kanda 31 to 35", "The rain stopped, and Sugriva had forgotten his promise. Lakshmana came through the city with his bowstring humming. Angada was the first to meet him. It was Tara who walked up to that anger and calmed it with nothing but words."),
            ("kishkindha", [0.6, 0.3, 0.5], [0.5, 0.4, 0.8], "Valmiki, Kishkindha Kanda 37", "And Sugriva, ashamed, sent out the call: to every mountain, every forest, every shore. Come."))
+    L.temples((0, "pillar_yali"), (1, "tank"), (2, "mandapa"), (3, "tower_c"), (4, "lamp_tower"), (5, "court_wall"), (6, "lion_seated", 1.2))
     return L
 
 
@@ -320,6 +325,7 @@ def armies():
         ("hanuman", "They come because somebody opened the cages. That story will be here before they are."),
     ], dx=-3, dz=-2, title="Fires on Every Hill")
     L.ending("Fires on Every Hill", "By morning the valley is full. Nobody has ever seen so many vanaras in one place, or heard so much quarrelling about breakfast.")
+    L.temples((2, "terrace_ruin"), (3, "well"), (5, "hill_shrine"), (6, "lamp_tower"), (4, "rock_peak"), (1, "hero_stone"))
     return L
 
 
@@ -356,6 +362,7 @@ def valley():
     L.boss("vikata2", 6, "Bring down Vikata", lamp="smoke", ring=14.6)
     L.card("smokecaptain", "Smoke and Wind", "Side story", "Made up for this game", "Vikata is a common name for rakshasas in the Ramayana; it means huge or ugly. The Smoke Captain is ours.\n\nShape-changing is not. Again and again Valmiki's rakshasas fight unseen, take other forms or fill the air with darkness, and again and again somebody has to find the one thing in all that smoke that can be hit.", "ravana", [0.5, 0.4, 0.7], when=["stage:won"])
     L.ending("The Road South Is Open", "This time there was no laughing. The elders say nothing when he comes back up the hill. They only stand up.")
+    L.temples((1, "shrine_carved"), (2, "court_wall_broken"), (3, "narasimha", 1.2), (4, "mandapa_ruin"), (5, "terrace_ruin"))
     return L
 
 
@@ -413,4 +420,5 @@ def directions():
     L.film("ending",
            ("council", [0.5, 0.55, 0.6], [0.5, 0.45, 0.95], "Valmiki, Kishkindha Kanda 45 to 47", "East, west and north they searched, mountain by mountain, until the month was over. Three armies came home with empty hands. The fourth did not come home."),
            ("hanuman", [0.5, 0.5, 0.5], [0.5, 0.5, 0.9], "Valmiki, Kishkindha Kanda 48", "It had gone south, into the Vindhya hills, and into a forest where nothing grew."))
+    L.temples((0, "lion_seated", 1.2), (1, "tower_a"), (2, "mandapa"), (3, "tower_b"), (4, "tank"), (5, "lamp_tower"))
     return L

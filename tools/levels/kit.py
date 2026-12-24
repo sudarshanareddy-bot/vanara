@@ -14,18 +14,31 @@ import json, math, os, random
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "slice")
 CHAPTER = {1: "CHAPTER ONE", 2: "CHAPTER TWO", 3: "CHAPTER THREE", 4: "CHAPTER FOUR", 5: "CHAPTER FIVE", 6: "CHAPTER SIX"}
-CITY = [["gopuram", -22, -34, -0.8, 2.0], ["gopuram", 16, -52, -0.7, 1.6], ["gopuram_old", -50, -10, -0.9, 1.7], ["hall", -40, -40, -0.8, 1.7]]
+CITY = [["gopuram", -22, -34, -0.8, 2.0], ["tower_b", 16, -52, -0.7, 2.0], ["tower_a", -50, -10, -0.9, 2.2], ["hall", -40, -40, -0.8, 1.7], ["tower_c", 2, -22, -0.8, 2.0], ["stone_temple", 34, -30, -0.8, 1.9]]
+GOLD_CITY = [["lanka_tower", -22, -34, -0.8, 2.2], ["lanka_temple", 16, -52, -0.7, 2.0], ["palace_tower", -50, -10, -0.9, 2.0], ["palace_tower", -4, -20, -0.8, 1.7], ["lanka_gate", 36, -28, -0.8, 1.8], ["lanka_tower", -44, -44, -0.8, 1.7]]
 KISHKINDHA = {"name": "Kishkindha", "kind": "city", "at": [250, 190], "r": 95, "h": 54, "note": "The cave city of the vanaras", "builds": CITY, "map": [-0.52, -0.44]}
 RISHYAMUKHA = {"name": "Rishyamukha", "kind": "hill", "at": [112, 372], "r": 125, "h": 92, "note": "The one hill Vali could never enter", "map": [0.62, -0.56]}
 PRASRAVANA = {"name": "Prasravana", "kind": "hill", "at": [330, 340], "r": 170, "h": 120, "note": "The rain hill. Its caves are dry in the monsoon", "map": [0.05, -0.6]}
 PAMPA = {"name": "Lake Pampa", "kind": "lake", "at": [64, 264], "r": 52, "note": "Rama and Lakshmana came along its shore"}
 VINDHYA = {"name": "The Vindhya hills", "kind": "hill", "at": [270, 330], "r": 180, "h": 130, "note": "Beyond them, the unknown south", "map": [-0.2, -0.6]}
 MAHENDRA = {"name": "Mahendra", "kind": "hill", "at": [230, 260], "r": 130, "h": 110, "note": "The hill from which Hanuman leapt", "map": [-0.4, -0.5]}
-LANKA = {"name": "Lanka", "kind": "city", "at": [250, 230], "r": 110, "h": 70, "note": "Ravana's city on the three-peaked hill", "builds": CITY, "map": [-0.4, -0.5]}
+LANKA = {"name": "Lanka", "kind": "city", "at": [250, 230], "r": 110, "h": 70, "note": "Ravana's city on the three-peaked hill", "builds": GOLD_CITY, "map": [-0.4, -0.5]}
 FAR = {1: [KISHKINDHA, RISHYAMUKHA, PRASRAVANA], 2: [VINDHYA], 3: [MAHENDRA], 4: [MAHENDRA], 5: [LANKA], 6: [LANKA]}
 LIFE = {"jungle": ["peacock", "macaque", "macaque", "chital", "chital", "elephant", "blackbuck"], "hills": ["blackbuck", "blackbuck", "macaque", "peacock", "chital"],
         "garden": ["peacock", "peacock", "macaque", "macaque", "chital"], "shore": ["macaque", "peacock", "chital", "macaque"], "isle": ["macaque", "peacock", "macaque"],
         "quarry": ["blackbuck", "macaque", "blackbuck"], "golden": ["peacock", "chital", "macaque"], "lanka": ["peacock", "macaque"]}
+
+
+def reach(kind, size=1.0):
+    """How far a building reaches from its middle, read from its solid blocks."""
+    known = {"hall": 13, "gopuram": 8, "hut": 5}
+    try:
+        b = json.load(open(os.path.join(ROOT, "assets", "build", kind + ".blocks.json")))
+        b = b["blocks"] if isinstance(b, dict) else b
+        r = max(math.hypot(abs(q[0]) + q[2], abs(q[1]) + q[3]) for q in b) + 0.8
+    except OSError:
+        r = 3
+    return known.get(kind, max(2.4, r)) * size
 
 
 def dist_seg(p, a, b):
@@ -56,7 +69,8 @@ class Level:
         s.cards = {}
         s.kick = CHAPTER[chapter]
         s.wide = wide
-        s.keep = []          # [x, z, r]: nothing is scattered here
+        s.keep = []  # [x, z, r]: nothing is scattered here
+        s.wanted = []
         a = None
         for w in s.way:
             if a:
@@ -216,7 +230,36 @@ class Level:
     def build(s, kind, i, dx, dz, yaw=0.0, size=1.0):
         p = s.at(i, dx, dz)
         s.d["buildings"].append([kind, p[0], p[1], yaw, size])
-        s.keep.append([p[0], p[1], {"hall": 13, "gopuram": 8, "gopuram_old": 8, "hut": 5, "arch": 5}.get(kind, 3) * size])
+        s.keep.append([p[0], p[1], 5 * size if kind == "arch" else reach(kind, size)])
+
+    def temples(s, *kinds):
+        """Buildings that look for a free place of their own beside a station and
+        face it: temples((2, "tank"), (4, "hill_shrine", 1.2)). They like to stand
+        up the screen from it, where they hide nothing."""
+        s.wanted += [(q + (1.0,))[:3] for q in kinds]
+
+    def _settle(s, mid, half):
+        for i, kind, size in s.wanted:
+            w, r = s.way[i], reach(kind, size)
+            best = None
+            for k in range(36):
+                a = math.tau * k / 36
+                for d in range(int(w[2] + r), int(w[2] + r) + 16):
+                    x, z = w[0] + math.sin(a) * d, w[1] + math.cos(a) * d
+                    if abs(x - mid[0]) + r > half[0] - 4 or abs(z - mid[1]) + r > half[1] - 4 or s.far(x, z) < r + 0.6:
+                        continue
+                    if any(math.hypot(x - h[0], z - h[1]) < h[2] + r for h in s.d["hills"]):
+                        continue
+                    cost = d + (0 if math.sin(a) + math.cos(a) > -0.2 else 9 + r)
+                    if best is None or cost < best[0]:
+                        best = (cost, x, z)
+                    break
+            if best is None:
+                print("   no room for", kind, "at", i, "in", s.id)
+                continue
+            _, x, z = best
+            s.d["buildings"].append([kind, r1(x), r1(z), round(math.atan2(w[0] - x, w[1] - z), 2), size])
+            s.keep.append([r1(x), r1(z), r])
 
     def hill(s, i, dx, dz, r, h):
         p = s.at(i, dx, dz)
@@ -289,6 +332,7 @@ class Level:
         d.setdefault("land", {"middle": [r1(mx), r1(mz)], "half": [r1(max(34, (max(xs) - min(xs)) / 2 + 26)), r1(max(34, (max(zs) - min(zs)) / 2 + 24))]})
         half, mid = d["land"]["half"], d["land"]["middle"]
         walled = d["realm"] in ("cave", "golden")
+        s._settle(mid, half)
         if d.pop("scatter_hills", True):
             n = 0
             for _ in range(260):

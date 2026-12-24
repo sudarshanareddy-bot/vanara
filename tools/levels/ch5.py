@@ -7,9 +7,9 @@ FIELD = dict(realm="field")
 
 def gate(L, i, dz=17):
     """The southern gate of Lanka behind station i."""
-    L.build("gopuram", i, 0, dz, 3.14, 1.3)
-    L.build("wall", i, -11, dz - 2, 0.0, 1.0)
-    L.build("wall", i, 11, dz - 2, 0.0, 1.0)
+    L.build("lanka_gate", i, 0, dz, 3.14 if dz > 0 else 0.0, 1.0)
+    for x in (-13.6, 13.6, 23.4, -23.4):
+        L.build("lanka_wall", i, x, dz, 3.14 if dz > 0 else 0.0, 1.0)
 
 
 @level
@@ -19,7 +19,7 @@ def court():
     L.film("opening",
            ("council", [0.5, 0.5, 0.6], [0.5, 0.45, 0.9], "Valmiki, Yuddha Kanda 41", "The armies closed round the city. \"Go to him once more,\" said Rama. \"Why me?\" was all that Angada could say. \"Because you know what it costs,\" said Rama. \"You will say it kindly.\""))
     gate(L, 0, -13)
-    L.build("hall", 3, 0, 20, 3.14, 1.0)
+    L.build("lanka_hall", 3, 0, 19, 3.14, 1.4)
     for q in [(1, -6, 2), (1, 6, 2), (2, -8, 3), (2, 8, 3), (3, -11, 2), (3, 11, 2), (3, -10, -6), (3, 10, -6)]:
         L.build("pillar", *q, 0.0, 1.0)
     L.lamp("gate", "Inside the Southern Gate", 0, 5, 1)
@@ -53,6 +53,7 @@ def court():
     L.card("foot", "The Foot That Nobody Moved", "Later tradition", "Ramcharitmanas, Lanka Kanda", "Valmiki does not have this scene. It comes from Tulsidas, who wrote the Ramcharitmanas in the sixteenth century, and it is the best known story about Angada. He plants his foot in Ravana's court and stakes everything on it. Every warrior tries and fails. When Ravana himself bends down, Angada tells him to clasp Rama's feet instead.\n\nTo this day \"Angad's foot\" is what people in India call something that cannot be moved.", "ravana", [0.4, 0.5, 0.4])
     L.fight("seize", "Seize Him!", 3, "warrior warrior warrior warrior", "Throw off the four who hold you", done=("Four of them", "It should have been more. Everybody in the hall is thinking the same thing."))
     L.ending("Unmoved", "Four of them took his arms, and he let them, because it was easier to jump with something to hold on to.")
+    L.temples((1, "palace_tower"), (1, "lion_guard"), (2, "lanka_tower"), (2, "guardian", 1.3), (3, "lanka_tower"), (0, "naga"))
     return L
 
 
@@ -61,8 +62,8 @@ def roof():
     L = Level("c5_66_roof", 66, 5, "The Broken Roof", [(0, 0, 8), (12, 18, 7), (-2, 34, 8), (-14, 50, 7), (2, 66, 8), (-4, 90, 9)], realm="lanka", sky=("night", "clear"),
               source="Valmiki, Yuddha Kanda 41", intro="He came down on the palace roof with all four of them hanging on. Now the whole city is awake.", goal="Get out of Lanka")
     for q in [(0, 11, 5, -1.6), (1, -12, 2, 1.4), (2, 13, 4, -1.4), (4, 13, 2, -1.6)]:
-        L.build("hall", *q, 0.7)
-    L.build("gopuram", 5, 0, 17, 3.14, 1.3)
+        L.build("lanka_hall", *q, 0.9)
+    L.build("lanka_gate", 5, 0, 17, 3.14, 1.0)
     for q in [(1, 6, 4), (2, -7, 4), (3, 7, 3), (4, -8, 0)]:
         L.build("pillar", *q, 0.0, 1.0)
     L.lamp("palace", "The Palace Yard", 0, 5, -3)
@@ -85,6 +86,7 @@ def roof():
         ("sugriva", "(He laughs. Then he does something he has never done, and puts his arm round Angada's shoulders, and leaves it there.)"),
     ], place=False, title="Three Hours for \"No\"", calls="Nephew! Over here! Are you whole?")
     L.ending("No", "In the morning the gates of Lanka will open.")
+    L.temples((1, "palace_tower"), (2, "naga"), (3, "lanka_temple", 0.8), (4, "palace_tower"), (0, "lion_guard"))
     return L
 
 
@@ -109,6 +111,7 @@ def firstday():
     L.step("marks", "drums", "Their Drums", 2, "Break the war drums", what="drum", by="blow", blows=2, marks=[L.at(2, -5, 2), L.at(2, 5, 3), L.at(2, 0, 6)], guards=L.foes(2, "warrior brute archer scout", 7), done=("Out of step", "Without the drums they bump into each other."))
     L.boss("indrajit", 3, "Bring down Indrajit's chariot", lamp="middle", ring=14.5)
     L.ending("He Is Not Gone", "He stands in the ruin of his chariot and looks at Angada for a long moment. Then there is nobody there. That is worse.")
+    L.temples((0, "tower_c"), (1, "hero_stone"), (3, "guardian", 1.3))
     return L
 
 
@@ -136,6 +139,7 @@ def serpents():
     L.step("defend", "nest", "Nobody's Business", 4, "Keep the serpents from the nest", at=L.at(4, 0, 3), what="hut", name="The nest", hp=260, every=18, begin="Stand over the nest", waves=[L.wave(4, "ghoul ghoul ghoul", 8.6, 60), L.wave(4, "ghoul scout ghoul ghoul scout", 8.6, 0)], lost="They are almost in the nest. Again", done=("Grey in the east", "A wind comes up out of nowhere. It smells of honey, and of very high places."))
     L.step("gift", "garuda", "The King of Birds", 4, "Look up", area=L.at(4, 0, -4) + [5], gives="garuda", says="You had two princes to guard and the end of the world to worry about. And you climbed a cliff for my small cousins. Come. There is work in the sky.", sky={"time": "morning", "weather": "clear"}, done=("Garuda's wings", "They open with the dawn, and they are very large, and they are yours, for now."))
     L.ending("The Wind Lifts the Sea", "Every serpent on the field has stopped moving. They are all looking the same way: up.")
+    L.temples((1, "hero_stone", 1.2), (2, "court_wall_broken"), (3, "guardian"), (4, "naga"))
     return L
 
 
@@ -144,7 +148,7 @@ def wings():
     L = Level("c5_69_wings", 69, 5, "Garuda's Wings", [(0, 0, 9), (16, 20, 6), (0, 44, 8), (-18, 62, 7), (4, 84, 9)], realm="lanka", sky=("morning", "clear"),
               source="Valmiki, Yuddha Kanda 50, and a side story", gift="garuda", intro="Garuda comes down like a second sunrise, and every serpent on the field runs for the water.", goal="Fly with Garuda")
     for q in [(1, 10, 6, 1.2), (2, -14, 2, 1.0), (3, -9, 8, 1.2)]:
-        L.build("gopuram", q[0], q[1], q[2], 0.4, q[3])
+        L.build("lanka_tower", q[0], q[1], q[2], 0.4, q[3])
     L.lamp("field", "Where the Brothers Lay", 0, 6, 1)
     L.lamp("towers", "Among the Towers", 2, 5, -4)
     L.stand("rama", 0, -2, 3)
@@ -166,6 +170,7 @@ def wings():
            done=("The sky is empty", "It is a very good sky, now that nobody is in it."))
     L.fight("landing", "Those Who Came to Collect the Dead", 0, "warrior warrior brute scout archer", "Surprise the rakshasas who thought that it was over", done=("They thought that Rama was dead", "They had brought a cart."))
     L.ending("One Feather", "Garuda goes back into the sun. One feather stays in Angada's hand, and it is never quite cold. No rope and no poison will hold him any more.")
+    L.temples((0, "lion_guard"), (1, "palace_tower"), (2, "lanka_temple", 0.9), (4, "lanka_tower"), (3, "naga"))
     return L
 
 
@@ -195,6 +200,7 @@ def vajra():
     L.film("ending",
            ("council", [0.4, 0.5, 0.5], [0.5, 0.45, 0.9], "Valmiki, Yuddha Kanda 57 and 58", "Prahasta came next, who commanded all of Ravana's armies. He was Nila's. Nila did it with a rock as big as a house. For once it was exactly the right shape."),
            ("ravana", [0.5, 0.45, 0.5], [0.5, 0.45, 0.9], "Valmiki, Yuddha Kanda 59", "Then Ravana himself took the field, and nobody could stand before him. Rama broke his bow, and broke his crown, and then lowered his own. \"You are tired,\" he said. \"Go home and rest. Come back tomorrow.\" Angada had never seen anybody win like that."))
+    L.temples((1, "terrace_ruin"), (3, "guardian", 1.3), (2, "naga"))
     return L
 
 
@@ -222,6 +228,7 @@ def giant_walks():
     L.step("line", "wall", "An Army at Your Back", 4, "Drive them back to the wall", **{"from": L.at(3, 0, 2), "to": L.at(4, 0, 8)}, wide=14, kinds=["warrior", "warrior", "archer", "scout", "brute"], most=5, need=13, begin=0.4, cries=["What will we tell them?", "That we STOOD!", "Again! Again!"], done=("The ground shakes", "It is not the army. The army has stopped. Everybody is looking up."))
     L.ending("They Stood", "In front of them something bends down to see what is making all that noise.")
     L.film("ending", ("kishkindha", [0.5, 0.5, 0.5], [0.5, 0.45, 0.9], "Valmiki, Yuddha Kanda 67", "The giant knocked Sugriva down and carried him off under one arm, as Vali had once carried Ravana. From the walls people threw flowers. Sugriva woke, bit off the giant's nose and both his ears, and jumped. Angada caught him. Neither of them ever mentioned it again."))
+    L.temples((1, "hero_stone", 1.2), (2, "tower_c"), (4, "lion_guard", 1.2))
     return L
 
 
@@ -248,6 +255,7 @@ def kumbhakarna():
     L.fight("body", "His Bodyguard", 2, "warrior brute archer warrior sorcerer brute", "Clear the way to the giant", done=("Nobody left but him", "He is sitting on a tower, to get his breath back."))
     L.boss("kumbhakarna", 3, "Bring Kumbhakarna to his knees", lamp="step", ring=16.0)
     L.ending("He Was Very Tired", "Nobody cheers for long. Vibhishana sits by him until it is dark.")
+    L.temples((1, "terrace_ruin"), (3, "palace_tower"))
     return L
 
 
@@ -278,6 +286,7 @@ def narantaka():
     L.film("ending",
            ("search", [0.5, 0.6, 0.5], [0.5, 0.45, 0.9], "Valmiki, Yuddha Kanda 73 and 74", "Then came the night when Indrajit loosed a weapon that nobody can stand against, and the whole army lay on the field like cut grass. Old Jambavan, blind with blood, asked just one thing. \"Is Hanuman alive?\" He was. \"Then we all are,\" said Jambavan."),
            ("hanuman", [0.5, 0.5, 0.5], [0.5, 0.4, 0.95], "Valmiki, Yuddha Kanda 74", "Hanuman flew to the Himalaya for four herbs. He could not tell which plants they were, so at dawn he came back with the mountain. The scent of it rolled over the field. And they all sat up."))
+    L.temples((1, "carved_base"), (2, "hero_stone"), (3, "lion_guard", 1.2))
     return L
 
 
@@ -311,6 +320,7 @@ def falsesita():
         ("angada", "Fetch Lakshmana."),
     ], place=False, title="Until Noon")
     L.ending("She Was Never Here", "Somebody runs to tell Rama. Everybody else is already running the other way.")
+    L.temples((1, "shrine_carved"), (3, "round_ruin", 0.8), (4, "palace_tower"))
     return L
 
 
@@ -320,7 +330,7 @@ def nikumbhila():
               source="Valmiki, Yuddha Kanda 84 to 90", gift="surya", intro="In a dark grove, a fire is being fed. When it is full, nobody will be able to touch him.", goal="Reach Indrajit before noon")
     L.d["sky"] = {"time": "evening", "weather": "mist", "changes": []}
     L.d["hides"] += [L.at(1, 4, 0) + [1.7], L.at(1, -4, 3) + [1.7], L.at(2, 5, -3) + [1.7], L.at(2, -5, 2) + [1.7], L.at(3, -5, -2) + [1.7], L.at(3, 4, 5) + [1.6]]
-    L.build("gopuram_old", 4, 0, 24, 3.14, 1.0)
+    L.build("lanka_temple", 4, 0, 26, 3.14, 1.0)
     L.lamp("edge", "The Edge of the Grove", 0, 4, 2)
     L.lamp("fire", "Smoke Between the Trees", 3, 5, -4)
     L.stand("lakshmana", 0, -2, 2)
@@ -340,6 +350,7 @@ def nikumbhila():
     L.boss("indrajit2", 4, "Show the real Indrajit, and hold him for Lakshmana's arrow", lamp="fire", ring=14.5)
     L.card("indrajit", "The One Who Beat Indra", "Valmiki", "Yuddha Kanda 84 to 90", "Indrajit means \"he who conquered Indra\". Disturbed before his rite is finished, he fights Lakshmana for three days and three nights. Hanuman carries Lakshmana on his shoulders, and Vibhishana leads the way.\n\nAt last Lakshmana lays an arrow on the string and says: if Rama is truthful and keeps his word, then strike. It takes off Indrajit's head.", "council", [0.5, 0.5, 0.6], when=["stage:won"])
     L.ending("One Arrow", "It only takes one. Vibhishana turns away before it lands.")
+    L.temples((1, "naga"), (2, "naga", 1.2), (3, "stone_temple"), (4, "guardian", 1.2))
     return L
 
 
@@ -370,6 +381,7 @@ def mahaparshva():
            ("grove", [0.5, 0.5, 0.45], [0.5, 0.5, 0.75], "Side story", "Laghu was sitting against the wall as if he were resting. The left had held. There had been twelve of them. The string with the knots was still round his wrist."),
            ("grove", [0.35, 0.5, 0.5], [0.5, 0.45, 0.8], "Side story", "Angada carried him back to Chapala himself. It was a long way, and Laghu weighed almost nothing. Bear what is pleasant and what is not, his father had said. He had not said how."),
            ("council", [0.5, 0.5, 0.5], [0.5, 0.45, 0.9], "Valmiki, Yuddha Kanda 100 and 101", "Then Ravana's spear struck down Lakshmana. Rama sat beside him and wept. \"Where would I find another brother?\" he said. Angada sat down next to him and told him about Laghu. And Hanuman came with the mountain a second time, and Lakshmana opened his eyes. Laghu had been gone too long."))
+    L.temples((1, "naga"), (2, "split_gate"), (3, "guardian", 1.4), (0, "lion_guard"))
     return L
 
 
@@ -401,4 +413,5 @@ def final():
     L.film("ending",
            ("ravana", [0.5, 0.45, 0.45], [0.5, 0.45, 0.95], "Valmiki, Yuddha Kanda 108", "Behind him, Ravana fell. Rama's arrow had gone through him and come back to its quiver, quietly, like somebody coming home late."),
            ("council", [0.5, 0.5, 0.5], [0.5, 0.45, 0.9], "Valmiki, Yuddha Kanda 109", "Vibhishana wept. \"Bury your anger with him,\" said Rama. \"He is my brother now as much as yours.\" And Angada, who had waited two years to hear somebody say that about his father's death, found that he was weeping too."))
+    L.temples((1, "hero_stone", 1.2), (2, "lanka_temple", 0.8), (3, "lanka_tower"), (0, "terrace_ruin"))
     return L

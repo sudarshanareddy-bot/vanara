@@ -48,6 +48,7 @@ def mahendra():
     L.film("ending",
            ("hanuman", [0.5, 0.5, 0.5], [0.55, 0.4, 0.95], "Valmiki, Sundara Kanda 1", "He leapt. Flowers and whole trees flew after him, like friends seeing somebody off a little of the way, and then dropped one by one into the sea."),
            ("search", [0.35, 0.45, 0.6], [0.5, 0.45, 0.9], "Valmiki, Sundara Kanda 1", "A mountain rose from the water to let him rest. He touched it with his hand, politely, and flew on. A mother of serpents opened her mouth to swallow him. He flew in at the mouth, made himself as small as a thumb, and flew out again."))
+    L.temples((2, "rock_peak"), (4, "hill_shrine"), (6, "mandapa_ruin"), (3, "well"))
     return L
 
 
@@ -88,6 +89,7 @@ def camp():
            waves=[L.wave(0, "warrior scout scout archer", 8.5, 20), L.wave(0, "brute warrior archer scout", 8.5, 70), L.wave(0, "warrior warrior sorcerer brute archer", 8.5, 0)], lost="The fire is trampled. Light it again", done=("Morning", "Nobody was lost. Jambavan opens one eye. \"You see?\" he says. \"Waiting.\""))
     L.ending("He Learned to Wait", "He turns out to be good at it, as long as he is allowed to build something at the same time.")
     L.film("ending", ("hanuman", [0.4, 0.5, 0.5], [0.5, 0.45, 0.9], "Valmiki, Sundara Kanda 1 and 2", "Far out, something in the sea caught Hanuman by his shadow, and could not hold him. By evening he stood on the far shore, as small as a cat, and looked at Lanka. All of it was gold. All of it was guarded."))
+    L.temples((0, "steps"), (2, "relief_wall"), (3, "lamp_tower"), (5, "shrine_carved"))
     return L
 
 
@@ -127,6 +129,7 @@ def boats():
     L.film("ending",
            ("hanuman", [0.55, 0.5, 0.45], [0.5, 0.45, 0.9], "Valmiki, Sundara Kanda 15 to 38", "That night, in Ravana's garden, Hanuman sat in an ashoka tree and saw her. She was thin and proud, and afraid of nothing except hope. He spoke Rama's name, very softly, so as not to frighten her."),
            ("ravana", [0.5, 0.4, 0.5], [0.5, 0.45, 0.9], "Valmiki, Sundara Kanda 36 to 40", "He gave her Rama's ring. She gave him the jewel from her hair. \"Two months,\" she said. \"He has given me two months. Tell them that.\""))
+    L.temples((2, "relief_wall"), (3, "tower_c"), (5, "lamp_tower"))
     return L
 
 
@@ -156,6 +159,7 @@ def seizer():
     L.film("ending",
            ("ravana", [0.55, 0.5, 0.45], [0.5, 0.45, 0.9], "Valmiki, Sundara Kanda 48 to 54", "They caught Hanuman at last, because he let them, and tied burning cloth to his tail, because they were fools. That night the watchers on the shore saw the southern sky turn orange."),
            ("hanuman", [0.4, 0.5, 0.5], [0.5, 0.45, 0.9], "Valmiki, Sundara Kanda 57 to 60", "He came back in the morning with a roar that they heard before they saw him. \"Seen,\" he said, \"is Sita.\" Angada wanted to go and fetch her that very hour. Jambavan said no: the finding was theirs, but the rescue was Rama's. This time it was easier to give way."))
+    L.temples((0, "temple_red"), (2, "tower_a"), (3, "relief_wall"))
     return L
 
 
@@ -199,4 +203,5 @@ def feast():
            ("kishkindha", [0.5, 0.4, 0.5], [0.5, 0.45, 0.9], "Side story", "That evening Angada slipped away to the river, where he had once lit a fire for his father. Somebody tall was standing in the mist, with a golden garland. Have you eaten, he asked. Are you well. Are you angry with me?"),
            ("angada", [0.5, 0.4, 0.45], [0.5, 0.5, 0.8], "Side story", "Then he held out his hand, the way he used to. \"Move me,\" he said. And Angada took hold of his father's arm, and turned, and threw him. Vali laughed all the way down. It was the grip that he had always meant to teach him."),
            ("council", [0.5, 0.45, 0.5], [0.5, 0.45, 0.9], "Valmiki, Sundara Kanda 65 and 66", "And Hanuman put the jewel from Sita's hair into Rama's hand. Rama held it for a long time. \"When I look at this,\" he said, \"I see her.\""))
+    L.temples((0, "mandapa"), (2, "tank"), (3, "well"), (4, "tower_c"), (5, "lamp_tower"))
     return L

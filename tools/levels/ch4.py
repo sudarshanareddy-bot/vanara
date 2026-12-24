@@ -63,6 +63,7 @@ def message():
     ], place=False, title="What the Spy Said at Night")
     L.card("shukacurse", "The Meal That Went Wrong", "Later tradition", "Adhyatma Ramayana, Yuddha Kanda", "Shuka, the story goes, was a forest sage. The rakshasa Vajradamshtra hated him. When the sage Agastya came to eat, the rakshasa took on a false shape and had meat put into the food. Agastya cursed his host to become a rakshasa, and then, learning the truth, set an end to it: when he had seen Rama and spoken well of him to Ravana, he would be free.", "shuka", [0.3, 0.5, 0.5])
     L.ending("Ropes and Lentils", "Angada sits outside the hut until morning. He tells himself that it is because he is the guard.")
+    L.temples((0, "lamp_tower"), (1, "shrine_carved"), (2, "relief_wall"), (3, "terrace_ruin"))
     return L
 
 
@@ -110,6 +111,7 @@ def anger():
     ], place=False, title="The Ocean", calls="Enough! Enough. I am here.", others=[("nala", 3.4, 2.4)])
     L.card("ocean", "The Ocean Speaks", "Valmiki", "Yuddha Kanda 21 and 22", "For three nights Rama waits on a bed of grass. Then he strings his bow, and the sea begins to smoke and boil. The Ocean himself rises, dark as a beryl, wearing red garlands and jewels. It is my nature, he says, to be deep and not to be crossed.\n\nHe tells Rama about Nala, son of Vishvakarma, who has his father's gift, and promises to bear what Nala builds. Nala says modestly that it is all true, but that nobody had asked him.", "council", [0.4, 0.5, 0.6])
     L.ending("Nobody Asked", "Everybody looks at Nala. Nala looks at the sea, and holds up his thumb, and shuts one eye.")
+    L.temples((2, "tower_a"), (3, "hero_stone", 1.2), (4, "steps"), (0, "temple_red"))
     return L
 
 
@@ -150,6 +152,7 @@ def quarry():
     L.card("vishvakarma", "The Builder of the Gods", "Valmiki", "Yuddha Kanda 22 and Bala Kanda 17", "Vishvakarma is the architect of the gods. He built Lanka, long before Ravana took it. Nala is his son, and has his skill by a promise that Vishvakarma gave to Nala's mother.\n\nSo the bridge to Lanka is built by the son of the one who built Lanka.", "council", [0.6, 0.5, 0.5])
     L.fight("test", "Try It", 5, "warrior brute warrior archer brute scout", "Use your walls: raise stone between you and them", done=("They run into it", "Several of them twice."))
     L.ending("Good Hands", "Nala has written a new list. It says only: Angada.")
+    L.temples((0, "tower_c"), (2, "court_wall_broken"), (3, "rock_peak"), (4, "carved_base"), (4, "shrine_carved"))
     return L
 
 
@@ -217,6 +220,7 @@ def squirrel():
     L.step("gift", "hold", "The Ocean Remembers", 4, "Thank the sea for bearing the bridge", area=L.at(4, 0, -5) + [5], gives="ocean", says="You carried mine, when you had your own to carry. Take a drop of me. Whatever it touches, I will hold up, for a little while.", done=("The Ocean's Hold", "One drop of the sea hangs over your palm, perfectly round."))
     L.fight("try", "Hold Them Up", 4, "warrior brute warrior scout brute archer", "Use the Ocean's Hold", done=("They hang in the air", "They look very surprised. Then they fall."))
     L.ending("Something Came Open", "Something in him has been closed since the duel. He notices it only now, because it has come open.")
+    L.temples((1, "relief_wall"), (3, "lamp_tower"), (0, "hill_shrine"))
     return L
 
 
@@ -286,4 +290,5 @@ def shore():
     L.film("ending",
            ("shuka", [0.5, 0.45, 0.5], [0.5, 0.45, 0.9], "Valmiki, Yuddha Kanda 25 to 29", "Shuka told Ravana everything, no smaller and no bigger. He even said, \"Give her back.\" Ravana called him a coward and drove him out of the hall. It was the first honest report that he had made in years."),
            ("ravana", [0.45, 0.4, 0.5], [0.5, 0.45, 0.9], "Valmiki, Yuddha Kanda 38 to 41", "From the top of Suvela hill Sugriva saw Ravana on his tower, and before anybody could speak he had leapt over, torn off his crown and wrestled him on his own roof. Rama scolded him. Angada scolded him for longer."))
+    L.temples((5, "split_gate"), (4, "guardian"))
     return L
