@@ -15,17 +15,21 @@ BASE = {"m": 1.45, "extra": {}, "wide": 1.0, "female": False, "skin": (.84, .60,
         "heads": 1, "bear": False, "snout": 0.0, "ears": True, "holds": None, "quiver": False, "bracers": True}
 CAST = {
     "angada": {},
-    "hanuman": {"m": 1.85, "wide": 1.05, "skin": (.80, .53, .30), "hair": (.42, .21, .09), "muzzle": (.88, .50, .36), "cloth": (.88, .36, .05), "trim": (.66, .06, .08), "beard": False, "plate": False, "thread": True, "snout": .014, "holds": "gada"},
+    "hanuman": {"m": 1.85, "wide": 1.05, "skin": (.80, .53, .30), "hair": (.42, .21, .09), "muzzle": (.88, .50, .36), "cloth": (.88, .36, .05), "trim": (.66, .06, .08), "beard": False, "plate": False, "sash": (.66, .06, .08), "snout": .014, "holds": "gada"},
     "sugriva": {"m": 1.35, "skin": (.72, .46, .29), "hair": (.30, .13, .06), "muzzle": (.84, .60, .43), "cloth": (.05, .34, .16), "trim": (.87, .56, .12), "snout": .008, "holds": "gada"},
     "jambavan": {"m": 1.5, "extra": {"universal-male-young-maxmuscle-maxweight": .55}, "wide": 1.06, "skin": (.20, .135, .105), "hair": (.13, .088, .072), "muzzle": (.55, .38, .26), "cloth": (.03, .27, .32), "trim": (.87, .56, .12),
-                 "tail": False, "crown": "band", "plate": False, "sash": (.80, .50, .10), "bear": True, "snout": .040, "ears": False},
+                 "tail": False, "crown": "band", "plate": False, "sash": (.80, .50, .10), "bear": True, "snout": .075, "ears": False, "collar": False},
     "rama": {"m": .85, "skin": (.62, .42, .31), "muzzle": (.62, .42, .31), "cloth": (.93, .47, .07), "trim": (.72, .16, .06), "beard": False, "tail": False, "crown": "bun", "plate": False, "low": .20, "sash": (.93, .47, .07), "ears": False, "holds": "bow", "quiver": True},
     "lakshmana": {"m": .85, "skin": (.86, .62, .45), "muzzle": (.86, .62, .45), "cloth": (.88, .30, .06), "trim": (.95, .66, .14), "beard": False, "tail": False, "crown": "bun", "plate": False, "low": .20, "sash": (.95, .66, .14), "ears": False, "holds": "bow", "quiver": True},
     "sita": {"female": True, "skin": (.86, .62, .45), "muzzle": (.86, .62, .45), "cloth": (.86, .25, .07), "trim": (.95, .66, .14), "beard": False, "tail": False, "crown": "veil", "plate": False, "sari": True, "sash": (.93, .36, .08), "ears": False},
     "chapala": {"female": True, "skin": (.70, .44, .28), "hair": (.27, .13, .07), "muzzle": (.84, .58, .42), "cloth": (.10, .40, .30), "trim": (.95, .66, .14), "beard": False, "crown": "tuft", "plate": False, "snout": .006, "holds": "spear"},
+    "kumbhakarna": {"m": 1.9, "extra": {"universal-male-young-maxmuscle-maxweight": 1.0}, "wide": 1.12, "skin": (.66, .48, .37), "hair": (.10, .055, .04), "muzzle": (.66, .48, .37), "cloth": (.07, .13, .42), "trim": (.66, .05, .10), "stache": True, "tail": False,
+                    "crown": "band", "low": .16, "ears": False},
     "ravana": {"m": 1.9, "extra": {"universal-male-young-maxmuscle-maxweight": .15}, "wide": 1.10, "skin": (.60, .44, .36), "hair": (.06, .04, .045), "muzzle": (.60, .44, .36), "cloth": (.10, .10, .42), "trim": (.66, .05, .10), "beard": False, "stache": True, "tail": False, "low": .16, "heads": 10, "ears": False, "holds": "sword"},
 }
 O = {**BASE, **CAST[WHO]}
+CALM = WHO in ("rama", "lakshmana", "sita")  # gentle faces: level brows, open eyes, the start of a smile
+if os.environ.get("EMPTY"): O["holds"], O["tail"] = None, False  # for a figure of the game that has its own weapon and tail
 RIG = os.environ.get("RIG")  # a path: write him standing at rest, bound to the bones of the game's own Angada
 M = 1.45
 M = O["m"]
@@ -365,8 +369,9 @@ ROWS = [(.100, [(0, .050), (.020, .046), (.040, .034), (.052, .010), (.056, -.02
 def tone(i, j):
     if not O["beard"] and i >= 6 and j == 3 and not O["bear"]: return SKIN
     if j >= 3 or i == 0: return HAIR if (i + j) % 2 else HAIR2
+    if O["bear"]: return DARK if (i in (5, 6) and j == 0) else MUZZLE if i >= 5 and j < 2 and i != 8 else HAIR if j >= 3 or i == 0 or i > 9 else tuple(np.array(SKIN) * (.5 if i == 8 and j < 2 else 1))
     if O["beard"] and (i >= 10 or j == 2 and i >= 6): return HAIR              # the beard frames the jaw
-    if O["muzzle"] == O["skin"] and i == 8: return (.66, .26, .20) if j < 1 else SKIN  # people have lips, not a snout
+    if O["muzzle"] == O["skin"] and i == 8: return SKIN if CALM else (.66, .26, .20) if j < 1 else SKIN  # people have lips, not a snout
     if i >= 7: return MUZZLE if i != 8 else tuple(np.array(SKIN) * .45)
     return SKIN
 head_from = (len(V), len(F))
@@ -391,17 +396,28 @@ for s in (1, -1):
     # brow: one dark slanting bar; eye: a dark slit below it
     B = [(.008, .006, .1115), (.009, .016, .1100), (.034, .025, .1020), (.057, .017, .0890), (.035, .013, .1045)]
     if O["female"]: B = [(.014, .017, .1045), (.015, .0205, .1045), (.034, .029, .0985), (.056, .020, .0880), (.035, .0245, .1005)]
+    elif CALM: B = [(.012, .017, .1090), (.013, .0225, .1080), (.034, .027, .1010), (.057, .018, .0885), (.035, .0205, .1025)]
+    if O["female"]: B = [(.014, .0215, .1050), (.015, .0250, .1045), (.034, .0300, .0990), (.055, .0215, .0885), (.035, .0265, .1005)]
     fl = lambda q: q if s > 0 else [[t[0], t[2], t[1]] for t in q]
     add([at(s * a, b, c) for a, b, c in B], fl([[0, 4, 1], [1, 4, 2], [4, 3, 2]]), [HAIR2] * 3)
-    add([at(s * a, b, c) for a, b, c in ((.017, -.0065, .0945), (.030, -.0015, .0925), (.044, -.0050, .0855), (.030, -.0100, .0930))], fl([[0, 3, 1], [3, 2, 1]]), [DARK] * 2)
+    add([at(s * a, b, c) for a, b, c in (((.016, -.0070, .0955), (.030, .0025, .0940), (.046, -.0030, .0860), (.031, -.0105, .0945)) if CALM else ((.017, -.0065, .0945), (.030, -.0015, .0925), (.044, -.0050, .0855), (.030, -.0100, .0930)))], fl([[0, 3, 1], [3, 2, 1]]), [DARK] * 2)
+    if CALM:  # lips, their corners a little up
+        w_ = .021 if O["female"] else .023; lip = (.74, .20, .17) if O["female"] else (.66, .33, .26)
+        add([at(0, -.0555, .1290), at(s * .008, -.0535, .1280), at(s * w_, -.0545, .1205), at(s * .010, -.0635, .1270), at(0, -.0650, .1280)], [[0, 4, 3], [0, 3, 1], [1, 3, 2]] if s > 0 else [[0, 3, 4], [0, 1, 3], [1, 2, 3]], [lip] * 3)
     if O["stache"]:
         for y1, y2, x2 in ((-.052, -.030, .066), (-.056, -.050, .050)): shard(at(s * .004, y1, .118), at(s * x2, y2, .098), at(s * .004, y1 + .009, .118) - at(s * .004, y1, .118), at(s * .004, y1, .130) - at(s * .004, y1, .118), HAIR)
     if O["bear"]:  # round ears high on the head
-        ngon([at(s * .040, .088, -.004), at(s * .084, .060, -.010), at(s * .100, .100, -.008), at(s * .084, .126, -.008), at(s * .054, .124, -.006), at(s * .072, .095, .014), at(s * .072, .095, -.030)], [t for q in range(5) for t in ((q, (q + 1) % 5, 5), (q, (q + 1) % 5, 6))], [HAIR, HAIR2] * 5)
+        ngon([at(s * .034, .082, -.004), at(s * .086, .048, -.010), at(s * .112, .096, -.008), at(s * .092, .134, -.008), at(s * .052, .130, -.006), at(s * .074, .094, .012), at(s * .074, .094, -.034)], [t for q in range(5) for t in ((q, (q + 1) % 5, 5), (q, (q + 1) % 5, 6))], [HAIR, HAIR2] * 5)
     elif O["ears"] or O["crown"] != "veil": ngon([at(s * .072, .014, .006), at(s * .070, -.034, .010), at(s * .078, -.012, -.022), at(s * (.100 if O["ears"] else .088), .026 if O["ears"] else .008, -.016), at(s * (.094 if O["ears"] else .087), -.010, -.008)], [(0, 1, 4), (0, 4, 3), (1, 2, 4), (2, 3, 4), (0, 3, 2), (0, 2, 1)], [SKIN] * 6)
 # the beard: one blunt wedge under the chin, folded down the middle
 Bd = [at(*q) for q in ((-.046, -.086, .066), (0, -.092, .116), (.046, -.086, .066), (-.024, -.146, .072), (0, -.158, .098), (.024, -.146, .072), (0, -.110, .030))]
 if O["beard"]: ngon(Bd, [(0, 1, 4), (0, 4, 3), (1, 2, 5), (1, 5, 4), (3, 4, 5), (0, 3, 6), (3, 5, 6), (5, 2, 6), (0, 6, 1), (1, 6, 2)], [HAIR, HAIR2, HAIR, HAIR2] + [HAIR2] * 6)
+if O["bear"]:  # a ruff of long fur from cheek to shoulder
+    for row, (yy, rr, dn, ln, n_) in enumerate(((-.050, .092, .10, 1.45, 13), (-.105, .098, .12, 1.75, 15), (-.150, .115, .13, 1.95, 17))):
+        for k in range(n_):
+            a = math.radians(52) + (2 * math.pi - math.radians(104)) * k / (n_ - 1) if row == 0 else 2 * math.pi * k / n_
+            q = lambda m_, y_: at(math.sin(a) * rr * m_, y_, -.010 + math.cos(a) * rr * m_); w_ = at(math.cos(a) * .026, 0, -math.sin(a) * .026) - at(0, 0, 0)
+            shard(q(.95, yy + .02), q(ln, yy - dn), w_, q(1.12, yy + .02) - q(.95, yy + .02), HAIR if (k + row) % 2 else SKIN)
 # hair falling to the nape
 for a in (-.05, -.018, .018, .05): shard(at(a, -.085, -.080), at(a * 1.15, -.165, -.092), at(a + .024, -.085, -.080) - at(a, -.085, -.080), at(a, -.085, -.056) - at(a, -.085, -.080), HAIR if abs(a) > .03 else HAIR2)
 # the crown: a band, a tall cap that narrows upward, a leaf in front and smaller ones beside it
@@ -466,8 +482,9 @@ if O["holds"] == "gada":
 if O["holds"] == "spear":
     lathe([(.015, -.75), (.015, 1.0)], WOOD, 6); lathe([(.028, .98), (.028, 1.03)], GOLD, 6, 1); lathe([(.012, 1.03), (.050, 1.09), (.004, 1.30)], STEEL, 4, 1)
 if O["holds"] == "bow":
-    ts = np.linspace(-1, 1, 13); tube([S + a_ * (t * .72) + l * (.20 * (t * t) + .05 * max(0, abs(t) - .85) * -8 ) * -1 for t in ts], [.008 + .013 * (1 - abs(t)) for t in ts], 6, lambda i, j: GOLD if i in (0, 5, 6, 11) else WOOD)
-    e0, e1 = (S + a_ * (t * .70) - l * .19 for t in (-1, 1)); tube([e0, e1], [.003, .003], 4, (.9, .86, .75))
+    ts = np.linspace(-1, 1, 15); bow = lambda t: S + a_ * (t * .88) + f * (.27 * t * t - .7 * max(0, abs(t) - .88))
+    tube([bow(t) for t in ts], [.007 + .013 * (1 - abs(t)) for t in ts], 6, lambda i, j: GOLD if i in (0, 6, 7, 13) else WOOD)
+    tube([bow(-.88), bow(.88)], [.0035, .0035], 4, (.93, .90, .80))
 if O["holds"] == "sword":
     lathe([(.018, -.12), (.018, .10)], WOOD, 6); lathe([(.05, .09), (.05, .12)], GOLD, 8, 1); lathe([(.03, -.15), (.03, -.11)], GOLD, 6, 1)
     pts = [(.12, .0, .026), (.35, .010, .034), (.58, .045, .045), (.78, .11, .052), (.93, .20, .030), (1.02, .29, .002)]

@@ -58,6 +58,10 @@ static func _nature(n: MeshInstance3D) -> bool:
 
 ## Fur is many thin layers of dots: a figure of flat planes has none.
 static func person(p: SliceVanara) -> void:
+	if PolyAngada.friend(p):
+		for m in p.meshes:
+			m.visible = false
+			m.set_meta("dressed", true)
 	for f in p._furs:
 		if f.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
 			f.visible = false
@@ -147,7 +151,11 @@ static func _far_tree(lv: SliceLevel, kind: String) -> ArrayMesh:
 					var uv: Vector2 = o[0][Mesh.ARRAY_TEX_UV][i]
 					c = img.get_pixel(int(fposmod(uv.x, 1.0) * (img.get_width() - 1)), int(fposmod(uv.y, 1.0) * (img.get_height() - 1))) * tint
 				var luck := fposmod(sin(float(i) * 12.9) * 437.5, 1.0)
-				c = c.srgb_to_linear() * lerpf(0.8, 1.15, luck)
+				c = c.srgb_to_linear()
+				if leafy: # the same fresh greens as near by
+					var g := maxf(c.r * 0.3 + c.g * 0.6 + c.b * 0.1, 0.075)
+					c = c.lerp(Color(0.62 * g, 1.32 * g, 0.16 * g), 0.55)
+				c *= lerpf(0.9, 1.1, luck)
 				c.a = 1.0
 				var nn: Vector3 = (xf.basis * o[0][Mesh.ARRAY_NORMAL][i]).normalized()
 				for k in 3:
@@ -320,13 +328,24 @@ static func shader_of(sh: Shader) -> Shader:
 	var bumps := RegEx.create_from_string("\\n[^\\n;]*\\bNORMAL_MAP(_DEPTH)?\\s*=[^;]*;")
 	code = bumps.sub(code, "\n", true)
 	if "uniform float folds" in code: # leaves: lit as one soft crown, each a little lighter or darker
-		code = code.replace("void fragment() {", """void fragment() {
+		code = code.replace("void fragment() {", """uniform float round_ = 0.0; // a crown of round heads, not single leaves
+void fragment() {
 	if (cut > 0.0) {
 		vec3 up_ = (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz;
-		NORMAL = normalize((dot(NORMAL, up_) < 0.0 ? -NORMAL : NORMAL) + up_ * 0.35);
+		NORMAL = round_ > 0.5 ? (FRONT_FACING ? NORMAL : -NORMAL) : normalize((dot(NORMAL, up_) < 0.0 ? -NORMAL : NORMAL) + up_ * 0.35);
 	}""")
 		var last := code.rfind("}")
-		code = code.substr(0, last) + "	if (cut > 0.0) ALBEDO *= mix(0.72, 1.22, fract(sin(dot(floor(wp * 9.0), vec3(12.9, 78.2, 37.7))) * 437.5));\n}" + code.substr(last + 1)
+		code = code.substr(0, last) + """	if (cut > 0.0) {
+		float luck = fract(sin(dot(floor(wp * 9.0), vec3(12.9, 78.2, 37.7))) * 437.5);
+		ALBEDO *= round_ > 0.5 ? mix(0.92, 1.08, luck) : mix(0.72, 1.22, luck);
+		// fresh, clean greens, each kind of tree still its own
+		float light = max(dot(ALBEDO, vec3(0.3, 0.6, 0.1)), 0.075);
+		ALBEDO = mix(ALBEDO, vec3(0.62, 1.32, 0.16) * light, 0.55 * (1.0 - sick));
+		if (round_ > 0.5) { BACKLIGHT = ALBEDO * 0.45; EMISSION += ALBEDO * 0.07; }
+	} else {
+		ALBEDO = mix(ALBEDO, vec3(1.25, 0.86, 0.60) * max(dot(ALBEDO, vec3(0.33)), 0.045), 0.6) * 1.35; // warm bark
+	}
+}""" + code.substr(last + 1)
 	code = _coarse(code)
 	# where a face reads its painted-on colour: its own middle
 	if "varying vec3 wp;" in code:
@@ -436,9 +455,13 @@ static func mesh_of(mesh: Mesh, kind: String, over: Material = null, mats: Array
 		var m: Material = over if over else mats[s] if s < mats.size() else mesh.surface_get_material(s)
 		var ix: PackedInt32Array = a[Mesh.ARRAY_INDEX] if a[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(a[Mesh.ARRAY_VERTEX].size()))
 		before += ix.size() / 3
-		var r: Array = (_heads(a, ix, 34 if diag(a) > 5.0 else 9, 1) if kind in CROWNS else _leaves(a, ix)) if _cut(m) else _planes(a, ix, kind)
+		var r: Array = (_heads(a, ix, 42 if diag(a) > 5.0 else 6, 1) if kind in CROWNS else _leaves(a, ix)) if _cut(m) else _planes(a, ix, kind)
 		if r.is_empty():
 			continue
+		if kind in CROWNS and _cut(m):
+			for mat in [material_of(m), material_of(mesh.surface_get_material(s) if mesh.surface_get_material(s) else m)]:
+				if mat is ShaderMaterial:
+					mat.set_shader_parameter("round_", 1.0)
 		after += r[0][Mesh.ARRAY_VERTEX].size() / 3
 		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, r[0], [], {}, r[1])
 		out.surface_set_material(out.get_surface_count() - 1, material_of(mesh.surface_get_material(s) if mesh.surface_get_material(s) else m))
@@ -525,7 +548,42 @@ static func _planes(a: Array, ix: PackedInt32Array, kind: String) -> Array:
 			var fewer := st.generate_lod(0.006 if big else 0.018 if kind == "body" else 0.005 if plant else 0.06, want)
 			if fewer.size() >= 12:
 				tris = fewer
+	if kind in ["k_banyan", "k_banyan_old"]:
+		_hang_roots(pts, first, tris, lo, hi)
 	return _flat(a, pts, first, tris)
+
+
+## The banyan's hanging roots: thin five-sided stems from the boughs, some down to the ground.
+static func _hang_roots(pts: PackedVector3Array, first: PackedInt32Array, tris: PackedInt32Array, lo: Vector3, hi: Vector3) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = pts.size()
+	var tall := hi.y - lo.y
+	var boughs := []
+	for i in pts.size():
+		var off := Vector2(pts[i].x - (lo.x + hi.x) * 0.5, pts[i].z - (lo.z + hi.z) * 0.5).length()
+		if pts[i].y > lo.y + tall * 0.34 and pts[i].y < lo.y + tall * 0.7 and off > tall * 0.15:
+			boughs.append(i)
+	if boughs.is_empty():
+		return
+	for n in 16:
+		var i: int = boughs[rng.randi() % boughs.size()]
+		var top := pts[i]
+		var down := lo.y - 0.2 if n % 3 == 0 else lerpf(lo.y, top.y, rng.randf_range(0.25, 0.6))
+		var w := rng.randf_range(0.004, 0.008) * tall * (1.5 if n % 3 == 0 else 1.0)
+		var lean := Vector3(rng.randf_range(-0.3, 0.3), 0, rng.randf_range(-0.3, 0.3))
+		var b := pts.size()
+		for ring in 4:
+			var t := ring / 3.0
+			var c := top.lerp(Vector3(top.x, down, top.z) + lean, t) + Vector3(rng.randf_range(-0.07, 0.07), 0, rng.randf_range(-0.07, 0.07)) * (1.0 if ring in [1, 2] else 0.0)
+			var thick: float = w * ([1.3, 0.8, 0.85, 1.7][ring] if n % 3 == 0 else [1.2, 0.9, 0.7, 0.15][ring])
+			for k in 5:
+				var u := TAU * k / 5.0
+				pts.append(c + Vector3(cos(u) * thick, 0, sin(u) * thick))
+				first.append(first[i])
+				if ring < 3:
+					var p := b + ring * 5 + k
+					var q := b + ring * 5 + (k + 1) % 5
+					tris.append_array([p, q, p + 5, q, q + 5, p + 5])
 
 
 ## Every face gets corners of its own, one direction and one place on the picture.
@@ -759,7 +817,7 @@ static func _heads(a: Array, ix: PackedInt32Array, many: int, fine: int) -> Arra
 			continue
 		var size := Vector3(sqrt(spread.x / n), sqrt(spread.y / n), sqrt(spread.z / n))
 		var even := (size.x + size.y + size.z) / 3.0
-		size = size.lerp(Vector3.ONE * even, 0.55) * 2.0
+		size = size.lerp(Vector3.ONE * even, 0.55) * 2.15
 		var base := pts.size()
 		for p: Vector3 in ball[0]:
 			var luck := fposmod(sin(p.dot(Vector3(12.9, 78.2, 37.7)) + k * 3.1) * 437.5, 1.0)
@@ -769,7 +827,21 @@ static func _heads(a: Array, ix: PackedInt32Array, many: int, fine: int) -> Arra
 			src.append(core)
 		for i: int in ball[1]:
 			tris.append(base + i)
-	return _flat(a, pts, src, tris) if not tris.is_empty() else []
+	if tris.is_empty():
+		return []
+	var out := _flat(a, pts, src, tris)
+	var pos: PackedVector3Array = out[0][Mesh.ARRAY_VERTEX]
+	var nor: PackedVector3Array = out[0][Mesh.ARRAY_NORMAL]
+	var each: int = ball[1].size()
+	for i in pos.size(): # half flat, half round: planes that one sees, without hard edges
+		var c := Vector3.ZERO
+		if i % each == 0:
+			for k in each:
+				c += pos[i + k] / each
+			for k in each:
+				nor[i + k] = (nor[i + k] * 0.55 + (pos[i + k] - c).normalized() * 0.6).normalized()
+	out[0][Mesh.ARRAY_NORMAL] = nor
+	return out
 
 
 static func _ball(fine: int) -> Array:

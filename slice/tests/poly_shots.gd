@@ -12,6 +12,7 @@ const PLACES := {
 		"with": [["grunt", 2.6, 1.0, -2.0], ["chital", -2.6, 1.6, 1.1], ["peacock", 4.4, -1.0, -0.6]]},
 	"group": {"at": [7.6, 27.6], "face": -1.7, "eye": [-5.0, 2.3, -4.2], "aim": [1.6, 1.3, 0.9],
 		"with": [["grunt", 1.0, 2.7, -2.7], ["brute", 1.4, 5.2, -2.7], ["chital", 3.6, -2.7, -2.4], ["peacock", -1.4, 3.7, -2.0], ["elephant", 9.0, 7.0, -1.9]]},
+	"tree": {"at": [2.0, 44.0], "face": -1.2, "eye": [5.5, 2.3, 4.6], "aim": [-3.5, 2.6, -3.0], "with": [["grunt", -1.6, -2.6, 0.8]]},
 	"far": {"at": [6.5, 25.5], "face": 0.7, "eye": [-14, 30, -34], "aim": [20, 0, 40], "with": []},
 	"shrine": {"at": [3.0, 44.0], "face": 2.6, "eye": [1.0, 2.8, -7.0], "aim": [1.0, 1.5, 0.0],
 		"with": [["grunt", 2.2, 3.4, -2.6], ["chital", -4.6, 2.6, 1.6], ["elephant", 5.5, 6.0, -2.2]]},
@@ -59,12 +60,16 @@ func _ready() -> void:
 	var places := Array(only) if not only.is_empty() else PLACES.keys()
 	# films, in the new look with "poly": the camera goes round him; he runs, dashes, leaps, fights
 	var args := OS.get_cmdline_user_args()
-	if "orbit" in args or "show" in args:
+	if "orbit" in args or "show" in args or "boss" in args:
 		if "mixed" in args:
 			PolySkin.mode = "mixed"
+		if "boss" in args: # a cut from a great fight: level=c5_78_kumbha boss
+			await _boss()
+			get_tree().quit()
+			return
 		if "show" in args: # friends who follow him and fight
-			lv.hero.position = Vector3(3, lv.height_at(3, 47), 47)
-			for f in [["hanuman", 4.8, 49.5], ["chapala", 1.4, 50.0], ["jambavan", 5.2, 46.6]]:
+			lv.hero.position = Vector3(7, lv.height_at(7, 50), 50)
+			for f in [["hanuman", 9.2, 51.6], ["chapala", 5.0, 52.0], ["jambavan", 9.4, 48.6]]:
 				lv.allies._new(f[0], lv.ground([f[1], f[2]]))._set_state("with")
 		if "poly" in args:
 			PolySkin.dress(lv)
@@ -136,6 +141,8 @@ func _stand(p: Dictionary) -> void:
 		lv.snap_camera()
 	else:
 		lv.cam.look_at_from_position(at + Vector3(p.eye[0], p.eye[1], p.eye[2]), at + Vector3(p.aim[0], p.aim[1], p.aim[2]))
+	if p.eye.size() and p.eye[1] > 9.0: # seen from high up: no leaves fold away
+		at.y -= 1000.0
 	RenderingServer.global_shader_parameter_set("hero_chest", at + Vector3(0, 1.1, 0))
 
 
@@ -172,6 +179,7 @@ func _orbit(poly: bool) -> void:
 var _eye := Vector3.ZERO
 var _aim := Vector3.ZERO
 var _follow := false
+const EYE := Vector3(5.6, 2.9, 1.5)
 
 
 func _process(dt: float) -> void: # after the game has placed its own camera
@@ -179,7 +187,7 @@ func _process(dt: float) -> void: # after the game has placed its own camera
 		return
 	var at := lv.hero.position
 	_aim = _aim.lerp(at + Vector3(0, 1.0, 0), 1.0 - exp(-9.0 * dt))
-	_eye = _eye.lerp(at + Vector3(4.6, 3.7, 4.2), 1.0 - exp(-6.0 * dt))
+	_eye = _eye.lerp(at + EYE, 1.0 - exp(-6.0 * dt))
 	_eye.y = maxf(_eye.y, lv.height_at(_eye.x, _eye.z) + 0.8)
 	lv.cam.look_at_from_position(_eye, _aim)
 
@@ -187,13 +195,15 @@ func _process(dt: float) -> void: # after the game has placed its own camera
 ## Through the real buttons: a run with a dash, a leap and a double leap, a
 ## second dash, then the first camp of rakshasas.
 func _show(poly: bool) -> void:
-	var secs := 13.0
+	var secs := 9.4
 	var every := 1
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("secs="):
 			secs = float(a.substr(5))
 		if a.begins_with("every="):
 			every = int(a.substr(6))
+	if "light" in OS.get_cmdline_user_args(): # shadows near him only: films in half the time
+		(lv.get_node("Sun") as DirectionalLight3D).directional_shadow_max_distance = 26.0
 	var dir := "res://shots/show_%s" % (PolySkin.mode if poly else "now")
 	DirAccess.make_dir_recursive_absolute(dir)
 	var h := lv.hero
@@ -207,14 +217,14 @@ func _show(poly: bool) -> void:
 		w.set_process(true)
 	h.input_enabled = true
 	lv.using_pad = true
-	h.position = Vector3(3, lv.height_at(3, 47), 47)
+	h.position = Vector3(7, lv.height_at(7, 50), 50)
 	h.mover.place(h.position)
 	h.facing = PI
 	process_priority = 1000
 	_aim = h.position + Vector3(0, 1.0, 0)
-	_eye = h.position + Vector3(4.6, 3.7, 4.2)
+	_eye = h.position + EYE
 	_follow = true
-	var press := {20: "s_dodge", 42: "s_jump", 53: "s_jump", 84: "s_dodge"} # frame -> button
+	var press := {12: "s_dodge", 34: "s_jump", 45: "s_jump", 70: "s_dodge"} # frame -> button
 	var last := 0
 	for i in int(secs * 24.0):
 		var goal := Vector3(0.5, 0, 27)
@@ -227,18 +237,22 @@ func _show(poly: bool) -> void:
 		var to := goal - h.position
 		to.y = 0
 		_steer(to.normalized() if to.length() > 1.6 else to.normalized() * 0.3)
-		for b in ["s_dodge", "s_jump", "s_heavy"]:
-			Input.action_release(b)
 		if press.has(i):
-			Input.action_press(press[i])
+			_tap(press[i], true)
+		elif press.has(i - 3):
+			_tap(press[i - 3], false)
 		elif i > 100 and near < 6.0 and i - last > 62: # in the fight now and then a dash, or a leap into a blow
 			last = i
-			Input.action_press("s_dodge" if (i / 62) % 2 else "s_jump")
-		if near < 2.5 and i > 90:
-			Input.action_press("s_attack")
-		else:
-			Input.action_release("s_attack")
+			press[i] = "s_dodge" if (i / 62) % 2 else "s_jump"
+			_tap(press[i], true)
+		_tap("s_attack", near < 2.7 and i > 84 and i % 8 < 4)
 		h.hp = maxf(h.hp, 60.0)
+		if DisplayServer.get_name() == "headless":
+			await get_tree().process_frame
+			if i % 4 == 0:
+				print("SHOW %d %s y %.1f at %.1f %.1f near %.1f kills %d" % [i, h.mover.state, h.position.y - lv.height_at(h.position.x, h.position.z), h.position.x, h.position.z, near, h.kills])
+			continue
+		RenderingServer.render_loop_enabled = i % every == 0 # frames nobody keeps need not be drawn
 		if i % every:
 			await get_tree().process_frame
 			continue
@@ -250,6 +264,14 @@ func _show(poly: bool) -> void:
 	for b in ["s_dodge", "s_jump", "s_attack", "s_up", "s_down", "s_left", "s_right"]:
 		Input.action_release(b)
 	lv.set_process(false)
+
+
+func _tap(a: String, down: bool) -> void: # as an event, or a press between two frames is lost
+	if Input.is_action_pressed(a) != down:
+		var ev := InputEventAction.new()
+		ev.action = a
+		ev.pressed = down
+		Input.parse_input_event(ev)
 
 
 func _steer(d: Vector3) -> void:
@@ -301,3 +323,72 @@ func _cast(p: Dictionary) -> void:
 		var z: float = p.at[1] + FRIENDS[i][4]
 		_friends[i].position = Vector3(x, lv.height_at(x, z), z)
 		_friends[i].rotation.y = FRIENDS[i][5]
+
+
+## A few seconds of a boss fight, he and the boss in their new shapes.
+func _boss() -> void:
+	var h := lv.hero
+	var gate: Vector3 = lv.plan.boss_at + Vector3(0, 0, -8)
+	gate.y = lv.height_at(gate.x, gate.z)
+	for d in lv.demons:
+		d.queue_free()
+	lv.demons.clear()
+	lv.set_process(true)
+	for n in [h]:
+		n.set_process(true)
+		n.set_physics_process(true)
+	h.mover.place(gate)
+	h.position = gate
+	h.input_enabled = true
+	lv.using_pad = true
+	lv.stage = "roam"
+	lv.arena.told["intro"] = true
+	lv._start_boss()
+	RenderingServer.render_loop_enabled = false
+	for i in 30:
+		await get_tree().process_frame
+	var b: SliceActor = lv.boss
+	var who := "kumbhakarna" if lv.plan.d.boss.file == "kumbhakarna" else "ravana"
+	PolyAngada.friend(b, who)
+	PolySkin.dress(lv)
+	PolyAngada.wear(h)
+	print("BOSS ", b.name, " ", b.model.scale, " bones ", b.skel.get_bone_count(), " scale ", b.scale)
+	var big: float = b.model.scale.y
+	var dir := "res://shots/boss_%s" % who
+	DirAccess.make_dir_recursive_absolute(dir)
+	process_priority = 1000
+	var every := 1
+	var secs := 6.0
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("every="):
+			every = int(a.substr(6))
+		if a.begins_with("secs="):
+			secs = float(a.substr(5))
+	for i in int(secs * 24.0):
+		var to := b.position - h.position
+		to.y = 0.0
+		var far := 1.4 + big * 0.7
+		_steer(to.normalized() if to.length() > far else Vector3.ZERO)
+		for t in [["s_jump", 14], ["s_jump", 25], ["s_dodge", 66], ["s_jump", 100]]:
+			if i == t[1] or i == t[1] + 3:
+				_tap(t[0], i == t[1])
+		_tap("s_attack", to.length() < far + 0.8 and i % 8 < 4)
+		h.hp = maxf(h.hp, 60.0)
+		var mid := h.position.lerp(b.position, 0.5) + Vector3(0, 0.75 * big, 0)
+		var side := to.normalized().cross(Vector3.UP)
+		_aim = mid if i == 0 else _aim.lerp(mid, 0.12)
+		var eye := mid + side * (3.4 + 2.6 * big) - to.normalized() * (1.8 + 1.4 * big) + Vector3(0, 0.1 + 0.15 * big, 0)
+		_eye = eye if i == 0 else _eye.lerp(eye, 0.06)
+		lv.cam.look_at_from_position(_eye, _aim)
+		if DisplayServer.get_name() == "headless":
+			await get_tree().process_frame
+			if i % 12 == 0:
+				print("SHOW %d %s off %.1f boss %s hp %.0f" % [i, h.mover.state, to.length(), b.state, b.hp])
+			continue
+		RenderingServer.render_loop_enabled = i % every == 0
+		if i % every:
+			await get_tree().process_frame
+			continue
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_jpg("%s/%03d.jpg" % [dir, i / every], 0.92)
+	print("boss done")

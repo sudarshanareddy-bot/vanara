@@ -33,10 +33,26 @@ static func figure(who: String, clip := "Idle") -> Node3D:
 	return model
 
 
-static func body(skel: Skeleton3D, file: String) -> MeshInstance3D:
+## A companion of the game in his new shape, on the bones he already has.
+static func friend(v: SliceActor, who := "") -> bool:
+	var file := "res://slice/poly/cast/%s_bare.json" % (who if who != "" else v.look)
+	if v.skel == null or not FileAccess.file_exists(file):
+		return false
+	var model := (load(AngadaLook.MODEL) as PackedScene).instantiate()
+	var out := body(v.skel, file, SliceActor._find(model, "Skeleton3D"))
+	out.set_meta("dressed", true)
+	model.free()
+	if who != "":
+		for m in v.meshes:
+			m.visible = false
+	return true
+
+
+## `made_on`: the bones the shape was made on, when they are not the ones it goes on.
+static func body(skel: Skeleton3D, file: String, made_on: Skeleton3D = null) -> MeshInstance3D:
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(file))
 	var shift: float = d.get("shift", 0.0)
-	if shift != 0.0: # narrower shoulders than Angada's
+	if shift != 0.0 and made_on == null: # narrower shoulders than Angada's
 		for s in ["L", "R"]:
 			var b := skel.find_bone("DEF-upper_arm." + s)
 			var up := skel.get_bone_global_rest(skel.get_bone_parent(b)).basis
@@ -46,7 +62,16 @@ static func body(skel: Skeleton3D, file: String) -> MeshInstance3D:
 			skel.set_bone_pose_position(b, rest.origin)
 	var skin := Skin.new()
 	for n in d.bones:
-		skin.add_named_bind(n, skel.get_bone_global_rest(skel.find_bone(n)).affine_inverse())
+		if made_on == null:
+			skin.add_named_bind(n, skel.get_bone_global_rest(skel.find_bone(n)).affine_inverse())
+			continue
+		var to: String = n if skel.find_bone(n) >= 0 else "DEF-hips"
+		var from := made_on.get_bone_global_rest(made_on.find_bone(n))
+		if to != n: # cloth without bones of its own hangs from the hips
+			from = made_on.get_bone_global_rest(made_on.find_bone(to))
+		if shift != 0.0 and (n.contains("arm") or n.contains("hand") or n.contains("f_") or n.contains("thumb")) and not n.contains("cloth"):
+			from.origin.x -= shift if n.ends_with(".L") else -shift
+		skin.add_named_bind(to, from.affine_inverse())
 	var mesh := ArrayMesh.new()
 	for metal in 2:
 		var pos := PackedVector3Array()
