@@ -1,0 +1,51 @@
+shader_type spatial;
+// A rakshasa in flat planes: his colours sit on the points. Reads the same
+// settings as rakshasa_skin and rakshasa_gear: burning away, smoke, tint, the flare before a blow.
+render_mode specular_schlick_ggx;
+uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap;
+uniform vec3 tint : source_color = vec3(1.0);
+uniform float rough = 0.82;
+uniform float metal = 0.0;
+uniform float glow_power = 4.0; // 4 at rest, 16 when a blow is about to fall
+uniform float burn = 0.0;
+uniform float smoke = 0.0;
+varying vec3 at;
+
+vec3 linear_of(vec3 c) {
+	return mix(pow((c + 0.055) / 1.055, vec3(2.4)), c / 12.92, lessThan(c, vec3(0.04045)));
+}
+
+void vertex() {
+	at = VERTEX;
+}
+
+void fragment() {
+	vec3 c = linear_of(COLOR.rgb) * mix(vec3(1.0), tint * 1.5, step(tint.r + tint.g + tint.b, 2.95) * 0.6);
+	float edge = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
+	float flare = clamp((glow_power - 4.0) / 12.0, 0.0, 1.0);
+	EMISSION = c * edge * 0.3 + vec3(1.0, 0.24, 0.04) * flare * (edge * 1.4 + 0.05);
+	ROUGHNESS = rough;
+	METALLIC = metal;
+	if (smoke > 0.0) { // planes of coal and chalk, gone at the outline
+		vec3 sky = (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz;
+		float lit = clamp(dot(NORMAL, normalize(sky + vec3(-0.45, 0.0, 0.5))) * 0.6 + 0.4, 0.0, 1.0);
+		float rubbed = texture(noise_tex, at.xy * 0.9 + vec2(at.z, -TIME * 0.1)).r;
+		if (smoke * ((1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0)) * 0.8 + rubbed * 0.45) > 1.0) {
+			discard;
+		}
+		vec3 coal = mix(vec3(0.012), vec3(0.42), lit * lit * (0.3 + 1.4 * sqrt(dot(c, vec3(0.35, 0.5, 0.15)))));
+		c = mix(c, vec3(0.012), smoke);
+		EMISSION = mix(EMISSION, coal * 0.75, smoke);
+		METALLIC *= 1.0 - smoke;
+		ROUGHNESS = mix(rough, 1.0, smoke);
+	}
+	if (burn > 0.0) {
+		float eaten = burn * 1.35 - texture(noise_tex, at.xy * 1.1 + at.z * 0.7).r;
+		if (eaten > 0.18) {
+			discard;
+		}
+		c = mix(c, vec3(0.012), smoothstep(-0.5, 0.0, eaten));
+		EMISSION += vec3(1.0, 0.3, 0.05) * smoothstep(-0.05, 0.12, eaten) * 5.0;
+	}
+	ALBEDO = c;
+}

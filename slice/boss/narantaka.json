@@ -10,7 +10,7 @@
  "strain": 130,
  "open_by": 3,
  "look": {
-  "body": "warrior",
+  "poly": "r_narantaka", "body": "warrior",
   "right": "spear",
   "left": "",
   "tall": 3.0,

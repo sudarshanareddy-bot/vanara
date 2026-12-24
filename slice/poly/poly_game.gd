@@ -8,7 +8,8 @@ static var on := false
 
 ## name in a story, or look of a body -> [file in cast/, size]
 const CAST := {"rama": ["rama", 1.06], "lakshmana": ["lakshmana", 1.03], "sita": ["sita", 0.93], "sugriva": ["sugriva", 1.03], "hanuman": ["hanuman", 1.12], "jambavan": ["jambavan", 1.12],
-	"nila": ["worker2", 0.97], "nala": ["worker3", 0.97], "chapala": ["chapala", 0.90], "laghu": ["worker1", 0.88], "worker2": ["worker2", 0.94], "worker4": ["worker3", 0.92], "ravana": ["ravana", 1.6], "kumbhakarna": ["kumbhakarna", 2.6],
+	"vibhishana": ["vibhishana", 1.10], "indrajit": ["r_indrajit", 1.10], "general": ["r_general", 1.25], "rakshasa": ["r_courtier", 1.08],
+	"nila": ["worker2", 0.97], "nala": ["worker3", 0.97], "chapala": ["chapala", 0.90], "laghu": ["worker1", 0.88], "worker2": ["worker2", 0.94], "worker4": ["worker3", 0.92], "ravana": ["ravana_empty", 1.5], "kumbhakarna": ["kumbhakarna_empty", 2.6],
 	"runner": ["worker2", 0.94], "king": ["sugriva", 1.05], "prince": ["lakshmana", 1.03], "lady": ["sita", 0.93]}
 const CLOTH_NEAR := 11.0 ## closer than this, clothes really hang and swing; farther they follow the bones
 

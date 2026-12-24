@@ -158,21 +158,26 @@ func setup(lv: Node3D, k: String) -> void:
 
 func _new_look() -> void:
 	look = SliceRakshasa.KINDS[kind].merged(own_look, true)
-	load_model(SliceRakshasa.dir_of(look.body) + look.body + ".glb", 1.0)
-	anim.remove_animation_library("")
-	anim.add_animation_library("", SliceRakshasa.clips(skel, look.body))
+	var flat := PolyGame.on and PolyDemon.can(look)
+	if flat:
+		PolyDemon.build(self)
+	else:
+		load_model(SliceRakshasa.dir_of(look.body) + look.body + ".glb", 1.0)
+		anim.remove_animation_library("")
+		anim.add_animation_library("", SliceRakshasa.clips(skel, look.body))
+		SliceRakshasa.dress(meshes, look.body, look.tints[randi() % look.tints.size()])
 	anim_names = {"idle": look.idle, "walk": look.get("walk", "Walk"), "run": look.run}
-	SliceRakshasa.dress(meshes, look.body, look.tints[randi() % look.tints.size()])
 	for side in [["R", look.right], ["L", look.left]]:
 		if side[1] != "":
-			var w := SliceRakshasa.give(skel, side[1], side[0], SliceRakshasa.grip(look))
+			var w := PolyDemon.give(skel, side[1], side[0]) if flat else SliceRakshasa.give(skel, side[1], side[0], SliceRakshasa.grip(look))
 			w.material_overlay = flash_mat
 			arms[side[0]] = w
 			meshes.append(w)
 	for m in meshes:
-		var mat := m.get_surface_override_material(0) as ShaderMaterial
-		if mat and mat.shader.resource_path.ends_with("gear.gdshader"):
-			gear.append(mat)
+		for s in m.mesh.get_surface_count():
+			var mat := m.get_surface_override_material(s) as ShaderMaterial
+			if mat and (flat or mat.shader.resource_path.ends_with("gear.gdshader")):
+				gear.append(mat)
 	max_hp = look.hp
 	speed = look.speed + (randf() * 0.4 if melee() else 0.0)
 	dmg = look.dmg
@@ -480,9 +485,10 @@ func tick(dt: float) -> void:
 		if fly != Vector3.ZERO:
 			_fly(dt)
 		for m in meshes:
-			var mat := m.get_surface_override_material(0)
-			if mat is ShaderMaterial:
-				mat.set_shader_parameter("burn", clampf((_dissolve - 0.9) * 1.1, 0, 1))
+			for s in m.mesh.get_surface_count():
+				var mat := m.get_surface_override_material(s)
+				if mat is ShaderMaterial:
+					mat.set_shader_parameter("burn", clampf((_dissolve - 0.9) * 1.1, 0, 1))
 		if _dissolve > 2.9:
 			queue_free()
 		tick_common(dt)

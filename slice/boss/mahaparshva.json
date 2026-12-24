@@ -10,7 +10,7 @@
  "strain": 130,
  "open_by": 3,
  "look": {
-  "body": "brute",
+  "poly": "r_mahaparshva", "body": "brute",
   "right": "parashu",
   "left": "",
   "tall": 3.7,

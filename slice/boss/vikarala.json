@@ -10,7 +10,7 @@
  "strain": 130,
  "open_by": 3,
  "look": {
-  "body": "brute",
+  "poly": "r_vikarala", "body": "brute",
   "right": "club",
   "left": "",
   "tall": 4.2,

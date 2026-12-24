@@ -259,7 +259,7 @@ func _bow() -> void:
 	var w := []
 	for i in 17:
 		var t := i / 8.0 - 1.0
-		pts.append(Vector3(0.10 - 0.30 * t * t + 0.62 * maxf(0.0, absf(t) - 0.84), t * 0.80, 0))
+		pts.append(Vector3(-0.30 * t * t + 0.62 * maxf(0.0, absf(t) - 0.84), t * 0.80, 0))
 		w.append(0.008 + 0.014 * (1.0 - absf(t)))
 	_rod(pts, w, Color(0.42, 0.10, 0.06), false, 6)
 	for i in [1, 4, 6, 10, 12, 15]:
@@ -287,3 +287,47 @@ func _shield() -> void:
 	_turn([[0.27, 0.045], [0.18, 0.075], [0.10, 0.09]], RED, false, 14, 0.0, 1.0, Vector3(0.02, 0, 0), t)
 	_turn([[0.10, 0.088], [0.09, 0.12], [0.03, 0.14], [0.0, 0.20]], GOLD, true, 14, 0.0, 1.0, Vector3(0.02, 0, 0), t)
 	_turn([[0.30, 0.0], [0.0, -0.01]], WOOD, false, 14, 0.0, 1.0, Vector3(0.02, 0, 0), t)
+
+
+## The prince's gada: a head of dark steel in eight ribs under a cage of gold leaves, a ruby in each window.
+func _mace() -> void:
+	_turn([[0.0, -0.33], [0.024, -0.31], [0.042, -0.28], [0.030, -0.245], [0.024, -0.235]], GOLD, true, 8)
+	for i in 7:
+		var y := -0.21 + i * 0.046
+		_turn([[0.0215, y - 0.022], [0.0265, y - 0.004], [0.0215, y + 0.022]], RED if i % 2 else DARK, false, 8)
+	_turn([[0.024, 0.13], [0.040, 0.144], [0.024, 0.160]], GOLD, true, 10)
+	_turn([[0.022, 0.155], [0.020, 0.37]], STEEL.darkened(0.45), true, 8)
+	for y in [0.20, 0.26, 0.32]:
+		_turn([[0.021, y - 0.012], [0.031, y], [0.021, y + 0.012]], GOLD, true, 8)
+	_turn([[0.021, 0.355], [0.060, 0.378], [0.040, 0.402]], GOLD, true, 12)
+	_petals(0.392, 0.040, 0.080, 0.095, 8, GOLD)
+	_turn([[0.050, 0.405], [0.112, 0.445], [0.140, 0.515], [0.140, 0.590], [0.112, 0.665], [0.050, 0.712]], Color(0.30, 0.31, 0.36), true, 16, 0.10)
+	for j in 8: # the gold ribs, thickest at the girdle
+		var a := TAU * j / 8 + PI / 16
+		var d := Vector3(cos(a), 0, sin(a))
+		_rod([d * 0.050 + Vector3(0, 0.40, 0), d * 0.128 + Vector3(0, 0.452, 0), d * 0.166 + Vector3(0, 0.552, 0), d * 0.128 + Vector3(0, 0.655, 0), d * 0.046 + Vector3(0, 0.718, 0)], [0.012, 0.017, 0.022, 0.017, 0.011], GOLD, true, 5)
+		var e := Vector3(cos(a + PI / 8), 0, sin(a + PI / 8))
+		_turn([[0.0, -0.022], [0.016, 0.0], [0.0, 0.022]], RED if j % 2 else Color(0.05, 0.32, 0.26), true, 5, 0.0, 1.0, e * 0.148 + Vector3(0, 0.552, 0))
+	_petals(0.700, 0.046, 0.038, 0.050, 8, GOLD2)
+	_turn([[0.040, 0.705], [0.054, 0.730], [0.030, 0.752], [0.036, 0.772], [0.020, 0.792], [0.0, 0.865]], GOLD, true, 8)
+
+
+## The old bear's staff: a hill sapling with its burl left on, bound in gold, a moonstone in the fork.
+func _sapling() -> void:
+	var p := []
+	var w := []
+	for i in 13:
+		var t := i / 12.0
+		p.append(Vector3(sin(t * 9.0) * 0.014, lerpf(-1.05, 0.80, t), cos(t * 7.0) * 0.012))
+		w.append(lerpf(0.021, 0.033, t) + (0.006 if i % 3 == 0 else 0.0))
+	_rod(p, w, WOOD, false, 7)
+	var top: Vector3 = p[-1]
+	_turn([[0.030, -0.06], [0.062, -0.01], [0.070, 0.05], [0.040, 0.10]], WOOD.darkened(0.15), false, 7, 0.12, 0.8, top)
+	for s in [-1.0, 1.0]:
+		_rod([top + Vector3(s * 0.030, 0.06, 0), top + Vector3(s * 0.082, 0.13, 0), top + Vector3(s * 0.070, 0.22, 0.01), top + Vector3(s * 0.030, 0.285, 0.0)], [0.028, 0.024, 0.017, 0.003], WOOD, false, 6)
+	_turn([[0.0, -0.045], [0.036, -0.012], [0.036, 0.014], [0.0, 0.046]], Color(0.80, 0.88, 0.95), true, 6, 0.0, 1.0, top + Vector3(0, 0.155, 0))
+	for y in [-0.98, -0.18, 0.17, 0.62]:
+		_turn([[0.030, y - 0.022], [0.042, y - 0.012], [0.042, y + 0.012], [0.030, y + 0.022]], GOLD, true, 8)
+	for i in 5:
+		var y := -0.135 + i * 0.062
+		_turn([[0.029, y - 0.028], [0.036, y], [0.029, y + 0.028]], RED if i % 2 else RED.darkened(0.3), false, 7)

@@ -10,7 +10,7 @@
  "strain": 130,
  "open_by": 3,
  "look": {
-  "body": "sorcerer",
+  "poly": "r_seizer", "body": "sorcerer",
   "right": "",
   "left": "",
   "tall": 3.6,

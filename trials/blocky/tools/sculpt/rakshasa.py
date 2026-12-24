@@ -235,16 +235,25 @@ def adorn(g):
 
     # --- the body: what hangs on it is laid on the posed skin
     V = np.array(g["dense"]); own = g["isin_used"]; arm = g["arm"]; trunk = V[own & (arm < .3) & (g["headw"] < .5) & (g["leg"] < .5)]
+    WV, WF = np.array(g["V"][:g["head_from"][0]]), np.array([t for t in g["F"][:g["head_from"][1]] if len(t) == 3]); WM = np.abs(WV[WF][:, :, 0]).max(1) < .24; WF = WF[WM]
     lift0 = .040 if O["plate"] or r.get("scale") else .022
     def on(px, py, lift):  # the front of the chest or belly at that spot
+        top_ = human.cast(WV, WF, px, py)
+        if top_ == top_ and top_ > 0: return np.array([px, py, top_ + (lift - lift0 if lift > lift0 else lift)])
         d = (trunk[:, 0] - px) ** 2 + (trunk[:, 1] - py) ** 2 + 9 * (trunk[:, 2] < 0); return np.array([px, py, trunk[(d < .055 ** 2) | (d <= np.sort(d)[4]), 2].max() + lift])
+    from mathutils.kdtree import KDTree
+    ids = np.where(own)[0]; kd = KDTree(len(ids))
+    for i in ids: kd.insert(V[i], int(i))
+    kd.balance()
+    def flesh(P):  # goes where the skin under it goes, all of it alike
+        c = np.asarray(P).mean(0); return g["rebind"](np.repeat([c], len(P), 0), np.repeat(g["wm"][[kd.find(c)[1]]], len(P), 0))
     def spine(P):  # follows the nearest joints of the trunk
         ch = ["DEF-hips", "DEF-spine.001", "DEF-spine.002", "DEF-spine.003"]; o = np.zeros((len(P), len(GB))); ys = np.array([J[a][1] for a in ch])
         for q, p in enumerate(np.asarray(P)): k = int(np.clip(np.searchsorted(ys, p[1]) - 1, 0, 2)); t = float(np.clip((p[1] - ys[k]) / (ys[k + 1] - ys[k]), 0, 1)); o[q, gi[ch[k]]] = 1 - t; o[q, gi[ch[k + 1]]] = t
         return o
     top = J["DEF-neck"][1]; hips = J["DEF-hips"][1]
-    if r.get("garland"):
-        bind(spine); skulls = r["garland"] == "skulls"; n = 9 if skulls else 27; dep = .30 if skulls else .34; bone = tuple(np.array(IVORY) * .92)
+    if r.get("garland") in ("skulls", "beads"):
+        bind(flesh); skulls = r["garland"] == "skulls"; n = 9 if skulls else 27; dep = .30 if skulls else .34; bone = tuple(np.array(IVORY) * .92)
         for i, t in enumerate(np.linspace(-1, 1, n)):
             p = on(.135 * t, top - .045 - dep * (1 - abs(t) ** 1.9), lift0 + .012)
             if not skulls: ball(p, .0155 if i % 3 else .019, (.42, .14, .06) if i % 3 else gold, int(i % 3 == 0), 6); continue
@@ -290,3 +299,6 @@ def adorn(g):
             for k in range(n):
                 q = 2 * math.pi * (k + .5 * row) / n; p = rim(q, hips - .005, lift); u = np.array([math.cos(q), 0, -math.sin(q)]); o = np.array([math.sin(q), 0, math.cos(q)]); ln = l * (.85 + .3 * rng.rand())
                 shard(p, p - [0, ln, 0] + o * (.035 + .05 * rng.rand()), u * (.026 if not r.get("rags") else .040), o * .008, tuple(base * (1 - .22 * rng.rand()) if k % 4 else np.array([.80, .22, .06]) if r.get("leaves") is True else base * .6))
+    if r.get("hero"):
+        import heroes
+        heroes.adorn(locals())

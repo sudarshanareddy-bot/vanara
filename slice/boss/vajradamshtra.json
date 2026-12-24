@@ -10,7 +10,7 @@
  "strain": 130,
  "open_by": 3,
  "look": {
-  "body": "vikata",
+  "poly": "r_vajra", "body": "vikata",
   "right": "khadga",
   "left": "",
   "tall": 3.4,
