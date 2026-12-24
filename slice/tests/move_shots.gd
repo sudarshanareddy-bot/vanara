@@ -226,6 +226,7 @@ func _frame(d: Vector3) -> void:
 			Input.action_release(p[0])
 	var draw := not probe and step < 999 and n % step == 0
 	RenderingServer.render_loop_enabled = draw
+	get_viewport().disable_3d = not draw
 	await get_tree().process_frame
 	if draw:
 		if "close" in OS.get_cmdline_user_args():

@@ -1942,7 +1942,7 @@ func _start_boss() -> void:
 		hero._end_attack()
 		hud.story("", v.plan.name.get_slice(",", 0).to_upper(), v.plan.intro, 2.4, true)
 	else:
-		hud.toast("The smoke closes round you again")
+		hud.toast({"spray": "The sea closes round you again", "dust": "The ring closes round you again"}.get(arena.look, "The smoke closes round you again"))
 	boss.wake()
 	boss.visible = not first
 	kick(0.4)

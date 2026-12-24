@@ -276,7 +276,7 @@ func title() -> void:
 	if on: # where the journey stands, beside its leaf
 		var l := SliceUi.label(_root, _stands(), SliceUi.body_font(), 23, SliceUi.IVORY, 6)
 		l.position = Vector2(526, 332 * k)
-	var v := SliceUi.label(_root, "Version %s   ·   test level, stand-in art" % ProjectSettings.get_setting("application/config/version"), SliceUi.body_font(), 18, Color(SliceUi.IVORY, 0.8), 5)
+	var v := SliceUi.label(_root, "Version %s   ·   playtest, stand-in art" % ProjectSettings.get_setting("application/config/version"), SliceUi.body_font(), 18, Color(SliceUi.IVORY, 0.8), 5)
 	SliceUi.pin(v, Control.PRESET_BOTTOM_RIGHT, Vector2(-460, -52), Vector2(430, 30))
 	v.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_go()
