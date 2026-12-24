@@ -1,0 +1,693 @@
+"""Builds the temple pieces nobody offers as a free download: Hampi-style granite
+halls, shrines, wells, steps and walls, and the gilded city of Lanka.
+
+python3 -I tools/make_temple_pieces.py <out folder> [name ...]
+
+Needs Blender's Python module (pip install bpy). Every piece is written as
+<name>.glb with <name>.blocks.json beside it, as tools/prepare_props.py does:
+solid blocks [x, z, half width, half depth, bottom, top] in model metres.
+The stone itself is laid on in the game (SliceBuildings.SCANS, "wall"). The
+corner colours carry red = shade in corners, green = gold leaf.
+"""
+import bpy  # must come first: it brings mathutils along
+import json
+import math
+import random
+import sys
+
+from mathutils import Matrix, Vector, noise
+from mathutils.bvhtree import BVHTree
+
+PER = 2.6  # metres of stone in one picture of it
+
+
+class Stone:
+    """Faces of one piece, z up, y to the back."""
+
+    def __init__(self, seed=1):
+        self.v, self.f, self.gold, self.soft, self.blocks = [], [], [], [], []
+        self.r = random.Random(seed)
+
+    def add(self, vs, fs, gold=0.0, soft=False, at=None):
+        n = len(self.v)
+        self.v += [tuple(at @ Vector(p)) if at else tuple(p) for p in vs]
+        self.f += [tuple(i + n for i in f) for f in fs]
+        self.gold += [gold] * len(fs)
+        self.soft += [soft] * len(fs)
+
+    def solid(self, x, y, hx, hy, lo, hi):
+        self.blocks.append([x, -y, hx, hy, lo, hi])
+
+    def box(self, x, y, z, w, d, h, gold=0.0, rough=0.0, at=None, bevel=0.035):
+        """A dressed block, standing on z, its edges taken off."""
+        b = min(bevel, w * .2, d * .2, h * .2)
+        rings = [(0, b), (b, 0), (h - b, 0), (h, b)]
+        vs = []
+        for up, cut in rings:
+            for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+                vs.append([x + sx * (w / 2 - cut), y + sy * (d / 2 - cut), z + up])
+        if rough:
+            for p in vs:
+                for k in range(3):
+                    p[k] += self.r.uniform(-rough, rough)
+        fs = [(3, 2, 1, 0), (12, 13, 14, 15)]
+        for k in range(3):
+            for i in range(4):
+                j = (i + 1) % 4
+                fs.append((k * 4 + i, k * 4 + j, k * 4 + 4 + j, k * 4 + 4 + i))
+        self.add(vs, fs, gold, False, at)
+
+    def turned(self, x, y, rings, n, gold=0.0, soft=False, phase=0.0, sy=1.0, at=None):
+        """Rings of (radius, height, corners or gold) going up: square, eight-sided or round."""
+        vs, fs = [], []
+        for r, z in rings:
+            for i in range(n):
+                a = phase + math.tau * i / n
+                vs.append((x + r * math.cos(a), y + r * math.sin(a) * sy, z))
+        for k in range(len(rings) - 1):
+            for i in range(n):
+                j = (i + 1) % n
+                fs.append((k * n + i, k * n + j, k * n + n + j, k * n + n + i))
+        fs.append(tuple(reversed(range(n))))
+        fs.append(tuple(range((len(rings) - 1) * n, len(rings) * n)))
+        self.add(vs, fs, gold, soft, at)
+
+    def slabs(self, x, y, steps, gold=0.0, at=None):
+        """Mouldings of a plan with straight sides: rings of (width, depth, height)."""
+        vs, fs = [], []
+        for w, d, z in steps:
+            vs += [(x - w / 2, y - d / 2, z), (x + w / 2, y - d / 2, z), (x + w / 2, y + d / 2, z), (x - w / 2, y + d / 2, z)]
+        for k in range(len(steps) - 1):
+            for i in range(4):
+                j = (i + 1) % 4
+                fs.append((k * 4 + i, k * 4 + j, k * 4 + 4 + j, k * 4 + 4 + i))
+        fs.append((3, 2, 1, 0))
+        fs.append(tuple(range(len(steps) * 4 - 4, len(steps) * 4)))
+        self.add(vs, fs, gold, False, at)
+
+
+# ---------------------------------------------------------------- the parts they share
+def plinth(s, x, y, w, d, h, gold=0.0):
+    """Adhishthana: foot, slope, neck, rounded band, neck, top slab."""
+    k = h / 1.0
+    s.slabs(x, y, [(w + .5, d + .5, -1.5), (w + .5, d + .5, .16 * k), (w + .36, d + .36, .18 * k), (w + .3, d + .3, .34 * k), (w + .02, d + .02, .42 * k),
+                   (w + .02, d + .02, .5 * k)])
+    s.slabs(x, y, [(w + .02, d + .02, .5 * k), (w + .22, d + .22, .54 * k), (w + .3, d + .3, .61 * k), (w + .22, d + .22, .68 * k), (w + .02, d + .02, .72 * k)], gold)
+    s.slabs(x, y, [(w + .02, d + .02, .72 * k), (w + .02, d + .02, .8 * k), (w + .28, d + .28, .84 * k), (w + .28, d + .28, h)])
+
+
+def pillar(s, x, y, z, h, r=.3, gold=0.0, upto=1.0, lean=None):
+    """Square blocks and eight-sided shafts by turns, as at Hampi, under a bracket."""
+    at = lean or Matrix()
+    q, p = math.sqrt(2) * r, math.pi / 4
+    parts = [(0, .1, 1.18, 4), (.1, .3, 1.0, 4), (.3, .44, .86, 8), (.44, .56, 1.0, 4), (.56, .7, .84, 16), (.7, .8, 1.0, 4)]
+    for a, b, k, n in parts:
+        if a >= upto:
+            break
+        b = min(b, upto)
+        rr = q * k if n == 4 else r * k * 1.08
+        e = min(.03, (b - a) * h * .25)
+        jag = 0.0 if b < upto or upto == 1.0 else .16
+        ph = p if n == 4 else math.pi / n
+        rings = [(rr - e, z + a * h), (rr, z + a * h + e), (rr, z + b * h - e), (rr - e, z + b * h)]
+        n0 = len(s.v)
+        s.turned(x, y, rings, n, 0.0, n == 16, ph, at=at)
+        if jag:  # a broken top
+            for i in range(len(s.v) - n, len(s.v)):
+                v = s.v[i]
+                s.v[i] = (v[0], v[1], v[2] - s.r.uniform(0, jag * 3) * r * 3)
+        del n0
+    if upto < 1.0:
+        return
+    for a, b in ((.3, .315), (.425, .44), (.56, .575), (.685, .7)):  # bands between the parts
+        s.turned(x, y, [(r * 1.0, z + a * h), (r * 1.12, z + (a + b) / 2 * h), (r * 1.0, z + b * h)], 16, gold, False, at=at)
+    c = z + .8 * h
+    s.turned(x, y, [(r * .8, c), (r * 1.25, c + .04 * h), (r * 1.35, c + .07 * h), (r * .9, c + .09 * h)], 16, gold, True, at=at)
+    s.slabs(x, y, [(r * 1.9, r * 1.9, c + .09 * h), (r * 2.5, r * 2.5, c + .11 * h), (r * 2.5, r * 2.5, c + .13 * h)], at=at)
+    for w, d in ((r * 6.2, r * 1.5), (r * 1.5, r * 6.2)):  # brackets that curl under the beam
+        s.slabs(x, y, [(min(w, r * 1.6), min(d, r * 1.6), c + .125 * h), (min(w, w * .62 + r), min(d, d * .62 + r), c + .15 * h), (w, d, c + .175 * h), (w, d, c + .2 * h)], at=at)
+
+
+def eaves(s, x, y, w, d, z, out=.7, gold=0.0):
+    """Kapota: the curved stone eave, and little arched windows along it."""
+    s.slabs(x, y, [(w - .1, d - .1, z), (w + out * 1.9, d + out * 1.9, z - out * .28), (w + out * 2, d + out * 2, z - out * .2), (w + out * 1.75, d + out * 1.75, z + out * .06),
+                   (w + out * 1.1, d + out * 1.1, z + out * .3), (w + .1, d + .1, z + out * .42)])
+    for along, across, turn in ((w, d, 0), (d, w, 1)):
+        n = max(2, int(along / 1.5))
+        for i in range(n):
+            t = (i + .5) / n * along - along / 2
+            for side in (-1, 1):
+                o = side * (across / 2 + out * .78)
+                px, py = (x + t, y + o) if not turn else (x + o, y + t)
+                m = Matrix.Translation((px, py, z + out * .02)) @ Matrix.Rotation(math.pi / 2 * turn, 4, "Z") @ Matrix.Rotation(math.pi / 2, 4, "X")
+                s.turned(0, 0, [(.2, -.12), (.2, .1), (.12, .13), (.12, .06)], 10, gold, False, math.pi / 10, at=m)
+
+
+def kalasha(s, x, y, z, k=1.0, gold=1.0):
+    """The pot that crowns a tower."""
+    pr = [(.2, 0), (.34, .06), (.2, .14), (.14, .2), (.36, .34), (.44, .5), (.36, .66), (.14, .76), (.24, .84), (.12, .92), (.13, 1.02), (.06, 1.25), (.01, 1.5)]
+    s.turned(x, y, [(r * k, z + h * k) for r, h in pr], 14, gold, True)
+
+
+def kuta(s, x, y, z, r, h, gold=0.0, tip=1.0):
+    """The small domed shrine that stands on the corner of a storey."""
+    s.slabs(x, y, [(r * 1.7, r * 1.7, z), (r * 1.7, r * 1.7, z + h * .4), (r * 2.1, r * 2.1, z + h * .42), (r * 2.0, r * 2.0, z + h * .5), (r * 1.3, r * 1.3, z + h * .54)])
+    s.turned(x, y, [(r * .8, z + h * .5), (r * .8, z + h * .56), (r * 1.12, z + h * .6), (r * 1.1, z + h * .72), (r * .8, z + h * .88), (r * .2, z + h)], 8, gold, False, math.pi / 8)
+    if tip:
+        kalasha(s, x, y, z + h * .97, r * .55, 1.0 if gold else 0.0)
+
+
+def shala(s, x, y, z, w, r, h, turn, gold=0.0):
+    """The barrel-roofed one between the corners."""
+    m = Matrix.Translation((x, y, z)) @ Matrix.Rotation(math.pi / 2 * turn, 4, "Z")
+    s.slabs(0, 0, [(w, r * 1.6, 0), (w, r * 1.6, h * .42), (w * 1.1, r * 2.1, h * .44), (w * 1.1, r * 2.0, h * .52), (w * .95, r * 1.4, h * .55)], at=m)
+    s.box(0, 0, h * .04, w * .34, r * 1.9, h * .32, 0, at=m)
+    b = m @ Matrix.Translation((0, 0, h * .62)) @ Matrix.Rotation(math.pi / 2, 4, "Y")
+    s.turned(0, 0, [(r * .95, -w * .5), (r * 1.08, -w * .46), (r * 1.0, -w * .42), (r * 1.0, w * .42), (r * 1.08, w * .46), (r * .95, w * .5)], 12, gold, False, math.pi / 12, at=b)
+
+
+def storey(s, x, y, w, d, z, h, gold=0.0, little=True):
+    """One storey of a tower: wall with flat pillars and niches, eave, small shrines."""
+    s.slabs(x, y, [(w, d, z), (w, d, z + h * .62)])
+    for along, across, turn in ((w, d, 0), (d, w, 1)):
+        n = max(3, int(along / .95))
+        for i in range(n):
+            t = (i + .5) / n * along - along / 2
+            for side in (-1, 1):
+                px, py = (x + t, y + side * across / 2) if not turn else (x + side * across / 2, y + t)
+                if n % 2 and i == n // 2:  # a niche in the middle
+                    s.box(px, py, z + h * .06, .3 if turn else .62, .62 if turn else .3, h * .46, gold)
+                else:
+                    s.box(px, py, z, .2, .2, h * .6)
+    eaves(s, x, y, w, d, z + h * .66, min(.42, h * .2), gold)
+    if not little:
+        return
+    top, r = z + h * .72, min(w, d) * .085 + .1
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            kuta(s, x + sx * (w / 2 - r * .6), y + sy * (d / 2 - r * .6), top, r, h * .5, gold)
+    for sy in (-1, 1):
+        shala(s, x, y + sy * (d / 2 - r * .5), top, w * .34, r * .8, h * .46, 0, gold)
+        shala(s, x + sy * (w / 2 - r * .5), y, top, d * .34, r * .8, h * .46, 1, gold)
+
+
+# ---------------------------------------------------------------- Kishkindha
+def hall(s, ruined):
+    """An open hall of granite pillars: whole, or half fallen in."""
+    nx, ny, gap, h = 5, 4, 2.7, 3.5
+    w, d = (nx - 1) * gap + 1.4, (ny - 1) * gap + 1.4
+    plinth(s, 0, 0, w, d, .9)
+    s.solid(0, 0, w / 2 + .15, d / 2 + .15, -2, .9)
+    for i in range(3):  # steps in front
+        s.box(0, -d / 2 - .35 - i * .42, -.6, 3.0, .5, .6 + .9 - (i + 1) * .24)
+        s.solid(0, -d / 2 - .35 - i * .42, 1.5, .25, -2, .9 - (i + 1) * .24)
+    gone = lambda i, j: ruined and i + j * .8 > 3.7
+    for i in range(nx):
+        for j in range(ny):
+            x, y = (i - (nx - 1) / 2) * gap, (j - (ny - 1) / 2) * gap
+            up = 1.0 if not gone(i, j) else s.r.choice([.2, .36, .52, .62])
+            pillar(s, x, y, .9, h, .27, upto=up)
+            s.solid(x, y, .33, .33, .9, .9 + h * up)
+    top = .9 + h
+    for i in range(nx - 1):
+        for j in range(ny):
+            if not (gone(i, j) or gone(i + 1, j)):
+                s.box((i - (nx - 2) / 2) * gap, (j - (ny - 1) / 2) * gap, top, gap - .02, .5, .4, rough=.01)
+    for i in range(nx - 1):
+        for j in range(ny - 1):
+            if gone(i, j) or gone(i + 1, j) or gone(i, j + 1) or gone(i + 1, j + 1):
+                continue
+            x, y = (i - (nx - 2) / 2) * gap, (j - (ny - 2) / 2) * gap
+            for k in range(3):  # roof slabs
+                s.box(x + (k - 1) * gap / 3, y, top + .4, gap / 3 - .02, gap + (.02 if ruined else 0), .3, rough=.015)
+            s.solid(x, y, gap / 2, gap / 2, top, top + .7)
+    if not ruined:
+        eaves(s, 0, 0, w - 1.0, d - 1.0, top + .34, .85)
+        s.slabs(0, 0, [(w - .6, d - .6, top + .66), (w - .6, d - .6, top + 1.0), (w - .4, d - .4, top + 1.04), (w - .4, d - .4, top + 1.2)])
+        s.solid(0, 0, w / 2 + .3, d / 2 + .3, top + .1, top + 1.2)
+        for sx in (-1, 0, 1):
+            shala(s, sx * w * .3, -d / 2 + .7, top + 1.2, 2.0, .42, 1.2, 0)
+    else:  # what fell
+        for k in range(7):
+            x, y = s.r.uniform(1.5, w / 2 + 2.4), s.r.uniform(.5, d / 2 + 2.0)
+            z = .85 if x < w / 2 and y < d / 2 else -.15
+            at = Matrix.Translation((x, y, z)) @ Matrix.Rotation(s.r.uniform(0, 3), 4, "Z") @ Matrix.Rotation(s.r.uniform(-.3, .3), 4, "X")
+            s.box(0, 0, 0, s.r.uniform(1.2, 2.5), .55, .42, rough=.05, at=at)
+        for x, y, a in ((4.2, 6.6, .4), (7.9, 1.6, 1.9)):
+            m = Matrix.Translation((x, y, .22)) @ Matrix.Rotation(a, 4, "Z") @ Matrix.Rotation(math.pi / 2, 4, "Y")
+            pillar(s, 0, 0, -1.3, 3.4, .27, upto=.78, lean=m)
+
+
+def hill_shrine(s):
+    """The stepped granite shrines of Hemakuta hill."""
+    plinth(s, 0, .9, 4.4, 4.4, .9)
+    s.solid(0, .9, 2.35, 2.35, -2, .9)
+    s.box(0, 2.75, .9, 3.9, .5, 2.7)
+    for sx in (-1, 1):
+        s.box(sx * 1.7, .95, .9, .5, 3.4, 2.7)
+        s.box(sx * 1.25, -.75, .9, .8, .5, 2.7)
+        s.solid(sx * 1.7, .95, .28, 1.95, .9, 3.6)
+        for y in (-.4, .6, 1.6, 2.6):
+            s.box(sx * 1.97, y, .9, .14, .26, 2.6)
+    s.solid(0, 2.75, 1.95, .28, .9, 3.6)
+    s.solid(-1.25, -.75, .42, .27, .9, 3.6)
+    s.solid(1.25, -.75, .42, .27, .9, 3.6)
+    s.box(0, -.75, 3.1, 1.8, .56, .5)
+    s.box(0, -1.03, 3.0, .5, .08, .4)
+    for sx in (-1, 1):  # door frame
+        s.box(sx * .8, -.98, .9, .16, .14, 2.2)
+    eaves(s, 0, .95, 3.9, 4.0, 3.62, .55)
+    z, w = 3.8, 4.0
+    s.solid(0, .95, 2.4, 2.45, 3.5, 3.95)
+    for k in range(7):  # the pyramid
+        s.slabs(0, .95, [(w, w, z), (w + .12, w + .12, z + .1), (w + .12, w + .12, z + .2), (w - .22, w - .22, z + .27), (w - .22, w - .22, z + .4)])
+        s.solid(0, .95, w / 2, w / 2, z, z + .4)
+        z += .4
+        w -= .46
+    s.turned(0, .95, [(.5, z), (.5, z + .15), (.78, z + .28), (.74, z + .5), (.5, z + .78), (.12, z + .95)], 8, 0, False, math.pi / 8)
+    kalasha(s, 0, .95, z + .92, .55, 0)
+    s.solid(0, .95, .6, .6, z, z + .95)
+    for sx in (-1, 1):  # porch
+        pillar(s, sx * 1.35, -2.3, .5, 3.0, .22)
+        s.solid(sx * 1.35, -2.3, .27, .27, .5, 3.5)
+    s.box(0, -2.05, -.8, 3.6, 1.9, 1.3)
+    s.solid(0, -2.05, 1.8, .95, -2, .5)
+    s.box(0, -3.25, -.8, 2.0, .55, 1.05)
+    s.solid(0, -3.25, 1.0, .28, -2, .25)
+    s.box(0, -2.0, 3.5, 3.7, 2.1, .35)
+    s.solid(0, -2.0, 1.85, 1.05, 3.5, 3.85)
+
+
+def lamp_tower(s):
+    """Deepastambha: brackets for lamps all the way up."""
+    for k, w in enumerate((3.4, 2.7, 2.0)):
+        s.box(0, 0, -1.0 if k == 0 else k * .4, w, w, 1.4 if k == 0 else .4)
+        s.solid(0, 0, w / 2, w / 2, -2 if k == 0 else k * .4, (k + 1) * .4)
+    s.slabs(0, 0, [(1.3, 1.3, 1.2), (1.3, 1.3, 1.9), (1.5, 1.5, 1.96), (1.5, 1.5, 2.1), (1.1, 1.1, 2.2)])
+    s.turned(0, 0, [(.52, 2.1), (.36, 9.0)], 8, 0, False, math.pi / 8)
+    for k in range(8):
+        z = 2.75 + k * .78
+        r = .5 - (z - 2.1) * .023
+        s.turned(0, 0, [(r, z - .08), (r + .13, z), (r + .13, z + .07), (r, z + .14)], 16)
+        for i in range(4):
+            a = math.pi / 4 + math.pi / 2 * i
+            l = r + .42
+            m = Matrix.Rotation(a, 4, "Z")
+            s.box(l / 2, 0, z, l, .15, .13, at=m)
+            s.turned(l, 0, [(.08, z + .08), (.21, z + .17), (.23, z + .25), (.15, z + .22)], 10, 0, True, at=m)
+    s.slabs(0, 0, [(.6, .6, 8.9), (1.1, 1.1, 9.1), (1.1, 1.1, 9.25), (.5, .5, 9.35)])
+    kalasha(s, 0, 0, 9.3, .8, 0)
+    s.solid(0, 0, .75, .75, 1.2, 2.1)
+    s.solid(0, 0, .45, .45, 2.1, 9.2)
+
+
+def well(s):
+    """A round village well: carved curb, two posts and the beam for the rope."""
+    n = 14
+    for ring, (z, r) in enumerate(((-.8, 1.5), (.28, 1.46), (.62, 1.5))):
+        h = 1.06 if ring == 0 else .33
+        for i in range(n):
+            a = math.tau * (i + .5 * (ring % 2)) / n
+            m = Matrix.Rotation(a, 4, "Z")
+            s.box(r, 0, z, .42, math.tau * r / n - .02, h, rough=.012, at=m)
+    s.turned(0, 0, [(1.32, -.75), (1.32, -.7)], 14)  # the dark water
+    for k in range(8):
+        a = math.tau * k / 8 + .2
+        s.box(2.3, 0, -.5, 1.25, 1.75, .62 + s.r.uniform(-.02, .02), rough=.02, at=Matrix.Rotation(a, 4, "Z"))
+    s.solid(0, 0, 2.7, 2.7, -2, .1)
+    for x, y, hx, hy in ((0, 1.45, 1.45, .3), (0, -1.45, 1.45, .3), (1.45, 0, .3, 1.15), (-1.45, 0, .3, 1.15)):
+        s.solid(x, y, hx, hy, .1, .95)
+    for sx in (-1, 1):
+        pillar(s, sx * 2.0, 0, .05, 3.0, .19)
+        s.solid(sx * 2.0, 0, .23, .23, .1, 3.05)
+    s.box(0, 0, 3.05, 5.0, .4, .36)
+    s.solid(0, 0, 2.5, .22, 3.05, 3.41)
+    m = Matrix.Translation((0, 0, 2.72)) @ Matrix.Rotation(math.pi / 2, 4, "X")
+    s.turned(0, 0, [(.3, -.1), (.3, -.06), (.22, -.03), (.22, .03), (.3, .06), (.3, .1)], 14, 0, True, at=m)
+    s.box(0, 0, 2.7, .1, .34, .4)
+
+
+def balance_gate(s):
+    """The tall stone gate where a king is weighed: open to walk through."""
+    for sx in (-1, 1):
+        x = sx * 2.1
+        plinth(s, x, 0, 1.3, 1.3, .8)
+        s.solid(x, 0, .8, .8, -2, .8)
+        pillar(s, x, 0, .8, 5.2, .38)
+        s.solid(x, 0, .45, .45, .8, 6.0)
+    s.box(0, 0, 6.0, 6.6, .95, .5)
+    s.box(0, 0, 6.5, 6.0, .7, .25)
+    eaves(s, 0, 0, 6.2, .7, 6.85, .45)
+    s.solid(0, 0, 3.4, .6, 6.0, 7.0)
+    for i, x in enumerate((-1.9, 0, 1.9)):
+        (kuta if i != 1 else kuta)(s, x, 0, 7.0, .42 if i != 1 else .56, 1.3 if i != 1 else 1.8)
+        s.solid(x, 0, .45, .45, 7.0, 8.0 if i != 1 else 8.5)
+    for x in (-.9, 0, .9):  # the rings the scales hang from
+        m = Matrix.Translation((x, 0, 5.86)) @ Matrix.Rotation(math.pi / 2, 4, "X")
+        ring(s, m, .2, .055)
+
+
+def ring(s, m, big, small, n=14, k=6, gold=0.0):
+    vs, fs = [], []
+    for i in range(n):
+        for j in range(k):
+            a, b = math.tau * i / n, math.tau * j / k
+            r = big + small * math.cos(b)
+            vs.append((r * math.cos(a), r * math.sin(a), small * math.sin(b)))
+            fs.append((i * k + j, (i + 1) % n * k + j, (i + 1) % n * k + (j + 1) % k, i * k + (j + 1) % k))
+    s.add(vs, fs, gold, True, m)
+
+
+def ghat(s):
+    """A broad flight of steps with side walls: for river banks and hillsides."""
+    n, rise, tread, w = 9, .32, .62, 9.0
+    for k in range(n):
+        y, top = (k - (n - 1) / 2) * tread, (k + 1) * rise
+        x = -w / 2
+        while x < w / 2 - .3:
+            l = min(s.r.uniform(1.3, 2.4), w / 2 - x)
+            if w / 2 - x - l < .5:
+                l = w / 2 - x
+            s.box(x + l / 2, y + .02, -1.4, l - .015, tread + .06, top + 1.4 + s.r.uniform(-.025, .015), rough=.012)
+            x += l
+        s.solid(0, y, w / 2, tread / 2, -2, top)
+    top = n * rise
+    s.box(0, n * tread / 2 + .9, -1.4, w, 1.8, top + 1.4)
+    s.solid(0, n * tread / 2 + .9, w / 2, .9, -2, top)
+    for sx in (-1, 1):
+        x = sx * (w / 2 + .4)
+        for y, h, l in ((-1.9, 1.5, 2.0), (0, 2.45, 1.8), (2.6, 3.4, 3.4)):
+            s.box(x, y, -1.4, .8, l, h + 1.4)
+            s.box(x, y, h, 1.0, l + .1, .18)
+            s.solid(x, y, .45, l / 2, -2, h + .18)
+        kuta(s, x, -2.4, 1.68, .36, 1.2)
+
+
+def court_wall(s, broken):
+    """The outer wall of a great temple: long granite courses that fit without mortar."""
+    w, n, ch = 10.0, 7, .62
+    tops = []
+    for k in range(n):
+        x = -w / 2
+        while x < w / 2 - .05:
+            l = min(s.r.uniform(.9, 2.3), w / 2 - x)
+            if w / 2 - x - l < .5:
+                l = w / 2 - x
+            mid = x + l / 2
+            most = 7 if not broken else 1.0 + 5.4 * max(0, noise.noise(Vector((mid * .33 + 7.3, 2.2, 0))) * 1.3 + .52) * (1 - .35 * (mid / w + .5))
+            if k < most:
+                s.box(mid, 0, k * ch - (1.2 if k == 0 else 0), l - .018, 1.15 - k * .035, ch + (1.2 if k == 0 else 0) - .012, rough=.022, bevel=.05)
+                tops.append((mid, l, (k + 1) * ch))
+            elif s.r.random() < .3 and k < 5:
+                m = Matrix.Translation((mid, s.r.choice([-1, 1]) * s.r.uniform(1.0, 2.2), -.12)) @ Matrix.Rotation(s.r.uniform(0, 3), 4, "Z") @ Matrix.Rotation(s.r.uniform(-.25, .25), 4, "Y")
+                s.box(0, 0, 0, min(l, 1.6), .9, .56, rough=.05, at=m)
+            x += l
+    if not broken:
+        z = n * ch
+        s.slabs(0, 0, [(w, 1.0, z), (w, 1.5, z + .08), (w, 1.55, z + .2), (w, 1.1, z + .42)])
+        for i in range(9):
+            s.turned((i - 4) * 1.1, 0, [(.3, z + .4), (.42, z + .55), (.36, z + .8), (.05, z + 1.1)], 8, 0, False, math.pi / 8)
+        s.solid(0, 0, w / 2, .62, -2, z + .42)
+        return
+    cells = 10
+    for i in range(cells):
+        a = (i + .5) / cells * w - w / 2
+        hs = [t for m, l, t in tops if abs(m - a) <= l / 2 + .02]
+        s.solid(a, 0, w / cells / 2, .57, -2, max(hs))
+
+
+def rock(s, x, y, z, rx, ry, rz, seed, dent=None):
+    """A great boulder; dent(p) may push a point about."""
+    n, m = 40, 22
+    vs, fs = [], []
+    for j in range(m + 1):
+        for i in range(n):
+            a, b = math.tau * i / n, math.pi * j / m
+            p = Vector((math.sin(b) * math.cos(a), math.sin(b) * math.sin(a), math.cos(b)))
+            p = Vector([math.copysign(abs(c) ** .72, c) for c in p])
+            k = 1 + .16 * noise.noise(p * 1.3 + Vector((seed, 0, 0))) + .07 * noise.noise(p * 3.7 + Vector((0, seed, 0))) + .025 * noise.noise(p * 9)
+            q = Vector((x + p.x * rx * k, y + p.y * ry * k, z + p.z * rz * k))
+            vs.append(dent(q) if dent else q)
+    for j in range(m):
+        for i in range(n):
+            fs.append((j * n + i, (j + 1) * n + i, (j + 1) * n + (i + 1) % n, j * n + (i + 1) % n))
+    s.add(vs, fs, 0, True)
+
+
+def cave(s):
+    """A cave shrine cut into the rock, deep enough to go in."""
+    # the hill is built round the chamber: sides, back, and the great stone above
+    rock(s, -6.3, .8, 2.2, 3.7, 5.0, 4.6, 1.0)
+    rock(s, 6.4, 1.0, 2.4, 3.8, 5.0, 5.2, 5.0)
+    rock(s, 0, 6.0, 2.4, 6.5, 2.9, 5.0, 9.0)
+    rock(s, -.4, 1.9, 6.6, 7.4, 5.4, 2.5, 13.0, lambda p: Vector((p.x, p.y, max(p.z, 4.3 + .1 * noise.noise(p)))))
+    rock(s, 4.6, -4.6, .3, 1.5, 1.2, 1.2, 21.0)
+    s.box(0, .3, -1.4, 7.6, 7.2, 1.8)  # floor
+    s.box(0, -3.6, -1.4, 6.6, .7, 1.6)
+    s.box(0, .3, 4.0, 7.8, 7.0, .5)  # ceiling
+    s.box(0, 3.7, .4, 7.4, .5, 3.8)
+    for sx in (-1, 1):
+        s.box(sx * 3.7, .3, .4, .5, 7.0, 3.8)
+    for x in (-2.7, -.95, .95, 2.7):
+        pillar(s, x, -2.7, .4, 3.6, .3 if abs(x) < 2 else .26)
+        s.solid(x, -2.7, .34, .34, .4, 4.0)
+    eaves(s, 0, -1.4, 6.6, 3.2, 4.25, .55)
+    s.box(0, 3.3, .4, 2.0, .5, 2.9)  # inner door
+    s.box(0, 3.08, .4, 1.3, .3, 2.4)
+    s.box(0, 2.4, .4, 1.4, 1.2, .5)
+    s.turned(0, 2.4, [(.34, .9), (.34, 1.4), (.26, 1.6), (.08, 1.7)], 14, 0, True)
+    s.solid(0, .3, 3.8, 3.6, -2, .4)
+    s.solid(0, -3.6, 3.3, .35, -2, .2)
+    s.solid(0, 5.6, 6.0, 2.0, -2, 6.2)
+    s.solid(-6.3, .8, 2.75, 3.8, -2, 6.0)
+    s.solid(6.4, 1.0, 2.75, 3.9, -2, 6.6)
+    s.solid(-.4, 1.9, 5.6, 4.2, 4.0, 8.3)
+    s.solid(4.6, -4.6, 1.1, .9, -2, 1.2)
+
+
+def tank(s):
+    """A raised temple tank: steps up the outside, steps down to the water inside."""
+    for k in range(5):  # outside going up
+        o = 6.2 - k * .5
+        top = (k + 1) * .32
+        frame(s, o, .56, top)
+    for k in range(4):  # inside going down
+        o = 3.7 - k * .5
+        frame(s, o, .56, 1.6 - (k + 1) * .34)
+    s.box(0, 0, -1.0, 4.4, 4.4, 1.12)
+    s.solid(0, 0, 2.2, 2.2, -2, .1)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            kuta(s, sx * 3.95, sy * 3.95, 1.6, .5, 1.7)
+            s.solid(sx * 3.95, sy * 3.95, .5, .5, 1.6, 3.0)
+    plinth(s, 0, 0, 1.2, 1.2, 1.0)  # the small shrine in the middle of the water
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            pillar(s, sx * .5, sy * .5, 1.0, 1.7, .11)
+    eaves(s, 0, 0, 1.2, 1.2, 2.75, .3)
+    kuta(s, 0, 0, 2.85, .5, 1.3)
+    s.solid(0, 0, .75, .75, .1, 3.6)
+
+
+def frame(s, o, t, top):
+    """Four long blocks round a square, outer half width o."""
+    for sy in (-1, 1):
+        for i in range(4):
+            s.box((i - 1.5) * o / 2, sy * (o - t / 2), -1.0, o / 2 - .015, t, top + 1.0, rough=.012)
+            s.box(sy * (o - t / 2), (i - 1.5) * (o - t) / 2, -1.0, t, (o - t) / 2 - .015, top + 1.0, rough=.012)
+        s.solid(0, sy * (o - t / 2), o, t / 2, -2, top)
+        s.solid(sy * (o - t / 2), 0, t / 2, o - t, -2, top)
+
+
+# ---------------------------------------------------------------- Lanka: dark stone and gold
+def merlons(s, x0, x1, y, z, turn=0):
+    n = max(1, round((x1 - x0) / 1.25))
+    for i in range(n):
+        t = x0 + (i + .5) * (x1 - x0) / n
+        x, yy = (t, y) if not turn else (y, t)
+        m = Matrix.Translation((x, yy, z)) @ Matrix.Rotation(math.pi / 2 * turn, 4, "Z")
+        pts = [(-.48, 0), (.48, 0), (.52, .62), (.34, 1.0), (.0, 1.4), (-.34, 1.0), (-.52, .62)]
+        s.add([(a, -.2, b) for a, b in pts] + [(a, .2, b) for a, b in pts],
+              [tuple(range(7)), tuple(reversed(range(7, 14)))] + [((i + 1) % 7, i, i + 7, (i + 1) % 7 + 7) for i in range(7)], 0, False, m)
+        s.add([(a * .55, -.24, .25 + b * .55) for a, b in pts] + [(a * .55, .24, .25 + b * .55) for a, b in pts],
+              [tuple(range(7)), tuple(reversed(range(7, 14)))] + [((i + 1) % 7, i, i + 7, (i + 1) % 7 + 7) for i in range(7)], 1, False, m)
+
+
+def lanka_wall(s):
+    """Ten metres of the city wall."""
+    w, h = 10.0, 9.0
+    for k in range(9):
+        x = -w / 2
+        while x < w / 2 - .05:
+            l = min(s.r.uniform(1.2, 2.6), w / 2 - x)
+            if w / 2 - x - l < .6:
+                l = w / 2 - x
+            s.box(x + l / 2, 0, k - (1.5 if k == 0 else 0), l - .02, 3.4 - k * .11, 1.0 + (1.5 if k == 0 else 0) - .015, rough=.015)
+            x += l
+    for z in (3.0, 7.0):
+        s.slabs(0, 0, [(w, 3.42 - z * .11, z - .16), (w, 3.72 - z * .11, z), (w, 3.42 - z * .11, z + .16)], 1)
+    for i in range(4):
+        for sy in (-1, 1):  # sun faces of gold
+            m = Matrix.Translation(((i - 1.5) * 2.5, sy * 1.42, 5.1)) @ Matrix.Rotation(math.pi / 2, 4, "X")
+            s.turned(0, 0, [(.62, -.16), (.62, .16)], 12, 0, at=m)
+            s.turned(0, 0, [(.44, -.24), (.5, 0), (.44, .24)], 12, 1, True, at=m)
+    s.slabs(0, 0, [(w, 2.5, h), (w, 3.4, h + .25), (w, 3.4, h + .5)])
+    merlons(s, -w / 2, w / 2, -1.45, h + .5)
+    merlons(s, -w / 2, w / 2, 1.45, h + .5)
+    s.solid(0, 0, w / 2, 1.6, -2, h + .5)
+    s.solid(0, -1.45, w / 2, .2, h + .5, h + 1.3)
+    s.solid(0, 1.45, w / 2, .2, h + .5, h + 1.3)
+
+
+def lanka_gate(s):
+    """A gate of Lanka: two drum towers and a gilded storeyed roof over the way in."""
+    for sx in (-1, 1):
+        x = sx * 6.0
+        s.turned(x, 0, [(3.3, -1.5), (3.3, .6), (3.0, .9), (2.75, 9.6), (3.3, 10.3), (3.3, 11.0)], 20, 0, False, math.pi / 20)
+        for z, r in ((3.2, 2.97), (6.6, 2.87)):
+            s.turned(x, 0, [(r, z - .2), (r + .22, z), (r, z + .2)], 20, 1)
+        for i in range(10):
+            a = math.tau * (i + .5) / 10
+            m = Matrix.Translation((x + 3.0 * math.cos(a), 3.0 * math.sin(a), 11.0)) @ Matrix.Rotation(a + math.pi / 2, 4, "Z")
+            s.box(0, 0, 0, 1.1, .4, 1.0, at=m)
+            s.turned(0, 0, [(.45, 1.0), (.3, 1.25), (.02, 1.5)], 8, 1, at=m)
+        s.turned(x, 0, [(1.9, 11.0), (1.9, 12.6), (2.5, 12.7), (2.4, 13.0)], 12)
+        s.turned(x, 0, [(2.0, 13.0), (2.2, 13.5), (2.0, 14.3), (1.3, 15.1), (.3, 15.6)], 16, 1, True)
+        kalasha(s, x, 0, 15.5, 1.1)
+        s.solid(x, 0, 2.75, 2.75, -2, 11.0)
+        s.solid(x, 0, 1.8, 1.8, 11.0, 13.0)
+        s.solid(x, 0, 1.4, 1.4, 13.0, 15.0)
+        s.box(sx * 2.7, 0, -1.5, 1.6, 4.4, 8.5)
+        s.solid(sx * 2.7, 0, .8, 2.2, -2, 7.0)
+        for y in (-2.3, 2.3):
+            pillar(s, sx * 2.25, y, 0, 6.2, .34, 1)
+    s.box(0, 0, 6.2, 5.4, 5.0, .9)
+    s.box(0, -2.55, 6.35, 5.0, .2, .6, 1)
+    s.box(0, 2.55, 6.35, 5.0, .2, .6, 1)
+    s.solid(0, 0, 3.4, 2.5, 6.2, 7.1)
+    z, w, d = 7.1, 7.2, 4.6
+    for h in (3.2, 2.7, 2.2):
+        storey(s, 0, 0, w, d, z, h, 1)
+        s.solid(0, 0, w / 2, d / 2, z, z + h * .74)
+        z += h * .74
+        w *= .74
+        d *= .74
+    shala(s, 0, 0, z, w * 1.0, d * .5, 3.0, 0, 1)
+    s.solid(0, 0, w / 2, d * .45, z, z + 2.4)
+    for x in (-1, 0, 1):
+        kalasha(s, x * w * .32, 0, z + 2.75, .8)
+
+
+def lanka_tower(s):
+    """A palace of seven storeys, each roof edge leafed with gold."""
+    plinth(s, 0, 0, 9.6, 9.6, 1.6, 1)
+    s.solid(0, 0, 4.95, 4.95, -2, 1.6)
+    for k in range(5):
+        for turn in range(4):
+            m = Matrix.Rotation(math.pi / 2 * turn, 4, "Z")
+            s.box(0, -5.0 - k * .42, -1.0, 3.2, .5, 1.0 + 1.6 - (k + 1) * .28, at=m)
+        for x, y, hx, hy in ((0, -1, 1.6, .25), (0, 1, 1.6, .25), (1, 0, .25, 1.6), (-1, 0, .25, 1.6)):
+            q = 5.0 + k * .42
+            s.solid(x * q, y * q, hx, hy, -2, 1.6 - (k + 1) * .28)
+    z, w = 1.6, 8.0
+    for k in range(7):
+        h = 3.8 * .9 ** k
+        storey(s, 0, 0, w, w, z, h, 1, k < 6)
+        s.solid(0, 0, w / 2, w / 2, z, z + h * .74)
+        if k == 0:
+            for sx in (-1, 1):
+                for sy in (-1, 1):
+                    pillar(s, sx * 4.3, sy * 4.3, z, h * .66, .24, 1)
+                    s.solid(sx * 4.3, sy * 4.3, .3, .3, z, z + h * .66)
+        z += h * .74
+        w *= .82
+    s.turned(0, 0, [(w * .42, z), (w * .42, z + .5), (w * .66, z + .7), (w * .68, z + 1.2), (w * .5, z + 2.1), (w * .1, z + 2.8)], 16, 1, True)
+    s.solid(0, 0, w * .4, w * .4, z, z + 2.4)
+    kalasha(s, 0, 0, z + 2.7, 1.5)
+
+
+def lanka_hall(s):
+    """An open pillared hall with a gilded roof: groves, courts, drinking halls."""
+    plinth(s, 0, 0, 10.4, 7.6, 1.0, 1)
+    s.solid(0, 0, 5.35, 3.95, -2, 1.0)
+    for k in range(3):
+        s.box(0, -4.25 - k * .42, -1.0, 3.6, .5, 2.0 - (k + 1) * .26)
+        s.solid(0, -4.25 - k * .42, 1.8, .25, -2, 1.0 - (k + 1) * .26)
+    for i in range(5):
+        for j in range(3):
+            if j == 1 and 0 < i < 4:
+                continue
+            x, y = (i - 2) * 2.35, (j - 1) * 3.2
+            pillar(s, x, y, 1.0, 3.8, .26, 1)
+            s.solid(x, y, .32, .32, 1.0, 4.8)
+    s.box(0, 0, 4.8, 10.2, 7.2, .4)
+    eaves(s, 0, 0, 10.0, 7.0, 5.3, .8, 1)
+    s.solid(0, 0, 5.6, 4.1, 4.8, 5.6)
+    s.slabs(0, 0, [(9.4, 6.4, 5.5), (9.4, 6.4, 6.0), (9.7, 6.7, 6.05), (9.7, 6.7, 6.2)])
+    s.solid(0, 0, 4.8, 3.3, 5.6, 6.2)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            kuta(s, sx * 4.1, sy * 2.6, 6.2, .55, 1.8, 1)
+    storey(s, 0, 0, 4.6, 3.6, 6.2, 2.4, 1, False)
+    s.solid(0, 0, 2.3, 1.8, 6.2, 7.95)
+    s.turned(0, 0, [(1.5, 7.9), (1.5, 8.2), (2.1, 8.5), (2.1, 9.0), (1.6, 9.9), (.4, 10.6)], 16, 1, True, sy=.8)
+    s.solid(0, 0, 1.2, 1.0, 7.95, 10.0)
+    kalasha(s, 0, 0, 10.5, 1.0)
+
+
+PIECES = {
+    "mandapa": (lambda s: hall(s, False), 3), "mandapa_ruin": (lambda s: hall(s, True), 8), "hill_shrine": (hill_shrine, 1),
+    "lamp_tower": (lamp_tower, 1), "well": (well, 2), "balance_gate": (balance_gate, 1), "steps": (ghat, 4), "tank": (tank, 5),
+    "court_wall": (lambda s: court_wall(s, False), 6), "court_wall_broken": (lambda s: court_wall(s, True), 7), "cave": (cave, 1),
+    "lanka_wall": (lanka_wall, 9), "lanka_gate": (lanka_gate, 1), "lanka_tower": (lanka_tower, 1), "lanka_hall": (lanka_hall, 1),
+}
+
+
+def finish(name, s, dest):
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(s.v, [], s.f)
+    o = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(o)
+    me.polygons.foreach_set("use_smooth", s.soft)
+    # what the sky cannot reach is dark: seven rays from every corner
+    tree = BVHTree.FromPolygons(s.v, s.f)
+    rays = [Vector((math.cos(a) * .8, math.sin(a) * .8, .6)) for a in (0, 1.05, 2.1, 3.14, 4.2, 5.24)] + [Vector((0, 0, 1))]
+    uv = me.uv_layers.new().data
+    col = me.color_attributes.new("shade", "BYTE_COLOR", "CORNER").data
+    seen = {}
+    for f in me.polygons:
+        n = f.normal
+        a = max(range(3), key=lambda k: abs(n[k]))
+        u, v = [(1, 2), (0, 2), (0, 1)][a]
+        mid = f.center
+        shift = (hash((round(mid[u] * .4), a)) % 7) / 7 if len(f.vertices) == 4 else 0
+        for li in f.loop_indices:
+            i = me.loops[li].vertex_index
+            c = me.vertices[i].co
+            uv[li].uv = (c[u] / PER + shift * 0, c[v] / PER)
+            key = (i, round(n.x, 1), round(n.y, 1), round(n.z, 1))
+            if key not in seen:
+                p = c.lerp(mid, .06) + n * .03
+                hit = 0.0
+                for r in rays:
+                    d = (r + n * .9).normalized()
+                    q = tree.ray_cast(p, d, 3.0)
+                    if q[0] is not None:
+                        hit += 1 - q[3] / 3.0 * .8
+                seen[key] = 1 - .72 * hit / len(rays)
+            k = seen[key] * (.62 + .38 * min(1, max(0, (c.z + .4) / 1.2)))
+            col[li].color = (k, s.gold[f.index], 0, 1)
+    me.materials.append(bpy.data.materials.new("stone"))
+    json.dump([[round(float(v), 2) for v in b] for b in s.blocks], open("%s/%s.blocks.json" % (dest, name), "w"))
+    bpy.ops.export_scene.gltf(filepath="%s/%s.glb" % (dest, name), export_format="GLB", export_animations=False, export_vertex_color="ACTIVE", export_all_vertex_colors=True)
+    print("OK", name, sum(len(f) - 2 for f in s.f), "triangles", len(s.blocks), "blocks")
+
+
+if __name__ == "__main__":
+    args = sys.argv[1:]
+    for nm in args[1:] or PIECES:
+        build, seed = PIECES[nm]
+        st = Stone(seed)
+        build(st)
+        finish(nm, st, args[0])
