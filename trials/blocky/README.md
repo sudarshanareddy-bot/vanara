@@ -41,3 +41,16 @@ Still one frozen pose, never animated.
 - People: `WHO=rama RIG=<repo>/slice/poly/cast/rama.json python angada.py out.json` (table CAST); `EMPTY=1` and `<name>_bare.json` for the game's own companions and bosses. Women need two more MakeHuman targets (CC0): caucasian-female-young, female-young-averagemuscle-averageweight-idealproportions; Kumbhakarna, Jambavan and Ravana universal-male-young-maxmuscle-maxweight.
 - Line-up: `godot res://slice/tests/poly_cast.tscn -- [who=rama,sita] out=/tmp/x.png`.
 - Open: a round crown can hide Angada; the peacock keeps his old shape; carved temples are plain.
+
+## Scenes of the story
+
+`slice/poly/scenes/`: `stage.gd` (light, sky, solid clouds, sea, speckled stones, people posed bone by
+bone), `bridge.tscn` (the building of the bridge) and `duel.tscn` (`who=ravana` or `who=kumbhakarna`).
+
+    godot --rendering-driver vulkan --windowed --resolution 1280x720 res://slice/poly/scenes/duel.tscn -- who=ravana out=/tmp/x.png
+
+People with both hands free or with a weapon of the scene's own are made with `EMPTY=1`
+(`hanuman_empty.json`, `ravana_empty.json`, `kumbhakarna_empty.json`).
+Light is kept to what play can carry: one sun with shadows, SSAO, 4x MSAA at full size, a few spots; no
+SDFGI, SSIL, blur or thick fog. Triangles drawn, shadows included: bridge 2.6 million, duels 0.3 million.
+Speed on a real graphics card is not measured.
