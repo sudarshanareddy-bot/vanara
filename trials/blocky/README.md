@@ -22,3 +22,14 @@ built in few planes in `tools/sculpt/angada.py` (`ROWS` is the face), the body i
 1,000 triangles, bare skin, gold breastplate, collar, bands and crown. `shore.gd` `_solo()` and
 `_boulders()` hold the light, lens, sea, sand and stones of the `solo` and `solo_near` pictures.
 Still one frozen pose, never animated.
+
+## The polygonal skin on the real game (trial, on v0.30.0)
+
+- `slice/poly/poly_skin.gd`: `PolySkin.dress(level)` turns every mesh of a loaded level into flat
+  planes (about 6 s for the prologue). The game never calls it by itself.
+- `slice/poly/poly_angada.gd`: the new Angada on the game's own skeleton. His mesh is written by
+  `RIG=<repo>/slice/poly/angada_poly.json python angada.py out.json`.
+- Before and after: `-- --slice-poly [only=near,hall2,shrine,gate] [size=1920x1080]`; a fight that
+  plays itself: `--fixed-fps 24 -- --slice-autoplay secs=7 poly`.
+- Needs hand work: peacock and other small thin animals, carved temples, banana and fern leaves,
+  traps, shields and cloth pictures. Still as before: water, fire, distant tree pictures, peacock fans.

@@ -9,6 +9,7 @@ extends Node
 ##   --slice-autoplay   play the first fight by itself and save the frames
 ##   --slice-pieces   save a look at each temple piece by itself
 ##   --slice-lush   save stills of the land from fixed places
+##   --slice-poly   the polygonal skin (trial) beside the game as it is
 ##   --slice-moves   film running, climbing, leaping and striking
 ##   --slice-fight   film the weapons, finishers and the tail hang
 ##   --slice-bhakti  film name stones, mercy, the shield, the great tree and the Bhakti page
@@ -113,6 +114,9 @@ func _ready() -> void:
 		return
 	if "--slice-pieces" in args:
 		add_child(load("res://slice/tests/piece_shots.gd").new())
+		return
+	if "--slice-poly" in args:
+		add_child(load("res://slice/tests/poly_shots.gd").new())
 		return
 	if "--slice-lush" in args:
 		add_child(load("res://slice/tests/lush_shots.gd").new())

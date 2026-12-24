@@ -8,6 +8,7 @@ from mathutils.kdtree import KDTree
 import body
 
 OUT = sys.argv[1]
+RIG = os.environ.get("RIG")  # a path: write him standing at rest, bound to the bones of the game's own Angada
 M = 1.45
 v, faces, bones, W = body.load({"caucasian-male-young": 1, "universal-male-young-maxmuscle-averageweight": M,
                                 "male-young-maxmuscle-averageweight-idealproportions": 1.35})
@@ -183,6 +184,41 @@ GOAL = {"L": knee + over * .150 - thigh * .135, "R": np.array([-.47, 1.02, .24])
 SIGN = float(os.environ.get("CURL", "1"))
 for n in names: fk(n)
 Dm = np.array([D[n] for n in names]); T0 = np.array([Hd[n] - D[n] @ bones[n][0] for n in names])
+if RIG:
+    J = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "game_rest.json"))); J = {k: np.array(q) for k, q in J.items()}
+    hip0 = (bones["upperleg01.L"][0] + bones["upperleg01.R"][0]) / 2; neck0 = bones["neck01"][0]; arm0 = bones["upperarm01.L"][0]
+    sy = (J["DEF-neck"][1] - J["DEF-thigh.L"][1]) / (neck0[1] - hip0[1]); S_ = np.array([J["DEF-upper_arm.L"][0] / arm0[0], sy, sy]); BIG = sy
+    trunk0 = lambda q: (np.asarray(q) - hip0) * S_ + [0, J["DEF-thigh.L"][1], J["DEF-thigh.L"][2]]
+    seg = {}
+    for sd in "LR":
+        k = "." + sd
+        for a, b, ga, gb in (("upperarm01", "lowerarm01", "upper_arm", "forearm"), ("lowerarm01", "wrist", "forearm", "hand"), ("upperleg01", "lowerleg01", "thigh", "shin"), ("lowerleg01", "foot", "shin", "foot")):
+            A, B, U, V_ = bones[a + k][0], bones[b + k][0], J["DEF-" + ga + k], J["DEF-" + gb + k]
+            d0 = (B - A) / np.linalg.norm(B - A); st = np.linalg.norm(V_ - U) / np.linalg.norm(B - A)
+            Mx = align(d0, V_ - U) @ (np.eye(3) * BIG + (st - BIG) * np.outer(d0, d0)); seg[a[:-2] + k] = (Mx, U - Mx @ A)
+        A = bones["foot" + k][0]; seg["foot" + k] = seg["toe" + k] = (np.eye(3) * BIG, J["DEF-foot" + k] - BIG * A)
+        seg["wrist" + k] = seg["lowerarm" + k]
+    for i, n in enumerate(names):
+        sd = n[-2:]; key = next((q for q in ("upperarm", "lowerarm", "upperleg", "lowerleg", "foot", "toe") if n.startswith(q)), "wrist" if n.startswith(("wrist", "finger", "metacarpal")) else None)
+        if key: Dm[i], T0[i] = seg[key + sd]
+        else: Dm[i] = np.diag(S_); T0[i] = trunk0([0, 0, 0])
+        Hd[n] = Dm[i] @ bones[n][0] + T0[i]; D[n] = Dm[i]
+    D["head"] = np.eye(3) * BIG; Hd["head"] = trunk0(bones["head"][0])
+    # which of the game's bones each of these bones belongs to
+    GB = list(J); gi = {n: i for i, n in enumerate(GB)}
+    def rebind(P, w):
+        out_ = np.zeros((len(P), len(GB))); w = np.asarray(w, float); mid_ = np.zeros(len(P))
+        for i, n in enumerate(names):
+            sd = n[-2:]; t = next((g_ for q, g_ in (("upperarm", "DEF-upper_arm"), ("lowerarm", "DEF-forearm"), ("wrist", "DEF-hand"), ("finger", "DEF-hand"), ("metacarpal", "DEF-hand"), ("upperleg", "DEF-thigh"), ("lowerleg", "DEF-shin"), ("foot", "DEF-foot"), ("toe", "DEF-toe"), ("clavicle", "DEF-shoulder"), ("shoulder01", "DEF-shoulder")) if n.startswith(q)), None)
+            if t: out_[:, gi[t + sd]] += w[:, i]
+            elif n in ("root", "neck01", "neck02", "neck03") or n.startswith(("spine", "pelvis", "breast")): mid_ += w[:, i]
+            else: out_[:, gi["DEF-head"]] += w[:, i]
+        ch = ["DEF-hips", "DEF-spine.001", "DEF-spine.002", "DEF-spine.003", "DEF-neck", "DEF-head"]; ys = np.array([(J[a][1] + J[b][1]) / 2 for a, b in zip(ch, ch[1:] + ["DEF-head"])]); ys[-1] = 1.80
+        for q in range(len(P)):
+            if mid_[q] > 0:
+                k = int(np.clip(np.searchsorted(ys, P[q][1]) - 1, 0, 4)); t = np.clip((P[q][1] - ys[k]) / (ys[k + 1] - ys[k]), 0, 1); out_[q, gi[ch[k]]] += mid_[q] * (1 - t); out_[q, gi[ch[k + 1]]] += mid_[q] * t
+        return out_
+    BW = []
 def pose(P, w): return np.einsum("nb,bij,nj->ni", w, Dm, P) + w @ T0
 root = Hd["upperleg01.L"]
 
@@ -190,9 +226,22 @@ V, F, C, G = [], [], [], []
 off = 0
 for P, T, cs, metal, w in out:
     Q = pose(P, np.asarray(w, float)); V += Q.tolist(); F += (T + off).tolist(); C += [list(map(float, c)) for c in cs]; G += [int(metal)] * len(T); off += len(P)
+    if RIG: BW.append(rebind(Q, w))
 
+BIND = "DEF-head"
+def chain(ch):  # a hanging or trailing thing follows the two nearest bones of its chain
+    pts = np.array([J[c] for c in ch])
+    def of(P):
+        o = np.zeros((len(P), len(GB)))
+        for q, p_ in enumerate(np.asarray(P)):
+            d = np.linalg.norm(pts - p_, axis=1); a, b = np.argsort(d)[:2]; t = d[b] / (d[a] + d[b] + 1e-9); o[q, gi[ch[a]]] += t; o[q, gi[ch[b]]] += 1 - t
+        return o
+    return of
 def add(P, T, cs, metal=0):
     global off
+    if RIG:
+        if callable(BIND): BW.append(BIND(P))
+        else: o = np.zeros((len(P), len(GB))); o[:, gi[BIND]] = 1; BW.append(o)
     V.extend(np.asarray(P).tolist()); F.extend((np.asarray(T) + off).tolist()); C.extend([list(map(float, c)) for c in cs]); G.extend([metal] * len(T)); off += len(P)
 def rings(rs, col, metal=0, cap=True):
     n = len(rs[0]); P = np.vstack(rs); T, cs = [], []
@@ -214,7 +263,7 @@ def tube(path, rad, n, col, metal=0):
 # a band round each upper arm, measured on the posed arm itself
 dense = pose(bare, wm)
 for s in "LR":
-    A, B = Hd["upperarm01." + s], Hd["lowerarm01." + s]; d = B - A; L_ = np.linalg.norm(d); d /= L_; u, w = frame(d)
+    BIND = "DEF-upper_arm." + s; A, B = Hd["upperarm01." + s], Hd["lowerarm01." + s]; d = B - A; L_ = np.linalg.norm(d); d /= L_; u, w = frame(d)
     near_ = dense[isin_used & (part("upperarm") > .6) & (x * (1 if s == "L" else -1) > 0)]; t = (near_ - A) @ d / L_; rs = []
     for tt, g_ in ((.50, .003), (.50, .013), (.57, .017), (.66, .013), (.66, .003)):
         pts = near_[np.abs(t - tt) < .05] - A; ring = []
@@ -224,6 +273,7 @@ for s in "LR":
     rings(rs, GOLD, 1, False)
 
 # the fall of cloth in front, hanging from the belt between the legs
+if RIG: BIND = chain(["cloth_f.01", "cloth_f.02", "cloth_f.03"])
 hp = lambda q: D["root"] @ (np.array(q) - bones["root"][0]) + Hd["root"]
 grid = []
 for i in range(7):
@@ -237,6 +287,7 @@ for i in range(6):
     for j in range(6):
         a = i * 7 + j; T += [[a, a + 7, a + 8], [a, a + 8, a + 1]]; cs += [RED if i == 5 else ORANGE] * 2
 T2 = [[a, c_, b] for a, b, c_ in T]; add(P, T + T2, cs + cs)
+BIND = "DEF-head"
 hd = lambda q: D["head"] @ (np.array(q, float) - bones["head"][0]) + Hd["head"]
 K, HZ = 1.10, .047
 at = lambda px, py, pz: hd([px * K, ey + py * K, HZ + pz * K])
@@ -317,20 +368,28 @@ Wr = Hd["wrist.R"]; f = unit([.16, -.10, 1.0]); foot = np.array([Wr[0] - .13, .1
 l = unit(np.cross(f, (0, 1, 0))); l = l if l[0] < 0 else -l   # l: outward, the back of the hand
 S = Wr + f * .062 - l * .030; a_ = unit(S - foot); f = unit(f - a_ * (f @ a_)); l = unit(np.cross(a_, f)); l = l if l[0] < 0 else -l
 S = Wr + f * .062 - l * .030; a_ = unit(S - foot)
+BIND = "DEF-hand.R"
+if RIG:
+    f = unit(J["DEF-f_middle.01.R"] - Wr); a_ = np.array([0, 0, 1.]); a_ = unit(a_ - f * (a_ @ f)); l = unit(np.cross(a_, f)); l = l if l[0] < 0 else -l; S = Wr + f * .066 - l * .032
 slab(Wr, f, l, .029, .046, .096, SKIN)
 for k in range(4):
     c0 = S + a_ * ((1.5 - k) * .0225); tube([c0 + f * .030 + l * .026, c0 + f * .040 + l * .002, c0 + f * .026 - l * .026, c0 - f * .004 - l * .031, c0 - f * .020 - l * .022], [.0125, .0130, .0125, .0118, .009], 6, SKIN if k % 2 else SKIN2)
 tube([Wr + f * .020 + a_ * .026, S - f * .022 + a_ * .046 - l * .010, S + a_ * .050 - l * .030, S + f * .022 + a_ * .044 - l * .034], [.015, .0145, .0135, .010], 6, SKIN)
 # left: flat on the knee, the fingers bending over it
 Wl = Hd["wrist.L"]; f = unit(thigh + over * -.10); b = unit(over - f * (over @ f)); u = np.cross(f, b)
+BIND = "DEF-hand.L"
+if RIG:
+    f = unit(J["DEF-f_middle.01.L"] - Wl); b = np.array([1., 0, 0]); b = unit(b - f * (b @ f)); u = np.cross(f, b)
 slab(Wl, f, b, .029, .045, .092, SKIN)
 for k in range(4):
     sp = (k - 1.5); c0 = Wl + f * .088 + u * sp * .0215; g_ = unit(f + u * sp * .09); ln = [.94, 1.06, 1.0, .82][k if u[0] < 0 else 3 - k]
     tube([c0, c0 + g_ * .030 * ln - b * .004, c0 + g_ * .056 * ln - b * .020, c0 + g_ * .070 * ln - b * .044], [.0125, .0122, .0112, .008], 6, SKIN if k % 2 else SKIN2)
-iu = -u if u[0] > 0 else u
+iu = (-u if u[2] < 0 else u) if RIG else -u if u[0] > 0 else u
 tube([Wl + f * .016 + iu * .024, Wl + f * .044 + iu * .052 - b * .006, Wl + f * .070 + iu * .060 - b * .020], [.0150, .0135, .009], 6, SKIN)
 # tail
+if RIG: BIND = chain(["tail.%02d" % q for q in range(1, 11)])
 b0 = hp([0, 1.03, -.10]); path = [b0 + np.array(q) for q in ([0, 0, .05], [-.02, -.05, -.09], [-.07, -.16, -.20], [-.16, -.28, -.31], [-.29, -.35, -.38], [-.44, -.33, -.40], [-.56, -.22, -.38], [-.62, -.06, -.34], [-.61, .10, -.31], [-.54, .22, -.30])]
+if RIG: path = [J["tail.%02d" % q] for q in range(1, 11)]; path.append(path[-1] + (path[-1] - path[-2]) * .8)
 fine = []
 for i in range(len(path) - 1):
     a, b, c_, d_ = path[max(i - 1, 0)], path[i], path[i + 1], path[min(i + 2, len(path) - 1)]
@@ -343,6 +402,10 @@ for row, (n, back, spread, ln) in enumerate(((5, .035, .55, .11), (5, .01, .36, 
         shard(b0, b0 + unit(d + o * spread) * ln * (1 + .12 * math.sin(k * 2.7)), tan * .024, o * .018, HAIR2 if k % 2 else HAIR)
 
 V = np.array(V)
+if RIG:
+    B_ = np.vstack(BW); top = np.argsort(-B_, 1)[:, :4]; w4 = np.take_along_axis(B_, top, 1); w4 /= w4.sum(1, keepdims=True)
+    json.dump({"v": np.round(V, 4).tolist(), "f": F, "c": np.round(C, 3).tolist(), "g": G, "bones": GB, "b": top.tolist(), "w": np.round(w4, 3).tolist(), "grip": S.tolist(), "axis": a_.tolist()}, open(RIG, "w"))
+    print("rig", len(F), len(V), len(B_), "scale", BIG, S_, V.min(0), V.max(0)); D["head"] = np.eye(3)
 json.dump({"v": np.round(V, 4).tolist(), "f": F, "c": C, "g": G, "palm": S.tolist(), "axis": a_.tolist(), "foot_l": Hd["foot.L"].tolist(), "low": float(V[:, 1].min()), "foot_r": Hd["foot.R"].tolist()}, open(OUT, "w"))
 print("triangles", len(F), "palm", S.round(2), "axis", a_.round(2), "feet", Hd["foot.L"].round(2), Hd["foot.R"].round(2), "low", V[:, 1].min())
 if len(sys.argv) > 2:  # a clay look before going to the engine

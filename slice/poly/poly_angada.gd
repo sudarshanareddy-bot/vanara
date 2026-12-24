@@ -1,0 +1,99 @@
+class_name PolyAngada
+extends RefCounted
+## Angada in flat planes (trials/blocky/tools/sculpt/angada.py, run with RIG=...),
+## on the bones of the Angada the game already has: every clip, the tail, the
+## hanging cloth and the weapons go on as before.
+
+const DATA := "res://slice/poly/angada_poly.json"
+
+
+static func wear(hero: SliceHero) -> MeshInstance3D:
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DATA))
+	for m in hero.meshes:
+		m.visible = false
+	for m in SliceActor._all(hero.model, "MeshInstance3D"):
+		if m.name == "ShadowBody":
+			m.visible = false
+	var skel := hero.skel
+	var skin := Skin.new()
+	for n in d.bones:
+		skin.add_named_bind(n, skel.get_bone_global_rest(skel.find_bone(n)).affine_inverse())
+	var mesh := ArrayMesh.new()
+	for metal in 2:
+		var pos := PackedVector3Array()
+		var nor := PackedVector3Array()
+		var col := PackedColorArray()
+		var bones := PackedInt32Array()
+		var weights := PackedFloat32Array()
+		for i in d.f.size():
+			if int(d.g[i]) != metal:
+				continue
+			var p := []
+			for k in [0, 2, 1]: # the sculpting tool winds its triangles the other way round
+				var v: Array = d.v[int(d.f[i][k])]
+				p.append(Vector3(v[0], v[1], v[2]))
+				for q in 4:
+					bones.append(int(d.b[int(d.f[i][k])][q]))
+					weights.append(d.w[int(d.f[i][k])][q])
+			var n: Vector3 = (p[2] - p[0]).cross(p[1] - p[0]).normalized()
+			var shade := (0.92 if metal else 0.80) + (fposmod(i * 0.618, 1.0) - 0.5) * 0.05
+			for k in 3:
+				pos.append(p[k])
+				nor.append(n)
+				col.append(Color(d.c[i][0] * shade, d.c[i][1] * shade, d.c[i][2] * shade))
+		var a := []
+		a.resize(Mesh.ARRAY_MAX)
+		a[Mesh.ARRAY_VERTEX] = pos
+		a[Mesh.ARRAY_NORMAL] = nor
+		a[Mesh.ARRAY_COLOR] = col
+		a[Mesh.ARRAY_BONES] = bones
+		a[Mesh.ARRAY_WEIGHTS] = weights
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+		var mat := StandardMaterial3D.new()
+		mat.vertex_color_use_as_albedo = true
+		mat.vertex_color_is_srgb = true
+		mat.roughness = 0.42 if metal else 0.82
+		mat.metallic = 0.32 if metal else 0.0
+		mesh.surface_set_material(metal, mat)
+	var out := MeshInstance3D.new()
+	out.name = "PolyBody"
+	out.mesh = mesh
+	out.skin = skin
+	skel.add_child(out)
+	out.skeleton = NodePath("..")
+	out.extra_cull_margin = 1.0
+	_mace(hero)
+	return out
+
+
+## His gada in the same planes: eight sides, a full round head with a ridge and a spike.
+static func _mace(hero: SliceHero) -> void:
+	var g: Node3D = hero.arsenal.models.gada
+	for m in SliceActor._all(g, "MeshInstance3D"):
+		m.visible = false
+	var gold := SliceArsenal._mat(Color(0.80, 0.50, 0.10), 0.42, 0.32)
+	var wood := SliceArsenal._mat(Color(0.40, 0.10, 0.06), 0.8, 0.0)
+	for part in [[wood, [[0.024, -0.22], [0.024, 0.42]]],
+			[gold, [[0.0, -0.28], [0.042, -0.25], [0.024, -0.21]]], [gold, [[0.024, 0.09], [0.040, 0.11], [0.024, 0.13]]],
+			[gold, [[0.024, 0.36], [0.055, 0.40], [0.125, 0.47], [0.165, 0.57], [0.180, 0.585], [0.165, 0.60], [0.135, 0.70], [0.06, 0.77], [0.045, 0.79], [0.0, 0.90]]]]:
+		var m := SliceArsenal._lathe(g, part[1], part[0], 9)
+		var a := m.mesh.surface_get_arrays(0)
+		var pos := PackedVector3Array()
+		var nor := PackedVector3Array()
+		var ix: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+		for t in range(0, ix.size(), 3): # flat: every face has corners of its own
+			var p: Vector3 = a[Mesh.ARRAY_VERTEX][ix[t]]
+			var q: Vector3 = a[Mesh.ARRAY_VERTEX][ix[t + 1]]
+			var r: Vector3 = a[Mesh.ARRAY_VERTEX][ix[t + 2]]
+			var n := (r - p).cross(q - p).normalized()
+			if n.dot(a[Mesh.ARRAY_NORMAL][ix[t]]) < 0.0:
+				n = -n
+			pos.append_array([p, q, r])
+			nor.append_array([n, n, n])
+		var o := []
+		o.resize(Mesh.ARRAY_MAX)
+		o[Mesh.ARRAY_VERTEX] = pos
+		o[Mesh.ARRAY_NORMAL] = nor
+		var flat := ArrayMesh.new()
+		flat.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, o)
+		m.mesh = flat
