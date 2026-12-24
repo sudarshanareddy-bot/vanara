@@ -319,6 +319,7 @@ func _people() -> void:
 func _enter(who: String, at: Vector3, s: Dictionary) -> SliceVanara:
 	var p: Dictionary = read("people")[who]
 	var fig := SliceVanara.new()
+	fig.set_meta("who", who)
 	add_child(fig)
 	fig.setup(p.look, Color(p.get("tint", "ffffff")))
 	fig.rotation.y = deg_to_rad(s.yaw)

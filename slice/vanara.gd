@@ -44,6 +44,8 @@ var _gone := Callable()
 func setup(look_ := "runner", tint_ := Color.WHITE) -> void:
 	look = look_
 	tint = tint_
+	if PolyGame.on and PolyGame.embody(self):
+		return
 	if LOOKS[look].has("bird"):
 		_bird(LOOKS[look].bird)
 		return
@@ -178,7 +180,7 @@ func near(yes: bool) -> void:
 	if n == _layers:
 		return
 	_layers = n
-	if bare:
+	if bare or has_meta("poly"):
 		return
 	for f in _furs:
 		f.queue_free()

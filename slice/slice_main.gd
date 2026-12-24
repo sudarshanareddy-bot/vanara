@@ -66,11 +66,16 @@ func _ready() -> void:
 	SliceHero.new_look = not "--old-angada" in args
 	SliceRakshasa.old = "--old-enemies" in args
 	SliceLevel.quality = int(settings.quality)
+	PolyGame.on = PolyGame.wanted()
 	level = SliceLevel.new()
 	level.plan = SliceDesk.plan() if SliceDesk.on else SlicePlan.open(_which_level(args))
 	level.draft = SliceDesk.on and not SliceDesk.trying
 	level.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(level)
+	if PolyGame.on:
+		var poly := PolyGame.new()
+		add_child(poly)
+		poly.setup(level)
 	hud = SliceHud.new()
 	hud.level = level
 	add_child(hud)
@@ -163,6 +168,9 @@ func _ready() -> void:
 	if "--slice-fight" in args:
 		add_child(load("res://slice/tests/fight_shots.gd").new())
 		return
+	if "--slice-blockyfilm" in args:
+		add_child(load("res://slice/tests/blocky_film.gd").new())
+		return
 	if "--slice-autoplay" in args:
 		add_child(load("res://slice/tests/autoplay.gd").new())
 		return
@@ -191,7 +199,7 @@ func _which_level(args: Array) -> String:
 	next_level = ""
 	if id == "":
 		id = str(SliceSave.part("run", {}).get("level", ""))
-	return id if SlicePlan.exists(id) else "prologue"
+	return id if SlicePlan.exists(id) else "blocky_bridge" if PolyGame.on else "prologue"
 
 
 static func setup_input() -> void:

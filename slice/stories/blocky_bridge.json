@@ -1,0 +1,33 @@
+{
+	"about": "The Bridge of Stones (Vanara Blocky Test)",
+	"films": {
+		"ending": [
+			{
+				"picture": "search",
+				"from": [0.5, 0.45, 0.5],
+				"to": [0.5, 0.45, 0.9],
+				"tag": "Valmiki, Yuddha Kanda 22",
+				"says": "On the first day they built fourteen yojanas. Serpents of the sea rose up beside the bridge, with bronze collars round their necks and rakshasas on their backs. The vanaras broke the collars, and the serpents bowed their heads and bore the stones."
+			}
+		]
+	},
+	"cast": {"nala": [{"when": [], "at": [1.6, 1.6], "yaw": 225}], "rama": [{"when": [], "at": [-2.6, 2.6], "yaw": 135}]},
+	"talks": [
+		{
+			"id": "leaf",
+			"who": "nala",
+			"when": ["!said:leaf"],
+			"lines": [
+				[
+					"nala",
+					"Each stone leans upon the one before it, my lord. The order is everything. One, and two, and three. If one fails, all of them fall."
+				],
+				["rama", "And if all of them stand?"],
+				["nala", "Then the bridge will ring like a bell, my lord, and every one of us will feel it."],
+				["rama", "Then begin, son of Vishvakarma. In the name of all who are waiting for her."]
+			],
+			"calls": "My prince. The first stone should be laid by your hand."
+		}
+	],
+	"earned": [{"card": "floating", "when": ["said:leaf"]}]
+}

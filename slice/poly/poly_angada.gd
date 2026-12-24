@@ -13,7 +13,7 @@ static func wear(hero: SliceHero) -> MeshInstance3D:
 	for m in SliceActor._all(hero.model, "MeshInstance3D"):
 		if m.name == "ShadowBody":
 			m.visible = false
-	var out := body(hero.skel, DATA)
+	var out := body(hero.skel, "res://slice/poly/cast/angada_empty.json" if PolyGame.on else DATA)
 	_mace(hero)
 	return out
 
@@ -52,9 +52,19 @@ static func friend(v: SliceActor, who := "") -> bool:
 	return true
 
 
+static var _read := {}
+static var _meshes := {}
+
+
+static func _data(file: String) -> Dictionary:
+	if not _read.has(file):
+		_read[file] = JSON.parse_string(FileAccess.get_file_as_string(file))
+	return _read[file]
+
+
 ## `made_on`: the bones the shape was made on, when they are not the ones it goes on.
 static func body(skel: Skeleton3D, file: String, made_on: Skeleton3D = null, hands := [], moving := false) -> MeshInstance3D:
-	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(file))
+	var d: Dictionary = _data(file)
 	var shift: float = d.get("shift", 0.0)
 	if shift != 0.0 and made_on == null: # narrower shoulders than Angada's
 		for s in ["L", "R"]:
@@ -86,8 +96,9 @@ static func body(skel: Skeleton3D, file: String, made_on: Skeleton3D = null, han
 		if shift != 0.0 and (n.contains("arm") or n.contains("hand") or n.contains("f_") or n.contains("thumb")) and not n.contains("cloth"):
 			from.origin.x -= shift if n.ends_with(".L") else -shift
 		skin.add_named_bind(to, from.affine_inverse())
-	var mesh := ArrayMesh.new()
-	for metal in 2:
+	var key := "%s %s %s" % [file, hands, moving]
+	var mesh: ArrayMesh = _meshes.get(key, ArrayMesh.new()) # the same body twice is read once
+	for metal in (0 if _meshes.has(key) else 2):
 		var pos := PackedVector3Array()
 		var nor := PackedVector3Array()
 		var col := PackedColorArray()
@@ -123,6 +134,7 @@ static func body(skel: Skeleton3D, file: String, made_on: Skeleton3D = null, han
 		mat.roughness = 0.42 if metal else 0.82
 		mat.metallic = 0.32 if metal else 0.0
 		mesh.surface_set_material(metal, mat)
+	_meshes[key] = mesh
 	var out := MeshInstance3D.new()
 	out.name = "PolyBody"
 	out.mesh = mesh

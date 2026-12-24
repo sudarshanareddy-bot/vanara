@@ -257,7 +257,7 @@ func title() -> void:
 		logo.draw_string_outline(f, Vector2(0, 158), "Vanara", HORIZONTAL_ALIGNMENT_LEFT, -1, 148, 12, Color(SliceUi.SHADE, 0.7))
 		logo.draw_string(f, Vector2(3, 163), "Vanara", HORIZONTAL_ALIGNMENT_LEFT, -1, 148, Color("8a2416"))
 		logo.draw_string(f, Vector2(0, 158), "Vanara", HORIZONTAL_ALIGNMENT_LEFT, -1, 148, SliceUi.LEAF_LIT)
-		SliceUi.draw_line(logo, Vector2(6, 196), "Angada's journey through the Ramayana", SliceUi.body_font(), 25, SliceUi.IVORY, 5))
+		SliceUi.draw_line(logo, Vector2(6, 196), "Angada's journey through the Ramayana" if not PolyGame.on else "Blocky Test: the bridge of stones", SliceUi.body_font(), 25, SliceUi.IVORY, 5))
 	_root.add_child(logo)
 	var k := minf(1.0, _root.get_viewport_rect().size.y / 860.0)
 	logo.position *= k

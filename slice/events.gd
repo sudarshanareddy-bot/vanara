@@ -137,6 +137,8 @@ func _people() -> void:
 		var n: SliceVanara = f.node if is_instance_valid(f.node) else null
 		if near and n == null:
 			n = SliceVanara.new()
+			if f.d.has("who"):
+				n.set_meta("who", f.d.who)
 			add_child(n)
 			n.setup(f.d.get("look", "runner"), Color(f.d.get("tint", "ffffff")))
 			n.position = lv.world.collide(lv.ground(at), 0.4).p
