@@ -1,0 +1,20 @@
+{
+	"about": "First Day of Battle",
+	"cast": {"nila": [{"when": ["!said:orders"], "at": [1.6, 1.6], "yaw": 225}], "laghu": [{"when": ["!said:orders"], "at": [-2.2, 2.2], "yaw": 135}]},
+	"talks": [
+		{
+			"id": "orders",
+			"who": "nila",
+			"when": ["!said:orders"],
+			"lines": [
+				["nila", "One order from Rama: nobody takes the shape of a man in battle. So we know who is who."],
+				["laghu", "I cannot take any shape. I am just this."],
+				["angada", "That is the best shape there is. Laghu, you hold the left. Slings behind the rocks. When I shout, you shout."],
+				["laghu", "What do I shout?"],
+				["angada", "It does not matter. Loudly."]
+			],
+			"calls": "They are opening the gate, prince."
+		}
+	],
+	"earned": [{"card": "firstnight", "when": ["done:push"]}]
+}

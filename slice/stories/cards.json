@@ -51,7 +51,27 @@
 		"floating",
 		"squirrel",
 		"makara",
-		"fivedays"
+		"fivedays",
+		"message",
+		"foot",
+		"peak",
+		"firstnight",
+		"nagapasha",
+		"garuda",
+		"vajra",
+		"rally",
+		"kumbha",
+		"narantaka",
+		"falsesita",
+		"indrajit",
+		"mahaparshva",
+		"hymn",
+		"ravanafalls",
+		"boon",
+		"pushpaka",
+		"shukafree",
+		"armlets",
+		"kingangada"
 	],
 	"cards": {
 		"vanaras": {
@@ -461,6 +481,166 @@
 			"picture": "search",
 			"view": [0.5, 0.45, 0.8],
 			"text": "Fourteen yojanas on the first day, twenty on the second, twenty-one on the third, twenty-two on the fourth and twenty-three on the fifth: a hundred yojanas long and ten wide. It shone in the sea, says Valmiki, like the parting in a woman's hair, or like the Milky Way in the sky.\n\nHanuman carried Rama across it, and Angada carried Lakshmana."
+		},
+		"message": {
+			"title": "The Last Envoy",
+			"tag": "Valmiki",
+			"where": "Yuddha Kanda 41",
+			"picture": "ravana",
+			"view": [0.45, 0.4, 0.5],
+			"text": "Rama sends Angada over the wall of Lanka with a final message: give back Sita or fight. Angada stands before Ravana, names himself and gives the message word for word. Ravana, furious, tells his men to seize him.\n\nIn another book of the Ramayana Ravana and Vali were once sworn friends, after Vali had carried Ravana under his arm round the four oceans."
+		},
+		"foot": {
+			"title": "The Foot That Nobody Moved",
+			"tag": "Later tradition",
+			"where": "Ramcharitmanas, Lanka Kanda",
+			"picture": "ravana",
+			"view": [0.4, 0.5, 0.4],
+			"text": "Valmiki does not have this scene. It comes from Tulsidas, who wrote the Ramcharitmanas in the sixteenth century, and it is the best known story about Angada. He plants his foot in Ravana's court and stakes everything on it. Every warrior tries and fails. When Ravana himself bends down, Angada tells him to clasp Rama's feet instead.\n\nTo this day \"Angad's foot\" is what people in India call something that cannot be moved."
+		},
+		"peak": {
+			"title": "The Roof of the Palace",
+			"tag": "Valmiki",
+			"where": "Yuddha Kanda 41",
+			"picture": "angada",
+			"view": [0.5, 0.4, 0.5],
+			"text": "Four rakshasas seize Angada, and he lets them. Then he leaps to the top of the palace with all of them hanging on his arms, and the speed of it shakes them off. He stamps on the high peak of the roof, and it breaks and falls while Ravana looks on.\n\nAngada calls out his own name and flies back to Rama. The poem says that Ravana was very angry, and also that he saw his own end in it."
+		},
+		"firstnight": {
+			"title": "The Night Battle",
+			"tag": "Valmiki",
+			"where": "Yuddha Kanda 43 and 44",
+			"picture": "angada",
+			"view": [0.5, 0.5, 0.6],
+			"text": "The first day of the war ends in single combats, and Angada's is with Indrajit, Ravana's son. The fighting goes on into the night, when nobody can tell friend from enemy in the dust.\n\nAngada kills Indrajit's horses and driver and smashes his chariot. The gods and sages praise him for it. Indrajit, ashamed and furious, makes himself invisible."
+		},
+		"nagapasha": {
+			"title": "The Serpent Arrows",
+			"tag": "Valmiki",
+			"where": "Yuddha Kanda 44 to 46",
+			"picture": "search",
+			"view": [0.5, 0.6, 0.6],
+			"text": "Invisible, Indrajit shoots Rama and Lakshmana with arrows that become serpents and bind them from head to foot. Rama had sent ten leaders of the vanaras up to search the sky for him, Angada among them, but in that darkness they found nobody.\n\nThe brothers lie bound on the field. The whole army weeps, and Indrajit goes home to tell his father that the war is won."
+		},
+		"garuda": {
+			"title": "The Friend from the Sky",
+			"tag": "Valmiki",
+			"where": "Yuddha Kanda 50",
+			"picture": "jatayu",
+			"view": [0.5, 0.4, 0.7],
+			"text": "A great wind comes up, the sea shakes and the trees fall. The serpents that bind the brothers see Garuda and flee into the water. He strokes the faces of Rama and Lakshmana, and their wounds close, and they are stronger than before.\n\nRama asks him who he is. I am your friend, he answers, your own breath moving outside you. Do not wonder about it now. You will understand when the war is over."
+		},
+		"vajra": {
+			"title": "The Diamond Teeth",
+			"tag": "Valmiki",
+			"where": "Yuddha Kanda 53 and 54",
+			"picture": "angada",
+			"view": [0.55, 0.5, 0.5],
+			"text": "Vajradamshtra, \"he with the diamond fangs\", comes out by the southern gate and meets Angada there. They fight with trees and rocks, then with swords, then on their knees, exhausted. Angada springs up like a snake that has been struck with a stick, and takes off his head with one stroke.\n\nThe Adhyatma Ramayana gives the same name to the rakshasa who once tricked the sage Shuka."
+		},
+		"rally": {
+			"title": "What Will You Tell Them?",
+			"tag": "Valmiki",
+			"where": "Yuddha Kanda 66",
+			"picture": "council",
+			"view": [0.5, 0.5, 0.7],
+			"text": "When Kumbhakarna comes out, the vanaras drop everything and run. Some leap into the sea, some climb trees, some hide in caves. It is Angada who stops them. Have you forgotten who you are, he calls, and what families you come from? Where will you run to? Even at home your wives will laugh at you.\n\nThey run again, and he turns them again. In the end they stand."
+		},
+		"kumbha": {
+			"title": "The One Who Stayed",
+			"tag": "Valmiki",
+			"where": "Yuddha Kanda 63 and 67",
+			"picture": "ravana",
+			"view": [0.4, 0.5, 0.6],
+			"text": "Kumbhakarna scolds Ravana before he fights for him: you listened to no one, and now you reap it. But a brother in trouble is a brother. He goes out alone, eats vanaras by the handful, fells Sugriva and shrugs off mountain tops.\n\nRama takes off his arms, then his legs, and at last his head, with arrows. It falls on the gates of Lanka and breaks them."
+		},
+		"narantaka": {
+			"title": "Throw It at Me",
+			"tag": "Valmiki",
+			"where": "Yuddha Kanda 69",
+			"picture": "angada",
+			"view": [0.5, 0.45, 0.5],
+			"text": "Narantaka rides through the vanara army with a shining lance, and nobody can even lift a tree in time. Sugriva sends Angada, who walks out without any weapon at all. Why do you kill common soldiers, he says. Throw it at me.\n\nThe lance, sharp as a thunderbolt, breaks on Angada's chest. He kills the horse with the flat of his hand. Narantaka strikes him on the head, he staggers, and comes back. One blow of his fist to the heart ends it. The gods shout in the sky."
+		},
+		"falsesita": {
+			"title": "The Death of Maya-Sita",
+			"tag": "Valmiki",
+			"where": "Yuddha Kanda 81 to 84",
+			"picture": "search",
+			"view": [0.5, 0.5, 0.6],
+			"text": "Indrajit makes a false Sita by magic, sets her in his chariot, and kills her before Hanuman's eyes. Hanuman stops the battle and brings the news. Rama falls like a tree cut at the root.\n\nVibhishana comes in, looks round, and says that it is as impossible as the sea drying up. It was a trick to win time: while the vanaras weep, Indrajit has gone to the grove of Nikumbhila to finish a sacrifice."
+		},
+		"indrajit": {
+			"title": "The One Who Beat Indra",
+			"tag": "Valmiki",
+			"where": "Yuddha Kanda 84 to 90",
+			"picture": "council",
+			"view": [0.5, 0.5, 0.6],
+			"text": "Indrajit means \"he who conquered Indra\". Disturbed before his rite is finished, he fights Lakshmana for three days and three nights. Hanuman carries Lakshmana on his shoulders, and Vibhishana leads the way.\n\nAt last Lakshmana lays an arrow on the string and says: if Rama is truthful and keeps his word, then strike. It takes off Indrajit's head."
+		},
+		"mahaparshva": {
+			"title": "The Last Duel at the Gate",
+			"tag": "Valmiki",
+			"where": "Yuddha Kanda 98",
+			"picture": "angada",
+			"view": [0.5, 0.45, 0.5],
+			"text": "Mahaparshva drives the vanaras back until Angada meets him. Angada throws an iron bar that knocks him senseless off his chariot. He comes to and hits Angada with many arrows, then swings a great axe. Angada steps aside.\n\nThen, filled with anger, and as strong as his father, he strikes him over the heart with his fist. The heart bursts, and Ravana, hearing it, roars."
+		},
+		"hymn": {
+			"title": "The Heart of the Sun",
+			"tag": "Valmiki",
+			"where": "Yuddha Kanda 105",
+			"picture": "council",
+			"view": [0.5, 0.3, 0.6],
+			"text": "Before the last fight Rama is tired. The sage Agastya comes to him and teaches him the Aditya Hridayam, the hymn to the sun. Rama says it three times, looking at the sun, and his weariness leaves him.\n\nThousands of people still recite it every morning."
+		},
+		"ravanafalls": {
+			"title": "The Arrow That Came Back",
+			"tag": "Valmiki",
+			"where": "Yuddha Kanda 107 and 108",
+			"picture": "ravana",
+			"view": [0.45, 0.4, 0.5],
+			"text": "Whenever Rama cuts off one of Ravana's heads, another grows. Matali, his driver, reminds him of the arrow that Brahma made. Wind is in its feathers, fire and sun in its point, and Mount Meru in its weight.\n\nIt goes through Ravana's heart, takes his life, falls into the earth and then, quietly, returns to the quiver. Rama lets Vibhishana mourn. \"Enmity ends with death,\" he says. \"He is my brother now as much as yours.\""
+		},
+		"boon": {
+			"title": "Indra's Gift",
+			"tag": "Valmiki",
+			"where": "Yuddha Kanda 120",
+			"picture": "grove",
+			"view": [0.5, 0.45, 0.7],
+			"text": "After the victory Indra offers Rama a wish. Rama asks for the vanaras and bears who died for him: let them stand up again, whole and without wounds, and let there be roots, fruit and clear rivers wherever they live, even out of season.\n\nIndra says that it is a great thing to ask. And then they rise, astonished, like people who have slept."
+		},
+		"pushpaka": {
+			"title": "The Flying Chariot",
+			"tag": "Valmiki",
+			"where": "Uttara Kanda 15",
+			"picture": "council",
+			"view": [0.5, 0.35, 0.5],
+			"text": "Pushpaka, \"the flowery one\", was made by Vishvakarma and belonged to Kubera, lord of treasures. Kubera was Ravana's elder half-brother and the first king of Lanka. Ravana drove him out and took the city and the chariot from him.\n\nAfter the war Rama flies home in it, and then sends it back to its owner."
+		},
+		"shukafree": {
+			"title": "Neither Cling nor Scorn",
+			"tag": "Later tradition",
+			"where": "Adhyatma Ramayana, Yuddha Kanda",
+			"picture": "shuka",
+			"view": [0.5, 0.5, 0.5],
+			"text": "In the Adhyatma Ramayana Shuka goes back to Ravana, tells him the truth and praises Rama before him. With that the curse ends. He becomes a sage again and goes back to his forest.\n\nThis game lets it take longer. Vali's last advice to Angada was: do not cling too much, and do not love too little. Both are great faults. Keep to the middle."
+		},
+		"armlets": {
+			"title": "Angada's Angadas",
+			"tag": "Valmiki",
+			"where": "Yuddha Kanda 128",
+			"picture": "council",
+			"view": [0.5, 0.5, 0.55],
+			"text": "Rama is crowned with water brought from the four seas and five hundred rivers. Then he gives gifts. Sugriva receives a golden garland, shining like the rays of the sun, and Angada a pair of armlets, set with cat's-eyes and jewels like moonbeams.\n\nThe Sanskrit word for an armlet worn on the upper arm is angada. Sita gives her own pearls to Hanuman."
+		},
+		"kingangada": {
+			"title": "What Came After",
+			"tag": "Valmiki",
+			"where": "Uttara Kanda 108",
+			"picture": "kishkindha",
+			"view": [0.5, 0.45, 0.8],
+			"text": "Years later, when Rama's time on earth came to its end, Sugriva wished to go with him. Before he left he made Angada king of Kishkindha.\n\nThat is the last that Valmiki tells of him: the boy whose father was shot from behind a tree, who sat down on a beach to die, whose foot nobody could move. He became king, and he was given the kingdom by the uncle he had once feared the most."
 		}
 	}
 }

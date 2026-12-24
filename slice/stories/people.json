@@ -33,7 +33,7 @@
 	"soldier": {"name": "Vanara soldier", "look": "runner", "tint": "b89060"},
 	"healer": {"name": "Sushena", "look": "runner", "tint": "e0dcd0"},
 	"indra": {"name": "Indra", "look": "prince", "tint": "c8d8ff"},
-	"ravana": {"name": "Ravana", "look": "spy"},
-	"indrajit": {"name": "Indrajit", "look": "spy"},
-	"vikata": {"name": "Vikata", "look": "bruiser"}
+	"ravana": {"name": "Ravana", "look": "ravana"},
+	"indrajit": {"name": "Indrajit", "look": "indrajit"},
+	"vikata": {"name": "Vikata", "look": "general"}
 }

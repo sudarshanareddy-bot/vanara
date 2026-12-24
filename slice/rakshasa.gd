@@ -89,6 +89,114 @@ static func dress(meshes: Array, body: String, tint: Color) -> void:
 		dark.skeleton = m.skeleton
 
 
+## The head of a body alone (skin, then crown and earrings), as a mesh that hangs
+## from the bone DEF-head: for Ravana, who has ten.
+static var _heads := {}
+
+
+static func head_mesh(meshes: Array, skel: Skeleton3D, body: String) -> Array:
+	if _heads.has(body):
+		return _heads[body]
+	var root := skel.find_bone("DEF-head")
+	var out := []
+	for m: MeshInstance3D in meshes:
+		if m.skin == null or m.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
+			continue
+		var on_head := {}
+		for i in m.skin.get_bind_count():
+			var b := skel.find_bone(m.skin.get_bind_name(i)) if m.skin.get_bind_name(i) != &"" else m.skin.get_bind_bone(i)
+			while b >= 0 and b != root:
+				b = skel.get_bone_parent(b)
+			if b == root:
+				on_head[i] = m.skin.get_bind_pose(i)
+		var mesh := ArrayMesh.new()
+		for s in m.mesh.get_surface_count():
+			var a := m.mesh.surface_get_arrays(s)
+			var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+			var bones: PackedInt32Array = a[Mesh.ARRAY_BONES]
+			var w: PackedFloat32Array = a[Mesh.ARRAY_WEIGHTS]
+			var per := bones.size() / v.size()
+			var main := PackedInt32Array()
+			main.resize(v.size())
+			for i in v.size():
+				var best := i * per
+				for k in per:
+					if w[i * per + k] > w[best]:
+						best = i * per + k
+				main[i] = bones[best] if on_head.has(bones[best]) else -1
+			var hang := skel.get_bone_global_rest(root).affine_inverse()
+			var keep := PackedInt32Array()
+			var idx: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+			for i in range(0, idx.size(), 3):
+				if main[idx[i]] >= 0 and main[idx[i + 1]] >= 0 and main[idx[i + 2]] >= 0:
+					keep.append_array([idx[i], idx[i + 1], idx[i + 2]])
+			if keep.is_empty():
+				continue
+			var used := {}
+			var nv := PackedVector3Array()
+			var nn := PackedVector3Array()
+			var nu := PackedVector2Array()
+			var nc := PackedColorArray()
+			var nt := PackedFloat32Array()
+			var ni := PackedInt32Array()
+			var uv: Variant = a[Mesh.ARRAY_TEX_UV]
+			var col: Variant = a[Mesh.ARRAY_COLOR]
+			var tan_: Variant = a[Mesh.ARRAY_TANGENT]
+			for i in keep:
+				if not used.has(i):
+					used[i] = nv.size()
+					var b := skel.find_bone(m.skin.get_bind_name(main[i])) if m.skin.get_bind_name(main[i]) != &"" else m.skin.get_bind_bone(main[i])
+					var x: Transform3D = hang * skel.get_bone_global_rest(b) * (on_head[main[i]] as Transform3D)
+					nv.append(x * v[i])
+					nn.append((x.basis * a[Mesh.ARRAY_NORMAL][i]).normalized())
+					if uv != null:
+						nu.append(uv[i])
+					if col != null:
+						nc.append(col[i])
+					if tan_ != null:
+						var t := (x.basis * Vector3(tan_[i * 4], tan_[i * 4 + 1], tan_[i * 4 + 2])).normalized()
+						nt.append_array([t.x, t.y, t.z, tan_[i * 4 + 3]])
+				ni.append(used[i])
+			var o := []
+			o.resize(Mesh.ARRAY_MAX)
+			o[Mesh.ARRAY_VERTEX] = nv
+			o[Mesh.ARRAY_NORMAL] = nn
+			o[Mesh.ARRAY_INDEX] = ni
+			if nu.size() > 0:
+				o[Mesh.ARRAY_TEX_UV] = nu
+			if nc.size() > 0:
+				o[Mesh.ARRAY_COLOR] = nc
+			if nt.size() > 0:
+				o[Mesh.ARRAY_TANGENT] = nt
+			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, o)
+		if mesh.get_surface_count() > 0:
+			out.append([mesh, m.name.begins_with("Body")])
+	_heads[body] = out
+	return out
+
+
+## Nine more heads beside his own: four on one side, five on the other.
+static func ten_heads(meshes: Array, skel: Skeleton3D, body: String, tint: Color) -> void:
+	var at := BoneAttachment3D.new()
+	at.bone_name = "DEF-head"
+	skel.add_child(at)
+	# the bone's own axes: which way is up, and which way he looks
+	var up := skel.get_bone_global_rest(skel.find_bone("DEF-head")).basis.orthonormalized().inverse()
+	var hm := head_mesh(meshes, skel, body)
+	for i in 9:
+		var k := i - 4 if i < 4 else i - 3
+		var h := Node3D.new()
+		var turn := Basis(Vector3.UP, k * 0.13)
+		h.transform = Transform3D(up * turn * up.inverse(), up * Vector3(k * 0.235, -absf(k) * 0.02, -absf(k) * 0.035)).scaled_local(Vector3.ONE * (1.0 - absf(k) * 0.045))
+		for m in hm:
+			var o := MeshInstance3D.new()
+			o.mesh = m[0]
+			for s in o.mesh.get_surface_count():
+				o.set_surface_override_material(s, skin_mat(body, tint) if m[1] else gear_mat())
+			h.add_child(o)
+		at.add_child(h)
+
+
 static func dir_of(body: String) -> String:
 	return DIR if ResourceLoader.exists(DIR + body + ".glb") else "res://slice/assets/vanara/"
 

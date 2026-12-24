@@ -1,0 +1,182 @@
+{
+	"about": "Written by tools/levels (ch5.py). See tools/levels/kit.py before changing it by hand.",
+	"format": 1,
+	"id": "c5_69_wings",
+	"name": "Garuda's Wings",
+	"kicker": "CHAPTER FIVE",
+	"intro": "Garuda comes down like a second sunrise, and every serpent on the field runs for the water.",
+	"number": 69,
+	"chapter": 5,
+	"source": "Valmiki, Yuddha Kanda 50, and a side story",
+	"goal": "Fly with Garuda",
+	"seed": 169,
+	"realm": "lanka",
+	"start": [0, 0],
+	"trail": [
+		[0, 0, 0, 0, 6.5],
+		[0, 0, 16, 20, 3.2],
+		[16, 20, 16, 20, 4.3],
+		[16, 20, 0, 44, 3.2],
+		[0, 44, 0, 44, 5.8],
+		[0, 44, -18, 62, 3.2],
+		[-18, 62, -18, 62, 5.0],
+		[-18, 62, 4, 84, 3.2],
+		[4, 84, 4, 84, 6.5]
+	],
+	"sky": {"time": "morning", "weather": "clear", "changes": []},
+	"tasks": [
+		{
+			"type": "talk",
+			"id": "t_friend",
+			"title": "A Friend",
+			"kicker": "CHAPTER FIVE",
+			"goal": "Speak with Rama",
+			"area": [0, 0, 9],
+			"entry": [0, 0],
+			"main": true,
+			"say": "friend",
+			"clear": [[0, 0, 9]]
+		},
+		{
+			"type": "flight",
+			"id": "canyon",
+			"title": "The Canyon of Towers",
+			"kicker": "CHAPTER FIVE",
+			"goal": "Fly behind Garuda",
+			"area": [0, 0, 9],
+			"entry": [0, 0],
+			"after": "t_friend",
+			"main": true,
+			"done": {"title": "You can fly", "lore": "You had always suspected it."},
+			"rings": [[4, 10, 6], [16.0, 20.0, 11], [12, 32, 15], [0.0, 44.0, 12], [-10, 52, 9], [-18.0, 62.0, 13], [-8, 72, 17], [4.0, 84.0, 10]],
+			"begin": "Spread your wings",
+			"bolts": 4.0,
+			"clear": [[0, 0, 9]]
+		},
+		{
+			"type": "marks",
+			"id": "coils",
+			"title": "In the Coils",
+			"kicker": "CHAPTER FIVE",
+			"goal": "Cut the captains free",
+			"area": [4, 84, 9],
+			"entry": [4, 84],
+			"after": "canyon",
+			"main": true,
+			"done": {"title": "They breathe", "lore": "\"Was that Garuda?\" \"Yes.\" \"Was that YOU?\""},
+			"what": "chain",
+			"by": "blow",
+			"blows": 2,
+			"marks": [[0, 86], [8, 86], [4, 89]],
+			"guards": [
+				{"kind": "ghoul", "at": [7.0, 89.2]},
+				{"kind": "ghoul", "at": [9.2, 81.0]},
+				{"kind": "scout", "at": [1.0, 78.8]},
+				{"kind": "ghoul", "at": [-1.2, 87.0]}
+			],
+			"clear": [[4, 84, 9]]
+		},
+		{
+			"type": "flight",
+			"id": "last",
+			"title": "The Last Serpent",
+			"kicker": "CHAPTER FIVE",
+			"goal": "Drive the last serpent out of the sky",
+			"area": [4, 84, 9],
+			"entry": [4, 84],
+			"after": "coils",
+			"main": true,
+			"done": {"title": "The sky is empty", "lore": "It is a very good sky, now that nobody is in it."},
+			"rings": [[-2, 76, 8], [-18.0, 62.0, 14], [-22, 50, 18], [0.0, 44.0, 16], [8, 38, 12], [16.0, 20.0, 15], [8, 10, 10], [0, 6, 7]],
+			"foe": {"name": "The last serpent", "body": "spy", "blows": 3, "says": ["Not the wings!", "Not again!"]},
+			"begin": "After it",
+			"bolts": 3.0,
+			"clear": [[4, 84, 9]]
+		},
+		{
+			"type": "fight",
+			"id": "landing",
+			"title": "Those Who Came to Collect the Dead",
+			"kicker": "CHAPTER FIVE",
+			"goal": "Surprise the rakshasas who thought that it was over",
+			"area": [0, 0, 9],
+			"entry": [0, 0],
+			"after": "last",
+			"main": true,
+			"done": {"title": "They thought that Rama was dead", "lore": "They had brought a cart."},
+			"guards": [
+				{"kind": "warrior", "at": [2.7, 4.7]},
+				{"kind": "warrior", "at": [5.3, -1.1]},
+				{"kind": "brute", "at": [0.6, -5.4]},
+				{"kind": "scout", "at": [-4.9, -2.2]},
+				{"kind": "archer", "at": [-3.6, 4.0]}
+			],
+			"clear": [[0, 0, 10]]
+		}
+	],
+	"lamps": [
+		{"id": "field", "name": "Where the Brothers Lay", "at": [6, 1], "wake": [4.0, 1.2]},
+		{"id": "towers", "name": "Among the Towers", "at": [5, 40], "wake": [3.0, 40.2]}
+	],
+	"buildings": [["gopuram", 26, 26, 0.4, 1.2], ["gopuram", -14, 46, 0.4, 1.0], ["gopuram", -27, 70, 0.4, 1.2]],
+	"hills": [
+		[-18.3, -2.2, 6.3, 5.7],
+		[25.1, 75.2, 8.8, 5.9],
+		[26.3, 75.3, 4.6, 4.5],
+		[-19.5, 28.3, 7.8, 4.0],
+		[-13.6, 92.6, 6.1, 4.3],
+		[-14.0, 93.9, 3.2, 3.2],
+		[-34.0, 53.3, 6.8, 5.0],
+		[32.4, 4.9, 8.7, 4.0],
+		[31.4, 4.8, 4.5, 3.0],
+		[21.9, 97.9, 8.1, 6.0],
+		[-0.5, 62.8, 7.5, 4.7]
+	],
+	"palms": [[20.0, 13.5], [11.9, 2.9], [-25.6, 58.3], [-11.0, 34.8], [12.4, 75.9], [8.2, 22.2], [11.2, 91.8], [14.1, 9.3], [12.0, 43.2], [1.3, 97.1]],
+	"animals": [
+		{"kind": "peacock", "at": [15.9, 75.5]},
+		{"kind": "macaque", "at": [-8.7, 62.6]},
+		{"kind": "peacock", "at": [11.5, 3.4]},
+		{"kind": "macaque", "at": [14.6, 92.7]},
+		{"kind": "kite", "at": [16, 20], "up": -1},
+		{"kind": "myna", "at": [-18, 62], "up": -1}
+	],
+	"camps": [],
+	"places": [
+		{
+			"id": "start",
+			"name": "From the beginning",
+			"what": "Garuda comes down like a second sunrise, and every serpent on the field runs for the water."
+		}
+	],
+	"gift": "garuda",
+	"ending": {
+		"title": "ONE FEATHER",
+		"text": "Garuda goes back into the sun. One feather stays in Angada's hand, and it is never quite cold. No rope and no poison will hold him any more.",
+		"page": "One Feather",
+		"kicker": "Garuda's Wings",
+		"says": "Garuda goes back into the sun. One feather stays in Angada's hand, and it is never quite cold. No rope and no poison will hold him any more."
+	},
+	"land": {"middle": [-1.0, 42.0], "half": [43.0, 66.0]},
+	"country": {
+		"hills": 1,
+		"places": [
+			{
+				"name": "Lanka",
+				"kind": "city",
+				"at": [250, 230],
+				"r": 110,
+				"h": 70,
+				"note": "Ravana's city on the three-peaked hill",
+				"builds": [
+					["gopuram", -22, -34, -0.8, 2.0],
+					["gopuram", 16, -52, -0.7, 1.6],
+					["gopuram_old", -50, -10, -0.9, 1.7],
+					["hall", -40, -40, -0.8, 1.7]
+				],
+				"map": [-0.4, -0.5]
+			}
+		]
+	},
+	"story": "c5_69_wings"
+}

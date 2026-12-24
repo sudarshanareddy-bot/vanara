@@ -121,7 +121,7 @@ boss("mahaparshva", "Mahaparshva", "His mace is as long as a boat. He has come f
       stage(0.33, {"mace3": 5, "slam": 3, "rush": 4, "quake3": 4, "rocks4": 3}, "quake3", quick=1.18, says="You do not hear the drums any more")],
      {"mace": swing((1.0, 180, 4.8, 21), (0.75, 180, 4.8, 19)), "mace3": swing((0.85, 180, 4.8, 18), (0.6, 180, 4.8, 17), (0.95, 360, 5.0, 23), tired=1.4), "slam": slam(1.15, 5.0, 30, 3.0), "rocks": hurl("stone", 2, 17), "rocks4": hurl("stone", 4, 15, every=8),
       "rush": rush(1.1, 24), "quake": quake(1, 16), "quake3": quake(3, 14), "call": summon("warrior scout archer", "Ravana's guard closes in", 40)},
-     look={"body": "brute", "right": "gada", "left": "", "tall": 3.7, "radius": 1.1, "tints": ["a86a5a"]}, scale=1.4, adorn=["crown"], last="All this... for a slinger?",
+     look={"body": "brute", "right": "parashu", "left": "", "tall": 3.7, "radius": 1.1, "tints": ["a86a5a"]}, scale=1.4, adorn=["crown"], last="All this... for a slinger?",
      about="Killed by Angada, Yuddha Kanda 98.")
 G = lambda gift, says, hint, share=0.12: {"share": share, "by": [gift] if isinstance(gift, str) else gift, "secs": 9, "says": says, "hint": hint}
 boss("tenfaced", "The Ten-Faced Guard", "Ravana's last guard: one body, ten masks, ten tricks. Above you, the gods have come to watch.", 6400,

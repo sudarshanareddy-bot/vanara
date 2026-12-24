@@ -1,0 +1,157 @@
+{
+	"about": "Written by tools/levels (ch5.py). See tools/levels/kit.py before changing it by hand.",
+	"format": 1,
+	"id": "c5_86_nikumbhila",
+	"name": "Nikumbhila Grove",
+	"kicker": "CHAPTER FIVE",
+	"intro": "In a dark grove, a fire is being fed. When it is full, nobody will be able to touch him.",
+	"number": 86,
+	"chapter": 5,
+	"source": "Valmiki, Yuddha Kanda 84 to 90",
+	"goal": "Reach Indrajit before noon",
+	"seed": 186,
+	"realm": "cursed",
+	"start": [0, 0],
+	"trail": [
+		[0, 0, 0, 0, 4.3],
+		[0, 0, -12, 16, 3.2],
+		[-12, 16, -12, 16, 4.3],
+		[-12, 16, 0, 32, 3.2],
+		[0, 32, 0, 32, 5.0],
+		[0, 32, 12, 46, 3.2],
+		[12, 46, 12, 46, 5.0],
+		[12, 46, 0, 72, 3.2],
+		[0, 72, 0, 72, 9.4],
+		[0, 72, 0, 72, 13.0]
+	],
+	"sky": {"time": "evening", "weather": "mist", "changes": []},
+	"tasks": [
+		{
+			"type": "talk",
+			"id": "t_plan",
+			"title": "Vibhishana",
+			"kicker": "CHAPTER FIVE",
+			"goal": "Speak with Vibhishana",
+			"area": [0, 0, 6],
+			"entry": [0, 0],
+			"main": true,
+			"say": "plan",
+			"clear": [[0, 0, 6]]
+		},
+		{
+			"type": "sneak",
+			"id": "priests",
+			"title": "The Outer Ring",
+			"kicker": "CHAPTER FIVE",
+			"goal": "Free the prisoners before they are fed to the fire",
+			"area": [-4, 26, 16],
+			"entry": [-12, 16],
+			"after": "t_plan",
+			"main": true,
+			"done": {"title": "The ring is broken", "lore": "The chanting stops, and starts again, faster."},
+			"drum": [4, 35],
+			"weakens_boss": false,
+			"guards": [
+				{"name": "path", "kind": "warrior", "beat": [[-16, 17], [-8, 18]]},
+				{"name": "scout", "kind": "scout", "beat": [[-5, 29], [5, 32], [0, 37]]},
+				{"name": "priest", "kind": "sorcerer", "at": [0, 36], "looks": [180, 250]},
+				{"name": "drummer", "kind": "warrior", "at": [3, 33], "looks": [150, 220]}
+			],
+			"captives": [
+				{"at": [-17, 15], "yaw": 90, "says": "They called my name next.", "tint": "c0a070", "who": "Prisoner"},
+				{"at": [-4, 36], "yaw": 60, "says": "He is at the big fire. He has not slept.", "tint": "e8703c", "who": "Prisoner"}
+			],
+			"reinforce": [["scout", 12, 46], ["warrior", 15, 46]],
+			"clear": [[-12, 16, 6]]
+		},
+		{
+			"type": "marks",
+			"id": "braziers",
+			"title": "Starve the Fire",
+			"kicker": "CHAPTER FIVE",
+			"goal": "Turn the sunlight on the black altars",
+			"area": [12, 46, 7],
+			"entry": [12, 46],
+			"after": "priests",
+			"main": true,
+			"done": {"title": "The fire is hungry", "lore": "And somebody has got up from it, very angry indeed."},
+			"what": "altar",
+			"by": "surya",
+			"marks": [[9, 48], [15, 49], [12, 43]],
+			"guards": [
+				{"kind": "sorcerer", "at": [15.0, 51.2]},
+				{"kind": "ghoul", "at": [17.2, 43.0]},
+				{"kind": "warrior", "at": [9.0, 40.8], "beat": [[9.0, 40.8], [15.0, 51.2]]},
+				{"kind": "ghoul", "at": [6.8, 49.0]}
+			],
+			"clear": [[12, 46, 7]]
+		}
+	],
+	"lamps": [
+		{"id": "edge", "name": "The Edge of the Grove", "at": [4, 2], "wake": [2.0, 2.2]},
+		{"id": "fire", "name": "Smoke Between the Trees", "at": [17, 42], "wake": [15.0, 42.2]}
+	],
+	"buildings": [["gopuram_old", 0, 96, 3.14, 1.0]],
+	"hills": [
+		[22.9, 26.7, 7.4, 5.8],
+		[-25.9, 84.4, 7.4, 4.9],
+		[27.5, 82.4, 8.4, 5.7],
+		[26.1, 81.3, 4.4, 4.3],
+		[-24.6, 58.7, 8.7, 5.8],
+		[-24.1, 57.4, 4.5, 4.4],
+		[5.3, 16.4, 6.3, 5.0],
+		[3.9, 16.9, 3.3, 3.7],
+		[24.3, 61.5, 7.1, 6.4],
+		[-21.0, -3.2, 8.3, 6.4],
+		[-21.4, -1.7, 4.3, 4.8],
+		[10.7, -13.5, 6.6, 5.3],
+		[11.5, -13.5, 3.4, 4.0]
+	],
+	"camps": [],
+	"hides": [[-8, 16, 1.7], [-16, 19, 1.7], [5, 29, 1.7], [-5, 34, 1.7], [7, 44, 1.7], [16, 51, 1.6]],
+	"places": [
+		{
+			"id": "start",
+			"name": "From the beginning",
+			"what": "In a dark grove, a fire is being fed. When it is full, nobody will be able to touch him."
+		}
+	],
+	"gift": "surya",
+	"boss": {
+		"file": "indrajit2",
+		"at": [0, 72],
+		"ring": 14.5,
+		"burnt": 15.0,
+		"lamp": "fire",
+		"goal": "Show the real Indrajit, and hold him for Lakshmana's arrow"
+	},
+	"ending": {
+		"title": "ONE ARROW",
+		"text": "It only takes one. Vibhishana turns away before it lands.",
+		"page": "One Arrow",
+		"kicker": "Nikumbhila Grove",
+		"says": "It only takes one. Vibhishana turns away before it lands."
+	},
+	"land": {"middle": [0.0, 36.0], "half": [38.0, 60.0]},
+	"country": {
+		"hills": 1,
+		"places": [
+			{
+				"name": "Lanka",
+				"kind": "city",
+				"at": [250, 230],
+				"r": 110,
+				"h": 70,
+				"note": "Ravana's city on the three-peaked hill",
+				"builds": [
+					["gopuram", -22, -34, -0.8, 2.0],
+					["gopuram", 16, -52, -0.7, 1.6],
+					["gopuram_old", -50, -10, -0.9, 1.7],
+					["hall", -40, -40, -0.8, 1.7]
+				],
+				"map": [-0.4, -0.5]
+			}
+		]
+	},
+	"story": "c5_86_nikumbhila"
+}

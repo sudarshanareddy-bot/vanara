@@ -114,13 +114,7 @@ func _adorn(what: String) -> void:
 					on.add_child(c)
 				_shell.append(on)
 		"heads":
-			var on := _on_bone("DEF-spine.003")
-			for i in 9:
-				var k := i - 4 if i < 4 else i - 3 # four on one side, five on the other
-				var f := _mask(Color(0.5, 0.12, 0.08).lerp(Color(0.15, 0.2, 0.35), i / 9.0))
-				f.position = Vector3(k * 0.27, 0.42 - absf(k) * 0.035, 0.02 - absf(k) * 0.05)
-				f.rotation.y = k * 0.16
-				on.add_child(f)
+			SliceRakshasa.ten_heads(meshes, skel, look.body, look.tints[0])
 		"crown":
 			var on := _on_bone("DEF-head")
 			var c := SliceProps.make("jewel")

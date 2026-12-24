@@ -1,0 +1,142 @@
+{
+	"about": "Written by tools/levels (ch6.py). See tools/levels/kit.py before changing it by hand.",
+	"format": 1,
+	"id": "c6_95_laststand",
+	"name": "Shuka's Last Stand",
+	"kicker": "CHAPTER SIX",
+	"intro": "The curse is coming loose. As a rakshasa he could forget what he had done. As a man he will have to remember.",
+	"number": 95,
+	"chapter": 6,
+	"source": "Later tradition, the Adhyatma Ramayana, and a side story",
+	"goal": "Catch Shuka",
+	"seed": 195,
+	"realm": "isle",
+	"start": [0, 0],
+	"trail": [
+		[0, 0, 0, 0, 6.5],
+		[0, 0, 14, 26, 3.2],
+		[14, 26, 14, 26, 4.3],
+		[14, 26, -10, 50, 3.2],
+		[-10, 50, -10, 50, 4.3],
+		[-10, 50, 0, 78, 3.2],
+		[0, 78, 0, 78, 10.1],
+		[0, 78, 0, 78, 13.0]
+	],
+	"sky": {"time": "evening", "weather": "clear", "changes": []},
+	"tasks": [
+		{
+			"type": "talk",
+			"id": "t_reins",
+			"title": "Laghu",
+			"kicker": "CHAPTER SIX",
+			"goal": "Speak with Laghu",
+			"area": [0, 0, 9],
+			"entry": [0, 0],
+			"main": true,
+			"say": "reins",
+			"clear": [[0, 0, 9]]
+		},
+		{
+			"type": "flight",
+			"id": "chase",
+			"title": "Through the Evening Clouds",
+			"kicker": "CHAPTER SIX",
+			"goal": "Chase Shuka through the sky",
+			"area": [0, 0, 9],
+			"entry": [0, 0],
+			"after": "t_reins",
+			"main": true,
+			"done": {"title": "They fall together", "lore": "Out of the gold, down on to a bare rock in the sea."},
+			"begin": "Take the reins",
+			"tint": "ffd27a",
+			"bolts": 3.5,
+			"rings": [
+				[6, 10, 7],
+				[14.0, 26.0, 13],
+				[18, 40, 19],
+				[-10.0, 50.0, 15],
+				[-18, 40, 10],
+				[26, 18, 16],
+				[-10, 14, 20],
+				[-10.0, 50.0, 22],
+				[-2, 62, 12],
+				[-6, 70, 8]
+			],
+			"foe": {
+				"name": "Shuka",
+				"body": "scout",
+				"blows": 3,
+				"says": ["You should have let them have me!", "Why do you never do the simple thing?", "Let me go. Let me stay what I am!"]
+			},
+			"clear": [[0, 0, 9]]
+		}
+	],
+	"lamps": [
+		{"id": "rock", "name": "The Landing Rock", "at": [5, 2], "wake": [3.0, 2.2]},
+		{"id": "last", "name": "The Bare Island", "at": [-11, 69], "wake": [-9.0, 69.2]}
+	],
+	"palms": [
+		[11.5, 37.0],
+		[0.1, 62.0],
+		[16.5, 36.4],
+		[-1.9, 57.8],
+		[12.3, 13.6],
+		[15.6, 15.9],
+		[-12.0, 60.8],
+		[-3.7, -10.0],
+		[-8.7, 5.9],
+		[0.4, 53.7],
+		[3.5, 27.8],
+		[0.9, -12.4],
+		[22.8, 25.4],
+		[-1.5, 50.0]
+	],
+	"animals": [
+		{"kind": "macaque", "at": [13.9, -0.9]},
+		{"kind": "peacock", "at": [12.2, 4.0]},
+		{"kind": "macaque", "at": [27.8, 19.0]},
+		{"kind": "macaque", "at": [-11.7, 34.9]},
+		{"kind": "peacock", "at": [-13.8, -10.4]},
+		{"kind": "kite", "at": [14, 26], "up": -1},
+		{"kind": "myna", "at": [0, 78], "up": -1}
+	],
+	"camps": [],
+	"places": [
+		{
+			"id": "start",
+			"name": "From the beginning",
+			"what": "The curse is coming loose. As a rakshasa he could forget what he had done. As a man he will have to remember."
+		}
+	],
+	"gift": "kubera",
+	"boss": {"file": "shuka", "at": [0, 78], "ring": 15.0, "burnt": 15.0, "lamp": "last", "goal": "Stop Shuka"},
+	"ending": {
+		"title": "USE MY NAME",
+		"text": "\"Vajradamshtra is dead,\" said Angada. \"And a hut can be built again.\" In the morning an old man in bark clothes asked him to use his name. He had missed hearing it.",
+		"page": "Use My Name",
+		"kicker": "Shuka's Last Stand",
+		"says": "\"Vajradamshtra is dead,\" said Angada. \"And a hut can be built again.\" In the morning an old man in bark clothes asked him to use his name. He had missed hearing it."
+	},
+	"land": {"middle": [2.0, 39.0], "half": [38.0, 63.0]},
+	"country": {
+		"hills": 1,
+		"places": [
+			{
+				"name": "Lanka",
+				"kind": "city",
+				"at": [250, 230],
+				"r": 110,
+				"h": 70,
+				"note": "Ravana's city on the three-peaked hill",
+				"builds": [
+					["gopuram", -22, -34, -0.8, 2.0],
+					["gopuram", 16, -52, -0.7, 1.6],
+					["gopuram_old", -50, -10, -0.9, 1.7],
+					["hall", -40, -40, -0.8, 1.7]
+				],
+				"map": [-0.4, -0.5]
+			}
+		]
+	},
+	"story": "c6_95_laststand"
+}

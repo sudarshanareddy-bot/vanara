@@ -1,0 +1,65 @@
+{
+	"about": "Ravana's Court",
+	"films": {
+		"opening": [
+			{
+				"picture": "council",
+				"from": [0.5, 0.5, 0.6],
+				"to": [0.5, 0.45, 0.9],
+				"tag": "Valmiki, Yuddha Kanda 41",
+				"says": "The armies closed round the city. \"Go to him once more,\" said Rama. \"Why me?\" was all that Angada could say. \"Because you know what it costs,\" said Rama. \"You will say it kindly.\""
+			}
+		]
+	},
+	"cast": {"ravana": [{"when": ["done:guards"], "at": [0, 67], "yaw": 180}], "indrajit": [{"when": ["done:guards"], "at": [4, 66], "yaw": 225}]},
+	"talks": [
+		{
+			"id": "message",
+			"who": "ravana",
+			"when": ["done:guards", "!said:message"],
+			"lines": [
+				[
+					"angada",
+					"I am Angada, son of Vali, and I speak for Rama. He says: give Sita back, and live. Or come out and fight, and I will give your kingdom to Vibhishana."
+				],
+				["ravana", "Vali's son? Come closer. Let me look at you."],
+				[
+					"ravana",
+					"He was my friend. Did they not tell you? We swore it before the fire. And the man who sent you shot him from behind a tree."
+				],
+				["angada", "..."],
+				["ravana", "And you run his errands. Sit here, child, beside me. There is a chair. There is an army. Be avenged."],
+				[
+					"?",
+					[
+						["My father forgave him. I am still learning how.", "ravana", "Forgave! He was dying. Dying men say things."],
+						["My father told me never to sit with his enemies.", "ravana", "I was no enemy of his."],
+						["A chair is not a father.", "ravana", "No. But it is a chair."]
+					]
+				],
+				[
+					"angada",
+					"He beat you once. He carried you under his arm across four oceans, and said his prayers at each of them. He told me that story when I was small. It was my favourite."
+				],
+				["ravana", "..."],
+				[
+					"angada",
+					"I cannot move you with words. So move me. If anybody in this hall can lift my foot off the floor, Rama will go home, and Sita stays."
+				]
+			],
+			"calls": "So. The monkeys send a child."
+		},
+		{
+			"id": "feet",
+			"who": "ravana",
+			"when": ["done:foot", "!said:feet"],
+			"lines": [
+				["angada", "Not my feet, king of Lanka. Touch Rama's. He would lift you up. He does that."],
+				["ravana", "Seize him."],
+				["ravana", "SEIZE HIM!"]
+			],
+			"calls": "Enough. I will do it myself."
+		}
+	],
+	"earned": [{"card": "message", "when": ["said:message"]}, {"card": "foot", "when": ["said:feet"]}]
+}

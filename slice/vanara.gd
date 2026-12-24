@@ -15,6 +15,11 @@ const LOOKS := {
 	"queen": {"body": "queen", "tail": 0.95, "fur": Color(0.45, 0.25, 0.12)},
 	"prince": {"body": "prince", "bare": true}, # Rama and Lakshmana: people, without fur or tail
 	"lady": {"body": "lady", "bare": true},
+	# rakshasas who talk: kind from slice/rakshasa.gd KINDS
+	"ravana": {"rakshasa": "warrior", "tall": 1.32, "heads": true, "tint": Color(0.72, 0.62, 0.66), "bare": true},
+	"indrajit": {"rakshasa": "archer", "tall": 1.12, "tint": Color(0.6, 0.68, 0.85), "bare": true},
+	"general": {"rakshasa": "brute", "tall": 1.0, "tint": Color(0.85, 0.7, 0.6), "bare": true},
+	"rakshasa": {"rakshasa": "warrior", "tall": 1.0, "tint": Color.WHITE, "bare": true},
 	"vulture": {"bird": 1.75, "bare": true}, # Sampati
 	"parrot": {"bird": 0.75, "bare": true}, # Shuka, when he flies
 }
@@ -42,6 +47,9 @@ func setup(look_ := "runner", tint_ := Color.WHITE) -> void:
 	if LOOKS[look].has("bird"):
 		_bird(LOOKS[look].bird)
 		return
+	if LOOKS[look].has("rakshasa"):
+		_demon(LOOKS[look])
+		return
 	var body: String = LOOKS[look].body
 	model = (load(DIR + body + ".glb") as PackedScene).instantiate()
 	add_child(model)
@@ -63,6 +71,26 @@ func setup(look_ := "runner", tint_ := Color.WHITE) -> void:
 	_tail = Node3D.new()
 	att.add_child(_tail)
 	near(false)
+	play_clip("Idle")
+
+
+func _demon(l: Dictionary) -> void:
+	var kind: Dictionary = SliceRakshasa.KINDS[SlicePlan.rakshasa(l.rakshasa)]
+	model = (load(SliceRakshasa.DIR + kind.body + ".glb") as PackedScene).instantiate()
+	model.scale = Vector3.ONE * float(l.tall)
+	add_child(model)
+	skel = _find(model, "Skeleton3D")
+	for m in _all(model, "MeshInstance3D"):
+		meshes.append(m)
+	var col: Color = l.tint * tint
+	SliceRakshasa.dress(meshes, kind.body, col)
+	anim = AnimationPlayer.new()
+	model.add_child(anim)
+	anim.add_animation_library("", SliceRakshasa.clips(skel, kind.body))
+	eyes = SliceLookMod.new()
+	skel.add_child(eyes)
+	if l.get("heads", false):
+		SliceRakshasa.ten_heads(meshes, skel, kind.body, col)
 	play_clip("Idle")
 
 

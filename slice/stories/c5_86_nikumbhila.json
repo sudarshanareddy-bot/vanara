@@ -1,0 +1,23 @@
+{
+	"about": "Nikumbhila Grove",
+	"cast": {
+		"lakshmana": [{"when": [], "at": [-2, 2], "yaw": 135}, {"when": ["!said:plan"], "at": [-2, 2], "yaw": 135}],
+		"vibhishana": [{"when": ["!said:plan"], "at": [1.6, 1.6], "yaw": 225}]
+	},
+	"talks": [
+		{
+			"id": "plan",
+			"who": "vibhishana",
+			"when": ["!said:plan"],
+			"lines": [
+				["vibhishana", "He will not be where you see him. He never is. There will be shadows, and one of them will be my nephew."],
+				["lakshmana", "Show me which."],
+				["angada", "I will. And I will hold him still."],
+				["lakshmana", "Then I only need one arrow."],
+				["vibhishana", "I taught him to walk, you know. Right here."]
+			],
+			"calls": "Quietly. We are close."
+		}
+	],
+	"earned": [{"card": "indrajit", "when": ["stage:won"]}]
+}

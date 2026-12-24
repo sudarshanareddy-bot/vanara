@@ -1,0 +1,139 @@
+{
+	"about": "Written by tools/levels (ch5.py). See tools/levels/kit.py before changing it by hand.",
+	"format": 1,
+	"id": "c5_87_mahaparshva",
+	"name": "Mahaparshva",
+	"kicker": "CHAPTER FIVE",
+	"intro": "The last general at the southern gate. He has an axe that splits the ground.",
+	"number": 87,
+	"chapter": 5,
+	"source": "Valmiki, Yuddha Kanda 98, and a side story",
+	"goal": "Win the southern gate",
+	"seed": 187,
+	"realm": "field",
+	"start": [0, 0],
+	"trail": [
+		[0, 0, 0, 0, 6.5],
+		[0, 0, 6, 22, 3.2],
+		[6, 22, 6, 22, 6.5],
+		[6, 22, -4, 44, 3.2],
+		[-4, 44, -4, 44, 5.8],
+		[-4, 44, 0, 72, 3.2],
+		[0, 72, 0, 72, 10.1],
+		[0, 72, 0, 72, 13.0]
+	],
+	"sky": {"time": "evening", "weather": "clouds", "changes": []},
+	"tasks": [
+		{
+			"type": "talk",
+			"id": "t_left",
+			"title": "Laghu",
+			"kicker": "CHAPTER FIVE",
+			"goal": "Speak with Laghu",
+			"area": [0, 0, 9],
+			"entry": [0, 0],
+			"main": true,
+			"say": "left",
+			"clear": [[0, 0, 9]]
+		},
+		{
+			"type": "line",
+			"id": "last_line",
+			"title": "The Last Line",
+			"kicker": "CHAPTER FIVE",
+			"goal": "Break through to the gate",
+			"area": [6, 22, 9],
+			"entry": [6, 22],
+			"after": "t_left",
+			"main": true,
+			"done": {"title": "You can touch the gate", "lore": "On the left they are still shouting."},
+			"from": [0, 7],
+			"to": [-4, 48],
+			"wide": 14,
+			"kinds": ["warrior", "brute", "warrior", "archer", "scout"],
+			"most": 5,
+			"need": 14,
+			"cries": ["Hold the left!", "The left is holding!", "For Kishkindha!"],
+			"clear": [[6, 22, 10]]
+		},
+		{
+			"type": "fight",
+			"id": "axe_guard",
+			"title": "The Axe Guard",
+			"kicker": "CHAPTER FIVE",
+			"goal": "Beat the axe guard",
+			"area": [-4, 44, 8],
+			"entry": [-4, 44],
+			"after": "last_line",
+			"main": true,
+			"done": {"title": "Then he comes himself", "lore": "The ground opens in front of him as he walks."},
+			"guards": [
+				{"kind": "brute", "at": [-1.6, 48.2]},
+				{"kind": "warrior", "at": [0.7, 43.0]},
+				{"kind": "sorcerer", "at": [-3.5, 39.2]},
+				{"kind": "brute", "at": [-8.4, 42.0]},
+				{"kind": "archer", "at": [-7.2, 47.6]}
+			],
+			"clear": [[-4, 44, 9]]
+		}
+	],
+	"lamps": [
+		{"id": "camp", "name": "The Southern Camp", "at": [6, 1], "wake": [4.0, 1.2]},
+		{"id": "gate", "name": "Before the Gate", "at": [2, 40], "wake": [0.0, 40.2]}
+	],
+	"buildings": [["gopuram", 0, 99, 3.14, 1.3], ["wall", -11, 97, 0.0, 1.0], ["wall", 11, 97, 0.0, 1.0]],
+	"hills": [
+		[18.8, 0.3, 8.0, 6.1],
+		[25.0, 21.6, 7.2, 5.7],
+		[-22.5, 58.8, 7.3, 4.1],
+		[-23.6, 58.7, 3.8, 3.1],
+		[-19.2, 23.4, 8.1, 5.9],
+		[-18.0, 22.5, 4.2, 4.4],
+		[23.3, 53.5, 7.5, 4.7],
+		[24.3, 53.0, 3.9, 3.5],
+		[-22.4, -8.1, 6.9, 5.8],
+		[-22.9, -7.5, 3.6, 4.4],
+		[20.9, 83.2, 6.9, 6.1],
+		[20.4, 82.4, 3.6, 4.5]
+	],
+	"camps": [],
+	"folk": [
+		{"at": [3.5, -6.1], "yaw": 330, "look": "runner", "tint": "c0a070", "clip": "Idle", "when": []},
+		{"at": [-0.8, -7.0], "yaw": 7, "look": "jambavan", "tint": "c8a080", "clip": "Idle", "when": []},
+		{"at": [-4.8, -5.1], "yaw": 43, "look": "chapala", "tint": "e8703c", "clip": "Idle", "when": []},
+		{"at": [-6.9, -1.2], "yaw": 80, "look": "runner", "tint": "f0d890", "clip": "Idle", "when": []},
+		{"at": [-6.3, 3.1], "yaw": 116, "look": "runner", "tint": "b8a0c8", "clip": "Idle", "when": []},
+		{"at": [-3.1, 6.3], "yaw": 154, "look": "runner", "clip": "Idle", "when": []}
+	],
+	"places": [{"id": "start", "name": "From the beginning", "what": "The last general at the southern gate. He has an axe that splits the ground."}],
+	"boss": {"file": "mahaparshva", "at": [0, 72], "ring": 15.5, "burnt": 15.0, "lamp": "gate", "goal": "Bring down Mahaparshva"},
+	"ending": {
+		"title": "THE LEFT HELD",
+		"text": "The gate is won. Angada turns round to tell Laghu.",
+		"page": "The Left Held",
+		"kicker": "Mahaparshva",
+		"says": "The gate is won. Angada turns round to tell Laghu."
+	},
+	"land": {"middle": [1.0, 36.0], "half": [34, 60.0]},
+	"country": {
+		"hills": 1,
+		"places": [
+			{
+				"name": "Lanka",
+				"kind": "city",
+				"at": [250, 230],
+				"r": 110,
+				"h": 70,
+				"note": "Ravana's city on the three-peaked hill",
+				"builds": [
+					["gopuram", -22, -34, -0.8, 2.0],
+					["gopuram", 16, -52, -0.7, 1.6],
+					["gopuram_old", -50, -10, -0.9, 1.7],
+					["hall", -40, -40, -0.8, 1.7]
+				],
+				"map": [-0.4, -0.5]
+			}
+		]
+	},
+	"story": "c5_87_mahaparshva"
+}

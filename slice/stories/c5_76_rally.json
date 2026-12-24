@@ -1,0 +1,40 @@
+{
+	"about": "The Giant Walks",
+	"films": {
+		"opening": [
+			{
+				"picture": "ravana",
+				"from": [0.5, 0.5, 0.6],
+				"to": [0.5, 0.45, 0.9],
+				"tag": "Valmiki, Yuddha Kanda 60",
+				"says": "Ravana had a brother who slept for six months at a time. They woke him with drums and conches, and a thousand elephants walked over him. At last one eye opened, as wide as a gate."
+			}
+		],
+		"ending": [
+			{
+				"picture": "kishkindha",
+				"from": [0.5, 0.5, 0.5],
+				"to": [0.5, 0.45, 0.9],
+				"tag": "Valmiki, Yuddha Kanda 67",
+				"says": "The giant knocked Sugriva down and carried him off under one arm, as Vali had once carried Ravana. From the walls people threw flowers. Sugriva woke, bit off the giant's nose and both his ears, and jumped. Angada caught him. Neither of them ever mentioned it again."
+			}
+		]
+	},
+	"cast": {"nala": [{"when": [], "at": [1.6, 1.6], "yaw": 225}]},
+	"talks": [
+		{
+			"id": "run",
+			"who": "nala",
+			"when": ["!said:run"],
+			"lines": [
+				["nala", "Run! It is as tall as... I measured it. I wish that I had not measured it."],
+				["angada", "Where are you running to, Nala?"],
+				["nala", "The bridge! Home!"],
+				["angada", "And what will you say there, when they ask you where the others are?"],
+				["nala", "...I had not measured that."]
+			],
+			"calls": "Prince! Other way! RUN THE OTHER WAY!"
+		}
+	],
+	"earned": [{"card": "rally", "when": ["said:run"]}]
+}

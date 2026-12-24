@@ -1,0 +1,146 @@
+{
+	"about": "Written by tools/levels (ch5.py). See tools/levels/kit.py before changing it by hand.",
+	"format": 1,
+	"id": "c5_71_vajra",
+	"name": "Vajradamshtra",
+	"kicker": "CHAPTER FIVE",
+	"intro": "The general with teeth like diamonds comes for Angada's gate. He has a hobby. He likes to wear other people's faces.",
+	"number": 71,
+	"chapter": 5,
+	"source": "Valmiki, Yuddha Kanda 53 and 54, and later tradition",
+	"goal": "Meet Vajradamshtra",
+	"seed": 171,
+	"realm": "field",
+	"start": [0, 0],
+	"trail": [
+		[0, 0, 0, 0, 6.5],
+		[0, 0, 10, 20, 3.2],
+		[10, 20, 10, 20, 5.8],
+		[10, 20, -4, 38, 3.2],
+		[-4, 38, -4, 38, 5.8],
+		[-4, 38, 0, 66, 3.2],
+		[0, 66, 0, 66, 9.4],
+		[0, 66, 0, 66, 13.0]
+	],
+	"sky": {"time": "evening", "weather": "clouds", "changes": []},
+	"tasks": [
+		{
+			"type": "talk",
+			"id": "t_faces",
+			"title": "Chapala",
+			"kicker": "CHAPTER FIVE",
+			"goal": "Speak with Chapala",
+			"area": [0, 0, 9],
+			"entry": [0, 0],
+			"main": true,
+			"say": "faces",
+			"clear": [[0, 0, 9]]
+		},
+		{
+			"type": "alike",
+			"id": "nilas",
+			"title": "Which One Is Nila?",
+			"kicker": "CHAPTER FIVE",
+			"goal": "Find the real Nila",
+			"area": [10, 20, 8],
+			"entry": [10, 20],
+			"after": "t_faces",
+			"main": true,
+			"done": {"title": "Found him", "lore": "He is very offended that you had to look."},
+			"look": "chapala",
+			"tint": "e8703c",
+			"verb": "Clap him on the shoulder",
+			"right": "Ow! Who else would I be?",
+			"wrong": "Closer, prince, closer!",
+			"rounds": [
+				{"at": [[7, 22], [10, 24], [13, 22]], "sign": "shadow", "foes": [["warrior", 6, 24], ["scout", 14, 24]]},
+				{"at": [[6, 21], [8.5, 24], [11.5, 24], [14, 21]], "sign": "smoke", "foes": [["brute", 10, 16], ["warrior", 5, 24]]}
+			],
+			"clear": [[10, 20, 8]]
+		},
+		{
+			"type": "line",
+			"id": "gateline",
+			"title": "The Line at the Gate",
+			"kicker": "CHAPTER FIVE",
+			"goal": "Turn the line",
+			"area": [-4, 38, 8],
+			"entry": [-4, 38],
+			"after": "nilas",
+			"main": true,
+			"done": {"title": "A road opens through them", "lore": "At the end of it somebody is standing on a chariot, smiling. The smile throws sparks."},
+			"from": [10, 24],
+			"to": [0, 54],
+			"wide": 12,
+			"kinds": ["warrior", "scout", "warrior", "archer", "brute"],
+			"most": 4,
+			"need": 11,
+			"clear": [[-4, 38, 9]]
+		}
+	],
+	"lamps": [
+		{"id": "gate", "name": "Angada's Gate", "at": [6, 1], "wake": [4.0, 1.2]},
+		{"id": "rocks", "name": "Among the Rocks", "at": [1, 33], "wake": [-1.0, 33.2]}
+	],
+	"buildings": [["gopuram", 0, 92, 3.14, 1.3], ["wall", -11, 90, 0.0, 1.0], ["wall", 11, 90, 0.0, 1.0]],
+	"hills": [
+		[-17.4, 10.7, 8.0, 5.1],
+		[-16.4, 9.4, 4.1, 3.8],
+		[21.7, 33.3, 6.7, 6.5],
+		[21.7, 34.2, 3.5, 4.9],
+		[27.5, 56.6, 8.8, 5.5],
+		[23.7, 77.0, 7.7, 4.8],
+		[-20.2, -8.7, 6.5, 5.0],
+		[-20.1, -9.0, 3.4, 3.8],
+		[20.0, -5.2, 6.6, 4.4],
+		[-16.8, 79.7, 7.0, 4.1],
+		[-18.2, 78.9, 3.7, 3.1]
+	],
+	"allies": [{"who": "chapala", "when": ["said:faces"]}],
+	"camps": [],
+	"folk": [
+		{"at": [3.5, -6.1], "yaw": 330, "look": "runner", "tint": "c0a070", "clip": "Idle", "when": []},
+		{"at": [-0.8, -7.0], "yaw": 7, "look": "jambavan", "tint": "c8a080", "clip": "Idle", "when": []},
+		{"at": [-4.8, -5.1], "yaw": 43, "look": "chapala", "tint": "e8703c", "clip": "Idle", "when": []},
+		{"at": [-6.9, -1.2], "yaw": 80, "look": "runner", "tint": "f0d890", "clip": "Idle", "when": []},
+		{"at": [-6.3, 3.1], "yaw": 116, "look": "runner", "tint": "b8a0c8", "clip": "Idle", "when": []},
+		{"at": [-3.1, 6.3], "yaw": 154, "look": "runner", "clip": "Idle", "when": []}
+	],
+	"places": [
+		{
+			"id": "start",
+			"name": "From the beginning",
+			"what": "The general with teeth like diamonds comes for Angada's gate. He has a hobby. He likes to wear other people's faces."
+		}
+	],
+	"boss": {"file": "vajradamshtra", "at": [0, 66], "ring": 14.5, "burnt": 15.0, "lamp": "rocks", "goal": "Bring down Vajradamshtra"},
+	"ending": {
+		"title": "SOMETHING CAME LOOSE",
+		"text": "Far away on Lanka's wall a spy puts his hand to his chest. Something in there has come loose, and he does not know why.",
+		"page": "Something Came Loose",
+		"kicker": "Vajradamshtra",
+		"says": "Far away on Lanka's wall a spy puts his hand to his chest. Something in there has come loose, and he does not know why."
+	},
+	"land": {"middle": [3.0, 33.0], "half": [34, 57.0]},
+	"country": {
+		"hills": 1,
+		"places": [
+			{
+				"name": "Lanka",
+				"kind": "city",
+				"at": [250, 230],
+				"r": 110,
+				"h": 70,
+				"note": "Ravana's city on the three-peaked hill",
+				"builds": [
+					["gopuram", -22, -34, -0.8, 2.0],
+					["gopuram", 16, -52, -0.7, 1.6],
+					["gopuram_old", -50, -10, -0.9, 1.7],
+					["hall", -40, -40, -0.8, 1.7]
+				],
+				"map": [-0.4, -0.5]
+			}
+		]
+	},
+	"story": "c5_71_vajra"
+}

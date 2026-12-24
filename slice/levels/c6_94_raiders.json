@@ -1,0 +1,211 @@
+{
+	"about": "Written by tools/levels (ch6.py). See tools/levels/kit.py before changing it by hand.",
+	"format": 1,
+	"id": "c6_94_raiders",
+	"name": "The Last Raiders",
+	"kicker": "CHAPTER SIX",
+	"intro": "Three friends, a few thieves and a pile of stolen treasure. It is almost like the beginning.",
+	"number": 94,
+	"chapter": 6,
+	"source": "Side story, and Valmiki, Uttara Kanda 15",
+	"goal": "Bring back what was stolen",
+	"seed": 194,
+	"realm": "hills",
+	"start": [0, 0],
+	"trail": [
+		[0, 0, 0, 0, 5.8],
+		[0, 0, 14, 14, 3.2],
+		[14, 14, 14, 14, 5.0],
+		[14, 14, 4, 34, 3.2],
+		[4, 34, 4, 34, 6.5],
+		[4, 34, -14, 46, 3.2],
+		[-14, 46, -14, 46, 5.8],
+		[-14, 46, -2, 66, 3.2],
+		[-2, 66, -2, 66, 5.8],
+		[-2, 66, 12, 80, 3.2],
+		[12, 80, 12, 80, 6.5]
+	],
+	"sky": {"time": "morning", "weather": "rain", "changes": [{"after": "kubera", "time": "evening", "weather": "clear"}]},
+	"tasks": [
+		{
+			"type": "talk",
+			"id": "t_again",
+			"title": "Laghu",
+			"kicker": "CHAPTER SIX",
+			"goal": "Speak with Laghu",
+			"area": [0, 0, 8],
+			"entry": [0, 0],
+			"main": true,
+			"say": "again",
+			"clear": [[0, 0, 8]]
+		},
+		{
+			"type": "fight",
+			"id": "captain1",
+			"title": "The First Captain",
+			"kicker": "CHAPTER SIX",
+			"goal": "Beat the captain on the road",
+			"area": [14, 14, 7],
+			"entry": [14, 14],
+			"after": "t_again",
+			"main": true,
+			"done": {"title": "He drops the sack and runs", "lore": "Let him run. He is only frightened."},
+			"guards": [
+				{"kind": "warrior", "at": [16.1, 17.6]},
+				{"kind": "scout", "at": [17.6, 11.9]},
+				{"kind": "warrior", "at": [11.9, 10.4], "beat": [[11.9, 10.4], [16.1, 17.6]]},
+				{"kind": "archer", "at": [10.4, 16.1]}
+			],
+			"clear": [[14, 14, 8.0]]
+		},
+		{
+			"type": "marks",
+			"id": "scared",
+			"title": "They Are Only Boys",
+			"kicker": "CHAPTER SIX",
+			"goal": "Tell the frightened ones to go home",
+			"area": [4, 34, 9],
+			"entry": [4, 34],
+			"after": "captain1",
+			"main": true,
+			"done": {"title": "Three less", "lore": "It is much quicker than fighting. Why did nobody tell you?"},
+			"what": "scared",
+			"marks": [[0, 36], [8, 37], [4, 39]],
+			"each": [
+				["Young raider", "You are not going to... no? Really?"],
+				["Young raider", "Is it true that Vibhishana is king?"],
+				["Laghu", "Go home. Your mothers will want to know how tall you are."]
+			],
+			"clear": [[4, 34, 9]]
+		},
+		{
+			"type": "fight",
+			"id": "captain2",
+			"title": "The Last Captain",
+			"kicker": "CHAPTER SIX",
+			"goal": "Beat those who will not stop",
+			"area": [-14, 46, 8],
+			"entry": [-14, 46],
+			"after": "scared",
+			"main": true,
+			"done": {"title": "Now it is over", "lore": "You wait for somebody else to come out of the trees. Nobody does."},
+			"guards": [
+				{"kind": "brute", "at": [-11.6, 50.2]},
+				{"kind": "brute", "at": [-9.3, 45.0]},
+				{"kind": "sorcerer", "at": [-13.5, 41.2]},
+				{"kind": "archer", "at": [-18.4, 44.0]},
+				{"kind": "warrior", "at": [-17.2, 49.6]}
+			],
+			"clear": [[-14, 46, 9]]
+		},
+		{
+			"type": "carry",
+			"id": "treasure",
+			"title": "Stolen Twice",
+			"kicker": "CHAPTER SIX",
+			"goal": "Bring the treasures to the carts of their owners",
+			"area": [-2, 66, 8],
+			"entry": [-2, 66],
+			"after": "captain2",
+			"main": true,
+			"done": {"title": "Everything is back", "lore": "Except for one piece. Somebody small and green has just flown away with it."},
+			"items": [[-17, 49], [-11, 49], [-6, 63], [2, 63]],
+			"to": [[-4, 69, 0], [-2, 70, 0], [0, 69, 0], [2, 68, 0]],
+			"what": "chest",
+			"name": "A stolen chest",
+			"pace": 0.7,
+			"each": [
+				["laghu", "\"Property of Kubera.\" It is written on the bottom. Ravana never looked at the bottom."],
+				["chapala", "This one is somebody's wedding."],
+				["laghu", "This is just spoons."]
+			],
+			"clear": [[-2, 66, 8]]
+		},
+		{
+			"type": "gift",
+			"id": "kubera",
+			"title": "The Lord of Treasures",
+			"kicker": "CHAPTER SIX",
+			"goal": "Give thanks",
+			"area": [12, 83, 5],
+			"entry": [12, 80.6],
+			"after": "treasure",
+			"main": true,
+			"done": {"title": "Kubera's chariot", "lore": "It is made of flowers and gold, and it hums."},
+			"gives": "kubera",
+			"says": "My brother took it from me, and you give it back without counting it. Then borrow it, for one evening. She is called Pushpaka. She goes where you think.",
+			"clear": [[12, 80, 9]]
+		}
+	],
+	"lamps": [
+		{"id": "road", "name": "The Hill Road", "at": [6, 1], "wake": [4.0, 1.2]},
+		{"id": "cache", "name": "The Thieves' Camp", "at": [-9, 42], "wake": [-11.0, 42.2]}
+	],
+	"buildings": [["gopuram_old", -9, 39, 1.2, 0.8], ["pillar", -22, 49, 0.4, 0.9], ["hut", 9, 69, -1.5, 0.95]],
+	"hills": [
+		[-24.9, 33.0, 6.6, 4.3],
+		[24.1, -4.2, 7.2, 4.6],
+		[-20.3, 5.7, 6.1, 5.0],
+		[-20.1, 6.4, 3.2, 3.7],
+		[-18.2, 85.1, 8.8, 5.5],
+		[26.3, 32.9, 7.6, 5.1],
+		[-15.3, -11.4, 8.0, 5.5],
+		[-16.6, -12.5, 4.2, 4.2],
+		[30.7, 93.9, 9.0, 6.3],
+		[-1.1, 93.2, 7.0, 4.2],
+		[-2.2, 93.9, 3.7, 3.1],
+		[21.1, 60.4, 8.7, 5.5],
+		[22.2, 60.2, 4.5, 4.2]
+	],
+	"animals": [
+		{"kind": "blackbuck", "at": [-6.0, 10.4]},
+		{"kind": "blackbuck", "at": [-8.9, 5.1]},
+		{"kind": "macaque", "at": [6.6, -10.9]},
+		{"kind": "peacock", "at": [6.7, 52.4]},
+		{"kind": "chital", "at": [4.0, 50.2]},
+		{"kind": "blackbuck", "at": [-2.4, 24.1]},
+		{"kind": "blackbuck", "at": [7.8, 93.3]},
+		{"kind": "macaque", "at": [0.1, 9.3]},
+		{"kind": "kite", "at": [14, 14], "up": -1},
+		{"kind": "myna", "at": [-14, 46], "up": -1},
+		{"kind": "kite", "at": [12, 80], "up": -1}
+	],
+	"allies": [{"who": "laghu", "when": ["said:again"]}, {"who": "chapala", "when": ["said:again"]}],
+	"camps": [],
+	"places": [
+		{
+			"id": "start",
+			"name": "From the beginning",
+			"what": "Three friends, a few thieves and a pile of stolen treasure. It is almost like the beginning."
+		}
+	],
+	"ending": {
+		"title": "ONE PIECE MISSING",
+		"text": "\"That was Shuka,\" says Laghu. \"Wasn't it? He looked back.\"",
+		"page": "One Piece Missing",
+		"kicker": "The Last Raiders",
+		"says": "\"That was Shuka,\" says Laghu. \"Wasn't it? He looked back.\""
+	},
+	"land": {"middle": [0.0, 40.0], "half": [40.0, 64.0]},
+	"country": {
+		"hills": 1,
+		"places": [
+			{
+				"name": "Lanka",
+				"kind": "city",
+				"at": [250, 230],
+				"r": 110,
+				"h": 70,
+				"note": "Ravana's city on the three-peaked hill",
+				"builds": [
+					["gopuram", -22, -34, -0.8, 2.0],
+					["gopuram", 16, -52, -0.7, 1.6],
+					["gopuram_old", -50, -10, -0.9, 1.7],
+					["hall", -40, -40, -0.8, 1.7]
+				],
+				"map": [-0.4, -0.5]
+			}
+		]
+	},
+	"story": "c6_94_raiders"
+}
