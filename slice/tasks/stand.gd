@@ -61,7 +61,9 @@ func tick(dt: float) -> bool:
 			lv.audio.tone("hurt", -12.0, 0.7)
 	else:
 		_root = minf(1.0, _root + dt / 1.1)
-	h.play_clip("Crouch_Idle" if braced else "idle", 0.12)
+	h.play_clip("Idle", 0.12)
+	_firm = move_toward(_firm, 1.0 if braced else 0.0, dt * 7.0)
+	SliceLimbs.on(h.skel).brace(_firm)
 	lv.tip = "Hold [s_interact] just before the blow" if _wins < 2 else ""
 	lv.hud.hold(_root if braced else 0.0)
 	if _man == null:
@@ -80,6 +82,9 @@ func tick(dt: float) -> bool:
 	if _t <= 0.0:
 		_lands(braced)
 	return true
+
+
+var _firm := 0.0
 
 
 func begin() -> void:
@@ -160,6 +165,7 @@ func _lands(braced: bool) -> void:
 func _stop() -> void:
 	if _on:
 		lv.hero.mounted = false
+		SliceLimbs.on(lv.hero.skel).rest()
 		lv.hero.mover.place(lv.hero.position)
 		lv.hud.hold(0.0)
 	_on = false

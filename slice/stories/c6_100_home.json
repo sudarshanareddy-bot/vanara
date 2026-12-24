@@ -1,23 +1,5 @@
 {
 	"about": "Homecoming",
-	"films": {
-		"ending": [
-			{
-				"picture": "kishkindha",
-				"from": [0.5, 0.45, 0.45],
-				"to": [0.5, 0.45, 0.95],
-				"tag": "Side story, the end",
-				"says": "He stood at the river, where he had once lit his father's pyre. The children of Kishkindha were round him, and one after another the lamps were being lit in the city. \"Tell us about King Vali,\" said the smallest."
-			},
-			{
-				"picture": "angada",
-				"from": [0.5, 0.4, 0.45],
-				"to": [0.5, 0.5, 0.9],
-				"tag": "Valmiki, Kishkindha Kanda 22",
-				"says": "\"Know the time and the place,\" said Angada. \"Bear what is dear and what is bitter with the same heart. Love no one too much, and no one too little. My father told me that. Now I will tell you who he was.\""
-			}
-		]
-	},
 	"cast": {
 		"mainda": [{"when": [], "at": [4, 5], "yaw": 219}],
 		"dvivida": [{"when": [], "at": [5.4, 4], "yaw": 233}],

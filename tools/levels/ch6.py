@@ -1,5 +1,5 @@
 """Chapter 6, Home: what kind of man he is when nobody needs him to fight."""
-from kit import level, Level, KISHKINDHA, RISHYAMUKHA
+from kit import level, shot, Level, KISHKINDHA, RISHYAMUKHA
 
 
 @level
@@ -76,7 +76,7 @@ def coronation():
            ("search", [0.5, 0.5, 0.6], [0.5, 0.4, 0.95], "Valmiki, Yuddha Kanda 121 to 123", "They flew home in Kubera's chariot, and Rama showed Sita the bridge, and the hill where he had waited for the rains to end. At Kishkindha she asked that Tara and all the vanara queens should come with them. Tara held her son's face between her hands, and did not speak."),
            ("council", [0.5, 0.5, 0.5], [0.5, 0.45, 0.9], "Valmiki, Yuddha Kanda 125 to 127", "For fourteen years Bharata had refused the throne, and set Rama's sandals upon it, and slept upon the ground. Now he ran to meet his brother. Angada saw them embrace. He looked at Sugriva, and Sugriva was weeping. He, too, had had a brother."))
     L.d["country"] = {"hills": 0.4, "places": [dict(KISHKINDHA, name="Ayodhya", note="Ayodhya, the city that no enemy has ever conquered")]}
-    L.d["halls"] = [{"at": L.at(4), "deep": 12, "wide": 9, "cloth": "c4700c", "stone": "a89878"}]
+    L.d["halls"] = [{"at": L.at(4), "deep": 12, "wide": 9, "cloth": "c4700c", "stone": "a89878", "face": False}]
     L.d["trail"].append([0, 58, 0, 80, 9])
     L.keep.append([0, 68, 16])
     L.build("hall", 4, 0, 31, 3.14, 1.0)
@@ -104,20 +104,35 @@ def coronation():
            done=("Not one drop is lost", "The people bow as the water passes, and then as the son of Vali passes."))
     L.step("marks", "lamps", "Lamps for the Road", 2, "Light the lamps along the street", what="diya", hold=0.6, verb="Light it", marks=[L.at(2, -5, 2), L.at(2, 5, 2), L.at(2, 0, 6), L.at(3, 4, -2), L.at(3, -3, 3)], sky={"time": "night", "weather": "clear"}, done=("The street is shining", "A lamp burns in every window of Ayodhya. For fourteen years there was none."))
     L.step("alike", "laghu_find", "In the Kitchens", 3, "Find Laghu among the servants", look="runner", verb="Lay a hand on his shoulder", right="My prince! They asked me to tell them how we found her. I told them all of it, from the beginning.", wrong="My lord? I am only the cook.", rounds=[{"at": [L.at(3, -3, 2), L.at(3, 0, 4), L.at(3, 3, 2), L.at(3, 4, -1)], "sign": "eyes", "foes": []}], done=("Found", "They have written his name in the book of the house, beside the names of the great."))
-    L.stand("rama", 4, 0, 4.6, size=1.0)
-    L.stand("sita", 4, 1.7, 4.9)
-    L.stand("lakshmana", 4, -1.9, 4.9)
-    L.stand("tara", 4, 5, 3)
-    L.talk("armlets", "rama", 4, [
-        ("rama", "To Hanuman, Sita has given her pearls. To Sugriva I give this garland of gold, bright as the sun. Where is Angada, son of Vali?"),
-        ("angada", "I am here, my lord."),
-        ("rama", "Come to me. Hold out your arms."),
-        ("rama", "These were made for the kings of my house. In our tongue they are called angada. I give you your own name, son of Vali. You have carried it with more honour than any king."),
-        ("angada", "..."),
-        ("rama", "(He fastens them upon Angada's arms with his own hands, before all the kings of the earth.)"),
-        ("angada", "(Neither of them speaks of Vali. Both of them are thinking of him.)"),
-        ("sita", "You sat down on the shore to die sooner than fail me. I did not know your name then. I shall never forget it."),
-    ], place=False, title="The Gift of Rama", calls="Let Angada, son of Vali, come forward.")
+    L.stand("sugriva", 4, -4.6, 1.5)
+    L.stand("tara", 4, 4.6, 1.5)
+    L.talk("armlets", "sugriva", 4, [
+        ("sugriva", "Stand by me, Angada. They are pouring the waters over him."),
+        ("angada", "Fourteen years, uncle. And he has not once spoken of the throne."),
+        ("sugriva", "A man who does not hunger for it may be trusted with it. I learned that late. Listen. He is calling a name."),
+    ], place=False, title="The King Is Crowned", calls="Angada. Come and stand among the kings.")
+    # Yuddha Kanda 128: the gifts of the king on the day he is crowned
+    L.scene("gift", "The Gift of Rama", 4, {
+        "rama": {"at": [0, 1.17, 9.45], "face": [0, 0], "crown": True, "clip": "Sitting_Idle"},
+        "sita": {"at": [-3.0, 0.32, 8.6], "face": [0, 0]}, "lakshmana": {"at": [3.0, 0.32, 8.6], "face": [0, 0], "bow": True},
+        "sugriva": {"at": [-4.4, 3.6], "face": [0, 3.6]}, "tara": {"at": [4.4, 3.2], "face": [0, 3.2]},
+        "hanuman": {"at": [-4.6, 5.4], "face": [0, 5]}, "jambavan": {"at": [4.8, 5.2], "face": [0, 5]},
+        "p1": {"look": "prince", "tint": "f0d8c0", "at": [-4.6, 0.8], "face": [0, 3]}, "p2": {"look": "lady", "tint": "f0d8c0", "at": [4.7, 1.0], "face": [0, 3]},
+        "p3": {"look": "chapala", "at": [-3.2, -2.4], "face": [0, 4]}, "p4": {"look": "runner", "at": [3.0, -2.6], "face": [0, 4]},
+        "angada": {"at": [-1.2, -3.2], "face": [0, 8]},
+        "gift": {"look": "armlet", "at": [0, -30, 0], "hidden": True},
+    }, [
+        shot(6.5, [0.0, 1.6, -6.0], [0, 2.4, 9], to=[0.0, 1.9, -1.0], till=[0, 2.2, 9], fov=42, do={"angada": {"show": True}}, fx=[[0.1, "petals"], [0.3, "sound:conch", -3.0, 1.0], [2.4, "sound:bell", -6.0, 0.8]], says=("", "They poured over him the water of four seas and of five hundred rivers, and the son of Dasharatha was king.")),
+        shot(6.5, ["rama", 0.9, 1.0, 2.6], ["rama", 0, 1.0, 0], to=["rama", 0.6, 1.0, 2.1], fov=36, speaker="rama", do={"rama": {"clip": "Sitting_Talking", "eyes": "angada"}}, says=("Rama", "I have given to Sugriva a garland of gold, bright as the sun. Where is Angada, son of Vali?")),
+        shot(4.5, ["angada", 1.0, 1.4, 2.6], ["angada", 0, 1.3, 0], to=["angada", 0.8, 1.4, 2.2], fov=40, do={"rama": {"clip": "Sitting_Idle"}, "angada": {"go": [0, 0, 4.4], "clip": "Walk", "over": 4.5, "ease": False, "face": [0, 9], "eyes": "rama"}}, says=("Angada", "I am here, my lord.")),
+        shot(5.5, [3.4, 1.5, 3.4], [0, 1.2, 5.6], to=[2.8, 1.4, 3.8], fov=44, do={"rama": {"go": [0, 0, 5.75], "over": 0.01, "clip": "Idle", "face": "angada", "eyes": "angada"}, "angada": {"clip": "Idle", "kneel": 1, "face": "rama"}}, says=("", "The king came down from his throne, before all the kings of the earth, and stood before him.")),
+        shot(9.0, [3.1, 1.25, 4.7], [0.1, 1.15, 5.05], to=[2.5, 1.2, 4.75], fov=36, speaker="rama", do={"rama": {"clip": "Idle_Talking", "bend": 0.35, "hands": {"R": ["angada", 0.3, 1.0, 0.16], "L": ["angada", 0.42, 0.95, 0.06]}}, "gift": {"show": True, "on": ["angada", "L", 0.8], "size": 1.2}, "angada": {"clip": "Idle", "kneel": 1, "eyes": "rama"}}, fx=[[4.0, "sound:bell", -4.0, 1.2]],
+             says=("Rama", "These were made for the kings of my house. In our tongue such an armlet is called angada. I give you your own name, son of Vali. You have carried it with more honour than any king.")),
+        shot(6.0, ["angada", 0.75, 1.15, 1.5], ["angada", 0, 1.05, 0], to=["angada", 0.55, 1.1, 1.25], fov=34, do={"rama": {"clip": "Idle", "bend": 0.0, "hands": {}, "go": [0, 0, 6.2], "over": 1.5}, "angada": {"clip": "Idle", "kneel": 1, "eyes": "rama"}}, says=("", "Neither of them spoke of Vali. Both of them were thinking of him.")),
+        shot(8.0, ["sita", 0.8, 1.5, 1.9], ["sita", 0, 1.45, 0], to=["sita", 0.6, 1.5, 1.6], fov=36, speaker="sita", do={"sita": {"clip": "Idle_Talking", "eyes": "angada"}}, says=("Sita", "You sat down upon the shore to die, sooner than fail me. I did not know your name then. I shall never forget it.")),
+        shot(4.5, ["tara", -1.0, 1.5, 1.7], ["tara", 0, 1.4, 0], to=["tara", -0.8, 1.5, 1.4], fov=36, do={"sita": {"clip": "Idle"}, "tara": {"eyes": "angada"}, "angada": {"kneel": 0, "clip": "Idle", "face": [0, -4]}}),
+        shot(6.5, [0.6, 1.0, 1.2], ["angada", 0, 1.5, 0], to=[0.9, 2.6, -4.4], till=[0, 1.7, 6], fov=44, do={"angada": {"kneel": 0, "clip": "Idle", "face": [0, -4]}, "rama": {"clip": "Idle", "face": [0, -4]}, "sugriva": {"eyes": "angada"}}, fx=[[0.4, "sound:conch", -3.0, 1.1]], says=("The people of Ayodhya", "Glory to Rama! Glory to the son of Vali!")),
+    ], goal="Go to the king")
     L.card("armlets", "Angada's Angadas", "Valmiki", "Yuddha Kanda 128", "Rama is crowned with water brought from the four seas and five hundred rivers. Then he gives gifts. Sugriva receives a golden garland, shining like the rays of the sun, and Angada a pair of armlets, set with cat's-eyes and jewels like moonbeams.\n\nThe Sanskrit word for an armlet worn on the upper arm is angada. Sita gives her own pearls to Hanuman.", "council", [0.5, 0.5, 0.55])
     L.ending("His Own Name", "Tara turns the golden armlet to the light, and reads her son's name in it. \"Your father sees this,\" she says.")
     L.temples((1, "mandapa"), (2, "tank"), (2, "lamp_tower"), (3, "tower_b"), (4, "lion_seated", 1.3), (4, "pillar_yali"), (0, "tower_a"))
@@ -183,9 +198,31 @@ def homecoming():
     ], place=False, title="Two Brothers, One Son", calls="Angada. Will you sit with me?")
     L.card("kingangada", "What Came After", "Valmiki", "Uttara Kanda 108", "Years later, when Rama's time on earth came to its end, Sugriva wished to go with him. Before he left he made Angada king of Kishkindha.\n\nThat is the last that Valmiki tells of him: the boy whose father was shot from behind a tree, who sat down on a beach to die, whose foot nobody could move. He became king, and he was given the kingdom by the uncle he had once feared the most.", "kishkindha", [0.5, 0.45, 0.8])
     L.step("marks", "last_run", "The Race to the River", 5, "Run!", what="garland", secs=45, begin="Run the race that you ran with your father", rival={"name": "The little ones", "look": "runner", "tint": "e0b070"}, marks=[L.at(5, 3, 5), L.at(5, -4, 8), L.at(6, 5, -6), L.at(6, 0, 0), L.at(6, -4, 4), L.at(6, 0, 7)], late="They were faster. Run again", done=("You are the first at the river", "He is laughing, and he is weeping, and the children are all round him."))
+    L.d["ponds"] = [L.at(6, 0, 11) + [8, 0.9]]
     L.ending("Home", "The road is open to you. Every place can be visited again.", kicker="Son of Vali")
-    L.film("ending",
-           ("kishkindha", [0.5, 0.45, 0.45], [0.5, 0.45, 0.95], "Side story, the end", "He stood at the river, where he had once lit his father's pyre. The children of Kishkindha were round him, and one after another the lamps were being lit in the city. \"Tell us about King Vali,\" said the smallest."),
-           ("angada", [0.5, 0.4, 0.45], [0.5, 0.5, 0.9], "Valmiki, Kishkindha Kanda 22", "\"Know the time and the place,\" said Angada. \"Bear what is dear and what is bitter with the same heart. Love no one too much, and no one too little. My father told me that. Now I will tell you who he was.\""))
+    lamps = {"d%d" % k: {"look": "lamp", "at": [x, -30, z], "hidden": True, "size": 2.0} for k, (x, z) in enumerate([(-1.0, 8.6), (1.4, 9.4), (-2.6, 10.6), (3.2, 11.0), (0.4, 11.6), (-4.0, 12.6), (2.0, 13.2), (-1.6, 14.0), (-3.4, 9.4), (4.4, 13.0), (-0.4, 10.2), (1.0, 12.6), (-5.2, 11.2), (2.6, 9.8), (-2.8, 12.8)])}
+    afloat = {k: {"show": True, "go": [v["at"][0], -0.05, v["at"][2]], "over": 0.01} for k, v in lamps.items()}
+    L.epilogue(6, {
+        "angada": {"at": [0, 3.0], "face": [0, 12]},
+        "lamp": {"look": "lamp", "at": [0, -30, 0], "hidden": True},
+        "small": {"look": "runner", "tint": "e8c890", "size": 0.62, "at": [1.05, 3.3], "face": "angada"},
+        "small2": {"look": "chapala", "size": 0.66, "at": [-1.1, 2.9], "face": "angada"},
+        "small3": {"look": "runner", "tint": "b8a0c8", "size": 0.58, "at": [0.3, 1.9], "face": "angada"},
+        "tara": {"at": [-3.0, 1.6], "face": [0, 10]}, "sugriva": {"at": [2.4, -0.4], "face": [0, 10]},
+        "hanuman": {"at": [4.2, -0.6], "face": [0, 10]}, "jambavan": {"at": [-4.6, 0.4], "face": [0, 10]},
+        "chapala": {"at": [-1.9, -0.4], "face": [0, 10]}, "laghu": {"at": [1.2, -1.0], "face": [0, 10]},
+        "nala": {"at": [0.0, -1.2], "face": [0, 10]},
+        **lamps,
+    }, [
+        shot(6.0, [-6.5, 3.4, 13.5], [0, 1.0, 3], to=[-4.6, 1.9, 11.5], fov=44, sky=["dusk", "clear"], do={"angada": {"eyes": [0, 0, 9]}}, fx=[[0.2, "sound:koel", -8.0, 1.0]], says=("", "He stood at the river, where he had once lit his father's pyre.")),
+        shot(4.5, ["small", 0.7, 1.4, 1.7], ["small", 0, 1.25, 0], to=["small", 0.55, 1.4, 1.5], fov=38, speaker="small", do={"small": {"clip": "Idle_Talking", "eyes": "angada"}}, says=("The smallest of them", "Prince Angada, was King Vali truly your father?")),
+        shot(5.0, [1.9, 1.2, 6.8], [0, 1.15, 3.6], to=[1.5, 0.9, 6.2], till=[0, 0.8, 3.6], fov=40, do={"small": {"clip": "Idle"}, "angada": {"go": [0, 0, 3.4], "over": 0.8, "hands": {"R": ["angada", -0.08, 0.9, 0.44], "L": ["angada", 0.08, 0.9, 0.44]}, "slowly": 1, "clip": "Idle", "kneel": 1}, "lamp": {"show": True, "go": ["angada", 0.0, 0.92, 0.5], "over": 0.01}}, says=("Angada", "He was. Come close, all of you.")),
+        shot(7.0, [1.6, 0.7, 7.4], [0, 0.3, 5.4], to=[1.6, 0.9, 9.0], till=[0, 0.25, 6.2], fov=42, do={"lamp": {"go": [0, -0.1, 7.6], "over": 6.0, "wait": 0.6}, "angada": {"clip": "Idle", "kneel": 1, "hands": {}, "eyes": "lamp"}}, fx=[[0.6, "sound:bell", -8.0, 0.7]], says=("", "And he set a lamp upon the water, for Vali, son of Indra, king of Kishkindha.")),
+        shot(9.0, ["angada", 0.9, 1.05, 1.9], ["angada", 0, 1.0, 0], to=["angada", 0.7, 1.05, 1.6], fov=36, speaker="angada", do={"angada": {"clip": "Idle", "kneel": 1, "eyes": "small"}}, says=("Angada", "He said to me: know the time and the place. Bear what is dear and what is bitter with the same heart. Love no one too much, and no one too little.")),
+        shot(5.5, ["tara", 0.9, 1.5, 1.9], ["tara", 0, 1.4, 0], to=["tara", 0.7, 1.5, 1.6], fov=38, do={"tara": {"eyes": "angada"}, "sugriva": {"eyes": "angada"}}, says=("Angada", "I was a boy, and I thought them the words of a dying man. They were a kingdom.")),
+        shot(6.0, [-4.8, 1.0, 10.8], [0.5, 0.6, 6], to=[-3.6, 1.4, 12.4], fov=46, sky=["night", "clear", 4.0], do={**afloat, "angada": {"clip": "Idle", "kneel": 1, "eyes": "lamp"}}, fx=[[0.4, "sound:bell", -8.0, 0.9], [2.0, "sound:bell", -9.0, 1.05]], says=("", "One after another they set their lamps beside his: for Jatayu, for the dead of Lanka, for all who had not come home.")),
+        shot(5.0, ["angada", -1.1, 1.05, 1.5], ["angada", 0, 1.0, 0], to=["angada", -0.9, 1.05, 1.3], fov=36, speaker="angada", do={"angada": {"eyes": "small"}}, says=("Angada", "Now sit by me. I will tell you who he was.")),
+        shot(9.0, [1.5, 1.6, 13.5], [0, 0.8, 4], to=[1.0, 6.5, 17.5], till=[0, 1.5, 0], fov=48, do={"angada": {"clip": "Idle", "kneel": 1}}, fx=[[0.3, "sound:conch", -6.0, 0.8]]),
+    ])
     L.temples((0, "stone_chariot"), (1, "tank"), (2, "royal_platform", 0.8), (3, "mandapa"), (4, "lamp_tower"), (5, "well"), (6, "tower_b"))
     return L

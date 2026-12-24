@@ -10,7 +10,7 @@
 	"vali": {"name": "King Vali", "look": "king", "tint": "fff0cc"},
 	"sugriva": {"name": "Sugriva", "look": "king", "tint": "f2d2a4"},
 	"tara": {"name": "Queen Tara", "look": "queen"},
-	"rama": {"name": "Rama", "look": "prince", "tint": "7f93a8"},
+	"rama": {"name": "Rama", "look": "prince", "tint": "9db2c8"},
 	"lakshmana": {"name": "Lakshmana", "look": "prince"},
 	"sita": {"name": "Sita", "look": "lady"},
 	"shuka": {"name": "Shuka", "look": "runner", "tint": "9ab87a"},

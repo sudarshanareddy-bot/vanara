@@ -36,6 +36,25 @@ func aim(limb: String, at: Vector3, firm := 1.0, pole := Vector3.ZERO) -> void:
 	g.new = 3
 
 
+## Feet wide apart, knees bent, his weight leaned against whoever comes: a man
+## whom nobody moves. k: 0 he only stands, 1 he bears the blow.
+func brace(k: float) -> void:
+	var sk := get_skeleton()
+	var body := sk.get_parent() as Node3D
+	var up := sk.global_transform.basis.y.length()
+	var hip := sk.get_bone_global_rest(sk.find_bone("DEF-hips")).origin.y * up
+	var ankle := sk.get_bone_global_rest(sk.find_bone("DEF-foot.L")).origin.y * up
+	sink = hip * lerpf(0.1, 0.24, k)
+	bend = lerpf(0.05, 0.3, k)
+	twist = lerpf(0.15, 0.4, k)
+	var b := body.global_transform.basis.orthonormalized()
+	var o := body.global_position
+	aim("foot.L", o + b * Vector3(0.17, 0, 0.24 + 0.14 * k) * hip + Vector3(0, ankle, 0), 1.0, b * Vector3(0.35, 0.3, 1.0))
+	aim("foot.R", o + b * Vector3(-0.2, 0, -0.3 - 0.16 * k) * hip + Vector3(0, ankle, 0), 1.0, b * Vector3(-0.6, 0.2, 1.0))
+	aim("hand.L", o + b * Vector3(0.14, 1.12 - 0.1 * k, 0.42 + 0.08 * k) * hip, 0.4 + 0.6 * k, b * Vector3(1.0, -0.4, 0))
+	aim("hand.R", o + b * Vector3(-0.16, 1.05 - 0.1 * k, 0.36 + 0.1 * k) * hip, 0.4 + 0.6 * k, b * Vector3(-1.0, -0.4, 0))
+
+
 func rest() -> void:
 	bend = 0.0
 	twist = 0.0

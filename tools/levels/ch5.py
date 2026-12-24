@@ -1,5 +1,5 @@
 """Chapter 5, The War of Lanka: the last offer of peace, and the war that follows its refusal."""
-from kit import level, Level, LANKA, CITY
+from kit import level, shot, Level, LANKA, CITY
 
 ARMY = "runner:c0a070 jambavan:c8a080 chapala:e8703c runner:f0d890 runner:b8a0c8 runner"
 FIELD = dict(realm="field")
@@ -425,5 +425,38 @@ def final():
     L.film("ending",
            ("ravana", [0.5, 0.45, 0.45], [0.5, 0.45, 0.95], "Valmiki, Yuddha Kanda 108", "Rama set to his bow the arrow of Brahma, with the wind in its feathers, and the sun and the fire in its point. It pierced the heart of Ravana, and carried away his life, and entered the earth. Then, its work done, it came back to the quiver."),
            ("council", [0.5, 0.5, 0.5], [0.5, 0.45, 0.9], "Valmiki, Yuddha Kanda 109", "The gods rained flowers, and the whole host wept for joy. Vibhishana wept for his brother. \"Death ends all enmity,\" said Rama. \"Give him the fire of a king.\" And Angada, son of Vali, bowed his head."))
+    L.d["duel"] = L.at(3)
+    # Yuddha Kanda 108: Matali reminds him, the arrow of Brahma, the fall, the silence
+    L.epilogue(3, {
+        "angada": {"at": [-0.6, -5.2], "face": [0, 0], "clip": "Idle"},
+        "gold": {"look": "chariot:indra", "at": [-9.5, 0], "face": [0, 0]},
+        "black": {"look": "chariot:ravana", "at": [9.5, 0], "face": [0, 0]},
+        "rama": {"rides": "gold", "at": [0.25, -0.35], "bow": True, "clip": "Sword_Idle"},
+        "matali": {"look": "prince", "tint": "ffe2b0", "rides": "gold", "at": [-0.42, 0.42], "crown": True},
+        "ravana": {"rides": "black", "at": [0, -0.2], "bow": True, "clip": "Sword_Idle"},
+        "arrow": {"look": "arrow", "at": [0, -30, 0], "hidden": True},
+    }, [
+        shot(4.0, ["angada", 1.5, 0.9, 2.3], ["angada", 0, 0.95, 0], to=["angada", 1.0, 1.0, 1.7], fov=34, sky=["dusk", "clouds"], do={"angada": {"eyes": [0, 3, 6], "clip": "Idle", "kneel": 1}}, fx=[[0.1, "sound:wind"], [1.8, "clash", [-7, 3.2, 0], 1.0, [7, 3.4, 0]]]),
+        shot(6.0, [-3.0, 1.3, -13.5], [0, 2.5, 0], to=[1.5, 1.0, -11.5], fov=52, do={"rama": {"pose": ["Bow_Draw", 0.35, 1.05]}, "ravana": {"pose": ["Bow_Draw", 0.35, 1.05]}, "angada": {"clip": "Idle", "kneel": 1}},
+             fx=[[0.4, "clash", [-8, 2.9, 0], 1.4, [8, 3.3, 0]], [1.3, "clash", [-8, 2.9, 0], 1.4, [8, 3.3, 0]], [1.8, "clash", [-8, 2.9, 0], 1.6, [8, 3.3, 0]], [2.9, "clash", [-8, 2.9, 0], 1.4, [8, 3.3, 0]], [3.3, "clash", [-8, 2.9, 0], 2.0, [8, 3.3, 0]], [4.6, "clash", [-8, 2.9, 0], 2.4, [8, 3.3, 0]]],
+             says=("", "For seven days and nights they had fought without rest, and neither had prevailed.")),
+        shot(8.0, ["ravana", 1.0, 1.0, 3.0], ["ravana", 0, 1.62, 0], to=["ravana", 0.5, 1.15, 2.3], fov=36, speaker="ravana", do={"ravana": {"pose": [], "clip": "Idle_Talking", "eyes": "rama"}}, fx=[[0.2, "sound:growl0", -4.0, 0.6]],
+             says=("Ravana", "You have cut off my head a hundred times, son of Dasharatha, and a hundred times it has grown again. What will you do when your arrows are spent?")),
+        shot(8.0, ["matali", -1.3, 1.55, 1.6], ["matali", 0.1, 1.5, 0], to=["matali", -1.0, 1.55, 1.3], fov=40, speaker="matali", do={"matali": {"clip": "Idle_Talking", "eyes": "rama"}, "rama": {"pose": [], "clip": "Idle", "eyes": "matali"}},
+             says=("Matali, driver of Indra", "Why do you fight him as though you did not know, my lord? Loose the arrow of Brahma. The hour that the gods appointed for his death has come.")),
+        shot(8.0, ["rama", 1.5, 1.3, 1.9], ["rama", 0.1, 1.45, 0.2], to=["rama", 1.0, 1.4, 1.5], fov=38, do={"rama": {"pose": ["Bow_Draw", 0.3, 0.98], "eyes": "ravana"}, "arrow": {"show": True, "draw": "rama", "glow": [0.05, 0.7]}, "matali": {"clip": "Idle"}},
+             fx=[[0.3, "sound:conch", -8.0, 0.8], [5.0, "sound:ward", -4.0, 0.7]], says=("", "The wind is in its feathers. Fire and the sun are in its point. Its weight is the weight of Mount Meru.")),
+        shot(2.6, ["ravana", 0.7, 1.5, 1.9], ["ravana", 0, 1.7, 0], to=["ravana", 0.45, 1.6, 1.5], fov=34, do={"ravana": {"pose": [], "clip": "Idle", "eyes": "rama"}, "arrow": {"glow": [0.7, 0.8]}}, fx=[[0.2, "sound:heartbeat"], [1.4, "sound:heartbeat"]]),
+        shot(1.0, ["rama", 1.9, 1.35, 0.7], ["rama", 0, 1.45, 0.1], fov=36, do={"rama": {"pose": ["Bow_Draw", 1.05, 1.12]}, "arrow": {"glow": [0.8, 1.0]}}, fx=[[0.75, "sound:swing0", 0.0, 0.6]]),
+        shot(1.5, ["arrow", 0.55, 0.3, -1.7], ["arrow", 0, 0.05, 1.5], fov=52, ease=False, do={"rama": {"pose": ["Bow_Draw", 1.12, 1.5]}, "arrow": {"draw": -1, "go": ["ravana", 0, 1.42, 0.35], "over": 1.5, "ease": False, "glow": [1.0, 1.3]}}, fx=[[0.02, "sound:bolt", -2.0, 0.6]]),
+        shot(3.2, ["ravana", 1.9, 0.9, 2.6], ["ravana", 0, 1.4, 0], to=["ravana", 2.3, 0.7, 3.0], fov=40, do={"arrow": {"show": False}, "ravana": {"act": "Hit_Chest", "speed": 0.35, "clip": "Dizzy"}}, fx=[[0.02, "flash", [0, 0, 0], 1.0], [0.03, "quake", [11, 0, 0], 1.0], [0.05, "sparks", ["ravana", 0, 1.4, 0.3], 2.0], [0.05, "sound:roar", 0.0, 0.5]]),
+        shot(4.6, [2.6, 0.7, -7.0], ["ravana", 0, 0.9, 0], to=[3.2, 0.6, -6.2], fov=46, do={"ravana": {"act": "Death01", "speed": 0.6, "clip": "none", "go": [7.6, 0, -2.6], "wait": 0.5, "over": 1.3, "falls": 1, "face": [6, -8]}}, fx=[[1.75, "quake", [7.6, 0, -2.6], 0.8], [1.8, "dust", [7.6, 0.2, -2.6], 1.0], [1.8, "embers", [7.6, 0.3, -2.6], 1.6]]),
+        shot(6.5, [9.0, 1.0, -6.6], [5, 1.4, 0], to=[5.5, 3.6, -12.5], till=[0, 1.5, 0], fov=48, sky=["morning", "clear", 4.0], do={"rama": {"pose": [], "clip": "Idle", "eyes": [7.6, 0, -2.6]}, "angada": {"kneel": 0, "clip": "Idle", "go": [-0.6, 0, -5.2], "eyes": [7.6, 0, -2.6]}},
+             fx=[[0.5, "sound:wind"], [3.2, "petals"], [3.4, "sound:conch", -4.0, 1.0]], says=("", "The bow slipped from his hand, and the king of the rakshasas fell from his chariot to the earth. The wind blew sweet, and the sun gave light again.")),
+        shot(6.5, ["angada", -1.7, 1.5, 2.2], ["angada", 0.5, 1.35, 0], to=["angada", -1.4, 1.5, 1.9], fov=40, speaker="rama", do={"rama": {"show": True, "go": ["angada", 1.0, 0, 0.15], "over": 0.01, "face": "angada", "eyes": "angada", "clip": "Idle_Talking"}, "angada": {"face": [2, 2], "eyes": "rama"}},
+             says=("Rama", "I heard you behind me, through all ten of its faces. I did not look back, son of Vali.")),
+        shot(5.0, ["angada", 1.9, 1.5, 1.7], ["angada", 0.1, 1.5, 0], to=["angada", 1.6, 1.5, 1.5], fov=36, do={"rama": {"clip": "Idle"}, "angada": {"clip": "Idle_Talking", "bend": 0.12}}, says=("Angada", "There was no need, my lord.")),
+        shot(6.0, [-2.0, 2.2, -9.5], [1.5, 1.4, -2], to=[-4.0, 7.5, -17], till=[1, 1.0, 0], fov=46, do={"angada": {"clip": "Idle", "bend": 0.0, "eyes": [7.6, 0, -2.6]}, "rama": {"eyes": [7.6, 0, -2.6]}}),
+    ])
     L.temples((1, "hero_stone", 1.2), (2, "lanka_temple", 0.8), (3, "lanka_tower"), (0, "terrace_ruin"))
     return L

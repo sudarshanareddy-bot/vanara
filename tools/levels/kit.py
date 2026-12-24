@@ -41,6 +41,20 @@ def reach(kind, size=1.0):
     return known.get(kind, max(2.4, r)) * size
 
 
+def players(cast):
+    """Who plays in a scene: names of the story get the look they always have."""
+    out = {}
+    for who, c in cast.items():
+        p = PEOPLE.get(who, {})
+        out[who] = {**({"look": p["look"]} if p.get("look") else {}), **({"tint": p["tint"]} if p.get("tint") else {}), **c}
+    return out
+
+
+def shot(secs, frm, at, to=None, till=None, says=None, **k):
+    """One picture of a scene. frm, to: the camera; at, till: what it looks at."""
+    return {"secs": secs, "from": frm, "at": at, **({"to": to} if to else {}), **({"till": till} if till else {}), **({"says": list(says)} if says else {}), **k}
+
+
 def dist_seg(p, a, b):
     ab = (b[0] - a[0], b[1] - a[1])
     n = ab[0] ** 2 + ab[1] ** 2
@@ -321,6 +335,14 @@ class Level:
             l, _, tint = l.partition(":")
             c = s.at(i)
             s.d["folk"].append({"at": p, "yaw": round(math.degrees(math.atan2(c[0] - p[0], c[1] - p[1]))) % 360, "look": l, **({"tint": tint} if tint else {}), "clip": clip, "when": when or [], **k})
+
+    def scene(s, id, title, i, cast, shots, turn=0.0, dx=0, dz=0, goal="", **k):
+        """A great moment played by the people themselves (slice/theatre/scene.gd)."""
+        return s.step("scene", id, title, i, goal or title, cast=players(cast), shots=shots, turn=turn, at=s.at(i, dx, dz), **k)
+
+    def epilogue(s, i, cast, shots, turn=0.0, dx=0, dz=0):
+        """The same, as the very end of the level: after its boss, or its last step."""
+        s.d["epilogue"] = {"at": s.at(i, dx, dz), "turn": turn, "cast": players(cast), "shots": shots}
 
     def boss(s, file, i, goal, lamp="", after=True, **k):
         w = s.way[i]

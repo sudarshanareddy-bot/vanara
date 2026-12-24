@@ -61,6 +61,8 @@ func setup(look_ := "runner", tint_ := Color.WHITE) -> void:
 			m.set_surface_override_material(s, skin_mat(body, tint) if skin else SliceRakshasa.gear_mat())
 	anim = AnimationPlayer.new()
 	model.add_child(anim)
+	if body == "lady":
+		_veil(Color(0.72, 0.16, 0.08) if tint == Color.WHITE else Color.from_hsv(fposmod(tint.r * 7.0 + tint.b * 3.0, 1.0), 0.62, 0.6))
 	if SliceRakshasa.clips(skel, body):
 		anim.add_animation_library("", SliceRakshasa.clips(skel, body))
 	eyes = SliceLookMod.new()
@@ -125,7 +127,49 @@ static func skin_mat(body: String, tint_: Color) -> ShaderMaterial:
 	m.set_shader_parameter("normal_tex", load(DIR + body + "_normal.png"))
 	m.set_shader_parameter("noise_tex", SliceRakshasa.noise())
 	m.set_shader_parameter("tint", tint_)
+	if body in ["prince", "lady"]:
+		m.set_shader_parameter("bumps", 0.3)
 	return m
+
+
+## The end of her sari, drawn over her hair and falling down her back. It is
+## one cloth that follows head, shoulders and hips.
+func _veil(col: Color) -> void:
+	# height, half width, how far back, how far forward, how much of the circle it closes (radians each side of the back)
+	var cut := [[1.672, 0.01, -0.02, 0.03, 3.0], [1.665, 0.06, 0.045, 0.085, 2.6], [1.635, 0.092, 0.085, 0.11, 2.25], [1.58, 0.112, 0.11, 0.12, 2.0], [1.52, 0.118, 0.115, 0.115, 1.85], [1.45, 0.12, 0.12, 0.1, 1.8],
+		[1.395, 0.165, 0.13, 0.1, 1.75], [1.35, 0.235, 0.145, 0.1, 1.65], [1.26, 0.262, 0.165, 0.09, 1.45], [1.1, 0.25, 0.17, 0.08, 1.3], [0.9, 0.24, 0.18, 0.06, 1.2], [0.7, 0.26, 0.2, 0.05, 1.15]]
+	var bones := [skel.find_bone("DEF-head"), skel.find_bone("DEF-spine.003"), skel.find_bone("DEF-hips")]
+	const N := 32
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for r: Array in cut:
+		var y: float = r[0]
+		var head := smoothstep(1.4, 1.5, y)
+		var hips := smoothstep(1.15, 0.85, y)
+		for i in N + 1:
+			var a: float = lerpf(-r[4], r[4], float(i) / N)
+			var fold := 1.0 + 0.045 * sin(a * 9.0) * smoothstep(1.5, 1.0, y)
+			var deep: float = r[2] if cos(a) > 0.0 else r[3]
+			st.set_uv(Vector2(float(i) / N, y))
+			st.set_bones(PackedInt32Array([bones[0], bones[1], bones[2], 0]))
+			st.set_weights(PackedFloat32Array([head, (1.0 - head) * (1.0 - hips), hips, 0.0]))
+			st.add_vertex(Vector3(sin(a) * r[1] * fold, y, -cos(a) * deep * fold + 0.028 * head))
+	for j in cut.size() - 1:
+		for i in N:
+			var q := j * (N + 1) + i
+			for k in [q, q + N + 1, q + 1, q + 1, q + N + 1, q + N + 2]:
+				st.add_index(k)
+	st.generate_normals()
+	var m := MeshInstance3D.new()
+	m.name = "Veil"
+	m.mesh = st.commit()
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://slice/theatre/veil.gdshader")
+	mat.set_shader_parameter("cloth", col)
+	m.material_override = mat
+	skel.add_child(m)
+	m.skin = skel.create_skin_from_rest_transforms()
+	m.skeleton = NodePath("..")
 
 
 ## Thick fur costs much and shows only close by.

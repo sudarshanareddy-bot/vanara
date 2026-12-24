@@ -546,3 +546,55 @@ func _climb(b: SliceGiant) -> void:
 		else:
 			_stop()
 		await t._frames(6)
+
+
+## part=scene level=<id> [take=<step>] [each=3] [shot=4]: a great moment
+## (slice/theatre) alone, at once, with so many pictures of every shot.
+func scene(from: Node, level: SliceLevel) -> void:
+	t = from
+	lv = level
+	h = lv.hero
+	DirAccess.make_dir_recursive_absolute("res://shots/scene")
+	var take := ""
+	var each := 2
+	var first_ := 0
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("take="):
+			take = a.substr(5)
+		elif a.begins_with("each="):
+			each = int(a.substr(5))
+		elif a.begins_with("shot="):
+			first_ = int(a.substr(5))
+	var draw := DisplayServer.get_name() != "headless"
+	if draw:
+		_small(true)
+	var what: Dictionary = lv.plan.d.epilogue
+	if take != "":
+		what = lv._mission(take).d
+	h.mover.place(lv.ground(what.at) + Vector3(0, 0.1, -3))
+	h.position = h.mover.pos
+	await t._frames(5)
+	var s := SliceScene.new()
+	lv.add_child(s)
+	var ended := [false]
+	s.over.connect(func() -> void: ended[0] = true)
+	s.play(lv, what)
+	var due := {}
+	var tries := 0
+	while not ended[0] and tries < 60 * 240:
+		tries += 1
+		await t.get_tree().process_frame
+		if ended[0] or not is_instance_valid(s) or s._ending >= 0.0 or not draw or s._i < first_:
+			continue
+		var secs: float = what.shots[s._i].secs
+		for q in each:
+			var key := "%02d_%d" % [s._i, q]
+			if not due.has(key) and s._t >= secs * (q + 0.5) / each:
+				due[key] = true
+				_small(false)
+				for i in 2:
+					await RenderingServer.frame_post_draw
+				t.get_viewport().get_texture().get_image().save_jpg("res://shots/scene/%s_%s.jpg" % [lv.plan.id, key], 0.88)
+				_small(true)
+	t._check(ended[0], "%s: the scene comes to its end" % lv.plan.id)
+	t._check(h.input_enabled and not h.mounted and h.visible, "%s: and he is on his own feet again" % lv.plan.id)

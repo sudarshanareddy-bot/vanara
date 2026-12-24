@@ -214,6 +214,10 @@ func set_play_visible(v: bool) -> void:
 func scene(on: bool) -> void:
 	for n in [board, front, coach]:
 		n.visible = not on
+	if on:
+		if _story_tw:
+			_story_tw.kill()
+		story_box.modulate.a = 0.0
 
 
 # ------------------------------------------------------------------ what the level says

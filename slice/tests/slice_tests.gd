@@ -84,6 +84,11 @@ func _ready() -> void:
 		await _frames(5)
 		await load("res://slice/tests/task_tests.gd").new().run(self, lv)
 		return _done()
+	if "part=scene" in only: # with level=<id>, take=<step>: a great moment by itself
+		main._begin()
+		await _frames(5)
+		await load("res://slice/tests/walk_tests.gd").new().scene(self, lv)
+		return _done()
 	if "part=walk" in only: # with level=<id>: a robot plays it from the first step to the last
 		main._begin()
 		await _frames(5)

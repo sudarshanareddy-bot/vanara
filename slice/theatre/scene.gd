@@ -1,0 +1,586 @@
+class_name SliceScene
+extends Node3D
+## A great moment, played on the spot by the people themselves: the arrow of
+## Brahma, the gift of Rama, the lamps on the river. Any key goes to the next
+## picture. In a level's file ("epilogue", or a step of type "scene"):
+##   at, turn     the middle [x, z] and which way its own +z points (degrees)
+##   cast         id -> {look, at [x, z] or [x, up, z], face [x, z] or an id, tint, clip,
+##                 rides: id of a chariot, bow: true, size}
+##                looks: those of vanara.gd; "chariot:indra"; "prop:drum"; "arrow", "lamp", "armlet"; "angada" is he himself
+##   shots        one after another: {secs, from, to, at, till, fov, says [who, words], do {id: ...}, fx [...], sky, slow, dark, cut}
+##                places: [x, up, z] from the middle, or [id, x, up, z] in somebody's own directions
+##                from, to: where the camera stands and moves; at, till: what it looks at
+##   do           id -> {kneel (0 or 1), on [id, "L", 0..1] (worn on that arm), clip, act, pose [clip, from sec, to sec], go [x, up, z], over secs, ease, face, eyes, sink, bend, hands {"L": place},
+##                 show, draw 0..1 (the arrow on the string), size}
+##   fx           [seconds, kind, place, strength]: kinds of fx.gd, and flash, quake, clash, sound:<name>, petals, lamps
+
+signal over
+
+var lv: SliceLevel
+var d := {}
+var on := false
+var figs := {}
+var _i := -1
+var _t := 0.0
+var _mid := Vector3.ZERO
+var _turn := Basis()
+var _now := {} ## id -> what he is about in this shot
+var _hidden: Array = []
+var _made: Array[Node] = []
+var _veil: ColorRect
+var _bars: Array[ColorRect] = []
+var _layer: CanvasLayer
+var _ending := -1.0
+var _spot := Vector3.ZERO
+var _petals: CPUParticles3D
+var _cam: Array = []
+
+
+func play(level: SliceLevel, what: Dictionary) -> void:
+	lv = level
+	d = what
+	on = true
+	_mid = lv.ground([d.at[0], d.at[1]])
+	_turn = Basis(Vector3.UP, deg_to_rad(float(d.get("turn", 0.0))))
+	var h := lv.hero
+	_spot = h.position
+	h.mounted = true
+	h.input_enabled = false
+	h.crouching = false
+	h._end_attack()
+	h.stop_action()
+	h._hands_free(true)
+	for w in h.arsenal.models.values() if h.arsenal else []: # nothing on his back either
+		_hide(w)
+	if h.shadow:
+		h.shadow.visible = false
+	for n in lv.story._cast.values():
+		_hide(n.get("fig"))
+	for a in lv.allies.band:
+		_hide(a)
+	for x in lv.demons:
+		_hide(x)
+	_hide(lv.duel)
+	for p in lv.arena.pillars if lv.arena else []:
+		_hide(p.node)
+	_curtain()
+	for id in d.cast:
+		_enter(id, d.cast[id])
+	lv.hud.scene(true)
+	_next()
+
+
+func _hide(n: Variant) -> void:
+	if n != null and is_instance_valid(n) and n is Node3D and n.visible:
+		n.visible = false
+		_hidden.append(n)
+
+
+# ------------------------------------------------------------------ who plays
+func _enter(id: String, c: Dictionary) -> void:
+	var look: String = c.look if c.has("look") else id
+	var fig: Node3D
+	if look == "angada":
+		fig = lv.hero
+	elif look.begins_with("chariot:"):
+		fig = SliceChariot.new(look.get_slice(":", 1))
+	elif look.begins_with("prop:"):
+		fig = SliceProps.make(look.get_slice(":", 1), c.get("glow", false))
+	elif look == "arrow":
+		fig = _arrow()
+	elif look == "lamp":
+		fig = _lamp()
+	elif look == "armlet":
+		fig = _armlet()
+	else:
+		fig = SliceVanara.new()
+	if look != "angada":
+		var on_: Node3D = self
+		if c.has("rides"):
+			on_ = figs[c.rides].deck
+		on_.add_child(fig)
+		_made.append(fig)
+	if fig is SliceVanara:
+		fig.setup(look, Color(c.get("tint", "ffffff")))
+		fig.near(true)
+		fig.scale = Vector3.ONE * float(c.get("size", 1.0))
+		if c.get("bow", false):
+			if not fig.anim.has_animation("Bow_Draw"):
+				SliceRakshasa._bow_clips(fig.anim.get_animation_library(""), fig.skel)
+			SliceRakshasa.give(fig.skel, "bow", "L", float(c.get("bow_size", 1.0)))
+		if c.get("crown", false):
+			var att := BoneAttachment3D.new()
+			att.bone_name = "DEF-head"
+			fig.skel.add_child(att)
+			var n := SliceRakshasa.crown()
+			n.basis = fig.skel.get_bone_global_rest(fig.skel.find_bone("DEF-head")).basis.orthonormalized().inverse()
+			att.add_child(n)
+	elif look.begins_with("prop:") or look == "lamp":
+		fig.scale = Vector3.ONE * float(c.get("size", 1.0))
+	figs[id] = fig
+	_now[id] = {"clip": c.get("clip", "Idle")}
+	if c.has("rides"):
+		var p: Array = c.get("at", [0, 0])
+		fig.position = Vector3(p[0], 0, p[1])
+	elif c.has("at"):
+		var p: Array = c.at
+		_place(fig, _where(p if p.size() == 3 else [p[0], 0.0, p[1]]))
+	if c.has("face"):
+		_look(fig, c.face, 1.0)
+	if c.get("hidden", false):
+		fig.visible = false
+
+
+## Brahma's arrow: a shaft of light with the sun in its point. It flies along +z.
+func _arrow() -> Node3D:
+	var n := Node3D.new()
+	var gold := StandardMaterial3D.new()
+	gold.albedo_color = Color(1.0, 0.85, 0.5)
+	gold.emission_enabled = true
+	gold.emission = Color(1.0, 0.6, 0.2)
+	gold.emission_energy_multiplier = 3.0
+	SliceTask._rod(Vector3(0, 0, 0), Vector3(0, 0, 1.0), 0.014, gold, n)
+	var tip := SliceArsenal._lathe(n, [[0.0, 0.0], [0.035, 0.02], [0.02, 0.1], [0.0, 0.2]], gold, 8, 0.4)
+	tip.rotation.x = PI / 2
+	tip.position.z = 1.0
+	for i in 3:
+		var f := MeshInstance3D.new()
+		var q := QuadMesh.new()
+		q.size = Vector2(0.09, 0.22)
+		f.mesh = q
+		f.material_override = SliceArsenal._mat(Color(0.95, 0.9, 0.8), 0.8)
+		(f.material_override as StandardMaterial3D).cull_mode = BaseMaterial3D.CULL_DISABLED
+		f.basis = Basis(Vector3.BACK, TAU * i / 3) * Basis(Vector3.RIGHT, PI / 2)
+		f.position = Basis(Vector3.BACK, TAU * i / 3) * Vector3(0.045, 0, 0.12)
+		n.add_child(f)
+	var glow := MeshInstance3D.new()
+	var g := QuadMesh.new()
+	g.size = Vector2.ONE * 1.1
+	glow.mesh = g
+	var gm := SliceFx.billboard_mat(SliceFx.soft_dot(), true, Color(1.0, 0.72, 0.35, 0.9))
+	glow.material_override = gm
+	glow.position.z = 1.05
+	glow.name = "Glow"
+	n.add_child(glow)
+	var l := OmniLight3D.new()
+	l.light_color = Color(1.0, 0.74, 0.4)
+	l.light_energy = 3.0
+	l.omni_range = 9.0
+	l.position.z = 1.0
+	l.name = "Light"
+	n.add_child(l)
+	return n
+
+
+## A small clay lamp on a leaf, as they are set upon the river.
+func _lamp() -> Node3D:
+	var n := Node3D.new()
+	var clay := SliceArsenal._mat(Color(0.5, 0.2, 0.09), 0.85)
+	SliceArsenal._lathe(n, [[0.0, 0.0], [0.045, 0.002], [0.085, 0.03], [0.095, 0.055], [0.086, 0.055], [0.05, 0.022], [0.0, 0.018]], clay, 20)
+	SliceArsenal._lathe(n, [[0.0, -0.006], [0.15, 0.002], [0.17, 0.014]], SliceArsenal._mat(Color(0.16, 0.34, 0.08), 0.6), 14)
+	var hot := StandardMaterial3D.new()
+	hot.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	hot.albedo_color = Color(1.0, 0.8, 0.4)
+	SliceArsenal._lathe(n, [[0.0, 0.05], [0.013, 0.065], [0.015, 0.08], [0.008, 0.11], [0.0, 0.14]], hot, 10)
+	var glow := MeshInstance3D.new()
+	var g := QuadMesh.new()
+	g.size = Vector2.ONE * 0.75
+	glow.mesh = g
+	glow.material_override = SliceFx.billboard_mat(SliceFx.soft_dot(), true, Color(1.0, 0.55, 0.2, 0.55))
+	glow.position.y = 0.09
+	n.add_child(glow)
+	var l := OmniLight3D.new()
+	l.light_color = Color(1.0, 0.62, 0.3)
+	l.light_energy = 0.9
+	l.omni_range = 3.2
+	l.position.y = 0.3
+	n.add_child(l)
+	return n
+
+
+## An armlet of the kings of Ayodhya: gold, cat's-eyes and moonstones.
+func _armlet() -> Node3D:
+	var n := Node3D.new()
+	var gold := SliceArsenal._mat(Color(1.0, 0.72, 0.26), 0.22, 0.95)
+	SliceArsenal._lathe(n, [[0.066, -0.03], [0.074, -0.03], [0.079, -0.018], [0.074, 0.0], [0.079, 0.018], [0.074, 0.03], [0.066, 0.03], [0.066, -0.03]], gold, 28)
+	for i in 9:
+		var a := TAU * i / 9
+		var s := SphereMesh.new()
+		s.radius = 0.008 if i > 0 else 0.013
+		s.height = s.radius * 2.0
+		SliceChariot._put(n, s, Vector3(sin(a), 0, cos(a)) * 0.079, SliceArsenal._mat(Color(0.85, 0.9, 1.0) if i % 2 == 1 else Color(0.75, 0.05, 0.08), 0.08, 0.1))
+	var peak := SliceArsenal._lathe(n, [[0.0, 0.0], [0.03, 0.02], [0.03, 0.045], [0.0, 0.1]], gold, 10, 0.3)
+	peak.position = Vector3(0, 0.02, 0.074)
+	peak.rotation.y = 0.0
+	return n
+
+
+## One knee on the ground, his back straight, a hand on the other knee.
+func _kneels(f: SliceActor, k: float) -> void:
+	var sk := f.skel
+	var up: float = sk.global_transform.basis.y.length()
+	var at := func(b: String) -> Vector3: return sk.get_bone_global_rest(sk.find_bone(b)).origin * up
+	var thigh: float = (at.call("DEF-thigh.L") as Vector3).distance_to(at.call("DEF-shin.L"))
+	var shin: float = (at.call("DEF-shin.L") as Vector3).distance_to(at.call("DEF-foot.L"))
+	var hip: float = at.call("DEF-thigh.L").y
+	var ankle: float = at.call("DEF-foot.L").y
+	var b := Basis(Vector3.UP, f.global_rotation.y)
+	var o := f.global_position
+	var l := SliceLimbs.on(sk)
+	l.sink = (hip - thigh - 0.09) * k
+	if k < 0.5:
+		return
+	l.aim("foot.L", o + b * Vector3(0.12, ankle, thigh * 0.9), 1.0, b * Vector3(0.1, 0.6, 1.0))
+	l.aim("foot.R", o + b * Vector3(-0.12, ankle + 0.02, -shin * 0.93), 1.0, b * Vector3(-0.1, -1.0, 0.6))
+	l.aim("hand.L", o + b * Vector3(0.13, thigh + 0.2, thigh * 0.72), 0.9, b * Vector3(1.0, 0.0, -0.3))
+
+
+## Where a joint is once every hand and foot has been put in its place.
+func _bone(id: String, bone: String) -> Vector3:
+	var sk: Skeleton3D = figs[id].skel
+	var n := sk.get_node_or_null("At_" + bone.validate_node_name()) as BoneAttachment3D
+	if n == null:
+		n = BoneAttachment3D.new()
+		n.name = "At_" + bone.validate_node_name()
+		n.bone_name = bone
+		sk.add_child(n)
+	return n.global_position
+
+
+# ------------------------------------------------------------------ places
+func _where(p: Array) -> Vector3:
+	if p[0] is String:
+		var f: Node3D = figs[p[0]]
+		var up: float = f.global_transform.basis.y.length() * (f.model.scale.y if f is SliceVanara and f.model else 1.0)
+		return f.global_position + Basis(Vector3.UP, f.global_rotation.y) * (Vector3(p[1], p[2], p[3]) * up)
+	var at := _mid + _turn * Vector3(p[0], 0, p[2])
+	at.y = _mid.y + float(p[1])
+	return at
+
+
+## On his feet: figures stand on the land, wherever that is.
+func _place(f: Node3D, at: Vector3) -> void:
+	var up := at.y - _mid.y
+	at.y = lv.world.floor_at(Vector3(at.x, _mid.y + 3.0, at.z), 0.0, false).y + up
+	f.global_position = at
+
+
+func _look(f: Node3D, what: Variant, k: float) -> void:
+	var at: Vector3
+	if what is String:
+		if not figs.has(what):
+			return
+		at = figs[what].global_position
+	else:
+		at = _where(what if what.size() > 2 else [what[0], 0.0, what[1]])
+	var to := at - f.global_position
+	if Vector2(to.x, to.z).length() < 0.05:
+		return
+	var yaw := lerp_angle(f.global_rotation.y, atan2(to.x, to.z), k)
+	if f is SliceHero:
+		f.facing = yaw
+	f.global_rotation.y = yaw
+	if f is SliceVanara:
+		f.facing = f.rotation.y
+
+
+# ------------------------------------------------------------------ the pictures
+func _next() -> void:
+	_i += 1
+	_t = 0.0
+	Engine.time_scale = 1.0
+	if _i >= d.shots.size():
+		return _close()
+	var s: Dictionary = d.shots[_i]
+	for id in _now: # what was begun in the last picture is finished in this one
+		var n: Dictionary = _now[id]
+		if n.has("go"):
+			_settle(id, n)
+		_now[id] = {"clip": n.clip, "sink": n.get("sink", 0.0), "bend": n.get("bend", 0.0), "eyes": n.get("eyes", null), "draw": n.get("draw", -1.0), "hands": n.get("hands", {}), "kneel": n.get("kneel", 0), "pose": n.get("pose", [])}
+		if n.has("on"):
+			_now[id].on = n.on
+			_now[id].size = n.get("size", 1.0)
+	for id in s.get("do", {}):
+		var w: Dictionary = s.do[id]
+		var f: Node3D = figs[id]
+		if w.has("clip"):
+			_now[id].pose = []
+		_now[id].merge(w, true)
+		_now[id].start = f.global_position
+		if w.has("show"):
+			f.visible = w.show
+		if w.has("face") and s.get("cut", true):
+			_look(f, w.face, 1.0)
+		if w.has("act"):
+			f.play_action(w.act, float(w.get("speed", 1.0)), 0.15)
+	if s.has("says"):
+		lv.hud.say(s.says[0], s.says[1], float(s.secs) + 0.2)
+	elif _i > 0 and d.shots[_i - 1].has("says"):
+		lv.hud.say("", "", 0.0)
+	if s.has("sky"):
+		lv.weather.hold = [s.sky[0], s.sky[1], float(s.sky[2]) if s.sky.size() > 2 else 1.0]
+		if s.sky.size() < 3:
+			lv.weather.show_now(s.sky[0], s.sky[1])
+	Engine.time_scale = float(s.get("slow", 1.0))
+	_cam = [_where(s.from), _where(s.at)]
+
+
+func _settle(id: String, n: Dictionary) -> void:
+	if n.go[0] is String:
+		figs[id].global_position = _where(n.go)
+	elif n.go[1] == 0:
+		_place(figs[id], _where(n.go))
+	else:
+		figs[id].global_position = _where(n.go)
+
+
+func _process(real: float) -> void:
+	if not on or lv == null:
+		return
+	var dt := real
+	if _ending >= 0.0:
+		_ending += dt
+		_veil.color = Color(0, 0, 0, clampf(1.0 - absf(_ending - 0.6) / 0.6, 0, 1))
+		if _ending >= 0.6 and _ending - dt < 0.6:
+			_clear()
+		if _ending > 1.25:
+			on = false
+			_layer.queue_free()
+			over.emit()
+			queue_free()
+		return
+	var s: Dictionary = d.shots[_i]
+	var was := _t
+	_t += dt
+	var k := clampf(_t / float(s.secs), 0.0, 1.0)
+	for id in figs:
+		if is_instance_valid(figs[id]):
+			_acts(id, figs[id], _now[id], k, dt)
+	for f in s.get("fx", []):
+		if was <= f[0] and _t > f[0]:
+			_effect(f)
+	if _petals:
+		_petals.global_position = _mid + Vector3(0, 7.5, 0)
+	var e := smoothstep(0.0, 1.0, k) if s.get("ease", true) else k
+	var from := _where(s.from).lerp(_where(s.get("to", s.from)), e)
+	var at := _where(s.at).lerp(_where(s.get("till", s.at)), e)
+	var low := lv.height_at(from.x, from.z) + 0.25
+	from.y = maxf(from.y, low)
+	lv.frame_shot(from, at, float(s.get("fov", 38.0)), 1.0, 99.0)
+	# darkness at the first picture and wherever it is asked for
+	var dark := 0.0
+	if _i == 0 or s.get("dark", false):
+		dark = 1.0 - clampf(_t / 0.9, 0, 1)
+	var white: float = maxf(0.0, _veil.get_meta("white", 0.0) - dt / maxf(Engine.time_scale, 0.1) * 0.55)
+	_veil.set_meta("white", white)
+	_veil.color = Color(1.0, 0.96, 0.88, white) if white > 0.0 else Color(0, 0, 0, dark)
+	for i in 2:
+		_bars[i].modulate.a = move_toward(_bars[i].modulate.a, 1.0, dt * 2.0)
+	var pressed := false
+	if _t > 0.4:
+		for a in ["s_interact", "s_jump", "s_attack", "ui_accept"]:
+			pressed = pressed or Input.is_action_just_pressed(a)
+	if pressed or _t >= float(s.secs):
+		_next()
+
+
+func _acts(id: String, f: Node3D, n: Dictionary, k: float, dt: float) -> void:
+	if n.has("go"):
+		var secs: float = n.get("over", d.shots[_i].secs)
+		var q := clampf((_t - float(n.get("wait", 0.0))) / secs, 0.0, 1.0)
+		if n.get("ease", true):
+			q = smoothstep(0.0, 1.0, q)
+		var to := _where(n.go)
+		var free: bool = n.go[0] is String or n.go[1] != 0
+		if not free:
+			to.y = lv.world.floor_at(Vector3(to.x, _mid.y + 3.0, to.z), 0.0, false).y
+		var at: Vector3 = (n.start as Vector3).lerp(to, q)
+		if n.has("falls"): # it drops like a weight
+			at.y = lerpf(n.start.y, to.y, q * q)
+		if not free and not n.has("falls"):
+			at.y = lv.world.floor_at(Vector3(at.x, _mid.y + 3.0, at.z), 0.0, false).y
+		f.global_position = at
+	if n.has("face"):
+		_look(f, n.face, clampf(dt * 5.0, 0, 1))
+	if n.has("lies"): # he topples backwards, stiff as a tree
+		var x := smoothstep(0.0, 1.0, clampf((_t - float(n.get("wait", 0.0))) / float(n.lies), 0, 1))
+		f.rotation.x = -x * 1.45
+	if f is SliceActor:
+		var pose: Array = n.get("pose", [])
+		if not pose.is_empty():
+			var a: SliceActor = f
+			a.stop_action()
+			if a.anim.current_animation != pose[0]:
+				a.anim.play(pose[0], 0.25, 0.0)
+				a._clip = pose[0]
+			a.anim.speed_scale = 1.0
+			a.anim.seek(lerpf(pose[1], pose[2], k), false)
+		else:
+			f.play_clip(n.clip, 0.3)
+		var l := SliceLimbs.on(f.skel)
+		if n.get("kneel", 0) > 0:
+			n.down = move_toward(n.get("down", 0.0 if n.has("slowly") else 1.0), 1.0, dt * 1.4)
+			_kneels(f, smoothstep(0.0, 1.0, n.down))
+		else:
+			l.sink = move_toward(l.sink, float(n.get("sink", 0.0)), dt * 0.8)
+		l.bend = move_toward(l.bend, float(n.get("bend", 0.0)), dt * 0.8)
+		l.look_up = move_toward(l.look_up, float(n.get("raise", 0.0)), dt)
+		for side in n.get("hands", {}):
+			l.aim("hand." + side, _where(n.hands[side]), 1.0)
+		if f is SliceVanara and f.eyes:
+			var e: Variant = n.get("eyes")
+			f.eyes.at = _where(e if e is Array else [e, 0.0, 1.6, 0.0]) if e != null else Vector3.INF
+			f.eyes.speaks = d.shots[_i].has("says") and d.shots[_i].get("speaker", "") == id
+	elif n.get("draw", -1) is String: # an arrow on somebody's string
+		var who: SliceActor = figs[n.draw]
+		var sk := who.skel
+		var r := sk.global_transform * sk.get_bone_global_pose(sk.find_bone("DEF-hand.R")).origin
+		var b := sk.global_transform * sk.get_bone_global_pose(sk.find_bone("DEF-hand.L")).origin
+		if r.distance_to(b) > 0.1:
+			f.global_transform = Transform3D(Basis.looking_at(r - b, Vector3.UP), r)
+	if n.has("on"): # worn: so far down the upper arm, 0 the shoulder, 1 the elbow
+		var o: Array = n.on
+		var top := _bone(o[0], "DEF-upper_arm." + o[1])
+		var low := _bone(o[0], "DEF-forearm." + o[1])
+		var along := (top - low).normalized()
+		var out := (figs[o[0]] as Node3D).global_transform.basis.x * (1.0 if o[1] == "L" else -1.0)
+		out = (out - along * out.dot(along)).normalized()
+		f.global_transform = Transform3D(Basis(along.cross(out), along, out).scaled(Vector3.ONE * float(n.get("size", 1.0))), top.lerp(low, o[2]))
+	if n.has("glow"):
+		var g: float = lerpf(n.glow[0], n.glow[1], k)
+		var gl := f.get_node_or_null("Glow") as Node3D
+		if gl:
+			gl.scale = Vector3.ONE * maxf(g, 0.01) * (1.0 + 0.06 * sin(_t * 23.0))
+			(f.get_node("Light") as OmniLight3D).light_energy = 1.5 * g
+
+
+# ------------------------------------------------------------------ what is seen and heard besides
+func _effect(f: Array) -> void:
+	var at := _where(f[2]) if f.size() > 2 and f[2] is Array else _mid
+	var much: float = f[3] if f.size() > 3 else 1.0
+	match f[1]:
+		"flash":
+			_veil.set_meta("white", much)
+		"quake":
+			lv.kick(much)
+			lv.ground_impact(at, much * 2.0)
+			lv.audio.play("slam", -2.0)
+		"clash": # two arrows meet in the air: [secs, "clash", from, strength, to]
+			var to := _where(f[4])
+			var mid := (at + to) * 0.5 + Vector3(randf_range(-1, 1), randf_range(-0.4, 0.9), randf_range(-1, 1))
+			SliceGifts.streak(self, at, mid, 0.07, Color(1.0, 0.85, 0.5, 0.9), 0.35)
+			SliceGifts.streak(self, to, mid, 0.07, Color(1.0, 0.25, 0.1, 0.9), 0.35)
+			SliceFx.burst(self, mid, "sparks", Vector3.UP, much * 1.6)
+			lv.kick(0.12 * much)
+			lv.audio.play("hit%d" % randi_range(0, 2), -6.0)
+		"petals":
+			_rain_of_flowers()
+		_:
+			if f[1].begins_with("sound:"):
+				lv.audio.tone(f[1].get_slice(":", 1), f[2] if f.size() > 2 and not f[2] is Array else -4.0, f[3] if f.size() > 3 else 1.0)
+			else:
+				SliceFx.burst(self, at, f[1], Vector3.UP, much)
+
+
+## The gods rain flowers on those who have done well.
+func _rain_of_flowers() -> void:
+	if _petals:
+		return
+	_petals = CPUParticles3D.new()
+	_petals.amount = 260
+	_petals.lifetime = 6.0
+	_petals.preprocess = 3.0
+	_petals.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	_petals.emission_box_extents = Vector3(12, 1.5, 12)
+	_petals.direction = Vector3.DOWN
+	_petals.spread = 25.0
+	_petals.gravity = Vector3(0.15, -0.35, 0.1)
+	_petals.initial_velocity_min = 0.5
+	_petals.initial_velocity_max = 1.3
+	_petals.angular_velocity_min = -160.0
+	_petals.angular_velocity_max = 160.0
+	_petals.angle_max = 360.0
+	_petals.scale_amount_min = 0.6
+	_petals.scale_amount_max = 1.3
+	_petals.particle_flag_rotate_y = true
+	var q := QuadMesh.new()
+	q.size = Vector2(0.075, 0.11)
+	var m := SliceFx.billboard_mat(SliceFx.leaf_tex(), false)
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_DISABLED
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.vertex_color_use_as_albedo = true
+	q.material = m
+	_petals.mesh = q
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.35, 0.7, 1.0])
+	g.colors = PackedColorArray([Color(1.0, 0.55, 0.12), Color(1.0, 0.8, 0.25), Color(0.95, 0.35, 0.4), Color(1.0, 0.95, 0.85)])
+	_petals.color_initial_ramp = g
+	add_child(_petals)
+	_made.append(_petals)
+
+
+func _curtain() -> void:
+	_layer = CanvasLayer.new()
+	_layer.layer = 0
+	add_child(_layer)
+	for i in 2:
+		var b := ColorRect.new()
+		b.color = Color.BLACK
+		b.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.set_anchors_preset(Control.PRESET_TOP_WIDE if i == 0 else Control.PRESET_BOTTOM_WIDE)
+		_layer.add_child(b)
+		b.anchor_bottom = 0.09 if i == 0 else 1.0
+		b.anchor_top = 0.0 if i == 0 else 0.91
+		b.offset_top = 0
+		b.offset_bottom = 0
+		b.modulate.a = 0.0
+		_bars.append(b)
+	_veil = ColorRect.new()
+	_veil.color = Color(0, 0, 0, 0)
+	_veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_veil.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_layer.add_child(_veil)
+
+
+func _close() -> void:
+	_i = d.shots.size() - 1
+	_ending = 0.0
+
+
+## Everything as it was, and he on his own feet.
+func _clear() -> void:
+	Engine.time_scale = 1.0
+	for n in _made:
+		if is_instance_valid(n):
+			n.queue_free()
+	_made.clear()
+	for n in _hidden:
+		if is_instance_valid(n):
+			n.visible = true
+	_hidden.clear()
+	var h := lv.hero
+	SliceLimbs.on(h.skel).rest()
+	h.rotation.x = 0.0
+	h.mounted = false
+	h.input_enabled = true
+	h._hands_free(false)
+	if h.shadow:
+		h.shadow.visible = true
+	h.position = lv.world.collide(h.position if d.cast.has("angada") else _spot, 0.5).p
+	h.mover.place(h.position)
+	lv.hud.scene(false)
+	lv.hud.say("", "", 0.0)
+	if not lv.weather.hold.is_empty(): # the sky it ended with stays, if the level has nothing against it
+		lv.weather.hold = []
+	lv.snap_camera()
+	figs.clear()
+	for b in _bars:
+		b.visible = false
+
+
+## Cut short: the level is left, or he begins again.
+func stop() -> void:
+	if on and _ending < 0.6:
+		_clear()
+	on = false
+	queue_free()

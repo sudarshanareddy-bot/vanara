@@ -20,10 +20,8 @@
 	},
 	"cast": {
 		"chapala": [{"when": [], "at": [1.6, 1.6], "yaw": 225}],
-		"rama": [{"when": ["done:laghu_find"], "at": [0, 72.6], "yaw": 180, "size": 1.0}],
-		"sita": [{"when": ["done:laghu_find"], "at": [1.7, 72.9], "yaw": 199}],
-		"lakshmana": [{"when": ["done:laghu_find"], "at": [-1.9, 72.9], "yaw": 159}],
-		"tara": [{"when": ["done:laghu_find"], "at": [5, 71], "yaw": 239}]
+		"sugriva": [{"when": ["done:laghu_find"], "at": [-4.6, 69.5], "yaw": 108}],
+		"tara": [{"when": ["done:laghu_find"], "at": [4.6, 69.5], "yaw": 252}]
 	},
 	"talks": [
 		{
@@ -46,26 +44,15 @@
 		},
 		{
 			"id": "armlets",
-			"who": "rama",
+			"who": "sugriva",
 			"when": ["done:laghu_find", "!said:armlets"],
 			"lines": [
-				[
-					"rama",
-					"To Hanuman, Sita has given her pearls. To Sugriva I give this garland of gold, bright as the sun. Where is Angada, son of Vali?"
-				],
-				["angada", "I am here, my lord."],
-				["rama", "Come to me. Hold out your arms."],
-				[
-					"rama",
-					"These were made for the kings of my house. In our tongue they are called angada. I give you your own name, son of Vali. You have carried it with more honour than any king."
-				],
-				["angada", "..."],
-				["rama", "(He fastens them upon Angada's arms with his own hands, before all the kings of the earth.)"],
-				["angada", "(Neither of them speaks of Vali. Both of them are thinking of him.)"],
-				["sita", "You sat down on the shore to die sooner than fail me. I did not know your name then. I shall never forget it."]
+				["sugriva", "Stand by me, Angada. They are pouring the waters over him."],
+				["angada", "Fourteen years, uncle. And he has not once spoken of the throne."],
+				["sugriva", "A man who does not hunger for it may be trusted with it. I learned that late. Listen. He is calling a name."]
 			],
-			"calls": "Let Angada, son of Vali, come forward."
+			"calls": "Angada. Come and stand among the kings."
 		}
 	],
-	"earned": [{"card": "armlets", "when": ["said:armlets"]}]
+	"earned": [{"card": "armlets", "when": ["done:gift"]}]
 }
