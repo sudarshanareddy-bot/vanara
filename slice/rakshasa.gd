@@ -6,7 +6,7 @@ extends RefCounted
 
 const DIR := "res://slice/assets/rakshasa/"
 
-## body: which file, right and left: weapons, tall: metres (he is grabbed and hit by it),
+## body: which file, poly: his body in flat planes where it is not r_<body> (slice/poly/cast), right and left: weapons, tall: metres (he is grabbed and hit by it),
 ## tints: skins to pick from, idle and run: his clips, melee: takes his turn with the others,
 ## heavy: light blows do not stop him and he cannot be carried off,
 ## blows: clips he strikes with, windup: seconds of warning before one lands.
@@ -32,11 +32,11 @@ const KINDS := {
 		"idle": "Spell_Simple_Idle", "walk": "Spell_Simple_Idle", "run": "Spell_Simple_Idle", "hp": 30.0, "speed": 4.6, "dmg": 8.0, "reach": 11.0, "radius": 0.45,
 		"blows": ["Spell_Simple_Shoot"], "windup": 0.6},
 	## Friends who spar with him (tasks/fight.gd): they yield, nobody is hurt.
-	"sparrer": {"body": "runner", "right": "", "left": "", "tall": 1.7, "melee": true, "heavy": true, "friend": ["Enough! You are quick, prince", "Ha! Well struck"],
+	"sparrer": {"poly": "worker1", "body": "runner", "right": "", "left": "", "tall": 1.7, "melee": true, "heavy": true, "friend": ["Enough! You are quick, prince", "Ha! Well struck"],
 		"tints": [Color("ffd2a0"), Color("c8d4e0"), Color("e0b888"), Color("ffffff")],
 		"idle": "Idle", "run": "Jog_Fwd", "hp": 95.0, "speed": 5.0, "dmg": 5.0, "reach": 1.9, "radius": 0.45,
 		"blows": ["Melee_Hook", "Zombie_Scratch"], "windup": 0.5},
-	"ghoul": {"body": "scout", "right": "", "left": "", "tall": 1.72, "melee": true,
+	"ghoul": {"poly": "r_ghoul", "body": "scout", "right": "", "left": "", "tall": 1.72, "melee": true,
 		"tints": [Color(0.55, 0.62, 0.55), Color(0.62, 0.55, 0.6)],
 		"idle": "Zombie_Idle", "walk": "Walk", "run": "Jog_Fwd", "hp": 34.0, "speed": 3.6, "dmg": 8.0, "reach": 1.7, "radius": 0.42,
 		"blows": ["Zombie_Scratch"], "windup": 0.6},

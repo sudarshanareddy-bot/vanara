@@ -1,0 +1,64 @@
+class_name PolyDemon
+extends RefCounted
+## The rakshasas in flat planes: bodies made by trials/blocky/tools/sculpt/rakshasa.py
+## on Angada's bones, weapons from poly_arms.gd. A body is chosen by "poly" in his
+## line in SliceRakshasa.KINDS or in the boss's look; otherwise r_<body>.
+
+const MAN := 1.86 ## height of the figures to the top of the head
+const ARMS := ["khadga", "spear", "trident", "parashu", "mace", "sapling", "club", "bow", "staff", "shield", "gada"]
+
+static var _lib: AnimationLibrary
+
+
+static func file_of(look: Dictionary) -> String:
+	return "res://slice/poly/cast/%s.json" % look.get("poly", "r_" + str(look.get("body", "")))
+
+
+static func can(look: Dictionary) -> bool:
+	return FileAccess.file_exists(file_of(look))
+
+
+## Angada's clips and the drawing of the bow.
+static func clips(skel: Skeleton3D) -> AnimationLibrary:
+	if _lib == null:
+		_lib = AnimationLibrary.new()
+		var all := AngadaLook.clips(skel)
+		for n in all.get_animation_list():
+			_lib.add_animation(n, all.get_animation(n))
+		SliceRakshasa._bow_clips(_lib, skel)
+	return _lib
+
+
+static func build(d: SliceDemon) -> void:
+	d.load_model(AngadaLook.MODEL, float(d.look.tall) / MAN)
+	for m in d.meshes:
+		m.visible = false
+		m.set_meta("dressed", true)
+	d.meshes.clear()
+	d.anim.remove_animation_library("")
+	d.anim.add_animation_library("", clips(d.skel))
+	var body := PolyAngada.body(d.skel, file_of(d.look))
+	body.set_meta("dressed", true)
+	paint(body)
+	body.material_overlay = d.flash_mat
+	d.meshes.append(body)
+
+
+static func give(skel: Skeleton3D, what: String, side: String) -> MeshInstance3D:
+	var o: MeshInstance3D = PolyArms.make(what) if what in ARMS else SliceRakshasa.weapon(what)
+	SliceRakshasa.hold(skel, o, side, 1.0, what in ["bow", "shield"])
+	if what in ARMS:
+		paint(o)
+	return o
+
+
+## Every one his own materials, because the burning is per body.
+static func paint(m: MeshInstance3D) -> void:
+	for s in m.mesh.get_surface_count():
+		var was := m.mesh.surface_get_material(s) as StandardMaterial3D
+		var mat := ShaderMaterial.new()
+		mat.shader = load("res://slice/poly/poly_body.gdshader")
+		mat.set_shader_parameter("noise_tex", SliceRakshasa.noise())
+		mat.set_shader_parameter("rough", was.roughness)
+		mat.set_shader_parameter("metal", was.metallic)
+		m.set_surface_override_material(s, mat)

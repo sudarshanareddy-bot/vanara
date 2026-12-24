@@ -10,7 +10,7 @@
  "strain": 130,
  "open_by": 3,
  "look": {
-  "body": "sorcerer",
+  "poly": "r_indrajit", "body": "sorcerer",
   "right": "khadga",
   "left": "bow",
   "tall": 2.5,

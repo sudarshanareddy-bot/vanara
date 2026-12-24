@@ -1,0 +1,319 @@
+"""The good ones: vanaras, the king of the bears, and the princes in exile, dressed after temple bronzes,
+Tanjore painting and the stage. Faces of vanaras are carved out of the same sculpted head as the people's:
+a short muzzle, a flat nose, a strong brow, a bare face in a frame of fur. Own designs.
+human.py calls ape() on the sculpt; rakshasa.adorn hands its tools on to adorn()."""
+import math, numpy as np
+
+RED, CREAM, IVORY, GREEN, BLUE = (.70, .05, .08), (.94, .90, .80), (.90, .84, .68), (.05, .36, .28), (.08, .20, .50)
+WOOD = (.40, .15, .07)
+H = {"tail": True, "ears": False, "holds": None, "crown": "own", "beard": False, "stache": False}
+KEEN = {"head-square": .55, "chin-prominent-incr": .5, "chin-bones-incr": .7, "chin-width-incr": .45, "l-cheek-bones-incr": .8, "r-cheek-bones-incr": .8, "l-cheek-volume-decr": .5, "r-cheek-volume-decr": .5, "eyebrows-trans-forward": .9, "eyebrows-trans-down": .25}
+P_ = {"tail": False, "ears": False, "holds": "bow", "quiver": True, "crown": "own", "beard": False, "stache": False, "plate": False}
+CAST = {
+    # the prince: ivory face, dark brown fur, crimson and gold, lions on his shoulders
+    "angada": {**H, "buff": .15, "m": 1.5, "wide": 1.03, "skin": (.80, .55, .38), "fur": (.30, .165, .10), "hair": (.20, .105, .065), "cloth": (.62, .035, .075), "trim": (.92, .56, .12), "low": .50, "plate": True, "beads": False,
+               "rak": {"hero": True, "crown": "prince", "ear": "ring", "lion": True, "garland": "rudraksha", "drop": .22, "girdle": "bells", "motif": (.95, .68, .20), "engrave": True, "lames": True, "tails": ((.62, .035, .075), (.92, .60, .14)), "hem": ((.92, .60, .14), (.30, .03, .06)), "pelt": (("lowerarm", 18, .060), ("lowerleg", 26, .060))}},
+    # the son of the wind: golden fur, a ruddy face, saffron, a garland and the sacred thread; no armour, he needs none
+    "hanuman": {**H, "buff": .15, "m": 1.95, "extra": {"universal-male-young-maxmuscle-maxweight": .15}, "wide": 1.11, "skin": (.70, .685, .665), "fur": (.80, .785, .765), "hair": (.86, .845, .82), "cloth": (.93, .36, .03), "trim": (.74, .05, .07), "low": .44, "plate": False, "collar": True, "thread": False, "beads": False,
+                "rak": {"hero": True, "crown": "kirita", "ear": "disc", "girdle": "bells", "garland": "flowers", "hem": ((.90, .66, .18), (.74, .05, .07)), "tilak": True, "janeu": True, "motif": (.99, .82, .32), "tails": ((.96, .52, .08), (.74, .05, .07)), "ribbons": (.74, .05, .07), "pelt": (("shoulder", 22, .058), ("upperarm", 34, .058), ("lowerarm", 24, .060), ("lowerleg", 40, .060), ("chest", 34, .050), ("back", 40, .070))}},
+    # the king of the bears, older than all of them: black fur going silver, a white moon on his chest
+    "jambavan": {**H, "buff": .15, "tail": False, "paw": 1.42, "m": 1.6, "extra": {"universal-male-young-maxmuscle-maxweight": .95}, "wide": 1.22, "belly": .075, "head": 1.17, "skin": (.215, .165, .145), "fur": (.170, .130, .115), "hair": (.185, .142, .125), "cloth": (.03, .22, .28), "trim": (.86, .60, .18), "low": .36, "plate": False, "collar": False, "beads": False,
+                 "rak": {"hero": True, "crown": "bear", "claws": True, "girdle": "face", "garland": "rudraksha", "hem": ((.86, .60, .18), (.50, .06, .07)), "motif": (.86, .66, .30), "moon": True, "ruff": (.40, .36, .325), "brow": (.46, .42, .40), "pelt": (("shoulder", 24, .070), ("upperarm", 40, .085), ("lowerarm", 30, .085), ("lowerleg", 40, .090), ("back", 46, .120))}},
+    # the princes in exile: bark cloth in the colours of the forest, matted hair wound high, the bow and the quiver; jewels few and fine
+    "rama": {**P_, "m": 1.12, "wide": 1.04, "skin": (.425, .285, .220), "muzzle": (.425, .285, .220), "cloth": (.95, .58, .10), "trim": (.72, .13, .06), "low": .20, "sash": (.95, .66, .16), "mark": None, "beads": False,
+             "rak": {"hero": True, "crown": "jata", "ear": "ring", "tilak": True, "janeu": True, "garland": ("rudraksha", "tulasi"), "drop": .20, "motif": (.99, .84, .36), "band": (.72, .13, .06), "tails": ((.95, .66, .16), (.72, .13, .06)), "girdle": "bells"}},
+    "lakshmana": {**P_, "m": 1.05, "wide": 1.03, "skin": (.84, .60, .44), "muzzle": (.84, .60, .44), "cloth": (.62, .20, .07), "trim": (.95, .66, .16), "low": .20, "sash": (.10, .22, .46), "mark": None, "beads": False,
+                  "rak": {"hero": True, "tilak": True, "crown": "jata", "ear": "ring", "janeu": True, "garland": "rudraksha", "drop": .24, "motif": (.95, .66, .20), "band": (.10, .22, .46), "tails": ((.10, .22, .46), (.95, .66, .16)), "girdle": "bells", "knot": .82}},
+    "sita": {**P_, "holds": None, "quiver": False, "female": True, "skin": (.86, .62, .45), "muzzle": (.86, .62, .45), "cloth": (.80, .16, .07), "trim": (.96, .66, .16), "crown": "veil", "mark": (.72, .06, .05), "sari": True, "sash": (.90, .30, .10), "beads": True,
+             "rak": {"hero": True, "ear": None, "motif": (.99, .80, .30), "girdle": None, "bride": True}},
+}
+LOOK = {
+    "angada": {"male": 1, "face": KEEN, "brow": "firm", "lip": (.50, .22, .16), "ape": {"snout": .013, "wide": .20, "mask": (.90, .67, .49), "fur": (.24, .13, .08), "muzzle": (.93, .72, .55)}, "beard": "fur", "eye": None},
+    "hanuman": {"male": 1, "face": {**KEEN, "chin-width-incr": .7, "head-square": .7}, "brow": "calm", "lip": (.62, .16, .12), "ape": {"snout": .018, "wide": .30, "mask": (.86, .36, .22), "fur": (.90, .78, .56), "muzzle": (.90, .44, .30)}, "beard": None, "eye": None},
+    "jambavan": {"male": 1, "face": {**KEEN, "head-square": 1.0, "eyebrows-trans-forward": 1.6, "eyebrows-trans-down": .6}, "brow": "firm", "lip": (.14, .09, .08), "ape": {"snout": .012, "wide": .30, "mask": (.27, .205, .175), "fur": (.185, .142, .125), "muzzle": (.27, .205, .175), "bear": True}, "beard": None, "eye": None},
+}
+
+
+def ape(v, L, ex, faces):
+    """Carves the muzzle out of a man's head; the eyes stay where they are."""
+    a = L["ape"]; x, y, z = v[:, 0].copy(), v[:, 1].copy(), v[:, 2].copy(); f = z > .035; bear = a.get("bear")
+    n = np.exp(-(x / .017) ** 2 - ((y + .034) / .020) ** 2) * (z > .085)
+    v[:, 2] -= (.010 if not bear else .004) * n; v[:, 0] *= 1 + .42 * n
+    h = .030 if not bear else .034; m = np.exp(-(np.abs(x) / .036) ** 3 - (np.abs(y + (.062 if not bear else .054)) / h) ** 3) * f
+    v[:, 2] += a["snout"] * m; v[:, 0] *= 1 + a["wide"] * m
+    b = np.exp(-((np.abs(x) - ex * .9) / .026) ** 2 - ((y - .019) / .010) ** 2) * (z > .05); v[:, 2] += .0065 * b
+    if bear: v[:, 0] *= 1 + .10 * np.clip((.03 - np.abs(y + .02)) / .05 + .4, 0, 1) * (z < .10)
+    return v
+
+
+def tint(M, L, skin):
+    """The bare face, the muzzle, and the fur that frames them, by the middle of each triangle."""
+    a = L["ape"]; out = []
+    for i, (x, y, z) in enumerate(M):
+        q = abs(x); heart = (q / .056) ** 2 + ((y + .026) / .070) ** 2 < 1 or (0 < y and q < .054 and not a.get("bear"))
+        c = a["muzzle"] if (q / (.037 if not a.get("bear") else .040)) ** 2 + ((y + .060) / .031) ** 2 < 1 else a["mask"] if heart else a["fur"]
+        out.append(np.array(c if z > .040 else a["fur"]) * (1 - .10 * (i % 2) * (not heart)))
+    return out
+
+
+def detail(q):
+    """The small things, laid where the eye goes: chased borders, stones, chains, woven flowers on the cloth, bells."""
+    g, O, r, J, V, own = (q[k] for k in ("g", "O", "r", "J", "V", "own")); ball, bind, on, rim, hang, tube, shard, add, ngon, rings, gold, gold2 = (q[k] for k in ("ball", "bind", "on", "rim", "hang", "tube", "shard", "add", "ngon", "rings", "gold", "gold2"))
+    PEARL = (.95, .92, .84); hi = tuple(np.minimum(1, np.array(gold) * 1.16)); top, hips = J["DEF-neck"][1], J["DEF-hips"][1]
+    each = lambda P: np.vstack([q["flesh"]([p]) for p in P]); full, Hd, wm = np.array(g["dense"]), g["Hd"], g["wm"]; fem = O["female"]
+    # woven flowers scattered over the cloth, each fixed to the fold it lies on
+    if r.get("motif"):
+        FV, W = np.array(g["V"]), np.vstack(g["BW"]); rng = np.random.RandomState(5); cloths = [np.array(c, float) for c in (O["cloth"], O["sash"]) if c is not None]; got = []
+        T = np.array([t for t in g["F"][:g["head_from"][1]]]); C = np.array(g["C"][:g["head_from"][1]]); G = np.array(g["G"][:g["head_from"][1]])
+        if r.get("bride"):  # and on the back of her veil
+            i0 = g["head_from"][1]; T, C, G = (np.vstack([T, g["F"][i0:]]), np.vstack([C, g["C"][i0:]]), np.concatenate([G, g["G"][i0:]]))
+        good = np.where((G == 0) & np.any([np.abs(C - c).sum(1) < .02 for c in cloths], axis=0))[0]; rng.shuffle(good)
+        for t in good:
+            a, b, c = FV[T[t]]; n = np.cross(b - a, c - a); ar = np.linalg.norm(n); n = n / (ar + 1e-12); m = (a + b + c) / 3
+            if ar < .0011 or (m[1] > J["DEF-spine.003"][1] + .16 and not (r.get("bride") and m[2] < -.08)) or (r.get("bride") and t >= g["head_from"][1] and n @ (m - [0, m[1], 0]) < 0) or any(np.linalg.norm(m - p) < (.066 if not fem else .060) for p in got): continue
+            got.append(m); up = np.array([0, 1, 0]) - n * n[1]; up /= np.linalg.norm(up) + 1e-9; rt = np.cross(up, n); k = min(.0125, math.sqrt(ar) * .20); m = m + n * .0022
+            row = W[T[t]].mean(0); bind(lambda P, row=row: np.repeat([row], len(P), 0))
+            P = [m + up * k * 1.25, m + rt * k, m - up * k * 1.25, m - rt * k, m + n * .003]; add(P, [[0, 4, 1], [1, 4, 2], [2, 4, 3], [3, 4, 0]] if np.cross(P[4] - P[0], P[1] - P[0]) @ n > 0 else [[0, 1, 4], [1, 2, 4], [2, 3, 4], [3, 0, 4]], [r["motif"]] * 4)
+    # the fall of cloth in front: borders of gold and a row of flowers
+    grid = np.array(g["grid"]); bind(g["FALL"]); up_ = np.array([0, 0, .007]); at_ = lambda i, j: (lambda a, b, u, w: (grid[a][b] * (1 - w) + grid[a][min(b + 1, 6)] * w) * (1 - u) + (grid[min(a + 1, 6)][b] * (1 - w) + grid[min(a + 1, 6)][min(b + 1, 6)] * w) * u)(int(i), int(j), i - int(i), j - int(j)) + up_
+    for j in (.35, 5.65): tube([at_(i, j) for i in np.linspace(.15, 5.9, 13)], [.0048] * 13, 4, lambda i, j: gold if i % 2 else gold2, 1)
+    for i in (4.95, 5.55): tube([at_(i, j) for j in np.linspace(.35, 5.65, 9)], [.0042] * 9, 4, gold, 1)
+    for i in np.arange(.8, 4.8, .8):
+        c = at_(i, 3); k = .017; add([c + [0, k * 1.3, 0], c + [k, 0, 0], c - [0, k * 1.3, 0], c - [k, 0, 0], c + [0, 0, .006]], [[0, 3, 4], [3, 2, 4], [2, 1, 4], [1, 0, 4]], [r.get("motif", gold)] * 4)
+    for j in np.linspace(.4, 5.6, 7): p = grid[6][min(6, int(round(j)))] + [0, -.006, .003]; tube([p, p - [0, .030, 0]], [.0060, .0085], 5, r.get("motif", gold)); ball(p, .0070, gold, 1, 5)
+    # chains in swags under the belt
+    if not (r.get("girdle") == "face"):
+        bind(hang); n = 5; w_ = 1.35 if not fem else 1.15; near = V[own & (g["arm"] < .3)] - q["mid"]; ang = np.arctan2(near[:, 0], near[:, 2]); far_ = np.hypot(near[:, 0], near[:, 2])
+        def rim(a, yy, lift): m = (np.abs(near[:, 1] + q["mid"][1] - yy) < .022) & (np.abs(ang - a) < .20); return q["mid"] * [1, 0, 1] + [math.sin(a) * (far_[m].max() + lift), yy, math.cos(a) * (far_[m].max() + lift)]
+        for row, (dep, ln) in enumerate(((.040, 7), (.066, 9))):
+            for k in range(n):
+                a0, a1 = -w_ + 2 * w_ * k / n, -w_ + 2 * w_ * (k + 1) / n; pts = [rim(a0 + (a1 - a0) * t, hips + .012 - dep * (1 - (2 * t - 1) ** 2), .012 + .005 * row) for t in np.linspace(0, 1, ln)]; tube(pts, [.0034] * ln, 4, gold if row else hi, 1)
+                for p in pts[1:-1]: ball(p, .0058, PEARL if row else gold, int(not row), 4)
+                if row: ball(pts[ln // 2] - [0, .014, 0], .0100, RED if k % 2 else GREEN, 1, 5, (.8, 1.3, .8))
+        for k in range(n + 1): p = rim(-w_ + 2 * w_ * k / n, hips + .018, .012); ball(p, .0135, gold, 1, 7, (1, 1, .7)); ball(p + (p - q["mid"]) * [.05, 0, .05], .0075, RED if k % 2 else GREEN, 1, 5)
+    if r.get("hem") and O["low"] > .25:  # two cords of gold round the end of each leg of the dhoti, and stones between them
+        body_ = V[own & (g["arm"] < .3)]
+        for s in (1, -1):
+            cords = []
+            for y_, lift in ((O["low"] + .045, .007), (O["low"] + .105, .007)):
+                at_y = body_[(np.abs(body_[:, 1] - y_) < .030) & (body_[:, 0] * s > .015)]
+                if len(at_y) < 8: continue
+                c = (at_y.max(0) + at_y.min(0)) / 2; dx, dz = at_y[:, 0] - c[0], at_y[:, 2] - c[2]; an, far2 = np.arctan2(dx, dz), np.hypot(dx, dz); n = 18; rad = []
+                for h in np.arange(n) * 2 * math.pi / n: m = np.abs((an - h + math.pi) % (2 * math.pi) - math.pi) < .30; rad.append(far2[m].max() if m.any() else np.median(far2))
+                rad = np.array(rad); rad = np.maximum(rad, (np.roll(rad, 1) + np.roll(rad, -1)) / 2); cords.append([np.array([c[0] + math.sin(h) * (k + lift), y_, c[2] + math.cos(h) * (k + lift)]) for h, k in zip(np.arange(n) * 2 * math.pi / n, rad)])
+            bind(each)
+            for q_ in cords: tube(q_ + q_[:2], [.0085] * 20, 5, lambda i, j: hi if (i + j) % 2 else gold2, 1)
+            bind(q["flesh"])
+            if len(cords) == 2:
+                for i in range(18): ball((cords[0][i] + cords[1][i]) / 2, .0085, r["motif"] if i % 3 else RED if O["cloth"][0] < .5 else GREEN, 1, 5, (1, 1.5, 1))
+    # rings on arms and legs, chased and set with stones
+    def loop(a, b, lab, t, lift, n=14):
+        A_, B_ = Hd[a], Hd[b]; d = B_ - A_; L_ = np.linalg.norm(d); d = d / L_; u, w = g["frame"](d); s = 1 if a.endswith("L") else -1; near = full[g["isin_used"] & (g["part"](lab) > .5) & (g["x"] * s > 0)]; near = near[np.abs((near - A_) @ d / L_ - t) < .05] - A_
+        if not len(near): return None
+        c = near - np.outer(near @ d, d); c = (c.max(0) + c.min(0)) / 2; pl = near - c; pl = pl - np.outer(pl @ d, d); rr = np.linalg.norm(pl, axis=1) + 1e-9; es = [u * math.cos(h) + w * math.sin(h) for h in np.arange(n) * 2 * math.pi / n]; ra = np.array([rr[(pl @ e) / rr > .90].max() if ((pl @ e) / rr > .90).any() else rr.max() for e in es]); ra = np.maximum(ra, (np.roll(ra, 1) + np.roll(ra, -1)) / 2); return [A_ + c + d * L_ * t + e * (k + lift) for e, k in zip(es, ra)], d, A_ + c + d * L_ * t
+    for sd in ("L", "R"):
+        bind("DEF-forearm." + sd)
+        for t in ((.53, .92) if not fem else (.80, .86, .92)):
+            q_ = loop("lowerarm01." + sd, "wrist." + sd, "lowerarm", t, .0175 if not fem else .014)
+            if q_: tube(q_[0] + q_[0][:2], [.0078 if not fem else .0050] * 16, 5, lambda i, j: hi if (i + j) % 2 else gold2, 1)
+        q_ = loop("lowerarm01." + sd, "wrist." + sd, "lowerarm", .68, .016)
+        if q_ and not fem:  # a stone on the back of the bracer, in a chased frame
+            d = q_[1]; o = np.array([0, .75, .66]); o = o - d * (o @ d); o /= np.linalg.norm(o); i_ = int(np.argmax([(p - q_[2]) @ o for p in q_[0]])); c = q_[0][i_]; rt = np.cross(d, o); k = .030
+            ngon([c + d * k * 1.5, c + rt * k * .8, c - d * k * 1.5, c - rt * k * .8, c + o * .016, c - o * .02], [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4), (0, 1, 5), (1, 2, 5), (2, 3, 5), (3, 0, 5)], [hi, gold, hi, gold] + [gold2] * 4, 1); ball(c + o * .014, .0105, RED if O["cloth"][0] < .8 else GREEN, 1, 6)
+            for t_ in (1, -1): ball(c + d * k * 1.9 * t_, .0065, PEARL, 0, 5)
+        bind("DEF-upper_arm." + sd); q_ = loop("upperarm01." + sd, "lowerarm01." + sd, "upperarm", .58, .020)
+        if q_ and not r.get("lion"):  # the crest of the armlet: a leaf that points to the shoulder, a stone, and a drop below
+            d = q_[1]; o = np.array([0, .72, .69]); o = o - d * (o @ d); o /= np.linalg.norm(o); i_ = int(np.argmax([(p - q_[2]) @ o for p in q_[0]])); c = q_[0][i_]; rt = np.cross(d, o); k = .034 if not fem else .024
+            P = [c - d * k * 2.0, c + rt * k - d * k * .5, c + rt * k * .7 + d * k * .7, c - rt * k * .7 + d * k * .7, c - rt * k - d * k * .5, c + o * .018 - d * k * .2, c - o * .022]; ngon(P, [(i, (i + 1) % 5, 5) for i in range(5)] + [(i, (i + 1) % 5, 6) for i in range(5)], [hi, gold, hi, gold, hi] + [gold2] * 5, 1)
+            ball(c + o * .016, .0110 if not fem else .008, RED if sd == "L" or 1 else GREEN, 1, 6); ball(c - d * k * 1.15 + o * .010, .0060, PEARL, 0, 5); ball(c + d * k * 1.25 + o * .004, .0072, gold, 1, 5); ball(c + d * k * 1.75 + o * .002, .0060, RED, 1, 5)
+        bind("DEF-shin." + sd); q_ = loop("lowerleg01." + sd, "foot." + sd, "lowerleg", .90, .018, 12)
+        if q_ and not fem:
+            tube(q_[0] + q_[0][:2], [.0075] * 14, 5, lambda i, j: hi if (i + j) % 2 else gold2, 1)
+            for i, p in enumerate(q_[0]): ball(p - [0, .017, 0], .0088, gold if i % 2 else hi, 1, 5)
+    # a collar of drops under the throat
+    if True:
+        bind(each); n = 11; n = 15; pts = [on(.094 * math.sin(h), top + .006 - .080 * (.5 + .5 * math.cos(h)) if abs(h) < 1.7 else top + .012, .009) for h in np.linspace(-2.05, 2.05, n) * (1 if fem else .76)]; tube(pts, [.0052] * n, 5, lambda i, j: hi if (i + j) % 2 else gold2, 1); bind(q["flesh"])
+        for i, p in enumerate(pts[3:-3]): tube([p - [0, .004, 0], p - [0, .020, -.002]], [.0042, .0088], 5, gold, 1); ball(p - [0, .026, -.003], .0068, (RED, PEARL, GREEN)[i % 3], int(i % 3 != 1), 5, (.9, 1.25, .9))
+    if r.get("engrave"):  # the breastplate: a lotus in the middle, vines to either side, a beaded border
+        bind(each); base = top - .235
+        for s in (1, -1):
+            for k in (1, .62): tube([on(s * (.030 + .115 * t) , base + k * (.075 * math.sin(t * 3.1)) + .030 * t, .003) for t in np.linspace(0, 1, 9)], [.0046, .0056, .0060, .0060, .0056, .0050, .0044, .0036, .0024], 4, hi, 1)
+            a = np.linspace(0, 5.2, 11); tube([on(s * (.118 - .026 * math.cos(h) * (1 - h / 7)), base - .030 + .026 * math.sin(h) * (1 - h / 7), .003) for h in a], np.linspace(.0052, .0022, 11), 4, hi, 1)
+            for h in (.35, .7): bind(q["flesh"]); p = on(s * (.030 + .115 * h), base + .032 * h + .058, .004); ball(p, .0072, RED if h < .5 else GREEN, 1, 5); bind(each)
+        for i in range(15): t = i / 7 - 1; bind(q["flesh"]); ball(on(.150 * t, top - .345 + .014 * t * t, .004), .0078, hi if i % 2 else gold2, 1, 5)
+    if r.get("tails"):  # the ends of his scarf fall behind, over the back: one hangs lower than the other
+        c1, c2 = r["tails"]; back = V[own & (g["arm"] < .5) & (g["headw"] < .5)]
+        def behind(px, py, lift): near = back[((back[:, 0] - px) ** 2 + (back[:, 1] - py) ** 2) < .05 ** 2]; return np.array([px, py, (near[:, 2].min() if len(near) else -.12) - lift])
+        SP = q["spine"]
+        def sway(P):
+            o = SP(P)
+            for i, p in enumerate(np.asarray(P)):
+                if p[1] < hips: o[i] = 0; o[i, g["gi"]["DEF-hips"]] = 1
+            return o
+        for s, l in ((1, .86), (-1, .70)):
+            bind(sway); n = 8; rows = []; zs = 0
+            for i in range(n):
+                t = i / (n - 1); py = top + .012 - l * t; c = behind(s * (.095 - .010 * t), max(py, hips - .02), .030 + .030 * t); zs = min(zs, c[2]); c[2] = zs if py < top - .3 else c[2]; c[1] = py; w = .040 + .034 * t
+                rows.append([c + [w * h, .012 * abs(h) * (i == n - 1), -.013 * (k % 2) * (.4 + t)] for k, h in enumerate((-1, -.5, 0, .5, 1))])
+            P = np.array(rows).reshape(-1, 3); T, cs = [], []
+            for i in range(n - 1):
+                for j in range(4): a = i * 5 + j; T += [[a, a + 5, a + 6], [a, a + 6, a + 1]]; cs += [c2 if i == n - 2 or j in (0, 3) and False else tuple(np.array(c1) * (1 - .10 * (j % 2)))] * 2
+            add(P, T + [[a, c, b] for a, b, c in T], cs + cs)
+            for j in (0, 4): tube([np.array(rows[i][j]) + [0, 0, -.002] for i in range(n)], [.0046] * n, 4, c2)
+            for i in range(1, n - 2): c = np.array(rows[i][2]) + [0, 0, -.018]; k = .012; add([c + [0, k * 1.3, 0], c + [k, 0, 0], c - [0, k * 1.3, 0], c - [k, 0, 0], c - [0, 0, .004]], [[0, 1, 4], [1, 2, 4], [2, 3, 4], [3, 0, 4]], [r.get("motif", c2)] * 4)
+            for j in range(5): p = np.array(rows[-1][j]); tube([p, p - [0, .034, 0]], [.0050, .0082], 5, c2)
+
+
+def adorn(q):
+    """q: everything rakshasa.adorn knows."""
+    g, O, r, J, A, F, V, own = (q[k] for k in ("g", "O", "r", "J", "A", "F", "V", "own")); ball, ring, leaf, bind, spine, on, S = (q[k] for k in ("ball", "ring", "leaf", "bind", "spine", "on", "S1"))
+    rings, tube, ngon, shard, add, gold, gold2, hair, hair2, lift0 = (q[k] for k in ("rings", "tube", "ngon", "shard", "add", "gold", "gold2", "hair", "hair2", "lift0")); D = lambda *p: A(*p) - A(0, 0, 0)
+    import human
+    fur = np.array(O.get("fur", hair)); fur2 = tuple(fur * .74); fur = tuple(fur); ape_ = human.LOOK.get(g["WHO"], {}).get("ape"); ym = q["ym"]
+    bind("DEF-head")
+    if ape_ and not ape_.get("bear"):
+        for s in (1, -1):  # ears that stand out a little, pointed, bare inside
+            ngon([A(s * .070, .016, .004), A(s * .070, -.030, .006), A(s * .080, -.034, -.010), A(s * .100, -.004, -.018), A(s * .104, .030, -.020), A(s * .084, .024, -.012), A(s * .084, -.002, .004), A(s * .084, -.004, -.024)],
+                 [(k, (k + 1) % 6, 6) for k in range(6)] + [(k, (k + 1) % 6, 7) for k in range(6)], [tuple(np.array(ape_["mask"]) * .86)] * 6 + [fur2] * 6)
+            for k, (yy, l, zz, o) in enumerate(((.012, .060, .038, .010), (-.014, .066, .044, .014), (-.040, .066, .050, .012), (-.064, .056, .056, .004))):  # whiskers of fur along the cheek, swept back
+                b = A(s * (.066 - .004 * k), yy, zz); shard(b, b + D(s * (o + .008), -l * .85, -.030), D(0, .012, .012), D(s * .010, 0, 0), fur if k % 2 else fur2)
+    if ape_ and ape_.get("bear"):
+        tan, pale = (.47, .35, .25), (.60, .48, .36); m = lambda w, h, yy, zz, k=0: np.array([A(a * w, yy + b * h - k * (a * a), zz - .010 * a * a) for a, b in ((-1, .35), (-1, -.35), (-.62, -1), (.62, -1), (1, -.35), (1, .35), (.55, 1), (-.55, 1))])
+        rings([m(.060, .046, -.044, .074), m(.052, .041, -.046, .112), m(.043, .034, -.051, .148), m(.036, .027, -.055, .180), m(.026, .018, -.057, .193)], lambda i, j: pale if j in (1, 2, 3) else tan if (i + j) % 2 else tuple(np.array(tan) * .90))
+        n_ = lambda a, b, c: A(a, -.040 + b * 1.2, .189 + c); ngon([n_(-.019, .013, -.004), n_(.019, .013, -.004), n_(.015, -.006, .004), n_(0, -.013, .008), n_(-.015, -.006, .004), n_(0, .004, .017), n_(0, 0, -.02)], [(k, (k + 1) % 5, 5) for k in range(5)] + [(k, (k + 1) % 5, 6) for k in range(5)], [(.045, .038, .042), (.085, .070, .074)] * 5)
+        for s in (1, -1): add([A(s * .001, -.0615, .1955), A(s * .001, -.0655, .1955), A(s * .0365, -.0640, .1800), A(s * .0365, -.0685, .1795), A(s * .0465, -.0730, .1380), A(s * .0460, -.0775, .1375)], [t for k in (0, 2) for t in ((k, k + 1, k + 3), (k, k + 3, k + 2), (k, k + 3, k + 1), (k, k + 2, k + 3))], [(.05, .035, .035)] * 8)  # the line of the mouth, level, then down
+        for s in (1, -1):  # round ears set low in the fur
+            ngon([A(s * .050, .098, -.002), A(s * .074, .052, .002), A(s * .112, .064, -.006), A(s * .124, .096, -.010), A(s * .104, .124, -.012), A(s * .072, .122, -.008), A(s * .090, .092, .000), A(s * .086, .088, -.040)], [(k, (k + 1) % 6, 6) for k in range(6)] + [(k, (k + 1) % 6, 7) for k in range(6)], [(.26, .20, .18)] * 6 + [hair, hair2] * 3)
+            for k in range(3): b = F(s * (.010 + .015 * k), .015 + .003 * k, -.003); shard(b, b + D(s * .020, .010 - .004 * k, -.002), D(s * .003, .008, 0), D(0, 0, .006), r["brow"] if k % 2 else tuple(np.array(r["brow"]) * .8))  # old silver brows
+    if r.get("tilak"):  # the mark of the devotee: a red flame between two pale strokes
+        add([F(-.0042, .018, .003), F(.0042, .018, .003), F(.0050, .036, .003), F(0, .052, .003), F(-.0050, .036, .003)], [[0, 1, 2], [0, 2, 4], [4, 2, 3]], [RED] * 3)
+        for s in (1, -1): add([F(s * .0066, .016, .003), F(s * .0092, .018, .003), F(s * .0110, .048, .003), F(s * .0080, .046, .003)], [[0, 1, 2], [0, 2, 3]] if s > 0 else [[0, 2, 1], [0, 3, 2]], [CREAM] * 2)
+    c = r.get("crown")
+    hi_ = tuple(np.minimum(1, np.array(gold) * 1.16))
+    band = lambda y0=.040, k=1: rings([ring(y0, k), ring(y0, 1.12 * k), ring(y0 + .012, 1.16 * k), ring(y0 + .026, 1.12 * k), ring(y0 + .028, k)], lambda i, j: gold2 if i == 2 and j % 2 else gold, 1, False)
+    if c == "prince":  # a closed crown, slim and swept back to one point like a flame, with a lion's face on the brow: nobody else wears this outline
+        band(); ruby = tuple(np.array(RED) * .72)
+        for k in range(2, 10): ball(ring(.053, 1.17)[k], .0068, RED if k % 2 else GREEN, 1, 5)
+        rows = ((.066, 1.04, 0), (.088, 1.07, .004), (.112, 1.00, .014), (.136, .86, .030), (.158, .69, .049), (.180, .51, .070), (.202, .34, .092), (.222, .19, .113), (.246, .045, .138))
+        rings([ring(a, b, 12, -z_) * 1.0 for a, b, z_ in rows], lambda i, j: (hi_ if j % 2 else gold) if j % 4 < 2 else ruby if 0 < i < 7 else gold2, 1)
+        for k in range(0, 12, 2): tube([(lambda P: P + (P - ring(a, 0, 12, -z_)[k]) * .035)(ring(a, b, 12, -z_)[k]) for a, b, z_ in rows[:-1]], [.0052, .0054, .0054, .0050, .0046, .0040, .0034, .0026], 4, gold, 1)
+        for a, b, z_ in (rows[3], rows[6]): p_ = ring(a, b * 1.05, 12, -z_); tube(list(p_) + list(p_[:2]), [.0062] * 14, 5, lambda i, j: hi_ if (i + j) % 2 else gold2, 1)
+        ball(A(0, .252, -.143), .0135, gold, 1, 7); ball(A(0, .268, -.151), .0085, RED, 1, 6)
+        for a, h, w in ((.80, .086, .032), (-.80, .086, .032), (1.40, .070, .030), (-1.40, .070, .030), (2.0, .056, .030), (-2.0, .056, .030), (2.6, .050, .030), (-2.6, .050, .030), (3.14, .050, .030)): leaf(a, .056, w, h, 1.13)
+        e = lambda a, b, d: A(a * 1.05, .098 + b * 1.05, .128 + d * 1.05)  # the lion
+        for rad, d, col in ((.052, -.012, gold2), (.044, .000, hi_)):
+            n = 14; P = [e(math.sin(a) * rad * (1.12 if k % 2 else .90), .004 + math.cos(a) * rad * (1.22 if k % 2 else .98), d - .10 * abs(math.sin(a)) * rad) for k, a in enumerate(np.arange(n) * 2 * math.pi / n)] + [e(0, 0, d + .012), e(0, 0, d - .03)]
+            ngon(P, [(k, (k + 1) % n, n) for k in range(n)] + [(k, (k + 1) % n, n + 1) for k in range(n)], [col if k % 2 else tuple(np.array(col) * .86) for k in range(2 * n)], 1)
+        ngon([e(-.024, .022, .012), e(-.010, .031, .016), e(.010, .031, .016), e(.024, .022, .012), e(.022, -.006, .014), e(.012, -.026, .016), e(-.012, -.026, .016), e(-.022, -.006, .014), e(0, .006, .032), e(0, 0, -.01)], [(a, (a + 1) % 8, 8) for a in range(8)] + [(a, (a + 1) % 8, 9) for a in range(8)], [gold if a % 2 else hi_ for a in range(16)], 1)
+        ngon([e(-.010, -.002, .026), e(.010, -.002, .026), e(.013, -.018, .025), e(0, -.024, .026), e(-.013, -.018, .025), e(0, -.006, .042), e(0, -.017, .039), e(0, -.006, .008)], [(0, 1, 5), (1, 2, 5), (2, 6, 5), (2, 3, 6), (3, 4, 6), (4, 5, 6), (4, 0, 5), (0, 1, 7), (1, 2, 7), (2, 3, 7), (3, 4, 7), (4, 0, 7)], [gold2, gold, gold, gold2, gold2, gold, gold] + [gold2] * 5, 1)
+        for t in (1, -1):
+            ball(e(t * .0105, .011, .025), .0042, RED, 1, 5)
+            ngon([e(t * .018, .027, .010), e(t * .029, .022, .006), e(t * .029, .038, .008), e(t * .025, .029, .017), e(t * .025, .029, 0)], [(0, 1, 3), (1, 2, 3), (2, 0, 3), (0, 1, 4), (1, 2, 4), (2, 0, 4)], [gold] * 6, 1)
+    if c == "kirita":  # the rounded crown of the temple bronzes, a small wheel behind it, and red ribbons
+        band()
+        for k in range(2, 10): ball(ring(.053, 1.17)[k], .0068, RED if k % 2 else CREAM, 1, 5)
+        rings([ring(a, b, zoff=-.03 * (a - .06)) for a, b in ((.066, 1.00), (.090, 1.02), (.112, .94), (.118, .98), (.126, .95), (.146, .76), (.151, .80), (.158, .76), (.172, .50), (.177, .54), (.183, .48), (.194, .20), (.206, .26), (.222, .03))], lambda i, j: RED if i in (3, 7) and j % 2 else gold2 if i in (2, 6, 9) else gold, 1)
+        for a, w, h in ((0, .040, .120), (.78, .030, .078), (-.78, .030, .078)): leaf(a, .054, w, h, 1.10)
+        ball(A(0, .100, .134), .0125, RED, 1, 6)
+        n = 16; C_ = A(0, .085, -.112); circ = lambda rad, dz, wv=0: np.array([C_ + np.array([math.sin(t) * rad * (1 + wv * (i % 2)), math.cos(t) * rad * (1 + wv * (i % 2)), dz]) for i, t in enumerate(np.arange(n) * 2 * math.pi / n)])
+        rings([circ(.012, .014), circ(.060, .010), circ(.066, .016), circ(.074, .010), circ(.100, .002, .13), (circ(.090, -.010, .10)), circ(.012, -.012)], lambda i, j: (gold2, gold, RED if j % 2 else gold, gold, gold2, gold2)[i], 1)
+    if c == "bear":  # a plain old band of gold with one leaf, in a shock of silvered fur
+        rng = np.random.RandomState(7); sil = r["ruff"]
+        rings([ring(a, b, 12, -.008) for a, b in ((.040, 1.00), (.070, 1.02), (.098, .86), (.116, .56), (.124, .12))], lambda i, j: hair if (i + j) % 2 else hair2)
+        for row, (y0, k0, y1, k1, n) in enumerate(((.124, .10, .094, .96, 9), (.104, .70, .060, 1.09, 14), (.072, 1.0, .020, 1.12, 16), (.030, 1.05, -.050, 1.16, 16), (-.030, 1.08, -.125, 1.24, 16))):  # thick soft fur, lying back over the skull like tiles, silvering
+            for k in range(n):
+                a = 2 * math.pi * (k + .5 * (row % 2)) / n
+                if row >= 2 and math.cos(a) > (.25 if row == 2 else -.15): continue
+                pt = lambda y_, k_: A(math.sin(a) * .092 * k_, y_, -.011 + math.cos(a) * .114 * k_); shard(pt(y0, k0), pt(y1, k1), D(math.cos(a) * .034, 0, -math.sin(a) * .034), D(math.sin(a) * .006, .010, math.cos(a) * .006), tuple(np.array(sil) * .72) if (k * 5 + row) % 6 == 0 else hair if k % 2 else hair2)
+    if r.get("ribbons"):
+        for s in (1, -1):
+            pts = [A(s * a, b, d) for a, b, d in ((.020, .070, -.118), (.044, .020, -.150), (.052, -.060, -.152), (.074, -.140, -.170))]
+            for a, b, w0, w1 in zip(pts, pts[1:], (.012, .017, .020), (.017, .020, .026)): add([a + D(-w0, 0, 0), a + D(w0, 0, 0), b + D(w1, 0, 0), b + D(-w1, 0, 0)], [[0, 1, 2], [0, 2, 3], [0, 2, 1], [0, 3, 2]], [r["ribbons"], tuple(np.array(r["ribbons"]) * .8)] * 2)
+    if r.get("ruff"):  # fur from cheek to shoulder, silver at the tips and under the chin, laid in rows like slates
+        sil = np.array(r["ruff"]); rng = np.random.RandomState(3)
+        for row, (yy, rr, dn, ln, n) in enumerate(((-.030, .084, .066, 1.16, 16), (-.066, .092, .070, 1.22, 18), (-.100, .100, .072, 1.30, 20), (-.134, .112, .070, 1.38, 22))):
+            for k in range(n):
+                lim = math.radians((56, 38, 0, 0)[row]); a = lim + (2 * math.pi - 2 * lim) * (k + .5 * (row > 1)) / (n - 1 if lim else n); p = lambda m_, y_: A(math.sin(a) * rr * m_, y_, -.012 + math.cos(a) * rr * m_)
+                shard(p(.95, yy + .016), p(ln, yy - dn * (.85 + .3 * rng.rand())), D(math.cos(a) * .034, 0, -math.sin(a) * .034), p(1.14, yy + .016) - p(.95, yy + .016), hair if (k + row) % 3 else tuple(sil * .72))
+        for row, (n, l, y_, z_) in enumerate(((5, .050, -.096, .100), (4, .062, -.120, .092), (3, .066, -.146, .082))):  # a short silver beard, thick, in three layers
+            for k in range(n): a = (k - (n - 1) / 2) * .019; shard(A(a, y_, z_ - 6 * a * a), A(a * 1.15, y_ - l, z_ - .008), D(.017, 0, 0), D(0, 0, .016), tuple(np.array(r["ruff"]) * (1.12 if (k + row) % 2 else .95)))
+    if c == "jata":  # hair of the exile, wound in coils on the crown, tied with beads and a flower, the rest falling behind the shoulders
+        k0 = r.get("knot", 1.0); wrap = lambda h, y0: [ring(a, b, 12, h) for a, b in y0]
+        n = 14; lock = lambda yy, rad, z0, wv: np.array([A(math.sin(a) * rad * (1 + wv * (i % 2)), yy, z0 + math.cos(a) * rad * 1.08 * (1 + wv * (i % 2))) for i, a in enumerate(np.arange(n) * 2 * math.pi / n)]); hue = (hair, hair2, hair, tuple(np.minimum(1, np.array(hair) * 1.6)))
+        up1 = lambda t: .092 + (t - .092) * k0; k0 = r.get("knot", 1.0)
+        rings([lock(up1(a), b, z_, w_) for a, b, z_, w_ in ((.092, .060, -.018, .10), (.112, .042, -.022, .12), (.124, .031, -.024, .10), (.136, .033, -.026, .14), (.154, .040, -.031, .20), (.174, .039, -.038, .22), (.194, .029, -.046, .20), (.208, .014, -.053, .14), (.213, .001, -.056, 0))], lambda i, j: hue[(j // 2 + (i > 3)) % 4] if j % 2 else hair2)  # matted locks drawn up and bound
+        for yy, rad, col, z0 in ((.120, .040, r["band"], -.023), (.127, .040, gold, -.024)): p_ = lock(up1(yy), rad, z0, 0); tube(list(p_) + list(p_[:2]), [.0052] * 16, 5, col, int(col is gold))
+        for k in range(12): a = 2 * math.pi * k / 12; ball(A(math.sin(a) * .060, up1(.104), -.020 + math.cos(a) * .064), .0085, WOOD if k % 6 else gold, int(k % 6 == 0), 5)
+        f_ = A(0, .108, .034)  # a jewel and its two leaves
+        for t_ in (0, 1, -1): shard(f_ + D(0, -.006, 0), f_ + D(t_ * .030, .050 - .016 * abs(t_), .004), D(.012, 0, 0) if not t_ else D(.006, .008 * t_, 0), D(0, 0, .007), gold if not t_ else gold2, 1)
+        ball(f_ + D(0, .006, .010), .0085, RED if r.get("tilak") else BLUE, 1, 6)
+        for row, (n, l, z0) in enumerate(((7, .235, -.088), (6, .180, -.108))):
+            for k in range(n):
+                a = (k - (n - 1) / 2) * .30; b = A(math.sin(a) * .080, .020 - .01 * row, -math.cos(a) * .082 - .010 * row); m = A(math.sin(a) * .094, -.080, -math.cos(a) * .100 - .014); e = A(math.sin(a) * .100, -l, -.128 - .010 * (k % 2)); w = D(math.cos(a) * .021, 0, math.sin(a) * .021); o = D(math.sin(a) * .010, 0, -.012)
+                shard(m, b, w, o, hair if (k + row) % 2 else hair2); shard(m, e, w, o, hair2 if (k + row) % 2 else hair)
+    if r.get("bride"):  # her hair is gathered in a low knot at the nape
+        ball(A(0, -.070, -.078), .078, hair, 0, 10, (.95, .85, .62)); ball(A(0, -.030, -.066), .074, hair2, 0, 10, (1, .8, .7))
+        for k in range(9): a = (k - 4) * .30; ball(A(math.sin(a) * .066, -.066 + .010 * math.cos(3 * a), -.080 - math.cos(a) * .046), .0100, (.97, .95, .90) if k % 2 else (.99, .80, .30), 0, 6)
+    if r.get("bride"):  # the jewel in the parting, strings of pearl over the hair, bell earrings
+        PEARL = (.95, .92, .84)
+        top_ = [A(0, y_, z_) for y_, z_ in ((.108, .050), (.092, .078), (.074, .096))]; tube(top_, [.0032] * 3, 4, gold, 1)
+        p = F(0, .050, .006); ball(p, .0105, gold, 1, 7, (1, 1, .5)); ball(p + D(0, 0, .004), .0062, RED, 1, 6); ball(p + D(0, -.012, .001), .0042, PEARL, 0, 5)
+        for s in (1, -1):
+            e = A(s * .071, -.030, .022); ball(e, .0088, gold, 1, 6); ball(e + D(0, 0, .006), .0048, RED, 1, 5); tube([e + D(0, -.008, 0), e + D(0, -.020, 0)], [.0024] * 2, 4, gold2, 1)
+            rs = [np.array([e + D(math.sin(a) * rr, yy, math.cos(a) * rr) for a in np.arange(8) * math.pi / 4]) for yy, rr in ((-.018, .003), (-.026, .010), (-.036, .0135), (-.038, .012), (-.036, .002))]; rings(rs[::-1], gold, 1)
+            for k in range(6): ball(e + D(math.sin(k * 1.05) * .0125, -.042, math.cos(k * 1.05) * .0125), .0030, PEARL, 0, 4)
+    if ape_ and ape_.get("bear"):  # a small warm light under the brow
+        for s in (1, -1):
+            p = F(s * .0315, .0010, .0012); oval = lambda w, h, z_: [p + D(math.cos(a) * w, math.sin(a) * h, z_) for a in np.arange(8) * math.pi / 4]
+            for w, h, z_, col in ((.0074, .0030, .0004, (.40, .20, .07)), (.0036, .0030, .0014, (.05, .03, .03))): add(oval(w, h, z_), [[0, k, k + 1] for k in range(1, 7)], [col] * 6)
+    if r.get("claws"):
+        ft = np.array(g["dense"]); fw = g["part"]("toe", "foot") > .4
+        for s, sd in ((1, "L"), (-1, "R")):
+            bind("DEF-toe." + sd); f_ = ft[g["isin_used"] & fw & (g["x"] * s > 0)]; x0, x1 = np.percentile(f_[f_[:, 2] > np.percentile(f_[:, 2], 75)][:, 0], (6, 94))
+            for k in range(5): px = x0 + (x1 - x0) * (k + .5) / 5; n_ = f_[np.abs(f_[:, 0] - px) < .022]; pz = n_[:, 2].max(); shard(np.array([px, .046, pz - .012]), np.array([px, .010, pz + .048]), np.array([.0095, 0, 0]), np.array([0, .011, .004]), (.16, .13, .12))
+    detail(q)
+    # --- on the body
+    top = J["DEF-neck"][1]; bind(spine)
+    if r.get("moon"):  # the pale crescent of his kind
+        P = [on(.105 * t, top - .125 - .060 * (1 - t * t) - w * (1 - t * t) - .012 * w, .008) for w in (0, .055) for t in np.linspace(-1, 1, 9)]; add(P, [t for a in range(8) for t in ((a, a + 9, a + 10), (a, a + 10, a + 1))], [(.84, .80, .72)] * 16)
+    if r.get("janeu"):  # the sacred thread, from the left shoulder to the right hip
+        bind(lambda P: np.vstack([q["flesh"]([p]) for p in P])); tube([on(.118 - .27 * t, top - .035 - .42 * t, .006) for t in np.linspace(0, 1, 15)], [.0058] * 15, 5, CREAM)
+    bind(q["flesh"])
+    for kind in ((r["garland"],) if isinstance(r.get("garland"), str) else r.get("garland") or ()):
+        tul = kind == "tulasi"; fl = kind != "rudraksha"; dep = .40 if tul else .36 if fl else r.get("drop", .27); way = lambda t: on((.128 if fl or dep == .27 else .098) * np.sign(t) * abs(t) ** .8, top - .040 - dep * (1 - abs(t) ** 2.0), .016 + .012 * tul + .060 * max(0, abs(t) - .45))
+        P = np.array([way(t) for t in np.linspace(-1, 1, 81)]); d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]; n = int(d[-1] / (.0285 if fl else .0262)) // 2 * 2 + 1
+        for i in range(n):
+            p = np.array([np.interp(d[-1] * i / (n - 1), d, P[:, a]) for a in range(3)])
+            if fl: ball(p, .0165 if i % 2 else .0190, (((.16, .38, .12), (.95, .92, .84), (.12, .30, .10), (.96, .66, .12)) if tul else ((.96, .62, .06), (.86, .10, .06), (.96, .88, .72), (.86, .10, .06)))[i % 4], 0, 6, (1, .8, 1))
+            else: ball(p, .0145, WOOD if i % 6 != 3 else gold, int(i % 6 == 3), 6)
+        if fl:
+            p = on(0, top - .040 - dep, .014); ball(p - [0, .030, 0], .024, (.86, .10, .06), 0, 7); ball(p - [0, .056, 0], .016, (.96, .62, .06), 0, 6)
+        else: p = on(0, top - .040 - dep, .014); ball(p + [0, -.032, .018], .022, (.80, .88, .95), 1, 6)
+    if r.get("lion"):  # the lions of Kishkindha: a face of gold on each shoulder, its mane laid back in leaves
+        for s, sd in ((1, "L"), (-1, "R")):
+            bind("DEF-upper_arm." + sd); j = J["DEF-upper_arm." + sd]; nn = np.array([s * .10, .74, .66]); nn /= np.linalg.norm(nn); up = np.array([-s, 0, 0.]); up -= nn * (up @ nn); up /= np.linalg.norm(up); rt = np.cross(up, nn)
+            c0 = j + np.array([s * .052, 0, 0]); near = V[own & (np.linalg.norm(V - c0, axis=1) < .17)] - c0; al = near @ nn - 2.2 * np.linalg.norm(near - np.outer(near @ nn, nn), axis=1); d_ = (near[np.argsort(al)[-6:]] @ nn).max() + .002
+            e = lambda a, b, d: c0 + rt * a * 1.18 + up * b * 1.18 + nn * (d_ + d * 1.18)
+            # the shoulder plate under it, three leaves deep
+            for t, (rad, d, col) in enumerate(((.108, -.040, gold2), (.092, -.018, gold), (.074, .000, gold2))):
+                n = 12; P = [e(math.sin(a) * rad * (1.10 if k % 2 else .94), math.cos(a) * rad * (1.10 if k % 2 else .94), d - .020 * (rad / .1)) for k, a in enumerate(np.arange(n) * 2 * math.pi / n)] + [e(0, 0, d + .022), e(0, 0, d - .05)]
+                ngon(P, [(k, (k + 1) % n, n) for k in range(n)] + [(k, (k + 1) % n, n + 1) for k in range(n)], [col if k % 2 else tuple(np.array(col) * .88) for k in range(2 * n)], 1)
+            ngon([e(-.040, .034, .016), e(-.018, .050, .022), e(.018, .050, .022), e(.040, .034, .016), e(.038, -.006, .018), e(.020, -.038, .022), e(-.020, -.038, .022), e(-.038, -.006, .018), e(0, .008, .046), e(0, 0, -.01)], [(a, (a + 1) % 8, 8) for a in range(8)] + [(a, (a + 1) % 8, 9) for a in range(8)], [gold if a % 2 else tuple(np.minimum(1, np.array(gold) * 1.10)) for a in range(16)], 1)
+            ngon([e(-.017, -.004, .036), e(.017, -.004, .036), e(.021, -.028, .034), e(0, -.036, .036), e(-.021, -.028, .034), e(0, -.010, .058), e(0, -.026, .054), e(0, -.01, .01)], [(0, 1, 5), (1, 2, 5), (2, 6, 5), (2, 3, 6), (3, 4, 6), (4, 5, 6), (4, 0, 5), (0, 1, 7), (1, 2, 7), (2, 3, 7), (3, 4, 7), (4, 0, 7)], [gold2, gold, gold, gold2, gold2, gold, gold] + [gold2] * 5, 1)
+            for t in (1, -1):
+                ball(e(t * .018, .016, .034), .0068, RED, 1, 5); shard(e(t * .006, .026, .040), e(t * .034, .034, .026), up * .006, nn * .006, gold2, 1)
+                ngon([e(t * .030, .040, .014), e(t * .046, .034, .010), e(t * .046, .056, .012), e(t * .040, .044, .024), e(t * .04, .044, 0)], [(0, 1, 3), (1, 2, 3), (2, 0, 3), (0, 1, 4), (1, 2, 4), (2, 0, 4)], [gold] * 6, 1)
+            tube([e(-.018, -.030, .044), e(0, -.040, .050), e(.018, -.030, .044)], [.0035] * 3, 4, gold2, 1)
+    if r.get("pelt"):  # shaggy fur, lying along the limb in clumps
+        bind(q["flesh"]); rng = np.random.RandomState(11); full = np.array(g["dense"]); wm, idx = g["wm"], {n: i for i, n in enumerate(g["names"])}; x, y, z = g["x"], g["y"], g["z"]
+        w = lambda *k: sum(wm[:, i] for n, i in idx.items() if n.startswith(k)); used = g["isin_used"]
+        for what, n, l in r["pelt"]:
+            for s, sd in ((1, "L"), (-1, "R")):
+                a, b = {"shoulder": ("upperarm01.", "lowerarm01."), "upperarm": ("upperarm01.", "lowerarm01."), "lowerarm": ("lowerarm01.", "wrist."), "lowerleg": ("lowerleg01.", "foot."), "back": ("spine01", "spine05"), "chest": ("spine01", "spine05")}[what]
+                a, b = (g["Hd"][k + sd] if k.endswith(".") else np.array([s * .08, yy, -.02]) for k, yy in ((a, 1.50), (b, 1.05))); ax_ = (b - a) / np.linalg.norm(b - a); t = (full - a) @ ax_ / np.linalg.norm(b - a)
+                sel = used & (x * s > .02) & {"shoulder": (w("clavicle", "shoulder") > .25) & (y > 1.36), "upperarm": (w("upperarm") > .6) & (t > .02) & ((t < .30) | (t > .66)), "lowerarm": (w("lowerarm") > .6) & (t < .26), "lowerleg": (w("lowerleg") > .6) & (t < .62) & (y < O["low"] + .02), "chest": (g["arm"] < .5) & (z > .02) & (y > 1.12) & (y < 1.44) & (x * s > .03), "back": (g["arm"] < .5) & (z < -.05) & (y > 1.08) & (y < 1.45)}[what]
+                c = np.where(sel)[0]
+                if not len(c): continue
+                for i in rng.choice(c, min(n // 2 if what in ("back", "chest", "lowerleg") else n, len(c)), False):
+                    p = full[i]; o = p - a - ax_ * ((p - a) @ ax_) if what not in ("shoulder", "back", "chest") else np.array([0, 0, 1.]) if what == "chest" else np.array([0, 1, 0.]) if what == "shoulder" else np.array([0, 0, -1.]); o = o / (np.linalg.norm(o) + 1e-9); sd_ = np.cross(ax_, o); k = l * (.75 + .5 * rng.rand())
+                    way_ = ax_ if what != "shoulder" else np.array([s, -.15, 0.]); shard(p - o * .006, p + way_ * k + o * k * .13, sd_ * l * .33, o * .014, fur if rng.rand() < .6 else fur2 if rng.rand() < .8 or not r.get("ruff") else tuple(np.array(r["ruff"]) * .6))

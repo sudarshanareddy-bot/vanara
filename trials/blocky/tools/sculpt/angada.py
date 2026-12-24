@@ -5,7 +5,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy, numpy as np
 bpy.ops.wm.read_factory_settings(use_empty=True)
 from mathutils.kdtree import KDTree
-import body, human
+import body, human, rakshasa, heroes
 
 OUT = sys.argv[1]
 # Who it is: the same way of building, other proportions, colours and clothes. Own designs.
@@ -26,14 +26,15 @@ CAST = {
     "lakshmana": {"mark": (.80, .16, .08), "m": .95, "skin": (.86, .62, .45), "muzzle": (.86, .62, .45), "cloth": (.88, .30, .06), "trim": (.95, .66, .14), "beard": False, "tail": False, "crown": "bun", "plate": False, "low": .20, "sash": (.95, .66, .14), "ears": False, "holds": "bow", "quiver": True},
     "sita": {"female": True, "skin": (.86, .62, .45), "muzzle": (.86, .62, .45), "cloth": (.86, .25, .07), "trim": (.95, .66, .14), "beard": False, "tail": False, "crown": "veil", "plate": False, "mark": (.72, .06, .05), "sari": True, "sash": (.93, .36, .08), "ears": False},
     "chapala": {"female": True, "skin": (.70, .44, .28), "hair": (.27, .13, .07), "muzzle": (.84, .58, .42), "cloth": (.10, .40, .30), "trim": (.95, .66, .14), "beard": False, "crown": "tuft", "plate": False, "snout": .006, "holds": "spear"},
-    "kumbhakarna": {"beads": False, "m": 1.9, "extra": {"universal-male-young-maxmuscle-maxweight": 1.0}, "wide": 1.12, "skin": (.66, .48, .37), "hair": (.10, .055, .04), "muzzle": (.66, .48, .37), "cloth": (.07, .13, .42), "trim": (.66, .05, .10), "stache": True, "tail": False,
-                    "crown": "hair", "low": .16, "ears": False},
-    "ravana": {"m": 1.9, "extra": {"universal-male-young-maxmuscle-maxweight": .15}, "wide": 1.10, "skin": (.60, .44, .36), "hair": (.06, .04, .045), "muzzle": (.60, .44, .36), "cloth": (.10, .10, .42), "trim": (.66, .05, .10), "beard": False, "stache": True, "tail": False, "low": .16, "heads": 10, "ears": False, "holds": "sword"},
+    "kumbhakarna": {"beads": False, "m": 1.9, "extra": {"universal-male-young-maxmuscle-maxweight": 1.35}, "wide": 1.22, "belly": .25, "skin": (.70, .56, .47), "hair": (.19, .165, .165), "muzzle": (.66, .48, .37), "cloth": (.05, .15, .60), "trim": (.70, .04, .16), "stache": True, "tail": False,
+                    "crown": "hair", "low": .13, "ears": False, "mantle": True, "front": 1.62, "shoes": (.30, .13, .08), "ash": True},
+    "ravana": {"m": 1.9, "extra": {"universal-male-young-maxmuscle-maxweight": .15}, "wide": 1.10, "skin": (.60, .44, .36), "hair": (.06, .04, .045), "muzzle": (.60, .44, .36), "cloth": (.55, .045, .085), "trim": (.16, .19, .33), "beard": False, "stache": True, "tail": False, "low": .16, "heads": 10, "ears": False, "holds": "sword", "mantle": True, "front": 1.55, "shoes": (.34, .12, .08)},
 }
+CAST.update(rakshasa.CAST); human.LOOK.update(rakshasa.LOOK); human.PAINT = rakshasa.face; CAST.update(heroes.CAST); human.LOOK.update(heroes.LOOK); human.APE, human.TINT = heroes.ape, heroes.tint
 O = {**BASE, **CAST[WHO]}
 HUMAN = WHO in human.LOOK  # people have heads cut from the sculpt itself (human.py)
 CALM = WHO in ("rama", "lakshmana", "sita")  # gentle faces: level brows, open eyes, the start of a smile
-if os.environ.get("EMPTY"): O["holds"], O["tail"] = None, False  # for a figure of the game that has its own weapon and tail
+if os.environ.get("EMPTY"): O["holds"] = None  # for a figure of the game that is given its weapon there
 RIG = os.environ.get("RIG")  # a path: write him standing at rest, bound to the bones of the game's own Angada
 M = 1.45
 M = O["m"]
@@ -57,6 +58,11 @@ sh = np.clip((v[:, 1] - 1.12) / .22, 0, 1) * np.clip((1.52 - v[:, 1]) / .06, 0, 
 if O["female"]: sh = sh * 0
 wide = (1 + .07 * sh) * (1 + (O["wide"] - 1) * np.clip((v[:, 1] - .9) / .3, 0, 1) * np.clip((1.52 - v[:, 1]) / .06, 0, 1))
 v[:, 0] *= wide; v[:, 2] = v[:, 2] * (1 + .08 * sh)
+if O.get("belly"):  # a belly that hangs over the belt
+    big = O["belly"] > .2; b_ = g(v, (0, 1.10 if big else 1.08, .10), (.23, .165, .18) if big else (.17, .12, .16)) * (np.abs(v[:, 0]) < .30); v[:, 2] += O["belly"] * b_
+    v[:, 0] *= 1 + (1.15 if big else 1.6) * O["belly"] * np.exp(-((v[:, 1] - 1.08) / (.17 if big else .11)) ** 2) * (np.abs(v[:, 0]) < .30); v[:, 1] -= .25 * O["belly"] * b_
+if O.get("gaunt"):  # skin over bones
+    b_ = np.exp(-((v[:, 1] - 1.10) / .085) ** 2) * (np.abs(v[:, 0]) < .22); v[:, 0] *= 1 - .16 * b_; v[:, 2] *= 1 - .24 * b_
 # men and women as Valmiki describes them (Sundara Kanda 35 and 15): his broad shoulders and firm waist, her slender waist
 if HUMAN:
     bell = lambda c_, r_: np.exp(-((v[:, 1] - c_) / r_) ** 2) * (np.abs(v[:, 0]) < .24)
@@ -127,9 +133,12 @@ def tree(p, ids):
     k.balance(); return k
 def skin(P, k): return wm[[k.find(q)[1] for q in P]]
 
+SOFT = False  # narrow bands: faces that lie half in them count
 def shell(sel, grow, n, col, metal=False, relax=0, thick=True, hold=None):
     """A plate or cloth cut from the body's own surface and lifted off it."""
-    fs = [f for f in faces if all(sel[a] for a in f)]
+    fs = [f for f in faces if (sum(sel[a] for a in f) * 2 >= len(f) if SOFT else all(sel[a] for a in f))]
+    if SOFT: sel = np.isin(np.arange(N), np.array([a for f in fs for a in f])); fs = fs if len(fs) > 3 else []
+    if not fs: return
     p = v + nm2 * (grow[:, None] if isinstance(grow, np.ndarray) else grow)
     if relax: p = smooth(p, sel, relax)
     if not metal:  # each leg's cloth stays on its own side
@@ -148,19 +157,31 @@ def shell(sel, grow, n, col, metal=False, relax=0, thick=True, hold=None):
         if R: out.append([Q, np.array(R), [np.array(cs[0]) * .8] * len(R), metal, np.vstack([w, w]), hold])
 
 # --- the body in large planes; head and hands are designed further down -----------------
-v += nm2 * (-.45 if O["sari"] else 0 if O["female"] else 1) * (.009 * arm * (1 - hand) + .005 * part("lowerleg"))[:, None]; x, y, z = v.T  # sturdier limbs
+v += nm2 * (-.45 if O["sari"] else 0 if O["female"] else 1) * (.009 * arm * (1 - hand) + .005 * part("lowerleg") + O.get("buff", 0) * (.075 * part("upperarm") + .055 * part("lowerarm") + .085 * part("upperleg") + .060 * part("lowerleg") + .100 * np.clip((v[:, 1] - 1.12) / .12, 0, 1) * np.clip((1.47 - v[:, 1]) / .05, 0, 1) * (part("upperarm", "lowerarm") < .3)))[:, None]; x, y, z = v.T  # sturdier limbs
+if O.get("paw"):  # a bear's: thick to the wrist and the ankle, on broad feet
+    v += nm2 * (.018 * part("lowerarm") * (1 - hand) + .020 * part("upperarm") + .026 * part("lowerleg"))[:, None]; w_ = part("foot", "toe")
+    for s in (1, -1):
+        m_ = (v[:, 0] * s > 0); c_ = bones["foot.L" if s > 0 else "foot.R"][0]; v[m_, 0] += ((v[:, 0] - c_[0]) * .50 * w_)[m_]; v[m_, 2] += ((v[:, 2] - c_[2]) * .30 * w_)[m_]; v[m_, 1] += (np.maximum(v[:, 1], 0) * .35 * w_)[m_]
+    x, y, z = v.T
 bare = smooth(v, isin_used & (headw < .6), 2)
 gone = ((y > ey - .112) & (headw > .5)) | (hand > .5)
-if O["sari"]: gone |= (y > .10) & (y < .985) & (arm < .3) & (hand < .1)  # under the skirt
-P, T = reduce(bare, [f for f in faces if not all(gone[a] for a in f)], 1000)
+if O["sari"]: gone |= (y > .10) & (y < .985) & (arm < .3) & (hand < .1) | (y < .12) & (z < bones["foot.L"][0][2] + .035)  # under the skirt
+# hollows between the muscles lie a little darker, ridges a little lighter
+sunk = np.array([((v[nb[i]].mean(0) - v[i]) @ nm[i]) / (np.linalg.norm(v[nb[i]] - v[i], axis=1).mean() + 1e-9) if nb[i] else 0 for i in range(N)]); sunk = smooth(sunk, isin_used, 2)
+relief = lambda i, c: tuple(np.clip(np.array(c) * (1 - np.clip(sunk[i] * 2.6, -.07, .30)), 0, 1))
+P, T = reduce(bare, [f for f in faces if not all(gone[a] for a in f)], 1900 if (O.get("rak") or {}).get("hero") else 1000)
 kb = tree(bare, used); near = np.array([kb.find(m)[1] for m in P[T].mean(1)])
-def bodycol(i): return RED if leg[i] > .3 and y[i] > LOW + .035 and not O["sari"] else SKIN
-out.append([P, T, [bodycol(i) for i in near], False, skin(P, kb)])
+wm_part = (part("lowerarm") + part("lowerleg") + part("upperarm") * (z < -.0)) > .5
+if O["sari"]:  # nothing of her shows through a seam of the cloth: under it she is painted in its colour
+    under = lambda s_: (lambda a, b: (v - a) @ ((b - a) / ((b - a) @ (b - a))))(bones["upperarm01." + s_][0], bones["lowerarm01." + s_][0])
+    clad = (headw < .62) & (y > .90) & (y < 1.44) & ((arm < .60) | ((np.where(x > 0, under("L"), under("R")) < .50) & (y > 1.15)))
+def bodycol(i): return ORANGE if O["sari"] and clad[i] else tuple(np.array(O["fur"]) * (1 - .10 * (i % 2))) if O.get("fur") and (wm_part[i] or (z[i] < -.030 and arm[i] < .5 and y[i] > .95)) and not (leg[i] > .3 and y[i] > LOW + .035) else RED if leg[i] > .3 and y[i] > LOW + .035 and not O["sari"] else SKIN
+out.append([P, T, [relief(i, bodycol(i)) for i in near], False, skin(P, kb)])
 
 # --- what he wears, cut from the body -------------------------------------------------
 # the breastplate, a collar over it, the belt; arms stay bare but for a band and a bracer
 torso = (arm < .40) & (headw < .62)
-if O["plate"]: shell(torso & (y > 1.175) & (y < 1.475), .012, 150, lambda m: GOLD2 if m[1] < 1.20 else GOLD, True, 3)
+if O["plate"]: shell(torso & (y > 1.175) & (y < 1.475), .012 if not (O.get("rak") or {}).get("lames") else .030, 150, lambda m: GOLD2 if m[1] < 1.20 else GOLD, True, 3)
 if O["sari"]:  # her cloth covers her from the collar to the hips, with short sleeves
     reach = lambda s_: (lambda a, b: (v - a) @ ((b - a) / ((b - a) @ (b - a))))(bones["upperarm01." + s_][0], bones["lowerarm01." + s_][0])
     short = np.where(x > 0, reach("L"), reach("R")) < .52
@@ -170,6 +191,12 @@ if O["collar"]: shell((arm < .62) & (headw < .75) & (y > (1.405 if O["plate"] el
 slant = lambda k, m: x * k + (y - 1.27) * m  # a band from one shoulder to the other hip
 if O["sash"]: shell(torso & (np.abs(slant(.80, -.60)) < (.085 if O["female"] else .060)) & (y > 1.0) & (y < 1.49), .026, 170 if O["female"] else 110, O["sash"], False, 14 if O["female"] else 4)
 if O["thread"]: shell(torso & (np.abs(slant(.80, -.60)) < .026) & (y > 1.0) & (y < 1.49), .016, 70, (.93, .88, .76), False, 2)
+if O.get("mantle"):  # gold over both shoulders, down to the arm rings, and a broad belt
+    cap = np.maximum(np.where(x > 0, (lambda a, b: (v - a) @ ((b - a) / ((b - a) @ (b - a))))(bones["upperarm01.L"][0], bones["lowerarm01.L"][0]), 0), np.where(x < 0, (lambda a, b: (v - a) @ ((b - a) / ((b - a) @ (b - a))))(bones["upperarm01.R"][0], bones["lowerarm01.R"][0]), 0))
+    shell((headw < .72) & (y > 1.33) & (y < 1.50) & (cap < .40) & (part("lowerarm") < .1), .026, 130, GOLD, True, 4)
+    shell((y > .955) & (y < 1.10) & (arm < .3) & (hand < .1), .030, 80, GOLD2, True, 5)
+if O.get("shoes"):
+    for s in (1, -1): shell((x * s > .02) & (part("foot", "toe") > .4) & (y < .11), .012, 90, O["shoes"], False, 3)
 shell((y > (1.015 if O["sari"] else .985)) & (y < (1.062 if O["sari"] else 1.075)) & (arm < .3), .017 if O["sari"] else .020, 70, GOLD, True, 3)
 for s in (1, -1):
     along = ((v - bones["lowerarm01.L" if s > 0 else "lowerarm01.R"][0]) @ (lambda d: d / np.linalg.norm(d) ** 2)(bones["lowerarm02.L" if s > 0 else "lowerarm02.R"][1] - bones["lowerarm01.L" if s > 0 else "lowerarm01.R"][0]))
@@ -181,21 +208,26 @@ if not O["sari"]:
           hold=(lambda p_: (p_[1] - LOW - .06) / (.94 - LOW)) if LOW > .4 else (lambda p_: 1 if p_[1] > .93 or p_[1] < LOW + .045 else .10 + .5 * max(0, (p_[1] - .80) / .13)))
     for s in (1, -1): shell((x * s > .035) & (y > LOW - .08) & (y < LOW + .035) & (arm < .3) & (hand < .1), flare + .006, 34, ORANGE, False, 6)
 
+if O.get("rak"):
+    SOFT = True; rakshasa.dress(globals()); SOFT = False
 # --- ornament that lies on the body: a string of beads, a pendant, the clasp of the belt
 fr = np.where(isin_used & (arm < .3) & (z > 0) & (y > .9) & (y < 1.52))[0]
 def on_chest(px, py, lift):
+    top_ = max((c_ for c_ in (human.cast(np.asarray(P_), np.asarray(T_), px, py) for P_, T_, *_ in WORN) if c_ == c_), default=None)  # what he wears there: the string lies on the armour, not in it
+    if top_ is not None: return np.array([px, py, top_ + lift])
     d = (x[fr] - px) ** 2 + (y[fr] - py) ** 2; q = fr[np.argsort(d)[:6]]; return np.array([px, py, z[q[:3] if HUMAN else q].max() + lift])
+WORN = list(out)
 def stud(c, r_, dz, col, n=6, metal=True):  # a cut stone: a flat pyramid of n sides
     P = np.array([c + [math.sin(a) * r_[0], math.cos(a) * r_[1], 0] for a in np.arange(n) * 2 * math.pi / n] + [c + [math.sin(a) * r_[0] * .5, math.cos(a) * r_[1] * .5, dz] for a in np.arange(n) * 2 * math.pi / n] + [c + [0, 0, dz * 1.15]])
     T = [t for k in range(n) for t in ((k, k + n, (k + 1) % n + n), (k, (k + 1) % n + n, (k + 1) % n), (k + n, 2 * n, (k + 1) % n + n))]
     out.append([P, np.array(T), [np.array(col) * (.85 + .15 * (i % 2)) for i in range(len(T))], metal, skin(P, kb)])
-over_ = .030 if O["plate"] else .020
+over_ = .003
 if O["beads"] and not O["sari"]:
     for wide_, low_, r0, col in ((.100 if HUMAN else .115, .235, .0105, (.36, .13, .06)), (.080 if HUMAN else .090, .135, .0095, GOLD)):
         for t in np.linspace(-1, 1, 23 if HUMAN else 17): stud(on_chest(wide_ * t, 1.445 - low_ * (1 - abs(t) ** 1.7), over_), (r0, r0), r0, col, 5, col == GOLD)
     stud(on_chest(0, 1.445 - .165, over_), (.024, .032), .016, GOLD); stud(on_chest(0, 1.445 - .165, over_ + .010), (.011, .016), .014, (.70, .05, .08), 6)
 if O["buckle"]:
-    c_ = on_chest(0, 1.030, .030); stud(c_, (.060, .044), .020, GOLD, 8); stud(c_ + [0, 0, .012], (.022, .020), .018, (.70, .05, .08), 6)
+    c_ = on_chest(0, 1.030, .002); stud(c_, (.060, .044), .020, GOLD, 8); stud(c_ + [0, 0, .012], (.022, .020), .018, (.70, .05, .08), 6)
 
 # --- the pose: a foot up on a stone, leaning on the knee, the gada planted ---------------
 def R(ax, a):
@@ -339,9 +371,13 @@ for s in "LR":
     BIND = "DEF-upper_arm." + s; A, B = Hd["upperarm01." + s], Hd["lowerarm01." + s]; d = B - A; L_ = np.linalg.norm(d); d /= L_; u, w = frame(d)
     near_ = dense[isin_used & (part("upperarm") > .6) & (x * (1 if s == "L" else -1) > 0)]; t = (near_ - A) @ d / L_; rs = []
     for tt, g_ in ((.50, .003), (.50, .013), (.57, .017), (.66, .013), (.66, .003)):
-        pts = near_[np.abs(t - tt) < .05] - A; ring = []
+        pts = near_[np.abs(t - tt) < .05] - A; mid_a = pts - np.outer(pts @ d, d); mid_a = (mid_a.max(0) + mid_a.min(0)) / 2; pts = pts - mid_a; ring = []  # round the middle of the arm, not its bone
+        if (O.get("rak") or {}).get("hero"):  # it lies close on the arm all the way round
+            pts = near_[np.abs(t - tt) < .030] - A - mid_a; pts = pts - np.outer(pts @ d, d); far_ = np.linalg.norm(pts, axis=1) + 1e-9
+            es = [u * math.cos(a) + w * math.sin(a) for a in np.arange(14) * 2 * math.pi / 14]; ra = np.array([far_[(pts @ e) / far_ > .92].max() if ((pts @ e) / far_ > .92).any() else np.median(far_) for e in es]); ra = np.maximum(ra, (np.roll(ra, 1) + np.roll(ra, -1)) / 2)
+            rs.append(np.array([A + mid_a + d * L_ * tt + e * (k + (g_ - .003) * .8 - .004 * (g_ < .005)) for e, k in zip(es, ra)])); continue
         for a in np.arange(9) * 2 * math.pi / 9:
-            e = u * math.cos(a) + w * math.sin(a); ring.append(A + d * L_ * tt + e * ((pts @ e).max() + g_))
+            e = u * math.cos(a) + w * math.sin(a); ring.append(A + mid_a + d * L_ * tt + e * ((pts @ e).max() + g_))
         rs.append(np.array(ring))
     rings(rs, GOLD, 1, False)
 
@@ -354,7 +390,7 @@ if O["sari"]:
             for sd, w_ in (("L", l_), ("R", 1 - l_)): o[q, gi["DEF-thigh." + sd]] = .8 * t * w_
         return o
     hy = Hd["upperleg01.L"][1]; mid0 = (Hd["upperleg01.L"] + Hd["upperleg01.R"]) / 2; rs = []
-    for yy, rx, rz in ((1.20, .122, .112), (1.10, .158, .140), (.97, .186, .152), (.82, .190, .160), (.55, .172, .156), (.30, .182, .172), (.10, .245, .240), (.035, .270, .262)):
+    for yy, rx, rz in ((1.20, .122, .112), (1.10, .158, .140), (.97, .186, .152), (.82, .190, .160), (.55, .172, .156), (.30, .182, .172), (.10, .255, .270), (.035, .285, .305)):
         rs.append(np.array([[mid0[0] + math.sin(a) * rx * 1.14 * (1 + (.07 * (1.1 - yy) if j % 2 else 0)), hy * yy, mid0[2] + .012 + math.cos(a) * rz * (1 + (.07 * (1.1 - yy) if j % 2 else 0))] for j, a in enumerate(np.arange(18) * 2 * math.pi / 18)]))
     fine_ = []  # more rows, for the cloth to bend in
     for a_1, a_2 in zip(rs, rs[1:]): fine_ += [a_1] + ([a_1 * (1 - q) + a_2 * q for q in (1 / 3, 2 / 3)] if a_1[0][1] - a_2[0][1] > .14 else [])
@@ -362,23 +398,23 @@ if O["sari"]:
     rings(rs[::-1], lambda i, j: ORANGE if i == 0 else RED, 0, False)
     cloth(n_v, n_f, [1 if p_[1] > hy * .96 else .35 * max(0, p_[1] / hy - .70) / .26 for p_ in np.vstack(rs[::-1])], "skirt")
 # the fall of cloth in front, hanging from the belt between the legs
-if RIG: BIND = chain(["cloth_f.01", "cloth_f.02", "cloth_f.03"])
+if RIG: BIND = FALL = chain(["cloth_f.01", "cloth_f.02", "cloth_f.03"])
 hp = lambda q: D["root"] @ (np.array(q) - bones["root"][0]) + Hd["root"]
 grid = []
 for i in range(7):
     t = i / 6; row = []
     for j in range(7):
-        a = j / 6 * 2 - 1; q = hp([a * (.075 + .03 * t), 1.0, .165])
-        row.append(q + np.array([0, -.50 * t - .03 * (1 - abs(a)) * (i == 6), .05 * math.sin(t * 2.2) + (.016 if j % 2 else -.004) * (.5 + t)]))
+        a = j / 6 * 2 - 1; q = hp([a * (.075 + .03 * t) * (1.35 if O.get("front") else 1), 1.0, .165 + (.74 if O.get("belly", 0) > .2 else 1.05) * O.get("belly", 0)])
+        row.append(q + np.array([0, -.50 * O.get("front", 1) * t - .03 * (1 - abs(a)) * (i == 6), .05 * math.sin(t * 2.2) + (.016 if j % 2 else -.004) * (.5 + t)]))
     grid.append(row)
 P = np.array(grid).reshape(-1, 3); T, cs = [], []
 for i in range(6):
     for j in range(6):
-        a = i * 7 + j; T += [[a, a + 7, a + 8], [a, a + 8, a + 1]]; cs += [RED if i == 5 else ORANGE] * 2
+        a = i * 7 + j; T += [[a, a + 7, a + 8], [a, a + 8, a + 1]]; cs += [RED if i == 5 and O.get("front", 1) == 1 else ORANGE] * 2
 T2 = [[a, c_, b] for a, b, c_ in T]; n_v, n_f = off, len(F); add(P, T + T2, cs + cs); cloth(n_v, n_f, [1 if i < 7 else max(.25 if i < 14 else 0, .5 - .012 * i if O["sari"] else 0) for i in range(49)])
 BIND = "DEF-head"
 hd = lambda q: D["head"] @ (np.array(q, float) - bones["head"][0]) + Hd["head"]
-K, HZ = 1.10, .047
+K, HZ = 1.10 * O.get("head", 1), .047
 at = lambda px, py, pz: hd([px * K, ey + py * K, HZ + pz * K])
 unit = lambda q: np.array(q, float) / np.linalg.norm(q)
 def ngon(P, F, cs, metal=0):  # triangles that face away from the middle
@@ -421,8 +457,8 @@ if O["female"]:
     ROWS = [(yy, [(a * (1 - .016 * max(0, i - 6) * (j > 0)), b - (.007 if i == 3 and j < 3 else 0)) for j, (a, b) in enumerate(row)]) for i, (yy, row) in enumerate(ROWS)]
 if O["bear"]: ROWS[6] = (ROWS[6][0], [(a, b - .006) if j == 0 else (a, b) for j, (a, b) in enumerate(ROWS[6][1])])
 if HUMAN:
-    KH = 1.06 if not O["female"] else 1.05
-    for P, T, cs, metal in human.head(WHO, SKIN, HAIR, reduce, O["mark"], O["heads"] > 1, O["crown"] == "tall")[0]: add([hd([p[0] * KH, ey + p[1] * KH, HZ + .088 * K + (p[2] - .098) * KH]) for p in P], T, cs, metal)
+    KH = (1.06 if not O["female"] else 1.05) * O.get("head", 1)
+    for P, T, cs, metal in human.head(WHO, SKIN, HAIR, reduce, O["mark"], O["heads"] > 1 or O.get("ash", False), O["crown"] == "tall")[0]: add([hd([p[0] * KH, ey + p[1] * KH, HZ + .088 * K + (p[2] - .098) * KH]) for p in P], T, cs, metal)
 for s in () if HUMAN else (1, -1):
     # the corners of the mouth hang a little: seen from above, a level line round a muzzle turns into a grin
     P = [at(s * a, yy - (0, .007, .018, 0, 0, 0, 0)[j] * (i in (8, 9) and not O["bear"]), b) for i, (yy, row) in enumerate(ROWS) for j, (a, b) in enumerate(row)]; T, cs = [], []
@@ -491,7 +527,7 @@ if O["crown"] == "veil":  # cloth over the hair, open round the face, falling be
         rs.append([at(math.sin(a) * rx * (1.05 if j % 2 else 1), yy, -.012 + math.cos(a) * rz * (1.05 if j % 2 else 1)) for j, a in enumerate(np.linspace(op, 2 * math.pi - op, 13))])
     P = np.array(rs).reshape(-1, 3); T, cs = [[0, k + 1, k] for k in range(1, 12)], [RED] * 11
     for i in range(9):
-        for j in range(12): a, b = i * 13 + j, i * 13 + j + 1; T += [[a, a + 13, b + 13], [a, b + 13, b]]; cs += [ORANGE if j in (0, 11) else RED] * 2
+        for j in range(12): a, b = i * 13 + j, i * 13 + j + 1; T += [[a, a + 13, b + 13], [a, b + 13, b]]; cs += [ORANGE if j in (0, 11) or i == 8 and O.get("rak") else RED] * 2
     n_v, n_f = off, len(F); add(P, T + [[a, c_, b] for a, b, c_ in T], cs + cs); cloth(n_v, n_f, [1 if i < 52 else .5 if i < 65 else .12 if i < 78 else .02 for i in range(130)])
 if O["crown"] == "tall": rings([loop(.036, 1.00), loop(.036, 1.09), loop(.060, 1.10), loop(.062, 1.02)], lambda i, j: GOLD, 1, False)
 if O["crown"] == "tall": rings([loop(.060, 1.00), loop(.110, .96, zoff=-.004), loop(.146, .80, zoff=-.010), loop(.148, .87, zoff=-.010), loop(.160, .87, zoff=-.011), loop(.163, .74, zoff=-.012), loop(.192, .50, zoff=-.015), loop(.206, .20, zoff=-.017), loop(.214, .25, zoff=-.017), loop(.228, .22, zoff=-.017), loop(.244, .03, zoff=-.018)], lambda i, j: GOLD2 if i in (2, 4, 7) else GOLD, 1)
@@ -500,11 +536,20 @@ for a, h, w in ((0, .100, .034), (.75, .062, .026), (-.75, .062, .026)) if O["cr
     ngon([c0(-u, .042, 1.12), c0(0, .038, 1.24), c0(u, .042, 1.12), c0(u * 1.15, .042 + h * .5, 1.10), c0(0, .042 + h, 1.02), c0(-u * 1.15, .042 + h * .5, 1.10), c0(0, .042 + h * .42, 1.23), c0(0, .042 + h * .4, .98)],
          [(0, 1, 6), (1, 2, 6), (2, 3, 6), (3, 4, 6), (4, 5, 6), (5, 0, 6), (0, 1, 7), (1, 2, 7), (2, 3, 7), (3, 4, 7), (4, 5, 7), (5, 0, 7)], [GOLD2, GOLD2, GOLD, GOLD, GOLD, GOLD] + [GOLD2] * 6, 1)
 
+if O.get("rak") and RIG: rakshasa.adorn(globals()); BIND = "DEF-head"
 if O["heads"] > 1:  # nine more beside his own, a little smaller, in one row
     hv, hf = np.array(V[head_from[0]:]), [list(np.array(f_) - head_from[0]) for f_ in F[head_from[1]:]]; hc, hg = C[head_from[1]:], G[head_from[1]:]; c0_ = at(0, -.09, 0)
     for k in (-4, -3, -2, -1, 1, 2, 3, 4, 5):
         q = (hv - c0_) * [.80, .80, .80] + c0_ + [k * .178 + (.018 if k > 0 else -.018), .034 + .004 * abs(k), -.035 - .006 * abs(k)]
         add(q, [f_ for f_, g_1 in zip(hf, hg) if not g_1], [c_1 for c_1, g_1 in zip(hc, hg) if not g_1]); add(q, [f_ for f_, g_1 in zip(hf, hg) if g_1], [c_1 for c_1, g_1 in zip(hc, hg) if g_1], 1)
+    # one collar of gold behind his shoulders carries them all, each on a neck of its own
+    yk = lambda t: c0_ + [t * .178 + .018 * np.sign(t), -.066 + .0022 * t * t - .030 * math.exp(-t * t), -.050 - .006 * abs(t) - .030 * math.exp(-t * t)]
+    for k in (-4, -3, -2, -1, 1, 2, 3, 4, 5):
+        b_ = yk(k); tube([b_ - [0, .012, 0], b_ + [0, .035, .004], b_ + [0, .095, .014]], [.050, .042, .040], 8, lambda i, j: SKIN if (i + j) % 2 else tuple(np.array(SKIN) * .92))
+        tube([b_ + [0, .012, 0], b_ + [0, .030, .002]], [.054, .050], 8, GOLD2, 1)
+    ts_ = np.linspace(-4.75, 5.75, 43); tube([yk(t) for t in ts_], [.012 + .022 * min(1, min(t + 4.75, 5.75 - t) * 1.4) for t in ts_], 6, lambda i, j: GOLD if i % 2 else GOLD2, 1)
+    for t in np.arange(-4.5, 5.6, 1.0):  # drops of ruby between them
+        b_ = yk(t) + [0, -.004, .034]; tube([b_ - [0, .030, 0], b_, b_ + [0, .016, 0]], [.001, .012, .001], 5, (.70, .03, .06), 1)
 
 # --- the hands: simple blocks -------------------------------------------------------------
 def slab(W, f, b, w0, w1, L, col):  # wrist to knuckles; f along, b out of the back of the hand
@@ -526,7 +571,7 @@ def real_hands(sd, W_, f_, b_):
     global BIND
     BIND = "DEF-hand." + sd; t_ = np.cross(f_, b_); t_ = t_ if t_[2] > 0 else -t_; sel_ = (hand > .42) & (v0[:, 0] > 0)
     for k_, kind in enumerate(human.GRIPS):
-        D_, T_, ln_ = human.hand(kind, v0, faces, bones, wm, names, reduce, sel_); g_ = 1.12 * BIG * (.92 if O["female"] else 1.0); a0 = len(F)
+        D_, T_, ln_ = human.hand(kind, v0, faces, bones, wm, names, reduce, sel_); g_ = 1.12 * BIG * O.get("paw", 1) * (1.2 if O.get("paw") else 1) * (.92 if O["female"] else 1.0); a0 = len(F)
         if np.linalg.det(np.array([t_, b_, f_])) < 0: T_ = T_[:, ::-1]
         add([W_ + g_ * (p[0] * t_ + p[1] * b_ + (p[2] - .004) * f_) for p in D_], T_, [SKIN if q % 3 else SKIN2 for q in range(len(T_))]); HANDS.append([a0, len(F), (1 if sd == "L" else 4) + k_])
     return W_ + g_ * (-.036 * b_ + .096 * f_)  # the middle of what the fist closes on
@@ -580,7 +625,7 @@ for i in range(len(path) - 1):
     a, b, c_, d_ = path[max(i - 1, 0)], path[i], path[i + 1], path[min(i + 2, len(path) - 1)]
     for t in (0, .5): fine.append(.5 * (2 * b + (c_ - a) * t + (2 * a - 5 * b + 4 * c_ - d_) * t * t + (3 * b - a - 3 * c_ + d_) * t ** 3))
 fine.append(path[-1])
-if O["tail"]: tube(fine, np.linspace(.038, .020, len(fine)), 6, SKIN)
+if O["tail"]: tube(fine, np.linspace(.038, .020, len(fine)), 6, (lambda i, j: tuple(np.array(O["fur"]) * (1 - .12 * ((i + j) % 2)))) if O.get("fur") else SKIN)
 e, d = path[-1], unit(path[-1] - path[-2]); u1, u2 = frame(d)
 for row, (n, back, spread, ln) in enumerate(((5, .035, .55, .11), (5, .01, .36, .15), (4, -.02, .16, .18))) if O["tail"] else ():  # clumps of hair, row over row
     for k in range(n):

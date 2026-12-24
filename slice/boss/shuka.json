@@ -10,7 +10,7 @@
  "strain": 130,
  "open_by": 3,
  "look": {
-  "body": "sorcerer",
+  "poly": "r_shuka", "body": "sorcerer",
   "right": "staff",
   "left": "",
   "tall": 2.3,

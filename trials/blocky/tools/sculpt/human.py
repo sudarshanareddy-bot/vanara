@@ -5,9 +5,9 @@ import math, numpy as np
 import body
 
 LOOK = {
-    "rama": {"male": 1, "face": {"head-oval": .5, "chin-prominent-incr": .55, "chin-bones-incr": .55, "chin-width-incr": .10, "l-cheek-bones-incr": .5, "r-cheek-bones-incr": .5, "l-cheek-volume-decr": .4, "r-cheek-volume-decr": .4,
+    "rama": {"male": 1, "face": {"head-oval": .9, "chin-prominent-incr": .40, "chin-bones-incr": .25, "chin-width-decr": .10, "l-cheek-bones-incr": .5, "r-cheek-bones-incr": .5, "l-cheek-volume-decr": .4, "r-cheek-volume-decr": .4,
              "eyebrows-trans-forward": .5, "nose-scale-horiz-decr": .35, "nose-hump-incr": .2, "mouth-angles-up": .35}, "brow": "calm", "lip": (.56, .27, .21)},
-    "lakshmana": {"male": 1, "face": {"head-square": .35, "chin-prominent-incr": .6, "chin-bones-incr": .75, "chin-width-incr": .25, "l-cheek-bones-incr": .6, "r-cheek-bones-incr": .6, "l-cheek-volume-decr": .7, "r-cheek-volume-decr": .7,
+    "lakshmana": {"male": 1, "face": {"head-invertedtriangular": .55, "chin-prominent-incr": .75, "chin-bones-incr": .45, "chin-width-decr": .30, "l-cheek-bones-incr": .6, "r-cheek-bones-incr": .6, "l-cheek-volume-decr": .7, "r-cheek-volume-decr": .7,
                   "eyebrows-trans-down": .3, "eyebrows-trans-forward": .7, "nose-scale-horiz-decr": .3, "nose-hump-incr": .35}, "brow": "firm", "lip": (.70, .36, .28)},
     "ravana": {"male": 1, "face": {"head-square": .5, "chin-prominent-incr": .7, "chin-bones-incr": .9, "chin-width-incr": .5, "chin-height-incr": .3, "l-cheek-bones-incr": .9, "r-cheek-bones-incr": .9, "l-cheek-volume-decr": .8, "r-cheek-volume-decr": .8,
                "eyebrows-trans-down": .5, "eyebrows-trans-forward": 1.0, "eyebrows-angle-down": 1.0, "nose-hump-incr": .7, "mouth-angles-down": .8}, "brow": "fierce", "lip": (.42, .17, .13), "beard": "full"},
@@ -63,6 +63,7 @@ def head(who, skin, hair, reduce, mark=None, lines=False, crown=False):
         ids = np.array([i for i in nb if (ex + .017 if y[i] > -.008 else ex + .002) < abs(x[i]) < .063 and -.034 < y[i] < .045 and z[i] > .015])
         for _ in range(16): v[ids] = v[ids] * .4 + .6 * np.array([v[nb[i]].mean(0) for i in ids])
         x, y, z = v.T
+    if L.get("ape"): v = APE(v, L, ex, hs); x, y, z = v.T
     def seam():
         ys = np.linspace(-.085, -.045, 81)
         zz = np.array([cast(v, tri, .002, q) for q in ys])
@@ -91,6 +92,7 @@ def head(who, skin, hair, reduce, mark=None, lines=False, crown=False):
     P, T = reduce(v, hs, 760 if male else 1300, keep=keep)
     M_ = P[T].mean(1); hollow = np.exp(-((np.abs(M_[:, 0]) - ex) / .019) ** 4 - ((M_[:, 1] - .003) / .012) ** 4) * (M_[:, 2] > .05)  # the socket lies in shadow
     out.append([P, T, [tuple(np.array(skin) * (1 - (.24 if male else .12) * h)) for h in hollow], 0])
+    if L.get("ape"): out[-1][2] = [tuple(c * (1 - .20 * h)) for c, h in zip(TINT(M_, L, skin), hollow)]
     F = P, T
     zf = lambda px, py, up=.0016: np.array([px, py, np.nanmax([cast(P, T, px, py), cast(v, tri, px, py)]) + up])
     def strip(top, low, col, up=.0016, metal=0, on=None):  # a shape between two lines of the same number of points
@@ -107,16 +109,22 @@ def head(who, skin, hair, reduce, mark=None, lines=False, crown=False):
         low = {"fierce": [(-.0145, -.0040), (-.0085, -.0030), (-.001, -.0012), (.007, .0004), (.0150, .0014)],
                "soft": [(-.0140, -.0004), (-.0085, -.0030), (-.001, -.0044), (.007, -.0036), (.0148, .0002)]}.get(L["brow"], [(-.0145, -.0014), (-.0085, -.0008), (-.001, -.0002), (.007, 0), (.0150, .0004)])
         thick = [.0012, .0032, .0042, .0036, .0010] if male else [.0005, .0014, .0020, .0022, .0010]
-        strip(X(lid), X(low), tuple(np.array(skin) * (.74 if male else .84)), .0024, on=plane[s])
+        strip(X(lid), X(low), tuple(np.array(L["ape"]["mask"] if L.get("ape") else skin) * (.74 if male else .84)), .0024, on=plane[s])
         strip(X([(a, b + t * .6) for (a, b), t in zip(low, thick)]), X([(a, b - t * .4) for (a, b), t in zip(low, thick)]), DARK, .0036, on=plane[s])
-        b_ = {"calm": ([(-.021, .0135), (-.009, .0180), (.004, .0205), (.016, .0175), (.0255, .0100)], .0062), "firm": ([(-.022, .0105), (-.009, .0160), (.004, .0205), (.016, .0180), (.0260, .0105)], .0072),
+        if L["brow"] in ("calm", "firm", "soft"):  # the eye under its lowered lid: warm shade, and the dark of the iris looking out
+            cut_ = {"calm": .46, "firm": .52, "soft": .40}[L["brow"]]; mid_ = [(a, b0 * (1 - cut_) + b1 * cut_ + (.0006 if male else .0010)) for (a, b1), (_, b0) in zip(lid, low)]
+            strip(X(mid_[1:4]), X(low[1:4]), tuple(np.array(L["ape"]["mask"] if L.get("ape") else skin) * .44), .0038, on=plane[s])
+            iris = [(a, np.interp(a, [p_[0] for p_ in mid_], [p_[1] for p_ in mid_]) + .0004) for a in (-.0052, -.001, .0032)]; strip(X(iris), X([(a, np.interp(a, [p_[0] for p_ in low], [p_[1] for p_ in low])) for a, _ in iris]), (.075, .042, .032), .0044, on=plane[s])
+            strip(X([(a, b + t * .5) for (a, b), t in zip(mid_, thick)]), X([(a, b - t * .4) for (a, b), t in zip(mid_, thick)]), DARK, .0046, on=plane[s])
+        if L.get("face_paint") or L.get("eye"): PAINT(L.get("face_paint"), strip, ex, seam(), skin, L.get("eye"), lid, X, s, plane[s])
+        b_ = {"calm": ([(-.021, .0135), (-.009, .0180), (.004, .0205), (.016, .0175), (.0255, .0100)], .0062), "firm": ([(-.022, .0125), (-.009, .0175), (.004, .0205), (.016, .0180), (.0260, .0105)], .0072),
               "fierce": ([(-.0225, .0105), (-.010, .0165), (.004, .0235), (.016, .0275), (.0275, .0245)], .0095), "soft": ([(-.017, .0150), (-.007, .0195), (.004, .0215), (.014, .0190), (.0230, .0120)], .0030)}[L["brow"]]
-        strip([(s * (ex + a), b) for a, b in b_[0]], [(s * (ex + a), b - b_[1] * (.8 if i == 0 else 1 if i < 3 else .55 if i == 3 else .05)) for i, (a, b) in enumerate(b_[0])], DARK, .0085 if L["brow"] == "fierce" else .0040)
+        strip([(s * (ex + a), b) for a, b in b_[0]], [(s * (ex + a), b - b_[1] * (.8 if i == 0 else 1 if i < 3 else .55 if i == 3 else .05)) for i, (a, b) in enumerate(b_[0])], DARK, .0085 if L["brow"] == "fierce" else .0062 if L.get("ape") else .0040)
     # the lips, found on the sculpt itself: the line between them is where the surface falls back
     if male: ym = seam()
     w_ = .0235 if male else .0160; u_, d_ = (.0062, .0085) if male else (.0046, .0062); c_ = .0022 if L["brow"] == "soft" else .0012 if L["brow"] == "calm" else -.0010 if L["brow"] == "fierce" else 0
     tx = list(np.linspace(-1, 1, 17)) if not male else [-1, -.62, -.25, 0, .25, .62, 1]; bow = lambda *h_: np.interp(tx, [-1, -.62, -.25, 0, .25, .62, 1], h_); mline = [(a * w_, ym + (c_ if abs(a) == 1 else 0)) for a in tx]
-    lip = np.array(L["lip"]) * (.55 if male else 1) + np.array(skin) * (.40 if male else 0)
+    lip = np.array(L["lip"]) * (.55 if male else 1) + np.array(L["ape"]["muzzle"] if L.get("ape") else skin) * (.40 if male else 0)
     U = lambda k_: [(a * w_, q[1] + u_ * h_ * k_) for a, q, h_ in zip(tx, mline, bow(0, .62, 1.0, .82, 1.0, .62, 0))]; D_ = lambda k_: [(a * w_, q[1] - d_ * h_ * k_) for a, q, h_ in zip(tx, mline, bow(0, .62, .95, 1.0, .95, .62, 0))]
     if not male:  # her lips bridge the fold between them
         z0 = zf; zf = lambda px, py, up=.0016: np.array([px, py, form(np.array(px), np.array(py - ym)) @ lips + up - .0006])
@@ -146,16 +154,23 @@ def head(who, skin, hair, reduce, mark=None, lines=False, crown=False):
         strip([(-.0016, .092), (.0016, .092)], [(-.0014, .062), (.0014, .062)], (.70, .10, .08), .0125)
         strip([(-.0012, .066), (0, .066), (.0012, .066)], [(-.0012, .046), (0, .046), (.0012, .046)], (.87, .56, .12), .0040, 1)
         strip([(-.0062, .040), (0, .047), (.0062, .040)], [(-.0050, .036), (0, .030), (.0050, .036)], (.87, .56, .12), .0050, 1)
-    if L.get("beard"):
+    if L.get("ape"):  # fur on the cheeks, and a full short beard where he wears one
+        q_ = np.abs(x); fr_ = isin & (y < line + .006) & (y > -.118) & (z > -.03) & ~ear & ((q_ / .056) ** 2 + ((y + .026) / .072) ** 2 > 1) & ((y < .004) | (q_ > .056)) & ((q_ / .040) ** 2 + ((y + .060) / .034) ** 2 > 1)
+        shell(fr_, .004 + .008 * np.clip((-.02 - y) / .08, 0, 1), 130)
+    elif L.get("beard"):
         jaw = isin & (z > .008) & (y < -.020 - .030 * np.clip((z - .045) / .05, 0, 1) - .012 * np.clip((z - .10) / .02, 0, 1)) & (y > -.122) & (z > .022) & ~ear
         lipz = (ax < .029) & (np.abs(y - ym + .001) < .0125) & (z > .09); nosez = (ax < .021) & (y > -.052) & (z > .09); cheek = (ax < .052) & (y > ym + .020 - .35 * np.clip(ax - .02, 0, 1)) & (z > .07)
         shell(jaw & ~lipz & ~nosez & ~cheek, .004 + .016 * np.clip((-.080 - y) / .03, 0, 1) * np.clip((z - .05) / .04, 0, 1), 150)
-        for s in (1, -1):  # a great moustache, sweeping out and up
-            a = [(0, ym + .0150), (.012, ym + .0170), (.026, ym + .0125), (.040, ym + .0125), (.051, ym + .0235)]; b = [(0, ym + .0085), (.012, ym + .0062), (.026, ym - .0005), (.040, ym + .0035), (.051, ym + .0225)]
-            strip([(s * q, r) for q, r in a], [(s * q, r) for q, r in b], hair2, .0085)
+        for s in () if who.startswith("r_") else (1, -1):  # a great moustache, heavy, turning down into the beard
+            a = [(0, ym + .0165), (.012, ym + .0185), (.026, ym + .0125), (.040, ym + .0015), (.052, ym - .0060)]; b = [(0, ym + .0075), (.012, ym + .0050), (.026, ym - .0050), (.040, ym - .0145), (.052, ym - .0110)]
+            strip([(s * q, r) for q, r in a], [(s * q, r) for q, r in b], hair2, .0095)
+    LAST.update(nose=nose, ym=ym, ex=ex)
     return out, dict(nose=nose, ym=ym, ex=ex)
 
 
+LAST = {}
+APE = TINT = None  # set by angada.py: heroes.py
+PAINT = None  # set by angada.py: rakshasa.face
 GRIPS = {"grip": ((1.45, 1.55, .95), (.85, .60, .85)), "open": ((.22, .34, .22), (.15, .15, .15)), "flat": ((-.02, .10, .08), (-.15, .05, .05))}
 
 def hand(kind, v, faces, bones, wm, names, reduce, sel):

@@ -91,7 +91,7 @@ func _stage_guard() -> void:
 		for m in meshes:
 			for s in m.mesh.get_surface_count():
 				var mat := m.get_surface_override_material(s) as ShaderMaterial
-				if mat and m.name.begins_with("Body"):
+				if mat and (m.name.begins_with("Body") or m.name == "PolyBody"):
 					mat.set_shader_parameter("tint", Color(t))
 	_show_shell(not guard.is_empty())
 
@@ -104,6 +104,8 @@ func _show_shell(on: bool) -> void:
 
 # ------------------------------------------------------------------ what he wears
 func _adorn(what: String) -> void:
+	if what in ["heads", "crown", "gold"] and skel.has_node("PolyBody"):
+		return # his body in flat planes has them already
 	match what:
 		"crystals":
 			var m := StandardMaterial3D.new()
