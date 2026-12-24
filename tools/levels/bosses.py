@@ -55,7 +55,7 @@ boss("guardian", "Hema's Golden Guardian", "Maya's last statue. It has waited a 
      {"cut": swing((0.95, 160, 4.6, 19), (0.7, 160, 4.6, 17)), "cut3": swing((0.9, 160, 4.6, 17), (0.6, 160, 4.6, 15), (0.95, 360, 4.8, 20), tired=1.4),
       "slam": slam(1.2, 4.6, 28, 3.0), "light": lanes(3, 17), "light5": lanes(5, 16, spread=0.42, open=2.6), "quake": quake(2, 14), "block": hurl("block", 2, 17),
       "mirror": copies(3, "Golden copies. Only the real one throws a shadow"), "mirror4": copies(4, "Four copies. Look at the ground!")},
-     look={"body": "vikata", "right": "khadga", "left": "", "tall": 3.9, "tints": ["ffffff"]}, scale=1.1, adorn=["gold", "crown"],
+     wall="dust", look={"body": "vikata", "right": "khadga", "left": "", "tall": 3.9, "tints": ["ffffff"]}, scale=1.1, adorn=["gold", "crown"],
      guard={"share": 0.25, "by": ["ashvins", "heavy", "dive", "stone"], "times": 2, "secs": 8, "says": "The gold cracks!", "hint": "Gold does not bleed. Heavy blows crack it, and your twin can strike while it looks at you"},
      last="Son... of the... thunderbolt...")
 # ---------------------------------------------------------------- chapter 3
@@ -66,7 +66,7 @@ boss("seizer", "Chhayagrahi, the Shadow Seizer", "She does not catch what swims.
      {"claw": swing((0.9, 160, 4.4, 18), (0.65, 160, 4.4, 16)), "claw3": swing((0.85, 160, 4.4, 16), (0.6, 160, 4.4, 15), (0.95, 360, 4.6, 19), tired=1.3),
       "seize": pull(18, "She has your shadow! Hide it behind a pillar"), "seize2": pull(20, "She has your shadow! Hide it behind a pillar", force=5.0, every=11),
       "spout": lanes(2, 16, 2.0), "spouts": lanes(4, 15, 2.0, open=2.4), "rain": volley("stone", 8, 13), "slam": slam(1.15, 4.4, 26, 2.8), "dive": step(18), "dive3": step(14, 3, "slam", 11)},
-     look={"body": "sorcerer", "right": "", "left": "", "tall": 3.6, "radius": 0.9, "tints": ["4f8f94"]}, scale=1.75, last="Go up, then... into the light... where there are no shadows...",
+     wall="spray", look={"body": "sorcerer", "right": "", "left": "", "tall": 3.6, "radius": 0.9, "tints": ["4f8f94"]}, scale=1.75, last="Go up, then... into the light... where there are no shadows...",
      about="Simhika in Valmiki (Sundara Kanda 1): she seizes Hanuman by his shadow. Chhayagrahi means shadow seizer.")
 # ---------------------------------------------------------------- chapter 4
 boss("makara", "Makara of the Deep", "Ravana's chain is round its neck. It has not slept since the bridge began.", 3000,
@@ -74,7 +74,7 @@ boss("makara", "Makara of the Deep", "Ravana's chain is round its neck. It has n
       stage(0.33, {"bite": 6, "spit6": 4, "wave2": 4, "drink": 3}, "wave2", quick=1.15, pause=(0.7, 1.1), says="One chain is left")],
      {"bite": {"kind": "palm", "near": 0, "far": 40, "wind": 1.3, "radius": 3.4, "dmg": 26, "rest": 4.5}, "spit": volley("stone", 5, 13, 1.7, near=0), "spit6": volley("stone", 9, 12, 1.7, near=0),
       "wave": quake(1, 15, 1.2), "wave2": quake(3, 14, 1.2, every=10), "drink": pull(16, "It drinks the whole sea in. Get behind a stone!", every=15)},
-     script="giant", speed=0.0, route="beast", strikes=4, tall=8.0, arm=11.0, grab=4.2, climb=0.9, skin=0.9, bleeds=False, look={"tall": 8.0, "radius": 2.4, "hp": 3000},
+     script="giant", speed=0.0, route="beast", strikes=4, tall=8.0, arm=11.0, grab=4.2, climb=0.9, skin=0.9, bleeds=False, wall="spray", look={"tall": 8.0, "radius": 2.4, "hp": 3000},
      end="mercy", last="The chain falls off. It looks at you for a long moment. Then the whirlpool closes, and the sea is flat.", hint="Its scales are too thick. Wait until it bites the rock, then climb its neck and break the chain")
 # ---------------------------------------------------------------- chapter 5
 boss("indrajit", "Indrajit, Son of Ravana", "He once tied up the king of the gods. He is called Conqueror of Indra. You are Indra's grandson.", 3000,
@@ -112,7 +112,7 @@ boss("indrajit2", "Indrajit, Unseen", "There is an altar, a black goat, and a vo
      [stage(1.0, {"arrows": 4, "snakes": 4, "hunt": 5, "cut": 3}, "hunt"), stage(0.7, {"snakes": 4, "ghosts": 6, "lanes": 4, "cut": 3, "slam": 3}, "ghosts", says="He says one word, and there are four of him"),
       stage(0.36, {"arrows14": 4, "ghosts5": 5, "lanes5": 4, "hunt": 4, "cut3": 3, "slam": 3}, "arrows14", quick=1.18, says="The fire on the altar goes out. For the first time he is afraid")],
      {"arrows": volley("arrow", 8, 12, 1.4), "arrows14": volley("arrow", 15, 11, 1.4, each=0.18, open=2.6), "snakes": lanes(3, 17, 1.6), "lanes": lanes(4, 16, 1.5, spread=0.45), "lanes5": lanes(6, 15, 1.5, spread=0.36, open=2.6),
-      "hunt": step(14, 3, "slam", 9), "cut": swing((0.75, 150, 4.0, 18), (0.55, 150, 4.0, 16)), "cut3": swing((0.7, 150, 4.0, 16), (0.5, 150, 4.0, 15), (0.85, 360, 4.2, 19), tired=1.3), "slam": slam(1.05, 4.2, 26, 2.8),
+      "hunt": step(14, 3, "slam", 9), "cut": swing((0.75, 150, 4.0, 18), (0.55, 150, 4.0, 16)), "cut3": swing((0.7, 150, 4.0, 16), (0.56, 150, 4.0, 15), (0.85, 360, 4.2, 19), tired=1.3), "slam": slam(1.05, 4.2, 26, 2.8),
       "ghosts": copies(3, "Only one of them throws a shadow. Sunlight burns the others"), "ghosts5": copies(5, "Five lies and one truth")},
      look={"body": "sorcerer", "right": "khadga", "left": "bow", "tall": 2.5, "radius": 0.6, "tints": ["8f86b0"]}, scale=1.25, speed=4.4, adorn=["crown"], smoky=True,
      guard={"share": 0.3, "by": ["surya", "heavy"], "secs": 7, "says": "The sunlight finds him!", "hint": "Your blows go through him. Shine sunlight on him"}, last="Father... the altar... they knew...")

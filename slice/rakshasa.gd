@@ -183,17 +183,34 @@ static func ten_heads(meshes: Array, skel: Skeleton3D, body: String, tint: Color
 	# the bone's own axes: which way is up, and which way he looks
 	var up := skel.get_bone_global_rest(skel.find_bone("DEF-head")).basis.orthonormalized().inverse()
 	var hm := head_mesh(meshes, skel, body)
+	var gold := StandardMaterial3D.new()
+	gold.albedo_color = Color(0.95, 0.68, 0.22)
+	gold.metallic = 0.6
+	gold.roughness = 0.35
 	for i in 9:
 		var k := i - 4 if i < 4 else i - 3
 		var h := Node3D.new()
 		var turn := Basis(Vector3.UP, k * 0.13)
-		h.transform = Transform3D(up * turn * up.inverse(), up * Vector3(k * 0.235, -absf(k) * 0.02, -absf(k) * 0.035)).scaled_local(Vector3.ONE * (1.0 - absf(k) * 0.045))
+		h.transform = Transform3D(up * turn * up.inverse(), up * Vector3(k * 0.25, -absf(k) * 0.02, -absf(k) * 0.035)).scaled_local(Vector3.ONE * (1.0 - absf(k) * 0.045))
 		for m in hm:
+			if not m[1]:
+				continue # his own head alone wears the great headdress
 			var o := MeshInstance3D.new()
 			o.mesh = m[0]
 			for s in o.mesh.get_surface_count():
-				o.set_surface_override_material(s, skin_mat(body, tint) if m[1] else gear_mat())
+				o.set_surface_override_material(s, skin_mat(body, tint))
 			h.add_child(o)
+		for part in [[0.105, 0.085, 0.07, 0.17], [0.085, 0.015, 0.2, 0.3]]: # a crown for each
+			var c := MeshInstance3D.new()
+			var y := CylinderMesh.new()
+			y.bottom_radius = part[0]
+			y.top_radius = part[1]
+			y.height = part[2]
+			y.radial_segments = 12
+			c.mesh = y
+			c.material_override = gold
+			c.transform = Transform3D(up, up * Vector3(0, part[3], 0.0))
+			h.add_child(c)
 		at.add_child(h)
 
 

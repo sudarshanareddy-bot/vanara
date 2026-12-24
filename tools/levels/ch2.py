@@ -183,7 +183,7 @@ def guardian():
     L.step("marks", "seals", "Maya's Seals", 1, "Break the four seals on the door", what="jar", by="blow", blows=1, marks=[L.at(1, -3, 1), L.at(1, 3, 1), L.at(1, -1, 4), L.at(1, 2, -3)], guards=L.foes(1, "warrior scout", 5), done=("Gold dust", "Inside every jar there was a small golden bird, asleep."))
     L.fight("court", "The Hollow Court", 2, "warrior warrior archer brute archer", "Break the hollow court. Use your twin", done=("They fall like pans", "The echo goes on much longer than it should."))
     L.step("carry", "boulders", "Something Heavy", 3, "Roll the stones clear of the door", items=[L.at(3, -3, 2), L.at(3, 3, 1)], to=[L.at(2, -5, 5) + [0], L.at(2, 5, 5) + [0]], what="stone", name="Great stone", pace=0.55, done=("Heavier than anything you have lifted", "And yet you lifted it. Interesting."))
-    L.boss("guardian", 4, "Bring down the Golden Guardian", lamp="door", ring=14.5)
+    L.boss("guardian", 4, "Bring down the Golden Guardian", lamp="door", ring=14.5, burnt=0)
     L.card("mayadeath", "The Thunderbolt", "Valmiki", "Kishkindha Kanda 51", "Svayamprabha tells the vanaras why the golden palace stands empty. Maya loved the nymph Hema, who belonged to the court of Indra. Indra came with his thunderbolt and killed him. Brahma then gave the forest, the palace and all its gold to Hema.\n\nThe statue that waited for Indra's grandson is an invention of this game.", "council", [0.5, 0.3, 0.5], when=["stage:won"])
     L.ending("Two Angadas Bow", "The twin bows to him, and fades. Angada lifts the statue's fallen head over his own and throws it as far as he can. He did not know that he could do that.")
     L.film("ending",

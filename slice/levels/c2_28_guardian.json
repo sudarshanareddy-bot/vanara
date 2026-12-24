@@ -129,7 +129,7 @@
 	"camps": [],
 	"places": [{"id": "start", "name": "From the beginning", "what": "As the party leaves, the last statue turns its head. It is looking at Angada."}],
 	"gift": "ashvins",
-	"boss": {"file": "guardian", "at": [0, 76], "ring": 14.5, "burnt": 15.0, "lamp": "door", "goal": "Bring down the Golden Guardian"},
+	"boss": {"file": "guardian", "at": [0, 76], "ring": 14.5, "burnt": 0, "lamp": "door", "goal": "Bring down the Golden Guardian"},
 	"ending": {
 		"title": "TWO ANGADAS BOW",
 		"text": "The twin bows to him, and fades. Angada lifts the statue's fallen head over his own and throws it as far as he can. He did not know that he could do that.",

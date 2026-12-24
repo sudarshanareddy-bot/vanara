@@ -151,7 +151,7 @@ def seizer():
     L.step("marks", "shade", "Cut the Shadows Loose", 1, "Strike the threads of shadow", what="black_banner", by="blow", blows=1, marks=[L.at(1, -2, 1), L.at(1, 2, 0)], guards=L.foes(1, "scout ghoul", 5), done=("They fall down and breathe", "\"I could hear you,\" one says. \"All the time I could hear you.\""))
     L.step("marks", "shade2", "Three More", 2, "Free the rest of the watch", what="black_banner", by="blow", blows=1, marks=[L.at(2, -3, 1), L.at(2, 3, 1), L.at(2, 0, 3)], guards=L.foes(2, "ghoul ghoul warrior archer", 6), done=("Follow the threads", "They all run to the same place, where the water is darker."))
     L.step("marks", "pools", "Her Pools", 3, "Freeze her pools with Varuna's water", what="water", by="varuna", marks=[L.at(3, -3, 2), L.at(3, 3, 2), L.at(3, 0, -2)], guards=L.foes(3, "ghoul ghoul sorcerer", 6), done=("She has noticed", "The tide goes out all at once, as if somebody had breathed in."))
-    L.boss("seizer", 4, "Bring down the Shadow Seizer", lamp="tide", ring=14.5)
+    L.boss("seizer", 4, "Bring down the Shadow Seizer", lamp="tide", ring=14.5, burnt=0)
     L.ending("The Shadows Run Home", "They run back over the sand to their owners like dogs that have been called. That night the spring goes quiet, and the gift with it.")
     L.film("ending",
            ("ravana", [0.55, 0.5, 0.45], [0.5, 0.45, 0.9], "Valmiki, Sundara Kanda 48 to 54", "They caught Hanuman at last, because he let them, and tied burning cloth to his tail, because they were fools. That night the watchers on the shore saw the southern sky turn orange."),

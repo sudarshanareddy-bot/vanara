@@ -231,7 +231,7 @@ def monsoon():
 @level
 def spy():
     L = Level("c1_12_spy", 12, 1, "Spy in the Rain", [(0, 0, 8), (14, 14, 6), (8, 34, 8), (-12, 44, 7), (-10, 66, 8), (12, 76, 7), (4, 98, 11)],
-              realm="garden", sky=("night", "rain"), source="Side story", gift="indra",
+              realm="garden", paved=1, sky=("night", "rain"), source="Side story", gift="indra",
               intro="Somebody in the palace kitchens asks too many questions. And Chapala says he has no smell.", goal="Find the spy")
     L.build("hall", 0, -2, -14, 0.0, 0.9)
     L.build("hall", 3, -17, 4, 1.45, 0.75)

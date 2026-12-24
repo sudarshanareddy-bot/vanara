@@ -68,7 +68,7 @@ def laststand():
 
 @level
 def coronation():
-    L = Level("c6_99_coronation", 99, 6, "Coronation", [(0, 0, 9), (14, 16, 8), (0, 36, 10), (-16, 48, 8), (0, 68, 11)], realm="garden", sky=("dusk", "clear"),
+    L = Level("c6_99_coronation", 99, 6, "Coronation", [(0, 0, 9), (14, 16, 8), (0, 36, 10), (-16, 48, 8), (0, 68, 11)], realm="garden", paved=1, slab=[0.62, 0.56, 0.47], sky=("evening", "clear"),
               source="Valmiki, Yuddha Kanda 121 to 128", intro="Ayodhya, from its rooftops to its river, is lamps.", goal="Help to crown Rama")
     L.film("opening",
            ("search", [0.5, 0.5, 0.6], [0.5, 0.4, 0.95], "Valmiki, Yuddha Kanda 121 to 123", "They all flew home in one chariot. \"There is the bridge,\" said Rama to Sita. \"There is the cave where I waited for the rain to stop.\" She asked for one more stop, in Kishkindha. She would not go home without the vanara women. Tara did not ask about the war. She asked Angada what he had eaten."),

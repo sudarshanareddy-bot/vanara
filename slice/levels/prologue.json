@@ -241,11 +241,11 @@
 		]
 	},
 	"ending": {
-		"title": "VIKATA FALLS",
-		"text": "The grove is quiet. In the ashes Angada finds Shuka's seal. The spy has fled south, toward Lanka.",
+		"title": "VIKATA IS BEATEN",
+		"text": "He laughs, comes apart into smoke and is gone. Where he knelt lies a seal: the mark of Shuka the spy, from Lanka.",
 		"page": "The grove is free",
 		"kicker": "End of the prologue",
-		"says": "Vikata has fallen. In the ashes Angada finds Shuka's seal. The spy has fled south, toward Lanka."
+		"says": "Beaten, Vikata laughs, comes apart into smoke and is gone. Where he knelt lies a seal: the mark of Shuka the spy, from Lanka."
 	},
 	"animals": [
 		{"kind": "dhole", "at": [3.6, 7.5]},

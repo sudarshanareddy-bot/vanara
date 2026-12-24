@@ -420,6 +420,8 @@ uniform vec3 low_a : source_color = vec3(0.15, 0.24, 0.07); // the same greens a
 uniform vec3 low_b : source_color = vec3(0.29, 0.37, 0.11);
 uniform vec3 earth_tint = vec3(1.0);
 uniform vec3 sand_col : source_color = vec3(0.62, 0.5, 0.33);
+uniform float paved = 0.0; // 1: the paths are laid with slabs, 2: everything is
+uniform vec3 slab : source_color = vec3(0.5, 0.45, 0.37);
 uniform float sand = -99.0; // ground lower than this is beach
 varying vec3 wp;
 varying vec3 wn;
@@ -442,6 +444,25 @@ void fragment() {
 	float beach = smoothstep(sand + 0.7, sand - 0.5, wp.y + (m - 0.5) * 1.6);
 	if (beach > 0.0) a = mix(a, sand_col * mix(0.8, 1.05, texture(mask, wp.xz * 0.3).r) * mix(0.62, 1.0, smoothstep(-2.1, -1.2, wp.y)), beach);
 	vec3 n = mix(texture(gn, uv).rgb, texture(pn, uv * 0.8).rgb, path);
+	float tiled = 0.0;
+	if (paved > 0.5) {
+		// hewn slabs, laid in rows, each a little different; the big ones of the bridge are rough
+		tiled = paved > 1.5 ? 1.0 : smoothstep(0.35, 0.6, path);
+		vec2 size = paved > 1.5 ? vec2(2.7, 1.9) : vec2(1.5, 1.5);
+		vec2 q = wp.xz / size + (texture(mask, wp.xz * 0.11).rg - 0.5) * (paved > 1.5 ? 0.22 : 0.05);
+		q.x += 0.5 * mod(floor(q.y), 2.0);
+		vec2 id = floor(q);
+		vec2 f = fract(q);
+		float edge = min(min(f.x, 1.0 - f.x) * size.x, min(f.y, 1.0 - f.y) * size.y);
+		float one = fract(sin(dot(id, vec2(12.99, 78.23))) * 43758.5);
+		float joint = smoothstep(0.02, 0.09, edge);
+		float grain = dot(texture(stone_a, wp.xz * 0.35 + one * 3.1).rgb, vec3(0.33));
+		vec3 stone = slab * mix(0.72, 1.18, one) * mix(0.6, 1.45, grain) * mix(vec3(1.0), vec3(1.04, 0.98, 0.9), step(0.6, one));
+		stone = mix(slab * 0.16, stone * mix(0.75, 1.0, smoothstep(0.05, 0.3, edge)), joint);
+		a = mix(a, stone, tiled);
+		vec2 tilt = (vec2(fract(one * 7.0), fract(one * 13.0)) - 0.5) * 0.12;
+		n = mix(n, vec3(0.5 + tilt, 0.98), tiled * 0.8);
+	}
 	// scorched earth only in the rakshasa clearings
 	float burn = smoothstep(0.2, 0.7, pc.y * smoothstep(0.0, 0.6, sick) + (m - 0.5) * 0.6);
 	a = drained(a, sick * mix(0.65, 0.4, path), vec3(0.98, 0.90, 0.74));
@@ -488,6 +509,8 @@ void fragment() {
 		mat.set_shader_parameter(k[0], SliceRealm.col(k[1]))
 	mat.set_shader_parameter("earth_tint", SliceRealm.vec(r.earth))
 	mat.set_shader_parameter("sand", r.sand)
+	mat.set_shader_parameter("paved", float(plan.d.get("paved", r.paved)))
+	mat.set_shader_parameter("slab", SliceRealm.col(plan.d.get("slab", r.slab)))
 	SliceBoulders.dress(mat)
 	var nt := NoiseTexture2D.new()
 	var nn := FastNoiseLite.new()

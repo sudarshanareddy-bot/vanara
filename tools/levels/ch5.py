@@ -171,7 +171,7 @@ def wings():
 
 @level
 def vajra():
-    L = Level("c5_71_vajra", 71, 5, "Vajradamshtra", [(0, 0, 9), (10, 20, 8), (-4, 38, 8), (0, 66, 13)], realm="field", sky=("evening", "clouds"),
+    L = Level("c5_71_vajra", 71, 5, "Vajradamshtra", [(0, 0, 9), (10, 20, 8), (-4, 38, 8), (0, 66, 13)], realm="field", sky=("day", "clear"),
               source="Valmiki, Yuddha Kanda 53 and 54, and later tradition", intro="The general with teeth like diamonds comes for Angada's gate. He has a hobby. He likes to wear other people's faces.", goal="Meet Vajradamshtra")
     gate(L, 3, 26)
     L.lamp("gate", "Angada's Gate", 0, 6, 1)
@@ -227,7 +227,7 @@ def giant_walks():
 
 @level
 def kumbhakarna():
-    L = Level("c5_78_kumbha", 78, 5, "Kumbhakarna", [(0, 0, 9), (8, 20, 8), (-4, 38, 8), (0, 68, 15)], realm="field", sky=("evening", "clouds"),
+    L = Level("c5_78_kumbha", 78, 5, "Kumbhakarna", [(0, 0, 9), (8, 20, 8), (-4, 38, 8), (0, 68, 15)], realm="field", sky=("evening", "clear"),
               source="Valmiki, Yuddha Kanda 63 and 67", intro="He told his brother that this war was wrong. Then he put on his armour and came to die in it. That makes him worse to fight.", goal="Face Kumbhakarna")
     gate(L, 3, 28)
     L.lamp("camp", "The Broken Camp", 0, 6, 1)

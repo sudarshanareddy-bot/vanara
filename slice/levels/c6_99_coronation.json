@@ -23,7 +23,7 @@
 		[-16, 48, 0, 68, 3.2],
 		[0, 68, 0, 68, 7.9]
 	],
-	"sky": {"time": "dusk", "weather": "clear", "changes": [{"after": "lamps", "time": "night", "weather": "clear"}]},
+	"sky": {"time": "evening", "weather": "clear", "changes": [{"after": "lamps", "time": "night", "weather": "clear"}]},
 	"tasks": [
 		{
 			"type": "talk",
@@ -170,6 +170,8 @@
 		{"at": [-9.2, 70.0], "yaw": 102, "look": "king", "tint": "f2d2a4", "clip": "Idle", "when": []}
 	],
 	"places": [{"id": "start", "name": "From the beginning", "what": "Ayodhya, from its rooftops to its river, is lamps."}],
+	"paved": 1,
+	"slab": [0.62, 0.56, 0.47],
 	"country": {
 		"hills": 0.4,
 		"places": [

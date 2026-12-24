@@ -99,7 +99,7 @@
 	"places": [{"id": "start", "name": "From the beginning", "what": "On the third day the sea opens like a mouth, and begins to eat the bridge."}],
 	"gift": "ocean",
 	"land": {"middle": [0, 39.0], "half": [19, 65.0]},
-	"boss": {"file": "makara", "at": [0, 78], "ring": 15.5, "burnt": 15.0, "lamp": "edge", "goal": "Break the chains of the makara"},
+	"boss": {"file": "makara", "at": [0, 78], "ring": 15.5, "burnt": 0, "lamp": "edge", "goal": "Break the chains of the makara"},
 	"ending": {
 		"title": "IT HOLDS THE BRIDGE",
 		"text": "It sinks without a sound. Then the sagging span rises, a hand's breadth at a time, and stays up. Something very large is underneath, and it means to be useful.",

@@ -22,7 +22,7 @@
 		[0, 68, 0, 68, 10.8],
 		[0, 68, 0, 68, 13.0]
 	],
-	"sky": {"time": "evening", "weather": "clouds", "changes": []},
+	"sky": {"time": "evening", "weather": "clear", "changes": []},
 	"tasks": [
 		{
 			"type": "talk",

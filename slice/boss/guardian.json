@@ -223,6 +223,7 @@
   ],
   "smoke_height": 1.7
  },
+ "wall": "dust",
  "adorn": [
   "gold",
   "crown"

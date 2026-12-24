@@ -239,7 +239,7 @@ def whirlpool():
     L.step("marks", "ropes", "Tie It Down", 1, "Drive the mooring posts", what="timber", by="blow", blows=2, marks=[L.at(1, -3, 1), L.at(1, 3, 1), L.at(1, 0, 4)], guards=L.foes(1, "scout scout", 5), done=("It holds, for now", "The ropes sing like the strings of a veena."))
     L.fight("sorcerers", "Those Who Hold the Chain", 2, "sorcerer warrior archer sorcerer scout", "Beat the sorcerers who drive the beast", done=("The chain goes slack", "But the hooks are still in."))
     L.step("reach", "run", "Towards the Whirl", 3, "Cross the broken span", done=("It looks at you", "One eye, as big as a door, and quite mad with pain."))
-    L.boss("makara", 4, "Break the chains of the makara", lamp="edge", ring=15.5)
+    L.boss("makara", 4, "Break the chains of the makara", lamp="edge", ring=15.5, burnt=0)
     L.card("makara", "The Beast That Varuna Rides", "Side story", "Indian art and temple carving", "The makara is part crocodile, part elephant, part fish. Varuna rides one, and so does the river goddess Ganga. You can find it carved over the doors of temples all over India, with garlands pouring out of its mouth.\n\nThis makara, and its rescue, are ours. In Valmiki the Ocean keeps his promise and sends nobody against the bridge.", "ravana", [0.5, 0.6, 0.5], when=["stage:won"])
     L.ending("It Holds the Bridge", "It sinks without a sound. Then the sagging span rises, a hand's breadth at a time, and stays up. Something very large is underneath, and it means to be useful.")
     return L

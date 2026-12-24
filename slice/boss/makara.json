@@ -162,6 +162,7 @@
  "climb": 0.9,
  "skin": 0.9,
  "bleeds": false,
+ "wall": "spray",
  "end": "mercy",
  "last": "The chain falls off. It looks at you for a long moment. Then the whirlpool closes, and the sea is flat.",
  "hint": "Its scales are too thick. Wait until it bites the rock, then climb its neck and break the chain"

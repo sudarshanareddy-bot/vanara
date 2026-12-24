@@ -143,7 +143,8 @@ func take(from: Dictionary) -> void:
 		boss = filled(d.boss, BOSS)
 		boss_at = v3(boss.at)
 		ring = boss.ring
-		burnt.append(Vector3(boss.at[0], boss.at[1], boss.burnt))
+		if boss.burnt > 0:
+			burnt.append(Vector3(boss.at[0], boss.at[1], boss.burnt))
 	for b in d.burnt:
 		burnt.append(Vector3(b[0], b[1], b[2]))
 	groves = []

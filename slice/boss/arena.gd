@@ -128,6 +128,9 @@ func raise(b: SliceDemon, with_intro: bool) -> void:
 	var m := ShaderMaterial.new()
 	m.shader = sh
 	m.set_shader_parameter("smoke", _smoke())
+	var paint: Array = WALLS.get(String(plan.get("wall", "embers")), [])
+	for i in paint.size():
+		m.set_shader_parameter(["dark", "pale", "edge"][i], paint[i])
 	wall = MeshInstance3D.new()
 	var c := CylinderMesh.new()
 	c.top_radius = ring_r + 1.0
@@ -182,12 +185,23 @@ static func _smoke() -> Texture2D:
 	return _noise_tex
 
 
+## What the ring is made of, "wall" in the boss file: dark, pale and the edge on top.
+const WALLS := {
+	"embers": [], # a rakshasa's: smoke and sparks
+	"spray": [Vector3(0.05, 0.17, 0.2), Vector3(0.42, 0.6, 0.64), Vector3(0.95, 1.05, 1.08)],
+	"dust": [Vector3(0.16, 0.11, 0.05), Vector3(0.5, 0.38, 0.2), Vector3(1.15, 0.85, 0.4)],
+}
+
+
 ## Charcoal rubbed upwards with a thumb: dark strokes, grey smudges, embers on top.
 const WALL := """
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
 uniform sampler2D smoke : repeat_enable;
 uniform float fade = 0.0;
+uniform vec3 dark = vec3(0.018, 0.017, 0.02);
+uniform vec3 pale = vec3(0.2, 0.195, 0.19);
+uniform vec3 edge = vec3(1.5, 0.36, 0.05);
 void fragment() {
 	vec2 uv = UV * vec2(6.0, 1.0);
 	float a = texture(smoke, uv * vec2(1.0, 0.6) + vec2(TIME * 0.05, TIME * 0.16)).r;
@@ -197,8 +211,8 @@ void fragment() {
 	float h = clamp(UV.y * 2.0, 0.0, 1.0); // a cylinder's side uses half the UV height
 	float low = smoothstep(0.0, 0.7, h);
 	float hot = smoothstep(0.55, 0.8, b) * smoothstep(0.6, 1.0, h) + smoothstep(0.93, 1.0, h) * 0.8;
-	vec3 grey = mix(vec3(0.018, 0.017, 0.02), vec3(0.2, 0.195, 0.19), smoothstep(0.35, 0.85, stroke) * 0.7);
-	ALBEDO = mix(grey, vec3(1.5, 0.36, 0.05), clamp(hot, 0.0, 1.0));
+	vec3 grey = mix(dark, pale, smoothstep(0.35, 0.85, stroke) * 0.7);
+	ALBEDO = mix(grey, edge, clamp(hot, 0.0, 1.0));
 	ALPHA = clamp(mix(body, 1.0, low * 0.45) * low * 1.3, 0.0, 0.95) * fade;
 }
 """
@@ -333,14 +347,19 @@ func lean() -> Vector3:
 		return Vector3.ZERO
 	var to: Vector3 = (_intro_for.position - level.hero.position) * Vector3(1, 0, 1)
 	# he is tall and stands under his own bar of health: both sit a little lower
-	return (to * 0.4).limit_length(2.7) + Vector3(0.6, 0, 0.6)
+	return (to * 0.4).limit_length(2.7) + Vector3(0.6, 0, 0.6) + Vector3(0, _giant() * 0.4, 0)
 
 
 ## The camera steps back so far that both stay in the picture.
 func back() -> float:
 	if not up() or not is_instance_valid(_intro_for):
 		return 0.0
-	return 3.2 + clampf((_intro_for.position.distance_to(level.hero.position) - 6.0) * 0.45, 0.0, 3.6)
+	return 3.2 + clampf((_intro_for.position.distance_to(level.hero.position) - 6.0) * 0.45, 0.0, 3.6) + _giant() * 1.15
+
+
+## How much taller he is than the usual lord: a giant wants more of the picture.
+func _giant() -> float:
+	return clampf(_intro_for.tall() - 5.5, 0.0, 6.0)
 
 
 func intro_on() -> bool:
