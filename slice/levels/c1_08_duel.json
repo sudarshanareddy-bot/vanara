@@ -13,17 +13,17 @@
 	"realm": "garden",
 	"start": [0, 0],
 	"trail": [
-		[0, 0, 0, 0, 9],
+		[0, 0, 0, 0, 6.5],
 		[0, 0, -7, 21, 3.2],
 		[-7, 21, 2, 40, 3.2],
-		[2, 40, 2, 40, 10],
+		[2, 40, 2, 40, 7.2],
 		[2, 40, 13, 58, 3.2],
-		[13, 58, 13, 58, 6],
+		[13, 58, 13, 58, 4.3],
 		[13, 58, 4, 76, 3.2],
-		[4, 76, 4, 76, 8],
+		[4, 76, 4, 76, 5.8],
 		[4, 76, -9, 92, 3.2],
 		[-9, 92, -6, 112, 3.2],
-		[-6, 112, -6, 112, 13]
+		[-6, 112, -6, 112, 9.4]
 	],
 	"sky": {
 		"time": "evening",
@@ -40,7 +40,8 @@
 			"area": [0, 0, 9],
 			"entry": [0, 0],
 			"main": true,
-			"say": "begs"
+			"say": "begs",
+			"clear": [[0, 0, 9]]
 		},
 		{
 			"type": "marks",
@@ -79,7 +80,8 @@
 			"waves": [{"at": 1, "guards": [["warrior", 14.5, 62.1], ["scout", 11.5, 53.9]]}],
 			"asks": "Prince! My legs are shaking. Take me to the gatehouse, it is stone.",
 			"thanks": "Go on, child. Go to your father.",
-			"danger": "What are they? They are inside the walls!"
+			"danger": "What are they? They are inside the walls!",
+			"clear": [[2, 40, 10]]
 		},
 		{
 			"type": "fight",
@@ -111,7 +113,8 @@
 			"entry": [-9, 92],
 			"after": "looters",
 			"main": true,
-			"done": {"title": "An arrow", "lore": "You heard the string. You did not see who held it."}
+			"done": {"title": "An arrow", "lore": "You heard the string. You did not see who held it."},
+			"clear": [[-9, 92, 5.0]]
 		},
 		{
 			"type": "talk",
@@ -137,7 +140,8 @@
 				["vali", "Be true to Sugriva. Never stand with his enemies."],
 				["vali", "Do not cling to anyone. Do not scorn anyone. Walk in the middle."],
 				["angada", "Father. I am here. Father?", 4]
-			]
+			],
+			"clear": [[-6, 112, 13]]
 		}
 	],
 	"lamps": [
@@ -173,7 +177,7 @@
 		[25.6, 47.5, 6.1, 4.8],
 		[26.5, 46.3, 3.2, 3.6]
 	],
-	"palms": [[1.0, 15.2], [9.8, 86.5], [4.6, 85.9], [-8.6, 31.2], [19.8, 49.7], [-15.7, 94.1], [7.7, 9.4], [-8.0, 83.2]],
+	"palms": [[1.0, 15.2], [9.8, 86.5], [4.6, 85.9], [-8.6, 31.2], [19.8, 49.7], [9.5, 10.4], [-15.7, 94.1], [-8.0, 83.2]],
 	"animals": [
 		{"kind": "peacock", "at": [17.4, -8.9]},
 		{"kind": "peacock", "at": [9.3, 105.8]},
@@ -193,9 +197,9 @@
 		{"kind": "rocks", "area": [4.0, 76.0, 13], "every": 1.3, "dmg": 14, "when": ["done:t_begs", "!done:gate_run"]}
 	],
 	"folk": [
-		{"at": [-6.0, 113.0], "yaw": 180, "look": "king", "tint": "e8c890", "when": ["done:gate_run"], "lies": true},
+		{"at": [-6.0, 113.0], "yaw": 180, "look": "king", "tint": "fff0cc", "when": ["done:gate_run"], "lies": true},
 		{"at": [-8.4, 113.4], "yaw": 110, "look": "queen", "when": ["done:gate_run"], "clip": "Fixing_Kneeling"},
-		{"at": [-2.8, 114.6], "yaw": 230, "look": "king", "tint": "d89a58", "when": ["done:gate_run"]},
+		{"at": [-2.8, 114.6], "yaw": 230, "look": "king", "tint": "f2d2a4", "when": ["done:gate_run"]},
 		{"at": [-4.8, 118.5], "yaw": 185, "look": "prince", "tint": "7f93a8", "when": ["done:gate_run"]},
 		{"at": [-2.6, 119.4], "yaw": 195, "look": "prince", "when": ["done:gate_run"]},
 		{"at": [-9.4, 118.6], "yaw": 160, "look": "hanuman", "when": ["done:gate_run"]}

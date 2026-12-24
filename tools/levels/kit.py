@@ -62,7 +62,7 @@ class Level:
             if a:
                 s.d["trail"].append([a[0], a[1], w[0], w[1], wide])
             if w[2]:
-                s.d["trail"].append([w[0], w[1], w[0], w[1], w[2]])
+                s.d["trail"].append([w[0], w[1], w[0], w[1], r1(max(3.4, w[2] * 0.72))])  # the rest of the clearing is grass
             a = w
 
     # ------------------------------------------------------------ places
@@ -78,7 +78,7 @@ class Level:
             out.append(len(s.way) - 1)
             s.d["trail"].append([a[0], a[1], p[0], p[1], wide])
             if p[2]:
-                s.d["trail"].append([p[0], p[1], p[0], p[1], p[2]])
+                s.d["trail"].append([p[0], p[1], p[0], p[1], r1(max(3.0, p[2] * 0.72))])
             a = p
         return out
 
@@ -134,8 +134,8 @@ class Level:
         t.update(k)
         if type == "gift":
             t["entry"] = [t["area"][0], r1(t["area"][1] - 2.4)]
-        if type == "fight" and "clear" not in t:
-            t["clear"] = [[w[0], w[1], max(8.0, w[2] + 1)]]
+        if "clear" not in t and type != "chase":
+            t["clear"] = [[w[0], w[1], max(8.0, w[2] + 1) if type in ("fight", "defend", "line", "stand") else w[2] or 5.0]]
         s.d["tasks"].append(t)
         return t
 
@@ -274,6 +274,9 @@ class Level:
         for q in s.d["tasks"]:
             for c in q.get("clear", []):
                 best = min(best, math.hypot(x - c[0], z - c[1]) - c[2])
+        for w in s.way:
+            if w[2]:
+                best = min(best, math.hypot(x - w[0], z - w[1]) - w[2] - 0.5)
         for q in s.keep + s.d["ponds"]:
             best = min(best, math.hypot(x - q[0], z - q[1]) - q[2])
         return best

@@ -1,0 +1,24 @@
+{
+	"about": "Rikshabila Cave",
+	"cast": {
+		"hanuman": [{"when": ["!said:wet"], "at": [1.6, 1.6], "yaw": 225}],
+		"laghu": [{"when": ["!said:wet"], "at": [-2, 2], "yaw": 135}],
+		"mainda": [{"when": ["done:twins"], "at": [15, 75], "yaw": 225}],
+		"dvivida": [{"when": ["done:twins"], "at": [16.6, 73.6], "yaw": 251}]
+	},
+	"talks": [
+		{
+			"id": "wet",
+			"who": "hanuman",
+			"when": ["!said:wet"],
+			"lines": [
+				["hanuman", "Those birds were wet, Angada. There is water in there."],
+				["laghu", "There is also dark in there."],
+				["hanuman", "Yes. Quite a lot of it."],
+				["angada", "Take hands. I go first, with the light. If it goes out, stand still and I will come back."]
+			],
+			"calls": "Here, Angada. Feel the air. It is cool."
+		}
+	],
+	"earned": [{"card": "rikshabila", "when": ["said:wet"]}, {"card": "ashvins", "when": ["done:twins"]}]
+}

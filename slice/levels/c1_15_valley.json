@@ -13,19 +13,19 @@
 	"realm": "hills",
 	"start": [0, 0],
 	"trail": [
-		[0, 0, 0, 0, 7],
+		[0, 0, 0, 0, 5.0],
 		[0, 0, -12, 18, 3.2],
-		[-12, 18, -12, 18, 6],
+		[-12, 18, -12, 18, 4.3],
 		[-12, 18, -2, 36, 3.2],
-		[-2, 36, -2, 36, 7],
+		[-2, 36, -2, 36, 5.0],
 		[-2, 36, 14, 48, 3.2],
-		[14, 48, 14, 48, 7],
+		[14, 48, 14, 48, 5.0],
 		[14, 48, 8, 68, 3.2],
-		[8, 68, 8, 68, 8],
+		[8, 68, 8, 68, 5.8],
 		[8, 68, -8, 80, 3.2],
-		[-8, 80, -8, 80, 6],
+		[-8, 80, -8, 80, 4.3],
 		[-8, 80, -4, 106, 3.2],
-		[-4, 106, -4, 106, 13],
+		[-4, 106, -4, 106, 9.4],
 		[-4, 106, -4, 106, 13.0]
 	],
 	"sky": {"time": "evening", "weather": "clouds", "changes": [{"after": "court", "time": "dusk", "weather": "clouds"}]},
@@ -39,7 +39,8 @@
 			"area": [0, 0, 7],
 			"entry": [0, 0],
 			"main": true,
-			"say": "elders"
+			"say": "elders",
+			"clear": [[0, 0, 7]]
 		},
 		{
 			"type": "reach",
@@ -51,7 +52,8 @@
 			"entry": [-2, 36],
 			"after": "t_elders",
 			"main": true,
-			"done": {"title": "The hill has moved", "lore": "There is no way back up. Good."}
+			"done": {"title": "The hill has moved", "lore": "There is no way back up. Good."},
+			"clear": [[-2, 36, 7]]
 		},
 		{
 			"type": "fight",

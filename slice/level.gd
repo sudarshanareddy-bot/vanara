@@ -51,6 +51,7 @@ var objectives := SliceObjectives.new() ## what the screen and the maps point to
 var camps_broken: Array = []
 var buildings: SliceBuildings
 var meadow: SliceMeadow
+var finds := SliceFinds.new() ## what he has found: all that the map tells
 var lookouts: SliceLookouts ## high places, and the wide view from them
 var ground_mask: Texture2D ## the soft noise that ground and grass share
 var allies: SliceAllies ## companions who follow and fight (allies/)
@@ -202,6 +203,7 @@ func _ready() -> void:
 			if not m.done and not m.waits():
 				m.gifted(what, from, dir, reach))
 	objectives.setup(self)
+	finds.setup(self)
 
 
 # ------------------------------------------------------------------ world shape
@@ -1525,10 +1527,12 @@ func start_play(place := "start") -> void:
 			quiet = true # that place tells its own story
 	if place == "continue":
 		progress.go_on()
+		finds.setup(self)
 		hud.story("The journey goes on", progress.where(), "", 2.5)
 		snap_camera()
 		return
 	progress.begin(place)
+	finds.setup(self)
 	if not quiet:
 		hud.story(plan.d.kicker, plan.title, plan.d.intro)
 	snap_camera()
@@ -1808,6 +1812,7 @@ func _tick_stage(dt: float) -> void:
 					hud.prompt("[s_interact]  Finish him")
 				hud.boss_bar(boss.title, boss.hp / boss.max_hp, boss.enraged)
 	objectives.tick(dt)
+	finds.tick(dt)
 
 
 ## What the corner of the screen says while no task has the word: the next
@@ -1907,6 +1912,11 @@ func _start_boss() -> void:
 func on_boss_stage(n: int) -> void:
 	arena.reached = n
 	arena.falls = 0
+
+
+## The painted map, once the screen has one.
+func hud_map() -> SlicePainting:
+	return hud.chart.painting if hud else null
 
 
 func _tick_boss(dt: float) -> void:

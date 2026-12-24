@@ -6,10 +6,15 @@ extends Node
 var fails := 0
 var checks := 0
 var main: Node
+var _ft := 0 # frame timing for slow machines
+var _ft_n := 0
 
 
 func _ready() -> void:
 	main = get_parent()
+	if "shots" in OS.get_cmdline_user_args():
+		get_window().size = Vector2i(960, 540)
+		get_viewport().disable_3d = true
 	await get_tree().process_frame
 	var lv: SliceLevel = main.level
 	var only := OS.get_cmdline_user_args()
@@ -372,3 +377,12 @@ func _check_camera() -> void:
 			if lv.height_at(c.x, c.z) > c.y - 0.2:
 				blind += 1
 	_check(blind == 0, "the camera never ends up inside a cliff (%d of %d places)" % [blind, spots])
+
+
+func _process(_dt: float) -> void:
+	if "timing" in OS.get_cmdline_user_args():
+		_ft_n += 1
+		if Time.get_ticks_msec() - _ft > 5000:
+			print("      %d frames in 5 s, draws %s" % [_ft_n, RenderingServer.render_loop_enabled])
+			_ft = Time.get_ticks_msec()
+			_ft_n = 0

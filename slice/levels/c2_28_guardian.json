@@ -1,0 +1,142 @@
+{
+	"about": "Written by tools/levels (ch2.py). See tools/levels/kit.py before changing it by hand.",
+	"format": 1,
+	"id": "c2_28_guardian",
+	"name": "The Golden Guardian",
+	"kicker": "CHAPTER TWO",
+	"intro": "As the party leaves, the last statue turns its head. It is looking at Angada.",
+	"number": 28,
+	"chapter": 2,
+	"source": "Side story, around Valmiki, Kishkindha Kanda 51",
+	"goal": "Leave the golden palace",
+	"seed": 128,
+	"realm": "golden",
+	"start": [0, 0],
+	"trail": [
+		[0, 0, 0, 0, 5.8],
+		[0, 0, 10, 18, 3.4],
+		[10, 18, 10, 18, 4.3],
+		[10, 18, -2, 34, 3.4],
+		[-2, 34, -2, 34, 5.8],
+		[-2, 34, -12, 50, 3.4],
+		[-12, 50, -12, 50, 4.3],
+		[-12, 50, 0, 76, 3.4],
+		[0, 76, 0, 76, 9.4],
+		[0, 76, 0, 76, 13.0]
+	],
+	"sky": {"time": "evening", "weather": "clear", "changes": []},
+	"tasks": [
+		{
+			"type": "talk",
+			"id": "t_indra",
+			"title": "Svayamprabha",
+			"kicker": "CHAPTER TWO",
+			"goal": "Speak with Svayamprabha",
+			"area": [0, 0, 8],
+			"entry": [0, 0],
+			"main": true,
+			"say": "indra",
+			"clear": [[0, 0, 8]]
+		},
+		{
+			"type": "marks",
+			"id": "seals",
+			"title": "Maya's Seals",
+			"kicker": "CHAPTER TWO",
+			"goal": "Break the four seals on the door",
+			"area": [10, 18, 6],
+			"entry": [10, 18],
+			"after": "t_indra",
+			"main": true,
+			"done": {"title": "Gold dust", "lore": "Inside every jar there was a small golden bird, asleep."},
+			"what": "jar",
+			"by": "blow",
+			"blows": 1,
+			"marks": [[7, 19], [13, 19], [9, 22], [12, 15]],
+			"guards": [{"kind": "warrior", "at": [12.5, 22.3]}, {"kind": "scout", "at": [7.5, 13.7]}],
+			"clear": [[10, 18, 6]]
+		},
+		{
+			"type": "fight",
+			"id": "court",
+			"title": "The Hollow Court",
+			"kicker": "CHAPTER TWO",
+			"goal": "Break the hollow court. Use your twin",
+			"area": [-2, 34, 8],
+			"entry": [-2, 34],
+			"after": "seals",
+			"main": true,
+			"done": {"title": "They fall like pans", "lore": "The echo goes on much longer than it should."},
+			"guards": [
+				{"kind": "warrior", "at": [0.4, 38.2]},
+				{"kind": "warrior", "at": [2.7, 33.0]},
+				{"kind": "archer", "at": [-1.5, 29.2]},
+				{"kind": "brute", "at": [-6.4, 32.0]},
+				{"kind": "archer", "at": [-5.2, 37.6]}
+			],
+			"clear": [[-2, 34, 9]]
+		},
+		{
+			"type": "carry",
+			"id": "boulders",
+			"title": "Something Heavy",
+			"kicker": "CHAPTER TWO",
+			"goal": "Roll the stones clear of the door",
+			"area": [-12, 50, 6],
+			"entry": [-12, 50],
+			"after": "court",
+			"main": true,
+			"done": {"title": "Heavier than anything you have lifted", "lore": "And yet you lifted it. Interesting."},
+			"items": [[-15, 52], [-9, 51]],
+			"to": [[-7, 39, 0], [3, 39, 0]],
+			"what": "stone",
+			"name": "Great stone",
+			"pace": 0.55,
+			"clear": [[-12, 50, 6]]
+		}
+	],
+	"lamps": [
+		{"id": "hall", "name": "Svayamprabha's Hall", "at": [5, 2], "wake": [3.0, 2.2]},
+		{"id": "door", "name": "The Door Without a Handle", "at": [-7, 47], "wake": [-9.0, 47.2]}
+	],
+	"buildings": [
+		["pillar", -7, 4, 0.4, 0.95],
+		["pillar", 7, 4, 0.4, 0.95],
+		["pillar", 6, 36, 0.4, 0.95],
+		["pillar", -10, 36, 0.4, 0.95],
+		["pillar", -18, 53, 0.4, 0.95]
+	],
+	"hills": [
+		[23.4, 86.3, 7.4, 6.1],
+		[-25.7, 80.7, 8.6, 6.3],
+		[22.8, 66.6, 7.0, 5.6],
+		[24.7, 9.3, 6.7, 5.4],
+		[20.0, 30.6, 8.4, 5.2],
+		[-21.1, -3.2, 7.6, 5.0],
+		[4.7, 50.3, 6.2, 5.8],
+		[-28.4, 42.6, 7.1, 5.9]
+	],
+	"palms": [[-10.1, -8.2], [-12.9, 3.5], [-5.4, 11.3], [10.1, 1.2], [9.7, 65.1]],
+	"animals": [
+		{"kind": "peacock", "at": [3.2, 19.6]},
+		{"kind": "chital", "at": [-10.7, 2.1]},
+		{"kind": "macaque", "at": [-12.7, 63.6]},
+		{"kind": "peacock", "at": [8.1, 56.1]},
+		{"kind": "chital", "at": [6.6, 40.5]},
+		{"kind": "kite", "at": [10, 18], "up": -1},
+		{"kind": "myna", "at": [-12, 50], "up": -1}
+	],
+	"camps": [],
+	"places": [{"id": "start", "name": "From the beginning", "what": "As the party leaves, the last statue turns its head. It is looking at Angada."}],
+	"gift": "ashvins",
+	"boss": {"file": "guardian", "at": [0, 76], "ring": 14.5, "burnt": 15.0, "lamp": "door", "goal": "Bring down the Golden Guardian"},
+	"ending": {
+		"title": "TWO ANGADAS BOW",
+		"text": "The twin bows to him, and fades. Angada lifts the statue's fallen head over his own and throws it as far as he can. He did not know that he could do that.",
+		"page": "Two Angadas Bow",
+		"kicker": "The Golden Guardian",
+		"says": "The twin bows to him, and fades. Angada lifts the statue's fallen head over his own and throws it as far as he can. He did not know that he could do that."
+	},
+	"land": {"middle": [-1.0, 38.0], "half": [37.0, 62.0]},
+	"story": "c2_28_guardian"
+}

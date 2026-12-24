@@ -9,6 +9,10 @@ var t: Node
 var lv: SliceLevel
 var h: SliceHero
 var _carried := 0
+var _shots := false
+var _shot_n := 0
+var _shot_for := ""
+var _shot_at := 0.0
 
 
 func run(from: Node, level: SliceLevel) -> void:
@@ -18,6 +22,10 @@ func run(from: Node, level: SliceLevel) -> void:
 	h.max_hp = 99999.0
 	h.hp = 99999.0
 	lv.using_pad = true # he strikes where he looks, not where the mouse lies
+	_shots = "shots" in OS.get_cmdline_user_args()
+	if _shots: # drawing only what is kept saves most of the time
+		DirAccess.make_dir_recursive_absolute("res://shots/walk")
+		_small(true)
 	var turns := 0
 	while turns < 60 and lv.stage == "roam":
 		turns += 1
@@ -44,6 +52,12 @@ func run(from: Node, level: SliceLevel) -> void:
 		if not lv.story.talk.is_empty():
 			await _press("s_interact")
 		await t._frames(2)
+	if _shots and "map" in OS.get_cmdline_user_args():
+		t.main.menu.chart(t.main.menu.pause)
+		await t._frames(10)
+		await _shoot("map")
+		t.main.menu.close()
+	await _shoot("end")
 	t._check(lv.stage == "won", "%s ends" % lv.plan.id)
 	print("  %s: %.0f s of play for the robot, set down %d times where he could not walk" % [lv.plan.id, lv.elapsed, _carried])
 
@@ -53,6 +67,28 @@ func _next() -> SliceTask:
 		if m.d.main and not m.done and not m.waits():
 			return m
 	return null
+
+
+## With "shots": a picture of each step a moment after it began, and of the boss now and then.
+func _shoot(what: String) -> void:
+	if not _shots:
+		return
+	_small(false)
+	lv.hud.story_box.visible = false
+	lv.hud.visible = not lv.story.talk.is_empty() or what == "map"
+	for i in 3:
+		var ms := Time.get_ticks_msec()
+		await RenderingServer.frame_post_draw
+		print("      drawn in %.1f s" % ((Time.get_ticks_msec() - ms) / 1000.0))
+	t.get_viewport().get_texture().get_image().save_jpg("res://shots/walk/%s_%02d_%s.jpg" % [lv.plan.id, _shot_n, what], 0.85)
+	_small(true)
+	lv.hud.visible = true
+	_shot_n += 1
+
+
+## Between two pictures hardly anything is drawn.
+func _small(yes: bool) -> void:
+	t.get_viewport().disable_3d = yes
 
 
 # ------------------------------------------------------------------ hands and feet
@@ -139,6 +175,36 @@ func _slay_all(some: Array) -> void:
 # ------------------------------------------------------------------ the steps
 func _do(m: SliceTask) -> void:
 	var limit := lv.elapsed + 200.0
+	if _shots:
+		if "skip" in OS.get_cmdline_user_args():
+			await _put(m._at(m.d.entry))
+			lv.snap_camera()
+		else:
+			await _go(m._at(m.d.entry), 5.0)
+		await t._frames(24)
+		if m.d.type == "talk" and m.d.say != "" and not m.goals().is_empty():
+			await _go(m.goals()[0], 1.8)
+			for i in 20:
+				if not lv.story.talk.is_empty() or m.done:
+					break
+				await _press("s_interact")
+			await t._frames(40)
+		await _shoot(m.id)
+		if "skip" in OS.get_cmdline_user_args(): # only to look at the places
+			m.entered = true
+			if m.d.type == "gift":
+				m.pray()
+			elif m.d.type == "talk" and m.d.say != "":
+				while not lv.story.talk.is_empty():
+					lv.story._finish()
+					await t._frames(2)
+				if not m.d.say in lv.story.said:
+					lv.story.said.append(m.d.say)
+				await t._frames(4)
+			else:
+				_slay_all(m.foes())
+				m._finish()
+			return
 	match m.d.type:
 		"reach":
 			await _go(m._at(m.d.area))
@@ -374,6 +440,9 @@ func _boss() -> void:
 	while lv.stage == "boss" and lv.elapsed < limit and is_instance_valid(b):
 		h.max_hp = 99999.0
 		h.hp = 99999.0
+		if _shots and lv.elapsed > _shot_at + 6.0 and _shot_n < 26:
+			_shot_at = lv.elapsed
+			await _shoot("boss")
 		if lv.arena.intro_t >= 0.0:
 			await _press("s_attack")
 			continue

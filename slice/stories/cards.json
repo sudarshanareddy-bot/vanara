@@ -26,7 +26,18 @@
 		"tribes",
 		"vayuson",
 		"smokecaptain",
-		"ring"
+		"ring",
+		"kandu",
+		"asura",
+		"rikshabila",
+		"ashvins",
+		"maya",
+		"svayamprabha",
+		"mayadeath",
+		"fasting",
+		"sampati",
+		"howfar",
+		"root"
 	],
 	"cards": {
 		"vanaras": {
@@ -236,6 +247,94 @@
 			"picture": "hanuman",
 			"view": [0.45, 0.5, 0.5],
 			"text": "Sugriva describes the whole world to his searchers, land by land. Then he speaks to Hanuman alone, because he trusts him most. Rama sees it, and gives Hanuman a ring with his own name on it, as a sign for Sita.\n\nThe leader of that party was Angada. What he thought at that moment the poem does not say."
+		},
+		"kandu": {
+			"title": "Kandu's Curse",
+			"tag": "Valmiki",
+			"where": "Kishkindha Kanda 48",
+			"picture": "search",
+			"view": [0.3, 0.5, 0.6],
+			"text": "South of the Vindhya the searchers come to a land without water, where trees have neither leaves nor fruit, and no deer, elephant or bird can live. Valmiki tells why: the great sage Kandu lost his ten year old son in that forest, and in his anger he cursed it.\n\nNobody in the poem lifts the curse. The hearth in this level is ours."
+		},
+		"asura": {
+			"title": "The Wrong Enemy",
+			"tag": "Valmiki",
+			"where": "Kishkindha Kanda 48",
+			"picture": "ravana",
+			"view": [0.4, 0.4, 0.6],
+			"text": "In the dead forest the searchers meet a huge asura, as big as a mountain, who cries \"You are all lost!\" and comes at them with his fist raised. Angada takes him for Ravana and strikes him with the flat of his hand. Blood runs from the asura's mouth, and he falls like a hill.\n\nIt was not Ravana. The poem says that the vanaras searched the forest once more and then sat down under a tree, tired and without hope."
+		},
+		"rikshabila": {
+			"title": "The Bear's Hole",
+			"tag": "Valmiki",
+			"where": "Kishkindha Kanda 50",
+			"picture": "hanuman",
+			"view": [0.5, 0.5, 0.7],
+			"text": "The thirsty searchers see swans, cranes and ducks come out of a cave, dripping wet and red with lotus dust. Hanuman says that there must be water inside. The cave is called Rikshabila, the bear's hole, and it is so dark that they walk holding on to one another for a whole league."
+		},
+		"ashvins": {
+			"title": "Two Pairs of Twins",
+			"tag": "Valmiki",
+			"where": "Bala Kanda 17",
+			"picture": "council",
+			"view": [0.4, 0.5, 0.6],
+			"text": "When the gods sent sons to help Rama, the Ashvins, twin gods who heal and ride before the dawn, became the fathers of Mainda and Dvivida. In the war these two fight side by side in almost every battle.\n\nThe rockfall, and the second Angada, are inventions of this game."
+		},
+		"maya": {
+			"title": "Maya the Builder",
+			"tag": "Valmiki",
+			"where": "Kishkindha Kanda 51",
+			"picture": "kishkindha",
+			"view": [0.5, 0.4, 0.7],
+			"text": "Inside the cave the searchers find golden trees, lotus pools with golden fish, and palaces of gold and silver. They were made by Maya, the great architect of the asuras. When he fell in love with the nymph Hema, Indra struck him down with his thunderbolt, and the gods gave the place to her."
+		},
+		"svayamprabha": {
+			"title": "Svayamprabha",
+			"tag": "Valmiki",
+			"where": "Kishkindha Kanda 51 and 52",
+			"picture": "search",
+			"view": [0.6, 0.5, 0.5],
+			"text": "Her name means \"she who shines by herself\". She is an ascetic dressed in deerskin, bright with the power of her long prayers. She feeds the starving vanaras and asks for their story.\n\nNobody who enters this cave can leave it alive by his own strength. She takes them out, with their eyes covered."
+		},
+		"mayadeath": {
+			"title": "The Thunderbolt",
+			"tag": "Valmiki",
+			"where": "Kishkindha Kanda 51",
+			"picture": "council",
+			"view": [0.5, 0.3, 0.5],
+			"text": "Svayamprabha tells the vanaras why the golden palace stands empty. Maya loved the nymph Hema, who belonged to the court of Indra. Indra came with his thunderbolt and killed him. Brahma then gave the forest, the palace and all its gold to Hema.\n\nThe statue that waited for Indra's grandson is an invention of this game."
+		},
+		"fasting": {
+			"title": "Angada Sits Down",
+			"tag": "Valmiki",
+			"where": "Kishkindha Kanda 53 to 55",
+			"picture": "angada",
+			"view": [0.5, 0.5, 0.6],
+			"text": "When the month is over, it is Angada who loses hope. He says that Sugriva is cruel and has never forgiven him for being Vali's son. Hanuman argues with him, praises Sugriva and even tries to divide the others from him. It does not help.\n\nThey all sit down on the darbha grass facing east, resolved to fast to death. It is the lowest point of Angada's story, and Valmiki does not hide it."
+		},
+		"sampati": {
+			"title": "Wings Near the Sun",
+			"tag": "Valmiki",
+			"where": "Kishkindha Kanda 58 to 63",
+			"picture": "jatayu",
+			"view": [0.6, 0.5, 0.7],
+			"text": "Sampati and Jatayu once raced to the sun. Jatayu grew weak, and Sampati covered him with his own wings, which burned away. He fell on the Vindhya and lived there for ages without flying.\n\nA sage had promised him that his wings would grow again on the day he told Rama's messengers where Sita was. In the middle of his story, while the vanaras watch, red feathers begin to sprout."
+		},
+		"howfar": {
+			"title": "How Far Can You Leap?",
+			"tag": "Valmiki",
+			"where": "Kishkindha Kanda 65",
+			"picture": "council",
+			"view": [0.5, 0.5, 0.8],
+			"text": "One after another the heroes name a number. Gaja ten yojanas, Gavaksha twenty, Gandhamadana fifty, Mainda sixty, Dvivida seventy, Sushena eighty. Old Jambavan says ninety.\n\nAngada says a hundred, and then, honestly: \"but whether I have the strength to come back, I do not know.\""
+		},
+		"root": {
+			"title": "The Root of the Tree",
+			"tag": "Valmiki",
+			"where": "Kishkindha Kanda 65 and 66",
+			"picture": "hanuman",
+			"view": [0.5, 0.5, 0.6],
+			"text": "Jambavan tells Angada that he could leap a thousand yojanas and come back, but that he is their lord, and a lord is to be protected like a wife. \"You are the root of this work. While the root is sound, the fruit will come.\"\n\nThen he goes to Hanuman, who has been sitting apart in silence, and reminds him who he is. Hanuman begins to grow."
 		}
 	}
 }

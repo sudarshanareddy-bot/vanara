@@ -1,0 +1,141 @@
+{
+ "about": "Kumbhakarna",
+ "script": "giant",
+ "name": "Kumbhakarna",
+ "intro": "He has been awake for one hour. He told his brother that this war is wrong. Then he picked up his spear, because it is his brother.",
+ "hp": 4000,
+ "speed": 1.3,
+ "smoke_share": 0.35,
+ "open_bonus": 1.35,
+ "strain": 130,
+ "open_by": 3,
+ "look": {
+  "body": "vikata",
+  "right": "",
+  "left": "",
+  "tall": 11.0,
+  "radius": 2.6,
+  "tints": [
+   "8a6a52"
+  ]
+ },
+ "scale": 3.0,
+ "stages": [
+  {
+   "from": 1.0,
+   "pause": [
+    1.0,
+    1.5
+   ],
+   "quick": 1.0,
+   "opener": "palm",
+   "moves": {
+    "palm": 6,
+    "stomp": 3,
+    "quake": 2
+   }
+  },
+  {
+   "from": 0.66,
+   "pause": [
+    0.9,
+    1.3
+   ],
+   "quick": 1.0,
+   "opener": "quake",
+   "moves": {
+    "palm": 6,
+    "stomp": 3,
+    "quake": 3,
+    "rocks": 3
+   },
+   "says": "He looks for you on his own shoulder"
+  },
+  {
+   "from": 0.33,
+   "pause": [
+    0.7,
+    1.1
+   ],
+   "quick": 1.15,
+   "opener": "quake3",
+   "moves": {
+    "palm": 6,
+    "stomp": 3,
+    "quake3": 4,
+    "rocks": 4
+   },
+   "says": "He is bleeding, and he still does not hate you"
+  }
+ ],
+ "moves": {
+  "palm": {
+   "kind": "palm",
+   "near": 0,
+   "far": 40,
+   "wind": 1.5,
+   "radius": 3.6,
+   "dmg": 28,
+   "rest": 4.6
+  },
+  "stomp": {
+   "kind": "stomp",
+   "near": 0,
+   "far": 7.0,
+   "wind": 1.3,
+   "radius": 5.0,
+   "dmg": 26,
+   "every": 6
+  },
+  "quake": {
+   "kind": "quake",
+   "near": 0,
+   "far": 20.0,
+   "wind": 1.3,
+   "rings": 1,
+   "dmg": 16,
+   "every": 9
+  },
+  "quake3": {
+   "kind": "quake",
+   "near": 0,
+   "far": 20.0,
+   "wind": 1.3,
+   "rings": 3,
+   "dmg": 14,
+   "every": 11
+  },
+  "rocks": {
+   "kind": "hurl",
+   "near": 8.0,
+   "far": 40.0,
+   "wind": 0.95,
+   "what": "stone",
+   "shots": 3,
+   "radius": 2.4,
+   "dmg": 16,
+   "every": 9
+  }
+ },
+ "arena": {
+  "pillars": [],
+  "smoke_height": 1.7
+ },
+ "route": [
+  "DEF-hand.R",
+  "DEF-forearm.R",
+  "DEF-upper_arm.R",
+  "DEF-spine.003",
+  "DEF-head"
+ ],
+ "strikes": 4,
+ "tall": 11.0,
+ "near": 8.0,
+ "arm": 8.5,
+ "grab": 4.0,
+ "climb": 1.1,
+ "skin": 0.9,
+ "end": "mercy",
+ "last": "Small one. You have a good name now. Tell my brother... no. He would not listen to you either.",
+ "hint": "You barely reach his knee. When his hand strikes the ground, climb it"
+}

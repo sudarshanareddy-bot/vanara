@@ -1,0 +1,183 @@
+{
+	"about": "Written by tools/levels (ch2.py). See tools/levels/kit.py before changing it by hand.",
+	"format": 1,
+	"id": "c2_32_leap",
+	"name": "Who Can Leap?",
+	"kicker": "CHAPTER TWO",
+	"intro": "The sea has no far side. Each of them says how far he can jump, and each number is too small.",
+	"number": 32,
+	"chapter": 2,
+	"source": "Valmiki, Kishkindha Kanda 64 to 67",
+	"goal": "Find out who can cross the sea",
+	"seed": 132,
+	"realm": "shore",
+	"start": [0, 0],
+	"trail": [
+		[0, 0, 0, 0, 6.5],
+		[0, 0, 14, 16, 3.2],
+		[14, 16, 14, 16, 5.0],
+		[14, 16, 6, 36, 3.2],
+		[6, 36, 6, 36, 5.8],
+		[6, 36, -12, 50, 3.2],
+		[-12, 50, -12, 50, 5.0],
+		[-12, 50, 0, 70, 3.2],
+		[0, 70, 0, 70, 5.8],
+		[0, 70, 12, 90, 3.2],
+		[12, 90, 12, 90, 6.5]
+	],
+	"sky": {"time": "morning", "weather": "clear", "changes": []},
+	"tasks": [
+		{
+			"type": "talk",
+			"id": "t_count",
+			"title": "Jambavan",
+			"kicker": "CHAPTER TWO",
+			"goal": "Speak with Jambavan",
+			"area": [0, 0, 9],
+			"entry": [0, 0],
+			"main": true,
+			"say": "count",
+			"clear": [[0, 0, 9]]
+		},
+		{
+			"type": "marks",
+			"id": "leaps1",
+			"title": "The First Leaps",
+			"kicker": "CHAPTER TWO",
+			"goal": "Take the leaping stones in time",
+			"area": [14, 16, 7],
+			"entry": [14, 16],
+			"after": "t_count",
+			"main": true,
+			"done": {"title": "Fifty yojanas, at least", "lore": "Laghu has stopped counting. He is only staring."},
+			"what": "garland",
+			"secs": 30,
+			"begin": "Leap",
+			"marks": [[18, 19], [14, 23], [10, 31], [4, 36], [8, 42], [-4, 47], [-12, 50]],
+			"late": "Too slow. The sea would have you by now. Again",
+			"clear": [[14, 16, 7]]
+		},
+		{
+			"type": "marks",
+			"id": "leaps2",
+			"title": "The Great Leaps",
+			"kicker": "CHAPTER TWO",
+			"goal": "Take the high leaps in time",
+			"area": [-12, 50, 7],
+			"entry": [-12, 50],
+			"after": "leaps1",
+			"main": true,
+			"done": {"title": "A hundred", "lore": "You could do it. You know now that you could. There, but perhaps not back."},
+			"what": "garland",
+			"secs": 34,
+			"begin": "Leap",
+			"marks": [[-7, 54], [-4, 66], [0, 74], [5, 78], [8, 85], [12, 90], [16, 95]],
+			"late": "Too slow. Again",
+			"clear": [[-12, 50, 7]]
+		},
+		{
+			"type": "talk",
+			"id": "t_root",
+			"title": "The Root of the Tree",
+			"kicker": "CHAPTER TWO",
+			"goal": "Speak with Jambavan",
+			"area": [12, 90, 9],
+			"entry": [12, 90],
+			"after": "leaps2",
+			"main": true,
+			"say": "root",
+			"clear": [[12, 90, 9]]
+		}
+	],
+	"lamps": [
+		{"id": "shore", "name": "The Edge of the World", "at": [6, 2], "wake": [4.0, 2.2]},
+		{"id": "cliffs", "name": "The Leaping Stones", "at": [-7, 46], "wake": [-9.0, 46.2]}
+	],
+	"buildings": [["arch", 0, 70, 0.2, 1.1], ["pillar", -2, 38, 0.5, 0.9], ["pillar", -6, 55, 0.5, 0.9]],
+	"hills": [
+		[26, 22, 6, 4.5],
+		[18, 38, 6, 5],
+		[-23, 54, 6, 5],
+		[-18.1, -12.1, 6.0, 5.7],
+		[-16.8, -13.0, 3.1, 4.3],
+		[-11.7, 83.3, 7.8, 6.1],
+		[-22.2, 35.4, 7.0, 6.4],
+		[-20.8, 34.6, 3.6, 4.8],
+		[-9.8, 17.5, 7.7, 5.9],
+		[-10.7, 16.5, 4.0, 4.4],
+		[20.7, 61.3, 6.8, 4.3],
+		[-6.7, 103.6, 7.9, 5.3],
+		[-5.2, 103.3, 4.1, 4.0],
+		[29.5, 86.5, 6.9, 6.0],
+		[29.7, 85.9, 3.6, 4.5]
+	],
+	"rises": [[12, 90, 24, 6, 7]],
+	"palms": [
+		[0.8, 93.5],
+		[0.7, 80.9],
+		[-15.9, 39.7],
+		[-13.6, 62.0],
+		[6.7, 60.4],
+		[-0.1, 59.9],
+		[-10.1, 2.4],
+		[19.9, 26.0],
+		[-6.3, 33.7],
+		[12.6, 44.2],
+		[12.8, 77.9],
+		[10.7, 48.5],
+		[-9.9, 7.8],
+		[-12.3, 68.0],
+		[6.5, 99.5],
+		[0.6, 28.3]
+	],
+	"animals": [
+		{"kind": "macaque", "at": [-3.1, 29.8]},
+		{"kind": "peacock", "at": [15.5, -7.8]},
+		{"kind": "chital", "at": [2.1, 25.8]},
+		{"kind": "macaque", "at": [21.9, 14.8]},
+		{"kind": "macaque", "at": [-2.7, 47.5]},
+		{"kind": "peacock", "at": [-13.6, 68.2]},
+		{"kind": "chital", "at": [22.0, 85.0]},
+		{"kind": "kite", "at": [14, 16], "up": -1},
+		{"kind": "myna", "at": [-12, 50], "up": -1},
+		{"kind": "kite", "at": [12, 90], "up": -1}
+	],
+	"camps": [],
+	"folk": [
+		{"at": [-1.1, -6.4], "yaw": 10, "look": "runner", "tint": "c0a070", "clip": "Idle", "when": []},
+		{"at": [-4.5, -4.7], "yaw": 44, "look": "chapala", "tint": "e8703c", "clip": "Idle", "when": []},
+		{"at": [-6.4, -1.4], "yaw": 78, "look": "runner", "tint": "f0d890", "clip": "Idle", "when": []},
+		{"at": [-6.0, 2.4], "yaw": 112, "look": "runner", "tint": "f0d890", "clip": "Idle", "when": []},
+		{"at": [-3.6, 5.4], "yaw": 146, "look": "chapala", "clip": "Idle", "when": []}
+	],
+	"places": [
+		{
+			"id": "start",
+			"name": "From the beginning",
+			"what": "The sea has no far side. Each of them says how far he can jump, and each number is too small."
+		}
+	],
+	"ending": {
+		"title": "HANUMAN BEGINS TO GROW",
+		"text": "Angada steps back. It is the hardest thing that he has done so far.",
+		"page": "Hanuman Begins to Grow",
+		"kicker": "End of Chapter Two",
+		"says": "Angada steps back. It is the hardest thing that he has done so far."
+	},
+	"land": {"middle": [1.0, 45.0], "half": [39.0, 69.0]},
+	"country": {
+		"hills": 1,
+		"places": [
+			{
+				"name": "The Vindhya hills",
+				"kind": "hill",
+				"at": [270, 330],
+				"r": 180,
+				"h": 130,
+				"note": "Beyond them, the unknown south",
+				"map": [-0.2, -0.6]
+			}
+		]
+	},
+	"story": "c2_32_leap"
+}

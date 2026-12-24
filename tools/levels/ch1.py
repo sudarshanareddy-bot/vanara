@@ -47,7 +47,7 @@ def border():
            done=("Nobody watches this hill now", "Shuka's eyes are shut, for today."))
     L.fight("summit", "The Last of the Watch", 6, "warrior warrior archer brute", "Clear the summit",
             done=("The summit is quiet", "Across the valley four vanaras stand on a rock. One of them is looking straight at you."))
-    L.d["folk"] += [{"at": L.at(6, 9, 13), "yaw": 210, "look": "king", "tint": "d89a58", "clip": "Idle", "when": ["done:sun"]},
+    L.d["folk"] += [{"at": L.at(6, 9, 13), "yaw": 210, "look": "king", "tint": "f2d2a4", "clip": "Idle", "when": ["done:sun"]},
                     {"at": L.at(6, 12, 11), "yaw": 220, "look": "hanuman", "clip": "Idle", "when": ["done:sun"]}]
     L.step("talk", "afar", "The Brother", 6, "Look across to Sugriva", area=L.at(6, 0, 4) + [7], lines=[
         ["angada", "That is him. He has my father's shoulders."], ["sugriva", "You there! Whose son are you?"], ["angada", "Vali's."],
@@ -100,9 +100,9 @@ def duel():
            done=("An arrow", "You heard the string. You did not see who held it."))
     here = ["done:gate_run"]
     c = L.at(6)
-    L.d["folk"] += [{"at": [c[0], c[1] + 1], "yaw": 180, "look": "king", "tint": "e8c890", "when": here, "lies": True},
+    L.d["folk"] += [{"at": [c[0], c[1] + 1], "yaw": 180, "look": "king", "tint": "fff0cc", "when": here, "lies": True},
                     {"at": [c[0] - 2.4, c[1] + 1.4], "yaw": 110, "look": "queen", "when": ["done:gate_run"], "clip": "Fixing_Kneeling"},
-                    {"at": [c[0] + 3.2, c[1] + 2.6], "yaw": 230, "look": "king", "tint": "d89a58", "when": here},
+                    {"at": [c[0] + 3.2, c[1] + 2.6], "yaw": 230, "look": "king", "tint": "f2d2a4", "when": here},
                     {"at": [c[0] + 1.2, c[1] + 6.5], "yaw": 185, "look": "prince", "tint": "7f93a8", "when": here},
                     {"at": [c[0] + 3.4, c[1] + 7.4], "yaw": 195, "look": "prince", "when": here},
                     {"at": [c[0] - 3.4, c[1] + 6.6], "yaw": 160, "look": "hanuman", "when": here}]

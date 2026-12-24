@@ -13,19 +13,19 @@
 	"realm": "garden",
 	"start": [0, 0],
 	"trail": [
-		[0, 0, 0, 0, 8],
+		[0, 0, 0, 0, 5.8],
 		[0, 0, 14, 14, 3.2],
-		[14, 14, 14, 14, 6],
+		[14, 14, 14, 14, 4.3],
 		[14, 14, 8, 34, 3.2],
-		[8, 34, 8, 34, 8],
+		[8, 34, 8, 34, 5.8],
 		[8, 34, -12, 44, 3.2],
-		[-12, 44, -12, 44, 7],
+		[-12, 44, -12, 44, 5.0],
 		[-12, 44, -10, 66, 3.2],
-		[-10, 66, -10, 66, 8],
+		[-10, 66, -10, 66, 5.8],
 		[-10, 66, 12, 76, 3.2],
-		[12, 76, 12, 76, 7],
+		[12, 76, 12, 76, 5.0],
 		[12, 76, 4, 98, 3.2],
-		[4, 98, 4, 98, 11]
+		[4, 98, 4, 98, 7.9]
 	],
 	"sky": {"time": "night", "weather": "rain", "changes": [{"after": "roofs", "time": "night", "weather": "monsoon"}]},
 	"tasks": [
@@ -38,7 +38,8 @@
 			"area": [0, 0, 8],
 			"entry": [0, 0],
 			"main": true,
-			"say": "nose"
+			"say": "nose",
+			"clear": [[0, 0, 8]]
 		},
 		{
 			"type": "alike",
@@ -57,7 +58,8 @@
 			"verb": "Look him in the face",
 			"right": "You. Turn round.",
 			"wrong": "P-prince? I only do the onions!",
-			"intro": "Three boys at the door. One of them never looks at you."
+			"intro": "Three boys at the door. One of them never looks at you.",
+			"clear": [[14, 14, 6]]
 		},
 		{
 			"type": "chase",
@@ -155,7 +157,8 @@
 				["angada", "Why do you serve him?"],
 				["shuka", "I used to have a name people were glad to hear. Ask the forest, if you ever go that far south."],
 				["shuka", "The rains are ending, little prince. Tell your king to look at the calendar."]
-			]
+			],
+			"clear": [[4, 98, 11]]
 		}
 	],
 	"lamps": [

@@ -1,0 +1,44 @@
+{
+	"about": "The Golden Grove",
+	"cast": {
+		"jambavan": [{"when": ["!said:maya"], "at": [1.6, 1.6], "yaw": 225}],
+		"laghu": [{"when": ["!said:maya"], "at": [-2, 2], "yaw": 135}],
+		"svayamprabha": [{"when": ["done:door"], "at": [0, 102], "yaw": 180}]
+	},
+	"talks": [
+		{
+			"id": "maya",
+			"who": "jambavan",
+			"when": ["!said:maya"],
+			"lines": [
+				["jambavan", "Do not eat the fruit. It is metal. I have already tried."],
+				["angada", "Who makes a forest out of gold?"],
+				[
+					"jambavan",
+					"Maya, the builder of the asuras. He could make water look like floor and floor look like water. He thought that was very funny."
+				],
+				["laghu", "Prince? A moment ago there were two of me."]
+			],
+			"calls": "Child, come and look at this. Touch nothing."
+		},
+		{
+			"id": "host",
+			"who": "svayamprabha",
+			"when": ["done:door", "!said:host"],
+			"lines": [
+				["svayamprabha", "Sit down. All of you. When did you last eat?"],
+				["angada", "Who are you?"],
+				["svayamprabha", "Svayamprabha. I keep this house for my friend Hema. And who are you, that you carry two shadows?"],
+				[
+					"angada",
+					"I am the son of Vali. He was king of Kishkindha. He is dead. He was shot from behind a tree while he was fighting his brother, and I serve the men who did it."
+				],
+				["svayamprabha", "Have you ever said that aloud before?"],
+				["angada", "No."],
+				["svayamprabha", "Then eat something first. It weighs a great deal."]
+			],
+			"calls": "Come closer. I do not bite, and the food is real."
+		}
+	],
+	"earned": [{"card": "maya", "when": ["said:maya"]}, {"card": "svayamprabha", "when": ["said:host"]}]
+}

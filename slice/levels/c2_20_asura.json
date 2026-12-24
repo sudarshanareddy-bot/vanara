@@ -1,0 +1,141 @@
+{
+	"about": "Written by tools/levels (ch2.py). See tools/levels/kit.py before changing it by hand.",
+	"format": 1,
+	"id": "c2_20_asura",
+	"name": "The Great Asura",
+	"kicker": "CHAPTER TWO",
+	"intro": "It sleeps among the dead trees like a hill that somebody forgot.",
+	"number": 20,
+	"chapter": 2,
+	"source": "Valmiki, Kishkindha Kanda 48",
+	"goal": "Find out what lives here",
+	"seed": 120,
+	"realm": "cursed",
+	"start": [0, 0],
+	"trail": [
+		[0, 0, 0, 0, 5.0],
+		[0, 0, -10, 18, 3.2],
+		[-10, 18, -10, 18, 4.3],
+		[-10, 18, 4, 34, 3.2],
+		[4, 34, 4, 34, 5.8],
+		[4, 34, 12, 52, 3.2],
+		[12, 52, 12, 52, 4.3],
+		[12, 52, 0, 78, 3.2],
+		[0, 78, 0, 78, 9.4],
+		[0, 78, 0, 78, 13.0]
+	],
+	"sky": {"time": "dusk", "weather": "clouds", "changes": []},
+	"tasks": [
+		{
+			"type": "talk",
+			"id": "t_ravana_q",
+			"title": "Chapala",
+			"kicker": "CHAPTER TWO",
+			"goal": "Speak with Chapala",
+			"area": [0, 0, 7],
+			"entry": [0, 0],
+			"main": true,
+			"say": "ravana_q",
+			"clear": [[0, 0, 7]]
+		},
+		{
+			"type": "fight",
+			"id": "servants",
+			"title": "What Follows the Giant",
+			"kicker": "CHAPTER TWO",
+			"goal": "Clear the way",
+			"area": [-10, 18, 6],
+			"entry": [-10, 18],
+			"after": "t_ravana_q",
+			"main": true,
+			"done": {"title": "They live on what he leaves", "lore": "It is not much."},
+			"guards": [
+				{"kind": "ghoul", "at": [-8.2, 21.1]},
+				{"kind": "ghoul", "at": [-6.9, 16.2]},
+				{"kind": "scout", "at": [-11.8, 14.9]},
+				{"kind": "ghoul", "at": [-13.1, 19.8]}
+			],
+			"clear": [[-10, 18, 8.0]]
+		},
+		{
+			"type": "marks",
+			"id": "deadwood",
+			"title": "His Bed of Trees",
+			"kicker": "CHAPTER TWO",
+			"goal": "Burn the fallen trees out of the way",
+			"area": [4, 34, 8],
+			"entry": [4, 34],
+			"after": "servants",
+			"main": true,
+			"done": {"title": "The bed is burning", "lore": "And the sleeper has noticed."},
+			"what": "timber",
+			"by": "agni",
+			"marks": [[2, 37], [7, 38], [5, 33]],
+			"guards": [{"kind": "ghoul", "at": [7.0, 39.2]}, {"kind": "ghoul", "at": [7.0, 28.8]}, {"kind": "brute", "at": [-2.0, 34.0]}],
+			"clear": [[4.0, 34.0, 9]]
+		},
+		{
+			"type": "reach",
+			"id": "run",
+			"title": "It Gets Up",
+			"kicker": "CHAPTER TWO",
+			"goal": "Go towards it",
+			"area": [11, 56, 5],
+			"entry": [12, 52],
+			"after": "deadwood",
+			"main": true,
+			"done": {"title": "It stands", "lore": "And goes on standing up, for quite some time."},
+			"clear": [[12, 52, 6]]
+		}
+	],
+	"lamps": [
+		{"id": "camp", "name": "The Dead Camp", "at": [5, 2], "wake": [3.0, 2.2]},
+		{"id": "before", "name": "Among the Uprooted Trees", "at": [17, 49], "wake": [15.0, 49.2]}
+	],
+	"hills": [
+		[-25.3, 69.7, 7.6, 4.4],
+		[-11.9, 45.6, 6.0, 5.7],
+		[18.6, 4.9, 8.2, 5.8],
+		[17.7, 5.7, 4.3, 4.4],
+		[-26.2, 14.0, 6.9, 5.5],
+		[27.2, 43.4, 7.5, 5.7],
+		[26.2, 44.8, 3.9, 4.3],
+		[24.2, 71.7, 7.8, 5.2],
+		[25.3, 72.8, 4.0, 3.9],
+		[22.5, 92.7, 6.9, 5.2],
+		[22.4, 92.4, 3.6, 3.9],
+		[-13.0, -9.9, 7.0, 6.1],
+		[-13.5, -10.8, 3.6, 4.5]
+	],
+	"allies": [{"who": "chapala", "when": ["said:ravana_q"]}],
+	"camps": [],
+	"hazards": [{"kind": "rocks", "area": [12.0, 52.0, 10], "every": 1.8, "dmg": 13, "when": ["done:deadwood", "!done:run"]}],
+	"stakes": [[9, 39], [17, 56]],
+	"fallen": [[-2, 38], [7, 55], [-5, 20]],
+	"places": [{"id": "start", "name": "From the beginning", "what": "It sleeps among the dead trees like a hill that somebody forgot."}],
+	"gift": "agni",
+	"boss": {"file": "asura", "at": [0, 78], "ring": 14.5, "burnt": 15.0, "lamp": "before", "goal": "Bring down the great asura"},
+	"ending": {
+		"title": "IT WAS NOT RAVANA",
+		"text": "Nobody cheers. Laghu ties a knot.",
+		"page": "It Was Not Ravana",
+		"kicker": "The Great Asura",
+		"says": "Nobody cheers. Laghu ties a knot."
+	},
+	"land": {"middle": [1.0, 39.0], "half": [37.0, 63.0]},
+	"country": {
+		"hills": 1,
+		"places": [
+			{
+				"name": "The Vindhya hills",
+				"kind": "hill",
+				"at": [270, 330],
+				"r": 180,
+				"h": 130,
+				"note": "Beyond them, the unknown south",
+				"map": [-0.2, -0.6]
+			}
+		]
+	},
+	"story": "c2_20_asura"
+}

@@ -68,6 +68,7 @@ var _first: Control
 var _tab := 0
 var _tabs: Array = []
 var _waits: SliceRow
+var _map_rest := 0.0 ## where the list of steps on the map page ends
 var _scroll: ScrollContainer
 var _quiet := 0.0
 
@@ -126,6 +127,8 @@ func _open(name_: String, back: Callable, shade := 0.0) -> void:
 		var t := "" if page in ["moves", "credits", "map"] else "[code:%s]  Choose      " % ("b:0" if SliceKeys.pad else "k:%d" % KEY_ENTER)
 		if _back.is_valid():
 			t += "[code:%s]  Back" % ("b:1" if SliceKeys.pad else "k:%d" % KEY_ESCAPE)
+		if page == "map":
+			t += "      Drag to move, wheel to zoom" if not SliceKeys.pad else "      Sticks move, triggers zoom"
 		if _tabs.size() > 1:
 			t += "      [code:%s] [code:%s]  Turn the page" % (["b:9", "b:10"] if SliceKeys.pad else ["k:%d" % KEY_Q, "k:%d" % KEY_E])
 		SliceUi.draw_line(foot, Vector2(0, 20), t, SliceUi.body_font(), 21, SliceUi.IVORY, 5))
@@ -438,26 +441,40 @@ func chart(back: Callable) -> void:
 			y += 44.0
 		y += 18.0
 		SliceUi.divider(side, Vector2(150, y), 140.0, SliceUi.LEAF)
-		y += 34.0
-		for k in SliceObjectives.KINDS:
-			SliceChart.sign_(side, Vector2(14, y), 8.0, k)
-			SliceUi.draw_line(side, Vector2(42, y), SliceObjectives.KINDS[k].name if k != "boss" else "The captain of the rakshasas", font, 20, SliceUi.IVORY)
-			y += 32.0
-		for q in [[SliceUi.GREEN, "A companion"], [SliceUi.LEAF_LIT, "A lamp that burns"], [Color("6b7a72"), "A lamp still dark"], [SliceUi.SAFFRON, "A name stone, for Bhakti"]]:
-			side.draw_circle(Vector2(14, y), 7.0, SliceUi.SHADE, true, -1.0, true)
-			side.draw_circle(Vector2(14, y), 5.0, q[0], true, -1.0, true)
-			SliceUi.draw_line(side, Vector2(42, y), q[1], font, 20, SliceUi.IVORY)
-			y += 32.0)
+		_map_rest = y + 26.0)
 	_root.add_child(side)
-	var sheet := Control.new()
+	var tale := VBoxContainer.new()
+	tale.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tale.add_theme_constant_override("separation", 8)
+	SliceUi.pin(tale, Control.PRESET_TOP_LEFT, Vector2(102, 330), Vector2(410, 400))
+	_root.add_child(tale)
+	var name_ := SliceUi.label(tale, "", SliceUi.title_font(), 28, SliceUi.GOLD, 0)
+	var kind := SliceUi.label(tale, "", font, 19, SliceUi.LEAF_LIT, 0)
+	var text := SliceUi.label(tale, "", font, 22, SliceUi.IVORY, 0)
+	for l: Label in [name_, kind, text]:
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size.x = 410
+	var tell := func(o: Dictionary):
+		if o.is_empty():
+			var f: float = main.level.finds.share()
+			name_.text = "What Angada knows"
+			kind.text = "%d%% of this land found" % int(f * 100.0)
+			text.text = "Point at a sign to read about it. Bare paper is land he has not seen. High places with a flag show him much at once."
+		else:
+			name_.text = o.name
+			kind.text = {"look": "Lookout", "stone": "For Bhakti", "place": "A place to climb", "far": "Beyond this land"}.get(o.kind, SliceObjectives.KINDS.get(o.kind, {"name": ""}).name) + ("  ·  done" if o.done and o.kind in ["quiet", "side", "story", "camp"] else "")
+			text.text = o.tells
+	var sheet := SliceAtlas.new()
 	sheet.set_anchors_preset(Control.PRESET_FULL_RECT)
 	sheet.offset_left = 550
 	sheet.offset_top = 34
 	sheet.offset_right = -50
 	sheet.offset_bottom = -34
-	sheet.clip_contents = true
-	sheet.draw.connect(func(): main.hud.chart.draw_large(sheet))
 	_root.add_child(sheet)
+	sheet.setup(main.hud.chart)
+	sheet.picked.connect(tell)
+	tell.call({})
+	side.item_rect_changed.connect(func(): tale.position.y = maxf(300.0, _map_rest + 150.0))
 
 
 # ------------------------------------------------------------------ the satchel

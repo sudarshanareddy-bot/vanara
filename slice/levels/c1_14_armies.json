@@ -13,18 +13,18 @@
 	"realm": "hills",
 	"start": [0, 0],
 	"trail": [
-		[0, 0, 0, 0, 7],
+		[0, 0, 0, 0, 5.0],
 		[0, 0, 12, 16, 3.2],
 		[12, 16, 6, 34, 3.2],
-		[6, 34, 6, 34, 9],
+		[6, 34, 6, 34, 6.5],
 		[6, 34, -14, 46, 3.2],
-		[-14, 46, -14, 46, 8],
+		[-14, 46, -14, 46, 5.8],
 		[-14, 46, -8, 66, 3.2],
-		[-8, 66, -8, 66, 7],
+		[-8, 66, -8, 66, 5.0],
 		[-8, 66, 12, 78, 3.2],
-		[12, 78, 12, 78, 9],
+		[12, 78, 12, 78, 6.5],
 		[12, 78, 4, 100, 3.2],
-		[4, 100, 4, 100, 10]
+		[4, 100, 4, 100, 7.2]
 	],
 	"sky": {"time": "morning", "weather": "clear", "changes": [{"after": "beacon_fire", "time": "dusk", "weather": "clear"}]},
 	"tasks": [
@@ -37,7 +37,8 @@
 			"area": [0, 0, 7],
 			"entry": [0, 0],
 			"main": true,
-			"say": "count"
+			"say": "count",
+			"clear": [[0, 0, 7]]
 		},
 		{
 			"type": "fight",
@@ -94,7 +95,8 @@
 			"main": true,
 			"done": {"title": "Vayu's wind", "lore": "Lord of breath. In the air it carries you, on the ground it clears your way."},
 			"gives": "vayu",
-			"says": "You opened my roads. Take a little of the road with you."
+			"says": "You opened my roads. Take a little of the road with you.",
+			"clear": [[-14, 46, 8]]
 		},
 		{
 			"type": "escort",
@@ -120,7 +122,8 @@
 			"asks": "You will be Vali's boy. You have his ears. Walk ahead, child, my bears are hungry and I am slow.",
 			"thanks": "I have seen this hill when it was flat. Good place for a fire.",
 			"danger": "Ha. Visitors.",
-			"begin": ""
+			"begin": "",
+			"clear": [[-8, 66, 7]]
 		},
 		{
 			"type": "carry",
@@ -139,7 +142,8 @@
 			"name": "Flame",
 			"makes": "fire",
 			"fades": 40.0,
-			"pace": 0.85
+			"pace": 0.85,
+			"clear": [[4, 100, 10]]
 		},
 		{
 			"type": "talk",
@@ -151,7 +155,8 @@
 			"entry": [4, 100],
 			"after": "beacon_fire",
 			"main": true,
-			"say": "answer"
+			"say": "answer",
+			"clear": [[4, 100, 10]]
 		}
 	],
 	"lamps": [
