@@ -23,6 +23,7 @@ func run(tests: Node, level: SliceLevel) -> void:
 	await _sling()
 	await _palm()
 	await _finisher()
+	await _seen_kill()
 	await _swing()
 	await _dodge_out()
 	await _kinds()
@@ -184,6 +185,29 @@ func _finisher() -> void:
 		t._check(h.finishing.is_empty(), "and lets him go")
 
 
+## Turns every other guard's eyes to this one, or away from him.
+func _look(at: SliceDemon, to_him: bool) -> void:
+	for o in lv.demons:
+		if is_instance_valid(o) and is_instance_valid(at) and o != at and not o.dead:
+			var v: Vector3 = at.position - o.position
+			o.facing = atan2(v.x, v.z) + (0.0 if to_him else PI)
+			o._goal_yaw = o.facing
+
+
+## A kill in plain sight of another guard is no secret: the prompt says so
+## beforehand, and he comes to look.
+func _seen_kill() -> void:
+	var d := _foe(Vector3(0, 0, 6), 46.0)
+	var o := _more(Vector3(0, 0, 12), 46.0)
+	for x: SliceDemon in [d, o]:
+		x._set_state("guard")
+		x.aware = 0.0
+	_look(d, true)
+	t._check(lv.witnesses(d).size() == 1 and lv.witnesses(d)[0] == o, "a guard who looks on is a witness")
+	lv.silent_kill(h, d)
+	t._check(o.state == "suspect", "and comes to see what fell (%s)" % o.state)
+
+
 func _takedown() -> void:
 	t._check(lv.over_beat.size() == lv.plan.d.boughs.size() + (lv.missions[0] as SliceMission).d.boughs.size(), "a bough hangs over every guard's beat")
 	h.max_hp = 1000.0
@@ -214,10 +238,24 @@ func _takedown() -> void:
 			var q := h._silent_prey()
 			if q and not q.drop: # right below him
 				break
-		await _press("s_interact")
-		await _wait(2.0)
+		# the others look away: what nobody sees, nobody may notice
+		var under: SliceDemon = h._silent_prey().get("d")
+		_look(under, false)
+		t._check(under and lv.witnesses(under).is_empty(), "nobody is looking his way")
+		Input.action_press("s_interact")
+		for i in 60 * 2:
+			await t.get_tree().process_frame
+			_look(under, false)
+			if i == 3:
+				Input.action_release("s_interact")
 		t._check(h.kills == kills + 1, "the guard below dies at %s" % b)
-		t._check(lv._live_demons() == 0, "and nobody noticed (%d awake)" % lv._live_demons())
+		# in this camp, that is: at the last one a patrol may since have found the body
+		var awake := 0
+		for o in lv.demons:
+			if is_instance_valid(o) and not o.dead and not o.state in ["dormant", "guard", "return", "suspect"] and o.position.distance_to(b) < 25.0:
+				awake += 1
+				print("    awake: %s %s, knows of %.1v" % [o.kind, o.state, o.known])
+		t._check(awake == 0, "and nobody noticed (%d awake)" % awake)
 		await _press("s_hang")
 		await _wait(0.6)
 

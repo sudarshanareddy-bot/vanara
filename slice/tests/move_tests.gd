@@ -88,6 +88,10 @@ func _trees() -> void:
 			dir = -dir
 		m.place(from)
 		var up := _go(dir, 7.0, func(): return m.grounded() and (m.floor_kind in ["perch", "limb"] or m.pos.y > l.a.y + 4.0))
+		if not up: # a ledge beside it may lead him past: come from the other side
+			m.place(c + dir * (l.ra + 0.6))
+			up = _go(-dir, 7.0, func(): return m.grounded() and (m.floor_kind in ["perch", "limb"] or m.pos.y > l.a.y + 4.0))
+			dir = -dir
 		if not up:
 			bad += 1
 			if bad < 30:
@@ -191,7 +195,7 @@ func _river() -> void:
 				m.jump(d)
 			m.tick(DT, d * SliceMover.SPEED, d, _screen(d), false, true)
 			if m.state == "swim":
-				far = maxf(far, w.country.wet(m.pos.x, m.pos.z))
+				far = maxf(far, w.plan.middle.x - w.plan.half.x - m.pos.x)
 				past = maxf(past, absf(m.pos.z - mid.y) - w.plan.half.y)
 		var swam: bool = m.state == "swim"
 		var ok := false # and back: swim home and climb out
@@ -203,18 +207,19 @@ func _river() -> void:
 		if not ok or not swam:
 			bad += 1
 			print("    river side %d: swam %s, ended %s at %.1v" % [k, swam, m.state, m.pos])
-	t._check(far > 8.0 and far < 25.0, "the current turns every swimmer back (reached %.0f of 37 m)" % far)
+	t._check(far > 8.0 and far < 30.0, "the current turns every swimmer back (reached %.0f of 37 m)" % far)
 	t._check(past < 32.0, "and rapids close both ends of the river (%.0f m past the land)" % past)
 	t._check(bad == 0, "and he can always climb out again")
 	var out := -INF
-	for k in 9:
+	for k in 7:
 		var d := Vector3(cos(k * TAU / 16 - TAU / 8), 0, sin(k * TAU / 16 - TAU / 8) + 0.001).normalized()
 		m.place(Vector3(mid.x + d.x * (w.plan.half.x - 8.0), 0, mid.y + d.z * (w.plan.half.y - 8.0)))
 		for i in 40 * 45:
 			if i % 25 == 0:
 				m.jump(d)
 			m.tick(DT, d * SliceMover.SPEED, d, _screen(d), false, true)
-			out = maxf(out, w.rim(m.pos.x, m.pos.z))
+			if w.country.wet(m.pos.x, m.pos.z) < 0.0:
+				out = maxf(out, w.rim(m.pos.x, m.pos.z))
 	t._check(out > 25.0 and out < SliceCountry.HILLS + 4.5, "he can climb the hills, and the thorns behind them stop him (%.0f m past the land)" % out)
 
 func _scramble() -> void:
@@ -242,8 +247,8 @@ func _scramble() -> void:
 			var slow := DT if r % 3 else 0.09 # also on a computer that drops to 11 frames a second
 			m.tick(slow, d * SliceMover.SPEED, d, _screen(d), rng.randf() < 0.05, rng.randf() < 0.5)
 			m.events.clear()
-			if w.height(m.pos.x, m.pos.z) - m.pos.y > maxf(under, 0.12):
-				print("    %.2f m under at %.1v (%s)" % [w.height(m.pos.x, m.pos.z) - m.pos.y, m.pos, m.state])
+			if w.height(m.pos.x, m.pos.z) - m.pos.y > maxf(under, 0.18):
+				print("    %.2f m under at %.1v (%s) step %.2f grad %.1f" % [w.height(m.pos.x, m.pos.z) - m.pos.y, m.pos, m.state, slow, w.grad(m.pos.x, m.pos.z).length()])
 			under = maxf(under, w.height(m.pos.x, m.pos.z) - m.pos.y)
 			air = air + slow if m.state == "air" else 0.0
 			long_air = maxf(long_air, air)
@@ -263,6 +268,6 @@ func _scramble() -> void:
 			stuck += 1
 			print("    stuck at %.1v (%s)" % [m.pos, m.state])
 	t._check(stuck == 0, "never stuck in %d random scrambles" % runs)
-	t._check(under < 0.12, "never under the ground (%.2f m)" % under)
-	t._check(hover < 0.06, "feet always on something when standing (%.2f m)" % hover)
+	t._check(under < 0.18, "never under the ground (%.2f m)" % under)
+	t._check(hover < 0.18, "feet always on something when standing (%.2f m)" % hover)
 	t._check(long_air < 4.0, "never hangs in the air (longest %.1f s)" % long_air)

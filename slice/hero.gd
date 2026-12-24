@@ -1030,7 +1030,7 @@ func _near_things() -> void:
 	elif level.allies.fallen_by(position):
 		level.tip = "[s_interact]  Help %s up" % level.allies.fallen_by(position).title
 	elif not _silent_prey().is_empty():
-		level.tip = "[s_interact]  Silent takedown"
+		level.tip = "[s_interact]  Silent takedown" + ("" if level.witnesses(_silent_prey().d).is_empty() else "   (another guard is looking!)")
 	elif hidden() and level.someone_to_call():
 		level.tip = "[s_call]  Call like a koel to draw one closer"
 	elif level.devotion.offer(self) != "":

@@ -42,6 +42,10 @@ func run(t: Node, lv: SliceLevel) -> void:
 	lv.trail.clear()
 	stand.call(0.0, 0.0)
 	await t._frames(60 * 12)
+	if m.air >= 0.1:
+		for x in lv.demons:
+			if is_instance_valid(x) and not x.dead and x.state != "guard":
+				print("    still about: %s %s at %.1v, deer %.1v" % [x.kind, x.state, x.position, deer.position])
 	t._check(m.air < 0.1, "and it clears when the hunter is dead (%.2f)" % m.air)
 	t._check(bird.state != "gone", "birds are back")
 	# a beaten camp

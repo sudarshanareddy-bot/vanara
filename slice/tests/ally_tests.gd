@@ -168,7 +168,7 @@ func run(test: Node, level: SliceLevel) -> void:
 	t._check(await _until(func(): return c.ward.hp < c.ward.max_hp, 1.5), "an arrow in her way strikes her")
 
 	# ---- the gate (the camps are empty here): she goes to the place and tells him
-	await _go(-2.2, 83.0)
+	await _go(-2.2, 97.0)
 	t._check(await _until(func(): return "Talk to Chapala" in lv.hud._prompt, 12.0), "she has news at the gate")
 	await _press("s_interact")
 	t._check(not lv.story.talk.is_empty() and lv.story.fig_of("chapala") == c, "and tells it herself")
@@ -185,7 +185,7 @@ func run(test: Node, level: SliceLevel) -> void:
 
 	# ---- Laghu
 	m.recall({"entered": true, "done": true, "free": [0, 1, 2]})
-	await _go(-19.5, 54.0)
+	await _go(-32.6, 50.0)
 	t._check(await _until(func(): return "Talk to Chapala" in lv.hud._prompt, 14.0), "both wait on the trail when the scouts are free")
 	was = lv.story.fig_of("laghu").position
 	await _press("s_interact")
@@ -216,9 +216,9 @@ func run(test: Node, level: SliceLevel) -> void:
 	t._check(c.state == "with" and c.ward.hp == c.ward.max_hp and c.position.distance_to(h.position) < 7.0, "after a fall they are whole and beside him")
 
 	# ---- the smoke
-	await _go(-3, 96)
+	await _go(-3, 110)
 	await _until(func(): return not c.leaping() and not l.leaping() and c.position.distance_to(h.position) < 7.0)
-	await _go(-4, 100)
+	await _go(-4, 114)
 	t._check(await _until(func(): return lv.stage == "boss", 4.0), "Vikata wakes")
 	t._check(await _until(func(): return lv.world.ring_r > 0.0 and [c, l].all(func(a): return not a.leaping() and Vector2(a.position.x, a.position.z).distance_to(lv.world.ring_c) > lv.world.ring_r), 8.0), "his smoke keeps them out")
 	t._check(await _until(func(): return h.input_enabled, 15.0), "his entrance ends")

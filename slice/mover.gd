@@ -121,6 +121,8 @@ func _step(h: float, want: Vector3, stick: Vector3, screen: Vector2, busy: bool)
 		"swim": _swim(h, stick)
 		"hang": _hang(h, stick)
 	pos = world.in_ring(world.country.held(from, pos), 0.5)
+	if state == "limb": # a bough that dips to a ledge must not take his feet into it
+		pos.y = maxf(pos.y, world.height(pos.x, pos.z) - 0.1)
 	if not pos.is_finite() or pos.y < SliceWorld.BED - 5.0:
 		place(safe)
 
@@ -251,7 +253,7 @@ func jump(stick: Vector3) -> bool:
 			events[-1][1] = flat.length()
 			return true
 		"swim":
-			if world.country.wet(pos.x, pos.z) < 13.0:
+			if world.country.wet(pos.x, pos.z) < 13.0 and not world.country.beyond(pos.x, pos.z):
 				_leave(stick * SWIM, 8.0, "jump")
 				return true
 		"limb", "wall", "cliff":

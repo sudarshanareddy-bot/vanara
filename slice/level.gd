@@ -2093,14 +2093,26 @@ func silent_kill(h: SliceHero, d: SliceDemon, how := "limp") -> void:
 	audio.play_at("hit1", d.global_position, -10.0, 1.5)
 	kick(0.08)
 	slow_motion(0.35, 0.4)
-	hud.toast("Silent takedown")
 	# but whoever sees it happen comes running
+	var saw := witnesses(d)
+	for o in saw:
+		o.aware = 0.85
+		o.suspect(d.position)
+	hud.toast("Silent takedown" if saw.is_empty() else "Another guard saw him fall")
+
+
+## Guards who have noticed nothing yet and are looking at this one just now,
+## with the same eyes they look for Angada with (the light fans on the ground).
+func witnesses(d: SliceDemon) -> Array[SliceDemon]:
+	var out: Array[SliceDemon] = []
 	for o in demons:
-		if is_instance_valid(o) and o != d and not o.dead and o.unaware() and o.position.distance_to(d.position) < 12.0:
-			var to: Vector3 = d.position - o.position
-			if absf(angle_difference(o.facing, atan2(to.x, to.z))) < deg_to_rad(55.0) and world.sees(o.eye(), d.position + Vector3(0, 1.0, 0)):
-				o.aware = 0.85
-				o.suspect(d.position)
+		if not is_instance_valid(o) or o == d or o.dead or o.seized or not o.unaware():
+			continue
+		var k: Dictionary = SliceSenses.KINDS[o.kind]
+		var to: Vector3 = d.position - o.position
+		if to.length() < minf(k.far * weather.seen, 12.0) and absf(angle_difference(o.facing, atan2(to.x, to.z))) < deg_to_rad(k.arc * 0.5) and world.sees(o.eye(), d.position + Vector3(0, 1.0, 0)):
+			out.append(o)
+	return out
 
 
 # ------------------------------------------------------------------ what they hear and know

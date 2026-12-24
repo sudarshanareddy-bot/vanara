@@ -141,7 +141,7 @@ func _shape(x: float, z: float) -> float:
 	else:
 		var d: float = plan.trail_dist(Vector2(x, z))
 		y += roll * 3.0 * smoothstep(1.0, 14.0, d)
-		if d > 4.0 and s < -8.0:
+		if d > 6.5 and s < -8.0:
 			y += _shelf(x, z, d)
 		var rough := _edge.get_noise_2d(x, z) * 2.2
 		for m in plan.d.hills:
@@ -159,7 +159,7 @@ func _shelf(x: float, z: float, d: float) -> float:
 	var up := 1.7 * smoothstep(0.10, 0.15, n) + 1.5 * smoothstep(0.27, 0.32, n)
 	if up <= 0.0:
 		return 0.0
-	var room := smoothstep(4.0, 7.5, d)
+	var room := smoothstep(6.5, 10.0, d)
 	for q in _taken:
 		if absf(q.x - x) < q.z + 5.0 and absf(q.y - z) < q.z + 5.0:
 			room = minf(room, smoothstep(q.z, q.z + 4.0, Vector2(q.x - x, q.y - z).length()))

@@ -29,7 +29,7 @@ func build(lv: Node3D, p: Dictionary, at: Vector3, r: float) -> void:
 	centre = Vector3(at.x, lv.height_at(at.x, at.z), at.z)
 	ring_r = r
 	for q in plan.pillars:
-		_raise_pillar(q)
+		_raise_pillar([q[0] + at.x, q[1] + at.z] + q.slice(2)) # the boss's file counts from the middle of his ground
 
 
 # ------------------------------------------------------------------ pillars

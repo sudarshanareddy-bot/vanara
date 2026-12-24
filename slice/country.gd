@@ -111,10 +111,19 @@ func lie(x: float, z: float) -> float:
 func current(x: float, z: float) -> Vector3:
 	var s := wet(x, z)
 	var out := Vector3(wet(x + 1.0, z) - s, 0, wet(x, z + 1.0) - s).normalized()
+	if z < _bend and absf(x - _x) < HALF_RIVER + 5.0: # the river itself: always away from the near bank
+		out = Vector3(-1, 0, 0)
+		if beyond(x, z):
+			s = HALF_RIVER * 2.0 - s
 	var flow := out.cross(Vector3.UP) * 0.7 - out * clampf((s - 16.0) * 1.1, 0.0, 8.0)
 	var past := z - plan.middle.y
 	flow.z -= signf(past) * clampf((absf(past) - plan.half.y - 14.0) * 0.6, 0.0, 8.0)
 	return flow
+
+
+## Is he past the middle of the river?
+func beyond(x: float, z: float) -> bool:
+	return x < _x and z < _bend
 
 
 ## The thorn forest behind the hills: the deeper he pushes in, the less way he

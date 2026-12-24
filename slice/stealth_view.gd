@@ -72,7 +72,7 @@ func tick(dt: float) -> void:
 		if d.dead or d.group == "boss" or not d.visible:
 			continue
 		var far := d.position.distance_to(h.position)
-		var on: bool = d.unaware() and far < NEAR and (h.crouching or d.aware > 0.05 or d.state == "search") and h.takedown.is_empty() and not d.seized
+		var on: bool = d.unaware() and far < NEAR and (h.crouching or h.mover.state == "hang" or h.mover.floor_kind in ["limb", "perch"] and h.mover.grounded() or d.aware > 0.05 or d.state == "search") and h.takedown.is_empty() and not d.seized
 		if d.state in ["chase", "search"] and d.lost > 0.6 and far < 30.0:
 			last = d.known
 		if not on and not _fans.has(d):
