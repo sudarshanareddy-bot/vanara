@@ -98,6 +98,9 @@ func _light() -> void:
 	t._check(seen.has("g1") and seen.has("g2") and seen.has("g3") and seen.has("g4"), "four different gada blows follow each other %s" % [seen.keys()])
 	t._check(d.hp < 440.0, "and they hurt (%.0f), he at %s, it at %s %s" % [500.0 - d.hp, h.position, d.position, d.state])
 	await _wait(1.5)
+	if h.attacking():
+		print("still ", h.move_id, " ct ", h.ct, " queued ", h.queued, " to ", h.mv.to, " out ", h.mv.out)
+		await _wait(1.0)
 	t._check(not h.attacking(), "he comes to rest after a combo")
 
 

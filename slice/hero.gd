@@ -424,7 +424,7 @@ func _buttons(move: Vector3, dt: float) -> void:
 	if Input.is_action_just_pressed("s_interact") and _act():
 		return
 	if hold_crouch:
-		crouch(Input.is_action_pressed("s_crouch"))
+		crouch(Input.is_action_pressed("s_crouch") or _ducks)
 	elif Input.is_action_just_pressed("s_crouch"):
 		crouch(not crouching)
 	if SliceKeys.just("s_call"):
@@ -1314,13 +1314,79 @@ func in_crown() -> bool:
 
 
 func _sneak(dt: float) -> void:
+	_duck(dt)
 	if crouching and (mover.on_climb() or mover.state in ["swim", "hang", "hoist"]):
 		crouching = false
 	var in_leaves: bool = crouching and mover.grounded() and mover.floor_kind in ["land", "box"] and not attacking() and dodge_t <= 0.0 and level.world.cover_at(position.x, position.z)
 	if in_leaves and hide_t == 0.0:
 		level.rustle(position + Vector3(0, 0.7, 0), 0.35)
 		level.audio.play_at("step", position, -12.0, 1.7)
+	var was := hidden()
 	hide_t = hide_t + dt if in_leaves else 0.0
+	if hidden() != was:
+		level.audio.play_at("step", position, -9.0, 0.7 if hidden() else 1.3)
+	_sink(dt)
+
+
+var _ducks := false ## did he crouch by himself?
+var _stays_up := false ## the player stood him up in these leaves
+var _bare_t := 0.0
+var _was_low := false
+var _shade := 0.0
+static var _shade_mat: ShaderMaterial
+
+
+## In tall leaves near a guard who has not seen him he crouches by himself, and
+## stands up again behind them. The crouch button still has the last word.
+func _duck(dt: float) -> void:
+	var leaves: bool = mover.grounded() and level.world.cover_at(position.x, position.z)
+	_bare_t = 0.0 if leaves else _bare_t + dt
+	if _bare_t > 0.3:
+		_stays_up = false
+	elif _was_low and not crouching: # he was stood up: let him stand
+		_stays_up = true
+	_was_low = crouching
+	if _ducks:
+		if not crouching: # he struck, was hit, or the player stood him up
+			_ducks = false
+			_stays_up = leaves
+		elif _bare_t > 0.3:
+			crouch(false)
+			_ducks = false
+	elif leaves and not crouching and not _stays_up and input_enabled and not attacking() and dodge_t <= 0.0 and takedown.is_empty() and finishing.is_empty() and level.loose.held == null and _guards_near():
+		crouch(true)
+		_ducks = crouching
+
+
+## Is somebody close who does not know of him, and nobody who does?
+func _guards_near() -> bool:
+	var some := false
+	for d in level.demons:
+		if not is_instance_valid(d) or d.dead or not d.visible or d.state == "dormant" or d.group == "boss":
+			continue
+		var far: float = d.position.distance_to(position)
+		if not d.unaware() and far < 30.0:
+			return false
+		some = some or d.unaware() and far < 24.0
+	return some
+
+
+## Hidden, his colours sink into the shade of the leaves.
+func _sink(dt: float) -> void:
+	var was := _shade
+	_shade = move_toward(_shade, 1.0 if hidden() else 0.0, dt * 5.0)
+	if _shade == was:
+		return
+	if _shade_mat == null:
+		_shade_mat = ShaderMaterial.new()
+		_shade_mat.shader = load("res://slice/shade.gdshader")
+	_shade_mat.set_shader_parameter("k", _shade)
+	if was == 0.0 or _shade == 0.0:
+		for m: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
+			if m.material_overlay != null and m.material_overlay != _shade_mat:
+				m.material_overlay.next_pass = _shade_mat if _shade > 0.0 else null
+			else:
+				m.material_overlay = _shade_mat if _shade > 0.0 else null
 
 
 ## The call of a koel. The nearest guard comes to see what sits there.
