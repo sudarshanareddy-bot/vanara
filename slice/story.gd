@@ -468,9 +468,12 @@ func _shot(speaker: Node3D, listener: Node3D, side: float) -> Array:
 	way = way.normalized() if way.length() > 0.1 else Vector3.BACK
 	var right := way.cross(Vector3.UP)
 	var near := maxf(0.0, 2.6 - Vector2(a.x - b.x, a.z - b.z).length()) # chest to chest: more from the side
-	var from := b - way * 1.05 + right * side * (0.95 + near * 0.75) + Vector3(0, 0.12, 0)
+	# someone as tall as a tree wants room: far enough to see his face and shoulders
+	var big := speaker.scale.y if speaker != lv.hero else 1.0
+	var back := 1.05 if big < 1.3 else maxf(1.05, 3.3 * big - Vector2(a.x - b.x, a.z - b.z).length())
+	var from := b - way * back + right * side * (0.95 + near * 0.75) + Vector3(0, 0.12, 0)
 	from.y = maxf(from.y, lv.height_at(from.x, from.z) + 0.8)
-	return [from, a + Vector3(0, -0.27, 0) + right * side * 0.12]
+	return [from, a + Vector3(0, -0.27 * (1.0 if big < 1.3 else 0.6 * big), 0) + right * side * 0.12]
 
 
 func _clear_side() -> float:

@@ -231,7 +231,16 @@ func _frame(d: Vector3) -> void:
 	if draw:
 		if "close" in OS.get_cmdline_user_args():
 			lv.cam.fov = 17.0
+		if "portrait" in OS.get_cmdline_user_args() and is_instance_valid(lv.boss): # the boss from close by, half from the front
+			var b: Node3D = lv.boss
+			var tall: float = b.tall()
+			var eye := b.position + Vector3(0.3, 0.0, 0.95).rotated(Vector3.UP, b.rotation.y + n * 0.004) * tall * 1.5 + Vector3(0, tall * 0.9, 0)
+			lv.cam.look_at_from_position(eye, b.position + Vector3(0, tall * 0.72, 0))
+			lv.cam.fov = 45.0
+			lv.process_mode = Node.PROCESS_MODE_DISABLED # or its own camera takes over again
 		await RenderingServer.frame_post_draw
+		if lv.process_mode == Node.PROCESS_MODE_DISABLED:
+			lv.process_mode = Node.PROCESS_MODE_PAUSABLE
 		if n % 48 == 0:
 			print("frame %d: %d k triangles, %d draws" % [n, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1000, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
 		get_viewport().get_texture().get_image().save_jpg("res://shots/moves/%s/%04d.jpg" % [folder, n], 0.92)

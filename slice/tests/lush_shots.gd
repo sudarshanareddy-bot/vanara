@@ -51,9 +51,23 @@ func _ready() -> void:
 			for l in lv.lookouts.list:
 				if l.id in a.substr(5).split(",") or a == "look=all":
 					spots["look_" + l.id] = [[l.pos.x, l.pos.z], 1.0]
+		if a.begins_with("eye="): # from anywhere to anywhere: eye=x,y,z,x,y,z
+			for q in a.substr(4).split("_"):
+				spots["eye_" + q.replace(",", "x")] = [q.split_floats(","), 0.0]
 		if a.begins_with("over="):
 			for q in a.substr(5).split("_"):
 				spots["over_" + q.replace(",", "x")] = [q.split_floats(","), 0.0]
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("tide="): # the sea at this height
+			for w in lv.get_children():
+				if w.name == "Water":
+					w.position.y = float(a.substr(5))
+		if a.begins_with("ground="): # how high the land lies there
+			for q in a.substr(7).split("_"):
+				print("ground ", q, "  ", lv.height_at(q.split_floats(",")[0], q.split_floats(",")[1]))
+	if spots.is_empty() and OS.get_cmdline_user_args().any(func(q): return q.begins_with("ground=")):
+		get_tree().quit()
+		return
 	for k in spots:
 		var q: Array = Array(spots[k][0])
 		lv.set_process(false)
@@ -64,6 +78,9 @@ func _ready() -> void:
 		var eye := lv.lookouts.eye(lv._cam_pos, lv._cam_focus, spots[k][1])
 		lv.cam.look_at_from_position(eye, lv._cam_focus + Vector3(0, 1.0 + spots[k][1] * SliceLookouts.LIFT, 0))
 		RenderingServer.global_shader_parameter_set("hero_chest", lv.hero.position + Vector3(0, 1.1, 0))
+		if k.begins_with("eye"):
+			lv.hero.position = Vector3(q[3], lv.height_at(q[3], q[5]), q[5])
+			lv.cam.look_at_from_position(Vector3(q[0], q[1], q[2]), Vector3(q[3], q[4], q[5]))
 		if k.begins_with("over"):
 			lv.cam.look_at_from_position(Vector3(q[0] - q[2] * 0.7, q[2], q[1] - q[2] * 0.7), Vector3(q[0] + 10, 0, q[1] + 10))
 		for i in 4:

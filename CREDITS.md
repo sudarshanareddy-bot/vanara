@@ -50,6 +50,8 @@ All from [Sketchfab](https://sketchfab.com), [CC BY 4.0](https://creativecommons
 | [Peacock 3D Model](https://sketchfab.com/3d-models/peacock-3d-model-28890ebd5b7a400d85a1477007053bd0) | Pratham Ambre | peacocks |
 | [Common Myna 3d Model Free](https://sketchfab.com/3d-models/common-myna-3d-model-free-102ccde8b113480fab81de79e432dcd5) | iRahulRajput | mynas |
 
+Narantaka's war horse: "Realtime Ranchers 3D Model Pack" by Lyndon Daniels, [OpenGameArt](https://opengameart.org/content/realtime-ranchers-3d-model-pack), CC0. Prepared by tools/prepare_horse.py.
+
 ## More temples and ruins
 
 From [Sketchfab](https://sketchfab.com), lightened by tools/prepare_ruins.py. Licences: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) unless marked; the ones marked [CC BY-NC](https://creativecommons.org/licenses/by-nc/4.0/) may not be used in anything that is sold.

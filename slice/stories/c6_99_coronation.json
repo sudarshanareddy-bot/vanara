@@ -20,9 +20,9 @@
 	},
 	"cast": {
 		"chapala": [{"when": [], "at": [1.6, 1.6], "yaw": 225}],
-		"rama": [{"when": ["done:laghu_find"], "at": [0, 74.5], "yaw": 180, "size": 1.0}],
-		"sita": [{"when": ["done:laghu_find"], "at": [1.8, 75], "yaw": 194}],
-		"lakshmana": [{"when": ["done:laghu_find"], "at": [-2, 75], "yaw": 164}],
+		"rama": [{"when": ["done:laghu_find"], "at": [0, 72.6], "yaw": 180, "size": 1.0}],
+		"sita": [{"when": ["done:laghu_find"], "at": [1.7, 72.9], "yaw": 199}],
+		"lakshmana": [{"when": ["done:laghu_find"], "at": [-1.9, 72.9], "yaw": 159}],
 		"tara": [{"when": ["done:laghu_find"], "at": [5, 71], "yaw": 239}]
 	},
 	"talks": [

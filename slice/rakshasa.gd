@@ -183,15 +183,11 @@ static func ten_heads(meshes: Array, skel: Skeleton3D, body: String, tint: Color
 	# the bone's own axes: which way is up, and which way he looks
 	var up := skel.get_bone_global_rest(skel.find_bone("DEF-head")).basis.orthonormalized().inverse()
 	var hm := head_mesh(meshes, skel, body)
-	var gold := StandardMaterial3D.new()
-	gold.albedo_color = Color(0.95, 0.68, 0.22)
-	gold.metallic = 0.6
-	gold.roughness = 0.35
 	for i in 9:
 		var k := i - 4 if i < 4 else i - 3
 		var h := Node3D.new()
-		var turn := Basis(Vector3.UP, k * 0.13)
-		h.transform = Transform3D(up * turn * up.inverse(), up * Vector3(k * 0.25, -absf(k) * 0.02, -absf(k) * 0.035)).scaled_local(Vector3.ONE * (1.0 - absf(k) * 0.045))
+		var turn := Basis(Vector3.UP, k * 0.16)
+		h.transform = Transform3D(up * turn * up.inverse(), up * Vector3(k * 0.178, -absf(k) * 0.008, -absf(k) * absf(k) * 0.012)).scaled_local(Vector3.ONE * (1.0 - absf(k) * 0.045))
 		for m in hm:
 			if not m[1]:
 				continue # his own head alone wears the great headdress
@@ -200,18 +196,30 @@ static func ten_heads(meshes: Array, skel: Skeleton3D, body: String, tint: Color
 			for s in o.mesh.get_surface_count():
 				o.set_surface_override_material(s, skin_mat(body, tint))
 			h.add_child(o)
-		for part in [[0.105, 0.085, 0.07, 0.17], [0.085, 0.015, 0.2, 0.3]]: # a crown for each
-			var c := MeshInstance3D.new()
-			var y := CylinderMesh.new()
-			y.bottom_radius = part[0]
-			y.top_radius = part[1]
-			y.height = part[2]
-			y.radial_segments = 12
-			c.mesh = y
-			c.material_override = gold
-			c.transform = Transform3D(up, up * Vector3(0, part[3], 0.0))
-			h.add_child(c)
+		h.add_child(crown(Transform3D(up * Basis.from_scale(Vector3(0.82, 0.8, 0.82)), Vector3.ZERO)))
 		at.add_child(h)
+
+
+## A prince's tall crown: three tiers of beaten gold, red cloth between, a gem.
+static func crown(where := Transform3D.IDENTITY) -> Node3D:
+	var n := Node3D.new()
+	n.transform = where
+	var gold := SliceArsenal._mat(Color(0.9, 0.6, 0.18), 0.32, 0.85)
+	SliceArsenal._lathe(n, [[0.128, 0.09], [0.138, 0.1], [0.138, 0.125], [0.122, 0.135], [0.126, 0.175], [0.136, 0.185], [0.128, 0.2], [0.102, 0.215], [0.106, 0.25], [0.112, 0.258], [0.1, 0.272], [0.07, 0.29], [0.072, 0.315], [0.078, 0.322], [0.06, 0.34], [0.02, 0.38], [0.026, 0.395], [0.0, 0.425]], gold, 20)
+	SliceArsenal._lathe(n, [[0.127, 0.135], [0.13, 0.155], [0.128, 0.175]], SliceArsenal._mat(Color(0.35, 0.02, 0.03), 0.8), 20)
+	for i in 9: # leaves of gold standing round the brow
+		var a := TAU * i / 9.0
+		var leaf := SliceArsenal._lathe(n, [[0.0, 0.0], [0.024, 0.018], [0.026, 0.035], [0.012, 0.065], [0.0, 0.09]], gold, 6, 0.3)
+		leaf.transform = Transform3D(Basis(Vector3.UP, a) * Basis(Vector3.RIGHT, 0.16), Vector3(sin(a), 0, cos(a)) * 0.138 + Vector3(0, 0.11, 0))
+	var gem := MeshInstance3D.new()
+	var s := SphereMesh.new()
+	s.radius = 0.016
+	s.height = 0.04
+	gem.mesh = s
+	gem.position = Vector3(0, 0.15, 0.142)
+	gem.material_override = SliceArsenal._mat(Color(0.75, 0.01, 0.04), 0.08, 0.2)
+	n.add_child(gem)
+	return n
 
 
 static func dir_of(body: String) -> String:

@@ -457,6 +457,13 @@
       "commercial_ok": true
     },
     {
+      "path": "slice/assets/wildlife/horse*",
+      "use": "Narantaka's war horse (scaled, darkened; its stride is made in slice/horse.gdshader)",
+      "source": "\"Realtime Ranchers 3D Model Pack\" by Lyndon Daniels, https://opengameart.org/content/realtime-ranchers-3d-model-pack",
+      "licence": "CC0 1.0",
+      "commercial_ok": true
+    },
+    {
       "path": "slice/assets/things/war_banner.glb",
       "use": "Torn war banner",
       "source": "\"War Banner\" by iceboxX708, https://sketchfab.com/3d-models/daa954221277419c90262ca44b1fb62b",
