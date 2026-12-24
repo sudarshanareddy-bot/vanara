@@ -331,3 +331,46 @@ func _sapling() -> void:
 	for i in 5:
 		var y := -0.135 + i * 0.062
 		_turn([[0.029, y - 0.028], [0.036, y], [0.029, y + 0.028]], RED if i % 2 else RED.darkened(0.3), false, 7)
+
+
+## An arrow, point down when the fist is closed on it.
+func _arrow() -> void:
+	_turn([[0.0, -0.52], [0.0065, -0.52], [0.0065, 0.26], [0.0, 0.26]], WOOD, false, 5)
+	_blade([[-0.66, -0.001, 0.001, 0.001], [-0.60, -0.014, 0.014, 0.005], [-0.52, -0.020, 0.020, 0.006], [-0.505, -0.004, 0.004, 0.004]], STEEL)
+	_turn([[0.009, -0.51], [0.011, -0.49], [0.009, -0.47]], GOLD, true, 6)
+	for k in 3:
+		var a := TAU * k / 3.0
+		var d := Vector3(cos(a), 0, sin(a))
+		for q in 2:
+			_face(Vector3(0, 0.10, 0), d * 0.034 + Vector3(0, 0.14, 0), d * 0.034 + Vector3(0, 0.24, 0), d.cross(Vector3.UP) * (0.1 if q == 1 else -0.1), Color(0.90, 0.84, 0.70), false)
+			_face(Vector3(0, 0.10, 0), d * 0.034 + Vector3(0, 0.24, 0), Vector3(0, 0.21, 0), d.cross(Vector3.UP) * (0.1 if q == 1 else -0.1), RED, false)
+
+
+## A lotus on its stem, half open.
+func _lotus() -> void:
+	var green := Color(0.20, 0.42, 0.16)
+	_turn([[0.0, -0.20], [0.0055, -0.20], [0.0050, 0.085], [0.0, 0.085]], green, false, 5)
+	for row in 3:
+		var n: int = [8, 7, 5][row]
+		for k in n:
+			var a := TAU * (k + row * 0.5) / n
+			var d := Vector3(cos(a), 0, sin(a))
+			var w: Vector3 = d.cross(Vector3.UP) * float([0.024, 0.021, 0.015][row])
+			var foot := Vector3(0, 0.080, 0) + d * 0.006
+			var mid := Vector3(0, float([0.098, 0.118, 0.125][row]), 0) + d * float([0.050, 0.036, 0.018][row])
+			var tip := Vector3(0, float([0.128, 0.160, 0.170][row]), 0) + d * float([0.076, 0.050, 0.018][row])
+			var c: Color = [Color(0.86, 0.42, 0.52), Color(0.94, 0.62, 0.68), Color(0.98, 0.82, 0.82)][row]
+			for t in [[foot, mid - w, mid + w, 0.92], [mid - w, tip, mid + w, 1.0]]:
+				for q in [-1.0, 1.0]:
+					_face(t[0], t[1], t[2], (t[0] + t[1] + t[2]) / 3.0 + Vector3(0, 0.05 * q, 0) - d * 0.03 * q, c * t[3], false)
+	_turn([[0.0, 0.100], [0.012, 0.105], [0.016, 0.128], [0.0, 0.132]], Color(0.93, 0.70, 0.18), false, 7)
+
+
+## The princes' own bow, strung, with gold at both tips.
+func _kodanda() -> void:
+	_bow()
+	var x := -0.30 * 0.875 * 0.875 + 0.62 * 0.035
+	_rod([Vector3(x, -0.70, 0), Vector3(x, 0.70, 0)], [0.0028, 0.0028], Color(0.92, 0.88, 0.76), false, 4)
+	for s in [-1.0, 1.0]:
+		_spike(Vector3(-0.21, s * 0.78, 0), Vector3(-0.19, s * 0.88, 0), 0.020, GOLD, true, 6)
+		_turn([[0.012, -0.05], [0.021, 0.0], [0.012, 0.05]], GOLD, true, 6, 0.0, 1.0, Vector3(-0.075, s * 0.40, 0), Basis(Vector3.BACK, s * 0.35))

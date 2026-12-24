@@ -1,0 +1,132 @@
+class_name PolyStance
+extends SkeletonModifier3D
+## How each of them stands when nothing else asks for them: the bearing that tells who it is
+## before the face does. After Valmiki and the temple bronzes: Rama at ease in the gentle
+## three-bend, Lakshmana upright and watchful, Sita quiet with a lotus, Hanuman bowed a
+## little with a hand on his heart, Angada proud, Jambavan leaning on his staff.
+## Works on the skeleton of the game's Angada: he faces +Z, his left side is +X.
+
+## hips: moved x, y, z and turned (degrees); chest, neck, head: turned (nod, look to his left, lean).
+## arm: upper arm, forearm, fingers and thumb, each a direction. foot: across, forward, toes turned out.
+const HOW := {
+	"rama": {"sole": 0.040, "hips": [Vector3(-0.045, -0.02, 0), Vector3(0, -4, -4)], "chest": Vector3(-3, 4, 5), "head": Vector3(-2, 6, -4),
+		"L": [Vector3(0.66, -0.74, 0.10), Vector3(0.46, 0.10, 0.88), Vector3(0.25, 0, 0.97), Vector3.UP],
+		"R": [Vector3(-0.34, -0.93, -0.06), Vector3(0.02, -0.50, 0.86), Vector3(0.10, -0.25, 0.96), Vector3(0.10, 0.92, 0.38)],
+		"foot": [[0.115, 0.07, 20], [-0.085, -0.02, 12]]},
+	"lakshmana": {"sole": 0.040, "hips": [Vector3(0, -0.015, 0), Vector3(0, 8, 0)], "chest": Vector3(-5, 6, 0), "head": Vector3(-1, 20, 0),
+		"L": [Vector3(0.50, -0.86, 0.08), Vector3(0.36, -0.30, 0.88), Vector3(0.20, 0, 0.98), Vector3(0.05, 1, 0.05)],
+		"R": [Vector3(-0.62, -0.74, -0.26), Vector3(0.52, -0.42, 0.74), Vector3(0.80, -0.30, 0.52), Vector3(0.10, 0.92, 0.38)],
+		"foot": [[0.15, 0.05, 24], [-0.15, -0.05, 24]]},
+	"sita": {"sole": 0.030, "hips": [Vector3(0.03, -0.01, 0), Vector3(0, 3, 3)], "chest": Vector3(0, -3, -4), "head": Vector3(5, -6, 4),
+		"L": [Vector3(0.20, -0.97, -0.02), Vector3(0.12, -0.96, 0.24), Vector3(0.10, -0.96, 0.24), Vector3(-0.20, 0.22, 0.95)],
+		"R": [Vector3(-0.26, -0.96, 0.04), Vector3(0.24, 0.10, 0.96), Vector3(0.44, 0.34, 0.80), Vector3(-0.18, 0.90, -0.36)],
+		"foot": [[0.07, 0.03, 10], [-0.07, 0, 10]]},
+	"hanuman": {"hips": [Vector3(0, -0.03, -0.02), Vector3(3, 0, 0)], "chest": Vector3(6, 0, 0), "head": Vector3(4, -4, 0),
+		"L": [Vector3(0.42, -0.90, 0.12), Vector3(-0.62, 0.30, 0.72), Vector3(-0.96, 0.24, 0.10), Vector3(0.24, 0.96, 0.10)],
+		"R": [Vector3(-0.42, -0.90, 0.08), Vector3(-0.12, -0.62, 0.78), Vector3(0.10, -0.30, 0.95), Vector3(-0.10, 0.94, 0.30)],
+		"foot": [[0.16, 0.03, 22], [-0.16, 0, 22]]},
+	"angada": {"hips": [Vector3(-0.02, -0.02, 0), Vector3(0, -8, -2)], "chest": Vector3(-8, 4, 2), "head": Vector3(-2, 8, 0),
+		"L": [Vector3(0.80, -0.56, -0.20), Vector3(-0.52, -0.52, 0.68), Vector3(-0.30, -0.86, 0.42), Vector3(0.50, 0.20, 0.84)],
+		"R": [Vector3(-0.40, -0.90, 0.10), Vector3(-0.22, -0.30, 0.93), Vector3(0.10, 0.05, 1.0), Vector3(-0.42, 0.90, 0.10)],
+		"foot": [[0.19, 0.06, 28], [-0.14, -0.04, 20]]},
+	"jambavan": {"hips": [Vector3(0, -0.05, -0.03), Vector3(4, 0, 0)], "chest": Vector3(9, 0, 0), "head": Vector3(-9, 5, 0),
+		"L": [Vector3(0.50, -0.86, 0.06), Vector3(0.10, -0.86, 0.50), Vector3(0.0, -0.92, 0.38), Vector3(-0.50, 0.30, 0.80)],
+		"R": [Vector3(-0.44, -0.86, 0.26), Vector3(-0.16, 0.10, 0.98), Vector3(0.0, 0, 1.0), Vector3(-0.04, 1, 0.02)],
+		"foot": [[0.19, 0.03, 20], [-0.19, 0.0, 20]]},
+}
+
+var how := {}
+var _t := 0.0
+
+
+## Gives him his bearing; false if he has none of his own.
+static func take(skel: Skeleton3D, who: String) -> bool:
+	if not HOW.has(who):
+		return false
+	var m := PolyStance.new()
+	m.name = "PolyStance"
+	m.how = HOW[who]
+	m._t = hash(who) % 7
+	skel.add_child(m)
+	return true
+
+
+func _process_modification_with_delta(delta: float) -> void:
+	var sk := get_skeleton()
+	_t += delta
+	var breath := sin(_t * 1.5)
+	var turned := {} # bone: how far it is turned from its rest, seen from the whole body
+	var where := {}
+	var deg: Callable = func(v: Vector3) -> Basis: return Basis.from_euler(v * PI / 180.0)
+	var put := func(bone: String, turn: Basis) -> void:
+		var b := sk.find_bone(bone)
+		var p := sk.get_bone_parent(b)
+		var pn := String(sk.get_bone_name(p)) if p >= 0 else ""
+		var over: Basis = turned.get(String(pn), Basis())
+		var at: Vector3 = where[bone] if where.has(bone) else (where[pn] + over * (sk.get_bone_global_rest(b).origin - sk.get_bone_global_rest(p).origin) if where.has(pn) else sk.get_bone_global_rest(b).origin)
+		turned[String(bone)] = turn
+		where[String(bone)] = at
+		sk.set_bone_global_pose(b, Transform3D(turn * sk.get_bone_global_rest(b).basis, at))
+	var rest := func(bone: String) -> Vector3: return sk.get_bone_global_rest(sk.find_bone(bone)).origin
+	where["DEF-hips"] = rest.call("DEF-hips") + how.hips[0] - Vector3(0, how.get("sole", 0.0), 0)
+	var hips: Basis = deg.call(how.hips[1])
+	put.call("DEF-hips", hips)
+	for i in 3:
+		put.call("DEF-spine.00%d" % (i + 1), hips.slerp(deg.call(how.chest + Vector3(-0.7 * breath, 0, 0)), (i + 1) / 3.0))
+	var chest: Basis = turned["DEF-spine.003"]
+	var head: Basis = deg.call(how.head)
+	put.call("DEF-neck", chest.slerp(head, 0.5))
+	put.call("DEF-head", head)
+	for s in ["L", "R"]:
+		var a: Array = how[s]
+		var out := Vector3.RIGHT if s == "L" else Vector3.LEFT
+		var up: Vector3 = (a[0] as Vector3).normalized()
+		put.call("DEF-shoulder." + s, chest * Basis(Vector3.BACK, deg_to_rad(-7.0 + breath * 0.8) * out.x))
+		var elbow: Vector3 = rest.call("DEF-forearm." + s)
+		var wrist: Vector3 = rest.call("DEF-hand." + s)
+		var r0 := Basis(Quaternion((elbow - rest.call("DEF-upper_arm." + s)).normalized(), up))
+		put.call("DEF-upper_arm." + s, r0)
+		var lower := (wrist - elbow).normalized()
+		var bend := Basis(Quaternion((r0 * lower).normalized(), (a[1] as Vector3).normalized())) * r0
+		# the hand: fingers along a[2], thumb along a[3]
+		var f: Vector3 = (a[2] as Vector3).normalized()
+		var th: Vector3 = ((a[3] as Vector3) - f * f.dot(a[3])).normalized()
+		var f0: Vector3 = (rest.call("DEF-f_middle.01." + s) - wrist).normalized()
+		var th0 := (Vector3.BACK - f0 * f0.z).normalized()
+		var hand := Basis(f, th.cross(f), th) * Basis(f0, th0.cross(f0), th0).transposed()
+		var twist := Basis(Quaternion((hand * lower).normalized(), (bend * lower).normalized())) * hand
+		put.call("DEF-forearm." + s, bend.slerp(twist, 0.5))
+		put.call("DEF-hand." + s, hand)
+	for i in 2:
+		var s: String = ["L", "R"][i]
+		var f: Array = how.foot[i]
+		var hip: Vector3 = where["DEF-hips"] + hips * (rest.call("DEF-thigh." + s) - rest.call("DEF-hips"))
+		var knee0: Vector3 = rest.call("DEF-shin." + s)
+		var foot0: Vector3 = rest.call("DEF-foot." + s)
+		var goal := Vector3(f[0], foot0.y - float(how.get("sole", 0.0)), foot0.z + f[1])
+		var l1: float = (knee0 - rest.call("DEF-thigh." + s)).length()
+		var l2 := (foot0 - knee0).length()
+		var to := goal - hip
+		var d := minf(to.length(), (l1 + l2) * 0.999)
+		to = to.normalized()
+		var ahead: Vector3 = (rest.call("DEF-toe." + s) - foot0) * Vector3(1, 0, 1)
+		ahead = ahead.normalized()
+		var fore := Vector3.BACK.rotated(Vector3.UP, deg_to_rad(f[2]) * (1.0 if s == "L" else -1.0))
+		var toes := Basis(Quaternion(ahead, fore))
+		fore = (fore - to * fore.dot(to)).normalized()
+		var c := clampf((l1 * l1 + d * d - l2 * l2) / (2.0 * l1 * d), -1.0, 1.0)
+		var knee := hip + (to * c + fore * sqrt(1.0 - c * c)) * l1
+		var turn := func(from: Vector3, dir: Vector3) -> Basis: # the bone along dir, the kneecap to the toes
+			var fr := from.normalized()
+			var z0 := (ahead - fr * fr.dot(ahead)).normalized()
+			var z1 := (fore - dir * fore.dot(dir)).normalized()
+			return Basis(z1.cross(dir), z1, dir) * Basis(z0.cross(fr), z0, fr).transposed()
+		put.call("DEF-thigh." + s, turn.call(knee0 - rest.call("DEF-thigh." + s), (knee - hip).normalized()))
+		put.call("DEF-shin." + s, turn.call(foot0 - knee0, (goal - knee).normalized()))
+		put.call("DEF-foot." + s, toes)
+		put.call("DEF-toe." + s, toes)
+	for n in ["cloth_b", "cloth_f"]:
+		for k in 3:
+			var b := sk.find_bone("%s.0%d" % [n, k + 1])
+			if b >= 0:
+				sk.set_bone_pose_rotation(b, sk.get_bone_rest(b).basis.get_rotation_quaternion())

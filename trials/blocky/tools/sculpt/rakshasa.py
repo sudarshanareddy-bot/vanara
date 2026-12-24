@@ -102,6 +102,8 @@ def dress(g):
     """While the clothes are cut: g is the namespace of angada.py."""
     O, r = g["O"], g["O"]["rak"]; shell, x, y, z, arm, hand, headw, leg, part, bones, v, torso = (g[k] for k in ("shell", "x", "y", "z", "arm", "hand", "headw", "leg", "part", "bones", "v", "torso"))
     along = lambda a, b, s_: (lambda p, q: (v - p) @ ((q - p) / ((q - p) @ (q - p))))(bones[a + s_][0], bones[b + s_][0])
+    if r.get("lames"):  # bands of gold over the belly, each riding on the one below, so that he can bend
+        for i in range(4): a = 1.040 + i * .042; shell(torso & (y > a - .010) & (y < a + .052), .011 + .0055 * i, 90, g["GOLD"] if i % 2 else tuple(np.array(g["GOLD"]) * .84), True, 3)
     if r.get("scale"):  # a coat of small plates, laid in rows
         c0, c1 = r["scale"]
         for i in range(6):
@@ -113,13 +115,13 @@ def dress(g):
             for lo in (.10, .24): shell(side & (part("lowerarm") > .5) & (hand < .3) & (f > lo) & (f < lo + .08), .0035, 26, r["paint"], False, 1, False)
             for lo in (.20, .36, .52): shell((x * s > .02) & (part("lowerleg") > .5) & (t > lo) & (t < lo + .07), .0035, 24, r["paint"], False, 1, False)
         for a in (1.13, 1.19, 1.25, 1.31): shell(torso & (z > .02) & (np.abs(x) > .025) & (y - .25 * np.abs(x) > a - .05) & (y - .25 * np.abs(x) < a - .022), .0040, 40, r["paint"], False, 1, False)
-    if r.get("hem") and not O["sari"]:  # woven borders on the cloth
+    if r.get("hem") and not O["sari"] and not r.get("hero"):  # woven borders on the cloth
         c0, c1 = r["hem"]; low = O["low"]; fl = g["flare"]
         for s in (1, -1):
             for lo, hi, c in ((.040, .100, c0),):
                 shell((x * s > .035) & (y > low + lo) & (y < low + hi + .014) & (arm < .3) & (hand < .1), fl + .007, 34, c, False, 7, False)
     # a second, broader belt under the first, hung with cloth
-    shell((y > .93) & (y < 1.00) & (arm < .3) & (hand < .1), .026, 60, O["trim"], False, 5)
+    if not O["sari"]: shell((y > .93) & (y < 1.00) & (arm < .3) & (hand < .1), .026, 60, O["trim"], False, 5)
 
 
 def adorn(g):
@@ -135,7 +137,7 @@ def adorn(g):
         q = A(px, py, 0); q[2] = skinz(q) + lift * 1.2; return q
 
     def ball(c, rad, col, metal=0, n=6, sq=(1, 1, 1)):
-        c = np.array(c); rs = [np.array([c + np.array([math.cos(a) * rad * k * sq[0], h * rad * sq[1], math.sin(a) * rad * k * sq[2]]) for a in np.arange(n) * 2 * math.pi / n]) for h, k in ((-1, .30), (-.45, .92), (.35, .96), (1, .30))]
+        c = np.array(c); rs = [np.array([c + np.array([math.cos(a) * rad * k * sq[0], h * rad * sq[1], math.sin(a) * rad * k * sq[2]]) for a in -np.arange(n) * 2 * math.pi / n]) for h, k in ((-1, .30), (-.45, .92), (.35, .96), (1, .30))]
         rings(rs, col, metal)
     # tusks, curving up from the lower lip
     if r.get("tusk"):

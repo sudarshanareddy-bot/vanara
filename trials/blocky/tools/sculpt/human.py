@@ -5,9 +5,9 @@ import math, numpy as np
 import body
 
 LOOK = {
-    "rama": {"male": 1, "face": {"head-oval": .5, "chin-prominent-incr": .55, "chin-bones-incr": .55, "chin-width-incr": .10, "l-cheek-bones-incr": .5, "r-cheek-bones-incr": .5, "l-cheek-volume-decr": .4, "r-cheek-volume-decr": .4,
+    "rama": {"male": 1, "face": {"head-oval": .9, "chin-prominent-incr": .40, "chin-bones-incr": .25, "chin-width-decr": .10, "l-cheek-bones-incr": .5, "r-cheek-bones-incr": .5, "l-cheek-volume-decr": .4, "r-cheek-volume-decr": .4,
              "eyebrows-trans-forward": .5, "nose-scale-horiz-decr": .35, "nose-hump-incr": .2, "mouth-angles-up": .35}, "brow": "calm", "lip": (.56, .27, .21)},
-    "lakshmana": {"male": 1, "face": {"head-square": .35, "chin-prominent-incr": .6, "chin-bones-incr": .75, "chin-width-incr": .25, "l-cheek-bones-incr": .6, "r-cheek-bones-incr": .6, "l-cheek-volume-decr": .7, "r-cheek-volume-decr": .7,
+    "lakshmana": {"male": 1, "face": {"head-invertedtriangular": .55, "chin-prominent-incr": .75, "chin-bones-incr": .45, "chin-width-decr": .30, "l-cheek-bones-incr": .6, "r-cheek-bones-incr": .6, "l-cheek-volume-decr": .7, "r-cheek-volume-decr": .7,
                   "eyebrows-trans-down": .3, "eyebrows-trans-forward": .7, "nose-scale-horiz-decr": .3, "nose-hump-incr": .35}, "brow": "firm", "lip": (.70, .36, .28)},
     "ravana": {"male": 1, "face": {"head-square": .5, "chin-prominent-incr": .7, "chin-bones-incr": .9, "chin-width-incr": .5, "chin-height-incr": .3, "l-cheek-bones-incr": .9, "r-cheek-bones-incr": .9, "l-cheek-volume-decr": .8, "r-cheek-volume-decr": .8,
                "eyebrows-trans-down": .5, "eyebrows-trans-forward": 1.0, "eyebrows-angle-down": 1.0, "nose-hump-incr": .7, "mouth-angles-down": .8}, "brow": "fierce", "lip": (.42, .17, .13), "beard": "full"},
@@ -111,8 +111,13 @@ def head(who, skin, hair, reduce, mark=None, lines=False, crown=False):
         thick = [.0012, .0032, .0042, .0036, .0010] if male else [.0005, .0014, .0020, .0022, .0010]
         strip(X(lid), X(low), tuple(np.array(L["ape"]["mask"] if L.get("ape") else skin) * (.74 if male else .84)), .0024, on=plane[s])
         strip(X([(a, b + t * .6) for (a, b), t in zip(low, thick)]), X([(a, b - t * .4) for (a, b), t in zip(low, thick)]), DARK, .0036, on=plane[s])
+        if L["brow"] in ("calm", "firm", "soft"):  # the eye under its lowered lid: warm shade, and the dark of the iris looking out
+            cut_ = {"calm": .46, "firm": .52, "soft": .40}[L["brow"]]; mid_ = [(a, b0 * (1 - cut_) + b1 * cut_ + (.0006 if male else .0010)) for (a, b1), (_, b0) in zip(lid, low)]
+            strip(X(mid_[1:4]), X(low[1:4]), tuple(np.array(L["ape"]["mask"] if L.get("ape") else skin) * .44), .0038, on=plane[s])
+            iris = [(a, np.interp(a, [p_[0] for p_ in mid_], [p_[1] for p_ in mid_]) + .0004) for a in (-.0052, -.001, .0032)]; strip(X(iris), X([(a, np.interp(a, [p_[0] for p_ in low], [p_[1] for p_ in low])) for a, _ in iris]), (.075, .042, .032), .0044, on=plane[s])
+            strip(X([(a, b + t * .5) for (a, b), t in zip(mid_, thick)]), X([(a, b - t * .4) for (a, b), t in zip(mid_, thick)]), DARK, .0046, on=plane[s])
         if L.get("face_paint") or L.get("eye"): PAINT(L.get("face_paint"), strip, ex, seam(), skin, L.get("eye"), lid, X, s, plane[s])
-        b_ = {"calm": ([(-.021, .0135), (-.009, .0180), (.004, .0205), (.016, .0175), (.0255, .0100)], .0062), "firm": ([(-.022, .0105), (-.009, .0160), (.004, .0205), (.016, .0180), (.0260, .0105)], .0072),
+        b_ = {"calm": ([(-.021, .0135), (-.009, .0180), (.004, .0205), (.016, .0175), (.0255, .0100)], .0062), "firm": ([(-.022, .0125), (-.009, .0175), (.004, .0205), (.016, .0180), (.0260, .0105)], .0072),
               "fierce": ([(-.0225, .0105), (-.010, .0165), (.004, .0235), (.016, .0275), (.0275, .0245)], .0095), "soft": ([(-.017, .0150), (-.007, .0195), (.004, .0215), (.014, .0190), (.0230, .0120)], .0030)}[L["brow"]]
         strip([(s * (ex + a), b) for a, b in b_[0]], [(s * (ex + a), b - b_[1] * (.8 if i == 0 else 1 if i < 3 else .55 if i == 3 else .05)) for i, (a, b) in enumerate(b_[0])], DARK, .0085 if L["brow"] == "fierce" else .0062 if L.get("ape") else .0040)
     # the lips, found on the sculpt itself: the line between them is where the surface falls back
