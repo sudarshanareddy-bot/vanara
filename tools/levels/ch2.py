@@ -29,7 +29,7 @@ def cursed():
     L.fight("sleepers", "The Hungry Ones", 4, "ghoul ghoul ghoul ghoul", "Drive the ghouls from the hearth", done=("They crawl back under the roots", "They do not like the hearth, even cold."))
     L.step("carry", "wood", "Dry Wood", 4, "Gather dry wood for the sage's hearth", items=[L.at(3, -3, 3), L.at(3, 4, 0), L.at(5, -3, -2), L.at(5, 2, 4)], to=[L.at(4, 0, 3) + [0]], what="timber", name="Dry wood", makes="pyre", pace=0.75,
            done=("Four arms full", "There is no shortage of dead wood here."))
-    L.step("defend", "guard_fire", "The First Spark", 4, "Keep the ghouls off while the wood catches", at=L.at(4, 0, 3), what="stone", name="The hearth", hp=260, every=18, begin="Strike a spark",
+    L.step("defend", "guard_fire", "The First Spark", 4, "Keep the ghouls off while the wood catches", at=L.at(4, 0, 3), what="hut", name="The hearth", hp=260, every=18, begin="Strike a spark",
            waves=[L.wave(4, "ghoul ghoul", 10, 40), L.wave(4, "ghoul ghoul ghoul", 10, 100), L.wave(4, "ghoul ghoul warrior ghoul", 10, 10)], lost="The hearth is scattered. Pile it up again",
            done=("A thread of smoke", "Then a little light, about as big as a boy's hand."))
     L.stand("nila", 4, 4, 1)
@@ -47,7 +47,7 @@ def cursed():
 @level
 def great_asura():
     L = Level("c2_20_asura", 20, 2, "The Great Asura", [(0, 0, 7), (-10, 18, 6), (4, 34, 8), (12, 52, 6), (0, 78, 13)],
-              realm="cursed", sky=("dusk", "clouds"), source="Valmiki, Kishkindha Kanda 48", gift="agni",
+              realm="cursed", sky=("evening", "clouds"), source="Valmiki, Kishkindha Kanda 48", gift="agni",
               intro="It sleeps among the dead trees like a hill that somebody forgot.", goal="Find out what lives here")
     L.lamp("camp", "The Dead Camp", 0, 5, 2)
     L.lamp("before", "Among the Uprooted Trees", 3, 5, -3)
@@ -100,11 +100,13 @@ def cave():
     L.step("carry", "light2", "Deeper", 3, "Carry the flame on, before it dies", items=[L.at(2, 0, 1.2)], to=[L.at(3, 0, 3) + [0]], what="flame", name="The light", makes="flames", fades=20.0, pace=0.95,
            done=("The ground shakes", "Behind you somebody shouts two names."))
     L.hazard("rocks", 4, 10, 1.4, 12, when=["done:light2", "!done:stones"])
+    L.d["folk"] += [{"at": L.at(4, -1.2, 0.6), "yaw": 80, "look": "runner", "tint": "f0d890", "when": ["done:light2", "!done:twins"], "lies": True},
+                    {"at": L.at(4, 1.4, 1.2), "yaw": 250, "look": "runner", "tint": "f0d890", "when": ["done:light2", "!done:twins"], "lies": True}]
     L.step("marks", "stones", "Under the Rock", 4, "Break the fallen rocks off the brothers", what="stone", by="blow", blows=2, marks=[L.at(4, -2, 2), L.at(4, 2, 3), L.at(4, 0, -2)],
            intro="The roof came down on Mainda and Dvivida.", done=("They are alive", "Only just. They are still arguing about who pushed whom."))
     L.step("carry", "herbs", "Sap and Leaf", 4, "Bring healing herbs to the brothers", items=[L.at(5, 3, 2), L.at(5, -3, 3)], to=[L.at(4, 0, 1) + [0]], what="herb", name="Healing herb", pace=0.9,
            each=[["dvivida", "Do him first."], ["mainda", "No. Do him first."]], done=("Both of them, at the same time", "It was the only way to stop the discussion."))
-    L.step("defend", "wait", "I Will Not Go Without Them", 4, "Guard the brothers in the dark", at=L.at(4, 0, 1), what="stone", name="Mainda and Dvivida", hp=300, every=18, begin="Stand by them",
+    L.step("defend", "wait", "I Will Not Go Without Them", 4, "Guard the brothers in the dark", at=L.at(4, 0, 1), what="hut", name="Mainda and Dvivida", hp=300, every=18, begin="Stand by them",
            waves=[L.wave(4, "ghoul ghoul ghoul", 9, 30), L.wave(4, "ghoul ghoul ghoul ghoul", 9, 70), L.wave(4, "ghoul brute ghoul", 9, 0)], lost="They are dragged into the dark. You pull them back. Again",
            done=("Mainda opens his eyes", "He frowns. \"Why are there two of you?\""))
     L.step("gift", "twins", "The Riders of the Dawn", 4, "Give thanks", area=L.at(4, 0, 4.5) + [5], gives="ashvins", says="You would not leave our sons. Then you shall not be left alone either.",
@@ -210,7 +212,7 @@ def sampati():
         ("?", [["Jatayu was luckier. He died fighting for Sita.", "hanuman", "Hush. Did you hear that? Somebody up there cried out."], ["Even an old vulture did more for Rama than I did.", "hanuman", "Hush. Did you hear that? Somebody up there cried out."]]),
     ], calls="Angada. You have been sitting for two days.")
     L.card("fasting", "Angada Sits Down", "Valmiki", "Kishkindha Kanda 53 to 55", "When the month is over, it is Angada who loses hope. He says that Sugriva is cruel and has never forgiven him for being Vali's son. Hanuman argues with him, praises Sugriva and even tries to divide the others from him. It does not help.\n\nThey all sit down on the darbha grass facing east, resolved to fast to death. It is the lowest point of Angada's story, and Valmiki does not hide it.", "angada", [0.5, 0.5, 0.6])
-    L.step("reach", "cliff_top", "The Voice on the Cliff", 4, "Climb the cliff to the voice", up=8.0, area=L.at(4, 3, 17) + [9], entry=L.at(4, 0, 5),
+    L.step("reach", "cliff_top", "The Voice on the Cliff", 4, "Climb the cliff to the voice", high=7.0, area=L.at(4, 3, 17) + [9], entry=L.at(4, 0, 5),
            done=("Sampati", "He is as old as the hills he sits on, and he has no wings. Only what the sun left of them."))
     L.stand("sampati", 4, 1, 2)
     L.talk("brother", "sampati", 4, [

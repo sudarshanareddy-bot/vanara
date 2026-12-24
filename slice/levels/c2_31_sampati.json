@@ -55,7 +55,7 @@
 			"after": "t_fast",
 			"main": true,
 			"done": {"title": "Sampati", "lore": "He is as old as the hills he sits on, and he has no wings. Only what the sun left of them."},
-			"up": 8.0,
+			"high": 7.0,
 			"clear": [[10, 68, 9]]
 		},
 		{

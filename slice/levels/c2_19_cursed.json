@@ -110,7 +110,7 @@
 			"main": true,
 			"done": {"title": "A thread of smoke", "lore": "Then a little light, about as big as a boy's hand."},
 			"at": [-4, 71],
-			"what": "stone",
+			"what": "hut",
 			"name": "The hearth",
 			"hp": 260,
 			"every": 18,

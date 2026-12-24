@@ -143,7 +143,7 @@
 			"main": true,
 			"done": {"title": "Mainda opens his eyes", "lore": "He frowns. \"Why are there two of you?\""},
 			"at": [-6, 63],
-			"what": "stone",
+			"what": "hut",
 			"name": "Mainda and Dvivida",
 			"hp": 300,
 			"every": 18,
@@ -218,6 +218,10 @@
 	],
 	"camps": [],
 	"hazards": [{"kind": "rocks", "area": [-6.0, 62.0, 10], "every": 1.4, "dmg": 12, "when": ["done:light2", "!done:stones"]}],
+	"folk": [
+		{"at": [-7.2, 62.6], "yaw": 80, "look": "runner", "tint": "f0d890", "when": ["done:light2", "!done:twins"], "lies": true},
+		{"at": [-4.6, 63.2], "yaw": 250, "look": "runner", "tint": "f0d890", "when": ["done:light2", "!done:twins"], "lies": true}
+	],
 	"places": [{"id": "start", "name": "From the beginning", "what": "They walk in a line and hold hands. Nobody says who began it."}],
 	"ending": {
 		"title": "GOLD",

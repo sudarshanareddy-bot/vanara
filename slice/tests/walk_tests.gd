@@ -208,7 +208,7 @@ func _do(m: SliceTask) -> void:
 	match m.d.type:
 		"reach":
 			await _go(m._at(m.d.area))
-			if m.d.up > 0.0: # climbing is tested in part=moves; here: is there something that high?
+			if m.d.up > 0.0 or m.d.high > 0.0: # climbing is tested in part=moves; here: is there something that high?
 				var best := -INF
 				for i in 200:
 					var p := m._at(m.d.area) + Vector3(randf_range(-1, 1), 0, randf_range(-1, 1)) * float(m.d.area[2])

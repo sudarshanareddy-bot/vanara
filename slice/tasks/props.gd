@@ -90,7 +90,9 @@ static func parts(kind: String) -> Array:
 		"plate":
 			return [["rod", [1.05, 1.0, 0.14], [0, 0.05, 0], BRASS.darkened(0.25), []], ["ring", [0.75, 0.05], [0, 0.13, 0], BRASS, []]]
 		"stone":
-			return [["ball", [0.5, 0.8], [0, 0.35, 0], STONE.darkened(0.15), []], ["ball", [0.35, 0.5], [0.4, 0.2, 0.1], STONE, []]]
+			return [["rock", [0.62, 1], [0, 0.12, 0], STONE, [0, 30, 0]], ["rock", [0.36, 4], [0.5, 0.05, 0.15], STONE, []]]
+		"rock": # a thing to stand round and keep
+			return [["rock", [1.15, 2], [0, 0.3, 0], STONE, [0, 70, 0]], ["rock", [0.6, 5], [0.95, 0.1, 0.3], STONE, []]]
 	return [["ball", [0.3], [0, 0.3, 0], STONE, []]]
 
 
@@ -105,6 +107,9 @@ static func make(kind: String, glow := false) -> Node3D:
 		var m := MeshInstance3D.new()
 		var s: Array = p[1]
 		match p[0]:
+			"rock":
+				m.mesh = SliceBoulders.models()[s[1]]
+				m.scale = Vector3.ONE * float(s[0])
 			"box":
 				var b := BoxMesh.new()
 				b.size = Vector3(s[0], s[1], s[2])
@@ -132,7 +137,9 @@ static func make(kind: String, glow := false) -> Node3D:
 				m.mesh = t
 		m.material_override = _mat(p[3])
 		m.position = Vector3(p[2][0], p[2][1], p[2][2])
-		if not p[4].is_empty():
+		if p[0] == "rock":
+			m.rotation_degrees = Vector3(0, p[4][1] if not p[4].is_empty() else 0.0, 0)
+		elif not p[4].is_empty():
 			m.rotation_degrees = Vector3(p[4][0], p[4][1], p[4][2])
 		root.add_child(m)
 	if glow:
@@ -153,6 +160,12 @@ static func _mat(c: Color) -> StandardMaterial3D:
 		if c.r > 0.8 and c.g > 0.5 and c.b < 0.3: # brass and gold
 			m.metallic = 0.55
 			m.roughness = 0.38
+		elif c.s < 0.25 and c.v > 0.2 and c.v < 0.8: # stone: the same photograph as the hills
+			m.albedo_color = c.lightened(0.25)
+			m.albedo_texture = load("res://slice/assets/env/granite/rock_boulder_dry_diff_1k.jpg")
+			m.uv1_triplanar = true
+			m.uv1_world_triplanar = false
+			m.uv1_scale = Vector3.ONE * 0.6
 		_mats[c] = m
 	return _mats[c]
 

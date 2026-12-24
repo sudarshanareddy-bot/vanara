@@ -466,7 +466,8 @@ func _shot(speaker: Node3D, listener: Node3D, side: float) -> Array:
 	var way := (a - b) * Vector3(1, 0, 1)
 	way = way.normalized() if way.length() > 0.1 else Vector3.BACK
 	var right := way.cross(Vector3.UP)
-	var from := b - way * 1.05 + right * side * 0.95 + Vector3(0, 0.12, 0)
+	var near := maxf(0.0, 2.6 - Vector2(a.x - b.x, a.z - b.z).length()) # chest to chest: more from the side
+	var from := b - way * 1.05 + right * side * (0.95 + near * 0.75) + Vector3(0, 0.12, 0)
 	from.y = maxf(from.y, lv.height_at(from.x, from.z) + 0.8)
 	return [from, a + Vector3(0, -0.27, 0) + right * side * 0.12]
 

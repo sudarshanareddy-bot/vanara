@@ -5,7 +5,7 @@ from kit import level, Level, PAMPA, KISHKINDHA, RISHYAMUKHA, PRASRAVANA
 @level
 def border():
     L = Level("c1_06_border", 6, 1, "Rishyamukha Border", [(0, 0, 6), (9, 17, 0), (4, 34, 8), (-14, 50, 6), (-6, 68, 8.5), (14, 80, 6), (10, 102, 9)],
-              realm="hills", sky=("dusk", "mist"), source="Valmiki, Kishkindha Kanda 11, and a side story",
+              realm="hills", sky=("evening", "mist"), source="Valmiki, Kishkindha Kanda 11, and a side story",
               intro="Before sunrise, at the foot of the one hill King Vali can never enter.", goal="Climb Rishyamukha",
               country={"hills": 1.2, "places": [KISHKINDHA, PAMPA, PRASRAVANA]})
     L.film("opening",
