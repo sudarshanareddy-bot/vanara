@@ -17,7 +17,7 @@ uniform sampler2D noise : repeat_enable, filter_linear_mipmap;
 varying vec3 way;
 void vertex() {
 	way = VERTEX;
-	VERTEX = mat3(VIEW_MATRIX) * VERTEX * 150.0;
+	VERTEX = mat3(VIEW_MATRIX) * VERTEX * 1000.0;
 }
 void fragment() {
 	vec3 d = normalize(way);
@@ -60,7 +60,7 @@ func _ready() -> void:
 	_mat.set_shader_parameter("noise", t)
 	material_override = _mat
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	custom_aabb = AABB(Vector3(-500, -500, -500), Vector3(1000, 1000, 1000))
+	custom_aabb = AABB(Vector3(-1500, -1500, -1500), Vector3(3000, 3000, 3000))
 
 
 func show_sky(now: Dictionary) -> void:

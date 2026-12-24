@@ -2,18 +2,20 @@ extends Node
 ## Review stills of the land from the game camera, always from the same places,
 ## so two builds can be laid side by side (shots/lush/<tag>_<place>.png).
 ##   godot --rendering-driver vulkan -- --slice-lush [tag=before] [size=1280x720] [only=start,camp]
+## Any other spot, as the player sees it: at=x,z_x,z; from a lookout with the wide
+## view: look=grove,middle; from high above: over=x,z,height_x,z,height
 
 const PLACES := {
 	"start": Vector3(0, 0, 4), "grove": Vector3(-13, 0, 6), "hall": Vector3(14.5, 0, 24),
 	"meadow": Vector3(-12, 0, 46), "shrine": Vector3(5, 0, 46), "tower": Vector3(16, 0, 55.5),
-	"camp": Vector3(2, 0, 66), "wall": Vector3(-17.5, 0, 81), "gate": Vector3(-2.5, 0, 86), "bank": Vector3(37, 0, 58),
+	"camp": Vector3(2, 0, 80), "wall": Vector3(-42.5, 0, 65), "gate": Vector3(-2.5, 0, 100), "bank": Vector3(-74, 0, 58),
 }
 
 ## Wider looks than the player gets, to judge the land as a whole: eye, target.
 const WIDE := {
 	"wide_hall": [Vector3(4, 16, 8), Vector3(24, 3, 28)], "wide_tower": [Vector3(2, 14, 44), Vector3(19, 5, 60)],
-	"wide_start": [Vector3(-10, 13, -14), Vector3(2, 0, 10)], "wide_wall": [Vector3(-2, 12, 60), Vector3(-17, 2, 76)],
-	"wide_bank": [Vector3(26, 13, 46), Vector3(42, -3, 62)], "wide_gate": [Vector3(-6, 9, 74), Vector3(-1, 3, 90)],
+	"wide_start": [Vector3(-10, 13, -14), Vector3(2, 0, 10)], "wide_wall": [Vector3(-27, 12, 44), Vector3(-42, 2, 60)],
+	"wide_bank": [Vector3(-66, 13, 46), Vector3(-90, -3, 62)], "wide_gate": [Vector3(-6, 9, 88), Vector3(-1, 3, 104)],
 }
 
 
@@ -40,6 +42,39 @@ func _ready() -> void:
 	for d in lv.demons:
 		d.set_process(false)
 		d.set_physics_process(false)
+	var spots := {}
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("at="):
+			for q in a.substr(3).split("_"):
+				spots["at_" + q.replace(",", "x")] = [q.split_floats(","), 0.0]
+		if a.begins_with("look="):
+			for l in lv.lookouts.list:
+				if l.id in a.substr(5).split(",") or a == "look=all":
+					spots["look_" + l.id] = [[l.pos.x, l.pos.z], 1.0]
+		if a.begins_with("over="):
+			for q in a.substr(5).split("_"):
+				spots["over_" + q.replace(",", "x")] = [q.split_floats(","), 0.0]
+	for k in spots:
+		var q: Array = Array(spots[k][0])
+		lv.set_process(false)
+		lv.hero.mover.place(Vector3(q[0], lv.height_at(q[0], q[1]) + 0.5, q[1]))
+		lv.hero.position = lv.hero.mover.pos
+		lv.hero.facing = 0.7
+		lv.snap_camera()
+		var eye := lv.lookouts.eye(lv._cam_pos, lv._cam_focus, spots[k][1])
+		lv.cam.look_at_from_position(eye, lv._cam_focus + Vector3(0, 1.0 + spots[k][1] * SliceLookouts.LIFT, 0))
+		RenderingServer.global_shader_parameter_set("hero_chest", lv.hero.position + Vector3(0, 1.1, 0))
+		if k.begins_with("over"):
+			lv.cam.look_at_from_position(Vector3(q[0] - q[2] * 0.7, q[2], q[1] - q[2] * 0.7), Vector3(q[0] + 10, 0, q[1] + 10))
+		for i in 4:
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_jpg("res://shots/lush/%s_%s.jpg" % [tag, k], 0.92)
+		print("shot ", k, " tris ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME),
+			" draws ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
+	if not spots.is_empty():
+		get_tree().quit()
+		return
 	for k in PLACES:
 		if not only.is_empty() and not k in only:
 			continue

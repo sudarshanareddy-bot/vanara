@@ -251,7 +251,7 @@ func across(tests: Node, level: SliceLevel, step: String) -> void:
 			await t._frames(5)
 			t._check(m.done and lv.scouts_freed and h.max_salves == 4 and h.salves == 4, "the finished mission and its gift are kept")
 			t._check(h.kills == 9 and h.position.distance_to(lv.lamps[2].at) < 1.0, "what he did after the last lamp is kept too")
-			h.position = Vector3(-3, 0, 98)
+			h.position = Vector3(-3, 0, 112)
 			h.mover.place(h.position)
 			await t._frames(5)
 			t._check(lv.stage == "boss", "Vikata wakes")
@@ -260,7 +260,7 @@ func across(tests: Node, level: SliceLevel, step: String) -> void:
 			main._begin("continue")
 			await t._frames(5)
 			t._check(lv.stage == "roam" and lv.world.ring_r == 0.0 and h.position.z > 86.0, "closed in the boss fight, he wakes before it")
-			h.mover.place(Vector3(-3, 0, 98))
+			h.mover.place(Vector3(-3, 0, 112))
 			h.position = h.mover.pos
 			await t._frames(5)
 			await t._frames(240) # his entrance

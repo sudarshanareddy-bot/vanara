@@ -284,7 +284,7 @@ func _goals() -> void:
 			d.set_process(false)
 	h.input_enabled = false
 	lv.story.said.append("meet")
-	for q in [["camp", Vector3(-1, 0, 9)], ["two", Vector3(6, 0, 46)], ["quiet", Vector3(-17.5, 0, 66)]]:
+	for q in [["camp", Vector3(-1, 0, 9)], ["two", Vector3(6, 0, 46)], ["quiet", Vector3(-42.5, 0, 50)]]:
 		if q[0] == "two":
 			lv.light_shrine()
 			lv.story.said.append("shrine")

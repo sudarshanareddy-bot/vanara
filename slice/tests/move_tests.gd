@@ -176,33 +176,46 @@ func _cliffs() -> void:
 	t._check(bad == 0, "every cliff can be climbed (%d of %d ways)" % [n - bad, n])
 
 
+## What ends the land: the river's current, the rapids at both its ends, and
+## the thorns behind the hills. He runs, jumps and swims at all of them.
 func _river() -> void:
-	var worst := 0.0
 	var bad := 0
-	for k in 12:
-		var d := Vector3(cos(k * TAU / 12), 0, sin(k * TAU / 12))
-		m.place(Vector3(d.x * 25.0, 0, 58.0 + d.z * 60.0))
+	var far := -INF
+	var past := -INF
+	var mid := w.plan.middle
+	for k in 5:
+		var d: Vector3 = [Vector3(-1, 0, 0), Vector3(-0.9, 0, 0.44), Vector3(-0.9, 0, -0.44), Vector3(-0.5, 0, 0.87), Vector3(-0.5, 0, -0.87)][k]
+		m.place(Vector3(mid.x - w.plan.half.x + 3.0, 0, mid.y + (k - 2) * 22.0))
 		for i in 40 * 60:
 			if i % 25 == 0:
 				m.jump(d)
 			m.tick(DT, d * SliceMover.SPEED, d, _screen(d), false, true)
-			worst = maxf(worst, w.rim(m.pos.x, m.pos.z))
-		if m.state != "swim":
-			bad += 1
-		# and back: swim home and climb out
-		var c := Vector3(0, 0, 58)
-		var ok := false
+			if m.state == "swim":
+				far = maxf(far, w.country.wet(m.pos.x, m.pos.z))
+				past = maxf(past, absf(m.pos.z - mid.y) - w.plan.half.y)
+		var swam: bool = m.state == "swim"
+		var ok := false # and back: swim home and climb out
 		for tries in 8:
-			if _go(_flat(m.pos, c), 4.0, func(): return m.grounded() and m.pos.y > -2.0):
+			if _go(Vector3(1, 0, 0), 4.0, func(): return m.grounded() and m.pos.y > -2.0 and w.country.wet(m.pos.x, m.pos.z) < 0.0):
 				ok = true
 				break
-			m.jump(_flat(m.pos, c))
-		if not ok:
+			m.jump(Vector3(1, 0, 0))
+		if not ok or not swam:
 			bad += 1
-			print("    river side %d: ended %s at %.1v" % [k, m.state, m.pos])
-	t._check(worst < SliceWorld.RIVER_W - 3.0, "the current turns every swimmer back (reached %.0f of %.0f m)" % [worst, SliceWorld.RIVER_W])
+			print("    river side %d: swam %s, ended %s at %.1v" % [k, swam, m.state, m.pos])
+	t._check(far > 8.0 and far < 25.0, "the current turns every swimmer back (reached %.0f of 37 m)" % far)
+	t._check(past < 32.0, "and rapids close both ends of the river (%.0f m past the land)" % past)
 	t._check(bad == 0, "and he can always climb out again")
-
+	var out := -INF
+	for k in 9:
+		var d := Vector3(cos(k * TAU / 16 - TAU / 8), 0, sin(k * TAU / 16 - TAU / 8) + 0.001).normalized()
+		m.place(Vector3(mid.x + d.x * (w.plan.half.x - 8.0), 0, mid.y + d.z * (w.plan.half.y - 8.0)))
+		for i in 40 * 45:
+			if i % 25 == 0:
+				m.jump(d)
+			m.tick(DT, d * SliceMover.SPEED, d, _screen(d), false, true)
+			out = maxf(out, w.rim(m.pos.x, m.pos.z))
+	t._check(out > 25.0 and out < SliceCountry.HILLS + 4.5, "he can climb the hills, and the thorns behind them stop him (%.0f m past the land)" % out)
 
 func _scramble() -> void:
 	var rng := RandomNumberGenerator.new()

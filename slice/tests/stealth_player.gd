@@ -10,7 +10,7 @@ extends RefCounted
 ##     clumsy (a beginner: late to see the fans, dodges one blow in four, slow to strike)
 ## The last line, PLAY, says how it went.
 
-const WAYS := {"breach": Vector3(-14.5, 0, 63.5), "south": Vector3(-13.5, 0, 83.0), "west": Vector3(-40.0, 0, 93.0)}
+const WAYS := {"breach": Vector3(-39.5, 0, 47.5), "south": Vector3(-38.5, 0, 67.0), "west": Vector3(-65.0, 0, 77.0)}
 
 var s ## the film script, whose buttons it borrows
 var h: SliceHero

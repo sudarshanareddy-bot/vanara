@@ -1,26 +1,23 @@
 class_name SliceChart
 extends RefCounted
-## The land drawn as a map, turned like the camera: up on the map is up on the
-## screen. The small round one stands in the corner and shows on its rim where
-## to go; the large one is a page of the menu.
+## The painted map (painting.gd), turned like the camera: up on the map is up on
+## the screen. The small round one stands in the corner and shows on its rim
+## where to go; the large one is a page of the menu.
 
-const DOT := 0.75 ## metres to a dot of the picture
 const NEAR := 2.5 ## dots of the screen to a metre on the small map
 const R := 88.0
-const WATER := Color("1d5f6e")
+const PAPER := Color("e4d2a6")
+const INK := Color("3c2018")
 const K := 0.70710678
 const DISC := """
 shader_type canvas_item;
 uniform sampler2D land : filter_linear, repeat_disable;
-uniform vec2 corner; uniform vec2 span; uniform vec2 at;
-uniform float dots; uniform float wide; uniform vec3 water : source_color;
+uniform vec2 at; // where he is on the painting, 0 to 1
+uniform float share; // how much of the painting is seen
+uniform float wide;
 void fragment() {
 	vec2 p = (UV - 0.5) * wide;
-	vec2 q = at + vec2(-p.x - p.y, p.x - p.y) * 0.70710678 / dots;
-	vec2 uv = (q - corner) / span;
-	vec3 c = texture(land, uv).rgb;
-	vec2 out_ = step(uv, vec2(0.0)) + step(vec2(1.0), uv);
-	c = mix(c, water, min(1.0, out_.x + out_.y));
+	vec3 c = texture(land, at + (UV - 0.5) * share).rgb;
 	float r = length(p) / (wide * 0.5);
 	c *= 1.0 - 0.35 * smoothstep(0.7, 1.0, r);
 	COLOR = vec4(c, COLOR.a * (1.0 - smoothstep(0.97, 1.0, r)));
@@ -28,27 +25,26 @@ void fragment() {
 """
 
 var lv: SliceLevel
-var land: ImageTexture
-var corner: Vector2
-var span: Vector2
+var land: Texture2D
+var painting: SlicePainting
 var disc: ColorRect
 var rim: Control
 
 
 func setup(level: SliceLevel, board: Control) -> void:
 	lv = level
-	_paint()
+	painting = SlicePainting.new()
+	board.add_child(painting)
+	painting.paint(lv)
+	land = painting.get_texture()
 	disc = ColorRect.new()
 	disc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var m := ShaderMaterial.new()
 	m.shader = Shader.new()
 	m.shader.code = DISC
 	m.set_shader_parameter("land", land)
-	m.set_shader_parameter("corner", corner)
-	m.set_shader_parameter("span", span)
-	m.set_shader_parameter("dots", NEAR)
+	m.set_shader_parameter("share", R / NEAR / painting.reach)
 	m.set_shader_parameter("wide", R * 2.0)
-	m.set_shader_parameter("water", WATER)
 	disc.material = m
 	board.add_child(disc)
 	SliceUi.pin(disc, Control.PRESET_TOP_RIGHT, Vector2(-R * 2.0 - 34.0, 26), Vector2(R, R) * 2.0)
@@ -60,63 +56,13 @@ func setup(level: SliceLevel, board: Control) -> void:
 
 
 func tick() -> void:
-	(disc.material as ShaderMaterial).set_shader_parameter("at", Vector2(lv.hero.position.x, lv.hero.position.z))
+	(disc.material as ShaderMaterial).set_shader_parameter("at", painting.spot(lv.hero.position.x, lv.hero.position.z))
 	rim.queue_redraw()
 
 
 ## From metres on the land to a direction on the screen.
 static func turn(x: float, z: float) -> Vector2:
 	return Vector2(z - x, -x - z) * K
-
-
-func _paint() -> void:
-	var w := lv.world
-	var mid := Vector2(lv.plan.d.land.middle[0], lv.plan.d.land.middle[1])
-	var half := Vector2(lv.plan.d.land.half[0], lv.plan.d.land.half[1]) + Vector2(4, 4)
-	corner = mid - half
-	span = half * 2.0
-	var img := Image.create(int(span.x / DOT), int(span.y / DOT), false, Image.FORMAT_RGB8)
-	for j in img.get_height():
-		for i in img.get_width():
-			var p := corner + Vector2(i + 0.5, j + 0.5) * DOT
-			var y := w.height(p.x, p.y)
-			var c := Color("4f8f45").lerp(Color("a5bf6a"), clampf(y / 7.0, 0.0, 1.0))
-			if y < SliceWorld.WATER:
-				c = WATER
-			elif w.grad(p.x, p.y).length() > SliceWorld.STEEP:
-				c = Color("8d8672")
-			else:
-				c = c.lerp(Color("dcbf85"), 0.85 * (1.0 - smoothstep(-0.4, 0.6, lv.shape_dist(p))))
-				c = c.lerp(Color("5a3228"), lv.corruption_at(p.x, p.y) * 0.45)
-			img.set_pixel(i, j, c)
-	for t in lv._tree_spots:
-		_blot(img, Vector2(t.x, t.y), 1.5, Color("235c34"), 0.6)
-	for b: SliceWorld.Box in w.boxes:
-		var n := Vector2i((b.h * 2.0 / DOT).ceil())
-		if b.h.x * b.h.y < 0.5:
-			continue
-		var r := b.h.length()
-		for q in _around(img, b.c, r):
-			var l := b.local(Vector3(corner.x + (q.x + 0.5) * DOT, 0, corner.y + (q.y + 0.5) * DOT)).abs()
-			if l.x < b.h.x and l.y < b.h.y and n.x > 0:
-				img.set_pixelv(q, Color("d9d0bb"))
-	land = ImageTexture.create_from_image(img)
-
-
-func _around(img: Image, at: Vector2, r: float) -> Array:
-	var a := Vector2i(((at - corner - Vector2(r, r)) / DOT).floor()).max(Vector2i.ZERO)
-	var b := Vector2i(((at - corner + Vector2(r, r)) / DOT).ceil()).min(img.get_size() - Vector2i.ONE)
-	var out := []
-	for j in range(a.y, b.y + 1):
-		for i in range(a.x, b.x + 1):
-			out.append(Vector2i(i, j))
-	return out
-
-
-func _blot(img: Image, at: Vector2, r: float, col: Color, k: float) -> void:
-	for q in _around(img, at, r):
-		if (corner + (Vector2(q) + Vector2(0.5, 0.5)) * DOT).distance_to(at) < r:
-			img.set_pixelv(q, img.get_pixelv(q).lerp(col, k))
 
 
 # ------------------------------------------------------------------ signs
@@ -195,18 +141,77 @@ func _draw_rim() -> void:
 
 
 # ------------------------------------------------------------------ the large map
+## The part of the painting that fills the sheet.
+func _cut(s: Vector2, side: float, from: Vector2) -> Rect2:
+	var k := land.get_size().x / side
+	return Rect2((Vector2(14, 14) - from) * k, (s - Vector2(28, 28)) * k)
+
+
+## A border like those of the old albums: a red band between fine gold lines.
+func _frame(ci: CanvasItem, r: Rect2) -> void:
+	ci.draw_rect(r, INK)
+	ci.draw_rect(r.grow(-2.0), Color("8f2f1e"))
+	ci.draw_rect(r.grow(-6.0), Color("d9a441"), false, 1.5)
+	for side in 4:
+		var long := r.size.x if side % 2 == 0 else r.size.y
+		var n := int(long / 34.0)
+		for i in range(1, n):
+			var u := long * i / n
+			var p: Vector2 = [Vector2(u, 7), Vector2(r.size.x - 7, u), Vector2(u, r.size.y - 7), Vector2(7, u)][side]
+			ci.draw_circle(p, 2.4, Color("f0c768"), true, -1.0, true)
+	ci.draw_rect(r.grow(-12.0), INK)
+	ci.draw_rect(r.grow(-13.0), PAPER)
+
+
+## The far places. Until he has seen one from a lookout nobody has told him its name.
+func _names(ci: CanvasItem, put: Callable) -> void:
+	var font := SliceUi.title_font()
+	for p in lv.world.country.places:
+		var q := painting.on_map(p)
+		var at: Vector2 = put.call(q.x, q.y) + Vector2(0, 13)
+		var known := lv.lookouts.knows(p.name)
+		var t: String = p.name if known else "?"
+		var size := 23 if known else 30
+		var w := font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+		at.x = clampf(at.x, w * 0.5 + 24.0, (ci as Control).size.x - w * 0.5 - 24.0)
+		ci.draw_string_outline(font, at + Vector2(-w * 0.5, 10), t, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 9, Color(PAPER, 0.92))
+		ci.draw_string(font, at + Vector2(-w * 0.5, 10), t, HORIZONTAL_ALIGNMENT_LEFT, -1, size, INK)
+	for l in lv.lookouts.list:
+		var at: Vector2 = put.call(l.pos.x, l.pos.z)
+		var col := SliceUi.SAFFRON if l.seen else Color(PAPER, 0.95)
+		ci.draw_line(at, at + Vector2(0, -20), INK, 3.0, true)
+		ci.draw_colored_polygon(PackedVector2Array([at + Vector2(-1, -23), at + Vector2(17, -17), at + Vector2(-1, -10)]), INK)
+		ci.draw_colored_polygon(PackedVector2Array([at + Vector2(1, -20.5), at + Vector2(13, -17), at + Vector2(1, -12.5)]), col)
+
+
+## Lanka and the south lie ahead, so north points down over his shoulder.
+func _compass(ci: CanvasItem, c: Vector2) -> void:
+	ci.draw_circle(c, 40.0, Color(PAPER, 0.88), true, -1.0, true)
+	ci.draw_arc(c, 40.0, 0, TAU, 64, INK, 2.0, true)
+	ci.draw_arc(c, 35.0, 0, TAU, 64, Color("8f2f1e"), 1.5, true)
+	for i in 8:
+		var d := turn(0, -1).rotated(TAU * i / 8.0)
+		var long := 31.0 if i % 2 == 0 else 17.0
+		var tip := c + d * long
+		var n := d.orthogonal() * 6.0
+		ci.draw_colored_polygon(PackedVector2Array([c, c + d * 9.0 + n, tip]), Color("8f2f1e") if i == 0 else INK)
+		ci.draw_colored_polygon(PackedVector2Array([c, c + d * 9.0 - n, tip]), Color("d9a441"))
+	var f := SliceUi.title_font()
+	var at := c + turn(0, -1) * 53.0
+	ci.draw_string_outline(f, at + Vector2(-7, 8), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, 7, Color(PAPER, 0.95))
+	ci.draw_string(f, at + Vector2(-7, 8), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, INK)
+
+
 ## Draws it as large as fits into a square of the control.
 func draw_large(ci: Control) -> void:
 	var s := ci.size
-	var k := minf(s.x, s.y) / ((span.x + span.y) * K)
-	var mid := corner + span * 0.5
-	var put := func(x: float, z: float) -> Vector2: return s * 0.5 + turn(x - mid.x, z - mid.y) * k
-	ci.draw_style_box(SliceUi.box(WATER, 18, SliceUi.LEAF, 2), Rect2(Vector2.ZERO, s))
-	var pts := PackedVector2Array()
-	var uvs := PackedVector2Array([Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)])
-	for u in uvs:
-		pts.append(put.call(corner.x + span.x * u.x, corner.y + span.y * u.y))
-	ci.draw_colored_polygon(pts, Color.WHITE, uvs, land)
+	var side := maxf(s.x, s.y) # the sheet is wider than high: a little is cut from head and foot
+	var from := (s - Vector2(side, side)) * 0.5
+	var put := func(x: float, z: float) -> Vector2: return from + painting.spot(x, z) * side
+	_frame(ci, Rect2(Vector2.ZERO, s))
+	ci.draw_texture_rect_region(land, Rect2(Vector2(14, 14), s - Vector2(28, 28)), _cut(s, side, from))
+	_names(ci, put)
+	_compass(ci, Vector2(s.x - 74.0, s.y - 78.0))
 	var body := SliceUi.body_font()
 	for n in lv.plan.d.stones:
 		var p: Vector2 = put.call(n.at[0], n.at[1])

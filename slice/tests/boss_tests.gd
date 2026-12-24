@@ -61,7 +61,7 @@ func _fight(stage := 0) -> SliceVikata:
 	lv.arena.told["intro"] = true
 	h.max_hp = 1000.0
 	h.hp = 1000.0
-	_put(Vector3(-2, 0, 98))
+	_put(Vector3(-2, 0, 112))
 	lv._start_boss()
 	var v := lv.boss as SliceVikata
 	await _secs(3.0, func(): return v.state == "chase")
@@ -114,7 +114,7 @@ func _the_file() -> void:
 
 
 func _entrance() -> void:
-	_put(Vector3(-3, 0, 98))
+	_put(Vector3(-3, 0, 112))
 	await _frames(4)
 	t._check(lv.stage == "boss" and lv.arena.intro_on(), "he makes an entrance")
 	t._check(not h.input_enabled, "Angada watches it")
@@ -212,7 +212,7 @@ func _fall_and_return() -> void:
 	lv._respawn_t = -1.0
 	await _frames(3)
 	t._check(lv.stage == "roam" and lv.world.ring_r == 0.0, "the smoke opens when Angada falls")
-	h.mover.pos = Vector3(-3, lv.height_at(-3, 98), 98)
+	h.mover.pos = Vector3(-3, lv.height_at(-3, 112), 112)
 	await _frames(5)
 	var v := lv.boss as SliceVikata
 	t._check(lv.stage == "boss" and v and v.stage == 2, "he returns to the stage he had reached")

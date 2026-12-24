@@ -444,7 +444,7 @@ func _own() -> void:
 
 
 func _saved() -> void:
-	var wet := _foe(lv.ground([-51, 65]), 100.0)
+	var wet := _foe(lv.ground([-86, 65]), 100.0)
 	await _wait(0.4)
 	t._check(not is_instance_valid(wet) or wet.dead, "a rakshasa in the river drowns")
 	var before: int = lv.traps.memory().size()

@@ -110,6 +110,7 @@ func _step(h: float, want: Vector3, stick: Vector3, screen: Vector2, busy: bool)
 			var turn := Quaternion(_held_out, face) if _held_out.dot(face) > -0.99 else Quaternion(Vector3.UP, PI)
 			want = turn * want
 			stick = turn * stick
+	var from := pos
 	match state:
 		"ground": _ground(h, want, stick, busy)
 		"air": _air(h, stick)
@@ -119,7 +120,7 @@ func _step(h: float, want: Vector3, stick: Vector3, screen: Vector2, busy: bool)
 		"hoist": _on_hoist(h)
 		"swim": _swim(h, stick)
 		"hang": _hang(h, stick)
-	pos = world.in_ring(pos, 0.5)
+	pos = world.in_ring(world.country.held(from, pos), 0.5)
 	if not pos.is_finite() or pos.y < SliceWorld.BED - 5.0:
 		place(safe)
 
@@ -250,7 +251,7 @@ func jump(stick: Vector3) -> bool:
 			events[-1][1] = flat.length()
 			return true
 		"swim":
-			if world.rim(pos.x, pos.z) < 13.0:
+			if world.country.wet(pos.x, pos.z) < 13.0:
 				_leave(stick * SWIM, 8.0, "jump")
 				return true
 		"limb", "wall", "cliff":
@@ -641,12 +642,7 @@ func _swim(h: float, stick: Vector3) -> void:
 	up = Vector3.UP
 	if _buffer > 0.0 and jump(stick):
 		return
-	var e := world.rim(pos.x, pos.z)
-	var out := Vector3(world.rim(pos.x + 1, pos.z) - e, 0, world.rim(pos.x, pos.z + 1) - e).normalized()
-	var flow := out.cross(Vector3.UP) * 0.7
-	# the main stream is stronger than any swimmer and throws him back
-	flow -= out * clampf((e - 16.0) * 1.1, 0.0, 8.0)
-	vel = vel.lerp(stick * SWIM + flow, clampf(h * 5.0, 0, 1))
+	vel = vel.lerp(stick * SWIM + world.country.current(pos.x, pos.z), clampf(h * 5.0, 0, 1))
 	vel.y = 0.0
 	var to := pos + vel * h
 	pos = Vector3(to.x, lerpf(pos.y, SliceWorld.WATER - 1.0, clampf(h * 8.0, 0, 1)), to.z)

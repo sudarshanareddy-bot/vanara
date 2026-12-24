@@ -17,6 +17,7 @@
 		"free": {"icon": "rope", "grows": 8, "fills": 0, "name": "Freeing a captive", "says": "A captive is free", "each": "captive", "lore": "To help is the fruit of friendship, says Rama in Valmiki, when he has become Sugriva's friend."},
 		"help": {"icon": "lotus", "grows": 12, "fills": 30, "name": "Seeing a task through for others", "says": "He kept his word", "each": "task", "lore": "To keep a promise is dearer to Rama than a throne. He went into the forest so that his father’s word would stay true."},
 		"spare": {"icon": "hands", "grows": 6, "fills": 25, "name": "Sparing an enemy who gives himself up", "says": "He spared one who gave himself up", "each": "one who kneels", "lore": "In the war Rama tells Lakshmana not to kill one who does not fight, who hides, who flees or who asks for refuge with joined palms."},
+		"look": {"icon": "lotus", "grows": 5, "fills": 20, "name": "Looking out over the land from a high place", "says": "The land lies before him", "each": "lookout", "lore": "In Valmiki's poem Rama comes to Lake Pampa in spring and stops to praise every tree and bird there, though his heart is heavy."},
 		"lore": {"icon": "lore", "grows": 3, "fills": 0, "name": "Reading a leaf of lore", "says": "A leaf of lore, read", "each": "leaf", "lore": "Valmiki’s poem was first learned by heart and sung. Rama’s own sons, Lava and Kusha, are said to have been its first singers."}
 	},
 	"broken": {"costs": 12, "says": "He struck one who had laid down his weapon"},

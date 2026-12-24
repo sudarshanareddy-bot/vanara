@@ -9,46 +9,103 @@
 	"source": "Side story",
 	"goal": "Find Vikata, beyond the second camp",
 	"seed": 2026,
-	"land": {"middle": [0, 58], "half": [46, 84]},
+	"land": {"middle": [-16, 66], "half": [62, 92]},
+	"country": {
+		"hills": 1,
+		"places": [
+			{
+				"name": "Rishyamukha",
+				"kind": "hill",
+				"at": [112, 372],
+				"r": 125,
+				"h": 92,
+				"note": "Sugriva hides here with Hanuman and three friends",
+				"map": [0.7, -0.56]
+			},
+			{
+				"name": "Lake Pampa",
+				"kind": "lake",
+				"at": [64, 254],
+				"r": 52,
+				"note": "Rama and Lakshmana will come to its shore"
+			},
+			{
+				"name": "Kishkindha",
+				"kind": "city",
+				"at": [238, 186],
+				"r": 95,
+				"h": 54,
+				"note": "The cave city of King Vali, Angada's home",
+				"builds": [
+					["gopuram", -22, -34, -0.8, 2.0], ["gopuram", 16, -52, -0.7, 1.6], ["gopuram_old", -50, -10, -0.9, 1.7],
+					["hall", -40, -40, -0.8, 1.7]
+				],
+				"map": [-0.56, -0.46]
+			},
+			{
+				"name": "Prasravana",
+				"kind": "hill",
+				"at": [330, 340],
+				"r": 170,
+				"h": 120,
+				"note": "The rain hill. Its caves are dry in the monsoon",
+				"map": [-0.08, -0.6]
+			},
+			{
+				"name": "Matanga's hermitage",
+				"kind": "hermitage",
+				"at": [136, 300],
+				"r": 40,
+				"h": 24,
+				"note": "Vali may never set foot here",
+				"map": [0.2, -0.55]
+			}
+		]
+	},
 	"start": [0, 0],
 	"trail": [
-		[0, -2, 0, 20, 4], [0, 28, 0, 28, 11.5], [0, 30, 8, 50, 3.8], [8, 50, 8, 50, 7.5], [8, 50, 2, 74, 3.8],
-		[2, 74, 2, 74, 12.5], [2, 80, -4, 100, 3.8], [-4, 108, -4, 108, 15]
+		[0, -2, 0, 20, 4], [0, 28, 0, 28, 11.5], [0, 30, 8, 50, 3.8], [8, 50, 8, 50, 7.5], [8, 50, 4, 70, 3.8],
+		[4, 70, 2, 88, 3.8], [2, 88, 2, 88, 12.5], [2, 94, -4, 114, 3.8], [-4, 122, -4, 122, 15], [-1, 43.5, -20, 45.2, 2],
+		[-20, 45.2, -40, 47, 2], [2, 13, 10, 15, 1.2], [10, 15, 14, 9, 1.2], [2, 78, -15, 83, 1.2], [8, 121, 17, 125, 1.2]
 	],
 	"hills": [
-		[20, 13, 8, 5], [22, 11, 4, 3.5], [-21, 19, 7, 4.5], [-23, 17, 3.8, 4], [25, 41, 9, 6], [27, 43, 5, 5], [-23, 57, 10, 6.5],
-		[-25, 59, 6, 4.5], [-26, 60, 3, 4], [25, 79, 8, 5], [-21, 90, 6, 5], [24, 113, 8, 6], [26, 115, 4, 5], [-31, 113, 7, 4.5],
-		[29, -5, 7, 4], [-30, -5, 8, 6]
+		[20, 13, 8, 5], [22, 11, 4, 3.5], [-21, 19, 7, 4.5], [-23, 17, 3.8, 4], [25, 41, 9, 6], [27, 43, 5, 5],
+		[-23, 57, 10, 6.5], [-25, 59, 6, 4.5], [-26, 60, 3, 4], [25, 93, 8, 5], [-44, 76, 6, 5], [24, 127, 8, 6],
+		[26, 129, 4, 5], [-31, 127, 7, 4.5], [29, -5, 7, 4], [-30, -5, 8, 6], [-27, 88, 12, 8], [-29, 90, 7, 5.5],
+		[-30, 91.5, 3.6, 4.5]
 	],
 	"ponds": [[-7, 52.5, 5.2, 0.62]],
 	"groves": [
 		{"below": 22, "trees": [["k_mango", 0.5], ["k_arecanut1", 0.15], ["k_peepal", 0.1], ["island_tree", 0.25]]},
-		{"below": 46, "trees": [["k_banyan", 0.3], ["k_banyan_old", 0.15], ["k_mango", 0.2], ["island_tree", 0.2], ["k_arecanut2", 0.15]]},
-		{"below": 64, "trees": [["k_peepal", 0.35], ["k_bamboo", 0.25], ["island_tree", 0.2], ["k_mango", 0.2]]},
-		{"below": 94, "trees": [["k_bamboo", 0.6], ["k_arecanut3", 0.15], ["k_banyan", 0.1], ["island_tree", 0.15]]},
+		{
+			"below": 46,
+			"trees": [["k_banyan", 0.3], ["k_banyan_old", 0.15], ["k_mango", 0.2], ["island_tree", 0.2], ["k_arecanut2", 0.15]]
+		},
+		{"below": 70, "trees": [["k_peepal", 0.35], ["k_bamboo", 0.25], ["island_tree", 0.2], ["k_mango", 0.2]]},
+		{"below": 108, "trees": [["k_bamboo", 0.6], ["k_arecanut3", 0.15], ["k_banyan", 0.1], ["island_tree", 0.15]]},
 		{"trees": [["k_banyan_old", 0.4], ["k_banyan", 0.2], ["k_bamboo", 0.2], ["island_tree", 0.2]]}
 	],
 	"trees": [
 		["island_tree", -8.5, 18, 9], ["island_tree", 10.5, 34.5, 9.5], ["k_banyan", -15.5, 34, 13],
-		["island_tree", 15.5, 67, 9.5], ["island_tree", -12, 71, 9], ["island_tree", 12, 87, 10], ["k_mango", 5.6, 8, 8],
+		["island_tree", 15.5, 81, 9.5], ["island_tree", -12, 85, 9], ["island_tree", 12, 101, 10], ["k_mango", 5.6, 8, 8],
 		["k_peepal", 18, 50, 10.5], ["k_mango", -6, 3, 7.5]
 	],
-	"boughs": [["k_peepal", -6.8, 25, 0, 29], ["k_peepal", -1.8, 37.8, 0, 30], ["k_peepal", 0.6, 66.2, 2, 75]],
-	"burning": [[10, 21], [-10, 35], [12, 80], [-9, 70], [-15, 104], [8, 112]],
-	"palms": [[3.6, 12.5], [-4, 19.5], [8.5, 31], [9.5, 70.5], [-7, 77.5], [-12.5, 102.5], [4.5, 115], [-5, 118]],
-	"great": [[4.5, 29], [4.5, 77.8], [2.5, 98.5]],
-	"stones": [{"id": "trail", "at": [-2.6, 13.2]}, {"id": "shrine", "at": [14.5, 51.5]}, {"id": "gate", "at": [-3, 93]}],
+	"boughs": [["k_peepal", -6.8, 25, 0, 29], ["k_peepal", -1.8, 37.8, 0, 30], ["k_peepal", 0.6, 80.2, 2, 89]],
+	"burning": [[10, 21], [-10, 35], [12, 94], [-9, 84], [-15, 118], [8, 126]],
+	"palms": [[3.6, 12.5], [-4, 19.5], [8.5, 31], [9.5, 84.5], [-7, 91.5], [-12.5, 116.5], [4.5, 129], [-5, 132]],
+	"great": [[4.5, 29], [4.5, 91.8], [2.5, 112.5]],
+	"stones": [{"id": "trail", "at": [-2.6, 13.2]}, {"id": "shrine", "at": [14.5, 51.5]}, {"id": "gate", "at": [-3, 107]}],
 	"buildings": [
-		["hall", 25.5, 27, 0.12, 0.9], ["gopuram", 19, 60, -0.95, 0.95], ["gopuram_old", -28, 38.5, 0.8, 0.8],
-		["arch", -1, 90, -0.29, 1.35], ["hut", -11, -4, 1.1, 0.95], ["hut", -13.5, 5.5, 1.9, 0.85], ["hut", 10.5, -6.5, -0.7, 0.9],
-		["nandi", 13.2, 45.6, -0.85, 1], ["elephant_stone", 16, 18.5, 2.2, 1], ["elephant_stone", 6.5, 87.5, -2.5, 0.9],
-		["wall", -15.5, 84.5, 0.35, 0.62], ["wall", 14, 96.5, 1.2, 0.62], ["pillar", -11.5, 66, 0.3, 0.9],
-		["pillar", -14.2, 65.4, 1.8, 0.75], ["pillar", -10.6, 87, 0.9, 0.9], ["pillar", 11, 99.5, 0.2, 0.85],
-		["pillar", -19.5, 34, 0.8, 0.95], ["pillar", -21, 44.5, 2.4, 0.95]
+		["hall", 25.5, 27, 0.12, 0.9], ["gopuram", 19, 60, -0.95, 0.95], ["gopuram_old", -32, 32, 0.8, 0.8],
+		["arch", -1, 104, -0.29, 1.35], ["hut", -11, -4, 1.1, 0.95], ["hut", -13.5, 5.5, 1.9, 0.85],
+		["hut", 10.5, -6.5, -0.7, 0.9], ["nandi", 13.2, 45.6, -0.85, 1], ["elephant_stone", 16, 18.5, 2.2, 1],
+		["elephant_stone", 6.5, 101.5, -2.5, 0.9], ["wall", -40.5, 68.5, 0.35, 0.62], ["wall", 14, 110.5, 1.2, 0.62],
+		["pillar", -11.5, 80, 0.3, 0.9], ["pillar", -39.2, 49.4, 1.8, 0.75], ["pillar", -10.6, 101, 0.9, 0.9],
+		["pillar", 11, 113.5, 0.2, 0.85], ["pillar", -19.5, 34, 0.8, 0.95], ["pillar", -21, 44.5, 2.4, 0.95]
 	],
 	"ruins": [
 		{
-			"at": [-17, 74],
+			"at": [-42, 58],
 			"turn": 0.15,
 			"stones": [
 				[0, -0.6, 0.6, 2, 0, -2, 3.1], [0, 3.2, 0.6, 1.8, 0, -2, 4.9], [0.1, 6.2, 0.6, 1.2, 0, -2, 1.9],
@@ -57,14 +114,15 @@
 		}
 	],
 	"fallen": [[2.2, 6], [-1.8, 11], [3, 24], [-4, 30], [5, 33]],
-	"stakes": [[3.4, 15], [-3.4, 17], [9, 30], [-12.5, 29.5], [-6.5, 63], [9, 68], [-1.5, 82], [4, 84]],
+	"stakes": [[3.4, 15], [-3.4, 17], [9, 30], [-12.5, 29.5], [-6.5, 77], [9, 82], [-1.5, 96], [4, 98]],
 	"lamps": [
 		{"id": "edge", "name": "The Edge of the Grove", "at": [2.9, 10.5], "wake": [1.1, 10.2]},
 		{"id": "shrine", "name": "The Old Diya Shrine", "at": [8, 50], "wake": [8, 53.5], "great": true},
-		{"id": "smoke", "name": "The Old Stone Gate", "at": [1.6, 87.4], "wake": [-0.3, 87.2]}
+		{"id": "smoke", "name": "The Old Stone Gate", "at": [1.6, 101.4], "wake": [-0.3, 101.2]}
 	],
 	"sky": {
-		"time": "day", "weather": "clear",
+		"time": "day",
+		"weather": "clear",
 		"changes": [
 			{"after": "watchers", "weather": "mist"},
 			{"after": "a2", "time": "evening", "weather": "clear"},
@@ -104,30 +162,30 @@
 		},
 		{
 			"id": "a2",
-			"at": [2, 74],
+			"at": [2, 88],
 			"burnt": 13.5,
 			"guards": [
-				{"kind": "grunt", "at": [-4, 74]},
-				{"kind": "archer", "at": [7, 76]},
-				{"kind": "bruiser", "at": [2, 80]},
-				{"kind": "grunt", "at": [0, 69], "beat": [[-2.6, 67], [3.8, 65.4]]},
-				{"kind": "spy", "at": [-5, 80]},
-				{"kind": "spy", "at": [9, 71]}
+				{"kind": "grunt", "at": [-4, 88]},
+				{"kind": "archer", "at": [7, 90]},
+				{"kind": "bruiser", "at": [2, 94]},
+				{"kind": "grunt", "at": [0, 83], "beat": [[-2.6, 81], [3.8, 79.4]]},
+				{"kind": "spy", "at": [-5, 94]},
+				{"kind": "spy", "at": [9, 85]}
 			],
 			"beaten": "Camp broken. Vikata will have fewer fighters to call",
 			"more": {
 				"when_left": 3,
 				"says": "More rakshasas claw out of the ash",
-				"guards": [{"kind": "grunt", "at": [-9, 68]}, {"kind": "grunt", "at": [11, 76]}, {"kind": "grunt", "at": [0, 63]}]
+				"guards": [{"kind": "grunt", "at": [-9, 82]}, {"kind": "grunt", "at": [11, 90]}, {"kind": "grunt", "at": [0, 77]}]
 			},
 			"returns": [
-				{"kind": "blackbuck", "at": [5, 72]},
-				{"kind": "blackbuck", "at": [-1, 77]},
-				{"kind": "chital", "at": [7, 78]},
-				{"kind": "macaque", "at": [-3, 71]},
-				{"kind": "myna", "at": [2, 74], "up": -1},
-				{"kind": "myna", "at": [4, 76], "up": -1},
-				{"kind": "kite", "at": [2, 74], "up": -1}
+				{"kind": "blackbuck", "at": [5, 86]},
+				{"kind": "blackbuck", "at": [-1, 91]},
+				{"kind": "chital", "at": [7, 92]},
+				{"kind": "macaque", "at": [-3, 85]},
+				{"kind": "myna", "at": [2, 88], "up": -1},
+				{"kind": "myna", "at": [4, 90], "up": -1},
+				{"kind": "kite", "at": [2, 88], "up": -1}
 			]
 		}
 	],
@@ -138,19 +196,20 @@
 		{"kind": "snare", "at": [5.2, 42.6], "turn": 0},
 		{"kind": "darts", "at": [-7, 59.6], "plate": [-10.6, 62.2]},
 		{"kind": "log", "wire": [[3.4, 56.4], [9.4, 57.4]], "from": [4.9, 64], "to": [7.4, 53.4]},
-		{"kind": "log", "at": [-15, 61.5], "from": [-15, 61.5], "to": [10, 66], "fast": 13},
-		{"kind": "pit", "at": [5.5, 71.5], "open": false},
-		{"kind": "fire", "at": [5, 82.4], "to": [-3, 83.4]},
-		{"kind": "snare", "at": [-22.3, 79.6], "turn": 90},
-		{"kind": "rocks", "at": [-29, 78.5], "turn": 120, "peg": [-26.4, 75.8]}
+		{"kind": "log", "at": [-15, 75.5], "from": [-15, 75.5], "to": [10, 80], "fast": 13},
+		{"kind": "pit", "at": [5.5, 85.5], "open": false},
+		{"kind": "fire", "at": [5, 96.4], "to": [-3, 97.4]},
+		{"kind": "snare", "at": [-47.3, 63.6], "turn": 90},
+		{"kind": "rocks", "at": [-54, 62.5], "turn": 120, "peg": [-51.4, 59.8]}
 	],
 	"loose": [
 		["stone", -1.8, 4.6], ["stone", -2.5, 5.3], ["pot", -7.4, -0.6], ["pot", -8.1, 0.4], ["pot", -11, 3.6], ["pot", 7, -3.4],
-		["stone", 3, 17], ["stone", 3.6, 21.5], ["log", 5.5, 22.8], ["firepot", 0.6, 26], ["firepot", -2.4, 32], ["boulder", -6.5, 21], ["stone", -8.6, 29], ["pot", 6.4, 33.6],
-		["pot", 11.4, 53.2], ["pot", 10.8, 54], ["stone", 4.6, 53.4], ["stone", 3.2, 58.6], ["boulder", 8, 65],
-		["log", -5.8, 71.6], ["firepot", -1.8, 76.6], ["firepot", 0.8, 78.2], ["stone", 8.2, 79.2], ["stone", 0.4, 71.8],
-		["stone", -25.6, 73.4], ["stone", -20.4, 76.6], ["stone", -36.4, 71.4], ["pot", -33.4, 77.2], ["firepot", -29.6, 82],
-		["boulder", 3.4, 102.6], ["boulder", -9.4, 105], ["log", -8.5, 114.5], ["firepot", 4.6, 110.6], ["firepot", -13.4, 109.6], ["stone", -4, 98.4]
+		["stone", 3, 17], ["stone", 3.6, 21.5], ["log", 5.5, 22.8], ["firepot", 0.6, 26], ["firepot", -2.4, 32],
+		["boulder", -6.5, 21], ["stone", -8.6, 29], ["pot", 6.4, 33.6], ["pot", 11.4, 53.2], ["pot", 10.8, 54],
+		["stone", 4.6, 53.4], ["stone", 3.2, 58.6], ["boulder", 8, 79], ["log", -5.8, 85.6], ["firepot", -1.8, 90.6],
+		["firepot", 0.8, 92.2], ["stone", 8.2, 93.2], ["stone", 0.4, 85.8], ["stone", -50.6, 57.4], ["stone", -45.4, 60.6],
+		["stone", -61.4, 55.4], ["pot", -58.4, 61.2], ["firepot", -54.6, 66], ["boulder", 3.4, 116.6], ["boulder", -9.4, 119],
+		["log", -8.5, 128.5], ["firepot", 4.6, 124.6], ["firepot", -13.4, 123.6], ["stone", -4, 112.4]
 	],
 	"journey": [
 		{"do": "said:meet", "if": "start", "goal": "Talk to Chapala", "at": [1.7, 3.6]},
@@ -163,7 +222,7 @@
 	"tasks": ["eight_watchers"],
 	"boss": {
 		"file": "vikata",
-		"at": [-4, 108],
+		"at": [-4, 122],
 		"burnt": 17,
 		"ring": 14.6,
 		"wake": 12,
@@ -172,12 +231,12 @@
 		"calls": "Vikata calls his warband",
 		"calls_none": "Vikata calls, and nobody comes",
 		"returns": [
-			{"kind": "chital", "at": [-2, 104]},
-			{"kind": "chital", "at": [-8, 110]},
-			{"kind": "peacock", "at": [2, 111]},
-			{"kind": "myna", "at": [-4, 108], "up": -1},
-			{"kind": "myna", "at": [-2, 106], "up": -1},
-			{"kind": "kite", "at": [-4, 108], "up": -1}
+			{"kind": "chital", "at": [-2, 118]},
+			{"kind": "chital", "at": [-8, 124]},
+			{"kind": "peacock", "at": [2, 125]},
+			{"kind": "myna", "at": [-4, 122], "up": -1},
+			{"kind": "myna", "at": [-2, 120], "up": -1},
+			{"kind": "kite", "at": [-4, 122], "up": -1}
 		]
 	},
 	"ending": {
@@ -204,8 +263,8 @@
 		{"kind": "chital", "at": [-14.2, 49.5]},
 		{"kind": "chital", "at": [-8.5, 45.6]},
 		{"kind": "blackbuck", "at": [16, 41.5]},
-		{"kind": "blackbuck", "at": [24, 91]},
-		{"kind": "chital", "at": [14, 88]},
+		{"kind": "blackbuck", "at": [24, 105]},
+		{"kind": "chital", "at": [14, 102]},
 		{"kind": "elephant", "at": [-10, 43], "round": [[-10, 43], [-2, 43], [-0.5, 56]]},
 		{"kind": "elephant", "at": [31, 55], "round": [[31, 55], [29, 44], [33, 66]]},
 		{"kind": "macaque", "at": [-6, 9.5], "up": 1},
@@ -228,13 +287,52 @@
 		{"kind": "myna", "at": [-6, 6], "up": -1},
 		{"kind": "myna", "at": [-5, 7], "up": -1},
 		{"kind": "myna", "at": [3, 47], "up": -1},
-		{"kind": "myna", "at": [24, 90], "up": -1}
+		{"kind": "myna", "at": [24, 104], "up": -1}
 	],
 	"story": "prologue",
 	"places": [
 		{"id": "start", "name": "From the beginning", "what": "The edge of the grove, and the first rakshasa camp"},
-		{"id": "watchers", "name": "The Eight Watchers", "what": "A quiet mission: free three captive scouts unseen", "task": "watchers"},
-		{"id": "shrine", "name": "The Old Diya Shrine", "what": "Halfway: the lamp is lit, the second camp is ahead", "lamp": "shrine"},
-		{"id": "vikata", "name": "The Old Stone Gate", "what": "Beyond it Vikata, the Smoke Captain, waits", "lamp": "smoke", "bhakti": true}
+		{
+			"id": "watchers",
+			"name": "The Eight Watchers",
+			"what": "A quiet mission: free three captive scouts unseen",
+			"task": "watchers"
+		},
+		{
+			"id": "shrine",
+			"name": "The Old Diya Shrine",
+			"what": "Halfway: the lamp is lit, the second camp is ahead",
+			"lamp": "shrine"
+		},
+		{
+			"id": "vikata",
+			"name": "The Old Stone Gate",
+			"what": "Beyond it Vikata, the Smoke Captain, waits",
+			"lamp": "smoke",
+			"bhakti": true
+		}
+	],
+	"lookouts": [
+		{
+			"id": "grove",
+			"name": "The Elephant's Back",
+			"at": [22, 11],
+			"says": "There in the east lies Kishkindha, the city in the rock. My father is king there.",
+			"shows": ["Kishkindha"]
+		},
+		{
+			"id": "middle",
+			"name": "The Hawk's Seat",
+			"at": [-30, 91],
+			"says": "That is Rishyamukha. My uncle Sugriva hides on it, with four friends. Lake Pampa lies at its foot.",
+			"shows": ["Rishyamukha", "Lake Pampa", "Matanga's hermitage"]
+		},
+		{
+			"id": "gate",
+			"name": "The Broken Tooth",
+			"at": [26, 129],
+			"says": "The clouds always hang on Prasravana. When the great rains come, its caves stay dry.",
+			"shows": ["Prasravana"]
+		}
 	]
 }

@@ -127,7 +127,7 @@ func _ready() -> void:
 	lv.light_shrine()
 	_check(h.hp == h.max_hp and lv.checkpoint.z > 50, "shrine heals and saves")
 	# skip the second camp and walk straight in on Vikata
-	h.position = Vector3(-3, 0, 98)
+	h.position = Vector3(-3, 0, 112)
 	await _frames(5)
 	_check(lv.stage == "boss" and lv.boss != null, "boss wakes, second camp skipped")
 	await get_tree().create_timer(1.8).timeout
@@ -142,7 +142,7 @@ func _ready() -> void:
 	lv._respawn_t = -1.0 # not a second time by itself
 	await _frames(3)
 	_check(lv.stage == "roam" and lv.world.ring_r == 0.0, "the ring opens when he falls")
-	h.position = Vector3(-3, 0, 98)
+	h.position = Vector3(-3, 0, 112)
 	await _frames(5)
 	_check(lv.stage == "boss" and is_instance_valid(lv.boss), "and the fight can start again")
 	await get_tree().create_timer(1.8).timeout

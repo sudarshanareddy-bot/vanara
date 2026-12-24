@@ -335,7 +335,7 @@ func _beat() -> void:
 
 ## The camp comes at him and he only stands there: do they surround him, how hard do they hit?
 func _crowd() -> void:
-	await _at(Vector3(0, 0, 73) if "second" in OS.get_cmdline_user_args() else Vector3(0, 0, 21))
+	await _at(Vector3(0, 0, 87) if "second" in OS.get_cmdline_user_args() else Vector3(0, 0, 21))
 	h.max_hp = 1000.0
 	h.hp = 1000.0
 	var was := {}

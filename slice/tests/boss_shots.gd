@@ -35,7 +35,7 @@ func _do(v: SliceVikata, id: String, secs: float) -> void:
 
 func _intro() -> void:
 	_clear()
-	await _at(Vector3(-3, 0, 93))
+	await _at(Vector3(-3, 0, 107))
 	get_parent().hud.story_box.visible = true
 	await _hold(Vector3(0, 0, 1), 6.0)
 
@@ -141,7 +141,7 @@ func _play() -> void:
 		lv.camps_broken = ["a1", "a2"] if "camps" in OS.get_cmdline_user_args() else []
 		h.bhakti = h.max_bhakti
 		h.salves = h.max_salves
-		await _at(Vector3(-2, 0, 92))
+		await _at(Vector3(-2, 0, 106))
 		var p = load("res://slice/tests/boss_player.gd").new()
 		p.number = i
 		await p.run(self)
@@ -167,7 +167,7 @@ func _again() -> void:
 	get_parent().menu.hide()
 	Engine.time_scale = 1.0
 	h.dead = false
-	h.revive(Vector3(-2, 0, 92))
+	h.revive(Vector3(-2, 0, 106))
 	n = 0
 
 

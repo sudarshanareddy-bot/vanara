@@ -316,7 +316,7 @@ func nudge(v: Vector3) -> void:
 ## Can he stand here? The spot, or INF.
 func _stand_there(q: Vector3) -> Vector3:
 	var w := lv.world
-	if w.rim(q.x, q.z) > -1.5 or w.pond_at(q.x, q.z) > -0.3 or w.grad(q.x, q.z).length() > 0.85:
+	if w.country.wet(q.x, q.z) > -1.5 or w.rim(q.x, q.z) > SliceCountry.HILLS - 2.0 or w.pond_at(q.x, q.z) > -0.3 or w.grad(q.x, q.z).length() > 0.85:
 		return Vector3.INF
 	q.y = w.height(q.x, q.z)
 	if q.y < SliceWorld.WATER + 0.4 or w.in_stone(q + Vector3(0, 0.6, 0)) or w.collide(q, 0.5).n != Vector3.ZERO:

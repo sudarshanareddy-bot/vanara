@@ -51,6 +51,7 @@ var objectives := SliceObjectives.new() ## what the screen and the maps point to
 var camps_broken: Array = []
 var buildings: SliceBuildings
 var meadow: SliceMeadow
+var lookouts: SliceLookouts ## high places, and the wide view from them
 var ground_mask: Texture2D ## the soft noise that ground and grass share
 var allies: SliceAllies ## companions who follow and fight (allies/)
 var story: SliceStory ## who talks, what is told (slice/stories/prologue.json)
@@ -106,6 +107,9 @@ func _ready() -> void:
 	grove.setup(self)
 	_build_environment()
 	_build_ground()
+	var boulders := SliceBoulders.new()
+	add_child(boulders)
+	boulders.build(self)
 	_build_ruins()
 	buildings = SliceBuildings.new()
 	add_child(buildings)
@@ -163,7 +167,7 @@ func _ready() -> void:
 	cam = Camera3D.new()
 	cam.fov = 40.0
 	cam.near = 0.5
-	cam.far = 170.0
+	cam.far = 1100.0 # from the lookouts one sees the whole country
 	add_child(cam)
 	cam.current = true
 	var embers := SliceFx.ambient_embers()
@@ -181,6 +185,9 @@ func _ready() -> void:
 	add_child(weather)
 	weather.setup(self)
 	mood.setup(self)
+	lookouts = SliceLookouts.new()
+	add_child(lookouts)
+	lookouts.setup(self)
 	objectives.setup(self)
 
 
@@ -343,7 +350,7 @@ func _ground_tile(i0: int, j0: int, w: int, h: int, mat: Material) -> void:
 	uv.resize(n)
 	tan.resize(n * 4)
 	var row := world.wide + 1
-	var hs := world.heights
+	var hs := world.land # the boulders on it are drawn by themselves
 	for j in h + 1:
 		for i in w + 1:
 			var gi := i0 + i
@@ -392,9 +399,8 @@ uniform sampler2D pa : source_color, repeat_enable, filter_linear_mipmap_anisotr
 uniform sampler2D pn : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D ba : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D bn : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
-uniform sampler2D ra : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
-uniform sampler2D rn : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D mask : repeat_enable, filter_linear_mipmap;
+#include "res://slice/granite.gdshaderinc"
 uniform vec3 low_a : source_color = vec3(0.15, 0.24, 0.07); // the same greens as grass.gdshader
 uniform vec3 low_b : source_color = vec3(0.29, 0.37, 0.11);
 varying vec3 wp;
@@ -422,15 +428,15 @@ void fragment() {
 	n = mix(n, texture(bn, uv * 0.7).rgb, burn);
 	// rock wherever it is steep, painted on from the side the face looks to
 	float slope = smoothstep(0.2, 0.42, 1.0 - wn.y + (m - 0.5) * 0.25);
-	vec3 w = pow(abs(normalize(wn)), vec3(3.0));
-	w /= w.x + w.y + w.z;
-	vec3 q = wp * 0.17;
-	vec3 rock = texture(ra, q.zy).rgb * w.x + texture(ra, q.xz).rgb * w.y + texture(ra, q.xy).rgb * w.z;
-	vec3 rockn = texture(rn, q.zy).rgb * w.x + texture(rn, q.xz).rgb * w.y + texture(rn, q.xy).rgb * w.z;
-	float seam = texture(mask, vec2(wp.x + wp.z, wp.y * 5.0) * 0.045).r;
-	rock *= mix(0.55, 1.15, smoothstep(0.3, 0.65, seam));
-	a = mix(a, rock, slope);
-	n = mix(n, rockn, slope);
+	float moss = 0.0;
+	if (slope > 0.01) {
+		vec3 face = normalize(wn);
+		vec3 rock = drained(granite(wp, face, mask, moss), sick * 0.5, vec3(0.98, 0.95, 0.92));
+		// earth and roots gather in the seams at its foot and shoulder
+		rock *= mix(0.55, 1.0, smoothstep(0.15, 0.7, slope));
+		a = mix(a, rock, slope);
+		n = mix(n, granite_bumps(wp, face), slope);
+	}
 	// rain: the earth darkens, then water stands in the hollows of the trail
 	float rough = 0.92;
 	if (weather.y > 0.01) {
@@ -456,8 +462,7 @@ void fragment() {
 	mat.set_shader_parameter("pn", _tex("red_laterite_soil_stones/red_laterite_soil_stones_nor_gl_1k.jpg"))
 	mat.set_shader_parameter("ba", _tex("burned_ground_01/burned_ground_01_diff_1k.jpg"))
 	mat.set_shader_parameter("bn", _tex("burned_ground_01/burned_ground_01_nor_gl_1k.jpg"))
-	mat.set_shader_parameter("ra", _tex("mossy_rock/mossy_rock_diff_1k.jpg"))
-	mat.set_shader_parameter("rn", _tex("mossy_rock/mossy_rock_nor_gl_1k.jpg"))
+	SliceBoulders.dress(mat)
 	var nt := NoiseTexture2D.new()
 	var nn := FastNoiseLite.new()
 	nn.frequency = 0.02
@@ -503,8 +508,9 @@ func _dress() -> void:
 		grow_hide(h[0], h[1], h[2])
 	for r in plan.d.rocks:
 		_mm_add(r[0], ground([r[1], r[2]]) - Vector3(0, 0.08, 0), r[3], r[4], true)
-	var from := plan.middle - plan.half - Vector2(34, 36)
-	var to := plan.middle + plan.half + Vector2(34, 38)
+	var past := Vector2.ONE * (SliceWorld.PAST - 4.0)
+	var from := plan.middle - plan.half - past
+	var to := plan.middle + plan.half + past
 	var z := from.y if not draft else INF
 	while z < to.y:
 		var x := from.x
@@ -516,16 +522,25 @@ func _dress() -> void:
 			var size := rng.randf()
 			x += 1.5
 			var e := world.rim(px, pz)
-			if e > 4.5 and e < 13.0 and r < 0.1:
+			var s := world.country.wet(px, pz)
+			if s > 4.5 and s < 13.0 and r < 0.1:
 				_mm_add("k_lotus", Vector3(px, SliceWorld.WATER + 0.03, pz), 0.9 + size * 0.7, yaw, true)
-			if e > -1.5 and e < SliceWorld.RIVER_W + 7.0:
+			if s > -1.5 or world.stony_at(px, pz):
 				continue
 			var y := height_at(px, pz)
 			var pos := Vector3(px, y - 0.05, pz)
-			if e > 0.0:
-				# the far bank: only its tree line is ever seen
-				if r < 0.05 and e < SliceWorld.RIVER_W + 20.0:
-					_mm_add(["k_palm", "island_tree", "k_banyan"][int(size * 2.99)], pos - Vector3(0, 0.3, 0), 9.0 + size * 5.0, yaw)
+			if e > SliceCountry.HILLS - 1.0:
+				# the thorn forest: bamboo and bramble, too thick to go through
+				if r < 0.13:
+					_mm_add("k_bamboo", pos - Vector3(0, 0.3, 0), 6.5 + size * 4.0, yaw)
+				elif r < 0.16:
+					_mm_add(["k_banyan", "island_tree", "k_peepal"][int(size * 2.99)], pos - Vector3(0, 0.3, 0), 9.0 + size * 4.0, yaw)
+				elif r < 0.45 and e < SliceCountry.HILLS + 5.0:
+					_mm_add("k_bush", pos, 1.1 + size * 0.9, yaw)
+				continue
+			if r < 0.2 and plan.d.lookouts.any(func(l): return Vector2(px - l.at[0], pz - l.at[1]).length() < 5.0 or Vector2(px - l.at[0] - 6.0, pz - l.at[1] - 6.0).length() < 7.0):
+				continue # nothing tall stands in the view
+			if e > 2.0 and r > 0.12 and size > 0.6: # the hills are barer than the grove
 				continue
 			var steep := world.grad(px, pz).length()
 			if steep > 0.9 or _in_ruin(px, pz):
@@ -556,7 +571,7 @@ func _dress() -> void:
 				elif r < 0.78:
 					_mm_add("rock_moss_set_01", pos - Vector3(0, 0.1, 0), 0.4 + size * 0.4, yaw, true)
 			else:
-				var t := _tree_for(pz, e, size, rng) if r < 0.09 else []
+				var t := _tree_for(pz, s, size, rng) if r < 0.09 else []
 				if not t.is_empty() and d > t[2] * 0.45 and _room_for_tree(px, pz, t[2]):
 					_grow(t[0], pos, t[1], yaw, t[2])
 				elif r < 0.17:
@@ -582,6 +597,10 @@ func _dress() -> void:
 	add_child(pond)
 	pond.build(self)
 	_mm_build()
+	if not draft:
+		var far := SliceFar.new()
+		add_child(far)
+		far.build(self)
 	randomize()
 
 
@@ -627,9 +646,9 @@ func _tall_plant(wet: float, rng: RandomNumberGenerator) -> String:
 
 ## Which tree grows here, how tall, and how much room it wants. Each stretch of
 ## the way has its own (the file's "groves"); palms stand along the river.
-func _tree_for(z: float, rim: float, size: float, rng: RandomNumberGenerator) -> Array:
+func _tree_for(z: float, wet: float, size: float, rng: RandomNumberGenerator) -> Array:
 	var k := rng.randf()
-	if rim > -9.0:
+	if wet > -11.0:
 		return ["k_palm", 8.0 + size * 4.0, 5.0] if k < 0.6 else ["k_arecanut%d" % (1 + rng.randi() % 3), 6.0 + size * 3.0, 3.0]
 	for g in plan.grove(z):
 		if k <= g[1]:
@@ -751,6 +770,7 @@ const WOOD := {
 	],
 }
 
+var tree_kinds: Array = [] ## [kind, x, z] of every living tree, for the map
 var _tree_spots: Array[Vector3] = [] ## x, z and the room each tree wants
 
 
@@ -770,6 +790,7 @@ func _room_for_tree(x: float, z: float, gap := 4.5) -> bool:
 ## A living tree he can climb: the model, and its wood in the solid world.
 func _grow(kind: String, pos: Vector3, tall: float, yaw: float, room := 4.5) -> void:
 	_tree_spots.append(Vector3(pos.x, pos.z, room))
+	tree_kinds.append([kind, pos.x, pos.z])
 	if world.pond_at(pos.x, pos.z) > -1.2:
 		return
 	_mm_load(kind)
@@ -1028,6 +1049,8 @@ func _mm_build() -> void:
 				cells[k].append(xf)
 			for k in cells:
 				var list: Array = cells[k]
+				if tree and not draft: # farther off, a picture of it stands in its place
+					add_child(SliceFar.pictures(list.map(func(xf): return {"kind": name, "at": xf.origin, "tall": xf.basis.y.length() * e.h}), SliceFar.NEAR))
 				for part in e.parts:
 					var mm := MultiMesh.new()
 					mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -1361,11 +1384,11 @@ void fragment() {
 		m.set_shader_parameter(pair[0], t)
 	var mi := MeshInstance3D.new()
 	var q := PlaneMesh.new()
-	q.size = Vector2(world.wide, world.deep)
+	q.size = Vector2.ONE * SliceCountry.REACH * 2.0
 	mi.mesh = q
 	mi.material_override = m
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mi.position = Vector3(world.x0 + world.wide * 0.5, SliceWorld.WATER, world.z0 + world.deep * 0.5)
+	mi.position = Vector3(plan.middle.x, SliceWorld.WATER, plan.middle.y)
 	add_child(mi)
 
 
@@ -1645,6 +1668,9 @@ func _tick_camera(dt: float) -> void:
 	var follow := Vector3(6, 6.0 + absf(hero.mover.vel.y) * 0.4, 6) * dt
 	_cam_focus = Vector3(lerpf(_cam_focus.x, focus.x, minf(follow.x, 1)), lerpf(_cam_focus.y, focus.y, minf(follow.y, 1)), lerpf(_cam_focus.z, focus.z, minf(follow.z, 1)))
 	_cam_pos = _cam_target(_cam_focus)
+	var wide := lookouts.tick(dt) * (1.0 - low)
+	if wide > 0.0:
+		_cam_pos = lookouts.eye(_cam_pos, _cam_focus, wide)
 	if low > 0.0:
 		var a := _duck_view.x
 		while a < 45.0 and not _pitch_clear(_cam_focus, a, true):
@@ -1656,7 +1682,7 @@ func _tick_camera(dt: float) -> void:
 		_cam_pos = _cam_focus + Vector3(-0.7071 * cos(p), 0, -0.7071 * cos(p)).rotated(Vector3.UP, _duck_turn * low) * far + Vector3(0, far * sin(p), 0)
 	_kick = _kick.lerp(Vector3.ZERO, clampf(dt * 14.0, 0, 1))
 	cam.global_position = _cam_pos + _kick
-	cam.look_at(_cam_focus + _kick + Vector3(0, 1.0, 0))
+	cam.look_at(_cam_focus + _kick + Vector3(0, 1.0 + wide * SliceLookouts.LIFT, 0))
 	# the leaves open wider where he stands on a bough or hangs from it
 	var aloft: bool = hero.mover.floor_kind in ["limb", "perch"] and hero.mover.grounded()
 	_room = lerpf(_room, 2.0 if ducks else (1.45 if aloft else (1.7 if hero.crouching else 1.0)), clampf(dt * 5.0, 0, 1))
@@ -1669,6 +1695,7 @@ func _tick_camera(dt: float) -> void:
 
 
 func snap_camera() -> void:
+	lookouts.wide = 0.0
 	_cam_focus = hero.global_position
 	cam_pitch = _clear_pitch(_cam_focus)
 	_cam_pos = _cam_target(_cam_focus)

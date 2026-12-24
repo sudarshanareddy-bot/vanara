@@ -104,7 +104,7 @@ func _gatetalk() -> void:
 		if d.group == "a2":
 			lv.demons.erase(d)
 			d.queue_free()
-	await _talk("gate", Vector3(-2.2, 0, 83.0))
+	await _talk("gate", Vector3(-2.2, 0, 97.0))
 
 
 func _bundle() -> void:

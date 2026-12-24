@@ -9,6 +9,7 @@ extends Node3D
 const CELL := 12.0
 const PER_M := 3.5 ## clumps along one metre at full density
 const FAR := 40.0
+const BEYOND := 36.0 ## metres of grass past the land, up into the hills
 const THICK := [0.4, 0.7, 1.0] ## share of the clumps drawn: low, medium, high
 
 ## Kans white, gold, champa cream, violet of the vinca, pale rose.
@@ -42,10 +43,10 @@ func build(lv: SliceLevel, mask: Texture2D) -> void:
 	tuft.seed = 21
 	tuft.frequency = 0.07
 	var w := lv.world
-	var x0 := lv.plan.middle.x - lv.plan.half.x - 4.0
-	var z0 := lv.plan.middle.y - lv.plan.half.y - 4.0
-	var nx := ceili((lv.plan.half.x * 2.0 + 8.0) / CELL)
-	var nz := ceili((lv.plan.half.y * 2.0 + 8.0) / CELL)
+	var x0 := lv.plan.middle.x - lv.plan.half.x - BEYOND
+	var z0 := lv.plan.middle.y - lv.plan.half.y - BEYOND
+	var nx := ceili((lv.plan.half.x * 2.0 + BEYOND * 2.0) / CELL)
+	var nz := ceili((lv.plan.half.y * 2.0 + BEYOND * 2.0) / CELL)
 	var step := 1.0 / PER_M
 	for cz in nz:
 		for cx in nx:
@@ -62,7 +63,7 @@ func build(lv: SliceLevel, mask: Texture2D) -> void:
 				var d := lv.shape_dist(here)
 				var burn := lv.corruption_at(here.x, here.y)
 				var verge := d < -0.9 and burn < 0.2 # tufts that creep in over the trail
-				if (verge and (d < -2.6 or drift.get_noise_2d(here.y, here.x) < -0.55 - (d + 0.9) * 0.3)) or w.rim(here.x, here.y) > -0.6 or w.grad(here.x, here.y).length() > 0.95:
+				if (verge and (d < -2.6 or drift.get_noise_2d(here.y, here.x) < -0.55 - (d + 0.9) * 0.3)) or w.country.wet(here.x, here.y) > -0.6 or w.stony_at(here.x, here.y) or w.grad(here.x, here.y).length() > 0.95:
 					continue
 				if lv._in_ruin(here.x, here.y):
 					continue

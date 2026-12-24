@@ -30,7 +30,7 @@ func _low(at: Vector3) -> void:
 
 ## The camp as he first meets it, from several hiding places.
 func _look() -> void:
-	for p in [Vector3(-13.5, 0, 82.5), Vector3(-18.9, 0, 80.0), Vector3(-26.9, 0, 74.4), Vector3(-30.6, 0, 73.4), Vector3(-37.6, 0, 71.6), Vector3(-36.6, 0, 82.2), Vector3(-33.6, 0, 89.4)]:
+	for p in [Vector3(-38.5, 0, 66.5), Vector3(-43.9, 0, 64.0), Vector3(-51.9, 0, 58.4), Vector3(-55.6, 0, 57.4), Vector3(-62.6, 0, 55.6), Vector3(-61.6, 0, 66.2), Vector3(-58.6, 0, 73.4)]:
 		await _low(p)
 		var was := step
 		step = 1000
@@ -43,8 +43,8 @@ func _look() -> void:
 ## From the leaves: a call, a guard comes, gone.
 func _bush() -> void:
 	_alone()
-	await _low(Vector3(-25.8, 0, 79.4))
-	var d := _guard(Vector3(-31.0, 0, 73.5), 0.6)
+	await _low(Vector3(-50.8, 0, 63.4))
+	var d := _guard(Vector3(-56.0, 0, 57.5), 0.6)
 	await _wait(0.8)
 	await _press("s_call", 2)
 	for i in 170:
@@ -89,17 +89,17 @@ func _behind() -> void:
 ## Seen, chased, into the leaves, lost, looked for.
 func _spotted() -> void:
 	_alone()
-	await _low(Vector3(-24.0, 0, 77.5))
+	await _low(Vector3(-49.0, 0, 61.5))
 	h.crouching = false
-	var a := _guard(Vector3(-31.0, 0, 73.0), 0.9)
-	var b := _guard(Vector3(-33.0, 0, 77.0), 1.5)
+	var a := _guard(Vector3(-56.0, 0, 57.0), 0.9)
+	var b := _guard(Vector3(-58.0, 0, 61.0), 1.5)
 	await _wait(2.6)
 	h.max_hp = 400.0
 	h.hp = 400.0
-	for q in [Vector3(-22.5, 0, 82.0), Vector3(-26.8, 0, 87.8)]:
+	for q in [Vector3(-47.5, 0, 66.0), Vector3(-51.8, 0, 71.8)]:
 		await _run_to(q, 2.6)
 	h.crouching = true
-	await _run_to(Vector3(-33.6, 0, 89.4), 3.0)
+	await _run_to(Vector3(-58.6, 0, 73.4), 3.0)
 	await _wait(7.0)
 
 

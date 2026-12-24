@@ -2,12 +2,12 @@ class_name SliceWorld
 extends RefCounted
 ## The solid shape of the level: ground, trees and ruins, and the questions
 ## everyone asks about it ("what is under me?", "what am I touching?").
-## Nothing here is an invisible wall. The land is a great table of rock with a
-## river all round it; the current turns swimmers back in midstream.
+## Nothing here is an invisible wall. What lies round the land, the river, the
+## hills and the thorns behind them, is the country's business (country.gd).
 
-const WATER := -8.0
-const BED := -12.5
-const RIVER_W := 34.0
+const WATER := SliceCountry.WATER
+const BED := SliceCountry.BED
+const PAST := 58 ## metres kept past the land on every side: the hills he can climb
 const STEEP := 1.2 ## rise per metre above which ground is climbed, not walked
 const LIMB_FLAT := 0.42 ## limbs leaning flatter than this are walked along
 const CELL := 4.0
@@ -72,6 +72,10 @@ class Box:
 
 
 var plan: SlicePlan
+var country: SliceCountry
+var land := PackedFloat32Array() ## the bare ground as it is drawn, under the boulders
+var stony := PackedByteArray() ## 1 where a boulder lies: nothing grows there
+var stones: Array[Dictionary] = [] ## the boulders: {kind, xf, r}
 var x0 := 0 ## corner of the square metres the land is kept in
 var z0 := 0
 var wide := 0 ## and how many there are
@@ -89,12 +93,15 @@ var _edge := FastNoiseLite.new()
 
 func _init(of: SlicePlan) -> void:
 	plan = of
-	# river and far bank are part of it: 46 m past the land on each side
-	x0 = floori(plan.middle.x - plan.half.x) - 46
-	wide = ceili(plan.middle.x + plan.half.x) + 46 - x0
-	z0 = floori(plan.middle.y - plan.half.y) - 50
-	deep = ceili(plan.middle.y + plan.half.y) + 54 - z0
+	country = SliceCountry.new(plan)
+	x0 = floori(plan.middle.x - plan.half.x) - PAST
+	wide = ceili(plan.middle.x + plan.half.x) + PAST - x0
+	z0 = floori(plan.middle.y - plan.half.y) - PAST
+	deep = ceili(plan.middle.y + plan.half.y) + PAST - z0
 	feet = SliceBuildings.footings(plan.d.buildings)
+	_taken = SliceBoulders.taken(plan)
+	for p in plan.ponds:
+		_taken.append(Vector3(p.x, p.y, p.z * 1.4))
 	_noise.seed = 11
 	_noise.frequency = 0.08
 	_roll.seed = 4
@@ -113,34 +120,53 @@ func _init(of: SlicePlan) -> void:
 	for t in plan.d.traps:
 		if t.get("kind", "") == "pit":
 			_sink(t.at)
+	land = heights.duplicate()
+	SliceBoulders.lay(self)
 
 
-## Distance past the edge of the land: negative inside, positive over the river.
+## Distance past the edge of the land: negative inside.
 func rim(x: float, z: float) -> float:
-	var corner := minf(30.0, minf(plan.half.x, plan.half.y))
-	var q := (Vector2(x, z) - plan.middle).abs() - plan.half + Vector2(corner, corner)
-	return q.max(Vector2.ZERO).length() + minf(maxf(q.x, q.y), 0.0) - corner + _edge.get_noise_2d(x * 0.6, z * 0.6) * 5.0
+	return country.rim(x, z)
 
 
 func _shape(x: float, z: float) -> float:
-	var e := rim(x, z)
+	var e := country.rim(x, z)
+	var s := country.wet(x, z)
+	if s > 4.0:
+		return BED
 	var roll := _roll.get_noise_2d(x, z) * 0.5 + 0.5
-	if e > 4.0:
-		if e < RIVER_W - 1.0:
-			return BED
-		return lerpf(BED, 7.0 + roll * 7.0, smoothstep(RIVER_W, RIVER_W + 7.0, e))
-	var d: float = plan.trail_dist(Vector2(x, z))
-	var y := _noise.get_noise_2d(x, z) * 0.12 + roll * 3.0 * smoothstep(1.0, 14.0, d)
-	var rough := _edge.get_noise_2d(x, z) * 2.2
-	for m in plan.d.hills:
-		var q: float = Vector2(x - m[0], z - m[1]).length() - m[2] + rough
-		if q < 0.7:
-			y += m[3] * (1.0 - smoothstep(-0.7, 0.7, q))
-	if e > -1.0:
-		y = lerpf(y, BED, smoothstep(-1.0, 3.0, e))
-	return y
+	var y := _noise.get_noise_2d(x, z) * 0.12
+	if e > 12.0: # no path comes here
+		y += roll * 3.0
+	else:
+		var d: float = plan.trail_dist(Vector2(x, z))
+		y += roll * 3.0 * smoothstep(1.0, 14.0, d)
+		if d > 4.0 and s < -8.0:
+			y += _shelf(x, z, d)
+		var rough := _edge.get_noise_2d(x, z) * 2.2
+		for m in plan.d.hills:
+			# a hump of granite: steep sides, worn round at the shoulder
+			var q: float = Vector2(x - m[0], z - m[1]).length() - m[2] + rough
+			if q < 0.7:
+				y += m[3] * (1.0 - smoothstep(-minf(m[2] * 0.4, 2.6), 0.7, q))
+	return country.cut(y + country.rise(x, z, e, s), s)
 
 
+## Ledges of granite across the land away from the paths, one or two steps
+## high: he leaps them, rakshasas walk round. None where something stands.
+func _shelf(x: float, z: float, d: float) -> float:
+	var n := _roll.get_noise_2d(x * 1.5 + 400.0, z * 1.5) + _edge.get_noise_2d(x * 0.8, z * 0.8) * 0.06
+	var up := 1.7 * smoothstep(0.10, 0.15, n) + 1.5 * smoothstep(0.27, 0.32, n)
+	if up <= 0.0:
+		return 0.0
+	var room := smoothstep(4.0, 7.5, d)
+	for q in _taken:
+		if absf(q.x - x) < q.z + 5.0 and absf(q.y - z) < q.z + 5.0:
+			room = minf(room, smoothstep(q.z, q.z + 4.0, Vector2(q.x - x, q.y - z).length()))
+	return up * room
+
+
+var _taken: Array[Vector3] = [] ## places the file has given to something
 var pond_level := PackedFloat32Array()
 
 
@@ -250,6 +276,12 @@ func height(x: float, z: float) -> float:
 func grad(x: float, z: float) -> Vector2:
 	const D := 0.45
 	return Vector2(height(x + D, z) - height(x - D, z), height(x, z + D) - height(x, z - D)) / (2.0 * D)
+
+
+## Does a boulder lie here?
+func stony_at(x: float, z: float) -> bool:
+	var k := clampi(roundi(z) - z0, 0, deep) * (wide + 1) + clampi(roundi(x) - x0, 0, wide)
+	return stony[k] == 1
 
 
 func over_river(x: float, z: float) -> bool:
