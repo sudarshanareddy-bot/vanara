@@ -581,7 +581,13 @@ func _portrait(dt: float, low := 0.32) -> void:
 	var t := tall()
 	var way: Vector3 = (level.hero.position - position) * Vector3(1, 0, 1)
 	way = way.normalized() if way.length() > 0.3 else forward()
-	var from := position + way.rotated(Vector3.UP, 0.42) * (t * 1.35 + 1.6) + Vector3(0, t * low, 0)
+	way = way.rotated(Vector3.UP, 0.42)
+	if way.angle_to((level.hero.position - position) * Vector3(1, 0, 1)) < 0.5 and level.hero.position.distance_to(position) > t: # not through Angada's ear
+		way = way.rotated(Vector3.UP, 0.35)
+	if level.duel: # behind him, over the field, Rama and Ravana
+		way = -(level.duel.middle() - position) * Vector3(1, 0, 1)
+		way = way.normalized().rotated(Vector3.UP, 0.28)
+	var from := position + way * (t * 1.35 + 1.6) + Vector3(0, t * low, 0)
 	from.y = maxf(from.y, level.height_at(from.x, from.z) + 0.6)
 	level.frame_shot(from, position + Vector3(0, t * 0.62 + model.position.y, 0), 46.0, clampf(dt * 4.0, 0, 1), 3.2)
 

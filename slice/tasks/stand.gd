@@ -67,10 +67,13 @@ func tick(dt: float) -> bool:
 	lv.tip = "Hold [s_interact] just before the blow" if _wins < 2 else ""
 	lv.hud.hold(_root if braced else 0.0)
 	if _man == null:
+		if _from != Vector3.ZERO:
+			_picture(dt)
 		if _t <= 0.0:
 			_come()
 		return true
 	h.turn_towards(_man.position - h.position, dt, 6.0)
+	_picture(dt)
 	var k := clampf(1.0 - _t / _wait, 0.0, 1.0)
 	_mark.fill(k)
 	var run := smoothstep(0.45, 1.0, k)
@@ -89,6 +92,7 @@ var _firm := 0.0
 
 func begin() -> void:
 	_on = true
+	_from = Vector3.ZERO
 	_wins = 0
 	_slips = 0
 	_root = 1.0
@@ -98,6 +102,17 @@ func begin() -> void:
 	lv.hero._end_attack()
 	lv.audio.tone("slam", -6.0, 0.8)
 	lv.ground_impact(_spot, 0.8)
+
+
+## Seen from the side, near the ground: one stands, the other comes.
+func _picture(dt: float) -> void:
+	var f := (_from - _spot).normalized()
+	var side := f.cross(Vector3.UP)
+	if side.dot(Vector3(-1, 0, -1)) < 0.0:
+		side = -side
+	var from := _spot + side * 6.4 - f * 0.6 + Vector3(0, 1.5, 0)
+	from.y = maxf(from.y, lv.height_at(from.x, from.z) + 0.8)
+	lv.frame_shot(from, _spot + f * 1.7 + Vector3(0, 1.0, 0), 46.0, clampf(dt * 3.5, 0, 1))
 
 
 func _come() -> void:

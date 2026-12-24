@@ -1200,6 +1200,10 @@ func _mm_build() -> void:
 
 ## Procedural gnarled dead tree, merged into one mesh. Burning ones get fire.
 func _dead_tree(pos: Vector3, s: float, seed_v: int, burning: bool) -> void:
+	if not plan.boss.is_empty(): # no trunk between the camera and a boss's ground
+		var v := Vector2(pos.x - plan.boss_at.x, pos.z - plan.boss_at.z)
+		if v.length() < plan.ring + 9.0 and v.x + v.y < 2.0:
+			return
 	var key := "tree%d" % (absi(seed_v) % 7)
 	if not _scenes.has(key):
 		_scenes[key] = _make_tree_mesh(absi(seed_v) % 7)

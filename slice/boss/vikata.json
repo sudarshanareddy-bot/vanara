@@ -18,11 +18,11 @@
     1.12
    ],
    "quick": 1.06,
-   "opener": "cleave",
+   "opener": "step",
    "moves": {
     "cleave": 4,
     "slam": 4,
-    "step": 4,
+    "step": 7,
     "coals": 2
    }
   },
@@ -39,7 +39,7 @@
    "moves": {
     "cleave": 3,
     "slam": 3,
-    "step": 4,
+    "step": 6,
     "rush": 7,
     "flood": 3,
     "coals": 1

@@ -359,6 +359,12 @@ func _do(m: SliceTask) -> void:
 				_key("s_interact", m.heaving)
 				await t._frames(2)
 			Input.action_release("s_interact")
+		"scene":
+			await _go(m._at(m.d.area), 2.0)
+			while not m.done and lv.elapsed < limit:
+				await t._frames(20)
+				if m._scene:
+					await _press("s_interact")
 		"seized":
 			while not m.done and lv.elapsed < limit:
 				await t._frames(20)
@@ -486,7 +492,7 @@ func _boss() -> void:
 	if lv.stage != "boss":
 		return
 	var b: SliceBoss = lv.boss
-	var limit := lv.elapsed + 240.0
+	var limit := lv.elapsed + 540.0
 	var seen := {}
 	while lv.stage == "boss" and lv.elapsed < limit and is_instance_valid(b):
 		h.max_hp = 99999.0
@@ -516,17 +522,21 @@ func _boss() -> void:
 			b.take_hit(minf(b.max_hp * 0.012, 60.0), h.position)
 		await t._frames(6)
 	_stop()
-	t._check(lv.stage == "won", "%s: he can be beaten (%.0f s, stage %d of %d, state %s, moves seen: %s)" % [lv.plan.id, lv.elapsed - limit + 240.0, b.stage + 1 if is_instance_valid(b) else 0,
+	t._check(lv.stage == "won", "%s: he can be beaten (%.0f s, stage %d of %d, state %s, moves seen: %s)" % [lv.plan.id, lv.elapsed - limit + 540.0, b.stage + 1 if is_instance_valid(b) else 0,
 		b.plan.stages.size() if is_instance_valid(b) else 0, b.state if is_instance_valid(b) else "-", ", ".join(seen.keys())])
 
 
 func _climb(b: SliceGiant) -> void:
 	if b.rider:
-		var hold := b._shake < 0.7
+		var hold := b._shake < SliceGiant.WARN - 0.15
 		var near := b.scar().distance_to(h.position + b._up) < SliceGiant.REACH * 0.8
 		var g := b.guide() if not near or b._swat >= 0.0 else Vector2.ZERO
-		if b._swat >= 0.0 and near:
-			g = Vector2(1, 0)
+		if b._swat > 0.35 and b._swat_at.size() == 3:
+			var q := b.hide.spot(b._swat_at[0], b._swat_at[1], b._swat_at[2])
+			var off := h.position + b._up - q
+			g = Vector2(off.dot(b._up.cross(b._away)), off.dot(b._up)).normalized() if off.length() > 0.1 else Vector2(1, 0)
+			if b._swat > 1.2 and h.position.distance_to(q) < 1.6: # too late to get away: hold on and bear it
+				hold = true
 		_key("s_interact", hold)
 		_key("s_attack", near and not hold and b._swat < 0.0 and b._charge < SliceGiant.DRAWN + 0.05 and b._stab < 0.0)
 		_key("s_up", g.y > 0.35)

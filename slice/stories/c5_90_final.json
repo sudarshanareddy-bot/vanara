@@ -46,11 +46,7 @@
 				[
 					"?",
 					[
-						[
-							"My father gave me into your care, my lord. Today you are in mine. Go. End this.",
-							"rama",
-							"(Rama bows his head to him, and strings his bow.)"
-						],
+						["My father gave me into your care. Today you are in mine. Go.", "rama", "(Rama bows his head to him, and strings his bow.)"],
 						["I think that he would have loved you, my lord, had he lived.", "rama", "I hope that one day I shall be worthy of that."]
 					]
 				]

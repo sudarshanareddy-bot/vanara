@@ -156,6 +156,14 @@ func _on_emerge(dt: float, to: Vector3, _dist: float) -> void:
 
 
 # ------------------------------------------------------------------ step: up in smoke, and behind him
+## Whoever beats on smoke for long finds nothing there: he does not shove, he is gone.
+func _throw_off() -> void:
+	if (plan.get("smoky", false) or plan.get("script", "") == "vikata") and plan.moves.has("step"):
+		_nerve = 0.0
+		return begin("step")
+	super()
+
+
 func _go_step() -> void:
 	steps = move.times
 	_vanish()

@@ -413,7 +413,7 @@ def final():
         ("rama", "I took your father from you. I have never asked you to forgive me."),
         ("angada", "No, my lord."),
         ("rama", "I do not ask it now. But I would have you know that I have never forgotten it. Today I put my life into the hands of Vali's son, and I am not afraid."),
-        ("?", [["My father gave me into your care, my lord. Today you are in mine. Go. End this.", "rama", "(Rama bows his head to him, and strings his bow.)"], ["I think that he would have loved you, my lord, had he lived.", "rama", "I hope that one day I shall be worthy of that."]]),
+        ("?", [["My father gave me into your care. Today you are in mine. Go.", "rama", "(Rama bows his head to him, and strings his bow.)"], ["I think that he would have loved you, my lord, had he lived.", "rama", "I hope that one day I shall be worthy of that."]]),
     ], calls="Angada, son of Vali. Come here to me, before it begins.")
     L.leave("rama")
     L.card("hymn", "The Heart of the Sun", "Valmiki", "Yuddha Kanda 105", "Before the last fight Rama is tired. The sage Agastya comes to him and teaches him the Aditya Hridayam, the hymn to the sun. Rama says it three times, looking at the sun, and his weariness leaves him.\n\nThousands of people still recite it every morning.", "council", [0.5, 0.3, 0.6])

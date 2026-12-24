@@ -311,3 +311,13 @@ Checks for one level: `-- --slice-tests part=plan level=<id>` (can everything be
 `part=walk level=<id>` (a robot plays it), `part=journey from=<id>` (from there to the end).
 Is a boss fair: `-- --slice-boss level=<id> scene=fair skill=novice|usual|sharp seeds=1-3
 every=9999 quick`; the last line says how it went.
+
+## Great moments played by the people themselves
+
+`"epilogue": {...}` closes a level after its boss or last step; a step of type
+`scene` does the same in the middle. Both hold `at`, `turn`, a `cast` and a list
+of `shots` (camera, who does what, words, sound, sky). Every key is explained at
+the top of `slice/theatre/scene.gd`; `final()` in `tools/levels/ch5.py` is a full
+example. `"duel": [x, z]` lets Rama and Ravana fight in chariots above that place.
+To see one at once: `-- --slice-tests part=scene level=<id> [take=<step>]`; with a
+screen it leaves pictures in `shots/scene`.

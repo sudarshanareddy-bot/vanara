@@ -55,7 +55,7 @@ def message():
     L.talk("night", "shuka", 3, [
         ("shuka", "You could have stepped aside today, and let them kill me."),
         ("angada", "I could have."),
-        ("shuka", "I was a man of prayer. I had a house in the forest, and a wife who sang. The sage Agastya came to eat with us. A rakshasa put on my wife's face, and set forbidden meat before him. He cursed me to be what you see."),
+        ("shuka", "I was a man of prayer. The sage Agastya came to eat in my house. A rakshasa put on my wife's face, and set forbidden meat before him. For that he cursed me to be what you see."),
         ("angada", "Who was the rakshasa?"),
         ("shuka", "Vajradamshtra. He has teeth like diamonds. He laughed. My wife died that winter, alone. I have never spoken of it to anyone."),
         ("shuka", "The sage took pity on me. When you have seen Rama, he said, the curse will end. Today I saw Rama. And look at me."),
@@ -145,7 +145,7 @@ def quarry():
         ("nala", "It is good stone, my prince, and already cut. It would save us half a day. And each day counts for her."),
         ("angada", "It is a shrine, Nala."),
         ("nala", "A shrine without a name. No one has prayed here for a hundred years."),
-        ("?", [["We are building a road for Rama. We will not build it from the house of a god.", "nala", "I hoped that you would say so. I was ashamed to have thought of it."], ["Do you know whose hands made it?", "nala", "My father's. I knew his work as soon as I touched it. I said nothing, because I wished to know what you would choose."]]),
+        ("?", [["We build a road for Rama. Not from the house of a god.", "nala", "I hoped that you would say so. I was ashamed to have thought of it."], ["Do you know whose hands made it?", "nala", "My father's. I knew his work as soon as I touched it. I said nothing, because I wished to know what you would choose."]]),
     ], place=False, title="The House of a God")
     L.step("carry", "mend", "Stone on Stone", 4, "Put the shrine back together", items=[L.at(3, -3, 3), L.at(4, -5, -2), L.at(5, -3, -2), L.at(5, 3, 0)], to=[L.at(4, -1.4, 3.4) + [0.6], L.at(4, 1.4, 3.4) + [0.6], L.at(4, -1.4, 5.8) + [0.6], L.at(4, 1.4, 5.8) + [0.6]], what="block", name="Shrine stone", makes="steps", pace=0.6,
            each=[["nala", "Here, my prince. My father turned the grain towards the east."], ["nala", "This one lies beneath. It carries all the others, and no one ever sees it."]], done=("The shrine stands", "There is a lamp in it again, for the first time in a hundred years."))
