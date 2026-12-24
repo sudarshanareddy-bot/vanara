@@ -1,1156 +1,1118 @@
 {
-	"about": "The one level of Vanara Blocky Test: The Four Directions (c1_16) in the polygon look, with a raid of rakshasas and a lotus pond added. Not part of the journey (no number).",
-	"format": 1,
-	"id": "blocky_kishkindha",
-	"name": "The Four Directions",
-	"kicker": "VANARA BLOCKY TEST",
-	"intro": "Four armies, and four roads. One month to find Sita.",
-	"chapter": 1,
-	"source": "Valmiki, Kishkindha Kanda 40 to 44",
-	"goal": "Choose those who will follow you",
-	"seed": 116,
-	"realm": "garden",
-	"start": [
-		0,
-		0
-	],
-	"trail": [
-		[
-			0,
-			0,
-			0,
-			0,
-			2.7
-		],
-		[
-			1.2,
-			3.0,
-			2.7,
-			1.6,
-			2.1
-		],
-		[
-			0.7,
-			-4.7,
-			-0.3,
-			-6.0,
-			1.6
-		],
-		[
-			-5.6,
-			-1.6,
-			-5.9,
-			0.7,
-			2.3
-		],
-		[
-			0,
-			0,
-			14,
-			16,
-			3.2
-		],
-		[
-			14,
-			16,
-			14,
-			16,
-			3.1
-		],
-		[
-			15.1,
-			18.5,
-			16.5,
-			19.0,
-			1.5
-		],
-		[
-			15.7,
-			13.3,
-			15.0,
-			11.7,
-			1.7
-		],
-		[
-			11.0,
-			16.6,
-			11.1,
-			18.2,
-			1.7
-		],
-		[
-			14,
-			16,
-			0,
-			32,
-			3.2
-		],
-		[
-			0,
-			32,
-			0,
-			32,
-			3.1
-		],
-		[
-			3.4,
-			35.6,
-			5.2,
-			35.3,
-			1.8
-		],
-		[
-			2.9,
-			28.2,
-			2.6,
-			26.1,
-			2.1
-		],
-		[
-			-3.4,
-			33.2,
-			-2.6,
-			34.9,
-			1.9
-		],
-		[
-			0,
-			32,
-			-18,
-			44,
-			3.2
-		],
-		[
-			-18,
-			44,
-			-18,
-			44,
-			2.7
-		],
-		[
-			-15.5,
-			41.9,
-			-16.6,
-			40.8,
-			1.6
-		],
-		[
-			-20.3,
-			43.3,
-			-20.7,
-			44.9,
-			1.6
-		],
-		[
-			-18.6,
-			47.1,
-			-16.3,
-			46.7,
-			2.3
-		],
-		[
-			-18,
-			44,
-			-4,
-			62,
-			3.2
-		],
-		[
-			-4,
-			62,
-			-4,
-			62,
-			3.1
-		],
-		[
-			-5.0,
-			64.2,
-			-3.9,
-			65.6,
-			1.7
-		],
-		[
-			-1.0,
-			62.6,
-			-0.0,
-			60.6,
-			2.2
-		],
-		[
-			-4.5,
-			59.2,
-			-6.2,
-			59.0,
-			1.7
-		],
-		[
-			-4,
-			62,
-			14,
-			74,
-			3.2
-		],
-		[
-			14,
-			74,
-			14,
-			74,
-			3.0
-		],
-		[
-			17.7,
-			71.1,
-			17.5,
-			69.8,
-			1.4
-		],
-		[
-			11.4,
-			70.9,
-			9.5,
-			71.3,
-			2.0
-		],
-		[
-			13.7,
-			78.4,
-			14.6,
-			79.4,
-			1.3
-		],
-		[
-			14,
-			74,
-			2,
-			94,
-			3.2
-		],
-		[
-			2,
-			94,
-			2,
-			94,
-			2.5
-		],
-		[
-			-1.0,
-			95.3,
-			-0.8,
-			96.9,
-			1.6
-		],
-		[
-			5.6,
-			95.9,
-			7.1,
-			94.4,
-			2.2
-		],
-		[
-			1.9,
-			88.8,
-			0.2,
-			88.7,
-			1.7
-		]
-	],
-	"sky": {
-		"time": "morning",
-		"weather": "clear",
-		"changes": []
-	},
-	"tasks": [
-		{
-			"type": "talk",
-			"id": "t_ring",
-			"title": "Sugriva",
-			"kicker": "VANARA BLOCKY TEST",
-			"goal": "Speak with Sugriva",
-			"area": [
-				0,
-				0,
-				10
-			],
-			"entry": [
-				0,
-				0
-			],
-			"main": true,
-			"say": "ring",
-			"clear": [
-				[
-					0,
-					0,
-					10
-				]
-			]
-		},
-		{
-			"type": "marks",
-			"id": "race",
-			"title": "A Race with Nila",
-			"kicker": "VANARA BLOCKY TEST",
-			"goal": "Beat Nila round the camp",
-			"area": [
-				14,
-				16,
-				7
-			],
-			"entry": [
-				14,
-				16
-			],
-			"after": "t_ring",
-			"main": true,
-			"done": {
-				"title": "Nila joins you",
-				"lore": "\"Son of Vali, you run like the wind. The commander of the vanguard will follow you.\""
-			},
-			"what": "garland",
-			"secs": 34,
-			"rival": {
-				"name": "Nila",
-				"look": "chapala",
-				"tint": "e8703c"
-			},
-			"begin": "Race Nila",
-			"marks": [
-				[
-					6,
-					27
-				],
-				[
-					0,
-					35
-				],
-				[
-					-12,
-					44
-				],
-				[
-					-18,
-					49
-				],
-				[
-					-8,
-					62
-				],
-				[
-					0,
-					66
-				],
-				[
-					10,
-					71
-				],
-				[
-					8,
-					34
-				]
-			],
-			"intro": "Nila, son of the god of fire, follows no one who cannot outrun him.",
-			"clear": [
-				[
-					14,
-					16,
-					7
-				]
-			]
-		},
-		{
-			"type": "talk",
-			"id": "t_jam",
-			"title": "The Old Bear's Question",
-			"kicker": "VANARA BLOCKY TEST",
-			"goal": "Speak with Jambavan",
-			"area": [
-				-18,
-				44,
-				7
-			],
-			"entry": [
-				-18,
-				44
-			],
-			"after": "race",
-			"main": true,
-			"say": "jam",
-			"clear": [
-				[
-					-18,
-					44,
-					7
-				]
-			]
-		},
-		{
-			"type": "fight",
-			"id": "raid",
-			"title": "Raiders in the Gardens",
-			"kicker": "VANARA BLOCKY TEST",
-			"goal": "Drive the rakshasas out of the gardens",
-			"area": [
-				0,
-				32,
-				9
-			],
-			"entry": [
-				0,
-				32
-			],
-			"after": "t_jam",
-			"main": true,
-			"done": {
-				"title": "The gardens are free",
-				"lore": "Ravana's spies came to count the armies of Sugriva. They have been counted instead."
-			},
-			"guards": [
-				{
-					"kind": "scout",
-					"at": [
-						3,
-						35
-					]
-				},
-				{
-					"kind": "warrior",
-					"at": [
-						-4,
-						34
-					]
-				},
-				{
-					"kind": "archer",
-					"at": [
-						0,
-						40
-					]
-				},
-				{
-					"kind": "scout",
-					"at": [
-						-5,
-						28
-					]
-				},
-				{
-					"kind": "warrior",
-					"at": [
-						5,
-						30
-					]
-				}
-			],
-			"intro": "Rakshasas have slipped into the gardens to count the armies. Hanuman and Jambavan run at your side.",
-			"clear": [
-				[
-					0,
-					32,
-					9
-				]
-			]
-		},
-		{
-			"type": "fight",
-			"id": "bout",
-			"title": "A Friendly Bout",
-			"kicker": "VANARA BLOCKY TEST",
-			"goal": "Win a bout with the twins Mainda and Dvivida",
-			"area": [
-				14,
-				74,
-				8
-			],
-			"entry": [
-				14,
-				74
-			],
-			"after": "raid",
-			"main": true,
-			"done": {
-				"title": "Mainda and Dvivida join you",
-				"lore": "\"We bow to no one but heaven,\" they say. \"But we will follow you.\""
-			},
-			"guards": [
-				{
-					"kind": "sparrer",
-					"at": [
-						11,
-						77
-					]
-				},
-				{
-					"kind": "sparrer",
-					"at": [
-						17,
-						77
-					]
-				}
-			],
-			"clear": [
-				[
-					14.0,
-					74.0,
-					9
-				]
-			],
-			"intro": "Sons of the Ashvins, the divine physicians. They have never been defeated while they stood together."
-		},
-		{
-			"type": "marks",
-			"id": "packs",
-			"title": "Packs for the Road",
-			"kicker": "VANARA BLOCKY TEST",
-			"goal": "Gather the packs",
-			"area": [
-				-4,
-				62,
-				8
-			],
-			"entry": [
-				-4,
-				62
-			],
-			"after": "bout",
-			"main": true,
-			"done": {
-				"title": "Everything is ready",
-				"lore": "Rope, food for a month, and a drum for the day of victory."
-			},
-			"what": "sack",
-			"hold": 0.5,
-			"verb": "Shoulder it",
-			"marks": [
-				[
-					-8,
-					65
-				],
-				[
-					0,
-					66
-				],
-				[
-					-4,
-					57
-				],
-				[
-					19,
-					69
-				]
-			],
-			"clear": [
-				[
-					-4,
-					62,
-					8
-				]
-			]
-		},
-		{
-			"type": "talk",
-			"id": "t_go",
-			"title": "The South Road",
-			"kicker": "VANARA BLOCKY TEST",
-			"goal": "Speak with Chapala",
-			"area": [
-				2,
-				94,
-				10
-			],
-			"entry": [
-				2,
-				94
-			],
-			"after": "packs",
-			"main": true,
-			"say": "go",
-			"clear": [
-				[
-					2,
-					94,
-					10
-				]
-			]
-		}
-	],
-	"lamps": [
-		{
-			"id": "court",
-			"name": "The King's Court",
-			"at": [
-				8,
-				3
-			],
-			"wake": [
-				6.0,
-				3.2
-			]
-		},
-		{
-			"id": "camp",
-			"name": "The Camp of the Four Armies",
-			"at": [
-				2,
-				58
-			],
-			"wake": [
-				0.0,
-				58.2
-			]
-		}
-	],
-	"buildings": [
-		[
-			"hall",
-			0,
-			-16,
-			0.0,
-			0.9
-		],
-		[
-			"gopuram",
-			2,
-			109,
-			3.14,
-			0.85
-		],
-		[
-			"hut",
-			24,
-			16,
-			-1.4,
-			0.95
-		],
-		[
-			"hut",
-			-28,
-			46,
-			1.5,
-			0.95
-		],
-		[
-			"hut",
-			25,
-			78,
-			-1.6,
-			0.95
-		],
-		[
-			"nandi",
-			-8,
-			38,
-			0.8,
-			0.9
-		],
-		[
-			"lion_seated",
-			0.0,
-			14.0,
-			3.14,
-			1.2
-		],
-		[
-			"tower_a",
-			16.4,
-			29.8,
-			-2.97,
-			1.0
-		],
-		[
-			"mandapa",
-			12.9,
-			47.3,
-			-2.44,
-			1.0
-		],
-		[
-			"tower_b",
-			-22.8,
-			57.2,
-			2.79,
-			1.0
-		],
-		[
-			"tank",
-			-18.6,
-			74.2,
-			2.27,
-			1.0
-		],
-		[
-			"lamp_tower",
-			16.3,
-			86.8,
-			-2.97,
-			1.0
-		]
-	],
-	"hills": [
-		[
-			20.4,
-			-1.1,
-			8.0,
-			4.8
-		],
-		[
-			-21.6,
-			20.2,
-			7.9,
-			5.9
-		],
-		[
-			27.9,
-			57.3,
-			7.9,
-			6.2
-		],
-		[
-			27.1,
-			56.8,
-			4.1,
-			4.7
-		],
-		[
-			22.6,
-			104.2,
-			7.7,
-			5.5
-		],
-		[
-			23.0,
-			103.7,
-			4.0,
-			4.1
-		],
-		[
-			-20.0,
-			108.2,
-			7.7,
-			5.3
-		],
-		[
-			-19.9,
-			-9.6,
-			8.1,
-			6.0
-		]
-	],
-	"palms": [
-		[
-			-10.5,
-			-7.4
-		],
-		[
-			7.2,
-			58.3
-		],
-		[
-			0.1,
-			82.2
-		],
-		[
-			-2.3,
-			51.8
-		],
-		[
-			-11.1,
-			83.9
-		],
-		[
-			-5.6,
-			10.0
-		],
-		[
-			-4.8,
-			104.8
-		],
-		[
-			3.6,
-			12.7
-		]
-	],
-	"animals": [
-		{
-			"kind": "peacock",
-			"at": [
-				-8.0,
-				74.3
-			]
-		},
-		{
-			"kind": "peacock",
-			"at": [
-				22.0,
-				28.6
-			]
-		},
-		{
-			"kind": "macaque",
-			"at": [
-				-3.1,
-				21.1
-			]
-		},
-		{
-			"kind": "macaque",
-			"at": [
-				-10.5,
-				47.1
-			]
-		},
-		{
-			"kind": "chital",
-			"at": [
-				-0.0,
-				49.2
-			]
-		},
-		{
-			"kind": "peacock",
-			"at": [
-				-0.8,
-				78.6
-			]
-		},
-		{
-			"kind": "peacock",
-			"at": [
-				19.2,
-				8.1
-			]
-		},
-		{
-			"kind": "macaque",
-			"at": [
-				23.0,
-				46.1
-			]
-		},
-		{
-			"kind": "kite",
-			"at": [
-				14,
-				16
-			],
-			"up": -1
-		},
-		{
-			"kind": "myna",
-			"at": [
-				-18,
-				44
-			],
-			"up": -1
-		},
-		{
-			"kind": "kite",
-			"at": [
-				14,
-				74
-			],
-			"up": -1
-		}
-	],
-	"camps": [],
-	"folk": [
-		{
-			"at": [
-				14.0,
-				22.0
-			],
-			"yaw": 180,
-			"look": "runner",
-			"tint": "c0a070",
-			"clip": "Idle",
-			"when": []
-		},
-		{
-			"at": [
-				20.0,
-				16.0
-			],
-			"yaw": 270,
-			"look": "runner",
-			"tint": "a88060",
-			"clip": "Idle",
-			"when": []
-		},
-		{
-			"at": [
-				14.0,
-				10.0
-			],
-			"yaw": 0,
-			"look": "runner",
-			"tint": "d8b080",
-			"clip": "Idle",
-			"when": []
-		},
-		{
-			"at": [
-				8.0,
-				16.0
-			],
-			"yaw": 90,
-			"look": "chapala",
-			"tint": "c09868",
-			"clip": "Idle",
-			"when": []
-		},
-		{
-			"at": [
-				-18.0,
-				50.0
-			],
-			"yaw": 180,
-			"look": "runner",
-			"tint": "b07850",
-			"clip": "Idle",
-			"when": []
-		},
-		{
-			"at": [
-				-12.8,
-				41.0
-			],
-			"yaw": 300,
-			"look": "runner",
-			"tint": "d8c8a0",
-			"clip": "Idle",
-			"when": []
-		},
-		{
-			"at": [
-				-23.2,
-				41.0
-			],
-			"yaw": 60,
-			"look": "jambavan",
-			"tint": "a08070",
-			"clip": "Idle",
-			"when": []
-		},
-		{
-			"at": [
-				14.0,
-				80.5
-			],
-			"yaw": 180,
-			"look": "runner",
-			"tint": "806050",
-			"clip": "Idle",
-			"when": []
-		},
-		{
-			"at": [
-				20.5,
-				74.0
-			],
-			"yaw": 270,
-			"look": "runner",
-			"tint": "c8a878",
-			"clip": "Idle",
-			"when": []
-		},
-		{
-			"at": [
-				14.0,
-				67.5
-			],
-			"yaw": 0,
-			"look": "chapala",
-			"tint": "e0c090",
-			"clip": "Idle",
-			"when": []
-		},
-		{
-			"at": [
-				7.5,
-				74.0
-			],
-			"yaw": 90,
-			"look": "runner",
-			"tint": "a07048",
-			"clip": "Idle",
-			"when": []
-		}
-	],
-	"places": [
-		{
-			"id": "start",
-			"name": "From the beginning",
-			"what": "Four armies, and four roads. One month to find Sita."
-		}
-	],
-	"ending": {
-		"title": "FOUR ROADS",
-		"text": "Four armies leave Kishkindha by four roads, and the earth trembles beneath them. The one that goes south will not come back within the month.",
-		"page": "Four Roads",
-		"kicker": "End of Chapter One",
-		"says": "Four armies leave Kishkindha by four roads, and the earth trembles beneath them. The one that goes south will not come back within the month."
-	},
-	"meadows": [
-		[
-			0,
-			0,
-			10
-		],
-		[
-			14,
-			16,
-			7
-		],
-		[
-			0,
-			32,
-			9
-		],
-		[
-			-18,
-			44,
-			7
-		],
-		[
-			-4,
-			62,
-			8
-		],
-		[
-			14,
-			74,
-			8
-		],
-		[
-			2,
-			94,
-			10
-		]
-	],
-	"land": {
-		"middle": [
-			-2.0,
-			47.0
-		],
-		"half": [
-			42.0,
-			71.0
-		]
-	},
-	"country": {
-		"hills": 1,
-		"places": [
-			{
-				"name": "Kishkindha",
-				"kind": "city",
-				"at": [
-					250,
-					190
-				],
-				"r": 95,
-				"h": 54,
-				"note": "The cave city of the vanaras",
-				"builds": [
-					[
-						"gopuram",
-						-22,
-						-34,
-						-0.8,
-						2.0
-					],
-					[
-						"tower_b",
-						16,
-						-52,
-						-0.7,
-						2.0
-					],
-					[
-						"tower_a",
-						-50,
-						-10,
-						-0.9,
-						2.2
-					],
-					[
-						"hall",
-						-40,
-						-40,
-						-0.8,
-						1.7
-					],
-					[
-						"tower_c",
-						2,
-						-22,
-						-0.8,
-						2.0
-					],
-					[
-						"stone_temple",
-						34,
-						-30,
-						-0.8,
-						1.9
-					]
-				],
-				"map": [
-					-0.52,
-					-0.44
-				]
-			},
-			{
-				"name": "Rishyamukha",
-				"kind": "hill",
-				"at": [
-					112,
-					372
-				],
-				"r": 125,
-				"h": 92,
-				"note": "The one hill Vali could never enter",
-				"map": [
-					0.62,
-					-0.56
-				]
-			},
-			{
-				"name": "Prasravana",
-				"kind": "hill",
-				"at": [
-					330,
-					340
-				],
-				"r": 170,
-				"h": 120,
-				"note": "The rain hill. Its caves are dry in the monsoon",
-				"map": [
-					0.05,
-					-0.6
-				]
-			}
-		]
-	},
-	"story": "blocky_kishkindha",
-	"ponds": [
-		[
-			-13,
-			14,
-			6.5,
-			0.62
-		]
-	],
-	"allies": [
-		{
-			"who": "hanuman",
-			"when": [
-				"said:ring"
-			]
-		},
-		{
-			"who": "jambavan",
-			"when": [
-				"said:jam"
-			]
-		}
-	]
+ "about": "The one level of Vanara Blocky Test: The Four Directions (c1_16) in the polygon look, with a raid of rakshasas and a lotus pond added. Not part of the journey (no number).",
+ "format": 1,
+ "id": "blocky_kishkindha",
+ "name": "The Four Directions",
+ "kicker": "VANARA BLOCKY TEST",
+ "intro": "Four armies, and four roads. One month to find Sita.",
+ "chapter": 1,
+ "source": "Valmiki, Kishkindha Kanda 40 to 44",
+ "goal": "Choose those who will follow you",
+ "seed": 116,
+ "realm": "garden",
+ "start": [
+  0,
+  0
+ ],
+ "trail": [
+  [
+   0,
+   0,
+   0,
+   0,
+   2.7
+  ],
+  [
+   1.2,
+   3.0,
+   2.7,
+   1.6,
+   2.1
+  ],
+  [
+   0.7,
+   -4.7,
+   -0.3,
+   -6.0,
+   1.6
+  ],
+  [
+   -5.6,
+   -1.6,
+   -5.9,
+   0.7,
+   2.3
+  ],
+  [
+   0,
+   0,
+   14,
+   16,
+   3.2
+  ],
+  [
+   14,
+   16,
+   14,
+   16,
+   3.1
+  ],
+  [
+   15.1,
+   18.5,
+   16.5,
+   19.0,
+   1.5
+  ],
+  [
+   15.7,
+   13.3,
+   15.0,
+   11.7,
+   1.7
+  ],
+  [
+   11.0,
+   16.6,
+   11.1,
+   18.2,
+   1.7
+  ],
+  [
+   14,
+   16,
+   0,
+   32,
+   3.2
+  ],
+  [
+   0,
+   32,
+   0,
+   32,
+   3.1
+  ],
+  [
+   3.4,
+   35.6,
+   5.2,
+   35.3,
+   1.8
+  ],
+  [
+   2.9,
+   28.2,
+   2.6,
+   26.1,
+   2.1
+  ],
+  [
+   -3.4,
+   33.2,
+   -2.6,
+   34.9,
+   1.9
+  ],
+  [
+   0,
+   32,
+   -18,
+   44,
+   3.2
+  ],
+  [
+   -18,
+   44,
+   -18,
+   44,
+   2.7
+  ],
+  [
+   -15.5,
+   41.9,
+   -16.6,
+   40.8,
+   1.6
+  ],
+  [
+   -20.3,
+   43.3,
+   -20.7,
+   44.9,
+   1.6
+  ],
+  [
+   -18.6,
+   47.1,
+   -16.3,
+   46.7,
+   2.3
+  ],
+  [
+   -18,
+   44,
+   -4,
+   62,
+   3.2
+  ],
+  [
+   -4,
+   62,
+   -4,
+   62,
+   3.1
+  ],
+  [
+   -5.0,
+   64.2,
+   -3.9,
+   65.6,
+   1.7
+  ],
+  [
+   -1.0,
+   62.6,
+   -0.0,
+   60.6,
+   2.2
+  ],
+  [
+   -4.5,
+   59.2,
+   -6.2,
+   59.0,
+   1.7
+  ],
+  [
+   -4,
+   62,
+   14,
+   74,
+   3.2
+  ],
+  [
+   14,
+   74,
+   14,
+   74,
+   3.0
+  ],
+  [
+   17.7,
+   71.1,
+   17.5,
+   69.8,
+   1.4
+  ],
+  [
+   11.4,
+   70.9,
+   9.5,
+   71.3,
+   2.0
+  ],
+  [
+   13.7,
+   78.4,
+   14.6,
+   79.4,
+   1.3
+  ],
+  [
+   14,
+   74,
+   2,
+   94,
+   3.2
+  ],
+  [
+   2,
+   94,
+   2,
+   94,
+   2.5
+  ],
+  [
+   -1.0,
+   95.3,
+   -0.8,
+   96.9,
+   1.6
+  ],
+  [
+   5.6,
+   95.9,
+   7.1,
+   94.4,
+   2.2
+  ],
+  [
+   1.9,
+   88.8,
+   0.2,
+   88.7,
+   1.7
+  ]
+ ],
+ "sky": {
+  "time": "morning",
+  "weather": "clear",
+  "changes": []
+ },
+ "tasks": [
+  {
+   "type": "talk",
+   "id": "t_ring",
+   "title": "Sugriva",
+   "kicker": "VANARA BLOCKY TEST",
+   "goal": "Speak with Sugriva",
+   "area": [
+    0,
+    0,
+    10
+   ],
+   "entry": [
+    0,
+    0
+   ],
+   "main": true,
+   "say": "ring",
+   "clear": [
+    [
+     0,
+     0,
+     10
+    ]
+   ]
+  },
+  {
+   "type": "marks",
+   "id": "race",
+   "title": "A Race with Nila",
+   "kicker": "VANARA BLOCKY TEST",
+   "goal": "Beat Nila round the camp",
+   "area": [
+    14,
+    16,
+    7
+   ],
+   "entry": [
+    14,
+    16
+   ],
+   "after": "t_ring",
+   "main": true,
+   "done": {
+    "title": "Nila joins you",
+    "lore": "\"Son of Vali, you run like the wind. The commander of the vanguard will follow you.\""
+   },
+   "what": "garland",
+   "secs": 34,
+   "rival": {
+    "name": "Nila",
+    "look": "chapala",
+    "tint": "e8703c"
+   },
+   "begin": "Race Nila",
+   "marks": [
+    [
+     6,
+     27
+    ],
+    [
+     0,
+     35
+    ],
+    [
+     -12,
+     44
+    ],
+    [
+     -18,
+     49
+    ],
+    [
+     -8,
+     62
+    ],
+    [
+     0,
+     66
+    ],
+    [
+     10,
+     71
+    ],
+    [
+     8,
+     34
+    ]
+   ],
+   "intro": "Nila, son of the god of fire, follows no one who cannot outrun him.",
+   "clear": [
+    [
+     14,
+     16,
+     7
+    ]
+   ]
+  },
+  {
+   "type": "talk",
+   "id": "t_jam",
+   "title": "The Old Bear's Question",
+   "kicker": "VANARA BLOCKY TEST",
+   "goal": "Speak with Jambavan",
+   "area": [
+    -18,
+    44,
+    7
+   ],
+   "entry": [
+    -18,
+    44
+   ],
+   "after": "race",
+   "main": true,
+   "say": "jam",
+   "clear": [
+    [
+     -18,
+     44,
+     7
+    ]
+   ]
+  },
+  {
+   "type": "fight",
+   "id": "raid",
+   "title": "Raiders in the Camp",
+   "kicker": "VANARA BLOCKY TEST",
+   "goal": "Drive the rakshasas out of the camp",
+   "area": [
+    -4,
+    62,
+    8
+   ],
+   "entry": [
+    -4,
+    62
+   ],
+   "after": "t_jam",
+   "main": true,
+   "done": {
+    "title": "The camp is free",
+    "lore": "Ravana's spies came to count the armies of Sugriva. They have been counted instead."
+   },
+   "guards": [
+    {
+     "kind": "scout",
+     "at": [
+      -1,
+      65
+     ]
+    },
+    {
+     "kind": "warrior",
+     "at": [
+      -8,
+      64
+     ]
+    },
+    {
+     "kind": "archer",
+     "at": [
+      -4,
+      70
+     ]
+    },
+    {
+     "kind": "warrior",
+     "at": [
+      1,
+      60
+     ]
+    },
+    {
+     "kind": "brute",
+     "at": [
+      -3,
+      67
+     ]
+    }
+   ],
+   "intro": "Rakshasas have crept into the camp to count the armies, and a giant walks with them. Hanuman and Jambavan run at your side.",
+   "clear": [
+    [
+     -4,
+     62,
+     8
+    ]
+   ],
+   "late": true
+  },
+  {
+   "type": "fight",
+   "id": "bout",
+   "title": "A Friendly Bout",
+   "kicker": "VANARA BLOCKY TEST",
+   "goal": "Win a bout with the twins Mainda and Dvivida",
+   "area": [
+    14,
+    74,
+    8
+   ],
+   "entry": [
+    14,
+    74
+   ],
+   "after": "raid",
+   "main": true,
+   "done": {
+    "title": "Mainda and Dvivida join you",
+    "lore": "\"We bow to no one but heaven,\" they say. \"But we will follow you.\""
+   },
+   "guards": [
+    {
+     "kind": "sparrer",
+     "at": [
+      11,
+      77
+     ]
+    },
+    {
+     "kind": "sparrer",
+     "at": [
+      17,
+      77
+     ]
+    }
+   ],
+   "clear": [
+    [
+     14.0,
+     74.0,
+     9
+    ]
+   ],
+   "intro": "Sons of the Ashvins, the divine physicians. They have never been defeated while they stood together."
+  },
+  {
+   "type": "talk",
+   "id": "t_go",
+   "title": "The South Road",
+   "kicker": "VANARA BLOCKY TEST",
+   "goal": "Speak with Chapala",
+   "area": [
+    2,
+    94,
+    10
+   ],
+   "entry": [
+    2,
+    94
+   ],
+   "after": "bout",
+   "main": true,
+   "say": "go",
+   "clear": [
+    [
+     2,
+     94,
+     10
+    ]
+   ]
+  }
+ ],
+ "lamps": [
+  {
+   "id": "court",
+   "name": "The King's Court",
+   "at": [
+    8,
+    3
+   ],
+   "wake": [
+    6.0,
+    3.2
+   ]
+  },
+  {
+   "id": "camp",
+   "name": "The Camp of the Four Armies",
+   "at": [
+    2,
+    58
+   ],
+   "wake": [
+    0.0,
+    58.2
+   ]
+  }
+ ],
+ "buildings": [
+  [
+   "hall",
+   0,
+   -16,
+   0.0,
+   0.9
+  ],
+  [
+   "gopuram",
+   2,
+   109,
+   3.14,
+   0.85
+  ],
+  [
+   "hut",
+   24,
+   16,
+   -1.4,
+   0.95
+  ],
+  [
+   "hut",
+   -28,
+   46,
+   1.5,
+   0.95
+  ],
+  [
+   "hut",
+   25,
+   78,
+   -1.6,
+   0.95
+  ],
+  [
+   "nandi",
+   -8,
+   38,
+   0.8,
+   0.9
+  ],
+  [
+   "lion_seated",
+   0.0,
+   14.0,
+   3.14,
+   1.2
+  ],
+  [
+   "tower_a",
+   16.4,
+   29.8,
+   -2.97,
+   1.0
+  ],
+  [
+   "mandapa",
+   12.9,
+   47.3,
+   -2.44,
+   1.0
+  ],
+  [
+   "tower_b",
+   -22.8,
+   57.2,
+   2.79,
+   1.0
+  ],
+  [
+   "tank",
+   -18.6,
+   74.2,
+   2.27,
+   1.0
+  ],
+  [
+   "lamp_tower",
+   21.5,
+   85.0,
+   -2.97,
+   1.0
+  ]
+ ],
+ "hills": [
+  [
+   20.4,
+   -1.1,
+   8.0,
+   4.8
+  ],
+  [
+   -21.6,
+   20.2,
+   7.9,
+   5.9
+  ],
+  [
+   27.9,
+   57.3,
+   7.9,
+   6.2
+  ],
+  [
+   27.1,
+   56.8,
+   4.1,
+   4.7
+  ],
+  [
+   22.6,
+   104.2,
+   7.7,
+   5.5
+  ],
+  [
+   23.0,
+   103.7,
+   4.0,
+   4.1
+  ],
+  [
+   -20.0,
+   108.2,
+   7.7,
+   5.3
+  ],
+  [
+   -19.9,
+   -9.6,
+   8.1,
+   6.0
+  ]
+ ],
+ "palms": [
+  [
+   -10.5,
+   -7.4
+  ],
+  [
+   7.2,
+   58.3
+  ],
+  [
+   0.1,
+   82.2
+  ],
+  [
+   -2.3,
+   51.8
+  ],
+  [
+   -11.1,
+   83.9
+  ],
+  [
+   -5.6,
+   10.0
+  ],
+  [
+   -4.8,
+   104.8
+  ],
+  [
+   3.6,
+   12.7
+  ]
+ ],
+ "animals": [
+  {
+   "kind": "peacock",
+   "at": [
+    -8.0,
+    74.3
+   ]
+  },
+  {
+   "kind": "peacock",
+   "at": [
+    22.0,
+    28.6
+   ]
+  },
+  {
+   "kind": "macaque",
+   "at": [
+    -3.1,
+    21.1
+   ]
+  },
+  {
+   "kind": "macaque",
+   "at": [
+    -10.5,
+    47.1
+   ]
+  },
+  {
+   "kind": "chital",
+   "at": [
+    -0.0,
+    49.2
+   ]
+  },
+  {
+   "kind": "peacock",
+   "at": [
+    -0.8,
+    78.6
+   ]
+  },
+  {
+   "kind": "peacock",
+   "at": [
+    19.2,
+    8.1
+   ]
+  },
+  {
+   "kind": "macaque",
+   "at": [
+    23.0,
+    46.1
+   ]
+  },
+  {
+   "kind": "kite",
+   "at": [
+    14,
+    16
+   ],
+   "up": -1
+  },
+  {
+   "kind": "myna",
+   "at": [
+    -18,
+    44
+   ],
+   "up": -1
+  },
+  {
+   "kind": "kite",
+   "at": [
+    14,
+    74
+   ],
+   "up": -1
+  }
+ ],
+ "camps": [],
+ "folk": [
+  {
+   "at": [
+    14.0,
+    22.0
+   ],
+   "yaw": 180,
+   "look": "runner",
+   "tint": "c0a070",
+   "clip": "Idle",
+   "when": []
+  },
+  {
+   "at": [
+    20.0,
+    16.0
+   ],
+   "yaw": 270,
+   "look": "runner",
+   "tint": "a88060",
+   "clip": "Idle",
+   "when": []
+  },
+  {
+   "at": [
+    14.0,
+    10.0
+   ],
+   "yaw": 0,
+   "look": "runner",
+   "tint": "d8b080",
+   "clip": "Idle",
+   "when": []
+  },
+  {
+   "at": [
+    8.0,
+    16.0
+   ],
+   "yaw": 90,
+   "look": "chapala",
+   "tint": "c09868",
+   "clip": "Idle",
+   "when": []
+  },
+  {
+   "at": [
+    -18.0,
+    50.0
+   ],
+   "yaw": 180,
+   "look": "runner",
+   "tint": "b07850",
+   "clip": "Idle",
+   "when": []
+  },
+  {
+   "at": [
+    -12.8,
+    41.0
+   ],
+   "yaw": 300,
+   "look": "runner",
+   "tint": "d8c8a0",
+   "clip": "Idle",
+   "when": []
+  },
+  {
+   "at": [
+    -23.2,
+    41.0
+   ],
+   "yaw": 60,
+   "look": "jambavan",
+   "tint": "a08070",
+   "clip": "Idle",
+   "when": []
+  },
+  {
+   "at": [
+    14.0,
+    80.5
+   ],
+   "yaw": 180,
+   "look": "runner",
+   "tint": "806050",
+   "clip": "Idle",
+   "when": []
+  },
+  {
+   "at": [
+    20.5,
+    74.0
+   ],
+   "yaw": 270,
+   "look": "runner",
+   "tint": "c8a878",
+   "clip": "Idle",
+   "when": []
+  },
+  {
+   "at": [
+    14.0,
+    67.5
+   ],
+   "yaw": 0,
+   "look": "chapala",
+   "tint": "e0c090",
+   "clip": "Idle",
+   "when": []
+  },
+  {
+   "at": [
+    7.5,
+    74.0
+   ],
+   "yaw": 90,
+   "look": "runner",
+   "tint": "a07048",
+   "clip": "Idle",
+   "when": []
+  }
+ ],
+ "places": [
+  {
+   "id": "start",
+   "name": "From the beginning",
+   "what": "Four armies, and four roads. One month to find Sita."
+  }
+ ],
+ "ending": {
+  "title": "FOUR ROADS",
+  "text": "Four armies leave Kishkindha by four roads, and the earth trembles beneath them. The one that goes south will not come back within the month.",
+  "page": "Four Roads",
+  "kicker": "End of Chapter One",
+  "says": "Four armies leave Kishkindha by four roads, and the earth trembles beneath them. The one that goes south will not come back within the month."
+ },
+ "meadows": [
+  [
+   0,
+   0,
+   10
+  ],
+  [
+   14,
+   16,
+   7
+  ],
+  [
+   0,
+   32,
+   9
+  ],
+  [
+   -18,
+   44,
+   7
+  ],
+  [
+   -4,
+   62,
+   8
+  ],
+  [
+   14,
+   74,
+   8
+  ],
+  [
+   2,
+   94,
+   10
+  ]
+ ],
+ "land": {
+  "middle": [
+   -2.0,
+   47.0
+  ],
+  "half": [
+   42.0,
+   71.0
+  ]
+ },
+ "country": {
+  "hills": 1,
+  "places": [
+   {
+    "name": "Kishkindha",
+    "kind": "city",
+    "at": [
+     250,
+     190
+    ],
+    "r": 95,
+    "h": 54,
+    "note": "The cave city of the vanaras",
+    "builds": [
+     [
+      "gopuram",
+      -22,
+      -34,
+      -0.8,
+      2.0
+     ],
+     [
+      "tower_b",
+      16,
+      -52,
+      -0.7,
+      2.0
+     ],
+     [
+      "tower_a",
+      -50,
+      -10,
+      -0.9,
+      2.2
+     ],
+     [
+      "hall",
+      -40,
+      -40,
+      -0.8,
+      1.7
+     ],
+     [
+      "tower_c",
+      2,
+      -22,
+      -0.8,
+      2.0
+     ],
+     [
+      "stone_temple",
+      34,
+      -30,
+      -0.8,
+      1.9
+     ]
+    ],
+    "map": [
+     -0.52,
+     -0.44
+    ]
+   },
+   {
+    "name": "Rishyamukha",
+    "kind": "hill",
+    "at": [
+     112,
+     372
+    ],
+    "r": 125,
+    "h": 92,
+    "note": "The one hill Vali could never enter",
+    "map": [
+     0.62,
+     -0.56
+    ]
+   },
+   {
+    "name": "Prasravana",
+    "kind": "hill",
+    "at": [
+     330,
+     340
+    ],
+    "r": 170,
+    "h": 120,
+    "note": "The rain hill. Its caves are dry in the monsoon",
+    "map": [
+     0.05,
+     -0.6
+    ]
+   }
+  ]
+ },
+ "story": "blocky_kishkindha",
+ "ponds": [
+  [
+   -13,
+   14,
+   6.5,
+   0.62
+  ]
+ ],
+ "allies": [
+  {
+   "who": "hanuman",
+   "when": [
+    "said:ring"
+   ]
+  },
+  {
+   "who": "jambavan",
+   "when": [
+    "said:jam"
+   ]
+  }
+ ],
+ "boss": {
+  "file": "vikarala",
+  "at": [
+   1,
+   90
+  ],
+  "ring": 14.5,
+  "burnt": 15.0,
+  "lamp": "camp",
+  "goal": "Bring down Vikarala"
+ }
 }

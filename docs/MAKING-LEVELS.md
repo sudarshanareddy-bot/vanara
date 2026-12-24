@@ -224,7 +224,7 @@ bring their own `guards`, `trees`, `rocks`, `hides`, `clear`, `fires`, `stakes`.
 | `type` | He must | Its own keys |
 |---|---|---|
 | `reach` | get there | `up`: metres above the ground |
-| `fight` | drive the guards out | `guards` |
+| `fight` | drive the guards out | `guards`, `late` true: they appear only once the step before is done |
 | `marks` | touch every mark | `marks` `[x,z,height]`, `what` garland or mango, `secs` (0: no hurry) |
 | `chase` | bring the runner down | `kind`, `at`, `path`, `pace`, `blows`, `ambush` `[path point, kind, x,z]`, `says` |
 | `escort` | bring somebody home | `name`, `look`, `at`, `path`, `hp`, `waves` `{at: path point, guards: [[kind,x,z]]}`, `asks`, `thanks` |

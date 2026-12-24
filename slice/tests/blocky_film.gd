@@ -63,7 +63,7 @@ func _ready() -> void:
 		add_child(own)
 		own.make_current()
 	if opt.part == "talk":
-		lv.stand_at(Vector3(-0.2, 0, 1.6))
+		lv.stand_at(Vector3(0.55, 0, 3.0) if "close" in OS.get_cmdline_user_args() else Vector3(-0.2, 0, 1.6))
 	for i in int(float(opt.secs) * 24.0):
 		if own:
 			var on: Node3D = h

@@ -3033,7 +3033,7 @@ func _separate() -> void:
 	for p in story.standing() + events.standing(): # those who stand about keep their place; the others go round them
 		for a: SliceActor in all:
 			var dv: Vector3 = a.position - p.position
-			var near := a.radius + 0.32
+			var near := a.radius + (0.75 if PolyGame.on else 0.32) # broad shoulders and wide skirts
 			if absf(dv.y) > 1.5:
 				continue
 			dv.y = 0.0

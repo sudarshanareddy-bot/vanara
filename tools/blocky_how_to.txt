@@ -1,4 +1,4 @@
-VANARA BLOCKY TEST - one level in the new polygon look
+VANARA BLOCKY TEST - the new polygon characters in the old Kishkindha
 
 This is a try-out beside the real game. Your real game and its saves are not touched.
 
@@ -6,9 +6,10 @@ This is a try-out beside the real game. Your real game and its saves are not tou
 2. Double-click "Vanara Blocky Test.exe" and choose Play.
 
 THE LEVEL: The Four Directions, in the gardens of Kishkindha
-  Sugriva sends four armies to look for Sita. Speak with Sugriva, Rama and Hanuman, race Nila,
-  answer Jambavan, drive the raiding rakshasas out with Hanuman and Jambavan at your side,
-  win a friendly bout, gather the packs and take the south road.
+  Sugriva sends four armies to look for Sita. Speak with Sugriva, race Nila, answer Jambavan,
+  drive the raiders out with Hanuman and Jambavan at your side, win a friendly bout, and speak
+  with Chapala on the south road. Then Vikarala, the Breaker of Gates, bars the way.
+  Vikarala: his hide goes hard as horn. Heavy blows (right mouse button) break it.
 
 BUTTONS
   W A S D move, Space jump, left mouse button strike, E talk or pick up. All others: menu, Moves.

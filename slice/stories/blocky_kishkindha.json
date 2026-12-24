@@ -1,270 +1,269 @@
 {
-	"about": "The Four Directions",
-	"films": {
-		"ending": [
-			{
-				"picture": "council",
-				"from": [
-					0.5,
-					0.55,
-					0.6
-				],
-				"to": [
-					0.5,
-					0.45,
-					0.95
-				],
-				"tag": "Valmiki, Kishkindha Kanda 45 to 47",
-				"says": "East, west and north they searched, mountain by mountain, until the month was gone. Three armies came home, and no one had seen Sita. The fourth did not come home."
-			},
-			{
-				"picture": "hanuman",
-				"from": [
-					0.5,
-					0.5,
-					0.5
-				],
-				"to": [
-					0.5,
-					0.5,
-					0.9
-				],
-				"tag": "Valmiki, Kishkindha Kanda 48",
-				"says": "It had gone south through the Vindhya mountains, and into a forest where nothing lived."
-			}
-		]
-	},
-	"cast": {
-		"sugriva": [
-			{
-				"when": [],
-				"at": [
-					0.6,
-					3.6
-				],
-				"yaw": 189
-			}
-		],
-		"rama": [
-			{
-				"when": [],
-				"at": [
-					-2,
-					3.2
-				],
-				"yaw": 148
-			}
-		],
-		"lakshmana": [
-			{
-				"when": [],
-				"at": [
-					-4,
-					2.6
-				],
-				"yaw": 123
-			}
-		],
-		"hanuman": [
-			{
-				"when": [
-					"!said:ring"
-				],
-				"at": [
-					-4.5,
-					0
-				],
-				"yaw": 90
-			}
-		],
-		"nila": [
-			{
-				"when": [
-					"said:ring",
-					"!done:race"
-				],
-				"at": [
-					16,
-					19
-				],
-				"yaw": 214
-			}
-		],
-		"jambavan": [
-			{
-				"when": [
-					"done:race",
-					"!said:jam"
-				],
-				"at": [
-					-16.4,
-					45.6
-				],
-				"yaw": 225
-			}
-		],
-		"chapala": [
-			{
-				"when": [
-					"done:bout",
-					"!done:packs"
-				],
-				"at": [
-					5,
-					95
-				],
-				"yaw": 252
-			},
-			{
-				"when": [
-					"done:packs"
-				],
-				"at": [
-					5,
-					95
-				],
-				"yaw": 252
-			}
-		],
-		"laghu": [
-			{
-				"when": [
-					"done:bout"
-				],
-				"at": [
-					-1,
-					95
-				],
-				"yaw": 108
-			}
-		]
-	},
-	"talks": [
-		{
-			"id": "ring",
-			"who": "sugriva",
-			"when": [
-				"!said:ring"
-			],
-			"lines": [
-				[
-					"sugriva",
-					"Vinata shall search the east, Sushena the west, and Shatabali the north. The south, where Ravana was seen, I give to Angada."
-				],
-				[
-					"angada",
-					"You give the south to me, my king?"
-				],
-				[
-					"sugriva",
-					"To you, and to the best we have. Search every cave, every river and every peak. You have one month. Whoever returns later returns to his death."
-				],
-				[
-					"rama",
-					"Hanuman, come to me. Take this ring. My name is on it. When Sita sees it, she will know that you come from me, and she will not be afraid."
-				],
-				[
-					"hanuman",
-					"I place it upon my head, my lord."
-				],
-				[
-					"angada",
-					"..."
-				],
-				[
-					"?",
-					[
-						[
-							"Bow, and say nothing.",
-							"rama",
-							"You have a question, Angada. Ask it without fear."
-						],
-						[
-							"My lord, why not the one who leads?",
-							"rama",
-							"You will bring them there, and you will bring them home. It is he who will stand before her. Both are needed. I trust you with all of their lives."
-						]
-					]
-				],
-				[
-					"angada",
-					"I shall search the south to the end of the earth, my lord."
-				]
-			],
-			"calls": "Crown prince, come forward."
-		},
-		{
-			"id": "jam",
-			"who": "jambavan",
-			"when": [
-				"done:race",
-				"!said:jam"
-			],
-			"lines": [
-				[
-					"jambavan",
-					"Sit beside me, child. You are deep in the desert. Your people are dying of thirst, and there is one cup of water. To whom do you give it?"
-				],
-				[
-					"?",
-					[
-						[
-							"To the youngest.",
-							"jambavan",
-							"A kind heart gives that answer. But the scout falls before the next spring, and all of them die, the youngest too."
-						],
-						[
-							"To the scout who can find more.",
-							"jambavan",
-							"A hard answer, and a right one. A leader must sometimes give it. I shall go south with you."
-						],
-						[
-							"To the leader. All depend on him.",
-							"jambavan",
-							"So your father would have answered. A leader drinks last, child. I shall go with you, until you know it."
-						]
-					]
-				],
-				[
-					"jambavan",
-					"One month is too short, and Sugriva knows it. The day will come when you must choose between his command and his purpose. Remember this shade."
-				]
-			],
-			"calls": "Son of Vali. Sit with me in the shade."
-		},
-		{
-			"id": "go",
-			"who": "chapala",
-			"when": [
-				"done:packs",
-				"!said:go"
-			],
-			"lines": [
-				[
-					"chapala",
-					"They are ready, my prince. Nila, the twins, Gandhamadana, Jambavan of the bears, and Hanuman."
-				],
-				[
-					"laghu",
-					"And Laghu, my prince. I saw her carried away. Let me help to find her."
-				],
-				[
-					"chapala",
-					"He has not slept since that day. I could not refuse him."
-				],
-				[
-					"angada",
-					"Then come, all of you. We go south, and we do not come back without Sita."
-				]
-			]
-		}
-	],
-	"earned": [
-		{
-			"card": "ring",
-			"when": [
-				"said:ring"
-			]
-		}
-	]
+ "about": "The Four Directions",
+ "films": {
+  "ending": [
+   {
+    "picture": "council",
+    "from": [
+     0.5,
+     0.55,
+     0.6
+    ],
+    "to": [
+     0.5,
+     0.45,
+     0.95
+    ],
+    "tag": "Valmiki, Kishkindha Kanda 45 to 47",
+    "says": "East, west and north they searched, mountain by mountain, until the month was gone. Three armies came home, and no one had seen Sita. The fourth did not come home."
+   },
+   {
+    "picture": "hanuman",
+    "from": [
+     0.5,
+     0.5,
+     0.5
+    ],
+    "to": [
+     0.5,
+     0.5,
+     0.9
+    ],
+    "tag": "Valmiki, Kishkindha Kanda 48",
+    "says": "It had gone south through the Vindhya mountains, and into a forest where nothing lived."
+   }
+  ]
+ },
+ "cast": {
+  "sugriva": [
+   {
+    "when": [],
+    "at": [
+     0.6,
+     3.6
+    ],
+    "yaw": 189
+   }
+  ],
+  "rama": [
+   {
+    "when": [],
+    "at": [
+     -2,
+     3.2
+    ],
+    "yaw": 148
+   }
+  ],
+  "lakshmana": [
+   {
+    "when": [],
+    "at": [
+     -4,
+     2.6
+    ],
+    "yaw": 123
+   }
+  ],
+  "hanuman": [
+   {
+    "when": [
+     "!said:ring"
+    ],
+    "at": [
+     -4.5,
+     0
+    ],
+    "yaw": 90
+   }
+  ],
+  "nila": [
+   {
+    "when": [
+     "said:ring",
+     "!done:race"
+    ],
+    "at": [
+     16,
+     19
+    ],
+    "yaw": 214
+   }
+  ],
+  "jambavan": [
+   {
+    "when": [
+     "done:race",
+     "!said:jam"
+    ],
+    "at": [
+     -16.4,
+     45.6
+    ],
+    "yaw": 225
+   }
+  ],
+  "chapala": [
+   {
+    "when": [
+     "done:bout",
+     "!said:go"
+    ],
+    "at": [
+     5,
+     95
+    ],
+    "yaw": 252
+   }
+  ],
+  "laghu": [
+   {
+    "when": [
+     "done:bout",
+     "!said:go"
+    ],
+    "at": [
+     -1,
+     95
+    ],
+    "yaw": 108
+   }
+  ]
+ },
+ "talks": [
+  {
+   "id": "ring",
+   "who": "sugriva",
+   "when": [
+    "!said:ring"
+   ],
+   "lines": [
+    [
+     "sugriva",
+     "Vinata shall search the east, Sushena the west, and Shatabali the north. The south, where Ravana was seen, I give to Angada."
+    ],
+    [
+     "angada",
+     "You give the south to me, my king?"
+    ],
+    [
+     "sugriva",
+     "To you, and to the best we have. Search every cave, every river and every peak. You have one month. Whoever returns later returns to his death."
+    ],
+    [
+     "rama",
+     "Hanuman, come to me. Take this ring. My name is on it. When Sita sees it, she will know that you come from me, and she will not be afraid."
+    ],
+    [
+     "hanuman",
+     "I place it upon my head, my lord."
+    ],
+    [
+     "angada",
+     "..."
+    ],
+    [
+     "?",
+     [
+      [
+       "Bow, and say nothing.",
+       "rama",
+       "You have a question, Angada. Ask it without fear."
+      ],
+      [
+       "My lord, why not the one who leads?",
+       "rama",
+       "You will bring them there, and you will bring them home. It is he who will stand before her. Both are needed. I trust you with all of their lives."
+      ]
+     ]
+    ],
+    [
+     "angada",
+     "I shall search the south to the end of the earth, my lord."
+    ]
+   ],
+   "calls": "Crown prince, come forward."
+  },
+  {
+   "id": "jam",
+   "who": "jambavan",
+   "when": [
+    "done:race",
+    "!said:jam"
+   ],
+   "lines": [
+    [
+     "jambavan",
+     "Sit beside me, child. You are deep in the desert. Your people are dying of thirst, and there is one cup of water. To whom do you give it?"
+    ],
+    [
+     "?",
+     [
+      [
+       "To the youngest.",
+       "jambavan",
+       "A kind heart gives that answer. But the scout falls before the next spring, and all of them die, the youngest too."
+      ],
+      [
+       "To the scout who can find more.",
+       "jambavan",
+       "A hard answer, and a right one. A leader must sometimes give it. I shall go south with you."
+      ],
+      [
+       "To the leader. All depend on him.",
+       "jambavan",
+       "So your father would have answered. A leader drinks last, child. I shall go with you, until you know it."
+      ]
+     ]
+    ],
+    [
+     "jambavan",
+     "One month is too short, and Sugriva knows it. The day will come when you must choose between his command and his purpose. Remember this shade."
+    ]
+   ],
+   "calls": "Son of Vali. Sit with me in the shade."
+  },
+  {
+   "id": "go",
+   "who": "chapala",
+   "when": [
+    "done:bout",
+    "!said:go"
+   ],
+   "lines": [
+    [
+     "chapala",
+     "They are ready, my prince. Nila, the twins, Gandhamadana, Jambavan of the bears, and Hanuman."
+    ],
+    [
+     "laghu",
+     "And Laghu, my prince. I saw her carried away. Let me help to find her."
+    ],
+    [
+     "chapala",
+     "He has not slept since that day. I could not refuse him."
+    ],
+    [
+     "angada",
+     "Then come, all of you. We go south, and we do not come back without Sita."
+    ],
+    [
+     "laghu",
+     "My prince. The ground is shaking."
+    ],
+    [
+     "chapala",
+     "The spies did not come alone. Something stands on the south road. I shall take Laghu to the others."
+    ]
+   ]
+  }
+ ],
+ "earned": [
+  {
+   "card": "ring",
+   "when": [
+    "said:ring"
+   ]
+  }
+ ]
 }

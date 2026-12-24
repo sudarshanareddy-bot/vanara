@@ -18,7 +18,8 @@ static var _small := {}
 
 
 ## "full": everything, with round crowns and a soft ground.
-## "mixed": people, animals, movable things, buildings and the far country only.
+## "mixed": people and rakshasas with all they wear and carry; the land, the buildings
+## and the animals stay as they are.
 static var mode := "full"
 const CROWNS := ["k_banyan", "k_banyan_old", "k_peepal", "k_mango", "island_tree", "k_bush", "k_ixora", "shrub_04"] ## leaves grow in round heads
 
@@ -48,12 +49,12 @@ static func dress(root: Node) -> void:
 			dress_one(n)
 
 
-## What the mixed look leaves as it is: ground, plants, water, great rocks.
+## What the mixed look leaves as it is: whatever no person wears or carries.
 static func _nature(n: MeshInstance3D) -> bool:
-	var m := n.get_active_material(0) if n.mesh.get_surface_count() else null
-	if m is ShaderMaterial and m.shader.resource_path.get_file() in ["foliage.gdshader", "granite.gdshader", "grass.gdshader"]:
-		return true
-	return n.get_parent() is SliceLevel and not n.skin or n.get_parent() is SlicePond
+	var up: Node = n.get_parent()
+	while up and not up is SliceActor:
+		up = up.get_parent()
+	return up == null
 
 
 ## Fur is many thin layers of dots: a figure of flat planes has none.

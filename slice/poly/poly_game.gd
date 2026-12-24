@@ -16,16 +16,16 @@ var level: SliceLevel
 var _new: Array[Node] = []
 
 
-## The build in which the old foliage and ground can be chosen (feature "combo").
-static func both() -> bool:
-	return OS.has_feature("combo") or "--combo" in OS.get_cmdline_user_args()
+## The combo: new people in the old land (feature "combo", or -- --blocky old-world).
+static func old_land() -> bool:
+	return OS.has_feature("combo") or "old-world" in OS.get_cmdline_user_args()
 
 
 static func wanted() -> bool:
-	return OS.has_feature("blocky") or "--blocky" in OS.get_cmdline_user_args()
+	return OS.has_feature("blocky") or OS.has_feature("combo") or "--blocky" in OS.get_cmdline_user_args()
 
 
-## `all`: the land too; otherwise only people, animals, movable things and buildings.
+## `all`: the land too; otherwise only people and rakshasas.
 func setup(l: SliceLevel, all := true) -> void:
 	level = l
 	PolySkin.mode = "full" if all else "mixed"

@@ -269,8 +269,6 @@ func title() -> void:
 			items = [["Play", main.begin_from.bind("start", "blocky_kishkindha")]]
 		else:
 			items[1][1] = anew.bind("start", "blocky_kishkindha")
-		if PolyGame.both():
-			items.append(["World: polygons" if main.settings.poly_world else "World: old foliage", main.other_world])
 	_column(items + [
 		["Chapters", journey],
 		["Leaves of lore", leaves.bind(title)],

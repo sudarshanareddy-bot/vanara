@@ -356,9 +356,31 @@ func _start(t: Dictionary) -> void:
 	if t.has("mark"): # the place where he stands for these words
 		_mark = lv.world.collide(_ground(t.mark), 0.5).p
 	else:
-		_mark = Vector3.INF
+		_mark = _apart(fig_of(t.who))
 	_side = _clear_side()
-	_next()
+	if _mark == Vector3.INF or h.position.distance_to(_mark) < 0.25:
+		_next()
+
+
+## Where he stands to speak: an arm's length and a half away, on open ground, with
+## nobody else at his elbow. INF if he stands well already.
+func _apart(f: Node3D) -> Vector3:
+	var h := lv.hero
+	if f == null or _sits(talk.who) or absf(f.position.y - h.position.y) > 1.5:
+		return Vector3.INF
+	var room := 2.0 * maxf(1.0, f.scale.y)
+	var way := (h.position - f.position) * Vector3(1, 0, 1)
+	var others := standing().filter(func(p): return p != f)
+	var well := func(p: Vector3) -> bool: return others.all(func(o): return ((o.position - p) * Vector3(1, 0, 1)).length() > 1.5)
+	if way.length() > room - 0.15 and well.call(h.position):
+		return Vector3.INF
+	var out := atan2(way.x, way.z) if way.length() > 0.15 else f.rotation.y
+	for turn in [0.0, 0.35, -0.35, 0.7, -0.7, 1.05, -1.05, 1.4, -1.4]:
+		var p := f.position + Vector3(sin(out + turn), 0, cos(out + turn)) * maxf(room, minf(way.length(), room + 0.6))
+		p.y = lv.height_at(p.x, p.z)
+		if absf(p.y - f.position.y) < 0.6 and well.call(p) and not lv.world.in_stone(p + Vector3(0, 0.9, 0)) and lv.world.collide(p, 0.45).p.distance_to(p) < 0.2:
+			return p
+	return Vector3.INF
 
 
 ## Those who take up room.
@@ -445,17 +467,32 @@ func _talking(dt: float) -> void:
 		return _stop()
 	_k = move_toward(_k, 1.0, dt * 1.6)
 	_line_t += dt
-	if _mark != Vector3.INF and h.position.distance_to(_mark) > 0.05:
-		h.mover.place(h.position.move_toward(_mark, dt * 3.0))
-		h.position = h.mover.pos
-		h.play_clip("Walk", 0.2)
 	var to := (fig_of(talk.who).position - h.position) * Vector3(1, 0, 1)
+	if _mark != Vector3.INF:
+		var left := (_mark - h.position) * Vector3(1, 0, 1)
+		if left.length() > 0.05 and _line_t < 2.5:
+			h.mover.place(h.position.move_toward(_mark, dt * 1.9))
+			h.position = h.mover.pos
+			h.play_clip("Walk", 0.2, -1.0 if left.dot(to) < 0.0 else 1.0) # a step back is a step back
+		else:
+			_mark = Vector3.INF
+			h.play_clip("Idle", 0.25)
+	for a: SliceActor in lv.allies.bodies(): # his friends leave the two of them room
+		for p: Vector3 in [h.position, fig_of(talk.who).position]:
+			var off := (a.position - p) * Vector3(1, 0, 1)
+			if off.length() < 1.8 and off.length() > 0.01:
+				a.nudge(off.normalized() * minf(dt * 1.6, 1.8 - off.length()))
 	h.turn_towards(to, dt, 7.0)
 	for who in _cast:
 		var f := fig_of(who) as SliceVanara
 		if f and not f.leaping() and not _sits(who):
 			var back: Vector3 = (h.position - f.position) * Vector3(1, 0, 1)
 			f.rotation.y = lerp_angle(f.rotation.y, atan2(back.x, back.z), clampf(dt * 6.0, 0, 1))
+	if at_line < 0: # nobody speaks before both of them stand well
+		_aim()
+		if _mark == Vector3.INF:
+			_next()
+		return
 	if _hero_eyes:
 		var who: String = talk.lines[at_line][0] if _pick < 0 else "angada"
 		var other := fig_of(who if who != "angada" else talk.who)
@@ -569,14 +606,14 @@ func _clear_side() -> float:
 
 
 func _aim() -> void:
-	var who := fig_of(talk.lines[at_line][0])
+	var who := fig_of(talk.lines[maxi(at_line, 0)][0])
 	if who == null: # somebody in the crowd: the one he speaks to is shown
 		who = fig_of(talk.who)
 	var other: Node3D = lv.hero if who != lv.hero else fig_of(talk.who)
 	if who == null or other == null:
 		return
 	var s := _shot(who, other, _side)
-	var line: Array = talk.lines[at_line]
+	var line: Array = talk.lines[maxi(at_line, 0)]
 	if line.size() > 2 and line[2] is String and line[2] == "wide": # the whole hall, from the floor
 		var a := lv.hero.position
 		var to := (fig_of(talk.who).position - a) * Vector3(1, 0, 1)
