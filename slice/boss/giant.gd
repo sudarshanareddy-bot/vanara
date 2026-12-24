@@ -34,7 +34,7 @@ func tall() -> float:
 	return plan.get("tall", 11.0)
 
 
-func _way() -> Array[Vector3]:
+func climb_way() -> Array[Vector3]:
 	var out: Array[Vector3] = []
 	if beast:
 		return beast.way()
@@ -44,7 +44,7 @@ func _way() -> Array[Vector3]:
 
 
 func _hand() -> Vector3:
-	return _way()[0]
+	return climb_way()[0]
 
 
 func _every_frame(dt: float) -> void:
@@ -182,7 +182,7 @@ func _ride(h: SliceHero, dt: float) -> void:
 	if h.dead:
 		_off(false)
 		return
-	var way := _way()
+	var way := climb_way()
 	var top := float(way.size() - 1)
 	var stick := h._stick()
 	var holds := Input.is_action_pressed("s_interact")

@@ -1,0 +1,64 @@
+{
+	"about": "Tara's Grief",
+	"films": {
+		"ending": [
+			{
+				"picture": "kishkindha",
+				"from": [0.4, 0.4, 0.5],
+				"to": [0.5, 0.5, 0.9],
+				"tag": "Valmiki, Kishkindha Kanda 26",
+				"says": "Sugriva was crowned king with water from the rivers and the seas. Rama asked for one thing: that Vali's son be named crown prince. Then the clouds came up from the south, and it began to rain."
+			}
+		]
+	},
+	"cast": {
+		"tara": [
+			{"when": ["!done:wood"], "at": [-1.6, 1.6], "yaw": 135},
+			{"when": ["done:wood", "!done:lamps"], "at": [-10, 95], "yaw": 53},
+			{"when": ["done:lamps"], "at": [-10, 95], "yaw": 53}
+		],
+		"sugriva": [{"when": ["done:hill", "!done:wood"], "at": [-12, 61], "yaw": 214}, {"when": ["done:wood"], "at": [-2, 95], "yaw": 307}]
+	},
+	"talks": [
+		{
+			"id": "mother",
+			"who": "tara",
+			"when": ["!said:mother"],
+			"lines": [
+				["tara", "They have washed him. They have put his arm rings on. He looks as if he were going to say something rude about breakfast."],
+				["angada", "..."],
+				["tara", "It has to be sandalwood, Angada. And flowers from the places he loved. You know where they are. Nobody else does."],
+				[
+					"?",
+					[
+						["I will bring all of it.", "tara", "Do not hurry. Today nothing is late any more."],
+						[
+							"Why do we let Sugriva near him?",
+							"tara",
+							"Because your father asked it. And because Sugriva has not stopped weeping either."
+						]
+					]
+				]
+			],
+			"calls": "Come and sit with me first."
+		},
+		{
+			"id": "after",
+			"who": "tara",
+			"when": ["done:lamps", "!said:after"],
+			"lines": [
+				["tara", "He told you to be true to Sugriva."],
+				[
+					"?",
+					[
+						["I will do it. I do not have to like it.", "tara", "No. Liking comes later, or it does not. Do it anyway."],
+						["I do not know if I can.", "tara", "Nobody knew if you could carry that wood, either."]
+					]
+				],
+				["tara", "Now come home. You have not eaten."]
+			]
+		}
+	],
+	"barks": [{"id": "b0", "when": ["said:mother"], "who": "chapala", "says": "I will not talk, unless you want me to."}],
+	"earned": [{"card": "pyre", "when": ["said:after"]}]
+}

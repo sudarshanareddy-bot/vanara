@@ -141,7 +141,7 @@ func _put(t: Variant, i: int) -> void:
 	t.node.queue_free()
 	_stand(i)
 	placed += 1
-	lv.audio.play("bell", -8.0, 0.9 + placed * 0.06)
+	lv.audio.tone("bell", -8.0, 0.9 + placed * 0.06)
 	SliceFx.burst(lv, _at(d.to[i]) + Vector3(0, 0.6, 0), "gold", Vector3.UP, 0.8)
 	if placed - 1 < d.each.size():
 		lv.hud.say(d.each[placed - 1][0], d.each[placed - 1][1], 5.0)

@@ -176,7 +176,7 @@ func _finish() -> void:
 	lv.checkpoint = lv.world.collide(_at(d.get("ends", d.entry)), 0.5).p
 	lv.scouts_freed = lv.scouts_freed or d.weakens_boss
 	lv.hero.bhakti = minf(lv.hero.max_bhakti, lv.hero.bhakti + 25.0)
-	lv.audio.play("bell", -4.0, 1.1)
+	lv.audio.tone("bell", -4.0, 1.1)
 	if d.gift != "":
 		lv.progress.gift(d.gift)
 	lv.progress.want()

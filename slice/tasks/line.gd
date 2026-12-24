@@ -114,7 +114,7 @@ func tick(dt: float) -> bool:
 		if not is_instance_valid(f) or f.dead:
 			_foes.erase(f)
 			front += 1.0 / float(d.need) * (1.0 - float(d.begin))
-			lv.audio.play("bell", -14.0, 0.8 + front * 0.5)
+			lv.audio.tone("bell", -14.0, 0.8 + front * 0.5)
 	front -= dt * 0.004 * (1.0 + _foes.size() * 0.5) * (2.0 if far > 25.0 else 1.0)
 	_next_t -= dt
 	if _next_t <= 0.0 and _foes.size() < int(d.most) and front < 1.0:

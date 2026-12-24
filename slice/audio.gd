@@ -79,6 +79,17 @@ func play(n: String, db := 0.0, pitch_jitter := 0.08) -> void:
 			return
 
 
+## At just this pitch: for bells that climb a scale.
+func tone(n: String, db: float, pitch: float) -> void:
+	for p in _pool:
+		if not p.playing:
+			p.stream = stream(n)
+			p.volume_db = db
+			p.pitch_scale = pitch
+			p.play()
+			return
+
+
 func play_at(n: String, pos: Vector3, db := 0.0, pitch := 1.0) -> void:
 	for p in _pool3d:
 		if not p.playing:

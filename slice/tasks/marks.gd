@@ -112,7 +112,7 @@ func _touches(i: int, more := 0.0) -> bool:
 func _take(i: int) -> void:
 	got.append(i)
 	SliceFx.burst(lv, _nodes[i].position + Vector3(0, 1.1, 0), "gold", Vector3.UP, 0.7)
-	lv.audio.play("bell", -9.0, 1.0 + got.size() * 0.06)
+	lv.audio.tone("bell", -9.0, 1.0 + got.size() * 0.06)
 	_show()
 	if got.size() - 1 < d.each.size():
 		var l: Array = d.each[got.size() - 1]

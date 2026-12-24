@@ -1,0 +1,28 @@
+{
+	"about": "The Valley Trial",
+	"cast": {"elder": [{"when": [], "at": [1.6, 1.6], "yaw": 225}], "chapala": [{"when": ["!said:elders"], "at": [-2.5, 2], "yaw": 129}]},
+	"talks": [
+		{
+			"id": "elders",
+			"who": "elder",
+			"when": ["!said:elders"],
+			"lines": [
+				["elder", "Vali would have gone down there laughing."],
+				["angada", "I know."],
+				[
+					"elder",
+					"We do not say that you are not brave, prince. We say that you are young, and that he is dead. An army goes south in three days. Who will walk in front?"
+				],
+				[
+					"?",
+					[
+						["I will. Watch me.", "elder", "We will. From here. My knees are bad."],
+						["Ask me when I come back.", "elder", "Hm. That is a better answer than the one I expected."]
+					]
+				]
+			],
+			"calls": "Son of Vali. The elders would speak with you."
+		}
+	],
+	"earned": [{"card": "smokecaptain", "when": ["stage:won"]}]
+}

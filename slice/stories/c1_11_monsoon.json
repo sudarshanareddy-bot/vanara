@@ -1,0 +1,29 @@
+{
+	"about": "Monsoon on Prasravana",
+	"cast": {
+		"sugriva": [{"when": ["!said:orders"], "at": [1.6, 1.6], "yaw": 225}],
+		"rama": [{"when": ["done:supplies"], "at": [16, 108], "yaw": 198}],
+		"lakshmana": [{"when": ["done:supplies"], "at": [19, 108], "yaw": 220}]
+	},
+	"talks": [
+		{
+			"id": "orders",
+			"who": "sugriva",
+			"when": ["!said:orders"],
+			"lines": [
+				["sugriva", "Rice, dried fruit, two blankets. The cave is near the top."],
+				["angada", "You have servants for that."],
+				["sugriva", "Yes. And I am asking my son."],
+				[
+					"?",
+					[
+						["I am not your son.", "sugriva", "No. But I promised him I would say it, so I will go on saying it."],
+						["Then I will go.", "sugriva", "Thank you. The river is rising. Look out for the hill people on your way."]
+					]
+				]
+			],
+			"calls": "Angada. A word, before you are soaked."
+		}
+	],
+	"earned": [{"card": "indravali", "when": ["done:storm"]}, {"card": "rains", "when": ["done:thanks"]}]
+}

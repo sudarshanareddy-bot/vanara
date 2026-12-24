@@ -1,0 +1,37 @@
+{
+	"about": "The Duel",
+	"cast": {"tara": [{"when": ["!said:begs"], "at": [1.6, 1.6], "yaw": 225}], "vali": [{"when": ["!said:begs"], "at": [-2.2, 1.5], "yaw": 124}]},
+	"talks": [
+		{
+			"id": "begs",
+			"who": "tara",
+			"when": ["!said:begs"],
+			"lines": [
+				[
+					"tara",
+					"Do not go, my lord. He ran from you this morning, beaten. Now he is back within the hour, and shouting. Who stands behind him?"
+				],
+				["vali", "Let him bring whoever he likes."],
+				["tara", "Angada saw them. Two brothers, archers. Tell him, Angada."],
+				[
+					"?",
+					[
+						[
+							"Father, one arrow went through seven trees.",
+							"vali",
+							"Then he is a great archer. And a man of dharma, they say. Such a man does not shoot from hiding."
+						],
+						[
+							"Father, please. Listen to her.",
+							"vali",
+							"I have listened to her every day of my life. Today my brother is calling me a coward at my own door."
+						]
+					]
+				],
+				["vali", "I will not kill him. I will break his pride and send him back. Keep the boy here."]
+			],
+			"calls": "Angada, here! He will not hear me. Help me."
+		}
+	],
+	"earned": [{"card": "tarawarns", "when": ["said:begs"]}, {"card": "fourwords", "when": ["done:words"]}, {"card": "ramaanswer", "when": ["done:words"]}]
+}

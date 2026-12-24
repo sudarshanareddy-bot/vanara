@@ -1,0 +1,251 @@
+{
+	"about": "Written by tools/levels (ch1.py). See tools/levels/kit.py before changing it by hand.",
+	"format": 1,
+	"id": "c1_08_duel",
+	"name": "The Duel",
+	"kicker": "CHAPTER ONE",
+	"intro": "A roar at the gates of Kishkindha. The whole city knows the voice.",
+	"number": 8,
+	"chapter": 1,
+	"source": "Valmiki, Kishkindha Kanda 14 to 22",
+	"goal": "Reach your father",
+	"seed": 108,
+	"realm": "garden",
+	"start": [0, 0],
+	"trail": [
+		[0, 0, 0, 0, 9],
+		[0, 0, -7, 21, 3.2],
+		[-7, 21, 2, 40, 3.2],
+		[2, 40, 2, 40, 10],
+		[2, 40, 13, 58, 3.2],
+		[13, 58, 13, 58, 6],
+		[13, 58, 4, 76, 3.2],
+		[4, 76, 4, 76, 8],
+		[4, 76, -9, 92, 3.2],
+		[-9, 92, -6, 112, 3.2],
+		[-6, 112, -6, 112, 13]
+	],
+	"sky": {
+		"time": "evening",
+		"weather": "clouds",
+		"changes": [{"after": "looters", "time": "dusk", "weather": "clouds"}, {"after": "words", "time": "evening", "weather": "clear"}]
+	},
+	"tasks": [
+		{
+			"type": "talk",
+			"id": "t_begs",
+			"title": "Queen Tara",
+			"kicker": "CHAPTER ONE",
+			"goal": "Speak with Queen Tara",
+			"area": [0, 0, 9],
+			"entry": [0, 0],
+			"main": true,
+			"say": "begs"
+		},
+		{
+			"type": "marks",
+			"id": "square",
+			"title": "Boulders over the City",
+			"kicker": "CHAPTER ONE",
+			"goal": "Get the townspeople out of the square",
+			"area": [2, 40, 10],
+			"entry": [2, 40],
+			"after": "t_begs",
+			"main": true,
+			"done": {"title": "The square is empty", "lore": "Behind you a roof falls in. Nobody is under it."},
+			"what": "scared",
+			"hold": 0.5,
+			"verb": "Send them to the cellars",
+			"marks": [[-4, 42], [7, 45], [3, 33], [10, 38], [-1, 48]],
+			"clear": [[2.0, 40.0, 11]],
+			"intro": "Two kings are fighting outside the walls, and the hills are their stones."
+		},
+		{
+			"type": "escort",
+			"id": "grandmother",
+			"title": "The Last House",
+			"kicker": "CHAPTER ONE",
+			"goal": "Bring the mother to the gatehouse",
+			"area": [2, 40, 10],
+			"entry": [2, 40],
+			"after": "square",
+			"main": true,
+			"done": {"title": "She is under the arch", "lore": "Rakshasas, here, today. Someone was waiting for this."},
+			"name": "Vanara mother",
+			"look": "chapala",
+			"tint": "d0a878",
+			"at": [2.0, 40.0],
+			"path": [[7.5, 49.0], [13.0, 58.0], [8.5, 67.0], [4.0, 76.0]],
+			"waves": [{"at": 1, "guards": [["warrior", 14.5, 62.1], ["scout", 11.5, 53.9]]}],
+			"asks": "Prince! My legs are shaking. Take me to the gatehouse, it is stone.",
+			"thanks": "Go on, child. Go to your father.",
+			"danger": "What are they? They are inside the walls!"
+		},
+		{
+			"type": "fight",
+			"id": "looters",
+			"title": "Shuka's Chance",
+			"kicker": "CHAPTER ONE",
+			"goal": "Throw the raiders out of the city",
+			"area": [4, 76, 8],
+			"entry": [4, 76],
+			"after": "grandmother",
+			"main": true,
+			"done": {"title": "The gate is free", "lore": "The roaring has stopped."},
+			"guards": [
+				{"kind": "warrior", "at": [6.4, 80.2]},
+				{"kind": "warrior", "at": [8.2, 73.6]},
+				{"kind": "scout", "at": [1.6, 71.8]},
+				{"kind": "archer", "at": [-0.2, 78.4]}
+			],
+			"intro": "Shuka's raiders came in over the wall while the whole city was looking the other way.",
+			"clear": [[4, 76, 9]]
+		},
+		{
+			"type": "reach",
+			"id": "gate_run",
+			"title": "The Silence",
+			"kicker": "CHAPTER ONE",
+			"goal": "Run to your father",
+			"area": [-6, 103, 6],
+			"entry": [-9, 92],
+			"after": "looters",
+			"main": true,
+			"done": {"title": "An arrow", "lore": "You heard the string. You did not see who held it."}
+		},
+		{
+			"type": "talk",
+			"id": "words",
+			"title": "Vali's Last Words",
+			"kicker": "CHAPTER ONE",
+			"goal": "Stay with your father",
+			"area": [-6.0, 112.0, 8],
+			"entry": [-6, 112],
+			"after": "gate_run",
+			"main": true,
+			"lines": [
+				["vali", "You shot me while I was fighting another. They told me that you were just, Rama.", 6],
+				["rama", "You drove out your brother and took his wife. This land is under my family's law, and I gave him my word.", 6.5],
+				["vali", "Words. And yet I cannot find the hole in them. Forgive my anger. Look after my son."],
+				["rama", "He will be to you, King Sugriva, what he was to Vali."],
+				["vali", "Brother. We could have had the kingdom and each other. It was not written so."],
+				["vali", "Take this garland. Indra gave it to me. Take it while I still live, or its light goes with me."],
+				["vali", "And take my boy. He is your equal in courage. Be his father now."],
+				["vali", "Angada. Come close. Four things, and then I am done."],
+				["vali", "Know the time and the place, and act as they ask."],
+				["vali", "Bear what is sweet and what is bitter with the same heart."],
+				["vali", "Be true to Sugriva. Never stand with his enemies."],
+				["vali", "Do not cling to anyone. Do not scorn anyone. Walk in the middle."],
+				["angada", "Father. I am here. Father?", 4]
+			]
+		}
+	],
+	"lamps": [
+		{"id": "palace", "name": "The Palace Steps", "at": [6, 2], "wake": [4.0, 2.2]},
+		{"id": "well", "name": "The Well Square", "at": [-5, 34], "wake": [-3.0, 34.2]},
+		{"id": "gate", "name": "The Outer Gate", "at": [10, 80], "wake": [8.0, 80.2]}
+	],
+	"buildings": [
+		["hall", 2, -14, 0, 0.9],
+		["hut", -16, 23, 1.4, 0.95],
+		["hut", -12, 43, 1.5, 0.95],
+		["hut", 17, 34, -1.3, 0.9],
+		["gopuram", 28, 62, -0.9, 0.85],
+		["arch", -9, 92, 0.6, 1.2],
+		["pillar", -6, 49, 0.4, 0.9],
+		["pillar", 11, 49, 0.4, 0.9],
+		["pillar", -5, 79, 0.4, 0.9],
+		["pillar", 13, 74, 0.4, 0.9]
+	],
+	"hills": [
+		[28.7, 26.2, 7.5, 6.4],
+		[-24.9, 89.5, 8.7, 5.3],
+		[28.7, 78.0, 7.1, 5.8],
+		[-23.4, 51.2, 7.5, 5.4],
+		[-22.0, 50.8, 3.9, 4.1],
+		[-17.2, -7.1, 7.4, 5.7],
+		[-18.3, -7.8, 3.9, 4.3],
+		[28.3, -8.9, 8.2, 4.8],
+		[16.5, 92.9, 6.1, 6.1],
+		[16.0, 118.9, 8.1, 5.3],
+		[15.0, 118.2, 4.2, 4.0],
+		[-20.0, 70.6, 6.7, 4.8],
+		[25.6, 47.5, 6.1, 4.8],
+		[26.5, 46.3, 3.2, 3.6]
+	],
+	"palms": [[1.0, 15.2], [9.8, 86.5], [4.6, 85.9], [-8.6, 31.2], [19.8, 49.7], [-15.7, 94.1], [7.7, 9.4], [-8.0, 83.2]],
+	"animals": [
+		{"kind": "peacock", "at": [17.4, -8.9]},
+		{"kind": "peacock", "at": [9.3, 105.8]},
+		{"kind": "macaque", "at": [-13.5, 75.4]},
+		{"kind": "macaque", "at": [-9.4, 54.3]},
+		{"kind": "chital", "at": [-22.2, 117.6]},
+		{"kind": "peacock", "at": [-22.4, 28.1]},
+		{"kind": "peacock", "at": [-21.8, 42.6]},
+		{"kind": "macaque", "at": [13.1, 83.7]},
+		{"kind": "kite", "at": [-7, 21], "up": -1},
+		{"kind": "myna", "at": [13, 58], "up": -1},
+		{"kind": "kite", "at": [-9, 92], "up": -1}
+	],
+	"camps": [],
+	"hazards": [
+		{"kind": "rocks", "area": [2.0, 40.0, 16], "every": 1.5, "dmg": 12, "when": ["done:t_begs", "!done:gate_run"]},
+		{"kind": "rocks", "area": [4.0, 76.0, 13], "every": 1.3, "dmg": 14, "when": ["done:t_begs", "!done:gate_run"]}
+	],
+	"folk": [
+		{"at": [-6.0, 113.0], "yaw": 180, "look": "king", "tint": "e8c890", "when": ["done:gate_run"], "lies": true},
+		{"at": [-8.4, 113.4], "yaw": 110, "look": "queen", "when": ["done:gate_run"], "clip": "Fixing_Kneeling"},
+		{"at": [-2.8, 114.6], "yaw": 230, "look": "king", "tint": "d89a58", "when": ["done:gate_run"]},
+		{"at": [-4.8, 118.5], "yaw": 185, "look": "prince", "tint": "7f93a8", "when": ["done:gate_run"]},
+		{"at": [-2.6, 119.4], "yaw": 195, "look": "prince", "when": ["done:gate_run"]},
+		{"at": [-9.4, 118.6], "yaw": 160, "look": "hanuman", "when": ["done:gate_run"]}
+	],
+	"places": [{"id": "start", "name": "From the beginning", "what": "A roar at the gates of Kishkindha. The whole city knows the voice."}],
+	"ending": {
+		"title": "THE KING IS DEAD",
+		"text": "He was still holding your hand.",
+		"page": "The King Is Dead",
+		"kicker": "The Duel",
+		"says": "He was still holding your hand."
+	},
+	"land": {"middle": [2.0, 56.0], "half": [37.0, 80.0]},
+	"country": {
+		"hills": 1,
+		"places": [
+			{
+				"name": "Kishkindha",
+				"kind": "city",
+				"at": [250, 190],
+				"r": 95,
+				"h": 54,
+				"note": "The cave city of the vanaras",
+				"builds": [
+					["gopuram", -22, -34, -0.8, 2.0],
+					["gopuram", 16, -52, -0.7, 1.6],
+					["gopuram_old", -50, -10, -0.9, 1.7],
+					["hall", -40, -40, -0.8, 1.7]
+				],
+				"map": [-0.52, -0.44]
+			},
+			{
+				"name": "Rishyamukha",
+				"kind": "hill",
+				"at": [112, 372],
+				"r": 125,
+				"h": 92,
+				"note": "The one hill Vali could never enter",
+				"map": [0.62, -0.56]
+			},
+			{
+				"name": "Prasravana",
+				"kind": "hill",
+				"at": [330, 340],
+				"r": 170,
+				"h": 120,
+				"note": "The rain hill. Its caves are dry in the monsoon",
+				"map": [0.05, -0.6]
+			}
+		]
+	},
+	"story": "c1_08_duel"
+}

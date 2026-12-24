@@ -58,7 +58,7 @@ func tick(dt: float) -> bool:
 		if _root <= 0.0:
 			_root = 0.0
 			_spent = 0.7
-			lv.audio.play("hurt", -12.0, 0.7)
+			lv.audio.tone("hurt", -12.0, 0.7)
 	else:
 		_root = minf(1.0, _root + dt / 1.1)
 	h.play_clip("Crouch_Idle" if braced else "idle", 0.12)
@@ -91,7 +91,7 @@ func begin() -> void:
 	_t = 1.2
 	lv.hero.mounted = true
 	lv.hero._end_attack()
-	lv.audio.play("slam", -6.0, 0.8)
+	lv.audio.tone("slam", -6.0, 0.8)
 	lv.ground_impact(_spot, 0.8)
 
 

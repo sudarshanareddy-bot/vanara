@@ -132,7 +132,7 @@ func _on_struck(share: float) -> void:
 
 func _lost() -> void:
 	lv.hud.toast(d.lost)
-	lv.audio.play("death", -6.0, 0.6)
+	lv.audio.tone("death", -6.0, 0.6)
 	_call_off()
 
 

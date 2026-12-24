@@ -154,6 +154,10 @@ func _shape(x: float, z: float) -> float:
 			var q: float = Vector2(x - m[0], z - m[1]).length() - m[2] + rough
 			if q < 0.7:
 				y += m[3] * (1.0 - smoothstep(-minf(m[2] * 0.4, 2.6), 0.7, q))
+	for m in plan.d.rises: # broad and gentle: a path leads over it
+		var far := Vector2(x - m[0], z - m[1]).length()
+		if far < m[2]:
+			y += m[3] * smoothstep(m[2], m[4] if m.size() > 4 else 0.0, far)
 	return country.cut(y + country.rise(x, z, e, s), s)
 
 

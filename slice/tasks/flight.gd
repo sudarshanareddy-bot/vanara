@@ -85,7 +85,7 @@ func tick(dt: float) -> bool:
 	if d.foe.is_empty():
 		if h.position.distance_to(_rings[at].position + Vector3(0, -1.0, 0)) < 3.2:
 			SliceFx.burst(lv, _rings[at].position, "gold", Vector3.UP, 1.2)
-			lv.audio.play("bell", -8.0, 0.9 + at * 0.05)
+			lv.audio.tone("bell", -8.0, 0.9 + at * 0.05)
 			at += 1
 			_show()
 			if at >= _rings.size():
@@ -122,7 +122,7 @@ func _hunt(dt: float) -> bool:
 			_cd = 1.6
 			h.play_action("Sword_Attack", 1.6, 0.05)
 			lv.spark(_foe.position + Vector3(0, 1, 0), 1.8)
-			lv.audio.play("hit1", 0.0, 0.8)
+			lv.audio.tone("hit1", 0.0, 0.8)
 			lv.hitstop(0.12)
 			lv.kick(0.35)
 			_foe.play_action("Hit_Chest", 1.0, 0.05)
@@ -176,7 +176,7 @@ func begin() -> void:
 	h.mover.vel = Vector3(0, 9, 0)
 	_wings = SliceGifts.wing_pair(Color(d.tint))
 	lv.add_child(_wings)
-	lv.audio.play("roar", -14.0, 2.0)
+	lv.audio.tone("roar", -14.0, 2.0)
 	if not d.foe.is_empty():
 		_foe = SliceVanguard.make(d.foe.get("body", "sorcerer"))
 		add_child(_foe)

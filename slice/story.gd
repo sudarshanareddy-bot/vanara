@@ -264,6 +264,14 @@ func _people() -> void:
 			if fig and fig.leaping():
 				continue
 			if fig:
+				if fig.bare: # people do not leap into the trees: he goes when nobody looks
+					if want < 0 and fig.position.distance_to(h.position) < 16.0:
+						continue
+					fig.queue_free()
+					c.fig = null
+					c.spot = want
+					c.called = false
+					continue
 				var up := _tree_by(fig.position)
 				fig.eyes.at = Vector3.INF
 				fig.leap(up, 0.5, 1.2, func():
@@ -279,7 +287,7 @@ func _people() -> void:
 		var at := lv.world.collide(_ground(s.at), 0.4).p as Vector3
 		var far := at.distance_to(h.position)
 		if fig == null:
-			if far < (30.0 if s.has("there") else 13.0):
+			if far < (30.0 if s.has("there") or SliceVanara.LOOKS[read("people")[who].look].get("bare", false) else 13.0):
 				c.fig = _enter(who, at, s)
 		elif far > 45.0:
 			fig.queue_free()
@@ -300,7 +308,7 @@ func _enter(who: String, at: Vector3, s: Dictionary) -> SliceVanara:
 	fig.setup(p.look, Color(p.get("tint", "ffffff")))
 	fig.rotation.y = deg_to_rad(s.yaw)
 	fig.position = at
-	if not s.has("there"):
+	if not s.has("there") and not fig.bare:
 		var up := _tree_by(at)
 		lv.rustle(up, 1.2)
 		fig.position = up

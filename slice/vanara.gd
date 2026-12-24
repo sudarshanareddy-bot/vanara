@@ -27,6 +27,8 @@ var eyes: SliceLookMod
 var _furs: Array[MeshInstance3D] = []
 var _tail: Node3D
 var _layers := 0
+var bare: bool: ## a person: no fur, no tail
+	get: return LOOKS[look].get("bare", false)
 var _path: Array = []
 var _t := 0.0
 var _gone := Callable()
@@ -75,7 +77,7 @@ func near(yes: bool) -> void:
 	if n == _layers:
 		return
 	_layers = n
-	if LOOKS[look].get("bare", false):
+	if bare:
 		return
 	for f in _furs:
 		f.queue_free()
