@@ -1,0 +1,47 @@
+{
+  "_note": "Every asset used by the dark slice, with its licence. commercial_ok=false means replace it before any commercial release.",
+  "assets": [
+    {
+      "path": "slice/assets/anim/UAL1.glb, UAL2.glb",
+      "use": "mannequin body and all animations of Angada, rakshasas, spies, Vikata, fallen scouts",
+      "source": "Quaternius Universal Animation Library 1 and 2 (opengameart.org/content/universal-animation-library, -2)",
+      "licence": "CC0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/chars/night_demon.glb",
+      "use": "rakshasa grunt body (re-rigged to the Quaternius skeleton by tools/rig_to_ual.py)",
+      "source": "\"demon\" by Morgan Strauss, opengameart.org/content/night-demon",
+      "licence": "CC-BY 3.0 (attribution required)",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/env/*",
+      "use": "rocks, dead trees, roots, stumps, shrubs, fire pit, brass diya lantern, ground and rock textures",
+      "source": "Poly Haven (polyhaven.com)",
+      "licence": "CC0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/fonts/Cinzel.ttf",
+      "use": "titles and HUD",
+      "source": "Google Fonts",
+      "licence": "SIL Open Font License 1.1",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/fonts/CormorantGaramond.ttf",
+      "use": "body text",
+      "source": "Google Fonts",
+      "licence": "SIL Open Font License 1.1",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/audio/*",
+      "use": "music, ambience and sound effects",
+      "source": "synthesized for Vanara by tools/make_slice_audio.py",
+      "licence": "original, owned by the project",
+      "commercial_ok": true
+    }
+  ]
+}
