@@ -283,7 +283,7 @@ func outer(at: Array) -> Array:
 	if beast:
 		return at
 	var p := spot(at[0], at[1], at[2])
-	for part: String in parts[at[0]].low + parts[at[0]].high:
+	for part: String in near(at[0]):
 		var d: Dictionary = parts[part]
 		var l := _frame(part).affine_inverse() * p
 		var a := atan2(l.z, l.x)
@@ -305,6 +305,11 @@ func next_to(some: Array, p: Vector3) -> Array:
 	return best
 
 
+## The parts that touch this one. The arms grow out of his back.
+func near(part: String) -> Array:
+	return parts[part].low + parts[part].high + (["arm", "armL"] if part == "back" and parts.has("arm") else [])
+
+
 ## Which part comes after `from` on the way to `to`.
 func toward(from: String, to: String) -> String:
 	var came := {to: ""}
@@ -313,7 +318,7 @@ func toward(from: String, to: String) -> String:
 		var x: String = list.pop_front()
 		if x == from:
 			return came[x]
-		for y: String in parts[x].low + parts[x].high:
+		for y: String in near(x):
 			if not came.has(y):
 				came[y] = x
 				list.append(y)
@@ -332,4 +337,7 @@ func way(at: Array, to: Array) -> Vector3:
 	if to[0] == part:
 		return et * (to[1] - t) + ea * wrapf(to[2] - a, -PI, PI)
 	var next := toward(part, to[0])
+	if not next in d.low and not next in d.high: # out along the shoulder
+		var far: Dictionary = parts[next]
+		return (spot(next, lerpf(far.lo, far.hi, 0.2), to[2]) - spot(part, t, a))
 	return et.normalized() * (-1.0 if next in d.low else 1.0)

@@ -459,7 +459,7 @@ func _mount(h: SliceHero, where: Array) -> void:
 	level.hud.point_at = Vector3.INF
 	for m: MeshInstance3D in _marks:
 		m.visible = false
-	level.audio.play_at("jump", h.position, -4.0)
+	level.audio.play_at("swing1", h.position, -4.0)
 	_tell("cling", "Climb anywhere on him. Hold [s_interact] when he shakes")
 	_clear_marks()
 	_set_state("ridden")
@@ -508,7 +508,7 @@ func _scar() -> Array:
 		return ["neck", float(SliceBeast.CHAINS[mini(stage, 2)]), PI * 0.5 + [0.0, 0.9, -0.9][mini(stage, 2)]]
 	var m: Array = plan.scars[mini(stage, plan.scars.size() - 1)]
 	var d: Dictionary = hide.parts[m[0]]
-	return [m[0], lerpf(d.lo, d.hi, m[1]), hide.angle(m[0], Vector3(m[2][0], m[2][1], m[2][2]))]
+	return hide.outer([m[0], lerpf(d.lo, d.hi, m[1]), hide.angle(m[0], Vector3(m[2][0], m[2][1], m[2][2]))])
 
 
 func _mark_of(col: Color) -> MeshInstance3D:
@@ -611,7 +611,7 @@ func _ride(h: SliceHero, dt: float) -> void:
 		var k := smoothstep(0.0, 1.0, _flight)
 		_body = _from.lerp(want, k) + Vector3.UP * sin(_flight * PI) * 0.45
 		if _flight >= 1.0:
-			level.audio.play_at("land", p, -2.0, 1.1)
+			level.audio.play_at("hit1", p, -2.0, 1.1)
 			level.kick(0.12)
 			SliceFx.burst(level, p, "dust", _away, 0.35)
 			_swing_v = 1.6
@@ -894,7 +894,7 @@ func _hold_on(h: SliceHero, dt: float, step_: float, side_: float, go: Vector3, 
 func _near_skin(p: Vector3) -> Array:
 	var f := hide.find(at[0], p)
 	var here := [at[0], f.x, f.y]
-	var other := hide.next_to(hide.parts[at[0]].low + hide.parts[at[0]].high, p)
+	var other := hide.next_to(hide.near(at[0]), p)
 	if not other.is_empty() and hide.spot(other[0], other[1], other[2]).distance_to(p) < hide.spot(here[0], here[1], here[2]).distance_to(p) - 0.12:
 		return hide.outer(other)
 	return hide.outer(here)
