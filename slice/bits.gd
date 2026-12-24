@@ -7,7 +7,7 @@ extends Node3D
 ## hundred of them cost one draw call and no work per frame.
 ##   SliceBits.of(node).throw("puff", 12, at, {...})     see throw() for the keys
 
-const HOLDS := {"puff": 220, "shard": 260, "leaf": 160, "drop": 320, "glow": 300, "star": 24, "wave": 40, "ripple": 60, "halo": 24, "print": 60}
+const HOLDS := {"puff": 380, "shard": 260, "leaf": 160, "drop": 320, "glow": 640, "star": 24, "wave": 40, "ripple": 60, "halo": 24, "print": 60}
 const SHAPE := {"puff": 0, "shard": 1, "leaf": 2, "drop": 3, "glow": 3, "star": 4, "wave": 5, "ripple": 5, "halo": 5, "print": 6}
 const SHINES := ["glow", "star", "halo"]
 

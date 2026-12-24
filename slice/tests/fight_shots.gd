@@ -463,3 +463,47 @@ func _steps() -> void:
 	await _hold(Vector3(0.9, 0, 0.4), 1.2)
 	await _press("s_dodge", 2, Vector3(0.9, 0, 0.4))
 	await _wait(0.9)
+
+
+## The gifts of the gods, one after another, as the game's camera would see them:
+##   scene=gifts gods=vayu,ocean every=2 quick
+func _gifts() -> void:
+	var gods := SliceGifts.book().keys().filter(func(k): return k != "about")
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("gods="):
+			gods = Array(a.substr(5).split(","))
+	var was := step
+	var from := Vector3(-3.6, 3.4, -6.2)
+	var eye := func():
+		var c: Vector3 = Vector3(1.8, 1.0, 2.6) + _ground
+		RenderingServer.camera_set_transform(lv.cam.get_camera_rid(), Transform3D(Basis(), _ground + from).looking_at(c, Vector3.UP))
+		RenderingServer.camera_set_perspective(lv.cam.get_camera_rid(), 56.0, 0.05, 60.0)
+	RenderingServer.frame_pre_draw.connect(eye)
+	for g: String in gods:
+		step = 100000
+		await _spot()
+		_ground = Vector3(0, lv.height_at(0, 3), 3)
+		for q in [[2.2, 3.4], [3.6, 2.4], [1.4, 5.0]]:
+			_foe(Vector3(q[0], 0, 3 + q[1]), 120.0)
+		lv.gifts.clear()
+		lv.gifts.have = [g]
+		lv.gifts.at = 0
+		lv.gifts.wait.clear()
+		await _wait(0.5)
+		folder = "gift_" + g
+		DirAccess.make_dir_recursive_absolute("res://shots/moves/" + folder)
+		n = 0
+		step = was
+		h.facing = 0.6
+		if g == "vayu" and "air" in OS.get_cmdline_user_args():
+			await _press("s_jump", 2)
+			await _wait(0.2)
+		lv.gifts.use(h)
+		await _wait(1.6 if not g in ["ocean", "varuna"] else 4.6)
+		if g in ["agni", "ashvins", "varuna"]:
+			await _press("s_attack", 2)
+			await _wait(1.0)
+	RenderingServer.frame_pre_draw.disconnect(eye)
+
+
+var _ground := Vector3.ZERO
