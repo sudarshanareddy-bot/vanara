@@ -73,6 +73,10 @@ func _press(a: String, frames := 1, d := Vector3.ZERO) -> void:
 
 
 func _process(_dt: float) -> void:
+	if "solo" in OS.get_cmdline_user_args() and lv: # no friends in the picture
+		for n in lv.find_children("*", "Node3D", true, false):
+			if n is SliceVanara:
+				n.visible = false
 	if "near" in OS.get_cmdline_user_args() and lv and lv.mode == "play":
 		var f := h.position + Vector3(0, 1.0, 0)
 		if h.mover.state == "hang":
@@ -92,7 +96,7 @@ func _process(_dt: float) -> void:
 
 func _gada() -> void:
 	await _spot()
-	_foe(Vector3(2.2, 0, 5.2))
+	_foe(Vector3(1.6, 0, 4.6))
 	await _wait(0.2)
 	for i in 4:
 		await _press("s_attack", 2)
@@ -112,8 +116,8 @@ func _ash() -> void: # how the dead go
 
 func _heavy() -> void:
 	await _spot()
-	_foe(Vector3(2.2, 0, 5.2))
-	_foe(Vector3(0.6, 0, 5.8))
+	_foe(Vector3(1.6, 0, 4.6))
+	_foe(Vector3(0.3, 0, 5.2))
 	await _press("s_attack", 2)
 	await _press("s_heavy", 2)
 	await _wait(1.0)
@@ -129,7 +133,7 @@ func _heavy() -> void:
 func _spear() -> void:
 	await _spot()
 	h.equip("spear")
-	_foe(Vector3(2.4, 0, 5.4))
+	_foe(Vector3(1.9, 0, 4.9))
 	await _wait(0.4)
 	for i in 3:
 		await _press("s_attack", 2)
@@ -416,3 +420,34 @@ func _foes() -> void:
 					was = d.state
 					print("%s frame %d: %s %s, distance %.1f, hero %d" % [k, n, was, d.move_name, d.position.distance_to(h.position), h.hp])
 				await _frame(Vector3.ZERO)
+
+
+## From the bank into the river, deep, and out again.
+func _wade() -> void:
+	_clear()
+	var x := lv.plan.middle.x
+	var z := 20.0
+	while lv.world.height(x, z) > SliceWorld.WATER + 0.25 and x > lv.plan.middle.x - lv.plan.half.x - 60.0:
+		x -= 0.25
+	print("water's edge at ", Vector2(x, z), " land ", lv.world.height(x, z))
+	await _at(Vector3(x + 2.0, lv.world.height(x + 2.0, z), z))
+	h.mover.place(h.position)
+	look_at_side = Vector3(0.75, 0.42, -0.8).normalized()
+	far_off = 5.2
+	await _hold(Vector3(-1, 0, 0.1), 3.0)
+	await _hold(Vector3(1, 0, 0.6), 3.4)
+	await _wait(0.5)
+
+
+## A run over grass and trail, a stop, a jump and a roll.
+func _steps() -> void:
+	await _spot(Vector3(-1.5, 0, 0.0))
+	look_at_side = Vector3(-0.9, 0.35, -0.35).normalized()
+	far_off = 4.2
+	await _hold(Vector3(0.1, 0, 1), 1.4)
+	await _wait(0.5)
+	await _hold(Vector3(0.9, 0, 0.4), 0.4)
+	await _leap(Vector3(0.9, 0, 0.4))
+	await _hold(Vector3(0.9, 0, 0.4), 1.2)
+	await _press("s_dodge", 2, Vector3(0.9, 0, 0.4))
+	await _wait(0.9)

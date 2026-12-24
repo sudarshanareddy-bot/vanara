@@ -173,9 +173,9 @@ func _new_look() -> void:
 		var mat := m.get_surface_override_material(0) as ShaderMaterial
 		if mat and mat.shader.resource_path.ends_with("gear.gdshader"):
 			gear.append(mat)
-	max_hp = look.hp
+	max_hp = look.hp * SliceMoves.strength(kind, "health")
 	speed = look.speed + (randf() * 0.4 if melee() else 0.0)
-	dmg = look.dmg
+	dmg = look.dmg * SliceMoves.strength(kind, "damage")
 	reach = look.reach
 	radius = look.radius
 	match kind:

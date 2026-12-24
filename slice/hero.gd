@@ -62,6 +62,9 @@ var mace_mat: StandardMaterial3D
 var tail: Array[Node3D] = []
 var halo: OmniLight3D
 var _step_t := 0.0
+var tread: SliceTread ## what the ground does under his feet
+var _going := Vector3.ZERO
+var _skids := false
 var death_t := 0.0
 var kills := 0
 var deaths := 0
@@ -95,6 +98,8 @@ func setup(lv: Node3D) -> void:
 		arsenal = SliceArsenal.new()
 		add_child(arsenal)
 		arsenal.setup(skel)
+		tread = SliceTread.new()
+		tread.setup(level, skel)
 		SliceBowClip.add(anim.get_animation_library(""), skel)
 		mace_mat = arsenal.glow
 		_add_halo()
@@ -378,6 +383,21 @@ func tick(dt: float) -> void:
 		want = lunge + move * SPEED * (0.3 if mv.get("shape", "") == "shot" else 0.08)
 	elif land_lock > 0.0:
 		want = Vector3.ZERO
+	var deep := SliceWorld.WATER - mover.pos.y if mover.state == "ground" else 0.0
+	if deep > 0.12: # the water holds his legs back, the more the deeper it is
+		want *= lerpf(1.0, 0.42, smoothstep(0.12, 0.85, deep))
+	# a body does not start or stop in one instant
+	if mover.state != "ground" or dodge_t > 0.0 or attacking() or land_lock > 0.0:
+		_going = want
+	else:
+		var was := _going.length()
+		_going = _going.move_toward(want, dt * (38.0 if want.length() > was else 30.0))
+		if was > 4.6 and want.length() < 0.5 and not _skids: # he digs his heels in
+			_skids = true
+			SliceTread.step(level, mover.pos + _going.normalized() * 0.3, -_going, 1.5, tread.wet if tread else 0.0)
+		elif want.length() > 0.5:
+			_skids = false
+		want = _going
 	if attacking():
 		_tick_attack(dt)
 	mover.tick(dt, want, move, screen, dodge_t > 0.0 or attacking() or land_lock > 0.0 or not uproot.is_empty() or not gather.is_empty(), Input.is_action_pressed("s_jump"))
@@ -539,7 +559,7 @@ func _show(what: String, v: float) -> void:
 			stop_action()
 			level.audio.play_at("slam", mover.pos, -10.0, 1.6)
 			level.noise(mover.pos, SliceSenses.SPLASH)
-			SliceFx.burst(level, mover.pos + Vector3(0, 1.0, 0), "water", Vector3.UP, 1.4)
+			SliceFx.splash(level, Vector3(mover.pos.x, SliceWorld.WATER, mover.pos.z), clampf(0.8 + v * 0.12, 0.9, 2.4))
 		"land":
 			if not takedown.is_empty():
 				return
@@ -598,7 +618,9 @@ func _animate(move: Vector3, dt: float) -> void:
 					play_clip("Crouch_Fwd", 0.2, 1.7 * move.length())
 					return
 				var pace: float = SPEED / 3.6 * move.length() * SliceMoves.KIT[weapon].speed
-				if level.loose.held:
+				if tread and tread.depth > 0.4 and level.loose.held == null:
+					play_clip("Wade", 0.22, clampf(vel.length() / 1.7, 0.7, 1.9))
+				elif level.loose.held:
 					play_clip("run", 0.15, pace * maxf(level.loose.pace(), 0.35))
 				elif weapon in ["spear", "tree", "hammer"]:
 					play_clip("Polearm_Run", 0.15, pace * 0.9)
@@ -665,11 +687,13 @@ func _pose(dt: float) -> void:
 		position = mover.pos + (up - basis.y) * SliceMover.HIPS
 	if mover.state == "swim":
 		# lying in the water when he moves, treading it when he is still
-		model.position.y = lerpf(model.position.y, 0.1 if vel.length() > 1.5 else -0.45, clampf(dt * 5.0, 0, 1))
+		model.position.y = lerpf(model.position.y, -0.06 if vel.length() > 1.5 else -0.45, clampf(dt * 5.0, 0, 1))
 	else:
 		model.position.y = lerpf(model.position.y, 0.0, clampf(dt * 14.0, 0, 1))
 	_shown = position
 	_tick_tail(dt)
+	if tread:
+		tread.tick(dt, mover.pos, vel, mover.grounded(), mover.state == "swim")
 	if arsenal:
 		arsenal.nock((anim.current_animation_position - 0.35) / 0.6 if weapon == "bow" and flourish > 0.0 else (ct - 0.35) / 0.6 if weapon == "bow" and attacking() and not hit_done and move_id in ["b1", "b2"] else -1.0)
 		arsenal.tick(dt)
@@ -800,6 +824,11 @@ func _begin_move(id: String, keep_aim := false) -> void:
 		if level.using_pad and _stick().length() > 0.3:
 			var st := _stick()
 			a = Vector3(-1, 0, 1).normalized() * st.x + Vector3(1, 0, 1).normalized() * st.y
+		elif level.using_pad and Input.get_vector("s_aim_left", "s_aim_right", "s_aim_up", "s_aim_down").length() < 0.3: # no mouse to go by: whoever stands nearest, or straight on
+			a = forward()
+			var near := _pick_target(a, mv.get("range", 2.0) + mv.get("lunge", 0.0), 180.0)
+			if near:
+				a = near.position - position
 		a.y = 0
 		if a.length() > 0.2:
 			aim = a.normalized()

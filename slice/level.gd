@@ -2236,6 +2236,8 @@ func _hurt(d: SliceDemon, c: Dictionary, share: float, from: Vector3, at: Vector
 		return
 	var crit: bool = randf() < 0.15 or c.get("sure", false)
 	share *= gifts.share(d, c)
+	if not c.get("gift", false):
+		share *= SliceMoves.suits(h.weapon, d.kind)
 	var raw: float = c.dmg * share * randf_range(0.9, 1.1) * (1.9 if crit else 1.0)
 	var before: float = d.hp
 	d.take_hit(raw, from, c.power, c.get("effect", ""), c.get("poise", 5.0))
@@ -2250,25 +2252,9 @@ func _hurt(d: SliceDemon, c: Dictionary, share: float, from: Vector3, at: Vector
 	audio.play_at("hit%d" % (randi() % 3), d.global_position, 1.0 if crit or heavy else -2.0, 0.8 if heavy else 1.0)
 
 
-## A short bright star where a blow lands.
+## The flash where a blow lands.
 func spark(at: Vector3, size := 1.0) -> void:
-	var m := MeshInstance3D.new()
-	var q := QuadMesh.new()
-	q.size = Vector2(1, 1)
-	m.mesh = q
-	var mat := SliceFx.billboard_mat(SliceFx.star_tex(), true, Color(1.9, 1.35, 0.7))
-	mat.vertex_color_use_as_albedo = false
-	mat.billboard_mode = BaseMaterial3D.BILLBOARD_DISABLED
-	mat.no_depth_test = true # seen through the body it lands on
-	m.material_override = mat
-	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(m)
-	m.global_transform = Transform3D(cam.global_basis * Basis(Vector3.BACK, randf() * TAU), at)
-	m.scale = Vector3.ONE * 0.5 * size
-	var tw := create_tween()
-	tw.tween_property(m, "scale", Vector3.ONE * 1.25 * size, 0.04)
-	tw.tween_property(mat, "albedo_color:a", 0.0, 0.09)
-	tw.tween_callback(m.queue_free)
+	SliceBits.of(self).star(at + (cam.global_position - at).normalized() * 0.35, 0.62 * size)
 	SliceFx.burst(self, at, "sparks", Vector3.UP, 0.9 * size)
 
 
@@ -2352,8 +2338,8 @@ func noise(at: Vector3, how: Array) -> void:
 			if far < carries:
 				d.hear(at, how[1] * (1.0 - 0.6 * far / carries))
 				heard = true
-	# steps are drawn only when somebody is near enough to hear them
-	if how != SliceSenses.STEP or heard:
+	# drawn only when somebody who has not noticed him is near enough to hear it
+	if heard:
 		view.noise_ring(at, carries, how[1])
 
 
@@ -2785,8 +2771,8 @@ func damage_number(pos: Vector3, amount: float, crit: bool) -> void:
 
 func ground_impact(pos: Vector3, power: float) -> void:
 	SliceFx.burst(self, pos + Vector3(0, 0.1, 0), "dust", Vector3.UP, power)
-	SliceFx.burst(self, pos + Vector3(0, 0.2, 0), "embers", Vector3.UP, power * 0.6)
-	SliceFx.stain(self, pos, 2.2 * power, true)
+	SliceFx.burst(self, pos + Vector3(0, 0.1, 0), "stones", Vector3.UP, minf(power, 2.0) * 0.8)
+	SliceBits.of(self).wave(pos, 1.7 + 1.5 * power, SliceFx.earth_at(self, pos)[0], 0.42)
 	audio.play_at("slam", pos, -2.0 + power * 2.0, 1.0 / sqrt(power))
 	kick(0.2 * power)
 

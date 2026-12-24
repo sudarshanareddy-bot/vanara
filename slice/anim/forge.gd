@@ -1,0 +1,317 @@
+class_name SliceForge
+extends RefCounted
+## Blows made for this game, pose by pose. A free clip is made for a man with a light
+## stick; here the hips lead, the chest follows, the arm and the weapon come last, and
+## the feet stand where the weight is.
+##   godot --headless -s res://tools/forge_moves.gd      writes slice/assets/anim/forged.res
+##   the clips themselves: slice/anim/blows.gd
+##
+## A clip is a list of moments [seconds, {channel: value}]. A channel that a moment does
+## not name goes straight from the one before to the one after. Metres and degrees, for a
+## man of 1.8 m who looks along +Z; his left is +X.
+##   hip  [x, y, z]      the hips, from where they are when he stands straight
+##   hr   [turn, lean, tilt]   turn: + to his left; lean: + forward; tilt: + to his right side down
+##   cr   [turn, bend, tilt]   the chest, from the hips
+##   look [turn, down]   where the face points (it does not follow the chest)
+##   rh   [x, y, z]      right fist, from the middle of the shoulders, turning with the chest
+##   rw   [x, y, z]      where the weapon points, likewise
+##        a fourth number of 1: not turning with the chest (to keep a point on its mark)
+##   lh   [x, y, z]      left fist, likewise
+##   on   [0..1, m]      the left hand holds the shaft, so many metres from the right one
+##   re, le              which way the elbows point
+##   rf, lf  [x, z, turn, up, heel]   a foot: where it stands, how high it is lifted, heel up (degrees)
+##   rk, lk              which way the knees point
+
+const REST := {
+	"hip": [0.0, -0.05, 0.0], "hr": [0.0, 4.0, 0.0], "cr": [0.0, 6.0, 0.0], "look": [0.0, 4.0],
+	"rh": [-0.30, -0.34, 0.24, 0.0], "rw": [-0.15, 0.55, 0.80, 0.0], "lh": [0.32, -0.36, 0.20], "on": [0.0, 0.3],
+	"re": [-0.7, -0.6, -0.5], "le": [0.7, -0.6, -0.5],
+	"rf": [-0.17, -0.12, -28.0, 0.0, 0.0], "lf": [0.15, 0.16, 12.0, 0.0, 0.0], "rk": [-0.35, 0.0, 1.0], "lk": [0.25, 0.0, 1.0],
+}
+const FPS := 60.0
+
+var sk: Skeleton3D
+var prefix := ""
+var _rest: Array[Transform3D] = [] ## of every bone, in the body's own space
+var _grip := {} ## side -> [shaft, fingers] in the hand bone's own space
+var _fist := {} ## bone -> how the finger lies closed round a shaft
+
+
+func setup(skel: Skeleton3D, where: String, fists: Animation) -> void:
+	sk = skel
+	prefix = where
+	for i in sk.get_bone_count():
+		_rest.append(sk.get_bone_global_rest(i))
+	for s in ["L", "R"]:
+		var hand := _rest[sk.find_bone("DEF-hand." + s)]
+		var idx := _rest[sk.find_bone("DEF-f_index.01." + s)].origin
+		var pky := _rest[sk.find_bone("DEF-f_pinky.01." + s)].origin
+		var shaft := (idx - pky).normalized()
+		var out := (idx + pky) * 0.5 - hand.origin
+		out = (out - shaft * out.dot(shaft)).normalized()
+		_grip[s] = Basis(shaft.cross(out), shaft, out).transposed() * hand.basis.orthonormalized() # hand as seen from the shaft
+	for t in fists.get_track_count():
+		var p := str(fists.track_get_path(t))
+		var bone := p.get_slice(":", 1)
+		if fists.track_get_type(t) == Animation.TYPE_ROTATION_3D and bone.ends_with(".R") and (bone.contains("f_") or bone.contains("thumb")):
+			_fist[bone] = fists.rotation_track_interpolate(t, 0.2)
+
+
+# ------------------------------------------------------------------ between the moments
+## One number that passes through every [t, v] without overshooting, at rest at both ends.
+static func _through(keys: Array, t: float) -> float:
+	var n := keys.size()
+	if n == 1 or t <= keys[0][0]:
+		return keys[0][1]
+	if t >= keys[n - 1][0]:
+		return keys[n - 1][1]
+	var i := 0
+	while t > keys[i + 1][0]:
+		i += 1
+	var slope := func(k: int) -> float:
+		if k <= 0 or k >= n - 1:
+			return 0.0
+		var h0: float = keys[k][0] - keys[k - 1][0]
+		var h1: float = keys[k + 1][0] - keys[k][0]
+		var d0: float = (keys[k][1] - keys[k - 1][1]) / h0
+		var d1: float = (keys[k + 1][1] - keys[k][1]) / h1
+		if d0 * d1 <= 0.0:
+			return 0.0
+		var w1 := 2.0 * h1 + h0
+		var w2 := h1 + 2.0 * h0
+		return (w1 + w2) / (w1 / d0 + w2 / d1)
+	var h: float = keys[i + 1][0] - keys[i][0]
+	var u: float = (t - keys[i][0]) / h
+	var m0: float = slope.call(i) * h
+	var m1: float = slope.call(i + 1) * h
+	var u2 := u * u
+	var u3 := u2 * u
+	return (2.0 * u3 - 3.0 * u2 + 1.0) * float(keys[i][1]) + (u3 - 2.0 * u2 + u) * m0 + (-2.0 * u3 + 3.0 * u2) * float(keys[i + 1][1]) + (u3 - u2) * m1
+
+
+## loop: its length; then what comes before the first moment is the end of the round before.
+static func _channels(moments: Array, loop := 0.0) -> Dictionary:
+	var out := {}
+	for c in REST:
+		var parts := []
+		for j in REST[c].size():
+			parts.append([])
+		for m in moments:
+			if m[1].has(c):
+				for j in REST[c].size():
+					var v: Array = m[1][c]
+					parts[j].append([float(m[0]), float(v[j]) if j < v.size() else float(REST[c][j])])
+		for j in parts.size():
+			if parts[j].is_empty():
+				parts[j].append([0.0, float(REST[c][j])])
+			elif loop > 0.0:
+				var once: Array = parts[j]
+				parts[j] = once.map(func(k): return [k[0] - loop, k[1]]) + once + once.map(func(k): return [k[0] + loop, k[1]])
+		out[c] = parts
+	return out
+
+
+# ------------------------------------------------------------------ one clip
+## loop: seconds, for a clip that goes round; then the last moment is not repeated.
+func make(moments: Array, loop := 0.0) -> Animation:
+	var ch := _channels(moments, loop)
+	var a := Animation.new()
+	a.length = loop if loop > 0.0 else moments[-1][0]
+	var tracks := {}
+	for i in sk.get_bone_count():
+		var n := sk.get_bone_name(i)
+		if n == "root" or not n.begins_with("DEF-"):
+			continue
+		tracks[i] = a.add_track(Animation.TYPE_ROTATION_3D)
+		a.track_set_path(tracks[i], NodePath(prefix + ":" + n))
+	var hips := sk.find_bone("DEF-hips")
+	var ht := a.add_track(Animation.TYPE_POSITION_3D)
+	a.track_set_path(ht, NodePath(prefix + ":DEF-hips"))
+	var steps := int(ceil(a.length * FPS))
+	var last := {}
+	for s in steps + 1:
+		var t := minf(s / FPS, a.length)
+		var v := {}
+		for c in ch:
+			var q := []
+			for part in ch[c]:
+				q.append(_through(part, t))
+			v[c] = q
+		var g := pose(v)
+		for i in tracks:
+			var par := sk.get_bone_parent(i)
+			var r: Quaternion = (g[par].basis.orthonormalized().inverse() * g[i].basis.orthonormalized()).get_rotation_quaternion().normalized()
+			if last.has(i) and (last[i] as Quaternion).dot(r) < 0.0:
+				r = -r
+			last[i] = r
+			a.rotation_track_insert_key(tracks[i], t, r)
+		var root := g[sk.get_bone_parent(hips)]
+		a.position_track_insert_key(ht, t, root.affine_inverse() * g[hips].origin)
+	return a
+
+
+static func _v(a: Array) -> Vector3:
+	return Vector3(a[0], a[1], a[2])
+
+
+static func _turn(yaw: float, lean: float, tilt: float) -> Basis:
+	return Basis(Vector3.UP, deg_to_rad(yaw)) * Basis(Vector3.RIGHT, deg_to_rad(lean)) * Basis(Vector3.BACK, -deg_to_rad(tilt))
+
+
+## Where every bone is, in the body's own space.
+func pose(v: Dictionary) -> Array[Transform3D]:
+	var g: Array[Transform3D] = []
+	g.resize(sk.get_bone_count())
+	g[0] = _rest[0]
+	var hr := _turn(v.hr[0], v.hr[1], v.hr[2])
+	var cr := _turn(v.cr[0], v.cr[1], v.cr[2])
+	var chest := hr * cr
+	var look := Basis(Vector3.UP, deg_to_rad(v.look[0])) * Basis(Vector3.RIGHT, deg_to_rad(v.look[1]))
+	var part := {
+		"DEF-hips": hr,
+		"DEF-spine.001": hr * Basis(Quaternion.IDENTITY.slerp(cr.get_rotation_quaternion(), 0.30)),
+		"DEF-spine.002": hr * Basis(Quaternion.IDENTITY.slerp(cr.get_rotation_quaternion(), 0.66)),
+		"DEF-spine.003": chest,
+		"DEF-neck": Basis(chest.get_rotation_quaternion().slerp(look.get_rotation_quaternion(), 0.45)),
+		"DEF-head": Basis(chest.get_rotation_quaternion().slerp(look.get_rotation_quaternion(), 0.9)),
+	}
+	var set_turn := func(i: int, turn: Basis) -> void:
+		var p := sk.get_bone_parent(i)
+		g[i] = Transform3D(turn * _rest[i].basis, g[p] * (_rest[p].affine_inverse() * _rest[i].origin))
+	for i in sk.get_bone_count():
+		var n := sk.get_bone_name(i)
+		if part.has(n):
+			set_turn.call(i, part[n])
+			if n == "DEF-hips":
+				g[i].origin = _rest[i].origin + _v(v.hip)
+	# the arms, from the middle of the shoulders
+	var c3 := sk.find_bone("DEF-spine.003")
+	var mid := g[c3] * (_rest[c3].affine_inverse() * Vector3(0, 1.441, -0.03))
+	var rh := mid + (chest * _v(v.rh)).lerp(_v(v.rh), clampf(v.rh[3], 0.0, 1.0))
+	var rw := (chest * _v(v.rw).normalized()).lerp(_v(v.rw).normalized(), clampf(v.rw[3], 0.0, 1.0)).normalized()
+	var lh := mid + chest * _v(v.lh)
+	var on: float = clampf(v.on[0], 0.0, 1.0)
+	_arm(g, set_turn, "R", rh, rw, 1.0, chest * _v(v.re), chest)
+	var right := g[sk.find_bone("DEF-hand.R")]
+	var fist_at := _palm(right, "R")
+	_arm(g, set_turn, "L", lh.lerp(fist_at + rw * float(v.on[1]), on), rw, on, chest * _v(v.le), chest)
+	for s in ["R", "L"]:
+		_leg(g, set_turn, s, v["rf" if s == "R" else "lf"], _v(v["rk" if s == "R" else "lk"]))
+	for i in sk.get_bone_count(): # fingers, toes
+		if g[i] == Transform3D():
+			var p := sk.get_bone_parent(i)
+			g[i] = g[p] * sk.get_bone_rest(i)
+			var n := sk.get_bone_name(i)
+			var f := n.trim_suffix(".L") + ".R"
+			if _fist.has(f):
+				var q: Quaternion = _fist[f]
+				if n.ends_with(".L"): # the other hand is its mirror
+					q = Quaternion(q.x, -q.y, -q.z, q.w)
+				g[i].basis = g[p].basis.orthonormalized() * Basis(q)
+	return g
+
+
+## The middle of the closed fist.
+func _palm(hand: Transform3D, s: String) -> Vector3:
+	var i := sk.find_bone("DEF-hand." + s)
+	var idx := _rest[sk.find_bone("DEF-f_index.01." + s)].origin
+	var pky := _rest[sk.find_bone("DEF-f_pinky.01." + s)].origin
+	return hand * (_rest[i].affine_inverse() * (_rest[i].origin.lerp((idx + pky) * 0.5, 0.95)))
+
+
+## Shoulder, elbow, wrist: the fist arrives at `to` with the shaft along `shaft`.
+func _arm(g: Array[Transform3D], set_turn: Callable, s: String, to: Vector3, shaft: Vector3, holds: float, elbow: Vector3, chest: Basis) -> void:
+	var cl := sk.find_bone("DEF-shoulder." + s)
+	var ua := sk.find_bone("DEF-upper_arm." + s)
+	var fa := sk.find_bone("DEF-forearm." + s)
+	var ha := sk.find_bone("DEF-hand." + s)
+	set_turn.call(cl, chest)
+	set_turn.call(ua, chest)
+	# the shoulder itself goes a little way with a high or a far arm
+	var want := chest.inverse() * (to - g[ua].origin)
+	var side := 1.0 if s == "L" else -1.0
+	var up := clampf(want.y * 0.55, -0.12, 0.42)
+	var fore := clampf(want.z * 0.4, -0.25, 0.3)
+	set_turn.call(cl, chest * Basis(Vector3.BACK, side * up) * Basis(Vector3.UP, -side * fore))
+	set_turn.call(ua, chest)
+	var a := g[ua].origin
+	var l1 := _rest[ua].origin.distance_to(_rest[fa].origin)
+	var l2 := _rest[fa].origin.distance_to(_rest[ha].origin)
+	var reach := 0.085 # from the wrist to the middle of the fist
+	var wrist := to - (to - a).normalized() * reach
+	var elb := a
+	var hand := Basis()
+	for turn in 3: # the fist hangs on the wrist, and the wrist on where the fist must be
+		var way := wrist - a
+		var d := clampf(way.length(), absf(l1 - l2) + 0.03, (l1 + l2) * 0.985)
+		var dir := way.normalized()
+		var out := (elbow - dir * elbow.dot(dir)).normalized()
+		var along := (l1 * l1 - l2 * l2 + d * d) / (2.0 * d)
+		elb = a + dir * along + out * sqrt(maxf(l1 * l1 - along * along, 0.0))
+		wrist = a + dir * d
+		var f := (wrist - elb).normalized()
+		var free := _hinge(f, (elb - a).normalized().cross(f), chest)
+		var free_hand := free * (_rest[fa].basis.orthonormalized().inverse() * _rest[ha].basis.orthonormalized())
+		var fingers := f - shaft * f.dot(shaft) * 0.92
+		fingers = (fingers - shaft * fingers.dot(shaft)).normalized()
+		hand = Basis(shaft.cross(fingers), shaft, fingers) * (_grip[s] as Basis)
+		if holds < 1.0:
+			hand = Basis(free_hand.get_rotation_quaternion().slerp(hand.get_rotation_quaternion(), holds))
+		wrist = to - hand * (_rest[ha].basis.orthonormalized().inverse() * (_palm(_rest[ha], s) - _rest[ha].origin))
+	var u := (elb - a).normalized()
+	var f := (wrist - elb).normalized()
+	var x := u.cross(f)
+	if x.length() < 0.02:
+		x = -elbow.cross(u)
+	var ub := _hinge(u, x, chest)
+	var fb := _hinge(f, x, chest)
+	# the forearm takes half the turn of the wrist, as bones do
+	var rel := (fb.inverse() * hand).get_rotation_quaternion() * (_rest[fa].basis.orthonormalized().inverse() * _rest[ha].basis.orthonormalized()).get_rotation_quaternion().inverse()
+	var tw := 2.0 * atan2(rel.y, rel.w)
+	tw = wrapf(tw, -PI, PI)
+	fb = fb * Basis(Vector3.UP, tw * 0.55)
+	g[ua] = Transform3D(ub, a)
+	g[fa] = Transform3D(fb, a + u * l1)
+	g[ha] = Transform3D(hand, a + u * l1 + f * l2)
+
+
+## A bone that points along `y` and folds round `x`.
+func _hinge(y: Vector3, x: Vector3, chest: Basis) -> Basis:
+	x = x - y * x.dot(y)
+	if x.length() < 0.0001:
+		x = chest.x - y * chest.x.dot(y)
+	x = x.normalized()
+	return Basis(x, y, x.cross(y))
+
+
+func _leg(g: Array[Transform3D], set_turn: Callable, s: String, foot: Array, knee: Vector3) -> void:
+	var th := sk.find_bone("DEF-thigh." + s)
+	var sh := sk.find_bone("DEF-shin." + s)
+	var fo := sk.find_bone("DEF-foot." + s)
+	var hips := sk.find_bone("DEF-hips")
+	g[th] = Transform3D(Basis(), g[hips] * (_rest[hips].affine_inverse() * _rest[th].origin))
+	var a := g[th].origin
+	var yaw := Basis(Vector3.UP, deg_to_rad(foot[2]))
+	var heel := deg_to_rad(foot[4])
+	var ball := Vector3(foot[0], float(foot[3]), foot[1]) + yaw * Vector3(0, 0.015, 0.13)
+	var sole := yaw * Basis(Vector3.RIGHT, heel)
+	var ankle := ball + sole * Vector3(0, 0.089, -0.15)
+	var l1 := _rest[th].origin.distance_to(_rest[sh].origin)
+	var l2 := _rest[sh].origin.distance_to(_rest[fo].origin)
+	var way := ankle - a
+	var d := clampf(way.length(), 0.12, (l1 + l2) * 0.995)
+	var dir := way.normalized()
+	knee = yaw * knee if knee.z >= 0.0 else knee
+	var out := (knee - dir * knee.dot(dir)).normalized()
+	var along := (l1 * l1 - l2 * l2 + d * d) / (2.0 * d)
+	var kn := a + dir * along + out * sqrt(maxf(l1 * l1 - along * along, 0.0))
+	var u := (kn - a).normalized()
+	var f := (a + dir * d - kn).normalized()
+	var x := u.cross(f)
+	if x.length() < 0.02:
+		x = out.cross(u) * -1.0
+	g[th] = Transform3D(_hinge(u, x, Basis()), a)
+	g[sh] = Transform3D(_hinge(f, x, Basis()), kn)
+	g[fo] = Transform3D(sole * _rest[fo].basis.orthonormalized(), a + dir * d)
+	var to := sk.find_bone("DEF-toe." + s) # the toes stay on the ground when the heel comes up
+	g[to] = Transform3D(yaw * Basis(Vector3.RIGHT, minf(heel, 0.0)) * _rest[to].basis.orthonormalized(), g[fo] * (_rest[fo].affine_inverse() * _rest[to].origin))

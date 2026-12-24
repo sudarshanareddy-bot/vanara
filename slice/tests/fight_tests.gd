@@ -97,7 +97,7 @@ func _light() -> void:
 	Input.action_release("s_attack")
 	t._check(seen.has("g1") and seen.has("g2") and seen.has("g3") and seen.has("g4"), "four different gada blows follow each other %s" % [seen.keys()])
 	t._check(d.hp < 440.0, "and they hurt (%.0f), he at %s, it at %s %s" % [500.0 - d.hp, h.position, d.position, d.state])
-	await _wait(1.0)
+	await _wait(1.5)
 	t._check(not h.attacking(), "he comes to rest after a combo")
 
 
