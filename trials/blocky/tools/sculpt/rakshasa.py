@@ -52,8 +52,8 @@ CAST = {
     "r_general": {**B, "m": 1.8, "extra": {MASS: .3}, "wide": 1.14, "skin": (.42, .27, .24), "hair": (.06, .04, .04), "cloth": (.10, .20, .18), "trim": (.88, .56, .12), "low": .24, "plate": True,
                   "rak": {"crown": "stack", "stache": 1.3, "tusk": .034, "ear": "disc", "shoulder": 1.25, "girdle": "face", "hem": (GOLD, (.62, .06, .10)), "ash": True}},
     # Ravana's younger brother: the same blood, broad and bearded like him, but a calm brow, white cloth and no weapon
-    "vibhishana": {**B, "m": 1.65, "extra": {MASS: .25}, "wide": 1.09, "skin": (.60, .44, .36), "hair": (.09, .06, .06), "cloth": (.90, .86, .76), "trim": (.80, .46, .10), "low": .16, "plate": True, "sash": (.86, .62, .20), "beads": True,
-                   "rak": {"crown": "tier", "tusk": 0, "ear": "ring", "girdle": None, "hem": (GOLD, (.62, .10, .10)), "ash": True}},
+    "vibhishana": {**B, "m": 1.65, "extra": {MASS: .25}, "wide": 1.09, "skin": (.60, .44, .36), "hair": (.09, .06, .06), "cloth": (.90, .86, .76), "trim": (.80, .46, .10), "low": .30, "slim": True, "plate": True, "sash": (.86, .62, .20), "beads": False,
+                   "rak": {"hero": True, "swag": True, "motif": (.90, .62, .16), "garland": "rudraksha", "drop": .24, "crown": "tier", "tusk": 0, "ear": "ring", "girdle": None, "hem": (GOLD, (.62, .10, .10)), "ash": True}},
 }
 HARD = {"head-square": .8, "chin-prominent-incr": .7, "chin-bones-incr": 1.0, "chin-width-incr": .8, "l-cheek-bones-incr": 1.0, "r-cheek-bones-incr": 1.0, "l-cheek-volume-decr": .7, "r-cheek-volume-decr": .7,
         "eyebrows-trans-down": .7, "eyebrows-trans-forward": 1.3, "eyebrows-angle-down": 1.1, "nose-hump-incr": .6, "mouth-angles-down": 1.0}

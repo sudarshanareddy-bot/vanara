@@ -14,7 +14,7 @@ CAST = {
     "angada": {**H, "buff": .15, "legs": .09, "m": 1.5, "wide": 1.05, "head": .95, "slim": True, "planes": 1300, "skin": (.47, .305, .215), "fur": (.34, .205, .135), "hair": (.185, .105, .070), "cloth": (.56, .045, .075), "trim": (.90, .42, .08), "low": .50, "plate": True, "cuirass": True, "collar": False, "beads": False,
                "rak": {"hero": True, "crown": "prince", "ear": "ring", "tilak": True, "lion": 1.42, "sun": .335, "straps": True, "garland": ("rudraksha", "rudraksha2"), "drop": .155, "girdle": "lion", "motif": (.95, .62, .16), "mane": 1.60, "frame": 1.0, "etch": True, "coat": True, "limbs": True, "swag": True}},
     # the son of the wind: silver fur from head to tail, a ruddy face, saffron, a garland and the sacred thread; no armour, he needs none
-    "hanuman": {**H, "buff": .15, "legs": .05, "m": 1.85, "extra": {"universal-male-young-maxmuscle-maxweight": .10}, "wide": 1.10, "head": .95, "slim": True, "planes": 1300, "skin": (.80, .785, .755), "fur": (.63, .62, .605), "hair": (.90, .885, .86), "cloth": (.95, .40, .03), "trim": (.95, .66, .14), "low": .46, "plate": False, "collar": True, "thread": False, "beads": False,
+    "hanuman": {**H, "buff": .15, "legs": .05, "m": 1.85, "extra": {"universal-male-young-maxmuscle-maxweight": .10}, "wide": 1.10, "head": .95, "slim": True, "planes": 1300, "skin": (.80, .785, .755), "fur": (.63, .62, .605), "hair": (.90, .885, .86), "cloth": (.95, .40, .03), "trim": (.95, .66, .14), "low": .46, "plate": False, "collar": False, "thread": False, "beads": False,
                 "rak": {"hero": True, "crown": "kirita", "ear": "disc", "girdle": "lion", "garland": "flowers", "tilak": True, "janeu": True, "motif": (.99, .82, .32), "ribbons": (.74, .05, .07), "mane": 1.22, "frame": .55, "coat": (.80, .785, .755), "swag": True}},
     # the king of the bears, older than all of them: black fur going silver, a white moon on his chest
     "jambavan": {**H, "buff": .15, "tail": False, "paw": 1.42, "m": 1.6, "extra": {"universal-male-young-maxmuscle-maxweight": .95}, "wide": 1.22, "belly": .075, "head": 1.17, "skin": (.215, .165, .145), "fur": (.170, .130, .115), "hair": (.185, .142, .125), "cloth": (.03, .22, .28), "trim": (.86, .60, .18), "low": .36, "plate": False, "collar": False, "beads": False,
@@ -40,19 +40,19 @@ KEEN2 = {k: v * .7 for k, v in KEEN.items()}
 
 def folk(who, fur, mask, cloth, trim, rak, m=1.25, brow="calm", face=None, **more):
     fur, mask = np.array(fur), np.array(mask); fem = more.get("female", False); hair = tuple(fur * .80)
-    CAST[who] = {**H, "m": m, "wide": 1.0, "skin": tuple(fur * .55 + mask * .45), "fur": tuple(fur), "hair": hair, "cloth": cloth, "trim": trim, "low": .46, "plate": False, "collar": False, "beads": False, "planes": 1300, **({} if fem else {"head": .95, "slim": True, "legs": .05}), **more,
+    CAST[who] = {**H, "m": m, "wide": 1.0, "skin": tuple(fur * .55 + mask * .45), "fur": tuple(fur), "hair": hair, "cloth": cloth, "trim": trim, "low": .46, "plate": False, "collar": False, "beads": False, "planes": 1300, **({} if fem else {"head": .95, "slim": True, "legs": .05}), **{k: q for k, q in more.items() if k != "face_"},
                  "rak": {"hero": True, "ear": "ring", "motif": (.95, .74, .32), "girdle": None, **({} if fem else {"mane": 1.30, "swag": True, "coat": True, "limbs": True, **({} if more.get("young") else {"frame": .55})}), **rak}}
     LOOK[who] = {"male": 0 if fem else 1, "face": {**(face or ({} if fem else KEEN))}, "brow": "soft" if fem else brow, "lip": tuple(mask * (.80, .50, .46)) if fem else tuple(mask * (.60, .36, .32)),
-                 "iris": (.46, .22, .07), "browcol": tuple(fur * .42), "ape": {"snout": .004 if fem else .014 if more.get("young") else .019, "wide": .06 if fem else .24 if more.get("young") else .31, **({} if fem else {"brow": .003, "long": .004} if more.get("young") else {"brow": .008, "long": .009, "full": .018}), "mask": tuple(mask), "fur": tuple(fur * .92), "muzzle": tuple(np.minimum(1, mask * 1.06)), "bare": fem or more.get("young", False)}, "beard": None, "eye": None}
+                 "iris": (.46, .22, .07), "browcol": tuple(fur * .42), "ape": {"snout": .004 if fem else .014 if more.get("young") else .019, "wide": .06 if fem else .24 if more.get("young") else .31, **({} if fem else {"brow": .003, "long": .004} if more.get("young") else {"brow": .008, "long": .009, "full": .018}), "mask": tuple(mask), "fur": tuple(fur * .92), "muzzle": tuple(np.minimum(1, mask * 1.06)), "bare": fem or more.get("young", False), **(more.get("face_") or {})}, "beard": None, "eye": None}
 
 
 SOFT_ = {"head-oval": 1.0, "chin-width-decr": .55, "chin-height-decr": .2, "l-eye-scale-incr": .60, "r-eye-scale-incr": .60, "l-eye-height2-decr": .55, "r-eye-height2-decr": .55, "nose-scale-horiz-decr": .3, "nose-point-up": .25, "mouth-angles-up": .60, "mouth-scale-horiz-decr": .30}
 # the king, son of the Sun: tawny gold fur, forest green, the sun on his brow and his breast
 folk("sugriva", (.62, .35, .14), (.74, .45, .29), (.04, .30, .15), (.90, .62, .16), {"crown": "surya", "ear": "disc", "girdle": "lion", "garland": "flowers", "sun": True, "motif": (.97, .76, .30)},
-     m=1.6, brow="firm", buff=.15, wide=1.07, low=.42, collar=True, sash=(.86, .60, .16))
+     m=1.6, buff=.15, wide=1.07, low=.42, collar=True, sash=(.86, .60, .16), brow="firm", face={**KEEN, "head-oval": .5, "head-square": .2, "nose-hump-incr": .3}, face_={"full": .024})
 # his elder brother, son of Indra: vast, dark gold, with the golden chain that Indra gave him
 folk("vali", (.40, .20, .085), (.68, .38, .25), (.30, .05, .22), (.93, .66, .18), {"crown": "vajra", "ear": "disc", "girdle": "lion", "chain": True, "ribbons": (.30, .05, .22), "motif": (.97, .76, .30)},
-     m=1.95, brow="firm", face=KEEN, buff=.15, wide=1.13, low=.42, collar=True, extra={"universal-male-young-maxmuscle-maxweight": .20})
+     m=1.95, brow="stern", face={**KEEN, "head-square": .9}, face_={"full": .030, "snout": .025, "wide": .38, "brow": .013}, buff=.15, wide=1.13, low=.42, collar=True, extra={"universal-male-young-maxmuscle-maxweight": .20})
 # the queen: the wisest counsel in Kishkindha; violet and gold
 folk("tara", (.50, .27, .13), (.76, .49, .35), (.30, .07, .30), (.93, .66, .20), {"crown": "diadem", "ear": None, "bride": True, "motif": (.99, .80, .34)}, face=SOFT_, female=True, sari=True, sash=(.10, .36, .34), beads=True)
 # the quick one, eyes of the band
@@ -60,14 +60,14 @@ folk("chapala", (.52, .27, .11), (.76, .47, .32), (.10, .40, .30), (.95, .66, .1
 # Laghu, young and light on his feet
 folk("laghu", (.58, .37, .19), (.77, .52, .37), (.90, .54, .08), (.12, .30, .46), {"crown": "band", "band": (.12, .30, .46), "garland": "rudraksha", "drop": .16, "motif": (.98, .84, .42)}, m=.85, wide=.97, young=True, face={"head-oval": .6, "nose-point-up": .3, "mouth-angles-up": .4}, sash=(.12, .30, .46))
 # Nala the builder, son of Vishvakarma; Nila the captain, son of Fire
-folk("nala", (.50, .44, .38), (.68, .48, .37), (.10, .22, .48), (.90, .62, .20), {"crown": "pagri", "band": (.90, .62, .20), "janeu": True, "motif": (.92, .84, .56), "garland": "rudraksha", "drop": .20}, m=1.35, sash=(.90, .62, .20))
-folk("nila", (.56, .16, .055), (.74, .42, .29), (.12, .11, .15), (.92, .42, .06), {"crown": "flame", "ear": "disc", "garland": "rudraksha", "drop": .20, "girdle": "bells", "motif": (.98, .60, .14)}, m=1.5, brow="firm", buff=.06, collar=True, sash=(.92, .42, .06))
+folk("nala", (.50, .44, .38), (.68, .48, .37), (.10, .22, .48), (.90, .62, .20), {"crown": "pagri", "band": (.90, .62, .20), "janeu": True, "motif": (.92, .84, .56), "garland": "rudraksha", "drop": .20}, m=1.35, sash=(.90, .62, .20), brow="calm", face={**KEEN, "head-invertedtriangular": .8, "head-square": 0, "nose-hump-incr": .7, "eyebrows-trans-down": 0}, face_={"full": .006, "snout": .016, "long": .012})
+folk("nila", (.56, .16, .055), (.74, .42, .29), (.12, .11, .15), (.92, .42, .06), {"crown": "flame", "ear": "disc", "garland": "rudraksha", "drop": .20, "girdle": "bells", "motif": (.98, .60, .14)}, m=1.5, buff=.06, collar=True, sash=(.92, .42, .06), brow="stern", face={**KEEN, "head-triangular": .8, "head-square": 0, "nose-width1-decr": .5, "eyebrows-angle-up": .6}, face_={"full": .034, "wide": .24})
 # Sushena the healer and Dadhimukha of the honey grove: old, white
-folk("sushena", (.80, .77, .71), (.82, .60, .48), (.92, .90, .82), (.16, .44, .26), {"crown": "leaves", "ear": None, "janeu": True, "garland": "tulasi", "ruff": (.86, .84, .79), "motif": (.20, .50, .30)}, m=.95, sash=(.16, .44, .26))
-folk("dadhimukha", (.74, .69, .60), (.78, .50, .38), (.72, .40, .06), (.42, .20, .08), {"crown": "band", "band": (.42, .20, .08), "ruff": (.82, .78, .70), "garland": "rudraksha", "drop": .24, "motif": (.98, .80, .30)}, m=1.35, brow="firm")
+folk("sushena", (.80, .77, .71), (.82, .60, .48), (.92, .90, .82), (.16, .44, .26), {"crown": "leaves", "ear": None, "janeu": True, "garland": "tulasi", "ruff": (.86, .84, .79), "motif": (.20, .50, .30)}, m=.95, sash=(.16, .44, .26), brow="calm", face={**KEEN2, "head-invertedtriangular": .5, "nose-hump-incr": .6, "l-cheek-volume-decr": .9, "r-cheek-volume-decr": .9}, face_={"full": .030})
+folk("dadhimukha", (.74, .69, .60), (.78, .50, .38), (.72, .40, .06), (.42, .20, .08), {"crown": "band", "band": (.42, .20, .08), "ruff": (.82, .78, .70), "garland": "rudraksha", "drop": .24, "motif": (.98, .80, .30)}, m=1.35, brow="firm", face={**KEEN, "head-diamond": .6, "head-square": 0, "nose-hump-incr": .1}, face_={"full": .022, "wide": .40})
 # the ranks
-folk("soldier", (.38, .22, .13), (.70, .46, .33), (.52, .10, .06), (.80, .55, .20), {"crown": "helm", "scale": ((.62, .40, .14), (.48, .29, .09)), "motif": (.90, .66, .26), "ear": None}, m=1.35, brow="firm")
-folk("scout", (.45, .33, .17), (.72, .49, .34), (.18, .36, .14), (.52, .32, .12), {"crown": "leaves", "ear": None, "motif": (.70, .78, .34)}, m=1.0, sash=(.18, .36, .14))
+folk("soldier", (.38, .22, .13), (.70, .46, .33), (.52, .10, .06), (.80, .55, .20), {"crown": "helm", "frame": None, "scale": ((.62, .40, .14), (.48, .29, .09)), "motif": (.90, .66, .26), "ear": None}, m=1.35, brow="stern", face={**KEEN, "head-square": 1.0, "nose-hump-incr": .1}, face_={"full": 0, "long": 0, "bare": True, "wide": .40, "snout": .024})
+folk("scout", (.45, .33, .17), (.72, .49, .34), (.18, .36, .14), (.52, .32, .12), {"crown": "leaves", "frame": None, "ear": None, "motif": (.70, .78, .34)}, m=1.0, sash=(.18, .36, .14), brow="calm", face={**KEEN2, "head-oval": .9, "head-square": 0, "chin-width-decr": .4}, face_={"full": 0, "long": .004, "wide": .26, "snout": .022})
 folk("messenger", (.52, .32, .18), (.75, .51, .37), (.90, .86, .74), (.72, .12, .08), {"crown": "pagri", "band": (.72, .12, .08), "motif": (.80, .20, .12)}, m=1.0, young=True, sash=(.72, .12, .08))
 CAST["bear"] = {**CAST["jambavan"], "m": 1.45, "skin": (.26, .165, .11), "fur": (.235, .145, .095), "hair": (.25, .155, .10), "belly": .05, "cloth": (.40, .12, .07), "trim": (.62, .42, .20), "buff": .06,
                 "rak": {**CAST["jambavan"]["rak"], "moon": True, "garland": "rudraksha", "girdle": None, "ruff": (.30, .20, .14), "brow": (.20, .13, .09), "motif": (.80, .60, .28)}}
@@ -274,13 +274,13 @@ def adorn(q):
     band = lambda y0=.040, k=1: rings([ring(y0, k), ring(y0, 1.12 * k), ring(y0 + .012, 1.16 * k), ring(y0 + .026, 1.12 * k), ring(y0 + .028, k)], lambda i, j: gold2 if i == 2 and j % 2 else gold, 1, False)
     if c == "prince":  # a closed crown, slim and swept back to one point: nobody else wears this outline
         rings([wrap(.040, -.004), wrap(.040, .005), wrap(.050, .010), wrap(.062, .007), wrap(.064, .002)], lambda i, j: gold2 if i == 2 and j % 2 else gold, 1, False)
-        rows = [wrap(.064, .005), wrap(.088, .012), wrap(.106, .012)] + [wrap(.106, .010, 16, k_, z_) + D(0, y_, 0) for k_, z_, y_ in ((.86, -.016, .024), (.66, -.036, .048), (.45, -.058, .072), (.25, -.080, .094), (.08, -.102, .114), (.005, -.112, .122))]
+        rows = [wrap(.064, .005), wrap(.088, .009), wrap(.106, .007)] + [wrap(.106, .005, 16, k_, z_) + D(0, y_, 0) for k_, z_, y_ in ((.82, -.016, .018), (.60, -.034, .036), (.40, -.052, .054), (.22, -.070, .070), (.07, -.086, .084), (.005, -.094, .090))]
         rings(rows, lambda i, j: tuple(np.array(RED) * .8) if j % 4 == 1 and 0 < i < 7 else gold if j % 2 else hi_, 1)
         for p_ in (rows[3], rows[5]): tube(list(p_) + list(p_[:2]), [.0060] * 18, 5, lambda i, j: hi_ if (i + j) % 2 else gold2, 1)
         w0 = wrap(.050, .010, 32); mid_ = (w0[0] + w0[31]) / 2
         def plume(c_, u_, h, w_): u_ = u_ / np.linalg.norm(u_) * w_; f__ = np.cross(u_, [0, 1, 0]) * -1; ngon([c_ - u_ * .8, c_ + u_ * .8, c_ + u_ * 1.1 + D(0, h * .42, 0), c_ + D(0, h, 0) - f__ * .6, c_ - u_ * 1.1 + D(0, h * .42, 0), c_ + D(0, h * .38, 0) + f__ * .45, c_ + D(0, h * .3, 0) - f__ * .5], [(a, (a + 1) % 5, 5) for a in range(5)] + [(a, (a + 1) % 5, 6) for a in range(5)], [gold, hi_, gold, hi_, gold] + [gold2] * 5, 1)
-        plume(mid_, D(1, 0, 0), .098, .027)
-        for k in (3, 6, 9): plume(w0[k], w0[k + 1] - w0[k - 1], (.056, .046, .036)[k // 3 - 1], .021); plume(w0[31 - k], w0[32 - k] - w0[30 - k], (.056, .046, .036)[k // 3 - 1], .021)
+        plume(mid_, D(1, 0, 0), .088, .025)
+        for k in (3, 6, 9): plume(w0[k], w0[k + 1] - w0[k - 1], (.044, .036, .028)[k // 3 - 1], .021); plume(w0[31 - k], w0[32 - k] - w0[30 - k], (.044, .036, .028)[k // 3 - 1], .021)
         ball(mid_ + D(0, .040, .013), .0125, RED, 1, 7, (.8, 1.3, .7)); ball(mid_ + D(0, .012, .006), .0065, (.95, .92, .84), 0, 6)
     if c == "kirita":  # the rounded crown of the temple bronzes, a small wheel behind it, and red ribbons
         band()
@@ -438,7 +438,7 @@ def adorn(q):
                     at = lambda W, k_: (lambda f: W[int(math.floor(f)) % 32] * (1 - f % 1) + W[(int(math.floor(f)) + 1) % 32] * (f % 1))(k_ if s > 0 else 31 - k_)
                     h = 2 * math.pi * k / 32 * s; out_ = D(math.sin(h), 0, math.cos(h)); u_ = D(math.cos(h), 0, -math.sin(h)); g_ = .002 + .004 * row
                     b = at(tem, k) + D(0, -.004 - .022 * row - (.050 * (i == 3)), 0); m_ = at(jaw, k) + out_ * (g_ + .008 * big) + D(0, .016 - .030 * row - .010 * (i % 2), 0); e = at(low_, k - .3) + out_ * (.004 + .016 * big * (1 - i / 4)) - D(0, (.030 + .022 * (i % 2) + .030 * row) * big, 0)
-                    c = tuple(np.minimum(1, M0 * ((1.14, .92, 1.04, .84)[(i + row * 2) % 4]))); shard(m_, b, u_ * .029, out_ * .012, c); shard(m_, e, u_ * .029, out_ * .012, tuple(np.array(c) * .93))
+                    c = tuple(np.minimum(1, M0 * ((1.14, .92, 1.04, .84)[(i + row * 2) % 4]))); shard(m_, b, u_ * .036, out_ * .014, c); shard(m_, e, u_ * .034, out_ * .012, tuple(np.array(c) * .93))
         for row, (n, y_, z_, l) in enumerate(((5, -.098, .070, .050), (4, -.092, .086, .044))):  # the beard ends in locks too
             for k in range(n):
                 a = (k - (n - 1) / 2) * .022; b = A(a, y_, z_ - 7 * a * a); shard(b, b + D(a * .15, -l * big * (1.25 - 14 * abs(a)), -.006), D(.015, 0, 0), D(0, 0, .013), tuple(np.minimum(1, M0 * ((1.10, .90)[(k + row) % 2]))))
@@ -457,6 +457,8 @@ def adorn(q):
             for t in (0, 1, 2): line([(s * (.150 + .008 * t), Y0 + .020 - .050 * t), (s * (.142 + .004 * t), Y0 + .000 - .050 * t)], .0034)
     if r.get("swag") and O["low"] > .25:  # the dhoti is drawn round each side in two falls of cloth, one over the other, with woven borders
         rim = q["rim"]; bind(q["hang"]); hips = q["J"]["DEF-hips"][1]; low = O["low"]; c1, c2 = np.array(O["cloth"]), O["trim"]; NH, NV = 13, 7; zf_ = np.array(g["grid"])[:, :, 2]
+        ks = np.linspace(-.62, .62, 9); vs = np.linspace(hips + .022, max(low + .02, hips - .36), 7); BP = [rim(math.pi + h, yy, .010 + .006 * (k_ % 2)) for yy in vs for k_, h in enumerate(ks)]  # one fall of cloth closes the back
+        BT = [t for i in range(6) for k_ in range(8) for t in ([i * 9 + k_, i * 9 + k_ + 9, i * 9 + k_ + 10], [i * 9 + k_, i * 9 + k_ + 10, i * 9 + k_ + 1])]; BC = [tuple(c1 * (.92 if (k_ // 2) % 2 else .80)) for k_ in range(len(BT))]; add(np.array(BP), BT + [t[::-1] for t in BT], BC + BC)
         for s in (1, -1):
             for lay, (h0, h1, y0_, y1_, lift) in enumerate(((.34, 2.75, low - .015, low + .10, .012), (.40, 2.60, low + .245, low + .085, .034))):
                 hs = np.linspace(h0, h1, NH); rows = []
@@ -488,6 +490,8 @@ def adorn(q):
             for t, (rad, d, col) in enumerate(((.108, -.040, gold2), (.092, -.018, gold), (.074, .000, gold2))):
                 n = 12; P = [e(math.sin(a) * rad * (1.10 if k % 2 else .94), math.cos(a) * rad * (1.10 if k % 2 else .94), d - .020 * (rad / .1)) for k, a in enumerate(np.arange(n) * 2 * math.pi / n)] + [e(0, 0, d + .022), e(0, 0, d - .05)]
                 ngon(P, [(k, (k + 1) % n, n) for k in range(n)] + [(k, (k + 1) % n, n + 1) for k in range(n)], [col if k % 2 else tuple(np.array(col) * .88) for k in range(2 * n)], 1)
+            for rad, d, col, th in ((.104, -.052, gold, .0055), (.088, -.030, (.46, .255, .055), .0038), (.070, -.010, gold2, .0040)): tube([e(math.sin(a) * rad, math.cos(a) * rad, d + .004) for a in np.arange(18) * 2 * math.pi / 16], [th] * 18, 5, col, 1)  # raised borders round each plate, and rays
+            for a in np.arange(12) * 2 * math.pi / 12 + .26: tube([e(math.sin(a) * .066, math.cos(a) * .066, -.002), e(math.sin(a) * .100, math.cos(a) * .100, -.040)], [.0040, .0028], 4, (.46, .255, .055), 1)
             ngon([e(-.040, .034, .016), e(-.018, .050, .022), e(.018, .050, .022), e(.040, .034, .016), e(.038, -.006, .018), e(.020, -.038, .022), e(-.020, -.038, .022), e(-.038, -.006, .018), e(0, .008, .046), e(0, 0, -.01)], [(a, (a + 1) % 8, 8) for a in range(8)] + [(a, (a + 1) % 8, 9) for a in range(8)], [gold if a % 2 else tuple(np.minimum(1, np.array(gold) * 1.10)) for a in range(16)], 1)
             ngon([e(-.017, -.004, .036), e(.017, -.004, .036), e(.021, -.028, .034), e(0, -.036, .036), e(-.021, -.028, .034), e(0, -.010, .058), e(0, -.026, .054), e(0, -.01, .01)], [(0, 1, 5), (1, 2, 5), (2, 6, 5), (2, 3, 6), (3, 4, 6), (4, 5, 6), (4, 0, 5), (0, 1, 7), (1, 2, 7), (2, 3, 7), (3, 4, 7), (4, 0, 7)], [gold2, gold, gold, gold2, gold2, gold, gold] + [gold2] * 5, 1)
             for t in (1, -1):

@@ -26,7 +26,7 @@ CAST = {
     "lakshmana": {"mark": (.80, .16, .08), "m": .95, "skin": (.86, .62, .45), "muzzle": (.86, .62, .45), "cloth": (.88, .30, .06), "trim": (.95, .66, .14), "beard": False, "tail": False, "crown": "bun", "plate": False, "low": .20, "sash": (.95, .66, .14), "ears": False, "holds": "bow", "quiver": True},
     "sita": {"female": True, "skin": (.86, .62, .45), "muzzle": (.86, .62, .45), "cloth": (.86, .25, .07), "trim": (.95, .66, .14), "beard": False, "tail": False, "crown": "veil", "plate": False, "mark": (.72, .06, .05), "sari": True, "sash": (.93, .36, .08), "ears": False},
     "chapala": {"female": True, "skin": (.70, .44, .28), "hair": (.27, .13, .07), "muzzle": (.84, .58, .42), "cloth": (.10, .40, .30), "trim": (.95, .66, .14), "beard": False, "crown": "tuft", "plate": False, "snout": .006, "holds": "spear"},
-    "kumbhakarna": {"beads": False, "m": 1.9, "extra": {"universal-male-young-maxmuscle-maxweight": 1.35}, "wide": 1.22, "belly": .25, "skin": (.70, .56, .47), "hair": (.19, .165, .165), "muzzle": (.66, .48, .37), "cloth": (.05, .15, .60), "trim": (.70, .04, .16), "stache": True, "tail": False,
+    "kumbhakarna": {"beads": False, "clean": True, "m": 1.9, "extra": {"universal-male-young-maxmuscle-maxweight": 1.35}, "wide": 1.22, "belly": .25, "skin": (.70, .56, .47), "hair": (.19, .165, .165), "muzzle": (.66, .48, .37), "cloth": (.05, .15, .60), "trim": (.70, .04, .16), "stache": True, "tail": False,
                     "crown": "hair", "low": .13, "ears": False, "mantle": True, "front": 1.62, "shoes": (.30, .13, .08), "ash": True},
     "ravana": {"m": 1.9, "extra": {"universal-male-young-maxmuscle-maxweight": .15}, "wide": 1.10, "skin": (.60, .44, .36), "hair": (.06, .04, .045), "muzzle": (.60, .44, .36), "cloth": (.55, .045, .085), "trim": (.16, .19, .33), "beard": False, "stache": True, "tail": False, "low": .16, "heads": 10, "ears": False, "holds": "sword", "mantle": True, "front": 1.55, "shoes": (.34, .12, .08)},
 }
@@ -158,6 +158,10 @@ def shell(sel, grow, n, col, metal=False, relax=0, thick=True, hold=None):
 
 # --- the body in large planes; head and hands are designed further down -----------------
 v += nm2 * (-.45 if O["sari"] else 0 if O["female"] else 1) * (.009 * arm * (1 - hand) + .005 * part("lowerleg") + O.get("buff", 0) * (.075 * part("upperarm") + .055 * part("lowerarm") + (.085 + O.get("legs", 0)) * part("upperleg") + (.060 + O.get("legs", 0) * .8) * part("lowerleg") + .100 * np.clip((v[:, 1] - 1.12) / .12, 0, 1) * np.clip((1.47 - v[:, 1]) / .05, 0, 1) * (part("upperarm", "lowerarm") < .3)))[:, None]; x, y, z = v.T  # sturdier limbs
+for s_, sg_ in (("L", 1), ("R", -1)):  # the forearm of a heavy man leads to his wrist, not past it
+    E_, W0_ = np.array(bones["lowerarm01." + s_][0]), np.array(bones["wrist." + s_][0]); ax_ = W0_ - E_; t_ = (v - E_) @ ax_ / (ax_ @ ax_); on_ = (part("lowerarm", "wrist", "finger", "metacarpal") > .5) & (v[:, 0] * sg_ > 0); ring_ = v[on_ & (np.abs(t_ - .97) < .05)]
+    if len(ring_): off_ = (ring_.max(0) + ring_.min(0)) / 2 - W0_; off_ -= ax_ * (off_ @ ax_) / (ax_ @ ax_); v -= off_ * (np.clip((t_ - .15) / .75, 0, 1) ** 1.5 * on_)[:, None]
+x, y, z = v.T
 if O.get("paw"):  # a bear's: thick to the wrist and the ankle, on broad feet
     v += nm2 * (.018 * part("lowerarm") * (1 - hand) + .020 * part("upperarm") + .026 * part("lowerleg"))[:, None]; w_ = part("foot", "toe")
     for s in (1, -1):
@@ -183,20 +187,26 @@ out.append([P, T, [relief(i, bodycol(i)) for i in near], False, skin(P, kb)])
 torso = (arm < .40) & (headw < .62)
 if O.get("cuirass"):  # one breastplate from the collar to the belt, smooth over the muscle; it bends with the spine
     shell(torso & (y > 1.035) & (y < 1.475), .020, 190, lambda m: GOLD2 if abs(m[1] - 1.165) < .012 or abs(m[1] - 1.095) < .012 else GOLD, True, 6)
-elif O["plate"]: shell(torso & (y > 1.175) & (y < 1.475), .012 if not (O.get("rak") or {}).get("lames") else .030, 150, lambda m: GOLD2 if m[1] < 1.20 else GOLD, True, 3)
+elif O["plate"]: shell(torso & (y > 1.175) & (y < 1.475), .012 if not (O.get("rak") or {}).get("lames") else .030, 150, lambda m: GOLD2 if m[1] < 1.20 else GOLD, True, 3 if not O.get("clean") else 5)
 if O["sari"]:  # her cloth covers her from the collar to the hips, with short sleeves
     reach = lambda s_: (lambda a, b: (v - a) @ ((b - a) / ((b - a) @ (b - a))))(bones["upperarm01." + s_][0], bones["lowerarm01." + s_][0])
     short = np.where(x > 0, reach("L"), reach("R")) < .52
     shell((headw < .62) & (y > .93) & (y < 1.435) & ((arm < .55) | (short & (y > 1.2))) & (leg < .75), .009, 420, ORANGE, False, 5)
 elif O["female"]: shell((arm < .55) & (headw < .62) & (y > 1.165) & (y < 1.435), .010, 220, RED, False, 8)  # a blouse
-if O["collar"]: shell((arm < .62) & (headw < .75) & (y > (1.405 if O["plate"] else 1.425)) & (y < 1.500), .024 if O["plate"] else .016, 76, GOLD, True, 3)
+if O["collar"]: shell((arm < .62) & (headw < .75) & (y > (1.405 if O["plate"] else 1.425)) & (y < 1.500), .024 if O["plate"] else .016, 76, GOLD, True, 3 if not O.get("clean") else 5)
 slant = lambda k, m: x * k + (y - 1.27) * m  # a band from one shoulder to the other hip
 if O["sash"]: shell(torso & (np.abs(slant(.80, -.60)) < (.085 if O["female"] else .060)) & (y > 1.0) & (y < 1.49), .026, 170 if O["female"] else 110, O["sash"], False, 14 if O["female"] else 4)
 if O["thread"]: shell(torso & (np.abs(slant(.80, -.60)) < .026) & (y > 1.0) & (y < 1.49), .016, 70, (.93, .88, .76), False, 2)
 if O.get("mantle"):  # gold over both shoulders, down to the arm rings, and a broad belt
     cap = np.maximum(np.where(x > 0, (lambda a, b: (v - a) @ ((b - a) / ((b - a) @ (b - a))))(bones["upperarm01.L"][0], bones["lowerarm01.L"][0]), 0), np.where(x < 0, (lambda a, b: (v - a) @ ((b - a) / ((b - a) @ (b - a))))(bones["upperarm01.R"][0], bones["lowerarm01.R"][0]), 0))
     shell((headw < .72) & (y > 1.33) & (y < 1.50) & (cap < .40) & (part("lowerarm") < .1), .026, 130, GOLD, True, 4)
-    shell((y > .955) & (y < 1.10) & (arm < .3) & (hand < .1), .030, 80, GOLD2, True, 5)
+    if O.get("clean"):  # one whole girdle round a great belly
+        lv_ = (.962, .985, 1.030, 1.075, 1.098); gr = []; an_ = np.arange(24) * 2 * math.pi / 24
+        for yy_, li in zip(lv_, (.012, .040, .046, .040, .012)):
+            B_ = v[isin_used & (np.abs(y - yy_) < .022) & (arm < .12) & (hand < .05)]; cz_ = (B_[:, 2].max() + B_[:, 2].min()) / 2; r_ = np.array([(B_[:, 0] * math.sin(a) + (B_[:, 2] - cz_) * math.cos(a)).max() for a in an_]); gr.append([[math.sin(a) * (k_ + li) * .985, yy_, cz_ + math.cos(a) * (k_ + li) * .985] for a, k_ in zip(an_, r_)])
+        P_ = np.array(gr).reshape(-1, 3); T_ = [t for i in range(4) for k_ in range(24) for t in ([i * 24 + k_, i * 24 + (k_ + 1) % 24, i * 24 + 24 + (k_ + 1) % 24], [i * 24 + k_, i * 24 + 24 + (k_ + 1) % 24, i * 24 + 24 + k_])]
+        out.append([P_, np.array(T_), [np.array(GOLD2) * (.92 + .16 * ((q_ // 2) % 2)) for q_ in range(len(T_))], True, skin(P_, kb)])
+    else: shell((y > .955) & (y < 1.10) & (arm < .3) & (hand < .1), .030, 80, GOLD2, True, 5 if not O.get("clean") else 11)
 if O.get("shoes"):
     for s in (1, -1): shell((x * s > .02) & (part("foot", "toe") > .4) & (y < .11), .012, 90, O["shoes"], False, 3)
 shell((y > (1.015 if O["sari"] else .985)) & (y < (1.062 if O["sari"] else 1.075)) & (arm < .3), .017 if O["sari"] else .020, 70, GOLD, True, 3)
@@ -541,17 +551,18 @@ for a, h, w in ((0, .100, .034), (.75, .062, .026), (-.75, .062, .026)) if O["cr
 if O.get("rak") and RIG: rakshasa.adorn(globals()); BIND = "DEF-head"
 if O["heads"] > 1:  # nine more beside his own, a little smaller, in one row
     hv, hf = np.array(V[head_from[0]:]), [list(np.array(f_) - head_from[0]) for f_ in F[head_from[1]:]]; hc, hg = C[head_from[1]:], G[head_from[1]:]; c0_ = at(0, -.09, 0)
-    for k in (-4, -3, -2, -1, 1, 2, 3, 4, 5):
-        q = (hv - c0_) * [.80, .80, .80] + c0_ + [k * .178 + (.018 if k > 0 else -.018), .034 + .004 * abs(k), -.035 - .006 * abs(k)]
+    # they fan out from the one neck: each a little smaller, further back and turned further outward than the last
+    def place(k):  # where a head stands: its foot, its turn, its size
+        a = abs(k); sg = 1 if k > 0 else -1; m = .86 - .035 * a; yaw, roll = math.radians(8.5 * a) * sg, math.radians(-4.5 * a) * sg
+        Ry = np.array([[math.cos(yaw), 0, math.sin(yaw)], [0, 1, 0], [-math.sin(yaw), 0, math.cos(yaw)]]); Rz = np.array([[math.cos(roll), -math.sin(roll), 0], [math.sin(roll), math.cos(roll), 0], [0, 0, 1]])
+        return c0_ + [sg * (.150 + .122 * (a - 1) - .004 * (a - 1) ** 2), .030 - .0055 * a * a, -.045 - .030 * a], Rz @ Ry, m
+    for k in (-5, -4, -3, -2, -1, 1, 2, 3, 4)[::-1]:
+        k = -k; b_, R_, m_ = place(k); q = (hv - c0_) @ R_.T * m_ + b_
         add(q, [f_ for f_, g_1 in zip(hf, hg) if not g_1], [c_1 for c_1, g_1 in zip(hc, hg) if not g_1]); add(q, [f_ for f_, g_1 in zip(hf, hg) if g_1], [c_1 for c_1, g_1 in zip(hc, hg) if g_1], 1)
-    # one collar of gold behind his shoulders carries them all, each on a neck of its own
-    yk = lambda t: c0_ + [t * .178 + .018 * np.sign(t), -.066 + .0022 * t * t - .030 * math.exp(-t * t), -.050 - .006 * abs(t) - .030 * math.exp(-t * t)]
-    for k in (-4, -3, -2, -1, 1, 2, 3, 4, 5):
-        b_ = yk(k); tube([b_ - [0, .012, 0], b_ + [0, .035, .004], b_ + [0, .095, .014]], [.050, .042, .040], 8, lambda i, j: SKIN if (i + j) % 2 else tuple(np.array(SKIN) * .92))
-        tube([b_ + [0, .012, 0], b_ + [0, .030, .002]], [.054, .050], 8, GOLD2, 1)
-    ts_ = np.linspace(-4.75, 5.75, 43); tube([yk(t) for t in ts_], [.012 + .022 * min(1, min(t + 4.75, 5.75 - t) * 1.4) for t in ts_], 6, lambda i, j: GOLD if i % 2 else GOLD2, 1)
-    for t in np.arange(-4.5, 5.6, 1.0):  # drops of ruby between them
-        b_ = yk(t) + [0, -.004, .034]; tube([b_ - [0, .030, 0], b_, b_ + [0, .016, 0]], [.001, .012, .001], 5, (.70, .03, .06), 1)
+        # its neck rises out of his shoulders
+        root = c0_ + [np.sign(k) * min(.20, .040 + .040 * abs(k)), -.105, -.075]; top_ = b_ + R_ @ np.array([0, .045, .004]) * m_; mid_ = (root + top_) / 2 + [0, -.030 * min(1, abs(k) / 3), -.012]
+        tube([root, mid_, b_ - [0, .012, 0], top_], [.062, .056, .048 * m_ / .8, .046 * m_ / .8], 8, lambda i, j: SKIN if (i + j) % 2 else tuple(np.array(SKIN) * .92))
+        tube([b_ - R_ @ np.array([0, .016, 0]), b_ + R_ @ np.array([0, .004, 0])], [.059, .054], 8, GOLD2, 1)
 
 # --- the hands: simple blocks -------------------------------------------------------------
 def slab(W, f, b, w0, w1, L, col):  # wrist to knuckles; f along, b out of the back of the hand

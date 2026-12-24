@@ -67,8 +67,9 @@ def head(who, skin, hair, reduce, mark=None, lines=False, crown=False):
     def seam():
         ys = np.linspace(-.085, -.045, 81)
         zz = np.array([cast(v, tri, .002, q) for q in ys])
-        mid = [i for i in range(3, 78) if zz[i] < zz[i - 3] - .0004 and zz[i] < zz[i + 3] - .0004 and (ys[i] < -.056 or not L.get("ape"))]  # not the fold under a vanara's nose
-        return ys[mid[len(mid) // 2]] if mid else -.066
+        mid = [i for i in range(3, 78) if zz[i] < zz[i - 3] - .0004 and zz[i] < zz[i + 3] - .0004]
+        if L.get("ape"): mid = [min(mid, key=lambda i: abs(ys[i] + .0685))] if any(ys[i] < -.056 for i in mid) else []  # not the fold under a vanara's nose
+        return ys[mid[len(mid) // 2]] if mid else -.066 if not L.get("ape") else -.0685
     if not male:  # a flat, smooth profile from nose to chin: the mouth sits back, the chin is small and fine
         mid_ = isin & (np.abs(x) < .004); ax_ = np.abs(x); pz = lambda yy: z[mid_ & (np.abs(y - yy) < .004)].max()
         a_, c_ = -.047, -.098; za, zc = pz(a_) - .0045, pz(c_) - .0010
