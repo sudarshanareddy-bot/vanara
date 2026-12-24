@@ -260,7 +260,7 @@ func _every_frame(dt: float) -> void:
 func _finish(dt: float, before: Vector3) -> void:
 	super(dt, before)
 	if has_node("Horse") and get_node("Horse").visible:
-		model.position.y = 1.15 + get_node("Horse").position.y
+		model.position.y = lift + 1.15 + get_node("Horse").position.y
 
 
 func break_guard() -> void:
@@ -393,11 +393,12 @@ func _go_volley() -> void:
 	blow_i = 0
 	move_name = "volley"
 	_set_state("volley")
-	play_action("Spell_Simple_Shoot", 0.7, 0.15)
+	_attack_clip("Boss_Call")
 	level.audio.play_at("roar", position, -8.0, 1.3)
 
 
 func _on_volley(dt: float, to: Vector3, _dist: float) -> void:
+	_hold_clip("Boss_Call", 1.9)
 	turn_towards(to, dt, 4.0)
 	if blow_i < int(move.shots) and st_t > wind + blow_i * move.get("each", 0.28):
 		var h: SliceHero = level.hero
@@ -414,14 +415,15 @@ func _go_hurl() -> void:
 	blow_i = 0
 	move_name = "hurl"
 	_set_state("hurl")
-	_attack_clip("OverhandThrow")
+	_attack_clip("Boss_Throw")
 
 
 func _on_hurl(dt: float, to: Vector3, _dist: float) -> void:
 	turn_towards(to, dt, 6.0)
 	if blow_i < int(move.shots) and st_t > wind + blow_i * 0.8:
 		if blow_i > 0:
-			play_action("OverhandThrow", 1.2, 0.1)
+			play_action("Boss_Throw", 1.05, 0.12)
+			anim.seek(0.15, true)
 		var h: SliceHero = level.hero
 		_drop(h.position + h.vel * Vector3(1, 0, 1) * 0.6, move.get("what", "stone"), move.radius, move.dmg, 0.9, position + Vector3(0, tall() * 0.9, 0))
 		blow_i += 1
@@ -488,7 +490,7 @@ func _go_quake() -> void:
 	blow_i = 0
 	move_name = "quake"
 	_set_state("quake")
-	_attack_clip("Overhead_Slam")
+	_attack_clip("Boss_Stamp")
 	_mark("ring", position, 0.0, {"far": 3.0})
 
 
@@ -553,7 +555,7 @@ func _go_lanes() -> void:
 	_glint = false
 	move_name = "lanes"
 	_set_state("lanes")
-	play_action("Spell_Simple_Shoot", 0.6, 0.15)
+	_attack_clip("Boss_Cast")
 	var n: int = move.count
 	var yaw := atan2(level.hero.position.x - position.x, level.hero.position.z - position.z)
 	for i in n:
@@ -659,13 +661,14 @@ func _go_pull() -> void:
 	_t2 = 0.0
 	move_name = "pull"
 	_set_state("pull")
-	play_action("Spell_Simple_Shoot", 0.4, 0.15)
+	_attack_clip("Boss_Cast")
 	action_left = 9.0
 	level.audio.play_at("roar", position, -4.0, 0.55)
 	level.hud.toast(move.get("says", "Something drags at your shadow. Get behind a pillar!"))
 
 
 func _on_pull(dt: float, to: Vector3, dist: float) -> void:
+	_hold_clip("Boss_Cast", 1.3)
 	turn_towards(to, dt, 5.0)
 	var h: SliceHero = level.hero
 	if st_t > wind and st_t < wind + move.get("last", 3.5):
@@ -684,6 +687,7 @@ func _on_pull(dt: float, to: Vector3, dist: float) -> void:
 			_t2 = 0.7
 			_drop(h.position + h.vel * 0.4, "stone", 1.5, move.dmg, 0.8, position + Vector3(0, 2, 0))
 	elif st_t >= wind + move.get("last", 3.5):
+		anim.speed_scale = 1.0
 		stop_action()
 		_done_far()
 
@@ -702,7 +706,7 @@ func _go_gust() -> void:
 
 func _go_summon() -> void:
 	_set_state("calling")
-	play_action("Power_Burst", 1.9, 0.15)
+	play_action("Boss_Roar", 1.1, 0.15)
 	level.audio.play_at("roar", position, 0.0, 0.9)
 	var who: Array = move.who
 	for i in who.size():

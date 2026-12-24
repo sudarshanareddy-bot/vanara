@@ -367,7 +367,7 @@ func _go_stomp() -> void:
 	_glint = true
 	move_name = "stomp"
 	_set_state("stomp")
-	_attack_clip("Kick_Front")
+	_attack_clip("Boss_Stamp")
 	_mark("ring", position, 0.0, {"far": move.radius})
 
 
@@ -397,7 +397,7 @@ func _next_foot(w: float) -> void:
 	var to := (h.position + h.vel * Vector3(1, 0, 1) * 0.3 - position) * Vector3(1, 0, 1)
 	target_pos = level.world.in_ring(position + to.limit_length(7.5 * _big()), 1.0)
 	target_pos.y = level.world.floor_at(target_pos + Vector3(0, 1, 0), 0.0, false).y
-	_attack_clip("Kick_Front")
+	_attack_clip("Boss_Stamp")
 	_mark("ring", target_pos, 0.0, {"far": move.radius})
 
 

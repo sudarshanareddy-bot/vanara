@@ -99,14 +99,14 @@
    "far": 5.0,
    "blows": [
     {
-     "clip": "Two_Hand_Swing",
+     "clip": "Boss_Cleave",
      "wind": 1.0,
      "arc": 170,
      "range": 4.6,
      "dmg": 21
     },
     {
-     "clip": "Sword_Regular_C",
+     "clip": "Boss_Back",
      "wind": 0.75,
      "arc": 170,
      "range": 4.6,
@@ -120,21 +120,21 @@
    "far": 5.0,
    "blows": [
     {
-     "clip": "Two_Hand_Swing",
+     "clip": "Boss_Cleave",
      "wind": 0.9,
      "arc": 170,
      "range": 4.6,
      "dmg": 19
     },
     {
-     "clip": "Sword_Regular_C",
+     "clip": "Boss_Back",
      "wind": 0.65,
      "arc": 170,
      "range": 4.6,
      "dmg": 17
     },
     {
-     "clip": "Sword_Regular_A",
+     "clip": "Boss_Hew",
      "wind": 1.0,
      "arc": 360,
      "range": 4.6,

@@ -2780,7 +2780,7 @@ func damage_number(pos: Vector3, amount: float, crit: bool) -> void:
 func ground_impact(pos: Vector3, power: float) -> void:
 	SliceFx.burst(self, pos + Vector3(0, 0.1, 0), "dust", Vector3.UP, power)
 	SliceFx.burst(self, pos + Vector3(0, 0.1, 0), "stones", Vector3.UP, minf(power, 2.0) * 0.8)
-	SliceBits.of(self).wave(pos, 1.7 + 1.5 * power, (SliceFx.earth_at(self, pos)[0] as Color).lightened(0.25), 0.42, false, 0.5 / sqrt(maxf(power, 1.0)))
+	SliceBits.of(self).wave(pos, 1.7 + 1.5 * power, (SliceFx.earth_at(self, pos)[0] as Color).lerp(Color(0.84, 0.77, 0.66), 0.45), 0.42, false, 0.5 / sqrt(maxf(power, 1.0)))
 	audio.play_at("slam", pos, -2.0 + power * 2.0, 1.0 / sqrt(power))
 	kick(0.2 * power)
 

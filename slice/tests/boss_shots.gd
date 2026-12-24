@@ -387,3 +387,57 @@ func _opt(name_: String, or_else: String) -> String:
 		if a.begins_with(name_ + "="):
 			return a.substr(name_.length() + 1)
 	return or_else
+
+
+## Each move of a boss once, from the side, for judging him frame by frame:
+##   level=blocky_kishkindha scene=moves only=club,slam,rush every=2 far=9 turn=60
+func _moves() -> void:
+	_clear()
+	var gate: Vector3 = lv.plan.boss_at + Vector3(0, 0, -7)
+	lv.arena.told["intro"] = true
+	lv.stage = "roam"
+	h.mover.pos = gate
+	h.mover._go("ground")
+	if not is_instance_valid(lv.boss):
+		lv._start_boss()
+	h.max_hp = 99999.0
+	h.hp = 99999.0
+	await _at(gate)
+	var b := lv.boss as SliceBoss
+	var ids: Array = b.plan.moves.keys() if _opt("only", "") == "" else Array(_opt("only", "").split(","))
+	var was := step
+	var side := [deg_to_rad(float(_opt("turn", "60")))]
+	var far := float(_opt("far", "3.4")) * b.tall()
+	step = 100000
+	await _wait(1.6)
+	var eye := func():
+		var c: Vector3 = b.global_position + Vector3(0, b.tall() * 0.5, 0)
+		var from: Vector3 = c + Vector3(sin(side[0]), 0.16, cos(side[0])) * far
+		RenderingServer.camera_set_transform(lv.cam.get_camera_rid(), Transform3D(Basis(), from).looking_at(c, Vector3.UP))
+		RenderingServer.camera_set_perspective(lv.cam.get_camera_rid(), 34.0, 0.05, 900.0)
+	RenderingServer.frame_pre_draw.connect(eye)
+	for id: String in ids:
+		b.stop_action()
+		b.anim.speed_scale = 1.0
+		b._clear_marks()
+		b._next = ""
+		b.cd = 99.0
+		b.lift = 0.0
+		b.position = lv.arena.centre
+		h.mover.pos = lv.arena.centre + Vector3(0, 0, -float(_opt("gap", "5.5")))
+		b.facing = PI
+		b._set_state("chase")
+		await _wait(0.4)
+		folder = "%s_%s" % [_opt("boss", "b"), id]
+		DirAccess.make_dir_recursive_absolute("res://shots/moves/" + folder)
+		n = 0
+		step = was
+		if id == "shove":
+			b._throw_off()
+		elif id == "reel":
+			b.open_up(2.6, "crash")
+		else:
+			b.begin(id)
+		await _wait(float(_opt("secs", "3.4")))
+		step = 100000
+	RenderingServer.frame_pre_draw.disconnect(eye)

@@ -82,6 +82,7 @@ var own_look := {} ## what differs from KINDS: a boss, or somebody who only look
 var look := {} ## his line in SliceRakshasa.KINDS
 var gear: Array[ShaderMaterial] = [] ## what he wears and holds: his eyes glow through it
 var arrow: MeshInstance3D ## on the string while he draws
+var lift := 0.0 ## metres he is off the ground in a leap (bosses)
 var arms := {} ## side -> the weapon in that hand
 var prey: SliceWard ## what he has come to break; Angada only when he stands in the way
 var flee_to := Vector3.ZERO ## where he runs to in the state "flee" (tasks/chase.gd)
@@ -849,7 +850,7 @@ func _finish(dt: float, before: Vector3) -> void:
 			level.audio.play_at("growl%d" % (randi() % 2), global_position, -10.0, randf_range(0.85, 1.15) * (0.7 if heavy() else 1.25 if kind == "scout" else 1.0))
 	tick_common(dt)
 	if state != "emerge":
-		model.position.y = 0.0
+		model.position.y = lift
 
 
 func _stand_on_world(dt: float, before: Vector3) -> void:

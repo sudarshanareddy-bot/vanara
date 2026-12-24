@@ -46,7 +46,7 @@ void vertex() {
 			float r = size * e;
 			float crest = p.y > 0.5 && p.y < 1.5 ? 1.0 : 0.0;
 			vec3 d = vec3(p.x, 0.0, p.z);
-			p = d * max(r + (p.y - 1.0) * wide, 0.0) + vec3(0.0, 0.02 + crest * wide * 1.5, 0.0);
+			p = d * max(r + (p.y - 1.0) * wide, 0.0) + vec3(0.0, 0.02 + crest * wide * 1.5 - 0.3 * smoothstep(0.5, 0.8, k), 0.0);
 			n = normalize(d * (NORMAL.y == 0.0 && VERTEX.y > 1.0 ? 1.0 : 0.3) + vec3(0.0, 1.0, 0.0));
 		} else {
 			// how far it has come, slowed by the air, and once it is down it bounces a little
