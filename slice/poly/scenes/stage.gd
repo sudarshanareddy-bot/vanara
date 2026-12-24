@@ -324,10 +324,26 @@ func ground_at(x: float, z: float) -> Vector3:
 	return Vector3(x, y, z)
 
 
+## Where a sole comes to rest: on what lies highest under heel, ball and sides, never down in a crack.
+func tread(x: float, z: float, on: Vector3, size := 1.0) -> Vector3:
+	var key := Vector3i(roundi(x * 200.0), roundi(z * 200.0), roundi(atan2(on.x, on.z) * 20.0))
+	if not _treads.has(key):
+		var side := Vector3(on.z, 0, -on.x) * 0.045 * size
+		var y := -INF
+		for k in [-0.07, 0.0, 0.07, 0.14, 0.20]:
+			for w in [-1.0, 1.0]:
+				var p: Vector3 = Vector3(x, 0, z) + on * float(k) * size + side * float(w)
+				y = maxf(y, ground_at(p.x, p.z).y)
+		_treads[key] = y
+	return Vector3(x, _treads[key], z)
+
+
 # ------------------------------------------------------------------ people
 ## A person is posed anew for every picture: a moment of a clip, the back bent as
 ## wanted, then feet, arms and hands brought to where they have something to do.
 ## A hand is never turned by hand: it follows the thing it holds and its own forearm.
+var _treads := {}
+var _courses := {} ## walker -> how high the ground is along his way, smoothed
 var bent := {} ## who -> the most his wrists have bent, in degrees: a check
 
 func person(who: String, at: Vector3, face: float, size := 1.0, hands := ["open", "open"], clip := "Idle") -> Node3D:
@@ -343,6 +359,7 @@ func person(who: String, at: Vector3, face: float, size := 1.0, hands := ["open"
 	f.set_meta("len", anim.get_animation(clip).length)
 	if f.has_meta("cloth"):
 		cloths.append(f.get_meta("cloth"))
+	people.append(f)
 	begin(f, 0.4)
 	return f
 
@@ -486,7 +503,8 @@ func in_hand(f: Node3D, s: String) -> Transform3D:
 func feet(f: Node3D, l: Array, r: Array) -> void:
 	for q in [["L", l], ["R", r]]:
 		var p: Vector3 = f.global_transform * Vector3(q[1][0], 0, q[1][1])
-		foot(f, q[0], ground_at(p.x, p.z) + Vector3.UP * (q[1][3] if q[1].size() > 3 else 0.0), q[1][2], q[1][4] if q[1].size() > 4 else 0.0)
+		var on := f.global_transform.basis.orthonormalized() * Basis(Vector3.UP, q[1][2]) * Vector3.BACK
+		foot(f, q[0], tread(p.x, p.z, on, f.scale.y) + Vector3.UP * (q[1][3] if q[1].size() > 3 else 0.0), q[1][2], q[1][4] if q[1].size() > 4 else 0.0)
 
 
 func foot(f: Node3D, s: String, at: Vector3, turn: float, tip := 0.0) -> void:
@@ -495,7 +513,8 @@ func foot(f: Node3D, s: String, at: Vector3, turn: float, tip := 0.0) -> void:
 	var rest := sk.get_bone_global_rest(sk.find_bone("DEF-foot." + s))
 	var high: float = (rest.origin.y - 0.012) * f.scale.y
 	var ahead := own * Basis(Vector3.UP, turn) * Vector3.BACK
-	limb(f, "DEF-thigh." + s, "DEF-shin." + s, "DEF-foot." + s, at + Vector3.UP * high - ahead * tip * 0.05, ahead)
+	var long: float = (sk.get_bone_global_rest(sk.find_bone("DEF-toe." + s)).origin - rest.origin).length() * f.scale.y
+	limb(f, "DEF-thigh." + s, "DEF-shin." + s, "DEF-foot." + s, at + Vector3.UP * (high + maxf(0.0, sin(tip)) * long) + ahead * (1.0 - cos(tip)) * long, ahead) # the heel lifts, the ball of the foot stays down
 	_put(f, "DEF-foot." + s, Transform3D(own * Basis(Vector3.UP, turn) * Basis(Vector3.RIGHT, tip) * rest.basis.orthonormalized(), _bone(f, "DEF-foot." + s).origin))
 	_put(f, "DEF-toe." + s, Transform3D(own * Basis(Vector3.UP, turn) * Basis(Vector3.RIGHT, tip * 0.3) * sk.get_bone_global_rest(sk.find_bone("DEF-toe." + s)).basis.orthonormalized(), _bone(f, "DEF-toe." + s).origin))
 
@@ -504,11 +523,11 @@ func foot(f: Node3D, s: String, at: Vector3, turn: float, tip := 0.0) -> void:
 func walk(f: Node3D, path: Callable, s: float, stride := 0.62, wide := 0.11, t := 0.0, turns := {}, drop := 0.05, lift := 0.16) -> void:
 	var at: Vector3 = path.call(s)
 	var on: Vector3 = (path.call(s + 0.2) - at) * Vector3(1, 0, 1)
-	var here := ground_at(at.x, at.z).y * 0.5 + (ground_at(at.x + on.x, at.z + on.z).y + ground_at(at.x - on.x, at.z - on.z).y) * 0.25
+	var here := _course(f, path, s, stride, wide)
 	f.position = Vector3(at.x, here - 0.02, at.z)
 	f.rotation.y = atan2(on.x, on.z)
 	var ph := s / stride
-	begin(f, t, turns, drop + 0.025 * cos(ph * TAU))
+	begin(f, t, turns, drop + 0.012 * cos(ph * TAU))
 	for q in [["L", 0.0], ["R", 1.0]]:
 		var c: float = ph - q[1] # this foot is set down at even counts of its own
 		var k: float = floorf(c / 2.0) * 2.0 + q[1]
@@ -516,14 +535,31 @@ func walk(f: Node3D, path: Callable, s: float, stride := 0.62, wide := 0.11, t :
 		var go := smoothstep(0.55, 1.0, u)
 		var p0 := _step(path, k * stride + stride * 0.55, wide if q[0] == "L" else -wide)
 		var p1 := _step(path, (k + 2.0) * stride + stride * 0.55, wide if q[0] == "L" else -wide)
-		foot(f, q[0], p0.lerp(p1, go) + Vector3.UP * lift * sin(go * PI), 0.08 if q[0] == "L" else -0.08, minf(0.55, lift * 3.4) * smoothstep(0.42, 0.62, u) * (1.0 - smoothstep(0.7, 1.0, u)))
+		var way_on := p0.lerp(p1, go)
+		way_on.y = lerpf(p0.y, p1.y, smoothstep(0.0, 1.0, go)) + maxf(lift, absf(p1.y - p0.y) * 0.6 + 0.04) * sin(go * PI)
+		foot(f, q[0], way_on, 0.08 if q[0] == "L" else -0.08, minf(0.55, lift * 3.4) * smoothstep(0.42, 0.62, u) * (1.0 - smoothstep(0.7, 1.0, u)))
 
 
 func _step(path: Callable, s: float, side: float) -> Vector3:
 	var a: Vector3 = path.call(s)
 	var on: Vector3 = ((path.call(s + 0.1) - a) * Vector3(1, 0, 1)).normalized()
 	var p := a + Vector3(on.z, 0, -on.x) * side
-	return ground_at(p.x, p.z)
+	return tread(p.x, p.z, on)
+
+
+## The height he walks at: midway between the footholds behind and before him, one flowing line.
+func _course(f: Node3D, path: Callable, s: float, stride: float, wide: float) -> float:
+	var c: Dictionary = _courses.get_or_add(f, {})
+	var x := s / stride
+	var sum := 0.0
+	var all := 0.0
+	for k in range(floori(x) - 3, floori(x) + 4):
+		if not c.has(k):
+			c[k] = _step(path, k * stride + stride * 0.55, wide if posmod(k, 2) == 0 else -wide).y
+		var w := exp(-pow((x + 0.0 - k) / 1.3, 2.0))
+		sum += float(c[k]) * w
+		all += w
+	return sum / all
 
 
 ## A great golden mace: the ball at `at`, the handle along `along`.
@@ -574,6 +610,7 @@ func staff() -> Node3D: # held 1.25 above its foot
 
 # ------------------------------------------------------------------ one picture, or a film
 ## pic at=2.5 out=x.png   or   film out=folder from=0 to=7 (24 pictures a second)
+var people: Array[Node3D] = []
 var cloths: Array[PolyCloth] = []
 var clocks := [] ## materials that move with the time of the scene
 var opt := {"out": "/tmp/x.png", "at": "1.0", "from": "0", "to": "6", "fps": "24"}
@@ -586,6 +623,9 @@ func options() -> void:
 func play(moment: Callable) -> void:
 	get_viewport().msaa_3d = Viewport.MSAA_4X
 	RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM)
+	if opt.has("measure"):
+		_measure(moment)
+		return
 	var film: bool = opt.has("film")
 	var n := int((float(opt.to) - float(opt.from)) * float(opt.fps)) if film else 1
 	for i in n:
@@ -615,4 +655,50 @@ func play(moment: Callable) -> void:
 		if bent[w] > 62.0:
 			print("WRIST ", w, " ", roundi(bent[w]))
 	print("saved")
+	get_tree().quit()
+
+
+## measure=1 from= to= : no pictures; how steady everybody stands. For each person, over the whole time:
+## the largest step of the hips from one picture to the next beyond a smooth course, how far a sole goes
+## into the ground or a resting one hangs above it, and how far a resting foot slides (all in cm).
+func _measure(moment: Callable) -> void:
+	var dt := 1.0 / float(opt.fps)
+	var log := {}
+	for i in roundi((float(opt.to) - float(opt.from)) / dt):
+		moment.call(float(opt.from) + i * dt)
+		for f in people:
+			var hip := bone_at(f, "DEF-hips")
+			var row := [hip.y]
+			for q in ["L", "R"]:
+				var sk: Skeleton3D = f.get_meta("skel")
+				var at := bone_at(f, "DEF-foot." + q)
+				var sole: float = at.y - (sk.get_bone_global_rest(sk.find_bone("DEF-foot." + q)).origin.y - 0.012) * f.scale.y
+				var toe := bone_at(f, "DEF-toe." + q)
+				var tip: float = toe.y - (sk.get_bone_global_rest(sk.find_bone("DEF-toe." + q)).origin.y - 0.012) * f.scale.y
+				var on := ((toe - at) * Vector3(1, 0, 1)).normalized()
+				var under := tread(at.x, at.z, on, f.scale.y).y
+				row.append_array([sole - under, tip - under, at])
+			log.get_or_add(f.name, []).append(row)
+	for w in log:
+		var l: Array = log[w]
+		var jerk := 0.0
+		var low := INF
+		var high := -INF
+		var sink := 0.0
+		var rise := 0.0
+		var slide := 0.0
+		for i in l.size():
+			low = minf(low, l[i][0])
+			high = maxf(high, l[i][0])
+			if i > 1:
+				jerk = maxf(jerk, absf(l[i][0] - 2.0 * l[i - 1][0] + l[i - 2][0]))
+			for q in [1, 4]:
+				if i > 0 and (l[i][q + 2] - l[i - 1][q + 2]).length() < 0.004: # at rest
+					sink = maxf(sink, -minf(l[i][q], l[i][q + 1]))
+					rise = maxf(rise, l[i][q])
+				if i > 0:
+					var go: Vector3 = l[i][q + 2] - l[i - 1][q + 2]
+					if minf(l[i][q], l[i - 1][q]) < 0.03:
+						slide = maxf(slide, Vector2(go.x, go.z).length() if go.length() < 0.02 else 0.0)
+		print("%-20s hips move %5.1f  jump %5.2f | sinks %5.1f  hangs %5.1f  slides %4.2f" % [w, (high - low) * 100, jerk * 100, sink * 100, rise * 100, slide * 100])
 	get_tree().quit()

@@ -190,7 +190,10 @@ func _people() -> void:
 func _stand(f: Node3D, l: Array, r: Array) -> void: # he stands as high as the ground under his feet
 	var a: Vector3 = f.global_transform * Vector3(l[0], 0, l[1])
 	var b: Vector3 = f.global_transform * Vector3(r[0], 0, r[1])
-	f.position.y = minf(ground_at(a.x, a.z).y, ground_at(b.x, b.z).y) * 0.7 + 0.3 * maxf(ground_at(a.x, a.z).y, ground_at(b.x, b.z).y)
+	var on := f.global_transform.basis.orthonormalized() * Vector3.BACK
+	var y0 := tread(a.x, a.z, on, f.scale.y).y
+	var y1 := tread(b.x, b.z, on, f.scale.y).y
+	f.position.y = minf(y0, y1) * 0.7 + 0.3 * maxf(y0, y1)
 
 
 func _overhead(f: Node3D, b: Dictionary, high: float, t: float, seed_v: float) -> void:
