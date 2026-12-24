@@ -1,0 +1,203 @@
+{
+	"about": "Written by tools/levels (ch3.py). See tools/levels/kit.py before changing it by hand.",
+	"format": 1,
+	"id": "c3_39_seizer",
+	"name": "The Shadow Seizer",
+	"kicker": "CHAPTER THREE",
+	"intro": "The evening watch has stopped moving. Not one of them has fallen. They stand there as if nailed to the sand.",
+	"number": 39,
+	"chapter": 3,
+	"source": "Side story, after Valmiki, Sundara Kanda 1",
+	"goal": "Find what holds them",
+	"seed": 139,
+	"realm": "shore",
+	"start": [0, 0],
+	"trail": [
+		[0, 0, 0, 0, 2.9],
+		[-3.5, -1.4, -4.8, 0.1, 2.0],
+		[3.1, 3.2, 4.0, 2.1, 1.5],
+		[0.5, -3.1, -0.8, -3.9, 1.5],
+		[0, 0, -10, 16, 3.2],
+		[-10, 16, -10, 16, 3.0],
+		[-6.7, 15.5, -7.2, 13.9, 1.7],
+		[-11.4, 14.1, -12.6, 15.5, 1.8],
+		[-10, 16, 4, 34, 3.2],
+		[4, 34, 4, 34, 3.1],
+		[7.2, 36.1, 8.1, 34.8, 1.6],
+		[3.8, 29.5, 2.3, 28.8, 1.7],
+		[1.4, 36.0, 1.8, 37.9, 2.0],
+		[4, 34, -8, 50, 3.2],
+		[-8, 50, -8, 50, 3.1],
+		[-10.0, 48.5, -11.7, 49.9, 2.2],
+		[-7.4, 52.0, -5.2, 52.7, 2.3],
+		[-6.2, 47.4, -7.6, 45.6, 2.3],
+		[-8, 50, 0, 76, 3.2],
+		[0, 76, 0, 76, 3.1],
+		[5.3, 72.2, 4.4, 71.2, 1.3],
+		[-3.5, 72.6, -5.1, 73.8, 2.0],
+		[2.8, 82.3, 4.8, 82.5, 2.0],
+		[0, 76, 0, 76, 13.0]
+	],
+	"sky": {"time": "evening", "weather": "clear", "changes": []},
+	"tasks": [
+		{
+			"type": "talk",
+			"id": "t_shadow",
+			"title": "Laghu",
+			"kicker": "CHAPTER THREE",
+			"goal": "Speak with Laghu",
+			"area": [0, 0, 8],
+			"entry": [0, 0],
+			"main": true,
+			"say": "shadow",
+			"clear": [[0, 0, 8]]
+		},
+		{
+			"type": "marks",
+			"id": "shade",
+			"title": "Cut the Shadows Loose",
+			"kicker": "CHAPTER THREE",
+			"goal": "Strike the threads of shadow",
+			"area": [-10, 16, 6],
+			"entry": [-10, 16],
+			"after": "t_shadow",
+			"main": true,
+			"done": {"title": "They fall down and breathe", "lore": "\"I could hear you,\" one says. \"All the time I could hear you.\""},
+			"what": "black_banner",
+			"by": "blow",
+			"blows": 1,
+			"marks": [[-12, 17], [-8, 16]],
+			"guards": [{"kind": "scout", "at": [-7.5, 20.3]}, {"kind": "ghoul", "at": [-12.5, 11.7]}],
+			"clear": [[-10, 16, 6]]
+		},
+		{
+			"type": "marks",
+			"id": "shade2",
+			"title": "Three More",
+			"kicker": "CHAPTER THREE",
+			"goal": "Free the rest of the watch",
+			"area": [4, 34, 8],
+			"entry": [4, 34],
+			"after": "shade",
+			"main": true,
+			"done": {"title": "Follow the threads", "lore": "They all run to the same place, where the water is darker."},
+			"what": "black_banner",
+			"by": "blow",
+			"blows": 1,
+			"marks": [[1, 35], [7, 35], [4, 37]],
+			"guards": [
+				{"kind": "ghoul", "at": [7.0, 39.2]},
+				{"kind": "ghoul", "at": [9.2, 31.0]},
+				{"kind": "warrior", "at": [1.0, 28.8], "beat": [[1.0, 28.8], [7.0, 39.2]]},
+				{"kind": "archer", "at": [-1.2, 37.0]}
+			],
+			"clear": [[4, 34, 8]]
+		},
+		{
+			"type": "marks",
+			"id": "pools",
+			"title": "Her Pools",
+			"kicker": "CHAPTER THREE",
+			"goal": "Freeze her pools with Varuna's water",
+			"area": [-8, 50, 7],
+			"entry": [-8, 50],
+			"after": "shade2",
+			"main": true,
+			"done": {"title": "She has noticed", "lore": "The tide goes out all at once, as if somebody had breathed in."},
+			"what": "water",
+			"by": "varuna",
+			"marks": [[-11, 52], [-5, 52], [-8, 48]],
+			"guards": [{"kind": "ghoul", "at": [-5.0, 55.2]}, {"kind": "ghoul", "at": [-5.0, 44.8]}, {"kind": "sorcerer", "at": [-14.0, 50.0]}],
+			"clear": [[-8, 50, 7]]
+		}
+	],
+	"lamps": [
+		{"id": "watch", "name": "The Evening Watch", "at": [5, 2], "wake": [3.0, 2.2]},
+		{"id": "tide", "name": "The Tide Line", "at": [-3, 47], "wake": [-5.0, 47.2]}
+	],
+	"buildings": [["temple_red", 5.8, 16.0, -2.79, 1.0], ["tower_a", 6.6, 48.8, -2.97, 1.0], ["relief_wall", -19.5, 59.6, 2.27, 1.0]],
+	"hills": [
+		[20.5, 50.3, 7.2, 6.3],
+		[-20.2, 87.3, 7.1, 6.1],
+		[-21.1, 88.3, 3.7, 4.6],
+		[-22.2, 6.7, 7.7, 4.6],
+		[17.5, -7.7, 8.4, 5.6],
+		[16.6, -7.7, 4.4, 4.2],
+		[-24.5, 37.1, 8.5, 4.5],
+		[-25.7, 35.9, 4.4, 3.4],
+		[-16.7, -10.1, 6.6, 4.7],
+		[19.8, 23.5, 6.7, 6.3],
+		[20.4, 89.9, 8.6, 5.8],
+		[20.4, 88.9, 4.5, 4.3]
+	],
+	"palms": [
+		[-7, 81],
+		[7, 82],
+		[6, 69],
+		[-7, 70],
+		[-6, 19],
+		[9, 38],
+		[-12, 53],
+		[12.1, 64.9],
+		[2.1, -13.1],
+		[2.1, 9.1],
+		[13.4, 34.8],
+		[-7.5, 28.8],
+		[-13.6, 7.3],
+		[-5.8, -10.9],
+		[-13.1, 63.8],
+		[-12.3, 42.7]
+	],
+	"animals": [
+		{"kind": "macaque", "at": [-10.3, -2.6]},
+		{"kind": "peacock", "at": [-10.9, 86.4]},
+		{"kind": "chital", "at": [-13.7, 43.3]},
+		{"kind": "macaque", "at": [17.5, 12.5]},
+		{"kind": "macaque", "at": [-25.4, 54.3]},
+		{"kind": "peacock", "at": [13.2, 20.1]},
+		{"kind": "chital", "at": [15.0, 55.3]},
+		{"kind": "kite", "at": [-10, 16], "up": -1},
+		{"kind": "myna", "at": [-8, 50], "up": -1}
+	],
+	"camps": [],
+	"folk": [
+		{"at": [-10.0, 19.4], "yaw": 180, "look": "runner", "tint": "c0a070", "clip": "Idle_Hurt", "when": ["!done:shade"]},
+		{"at": [-10.0, 12.6], "yaw": 0, "look": "runner", "clip": "Idle_Hurt", "when": ["!done:shade"]},
+		{"at": [4.0, 38.4], "yaw": 180, "look": "runner", "tint": "d8b080", "clip": "Idle_Hurt", "when": ["!done:shade2"]},
+		{"at": [7.8, 31.8], "yaw": 300, "look": "chapala", "tint": "e8703c", "clip": "Idle_Hurt", "when": ["!done:shade2"]},
+		{"at": [0.2, 31.8], "yaw": 60, "look": "runner", "clip": "Idle_Hurt", "when": ["!done:shade2"]}
+	],
+	"places": [
+		{
+			"id": "start",
+			"name": "From the beginning",
+			"what": "The evening watch has stopped moving. Not one of them has fallen. They stand there as if nailed to the sand."
+		}
+	],
+	"gift": "varuna",
+	"boss": {"file": "seizer", "at": [0, 76], "ring": 14.5, "burnt": 0, "lamp": "tide", "goal": "Bring down the Shadow Seizer"},
+	"ending": {
+		"title": "THE SHADOWS RUN HOME",
+		"text": "They run back over the sand to their owners like dogs that have been called. That night the spring goes quiet, and the gift with it.",
+		"page": "The Shadows Run Home",
+		"kicker": "The Shadow Seizer",
+		"says": "They run back over the sand to their owners like dogs that have been called. That night the spring goes quiet, and the gift with it."
+	},
+	"meadows": [[0, 0, 8], [-10, 16, 6], [4, 34, 8], [-8, 50, 7], [0, 76, 13]],
+	"land": {"middle": [-3.0, 38.0], "half": [34, 62.0]},
+	"country": {
+		"hills": 1,
+		"places": [
+			{
+				"name": "Mahendra",
+				"kind": "hill",
+				"at": [230, 260],
+				"r": 130,
+				"h": 110,
+				"note": "The hill from which Hanuman leapt",
+				"map": [-0.4, -0.5]
+			}
+		]
+	},
+	"story": "c3_39_seizer"
+}

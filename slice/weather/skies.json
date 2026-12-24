@@ -10,20 +10,33 @@
 		"morning": {
 			"name": "Early morning", "dome": 0.9, "top": [0.55, 0.68, 0.88], "sun": [1.0, 0.80, 0.58], "power": 1.75, "high": 30, "from": 205,
 			"sky": 0.85, "own": 0.35, "shade": [0.66, 0.74, 0.90], "back": 0.9,
-			"fog": [0.84, 0.80, 0.76], "fog_thick": 0.0045, "mist": 0.008, "mist_col": [0.98, 0.92, 0.84],
-			"colour": 1.12, "contrast": 1.04, "sight": 1.0, "night": 0.0, "petals": 0.7, "pollen": 1.0, "fireflies": 0.0, "halo": 1.0
+			"fog": [0.84, 0.80, 0.76], "fog_thick": 0.0028, "mist": 0.0045, "mist_col": [0.98, 0.92, 0.84],
+			"colour": 1.2, "contrast": 1.1, "sight": 1.0, "night": 0.0, "petals": 0.7, "pollen": 1.0, "fireflies": 0.0, "halo": 1.0
 		},
 		"evening": {
 			"name": "Evening", "dome": 0.9, "top": [0.44, 0.5, 0.74], "sun": [1.0, 0.81, 0.57], "power": 2.15, "high": 30, "from": 128,
 			"sky": 0.95, "own": 0.45, "shade": [0.76, 0.72, 0.86], "back": 0.85,
-			"fog": [0.94, 0.78, 0.62], "fog_thick": 0.0035, "mist": 0.006, "mist_col": [1.0, 0.84, 0.66],
-			"colour": 1.16, "contrast": 1.06, "sight": 1.0, "night": 0.0, "petals": 1.0, "pollen": 1.0, "fireflies": 0.0, "halo": 1.0
+			"fog": [0.94, 0.78, 0.62], "fog_thick": 0.0026, "mist": 0.004, "mist_col": [1.0, 0.84, 0.66],
+			"colour": 1.2, "contrast": 1.09, "sight": 1.0, "night": 0.0, "petals": 1.0, "pollen": 1.0, "fireflies": 0.0, "halo": 1.0
 		},
 		"dusk": {
 			"name": "Dusk", "dome": 1.0, "top": [0.24, 0.25, 0.5], "sun": [1.0, 0.77, 0.64], "power": 1.5, "high": 26, "from": 118,
 			"sky": 1.35, "own": 0.75, "shade": [0.68, 0.72, 0.90], "back": 0.55,
-			"fog": [0.62, 0.58, 0.72], "fog_thick": 0.0045, "mist": 0.008, "mist_col": [0.84, 0.76, 0.92],
-			"colour": 1.08, "contrast": 1.06, "sight": 0.85, "night": 0.45, "petals": 0.5, "pollen": 0.0, "fireflies": 0.55, "halo": 1.5
+			"fog": [0.62, 0.58, 0.72], "fog_thick": 0.003, "mist": 0.005, "mist_col": [0.84, 0.76, 0.92],
+			"colour": 1.14, "contrast": 1.1, "sight": 0.85, "night": 0.45, "petals": 0.5, "pollen": 0.0, "fireflies": 0.55, "halo": 1.5
+		},
+		"cave": {
+			"name": "Under the earth", "dome": 1.0, "top": [0.01, 0.012, 0.02], "sun": [0.62, 0.74, 1.0], "power": 0.42, "high": 74, "from": 200,
+			"sky": 0.62, "own": 1.0, "shade": [0.34, 0.42, 0.58], "back": 0.0,
+			"fog": [0.05, 0.07, 0.1], "fog_thick": 0.010, "mist": 0.004, "mist_col": [0.4, 0.5, 0.7],
+			"colour": 1.0, "contrast": 1.08, "sight": 0.6, "night": 0.9, "petals": 0.0, "pollen": 0.0, "fireflies": 0.35, "halo": 3.4,
+			"says": "Dark. Keep to the light you carry"
+		},
+		"glow": {
+			"name": "Light without a sun", "dome": 1.0, "top": [0.5, 0.36, 0.12], "sun": [1.0, 0.86, 0.55], "power": 1.9, "high": 66, "from": 160,
+			"sky": 1.05, "own": 0.8, "shade": [0.95, 0.8, 0.5], "back": 0.6,
+			"fog": [0.95, 0.76, 0.4], "fog_thick": 0.004, "mist": 0.006, "mist_col": [1.0, 0.86, 0.55],
+			"colour": 1.16, "contrast": 1.05, "sight": 1.0, "night": 0.0, "petals": 1.0, "pollen": 1.0, "fireflies": 0.4, "halo": 1.0
 		},
 		"night": {
 			"name": "Night", "dome": 1.0, "top": [0.03, 0.06, 0.16], "sun": [0.66, 0.84, 1.0], "power": 1.45, "high": 56, "from": 215,
@@ -43,7 +56,7 @@
 			"rain": 0.0, "wet": 0.0, "wind": 1.5, "low_mist": 0.0, "storm": 0.0, "sight": 1.0, "hear": 1.0, "petals": 1.0, "fireflies": 1.0
 		},
 		"mist": {
-			"name": "Mist", "sun": 0.75, "soft": 0.4, "sky": 1.05, "haze": 0.010, "mist": 0.009, "colour": 0.04,
+			"name": "Mist", "sun": 0.75, "soft": 0.4, "sky": 1.05, "haze": 0.006, "mist": 0.006, "colour": 0.06,
 			"rain": 0.0, "wet": 0.35, "wind": 0.5, "low_mist": 1.0, "storm": 0.0, "sight": 0.62, "hear": 1.0, "petals": 0.3, "fireflies": 0.6,
 			"says": "Mist. Nobody sees far in it"
 		},

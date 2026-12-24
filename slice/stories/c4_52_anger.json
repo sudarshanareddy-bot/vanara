@@ -1,0 +1,54 @@
+{
+	"about": "Rama's Anger",
+	"films": {
+		"opening": [
+			{
+				"picture": "search",
+				"from": [0.5, 0.6, 0.5],
+				"to": [0.5, 0.45, 0.9],
+				"tag": "Valmiki, Yuddha Kanda 21",
+				"says": "One day. Two days. Three. He lay on a bed of grass with his head on his arm and asked the sea to let them pass. Angada kept the watch. On the fourth morning Rama stood up."
+			}
+		]
+	},
+	"cast": {
+		"lakshmana": [{"when": [], "at": [-8.5, 2.5], "yaw": 135}],
+		"rama": [{"when": ["!done:top"], "at": [-4.4, 1.6], "yaw": 225}, {"when": ["done:top"], "at": [19, 87], "yaw": 135}],
+		"ocean": [{"when": ["done:top"], "at": [30.5, 97.5], "yaw": 212, "size": 3.4}],
+		"nala": [{"when": ["done:top"], "at": [25.4, 86.4], "yaw": 235}]
+	},
+	"talks": [
+		{
+			"id": "bow",
+			"who": "rama",
+			"when": ["!said:bow"],
+			"lines": [
+				["rama", "Lakshmana. My bow."],
+				["lakshmana", "Brother..."],
+				["rama", "Patience, they say, looks like weakness to those who have none. I will dry it up. The army can walk."],
+				["angada", "My lord, there are children in the camp. Down there, by the water."],
+				["rama", "Then you have as long as it takes me to string this."]
+			],
+			"calls": "Stand back from me, Angada."
+		},
+		{
+			"id": "ocean",
+			"who": "ocean",
+			"when": ["done:top", "!said:ocean"],
+			"lines": [
+				["ocean", "Put it away, son of Raghu. I beg you."],
+				["rama", "Three days I asked you."],
+				[
+					"ocean",
+					"Earth is hard, wind moves, fire burns, and I am deep. None of us can be otherwise. If I let one army walk over my floor, what am I?"
+				],
+				["ocean", "But I can carry. Among your people is a son of the builder of the gods. Whatever Nala lays on me I will hold up."],
+				["nala", "Me?"],
+				["ocean", "He never told you, did he?"],
+				["nala", "Nobody asked."]
+			],
+			"calls": "Enough! Enough. I am here."
+		}
+	],
+	"earned": [{"card": "ocean", "when": ["said:ocean"]}]
+}

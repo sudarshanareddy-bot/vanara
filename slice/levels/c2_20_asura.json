@@ -1,0 +1,156 @@
+{
+	"about": "Written by tools/levels (ch2.py). See tools/levels/kit.py before changing it by hand.",
+	"format": 1,
+	"id": "c2_20_asura",
+	"name": "The Great Asura",
+	"kicker": "CHAPTER TWO",
+	"intro": "It sleeps among the dead trees like a hill that somebody forgot.",
+	"number": 20,
+	"chapter": 2,
+	"source": "Valmiki, Kishkindha Kanda 48",
+	"goal": "Find out what lives here",
+	"seed": 120,
+	"realm": "cursed",
+	"start": [0, 0],
+	"trail": [
+		[0, 0, 0, 0, 3.1],
+		[2.5, -1.2, 1.1, -2.5, 1.9],
+		[-1.5, -2.5, -3.2, -2.2, 1.7],
+		[-0.7, 3.7, 1.1, 3.9, 1.9],
+		[0, 0, -10, 18, 3.2],
+		[-10, 18, -10, 18, 3.2],
+		[-7.2, 19.8, -5.9, 18.3, 2.0],
+		[-9.1, 16.0, -10.4, 15.1, 1.5],
+		[-10, 18, 4, 34, 3.2],
+		[4, 34, 4, 34, 3.0],
+		[-0.7, 34.7, -1.1, 36.0, 1.4],
+		[3.4, 36.9, 4.7, 37.3, 1.4],
+		[7.0, 32.3, 7.4, 30.9, 1.5],
+		[4, 34, 12, 52, 3.2],
+		[12, 52, 12, 52, 3.0],
+		[12.1, 55.4, 13.7, 55.4, 1.5],
+		[15.3, 53.1, 15.5, 50.9, 2.2],
+		[12, 52, 0, 78, 3.2],
+		[0, 78, 0, 78, 3.0],
+		[1.5, 84.5, 3.2, 84.3, 1.8],
+		[5.6, 72.7, 4.9, 70.9, 1.9],
+		[-5.0, 75.8, -6.6, 77.3, 2.2],
+		[0, 78, 0, 78, 13.0]
+	],
+	"sky": {"time": "evening", "weather": "clouds", "changes": []},
+	"tasks": [
+		{
+			"type": "talk",
+			"id": "t_ravana_q",
+			"title": "Chapala",
+			"kicker": "CHAPTER TWO",
+			"goal": "Speak with Chapala",
+			"area": [0, 0, 7],
+			"entry": [0, 0],
+			"main": true,
+			"say": "ravana_q",
+			"clear": [[0, 0, 7]]
+		},
+		{
+			"type": "fight",
+			"id": "servants",
+			"title": "What Follows the Giant",
+			"kicker": "CHAPTER TWO",
+			"goal": "Clear the way",
+			"area": [-10, 18, 6],
+			"entry": [-10, 18],
+			"after": "t_ravana_q",
+			"main": true,
+			"done": {"title": "They live on what he leaves", "lore": "It is not much."},
+			"guards": [
+				{"kind": "ghoul", "at": [-8.2, 21.1]},
+				{"kind": "ghoul", "at": [-6.9, 16.2]},
+				{"kind": "scout", "at": [-11.8, 14.9]},
+				{"kind": "ghoul", "at": [-13.1, 19.8]}
+			],
+			"clear": [[-10, 18, 8.0]]
+		},
+		{
+			"type": "marks",
+			"id": "deadwood",
+			"title": "His Bed of Trees",
+			"kicker": "CHAPTER TWO",
+			"goal": "Burn the fallen trees out of the way",
+			"area": [4, 34, 8],
+			"entry": [4, 34],
+			"after": "servants",
+			"main": true,
+			"done": {"title": "The bed is burning", "lore": "And the sleeper has noticed."},
+			"what": "timber",
+			"by": "agni",
+			"marks": [[2, 37], [7, 38], [5, 33]],
+			"guards": [{"kind": "ghoul", "at": [7.0, 39.2]}, {"kind": "ghoul", "at": [7.0, 28.8]}, {"kind": "brute", "at": [-2.0, 34.0]}],
+			"clear": [[4.0, 34.0, 9]]
+		},
+		{
+			"type": "reach",
+			"id": "run",
+			"title": "It Gets Up",
+			"kicker": "CHAPTER TWO",
+			"goal": "Go towards it",
+			"area": [11, 56, 5],
+			"entry": [12, 52],
+			"after": "deadwood",
+			"main": true,
+			"done": {"title": "It stands", "lore": "And goes on standing up, for quite some time."},
+			"clear": [[12, 52, 6]]
+		}
+	],
+	"lamps": [
+		{"id": "camp", "name": "The Dead Camp", "at": [5, 2], "wake": [3.0, 2.2]},
+		{"id": "before", "name": "Among the Uprooted Trees", "at": [17, 49], "wake": [15.0, 49.2]}
+	],
+	"buildings": [
+		["hero_stone", -10.0, 29.0, 3.14, 1.0],
+		["terrace_ruin", 22.7, 37.3, -1.75, 1.0],
+		["tower_c", 19.0, 64.1, -2.62, 1.0],
+		["temple_red", 19.1, 89.0, -2.09, 1.0]
+	],
+	"hills": [
+		[-25.3, 69.7, 7.6, 4.4],
+		[-11.9, 45.6, 6.0, 5.7],
+		[18.6, 4.9, 8.2, 5.8],
+		[17.7, 5.7, 4.3, 4.4],
+		[-26.2, 14.0, 6.9, 5.5],
+		[-22.1, 92.4, 6.9, 6.5],
+		[-11.5, -14.3, 7.6, 4.9],
+		[-12.6, -13.5, 4.0, 3.7]
+	],
+	"allies": [{"who": "chapala", "when": ["said:ravana_q"]}],
+	"camps": [],
+	"hazards": [{"kind": "rocks", "area": [12.0, 52.0, 10], "every": 1.8, "dmg": 13, "when": ["done:deadwood", "!done:run"]}],
+	"stakes": [[9, 39], [17, 56]],
+	"fallen": [[-2, 38], [7, 55], [-5, 20]],
+	"places": [{"id": "start", "name": "From the beginning", "what": "It sleeps among the dead trees like a hill that somebody forgot."}],
+	"gift": "agni",
+	"boss": {"file": "asura", "at": [0, 78], "ring": 14.5, "burnt": 15.0, "lamp": "before", "goal": "Bring down the great asura"},
+	"ending": {
+		"title": "IT WAS NOT RAVANA",
+		"text": "Nobody cheers. Laghu ties a knot.",
+		"page": "It Was Not Ravana",
+		"kicker": "The Great Asura",
+		"says": "Nobody cheers. Laghu ties a knot."
+	},
+	"meadows": [[0, 0, 7], [-10, 18, 6], [4, 34, 8], [12, 52, 6], [0, 78, 13]],
+	"land": {"middle": [1.0, 39.0], "half": [37.0, 63.0]},
+	"country": {
+		"hills": 1,
+		"places": [
+			{
+				"name": "The Vindhya hills",
+				"kind": "hill",
+				"at": [270, 330],
+				"r": 180,
+				"h": 130,
+				"note": "Beyond them, the unknown south",
+				"map": [-0.2, -0.6]
+			}
+		]
+	},
+	"story": "c2_20_asura"
+}

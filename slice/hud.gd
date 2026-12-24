@@ -391,6 +391,7 @@ func _draw_board() -> void:
 	_draw_salves(h, Vector2(172, s.y - 40))
 	_draw_weapon(h, Vector2(s.x - 96, s.y - 92))
 	_draw_task(s)
+	_draw_gift(Vector2(712, s.y - 66))
 	_draw_feed(s)
 	_draw_band()
 
@@ -575,7 +576,7 @@ func _draw_weapon(h: SliceHero, at: Vector2) -> void:
 	board.draw_arc(at, 64.0, 0, TAU, 64, ready_, 2.0, true)
 	for i in 16: # a ring of beads, as on a temple lamp
 		board.draw_circle(at + Vector2(0, -57).rotated(TAU * i / 16.0), 1.7, Color(SliceUi.GOLD, 0.5), true, -1.0, true)
-	SliceUi.draw_icon(board, h.weapon, at, 88.0)
+	SliceUi.draw_icon(board, "hands" if h.weapon == "fists" else h.weapon, at, 88.0)
 	if h.charge > 0.02:
 		board.draw_arc(at, 64.0, -PI / 2, -PI / 2 + TAU * h.charge, 48, SliceUi.LEAF_LIT if h.charge >= 1.0 else SliceUi.SAFFRON, 7.0, true)
 	var count := {"spear": h.spears, "tree": h.palm_life, "bow": h.arrows}.get(h.weapon, -1) as int
@@ -610,6 +611,23 @@ func _draw_weapon(h: SliceHero, at: Vector2) -> void:
 		var a := minf(_weapon_t * 2.0, 1.0)
 		var w := font_title.get_string_size(n, HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x
 		SliceUi.draw_line(board, Vector2(at.x - 84.0 - w, at.y - 48), n, font_title, 28, Color(SliceUi.GOLD, a), 7)
+
+
+## The gift of a god: a small sun in that god's colour which fills until it can be used.
+func _draw_gift(at: Vector2) -> void:
+	var g := level.gifts
+	if g.now() == "":
+		return
+	var k := g.ready_share()
+	var c := g.col()
+	board.draw_circle(at, 34.0, Color(SliceUi.SHADE, 0.84), true, -1.0, true)
+	board.draw_arc(at, 34.0, -PI / 2, -PI / 2 + TAU * k, 48, c, 4.0, true)
+	for i in 8:
+		board.draw_colored_polygon(SliceUi.petal(at + Vector2(0, -9).rotated(TAU * i / 8.0), 17.0 * (0.6 + 0.4 * k), 8.0, TAU * i / 8.0), Color(c, 0.35 + 0.6 * float(k >= 1.0)))
+	board.draw_circle(at, 9.0, Color(c.lightened(0.3), 0.4 + 0.6 * k), true, -1.0, true)
+	if show_buttons:
+		SliceUi.draw_glyph(board, "s_gift", at + Vector2(28, 28), 19)
+	SliceUi.draw_line(board, at + Vector2(44, -4), SliceGifts.title(g.now()), font_body, 19, Color(SliceUi.IVORY, 0.55 + 0.45 * k), 5)
 
 
 func _centre(ci: CanvasItem, t: String, at: Vector2, size: int, col: Color) -> void:
@@ -724,6 +742,7 @@ var _say_who: Label
 var _say_what: Label
 var _say_t := 0.0
 var _hold := 0.0
+var _hold_at := -10 ## the frame in which somebody last filled the circle
 var _eye := 0.0 ## the eye at the foot of the screen fades in when he sneaks
 
 
@@ -751,6 +770,14 @@ func say(who: String, what: String, secs := 6.0) -> void:
 ## How far a held button has got, 0 to 1.
 func hold(k: float) -> void:
 	_hold = k
+	_hold_at = Engine.get_process_frames()
+
+
+## How full the circle round him is. Whoever fills it says so every frame; when
+## nobody does (it is done, he let go, he was hit, the scene changed) it is
+## gone, so no piece of work can leave it standing on him.
+func held() -> float:
+	return _hold if Engine.get_process_frames() - _hold_at <= 2 else 0.0
 
 
 # ------------------------------------------------------------------ signs in the world
@@ -861,9 +888,10 @@ func _draw_stealth() -> void:
 		draw_layer.draw_style_box(SliceUi.box(Color(SliceUi.SHADE, 0.72 * _eye), 19), Rect2(c.x - wide * 0.5 - 44.0, c.y - 19.0, wide + 76.0, 38.0))
 		_draw_eye(c + Vector2(-wide * 0.5 - 16.0, 0), open, col)
 		draw_layer.draw_string(font_body, c + Vector2(-wide * 0.5 + 16.0, 8.0), word, HORIZONTAL_ALIGNMENT_LEFT, -1, 23, col)
-	if _hold > 0.0:
+	var full := held()
+	if full > 0.0:
 		draw_layer.draw_arc(me, 34.0, 0, TAU, 32, Color(0, 0, 0, 0.55), 9.0, true)
-		draw_layer.draw_arc(me, 34.0, -PI / 2, -PI / 2 + TAU * minf(_hold, 1.0), 32, Color(1.0, 0.8, 0.4), 6.0, true)
+		draw_layer.draw_arc(me, 34.0, -PI / 2, -PI / 2 + TAU * minf(full, 1.0), 32, Color(1.0, 0.8, 0.4), 6.0, true)
 
 
 ## Where to go: the sign of each objective in its own colour, over the leaves.

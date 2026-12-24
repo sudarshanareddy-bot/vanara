@@ -125,12 +125,39 @@ def pelt(p, no, ao, curve, w, m, k, N):
     return np.clip(c, 0, 1), np.zeros(len(p), np.float32)
 
 
+def man(p, no, ao, curve, w, m, k, N):
+    """Bare human skin: calm, with lined eyes and a tilak."""
+    base, dark, light = (np.array(k[q], np.float32) for q in ("base", "dark", "light"))
+    c = np.broadcast_to(base, p.shape).copy()
+    c = mix(c, light, np.clip(w["trunk"] * np.clip(-no[:, 1], 0, 1) * 0.4, 0, 1))
+    c = mix(c, dark, step(0.5, 0.12, curve) * 0.5)
+    c = mix(c, light, step(0.6, 0.9, curve) * 0.3)
+    c = mix(c, dark, w["ends"] * 0.25)
+    c *= (0.92 + 0.16 * N.fbm(p, 50, 3))[:, None]
+    head = w["head"]
+    front = (p[:, 1] < m["ear"][1] - 0.03) * head
+    eye = np.minimum(np.linalg.norm((p - m["eye_l"]) * [0.8, 1, 1.3], axis=1), np.linalg.norm((p - m["eye_r"]) * [0.8, 1, 1.3], axis=1)) / m["eye_size"]
+    c = mix(c, [0.02, 0.012, 0.01], step(1.35, 1.12, eye) * front * 0.85)
+    x = np.abs(p[:, 0])
+    arch = np.abs(p[:, 2] - (m["brow"][2] + 0.004) + 3.0 * (x - 0.034) ** 2)
+    c = mix(c, [0.02, 0.012, 0.01], step(0.0042, 0.0022, arch) * step(0.01, 0.014, x) * step(0.058, 0.05, x) * front * 0.85)
+    c = mix(c, [0.42, 0.1, 0.07], step(0.022, 0.012, np.linalg.norm((p - m["lip"] - [0, 0, -0.018]) * [0.5, 0.4, 1.6], axis=1)) * head * 0.55)
+    z = (p[:, 2] - m["brow"][2] - 0.006) / 0.03
+    c = mix(c, [0.6, 0.03, 0.015], front * step(0.0036, 0.0024, x) * step(-0.1, 0.05, z) * step(0.95, 0.8, z))
+    scalp = step(m["brow"][2] + 0.035, m["brow"][2] + 0.05, p[:, 2] + 0.35 * np.clip(p[:, 1] - m["ear"][1] + 0.05, 0, 0.12)) * head
+    c = mix(c, [0.02, 0.013, 0.01], scalp * 0.95)
+    c *= (0.5 + 0.5 * np.clip(ao * 1.15, 0, 1))[:, None]
+    return np.clip(c, 0, 1), np.zeros(len(p), np.float32)
+
+
 def skin(p, no, ao, curve, w, m, d, seed=9):
     """p: place (metres, before he is scaled), ao and curve 0..1, w: masks per texel.
     Returns colour (linear) and how much it glows."""
     k = d["skin"]
     N = Noise(seed)
     p = p.astype(np.float32)
+    if k["paint"] == "man":
+        return man(p, no, ao, curve, w, m, k, N)
     if k["paint"] == "vanara":
         return pelt(p, no, ao, curve, w, m, k, N)
     big, fine = N.fbm(p, 9, 4), N.fbm(p, 70, 3)

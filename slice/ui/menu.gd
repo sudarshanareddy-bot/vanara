@@ -68,6 +68,7 @@ var _first: Control
 var _tab := 0
 var _tabs: Array = []
 var _waits: SliceRow
+var _map_rest := 0.0 ## where the list of steps on the map page ends
 var _scroll: ScrollContainer
 var _quiet := 0.0
 
@@ -126,6 +127,8 @@ func _open(name_: String, back: Callable, shade := 0.0) -> void:
 		var t := "" if page in ["moves", "credits", "map"] else "[code:%s]  Choose      " % ("b:0" if SliceKeys.pad else "k:%d" % KEY_ENTER)
 		if _back.is_valid():
 			t += "[code:%s]  Back" % ("b:1" if SliceKeys.pad else "k:%d" % KEY_ESCAPE)
+		if page == "map":
+			t += "      Drag to move, wheel to zoom" if not SliceKeys.pad else "      Sticks move, triggers zoom"
 		if _tabs.size() > 1:
 			t += "      [code:%s] [code:%s]  Turn the page" % (["b:9", "b:10"] if SliceKeys.pad else ["k:%d" % KEY_Q, "k:%d" % KEY_E])
 		SliceUi.draw_line(foot, Vector2(0, 20), t, SliceUi.body_font(), 21, SliceUi.IVORY, 5))
@@ -221,7 +224,7 @@ func _process(dt: float) -> void:
 
 
 func _input(ev: InputEvent) -> void:
-	if page == "":
+	if page == "" or main.notes and main.notes.open:
 		return
 	if _waits:
 		_catch(ev)
@@ -260,7 +263,7 @@ func title() -> void:
 	logo.position *= k
 	logo.scale = Vector2.ONE * k
 	var on: bool = main.level.progress.can_continue()
-	var items := [["Continue", main.begin_from.bind("continue")], ["New journey", anew.bind("start")]] if on else [["Play", main.begin_from.bind("start")]]
+	var items := [["Continue", main.begin_from.bind("continue")], ["New journey", anew.bind("start", "prologue")]] if on else [["Go on: " + SliceCampaign.title(SliceCampaign.now()), main.begin_from.bind("start", SliceCampaign.now())]] if SliceCampaign.begun() else [["Play", main.begin_from.bind("start", "prologue")]]
 	_column(items + [
 		["Chapters", journey],
 		["Leaves of lore", leaves.bind(title)],
@@ -273,7 +276,7 @@ func title() -> void:
 	if on: # where the journey stands, beside its leaf
 		var l := SliceUi.label(_root, _stands(), SliceUi.body_font(), 23, SliceUi.IVORY, 6)
 		l.position = Vector2(526, 332 * k)
-	var v := SliceUi.label(_root, "Version %s   ·   test level, stand-in art" % ProjectSettings.get_setting("application/config/version"), SliceUi.body_font(), 18, Color(SliceUi.IVORY, 0.8), 5)
+	var v := SliceUi.label(_root, "Version %s   ·   playtest, stand-in art" % ProjectSettings.get_setting("application/config/version"), SliceUi.body_font(), 18, Color(SliceUi.IVORY, 0.8), 5)
 	SliceUi.pin(v, Control.PRESET_BOTTOM_RIGHT, Vector2(-460, -52), Vector2(430, 30))
 	v.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_go()
@@ -318,11 +321,11 @@ func _chapter(box: VBoxContainer, i: int) -> void:
 	pad_box.add_theme_constant_override("margin_bottom", 12)
 	_writing(pad_box, c[2], 24)
 	box.add_child(pad_box)
-	var mine := SlicePlan.list().map(func(id): return SlicePlan.open(id)).filter(func(p): return not p.mine and p.d.chapter == i)
+	var mine := SliceCampaign.all().filter(func(l): return l.chapter == i).map(func(l): return SlicePlan.open(l.id))
 	for p: SlicePlan in mine:
 		_level(box, p, mine.size() > 1 or i > 0)
 	if i > 0:
-		box.add_child(SliceRow.make("note", "%d levels are planned. %s built yet." % [c[3], "None is" if mine.is_empty() else "%d %s" % [mine.size(), "is" if mine.size() == 1 else "are"]]))
+		box.add_child(SliceRow.make("note", "%d of %d levels are here. The others are side stories, still to come." % [mine.size(), c[3]]))
 
 
 ## A level and the places one can begin it from.
@@ -438,26 +441,40 @@ func chart(back: Callable) -> void:
 			y += 44.0
 		y += 18.0
 		SliceUi.divider(side, Vector2(150, y), 140.0, SliceUi.LEAF)
-		y += 34.0
-		for k in SliceObjectives.KINDS:
-			SliceChart.sign_(side, Vector2(14, y), 8.0, k)
-			SliceUi.draw_line(side, Vector2(42, y), SliceObjectives.KINDS[k].name if k != "boss" else "The captain of the rakshasas", font, 20, SliceUi.IVORY)
-			y += 32.0
-		for q in [[SliceUi.GREEN, "A companion"], [SliceUi.LEAF_LIT, "A lamp that burns"], [Color("6b7a72"), "A lamp still dark"], [SliceUi.SAFFRON, "A name stone, for Bhakti"]]:
-			side.draw_circle(Vector2(14, y), 7.0, SliceUi.SHADE, true, -1.0, true)
-			side.draw_circle(Vector2(14, y), 5.0, q[0], true, -1.0, true)
-			SliceUi.draw_line(side, Vector2(42, y), q[1], font, 20, SliceUi.IVORY)
-			y += 32.0)
+		_map_rest = y + 26.0)
 	_root.add_child(side)
-	var sheet := Control.new()
+	var tale := VBoxContainer.new()
+	tale.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tale.add_theme_constant_override("separation", 8)
+	SliceUi.pin(tale, Control.PRESET_TOP_LEFT, Vector2(102, 330), Vector2(410, 400))
+	_root.add_child(tale)
+	var name_ := SliceUi.label(tale, "", SliceUi.title_font(), 28, SliceUi.GOLD, 0)
+	var kind := SliceUi.label(tale, "", font, 19, SliceUi.LEAF_LIT, 0)
+	var text := SliceUi.label(tale, "", font, 22, SliceUi.IVORY, 0)
+	for l: Label in [name_, kind, text]:
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size.x = 410
+	var tell := func(o: Dictionary):
+		if o.is_empty():
+			var f: float = main.level.finds.share()
+			name_.text = "What Angada knows"
+			kind.text = "%d%% of this land found" % int(f * 100.0)
+			text.text = "Point at a sign to read about it. Bare paper is land he has not seen. High places with a flag show him much at once."
+		else:
+			name_.text = o.name
+			kind.text = {"look": "Lookout", "stone": "For Bhakti", "place": "A place to climb", "far": "Beyond this land"}.get(o.kind, SliceObjectives.KINDS.get(o.kind, {"name": ""}).name) + ("  ·  done" if o.done and o.kind in ["quiet", "side", "story", "camp"] else "")
+			text.text = o.tells
+	var sheet := SliceAtlas.new()
 	sheet.set_anchors_preset(Control.PRESET_FULL_RECT)
 	sheet.offset_left = 550
 	sheet.offset_top = 34
 	sheet.offset_right = -50
 	sheet.offset_bottom = -34
-	sheet.clip_contents = true
-	sheet.draw.connect(func(): main.hud.chart.draw_large(sheet))
 	_root.add_child(sheet)
+	sheet.setup(main.hud.chart)
+	sheet.picked.connect(tell)
+	tell.call({})
+	side.item_rect_changed.connect(func(): tale.position.y = maxf(300.0, _map_rest + 150.0))
 
 
 # ------------------------------------------------------------------ the satchel
@@ -670,9 +687,34 @@ func pause() -> void:
 		["Leaves of lore", leaves.bind(pause)],
 		["Moves", moves.bind(pause)],
 		["Settings", settings.bind(pause)],
+		["Feedback", feedback.bind(pause), "F8"],
 		["Restart from the last lamp", main.last_light],
 		["Save and quit to title" if not SliceDesk.trying else "Back to the title" if SliceDesk.only_play else "Back to the editor", main.leave],
 	], Vector2(100, 196), 440.0)
+	_go()
+
+
+## The notes he has made with F8, and how to hand them over.
+func feedback(back: Callable) -> void:
+	_open("feedback", back, 0.45)
+	_heading("Feedback")
+	var box := _sheet(620.0, 150.0, 110.0, 200.0)
+	box.add_theme_constant_override("separation", 14)
+	var n := SliceNotes.count()
+	_writing(box, "Press F8 at any moment. The game stops, keeps a picture, and you say in two clicks what is good or wrong.", 24)
+	_writing(box, "%s kept in the folder \"feedback\" beside the game. Nothing is sent over the internet." % ["No notes" if n == 0 else "One note" if n == 1 else "%d notes" % n], 22, SliceUi.INK_SOFT)
+	_writing(box, "When you have finished playing, choose \"Pack my feedback\". It makes one zip file, ready to send.", 22, SliceUi.INK_SOFT)
+	_column([
+		["Write a note now", func(): main.notes.begin()],
+		["Pack my feedback", func():
+			var to := SliceNotes.pack() if SliceNotes.count() > 0 else ""
+			if to == "":
+				say("There are no notes yet" if SliceNotes.count() == 0 else "The zip could not be made")
+			else:
+				say("Packed: " + to.get_file())
+				OS.shell_show_in_file_manager(to)],
+		["Open the folder", SliceNotes.show_folder],
+	], Vector2(100, 200), 420.0)
 	_go()
 
 
@@ -692,7 +734,9 @@ func finished(stats: Dictionary) -> void:
 			var w := SliceUi.line_width(r[1], SliceUi.title_font(), 32)
 			SliceUi.draw_line(row, Vector2(row.size.x - w - 8, 23), r[1], SliceUi.title_font(), 32, SliceUi.RED))
 		box.add_child(row)
-	_column([["Back to the title" if not SliceDesk.trying else "Back to the title" if SliceDesk.only_play else "Back to the editor", main.leave], ["Credits", credits.bind(finished.bind(stats))]], Vector2(100, 200), 380.0)
+	var next := SliceCampaign.after(main.level.plan.id) if not SliceDesk.trying else ""
+	var on: Array = [["Next: " + SliceCampaign.title(next), main.begin_from.bind("start", next)]] if next != "" else []
+	_column(on + [["Back to the title" if not SliceDesk.trying else "Back to the title" if SliceDesk.only_play else "Back to the editor", main.leave], ["Credits", credits.bind(finished.bind(stats))]], Vector2(100, 200), 380.0)
 	# he may still be jumping about: that must not choose anything
 	var first := _first
 	get_tree().create_timer(0.9).timeout.connect(func():

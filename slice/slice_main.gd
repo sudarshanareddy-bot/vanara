@@ -7,6 +7,7 @@ extends Node
 ##   --old-angada   play with the old stand-in body
 ##   --slice-angada   save shots of the new Angada in the jungle
 ##   --slice-autoplay   play the first fight by itself and save the frames
+##   --slice-pieces   save a look at each temple piece by itself
 ##   --slice-lush   save stills of the land from fixed places
 ##   --slice-moves   film running, climbing, leaping and striking
 ##   --slice-fight   film the weapons, finishers and the tail hang
@@ -37,6 +38,7 @@ var film: SliceFilm
 var paused := false
 var settings := {"master": 0.9, "music": 0.75, "effects": 0.9, "fullscreen": false, "shake": true, "flashes": true, "quality": 1, "fps": false,
 	"hints": true, "buttons": true, "text": 0, "hold_crouch": false}
+var notes: SliceNotes ## the note key, F8
 var films := false ## a check wants to see the films
 var _testing := false ## filmed or checked by a script: keeps nothing, never pauses by itself
 
@@ -56,7 +58,7 @@ func _ready() -> void:
 		if part.trim_prefix("save").is_valid_int():
 			part = "across" # one journey through several runs of the game
 		SliceSave.dir = "user://test_saves/%s/" % (part if part != "" else "other") # so that checks can run side by side
-		if not "keep" in args:
+		if not "keep" in args and next_level == "": # a journey through many levels goes on
 			SliceSave.wipe()
 	SliceSave.open()
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -78,6 +80,9 @@ func _ready() -> void:
 	add_child(menu)
 	film = SliceFilm.new()
 	add_child(film)
+	notes = SliceNotes.new()
+	notes.main = self
+	add_child(notes)
 	level.story.reads.connect(_read)
 	_apply_settings()
 	hud.set_play_visible(false)
@@ -97,8 +102,17 @@ func _ready() -> void:
 	if "--slice-wildlife" in args:
 		add_child(load("res://slice/tests/wildlife_shots.gd").new())
 		return
+	if "--slice-notes" in args:
+		add_child(load("res://slice/tests/note_shots.gd").new())
+		return
+	if "--slice-birds" in args:
+		add_child(load("res://slice/tests/bird_film.gd").new())
+		return
 	if "--slice-angada" in args:
 		add_child(load("res://slice/tests/angada_shots.gd").new())
+		return
+	if "--slice-pieces" in args:
+		add_child(load("res://slice/tests/piece_shots.gd").new())
 		return
 	if "--slice-lush" in args:
 		add_child(load("res://slice/tests/lush_shots.gd").new())
@@ -181,7 +195,7 @@ static func setup_input() -> void:
 
 
 func _input(ev: InputEvent) -> void:
-	if level == null:
+	if level == null or notes and notes.open:
 		return
 	if SliceKeys.notice(ev):
 		get_tree().call_group("shows_buttons", "queue_redraw")

@@ -34,11 +34,19 @@ func reach(p: Vector3) -> bool:
 	return p.distance_to(position) < (4.2 if great else REACH)
 
 
+## Is there anything for him to do here now? A lamp with nothing to give must
+## not take the button from what lies beside it.
+func wanted(h: SliceHero) -> bool:
+	if not lit:
+		return true
+	if h.hp >= h.max_hp and h.salves >= h.max_salves and lv.checkpoint.is_equal_approx(at):
+		return false
+	return not _chased(h)
+
+
 ## What he can do here, shown on the screen; and does it.
 func offer(h: SliceHero) -> void:
-	if lit and h.hp >= h.max_hp and h.salves >= h.max_salves and lv.checkpoint.is_equal_approx(at):
-		return
-	if lit and _chased(h):
+	if not wanted(h):
 		return
 	lv.tip = "[s_interact]  Rest at the diya" if lit else "[s_interact]  Light the diya"
 	if Input.is_action_just_pressed("s_interact") and h.input_enabled:

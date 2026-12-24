@@ -131,6 +131,7 @@ func meets(a: SliceAlly) -> void:
 
 # ------------------------------------------------------------------ every frame
 func tick(dt: float) -> void:
+	fury = maxf(0.0, fury - dt)
 	_mouth -= dt
 	_back -= dt
 	_look_t -= dt
@@ -214,11 +215,27 @@ func shut_out(_a: SliceAlly) -> bool:
 func hurt(a: SliceAlly, d: SliceDemon, amount: float, power: float, effect: String) -> void:
 	var at := d.global_position + Vector3(0, minf(d.tall() * 0.62, 1.5), 0)
 	var before := d.hp
+	if fury > 0.0:
+		amount *= 2.0
 	d.ally_hit(a.ward, amount * randf_range(0.9, 1.1), a.position, power, effect)
 	var away := (d.global_position - a.position) * Vector3(1, 0, 1)
 	SliceFx.burst(lv, at, "ichor", (away.normalized() + Vector3.UP * 0.5).normalized(), 0.8)
 	if before - d.hp > 0.5:
 		lv.audio.play_at("hit%d" % (randi() % 3), d.global_position, -7.0, 1.15)
+
+
+## Rally cry: his Wave puts heart into whoever fights beside him.
+var fury := 0.0
+
+
+func rally() -> void:
+	if band.is_empty():
+		return
+	fury = 12.0
+	for a in band:
+		a.ward.mend(1.0)
+		SliceFx.burst(lv, a.position + Vector3(0, 1.0, 0), "gold", Vector3.UP, 1.2)
+	say(band[0], ["For Kishkindha!", "With you, prince!", "Again! Again!"].pick_random(), true)
 
 
 ## A pebble from the sling, in a shallow arc.

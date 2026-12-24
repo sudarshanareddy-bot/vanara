@@ -5,8 +5,7 @@ extends SliceTask
 ## when one is, and rakshasas go for them unless he stands in the way.
 ## waves: [{"at": number of the path point, "guards": [[kind, x, z], ...]}].
 ## If they are struck down, both are back at the last path point reached.
-
-const LOOK := ["runner", "chapala"]
+## rides: he sits on Angada's shoulders and shoots at whatever comes near.
 
 var who: SliceVanara
 var ward: SliceWard
@@ -14,12 +13,14 @@ var _going := false
 var _leg := 0
 var _all: Array = []
 var _sent: Array = []
+var _fear_t := 0.0
 var _far_t := 0.0
+var _bow_t := 1.0
 
 
 func first() -> Dictionary:
 	return {"goal": "Bring them home", "name": "Vanara", "look": "runner", "tint": "ffffff", "at": [0, 0], "path": [], "hp": 110.0, "pace": 2.7,
-		"waves": [], "begin": "", "asks": "", "danger": "Rakshasas! Help me!", "thanks": "", "waits": "Wait for me!"}
+		"waves": [], "begin": "", "asks": "", "danger": "Rakshasas! Help me!", "thanks": "", "waits": "Wait for me!", "rides": false}
 
 
 func start() -> void:
@@ -35,7 +36,7 @@ func start() -> void:
 		return
 	who = SliceVanara.new()
 	add_child(who)
-	who.setup(d.look if d.look in LOOK else "runner", Color(d.tint))
+	who.setup(d.look if SliceVanara.LOOKS.has(d.look) else "runner", Color(d.tint))
 	who.position = _at(d.at)
 	ward = SliceWard.new().setup(d.hp, 0.45)
 	who.add_child(ward)
@@ -80,7 +81,12 @@ func tick(dt: float) -> bool:
 			_sent.append(w)
 			_all.append_array(_send_wave(w.guards, ward))
 			lv.hud.say(d.name, d.danger, 3.0)
+	if d.rides:
+		return _ride(dt)
 	var afraid := _foe_near()
+	_fear_t = _fear_t + dt if afraid else 0.0
+	if _fear_t > 14.0 and not lv.demons.any(func(g): return is_instance_valid(g) and not g.dead and g.position.distance_to(who.position) < 5.0):
+		afraid = false # he does not cower for ever because somebody growls far off
 	_far_t = _far_t + dt if far > 14.0 else 0.0
 	if _far_t > 1.0 and _far_t - dt <= 1.0:
 		lv.hud.say(d.name, d.waits, 2.5)
@@ -98,6 +104,57 @@ func tick(dt: float) -> bool:
 		return false
 	lv.hud.objective("%s    %s %d%%" % [d.goal, d.name, ceili(100.0 * ward.hp / ward.max_hp)])
 	return true
+
+
+## On his shoulders: the way is Angada's to run, the bow is the other's.
+func _ride(dt: float) -> bool:
+	var h := lv.hero
+	who.facing = h.facing
+	who.rotation.y = h.facing
+	who.position = h.position + Vector3(0, 0.82, 0) - Vector3(sin(h.facing), 0, cos(h.facing)) * 0.24
+	who.play_clip("Sitting_Idle", 0.2)
+	ward.hp = ward.max_hp
+	while _leg < d.path.size() and Vector2(d.path[_leg][0] - h.position.x, d.path[_leg][1] - h.position.z).length() < 6.0:
+		_leg += 1
+	_bow_t -= dt
+	if _bow_t <= 0.0:
+		_bow_t = 0.4
+		var at: SliceDemon = null
+		for g in lv.demons:
+			if is_instance_valid(g) and not g.dead and g.position.distance_to(h.position) < 17.0 and (at == null or g.position.distance_to(h.position) < at.position.distance_to(h.position)):
+				at = g
+		if at:
+			_bow_t = 1.7
+			_arrow(at)
+	if _leg >= d.path.size() and foes().is_empty():
+		who.position = lv.world.collide(h.position + Vector3(1.1, 0, 0.6), 0.4).p
+		who.play_clip("Idle", 0.2)
+		if d.thanks != "":
+			lv.hud.say(d.name, d.thanks, 5.0)
+		_finish()
+		return false
+	lv.hud.objective(d.goal)
+	return true
+
+
+func _arrow(g: SliceDemon) -> void:
+	var from := who.position + Vector3(0, 0.95, 0)
+	var to := g.position + Vector3(0, minf(g.tall() * 0.6, 1.6), 0)
+	var m := SliceRakshasa.weapon("arrow")
+	m.rotation.x = PI / 2
+	var b := Node3D.new()
+	b.add_child(m)
+	lv.add_child(b)
+	b.global_position = from
+	b.look_at(to, Vector3.UP, true)
+	lv.audio.play_at("swing2", from, -6.0, 1.4)
+	var tw := b.create_tween()
+	tw.tween_property(b, "global_position", to, from.distance_to(to) / 38.0)
+	tw.tween_callback(func() -> void:
+		if is_instance_valid(g) and not g.dead:
+			g.take_hit(30.0, from, 1.2, "", 8.0)
+			SliceFx.burst(lv, to, "ichor", (to - from).normalized(), 0.7)
+		b.queue_free())
 
 
 func set_out() -> void:

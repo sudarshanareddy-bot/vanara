@@ -6,10 +6,15 @@ extends Node
 var fails := 0
 var checks := 0
 var main: Node
+var _ft := 0 # frame timing for slow machines
+var _ft_n := 0
 
 
 func _ready() -> void:
 	main = get_parent()
+	if "shots" in OS.get_cmdline_user_args():
+		get_window().size = Vector2i(960, 540)
+		get_viewport().disable_3d = true
 	await get_tree().process_frame
 	var lv: SliceLevel = main.level
 	var only := OS.get_cmdline_user_args()
@@ -79,6 +84,18 @@ func _ready() -> void:
 		await _frames(5)
 		await load("res://slice/tests/task_tests.gd").new().run(self, lv)
 		return _done()
+	if "part=walk" in only: # with level=<id>: a robot plays it from the first step to the last
+		main._begin()
+		await _frames(5)
+		await load("res://slice/tests/walk_tests.gd").new().run(self, lv)
+		return _done()
+	if "part=journey" in only: # from=<id>: level after level in one sitting, as a player goes
+		await _journey(lv)
+		return
+	if "part=birds" in only: # do they sit as well as fly, and never jump or sink?
+		_birds(lv)
+		_done()
+		return
 	if "part=lampmap" in only:
 		load("res://slice/tests/save_tests.gd").new().lamp_map(self, lv)
 		return _done()
@@ -186,6 +203,45 @@ func _ready() -> void:
 	lv._respawn()
 	_check(not h.dead and h.hp == h.max_hp, "hero respawns")
 	_done()
+
+
+func _birds(lv: SliceLevel) -> void:
+	lv.hero.position = Vector3(500, 0, 500)
+	for a in lv.wildlife.filter(func(q): return q.kind == "myna"):
+		a.set_process(false)
+		var spent := {}
+		var worst := 0.0
+		for i in 60 * 120:
+			var was: Vector3 = a.position
+			a.tick(1.0 / 60.0)
+			worst = maxf(worst, was.distance_to(a.position))
+			spent[a.state] = spent.get(a.state, 0.0) + 1.0 / 60.0
+		var sat: float = spent.get("sit", 0.0) + spent.get("peck", 0.0)
+		_check(sat > 30.0 and sat < 112.0 and worst < 0.75, "a myna sits %.0f of 120 s, biggest step %.2f m %s" % [sat, worst, spent])
+
+
+static var _lost := 0 ## failures in the levels before this one
+
+
+func _journey(lv: SliceLevel) -> void:
+	var id: String = lv.plan.id
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("from=") and main.next_place == "" and id == "prologue":
+			main.open_level(a.substr(5), "start")
+			return
+	main.next_place = ""
+	main._begin("start")
+	await _frames(5)
+	await load("res://slice/tests/walk_tests.gd").new().run(self, lv)
+	_check(int(SliceSave.part("levels", {}).get(id, {}).get("done", 0)) > 0, "%s is kept as finished" % id)
+	var next := SliceCampaign.after(id)
+	_check(next == "" or SliceCampaign.now() == next, "%s leads to %s" % [id, next])
+	print("JOURNEY %s: %s | skills %s | memory %d MB" % [id, "ok" if fails == 0 else "FAIL", SliceSave.part("satchel", {}), OS.get_static_memory_usage() / 1048576])
+	_lost += fails
+	if next == "":
+		fails = _lost
+		return _done()
+	main.open_level(next, "start")
 
 
 func _done() -> void:
@@ -367,3 +423,12 @@ func _check_camera() -> void:
 			if lv.height_at(c.x, c.z) > c.y - 0.2:
 				blind += 1
 	_check(blind == 0, "the camera never ends up inside a cliff (%d of %d places)" % [blind, spots])
+
+
+func _process(_dt: float) -> void:
+	if "timing" in OS.get_cmdline_user_args():
+		_ft_n += 1
+		if Time.get_ticks_msec() - _ft > 5000:
+			print("      %d frames in 5 s, draws %s" % [_ft_n, RenderingServer.render_loop_enabled])
+			_ft = Time.get_ticks_msec()
+			_ft_n = 0

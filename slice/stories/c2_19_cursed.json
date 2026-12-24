@@ -1,0 +1,41 @@
+{
+	"about": "The Cursed Forest",
+	"films": {
+		"opening": [
+			{
+				"picture": "hanuman",
+				"from": [0.5, 0.5, 0.6],
+				"to": [0.5, 0.45, 0.9],
+				"tag": "Valmiki, Kishkindha Kanda 48",
+				"says": "They searched the Vindhya hills, cave by cave and ravine by ravine. Laghu counted the days with knots in a string. Eighteen knots. Nineteen. Nothing."
+			}
+		]
+	},
+	"cast": {
+		"laghu": [{"when": ["!said:knots"], "at": [1.6, 1.6], "yaw": 225}],
+		"jambavan": [{"when": ["!said:knots"], "at": [-2.4, 2.2], "yaw": 133}],
+		"nila": [{"when": ["done:guard_fire", "!done:agni"], "at": [0, 69], "yaw": 256}]
+	},
+	"talks": [
+		{
+			"id": "knots",
+			"who": "laghu",
+			"when": ["!said:knots"],
+			"lines": [
+				["laghu", "Twenty knots. That is ten left, prince. I tied them small, so it looks like less."],
+				["jambavan", "The sage Kandu lived here. His boy was ten years old when the forest took him. So he took the forest."],
+				["angada", "A father cursed all of this?"],
+				["jambavan", "Every tree, child. Grief is a big thing to leave lying about."],
+				[
+					"?",
+					[
+						["Then we walk quietly.", "jambavan", "Yes. That is the right way to walk here."],
+						["Can it be undone?", "jambavan", "Not by us. But one could light a fire in it."]
+					]
+				]
+			],
+			"calls": "Angada, look at the trees. There is something wrong with the trees."
+		}
+	],
+	"earned": [{"card": "kandu", "when": ["said:knots"]}]
+}

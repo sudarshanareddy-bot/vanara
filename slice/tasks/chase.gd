@@ -5,6 +5,7 @@ extends SliceTask
 ## Angada (5.6 m/s) gains on him, and he slows for whoever falls far behind. Each
 ## blow that lands makes him stumble; `blows` of them end it. If he gets away
 ## he can be found again where the chase began.
+## bird: he has taken the shape of a green bird and flies at the height of a man.
 ## ambush: [[number of the path point, kind, x, z], ...]: those who bar the way.
 
 var runner: SliceDemon
@@ -16,7 +17,7 @@ var _helpers: Array = []
 
 
 func first() -> Dictionary:
-	return {"goal": "Catch the runner", "kind": "scout", "at": [0, 0], "path": [], "pace": 4.9, "blows": 3, "ambush": [],
+	return {"goal": "Catch the runner", "kind": "scout", "at": [0, 0], "path": [], "pace": 4.9, "blows": 3, "ambush": [], "bird": false,
 		"says": "", "who": "Rakshasa scout", "away": "He got away. Look for him where you first saw him"}
 
 
@@ -30,9 +31,23 @@ func _stand() -> void:
 	runner = lv._spawn(SlicePlan.rakshasa(d.kind), _at(d.at), id, false)
 	runner.stand_guard()
 	runner.beat = []
+	if d.bird:
+		_feathers()
 	_on = false
 	_leg = 0
 	_sprung.clear()
+
+
+func _feathers() -> void:
+	for m in runner.meshes:
+		m.visible = false
+	for m in SliceActor._all(runner, "MeshInstance3D"):
+		m.visible = false
+	var b := SliceVanara.new()
+	runner.add_child(b)
+	b.setup("parrot", Color("6ab04a"))
+	b.position.y = 1.0
+	b.play_clip("flap")
 
 
 func goals() -> Array:

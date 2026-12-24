@@ -11,6 +11,17 @@ const LOOKS := {
 	"runner": {"body": "runner", "tail": 0.85, "fur": Color(0.43, 0.29, 0.18)},
 	"hanuman": {"body": "hanuman", "tail": 1.15, "fur": Color(0.5, 0.29, 0.115)},
 	"jambavan": {"body": "jambavan", "tail": 0.14, "fur": Color(0.08, 0.058, 0.046)}, # the king of the bears
+	"king": {"body": "king", "tail": 1.1, "fur": Color(0.55, 0.32, 0.12)}, # Vali, and Sugriva after him
+	"queen": {"body": "queen", "tail": 0.95, "fur": Color(0.45, 0.25, 0.12)},
+	"prince": {"body": "prince", "bare": true}, # Rama and Lakshmana: people, without fur or tail
+	"lady": {"body": "lady", "bare": true},
+	# rakshasas who talk: kind from slice/rakshasa.gd KINDS
+	"ravana": {"rakshasa": "warrior", "tall": 1.32, "heads": true, "tint": Color(0.72, 0.62, 0.66), "bare": true},
+	"indrajit": {"rakshasa": "archer", "tall": 1.12, "tint": Color(0.6, 0.68, 0.85), "bare": true},
+	"general": {"rakshasa": "brute", "tall": 1.0, "tint": Color(0.85, 0.7, 0.6), "bare": true},
+	"rakshasa": {"rakshasa": "warrior", "tall": 1.0, "tint": Color.WHITE, "bare": true},
+	"vulture": {"bird": 1.75, "bare": true}, # Sampati
+	"parrot": {"bird": 0.75, "bare": true}, # Shuka, when he flies
 }
 const FAR := 4 ## layers of fur when seen from the game's camera
 const NEAR := 14 ## and when the camera leans in for a talk
@@ -23,6 +34,8 @@ var eyes: SliceLookMod
 var _furs: Array[MeshInstance3D] = []
 var _tail: Node3D
 var _layers := 0
+var bare: bool: ## a person: no fur, no tail
+	get: return LOOKS[look].get("bare", false)
 var _path: Array = []
 var _t := 0.0
 var _gone := Callable()
@@ -31,6 +44,12 @@ var _gone := Callable()
 func setup(look_ := "runner", tint_ := Color.WHITE) -> void:
 	look = look_
 	tint = tint_
+	if LOOKS[look].has("bird"):
+		_bird(LOOKS[look].bird)
+		return
+	if LOOKS[look].has("rakshasa"):
+		_demon(LOOKS[look])
+		return
 	var body: String = LOOKS[look].body
 	model = (load(DIR + body + ".glb") as PackedScene).instantiate()
 	add_child(model)
@@ -55,6 +74,50 @@ func setup(look_ := "runner", tint_ := Color.WHITE) -> void:
 	play_clip("Idle")
 
 
+func _demon(l: Dictionary) -> void:
+	var kind: Dictionary = SliceRakshasa.KINDS[SlicePlan.rakshasa(l.rakshasa)]
+	model = (load(SliceRakshasa.DIR + kind.body + ".glb") as PackedScene).instantiate()
+	model.scale = Vector3.ONE * float(l.tall)
+	add_child(model)
+	skel = _find(model, "Skeleton3D")
+	for m in _all(model, "MeshInstance3D"):
+		meshes.append(m)
+	var col: Color = l.tint * tint
+	SliceRakshasa.dress(meshes, kind.body, col)
+	anim = AnimationPlayer.new()
+	model.add_child(anim)
+	anim.add_animation_library("", SliceRakshasa.clips(skel, kind.body))
+	eyes = SliceLookMod.new()
+	skel.add_child(eyes)
+	if l.get("heads", false):
+		SliceRakshasa.ten_heads(meshes, skel, kind.body, col)
+	play_clip("Idle")
+
+
+const BIRD_CLIPS := {"Idle": "idle", "Idle_Talking": "idle", "Crouch_Idle": "idle", "Jog_Fwd": "hop", "Walk": "hop", "NinjaJump_Idle": "flap", "fly": "glide", "flap": "flap"}
+
+
+## One of the great birds, on his own feet.
+func _bird(size: float) -> void:
+	model = (load("res://slice/assets/wildlife/eagle.glb") as PackedScene).instantiate()
+	model.scale = Vector3.ONE * size
+	add_child(model)
+	skel = _find(model, "Skeleton3D")
+	for m in _all(model, "MeshInstance3D"):
+		meshes.append(m)
+		var mat := (m.mesh.surface_get_material(0) as BaseMaterial3D).duplicate() as BaseMaterial3D
+		mat.albedo_color = tint
+		mat.roughness = 0.9
+		m.set_surface_override_material(0, mat)
+	anim = _find(model, "AnimationPlayer")
+	for c in ["idle", "hop", "glide", "flap"]:
+		anim.get_animation(c).loop_mode = Animation.LOOP_LINEAR
+	anim_names = BIRD_CLIPS.duplicate()
+	eyes = SliceLookMod.new()
+	add_child(eyes) # a bird turns his whole self
+	play_clip("Idle")
+
+
 static func skin_mat(body: String, tint_: Color) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = load("res://slice/rakshasa_skin.gdshader")
@@ -71,6 +134,8 @@ func near(yes: bool) -> void:
 	if n == _layers:
 		return
 	_layers = n
+	if bare:
+		return
 	for f in _furs:
 		f.queue_free()
 	_furs.clear()

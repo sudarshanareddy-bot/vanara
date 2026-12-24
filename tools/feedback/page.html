@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vanara playtest checklist</title>
+<meta name="claude:search" content="Playtest checklist for the Vanara game. A tester taps Good, So-so, Bad or Broken for each level and topic, adds notes, and copies all answers with one button. Has a 20 minute set, a filter for what is still open, and a free text box. Similar to a QA checklist or survey form.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Rozha+One&family=Mukta:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff8e8,#1c1210);--ink:light-dark(#2a130d,#f7e9cf);--dim:light-dark(#75503f,#c9a98a);--red:light-dark(#a3231a,#e2584a);--line:light-dark(#e6cfa4,#4a302a);--card:light-dark(#fffdf6,#281a16);--band:light-dark(#8e1c16,#5c130f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Mukta,system-ui,sans-serif;overflow-x:clip}
+.in{max-width:1080px;margin:auto;padding-inline:max(16px,3vw)}
+header{background:var(--band);color:#fff3d6}header img{display:block;width:100%;height:clamp(200px,42vw,430px);object-fit:cover;object-position:50% 45%}
+h1,h2{font-family:"Rozha One",Georgia,serif;font-weight:400;line-height:1.08;margin:0}h1{font-size:clamp(32px,6vw,52px)}h2{font-size:28px;padding-top:44px}
+header .in{padding-block:24px 28px}header p{margin:.5em 0 0;max-width:66ch}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .in{display:flex;gap:10px;align-items:center;padding-block:10px;flex-wrap:wrap}
+#count{flex:1 1 150px;font-weight:700}
+button,select{font:inherit;color:inherit;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);padding:4px 14px;cursor:pointer}
+button:focus-visible,textarea:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #e39a1c;outline-offset:2px}
+.main{background:var(--red);border-color:var(--red);color:light-dark(#fff,#1c1210);font-weight:700}
+.q{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 18px;padding:14px 0;border-bottom:1px solid var(--line);align-items:center}
+.q b{display:block;font-weight:700}.q span{color:var(--dim)}
+.set{display:flex;gap:6px;flex-wrap:wrap}.set button{padding:4px 11px}
+.set [aria-pressed=true]{font-weight:700;color:#fff;border-color:transparent}
+.g[aria-pressed=true]{background:#2d7038}.s[aria-pressed=true]{background:#9a6508}.b[aria-pressed=true]{background:#b1392b}.x[aria-pressed=true]{background:#4d3a8c}.h[aria-pressed=true]{background:#225e78}
+textarea{font:inherit;width:100%;grid-column:1/-1;min-height:46px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:inherit;padding:9px 12px;resize:vertical}
+.q textarea{display:none}.q.on textarea{display:block}
+.quick{background:var(--card);border:2px solid var(--red);border-radius:14px;padding:4px 20px 12px;margin-top:28px}.quick h2{padding-top:18px}
+.done.hide{display:none}#free{min-height:150px;margin-top:10px}#out{min-height:220px;margin-top:12px}
+footer{padding-block:20px 60px}.note{color:var(--dim)}
+@media(max-width:640px){.q{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<header><img alt="Angada in the game" src="data:image/jpeg;base64,@PIC@"><div class="in"><h1>Vanara playtest checklist</h1>
+<p>For version @V@. Tap an answer; a box for words opens under it. Skip whatever you like. Everything is kept as you go.</p></div></header>
+<nav><div class="in"><span id="count" role="status"></span><select id="jump" aria-label="Go to a part"></select><button id="open" aria-pressed="false">Show unanswered</button><button id="copy" class="main">Copy my answers</button></div></nav>
+<main class="in"><section class="quick" id="p-quick"><h2>Only 20 minutes? Do these eight</h2><div id="quick"></div></section>
+<div id="rest"></div>
+<h2 id="p-free">Anything else</h2><p class="note">Spelling and order do not matter. Write it as it comes.</p><textarea id="free" aria-label="Anything else"></textarea></main>
+<footer class="in"><button id="copy2" class="main">Copy my answers</button> <button id="clear">Clear everything</button><p id="said" role="status"></p><textarea id="out" hidden readonly aria-label="Your answers"></textarea>
+<p class="note">In the game, F8 keeps a picture and the exact place with your note. Use that for anything you can point at, and this page for the rest.</p></footer>
+<script id="d" type="application/json">@DATA@</script>
+<script>{
+const D=JSON.parse(document.getElementById('d').textContent),$=i=>document.getElementById(i),KEY='vanara-play';
+let A={},db=null,ref=null,late;
+try{A=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
+const V=[['g','Good'],['s','So-so'],['b','Bad'],['x','Broken']],H=[['h','Too easy'],['h','Just right'],['h','Too hard']];
+const names={},parts=[];
+function row(id,name,tip,hard,part){names[id]=[name,part];const e=document.createElement('div');e.className='q';e.dataset.id=id;
+ e.innerHTML=`<div><b></b><span></span></div><div class="set">${V.map(v=>`<button class="${v[0]}" data-k="v" data-v="${v[1]}">${v[1]}</button>`).join('')}${hard?H.map(v=>`<button class="h" data-k="h" data-v="${v[1]}">${v[1]}</button>`).join(''):''}</div><textarea id="n_${id}" rows="1" placeholder="What did you see? (optional)"></textarea>`;
+ e.querySelector('b').textContent=name;e.querySelector('span').textContent=tip;e.querySelector('textarea').setAttribute('aria-label','Note: '+name);return e}
+D.quick.forEach(q=>$('quick').append(row(q[0],q[1],q[2],q[0]=='q_vikata','20 minutes')));
+parts.push(['p-quick','The 20 minute set']);
+D.ch.forEach((c,i)=>{const h=document.createElement('h2');h.id='p-ch'+i;h.textContent=c;parts.push([h.id,c]);$('rest').append(h);
+ D.lv.filter(l=>l[0]==i).forEach(l=>$('rest').append(row('l_'+l[1],l[2]+(l[3]?' (boss)':''),l[4],1,c)))});
+D.topics.forEach((t,i)=>{const h=document.createElement('h2');h.id='p-t'+i;h.textContent=t[0];parts.push([h.id,t[0]]);$('rest').append(h);t[1].forEach(q=>$('rest').append(row(q[0],q[1],q[2],t[0]=='Difficulty',t[0])))});
+parts.push(['p-free','Anything else']);
+$('jump').innerHTML='<option value="">Go to</option>';parts.forEach(p=>$('jump').add(new Option(p[1],p[0])));
+$('jump').onchange=e=>{$(e.target.value)?.scrollIntoView();e.target.value=''};
+const rows=[...document.querySelectorAll('.q')],has=a=>a&&(a.v||a.h||a.n);
+function show(){let n=0;rows.forEach(r=>{const a=A[r.dataset.id]||{};r.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',a[b.dataset.k]==b.dataset.v));const t=r.querySelector('textarea');if(document.activeElement!=t)t.value=a.n||'';r.classList.toggle('on',!!has(a));r.classList.toggle('done',!!has(a));if(has(a))n++});if(document.activeElement!=$('free'))$('free').value=A.free||'';$('count').textContent=n+' of '+rows.length+' answered'}
+function save(){A.at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(A))}catch{}clearTimeout(late);late=setTimeout(()=>ref?.set({version:D.v,at:A.at,json:JSON.stringify(A)}).catch(()=>{}),1200)}
+document.addEventListener('click',e=>{const b=e.target.closest('.set button');if(!b)return;const r=b.closest('.q'),id=r.dataset.id,a=A[id]={...A[id]};a[b.dataset.k]=a[b.dataset.k]==b.dataset.v?'':b.dataset.v;save();show()});
+document.addEventListener('input',e=>{if(e.target.id=='free')A.free=e.target.value;else if(e.target.id.startsWith('n_')){const id=e.target.id.slice(2);A[id]={...A[id],n:e.target.value}}else return;save()});
+$('open').onclick=e=>{const on=e.target.getAttribute('aria-pressed')!='true';e.target.setAttribute('aria-pressed',on);e.target.textContent=on?'Show all':'Show unanswered';rows.forEach(r=>r.classList.toggle('hide',on))};
+function text(){const o=['Vanara playtest, version '+D.v];let p='';rows.forEach(r=>{const a=A[r.dataset.id];if(!has(a))return;const[n,q]=names[r.dataset.id];if(q!=p)o.push('',p=q);o.push('- '+n+': '+[a.v,a.h].filter(Boolean).join(', ')+(a.n?(a.v||a.h?'. ':'')+a.n:''))});if(A.free)o.push('','Anything else',A.free);return o.join('\n')}
+async function copy(){const t=text();$('out').hidden=false;$('out').value=t;try{await navigator.clipboard.writeText(t);$('said').textContent='Copied. Paste it to Claude in the project chat.'}catch{$('out').select();$('said').textContent='Copying was blocked here. Select the text below and copy it.'}$('said').scrollIntoView({block:'center'})}
+$('copy').onclick=$('copy2').onclick=copy;
+let sure=0;$('clear').onclick=e=>{if(!sure){sure=1;e.target.textContent='Tap again to clear all answers';setTimeout(()=>{sure=0;e.target.textContent='Clear everything'},4000);return}A={};save();show();e.target.textContent='Clear everything';sure=0};
+show();
+(async()=>{try{db=await window.claude?.use('db');const user=await window.claude?.use('user');if(!db||!user)return;ref=db.doc('people/'+await user.id());const s=await ref.get();if(s.exists){const B=JSON.parse(s.data().json);if((B.at||0)>(A.at||0)){A=B;try{localStorage.setItem(KEY,JSON.stringify(A))}catch{}show()}else if(A.at>(B.at||0))save()}else if(A.at)save()}catch{}})();
+}</script></body></html>

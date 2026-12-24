@@ -23,6 +23,13 @@ const KINDS := {
 	]},
 }
 
+const ROCK := "granite/rock_boulder_dry_diff_1k.jpg"
+const ROCK_BUMPS := "granite/rock_boulder_dry_nor_gl_1k.jpg"
+const GRANITE := {"made": 1.0, "wall": ROCK, "bumps": ROCK_BUMPS, "tint": Color(1.12, 1.02, 0.88), "age": 0.4}
+const GRANITE_OLD := {"made": 1.0, "wall": ROCK, "bumps": ROCK_BUMPS, "tint": Color(1.0, 0.94, 0.84), "age": 0.85}
+const SANDSTONE := {"age": 0.5, "tint": Color(1.15, 1.0, 0.88)}
+const LANKA := {"made": 1.0, "own_colour": true, "wall": ROCK, "bumps": ROCK_BUMPS, "tint": Color(0.52, 0.45, 0.47), "age": 0.12}
+
 ## Scans and models whose blocks were measured by tools/prepare_props.py and
 ## stand beside the model as <kind>.blocks.json. age: how much moss has grown.
 const SCANS := {
@@ -30,6 +37,19 @@ const SCANS := {
 	"arch": {"tint": Color(0.95, 0.9, 0.82), "age": 0.65, "wall": "rabdentse_ruins_wall/rabdentse_ruins_wall_diff_1k.jpg"},
 	"wall": {"age": 0.6}, "pillar": {"tint": Color(0.85, 0.88, 0.88), "age": 0.7},
 	"elephant_stone": {"age": 1.0, "tint": Color(0.6, 0.6, 0.58)}, "nandi": {"age": 0.25}, "hut": {"age": 0.0, "tint": Color(0.8, 0.76, 0.68)},
+	# scans and models lightened by tools/prepare_ruins.py
+	"shrine_carved": {"age": 0.6, "tint": Color(1.0, 0.96, 0.9)}, "royal_platform": {"age": 0.5}, "temple_red": {"age": 0.6, "tint": Color(1.05, 0.95, 0.86)},
+	"round_ruin": {"age": 0.6}, "guardian": {"age": 0.45, "tint": Color(0.8, 0.78, 0.74)}, "split_gate": {"age": 0.6, "tint": Color(0.85, 0.8, 0.76)},
+	"stone_chariot": {"age": 0.35}, "narasimha": {"age": 0.45, "tint": Color(0.92, 0.86, 0.78)}, "tower_a": SANDSTONE, "tower_b": SANDSTONE, "tower_c": SANDSTONE,
+	"rock_peak": {"age": 0.45, "tint": Color(1.5, 1.4, 1.25)}, "relief_wall": {"age": 0.6}, "pillar_carved": {"age": 0.4},
+	"pillar_yali": {"age": 0.4, "tint": Color(1.3, 1.25, 1.15)}, "doorway": {"age": 0.6, "tint": Color(0.95, 0.9, 0.84)}, "carved_base": {"age": 0.6},
+	"lion_seated": {"age": 0.4, "tint": Color(1.6, 1.5, 1.35)}, "hero_stone": {"age": 0.5}, "terrace_ruin": {"age": 0.7}, "stone_temple": {"age": 0.6},
+	# these belong to Lanka
+	"naga": {"age": 0.1}, "lion_guard": {"age": 0.3}, "palace_tower": {"age": 0.1, "tint": Color(1.2, 1.1, 0.95)}, "lanka_temple": {"age": 0.2, "tint": Color(1.15, 1.02, 1.0)},
+	# built by tools/make_temple_pieces.py: Kishkindha's granite, then Lanka's dark stone and gold
+	"mandapa": GRANITE, "mandapa_ruin": GRANITE_OLD, "hill_shrine": GRANITE, "lamp_tower": GRANITE, "well": GRANITE_OLD,
+	"balance_gate": GRANITE, "steps": GRANITE_OLD, "tank": GRANITE, "court_wall": GRANITE, "court_wall_broken": GRANITE_OLD, "cave": GRANITE_OLD,
+	"lanka_wall": LANKA, "lanka_gate": LANKA, "lanka_tower": LANKA, "lanka_hall": LANKA,
 }
 
 static var _mats := {}
@@ -82,7 +102,7 @@ func _raise(lv: SliceLevel, kind: String, at: Vector2, turn: float, size: float)
 	n.rotation.y = turn
 	n.scale = Vector3.ONE * size
 	add_child(n)
-	if kind == "wall": # scanned from one side only: its twin stands at its back
+	if kind in ["wall", "relief_wall", "carved_base"]: # scanned from one side only: its twin stands at its back
 		var half := Vector3(sin(turn), 0, cos(turn)) * 0.45 * size
 		var twin := n.duplicate() as Node3D
 		n.position += half
@@ -104,16 +124,22 @@ func _dress(lv: SliceLevel, n: Node3D, kind: String) -> void:
 
 
 func _stone(lv: SliceLevel, src: BaseMaterial3D, spec: Dictionary) -> ShaderMaterial:
-	if _mats.has(src):
-		return _mats[src]
+	var realm := lv.plan.realm
+	var key: String = "%d%s" % [src.get_instance_id(), realm.id]
+	if _mats.has(key):
+		return _mats[key]
 	var m := ShaderMaterial.new()
 	m.shader = load("res://slice/temple.gdshader")
 	m.set_shader_parameter("albedo_tex", lv._tex(spec.wall) if "wall" in spec else src.albedo_texture)
-	if src.normal_texture:
+	if "bumps" in spec:
+		m.set_shader_parameter("normal_tex", lv._tex(spec.bumps))
+	elif src.normal_texture:
 		m.set_shader_parameter("normal_tex", src.normal_texture)
 	m.set_shader_parameter("moss", lv._tex("mossy_rock/mossy_rock_diff_1k.jpg"))
 	m.set_shader_parameter("patches", lv.ground_mask)
-	m.set_shader_parameter("tint", spec.get("tint", Color.WHITE))
-	m.set_shader_parameter("age", spec.get("age", 1.0))
-	_mats[src] = m
+	# Lanka's own pieces are painted in Lanka's colours already; the rest take the realm's
+	m.set_shader_parameter("tint", spec.get("tint", Color.WHITE) * (Color.WHITE if "own_colour" in spec else SliceRealm.col(realm.stone)))
+	m.set_shader_parameter("age", spec.get("age", 1.0) * realm.moss)
+	m.set_shader_parameter("made", spec.get("made", 0.0))
+	_mats[key] = m
 	return m

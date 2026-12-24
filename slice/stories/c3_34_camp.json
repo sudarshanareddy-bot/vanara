@@ -1,0 +1,33 @@
+{
+	"about": "Shore Camp",
+	"films": {
+		"ending": [
+			{
+				"picture": "hanuman",
+				"from": [0.4, 0.5, 0.5],
+				"to": [0.5, 0.45, 0.9],
+				"tag": "Valmiki, Sundara Kanda 1 and 2",
+				"says": "Far out, something in the sea caught Hanuman by his shadow, and could not hold him. By evening he stood on the far shore, as small as a cat, and looked at Lanka. All of it was gold. All of it was guarded."
+			}
+		]
+	},
+	"cast": {"jambavan": [{"when": ["!said:wait"], "at": [1.6, 1.6], "yaw": 225}]},
+	"talks": [
+		{
+			"id": "wait",
+			"who": "jambavan",
+			"when": ["!said:wait"],
+			"lines": [
+				["angada", "What do we do now?"],
+				["jambavan", "Wait."],
+				["angada", "And after that?"],
+				["jambavan", "Wait some more. Your father told you something about that, I think."],
+				["angada", "Act as the place and the time ask. Bear what is pleasant and what is not."],
+				["jambavan", "And what does this place ask for?"],
+				["angada", "Water. Walls. Something to eat. ...Laghu! Bring everybody who can carry!"]
+			],
+			"calls": "Sit down, child. You are wearing a ditch in the beach."
+		}
+	],
+	"earned": [{"card": "waiting", "when": ["said:wait"]}, {"card": "varuna", "when": ["done:varuna"]}]
+}

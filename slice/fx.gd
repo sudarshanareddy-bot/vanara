@@ -170,7 +170,11 @@ static func fire(scale := 1.0, with_light := true) -> Node3D:
 	pm.scale_max = 1.2
 	pm.scale_curve = curve_tex([Vector2(0, 0.6), Vector2(0.3, 1.0), Vector2(1, 0.1)])
 	pm.color_ramp = ramp([Color(1.0, 0.85, 0.45, 1), Color(1.0, 0.45, 0.08, 0.9), Color(0.6, 0.08, 0.02, 0.5), Color(0.1, 0.02, 0.0, 0)], [0.0, 0.3, 0.65, 1.0])
-	var flame := particles(int(48 * scale) + 8, 0.9, 0.7 * scale, billboard_mat(soft_dot(), true, Color(2.4, 1.6, 1.0)), pm)
+	# a great fire is many small tongues, not one white ball: they are laid over one another
+	var big := maxf(scale - 1.0, 0.0)
+	pm.initial_velocity_max *= 1.0 + big * 0.7
+	pm.emission_sphere_radius *= 1.0 + big * 0.5
+	var flame := particles(int(48 * scale) + 8, 0.9 + big * 0.25, 0.7 * scale / (1.0 + big * 0.75), billboard_mat(soft_dot(), true, Color(2.4, 1.6, 1.0) / (1.0 + big * 2.2)), pm)
 	root.add_child(flame)
 	var sm := ParticleProcessMaterial.new()
 	sm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
@@ -508,6 +512,43 @@ static func daze(tall: float) -> Node3D:
 
 
 ## Dark blood / scorch decal on the ground.
+## Ground that has split under a heavy blow. Heals after a while.
+static func crack(parent: Node, pos: Vector3, size: float) -> void:
+	if _crack == null:
+		var im := Image.create(256, 256, false, Image.FORMAT_RGBA8)
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 5
+		for arm in 11:
+			var a := TAU * arm / 11.0 + rng.randf_range(-0.2, 0.2)
+			var p := Vector2(128, 128)
+			var far := rng.randf_range(70, 122)
+			for i in int(far):
+				a += rng.randf_range(-0.14, 0.14)
+				p += Vector2.from_angle(a)
+				var wide := lerpf(3.6, 0.4, i / far)
+				for x in range(-4, 5):
+					for y in range(-4, 5):
+						var k := clampf(wide - Vector2(x, y).length(), 0.0, 1.0)
+						var q := Vector2i(p) + Vector2i(x, y)
+						if k > 0.0 and q.x >= 0 and q.y >= 0 and q.x < 256 and q.y < 256:
+							im.set_pixelv(q, Color(0.03, 0.022, 0.015, maxf(im.get_pixelv(q).a, k * 0.92)))
+		im.generate_mipmaps()
+		_crack = ImageTexture.create_from_image(im)
+	var d := Decal.new()
+	d.texture_albedo = _crack
+	d.size = Vector3(size * 2.0, 1.6, size * 2.0)
+	d.rotation.y = randf() * TAU
+	parent.add_child(d)
+	d.global_position = pos
+	var tw := d.create_tween()
+	tw.tween_interval(5.0)
+	tw.tween_property(d, "modulate:a", 0.0, 3.0)
+	tw.tween_callback(d.queue_free)
+
+
+static var _crack: ImageTexture
+
+
 static func stain(parent: Node, pos: Vector3, size: float, scorch := false) -> Decal:
 	var d := Decal.new()
 	d.size = Vector3(size, 1.5, size)

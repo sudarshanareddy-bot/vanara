@@ -287,6 +287,181 @@
       "source": "made for Vanara by tools/rakshasa/vanaras.py on the MakeHuman base body",
       "licence": "own work on CC0",
       "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/build/shrine_carved.glb",
+      "use": "carved shrine (lightened by tools/prepare_ruins.py)",
+      "source": "\"Free - 3D Scan - 12th Century Bhumija Shikara\" by Akhanda Setu, https://sketchfab.com/3d-models/da50bd1451e24c5f80c9e48f8bd5ff29",
+      "licence": "CC BY 4.0 (attribution required)",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/build/royal_platform.glb",
+      "use": "royal platform, hampi (lightened by tools/prepare_ruins.py)",
+      "source": "\"Mahanavami Dibba - Hampi 3D Scan from drone\" by Perspectiv, https://sketchfab.com/3d-models/9f2a30594cfc4141b8bd8ec94f6c85f5",
+      "licence": "CC BY 4.0 (attribution required)",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/build/temple_red.glb",
+      "use": "red stone temple (lightened by tools/prepare_ruins.py)",
+      "source": "\"Temple\" by abhayexe, https://sketchfab.com/3d-models/d53e88ffc1fc4c3a872eca3535946082",
+      "licence": "CC BY 4.0 (attribution required)",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/build/round_ruin.glb",
+      "use": "round ruin, sri lanka (lightened by tools/prepare_ruins.py)",
+      "source": "\"Polonnaruwa Vatadage–Sri Lanka\" by nuwandammika, https://sketchfab.com/3d-models/07971a73684d4cb49aee77c33b56240d",
+      "licence": "CC BY 4.0 (attribution required)",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/build/guardian.glb",
+      "use": "gate guardian (lightened by tools/prepare_ruins.py)",
+      "source": "\"Patung Dwarapala Pintu Utara\" by nusaheritage.id, https://sketchfab.com/3d-models/75a1945e6b9e4a62866b13479fb48e1b",
+      "licence": "CC BY 4.0 (attribution required)",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/build/split_gate.glb",
+      "use": "split gateway (lightened by tools/prepare_ruins.py)",
+      "source": "\"Gapura Candi Bali\" by alterego.visual, https://sketchfab.com/3d-models/f0dca21a51a149c7b93e8f4e1ed18c37",
+      "licence": "CC BY 4.0 (attribution required)",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/build/stone_chariot.glb",
+      "use": "stone chariot, hampi (lightened by tools/prepare_ruins.py)",
+      "source": "\"Stone Chariot in Hampi\" by kordeshrushti, https://sketchfab.com/3d-models/cb01a9df8996485692d238c64a2509df",
+      "licence": "CC BY 4.0 (attribution required)",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/build/narasimha.glb",
+      "use": "narasimha, hampi (lightened by tools/prepare_ruins.py)",
+      "source": "\"Narasimha Statue Hampi\" by pradeep_t_v, https://sketchfab.com/3d-models/93626639ff5f4e6a80ae1aa710c5c89c",
+      "licence": "CC BY 4.0 (attribution required)",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/build/tower_a.glb, slice/assets/build/tower_b.glb, slice/assets/build/tower_c.glb",
+      "use": "temple tower a, temple tower b, temple tower c (lightened by tools/prepare_ruins.py)",
+      "source": "\"Indian Temples\" by yanix, https://sketchfab.com/3d-models/12b72dbe488f4800a080d352c724247f",
+      "licence": "CC BY 4.0 (attribution required)",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/build/rock_peak.glb",
+      "use": "rocky hill (lightened by tools/prepare_ruins.py)",
+      "source": "\"Rock Mountain with cave (realistic version)\" by Jungle Jim, https://sketchfab.com/3d-models/184293c4ef6f49daa06ea2654a40b6ed",
+      "licence": "CC BY 4.0 (attribution required)",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/build/relief_wall.glb",
+      "use": "carved wall, mahabalipuram (lightened by tools/prepare_ruins.py)",
+      "source": "\"Photogrammetry of mahabalipuram temple wall\" by Harex-Studio, https://sketchfab.com/3d-models/801e36b73d6b49078d8914cb3cb0b73d",
+      "licence": "CC BY-NC 4.0 (attribution required)",
+      "commercial_ok": false
+    },
+    {
+      "path": "slice/assets/build/pillar_carved.glb",
+      "use": "carved pillar (lightened by tools/prepare_ruins.py)",
+      "source": "\"Pillar Ashapura\" by yatharth13091997, https://sketchfab.com/3d-models/41150d016382430387d23a3209133464",
+      "licence": "CC BY 4.0 (attribution required)",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/build/stone_temple.glb",
+      "use": "tall stone temple (lightened by tools/prepare_ruins.py)",
+      "source": "\"Candi Apit\" by dekahobby, https://sketchfab.com/3d-models/be4a9fe23f5a483e8e79093565ea4155",
+      "licence": "CC BY 4.0 (attribution required)",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/build/terrace_ruin.glb",
+      "use": "ruined terrace (lightened by tools/prepare_ruins.py)",
+      "source": "\"Ruin Ancient Temple - Khmer Architecture A 05\" by Mega 3D, https://sketchfab.com/3d-models/26378463180d4dc1848dc0d758850d66",
+      "licence": "CC BY 4.0 (attribution required)",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/build/doorway.glb",
+      "use": "carved doorway (lightened by tools/prepare_ruins.py)",
+      "source": "\"Angkor Temple Doorway\" by smileyapes, https://sketchfab.com/3d-models/c35d333c543842fa9890b5d4103fac6a",
+      "licence": "CC BY 4.0 (attribution required)",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/build/carved_base.glb",
+      "use": "carved temple base (lightened by tools/prepare_ruins.py)",
+      "source": "\"Free - 3D Scan of 6the Century carved platform\" by Akhanda Setu, https://sketchfab.com/3d-models/8e5cac3a04ef4c6d8b975bf8c8796b9a",
+      "licence": "CC BY 4.0 (attribution required)",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/build/pillar_yali.glb",
+      "use": "lion-beast pillar (lightened by tools/prepare_ruins.py)",
+      "source": "\"South Indian Ancient Temple Pillar\" by bharath.rico, https://sketchfab.com/3d-models/71e488c8a52b4be08b520edd4b98325d",
+      "licence": "CC BY-NC 4.0 (attribution required)",
+      "commercial_ok": false
+    },
+    {
+      "path": "slice/assets/build/lion_seated.glb",
+      "use": "seated lion (lightened by tools/prepare_ruins.py)",
+      "source": "\"Photogrammetry of Tamil -Simma Yazhi\" by Harex-Studio, https://sketchfab.com/3d-models/d6e483e0dced4c0fafff33f406d49e73",
+      "licence": "CC BY-NC 4.0 (attribution required)",
+      "commercial_ok": false
+    },
+    {
+      "path": "slice/assets/build/hero_stone.glb",
+      "use": "hero stone (lightened by tools/prepare_ruins.py)",
+      "source": "\"Hero stone -Nanjundapuram\" by ganeshhari37, https://sketchfab.com/3d-models/cc805406bef44657be8b13c5979e7c8b",
+      "licence": "CC BY 4.0 (attribution required)",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/build/lion_guard.glb",
+      "use": "lion guard (lightened by tools/prepare_ruins.py)",
+      "source": "\"Lion : gate's protector\" by Nicolas Parizeau, https://sketchfab.com/3d-models/1b768e42b7644f9a85f3c484516d15b1",
+      "licence": "CC BY 4.0 (attribution required)",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/build/naga.glb",
+      "use": "serpent rail (lightened by tools/prepare_ruins.py)",
+      "source": "\"Naga, Haw Pha Bang Temple, Laos\" by Agisense, https://sketchfab.com/3d-models/3305c09f1957408d8424c307bc051e00",
+      "licence": "CC BY 4.0 (attribution required)",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/build/palace_tower.glb",
+      "use": "palace tower (lightened by tools/prepare_ruins.py)",
+      "source": "\"Ancient Rajmahal (royal palace)\" by Pradip8698, https://sketchfab.com/3d-models/abb617d43d73404a9c5b32dd6f671c51",
+      "licence": "CC BY 4.0 (attribution required)",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/build/lanka_temple.glb",
+      "use": "great temple (lightened by tools/prepare_ruins.py)",
+      "source": "\"Candi Prambanan low poly\" by imanboer, https://sketchfab.com/3d-models/cdd1b1ad94044be58d5fff6ae2485b37",
+      "licence": "CC BY 4.0 (attribution required)",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/build/: mandapa, mandapa_ruin, hill_shrine, lamp_tower, well, balance_gate, steps, tank, court_wall, court_wall_broken, cave, lanka_wall, lanka_gate, lanka_tower, lanka_hall",
+      "use": "temple halls, shrine, gate, steps, tank, walls and cave of Kishkindha; walls, gate, palace and hall of Lanka",
+      "source": "made for Vanara by tools/make_temple_pieces.py",
+      "licence": "own work",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/wildlife/horse*",
+      "use": "Narantaka's war horse (scaled, darkened; its stride is made in slice/horse.gdshader)",
+      "source": "\"Realtime Ranchers 3D Model Pack\" by Lyndon Daniels, https://opengameart.org/content/realtime-ranchers-3d-model-pack",
+      "licence": "CC0 1.0",
+      "commercial_ok": true
     }
   ]
 }

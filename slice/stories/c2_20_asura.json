@@ -1,0 +1,44 @@
+{
+	"about": "The Great Asura",
+	"films": {
+		"ending": [
+			{
+				"picture": "search",
+				"from": [0.4, 0.5, 0.6],
+				"to": [0.5, 0.5, 0.9],
+				"tag": "Valmiki, Kishkindha Kanda 49 and 50",
+				"says": "They went on. The fire left Angada's hands. There were villages without lamps, and rivers full of teeth, and then days without any water at all."
+			},
+			{
+				"picture": "hanuman",
+				"from": [0.6, 0.3, 0.5],
+				"to": [0.5, 0.4, 0.8],
+				"tag": "Valmiki, Kishkindha Kanda 50",
+				"says": "Then birds flew out of a crack in the hill. Hanuman looked at them for a while. Their wings were wet."
+			}
+		]
+	},
+	"cast": {"chapala": [{"when": ["!said:ravana_q"], "at": [1.6, 1.6], "yaw": 225}], "laghu": [{"when": ["!said:ravana_q"], "at": [-2, 2.4], "yaw": 140}]},
+	"talks": [
+		{
+			"id": "ravana_q",
+			"who": "chapala",
+			"when": ["!said:ravana_q"],
+			"lines": [
+				["chapala", "Something taller than a house. It pulled up nine trees to make its bed."],
+				["laghu", "Is it him? Is it Ravana?"],
+				["angada", "..."],
+				["chapala", "Prince? You have gone very quiet."],
+				[
+					"?",
+					[
+						["If it is him, he is mine.", "chapala", "I was afraid that you would say that."],
+						["Keep Laghu back.", "chapala", "I will sit on him if I have to."]
+					]
+				]
+			],
+			"calls": "Angada. Come and see the tracks."
+		}
+	],
+	"earned": [{"card": "asura", "when": ["stage:won"]}]
+}

@@ -1,0 +1,31 @@
+{
+	"about": "Serpent Arrows",
+	"cast": {"vibhishana": [{"when": [], "at": [1.6, 1.6], "yaw": 225}]},
+	"talks": [
+		{
+			"id": "bound",
+			"who": "vibhishana",
+			"when": ["!said:bound"],
+			"lines": [
+				["vibhishana", "They breathe. Do not touch the arrows. They are alive."],
+				[
+					"angada",
+					"I was one of the ten he sent up to look for the archer. I looked everywhere. There was nothing there. I should have found him."
+				],
+				[
+					"vibhishana",
+					"Nobody finds my nephew when he does not want it. Listen to me. Those who are bound will wake or they will not. Those who stand will be needed either way."
+				],
+				[
+					"?",
+					[
+						["Then let us stand.", "vibhishana", "Yes. Like that."],
+						["What if they do not wake?", "vibhishana", "Then somebody must still stand here and say that they did not come through."]
+					]
+				]
+			],
+			"calls": "Angada! Come here. Quickly. Mind the snakes."
+		}
+	],
+	"earned": [{"card": "nagapasha", "when": ["said:bound"]}]
+}

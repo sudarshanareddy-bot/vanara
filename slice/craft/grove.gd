@@ -16,7 +16,7 @@ const WAYS := { ## how he does it: clip, from, the moment it gives, to, speed, b
 	"pull": ["Rope_Pull", 0.0, 0.72, 1.0, 1.25, true],
 	"pray": ["Land_Hero", 0.42, 1.7, 2.1, 1.0, true],
 }
-const BIG := {"mango": 1.8, "coconut": 1.35, "bamboo": 1.0} ## larger than life, to be seen from the game's camera
+const BIG := {"mango": 1.25, "coconut": 1.35, "bamboo": 1.0} ## larger than life, to be seen from the game's camera
 const FRUIT := {"mango": 0.2, "coconut": 0.2, "banana": 0.1}
 
 var lv: SliceLevel

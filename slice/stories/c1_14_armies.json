@@ -1,0 +1,38 @@
+{
+	"about": "Calling the Armies",
+	"cast": {
+		"chapala": [{"when": ["!said:count"], "at": [1.6, 1.6], "yaw": 225}],
+		"hanuman": [{"when": ["done:wind", "!done:beacon_fire"], "at": [-5, 69], "yaw": 225}, {"when": ["done:beacon_fire"], "at": [1, 98], "yaw": 56}],
+		"jambavan": [{"when": ["done:beacon_fire"], "at": [7, 98], "yaw": 304}]
+	},
+	"talks": [
+		{
+			"id": "count",
+			"who": "chapala",
+			"when": ["!said:count"],
+			"lines": [
+				[
+					"chapala",
+					"The red ones from Himavat are here. The black ones from the sunset hills. But nobody from the south ridge, and no bears."
+				],
+				["angada", "Did our birds get there?"],
+				["chapala", "That is the thing. Listen."],
+				["angada", "I hear nothing."],
+				["chapala", "Yes. When did you last hear no birds in a forest?"]
+			],
+			"calls": "We have a problem, prince."
+		},
+		{
+			"id": "answer",
+			"who": "hanuman",
+			"when": ["done:beacon_fire", "!said:answer"],
+			"lines": [
+				["hanuman", "Every one of those is a village on its way to us."],
+				["angada", "They come for Sugriva."],
+				["hanuman", "They come because somebody opened the cages. That story will be here before they are."]
+			]
+		}
+	],
+	"barks": [{"id": "b0", "when": ["done:wind"], "who": "hanuman", "says": "I know that wind. It used to rock my cradle."}],
+	"earned": [{"card": "tribes", "when": ["said:count"]}, {"card": "vayuson", "when": ["done:wind"]}]
+}

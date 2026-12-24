@@ -1,0 +1,22 @@
+{
+	"about": "The Broken Roof",
+	"cast": {"sugriva": [{"when": ["done:gate_hold"], "at": [-2, 94], "yaw": 207}]},
+	"talks": [
+		{
+			"id": "home",
+			"who": "sugriva",
+			"when": ["done:gate_hold", "!said:home"],
+			"lines": [
+				["sugriva", "What did he say?"],
+				["angada", "No."],
+				["sugriva", "You were gone for three hours. For \"no\"?"],
+				["angada", "He offered me a chair, uncle. And an army. To be avenged on you."],
+				["sugriva", "...And?"],
+				["angada", "I told him about the time when father carried him under his arm."],
+				["sugriva", "(He laughs. Then he does something he has never done, and puts his arm round Angada's shoulders, and leaves it there.)"]
+			],
+			"calls": "Nephew! Over here! Are you whole?"
+		}
+	],
+	"earned": [{"card": "peak", "when": ["done:peak"]}]
+}

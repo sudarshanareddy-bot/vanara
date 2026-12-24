@@ -1,0 +1,74 @@
+{
+	"about": "Rishyamukha Border",
+	"films": {
+		"opening": [
+			{
+				"picture": "search",
+				"from": [0.24, 0.6, 0.48],
+				"to": [0.6, 0.6, 0.6],
+				"tag": "Valmiki, Aranya Kanda 69 to 75",
+				"says": "Rama and Lakshmana have come far south, asking everyone for Sita. A dying voice sent them to a lake called Pampa, and to a hill beside it."
+			},
+			{
+				"picture": "hanuman",
+				"from": [0.36, 0.52, 0.66],
+				"to": [0.55, 0.52, 0.86],
+				"tag": "Valmiki, Kishkindha Kanda 2 to 5",
+				"says": "There a vanara in the dress of a holy man came down to meet them. His name was Hanuman. He carried both of them up the hill to his king, Sugriva."
+			},
+			{
+				"picture": "council",
+				"from": [0.5, 0.5, 0.6],
+				"to": [0.5, 0.45, 0.9],
+				"tag": "Valmiki, Kishkindha Kanda 15",
+				"says": "Angada's own spies brought the news home: Vali's banished brother has made friends with two strange archers."
+			}
+		],
+		"ending": [
+			{
+				"picture": "hanuman",
+				"from": [0.62, 0.4, 0.5],
+				"to": [0.5, 0.45, 0.9],
+				"tag": "Valmiki, Kishkindha Kanda 11 and 12",
+				"says": "Sugriva could not believe that anyone was strong enough to face Vali. So Rama set one arrow to his bow. It went through seven sala trees and the hill behind them, and came back to him."
+			},
+			{
+				"picture": "search",
+				"from": [0.7, 0.55, 0.5],
+				"to": [0.5, 0.55, 0.8],
+				"tag": "Side story",
+				"says": "Angada saw it from the hiding place of a boy who was told to go home. He understood it before anyone else in the palace. His father could die."
+			}
+		]
+	},
+	"cast": {"tara": [{"when": ["!said:asks"], "at": [1.6, 1.6], "yaw": 225}]},
+	"talks": [
+		{
+			"id": "asks",
+			"who": "tara",
+			"when": ["!said:asks"],
+			"lines": [
+				["tara", "This stone is the border, Angada. Your father must never pass it."],
+				["angada", "He is afraid of nothing. Why should he fear a hill?"],
+				[
+					"tara",
+					"He once threw a dead demon, big as a house, and its blood fell on the hut of the sage Matanga. If Vali ever sets foot on this hill, he dies. That is why your uncle hides here."
+				],
+				[
+					"?",
+					[
+						[
+							"Uncle Sugriva stole Father's throne.",
+							"tara",
+							"That is what your father believes. I was there. I believe it less every year."
+						],
+						["Do you want me to fight him?", "tara", "I want you to look. That is harder."]
+					]
+				],
+				["tara", "See who his new friends are. Then come home and tell me, before you tell the king."]
+			],
+			"calls": "Angada. Come here, quietly."
+		}
+	],
+	"earned": [{"card": "matanga", "when": ["said:asks"]}, {"card": "suryason", "when": ["done:sun"]}]
+}

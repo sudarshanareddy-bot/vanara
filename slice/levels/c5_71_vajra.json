@@ -1,0 +1,192 @@
+{
+	"about": "Written by tools/levels (ch5.py). See tools/levels/kit.py before changing it by hand.",
+	"format": 1,
+	"id": "c5_71_vajra",
+	"name": "Vajradamshtra",
+	"kicker": "CHAPTER FIVE",
+	"intro": "The general with teeth like diamonds comes for Angada's gate. He has a hobby. He likes to wear other people's faces.",
+	"number": 71,
+	"chapter": 5,
+	"source": "Valmiki, Yuddha Kanda 53 and 54, and later tradition",
+	"goal": "Meet Vajradamshtra",
+	"seed": 171,
+	"realm": "field",
+	"start": [0, 0],
+	"trail": [
+		[0, 0, 0, 0, 2.7],
+		[4.3, 1.0, 4.6, -0.3, 1.4],
+		[-3.5, -1.8, -4.9, -0.4, 2.0],
+		[-2.3, 2.7, -1.0, 3.7, 1.6],
+		[0, 0, 10, 20, 3.2],
+		[10, 20, 10, 20, 3.2],
+		[13.0, 18.2, 12.1, 16.9, 1.7],
+		[6.9, 16.4, 5.1, 17.6, 2.2],
+		[10.5, 23.3, 12.6, 22.8, 2.1],
+		[10, 20, -4, 38, 3.2],
+		[-4, 38, -4, 38, 3.1],
+		[-7.0, 39.3, -7.2, 40.8, 1.5],
+		[-2.0, 41.1, 0.1, 40.8, 2.2],
+		[-4.1, 35.3, -6.1, 35.7, 2.0],
+		[-4, 38, 0, 66, 3.2],
+		[0, 66, 0, 66, 2.5],
+		[2.8, 62.1, 1.4, 61.3, 1.6],
+		[-5.1, 66.9, -6.2, 68.7, 2.1],
+		[1.2, 70.5, 3.3, 70.2, 2.2],
+		[0, 66, 0, 66, 13.0]
+	],
+	"sky": {"time": "day", "weather": "clear", "changes": []},
+	"tasks": [
+		{
+			"type": "talk",
+			"id": "t_faces",
+			"title": "Chapala",
+			"kicker": "CHAPTER FIVE",
+			"goal": "Speak with Chapala",
+			"area": [0, 0, 9],
+			"entry": [0, 0],
+			"main": true,
+			"say": "faces",
+			"clear": [[0, 0, 9]]
+		},
+		{
+			"type": "alike",
+			"id": "nilas",
+			"title": "Which One Is Nila?",
+			"kicker": "CHAPTER FIVE",
+			"goal": "Find the real Nila",
+			"area": [10, 20, 8],
+			"entry": [10, 20],
+			"after": "t_faces",
+			"main": true,
+			"done": {"title": "Found him", "lore": "He is very offended that you had to look."},
+			"look": "chapala",
+			"tint": "e8703c",
+			"verb": "Clap him on the shoulder",
+			"right": "Ow! Who else would I be?",
+			"wrong": "Closer, prince, closer!",
+			"rounds": [
+				{"at": [[7, 22], [10, 24], [13, 22]], "sign": "shadow", "foes": [["warrior", 6, 24], ["scout", 14, 24]]},
+				{"at": [[6, 21], [8.5, 24], [11.5, 24], [14, 21]], "sign": "smoke", "foes": [["brute", 10, 16], ["warrior", 5, 24]]}
+			],
+			"clear": [[10, 20, 8]]
+		},
+		{
+			"type": "line",
+			"id": "gateline",
+			"title": "The Line at the Gate",
+			"kicker": "CHAPTER FIVE",
+			"goal": "Turn the line",
+			"area": [-4, 38, 8],
+			"entry": [-4, 38],
+			"after": "nilas",
+			"main": true,
+			"done": {"title": "A road opens through them", "lore": "At the end of it somebody is standing on a chariot, smiling. The smile throws sparks."},
+			"from": [10, 24],
+			"to": [0, 54],
+			"wide": 12,
+			"kinds": ["warrior", "scout", "warrior", "archer", "brute"],
+			"most": 4,
+			"need": 11,
+			"clear": [[-4, 38, 9]]
+		}
+	],
+	"lamps": [
+		{"id": "gate", "name": "Angada's Gate", "at": [6, 1], "wake": [4.0, 1.2]},
+		{"id": "rocks", "name": "Among the Rocks", "at": [1, 33], "wake": [-1.0, 33.2]}
+	],
+	"buildings": [
+		["lanka_gate", 0, 92, 3.14, 1.0],
+		["lanka_wall", -13.6, 92, 3.14, 1.0],
+		["lanka_wall", 13.6, 92, 3.14, 1.0],
+		["lanka_wall", 23.4, 92, 3.14, 1.0],
+		["lanka_wall", -23.4, 92, 3.14, 1.0],
+		["terrace_ruin", 16.2, 36.9, -2.79, 1.0],
+		["guardian", 9.0, 81.6, -2.62, 1.3],
+		["naga", 3.7, 47.2, -2.44, 1.0]
+	],
+	"hills": [
+		[-17.4, 10.7, 8.0, 5.1],
+		[-16.4, 9.4, 4.1, 3.8],
+		[23.7, 77.0, 7.7, 4.8],
+		[-20.2, -8.7, 6.5, 5.0],
+		[-20.1, -9.0, 3.4, 3.8],
+		[20.0, -5.2, 6.6, 4.4],
+		[-17.8, 50.4, 6.2, 4.7],
+		[27.3, 22.8, 7.6, 5.4],
+		[28.5, 21.8, 3.9, 4.1],
+		[27.3, 53.3, 8.2, 5.3],
+		[27.6, 53.5, 4.3, 4.0]
+	],
+	"allies": [{"who": "chapala", "when": ["said:faces"]}],
+	"camps": [],
+	"folk": [
+		{"at": [3.5, -6.1], "yaw": 330, "look": "runner", "tint": "c0a070", "clip": "Idle", "when": []},
+		{"at": [-0.8, -7.0], "yaw": 7, "look": "jambavan", "tint": "c8a080", "clip": "Idle", "when": []},
+		{"at": [-4.8, -5.1], "yaw": 43, "look": "chapala", "tint": "e8703c", "clip": "Idle", "when": []},
+		{"at": [-6.9, -1.2], "yaw": 80, "look": "runner", "tint": "f0d890", "clip": "Idle", "when": []},
+		{"at": [-6.3, 3.1], "yaw": 116, "look": "runner", "tint": "b8a0c8", "clip": "Idle", "when": []},
+		{"at": [-3.1, 6.3], "yaw": 154, "look": "runner", "clip": "Idle", "when": []}
+	],
+	"places": [
+		{
+			"id": "start",
+			"name": "From the beginning",
+			"what": "The general with teeth like diamonds comes for Angada's gate. He has a hobby. He likes to wear other people's faces."
+		}
+	],
+	"boss": {"file": "vajradamshtra", "at": [0, 66], "ring": 14.5, "burnt": 15.0, "lamp": "rocks", "goal": "Bring down Vajradamshtra"},
+	"ending": {
+		"title": "SOMETHING CAME LOOSE",
+		"text": "Far away on Lanka's wall a spy puts his hand to his chest. Something in there has come loose, and he does not know why.",
+		"page": "Something Came Loose",
+		"kicker": "Vajradamshtra",
+		"says": "Far away on Lanka's wall a spy puts his hand to his chest. Something in there has come loose, and he does not know why."
+	},
+	"meadows": [[0, 0, 9], [10, 20, 8], [-4, 38, 8], [0, 66, 13]],
+	"land": {"middle": [3.0, 33.0], "half": [34, 57.0]},
+	"litter": [
+		["arrows", 2.6, 13.0, 136],
+		["arrows", 3.0, 62.6, 332],
+		["chariot", -0.7, -9.4, 232],
+		["black_banner", 9.6, -5.6, 200],
+		["arrows", 9.9, 72.6, 254],
+		["wreck", -8.6, 3.8, 258],
+		["fire", 9.2, 29.4, 334],
+		["banner", -12.5, 28.3, 111],
+		["arrows", 5.1, 72.0, 283],
+		["arrows", 13.2, 8.8, 109],
+		["chariot", 16.9, 57.6, 256],
+		["black_banner", -12.8, 78.3, 149],
+		["arrows", 3.6, 23.0, 337],
+		["wreck", -8.0, -11.7, 108],
+		["fire", 2.1, 79.6, 112],
+		["banner", 17.7, 22.7, 44],
+		["arrows", -6.6, 47.4, 9],
+		["arrows", -13.4, 69.3, 70],
+		["chariot", -2.8, 8.6, 4],
+		["black_banner", 15.3, 2.8, 82]
+	],
+	"country": {
+		"hills": 1,
+		"places": [
+			{
+				"name": "Lanka",
+				"kind": "city",
+				"at": [250, 230],
+				"r": 110,
+				"h": 70,
+				"note": "Ravana's city on the three-peaked hill",
+				"builds": [
+					["lanka_tower", -22, -34, -0.8, 2.2],
+					["lanka_temple", 16, -52, -0.7, 2.0],
+					["palace_tower", -50, -10, -0.9, 2.0],
+					["palace_tower", -4, -20, -0.8, 1.7],
+					["lanka_gate", 36, -28, -0.8, 1.8],
+					["lanka_tower", -44, -44, -0.8, 1.7]
+				],
+				"map": [-0.4, -0.5]
+			}
+		]
+	},
+	"story": "c5_71_vajra"
+}

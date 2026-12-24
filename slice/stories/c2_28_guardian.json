@@ -1,0 +1,46 @@
+{
+	"about": "The Golden Guardian",
+	"films": {
+		"ending": [
+			{
+				"picture": "search",
+				"from": [0.6, 0.4, 0.5],
+				"to": [0.5, 0.5, 0.9],
+				"tag": "Valmiki, Kishkindha Kanda 52 and 53",
+				"says": "They covered their eyes, and Svayamprabha led them out. When they looked again they saw the southern ocean. And the trees were in flower. The month was long over."
+			},
+			{
+				"picture": "angada",
+				"from": [0.5, 0.45, 0.4],
+				"to": [0.5, 0.5, 0.8],
+				"tag": "Valmiki, Kishkindha Kanda 53 to 55",
+				"says": "Angada sat down on the shore. Sugriva would never spare a son of Vali who came home with empty hands, he said. He would rather fast to death here. One by one, weeping, the others sat down beside him."
+			}
+		]
+	},
+	"cast": {"svayamprabha": [{"when": [], "at": [1.6, 1.6], "yaw": 225}]},
+	"talks": [
+		{
+			"id": "indra",
+			"who": "svayamprabha",
+			"when": ["!said:indra"],
+			"lines": [
+				["svayamprabha", "The difficulty is Maya's last statue. He made it on the day he died."],
+				["angada", "What does it guard?"],
+				[
+					"svayamprabha",
+					"Nothing. It waits. Indra killed its maker with a thunderbolt, and it has been waiting ever since for somebody of Indra's blood."
+				],
+				[
+					"?",
+					[
+						["Then I will stay behind.", "svayamprabha", "It would follow you. Better here, where nobody else can be hurt."],
+						["Good. I am tired of walking.", "svayamprabha", "You are your father's son. That was not only praise."]
+					]
+				]
+			],
+			"calls": "Son of Vali. Before you go, a word."
+		}
+	],
+	"earned": [{"card": "mayadeath", "when": ["stage:won"]}]
+}

@@ -1,0 +1,160 @@
+class_name SliceEvents
+extends Node3D
+## What happens to the land itself while a level is played: water that rises
+## and falls, rocks and arrows that come down, people who live there.
+## In the level's file:
+##   "tides":   [{"when": [facts], "level": metres, "secs": 20}]  the last one whose facts hold
+##   "hazards": [{"kind": "rocks", "when": [facts], "area": [x, z, r], "every": 2.0, "r": 1.7, "dmg": 12}]
+##              kinds: rocks, arrows, lightning, fire. A ring on the ground warns of each.
+##   "folk":    [{"at": [x, z], "yaw": 0, "look": "runner", "tint": "ffffff", "clip": "Idle", "when": [facts], "lies": false}]
+## Facts: story.gd (done:, entered:, said:, camp:, ! = not).
+
+const LOOKS := 40.0
+
+var lv: SliceLevel
+var _next := {} ## hazard number -> seconds
+var _falling: Array = [] ## {mark, node, at, t, full, h}
+var _folk: Array = []
+var _sea: Node3D
+
+
+func setup(level: SliceLevel) -> void:
+	lv = level
+	_sea = lv.get_node_or_null("Water")
+	for f in lv.plan.d.folk:
+		_folk.append({"d": f, "node": null})
+
+
+func clear() -> void:
+	for f in _falling:
+		f.mark.queue_free()
+		if is_instance_valid(f.node):
+			f.node.queue_free()
+	_falling.clear()
+	_tide(0.0)
+
+
+func tick(dt: float) -> void:
+	_tide(dt)
+	_people()
+	var hs: Array = lv.plan.d.hazards
+	for i in hs.size():
+		var h: Dictionary = hs[i]
+		if not lv.story.holds(h.get("when", [])) or lv.stage == "won" or lv.hero.dead or not lv.story.talk.is_empty():
+			continue
+		var p := lv.hero.position
+		if Vector2(p.x - h.area[0], p.z - h.area[1]).length() > h.area[2]:
+			continue
+		_next[i] = _next.get(i, h.get("every", 2.0)) - dt
+		if _next[i] <= 0.0:
+			_next[i] = h.get("every", 2.0) * randf_range(0.7, 1.3)
+			var off := Vector2.from_angle(randf() * TAU) * randf_range(0.0, 5.0)
+			var ahead := lv.hero.vel * Vector3(1, 0, 1) * randf_range(0.0, 1.0)
+			_drop(h, Vector3(p.x + off.x, 0, p.z + off.y) + ahead)
+	for f in _falling.duplicate():
+		f.t += dt
+		var k: float = f.t / f.full
+		f.mark.fill(clampf(k, 0, 1))
+		if is_instance_valid(f.node):
+			f.node.position = f.at + Vector3(0, 26.0 * (1.0 - k * k), 0)
+			f.node.rotate_x(dt * 3.0)
+		if k >= 1.0:
+			_lands(f)
+
+
+func _tide(dt: float) -> void:
+	if lv.plan.d.tides.is_empty():
+		return
+	var want: float = lv.plan.realm.level
+	var secs := 12.0
+	for t in lv.plan.d.tides:
+		if lv.story.holds(t.when):
+			want = t.level
+			secs = t.get("secs", 12.0)
+	var gap := absf(want - SliceCountry.WATER)
+	if gap < 0.001:
+		return
+	SliceCountry.WATER = want if dt <= 0.0 else move_toward(SliceCountry.WATER, want, dt * maxf(gap, 0.6) / secs * 2.0)
+	if _sea:
+		_sea.position.y = SliceCountry.WATER
+
+
+func _drop(h: Dictionary, at: Vector3) -> void:
+	at.y = lv.world.floor_at(Vector3(at.x, lv.hero.position.y + 1.0, at.z), 0.3, false).y
+	if lv.world.rim(at.x, at.z) > 0.0:
+		return
+	var m := SliceMark.new()
+	lv.add_child(m)
+	m.lay(lv, "ring", at, 0.0, {"far": h.get("r", 1.7)})
+	var node: Node3D = null
+	match h.kind:
+		"rocks":
+			node = SliceProps.make("stone")
+			node.scale = Vector3.ONE * float(h.get("r", 1.7)) * 0.9
+		"arrows":
+			node = Node3D.new()
+			for i in 5:
+				var a := SliceRakshasa.weapon("arrow")
+				a.rotation.x = PI
+				a.position = Vector3(randf_range(-1, 1), randf_range(0, 1.5), randf_range(-1, 1))
+				a.scale = Vector3.ONE * 1.3
+				node.add_child(a)
+		"fire":
+			node = SliceFx.fire(0.8)
+	if node:
+		lv.add_child(node)
+		node.position = at + Vector3(0, 26, 0)
+	_falling.append({"mark": m, "node": node, "at": at, "t": 0.0, "full": h.get("warn", 1.15), "h": h})
+
+
+func _lands(f: Dictionary) -> void:
+	_falling.erase(f)
+	f.mark.fade()
+	var h: Dictionary = f.h
+	var r: float = h.get("r", 1.7)
+	if is_instance_valid(f.node):
+		f.node.queue_free()
+	if h.kind == "lightning":
+		lv.gifts.bolt(f.at)
+	elif h.kind == "arrows":
+		SliceFx.burst(lv, f.at + Vector3(0, 0.2, 0), "dust", Vector3.UP, 0.7)
+		lv.audio.play_at("step", f.at, 2.0, 0.7)
+	else:
+		lv.ground_impact(f.at, clampf(r * 0.5, 0.5, 1.3))
+	var hero := lv.hero
+	if hero.position.distance_to(f.at) < r + 0.3:
+		hero.take_hit(h.get("dmg", 12.0), f.at)
+	for d in lv.demons:
+		if is_instance_valid(d) and not d.dead and d.position.distance_to(f.at) < r and not d is SliceBoss:
+			d.take_hit(float(h.get("dmg", 12.0)) * 2.0, f.at, 1.4, "down", 20.0)
+
+
+func _people() -> void:
+	var p := lv.hero.position
+	for f in _folk:
+		var at: Array = f.d.at
+		var near := Vector2(p.x - at[0], p.z - at[1]).length() < LOOKS and lv.story.holds(f.d.get("when", []))
+		var n: SliceVanara = f.node if is_instance_valid(f.node) else null
+		if near and n == null:
+			n = SliceVanara.new()
+			add_child(n)
+			n.setup(f.d.get("look", "runner"), Color(f.d.get("tint", "ffffff")))
+			n.position = lv.world.collide(lv.ground(at), 0.4).p
+			n.position.y += f.d.get("up", 0.0)
+			n.rotation.y = deg_to_rad(f.d.get("yaw", 0.0))
+			f.node = n
+			var clip: String = f.d.get("clip", "Idle")
+			if f.d.get("lies", false):
+				n.play_action("Death_A", 1.0, 0.0)
+				n.anim.seek(n.anim.current_animation_length - 0.02, true)
+				n.anim.pause()
+				n.action_left = 1e9
+				n.eyes.active = false
+			else:
+				n.play_clip(clip, 0.1)
+				n.anim.seek(randf() * 1.5, true)
+		elif not near and n:
+			n.queue_free()
+			f.node = null
+		elif n and not f.d.get("lies", false):
+			n.eyes.at = p + Vector3(0, 1.5, 0) if n.position.distance_to(p) < 7.0 else Vector3.INF

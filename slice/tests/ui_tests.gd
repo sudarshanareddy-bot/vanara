@@ -225,6 +225,7 @@ func _push(axis: int, way: float) -> void:
 
 
 func _sticks() -> void:
+	SliceKeys.rebind("s_moves", "b:20", true) # it has no button of its own on a pad
 	SliceKeys.rebind("s_moves", "a:5+", true)
 	await _push(JOY_AXIS_TRIGGER_RIGHT, 1.0)
 	t._check(main.paused and main.menu.page == "moves", "one squeeze of a trigger opens the moves and leaves them open")

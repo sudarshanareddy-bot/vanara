@@ -1,0 +1,224 @@
+{
+ "about": "Yuddha Kanda 69: his lance breaks on Angada's chest, Angada kills the horse and then the rider with his fist.",
+ "script": "lord",
+ "name": "Narantaka",
+ "intro": "A lance, a red horse, and a road of the dead behind him.",
+ "hp": 3300,
+ "speed": 4.4,
+ "smoke_share": 0.35,
+ "open_bonus": 1.35,
+ "strain": 130,
+ "open_by": 3,
+ "look": {
+  "body": "warrior",
+  "right": "spear",
+  "left": "",
+  "tall": 3.0,
+  "radius": 0.9,
+  "tints": [
+   "b05a48"
+  ]
+ },
+ "scale": 1.35,
+ "stages": [
+  {
+   "from": 1.0,
+   "pause": [
+    0.8,
+    1.3
+   ],
+   "quick": 1.0,
+   "opener": "lance",
+   "moves": {
+    "lance": 7,
+    "sweep": 3
+   },
+   "says": "",
+   "guard": {
+    "share": 0.2,
+    "by": [
+     "fist",
+     "heavy",
+     "dive"
+    ],
+    "times": 2,
+    "secs": 7,
+    "says": "He sways in the saddle!",
+    "hint": "He sits high. Heavy blows, kicks and dives reach him"
+   }
+  },
+  {
+   "from": 0.66,
+   "pause": [
+    0.8,
+    1.3
+   ],
+   "quick": 1.0,
+   "opener": "slam",
+   "moves": {
+    "sweep": 4,
+    "slam": 4,
+    "rush": 4,
+    "stones": 2
+   },
+   "says": "The horse is down. He gets up without looking at it",
+   "guard": {}
+  },
+  {
+   "from": 0.33,
+   "pause": [
+    0.8,
+    1.3
+   ],
+   "quick": 1.15,
+   "opener": "quake",
+   "moves": {
+    "sweep3": 4,
+    "slam": 3,
+    "rush": 4,
+    "quake": 4
+   },
+   "says": "His lance breaks on your chest. Now it is fists",
+   "bare": true
+  }
+ ],
+ "moves": {
+  "lance": {
+   "kind": "rush",
+   "near": 2.5,
+   "far": 30.0,
+   "wind": 1.1,
+   "width": 2.4,
+   "pace": 20.0,
+   "dmg": 24,
+   "open": 3.0,
+   "tired": 1.3,
+   "every": 3
+  },
+  "sweep": {
+   "kind": "swing",
+   "near": 0,
+   "far": 5.0,
+   "blows": [
+    {
+     "clip": "Two_Hand_Swing",
+     "wind": 0.9,
+     "arc": 180,
+     "range": 4.6,
+     "dmg": 18
+    },
+    {
+     "clip": "Sword_Regular_C",
+     "wind": 0.7,
+     "arc": 180,
+     "range": 4.6,
+     "dmg": 16
+    }
+   ]
+  },
+  "sweep3": {
+   "kind": "swing",
+   "near": 0,
+   "far": 5.0,
+   "blows": [
+    {
+     "clip": "Two_Hand_Swing",
+     "wind": 0.8,
+     "arc": 180,
+     "range": 4.2,
+     "dmg": 16
+    },
+    {
+     "clip": "Sword_Regular_C",
+     "wind": 0.6,
+     "arc": 180,
+     "range": 4.2,
+     "dmg": 15
+    },
+    {
+     "clip": "Sword_Regular_A",
+     "wind": 0.9,
+     "arc": 360,
+     "range": 4.4,
+     "dmg": 19
+    }
+   ],
+   "tired": 1.3
+  },
+  "slam": {
+   "kind": "slam",
+   "near": 0,
+   "far": 8.0,
+   "wind": 1.1,
+   "radius": 4.2,
+   "dmg": 26,
+   "open": 3.0
+  },
+  "rush": {
+   "kind": "rush",
+   "near": 2.5,
+   "far": 30.0,
+   "wind": 1.1,
+   "width": 2.6,
+   "pace": 17.0,
+   "dmg": 21,
+   "open": 3.2,
+   "tired": 1.3,
+   "every": 7
+  },
+  "stones": {
+   "kind": "hurl",
+   "near": 4.0,
+   "far": 40.0,
+   "wind": 0.95,
+   "what": "stone",
+   "shots": 2,
+   "radius": 2.2,
+   "dmg": 15,
+   "every": 5
+  },
+  "quake": {
+   "kind": "quake",
+   "near": 0,
+   "far": 20.0,
+   "wind": 1.1,
+   "rings": 2,
+   "dmg": 14,
+   "every": 9
+  }
+ },
+ "arena": {
+  "pillars": [
+   [
+    -8.0,
+    5.0,
+    0.3,
+    0.95
+   ],
+   [
+    7.6,
+    -3.8,
+    1.4,
+    0.9
+   ],
+   [
+    2.5,
+    8.6,
+    2.3,
+    0.95
+   ],
+   [
+    -7.6,
+    -7.0,
+    0.9,
+    0.85
+   ]
+  ],
+  "smoke_height": 1.7
+ },
+ "adorn": [
+  "horse",
+  "crown"
+ ],
+ "last": "With... a fist..."
+}

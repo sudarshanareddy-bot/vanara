@@ -193,6 +193,8 @@ func _escort(m: SliceEscort) -> void:
 			lost = m._all.is_empty() and m.ward.hp == m.ward.max_hp and not m.done
 			t._check(lost, "struck down, he stands again a little way back")
 		_slay(m._all)
+		if hurt and is_instance_valid(m.who): # and whoever happens by, as any player would
+			_slay(lv.demons.filter(func(g): return is_instance_valid(g) and not g.dead and g.position.distance_to(m.who.position) < 9.0))
 		if m.who and is_instance_valid(m.who):
 			if m.who.position.distance_to(h.position) > 4.0:
 				await _towards(m.who.position)
@@ -200,7 +202,7 @@ func _escort(m: SliceEscort) -> void:
 		_stop()
 		await t._frames(2)
 	_stop()
-	t._check(m.done, "he reaches the great lamp (%.0f s, point %d of %d)" % [lv.elapsed - began, m._leg, m.d.path.size()])
+	t._check(m.done, "he reaches the great lamp (%.0f s, point %d of %d; he %s, Angada %s, afraid %s, near him %s)" % [lv.elapsed - began, m._leg, m.d.path.size(), m.who.position if is_instance_valid(m.who) else null, h.position, m._foe_near(), lv.demons.filter(func(g): return is_instance_valid(g) and not g.dead and g.position.distance_to(m.who.position) < 14.0).map(func(g): return [g.name, g.kind if "kind" in g else "", g.state, g.position, g in m._all])])
 
 
 func _defend(m: SliceDefend) -> void:

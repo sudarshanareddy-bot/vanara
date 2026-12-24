@@ -182,7 +182,7 @@ func _hold_hero(p: Vector3, dt: float) -> void:
 		_bend_v += 1.5
 		SliceFx.burst(lv, p + Vector3(0, 1.3, 0), "chips", Vector3.UP, 0.3)
 		lv.audio.play_at("step", p, -6.0, 1.6)
-	bitten += dt / 9.0 # it gives way in the end by itself
+	bitten += dt / (1.2 if lv.devotion.has("garuda") else 9.0) # it gives way in the end by itself
 	if bitten >= 1.0:
 		_tear()
 

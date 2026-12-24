@@ -1,0 +1,216 @@
+class_name SliceCarry
+extends SliceTask
+## The step "carry": lift things (E) and bring each to where it belongs. They
+## lie at `items` [[x, z], ...]; `to` lists the places [[x, z, height], ...]
+## (one place takes any number). what: a name from props.gd. makes:
+##   ""       they stay where they were laid
+##   "pyre"   a pyre grows out of them
+##   "steps"  each becomes a stone block one can stand on, `height` tall
+##   "boat"   they float away on the water
+##   "fire"   a great fire is lit
+## fades: a flame that lives only so many seconds once it is lifted; more: when
+##   true all of them come from the first of `items`, as many as there are places.
+## in_order: the places are open one after the other.
+
+var _things: Array = [] ## SliceLoose.Thing, null once placed
+var _slots: Array[Node3D] = []
+var _full: Array = [] ## what stands in each place
+var placed := 0
+var _life := 1.0
+
+
+func first() -> Dictionary:
+	return {"goal": "Bring them together", "items": [], "to": [], "what": "sack", "name": "", "makes": "", "in_order": false, "pace": 0.75, "each": [], "fades": 0.0, "more": false, "lost": "It has gone out. Fetch it again"}
+
+
+func build() -> void:
+	super()
+	SliceLoose.read()
+	if d.more:
+		while d.items.size() < d.to.size():
+			d.items.append(d.items[0])
+		d.items.resize(d.to.size())
+	for t in d.to:
+		var s := SliceProps.slot(0.85)
+		add_child(s)
+		s.position = _at(t) + Vector3(0, 0.08, 0)
+		_slots.append(s)
+	_show()
+
+
+func _word() -> String:
+	return d.name if d.name != "" else d.what
+
+
+func start() -> void:
+	super()
+	placed = 0
+	for f in _full:
+		if is_instance_valid(f):
+			f.queue_free()
+	_full.clear()
+	_things.clear()
+	if not done:
+		_lay()
+	_show()
+
+
+func _lay() -> void:
+	for t in _things:
+		if t != null:
+			if lv.loose.held == t:
+				lv.loose._let_go()
+			lv.loose.all.erase(t)
+			if is_instance_valid(t.node):
+				t.node.queue_free()
+	_things.clear()
+	for i in range(placed, mini(placed + 1, d.items.size()) if d.more else d.items.size()):
+		_things.append(lv.loose.cargo(d.what, _word(), _at(d.items[i]), float(d.pace)))
+
+
+func _open(i: int) -> bool:
+	return i == placed if d.in_order else d.to.size() == 1 or not i in _full.map(func(f): return f.get_meta("slot"))
+
+
+func _show() -> void:
+	for i in _slots.size():
+		_slots[i].visible = not done and lv.mode == "play" and not waits() and _open(i)
+
+
+func goals() -> Array:
+	if done or waits():
+		return []
+	if lv.loose.held in _things and lv.loose.held != null:
+		return range(d.to.size()).filter(_open).map(func(i): return _at(d.to[i])).slice(0, 2)
+	var out := _things.map(func(t): return lv.loose.place_of(t))
+	out.sort_custom(func(a, b): return a.distance_squared_to(lv.hero.position) < b.distance_squared_to(lv.hero.position))
+	return out.slice(0, 2)
+
+
+func tick(dt: float) -> bool:
+	if done:
+		return false
+	_show()
+	var h := lv.hero
+	if not entered:
+		if area_dist(h.position) < 5.0 or h.position.distance_to(_at(d.entry)) < 6.0:
+			_enter()
+		elif not d.main:
+			return false
+	for s in _slots:
+		s.rotate_y(dt * 0.6)
+		s.scale = Vector3.ONE * (1.0 + 0.06 * sin(lv.elapsed * 4.0))
+	if d.fades > 0.0:
+		if lv.loose.held in _things and lv.loose.held != null:
+			_life -= dt / float(d.fades)
+			if _life <= 0.0:
+				_life = 1.0
+				lv.hud.toast(d.lost)
+				_lay()
+		else:
+			_life = minf(1.0, _life + dt * 0.5)
+	for t in _things.duplicate():
+		if t == lv.loose.held and lv.loose._lift_t >= 1.0:
+			for i in d.to.size():
+				if _open(i) and _flat(h.position, _at(d.to[i])) < 1.9:
+					lv.tip = "[s_interact]  Set it here"
+		elif t.state in ["lies", "rolls"]:
+			var p: Vector3 = lv.loose.place_of(t)
+			if t.state == "lies" and t.t > 1.0 and p.y < SliceCountry.WATER - 0.4: # washed away
+				lv.loose._rest(t, t.home)
+			for i in d.to.size():
+				if _open(i) and _flat(p, _at(d.to[i])) < 2.1 and t in _things:
+					_put(t, i)
+	if placed >= d.items.size():
+		_finish()
+		return false
+	if d.more and _things.is_empty():
+		_life = 1.0
+		_lay()
+	lv.hud.objective("%s    %d / %d%s" % [d.goal, placed, d.items.size(), "    Flame %d%%" % int(_life * 100.0) if d.fades > 0.0 else ""])
+	return true
+
+
+static func _flat(a: Vector3, b: Vector3) -> float:
+	return Vector2(a.x - b.x, a.z - b.z).length()
+
+
+func _put(t: Variant, i: int) -> void:
+	_things.erase(t)
+	lv.loose.all.erase(t)
+	t.node.queue_free()
+	_stand(i)
+	placed += 1
+	lv.audio.tone("bell", -8.0, 0.9 + placed * 0.06)
+	SliceFx.burst(lv, _at(d.to[i]) + Vector3(0, 0.6, 0), "gold", Vector3.UP, 0.8)
+	if placed - 1 < d.each.size():
+		lv.hud.say(d.each[placed - 1][0], d.each[placed - 1][1], 5.0)
+	lv.progress.want()
+	_show()
+
+
+## How a thing stands once it is in its place.
+func _stand(i: int) -> void:
+	var n := Node3D.new()
+	n.set_meta("slot", i)
+	add_child(n)
+	var at := _at(d.to[i])
+	var k := _full.size()
+	_full.append(n)
+	n.position = at
+	match d.makes:
+		"steps":
+			var tall: float = d.to[i][2] if d.to[i].size() > 2 else 0.8
+			n.add_child(lv.gifts._slab(Vector3(2.1, tall + 0.8, 2.1), Color(0.8, 0.74, 0.66)))
+			n.position.y = maxf(at.y, SliceCountry.WATER - 0.4 if at.y < SliceCountry.WATER else at.y) + tall * 0.5 - 0.4
+			lv.world.add_box(Vector2(at.x, at.z), Vector2(1.05, 1.05), 0.0, n.position.y - tall, n.position.y + (tall + 0.8) * 0.5)
+		"pyre":
+			var log_ := SliceProps.make(d.what)
+			n.add_child(log_)
+			log_.position.y = 0.1 + 0.3 * (k / 2)
+			log_.position.z = 0.35 * (1.0 if k % 2 else -1.0)
+			log_.rotation.y = PI / 2 * (k / 2 % 2)
+		"flames":
+			var b := SliceProps.make("brazier")
+			n.add_child(b)
+			var f := SliceFx.fire(0.5)
+			f.position.y = 1.1
+			n.add_child(f)
+		_:
+			var m := SliceProps.make(d.what)
+			n.add_child(m)
+			if d.to.size() == 1:
+				var a := k * 2.4
+				m.position = Vector3(cos(a), 0, sin(a)) * 0.38 * sqrt(float(k)) + Vector3(0, 0.12 * (k / 5), 0)
+				m.rotation.y = a
+
+
+func _finish() -> void:
+	super()
+	_show()
+	if d.makes in ["pyre", "fire"]:
+		var f := SliceFx.fire(1.9)
+		add_child(f)
+		f.position = _at(d.to[0]) + Vector3(0, 0.7, 0)
+		lv.audio.play_at("ignite", f.position, 0.0, 0.7)
+
+
+func reset() -> void:
+	super()
+	if not done:
+		_lay()
+
+
+func memory() -> Dictionary:
+	var m := super()
+	m.placed = placed
+	return m
+
+
+func recall(s: Dictionary) -> void:
+	super(s)
+	placed = d.items.size() if done else clampi(int(s.get("placed", 0)), 0, d.items.size())
+	for i in placed:
+		_stand(mini(i, d.to.size() - 1))
+	_lay()
+	_show()

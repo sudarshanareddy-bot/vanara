@@ -31,10 +31,9 @@ static func make(id: String) -> Node3D:
 	var root := Node3D.new()
 	match id:
 		"mango":
-			var m := _turn(root, _egg(0.13, 0.3, 0.8), mat("mango", Color(0.95, 0.5, 0.06), 0.42), 12, 0.82)
+			var m := _turn(root, _egg(0.13, 0.3, 0.8), mat("mango", Color(0.95, 0.5, 0.06), 0.42), 14, 0.82)
 			m.position.y = -0.13
-			var blush := _turn(root, _egg(0.118, 0.2, 0.9), mat("blush", Color(0.8, 0.16, 0.05), 0.45), 12, 0.82)
-			blush.position = Vector3(0.02, 0.0, 0.012)
+			m.material_override = _mango_skin()
 			_stalk(root, 0.17)
 			_leaf(root, Vector3(0, 0.18, 0), Vector3(1, 0.25, 0.2), 0.2, "mangoleaf", Color(0.16, 0.36, 0.08))
 		"coconut":
@@ -304,3 +303,26 @@ static func pull(b: Node3D, to: Vector3) -> void:
 
 static func arrow() -> Node3D:
 	return SliceRakshasa.weapon("arrow")
+
+
+static var _skin: ShaderMaterial
+## One skin from green at the tip through gold to a red cheek where the sun was.
+static func _mango_skin() -> ShaderMaterial:
+	if _skin == null:
+		var sh := Shader.new()
+		sh.code = """shader_type spatial;
+varying vec3 at;
+void vertex() { at = VERTEX; }
+void fragment() {
+	float up = smoothstep(-0.16, 0.16, at.y);
+	float cheek = smoothstep(-0.02, 0.13, at.x + at.y * 0.35 + 0.02 * sin(at.z * 40.0 + at.y * 25.0));
+	vec3 c = mix(vec3(0.62, 0.6, 0.08), vec3(0.93, 0.56, 0.07), up);
+	c = mix(c, vec3(0.72, 0.17, 0.05), cheek * 0.7);
+	float speck = step(0.93, fract(sin(dot(floor(at * 130.0), vec3(12.9, 78.2, 37.7))) * 43758.5));
+	ALBEDO = mix(c, vec3(0.95, 0.8, 0.4), speck * 0.25);
+	ROUGHNESS = 0.46;
+	SPECULAR = 0.4;
+}"""
+		_skin = ShaderMaterial.new()
+		_skin.shader = sh
+	return _skin

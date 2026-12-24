@@ -1,11 +1,12 @@
 class_name SliceReach
 extends SliceTask
 ## The task "reach": go there. up: how far above the ground he must stand (a
-## roof, a treetop); 0 asks for nothing.
+## roof, a treetop); high: how far above the ground at the entry (the top of a
+## hill or a cliff). 0 asks for nothing.
 
 
 func first() -> Dictionary:
-	return {"goal": "Find the way there", "up": 0.0}
+	return {"goal": "Find the way there", "up": 0.0, "high": 0.0}
 
 
 func tick(_dt: float) -> bool:
@@ -13,7 +14,7 @@ func tick(_dt: float) -> bool:
 		return false
 	var p := lv.hero.position
 	var near := area_dist(p)
-	if near < 0.0 and lv.hero.mover.grounded() and p.y - lv.height_at(p.x, p.z) >= d.up:
+	if near < 0.0 and lv.hero.mover.grounded() and p.y - lv.height_at(p.x, p.z) >= d.up and _high_enough(p.y):
 		entered = true
 		_finish()
 		return false
@@ -21,3 +22,7 @@ func tick(_dt: float) -> bool:
 		lv.hud.objective(d.goal)
 		return true
 	return false
+
+
+func _high_enough(y: float) -> bool:
+	return d.high <= 0.0 or y - lv.height_at(d.entry[0], d.entry[1]) >= d.high

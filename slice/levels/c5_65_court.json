@@ -1,0 +1,221 @@
+{
+	"about": "Written by tools/levels (ch5.py). See tools/levels/kit.py before changing it by hand.",
+	"format": 1,
+	"id": "c5_65_court",
+	"name": "Ravana's Court",
+	"kicker": "CHAPTER FIVE",
+	"intro": "Before the first blow, Rama offers peace once more. He could have sent Hanuman. He sent Angada.",
+	"number": 65,
+	"chapter": 5,
+	"source": "Valmiki, Yuddha Kanda 41, and the Ramcharitmanas (the foot)",
+	"goal": "Carry Rama's message to Ravana",
+	"seed": 165,
+	"realm": "lanka",
+	"start": [0, 0],
+	"trail": [
+		[0, 0, 0, 0, 5.0],
+		[0, 0, 2, 20, 3.2],
+		[2, 20, 2, 20, 4.3],
+		[2, 20, -6, 38, 3.2],
+		[-6, 38, -6, 38, 5.8],
+		[-6, 38, 0, 62, 3.2],
+		[0, 62, 0, 62, 7.9],
+		[0, 50, 0, 76, 12]
+	],
+	"sky": {"time": "night", "weather": "clear", "changes": []},
+	"tasks": [
+		{
+			"type": "reach",
+			"id": "way1",
+			"title": "The Street of Lamps",
+			"kicker": "CHAPTER FIVE",
+			"goal": "Walk through the city as an envoy",
+			"area": [2, 20, 6],
+			"entry": [2, 20],
+			"main": true,
+			"done": {"title": "They stare", "lore": "White walls, red flowers, children on the roofs. It is beautiful. You had not expected that."},
+			"clear": [[2, 20, 6]]
+		},
+		{
+			"type": "reach",
+			"id": "way2",
+			"title": "The Hall of a Thousand Lamps",
+			"kicker": "CHAPTER FIVE",
+			"goal": "Go up to the hall",
+			"area": [-6, 38, 8],
+			"entry": [-6, 38],
+			"after": "way1",
+			"main": true,
+			"done": {"title": "Ten faces", "lore": "All of them are looking at you, and one of them is smiling."},
+			"clear": [[-6, 38, 8]]
+		},
+		{
+			"type": "alike",
+			"id": "guards",
+			"title": "The Real Doorkeeper",
+			"kicker": "CHAPTER FIVE",
+			"goal": "Find the real doorkeeper, and do not be drawn into a fight",
+			"area": [-6, 38, 8],
+			"entry": [-6, 38],
+			"after": "way2",
+			"main": true,
+			"done": {"title": "The doors open", "lore": "Somebody behind you is laughing. You do not turn round."},
+			"look": "prince",
+			"tint": "7a6a80",
+			"verb": "Greet this one",
+			"right": "Pass, envoy",
+			"wrong": "Ha! The monkey bows to smoke!",
+			"rounds": [{"at": [[-9, 41], [-6, 42], [-3, 41]], "sign": "smoke", "foes": [["scout", -11, 38], ["scout", -1, 38]]}],
+			"clear": [[-6, 38, 8]]
+		},
+		{
+			"type": "talk",
+			"id": "t_message",
+			"title": "Rama's Message",
+			"kicker": "CHAPTER FIVE",
+			"goal": "Give Ravana the message",
+			"area": [0, 62, 11],
+			"entry": [0, 62],
+			"after": "guards",
+			"main": true,
+			"say": "message",
+			"clear": [[0, 62, 11]]
+		},
+		{
+			"type": "stand",
+			"id": "foot",
+			"title": "The Foot",
+			"kicker": "CHAPTER FIVE",
+			"goal": "Hold your foot against the champions of Lanka",
+			"area": [0, 62, 11],
+			"entry": [0, 62],
+			"after": "t_message",
+			"main": true,
+			"done": {"title": "Nobody", "lore": "The hall has gone quiet. Ravana himself stands up, and comes down the steps, and bends."},
+			"tries": 8,
+			"quick": 1.0,
+			"begin": "Put your foot down",
+			"who": [
+				["A guard", "warrior", "Is that all?"],
+				["Captain of the elephants", "brute", "I lift elephants!"],
+				["The court wizard", "sorcerer", "There is a word for this. Abra... no."],
+				["Prahasta", "brute", "Out of my way. Let a general do it."],
+				["Indrajit", "indrajit", "How heavy can a monkey be?"]
+			],
+			"lost": "The foot slipped. The whole hall roars. Put it down again",
+			"clear": [[0, 62, 12]]
+		},
+		{
+			"type": "talk",
+			"id": "t_feet",
+			"title": "The King Bends Down",
+			"kicker": "CHAPTER FIVE",
+			"goal": "Speak",
+			"area": [0, 62, 11],
+			"entry": [0, 62],
+			"after": "foot",
+			"main": true,
+			"say": "feet",
+			"clear": [[0, 62, 11]]
+		},
+		{
+			"type": "fight",
+			"id": "seize",
+			"title": "Seize Him!",
+			"kicker": "CHAPTER FIVE",
+			"goal": "Throw off the four who hold you",
+			"area": [0, 62, 11],
+			"entry": [0, 62],
+			"after": "t_feet",
+			"main": true,
+			"done": {"title": "Four of them", "lore": "It should have been more. Everybody in the hall is thinking the same thing."},
+			"guards": [
+				{"kind": "warrior", "at": [3.3, 67.7]},
+				{"kind": "warrior", "at": [5.7, 58.7]},
+				{"kind": "warrior", "at": [-3.3, 56.3], "beat": [[-3.3, 56.3], [3.3, 67.7]]},
+				{"kind": "warrior", "at": [-5.7, 65.3]}
+			],
+			"clear": [[0, 62, 12]]
+		}
+	],
+	"lamps": [
+		{"id": "gate", "name": "Inside the Southern Gate", "at": [5, 1], "wake": [3.0, 1.2]},
+		{"id": "steps", "name": "The Steps of the Hall", "at": [-1, 34], "wake": [-3.0, 34.2]}
+	],
+	"buildings": [
+		["lanka_gate", 0, -13, 0.0, 1.0],
+		["lanka_wall", -13.6, -13, 0.0, 1.0],
+		["lanka_wall", 13.6, -13, 0.0, 1.0],
+		["lanka_wall", 23.4, -13, 0.0, 1.0],
+		["lanka_wall", -23.4, -13, 0.0, 1.0],
+		["lanka_hall", 0, 86, 3.14, 1.4],
+		["pillar", -4, 22, 0.0, 1.0],
+		["pillar", 8, 22, 0.0, 1.0],
+		["pillar", -14, 41, 0.0, 1.0],
+		["pillar", 2, 41, 0.0, 1.0],
+		["palace_tower", 17.0, 14.5, -1.22, 1.0],
+		["lion_guard", 5.4, 29.4, -2.79, 1.0],
+		["lanka_tower", 15.7, 34.2, -1.4, 1.0],
+		["guardian", -16.7, 47.0, 2.27, 1.3],
+		["naga", 9.5, 5.5, -2.09, 1.0]
+	],
+	"hills": [[-17.7, 20.9, 6.4, 5.3], [-18.0, 0.8, 6.4, 6.2], [-18.0, 1.8, 3.3, 4.6], [-26.3, 76.3, 6.6, 4.7], [-25.8, 37.3, 7.2, 4.7]],
+	"palms": [[9.0, -4.8], [-10.1, 4.9], [-6.2, 19.1], [13.0, 1.2], [-19.4, 42.0], [-10.4, -6.8], [-13.5, 32.0], [-11.2, -0.9], [-7.0, 13.7], [-10.4, 22.2]],
+	"animals": [
+		{"kind": "peacock", "at": [-12.6, 14.9]},
+		{"kind": "macaque", "at": [5.4, 37.7]},
+		{"kind": "peacock", "at": [-24.5, -2.3]},
+		{"kind": "macaque", "at": [20.8, 49.4]},
+		{"kind": "kite", "at": [2, 20], "up": -1},
+		{"kind": "myna", "at": [0, 62], "up": -1}
+	],
+	"camps": [],
+	"folk": [
+		{"at": [-8.1, 64.9], "yaw": 110, "look": "general", "clip": "Idle", "when": []},
+		{"at": [-5.9, 68.3], "yaw": 137, "look": "rakshasa", "clip": "Idle", "when": []},
+		{"at": [-2.5, 70.2], "yaw": 163, "look": "general", "clip": "Idle", "when": []},
+		{"at": [1.5, 70.5], "yaw": 190, "look": "rakshasa", "clip": "Idle", "when": []},
+		{"at": [5.1, 68.9], "yaw": 216, "look": "rakshasa", "clip": "Idle", "when": []},
+		{"at": [7.7, 65.9], "yaw": 243, "look": "general", "clip": "Idle", "when": []}
+	],
+	"places": [
+		{
+			"id": "start",
+			"name": "From the beginning",
+			"what": "Before the first blow, Rama offers peace once more. He could have sent Hanuman. He sent Angada."
+		}
+	],
+	"halls": [{"at": [0.0, 62.0], "deep": 12.5, "wide": 8.6, "cloth": "7a0c10", "stone": "5a332a"}],
+	"land_look": {"paved": 2.0, "grass": 0.0, "slab": [0.36, 0.2, 0.15]},
+	"ending": {
+		"title": "UNMOVED",
+		"text": "Four of them took his arms, and he let them, because it was easier to jump with something to hold on to.",
+		"page": "Unmoved",
+		"kicker": "Ravana's Court",
+		"says": "Four of them took his arms, and he let them, because it was easier to jump with something to hold on to."
+	},
+	"land": {"middle": [-2.0, 31.0], "half": [34, 55.0]},
+	"country": {
+		"hills": 1,
+		"places": [
+			{
+				"name": "Lanka",
+				"kind": "city",
+				"at": [250, 230],
+				"r": 110,
+				"h": 70,
+				"note": "Ravana's city on the three-peaked hill",
+				"builds": [
+					["lanka_tower", -22, -34, -0.8, 2.2],
+					["lanka_temple", 16, -52, -0.7, 2.0],
+					["palace_tower", -50, -10, -0.9, 2.0],
+					["palace_tower", -4, -20, -0.8, 1.7],
+					["lanka_gate", 36, -28, -0.8, 1.8],
+					["lanka_tower", -44, -44, -0.8, 1.7]
+				],
+				"map": [-0.4, -0.5]
+			}
+		]
+	},
+	"story": "c5_65_court"
+}

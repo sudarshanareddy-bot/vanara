@@ -32,6 +32,13 @@ func _until(what: Callable, most := 400) -> bool:
 	return false
 
 
+## [who, "words"], or ["?", [[his reply, who answers, "words"], …]].
+func _line(people: Dictionary, l: Array) -> bool:
+	if l[0] == "?":
+		return (l[1] as Array).all(func(q): return q[0].length() < 70 and people.has(q[1]) and q[2].length() < 190)
+	return people.has(l[0]) and l[1].length() < 190
+
+
 func _files() -> void:
 	var people := SliceStory.read("people")
 	var cards: Dictionary = SliceStory.read("cards").cards
@@ -45,21 +52,26 @@ func _files() -> void:
 		if not d.has("talks"):
 			continue
 		for talk in d.talks:
-			t._check(people.has(talk.who) and talk.lines.all(func(l): return people.has(l[0]) and l[1].length() < 190), "talk %s: speakers known, lines short" % talk.id)
+			t._check(people.has(talk.who) and talk.lines.all(func(l): return _line(people, l)), "talk %s: speakers known, lines short" % talk.id)
 			t._check(not talk.has("card") or cards.has(talk.card), "talk %s: its leaf exists" % talk.id)
 			lv.story.holds(talk.when)
-		for name_ in d.films:
+		for name_ in d.get("films", {}):
 			for p in d.films[name_]:
 				t._check(ResourceLoader.exists(SliceFilm.file(p.picture)) and pics.has(p.picture) and p.tag.split(",")[0] in SliceLoreLeaf.TAG, "film %s: picture %s and its source" % [name_, p.picture])
 				lv.story.holds(p.get("when", []))
-		for who in d.cast:
+		var here: bool = f == str(lv.plan.d.get("story", lv.plan.id)) + ".json" # places are looked at in the level that is built
+		for who in d.get("cast", {}):
 			for s in d.cast[who]:
 				lv.story.holds(s.when)
+				if not here:
+					continue
 				var at := lv.world.collide(Vector3(s.at[0], lv.height_at(s.at[0], s.at[1]), s.at[1]), 0.4).p as Vector3
 				t._check(Vector2(at.x - s.at[0], at.z - s.at[1]).length() < 0.5 and lv.world.rim(at.x, at.z) < -2.0, "%s has free ground at %s" % [who, s.at])
 				t._check(lv.lamps.all(func(l): return l.position.distance_to(at) > 1.6), "%s stands clear of the lamps at %s" % [who, s.at])
-		for l in d.leaves:
+		for l in d.get("leaves", []):
 			t._check(cards.has(l.card), "found leaf %s exists" % l.card)
+			if not here:
+				continue
 			t._check(lv.world.rim(l.at[0], l.at[1]) < -2.0, "leaf %s lies on land" % l.card)
 	# whatever is told must be reachable: every card is given somewhere
 	var given: Array = []

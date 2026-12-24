@@ -1,0 +1,60 @@
+{
+	"about": "Sampati's Cliff",
+	"cast": {
+		"hanuman": [{"when": [], "at": [1.6, 1.6], "yaw": 225}],
+		"sampati": [{"when": ["done:cliff_top", "!entered:down"], "at": [11, 70], "yaw": 207}, {"when": ["done:stand_up"], "at": [-12, 63], "yaw": 214}],
+		"laghu": [{"when": ["done:stand_up"], "at": [-16, 62], "yaw": 135}]
+	},
+	"talks": [
+		{
+			"id": "fast",
+			"who": "hanuman",
+			"when": ["!said:fast"],
+			"lines": [
+				["hanuman", "Get up, Angada."],
+				["angada", "Sugriva sealed his own brother in a cave. What will he do to me? I was only named prince because Rama asked."],
+				["hanuman", "You think he will kill you. I think he will be ashamed all his life if he loses you as well."],
+				["angada", "Then tell him that I sat here. Tell my mother gently. She has nobody else."],
+				[
+					"?",
+					[
+						["Jatayu was luckier. He died fighting for Sita.", "hanuman", "Hush. Did you hear that? Somebody up there cried out."],
+						["Even an old vulture did more for Rama than I did.", "hanuman", "Hush. Did you hear that? Somebody up there cried out."]
+					]
+				]
+			],
+			"calls": "Angada. You have been sitting for two days."
+		},
+		{
+			"id": "brother",
+			"who": "sampati",
+			"when": ["done:cliff_top", "!said:brother"],
+			"lines": [
+				["sampati", "Say that name again. Who spoke of Jatayu?"],
+				["angada", "I did. He fought Ravana to save Sita. He died for it."],
+				[
+					"sampati",
+					"He was my little brother. We flew at the sun together once, two young fools. When he fainted I spread my wings over him. That is where they went, my wings."
+				],
+				["angada", "I am sorry. He was brave to the end."],
+				[
+					"sampati",
+					"He was always the brave one. Give me your shoulder, vanara. I must go down to the water and mourn him, and I cannot fly."
+				]
+			]
+		},
+		{
+			"id": "sees",
+			"who": "sampati",
+			"when": ["done:stand_up", "!said:sees"],
+			"lines": [
+				["sampati", "Now I will do something for my brother. I can no longer fly. But vultures see. Be quiet, all of you."],
+				["sampati", "Water. A hundred yojanas of water. An island. A city of gold on a hill. A garden of ashoka trees."],
+				["sampati", "And a woman under one of them, in yellow silk, thin as the new moon. She is alive."],
+				["laghu", "Your wings! Look at your wings!"],
+				["sampati", "Ah. He told me, the sage, long ago. When you have helped Rama's messengers, he said, they will grow again."]
+			]
+		}
+	],
+	"earned": [{"card": "fasting", "when": ["said:fast"]}, {"card": "sampati", "when": ["said:sees"]}]
+}

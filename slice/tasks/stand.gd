@@ -1,0 +1,176 @@
+class_name SliceStand
+extends SliceTask
+## The step "stand": Angada plants his foot and they try to move him. One after
+## the other comes at him; a ring closes on the ground. Holding E braces him,
+## which costs strength, so it must be the right moment. Moved three times: he
+## plants it again.
+## tries: how many must fail. who: [[name, body kind, words], ...] in turn.
+
+const BRACE := 1.5 ## seconds of holding before his strength is gone
+
+var _on := false
+var _wins := 0
+var _slips := 0
+var _t := 0.0
+var _wait := 0.0
+var _root := 1.0 ## strength
+var _spent := 0.0
+var _spot := Vector3.ZERO
+var _man: SliceActor
+var _from := Vector3.ZERO
+var _mark: SliceMark
+var _look := Vector2.ZERO
+
+
+func first() -> Dictionary:
+	return {"goal": "Stand firm", "tries": 6, "who": [["Rakshasa", "warrior", ""]], "begin": "Plant your foot", "lost": "They have moved him. Plant your foot again", "quick": 1.0}
+
+
+func start() -> void:
+	super()
+	_stop()
+
+
+func goals() -> Array:
+	return [] if done or waits() or _on else [_at(d.area)]
+
+
+func tick(dt: float) -> bool:
+	if done:
+		return false
+	var h := lv.hero
+	if not entered and area_dist(h.position) < 4.0:
+		_enter()
+	lv.hud.objective(d.goal if not _on else "%s    %d / %d    Strength %d%%" % [d.goal, _wins, d.tries, int(_root * 100.0)])
+	if not _on:
+		if h.position.distance_to(_at(d.area)) < 2.6 and h.mover.grounded():
+			lv.tip = "[s_interact]  " + d.begin
+			if Input.is_action_just_pressed("s_interact") and h.input_enabled:
+				begin()
+		return true
+	h.position = _spot
+	h.crouching = false
+	_t -= dt
+	_spent -= dt
+	var braced := Input.is_action_pressed("s_interact") and _spent <= 0.0
+	if braced:
+		_root -= dt / BRACE
+		if _root <= 0.0:
+			_root = 0.0
+			_spent = 0.7
+			lv.audio.tone("hurt", -12.0, 0.7)
+	else:
+		_root = minf(1.0, _root + dt / 1.1)
+	h.play_clip("Crouch_Idle" if braced else "idle", 0.12)
+	lv.tip = "Hold [s_interact] just before the blow" if _wins < 2 else ""
+	lv.hud.hold(_root if braced else 0.0)
+	if _man == null:
+		if _t <= 0.0:
+			_come()
+		return true
+	h.turn_towards(_man.position - h.position, dt, 6.0)
+	var k := clampf(1.0 - _t / _wait, 0.0, 1.0)
+	_mark.fill(k)
+	var run := smoothstep(0.45, 1.0, k)
+	var to := _spot + (_from - _spot).normalized() * 1.1
+	_man.position = _from.lerp(to, run)
+	_man.position.y = lv.height_at(_man.position.x, _man.position.z)
+	_man.rotation.y = atan2(_spot.x - _man.position.x, _spot.z - _man.position.z)
+	_man.play_clip("Jog_Fwd" if run > 0.02 and k < 0.98 else "Idle", 0.15)
+	if _t <= 0.0:
+		_lands(braced)
+	return true
+
+
+func begin() -> void:
+	_on = true
+	_wins = 0
+	_slips = 0
+	_root = 1.0
+	_spot = lv.world.collide(_at(d.area), 0.5).p
+	_t = 1.2
+	lv.hero.mounted = true
+	lv.hero._end_attack()
+	lv.audio.tone("slam", -6.0, 0.8)
+	lv.ground_impact(_spot, 0.8)
+
+
+func _come() -> void:
+	var w: Array = d.who[_wins % d.who.size()]
+	_man = SliceVanguard.make(w[1]) if SlicePlan.RAKSHASAS.has(w[1]) else _friend(w[1])
+	add_child(_man)
+	var a := randf() * TAU
+	for i in 8:
+		var p := _spot + Vector3(cos(a), 0, sin(a)) * 7.5
+		if not lv.world.in_stone(p + Vector3(0, 1, 0)):
+			break
+		a += TAU / 8
+	_from = _spot + Vector3(cos(a), 0, sin(a)) * 7.5
+	_man.position = _from
+	_wait = randf_range(1.5, 2.5) / float(d.quick)
+	_t = _wait
+	_mark = SliceMark.new()
+	lv.add_child(_mark)
+	_mark.lay(lv, "ring", _spot, 0.0, {"far": 2.0})
+	if w.size() > 2 and w[2] != "":
+		lv.hud.say(w[0], w[2], 2.6)
+
+
+func _friend(look: String) -> SliceVanara:
+	var v := SliceVanara.new()
+	add_child(v)
+	remove_child(v)
+	v.setup(look, Color.WHITE)
+	return v
+
+
+func _lands(braced: bool) -> void:
+	_mark.fade()
+	var man := _man
+	_man = null
+	var away := (_from - _spot).normalized()
+	lv.kick(0.3)
+	lv.hitstop(0.09)
+	if braced:
+		_wins += 1
+		_root = maxf(_root, 0.6)
+		lv.audio.play_at("slam", _spot, -2.0, 1.2)
+		SliceFx.burst(lv, _spot + Vector3(0, 0.3, 0), "dust", Vector3.UP, 1.4)
+		man.play_action("Hit_Knockback", 1.0, 0.05)
+		var tw := create_tween()
+		tw.tween_property(man, "position", _from + away * 2.0, 0.6).set_ease(Tween.EASE_OUT)
+		tw.tween_interval(0.5)
+		tw.tween_callback(man.queue_free)
+	else:
+		_slips += 1
+		lv.audio.play("hurt", -4.0)
+		_spot = lv.world.collide(_spot - away * 0.9, 0.5).p
+		_spot.y = lv.height_at(_spot.x, _spot.z)
+		man.play_action("Melee_Hook", 1.0, 0.05)
+		get_tree().create_timer(0.8).timeout.connect(man.queue_free)
+	_t = randf_range(0.6, 1.2)
+	if _wins >= int(d.tries):
+		_stop()
+		_finish()
+	elif _slips >= 3:
+		_stop()
+		lv.hud.toast(d.lost)
+
+
+func _stop() -> void:
+	if _on:
+		lv.hero.mounted = false
+		lv.hero.mover.place(lv.hero.position)
+		lv.hud.hold(0.0)
+	_on = false
+	if is_instance_valid(_man):
+		_man.queue_free()
+	_man = null
+	if is_instance_valid(_mark):
+		_mark.queue_free()
+	_mark = null
+
+
+func reset() -> void:
+	super()
+	_stop()

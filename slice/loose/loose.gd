@@ -78,6 +78,20 @@ func lay(kind: String, at: Vector3) -> Thing:
 	return th
 
 
+## Something a step wants carried (tasks/carry.gd): it is never lost, and does little harm when thrown.
+func cargo(what: String, name_: String, at: Vector3, pace_: float) -> Thing:
+	var th := Thing.new()
+	th.kind = "cargo"
+	th.d = {"name": name_, "lift": 0.45, "pace": pace_, "leap": true, "far": 7, "speed": 11, "dmg": 6, "power": 1.0, "effect": "", "poise": 4, "wide": 0, "noise": [6, 0.3], "r": 0.12, "again": 0}
+	th.home = at
+	th.turn = fposmod(at.x * 1.7, TAU)
+	th.node = SliceProps.make(what, true)
+	add_child(th.node)
+	_rest(th, at)
+	all.append(th)
+	return th
+
+
 func _rest(th: Thing, at: Vector3) -> void:
 	th.state = "lies"
 	th.t = 0.0
@@ -489,7 +503,7 @@ func _touching(th: Thing, p: Vector3, r: float) -> Array:
 
 func _strike(th: Thing, d: SliceDemon, at: Vector3, share := 1.0) -> void:
 	th.struck.append(d)
-	var c: Dictionary = {"dmg": th.d.dmg, "power": th.d.power, "effect": th.d.effect if th.d.effect != "daze" else "", "poise": th.d.poise, "bhakti": 2.0}
+	var c: Dictionary = {"dmg": th.d.dmg * (2.0 if lv.devotion.has("boulder") else 1.0), "power": th.d.power * (1.6 if lv.devotion.has("boulder") else 1.0), "effect": th.d.effect if th.d.effect != "daze" else "", "poise": th.d.poise, "bhakti": 2.0}
 	var calm: bool = d.unaware()
 	lv._hurt(d, c, share, at - th.vel * 0.05, at)
 	lv.hitstop(0.08 if th.d.dmg < 30 else 0.13)
@@ -563,6 +577,8 @@ func _roll(th: Thing, dt: float) -> void:
 
 
 func _gone(th: Thing) -> void:
+	if th.kind == "cargo": # back where it lay
+		return _rest(th, th.home)
 	if th.kind == "body":
 		if is_instance_valid(th.who):
 			th.who.lies = 0.0

@@ -1,0 +1,50 @@
+{
+	"about": "Rakshasa Boats",
+	"films": {
+		"ending": [
+			{
+				"picture": "hanuman",
+				"from": [0.55, 0.5, 0.45],
+				"to": [0.5, 0.45, 0.9],
+				"tag": "Valmiki, Sundara Kanda 15 to 38",
+				"says": "That night, in Ravana's garden, Hanuman sat in an ashoka tree and saw her. She was thin and proud, and afraid of nothing except hope. He spoke Rama's name, very softly, so as not to frighten her."
+			},
+			{
+				"picture": "ravana",
+				"from": [0.5, 0.4, 0.5],
+				"to": [0.5, 0.45, 0.9],
+				"tag": "Valmiki, Sundara Kanda 36 to 40",
+				"says": "He gave her Rama's ring. She gave him the jewel from her hair. \"Two months,\" she said. \"He has given me two months. Tell them that.\""
+			}
+		]
+	},
+	"cast": {"chapala": [{"when": [], "at": [1.6, 1.6], "yaw": 225}], "shuka": [{"when": ["done:captain", "!said:ice"], "at": [-12, 79], "yaw": 180}]},
+	"talks": [
+		{
+			"id": "count",
+			"who": "chapala",
+			"when": ["!said:count"],
+			"lines": [
+				["chapala", "Nine boats. Oars wrapped in cloth. And listen: the ones who row are weeping."],
+				["angada", "Rakshasas do not weep."],
+				["chapala", "No. Those are fishermen, chained to the benches."],
+				["angada", "Then quietly, until they are free. After that, not quietly."]
+			],
+			"calls": "Down. Get down. Look at the water."
+		},
+		{
+			"id": "ice",
+			"who": "shuka",
+			"when": ["done:captain", "!said:ice"],
+			"lines": [
+				["shuka", "You froze the sea. I have to say, I did not have a number for that."],
+				["angada", "Call your guards."],
+				["shuka", "I could."],
+				["angada", "Why don't you?"],
+				["shuka", "One of those fishermen sang while he rowed. My wife used to sing that. He was not supposed to know it."],
+				["shuka", "Four out of ten, I wrote. I shall have to correct it."]
+			],
+			"calls": "Good evening, prince."
+		}
+	]
+}

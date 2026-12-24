@@ -1,0 +1,93 @@
+{
+	"about": "Homecoming",
+	"films": {
+		"ending": [
+			{
+				"picture": "kishkindha",
+				"from": [0.5, 0.45, 0.45],
+				"to": [0.5, 0.45, 0.95],
+				"tag": "Side story, the end",
+				"says": "He stood on the roof at the end of the race, out of breath, with forty small vanaras hanging on to him. The lamps were being lit. Down there somebody was laughing exactly like his father."
+			},
+			{
+				"picture": "angada",
+				"from": [0.5, 0.4, 0.45],
+				"to": [0.5, 0.5, 0.9],
+				"tag": "Valmiki, Kishkindha Kanda 22",
+				"says": "Know the time and the place. Bear what is pleasant and what is not. Do not love too much, or too little. He had it all by heart now. He looked round, to see who wanted to hear it."
+			}
+		]
+	},
+	"cast": {
+		"mainda": [{"when": [], "at": [4, 5], "yaw": 219}],
+		"dvivida": [{"when": [], "at": [5.4, 4], "yaw": 233}],
+		"nala": [{"when": [], "at": [1.6, 1.6], "yaw": 225}],
+		"jambavan": [{"when": ["done:hanuman"], "at": [-12, 52], "yaw": 225}],
+		"shuka": [{"when": ["said:bearsaid"], "at": [-2, 73], "yaw": 214}],
+		"sugriva": [{"when": ["said:saplings"], "at": [14, 87], "yaw": 214}]
+	},
+	"talks": [
+		{
+			"id": "games",
+			"who": "nala",
+			"when": ["!said:games"],
+			"lines": [
+				["nala", "The rules are simple. Three stones, in order. If it rings, you win."],
+				["angada", "And if it does not ring?"],
+				["nala", "Then I shall be polite about it."],
+				["mainda", "We have bet on you, prince."],
+				["dvivida", "I have bet on Nala."],
+				["mainda", "WHAT?"]
+			],
+			"calls": "Prince! You are first!"
+		},
+		{
+			"id": "bearsaid",
+			"who": "jambavan",
+			"when": ["done:hanuman", "!said:bearsaid"],
+			"lines": [
+				["jambavan", "I walked round the world once, when it was new. I thought that I had seen everything."],
+				["jambavan", "Your father was the strongest vanara I ever knew. He never learned to wait. You did."],
+				["angada", "It took me long enough."],
+				["jambavan", "It takes everybody long enough, child. Go on. There is somebody watering trees up there."]
+			],
+			"calls": "Child. Sit with me for a moment."
+		},
+		{
+			"id": "saplings",
+			"who": "shuka",
+			"when": ["said:bearsaid", "!said:saplings"],
+			"lines": [
+				["shuka", "Forty-three. I lost two to the deer."],
+				["angada", "This was the grove of lamps."],
+				["shuka", "I know what it was. I pointed at it."],
+				["angada", "..."],
+				["shuka", "It will take sixty years. I am in no hurry. My wife used to say that I had no patience at all."],
+				["angada", "They are good trees, Shuka."],
+				["shuka", "Say it again. Not the trees. The other thing."],
+				["angada", "Shuka."],
+				["shuka", "Thank you."]
+			],
+			"calls": "Mind where you put your feet, prince."
+		},
+		{
+			"id": "honey",
+			"who": "sugriva",
+			"when": ["said:saplings", "!said:honey"],
+			"lines": [
+				["sugriva", "I brought two cups. The bees say it is a good year."],
+				["angada", "Uncle, are you nervous?"],
+				["sugriva", "I took your father's kingdom. I have been trying for two years to work out how to say something about that."],
+				[
+					"angada",
+					"You came to look for me with a lamp. You asked me to go and stop Narantaka. You laughed about the honey. You have been saying it all the time."
+				],
+				["sugriva", "...It will be yours one day. All of it. I only wanted you to know that I know whose it is."],
+				["angada", "Drink your honey, uncle."],
+				["sugriva", "The roof race is a tradition, you know. Somebody has to hold the record."]
+			],
+			"calls": "Angada. Up here."
+		}
+	],
+	"earned": [{"card": "kingangada", "when": ["said:honey"]}]
+}

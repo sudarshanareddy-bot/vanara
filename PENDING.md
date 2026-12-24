@@ -181,3 +181,17 @@ A plain list of everything not done yet in Vanara. Ticked items are done.
 - [ ] The speed on a real graphics card is not measured (here: 1.6 to 3.4 million triangles, 350 to 1100 draw calls a picture).
 - [ ] `part=traps` hung once in some twenty runs, cause not found; it did not come back in nine more.
 - [ ] Far temples are the same models as the near ones; Kishkindha deserves its own.
+
+## v0.30.0 (24 Dec, the main story from beginning to end)
+
+- [x] 44 levels of the main path, six chapters, 14 bosses; one level leads to the next.
+- [x] Ten gifts of the gods; three lasting powers; giants to climb; battle lines; flight; carrying; look-alikes; standing firm.
+- [x] Map to drag and zoom, with what was found and nothing else.
+- [x] 40 new temple and ruin pieces; Lanka in white stone; paved roads; meadows.
+- [x] Mynas, deer and monkeys move believably.
+- [x] F8 notes (`docs/FEEDBACK.md`), feedback checklist page (`tools/feedback/checklist.py`).
+- [ ] Reddy's feedback, then the 54 side levels. Do not add side levels before it.
+- [ ] The power of changing size (Kama-rupa) is shown as still to come.
+- [ ] No real music or voices; the models of the story's people are stand-ins.
+- [ ] Section numbers on some lore cards are from memory: only those marked as checked were checked.
+- [ ] Speed on a real graphics card is not measured in the new levels.

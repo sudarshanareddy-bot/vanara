@@ -78,6 +78,7 @@ var _been_at := Vector3.INF ## where he stood a while ago, to see that he is stu
 var _been_t := 0.0
 
 
+var own_look := {} ## what differs from KINDS: a boss, or somebody who only looks like him
 var look := {} ## his line in SliceRakshasa.KINDS
 var gear: Array[ShaderMaterial] = [] ## what he wears and holds: his eyes glow through it
 var arrow: MeshInstance3D ## on the string while he draws
@@ -156,8 +157,8 @@ func setup(lv: Node3D, k: String) -> void:
 
 
 func _new_look() -> void:
-	look = SliceRakshasa.KINDS[kind]
-	load_model(SliceRakshasa.DIR + look.body + ".glb", 1.0)
+	look = SliceRakshasa.KINDS[kind].merged(own_look, true)
+	load_model(SliceRakshasa.dir_of(look.body) + look.body + ".glb", 1.0)
 	anim.remove_animation_library("")
 	anim.add_animation_library("", SliceRakshasa.clips(skel, look.body))
 	anim_names = {"idle": look.idle, "walk": look.get("walk", "Walk"), "run": look.run}
@@ -1463,6 +1464,16 @@ func _react(effect: String, push: Vector3, power: float) -> void:
 	var away := push.normalized() if push.length() > 0.01 else -forward()
 	if kind == "brute":
 		return
+	if heavy() and effect in ["launch", "down"] and mercy <= 0.0 and state != "stunned" and level.devotion.has("grip") and not look.has("friend"):
+		# Vali's grip: seized by the arm, and over his shoulder
+		mercy = 4.0
+		_leave_ground_marks()
+		_set_state("launched")
+		fly = away * 5.0 + Vector3.UP * 6.0
+		play_action("Hit_Knockback", 1.1, 0.05)
+		action_left = 9.0
+		level.audio.play_at("roar", global_position, -8.0, 1.3)
+		return
 	if heavy() and hp >= max_hp * 0.3 or heavy() and _was_stunned:
 		# only what would throw another man makes him stagger
 		if (effect != "" or power >= 2.0) and state in ["windup", "chase", "strike"] and mercy <= 0.0:
@@ -1527,7 +1538,7 @@ func take_hit(amount: float, from: Vector3, power := 1.0, effect := "", wear := 
 	flash(1.0)
 	var push := global_position - from
 	push.y = 0
-	var kb := 0.55 * power if not heavy() else (0.08 if kind == "brute" else 0.18) * power
+	var kb := 0.68 * power if not heavy() else (0.08 if kind == "brute" else 0.18) * power
 	if push.length() > 0.01 and state != "launched":
 		_slide = push.normalized() * minf(kb, 1.6) * 9.0
 	if hp > 0.0:
@@ -1548,8 +1559,31 @@ func take_hit(amount: float, from: Vector3, power := 1.0, effect := "", wear := 
 			cd = 1.5
 			level.audio.play_at("roar", global_position, -4.0, 1.2)
 			level.hud.toast("Vikata loses his footing! Strike now")
+	if hp <= 0.0 and look.has("friend"):
+		return _yields()
 	if hp <= 0.0 and not level.devotion.begs(self):
-		die(push)
+		die(push, "hurl" if power >= 1.8 and not heavy() else "")
+
+
+## A friend in a bout of practice: he laughs, bows, and is off into the trees.
+func _yields() -> void:
+	dead = true
+	if telegraph:
+		telegraph.queue_free()
+	_set_state("dead")
+	fly = Vector3.ZERO
+	stop_action()
+	anim.speed_scale = 1.0
+	play_clip("idle", 0.2)
+	SliceFx.burst(level, global_position + Vector3(0, 1.2, 0), "gold", Vector3.UP, 1.0)
+	level.hud.toast(look.friend[randi() % look.friend.size()])
+	level.audio.play("bell", -8.0)
+	level.demons.erase(self)
+	died.emit(self)
+	var tw := create_tween()
+	tw.tween_interval(1.3)
+	tw.tween_property(self, "position", position + Vector3(0, 11, 12), 1.0).set_ease(Tween.EASE_IN)
+	tw.tween_callback(queue_free)
 
 
 func _check_phases() -> void:

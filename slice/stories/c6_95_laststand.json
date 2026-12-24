@@ -1,0 +1,21 @@
+{
+	"about": "Shuka's Last Stand",
+	"cast": {"laghu": [{"when": ["!said:reins"], "at": [1.6, 1.6], "yaw": 225}]},
+	"talks": [
+		{
+			"id": "reins",
+			"who": "laghu",
+			"when": ["!said:reins"],
+			"lines": [
+				["laghu", "He took a cup. A clay cup, prince. All that gold, and he took a cup."],
+				["angada", "Then it is his."],
+				["laghu", "Are you going to kill him?"],
+				["angada", "I do not know."],
+				["laghu", "You always know."],
+				["angada", "Yes. That is what worries me."]
+			],
+			"calls": "Prince, can I drive? No? All right."
+		}
+	],
+	"earned": [{"card": "shukafree", "when": ["stage:won"]}]
+}

@@ -1,0 +1,62 @@
+{
+	"about": "Coronation",
+	"films": {
+		"opening": [
+			{
+				"picture": "search",
+				"from": [0.5, 0.5, 0.6],
+				"to": [0.5, 0.4, 0.95],
+				"tag": "Valmiki, Yuddha Kanda 121 to 123",
+				"says": "They all flew home in one chariot. \"There is the bridge,\" said Rama to Sita. \"There is the cave where I waited for the rain to stop.\" She asked for one more stop, in Kishkindha. She would not go home without the vanara women. Tara did not ask about the war. She asked Angada what he had eaten."
+			},
+			{
+				"picture": "council",
+				"from": [0.5, 0.5, 0.5],
+				"to": [0.5, 0.45, 0.9],
+				"tag": "Valmiki, Yuddha Kanda 125 to 127",
+				"says": "For fourteen years Bharata had ruled from a hut, with his brother's sandals on the throne. Angada stood in the crowd and watched two brothers run towards each other. He looked across at Sugriva. Some brothers get this, and some do not."
+			}
+		]
+	},
+	"cast": {
+		"chapala": [{"when": [], "at": [1.6, 1.6], "yaw": 225}],
+		"rama": [{"when": ["done:laghu_find"], "at": [0, 72.6], "yaw": 180, "size": 1.0}],
+		"sita": [{"when": ["done:laghu_find"], "at": [1.7, 72.9], "yaw": 199}],
+		"lakshmana": [{"when": ["done:laghu_find"], "at": [-1.9, 72.9], "yaw": 159}],
+		"tara": [{"when": ["done:laghu_find"], "at": [5, 71], "yaw": 239}]
+	},
+	"talks": [
+		{
+			"id": "shoes",
+			"who": "chapala",
+			"when": ["!said:shoes"],
+			"lines": [
+				["chapala", "They asked us to wear shoes, prince. Out of politeness. I have fallen over four times."],
+				["angada", "Where is Laghu?"],
+				["chapala", "He went to thank the cooks."],
+				["angada", "When?"],
+				["chapala", "This morning."],
+				["angada", "I see. And the water? They cannot begin without the water of the four seas and five hundred rivers."],
+				["chapala", "The jars are standing by the well. Everybody was afraid of spilling them."]
+			],
+			"calls": "Prince! Do I look like a person?"
+		},
+		{
+			"id": "armlets",
+			"who": "rama",
+			"when": ["done:laghu_find", "!said:armlets"],
+			"lines": [
+				["rama", "Pearls for Hanuman. And for Sugriva a garland like the sun. Where is Angada?"],
+				["angada", "Here, my lord."],
+				["rama", "Hold out your arms."],
+				["rama", "These are called angadas. Armlets. So I am giving you your own name. It seemed to me that you had carried it a long way."],
+				["angada", "..."],
+				["rama", "(He fastens them himself. He takes some time over the second one.)"],
+				["angada", "(Neither of them says anything about Vali. Both of them know.)"],
+				["sita", "Thank you for sitting down on that beach, prince. If you had not, the vulture would never have looked."]
+			],
+			"calls": "Is Angada here? Let him through, please."
+		}
+	],
+	"earned": [{"card": "armlets", "when": ["said:armlets"]}]
+}

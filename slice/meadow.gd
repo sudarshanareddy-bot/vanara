@@ -23,6 +23,9 @@ func build(lv: SliceLevel, mask: Texture2D) -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = load("res://slice/grass.gdshader")
 	mat.set_shader_parameter("mask", mask)
+	var realm := lv.plan.realm
+	mat.set_shader_parameter("low_a", SliceRealm.col(realm.low_a))
+	mat.set_shader_parameter("low_b", SliceRealm.col(realm.low_b))
 	var clump := _clump_mesh(mat)
 	var later := mat.duplicate() as ShaderMaterial
 	later.set_shader_parameter("regrow", 1.0)
@@ -66,6 +69,8 @@ func build(lv: SliceLevel, mask: Texture2D) -> void:
 				if (verge and (d < -2.6 or drift.get_noise_2d(here.y, here.x) < -0.55 - (d + 0.9) * 0.3)) or w.country.wet(here.x, here.y) > -0.6 or w.stony_at(here.x, here.y) or w.grad(here.x, here.y).length() > 0.95:
 					continue
 				if lv._in_ruin(here.x, here.y):
+					continue
+				if realm.grass < 1.0 and SliceRealm.luck(here.x, here.y) > realm.grass or realm.sand > -50.0 and w.height(here.x, here.y) < realm.sand + 0.2 or realm.walls > 0.0 and w.rim(here.x, here.y) > -1.0:
 					continue
 				var scorched := burn > 0.55 or (d < -0.9 and not verge)
 				var lush := clampf(tuft.get_noise_2d(here.x, here.y) * 1.3 + 0.55, 0.12, 1.0)

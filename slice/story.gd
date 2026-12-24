@@ -30,6 +30,8 @@ var _news: Array = [] ## leaves just earned, not told yet
 var _hp := 0.0
 var _hero_eyes: SliceLookMod
 var _line_t := 0.0
+var _pick := -1 ## which answer he is looking at; -1 when there is nothing to choose
+var _moved := false
 
 
 static func read(file: String) -> Dictionary:
@@ -262,6 +264,14 @@ func _people() -> void:
 			if fig and fig.leaping():
 				continue
 			if fig:
+				if fig.bare: # people do not leap into the trees: he goes when nobody looks
+					if want < 0 and fig.position.distance_to(h.position) < 16.0:
+						continue
+					fig.queue_free()
+					c.fig = null
+					c.spot = want
+					c.called = false
+					continue
 				var up := _tree_by(fig.position)
 				fig.eyes.at = Vector3.INF
 				fig.leap(up, 0.5, 1.2, func():
@@ -277,7 +287,7 @@ func _people() -> void:
 		var at := lv.world.collide(_ground(s.at), 0.4).p as Vector3
 		var far := at.distance_to(h.position)
 		if fig == null:
-			if far < (30.0 if s.has("there") else 13.0):
+			if far < (30.0 if s.has("there") or SliceVanara.LOOKS[read("people")[who].look].get("bare", false) else 13.0):
 				c.fig = _enter(who, at, s)
 		elif far > 45.0:
 			fig.queue_free()
@@ -297,8 +307,9 @@ func _enter(who: String, at: Vector3, s: Dictionary) -> SliceVanara:
 	add_child(fig)
 	fig.setup(p.look, Color(p.get("tint", "ffffff")))
 	fig.rotation.y = deg_to_rad(s.yaw)
+	fig.scale = Vector3.ONE * float(s.get("size", 1.0)) # Hanuman when he grows, the Ocean
 	fig.position = at
-	if not s.has("there"):
+	if not s.has("there") and not fig.bare:
 		var up := _tree_by(at)
 		lv.rustle(up, 1.2)
 		fig.position = up
@@ -341,6 +352,12 @@ func _next() -> void:
 	if at_line >= talk.lines.size():
 		return _finish()
 	var l: Array = talk.lines[at_line]
+	_pick = -1
+	if l[0] == "?": # his own words, to be chosen
+		_pick = 0
+		_line_t = 0.0
+		box.choose(l[1].map(func(o): return o[0]), 0)
+		return
 	_line_t = 0.0
 	box.show_line(read("people")[l[0]].name, l[1], at_line == talk.lines.size() - 1)
 	for who in _cast:
@@ -399,10 +416,28 @@ func _talking(dt: float) -> void:
 			var back: Vector3 = (h.position - f.position) * Vector3(1, 0, 1)
 			f.rotation.y = lerp_angle(f.rotation.y, atan2(back.x, back.z), clampf(dt * 6.0, 0, 1))
 	if _hero_eyes:
-		var who: String = talk.lines[at_line][0]
+		var who: String = talk.lines[at_line][0] if _pick < 0 else "angada"
 		var other := fig_of(who if who != "angada" else talk.who)
 		_hero_eyes.at = (other.position if other else h.position) + Vector3(0, 1.42, 0)
 	_aim()
+	if _pick >= 0:
+		var opts: Array = talk.lines[at_line][1]
+		var y := Input.get_axis("s_up", "s_down")
+		if absf(y) > 0.5 and not _moved:
+			_pick = posmod(_pick + (1 if y > 0.0 else -1), opts.size())
+			box.choose(opts.map(func(o): return o[0]), _pick)
+			lv.audio.play("click", -16.0)
+		_moved = absf(y) > 0.5
+		if _line_t > 0.25 and (Input.is_action_just_pressed("s_interact") or Input.is_action_just_pressed("s_jump") or Input.is_action_just_pressed("ui_accept")):
+			var o: Array = opts[_pick]
+			talk = talk.duplicate(true)
+			var more: Array = [["angada", o[0]]]
+			for k in range(1, o.size(), 2):
+				more.append([o[k], o[k + 1]])
+			talk.lines = talk.lines.slice(0, at_line) + more + talk.lines.slice(at_line + 1)
+			at_line -= 1
+			_next()
+		return
 	if _line_t > 0.18:
 		for a in ["s_interact", "s_jump", "s_attack", "ui_accept"]:
 			if Input.is_action_just_pressed(a):
@@ -422,7 +457,7 @@ func _input(ev: InputEvent) -> void:
 
 # ------------------------------------------------------------------ the camera of a talk
 func _head(n: Node3D) -> Vector3:
-	return n.global_position + Vector3(0, 1.72 if n == lv.hero else 1.44, 0)
+	return n.global_position + Vector3(0, 1.72 if n == lv.hero else 1.44 * n.scale.y, 0)
 
 
 ## Over the listener's shoulder at the one who speaks.
@@ -432,9 +467,13 @@ func _shot(speaker: Node3D, listener: Node3D, side: float) -> Array:
 	var way := (a - b) * Vector3(1, 0, 1)
 	way = way.normalized() if way.length() > 0.1 else Vector3.BACK
 	var right := way.cross(Vector3.UP)
-	var from := b - way * 1.05 + right * side * 0.95 + Vector3(0, 0.12, 0)
+	var near := maxf(0.0, 2.6 - Vector2(a.x - b.x, a.z - b.z).length()) # chest to chest: more from the side
+	# someone as tall as a tree wants room: far enough to see his face and shoulders
+	var big := speaker.scale.y if speaker != lv.hero else 1.0
+	var back := 1.05 if big < 1.3 else maxf(1.05, 3.3 * big - Vector2(a.x - b.x, a.z - b.z).length())
+	var from := b - way * back + right * side * (0.95 + near * 0.75) + Vector3(0, 0.12, 0)
 	from.y = maxf(from.y, lv.height_at(from.x, from.z) + 0.8)
-	return [from, a + Vector3(0, -0.27, 0) + right * side * 0.12]
+	return [from, a + Vector3(0, -0.27 * (1.0 if big < 1.3 else 0.6 * big), 0) + right * side * 0.12]
 
 
 func _clear_side() -> float:
@@ -461,6 +500,8 @@ func _clear_side() -> float:
 
 func _aim() -> void:
 	var who := fig_of(talk.lines[at_line][0])
+	if who == null: # somebody in the crowd: the one he speaks to is shown
+		who = fig_of(talk.who)
 	var other: Node3D = lv.hero if who != lv.hero else fig_of(talk.who)
 	if who == null or other == null:
 		return
