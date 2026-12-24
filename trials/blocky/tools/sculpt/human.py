@@ -109,6 +109,7 @@ def head(who, skin, hair, reduce, mark=None, lines=False, crown=False):
         thick = [.0012, .0032, .0042, .0036, .0010] if male else [.0005, .0014, .0020, .0022, .0010]
         strip(X(lid), X(low), tuple(np.array(skin) * (.74 if male else .84)), .0024, on=plane[s])
         strip(X([(a, b + t * .6) for (a, b), t in zip(low, thick)]), X([(a, b - t * .4) for (a, b), t in zip(low, thick)]), DARK, .0036, on=plane[s])
+        if L.get("face_paint") or L.get("eye"): PAINT(L.get("face_paint"), strip, ex, seam(), skin, L.get("eye"), lid, X, s, plane[s])
         b_ = {"calm": ([(-.021, .0135), (-.009, .0180), (.004, .0205), (.016, .0175), (.0255, .0100)], .0062), "firm": ([(-.022, .0105), (-.009, .0160), (.004, .0205), (.016, .0180), (.0260, .0105)], .0072),
               "fierce": ([(-.0225, .0105), (-.010, .0165), (.004, .0235), (.016, .0275), (.0275, .0245)], .0095), "soft": ([(-.017, .0150), (-.007, .0195), (.004, .0215), (.014, .0190), (.0230, .0120)], .0030)}[L["brow"]]
         strip([(s * (ex + a), b) for a, b in b_[0]], [(s * (ex + a), b - b_[1] * (.8 if i == 0 else 1 if i < 3 else .55 if i == 3 else .05)) for i, (a, b) in enumerate(b_[0])], DARK, .0085 if L["brow"] == "fierce" else .0040)
@@ -150,12 +151,15 @@ def head(who, skin, hair, reduce, mark=None, lines=False, crown=False):
         jaw = isin & (z > .008) & (y < -.020 - .030 * np.clip((z - .045) / .05, 0, 1) - .012 * np.clip((z - .10) / .02, 0, 1)) & (y > -.122) & (z > .022) & ~ear
         lipz = (ax < .029) & (np.abs(y - ym + .001) < .0125) & (z > .09); nosez = (ax < .021) & (y > -.052) & (z > .09); cheek = (ax < .052) & (y > ym + .020 - .35 * np.clip(ax - .02, 0, 1)) & (z > .07)
         shell(jaw & ~lipz & ~nosez & ~cheek, .004 + .016 * np.clip((-.080 - y) / .03, 0, 1) * np.clip((z - .05) / .04, 0, 1), 150)
-        for s in (1, -1):  # a great moustache, sweeping out and up
-            a = [(0, ym + .0150), (.012, ym + .0170), (.026, ym + .0125), (.040, ym + .0125), (.051, ym + .0235)]; b = [(0, ym + .0085), (.012, ym + .0062), (.026, ym - .0005), (.040, ym + .0035), (.051, ym + .0225)]
-            strip([(s * q, r) for q, r in a], [(s * q, r) for q, r in b], hair2, .0085)
+        for s in () if who.startswith("r_") else (1, -1):  # a great moustache, heavy, turning down into the beard
+            a = [(0, ym + .0165), (.012, ym + .0185), (.026, ym + .0125), (.040, ym + .0015), (.052, ym - .0060)]; b = [(0, ym + .0075), (.012, ym + .0050), (.026, ym - .0050), (.040, ym - .0145), (.052, ym - .0110)]
+            strip([(s * q, r) for q, r in a], [(s * q, r) for q, r in b], hair2, .0095)
+    LAST.update(nose=nose, ym=ym, ex=ex)
     return out, dict(nose=nose, ym=ym, ex=ex)
 
 
+LAST = {}
+PAINT = None  # set by angada.py: rakshasa.face
 GRIPS = {"grip": ((1.45, 1.55, .95), (.85, .60, .85)), "open": ((.22, .34, .22), (.15, .15, .15)), "flat": ((-.02, .10, .08), (-.15, .05, .05))}
 
 def hand(kind, v, faces, bones, wm, names, reduce, sel):

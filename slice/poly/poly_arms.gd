@@ -1,0 +1,289 @@
+class_name PolyArms
+extends RefCounted
+## Weapons in flat planes, after those of Indian temples and dance: the melon-headed gada,
+## the broad khadga, trident, vel, axe, iron-bound club, bow, skull staff and round shield.
+## Shaft along Y with the fist at 0, edge along +X, like everything SliceRakshasa.hold takes.
+
+const GOLD := Color(0.87, 0.56, 0.12)
+const GOLD2 := Color(0.66, 0.36, 0.07)
+const STEEL := Color(0.60, 0.62, 0.66)
+const DARK := Color(0.20, 0.19, 0.21)
+const WOOD := Color(0.33, 0.15, 0.08)
+const RED := Color(0.62, 0.05, 0.08)
+const BONE := Color(0.84, 0.77, 0.62)
+
+static var _kept := {}
+
+var _p := [PackedVector3Array(), PackedVector3Array()] ## plain, metal
+var _n := [PackedVector3Array(), PackedVector3Array()]
+var _c := [PackedColorArray(), PackedColorArray()]
+var _k := 0
+
+
+static func make(what: String) -> MeshInstance3D:
+	if not _kept.has(what):
+		var b := PolyArms.new()
+		b.call("_" + what)
+		_kept[what] = b._mesh()
+	var o := MeshInstance3D.new()
+	o.name = what
+	o.mesh = _kept[what]
+	o.set_meta("dressed", true)
+	return o
+
+
+func _mesh() -> ArrayMesh:
+	var m := ArrayMesh.new()
+	for i in 2:
+		if _p[i].is_empty():
+			continue
+		var a := []
+		a.resize(Mesh.ARRAY_MAX)
+		a[Mesh.ARRAY_VERTEX] = _p[i]
+		a[Mesh.ARRAY_NORMAL] = _n[i]
+		a[Mesh.ARRAY_COLOR] = _c[i]
+		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+		var mat := StandardMaterial3D.new()
+		mat.vertex_color_use_as_albedo = true
+		mat.vertex_color_is_srgb = true
+		mat.roughness = 0.34 if i else 0.8
+		mat.metallic = 0.45 if i else 0.0
+		m.surface_set_material(m.get_surface_count() - 1, mat)
+	return m
+
+
+## One flat face; `out` is a point inside the body, away from which it looks.
+func _face(a: Vector3, b: Vector3, c: Vector3, inside: Vector3, col: Color, metal: bool) -> void:
+	var n := (c - a).cross(b - a)
+	if n.length() < 1e-9:
+		return
+	n = n.normalized()
+	var pts := [a, b, c]
+	if n.dot((a + b + c) / 3.0 - inside) < 0.0:
+		n = -n
+		pts = [a, c, b]
+	_k += 1
+	var s := 0.97 + (fposmod(_k * 0.618, 1.0) - 0.5) * 0.10
+	var i := int(metal)
+	for q in pts:
+		_p[i].append(q)
+		_n[i].append(n)
+		_c[i].append(Color(col.r * s, col.g * s, col.b * s))
+
+
+## Turned on a lathe: outline [[radius, height], ...]; `lobes` swells every other corner; `flat` squeezes it.
+func _turn(outline: Array, col: Color, metal := true, sides := 8, lobes := 0.0, flat := 1.0, at := Vector3.ZERO, tilt := Basis()) -> void:
+	var ring := func(o: Array, j: int) -> Vector3:
+		var a := TAU * j / sides
+		var r: float = o[0] * (1.0 + (lobes if j % 2 else 0.0))
+		return at + tilt * Vector3(cos(a) * r, o[1], sin(a) * r * flat)
+	for i in outline.size() - 1:
+		var mid := at + tilt * Vector3(0, (outline[i][1] + outline[i + 1][1]) * 0.5, 0)
+		if outline[i][0] > outline[i + 1][0] + 0.02 and absf(outline[i][1] - outline[i + 1][1]) < 0.004:
+			mid.y -= 0.05
+		for j in sides:
+			var a: Vector3 = ring.call(outline[i], j)
+			var b: Vector3 = ring.call(outline[i], (j + 1) % sides)
+			var c: Vector3 = ring.call(outline[i + 1], (j + 1) % sides)
+			var d: Vector3 = ring.call(outline[i + 1], j)
+			_face(a, b, c, mid, col, metal)
+			_face(a, c, d, mid, col, metal)
+
+
+## A blade: stations [height, back x, edge x, half thickness]; the ridge runs a third in from the back.
+func _blade(st: Array, col: Color, edge := Color(0.80, 0.82, 0.85)) -> void:
+	for i in st.size() - 1:
+		var p := []
+		for q in [st[i], st[i + 1]]:
+			var ridge := lerpf(q[1], q[2], 0.34)
+			var bevel := lerpf(q[1], q[2], 0.78)
+			p.append([Vector3(q[1], q[0], 0), Vector3(ridge, q[0], q[3]), Vector3(bevel, q[0], q[3] * 0.55), Vector3(q[2], q[0], 0), Vector3(bevel, q[0], -q[3] * 0.55), Vector3(ridge, q[0], -q[3])])
+		var mid := (p[0][0] + p[0][3] + p[1][0] + p[1][3] as Vector3) * 0.25
+		for j in 6:
+			var c := edge if j in [2, 3] else col
+			_face(p[0][j], p[0][(j + 1) % 6], p[1][(j + 1) % 6], mid, c, true)
+			_face(p[0][j], p[1][(j + 1) % 6], p[1][j], mid, c, true)
+
+
+func _spike(at: Vector3, to: Vector3, wide: float, col: Color, metal := true, sides := 4) -> void:
+	var d := (to - at).normalized()
+	var u := d.cross(Vector3.UP if absf(d.y) < 0.9 else Vector3.RIGHT).normalized()
+	var w := d.cross(u)
+	for j in sides:
+		var a := TAU * j / sides
+		var b := TAU * (j + 1) / sides
+		_face(at + (u * cos(a) + w * sin(a)) * wide, at + (u * cos(b) + w * sin(b)) * wide, to, at, col, metal)
+
+
+## A bent rod: points, thickness at each.
+func _rod(path: Array, thick: Array, col: Color, metal := false, sides := 6) -> void:
+	for i in path.size() - 1:
+		var r := []
+		for q in [i, i + 1]:
+			var d: Vector3 = (path[mini(q + 1, path.size() - 1)] - path[maxi(q - 1, 0)]).normalized()
+			var u := d.cross(Vector3.BACK).normalized()
+			var w := d.cross(u)
+			var ring := []
+			for j in sides:
+				ring.append(path[q] + (u * cos(TAU * j / sides) + w * sin(TAU * j / sides)) * thick[q])
+			r.append(ring)
+		var mid: Vector3 = (path[i] + path[i + 1]) * 0.5
+		for j in sides:
+			_face(r[0][j], r[0][(j + 1) % sides], r[1][(j + 1) % sides], mid, col, metal)
+			_face(r[0][j], r[1][(j + 1) % sides], r[1][j], mid, col, metal)
+
+
+## A gold ring of small balls round a shaft.
+func _beads(y: float, r: float, size: float, n: int, col := GOLD) -> void:
+	for j in n:
+		var a := TAU * j / n
+		_turn([[0.0, -size], [size, 0.0], [0.0, size]], col, true, 4, 0.0, 1.0, Vector3(cos(a) * r, y, sin(a) * r))
+
+
+## Leaves standing or hanging round a shaft, as round every pot and pillar of a temple.
+func _petals(y: float, r: float, out: float, tall: float, n: int, col: Color) -> void:
+	for j in n:
+		var a := TAU * j / n
+		var da := PI / n
+		var dir := func(q: float) -> Vector3: return Vector3(cos(q), 0, sin(q))
+		var l: Vector3 = dir.call(a - da) * r + Vector3(0, y, 0)
+		var rr: Vector3 = dir.call(a + da) * r + Vector3(0, y, 0)
+		var m: Vector3 = dir.call(a) * (r + out * 0.75) + Vector3(0, y + tall * 0.45, 0)
+		var t: Vector3 = dir.call(a) * (r + out) + Vector3(0, y + tall, 0)
+		var inn := Vector3(0, y + tall * 0.3, 0)
+		_face(l, rr, m, inn, col, true)
+		_face(l, m, t, inn, col.darkened(0.12), true)
+		_face(m, rr, t, inn, col.darkened(0.12), true)
+
+
+# ------------------------------------------------------------------ the weapons
+func _gada() -> void:
+	_turn([[0.0, -0.33], [0.020, -0.315], [0.040, -0.285], [0.046, -0.265], [0.030, -0.245], [0.024, -0.235]], GOLD, true, 10)
+	_petals(-0.245, 0.024, 0.016, 0.04, 8, GOLD2)
+	for i in 7: # the grip, bound in red cord between thin gold rings
+		var y := -0.21 + i * 0.046
+		_turn([[0.0215, y - 0.020], [0.0255, y - 0.006], [0.0255, y + 0.008], [0.0215, y + 0.022]], RED if i % 2 else RED.darkened(0.25), false, 8)
+	_turn([[0.024, 0.13], [0.036, 0.140], [0.036, 0.152], [0.024, 0.162]], GOLD, true, 10)
+	_beads(0.170, 0.026, 0.0085, 10)
+	_turn([[0.021, 0.17], [0.021, 0.36]], GOLD2, true, 8)
+	for y in [0.215, 0.262, 0.309]:
+		_turn([[0.021, y - 0.007], [0.029, y], [0.021, y + 0.007]], GOLD, true, 8)
+	_turn([[0.021, 0.35], [0.050, 0.372], [0.054, 0.386], [0.036, 0.400], [0.040, 0.410]], GOLD, true, 12)
+	_petals(0.398, 0.040, 0.070, 0.085, 10, GOLD2) # the lotus the head rests in
+	# the head: a melon of twelve ribs, girdled by a jewelled band
+	_turn([[0.045, 0.405], [0.105, 0.440], [0.142, 0.490], [0.156, 0.548]], GOLD, true, 24, 0.085)
+	_turn([[0.158, 0.546], [0.176, 0.556], [0.176, 0.594], [0.158, 0.604]], GOLD2, true, 24)
+	_turn([[0.156, 0.602], [0.142, 0.660], [0.108, 0.712], [0.052, 0.750]], GOLD, true, 24, 0.085)
+	for j in 12:
+		var a := TAU * (j + 0.5) / 12
+		var d := Vector3(cos(a), 0, sin(a))
+		_turn([[0.0, -0.016], [0.013, 0.0], [0.0, 0.016]], RED if j % 2 else Color(0.05, 0.32, 0.26), true, 4, 0.0, 1.0, d * 0.176 + Vector3(0, 0.575, 0))
+	# the pot, the lotus and the bud on top
+	_petals(0.735, 0.050, 0.030, 0.034, 8, GOLD2)
+	_turn([[0.040, 0.742], [0.058, 0.768], [0.050, 0.796], [0.022, 0.808], [0.034, 0.822], [0.026, 0.840], [0.012, 0.852], [0.018, 0.868], [0.0, 0.925]], GOLD, true, 10)
+
+
+func _khadga() -> void:
+	_turn([[0.0, -0.165], [0.026, -0.150], [0.030, -0.135], [0.016, -0.118]], GOLD, true, 8)
+	_turn([[0.016, -0.12], [0.021, -0.05], [0.017, 0.0], [0.021, 0.05], [0.016, 0.088]], RED, false, 7)
+	_turn([[0.018, 0.084], [0.058, 0.094], [0.060, 0.108], [0.022, 0.120]], GOLD, true, 8, 0.0, 0.55)
+	_rod([Vector3(0.054, 0.10, 0), Vector3(0.082, 0.04, 0), Vector3(0.078, -0.06, 0), Vector3(0.022, -0.135, 0)], [0.008, 0.009, 0.008, 0.007], GOLD, true, 5) # the bow that guards his knuckles
+	_blade([[0.115, -0.024, 0.024, 0.008], [0.30, -0.020, 0.036, 0.009], [0.48, -0.012, 0.056, 0.010], [0.64, 0.004, 0.092, 0.010], [0.74, 0.020, 0.118, 0.009], [0.80, 0.030, 0.100, 0.008], [0.93, 0.105, 0.112, 0.003]], STEEL)
+	for q in [[0.46, -0.013], [0.57, -0.004], [0.68, 0.010], [0.78, 0.028]]: # teeth along the back
+		_spike(Vector3(q[1] + 0.006, q[0], 0), Vector3(q[1] - 0.030, q[0] + 0.024, 0), 0.013, STEEL)
+
+
+func _spear() -> void: # the vel: a leaf of steel on a long shaft
+	_turn([[0.0, -0.80], [0.018, -0.74], [0.015, -0.72]], GOLD, true, 6)
+	_turn([[0.0145, -0.74], [0.0145, 1.0]], WOOD, false, 6)
+	for y in [-0.12, 0.12, 0.62, 0.70]:
+		_turn([[0.0145, y - 0.012], [0.021, y], [0.0145, y + 0.012]], GOLD, true, 6)
+	for j in 8: # a tuft of red hair under the blade
+		var a := TAU * j / 8
+		_spike(Vector3(cos(a) * 0.014, 0.93, sin(a) * 0.014), Vector3(cos(a) * 0.055, 0.80, sin(a) * 0.055), 0.013, RED if j % 2 else RED.darkened(0.3), false, 3)
+	_turn([[0.018, 0.93], [0.032, 0.95], [0.020, 0.975], [0.026, 0.99], [0.014, 1.02]], GOLD, true, 8)
+	_blade([[1.005, -0.012, 0.012, 0.008], [1.06, -0.055, 0.055, 0.011], [1.10, -0.060, 0.060, 0.011], [1.20, -0.034, 0.034, 0.009], [1.34, -0.001, 0.001, 0.002]], STEEL)
+
+
+func _trident() -> void:
+	_turn([[0.0, -0.85], [0.022, -0.78], [0.018, -0.75]], GOLD, true, 6)
+	_turn([[0.018, -0.78], [0.018, 0.98]], DARK, false, 6)
+	for y in [-0.14, 0.14, 0.60, 0.70]:
+		_turn([[0.018, y - 0.014], [0.027, y], [0.018, y + 0.014]], GOLD, true, 6)
+	_turn([[0.020, 0.94], [0.046, 0.97], [0.046, 0.985], [0.024, 1.01]], GOLD, true, 8)
+	_blade([[1.0, -0.016, 0.016, 0.010], [1.12, -0.020, 0.020, 0.010], [1.22, -0.036, 0.036, 0.011], [1.44, -0.001, 0.001, 0.002]], STEEL)
+	for s in [-1.0, 1.0]:
+		_rod([Vector3(0, 1.01, 0), Vector3(s * 0.09, 1.02, 0), Vector3(s * 0.135, 1.09, 0), Vector3(s * 0.125, 1.20, 0), Vector3(s * 0.155, 1.36, 0)], [0.016, 0.018, 0.018, 0.014, 0.001], STEEL, true, 4)
+
+
+func _parashu() -> void:
+	_turn([[0.0, -0.62], [0.030, -0.58], [0.020, -0.54]], GOLD, true, 8)
+	_turn([[0.018, -0.56], [0.021, 0.0], [0.018, 0.80]], WOOD, false, 7)
+	for y in [-0.30, 0.30, 0.44]:
+		_turn([[0.019, y - 0.014], [0.028, y], [0.019, y + 0.014]], GOLD, true, 7)
+	_turn([[0.030, 0.52], [0.040, 0.54], [0.040, 0.76], [0.030, 0.78], [0.020, 0.80], [0.028, 0.83], [0.0, 0.92]], GOLD, true, 8)
+	# the blade: a half moon
+	for half in [1.0, -1.0]:
+		_blade([[0.65, 0.02, 0.300, 0.018], [0.65 + half * 0.08, 0.03, 0.290, 0.014], [0.65 + half * 0.16, 0.12, 0.255, 0.010], [0.65 + half * 0.25, 0.185, 0.190, 0.002]], STEEL)
+	_spike(Vector3(-0.03, 0.65, 0), Vector3(-0.17, 0.67, 0), 0.030, STEEL)
+
+
+func _club() -> void: # as long as a man and studded with iron
+	_turn([[0.0, -0.36], [0.040, -0.34], [0.042, -0.31], [0.024, -0.29]], STEEL, true, 8)
+	_turn([[0.026, -0.30], [0.026, 0.16], [0.050, 0.30]], WOOD.darkened(0.2), false, 8)
+	for i in 8:
+		var bark := DARK if i % 2 else Color(0.34, 0.22, 0.17)
+		var a := TAU * i / 8
+		var b := TAU * (i + 1) / 8
+		var st := [[0.050, 0.28], [0.098, 0.52], [0.128, 0.95], [0.112, 1.16]]
+		for q in 3:
+			var f := func(s: Array, w: float) -> Vector3: return Vector3(cos(w) * s[0], s[1], sin(w) * s[0])
+			_face(f.call(st[q], a), f.call(st[q], b), f.call(st[q + 1], b), Vector3(0, st[q][1], 0), bark, false)
+			_face(f.call(st[q], a), f.call(st[q + 1], b), f.call(st[q + 1], a), Vector3(0, st[q][1], 0), bark, false)
+	_turn([[0.114, 1.12], [0.126, 1.13], [0.126, 1.17], [0.0, 1.19]], STEEL, true, 8)
+	for r in 4:
+		for j in 4:
+			var a := TAU * (j + 0.5 * (r % 2)) / 4 + 0.39
+			var d := Vector3(cos(a), 0, sin(a))
+			var y := 0.52 + r * 0.17
+			var w := lerpf(0.094, 0.122, minf(1.0, (y - 0.52) / 0.43))
+			_spike(d * (w - 0.012) + Vector3(0, y, 0), d * (w + 0.062) + Vector3(0, y + 0.02, 0), 0.024, STEEL)
+	for j in 6:
+		var a := TAU * j / 6
+		_spike(Vector3(cos(a) * 0.075, 1.16, sin(a) * 0.075), Vector3(cos(a) * 0.11, 1.27, sin(a) * 0.11), 0.026, STEEL)
+	_spike(Vector3(0, 1.17, 0), Vector3(0, 1.31, 0), 0.034, STEEL)
+
+
+func _bow() -> void:
+	var pts := []
+	var w := []
+	for i in 17:
+		var t := i / 8.0 - 1.0
+		pts.append(Vector3(0.10 - 0.30 * t * t + 0.62 * maxf(0.0, absf(t) - 0.84), t * 0.80, 0))
+		w.append(0.008 + 0.014 * (1.0 - absf(t)))
+	_rod(pts, w, Color(0.42, 0.10, 0.06), false, 6)
+	for i in [1, 4, 6, 10, 12, 15]:
+		_turn([[0.012, -0.018], [w[i] + 0.008, 0.0], [0.012, 0.018]], GOLD, true, 6, 0.0, 1.0, pts[i])
+	_turn([[0.024, -0.07], [0.030, 0.0], [0.024, 0.07]], RED, false, 6, 0.0, 1.0, pts[8])
+
+
+func _staff() -> void: # a sorcerer's khatvanga: a skull under a crescent
+	_turn([[0.0, -0.90], [0.020, -0.84], [0.016, -0.80]], GOLD, true, 6)
+	_turn([[0.017, -0.84], [0.017, 0.72]], DARK, false, 6)
+	for y in [-0.16, 0.16, 0.50]:
+		_turn([[0.017, y - 0.016], [0.030, y], [0.017, y + 0.016]], GOLD, true, 6)
+	_turn([[0.026, 0.70], [0.044, 0.73], [0.030, 0.76]], GOLD, true, 8)
+	_turn([[0.030, 0.755], [0.044, 0.785], [0.040, 0.81], [0.066, 0.845], [0.070, 0.89], [0.050, 0.93], [0.0, 0.945]], BONE, false, 8)
+	for s in [-1.0, 1.0]:
+		_spike(Vector3(0.048, 0.86, s * 0.026), Vector3(0.070, 0.862, s * 0.030), 0.017, Color(0.05, 0.02, 0.03), false, 5)
+		_rod([Vector3(0, 0.94, 0), Vector3(0, 0.97, s * 0.075), Vector3(0, 1.05, s * 0.115), Vector3(0, 1.15, s * 0.085)], [0.016, 0.018, 0.014, 0.001], GOLD, true, 4)
+		_spike(Vector3(0, 0.70, s * 0.02), Vector3(0, 0.44, s * 0.075), 0.028, RED, false, 4)
+	_spike(Vector3(0, 0.95, 0), Vector3(0, 1.12, 0), 0.020, Color(0.55, 0.12, 0.75), true, 5)
+
+
+func _shield() -> void:
+	var t := Basis(Vector3.BACK, -PI / 2) # its boss looks along +X
+	_turn([[0.30, 0.0], [0.31, 0.02], [0.27, 0.045]], GOLD, true, 14, 0.0, 1.0, Vector3(0.02, 0, 0), t)
+	_turn([[0.27, 0.045], [0.18, 0.075], [0.10, 0.09]], RED, false, 14, 0.0, 1.0, Vector3(0.02, 0, 0), t)
+	_turn([[0.10, 0.088], [0.09, 0.12], [0.03, 0.14], [0.0, 0.20]], GOLD, true, 14, 0.0, 1.0, Vector3(0.02, 0, 0), t)
+	_turn([[0.30, 0.0], [0.0, -0.01]], WOOD, false, 14, 0.0, 1.0, Vector3(0.02, 0, 0), t)
