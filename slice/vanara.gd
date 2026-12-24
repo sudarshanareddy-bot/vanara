@@ -16,7 +16,7 @@ const LOOKS := {
 	"prince": {"body": "prince", "bare": true}, # Rama and Lakshmana: people, without fur or tail
 	"lady": {"body": "lady", "bare": true},
 	# rakshasas who talk: kind from slice/rakshasa.gd KINDS
-	"ravana": {"rakshasa": "warrior", "tall": 1.32, "heads": true, "tint": Color(0.72, 0.62, 0.66), "bare": true},
+	"ravana": {"rakshasa": "archer", "tall": 1.42, "heads": true, "room": 1.25, "tint": Color(0.7, 0.48, 0.42), "bare": true},
 	"indrajit": {"rakshasa": "archer", "tall": 1.12, "tint": Color(0.6, 0.68, 0.85), "bare": true},
 	"general": {"rakshasa": "brute", "tall": 1.0, "tint": Color(0.85, 0.7, 0.6), "bare": true},
 	"rakshasa": {"rakshasa": "warrior", "tall": 1.0, "tint": Color.WHITE, "bare": true},

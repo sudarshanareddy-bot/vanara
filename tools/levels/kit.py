@@ -210,7 +210,7 @@ class Level:
         for w in who:
             s.gone(w, s._fact(s.last)[0])
 
-    def talk(s, id, who, i, lines, title="", goal="", calls="", others=(), stay=True, main=True, dx=1.6, dz=1.6, card=None, place=True, **k):
+    def talk(s, id, who, i, lines, title="", goal="", calls="", others=(), stay=True, main=True, dx=1.6, dz=1.6, card=None, place=True, near=0, mark=None, **k):
         """Walk up to somebody and hear him out. others: [(who, dx, dz), ...]"""
         if place:
             s.stand(who, i, dx, dz)
@@ -221,6 +221,10 @@ class Level:
             t["calls"] = calls
         if card:
             t["card"] = card
+        if near:
+            t["near"] = near
+        if mark:
+            t["mark"] = mark
         s.story["talks"].append(t)
         n = PEOPLE[who]["name"]
         q = s.step("talk", "t_" + id, title or n, i, goal or "Speak with " + n, main=main, say=id, **k)

@@ -7,58 +7,98 @@
 				"from": [0.5, 0.5, 0.6],
 				"to": [0.5, 0.45, 0.9],
 				"tag": "Valmiki, Yuddha Kanda 41",
-				"says": "The armies closed round the city. \"Go to him once more,\" said Rama. \"Why me?\" was all that Angada could say. \"Because you know what it costs,\" said Rama. \"You will say it kindly.\""
+				"says": "The vanaras stood at the four gates of Lanka. But Rama remembered the duty of a king: before war, one last offer of peace. \"Go, son of Vali,\" he said. \"Leap their walls, stand before Ravana, and give him my words without fear.\""
+			}
+		],
+		"ending": [
+			{
+				"picture": "angada",
+				"from": [0.5, 0.5, 0.9],
+				"to": [0.5, 0.4, 0.6],
+				"tag": "Valmiki, Yuddha Kanda 41",
+				"says": "He rose with four rakshasas hanging from his arms, and shook them off, and they fell before their king. Then he set his foot on the summit of the palace, and it broke like a mountain peak struck by lightning."
+			},
+			{
+				"picture": "angada",
+				"from": [0.5, 0.4, 0.6],
+				"to": [0.45, 0.35, 0.5],
+				"tag": "Valmiki, Yuddha Kanda 41",
+				"says": "\"I am Angada!\" he cried, and all of Lanka heard him. The last offer of peace had been made, and it had been refused. Now there would be war."
 			}
 		]
 	},
-	"cast": {"ravana": [{"when": ["done:guards"], "at": [0, 67], "yaw": 180}], "indrajit": [{"when": ["done:guards"], "at": [4, 66], "yaw": 225}]},
+	"cast": {
+		"ravana": [
+			{"when": ["done:prince", "!done:foot"], "at": [0, 71.5], "yaw": 180, "sits": 0.98},
+			{"when": ["done:foot"], "at": [0, 64.5], "yaw": 180, "walks": true}
+		]
+	},
 	"talks": [
 		{
 			"id": "message",
 			"who": "ravana",
-			"when": ["done:guards", "!said:message"],
+			"when": ["done:prince", "!said:message"],
 			"lines": [
-				[
-					"angada",
-					"I am Angada, son of Vali, and I speak for Rama. He says: give Sita back, and live. Or come out and fight, and I will give your kingdom to Vibhishana."
-				],
-				["ravana", "Vali's son? Come closer. Let me look at you."],
+				["angada", "Ravana, king of Lanka. I am Angada, son of Vali. I stand before you as the voice of Rama.", "wide"],
+				["ravana", "Vali. I knew a king of that name. We swore friendship, he and I, with the sacred fire as witness. Tell me, is he well?"],
+				["angada", "Ask him yourself. In a few days you will stand where he stands."],
 				[
 					"ravana",
-					"He was my friend. Did they not tell you? We swore it before the fire. And the man who sent you shot him from behind a tree."
+					"Then he is dead. And his own son carries messages for the man who killed him. Where is your grief, boy? Where is your shame?"
 				],
-				["angada", "..."],
-				["ravana", "And you run his errands. Sit here, child, beside me. There is a chair. There is an army. Be avenged."],
+				["angada", "My father died with Rama's hand on his brow and mine in his own. My grief I will carry. You will hear the message."],
+				[
+					"angada",
+					"Thus says Rama: The sages you murdered, the kings you robbed, the women you dragged from their homes, all their tears have ripened. I stand at your gate, and I hold the rod of justice.",
+					"wide"
+				],
+				[
+					"angada",
+					"Give back Sita, and ask for mercy. If you will not, come out and fight. I shall leave no rakshasa on this earth who stands with you, and Vibhishana shall rule in Lanka."
+				],
+				[
+					"ravana",
+					"I tore up Kailasa with these arms while Shiva sat upon it. The gods hide when I ride out. And you would frighten me with a man who sleeps on grass?"
+				],
 				[
 					"?",
 					[
-						["My father forgave him. I am still learning how.", "ravana", "Forgave! He was dying. Dying men say things."],
-						["My father told me never to sit with his enemies.", "ravana", "I was no enemy of his."],
-						["A chair is not a father.", "ravana", "No. But it is a chair."]
+						["My father carried you under his arm across four oceans.", "ravana", "Be silent."],
+						["One vanara came here alone, and your city burned.", "ravana", "One. And I shall not be merciful to the second."],
+						["Ten months she has refused you. Which of you is afraid?", "ravana", "Take care, child. You speak to your death."]
 					]
 				],
 				[
-					"angada",
-					"He beat you once. He carried you under his arm across four oceans, and said his prayers at each of them. He told me that story when I was small. It was my favourite."
+					"ravana",
+					"You are Vali's blood. Kishkindha is yours, and a thief sits on your throne. Stand with me, and I will give you an army to take it back."
 				],
-				["ravana", "..."],
+				["angada", "I have a king, and I have a lord. There is nothing in Lanka that I want, Ravana, except the freedom of Sita."],
 				[
 					"angada",
-					"I cannot move you with words. So move me. If anybody in this hall can lift my foot off the floor, Rama will go home, and Sita stays."
-				]
+					"Hear me, all of you! Here I set my foot, in the middle of your hall. If any warrior of Lanka can move it, Rama will turn back, and Sita is lost to us. This I stake.",
+					"wide"
+				],
+				["ravana", "You have heard him. Take him by the foot, and throw him to the ground."]
 			],
-			"calls": "So. The monkeys send a child."
+			"calls": "Let him come. Let me see what Rama sends me.",
+			"near": 9.2,
+			"mark": [0, 64]
 		},
 		{
 			"id": "feet",
 			"who": "ravana",
 			"when": ["done:foot", "!said:feet"],
 			"lines": [
-				["angada", "Not my feet, king of Lanka. Touch Rama's. He would lift you up. He does that."],
-				["ravana", "Seize him."],
-				["ravana", "SEIZE HIM!"]
+				["ravana", "I have lifted the mountain of Shiva. I will lift this.", "wide"],
+				["angada", "Do not bend to my feet, Ravana. They cannot save you."],
+				[
+					"angada",
+					"Go and hold the feet of Rama. He has never turned away one who came to him for shelter. He would not turn away even you."
+				],
+				["ravana", "..."],
+				["ravana", "There will be no peace. Seize him. Send him back to his master in pieces."]
 			],
-			"calls": "Enough. I will do it myself."
+			"calls": "Enough. Stand aside."
 		}
 	],
 	"earned": [{"card": "message", "when": ["said:message"]}, {"card": "foot", "when": ["said:feet"]}]

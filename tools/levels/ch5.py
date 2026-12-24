@@ -15,48 +15,57 @@ def gate(L, i, dz=17):
 @level
 def court():
     L = Level("c5_65_court", 65, 5, "Ravana's Court", [(0, 0, 7), (2, 20, 6), (-6, 38, 8), (0, 62, 11)], realm="lanka", sky=("night", "clear"),
-              source="Valmiki, Yuddha Kanda 41, and the Ramcharitmanas (the foot)", intro="Before the first blow, Rama offers peace once more. He could have sent Hanuman. He sent Angada.", goal="Carry Rama's message to Ravana")
+              source="Valmiki, Yuddha Kanda 41, and the Ramcharitmanas (the foot)", intro="Before the first arrow flies, the law of kings asks for one last offer of peace. Rama has chosen who will carry it.", goal="Carry Rama's message to Ravana")
     L.film("opening",
-           ("council", [0.5, 0.5, 0.6], [0.5, 0.45, 0.9], "Valmiki, Yuddha Kanda 41", "The armies closed round the city. \"Go to him once more,\" said Rama. \"Why me?\" was all that Angada could say. \"Because you know what it costs,\" said Rama. \"You will say it kindly.\""))
+           ("council", [0.5, 0.5, 0.6], [0.5, 0.45, 0.9], "Valmiki, Yuddha Kanda 41", "The vanaras stood at the four gates of Lanka. But Rama remembered the duty of a king: before war, one last offer of peace. \"Go, son of Vali,\" he said. \"Leap their walls, stand before Ravana, and give him my words without fear.\""))
     gate(L, 0, -13)
     L.build("lanka_hall", 3, 0, 24, 3.14, 1.4)
     for q in [(1, -6, 2), (1, 6, 2), (2, -8, 3), (2, 8, 3)]:
         L.build("pillar", *q, 0.0, 1.0)
     L.lamp("gate", "Inside the Southern Gate", 0, 5, 1)
     L.lamp("steps", "The Steps of the Hall", 2, 5, -4)
-    for i in (1, 2):
-        L.step("reach", "way%d" % i, ["The Street of Lamps", "The Hall of a Thousand Lamps"][i - 1], i, ["Walk through the city as an envoy", "Go up to the hall"][i - 1],
-               done=[("They stare", "White walls, red flowers, children on the roofs. It is beautiful. You had not expected that."), ("Ten faces", "All of them are looking at you, and one of them is smiling.")][i - 1])
-    L.step("alike", "guards", "The Real Doorkeeper", 2, "Find the real doorkeeper, and do not be drawn into a fight", look="prince", tint="7a6a80", verb="Greet this one", right="Pass, envoy", wrong="Ha! The monkey bows to smoke!",
-           rounds=[{"at": [L.at(2, -3, 3), L.at(2, 0, 4), L.at(2, 3, 3)], "sign": "smoke", "foes": [["scout"] + L.at(2, -5, 0), ["scout"] + L.at(2, 5, 0)]}], done=("The doors open", "Somebody behind you is laughing. You do not turn round."))
+    L.step("reach", "way1", "The Street of Lamps", 1, "Walk through the city of your enemy", done=("The City of Ravana", "White towers, golden doors, lamps in every window. Ten thousand rakshasas look down at one enemy, and no one speaks."))
+    L.fight("prince", "A Son of Ravana", 2, "brute", "Answer the prince who bars your way", done=("The way is open", "He laid hands on an envoy. No one else in the street asks Angada his business."))
+    L.folk(1, "rakshasa general rakshasa rakshasa", 5.6, turn=20, arc=300)
     L.d["halls"] = [{"at": L.at(3), "deep": 12.5, "wide": 8.6, "cloth": "7a0c10", "stone": "5a332a"}]
     L.d["land_look"] = {"paved": 2.0, "grass": 0.0, "slab": [0.36, 0.2, 0.15]}
     L.d["trail"].append([0, 50, 0, 76, 12])
     L.keep.append([0, 62, 17])
-    L.stand("ravana", 3, 0, 5)
-    L.stand("indrajit", 3, 4, 4)
-    L.folk(3, "general rakshasa general rakshasa rakshasa general", 8.6, turn=290, arc=160)
+    L.stand("ravana", 3, 0, 9.55, face=L.at(3), sits=0.98)
+    L.folk(3, "general rakshasa general rakshasa rakshasa general rakshasa", 7.6, turn=20, arc=160)
     L.talk("message", "ravana", 3, [
-        ["angada", "I am Angada, son of Vali, and I speak for Rama. He says: give Sita back, and live. Or come out and fight, and I will give your kingdom to Vibhishana."],
-        ["ravana", "Vali's son? Come closer. Let me look at you."],
-        ["ravana", "He was my friend. Did they not tell you? We swore it before the fire. And the man who sent you shot him from behind a tree."],
-        ["angada", "..."],
-        ["ravana", "And you run his errands. Sit here, child, beside me. There is a chair. There is an army. Be avenged."],
-        ["?", [["My father forgave him. I am still learning how.", "ravana", "Forgave! He was dying. Dying men say things."], ["My father told me never to sit with his enemies.", "ravana", "I was no enemy of his."], ["A chair is not a father.", "ravana", "No. But it is a chair."]]],
-        ["angada", "He beat you once. He carried you under his arm across four oceans, and said his prayers at each of them. He told me that story when I was small. It was my favourite."],
-        ["ravana", "..."],
-        ["angada", "I cannot move you with words. So move me. If anybody in this hall can lift my foot off the floor, Rama will go home, and Sita stays."]], place=False, title="Rama's Message", goal="Give Ravana the message", calls="So. The monkeys send a child.")
-    L.card("message", "The Last Envoy", "Valmiki", "Yuddha Kanda 41", "Rama sends Angada over the wall of Lanka with a final message: give back Sita or fight. Angada stands before Ravana, names himself and gives the message word for word. Ravana, furious, tells his men to seize him.\n\nIn another book of the Ramayana Ravana and Vali were once sworn friends, after Vali had carried Ravana under his arm round the four oceans.", "ravana", [0.45, 0.4, 0.5])
-    L.step("stand", "foot", "The Foot", 3, "Hold your foot against the champions of Lanka", tries=8, quick=1.0, begin="Put your foot down",
-           who=[["A guard", "warrior", "Is that all?"], ["Captain of the elephants", "brute", "I lift elephants!"], ["The court wizard", "sorcerer", "There is a word for this. Abra... no."], ["Prahasta", "brute", "Out of my way. Let a general do it."], ["Indrajit", "indrajit", "How heavy can a monkey be?"]],
-           lost="The foot slipped. The whole hall roars. Put it down again", done=("Nobody", "The hall has gone quiet. Ravana himself stands up, and comes down the steps, and bends."))
+        ["angada", "Ravana, king of Lanka. I am Angada, son of Vali. I stand before you as the voice of Rama.", "wide"],
+        ["ravana", "Vali. I knew a king of that name. We swore friendship, he and I, with the sacred fire as witness. Tell me, is he well?"],
+        ["angada", "Ask him yourself. In a few days you will stand where he stands."],
+        ["ravana", "Then he is dead. And his own son carries messages for the man who killed him. Where is your grief, boy? Where is your shame?"],
+        ["angada", "My father died with Rama's hand on his brow and mine in his own. My grief I will carry. You will hear the message."],
+        ["angada", "Thus says Rama: The sages you murdered, the kings you robbed, the women you dragged from their homes, all their tears have ripened. I stand at your gate, and I hold the rod of justice.", "wide"],
+        ["angada", "Give back Sita, and ask for mercy. If you will not, come out and fight. I shall leave no rakshasa on this earth who stands with you, and Vibhishana shall rule in Lanka."],
+        ["ravana", "I tore up Kailasa with these arms while Shiva sat upon it. The gods hide when I ride out. And you would frighten me with a man who sleeps on grass?"],
+        ["?", [["My father carried you under his arm across four oceans.", "ravana", "Be silent."], ["One vanara came here alone, and your city burned.", "ravana", "One. And I shall not be merciful to the second."], ["Ten months she has refused you. Which of you is afraid?", "ravana", "Take care, child. You speak to your death."]]],
+        ["ravana", "You are Vali's blood. Kishkindha is yours, and a thief sits on your throne. Stand with me, and I will give you an army to take it back."],
+        ["angada", "I have a king, and I have a lord. There is nothing in Lanka that I want, Ravana, except the freedom of Sita."],
+        ["angada", "Hear me, all of you! Here I set my foot, in the middle of your hall. If any warrior of Lanka can move it, Rama will turn back, and Sita is lost to us. This I stake.", "wide"],
+        ["ravana", "You have heard him. Take him by the foot, and throw him to the ground."]], place=False, near=9.2, mark=[0, 64], title="Rama's Message", goal="Stand before Ravana", calls="Let him come. Let me see what Rama sends me.")
+    L.card("message", "The Last Envoy", "Valmiki", "Yuddha Kanda 41", "Rama sends Angada over the wall of Lanka with a final message: give back Sita or fight. Angada stands before Ravana, blazing like a fire, names himself and gives the message word for word. Ravana, furious, tells his men to seize him.\n\nThe words about Vali come from the Ramcharitmanas, where Ravana asks after his old friend, and Angada answers that he may soon ask him in person.", "ravana", [0.45, 0.4, 0.5])
+    L.step("foot", "foot", "The Foot of Angada", 3, "Let nobody move your foot", begin="Set your foot down", lost="Your foot has been moved. Set it down again", rounds=[
+        {"who": "Two guards of the hall", "kinds": ["warrior", "warrior"], "says": "It is one foot, my king. It will not take long.", "heaves": [[1.0, 0.9], [0.9, 1.1]], "fails": "They have fallen. The foot has not moved"},
+        {"who": "Prahasta, commander of the armies", "kinds": ["brute"], "says": "I have broken the gates of heaven. Stand back.", "heaves": [[1.1, 1.4], [0.7, 0.0], [0.6, 1.3]], "fails": "Prahasta cannot meet his king's eyes"},
+        {"who": "The champions of Lanka", "kinds": ["warrior", "brute", "warrior"], "says": "Together! Every arm you have!", "heaves": [[0.9, 1.6], [0.5, 0.8], [1.1, 1.5]], "fails": "Three champions lie on the floor of the hall"},
+        {"who": "Indrajit, son of Ravana", "kinds": ["indrajit"], "says": "I bound Indra himself in chains. This will be moved.", "heaves": [[1.3, 1.6], [0.5, 0.0], [0.4, 1.1], [1.2, 0.0], [0.5, 1.8]], "fails": "Indrajit lets go. In all the hall there is no sound"}])
+    L.stand("ravana", 3, 0, 2.5, face=L.at(3), walks=True)
     L.talk("feet", "ravana", 3, [
-        ("angada", "Not my feet, king of Lanka. Touch Rama's. He would lift you up. He does that."),
-        ("ravana", "Seize him."),
-        ("ravana", "SEIZE HIM!")], place=False, title="The King Bends Down", goal="Speak", calls="Enough. I will do it myself.")
-    L.card("foot", "The Foot That Nobody Moved", "Later tradition", "Ramcharitmanas, Lanka Kanda", "Valmiki does not have this scene. It comes from Tulsidas, who wrote the Ramcharitmanas in the sixteenth century, and it is the best known story about Angada. He plants his foot in Ravana's court and stakes everything on it. Every warrior tries and fails. When Ravana himself bends down, Angada tells him to clasp Rama's feet instead.\n\nTo this day \"Angad's foot\" is what people in India call something that cannot be moved.", "ravana", [0.4, 0.5, 0.4])
-    L.fight("seize", "Seize Him!", 3, "warrior warrior warrior warrior", "Throw off the four who hold you", done=("Four of them", "It should have been more. Everybody in the hall is thinking the same thing."))
-    L.ending("Unmoved", "Four of them took his arms, and he let them, because it was easier to jump with something to hold on to.")
+        ("ravana", "I have lifted the mountain of Shiva. I will lift this.", "wide"),
+        ("angada", "Do not bend to my feet, Ravana. They cannot save you."),
+        ("angada", "Go and hold the feet of Rama. He has never turned away one who came to him for shelter. He would not turn away even you."),
+        ("ravana", "..."),
+        ("ravana", "There will be no peace. Seize him. Send him back to his master in pieces.")], place=False, title="The King Comes Down", goal="Wait for Ravana", calls="Enough. Stand aside.")
+    L.card("foot", "The Foot That Nobody Moved", "Later tradition", "Ramcharitmanas, Lanka Kanda 34 and 35", "Valmiki does not have this scene. It comes from Tulsidas, who wrote the Ramcharitmanas in the sixteenth century, and it is the best known story about Angada. He sets his foot down in Ravana's court and stakes Sita on it. Indrajit and all the champions try and fail. When Ravana himself rises, Angada tells him to clasp Rama's feet instead, and Ravana turns back, ashamed.\n\nTo this day \"Angad's foot\" is what people in India call something that cannot be moved.", "ravana", [0.4, 0.5, 0.4])
+    L.step("seized", "seize", "Four Take Hold of Him", 3, "Let them take hold of you", hint="Leap, with all four of them")
+    L.film("ending",
+           ("angada", [0.5, 0.5, 0.9], [0.5, 0.4, 0.6], "Valmiki, Yuddha Kanda 41", "He rose with four rakshasas hanging from his arms, and shook them off, and they fell before their king. Then he set his foot on the summit of the palace, and it broke like a mountain peak struck by lightning."),
+           ("angada", [0.5, 0.4, 0.6], [0.45, 0.35, 0.5], "Valmiki, Yuddha Kanda 41", "\"I am Angada!\" he cried, and all of Lanka heard him. The last offer of peace had been made, and it had been refused. Now there would be war."))
+    L.ending("The Last Offer", "It had been made, and refused. Now there would be war.")
     L.temples((1, "palace_tower"), (1, "lion_guard"), (2, "lanka_tower"), (2, "guardian", 1.3), (3, "lanka_tower"), (0, "naga"))
     return L
 

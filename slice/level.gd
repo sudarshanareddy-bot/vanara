@@ -1778,6 +1778,40 @@ func _tick_camera(dt: float) -> void:
 		chest += (chest - _cam_pos).normalized() * 1.1 * low
 	RenderingServer.global_shader_parameter_set("hero_chest", chest)
 	story.lean(cam)
+	_lean_shot(dt)
+
+
+# ------------------------------------------------------------------ a camera of its own for a great moment
+var _shot := Transform3D()
+var _shot_fov := 40.0
+var _shot_k := 0.0
+var _shot_new := 0
+var _shot_pace := 1.6
+
+
+## Whoever wants the picture (a foot that nobody moves, a climb on a giant) asks
+## for it every frame; when nobody does, the usual camera comes back by itself.
+func frame_shot(from: Vector3, at: Vector3, fov := 40.0, follow := 1.0, pace := 1.6) -> void:
+	var want := Transform3D(Basis(), from).looking_at(at)
+	_shot = want if _shot_k <= 0.0 else _shot.interpolate_with(want, clampf(follow, 0.0, 1.0))
+	_shot_fov = fov
+	_shot_new = 3
+	_shot_pace = pace
+
+
+func _lean_shot(dt: float) -> void:
+	_shot_new -= 1
+	var was := _shot_k
+	_shot_k = move_toward(_shot_k, 1.0 if _shot_new > 0 else 0.0, dt / maxf(Engine.time_scale, 0.1) * _shot_pace)
+	if _shot_k <= 0.0:
+		if was > 0.0:
+			cam.fov = 40.0
+		return
+	var k := smoothstep(0.0, 1.0, _shot_k)
+	cam.global_transform = cam.global_transform.interpolate_with(_shot, k)
+	cam.global_position += _kick * 0.5 * k
+	cam.fov = lerpf(cam.fov if _shot_new > 0 and was <= 0.0 else 40.0, _shot_fov, k)
+	RenderingServer.global_shader_parameter_set("hero_room", 1.9)
 
 
 func snap_camera() -> void:

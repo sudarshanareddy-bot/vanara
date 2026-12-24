@@ -10,6 +10,9 @@ var lv: SliceLevel
 var h: SliceHero
 var _carried := 0
 var _shots := false
+var _film := PackedStringArray()
+var _every := 30
+var _rolling := false
 var _shot_n := 0
 var _shot_for := ""
 var _shot_at := 0.0
@@ -26,6 +29,13 @@ func run(from: Node, level: SliceLevel) -> void:
 	if _shots: # drawing only what is kept saves most of the time
 		DirAccess.make_dir_recursive_absolute("res://shots/walk")
 		_small(true)
+	for a in OS.get_cmdline_user_args(): # film=foot,seize every=30: these steps are played and photographed all the way, the others passed over
+		if a.begins_with("film="):
+			_film = a.substr(5).split(",")
+		elif a.begins_with("every="):
+			_every = int(a.substr(6))
+	if not _film.is_empty():
+		_reel()
 	var turns := 0
 	while turns < 60 and lv.stage == "roam":
 		turns += 1
@@ -84,6 +94,18 @@ func _shoot(what: String) -> void:
 	_small(true)
 	lv.hud.visible = true
 	_shot_n += 1
+
+
+func _reel() -> void:
+	while is_instance_valid(lv):
+		await t._frames(_every)
+		if _rolling:
+			_small(false)
+			for i in 2:
+				await RenderingServer.frame_post_draw
+			t.get_viewport().get_texture().get_image().save_jpg("res://shots/walk/%s_%03d.jpg" % [lv.plan.id, _shot_n], 0.85)
+			_shot_n += 1
+			_small(true)
 
 
 ## Between two pictures hardly anything is drawn.
@@ -175,7 +197,17 @@ func _slay_all(some: Array) -> void:
 # ------------------------------------------------------------------ the steps
 func _do(m: SliceTask) -> void:
 	var limit := lv.elapsed + 200.0
-	if _shots:
+	_rolling = m.id in _film
+	if not _film.is_empty() and not _rolling:
+		m.entered = true
+		if m.d.type == "talk" and m.d.say != "":
+			lv.story.said.append(m.d.say)
+		m.done = true
+		return
+	if _rolling:
+		await _put(m._at(m.d.entry))
+		lv.snap_camera()
+	elif _shots:
 		if "skip" in OS.get_cmdline_user_args():
 			await _put(m._at(m.d.entry))
 			lv.snap_camera()
@@ -319,6 +351,18 @@ func _do(m: SliceTask) -> void:
 				else:
 					Input.action_release("s_interact")
 				await t._frames(2)
+		"foot":
+			await _go(m._at(m.d.area))
+			while not m.done and lv.elapsed < limit:
+				if not m._on:
+					await _press("s_interact")
+				_key("s_interact", m.heaving)
+				await t._frames(2)
+			Input.action_release("s_interact")
+		"seized":
+			while not m.done and lv.elapsed < limit:
+				await t._frames(20)
+				await _press("s_jump")
 		"flight":
 			await _go(m._at(m.d.entry), 1.8)
 			await _press("s_interact")

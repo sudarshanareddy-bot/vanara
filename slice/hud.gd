@@ -209,6 +209,12 @@ func set_play_visible(v: bool) -> void:
 		n.visible = v
 
 
+## A great moment has the picture to itself: only words, tips and the circle stay.
+func scene(on: bool) -> void:
+	for n in [board, front, coach]:
+		n.visible = not on
+
+
 # ------------------------------------------------------------------ what the level says
 func objective(t: String) -> void:
 	if t != _task:
@@ -897,6 +903,8 @@ func _draw_stealth() -> void:
 ## Where to go: the sign of each objective in its own colour, over the leaves.
 ## Out of sight it waits at the edge of the screen with an arrow.
 func _draw_goals() -> void:
+	if not board.visible: # a great moment has the picture to itself
+		return
 	for i in range(level.objectives.list.size() - 1, -1, -1):
 		var o: Dictionary = level.objectives.list[i]
 		if o.on:

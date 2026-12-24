@@ -198,6 +198,7 @@ static func ten_heads(meshes: Array, skel: Skeleton3D, body: String, tint: Color
 			h.add_child(o)
 		h.add_child(crown(Transform3D(up * Basis.from_scale(Vector3(0.82, 0.8, 0.82)), Vector3.ZERO)))
 		at.add_child(h)
+	at.add_child(crown(Transform3D(up * Basis.from_scale(Vector3(1.12, 1.5, 1.12)), Vector3.ZERO))) # the greatest on his own
 
 
 ## A prince's tall crown: three tiers of beaten gold, red cloth between, a gem.
