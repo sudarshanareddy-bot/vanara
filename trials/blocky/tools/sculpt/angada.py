@@ -169,7 +169,7 @@ if O["sari"]: gone |= (y > .10) & (y < .985) & (arm < .3) & (hand < .1) | (y < .
 # hollows between the muscles lie a little darker, ridges a little lighter
 sunk = np.array([((v[nb[i]].mean(0) - v[i]) @ nm[i]) / (np.linalg.norm(v[nb[i]] - v[i], axis=1).mean() + 1e-9) if nb[i] else 0 for i in range(N)]); sunk = smooth(sunk, isin_used, 2)
 relief = lambda i, c: tuple(np.clip(np.array(c) * (1 - np.clip(sunk[i] * 2.6, -.07, .30)), 0, 1))
-P, T = reduce(bare, [f for f in faces if not all(gone[a] for a in f)], 1900 if (O.get("rak") or {}).get("hero") else 1000)
+P, T = reduce(bare, [f for f in faces if not all(gone[a] for a in f)], O.get("planes", 1900) if (O.get("rak") or {}).get("hero") else 1000)
 kb = tree(bare, used); near = np.array([kb.find(m)[1] for m in P[T].mean(1)])
 wm_part = (part("lowerarm") + part("lowerleg") + part("upperarm") * (z < -.0)) > .5
 if O["sari"]:  # nothing of her shows through a seam of the cloth: under it she is painted in its colour
@@ -181,7 +181,9 @@ out.append([P, T, [relief(i, bodycol(i)) for i in near], False, skin(P, kb)])
 # --- what he wears, cut from the body -------------------------------------------------
 # the breastplate, a collar over it, the belt; arms stay bare but for a band and a bracer
 torso = (arm < .40) & (headw < .62)
-if O["plate"]: shell(torso & (y > 1.175) & (y < 1.475), .012 if not (O.get("rak") or {}).get("lames") else .030, 150, lambda m: GOLD2 if m[1] < 1.20 else GOLD, True, 3)
+if O.get("cuirass"):  # one breastplate from the collar to the belt, smooth over the muscle; it bends with the spine
+    shell(torso & (y > 1.035) & (y < 1.475), .020, 190, lambda m: GOLD2 if abs(m[1] - 1.165) < .012 or abs(m[1] - 1.095) < .012 else GOLD, True, 6)
+elif O["plate"]: shell(torso & (y > 1.175) & (y < 1.475), .012 if not (O.get("rak") or {}).get("lames") else .030, 150, lambda m: GOLD2 if m[1] < 1.20 else GOLD, True, 3)
 if O["sari"]:  # her cloth covers her from the collar to the hips, with short sleeves
     reach = lambda s_: (lambda a, b: (v - a) @ ((b - a) / ((b - a) @ (b - a))))(bones["upperarm01." + s_][0], bones["lowerarm01." + s_][0])
     short = np.where(x > 0, reach("L"), reach("R")) < .52
@@ -200,13 +202,13 @@ if O.get("shoes"):
 shell((y > (1.015 if O["sari"] else .985)) & (y < (1.062 if O["sari"] else 1.075)) & (arm < .3), .017 if O["sari"] else .020, 70, GOLD, True, 3)
 for s in (1, -1):
     along = ((v - bones["lowerarm01.L" if s > 0 else "lowerarm01.R"][0]) @ (lambda d: d / np.linalg.norm(d) ** 2)(bones["lowerarm02.L" if s > 0 else "lowerarm02.R"][1] - bones["lowerarm01.L" if s > 0 else "lowerarm01.R"][0]))
-    shell((x * s > .2) & (arm > .5) & (along > (.78 if O["female"] else .38)) & (along < .97), .011, 48, GOLD, True, 2)
+    shell((x * s > .2) & (arm > .5) & (along > (.78 if O["female"] else .58 if O.get("paw") else .38)) & (along < .97), .011, 48, GOLD, True, 2)
     shell((x * s > .02) & (part("lowerleg") > .5) & (y < .165) & (y > .105), .012, 26, GOLD, True, 1)
-flare = .018 + .075 * np.clip((1.03 - y) / .45, 0, 1) ** 1.2 if LOW > .4 else .012 + .030 * np.clip((1.03 - y) / .30, 0, 1) * np.clip((y - .05) / .45, .25, 1)
+flare = .018 + (.075 if not O.get("slim") else .034) * np.clip((1.03 - y) / .45, 0, 1) ** 1.2 if LOW > .4 else .012 + .030 * np.clip((1.03 - y) / .30, 0, 1) * np.clip((y - .05) / .45, .25, 1)
 if not O["sari"]:
     shell(((np.abs(x) > .032) | (y > .90)) & (y > LOW) & (y < 1.02) & (arm < .3) & (hand < .1), flare, 190 if LOW > .4 else 300, RED, False, 8,
           hold=(lambda p_: (p_[1] - LOW - .06) / (.94 - LOW)) if LOW > .4 else (lambda p_: 1 if p_[1] > .93 or p_[1] < LOW + .045 else .10 + .5 * max(0, (p_[1] - .80) / .13)))
-    for s in (1, -1): shell((x * s > .035) & (y > LOW - .08) & (y < LOW + .035) & (arm < .3) & (hand < .1), flare + .006, 34, ORANGE, False, 6)
+    for s in (1, -1) if not (O.get("rak") or {}).get("swag") else (): shell((x * s > .035) & (y > LOW - .08) & (y < LOW + .035) & (arm < .3) & (hand < .1), flare + .006, 34, ORANGE, False, 6)
 
 if O.get("rak"):
     SOFT = True; rakshasa.dress(globals()); SOFT = False
@@ -410,7 +412,7 @@ for i in range(7):
 P = np.array(grid).reshape(-1, 3); T, cs = [], []
 for i in range(6):
     for j in range(6):
-        a = i * 7 + j; T += [[a, a + 7, a + 8], [a, a + 8, a + 1]]; cs += [RED if i == 5 and O.get("front", 1) == 1 else ORANGE] * 2
+        a = i * 7 + j; T += [[a, a + 7, a + 8], [a, a + 8, a + 1]]; cs += [(ORANGE if i == 5 or j in (0, 5) else RED) if O.get("slim") else RED if i == 5 and O.get("front", 1) == 1 else ORANGE] * 2
 T2 = [[a, c_, b] for a, b, c_ in T]; n_v, n_f = off, len(F); add(P, T + T2, cs + cs); cloth(n_v, n_f, [1 if i < 7 else max(.25 if i < 14 else 0, .5 - .012 * i if O["sari"] else 0) for i in range(49)])
 BIND = "DEF-head"
 hd = lambda q: D["head"] @ (np.array(q, float) - bones["head"][0]) + Hd["head"]

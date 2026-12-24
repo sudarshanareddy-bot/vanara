@@ -292,7 +292,7 @@ func _shield() -> void:
 ## The prince's gada: a head of dark steel in eight ribs under a cage of gold leaves, a ruby in each window.
 func _mace() -> void:
 	_turn([[0.0, -0.33], [0.024, -0.31], [0.042, -0.28], [0.030, -0.245], [0.024, -0.235]], GOLD, true, 8)
-	for i in 7:
+	for i in 8:
 		var y := -0.21 + i * 0.046
 		_turn([[0.0215, y - 0.022], [0.0265, y - 0.004], [0.0215, y + 0.022]], RED if i % 2 else DARK, false, 8)
 	_turn([[0.024, 0.13], [0.040, 0.144], [0.024, 0.160]], GOLD, true, 10)
