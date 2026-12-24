@@ -2030,7 +2030,7 @@ func _start_boss() -> void:
 		hero._end_attack()
 		hud.story("", v.plan.name.get_slice(",", 0).to_upper(), v.plan.intro, 2.4, true)
 	else:
-		hud.toast({"spray": "The sea closes round you again", "dust": "The ring closes round you again"}.get(arena.look, "The smoke closes round you again"))
+		hud.toast({"spray": "The sea closes round you again", "dust": "The ring closes round you again"}.get(arena.look, "The smoke closes round you again" if v.plan.get("smoky", v.plan.get("script", "") == "") else "%s waits for you" % v.plan.name.get_slice(",", 0)))
 	boss.wake()
 	boss.visible = not first
 	kick(0.4)
@@ -2772,7 +2772,7 @@ func damage_number(pos: Vector3, amount: float, crit: bool) -> void:
 func ground_impact(pos: Vector3, power: float) -> void:
 	SliceFx.burst(self, pos + Vector3(0, 0.1, 0), "dust", Vector3.UP, power)
 	SliceFx.burst(self, pos + Vector3(0, 0.1, 0), "stones", Vector3.UP, minf(power, 2.0) * 0.8)
-	SliceBits.of(self).wave(pos, 1.7 + 1.5 * power, SliceFx.earth_at(self, pos)[0], 0.42)
+	SliceBits.of(self).wave(pos, 1.7 + 1.5 * power, (SliceFx.earth_at(self, pos)[0] as Color).lightened(0.25), 0.42, false, 0.5 / sqrt(maxf(power, 1.0)))
 	audio.play_at("slam", pos, -2.0 + power * 2.0, 1.0 / sqrt(power))
 	kick(0.2 * power)
 

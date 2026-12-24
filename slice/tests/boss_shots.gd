@@ -240,3 +240,146 @@ func _climb() -> void:
 				if i == 1 and n % 4 == 0 and n < 90:
 					print("TR %d %s y %.2f off %.2f" % [n, h.mover.state, h.position.y - p.at.y, to.length()])
 			print("CLIMB side %d %.2f s height %.1f" % [i, n / 24.0, p.top - p.at.y])
+
+
+## Kumbhakarna as somebody plays who has never seen him: runs at him from any
+## side, a little off, jumps too early, presses E too soon or too late.
+##   --slice-boss level=c5_78_kumbha scene=grab every=9999 quick
+func _giant_ready(stage := 0) -> SliceGiant:
+	_clear()
+	var gate: Vector3 = lv.plan.boss_at + Vector3(0, 0, -7)
+	lv.stage = "roam"
+	lv.arena.reached = stage
+	lv.arena.told["intro"] = true
+	h.mover.pos = gate
+	h.mover._go("ground")
+	if not is_instance_valid(lv.boss):
+		lv._start_boss()
+	h.input_enabled = true
+	h.max_hp = 9999.0
+	h.hp = 9999.0
+	await _at(gate)
+	await _wait(1.0)
+	return lv.boss as SliceGiant
+
+
+func _grab() -> void:
+	var g := await _giant_ready()
+	seed(4)
+	for i in 24:
+		if g.rider:
+			g._off(false)
+		g._set_state("chase")
+		g.cd = 99.0
+		g._wary = 0.0
+		var a := TAU * i / 8.0 + randf() * 0.5
+		var from: Vector3 = g.position + Vector3(cos(a), 0, sin(a)) * 13.0
+		h.mover.pos = Vector3(from.x, lv.height_at(from.x, from.z), from.z)
+		h.mover._go("ground")
+		h.mover.vel = Vector3.ZERO
+		await _frame(Vector3.ZERO)
+		var how: String = ["walks up, then E", "jumps against him", "E on the run, now and then"][i % 3]
+		var began := n
+		var side := randf_range(-2.2, 2.2)
+		while not g.rider and n - began < 24 * 12:
+			if g.cd < 90.0 or g.state != "chase":
+				g.cd = 99.0
+			var to := (g.position - h.position) * Vector3(1, 0, 1)
+			var aim := (to + to.normalized().cross(Vector3.UP) * side).normalized()
+			match i % 3:
+				0:
+					if to.length() < 4.6 + randf():
+						await _wait(randf_range(0.2, 0.8))
+						await _press("s_interact", 2)
+					else:
+						await _frame(aim)
+				1:
+					if to.length() < 6.0 and randf() < 0.2:
+						await _press("s_jump", 4, aim)
+					else:
+						await _frame(aim)
+				2:
+					if randf() < 0.05:
+						await _press("s_interact", 1, aim)
+					else:
+						await _frame(aim)
+		print("GRAB %2d from %3d deg, %-27s %s after %.1f s on %s" % [i, rad_to_deg(a), how, "holds him" if g.rider else "NOT", (n - began) / 24.0, g.at])
+
+
+## The climb from the ground to the wound, close by.
+func _ascend() -> void:
+	var g := await _giant_ready(int(_opt("stage", "1")))
+	g.cd = 99.0
+	g._wary = 0.0
+	var from: Vector3 = g.position + g.basis.orthonormalized() * Vector3(1.5, 0, 6.5)
+	h.mover.pos = Vector3(from.x, lv.height_at(from.x, from.z), from.z)
+	await _at(h.mover.pos)
+	n = 0
+	if _opt("beside", "") != "":
+		_beside(func(): return Transform3D(h.basis.orthonormalized(), h.position + h.basis.y * 1.0), 4.0)
+	var limit := int(float(_opt("secs", "12")) * 24)
+	while n < limit:
+		g.cd = 99.0
+		if not g.rider:
+			var it := g._nearest(h.position + Vector3(0, 1.1, 0))
+			if it[1] < 2.6:
+				await _press("s_interact", 2)
+			else:
+				await _frame(((g.hide.spot(it[0][0], it[0][1], it[0][2]) - h.position) * Vector3(1, 0, 1)).normalized())
+			continue
+		if "calm" in OS.get_cmdline_user_args():
+			g._shake = 9.0
+			g._swat_cd = 9.0
+		var st := g.guide()
+		if g._shake < 0.7 and not "slip" in OS.get_cmdline_user_args():
+			Input.action_press("s_interact")
+			st = Vector2.ZERO
+		else:
+			Input.action_release("s_interact")
+			if g.scar().distance_to(h.position + g._up) < SliceGiant.REACH * 0.8:
+				st = Vector2.ZERO
+				if g._stab < 0.0:
+					if g._charge < SliceGiant.DRAWN + 0.1:
+						Input.action_press("s_attack")
+					else:
+						Input.action_release("s_attack")
+		if "tell" in OS.get_cmdline_user_args() and n % 12 == 0:
+			print("%.1f %s h %s dangle %.2f shake %.1f" % [n / 24.0, g.at, h.position - g.position, g._dangle, g._shake])
+		await _frame(Vector3(-1, 0, 1).normalized() * st.x + Vector3(1, 0, 1).normalized() * st.y)
+
+
+## His arm comes down and lies there.
+func _palm() -> void:
+	var g := await _giant_ready()
+	h.mover.pos = g.position + g.basis.orthonormalized() * Vector3(1.0, 0, 9.0)
+	h.position = h.mover.pos
+	if _opt("beside", "") != "":
+		_beside(func(): return Transform3D(g.basis.orthonormalized(), g.position + Vector3(0, 5, 0) + g.forward() * 3.0), 20.0)
+	g.begin("palm")
+	await _wait(1.0)
+	await _hold(Vector3(1, 0, 0.3), 0.8)
+	for i in 12:
+		await _wait(0.5)
+		print("palm ", g.state, " %.1f down %.2f rider %s" % [g.st_t, g._down, g.rider])
+
+
+## "beside=<degrees>": the picture is taken from that side of him, close by.
+var _eye: Callable
+
+func _beside(who: Callable, far: float, fov := 40.0) -> void:
+	if _eye.is_valid():
+		RenderingServer.frame_pre_draw.disconnect(_eye)
+	_eye = func():
+		var x: Transform3D = who.call()
+		var a := deg_to_rad(float(_opt("beside", "70")))
+		var from: Vector3 = x.origin + (x.basis.z * -cos(a) + x.basis.x * sin(a) + x.basis.y * 0.1) * far
+		RenderingServer.camera_set_transform(lv.cam.get_camera_rid(), Transform3D(Basis(), from).looking_at(x.origin, x.basis.y))
+		RenderingServer.camera_set_perspective(lv.cam.get_camera_rid(), fov, 0.05, 900.0)
+	RenderingServer.frame_pre_draw.connect(_eye)
+
+
+func _opt(name_: String, or_else: String) -> String:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with(name_ + "="):
+			return a.substr(name_.length() + 1)
+	return or_else
