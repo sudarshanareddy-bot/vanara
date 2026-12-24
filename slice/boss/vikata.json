@@ -1,5 +1,6 @@
 {
 	"about": "Vikata, the Smoke Captain. Every number of his fight. A stage starts at a share of his health ('from') and lists the moves he may pick, with how eager he is for each. near and far: how many metres away Angada must be. A move that ends in an opening has 'open': how many seconds he can be struck with full force. 'wind' is the warning before a blow, in seconds. The engine is slice/boss/boss.gd; his smoke is slice/boss/vikata.gd.",
+	"script": "vikata",
 	"name": "Vikata, the Smoke Captain",
 	"intro": "The Smoke Captain. Ravana's butcher of the southern woods.",
 	"hp": 2900,

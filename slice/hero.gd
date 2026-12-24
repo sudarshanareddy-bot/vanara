@@ -54,6 +54,8 @@ var heal_left := 0.0
 var invuln := 0.0
 var power_cd := 0.0
 var input_enabled := true
+var flying := false ## wings carry him: tasks/flight.gd reads the buttons
+var mounted := false ## somebody else moves him: standing firm, climbing a giant
 var mace_head: MeshInstance3D
 var mace_mat: StandardMaterial3D
 var tail: Array[Node3D] = []
@@ -306,6 +308,16 @@ func tick(dt: float) -> void:
 		_tick_tail(dt)
 		arsenal.tick(dt)
 		return
+	if mounted:
+		tick_common(dt)
+		_shown = position
+		vel = Vector3.ZERO
+		model.rotation = Vector3.ZERO
+		rotation.y = facing
+		_tick_tail(dt)
+		arsenal.tick(dt)
+		level.tip = ""
+		return
 	_sneak(dt)
 	var screen := _stick()
 	# camera looks along +X+Z diagonal (yaw 45 degrees)
@@ -351,6 +363,8 @@ func tick(dt: float) -> void:
 			level.traps.stop()
 			dodge(move if move.length() > 0.1 else forward())
 		move = Vector3.ZERO
+	elif flying:
+		pass
 	elif input_enabled:
 		_near_things()
 		_said = level.tip
@@ -550,7 +564,7 @@ func _show(what: String, v: float) -> void:
 
 
 func _animate(move: Vector3, dt: float) -> void:
-	var climb := mover.on_climb() or mover.state in ["hoist", "swim"] or mover.state == "hang" and not (weapon in SliceMoves.SHOOTS and attacking())
+	var climb := mover.on_climb() or mover.state in ["hoist", "swim", "fly"] or mover.state == "hang" and not (weapon in SliceMoves.SHOOTS and attacking())
 	_hands_free(climb or level.loose.busy() or level.traps.setting())
 	if mover.plunging:
 		# hangs with the gada raised, and brings it down as he lands
@@ -600,6 +614,10 @@ func _animate(move: Vector3, dt: float) -> void:
 			if _step_t <= 0.0:
 				_step_t = 0.26
 				level.audio.play_at("step", global_position, -14.0, 1.3)
+		"fly":
+			if move.length() > 0.1:
+				turn_towards(move, dt, 5.0)
+			play_clip("Swim_Fwd" if mover.vel.length() > 3.0 else "Swim_Idle", 0.3, 0.6)
 		"swim":
 			if move.length() > 0.1:
 				turn_towards(move, dt, 7.0)
@@ -1515,6 +1533,8 @@ func take_hit(dmg: float, from: Vector3, magic := false) -> bool:
 		takedown = {}
 		caught = null
 		poison = 0.0
+		flying = false
+		mounted = false
 		mover.let_go()
 		mover.plunging = false
 		deaths += 1

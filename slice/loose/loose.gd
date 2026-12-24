@@ -78,6 +78,20 @@ func lay(kind: String, at: Vector3) -> Thing:
 	return th
 
 
+## Something a step wants carried (tasks/carry.gd): it is never lost, and does little harm when thrown.
+func cargo(what: String, name_: String, at: Vector3, pace_: float) -> Thing:
+	var th := Thing.new()
+	th.kind = "cargo"
+	th.d = {"name": name_, "lift": 0.45, "pace": pace_, "leap": true, "far": 7, "speed": 11, "dmg": 6, "power": 1.0, "effect": "", "poise": 4, "wide": 0, "noise": [6, 0.3], "r": 0.12, "again": 0}
+	th.home = at
+	th.turn = fposmod(at.x * 1.7, TAU)
+	th.node = SliceProps.make(what, true)
+	add_child(th.node)
+	_rest(th, at)
+	all.append(th)
+	return th
+
+
 func _rest(th: Thing, at: Vector3) -> void:
 	th.state = "lies"
 	th.t = 0.0
@@ -563,6 +577,8 @@ func _roll(th: Thing, dt: float) -> void:
 
 
 func _gone(th: Thing) -> void:
+	if th.kind == "cargo": # back where it lay
+		return _rest(th, th.home)
 	if th.kind == "body":
 		if is_instance_valid(th.who):
 			th.who.lies = 0.0

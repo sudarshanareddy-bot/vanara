@@ -4,6 +4,11 @@ extends SliceTask
 ##   secs > 0: a timed run. He starts it at the entry; the marks come one
 ##             after the other, and the way must be done before the time is up.
 ##   secs = 0: a gathering, in any order and with no hurry.
+## hold: seconds of E at each one ("verb": what the hint says); else a touch is enough.
+## by: "blow" when each must be struck (`blows` times), or the name of a gift
+##     (gifts/gifts.json) that must reach it.
+## rival: {"name", "look", "tint"}: a friend runs the same way in just `secs`.
+## what: "garland", "mango", "scared" (vanaras running about), or a name from props.gd.
 ## marks: [x, z, metres above the ground (left out: 0)]. what: "garland" (a ring
 ## of marigolds to go through) or "mango" (a basket of fruit to pick up).
 
@@ -14,16 +19,19 @@ var best := 0.0
 var got: Array = [] ## numbers of the marks he has touched
 var _nodes: Array[Node3D] = []
 var _post: Node3D
+var _hits := {}
+var _friend: SliceVanara
 
 
 func first() -> Dictionary:
-	return {"goal": "Touch every garland", "marks": [], "secs": 0.0, "what": "garland", "begin": "Start the run", "late": "Too slow. Try again from the bell"}
+	return {"goal": "Touch every garland", "marks": [], "secs": 0.0, "what": "garland", "begin": "Start the run", "late": "Too slow. Try again from the bell",
+		"hold": 0.0, "verb": "Take it", "by": "", "blows": 1, "rival": {}, "each": [], "leaves": "", "guards_first": false}
 
 
 func build() -> void:
 	super()
 	for m in d.marks:
-		var n := _mango() if d.what == "mango" else _garland()
+		var n := _mango() if d.what == "mango" else _garland() if d.what == "garland" else _scared() if d.what == "scared" else SliceProps.make(d.what, d.by == "")
 		add_child(n)
 		n.position = _at(m) + Vector3(0, m[2] if m.size() > 2 else 0.0, 0)
 		_nodes.append(n)
@@ -74,12 +82,20 @@ func tick(dt: float) -> bool:
 		_enter()
 		_show()
 	for n in _nodes:
-		n.rotation.y += dt * 0.9
+		if d.what in ["garland", "mango"]:
+			n.rotation.y += dt * 0.9
+	if d.what == "scared":
+		_panic(dt)
 	if d.secs > 0.0:
 		return _run(dt)
 	for i in _nodes.size():
-		if not i in got and _touches(i):
+		if i in got or d.by != "" or not _touches(i, 0.9 if d.hold > 0.0 else 0.0):
+			continue
+		if d.guards_first and foes().any(func(g): return g.position.distance_to(_nodes[i].position) < 14.0):
+			lv.tip = "Drive the rakshasas off first"
+		elif d.hold <= 0.0 or _held(d.verb, _nodes[i].position, dt, d.hold):
 			_take(i)
+			break
 	if got.size() == _nodes.size():
 		_finish()
 		return false
@@ -87,10 +103,10 @@ func tick(dt: float) -> bool:
 	return near < 14.0 or d.main
 
 
-func _touches(i: int) -> bool:
+func _touches(i: int, more := 0.0) -> bool:
 	var chest := lv.hero.position + Vector3(0, 1.0, 0)
 	var at := _nodes[i].position + Vector3(0, 1.1, 0)
-	return Vector2(chest.x - at.x, chest.z - at.z).length() < REACH and absf(chest.y - at.y) < 2.2
+	return Vector2(chest.x - at.x, chest.z - at.z).length() < REACH + more and absf(chest.y - at.y) < 2.2
 
 
 func _take(i: int) -> void:
@@ -98,8 +114,39 @@ func _take(i: int) -> void:
 	SliceFx.burst(lv, _nodes[i].position + Vector3(0, 1.1, 0), "gold", Vector3.UP, 0.7)
 	lv.audio.play("bell", -9.0, 1.0 + got.size() * 0.06)
 	_show()
+	if got.size() - 1 < d.each.size():
+		var l: Array = d.each[got.size() - 1]
+		lv.hud.say(l[0], l[1], 1.8 + l[1].length() * 0.05)
 	if d.secs <= 0.0:
 		lv.progress.want()
+
+
+func struck(h: SliceHero, c: Dictionary) -> void:
+	if d.by != "blow" or not entered:
+		return
+	for i in _nodes.size():
+		if i in got:
+			continue
+		var to := (_nodes[i].position - h.position) * Vector3(1, 0, 1)
+		if to.length() > float(c.get("range", 2.0)) + 0.8 or absf(_nodes[i].position.y - h.position.y) > 2.5 or to.length() > 1.2 and rad_to_deg(h.forward().angle_to(to)) > 70.0:
+			continue
+		_hits[i] = _hits.get(i, 0) + (2 if c.dmg >= 22.0 else 1)
+		lv.spark(_nodes[i].position + Vector3(0, 0.9, 0), 1.2)
+		SliceFx.burst(lv, _nodes[i].position + Vector3(0, 0.8, 0), "dust", Vector3.UP, 0.8)
+		lv.audio.play_at("hit0", _nodes[i].position, -2.0, 0.6)
+		lv.hitstop(0.06)
+		if _hits[i] >= int(d.blows):
+			lv.ground_impact(_nodes[i].position, 0.7)
+			_take(i)
+
+
+func gifted(what: String, from: Vector3, dir: Vector3, reach: float) -> void:
+	if d.by != what or not entered:
+		return
+	for i in _nodes.size():
+		var to := (_nodes[i].position - from) * Vector3(1, 0, 1)
+		if not i in got and to.length() < reach + 1.0 and (to.length() < 2.5 or dir.length() < 0.1 or to.normalized().dot(dir) > 0.6):
+			_take(i)
 
 
 func _run(dt: float) -> bool:
@@ -115,12 +162,16 @@ func _run(dt: float) -> bool:
 		lv.hud.objective(d.goal + ("    Best %.1f s" % best if best > 0.0 else ""))
 		return true
 	left -= dt / maxf(Engine.time_scale, 0.01)
+	_race()
 	if _touches(_next()):
 		_take(_next())
 		if got.size() == _nodes.size():
 			var took: float = d.secs - left
 			best = took if best <= 0.0 else minf(best, took)
 			left = -1.0
+			if is_instance_valid(_friend):
+				_friend.play_clip("Idle", 0.3)
+				get_tree().create_timer(6.0).timeout.connect(_friend.queue_free)
 			lv.hud.toast("%.1f seconds, with %.1f to spare" % [took, d.secs - took])
 			_finish()
 			return false
@@ -132,6 +183,32 @@ func _run(dt: float) -> bool:
 	return true
 
 
+## Three who run in circles for fear, until he calls them back.
+func _scared() -> Node3D:
+	var n := Node3D.new()
+	for i in 3:
+		var v := SliceVanara.new()
+		n.add_child(v)
+		v.setup("runner", [Color("ffffff"), Color("e0c8a8"), Color("c8c0b8")][i])
+		v.position = Vector3(cos(i * 2.1), 0, sin(i * 2.1)) * 2.2
+	return n
+
+
+func _panic(_dt: float) -> void:
+	for i in _nodes.size():
+		var n := _nodes[i]
+		for j in n.get_child_count():
+			var v := n.get_child(j) as SliceVanara
+			if v == null:
+				continue
+			var a := lv.elapsed * 1.4 + j * 2.1 + i
+			var p := Vector3(cos(a), 0, sin(a * 1.3)) * 2.4
+			var g := n.position + p
+			v.position = Vector3(p.x, lv.height_at(g.x, g.z) - n.position.y, p.z)
+			v.rotation.y = atan2(-sin(a), cos(a * 1.3))
+			v.play_clip("Jog_Fwd", 0.2, 1.5)
+
+
 func begin_run() -> void:
 	left = d.secs
 	got.clear()
@@ -139,7 +216,37 @@ func begin_run() -> void:
 	_show()
 
 
+## The friend he races is exactly as fast as the clock.
+func _race() -> void:
+	if d.rival.is_empty():
+		return
+	if not is_instance_valid(_friend):
+		_friend = SliceVanara.new()
+		add_child(_friend)
+		_friend.setup(d.rival.get("look", "runner"), Color(d.rival.get("tint", "ffffff")))
+	var pts: Array = [_at(d.entry)] + _nodes.map(func(n): return n.position)
+	var all := 0.0
+	for i in pts.size() - 1:
+		all += pts[i].distance_to(pts[i + 1])
+	var gone := all * clampf(1.0 - left / float(d.secs), 0.0, 1.0)
+	for i in pts.size() - 1:
+		var leg: float = pts[i].distance_to(pts[i + 1])
+		if gone <= leg or i == pts.size() - 2:
+			var p: Vector3 = pts[i].lerp(pts[i + 1], clampf(gone / maxf(leg, 0.01), 0, 1))
+			var low := lv.height_at(p.x, p.z)
+			var v: Vector3 = p - _friend.position
+			var up := p.y - low > 0.6 or low < SliceCountry.WATER
+			_friend.position = Vector3(p.x, maxf(low, p.y), p.z)
+			if Vector2(v.x, v.z).length() > 0.01:
+				_friend.rotation.y = lerp_angle(_friend.rotation.y, atan2(v.x, v.z), 0.2)
+			_friend.play_clip("NinjaJump_Idle" if up else "Jog_Fwd", 0.15, 1.6)
+			return
+		gone -= leg
+
+
 func stop_run() -> void:
+	if is_instance_valid(_friend):
+		_friend.queue_free()
 	left = -1.0
 	got.clear()
 	_show()

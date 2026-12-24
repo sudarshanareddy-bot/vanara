@@ -123,6 +123,7 @@ func _step(h: float, want: Vector3, stick: Vector3, screen: Vector2, busy: bool)
 		"hoist": _on_hoist(h)
 		"swim": _swim(h, stick)
 		"hang": _hang(h, stick)
+		"fly": _fly(h, stick)
 	pos = world.in_ring(world.country.held(from, pos), 0.5)
 	if state == "limb": # a bough that dips to a ledge must not take his feet into it
 		pos.y = maxf(pos.y, world.height(pos.x, pos.z) - 0.1)
@@ -285,6 +286,8 @@ func _leave(flat: Vector3, vy: float, what: String) -> void:
 
 ## Lets go of a climb, or starts a strike from it.
 func let_go(push := 2.0, vy := 0.0) -> void:
+	if state == "fly":
+		return _go("air")
 	if state == "hang":
 		_drop_from_bough()
 		_go("air")
@@ -646,6 +649,17 @@ func _on_hoist(h: float) -> void:
 
 
 # ------------------------------------------------------------------ the river
+## Wings: he goes where the stick points; jump climbs, crouch sinks.
+func _fly(h: float, stick: Vector3) -> void:
+	up = Vector3.UP
+	var low := maxf(world.height(pos.x, pos.z), SliceWorld.WATER) + 1.2
+	var rise := 7.5 if Input.is_action_pressed("s_jump") else -7.5 if Input.is_action_pressed("s_crouch") else 0.0
+	vel = vel.lerp(stick * 12.0 + Vector3(0, rise, 0), clampf(h * 3.0, 0, 1))
+	var to := pos + vel * h
+	var hit := world.collide(to, GIRTH)
+	pos = Vector3(hit.p.x, clampf(to.y, low, low + 26.0) if to.y >= low else lerpf(to.y, low, clampf(h * 8.0, 0, 1)), hit.p.z)
+
+
 func _swim(h: float, stick: Vector3) -> void:
 	up = Vector3.UP
 	if _buffer > 0.0 and jump(stick):

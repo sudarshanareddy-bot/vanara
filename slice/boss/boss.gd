@@ -52,6 +52,11 @@ static func read(id: String) -> Dictionary:
 	return (load("res://slice/boss/%s.json" % id) as JSON).data
 
 
+## Before his body is made: what he looks like (lord.gd).
+func dress_as(p: Dictionary) -> void:
+	plan = p
+
+
 func prepare(p: Dictionary, a: SliceArena, from_stage := 0) -> void:
 	plan = p
 	arena = a

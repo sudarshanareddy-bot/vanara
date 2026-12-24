@@ -17,6 +17,8 @@ static func kinds() -> Dictionary:
 	return {
 		"sneak": SliceMission, "reach": SliceReach, "marks": SliceMarks, "chase": SliceChase,
 		"escort": SliceEscort, "defend": SliceDefend, "fight": SliceFight,
+		"gift": SliceGiftStep, "carry": SliceCarry, "talk": SliceTalkStep, "alike": SliceAlike,
+		"line": SliceBattleLine, "stand": SliceStand, "flight": SliceFlight,
 	}
 
 var d := {}
@@ -207,6 +209,16 @@ func _let_go() -> void:
 ## Rakshasas of this task that still stand.
 func foes() -> Array:
 	return lv.demons.filter(func(g): return is_instance_valid(g) and not g.dead and g.group == id)
+
+
+## He struck a blow (c: a line of SliceMoves.M), whether it hit anybody or not.
+func struck(_h: SliceHero, _c: Dictionary) -> void:
+	pass
+
+
+## He used the gift of a god.
+func gifted(_what: String, _from: Vector3, _dir: Vector3, _reach: float) -> void:
+	pass
 
 
 func _send_away(some: Array) -> void:

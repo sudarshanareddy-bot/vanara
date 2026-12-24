@@ -55,6 +55,7 @@ var lookouts: SliceLookouts ## high places, and the wide view from them
 var ground_mask: Texture2D ## the soft noise that ground and grass share
 var allies: SliceAllies ## companions who follow and fight (allies/)
 var gifts: SliceGifts ## what a god has lent him (gifts/)
+var events: SliceEvents ## tides, falling rocks, the people of the place
 var story: SliceStory ## who talks, what is told (slice/stories/prologue.json)
 var weather: SliceWeather ## the hour and the weather (weather/)
 var arena: SliceArena ## Vikata's ground: the wall of smoke, pillars, the flood
@@ -193,6 +194,13 @@ func _ready() -> void:
 	lookouts = SliceLookouts.new()
 	add_child(lookouts)
 	lookouts.setup(self)
+	events = SliceEvents.new()
+	add_child(events)
+	events.setup(self)
+	gifts.used.connect(func(what, from, dir, reach):
+		for m in missions:
+			if not m.done and not m.waits():
+				m.gifted(what, from, dir, reach))
 	objectives.setup(self)
 
 
@@ -1572,6 +1580,7 @@ func _process(dt: float) -> void:
 			d.tick(dt)
 	allies.tick(dt)
 	gifts.tick(dt)
+	events.tick(dt)
 	_separate()
 	_tick_bolts(dt)
 	_tick_shots(dt)
@@ -1873,7 +1882,9 @@ func _start_boss() -> void:
 	boss_started = true
 	if plan.boss.lamp != "":
 		checkpoint = progress.lamp(plan.boss.lamp).at
-	var v: SliceBoss = load("res://slice/boss/%s.gd" % plan.boss.file).new()
+	var book := SliceBoss.read(plan.boss.file)
+	var v: SliceBoss = load("res://slice/boss/%s.gd" % book.get("script", "lord")).new()
+	v.dress_as(book)
 	boss = _spawn("brute", plan.boss_at + Vector3(0, 0, 4), "boss", false, v)
 	v.prepare(SliceBoss.read(plan.boss.file), arena, arena.reached)
 	boss.died.connect(func(_b): _on_boss_dead())
@@ -1965,6 +1976,7 @@ func _respawn() -> void:
 	traps.clear()
 	devotion.clear()
 	gifts.clear()
+	events.clear()
 	trail.clear()
 	for d in demons:
 		if is_instance_valid(d) and not d.dead and d.group != "boss":
@@ -2031,6 +2043,9 @@ func hero_strike(h: SliceHero, c: Dictionary) -> void:
 	gifts.struck(h, c)
 	traps.struck(h, c)
 	devotion.struck(h, c)
+	for m in missions:
+		if not m.done and not m.waits():
+			m.struck(h, c)
 	if any:
 		noise(h.global_position, SliceSenses.FIGHT)
 		hitstop(0.13 if killed or hard else 0.07)
