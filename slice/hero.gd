@@ -1009,7 +1009,23 @@ func _shoot(c: Dictionary) -> void:
 
 
 # ------------------------------------------------------------------ weapons
+## He lays every weapon down, or takes the gada up again.
+func bare_hands(yes: bool) -> void:
+	if yes == (weapon == "fists") or arsenal == null:
+		return
+	_end_attack()
+	stop_action()
+	if weapon == "tree":
+		drop_palm("fists")
+	else:
+		weapon = "fists" if yes else "gada"
+		arsenal.draw(weapon)
+
+
 func equip(what: String) -> void:
+	if weapon == "fists" and what != "fists" and not dead:
+		level.hud.toast("Not with a weapon. Not this one")
+		return
 	if what == weapon or dead or arsenal == null or not finishing.is_empty() or not takedown.is_empty():
 		return
 	if attacking():

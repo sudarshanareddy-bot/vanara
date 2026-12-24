@@ -51,6 +51,13 @@ const M := {
 	"t1": {"clip": "Two_Hand_Swing", "from": 0.2, "hit": 0.52, "out": 0.86, "to": 1.3, "wind": 0.85, "snap": 0.9, "rest": 1.1, "shape": "arc", "range": 4.4, "arc": 200.0, "dmg": 34.0, "power": 4.0, "poise": 26.0, "lunge": 1.2, "effect": "down", "sound": "swing2", "wear": 1},
 	"t2": {"clip": "Two_Hand_Swing", "from": 0.26, "hit": 0.5, "out": 0.86, "to": 1.3, "wind": 0.8, "snap": 0.6, "rest": 1.1, "shape": "ring", "range": 4.4, "dmg": 38.0, "power": 4.5, "poise": 26.0, "lunge": 1.0, "effect": "down", "sound": "swing2", "spin": [0.36, 0.84, 1.0], "wear": 1},
 	"t_over": {"clip": "Overhead_Slam", "from": 0.1, "hold": 0.5, "hit": 0.77, "out": 1.1, "to": 1.6, "wind": 0.85, "snap": 1.5, "rest": 1.1, "shape": "line", "range": 5.4, "width": 1.6, "dmg": 60.0, "power": 2.5, "poise": 40.0, "lunge": 1.0, "effect": "down", "sound": "swing2", "wear": 2, "charge": 0.8, "crash": 3.0},
+	# bare hands and feet: only when he lays his weapons down (hero.bare_hands)
+	"p1": {"clip": "Punch_Jab", "from": 0.06, "hit": 0.24, "out": 0.32, "to": 0.6, "wind": 1.2, "snap": 1.4, "rest": 1.0, "shape": "arc", "range": 2.2, "arc": 120.0, "dmg": 13.0, "power": 0.6, "poise": 5.0, "lunge": 2.2, "sound": "swing0"},
+	"p2": {"clip": "Punch_Cross", "from": 0.08, "hit": 0.3, "out": 0.4, "to": 0.72, "wind": 1.2, "snap": 1.5, "rest": 1.0, "shape": "arc", "range": 2.2, "arc": 120.0, "dmg": 16.0, "power": 0.9, "poise": 7.0, "lunge": 1.8, "sound": "swing1"},
+	"p3": {"clip": "Kick_Front", "from": 0.14, "hit": 0.38, "out": 0.48, "to": 0.75, "wind": 1.5, "snap": 1.5, "rest": 1.2, "shape": "arc", "range": 2.4, "arc": 110.0, "dmg": 18.0, "power": 1.4, "poise": 9.0, "lunge": 1.8, "sound": "swing1", "limb": true},
+	"p4": {"clip": "Kick_Spin", "from": 0.12, "hit": 0.47, "out": 0.62, "to": 1.0, "wind": 1.5, "snap": 1.5, "rest": 1.4, "shape": "arc", "range": 2.6, "arc": 170.0, "dmg": 30.0, "power": 2.2, "poise": 16.0, "lunge": 2.0, "effect": "down", "sound": "swing2", "limb": true},
+	"p_over": {"clip": "Overhead_Slam", "from": 0.1, "hold": 0.5, "hit": 0.76, "out": 0.95, "to": 1.4, "wind": 1.15, "snap": 1.9, "rest": 1.2, "shape": "slam", "range": 2.8, "dmg": 36.0, "power": 1.8, "poise": 24.0, "lunge": 2.4, "effect": "down", "sound": "swing2"},
+	"p_round": {"clip": "Kick_Roundhouse", "from": 0.14, "hit": 0.44, "out": 0.56, "to": 0.95, "wind": 1.4, "snap": 1.4, "rest": 1.2, "shape": "arc", "range": 2.6, "arc": 170.0, "dmg": 26.0, "power": 2.4, "poise": 16.0, "lunge": 2.0, "effect": "down", "sound": "swing2", "limb": true},
 	# to finish a stunned enemy: two moves run on, the last one kills
 	"f_kick": {"clip": "Kick_Front", "from": 0.16, "hit": 0.38, "out": 0.5, "to": 0.62, "wind": 1.5, "snap": 1.4, "rest": 1.0, "sound": "swing0", "limb": true},
 	"f_round": {"clip": "Kick_Roundhouse", "from": 0.14, "hit": 0.44, "out": 0.56, "to": 0.7, "wind": 1.5, "snap": 1.4, "rest": 1.0, "sound": "swing1", "limb": true},
@@ -74,6 +81,8 @@ const KIT := {
 		"finish": [["f_kick", "f_over"], ["f_golf"]], "speed": 0.9},
 	"bow": {"name": "Bamboo bow", "light": ["b1"], "heavy": "b2", "after": ["b2"], "dash": "b1",
 		"finish": [["f_round", "f_spin"]], "speed": 1.0},
+	"fists": {"name": "Bare hands", "light": ["p1", "p2", "p3", "p4"], "heavy": "p_over", "after": ["p_round", "p_round", "p_over"], "dash": "p3",
+		"finish": [["f_kick", "f_round"]], "speed": 1.05},
 	"tree": {"name": "Uprooted palm", "light": ["t1", "t2"], "heavy": "t_over", "after": ["t_over", "t_over"], "dash": "t1",
 		"finish": [["f_over"]], "speed": 0.8},
 }

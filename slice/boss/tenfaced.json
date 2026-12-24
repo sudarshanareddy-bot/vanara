@@ -3,7 +3,7 @@
  "script": "lord",
  "name": "The Ten-Faced Guard",
  "intro": "Ravana's last guard: one body, ten masks, ten tricks. Above you, the gods have come to watch.",
- "hp": 6400,
+ "hp": 5200,
  "speed": 3.6,
  "smoke_share": 0.35,
  "open_bonus": 1.35,
@@ -34,6 +34,7 @@
     "slam": 2
    },
    "says": "",
+   "lends": "vayu",
    "guard": {
     "share": 0.12,
     "by": [
@@ -58,6 +59,7 @@
     "slam": 2
    },
    "says": "The second mask: many",
+   "lends": "surya",
    "guard": {
     "share": 0.12,
     "by": [
@@ -82,6 +84,7 @@
     "slam": 2
    },
    "says": "The third mask: thorns",
+   "lends": "agni",
    "guard": {
     "share": 0.12,
     "by": [
@@ -107,6 +110,7 @@
     "slam": 2
    },
    "says": "The fourth mask: the bull",
+   "lends": "ashvins",
    "guard": {
     "share": 0.12,
     "by": [
@@ -131,6 +135,7 @@
     "slam": 2
    },
    "says": "The fifth mask: fire",
+   "lends": "varuna",
    "guard": {
     "share": 0.12,
     "by": [
@@ -156,6 +161,7 @@
     "slam": 2
    },
    "says": "The sixth mask: the earthquake",
+   "lends": "vishvakarma",
    "guard": {
     "share": 0.12,
     "by": [
@@ -180,6 +186,7 @@
     "slam": 2
    },
    "says": "The seventh mask: the mountain",
+   "lends": "ocean",
    "guard": {
     "share": 0.12,
     "by": [
@@ -204,6 +211,7 @@
     "slam": 2
    },
    "says": "The eighth mask: serpents",
+   "lends": "garuda",
    "guard": {
     "share": 0.12,
     "by": [
@@ -229,6 +237,7 @@
     "slam": 2
    },
    "says": "The ninth mask: armour of black iron",
+   "lends": "indra",
    "guard": {
     "share": 0.12,
     "by": [
@@ -251,14 +260,16 @@
     "slam": 3
    },
    "says": "The tenth mask comes off. It is your father's face",
+   "bare": true,
+   "silent": true,
    "guard": {
     "share": 0.02,
     "by": [
      "fist"
     ],
-    "secs": 9,
+    "secs": 999,
     "says": "Goodbye, Father.",
-    "hint": "The gods are silent. No weapon will do. Use your bare hands"
+    "hint": "No weapon will do. Use your bare hands"
    }
   }
  ],

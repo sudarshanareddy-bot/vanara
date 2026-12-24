@@ -31,6 +31,7 @@ var _held: Array = [] ## {who, t, y, fx}: hanging in the sea
 var _wing_fx: Node3D
 var _fire_fx: Node3D
 var _hold_t := -1.0
+var silent := false ## the gods do not answer
 
 
 static func book() -> Dictionary:
@@ -70,6 +71,16 @@ func grant(id: String, tell := true) -> void:
 		lv.hud.toast("[s_gift]  " + book()[id].does)
 
 
+## This gift and no other: when the gods stand by and hand him one after another.
+func lend(id: String) -> void:
+	clear()
+	have = [id]
+	at = 0
+	wait[id] = 0.0
+	lv.audio.play("bell", -6.0)
+	lv.hud.toast("%s lends you a hand.   [s_gift]  %s" % [book()[id].god, book()[id].does])
+
+
 func now() -> String:
 	return have[at] if at < have.size() else ""
 
@@ -85,6 +96,7 @@ func ready_share() -> float:
 
 
 func clear() -> void:
+	silent = false
 	burns = 0.0
 	wings = 0.0
 	_drop_twin()
@@ -128,6 +140,9 @@ func buttons(h: SliceHero, dt: float) -> void:
 func use(h: SliceHero) -> bool:
 	var id := now()
 	if id == "" or h.dead:
+		return false
+	if silent:
+		lv.hud.toast("The gods are silent")
 		return false
 	if wait.get(id, 0.0) > 0.0 and not (id == "ashvins" and twin):
 		lv.audio.play("click", -16.0)

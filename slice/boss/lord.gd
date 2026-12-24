@@ -14,6 +14,8 @@ extends SliceVikata
 ##           says: once it breaks. hint: after a few blows in vain
 ##   end     "" he falls; "smoke" he laughs and is gone; "mercy" he gives himself up
 ##   last    his last words
+## A stage with "bare": true: Angada fights with his hands. "silent": no gift answers.
+## "lends": the one gift he holds during it.
 ## A stage may bring its own guard, tint and says.
 ## Kinds of move besides those of boss.gd and Vikata (step, flood):
 ##   volley  arrows or stones out of the sky: shots, radius, dmg, what
@@ -73,6 +75,11 @@ func _stage_guard() -> void:
 	guard = plan.stages[stage].get("guard", plan.get("guard", {}))
 	broken = 0.0
 	_vain = 0
+	var bare: bool = plan.stages[stage].get("bare", false)
+	level.gifts.silent = plan.stages[stage].get("silent", false)
+	level.hero.bare_hands(bare)
+	if plan.stages[stage].has("lends"): # the god who can help steps forward
+		level.gifts.lend(plan.stages[stage].lends)
 	var t: String = plan.stages[stage].get("tint", "")
 	if t != "":
 		for m in meshes:
@@ -275,7 +282,7 @@ func _share(from: Vector3, power: float, effect: String, wear: float) -> float:
 		return much
 	var h: SliceHero = level.hero
 	var how := ""
-	if h.mv.get("limb", false):
+	if h.mv.get("limb", false) or h.weapon == "fists":
 		how = "fist"
 	elif h.land_lock > 0.0 or h.mv.has("dive"):
 		how = "dive"
@@ -314,6 +321,7 @@ func _to_his_knees() -> void:
 	_clear_rings()
 	guard = {}
 	_show_shell(false)
+	level.gifts.silent = false
 	match plan.get("end", ""):
 		"smoke":
 			hp = 1.0
@@ -355,6 +363,7 @@ func _vanish_for_good(wait := 0.0) -> void:
 
 
 func die(push: Vector3, how := "") -> void:
+	level.hero.bare_hands(false)
 	_end_copies()
 	_clear_rings()
 	super(push, how)

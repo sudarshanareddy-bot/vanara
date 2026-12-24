@@ -22,8 +22,8 @@
 		"dusk": {
 			"name": "Dusk", "dome": 1.0, "top": [0.24, 0.25, 0.5], "sun": [1.0, 0.77, 0.64], "power": 1.5, "high": 26, "from": 118,
 			"sky": 1.35, "own": 0.75, "shade": [0.68, 0.72, 0.90], "back": 0.55,
-			"fog": [0.62, 0.58, 0.72], "fog_thick": 0.0045, "mist": 0.008, "mist_col": [0.84, 0.76, 0.92],
-			"colour": 1.08, "contrast": 1.06, "sight": 0.85, "night": 0.45, "petals": 0.5, "pollen": 0.0, "fireflies": 0.55, "halo": 1.5
+			"fog": [0.62, 0.58, 0.72], "fog_thick": 0.003, "mist": 0.005, "mist_col": [0.84, 0.76, 0.92],
+			"colour": 1.14, "contrast": 1.1, "sight": 0.85, "night": 0.45, "petals": 0.5, "pollen": 0.0, "fireflies": 0.55, "halo": 1.5
 		},
 		"cave": {
 			"name": "Under the earth", "dome": 1.0, "top": [0.01, 0.012, 0.02], "sun": [0.62, 0.74, 1.0], "power": 0.42, "high": 74, "from": 200,
@@ -56,7 +56,7 @@
 			"rain": 0.0, "wet": 0.0, "wind": 1.5, "low_mist": 0.0, "storm": 0.0, "sight": 1.0, "hear": 1.0, "petals": 1.0, "fireflies": 1.0
 		},
 		"mist": {
-			"name": "Mist", "sun": 0.75, "soft": 0.4, "sky": 1.05, "haze": 0.010, "mist": 0.009, "colour": 0.04,
+			"name": "Mist", "sun": 0.75, "soft": 0.4, "sky": 1.05, "haze": 0.006, "mist": 0.006, "colour": 0.06,
 			"rain": 0.0, "wet": 0.35, "wind": 0.5, "low_mist": 1.0, "storm": 0.0, "sight": 0.62, "hear": 1.0, "petals": 0.3, "fireflies": 0.6,
 			"says": "Mist. Nobody sees far in it"
 		},

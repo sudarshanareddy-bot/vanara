@@ -5,7 +5,7 @@ extends Node3D
 
 const IN_FIST := {"spear": Vector3(0, 0, 0), "sling": Vector3.ZERO, "tree": Vector3.ZERO}
 ## where the streak starts and ends along each weapon, in metres from his fist
-const EDGE := {"gada": [0.3, 0.82], "spear": [0.55, 1.35], "sling": [0.2, 0.7], "tree": [1.2, 3.0], "club": [0.25, 0.85], "hammer": [0.6, 1.1], "bow": [0.0, 0.1], "limb": [0.0, 0.18]}
+const EDGE := {"gada": [0.3, 0.82], "spear": [0.55, 1.35], "sling": [0.2, 0.7], "tree": [1.2, 3.0], "club": [0.25, 0.85], "hammer": [0.6, 1.1], "bow": [0.0, 0.1], "limb": [0.0, 0.18], "fists": [0.0, 0.2]}
 
 var sk: Skeleton3D
 var hand: Node3D ## the bone his right fist follows
@@ -215,6 +215,9 @@ func _sample() -> void:
 		var e: Array = EDGE[held]
 		a = x * Vector3(0, e[0], 0)
 		b = x * Vector3(0, e[1], 0)
+	elif held == "fists":
+		a = hand.global_position
+		b = hand.global_transform.orthonormalized() * Vector3(0, 0.22, 0)
 	else:
 		return
 	if not _points.is_empty() and (_points[-1][1] as Vector3).distance_to(b) < 0.02:

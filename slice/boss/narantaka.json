@@ -79,16 +79,7 @@
     "quake": 4
    },
    "says": "His lance breaks on your chest. Now it is fists",
-   "guard": {
-    "share": 0.4,
-    "by": [
-     "fist",
-     "heavy"
-    ],
-    "secs": 8,
-    "says": "He feels that one!",
-    "hint": "Use your fists and feet"
-   }
+   "bare": true
   }
  ],
  "moves": {

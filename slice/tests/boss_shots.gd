@@ -148,8 +148,41 @@ func _play() -> void:
 	await _wait(1.6)
 
 
+## A robot player against the boss of any level: level=c2_20_asura scene=fair.
+func _fair() -> void:
+	var seeds := [1, 1]
+	var from_stage := 0
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("seeds="):
+			seeds = Array(a.substr(6).split("-")).map(func(q): return int(q))
+		if a.begins_with("stage="):
+			from_stage = int(a.substr(6))
+	var gate: Vector3 = lv.plan.boss_at + Vector3(0, 0, -7)
+	_clear()
+	for m in lv.missions: # what the level has given him by now
+		if m.d.type == "gift":
+			lv.gifts.grant(m.d.gives, false)
+	for i in range(seeds[0], seeds[-1] + 1):
+		if i > seeds[0]:
+			await _wait(5.0)
+			_again(gate)
+		lv.stage = "roam"
+		lv.arena.reached = from_stage
+		lv.arena.told["intro"] = true
+		h.bhakti = h.max_bhakti
+		h.salves = h.max_salves
+		h.mover.pos = gate
+		h.mover._go("ground")
+		await _at(gate)
+		lv._start_boss()
+		h.input_enabled = true
+		var p = load("res://slice/tests/boss_player.gd").new()
+		p.number = i
+		await p.run(self)
+
+
 ## The level as it was before the fight.
-func _again() -> void:
+func _again(at := Vector3(-2, 0, 106)) -> void:
 	lv.arena.drop()
 	for d in lv.demons.duplicate():
 		if is_instance_valid(d) and d.group == "boss":
@@ -167,7 +200,8 @@ func _again() -> void:
 	get_parent().menu.hide()
 	Engine.time_scale = 1.0
 	h.dead = false
-	h.revive(Vector3(-2, 0, 106))
+	h.revive(at)
+	h.bare_hands(false)
 	n = 0
 
 

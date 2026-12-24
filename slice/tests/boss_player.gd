@@ -2,16 +2,18 @@ extends RefCounted
 ## Robot players who fight Vikata with the real buttons only, to see whether he
 ## is fair. They see what a player sees: the marks on the ground, the smoke,
 ## his colour. They differ in how quickly they see it and how greedy they are.
+## With scene=fair and level=<id> they fight the boss of any other level too.
 ##   godot --headless --fixed-fps 24 -- --slice-boss scene=play skill=novice|usual|sharp seeds=1-6 every=9999 quick [bhakti=50] [secs=600] [camps] [log]
 ## The last line, PLAY, says how it went.
 
 ## late: seconds before he reacts to a mark; slips: how often he misreads one;
 ## climbs: how often he thinks of climbing out of the smoke; waits: how often he
-## stays out of reach until there is an opening; sees: how often he notices one.
+## stays out of reach until there is an opening; sees: how often he notices one;
+## thinks: seconds until he uses what breaks a guard, or finds the real one.
 const SKILLS := {
-	"novice": {"late": 0.55, "slips": 0.42, "climbs": 0.45, "waits": 0.15, "sees": 0.6, "slow": 0.30, "dives": 0.2, "heals": 25.0},
-	"usual": {"late": 0.38, "slips": 0.2, "climbs": 0.8, "waits": 0.45, "sees": 0.85, "slow": 0.14, "dives": 0.55, "heals": 45.0},
-	"sharp": {"late": 0.26, "slips": 0.06, "climbs": 0.97, "waits": 0.7, "sees": 1.0, "slow": 0.04, "dives": 0.95, "heals": 50.0},
+	"novice": {"late": 0.55, "slips": 0.42, "climbs": 0.45, "waits": 0.15, "sees": 0.6, "slow": 0.30, "dives": 0.2, "heals": 25.0, "thinks": 3.5},
+	"usual": {"late": 0.38, "slips": 0.2, "climbs": 0.8, "waits": 0.45, "sees": 0.85, "slow": 0.14, "dives": 0.55, "heals": 45.0, "thinks": 1.6},
+	"sharp": {"late": 0.26, "slips": 0.06, "climbs": 0.97, "waits": 0.7, "sees": 1.0, "slow": 0.04, "dives": 0.95, "heals": 50.0, "thinks": 0.6},
 }
 
 var s
@@ -31,6 +33,8 @@ var _pillar := {}
 var _last_beat := 0.0
 var _low := 100.0
 var _was := 100.0
+var _ring_seen := {} ## a ring along the ground -> does he jump it?
+var _guard_t := 0.0
 
 
 func _arg(name: String, or_else: String) -> String:
@@ -107,7 +111,12 @@ func _flat(v: Vector3) -> Vector3:
 
 ## Inside a mark that lies on the ground now?
 func _in_mark(b: SliceBoss, p: Vector3) -> bool:
-	for m in b.marks:
+	var all: Array = b.marks.duplicate()
+	if b is SliceLord:
+		for q in b._things:
+			if q.secs - q.t < 0.95 - k.late:
+				all.append(q.mark)
+	for m in all:
 		if not is_instance_valid(m):
 			continue
 		var mat: ShaderMaterial = m.mat
@@ -127,6 +136,104 @@ func _in_mark(b: SliceBoss, p: Vector3) -> bool:
 	return false
 
 
+## What the other lords do, and Vikata does not. True: this turn is spent.
+func _lord(b: SliceLord, to: Vector3) -> bool:
+	if b is SliceGiant and await _giant(b as SliceGiant, to):
+		return true
+	# stones and arrows on their way down: out from under them
+	if not b._things.is_empty() and randf() > k.slips * 0.5 and _in_mark(b, h.position) and not h.mover.on_climb():
+		var push := Vector3.ZERO
+		for q in b._things:
+			var d: Vector3 = (h.position - q.to) * Vector3(1, 0, 1)
+			if d.length() < q.r + 1.5:
+				push += (d.normalized() if d.length() > 0.05 else Vector3.RIGHT) / maxf(d.length(), 0.3)
+		await s._frame(_flat(push))
+		return true
+	# rings that run along the ground: jump
+	for q in b._rings:
+		var far: float = Vector2(h.position.x - q.node.position.x, h.position.z - q.node.position.z).length()
+		if q.hit or far < q.r or far - q.r > 3.4 or not h.mover.grounded():
+			continue
+		if not _ring_seen.has(q.node):
+			_ring_seen[q.node] = randf() > k.slips
+		if _ring_seen[q.node]:
+			await s._press("s_jump", 3, Vector3.ZERO)
+			return true
+	# he is pulled in: run
+	if b.state == "pull" and b.st_t > k.late + 0.3 and not b.move.get("away", false):
+		await s._frame(_flat(-to))
+		return true
+	# many of him: after a while he sees who throws a shadow
+	if b.state == "among":
+		var it: Vector3 = to
+		var who: SliceDemon = b
+		if b.st_t < k.thinks + 0.8:
+			for c in b._copies:
+				if is_instance_valid(c) and not c.dead and c.position.distance_to(h.position) < it.length():
+					who = c
+					it = (c.position - h.position) * Vector3(1, 0, 1)
+		await _strike(who, it)
+		return true
+	# a guard that has to be broken
+	if not b.guard.is_empty() and b.broken <= 0.0 and b.state in ["chase", "recover", "exposed", "stunned"]:
+		_guard_t += 1.0 / 24.0
+		if _guard_t < k.thinks:
+			return false
+		var by: Array = b.guard.by
+		for g in lv.gifts.have:
+			if g in by and lv.gifts.wait.get(g, 0.0) <= 0.0:
+				var reach := 3.2 if g in ["ashvins", "agni", "garuda", "vishvakarma"] else 7.0
+				if to.length() > reach:
+					await s._frame(_flat(to))
+				else:
+					var turns := posmod(lv.gifts.have.find(g) - lv.gifts.at, lv.gifts.have.size())
+					for i in turns: # the button held, once for each gift he passes over
+						lv.gifts.at = (lv.gifts.at + 1) % lv.gifts.have.size()
+						await s._wait(0.4)
+					await s._press("s_gift", 3, _flat(to))
+				return true
+		if "heavy" in by and b.state != "stunned":
+			if to.length() > 3.2:
+				await s._frame(_flat(to))
+			else:
+				await s._press("s_heavy", 8, _flat(to))
+				await s._wait(0.3)
+			return true
+	elif b.broken > 0.0:
+		_guard_t = 0.0
+	return false
+
+
+func _giant(b: SliceGiant, to: Vector3) -> bool:
+	if b.rider:
+		var hold: bool = b._shake < 0.55 and b._shake < 0.55 - k.late * 0.5 and randf() > k.slips * 0.04
+		var top: bool = b._k >= b.climb_way().size() - 1.01
+		if hold:
+			Input.action_press("s_interact")
+			await s._frame(Vector3.ZERO)
+		else:
+			Input.action_release("s_interact")
+			if top and b._swing <= 0.0:
+				await s._press("s_attack", 2)
+				await s._wait(k.slow)
+			else:
+				await s._frame(Vector3(1, 0, 1).normalized())
+		return true
+	Input.action_release("s_interact")
+	if b.state == "rest" and b.st_t > k.late:
+		var hand := (b._hand() - h.position) * Vector3(1, 0, 1)
+		if b._near_hand(h):
+			await s._press("s_interact", 2)
+		else:
+			await s._frame(_flat(hand))
+		return true
+	if b.state in ["chase", "recover", "idle"]: # nothing to be won from below: keep a little away
+		var want: float = b.plan.get("near", 6.0) + 2.5
+		await s._frame((_flat(to).cross(Vector3.UP) * 0.6 + _flat(to) * clampf((to.length() - want) * 0.5, -1, 1)).normalized())
+		return true
+	return false
+
+
 func _turn(b: SliceBoss) -> void:
 	if not h.input_enabled:
 		await s._frame(Vector3.ZERO)
@@ -138,8 +245,10 @@ func _turn(b: SliceBoss) -> void:
 		await s._press("s_shield", 2)
 		return
 	var to := (b.position - h.position) * Vector3(1, 0, 1)
+	if b is SliceLord and await _lord(b as SliceLord, to):
+		return
 	# ---- a blow is announced
-	if b.state in ["windup", "raise", "paw", "blink"] and not b.marks.is_empty():
+	if (b.state in ["windup", "raise", "paw", "blink", "lanes", "quake", "palm", "stomp"]) and not b.marks.is_empty():
 		var id := "%s%d%d" % [b.move_id, b.tally[b.move_id][0], b.blow_i * 10 + (b.get("steps") if b.move.kind == "step" else 0)]
 		if _seen != id:
 			_seen = id
