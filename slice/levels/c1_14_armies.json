@@ -1,0 +1,261 @@
+{
+	"about": "Written by tools/levels (ch1.py). See tools/levels/kit.py before changing it by hand.",
+	"format": 1,
+	"id": "c1_14_armies",
+	"name": "Calling the Armies",
+	"kicker": "CHAPTER ONE",
+	"intro": "The call went out ten days ago. The far tribes have not answered. No bird has come back, either.",
+	"number": 14,
+	"chapter": 1,
+	"source": "Valmiki, Kishkindha Kanda 37 and 39, and a side story",
+	"goal": "Bring the last bands in",
+	"seed": 114,
+	"realm": "hills",
+	"start": [0, 0],
+	"trail": [
+		[0, 0, 0, 0, 5.0],
+		[0, 0, 12, 16, 3.2],
+		[12, 16, 6, 34, 3.2],
+		[6, 34, 6, 34, 6.5],
+		[6, 34, -14, 46, 3.2],
+		[-14, 46, -14, 46, 5.8],
+		[-14, 46, -8, 66, 3.2],
+		[-8, 66, -8, 66, 5.0],
+		[-8, 66, 12, 78, 3.2],
+		[12, 78, 12, 78, 6.5],
+		[12, 78, 4, 100, 3.2],
+		[4, 100, 4, 100, 7.2]
+	],
+	"sky": {"time": "morning", "weather": "clear", "changes": [{"after": "beacon_fire", "time": "dusk", "weather": "clear"}]},
+	"tasks": [
+		{
+			"type": "talk",
+			"id": "t_count",
+			"title": "Chapala",
+			"kicker": "CHAPTER ONE",
+			"goal": "Speak with Chapala",
+			"area": [0, 0, 7],
+			"entry": [0, 0],
+			"main": true,
+			"say": "count",
+			"clear": [[0, 0, 7]]
+		},
+		{
+			"type": "fight",
+			"id": "snarers",
+			"title": "The Snare Wood",
+			"kicker": "CHAPTER ONE",
+			"goal": "Drive off the bird-catcher's hunters",
+			"area": [6, 34, 9],
+			"entry": [6, 34],
+			"after": "t_count",
+			"main": true,
+			"done": {"title": "Lime on the branches, nets between the trees", "lore": "They were not hunting to eat."},
+			"guards": [
+				{"kind": "scout", "at": [8.7, 38.7]},
+				{"kind": "scout", "at": [10.7, 31.3]},
+				{"kind": "archer", "at": [3.3, 29.3]},
+				{"kind": "warrior", "at": [1.3, 36.7]}
+			],
+			"clear": [[6, 34, 10]]
+		},
+		{
+			"type": "marks",
+			"id": "cages",
+			"title": "The Cages",
+			"kicker": "CHAPTER ONE",
+			"goal": "Break the cages open",
+			"area": [-14, 46, 8],
+			"entry": [-14, 46],
+			"after": "snarers",
+			"main": true,
+			"done": {"title": "They rise", "lore": "A thousand wings at once. The leaves lie flat, and the wind goes round you like a cat."},
+			"what": "cage",
+			"by": "blow",
+			"blows": 2,
+			"marks": [[-18, 48], [-11, 51], [-9, 44], [-16, 41]],
+			"guards": [
+				{"kind": "warrior", "at": [-11.0, 51.2]},
+				{"kind": "brute", "at": [-8.8, 43.0]},
+				{"kind": "scout", "at": [-17.0, 40.8]},
+				{"kind": "archer", "at": [-19.2, 49.0]}
+			],
+			"clear": [[-14.0, 46.0, 9.5]],
+			"intro": "Forty cages, and in every cage a letter that never arrived."
+		},
+		{
+			"type": "gift",
+			"id": "wind",
+			"title": "The Wind",
+			"kicker": "CHAPTER ONE",
+			"goal": "Stand in the wind",
+			"area": [-14, 50, 5],
+			"entry": [-14, 47.6],
+			"after": "cages",
+			"main": true,
+			"done": {"title": "Vayu's wind", "lore": "Lord of breath. In the air it carries you, on the ground it clears your way."},
+			"gives": "vayu",
+			"says": "You opened my roads. Take a little of the road with you.",
+			"clear": [[-14, 46, 8]]
+		},
+		{
+			"type": "escort",
+			"id": "bears",
+			"title": "The Old Bear",
+			"kicker": "CHAPTER ONE",
+			"goal": "Lead Jambavan and his bears in",
+			"area": [-8, 66, 7],
+			"entry": [-8, 66],
+			"after": "wind",
+			"main": true,
+			"done": {"title": "The bears are here", "lore": "Jambavan was old when the oceans were churned. He says so about once an hour."},
+			"name": "Jambavan",
+			"look": "jambavan",
+			"tint": "ffffff",
+			"at": [-8.0, 66.0],
+			"path": [[-1.3, 70.0], [5.3, 74.0], [12.0, 78.0], [9.3, 85.3], [6.7, 92.7], [4.0, 100.0]],
+			"waves": [
+				{"at": 1, "guards": [["warrior", 14.5, 85.0], ["archer", 16.8, 72.3], ["scout", 4.7, 76.7]]},
+				{"at": 4, "guards": [["brute", 6.9, 107.9], ["warrior", 9.4, 93.6], ["scout", -4.3, 98.5]]}
+			],
+			"hp": 260,
+			"asks": "You will be Vali's boy. You have his ears. Walk ahead, child, my bears are hungry and I am slow.",
+			"thanks": "I have seen this hill when it was flat. Good place for a fire.",
+			"danger": "Ha. Visitors.",
+			"begin": "",
+			"clear": [[-8, 66, 7]]
+		},
+		{
+			"type": "carry",
+			"id": "beacon_fire",
+			"title": "The Signal Fire",
+			"kicker": "CHAPTER ONE",
+			"goal": "Carry the flame to the beacon before the wind takes it",
+			"area": [4, 100, 10],
+			"entry": [4, 100],
+			"after": "bears",
+			"main": true,
+			"done": {"title": "The beacon burns", "lore": "Then one on the next hill. Then one behind it. Then so many that you stop counting."},
+			"items": [[17, 80]],
+			"to": [[4, 104, 0]],
+			"what": "flame",
+			"name": "Flame",
+			"makes": "fire",
+			"fades": 40.0,
+			"pace": 0.85,
+			"clear": [[4, 100, 10]]
+		},
+		{
+			"type": "talk",
+			"id": "t_answer",
+			"title": "Fires on Every Hill",
+			"kicker": "CHAPTER ONE",
+			"goal": "Speak with Hanuman",
+			"area": [4, 100, 10],
+			"entry": [4, 100],
+			"after": "beacon_fire",
+			"main": true,
+			"say": "answer",
+			"clear": [[4, 100, 10]]
+		}
+	],
+	"lamps": [
+		{"id": "camp", "name": "The Gathering Ground", "at": [5, 2], "wake": [3.0, 2.2]},
+		{"id": "birds", "name": "The Silent Wood", "at": [-8, 42], "wake": [-10.0, 42.2]},
+		{"id": "beacon", "name": "Below the Beacon", "at": [18, 74], "wake": [16.0, 74.2]}
+	],
+	"buildings": [["gopuram_old", -26, 50, 1.2, 0.75], ["wall", 17, 37, 1.4, 0.7], ["arch", -8, 66, 0.2, 1.1], ["pillar", 21, 81, 0.5, 0.9]],
+	"hills": [
+		[-19.0, 8.2, 7.2, 4.6],
+		[25.3, 48.6, 7.6, 5.1],
+		[24.2, 5.9, 6.6, 6.0],
+		[25.7, 7.2, 3.5, 4.5],
+		[-25.8, 25.3, 7.3, 4.0],
+		[-25.8, 24.4, 3.8, 3.0],
+		[-6.8, 84.3, 6.8, 4.9],
+		[21.8, 105.0, 6.3, 5.8],
+		[21.6, 104.4, 3.3, 4.4],
+		[-19.0, -12.3, 8.3, 4.3],
+		[-18.7, -10.9, 4.3, 3.2],
+		[-26.1, 73.1, 8.4, 5.8],
+		[-21.0, 98.2, 7.9, 5.8],
+		[10.6, -12.6, 7.6, 6.2],
+		[10.3, -12.6, 4.0, 4.6]
+	],
+	"rises": [[4, 100, 26, 7, 8]],
+	"traps": [{"kind": "snare", "at": [12, 16], "turn": 0}, {"kind": "pit", "at": [-19, 42], "open": true}],
+	"animals": [
+		{"kind": "blackbuck", "at": [22.3, 15.2]},
+		{"kind": "blackbuck", "at": [0.4, 112.9]},
+		{"kind": "macaque", "at": [-17.7, 68.9]},
+		{"kind": "peacock", "at": [-20.5, 58.6]},
+		{"kind": "chital", "at": [-4.8, 58.4]},
+		{"kind": "blackbuck", "at": [-15.2, 60.2]},
+		{"kind": "blackbuck", "at": [-5.0, -13.6]},
+		{"kind": "macaque", "at": [7.3, 50.4]},
+		{"kind": "kite", "at": [12, 16], "up": -1},
+		{"kind": "myna", "at": [-14, 46], "up": -1},
+		{"kind": "kite", "at": [12, 78], "up": -1}
+	],
+	"allies": [{"who": "chapala", "when": ["said:count"]}],
+	"camps": [],
+	"folk": [
+		{"at": [-5, 3], "yaw": 60, "look": "runner", "tint": "c0a070"},
+		{"at": [-6, -1], "yaw": 80, "look": "runner", "tint": "a88060"},
+		{"at": [4, -5], "yaw": 330, "look": "chapala", "tint": "d0b080"}
+	],
+	"places": [
+		{
+			"id": "start",
+			"name": "From the beginning",
+			"what": "The call went out ten days ago. The far tribes have not answered. No bird has come back, either."
+		}
+	],
+	"ending": {
+		"title": "FIRES ON EVERY HILL",
+		"text": "By morning the valley is full. Nobody has ever seen so many vanaras in one place, or heard so much quarrelling about breakfast.",
+		"page": "Fires on Every Hill",
+		"kicker": "Calling the Armies",
+		"says": "By morning the valley is full. Nobody has ever seen so many vanaras in one place, or heard so much quarrelling about breakfast."
+	},
+	"land": {"middle": [-1.0, 50.0], "half": [39.0, 74.0]},
+	"country": {
+		"hills": 1,
+		"places": [
+			{
+				"name": "Kishkindha",
+				"kind": "city",
+				"at": [250, 190],
+				"r": 95,
+				"h": 54,
+				"note": "The cave city of the vanaras",
+				"builds": [
+					["gopuram", -22, -34, -0.8, 2.0],
+					["gopuram", 16, -52, -0.7, 1.6],
+					["gopuram_old", -50, -10, -0.9, 1.7],
+					["hall", -40, -40, -0.8, 1.7]
+				],
+				"map": [-0.52, -0.44]
+			},
+			{
+				"name": "Rishyamukha",
+				"kind": "hill",
+				"at": [112, 372],
+				"r": 125,
+				"h": 92,
+				"note": "The one hill Vali could never enter",
+				"map": [0.62, -0.56]
+			},
+			{
+				"name": "Prasravana",
+				"kind": "hill",
+				"at": [330, 340],
+				"r": 170,
+				"h": 120,
+				"note": "The rain hill. Its caves are dry in the monsoon",
+				"map": [0.05, -0.6]
+			}
+		]
+	},
+	"story": "c1_14_armies"
+}

@@ -1,0 +1,39 @@
+{
+	"about": "Vajradamshtra",
+	"films": {
+		"ending": [
+			{
+				"picture": "council",
+				"from": [0.4, 0.5, 0.5],
+				"to": [0.5, 0.45, 0.9],
+				"tag": "Valmiki, Yuddha Kanda 57 and 58",
+				"says": "Prahasta came next, who commanded all of Ravana's armies. He was Nila's. Nila did it with a rock as big as a house. For once it was exactly the right shape."
+			},
+			{
+				"picture": "ravana",
+				"from": [0.5, 0.45, 0.5],
+				"to": [0.5, 0.45, 0.9],
+				"tag": "Valmiki, Yuddha Kanda 59",
+				"says": "Then Ravana himself took the field, and nobody could stand before him. Rama broke his bow, and broke his crown, and then lowered his own. \"You are tired,\" he said. \"Go home and rest. Come back tomorrow.\" Angada had never seen anybody win like that."
+			}
+		]
+	},
+	"cast": {"chapala": [{"when": ["!said:faces"], "at": [1.6, 1.6], "yaw": 225}]},
+	"talks": [
+		{
+			"id": "faces",
+			"who": "chapala",
+			"when": ["!said:faces"],
+			"lines": [
+				["chapala", "He came up to the watch this morning. He looked exactly like Nila. He said, \"Open the line, the prince wants it.\""],
+				["angada", "How did they know?"],
+				["chapala", "He said please."],
+				["angada", "Something that wore a face. With teeth like diamonds."],
+				["chapala", "Prince? What is it?"],
+				["angada", "Something that somebody told me over a plate of lentils."]
+			],
+			"calls": "Prince. It is about Nila. The one who is not Nila."
+		}
+	],
+	"earned": [{"card": "vajra", "when": ["stage:won"]}]
+}

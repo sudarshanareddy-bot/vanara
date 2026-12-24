@@ -1,0 +1,155 @@
+"""The lords of all chapters: numbers only. The engine is slice/boss/lord.gd
+(giant.gd for the two giants); every key is explained at the top of that file.
+    python3 tools/levels/bosses.py
+"""
+import json, os
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "slice", "boss")
+
+
+def swing(*blows, far=5.0, every=0, **k):
+    clips = ["Two_Hand_Swing", "Sword_Regular_C", "Sword_Regular_A"]
+    return {"kind": "swing", "near": 0, "far": far, "blows": [{"clip": clips[i % 3], "wind": b[0], "arc": b[1], "range": b[2], "dmg": b[3]} for i, b in enumerate(blows)], **({"every": every} if every else {}), **k}
+
+
+def slam(wind, radius, dmg, open=2.6, far=8.0, **k): return {"kind": "slam", "near": 0, "far": far, "wind": wind, "radius": radius, "dmg": dmg, "open": open, **k}
+def rush(wind, dmg, open=3.2, pace=17.0, width=2.6, every=7, **k): return {"kind": "rush", "near": 2.5, "far": 30.0, "wind": wind, "width": width, "pace": pace, "dmg": dmg, "open": open, "tired": 1.3, "every": every, **k}
+def hurl(what, shots, dmg, radius=2.2, wind=0.95, near=4.0, every=5, **k): return {"kind": "hurl", "near": near, "far": 40.0, "wind": wind, "what": what, "shots": shots, "radius": radius, "dmg": dmg, "every": every, **k}
+def volley(what, shots, dmg, radius=1.5, wind=0.9, near=3.0, every=8, **k): return {"kind": "volley", "near": near, "far": 40.0, "wind": wind, "what": what, "shots": shots, "radius": radius, "dmg": dmg, "every": every, **k}
+def quake(rings, dmg, wind=1.1, every=9, **k): return {"kind": "quake", "near": 0, "far": 20.0, "wind": wind, "rings": rings, "dmg": dmg, "every": every, **k}
+def lanes(count, dmg, wide=1.8, wind=1.25, every=9, **k): return {"kind": "lanes", "near": 2.0, "far": 40.0, "wind": wind, "count": count, "wide": wide, "dmg": dmg, "every": every, **k}
+def copies(count, says, last=10, every=22, open=3.4, **k): return {"kind": "copies", "near": 0, "far": 40.0, "count": count, "last": last, "every": every, "open": open, "says": says, **k}
+def pull(dmg, says, last=3.6, force=4.2, every=13, open=2.6, **k): return {"kind": "pull", "near": 3.0, "far": 40.0, "wind": 0.9, "last": last, "force": force, "dmg": dmg, "every": every, "open": open, "says": says, **k}
+def gust(dmg, every=13, **k): return {"kind": "gust", "near": 0.0, "far": 40.0, "wind": 0.9, "last": 3.2, "force": 4.0, "dmg": dmg, "every": every, **k}
+def summon(who, says, every=26, **k): return {"kind": "summon", "near": 0, "far": 40.0, "who": who.split(), "says": says, "every": every, **k}
+def step(dmg, times=1, then="", every=7, **k): return {"kind": "step", "near": 0 if times > 1 else 3.0, "far": 40.0, "gone": 0.65, "times": times, "every": every, "blow": {"clip": "Sword_Regular_A", "wind": 0.8, "arc": 150, "range": 4.2, "dmg": dmg}, **({"then": then} if then else {}), **k}
+
+
+def stage(share, moves, opener="", quick=1.0, pause=(0.8, 1.3), **k): return {"from": share, "pause": list(pause), "quick": quick, **({"opener": opener} if opener else {}), "moves": moves, **k}
+
+
+PILLARS = [[-8.0, 5.0, 0.3, 0.95], [7.6, -3.8, 1.4, 0.9], [2.5, 8.6, 2.3, 0.95], [-7.6, -7.0, 0.9, 0.85]]
+B = {}
+
+
+def boss(id, name, intro, hp, stages, moves, look=None, scale=1.0, speed=3.6, script="lord", pillars=PILLARS, about="", strain=130, **k):
+    B[id] = {"about": about or name, "script": script, "name": name, "intro": intro, "hp": hp, "speed": speed, "smoke_share": 0.35, "open_bonus": 1.35, "strain": strain, "open_by": 3,
+             **({"look": look} if look else {}), "scale": scale, "stages": stages, "moves": moves, "arena": {"pillars": pillars, "smoke_height": 1.7}, **k}
+
+
+# ---------------------------------------------------------------- chapter 2
+boss("asura", "The Asura of the Dead Forest", "Something as tall as the dead trees gets up. Everyone thinks the same name: Ravana.", 2700,
+     [stage(1.0, {"club": 4, "tree": 5, "slam": 4}, "tree"),
+      stage(0.66, {"club": 3, "tree2": 5, "quake": 4, "rush": 5, "slam": 2}, "quake", says="He tears up two trees at once",
+            guard={"share": 0.3, "by": ["agni", "fire", "heavy"], "secs": 8, "says": "His bark catches fire!", "hint": "Dead bark covers him. Burn it"}),
+      stage(0.33, {"club3": 4, "tree3": 4, "quake": 4, "rush": 4, "slam": 3}, "tree3", quick=1.12, says="The whole dead forest leans in",
+            guard={"share": 0.25, "by": ["agni", "fire", "heavy"], "secs": 8, "says": "His bark catches fire!", "hint": "Burn the bark off him again"})],
+     {"club": swing((1.0, 170, 4.6, 19), (0.75, 170, 4.6, 17)), "club3": swing((0.9, 170, 4.6, 17), (0.65, 170, 4.6, 15), (1.0, 360, 4.6, 20), tired=1.3),
+      "tree": hurl("timber", 1, 18, 2.4), "tree2": hurl("timber", 2, 17, 2.4, every=6), "tree3": hurl("timber", 3, 16, 2.5, every=7, open=2.4),
+      "slam": slam(1.2, 4.6, 28, 3.0), "quake": quake(1, 14), "rush": rush(1.2, 22)},
+     look={"body": "brute", "right": "club", "left": "", "tall": 4.2, "radius": 1.1, "tints": ["8a8468"]}, scale=1.5, last="Not... the one... you wanted...",
+     about="The nameless asura of Kishkindha Kanda 48, whom Angada takes for Ravana and fells with his palm.")
+boss("guardian", "Hema's Golden Guardian", "Maya's last statue. It has waited a very long time for somebody of Indra's blood.", 3300,
+     [stage(1.0, {"cut": 4, "slam": 3, "light": 3, "block": 2}, "cut"),
+      stage(0.68, {"cut": 3, "mirror": 6, "light": 4, "quake": 3, "slam": 2}, "mirror", says="Three more of you step out of the gold"),
+      stage(0.36, {"cut3": 4, "mirror4": 5, "light5": 4, "quake": 3, "block": 3, "slam": 2}, "light5", quick=1.12, says="The statue remembers the thunderbolt")],
+     {"cut": swing((0.95, 160, 4.6, 19), (0.7, 160, 4.6, 17)), "cut3": swing((0.9, 160, 4.6, 17), (0.6, 160, 4.6, 15), (0.95, 360, 4.8, 20), tired=1.4),
+      "slam": slam(1.2, 4.6, 28, 3.0), "light": lanes(3, 17), "light5": lanes(5, 16, spread=0.42, open=2.6), "quake": quake(2, 14), "block": hurl("block", 2, 17),
+      "mirror": copies(3, "Golden copies. Only the real one throws a shadow"), "mirror4": copies(4, "Four copies. Look at the ground!")},
+     wall="dust", look={"body": "vikata", "right": "khadga", "left": "", "tall": 3.9, "tints": ["ffffff"]}, scale=1.1, adorn=["gold", "crown"],
+     guard={"share": 0.25, "by": ["ashvins", "heavy", "dive", "stone"], "times": 2, "secs": 8, "says": "The gold cracks!", "hint": "Gold does not bleed. Heavy blows crack it, and your twin can strike while it looks at you"},
+     last="Son... of the... thunderbolt...")
+# ---------------------------------------------------------------- chapter 3
+boss("seizer", "Chhayagrahi, the Shadow Seizer", "She does not catch what swims. She catches its shadow.", 3000,
+     [stage(1.0, {"claw": 4, "seize": 5, "spout": 4, "slam": 3}, "seize"),
+      stage(0.66, {"claw": 3, "seize": 5, "rain": 4, "dive": 4, "slam": 3}, "rain", says="The sea stands up behind her", guard={"share": 0.3, "by": ["varuna", "ice", "heavy"], "secs": 8, "says": "She is frozen in her own water!", "hint": "Water runs back over every wound. Freeze it"}),
+      stage(0.33, {"claw3": 4, "seize2": 5, "rain": 4, "dive3": 5, "spouts": 4}, "dive3", quick=1.12, says="Your shadow is no longer yours", guard={"share": 0.25, "by": ["varuna", "ice", "heavy"], "secs": 7, "says": "Ice! Now!", "hint": "Freeze her"})],
+     {"claw": swing((0.9, 160, 4.4, 18), (0.65, 160, 4.4, 16)), "claw3": swing((0.85, 160, 4.4, 16), (0.6, 160, 4.4, 15), (0.95, 360, 4.6, 19), tired=1.3),
+      "seize": pull(18, "She has your shadow! Hide it behind a pillar"), "seize2": pull(20, "She has your shadow! Hide it behind a pillar", force=5.0, every=11),
+      "spout": lanes(2, 16, 2.0), "spouts": lanes(4, 15, 2.0, open=2.4), "rain": volley("stone", 8, 13), "slam": slam(1.15, 4.4, 26, 2.8), "dive": step(18), "dive3": step(14, 3, "slam", 11)},
+     wall="spray", look={"body": "sorcerer", "right": "", "left": "", "tall": 3.6, "radius": 0.9, "tints": ["4f8f94"]}, scale=1.75, last="Go up, then... into the light... where there are no shadows...",
+     about="Simhika in Valmiki (Sundara Kanda 1): she seizes Hanuman by his shadow. Chhayagrahi means shadow seizer.")
+# ---------------------------------------------------------------- chapter 4
+boss("makara", "Makara of the Deep", "Ravana's chain is round its neck. It has not slept since the bridge began.", 3000,
+     [stage(1.0, {"bite": 6, "spit": 3}, "bite", pause=(0.9, 1.4)), stage(0.66, {"bite": 6, "spit": 4, "wave": 4, "drink": 3}, "wave", pause=(0.8, 1.2), says="The sea turns round it in a ring"),
+      stage(0.33, {"bite": 6, "spit6": 4, "wave2": 4, "drink": 3}, "wave2", quick=1.15, pause=(0.7, 1.1), says="One chain is left")],
+     {"bite": {"kind": "palm", "near": 0, "far": 40, "wind": 1.3, "radius": 3.4, "dmg": 26, "rest": 4.5}, "spit": volley("stone", 5, 13, 1.7, near=0), "spit6": volley("stone", 9, 12, 1.7, near=0),
+      "wave": quake(1, 15, 1.2), "wave2": quake(3, 14, 1.2, every=10), "drink": pull(16, "It drinks the whole sea in. Get behind a stone!", every=15)},
+     script="giant", speed=0.0, route="beast", strikes=4, tall=8.0, arm=11.0, grab=4.2, climb=0.9, skin=0.9, bleeds=False, wall="spray", look={"tall": 8.0, "radius": 2.4, "hp": 3000},
+     end="mercy", last="The chain falls off. It looks at you for a long moment. Then the whirlpool closes, and the sea is flat.", hint="Its scales are too thick. Wait until it bites the rock, then climb its neck and break the chain")
+# ---------------------------------------------------------------- chapter 5
+boss("indrajit", "Indrajit, Son of Ravana", "He once tied up the king of the gods. He is called Conqueror of Indra. You are Indra's grandson.", 3000,
+     [stage(1.0, {"arrows": 5, "cut": 4, "step": 4}, "arrows"), stage(0.66, {"arrows": 4, "cut": 3, "lanes": 4, "hunt": 4, "slam": 3}, "lanes", says="His chariot catches fire. He does not even look round"),
+      stage(0.33, {"arrows12": 4, "cut3": 4, "lanes5": 4, "hunt": 4, "slam": 3}, "arrows12", quick=1.15, says="Now he has stopped smiling")],
+     {"arrows": volley("arrow", 7, 11, 1.4), "arrows12": volley("arrow", 13, 10, 1.4, each=0.2, open=2.6), "cut": swing((0.8, 150, 4.0, 17), (0.6, 150, 4.0, 15)), "cut3": swing((0.75, 150, 4.0, 15), (0.55, 150, 4.0, 14), (0.85, 360, 4.2, 18), tired=1.3),
+      "step": step(16), "hunt": step(13, 3, "slam", 10), "lanes": lanes(3, 16, 1.5), "lanes5": lanes(5, 15, 1.5, spread=0.4), "slam": slam(1.1, 4.0, 24, 2.8)},
+     look={"body": "sorcerer", "right": "khadga", "left": "bow", "tall": 2.5, "radius": 0.6, "tints": ["c8a060"]}, scale=1.25, speed=4.2, adorn=["crown"], end="smoke", last="Enough. You fight well in daylight, vanara. Let us see you fight what you cannot see.",
+     about="Angada wrecks Indrajit's chariot on the first day and kills his horses and driver (Yuddha Kanda 43 and 44).")
+boss("vajradamshtra", "Vajradamshtra, Diamond Tusk", "He laughs like stones in a barrel. Somewhere behind the lines a green bird has begun to scream.", 3400,
+     [stage(1.0, {"cut": 4, "slam": 4, "shards": 3}, "cut"), stage(0.66, {"cut": 3, "rush": 5, "shards": 4, "quake": 3, "slam": 3}, "rush", says="Broken crystal grows back, sharper"),
+      stage(0.33, {"cut3": 4, "rush": 4, "shards9": 4, "quake2": 4, "slam": 3}, "shards9", quick=1.15, says="He tears the crystals out of his own arms and throws them")],
+     {"cut": swing((0.95, 170, 4.4, 20), (0.7, 170, 4.4, 18)), "cut3": swing((0.85, 170, 4.4, 17), (0.6, 170, 4.4, 16), (0.95, 360, 4.6, 21), tired=1.4), "slam": slam(1.15, 4.6, 28, 3.0),
+      "shards": volley("jewel", 6, 13, 1.5), "shards9": volley("jewel", 11, 12, 1.5, each=0.2, open=2.4), "rush": rush(1.15, 23), "quake": quake(1, 15), "quake2": quake(2, 14)},
+     look={"body": "vikata", "right": "khadga", "left": "", "tall": 3.4, "tints": ["9aa6b8"]}, scale=0.95, adorn=["crystals", "crown"],
+     guard={"share": 0.12, "by": ["heavy", "dive", "stone"], "times": 3, "secs": 9, "says": "The crystal breaks!", "hint": "Blades slide off him. Break the crystal with heavy blows, or from above, or with a boulder"},
+     last="The sage... still remembers me? Good... good...", about="Killed by Angada in a sword duel, Yuddha Kanda 54.")
+boss("kumbhakarna", "Kumbhakarna", "He has been awake for one hour. He told his brother that this war is wrong. Then he picked up his spear, because it is his brother.", 4000,
+     [stage(1.0, {"palm": 6, "stomp": 3, "quake": 2}, "palm", pause=(1.0, 1.5)), stage(0.66, {"palm": 6, "stomp": 3, "quake": 3, "rocks": 3}, "quake", pause=(0.9, 1.3), says="He looks for you on his own shoulder"),
+      stage(0.33, {"palm": 6, "stomp": 3, "quake3": 4, "rocks": 4}, "quake3", quick=1.15, pause=(0.7, 1.1), says="He is bleeding, and he still does not hate you")],
+     {"palm": {"kind": "palm", "near": 0, "far": 40, "wind": 1.5, "radius": 3.6, "dmg": 28, "rest": 4.6}, "stomp": {"kind": "stomp", "near": 0, "far": 7.0, "wind": 1.3, "radius": 5.0, "dmg": 26, "every": 6},
+      "quake": quake(1, 16, 1.3), "quake3": quake(3, 14, 1.3, every=11), "rocks": hurl("stone", 3, 16, 2.4, near=8.0, every=9)},
+     script="giant", speed=1.3, route=["DEF-hand.R", "DEF-forearm.R", "DEF-upper_arm.R", "DEF-spine.003", "DEF-head"], strikes=4, tall=11.0, near=8.0, arm=8.5, grab=4.0, climb=1.1, skin=0.9,
+     look={"body": "vikata", "right": "", "left": "", "tall": 11.0, "radius": 2.6, "tints": ["8a6a52"]}, scale=3.0, pillars=[], end="mercy", last="Small one. You have a good name now. Tell my brother... no. He would not listen to you either.",
+     hint="You barely reach his knee. When his hand strikes the ground, climb it")
+boss("narantaka", "Narantaka", "A lance, a red horse, and a road of the dead behind him.", 3300,
+     [stage(1.0, {"lance": 7, "sweep": 3}, "lance", says="", guard={"share": 0.2, "by": ["fist", "heavy", "dive"], "times": 2, "secs": 7, "says": "He sways in the saddle!", "hint": "He sits high. Heavy blows, kicks and dives reach him"}),
+      stage(0.66, {"sweep": 4, "slam": 4, "rush": 4, "stones": 2}, "slam", says="The horse is down. He gets up without looking at it", guard={}),
+      stage(0.33, {"sweep3": 4, "slam": 3, "rush": 4, "quake": 4}, "quake", quick=1.15, says="His lance breaks on your chest. Now it is fists", guard={"share": 0.4, "by": ["fist", "heavy"], "secs": 8, "says": "He feels that one!", "hint": "Use your fists and feet"})],
+     {"lance": rush(1.1, 24, 3.0, 20.0, 2.4, 3), "sweep": swing((0.9, 180, 4.6, 18), (0.7, 180, 4.6, 16)), "sweep3": swing((0.8, 180, 4.2, 16), (0.6, 180, 4.2, 15), (0.9, 360, 4.4, 19), tired=1.3),
+      "slam": slam(1.1, 4.2, 26, 3.0), "rush": rush(1.1, 21), "stones": hurl("stone", 2, 15), "quake": quake(2, 14)},
+     look={"body": "warrior", "right": "spear", "left": "", "tall": 3.0, "radius": 0.9, "tints": ["b05a48"]}, scale=1.35, speed=4.4, adorn=["horse", "crown"], last="With... a fist...",
+     about="Yuddha Kanda 69: his lance breaks on Angada's chest, Angada kills the horse and then the rider with his fist.")
+boss("indrajit2", "Indrajit, Unseen", "There is an altar, a black goat, and a voice that comes from everywhere.", 3600,
+     [stage(1.0, {"arrows": 4, "snakes": 4, "hunt": 5, "cut": 3}, "hunt"), stage(0.7, {"snakes": 4, "ghosts": 6, "lanes": 4, "cut": 3, "slam": 3}, "ghosts", says="He says one word, and there are four of him"),
+      stage(0.36, {"arrows14": 4, "ghosts5": 5, "lanes5": 4, "hunt": 4, "cut3": 3, "slam": 3}, "arrows14", quick=1.18, says="The fire on the altar goes out. For the first time he is afraid")],
+     {"arrows": volley("arrow", 8, 12, 1.4), "arrows14": volley("arrow", 15, 11, 1.4, each=0.18, open=2.6), "snakes": lanes(3, 17, 1.6), "lanes": lanes(4, 16, 1.5, spread=0.45), "lanes5": lanes(6, 15, 1.5, spread=0.36, open=2.6),
+      "hunt": step(14, 3, "slam", 9), "cut": swing((0.75, 150, 4.0, 18), (0.55, 150, 4.0, 16)), "cut3": swing((0.7, 150, 4.0, 16), (0.56, 150, 4.0, 15), (0.85, 360, 4.2, 19), tired=1.3), "slam": slam(1.05, 4.2, 26, 2.8),
+      "ghosts": copies(3, "Only one of them throws a shadow. Sunlight burns the others"), "ghosts5": copies(5, "Five lies and one truth")},
+     look={"body": "sorcerer", "right": "khadga", "left": "bow", "tall": 2.5, "radius": 0.6, "tints": ["8f86b0"]}, scale=1.25, speed=4.4, adorn=["crown"], smoky=True,
+     guard={"share": 0.3, "by": ["surya", "heavy"], "secs": 7, "says": "The sunlight finds him!", "hint": "Your blows go through him. Shine sunlight on him"}, last="Father... the altar... they knew...")
+boss("mahaparshva", "Mahaparshva", "His mace is as long as a boat. He has come for the biggest crowd he could find, and that is where Laghu is.", 3700,
+     [stage(1.0, {"mace": 5, "slam": 4, "rocks": 3}, "slam"), stage(0.66, {"mace": 4, "slam": 3, "rush": 4, "quake": 4, "call": 3}, "call", says="He steps over the fallen without looking down"),
+      stage(0.33, {"mace3": 5, "slam": 3, "rush": 4, "quake3": 4, "rocks4": 3}, "quake3", quick=1.18, says="You do not hear the drums any more")],
+     {"mace": swing((1.0, 180, 4.8, 21), (0.75, 180, 4.8, 19)), "mace3": swing((0.85, 180, 4.8, 18), (0.6, 180, 4.8, 17), (0.95, 360, 5.0, 23), tired=1.4), "slam": slam(1.15, 5.0, 30, 3.0), "rocks": hurl("stone", 2, 17), "rocks4": hurl("stone", 4, 15, every=8),
+      "rush": rush(1.1, 24), "quake": quake(1, 16), "quake3": quake(3, 14), "call": summon("warrior scout archer", "Ravana's guard closes in", 40)},
+     look={"body": "brute", "right": "parashu", "left": "", "tall": 3.7, "radius": 1.1, "tints": ["a86a5a"]}, scale=1.4, adorn=["crown"], last="All this... for a slinger?",
+     about="Killed by Angada, Yuddha Kanda 98.")
+G = lambda gift, says, hint, share=0.12: {"share": share, "by": [gift] if isinstance(gift, str) else gift, "secs": 9, "says": says, "hint": hint}
+boss("tenfaced", "The Ten-Faced Guard", "Ravana's last guard: one body, ten masks, ten tricks. Above you, the gods have come to watch.", 6400,
+     [stage(1.0, {"smoke": 5, "cut": 4, "slam": 2}, "smoke", says="", guard=G(["vayu"], "The wind takes his smoke!", "The first mask is smoke. Call the wind")),
+      stage(0.9, {"ghosts": 6, "cut": 4, "slam": 2}, "ghosts", says="The second mask: many", guard=G(["surya"], "The sun knows which one is real!", "The second mask lies. Show it the sun")),
+      stage(0.8, {"trees": 5, "cut": 4, "slam": 2}, "trees", says="The third mask: thorns", guard=G(["agni", "fire"], "He burns!", "The third mask is dead wood. Fire")),
+      stage(0.7, {"rush": 6, "cut": 4, "slam": 2}, "rush", says="The fourth mask: the bull", guard=G(["ashvins"], "He does not know which of you to look at!", "The fourth mask sees only one enemy. Be two")),
+      stage(0.6, {"lanes": 5, "cut": 4, "slam": 2}, "lanes", says="The fifth mask: fire", guard=G(["varuna", "ice"], "Ice in the fire!", "The fifth mask burns. Freeze it")),
+      stage(0.5, {"quake": 5, "cut3": 4, "slam": 2}, "quake", says="The sixth mask: the earthquake", guard=G(["vishvakarma"], "The ground obeys you now!", "The sixth mask shakes the ground. Raise a stone under him")),
+      stage(0.4, {"rocks": 6, "cut3": 3, "slam": 2}, "rocks", says="The seventh mask: the mountain", guard=G(["ocean"], "The sea holds his mountain up!", "The seventh mask throws mountains. Let the sea hold him")),
+      stage(0.3, {"arrows": 5, "hunt": 5, "slam": 2}, "arrows", says="The eighth mask: serpents", guard=G(["garuda"], "The serpents flee!", "The eighth mask is a nest of serpents. Spread Garuda's wings")),
+      stage(0.2, {"cut3": 4, "lanes": 4, "quake": 3, "slam": 2}, "cut3", quick=1.12, says="The ninth mask: armour of black iron", guard=G(["indra"], "Lightning loves iron!", "The ninth mask is iron. Call your grandfather")),
+      stage(0.1, {"face": 5, "slam": 3}, "", quick=0.9, pause=(1.4, 2.0), says="The tenth mask comes off. It is your father's face", guard=G(["fist"], "Goodbye, Father.", "The gods are silent. No weapon will do. Use your bare hands", 0.02))],
+     {"cut": swing((0.9, 160, 4.4, 18), (0.65, 160, 4.4, 16)), "cut3": swing((0.8, 160, 4.4, 16), (0.6, 160, 4.4, 15), (0.9, 360, 4.6, 19), tired=1.3), "slam": slam(1.1, 4.4, 26, 3.0),
+      "smoke": step(15, 2, "", 6), "ghosts": copies(4, "Five masks. One shadow", every=12), "trees": hurl("timber", 3, 15, every=4), "rush": rush(1.05, 21, every=4), "lanes": lanes(5, 15, 1.6, spread=0.4, every=5),
+      "quake": quake(3, 13, every=5), "rocks": hurl("stone", 4, 15, 2.6, every=5), "arrows": volley("arrow", 12, 11, 1.4, each=0.2, every=6), "hunt": step(13, 3, "slam", 9), "face": swing((1.3, 120, 4.0, 12))},
+     look={"body": "vikata", "right": "khadga", "left": "", "tall": 3.8, "tints": ["9a6058"]}, scale=1.05, adorn=["heads", "crown"], last="The mask breaks in two. There was nobody behind it at all.", strain=200)
+# ---------------------------------------------------------------- chapter 6
+boss("shuka", "Shuka of the Borrowed Forms", "He has no king any more, and no orders. He is only very tired and very frightened.", 3000,
+     [stage(1.0, {"cut": 4, "smoke": 5, "slam": 3}, "smoke", says=""), stage(0.75, {"seize": 5, "rain": 4, "cut": 3, "slam": 3}, "seize", says="He borrows the shape of the Shadow Seizer", tint="4f8f94"),
+      stage(0.5, {"ghosts": 5, "lanes": 4, "arrows": 4, "slam": 3}, "ghosts", says="He borrows Indrajit's voice", tint="8f86b0"), stage(0.25, {"cut3": 4, "rush": 4, "quake": 4, "slam": 3}, "quake", quick=1.1, says="He borrows Vali. It does not work any more", tint="c89058")],
+     {"cut": swing((0.9, 150, 4.0, 16), (0.7, 150, 4.0, 14)), "cut3": swing((0.8, 150, 4.0, 15), (0.6, 150, 4.0, 14), (0.9, 360, 4.2, 17), tired=1.4), "smoke": step(14, 2, "slam", 7), "slam": slam(1.1, 4.0, 22, 3.0), "seize": pull(14, "He drags at your shadow. Get behind a pillar"),
+      "rain": volley("stone", 7, 12), "ghosts": copies(4, "He hides among himself. Look for the shadow"), "lanes": lanes(3, 14, 1.5), "arrows": volley("arrow", 9, 10, 1.4), "rush": rush(1.1, 19), "quake": quake(2, 13)},
+     look={"body": "sorcerer", "right": "staff", "left": "", "tall": 2.3, "radius": 0.6, "tints": ["8fb070"]}, scale=1.15, end="mercy", last="Do it, then. I am so tired of having wings.",
+     about="Fought once and not killed: Angada puts the mace down. The curse is from the Adhyatma Ramayana.")
+
+for id, b in B.items():
+    with open(os.path.join(OUT, id + ".json"), "w") as f:
+        json.dump(b, f, indent=1, ensure_ascii=False)
+        f.write("\n")
+print(len(B), "bosses")

@@ -10,13 +10,15 @@ extends RefCounted
 ## and behind the hills stands a thorn forest too thick to push through.
 ## A file says what lies out there under "country" (docs/MAKING-LEVELS.md).
 
-const WATER := -8.0
-const BED := -12.5
+static var WATER := -8.0 ## how high the water stands; a flood moves it (tasks/flood.gd)
+static var BED := -12.5
 const HALF_RIVER := 18.5 ## from its middle to where the bank begins to fall
 const HILLS := 42.0 ## how far past the edge of the land he can wander
 const REACH := 720.0 ## the country is drawn this far out from the middle
 
 var plan: SlicePlan
+var water := "river" ## river, sea (all that side), isle (all round), none: from the realm
+var walls := 0.0 ## a cave: rock this high all round instead of hills
 var river := PackedVector2Array() ## its middle line, far past both ends of the land
 var places: Array = [] ## {name, kind, at, r, h, ...}
 var steep_hills := 1.0 ## 0 flat country, 1 as at Hampi
@@ -30,6 +32,10 @@ var _crag := FastNoiseLite.new()
 
 func _init(of: SlicePlan) -> void:
 	plan = of
+	water = plan.realm.water
+	walls = plan.realm.walls
+	WATER = plan.realm.level
+	BED = plan.realm.bed
 	_edge.seed = 9
 	_edge.frequency = 0.09
 	_ridge.seed = 31
@@ -61,6 +67,10 @@ func rim(x: float, z: float) -> float:
 ## Metres past the river's bank: from about 3 on there is water, the middle of
 ## the stream is at 18; negative on dry land.
 func wet(x: float, z: float) -> float:
+	match water:
+		"none": return -60.0
+		"isle": return rim(x, z)
+		"sea": return _x + HALF_RIVER - x + _edge.get_noise_2d(x * 0.6, z * 0.6) * 5.0
 	var off := absf(x - _x)
 	if z > _bend - 30.0:
 		var p := Vector2(x, z)
@@ -77,6 +87,9 @@ func wet(x: float, z: float) -> float:
 func rise(x: float, z: float, e: float, s: float) -> float:
 	if e <= 0.0:
 		return 0.0
+	if walls > 0.0:
+		var w := ((Vector2(x, z) - plan.middle) / plan.half).normalized().dot(Vector2(0.7071, 0.7071))
+		return smoothstep(0.0, 4.5, e) * walls * lerpf(0.16, 1.0, smoothstep(-0.35, 0.35, w)) + _crag.get_noise_2d(x * 2.0, z * 2.0) * minf(e, 6.0) * 0.25
 	# the hills towards the back of the picture stand tall, those before the
 	# camera low, so that they never hide him
 	var way := ((Vector2(x, z) - plan.middle) / plan.half).normalized()
@@ -97,6 +110,8 @@ func rise(x: float, z: float, e: float, s: float) -> float:
 
 ## The river's bed cut into ground of height y.
 func cut(y: float, s: float) -> float:
+	if water == "sea": # a beach
+		return y if s <= -16.0 else lerpf(y, BED, smoothstep(-16.0, 4.0, s))
 	return y if s <= -1.0 else lerpf(y, BED, smoothstep(-1.0, 3.0, s))
 
 
@@ -111,7 +126,7 @@ func lie(x: float, z: float) -> float:
 func current(x: float, z: float) -> Vector3:
 	var s := wet(x, z)
 	var out := Vector3(wet(x + 1.0, z) - s, 0, wet(x, z + 1.0) - s).normalized()
-	if z < _bend and absf(x - _x) < HALF_RIVER + 5.0: # the river itself: always away from the near bank
+	if water == "river" and z < _bend and absf(x - _x) < HALF_RIVER + 5.0: # the river itself: always away from the near bank
 		out = Vector3(-1, 0, 0)
 		if beyond(x, z):
 			s = HALF_RIVER * 2.0 - s
@@ -123,7 +138,7 @@ func current(x: float, z: float) -> Vector3:
 
 ## Is he past the middle of the river?
 func beyond(x: float, z: float) -> bool:
-	return x < _x and z < _bend
+	return water == "river" and x < _x and z < _bend
 
 
 ## The thorn forest behind the hills: the deeper he pushes in, the less way he

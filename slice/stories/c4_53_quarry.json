@@ -1,0 +1,40 @@
+{
+	"about": "The Quarry Mountains",
+	"cast": {
+		"nala": [{"when": ["!said:list"], "at": [1.6, 1.6], "yaw": 225}, {"when": ["done:hold"], "at": [0, 66], "yaw": 270}],
+		"nila": [{"when": ["!said:list"], "at": [-2.4, 2.2], "yaw": 133}]
+	},
+	"talks": [
+		{
+			"id": "list",
+			"who": "nala",
+			"when": ["!said:list"],
+			"lines": [
+				["nala", "Flat ones for the road. Long ones for the piers. No round ones. Nila brought me a round one."],
+				["nila", "It was a beautiful stone."],
+				["nala", "It is halfway to Lanka, Nila. By itself."],
+				["angada", "Where do I begin?"],
+				["nala", "Anywhere. It is a mountain. We need all of it."]
+			],
+			"calls": "Prince? If you have a moment. I have a list."
+		},
+		{
+			"id": "rubble",
+			"who": "nala",
+			"when": ["done:hold", "!said:rubble"],
+			"lines": [
+				["nala", "Good cut stone. All squared already. It would save us half a day."],
+				["angada", "It is a shrine."],
+				["nala", "It was a shrine. There is no name on it. Nobody would know."],
+				[
+					"?",
+					[
+						["We would.", "nala", "...Yes. We would. I hoped you would say that. I did not like to."],
+						["Whose hands made it?", "nala", "My father's. I knew it as soon as I saw the joints. I did not like to say."]
+					]
+				]
+			]
+		}
+	],
+	"earned": [{"card": "quarrying", "when": ["said:list"]}, {"card": "vishvakarma", "when": ["done:builder"]}]
+}

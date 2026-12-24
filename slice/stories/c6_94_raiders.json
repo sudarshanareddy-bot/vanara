@@ -1,0 +1,51 @@
+{
+	"about": "The Last Raiders",
+	"films": {
+		"opening": [
+			{
+				"picture": "ravana",
+				"from": [0.5, 0.5, 0.6],
+				"to": [0.5, 0.45, 0.9],
+				"tag": "Valmiki, Yuddha Kanda 109 to 112",
+				"says": "They burned Ravana on sandalwood, like a king. Angada stood beside Vibhishana until the fire was out, because somebody had once done that for him. Then Lanka had a new king, and vanaras and rakshasas carried the same beams."
+			},
+			{
+				"picture": "search",
+				"from": [0.5, 0.45, 0.5],
+				"to": [0.5, 0.4, 0.8],
+				"tag": "Valmiki, Yuddha Kanda 114 to 118",
+				"says": "Sita came to Rama. She walked through the fire, and Agni himself gave her back, and not one flower in her hair was singed."
+			},
+			{
+				"picture": "grove",
+				"from": [0.5, 0.5, 0.5],
+				"to": [0.5, 0.45, 0.9],
+				"tag": "Valmiki, Yuddha Kanda 120",
+				"says": "\"Ask for anything,\" said Indra to Rama. \"The vanaras who died for me,\" said Rama. \"Let them live.\" It began to rain. All over the field they sat up, as if from sleep. The last of them, by the southern gate, asked how many knots he had missed."
+			}
+		]
+	},
+	"cast": {"laghu": [{"when": ["!said:again"], "at": [1.6, 1.6], "yaw": 225}], "chapala": [{"when": ["!said:again"], "at": [-2.2, 2], "yaw": 132}]},
+	"talks": [
+		{
+			"id": "again",
+			"who": "laghu",
+			"when": ["!said:again"],
+			"lines": [
+				["laghu", "So Indra gives everybody back, and what do I get? Forty-one knots behind."],
+				["chapala", "He has not stopped talking since he woke up."],
+				["angada", "Good."],
+				["laghu", "Prince, you have been looking at me like that for three days."],
+				["angada", "Like what?"],
+				["laghu", "As if I might run out."],
+				[
+					"chapala",
+					"Some of Ravana's captains are in these hills, with everything that they could carry. It is only the three of us. The army is asleep."
+				],
+				["angada", "Three was enough the first time."]
+			],
+			"calls": "Prince! Tell her that I am NOT too thin!"
+		}
+	],
+	"earned": [{"card": "boon", "when": ["said:again"]}, {"card": "pushpaka", "when": ["done:kubera"]}]
+}

@@ -1,0 +1,47 @@
+{
+	"about": "Mahaparshva",
+	"films": {
+		"ending": [
+			{
+				"picture": "grove",
+				"from": [0.5, 0.5, 0.45],
+				"to": [0.5, 0.5, 0.75],
+				"tag": "Side story",
+				"says": "Laghu was sitting against the wall as if he were resting. The left had held. There had been twelve of them. The string with the knots was still round his wrist."
+			},
+			{
+				"picture": "grove",
+				"from": [0.35, 0.5, 0.5],
+				"to": [0.5, 0.45, 0.8],
+				"tag": "Side story",
+				"says": "Angada carried him back to Chapala himself. It was a long way, and Laghu weighed almost nothing. Bear what is pleasant and what is not, his father had said. He had not said how."
+			},
+			{
+				"picture": "council",
+				"from": [0.5, 0.5, 0.5],
+				"to": [0.5, 0.45, 0.9],
+				"tag": "Valmiki, Yuddha Kanda 100 and 101",
+				"says": "Then Ravana's spear struck down Lakshmana. Rama sat beside him and wept. \"Where would I find another brother?\" he said. Angada sat down next to him and told him about Laghu. And Hanuman came with the mountain a second time, and Lakshmana opened his eyes. Laghu had been gone too long."
+			}
+		]
+	},
+	"cast": {"laghu": [{"when": ["!said:left"], "at": [1.6, 1.6], "yaw": 225}]},
+	"talks": [
+		{
+			"id": "left",
+			"who": "laghu",
+			"when": ["!said:left"],
+			"lines": [
+				["laghu", "Eleven of us on the left, and me. That makes twelve. I have counted."],
+				["angada", "You always count."],
+				["laghu", "Somebody has to. Prince, when we are home, what will you do first?"],
+				["angada", "Sleep. And you?"],
+				["laghu", "Untie all the knots in this string. One every day. So that they are used up."],
+				["angada", "Shout loudly, Laghu."],
+				["laghu", "I always shout loudly."]
+			],
+			"calls": "Prince! The left is ready!"
+		}
+	],
+	"earned": [{"card": "mahaparshva", "when": ["stage:won"]}]
+}

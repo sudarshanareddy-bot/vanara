@@ -1,0 +1,273 @@
+{
+ "about": "Indrajit, Unseen",
+ "script": "lord",
+ "name": "Indrajit, Unseen",
+ "intro": "There is an altar, a black goat, and a voice that comes from everywhere.",
+ "hp": 3600,
+ "speed": 4.4,
+ "smoke_share": 0.35,
+ "open_bonus": 1.35,
+ "strain": 130,
+ "open_by": 3,
+ "look": {
+  "body": "sorcerer",
+  "right": "khadga",
+  "left": "bow",
+  "tall": 2.5,
+  "radius": 0.6,
+  "tints": [
+   "8f86b0"
+  ]
+ },
+ "scale": 1.25,
+ "stages": [
+  {
+   "from": 1.0,
+   "pause": [
+    0.8,
+    1.3
+   ],
+   "quick": 1.0,
+   "opener": "hunt",
+   "moves": {
+    "arrows": 4,
+    "snakes": 4,
+    "hunt": 5,
+    "cut": 3
+   }
+  },
+  {
+   "from": 0.7,
+   "pause": [
+    0.8,
+    1.3
+   ],
+   "quick": 1.0,
+   "opener": "ghosts",
+   "moves": {
+    "snakes": 4,
+    "ghosts": 6,
+    "lanes": 4,
+    "cut": 3,
+    "slam": 3
+   },
+   "says": "He says one word, and there are four of him"
+  },
+  {
+   "from": 0.36,
+   "pause": [
+    0.8,
+    1.3
+   ],
+   "quick": 1.18,
+   "opener": "arrows14",
+   "moves": {
+    "arrows14": 4,
+    "ghosts5": 5,
+    "lanes5": 4,
+    "hunt": 4,
+    "cut3": 3,
+    "slam": 3
+   },
+   "says": "The fire on the altar goes out. For the first time he is afraid"
+  }
+ ],
+ "moves": {
+  "arrows": {
+   "kind": "volley",
+   "near": 3.0,
+   "far": 40.0,
+   "wind": 0.9,
+   "what": "arrow",
+   "shots": 8,
+   "radius": 1.4,
+   "dmg": 12,
+   "every": 8
+  },
+  "arrows14": {
+   "kind": "volley",
+   "near": 3.0,
+   "far": 40.0,
+   "wind": 0.9,
+   "what": "arrow",
+   "shots": 15,
+   "radius": 1.4,
+   "dmg": 11,
+   "every": 8,
+   "each": 0.18,
+   "open": 2.6
+  },
+  "snakes": {
+   "kind": "lanes",
+   "near": 2.0,
+   "far": 40.0,
+   "wind": 1.25,
+   "count": 3,
+   "wide": 1.6,
+   "dmg": 17,
+   "every": 9
+  },
+  "lanes": {
+   "kind": "lanes",
+   "near": 2.0,
+   "far": 40.0,
+   "wind": 1.25,
+   "count": 4,
+   "wide": 1.5,
+   "dmg": 16,
+   "every": 9,
+   "spread": 0.45
+  },
+  "lanes5": {
+   "kind": "lanes",
+   "near": 2.0,
+   "far": 40.0,
+   "wind": 1.25,
+   "count": 6,
+   "wide": 1.5,
+   "dmg": 15,
+   "every": 9,
+   "spread": 0.36,
+   "open": 2.6
+  },
+  "hunt": {
+   "kind": "step",
+   "near": 0,
+   "far": 40.0,
+   "gone": 0.65,
+   "times": 3,
+   "every": 9,
+   "blow": {
+    "clip": "Sword_Regular_A",
+    "wind": 0.8,
+    "arc": 150,
+    "range": 4.2,
+    "dmg": 14
+   },
+   "then": "slam"
+  },
+  "cut": {
+   "kind": "swing",
+   "near": 0,
+   "far": 5.0,
+   "blows": [
+    {
+     "clip": "Two_Hand_Swing",
+     "wind": 0.75,
+     "arc": 150,
+     "range": 4.0,
+     "dmg": 18
+    },
+    {
+     "clip": "Sword_Regular_C",
+     "wind": 0.55,
+     "arc": 150,
+     "range": 4.0,
+     "dmg": 16
+    }
+   ]
+  },
+  "cut3": {
+   "kind": "swing",
+   "near": 0,
+   "far": 5.0,
+   "blows": [
+    {
+     "clip": "Two_Hand_Swing",
+     "wind": 0.7,
+     "arc": 150,
+     "range": 4.0,
+     "dmg": 16
+    },
+    {
+     "clip": "Sword_Regular_C",
+     "wind": 0.56,
+     "arc": 150,
+     "range": 4.0,
+     "dmg": 15
+    },
+    {
+     "clip": "Sword_Regular_A",
+     "wind": 0.85,
+     "arc": 360,
+     "range": 4.2,
+     "dmg": 19
+    }
+   ],
+   "tired": 1.3
+  },
+  "slam": {
+   "kind": "slam",
+   "near": 0,
+   "far": 8.0,
+   "wind": 1.05,
+   "radius": 4.2,
+   "dmg": 26,
+   "open": 2.8
+  },
+  "ghosts": {
+   "kind": "copies",
+   "near": 0,
+   "far": 40.0,
+   "count": 3,
+   "last": 10,
+   "every": 22,
+   "open": 3.4,
+   "says": "Only one of them throws a shadow. Sunlight burns the others"
+  },
+  "ghosts5": {
+   "kind": "copies",
+   "near": 0,
+   "far": 40.0,
+   "count": 5,
+   "last": 10,
+   "every": 22,
+   "open": 3.4,
+   "says": "Five lies and one truth"
+  }
+ },
+ "arena": {
+  "pillars": [
+   [
+    -8.0,
+    5.0,
+    0.3,
+    0.95
+   ],
+   [
+    7.6,
+    -3.8,
+    1.4,
+    0.9
+   ],
+   [
+    2.5,
+    8.6,
+    2.3,
+    0.95
+   ],
+   [
+    -7.6,
+    -7.0,
+    0.9,
+    0.85
+   ]
+  ],
+  "smoke_height": 1.7
+ },
+ "adorn": [
+  "crown"
+ ],
+ "smoky": true,
+ "guard": {
+  "share": 0.3,
+  "by": [
+   "surya",
+   "heavy"
+  ],
+  "secs": 7,
+  "says": "The sunlight finds him!",
+  "hint": "Your blows go through him. Shine sunlight on him"
+ },
+ "last": "Father... the altar... they knew..."
+}

@@ -31,6 +31,15 @@ const KINDS := {
 		"tints": [Color(1, 1, 1)],
 		"idle": "Spell_Simple_Idle", "walk": "Spell_Simple_Idle", "run": "Spell_Simple_Idle", "hp": 30.0, "speed": 4.6, "dmg": 8.0, "reach": 11.0, "radius": 0.45,
 		"blows": ["Spell_Simple_Shoot"], "windup": 0.6},
+	## Friends who spar with him (tasks/fight.gd): they yield, nobody is hurt.
+	"sparrer": {"body": "runner", "right": "", "left": "", "tall": 1.7, "melee": true, "heavy": true, "friend": ["Enough! You are quick, prince", "Ha! Well struck"],
+		"tints": [Color("ffd2a0"), Color("c8d4e0"), Color("e0b888"), Color("ffffff")],
+		"idle": "Idle", "run": "Jog_Fwd", "hp": 95.0, "speed": 5.0, "dmg": 5.0, "reach": 1.9, "radius": 0.45,
+		"blows": ["Melee_Hook", "Zombie_Scratch"], "windup": 0.5},
+	"ghoul": {"body": "scout", "right": "", "left": "", "tall": 1.72, "melee": true,
+		"tints": [Color(0.55, 0.62, 0.55), Color(0.62, 0.55, 0.6)],
+		"idle": "Zombie_Idle", "walk": "Walk", "run": "Jog_Fwd", "hp": 34.0, "speed": 3.6, "dmg": 8.0, "reach": 1.7, "radius": 0.42,
+		"blows": ["Zombie_Scratch"], "windup": 0.6},
 	"brute": {"body": "vikata", "right": "parashu", "left": "", "tall": 3.7, "heavy": true,
 		"tints": [Color(1, 1, 1)],
 		"idle": "Idle", "run": "Walk", "hp": 700.0, "speed": 3.2, "dmg": 22.0, "reach": 3.5, "radius": 1.1,
@@ -80,12 +89,141 @@ static func dress(meshes: Array, body: String, tint: Color) -> void:
 		dark.skeleton = m.skeleton
 
 
+## The head of a body alone (skin, then crown and earrings), as a mesh that hangs
+## from the bone DEF-head: for Ravana, who has ten.
+static var _heads := {}
+
+
+static func head_mesh(meshes: Array, skel: Skeleton3D, body: String) -> Array:
+	if _heads.has(body):
+		return _heads[body]
+	var root := skel.find_bone("DEF-head")
+	var out := []
+	for m: MeshInstance3D in meshes:
+		if m.skin == null or m.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
+			continue
+		var on_head := {}
+		for i in m.skin.get_bind_count():
+			var b := skel.find_bone(m.skin.get_bind_name(i)) if m.skin.get_bind_name(i) != &"" else m.skin.get_bind_bone(i)
+			while b >= 0 and b != root:
+				b = skel.get_bone_parent(b)
+			if b == root:
+				on_head[i] = m.skin.get_bind_pose(i)
+		var mesh := ArrayMesh.new()
+		for s in m.mesh.get_surface_count():
+			var a := m.mesh.surface_get_arrays(s)
+			var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+			var bones: PackedInt32Array = a[Mesh.ARRAY_BONES]
+			var w: PackedFloat32Array = a[Mesh.ARRAY_WEIGHTS]
+			var per := bones.size() / v.size()
+			var main := PackedInt32Array()
+			main.resize(v.size())
+			for i in v.size():
+				var best := i * per
+				for k in per:
+					if w[i * per + k] > w[best]:
+						best = i * per + k
+				main[i] = bones[best] if on_head.has(bones[best]) else -1
+			var hang := skel.get_bone_global_rest(root).affine_inverse()
+			var keep := PackedInt32Array()
+			var idx: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+			for i in range(0, idx.size(), 3):
+				if main[idx[i]] >= 0 and main[idx[i + 1]] >= 0 and main[idx[i + 2]] >= 0:
+					keep.append_array([idx[i], idx[i + 1], idx[i + 2]])
+			if keep.is_empty():
+				continue
+			var used := {}
+			var nv := PackedVector3Array()
+			var nn := PackedVector3Array()
+			var nu := PackedVector2Array()
+			var nc := PackedColorArray()
+			var nt := PackedFloat32Array()
+			var ni := PackedInt32Array()
+			var uv: Variant = a[Mesh.ARRAY_TEX_UV]
+			var col: Variant = a[Mesh.ARRAY_COLOR]
+			var tan_: Variant = a[Mesh.ARRAY_TANGENT]
+			for i in keep:
+				if not used.has(i):
+					used[i] = nv.size()
+					var b := skel.find_bone(m.skin.get_bind_name(main[i])) if m.skin.get_bind_name(main[i]) != &"" else m.skin.get_bind_bone(main[i])
+					var x: Transform3D = hang * skel.get_bone_global_rest(b) * (on_head[main[i]] as Transform3D)
+					nv.append(x * v[i])
+					nn.append((x.basis * a[Mesh.ARRAY_NORMAL][i]).normalized())
+					if uv != null:
+						nu.append(uv[i])
+					if col != null:
+						nc.append(col[i])
+					if tan_ != null:
+						var t := (x.basis * Vector3(tan_[i * 4], tan_[i * 4 + 1], tan_[i * 4 + 2])).normalized()
+						nt.append_array([t.x, t.y, t.z, tan_[i * 4 + 3]])
+				ni.append(used[i])
+			var o := []
+			o.resize(Mesh.ARRAY_MAX)
+			o[Mesh.ARRAY_VERTEX] = nv
+			o[Mesh.ARRAY_NORMAL] = nn
+			o[Mesh.ARRAY_INDEX] = ni
+			if nu.size() > 0:
+				o[Mesh.ARRAY_TEX_UV] = nu
+			if nc.size() > 0:
+				o[Mesh.ARRAY_COLOR] = nc
+			if nt.size() > 0:
+				o[Mesh.ARRAY_TANGENT] = nt
+			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, o)
+		if mesh.get_surface_count() > 0:
+			out.append([mesh, m.name.begins_with("Body")])
+	_heads[body] = out
+	return out
+
+
+## Nine more heads beside his own: four on one side, five on the other.
+static func ten_heads(meshes: Array, skel: Skeleton3D, body: String, tint: Color) -> void:
+	var at := BoneAttachment3D.new()
+	at.bone_name = "DEF-head"
+	skel.add_child(at)
+	# the bone's own axes: which way is up, and which way he looks
+	var up := skel.get_bone_global_rest(skel.find_bone("DEF-head")).basis.orthonormalized().inverse()
+	var hm := head_mesh(meshes, skel, body)
+	var gold := StandardMaterial3D.new()
+	gold.albedo_color = Color(0.95, 0.68, 0.22)
+	gold.metallic = 0.6
+	gold.roughness = 0.35
+	for i in 9:
+		var k := i - 4 if i < 4 else i - 3
+		var h := Node3D.new()
+		var turn := Basis(Vector3.UP, k * 0.13)
+		h.transform = Transform3D(up * turn * up.inverse(), up * Vector3(k * 0.25, -absf(k) * 0.02, -absf(k) * 0.035)).scaled_local(Vector3.ONE * (1.0 - absf(k) * 0.045))
+		for m in hm:
+			if not m[1]:
+				continue # his own head alone wears the great headdress
+			var o := MeshInstance3D.new()
+			o.mesh = m[0]
+			for s in o.mesh.get_surface_count():
+				o.set_surface_override_material(s, skin_mat(body, tint))
+			h.add_child(o)
+		for part in [[0.105, 0.085, 0.07, 0.17], [0.085, 0.015, 0.2, 0.3]]: # a crown for each
+			var c := MeshInstance3D.new()
+			var y := CylinderMesh.new()
+			y.bottom_radius = part[0]
+			y.top_radius = part[1]
+			y.height = part[2]
+			y.radial_segments = 12
+			c.mesh = y
+			c.material_override = gold
+			c.transform = Transform3D(up, up * Vector3(0, part[3], 0.0))
+			h.add_child(c)
+		at.add_child(h)
+
+
+static func dir_of(body: String) -> String:
+	return DIR if ResourceLoader.exists(DIR + body + ".glb") else "res://slice/assets/vanara/"
+
+
 static func skin_mat(body: String, tint: Color) -> ShaderMaterial:
 	if not _mats.has(body):
 		var m := ShaderMaterial.new()
 		m.shader = load("res://slice/rakshasa_skin.gdshader")
-		m.set_shader_parameter("albedo_tex", load(DIR + body + "_skin.png"))
-		m.set_shader_parameter("normal_tex", load(DIR + body + "_normal.png"))
+		m.set_shader_parameter("albedo_tex", load(dir_of(body) + body + "_skin.png"))
+		m.set_shader_parameter("normal_tex", load(dir_of(body) + body + "_normal.png"))
 		m.set_shader_parameter("noise_tex", noise())
 		if ResourceLoader.exists(DIR + body + "_glow.png"):
 			m.set_shader_parameter("glow_tex", load(DIR + body + "_glow.png"))

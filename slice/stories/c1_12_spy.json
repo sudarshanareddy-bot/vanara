@@ -1,0 +1,42 @@
+{
+	"about": "Spy in the Rain",
+	"films": {
+		"ending": [
+			{
+				"picture": "council",
+				"from": [0.5, 0.5, 0.5],
+				"to": [0.5, 0.45, 0.9],
+				"tag": "Valmiki, Kishkindha Kanda 31 to 35",
+				"says": "The rain stopped, and Sugriva had forgotten his promise. Lakshmana came through the city with his bowstring humming. Angada was the first to meet him. It was Tara who walked up to that anger and calmed it with nothing but words."
+			},
+			{
+				"picture": "kishkindha",
+				"from": [0.6, 0.3, 0.5],
+				"to": [0.5, 0.4, 0.8],
+				"tag": "Valmiki, Kishkindha Kanda 37",
+				"says": "And Sugriva, ashamed, sent out the call: to every mountain, every forest, every shore. Come."
+			}
+		]
+	},
+	"cast": {
+		"chapala": [{"when": ["!said:nose"], "at": [1.6, 1.6], "yaw": 225}],
+		"shuka": [{"when": ["done:cornered", "!done:name"], "at": [4, 103], "yaw": 180}]
+	},
+	"talks": [
+		{
+			"id": "nose",
+			"who": "chapala",
+			"when": ["!said:nose"],
+			"lines": [
+				[
+					"chapala",
+					"There is a new boy in the kitchen. Everybody likes him. He asks how many bears there are, and when the rain stops, and where Rama sleeps."
+				],
+				["angada", "Boys ask things."],
+				["chapala", "Wet fur smells, prince. All of us smell tonight. He does not. He smells of nothing at all."]
+			],
+			"calls": "Psst. Angada. Do not look at the kitchen."
+		}
+	],
+	"earned": [{"card": "shukaname", "when": ["done:name"]}]
+}

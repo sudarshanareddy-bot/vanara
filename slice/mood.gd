@@ -56,7 +56,7 @@ func setup(level: SliceLevel) -> void:
 	for m in lv.missions:
 		if not m.d.guards.is_empty():
 			sites.append({"id": m.id, "at": Vector2(m.d.area[0], m.d.area[1]), "reach": m.d.area[2] + 5.0, "front": -9.0, "beaten": false})
-	if not lv.plan.boss.is_empty():
+	if not lv.plan.boss.is_empty() and lv.plan.boss.burnt > 0:
 		sites.append({"id": "boss", "at": Vector2(lv.plan.boss_at.x, lv.plan.boss_at.z), "reach": lv.plan.boss.burnt * REACH, "front": -9.0, "beaten": false})
 	for f in get_tree().get_nodes_in_group("camp_fire"):
 		_fires.append(f)
@@ -186,7 +186,7 @@ func _tick_air(dt: float) -> void:
 
 ## Light and haze between calm (0) and dread (1); `glad` lifts it for a while.
 func show_air(k: float, glad := 0.0) -> void:
-	light(lv.env, _sun, lv.weather.now, k, glad)
+	light(lv.env, _sun, lv.weather.now, k * float(lv.plan.realm.dread), glad)
 
 
 ## The light of this sky, under this much dread.

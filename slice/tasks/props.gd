@@ -1,0 +1,188 @@
+class_name SliceProps
+extends RefCounted
+## Small things the steps of a level use: to gather, to carry, to break, to
+## light. Each is a short list of plain shapes, so that a new one is a line or
+## two, and an artist can swap any of them for a real model.
+##
+## A part: [shape, size, place, colour, turn]. Shapes: box, ball, rod
+## [radius below, radius above, height], ring [radius, thickness].
+
+const WOOD := Color(0.36, 0.22, 0.11)
+const DARK := Color(0.2, 0.12, 0.07)
+const BRASS := Color(0.86, 0.6, 0.2)
+const STONE := Color(0.62, 0.58, 0.52)
+const IRON := Color(0.18, 0.17, 0.17)
+const CLAY := Color(0.6, 0.31, 0.17)
+const CLOTH := Color(0.75, 0.6, 0.36)
+const RED := Color(0.65, 0.09, 0.05)
+const GREEN := Color(0.17, 0.33, 0.09)
+
+static var _mats := {}
+
+
+static func parts(kind: String) -> Array:
+	match kind:
+		"sandalwood":
+			return [["rod", [0.09, 0.08, 1.5], [0, 0.1, -0.12], Color(0.62, 0.38, 0.22), [0, 0, 90]], ["rod", [0.09, 0.08, 1.4], [0, 0.1, 0.1], Color(0.56, 0.33, 0.18), [0, 0, 90]], ["rod", [0.08, 0.08, 1.45], [0, 0.25, 0], Color(0.66, 0.42, 0.25), [0, 0, 90]], ["ring", [0.2, 0.03], [0.4, 0.16, 0], RED, [0, 0, 90]], ["ring", [0.2, 0.03], [-0.4, 0.16, 0], RED, [0, 0, 90]]]
+		"flower":
+			var out := [["rod", [0.3, 0.36, 0.2], [0, 0.1, 0], CLOTH, []]]
+			for i in 14:
+				var a := i * 2.4
+				var r := 0.3 * sqrt((i + 0.5) / 14.0)
+				out.append(["ball", [0.095], [cos(a) * r, 0.24 + 0.06 * (1.0 - r / 0.3), sin(a) * r], [Color(1.0, 0.55, 0.05), Color(0.95, 0.9, 0.75), Color(0.85, 0.15, 0.2)][i % 3], []])
+			return out
+		"sack":
+			return [["ball", [0.34, 0.5], [0, 0.25, 0], CLOTH, []], ["ball", [0.12, 0.2], [0, 0.52, 0], CLOTH.darkened(0.15), []], ["ring", [0.1, 0.03], [0, 0.47, 0], RED, []]]
+		"jar", "water":
+			return [["ball", [0.28, 0.46], [0, 0.24, 0], CLAY if kind == "jar" else BRASS, []], ["rod", [0.12, 0.17, 0.16], [0, 0.5, 0], CLAY if kind == "jar" else BRASS, []], ["ring", [0.16, 0.03], [0, 0.58, 0], (CLAY if kind == "jar" else BRASS).lightened(0.15), []]]
+		"honey":
+			return [["ball", [0.3, 0.46], [0, 0.24, 0], Color(0.92, 0.6, 0.12), []], ["ring", [0.24, 0.03], [0, 0.34, 0], WOOD, []], ["ball", [0.14, 0.2], [0, 0.46, 0], Color(0.98, 0.74, 0.25), []]]
+		"chest":
+			return [["box", [0.8, 0.42, 0.5], [0, 0.21, 0], WOOD, []], ["rod", [0.25, 0.25, 0.8], [0, 0.42, 0], WOOD.lightened(0.08), [0, 0, 90]], ["box", [0.06, 0.62, 0.54], [-0.26, 0.33, 0], BRASS, []], ["box", [0.06, 0.62, 0.54], [0.26, 0.33, 0], BRASS, []], ["ball", [0.07], [0, 0.4, 0.27], BRASS, []]]
+		"block":
+			return [["box", [1.15, 0.62, 0.95], [0, 0.31, 0], STONE, []], ["box", [0.5, 0.03, 0.05], [0, 0.63, 0.1], Color(0.95, 0.45, 0.08), []], ["box", [0.05, 0.03, 0.4], [-0.1, 0.63, 0], Color(0.95, 0.45, 0.08), []], ["box", [0.05, 0.03, 0.3], [0.16, 0.63, -0.02], Color(0.95, 0.45, 0.08), []]]
+		"timber":
+			return [["rod", [0.17, 0.15, 2.4], [0, 0.17, 0], WOOD, [0, 0, 90]], ["ring", [0.17, 0.03], [0.7, 0.17, 0], CLOTH, [0, 0, 90]], ["ring", [0.17, 0.03], [-0.7, 0.17, 0], CLOTH, [0, 0, 90]]]
+		"flame":
+			return [["rod", [0.05, 0.07, 0.8], [0, 0.4, 0], DARK, []], ["rod", [0.09, 0.15, 0.2], [0, 0.85, 0], BRASS, []], ["fire", [0.32], [0, 0.95, 0], RED, []]]
+		"turtle":
+			return [["ball", [0.42, 0.42], [0, 0.2, 0], Color(0.2, 0.3, 0.16), []], ["ball", [0.12, 0.18], [0, 0.18, 0.5], Color(0.4, 0.42, 0.24), []], ["ball", [0.16, 0.08], [0.4, 0.08, 0.25], Color(0.4, 0.42, 0.24), []], ["ball", [0.16, 0.08], [-0.4, 0.08, 0.25], Color(0.4, 0.42, 0.24), []], ["ball", [0.13, 0.07], [0.32, 0.08, -0.3], Color(0.4, 0.42, 0.24), []], ["ball", [0.13, 0.07], [-0.32, 0.08, -0.3], Color(0.4, 0.42, 0.24), []]]
+		"squirrel":
+			return [["ball", [0.11, 0.2], [0, 0.12, 0], Color(0.5, 0.36, 0.2), []], ["ball", [0.075, 0.13], [0, 0.24, 0.09], Color(0.55, 0.4, 0.24), []], ["ball", [0.09, 0.4], [0, 0.24, -0.16], Color(0.62, 0.48, 0.3), [-25, 0, 0]], ["box", [0.015, 0.02, 0.2], [0, 0.22, -0.01], Color(0.95, 0.9, 0.75), []]]
+		"nest":
+			return [["ring", [0.55, 0.16], [0, 0.14, 0], DARK, []], ["ring", [0.42, 0.13], [0, 0.08, 0], WOOD, []], ["ball", [0.15, 0.36], [0.1, 0.24, 0.05], Color(0.93, 0.88, 0.76), []], ["ball", [0.15, 0.36], [-0.16, 0.23, -0.05], Color(0.93, 0.86, 0.72), []]]
+		"cage":
+			var out := [["rod", [0.62, 0.62, 0.08], [0, 0.05, 0], DARK, []], ["ring", [0.6, 0.05], [0, 0.7, 0], DARK, []], ["rod", [0.62, 0.04, 0.36], [0, 1.45, 0], DARK, []], ["ball", [0.13, 0.24], [0.1, 0.32, 0], Color(0.15, 0.4, 0.75), []], ["ball", [0.12, 0.22], [-0.2, 0.3, 0.1], Color(0.8, 0.35, 0.1), []]]
+			for i in 10:
+				out.append(["rod", [0.025, 0.025, 1.25], [cos(TAU * i / 10) * 0.58, 0.65, sin(TAU * i / 10) * 0.58], WOOD, []])
+			return out
+		"thorns":
+			var out := []
+			for i in 13:
+				var a := i * 2.4
+				out.append(["rod", [0.07, 0.015, 1.9 + 0.5 * sin(i * 3.0)], [cos(a) * 0.5, 0.75, sin(a) * 0.5], DARK.lerp(RED, 0.2 * (i % 3)), [40.0 * cos(a), 30.0 * i, 40.0 * sin(a)]])
+			return out
+		"chain":
+			var out := [["rod", [0.3, 0.24, 1.3], [0, 0.6, 0], STONE.darkened(0.3), []]]
+			for i in 7:
+				out.append(["ring", [0.17, 0.05], [0.2 + i * 0.22, 0.95 - i * 0.12, 0], IRON, [90.0 * (i % 2), 0, 20]])
+			return out
+		"banner":
+			return [["rod", [0.06, 0.05, 3.4], [0, 1.7, 0], WOOD, []], ["box", [1.1, 0.8, 0.04], [0.58, 2.85, 0], Color(0.95, 0.5, 0.08), []], ["ball", [0.12], [0, 3.45, 0], BRASS, []], ["ball", [0.2, 0.4], [0.6, 2.85, 0], Color(1.0, 0.85, 0.4), []]]
+		"black_banner":
+			return [["rod", [0.06, 0.05, 3.4], [0, 1.7, 0], DARK, []], ["box", [1.1, 0.8, 0.04], [0.58, 2.85, 0], Color(0.12, 0.03, 0.04), []], ["ball", [0.2, 0.4], [0.6, 2.85, 0], RED, []]]
+		"brazier":
+			return [["rod", [0.3, 0.12, 0.3], [0, 0.15, 0], IRON, []], ["rod", [0.06, 0.06, 0.7], [0, 0.5, 0], IRON, []], ["rod", [0.16, 0.42, 0.3], [0, 0.95, 0], BRASS.darkened(0.3), []]]
+		"altar":
+			return [["box", [1.5, 0.3, 1.5], [0, 0.15, 0], STONE, []], ["box", [1.15, 0.3, 1.15], [0, 0.43, 0], STONE.lightened(0.05), []], ["box", [0.8, 0.5, 0.8], [0, 0.8, 0], STONE, []], ["rod", [0.45, 0.5, 0.08], [0, 1.08, 0], BRASS, []]]
+		"herb":
+			return [["ball", [0.2, 0.26], [0, 0.18, 0], Color(0.35, 0.75, 0.35), []], ["ball", [0.09], [0.1, 0.33, 0.05], Color(0.8, 1.0, 0.7), []], ["ball", [0.08], [-0.1, 0.3, 0.02], Color(0.75, 1.0, 0.8), []]]
+		"jewel":
+			return [["ring", [0.24, 0.05], [0, 0.3, 0], BRASS, [90, 0, 0]], ["ball", [0.09], [0, 0.08, 0.02], Color(0.8, 0.05, 0.12), []], ["ball", [0.06], [0.18, 0.15, 0.02], Color(0.1, 0.55, 0.3), []], ["ball", [0.06], [-0.18, 0.15, 0.02], Color(0.1, 0.3, 0.75), []]]
+		"snare":
+			return [["ring", [0.5, 0.04], [0, 0.05, 0], CLOTH, []], ["rod", [0.05, 0.04, 1.4], [0.55, 0.6, 0], WOOD, [0, 0, 25]]]
+		"diya":
+			return [["ball", [0.2, 0.14], [0, 0.08, 0], CLAY, []], ["fire", [0.14], [0, 0.14, 0.08], RED, []]]
+		"drum":
+			return [["rod", [0.4, 0.4, 0.75], [0, 0.55, 0], RED, []], ["rod", [0.42, 0.42, 0.06], [0, 0.94, 0], Color(0.85, 0.76, 0.58), []], ["ring", [0.41, 0.04], [0, 0.85, 0], BRASS, []]]
+		"wreck":
+			return [["box", [1.6, 0.18, 0.5], [0, 0.2, 0], WOOD, [0, 20, 12]], ["box", [1.2, 0.14, 0.4], [0.3, 0.42, 0.2], DARK, [10, -30, -8]], ["rod", [0.06, 0.06, 1.6], [-0.3, 0.6, 0], DARK, [0, 0, 55]]]
+		"plate":
+			return [["rod", [1.05, 1.0, 0.14], [0, 0.05, 0], BRASS.darkened(0.25), []], ["ring", [0.75, 0.05], [0, 0.13, 0], BRASS, []]]
+		"stone":
+			return [["rock", [0.62, 1], [0, 0.12, 0], STONE, [0, 30, 0]], ["rock", [0.36, 4], [0.5, 0.05, 0.15], STONE, []]]
+		"rock": # a thing to stand round and keep
+			return [["rock", [1.15, 2], [0, 0.3, 0], STONE, [0, 70, 0]], ["rock", [0.6, 5], [0.95, 0.1, 0.3], STONE, []]]
+	return [["ball", [0.3], [0, 0.3, 0], STONE, []]]
+
+
+static func make(kind: String, glow := false) -> Node3D:
+	var root := Node3D.new()
+	for p in parts(kind):
+		if p[0] == "fire":
+			var f := SliceFx.fire(p[1][0], true)
+			f.position = Vector3(p[2][0], p[2][1], p[2][2])
+			root.add_child(f)
+			continue
+		var m := MeshInstance3D.new()
+		var s: Array = p[1]
+		match p[0]:
+			"rock":
+				m.mesh = SliceBoulders.models()[s[1]]
+				m.scale = Vector3.ONE * float(s[0])
+			"box":
+				var b := BoxMesh.new()
+				b.size = Vector3(s[0], s[1], s[2])
+				m.mesh = b
+			"ball":
+				var b := SphereMesh.new()
+				b.radius = s[0]
+				b.height = s[1] if s.size() > 1 else s[0] * 2.0
+				b.radial_segments = 14
+				b.rings = 7
+				m.mesh = b
+			"rod":
+				var c := CylinderMesh.new()
+				c.bottom_radius = s[0]
+				c.top_radius = s[1]
+				c.height = s[2]
+				c.radial_segments = 14
+				m.mesh = c
+			"ring":
+				var t := TorusMesh.new()
+				t.outer_radius = s[0]
+				t.inner_radius = s[0] - s[1] * 2.0 if s[0] > s[1] * 2.0 else 0.01
+				t.rings = 18
+				t.ring_segments = 6
+				m.mesh = t
+		m.material_override = _mat(p[3])
+		m.position = Vector3(p[2][0], p[2][1], p[2][2])
+		if p[0] == "rock":
+			m.rotation_degrees = Vector3(0, p[4][1] if not p[4].is_empty() else 0.0, 0)
+		elif not p[4].is_empty():
+			m.rotation_degrees = Vector3(p[4][0], p[4][1], p[4][2])
+		root.add_child(m)
+	if glow:
+		var l := OmniLight3D.new()
+		l.light_color = Color(1.0, 0.75, 0.35)
+		l.light_energy = 0.9
+		l.omni_range = 3.0
+		l.position.y = 1.1
+		root.add_child(l)
+	return root
+
+
+static func _mat(c: Color) -> StandardMaterial3D:
+	if not _mats.has(c):
+		var m := StandardMaterial3D.new()
+		m.albedo_color = c
+		m.roughness = 0.85
+		if c.r > 0.8 and c.g > 0.5 and c.b < 0.3: # brass and gold
+			m.metallic = 0.55
+			m.roughness = 0.38
+		elif c.s < 0.25 and c.v > 0.2 and c.v < 0.8: # stone: the same photograph as the hills
+			m.albedo_color = c.lightened(0.25)
+			m.albedo_texture = load("res://slice/assets/env/granite/rock_boulder_dry_diff_1k.jpg")
+			m.uv1_triplanar = true
+			m.uv1_world_triplanar = false
+			m.uv1_scale = Vector3.ONE * 0.6
+		_mats[c] = m
+	return _mats[c]
+
+
+## A pale ring on the ground: put it here.
+static func slot(r := 0.8, c := Color(1.0, 0.8, 0.35)) -> MeshInstance3D:
+	var m := MeshInstance3D.new()
+	var t := TorusMesh.new()
+	t.outer_radius = r
+	t.inner_radius = r - 0.09
+	t.rings = 32
+	t.ring_segments = 5
+	m.mesh = t
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = Color(c, 0.75)
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.material_override = mat
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return m

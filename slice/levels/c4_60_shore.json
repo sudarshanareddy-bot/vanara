@@ -1,0 +1,191 @@
+{
+	"about": "Written by tools/levels (ch4.py). See tools/levels/kit.py before changing it by hand.",
+	"format": 1,
+	"id": "c4_60_shore",
+	"name": "Lanka's Shore",
+	"kicker": "CHAPTER FOUR",
+	"intro": "The last stones are laid in fog. Then the fog lifts.",
+	"number": 60,
+	"chapter": 4,
+	"source": "Valmiki, Yuddha Kanda 22 and 24, and a side story",
+	"goal": "Be the first across",
+	"seed": 160,
+	"realm": "bridge",
+	"start": [0, 0],
+	"trail": [
+		[0, 0, 0, 0, 5.0],
+		[0, 0, 2, 24, 3.2],
+		[2, 24, 2, 24, 4.3],
+		[2, 24, -2, 48, 3.2],
+		[-2, 48, -2, 48, 5.0],
+		[-2, 48, 2, 72, 3.2],
+		[2, 72, 2, 72, 5.0],
+		[2, 72, 0, 96, 3.2],
+		[0, 96, 0, 96, 7.2],
+		[0, 96, 4, 118, 3.2],
+		[4, 118, 4, 118, 6.5]
+	],
+	"sky": {"time": "morning", "weather": "mist", "changes": [{"after": "across", "time": "morning", "weather": "clear"}]},
+	"tasks": [
+		{
+			"type": "talk",
+			"id": "t_ride",
+			"title": "Lakshmana",
+			"kicker": "CHAPTER FOUR",
+			"goal": "Speak with Lakshmana",
+			"area": [0, 0, 7],
+			"entry": [0, 0],
+			"main": true,
+			"say": "ride",
+			"clear": [[0, 0, 7]]
+		},
+		{
+			"type": "escort",
+			"id": "across",
+			"title": "A Hundred Yojanas",
+			"kicker": "CHAPTER FOUR",
+			"goal": "Run to the end of the bridge with Lakshmana",
+			"area": [0, 0, 7],
+			"entry": [0, 0],
+			"after": "t_ride",
+			"main": true,
+			"done": {"title": "Everybody who built it saw you run on it", "lore": "They are shouting your name. You had not known that they knew it."},
+			"name": "Lakshmana",
+			"look": "prince",
+			"tint": "ffffff",
+			"at": [0.0, 0.0],
+			"path": [
+				[0.7, 8.0],
+				[1.3, 16.0],
+				[2.0, 24.0],
+				[0.7, 32.0],
+				[-0.7, 40.0],
+				[-2.0, 48.0],
+				[-0.7, 56.0],
+				[0.7, 64.0],
+				[2.0, 72.0],
+				[1.3, 80.0],
+				[0.7, 88.0],
+				[0.0, 96.0]
+			],
+			"waves": [
+				{"at": 4, "guards": [["scout", -0.2, 53.1], ["scout", 1.5, 43.9], ["warrior", -7.3, 47.1]]},
+				{"at": 8, "guards": [["archer", 3.8, 77.1], ["warrior", 7.1, 70.2], ["scout", 0.2, 66.9], ["archer", -3.1, 73.8]]}
+			],
+			"rides": true,
+			"begin": "Take Lakshmana on your shoulders",
+			"asks": "Whenever you are ready.",
+			"thanks": "Put me down here. I would like to walk the last step.",
+			"danger": "On the left! I have him.",
+			"clear": [[0, 0, 7]]
+		},
+		{
+			"type": "fight",
+			"id": "landing",
+			"title": "The First to Jump",
+			"kicker": "CHAPTER FOUR",
+			"goal": "Take the beach",
+			"area": [0, 96, 10],
+			"entry": [0, 96],
+			"after": "across",
+			"main": true,
+			"done": {"title": "One foot on Lanka", "lore": "The sand here is red."},
+			"guards": [
+				{"kind": "warrior", "at": [3.0, 101.2]},
+				{"kind": "warrior", "at": [6.0, 96.0]},
+				{"kind": "brute", "at": [3.0, 90.8]},
+				{"kind": "archer", "at": [-3.0, 90.8]},
+				{"kind": "scout", "at": [-6.0, 96.0]},
+				{"kind": "warrior", "at": [-3.0, 101.2], "beat": [[-3.0, 101.2], [3.0, 90.8]]}
+			],
+			"clear": [[0, 96, 11]]
+		},
+		{
+			"type": "defend",
+			"id": "banner",
+			"title": "The Banner on the Beach",
+			"kicker": "CHAPTER FOUR",
+			"goal": "Hold the banner until the army has crossed",
+			"area": [4, 118, 9],
+			"entry": [4, 118],
+			"after": "landing",
+			"main": true,
+			"done": {"title": "They come out of the fog", "lore": "And they do not stop coming until night."},
+			"at": [4, 119],
+			"what": "lamp",
+			"name": "Rama's banner",
+			"hp": 360,
+			"every": 22,
+			"begin": "Plant the banner",
+			"waves": [
+				[["warrior", 4.0, 126.4], ["scout", 12.4, 118.0], ["archer", 4.0, 109.6], ["warrior", -4.4, 118.0]],
+				[["brute", 9.4, 124.4], ["brute", 10.4, 112.6], ["archer", -1.4, 111.6], ["scout", -2.4, 123.4]],
+				[["warrior", 11.9, 120.9], ["sorcerer", 9.2, 111.4], ["brute", -0.7, 111.0], ["archer", -4.1, 120.3], ["warrior", 3.7, 126.4]]
+			],
+			"lost": "The banner falls. Plant it again",
+			"clear": [[4, 118, 10]]
+		},
+		{
+			"type": "talk",
+			"id": "t_free",
+			"title": "Set Him Free",
+			"kicker": "CHAPTER FOUR",
+			"goal": "Speak with Shuka",
+			"area": [4, 118, 9],
+			"entry": [4, 118],
+			"after": "banner",
+			"main": true,
+			"say": "free",
+			"clear": [[4, 118, 9]]
+		}
+	],
+	"lamps": [
+		{"id": "fog", "name": "The Fifth Day", "at": [5, 1], "wake": [3.0, 1.2]},
+		{"id": "beach", "name": "The Last Stone", "at": [6.5, 69], "wake": [4.5, 69.2]}
+	],
+	"camps": [],
+	"folk": [
+		{"at": [5.2, 3.0], "yaw": 240, "look": "runner", "tint": "c0a070", "clip": "Idle", "when": []},
+		{"at": [4.2, -4.2], "yaw": 315, "look": "jambavan", "tint": "c8a080", "clip": "Idle", "when": []},
+		{"at": [-3.0, -5.2], "yaw": 30, "look": "chapala", "tint": "e8703c", "clip": "Idle", "when": []},
+		{"at": [-5.8, 1.6], "yaw": 105, "look": "runner", "tint": "f0d890", "clip": "Idle", "when": []},
+		{"at": [7.2, 27.0], "yaw": 240, "look": "runner", "tint": "c0a070", "clip": "Idle", "when": []},
+		{"at": [6.2, 19.8], "yaw": 315, "look": "jambavan", "tint": "c8a080", "clip": "Idle", "when": []},
+		{"at": [-1.0, 18.8], "yaw": 30, "look": "chapala", "tint": "e8703c", "clip": "Idle", "when": []},
+		{"at": [-3.8, 25.6], "yaw": 105, "look": "runner", "tint": "f0d890", "clip": "Idle", "when": []},
+		{"at": [3.2, 51.0], "yaw": 240, "look": "runner", "tint": "c0a070", "clip": "Idle", "when": []},
+		{"at": [2.2, 43.8], "yaw": 315, "look": "jambavan", "tint": "c8a080", "clip": "Idle", "when": []},
+		{"at": [-5.0, 42.8], "yaw": 30, "look": "chapala", "tint": "e8703c", "clip": "Idle", "when": []},
+		{"at": [-7.8, 49.6], "yaw": 105, "look": "runner", "tint": "f0d890", "clip": "Idle", "when": []},
+		{"at": [7.2, 75.0], "yaw": 240, "look": "runner", "tint": "c0a070", "clip": "Idle", "when": []},
+		{"at": [6.2, 67.8], "yaw": 315, "look": "jambavan", "tint": "c8a080", "clip": "Idle", "when": []},
+		{"at": [-1.0, 66.8], "yaw": 30, "look": "chapala", "tint": "e8703c", "clip": "Idle", "when": []},
+		{"at": [-3.8, 73.6], "yaw": 105, "look": "runner", "tint": "f0d890", "clip": "Idle", "when": []}
+	],
+	"stakes": [[-6, 93], [6, 94], [-1, 120]],
+	"places": [{"id": "start", "name": "From the beginning", "what": "The last stones are laid in fog. Then the fog lifts."}],
+	"gift": "ocean",
+	"land": {"middle": [0, 59.0], "half": [21, 83.0]},
+	"ending": {
+		"title": "MORE FIRES THAN STARS",
+		"text": "That night the army lights its fires round Lanka, and there are more of them than stars.",
+		"page": "More Fires Than Stars",
+		"kicker": "End of Chapter Four",
+		"says": "That night the army lights its fires round Lanka, and there are more of them than stars."
+	},
+	"country": {
+		"hills": 1,
+		"places": [
+			{
+				"name": "Mahendra",
+				"kind": "hill",
+				"at": [230, 260],
+				"r": 130,
+				"h": 110,
+				"note": "The hill from which Hanuman leapt",
+				"map": [-0.4, -0.5]
+			}
+		]
+	},
+	"story": "c4_60_shore"
+}

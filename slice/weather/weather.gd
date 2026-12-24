@@ -112,11 +112,23 @@ func setup(level: SliceLevel) -> void:
 		show_now("day", "clear")
 
 
+## The air of this land laid over the sky.
+func _own(s: Dictionary) -> Dictionary:
+	var r := lv.plan.realm
+	var air := SliceRealm.col(r.air)
+	s.colour *= r.colour
+	s.power *= r.sun
+	s.fog_thick += r.haze
+	s.fog *= air
+	s.shade *= air
+	return s
+
+
 ## This sky at once, without a change to be seen.
 func show_now(time_: String, weather_: String) -> void:
 	time = time_
 	weather = weather_
-	_to = sky(time, weather)
+	_to = _own(sky(time, weather))
 	_from = _to
 	_k = 1.0
 	now = _to
@@ -141,7 +153,7 @@ func become(time_: String, weather_: String) -> void:
 	time = time_
 	weather = weather_
 	_from = now
-	_to = sky(time, weather)
+	_to = _own(sky(time, weather))
 	_k = 0.0
 
 

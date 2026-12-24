@@ -1,0 +1,64 @@
+{
+	"about": "Who Can Leap?",
+	"films": {
+		"ending": [
+			{
+				"picture": "hanuman",
+				"from": [0.5, 0.55, 0.45],
+				"to": [0.5, 0.45, 0.95],
+				"tag": "Valmiki, Kishkindha Kanda 67",
+				"says": "He grew until the flowers fell from the trees around him. He climbed Mahendra hill, and the hill groaned. \"I will go,\" he said, \"as an arrow goes from Rama's bow.\""
+			},
+			{
+				"picture": "search",
+				"from": [0.3, 0.4, 0.5],
+				"to": [0.5, 0.4, 0.8],
+				"tag": "Valmiki, Sundara Kanda 1",
+				"says": "And then the rock was empty, and there was a small dark dot over the sea. And there was nothing left for Angada to do but the thing that he was worst at. Wait."
+			}
+		]
+	},
+	"cast": {
+		"jambavan": [{"when": ["!done:leaps2"], "at": [1.6, 1.6], "yaw": 225}, {"when": ["done:leaps2"], "at": [14, 93], "yaw": 214}],
+		"nila": [{"when": [], "at": [-2.4, 2.4], "yaw": 135}],
+		"laghu": [{"when": [], "at": [-3.6, 0.4], "yaw": 96}],
+		"hanuman": [{"when": ["done:leaps2"], "at": [7, 95], "yaw": 135}]
+	},
+	"talks": [
+		{
+			"id": "count",
+			"who": "jambavan",
+			"when": ["!said:count"],
+			"lines": [
+				["jambavan", "Well? How far can each of you jump?"],
+				["nila", "Thirty yojanas. On a good day."],
+				["laghu", "Across that puddle. Twice."],
+				["jambavan", "I walked round the whole world once, when it was new. Now I could do ninety. Ninety is not a hundred."],
+				["angada", "I can do a hundred. I am not sure that I can do it back again."],
+				["jambavan", "Show me."]
+			],
+			"calls": "Come here, all of you. Let us count."
+		},
+		{
+			"id": "root",
+			"who": "jambavan",
+			"when": ["done:leaps2", "!said:root"],
+			"lines": [
+				["jambavan", "Yes. You can do it. And you will not go."],
+				["angada", "What?"],
+				["jambavan", "You are the root of this tree, child. One waters the root. One does not throw it into the sea."],
+				["?", [["Then we have lost.", "jambavan", "No. Look behind you."], ["Who else is there?", "jambavan", "Look behind you."]]],
+				[
+					"jambavan",
+					"Hanuman. Why do you sit there and say nothing? You jumped at the sun when you were a baby. You are the Wind's own son."
+				],
+				["hanuman", "I had forgotten."],
+				["jambavan", "I know. That is what old bears are for."],
+				["angada", "Go, Hanuman. We will stand on one leg until you come back, if that helps."],
+				["hanuman", "It will help, prince. More than you think."]
+			],
+			"calls": "Enough, child. Come here."
+		}
+	],
+	"earned": [{"card": "howfar", "when": ["said:count"]}, {"card": "root", "when": ["said:root"]}]
+}

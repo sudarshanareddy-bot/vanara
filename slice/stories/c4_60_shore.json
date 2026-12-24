@@ -1,0 +1,55 @@
+{
+	"about": "Lanka's Shore",
+	"films": {
+		"ending": [
+			{
+				"picture": "shuka",
+				"from": [0.5, 0.45, 0.5],
+				"to": [0.5, 0.45, 0.9],
+				"tag": "Valmiki, Yuddha Kanda 25 to 29",
+				"says": "Shuka told Ravana everything, no smaller and no bigger. He even said, \"Give her back.\" Ravana called him a coward and drove him out of the hall. It was the first honest report that he had made in years."
+			},
+			{
+				"picture": "ravana",
+				"from": [0.45, 0.4, 0.5],
+				"to": [0.5, 0.45, 0.9],
+				"tag": "Valmiki, Yuddha Kanda 38 to 41",
+				"says": "From the top of Suvela hill Sugriva saw Ravana on his tower, and before anybody could speak he had leapt over, torn off his crown and wrestled him on his own roof. Rama scolded him. Angada scolded him for longer."
+			}
+		]
+	},
+	"cast": {
+		"lakshmana": [{"when": ["!said:ride"], "at": [1.6, 1.6], "yaw": 225}, {"when": ["done:across"], "at": [4, 96], "yaw": 270}],
+		"shuka": [{"when": ["done:banner", "!said:free"], "at": [6, 123], "yaw": 202}],
+		"rama": [{"when": ["done:banner"], "at": [1.4, 123], "yaw": 153}]
+	},
+	"talks": [
+		{
+			"id": "ride",
+			"who": "lakshmana",
+			"when": ["!said:ride"],
+			"lines": [
+				["lakshmana", "Can you see it?"],
+				["angada", "Gold. On a mountain. It looks like a lamp that somebody left burning."],
+				["lakshmana", "Rama goes on Hanuman's shoulders. I thought... if you would not mind it again."],
+				["angada", "You are heavier than you were."],
+				["lakshmana", "It is the arrows."],
+				["angada", "Hold on to my crown. Not the ears."]
+			],
+			"calls": "Angada. The fog is lifting."
+		},
+		{
+			"id": "free",
+			"who": "shuka",
+			"when": ["done:banner", "!said:free"],
+			"lines": [
+				["rama", "The bridge is finished. Untie him."],
+				["shuka", "You are letting me go? I have seen all of it. I know every number. I shall have to tell him."],
+				["rama", "Tell him everything. Do not make it smaller, and do not make it bigger."],
+				["shuka", "You should have let them have me, Angada. That first day. It would have been so much simpler."],
+				["angada", "I know. Go on. Your lentils are getting cold."]
+			]
+		}
+	],
+	"earned": [{"card": "fivedays", "when": ["said:free"]}]
+}

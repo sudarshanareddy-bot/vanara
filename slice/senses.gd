@@ -12,6 +12,8 @@ const KINDS := {
 	"bruiser": {"far": 10.0, "low": 4.5, "arc": 80.0, "feel": 2.2, "quick": 0.7},
 	"archer": {"far": 18.0, "low": 8.0, "arc": 80.0, "feel": 2.2, "quick": 1.1},
 	"spy": {"far": 16.0, "low": 8.0, "arc": 70.0, "feel": 2.8, "quick": 1.3},
+	"ghoul": {"far": 11.0, "low": 6.0, "arc": 200.0, "feel": 3.5, "quick": 0.8},
+	"sparrer": {"far": 20.0, "low": 20.0, "arc": 360.0, "feel": 9.0, "quick": 3.0},
 	"brute": {"far": 40.0, "low": 40.0, "arc": 360.0, "feel": 40.0, "quick": 9.0},
 }
 

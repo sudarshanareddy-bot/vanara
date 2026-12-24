@@ -1,0 +1,497 @@
+extends RefCounted
+## A robot that plays any level from its first step to its last, whatever the
+## steps are (part=walk level=<id>). It walks where a way on foot leads, presses
+## the real buttons, and cannot be hurt. What it proves: that every step can be
+## finished and leads to the next, and that the level ends. It does not judge
+## how hard or how pretty the level is.
+
+var t: Node
+var lv: SliceLevel
+var h: SliceHero
+var _carried := 0
+var _shots := false
+var _shot_n := 0
+var _shot_for := ""
+var _shot_at := 0.0
+
+
+func run(from: Node, level: SliceLevel) -> void:
+	t = from
+	lv = level
+	h = lv.hero
+	h.max_hp = 99999.0
+	h.hp = 99999.0
+	lv.using_pad = true # he strikes where he looks, not where the mouse lies
+	_shots = "shots" in OS.get_cmdline_user_args()
+	if _shots: # drawing only what is kept saves most of the time
+		DirAccess.make_dir_recursive_absolute("res://shots/walk")
+		_small(true)
+	var turns := 0
+	while turns < 60 and lv.stage == "roam":
+		turns += 1
+		var m := _next()
+		if m == null:
+			break
+		var began := lv.elapsed
+		await _do(m)
+		_stop()
+		for a in ["s_interact", "s_attack", "s_gift", "s_jump"]:
+			if InputMap.has_action(a):
+				Input.action_release(a)
+		t._check(m.done, "%s: step \"%s\" (%s) can be done (%.0f s)" % [lv.plan.id, m.id, m.d.type, lv.elapsed - began])
+		if not m.done:
+			print("    he is at %s, step at %s, talk %s, hero input %s, mover %s" % [h.position, m.d.area, lv.story.talk.get("id", "-"), h.input_enabled, h.mover.state])
+			m.entered = true
+			m._finish()
+		await t._frames(20)
+	if not lv.plan.boss.is_empty():
+		await _boss()
+	for i in 900:
+		if lv.stage == "won":
+			break
+		if not lv.story.talk.is_empty():
+			await _press("s_interact")
+		await t._frames(2)
+	if _shots and "map" in OS.get_cmdline_user_args():
+		t.main.menu.chart(t.main.menu.pause)
+		await t._frames(10)
+		await _shoot("map")
+		t.main.menu.close()
+	await _shoot("end")
+	t._check(lv.stage == "won", "%s ends" % lv.plan.id)
+	print("  %s: %.0f s of play for the robot, set down %d times where he could not walk" % [lv.plan.id, lv.elapsed, _carried])
+
+
+func _next() -> SliceTask:
+	for m in lv.missions:
+		if m.d.main and not m.done and not m.waits():
+			return m
+	return null
+
+
+## With "shots": a picture of each step a moment after it began, and of the boss now and then.
+func _shoot(what: String) -> void:
+	if not _shots:
+		return
+	_small(false)
+	lv.hud.story_box.visible = false
+	lv.hud.visible = not lv.story.talk.is_empty() or what == "map"
+	for i in 3:
+		var ms := Time.get_ticks_msec()
+		await RenderingServer.frame_post_draw
+		print("      drawn in %.1f s" % ((Time.get_ticks_msec() - ms) / 1000.0))
+	t.get_viewport().get_texture().get_image().save_jpg("res://shots/walk/%s_%02d_%s.jpg" % [lv.plan.id, _shot_n, what], 0.85)
+	_small(true)
+	lv.hud.visible = true
+	_shot_n += 1
+
+
+## Between two pictures hardly anything is drawn.
+func _small(yes: bool) -> void:
+	t.get_viewport().disable_3d = yes
+
+
+# ------------------------------------------------------------------ hands and feet
+func _stop() -> void:
+	for a in ["s_left", "s_right", "s_up", "s_down"]:
+		Input.action_release(a)
+
+
+func _press(a: String, long := 3) -> void:
+	Input.action_press(a)
+	await t._frames(long)
+	Input.action_release(a)
+	await t._frames(3)
+
+
+func _steer(p: Vector3) -> void:
+	var v := (p - h.position) * Vector3(1, 0, 1)
+	var right := v.normalized().dot(Vector3(-1, 0, 1).normalized())
+	var up := v.normalized().dot(Vector3(1, 0, 1).normalized())
+	_stop()
+	if v.length() > 0.3:
+		Input.action_press("s_right" if right > 0 else "s_left", absf(right))
+		Input.action_press("s_up" if up > 0 else "s_down", absf(up))
+
+
+func _flat(a: Vector3, b: Vector3) -> float:
+	return Vector2(a.x - b.x, a.z - b.z).length()
+
+
+func _go(p: Vector3, near := 1.2) -> void:
+	var best := INF
+	var still := 0
+	while _flat(p, h.position) > near:
+		var to := p
+		if not lv.world.open_way(h.position, p):
+			for q in lv.world.way(h.position, p):
+				to = q
+				if _flat(q, h.position) > 1.0:
+					break
+		_steer(to)
+		_slay()
+		await _talk_on()
+		await t._frames(3)
+		var far := _flat(p, h.position)
+		if far < best - 0.3:
+			best = far
+			still = 0
+		else:
+			still += 1
+		if still > 60:
+			_carried += 1
+			print("    set down at %s (was at %s, %s)" % [p, h.position, h.mover.state])
+			await _put(p)
+			break
+	_stop()
+
+
+func _put(p: Vector3) -> void:
+	_stop()
+	h.position = lv.world.collide(lv.ground([p.x, p.z]), 0.5).p
+	h.mover.place(h.position)
+	await t._frames(3)
+
+
+func _talk_on() -> void:
+	while not lv.story.talk.is_empty():
+		_stop()
+		await _press("s_interact")
+		await t._frames(2)
+
+
+func _slay() -> void:
+	for f in lv.demons:
+		if is_instance_valid(f) and not f.dead and f != lv.boss and f.position.distance_to(h.position) < 16.0:
+			f.take_hit(99999.0, h.position)
+
+
+func _slay_all(some: Array) -> void:
+	for f in some:
+		if is_instance_valid(f) and not f.dead:
+			f.take_hit(99999.0, h.position)
+
+
+# ------------------------------------------------------------------ the steps
+func _do(m: SliceTask) -> void:
+	var limit := lv.elapsed + 200.0
+	if _shots:
+		if "skip" in OS.get_cmdline_user_args():
+			await _put(m._at(m.d.entry))
+			lv.snap_camera()
+		else:
+			await _go(m._at(m.d.entry), 5.0)
+		await t._frames(24)
+		if m.d.type == "talk" and m.d.say != "" and not m.goals().is_empty():
+			await _go(m.goals()[0], 1.8)
+			for i in 20:
+				if not lv.story.talk.is_empty() or m.done:
+					break
+				await _press("s_interact")
+			await t._frames(40)
+		await _shoot(m.id)
+		if "skip" in OS.get_cmdline_user_args(): # only to look at the places
+			m.entered = true
+			if m.d.type == "gift":
+				m.pray()
+			elif m.d.type == "talk" and m.d.say != "":
+				while not lv.story.talk.is_empty():
+					lv.story._finish()
+					await t._frames(2)
+				if not m.d.say in lv.story.said:
+					lv.story.said.append(m.d.say)
+				await t._frames(4)
+			else:
+				_slay_all(m.foes())
+				m._finish()
+			return
+	match m.d.type:
+		"reach":
+			await _go(m._at(m.d.area))
+			if m.d.up > 0.0 or m.d.high > 0.0: # climbing is tested in part=moves; here: is there something that high?
+				var best := -INF
+				for i in 200:
+					var p := m._at(m.d.area) + Vector3(randf_range(-1, 1), 0, randf_range(-1, 1)) * float(m.d.area[2])
+					if m.area_dist(p) > 0.0:
+						continue
+					var y: float = lv.world.floor_at(p + Vector3(0, 60, 0), 0.0, false).y
+					if y > best:
+						best = y
+						h.position = Vector3(p.x, y, p.z)
+				h.mover.place(h.position)
+				h.mover.pos = h.position
+			await t._frames(20)
+		"talk":
+			if m.d.say != "":
+				var g := m.goals()
+				await _go(g[0] if not g.is_empty() else m._at(m.d.area), 1.8)
+				while not m.done and lv.elapsed < limit:
+					g = m.goals()
+					if not g.is_empty() and _flat(g[0], h.position) > 2.4 and lv.story.talk.is_empty():
+						await _go(g[0], 1.8)
+					await _press("s_interact")
+			else:
+				await _go(m._at(m.d.area))
+				while not m.done and lv.elapsed < limit:
+					await t._frames(5)
+		"gift":
+			await _go(m._at(m.d.area), 1.9)
+			Input.action_press("s_interact")
+			while not m.done and lv.elapsed < limit:
+				await t._frames(3)
+		"fight", "sneak":
+			await _go(m._at(m.d.entry))
+			while not m.done and lv.elapsed < limit:
+				_slay_all(m.foes())
+				await t._frames(5)
+				if m is SliceMission and not m.goals().is_empty():
+					await _go(m.goals()[0], 1.2)
+					Input.action_press("s_interact")
+					await t._frames(60)
+					Input.action_release("s_interact")
+		"marks":
+			await _marks(m, limit)
+		"chase":
+			await _go(m._at(m.d.at), 4.0)
+			while not m.done and lv.elapsed < limit:
+				if is_instance_valid(m.runner) and not m.runner.dead:
+					_steer(m.runner.position)
+					if m.runner.position.distance_to(h.position) < 2.6 and m._on:
+						m.runner.take_hit(20.0, h.position)
+						await t._frames(20)
+				_slay_all(m._helpers)
+				await t._frames(2)
+		"escort":
+			await _go(m._at(m.d.at), 1.8)
+			while not m._going and lv.elapsed < limit:
+				if m.who and _flat(m.who.position, h.position) > 2.0:
+					await _go(m.who.position, 1.5)
+				await _press("s_interact")
+			var leg_at := lv.elapsed
+			var leg := -1
+			while not m.done and lv.elapsed < limit:
+				_slay_all(m._all)
+				if m._leg != leg:
+					leg = m._leg
+					leg_at = lv.elapsed
+				if lv.elapsed - leg_at > 25.0:
+					print("    stuck on the way: point %d of %d, at %s, wants %s" % [m._leg, m.d.path.size(), m.who.position, m.d.path[mini(m._leg, m.d.path.size() - 1)]])
+					return
+				if m.d.rides and m._leg < m.d.path.size():
+					await _go(m._at(m.d.path[m._leg]), 3.0)
+				elif m.who and is_instance_valid(m.who) and _flat(m.who.position, h.position) > 4.0:
+					await _go(m.who.position, 3.0)
+				_stop()
+				await t._frames(3)
+		"defend":
+			await _go(m.ward.position, 2.0)
+			while not m.done and lv.elapsed < limit:
+				if not m.on():
+					await _press("s_interact")
+				_slay_all(m._all)
+				await t._frames(8)
+		"carry":
+			await _carry(m, limit)
+		"alike":
+			await _go(m._at(m.d.area))
+			while not m.done and lv.elapsed < limit:
+				for f in m._figs:
+					if f.real:
+						await _go(f.at, 1.4)
+						break
+				Input.action_press("s_interact")
+				await t._frames(60)
+				Input.action_release("s_interact")
+				await t._frames(20)
+		"line":
+			await _go(m._at(m.d.entry))
+			while not m.done and lv.elapsed < limit:
+				await _go(m._place(m.front), 5.0)
+				_slay_all(m._foes)
+				await t._frames(10)
+		"stand":
+			await _go(m._at(m.d.area))
+			while not m.done and lv.elapsed < limit:
+				if not m._on:
+					await _press("s_interact")
+				if m._man and m._t < 0.4:
+					Input.action_press("s_interact")
+				else:
+					Input.action_release("s_interact")
+				await t._frames(2)
+		"flight":
+			await _go(m._at(m.d.entry), 1.8)
+			await _press("s_interact")
+			while not m.done and lv.elapsed < limit:
+				if not m._on:
+					await _press("s_interact")
+					continue
+				var to: Vector3 = m._foe.position if is_instance_valid(m._foe) else m._rings[mini(m.at, m._rings.size() - 1)].position
+				_steer(to)
+				_key("s_jump", to.y - 1.0 > h.position.y + 0.4)
+				_key("s_crouch", to.y - 1.0 < h.position.y - 0.4)
+				if is_instance_valid(m._foe) and m._foe.position.distance_to(h.position) < 4.0:
+					await _press("s_attack", 2)
+				await t._frames(2)
+			_key("s_jump", false)
+			_key("s_crouch", false)
+
+
+func _key(a: String, on: bool) -> void:
+	if on:
+		Input.action_press(a)
+	else:
+		Input.action_release(a)
+
+
+func _marks(m: SliceTask, limit: float) -> void:
+	await _go(m._at(m.d.entry))
+	if m.d.secs > 0.0:
+		var tries := 0
+		while not m.done and tries < 3:
+			await _go(m._at(m.d.entry), 1.5)
+			await _press("s_interact")
+			tries += 1
+			while m.left > 0.0 and not m.done:
+				var p: Vector3 = m._nodes[m._next()].position
+				var to := p
+				if not lv.world.open_way(h.position, p):
+					for q in lv.world.way(h.position, p):
+						to = q
+						if _flat(q, h.position) > 1.0:
+							break
+				_steer(to)
+				await t._frames(2)
+			_stop()
+		return
+	while not m.done and lv.elapsed < limit:
+		_slay_all(m.foes())
+		for i in m._nodes.size():
+			if i in m.got:
+				continue
+			var n: Node3D = m._nodes[i]
+			var up: float = m.d.marks[i][2] if m.d.marks[i].size() > 2 else 0.0
+			await _go(n.position, 1.7 if m.d.by == "blow" else 1.1)
+			_slay_all(m.foes())
+			if up > 1.0:
+				var y: float = lv.world.floor_at(n.position + Vector3(0, 3, 0), 0.0, false).y
+				t._check(absf(y - n.position.y) < 2.0, "%s: something stands under the mark at %s (%.1f, floor %.1f)" % [m.id, n.position, n.position.y, y])
+				h.position = Vector3(n.position.x, y, n.position.z)
+				h.mover.place(h.position)
+				h.mover.pos = h.position
+				await t._frames(3)
+			if m.d.by == "blow":
+				for k in 12:
+					if i in m.got:
+						break
+					await _go(n.position, 1.7)
+					h.facing = atan2(n.position.x - h.position.x, n.position.z - h.position.z)
+					if "log" in OS.get_cmdline_user_args():
+						print("      strikes at %d: %s far %.1f hits %s busy %s" % [i, h.weapon, _flat(n.position, h.position), m._hits, h.attacking()])
+					await _press("s_attack", 2)
+					await t._frames(18)
+			elif m.d.by != "":
+				for k in 40:
+					if i in m.got:
+						break
+					h.facing = atan2(n.position.x - h.position.x, n.position.z - h.position.z)
+					await _press("s_gift", 2)
+					await t._frames(15)
+			elif m.d.hold > 0.0:
+				Input.action_press("s_interact")
+				await t._frames(int(m.d.hold * 60.0) + 25)
+				Input.action_release("s_interact")
+				await t._frames(5)
+		await t._frames(5)
+
+
+func _carry(m: SliceTask, limit: float) -> void:
+	await _go(m._at(m.d.entry), 3.0)
+	while not m.done and lv.elapsed < limit:
+		var things: Array = m._things.filter(func(q): return q != null)
+		if things.is_empty():
+			await t._frames(5)
+			continue
+		var q: Variant = things[0]
+		var had: int = m.placed
+		await _go(lv.loose.place_of(q), 1.0)
+		await _press("s_interact")
+		await t._frames(50)
+		if lv.loose.held == null:
+			await _put(lv.loose.place_of(q) + Vector3(0.7, 0, 0))
+			await _press("s_interact")
+			await t._frames(50)
+		for i in m.d.to.size():
+			if m._open(i):
+				await _go(m._at(m.d.to[i]), 1.3)
+				break
+		await _press("s_interact")
+		await t._frames(70)
+		if m.placed == had:
+			print("    not put down: held %s, lies at %s, wanted at %s" % [lv.loose.held != null, lv.loose.place_of(q), m.d.to])
+
+
+# ------------------------------------------------------------------ the boss
+func _boss() -> void:
+	for l in lv.lamps:
+		if l.id == lv.plan.boss.lamp:
+			await _go(l.position + Vector3(0, 0, 1.4), 2.4)
+	await _go(lv.plan.boss_at, 6.0)
+	await t._frames(20)
+	t._check(lv.stage == "boss" and is_instance_valid(lv.boss), "%s: the boss comes" % lv.plan.id)
+	if lv.stage != "boss":
+		return
+	var b: SliceBoss = lv.boss
+	var limit := lv.elapsed + 240.0
+	var seen := {}
+	while lv.stage == "boss" and lv.elapsed < limit and is_instance_valid(b):
+		h.max_hp = 99999.0
+		h.hp = 99999.0
+		if _shots and lv.elapsed > _shot_at + 6.0 and _shot_n < 26:
+			_shot_at = lv.elapsed
+			await _shoot("boss")
+		if lv.arena.intro_t >= 0.0:
+			await _press("s_attack")
+			continue
+		if "log" in OS.get_cmdline_user_args():
+			print("      %.1f %s %s hp %d stage %d dist %.1f" % [lv.elapsed, b.state, b.move_id, b.hp, b.stage, b.position.distance_to(h.position)])
+		if b.move_id != "" and not seen.has(b.move_id):
+			seen[b.move_id] = true
+		if b.state == "stunned":
+			await _put(b.position + Vector3(1.2, 0, 0))
+			await _press("s_interact")
+			await t._frames(20)
+			continue
+		if b is SliceGiant:
+			await _climb(b)
+			continue
+		_steer(b.position)
+		if lv.elapsed > limit - 200.0 and b.position.distance_to(h.position) < 3.0 and not b.state in ["turn", "held", "dead"]:
+			if b.has_method("break_guard") and not b.guard.is_empty() and b.broken <= 0.0:
+				b.break_guard()
+			b.take_hit(minf(b.max_hp * 0.012, 60.0), h.position)
+		await t._frames(6)
+	_stop()
+	t._check(lv.stage == "won", "%s: he can be beaten (%.0f s, stage %d of %d, state %s, moves seen: %s)" % [lv.plan.id, lv.elapsed - limit + 240.0, b.stage + 1 if is_instance_valid(b) else 0,
+		b.plan.stages.size() if is_instance_valid(b) else 0, b.state if is_instance_valid(b) else "-", ", ".join(seen.keys())])
+
+
+func _climb(b: SliceGiant) -> void:
+	if b.rider:
+		_key("s_interact", b._shake < 0.6)
+		_key("s_up", b._shake >= 0.6)
+		if b._k >= b.climb_way().size() - 1.01 and b._shake > 0.6:
+			await _press("s_attack", 2)
+		await t._frames(2)
+		return
+	_key("s_up", false)
+	_key("s_interact", false)
+	if b.state == "rest":
+		await _put(b._hand() + Vector3(0.6, 0, 0.6))
+		await _press("s_interact")
+	else:
+		if _flat(h.position, b.position) > 8.0:
+			_steer(b.position)
+		else:
+			_stop()
+		await t._frames(6)

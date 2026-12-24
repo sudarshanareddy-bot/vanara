@@ -28,7 +28,7 @@ const ROCK_BUMPS := "granite/rock_boulder_dry_nor_gl_1k.jpg"
 const GRANITE := {"made": 1.0, "wall": ROCK, "bumps": ROCK_BUMPS, "tint": Color(1.12, 1.02, 0.88), "age": 0.4}
 const GRANITE_OLD := {"made": 1.0, "wall": ROCK, "bumps": ROCK_BUMPS, "tint": Color(1.0, 0.94, 0.84), "age": 0.85}
 const SANDSTONE := {"age": 0.5, "tint": Color(1.15, 1.0, 0.88)}
-const LANKA := {"made": 1.0, "wall": ROCK, "bumps": ROCK_BUMPS, "tint": Color(0.52, 0.45, 0.47), "age": 0.12}
+const LANKA := {"made": 1.0, "own_colour": true, "wall": ROCK, "bumps": ROCK_BUMPS, "tint": Color(0.52, 0.45, 0.47), "age": 0.12}
 
 ## Scans and models whose blocks were measured by tools/prepare_props.py and
 ## stand beside the model as <kind>.blocks.json. age: how much moss has grown.
@@ -124,8 +124,10 @@ func _dress(lv: SliceLevel, n: Node3D, kind: String) -> void:
 
 
 func _stone(lv: SliceLevel, src: BaseMaterial3D, spec: Dictionary) -> ShaderMaterial:
-	if _mats.has(src):
-		return _mats[src]
+	var realm := lv.plan.realm
+	var key: String = "%d%s" % [src.get_instance_id(), realm.id]
+	if _mats.has(key):
+		return _mats[key]
 	var m := ShaderMaterial.new()
 	m.shader = load("res://slice/temple.gdshader")
 	m.set_shader_parameter("albedo_tex", lv._tex(spec.wall) if "wall" in spec else src.albedo_texture)
@@ -135,8 +137,9 @@ func _stone(lv: SliceLevel, src: BaseMaterial3D, spec: Dictionary) -> ShaderMate
 		m.set_shader_parameter("normal_tex", src.normal_texture)
 	m.set_shader_parameter("moss", lv._tex("mossy_rock/mossy_rock_diff_1k.jpg"))
 	m.set_shader_parameter("patches", lv.ground_mask)
-	m.set_shader_parameter("tint", spec.get("tint", Color.WHITE))
-	m.set_shader_parameter("age", spec.get("age", 1.0))
+	# Lanka's own pieces are painted in Lanka's colours already; the rest take the realm's
+	m.set_shader_parameter("tint", spec.get("tint", Color.WHITE) * (Color.WHITE if "own_colour" in spec else SliceRealm.col(realm.stone)))
+	m.set_shader_parameter("age", spec.get("age", 1.0) * realm.moss)
 	m.set_shader_parameter("made", spec.get("made", 0.0))
-	_mats[src] = m
+	_mats[key] = m
 	return m

@@ -1,0 +1,271 @@
+{
+	"about": "Written by tools/levels (ch1.py). See tools/levels/kit.py before changing it by hand.",
+	"format": 1,
+	"id": "c1_06_border",
+	"name": "Rishyamukha Border",
+	"kicker": "CHAPTER ONE",
+	"intro": "Before sunrise, at the foot of the one hill King Vali can never enter.",
+	"number": 6,
+	"chapter": 1,
+	"source": "Valmiki, Kishkindha Kanda 11, and a side story",
+	"goal": "Climb Rishyamukha",
+	"seed": 106,
+	"realm": "hills",
+	"start": [0, 0],
+	"trail": [
+		[0, 0, 0, 0, 4.3],
+		[0, 0, 9, 17, 3.2],
+		[9, 17, 4, 34, 3.2],
+		[4, 34, 4, 34, 5.8],
+		[4, 34, -14, 50, 3.2],
+		[-14, 50, -14, 50, 4.3],
+		[-14, 50, -6, 68, 3.2],
+		[-6, 68, -6, 68, 6.1],
+		[-6, 68, 14, 80, 3.2],
+		[14, 80, 14, 80, 4.3],
+		[14, 80, 10, 102, 3.2],
+		[10, 102, 10, 102, 6.5]
+	],
+	"sky": {
+		"time": "dusk",
+		"weather": "mist",
+		"changes": [{"after": "pilgrim", "time": "morning", "weather": "mist"}, {"after": "sun", "time": "morning", "weather": "clear"}]
+	},
+	"tasks": [
+		{
+			"type": "talk",
+			"id": "t_asks",
+			"title": "Queen Tara",
+			"kicker": "CHAPTER ONE",
+			"goal": "Speak with Queen Tara",
+			"area": [0, 0, 6],
+			"entry": [0, 0],
+			"main": true,
+			"say": "asks",
+			"clear": [[0, 0, 6]]
+		},
+		{
+			"type": "reach",
+			"id": "look",
+			"title": "The Broken Gate",
+			"kicker": "CHAPTER ONE",
+			"goal": "Climb the old gate and look at the hill",
+			"area": [17, 41, 7],
+			"entry": [9, 37],
+			"after": "t_asks",
+			"main": true,
+			"done": {"title": "Somebody is awake up there", "lore": "Lamplight moves on the path. And in the rocks beside it, something without a lamp."},
+			"up": 5.0,
+			"clear": [[4, 34, 8]]
+		},
+		{
+			"type": "escort",
+			"id": "pilgrim",
+			"title": "The Old Pilgrim",
+			"kicker": "CHAPTER ONE",
+			"goal": "Bring the pilgrim up the hill",
+			"area": [4, 34, 8],
+			"entry": [4, 34],
+			"after": "look",
+			"main": true,
+			"done": {"title": "The pilgrim is safe", "lore": "He sits down facing east, as if nothing had happened."},
+			"name": "Old pilgrim",
+			"look": "runner",
+			"tint": "e6e0d4",
+			"at": [4.0, 34.0],
+			"path": [[-2.0, 39.3], [-8.0, 44.7], [-14.0, 50.0], [-10.0, 59.0], [-6.0, 68.0]],
+			"waves": [
+				{"at": 1, "guards": [["scout", -12.5, 54.1], ["warrior", -15.5, 45.9]]},
+				{"at": 3, "guards": [["warrior", -3.6, 74.5], ["scout", -1.6, 62.7], ["archer", -12.8, 66.8]]}
+			],
+			"intro": "He climbs every day to greet the sun. Today somebody does not want him to arrive.",
+			"asks": "Good morning, young one. Give an old man your arm. The sun does not wait.",
+			"thanks": "Here. From here you can see it come.",
+			"clear": [[4, 34, 8]]
+		},
+		{
+			"type": "carry",
+			"id": "water",
+			"title": "Water for the Sun",
+			"kicker": "CHAPTER ONE",
+			"goal": "Carry water from the spring to the altar",
+			"area": [-6, 68, 8.5],
+			"entry": [-6, 68],
+			"after": "pilgrim",
+			"main": true,
+			"done": {"title": "An offering", "lore": "Cupped hands, clear water, and the first light falling through it."},
+			"items": [[-19, 53]],
+			"to": [[-6, 71, 0]],
+			"what": "water",
+			"name": "Bowl of water",
+			"pace": 0.7,
+			"clear": [[-6, 68, 8.5]]
+		},
+		{
+			"type": "gift",
+			"id": "sun",
+			"title": "The Rising Sun",
+			"kicker": "CHAPTER ONE",
+			"goal": "Offer the water to the sun",
+			"area": [-6, 71, 5],
+			"entry": [-6, 68.6],
+			"after": "water",
+			"main": true,
+			"done": {"title": "Surya's sunlight", "lore": "The sun is Sugriva's father. He lent his light to Vali's son all the same."},
+			"gives": "surya",
+			"says": "You have been taught to hate my son. Look for yourself, then. I will give you light to look by.",
+			"clear": [[-6, 68, 8.5]]
+		},
+		{
+			"type": "marks",
+			"id": "watchers",
+			"title": "The Hidden Watchers",
+			"kicker": "CHAPTER ONE",
+			"goal": "Turn the sunlight on Shuka's banners",
+			"area": [14.0, 80.0, 12],
+			"entry": [14, 80],
+			"after": "sun",
+			"main": true,
+			"done": {"title": "Nobody watches this hill now", "lore": "Shuka's eyes are shut, for today."},
+			"what": "black_banner",
+			"by": "surya",
+			"marks": [[10, 77], [19, 83], [11, 87]],
+			"guards": [
+				{"kind": "scout", "at": [17.2, 85.6]},
+				{"kind": "archer", "at": [19.6, 76.8]},
+				{"kind": "sorcerer", "at": [10.8, 74.4]},
+				{"kind": "warrior", "at": [8.4, 83.2]}
+			],
+			"clear": [[14.0, 80.0, 9]],
+			"intro": "They stand in plain sight, wrapped in Shuka's spells. The beam tears them open."
+		},
+		{
+			"type": "fight",
+			"id": "summit",
+			"title": "The Last of the Watch",
+			"kicker": "CHAPTER ONE",
+			"goal": "Clear the summit",
+			"area": [10, 102, 9],
+			"entry": [10, 102],
+			"after": "watchers",
+			"main": true,
+			"done": {"title": "The summit is quiet", "lore": "Across the valley four vanaras stand on a rock. One of them is looking straight at you."},
+			"guards": [
+				{"kind": "warrior", "at": [12.7, 106.7]},
+				{"kind": "warrior", "at": [14.7, 99.3]},
+				{"kind": "archer", "at": [7.3, 97.3]},
+				{"kind": "brute", "at": [5.3, 104.7]}
+			],
+			"clear": [[10, 102, 10]]
+		},
+		{
+			"type": "talk",
+			"id": "afar",
+			"title": "The Brother",
+			"kicker": "CHAPTER ONE",
+			"goal": "Look across to Sugriva",
+			"area": [10, 106, 7],
+			"entry": [10, 102],
+			"after": "summit",
+			"main": true,
+			"lines": [
+				["angada", "That is him. He has my father's shoulders."],
+				["sugriva", "You there! Whose son are you?"],
+				["angada", "Vali's."],
+				["sugriva", "Then you are the boy I used to carry on my back. Go home, Angada. Please. Go home before the gates are shut."],
+				["angada", "He was crying. Why would he be crying?"]
+			],
+			"clear": [[10, 102, 9]]
+		}
+	],
+	"lamps": [
+		{"id": "foot", "name": "The Foot of the Hill", "at": [10, 31], "wake": [8.0, 31.2]},
+		{"id": "ledge", "name": "The Pilgrim's Rest", "at": [0, 71], "wake": [-2.0, 71.2]}
+	],
+	"buildings": [
+		["gopuram_old", 17, 41, 0.8, 0.75],
+		["pillar", 5, 20, 0.7, 0.85],
+		["pillar", -21, 52, 0.7, 0.85],
+		["pillar", 21, 77, 0.7, 0.85],
+		["nandi", -15, 72, 1.2, 0.9]
+	],
+	"hills": [
+		[-7.9, 97.5, 7.3, 5.4],
+		[21.0, 24.1, 8.8, 6.2],
+		[19.8, 25.2, 4.6, 4.7],
+		[-27.9, 63.1, 8.3, 4.9],
+		[-27.6, 64.5, 4.3, 3.7],
+		[28.9, 64.4, 6.1, 4.2],
+		[27.7, 64.9, 3.2, 3.2],
+		[19.1, -0.6, 6.5, 5.3],
+		[17.7, -2.1, 3.4, 4.0],
+		[30.3, 104.3, 8.2, 6.2],
+		[31.0, 104.3, 4.3, 4.7],
+		[11.5, 61.0, 7.2, 4.7],
+		[12.7, 60.5, 3.8, 3.5],
+		[-19.5, 8.5, 7.0, 6.1],
+		[-25.6, 31.3, 7.5, 5.9],
+		[-26.4, 29.8, 3.9, 4.4],
+		[-11.3, -12.0, 8.0, 4.0],
+		[-11.7, -11.9, 4.2, 3.0]
+	],
+	"rises": [[10, 102, 26, 6, 7]],
+	"animals": [
+		{"kind": "blackbuck", "at": [20.3, 64.2]},
+		{"kind": "blackbuck", "at": [4.2, 111.4]},
+		{"kind": "macaque", "at": [-12.5, 30.2]},
+		{"kind": "peacock", "at": [7.2, 89.9]},
+		{"kind": "chital", "at": [-8.8, 0.2]},
+		{"kind": "blackbuck", "at": [-12.0, 30.8]},
+		{"kind": "blackbuck", "at": [-3.0, -9.6]},
+		{"kind": "macaque", "at": [-12.7, 84.3]},
+		{"kind": "kite", "at": [9, 17], "up": -1},
+		{"kind": "myna", "at": [-14, 50], "up": -1},
+		{"kind": "kite", "at": [14, 80], "up": -1}
+	],
+	"camps": [],
+	"folk": [
+		{"at": [19, 115], "yaw": 210, "look": "king", "tint": "f2d2a4", "clip": "Idle", "when": ["done:sun"]},
+		{"at": [22, 113], "yaw": 220, "look": "hanuman", "clip": "Idle", "when": ["done:sun"]}
+	],
+	"places": [{"id": "start", "name": "From the beginning", "what": "Before sunrise, at the foot of the one hill King Vali can never enter."}],
+	"country": {
+		"hills": 1.2,
+		"places": [
+			{
+				"name": "Kishkindha",
+				"kind": "city",
+				"at": [250, 190],
+				"r": 95,
+				"h": 54,
+				"note": "The cave city of the vanaras",
+				"builds": [
+					["gopuram", -22, -34, -0.8, 2.0],
+					["gopuram", 16, -52, -0.7, 1.6],
+					["gopuram_old", -50, -10, -0.9, 1.7],
+					["hall", -40, -40, -0.8, 1.7]
+				],
+				"map": [-0.52, -0.44]
+			},
+			{"name": "Lake Pampa", "kind": "lake", "at": [64, 264], "r": 52, "note": "Rama and Lakshmana came along its shore"},
+			{
+				"name": "Prasravana",
+				"kind": "hill",
+				"at": [330, 340],
+				"r": 170,
+				"h": 120,
+				"note": "The rain hill. Its caves are dry in the monsoon",
+				"map": [0.05, -0.6]
+			}
+		]
+	},
+	"ending": {
+		"title": "THE SUN IS UP",
+		"text": "Angada runs home with sunlight in his hand and a question he cannot ask his father.",
+		"page": "The Sun Is Up",
+		"kicker": "Rishyamukha Border",
+		"says": "Angada runs home with sunlight in his hand and a question he cannot ask his father."
+	},
+	"land": {"middle": [0.0, 51.0], "half": [40.0, 75.0]},
+	"story": "c1_06_border"
+}

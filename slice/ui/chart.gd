@@ -15,9 +15,12 @@ uniform sampler2D land : filter_linear, repeat_disable;
 uniform vec2 at; // where he is on the painting, 0 to 1
 uniform float share; // how much of the painting is seen
 uniform float wide;
+uniform sampler2D veil : filter_linear, repeat_disable; // white where he has been
 void fragment() {
 	vec2 p = (UV - 0.5) * wide;
 	vec3 c = texture(land, at + (UV - 0.5) * share).rgb;
+	float s = texture(veil, clamp(at + (UV - 0.5) * share, 0.0, 1.0)).r;
+	c = mix(vec3(0.69, 0.57, 0.33), c, 0.25 + 0.75 * smoothstep(0.12, 0.75, s));
 	float r = length(p) / (wide * 0.5);
 	c *= 1.0 - 0.35 * smoothstep(0.7, 1.0, r);
 	COLOR = vec4(c, COLOR.a * (1.0 - smoothstep(0.97, 1.0, r)));
@@ -56,6 +59,7 @@ func setup(level: SliceLevel, board: Control) -> void:
 
 
 func tick() -> void:
+	(disc.material as ShaderMaterial).set_shader_parameter("veil", lv.finds.veil)
 	(disc.material as ShaderMaterial).set_shader_parameter("at", painting.spot(lv.hero.position.x, lv.hero.position.z))
 	rim.queue_redraw()
 
@@ -115,7 +119,7 @@ func _draw_rim() -> void:
 	var hp := lv.hero.position
 	for l in lv.lamps:
 		var p := turn(l.at.x - hp.x, l.at.z - hp.z) * NEAR
-		if p.length() < R - 8.0:
+		if p.length() < R - 8.0 and lv.finds.found.has("lamp:" + l.id):
 			rim.draw_circle(c + p, 4.0, SliceUi.LEAF_LIT if l.lit else Color(SliceUi.SHADE, 0.9), true, -1.0, true)
 	for a in lv.allies.band:
 		var p := turn(a.position.x - hp.x, a.position.z - hp.z) * NEAR
@@ -140,13 +144,7 @@ func _draw_rim() -> void:
 		SliceUi.draw_line(rim, Vector2(-SliceUi.line_width(t, SliceUi.body_font(), 18) - 14.0, 12.0), t, SliceUi.body_font(), 18, SliceUi.IVORY, 5)
 
 
-# ------------------------------------------------------------------ the large map
-## The part of the painting that fills the sheet.
-func _cut(s: Vector2, side: float, from: Vector2) -> Rect2:
-	var k := land.get_size().x / side
-	return Rect2((Vector2(14, 14) - from) * k, (s - Vector2(28, 28)) * k)
-
-
+# ------------------------------------------------------------------ what the large map (atlas.gd) is made of
 ## A border like those of the old albums: a red band between fine gold lines.
 func _frame(ci: CanvasItem, r: Rect2) -> void:
 	ci.draw_rect(r, INK)
@@ -161,27 +159,6 @@ func _frame(ci: CanvasItem, r: Rect2) -> void:
 			ci.draw_circle(p, 2.4, Color("f0c768"), true, -1.0, true)
 	ci.draw_rect(r.grow(-12.0), INK)
 	ci.draw_rect(r.grow(-13.0), PAPER)
-
-
-## The far places. Until he has seen one from a lookout nobody has told him its name.
-func _names(ci: CanvasItem, put: Callable) -> void:
-	var font := SliceUi.title_font()
-	for p in lv.world.country.places:
-		var q := painting.on_map(p)
-		var at: Vector2 = put.call(q.x, q.y) + Vector2(0, 13)
-		var known := lv.lookouts.knows(p.name)
-		var t: String = p.name if known else "?"
-		var size := 23 if known else 30
-		var w := font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
-		at.x = clampf(at.x, w * 0.5 + 24.0, (ci as Control).size.x - w * 0.5 - 24.0)
-		ci.draw_string_outline(font, at + Vector2(-w * 0.5, 10), t, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 9, Color(PAPER, 0.92))
-		ci.draw_string(font, at + Vector2(-w * 0.5, 10), t, HORIZONTAL_ALIGNMENT_LEFT, -1, size, INK)
-	for l in lv.lookouts.list:
-		var at: Vector2 = put.call(l.pos.x, l.pos.z)
-		var col := SliceUi.SAFFRON if l.seen else Color(PAPER, 0.95)
-		ci.draw_line(at, at + Vector2(0, -20), INK, 3.0, true)
-		ci.draw_colored_polygon(PackedVector2Array([at + Vector2(-1, -23), at + Vector2(17, -17), at + Vector2(-1, -10)]), INK)
-		ci.draw_colored_polygon(PackedVector2Array([at + Vector2(1, -20.5), at + Vector2(13, -17), at + Vector2(1, -12.5)]), col)
 
 
 ## Lanka and the south lie ahead, so north points down over his shoulder.
@@ -200,58 +177,3 @@ func _compass(ci: CanvasItem, c: Vector2) -> void:
 	var at := c + turn(0, -1) * 53.0
 	ci.draw_string_outline(f, at + Vector2(-7, 8), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, 7, Color(PAPER, 0.95))
 	ci.draw_string(f, at + Vector2(-7, 8), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, INK)
-
-
-## Draws it as large as fits into a square of the control.
-func draw_large(ci: Control) -> void:
-	var s := ci.size
-	var side := maxf(s.x, s.y) # the sheet is wider than high: a little is cut from head and foot
-	var from := (s - Vector2(side, side)) * 0.5
-	var put := func(x: float, z: float) -> Vector2: return from + painting.spot(x, z) * side
-	_frame(ci, Rect2(Vector2.ZERO, s))
-	ci.draw_texture_rect_region(land, Rect2(Vector2(14, 14), s - Vector2(28, 28)), _cut(s, side, from))
-	_names(ci, put)
-	_compass(ci, Vector2(s.x - 74.0, s.y - 78.0))
-	var body := SliceUi.body_font()
-	for n in lv.plan.d.stones:
-		var p: Vector2 = put.call(n.at[0], n.at[1])
-		ci.draw_circle(p, 5.0, Color(SliceUi.SHADE, 0.9), true, -1.0, true)
-		ci.draw_circle(p, 3.0, SliceUi.SAFFRON, true, -1.0, true)
-	for l in lv.lamps:
-		var p: Vector2 = put.call(l.at.x, l.at.z)
-		ci.draw_circle(p, 7.0, Color(SliceUi.SHADE, 0.95), true, -1.0, true)
-		ci.draw_circle(p, 4.5, SliceUi.LEAF_LIT if l.lit else Color("6b7a72"), true, -1.0, true)
-	var shown: Array = lv.objectives.list.map(func(o): return o.id)
-	# what is not asked of him yet, or no longer, stands there faintly
-	for g in lv.plan.camps:
-		if not "camp:" + g in shown:
-			var at: Array = lv.plan.camps[g].at
-			_faint(ci, put.call(at[0], at[1]), "camp", "Broken" if g in lv.camps_broken else "", g in lv.camps_broken)
-	for m in lv.missions:
-		if not "done:" + m.id in shown:
-			_faint(ci, put.call(m.d.entry[0], m.d.entry[1]), lv.objectives.kind_of(m), "Done" if m.done else "", m.done)
-	if not lv.plan.boss.is_empty() and not "stage:won" in shown:
-		_faint(ci, put.call(lv.plan.boss_at.x, lv.plan.boss_at.z), "boss", "", false)
-	for a in lv.allies.band:
-		var p: Vector2 = put.call(a.position.x, a.position.z)
-		ci.draw_circle(p, 7.0, Color(SliceUi.SHADE, 0.95), true, -1.0, true)
-		ci.draw_circle(p, 5.0, SliceUi.GREEN, true, -1.0, true)
-	for i in range(lv.objectives.list.size() - 1, -1, -1):
-		var o: Dictionary = lv.objectives.list[i]
-		var spots: Array = o.at
-		if spots.is_empty() and o.id.begins_with("camp:"):
-			spots = [lv.ground(lv.plan.camps[o.id.trim_prefix("camp:")].at)]
-		for j in spots.size():
-			var p: Vector2 = put.call(spots[j].x, spots[j].z)
-			sign_(ci, p, 13.0, o.kind)
-			if j == 0:
-				var w := body.get_string_size(o.goal, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
-				var x := p.x + 24.0 if p.x + w + 34.0 < s.x else p.x - w - 24.0
-				SliceUi.draw_line(ci, Vector2(x, p.y), o.goal, body, 22, SliceUi.IVORY, 8)
-	_me(ci, put.call(lv.hero.position.x, lv.hero.position.z), 14.0)
-
-
-func _faint(ci: CanvasItem, p: Vector2, kind: String, word: String, done: bool) -> void:
-	sign_(ci, p, 8.0, kind, 0.3 if done else 0.6)
-	if word != "":
-		SliceUi.draw_line(ci, p + Vector2(15, 0), word, SliceUi.body_font(), 18, Color(SliceUi.IVORY, 0.8), 5)

@@ -51,9 +51,12 @@ var objectives := SliceObjectives.new() ## what the screen and the maps point to
 var camps_broken: Array = []
 var buildings: SliceBuildings
 var meadow: SliceMeadow
+var finds := SliceFinds.new() ## what he has found: all that the map tells
 var lookouts: SliceLookouts ## high places, and the wide view from them
 var ground_mask: Texture2D ## the soft noise that ground and grass share
 var allies: SliceAllies ## companions who follow and fight (allies/)
+var gifts: SliceGifts ## what a god has lent him (gifts/)
+var events: SliceEvents ## tides, falling rocks, the people of the place
 var story: SliceStory ## who talks, what is told (slice/stories/prologue.json)
 var weather: SliceWeather ## the hour and the weather (weather/)
 var arena: SliceArena ## Vikata's ground: the wall of smoke, pillars, the flood
@@ -99,6 +102,9 @@ func _ready() -> void:
 	audio = SliceAudio.new()
 	add_child(audio)
 	bag = SliceBag.new(self)
+	gifts = SliceGifts.new()
+	add_child(gifts)
+	gifts.setup(self)
 	devotion = SliceDevotion.new()
 	add_child(devotion)
 	devotion.setup(self)
@@ -126,7 +132,8 @@ func _ready() -> void:
 	_dress()
 	meadow = SliceMeadow.new()
 	add_child(meadow)
-	meadow.build(self, ground_mask)
+	if plan.realm.grass > 0.0:
+		meadow.build(self, ground_mask)
 	var flutter := SliceFlutter.new()
 	add_child(flutter)
 	flutter.build(self, meadow.beds)
@@ -188,7 +195,15 @@ func _ready() -> void:
 	lookouts = SliceLookouts.new()
 	add_child(lookouts)
 	lookouts.setup(self)
+	events = SliceEvents.new()
+	add_child(events)
+	events.setup(self)
+	gifts.used.connect(func(what, from, dir, reach):
+		for m in missions:
+			if not m.done and not m.waits():
+				m.gifted(what, from, dir, reach))
 	objectives.setup(self)
+	finds.setup(self)
 
 
 # ------------------------------------------------------------------ world shape
@@ -403,6 +418,11 @@ uniform sampler2D mask : repeat_enable, filter_linear_mipmap;
 #include "res://slice/granite.gdshaderinc"
 uniform vec3 low_a : source_color = vec3(0.15, 0.24, 0.07); // the same greens as grass.gdshader
 uniform vec3 low_b : source_color = vec3(0.29, 0.37, 0.11);
+uniform vec3 earth_tint = vec3(1.0);
+uniform vec3 sand_col : source_color = vec3(0.62, 0.5, 0.33);
+uniform float paved = 0.0; // 1: the paths are laid with slabs, 2: everything is
+uniform vec3 slab : source_color = vec3(0.5, 0.45, 0.37);
+uniform float sand = -99.0; // ground lower than this is beach
 varying vec3 wp;
 varying vec3 wn;
 varying vec3 pc;
@@ -419,8 +439,30 @@ void fragment() {
 	vec3 green = mix(low_a, low_b, smoothstep(0.3, 0.7, m)) * mix(0.5, 1.0, smoothstep(0.03, 0.3, g_lum));
 	vec3 pt = texture(pa, uv * 0.6, 1.0).rgb;
 	vec3 earth = mix(vec3(dot(pt, vec3(0.33))) * vec3(1.35, 0.72, 0.42), pt, 0.45) * mix(0.62, 0.95, smoothstep(0.3, 0.7, texture(mask, wp.xz * 0.075).r));
+	earth *= earth_tint;
 	vec3 a = mix(green, earth, path);
+	float beach = smoothstep(sand + 0.7, sand - 0.5, wp.y + (m - 0.5) * 1.6);
+	if (beach > 0.0) a = mix(a, sand_col * mix(0.8, 1.05, texture(mask, wp.xz * 0.3).r) * mix(0.62, 1.0, smoothstep(-2.1, -1.2, wp.y)), beach);
 	vec3 n = mix(texture(gn, uv).rgb, texture(pn, uv * 0.8).rgb, path);
+	float tiled = 0.0;
+	if (paved > 0.5) {
+		// hewn slabs, laid in rows, each a little different; the big ones of the bridge are rough
+		tiled = paved > 1.5 ? 1.0 : smoothstep(0.35, 0.6, path);
+		vec2 size = paved > 1.5 ? vec2(2.7, 1.9) : vec2(1.5, 1.5);
+		vec2 q = wp.xz / size + (texture(mask, wp.xz * 0.11).rg - 0.5) * (paved > 1.5 ? 0.22 : 0.05);
+		q.x += 0.5 * mod(floor(q.y), 2.0);
+		vec2 id = floor(q);
+		vec2 f = fract(q);
+		float edge = min(min(f.x, 1.0 - f.x) * size.x, min(f.y, 1.0 - f.y) * size.y);
+		float one = fract(sin(dot(id, vec2(12.99, 78.23))) * 43758.5);
+		float joint = smoothstep(0.02, 0.09, edge);
+		float grain = dot(texture(stone_a, wp.xz * 0.35 + one * 3.1).rgb, vec3(0.33));
+		vec3 stone = slab * mix(0.72, 1.18, one) * mix(0.6, 1.45, grain) * mix(vec3(1.0), vec3(1.04, 0.98, 0.9), step(0.6, one));
+		stone = mix(slab * 0.16, stone * mix(0.75, 1.0, smoothstep(0.05, 0.3, edge)), joint);
+		a = mix(a, stone, tiled);
+		vec2 tilt = (vec2(fract(one * 7.0), fract(one * 13.0)) - 0.5) * 0.12;
+		n = mix(n, vec3(0.5 + tilt, 0.98), tiled * 0.8);
+	}
 	// scorched earth only in the rakshasa clearings
 	float burn = smoothstep(0.2, 0.7, pc.y * smoothstep(0.0, 0.6, sick) + (m - 0.5) * 0.6);
 	a = drained(a, sick * mix(0.65, 0.4, path), vec3(0.98, 0.90, 0.74));
@@ -462,6 +504,13 @@ void fragment() {
 	mat.set_shader_parameter("pn", _tex("red_laterite_soil_stones/red_laterite_soil_stones_nor_gl_1k.jpg"))
 	mat.set_shader_parameter("ba", _tex("burned_ground_01/burned_ground_01_diff_1k.jpg"))
 	mat.set_shader_parameter("bn", _tex("burned_ground_01/burned_ground_01_nor_gl_1k.jpg"))
+	var r := plan.realm
+	for k in [["low_a", r.low_a], ["low_b", r.low_b], ["sand_col", r.sand_col]]:
+		mat.set_shader_parameter(k[0], SliceRealm.col(k[1]))
+	mat.set_shader_parameter("earth_tint", SliceRealm.vec(r.earth))
+	mat.set_shader_parameter("sand", r.sand)
+	mat.set_shader_parameter("paved", float(plan.d.get("paved", r.paved)))
+	mat.set_shader_parameter("slab", SliceRealm.col(plan.d.get("slab", r.slab)))
 	SliceBoulders.dress(mat)
 	var nt := NoiseTexture2D.new()
 	var nn := FastNoiseLite.new()
@@ -508,6 +557,7 @@ func _dress() -> void:
 		grow_hide(h[0], h[1], h[2])
 	for r in plan.d.rocks:
 		_mm_add(r[0], ground([r[1], r[2]]) - Vector3(0, 0.08, 0), r[3], r[4], true)
+	var realm := plan.realm
 	var past := Vector2.ONE * (SliceWorld.PAST - 4.0)
 	var from := plan.middle - plan.half - past
 	var to := plan.middle + plan.half + past
@@ -527,7 +577,11 @@ func _dress() -> void:
 				_mm_add("k_lotus", Vector3(px, SliceWorld.WATER + 0.03, pz), 0.9 + size * 0.7, yaw, true)
 			if s > -1.5 or world.stony_at(px, pz):
 				continue
+			if realm.thin > 0.0 and SliceRealm.luck(px, pz) < realm.thin or realm.walls > 0.0 and e > -1.0:
+				continue
 			var y := height_at(px, pz)
+			if y < realm.sand - 0.5:
+				continue
 			var pos := Vector3(px, y - 0.05, pz)
 			if e > SliceCountry.HILLS - 1.0:
 				# the thorn forest: bamboo and bramble, too thick to go through
@@ -597,7 +651,7 @@ func _dress() -> void:
 	add_child(pond)
 	pond.build(self)
 	_mm_build()
-	if not draft:
+	if not draft and realm.far:
 		var far := SliceFar.new()
 		add_child(far)
 		far.build(self)
@@ -793,6 +847,8 @@ func _grow(kind: String, pos: Vector3, tall: float, yaw: float, room := 4.5) -> 
 	tree_kinds.append([kind, pos.x, pos.z])
 	if world.pond_at(pos.x, pos.z) > -1.2:
 		return
+	if plan.realm.dead > 0.0 and SliceRealm.luck(pos.z, pos.x) < plan.realm.dead:
+		return _dead_tree(pos - Vector3(0, 0.2, 0), clampf(tall / 8.0, 0.8, 1.7), int(absf(pos.x * 7.0 + pos.z)), false)
 	_mm_load(kind)
 	var e: Dictionary = _mm[kind][0]
 	var sc: float = tall / e.h
@@ -941,6 +997,8 @@ func _see_through(mesh: Mesh, name: String) -> Mesh:
 		var ours := name.begins_with("k_")
 		# the scans were shot in a dry season: leaves get their monsoon green back
 		sm.set_shader_parameter("tint", m.albedo_color * (Color.WHITE if name in CAST and not leafy else TINTS.get(name, Color(0.6, 0.76, 0.5) if leafy else Color.WHITE) if ours else Color.WHITE if name in LITTLE else Color(0.66, 0.9, 0.42) if leafy else Color.WHITE))
+		if leafy and not name in LITTLE:
+			sm.set_shader_parameter("tint", sm.get_shader_parameter("tint") * SliceRealm.col(plan.realm.leaf))
 		sm.set_shader_parameter("cut", maxf(m.alpha_scissor_threshold, 0.3) if leafy else 0.0)
 		sm.set_shader_parameter("folds", (2.0 if m.resource_name.ends_with("cast_branches") else 1.0) if tall and _folds(m) else 0.0)
 		sm.set_shader_parameter("keeps", 0.65 if name == "k_ixora" else 0.0) # its red still says "hide here"
@@ -1349,6 +1407,8 @@ render_mode cull_disabled;
 uniform sampler2D ripple : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D foam : repeat_enable, filter_linear_mipmap;
 uniform sampler2D depth_tex : hint_depth_texture, filter_nearest;
+uniform vec3 deep_col = vec3(0.008, 0.036, 0.030);
+uniform vec3 shallow_col = vec3(0.045, 0.10, 0.055);
 varying vec3 wp;
 void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 void fragment() {
@@ -1363,7 +1423,7 @@ void fragment() {
 	float streak = texture(foam, vec2(wp.x * 0.21, wp.z * 0.035) - flow * vec2(0.4, 0.5)).r;
 	float shore = 1.0 - smoothstep(0.0, 0.35, deep);
 	float white = smoothstep(0.6, 0.95, f * 0.7 + shore * 0.55) * 0.55 + smoothstep(0.66, 0.9, streak) * smoothstep(0.45, 0.75, f) * 0.12;
-	ALBEDO = mix(mix(vec3(0.045, 0.10, 0.055), vec3(0.008, 0.036, 0.030), deep), vec3(0.42, 0.50, 0.46), white);
+	ALBEDO = mix(mix(shallow_col, deep_col, deep), vec3(0.42, 0.50, 0.46), white);
 	NORMAL_MAP = mix(n1, n2, 0.5);
 	NORMAL_MAP_DEPTH = 0.55;
 	ROUGHNESS = 0.16 + white * 0.5;
@@ -1382,7 +1442,10 @@ void fragment() {
 		t.as_normal_map = pair[1]
 		t.bump_strength = 6.0
 		m.set_shader_parameter(pair[0], t)
+	m.set_shader_parameter("deep_col", SliceRealm.vec(plan.realm.deep))
+	m.set_shader_parameter("shallow_col", SliceRealm.vec(plan.realm.shallow))
 	var mi := MeshInstance3D.new()
+	mi.name = "Water"
 	var q := PlaneMesh.new()
 	q.size = Vector2.ONE * SliceCountry.REACH * 2.0
 	mi.mesh = q
@@ -1487,10 +1550,12 @@ func start_play(place := "start") -> void:
 			quiet = true # that place tells its own story
 	if place == "continue":
 		progress.go_on()
+		finds.setup(self)
 		hud.story("The journey goes on", progress.where(), "", 2.5)
 		snap_camera()
 		return
 	progress.begin(place)
+	finds.setup(self)
 	if not quiet:
 		hud.story(plan.d.kicker, plan.title, plan.d.intro)
 	snap_camera()
@@ -1541,6 +1606,8 @@ func _process(dt: float) -> void:
 		if is_instance_valid(d):
 			d.tick(dt)
 	allies.tick(dt)
+	gifts.tick(dt)
+	events.tick(dt)
 	_separate()
 	_tick_bolts(dt)
 	_tick_shots(dt)
@@ -1768,6 +1835,7 @@ func _tick_stage(dt: float) -> void:
 					hud.prompt("[s_interact]  Finish him")
 				hud.boss_bar(boss.title, boss.hp / boss.max_hp, boss.enraged)
 	objectives.tick(dt)
+	finds.tick(dt)
 
 
 ## What the corner of the screen says while no task has the word: the next
@@ -1842,7 +1910,9 @@ func _start_boss() -> void:
 	boss_started = true
 	if plan.boss.lamp != "":
 		checkpoint = progress.lamp(plan.boss.lamp).at
-	var v: SliceBoss = load("res://slice/boss/%s.gd" % plan.boss.file).new()
+	var book := SliceBoss.read(plan.boss.file)
+	var v: SliceBoss = load("res://slice/boss/%s.gd" % book.get("script", "lord")).new()
+	v.dress_as(book)
 	boss = _spawn("brute", plan.boss_at + Vector3(0, 0, 4), "boss", false, v)
 	v.prepare(SliceBoss.read(plan.boss.file), arena, arena.reached)
 	boss.died.connect(func(_b): _on_boss_dead())
@@ -1865,6 +1935,11 @@ func _start_boss() -> void:
 func on_boss_stage(n: int) -> void:
 	arena.reached = n
 	arena.falls = 0
+
+
+## The painted map, once the screen has one.
+func hud_map() -> SlicePainting:
+	return hud.chart.painting if hud else null
 
 
 func _tick_boss(dt: float) -> void:
@@ -1933,6 +2008,8 @@ func _respawn() -> void:
 	loose.clear()
 	traps.clear()
 	devotion.clear()
+	gifts.clear()
+	events.clear()
 	trail.clear()
 	for d in demons:
 		if is_instance_valid(d) and not d.dead and d.group != "boss":
@@ -1996,12 +2073,36 @@ func hero_strike(h: SliceHero, c: Dictionary) -> void:
 		any = true
 		killed = killed or d.dead
 	grove.struck(h, c, any)
+	gifts.struck(h, c)
 	traps.struck(h, c)
 	devotion.struck(h, c)
+	for m in missions:
+		if not m.done and not m.waits():
+			m.struck(h, c)
 	if any:
 		noise(h.global_position, SliceSenses.FIGHT)
-		hitstop(0.13 if killed or hard else 0.07)
-		kick(0.3 if hard else 0.12)
+		var big: bool = c.dmg >= 28.0
+		hitstop(0.19 if killed and hard else 0.15 if hard else 0.11 if killed else 0.075)
+		kick(0.42 if big else 0.32 if hard else 0.14)
+		if hard:
+			_shock(h, c, center)
+	if slam and h.mover.grounded(): # the ground feels it, whoever is there
+		SliceFx.crack(self, center, clampf(float(c.range) * 0.75, 1.6, 3.6))
+		SliceFx.burst(self, center + Vector3(0, 0.1, 0), "dust", Vector3.UP, 1.1)
+		if not any:
+			kick(0.2)
+
+
+## A heavy blow goes on through the one it hits: those close behind him stagger too.
+func _shock(h: SliceHero, c: Dictionary, center: Vector3) -> void:
+	for d in demons.duplicate():
+		if not is_instance_valid(d) or d.dead or d is SliceBoss or d.state in ["dormant", "emerge", "blink", "launched"] or d.unaware():
+			continue
+		var to: Vector3 = (d.global_position - center) * Vector3(1, 0, 1)
+		var past := to.length() - float(c.range)
+		if past > 0.0 and past < 1.9 and h.forward().dot(to.normalized()) > 0.2:
+			d.take_hit(float(c.dmg) * 0.2, h.global_position, 1.3, "" if d.heavy() else "down", 6.0)
+			SliceFx.burst(self, d.global_position + Vector3(0, 0.9, 0), "dust", to.normalized(), 0.7)
 
 
 ## One enemy takes one blow or shot.
@@ -2010,6 +2111,7 @@ func _hurt(d: SliceDemon, c: Dictionary, share: float, from: Vector3, at: Vector
 	if d.state == "turn": # a boss between two stages
 		return
 	var crit: bool = randf() < 0.15 or c.get("sure", false)
+	share *= gifts.share(d, c)
 	var raw: float = c.dmg * share * randf_range(0.9, 1.1) * (1.9 if crit else 1.0)
 	var before: float = d.hp
 	d.take_hit(raw, from, c.power, c.get("effect", ""), c.get("poise", 5.0))
@@ -2589,6 +2691,8 @@ func bhakti_wave(pos: Vector3) -> void:
 	tw.parallel().tween_property(flash, "light_energy", 0.0, 0.7)
 	tw.tween_callback(ring.queue_free)
 	tw.tween_callback(flash.queue_free)
+	if devotion.has("rally"):
+		allies.rally()
 	var any := false
 	for d in demons:
 		if not is_instance_valid(d) or d.dead or d.state in ["dormant", "emerge"]:

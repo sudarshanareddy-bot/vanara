@@ -1,0 +1,30 @@
+{
+	"about": "Nala's Plan",
+	"films": {
+		"ending": [
+			{
+				"picture": "search",
+				"from": [0.5, 0.45, 0.5],
+				"to": [0.5, 0.45, 0.9],
+				"tag": "Valmiki, Yuddha Kanda 22",
+				"says": "On the first day they built fourteen yojanas. Sea serpents came up beside them with bronze collars round their necks and riders on their backs. When the collars were broken the serpents swam along with the bridge for a while, just to look."
+			}
+		]
+	},
+	"cast": {"nala": [{"when": ["!said:leaf"], "at": [1.6, 1.6], "yaw": 225}], "rama": [{"when": ["!said:leaf"], "at": [-2.6, 2.6], "yaw": 135}]},
+	"talks": [
+		{
+			"id": "leaf",
+			"who": "nala",
+			"when": ["!said:leaf"],
+			"lines": [
+				["nala", "The order matters. One, two, three. If you put three before two, everything leans, and then I cannot sleep."],
+				["rama", "And if it is right?"],
+				["nala", "Then it rings, my lord. The whole thing. Like a bell. You will hear it in your feet."],
+				["rama", "Then we will all be very quiet, and listen."]
+			],
+			"calls": "Prince! The first pier is yours, if you like."
+		}
+	],
+	"earned": [{"card": "floating", "when": ["said:leaf"]}]
+}

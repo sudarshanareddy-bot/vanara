@@ -72,6 +72,15 @@ func show_line(who: String, what: String, last: bool) -> void:
 	_tw.tween_property(_words, "visible_ratio", 1.0, what.length() * 0.016)
 
 
+## Several things he could say; the one he looks at stands in front.
+func choose(options: Array, at: int) -> void:
+	var t := ""
+	for i in options.size():
+		t += ("\u2022  " if i == at else "     ") + options[i] + ("\n" if i < options.size() - 1 else "")
+	show_line("Angada", t, true)
+	write_all()
+
+
 func writing() -> bool:
 	return _words.visible_ratio < 1.0
 

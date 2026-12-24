@@ -28,11 +28,7 @@ func build() -> void:
 	if d.what == "lamp":
 		_lamp()
 	elif d.what == "stone":
-		var m := MeshInstance3D.new()
-		m.mesh = lv._stone_mesh(Vector3(1.1, 2.2, 0.9))
-		m.material_override = _mat(Color(0.42, 0.4, 0.36))
-		m.position.y = 0.9
-		ward.add_child(m)
+		ward.add_child(SliceProps.make("rock"))
 	if d.what != "hut":
 		var y := ward.position.y
 		lv.world.add_box(Vector2(ward.position.x, ward.position.z), Vector2(0.5, 0.5), 0.0, y - 0.3, y + 1.9)
@@ -132,7 +128,7 @@ func _on_struck(share: float) -> void:
 
 func _lost() -> void:
 	lv.hud.toast(d.lost)
-	lv.audio.play("death", -6.0, 0.6)
+	lv.audio.tone("death", -6.0, 0.6)
 	_call_off()
 
 

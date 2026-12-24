@@ -1,0 +1,77 @@
+{
+	"about": "Shuka's Message",
+	"films": {
+		"opening": [
+			{
+				"picture": "kishkindha",
+				"from": [0.5, 0.5, 0.6],
+				"to": [0.5, 0.45, 0.9],
+				"tag": "Valmiki, Yuddha Kanda 4",
+				"says": "The army marched south. Rama rode on Hanuman's shoulders and Lakshmana on Angada's. For days Angada carried the brother of the man who had killed his father. Nobody could say who was more careful of the other."
+			},
+			{
+				"picture": "council",
+				"from": [0.55, 0.45, 0.5],
+				"to": [0.5, 0.45, 0.9],
+				"tag": "Valmiki, Yuddha Kanda 17 to 19",
+				"says": "On the shore a stranger came to them out of the sky: Vibhishana, Ravana's own brother, asking for shelter. Test him first, said Angada. \"Whoever comes to me for refuge is safe,\" said Rama. \"Even if it were Ravana.\""
+			}
+		]
+	},
+	"cast": {
+		"sugriva": [{"when": ["!said:bird"], "at": [1.6, 1.6], "yaw": 225}],
+		"shuka": [{"when": ["done:bird", "!done:bread"], "at": [2, 37], "yaw": 180}, {"when": ["done:bread"], "at": [-12.5, 49.5], "yaw": 203}],
+		"rama": [{"when": ["done:crowd", "!said:mercy"], "at": [-1, 38], "yaw": 143}]
+	},
+	"talks": [
+		{
+			"id": "bird",
+			"who": "sugriva",
+			"when": ["!said:bird"],
+			"lines": [
+				["sugriva", "Listen to it. It has been up there since breakfast."],
+				["shuka", "Great king Sugriva! Ravana has no quarrel with you! He is a brother to you! Go home!"],
+				["sugriva", "It says that I should go home. It is really a very well spoken bird."],
+				["angada", "That is no envoy. That is a spy. I know that voice."],
+				["sugriva", "Then fetch him down, will you? Gently. No. Do it any way you like."]
+			],
+			"calls": "Nephew! Come and hear this!"
+		},
+		{
+			"id": "mercy",
+			"who": "rama",
+			"when": ["done:crowd", "!said:mercy"],
+			"lines": [
+				["rama", "Is he hurt?"],
+				["angada", "He burned the grove. He counted us for Ravana. He has earned a good deal more than he got."],
+				["rama", "I am sure of it. Untie his feet. Keep him until we have crossed, and see that he eats."],
+				["angada", "Why?"],
+				["rama", "Because he is here, and he is afraid, and that is all I need to know about him today."]
+			]
+		},
+		{
+			"id": "night",
+			"who": "shuka",
+			"when": ["done:bread", "!said:night"],
+			"lines": [
+				["shuka", "You could have let them, you know."],
+				["angada", "I know."],
+				[
+					"shuka",
+					"I had a house in a forest once. A wife who sang. A great sage came to dinner, and while my back was turned something that wore a face put meat into his food. He cursed me before he had finished chewing."
+				],
+				["angada", "Something that wore a face?"],
+				["shuka", "With teeth like diamonds. I have never told that to anybody. It must be the lentils."],
+				["shuka", "Some day I shall meet Rama, the old man said, and then it will be over. And I met him today, and I am still this."],
+				[
+					"?",
+					[
+						["Perhaps meeting him takes longer than a day.", "shuka", "...Perhaps it does."],
+						["Eat your lentils.", "shuka", "That is what she used to say."]
+					]
+				]
+			]
+		}
+	],
+	"earned": [{"card": "envoy", "when": ["said:bird"]}, {"card": "shukacurse", "when": ["said:night"]}]
+}

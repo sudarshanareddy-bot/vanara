@@ -12,7 +12,7 @@ extends RefCounted
 
 const RUN := {"level": "prologue", "from": "start", "place": "", "at": [], "time": 0.0, "kills": 0, "deaths": 0,
 	"slain": [], "camps": [], "more": false, "waves": [], "lamps": [], "missions": {}, "traps": [], "story": [], "weapon": "gada", "bhakti": 30.0}
-const RECORD := {"done": 0, "best": 0.0, "falls": 0, "lamps": []}
+const RECORD := {"done": 0, "best": 0.0, "falls": 0, "lamps": [], "map": "", "found": []}
 const HERO := {"gifts": [], "once": []}
 const QUIET := 30.0 ## seconds between saves while nothing special happens
 
@@ -78,6 +78,7 @@ func begin(place: String) -> void:
 	_from = place
 	_gifts()
 	lv.devotion.begin()
+	lv.gifts.begin()
 	lv.story.begin()
 	going = keeps
 	want()
@@ -122,6 +123,7 @@ func go_on() -> void:
 			d.queue_free()
 	for m in lv.missions:
 		m.recount()
+	lv.gifts.begin()
 	lv.devotion.recall()
 	lv.checkpoint = _safe(r.at)
 	h.revive(lv.checkpoint)

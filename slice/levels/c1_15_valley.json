@@ -1,0 +1,201 @@
+{
+	"about": "Written by tools/levels (ch1.py). See tools/levels/kit.py before changing it by hand.",
+	"format": 1,
+	"id": "c1_15_valley",
+	"name": "The Valley Trial",
+	"kicker": "CHAPTER ONE",
+	"intro": "Smoke stands over the old temple in the valley, and it is laughing.",
+	"number": 15,
+	"chapter": 1,
+	"source": "Side story",
+	"goal": "Go down to the old temple",
+	"seed": 115,
+	"realm": "hills",
+	"start": [0, 0],
+	"trail": [
+		[0, 0, 0, 0, 5.0],
+		[0, 0, -12, 18, 3.2],
+		[-12, 18, -12, 18, 4.3],
+		[-12, 18, -2, 36, 3.2],
+		[-2, 36, -2, 36, 5.0],
+		[-2, 36, 14, 48, 3.2],
+		[14, 48, 14, 48, 5.0],
+		[14, 48, 8, 68, 3.2],
+		[8, 68, 8, 68, 5.8],
+		[8, 68, -8, 80, 3.2],
+		[-8, 80, -8, 80, 4.3],
+		[-8, 80, -4, 106, 3.2],
+		[-4, 106, -4, 106, 9.4],
+		[-4, 106, -4, 106, 13.0]
+	],
+	"sky": {"time": "evening", "weather": "clouds", "changes": [{"after": "court", "time": "dusk", "weather": "clouds"}]},
+	"tasks": [
+		{
+			"type": "talk",
+			"id": "t_elders",
+			"title": "Elder of the hills",
+			"kicker": "CHAPTER ONE",
+			"goal": "Speak with Elder of the hills",
+			"area": [0, 0, 7],
+			"entry": [0, 0],
+			"main": true,
+			"say": "elders",
+			"clear": [[0, 0, 7]]
+		},
+		{
+			"type": "reach",
+			"id": "slide",
+			"title": "The Mud Slide",
+			"kicker": "CHAPTER ONE",
+			"goal": "Get down past the sliding hill",
+			"area": [-2, 36, 7],
+			"entry": [-2, 36],
+			"after": "t_elders",
+			"main": true,
+			"done": {"title": "The hill has moved", "lore": "There is no way back up. Good."},
+			"clear": [[-2, 36, 7]]
+		},
+		{
+			"type": "fight",
+			"id": "steps_f",
+			"title": "The Broken Steps",
+			"kicker": "CHAPTER ONE",
+			"goal": "Take the broken steps. A gust blows them off",
+			"area": [14, 48, 7],
+			"entry": [14, 48],
+			"after": "slide",
+			"main": true,
+			"done": {"title": "The steps are yours", "lore": "Down there somebody is counting his men, and he is not happy."},
+			"guards": [
+				{"kind": "warrior", "at": [16.1, 51.6]},
+				{"kind": "archer", "at": [17.6, 45.9]},
+				{"kind": "warrior", "at": [11.9, 44.4], "beat": [[11.9, 44.4], [16.1, 51.6]]},
+				{"kind": "scout", "at": [10.4, 50.1]}
+			],
+			"clear": [[14, 48, 8.0]]
+		},
+		{
+			"type": "fight",
+			"id": "court",
+			"title": "The Burned Court",
+			"kicker": "CHAPTER ONE",
+			"goal": "Break the smoke captain's guard",
+			"area": [8, 68, 8],
+			"entry": [8, 68],
+			"after": "steps_f",
+			"main": true,
+			"done": {"title": "The last of his guard", "lore": "On the broken wall sits a green bird. It tilts its head."},
+			"guards": [
+				{"kind": "brute", "at": [10.4, 72.2]},
+				{"kind": "warrior", "at": [12.7, 67.0]},
+				{"kind": "sorcerer", "at": [8.5, 63.2]},
+				{"kind": "archer", "at": [3.6, 66.0]},
+				{"kind": "warrior", "at": [4.8, 71.6]}
+			],
+			"clear": [[8, 68, 9]]
+		}
+	],
+	"lamps": [
+		{"id": "rim", "name": "The Valley Rim", "at": [5, 2], "wake": [3.0, 2.2]},
+		{"id": "steps", "name": "The Broken Steps", "at": [19, 43], "wake": [17.0, 43.2]},
+		{"id": "smoke", "name": "The Temple Gate", "at": [-3, 78], "wake": [-5.0, 78.2]}
+	],
+	"buildings": [
+		["gopuram_old", 26, 53, -0.9, 0.8],
+		["arch", -7, 89, -0.1, 1.3],
+		["wall", -12, 39, 0.4, 0.7],
+		["pillar", 0, 72, 0.5, 0.85],
+		["pillar", 17, 65, 0.5, 0.85],
+		["pillar", -15, 82, 0.5, 0.85]
+	],
+	"hills": [
+		[20.3, -7.3, 8.8, 6.0],
+		[29.3, 34.5, 6.6, 5.1],
+		[15.8, 22.8, 8.1, 5.2],
+		[15.1, 22.8, 4.2, 3.9],
+		[20.7, 114.7, 6.4, 5.9],
+		[-14.6, 56.2, 8.0, 5.0],
+		[-26.5, 119.2, 6.8, 5.2],
+		[-27.5, 119.5, 3.5, 3.9],
+		[16.8, 94.5, 7.0, 6.1],
+		[17.6, 93.1, 3.6, 4.6],
+		[-25.6, 102.0, 7.0, 4.7],
+		[29.7, 68.8, 8.6, 5.9],
+		[29.2, 69.4, 4.5, 4.5],
+		[-16.7, -14.7, 8.6, 5.3],
+		[-17.8, -14.1, 4.5, 3.9]
+	],
+	"traps": [
+		{"kind": "pit", "at": [-5, 39], "open": false},
+		{"kind": "rocks", "at": [10, 51], "turn": 40, "peg": [10.5, 46]},
+		{"kind": "snare", "at": [8, 63], "turn": 20},
+		{"kind": "fire", "at": [13, 74], "to": [4, 75]}
+	],
+	"animals": [
+		{"kind": "blackbuck", "at": [7.6, 97.6]},
+		{"kind": "blackbuck", "at": [-8.7, -5.0]},
+		{"kind": "macaque", "at": [-8.9, 73.0]},
+		{"kind": "peacock", "at": [-12.2, 117.9]},
+		{"kind": "chital", "at": [-18.3, 103.1]},
+		{"kind": "blackbuck", "at": [7.5, 83.9]},
+		{"kind": "blackbuck", "at": [1.1, 9.5]},
+		{"kind": "macaque", "at": [20.3, 76.7]},
+		{"kind": "kite", "at": [-12, 18], "up": -1},
+		{"kind": "myna", "at": [14, 48], "up": -1},
+		{"kind": "kite", "at": [-8, 80], "up": -1}
+	],
+	"camps": [],
+	"hazards": [{"kind": "rocks", "area": [-12.0, 18.0, 10], "every": 1.6, "dmg": 12, "when": ["done:t_elders", "!done:slide"]}],
+	"burning": [[-1, 77], [1, 80]],
+	"places": [{"id": "start", "name": "From the beginning", "what": "Smoke stands over the old temple in the valley, and it is laughing."}],
+	"burnt": [[8.0, 68.0, 9], [-8.0, 80.0, 8]],
+	"gift": "vayu",
+	"boss": {"file": "vikata2", "at": [-4, 106], "ring": 14.6, "burnt": 15.0, "lamp": "smoke", "goal": "Bring down Vikata"},
+	"ending": {
+		"title": "THE ROAD SOUTH IS OPEN",
+		"text": "This time there was no laughing. The elders say nothing when he comes back up the hill. They only stand up.",
+		"page": "The Road South Is Open",
+		"kicker": "The Valley Trial",
+		"says": "This time there was no laughing. The elders say nothing when he comes back up the hill. They only stand up."
+	},
+	"land": {"middle": [1.0, 53.0], "half": [39.0, 77.0]},
+	"country": {
+		"hills": 1,
+		"places": [
+			{
+				"name": "Kishkindha",
+				"kind": "city",
+				"at": [250, 190],
+				"r": 95,
+				"h": 54,
+				"note": "The cave city of the vanaras",
+				"builds": [
+					["gopuram", -22, -34, -0.8, 2.0],
+					["gopuram", 16, -52, -0.7, 1.6],
+					["gopuram_old", -50, -10, -0.9, 1.7],
+					["hall", -40, -40, -0.8, 1.7]
+				],
+				"map": [-0.52, -0.44]
+			},
+			{
+				"name": "Rishyamukha",
+				"kind": "hill",
+				"at": [112, 372],
+				"r": 125,
+				"h": 92,
+				"note": "The one hill Vali could never enter",
+				"map": [0.62, -0.56]
+			},
+			{
+				"name": "Prasravana",
+				"kind": "hill",
+				"at": [330, 340],
+				"r": 170,
+				"h": 120,
+				"note": "The rain hill. Its caves are dry in the monsoon",
+				"map": [0.05, -0.6]
+			}
+		]
+	},
+	"story": "c1_15_valley"
+}

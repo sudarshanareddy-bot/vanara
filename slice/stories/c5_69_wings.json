@@ -1,0 +1,20 @@
+{
+	"about": "Garuda's Wings",
+	"cast": {"rama": [{"when": ["!said:friend"], "at": [-2, 3], "yaw": 146}], "lakshmana": [{"when": ["!said:friend"], "at": [-3.6, 1], "yaw": 106}]},
+	"talks": [
+		{
+			"id": "friend",
+			"who": "rama",
+			"when": ["!said:friend"],
+			"lines": [
+				["rama", "He touched our faces, and the wounds closed. I asked him who he was."],
+				["rama", "\"A friend,\" he said. \"You will know the rest when you have won.\""],
+				["lakshmana", "He also said that a vanara had been up a cliff all night over a bird's nest."],
+				["angada", "It was on the way."],
+				["rama", "No, it was not."]
+			],
+			"calls": "Angada. We are whole. Look."
+		}
+	],
+	"earned": [{"card": "garuda", "when": ["said:friend"]}]
+}

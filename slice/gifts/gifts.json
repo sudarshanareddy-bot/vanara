@@ -1,0 +1,13 @@
+{
+	"about": "The gifts of the gods: one power each, lent for a few levels. again: seconds before it can be used once more. does: what the hint on the screen says. pray: the words over the prayer. The powers themselves are the functions _use_<name>() in gifts.gd.",
+	"surya": {"name": "Surya's sunlight", "god": "Surya", "col": [1.0, 0.78, 0.3], "again": 4.0, "does": "Sunbeam: shows what hides, and dazes", "pray": "Lord of the day, father of Sugriva, look on this hill."},
+	"indra": {"name": "Indra's lightning", "god": "Indra", "col": [0.66, 0.8, 1.0], "again": 5.0, "does": "Lightning strikes where you aim; it leaps between wet foes", "pray": "Grandfather. Lord of storms. If you hear anyone, hear me."},
+	"vayu": {"name": "Vayu's wind", "god": "Vayu", "col": [0.8, 1.0, 0.92], "again": 3.0, "does": "Gust: blows foes and smoke away. In the air it lifts you", "pray": "Breath of all that lives, go with me."},
+	"agni": {"name": "Agni's fire", "god": "Agni", "col": [1.0, 0.46, 0.12], "again": 14.0, "does": "Your weapon burns for a while; thorns and dead wood catch fire", "pray": "Fire in the hearth and in the wood, wake again."},
+	"ashvins": {"name": "The Ashvins' twin", "god": "The Ashvins", "col": [1.0, 0.86, 0.5], "again": 6.0, "does": "A golden twin stands here and strikes when you strike. Again: change places", "pray": "Healers, twin riders of the dawn, let me not stand alone."},
+	"varuna": {"name": "Varuna's water", "god": "Varuna", "col": [0.45, 0.85, 1.0], "again": 5.0, "does": "Freeze: foes stand in ice, and water bears your weight", "pray": "Lord of the waters, grandfather of my mother's house, let me pass."},
+	"vishvakarma": {"name": "Vishvakarma's hand", "god": "Vishvakarma", "col": [0.9, 0.75, 0.55], "again": 1.6, "does": "Raise a block of stone out of the ground before you", "pray": "Builder of the worlds, teach my hands."},
+	"ocean": {"name": "The Ocean's Hold", "god": "The Ocean", "col": [0.3, 0.75, 0.85], "again": 9.0, "does": "The sea holds up whatever it touches. When it lets go, all falls", "pray": "You promised to bear the bridge. Bear me."},
+	"garuda": {"name": "Garuda's wings", "god": "Garuda", "col": [1.0, 0.72, 0.25], "again": 7.0, "does": "Golden wings: rise, and glide. Serpents flee", "pray": "King of birds, friend of Rama, lend me the sky."},
+	"kubera": {"name": "Kubera's chariot", "god": "Kubera", "col": [1.0, 0.85, 0.35], "again": 6.0, "does": "A burst of golden speed, and a rain of gold that stuns", "pray": "Lord of treasures, all is given back. Lend me the road through the sky."}
+}

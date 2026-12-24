@@ -294,3 +294,18 @@ func die(push: Vector3, how := "") -> void:
 	if wisps:
 		wisps.emitting = false
 	super.die(push, how)
+	if plan.get("escapes", false):
+		_slip_away()
+
+
+## Beaten, but not dead: he laughs, comes apart into smoke and is gone. He is met again later.
+func _slip_away() -> void:
+	await get_tree().create_timer(1.5, false).timeout
+	if not is_inside_tree():
+		return
+	for i in 3:
+		_puff(2.0 + i)
+		if not is_inside_tree():
+			return
+		await get_tree().create_timer(0.16, false).timeout
+	visible = false

@@ -1,0 +1,55 @@
+{
+	"about": "Rama and Ravana",
+	"films": {
+		"opening": [
+			{
+				"picture": "hanuman",
+				"from": [0.5, 0.45, 0.6],
+				"to": [0.5, 0.4, 0.95],
+				"tag": "Valmiki, Yuddha Kanda 102",
+				"says": "Rama had no chariot, and Ravana did. So Indra sent his own, with green horses. Its driver looked down at Angada, who had cleared the road for it. \"You have Vali's shoulders,\" he said."
+			}
+		],
+		"ending": [
+			{
+				"picture": "ravana",
+				"from": [0.5, 0.45, 0.45],
+				"to": [0.5, 0.45, 0.95],
+				"tag": "Valmiki, Yuddha Kanda 108",
+				"says": "Behind him, Ravana fell. Rama's arrow had gone through him and come back to its quiver, quietly, like somebody coming home late."
+			},
+			{
+				"picture": "council",
+				"from": [0.5, 0.5, 0.5],
+				"to": [0.5, 0.45, 0.9],
+				"tag": "Valmiki, Yuddha Kanda 109",
+				"says": "Vibhishana wept. \"Bury your anger with him,\" said Rama. \"He is my brother now as much as yours.\" And Angada, who had waited two years to hear somebody say that about his father's death, found that he was weeping too."
+			}
+		]
+	},
+	"cast": {"rama": [{"when": ["!said:back"], "at": [1.6, 1.6], "yaw": 225}]},
+	"talks": [
+		{
+			"id": "back",
+			"who": "rama",
+			"when": ["!said:back"],
+			"lines": [
+				["rama", "Angada. His ten best will come for my back while I am looking at him."],
+				["angada", "They will not reach it."],
+				["rama", "I know. That is why I shall not look round."],
+				["rama", "I never asked you to forgive me."],
+				["angada", "No, my lord."],
+				["rama", "I am not asking now. I only wanted you to know that I know what it is I am asking of you today."],
+				[
+					"?",
+					[
+						["Do not look round, my lord.", "rama", "(He nods, and strings his bow.)"],
+						["He would have liked you, I think. In the end.", "rama", "(He is silent for a moment.) I hope to deserve that."]
+					]
+				]
+			],
+			"calls": "Angada. A word, before it begins."
+		}
+	],
+	"earned": [{"card": "hymn", "when": ["said:back"]}, {"card": "ravanafalls", "when": ["stage:won"]}]
+}

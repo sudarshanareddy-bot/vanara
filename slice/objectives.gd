@@ -17,7 +17,7 @@ const KINDS := {
 	"camp": {"col": Color("ff5638"), "name": "Rakshasa camp"},
 	"quiet": {"col": Color("4fc3ff"), "name": "Quiet mission"},
 	"side": {"col": Color("c792ff"), "name": "Race or extra task"},
-	"boss": {"col": Color("ff5fb4"), "name": "Vikata"},
+	"boss": {"col": Color("ff5fb4"), "name": "The lord of this place"},
 }
 
 var lv: SliceLevel

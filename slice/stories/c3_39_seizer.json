@@ -1,0 +1,37 @@
+{
+	"about": "The Shadow Seizer",
+	"films": {
+		"ending": [
+			{
+				"picture": "ravana",
+				"from": [0.55, 0.5, 0.45],
+				"to": [0.5, 0.45, 0.9],
+				"tag": "Valmiki, Sundara Kanda 48 to 54",
+				"says": "They caught Hanuman at last, because he let them, and tied burning cloth to his tail, because they were fools. That night the watchers on the shore saw the southern sky turn orange."
+			},
+			{
+				"picture": "hanuman",
+				"from": [0.4, 0.5, 0.5],
+				"to": [0.5, 0.45, 0.9],
+				"tag": "Valmiki, Sundara Kanda 57 to 60",
+				"says": "He came back in the morning with a roar that they heard before they saw him. \"Seen,\" he said, \"is Sita.\" Angada wanted to go and fetch her that very hour. Jambavan said no: the finding was theirs, but the rescue was Rama's. This time it was easier to give way."
+			}
+		]
+	},
+	"cast": {"laghu": [{"when": ["!said:shadow"], "at": [1.6, 1.6], "yaw": 225}], "jambavan": [{"when": ["!said:shadow"], "at": [-2.2, 2], "yaw": 132}]},
+	"talks": [
+		{
+			"id": "shadow",
+			"who": "laghu",
+			"when": ["!said:shadow"],
+			"lines": [
+				["laghu", "Prince, Gavaksha will not answer me. His eyes move. Nothing else moves."],
+				["angada", "Look at his shadow."],
+				["laghu", "It... it goes into the sea."],
+				["jambavan", "Hanuman flies over that water tonight. If one of them is here, her sister is out there."]
+			],
+			"calls": "Prince! Something is wrong with the watch!"
+		}
+	],
+	"earned": [{"card": "simhika", "when": ["said:shadow"]}]
+}

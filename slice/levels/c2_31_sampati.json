@@ -1,0 +1,234 @@
+{
+	"about": "Written by tools/levels (ch2.py). See tools/levels/kit.py before changing it by hand.",
+	"format": 1,
+	"id": "c2_31_sampati",
+	"name": "Sampati's Cliff",
+	"kicker": "CHAPTER TWO",
+	"intro": "They have sat down to die. Something very old looks down at them from the cliff, and sees dinner.",
+	"number": 31,
+	"chapter": 2,
+	"source": "Valmiki, Kishkindha Kanda 56 to 63, and a side story",
+	"goal": "Speak with the old vulture",
+	"seed": 131,
+	"realm": "shore",
+	"start": [0, 0],
+	"trail": [
+		[0, 0, 0, 0, 5.8],
+		[0, 0, 12, 16, 3.2],
+		[12, 16, 18, 34, 3.2],
+		[18, 34, 18, 34, 5.0],
+		[18, 34, 4, 48, 3.2],
+		[4, 48, 4, 48, 5.0],
+		[4, 48, 10, 68, 3.2],
+		[10, 68, 10, 68, 6.5],
+		[10, 68, -6, 82, 3.2],
+		[-6, 82, -6, 82, 5.0],
+		[-6, 82, -14, 60, 3.2],
+		[-14, 60, -14, 60, 5.8]
+	],
+	"sky": {
+		"time": "evening",
+		"weather": "clouds",
+		"changes": [{"after": "down", "time": "dusk", "weather": "clear"}, {"after": "t_sees", "time": "morning", "weather": "clear"}]
+	},
+	"tasks": [
+		{
+			"type": "talk",
+			"id": "t_fast",
+			"title": "Hanuman",
+			"kicker": "CHAPTER TWO",
+			"goal": "Speak with Hanuman",
+			"area": [0, 0, 8],
+			"entry": [0, 0],
+			"main": true,
+			"say": "fast",
+			"clear": [[0, 0, 8]]
+		},
+		{
+			"type": "reach",
+			"id": "cliff_top",
+			"title": "The Voice on the Cliff",
+			"kicker": "CHAPTER TWO",
+			"goal": "Climb the cliff to the voice",
+			"area": [13, 85, 9],
+			"entry": [10, 73],
+			"after": "t_fast",
+			"main": true,
+			"done": {"title": "Sampati", "lore": "He is as old as the hills he sits on, and he has no wings. Only what the sun left of them."},
+			"high": 7.0,
+			"clear": [[10, 68, 9]]
+		},
+		{
+			"type": "talk",
+			"id": "t_brother",
+			"title": "Jatayu's Brother",
+			"kicker": "CHAPTER TWO",
+			"goal": "Speak with Sampati",
+			"area": [10, 68, 9],
+			"entry": [10, 68],
+			"after": "cliff_top",
+			"main": true,
+			"say": "brother",
+			"clear": [[10, 68, 9]]
+		},
+		{
+			"type": "escort",
+			"id": "down",
+			"title": "Down to the Water",
+			"kicker": "CHAPTER TWO",
+			"goal": "Bring Sampati down to the sea",
+			"area": [10, 68, 9],
+			"entry": [10, 68],
+			"after": "t_brother",
+			"main": true,
+			"done": {"title": "He pours the water himself", "lore": "He says his brother's name into the sea, the way one says it to somebody asleep."},
+			"name": "Sampati",
+			"look": "runner",
+			"tint": "c8b8a0",
+			"at": [10.0, 68.0],
+			"path": [[2.0, 75.0], [-6.0, 82.0], [-8.7, 74.7], [-11.3, 67.3], [-14.0, 60.0]],
+			"waves": [
+				{"at": 1, "guards": [["warrior", -4.2, 87.1], ["scout", -2.5, 77.9], ["scout", -11.3, 81.1]]},
+				{"at": 3, "guards": [["warrior", -11.8, 66.0], ["archer", -9.9, 55.1], ["brute", -20.3, 58.9]]}
+			],
+			"hp": 170,
+			"pace": 2.4,
+			"intro": "Raiders have seen the old bird. A vulture king's feathers fetch a price, even burnt.",
+			"asks": "Slowly. My feet were never meant for this.",
+			"thanks": "Water for my brother. Now let me look at the sea.",
+			"danger": "Thieves! In my day I would have eaten you!",
+			"clear": [[10, 68, 9]]
+		},
+		{
+			"type": "defend",
+			"id": "stand_up",
+			"title": "They Get Up Again",
+			"kicker": "CHAPTER TWO",
+			"goal": "Defend Sampati with your people",
+			"area": [-14, 60, 8],
+			"entry": [-14, 60],
+			"after": "down",
+			"main": true,
+			"done": {"title": "The starving have won a battle", "lore": "They look at one another as if they had just woken up."},
+			"at": [-14, 62],
+			"what": "stone",
+			"name": "Sampati's rock",
+			"hp": 300,
+			"every": 20,
+			"begin": "Call the others to their feet",
+			"waves": [
+				[["warrior", -8.5, 69.5], ["scout", -8.5, 50.5], ["archer", -25.0, 60.0]],
+				[["brute", -3.2, 61.9], ["scout", -12.1, 49.2], ["warrior", -24.8, 58.1], ["scout", -15.9, 70.8]],
+				[["warrior", -12.1, 70.8], ["warrior", -3.1, 61.5], ["brute", -9.2, 50.1], ["archer", -21.9, 52.4], ["archer", -23.7, 65.2]]
+			],
+			"lost": "They reach the rock. You throw them back. Again",
+			"clear": [[-14, 60, 9]]
+		},
+		{
+			"type": "talk",
+			"id": "t_sees",
+			"title": "A Hundred Yojanas",
+			"kicker": "CHAPTER TWO",
+			"goal": "Speak with Sampati",
+			"area": [-14, 60, 8],
+			"entry": [-14, 60],
+			"after": "stand_up",
+			"main": true,
+			"say": "sees",
+			"clear": [[-14, 60, 8]]
+		}
+	],
+	"lamps": [
+		{"id": "fast", "name": "The Fasting Ground", "at": [5, 2], "wake": [3.0, 2.2]},
+		{"id": "cliff", "name": "The Foot of the Cliff", "at": [16, 63], "wake": [14.0, 63.2]}
+	],
+	"buildings": [["pillar", 25, 36, 0.5, 0.85], ["wall", -5, 45, 0.9, 0.7]],
+	"hills": [
+		[13, 84, 11, 7.5],
+		[14, 86, 6.5, 5],
+		[-23.8, 91.2, 6.9, 4.9],
+		[-22.6, 89.8, 3.6, 3.7],
+		[-22.4, 36.8, 8.2, 5.5],
+		[-23.1, 38.0, 4.2, 4.1],
+		[25.8, 5.4, 7.5, 6.1],
+		[-20.4, 5.0, 6.1, 5.9],
+		[-20.8, 6.1, 3.2, 4.4],
+		[-2.7, 21.2, 6.6, 5.8],
+		[-1.3, 22.4, 3.4, 4.3],
+		[31.7, 22.8, 6.2, 5.6],
+		[32.4, 24.1, 3.2, 4.2],
+		[34.2, 65.3, 8.5, 6.2],
+		[34.3, 91.6, 8.0, 5.2],
+		[16.5, -9.5, 6.5, 4.7],
+		[16.0, -10.2, 3.4, 3.5],
+		[-19.2, -14.1, 7.6, 4.3],
+		[-18.6, -14.9, 3.9, 3.3]
+	],
+	"palms": [
+		[8.9, 32.7],
+		[9.8, 24.7],
+		[14.4, 11.3],
+		[-5.6, 70.8],
+		[-27.1, 59.2],
+		[-17.5, 80.6],
+		[-4.3, 66.3],
+		[10.9, 52.7],
+		[9.3, 36.9],
+		[-2.2, 55.5],
+		[22.6, 61.9],
+		[25.7, 25.3],
+		[-1.3, 70.2],
+		[1.4, 61.8],
+		[-8.1, 42.9],
+		[25.0, 43.6]
+	],
+	"animals": [
+		{"kind": "macaque", "at": [-22.9, 69.7]},
+		{"kind": "peacock", "at": [26.0, 46.1]},
+		{"kind": "chital", "at": [16.4, 49.4]},
+		{"kind": "macaque", "at": [-3.0, 53.6]},
+		{"kind": "macaque", "at": [20.4, 70.6]},
+		{"kind": "peacock", "at": [28.3, 37.0]},
+		{"kind": "chital", "at": [14.7, 49.1]},
+		{"kind": "kite", "at": [12, 16], "up": -1},
+		{"kind": "myna", "at": [4, 48], "up": -1},
+		{"kind": "kite", "at": [-6, 82], "up": -1}
+	],
+	"camps": [],
+	"folk": [
+		{"at": [-1.8, -4.9], "yaw": 20, "look": "runner", "tint": "c0a070", "clip": "Idle", "when": ["!done:cliff_top"]},
+		{"at": [-4.4, -2.8], "yaw": 58, "look": "chapala", "tint": "e8703c", "clip": "Idle", "when": ["!done:cliff_top"]},
+		{"at": [-5.2, 0.5], "yaw": 95, "look": "runner", "tint": "f0d890", "clip": "Idle", "when": ["!done:cliff_top"]},
+		{"at": [-3.8, 3.5], "yaw": 133, "look": "runner", "tint": "d8b080", "clip": "Idle", "when": ["!done:cliff_top"]}
+	],
+	"places": [
+		{
+			"id": "start",
+			"name": "From the beginning",
+			"what": "They have sat down to die. Something very old looks down at them from the cliff, and sees dinner."
+		}
+	],
+	"ending": {
+		"title": "SHE IS ALIVE",
+		"text": "Alive. Nobody fasts any more. There is only one difficulty, and it is a hundred yojanas wide.",
+		"page": "She Is Alive",
+		"kicker": "Sampati's Cliff",
+		"says": "Alive. Nobody fasts any more. There is only one difficulty, and it is a hundred yojanas wide."
+	},
+	"land": {"middle": [2.0, 41.0], "half": [42.0, 65.0]},
+	"country": {
+		"hills": 1,
+		"places": [
+			{
+				"name": "The Vindhya hills",
+				"kind": "hill",
+				"at": [270, 330],
+				"r": 180,
+				"h": 130,
+				"note": "Beyond them, the unknown south",
+				"map": [-0.2, -0.6]
+			}
+		]
+	},
+	"story": "c2_31_sampati"
+}

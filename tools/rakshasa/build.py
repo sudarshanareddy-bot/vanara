@@ -17,8 +17,10 @@ import body as B  # noqa: E402
 import designs as D  # noqa: E402
 import gear as G  # noqa: E402
 import vanaras  # noqa: E402
+import humans  # noqa: E402
 
 D.DESIGNS.update(vanaras.DESIGNS)
+D.DESIGNS.update(humans.DESIGNS)
 ROOT = os.path.join(HERE, "..", "..")
 OUT = os.path.join(ROOT, "slice", "assets", "rakshasa")
 

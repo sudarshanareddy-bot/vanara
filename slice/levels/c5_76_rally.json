@@ -1,0 +1,186 @@
+{
+	"about": "Written by tools/levels (ch5.py). See tools/levels/kit.py before changing it by hand.",
+	"format": 1,
+	"id": "c5_76_rally",
+	"name": "The Giant Walks",
+	"kicker": "CHAPTER FIVE",
+	"intro": "Kumbhakarna has stepped over the wall. He did not climb it. He stepped over it. The whole army is running away.",
+	"number": 76,
+	"chapter": 5,
+	"source": "Valmiki, Yuddha Kanda 60 and 66",
+	"goal": "Turn the army round",
+	"seed": 176,
+	"realm": "field",
+	"start": [0, 0],
+	"trail": [
+		[0, 0, 0, 0, 6.5],
+		[0, 0, 12, 20, 3.2],
+		[12, 20, 12, 20, 5.8],
+		[12, 20, 0, 38, 3.2],
+		[0, 38, 0, 38, 6.5],
+		[0, 38, -14, 54, 3.2],
+		[-14, 54, -14, 54, 5.8],
+		[-14, 54, 0, 72, 3.2],
+		[0, 72, 0, 72, 7.2]
+	],
+	"sky": {"time": "morning", "weather": "clouds", "changes": []},
+	"tasks": [
+		{
+			"type": "talk",
+			"id": "t_run",
+			"title": "Nala, son of Vishvakarma",
+			"kicker": "CHAPTER FIVE",
+			"goal": "Speak with Nala, son of Vishvakarma",
+			"area": [0, 0, 9],
+			"entry": [0, 0],
+			"main": true,
+			"say": "run",
+			"clear": [[0, 0, 9]]
+		},
+		{
+			"type": "marks",
+			"id": "rally1",
+			"title": "Against the Tide",
+			"kicker": "CHAPTER FIVE",
+			"goal": "Stop those who are running",
+			"area": [12, 20, 8],
+			"entry": [12, 20],
+			"after": "t_run",
+			"main": true,
+			"done": {"title": "Four, then twelve", "lore": "Each one that turns round turns another."},
+			"what": "scared",
+			"marks": [[8, 22], [16, 21], [12, 25], [5, 34]],
+			"each": [
+				["Runner", "But it is so BIG!"],
+				["Old bear", "I am only going to fetch something."],
+				["Laghu", "I was not running, prince. I was... yes. I was running."],
+				["Mainda", "If you go, I go."]
+			],
+			"clear": [[12, 20, 8]]
+		},
+		{
+			"type": "fight",
+			"id": "cover",
+			"title": "They Hunt the Runners",
+			"kicker": "CHAPTER FIVE",
+			"goal": "Protect the ones who are running",
+			"area": [0, 38, 9],
+			"entry": [0, 38],
+			"after": "rally1",
+			"main": true,
+			"done": {"title": "They saw it", "lore": "It is harder to run away from somebody who is not running."},
+			"guards": [
+				{"kind": "warrior", "at": [2.7, 42.7]},
+				{"kind": "scout", "at": [5.3, 36.9]},
+				{"kind": "warrior", "at": [0.6, 32.6], "beat": [[0.6, 32.6], [-0.6, 43.4]]},
+				{"kind": "archer", "at": [-4.9, 35.8]},
+				{"kind": "brute", "at": [-3.6, 42.0]}
+			],
+			"clear": [[0, 38, 10]]
+		},
+		{
+			"type": "marks",
+			"id": "rally2",
+			"title": "Louder",
+			"kicker": "CHAPTER FIVE",
+			"goal": "Turn the rest of the army",
+			"area": [-14, 54, 8],
+			"entry": [-14, 54],
+			"after": "cover",
+			"main": true,
+			"done": {"title": "Your voice is gone", "lore": "You do not need it any more. They are shouting for you."},
+			"what": "scared",
+			"marks": [[-18, 57], [-10, 57], [-14, 51], [-5, 43], [-14, 59]],
+			"each": [
+				["Soldier", "What do we tell our families?"],
+				["Nila", "Ha! I was going the wrong way? It is very smoky."],
+				["Dvivida", "Where is my brother? Then I am going there too."],
+				["Cook", "I have a ladle!"],
+				["Jambavan", "I have been standing here all the time, child. But go on. It is a good speech."]
+			],
+			"clear": [[-14, 54, 8]]
+		},
+		{
+			"type": "line",
+			"id": "wall",
+			"title": "An Army at Your Back",
+			"kicker": "CHAPTER FIVE",
+			"goal": "Drive them back to the wall",
+			"area": [0, 72, 10],
+			"entry": [0, 72],
+			"after": "rally2",
+			"main": true,
+			"done": {"title": "The ground shakes", "lore": "It is not the army. The army has stopped. Everybody is looking up."},
+			"from": [-14, 56],
+			"to": [0, 80],
+			"wide": 14,
+			"kinds": ["warrior", "warrior", "archer", "scout", "brute"],
+			"most": 5,
+			"need": 13,
+			"begin": 0.4,
+			"cries": ["What will we tell them?", "That we STOOD!", "Again! Again!"],
+			"clear": [[0, 72, 11]]
+		}
+	],
+	"lamps": [
+		{"id": "rear", "name": "The Rear of the Army", "at": [6, 1], "wake": [4.0, 1.2]},
+		{"id": "mid", "name": "The Trampled Field", "at": [6, 34], "wake": [4.0, 34.2]}
+	],
+	"buildings": [["gopuram", 0, 94, 3.14, 1.3], ["wall", -11, 92, 0.0, 1.0], ["wall", 11, 92, 0.0, 1.0]],
+	"hills": [
+		[-24.3, 82.9, 8.9, 4.8],
+		[23.0, 61.0, 8.8, 4.2],
+		[21.5, 61.5, 4.6, 3.2],
+		[16.6, -13.4, 6.0, 5.7],
+		[17.5, -14.5, 3.1, 4.3],
+		[24.3, 31.8, 6.4, 5.4],
+		[24.4, 33.2, 3.3, 4.1],
+		[-23.2, 8.9, 8.1, 5.1],
+		[17.3, 3.4, 6.6, 6.4],
+		[17.2, 4.4, 3.4, 4.8],
+		[-24.8, 38.9, 8.9, 5.7],
+		[-26.2, 38.0, 4.6, 4.3],
+		[22.3, 85.9, 8.5, 6.4]
+	],
+	"camps": [],
+	"hazards": [
+		{"kind": "rocks", "area": [0.0, 38.0, 16], "every": 1.8, "dmg": 13, "when": ["done:t_run", "!done:wall"]},
+		{"kind": "rocks", "area": [0.0, 72.0, 14], "every": 1.5, "dmg": 13, "when": ["done:rally2", "!done:wall"]}
+	],
+	"places": [
+		{
+			"id": "start",
+			"name": "From the beginning",
+			"what": "Kumbhakarna has stepped over the wall. He did not climb it. He stepped over it. The whole army is running away."
+		}
+	],
+	"ending": {
+		"title": "THEY STOOD",
+		"text": "In front of them something bends down to see what is making all that noise.",
+		"page": "They Stood",
+		"kicker": "The Giant Walks",
+		"says": "In front of them something bends down to see what is making all that noise."
+	},
+	"land": {"middle": [-1.0, 36.0], "half": [39.0, 60.0]},
+	"country": {
+		"hills": 1,
+		"places": [
+			{
+				"name": "Lanka",
+				"kind": "city",
+				"at": [250, 230],
+				"r": 110,
+				"h": 70,
+				"note": "Ravana's city on the three-peaked hill",
+				"builds": [
+					["gopuram", -22, -34, -0.8, 2.0],
+					["gopuram", 16, -52, -0.7, 1.6],
+					["gopuram_old", -50, -10, -0.9, 1.7],
+					["hall", -40, -40, -0.8, 1.7]
+				],
+				"map": [-0.4, -0.5]
+			}
+		]
+	},
+	"story": "c5_76_rally"
+}

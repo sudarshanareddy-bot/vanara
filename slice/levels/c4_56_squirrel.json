@@ -1,0 +1,228 @@
+{
+	"about": "Written by tools/levels (ch4.py). See tools/levels/kit.py before changing it by hand.",
+	"format": 1,
+	"id": "c4_56_squirrel",
+	"name": "The Squirrel",
+	"kicker": "CHAPTER FOUR",
+	"intro": "The bridge has cut off a lagoon. On the wrong side of it, things are lying in the sand that ought to be swimming.",
+	"number": 56,
+	"chapter": 4,
+	"source": "Later tradition, the Ranganatha Ramayana, and a side story",
+	"goal": "Help those the bridge has stranded",
+	"seed": 156,
+	"realm": "isle",
+	"start": [0, 0],
+	"trail": [
+		[0, 0, 0, 0, 5.8],
+		[0, 0, 12, 16, 3.2],
+		[12, 16, 12, 16, 5.0],
+		[12, 16, 0, 32, 3.2],
+		[0, 32, 0, 32, 5.8],
+		[0, 32, -14, 44, 3.2],
+		[-14, 44, -14, 44, 5.8],
+		[-14, 44, 2, 60, 3.2],
+		[2, 60, 2, 60, 6.5]
+	],
+	"sky": {"time": "morning", "weather": "clear", "changes": []},
+	"tasks": [
+		{
+			"type": "talk",
+			"id": "t_busy",
+			"title": "Laghu",
+			"kicker": "CHAPTER FOUR",
+			"goal": "Speak with Laghu",
+			"area": [0, 0, 8],
+			"entry": [0, 0],
+			"main": true,
+			"say": "busy",
+			"clear": [[0, 0, 8]]
+		},
+		{
+			"type": "carry",
+			"id": "turtles",
+			"title": "The Slow Ones",
+			"kicker": "CHAPTER FOUR",
+			"goal": "Carry the turtles to the open water",
+			"area": [12, 16, 7],
+			"entry": [12, 16],
+			"after": "t_busy",
+			"main": true,
+			"done": {"title": "Three", "lore": "The oldest looks back, and nods. Or perhaps that is only how turtles swim."},
+			"items": [[9, 18], [15, 19], [0, 29]],
+			"to": [[4, 35, 0]],
+			"what": "turtle",
+			"name": "A turtle",
+			"pace": 0.7,
+			"clear": [[12, 16, 7]]
+		},
+		{
+			"type": "fight",
+			"id": "hunters",
+			"title": "Easy Meat",
+			"kicker": "CHAPTER FOUR",
+			"goal": "Drive the raiders off the stranded animals",
+			"area": [0, 32, 8],
+			"entry": [0, 32],
+			"after": "turtles",
+			"main": true,
+			"done": {"title": "Not today", "lore": "The dolphins have stopped crying. They were listening."},
+			"guards": [
+				{"kind": "warrior", "at": [2.4, 36.2]},
+				{"kind": "scout", "at": [4.7, 31.0]},
+				{"kind": "archer", "at": [0.5, 27.2]},
+				{"kind": "scout", "at": [-4.4, 30.0]},
+				{"kind": "warrior", "at": [-3.2, 35.6]}
+			],
+			"clear": [[0, 32, 9]]
+		},
+		{
+			"type": "marks",
+			"id": "nets",
+			"title": "Cut the Nets",
+			"kicker": "CHAPTER FOUR",
+			"goal": "Tear the nets off the dolphins",
+			"area": [-14, 44, 8],
+			"entry": [-14, 44],
+			"after": "hunters",
+			"main": true,
+			"done": {"title": "Gone like arrows", "lore": "They jump three times for the joy of it."},
+			"what": "thorns",
+			"by": "blow",
+			"blows": 1,
+			"marks": [[-17, 47], [-11, 47], [-14, 44], [-18, 42]],
+			"clear": [[-14, 44, 8]]
+		},
+		{
+			"type": "carry",
+			"id": "sand",
+			"title": "Somebody Is Helping",
+			"kicker": "CHAPTER FOUR",
+			"goal": "Bring sand and small stones, like the squirrel",
+			"area": [2, 60, 9],
+			"entry": [2, 60],
+			"after": "nets",
+			"main": true,
+			"done": {"title": "The cracks are full", "lore": "The big stones do not rock any more. Nobody else had noticed that they did."},
+			"items": [[-11, 43], [-2, 58], [6, 58]],
+			"to": [[2, 62, 0]],
+			"what": "sack",
+			"name": "Sand for the cracks",
+			"pace": 0.9,
+			"intro": "A squirrel rolls in the sand, runs up the bridge, shakes itself, and runs back. Over and over. It is out of breath.",
+			"each": [["laghu", "It has done more trips than you, prince."]],
+			"clear": [[2, 60, 9]]
+		},
+		{
+			"type": "talk",
+			"id": "t_stripes",
+			"title": "Three Stripes",
+			"kicker": "CHAPTER FOUR",
+			"goal": "Speak with Rama",
+			"area": [2, 60, 9],
+			"entry": [2, 60],
+			"after": "sand",
+			"main": true,
+			"say": "stripes",
+			"clear": [[2, 60, 9]]
+		},
+		{
+			"type": "gift",
+			"id": "hold",
+			"title": "The Ocean Remembers",
+			"kicker": "CHAPTER FOUR",
+			"goal": "Thank the sea for bearing the bridge",
+			"area": [2, 55, 5],
+			"entry": [2, 52.6],
+			"after": "t_stripes",
+			"main": true,
+			"done": {"title": "The Ocean's Hold", "lore": "One drop of the sea hangs over your palm, perfectly round."},
+			"gives": "ocean",
+			"says": "You carried mine, when you had your own to carry. Take a drop of me. Whatever it touches, I will hold up, for a little while.",
+			"clear": [[2, 60, 9]]
+		},
+		{
+			"type": "fight",
+			"id": "try",
+			"title": "Hold Them Up",
+			"kicker": "CHAPTER FOUR",
+			"goal": "Use the Ocean's Hold",
+			"area": [2, 60, 9],
+			"entry": [2, 60],
+			"after": "hold",
+			"main": true,
+			"done": {"title": "They hang in the air", "lore": "They look very surprised. Then they fall."},
+			"guards": [
+				{"kind": "warrior", "at": [4.7, 64.7]},
+				{"kind": "brute", "at": [7.4, 60.0]},
+				{"kind": "warrior", "at": [4.7, 55.3], "beat": [[4.7, 55.3], [-0.7, 64.7]]},
+				{"kind": "scout", "at": [-0.7, 55.3]},
+				{"kind": "brute", "at": [-3.4, 60.0]},
+				{"kind": "archer", "at": [-0.7, 64.7]}
+			],
+			"clear": [[2, 60, 10]]
+		}
+	],
+	"lamps": [
+		{"id": "bar", "name": "The Sand Bar", "at": [5, 2], "wake": [3.0, 2.2]},
+		{"id": "lagoon", "name": "The Lagoon", "at": [-10, 39], "wake": [-12.0, 39.2]}
+	],
+	"palms": [
+		[-21.8, 52.4],
+		[9.2, -3.6],
+		[-12.0, 0.9],
+		[-11.4, 64.9],
+		[-11.8, 29.2],
+		[19.7, 25.4],
+		[9.6, 40.4],
+		[-11.0, 58.7],
+		[-13.4, 34.5],
+		[3.0, 13.4],
+		[13.7, 25.7],
+		[14.9, 55.3],
+		[0.1, 46.2],
+		[13.7, 7.8]
+	],
+	"animals": [
+		{"kind": "macaque", "at": [-29.8, 52.1]},
+		{"kind": "peacock", "at": [-17.1, 59.7]},
+		{"kind": "macaque", "at": [-3.5, -12.5]},
+		{"kind": "macaque", "at": [-21.8, 39.3]},
+		{"kind": "peacock", "at": [12.6, 43.0]},
+		{"kind": "kite", "at": [12, 16], "up": -1},
+		{"kind": "myna", "at": [-14, 44], "up": -1}
+	],
+	"allies": [{"who": "laghu", "when": ["said:busy"]}],
+	"camps": [],
+	"folk": [{"at": [-2.5, 63], "yaw": 90, "look": "jambavan", "tint": "c8a080", "when": ["done:nets"]}],
+	"ponds": [[10, 34, 5, 0.8], [-24, 46, 5, 0.8]],
+	"places": [
+		{
+			"id": "start",
+			"name": "From the beginning",
+			"what": "The bridge has cut off a lagoon. On the wrong side of it, things are lying in the sand that ought to be swimming."
+		}
+	],
+	"ending": {
+		"title": "SOMETHING CAME OPEN",
+		"text": "Something in him has been closed since the duel. He notices it only now, because it has come open.",
+		"page": "Something Came Open",
+		"kicker": "The Squirrel",
+		"says": "Something in him has been closed since the duel. He notices it only now, because it has come open."
+	},
+	"land": {"middle": [-1.0, 30.0], "half": [39.0, 54.0]},
+	"country": {
+		"hills": 1,
+		"places": [
+			{
+				"name": "Mahendra",
+				"kind": "hill",
+				"at": [230, 260],
+				"r": 130,
+				"h": 110,
+				"note": "The hill from which Hanuman leapt",
+				"map": [-0.4, -0.5]
+			}
+		]
+	},
+	"story": "c4_56_squirrel"
+}
