@@ -508,6 +508,43 @@ static func daze(tall: float) -> Node3D:
 
 
 ## Dark blood / scorch decal on the ground.
+## Ground that has split under a heavy blow. Heals after a while.
+static func crack(parent: Node, pos: Vector3, size: float) -> void:
+	if _crack == null:
+		var im := Image.create(256, 256, false, Image.FORMAT_RGBA8)
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 5
+		for arm in 11:
+			var a := TAU * arm / 11.0 + rng.randf_range(-0.2, 0.2)
+			var p := Vector2(128, 128)
+			var far := rng.randf_range(70, 122)
+			for i in int(far):
+				a += rng.randf_range(-0.14, 0.14)
+				p += Vector2.from_angle(a)
+				var wide := lerpf(3.6, 0.4, i / far)
+				for x in range(-4, 5):
+					for y in range(-4, 5):
+						var k := clampf(wide - Vector2(x, y).length(), 0.0, 1.0)
+						var q := Vector2i(p) + Vector2i(x, y)
+						if k > 0.0 and q.x >= 0 and q.y >= 0 and q.x < 256 and q.y < 256:
+							im.set_pixelv(q, Color(0.03, 0.022, 0.015, maxf(im.get_pixelv(q).a, k * 0.92)))
+		im.generate_mipmaps()
+		_crack = ImageTexture.create_from_image(im)
+	var d := Decal.new()
+	d.texture_albedo = _crack
+	d.size = Vector3(size * 2.0, 1.6, size * 2.0)
+	d.rotation.y = randf() * TAU
+	parent.add_child(d)
+	d.global_position = pos
+	var tw := d.create_tween()
+	tw.tween_interval(5.0)
+	tw.tween_property(d, "modulate:a", 0.0, 3.0)
+	tw.tween_callback(d.queue_free)
+
+
+static var _crack: ImageTexture
+
+
 static func stain(parent: Node, pos: Vector3, size: float, scorch := false) -> Decal:
 	var d := Decal.new()
 	d.size = Vector3(size, 1.5, size)

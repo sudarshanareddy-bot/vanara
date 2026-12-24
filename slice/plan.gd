@@ -11,7 +11,7 @@ const FORMAT := 1
 
 ## Every part of a file and what it is when it is left out.
 const FIRST := {
-	"format": 1, "id": "", "name": "A new level", "kicker": "", "intro": "", "chapter": -1, "source": "", "goal": "Find the way",
+	"format": 1, "id": "", "name": "A new level", "kicker": "", "intro": "", "chapter": -1, "number": 0, "source": "", "goal": "Find the way",
 	"seed": 1, "land": {"middle": [0, 40], "half": [46, 60]}, "start": [0, 0],
 	"trail": [], "hills": [], "ponds": [], "burnt": [], "groves": [],
 	"trees": [], "boughs": [], "hides": [], "rocks": [], "burning": [], "palms": [], "great": [],

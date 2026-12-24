@@ -2048,8 +2048,28 @@ func hero_strike(h: SliceHero, c: Dictionary) -> void:
 			m.struck(h, c)
 	if any:
 		noise(h.global_position, SliceSenses.FIGHT)
-		hitstop(0.13 if killed or hard else 0.07)
-		kick(0.3 if hard else 0.12)
+		var big: bool = c.dmg >= 28.0
+		hitstop(0.19 if killed and hard else 0.15 if hard else 0.11 if killed else 0.075)
+		kick(0.42 if big else 0.32 if hard else 0.14)
+		if hard:
+			_shock(h, c, center)
+	if slam and h.mover.grounded(): # the ground feels it, whoever is there
+		SliceFx.crack(self, center, clampf(float(c.range) * 0.75, 1.6, 3.6))
+		SliceFx.burst(self, center + Vector3(0, 0.1, 0), "dust", Vector3.UP, 1.1)
+		if not any:
+			kick(0.2)
+
+
+## A heavy blow goes on through the one it hits: those close behind him stagger too.
+func _shock(h: SliceHero, c: Dictionary, center: Vector3) -> void:
+	for d in demons.duplicate():
+		if not is_instance_valid(d) or d.dead or d is SliceBoss or d.state in ["dormant", "emerge", "blink", "launched"] or d.unaware():
+			continue
+		var to: Vector3 = (d.global_position - center) * Vector3(1, 0, 1)
+		var past := to.length() - float(c.range)
+		if past > 0.0 and past < 1.9 and h.forward().dot(to.normalized()) > 0.2:
+			d.take_hit(float(c.dmg) * 0.2, h.global_position, 1.3, "" if d.heavy() else "down", 6.0)
+			SliceFx.burst(self, d.global_position + Vector3(0, 0.9, 0), "dust", to.normalized(), 0.7)
 
 
 ## One enemy takes one blow or shot.

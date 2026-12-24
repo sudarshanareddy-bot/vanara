@@ -30,6 +30,8 @@ var _news: Array = [] ## leaves just earned, not told yet
 var _hp := 0.0
 var _hero_eyes: SliceLookMod
 var _line_t := 0.0
+var _pick := -1 ## which answer he is looking at; -1 when there is nothing to choose
+var _moved := false
 
 
 static func read(file: String) -> Dictionary:
@@ -341,6 +343,12 @@ func _next() -> void:
 	if at_line >= talk.lines.size():
 		return _finish()
 	var l: Array = talk.lines[at_line]
+	_pick = -1
+	if l[0] == "?": # his own words, to be chosen
+		_pick = 0
+		_line_t = 0.0
+		box.choose(l[1].map(func(o): return o[0]), 0)
+		return
 	_line_t = 0.0
 	box.show_line(read("people")[l[0]].name, l[1], at_line == talk.lines.size() - 1)
 	for who in _cast:
@@ -399,10 +407,28 @@ func _talking(dt: float) -> void:
 			var back: Vector3 = (h.position - f.position) * Vector3(1, 0, 1)
 			f.rotation.y = lerp_angle(f.rotation.y, atan2(back.x, back.z), clampf(dt * 6.0, 0, 1))
 	if _hero_eyes:
-		var who: String = talk.lines[at_line][0]
+		var who: String = talk.lines[at_line][0] if _pick < 0 else "angada"
 		var other := fig_of(who if who != "angada" else talk.who)
 		_hero_eyes.at = (other.position if other else h.position) + Vector3(0, 1.42, 0)
 	_aim()
+	if _pick >= 0:
+		var opts: Array = talk.lines[at_line][1]
+		var y := Input.get_axis("s_up", "s_down")
+		if absf(y) > 0.5 and not _moved:
+			_pick = posmod(_pick + (1 if y > 0.0 else -1), opts.size())
+			box.choose(opts.map(func(o): return o[0]), _pick)
+			lv.audio.play("click", -16.0)
+		_moved = absf(y) > 0.5
+		if _line_t > 0.25 and (Input.is_action_just_pressed("s_interact") or Input.is_action_just_pressed("s_jump") or Input.is_action_just_pressed("ui_accept")):
+			var o: Array = opts[_pick]
+			talk = talk.duplicate(true)
+			var more: Array = [["angada", o[0]]]
+			for k in range(1, o.size(), 2):
+				more.append([o[k], o[k + 1]])
+			talk.lines = talk.lines.slice(0, at_line) + more + talk.lines.slice(at_line + 1)
+			at_line -= 1
+			_next()
+		return
 	if _line_t > 0.18:
 		for a in ["s_interact", "s_jump", "s_attack", "ui_accept"]:
 			if Input.is_action_just_pressed(a):

@@ -260,7 +260,7 @@ func title() -> void:
 	logo.position *= k
 	logo.scale = Vector2.ONE * k
 	var on: bool = main.level.progress.can_continue()
-	var items := [["Continue", main.begin_from.bind("continue")], ["New journey", anew.bind("start")]] if on else [["Play", main.begin_from.bind("start")]]
+	var items := [["Continue", main.begin_from.bind("continue")], ["New journey", anew.bind("start", "prologue")]] if on else [["Go on: " + SliceCampaign.title(SliceCampaign.now()), main.begin_from.bind("start", SliceCampaign.now())]] if SliceCampaign.begun() else [["Play", main.begin_from.bind("start", "prologue")]]
 	_column(items + [
 		["Chapters", journey],
 		["Leaves of lore", leaves.bind(title)],
@@ -318,7 +318,7 @@ func _chapter(box: VBoxContainer, i: int) -> void:
 	pad_box.add_theme_constant_override("margin_bottom", 12)
 	_writing(pad_box, c[2], 24)
 	box.add_child(pad_box)
-	var mine := SlicePlan.list().map(func(id): return SlicePlan.open(id)).filter(func(p): return not p.mine and p.d.chapter == i)
+	var mine := SliceCampaign.all().filter(func(l): return l.chapter == i).map(func(l): return SlicePlan.open(l.id))
 	for p: SlicePlan in mine:
 		_level(box, p, mine.size() > 1 or i > 0)
 	if i > 0:
@@ -692,7 +692,9 @@ func finished(stats: Dictionary) -> void:
 			var w := SliceUi.line_width(r[1], SliceUi.title_font(), 32)
 			SliceUi.draw_line(row, Vector2(row.size.x - w - 8, 23), r[1], SliceUi.title_font(), 32, SliceUi.RED))
 		box.add_child(row)
-	_column([["Back to the title" if not SliceDesk.trying else "Back to the title" if SliceDesk.only_play else "Back to the editor", main.leave], ["Credits", credits.bind(finished.bind(stats))]], Vector2(100, 200), 380.0)
+	var next := SliceCampaign.after(main.level.plan.id) if not SliceDesk.trying else ""
+	var on: Array = [["Next: " + SliceCampaign.title(next), main.begin_from.bind("start", next)]] if next != "" else []
+	_column(on + [["Back to the title" if not SliceDesk.trying else "Back to the title" if SliceDesk.only_play else "Back to the editor", main.leave], ["Credits", credits.bind(finished.bind(stats))]], Vector2(100, 200), 380.0)
 	# he may still be jumping about: that must not choose anything
 	var first := _first
 	get_tree().create_timer(0.9).timeout.connect(func():

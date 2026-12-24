@@ -1528,7 +1528,7 @@ func take_hit(amount: float, from: Vector3, power := 1.0, effect := "", wear := 
 	flash(1.0)
 	var push := global_position - from
 	push.y = 0
-	var kb := 0.55 * power if not heavy() else (0.08 if kind == "brute" else 0.18) * power
+	var kb := 0.68 * power if not heavy() else (0.08 if kind == "brute" else 0.18) * power
 	if push.length() > 0.01 and state != "launched":
 		_slide = push.normalized() * minf(kb, 1.6) * 9.0
 	if hp > 0.0:
@@ -1552,7 +1552,7 @@ func take_hit(amount: float, from: Vector3, power := 1.0, effect := "", wear := 
 	if hp <= 0.0 and look.has("friend"):
 		return _yields()
 	if hp <= 0.0 and not level.devotion.begs(self):
-		die(push)
+		die(push, "hurl" if power >= 1.8 and not heavy() else "")
 
 
 ## A friend in a bout of practice: he laughs, bows, and is off into the trees.
