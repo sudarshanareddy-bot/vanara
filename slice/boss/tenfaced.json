@@ -207,8 +207,8 @@
    "opener": "arrows",
    "moves": {
     "arrows": 5,
-    "hunt": 5,
-    "slam": 2
+    "hunt": 3,
+    "slam": 4
    },
    "says": "The eighth mask: serpents",
    "lends": "garuda",
@@ -217,7 +217,7 @@
     "by": [
      "garuda"
     ],
-    "secs": 9,
+    "secs": 14,
     "says": "The serpents flee!",
     "hint": "The eighth mask is a nest of serpents. Spread Garuda's wings"
    }

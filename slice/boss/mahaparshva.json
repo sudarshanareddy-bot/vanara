@@ -179,7 +179,7 @@
    "far": 20.0,
    "wind": 1.1,
    "rings": 3,
-   "dmg": 14,
+   "dmg": 11,
    "every": 9
   },
   "call": {

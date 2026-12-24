@@ -77,9 +77,9 @@
    "far": 40.0,
    "wind": 0.9,
    "what": "arrow",
-   "shots": 7,
+   "shots": 6,
    "radius": 1.4,
-   "dmg": 11,
+   "dmg": 10,
    "every": 8
   },
   "arrows12": {

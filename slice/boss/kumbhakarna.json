@@ -28,7 +28,7 @@
     1.5
    ],
    "quick": 1.0,
-   "opener": "palm",
+   "opener": "quake",
    "moves": {
     "palm": 6,
     "stomp": 3,
@@ -36,7 +36,22 @@
    }
   },
   {
-   "from": 0.66,
+   "from": 0.75,
+   "pause": [
+    0.9,
+    1.3
+   ],
+   "quick": 1.0,
+   "opener": "rocks",
+   "moves": {
+    "palm": 5,
+    "stomp": 3,
+    "rocks": 4
+   },
+   "says": "He looks for you on his own shoulder"
+  },
+  {
+   "from": 0.5,
    "pause": [
     0.9,
     1.3
@@ -44,15 +59,15 @@
    "quick": 1.0,
    "opener": "quake",
    "moves": {
-    "palm": 6,
+    "palm": 5,
     "stomp": 3,
-    "quake": 3,
+    "quake": 4,
     "rocks": 3
    },
-   "says": "He looks for you on his own shoulder"
+   "says": "Half his armour lies in the sand"
   },
   {
-   "from": 0.33,
+   "from": 0.25,
    "pause": [
     0.7,
     1.1
@@ -60,7 +75,7 @@
    "quick": 1.15,
    "opener": "quake3",
    "moves": {
-    "palm": 6,
+    "palm": 5,
     "stomp": 3,
     "quake3": 4,
     "rocks": 4
@@ -76,7 +91,8 @@
    "wind": 1.5,
    "radius": 3.6,
    "dmg": 28,
-   "rest": 4.6
+   "rest": 4.6,
+   "every": 7
   },
   "stomp": {
    "kind": "stomp",
@@ -128,12 +144,12 @@
   "DEF-spine.003",
   "DEF-head"
  ],
- "strikes": 4,
+ "strikes": 5,
  "tall": 11.0,
  "near": 8.0,
  "arm": 8.5,
  "grab": 4.0,
- "climb": 1.1,
+ "climb": 0.8,
  "skin": 0.9,
  "end": "mercy",
  "last": "Small one. You have a good name now. Tell my brother... no. He would not listen to you either.",

@@ -1527,6 +1527,8 @@ func take_hit(dmg: float, from: Vector3, magic := false) -> bool:
 		if dodge_t > 0.22 and focus <= 0.0 and not dead:
 			_last_moment()
 		return false
+	if level.stage == "boss" and level.arena: # who falls often at one stage is hit a little softer
+		dmg *= 1.0 - 0.1 * mini(level.arena.falls, 4)
 	dmg = level.devotion.soften(dmg, from, magic)
 	if dmg <= 0.0:
 		return false

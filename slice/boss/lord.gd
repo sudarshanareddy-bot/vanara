@@ -266,6 +266,9 @@ func break_guard() -> void:
 
 func on_gift(what: String, from: Vector3, dir: Vector3, reach: float) -> void:
 	var to := (position - from) * Vector3(1, 0, 1)
+	if what in ["garuda", "ashvins"]: # seen from anywhere on the ground they fight on
+		dir = Vector3.ZERO
+		reach = maxf(reach, 14.0)
 	if to.length() > reach + radius or to.length() > 3.0 and dir.length() > 0.1 and to.normalized().dot(dir) < 0.6:
 		return
 	if what in ["surya", "indra"] and not _copies.is_empty():

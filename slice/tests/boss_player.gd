@@ -105,6 +105,8 @@ func run(from) -> void:
 			stage_at.append(roundi(_now() - began))
 		await _turn(b)
 	var b2 = lv.boss
+	if lv.stage != "won" and is_instance_valid(b2):
+		print("OPEN boss %s %.1f s at %s, hero %s at %s hp %.0f input %s mounted %s" % [b2.state, b2.st_t, b2.position, h.mover.state, h.position, h.hp, h.input_enabled, h.mounted])
 	print("PLAY skill=%s seed=%d won=%s secs=%.0f falls=%d in_stage=%s stages_at=%s lost=%.0f hits=%s tally=%s left=%.0f" % [skill, number, lv.stage == "won", _now() - began, falls, fell_in, stage_at, lost, hits, b2.tally if is_instance_valid(b2) else {}, b2.hp if is_instance_valid(b2) else 0.0])
 
 
@@ -185,7 +187,7 @@ func _lord(b: SliceLord, to: Vector3) -> bool:
 		var by: Array = b.guard.by
 		for g in lv.gifts.have:
 			if g in by and lv.gifts.wait.get(g, 0.0) <= 0.0:
-				var reach := 3.2 if g in ["ashvins", "agni", "garuda", "vishvakarma"] else 7.0
+				var reach := 12.0 if g in ["ashvins", "garuda"] else 3.2 if g in ["agni", "vishvakarma"] else 7.0
 				if to.length() > reach:
 					await s._frame(_flat(to))
 				else:

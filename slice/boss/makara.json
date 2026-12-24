@@ -23,10 +23,10 @@
     1.4
    ],
    "quick": 1.0,
-   "opener": "bite",
+   "opener": "spit",
    "moves": {
-    "bite": 6,
-    "spit": 3
+    "bite": 5,
+    "spit": 4
    }
   },
   {
@@ -70,7 +70,8 @@
    "wind": 1.3,
    "radius": 3.4,
    "dmg": 26,
-   "rest": 4.5
+   "rest": 4.5,
+   "every": 6
   },
   "spit": {
    "kind": "volley",
@@ -155,11 +156,11 @@
   "smoke_height": 1.7
  },
  "route": "beast",
- "strikes": 4,
+ "strikes": 5,
  "tall": 8.0,
  "arm": 11.0,
  "grab": 4.2,
- "climb": 0.9,
+ "climb": 0.75,
  "skin": 0.9,
  "bleeds": false,
  "wall": "spray",

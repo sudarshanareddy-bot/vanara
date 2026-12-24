@@ -142,7 +142,7 @@
     "wind": 0.8,
     "arc": 150,
     "range": 4.2,
-    "dmg": 14
+    "dmg": 12
    },
    "then": "slam"
   },
