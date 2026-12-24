@@ -94,6 +94,7 @@ var _asked := 0.0 ## E was pressed a moment ago
 var _knock := 0.0 ## seconds he still slides down after a knock
 var _dangle := 0.0 ## 0 all fours hold, 1 he hangs by one hand
 var _swing := 0.0
+var _clear := Vector2.ZERO ## how far his chest and his hips keep off what swells out under them
 var _swing_v := 0.0
 var _marks: Array = []
 var _clock := 0.0
@@ -601,6 +602,20 @@ func _ride(h: SliceHero, dt: float) -> void:
 	var heave := sin(step_ * PI) * _pace
 	var press := (0.23 if holds or shaking else 0.33 + 0.05 * heave) + 0.1 * _dangle
 	var breath := sin(_clock * 2.6) * 0.012 * (1.0 - _pace)
+	# where his chest or a plate of armour swells out above or below the hold, he
+	# leans away from it instead of sinking in
+	var round_: Array = [at[0]] + hide.near(at[0])
+	var rest := p + _away * press - _up * 0.98
+	var high := 0.0
+	var foot := 0.0
+	for q: Vector3 in [Vector3(0, 1.72, 0.17), Vector3(0.27, 1.42, 0.13), Vector3(-0.27, 1.42, 0.13), Vector3(0, 1.25, 0.2)]:
+		high = maxf(high, hide.depth(round_, rest + _up * q.y + right * q.x) + q.z)
+	for q: Vector3 in [Vector3(0.2, 0.86, 0.17), Vector3(-0.2, 0.86, 0.17), Vector3(0, 0.55, 0.14)]:
+		foot = maxf(foot, hide.depth(round_, rest + _up * q.y + right * q.x) + q.z)
+	_clear.x = lerpf(_clear.x, minf(high, 0.75), clampf(dt * 9.0, 0, 1))
+	_clear.y = lerpf(_clear.y, minf(foot, 0.75), clampf(dt * 9.0, 0, 1))
+	var tip := atan2(_clear.x - _clear.y, 0.8)
+	press += _clear.y - tan(tip) * 0.7
 	var want := p + _away * (press + breath) - _up * (0.98 - 0.05 * heave + 0.22 * _dangle) - right * hand * 0.07 * heave
 	_swing_v += (-_swing * 26.0 - _swing_v * 2.2) * dt
 	if shaking:
@@ -622,10 +637,11 @@ func _ride(h: SliceHero, dt: float) -> void:
 	var lean := (-hand * 0.1 * heave + _swing * (0.35 + 0.65 * _dangle))
 	var flat := Basis(_up.cross(-_away).normalized(), _up, -_away).orthonormalized()
 	# he turns about the hand that holds him
-	var grip := want + _up * 1.9
+	var off_ := Basis(right, tip)
+	var grip := want + off_ * _up * 1.9
 	var tilt := Basis(_away, lean)
 	h.position = grip + tilt * (h.position - grip) if _flight >= 1.0 else h.position
-	h.basis = (tilt * flat).orthonormalized()
+	h.basis = (tilt * off_ * flat).orthonormalized()
 	h.play_clip("Climb_Wall", 0.2, 0.0)
 	_hold_on(h, dt, step_, hand, go, holds or shaking)
 	_picture(h, p, dt)
@@ -838,9 +854,10 @@ func _hold_on(h: SliceHero, dt: float, step_: float, side_: float, go: Vector3, 
 		var y: float = home[limb][1]
 		if climbs: # on the move left and right are alike
 			y = 0.86 if not foot else -0.6
-		if tight and not foot:
-			y -= 0.1
-			x *= 0.8
+			x = signf(x) * (0.3 if foot else 0.27)
+		if tight: # knees up and wide, soles set against him
+			y = y - 0.1 if not foot else y + 0.24
+			x *= 0.8 if not foot else 1.75
 		var rest := _body + _up * (0.98 + y) + right * x
 		if _dangle > 0.35 and limb != "hand.L": # only one hand is left to him
 			_grips.erase(limb)

@@ -224,6 +224,23 @@ func holds(part: String, p: Vector3, more := 0.0) -> bool:
 	return l.y > d.lo and l.y < d.hi and Vector2(l.x, l.z).length() < _radius(part, l.y, atan2(l.z, l.x)) + more / x.basis.y.length()
 
 
+## How deep a point lies under the skin of these parts, in metres; below zero
+## it is outside, and says how far.
+func depth(some: Array, p: Vector3) -> float:
+	var most := -9.0
+	if beast:
+		return most
+	for part: String in some:
+		var d: Dictionary = parts[part]
+		var x := _frame(part)
+		var l := x.affine_inverse() * p
+		if l.y < d.lo or l.y > d.hi:
+			continue
+		var flat := Vector2(l.x, l.z).length()
+		most = maxf(most, (_radius(part, l.y, atan2(l.z, l.x)) - flat) * x.basis.y.length())
+	return most
+
+
 ## The skin at a place on him, in the world.
 func spot(part: String, t: float, a: float) -> Vector3:
 	if beast:
