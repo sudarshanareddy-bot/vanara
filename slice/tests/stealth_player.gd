@@ -237,7 +237,22 @@ func _goal() -> Vector3:
 	return best
 
 
+var _was := Vector3.INF
+var _since := 0
+
+
 func _sneak() -> void:
+	if _was.distance_to(h.position) > 1.5:
+		_was = h.position
+		_since = s.n
+	elif s.n - _since > 24 * 6 and waited == 0: # a ledge in his way: over it with a leap
+		_since = s.n
+		var on := ((_goal() - h.position) * Vector3(1, 0, 1)).normalized()
+		await _squat(false)
+		for i in 3:
+			await s._press("s_jump", 2)
+			for k in 16:
+				await s._frame(on)
 	if not bold:
 		await _squat(true)
 	if not rush and await _strike():
@@ -307,6 +322,8 @@ func _lure() -> void:
 			if h.dead or not _hunters().is_empty() or to.length() < 0.6:
 				break
 			await s._frame(to.normalized())
+	if h.hidden() and not h.dead and _hunters().is_empty():
+		await _lure() # and calls from there
 
 
 ## The way to the goal that crosses the fewest fans, as they lie now.

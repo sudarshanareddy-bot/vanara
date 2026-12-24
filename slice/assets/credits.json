@@ -23,6 +23,13 @@
       "commercial_ok": true
     },
     {
+      "path": "slice/assets/env/granite/boulder_*, slice/assets/env/far/trees.png, slice/assets/ui/map_stamps.png",
+      "use": "shapes of the granite boulders, pictures of far trees, stamps of the painted map",
+      "source": "made for this game by the scripts in tools/ (make_boulders, bake_far_trees, paint_map_stamps); the granite texture is Poly Haven rock_boulder_dry",
+      "licence": "own work, CC0 texture",
+      "commercial_ok": true
+    },
+    {
       "path": "slice/assets/fonts/Eczar.ttf",
       "use": "titles and menus",
       "source": "Eczar by Vaibhav Singh, Rosetta Type (Google Fonts)",

@@ -95,7 +95,10 @@ Everything may be left out except `name`; what it is then stands in `FIRST` in
 | `goal` | what the player reads when nothing else is asked of them | text |
 | `chapter` | 0 the prologue, 1 to 6; -1: only in the editor's list | number |
 | `source` | Valmiki, Later tradition or Side story | text |
-| `land` | middle and half size; river all round | `{"middle":[x,z],"half":[w,l]}` |
+| `land` | middle and half size. The river runs along the `-x` side; everywhere else granite hills rise, with a thorn forest behind them | `{"middle":[x,z],"half":[w,l]}` |
+| `country` | what lies beyond, seen from high ground and painted on the map (below) | `{"hills":1,"places":[...]}` |
+| `lookouts` | high places with a flag: the view opens and places get their names on the map; put one on top of a hill, with a narrow trail to its foot | `{id, name, at, says, shows: [place names]}` |
+| `boulders` | great rocks that must stand just there; others lie about by themselves, never on a path or on anything placed | `[x,z, size]` |
 | `seed` | another number, another jungle | number |
 | `start` | where Angada wakes | `[x,z]` |
 | `trail` | paths; both ends the same: a clearing | `[x,z, x,z, half width]` |
@@ -126,6 +129,18 @@ Everything may be left out except `name`; what it is then stands in `FIRST` in
 A guard is `{"kind": "warrior", "at": [x,z]}`, with `"beat": [[x,z],[x,z]]` if he
 walks a round, or `"looks": [degrees]` if he stands and looks. Kinds: warrior,
 scout, archer, brute, sorcerer.
+
+### The country beyond (`country`)
+
+A place is `{"name", "kind", "at": [x,z], "r": radius, "h": height, "note"}`.
+Kinds: `hill`, `lake`, `city`, `hermitage`. `builds` puts temples on it
+(`[kind, dx,dz, turn, size]`). `map` says where on the painting it is drawn when
+it lies too far off: fractions from the middle, `[right, down]`, 0 to 0.6.
+`hills` makes the ring of hills higher or lower. Keep places 200 to 450 m away
+and towards `+x`, `+z`: that is where the camera looks. Ledges of rock appear by
+themselves away from paths, camps and missions. Code: `slice/country.gd` (shape),
+`boulders.gd`, `far.gd`, `lookouts.gd`, `ui/painting.gd` (the map).
+Pictures: `--slice-lush look=all`, `at=x,z`, `over=x,z,height`.
 
 ### The journey (`journey`)
 

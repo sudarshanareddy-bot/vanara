@@ -21,8 +21,10 @@ vec3 granite(vec3 p, vec3 n, sampler2D noise, out float moss) {
 	c = mix(c, vec3(0.52, 0.51, 0.50), smoothstep(0.5, 0.75, patchy) * 0.7);
 	c *= mix(0.62, 1.14, smoothstep(0.12, 0.62, lum));
 	// rain has run down here for a thousand years
-	float run = texture(noise, vec2(p.z * 0.23, p.y * 0.017 + 0.3)).r * w.x + texture(noise, vec2(p.x * 0.23, p.y * 0.017)).r * w.z;
-	c *= mix(1.0, 0.45, smoothstep(0.50, 0.68, run) * smoothstep(0.9, 0.5, n.y) * smoothstep(0.2, 0.5, patchy));
+	float run = texture(noise, vec2(p.z * 0.23, p.y * 0.007 + 0.3)).r * w.x + texture(noise, vec2(p.x * 0.23, p.y * 0.007)).r * w.z;
+	// in some places only: a wall striped from end to end looks like wallpaper
+	float where = texture(noise, vec2(p.x + p.z, p.x - p.z) * 0.0067 + 0.4).r;
+	c *= mix(1.0, 0.6, smoothstep(0.48, 0.72, run) * smoothstep(0.9, 0.5, n.y) * smoothstep(0.42, 0.60, where));
 	moss = smoothstep(0.62, 0.95, n.y) * smoothstep(0.47, 0.62, patchy + (lum - 0.4) * 0.3);
 	c = mix(c, vec3(0.17, 0.23, 0.07) * mix(0.6, 1.3, lum * 1.6), moss * 0.85);
 	return (c * c * 0.92 + c * 0.08) * 0.74; // painted in screen colours, lit in linear ones

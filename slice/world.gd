@@ -100,6 +100,9 @@ func _init(of: SlicePlan) -> void:
 	deep = ceili(plan.middle.y + plan.half.y) + PAST - z0
 	feet = SliceBuildings.footings(plan.d.buildings)
 	_taken = SliceBoulders.taken(plan)
+	for i in _taken.size(): # guards need room to run round a camp, not only inside it
+		if _taken[i].z > 12.0:
+			_taken[i].z += 11.0
 	for p in plan.ponds:
 		_taken.append(Vector3(p.x, p.y, p.z * 1.4))
 	_noise.seed = 11

@@ -170,4 +170,14 @@ A plain list of everything not done yet in Vanara. Ticked items are done.
 - [x] A mission does not begin while another fight is still on him.
 - [x] Camera 15% farther back (`CAM_DIST` in `slice/level.gd`).
 - [ ] No map button of its own on a pad (pause menu only).
-- [ ] Camp, mission and boss still stand where they stood; if it is still crowded, move the second camp and The Eight Watchers apart.
+- [x] The second camp and The Eight Watchers moved apart in v0.25.0.
+
+## v0.25.0 (24 Dec, Kishkindha is inland)
+
+- [x] River on one side only; granite hills, thorn forest and a far country all round the rest (`slice/country.gd`, `far.gd`, `boulders.gd`).
+- [x] Painted map with the land beyond (`slice/ui/painting.gd`); lookouts that name it (`slice/lookouts.gd`).
+- [x] Second camp, gate and Vikata 14 m farther on; The Eight Watchers by the river, with a trail of its own. Places of a boss's pillars now count from the middle of his ground.
+- [x] Silent takedown: the "nobody noticed" failure was another guard who happened to look that way, or a patrol finding the body later. Witnesses now use the same eyes as the light fans, the fans show while he hangs or sits on a bough, the prompt warns when somebody looks, and the message says so when he was seen.
+- [ ] The speed on a real graphics card is not measured (here: 1.6 to 3.4 million triangles, 350 to 1100 draw calls a picture).
+- [ ] `part=traps` hung once in some twenty runs, cause not found; it did not come back in nine more.
+- [ ] Far temples are the same models as the near ones; Kishkindha deserves its own.
