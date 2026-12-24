@@ -1,26 +1,31 @@
 extends Node
 ## Plays the first fight by itself through the real controls and saves every
 ## frame, to judge live movement from the game camera. Run with a fixed step:
-##   godot --rendering-driver vulkan --fixed-fps 24 -- --slice-autoplay [secs=9] [poly]
+##   godot --rendering-driver vulkan --fixed-fps 24 -- --slice-autoplay [secs=9] [poly] [fight] [dir=name]
 
 
 func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute("res://shots/autoplay")
 	get_window().size = Vector2i(1280, 720)
 	var secs := 9.0
+	var args := OS.get_cmdline_user_args()
+	var dir := "res://shots/autoplay"
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("secs="):
 			secs = float(a.substr(5))
+		if a.begins_with("dir="): # another folder, so that two films can be made at once
+			dir = "res://shots/" + a.substr(4)
+	DirAccess.make_dir_recursive_absolute(dir)
 	var main := get_parent()
 	main._begin()
 	main.hud.fade.color.a = 0.0
 	var lv: SliceLevel = main.level
 	var h := lv.hero
-	if "poly" in OS.get_cmdline_user_args(): # in the polygonal skin (trial)
+	if "poly" in args: # in the polygonal skin (trial)
 		PolySkin.dress(lv)
 		PolyAngada.wear(h)
 	h.position = Vector3(0, 0, 9)
-	if "poly" in OS.get_cmdline_user_args(): # straight into the fight, without the signs
+	if "poly" in args or "fight" in args: # straight into the fight, without the signs
 		h.position = Vector3(1, lv.height_at(1, 24), 24)
 		h.mover.place(h.position)
 		main.hud.visible = false
@@ -41,7 +46,7 @@ func _ready() -> void:
 		else:
 			Input.action_release("s_attack")
 		await RenderingServer.frame_post_draw
-		get_viewport().get_texture().get_image().save_jpg("res://shots/autoplay/%03d.jpg" % i, 0.92)
+		get_viewport().get_texture().get_image().save_jpg("%s/%03d.jpg" % [dir, i], 0.92)
 		if i == 40:
 			print("tris ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
 	print("autoplay done, hp ", h.hp, " kills ", h.kills)

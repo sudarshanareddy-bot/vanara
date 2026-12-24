@@ -10,6 +10,9 @@ const PLACES := {
 		"with": [["grunt", 3.4, -1.6, -1.6], ["chital", -3.4, -2.6, 1.1], ["peacock", 5.4, 1.6, -0.6]]},
 	"hall2": {"at": [8.5, 27.5], "face": -1.9, "eye": [-4.6, 2.6, -3.9], "aim": [2.0, 1.5, 0.5],
 		"with": [["grunt", 2.6, 1.0, -2.0], ["chital", -2.6, 1.6, 1.1], ["peacock", 4.4, -1.0, -0.6]]},
+	"group": {"at": [7.6, 27.6], "face": -1.7, "eye": [-5.0, 2.3, -4.2], "aim": [1.6, 1.3, 0.9],
+		"with": [["grunt", 1.0, 2.7, -2.7], ["brute", 1.4, 5.2, -2.7], ["chital", 3.6, -2.7, -2.4], ["peacock", -1.4, 3.7, -2.0], ["elephant", 9.0, 7.0, -1.9]]},
+	"far": {"at": [6.5, 25.5], "face": 0.7, "eye": [-14, 30, -34], "aim": [20, 0, 40], "with": []},
 	"shrine": {"at": [3.0, 44.0], "face": 2.6, "eye": [1.0, 2.8, -7.0], "aim": [1.0, 1.5, 0.0],
 		"with": [["grunt", 2.2, 3.4, -2.6], ["chital", -4.6, 2.6, 1.6], ["elephant", 5.5, 6.0, -2.2]]},
 	"near": {"at": [8.5, 27.5], "face": -1.9, "eye": [-2.3, 1.9, -1.75], "aim": [0.35, 1.30, -0.1],
@@ -49,7 +52,44 @@ func _ready() -> void:
 	for w in lv.wildlife:
 		w.set_process(false)
 	print("demons ", lv.demons.map(func(d): return d.kind), " animals ", lv.wildlife.map(func(w): return w.kind))
+	if "list" in OS.get_cmdline_user_args():
+		_list()
+		get_tree().quit()
+		return
 	var places := Array(only) if not only.is_empty() else PLACES.keys()
+	# films, in the new look with "poly": the camera goes round him; he runs, dashes, leaps, fights
+	var args := OS.get_cmdline_user_args()
+	if "orbit" in args or "show" in args:
+		if "mixed" in args:
+			PolySkin.mode = "mixed"
+		if "show" in args: # friends who follow him and fight
+			lv.hero.position = Vector3(3, lv.height_at(3, 47), 47)
+			for f in [["hanuman", 4.8, 49.5], ["chapala", 1.4, 50.0], ["jambavan", 5.2, 46.6]]:
+				lv.allies._new(f[0], lv.ground([f[1], f[2]]))._set_state("with")
+		if "poly" in args:
+			PolySkin.dress(lv)
+			PolyAngada.wear(lv.hero)
+		if "show" in args:
+			await _show("poly" in args)
+		if "orbit" in args:
+			await _orbit("poly" in args)
+		get_tree().quit()
+		return
+	if "mixed" in args:
+		PolySkin.mode = "mixed"
+	if "cast" in args or "show" in args:
+		_company()
+	if "one" in args: # one picture of one look
+		if not "now" in args:
+			PolySkin.dress(lv)
+			PolyAngada.wear(lv.hero)
+		for k in places:
+			_stand(PLACES[k])
+			if "cast" in args:
+				_cast(PLACES[k])
+			await _shot("%s_%s" % [k, "now" if "now" in args else PolySkin.mode])
+		get_tree().quit()
+		return
 	for k in places:
 		_stand(PLACES[k])
 		await _shot(k + "_before")
@@ -110,3 +150,154 @@ func _shot(name_: String) -> void:
 	print("shot ", name_, " tris ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME),
 		" draws ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " ms a frame here ", (Time.get_ticks_usec() - t) / 3000)
 
+
+## Six seconds round Angada, near to far, at the temple.
+func _orbit(poly: bool) -> void:
+	var dir := "res://shots/orbit_%s" % ("poly" if poly else "now")
+	DirAccess.make_dir_recursive_absolute(dir)
+	_stand(PLACES.near)
+	var at := lv.hero.position
+	for i in 144:
+		var t := smoothstep(0.0, 1.0, i / 143.0)
+		var a := lerpf(-2.75, -1.35, t)
+		var far := lerpf(2.6, 6.0, t)
+		var eye := at + Vector3(sin(a) * far, lerpf(1.7, 2.9, t), cos(a) * far)
+		eye.y = maxf(eye.y, lv.height_at(eye.x, eye.z) + 0.6)
+		lv.cam.look_at_from_position(eye, at + Vector3(0, lerpf(1.35, 1.2, t), 0))
+		lv.hero.look.step(1.0 / 24.0)
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_jpg("%s/%03d.jpg" % [dir, i], 0.92)
+
+
+var _eye := Vector3.ZERO
+var _aim := Vector3.ZERO
+var _follow := false
+
+
+func _process(dt: float) -> void: # after the game has placed its own camera
+	if not _follow:
+		return
+	var at := lv.hero.position
+	_aim = _aim.lerp(at + Vector3(0, 1.0, 0), 1.0 - exp(-9.0 * dt))
+	_eye = _eye.lerp(at + Vector3(4.6, 3.7, 4.2), 1.0 - exp(-6.0 * dt))
+	_eye.y = maxf(_eye.y, lv.height_at(_eye.x, _eye.z) + 0.8)
+	lv.cam.look_at_from_position(_eye, _aim)
+
+
+## Through the real buttons: a run with a dash, a leap and a double leap, a
+## second dash, then the first camp of rakshasas.
+func _show(poly: bool) -> void:
+	var secs := 13.0
+	var every := 1
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("secs="):
+			secs = float(a.substr(5))
+		if a.begins_with("every="):
+			every = int(a.substr(6))
+	var dir := "res://shots/show_%s" % (PolySkin.mode if poly else "now")
+	DirAccess.make_dir_recursive_absolute(dir)
+	var h := lv.hero
+	lv.set_process(true)
+	h.set_process(true)
+	h.set_physics_process(true)
+	for d in lv.demons:
+		d.set_process(true)
+		d.set_physics_process(true)
+	for w in lv.wildlife:
+		w.set_process(true)
+	h.input_enabled = true
+	lv.using_pad = true
+	h.position = Vector3(3, lv.height_at(3, 47), 47)
+	h.mover.place(h.position)
+	h.facing = PI
+	process_priority = 1000
+	_aim = h.position + Vector3(0, 1.0, 0)
+	_eye = h.position + Vector3(4.6, 3.7, 4.2)
+	_follow = true
+	var press := {20: "s_dodge", 42: "s_jump", 53: "s_jump", 84: "s_dodge"} # frame -> button
+	var last := 0
+	for i in int(secs * 24.0):
+		var goal := Vector3(0.5, 0, 27)
+		var near := 1e9
+		for d in lv.demons:
+			if is_instance_valid(d) and not d.dead and d.state != "dormant" and d.position.distance_to(h.position) < near:
+				near = d.position.distance_to(h.position)
+				if near < 9.0:
+					goal = d.position
+		var to := goal - h.position
+		to.y = 0
+		_steer(to.normalized() if to.length() > 1.6 else to.normalized() * 0.3)
+		for b in ["s_dodge", "s_jump", "s_heavy"]:
+			Input.action_release(b)
+		if press.has(i):
+			Input.action_press(press[i])
+		elif i > 100 and near < 6.0 and i - last > 62: # in the fight now and then a dash, or a leap into a blow
+			last = i
+			Input.action_press("s_dodge" if (i / 62) % 2 else "s_jump")
+		if near < 2.5 and i > 90:
+			Input.action_press("s_attack")
+		else:
+			Input.action_release("s_attack")
+		h.hp = maxf(h.hp, 60.0)
+		if i % every:
+			await get_tree().process_frame
+			continue
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_jpg("%s/%03d.jpg" % [dir, i / every], 0.92)
+	print("show done, at ", h.position, " kills ", h.kills)
+	_follow = false
+	h.input_enabled = false
+	for b in ["s_dodge", "s_jump", "s_attack", "s_up", "s_down", "s_left", "s_right"]:
+		Input.action_release(b)
+	lv.set_process(false)
+
+
+func _steer(d: Vector3) -> void:
+	var r := d.dot(Vector3(-1, 0, 1).normalized())
+	var f := d.dot(Vector3(1, 0, 1).normalized())
+	for p in [["s_right", r], ["s_left", -r], ["s_up", f], ["s_down", -f]]:
+		if p[1] > 0.05:
+			Input.action_press(p[0], p[1])
+		else:
+			Input.action_release(p[0])
+
+
+func _list() -> void:
+	var seen := {}
+	for n in PolySkin._all(lv):
+		if not (n is MeshInstance3D and n.mesh or n is MultiMeshInstance3D and n.multimesh and n.multimesh.mesh):
+			continue
+		var m: Mesh = n.mesh if n is MeshInstance3D else n.multimesh.mesh
+		var up := []
+		var p: Node = n
+		while p != lv and up.size() < 5:
+			var sc: Script = p.get_script()
+			up.append(sc.resource_path.get_file() if sc else str(p.name).rstrip("0123456789").left(22))
+			p = p.get_parent()
+		var mat: Material = n.get_active_material(0) if n is MeshInstance3D and m.get_surface_count() else m.surface_get_material(0) if m.get_surface_count() else null
+		var key := "%s | %s | %s | %s" % ["/".join(up), m.resource_path.trim_prefix("res://slice/assets/").left(50), (mat.shader.resource_path.get_file() if mat is ShaderMaterial else mat.get_class()) if mat else "-", str(n.get_meta("plant", ""))]
+		seen[key] = seen.get(key, 0) + 1
+	for k in seen:
+		print("L ", seen[k], " ", k)
+
+
+## Friends beside him: who, look, tint, x and z from him, turn, size
+const FRIENDS := [["hanuman", "hanuman", "ffffff", 1.6, -1.5, -1.9, 1.06], ["chapala", "chapala", "ffffff", 2.0, 1.7, -1.5, 0.9], ["jambavan", "jambavan", "ffffff", 3.4, 0.2, -1.7, 1.12]]
+var _friends: Array[SliceVanara] = []
+
+
+func _company() -> void:
+	for f in FRIENDS:
+		var v := SliceVanara.new()
+		lv.add_child(v)
+		v.setup(f[1], Color(f[2]))
+		v.scale = Vector3.ONE * f[6]
+		_friends.append(v)
+
+
+func _cast(p: Dictionary) -> void:
+	for i in FRIENDS.size():
+		var x: float = p.at[0] + FRIENDS[i][3]
+		var z: float = p.at[1] + FRIENDS[i][4]
+		_friends[i].position = Vector3(x, lv.height_at(x, z), z)
+		_friends[i].rotation.y = FRIENDS[i][5]

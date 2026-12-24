@@ -17,17 +17,205 @@ static var _shaders := {}
 static var _small := {}
 
 
+## "full": everything, with round crowns and a soft ground.
+## "mixed": people, animals, movable things, buildings and the far country only.
+static var mode := "full"
+const CROWNS := ["k_banyan", "k_banyan_old", "k_peepal", "k_mango", "island_tree", "k_bush", "k_ixora", "shrub_04"] ## leaves grow in round heads
+
+
 static func dress(root: Node) -> void:
 	for n in _all(root):
+		if n.is_queued_for_deletion():
+			continue
+		if n is SliceFar:
+			far(n)
+		elif n is SliceVanara:
+			person(n)
+		elif n is SliceWildlife and n.kind == "peacock": # his train is a lace of feathers: planes would tear it
+			for m in _all(n):
+				m.set_meta("dressed", true)
+	for n in _all(root):
+		if n.has_meta("dressed") or n.is_queued_for_deletion():
+			continue
 		if n is MultiMeshInstance3D and n.multimesh and n.multimesh.mesh:
-			if n.material_override and _skip(n.material_override):
+			if mode == "mixed" or n.material_override and _skip(n.material_override):
 				continue
 			var mm: MultiMesh = n.multimesh
 			mm.mesh = mesh_of(mm.mesh, str(n.get_meta("plant", "far")), n.material_override)
 			if n.material_override:
 				n.material_override = material_of(n.material_override)
-		elif n is MeshInstance3D and n.mesh:
+		elif n is MeshInstance3D and n.mesh and not (mode == "mixed" and _nature(n)):
 			dress_one(n)
+
+
+## What the mixed look leaves as it is: ground, plants, water, great rocks.
+static func _nature(n: MeshInstance3D) -> bool:
+	var m := n.get_active_material(0) if n.mesh.get_surface_count() else null
+	if m is ShaderMaterial and m.shader.resource_path.get_file() in ["foliage.gdshader", "granite.gdshader", "grass.gdshader"]:
+		return true
+	return n.get_parent() is SliceLevel and not n.skin or n.get_parent() is SlicePond
+
+
+## Fur is many thin layers of dots: a figure of flat planes has none.
+static func person(p: SliceVanara) -> void:
+	for f in p._furs:
+		if f.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+			f.visible = false
+
+
+# --- the far country ----------------------------------------------------------------------
+
+static func far(f: SliceFar) -> void:
+	var trees := {}
+	for n in f.get_children():
+		if n is MultiMeshInstance3D and n.multimesh.mesh == SliceFar._card:
+			_gather(n, trees)
+			n.queue_free()
+		elif n is MultiMeshInstance3D:
+			n.multimesh.mesh = _facets(n.multimesh.mesh, 90)
+			n.set_meta("dressed", true)
+		elif n is MeshInstance3D: # the ground: its own twelve-metre squares, flat
+			n.mesh = _facets(n.mesh, 0)
+			n.set_meta("dressed", true)
+	_forest(f, f.lv, trees, 0.0)
+	var near := {} # the land's own trees, from sixty metres on
+	for n in f.lv.get_children():
+		if n is MultiMeshInstance3D and n.multimesh.mesh == SliceFar._card:
+			_gather(n, near)
+			n.queue_free()
+	_forest(f.lv, f.lv, near, SliceFar.NEAR)
+
+
+static func _gather(n: MultiMeshInstance3D, out: Dictionary) -> void:
+	for i in n.multimesh.instance_count:
+		var c := n.multimesh.get_instance_custom_data(i)
+		var kind: String = SliceFar.TREES[int(c.r + 0.5) + int(c.g + 0.5) * 5]
+		var xf := n.multimesh.get_instance_transform(i)
+		var cell := Vector2i((Vector2(xf.origin.x, xf.origin.z) / (150.0 if n.visibility_range_begin == 0.0 else 24.0)).floor())
+		out.get_or_add([kind, cell], []).append(Transform3D(Basis(Vector3.UP, c.a * TAU).scaled(Vector3.ONE * xf.basis.x.length() / SliceFar.WIDE[kind]), xf.origin))
+
+
+static func _forest(to: Node, lv: SliceLevel, trees: Dictionary, begin: float) -> void:
+	for k in trees:
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = _far_tree(lv, k[0])
+		mm.instance_count = trees[k].size()
+		for i in trees[k].size():
+			mm.set_instance_transform(i, trees[k][i])
+		var mi := MultiMeshInstance3D.new()
+		mi.multimesh = mm
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.visibility_range_begin = begin
+		mi.visibility_range_begin_margin = 4.0 if begin > 0.0 else 0.0
+		mi.set_meta("dressed", true)
+		to.add_child(mi)
+
+
+static var _far := {}
+
+
+## A tree one metre tall in some eighty planes that carry their own colours.
+static func _far_tree(lv: SliceLevel, kind: String) -> ArrayMesh:
+	if _far.has(kind):
+		return _far[kind]
+	lv._mm_load(kind)
+	var e: Dictionary = lv._mm[kind][0]
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for part in e.parts:
+		var xf: Transform3D = Transform3D(Basis().scaled(Vector3.ONE / e.h), Vector3.ZERO) * part[1]
+		for s in part[0].get_surface_count():
+			var a: Array = part[0].surface_get_arrays(s)
+			var m: Material = part[0].surface_get_material(s)
+			var ix: PackedInt32Array = a[Mesh.ARRAY_INDEX] if a[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(a[Mesh.ARRAY_VERTEX].size()))
+			var leafy := _cut(m)
+			var o: Array
+			if leafy:
+				o = _heads(a, ix, 9, 0) if kind in CROWNS else _leaves(a, ix, 26)
+			else:
+				o = _trunk(a)
+			if o.is_empty():
+				continue
+			var t: Texture2D = m.albedo_texture if m is BaseMaterial3D else m.get_shader_parameter("albedo_tex")
+			var tint: Color = m.albedo_color if m is BaseMaterial3D else Color.WHITE
+			var img := small(t, leafy).get_image() if t else null
+			var pos: PackedVector3Array = o[0][Mesh.ARRAY_VERTEX]
+			for i in range(0, pos.size(), 3):
+				var c := Color(0.2, 0.3, 0.08) if leafy else Color(0.24, 0.17, 0.11)
+				if img:
+					var uv: Vector2 = o[0][Mesh.ARRAY_TEX_UV][i]
+					c = img.get_pixel(int(fposmod(uv.x, 1.0) * (img.get_width() - 1)), int(fposmod(uv.y, 1.0) * (img.get_height() - 1))) * tint
+				var luck := fposmod(sin(float(i) * 12.9) * 437.5, 1.0)
+				c = c.srgb_to_linear() * lerpf(0.8, 1.15, luck)
+				c.a = 1.0
+				var nn: Vector3 = (xf.basis * o[0][Mesh.ARRAY_NORMAL][i]).normalized()
+				for k in 3:
+					st.set_color(c)
+					st.set_normal(nn)
+					st.add_vertex(xf * pos[i + k])
+	var mat := StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo = true
+	mat.roughness = 0.9
+	mat.metallic_specular = 0.2
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	st.set_material(mat)
+	_far[kind] = st.commit()
+	print("far ", kind, " ", _far[kind].surface_get_arrays(0)[Mesh.ARRAY_VERTEX].size() / 3)
+	return _far[kind]
+
+
+## The wood of a far tree: one stem of five sides, as thick as the real one is low down.
+static func _trunk(a: Array) -> Array:
+	var vs: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var top := 0.0
+	for v in vs:
+		top = maxf(top, v.y)
+	var foot := Vector3.ZERO
+	var n := 0
+	for v in vs:
+		if v.y > top * 0.05 and v.y < top * 0.2:
+			foot += v
+			n += 1
+	if n == 0:
+		return []
+	foot /= n
+	var wide := 0.0
+	for v in vs:
+		if v.y > top * 0.05 and v.y < top * 0.2:
+			wide += Vector2(v.x - foot.x, v.z - foot.z).length() / n
+	var pts := PackedVector3Array()
+	var tris := PackedInt32Array()
+	for ring in 3:
+		for k in 5:
+			var t := TAU * k / 5.0
+			var w: float = clampf(wide, top * 0.008, top * 0.06) * [1.5, 0.85, 0.6][ring]
+			pts.append(Vector3(foot.x + cos(t) * w, top * [0.0, 0.2, 0.72][ring], foot.z + sin(t) * w))
+			if ring < 2:
+				var p := ring * 5 + k
+				var q := ring * 5 + (k + 1) % 5
+				tris.append_array([p, p + 5, q, q, p + 5, q + 5])
+	var src := PackedInt32Array()
+	src.resize(15)
+	return _flat(a, pts, src, tris)
+
+
+static func _facets(mesh: Mesh, want: int) -> Mesh:
+	if _meshes.has(mesh):
+		return _meshes[mesh]
+	var out := ArrayMesh.new()
+	for s in mesh.get_surface_count():
+		var a := mesh.surface_get_arrays(s)
+		var ix: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+		var r := _planes(a, ix, "as it is" if want == 0 else "far")
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, r[0], [], {}, r[1])
+		out.surface_set_material(s, mesh.surface_get_material(s))
+	_meshes[mesh] = out
+	return out
+
+
+static func _cut(m: Material) -> bool:
+	return m is ShaderMaterial and float(m.get_shader_parameter("cut") if m.get_shader_parameter("cut") != null else 0.0) > 0.0 or m is BaseMaterial3D and m.transparency in [BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR, BaseMaterial3D.TRANSPARENCY_ALPHA_HASH, BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS]
 
 
 static func _all(n: Node, out: Array[Node] = []) -> Array[Node]:
@@ -45,7 +233,12 @@ static func dress_one(n: MeshInstance3D) -> void:
 		mats.append(n.get_active_material(s))
 	if mats.any(func(m): return _skip(m)):
 		return
-	var kind := "ground" if n.mesh.get_surface_count() == 1 and n.get_parent() is SliceLevel and mats[0] is ShaderMaterial and mats[0].shader.resource_path == "" else "body" if n.skin else "thing"
+	var ground: bool = n.mesh.get_surface_count() == 1 and n.get_parent() is SliceLevel and mats[0] is ShaderMaterial and mats[0].shader.resource_path == ""
+	if ground: # stays curved: only its grain goes
+		n.material_override = material_of(mats[0])
+		(n.material_override as ShaderMaterial).shader = soft_ground(mats[0].shader)
+		return
+	var kind := "body" if n.skin else "thing"
 	var over := n.material_override
 	n.mesh = mesh_of(n.mesh, kind, null, mats)
 	if over:
@@ -100,6 +293,9 @@ static func material_of(m: Material) -> Material:
 		var t: Variant = m.get_shader_parameter("albedo_tex")
 		if t is Texture2D:
 			s.set_shader_parameter("albedo_tex", small(t, leafy))
+		if m.get_shader_parameter("moss") != null: # clean, sunlit stone, with a little moss
+			s.set_shader_parameter("age", 0.35)
+			s.set_shader_parameter("tint", Vector3(1.32, 1.2, 1.02))
 		s.next_pass = m.next_pass
 		out = s
 	else:
@@ -127,7 +323,7 @@ static func shader_of(sh: Shader) -> Shader:
 		code = code.replace("void fragment() {", """void fragment() {
 	if (cut > 0.0) {
 		vec3 up_ = (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz;
-		NORMAL = normalize((dot(NORMAL, up_) < 0.0 ? -NORMAL : NORMAL) + up_ * 0.55);
+		NORMAL = normalize((dot(NORMAL, up_) < 0.0 ? -NORMAL : NORMAL) + up_ * 0.35);
 	}""")
 		var last := code.rfind("}")
 		code = code.substr(0, last) + "	if (cut > 0.0) ALBEDO *= mix(0.72, 1.22, fract(sin(dot(floor(wp * 9.0), vec3(12.9, 78.2, 37.7))) * 437.5));\n}" + code.substr(last + 1)
@@ -141,6 +337,12 @@ static func shader_of(sh: Shader) -> Shader:
 	out.code = code
 	_shaders[sh] = out
 	_shaders[out] = out
+	return out
+
+
+static func soft_ground(sh: Shader) -> Shader:
+	var out := Shader.new()
+	out.code = shader_of(sh).code.replace("wp = CUSTOM1.xyz;", "wp = VERTEX;").replace("wp = (MODEL_MATRIX * vec4(CUSTOM1.xyz, 1.0)).xyz;", "wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;")
 	return out
 
 
@@ -234,8 +436,7 @@ static func mesh_of(mesh: Mesh, kind: String, over: Material = null, mats: Array
 		var m: Material = over if over else mats[s] if s < mats.size() else mesh.surface_get_material(s)
 		var ix: PackedInt32Array = a[Mesh.ARRAY_INDEX] if a[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(a[Mesh.ARRAY_VERTEX].size()))
 		before += ix.size() / 3
-		var leafy: bool = m is ShaderMaterial and float(m.get_shader_parameter("cut") if m.get_shader_parameter("cut") != null else 0.0) > 0.0 or m is BaseMaterial3D and m.transparency in [BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR, BaseMaterial3D.TRANSPARENCY_ALPHA_HASH, BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS]
-		var r: Array = _leaves(a, ix) if leafy else _planes(a, ix, kind)
+		var r: Array = (_heads(a, ix, 34 if diag(a) > 5.0 else 9, 1) if kind in CROWNS else _leaves(a, ix)) if _cut(m) else _planes(a, ix, kind)
 		if r.is_empty():
 			continue
 		after += r[0][Mesh.ARRAY_VERTEX].size() / 3
@@ -307,8 +508,8 @@ static func _planes(a: Array, ix: PackedInt32Array, kind: String) -> Array:
 			area += (pts[y] - pts[x]).cross(pts[z] - pts[x]).length() * 0.5
 	if tris.is_empty():
 		return []
-	if kind == "ground":
-		tris = _wide_ground(pts, tris)
+	if kind == "as it is":
+		pass
 	else:
 		var plant := not kind in ["body", "thing", "far", "rock_moss_set_01"] # wood: thin branches must stay branches
 		var big := kind == "thing" and diag > 4.0 # a building keeps its steps and mouldings
@@ -325,34 +526,6 @@ static func _planes(a: Array, ix: PackedInt32Array, kind: String) -> Array:
 			if fewer.size() >= 12:
 				tris = fewer
 	return _flat(a, pts, first, tris)
-
-
-## The ground is a net of one-metre squares: two-metre planes, shifted a little so
-## that they do not stand in rows.
-static func _wide_ground(pts: PackedVector3Array, tris: PackedInt32Array) -> PackedInt32Array:
-	var at := {}
-	for i in pts.size():
-		at[Vector2i(roundi(pts[i].x), roundi(pts[i].z))] = i
-	var out := PackedInt32Array()
-	var lo := Vector2i(1 << 20, 1 << 20)
-	var hi := -lo
-	for k in at:
-		lo = lo.min(k)
-		hi = hi.max(k)
-	for x in range(lo.x, hi.x, 2):
-		for z in range(lo.y, hi.y, 2):
-			var c := []
-			for o in [Vector2i(0, 0), Vector2i(2, 0), Vector2i(2, 2), Vector2i(0, 2)]:
-				var p: Vector2i = (Vector2i(x, z) + o).min(hi)
-				var inner := p.x > lo.x and p.x < hi.x - 1 and p.y > lo.y and p.y < hi.y - 1
-				var h := hash(p * 7919)
-				if inner:
-					p += Vector2i(h % 2, (h / 2) % 2)
-				c.append(at.get(p, -1))
-			if -1 in c:
-				continue
-			out.append_array([c[0], c[1], c[2], c[0], c[2], c[3]] if hash(Vector2i(x, z)) % 2 else [c[0], c[1], c[3], c[1], c[2], c[3]])
-	return out
 
 
 ## Every face gets corners of its own, one direction and one place on the picture.
@@ -422,7 +595,7 @@ static func _flat(a: Array, pts: PackedVector3Array, first: PackedInt32Array, tr
 
 ## A leaf is a picture on a card, cut out along its edge. In its place: a pointed
 ## leaf of a few flat planes, as long and as wide as the card, folded at its rib.
-static func _leaves(a: Array, ix: PackedInt32Array) -> Array:
+static func _leaves(a: Array, ix: PackedInt32Array, most := 1100) -> Array:
 	var vs: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
 	var root := PackedInt32Array(range(vs.size()))
 	for i in range(0, ix.size(), 3):
@@ -446,8 +619,8 @@ static func _leaves(a: Array, ix: PackedInt32Array) -> Array:
 	var from := PackedInt32Array()
 	var tris := PackedInt32Array()
 	var keys := cards.keys()
-	var every := maxi(1, ceili(keys.size() / 1100.0)) # a full crown needs no more leaves than this
-	var grow := pow(every, 0.30)
+	var every := maxi(1, ceili(float(keys.size()) / most)) # a full crown needs no more leaves than this
+	var grow := pow(every, 0.30) if most > 100 else pow(every, 0.42)
 	for ci in range(0, keys.size(), every):
 		var card: PackedInt32Array = cards[keys[ci]]
 		if card.size() < 3:
@@ -520,3 +693,105 @@ static func _leaves(a: Array, ix: PackedInt32Array) -> Array:
 	if tris.is_empty():
 		return []
 	return _flat(a, pts, from, tris)
+
+
+static func diag(a: Array) -> float:
+	var b := AABB(a[Mesh.ARRAY_VERTEX][0], Vector3.ZERO)
+	for v in a[Mesh.ARRAY_VERTEX]:
+		b = b.expand(v)
+	return b.size.length()
+
+
+## A crown is not a thousand loose leaves but a few round heads of them, each a
+## ball of flat planes: no spikes, no ragged edge.
+static func _heads(a: Array, ix: PackedInt32Array, many: int, fine: int) -> Array:
+	var vs: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var from := PackedInt32Array() # a sample of the leaves is enough to find the heads
+	var every := maxi(1, vs.size() / 2400)
+	for i in range(0, vs.size(), every):
+		from.append(i)
+	many = mini(many, maxi(1, from.size() / 12))
+	var mid := PackedVector3Array([vs[from[0]]]) # spread out: always the leaf farthest from all so far
+	var off := PackedFloat32Array()
+	off.resize(from.size())
+	off.fill(1e9)
+	while mid.size() < many:
+		var best := 0
+		for j in from.size():
+			off[j] = minf(off[j], vs[from[j]].distance_squared_to(mid[-1]))
+			if off[j] > off[best]:
+				best = j
+		mid.append(vs[from[best]])
+	var mine := PackedInt32Array()
+	mine.resize(from.size())
+	for turn in 5:
+		var sum := PackedVector3Array()
+		var count := PackedInt32Array()
+		sum.resize(many)
+		count.resize(many)
+		for j in from.size():
+			var b := 0
+			for k in many:
+				if vs[from[j]].distance_squared_to(mid[k]) < vs[from[j]].distance_squared_to(mid[b]):
+					b = k
+			mine[j] = b
+			sum[b] += vs[from[j]]
+			count[b] += 1
+		for k in many:
+			if count[k]:
+				mid[k] = sum[k] / count[k]
+	var ball := _ball(fine)
+	var pts := PackedVector3Array()
+	var src := PackedInt32Array()
+	var tris := PackedInt32Array()
+	for k in many:
+		var spread := Vector3.ZERO
+		var n := 0
+		var core := -1
+		for j in from.size():
+			if mine[j] == k:
+				var d := (vs[from[j]] - mid[k]).abs()
+				spread += d * d
+				n += 1
+				if core < 0 or vs[from[j]].distance_squared_to(mid[k]) < vs[core].distance_squared_to(mid[k]):
+					core = from[j]
+		if n < 4:
+			continue
+		var size := Vector3(sqrt(spread.x / n), sqrt(spread.y / n), sqrt(spread.z / n))
+		var even := (size.x + size.y + size.z) / 3.0
+		size = size.lerp(Vector3.ONE * even, 0.55) * 2.0
+		var base := pts.size()
+		for p: Vector3 in ball[0]:
+			var luck := fposmod(sin(p.dot(Vector3(12.9, 78.2, 37.7)) + k * 3.1) * 437.5, 1.0)
+			var q := p * size * lerpf(0.86, 1.12, luck)
+			q.y *= 0.72 if p.y < 0.0 else 1.0 # flatter below
+			pts.append(mid[k] + q)
+			src.append(core)
+		for i: int in ball[1]:
+			tris.append(base + i)
+	return _flat(a, pts, src, tris) if not tris.is_empty() else []
+
+
+static func _ball(fine: int) -> Array:
+	var g := (1.0 + sqrt(5.0)) / 2.0
+	var p: Array[Vector3] = []
+	for v in [Vector3(-1, g, 0), Vector3(1, g, 0), Vector3(-1, -g, 0), Vector3(1, -g, 0), Vector3(0, -1, g), Vector3(0, 1, g), Vector3(0, -1, -g), Vector3(0, 1, -g), Vector3(g, 0, -1), Vector3(g, 0, 1), Vector3(-g, 0, -1), Vector3(-g, 0, 1)]:
+		p.append(v.normalized())
+	# turned as Godot wants them: clockwise seen from outside
+	var t := [0, 5, 11, 0, 1, 5, 0, 7, 1, 0, 10, 7, 0, 11, 10, 1, 9, 5, 5, 4, 11, 11, 2, 10, 10, 6, 7, 7, 8, 1, 3, 4, 9, 3, 2, 4, 3, 6, 2, 3, 8, 6, 3, 9, 8, 4, 5, 9, 2, 11, 4, 6, 10, 2, 8, 7, 6, 9, 1, 8]
+	for f in fine:
+		var half := {}
+		var next := []
+		for i in range(0, t.size(), 3):
+			var m := []
+			for e in 3:
+				var x: int = t[i + e]
+				var y: int = t[i + (e + 1) % 3]
+				var key := Vector2i(mini(x, y), maxi(x, y))
+				if not half.has(key):
+					half[key] = p.size()
+					p.append((p[x] + p[y]).normalized())
+				m.append(half[key])
+			next.append_array([t[i], m[0], m[2], t[i + 1], m[1], m[0], t[i + 2], m[2], m[1], m[0], m[1], m[2]])
+		t = next
+	return [p, t]

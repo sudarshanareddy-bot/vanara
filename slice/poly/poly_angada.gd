@@ -8,13 +8,42 @@ const DATA := "res://slice/poly/angada_poly.json"
 
 
 static func wear(hero: SliceHero) -> MeshInstance3D:
-	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DATA))
 	for m in hero.meshes:
 		m.visible = false
 	for m in SliceActor._all(hero.model, "MeshInstance3D"):
 		if m.name == "ShadowBody":
 			m.visible = false
-	var skel := hero.skel
+	var out := body(hero.skel, DATA)
+	_mace(hero)
+	return out
+
+
+## One of the others, standing by himself: Rama, Sita, Hanuman... (angada.py with WHO=<name>).
+static func figure(who: String, clip := "Idle") -> Node3D:
+	var model := (load(AngadaLook.MODEL) as PackedScene).instantiate() as Node3D
+	for m in SliceActor._all(model, "MeshInstance3D"):
+		m.visible = false
+	var skel: Skeleton3D = SliceActor._find(model, "Skeleton3D")
+	var anim := AnimationPlayer.new()
+	model.add_child(anim)
+	anim.add_animation_library("", AngadaLook.clips(skel))
+	body(skel, "res://slice/poly/cast/%s.json" % who)
+	anim.play(clip)
+	model.set_meta("anim", anim)
+	return model
+
+
+static func body(skel: Skeleton3D, file: String) -> MeshInstance3D:
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(file))
+	var shift: float = d.get("shift", 0.0)
+	if shift != 0.0: # narrower shoulders than Angada's
+		for s in ["L", "R"]:
+			var b := skel.find_bone("DEF-upper_arm." + s)
+			var up := skel.get_bone_global_rest(skel.get_bone_parent(b)).basis
+			var rest := skel.get_bone_rest(b)
+			rest.origin += up.inverse() * Vector3(-shift if s == "L" else shift, 0, 0)
+			skel.set_bone_rest(b, rest)
+			skel.set_bone_pose_position(b, rest.origin)
 	var skin := Skin.new()
 	for n in d.bones:
 		skin.add_named_bind(n, skel.get_bone_global_rest(skel.find_bone(n)).affine_inverse())
@@ -62,7 +91,6 @@ static func wear(hero: SliceHero) -> MeshInstance3D:
 	skel.add_child(out)
 	out.skeleton = NodePath("..")
 	out.extra_cull_margin = 1.0
-	_mace(hero)
 	return out
 
 
