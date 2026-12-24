@@ -164,6 +164,8 @@ func stone(seed_v: int, fine := 2, cuts := 9, rough := 0.10) -> ArrayMesh:
 	return flat(pts, b[1])
 
 
+var _into: Node = null ## where put() puts things: a thing in many parts gathers them under itself
+
 func put(m: Mesh, material: Material, at: Vector3, size := Vector3.ONE, turn := 0.0) -> MeshInstance3D:
 	var n := MeshInstance3D.new()
 	n.mesh = m
@@ -171,7 +173,7 @@ func put(m: Mesh, material: Material, at: Vector3, size := Vector3.ONE, turn := 
 	n.position = at
 	n.scale = size
 	n.rotation.y = turn
-	add_child(n)
+	(_into if _into else self).add_child(n)
 	return n
 
 
@@ -235,9 +237,11 @@ func sea(level: float, deep: Color, shine: Color) -> MeshInstance3D:
 	m.shader.code = """shader_type spatial;
 uniform vec3 deep : source_color;
 uniform vec3 shine : source_color;
+uniform float t = 0.0;
 uniform sampler2D n : filter_linear_mipmap, repeat_enable;
 varying vec3 w;
 float hill(vec2 p) {
+	p += vec2(0.25, 0.85) * t;
 	return (sin(p.y * 0.20 + sin(p.x * 0.05) * 1.7) * 0.22 + sin(p.x * 0.11 + p.y * 0.30) * 0.05) + (texture(n, p * 0.013).r - 0.5) * 0.9;
 }
 void vertex() { w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
@@ -246,7 +250,7 @@ void fragment() {
 	float near = smoothstep(420.0, 20.0, length(VERTEX));
 	vec3 nn = normalize(vec3(hill(w.xz - vec2(0.8, 0.0)) - hill(w.xz + vec2(0.8, 0.0)), mix(9.0, 1.9, near), hill(w.xz - vec2(0.0, 0.8)) - hill(w.xz + vec2(0.0, 0.8))));
 	NORMAL = normalize((VIEW_MATRIX * vec4(nn, 0.0)).xyz);
-	float band = texture(n, w.xz * vec2(0.0030, 0.0085)).r;
+	float band = texture(n, (w.xz + vec2(0.4, 0.9) * t) * vec2(0.0030, 0.0085)).r;
 	float band2 = texture(n, w.xz * vec2(0.008, 0.06) + 0.3).r;
 	float far = smoothstep(20.0, 420.0, length(VERTEX));
 	ALBEDO = mix(deep, shine, smoothstep(0.40, 0.62, band) * 0.40 + smoothstep(0.45, 0.65, band2) * 0.10 + far * 0.34);
@@ -258,13 +262,14 @@ void fragment() {
 	t.seamless = true
 	t.noise = FastNoiseLite.new()
 	m.set_shader_parameter("n", t)
+	clocks.append(m)
 	m.set_shader_parameter("deep", deep)
 	m.set_shader_parameter("shine", shine)
 	return put(p, m, Vector3(0, level, 0))
 
 
 ## The name of Rama, painted on a stone: thrown on it from `from`.
-func name_on(at: Vector3, from: Vector3, wide: float) -> void:
+func name_on(at: Vector3, from: Vector3, wide: float) -> Decal:
 	var d := Decal.new()
 	d.texture_albedo = load("res://slice/poly/scenes/rama_name.png")
 	d.size = Vector3(wide, wide * 1.6, wide * 0.5)
@@ -276,50 +281,247 @@ func name_on(at: Vector3, from: Vector3, wide: float) -> void:
 	var y := (from - at).normalized() # a decal looks along its own -y
 	var x := Vector3.UP.cross(y).normalized()
 	d.global_transform = Transform3D(Basis(x, y, x.cross(y)), at)
+	return d
+
+
+# ------------------------------------------------------------------ the ground under a foot
+var _ground := {} ## cell -> stones that reach into it
+var floor_of: Callable ## height of the bare ground at (x, z)
+
+
+func solid(m: ArrayMesh, x: Transform3D) -> void: # a stone one can stand on
+	var s := {"f": m.get_faces(), "x": x, "i": x.affine_inverse()}
+	var r := x.basis.get_scale().length() * 0.75
+	for a in range(floori(x.origin.x - r), floori(x.origin.x + r) + 1):
+		for b in range(floori(x.origin.z - r), floori(x.origin.z + r) + 1):
+			_ground.get_or_add(Vector2i(a, b), []).append(s)
+
+
+## The first place where a line meets a stone: [point, normal], or [].
+static func meet(s: Dictionary, from: Vector3, dir: Vector3) -> Array:
+	var a: Vector3 = s.i * from
+	var d: Vector3 = s.i.basis * dir
+	var best := INF
+	var out := []
+	var f: PackedVector3Array = s.f
+	for k in range(0, f.size(), 3):
+		var p = Geometry3D.ray_intersects_triangle(a, d, f[k], f[k + 1], f[k + 2])
+		if p != null:
+			var t: float = (p - a).dot(d)
+			if t < best:
+				best = t
+				var n: Vector3 = (s.i.basis.transposed() * (f[k + 2] - f[k]).cross(f[k + 1] - f[k])).normalized()
+				out = [s.x * p, n if n.dot(dir) < 0.0 else -n]
+	return out
+
+
+func ground_at(x: float, z: float) -> Vector3:
+	var y: float = floor_of.call(x, z) if floor_of.is_valid() else 0.0
+	for s in _ground.get(Vector2i(floori(x), floori(z)), []):
+		var h := meet(s, Vector3(x, 30, z), Vector3.DOWN)
+		if not h.is_empty():
+			y = maxf(y, h[0].y)
+	return Vector3(x, y, z)
 
 
 # ------------------------------------------------------------------ people
-## `aims`: bone -> the way it points, in his own space (x his left, z ahead).
-## `turns`: bone -> [x, y, z] turned on top of the clip, before the aims.
-const TIP := {"DEF-upper_arm": "DEF-forearm", "DEF-forearm": "DEF-hand", "DEF-hand": "DEF-f_middle.01", "DEF-thigh": "DEF-shin", "DEF-shin": "DEF-foot", "DEF-foot": "DEF-toe"}
+## A person is posed anew for every picture: a moment of a clip, the back bent as
+## wanted, then feet, arms and hands brought to where they have something to do.
+## A hand is never turned by hand: it follows the thing it holds and its own forearm.
+var bent := {} ## who -> the most his wrists have bent, in degrees: a check
 
-func person(who: String, at: Vector3, face: float, size := 1.0, turns := {}, aims := {}, drop := 0.0, clip := "Idle") -> Node3D:
-	var f := PolyAngada.figure(who, clip)
+func person(who: String, at: Vector3, face: float, size := 1.0, hands := ["open", "open"], clip := "Idle") -> Node3D:
+	var f := PolyAngada.figure(who, clip, hands)
+	f.name = who
 	add_child(f)
 	f.position = at
 	f.rotation.y = face
 	f.scale = Vector3.ONE * size
 	var anim: AnimationPlayer = f.get_meta("anim")
-	anim.seek(0.4, true)
-	anim.active = false
-	var sk: Skeleton3D = SliceActor._find(f, "Skeleton3D")
-	f.set_meta("skel", sk)
-	var to := (f.global_transform.affine_inverse() * sk.global_transform).basis.orthonormalized()
-	if drop != 0.0: # sitting or kneeling: the hips come down
-		var h := sk.find_bone("DEF-hips")
-		var g := sk.get_bone_global_pose(h)
-		g.origin += to.inverse() * Vector3(0, -drop, 0)
-		sk.set_bone_global_pose(h, g)
-	for b in turns:
-		var i := sk.find_bone(b)
-		var g := sk.get_bone_global_pose(i)
-		var e: Array = turns[b]
-		var t := Basis.from_euler(Vector3(e[0], e[1], e[2]))
-		g.basis = to.inverse() * t * to * g.basis
-		sk.set_bone_global_pose(i, g)
-	for b in aims: # written from the body outward
-		var i := sk.find_bone(b)
-		var tip := sk.find_bone(TIP[b.get_basename()] + "." + b.get_extension())
-		var g := sk.get_bone_global_pose(i)
-		var now := (sk.get_bone_global_pose(tip).origin - g.origin).normalized()
-		var goal: Vector3 = (to.inverse() * Vector3(aims[b][0], aims[b][1], aims[b][2])).normalized()
-		g.basis = Basis(Quaternion(now, goal)) * g.basis
-		if aims[b].size() > 3: # and rolls about itself
-			g.basis = Basis(goal, aims[b][3]) * g.basis
-		sk.set_bone_global_pose(i, g)
-	var hd := sk.find_bone("DEF-head") # a hero's head is small for his body
-	sk.set_bone_pose_scale(hd, Vector3.ONE * 0.90)
+	anim.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	f.set_meta("skel", SliceActor._find(f, "Skeleton3D"))
+	f.set_meta("len", anim.get_animation(clip).length)
+	begin(f, 0.4)
 	return f
+
+
+func _bone(f: Node3D, b: String) -> Transform3D: # in the world, without its size
+	var sk: Skeleton3D = f.get_meta("skel")
+	var g := sk.global_transform * sk.get_bone_global_pose(sk.find_bone(b))
+	return Transform3D(g.basis.orthonormalized(), g.origin)
+
+
+func bone_at(f: Node3D, b: String) -> Vector3:
+	return _bone(f, b).origin
+
+
+func _put(f: Node3D, b: String, g: Transform3D) -> void:
+	var sk: Skeleton3D = f.get_meta("skel")
+	var i := sk.find_bone(b)
+	var l := sk.global_transform.affine_inverse() * g
+	var was := sk.get_bone_global_pose(i).basis.get_scale()
+	sk.set_bone_global_pose(i, Transform3D(l.basis.orthonormalized().scaled_local(was), l.origin))
+
+
+## `turns`: bone -> [x, y, z], on top of the clip, in his own space; `drop`: how far the hips come down.
+func begin(f: Node3D, t: float, turns := {}, drop := 0.0, lean := Vector3.ZERO) -> void:
+	var anim: AnimationPlayer = f.get_meta("anim")
+	(f.get_meta("skel") as Skeleton3D).reset_bone_poses() # nothing is left of the last picture
+	anim.seek(fposmod(t, f.get_meta("len")), true)
+	var own := f.global_transform.basis.orthonormalized()
+	if drop != 0.0 or lean != Vector3.ZERO:
+		var h := _bone(f, "DEF-hips")
+		h.origin += (Vector3(0, -drop, 0) + own * lean) * f.scale.y
+		_put(f, "DEF-hips", h)
+	for b in turns:
+		var g := _bone(f, b)
+		var e: Array = turns[b]
+		g.basis = own * Basis.from_euler(Vector3(e[0], e[1], e[2])) * own.inverse() * g.basis
+		_put(f, b, g)
+	var sk: Skeleton3D = f.get_meta("skel")
+	sk.set_bone_pose_scale(sk.find_bone("DEF-head"), Vector3.ONE * 0.92) # a hero's head is small for his body
+
+
+## Shoulder, elbow, wrist (or hip, knee, ankle): the end goes to `goal`, the joint bends towards `pole`.
+func limb(f: Node3D, a: String, b: String, c: String, goal: Vector3, pole: Vector3) -> void:
+	var A := _bone(f, a)
+	var B := _bone(f, b)
+	var C := _bone(f, c)
+	var l1 := (B.origin - A.origin).length()
+	var l2 := (C.origin - B.origin).length()
+	var to := goal - A.origin
+	var q := clampf(to.length(), absf(l1 - l2) * 1.05, (l1 + l2) * 0.998)
+	to = to.normalized()
+	var ca := (l1 * l1 + q * q - l2 * l2) / (2.0 * l1 * q)
+	var side := (pole - to * pole.dot(to)).normalized()
+	var knee := A.origin + (to * ca + side * sqrt(maxf(0.0, 1.0 - ca * ca))) * l1
+	A.basis = Basis(Quaternion((B.origin - A.origin).normalized(), (knee - A.origin).normalized())) * A.basis
+	_put(f, a, A)
+	B = _bone(f, b)
+	C = _bone(f, c)
+	B.basis = Basis(Quaternion((C.origin - B.origin).normalized(), (A.origin + to * q - B.origin).normalized())) * B.basis
+	_put(f, b, B)
+
+
+func _hand_rest(f: Node3D, s: String) -> Array: # [fingers, thumb side, back] in the hand bone's own space, as the hand was made
+	var sk: Skeleton3D = f.get_meta("skel")
+	var h := sk.get_bone_global_rest(sk.find_bone("DEF-hand." + s))
+	var fi := (sk.get_bone_global_rest(sk.find_bone("DEF-f_middle.01." + s)).origin - h.origin).normalized()
+	var th := (Vector3.BACK - fi * fi.z).normalized()
+	var ba := th.cross(fi)
+	if (ba.x < 0.0) == (s == "L"):
+		ba = -ba
+	var i := h.basis.orthonormalized().inverse()
+	return [i * fi, i * th, i * ba]
+
+
+func _turn_hand(f: Node3D, s: String, fingers: Vector3, thumb: Vector3) -> void:
+	var r := _hand_rest(f, s)
+	var back := thumb.cross(fingers) * signf(r[1].cross(r[0]).dot(r[2]))
+	var goal := Basis(fingers, thumb, back) * Basis(r[0], r[1], r[2]).inverse()
+	# the forearm rolls along, as it does in life
+	var fore := _bone(f, "DEF-forearm." + s)
+	var h := _bone(f, "DEF-hand." + s)
+	var ax := (h.origin - fore.origin).normalized()
+	var was: Vector3 = h.basis * r[1]
+	was = (was - ax * was.dot(ax)).normalized()
+	var now := (thumb - ax * thumb.dot(ax)).normalized()
+	fore.basis = Basis(ax, was.signed_angle_to(now, ax) * 0.6) * fore.basis
+	_put(f, "DEF-forearm." + s, fore)
+	_put(f, "DEF-hand." + s, Transform3D(goal.orthonormalized(), _bone(f, "DEF-hand." + s).origin))
+	bent[f.name + " " + s] = maxf(bent.get(f.name + " " + s, 0.0), rad_to_deg(ax.angle_to(fingers)))
+
+
+## The fist closes round a shaft at `at`, whose upper end (thumb side) points along `up`.
+func grip(f: Node3D, s: String, at: Vector3, up: Vector3, elbow := Vector3.ZERO) -> void:
+	up = up.normalized()
+	if elbow == Vector3.ZERO:
+		elbow = f.global_transform.basis.orthonormalized() * Vector3(0.5 if s == "L" else -0.5, -1.0, -0.35)
+	var k := f.scale.y
+	var fore := (at - bone_at(f, "DEF-upper_arm." + s)).normalized()
+	for n in 4:
+		var fi := (fore - up * fore.dot(up)).normalized()
+		var r := _hand_rest(f, s)
+		var back := up.cross(fi) * signf(r[1].cross(r[0]).dot(r[2]))
+		limb(f, "DEF-upper_arm." + s, "DEF-forearm." + s, "DEF-hand." + s, at - (fi * 0.1075 - back * 0.040) * k, elbow)
+		fore = (bone_at(f, "DEF-hand." + s) - bone_at(f, "DEF-forearm." + s)).normalized()
+		if n == 3:
+			_turn_hand(f, s, fi, up)
+
+
+## The palm lies on a surface at `at`; `out` points away from it, the fingers run along `fingers`.
+func palm(f: Node3D, s: String, at: Vector3, out: Vector3, fingers: Vector3, elbow := Vector3.ZERO) -> void:
+	out = out.normalized()
+	fingers = (fingers - out * fingers.dot(out)).normalized()
+	if elbow == Vector3.ZERO:
+		elbow = f.global_transform.basis.orthonormalized() * Vector3(0.6 if s == "L" else -0.6, -1.0, -0.2)
+	var k := f.scale.y
+	limb(f, "DEF-upper_arm." + s, "DEF-forearm." + s, "DEF-hand." + s, at - fingers * 0.085 * k + out * 0.026 * k, elbow)
+	var r := _hand_rest(f, s)
+	_turn_hand(f, s, fingers, out.cross(fingers) * signf(r[2].cross(r[0]).dot(r[1])))
+
+
+## An arm held out towards `to`, the hand going on in its line.
+func point(f: Node3D, s: String, to: Vector3, stretch := 0.97, elbow := Vector3.ZERO, thumb := Vector3.UP) -> void:
+	var a := bone_at(f, "DEF-upper_arm." + s)
+	var d := (to - a).normalized()
+	var l := (bone_at(f, "DEF-forearm." + s) - a).length() + (bone_at(f, "DEF-hand." + s) - bone_at(f, "DEF-forearm." + s)).length()
+	limb(f, "DEF-upper_arm." + s, "DEF-forearm." + s, "DEF-hand." + s, a + d * l * stretch, elbow if elbow != Vector3.ZERO else Vector3.DOWN)
+	var fi := (bone_at(f, "DEF-hand." + s) - bone_at(f, "DEF-forearm." + s)).normalized()
+	_turn_hand(f, s, fi, (thumb - fi * thumb.dot(fi)).normalized())
+
+
+## What a hand holds lies in this frame: y along the shaft, -x where the knuckles point.
+func in_hand(f: Node3D, s: String) -> Transform3D:
+	var h := _bone(f, "DEF-hand." + s)
+	var r := _hand_rest(f, s)
+	var fi: Vector3 = h.basis * r[0]
+	var up: Vector3 = h.basis * r[1]
+	return Transform3D(Basis(-fi, up, (-fi).cross(up)), h.origin + (fi * 0.1075 - h.basis * r[2] * 0.040) * f.scale.y)
+
+
+## Both feet on the ground, `l` and `r`: [x, z, turn, lift, tip] in his own space.
+func feet(f: Node3D, l: Array, r: Array) -> void:
+	for q in [["L", l], ["R", r]]:
+		var p: Vector3 = f.global_transform * Vector3(q[1][0], 0, q[1][1])
+		foot(f, q[0], ground_at(p.x, p.z) + Vector3.UP * (q[1][3] if q[1].size() > 3 else 0.0), q[1][2], q[1][4] if q[1].size() > 4 else 0.0)
+
+
+func foot(f: Node3D, s: String, at: Vector3, turn: float, tip := 0.0) -> void:
+	var sk: Skeleton3D = f.get_meta("skel")
+	var own := f.global_transform.basis.orthonormalized()
+	var rest := sk.get_bone_global_rest(sk.find_bone("DEF-foot." + s))
+	var high: float = (rest.origin.y - 0.012) * f.scale.y
+	var ahead := own * Basis(Vector3.UP, turn) * Vector3.BACK
+	limb(f, "DEF-thigh." + s, "DEF-shin." + s, "DEF-foot." + s, at + Vector3.UP * high - ahead * tip * 0.05, ahead)
+	_put(f, "DEF-foot." + s, Transform3D(own * Basis(Vector3.UP, turn) * Basis(Vector3.RIGHT, tip) * rest.basis.orthonormalized(), _bone(f, "DEF-foot." + s).origin))
+	_put(f, "DEF-toe." + s, Transform3D(own * Basis(Vector3.UP, turn) * Basis(Vector3.RIGHT, tip * 0.3) * sk.get_bone_global_rest(sk.find_bone("DEF-toe." + s)).basis.orthonormalized(), _bone(f, "DEF-toe." + s).origin))
+
+
+## Walking: the feet stay where they are set down. `s`: how far he has come along `path`.
+func walk(f: Node3D, path: Callable, s: float, stride := 0.62, wide := 0.11, t := 0.0, turns := {}, drop := 0.05) -> void:
+	var at: Vector3 = path.call(s)
+	var on: Vector3 = (path.call(s + 0.2) - at) * Vector3(1, 0, 1)
+	var here := ground_at(at.x, at.z).y * 0.5 + (ground_at(at.x + on.x, at.z + on.z).y + ground_at(at.x - on.x, at.z - on.z).y) * 0.25
+	f.position = Vector3(at.x, here - 0.02, at.z)
+	f.rotation.y = atan2(on.x, on.z)
+	var ph := s / stride
+	begin(f, t, turns, drop + 0.025 * cos(ph * TAU))
+	for q in [["L", 0.0], ["R", 1.0]]:
+		var c: float = ph - q[1] # this foot is set down at even counts of its own
+		var k: float = floorf(c / 2.0) * 2.0 + q[1]
+		var u: float = (ph - k) / 2.0 # 0..1: from one setting down to the next
+		var go := smoothstep(0.55, 1.0, u)
+		var p0 := _step(path, k * stride + stride * 0.55, wide if q[0] == "L" else -wide)
+		var p1 := _step(path, (k + 2.0) * stride + stride * 0.55, wide if q[0] == "L" else -wide)
+		foot(f, q[0], p0.lerp(p1, go) + Vector3.UP * 0.16 * sin(go * PI), 0.08 if q[0] == "L" else -0.08, 0.55 * smoothstep(0.42, 0.62, u) * (1.0 - smoothstep(0.7, 1.0, u)))
+
+
+func _step(path: Callable, s: float, side: float) -> Vector3:
+	var a: Vector3 = path.call(s)
+	var on: Vector3 = ((path.call(s + 0.1) - a) * Vector3(1, 0, 1)).normalized()
+	var p := a + Vector3(on.z, 0, -on.x) * side
+	return ground_at(p.x, p.z)
 
 
 ## A great golden mace: the ball at `at`, the handle along `along`.
@@ -340,32 +542,67 @@ func gada(at: Vector3, along: Vector3, size := 1.0) -> void:
 	n.basis = Basis(Quaternion(Vector3.UP, along.normalized()))
 
 
-func staff(at: Vector3, low: float, tall: float) -> void:
+func holder(build: Callable) -> Node3D: # a thing in several parts, made round its grip, y along the shaft
+	var n := Node3D.new()
+	add_child(n)
+	_into = n
+	build.call()
+	_into = null
+	return n
+
+
+func rod(a: Vector3, b: Vector3, wide: Array, m: Material, sides := 7) -> void:
 	var pts := PackedVector3Array()
 	var tris := []
-	for k in 6:
-		for i in 6:
-			var bend := Vector3(sin(k * 1.9) * 0.035, 0, cos(k * 2.3) * 0.03)
-			var wide := 0.035 + 0.012 * absf(sin(k * 2.1)) + (0.035 if k == 5 else 0.0)
-			pts.append(Vector3(cos(TAU * i / 6.0) * wide, tall * k / 5.0, sin(TAU * i / 6.0) * wide) + bend)
-	for k in 5:
-		for i in 6:
-			var a := k * 6 + i
-			var b := k * 6 + (i + 1) % 6
-			tris.append_array([a, a + 6, b, b, a + 6, b + 6])
-	put(flat(pts, tris), mat(Color(0.34, 0.13, 0.06)), Vector3(at.x, low, at.z))
+	var len := (b - a).length()
+	for k in wide.size():
+		for i in sides:
+			pts.append(Vector3(cos(TAU * i / sides) * wide[k], len * k / (wide.size() - 1.0), sin(TAU * i / sides) * wide[k]))
+	for k in wide.size() - 1:
+		for i in sides:
+			var p := k * sides + i
+			var q := k * sides + (i + 1) % sides
+			tris.append_array([p, p + sides, q, q, p + sides, q + sides])
+	put(flat(pts, tris), m, a).basis = Basis(Quaternion(Vector3.UP, (b - a).normalized()))
 
 
-func bone_at(f: Node3D, b: String) -> Vector3:
-	var sk: Skeleton3D = f.get_meta("skel")
-	return sk.global_transform * sk.get_bone_global_pose(sk.find_bone(b)).origin
+func staff() -> Node3D: # held 1.25 above its foot
+	return holder(func() -> void: rod(Vector3(0, -1.25, 0), Vector3(0, 0.95, 0), [0.020, 0.024, 0.019, 0.023, 0.018, 0.026, 0.050], mat(Color(0.34, 0.13, 0.06))))
 
 
-func shoot(out: String) -> void:
+# ------------------------------------------------------------------ one picture, or a film
+## pic at=2.5 out=x.png   or   film out=folder from=0 to=7 (24 pictures a second)
+var clocks := [] ## materials that move with the time of the scene
+var opt := {"out": "/tmp/x.png", "at": "1.0", "from": "0", "to": "6", "fps": "24"}
+
+func options() -> void:
+	for a in OS.get_cmdline_user_args():
+		opt[a.get_slice("=", 0)] = a.get_slice("=", 1)
+
+
+func play(moment: Callable) -> void:
 	get_viewport().msaa_3d = Viewport.MSAA_4X
-	for k in 12:
-		await get_tree().process_frame
-	await RenderingServer.frame_post_draw
-	get_viewport().get_texture().get_image().save_png(out)
-	print("saved; triangles ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), ", draw calls ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
+	RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM)
+	var film: bool = opt.has("film")
+	var n := int((float(opt.to) - float(opt.from)) * float(opt.fps)) if film else 1
+	for i in n:
+		var t := float(opt.from) + i / float(opt.fps) if film else float(opt.at)
+		moment.call(t)
+		PolyGreen.wind().set_shader_parameter("t", t)
+		for m: ShaderMaterial in clocks:
+			m.set_shader_parameter("t", t)
+		for k in (8 if i == 0 else 1):
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		var im := get_viewport().get_texture().get_image()
+		if film:
+			im.save_jpg("%s/%04d.jpg" % [opt.out, int(float(opt.from) * float(opt.fps)) + i], 0.95)
+		else:
+			im.save_png(opt.out)
+	for w in bent:
+		if not opt.has("film"):
+			prints("bend", w, roundi(bent[w]))
+		if bent[w] > 62.0:
+			print("WRIST ", w, " ", roundi(bent[w]))
+	print("saved")
 	get_tree().quit()

@@ -19,7 +19,8 @@ static func wear(hero: SliceHero) -> MeshInstance3D:
 
 
 ## One of the others, standing by himself: Rama, Sita, Hanuman... (angada.py with WHO=<name>).
-static func figure(who: String, clip := "Idle") -> Node3D:
+## `hands`: [left, right], each "grip", "open" or "flat"; empty: as he was made.
+static func figure(who: String, clip := "Idle", hands := []) -> Node3D:
 	var model := (load(AngadaLook.MODEL) as PackedScene).instantiate() as Node3D
 	for m in SliceActor._all(model, "MeshInstance3D"):
 		m.visible = false
@@ -27,7 +28,7 @@ static func figure(who: String, clip := "Idle") -> Node3D:
 	var anim := AnimationPlayer.new()
 	model.add_child(anim)
 	anim.add_animation_library("", AngadaLook.clips(skel))
-	body(skel, "res://slice/poly/cast/%s.json" % who)
+	body(skel, "res://slice/poly/cast/%s.json" % who, null, hands)
 	anim.play(clip)
 	model.set_meta("anim", anim)
 	return model
@@ -49,7 +50,7 @@ static func friend(v: SliceActor, who := "") -> bool:
 
 
 ## `made_on`: the bones the shape was made on, when they are not the ones it goes on.
-static func body(skel: Skeleton3D, file: String, made_on: Skeleton3D = null) -> MeshInstance3D:
+static func body(skel: Skeleton3D, file: String, made_on: Skeleton3D = null, hands := []) -> MeshInstance3D:
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(file))
 	var shift: float = d.get("shift", 0.0)
 	if shift != 0.0 and made_on == null: # narrower shoulders than Angada's
@@ -60,6 +61,14 @@ static func body(skel: Skeleton3D, file: String, made_on: Skeleton3D = null) -> 
 			rest.origin += up.inverse() * Vector3(-shift if s == "L" else shift, 0, 0)
 			skel.set_bone_rest(b, rest)
 			skel.set_bone_pose_position(b, rest.origin)
+	var off := {} # the triangles of the hands he does not wear
+	var wear := [int(d.hold[0]), int(d.hold[1])] if d.has("hold") else []
+	for i in hands.size():
+		wear[i] = 1 + i * 3 + ["grip", "open", "flat"].find(hands[i])
+	for h in d.get("hands", []):
+		if not int(h[2]) in wear:
+			for i in range(int(h[0]), int(h[1])):
+				off[i] = true
 	var skin := Skin.new()
 	for n in d.bones:
 		if made_on == null:
@@ -80,7 +89,7 @@ static func body(skel: Skeleton3D, file: String, made_on: Skeleton3D = null) -> 
 		var bones := PackedInt32Array()
 		var weights := PackedFloat32Array()
 		for i in d.f.size():
-			if int(d.g[i]) != metal:
+			if int(d.g[i]) != metal or off.has(i):
 				continue
 			var p := []
 			for k in [0, 2, 1]: # the sculpting tool winds its triangles the other way round
