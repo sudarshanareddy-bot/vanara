@@ -190,12 +190,13 @@ func _settle(blend: float) -> void:
 				best = absf(log(absf(speed) / n))
 				clip = w
 				rate = speed / n
-	if not has(clip):
-		clip = String(anim.get_animation_list()[0])
+	if not has(clip): # the crab never just stands: it feeds
+		clip = "eat" if has("eat") else "swim" if has("swim") else String(anim.get_animation_list()[0])
 	if anim.current_animation == clip:
 		anim.speed_scale = rate
 		return
-	anim.play(clip, blend)
+	# the team's standing pose is built on other bone turns than its gallop: halfway between them it falls apart
+	anim.play(clip, 0.0 if kind == "horse_chariot" else blend)
 	anim.speed_scale = rate
 
 

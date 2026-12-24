@@ -99,6 +99,7 @@ for (const [name, s] of Object.entries(SPECS)) {
 		const w = want.find(([, was]) => was === a.getName());
 		if (w) a.setName(w[0]); else { a.listChannels().forEach(c => c.dispose()); a.listSamplers().forEach(c => c.dispose()); a.dispose(); }
 	}
+	await doc.transform(metalRough()); // the old shiny/dull way of colouring gold does not reach the game
 	for (const m of root.listMaterials()) {
 		const p = s.paint?.[m.getName()] ?? s.paint?.['*'];
 		if (p) {
@@ -122,7 +123,6 @@ for (const [name, s] of Object.entries(SPECS)) {
 	if (ratio < 0.95) await doc.transform(simplify({ simplifier: MeshoptSimplifier, ratio, error: s.error ?? 0.02, lockBorder: false }));
 	if (s.soft) prims(doc).forEach(p => smooth(doc, p));
 	const tex = s.tex ?? 1024;
-	await doc.transform(metalRough()); // the old shiny/dull way of colouring gold does not reach the game
 	await pictures(doc, tex);
 	// turned, sized and stood on the ground by nodes above everything
 	const kids = scene.listChildren();

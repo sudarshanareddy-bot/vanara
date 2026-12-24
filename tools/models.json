@@ -232,7 +232,17 @@
   "size": [
    "y",
    7
-  ]
+  ],
+  "dye": {
+   "*": "gild"
+  },
+  "paint": {
+   "*": {
+    "keep": true,
+    "metal": 0.3,
+    "rough": 0.45
+   }
+  }
  },
  "treasure": {
   "id": "d51a9a",
@@ -714,7 +724,59 @@
   "dropjoints": [
    "Dust",
    "Dirt"
-  ]
+  ],
+  "make": {
+   "run": {},
+   "idle": {
+    "from": "bind",
+    "hold": 4,
+    "turn": [
+     0,
+     -90,
+     -90
+    ],
+    "lift": 0.72,
+    "apart": [
+     [
+      0,
+      1.08,
+      -0.38
+     ],
+     [
+      1.43,
+      1.08,
+      -0.38
+     ]
+    ],
+    "sway": [
+     {
+      "bone": [
+       "Neck02",
+       "Head"
+      ],
+      "axis": [
+       1,
+       0,
+       0
+      ],
+      "deg": 3,
+      "lag": 0.1
+     },
+     {
+      "bone": [
+       "Head"
+      ],
+      "axis": [
+       0,
+       1,
+       0
+      ],
+      "deg": 4,
+      "phase": 0.3
+     }
+    ]
+   }
+  }
  },
  "crocodile": {
   "id": "e1c06a",

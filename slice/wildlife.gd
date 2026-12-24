@@ -458,13 +458,18 @@ func _process(dt: float) -> void:
 		return
 	# the title screen looks around arena 1 before the hero appears
 	var eye: Vector3 = level.hero.global_position if level.mode != "title" else level.cam.global_position
-	var near := Vector2(position.x - eye.x, position.z - eye.z).length() < FAR
+	var near := Vector2(position.x - eye.x, position.z - eye.z).length() < _sight()
 	if near != visible:
 		visible = near
 		if anim:
 			anim.active = near
 	if near:
 		tick(dt)
+
+
+## Beyond this from the hero it is hidden and asleep.
+func _sight() -> float:
+	return FAR
 
 
 func tick(dt: float) -> void:

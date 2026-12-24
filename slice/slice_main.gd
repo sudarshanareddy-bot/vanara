@@ -105,6 +105,9 @@ func _ready() -> void:
 	if "--slice-notes" in args:
 		add_child(load("res://slice/tests/note_shots.gd").new())
 		return
+	if "--slice-roam" in args:
+		add_child(load("res://slice/tests/roam_film.gd").new())
+		return
 	if "--slice-birds" in args:
 		add_child(load("res://slice/tests/bird_film.gd").new())
 		return

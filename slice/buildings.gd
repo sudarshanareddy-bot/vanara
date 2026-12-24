@@ -4,6 +4,13 @@ extends Node3D
 ## blocks that make it solid. Every block can be stood on and climbed.
 
 const DIR := "res://slice/assets/build/"
+## Houses, boats, war gear and palace things (docs/MODELS.md) are placed the same way, by their
+## file's name here. They keep their own colours, and small ones are not solid.
+const THINGS_DIR := "res://slice/assets/things/"
+## These lie on the water, this deep in it (metres), wherever they are put.
+const AFLOAT := {"fishing_boat": 0.25, "rowing_boat": 0.3, "outrigger": 0.15, "sailing_boat": 1.0, "raft": 0.35, "warship": 1.5}
+## And these hang in the air this high unless the level says how high (a sixth number in its place).
+const HUNG := {"hanging_lamp": 2.6, "pushpaka": 4.0, "honeycomb": 2.4, "bamboo_bridge": 0.4, "rope_bridge": 0.4}
 
 ## Solid blocks: [x, z, half width, half depth, bottom, top] in the model's own metres.
 const KINDS := {
@@ -59,11 +66,29 @@ static var _mats := {}
 static var _blocks := {}
 
 
+static func is_thing(kind: String) -> bool:
+	return not (kind in KINDS or kind in SCANS) and ResourceLoader.exists(THINGS_DIR + kind + ".glb")
+
+
+## How big a mesh of a piece is, in the piece's own metres.
+static func extent(n: Node3D, m: Node3D) -> AABB:
+	var box := (m as VisualInstance3D).get_aabb()
+	var up: Node = m
+	while up != n and up is Node3D:
+		box = (up as Node3D).transform * box
+		up = up.get_parent()
+	return box
+
+
+static func file(kind: String) -> String:
+	return (THINGS_DIR if is_thing(kind) else DIR) + kind
+
+
 static func blocks(kind: String) -> Array:
 	if kind in KINDS:
 		return KINDS[kind].blocks
 	if not _blocks.has(kind):
-		_blocks[kind] = (load(DIR + kind + ".blocks.json") as JSON).data
+		_blocks[kind] = (load(file(kind) + ".blocks.json") as JSON).data
 	return _blocks[kind]
 
 
@@ -71,6 +96,14 @@ static func blocks(kind: String) -> Array:
 static func footings(places: Array) -> Array:
 	var feet := []
 	for p in places:
+		if is_thing(p[0]):
+			if p[0] in AFLOAT or p[0] in HUNG or p.size() > 5 or blocks(p[0]).is_empty():
+				continue
+			var room := Vector2.ZERO
+			for q in blocks(p[0]):
+				room = room.max(Vector2(absf(q[0]) + q[2], absf(q[1]) + q[3]))
+			feet.append([p[1], p[2], room.x * p[4] + 0.2, room.y * p[4] + 0.2, p[3]])
+			continue
 		var b: Array = blocks(p[0])[0]
 		var f: Vector2 = KINDS[p[0]].flat if p[0] in KINDS else Vector2(absf(b[0]) + b[2] + 0.5, absf(b[1]) + b[3] + 0.5)
 		feet.append([p[1], p[2], f.x * p[4], f.y * p[4], p[3]])
@@ -93,12 +126,15 @@ static func crowds(feet: Array, x: float, z: float, room := 2.5) -> bool:
 
 func build(lv: SliceLevel) -> void:
 	for p in lv.plan.d.buildings:
-		_raise(lv, p[0], Vector2(p[1], p[2]), p[3], p[4])
+		_raise(lv, p[0], Vector2(p[1], p[2]), p[3], p[4], p[5] if p.size() > 5 else INF)
 
 
-func _raise(lv: SliceLevel, kind: String, at: Vector2, turn: float, size: float) -> void:
+func _raise(lv: SliceLevel, kind: String, at: Vector2, turn: float, size: float, up := INF) -> void:
 	var y := lv.height_at(at.x, at.y)
-	var n := (load(DIR + kind + ".glb") as PackedScene).instantiate() as Node3D
+	if kind in AFLOAT:
+		y = maxf(y, SliceCountry.WATER - AFLOAT[kind] * size)
+	y += up if up != INF else float(HUNG.get(kind, 0.0)) * size
+	var n := (load(file(kind) + ".glb") as PackedScene).instantiate() as Node3D
 	n.position = Vector3(at.x, y, at.y)
 	n.rotation.y = turn
 	n.scale = Vector3.ONE * size
@@ -120,6 +156,10 @@ func _raise(lv: SliceLevel, kind: String, at: Vector2, turn: float, size: float)
 func _dress(lv: SliceLevel, n: Node3D, kind: String) -> void:
 	for m: MeshInstance3D in SliceActor._all(n, "MeshInstance3D", []):
 		m.visibility_range_end = 110.0
+		if is_thing(kind):
+			var span := extent(n, m).get_longest_axis_size() * n.scale.x
+			m.visibility_range_end = clampf(span * 40.0, 25.0, 160.0)
+			continue
 		for i in m.mesh.get_surface_count():
 			m.set_surface_override_material(i, _stone(lv, m.mesh.surface_get_material(i), KINDS.get(kind, SCANS.get(kind, {}))))
 

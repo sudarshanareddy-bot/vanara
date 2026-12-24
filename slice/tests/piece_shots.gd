@@ -33,19 +33,19 @@ func _ready() -> void:
 	cam.fov = 40.0
 	stage.add_child(cam)
 	cam.make_current()
-	for kind: String in SliceBuildings.KINDS.keys() + SliceBuildings.SCANS.keys():
-		if not only.is_empty() and not kind in only:
+	for kind: String in (SliceBuildings.KINDS.keys() + SliceBuildings.SCANS.keys() if only.is_empty() else Array(only)):
+		if kind.is_empty():
 			continue
 		var holder := Node3D.new()
 		stage.add_child(holder)
-		var n := (load(SliceBuildings.DIR + kind + ".glb") as PackedScene).instantiate() as Node3D
+		var n := (load(SliceBuildings.file(kind) + ".glb") as PackedScene).instantiate() as Node3D
 		holder.add_child(n)
 		b._dress(lv, n, kind)
 		var room := AABB()
 		var tris := 0
 		for m: MeshInstance3D in SliceActor._all(n, "MeshInstance3D", []):
 			m.visibility_range_end = 0.0
-			room = room.merge(m.get_aabb())
+			room = room.merge(SliceBuildings.extent(n, m))
 			for i in m.mesh.get_surface_count():
 				tris += m.mesh.surface_get_array_index_len(i) / 3
 		if args.has("blocks"):

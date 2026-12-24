@@ -108,7 +108,7 @@ Everything may be left out except `name`; what it is then stands in `FIRST` in
 | `trees` | trees that must stand just there | `[kind, x,z, height]` |
 | `boughs` | a tree whose bough hangs over a guard's way | `[kind, x,z, toward x,z]` |
 | `hides` | ferns to hide in | `[x,z,radius]` |
-| `buildings` | temples, ruins, huts; the kinds are listed in [TEMPLES.md](TEMPLES.md) | `[kind, x,z, turn, size]` |
+| `buildings` | temples, ruins, huts; houses, boats, war gear, palace things; the kinds are listed in [TEMPLES.md](TEMPLES.md) and [MODELS.md](MODELS.md) | `[kind, x,z, turn, size]`, or a sixth number: metres above the ground |
 | `palms`, `stakes`, `fallen`, `rocks`, `ruins` | | see prologue.json |
 | `lamps` | shrines; **never change an `id` once players have it** | `{id, name, at, wake, great}` |
 | `stones` | name stones, where Angada chants; **never change an `id`** | `{id, at}` |
@@ -119,7 +119,7 @@ Everything may be left out except `name`; what it is then stands in `FIRST` in
 | `camps` | guards who are home there | `{id, at, burnt, guards, more, beaten, returns}` |
 | `tasks` | the steps, below; or the name of a file in `slice/missions` | list |
 | `boss` | | `{file, at, ring, lamp, goal, ...}`; `file` is in `slice/boss` |
-| `animals` | `up`: -1 in the air or in a tree | `{kind, at, up}` |
+| `animals` | `up`: -1 in the air or in a tree. More animals: [MODELS.md](MODELS.md) | `{kind, at, up}` |
 | `journey` | what the screen asks for, one step after the other; left out: the main tasks, the camps, the boss | below |
 | `sky` | the hour of the day and the weather, and when they change | below |
 | `story` | a file in `slice/stories` (the top of `slice/story.gd` explains it). A shout in `barks` waits until no enemy is near; `"now": true` lets it be heard in a chase or a fight | text |

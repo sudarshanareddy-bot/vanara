@@ -455,6 +455,540 @@
       "source": "made for Vanara by tools/make_temple_pieces.py",
       "licence": "own work",
       "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/things/war_banner.glb",
+      "use": "Torn war banner",
+      "source": "\"War Banner\" by iceboxX708, https://sketchfab.com/3d-models/daa954221277419c90262ca44b1fb62b",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/things/red_banner.glb",
+      "use": "Red standing banner",
+      "source": "\"War_Banner_Z\" by -X-ScornGames, https://sketchfab.com/3d-models/6c3b178ed5344d2882a9680cef7af9b6",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/things/war_drum.glb",
+      "use": "Big drum on a stand",
+      "source": "\"Japanese Taiko Drum\" by meicat, https://sketchfab.com/3d-models/0b49e90d12784ca68f893b9990dfbf6a",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/things/dhal.glb",
+      "use": "Red and gold Indian shield",
+      "source": "\"Indian dhal (shield), 19th century\" by Pedram Ashoori, https://sketchfab.com/3d-models/fca1088c468c480a845977189d66bf59",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/things/khanda.glb",
+      "use": "Khanda sword",
+      "source": "\"Khanda Sword\" by Alexandr Chub, https://sketchfab.com/3d-models/a342765af0df4eb490e7efac1e87a192",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/things/spear_rack.glb",
+      "use": "Rack of spears",
+      "source": "\"Weapon Rack with Spears\" by matthewbenjamin, https://sketchfab.com/3d-models/048a4482c3e848b5851aa7c8b9b7fa16",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/things/spikes.glb",
+      "use": "Wooden spikes",
+      "source": "\"Wooden_ Spike_ Barricad 3d model free\" by iGauravRajput, https://sketchfab.com/3d-models/0a61ae606efb493f94b9f126d2273d1e",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/things/siege_ladder.glb",
+      "use": "Siege ladder",
+      "source": "\"Siege ladder\" by Sebastian.Dohnal, https://sketchfab.com/3d-models/7193d38be0ca4d32a4e0377e1035d1fe",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/things/broken_cart.glb",
+      "use": "Broken cart",
+      "source": "\"Dirty, broken cart\" by Teslov, https://sketchfab.com/3d-models/51601d2272d84e99af3ea519ef0bcaa2",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/things/chariot_wheel.glb",
+      "use": "Golden chariot wheel",
+      "source": "\"Chariot Wheel\" by Avijoy.L, https://sketchfab.com/3d-models/2e59f7e4f22d4a7d901c46bc314d3e8a",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/things/broken_shields.glb",
+      "use": "Whole, worn and broken shields",
+      "source": "\"Viking shield: new, used, broken.\" by Uncle Pecos, https://sketchfab.com/3d-models/8830e9ee20824a43a91f133bb16fc7fd",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/things/throne.glb",
+      "use": "Dark spiked throne",
+      "source": "\"The throne\" by Balsamic_Vin, https://sketchfab.com/3d-models/90414c2f4d4348379818921118583d2f",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/things/crown.glb",
+      "use": "Indian crown",
+      "source": "\"Indian Crown\" by artoondesigns18, https://sketchfab.com/3d-models/7386a93c40ea47a6825c15dd2941ae8f",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/things/oil_lamp.glb",
+      "use": "Golden oil lamp",
+      "source": "\"Golden Oil Lamp\" by biswajit3dcreator, https://sketchfab.com/3d-models/1fba4e5a5ac8410ca7235673a3f269ba",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/things/hanging_lamp.glb",
+      "use": "Hanging oil lamp",
+      "source": "\"Traditional Hanging Oil Lamp 3D Model\" by Venkat Gurdge, https://sketchfab.com/3d-models/4be8c0578edd4fe099a09cf973cac6c6",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/things/clay_lamps.glb",
+      "use": "Clay lamps",
+      "source": "\"Diya in Blender\" by meenuchan, https://sketchfab.com/3d-models/2edfab057e5b4d3b86c63c48ca09525d",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/things/fire_stands.glb",
+      "use": "Stone fire stands",
+      "source": "\"Medieval braziers l Lights l Enviroment\" by burnedhrum, https://sketchfab.com/3d-models/fc5c7544dd224365b055febee02bb496",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/things/carved_door.glb",
+      "use": "Carved red door",
+      "source": "\"Ornate Wooden Door\" by Praveen, https://sketchfab.com/3d-models/0bb65a68c0c24a968d242a56d7f9ac39",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/things/golden_dome.glb",
+      "use": "Golden dome",
+      "source": "\"Dome\" by gelmi.com.br, https://sketchfab.com/3d-models/d3d4b67eb4d0418b9c5d77e99b802c4a",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/things/treasure.glb",
+      "use": "Treasure heap",
+      "source": "\"Treasure Pile\" by local.yany, https://sketchfab.com/3d-models/d51a9af23c6b4558a82f65a292955491",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/things/golden_beast.glb",
+      "use": "Golden winged beast",
+      "source": "\"Golden Lion-Bird-Fish-Thing Statuette\" by lpfeffer, https://sketchfab.com/3d-models/0428e2f0ca354b84a9aa6f5ebcd0556f",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/things/veena.glb",
+      "use": "Veena",
+      "source": "\"Indian Classical Music : Veena\" by mayam3D, https://sketchfab.com/3d-models/49d4fe5113414001b1c7e5a906865628",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/things/warship.glb",
+      "use": "Beast-headed warship",
+      "source": "\"Dong Son Bronze Age warship\" by ptdtch, https://sketchfab.com/3d-models/031422e44b6f4496b274c993323064e5",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/things/fishing_boat.glb",
+      "use": "Small fishing boat",
+      "source": "\"Fishing boat\" by Pabooklas, https://sketchfab.com/3d-models/f4b38ccf5ffb46018aa7931c0e106654",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/things/rowing_boat.glb",
+      "use": "Rowing boat",
+      "source": "\"Wooden Boat\" by donnichols, https://sketchfab.com/3d-models/627ba38e06aa4536b90706a8626c74d4",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/things/outrigger.glb",
+      "use": "Outrigger boat",
+      "source": "\"ZNT-22 offshore fishing boat (filipino style)\" by TonyWony, https://sketchfab.com/3d-models/aa710bcf8b8c4fee9bf416d4b59d98e5",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/things/sailing_boat.glb",
+      "use": "Old sailing boat",
+      "source": "\"Dhow\" by gogiart, https://sketchfab.com/3d-models/5217bd7dffdf4928823e5e489e40617c",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/things/raft.glb",
+      "use": "Log raft",
+      "source": "\"Raft\" by _SeF_, https://sketchfab.com/3d-models/48fb810caf0941328a6619a9a948b565",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/things/garuda_statue.glb",
+      "use": "Garuda statue",
+      "source": "\"Garuda – Divine Eagle | Metallic Statue\" by Raghuraj Chipkar, https://sketchfab.com/3d-models/bbd812de5ad24a7ab759662cd498a516",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/things/great_nest.glb",
+      "use": "Great nest",
+      "source": "\"Osprey Nest Concept\" by Ryley Burnett, https://sketchfab.com/3d-models/430a2d149c49414ca66df5acfacfa4ed",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/things/cage.glb",
+      "use": "Iron cage",
+      "source": "\"Cage\" by Tiago Lopes, https://sketchfab.com/3d-models/d5330c4de06641f0b2ed50f25a805af6",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/things/golden_tree.glb",
+      "use": "Golden-leaved tree",
+      "source": "\"Ginkgo Tree Autumn/Fall\" by PuzzledPapaya, https://sketchfab.com/3d-models/b3313ffda86a46a8b16a83de1bdb155a",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/things/crystals.glb",
+      "use": "Crystal cluster",
+      "source": "\"Crystal Cluster (Free)\" by chrismartin1337, https://sketchfab.com/3d-models/06d912aa58774a498ac95c90d5a2b614",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/things/glow_crystals.glb",
+      "use": "Glowing crystals",
+      "source": "\"Glowing Crystals\" by ked182, https://sketchfab.com/3d-models/cb97c1da9c284f77b1fd0842bd0b26ed",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/things/cave_rocks.glb",
+      "use": "Hanging and standing cave rocks",
+      "source": "\"Stalagmites, Collums and Stalacites\" by RBG_illustrations, https://sketchfab.com/3d-models/3e06d8e13be64faf85d6ba6a1049b769",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/things/golden_deer.glb",
+      "use": "Golden deer",
+      "source": "\"Golden Deer\" by Yosapat Panutyotin, https://sketchfab.com/3d-models/ffcdc8ec5cb647b3893a2746bbea929f",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/things/clay_house.glb",
+      "use": "Red clay thatched house",
+      "source": "\"Thatched Hut\" by stealth86, https://sketchfab.com/3d-models/bbd820f6e49041b490eb08ac97abfda8",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/things/stilt_house.glb",
+      "use": "Bamboo house on stilts",
+      "source": "\"Bamboo_hut_3d model free\" by iGauravRajput, https://sketchfab.com/3d-models/e54643cc881d40c9907d533540913cfa",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/things/pole_hut.glb",
+      "use": "Open pole hut",
+      "source": "\"Primitive Hut 1A (Barn)\" by Nucity, https://sketchfab.com/3d-models/039b8d79561c4b81a9e36a5c8540e94e",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/things/village_house.glb",
+      "use": "Village house with veranda",
+      "source": "\"INDIAN VILLAGE HOUSE FAMOUS 3D MODEL\" by saksham12x, https://sketchfab.com/3d-models/600c68779b334407aefdb94cefbed26b",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/things/tent.glb",
+      "use": "Large tent",
+      "source": "\"Medieval tent\" by rakutin, https://sketchfab.com/3d-models/62f298ff9a46473085bd9342f8276e51",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/things/awning.glb",
+      "use": "Striped cloth shelter",
+      "source": "\"Old Awning\" by 3x1S7, https://sketchfab.com/3d-models/eb9c400becca4690af9b720ce8209765",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/things/campfire.glb",
+      "use": "Campfire with a pot",
+      "source": "\"Campfire\" by Mandrake, https://sketchfab.com/3d-models/1f6834effb514d4c8a0fd34accb88251",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/things/clay_stove.glb",
+      "use": "Clay stove and pot",
+      "source": "\"clay cooking pot\" by josemtavares, https://sketchfab.com/3d-models/38c0785f24104cc0a1ffb91509ed4d12",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/things/clay_pots.glb",
+      "use": "Old clay pots",
+      "source": "\"Ancient Clay Pots\" by Tiberiu Uncu, https://sketchfab.com/3d-models/6f40f39a1d694cb381f135a3e9f45206",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/things/baskets.glb",
+      "use": "Woven baskets",
+      "source": "\"Wicker Basket_10_MB\" by Mehdi Shahsavan, https://sketchfab.com/3d-models/81b9a15bbb284add917056520897d6a4",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/things/fruit_basket.glb",
+      "use": "Basket of fruit",
+      "source": "\"Bamboo baskets contain fruits.\" by xinige, https://sketchfab.com/3d-models/08998be762954bc1a051100d5241ac5d",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/things/honeycomb.glb",
+      "use": "Honeycomb",
+      "source": "\"Honeycomb\" by RISD Nature Lab, https://sketchfab.com/3d-models/7317a06250ce485bb90629e633d6e091",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/things/bullock_cart.glb",
+      "use": "Bullock cart",
+      "source": "\"Myanmar Traditional Wooden Bullock Cart\" by NALO APEX, https://sketchfab.com/3d-models/477ceb47315540318c0656cd3515b2d0",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/things/scroll.glb",
+      "use": "Old scroll",
+      "source": "\"Old / Ancient Scroll\" by Kigha, https://sketchfab.com/3d-models/73e9333251c7490786f99e67beb41d6e",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/things/bamboo_bridge.glb",
+      "use": "Bamboo bridge",
+      "source": "\"Old/Dry Bamboo Bridge\" by Pikas, https://sketchfab.com/3d-models/de34749d9f32428b8824e6358fb711ba",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/things/rope_bridge.glb",
+      "use": "Rope bridge",
+      "source": "\"Wooden rope bridge\" by DoniTodorov, https://sketchfab.com/3d-models/54773600fbdb48ef9853e553515f61ca",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/creatures/vulture.glb",
+      "use": "Old vulture",
+      "source": "\"Griffon Vulture (Gyps fulvus)\" by CeDRI, https://sketchfab.com/3d-models/2af94d00d668444b82ef2289c9d45dc6",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/creatures/sea_serpent.glb",
+      "use": "Sea serpent",
+      "source": "\"Sea Dragon\" by C.J..Goldman, https://sketchfab.com/3d-models/367b0f964b0f47239d1f0ec49ef4821f",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/creatures/horse.glb",
+      "use": "White stallion",
+      "source": "\"WHITE STALLION Ultra- Realistic Animated Horse\" by Arif | 3D Assets, https://sketchfab.com/3d-models/4a9d0e5a64b84ce69771b7e6f820baba",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/creatures/horse_chariot.glb",
+      "use": "War chariot with horses",
+      "source": "\"Ancient Horse Chariot (Mauryan era)\" by EqualizerX, https://sketchfab.com/3d-models/4d23f8e14e3e4898ab4d0757735a331e",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/creatures/crocodile.glb",
+      "use": "Crocodile",
+      "source": "\"Nile Crocodile (Crocodylus niloticus) Animated\" by Animal Animator, https://sketchfab.com/3d-models/e1c06a4e9d7044a1a72f4e5933b1a5a2",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/creatures/sea_reptile.glb",
+      "use": "Giant sea reptile",
+      "source": "\"Mosasaurus\" by Alexey, https://sketchfab.com/3d-models/684754a2ad8c46aca0634326b53d1f04",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/creatures/cobra.glb",
+      "use": "Black cobra",
+      "source": "\"Cobra animation\" by Lucluc lucia, https://sketchfab.com/3d-models/184fc6fab4424605a0a29baacef9c7af",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/creatures/crab.glb",
+      "use": "Red crab",
+      "source": "\"Crab - Stylized 3D Model\" by AnimalMesh 3D, https://sketchfab.com/3d-models/d7cb664422ca40cbbc18209f1822d99a",
+      "licence": "CC BY-NC 4.0",
+      "commercial_ok": false
+    },
+    {
+      "path": "slice/assets/creatures/turtle.glb",
+      "use": "Sea turtle",
+      "source": "\"Model 53A - Flatback Sea Turtle\" by DigitalLife3D, https://sketchfab.com/3d-models/442372b7f02b4730882d41d959726156",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/creatures/dolphin.glb",
+      "use": "Dolphin",
+      "source": "\"Dolphin\" by Alex_Pfe, https://sketchfab.com/3d-models/c24dc835a6aa4d3c827450513525cdb8",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/creatures/humpback.glb",
+      "use": "Humpback whale",
+      "source": "\"Humpback Whale (Swimming)\" by Connlan_Immure, https://sketchfab.com/3d-models/f4912be9163a4f45b2480df8ccb8b2c6",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/creatures/blue_whale.glb",
+      "use": "Blue whale",
+      "source": "\"Blue whale (Animated, downloadable)\" by Andrey, https://sketchfab.com/3d-models/1fc22d7e249b41b995dbff1052bb2a1a",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/creatures/great_eagle.glb",
+      "use": "Flying eagle",
+      "source": "\"animated EAGLE\" by Asim3d, https://sketchfab.com/3d-models/8fb150270adb45aa9653e857f3fa351b",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/creatures/garuda.glb",
+      "use": "Bright great bird",
+      "source": "\"phoenix bird\" by NORBERTO-3D, https://sketchfab.com/3d-models/844ba0cf144a413ea92c779f18912042",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/creatures/parrot.glb",
+      "use": "Parrot",
+      "source": "\"Parrot - Stylized 3D Model\" by AnimalMesh 3D, https://sketchfab.com/3d-models/ecffb0fccbe64542bf8ffe8959e16972",
+      "licence": "CC BY-NC 4.0",
+      "commercial_ok": false
+    },
+    {
+      "path": "slice/assets/creatures/crow.glb",
+      "use": "Crow",
+      "source": "\"Crow\" by Alexei Ostapenko, https://sketchfab.com/3d-models/d5a9b0df4da3493688b63ce42c8a83e2",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/creatures/gold_fish.glb",
+      "use": "Golden fish",
+      "source": "\"Golden Fish\" by Zypheos, https://sketchfab.com/3d-models/883f99d3497b4ebda58b5e4a358caafb",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/creatures/golden_guardian.glb",
+      "use": "Stone giant",
+      "source": "\"Golem Rigged\" by FourthGreen, https://sketchfab.com/3d-models/d10636462a4643898cf9b139b322d271",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/creatures/bee.glb",
+      "use": "Bee",
+      "source": "\"Animated Bee Flying Landing Loop\" by LasquetiSpice, https://sketchfab.com/3d-models/a39c45911dab421da0de51672c7a8f62",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/creatures/bear.glb",
+      "use": "Bear",
+      "source": "\"Realistic Animated Bear 3D Model\" by WildMesh 3D, https://sketchfab.com/3d-models/bffc3c87d2d148ff8533e1cc8a11c9f1",
+      "licence": "CC BY 4.0",
+      "commercial_ok": false,
+      "note": "its movements may come from another maker: check again before any sale"
+    },
+    {
+      "path": "slice/assets/creatures/jackal.glb",
+      "use": "Golden jackal",
+      "source": "\"Canis aureus — Golden Jackal, Rigged\" by PortMatt, https://sketchfab.com/3d-models/e3348b394f5a405283971c8870434574",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/creatures/boar.glb",
+      "use": "Wild boar",
+      "source": "\"Wild Boar\" by emptypen2477, https://sketchfab.com/3d-models/0a4b91157dac470a9551755bcad9b5b3",
+      "licence": "CC BY 4.0",
+      "commercial_ok": false,
+      "note": "its movements may come from another maker: check again before any sale"
+    },
+    {
+      "path": "slice/assets/things/: howdah, elephant_brow, pushpaka, conch, royal_umbrella",
+      "use": "war elephant's seat and forehead plate, flying palace, conch, umbrella",
+      "source": "made for Vanara by tools/make_royal_pieces.py",
+      "licence": "own work",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/creatures/war_elephant.glb",
+      "use": "war elephant",
+      "source": "the same \"Asian elephant\" by planeta-elefante as slice/assets/wildlife/elephant.glb, with its skeleton, repainted",
+      "licence": "CC BY 4.0",
+      "commercial_ok": true
     }
   ]
 }

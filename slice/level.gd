@@ -1483,7 +1483,7 @@ func _build_wildlife() -> void:
 
 
 func _animal(w: Dictionary) -> SliceWildlife:
-	var a := SliceWildlife.new()
+	var a: SliceWildlife = SliceRoamer.new() if w.kind in SliceCreature.kinds() else SliceWildlife.new()
 	add_child(a)
 	a.setup(self, w.kind, Vector2(w.at[0], w.at[1]), float(w.get("up", 0.0)))
 	wildlife.append(a)

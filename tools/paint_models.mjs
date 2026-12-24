@@ -1,5 +1,5 @@
 // Colours for the models that tools/prepare_models.mjs makes. Settings (in tools/models.json):
-//   dye   {material name or "*": "gold" | "garuda" | "ebony"}: changes the colours in the picture on the model
+//   dye   {material name or "*": "gold" | "gild" | "garuda" | "ebony"}: changes the colours in the picture on the model
 //   stamp {at: [x, y], size}: a gold ten-pointed sun on black (the ten-headed king's), painted on the front, metres in the finished model
 //   coat  {back, belly, leg: [r, g, b], spots}: fur for an animal without a picture, painted corner by corner
 import sharp from 'sharp';
@@ -9,6 +9,8 @@ const lerp = (a, b, k) => a.map((x, i) => x + (b[i] - x) * k);
 const DYES = {
 	// anything to gold, light and dark kept
 	gold: (h, s, v) => { const l = Math.pow(v, 0.7); return [255 * l, 185 * l, 62 * l * l]; },
+	// only the dark brown parts to gold; stone and black windows stay
+	gild: (h, s, v) => s > 0.3 && v < 0.5 ? DYES.gold(h, s, Math.min(1, v * 3.4)) : rgb(h, s, v),
 	// greens to gold, blues and purples to deep red: the golden-red king of birds
 	garuda: (h, s, v) => h > 65 && h < 190 ? rgb(38, Math.min(1, s * 1.05), Math.min(1, v * 1.25)) : h >= 190 && h < 345 ? rgb(4, Math.min(1, s * 1.1), v * 0.85) : rgb(h, s, v),
 	// blue and grey to near black, the lightest parts to gold

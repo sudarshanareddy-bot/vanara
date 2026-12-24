@@ -3,7 +3,8 @@
 // movements for skeletons that came without any. Settings (in tools/models.json):
 //
 //   make   {clip: {...}} with any of
-//     from    the clip it is made from (its new name in "clips"), or "rest" for the bare skeleton
+//     from    the clip it is made from (its new name in "clips"), or "rest" for the bare skeleton,
+//             or "bind" for the pose the skin was fitted in (most four-legged animals stand in it)
 //     t       [start, end] seconds of it; hold: seconds, to stay in the pose at the start of t
 //     back    true plays it backwards;  speed: 1.5 = quicker
 //     calm    how much of the swing is left, 0 to 1: a number for all bones, or {part of bone name: number}
@@ -53,7 +54,7 @@ export function kill(clip) { clip.listChannels().forEach(c => c.dispose()); clip
 
 // Works out one clip as a table of poses and writes it to the document.
 function bake(doc, name, m, clips, nodes) {
-	const src = m.from === 'rest' ? null : clips.get(m.from ?? name);
+	const src = m.from === 'rest' || m.from === 'bind' ? null : clips.get(m.from ?? name);
 	const T = tracks(src);
 	const [t0, t1] = m.t ?? [0, src ? length(src) : 0];
 	const len = (m.hold ?? (t1 - t0)) / (m.speed ?? 1);
@@ -71,6 +72,11 @@ function bake(doc, name, m, clips, nodes) {
 		if (f === undefined) continue;
 		const mid = norm(K.v.reduce((s, q) => { const g = q[0] * K.v[0][0] + q[1] * K.v[0][1] + q[2] * K.v[0][2] + q[3] * K.v[0][3] < 0 ? -1 : 1; return s.map((x, j) => x + g * q[j]); }, [0, 0, 0, 0]));
 		K.v = K.v.map(q => slerp(mid, q, f));
+	}
+	if (m.from === 'bind') for (const [n, [t, r, k]] of bindPose(doc, m.apart)) {
+		put(n, 'translation').v = Array(N).fill(t);
+		put(n, 'rotation').v = Array(N).fill(norm(r));
+		put(n, 'scale').v = Array(N).fill(k);
 	}
 	const rest = new Map(nodes.map(n => [n, [n.getTranslation(), n.getRotation(), n.getScale()]]));
 	const stand = i => { for (const K of key.values()) K.node[SET[K.path]](K.v[i]); };
@@ -125,6 +131,42 @@ function bake(doc, name, m, clips, nodes) {
 	}
 	for (const [n, [t, r, k]] of rest) n.setTranslation(t).setRotation(r).setScale(k);
 	return { name, len: (N - 1) / FPS, N, key: [...key.values()], gone, turn: m.turn, lift: m.lift };
+}
+
+// Where each bone stood when the skin was fitted: [bone, its place, turn and size under its parent].
+// apart: [[x, y, z], ...] metres, to move each skin (one for each horse of a team) to its place.
+function bindPose(doc, apart = []) {
+	const out = [];
+	for (const [at, skin] of doc.getRoot().listSkins().entries()) {
+		const J = skin.listJoints(), ib = skin.getInverseBindMatrices();
+		const own = new Map(J.map((j, i) => [j, invert(ib.getElement(i, []))]));
+		const home = mul(J[0].getWorldMatrix(), ib.getElement(0, [])); // the skin's space in the scene
+		(apart[at] ?? []).forEach((d, i) => { home[12 + i] += d; });
+		for (const j of J) {
+			const up = j.getParentNode();
+			const world = own.has(up) ? own.get(up) : mul(invert(home), up.getWorldMatrix());
+			out.push([j, take(mul(invert(world), own.get(j)))]);
+		}
+	}
+	return out;
+}
+const mul = (a, b) => Array.from({ length: 16 }, (_, i) => [0, 1, 2, 3].reduce((s, k) => s + a[k * 4 + i % 4] * b[(i >> 2) * 4 + k], 0));
+function invert(m) { // of a turned, moved and sized frame
+	const [a, b, c, , d, e, f, , g, h, i, , x, y, z] = m;
+	const A = e * i - f * h, B = f * g - d * i, C = d * h - e * g, D = a * A + b * B + c * C;
+	const r = [A / D, (c * h - b * i) / D, (b * f - c * e) / D, B / D, (a * i - c * g) / D, (c * d - a * f) / D, C / D, (b * g - a * h) / D, (a * e - b * d) / D];
+	return [r[0], r[1], r[2], 0, r[3], r[4], r[5], 0, r[6], r[7], r[8], 0, ...[0, 1, 2].map(k => -(x * r[k] + y * r[k + 3] + z * r[k + 6])), 1];
+}
+function take(m) { // place, turn, size
+	const k = [0, 4, 8].map(i => Math.hypot(m[i], m[i + 1], m[i + 2]));
+	const R = (r, c) => m[c * 4 + r] / k[c];
+	const t = R(0, 0) + R(1, 1) + R(2, 2);
+	let q;
+	if (t > 0) { const s = Math.sqrt(t + 1) * 2; q = [(R(2, 1) - R(1, 2)) / s, (R(0, 2) - R(2, 0)) / s, (R(1, 0) - R(0, 1)) / s, s / 4]; }
+	else if (R(0, 0) > R(1, 1) && R(0, 0) > R(2, 2)) { const s = Math.sqrt(1 + R(0, 0) - R(1, 1) - R(2, 2)) * 2; q = [s / 4, (R(0, 1) + R(1, 0)) / s, (R(0, 2) + R(2, 0)) / s, (R(2, 1) - R(1, 2)) / s]; }
+	else if (R(1, 1) > R(2, 2)) { const s = Math.sqrt(1 + R(1, 1) - R(0, 0) - R(2, 2)) * 2; q = [(R(0, 1) + R(1, 0)) / s, s / 4, (R(1, 2) + R(2, 1)) / s, (R(0, 2) - R(2, 0)) / s]; }
+	else { const s = Math.sqrt(1 + R(2, 2) - R(0, 0) - R(1, 1)) * 2; q = [(R(0, 2) + R(2, 0)) / s, (R(1, 2) + R(2, 1)) / s, s / 4, (R(1, 0) - R(0, 1)) / s]; }
+	return [[m[12], m[13], m[14]], q, k];
 }
 
 function write(doc, b, face) {

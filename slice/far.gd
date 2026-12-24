@@ -271,7 +271,7 @@ func _raise_places() -> void:
 		for b in p.get("builds", []): # [model, x and z from its middle, turn, size]
 			var x: float = p.at[0] + b[1]
 			var z: float = p.at[1] + b[2]
-			var inst := (load("res://slice/assets/build/%s.glb" % b[0]) as PackedScene).instantiate() as Node3D
+			var inst := (load(SliceBuildings.file(b[0]) + ".glb") as PackedScene).instantiate() as Node3D
 			inst.position = Vector3(x, _at(x, z)[0] - 1.0, z)
 			inst.rotation.y = b[3]
 			inst.scale = Vector3.ONE * b[4]
