@@ -265,6 +265,10 @@ func _giant_ready(stage := 0) -> SliceGiant:
 
 func _grab() -> void:
 	var g := await _giant_ready()
+	for part: String in g._hide().parts: # how big he is
+		var d: Dictionary = g.hide.parts[part]
+		var m := lerpf(d.lo, d.hi, 0.5)
+		print("PART %-9s from %s to %s, thick %.2f" % [part, g.hide.spot(part, d.lo, 0.0) - g.position, g.hide.spot(part, d.hi, 0.0) - g.position, g.hide.spot(part, m, 0.0).distance_to(g.hide.spot(part, m, PI))])
 	seed(4)
 	for i in 24:
 		if g.rider:

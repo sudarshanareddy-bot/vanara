@@ -5,8 +5,8 @@ extends RefCounted
 ## measured once on his mesh, so that a grip on it rides with him whatever he does.
 ## A place on him is [part, t, a]: how far along the bone, and the angle round it.
 
-const TS := 14
-const AS := 28
+const TS := 20
+const AS := 36
 
 ## part -> the bone it rides on, bones whose skin belongs to it, and the parts
 ## that follow where t runs out at its low and its high end. The right side has
@@ -27,6 +27,9 @@ static func _man() -> Dictionary:
 		m["arm" + s] = ["DEF-upper_arm" + e, ["DEF-upper_arm"], ["back"], ["forearm" + s]]
 		m["thigh" + s] = ["DEF-thigh" + e, ["DEF-thigh"], ["waist"], ["shin" + s]]
 		m["shin" + s] = ["DEF-shin" + e, ["DEF-shin"], ["thigh" + s], []]
+	for s: String in ["f", "b"]: # the long cloth before and behind him: nobody climbs it, but it can hide somebody
+		for i in 3:
+			m["cloth_%s%d" % [s, i]] = ["cloth_%s.0%d" % [s, i + 1], ["cloth_%s.0%d" % [s, i + 1]], [], []]
 	return m
 
 
@@ -64,7 +67,9 @@ func _measure() -> void:
 	var owner_of := {}
 	for part: String in MAN:
 		var base := skel.find_bone(MAN[part][0])
-		parts[part] = {"bone": base, "lo": INF, "hi": -INF, "low": MAN[part][2], "high": MAN[part][3], "pts": PackedVector3Array()}
+		if base < 0:
+			continue
+		parts[part] = {"bone": base, "lo": INF, "hi": -INF, "low": MAN[part][2], "high": MAN[part][3], "pts": PackedVector3Array(), "tris": PackedVector3Array(), "climbs": not part.begins_with("cloth")}
 	for i in skel.get_bone_count():
 		var whose := _part_of(skel.get_bone_name(i))
 		if whose != "":
@@ -84,21 +89,43 @@ func _measure() -> void:
 			if bs.is_empty():
 				continue
 			var per := bs.size() / vs.size()
-			for i in range(0, vs.size(), 2):
+			var fine := vs.size() < 40000 # a body of few planes is measured plane by plane
+			var of_: PackedInt32Array = []
+			var at_: PackedVector3Array = []
+			for i in range(0, vs.size(), 1 if fine else 2):
 				var best := 0
 				for k in per:
 					if ws[i * per + k] > ws[i * per + best]:
 						best = k
 				var bind := bs[i * per + best]
 				var bone: int = bone_of[bind]
-				if not owner_of.has(bone):
-					continue
-				var part: Dictionary = parts[owner_of[bone]]
-				var p := m.skin.get_bind_pose(bind) * vs[i]
-				if bone != part.bone:
-					p = skel.get_bone_global_rest(part.bone).affine_inverse() * skel.get_bone_global_rest(bone) * p
-				part.pts.append(p)
+				var p := skel.get_bone_global_rest(bone) * (m.skin.get_bind_pose(bind) * vs[i])
+				if fine:
+					of_.append(bone)
+					at_.append(p)
+				if owner_of.has(bone):
+					var part: Dictionary = parts[owner_of[bone]]
+					part.pts.append(skel.get_bone_global_rest(part.bone).affine_inverse() * p)
+			if not fine:
+				continue
+			var ix: PackedInt32Array = arr[Mesh.ARRAY_INDEX] if arr[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(vs.size()))
+			for i in range(0, ix.size() - 2, 3):
+				var done := []
+				for k in 3:
+					var whose: String = owner_of.get(of_[ix[i + k]], "")
+					if whose != "" and not whose in done:
+						done.append(whose)
+						var back: Transform3D = skel.get_bone_global_rest(parts[whose].bone).affine_inverse()
+						for q in 3:
+							parts[whose].tris.append(back * at_[ix[i + q]])
 	for part: Dictionary in parts.values():
+		if part.pts.is_empty():
+			part.lo = 0.0
+			part.hi = 0.1
+			part.r = PackedFloat32Array()
+			part.r.resize(TS * AS)
+			part.climbs = false
+			continue
 		var ys := []
 		for p: Vector3 in part.pts:
 			ys.append(p.y)
@@ -109,7 +136,8 @@ func _measure() -> void:
 		part.hi = ys[int((ys.size() - 1) * 0.98)]
 		var r := PackedFloat32Array()
 		r.resize(TS * AS)
-		for p: Vector3 in part.pts:
+		_by_planes(part, r)
+		for p: Vector3 in part.pts if part.tris.is_empty() else PackedVector3Array():
 			var ti := clampi(int((p.y - part.lo) / maxf(part.hi - part.lo, 0.001) * TS), 0, TS - 1)
 			var ai := posmod(int(floor(atan2(p.z, p.x) / TAU * AS + 0.5)), AS)
 			r[ti * AS + ai] = maxf(r[ti * AS + ai], Vector2(p.x, p.z).length())
@@ -131,6 +159,45 @@ func _measure() -> void:
 			r = q
 		part.r = r
 		part.erase("pts")
+		part.erase("tris")
+
+
+## Each plane tells how far the skin is from the bone in the directions it covers.
+func _by_planes(part: Dictionary, r: PackedFloat32Array) -> void:
+	var tall: float = maxf(part.hi - part.lo, 0.001)
+	var tris: PackedVector3Array = part.tris
+	for n in range(0, tris.size(), 3):
+		var a := tris[n]
+		var b := tris[n + 1]
+		var c := tris[n + 2]
+		var over := (b - a).cross(c - a)
+		var turn := over.dot(a)
+		var i0 := maxi(0, ceili((minf(a.y, minf(b.y, c.y)) - part.lo) / tall * TS - 0.5))
+		var i1 := mini(TS - 1, floori((maxf(a.y, maxf(b.y, c.y)) - part.lo) / tall * TS - 0.5))
+		if i1 < i0:
+			continue
+		var aa := atan2(a.z, a.x)
+		var ab := angle_difference(aa, atan2(b.z, b.x))
+		var ac := angle_difference(aa, atan2(c.z, c.x))
+		var from := minf(0.0, minf(ab, ac))
+		var to := maxf(0.0, maxf(ab, ac))
+		if to - from > PI * 0.95: # it lies across the bone
+			from = -PI
+			to = PI
+		for i in range(i0, i1 + 1):
+			var core := Vector3(0, part.lo + (i + 0.5) / TS * tall, 0)
+			for j in range(ceili((aa + from) / TAU * AS), floori((aa + to) / TAU * AS) + 1):
+				var way := Vector3(cos(TAU * j / AS), 0, sin(TAU * j / AS))
+				var down := over.dot(way)
+				if absf(down) < 0.0000001:
+					continue
+				var far := (turn - over.dot(core)) / down
+				var cell := i * AS + posmod(j, AS)
+				if far <= r[cell]:
+					continue
+				var q := core + way * far
+				if (b - a).cross(q - a).dot(over) >= 0.0 and (c - b).cross(q - b).dot(over) >= 0.0 and (a - c).cross(q - c).dot(over) >= 0.0:
+					r[cell] = far
 
 
 func _frame(part: String) -> Transform3D:

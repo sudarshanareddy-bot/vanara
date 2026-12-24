@@ -26,9 +26,10 @@ const DRAWN := 0.8 ## seconds until a blow is fully drawn
 const WARN := 1.0 ## seconds between his growl and the shaking
 const WOUND := """
 shader_type spatial;
-render_mode unshaded, blend_add, depth_draw_never, cull_back;
+render_mode unshaded, blend_add, depth_draw_never, cull_disabled;
+uniform bool lies = false;
 varying vec3 at;
-void vertex() { at = VERTEX * 2.0; }
+void vertex() { at = lies ? vec3(UV, 0.0) : VERTEX * 2.0; }
 void fragment() {
 	float r = length(at.xy);
 	float bolt = abs(at.x + 0.24 * sin(at.y * 7.0) + 0.1 * sin(at.y * 19.0));
@@ -40,11 +41,12 @@ void fragment() {
 
 const HOLD := """
 shader_type spatial;
-render_mode unshaded, blend_add, depth_draw_never, cull_back;
+render_mode unshaded, blend_add, depth_draw_never, cull_disabled;
 uniform vec3 light = vec3(1.0, 0.7, 0.18);
 uniform float closes = -1.0; // 0..1: a second ring runs in on the first, and then it falls
+uniform bool lies = false;
 varying vec3 at;
-void vertex() { at = VERTEX * 2.0; }
+void vertex() { at = lies ? vec3(UV, 0.0) : VERTEX * 2.0; }
 void fragment() {
 	// an open hand in a ring
 	vec2 p = at.xy * 1.15;
@@ -175,7 +177,7 @@ func _nearest(p: Vector3) -> Array:
 	var best := []
 	var least := INF
 	for part: String in _hide().parts:
-		if part in ["back", "head", "waist"] and not beast:
+		if not beast and (part in ["back", "head", "waist"] or not hide.parts[part].climbs):
 			continue
 		var f := hide.find(part, p)
 		var q := hide.spot(part, f.x, f.y)
@@ -204,17 +206,52 @@ func _show_marks(h: SliceHero, open: bool) -> void:
 		var t: float = some[i][1] if beast else lerpf(d.lo, d.hi, some[i][1])
 		var see: Vector3 = level.cam.global_position if level.cam else h.position
 		var a := hide.find(part, see).y
-		_lay_mark(m, part, t, a, _big() * (0.95 + 0.12 * sin(_clock * 4.0)))
+		_lay_mark(m, part, t, a, _big())
 		var p := hide.spot(part, t, a)
 		if p.distance_to(h.position) < best.distance_to(h.position):
 			best = p
 	level.hud.point_at = best if open and best.distance_to(h.position) > GRAB + 1.5 else Vector3.INF
 
 
+## The mark is a piece of cloth laid over his skin there, and it rides on the bone.
 func _lay_mark(m: MeshInstance3D, part: String, t: float, a: float, size: float) -> void:
+	if beast:
+		var n := hide.out(part, t, a)
+		var x := n.cross(Vector3.UP if absf(n.y) < 0.9 else Vector3.RIGHT).normalized()
+		m.global_transform = Transform3D(Basis(x, n.cross(x), n).scaled(Vector3(1.5, 1.7, 0.2) * size), hide.spot(part, t, a))
+		return
+	var is_: Array = m.get_meta("lies", ["", 0.0, 0.0, 0.0])
+	if is_[0] != part or absf(is_[1] - t) > 0.01 or absf(angle_difference(is_[2], a)) > 0.12 or absf(is_[3] - size) > 0.05:
+		m.set_meta("lies", [part, t, a, size])
+		m.mesh = _patch(part, t, a, size)
+	m.global_transform = hide._frame(part)
+
+
+func _patch(part: String, t: float, a: float, size: float) -> ArrayMesh:
+	var p := hide.spot(part, t, a)
 	var n := hide.out(part, t, a)
-	var x := n.cross(Vector3.UP if absf(n.y) < 0.9 else Vector3.RIGHT).normalized()
-	m.global_transform = Transform3D(Basis(x, n.cross(x), n).scaled(Vector3(1.5, 1.7, 0.2) * size), hide.spot(part, t, a))
+	var x := Vector3.UP.cross(n).normalized() if absf(n.y) < 0.9 else Vector3.RIGHT
+	var y := n.cross(x)
+	var into := hide._frame(part).affine_inverse()
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	const N := 10
+	for i in N + 1:
+		for j in N + 1:
+			var u := Vector2(i, j) / N * 2.0 - Vector2.ONE
+			var q := p + (x * u.x * 0.75 + y * u.y * 0.85) * size
+			var f := hide.find(part, q)
+			var on := hide.spot(part, f.x, f.y) if (into * q).y > hide.parts[part].lo and (into * q).y < hide.parts[part].hi else q
+			on = q + (on - q).limit_length(0.8 * size)
+			st.set_uv(u)
+			st.set_normal((into.basis * n).normalized())
+			st.add_vertex(into * (on + n * 0.07))
+	for i in N:
+		for j in N:
+			var k := i * (N + 1) + j
+			for c in [k, k + 1, k + N + 1, k + 1, k + N + 2, k + N + 1]:
+				st.add_index(c)
+	return st.commit()
 
 
 # ------------------------------------------------------------------ his arm on the ground
@@ -485,6 +522,7 @@ func _mark_of(col: Color) -> MeshInstance3D:
 	var m := ShaderMaterial.new()
 	m.shader = Shader.new()
 	m.shader.code = WOUND if col.b < 0.15 else HOLD
+	m.set_shader_parameter("lies", beast == null)
 	o.material_override = m
 	o.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	o.top_level = true
@@ -504,7 +542,7 @@ func _glow() -> void:
 	if not rider:
 		return
 	var s := _scar()
-	_lay_mark(_wound, s[0], s[1], s[2], 1.0)
+	_lay_mark(_wound, s[0], s[1], s[2], 1.25)
 	var p := hide.spot(s[0], s[1], s[2])
 	level.hud.point_at = p if p.distance_to(level.hero.position) > 3.0 else Vector3.INF
 
@@ -736,7 +774,7 @@ func _slap(h: SliceHero, dt: float, p: Vector3, holds: bool) -> void:
 	var q := hide.spot(_swat_at[0], _swat_at[1], _swat_at[2])
 	var n := hide.out(_swat_at[0], _swat_at[1], _swat_at[2])
 	var wait := 1.6 / quick
-	_ring(q, n, _swat / wait)
+	_ring(_swat / wait)
 	var off := lerpf(3.4, 2.2, smoothstep(0.0, wait * 0.8, _swat)) if _swat < wait - 0.14 else 0.35
 	l.aim("hand." + arm_, q + n * off * _big(), 1.0, Vector3.ZERO, n, _joint("DEF-hand." + arm_) - _joint("DEF-forearm." + arm_), 0.15)
 	if _swat >= wait and _swat - dt < wait:
@@ -771,14 +809,13 @@ func _end_slap() -> void:
 
 
 ## Where it will fall: the red shape of his hand on his own skin.
-func _ring(q: Vector3, n: Vector3, k: float) -> void:
+func _ring(k: float) -> void:
 	if _palm_ring == null:
 		_palm_ring = _mark_of(Color(1.0, 0.7, 0.2))
 		(_palm_ring.material_override as ShaderMaterial).set_shader_parameter("light", Vector3(1.6, 0.16, 0.05))
 	_palm_ring.visible = k < 1.0
 	(_palm_ring.material_override as ShaderMaterial).set_shader_parameter("closes", clampf(k, 0.0, 1.0))
-	var x := n.cross(Vector3.UP if absf(n.y) < 0.9 else Vector3.RIGHT).normalized()
-	_palm_ring.global_transform = Transform3D(Basis(x, n.cross(x), n).scaled(Vector3(SWAT * 2.6, SWAT * 2.6, 1.0)), q)
+	_lay_mark(_palm_ring, _swat_at[0], _swat_at[1], _swat_at[2], SWAT * 1.7)
 
 
 ## Hand over hand. A hand or a foot that holds stays on its place on the skin,
@@ -879,7 +916,8 @@ func _picture(h: SliceHero, p: Vector3, dt: float) -> void:
 		var best := _side
 		var least := INF
 		for side: Vector2 in [Vector2(0, 0), Vector2(0.6, 0), Vector2(-0.6, 0), Vector2(1.15, 0.1), Vector2(-1.15, 0.1), Vector2(0, 0.9), Vector2(0.7, 0.8), Vector2(-0.7, 0.8)]:
-			var cost := _in_the_way(see, _eye_at(p, side)) * 4.0 + side.length() * 0.5 + side.distance_to(_side) * 0.45
+			var hides := _in_the_way(see, _eye_at(p, side))
+			var cost := hides * 3.0 + (1.2 if hides > 0.0 else 0.0) + side.length() * 0.5 + side.distance_to(_side) * 0.45
 			if cost < least:
 				least = cost
 				best = side
@@ -897,7 +935,7 @@ var _turned := Vector2.ZERO
 func _eye_at(p: Vector3, side: Vector2) -> Vector3:
 	var right := _up.cross(_away).normalized()
 	var back := _away.rotated(_up, side.x).rotated(right, -side.y)
-	var from := p + back * 5.2 - _up * 1.9 * (1.0 - side.y) + Vector3(0, 0.7, 0)
+	var from := p + back * 5.2 * sqrt(_big()) - _up * 1.9 * (1.0 - side.y) + Vector3(0, 0.7, 0)
 	from.y = maxf(from.y, level.height_at(from.x, from.z) + 0.7)
 	return from
 
@@ -907,13 +945,13 @@ func _in_the_way(a: Vector3, b: Vector3) -> float:
 	if beast:
 		return 0.0
 	var n := 0
-	for i in range(2, 9):
-		var q := a.lerp(b, i / 8.0)
+	for i in range(2, 15):
+		var q := a.lerp(b, i / 14.0)
 		for part: String in hide.parts:
 			if hide.holds(part, q, 0.25):
 				n += 1
 				break
-	return n / 7.0
+	return n / 13.0
 
 
 func _off(thrown: bool) -> void:

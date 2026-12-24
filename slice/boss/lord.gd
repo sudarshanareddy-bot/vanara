@@ -45,7 +45,8 @@ var _t2 := 0.0
 func _new_look() -> void:
 	super()
 	var s: float = plan.get("scale", 1.0)
-	model.scale *= s
+	if not (PolyGame.on and PolyDemon.can(look)): # those bodies are already as tall as "tall" says
+		model.scale *= s
 	for a in plan.get("adorn", []):
 		_adorn(a)
 
@@ -598,7 +599,8 @@ func _go_copies() -> void:
 		c.own_look = own_look.merged({"hp": 1.0, "dmg": 6.0, "speed": 3.4, "melee": true, "heavy": false, "windup": 0.8, "blows": ["Sword_Regular_A"]}, true)
 		level.add_child(c)
 		c.setup(level, "grunt")
-		c.model.scale *= plan.get("scale", 1.0)
+		if not (PolyGame.on and PolyDemon.can(c.look)):
+			c.model.scale *= plan.get("scale", 1.0)
 		c.position = p
 		c.home = p
 		c.group = group
