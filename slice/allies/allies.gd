@@ -396,4 +396,4 @@ func _warn() -> void:
 
 ## What the button does now, for the hint beside their names.
 func button() -> String:
-	return "Hold [s_next]" if SliceKeys.pad else "[s_ally]"
+	return "Hold [s_next]" if SliceKeys.pad and SliceKeys.bound("s_ally", true) == "" else "[s_ally]"

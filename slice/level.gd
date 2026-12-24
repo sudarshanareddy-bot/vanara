@@ -64,6 +64,7 @@ var cam_pitch := CAM_PITCH
 var boss: SliceDemon
 var boss_started := false
 var using_pad := false
+var mark := SliceEye.new(self) ## the foe he keeps his eye on, with a pad
 var wheel_open := false ## he is choosing a weapon: time nearly stops
 var shake_enabled := true
 var elapsed := 0.0
@@ -230,6 +231,8 @@ func ground(at: Array) -> Vector3:
 func aim_point() -> Vector3:
 	if using_pad or cam == null or not is_inside_tree():
 		var rs := Input.get_vector("s_aim_left", "s_aim_right", "s_aim_up", "s_aim_down")
+		if mark.on():
+			return mark.foe.global_position
 		if rs.length() > 0.3:
 			var right := Vector3(-1, 0, 1).normalized()
 			var fwd := Vector3(1, 0, 1).normalized()
@@ -1803,6 +1806,7 @@ func _tick_camera(dt: float) -> void:
 		cam_dist = lerpf(cam_dist, 10.5 if stage in ["boss", "won"] else 7.2, clampf(dt / maxf(Engine.time_scale, 0.1) * 6.0, 0, 1))
 	else:
 		cam_dist = lerpf(cam_dist, CAM_DIST + arena.back() + (3.0 if off and hero.mover.state != "hang" else (2.5 if hero.crouching else 0.0)), clampf(dt * (1.6 if cam_dist > CAM_DIST - 0.5 else 4.0), 0, 1))
+	focus += mark.peek(dt)
 	var follow := Vector3(6, 6.0 + absf(hero.mover.vel.y) * 0.4, 6) * dt
 	_cam_focus = Vector3(lerpf(_cam_focus.x, focus.x, minf(follow.x, 1)), lerpf(_cam_focus.y, focus.y, minf(follow.y, 1)), lerpf(_cam_focus.z, focus.z, minf(follow.z, 1)))
 	_cam_pos = _cam_target(_cam_focus)
@@ -1874,6 +1878,7 @@ func snap_camera() -> void:
 
 
 func kick(amount: float) -> void:
+	SliceKeys.buzz(minf(amount * 1.4, 0.7), minf(amount * 1.8, 0.9), clampf(0.08 + amount * 0.35, 0.08, 0.35))
 	if not shake_enabled:
 		return
 	_kick += Vector3(randf_range(-1, 1), randf_range(-0.5, 0.5), randf_range(-1, 1)).normalized() * amount
@@ -2030,7 +2035,7 @@ func _start_boss() -> void:
 		hero._end_attack()
 		hud.story("", v.plan.name.get_slice(",", 0).to_upper(), v.plan.intro, 2.4, true)
 	else:
-		hud.toast({"spray": "The sea closes round you again", "dust": "The ring closes round you again"}.get(arena.look, "The smoke closes round you again"))
+		hud.toast({"spray": "The sea closes round you again", "dust": "The ring closes round you again"}.get(arena.look, "The smoke closes round you again" if v.plan.get("smoky", v.plan.get("script", "") == "") else "%s waits for you" % v.plan.name.get_slice(",", 0)))
 	boss.wake()
 	boss.visible = not first
 	kick(0.4)
@@ -2236,6 +2241,8 @@ func _hurt(d: SliceDemon, c: Dictionary, share: float, from: Vector3, at: Vector
 		return
 	var crit: bool = randf() < 0.15 or c.get("sure", false)
 	share *= gifts.share(d, c)
+	if not c.get("gift", false):
+		share *= SliceMoves.suits(h.weapon, d.kind)
 	var raw: float = c.dmg * share * randf_range(0.9, 1.1) * (1.9 if crit else 1.0)
 	var before: float = d.hp
 	d.take_hit(raw, from, c.power, c.get("effect", ""), c.get("poise", 5.0))
@@ -2250,25 +2257,9 @@ func _hurt(d: SliceDemon, c: Dictionary, share: float, from: Vector3, at: Vector
 	audio.play_at("hit%d" % (randi() % 3), d.global_position, 1.0 if crit or heavy else -2.0, 0.8 if heavy else 1.0)
 
 
-## A short bright star where a blow lands.
+## The flash where a blow lands.
 func spark(at: Vector3, size := 1.0) -> void:
-	var m := MeshInstance3D.new()
-	var q := QuadMesh.new()
-	q.size = Vector2(1, 1)
-	m.mesh = q
-	var mat := SliceFx.billboard_mat(SliceFx.star_tex(), true, Color(1.9, 1.35, 0.7))
-	mat.vertex_color_use_as_albedo = false
-	mat.billboard_mode = BaseMaterial3D.BILLBOARD_DISABLED
-	mat.no_depth_test = true # seen through the body it lands on
-	m.material_override = mat
-	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(m)
-	m.global_transform = Transform3D(cam.global_basis * Basis(Vector3.BACK, randf() * TAU), at)
-	m.scale = Vector3.ONE * 0.5 * size
-	var tw := create_tween()
-	tw.tween_property(m, "scale", Vector3.ONE * 1.25 * size, 0.04)
-	tw.tween_property(mat, "albedo_color:a", 0.0, 0.09)
-	tw.tween_callback(m.queue_free)
+	SliceBits.of(self).star(at + (cam.global_position - at).normalized() * 0.35, 0.62 * size)
 	SliceFx.burst(self, at, "sparks", Vector3.UP, 0.9 * size)
 
 
@@ -2352,8 +2343,8 @@ func noise(at: Vector3, how: Array) -> void:
 			if far < carries:
 				d.hear(at, how[1] * (1.0 - 0.6 * far / carries))
 				heard = true
-	# steps are drawn only when somebody is near enough to hear them
-	if how != SliceSenses.STEP or heard:
+	# drawn only when somebody who has not noticed him is near enough to hear it
+	if heard:
 		view.noise_ring(at, carries, how[1])
 
 
@@ -2785,8 +2776,8 @@ func damage_number(pos: Vector3, amount: float, crit: bool) -> void:
 
 func ground_impact(pos: Vector3, power: float) -> void:
 	SliceFx.burst(self, pos + Vector3(0, 0.1, 0), "dust", Vector3.UP, power)
-	SliceFx.burst(self, pos + Vector3(0, 0.2, 0), "embers", Vector3.UP, power * 0.6)
-	SliceFx.stain(self, pos, 2.2 * power, true)
+	SliceFx.burst(self, pos + Vector3(0, 0.1, 0), "stones", Vector3.UP, minf(power, 2.0) * 0.8)
+	SliceBits.of(self).wave(pos, 1.7 + 1.5 * power, (SliceFx.earth_at(self, pos)[0] as Color).lightened(0.25), 0.42, false, 0.5 / sqrt(maxf(power, 1.0)))
 	audio.play_at("slam", pos, -2.0 + power * 2.0, 1.0 / sqrt(power))
 	kick(0.2 * power)
 

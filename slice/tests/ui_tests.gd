@@ -59,14 +59,14 @@ func _words() -> void:
 	SliceKeys.pad = false
 	t._check(SliceUi.plain("Hold [s_interact]  Untie") == "Hold E  Untie", "hints name the key")
 	SliceKeys.pad = true
-	t._check(SliceUi.plain("Hold [s_interact]  Untie") == "Hold RB  Untie", "and the pad button on a pad")
+	t._check(SliceUi.plain("Hold [s_interact]  Untie") == "Hold Y  Untie", "and the pad button on a pad")
 	SliceKeys.pad = false
 	var seen := {}
 	for a in SliceKeys.ACTIONS:
 		for on_pad in [false, true]:
 			var c := SliceKeys.standard(a[0], on_pad)
 			var key := "%s%s" % [on_pad, c]
-			t._check(c == "" or not seen.has(key), "no button does two things (%s, %s)" % [a[0], c])
+			t._check(c == "" or not seen.has(key) or on_pad and (SliceKeys.LOW.has(a[0]) or SliceKeys.LOW.values().has(a[0])), "no button does two things (%s, %s)" % [a[0], c])
 			seen[key] = true
 
 

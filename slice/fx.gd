@@ -265,231 +265,89 @@ static func ambient_embers() -> Node3D:
 	return root
 
 
-## One-shot burst, frees itself.
+## What flies when something happens: small solid pieces (slice/bits.gd).
 static func burst(parent: Node, pos: Vector3, kind: String, dir := Vector3.UP, power := 1.0) -> void:
-	var pm := ParticleProcessMaterial.new()
-	var amount := 24
-	var life := 0.8
-	var size := 0.18
-	var mat: Material
-	pm.direction = dir
+	if not parent.is_inside_tree():
+		return
+	var b := SliceBits.of(parent)
+	var low := ground_under(parent, pos)
+	var many := sqrt(clampf(power, 0.2, 4.0))
 	match kind:
 		"ichor":
-			pm.spread = 55.0
-			pm.initial_velocity_min = 2.5 * power
-			pm.initial_velocity_max = 6.0 * power
-			pm.gravity = Vector3(0, -14, 0)
-			pm.scale_min = 0.4
-			pm.scale_max = 1.2
-			pm.color_ramp = ramp([Color(0.22, 0.012, 0.01, 1), Color(0.1, 0.005, 0.005, 1), Color(0.05, 0, 0, 0)], [0, 0.6, 1])
-			mat = billboard_mat(soft_dot("i", 0.6), false)
-			amount = int(34 * power)
-			size = 0.075
+			b.throw("drop", int(16 * power), pos, {"dir": dir, "spread": 50.0, "speed": [2.5 * power, 7.0 * power], "fall": 15.0, "drag": 0.8, "life": [0.45, 0.9], "size": [0.05, 0.11],
+				"long": 0.8, "floor": low, "colours": [Color(0.34, 0.02, 0.02), Color(0.22, 0.01, 0.015), Color(0.45, 0.05, 0.03)]})
 		"ash":
-			pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
-			pm.emission_sphere_radius = 0.6 * power
-			pm.spread = 70.0
-			pm.initial_velocity_min = 0.5
-			pm.initial_velocity_max = 2.5 * power
-			pm.gravity = Vector3(0, 1.2, 0)
-			pm.damping_min = 1.0
-			pm.damping_max = 2.0
-			pm.angle_min = -180
-			pm.angle_max = 180
-			pm.scale_min = 0.6
-			pm.scale_max = 1.6
-			pm.color_ramp = ramp([Color(0.07, 0.06, 0.05, 0.9), Color(0.05, 0.05, 0.05, 0.6), Color(0.04, 0.04, 0.04, 0)], [0, 0.5, 1])
-			mat = billboard_mat(smoke_tex(), false)
-			amount = int(40 * power)
-			life = 2.2
-			size = 0.9 * power
-		"sparks": # struck off by a blow: quick bright lines that fall
-			pm.spread = 70.0
-			pm.initial_velocity_min = 4.0 * power
-			pm.initial_velocity_max = 11.0 * power
-			pm.gravity = Vector3(0, -16, 0)
-			pm.damping_min = 4.0
-			pm.damping_max = 9.0
-			pm.scale_min = 0.5
-			pm.scale_max = 1.2
-			pm.color_ramp = ramp([Color(1, 0.85, 0.5, 1), Color(1, 0.5, 0.12, 1), Color(0.6, 0.1, 0, 0)], [0, 0.5, 1])
-			mat = billboard_mat(soft_dot("s", 0.3), true, Color(2.6, 1.8, 0.9))
-			amount = int(16 * power)
-			life = 0.38
-			size = 0.045
+			b.throw("puff", int(12 * power), pos, {"spread": 80.0, "speed": [0.6, 2.4 * power], "round": 0.4 * power, "high": 0.8 * power, "fall": -0.9, "drag": 2.2, "life": [0.7, 1.5], "size": [0.22 * many, 0.55 * many], "spin": 0.3,
+				"colours": [Color(0.17, 0.15, 0.14), Color(0.11, 0.1, 0.1), Color(0.24, 0.21, 0.19)]})
+			b.throw("glow", int(12 * power), pos, {"spread": 80.0, "speed": [1.0, 4.0 * power], "round": 0.3 * power, "high": 0.6 * power, "fall": -1.5, "drag": 1.8, "life": [0.5, 1.4], "size": [0.03, 0.07],
+				"colours": [Color(2.4, 0.9, 0.2), Color(1.8, 0.35, 0.08)]})
+		"sparks":
+			b.throw("glow", int(12 * power), pos, {"dir": dir, "spread": 75.0, "speed": [4.0 * power, 12.0 * power], "fall": 16.0, "drag": 3.0, "life": [0.16, 0.42], "size": [0.03, 0.06], "long": 1.2, "floor": low,
+				"colours": [Color(3.0, 2.1, 0.9), Color(2.6, 1.2, 0.3)]})
 		"embers":
-			pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
-			pm.emission_sphere_radius = 0.5 * power
-			pm.spread = 80.0
-			pm.initial_velocity_min = 1.0
-			pm.initial_velocity_max = 4.0 * power
-			pm.gravity = Vector3(0, 1.5, 0)
-			pm.turbulence_enabled = true
-			pm.turbulence_noise_strength = 2.0
-			pm.color_ramp = ramp([Color(1, 0.7, 0.3, 1), Color(1, 0.25, 0.05, 1), Color(0.4, 0.02, 0, 0)], [0, 0.5, 1])
-			mat = billboard_mat(soft_dot("s", 0.3), true, Color(3, 2, 1))
-			amount = int(40 * power)
-			life = 1.8
-			size = 0.07
+			b.throw("glow", int(20 * power), pos, {"spread": 80.0, "speed": [1.0, 4.0 * power], "round": 0.5 * power, "fall": -1.5, "drag": 1.4, "life": [0.6, 1.5], "size": [0.035, 0.08],
+				"colours": [Color(3.0, 1.5, 0.4), Color(2.2, 0.6, 0.12)]})
 		"gold":
-			pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_RING
-			pm.emission_ring_axis = Vector3.UP
-			pm.emission_ring_radius = 0.5
-			pm.emission_ring_inner_radius = 0.3
-			pm.emission_ring_height = 0.1
-			pm.spread = 90.0
-			pm.direction = Vector3.UP
-			pm.initial_velocity_min = 1.0
-			pm.initial_velocity_max = 3.5 * power
-			pm.radial_velocity_min = 4.0 * power
-			pm.radial_velocity_max = 8.0 * power
-			pm.gravity = Vector3(0, 0.5, 0)
-			pm.damping_min = 2
-			pm.damping_max = 3
-			pm.color_ramp = ramp([Color(1, 0.9, 0.6, 1), Color(1, 0.6, 0.15, 1), Color(0.6, 0.3, 0, 0)], [0, 0.4, 1])
-			mat = billboard_mat(soft_dot("s", 0.3), true, Color(3, 2.2, 1.2))
-			amount = int(90 * power)
-			life = 1.4
-			size = 0.1
+			b.throw("glow", int(34 * power), pos, {"spread": 60.0, "speed": [1.0, 3.5 * power], "out": [2.5 * power, 6.0 * power], "ring": 0.35, "fall": 1.0, "drag": 2.4, "life": [0.5, 1.1], "size": [0.04, 0.1], "long": 0.7,
+				"colours": [Color(2.8, 2.0, 0.8), Color(2.4, 1.3, 0.35)]})
 		"dust":
-			pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_RING
-			pm.emission_ring_axis = Vector3.UP
-			pm.emission_ring_radius = 0.6 * power
-			pm.emission_ring_inner_radius = 0.2
-			pm.emission_ring_height = 0.05
-			pm.direction = Vector3.UP
-			pm.spread = 80
-			pm.initial_velocity_min = 0.5
-			pm.initial_velocity_max = 1.5
-			pm.radial_velocity_min = 2.0 * power
-			pm.radial_velocity_max = 5.0 * power
-			pm.damping_min = 3
-			pm.damping_max = 5
-			pm.angle_min = -180
-			pm.angle_max = 180
-			pm.gravity = Vector3(0, 0.2, 0)
-			pm.color_ramp = ramp([Color(0.16, 0.13, 0.1, 0.7), Color(0.1, 0.09, 0.08, 0)], [0, 1])
-			mat = billboard_mat(smoke_tex(), false)
-			amount = int(30 * power)
-			life = 1.4
-			size = 1.2 * power
+			var earth := earth_at(parent, pos)
+			b.throw("puff", int(20 * many), pos, {"spread": 60.0, "speed": [0.4, 1.4 * many], "out": [1.6 * power, 4.6 * power], "ring": 0.3 * power, "fall": -0.35, "drag": 3.6, "life": [0.35, 0.95], "size": [0.1 * many, 0.3 * many], "spin": 0.4,
+				"colours": earth})
+			b.throw("shard", int(7 * power), pos, {"spread": 45.0, "speed": [2.0, 5.0 * many], "out": [0.6, 2.6 * power], "fall": 15.0, "drag": 0.5, "life": [0.5, 1.0], "size": [0.04, 0.12 * many], "spin": 2.5, "floor": low,
+				"colours": [earth[0].darkened(0.3), earth[1].darkened(0.45)]})
 		"water":
-			pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_RING
-			pm.emission_ring_axis = Vector3.UP
-			pm.emission_ring_radius = 0.5
-			pm.emission_ring_inner_radius = 0.1
-			pm.emission_ring_height = 0.1
-			pm.spread = 35.0
-			pm.initial_velocity_min = 2.0
-			pm.initial_velocity_max = 6.0 * power
-			pm.gravity = Vector3(0, -12, 0)
-			pm.color_ramp = ramp([Color(0.85, 0.95, 1.0, 0.8), Color(0.7, 0.85, 0.9, 0)], [0, 1])
-			mat = billboard_mat(soft_dot("s", 0.3), false)
-			amount = int(50 * power)
-			life = 0.9
-			size = 0.22
+			splash(parent, pos, power)
 		"leaves":
-			pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
-			pm.emission_sphere_radius = 0.9 * power
-			pm.spread = 180
-			pm.initial_velocity_min = 0.4
-			pm.initial_velocity_max = 2.2 * power
-			pm.gravity = Vector3(0, -2.2, 0)
-			pm.damping_min = 0.6
-			pm.damping_max = 1.4
-			pm.angle_min = -180
-			pm.angle_max = 180
-			pm.angular_velocity_min = -160
-			pm.angular_velocity_max = 160
-			pm.turbulence_enabled = true
-			pm.turbulence_noise_strength = 1.2
-			pm.color_ramp = ramp([Color(0.32, 0.46, 0.12, 1), Color(0.2, 0.33, 0.07, 1), Color(0.2, 0.3, 0.05, 0)], [0, 0.8, 1])
-			mat = billboard_mat(leaf_tex(), false)
-			amount = int(26 * power)
-			life = 2.0
-			size = 0.17
-		"chips": # struck off wood
-			pm.spread = 50.0
-			pm.initial_velocity_min = 1.5
-			pm.initial_velocity_max = 4.5 * power
-			pm.gravity = Vector3(0, -12, 0)
-			pm.angle_min = -180
-			pm.angle_max = 180
-			pm.scale_min = 0.5
-			pm.scale_max = 1.3
-			pm.color_ramp = ramp([Color(0.75, 0.55, 0.32, 1), Color(0.5, 0.34, 0.18, 1), Color(0.4, 0.28, 0.15, 0)], [0, 0.8, 1])
-			mat = billboard_mat(leaf_tex(), false)
-			amount = int(18 * power)
-			life = 0.7
-			size = 0.13
-		"shards": # of a clay pot
-			pm.spread = 70.0
-			pm.initial_velocity_min = 1.5
-			pm.initial_velocity_max = 5.0 * power
-			pm.gravity = Vector3(0, -14, 0)
-			pm.angle_min = -180
-			pm.angle_max = 180
-			pm.scale_min = 0.5
-			pm.scale_max = 1.4
-			pm.color_ramp = ramp([Color(0.72, 0.34, 0.16, 1), Color(0.5, 0.22, 0.1, 1), Color(0.4, 0.18, 0.08, 0)], [0, 0.8, 1])
-			mat = billboard_mat(leaf_tex(), false)
-			amount = int(26 * power)
-			life = 0.75
-			size = 0.17
+			b.throw("leaf", int(16 * power), pos, {"spread": 180.0, "speed": [0.4, 2.4 * power], "round": 0.7 * power, "high": 0.5 * power, "fall": 2.0, "drag": 1.8, "life": [1.0, 2.2], "size": [0.12, 0.24], "spin": 0.9, "floor": low,
+				"colours": [Color(0.30, 0.47, 0.12), Color(0.2, 0.36, 0.08), Color(0.46, 0.52, 0.16)]})
+		"chips":
+			b.throw("shard", int(14 * power), pos, {"dir": dir, "spread": 50.0, "speed": [1.5, 5.0 * power], "fall": 13.0, "drag": 0.6, "life": [0.5, 1.0], "size": [0.06, 0.17], "spin": 3.0, "floor": low,
+				"colours": [Color(0.75, 0.55, 0.32), Color(0.55, 0.37, 0.2)]})
+		"shards":
+			b.throw("shard", int(20 * power), pos, {"dir": dir, "spread": 70.0, "speed": [1.5, 5.5 * power], "fall": 14.0, "drag": 0.5, "life": [0.7, 1.3], "size": [0.08, 0.24], "spin": 2.5, "floor": low,
+				"colours": [Color(0.72, 0.34, 0.16), Color(0.52, 0.22, 0.1)]})
 		"stones":
-			pm.spread = 60.0
-			pm.initial_velocity_min = 1.5
-			pm.initial_velocity_max = 5.0 * power
-			pm.gravity = Vector3(0, -14, 0)
-			pm.scale_min = 0.4
-			pm.scale_max = 1.3
-			pm.color_ramp = ramp([Color(0.55, 0.54, 0.5, 1), Color(0.4, 0.39, 0.36, 1), Color(0.4, 0.39, 0.36, 0)], [0, 0.8, 1])
-			mat = billboard_mat(soft_dot("st", 0.7), false)
-			amount = int(20 * power)
-			life = 0.7
-			size = 0.09
+			b.throw("shard", int(10 * power), pos, {"dir": dir, "spread": 60.0, "speed": [1.5, 5.5 * many], "fall": 15.0, "drag": 0.5, "life": [0.5, 0.95], "size": [0.06, 0.17 * many], "spin": 2.0, "floor": low,
+				"colours": [Color(0.56, 0.54, 0.5), Color(0.4, 0.38, 0.35)]})
 		"blessing": # golden leaves drifting down on him
-			pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
-			pm.emission_sphere_radius = 1.4
-			pm.spread = 40.0
-			pm.initial_velocity_min = 0.3
-			pm.initial_velocity_max = 1.0
-			pm.gravity = Vector3(0, -1.3, 0)
-			pm.angle_min = -180
-			pm.angle_max = 180
-			pm.angular_velocity_min = -140
-			pm.angular_velocity_max = 140
-			pm.color_ramp = ramp([Color(1, 0.85, 0.35, 0), Color(1, 0.8, 0.3, 1), Color(1, 0.6, 0.15, 0)], [0, 0.15, 1])
-			mat = billboard_mat(leaf_tex(), false, Color(1.7, 1.4, 0.8))
-			amount = int(14 * power)
-			life = 2.0
-			size = 0.17
+			b.throw("leaf", int(14 * power), pos, {"spread": 40.0, "speed": [0.3, 1.0], "round": 1.3, "high": 1.0, "fall": 0.8, "drag": 1.2, "life": [1.3, 2.4], "size": [0.12, 0.2], "spin": 0.6, "floor": low,
+				"colours": [Color(1.0, 0.8, 0.28), Color(1.0, 0.65, 0.15)]})
+			b.throw("glow", int(8 * power), pos, {"spread": 40.0, "speed": [0.3, 1.0], "round": 1.2, "high": 1.2, "fall": 0.3, "drag": 1.0, "life": [0.9, 1.8], "size": [0.03, 0.06], "colours": [Color(2.6, 1.9, 0.7)]})
 		"violet":
-			pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
-			pm.emission_sphere_radius = 0.6
-			pm.spread = 180
-			pm.initial_velocity_min = 0.5
-			pm.initial_velocity_max = 2.0
-			pm.gravity = Vector3(0, 1.0, 0)
-			pm.angle_min = -180
-			pm.angle_max = 180
-			pm.color_ramp = ramp([Color(0.6, 0.25, 0.9, 0.9), Color(0.25, 0.05, 0.4, 0.5), Color(0.05, 0, 0.1, 0)], [0, 0.5, 1])
-			mat = billboard_mat(smoke_tex(), true, Color(1.5, 1.2, 2.0))
-			amount = int(30 * power)
-			life = 1.2
-			size = 0.9
-	var p := particles(max(amount, 4), life, size, mat, pm)
-	if kind in ["sparks", "ichor"]: # drawn out along the way they fly
-		(mat as BaseMaterial3D).billboard_mode = BaseMaterial3D.BILLBOARD_DISABLED
-		(mat as BaseMaterial3D).cull_mode = BaseMaterial3D.CULL_DISABLED
-		p.transform_align = GPUParticles3D.TRANSFORM_ALIGN_Z_BILLBOARD_Y_TO_VELOCITY
-		(p.draw_pass_1 as QuadMesh).size = Vector2(size, size * (5.0 if kind == "sparks" else 2.6))
-	p.one_shot = true
-	p.explosiveness = 0.95
-	p.emitting = true
-	parent.add_child(p)
-	p.global_position = pos
-	p.finished.connect(p.queue_free)
+			b.throw("puff", int(9 * power), pos, {"spread": 180.0, "speed": [0.6, 2.2], "round": 0.35, "high": 0.5, "fall": -0.8, "drag": 2.0, "life": [0.5, 1.0], "size": [0.2, 0.5], "spin": 0.4,
+				"colours": [Color(0.42, 0.17, 0.62), Color(0.26, 0.08, 0.42)]})
+			b.throw("glow", int(12 * power), pos, {"spread": 180.0, "speed": [1.0, 4.0], "fall": -0.5, "drag": 2.4, "life": [0.4, 0.9], "size": [0.03, 0.07], "colours": [Color(1.6, 0.6, 2.6)]})
+
+
+## Drops thrown up in a crown, foam, and a ring that runs out over the water.
+static func splash(parent: Node, pos: Vector3, power := 1.0) -> void:
+	var b := SliceBits.of(parent)
+	var many := sqrt(clampf(power, 0.1, 4.0))
+	var white := [Color(0.86, 0.95, 0.97), Color(0.62, 0.84, 0.9), Color(0.75, 0.9, 0.95)]
+	b.throw("drop", int(22 * power) + 3, pos, {"spread": 22.0, "speed": [2.0 * many, 5.0 * many], "out": [0.7 * many, 2.4 * many], "ring": 0.18 * many, "fall": 13.0, "drag": 0.3, "life": [0.35, 0.8], "size": [0.05, 0.12 * many], "long": 0.7,
+		"floor": pos.y - 0.05, "colours": white})
+	if power > 0.45:
+		b.throw("puff", int(6 * power), pos, {"spread": 40.0, "speed": [0.5, 1.6 * many], "out": [0.5, 1.8 * many], "fall": 4.0, "drag": 2.0, "life": [0.25, 0.5], "size": [0.12 * many, 0.3 * many], "colours": white})
+	b.ripple(pos + Vector3(0, 0.01, 0), 1.1 * many + 0.3, 0.8)
+
+
+## The height of the ground there, for things that fall.
+static func ground_under(parent: Node, pos: Vector3) -> float:
+	var lv := _level(parent)
+	return lv.world.floor_at(pos + Vector3(0, 0.4, 0), 0.0, false).y + 0.03 if lv and lv.world else pos.y - 1.0
+
+
+static func _level(n: Node) -> SliceLevel:
+	while n and not n is SliceLevel:
+		n = n.get_parent()
+	return n
+
+
+## The colours of the earth thrown up at a place.
+static func earth_at(parent: Node, pos: Vector3) -> Array:
+	var lv := _level(parent)
+	return SliceTread.EARTH[SliceTread.ground(lv, pos)] if lv and lv.world else SliceTread.EARTH.trail
 
 
 ## Small stars that circle the head of somebody dazed.
@@ -562,10 +420,15 @@ static func stain(parent: Node, pos: Vector3, size: float, scorch := false) -> D
 	return d
 
 
+static var _ring: Shader
+
+
 ## Flat ring that expands (Bhakti wave, slam telegraph).
 static func ring_mat(col: Color, soft := 0.15) -> ShaderMaterial:
-	var sh := Shader.new()
-	sh.code = """
+	var sh: Shader = _ring if _ring else Shader.new()
+	_ring = sh
+	if sh.code == "":
+		sh.code = """
 shader_type spatial;
 render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled;
 uniform vec4 col : source_color;

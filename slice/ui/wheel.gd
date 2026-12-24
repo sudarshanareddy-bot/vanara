@@ -27,6 +27,10 @@ func button() -> String:
 	return "s_wheel"
 
 
+func pressed() -> bool:
+	return Input.is_action_just_pressed(button())
+
+
 func items() -> Array:
 	return SliceMoves.ORDER
 
@@ -40,7 +44,10 @@ func choose(id: String) -> void:
 
 
 func tap() -> void:
-	hud.level.hero.equip(last)
+	if SliceKeys.pad: # there is no row of numbers there: each press takes the next
+		hud.level.hero._cycle(1)
+	else:
+		hud.level.hero.equip(last)
 
 
 func numbers() -> bool:
@@ -81,7 +88,7 @@ func _process(dt: float) -> void:
 			last = _now
 		_now = held()
 	var may: bool = lv.mode == "play" and not get_tree().paused and not h.dead and (h.input_enabled or open)
-	if may and not lv.wheel_open and Input.is_action_just_pressed(button()):
+	if may and not lv.wheel_open and pressed():
 		if items().size() < 2:
 			return tap() # nothing to choose from: at once
 		_down = true

@@ -38,7 +38,7 @@ var menu: SliceMenu
 var film: SliceFilm
 var paused := false
 var settings := {"master": 0.9, "music": 0.75, "effects": 0.9, "fullscreen": false, "shake": true, "flashes": true, "quality": 1, "fps": false,
-	"hints": true, "buttons": true, "text": 0, "hold_crouch": false}
+	"hints": true, "buttons": true, "text": 0, "hold_crouch": false, "vibration": true, "dead_zone": 1}
 var notes: SliceNotes ## the note key, F8
 var films := false ## a check wants to see the films
 var _testing := false ## filmed or checked by a script: keeps nothing, never pauses by itself
@@ -306,6 +306,7 @@ func toggle_pause(to_moves := false, to_bag := false, to_map := false) -> void:
 	paused = not paused
 	if paused:
 		get_tree().paused = true
+		SliceKeys.still()
 		level.progress.save()
 		Engine.time_scale = 1.0 # a blow may have slowed time; the level sets it again
 		if to_moves:
@@ -386,6 +387,8 @@ func _pointer() -> void:
 func change(key: String, v: Variant) -> void:
 	settings[key] = v
 	_apply_settings()
+	if key == "vibration" and v:
+		SliceKeys.buzz(0.6, 0.6, 0.25) # so that he feels what he chose
 	if key == "quality":
 		level.apply_quality(int(v))
 	save_settings()
@@ -421,6 +424,11 @@ func _apply_settings() -> void:
 	SliceCoach.enabled = settings.hints
 	SliceWeather.flashes = settings.flashes
 	SliceHero.hold_crouch = settings.hold_crouch
+	SliceKeys.vibrates = settings.vibration
+	var zone: float = [0.12, 0.2, 0.32][int(settings.dead_zone)]
+	if not is_equal_approx(zone, SliceKeys.dead_zone):
+		SliceKeys.dead_zone = zone
+		SliceKeys.setup()
 	get_window().content_scale_factor = [1.0, 1.15, 1.3][int(settings.text)]
 	if level:
 		level.shake_enabled = settings.shake

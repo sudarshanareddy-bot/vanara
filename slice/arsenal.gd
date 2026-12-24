@@ -18,7 +18,8 @@ var held := "gada"
 var glow: StandardMaterial3D ## the gada's gold, which shines with Bhakti
 var trail_on := false
 var trail_limb := false ## the streak follows his foot, not the weapon
-var trail_colour := Color(1.0, 0.75, 0.35)
+var trail_colour := Color(1.5, 0.92, 0.3)
+const FADE := 0.12 ## seconds a streak lasts
 var whirl := 0.0 ## how fast the sling turns, 0..1
 var _spin := 0.0
 var _points: Array = [] ## [base, tip, age]
@@ -63,7 +64,6 @@ func setup(skel: Skeleton3D) -> void:
 	var m := StandardMaterial3D.new()
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	m.vertex_color_use_as_albedo = true
 	m.no_depth_test = false
@@ -186,7 +186,7 @@ func fist() -> Vector3:
 func tick(dt: float) -> void:
 	for p in _points:
 		p[2] += dt
-	while not _points.is_empty() and _points[0][2] > 0.16:
+	while not _points.is_empty() and _points[0][2] > FADE:
 		_points.pop_front()
 	if _cord:
 		# the sling hangs from his fist, or whirls round it
@@ -198,12 +198,16 @@ func tick(dt: float) -> void:
 			_cord.basis = hang * Basis(Quaternion(Vector3.UP, out))
 		else:
 			_cord.basis = hang * Basis(Quaternion(Vector3.UP, Vector3(0.05, -1, 0).normalized()))
+
+
+## Called when the body has taken its pose, so that the streak starts at the weapon.
+func _sample() -> void:
+	if trail_on:
+		_mark()
 	_draw_ribbon()
 
 
-func _sample() -> void:
-	if not trail_on:
-		return
+func _mark() -> void:
 	var a: Vector3
 	var b: Vector3
 	if trail_limb:
@@ -225,23 +229,39 @@ func _sample() -> void:
 	_points.append([a, b, 0.0])
 
 
+## A crisp crescent behind the edge: full where the weapon is now, down to nothing
+## where it was a moment ago.
 func _draw_ribbon() -> void:
 	_mesh.clear_surfaces()
-	if _points.size() < 3:
-		return
-	_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
 	var n := _points.size()
+	if n < 3:
+		return
+	_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+	var before: Array = []
 	for i in n - 1:
-		for k in 6:
+		for k in (7 if i == n - 2 else 6):
 			var f := k / 6.0
-			var age: float = lerpf(_points[i][2], _points[i + 1][2], f)
-			var fade := pow(clampf(1.0 - age / 0.16, 0, 1), 1.5)
+			var old := clampf(lerpf(_points[i][2], _points[i + 1][2], f) / FADE, 0.0, 1.0)
+			var e := []
 			for side in 2:
-				var p: Vector3 = (_points[i][side] as Vector3).cubic_interpolate(_points[i + 1][side], _points[maxi(i - 1, 0)][side], _points[mini(i + 2, n - 1)][side], f)
-				var c := trail_colour * fade * (0.5 if side == 1 else 0.05)
-				_mesh.surface_set_color(Color(c.r, c.g, c.b, 1.0))
-				_mesh.surface_add_vertex(p)
+				e.append((_points[i][side] as Vector3).cubic_interpolate(_points[i + 1][side], _points[maxi(i - 1, 0)][side], _points[mini(i + 2, n - 1)][side], f))
+			var wide := 1.0 - old
+			var row := [e[1], (e[1] as Vector3).lerp(e[0], 0.28 * wide), (e[1] as Vector3).lerp(e[0], wide), wide]
+			if not before.is_empty():
+				_quad(before[0], before[1], row[1], row[0], before[3], row[3], 0.62, 0.3)
+				_quad(before[1], before[2], row[2], row[1], before[3], row[3], 0.2, 0.0)
+			before = row
 	_mesh.surface_end()
+
+
+func _quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, old: float, new: float, out: float, inner: float) -> void:
+	var ca := Color(trail_colour, out * minf(old * 1.6, 1.0))
+	var cb := Color(trail_colour, inner * minf(old * 1.6, 1.0))
+	var cc := Color(trail_colour, inner * minf(new * 1.6, 1.0))
+	var cd := Color(trail_colour, out * minf(new * 1.6, 1.0))
+	for v in [[a, ca], [b, cb], [c, cc], [a, ca], [c, cc], [d, cd]]:
+		_mesh.surface_set_color(v[1])
+		_mesh.surface_add_vertex(v[0])
 
 
 # ------------------------------------------------------------------ models

@@ -154,11 +154,16 @@ func _process_modification_with_delta(_delta: float) -> void:
 		_bend(sk, "DEF-forearm" + s, Vector3.BACK, -sg * ARM_OUT * 0.5)
 		_bend(sk, "DEF-thigh" + s, Vector3.BACK, sg * LEG_OUT)
 		_bend(sk, "DEF-foot" + s, Vector3.BACK, -sg * LEG_OUT)
+	if _hook_w > 0.01:
+		_hang_loose(sk)
 	var l := _pitch(sk, ".L")
 	var r := _pitch(sk, ".R")
 	# cloth: pushed by whichever leg is in the way, springs back when it leaves
 	var want_f := maxf(maxf(l, r), 0.0) * 0.8
 	var want_b := minf(minf(l, r), 0.0) * 0.8 - 0.3 * speed
+	if _hook_w > 0.0: # head down the cloth falls the other way
+		want_f = lerpf(want_f, 2.1 + _lag_at.y, _hook_w)
+		want_b = lerpf(want_b, -0.5, _hook_w)
 	var left := minf(_todo, 0.5)
 	_todo = 0.0
 	while left > 0.0:
@@ -331,6 +336,37 @@ func reach_to(p: Vector3, w: float, wide := 0.12) -> void:
 	_reach_wide = wide
 	_reach = p
 	_reach_w = w
+
+
+var _lag := Vector3.ZERO ## where his arms and his loose leg are, behind the swing (metres)
+var _lag_v := Vector3.ZERO
+var _was := Vector3.ZERO
+var _lag_at := Vector2.ZERO ## the same, as his body sees it: to his left, to his front
+
+## Head down on a swing: what hangs loose comes after, and overshoots.
+func drag(vel: Vector3, body: Basis, dt: float) -> void:
+	var push := (vel - _was) / maxf(dt, 0.004)
+	_was = vel
+	var left := minf(dt, 0.1)
+	while left > 0.0:
+		var h := minf(left, 1.0 / 90.0)
+		left -= h
+		_lag_v += (-push.limit_length(30.0) - _lag * 46.0 - _lag_v * 3.4) * h
+		_lag += _lag_v * h
+	_lag = _lag.limit_length(0.8)
+	_lag_at = Vector2(_lag.dot(body.x), _lag.dot(body.z))
+
+
+func _hang_loose(sk: Skeleton3D) -> void:
+	var way := Vector3(_lag_at.x, 0, _lag_at.y)
+	if way.length() < 0.002:
+		return
+	var axis := Vector3.UP.cross(way).normalized()
+	var a := way.length() * _hook_w
+	for one in [["DEF-spine.001", 0.12], ["DEF-spine.002", 0.16], ["DEF-spine.003", 0.2], ["DEF-head", 0.25], ["DEF-upper_arm.L", 0.75], ["DEF-upper_arm.R", 0.85], ["DEF-forearm.L", 0.6], ["DEF-forearm.R", 0.5], ["DEF-hand.L", 0.4], ["DEF-hand.R", 0.4]]:
+		_bend(sk, one[0], axis, a * float(one[1]))
+	_bend(sk, "DEF-thigh.R", axis, a * 0.45)
+	_bend(sk, "DEF-shin.R", axis, a * 0.6)
 
 
 ## Lays the tail along a line from its root up to the branch and round it.

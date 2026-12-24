@@ -206,9 +206,11 @@ static func _code_of(id: String) -> String:
 	match id:
 		"move": return "stick:L" if SliceKeys.pad else "wasd"
 		"aim": return "stick:R" if SliceKeys.pad else "mouse"
-		"wheel": return "dpad:lr" if SliceKeys.pad else "m:4"
+		"wheel": return SliceKeys.bound("s_wheel", true) if SliceKeys.pad else "m:4"
 	if id.begins_with("code:"):
 		return id.substr(5)
+	if SliceKeys.pad and SliceKeys.LOW.has(id) and SliceKeys.shares(id) and not SliceKeys.low:
+		return "+" + SliceKeys.bound("s_crouch", true) + "|" + SliceKeys.bound(id, true) # crouch first
 	return SliceKeys.bound(id, SliceKeys.pad)
 
 
@@ -219,6 +221,9 @@ static func glyph_width(id: String, size: int) -> float:
 static func _code_width(c: String, h: float) -> float:
 	if c == "":
 		return h
+	if c[0] == "+":
+		var q := c.substr(1).split("|")
+		return _code_width(q[0], h) + _code_width(q[1], h) + h * 0.1
 	if c.begins_with("k:"):
 		var n := SliceKeys.key_name(int(c.substr(2)))
 		return maxf(h, body_font().get_string_size(n, HORIZONTAL_ALIGNMENT_LEFT, -1, int(h * 0.56)).x + h * 0.5)
@@ -275,6 +280,13 @@ static func _letters(ci: CanvasItem, at: Vector2, text: String, size: float, col
 static func draw_code(ci: CanvasItem, c: String, at: Vector2, h: float, a := 1.0) -> void:
 	if c == "":
 		_letters(ci, at, "–", h * 0.6, Color(INK_SOFT, a))
+		return
+	if c[0] == "+": # one button, then another
+		var q := c.substr(1).split("|")
+		var w0 := _code_width(q[0], h)
+		var w1 := _code_width(q[1], h)
+		draw_code(ci, q[0], at + Vector2(-w1 * 0.5 - h * 0.05, 0), h, a)
+		draw_code(ci, q[1], at + Vector2(w0 * 0.5 + h * 0.05, 0), h, a)
 		return
 	var dark := Color(0.13, 0.09, 0.07, 0.95 * a)
 	var pale := Color(1.0, 0.965, 0.87, a)

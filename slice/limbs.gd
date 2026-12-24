@@ -28,12 +28,18 @@ static func on(skel: Skeleton3D) -> SliceLimbs:
 	return l
 
 
-func aim(limb: String, at: Vector3, firm := 1.0, pole := Vector3.ZERO) -> void:
+## skin: if given, the palm (or the ball of the foot) lies on `at` and this is the
+## way out of what he holds; along: where fingers or toes point. grab: how far the
+## fingers close.
+func aim(limb: String, at: Vector3, firm := 1.0, pole := Vector3.ZERO, skin := Vector3.ZERO, along := Vector3.ZERO, grab := 0.5) -> void:
 	var g: Dictionary = _goals.get_or_add(limb, {"k": 0.0})
 	g.at = at
 	g.firm = firm
 	g.pole = pole
 	g.new = 3
+	g.skin = skin
+	g.along = along
+	g.grab = grab
 
 
 ## Feet wide apart, knees bent, his weight leaned against whoever comes: a man
@@ -101,7 +107,78 @@ func _process_modification_with_delta(dt: float) -> void:
 			if g.new <= 0:
 				_goals.erase(limb)
 			continue
-		_reach(sk, CHAINS[limb], into * (g.at as Vector3), g.k, (turn * (g.pole as Vector3)) if g.pole != Vector3.ZERO else Vector3.ZERO, limb.begins_with("foot"), up)
+		var to: Vector3 = g.at
+		var lay := Basis()
+		var size := into.basis.get_scale().x
+		if g.skin != Vector3.ZERO: # how the hand lies, and where the wrist then has to be
+			var n: Vector3 = (turn * (g.skin as Vector3)).normalized()
+			var f: Vector3 = turn * (g.along as Vector3)
+			f = (f - n * f.dot(n)).normalized()
+			if limb.begins_with("foot"): # he stands on the ball of it, the heel out in the air
+				var toes := (f * 0.62 - n * 0.78).normalized()
+				lay = _laid(sk, limb, toes, (-f * 0.78 - n * 0.62).normalized())
+				to += turn.inverse() * (-toes * 0.13 + (f * 0.78 + n * 0.62).normalized() * 0.07)
+			else:
+				lay = _laid(sk, limb, f, -n)
+				to += turn.inverse() * (-f * 0.095 + n * 0.04)
+		_reach(sk, CHAINS[limb], into * to, g.k, (turn * (g.pole as Vector3)) if g.pole != Vector3.ZERO else Vector3.ZERO, limb.begins_with("foot"), up)
+		if g.skin != Vector3.ZERO:
+			var c := sk.find_bone(CHAINS[limb][2])
+			var p := sk.get_bone_global_pose(c)
+			p.basis = Basis(p.basis.get_rotation_quaternion().slerp(lay.get_rotation_quaternion(), g.k))
+			sk.set_bone_global_pose(c, p)
+			if limb.begins_with("hand"):
+				_close(sk, limb, g.grab, g.k)
+
+
+## The turn of a hand or foot whose fingers (toes) point along f and whose palm
+## (sole) looks along n, both as the skeleton sees them.
+func _laid(sk: Skeleton3D, limb: String, f: Vector3, n: Vector3) -> Basis:
+	var r := _made(sk, limb)
+	return Basis(n, f, n.cross(f)) * (r.lay as Basis).inverse() * (r.bone as Basis)
+
+
+var _rests := {}
+
+
+## The same three directions in the pose he was made in.
+func _made(sk: Skeleton3D, limb: String) -> Dictionary:
+	if not _rests.has(limb):
+		var s := limb.right(2)
+		var c := sk.get_bone_global_rest(sk.find_bone(CHAINS[limb][2]))
+		var f: Vector3
+		var n: Vector3
+		var tall := (sk.get_bone_global_rest(sk.find_bone("DEF-head")).origin - sk.get_bone_global_rest(sk.find_bone("DEF-hips")).origin).normalized()
+		if limb.begins_with("foot"):
+			f = sk.get_bone_global_rest(sk.find_bone("DEF-toe" + s)).origin - c.origin
+			f = (f - tall * f.dot(tall)).normalized()
+			n = -tall
+		else:
+			var a := sk.get_bone_global_rest(sk.find_bone("DEF-f_index.01" + s)).origin
+			var b := sk.get_bone_global_rest(sk.find_bone("DEF-f_pinky.01" + s)).origin
+			f = ((a + b) * 0.5 - c.origin).normalized()
+			n = (b - a).cross(f).normalized()
+			# the thumb lies on the side of the palm
+			var th := sk.get_bone_global_rest(sk.find_bone("DEF-thumb.03" + s)).origin - (a + b) * 0.5
+			if n.dot(th) < 0.0:
+				n = -n
+		_rests[limb] = {"lay": Basis(n, f, n.cross(f)), "bone": c.basis.orthonormalized()}
+	return _rests[limb]
+
+
+func _close(sk: Skeleton3D, limb: String, grab: float, k: float) -> void:
+	var s := limb.right(2)
+	var r := _made(sk, limb)
+	var hand := sk.get_bone_global_pose(sk.find_bone(CHAINS[limb][2])).basis.orthonormalized()
+	var now: Basis = hand * (r.bone as Basis).inverse() * (r.lay as Basis)
+	var over := now.y.cross(now.x).normalized() # turns the fingers towards the palm
+	for one in ["f_index", "f_middle", "f_ring", "f_pinky"]:
+		for i in 3:
+			var b := sk.find_bone("DEF-%s.0%d%s" % [one, i + 1, s])
+			if b < 0:
+				continue
+			sk.set_bone_pose_rotation(b, sk.get_bone_pose_rotation(b).slerp(sk.get_bone_rest(b).basis.get_rotation_quaternion(), k))
+			_turn(sk, b, Quaternion(over, grab * k * (0.7 if i == 0 else 1.0)))
 
 
 ## Two bones and a hinge: the elbow or knee goes where the lengths ask for it.

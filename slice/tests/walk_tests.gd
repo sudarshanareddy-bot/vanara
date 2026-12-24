@@ -547,8 +547,9 @@ func _climb(b: SliceGiant) -> void:
 		return
 	for q in ["s_up", "s_down", "s_left", "s_right", "s_interact", "s_attack"]:
 		_key(q, false)
-	if b.state == "rest":
-		await _put(b._hand() + Vector3(0.6, 0, 0.6))
+	if b._may_climb(h):
+		var at: Vector3 = b._hand() if b.beast else b._joint("DEF-shin.L") + b.forward() * 2.5
+		await _put(Vector3(at.x + 0.6, b.position.y, at.z + 0.6))
 		await _press("s_interact")
 	else:
 		if _flat(h.position, b.position) > 8.0:

@@ -15,6 +15,9 @@ const EXTRA_CLIPS := ["Sword_Regular_A", "Sword_Regular_B", "Sword_Regular_C", "
 ## onto this rig by tools/build_moves.gd.
 const MOVES := "res://slice/assets/anim/moves.res"
 
+## Blows made pose by pose (slice/anim/blows.gd), baked by tools/forge_moves.gd.
+const FORGED := "res://slice/assets/anim/forged.res"
+
 const LOOPS := ["Idle", "Idle_Talking", "Idle_Torch", "Walk", "Walk_Formal", "Jog_Fwd", "Sprint",
 	"Crouch_Idle", "Crouch_Fwd", "Spell_Simple_Idle", "Sword_Idle", "Pistol_Idle", "Swim_Idle", "Swim_Fwd",
 	"Sitting_Idle", "Sitting_Talking", "Zombie_Idle", "Zombie_Walk_Fwd", "Dance",
@@ -68,10 +71,15 @@ static func prepare(base_inst: Node) -> void:
 	for clip in moves.get_animation_list():
 		if not lib.has_animation(clip):
 			lib.add_animation(clip, moves.get_animation(clip))
+	var forged: AnimationLibrary = load(FORGED)
+	for clip in forged.get_animation_list():
+		lib.add_animation(clip, forged.get_animation(clip))
+		if SliceBlows.CLIPS[clip].has("hit"):
+			hit_times[clip] = SliceBlows.CLIPS[clip].hit
 	for a in lib.get_animation_list():
 		var res := lib.get_animation(a)
 		# Godot strips the "_Loop" suffix on import, so loops are listed by name.
-		res.loop_mode = Animation.LOOP_LINEAR if a in LOOPS else Animation.LOOP_NONE
+		res.loop_mode = Animation.LOOP_LINEAR if a in LOOPS or SliceBlows.CLIPS.get(a, {}).has("loop") else Animation.LOOP_NONE
 		if a.begins_with("Sword") or a.begins_with("Punch") or a.begins_with("Zombie_Scratch") or a in ["Melee_Hook", "OverhandThrow", "Spell_Simple_Shoot", "Air_Slam", "Overhead_Slam", "Jump_Attack", "Two_Hand_Swing", "Spear_Thrust"]:
 			hit_times[a] = _impact_time(res, dst_skel, dst_prefix)
 	src.free()

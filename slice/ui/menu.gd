@@ -29,8 +29,8 @@ const MOVES := [
 		["[s_jump] [s_attack]", "Diving slam; harder from higher up"],
 		["[s_interact]", "Finish a dazed enemy; tear out a young palm"],
 		["[s_power]", "Bhakti Wave, for four petals of the lotus"],
-		["[s_shield]", "Rama Nama shield, from Bhakti 2 (pad: hold [s_power])"],
-		["[s_ally]", "Companions: strike now; no enemy near: wait, or come (pad: hold [s_next])"],
+		["[s_shield]", "Rama Nama shield, from Bhakti 2"],
+		["[s_ally]", "Companions: strike now; no enemy near: wait, or come"],
 		["[s_interact]", "Help up a companion who is down"],
 		["[s_interact]", "Let one go who kneels and gives up"],
 	]],
@@ -156,6 +156,10 @@ func _column(items: Array, at: Vector2, wide := 420.0) -> SliceLeafButton.Column
 			_first = b
 	_root.add_child(c)
 	c.position = at
+	var all := c.get_children().filter(func(x: Node) -> bool: return x is SliceLeafButton and x.focus_mode == Control.FOCUS_ALL)
+	if all.size() > 2: # from the last leaf down to the first again
+		all[0].focus_neighbor_top = all[0].get_path_to(all[-1])
+		all[-1].focus_neighbor_bottom = all[-1].get_path_to(all[0])
 	# with large text a long menu is drawn a little smaller rather than cut off
 	var room := _root.get_viewport_rect().size.y - at.y - 74.0
 	c.scale = Vector2.ONE * minf(1.0, room / c.size.y)
@@ -512,7 +516,7 @@ func settings(back: Callable, tab := 0) -> void:
 	_open("settings", back, 0.3)
 	_heading("Settings")
 	var box: VBoxContainer
-	var col := _column([["Gameplay", Callable()], ["Controls", Callable()], ["Graphics", Callable()], ["Sound", Callable()]], Vector2(70, 146), 320.0)
+	var col := _column([["Gameplay", Callable()], ["Controls", Callable()], ["Graphics", Callable()], ["Sound", Callable()], ["Controller", Callable()]], Vector2(70, 146), 320.0)
 	box = _sheet(470.0)
 	_tabs = col.get_children().filter(func(x): return x is SliceLeafButton)
 	for i in _tabs.size():
@@ -582,6 +586,11 @@ func _settings_page(box: VBoxContainer, i: int) -> void:
 			put.call("slider", "Master volume", "master")
 			put.call("slider", "Music", "music")
 			put.call("slider", "Effects", "effects")
+		4:
+			box.add_child(SlicePadPage.new())
+			put.call("choice", "Controller shivers on hits", "vibration", ["Off", "On"])
+			put.call("choice", "Stick dead zone", "dead_zone", ["Small", "Normal", "Large"])
+			box.add_child(SliceRow.make("note", "Change any button under Controls. A drifting stick needs a larger dead zone."))
 
 
 func _wait_for(r: SliceRow) -> void:

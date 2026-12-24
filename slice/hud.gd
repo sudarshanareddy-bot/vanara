@@ -401,10 +401,29 @@ func _draw_board() -> void:
 	_draw_health(h, Vector2(184, s.y - 78))
 	_draw_salves(h, Vector2(172, s.y - 40))
 	_draw_weapon(h, Vector2(s.x - 96, s.y - 92))
+	_draw_mark()
 	_draw_task(s)
 	_draw_gift(Vector2(712, s.y - 66))
 	_draw_feed(s)
 	_draw_band()
+
+
+## With a pad: four petals close round the foe he keeps his eye on.
+func _draw_mark() -> void:
+	var m := level.mark
+	if not m.on() or m.shown <= 0.0:
+		return
+	var p := m.foe.global_position + Vector3(0, m.foe.tall() * 0.55, 0)
+	if level.cam.is_position_behind(p):
+		return
+	var c := _on_screen(p)
+	var wide := clampf(c.distance_to(_on_screen(p + Vector3(0, m.foe.tall() * 0.5, 0))) * 0.8, 26.0, 130.0)
+	var r := wide * (1.6 - 0.6 * m.shown)
+	for i in 4:
+		var a := TAU * i / 4.0 + PI * 0.25
+		var at := c + Vector2.from_angle(a) * r
+		board.draw_colored_polygon(SliceUi.petal(at, 17.0, 8.0, a - PI * 0.5), Color(SliceUi.SHADE, 0.7 * m.shown))
+		board.draw_colored_polygon(SliceUi.petal(at, 14.0, 5.5, a - PI * 0.5), Color(SliceUi.GOLD, m.shown))
 
 
 func _draw_bhakti(h: SliceHero, at: Vector2) -> void:

@@ -241,12 +241,12 @@ func _giant(b: SliceGiant, to: Vector3) -> bool:
 		await s._frame(Vector3(-1, 0, 1).normalized() * g.x + Vector3(1, 0, 1).normalized() * g.y)
 		return true
 	Input.action_release("s_interact")
-	if b.state == "rest" and b.st_t > k.late:
-		var hand := (b._hand() - h.position) * Vector3(1, 0, 1)
-		if b._near_hand(h):
+	if b._may_climb(h) and b.st_t > k.late:
+		var it := b._nearest(h.position + Vector3(0, 1.1, 0))
+		if it[1] < SliceGiant.GRAB - 0.2:
 			await s._press("s_interact", 2)
 		else:
-			await s._frame(_flat(hand))
+			await s._frame(_flat(b.hide.spot(it[0][0], it[0][1], it[0][2]) - h.position))
 		return true
 	if b.state in ["chase", "recover", "idle"]: # nothing to be won from below: keep a little away
 		var want: float = b.plan.get("near", 6.0) + 2.5

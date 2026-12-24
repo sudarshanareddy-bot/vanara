@@ -40,6 +40,7 @@ var events: Array = [] ## things the hero shows: [name, value]
 var bough := {}
 var aim_at := Vector3.INF ## when set, his hands reach for this point as he hangs
 var _rope := 1.0 ## from the branch to his hips
+var _rope_v := 0.0
 var _dir := Vector3.DOWN ## from the branch towards his hips
 var _sway := Vector3.ZERO
 var _in := 1.0 ## 0..1 while he drops into the hang
@@ -760,6 +761,7 @@ func hang(stick: Vector3) -> bool:
 	_sway = speed - _dir * speed.dot(_dir)
 	_sway = _sway.limit_length(7.0)
 	_rope = _rope_for()
+	_rope_v = 0.0
 	events.append(["hang", 0.0])
 	return true
 
@@ -781,7 +783,9 @@ func _hang(h: float, stick: Vector3) -> void:
 		_dir = _dir.slerp(to.normalized(), clampf(h * 9.0, 0, 1)).normalized()
 		_sway = Vector3.ZERO
 	else:
-		_rope = lerpf(_rope, _rope_for(), clampf(h * 4.0, 0, 1))
+		# the tail gives when his weight comes on it, and draws him up again
+		_rope_v += ((_rope_for() - _rope) * 95.0 - _rope_v * 7.5) * h
+		_rope = clampf(_rope + _rope_v * h, ROPE_MIN * 0.6, ROPE_MAX)
 		_sway += (pull - _dir * pull.dot(_dir)) * h
 		_sway *= exp(-0.55 * h)
 		_dir = (_dir + _sway * h / long).normalized()
@@ -807,7 +811,10 @@ func _hang(h: float, stick: Vector3) -> void:
 	var at := hips - _dir * HIPS
 	if _in < 1.0:
 		# he tips over head first and slides down his own tail
-		_in = minf(1.0, _in + h / 0.42)
+		_in = minf(1.0, _in + h / 0.46)
+		if _in >= 1.0:
+			_rope_v = 2.4
+			events.append(["taut", 0.0])
 		var k := smoothstep(0.0, 1.0, _in)
 		var from_hips := _in_from.origin + _in_from.basis.y * HIPS
 		# always over forwards, never through a sideways roll

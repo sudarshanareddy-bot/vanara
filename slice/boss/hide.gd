@@ -5,18 +5,44 @@ extends RefCounted
 ## measured once on his mesh, so that a grip on it rides with him whatever he does.
 ## A place on him is [part, t, a]: how far along the bone, and the angle round it.
 
-const TS := 14
-const AS := 28
+const TS := 20
+const AS := 36
 
-## part -> the bone it rides on, bones whose skin belongs to it, and which part
-## follows where t runs out at its low and its high end
-const MAN := {
-	"hand": ["DEF-hand.R", ["DEF-hand.R", "DEF-palm", "DEF-f_", "DEF-thumb"], "forearm", ""],
-	"forearm": ["DEF-forearm.R", ["DEF-forearm.R"], "arm", "hand"],
-	"arm": ["DEF-upper_arm.R", ["DEF-upper_arm.R"], "back", "forearm"],
-	"back": ["DEF-spine.003", ["DEF-spine.001", "DEF-spine.002", "DEF-spine.003", "DEF-shoulder.L", "DEF-shoulder.R", "DEF-breast"], "", "head"],
-	"head": ["DEF-head", ["DEF-head", "DEF-neck"], "back", ""],
-}
+## part -> the bone it rides on, bones whose skin belongs to it, and the parts
+## that follow where t runs out at its low and its high end. The right side has
+## the plain names; "L" is his left.
+static var MAN := _man()
+
+
+static func _man() -> Dictionary:
+	var m := {
+		"back": ["DEF-spine.003", ["DEF-spine.001", "DEF-spine.002", "DEF-spine.003", "DEF-shoulder.L", "DEF-shoulder.R", "DEF-breast"], ["waist"], ["head"]],
+		"head": ["DEF-head", ["DEF-head", "DEF-neck"], ["back"], []],
+		"waist": ["DEF-hips", ["DEF-hips", "DEF-pelvis"], ["thigh", "thighL"], ["back"]],
+	}
+	for s: String in ["", "L"]:
+		var e := ".L" if s == "L" else ".R"
+		m["hand" + s] = ["DEF-hand" + e, ["DEF-hand", "DEF-palm", "DEF-f_", "DEF-thumb"], ["forearm" + s], []]
+		m["forearm" + s] = ["DEF-forearm" + e, ["DEF-forearm"], ["arm" + s], ["hand" + s]]
+		m["arm" + s] = ["DEF-upper_arm" + e, ["DEF-upper_arm"], ["back"], ["forearm" + s]]
+		m["thigh" + s] = ["DEF-thigh" + e, ["DEF-thigh"], ["waist"], ["shin" + s]]
+		m["shin" + s] = ["DEF-shin" + e, ["DEF-shin"], ["thigh" + s], []]
+	for s: String in ["f", "b"]: # the long cloth before and behind him: nobody climbs it, but it can hide somebody
+		for i in 3:
+			m["cloth_%s%d" % [s, i]] = ["cloth_%s.0%d" % [s, i + 1], ["cloth_%s.0%d" % [s, i + 1]], [], []]
+	return m
+
+
+## Which part a bone's skin belongs to, or "".
+static func _part_of(bone: String) -> String:
+	for part: String in MAN:
+		var base: String = MAN[part][0]
+		var side := base.right(2) if base.ends_with(".L") or base.ends_with(".R") else ""
+		for w: String in MAN[part][1]:
+			if side != "" and bone.begins_with(w) and (bone.ends_with(side) or bone.contains(side + ".")) or side == "" and (bone == w or w == "DEF-breast" and bone.begins_with(w) or w == "DEF-pelvis" and bone.begins_with(w)):
+				return part
+	return ""
+
 
 var skel: Skeleton3D
 var beast: SliceBeast
@@ -33,7 +59,7 @@ static func of(s: Skeleton3D) -> SliceHide:
 static func of_beast(b: SliceBeast) -> SliceHide:
 	var h := SliceHide.new()
 	h.beast = b
-	h.parts = {"neck": {"lo": 7.0, "hi": SliceBeast.RINGS - 0.6, "low": "", "high": "head"}, "head": {"lo": -1.3, "hi": 3.2, "low": "neck", "high": ""}}
+	h.parts = {"neck": {"lo": 7.0, "hi": SliceBeast.RINGS - 0.6, "low": [], "high": ["head"]}, "head": {"lo": -1.3, "hi": 3.2, "low": ["neck"], "high": []}}
 	return h
 
 
@@ -41,12 +67,13 @@ func _measure() -> void:
 	var owner_of := {}
 	for part: String in MAN:
 		var base := skel.find_bone(MAN[part][0])
-		parts[part] = {"bone": base, "lo": INF, "hi": -INF, "low": MAN[part][2], "high": MAN[part][3], "pts": PackedVector3Array()}
-		for i in skel.get_bone_count():
-			var n := skel.get_bone_name(i)
-			for w: String in MAN[part][1]:
-				if n.begins_with(w) and (n == w or not w.ends_with(".R")) and (part != "hand" or n.ends_with(".R") or n.contains(".R.")):
-					owner_of[i] = part
+		if base < 0:
+			continue
+		parts[part] = {"bone": base, "lo": INF, "hi": -INF, "low": MAN[part][2], "high": MAN[part][3], "pts": PackedVector3Array(), "tris": PackedVector3Array(), "climbs": not part.begins_with("cloth")}
+	for i in skel.get_bone_count():
+		var whose := _part_of(skel.get_bone_name(i))
+		if whose != "":
+			owner_of[i] = whose
 	for m: MeshInstance3D in skel.find_children("*", "MeshInstance3D", true, false):
 		if m.skin == null or not m.mesh is ArrayMesh or not m.visible:
 			continue
@@ -62,21 +89,43 @@ func _measure() -> void:
 			if bs.is_empty():
 				continue
 			var per := bs.size() / vs.size()
-			for i in range(0, vs.size(), 2):
+			var fine := vs.size() < 40000 # a body of few planes is measured plane by plane
+			var of_: PackedInt32Array = []
+			var at_: PackedVector3Array = []
+			for i in range(0, vs.size(), 1 if fine else 2):
 				var best := 0
 				for k in per:
 					if ws[i * per + k] > ws[i * per + best]:
 						best = k
 				var bind := bs[i * per + best]
 				var bone: int = bone_of[bind]
-				if not owner_of.has(bone):
-					continue
-				var part: Dictionary = parts[owner_of[bone]]
-				var p := m.skin.get_bind_pose(bind) * vs[i]
-				if bone != part.bone:
-					p = skel.get_bone_global_rest(part.bone).affine_inverse() * skel.get_bone_global_rest(bone) * p
-				part.pts.append(p)
+				var p := skel.get_bone_global_rest(bone) * (m.skin.get_bind_pose(bind) * vs[i])
+				if fine:
+					of_.append(bone)
+					at_.append(p)
+				if owner_of.has(bone):
+					var part: Dictionary = parts[owner_of[bone]]
+					part.pts.append(skel.get_bone_global_rest(part.bone).affine_inverse() * p)
+			if not fine:
+				continue
+			var ix: PackedInt32Array = arr[Mesh.ARRAY_INDEX] if arr[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(vs.size()))
+			for i in range(0, ix.size() - 2, 3):
+				var done := []
+				for k in 3:
+					var whose: String = owner_of.get(of_[ix[i + k]], "")
+					if whose != "" and not whose in done:
+						done.append(whose)
+						var back: Transform3D = skel.get_bone_global_rest(parts[whose].bone).affine_inverse()
+						for q in 3:
+							parts[whose].tris.append(back * at_[ix[i + q]])
 	for part: Dictionary in parts.values():
+		if part.pts.is_empty():
+			part.lo = 0.0
+			part.hi = 0.1
+			part.r = PackedFloat32Array()
+			part.r.resize(TS * AS)
+			part.climbs = false
+			continue
 		var ys := []
 		for p: Vector3 in part.pts:
 			ys.append(p.y)
@@ -87,7 +136,8 @@ func _measure() -> void:
 		part.hi = ys[int((ys.size() - 1) * 0.98)]
 		var r := PackedFloat32Array()
 		r.resize(TS * AS)
-		for p: Vector3 in part.pts:
+		_by_planes(part, r)
+		for p: Vector3 in part.pts if part.tris.is_empty() else PackedVector3Array():
 			var ti := clampi(int((p.y - part.lo) / maxf(part.hi - part.lo, 0.001) * TS), 0, TS - 1)
 			var ai := posmod(int(floor(atan2(p.z, p.x) / TAU * AS + 0.5)), AS)
 			r[ti * AS + ai] = maxf(r[ti * AS + ai], Vector2(p.x, p.z).length())
@@ -109,6 +159,45 @@ func _measure() -> void:
 			r = q
 		part.r = r
 		part.erase("pts")
+		part.erase("tris")
+
+
+## Each plane tells how far the skin is from the bone in the directions it covers.
+func _by_planes(part: Dictionary, r: PackedFloat32Array) -> void:
+	var tall: float = maxf(part.hi - part.lo, 0.001)
+	var tris: PackedVector3Array = part.tris
+	for n in range(0, tris.size(), 3):
+		var a := tris[n]
+		var b := tris[n + 1]
+		var c := tris[n + 2]
+		var over := (b - a).cross(c - a)
+		var turn := over.dot(a)
+		var i0 := maxi(0, ceili((minf(a.y, minf(b.y, c.y)) - part.lo) / tall * TS - 0.5))
+		var i1 := mini(TS - 1, floori((maxf(a.y, maxf(b.y, c.y)) - part.lo) / tall * TS - 0.5))
+		if i1 < i0:
+			continue
+		var aa := atan2(a.z, a.x)
+		var ab := angle_difference(aa, atan2(b.z, b.x))
+		var ac := angle_difference(aa, atan2(c.z, c.x))
+		var from := minf(0.0, minf(ab, ac))
+		var to := maxf(0.0, maxf(ab, ac))
+		if to - from > PI * 0.95: # it lies across the bone
+			from = -PI
+			to = PI
+		for i in range(i0, i1 + 1):
+			var core := Vector3(0, part.lo + (i + 0.5) / TS * tall, 0)
+			for j in range(ceili((aa + from) / TAU * AS), floori((aa + to) / TAU * AS) + 1):
+				var way := Vector3(cos(TAU * j / AS), 0, sin(TAU * j / AS))
+				var down := over.dot(way)
+				if absf(down) < 0.0000001:
+					continue
+				var far := (turn - over.dot(core)) / down
+				var cell := i * AS + posmod(j, AS)
+				if far <= r[cell]:
+					continue
+				var q := core + way * far
+				if (b - a).cross(q - a).dot(over) >= 0.0 and (c - b).cross(q - b).dot(over) >= 0.0 and (a - c).cross(q - c).dot(over) >= 0.0:
+					r[cell] = far
 
 
 func _frame(part: String) -> Transform3D:
@@ -125,6 +214,31 @@ func _radius(part: String, t: float, a: float) -> float:
 	var one := lerpf(r[i * AS + j % AS], r[i * AS + (j + 1) % AS], y - j)
 	var two := lerpf(r[(i + 1) * AS + j % AS], r[(i + 1) * AS + (j + 1) % AS], y - j)
 	return lerpf(one, two, x - i)
+
+
+## Whether a point lies within a part, or nearer to it than `more` metres.
+func holds(part: String, p: Vector3, more := 0.0) -> bool:
+	var d: Dictionary = parts[part]
+	var x := _frame(part)
+	var l := x.affine_inverse() * p
+	return l.y > d.lo and l.y < d.hi and Vector2(l.x, l.z).length() < _radius(part, l.y, atan2(l.z, l.x)) + more / x.basis.y.length()
+
+
+## How deep a point lies under the skin of these parts, in metres; below zero
+## it is outside, and says how far.
+func depth(some: Array, p: Vector3) -> float:
+	var most := -9.0
+	if beast:
+		return most
+	for part: String in some:
+		var d: Dictionary = parts[part]
+		var x := _frame(part)
+		var l := x.affine_inverse() * p
+		if l.y < d.lo or l.y > d.hi:
+			continue
+		var flat := Vector2(l.x, l.z).length()
+		most = maxf(most, (_radius(part, l.y, atan2(l.z, l.x)) - flat) * x.basis.y.length())
+	return most
 
 
 ## The skin at a place on him, in the world.
@@ -175,8 +289,72 @@ func step(at: Array, by: Vector3) -> Array:
 	var ea := (spot(part, t, a + 0.1) - spot(part, t, a - 0.1)) / 0.2
 	var nt := t + by.dot(et) / maxf(et.length_squared(), 0.0001)
 	var na := a + by.dot(ea) / maxf(ea.length_squared(), 0.0001)
-	if nt < d.lo and d.low != "" or nt > d.hi and d.high != "":
-		var other: String = d.low if nt < d.lo else d.high
-		var f := find(other, spot(part, clampf(nt, d.lo, d.hi), na))
-		return [other, f.x, f.y]
-	return [part, clampf(nt, d.lo, d.hi - (d.hi - d.lo) * (0.12 if d.high == "" else 0.0)), na]
+	var on: Array = d.low if nt < d.lo else d.high if nt > d.hi else []
+	if not on.is_empty():
+		return next_to(on, spot(part, clampf(nt, d.lo, d.hi), na))
+	return outer([part, clampf(nt, d.lo, d.hi - (d.hi - d.lo) * (0.12 if d.high.is_empty() else 0.0)), na])
+
+
+## Where a skirt or a belt covers the leg, the place lies on that: never beneath it.
+func outer(at: Array) -> Array:
+	if beast:
+		return at
+	var p := spot(at[0], at[1], at[2])
+	for part: String in near(at[0]):
+		var d: Dictionary = parts[part]
+		var l := _frame(part).affine_inverse() * p
+		var a := atan2(l.z, l.x)
+		if l.y > d.lo and l.y < d.hi and Vector2(l.x, l.z).length() < _radius(part, l.y, a) * 0.96:
+			return [part, l.y, a]
+	return at
+
+
+## The place on one of these parts that lies nearest to p.
+func next_to(some: Array, p: Vector3) -> Array:
+	var best := []
+	var least := INF
+	for part: String in some:
+		var f := find(part, p)
+		var far := spot(part, f.x, f.y).distance_to(p)
+		if far < least:
+			least = far
+			best = [part, f.x, f.y]
+	return best
+
+
+## The parts that touch this one. The arms grow out of his back.
+func near(part: String) -> Array:
+	return parts[part].low + parts[part].high + (["arm", "armL"] if part == "back" and parts.has("arm") else [])
+
+
+## Which part comes after `from` on the way to `to`.
+func toward(from: String, to: String) -> String:
+	var came := {to: ""}
+	var list := [to]
+	while not list.is_empty():
+		var x: String = list.pop_front()
+		if x == from:
+			return came[x]
+		for y: String in near(x):
+			if not came.has(y):
+				came[y] = x
+				list.append(y)
+	return to
+
+
+## The way over his skin from a place to another one, as a direction in the world.
+func way(at: Array, to: Array) -> Vector3:
+	var part: String = at[0]
+	var t: float = at[1]
+	var a: float = at[2]
+	var d: Dictionary = parts[part]
+	var ed := 0.2 if beast else 0.01
+	var et := (spot(part, t + ed, a) - spot(part, t - ed, a)) / (2.0 * ed)
+	var ea := (spot(part, t, a + 0.1) - spot(part, t, a - 0.1)) / 0.2
+	if to[0] == part:
+		return et * (to[1] - t) + ea * wrapf(to[2] - a, -PI, PI)
+	var next := toward(part, to[0])
+	if not next in d.low and not next in d.high: # out along the shoulder
+		var far: Dictionary = parts[next]
+		return (spot(next, lerpf(far.lo, far.hi, 0.2), to[2]) - spot(part, t, a))
+	return et.normalized() * (-1.0 if next in d.low else 1.0)
