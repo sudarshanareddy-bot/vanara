@@ -252,6 +252,8 @@ func _every_frame(dt: float) -> void:
 		_gallop(horse, dt)
 	_fly_things(dt)
 	_run_rings(dt)
+	if _load and state != "hurl":
+		_put_down()
 	for c in _copies:
 		if is_instance_valid(c):
 			_mime(c)
@@ -260,7 +262,7 @@ func _every_frame(dt: float) -> void:
 func _finish(dt: float, before: Vector3) -> void:
 	super(dt, before)
 	if has_node("Horse") and get_node("Horse").visible:
-		model.position.y = 1.15 + get_node("Horse").position.y
+		model.position.y = lift + 1.15 + get_node("Horse").position.y
 
 
 func break_guard() -> void:
@@ -393,11 +395,12 @@ func _go_volley() -> void:
 	blow_i = 0
 	move_name = "volley"
 	_set_state("volley")
-	play_action("Spell_Simple_Shoot", 0.7, 0.15)
+	_attack_clip("Boss_Call")
 	level.audio.play_at("roar", position, -8.0, 1.3)
 
 
 func _on_volley(dt: float, to: Vector3, _dist: float) -> void:
+	_hold_clip("Boss_Call", 1.9)
 	turn_towards(to, dt, 4.0)
 	if blow_i < int(move.shots) and st_t > wind + blow_i * move.get("each", 0.28):
 		var h: SliceHero = level.hero
@@ -414,19 +417,66 @@ func _go_hurl() -> void:
 	blow_i = 0
 	move_name = "hurl"
 	_set_state("hurl")
-	_attack_clip("OverhandThrow")
+	_attack_clip("Boss_Throw")
+
+
+## What he is about to throw, in his left hand from the moment he tears it out.
+var _load: Node3D
+
+
+func _take_up(what: String) -> void:
+	_load = _heavy(what, float(move.radius))
+	_on_left().add_child(_load)
+	_load.position = Vector3(0, -0.5 * _load.scale.y if what == "timber" else -0.2, 0)
+	SliceFx.burst(level, position + forward() * tall() * 0.35, "dust", Vector3.UP, 1.3)
+	SliceFx.burst(level, position + forward() * tall() * 0.35, "stones", Vector3.UP, 1.0)
+	level.audio.play_at("slam", position, -8.0, 1.3)
+
+
+func _on_left() -> Node3D:
+	if _left_hand == null:
+		_left_hand = _on_bone("DEF-hand.L")
+		_left_hand.top_level = false
+	return _left_hand
+
+
+var _left_hand: Node3D
+
+
+## A stone as it is; a tree is a real one, with the earth still on its roots.
+func _heavy(what: String, r: float) -> Node3D:
+	if what == "timber":
+		var n: Node3D = level.young_palm(4.4)
+		var clod := SliceProps.make("stone")
+		clod.scale = Vector3.ONE * 0.55
+		n.add_child(clod)
+		return n
+	var s := SliceProps.make(what)
+	s.scale = Vector3.ONE * clampf(r * 0.7, 0.8, 2.0)
+	return s
 
 
 func _on_hurl(dt: float, to: Vector3, _dist: float) -> void:
 	turn_towards(to, dt, 6.0)
+	var beat := wind + blow_i * 0.8
+	if blow_i < int(move.shots) and _load == null and st_t > beat - (0.62 * wind if blow_i == 0 else 0.5):
+		_take_up(move.get("what", "stone"))
 	if blow_i < int(move.shots) and st_t > wind + blow_i * 0.8:
 		if blow_i > 0:
-			play_action("OverhandThrow", 1.2, 0.1)
+			play_action("Boss_Throw", 1.05, 0.12)
+			anim.seek(0.15, true)
 		var h: SliceHero = level.hero
-		_drop(h.position + h.vel * Vector3(1, 0, 1) * 0.6, move.get("what", "stone"), move.radius, move.dmg, 0.9, position + Vector3(0, tall() * 0.9, 0))
+		_drop(h.position + h.vel * Vector3(1, 0, 1) * 0.6, move.get("what", "stone"), move.radius, move.dmg, 0.9, _load.global_position if _load else position + Vector3(0, tall() * 0.9, 0))
+		_put_down()
 		blow_i += 1
 	if blow_i >= int(move.shots) and st_t > wind + move.shots * 0.8 + 0.5:
 		_done_far()
+
+
+func _put_down() -> void:
+	if is_instance_valid(_load):
+		_load.queue_free()
+	_load = null
 
 
 func _done_far() -> void:
@@ -449,8 +499,7 @@ func _drop(at: Vector3, what: String, r: float, much: float, secs: float, from: 
 	elif what == "fire":
 		n = SliceFx.fire(0.7, false)
 	else:
-		n = SliceProps.make(what)
-		n.scale = Vector3.ONE * clampf(r * 0.7, 0.8, 2.0)
+		n = _heavy(what, r)
 	level.add_child(n)
 	var up := at + Vector3(randf_range(-3, 3), 24, randf_range(-3, 3)) if from == Vector3.INF else from
 	n.position = up
@@ -488,7 +537,7 @@ func _go_quake() -> void:
 	blow_i = 0
 	move_name = "quake"
 	_set_state("quake")
-	_attack_clip("Overhead_Slam")
+	_attack_clip("Boss_Stamp")
 	_mark("ring", position, 0.0, {"far": 3.0})
 
 
@@ -553,7 +602,7 @@ func _go_lanes() -> void:
 	_glint = false
 	move_name = "lanes"
 	_set_state("lanes")
-	play_action("Spell_Simple_Shoot", 0.6, 0.15)
+	_attack_clip("Boss_Cast")
 	var n: int = move.count
 	var yaw := atan2(level.hero.position.x - position.x, level.hero.position.z - position.z)
 	for i in n:
@@ -569,7 +618,7 @@ func _on_lanes(_dt: float, to: Vector3, dist: float) -> void:
 	for m in marks:
 		var yaw: float = m.get_meta("yaw")
 		var dir := Vector3(sin(yaw), 0, cos(yaw))
-		SliceGifts.streak(level, position + Vector3(0, 1, 0), position + dir * 26.0 + Vector3(0, 1, 0), move.wide, Color(1.0, 0.45, 0.12), 0.4)
+		SliceGodFx.fire_line(level, position, dir, 26.0, move.wide)
 		if to.dot(dir) > 0.0 and absf(to.dot(dir.cross(Vector3.UP))) < move.wide * 0.5 + 0.3 and dist < 26.0 and level.hero.position.y - position.y < 1.8:
 			_hit_hero(move.dmg, position)
 	level.kick(0.3)
@@ -659,13 +708,14 @@ func _go_pull() -> void:
 	_t2 = 0.0
 	move_name = "pull"
 	_set_state("pull")
-	play_action("Spell_Simple_Shoot", 0.4, 0.15)
+	_attack_clip("Boss_Cast")
 	action_left = 9.0
 	level.audio.play_at("roar", position, -4.0, 0.55)
 	level.hud.toast(move.get("says", "Something drags at your shadow. Get behind a pillar!"))
 
 
 func _on_pull(dt: float, to: Vector3, dist: float) -> void:
+	_hold_clip("Boss_Cast", 1.3)
 	turn_towards(to, dt, 5.0)
 	var h: SliceHero = level.hero
 	if st_t > wind and st_t < wind + move.get("last", 3.5):
@@ -684,6 +734,7 @@ func _on_pull(dt: float, to: Vector3, dist: float) -> void:
 			_t2 = 0.7
 			_drop(h.position + h.vel * 0.4, "stone", 1.5, move.dmg, 0.8, position + Vector3(0, 2, 0))
 	elif st_t >= wind + move.get("last", 3.5):
+		anim.speed_scale = 1.0
 		stop_action()
 		_done_far()
 
@@ -702,7 +753,7 @@ func _go_gust() -> void:
 
 func _go_summon() -> void:
 	_set_state("calling")
-	play_action("Power_Burst", 1.9, 0.15)
+	play_action("Boss_Roar", 1.1, 0.15)
 	level.audio.play_at("roar", position, 0.0, 0.9)
 	var who: Array = move.who
 	for i in who.size():

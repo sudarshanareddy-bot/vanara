@@ -45,6 +45,10 @@ var _dir := Vector3.FORWARD
 var _struck := false
 var _next := "" ## a move that must follow
 var _clock_t := 0.0
+var _leaps := false ## this slam is too far for a stride
+var plant: SlicePlant ## his feet stay where they stand
+var streaks: Array[SliceStreak] = []
+var tread: SliceTread
 var _blast := Vector3.ZERO ## his roar pushes Angada back
 
 
@@ -91,6 +95,7 @@ func tick(dt: float) -> void:
 	var high: bool = h.position.y - position.y > 1.7 and h.mover.state != "air"
 	aloft_t = aloft_t + dt if high else maxf(0.0, aloft_t - dt * 3.0)
 	_every_frame(dt)
+	_carry(dt, before)
 	if _blast.length() > 0.5:
 		h.mover.shove(_blast * dt)
 		_blast *= exp(-4.0 * dt)
@@ -102,6 +107,44 @@ func tick(dt: float) -> void:
 	_finish(dt, before)
 	if state == "emerge":
 		model.position.y = 0.0
+
+
+## States in which he stands and fights: his feet belong to the ground, not to the clip.
+const STANDS := ["windup", "strike", "raise", "shove", "paw", "scoop", "throwing", "exposed", "volley", "hurl", "lanes", "quake", "pull", "call", "calling", "turn", "stomp"]
+
+
+## What his weight does: planted feet, dust under each step, a streak behind the weapon.
+func _carry(dt: float, _before: Vector3) -> void:
+	if skel == null or _bodiless():
+		return
+	if plant == null:
+		plant = SlicePlant.under(skel, level, tall() / 1.8)
+		tread = SliceTread.new()
+		tread.setup(level, skel, tall() / 1.8)
+		for side in arms:
+			streaks.append(SliceStreak.along(arms[side]))
+		if arms.is_empty():
+			for b in ["DEF-hand.R", "DEF-hand.L"]:
+				var on := BoneAttachment3D.new()
+				on.bone_name = b
+				skel.add_child(on)
+				streaks.append(SliceStreak.behind(on, 0.0, 0.26 / maxf(on.global_basis.get_scale().y, 0.001) * tall() / 1.8))
+	plant.stands = state in STANDS and lift <= 0.05
+	var near := state in ["windup", "raise", "stomp", "scoop"] and st_t > wind - 0.2 or state in ["strike", "exposed"] and st_t < 0.12 and move_name in ["swing", "step", "slam"]
+	for s in streaks:
+		s.on = near and visible
+	if state in ["chase", "rush"] and visible and dt > 0.0:
+		var way := (position - _stood) / dt
+		tread.tick(dt, position, way, true, false)
+	_stood = position
+
+
+var _stood := Vector3.ZERO
+
+
+## Some ride, and some have no legs of their own.
+func _bodiless() -> bool:
+	return plan.get("route", "") == "beast" or has_node("Horse") and (get_node("Horse") as Node3D).visible
 
 
 ## For the boss's own script.
@@ -128,7 +171,7 @@ func _on_chase(dt: float, to: Vector3, dist: float) -> void:
 		summons_done = stage
 		if plan.stages[stage].has("calls"):
 			_set_state("call")
-			play_action("Power_Burst", 1.9, 0.15)
+			play_action("Boss_Roar", 1.1, 0.15)
 			level.audio.play_at("roar", position, 0.0, 0.9)
 			return
 	if cd <= 0.0:
@@ -252,8 +295,14 @@ func _warn(dt: float, to: Vector3, rate := 6.0) -> bool:
 	return st_t >= wind
 
 
-func _hit_hero(amount: float, from: Vector3) -> bool:
+## push: metres a second he is thrown back; 0 he only staggers.
+func _hit_hero(amount: float, from: Vector3, push := 0.0, way := Vector3.ZERO) -> bool:
 	var landed: bool = level.hero.take_hit(amount, from)
+	if landed and push > 0.0:
+		var off: Vector3 = way if way != Vector3.ZERO else (level.hero.position - from) * Vector3(1, 0, 1)
+		_blast = (off.normalized() if off.length() > 0.05 else forward()) * push
+		level.hero.knock(_blast)
+		level.kick(0.45)
 	if landed:
 		tally[move_id][1] += 1
 	return landed
@@ -295,7 +344,7 @@ func _swing_lands(to: Vector3, dist: float) -> void:
 	var off := rad_to_deg(forward().angle_to(to)) if dist > 0.1 else 0.0
 	var above: float = absf(level.hero.position.y - position.y)
 	if dist < blow.range + 0.25 and off < blow.arc * 0.5 and above < 1.5:
-		_hit_hero(blow.dmg, position)
+		_hit_hero(blow.dmg, position, 10.0 if blow.clip == "Boss_Hew" else 0.0)
 	_set_state("strike")
 
 
@@ -326,22 +375,33 @@ func _go_slam() -> void:
 	target_pos.y = level.world.floor_at(target_pos + Vector3(0, 0.5, 0), 0.0, false).y
 	move_name = "slam"
 	_set_state("raise")
-	_attack_clip("Overhead_Slam")
+	_leaps = off.length() > 3.4
+	_attack_clip("Boss_Slam")
 	_mark("ring", target_pos, 0.0, {"far": move.radius})
 	level.audio.play_at("roar", position, -7.0, 1.25)
 
 
 func _on_raise(dt: float, _to: Vector3, _dist: float) -> void:
 	var to := (target_pos - position) * Vector3(1, 0, 1)
-	# he strides into it: the axe comes down in the middle of the ring
-	if to.length() > 2.2 and st_t > 0.2:
-		position += to.normalized() * minf((to.length() - 2.2) / maxf(wind - st_t, 0.05), 11.0) * dt
+	# he goes to it, so that the axe comes down in the middle of the ring: a stride if
+	# it is near, else a leap with the weapon high over his head
+	var k := clampf(st_t / wind, 0, 1)
+	var off_at := 0.62 if _leaps else 0.2
+	if to.length() > 2.2 and k > off_at:
+		position += to.normalized() * minf((to.length() - 2.2) / maxf(wind * 0.96 - st_t, 0.05), 22.0 if _leaps else 11.0) * dt
+	if _leaps:
+		if k > off_at and k - dt / wind <= off_at:
+			SliceFx.burst(level, position, "dust", Vector3.UP, 1.2)
+			level.audio.play_at("swing2", position, 0.0, 0.5)
+		lift = 0.36 * tall() * sin(PI * clampf((k - off_at) / (0.97 - off_at), 0, 1))
 	if _warn(dt, to, 10.0):
+		lift = 0.0
 		level.ground_impact(target_pos, 2.0)
+		SliceFx.crack(level, target_pos, move.radius * 0.9)
 		_clear_marks()
 		var gap: Vector3 = level.hero.position - target_pos
 		if Vector2(gap.x, gap.z).length() < move.radius and gap.y < 0.9:
-			_hit_hero(move.dmg, target_pos)
+			_hit_hero(move.dmg, target_pos, 13.0)
 		open_up(move.open, "stuck")
 
 
@@ -362,7 +422,7 @@ func _throw_off() -> void:
 	wind = SHOVE.wind / quick
 	_glint = true
 	_set_state("shove")
-	play_action("Power_Burst", 1.9, 0.08)
+	_attack_clip("Boss_Roar")
 	level.audio.play_at("growl1", position, 2.0, 0.6)
 	_mark("ring", position, 0.0, {"far": SHOVE.radius})
 
@@ -371,8 +431,8 @@ func _on_shove(dt: float, to: Vector3, dist: float) -> void:
 	if _warn(dt, to, 2.0):
 		_clear_marks()
 		level.ground_impact(position, 1.4)
-		if dist < SHOVE.radius and level.hero.position.y - position.y < 1.4 and _hit_hero(SHOVE.dmg, position):
-			_blast = to.normalized() * 13.0
+		if dist < SHOVE.radius and level.hero.position.y - position.y < 1.4:
+			_hit_hero(SHOVE.dmg, position, 13.0)
 		_over(0.35)
 
 
@@ -383,7 +443,7 @@ func _go_rush() -> void:
 	_struck = false
 	move_name = "rush"
 	_set_state("paw")
-	play_action("Sword_Block", 0.8, 0.15)
+	_attack_clip("Boss_Paw")
 	action_left = 9.0
 	_mark("lane", position, facing, {"far": 24.0, "wide": move.width})
 	level.audio.play_at("roar", position, -8.0, 0.8)
@@ -411,7 +471,8 @@ func _on_rush(dt: float, _to: Vector3, _dist: float) -> void:
 		var gap: Vector3 = (hero.position - position) * Vector3(1, 0, 1)
 		if not _struck and gap.length() < move.width * 0.5 + 0.7 and absf(hero.position.y - position.y) < 1.6:
 			_struck = true
-			_hit_hero(move.dmg, position)
+			var side := _dir.cross(Vector3.UP) # out of his way, to the side he stood on
+			_hit_hero(move.dmg, position, 15.0, _dir * 0.55 + side * (1.0 if gap.dot(side) >= 0.0 else -1.0))
 		var c: Dictionary = level.world.collide(Vector3(next.x, position.y, next.z), radius * 0.8)
 		if c.n != Vector3.ZERO and _dir.dot(c.n) < -0.45:
 			_crash(c)
@@ -438,7 +499,7 @@ func _go_coals() -> void:
 	blow_i = 0
 	move_name = "coals"
 	_set_state("scoop")
-	_attack_clip("OverhandThrow")
+	_attack_clip("Boss_Throw")
 
 
 func _on_scoop(dt: float, to: Vector3, _dist: float) -> void:
@@ -468,31 +529,18 @@ func open_up(secs: float, why: String) -> void:
 	cd = secs + 0.5
 	tally["open_" + why] = tally.get("open_" + why, 0) + 1
 	_set_state("exposed")
-	if why == "stuck":
-		_hold_at = 0.92
-	else:
-		_hold_at = -1.0
-		stop_action()
-		play_action("Hit_Head", 1.0, 0.05)
-		action_left = 0.5
+	# the clip lasts as long as he is open: when he stirs, the player's time is up
+	anim.speed_scale = 1.0
+	play_action({"stuck": "Boss_Stuck", "spent": "Boss_Spent"}.get(why, "Boss_Reel"), 3.0 / maxf(secs, 0.5), 0.08 if why == "stuck" else 0.12)
 	if stars == null:
 		stars = SliceFx.daze(tall())
 		add_child(stars)
 
 
-var _hold_at := -1.0
-
-
 func _on_exposed(dt: float, _to: Vector3, _dist: float) -> void:
 	if stars:
 		stars.rotation.y += dt * 5.0
-	if _hold_at > 0.0 and st_t < opened - 0.5:
-		_hold_clip("Overhead_Slam", _hold_at) # the axe is stuck in the ground
-	else:
-		if _hold_at > 0.0:
-			_hold_at = -1.0
-			anim.speed_scale = 1.0
-			stop_action()
+	if action == "": # knocked out of the clip by a blow
 		play_clip("Dizzy" if st_t < opened - 0.4 else "idle", 0.25)
 	if st_t > opened:
 		_end_stars()
@@ -563,7 +611,7 @@ func _turn_stage() -> void:
 	stop_action()
 	anim.speed_scale = 1.0
 	_set_state("turn")
-	play_action("Power_Burst", 1.9, 0.15)
+	play_action("Boss_Roar", 1.15, 0.15)
 	level.audio.play_at("roar", position, 2.0, 0.85)
 	level.slow_motion(0.5, 0.35)
 	level.kick(0.6)

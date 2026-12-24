@@ -73,6 +73,13 @@ func setup(skel: Skeleton3D) -> void:
 	sk.skeleton_updated.connect(_sample)
 
 
+## Where his weapon burns: the head of it, or his fist.
+func hot_end() -> Vector3:
+	if models.has(held) and EDGE.has(held):
+		return models[held].global_transform * Vector3(0, lerpf(EDGE[held][0], EDGE[held][1], 0.6), 0)
+	return hand.global_position
+
+
 ## Takes a weapon in his fist. The gada rides on his back when it is not used.
 func draw(what: String) -> void:
 	held = what

@@ -1633,6 +1633,20 @@ func use_salve() -> bool:
 
 
 ## magic: smoke, spells, curses. Some blessings and powers turn those aside.
+## Thrown off his feet by something heavy: he flies back, catches himself on one hand
+## and is up again. Nothing else hits him on the way.
+func knock(way: Vector3) -> void:
+	if dead or not mover.grounded() or level.devotion.has("stance") and velocity_flat() < 0.6:
+		return
+	_end_attack()
+	stop_action()
+	facing = atan2(-way.x, -way.z)
+	play_action("Knocked", 1.0, 0.05)
+	land_lock = 0.55
+	invuln = maxf(invuln, 0.75)
+	SliceFx.burst(level, mover.pos, "dust", -way.normalized(), 0.8)
+
+
 func take_hit(dmg: float, from: Vector3, magic := false) -> bool:
 	if dead or invuln > 0.0 or dodge_t > 0.0:
 		if dodge_t > 0.22 and focus <= 0.0 and not dead:

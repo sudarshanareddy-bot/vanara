@@ -27,7 +27,7 @@ var twin: Node3D
 var _twin_t := 0.0
 var _ails: Array = [] ## {who, what, t, tick, fx}
 var _made: Array = [] ## {box, node, t}: ice and raised stone
-var _held: Array = [] ## {who, t, y, fx}: hanging in the sea
+var _held: Array = [] ## {who, t, y, at, off}: hanging in the sea
 var _wing_fx: Node3D
 var _fire_fx: Node3D
 var _hold_t := -1.0
@@ -102,10 +102,11 @@ func clear() -> void:
 	_drop_twin()
 	for m in _made.duplicate():
 		_unmake(m)
-	for h in _held:
-		if is_instance_valid(h.fx):
-			h.fx.queue_free()
 	_held.clear()
+	for q in _seas:
+		if is_instance_valid(q.node):
+			q.node.queue_free()
+	_seas.clear()
 	for a in _ails:
 		if is_instance_valid(a.fx):
 			a.fx.queue_free()
@@ -154,6 +155,7 @@ func use(h: SliceHero) -> bool:
 	if h.mover.grounded() and not h.attacking():
 		h.facing = atan2(dir.x, dir.z)
 		h.play_action("Spell_Simple_Shoot", 1.7, 0.08)
+	SliceGodFx.sign_of(h, id, col(id))
 	var reach: float = call("_use_" + id, h, dir)
 	used.emit(id, h.position, dir, reach)
 	for d in lv.demons.duplicate():
@@ -186,7 +188,13 @@ func _blow(d: SliceDemon, dmg: float, from: Vector3, power := 1.0, effect := "",
 # ------------------------------------------------------------------ the ten
 func _use_surya(h: SliceHero, dir: Vector3) -> float:
 	const LONG := 17.0
-	_streak(h.position + Vector3(0, 1.3, 0), h.position + Vector3(0, 1.0, 0) + dir * LONG, 1.1, col("surya"), 0.7)
+	var from := h.position + Vector3(0, 1.35, 0) + dir * 0.6
+	var to := h.position + Vector3(0, 0.9, 0) + dir * LONG
+	for i in 3: # a fan of three shafts, the middle one the strongest
+		_streak(from, from + (to - from).rotated(Vector3.UP, (i - 1) * 0.13), 1.5 if i == 1 else 0.8, col("surya"), 0.95 if i == 1 else 0.75)
+	SliceBits.of(lv).star(from, 1.5, Color(3.0, 2.2, 0.9), 0.3)
+	for i in 6:
+		SliceBits.of(lv).throw("glow", 7, from + dir * (i * 2.6 + 1.0), {"spread": 180.0, "speed": [0.2, 1.4], "round": 0.6, "high": 0.8, "fall": -0.6, "drag": 1.2, "life": [0.6, 1.4], "size": [0.03, 0.07], "delay": 0.1, "colours": [Color(3.0, 2.2, 0.8), Color(2.4, 1.4, 0.4)]})
 	lv.audio.play_at("ward", h.position, 0.0, 1.5)
 	for d in _before(h, dir, LONG, 26.0):
 		if has(d, "wet"): # steam
@@ -232,19 +240,20 @@ func _shock(d: SliceDemon, done: Array, more: int) -> void:
 		return
 	for o in lv.demons.duplicate():
 		if is_instance_valid(o) and not o.dead and not o in done and o.position.distance_to(d.position) < 6.5 and (wet or has(o, "wet")):
-			_streak(d.position + Vector3(0, 1.2, 0), o.position + Vector3(0, 1.2, 0), 0.25, col("indra"), 0.3)
+			SliceGodFx.stroke(lv, d.position + Vector3(0, 1.2, 0), o.position + Vector3(0, 1.2, 0), 0.22, col("indra"), 0.45, 1)
 			_shock(o, done, more - 1)
 
 
 ## A stroke of lightning out of the sky.
 func bolt(spot: Vector3) -> void:
 	spot.y = lv.height_at(spot.x, spot.z)
-	var p := spot + Vector3(randf_range(-3, 3), 22, randf_range(-3, 3))
 	var c := col("indra")
-	for i in range(1, 8):
-		var q := p.lerp(spot, i / 7.0) + (Vector3(randf_range(-1.2, 1.2), 0, randf_range(-1.2, 1.2)) if i < 7 else Vector3.ZERO)
-		_streak(p, q, 0.34, c, 0.34)
-		p = q
+	SliceGodFx.stroke(lv, spot + Vector3(randf_range(-3, 3), 22, randf_range(-3, 3)), spot, 0.55, c, 0.5, 5)
+	for i in 5: # and it runs out over the ground
+		var out := Vector3(sin(TAU * i / 5.0 + randf()), 0, cos(TAU * i / 5.0 + randf())) * randf_range(1.6, 3.0)
+		SliceGodFx.stroke(lv, spot + Vector3(0, 0.15, 0), spot + out + Vector3(0, 0.1, 0), 0.13, c, 0.38, 0)
+	SliceBits.of(lv).star(spot + Vector3(0, 0.4, 0), 3.2, Color(2.2, 2.8, 3.4), 0.2)
+	SliceBits.of(lv).throw("glow", 40, spot + Vector3(0, 0.2, 0), {"spread": 80.0, "speed": [4.0, 13.0], "fall": 16.0, "drag": 1.6, "life": [0.25, 0.7], "size": [0.04, 0.09], "long": 1.2, "floor": spot.y, "colours": [Color(1.6, 2.2, 3.2), Color(3.0, 3.0, 3.2)]})
 	var l := OmniLight3D.new()
 	l.light_color = c
 	l.light_energy = 9.0
@@ -266,11 +275,9 @@ func _use_vayu(h: SliceHero, dir: Vector3) -> float:
 	if not h.mover.grounded() and h.mover.state == "air":
 		h.mover.vel.y = maxf(h.mover.vel.y, 11.5)
 		h.mover.lift = 0.45
-		SliceFx.burst(lv, h.position, "leaves", Vector3.UP, 1.2)
-	for i in 3:
-		_streak(h.position + Vector3(0, 0.6 + i * 0.5, 0) + dir, h.position + Vector3(0, 0.8 + i * 0.6, 0) + dir.rotated(Vector3.UP, (i - 1) * 0.35) * LONG, 0.5, Color(0.85, 1.0, 0.95, 0.5), 0.45)
-	SliceFx.burst(lv, h.position + dir * 2.0 + Vector3(0, 0.5, 0), "leaves", dir + Vector3.UP * 0.3, 1.6)
-	SliceFx.burst(lv, h.position + dir * 3.0, "dust", dir, 1.4)
+		SliceGodFx.updraft(lv, h.position - Vector3(0, 1.2, 0), 5.5, col("vayu"))
+	SliceGodFx.gust(lv, h.position + dir * 0.4, dir, LONG, 90.0, Color(col("vayu"), 0.95))
+	lv.kick(0.12)
 	var hit := _before(h, dir, LONG, 90.0)
 	var fire: bool = hit.any(func(d): return has(d, "fire"))
 	for d in hit:
@@ -285,8 +292,12 @@ func _use_agni(h: SliceHero, _dir: Vector3) -> float:
 	SliceFx.burst(lv, h.position + Vector3(0, 1, 0), "embers", Vector3.UP, 1.6)
 	lv.audio.play_at("ward", h.position, 0.0, 0.7)
 	if not is_instance_valid(_fire_fx):
-		_fire_fx = SliceFx.fire(0.45)
+		_fire_fx = SliceFx.fire(0.34)
 		h.add_child(_fire_fx)
+	SliceBits.of(lv).wave(h.position, 3.4, Color(1.7, 0.42, 0.05), 0.45, true, 0.8)
+	for i in 10:
+		var d := Vector3(sin(TAU * i / 10.0), 0, cos(TAU * i / 10.0))
+		SliceBits.of(lv).throw("glow", 6, h.position + d * 0.7, {"dir": d + Vector3.UP * 0.7, "spread": 16.0, "speed": [3.5, 7.5], "round": 0.2, "fall": -1.0, "drag": 2.8, "life": [0.3, 0.7], "size": [0.09, 0.2], "long": 1.2, "colours": [Color(3.0, 1.5, 0.35), Color(2.6, 0.7, 0.1)]})
 	for d in _before(h, h.forward(), 3.2, 360.0):
 		ail(d, "fire", 4.0)
 		_blow(d, 10.0, h.position, 1.6)
@@ -354,8 +365,19 @@ func _use_varuna(h: SliceHero, dir: Vector3) -> float:
 			_cure(d, "fire")
 		ail(d, "ice", 3.2 if not d.heavy() else 1.8)
 		_blow(d, 8.0, h.position, 0.2)
-	for i in 5:
-		_streak(h.position + Vector3(0, 0.7, 0) + dir, h.position + Vector3(0, 0.2, 0) + dir.rotated(Vector3.UP, (i - 2) * 0.3) * LONG, 0.35, Color(0.6, 0.92, 1.0, 0.8), 0.5)
+	var spots := []
+	for i in 7: # frost runs out over the ground and stands up in spikes, higher the farther it goes
+		for j in 4:
+			var out := (i + 0.8 + randf() * 0.6) / 7.0
+			var side := deg_to_rad(72.0) * ((j + randf()) / 4.0 - 0.5)
+			var way := dir.rotated(Vector3.UP, side)
+			var p := h.position + way * (1.0 + (LONG - 1.0) * out)
+			p.y = lv.world.floor_at(p + Vector3(0, 0.8, 0), 0.3, false).y
+			if p.y < SliceCountry.WATER - 0.05 or absf(p.y - h.position.y) > 2.0:
+				continue
+			spots.append([p, randf_range(0.35, 0.75) + 0.75 * out, 0.30 * out, way * randf_range(0.25, 0.6) + Vector3(randf_range(-0.2, 0.2), 0, randf_range(-0.2, 0.2))])
+	SliceGodFx.frost(lv, spots, 2.2)
+	SliceBits.of(lv).throw("puff", 26, h.position + dir * 1.2 + Vector3(0, 0.2, 0), {"dir": dir, "spread": 32.0, "speed": [3.0, 13.0], "round": 0.4, "fall": -0.1, "drag": 2.8, "life": [0.5, 1.1], "size": [0.12, 0.34], "colours": [Color(0.86, 0.96, 1.0), Color(0.7, 0.88, 0.98)]})
 	# water before him turns to ice he can walk on
 	for i in range(1, 9):
 		for side in [-0.6, 0.6]:
@@ -430,34 +452,58 @@ func _unmake(m: Dictionary) -> void:
 
 func _use_ocean(h: SliceHero, dir: Vector3) -> float:
 	var to := (lv.aim_point() - h.position) * Vector3(1, 0, 1)
-	var spot := h.position + dir * clampf(to.length(), 1.0, 9.0)
-	SliceFx.burst(lv, spot + Vector3(0, 1, 0), "water", Vector3.UP, 2.0)
+	var spot := h.position + dir * clampf(to.length(), SEA_R + 0.7, 9.0) # before him, never round him
+	_raise_sea(spot)
 	lv.audio.play_at("ward", spot, 1.0, 0.6)
+	lv.kick(0.25)
 	for b in lv.bolts: # arrows and fire stop in the air
 		if b.node.position.distance_to(spot) < 6.0:
 			b.life = 0.0
 	for d in lv.demons.duplicate():
-		if is_instance_valid(d) and not d.dead and d.position.distance_to(spot) < 4.6 + d.radius and not d.state in ["dormant", "emerge", "blink", "held"]:
+		if is_instance_valid(d) and not d.dead and d.position.distance_to(spot) < SEA_R + 0.6 + d.radius and not d.state in ["dormant", "emerge", "blink", "held"]:
 			ail(d, "wet", 9.0)
 			if d is SliceBoss:
 				_blow(d, 14.0, h.position, 1.0, "", 30.0)
+				d.slowed = maxf(d.slowed, SEA_SECS) # it does not lift him, but he wades
 				continue
 			if _held.any(func(q): return q.who == d):
 				continue
-			var ball := MeshInstance3D.new()
-			var s := SphereMesh.new()
-			s.radius = maxf(d.tall() * 0.62, 1.1)
-			s.height = s.radius * 2.0
-			ball.mesh = s
-			var m := StandardMaterial3D.new()
-			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-			m.albedo_color = Color(0.25, 0.7, 0.85, 0.32)
-			m.roughness = 0.05
-			m.rim_enabled = true
-			ball.material_override = m
-			lv.add_child(ball)
-			_held.append({"who": d, "t": 3.6, "y": d.position.y, "fx": ball})
+			_held.append({"who": d, "t": SEA_SECS - 0.12, "y": d.position.y, "at": spot, "off": (d.position - spot) * Vector3(1, 0, 1)})
 	return h.position.distance_to(spot)
+
+
+const SEA_SECS := 4.0 ## how long the ocean holds
+const SEA_R := 3.4
+
+var _seas: Array = [] ## {node, t, at}
+
+
+func _raise_sea(spot: Vector3) -> void:
+	var at := Vector3(spot.x, lv.world.floor_at(spot + Vector3(0, 1.0, 0), 0.3, false).y - 0.1, spot.z)
+	_seas.append({"node": SliceGodFx.sea(lv, at, SEA_R, 4.4, Color(0.05, 0.46, 0.60)), "t": 0.0, "at": at, "wash": 0.0})
+	SliceBits.of(lv).throw("drop", 70, at + Vector3(0, 0.2, 0), {"spread": 24.0, "speed": [5.0, 11.0], "ring": SEA_R * 0.9, "round": 0.5, "fall": 13.0, "drag": 0.5, "life": [0.6, 1.2], "size": [0.06, 0.17], "long": 0.9, "floor": at.y + 0.1, "colours": [Color(0.86, 0.97, 1.0), Color(0.45, 0.8, 0.88)]})
+	SliceBits.of(lv).wave(at, SEA_R * 1.5, Color(0.8, 0.95, 1.0), 0.5, false, 0.8)
+
+
+## It stands up in a third of a second, sinks slowly, and falls all at once.
+func _tick_sea(dt: float) -> void:
+	for q in _seas.duplicate():
+		q.t += dt
+		q.wash -= dt
+		var up := clampf(q.t / 0.32, 0.0, 1.0)
+		var k := (1.0 - pow(1.0 - up, 3.0)) * (1.0 - 0.45 * clampf(q.t / SEA_SECS, 0, 1)) * (1.0 - smoothstep(SEA_SECS - 0.22, SEA_SECS, q.t))
+		SliceGodFx.sea_level(q.node, k, q.t)
+		if q.wash <= 0.0 and q.t < SEA_SECS - 0.3:
+			q.wash = 0.3
+			SliceBits.of(lv).throw("puff", 9, q.at + Vector3(0, 0.16, 0), {"spread": 60.0, "speed": [0.2, 0.7], "out": [0.6, 1.8], "ring": SEA_R * 1.0, "fall": 0.4, "drag": 1.6, "life": [0.5, 0.9], "size": [0.14, 0.32], "colours": [Color(0.88, 0.97, 1.0)]})
+			SliceBits.of(lv).throw("drop", 8, q.at + Vector3(0, 4.4 * k, 0), {"spread": 40.0, "speed": [1.0, 3.0], "ring": SEA_R * 0.95, "fall": 12.0, "life": [0.6, 1.0], "size": [0.05, 0.11], "long": 0.6, "floor": q.at.y + 0.1, "colours": [Color(0.86, 0.97, 1.0)]})
+		if q.t >= SEA_SECS:
+			_seas.erase(q)
+			q.node.queue_free()
+			SliceBits.of(lv).wave(q.at, SEA_R * 2.2, Color(0.8, 0.95, 1.0), 0.6, false, 1.2)
+			SliceBits.of(lv).throw("drop", 90, q.at + Vector3(0, 0.5, 0), {"spread": 70.0, "speed": [2.0, 6.0], "out": [3.0, 9.0], "round": SEA_R * 0.8, "high": 1.2, "fall": 13.0, "drag": 0.6, "life": [0.5, 1.1], "size": [0.06, 0.18], "long": 0.8, "floor": q.at.y + 0.1, "colours": [Color(0.86, 0.97, 1.0), Color(0.45, 0.8, 0.88)]})
+			lv.audio.play_at("slam", q.at, 0.0, 0.7)
+			lv.kick(0.35)
 
 
 func _use_garuda(h: SliceHero, _dir: Vector3) -> float:
@@ -513,8 +559,9 @@ func _use_kubera(h: SliceHero, dir: Vector3) -> float:
 	h.dodge_t = 0.7
 	h.invuln = maxf(h.invuln, 0.8)
 	lv.bag.swift = maxf(lv.bag.swift, 5.0)
-	for i in 5:
-		SliceFx.burst(lv, h.position + dir * i * 1.6 + Vector3(0, 1.0, 0), "gold", Vector3.UP, 1.2)
+	_streak(h.position + Vector3(0, 0.9, 0), h.position + dir * 9.0 + Vector3(0, 0.9, 0), 1.3, col("kubera"), 0.6)
+	for i in 7: # and gold rains where he has gone
+		SliceBits.of(lv).throw("shard", 9, h.position + dir * i * 1.35 + Vector3(0, 1.0, 0), {"spread": 40.0, "speed": [2.0, 5.5], "round": 0.5, "fall": 13.0, "drag": 0.3, "life": [0.9, 1.6], "size": [0.09, 0.16], "spin": 3.0, "delay": 0.05 * i, "floor": h.position.y + 0.03, "colours": [Color(1.7, 1.2, 0.3), Color(1.3, 0.8, 0.16)]})
 	for d in _before(h, dir, 9.0, 50.0):
 		_blow(d, 24.0, h.position, 1.2, "daze", 26.0)
 	lv.audio.play_at("bell", h.position, 0.0, 0.8)
@@ -544,10 +591,7 @@ func ail(d: SliceDemon, what: String, secs: float) -> void:
 			fx.position.y = d.tall() * 0.45
 			d.add_child(fx)
 		"ice":
-			fx = _slab(Vector3(d.radius * 2.5, d.tall() * 0.96, d.radius * 2.5), Color(0.62, 0.88, 1.0, 0.42), 0.08)
-			fx.position.y = d.tall() * 0.48
-			fx.rotation.y = 0.5
-			d.add_child(fx)
+			fx = SliceGodFx.shell(d, maxf(d.radius * 1.25, 0.6), d.tall() * 1.02)
 			if d is SliceBoss:
 				d.strain += 30.0
 			else:
@@ -569,7 +613,7 @@ func share(d: SliceDemon, c: Dictionary) -> float:
 		return 1.0
 	if has(d, "ice") and c.dmg >= 20.0:
 		_cure(d, "ice")
-		SliceFx.burst(lv, d.position + Vector3(0, 1, 0), "water", Vector3.UP, 2.0)
+		SliceBits.of(lv).throw("shard", 46, d.position + Vector3(0, 0.3, 0), {"spread": 75.0, "speed": [2.5, 8.0], "out": [1.0, 4.0], "round": 0.6, "high": d.tall() * 0.8, "fall": 14.0, "drag": 0.5, "life": [0.6, 1.2], "size": [0.10, 0.34], "spin": 2.4, "floor": d.position.y + 0.03, "colours": [Color(0.7, 0.92, 1.0), Color(0.9, 1.0, 1.0), Color(0.5, 0.78, 0.95)]})
 		lv.audio.play_at("hit1", d.position, 2.0, 1.7)
 		lv.hud.toast("Shattered!")
 		for o in lv.demons.duplicate():
@@ -615,20 +659,21 @@ func tick(dt: float) -> void:
 	for q in _held.duplicate():
 		q.t -= dt
 		if not is_instance_valid(q.who) or q.who.dead or q.t <= 0.0:
-			if is_instance_valid(q.fx):
-				q.fx.queue_free()
 			_held.erase(q)
 			if is_instance_valid(q.who) and not q.who.dead:
 				_blow(q.who, 24.0, q.who.position + Vector3(0.1, 0, 0), 1.5, "down", 30.0)
 				lv.ground_impact(q.who.position, 1.2)
 			continue
-		var up := minf(3.6 - q.t, 1.0) * 1.8
-		q.who.position.y = q.y + up + sin(q.t * 4.0) * 0.12
+		# they turn slowly in it, helpless, and sink again as it runs out
+		var rose: float = clampf((SEA_SECS - q.t) * 1.6, 0.0, 1.0)
+		var up: float = rose * rose * (3.0 - 2.0 * rose) * 1.9 * (0.45 + 0.55 * q.t / SEA_SECS)
+		var off: Vector3 = (q.off as Vector3).rotated(Vector3.UP, (SEA_SECS - q.t) * 0.7).limit_length(SEA_R * 0.62)
+		q.who.position = Vector3(q.at.x + off.x, q.y + up + sin(q.t * 4.0) * 0.12, q.at.z + off.z)
 		q.who.held_still()
-		q.fx.position = q.who.position + Vector3(0, q.who.tall() * 0.5, 0)
+	_tick_sea(dt)
 	burns = maxf(0.0, burns - dt)
 	if is_instance_valid(_fire_fx):
-		_fire_fx.position = Vector3(0.45, 1.0, 0.35)
+		_fire_fx.global_position = lv.hero.arsenal.hot_end()
 		if burns <= 0.0:
 			_fire_fx.queue_free()
 	_tick_wings(dt)
@@ -665,30 +710,4 @@ func _streak(a: Vector3, b: Vector3, wide: float, c: Color, secs: float) -> void
 
 
 static func streak(on: Node3D, a: Vector3, b: Vector3, wide: float, c: Color, secs: float) -> void:
-	if a.distance_to(b) < 0.05:
-		return
-	var m := MeshInstance3D.new()
-	var s := CylinderMesh.new()
-	s.top_radius = wide * 0.5
-	s.bottom_radius = wide * 0.32
-	s.height = a.distance_to(b)
-	s.radial_segments = 8
-	s.rings = 1
-	s.cap_top = false
-	s.cap_bottom = false
-	m.mesh = s
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	mat.albedo_color = c
-	m.material_override = mat
-	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	on.add_child(m)
-	m.position = (a + b) * 0.5
-	var up := (b - a).normalized()
-	m.basis = Basis(Quaternion(Vector3.UP, up)) if absf(up.y) < 0.999 else Basis()
-	var tw := m.create_tween()
-	tw.tween_property(mat, "albedo_color:a", 0.0, secs)
-	tw.tween_callback(m.queue_free)
+	SliceGodFx.beam(on, a, b, wide, c, secs)

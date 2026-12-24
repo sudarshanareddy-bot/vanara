@@ -7,7 +7,7 @@ OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "slic
 
 
 def swing(*blows, far=5.0, every=0, **k):
-    clips = ["Two_Hand_Swing", "Sword_Regular_C", "Sword_Regular_A"]
+    clips = ["Boss_Cleave", "Boss_Back", "Boss_Hew"]
     return {"kind": "swing", "near": 0, "far": far, "blows": [{"clip": clips[i % 3], "wind": b[0], "arc": b[1], "range": b[2], "dmg": b[3]} for i, b in enumerate(blows)], **({"every": every} if every else {}), **k}
 
 
@@ -21,7 +21,7 @@ def copies(count, says, last=10, every=22, open=3.4, **k): return {"kind": "copi
 def pull(dmg, says, last=3.6, force=4.2, every=13, open=2.6, **k): return {"kind": "pull", "near": 3.0, "far": 40.0, "wind": 0.9, "last": last, "force": force, "dmg": dmg, "every": every, "open": open, "says": says, **k}
 def gust(dmg, every=13, **k): return {"kind": "gust", "near": 0.0, "far": 40.0, "wind": 0.9, "last": 3.2, "force": 4.0, "dmg": dmg, "every": every, **k}
 def summon(who, says, every=26, **k): return {"kind": "summon", "near": 0, "far": 40.0, "who": who.split(), "says": says, "every": every, **k}
-def step(dmg, times=1, then="", every=7, **k): return {"kind": "step", "near": 0 if times > 1 else 3.0, "far": 40.0, "gone": 0.65, "times": times, "every": every, "blow": {"clip": "Sword_Regular_A", "wind": 0.8, "arc": 150, "range": 4.2, "dmg": dmg}, **({"then": then} if then else {}), **k}
+def step(dmg, times=1, then="", every=7, **k): return {"kind": "step", "near": 0 if times > 1 else 3.0, "far": 40.0, "gone": 0.65, "times": times, "every": every, "blow": {"clip": "Boss_Hew", "wind": 0.8, "arc": 150, "range": 4.2, "dmg": dmg}, **({"then": then} if then else {}), **k}
 
 
 def stage(share, moves, opener="", quick=1.0, pause=(0.8, 1.3), **k): return {"from": share, "pause": list(pause), "quick": quick, **({"opener": opener} if opener else {}), "moves": moves, **k}

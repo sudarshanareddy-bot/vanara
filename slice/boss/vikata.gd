@@ -73,7 +73,7 @@ func _every_frame(dt: float) -> void:
 
 func _finish(dt: float, before: Vector3) -> void:
 	super._finish(dt, before)
-	model.position.y = -2.0 * _under
+	model.position.y = lift - 2.0 * _under
 	model.visible = _under < 0.85 # under the smoke nothing of him is seen
 	if state in ["stunned", "held"]:
 		model.position.y = 0.0
@@ -148,7 +148,7 @@ func _on_emerge(dt: float, to: Vector3, _dist: float) -> void:
 	if arena.intro_t < 1.0:
 		play_clip("idle", 0.0)
 	elif action == "" and arena.intro_t < 1.4:
-		play_action("Power_Burst", 1.7, 0.2)
+		play_action("Boss_Roar", 1.1, 0.2)
 		level.audio.play_at("roar", position, 2.0, 0.8)
 	elif arena.intro_t > 1.75 and arena.intro_t - dt <= 1.75:
 		level.kick(0.8)
@@ -260,7 +260,7 @@ func _go_flood() -> void:
 	_swim = 0.0
 	_ambush = 1.6
 	_set_state("sink")
-	play_action("Spell_Simple_Shoot", 0.5, 0.2)
+	play_action("Boss_Call", 0.8, 0.2)
 	arena.flood(true, wind)
 	level.audio.play_at("roar", position, 0.0, 0.6)
 	level.hud.toast("Smoke fills the ring. Climb!")
@@ -291,7 +291,7 @@ func _on_under(dt: float, to: Vector3, dist: float) -> void:
 	if _ambush <= 0.0 and arena.in_smoke(h.position) and _swim < move.last - 0.8:
 		position = _behind()
 		facing = _yaw_at_hero(position)
-		blow = {"clip": "Sword_Regular_A", "wind": 0.6, "arc": 160.0, "range": 4.2, "dmg": 16.0}
+		blow = {"clip": "Boss_Hew", "wind": 0.6, "arc": 160.0, "range": 4.2, "dmg": 16.0}
 		wind = 0.6 / quick
 		_glint = false
 		move_name = "step"

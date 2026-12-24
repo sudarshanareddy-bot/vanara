@@ -7,7 +7,7 @@ extends Node3D
 ## hundred of them cost one draw call and no work per frame.
 ##   SliceBits.of(node).throw("puff", 12, at, {...})     see throw() for the keys
 
-const HOLDS := {"puff": 220, "shard": 260, "leaf": 160, "drop": 320, "glow": 300, "star": 24, "wave": 40, "ripple": 60, "halo": 24, "print": 60}
+const HOLDS := {"puff": 380, "shard": 260, "leaf": 160, "drop": 320, "glow": 640, "star": 24, "wave": 40, "ripple": 60, "halo": 24, "print": 60}
 const SHAPE := {"puff": 0, "shard": 1, "leaf": 2, "drop": 3, "glow": 3, "star": 4, "wave": 5, "ripple": 5, "halo": 5, "print": 6}
 const SHINES := ["glow", "star", "halo"]
 
@@ -219,10 +219,10 @@ static func _mesh(kind: String) -> ArrayMesh:
 					var q := (s * cos((e + 1) * TAU / 3) + c * sin((e + 1) * TAU / 3)) * w
 					tris.append_array([d * far, q, p, d * -0.12, p, q])
 		"wave", "halo", "ripple": # x, z: the direction; y: 0 at the back foot, 1 on the crest, 2 at the front foot
-			var n := 26 if kind == "wave" else 40
+			var n := 36 if kind == "wave" else 40
 			var r: Array[float] = []
 			for i in n:
-				r.append(rng.randf_range(0.88, 1.08) if kind == "wave" else 1.0)
+				r.append(rng.randf_range(0.94, 1.05) if kind == "wave" else 1.0)
 			for i in n:
 				var j := (i + 1) % n
 				var p := Vector3(cos(TAU * i / n) * r[i], 0, sin(TAU * i / n) * r[i])

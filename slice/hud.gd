@@ -654,7 +654,7 @@ func _draw_weapon(h: SliceHero, at: Vector2) -> void:
 		SliceUi.draw_line(board, Vector2(at.x - 84.0 - w, at.y - 48), n, font_title, 28, Color(SliceUi.GOLD, a), 7)
 
 
-## The gift of a god: a small sun in that god's colour which fills until it can be used.
+## The gift of a god: the god's own sign, and a ring that fills until it can be used.
 func _draw_gift(at: Vector2) -> void:
 	var g := level.gifts
 	if g.now() == "":
@@ -663,9 +663,7 @@ func _draw_gift(at: Vector2) -> void:
 	var c := g.col()
 	board.draw_circle(at, 34.0, Color(SliceUi.SHADE, 0.84), true, -1.0, true)
 	board.draw_arc(at, 34.0, -PI / 2, -PI / 2 + TAU * k, 48, c, 4.0, true)
-	for i in 8:
-		board.draw_colored_polygon(SliceUi.petal(at + Vector2(0, -9).rotated(TAU * i / 8.0), 17.0 * (0.6 + 0.4 * k), 8.0, TAU * i / 8.0), Color(c, 0.35 + 0.6 * float(k >= 1.0)))
-	board.draw_circle(at, 9.0, Color(c.lightened(0.3), 0.4 + 0.6 * k), true, -1.0, true)
+	board.draw_texture_rect(load("res://slice/ui/icons/gods/%s.svg" % g.now()), Rect2(at - Vector2(24, 24), Vector2(48, 48)), false, Color(c.lightened(0.25), 0.35 + 0.65 * float(k >= 1.0)))
 	if show_buttons:
 		SliceUi.draw_glyph(board, "s_gift", at + Vector2(28, 28), 19)
 	SliceUi.draw_line(board, at + Vector2(44, -4), SliceGifts.title(g.now()), font_body, 19, Color(SliceUi.IVORY, 0.55 + 0.45 * k), 5)
