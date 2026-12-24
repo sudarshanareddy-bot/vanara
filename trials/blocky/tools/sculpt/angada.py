@@ -127,7 +127,7 @@ def tree(p, ids):
     k.balance(); return k
 def skin(P, k): return wm[[k.find(q)[1] for q in P]]
 
-def shell(sel, grow, n, col, metal=False, relax=0, thick=True):
+def shell(sel, grow, n, col, metal=False, relax=0, thick=True, hold=None):
     """A plate or cloth cut from the body's own surface and lifted off it."""
     fs = [f for f in faces if all(sel[a] for a in f)]
     p = v + nm2 * (grow[:, None] if isinstance(grow, np.ndarray) else grow)
@@ -137,7 +137,7 @@ def shell(sel, grow, n, col, metal=False, relax=0, thick=True):
     P, T = reduce(p, fs, n, edge=14); k = tree(p, np.where(sel & np.isin(np.arange(N), used))[0])
     w = skin(P, k); mid = P[T].mean(1)
     cs = [col(m) if callable(col) else col for m in mid]
-    out.append([P, T, cs, metal, w])
+    out.append([P, T, cs, metal, w, hold])
     if thick:  # turn the rim inward so that the edge has a thickness
         e = {}
         for t in T:
@@ -145,7 +145,7 @@ def shell(sel, grow, n, col, metal=False, relax=0, thick=True):
         rim = [(a, b) for a, b in e if (b, a) not in e]
         nn = np.array([nm2[k.find(q)[1]] for q in P]); Q = np.vstack([P, P - nn * .016]); m = len(P)
         R = [t for a, b in rim for t in ((b, a, a + m), (b, a + m, b + m))]
-        if R: out.append([Q, np.array(R), [np.array(cs[0]) * .8] * len(R), metal, np.vstack([w, w])])
+        if R: out.append([Q, np.array(R), [np.array(cs[0]) * .8] * len(R), metal, np.vstack([w, w]), hold])
 
 # --- the body in large planes; head and hands are designed further down -----------------
 v += nm2 * (-.45 if O["sari"] else 0 if O["female"] else 1) * (.009 * arm * (1 - hand) + .005 * part("lowerleg"))[:, None]; x, y, z = v.T  # sturdier limbs
@@ -177,7 +177,8 @@ for s in (1, -1):
     shell((x * s > .02) & (part("lowerleg") > .5) & (y < .165) & (y > .105), .012, 26, GOLD, True, 1)
 flare = .018 + .075 * np.clip((1.03 - y) / .45, 0, 1) ** 1.2 if LOW > .4 else .012 + .030 * np.clip((1.03 - y) / .30, 0, 1) * np.clip((y - .05) / .45, .25, 1)
 if not O["sari"]:
-    shell(((np.abs(x) > .032) | (y > .90)) & (y > LOW) & (y < 1.02) & (arm < .3) & (hand < .1), flare, 190 if LOW > .4 else 300, RED, False, 8)
+    shell(((np.abs(x) > .032) | (y > .90)) & (y > LOW) & (y < 1.02) & (arm < .3) & (hand < .1), flare, 190 if LOW > .4 else 300, RED, False, 8,
+          hold=(lambda p_: (p_[1] - LOW - .06) / (.94 - LOW)) if LOW > .4 else (lambda p_: 1 if p_[1] > .93 or p_[1] < LOW + .045 else .10 + .5 * max(0, (p_[1] - .80) / .13)))
     for s in (1, -1): shell((x * s > .035) & (y > LOW - .08) & (y < LOW + .035) & (arm < .3) & (hand < .1), flare + .006, 34, ORANGE, False, 6)
 
 # --- ornament that lies on the body: a string of beads, a pendant, the clasp of the belt
@@ -292,9 +293,13 @@ root = Hd["upperleg01.L"]
 
 V, F, C, G = [], [], [], []
 off = 0
-for P, T, cs, metal, w in out:
+CLOTH = []  # what hangs and swings: first and last triangle, first and last point, how firmly each point is held (poly_cloth.gd)
+def cloth(n_v, n_f, hold): CLOTH.append([n_f, len(F), n_v, off, np.round(np.clip(hold, 0, 1), 3).tolist()])
+for P, T, cs, metal, w, *more in out:
+    n_v, n_f = off, len(F)
     Q = pose(P, np.asarray(w, float)); V += Q.tolist(); F += (T + off).tolist(); C += [list(map(float, c)) for c in cs]; G += [int(metal)] * len(T); off += len(P)
     if RIG: BW.append(rebind(Q, w))
+    if more and more[0]: cloth(n_v, n_f, [more[0](p_) for p_ in P])
 
 BIND = "DEF-head"
 def chain(ch):  # a hanging or trailing thing follows the two nearest bones of its chain
@@ -351,7 +356,11 @@ if O["sari"]:
     hy = Hd["upperleg01.L"][1]; mid0 = (Hd["upperleg01.L"] + Hd["upperleg01.R"]) / 2; rs = []
     for yy, rx, rz in ((1.20, .122, .112), (1.10, .158, .140), (.97, .186, .152), (.82, .190, .160), (.55, .172, .156), (.30, .182, .172), (.10, .222, .212), (.035, .240, .228)):
         rs.append(np.array([[mid0[0] + math.sin(a) * rx * 1.14 * (1 + (.07 * (1.1 - yy) if j % 2 else 0)), hy * yy, mid0[2] + .012 + math.cos(a) * rz * (1 + (.07 * (1.1 - yy) if j % 2 else 0))] for j, a in enumerate(np.arange(18) * 2 * math.pi / 18)]))
+    fine_ = []  # more rows, for the cloth to bend in
+    for a_1, a_2 in zip(rs, rs[1:]): fine_ += [a_1] + ([a_1 * (1 - q) + a_2 * q for q in (1 / 3, 2 / 3)] if a_1[0][1] - a_2[0][1] > .14 else [])
+    rs = fine_ + [rs[-1]]; n_v, n_f = off, len(F)
     rings(rs[::-1], lambda i, j: ORANGE if i == 0 else RED, 0, False)
+    cloth(n_v, n_f, [1 if p_[1] > hy * .96 else .35 * max(0, p_[1] / hy - .70) / .26 for p_ in np.vstack(rs[::-1])])
 # the fall of cloth in front, hanging from the belt between the legs
 if RIG: BIND = chain(["cloth_f.01", "cloth_f.02", "cloth_f.03"])
 hp = lambda q: D["root"] @ (np.array(q) - bones["root"][0]) + Hd["root"]
@@ -366,7 +375,7 @@ P = np.array(grid).reshape(-1, 3); T, cs = [], []
 for i in range(6):
     for j in range(6):
         a = i * 7 + j; T += [[a, a + 7, a + 8], [a, a + 8, a + 1]]; cs += [RED if i == 5 else ORANGE] * 2
-T2 = [[a, c_, b] for a, b, c_ in T]; add(P, T + T2, cs + cs)
+T2 = [[a, c_, b] for a, b, c_ in T]; n_v, n_f = off, len(F); add(P, T + T2, cs + cs); cloth(n_v, n_f, [1 if i < 7 else max(.25 if i < 14 else 0, .5 - .012 * i if O["sari"] else 0) for i in range(49)])
 BIND = "DEF-head"
 hd = lambda q: D["head"] @ (np.array(q, float) - bones["head"][0]) + Hd["head"]
 K, HZ = 1.10, .047
@@ -476,12 +485,12 @@ if O["crown"] == "tuft":  # a tail of hair from the back of the head
     for a_1, l_1 in ((-.02, .19), (.02, .21), (0, .24)): shard(at(a_1, .075, -.085), at(a_1 * 1.6, .075 - l_1, -.150), at(.028, 0, 0) - at(0, 0, 0), at(0, .02, -.03) - at(0, 0, 0), HAIR if a_1 else HAIR2)
 if O["crown"] == "veil":  # cloth over the hair, open round the face, falling behind the shoulders
     rs = []
-    for yy, rx, rz, op in ((.136, .035, .045, .3), (.118, .078, .092, .55), (.060, .098, .118, .90), (-.02, .104, .124, 1.12), (-.10, .108, .128, 1.25), (-.18, .150, .150, 1.45), (-.30, .175, .165, 1.75), (-.42, .165, .175, 2.0)):
+    for yy, rx, rz, op in ((.136, .035, .045, .3), (.118, .078, .092, .55), (.060, .098, .118, .90), (-.02, .104, .124, 1.12), (-.10, .108, .128, 1.25), (-.18, .150, .150, 1.45), (-.30, .175, .165, 1.75), (-.42, .170, .175, 2.0), (-.54, .178, .180, 2.12), (-.66, .186, .186, 2.2)):
         rs.append([at(math.sin(a) * rx * (1.05 if j % 2 else 1), yy, -.012 + math.cos(a) * rz * (1.05 if j % 2 else 1)) for j, a in enumerate(np.linspace(op, 2 * math.pi - op, 13))])
     P = np.array(rs).reshape(-1, 3); T, cs = [[0, k + 1, k] for k in range(1, 12)], [RED] * 11
-    for i in range(7):
+    for i in range(9):
         for j in range(12): a, b = i * 13 + j, i * 13 + j + 1; T += [[a, a + 13, b + 13], [a, b + 13, b]]; cs += [ORANGE if j in (0, 11) else RED] * 2
-    add(P, T + [[a, c_, b] for a, b, c_ in T], cs + cs)
+    n_v, n_f = off, len(F); add(P, T + [[a, c_, b] for a, b, c_ in T], cs + cs); cloth(n_v, n_f, [1 if i < 52 else .5 if i < 65 else .12 if i < 78 else .02 for i in range(130)])
 if O["crown"] == "tall": rings([loop(.036, 1.00), loop(.036, 1.09), loop(.060, 1.10), loop(.062, 1.02)], lambda i, j: GOLD, 1, False)
 if O["crown"] == "tall": rings([loop(.060, 1.00), loop(.110, .96, zoff=-.004), loop(.146, .80, zoff=-.010), loop(.148, .87, zoff=-.010), loop(.160, .87, zoff=-.011), loop(.163, .74, zoff=-.012), loop(.192, .50, zoff=-.015), loop(.206, .20, zoff=-.017), loop(.214, .25, zoff=-.017), loop(.228, .22, zoff=-.017), loop(.244, .03, zoff=-.018)], lambda i, j: GOLD2 if i in (2, 4, 7) else GOLD, 1)
 for a, h, w in ((0, .100, .034), (.75, .062, .026), (-.75, .062, .026)) if O["crown"] == "tall" else ():
@@ -579,7 +588,7 @@ for row, (n, back, spread, ln) in enumerate(((5, .035, .55, .11), (5, .01, .36, 
 V = np.array(V)
 if RIG:
     B_ = np.vstack(BW); top = np.argsort(-B_, 1)[:, :4]; w4 = np.take_along_axis(B_, top, 1); w4 /= w4.sum(1, keepdims=True)
-    json.dump({"hands": HANDS, "hold": [2, 4 if O["holds"] else 5], "v": np.round(V, 4).tolist(), "f": F, "c": np.round(C, 3).tolist(), "g": G, "bones": GB, "b": top.tolist(), "w": np.round(w4, 3).tolist(), "shift": SHIFT, "grip": S.tolist(), "axis": a_.tolist()}, open(RIG, "w"))
+    json.dump({"cloth": CLOTH, "hands": HANDS, "hold": [2, 4 if O["holds"] else 5], "v": np.round(V, 4).tolist(), "f": F, "c": np.round(C, 3).tolist(), "g": G, "bones": GB, "b": top.tolist(), "w": np.round(w4, 3).tolist(), "shift": SHIFT, "grip": S.tolist(), "axis": a_.tolist()}, open(RIG, "w"))
     print("rig", len(F), len(V), len(B_), "scale", BIG, S_, V.min(0), V.max(0)); D["head"] = np.eye(3)
 json.dump({"v": np.round(V, 4).tolist(), "f": F, "c": C, "g": G, "palm": S.tolist(), "axis": a_.tolist(), "foot_l": Hd["foot.L"].tolist(), "low": float(V[:, 1].min()), "foot_r": Hd["foot.R"].tolist()}, open(OUT, "w"))
 print("triangles", len(F), "palm", S.round(2), "axis", a_.round(2), "feet", Hd["foot.L"].round(2), Hd["foot.R"].round(2), "low", V[:, 1].min())

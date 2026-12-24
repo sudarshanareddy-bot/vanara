@@ -20,7 +20,8 @@ static func wear(hero: SliceHero) -> MeshInstance3D:
 
 ## One of the others, standing by himself: Rama, Sita, Hanuman... (angada.py with WHO=<name>).
 ## `hands`: [left, right], each "grip", "open" or "flat"; empty: as he was made.
-static func figure(who: String, clip := "Idle", hands := []) -> Node3D:
+## `moving`: his clothes hang and swing (PolyCloth); otherwise they follow the bones.
+static func figure(who: String, clip := "Idle", hands := [], moving := false) -> Node3D:
 	var model := (load(AngadaLook.MODEL) as PackedScene).instantiate() as Node3D
 	for m in SliceActor._all(model, "MeshInstance3D"):
 		m.visible = false
@@ -28,7 +29,9 @@ static func figure(who: String, clip := "Idle", hands := []) -> Node3D:
 	var anim := AnimationPlayer.new()
 	model.add_child(anim)
 	anim.add_animation_library("", AngadaLook.clips(skel))
-	body(skel, "res://slice/poly/cast/%s.json" % who, null, hands)
+	var out := body(skel, "res://slice/poly/cast/%s.json" % who, null, hands, moving)
+	if out.has_meta("cloth"):
+		model.set_meta("cloth", out.get_meta("cloth"))
 	anim.play(clip)
 	model.set_meta("anim", anim)
 	return model
@@ -50,7 +53,7 @@ static func friend(v: SliceActor, who := "") -> bool:
 
 
 ## `made_on`: the bones the shape was made on, when they are not the ones it goes on.
-static func body(skel: Skeleton3D, file: String, made_on: Skeleton3D = null, hands := []) -> MeshInstance3D:
+static func body(skel: Skeleton3D, file: String, made_on: Skeleton3D = null, hands := [], moving := false) -> MeshInstance3D:
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(file))
 	var shift: float = d.get("shift", 0.0)
 	if shift != 0.0 and made_on == null: # narrower shoulders than Angada's
@@ -69,6 +72,8 @@ static func body(skel: Skeleton3D, file: String, made_on: Skeleton3D = null, han
 		if not int(h[2]) in wear:
 			for i in range(int(h[0]), int(h[1])):
 				off[i] = true
+	if moving:
+		off.merge(PolyCloth.of_faces(d))
 	var skin := Skin.new()
 	for n in d.bones:
 		if made_on == null:
@@ -125,6 +130,11 @@ static func body(skel: Skeleton3D, file: String, made_on: Skeleton3D = null, han
 	skel.add_child(out)
 	out.skeleton = NodePath("..")
 	out.extra_cull_margin = 1.0
+	if moving and d.has("cloth"):
+		var c := PolyCloth.new()
+		skel.add_child(c)
+		c.setup(skel, d, skin)
+		out.set_meta("cloth", c)
 	return out
 
 

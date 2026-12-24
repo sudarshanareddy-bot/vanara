@@ -93,6 +93,9 @@ func _wood() -> void:
 
 
 func _moment(t: float) -> void:
+	if opt.get("cut", "") == "walk":
+		_stroll(t)
+		return
 	var u := smoothstep(0.0, 1.0, (t - float(opt.from)) / maxf(float(opt.to) - float(opt.from), 0.1))
 	cam.fov = lerpf(34.0, 27.0, u) if opt.get("cut", "") != "near" else 21.0
 	cam.look_at_from_position(Vector3(1.3, 1.40, 5.0).lerp(Vector3(0.65, 1.52, 3.2), u), Vector3(-0.15, 1.00, 0).lerp(Vector3(0.0, 1.38, 0), u))
@@ -102,3 +105,14 @@ func _moment(t: float) -> void:
 	var own := f.global_transform.basis.orthonormalized()
 	# one hand at her heart, the other resting
 	palm(f, "R", f.global_transform * Vector3(0.015, 1.40 + 0.004 * sin(t * 1.6), 0.175), own * Vector3(-0.12, 0.10, 1.0), own * Vector3(1.0, 0.42, 0.0), own * Vector3(-0.8, -1.0, -0.1))
+
+
+## She walks through the grove in the wind, so that skirt and veil can be seen to move.
+func _stroll(t: float) -> void:
+	var f := sita
+	PolyCloth.wind = Vector3(-3.6 - 2.0 * sin(t * 1.3), 0.3, -1.0)
+	walk(f, func(s: float) -> Vector3: return Vector3(-1.7 + s * 0.96, 0, 0.55 + s * 0.28), 0.78 * t, 0.44, 0.07, t, {"DEF-spine.002": [0.0, 0, 0.03 * sin(t * 5.5)], "DEF-head": [0.02, 0.25, 0.0]}, 0.03)
+	var own := f.global_transform.basis.orthonormalized()
+	palm(f, "R", f.global_transform * Vector3(0.015, 1.36, 0.19), own * Vector3(-0.12, 0.10, 1.0), own * Vector3(1.0, 0.42, 0.0), own * Vector3(-0.8, -1.0, -0.1))
+	cam.fov = 30.0
+	cam.look_at_from_position(f.position + Vector3(0.9, 1.25, 4.3), f.position + Vector3(-0.12, 0.92, 0))

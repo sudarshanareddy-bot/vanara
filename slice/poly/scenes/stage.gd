@@ -331,7 +331,7 @@ func ground_at(x: float, z: float) -> Vector3:
 var bent := {} ## who -> the most his wrists have bent, in degrees: a check
 
 func person(who: String, at: Vector3, face: float, size := 1.0, hands := ["open", "open"], clip := "Idle") -> Node3D:
-	var f := PolyAngada.figure(who, clip, hands)
+	var f := PolyAngada.figure(who, clip, hands, true)
 	f.name = who
 	add_child(f)
 	f.position = at
@@ -341,6 +341,8 @@ func person(who: String, at: Vector3, face: float, size := 1.0, hands := ["open"
 	anim.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	f.set_meta("skel", SliceActor._find(f, "Skeleton3D"))
 	f.set_meta("len", anim.get_animation(clip).length)
+	if f.has_meta("cloth"):
+		cloths.append(f.get_meta("cloth"))
 	begin(f, 0.4)
 	return f
 
@@ -572,6 +574,7 @@ func staff() -> Node3D: # held 1.25 above its foot
 
 # ------------------------------------------------------------------ one picture, or a film
 ## pic at=2.5 out=x.png   or   film out=folder from=0 to=7 (24 pictures a second)
+var cloths: Array[PolyCloth] = []
 var clocks := [] ## materials that move with the time of the scene
 var opt := {"out": "/tmp/x.png", "at": "1.0", "from": "0", "to": "6", "fps": "24"}
 
@@ -587,7 +590,14 @@ func play(moment: Callable) -> void:
 	var n := int((float(opt.to) - float(opt.from)) * float(opt.fps)) if film else 1
 	for i in n:
 		var t := float(opt.from) + i / float(opt.fps) if film else float(opt.at)
+		if i == 0: # the cloth has been hanging for a while when the picture begins
+			for k in 36:
+				moment.call(maxf(t - (36 - k) / 24.0, 0.0))
+				for c in cloths:
+					c.step(1.0 / 24.0)
 		moment.call(t)
+		for c in cloths:
+			c.step(1.0 / float(opt.fps))
 		PolyGreen.wind().set_shader_parameter("t", t)
 		for m: ShaderMaterial in clocks:
 			m.set_shader_parameter("t", t)
