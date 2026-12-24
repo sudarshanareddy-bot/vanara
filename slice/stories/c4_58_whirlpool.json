@@ -1,0 +1,30 @@
+{
+	"about": "The Whirlpool",
+	"films": {
+		"opening": [
+			{
+				"picture": "search",
+				"from": [0.6, 0.5, 0.5],
+				"to": [0.5, 0.45, 0.9],
+				"tag": "Valmiki, Yuddha Kanda 22",
+				"says": "On the second day, twenty yojanas. A storm broke the work apart, and they tied it together again. On the third day the water ahead of them began to turn."
+			}
+		]
+	},
+	"cast": {"nala": [{"when": ["!said:turning"], "at": [1.6, 1.6], "yaw": 225}], "nila": [{"when": ["!said:turning"], "at": [-2.4, 2], "yaw": 130}]},
+	"talks": [
+		{
+			"id": "turning",
+			"who": "nala",
+			"when": ["!said:turning"],
+			"lines": [
+				["nala", "Eleven stones. It took eleven stones, all from the same pier, and it chewed them."],
+				["nila", "I threw a rock at it. A round one."],
+				["nala", "It has chains on it, prince. I saw them when it turned over. Old iron, sunk right into the hide. Something is pulling it."],
+				["angada", "It is not hungry, then. It is hurting."]
+			],
+			"calls": "Do not go any further! Not that way!"
+		}
+	],
+	"earned": [{"card": "makara", "when": ["stage:won"]}]
+}

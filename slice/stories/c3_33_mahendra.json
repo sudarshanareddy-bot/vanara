@@ -18,7 +18,10 @@
 			}
 		]
 	},
-	"cast": {"jambavan": [{"when": [], "at": [1.6, 1.6], "yaw": 225}], "hanuman": [{"when": ["done:summit", "!said:bye"], "at": [4, 99], "yaw": 180}]},
+	"cast": {
+		"jambavan": [{"when": [], "at": [1.6, 1.6], "yaw": 225}],
+		"hanuman": [{"when": ["done:summit", "!said:bye"], "at": [4, 101], "yaw": 180, "size": 2.6}]
+	},
 	"talks": [
 		{
 			"id": "shake",

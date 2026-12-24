@@ -1,0 +1,125 @@
+{
+	"about": "Written by tools/levels (ch4.py). See tools/levels/kit.py before changing it by hand.",
+	"format": 1,
+	"id": "c4_58_whirlpool",
+	"name": "The Whirlpool",
+	"kicker": "CHAPTER FOUR",
+	"intro": "On the third day the sea opens like a mouth, and begins to eat the bridge.",
+	"number": 58,
+	"chapter": 4,
+	"source": "Side story",
+	"goal": "Reach the broken span",
+	"seed": 158,
+	"realm": "bridge",
+	"start": [0, 0],
+	"trail": [
+		[0, 0, 0, 0, 5.0],
+		[0, 0, 2, 20, 3.2],
+		[2, 20, 2, 20, 4.3],
+		[2, 20, -2, 38, 3.2],
+		[-2, 38, -2, 38, 5.0],
+		[-2, 38, 2, 54, 3.2],
+		[2, 54, 2, 54, 4.3],
+		[2, 54, 0, 78, 3.2],
+		[0, 78, 0, 78, 10.1],
+		[0, 78, 0, 78, 13.0]
+	],
+	"sky": {"time": "evening", "weather": "clouds", "changes": []},
+	"tasks": [
+		{
+			"type": "talk",
+			"id": "t_turning",
+			"title": "Nala, son of Vishvakarma",
+			"kicker": "CHAPTER FOUR",
+			"goal": "Speak with Nala, son of Vishvakarma",
+			"area": [0, 0, 7],
+			"entry": [0, 0],
+			"main": true,
+			"say": "turning",
+			"clear": [[0, 0, 7]]
+		},
+		{
+			"type": "marks",
+			"id": "ropes",
+			"title": "Tie It Down",
+			"kicker": "CHAPTER FOUR",
+			"goal": "Drive the mooring posts",
+			"area": [2, 20, 6],
+			"entry": [2, 20],
+			"after": "t_turning",
+			"main": true,
+			"done": {"title": "It holds, for now", "lore": "The ropes sing like the strings of a veena."},
+			"what": "timber",
+			"by": "blow",
+			"blows": 2,
+			"marks": [[-1, 21], [5, 21], [2, 24]],
+			"guards": [{"kind": "scout", "at": [4.5, 24.3]}, {"kind": "scout", "at": [-0.5, 15.7]}],
+			"clear": [[2, 20, 6]]
+		},
+		{
+			"type": "fight",
+			"id": "sorcerers",
+			"title": "Those Who Hold the Chain",
+			"kicker": "CHAPTER FOUR",
+			"goal": "Beat the sorcerers who drive the beast",
+			"area": [-2, 38, 7],
+			"entry": [-2, 38],
+			"after": "ropes",
+			"main": true,
+			"done": {"title": "The chain goes slack", "lore": "But the hooks are still in."},
+			"guards": [
+				{"kind": "sorcerer", "at": [0.1, 41.6]},
+				{"kind": "warrior", "at": [2.1, 37.1]},
+				{"kind": "archer", "at": [-1.6, 33.8]},
+				{"kind": "sorcerer", "at": [-5.8, 36.3]},
+				{"kind": "scout", "at": [-4.8, 41.1]}
+			],
+			"clear": [[-2, 38, 8.0]]
+		},
+		{
+			"type": "reach",
+			"id": "run",
+			"title": "Towards the Whirl",
+			"kicker": "CHAPTER FOUR",
+			"goal": "Cross the broken span",
+			"area": [2, 54, 6],
+			"entry": [2, 54],
+			"after": "sorcerers",
+			"main": true,
+			"done": {"title": "It looks at you", "lore": "One eye, as big as a door, and quite mad with pain."},
+			"clear": [[2, 54, 6]]
+		}
+	],
+	"lamps": [
+		{"id": "span", "name": "The Third Day's Span", "at": [5, 1], "wake": [3.0, 1.2]},
+		{"id": "edge", "name": "The Edge of the Whirl", "at": [6.5, 52], "wake": [4.5, 52.2]}
+	],
+	"camps": [],
+	"hazards": [{"kind": "rocks", "area": [-2.0, 38.0, 14], "every": 1.8, "dmg": 12, "when": ["done:t_turning", "!done:run"]}],
+	"places": [{"id": "start", "name": "From the beginning", "what": "On the third day the sea opens like a mouth, and begins to eat the bridge."}],
+	"gift": "ocean",
+	"land": {"middle": [0, 39.0], "half": [19, 65.0]},
+	"boss": {"file": "makara", "at": [0, 78], "ring": 15.5, "burnt": 15.0, "lamp": "edge", "goal": "Break the chains of the makara"},
+	"ending": {
+		"title": "IT HOLDS THE BRIDGE",
+		"text": "It sinks without a sound. Then the sagging span rises, a hand's breadth at a time, and stays up. Something very large is underneath, and it means to be useful.",
+		"page": "It Holds the Bridge",
+		"kicker": "The Whirlpool",
+		"says": "It sinks without a sound. Then the sagging span rises, a hand's breadth at a time, and stays up. Something very large is underneath, and it means to be useful."
+	},
+	"country": {
+		"hills": 1,
+		"places": [
+			{
+				"name": "Mahendra",
+				"kind": "hill",
+				"at": [230, 260],
+				"r": 130,
+				"h": 110,
+				"note": "The hill from which Hanuman leapt",
+				"map": [-0.4, -0.5]
+			}
+		]
+	},
+	"story": "c4_58_whirlpool"
+}

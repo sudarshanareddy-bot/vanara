@@ -1,0 +1,229 @@
+{
+	"about": "Written by tools/levels (ch4.py). See tools/levels/kit.py before changing it by hand.",
+	"format": 1,
+	"id": "c4_52_anger",
+	"name": "Rama's Anger",
+	"kicker": "CHAPTER FOUR",
+	"intro": "For three days Rama has lain on the grass and asked the sea politely. The sea has not answered.",
+	"number": 52,
+	"chapter": 4,
+	"source": "Valmiki, Yuddha Kanda 21 and 22",
+	"goal": "Get the camp away from the water",
+	"seed": 152,
+	"realm": "shore",
+	"start": [-6, 0],
+	"trail": [
+		[-6, 0, -6, 0, 5.8],
+		[-6, 0, -8, 20, 3.2],
+		[-8, 20, -8, 20, 5.0],
+		[-8, 20, 4, 36, 3.2],
+		[4, 36, 4, 36, 5.8],
+		[4, 36, 16, 50, 3.2],
+		[16, 50, 16, 50, 5.0],
+		[16, 50, 10, 68, 3.2],
+		[10, 68, 10, 68, 5.8],
+		[10, 68, 22, 84, 3.2],
+		[22, 84, 22, 84, 7.2]
+	],
+	"sky": {
+		"time": "evening",
+		"weather": "clouds",
+		"changes": [{"after": "huts", "time": "dusk", "weather": "monsoon"}, {"after": "top", "time": "morning", "weather": "clear"}]
+	},
+	"tasks": [
+		{
+			"type": "talk",
+			"id": "t_bow",
+			"title": "Rama",
+			"kicker": "CHAPTER FOUR",
+			"goal": "Speak with Rama",
+			"area": [-6, 0, 8],
+			"entry": [-6, 0],
+			"main": true,
+			"say": "bow",
+			"clear": [[-6, 0, 8]]
+		},
+		{
+			"type": "marks",
+			"id": "huts",
+			"title": "Everybody Out!",
+			"kicker": "CHAPTER FOUR",
+			"goal": "Warn the sleepers",
+			"area": [-8, 20, 7],
+			"entry": [-8, 20],
+			"after": "t_bow",
+			"main": true,
+			"done": {"title": "They run", "lore": "Behind them the water stands up, and looks for them."},
+			"what": "scared",
+			"marks": [[-11, 23], [-4, 20], [1, 39], [7, 38]],
+			"each": [
+				["Sleeper", "Whose turn is it to... oh!"],
+				["Cook", "The sea is boiling. Is it meant to boil?"],
+				["Old bear", "Wake my brother!"],
+				["Laghu", "Which way is up?"]
+			],
+			"clear": [[-8, 20, 7]]
+		},
+		{
+			"type": "escort",
+			"id": "down",
+			"title": "The Healer and His Herbs",
+			"kicker": "CHAPTER FOUR",
+			"goal": "Bring old Sushena up the dune",
+			"area": [4, 36, 8],
+			"entry": [4, 36],
+			"after": "huts",
+			"main": true,
+			"done": {"title": "Grandfather is on dry land", "lore": "He is already telling somebody that they are standing wrongly."},
+			"name": "Sushena",
+			"look": "runner",
+			"tint": "e0dcd0",
+			"at": [4.0, 36.0],
+			"path": [[10.0, 43.0], [16.0, 50.0]],
+			"waves": [{"at": 1, "guards": [["scout", 17.8, 55.1], ["warrior", 19.5, 45.9], ["scout", 10.7, 49.1]]}],
+			"hp": 190,
+			"pace": 3.0,
+			"intro": "Your mother's father will not leave without his herbs.",
+			"asks": "I am ready. I was ready an hour ago. Carry this. And this.",
+			"thanks": "Forty kinds of root, all dry. Good boy. You have Tara's elbows.",
+			"danger": "Raiders! In this weather!",
+			"clear": [[4, 36, 8]]
+		},
+		{
+			"type": "carry",
+			"id": "whales",
+			"title": "What the Sea Threw Out",
+			"kicker": "CHAPTER FOUR",
+			"goal": "Carry the stranded turtles to the pool",
+			"area": [10, 68, 8],
+			"entry": [10, 68],
+			"after": "down",
+			"main": true,
+			"done": {"title": "They are not afraid of you", "lore": "Whales and serpents and turtles, all of them running from the same bow."},
+			"items": [[6, 69], [14, 70], [10, 65]],
+			"to": [[10, 73, 0]],
+			"what": "turtle",
+			"name": "A sea turtle",
+			"pace": 0.7,
+			"clear": [[10, 68, 8]]
+		},
+		{
+			"type": "reach",
+			"id": "top",
+			"title": "Higher!",
+			"kicker": "CHAPTER FOUR",
+			"goal": "Run to the top of the dune",
+			"area": [22, 84, 10],
+			"entry": [22, 84],
+			"after": "whales",
+			"main": true,
+			"done": {"title": "The sea parts", "lore": "And somebody comes up out of it, slowly, hung with weeds and pearls."},
+			"clear": [[22, 84, 10]]
+		},
+		{
+			"type": "talk",
+			"id": "t_ocean",
+			"title": "The Ocean",
+			"kicker": "CHAPTER FOUR",
+			"goal": "Speak with The Ocean",
+			"area": [22, 84, 10],
+			"entry": [22, 84],
+			"after": "top",
+			"main": true,
+			"say": "ocean",
+			"clear": [[22, 84, 10]]
+		}
+	],
+	"lamps": [
+		{"id": "grass", "name": "The Bed of Grass", "at": [0, 1], "wake": [-2.0, 1.2]},
+		{"id": "dune", "name": "The High Dune", "at": [21, 46], "wake": [19.0, 46.2]}
+	],
+	"buildings": [["hut", 3, 23, -1.5, 0.9], ["hut", -7, 41, 1.4, 0.9]],
+	"hills": [
+		[10.4, -11.6, 7.2, 5.9],
+		[10.2, -11.3, 3.7, 4.4],
+		[-11.1, 59.0, 7.8, 6.1],
+		[-22.4, 2.2, 7.0, 4.8],
+		[-23.2, 3.1, 3.6, 3.6],
+		[-21.2, 35.9, 7.2, 5.0],
+		[-22.1, 37.1, 3.8, 3.7],
+		[14.8, 8.8, 9.0, 4.3],
+		[2.5, 94.1, 8.3, 6.0],
+		[2.0, 93.5, 4.3, 4.5],
+		[31.8, 61.9, 8.8, 5.1],
+		[31.8, 63.4, 4.6, 3.8],
+		[36.0, 37.4, 7.4, 4.6],
+		[35.0, 98.2, 6.1, 4.5]
+	],
+	"rises": [[22, 84, 36, 10, 9], [16, 50, 26, 4, 6]],
+	"palms": [
+		[16.1, 38.6],
+		[5.0, 75.9],
+		[2.6, 5.8],
+		[-15.2, 14.4],
+		[5.2, 57.2],
+		[9.4, 28.4],
+		[35.8, 90.1],
+		[30.2, 92.2],
+		[-0.2, 71.2],
+		[-0.9, 62.1],
+		[-6.8, 33.1],
+		[-9.1, 48.4],
+		[27.2, 50.9],
+		[13.0, 30.4],
+		[-11.6, 8.6],
+		[32.5, 76.2]
+	],
+	"animals": [
+		{"kind": "macaque", "at": [33.5, 77.9]},
+		{"kind": "peacock", "at": [32.0, 48.1]},
+		{"kind": "chital", "at": [-14.1, -7.1]},
+		{"kind": "macaque", "at": [-15.0, 2.7]},
+		{"kind": "macaque", "at": [-18.8, 13.0]},
+		{"kind": "peacock", "at": [27.3, 69.8]},
+		{"kind": "chital", "at": [36.5, 88.6]},
+		{"kind": "kite", "at": [-8, 20], "up": -1},
+		{"kind": "myna", "at": [16, 50], "up": -1},
+		{"kind": "kite", "at": [22, 84], "up": -1}
+	],
+	"camps": [],
+	"hazards": [
+		{"kind": "lightning", "area": [-8.0, 20.0, 18], "every": 2.4, "dmg": 12, "when": ["said:bow", "!done:top"]},
+		{"kind": "lightning", "area": [16.0, 50.0, 16], "every": 2.4, "dmg": 12, "when": ["done:huts", "!done:top"]}
+	],
+	"tides": [
+		{"when": ["said:bow"], "level": -0.6, "secs": 25},
+		{"when": ["done:huts"], "level": 0.7, "secs": 40},
+		{"when": ["done:down"], "level": 2.2, "secs": 45}
+	],
+	"places": [
+		{
+			"id": "start",
+			"name": "From the beginning",
+			"what": "For three days Rama has lain on the grass and asked the sea politely. The sea has not answered."
+		}
+	],
+	"ending": {
+		"title": "NOBODY ASKED",
+		"text": "Everybody looks at Nala. Nala looks at the sea, and holds up his thumb, and shuts one eye.",
+		"page": "Nobody Asked",
+		"kicker": "Rama's Anger",
+		"says": "Everybody looks at Nala. Nala looks at the sea, and holds up his thumb, and shuts one eye."
+	},
+	"land": {"middle": [7.0, 42.0], "half": [41.0, 66.0]},
+	"country": {
+		"hills": 1,
+		"places": [
+			{
+				"name": "Mahendra",
+				"kind": "hill",
+				"at": [230, 260],
+				"r": 130,
+				"h": 110,
+				"note": "The hill from which Hanuman leapt",
+				"map": [-0.4, -0.5]
+			}
+		]
+	},
+	"story": "c4_52_anger"
+}

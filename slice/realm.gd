@@ -8,7 +8,7 @@ const FILE := "res://slice/realms.json"
 const FIRST := {
 	"id": "jungle", "name": "Jungle",
 	"water": "river", "level": -8.0, "bed": -12.5, "deep": [0.008, 0.036, 0.030], "shallow": [0.045, 0.10, 0.055],
-	"walls": 0.0, "low_a": [0.15, 0.24, 0.07], "low_b": [0.29, 0.37, 0.11], "earth": [1, 1, 1], "leaf": [1, 1, 1], "sand": -99.0, "sand_col": [0.62, 0.5, 0.33],
+	"walls": 0.0, "low_a": [0.15, 0.24, 0.07], "low_b": [0.29, 0.37, 0.11], "earth": [1, 1, 1], "leaf": [1, 1, 1], "sand": -99.0, "sand_col": [0.44, 0.365, 0.25],
 	"thin": 0.0, "dead": 0.0, "grass": 1.0, "far": true, "stone": [1, 1, 1], "moss": 1.0, "groves": [],
 	"colour": 1.0, "sun": 1.0, "haze": 0.0, "air": [1, 1, 1], "life": true,
 }

@@ -1,0 +1,37 @@
+{
+	"about": "The Squirrel",
+	"cast": {"laghu": [{"when": ["!said:busy"], "at": [1.6, 1.6], "yaw": 225}], "rama": [{"when": ["done:sand"], "at": [4, 64], "yaw": 207}]},
+	"talks": [
+		{
+			"id": "busy",
+			"who": "laghu",
+			"when": ["!said:busy"],
+			"lines": [
+				["laghu", "There are turtles, prince. And the water is going away from them."],
+				["angada", "Did you tell Nala?"],
+				["laghu", "He said, \"After the seventeenth course.\" I do not think that turtles know about courses."],
+				["angada", "No. Come on."]
+			],
+			"calls": "Prince, are you very busy?"
+		},
+		{
+			"id": "stripes",
+			"who": "rama",
+			"when": ["done:sand", "!said:stripes"],
+			"lines": [
+				["bear", "Ha! Look at it! It thinks that it is building a bridge!"],
+				["rama", "It is building a bridge."],
+				["bear", "My lord, it carries a spoonful!"],
+				["rama", "How much do you carry, compared with what you are able to? It carries all it can. Come here, little one."],
+				["angada", "He is... he is thanking it."],
+				["rama", "I could not do this without you. I thought that somebody ought to say so."],
+				[
+					"angada",
+					"(Three stripes, where his fingers were. He shot my father from behind a tree. And he bends down for a squirrel. I do not know what to do with that.)"
+				]
+			],
+			"calls": "Wait. Do not laugh."
+		}
+	],
+	"earned": [{"card": "squirrel", "when": ["said:stripes"]}]
+}

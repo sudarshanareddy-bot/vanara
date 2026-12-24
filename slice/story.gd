@@ -307,6 +307,7 @@ func _enter(who: String, at: Vector3, s: Dictionary) -> SliceVanara:
 	add_child(fig)
 	fig.setup(p.look, Color(p.get("tint", "ffffff")))
 	fig.rotation.y = deg_to_rad(s.yaw)
+	fig.scale = Vector3.ONE * float(s.get("size", 1.0)) # Hanuman when he grows, the Ocean
 	fig.position = at
 	if not s.has("there") and not fig.bare:
 		var up := _tree_by(at)
@@ -456,7 +457,7 @@ func _input(ev: InputEvent) -> void:
 
 # ------------------------------------------------------------------ the camera of a talk
 func _head(n: Node3D) -> Vector3:
-	return n.global_position + Vector3(0, 1.72 if n == lv.hero else 1.44, 0)
+	return n.global_position + Vector3(0, 1.72 if n == lv.hero else 1.44 * n.scale.y, 0)
 
 
 ## Over the listener's shoulder at the one who speaks.

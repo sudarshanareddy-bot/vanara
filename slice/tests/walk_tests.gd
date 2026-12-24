@@ -277,7 +277,9 @@ func _do(m: SliceTask) -> void:
 				if lv.elapsed - leg_at > 25.0:
 					print("    stuck on the way: point %d of %d, at %s, wants %s" % [m._leg, m.d.path.size(), m.who.position, m.d.path[mini(m._leg, m.d.path.size() - 1)]])
 					return
-				if m.who and is_instance_valid(m.who) and _flat(m.who.position, h.position) > 4.0:
+				if m.d.rides and m._leg < m.d.path.size():
+					await _go(m._at(m.d.path[m._leg]), 3.0)
+				elif m.who and is_instance_valid(m.who) and _flat(m.who.position, h.position) > 4.0:
 					await _go(m.who.position, 3.0)
 				_stop()
 				await t._frames(3)

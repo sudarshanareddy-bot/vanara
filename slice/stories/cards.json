@@ -42,7 +42,16 @@
 		"waiting",
 		"varuna",
 		"simhika",
-		"madhuvana"
+		"madhuvana",
+		"envoy",
+		"shukacurse",
+		"ocean",
+		"quarrying",
+		"vishvakarma",
+		"floating",
+		"squirrel",
+		"makara",
+		"fivedays"
 	],
 	"cards": {
 		"vanaras": {
@@ -380,6 +389,78 @@
 			"picture": "grove",
 			"view": [0.5, 0.5, 0.7],
 			"text": "On the way home the searchers come to Madhuvana, Sugriva's own honey grove, guarded by his uncle Dadhimukha. They ask Angada, and he gives them leave. They drink, sing, laugh, wrestle, fall asleep and break down the trees, and when Dadhimukha tries to stop them it goes badly for him.\n\nHe flies to Sugriva to complain. Sugriva is delighted: they would never have dared, he says, if they had not found Sita."
+		},
+		"envoy": {
+			"title": "No Envoy, but a Spy",
+			"tag": "Valmiki",
+			"where": "Yuddha Kanda 20 and 24",
+			"picture": "shuka",
+			"view": [0.5, 0.5, 0.6],
+			"text": "Ravana sends Shuka in the shape of a bird to win Sugriva over. The vanaras leap up, pull him from the sky and beat him. He cries out that an envoy may not be killed, and Rama has them stop.\n\nLater it is Angada who says that this is no envoy: he has been counting the army. So he stays tied up until the bridge is finished, and then Rama lets him go."
+		},
+		"shukacurse": {
+			"title": "The Meal That Went Wrong",
+			"tag": "Later tradition",
+			"where": "Adhyatma Ramayana, Yuddha Kanda",
+			"picture": "shuka",
+			"view": [0.3, 0.5, 0.5],
+			"text": "Shuka, the story goes, was a forest sage. The rakshasa Vajradamshtra hated him. When the sage Agastya came to eat, the rakshasa took on a false shape and had meat put into the food. Agastya cursed his host to become a rakshasa, and then, learning the truth, set an end to it: when he had seen Rama and spoken well of him to Ravana, he would be free."
+		},
+		"ocean": {
+			"title": "The Ocean Speaks",
+			"tag": "Valmiki",
+			"where": "Yuddha Kanda 21 and 22",
+			"picture": "council",
+			"view": [0.4, 0.5, 0.6],
+			"text": "For three nights Rama waits on a bed of grass. Then he strings his bow, and the sea begins to smoke and boil. The Ocean himself rises, dark as a beryl, wearing red garlands and jewels. It is my nature, he says, to be deep and not to be crossed.\n\nHe tells Rama about Nala, son of Vishvakarma, who has his father's gift, and promises to bear what Nala builds. Nala says modestly that it is all true, but that nobody had asked him."
+		},
+		"quarrying": {
+			"title": "Trees and Mountain Tops",
+			"tag": "Valmiki",
+			"where": "Yuddha Kanda 22",
+			"picture": "kishkindha",
+			"view": [0.5, 0.5, 0.7],
+			"text": "The vanaras tear up whole trees and hilltops, sal and ashvakarna, bamboo and coconut palms, and carry them to the shore. Some hold measuring cords, some measuring rods. Rocks as big as elephants fall into the water with a great noise.\n\nIn this account of a building site, told more than two thousand years ago, somebody is even checking that the line is straight."
+		},
+		"vishvakarma": {
+			"title": "The Builder of the Gods",
+			"tag": "Valmiki",
+			"where": "Yuddha Kanda 22 and Bala Kanda 17",
+			"picture": "council",
+			"view": [0.6, 0.5, 0.5],
+			"text": "Vishvakarma is the architect of the gods. He built Lanka, long before Ravana took it. Nala is his son, and has his skill by a promise that Vishvakarma gave to Nala's mother.\n\nSo the bridge to Lanka is built by the son of the one who built Lanka."
+		},
+		"floating": {
+			"title": "Stones That Float",
+			"tag": "Later tradition",
+			"where": "The Ocean's promise, and Rama's name",
+			"picture": "search",
+			"view": [0.5, 0.5, 0.7],
+			"text": "In Valmiki the bridge holds because the Ocean promised to bear it, and because Nala knows his trade. Later tradition tells it with more tenderness: the stones floated because Rama's name was written on every one of them.\n\nPeople still write the name on bricks and stones today. Both stories are about the same thing. A stone alone sinks."
+		},
+		"squirrel": {
+			"title": "The Squirrel's Stripes",
+			"tag": "Later tradition",
+			"where": "Ranganatha Ramayana (Telugu), and folk tales all over India",
+			"picture": "grove",
+			"view": [0.5, 0.6, 0.5],
+			"text": "Valmiki does not tell this story. It appears in the Telugu Ranganatha Ramayana and lives on in every Indian language: a squirrel rolls in the sand and shakes it out on the bridge to fill the cracks. When the vanaras laugh, Rama strokes its back, and his fingers leave the stripes that the palm squirrel wears to this day.\n\nPeople still say \"a squirrel's service\" for a small thing given with a whole heart."
+		},
+		"makara": {
+			"title": "The Beast That Varuna Rides",
+			"tag": "Side story",
+			"where": "Indian art and temple carving",
+			"picture": "ravana",
+			"view": [0.5, 0.6, 0.5],
+			"text": "The makara is part crocodile, part elephant, part fish. Varuna rides one, and so does the river goddess Ganga. You can find it carved over the doors of temples all over India, with garlands pouring out of its mouth.\n\nThis makara, and its rescue, are ours. In Valmiki the Ocean keeps his promise and sends nobody against the bridge."
+		},
+		"fivedays": {
+			"title": "Five Days",
+			"tag": "Valmiki",
+			"where": "Yuddha Kanda 22",
+			"picture": "search",
+			"view": [0.5, 0.45, 0.8],
+			"text": "Fourteen yojanas on the first day, twenty on the second, twenty-one on the third, twenty-two on the fourth and twenty-three on the fifth: a hundred yojanas long and ten wide. It shone in the sea, says Valmiki, like the parting in a woman's hair, or like the Milky Way in the sky.\n\nHanuman carried Rama across it, and Angada carried Lakshmana."
 		}
 	}
 }

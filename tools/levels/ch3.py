@@ -34,7 +34,7 @@ def mahendra():
     L.escort("child", "One Small Vanara", 5, 3, "Carry the child off the shoulder of the hill", "child", rides=False, hp=130, pace=3.4, waves=[(0.35, 4, "scout scout warrior")],
              asks="I wanted to see him jump.", thanks="Can I see from here? I can see from here!", danger="They are ugly!", done=("Nobody else is up there", "Except one."))
     L.step("reach", "summit", "A Last Look", 6, "Run to the summit", done=("He fills the sky", "His tail is up like a banner. He looks down at you, from very high, and winks."))
-    L.stand("hanuman", 6, 0, 3)
+    L.stand("hanuman", 6, 0, 5, size=2.6)
     L.talk("bye", "hanuman", 6, [
         ("hanuman", "Is everybody down?"),
         ("angada", "Everybody. And one goat."),
