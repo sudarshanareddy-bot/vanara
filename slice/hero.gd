@@ -404,6 +404,7 @@ func _buttons(move: Vector3, dt: float) -> void:
 	_next_button(dt)
 	if Input.is_action_just_pressed("s_prev"):
 		_cycle(-1)
+	level.gifts.buttons(self, dt)
 	if Input.is_action_just_pressed("s_shield"):
 		level.devotion.raise_shield()
 	_wave_button(dt)

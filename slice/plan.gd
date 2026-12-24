@@ -18,6 +18,7 @@ const FIRST := {
 	"buildings": [], "ruins": [], "fallen": [], "stakes": [],
 	"lamps": [], "stones": [], "allies": [], "camps": [], "tasks": [], "boss": {}, "ending": {}, "animals": [], "story": "", "places": [],
 	"country": {}, "boulders": [], "lookouts": [],
+	"realm": "jungle", "gift": "", "powers": [], "film": "",
 	"traps": [], "loose": [], "journey": [], "sky": {"time": "day", "weather": "clear", "changes": []},
 }
 const GROVES := [{"trees": [["k_mango", 0.3], ["k_banyan", 0.2], ["k_peepal", 0.2], ["island_tree", 0.3]]}]
@@ -45,6 +46,7 @@ var boss := {} ## empty when nobody waits at the end
 var boss_at := Vector3.ZERO
 var ring := 0.0
 var groves: Array = [] ## {below, trees: [[kind, chance summed up]]}
+var realm := {} ## what kind of land it is (realm.gd)
 var trouble := "" ## why it could not be read, in plain words
 
 
@@ -118,6 +120,7 @@ static func filled(from: Dictionary, first: Dictionary) -> Dictionary:
 func take(from: Dictionary) -> void:
 	d = filled(from, FIRST)
 	d.sky = filled(d.sky, FIRST.sky)
+	realm = SliceRealm.of(d.realm)
 	id = d.id
 	title = d.name
 	middle = Vector2(d.land.middle[0], d.land.middle[1])
@@ -144,7 +147,7 @@ func take(from: Dictionary) -> void:
 	for b in d.burnt:
 		burnt.append(Vector3(b[0], b[1], b[2]))
 	groves = []
-	for g in d.groves if not d.groves.is_empty() else GROVES:
+	for g in d.groves if not d.groves.is_empty() else realm.groves if not realm.groves.is_empty() else GROVES:
 		var all: float = g.trees.reduce(func(sum, t): return sum + t[1], 0.0)
 		var up := 0.0
 		var summed := []

@@ -22,6 +22,7 @@ const ACTIONS := [
 	["s_power", "Bhakti Wave", "k:81", "b:3", true],
 	["s_shield", "Rama Nama shield", "k:82", "", true], # on a pad: hold the button of the Wave
 	["s_ally", "Call companions", "k:71", "", true], # on a pad: hold "next weapon"
+	["s_gift", "The gift of a god", "k:88", "b:4", true],
 	["s_heal", "Medicine", "k:70", "b:12", true],
 	["s_crouch", "Crouch", "k:4194326", "b:7", true],
 	["s_call", "Koel call", "k:86", "b:11", true],
@@ -37,7 +38,7 @@ const ACTIONS := [
 	["s_next", "Next weapon", "m:5", "b:14", false],
 	["s_prev", "Previous weapon", "m:4", "", false],
 	["s_map", "Map", "k:77", "", true], # on a pad: in the pause menu
-	["s_moves", "List of moves", "k:72", "b:4", true],
+	["s_moves", "List of moves", "k:72", "", true],
 	["s_pause", "Pause", "k:4194305", "b:6", false],
 	["s_aim_left", "", "", "a:2-", false],
 	["s_aim_right", "", "", "a:2+", false],

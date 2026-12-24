@@ -81,6 +81,9 @@ func girth() -> float:
 	return _limb.r(_t) if _limb else 0.0
 
 
+var lift := 0.0 ## seconds a wind or wings carry him (gifts/)
+
+
 func grounded() -> bool:
 	return state == "ground"
 
@@ -319,7 +322,10 @@ func _air(h: float, stick: Vector3) -> void:
 	else:
 		var flat := Vector3(vel.x, 0, vel.z).move_toward(stick * AIR_SPEED, (24.0 if stick.length() > 0.1 else 9.0) * h)
 		var g := 27.0
-		if vel.y < 0.0:
+		lift -= h
+		if lift > 0.0:
+			g = 17.0
+		elif vel.y < 0.0:
 			g = 34.0
 		elif not _jump_held and vel.y > 3.0:
 			g = 60.0 # a tap is a hop, a hold is a leap

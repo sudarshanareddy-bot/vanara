@@ -5,8 +5,10 @@ extends RefCounted
 ## Nothing here is an invisible wall. What lies round the land, the river, the
 ## hills and the thorns behind them, is the country's business (country.gd).
 
-const WATER := SliceCountry.WATER
-const BED := SliceCountry.BED
+static var WATER: float:
+	get: return SliceCountry.WATER
+static var BED: float:
+	get: return SliceCountry.BED
 const PAST := 58 ## metres kept past the land on every side: the hills he can climb
 const STEEP := 1.2 ## rise per metre above which ground is climbed, not walked
 const LIMB_FLAT := 0.42 ## limbs leaning flatter than this are walked along

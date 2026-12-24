@@ -78,6 +78,7 @@ func begin(place: String) -> void:
 	_from = place
 	_gifts()
 	lv.devotion.begin()
+	lv.gifts.begin()
 	lv.story.begin()
 	going = keeps
 	want()
@@ -122,6 +123,7 @@ func go_on() -> void:
 			d.queue_free()
 	for m in lv.missions:
 		m.recount()
+	lv.gifts.begin()
 	lv.devotion.recall()
 	lv.checkpoint = _safe(r.at)
 	h.revive(lv.checkpoint)

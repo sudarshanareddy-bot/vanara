@@ -25,6 +25,19 @@
 			"fog": [0.62, 0.58, 0.72], "fog_thick": 0.0045, "mist": 0.008, "mist_col": [0.84, 0.76, 0.92],
 			"colour": 1.08, "contrast": 1.06, "sight": 0.85, "night": 0.45, "petals": 0.5, "pollen": 0.0, "fireflies": 0.55, "halo": 1.5
 		},
+		"cave": {
+			"name": "Under the earth", "dome": 1.0, "top": [0.01, 0.012, 0.02], "sun": [0.62, 0.74, 1.0], "power": 0.42, "high": 74, "from": 200,
+			"sky": 0.62, "own": 1.0, "shade": [0.34, 0.42, 0.58], "back": 0.0,
+			"fog": [0.05, 0.07, 0.1], "fog_thick": 0.010, "mist": 0.004, "mist_col": [0.4, 0.5, 0.7],
+			"colour": 1.0, "contrast": 1.08, "sight": 0.6, "night": 0.9, "petals": 0.0, "pollen": 0.0, "fireflies": 0.35, "halo": 3.4,
+			"says": "Dark. Keep to the light you carry"
+		},
+		"glow": {
+			"name": "Light without a sun", "dome": 1.0, "top": [0.5, 0.36, 0.12], "sun": [1.0, 0.86, 0.55], "power": 1.9, "high": 66, "from": 160,
+			"sky": 1.05, "own": 0.8, "shade": [0.95, 0.8, 0.5], "back": 0.6,
+			"fog": [0.95, 0.76, 0.4], "fog_thick": 0.004, "mist": 0.006, "mist_col": [1.0, 0.86, 0.55],
+			"colour": 1.16, "contrast": 1.05, "sight": 1.0, "night": 0.0, "petals": 1.0, "pollen": 1.0, "fireflies": 0.4, "halo": 1.0
+		},
 		"night": {
 			"name": "Night", "dome": 1.0, "top": [0.03, 0.06, 0.16], "sun": [0.66, 0.84, 1.0], "power": 1.45, "high": 56, "from": 215,
 			"sky": 1.4, "own": 0.92, "shade": [0.47, 0.62, 0.80], "back": 0.22,

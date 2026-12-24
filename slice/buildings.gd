@@ -104,8 +104,10 @@ func _dress(lv: SliceLevel, n: Node3D, kind: String) -> void:
 
 
 func _stone(lv: SliceLevel, src: BaseMaterial3D, spec: Dictionary) -> ShaderMaterial:
-	if _mats.has(src):
-		return _mats[src]
+	var realm := lv.plan.realm
+	var key: String = "%d%s" % [src.get_instance_id(), realm.id]
+	if _mats.has(key):
+		return _mats[key]
 	var m := ShaderMaterial.new()
 	m.shader = load("res://slice/temple.gdshader")
 	m.set_shader_parameter("albedo_tex", lv._tex(spec.wall) if "wall" in spec else src.albedo_texture)
@@ -113,7 +115,7 @@ func _stone(lv: SliceLevel, src: BaseMaterial3D, spec: Dictionary) -> ShaderMate
 		m.set_shader_parameter("normal_tex", src.normal_texture)
 	m.set_shader_parameter("moss", lv._tex("mossy_rock/mossy_rock_diff_1k.jpg"))
 	m.set_shader_parameter("patches", lv.ground_mask)
-	m.set_shader_parameter("tint", spec.get("tint", Color.WHITE))
-	m.set_shader_parameter("age", spec.get("age", 1.0))
-	_mats[src] = m
+	m.set_shader_parameter("tint", spec.get("tint", Color.WHITE) * SliceRealm.col(realm.stone))
+	m.set_shader_parameter("age", spec.get("age", 1.0) * realm.moss)
+	_mats[key] = m
 	return m
