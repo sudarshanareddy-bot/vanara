@@ -173,16 +173,10 @@ func _shield() -> void:
 	h.bhakti = 20.0
 	await _tap("s_shield")
 	t._check(dv.shield.left <= 0.0, "not with an empty lotus")
-	# the gamepad: the Wave's button, held
+	# the gamepad: the shield has a button of its own, so the Wave comes at once
 	h.bhakti = 100.0
-	await _tap("s_power", 30)
-	await _wait(0.1)
-	t._check(dv.shield.left > 0.0 and h.power_cd <= 0.0, "on a pad, holding the Wave's button raises it")
-	dv.shield.lower()
-	h.bhakti = 100.0
-	await _tap("s_power", 4)
-	await _wait(0.1)
-	t._check(dv.shield.left <= 0.0 and h.power_cd > 0.0, "and a tap is still the Wave")
+	await _tap("s_power", 2)
+	t._check(dv.shield.left <= 0.0 and h.power_cd > 0.0, "the Wave does not raise the shield")
 
 
 func _great_tree() -> void:

@@ -77,7 +77,7 @@ func _title() -> void:
 
 
 func _settings() -> void:
-	for i in 4:
+	for i in ([4] if "controller" in OS.get_cmdline_user_args() else [0, 1, 2, 3, 4]):
 		await _page(func(): _menu().settings(_menu().title, i), "settings%d" % i)
 
 

@@ -1,0 +1,94 @@
+class_name SliceEye
+extends RefCounted
+## With a pad there is no mouse to point with. While he holds the aim button
+## (the one that also hangs him by the tail when a bough is near) his eye stays
+## on one foe: every blow, shot, throw and gift goes that way. A flick of the
+## right stick takes the next foe. Without a foe the same stick looks ahead.
+
+const REACH := 15.0
+const FAR := 28.0 ## with something that shoots
+const PEEK := 4.2
+
+var lv: SliceLevel
+var foe: SliceDemon
+var shown := 0.0 ## 0..1, for the sign over him
+var _rest := true ## has the stick come back since the last flick?
+var _peek := Vector3.ZERO
+
+
+func _init(level: SliceLevel) -> void:
+	lv = level
+
+
+func on() -> bool:
+	return foe != null and is_instance_valid(foe) and not foe.dead
+
+
+func reach() -> float:
+	return FAR if lv.hero.weapon in SliceMoves.SHOOTS else REACH
+
+
+func _fits(d: SliceDemon, more := 0.0) -> bool:
+	return is_instance_valid(d) and not d.dead and d.visible and not d.state in ["dormant", "emerge", "blink"] and d.position.distance_to(lv.hero.position) - d.radius < reach() + more
+
+
+## The foe nearest to where he looks. False when there is none.
+func take(h: SliceHero) -> bool:
+	var least := INF
+	foe = null
+	for d: SliceDemon in lv.demons:
+		if not _fits(d):
+			continue
+		var to: Vector3 = (d.position - h.position) * Vector3(1, 0, 1)
+		var cost := to.length() + (h.forward().angle_to(to) * 2.5 if to.length() > 0.3 else 0.0)
+		if cost < least:
+			least = cost
+			foe = d
+	if foe:
+		lv.audio.play("click", -12.0)
+	return foe != null
+
+
+func _turn(way: Vector3) -> void:
+	var best: SliceDemon = null
+	var least := INF
+	for d: SliceDemon in lv.demons:
+		if d == foe or not _fits(d):
+			continue
+		var to: Vector3 = (d.position - foe.position) * Vector3(1, 0, 1)
+		if to.length() < 0.1 or to.angle_to(way) > 1.15:
+			continue
+		var cost := to.length() * (1.0 + to.angle_to(way))
+		if cost < least:
+			least = cost
+			best = d
+	if best:
+		foe = best
+		lv.audio.play("click", -12.0)
+
+
+## Once a frame, from the camera. Answers how far it leans the way he looks.
+func peek(dt: float) -> Vector3:
+	var real := dt / maxf(Engine.time_scale, 0.1)
+	if foe and (not lv.using_pad or not is_instance_valid(foe) or not Input.is_action_pressed("s_hang") or not _fits(foe, 5.0)):
+		var held: bool = lv.using_pad and Input.is_action_pressed("s_hang") and lv.hero.input_enabled
+		foe = null
+		if held: # that one is down: on to the next
+			take(lv.hero)
+	shown = move_toward(shown, 1.0 if foe else 0.0, real * 6.0)
+	var want := Vector3.ZERO
+	if lv.using_pad and lv.mode == "play" and lv.hero.input_enabled and not lv.wheel_open:
+		var rs := Input.get_vector("s_aim_left", "s_aim_right", "s_aim_up", "s_aim_down")
+		var way := Vector3(-1, 0, 1).normalized() * rs.x - Vector3(1, 0, 1).normalized() * rs.y
+		if foe:
+			if rs.length() > 0.6 and _rest:
+				_rest = false
+				_turn(way)
+			elif rs.length() < 0.3:
+				_rest = true
+			want = ((foe.position - lv.hero.position) * Vector3(1, 0, 1) * 0.3).limit_length(PEEK)
+		else:
+			_rest = rs.length() < 0.3
+			want = way * PEEK
+	_peek = _peek.lerp(want, clampf(real * 5.0, 0.0, 1.0))
+	return _peek if _peek.length() > 0.02 else Vector3.ZERO

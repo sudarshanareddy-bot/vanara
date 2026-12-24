@@ -8,6 +8,10 @@ func button() -> String:
 	return "s_trap"
 
 
+func pressed() -> bool:
+	return SliceKeys.just("s_trap")
+
+
 func items() -> Array:
 	return hud.level.bag.traps()
 

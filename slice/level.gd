@@ -64,6 +64,7 @@ var cam_pitch := CAM_PITCH
 var boss: SliceDemon
 var boss_started := false
 var using_pad := false
+var mark := SliceEye.new(self) ## the foe he keeps his eye on, with a pad
 var wheel_open := false ## he is choosing a weapon: time nearly stops
 var shake_enabled := true
 var elapsed := 0.0
@@ -230,6 +231,8 @@ func ground(at: Array) -> Vector3:
 func aim_point() -> Vector3:
 	if using_pad or cam == null or not is_inside_tree():
 		var rs := Input.get_vector("s_aim_left", "s_aim_right", "s_aim_up", "s_aim_down")
+		if mark.on():
+			return mark.foe.global_position
 		if rs.length() > 0.3:
 			var right := Vector3(-1, 0, 1).normalized()
 			var fwd := Vector3(1, 0, 1).normalized()
@@ -1803,6 +1806,7 @@ func _tick_camera(dt: float) -> void:
 		cam_dist = lerpf(cam_dist, 10.5 if stage in ["boss", "won"] else 7.2, clampf(dt / maxf(Engine.time_scale, 0.1) * 6.0, 0, 1))
 	else:
 		cam_dist = lerpf(cam_dist, CAM_DIST + arena.back() + (3.0 if off and hero.mover.state != "hang" else (2.5 if hero.crouching else 0.0)), clampf(dt * (1.6 if cam_dist > CAM_DIST - 0.5 else 4.0), 0, 1))
+	focus += mark.peek(dt)
 	var follow := Vector3(6, 6.0 + absf(hero.mover.vel.y) * 0.4, 6) * dt
 	_cam_focus = Vector3(lerpf(_cam_focus.x, focus.x, minf(follow.x, 1)), lerpf(_cam_focus.y, focus.y, minf(follow.y, 1)), lerpf(_cam_focus.z, focus.z, minf(follow.z, 1)))
 	_cam_pos = _cam_target(_cam_focus)
@@ -1874,6 +1878,7 @@ func snap_camera() -> void:
 
 
 func kick(amount: float) -> void:
+	SliceKeys.buzz(minf(amount * 1.4, 0.7), minf(amount * 1.8, 0.9), clampf(0.08 + amount * 0.35, 0.08, 0.35))
 	if not shake_enabled:
 		return
 	_kick += Vector3(randf_range(-1, 1), randf_range(-0.5, 0.5), randf_range(-1, 1)).normalized() * amount

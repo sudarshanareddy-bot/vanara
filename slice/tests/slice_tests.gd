@@ -59,6 +59,9 @@ func _ready() -> void:
 	if "part=ui" in only:
 		await load("res://slice/tests/ui_tests.gd").new().run(self, lv)
 		return _done()
+	if "part=pad" in only:
+		await load("res://slice/tests/pad_tests.gd").new().run(self, lv)
+		return _done()
 	if "part=save" in only:
 		await load("res://slice/tests/save_tests.gd").new().run(self, lv)
 		return _done()
