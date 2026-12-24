@@ -65,7 +65,7 @@ func _ready() -> void:
 		if a.begins_with("ground="): # how high the land lies there
 			for q in a.substr(7).split("_"):
 				print("ground ", q, "  ", lv.height_at(q.split_floats(",")[0], q.split_floats(",")[1]))
-	if spots.is_empty() and OS.get_cmdline_user_args().any(func(q): return q.begins_with("ground=")):
+	if spots.is_empty() and Array(OS.get_cmdline_user_args()).any(func(q): return q.begins_with("ground=")):
 		get_tree().quit()
 		return
 	for k in spots:

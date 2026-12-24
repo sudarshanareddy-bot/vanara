@@ -7,8 +7,8 @@ const DIR := "res://slice/assets/build/"
 ## Houses, boats, war gear and palace things (docs/MODELS.md) are placed the same way, by their
 ## file's name here. They keep their own colours, and small ones are not solid.
 const THINGS_DIR := "res://slice/assets/things/"
-## These lie on the water, this deep in it (metres), wherever they are put.
-const AFLOAT := {"fishing_boat": 0.25, "rowing_boat": 0.3, "outrigger": 0.15, "sailing_boat": 1.0, "raft": 0.35, "warship": 1.5}
+## These lie on the water, this deep in it (metres), wherever they are put: shallow, so that no water shows inside.
+const AFLOAT := {"fishing_boat": 0.1, "rowing_boat": 0.0, "outrigger": 0.1, "sailing_boat": 0.7, "raft": 0.35, "warship": 1.5}
 ## And these hang in the air this high unless the level says how high (a sixth number in its place).
 const HUNG := {"hanging_lamp": 2.6, "pushpaka": 4.0, "honeycomb": 2.4, "bamboo_bridge": 0.4, "rope_bridge": 0.4}
 
