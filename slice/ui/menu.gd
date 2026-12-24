@@ -325,7 +325,7 @@ func _chapter(box: VBoxContainer, i: int) -> void:
 	for p: SlicePlan in mine:
 		_level(box, p, mine.size() > 1 or i > 0)
 	if i > 0:
-		box.add_child(SliceRow.make("note", "%d levels are planned. %s built yet." % [c[3], "None is" if mine.is_empty() else "%d %s" % [mine.size(), "is" if mine.size() == 1 else "are"]]))
+		box.add_child(SliceRow.make("note", "%d of %d levels are here. The others are side stories, still to come." % [mine.size(), c[3]]))
 
 
 ## A level and the places one can begin it from.

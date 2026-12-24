@@ -17,6 +17,7 @@ const SKILLS := {
 }
 
 var s
+var again := Callable() ## brings him back before the boss after a fall
 var number := 1 ## which throw of the dice
 var h: SliceHero
 var lv: SliceLevel
@@ -81,6 +82,8 @@ func run(from) -> void:
 			while h.dead:
 				await s._frame(Vector3.ZERO)
 			_was = h.hp
+			if again.is_valid():
+				await again.call()
 			continue
 		if h.hp < _was - 0.1:
 			lost += _was - h.hp

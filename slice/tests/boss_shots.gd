@@ -171,13 +171,18 @@ func _fair() -> void:
 		lv.arena.told["intro"] = true
 		h.bhakti = h.max_bhakti
 		h.salves = h.max_salves
-		h.mover.pos = gate
-		h.mover._go("ground")
-		await _at(gate)
-		lv._start_boss()
-		h.input_enabled = true
+		var enter := func():
+			await _wait(0.5)
+			h.mover.pos = gate
+			h.mover._go("ground")
+			await _at(gate)
+			lv.stage = "roam"
+			lv._start_boss()
+			h.input_enabled = true
+		await enter.call()
 		var p = load("res://slice/tests/boss_player.gd").new()
 		p.number = i
+		p.again = enter
 		await p.run(self)
 
 

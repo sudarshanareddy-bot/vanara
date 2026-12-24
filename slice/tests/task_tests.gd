@@ -200,7 +200,7 @@ func _escort(m: SliceEscort) -> void:
 		_stop()
 		await t._frames(2)
 	_stop()
-	t._check(m.done, "he reaches the great lamp (%.0f s, point %d of %d)" % [lv.elapsed - began, m._leg, m.d.path.size()])
+	t._check(m.done, "he reaches the great lamp (%.0f s, point %d of %d; he %s, Angada %s, afraid %s)" % [lv.elapsed - began, m._leg, m.d.path.size(), m.who.position if is_instance_valid(m.who) else null, h.position, m._foe_near()])
 
 
 func _defend(m: SliceDefend) -> void:
