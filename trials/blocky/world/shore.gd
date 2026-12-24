@@ -813,8 +813,8 @@ func _tick_camera(dt: float) -> void:
 
 const SHOTS := {
 	"two": [Vector3(-0.55, 2.35, 4.6), Vector3(0.15, 2.12, -1.0), 35, Vector3(-1.05, 1, -0.2), 0.42, "Idle", 0.5, false],
-	"solo": [Vector3(-0.25, 1.80, 3.25), Vector3(0.22, 1.80, -0.6), 38, Vector3(9, 0, 11), PI, "Idle", 0.5, false],
-	"solo_near": [Vector3(0.75, 2.40, 1.75), Vector3(0.28, 2.36, -0.4), 30, Vector3(9, 0, 11), PI, "Idle", 0.5, false],
+	"solo": [Vector3(-0.50, 2.15, 5.20), Vector3(0.10, 1.84, -0.5), 23.5, Vector3(9, 0, 11), PI, "Idle", 0.5, false],
+	"solo_near": [Vector3(0.90, 2.45, 2.70), Vector3(0.24, 2.36, -0.4), 22, Vector3(9, 0, 11), PI, "Idle", 0.5, false],
 	"face": [Vector3(-0.35, 2.75, 1.75), Vector3(-0.98, 2.62, -0.2), 30, Vector3(-1.05, 1, -0.2), 0.42, "Idle", 0.5, false],
 	"run": [Vector3(1.3, 3.1, 2.6), Vector3(1.0, 2.0, -5), 50, Vector3(0.3, 1, -2.2), PI + 0.35, "Jog_Fwd", 0.28, false],
 	"group": [Vector3(-1.2, 2.55, 6.4), Vector3(0.35, 2.05, -4.5), 40, Vector3(-1.75, 1, -0.4), 0.75, "Idle", 0.5, false],
@@ -916,8 +916,8 @@ func _shot() -> void:
 	var lens := CameraAttributesPractical.new() # a little blur far away, as a real lens has
 	lens.dof_blur_far_enabled = true
 	lens.dof_blur_far_distance = s[0].distance_to(s[1]) + 1.0
-	lens.dof_blur_far_transition = 26.0
-	lens.dof_blur_amount = 0.05
+	lens.dof_blur_far_transition = 14.0 if args.shot.begins_with("solo") else 26.0
+	lens.dof_blur_amount = 0.09 if args.shot.begins_with("solo") else 0.05
 	cam.attributes = lens
 	cam.fov = s[2]
 	cam.position = s[0]
@@ -956,17 +956,17 @@ func _solo() -> void:
 		var c: Vector3 = pt.call(f[2])
 		s.tri(a, b, c, (b - a).cross(c - a), Color(d.c[i][0], d.c[i][1], d.c[i][2]), Callable(), int(d.g[i]))
 	var n := Node3D.new()
-	n.add_child(s.node())
+	var s_node: MeshInstance3D = s.node()
+	n.add_child(s_node)
 	add_child(n)
 	n.scale = Vector3.ONE * 1.05
 	n.rotation.y = 0.62
-	n.position = Vector3(0, 1.0 - 0.088 * 1.05 - 0.015, -0.5)
+	n.position = Vector3(0, 1.0 - 0.088 * 1.05 + 0.01, -0.5)
 	# the gada stands on its head beside him, his hand round the grip
 	var g := Props.gada()
 	n.add_child(g)
 	var palm := Vector3(d.palm[0], d.palm[1], d.palm[2])
-	var foot := Vector3(palm.x - 0.22, 0.12, palm.z + 0.12)
-	var up := (foot - palm).normalized()
+	var up := -Vector3(d.axis[0], d.axis[1], d.axis[2])
 	g.basis = Basis(Quaternion(Vector3.UP, up)).scaled(Vector3.ONE * 0.88)
 	g.position = palm + up * 0.10
 	# the stone under his raised foot
@@ -979,6 +979,83 @@ func _solo() -> void:
 	env.ssil_enabled = true
 	env.ssil_intensity = 1.6
 	env.ssil_radius = 3.0
+	env.ambient_light_energy = 0.44
+	env.tonemap_exposure = 0.94
+	env.ambient_light_color = Color("b8b6b6")
+	for sun in land.find_children("*", "DirectionalLight3D", false, false):
+		if not (sun as DirectionalLight3D).shadow_enabled:
+			(sun as DirectionalLight3D).light_color = Color("d8cfc8")
+			continue
+		(sun as DirectionalLight3D).light_angular_distance = 0.6
+		(sun as DirectionalLight3D).shadow_normal_bias = 3.0
+		(sun as DirectionalLight3D).directional_shadow_max_distance = 40
+	for m in s_node.mesh.get_surface_count():
+		var mat: Material = s_node.mesh.surface_get_material(m)
+		if mat is StandardMaterial3D and mat.metallic > 0.5: # bright gold: less of the blue sky in it
+			mat.metallic = 0.32
+	_boulders([n.to_global(Vector3(d.foot_l[0], 0, d.foot_l[2])), n.to_global(Vector3(d.foot_r[0], 0, d.foot_r[2])), n.to_global(palm - up * -0.85)])
+	var rim := DirectionalLight3D.new() # a weak warm edge against the sky
+	rim.rotation_degrees = Vector3(-24, 160, 0)
+	rim.light_color = Color("ffcf9c")
+	rim.light_energy = 0.8
+	add_child(rim)
+
+
+## Round dark boulders half sunk in sand, and a deeper sea, for the pictures of one person.
+func _boulders(keep: Array) -> void:
+	for m in land.find_children("*", "MeshInstance3D", true, false):
+		var sea: ShaderMaterial = m.material_override as ShaderMaterial
+		if sea and sea.shader.resource_path.ends_with("sea.gdshader"):
+			sea.set_shader_parameter("shine", 0.35)
+			sea.set_shader_parameter("deep", Color(0.10, 0.215, 0.245))
+			sea.set_shader_parameter("shallow", Color(0.17, 0.33, 0.35))
+	var sand := Shape.new(null, 9)
+	var rim := []
+	for i in 22:
+		var a := TAU * i / 22.0
+		rim.append(Vector3(cos(a) * (9.0 + sin(i * 2.3)), 0.93, 2.6 + sin(a) * (5.4 + 0.6 * sin(i * 1.7))))
+	for i in 22:
+		sand.tri(Vector3(0, 1.02, 1.5), rim[i], rim[(i + 1) % 22], Vector3.UP, Color("c78a42"))
+	add_child(sand.node())
+	var r := RandomNumberGenerator.new()
+	r.seed = 12
+	var rock: StandardMaterial3D = Land.granite().duplicate() # finer, stronger speckles
+	rock.uv1_scale = Vector3.ONE * 1.3
+	var spots: Image = rock.albedo_texture.get_image()
+	spots.decompress()
+	for x in spots.get_width():
+		for y in spots.get_height():
+			var v := clampf((spots.get_pixel(x, y).r - 0.93) * 3.2 + 0.80, 0.45, 1.0)
+			spots.set_pixel(x, y, Color(v, v, v))
+	spots.generate_mipmaps()
+	rock.albedo_texture = ImageTexture.create_from_image(spots)
+	var kinds := []
+	for i in 5:
+		var b := Shape.new(null, 60 + i)
+		b.shade = 0.05
+		b.ball(Vector3.ZERO, Vector3(1, 0.50, 0.8), [Color("4c4646"), Color("414248"), Color("574d4a")][i % 3], Callable(), Shape.PLAIN, 0.11, 2)
+		var mesh: Mesh = b.mesh()
+		mesh.surface_set_material(0, rock)
+		kinds.append([mesh, []])
+	var set_: Array[Vector3] = []
+	for i in 2600:
+		var far := i > 1500
+		var z := r.randf_range(-38.0, -2.4) if far else r.randf_range(-2.6, 3.9)
+		var x := Land.bend(z) + r.randf_range(-Land.HALF, Land.HALF) if far else r.randf_range(-5.5, 5.5)
+		var size := r.randf_range(0.26, 0.58)
+		var ok := true
+		for k in keep:
+			ok = ok and Vector2(x - k.x, z - k.z).length() > size + 0.16
+		for o in set_:
+			if Vector2(x - o.x, z - o.z).length() < (size + o.y) * 0.80:
+				ok = false
+				break
+		if not ok:
+			continue
+		set_.append(Vector3(x, size, z))
+		kinds[i % 5][1].append(Transform3D(Basis(Vector3.UP, r.randf() * TAU).rotated(Vector3.RIGHT, r.randf_range(-0.12, 0.12)).scaled(Vector3.ONE * size), Vector3(x, 0.93 + r.randf_range(-0.05, 0.04), z)))
+	for k in kinds:
+		land.many(k[0], k[1])
 
 
 func _put(who: String, at: Vector3, face: float) -> void:

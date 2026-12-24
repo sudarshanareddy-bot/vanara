@@ -54,8 +54,9 @@ fore, hand = part("lowerarm"), part("wrist", "finger", "metacarpal")
 leg = part("upperleg", "lowerleg", "foot", "toe")
 headw = part("head", "jaw", "neck", "eye", "tongue", "oris", "levator", "orbicularis", "oculi", "risorius", "temporalis", "special0")
 
-SKIN, FUR, FUR2 = (.80, .55, .37), (.47, .285, .165), (.36, .21, .12)
-GOLD, GOLD2, RED, ORANGE = (.74, .455, .13), (.50, .27, .07), (.60, .07, .085), (.87, .36, .09)
+SKIN, HAIR, HAIR2 = (.84, .60, .43), (.125, .080, .062), (.085, .055, .045)
+MUZZLE = (.90, .69, .53)
+GOLD, GOLD2, RED, ORANGE = (.87, .56, .12), (.72, .40, .07), (.62, .05, .10), (.90, .40, .08)
 DARK = (.06, .04, .035)
 out = []  # [points, triangles, colours, metal, per-point weights]
 
@@ -109,62 +110,23 @@ def shell(sel, grow, n, col, metal=False, relax=0, thick=True):
         R = [t for a, b in rim for t in ((b, a, a + m), (b, a + m, b + m))]
         if R: out.append([Q, np.array(R), [np.array(cs[0]) * .8] * len(R), metal, np.vstack([w, w])])
 
-# --- fur and skin -----------------------------------------------------------------
-ishead = y > 1.52
-face = np.exp(-((x / .050) ** 4)) * (z > front - .085) * (y > ey - .096) * (y < ey + .046)
-fur_on = np.clip(1 - face * 1.6, 0, 1) * np.clip((y - (ey - .135)) / .05, 0, 1) * (headw > .5)
-fur_on = smooth(fur_on[:, None], ishead & np.isin(np.arange(N), used), 4)[:, 0]
-ear = (np.abs(x) > .072) & (np.abs(y - (ey - .005)) < .035) & (np.abs(z - .045) < .03)
-fur_on[ear] = 0
-p = v + nm2 * (fur_on * .015 + .012 * fur_on * np.clip((y - ey - .06) / .05, 0, 1))[:, None]
-crest = g(p, (0, ey + .11, .02), (.05, .05, .09)); p[:, 1] += .012 * crest
-calm = isin_used & (y > ey - .12) & (y < ey + .05) & (z > .04) & (np.linalg.norm(v[:, :2] * [1, 1] - np.stack([np.sign(x) * eye[0], np.full(N, eye[1])], 1), axis=1) > .017)
-p = smooth(p, calm, 3)  # no small wrinkles: the planes of the face alone
-P, T = reduce(p, faces, 2300, np.where(y > 1.5, .34, 0) + .30 * (hand > .5))
-kb = tree(p, used); near = np.array([kb.find(m)[1] for m in P[T].mean(1)])
-def bodycol(i):
-    if headw[i] > .5 and y[i] > ey - .13:
-        if fur_on[i] > .45: return FUR2 if z[i] < .02 else FUR
-        return SKIN
-    if hand[i] > .5 or part_foot[i] > .5: return SKIN
-    if arm[i] > .5: return FUR if fore[i] < .5 else FUR2
-    if leg[i] > .3 and y[i] > .60: return RED
-    if leg[i] > .6: return FUR2
-    return SKIN if nm[i][2] > .15 and abs(x[i]) < .13 else FUR
-part_foot = part("foot", "toe")
+# --- the body in large planes; head and hands are designed further down -----------------
+v += nm2 * (.009 * arm * (1 - hand) + .005 * part("lowerleg"))[:, None]; x, y, z = v.T  # sturdier limbs
+bare = smooth(v, isin_used & (headw < .6), 2)
+gone = ((y > ey - .112) & (headw > .5)) | (hand > .5)
+P, T = reduce(bare, [f for f in faces if not all(gone[a] for a in f)], 1000)
+kb = tree(bare, used); near = np.array([kb.find(m)[1] for m in P[T].mean(1)])
+def bodycol(i): return RED if leg[i] > .3 and y[i] > .60 else SKIN
 out.append([P, T, [bodycol(i) for i in near], False, skin(P, kb)])
-# a heavy dark brow, and the line of the mouth
-def on_face(px, py, lift):
-    near_ = [q for q in used if abs(abs(p[q][0]) - px) < .007 and abs(p[q][1] - py) < .007 and p[q][2] > .05]
-    return max(p[q][2] for q in near_) + lift
-hw = np.zeros((1, len(names))); hw[0, idx["head"]] = 1
-for s in (1, -1):
-    a = [(.009, .011, .020), (.030, .019, .033), (.053, .010, .021)]
-    B = np.array([[s * px, ey + yy, on_face(px, ey + (lo_ + hi_) / 2, .006)] for px, lo_, hi_ in a for yy in (lo_, hi_)])
-    B = np.vstack([B, B - [0, 0, .014]])
-    F = [[0, 2, 3], [0, 3, 1], [2, 4, 5], [2, 5, 3], [0, 6, 8], [0, 8, 2], [2, 8, 10], [2, 10, 4], [1, 3, 9], [1, 9, 7], [3, 5, 11], [3, 11, 9]]
-    if s < 0: F = [[i, k, j] for i, j, k in F]
-    out.append([B, np.array(F), [FUR2] * 12, False, np.repeat(hw, 12, 0)])
-# eyes: dark, deep under the brow
-for s in (1, -1):
-    c0 = np.array([eye[0] * s, ey - .001, eye[2] - .008])
-    u = np.array([[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]) * .0118 + c0
-    F = np.array([[0, 2, 4], [2, 1, 4], [1, 3, 4], [3, 0, 4], [2, 0, 5], [1, 2, 5], [3, 1, 5], [0, 3, 5]])
-    ww = np.zeros((6, len(names))); ww[:, idx["head"]] = 1; out.append([u, F, [DARK] * 8, False, ww])
 
 # --- what he wears, cut from the body -------------------------------------------------
-trunk = (arm < .45) & (leg < .5) & (headw < .5)
-def plate(m): return GOLD2 if m[1] < 1.20 else GOLD
-shell((arm < .52) & (headw < .35) & (y > 1.165) & (y < 1.455 + .02 * np.abs(x) / .1), .013, 230, plate, True, 2)
-shell((y > .985) & (y < 1.075) & (arm < .3), .020, 90, lambda m: GOLD if m[1] > 1.0 else GOLD2, True, 3)
+# the breastplate, a collar over it, the belt; arms stay bare but for a band and a bracer
+shell((arm < .40) & (headw < .62) & (y > 1.175) & (y < 1.475), .012, 150, lambda m: GOLD2 if m[1] < 1.20 else GOLD, True, 3)
+shell((arm < .62) & (headw < .75) & (y > 1.405) & (y < 1.500), .024, 76, GOLD, True, 3)
+shell((y > .985) & (y < 1.075) & (arm < .3), .020, 70, GOLD, True, 3)
 for s in (1, -1):
-    fs = fore > .5
     along = ((v - bones["lowerarm01.L" if s > 0 else "lowerarm01.R"][0]) @ (lambda d: d / np.linalg.norm(d) ** 2)(bones["lowerarm02.L" if s > 0 else "lowerarm02.R"][1] - bones["lowerarm01.L" if s > 0 else "lowerarm01.R"][0]))
-    shell((x * s > .2) & (arm > .5) & (along > .38) & (along < .93), .011, 64, GOLD, True, 2)
-    up = "upperarm01.L" if s > 0 else "upperarm01.R"; lo = "upperarm02.L" if s > 0 else "upperarm02.R"
-    d = bones[lo][1] - bones[up][0]; al = (v - bones[up][0]) @ (d / np.linalg.norm(d) ** 2)
-    outer = nm2 @ np.array([s * .75, .62, 0.0])
-    shell((x * s > .15) & (al < .44) & (y > 1.25) & (outer > .02) & (headw < .3), .030, 70, GOLD, True, 3)
+    shell((x * s > .2) & (arm > .5) & (along > .38) & (along < .97), .011, 48, GOLD, True, 2)
     shell((x * s > .02) & (part("lowerleg") > .5) & (y < .165) & (y > .105), .012, 26, GOLD, True, 1)
 flare = .018 + .075 * np.clip((1.03 - y) / .45, 0, 1) ** 1.2
 shell(((np.abs(x) > .032) | (y > .90)) & (y > .565) & (y < 1.02) & (arm < .3) & (hand < .1), flare, 190, RED, False, 8)
@@ -215,7 +177,9 @@ def fk(n):
     D[n] = d
 POLE = {"L": (.75, .15, -.65), "R": (-.70, .05, -.70)}
 for n in ("upperleg01.L", "lowerleg01.L"): fk(n)
-knee = Hd["lowerleg01.L"]; GOAL = {"L": knee + np.array([-.03, .205, -.10]), "R": np.array([-.50, 1.07, .30])}
+knee = Hd["lowerleg01.L"]; thigh = knee - Hd["upperleg01.L"]; thigh /= np.linalg.norm(thigh)
+over = np.array([.10, 1, 0.]) - thigh * (np.array([.10, 1, 0.]) @ thigh); over /= np.linalg.norm(over)
+GOAL = {"L": knee + over * .150 - thigh * .135, "R": np.array([-.47, 1.02, .24])}
 SIGN = float(os.environ.get("CURL", "1"))
 for n in names: fk(n)
 Dm = np.array([D[n] for n in names]); T0 = np.array([Hd[n] - D[n] @ bones[n][0] for n in names])
@@ -247,6 +211,18 @@ def tube(path, rad, n, col, metal=0):
         rs.append(np.array([q + rad[i] * (u * math.cos(a) + w * math.sin(a)) for a in np.arange(n) * 2 * math.pi / n]))
     rings(rs, col, metal)
 
+# a band round each upper arm, measured on the posed arm itself
+dense = pose(bare, wm)
+for s in "LR":
+    A, B = Hd["upperarm01." + s], Hd["lowerarm01." + s]; d = B - A; L_ = np.linalg.norm(d); d /= L_; u, w = frame(d)
+    near_ = dense[isin_used & (part("upperarm") > .6) & (x * (1 if s == "L" else -1) > 0)]; t = (near_ - A) @ d / L_; rs = []
+    for tt, g_ in ((.50, .003), (.50, .013), (.57, .017), (.66, .013), (.66, .003)):
+        pts = near_[np.abs(t - tt) < .05] - A; ring = []
+        for a in np.arange(9) * 2 * math.pi / 9:
+            e = u * math.cos(a) + w * math.sin(a); ring.append(A + d * L_ * tt + e * ((pts @ e).max() + g_))
+        rs.append(np.array(ring))
+    rings(rs, GOLD, 1, False)
+
 # the fall of cloth in front, hanging from the belt between the legs
 hp = lambda q: D["root"] @ (np.array(q) - bones["root"][0]) + Hd["root"]
 grid = []
@@ -261,36 +237,114 @@ for i in range(6):
     for j in range(6):
         a = i * 7 + j; T += [[a, a + 7, a + 8], [a, a + 8, a + 1]]; cs += [RED if i == 5 else ORANGE] * 2
 T2 = [[a, c_, b] for a, b, c_ in T]; add(P, T + T2, cs + cs)
-# a low crown: a band and one leaf-shaped plate
-hd = lambda q: D["head"] @ (np.array(q) - bones["head"][0]) + Hd["head"]
-def around(yy, grow, n=14):
-    s = [i for i in used if abs(p[i][1] - yy) < .012 and abs(p[i][0]) < .12 and not ear[i]]; pts = p[s]; cz = (pts[:, 2].max() + pts[:, 2].min()) / 2; r = []
-    for k in range(n):
-        a = 2 * math.pi * (k + .5) / n; d = np.array([math.sin(a), math.cos(a)]); m = (pts[:, [0, 2]] - [0, cz]) @ d; r.append([d[0] * (m.max() + grow), yy, cz + d[1] * (m.max() + grow)])
-    return np.array([hd(q) for q in r])
-rings([around(ey + .036, .000), around(ey + .034, .007), around(ey + .056, .010), around(ey + .078, .006), around(ey + .080, -.004)], lambda i, j: GOLD2 if i == 1 else GOLD, 1, False)
-for sx in (1, -1):
-    for k_, hgt in ((.060, .052),):
-        zz = [q for q in used if abs(p[q][0] - sx * k_) < .012 and abs(p[q][1] - ey - .06) < .012]; zf = max(p[q][2] for q in zz) + .008
-        A = [hd(q) for q in ([sx * (k_ - .017), ey + .074, zf + .004], [sx * (k_ + .015), ey + .074, zf - .012], [sx * k_, ey + .078 + hgt, zf - .016])]
-        add(np.array(A), [[0, 1, 2], [0, 2, 1]], [GOLD, GOLD], 1)
-fz = p[(np.abs(p[:, 0]) < .012) & (np.abs(p[:, 1] - ey - .055) < .012)][:, 2].max() + .016
-L = [hd(q) for q in ([-.034, ey + .046, fz - .010], [0, ey + .036, fz + .008], [.034, ey + .046, fz - .010], [.040, ey + .092, fz - .024], [0, ey + .175, fz - .040], [-.040, ey + .092, fz - .024], [0, ey + .090, fz + .002])]
-add(np.array(L), [[0, 1, 6], [1, 2, 6], [2, 3, 6], [3, 4, 6], [4, 5, 6], [5, 0, 6], [0, 2, 1], [0, 3, 2], [0, 5, 3], [5, 4, 3]], [GOLD, GOLD, GOLD2, GOLD, GOLD, GOLD2] + [GOLD2] * 4, 1)
+hd = lambda q: D["head"] @ (np.array(q, float) - bones["head"][0]) + Hd["head"]
+K, HZ = 1.10, .047
+at = lambda px, py, pz: hd([px * K, ey + py * K, HZ + pz * K])
+unit = lambda q: np.array(q, float) / np.linalg.norm(q)
+def ngon(P, F, cs, metal=0):  # triangles that face away from the middle
+    P = np.array(P); m = P.mean(0); T = []
+    for f in F:
+        a, b, c = P[list(f)]; T.append(f if np.cross(b - a, c - a) @ ((a + b + c) / 3 - m) > 0 else (f[0], f[2], f[1]))
+    add(P, T, cs, metal)
+def shard(base, tip, w, t, col, metal=0):  # a clump of hair: a flat four-sided wedge
+    base, tip, w, t = (np.array(q, float) for q in (base, tip, w, t))
+    ngon([base + w, base + t, base - w, base - t, tip], [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4), (0, 1, 2), (0, 2, 3)], [col] * 6, metal)
+# --- the head: thirteen rows from the crown of the head to under the chin, one half mirrored
+side = [(.080, -.005), (.060, -.082), (0, -.104)]
+ROWS = [(.100, [(0, .050), (.020, .046), (.040, .034), (.052, .010), (.056, -.02), (.036, -.062), (0, -.074)]),
+        (.062, [(0, .094), (.024, .091), (.046, .077), (.063, .046), (.076, -.005), (.057, -.077), (0, -.098)]),
+        (.028, [(0, .100), (.022, .101), (.050, .087), (.066, .053)] + side),
+        (.012, [(0, .105), (.018, .107), (.052, .092), (.068, .053)] + side),
+        (.002, [(0, .100), (.013, .087), (.047, .078), (.066, .052)] + side),
+        (-.018, [(0, .115), (.013, .092), (.048, .085), (.068, .050)] + side),
+        (-.040, [(0, .130), (.017, .104), (.047, .088), (.067, .044)] + side),
+        (-.048, [(0, .114), (.019, .110), (.046, .089), (.066, .040)] + side),
+        (-.064, [(0, .124), (.029, .113), (.046, .086), (.064, .036), (.077, -.012), (.057, -.080), (0, -.100)]),
+        (-.070, [(0, .118), (.027, .109), (.046, .084), (.063, .034), (.077, -.012), (.057, -.080), (0, -.100)]),
+        (-.090, [(0, .118), (.027, .108), (.045, .080), (.061, .028), (.074, -.014), (.055, -.078), (0, -.098)]),
+        (-.114, [(0, .106), (.023, .096), (.041, .064), (.054, .020), (.064, -.016), (.050, -.070), (0, -.090)]),
+        (-.128, [(0, .066), (.018, .062), (.032, .042), (.042, .014), (.050, -.020), (.040, -.058), (0, -.074)])]
+def tone(i, j):
+    if j >= 3 or i == 0: return HAIR if (i + j) % 2 else HAIR2
+    if i >= 10 or j == 2 and i >= 6: return HAIR              # the beard frames the jaw
+    if i >= 7: return MUZZLE if i != 8 else tuple(np.array(SKIN) * .45)
+    return SKIN
+for s in (1, -1):
+    P = [at(s * a, yy, b) for yy, row in ROWS for a, b in row]; T, cs = [], []
+    for i in range(len(ROWS) - 1):
+        for j in range(6):
+            a, b, c_, d_ = i * 7 + j, i * 7 + j + 1, (i + 1) * 7 + j + 1, (i + 1) * 7 + j
+            q = [[a, d_, c_], [a, c_, b]] if (i + j) % 2 else [[a, d_, b], [d_, c_, b]]
+            T += q if s > 0 else [[k[0], k[2], k[1]] for k in q]; cs += [tone(i, j)] * 2 if (i, j) != (6, 2) else [SKIN, HAIR]
+    for b in range(1, 6): T.append([0, b, b + 1] if s > 0 else [0, b + 1, b]); cs.append(HAIR)
+    k = 12 * 7
+    for b in range(1, 6): T.append([k, k + b + 1, k + b] if s > 0 else [k, k + b, k + b + 1]); cs.append(HAIR)
+    add(P, T, cs)
+    # brow: one dark slanting bar; eye: a dark slit below it
+    B = [(.008, .006, .1115), (.009, .016, .1100), (.034, .025, .1020), (.057, .017, .0890), (.035, .013, .1045)]
+    fl = lambda q: q if s > 0 else [[t[0], t[2], t[1]] for t in q]
+    add([at(s * a, b, c) for a, b, c in B], fl([[0, 4, 1], [1, 4, 2], [4, 3, 2]]), [HAIR2] * 3)
+    add([at(s * a, b, c) for a, b, c in ((.017, -.0065, .0945), (.030, -.0015, .0925), (.044, -.0050, .0855), (.030, -.0100, .0930))], fl([[0, 3, 1], [3, 2, 1]]), [DARK] * 2)
+    # ear, a little pointed
+    ngon([at(s * .072, .014, .006), at(s * .070, -.034, .010), at(s * .078, -.012, -.022), at(s * .100, .026, -.016), at(s * .094, -.010, -.008)], [(0, 1, 4), (0, 4, 3), (1, 2, 4), (2, 3, 4), (0, 3, 2), (0, 2, 1)], [SKIN] * 6)
+# the beard: one blunt wedge under the chin, folded down the middle
+Bd = [at(*q) for q in ((-.046, -.086, .066), (0, -.092, .116), (.046, -.086, .066), (-.024, -.146, .072), (0, -.158, .098), (.024, -.146, .072), (0, -.110, .030))]
+ngon(Bd, [(0, 1, 4), (0, 4, 3), (1, 2, 5), (1, 5, 4), (3, 4, 5), (0, 3, 6), (3, 5, 6), (5, 2, 6), (0, 6, 1), (1, 6, 2)], [HAIR, HAIR2, HAIR, HAIR2] + [HAIR2] * 6)
+# hair falling to the nape
+for a in (-.05, -.018, .018, .05): shard(at(a, -.085, -.080), at(a * 1.15, -.165, -.092), at(a + .024, -.085, -.080) - at(a, -.085, -.080), at(a, -.085, -.056) - at(a, -.085, -.080), HAIR if abs(a) > .03 else HAIR2)
+# the crown: a band, a tall cap that narrows upward, a leaf in front and smaller ones beside it
+def loop(yy, k, n=10, zoff=0.0):
+    r = []
+    for q in range(n):
+        a = 2 * math.pi * (q + .5) / n; r.append(at(math.sin(a) * .083 * k, yy, -.003 + zoff + math.cos(a) * (.106 if math.cos(a) > 0 else .104) * k))
+    return np.array(r)
+rings([loop(.036, 1.00), loop(.036, 1.09), loop(.060, 1.10), loop(.062, 1.02)], lambda i, j: GOLD, 1, False)
+rings([loop(.060, 1.00), loop(.110, .96, zoff=-.004), loop(.146, .80, zoff=-.010), loop(.148, .87, zoff=-.010), loop(.160, .87, zoff=-.011), loop(.163, .74, zoff=-.012), loop(.192, .50, zoff=-.015), loop(.206, .20, zoff=-.017), loop(.214, .25, zoff=-.017), loop(.228, .22, zoff=-.017), loop(.244, .03, zoff=-.018)], lambda i, j: GOLD2 if i in (2, 4, 7) else GOLD, 1)
+for a, h, w in ((0, .100, .034), (.75, .062, .026), (-.75, .062, .026)):
+    c0 = lambda u, yy, lift: at(math.sin(a + u) * .083 * lift, yy, -.003 + math.cos(a + u) * .106 * lift); u = w / .1
+    ngon([c0(-u, .042, 1.12), c0(0, .038, 1.24), c0(u, .042, 1.12), c0(u * 1.15, .042 + h * .5, 1.10), c0(0, .042 + h, 1.02), c0(-u * 1.15, .042 + h * .5, 1.10), c0(0, .042 + h * .42, 1.23), c0(0, .042 + h * .4, .98)],
+         [(0, 1, 6), (1, 2, 6), (2, 3, 6), (3, 4, 6), (4, 5, 6), (5, 0, 6), (0, 1, 7), (1, 2, 7), (2, 3, 7), (3, 4, 7), (4, 5, 7), (5, 0, 7)], [GOLD2, GOLD2, GOLD, GOLD, GOLD, GOLD] + [GOLD2] * 6, 1)
+
+# --- the hands: simple blocks -------------------------------------------------------------
+def slab(W, f, b, w0, w1, L, col):  # wrist to knuckles; f along, b out of the back of the hand
+    u = np.cross(b, f); rs = []
+    for t, w, h in ((-.045, w0, .025), (L * .35, (w0 + w1) / 2, .021), (L, w1, .016)):
+        rs.append(np.array([W + f * t + u * (w * c1) + b * (h * c2) for c1, c2 in ((1, 0), (.75, 1), (-.75, 1), (-1, 0), (-.75, -1), (.75, -1))]))
+    rings(rs, col)
+SKIN2 = tuple(np.array(SKIN) * .95)
+# right: a closed fist round the shaft
+Wr = Hd["wrist.R"]; f = unit([.16, -.10, 1.0]); foot = np.array([Wr[0] - .13, .115, Wr[2] + .20])
+l = unit(np.cross(f, (0, 1, 0))); l = l if l[0] < 0 else -l   # l: outward, the back of the hand
+S = Wr + f * .062 - l * .030; a_ = unit(S - foot); f = unit(f - a_ * (f @ a_)); l = unit(np.cross(a_, f)); l = l if l[0] < 0 else -l
+S = Wr + f * .062 - l * .030; a_ = unit(S - foot)
+slab(Wr, f, l, .029, .046, .096, SKIN)
+for k in range(4):
+    c0 = S + a_ * ((1.5 - k) * .0225); tube([c0 + f * .030 + l * .026, c0 + f * .040 + l * .002, c0 + f * .026 - l * .026, c0 - f * .004 - l * .031, c0 - f * .020 - l * .022], [.0125, .0130, .0125, .0118, .009], 6, SKIN if k % 2 else SKIN2)
+tube([Wr + f * .020 + a_ * .026, S - f * .022 + a_ * .046 - l * .010, S + a_ * .050 - l * .030, S + f * .022 + a_ * .044 - l * .034], [.015, .0145, .0135, .010], 6, SKIN)
+# left: flat on the knee, the fingers bending over it
+Wl = Hd["wrist.L"]; f = unit(thigh + over * -.10); b = unit(over - f * (over @ f)); u = np.cross(f, b)
+slab(Wl, f, b, .029, .045, .092, SKIN)
+for k in range(4):
+    sp = (k - 1.5); c0 = Wl + f * .088 + u * sp * .0215; g_ = unit(f + u * sp * .09); ln = [.94, 1.06, 1.0, .82][k if u[0] < 0 else 3 - k]
+    tube([c0, c0 + g_ * .030 * ln - b * .004, c0 + g_ * .056 * ln - b * .020, c0 + g_ * .070 * ln - b * .044], [.0125, .0122, .0112, .008], 6, SKIN if k % 2 else SKIN2)
+iu = -u if u[0] > 0 else u
+tube([Wl + f * .016 + iu * .024, Wl + f * .044 + iu * .052 - b * .006, Wl + f * .070 + iu * .060 - b * .020], [.0150, .0135, .009], 6, SKIN)
 # tail
 b0 = hp([0, 1.03, -.10]); path = [b0 + np.array(q) for q in ([0, 0, .05], [-.02, -.05, -.09], [-.07, -.16, -.20], [-.16, -.28, -.31], [-.29, -.35, -.38], [-.44, -.33, -.40], [-.56, -.22, -.38], [-.62, -.06, -.34], [-.61, .10, -.31], [-.54, .22, -.30])]
 fine = []
 for i in range(len(path) - 1):
     a, b, c_, d_ = path[max(i - 1, 0)], path[i], path[i + 1], path[min(i + 2, len(path) - 1)]
     for t in (0, .5): fine.append(.5 * (2 * b + (c_ - a) * t + (2 * a - 5 * b + 4 * c_ - d_) * t * t + (3 * b - a - 3 * c_ + d_) * t ** 3))
-fine.append(path[-1]); tube(fine, np.linspace(.038, .020, len(fine)), 7, FUR)
-e = path[-1]; d = np.array([.55, .80, .08]); tube([e - d * .02, e + d * .05, e + d * .12, e + d * .20, e + d * .27], [.022, .046, .052, .032, .003], 7, FUR2)
+fine.append(path[-1]); tube(fine, np.linspace(.038, .020, len(fine)), 6, SKIN)
+e, d = path[-1], unit(path[-1] - path[-2]); u1, u2 = frame(d)
+for row, (n, back, spread, ln) in enumerate(((5, .035, .55, .11), (5, .01, .36, .15), (4, -.02, .16, .18))):  # clumps of hair, row over row
+    for k in range(n):
+        a = 2 * math.pi * (k + .5 * row) / n; o = u1 * math.cos(a) + u2 * math.sin(a); tan = np.cross(d, o); b0 = e - d * back + o * .014
+        shard(b0, b0 + unit(d + o * spread) * ln * (1 + .12 * math.sin(k * 2.7)), tan * .024, o * .018, HAIR2 if k % 2 else HAIR)
 
-grip = [Hd[f"finger{k}-2.R"] for k in (2, 3, 4, 5)]; palm = np.mean(grip + [Hd["metacarpal2.R"], Hd["metacarpal4.R"]], 0)
-axis = Hd["finger2-1.R"] - Hd["finger5-1.R"]
 V = np.array(V)
-json.dump({"v": np.round(V, 4).tolist(), "f": F, "c": C, "g": G, "palm": palm.tolist(), "axis": axis.tolist(), "foot_l": Hd["foot.L"].tolist(), "low": float(V[:, 1].min()), "foot_r": Hd["foot.R"].tolist()}, open(OUT, "w"))
-print("triangles", len(F), "palm", palm.round(2), "axis", axis.round(2), "feet", Hd["foot.L"].round(2), Hd["foot.R"].round(2), "low", V[:, 1].min())
+json.dump({"v": np.round(V, 4).tolist(), "f": F, "c": C, "g": G, "palm": S.tolist(), "axis": a_.tolist(), "foot_l": Hd["foot.L"].tolist(), "low": float(V[:, 1].min()), "foot_r": Hd["foot.R"].tolist()}, open(OUT, "w"))
+print("triangles", len(F), "palm", S.round(2), "axis", a_.round(2), "feet", Hd["foot.L"].round(2), Hd["foot.R"].round(2), "low", V[:, 1].min())
 if len(sys.argv) > 2:  # a clay look before going to the engine
     import look
     def put(dx, turn):
@@ -302,5 +356,12 @@ if len(sys.argv) > 2:  # a clay look before going to the engine
             m.node_tree.links.new(a.outputs[0], b.inputs["Base Color"]); b.inputs["Metallic"].default_value = metal; b.inputs["Roughness"].default_value = .45 if k else .8; me.materials.append(m)
         me.polygons.foreach_set("material_index", G)
         o = bpy.data.objects.new("a", me); o.location.x = dx; o.rotation_euler.z = turn; bpy.context.scene.collection.objects.link(o)
-    put(-.75, .35); put(.85, -.5)
-    look.scene(None, (0, -5.2, 1.5), (0, 0, .95), lens=60, out=sys.argv[2], res=(1500, 1000), samples=24)
+    put(0, 0); put(1.7, -.55); put(3.0, .5)
+    look.scene(None, (1.5, -6.6, 1.5), (1.5, 0, .95), lens=52, out=sys.argv[2], res=(1500, 800), samples=20, sun=(48, 0, 35))
+    c = bpy.context.scene.camera; c.data.lens = 85
+    from mathutils import Vector
+    H = Hd["head"] + [0, .06, .1]; rd = bpy.context.scene.render; rd.resolution_x = rd.resolution_y = 750
+    for k, (dx, ang) in enumerate(((0, 0), (1.7, -.55))):  # the face from the front and at three quarters
+        tx = dx + H[0] * math.cos(ang) + H[2] * math.sin(ang); ty = H[0] * math.sin(ang) - H[2] * math.cos(ang)
+        c.location = (tx, ty - 1.75, H[1] + .02); c.rotation_euler = (Vector((tx, ty, H[1])) - c.location).to_track_quat("-Z", "Y").to_euler()
+        rd.filepath = sys.argv[2][:-4] + f"_{k}.png"; bpy.ops.render.render(write_still=True)

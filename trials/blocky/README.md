@@ -14,3 +14,11 @@ on the skeleton and clips of v0.25.0. Our own designs; nothing taken from any bo
 targets from github.com/makehumancommunity/makehuman, folder in env MH), adds a vanara face, cuts armour and cloth out of the
 body's own surface, reduces to about 4,500 flat triangles, poses it and writes `people/angada.json`.
 Pictures: `shot=solo` and `shot=solo_near`. One frozen pose only: it does not move yet.
+
+## Third try
+
+Angada matched to the look of the reference pictures, with our own design: head and hands are
+built in few planes in `tools/sculpt/angada.py` (`ROWS` is the face), the body is cut to about
+1,000 triangles, bare skin, gold breastplate, collar, bands and crown. `shore.gd` `_solo()` and
+`_boulders()` hold the light, lens, sea, sand and stones of the `solo` and `solo_near` pictures.
+Still one frozen pose, never animated.

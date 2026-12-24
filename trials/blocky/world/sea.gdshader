@@ -6,6 +6,7 @@ uniform sampler2D depth_tex : hint_depth_texture, filter_nearest;
 uniform vec3 deep : source_color = vec3(0.13, 0.30, 0.36);
 uniform vec3 shallow : source_color = vec3(0.30, 0.55, 0.55);
 uniform vec3 foam : source_color = vec3(1.0, 0.95, 0.86);
+uniform float shine = 0.6;
 uniform float hole = 0.0;
 varying vec3 wp;
 float wave(vec2 p, float t) {
@@ -39,6 +40,6 @@ void fragment() {
 	f = max(f, step(0.27, wp.y) * 0.12);
 	ALBEDO = mix(c, foam, clamp(f, 0.0, 1.0) * 0.9);
 	ROUGHNESS = mix(0.14, 0.9, clamp(f, 0.0, 1.0));
-	SPECULAR = 0.6;
+	SPECULAR = shine;
 	ALPHA = mix(0.90, 1.0, max(clamp(f, 0.0, 1.0), smoothstep(0.5, 3.0, depth)));
 }
