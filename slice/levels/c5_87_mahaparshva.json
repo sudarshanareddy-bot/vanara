@@ -4,7 +4,7 @@
 	"id": "c5_87_mahaparshva",
 	"name": "Mahaparshva",
 	"kicker": "CHAPTER FIVE",
-	"intro": "The last general at the southern gate. He has an axe that splits the ground.",
+	"intro": "Mahaparshva, last general of the southern gate, has come out with an axe that splits the earth.",
 	"number": 87,
 	"chapter": 5,
 	"source": "Valmiki, Yuddha Kanda 98, and a side story",
@@ -58,14 +58,14 @@
 			"entry": [6, 22],
 			"after": "t_left",
 			"main": true,
-			"done": {"title": "You can touch the gate", "lore": "On the left they are still shouting."},
+			"done": {"title": "You have reached the gate", "lore": "On the left they are still shouting Rama's name."},
 			"from": [0, 7],
 			"to": [-4, 48],
 			"wide": 14,
 			"kinds": ["warrior", "brute", "warrior", "archer", "scout"],
 			"most": 5,
 			"need": 14,
-			"cries": ["Hold the left!", "The left is holding!", "For Kishkindha!"],
+			"cries": ["Hold the left! Hold!", "We are holding, my prince!", "For Kishkindha!"],
 			"clear": [[6, 22, 10]]
 		},
 		{
@@ -78,7 +78,7 @@
 			"entry": [-4, 44],
 			"after": "last_line",
 			"main": true,
-			"done": {"title": "Then he comes himself", "lore": "The ground opens in front of him as he walks."},
+			"done": {"title": "Then he comes himself", "lore": "The ground opens before him as he walks."},
 			"guards": [
 				{"kind": "brute", "at": [-1.6, 48.2]},
 				{"kind": "warrior", "at": [0.7, 43.0]},
@@ -125,14 +125,20 @@
 		{"at": [-6.3, 3.1], "yaw": 116, "look": "runner", "tint": "b8a0c8", "clip": "Idle", "when": []},
 		{"at": [-3.1, 6.3], "yaw": 154, "look": "runner", "clip": "Idle", "when": []}
 	],
-	"places": [{"id": "start", "name": "From the beginning", "what": "The last general at the southern gate. He has an axe that splits the ground."}],
+	"places": [
+		{
+			"id": "start",
+			"name": "From the beginning",
+			"what": "Mahaparshva, last general of the southern gate, has come out with an axe that splits the earth."
+		}
+	],
 	"boss": {"file": "mahaparshva", "at": [0, 72], "ring": 15.5, "burnt": 15.0, "lamp": "gate", "goal": "Bring down Mahaparshva"},
 	"ending": {
 		"title": "THE LEFT HELD",
-		"text": "The gate is won. Angada turns round to tell Laghu.",
+		"text": "The southern gate is won. Angada turns round, to tell Laghu.",
 		"page": "The Left Held",
 		"kicker": "Mahaparshva",
-		"says": "The gate is won. Angada turns round to tell Laghu."
+		"says": "The southern gate is won. Angada turns round, to tell Laghu."
 	},
 	"meadows": [[0, 0, 9], [6, 22, 9], [-4, 44, 8], [0, 72, 14]],
 	"land": {"middle": [1.0, 36.0], "half": [34, 60.0]},

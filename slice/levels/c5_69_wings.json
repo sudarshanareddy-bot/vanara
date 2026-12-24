@@ -4,7 +4,7 @@
 	"id": "c5_69_wings",
 	"name": "Garuda's Wings",
 	"kicker": "CHAPTER FIVE",
-	"intro": "Garuda comes down like a second sunrise, and every serpent on the field runs for the water.",
+	"intro": "Garuda comes down like a second sun, and every serpent on the field flees from him.",
 	"number": 69,
 	"chapter": 5,
 	"source": "Valmiki, Yuddha Kanda 50, and a side story",
@@ -28,7 +28,7 @@
 		{
 			"type": "talk",
 			"id": "t_friend",
-			"title": "A Friend",
+			"title": "The Friend",
 			"kicker": "CHAPTER FIVE",
 			"goal": "Speak with Rama",
 			"area": [0, 0, 9],
@@ -47,7 +47,7 @@
 			"entry": [0, 0],
 			"after": "t_friend",
 			"main": true,
-			"done": {"title": "You can fly", "lore": "You had always suspected it."},
+			"done": {"title": "The sky bears you", "lore": "All Lanka lies beneath your wings."},
 			"rings": [[4, 10, 6], [16.0, 20.0, 11], [12, 32, 15], [0.0, 44.0, 12], [-10, 52, 9], [-18.0, 62.0, 13], [-8, 72, 17], [4.0, 84.0, 10]],
 			"begin": "Spread your wings",
 			"bolts": 4.0,
@@ -63,7 +63,7 @@
 			"entry": [4, 84],
 			"after": "canyon",
 			"main": true,
-			"done": {"title": "They breathe", "lore": "\"Was that Garuda?\" \"Yes.\" \"Was that YOU?\""},
+			"done": {"title": "They breathe", "lore": "\"I saw Garuda in the sky,\" says one of them, \"and beside him the son of Vali.\""},
 			"what": "chain",
 			"by": "blow",
 			"blows": 2,
@@ -86,24 +86,27 @@
 			"entry": [4, 84],
 			"after": "coils",
 			"main": true,
-			"done": {"title": "The sky is empty", "lore": "It is a very good sky, now that nobody is in it."},
+			"done": {"title": "The sky is clear", "lore": "Not one of the serpents of Indrajit is left alive."},
 			"rings": [[-2, 76, 8], [-18.0, 62.0, 14], [-22, 50, 18], [0.0, 44.0, 16], [8, 38, 12], [16.0, 20.0, 15], [8, 10, 10], [0, 6, 7]],
-			"foe": {"name": "The last serpent", "body": "spy", "blows": 3, "says": ["Not the wings!", "Not again!"]},
-			"begin": "After it",
+			"foe": {"name": "The last serpent", "body": "spy", "blows": 3, "says": ["My wings! He has torn my wings!", "The bane of serpents! Flee!"]},
+			"begin": "Follow it",
 			"bolts": 3.0,
 			"clear": [[4, 84, 9]]
 		},
 		{
 			"type": "fight",
 			"id": "landing",
-			"title": "Those Who Came to Collect the Dead",
+			"title": "Those Who Came for the Dead",
 			"kicker": "CHAPTER FIVE",
-			"goal": "Surprise the rakshasas who thought that it was over",
+			"goal": "Fall upon the rakshasas who came to carry off the dead",
 			"area": [0, 0, 9],
 			"entry": [0, 0],
 			"after": "last",
 			"main": true,
-			"done": {"title": "They thought that Rama was dead", "lore": "They had brought a cart."},
+			"done": {
+				"title": "They believed that Rama was dead",
+				"lore": "In Lanka the drums of victory have fallen silent. Ravana has heard the vanaras shouting for joy."
+			},
 			"guards": [
 				{"kind": "warrior", "at": [2.7, 4.7]},
 				{"kind": "warrior", "at": [5.3, -1.1]},
@@ -154,20 +157,14 @@
 		{"kind": "myna", "at": [-18, 62], "up": -1}
 	],
 	"camps": [],
-	"places": [
-		{
-			"id": "start",
-			"name": "From the beginning",
-			"what": "Garuda comes down like a second sunrise, and every serpent on the field runs for the water."
-		}
-	],
+	"places": [{"id": "start", "name": "From the beginning", "what": "Garuda comes down like a second sun, and every serpent on the field flees from him."}],
 	"gift": "garuda",
 	"ending": {
 		"title": "ONE FEATHER",
-		"text": "Garuda goes back into the sun. One feather stays in Angada's hand, and it is never quite cold. No rope and no poison will hold him any more.",
+		"text": "Garuda goes back into the sun. In Angada's hand lies one golden feather. No serpent and no poison will ever hold him again.",
 		"page": "One Feather",
 		"kicker": "Garuda's Wings",
-		"says": "Garuda goes back into the sun. One feather stays in Angada's hand, and it is never quite cold. No rope and no poison will hold him any more."
+		"says": "Garuda goes back into the sun. In Angada's hand lies one golden feather. No serpent and no poison will ever hold him again."
 	},
 	"land": {"middle": [-1.0, 42.0], "half": [43.0, 66.0]},
 	"country": {

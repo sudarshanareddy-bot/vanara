@@ -7,13 +7,13 @@
 			"who": "rama",
 			"when": ["!said:friend"],
 			"lines": [
-				["rama", "He touched our faces, and the wounds closed. I asked him who he was."],
-				["rama", "\"A friend,\" he said. \"You will know the rest when you have won.\""],
-				["lakshmana", "He also said that a vanara had been up a cliff all night over a bird's nest."],
-				["angada", "It was on the way."],
-				["rama", "No, it was not."]
+				["rama", "He touched our faces, and our wounds were closed. I asked him who he was."],
+				["rama", "\"I am your friend, and your own breath that walks outside you,\" he said. \"When you have won, you will know the rest.\""],
+				["lakshmana", "He told us that there was one who stood above us all night, and still climbed a cliff to save his kin."],
+				["angada", "They were crying, my lord."],
+				["rama", "I know. That is why I am glad that it is you who stands beside me."]
 			],
-			"calls": "Angada. We are whole. Look."
+			"calls": "Angada. Look. We are whole."
 		}
 	],
 	"earned": [{"card": "garuda", "when": ["said:friend"]}]

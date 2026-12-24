@@ -2,7 +2,7 @@
  "about": "Kumbhakarna",
  "script": "giant",
  "name": "Kumbhakarna",
- "intro": "He has been awake for one hour. He told his brother that this war is wrong. Then he picked up his spear, because it is his brother.",
+ "intro": "He told Ravana that this war was wrong. He came to die in it, for he would not leave his brother alone.",
  "hp": 4000,
  "speed": 1.3,
  "smoke_share": 0.35,
@@ -48,7 +48,7 @@
     "stomp": 3,
     "rocks": 4
    },
-   "says": "He looks for you on his own shoulder"
+   "says": "He has felt you. He tears at his own shoulder to reach you"
   },
   {
    "from": 0.5,
@@ -64,7 +64,7 @@
     "quake": 4,
     "rocks": 3
    },
-   "says": "Half his armour lies in the sand"
+   "says": "Half his armour lies broken in the sand"
   },
   {
    "from": 0.25,
@@ -80,7 +80,7 @@
     "quake3": 4,
     "rocks": 4
    },
-   "says": "He is bleeding, and he still does not hate you"
+   "says": "His blood runs like a river, and still he goes on towards Rama"
   }
  ],
  "moves": {
@@ -152,6 +152,6 @@
  "climb": 0.8,
  "skin": 0.9,
  "end": "mercy",
- "last": "Small one. You have a good name now. Tell my brother... no. He would not listen to you either.",
- "hint": "You barely reach his knee. When his hand strikes the ground, climb it"
+ "last": "You have your father's heart, little one. I am weary. Let Rama come. Tell my brother... that I kept faith with him.",
+ "hint": "From the ground no blow can wound him. When his hand strikes the earth, climb it"
 }

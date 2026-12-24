@@ -4,11 +4,11 @@
 	"id": "c4_50_message",
 	"name": "Shuka's Message",
 	"kicker": "CHAPTER FOUR",
-	"intro": "The army has reached the sea. A green bird is flying over it in circles, and it is making a speech.",
+	"intro": "The host of the vanaras has reached the southern sea. Above it a green bird is circling, and it speaks with the voice of Ravana.",
 	"number": 50,
 	"chapter": 4,
 	"source": "Valmiki, Yuddha Kanda 20 and 24, and later tradition",
-	"goal": "Catch the bird",
+	"goal": "Bring down Ravana's messenger",
 	"seed": 150,
 	"realm": "shore",
 	"start": [0, 0],
@@ -57,12 +57,12 @@
 			"id": "bird",
 			"title": "A Green Bird",
 			"kicker": "CHAPTER FOUR",
-			"goal": "Pull the bird out of the air",
+			"goal": "Bring down the green bird",
 			"area": [14, 16, 7],
 			"entry": [14, 16],
 			"after": "t_bird",
 			"main": true,
-			"done": {"title": "Feathers everywhere", "lore": "And in the middle of them somebody you know."},
+			"done": {"title": "The bird falls", "lore": "Where it struck the earth, a man is kneeling. You know his face."},
 			"at": [14.0, 16.0],
 			"kind": "scout",
 			"bird": true,
@@ -86,33 +86,33 @@
 				[7.0, 8.0],
 				[0.0, 0.0]
 			],
-			"says": "I am an envoy! Envoys are sacred!",
-			"away": "It circles, and comes back to finish its speech"
+			"says": "I am an envoy! It is a sin to strike an envoy!",
+			"away": "He circles, and comes back to count the ranks again"
 		},
 		{
 			"type": "defend",
 			"id": "crowd",
-			"title": "Not Like This",
+			"title": "The Law of Envoys",
 			"kicker": "CHAPTER FOUR",
 			"goal": "Keep Shuka alive",
 			"area": [2, 34, 9],
 			"entry": [2, 34],
 			"after": "bird",
 			"main": true,
-			"done": {"title": "They came to silence him", "lore": "He looks at the arrows in the sand, and at who shot them."},
+			"done": {"title": "His own people came to kill him", "lore": "He looks at the arrows in the sand. Every one of them bears Ravana's mark."},
 			"at": [2, 37],
 			"what": "hut",
 			"name": "Shuka",
 			"hp": 300,
 			"every": 20,
 			"begin": "Stand in front of him",
-			"intro": "Everybody wants a feather. And his own side would rather have him dead than talking.",
+			"intro": "The army remembers the grove of lamps, and wants his blood. And arrows are flying at him from the side of Lanka.",
 			"waves": [
 				[["scout", 8.1, 41.3], ["scout", 5.2, 25.1], ["archer", -7.4, 35.6]],
 				[["archer", 11.4, 35.6], ["warrior", 3.6, 24.6], ["scout", -7.4, 32.4], ["archer", 0.4, 43.4]],
 				[["warrior", 3.6, 43.4], ["sorcerer", 9.3, 27.9], ["archer", -6.9, 30.8]]
 			],
-			"lost": "He is hurt. You pull him behind you. Again",
+			"lost": "He is wounded. You pull him behind you. Again",
 			"clear": [[2, 34, 10]]
 		},
 		{
@@ -131,14 +131,14 @@
 		{
 			"type": "carry",
 			"id": "bread",
-			"title": "A Prisoner's Supper",
+			"title": "The Prisoner",
 			"kicker": "CHAPTER FOUR",
 			"goal": "Bring food and water to the guard post",
 			"area": [-14, 46, 7],
 			"entry": [-14, 46],
 			"after": "t_mercy",
 			"main": true,
-			"done": {"title": "He eats slowly", "lore": "Like somebody who once had good manners."},
+			"done": {"title": "He eats", "lore": "He gives thanks before he does so, in the words of a priest. Then he seems to remember what he is."},
 			"items": [[6, 31], [1, 59]],
 			"to": [[-14, 48, 0]],
 			"what": "jar",
@@ -149,7 +149,7 @@
 		{
 			"type": "talk",
 			"id": "t_night",
-			"title": "What the Spy Said at Night",
+			"title": "What Shuka Told by Night",
 			"kicker": "CHAPTER FOUR",
 			"goal": "Speak with Shuka",
 			"area": [-14, 46, 7],
@@ -233,15 +233,15 @@
 		{
 			"id": "start",
 			"name": "From the beginning",
-			"what": "The army has reached the sea. A green bird is flying over it in circles, and it is making a speech."
+			"what": "The host of the vanaras has reached the southern sea. Above it a green bird is circling, and it speaks with the voice of Ravana."
 		}
 	],
 	"ending": {
-		"title": "ROPES AND LENTILS",
-		"text": "Angada sits outside the hut until morning. He tells himself that it is because he is the guard.",
-		"page": "Ropes and Lentils",
+		"title": "THE WATCH BY THE PRISONER",
+		"text": "Angada keeps the watch himself until morning. No one, of either army, comes near the hut.",
+		"page": "The Watch by the Prisoner",
 		"kicker": "Shuka's Message",
-		"says": "Angada sits outside the hut until morning. He tells himself that it is because he is the guard."
+		"says": "Angada keeps the watch himself until morning. No one, of either army, comes near the hut."
 	},
 	"meadows": [[0, 0, 9], [14, 16, 7], [2, 34, 9], [-14, 46, 7], [4, 62, 8]],
 	"land": {"middle": [0.0, 31.0], "half": [40.0, 55.0]},

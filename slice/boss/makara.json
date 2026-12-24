@@ -2,7 +2,7 @@
  "about": "Makara of the Deep",
  "script": "giant",
  "name": "Makara of the Deep",
- "intro": "Ravana's chain is round its neck. It has not slept since the bridge began.",
+ "intro": "The chains of Ravana are sunk into its flesh. It is mad with pain, and it is devouring the bridge.",
  "hp": 3000,
  "speed": 0.0,
  "smoke_share": 0.35,
@@ -43,7 +43,7 @@
     "wave": 4,
     "drink": 3
    },
-   "says": "The sea turns round it in a ring"
+   "says": "The whole sea turns about it"
   },
   {
    "from": 0.33,
@@ -59,7 +59,7 @@
     "wave2": 4,
     "drink": 3
    },
-   "says": "One chain is left"
+   "says": "One chain still holds it"
   }
  ],
  "moves": {
@@ -123,7 +123,7 @@
    "dmg": 16,
    "every": 15,
    "open": 2.6,
-   "says": "It drinks the whole sea in. Get behind a stone!"
+   "says": "It is swallowing the sea! Get behind a stone!"
   }
  },
  "arena": {
@@ -165,6 +165,6 @@
  "bleeds": false,
  "wall": "spray",
  "end": "mercy",
- "last": "The chain falls off. It looks at you for a long moment. Then the whirlpool closes, and the sea is flat.",
- "hint": "Its scales are too thick. Wait until it bites the rock, then climb its neck and break the chain"
+ "last": "The last chain falls. The great beast looks at you for a long moment. Then the whirlpool closes, and the sea is still.",
+ "hint": "No weapon can pierce its scales. When it bites the rock, climb its neck and break the chains"
 }

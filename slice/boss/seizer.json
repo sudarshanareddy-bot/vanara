@@ -2,7 +2,7 @@
  "about": "Simhika in Valmiki (Sundara Kanda 1): she seizes Hanuman by his shadow. Chhayagrahi means shadow seizer.",
  "script": "lord",
  "name": "Chhayagrahi, the Shadow Seizer",
- "intro": "She does not catch what swims. She catches its shadow.",
+ "intro": "Whoever crosses her sea loses his shadow first, and then his life.",
  "hp": 3000,
  "speed": 3.6,
  "smoke_share": 0.35,
@@ -51,7 +51,7 @@
     "dive": 4,
     "slam": 3
    },
-   "says": "The sea stands up behind her",
+   "says": "The sea rises behind her",
    "guard": {
     "share": 0.3,
     "by": [
@@ -60,8 +60,8 @@
      "heavy"
     ],
     "secs": 8,
-    "says": "She is frozen in her own water!",
-    "hint": "Water runs back over every wound. Freeze it"
+    "says": "Her own sea holds her fast! Strike!",
+    "hint": "The sea closes over every wound. Freeze it"
    }
   },
   {
@@ -79,7 +79,7 @@
     "dive3": 5,
     "spouts": 4
    },
-   "says": "Your shadow is no longer yours",
+   "says": "Your shadow no longer obeys you",
    "guard": {
     "share": 0.25,
     "by": [
@@ -88,8 +88,8 @@
      "heavy"
     ],
     "secs": 7,
-    "says": "Ice! Now!",
-    "hint": "Freeze her"
+    "says": "The ice holds her! Strike!",
+    "hint": "The sea heals her. Freeze it"
    }
   }
  ],
@@ -271,5 +271,5 @@
   "smoke_height": 1.7
  },
  "wall": "spray",
- "last": "Go up, then... into the light... where there are no shadows..."
+ "last": "Then go... son of light... the way is open..."
 }

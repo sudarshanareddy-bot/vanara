@@ -2,7 +2,7 @@
  "about": "Hema's Golden Guardian",
  "script": "lord",
  "name": "Hema's Golden Guardian",
- "intro": "Maya's last statue. It has waited a very long time for somebody of Indra's blood.",
+ "intro": "The last work of Maya, made on the day of his death. It has waited an age for one of Indra's blood.",
  "hp": 3300,
  "speed": 3.6,
  "smoke_share": 0.35,
@@ -50,7 +50,7 @@
     "quake": 3,
     "slam": 2
    },
-   "says": "Three more of you step out of the gold"
+   "says": "Three with your own face step out of the gold"
   },
   {
    "from": 0.36,
@@ -181,7 +181,7 @@
    "last": 10,
    "every": 22,
    "open": 3.4,
-   "says": "Golden copies. Only the real one throws a shadow"
+   "says": "Only the living one casts a shadow"
   },
   "mirror4": {
    "kind": "copies",
@@ -191,7 +191,7 @@
    "last": 10,
    "every": 22,
    "open": 3.4,
-   "says": "Four copies. Look at the ground!"
+   "says": "Four faces, one shadow!"
   }
  },
  "arena": {
@@ -238,8 +238,8 @@
   ],
   "times": 2,
   "secs": 8,
-  "says": "The gold cracks!",
-  "hint": "Gold does not bleed. Heavy blows crack it, and your twin can strike while it looks at you"
+  "says": "The gold breaks! Strike!",
+  "hint": "Gold does not bleed. Heavy blows break it, and your twin can strike while it is looking at you"
  },
- "last": "Son... of the... thunderbolt..."
+ "last": "Son of the thunderbolt... my maker... is avenged no more..."
 }

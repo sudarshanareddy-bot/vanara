@@ -4,7 +4,7 @@
 	"id": "c1_14_armies",
 	"name": "Calling the Armies",
 	"kicker": "CHAPTER ONE",
-	"intro": "The call went out ten days ago. The far tribes have not answered. No bird has come back, either.",
+	"intro": "Ten days ago the king sent out his call. The far tribes have not answered, and no messenger bird has returned.",
 	"number": 14,
 	"chapter": 1,
 	"source": "Valmiki, Kishkindha Kanda 37 and 39, and a side story",
@@ -68,7 +68,7 @@
 			"entry": [6, 34],
 			"after": "t_count",
 			"main": true,
-			"done": {"title": "Lime on the branches, nets between the trees", "lore": "They were not hunting to eat."},
+			"done": {"title": "Lime on the branches, nets between the trees", "lore": "These hunters took no meat. They wanted silence."},
 			"guards": [
 				{"kind": "scout", "at": [8.7, 38.7]},
 				{"kind": "scout", "at": [10.7, 31.3]},
@@ -87,7 +87,7 @@
 			"entry": [-14, 46],
 			"after": "snarers",
 			"main": true,
-			"done": {"title": "They rise", "lore": "A thousand wings at once. The leaves lie flat, and the wind goes round you like a cat."},
+			"done": {"title": "They rise", "lore": "A thousand wings beat at once, and the wind that lifts them turns and comes back to you."},
 			"what": "cage",
 			"by": "blow",
 			"blows": 2,
@@ -99,7 +99,7 @@
 				{"kind": "archer", "at": [-19.2, 49.0]}
 			],
 			"clear": [[-14.0, 46.0, 9.5]],
-			"intro": "Forty cages, and in every cage a letter that never arrived."
+			"intro": "Forty cages. On the foot of every bird, a king's message that never arrived."
 		},
 		{
 			"type": "gift",
@@ -111,9 +111,9 @@
 			"entry": [-14, 47.6],
 			"after": "cages",
 			"main": true,
-			"done": {"title": "Vayu's wind", "lore": "Lord of breath. In the air it carries you, on the ground it clears your way."},
+			"done": {"title": "Vayu's wind", "lore": "The lord of breath. In the air he carries you. On the ground he clears your way."},
 			"gives": "vayu",
-			"says": "You opened my roads. Take a little of the road with you.",
+			"says": "You have opened my roads, son of Vali. Now they are open to you. I am the breath of all that lives. Ride upon me.",
 			"clear": [[-14, 46, 8]]
 		},
 		{
@@ -126,7 +126,10 @@
 			"entry": [-8, 66],
 			"after": "wind",
 			"main": true,
-			"done": {"title": "The bears are here", "lore": "Jambavan was old when the oceans were churned. He says so about once an hour."},
+			"done": {
+				"title": "The king of the bears has come",
+				"lore": "Jambavan walked the earth when the gods churned the ocean. He has come to serve Rama."
+			},
 			"name": "Jambavan",
 			"look": "jambavan",
 			"tint": "ffffff",
@@ -137,9 +140,9 @@
 				{"at": 4, "guards": [["brute", 6.9, 107.9], ["warrior", 9.4, 93.6], ["scout", -4.3, 98.5]]}
 			],
 			"hp": 260,
-			"asks": "You will be Vali's boy. You have his ears. Walk ahead, child, my bears are hungry and I am slow.",
-			"thanks": "I have seen this hill when it was flat. Good place for a fire.",
-			"danger": "Ha. Visitors.",
+			"asks": "You are Vali's son. I knew your father, and his father. Go before us, child. My people are weary, and the enemy is in these woods.",
+			"thanks": "I saw this hill when the world was young. Let our fire burn here.",
+			"danger": "They come. Stand firm, my children!",
 			"begin": "",
 			"clear": [[-8, 66, 7]]
 		},
@@ -153,7 +156,7 @@
 			"entry": [4, 100],
 			"after": "bears",
 			"main": true,
-			"done": {"title": "The beacon burns", "lore": "Then one on the next hill. Then one behind it. Then so many that you stop counting."},
+			"done": {"title": "The beacon burns", "lore": "A fire answers from the next hill, and another beyond it, until the whole night is burning."},
 			"items": [[17, 80]],
 			"to": [[4, 104, 0]],
 			"what": "flame",
@@ -238,15 +241,15 @@
 		{
 			"id": "start",
 			"name": "From the beginning",
-			"what": "The call went out ten days ago. The far tribes have not answered. No bird has come back, either."
+			"what": "Ten days ago the king sent out his call. The far tribes have not answered, and no messenger bird has returned."
 		}
 	],
 	"ending": {
 		"title": "FIRES ON EVERY HILL",
-		"text": "By morning the valley is full. Nobody has ever seen so many vanaras in one place, or heard so much quarrelling about breakfast.",
+		"text": "By morning the vanaras cover the valley like a sea. No one living has seen such a host. They have come for Rama, and for Sita.",
 		"page": "Fires on Every Hill",
 		"kicker": "Calling the Armies",
-		"says": "By morning the valley is full. Nobody has ever seen so many vanaras in one place, or heard so much quarrelling about breakfast."
+		"says": "By morning the vanaras cover the valley like a sea. No one living has seen such a host. They have come for Rama, and for Sita."
 	},
 	"meadows": [[0, 0, 7], [6, 34, 9], [-14, 46, 8], [-8, 66, 7], [12, 78, 9], [4, 100, 10]],
 	"land": {"middle": [-1.0, 50.0], "half": [39.0, 74.0]},

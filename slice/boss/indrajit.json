@@ -2,7 +2,7 @@
  "about": "Angada wrecks Indrajit's chariot on the first day and kills his horses and driver (Yuddha Kanda 43 and 44).",
  "script": "lord",
  "name": "Indrajit, Son of Ravana",
- "intro": "He once tied up the king of the gods. He is called Conqueror of Indra. You are Indra's grandson.",
+ "intro": "He bound the king of the gods in chains, and took the name Conqueror of Indra. Indra's grandson stands before him.",
  "hp": 3000,
  "speed": 4.2,
  "smoke_share": 0.35,
@@ -50,7 +50,7 @@
     "hunt": 4,
     "slam": 3
    },
-   "says": "His chariot catches fire. He does not even look round"
+   "says": "His chariot burns. He does not look back at it"
   },
   {
    "from": 0.33,
@@ -67,7 +67,7 @@
     "hunt": 4,
     "slam": 3
    },
-   "says": "Now he has stopped smiling"
+   "says": "He is no longer smiling"
   }
  ],
  "moves": {
@@ -240,5 +240,5 @@
   "crown"
  ],
  "end": "smoke",
- "last": "Enough. You fight well in daylight, vanara. Let us see you fight what you cannot see."
+ "last": "You fight well by daylight, son of Vali. Now fight what no eye has ever seen."
 }

@@ -4,7 +4,7 @@
 	"id": "c5_68_serpents",
 	"name": "Serpent Arrows",
 	"kicker": "CHAPTER FIVE",
-	"intro": "Arrows come out of an empty sky, and turn into snakes.",
+	"intro": "Arrows fall from an empty sky, and every arrow becomes a serpent.",
 	"number": 68,
 	"chapter": 5,
 	"source": "Valmiki, Yuddha Kanda 45 to 49, and a side story",
@@ -62,7 +62,7 @@
 			"entry": [0, 0],
 			"after": "t_bound",
 			"main": true,
-			"done": {"title": "A quiet", "lore": "In it you hear something small and high, from the cliff. Something is crying for its mother."},
+			"done": {"title": "A silence", "lore": "In it there is a small, high cry from the cliff. Some creature is calling for its mother."},
 			"at": [0, 3.2],
 			"what": "hut",
 			"name": "Rama and Lakshmana",
@@ -74,7 +74,7 @@
 				[["archer", 8.1, 2.9], ["warrior", 2.9, -8.1], ["brute", -8.1, -2.9], ["scout", -2.9, 8.1]],
 				[["sorcerer", 0.0, 8.6], ["ghoul", 8.2, 2.7], ["ghoul", 5.1, -7.0], ["warrior", -5.1, -7.0], ["warrior", -8.2, 2.7]]
 			],
-			"lost": "They break through. You throw them back out. Again",
+			"lost": "They have broken the ring. You throw them back. Again",
 			"clear": [[0, 0, 10]]
 		},
 		{
@@ -87,13 +87,13 @@
 			"entry": [-14, 48],
 			"after": "ring1",
 			"main": true,
-			"done": {"title": "They drop, hissing", "lore": "Three to go. You can see the nest now."},
+			"done": {"title": "They fall from the rock", "lore": "The nest is just above you."},
 			"what": "chain",
 			"by": "blow",
 			"blows": 2,
 			"marks": [[-1, 39], [6, 38], [-11, 51], [-17, 50]],
 			"guards": [{"kind": "ghoul", "at": [-11.5, 52.3]}, {"kind": "ghoul", "at": [-11.5, 43.7]}, {"kind": "scout", "at": [-19.0, 48.0]}],
-			"intro": "Serpents are climbing towards an eagle's nest. Nobody would blame you for not looking.",
+			"intro": "The serpents are climbing to an eagle's nest. No one would blame you if you looked away.",
 			"clear": [[-14, 48, 7]]
 		},
 		{
@@ -106,7 +106,7 @@
 			"entry": [-4, 64],
 			"after": "snakes",
 			"main": true,
-			"done": {"title": "Two open beaks", "lore": "They think that you are their mother. It is a little embarrassing."},
+			"done": {"title": "They are safe", "lore": "They press themselves against you, and are quiet."},
 			"items": [[-8, 65], [0, 66]],
 			"to": [[-4, 67, 0]],
 			"what": "nest",
@@ -117,14 +117,17 @@
 		{
 			"type": "defend",
 			"id": "nest",
-			"title": "Nobody's Business",
+			"title": "The Eagle's Children",
 			"kicker": "CHAPTER FIVE",
 			"goal": "Keep the serpents from the nest",
 			"area": [-4, 64, 8],
 			"entry": [-4, 64],
 			"after": "eggs",
 			"main": true,
-			"done": {"title": "Grey in the east", "lore": "A wind comes up out of nowhere. It smells of honey, and of very high places."},
+			"done": {
+				"title": "The east grows pale",
+				"lore": "A great wind rises where there was none. All over the field, the serpents lift their heads in fear."
+			},
 			"at": [-4, 67],
 			"what": "hut",
 			"name": "The nest",
@@ -135,7 +138,7 @@
 				[["ghoul", 3.4, 68.3], ["ghoul", -4.0, 55.4], ["ghoul", -11.4, 68.3]],
 				[["ghoul", -4.0, 72.6], ["scout", 4.2, 66.7], ["ghoul", 1.1, 57.0], ["ghoul", -9.1, 57.0], ["scout", -12.2, 66.7]]
 			],
-			"lost": "They are almost in the nest. Again",
+			"lost": "They have reached the nest. Again",
 			"clear": [[-4, 64, 9]]
 		},
 		{
@@ -148,9 +151,9 @@
 			"entry": [-4, 57.6],
 			"after": "nest",
 			"main": true,
-			"done": {"title": "Garuda's wings", "lore": "They open with the dawn, and they are very large, and they are yours, for now."},
+			"done": {"title": "Garuda's wings", "lore": "They open like the dawn. Until the serpents are gone, they are yours."},
 			"gives": "garuda",
-			"says": "You had two princes to guard and the end of the world to worry about. And you climbed a cliff for my small cousins. Come. There is work in the sky.",
+			"says": "Two princes lay dying, and the world with them. And still you heard the crying of my little ones. I am Garuda. Come, son of Vali. There is a battle in the sky.",
 			"clear": [[-4, 64, 8]]
 		}
 	],
@@ -189,13 +192,13 @@
 		{"at": [-6.6, -0.0], "yaw": 90, "look": "runner", "tint": "e0dcd0", "clip": "Idle_Hurt", "when": []},
 		{"at": [-4.2, 5.1], "yaw": 141, "look": "chapala", "clip": "Idle_Hurt", "when": []}
 	],
-	"places": [{"id": "start", "name": "From the beginning", "what": "Arrows come out of an empty sky, and turn into snakes."}],
+	"places": [{"id": "start", "name": "From the beginning", "what": "Arrows fall from an empty sky, and every arrow becomes a serpent."}],
 	"ending": {
 		"title": "THE WIND LIFTS THE SEA",
-		"text": "Every serpent on the field has stopped moving. They are all looking the same way: up.",
+		"text": "Every serpent on the field lies still. They are looking up.",
 		"page": "The Wind Lifts the Sea",
 		"kicker": "Serpent Arrows",
-		"says": "Every serpent on the field has stopped moving. They are all looking the same way: up."
+		"says": "Every serpent on the field lies still. They are looking up."
 	},
 	"meadows": [[0, 0, 9], [12, 18, 7], [2, 36, 8], [-14, 48, 7], [-4, 64, 8]],
 	"land": {"middle": [-1.0, 32.0], "half": [39.0, 56.0]},

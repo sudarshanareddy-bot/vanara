@@ -7,7 +7,7 @@
 				"from": [0.5, 0.45, 0.6],
 				"to": [0.5, 0.4, 0.95],
 				"tag": "Valmiki, Yuddha Kanda 102",
-				"says": "Rama had no chariot, and Ravana did. So Indra sent his own, with green horses. Its driver looked down at Angada, who had cleared the road for it. \"You have Vali's shoulders,\" he said."
+				"says": "Ravana fought from a chariot, and Rama stood upon the ground. So Indra sent down his own, with its green horses, and Matali to drive it. Matali looked at Angada, who had cleared its road. \"Your grandfather sees you,\" he said."
 			}
 		],
 		"ending": [
@@ -16,14 +16,14 @@
 				"from": [0.5, 0.45, 0.45],
 				"to": [0.5, 0.45, 0.95],
 				"tag": "Valmiki, Yuddha Kanda 108",
-				"says": "Behind him, Ravana fell. Rama's arrow had gone through him and come back to its quiver, quietly, like somebody coming home late."
+				"says": "Rama set to his bow the arrow of Brahma, with the wind in its feathers, and the sun and the fire in its point. It pierced the heart of Ravana, and carried away his life, and entered the earth. Then, its work done, it came back to the quiver."
 			},
 			{
 				"picture": "council",
 				"from": [0.5, 0.5, 0.5],
 				"to": [0.5, 0.45, 0.9],
 				"tag": "Valmiki, Yuddha Kanda 109",
-				"says": "Vibhishana wept. \"Bury your anger with him,\" said Rama. \"He is my brother now as much as yours.\" And Angada, who had waited two years to hear somebody say that about his father's death, found that he was weeping too."
+				"says": "The gods rained flowers, and the whole host wept for joy. Vibhishana wept for his brother. \"Death ends all enmity,\" said Rama. \"Give him the fire of a king.\" And Angada, son of Vali, bowed his head."
 			}
 		]
 	},
@@ -34,21 +34,28 @@
 			"who": "rama",
 			"when": ["!said:back"],
 			"lines": [
-				["rama", "Angada. His ten best will come for my back while I am looking at him."],
-				["angada", "They will not reach it."],
-				["rama", "I know. That is why I shall not look round."],
-				["rama", "I never asked you to forgive me."],
+				["rama", "Angada. When I face him, his ten strongest guards will come from behind me, wearing one body."],
+				["angada", "They will not reach you, my lord. I swear it on my father's name."],
+				["rama", "Then I shall not look back."],
+				["rama", "I took your father from you. I have never asked you to forgive me."],
 				["angada", "No, my lord."],
-				["rama", "I am not asking now. I only wanted you to know that I know what it is I am asking of you today."],
+				[
+					"rama",
+					"I do not ask it now. But I would have you know that I have never forgotten it. Today I put my life into the hands of Vali's son, and I am not afraid."
+				],
 				[
 					"?",
 					[
-						["Do not look round, my lord.", "rama", "(He nods, and strings his bow.)"],
-						["He would have liked you, I think. In the end.", "rama", "(He is silent for a moment.) I hope to deserve that."]
+						[
+							"My father gave me into your care, my lord. Today you are in mine. Go. End this.",
+							"rama",
+							"(Rama bows his head to him, and strings his bow.)"
+						],
+						["I think that he would have loved you, my lord, had he lived.", "rama", "I hope that one day I shall be worthy of that."]
 					]
 				]
 			],
-			"calls": "Angada. A word, before it begins."
+			"calls": "Angada, son of Vali. Come here to me, before it begins."
 		}
 	],
 	"earned": [{"card": "hymn", "when": ["said:back"]}, {"card": "ravanafalls", "when": ["stage:won"]}]

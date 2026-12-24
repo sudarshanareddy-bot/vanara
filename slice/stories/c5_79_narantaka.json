@@ -7,14 +7,14 @@
 				"from": [0.5, 0.6, 0.5],
 				"to": [0.5, 0.45, 0.9],
 				"tag": "Valmiki, Yuddha Kanda 73 and 74",
-				"says": "Then came the night when Indrajit loosed a weapon that nobody can stand against, and the whole army lay on the field like cut grass. Old Jambavan, blind with blood, asked just one thing. \"Is Hanuman alive?\" He was. \"Then we all are,\" said Jambavan."
+				"says": "Then by night Indrajit loosed the weapon of Brahma, and the whole host fell. Old Jambavan, blind with blood, asked only one thing. \"Is Hanuman alive? If he lives, then all of us live, even though we are dead.\""
 			},
 			{
 				"picture": "hanuman",
 				"from": [0.5, 0.5, 0.5],
 				"to": [0.5, 0.4, 0.95],
 				"tag": "Valmiki, Yuddha Kanda 74",
-				"says": "Hanuman flew to the Himalaya for four herbs. He could not tell which plants they were, so at dawn he came back with the mountain. The scent of it rolled over the field. And they all sat up."
+				"says": "Hanuman flew to the Himalaya for the four herbs that give back life. They hid themselves from him, so he tore up the mountain and brought it through the sky. Its scent passed over the field, and the dead sat up."
 			}
 		]
 	},
@@ -25,15 +25,15 @@
 			"who": "sugriva",
 			"when": ["!said:go"],
 			"lines": [
-				["sugriva", "Seven hundred. In the time it takes to say a prayer. Nobody can get near him."],
+				["sugriva", "Seven hundred have fallen to him in the time that it takes to say a prayer. No one can come near him."],
 				["sugriva", "Angada."],
-				["angada", "Yes, uncle?"],
-				["sugriva", "I have never asked you this. I had no right to. I do not know if I have it now."],
-				["angada", "Ask."],
-				["sugriva", "Go and stop him."],
-				["angada", "Yes, uncle. You see? It was easy."]
+				["angada", "My king."],
+				["sugriva", "I swore to your father that I would guard you as my own son. Now I must ask you for what no father would ask."],
+				["angada", "Then ask it as my king."],
+				["sugriva", "Go out to him, son of Vali. Stop him."],
+				["angada", "I will. Uncle, do not be afraid for me."]
 			],
-			"calls": "Nephew. Come here a moment."
+			"calls": "Angada. My son. Come here to me."
 		}
 	],
 	"earned": [{"card": "narantaka", "when": ["stage:won"]}]

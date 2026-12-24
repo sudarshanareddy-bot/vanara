@@ -4,7 +4,7 @@
 	"id": "c5_78_kumbha",
 	"name": "Kumbhakarna",
 	"kicker": "CHAPTER FIVE",
-	"intro": "He told his brother that this war was wrong. Then he put on his armour and came to die in it. That makes him worse to fight.",
+	"intro": "He told Ravana that this war was wrong. Then he put on his armour and came to die in it, for his brother's sake.",
 	"number": 78,
 	"chapter": 5,
 	"source": "Valmiki, Yuddha Kanda 63 and 67",
@@ -53,18 +53,18 @@
 			"id": "ropes",
 			"title": "Ropes",
 			"kicker": "CHAPTER FIVE",
-			"goal": "Bring the ship's ropes to the squads",
+			"goal": "Bring the great ropes to the companies",
 			"area": [8, 20, 8],
 			"entry": [8, 20],
 			"after": "t_right",
 			"main": true,
-			"done": {"title": "Three ropes, sixty hands", "lore": "Everybody has gone very quiet."},
+			"done": {"title": "Three ropes, and sixty hands on each", "lore": "No one speaks. They are looking at you."},
 			"items": [[4, 22], [12, 23], [0, 6]],
 			"to": [[-4, 40, 0]],
 			"what": "snare",
 			"name": "Ship's rope",
 			"pace": 0.75,
-			"each": [["nala", "Forty strands. It should hold for... a little while."]],
+			"each": [["nala", "With these we bound the bridge together in the storm. They will hold him for one breath."]],
 			"clear": [[8, 20, 8]]
 		},
 		{
@@ -77,7 +77,7 @@
 			"entry": [-4, 38],
 			"after": "ropes",
 			"main": true,
-			"done": {"title": "Nobody left but him", "lore": "He is sitting on a tower, to get his breath back."},
+			"done": {"title": "No one is left but him", "lore": "He has seen you. He sets down his foot, and the towers of Lanka shake."},
 			"guards": [
 				{"kind": "warrior", "at": [-1.6, 42.2]},
 				{"kind": "brute", "at": [0.8, 38.0]},
@@ -131,16 +131,16 @@
 		{
 			"id": "start",
 			"name": "From the beginning",
-			"what": "He told his brother that this war was wrong. Then he put on his armour and came to die in it. That makes him worse to fight."
+			"what": "He told Ravana that this war was wrong. Then he put on his armour and came to die in it, for his brother's sake."
 		}
 	],
 	"boss": {"file": "kumbhakarna", "at": [0, 68], "ring": 16.0, "burnt": 15.0, "lamp": "step", "goal": "Bring Kumbhakarna to his knees"},
 	"ending": {
-		"title": "HE WAS VERY TIRED",
-		"text": "Nobody cheers for long. Vibhishana sits by him until it is dark.",
-		"page": "He Was Very Tired",
+		"title": "THE FALL OF KUMBHAKARNA",
+		"text": "Rama's arrow has done the rest. No one cheers. Vibhishana sits beside his brother until the night has come.",
+		"page": "The Fall of Kumbhakarna",
 		"kicker": "Kumbhakarna",
-		"says": "Nobody cheers for long. Vibhishana sits by him until it is dark."
+		"says": "Rama's arrow has done the rest. No one cheers. Vibhishana sits beside his brother until the night has come."
 	},
 	"meadows": [[0, 0, 9], [8, 20, 8], [-4, 38, 8], [0, 68, 15]],
 	"land": {"middle": [2.0, 34.0], "half": [34, 58.0]},

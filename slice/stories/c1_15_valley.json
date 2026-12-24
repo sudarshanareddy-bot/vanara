@@ -7,17 +7,21 @@
 			"who": "elder",
 			"when": ["!said:elders"],
 			"lines": [
-				["elder", "Vali would have gone down there laughing."],
-				["angada", "I know."],
+				["elder", "Vikata has killed nine of our people, and sits in our temple. Your father would already have gone down there."],
+				["angada", "My father is dead, elder. I am here."],
 				[
 					"elder",
-					"We do not say that you are not brave, prince. We say that you are young, and that he is dead. An army goes south in three days. Who will walk in front?"
+					"We do not doubt your courage. But the host marches in three days, and it will follow only one whom it trusts. Who shall lead it, son of Vali?"
 				],
 				[
 					"?",
 					[
-						["I will. Watch me.", "elder", "We will. From here. My knees are bad."],
-						["Ask me when I come back.", "elder", "Hm. That is a better answer than the one I expected."]
+						["I will go down. You shall judge what you see.", "elder", "Then go, and may Indra guard his grandson. We shall watch."],
+						[
+							"I ask for nothing until Vikata has fallen.",
+							"elder",
+							"That is well said. Those are the words of a leader, and not of a boy."
+						]
 					]
 				]
 			],

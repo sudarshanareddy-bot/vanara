@@ -4,7 +4,7 @@
 	"id": "c2_26_golden",
 	"name": "The Golden Grove",
 	"kicker": "CHAPTER TWO",
-	"intro": "Trees of gold, fish of gold, a palace with nobody in it. Maya built it, and Maya loved tricks.",
+	"intro": "Trees of gold, lakes of gold, a palace without a king. Maya, builder of the asuras, made all of it. Nothing here is what it seems.",
 	"number": 26,
 	"chapter": 2,
 	"source": "Valmiki, Kishkindha Kanda 50 and 51, and a side story",
@@ -71,16 +71,16 @@
 			"entry": [-10, 16],
 			"after": "t_maya",
 			"main": true,
-			"done": {"title": "Two found", "lore": "\"I told him he was not me,\" says Laghu. \"He told me the same.\""},
+			"done": {"title": "Two are found", "lore": "\"I called and called,\" says Laghu, \"and only my own voice came back.\""},
 			"look": "runner",
 			"verb": "Take his hand",
-			"right": "His hand is warm, and sticky",
-			"wrong": "Cold as metal. It was never him!",
+			"right": "His hand is warm. This is Laghu",
+			"wrong": "The hand is as cold as metal!",
 			"rounds": [
 				{"at": [[-13, 18], [-10, 20], [-7, 18]], "sign": "shadow", "foes": [["ghoul", -14, 20], ["ghoul", -6, 20]]},
 				{"at": [[-14, 16], [-12, 20], [-8, 20], [-6, 16]], "sign": "eyes", "foes": [["warrior", -14, 20], ["ghoul", -6, 20]]}
 			],
-			"intro": "Three Laghus are waving at you. In this light everything shines. Not everything throws a shadow.",
+			"intro": "Three boys call your name with one voice. Gold can copy a face. It cannot cast the shadow of a living child.",
 			"clear": [[-10, 16, 6]]
 		},
 		{
@@ -93,13 +93,13 @@
 			"entry": [2, 34],
 			"after": "friends",
 			"main": true,
-			"done": {"title": "The door opens", "lore": "It opens towards you, which nobody expected."},
+			"done": {"title": "The door opens", "lore": "Cool air comes through it, and the scent of real flowers."},
 			"items": [[-3, 32], [18, 48]],
 			"to": [[0, 38, 0.1], [5, 38, 0.1]],
 			"what": "block",
 			"name": "Golden weight",
 			"pace": 0.65,
-			"intro": "Two plates in the floor. The door only listens when both of them are pressed.",
+			"intro": "Two great plates lie in the floor. The door obeys only when both bear a weight.",
 			"clear": [[2, 34, 8]]
 		},
 		{
@@ -112,7 +112,7 @@
 			"entry": [16, 46],
 			"after": "plates1",
 			"main": true,
-			"done": {"title": "There is nobody inside the armour", "lore": "There never was."},
+			"done": {"title": "There is no one inside the armour", "lore": "Maya's will still moves them, though he has been dead for an age."},
 			"guards": [
 				{"kind": "warrior", "at": [18.1, 49.6]},
 				{"kind": "archer", "at": [19.6, 43.9]},
@@ -131,7 +131,7 @@
 			"entry": [4, 64],
 			"after": "guards",
 			"main": true,
-			"done": {"title": "Five leaves, five notes", "lore": "Together they are a tune. Somewhere a stone slides."},
+			"done": {"title": "Five leaves, five notes", "lore": "Together they are a song that a builder made for the one he loved. A stone slides away."},
 			"what": "plate",
 			"marks": [[0, 66], [8, 66], [4, 69], [-10, 75], [-15, 80]],
 			"clear": [[4, 64, 8]]
@@ -146,11 +146,11 @@
 			"entry": [-12, 78],
 			"after": "leaves",
 			"main": true,
-			"done": {"title": "A drawing of the palace", "lore": "At its heart sits a statue, with a crown and no eyes."},
+			"done": {"title": "A drawing of the palace", "lore": "At its heart stands one statue, crowned, with no eyes."},
 			"look": "chest",
 			"verb": "Open it",
-			"right": "It opens, and it is full of maps",
-			"wrong": "Teeth!",
+			"right": "It holds the plan of the palace",
+			"wrong": "A false chest! It has teeth!",
 			"rounds": [{"at": [[-15, 81], [-12, 82], [-9, 81]], "sign": "shadow", "foes": [["ghoul", -16, 79], ["brute", -8, 79]]}],
 			"clear": [[-12, 78, 7]]
 		},
@@ -213,16 +213,16 @@
 		{
 			"id": "start",
 			"name": "From the beginning",
-			"what": "Trees of gold, fish of gold, a palace with nobody in it. Maya built it, and Maya loved tricks."
+			"what": "Trees of gold, lakes of gold, a palace without a king. Maya, builder of the asuras, made all of it. Nothing here is what it seems."
 		}
 	],
 	"gift": "ashvins",
 	"ending": {
 		"title": "THE KEEPER OF THE HOUSE",
-		"text": "She feeds them all. When they thank her, she says that there is just one difficulty about leaving.",
+		"text": "She feeds them all, and asks for nothing. But when they wish to leave, her face grows dark. No one leaves Maya's cave alive.",
 		"page": "The Keeper of the House",
 		"kicker": "The Golden Grove",
-		"says": "She feeds them all. When they thank her, she says that there is just one difficulty about leaving."
+		"says": "She feeds them all, and asks for nothing. But when they wish to leave, her face grows dark. No one leaves Maya's cave alive."
 	},
 	"meadows": [[0, 0, 7], [-10, 16, 6], [2, 34, 8], [16, 46, 7], [4, 64, 8], [-12, 78, 7], [0, 98, 9]],
 	"land": {"middle": [2.0, 49.0], "half": [40.0, 73.0]},

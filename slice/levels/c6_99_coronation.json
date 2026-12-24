@@ -4,11 +4,11 @@
 	"id": "c6_99_coronation",
 	"name": "Coronation",
 	"kicker": "CHAPTER SIX",
-	"intro": "Ayodhya, from its rooftops to its river, is lamps.",
+	"intro": "After fourteen years the king has come home. All Ayodhya is waiting for him, with its lamps unlit.",
 	"number": 99,
 	"chapter": 6,
 	"source": "Valmiki, Yuddha Kanda 121 to 128",
-	"goal": "Help to crown Rama",
+	"goal": "Prepare the crowning of Rama",
 	"seed": 199,
 	"realm": "garden",
 	"start": [0, 0],
@@ -48,13 +48,16 @@
 			"entry": [14, 16],
 			"after": "t_shoes",
 			"main": true,
-			"done": {"title": "Not a drop", "lore": "Somebody in the crowd claps. Then all of them do."},
+			"done": {"title": "Not one drop is lost", "lore": "The people bow as the water passes, and then as the son of Vali passes."},
 			"items": [[10, 18], [18, 18], [14, 20]],
 			"to": [[0, 71, 0]],
 			"what": "jar",
-			"name": "A jar of river water",
+			"name": "A jar of sacred water",
 			"pace": 0.7,
-			"each": [["Priest", "The Ganga! Thank you. Mind the step."], ["Priest", "The eastern sea. It is still a little cross."]],
+			"each": [
+				["Priest", "The water of the Ganga. The blessing of heaven on you, prince."],
+				["Priest", "The water of the eastern sea. The road is open for you."]
+			],
 			"clear": [[14, 16, 8]]
 		},
 		{
@@ -67,7 +70,7 @@
 			"entry": [0, 36],
 			"after": "water",
 			"main": true,
-			"done": {"title": "The whole street", "lore": "From above it must look as if the sky had come down to have a look."},
+			"done": {"title": "The street is shining", "lore": "A lamp burns in every window of Ayodhya. For fourteen years there was none."},
 			"what": "diya",
 			"hold": 0.6,
 			"verb": "Light it",
@@ -79,23 +82,23 @@
 			"id": "laghu_find",
 			"title": "In the Kitchens",
 			"kicker": "CHAPTER SIX",
-			"goal": "Find Laghu among the cooks",
+			"goal": "Find Laghu among the servants",
 			"area": [-16, 48, 8],
 			"entry": [-16, 48],
 			"after": "lamps",
 			"main": true,
-			"done": {"title": "Found", "lore": "He has promised the cooks to marry all of them."},
+			"done": {"title": "Found", "lore": "They have written his name in the book of the house, beside the names of the great."},
 			"look": "runner",
-			"verb": "Tap him on the shoulder",
-			"right": "Mmf! Prince! I can explain!",
-			"wrong": "I am only the cook, sir!",
+			"verb": "Lay a hand on his shoulder",
+			"right": "My prince! They asked me to tell them how we found her. I told them all of it, from the beginning.",
+			"wrong": "My lord? I am only the cook.",
 			"rounds": [{"at": [[-19, 50], [-16, 52], [-13, 50], [-12, 47]], "sign": "eyes", "foes": []}],
 			"clear": [[-16, 48, 8]]
 		},
 		{
 			"type": "talk",
 			"id": "t_armlets",
-			"title": "A Pair of Armlets",
+			"title": "The Gift of Rama",
 			"kicker": "CHAPTER SIX",
 			"goal": "Speak with Rama",
 			"area": [0, 68, 11],
@@ -170,7 +173,13 @@
 		{"at": [-9.1, 65.5], "yaw": 75, "look": "hanuman", "clip": "Idle", "when": []},
 		{"at": [-9.2, 70.0], "yaw": 102, "look": "king", "tint": "f2d2a4", "clip": "Idle", "when": []}
 	],
-	"places": [{"id": "start", "name": "From the beginning", "what": "Ayodhya, from its rooftops to its river, is lamps."}],
+	"places": [
+		{
+			"id": "start",
+			"name": "From the beginning",
+			"what": "After fourteen years the king has come home. All Ayodhya is waiting for him, with its lamps unlit."
+		}
+	],
 	"paved": 1,
 	"slab": [0.62, 0.56, 0.47],
 	"country": {
@@ -182,7 +191,7 @@
 				"at": [250, 190],
 				"r": 95,
 				"h": 54,
-				"note": "The city that nobody can conquer",
+				"note": "Ayodhya, the city that no enemy has ever conquered",
 				"builds": [
 					["gopuram", -22, -34, -0.8, 2.0],
 					["tower_b", 16, -52, -0.7, 2.0],
@@ -198,10 +207,10 @@
 	"halls": [{"at": [0.0, 68.0], "deep": 12, "wide": 9, "cloth": "c4700c", "stone": "a89878"}],
 	"ending": {
 		"title": "HIS OWN NAME",
-		"text": "On the way out Tara takes hold of his arm, and turns the armlet to the light, and says that it suits him. And has he eaten?",
+		"text": "Tara turns the golden armlet to the light, and reads her son's name in it. \"Your father sees this,\" she says.",
 		"page": "His Own Name",
 		"kicker": "Coronation",
-		"says": "On the way out Tara takes hold of his arm, and turns the armlet to the light, and says that it suits him. And has he eaten?"
+		"says": "Tara turns the golden armlet to the light, and reads her son's name in it. \"Your father sees this,\" she says."
 	},
 	"land": {"middle": [-1.0, 34.0], "half": [41.0, 58.0]},
 	"story": "c6_99_coronation"

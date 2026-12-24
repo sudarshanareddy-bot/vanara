@@ -2,7 +2,7 @@
  "about": "Fought once and not killed: Angada puts the mace down. The curse is from the Adhyatma Ramayana.",
  "script": "lord",
  "name": "Shuka of the Borrowed Forms",
- "intro": "He has no king any more, and no orders. He is only very tired and very frightened.",
+ "intro": "He has no king now, and no home, and the curse is tearing him apart. He would rather die than remember.",
  "hp": 3000,
  "speed": 3.6,
  "smoke_share": 0.35,
@@ -50,7 +50,7 @@
     "cut": 3,
     "slam": 3
    },
-   "says": "He borrows the shape of the Shadow Seizer",
+   "says": "He takes the shape of the Shadow Seizer",
    "tint": "4f8f94"
   },
   {
@@ -67,7 +67,7 @@
     "arrows": 4,
     "slam": 3
    },
-   "says": "He borrows Indrajit's voice",
+   "says": "He takes the voice of Indrajit",
    "tint": "8f86b0"
   },
   {
@@ -84,7 +84,7 @@
     "quake": 4,
     "slam": 3
    },
-   "says": "He borrows Vali. It does not work any more",
+   "says": "He takes the shape of Vali. Angada does not turn away",
    "tint": "c89058"
   }
  ],
@@ -174,7 +174,7 @@
    "dmg": 14,
    "every": 13,
    "open": 2.6,
-   "says": "He drags at your shadow. Get behind a pillar"
+   "says": "He has seized your shadow. Get behind a pillar"
   },
   "rain": {
    "kind": "volley",
@@ -195,7 +195,7 @@
    "last": 10,
    "every": 22,
    "open": 3.4,
-   "says": "He hides among himself. Look for the shadow"
+   "says": "He hides among shadows of himself. Only one casts his own"
   },
   "lanes": {
    "kind": "lanes",
@@ -270,5 +270,5 @@
   "smoke_height": 1.7
  },
  "end": "mercy",
- "last": "Do it, then. I am so tired of having wings."
+ "last": "Strike, son of Vali. I beg you. Let me not wake again and remember."
 }

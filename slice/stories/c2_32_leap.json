@@ -7,14 +7,14 @@
 				"from": [0.5, 0.55, 0.45],
 				"to": [0.5, 0.45, 0.95],
 				"tag": "Valmiki, Kishkindha Kanda 67",
-				"says": "He grew until the flowers fell from the trees around him. He climbed Mahendra hill, and the hill groaned. \"I will go,\" he said, \"as an arrow goes from Rama's bow.\""
+				"says": "He grew until he stood like a mountain, and his voice shook the sky. \"As an arrow flies from Rama's bow,\" he said, \"so shall I go to Lanka. If I do not find her there, I shall go to heaven itself.\""
 			},
 			{
 				"picture": "search",
 				"from": [0.3, 0.4, 0.5],
 				"to": [0.5, 0.4, 0.8],
 				"tag": "Valmiki, Sundara Kanda 1",
-				"says": "And then the rock was empty, and there was a small dark dot over the sea. And there was nothing left for Angada to do but the thing that he was worst at. Wait."
+				"says": "The sea took his shadow, and he was gone. On the shore they turned to Angada. Now all their lives were in his hands, and there was nothing to do but wait."
 			}
 		]
 	},
@@ -30,34 +30,43 @@
 			"who": "jambavan",
 			"when": ["!said:count"],
 			"lines": [
-				["jambavan", "Well? How far can each of you jump?"],
-				["nila", "Thirty yojanas. On a good day."],
-				["laghu", "Across that puddle. Twice."],
-				["jambavan", "I walked round the whole world once, when it was new. Now I could do ninety. Ninety is not a hundred."],
-				["angada", "I can do a hundred. I am not sure that I can do it back again."],
-				["jambavan", "Show me."]
+				["jambavan", "A hundred yojanas lie between us and Sita. Who among you can cross them?"],
+				["nila", "I can leap thirty yojanas. No more."],
+				["laghu", "I would try, my prince. I would try even if I could not reach it."],
+				["jambavan", "When the world was young I walked round it in a day. I am old now. I can leap ninety, and ninety is not a hundred."],
+				["angada", "I can leap a hundred. I do not know if I would have the strength to return."],
+				["jambavan", "Show me, son of Vali."]
 			],
-			"calls": "Come here, all of you. Let us count."
+			"calls": "Come, all of you. Let each one speak truly of his strength."
 		},
 		{
 			"id": "root",
 			"who": "jambavan",
 			"when": ["done:leaps2", "!said:root"],
 			"lines": [
-				["jambavan", "Yes. You can do it. And you will not go."],
-				["angada", "What?"],
-				["jambavan", "You are the root of this tree, child. One waters the root. One does not throw it into the sea."],
-				["?", [["Then we have lost.", "jambavan", "No. Look behind you."], ["Who else is there?", "jambavan", "Look behind you."]]],
+				["jambavan", "You can do it, Angada. A hundred yojanas, and perhaps a thousand. And you shall not go."],
+				["angada", "Sita is waiting! Who else will go, if I do not?"],
 				[
 					"jambavan",
-					"Hanuman. Why do you sit there and say nothing? You jumped at the sun when you were a baby. You are the Wind's own son."
+					"You are the root of this tree, prince, and we are its branches. While the root lives, there will be fruit. A servant is sent out. The one who leads is guarded."
+				],
+				[
+					"?",
+					[["Then we sit down again to die.", "jambavan", "No. Look behind you."], ["Then who will go?", "jambavan", "Look behind you."]]
+				],
+				[
+					"jambavan",
+					"Hanuman! Why do you sit apart, and say nothing? You are the son of the Wind. As a child you leapt at the sun. No one in the three worlds is your equal. Rise!"
 				],
 				["hanuman", "I had forgotten."],
-				["jambavan", "I know. That is what old bears are for."],
-				["angada", "Go, Hanuman. We will stand on one leg until you come back, if that helps."],
-				["hanuman", "It will help, prince. More than you think."]
+				[
+					"jambavan",
+					"The sages laid it on you, that you should not know your strength until another told you. I have told you. Rise, son of the Wind. The lives of all of us are in you."
+				],
+				["angada", "Go, Hanuman. Until you come back we shall stand here on one foot, as those stand who pray. All our lives go with you."],
+				["hanuman", "I shall see Sita, my prince. I shall come back. My heart tells me so."]
 			],
-			"calls": "Enough, child. Come here."
+			"calls": "Enough, son of Vali. Come to me."
 		}
 	],
 	"earned": [{"card": "howfar", "when": ["said:count"]}, {"card": "root", "when": ["said:root"]}]

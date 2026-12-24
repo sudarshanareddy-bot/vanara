@@ -11,18 +11,29 @@
 			"who": "sugriva",
 			"when": ["!said:orders"],
 			"lines": [
-				["sugriva", "Rice, dried fruit, two blankets. The cave is near the top."],
-				["angada", "You have servants for that."],
-				["sugriva", "Yes. And I am asking my son."],
+				[
+					"sugriva",
+					"Take these to the cave on Prasravana. Rama eats little, and sleeps less. I would have him know that he is not forgotten."
+				],
+				["angada", "You are king. You have servants for this."],
+				["sugriva", "I have. But this I would entrust only to my son."],
 				[
 					"?",
 					[
-						["I am not your son.", "sugriva", "No. But I promised him I would say it, so I will go on saying it."],
-						["Then I will go.", "sugriva", "Thank you. The river is rising. Look out for the hill people on your way."]
+						[
+							"I am the son of Vali.",
+							"sugriva",
+							"You are, and may you never forget it. I swore to him that I would be a father to you. I shall keep that oath, whether or not you accept it."
+						],
+						[
+							"I will go.",
+							"sugriva",
+							"May the gods go with you. The river is rising. If the hill people are in danger, look to them first."
+						]
 					]
 				]
 			],
-			"calls": "Angada. A word, before you are soaked."
+			"calls": "Angada. I have a charge for you."
 		}
 	],
 	"earned": [{"card": "indravali", "when": ["done:storm"]}, {"card": "rains", "when": ["done:thanks"]}]

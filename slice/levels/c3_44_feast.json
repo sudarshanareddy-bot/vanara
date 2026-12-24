@@ -4,7 +4,7 @@
 	"id": "c3_44_feast",
 	"name": "Madhuvana: The Feast",
 	"kicker": "CHAPTER THREE",
-	"intro": "The king's own honey grove. Nobody may enter it. They have been hungry for a year, they have found Sita, and they all look at Angada.",
+	"intro": "This is the king's own honey grove, and no one may enter it. But they have found Sita, and all of them look to Angada.",
 	"number": 44,
 	"chapter": 3,
 	"source": "Valmiki, Sundara Kanda 61 and 62",
@@ -67,7 +67,7 @@
 			"entry": [14, 14],
 			"after": "t_yes",
 			"main": true,
-			"done": {"title": "Six jars", "lore": "And one that you drank on the way. Nobody saw."},
+			"done": {"title": "The jars are full", "lore": "The bees of the king's grove have been generous today."},
 			"what": "honey",
 			"marks": [[11, 16], [17, 17], [-1, 34], [8, 37], [4, 28], [-10, 42]],
 			"hold": 0.6,
@@ -84,13 +84,20 @@
 			"entry": [4, 32],
 			"after": "jars",
 			"main": true,
-			"done": {"title": "They sing", "lore": "Jambavan knows forty verses. Each one is ruder than the last."},
+			"done": {
+				"title": "They sing",
+				"lore": "Jambavan gives them the song that the gods sang when the ocean was churned. The whole grove takes it up."
+			},
 			"items": [[14, 18], [-11, 45], [-17, 46]],
 			"to": [[4, 34, 0]],
 			"what": "honey",
 			"name": "A jar of honey",
 			"pace": 0.85,
-			"each": [["nila", "To Hanuman!"], ["laghu", "To the goat!"], ["jambavan", "To me. Nobody ever says to me."]],
+			"each": [
+				["nila", "To Hanuman, who crossed the sea!"],
+				["laghu", "To Sita! May she soon be free!"],
+				["jambavan", "To me? No one has ever drunk to me before."]
+			],
 			"clear": [[4, 32, 9]]
 		},
 		{
@@ -103,7 +110,7 @@
 			"entry": [4, 32],
 			"after": "share",
 			"main": true,
-			"done": {"title": "He is asleep before he lies down", "lore": "The string with the knots is still in his hand. There is no knot for today."},
+			"done": {"title": "He is asleep", "lore": "The cord with the knots is still in his hand. There will be no knot for today."},
 			"name": "Laghu",
 			"look": "runner",
 			"tint": "ffffff",
@@ -112,28 +119,31 @@
 			"waves": [],
 			"hp": 200,
 			"pace": 2.2,
-			"intro": "Laghu is explaining something important to a tree.",
-			"asks": "Prince, prince. You are the best prince. Did I tell you? The tree says so too.",
-			"thanks": "This branch is a very good branch. Good night, branch.",
+			"intro": "Laghu has not slept in peace since the grove of lamps burned.",
+			"asks": "I told her that we would find her, prince. When she looked down from the sky, I promised it.",
+			"thanks": "Then I can sleep now.",
 			"clear": [[4, 32, 9]]
 		},
 		{
 			"type": "stand",
 			"id": "wrestle",
-			"title": "A Friendly Bout",
+			"title": "A Trial of Strength",
 			"kicker": "CHAPTER THREE",
 			"goal": "Let them try to move you",
 			"area": [-6, 60, 8],
 			"entry": [-6, 60],
 			"after": "sleepy",
 			"main": true,
-			"done": {"title": "Nobody moves you", "lore": "It turns out to be a useful thing to know."},
+			"done": {
+				"title": "You are not moved",
+				"lore": "Whoever is moved has already lost. So his father taught him. The day will come when he will need it."
+			},
 			"tries": 4,
 			"quick": 0.9,
 			"who": [
-				["Mainda", "runner", "Now, prince! Fair and square!"],
-				["Dvivida", "runner", "Let me, brother. You are doing it wrong."],
-				["Nila", "chapala", "I was never beaten by anybody who had honey on his chin!"]
+				["Mainda", "runner", "Stand fast, my prince! Let us see the strength of Vali's son!"],
+				["Dvivida", "runner", "Together, brother! No one has ever stood against us both!"],
+				["Nila", "chapala", "Prince or no prince, out of my grove! I am the king's own uncle!"]
 			],
 			"begin": "Plant your foot",
 			"clear": [[-6, 60, 9]]
@@ -208,15 +218,15 @@
 		{
 			"id": "start",
 			"name": "From the beginning",
-			"what": "The king's own honey grove. Nobody may enter it. They have been hungry for a year, they have found Sita, and they all look at Angada."
+			"what": "This is the king's own honey grove, and no one may enter it. But they have found Sita, and all of them look to Angada."
 		}
 	],
 	"ending": {
-		"title": "EVERY JAR",
-		"text": "Sugriva hears the complaint and laughs aloud for joy. They would never have dared, he says, if they had failed.",
-		"page": "Every Jar",
+		"title": "THE KING HEARS",
+		"text": "When Sugriva hears that his grove has been laid waste, he raises his tail for joy. \"They have found her,\" he says. \"They would never have dared it otherwise.\"",
+		"page": "The King Hears",
 		"kicker": "End of Chapter Three",
-		"says": "Sugriva hears the complaint and laughs aloud for joy. They would never have dared, he says, if they had failed."
+		"says": "When Sugriva hears that his grove has been laid waste, he raises his tail for joy. \"They have found her,\" he says. \"They would never have dared it otherwise.\""
 	},
 	"meadows": [[0, 0, 9], [14, 14, 7], [4, 32, 9], [-14, 42, 8], [-6, 60, 8], [12, 70, 8]],
 	"land": {"middle": [0.0, 35.0], "half": [40.0, 59.0]},

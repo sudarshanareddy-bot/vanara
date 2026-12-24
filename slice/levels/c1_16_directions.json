@@ -4,11 +4,11 @@
 	"id": "c1_16_directions",
 	"name": "The Four Directions",
 	"kicker": "CHAPTER ONE",
-	"intro": "Four armies, four roads, one month.",
+	"intro": "Four armies, and four roads. One month to find Sita.",
 	"number": 16,
 	"chapter": 1,
 	"source": "Valmiki, Kishkindha Kanda 40 to 44",
-	"goal": "Pick your party",
+	"goal": "Choose those who will follow you",
 	"seed": 116,
 	"realm": "garden",
 	"start": [0, 0],
@@ -72,13 +72,13 @@
 			"entry": [14, 16],
 			"after": "t_ring",
 			"main": true,
-			"done": {"title": "Nila joins you", "lore": "\"Fine. But I was carrying a stone in my shoe.\""},
+			"done": {"title": "Nila joins you", "lore": "\"Son of Vali, you run like the wind. The commander of the vanguard will follow you.\""},
 			"what": "garland",
 			"secs": 34,
 			"rival": {"name": "Nila", "look": "chapala", "tint": "e8703c"},
 			"begin": "Race Nila",
 			"marks": [[6, 27], [0, 35], [-12, 44], [-18, 49], [-8, 62], [0, 66], [10, 71], [8, 34]],
-			"intro": "Nila is the son of the fire god and has never lost a race. He mentions it.",
+			"intro": "Nila, son of the god of fire, follows no one who cannot outrun him.",
 			"clear": [[14, 16, 7]]
 		},
 		{
@@ -104,10 +104,10 @@
 			"entry": [14, 74],
 			"after": "t_jam",
 			"main": true,
-			"done": {"title": "Mainda and Dvivida join you", "lore": "\"Good\", says one. \"Fight\", says the other."},
+			"done": {"title": "Mainda and Dvivida join you", "lore": "\"We bow to no one but heaven,\" they say. \"But we will follow you.\""},
 			"guards": [{"kind": "sparrer", "at": [11, 77]}, {"kind": "sparrer", "at": [17, 77]}],
 			"clear": [[14.0, 74.0, 9]],
-			"intro": "Sons of the heavenly twins. They finish each other's sentences, and each other's fights."
+			"intro": "Sons of the Ashvins, the divine physicians. They have never been defeated while they stood together."
 		},
 		{
 			"type": "marks",
@@ -119,7 +119,7 @@
 			"entry": [-4, 62],
 			"after": "bout",
 			"main": true,
-			"done": {"title": "Everything is ready", "lore": "Rope, dried mango, a drum nobody admits to packing."},
+			"done": {"title": "Everything is ready", "lore": "Rope, food for a month, and a drum for the day of victory."},
 			"what": "sack",
 			"hold": 0.5,
 			"verb": "Shoulder it",
@@ -196,13 +196,13 @@
 		{"at": [14.0, 67.5], "yaw": 0, "look": "chapala", "tint": "e0c090", "clip": "Idle", "when": []},
 		{"at": [7.5, 74.0], "yaw": 90, "look": "runner", "tint": "a07048", "clip": "Idle", "when": []}
 	],
-	"places": [{"id": "start", "name": "From the beginning", "what": "Four armies, four roads, one month."}],
+	"places": [{"id": "start", "name": "From the beginning", "what": "Four armies, and four roads. One month to find Sita."}],
 	"ending": {
 		"title": "FOUR ROADS",
-		"text": "Four armies leave Kishkindha by four roads. The one that goes south sings the loudest, and has the least idea where it is going.",
+		"text": "Four armies leave Kishkindha by four roads, and the earth trembles beneath them. The one that goes south will not come back within the month.",
 		"page": "Four Roads",
 		"kicker": "End of Chapter One",
-		"says": "Four armies leave Kishkindha by four roads. The one that goes south sings the loudest, and has the least idea where it is going."
+		"says": "Four armies leave Kishkindha by four roads, and the earth trembles beneath them. The one that goes south will not come back within the month."
 	},
 	"meadows": [[0, 0, 10], [14, 16, 7], [0, 32, 9], [-18, 44, 7], [-4, 62, 8], [14, 74, 8], [2, 94, 10]],
 	"land": {"middle": [-2.0, 47.0], "half": [42.0, 71.0]},

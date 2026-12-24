@@ -7,16 +7,19 @@
 			"who": "vibhishana",
 			"when": ["!said:lie"],
 			"lines": [
-				["vibhishana", "It is not true."],
-				["angada", "Hanuman saw it. He was as near as I am to you."],
+				["vibhishana", "It is not true, Angada. She lives."],
+				["angada", "Hanuman saw her die. He stood as near to her as I stand to you."],
 				[
 					"vibhishana",
-					"Hanuman saw something. I know my brother. He would burn Lanka down before he let anybody touch her. He loves her, in his way. It is a dreadful way."
+					"He saw what my nephew wished him to see. Ravana would let Lanka burn, and all his sons die, sooner than let Sita be harmed. I know my brother."
 				],
-				["angada", "Then what lies out there on the ground?"],
-				["vibhishana", "I can tell you, but nobody here will believe a rakshasa tonight. You need light. Honest light."]
+				["angada", "Then who lies there upon the field?"],
+				[
+					"vibhishana",
+					"No one. An illusion, made of smoke. But who will believe a rakshasa on such a day? You need a light in which nothing can lie."
+				]
 			],
-			"calls": "Angada. Listen to me. Nobody else will."
+			"calls": "Angada. Hear me. No one else will."
 		},
 		{
 			"id": "grove",
@@ -25,11 +28,11 @@
 			"lines": [
 				[
 					"vibhishana",
-					"He needed one day in which nobody would look for him. He is in the grove of Nikumbhila. When his fire is fed, no weapon in the world will touch him."
+					"He wanted our grief, so that no one would look for him. He is in the grove of Nikumbhila. If he completes his sacrifice there, no weapon in the three worlds will ever kill him."
 				],
-				["angada", "How long?"],
+				["angada", "How long have we?"],
 				["vibhishana", "Until noon."],
-				["angada", "Fetch Lakshmana."]
+				["angada", "Then call Lakshmana, and let every one who can run follow me."]
 			]
 		}
 	],

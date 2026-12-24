@@ -13,26 +13,26 @@
 			"lines": [
 				[
 					"chapala",
-					"The red ones from Himavat are here. The black ones from the sunset hills. But nobody from the south ridge, and no bears."
+					"The red host of Himavat has come, and the dark host of the western mountain. But the southern ridge is silent, and so are the bears."
 				],
-				["angada", "Did our birds get there?"],
-				["chapala", "That is the thing. Listen."],
+				["angada", "Did our messengers reach them?"],
+				["chapala", "Not one bird has come back. Listen, my prince."],
 				["angada", "I hear nothing."],
-				["chapala", "Yes. When did you last hear no birds in a forest?"]
+				["chapala", "Nor do I. When was a forest ever without birdsong?"]
 			],
-			"calls": "We have a problem, prince."
+			"calls": "My prince. The count is wrong."
 		},
 		{
 			"id": "answer",
 			"who": "hanuman",
 			"when": ["done:beacon_fire", "!said:answer"],
 			"lines": [
-				["hanuman", "Every one of those is a village on its way to us."],
-				["angada", "They come for Sugriva."],
-				["hanuman", "They come because somebody opened the cages. That story will be here before they are."]
+				["hanuman", "Each of those fires is a people on its way to us."],
+				["angada", "They come at Sugriva's command."],
+				["hanuman", "They come because the son of Vali set the messengers free. That word will travel before them."]
 			]
 		}
 	],
-	"barks": [{"id": "b0", "when": ["done:wind"], "who": "hanuman", "says": "I know that wind. It used to rock my cradle."}],
+	"barks": [{"id": "b0", "when": ["done:wind"], "who": "hanuman", "says": "That is my father's voice. He has chosen well."}],
 	"earned": [{"card": "tribes", "when": ["said:count"]}, {"card": "vayuson", "when": ["done:wind"]}]
 }

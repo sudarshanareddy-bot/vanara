@@ -11,35 +11,38 @@
 			"who": "hanuman",
 			"when": ["!said:fast"],
 			"lines": [
-				["hanuman", "Get up, Angada."],
-				["angada", "Sugriva sealed his own brother in a cave. What will he do to me? I was only named prince because Rama asked."],
-				["hanuman", "You think he will kill you. I think he will be ashamed all his life if he loses you as well."],
-				["angada", "Then tell him that I sat here. Tell my mother gently. She has nobody else."],
+				["hanuman", "Rise, Angada. This is not the death of a son of Vali."],
+				[
+					"angada",
+					"Sugriva sealed his own brother in a cave. He crowned me because Rama asked it, not because he loves me. What mercy will he show me now?"
+				],
+				["hanuman", "You see only his faults. He gave you the south, prince, because he hoped in you. And Rama is still waiting for Sita."],
+				["angada", "Tell my king that I obeyed him to the end. Comfort my mother. She has lived only for me. I shall not rise."],
 				[
 					"?",
 					[
-						["Jatayu was luckier. He died fighting for Sita.", "hanuman", "Hush. Did you hear that? Somebody up there cried out."],
-						["Even an old vulture did more for Rama than I did.", "hanuman", "Hush. Did you hear that? Somebody up there cried out."]
+						["Jatayu was blessed. He died fighting for Sita.", "hanuman", "Be still. Someone cried out upon the cliff."],
+						["A vulture gave his life for Rama. I have given nothing.", "hanuman", "Be still. Someone cried out upon the cliff."]
 					]
 				]
 			],
-			"calls": "Angada. You have been sitting for two days."
+			"calls": "My prince. For two days you have not spoken."
 		},
 		{
 			"id": "brother",
 			"who": "sampati",
 			"when": ["done:cliff_top", "!said:brother"],
 			"lines": [
-				["sampati", "Say that name again. Who spoke of Jatayu?"],
-				["angada", "I did. He fought Ravana to save Sita. He died for it."],
+				["sampati", "Who is it that speaks of Jatayu? Who says that my brother is dead?"],
+				["angada", "I spoke, king of birds. He fought Ravana alone to save Sita. He died in Rama's arms."],
 				[
 					"sampati",
-					"He was my little brother. We flew at the sun together once, two young fools. When he fainted I spread my wings over him. That is where they went, my wings."
+					"He was my younger brother. Once we flew against the sun together. When he fainted I spread my wings above him. He lived, and mine were burned away."
 				],
-				["angada", "I am sorry. He was brave to the end."],
+				["angada", "All the world shall remember him."],
 				[
 					"sampati",
-					"He was always the brave one. Give me your shoulder, vanara. I must go down to the water and mourn him, and I cannot fly."
+					"So he died as he lived, and I was not beside him. Help me down to the sea, prince. I would pour out water for my brother, and I cannot fly."
 				]
 			]
 		},
@@ -48,11 +51,20 @@
 			"who": "sampati",
 			"when": ["done:stand_up", "!said:sees"],
 			"lines": [
-				["sampati", "Now I will do something for my brother. I can no longer fly. But vultures see. Be quiet, all of you."],
-				["sampati", "Water. A hundred yojanas of water. An island. A city of gold on a hill. A garden of ashoka trees."],
-				["sampati", "And a woman under one of them, in yellow silk, thin as the new moon. She is alive."],
-				["laghu", "Your wings! Look at your wings!"],
-				["sampati", "Ah. He told me, the sage, long ago. When you have helped Rama's messengers, he said, they will grow again."]
+				[
+					"sampati",
+					"You have given me back my brother's name. I cannot fight Ravana. But a vulture's eyes see to the end of the earth. Be silent, all of you, and let me look."
+				],
+				["sampati", "A hundred yojanas of sea. Beyond it, an island. A city of gold upon three peaks. A grove of ashoka trees."],
+				[
+					"sampati",
+					"And there, among the rakshasa women, one in yellow silk, thin as the new moon. Her lips are moving. She is saying the name of Rama. She lives."
+				],
+				["laghu", "King of birds! Your wings!"],
+				[
+					"sampati",
+					"The sage foretold it. On the day I helped the servants of Rama, he said, my wings would grow again. Go, my children. You will find her."
+				]
 			]
 		}
 	],

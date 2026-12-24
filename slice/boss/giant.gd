@@ -270,7 +270,7 @@ func take_hit(amount: float, from: Vector3, power := 1.0, effect := "", wear := 
 		return super(amount, from, power, effect, wear)
 	_vain += 1
 	if _vain in [4, 15, 40]:
-		level.hud.toast(plan.get("hint", "From below you only tickle him. Wait for his blow, then climb"))
+		level.hud.toast(plan.get("hint", "From the ground no blow can wound him. When he strikes the earth, climb"))
 
 
 func on_gift(_what: String, _from: Vector3, _dir: Vector3, _reach: float) -> void:

@@ -7,14 +7,14 @@
 				"from": [0.6, 0.4, 0.5],
 				"to": [0.5, 0.5, 0.9],
 				"tag": "Valmiki, Kishkindha Kanda 52 and 53",
-				"says": "They covered their eyes, and Svayamprabha led them out. When they looked again they saw the southern ocean. And the trees were in flower. The month was long over."
+				"says": "They closed their eyes, and by the power of her prayers Svayamprabha led them out of the earth. When they opened them they saw the southern ocean. And the trees were in flower. The month was long over."
 			},
 			{
 				"picture": "angada",
 				"from": [0.5, 0.45, 0.4],
 				"to": [0.5, 0.5, 0.8],
 				"tag": "Valmiki, Kishkindha Kanda 53 to 55",
-				"says": "Angada sat down on the shore. Sugriva would never spare a son of Vali who came home with empty hands, he said. He would rather fast to death here. One by one, weeping, the others sat down beside him."
+				"says": "Angada sat down upon the shore. \"We have failed Rama,\" he said, \"and death waits for us at home. I will fast here until I die.\" He touched the earth for his mother. One by one, weeping, the others sat down round him."
 			}
 		]
 	},
@@ -25,21 +25,29 @@
 			"who": "svayamprabha",
 			"when": ["!said:indra"],
 			"lines": [
-				["svayamprabha", "The difficulty is Maya's last statue. He made it on the day he died."],
+				["svayamprabha", "My own power can lead you out. But first you must pass the last work of Maya. He made it on the day of his death."],
 				["angada", "What does it guard?"],
 				[
 					"svayamprabha",
-					"Nothing. It waits. Indra killed its maker with a thunderbolt, and it has been waiting ever since for somebody of Indra's blood."
+					"Its maker's anger. Indra killed Maya with the thunderbolt. Ever since that day it has waited for one of Indra's blood."
 				],
 				[
 					"?",
 					[
-						["Then I will stay behind.", "svayamprabha", "It would follow you. Better here, where nobody else can be hurt."],
-						["Good. I am tired of walking.", "svayamprabha", "You are your father's son. That was not only praise."]
+						[
+							"Then I will stay, and the others shall go free.",
+							"svayamprabha",
+							"It would follow you to the ends of the earth. Face it here, son of Vali, where your people are safe."
+						],
+						[
+							"Then it has waited long enough.",
+							"svayamprabha",
+							"That was Vali's voice. Remember also that Tara is your mother. Strike as he would, and think as she would."
+						]
 					]
 				]
 			],
-			"calls": "Son of Vali. Before you go, a word."
+			"calls": "Son of Vali. Before you go, there is something you must know."
 		}
 	],
 	"earned": [{"card": "mayadeath", "when": ["stage:won"]}]

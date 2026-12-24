@@ -7,14 +7,14 @@
 				"from": [0.4, 0.5, 0.5],
 				"to": [0.5, 0.45, 0.9],
 				"tag": "Valmiki, Yuddha Kanda 57 and 58",
-				"says": "Prahasta came next, who commanded all of Ravana's armies. He was Nila's. Nila did it with a rock as big as a house. For once it was exactly the right shape."
+				"says": "After him came Prahasta, who commanded all the armies of Ravana. Nila, son of the god of fire, met him before the gate, and brought down a mountain peak on his head."
 			},
 			{
 				"picture": "ravana",
 				"from": [0.5, 0.45, 0.5],
 				"to": [0.5, 0.45, 0.9],
 				"tag": "Valmiki, Yuddha Kanda 59",
-				"says": "Then Ravana himself took the field, and nobody could stand before him. Rama broke his bow, and broke his crown, and then lowered his own. \"You are tired,\" he said. \"Go home and rest. Come back tomorrow.\" Angada had never seen anybody win like that."
+				"says": "Then Ravana himself took the field, and none could stand before him. Rama broke his bow, and struck the crown from his head. Then he lowered his own bow. \"You are weary,\" he said. \"Go, and rest. Come back tomorrow, and see my strength.\" Angada never forgot it."
 			}
 		]
 	},
@@ -25,14 +25,17 @@
 			"who": "chapala",
 			"when": ["!said:faces"],
 			"lines": [
-				["chapala", "He came up to the watch this morning. He looked exactly like Nila. He said, \"Open the line, the prince wants it.\""],
-				["angada", "How did they know?"],
-				["chapala", "He said please."],
-				["angada", "Something that wore a face. With teeth like diamonds."],
-				["chapala", "Prince? What is it?"],
-				["angada", "Something that somebody told me over a plate of lentils."]
+				[
+					"chapala",
+					"One came to the watch at dawn, my prince. He had Nila's face, and Nila's voice. He told them to open the line, in your name."
+				],
+				["angada", "What became of them?"],
+				["chapala", "They opened it. None of them is alive."],
+				["angada", "A rakshasa who puts on the faces of others. With teeth like diamonds."],
+				["chapala", "My prince, do you know him?"],
+				["angada", "He wore a woman's face once, in a hermit's house. There is a debt here older than this war."]
 			],
-			"calls": "Prince. It is about Nila. The one who is not Nila."
+			"calls": "My prince. Nila came to the watch at dawn. It was not Nila."
 		}
 	],
 	"earned": [{"card": "vajra", "when": ["stage:won"]}]

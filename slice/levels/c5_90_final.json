@@ -4,7 +4,7 @@
 	"id": "c5_90_final",
 	"name": "Rama and Ravana",
 	"kicker": "CHAPTER FIVE",
-	"intro": "Two chariots meet, and the earth shakes. Somebody has to stand behind Rama.",
+	"intro": "Ravana has mounted his chariot, and the sun has gone dark. This is the battle for which the world was waiting.",
 	"number": 90,
 	"chapter": 5,
 	"source": "Valmiki, Yuddha Kanda 102 to 108, and a side story",
@@ -59,8 +59,8 @@
 			"after": "t_back",
 			"main": true,
 			"done": {
-				"title": "A ring of empty ground",
-				"lore": "And in it, two chariots. Nobody on either side is fighting any more. Everybody is watching."
+				"title": "The field falls silent",
+				"lore": "Both armies have lowered their weapons. In the midst of them are two chariots. There has never been a battle like this, and there never will be."
 			},
 			"from": [0, 8],
 			"to": [-6, 44],
@@ -68,20 +68,20 @@
 			"kinds": ["warrior", "brute", "archer", "warrior", "scout", "sorcerer"],
 			"most": 5,
 			"need": 15,
-			"cries": ["For Laghu!", "For Jatayu!", "For Rama!"],
+			"cries": ["For Laghu!", "For Jatayu!", "For Sita!"],
 			"clear": [[8, 22, 10]]
 		},
 		{
 			"type": "fight",
 			"id": "back1",
-			"title": "Behind Him",
+			"title": "At His Back",
 			"kicker": "CHAPTER FIVE",
 			"goal": "Let nobody through",
 			"area": [-6, 42, 9],
 			"entry": [-6, 42],
 			"after": "field",
 			"main": true,
-			"done": {"title": "He has not looked round", "lore": "Not once."},
+			"done": {"title": "Rama has not looked back", "lore": "Not once."},
 			"guards": [
 				{"kind": "sorcerer", "at": [-3.3, 46.7]},
 				{"kind": "brute", "at": [-0.6, 42.0]},
@@ -120,14 +120,20 @@
 		{"at": [-5.7, 5.7], "yaw": 135, "look": "king", "tint": "f2d2a4", "clip": "Idle", "when": []},
 		{"at": [-1.7, 7.8], "yaw": 168, "look": "hanuman", "clip": "Idle", "when": []}
 	],
-	"places": [{"id": "start", "name": "From the beginning", "what": "Two chariots meet, and the earth shakes. Somebody has to stand behind Rama."}],
-	"boss": {"file": "tenfaced", "at": [0, 74], "ring": 16.0, "burnt": 15.0, "lamp": "back", "goal": "Beat the Ten-Faced Guard"},
+	"places": [
+		{
+			"id": "start",
+			"name": "From the beginning",
+			"what": "Ravana has mounted his chariot, and the sun has gone dark. This is the battle for which the world was waiting."
+		}
+	],
+	"boss": {"file": "tenfaced", "at": [0, 74], "ring": 16.0, "burnt": 15.0, "lamp": "back", "goal": "Defeat the Ten-Faced Guard"},
 	"ending": {
-		"title": "GOODBYE, FATHER",
-		"text": "The gods had nothing to lend him for the last one. It did not matter. It was only a face.",
-		"page": "Goodbye, Father",
+		"title": "THE TENTH MASK",
+		"text": "For the last one the gods had nothing to give him. He struck down his own grief, with his bare hand. Behind him the sky split open.",
+		"page": "The Tenth Mask",
 		"kicker": "End of Chapter Five",
-		"says": "The gods had nothing to lend him for the last one. It did not matter. It was only a face."
+		"says": "For the last one the gods had nothing to give him. He struck down his own grief, with his bare hand. Behind him the sky split open."
 	},
 	"meadows": [[0, 0, 10], [8, 22, 9], [-6, 42, 9], [0, 74, 15]],
 	"land": {"middle": [1.0, 37.0], "half": [34, 61.0]},

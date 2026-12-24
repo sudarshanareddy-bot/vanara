@@ -4,7 +4,7 @@
 	"id": "c1_15_valley",
 	"name": "The Valley Trial",
 	"kicker": "CHAPTER ONE",
-	"intro": "Smoke stands over the old temple in the valley, and it is laughing.",
+	"intro": "Vikata, the Smoke Captain, holds the old temple in the valley. The elders are watching to see who will go down.",
 	"number": 15,
 	"chapter": 1,
 	"source": "Side story",
@@ -71,7 +71,7 @@
 			"entry": [-2, 36],
 			"after": "t_elders",
 			"main": true,
-			"done": {"title": "The hill has moved", "lore": "There is no way back up. Good."},
+			"done": {"title": "The hill has fallen away behind you", "lore": "There is no road back. There is only the temple, and the one who holds it."},
 			"clear": [[-2, 36, 7]]
 		},
 		{
@@ -84,7 +84,7 @@
 			"entry": [14, 48],
 			"after": "slide",
 			"main": true,
-			"done": {"title": "The steps are yours", "lore": "Down there somebody is counting his men, and he is not happy."},
+			"done": {"title": "The steps are yours", "lore": "Below, Vikata has heard the wind. He is calling his guard together."},
 			"guards": [
 				{"kind": "warrior", "at": [16.1, 51.6]},
 				{"kind": "archer", "at": [17.6, 45.9]},
@@ -103,7 +103,7 @@
 			"entry": [8, 68],
 			"after": "steps_f",
 			"main": true,
-			"done": {"title": "The last of his guard", "lore": "On the broken wall sits a green bird. It tilts its head."},
+			"done": {"title": "His guard has fallen", "lore": "A green bird watches from the broken wall. Then the smoke begins to rise."},
 			"guards": [
 				{"kind": "brute", "at": [10.4, 72.2]},
 				{"kind": "warrior", "at": [12.7, 67.0]},
@@ -167,16 +167,22 @@
 	"camps": [],
 	"hazards": [{"kind": "rocks", "area": [-12.0, 18.0, 10], "every": 1.6, "dmg": 12, "when": ["done:t_elders", "!done:slide"]}],
 	"burning": [[-1, 77], [1, 80]],
-	"places": [{"id": "start", "name": "From the beginning", "what": "Smoke stands over the old temple in the valley, and it is laughing."}],
+	"places": [
+		{
+			"id": "start",
+			"name": "From the beginning",
+			"what": "Vikata, the Smoke Captain, holds the old temple in the valley. The elders are watching to see who will go down."
+		}
+	],
 	"burnt": [[8.0, 68.0, 9], [-8.0, 80.0, 8]],
 	"gift": "vayu",
 	"boss": {"file": "vikata2", "at": [-4, 106], "ring": 14.6, "burnt": 15.0, "lamp": "smoke", "goal": "Bring down Vikata"},
 	"ending": {
 		"title": "THE ROAD SOUTH IS OPEN",
-		"text": "This time there was no laughing. The elders say nothing when he comes back up the hill. They only stand up.",
+		"text": "The elders do not speak when he comes back up the hill. One after another, they rise to their feet, and bow.",
 		"page": "The Road South Is Open",
 		"kicker": "The Valley Trial",
-		"says": "This time there was no laughing. The elders say nothing when he comes back up the hill. They only stand up."
+		"says": "The elders do not speak when he comes back up the hill. One after another, they rise to their feet, and bow."
 	},
 	"meadows": [[0, 0, 7], [-12, 18, 6], [-2, 36, 7], [14, 48, 7], [8, 68, 8], [-8, 80, 6], [-4, 106, 13]],
 	"land": {"middle": [1.0, 53.0], "half": [39.0, 77.0]},

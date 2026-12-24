@@ -7,30 +7,33 @@
 			"who": "laghu",
 			"when": ["!said:busy"],
 			"lines": [
-				["laghu", "There are turtles, prince. And the water is going away from them."],
-				["angada", "Did you tell Nala?"],
-				["laghu", "He said, \"After the seventeenth course.\" I do not think that turtles know about courses."],
-				["angada", "No. Come on."]
+				["laghu", "My prince, the turtles! The water is leaving them, and they cannot reach the sea."],
+				["angada", "Does Nala know?"],
+				["laghu", "He wept, my prince. But if he stops the work now, the whole span will fall. He said that you would know what to do."],
+				["angada", "We came to free one who is held captive. We shall not leave others to die on the way."]
 			],
-			"calls": "Prince, are you very busy?"
+			"calls": "My prince! Come and see!"
 		},
 		{
 			"id": "stripes",
 			"who": "rama",
 			"when": ["done:sand", "!said:stripes"],
 			"lines": [
-				["bear", "Ha! Look at it! It thinks that it is building a bridge!"],
-				["rama", "It is building a bridge."],
-				["bear", "My lord, it carries a spoonful!"],
-				["rama", "How much do you carry, compared with what you are able to? It carries all it can. Come here, little one."],
-				["angada", "He is... he is thanking it."],
-				["rama", "I could not do this without you. I thought that somebody ought to say so."],
+				["bear", "Out of the way, little one! Mountains are being carried here!"],
+				["rama", "Let it pass, Nila. It is building the bridge."],
+				["bear", "My lord, it brings only a few grains of sand!"],
+				[
+					"rama",
+					"And what more could it bring? It gives all the strength that it has. Who among us can say as much? Come to me, little one."
+				],
+				["angada", "He is thanking it. As he would thank a king."],
+				["rama", "You have come to help me when I had nothing to give you. I shall not forget it, as long as the world lasts."],
 				[
 					"angada",
-					"(Three stripes, where his fingers were. He shot my father from behind a tree. And he bends down for a squirrel. I do not know what to do with that.)"
+					"(Three stripes, where his fingers passed. This is the one who took my father from me. And I would follow him to the end of the world. Father, is it wrong that I love him?)"
 				]
 			],
-			"calls": "Wait. Do not laugh."
+			"calls": "Do not touch it. Do not mock."
 		}
 	],
 	"earned": [{"card": "squirrel", "when": ["said:stripes"]}]

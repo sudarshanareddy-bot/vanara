@@ -2,7 +2,7 @@
  "about": "Indrajit, Unseen",
  "script": "lord",
  "name": "Indrajit, Unseen",
- "intro": "There is an altar, a black goat, and a voice that comes from everywhere.",
+ "intro": "He stands by the black altar, and laughs, and his voice comes from every side. When his rite is done, no one can ever kill him.",
  "hp": 3600,
  "speed": 4.4,
  "smoke_share": 0.35,
@@ -51,7 +51,7 @@
     "cut": 3,
     "slam": 3
    },
-   "says": "He says one word, and there are four of him"
+   "says": "He speaks one word, and there are four of him"
   },
   {
    "from": 0.36,
@@ -69,7 +69,7 @@
     "cut3": 3,
     "slam": 3
    },
-   "says": "The fire on the altar goes out. For the first time he is afraid"
+   "says": "The fire on the altar dies. For the first time in his life he is afraid"
   }
  ],
  "moves": {
@@ -213,7 +213,7 @@
    "last": 10,
    "every": 22,
    "open": 3.4,
-   "says": "Only one of them throws a shadow. Sunlight burns the others"
+   "says": "Only one of them casts a shadow. Sunlight burns the others"
   },
   "ghosts5": {
    "kind": "copies",
@@ -266,8 +266,8 @@
    "heavy"
   ],
   "secs": 7,
-  "says": "The sunlight finds him!",
-  "hint": "Your blows go through him. Shine sunlight on him"
+  "says": "The light has found him! Strike!",
+  "hint": "Your blows pass through him. No lie can stand in the light of the Sun"
  },
- "last": "Father... the altar... they knew..."
+ "last": "Father... the fire... is out..."
 }

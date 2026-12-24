@@ -2,7 +2,7 @@
  "about": "Killed by Angada in a sword duel, Yuddha Kanda 54.",
  "script": "lord",
  "name": "Vajradamshtra, Diamond Tusk",
- "intro": "He laughs like stones in a barrel. Somewhere behind the lines a green bird has begun to scream.",
+ "intro": "He wore a dead woman's face, and cursed a holy man for sport. His teeth are diamonds, and his laughter is like falling stones.",
  "hp": 3400,
  "speed": 3.6,
  "smoke_share": 0.35,
@@ -49,7 +49,7 @@
     "quake": 3,
     "slam": 3
    },
-   "says": "Broken crystal grows back, sharper"
+   "says": "The broken crystal grows again, and sharper"
   },
   {
    "from": 0.33,
@@ -66,7 +66,7 @@
     "quake2": 4,
     "slam": 3
    },
-   "says": "He tears the crystals out of his own arms and throws them"
+   "says": "He tears the crystals out of his own flesh"
   }
  ],
  "moves": {
@@ -226,8 +226,8 @@
   ],
   "times": 3,
   "secs": 9,
-  "says": "The crystal breaks!",
+  "says": "The crystal breaks! Strike!",
   "hint": "Blades slide off him. Break the crystal with heavy blows, or from above, or with a boulder"
  },
- "last": "The sage... still remembers me? Good... good..."
+ "last": "The hermit... so it was he... who sent you..."
 }

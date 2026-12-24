@@ -4,7 +4,7 @@
 	"id": "c3_34_camp",
 	"name": "Shore Camp",
 	"kicker": "CHAPTER THREE",
-	"intro": "No food. No water. No news. Everybody is looking at Angada, and there is nothing to hit.",
+	"intro": "No food, no water and no news. All of them look to Angada, and he can fight none of it.",
 	"number": 34,
 	"chapter": 3,
 	"source": "Side story",
@@ -67,14 +67,14 @@
 			"entry": [16, 14],
 			"after": "t_wait",
 			"main": true,
-			"done": {"title": "A watch fire", "lore": "It will be seen a long way off. That is a comfort, and also a problem."},
+			"done": {"title": "A watch fire", "lore": "It can be seen far out to sea, by friend and by enemy."},
 			"items": [[13, 16], [19, 17], [3, 34], [9, 37]],
 			"to": [[0, 5, 0]],
 			"what": "timber",
 			"name": "Driftwood",
 			"pace": 0.75,
 			"makes": "pyre",
-			"each": [["laghu", "That is not a shelter. That is a heap."], ["nila", "Give it to me. I will light it later."]],
+			"each": [["laghu", "Let me help, my prince. I can carry as much as Nila."], ["nila", "Give it to me. It will burn tonight."]],
 			"clear": [[16, 14, 7]]
 		},
 		{
@@ -87,7 +87,7 @@
 			"entry": [6, 34],
 			"after": "wood",
 			"main": true,
-			"done": {"title": "A wall", "lore": "Laghu tests it, and has to be pulled out."},
+			"done": {"title": "The wall stands", "lore": "Let them come through that in the dark."},
 			"items": [[10, 38], [2, 38], [-12, 49]],
 			"to": [[13, 14, 0], [16, 17, 0], [19, 15, 0]],
 			"what": "thorns",
@@ -105,7 +105,7 @@
 			"entry": [16, 14],
 			"after": "thorn_wall",
 			"main": true,
-			"done": {"title": "Only a taste", "lore": "They wanted to know how many you are. Now they know how good you are."},
+			"done": {"title": "That was only the first of them", "lore": "They came to learn your strength, and will carry the news to Lanka."},
 			"guards": [
 				{"kind": "warrior", "at": [18.1, 17.6]},
 				{"kind": "scout", "at": [19.6, 11.9]},
@@ -124,12 +124,12 @@
 			"entry": [10, 60],
 			"after": "test1",
 			"main": true,
-			"done": {"title": "A trickle", "lore": "It is sweet. On a beach, with the salt sea ten steps away, it is sweet."},
+			"done": {"title": "A spring", "lore": "The salt sea is ten steps away, and the water is sweet."},
 			"what": "stone",
 			"by": "blow",
 			"blows": 2,
 			"marks": [[8, 63], [12, 63], [10, 60], [13, 59]],
-			"intro": "Somebody once built a rim round this. It is wet underneath.",
+			"intro": "Hands long ago set a rim of stones here. Beneath them the sand is wet.",
 			"clear": [[10, 60, 8]]
 		},
 		{
@@ -142,9 +142,9 @@
 			"entry": [10, 62.6],
 			"after": "stones",
 			"main": true,
-			"done": {"title": "Varuna's water", "lore": "Varuna is the father of Sushena, and Sushena is the father of Tara. This is family too."},
+			"done": {"title": "Varuna's water", "lore": "Varuna, lord of the waters, was the father of Sushena. Sushena was the father of Tara."},
 			"gives": "varuna",
-			"says": "You dug with your hands and drank last. Your mother's grandfather is pleased with you.",
+			"says": "You dug with your own hands, and gave to everyone before you drank. So a king does. I am Varuna. The waters know you now.",
 			"clear": [[10, 60, 8]]
 		},
 		{
@@ -157,7 +157,7 @@
 			"entry": [-4, 80],
 			"after": "varuna",
 			"main": true,
-			"done": {"title": "Everybody drinks", "lore": "Angada last. He did not plan it. He only noticed it afterwards."},
+			"done": {"title": "Everyone has drunk", "lore": "Angada drinks last. A leader drinks last. Jambavan sees it, and is silent."},
 			"items": [[7, 65], [13, 65], [10, 66.5]],
 			"to": [[0, 4, 0]],
 			"what": "jar",
@@ -175,7 +175,7 @@
 			"entry": [0, 0],
 			"after": "jars",
 			"main": true,
-			"done": {"title": "Morning", "lore": "Nobody was lost. Jambavan opens one eye. \"You see?\" he says. \"Waiting.\""},
+			"done": {"title": "Morning", "lore": "The sun rises, and no one is lost. Jambavan bows his white head to the prince."},
 			"at": [0, 2],
 			"what": "lamp",
 			"name": "The camp fire",
@@ -187,7 +187,7 @@
 				[["brute", 8.0, 2.9], ["warrior", 2.9, -8.0], ["archer", -8.0, -2.9], ["scout", -2.9, 8.0]],
 				[["warrior", 0.0, 8.5], ["warrior", 8.1, 2.6], ["sorcerer", 5.0, -6.9], ["brute", -5.0, -6.9], ["archer", -8.1, 2.6]]
 			],
-			"lost": "The fire is trampled. Light it again",
+			"lost": "They have trampled the fire. Light it again",
 			"clear": [[0, 0, 10]]
 		}
 	],
@@ -263,15 +263,15 @@
 		{
 			"id": "start",
 			"name": "From the beginning",
-			"what": "No food. No water. No news. Everybody is looking at Angada, and there is nothing to hit."
+			"what": "No food, no water and no news. All of them look to Angada, and he can fight none of it."
 		}
 	],
 	"ending": {
-		"title": "HE LEARNED TO WAIT",
-		"text": "He turns out to be good at it, as long as he is allowed to build something at the same time.",
-		"page": "He Learned to Wait",
+		"title": "THE FIRE ON THE SHORE",
+		"text": "Every night they kept it burning, so that one who was far away could find them in the dark.",
+		"page": "The Fire on the Shore",
 		"kicker": "Shore Camp",
-		"says": "He turns out to be good at it, as long as he is allowed to build something at the same time."
+		"says": "Every night they kept it burning, so that one who was far away could find them in the dark."
 	},
 	"meadows": [[0, 0, 9], [16, 14, 7], [6, 34, 8], [-12, 46, 7], [10, 60, 8], [-4, 80, 9]],
 	"land": {"middle": [2.0, 40.0], "half": [40.0, 64.0]},

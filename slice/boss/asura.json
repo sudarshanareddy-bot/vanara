@@ -2,7 +2,7 @@
  "about": "The nameless asura of Kishkindha Kanda 48, whom Angada takes for Ravana and fells with his palm.",
  "script": "lord",
  "name": "The Asura of the Dead Forest",
- "intro": "Something as tall as the dead trees gets up. Everyone thinks the same name: Ravana.",
+ "intro": "He rises among the dead trees like a hill that walks. Every one of them thinks the same name: Ravana.",
  "hp": 2700,
  "speed": 3.6,
  "smoke_share": 0.35,
@@ -50,7 +50,7 @@
     "rush": 5,
     "slam": 2
    },
-   "says": "He tears up two trees at once",
+   "says": "He tears two trees out of the earth",
    "guard": {
     "share": 0.3,
     "by": [
@@ -59,8 +59,8 @@
      "heavy"
     ],
     "secs": 8,
-    "says": "His bark catches fire!",
-    "hint": "Dead bark covers him. Burn it"
+    "says": "The dead bark burns! Strike!",
+    "hint": "Dead bark covers him, and no blow can reach him. Burn it"
    }
   },
   {
@@ -78,7 +78,7 @@
     "rush": 4,
     "slam": 3
    },
-   "says": "The whole dead forest leans in",
+   "says": "The whole dead forest rises with him",
    "guard": {
     "share": 0.25,
     "by": [
@@ -87,7 +87,7 @@
      "heavy"
     ],
     "secs": 8,
-    "says": "His bark catches fire!",
+    "says": "The dead bark burns! Strike!",
     "hint": "Burn the bark off him again"
    }
   }
@@ -237,5 +237,5 @@
   ],
   "smoke_height": 1.7
  },
- "last": "Not... the one... you wanted..."
+ "last": "I am not... the one you seek..."
 }

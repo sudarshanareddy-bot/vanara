@@ -4,11 +4,11 @@
 	"id": "c5_66_roof",
 	"name": "The Broken Roof",
 	"kicker": "CHAPTER FIVE",
-	"intro": "He came down on the palace roof with all four of them hanging on. Now the whole city is awake.",
+	"intro": "He stands upon the roof of Ravana's own palace, and every sword in Lanka is coming for him.",
 	"number": 66,
 	"chapter": 5,
 	"source": "Valmiki, Yuddha Kanda 41",
-	"goal": "Get out of Lanka",
+	"goal": "Break through, and return to Rama",
 	"seed": 166,
 	"realm": "lanka",
 	"start": [0, 0],
@@ -28,36 +28,18 @@
 	"sky": {"time": "night", "weather": "clear", "changes": []},
 	"tasks": [
 		{
-			"type": "stand",
-			"id": "shake",
-			"title": "Hanging On",
-			"kicker": "CHAPTER FIVE",
-			"goal": "Shake them off",
-			"area": [0, 0, 8],
-			"entry": [0, 0],
-			"main": true,
-			"done": {"title": "They let go", "lore": "It is a long way down, and they have time to think about it."},
-			"tries": 5,
-			"quick": 1.1,
-			"begin": "Stand",
-			"who": [
-				["The first one", "warrior", "I have got his leg!"],
-				["The second one", "warrior", "I have got the other one!"],
-				["The third one", "brute", "I am on his back!"]
-			],
-			"clear": [[0, 0, 9]]
-		},
-		{
 			"type": "marks",
 			"id": "peak",
 			"title": "The Peak of the Palace",
 			"kicker": "CHAPTER FIVE",
-			"goal": "Stamp on the great peak until it breaks",
+			"goal": "Set your foot on the peak of the palace, and break it",
 			"area": [0, 0, 8],
 			"entry": [0, 0],
-			"after": "shake",
 			"main": true,
-			"done": {"title": "It goes past Ravana's window", "lore": "He is standing at the window at the time."},
+			"done": {
+				"title": "The peak of the palace falls",
+				"lore": "It breaks like a mountain struck by the thunderbolt. Ravana sees it, and in it he sees his own end."
+			},
 			"what": "stone",
 			"by": "blow",
 			"blows": 4,
@@ -74,7 +56,7 @@
 			"entry": [12, 18],
 			"after": "peak",
 			"main": true,
-			"done": {"title": "Bells", "lore": "They are ringing every bell in Lanka. For you. You feel quite honoured."},
+			"done": {"title": "Bells", "lore": "Every bell in Lanka is sounding. The whole city has risen against one."},
 			"guards": [
 				{"kind": "warrior", "at": [14.1, 21.6]},
 				{"kind": "scout", "at": [15.6, 15.9]},
@@ -93,7 +75,7 @@
 			"entry": [-2, 34],
 			"after": "yard",
 			"main": true,
-			"done": {"title": "They are all behind you", "lore": "And getting louder."},
+			"done": {"title": "They could not hold you", "lore": "Behind you the streets are filling with torches."},
 			"what": "garland",
 			"secs": 36,
 			"begin": "Run",
@@ -112,7 +94,7 @@
 			"entry": [2, 66],
 			"after": "roofs",
 			"main": true,
-			"done": {"title": "One gate left", "lore": "It is locked. It is also not very high."},
+			"done": {"title": "One gate remains", "lore": "Beyond it lie the fires of Rama's host."},
 			"guards": [
 				{"kind": "brute", "at": [4.4, 70.2]},
 				{"kind": "warrior", "at": [6.8, 66.0]},
@@ -128,22 +110,25 @@
 			"id": "gate_hold",
 			"title": "Unmoving",
 			"kicker": "CHAPTER FIVE",
-			"goal": "Stand while they charge you, so that the others can open the gate",
+			"goal": "Stand firm against their charge, while the gate is opened",
 			"area": [-4, 90, 9],
 			"entry": [-4, 90],
 			"after": "elite",
 			"main": true,
-			"done": {"title": "The gate is open", "lore": "They have run themselves tired against you. Now you know that you can do this whenever you like."},
+			"done": {
+				"title": "The gate is open",
+				"lore": "They broke upon you like waves upon a rock. What the hall of Ravana learned, his gate has learned."
+			},
 			"tries": 5,
 			"quick": 1.15,
-			"begin": "Turn round and stand",
-			"who": [["Gate captain", "brute", "Now! All together!"], ["Lancer", "warrior", "For Ravana!"]],
+			"begin": "Turn, and stand",
+			"who": [["Gate captain", "brute", "Now! All together! Throw him down!"], ["Lancer", "warrior", "For Ravana!"]],
 			"clear": [[-4, 90, 10]]
 		},
 		{
 			"type": "talk",
 			"id": "t_home",
-			"title": "Three Hours for \"No\"",
+			"title": "What Ravana Offered",
 			"kicker": "CHAPTER FIVE",
 			"goal": "Speak with Sugriva",
 			"area": [-4, 90, 9],
@@ -172,7 +157,7 @@
 		["naga", -2.0, 46.0, 3.14, 1.0],
 		["lanka_temple", -24.0, 67.3, 2.62, 0.8],
 		["palace_tower", 17.4, 84.4, -2.44, 1.0],
-		["lion_guard", 9.2, -7.7, -0.87, 1.0]
+		["lion_guard", 10.4, -6.0, -1.05, 1.0]
 	],
 	"hills": [
 		[-19.9, 8.8, 7.3, 5.0],
@@ -200,15 +185,15 @@
 		{
 			"id": "start",
 			"name": "From the beginning",
-			"what": "He came down on the palace roof with all four of them hanging on. Now the whole city is awake."
+			"what": "He stands upon the roof of Ravana's own palace, and every sword in Lanka is coming for him."
 		}
 	],
 	"ending": {
 		"title": "NO",
-		"text": "In the morning the gates of Lanka will open.",
+		"text": "At dawn the gates of Lanka will open.",
 		"page": "No",
 		"kicker": "The Broken Roof",
-		"says": "In the morning the gates of Lanka will open."
+		"says": "At dawn the gates of Lanka will open."
 	},
 	"land": {"middle": [-1.0, 45.0], "half": [39.0, 69.0]},
 	"country": {

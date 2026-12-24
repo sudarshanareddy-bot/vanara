@@ -11,33 +11,36 @@
 			"who": "jambavan",
 			"when": ["!said:maya"],
 			"lines": [
-				["jambavan", "Do not eat the fruit. It is metal. I have already tried."],
-				["angada", "Who makes a forest out of gold?"],
+				["jambavan", "Do not touch the fruit, child. It is gold to the core. A starving man could die beneath these trees."],
+				["angada", "Whose hands could make a forest of gold?"],
 				[
 					"jambavan",
-					"Maya, the builder of the asuras. He could make water look like floor and floor look like water. He thought that was very funny."
+					"Maya's, the builder of the asuras. He made floors that seem water, and water that seems floor. Great kings have been shamed in his halls."
 				],
-				["laghu", "Prince? A moment ago there were two of me."]
+				["laghu", "My prince. Someone here is wearing my face."]
 			],
-			"calls": "Child, come and look at this. Touch nothing."
+			"calls": "Come here, child. Trust nothing that you see."
 		},
 		{
 			"id": "host",
 			"who": "svayamprabha",
 			"when": ["done:door", "!said:host"],
 			"lines": [
-				["svayamprabha", "Sit down. All of you. When did you last eat?"],
-				["angada", "Who are you?"],
-				["svayamprabha", "Svayamprabha. I keep this house for my friend Hema. And who are you, that you carry two shadows?"],
+				["svayamprabha", "Peace, travellers. You are starving. Sit, and eat. You need fear nothing while you are in my care."],
+				["angada", "Who are you, Mother, to live alone in such a place?"],
+				[
+					"svayamprabha",
+					"I am Svayamprabha. I keep this place for Hema, my friend, whom Maya loved. And who are you, who carry such a grief?"
+				],
 				[
 					"angada",
-					"I am the son of Vali. He was king of Kishkindha. He is dead. He was shot from behind a tree while he was fighting his brother, and I serve the men who did it."
+					"I am Angada. My father was Vali, king of the vanaras. An arrow from hiding killed him as he fought his brother. I serve that brother now, and the one who shot the arrow."
 				],
-				["svayamprabha", "Have you ever said that aloud before?"],
-				["angada", "No."],
-				["svayamprabha", "Then eat something first. It weighs a great deal."]
+				["svayamprabha", "How long have you carried those words, child?"],
+				["angada", "I have never spoken them before."],
+				["svayamprabha", "Then you have set down the first stone. Eat, son of Vali. Rest. No one will ask you to be strong in this house."]
 			],
-			"calls": "Come closer. I do not bite, and the food is real."
+			"calls": "Come near, my children. There is food here, and water."
 		}
 	],
 	"earned": [{"card": "maya", "when": ["said:maya"]}, {"card": "svayamprabha", "when": ["said:host"]}]

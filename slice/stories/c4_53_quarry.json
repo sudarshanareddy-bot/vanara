@@ -10,27 +10,38 @@
 			"who": "nala",
 			"when": ["!said:list"],
 			"lines": [
-				["nala", "Flat ones for the road. Long ones for the piers. No round ones. Nila brought me a round one."],
-				["nila", "It was a beautiful stone."],
-				["nala", "It is halfway to Lanka, Nila. By itself."],
-				["angada", "Where do I begin?"],
-				["nala", "Anywhere. It is a mountain. We need all of it."]
+				[
+					"nala",
+					"A hundred yojanas, my prince. It must carry the greatest army that ever marched. If one stone is false, thousands will drown."
+				],
+				["nila", "My people will bring you whatever you call for, Nala, by day and by night."],
+				["nala", "Bring me the bones of this mountain. The heart of the rock, and not its skin."],
+				["angada", "Tell me where to strike."],
+				["nala", "High on the face, where the stone rings. It has waited since the world was made to become this road."]
 			],
-			"calls": "Prince? If you have a moment. I have a list."
+			"calls": "My prince. I need your strength."
 		},
 		{
 			"id": "rubble",
 			"who": "nala",
 			"when": ["done:hold", "!said:rubble"],
 			"lines": [
-				["nala", "Good cut stone. All squared already. It would save us half a day."],
-				["angada", "It is a shrine."],
-				["nala", "It was a shrine. There is no name on it. Nobody would know."],
+				["nala", "It is good stone, my prince, and already cut. It would save us half a day. And each day counts for her."],
+				["angada", "It is a shrine, Nala."],
+				["nala", "A shrine without a name. No one has prayed here for a hundred years."],
 				[
 					"?",
 					[
-						["We would.", "nala", "...Yes. We would. I hoped you would say that. I did not like to."],
-						["Whose hands made it?", "nala", "My father's. I knew it as soon as I saw the joints. I did not like to say."]
+						[
+							"We are building a road for Rama. We will not build it from the house of a god.",
+							"nala",
+							"I hoped that you would say so. I was ashamed to have thought of it."
+						],
+						[
+							"Do you know whose hands made it?",
+							"nala",
+							"My father's. I knew his work as soon as I touched it. I said nothing, because I wished to know what you would choose."
+						]
 					]
 				]
 			]

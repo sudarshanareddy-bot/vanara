@@ -9,28 +9,28 @@
 			"lines": [
 				[
 					"tara",
-					"Do not go, my lord. He ran from you this morning, beaten. Now he is back within the hour, and shouting. Who stands behind him?"
+					"My lord, do not go. This morning he fled from you, bleeding. Now he returns, and roars like a lion. Would he dare it alone? Someone stands behind him."
 				],
-				["vali", "Let him bring whoever he likes."],
-				["tara", "Angada saw them. Two brothers, archers. Tell him, Angada."],
+				["vali", "Let him bring whom he will. I am Vali. I do not turn from a challenge."],
+				["tara", "Your son has seen them. Rama and Lakshmana, sons of Dasharatha. Speak, Angada. Tell the king."],
 				[
 					"?",
 					[
 						[
-							"Father, one arrow went through seven trees.",
+							"Father, his one arrow passed through seven sala trees.",
 							"vali",
-							"Then he is a great archer. And a man of dharma, they say. Such a man does not shoot from hiding."
+							"Then he is a great archer. He is also Rama, who is called the soul of dharma. Such a man does not strike one who has no quarrel with him."
 						],
 						[
-							"Father, please. Listen to her.",
+							"Father, hear her. She has never counselled you wrongly.",
 							"vali",
-							"I have listened to her every day of my life. Today my brother is calling me a coward at my own door."
+							"She never has. But a king who does not answer a challenge at his own gate is dead already, my son."
 						]
 					]
 				],
-				["vali", "I will not kill him. I will break his pride and send him back. Keep the boy here."]
+				["vali", "I will not take my brother's life. I will break his pride, and send him away. Tara, keep the boy within the walls."]
 			],
-			"calls": "Angada, here! He will not hear me. Help me."
+			"calls": "Angada, come! He will not hear me. Add your voice to mine."
 		}
 	],
 	"earned": [{"card": "tarawarns", "when": ["said:begs"]}, {"card": "fourwords", "when": ["done:words"]}, {"card": "ramaanswer", "when": ["done:words"]}]

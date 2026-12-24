@@ -2,7 +2,7 @@
  "about": "Yuddha Kanda 69: his lance breaks on Angada's chest, Angada kills the horse and then the rider with his fist.",
  "script": "lord",
  "name": "Narantaka",
- "intro": "A lance, a red horse, and a road of the dead behind him.",
+ "intro": "A lance of fire, a horse as swift as thought, and behind him a road of the dead.",
  "hp": 3300,
  "speed": 4.4,
  "smoke_share": 0.35,
@@ -43,8 +43,8 @@
     ],
     "times": 2,
     "secs": 7,
-    "says": "He sways in the saddle!",
-    "hint": "He sits high. Heavy blows, kicks and dives reach him"
+    "says": "He reels in the saddle! Strike!",
+    "hint": "He sits high above you. Heavy blows and dives can reach him"
    }
   },
   {
@@ -61,7 +61,7 @@
     "rush": 4,
     "stones": 2
    },
-   "says": "The horse is down. He gets up without looking at it",
+   "says": "His horse has fallen. He rises, and comes for you on foot",
    "guard": {}
   },
   {
@@ -78,7 +78,7 @@
     "rush": 4,
     "quake": 4
    },
-   "says": "His lance breaks on your chest. Now it is fists",
+   "says": "His weapons are broken. He comes with his bare hands",
    "bare": true
   }
  ],
@@ -220,5 +220,5 @@
   "horse",
   "crown"
  ],
- "last": "With... a fist..."
+ "last": "Without... a weapon..."
 }

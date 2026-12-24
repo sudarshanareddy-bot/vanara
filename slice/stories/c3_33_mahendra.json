@@ -7,14 +7,14 @@
 				"from": [0.5, 0.5, 0.5],
 				"to": [0.55, 0.4, 0.95],
 				"tag": "Valmiki, Sundara Kanda 1",
-				"says": "He leapt. Flowers and whole trees flew after him, like friends seeing somebody off a little of the way, and then dropped one by one into the sea."
+				"says": "He leapt. The trees of the mountain were torn up and flew behind him, as friends go a little way with one who is leaving, and they fell in blossom upon the sea."
 			},
 			{
 				"picture": "search",
 				"from": [0.35, 0.45, 0.6],
 				"to": [0.5, 0.45, 0.9],
 				"tag": "Valmiki, Sundara Kanda 1",
-				"says": "A mountain rose from the water to let him rest. He touched it with his hand, politely, and flew on. A mother of serpents opened her mouth to swallow him. He flew in at the mouth, made himself as small as a thumb, and flew out again."
+				"says": "Mainaka, the golden mountain, rose from the waves so that he might rest. He touched it with his hand, and flew on. \"There is no rest for me,\" he said, \"until Rama's work is done.\""
 			}
 		]
 	},
@@ -28,30 +28,27 @@
 			"who": "jambavan",
 			"when": ["!said:shake"],
 			"lines": [
-				["jambavan", "Do you feel that?"],
-				["angada", "The hill is moving."],
-				[
-					"jambavan",
-					"No. The hill is trying to stay where it is. It is Hanuman who is moving. He is as tall as a palm tree already, and he has not finished."
-				],
-				["angada", "There are people up there. Hermits. Deer."],
-				["jambavan", "Then you had better be quick, child."]
+				["jambavan", "Do you feel it, child?"],
+				["angada", "The mountain is shaking."],
+				["jambavan", "It cannot bear him. The strength that he forgot has come back to him all at once. When he leaps, the peak will fall."],
+				["angada", "There are hermits up there, and children, and the deer."],
+				["jambavan", "Then he must not leap until they are safe. Go, prince. That is your part."]
 			],
-			"calls": "Angada! Off the rocks!"
+			"calls": "Angada! Away from the rocks!"
 		},
 		{
 			"id": "bye",
 			"who": "hanuman",
 			"when": ["done:summit", "!said:bye"],
 			"lines": [
-				["hanuman", "Is everybody down?"],
-				["angada", "Everybody. And one goat."],
-				["hanuman", "Good. I did not like to ask while I was doing this. How is the hill?"],
-				["angada", "Angry. Hanuman, what if you do not find her?"],
-				["hanuman", "Then I will bring back the island, and we will look through it together."],
-				["hanuman", "Keep them alive, prince. That is the harder half."]
+				["hanuman", "Is everyone safe, my prince?"],
+				["angada", "All of them. No one is left on the mountain but you."],
+				["hanuman", "Then I can go. I would not have it said that one life was lost for the sake of my leap."],
+				["angada", "And if you do not find her, Hanuman?"],
+				["hanuman", "Then I shall drag Ravana here in chains, or tear up Lanka by its roots. But I shall find her, my prince."],
+				["hanuman", "Keep them alive. I only have to cross the sea. You have to keep hope on this shore."]
 			],
-			"calls": "Angada. Up here. No, further up."
+			"calls": "Angada. Come up to me."
 		}
 	],
 	"earned": [{"card": "mahendra", "when": ["said:shake"]}]

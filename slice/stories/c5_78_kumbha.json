@@ -7,13 +7,19 @@
 			"who": "vibhishana",
 			"when": ["!said:right"],
 			"lines": [
-				["vibhishana", "He is my brother. The only one of us who ever told Ravana to his face that he was wrong."],
-				["angada", "Then why does he fight?"],
-				["vibhishana", "He said: \"You were right, little brother, and you go. Somebody has to stay with him, even now.\""],
-				["angada", "How do we stop him?"],
-				["vibhishana", "Bring him to his knees. Rama will do the rest. And Angada... be quick. He hates being tired."]
+				["vibhishana", "He is my brother. When we were summoned, he told Ravana to his face that he had done evil."],
+				["angada", "Then why does he fight for him?"],
+				[
+					"vibhishana",
+					"He said to me: \"You chose what is right, and you chose well. But I have eaten his bread. I shall not leave him to die alone.\""
+				],
+				["angada", "How can he be brought down?"],
+				[
+					"vibhishana",
+					"No one of you can kill him. Bring him to his knees, and Rama will end it. Let it be quick, son of Vali. I ask it as his brother."
+				]
 			],
-			"calls": "Prince of the vanaras. Before you go to him."
+			"calls": "Prince of the vanaras. Hear me, before you go to him."
 		}
 	],
 	"earned": [{"card": "kumbha", "when": ["said:right"]}]

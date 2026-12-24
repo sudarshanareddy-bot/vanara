@@ -2,7 +2,7 @@
  "about": "Killed by Angada, Yuddha Kanda 98.",
  "script": "lord",
  "name": "Mahaparshva",
- "intro": "His mace is as long as a boat. He has come for the biggest crowd he could find, and that is where Laghu is.",
+ "intro": "The last general of Lanka. He has sworn to Ravana that no one on the left shall live, and Laghu holds the left.",
  "hp": 3700,
  "speed": 3.6,
  "smoke_share": 0.35,
@@ -50,7 +50,7 @@
     "quake": 4,
     "call": 3
    },
-   "says": "He steps over the fallen without looking down"
+   "says": "He walks over the fallen, and does not look down"
   },
   {
    "from": 0.33,
@@ -67,7 +67,7 @@
     "quake3": 4,
     "rocks4": 3
    },
-   "says": "You do not hear the drums any more"
+   "says": "On the left the shouting has stopped"
   }
  ],
  "moves": {
@@ -227,5 +227,5 @@
  "adorn": [
   "crown"
  ],
- "last": "All this... for a slinger?"
+ "last": "The gate is yours... look now... what it has cost you..."
 }

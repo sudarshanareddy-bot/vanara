@@ -4,7 +4,7 @@
 	"id": "c2_19_cursed",
 	"name": "The Cursed Forest",
 	"kicker": "CHAPTER TWO",
-	"intro": "No leaf, no fruit, no bird. A sage lost his son here, and the forest has been in mourning ever since.",
+	"intro": "No leaf, no fruit, no water. A sage lost his son in this forest, and in his grief he cursed it. Nothing has lived here since.",
 	"number": 19,
 	"chapter": 2,
 	"source": "Valmiki, Kishkindha Kanda 48, and a side story",
@@ -74,7 +74,7 @@
 			"main": true,
 			"done": {
 				"title": "A hearth",
-				"lore": "Clean stones, a broom, a very small bow leaning at the door. Nobody has touched them for years. Around the ashes, things are sleeping."
+				"lore": "Clean stones, a broom, a child's bow beside the door. The ashes have been cold for many years. Around them, things without names are sleeping."
 			},
 			"clear": [[-4, 68, 8]]
 		},
@@ -88,7 +88,7 @@
 			"entry": [-4, 68],
 			"after": "hut",
 			"main": true,
-			"done": {"title": "They crawl back under the roots", "lore": "They do not like the hearth, even cold."},
+			"done": {"title": "They crawl back under the roots", "lore": "They fear this hearth, even when it is cold."},
 			"guards": [
 				{"kind": "ghoul", "at": [-1.6, 72.2]},
 				{"kind": "ghoul", "at": [0.2, 65.6]},
@@ -107,7 +107,7 @@
 			"entry": [-4, 68],
 			"after": "sleepers",
 			"main": true,
-			"done": {"title": "Four arms full", "lore": "There is no shortage of dead wood here."},
+			"done": {"title": "The wood is gathered", "lore": "The whole forest is dead. It has waited a long time for a fire."},
 			"items": [[-17, 51], [-10, 48], [11, 78], [16, 84]],
 			"to": [[-4, 71, 0]],
 			"what": "timber",
@@ -126,7 +126,7 @@
 			"entry": [-4, 68],
 			"after": "wood",
 			"main": true,
-			"done": {"title": "A thread of smoke", "lore": "Then a little light, about as big as a boy's hand."},
+			"done": {"title": "A thread of smoke", "lore": "Then a small flame, no larger than a child's hand."},
 			"at": [-4, 71],
 			"what": "hut",
 			"name": "The hearth",
@@ -138,7 +138,7 @@
 				[["ghoul", 5.8, 66.3], ["ghoul", -10.4, 60.3], ["ghoul", -7.4, 77.4]],
 				[["ghoul", -2.3, 77.8], ["ghoul", 5.8, 66.3], ["warrior", -5.7, 58.2], ["ghoul", -13.8, 69.7]]
 			],
-			"lost": "The hearth is scattered. Pile it up again",
+			"lost": "They have scattered the hearth. Build it again",
 			"clear": [[-4, 68, 9]]
 		},
 		{
@@ -151,9 +151,9 @@
 			"entry": [-4, 70.1],
 			"after": "guard_fire",
 			"main": true,
-			"done": {"title": "Agni's fire", "lore": "Nila, the fire god's own son, is so proud that he forgets to boast."},
+			"done": {"title": "Agni's fire", "lore": "Nila, son of the god of fire, bows his head to the flame."},
 			"gives": "agni",
-			"says": "Nobody has asked me in for a very long time. I had almost forgotten this house.",
+			"says": "No one has called me into this house since the boy died. I am Agni. I sit at every hearth, and I carry every prayer. I shall go with you, son of Vali.",
 			"clear": [[-4, 68, 8]]
 		},
 		{
@@ -166,13 +166,13 @@
 			"entry": [14, 80],
 			"after": "agni",
 			"main": true,
-			"done": {"title": "The road is open", "lore": "Behind the thorns there are tracks, each as long as a boat."},
+			"done": {"title": "The road is open", "lore": "Behind the thorns there are footprints. Each is as long as a boat."},
 			"what": "thorns",
 			"by": "agni",
 			"marks": [[12, 84], [16, 87], [19, 82]],
 			"guards": [{"kind": "ghoul", "at": [17.0, 85.2]}, {"kind": "ghoul", "at": [17.0, 74.8]}, {"kind": "ghoul", "at": [8.0, 80.0]}],
 			"clear": [[14.0, 80.0, 8]],
-			"intro": "They have grown over the road like fingers over a face."
+			"intro": "Black thorns have closed the road. No one was ever meant to leave this forest."
 		},
 		{
 			"type": "fight",
@@ -184,7 +184,7 @@
 			"entry": [6, 102],
 			"after": "thorns",
 			"main": true,
-			"done": {"title": "Then it is quiet", "lore": "Too quiet. Even the ghouls are running, and not from you."},
+			"done": {"title": "The dark draws back", "lore": "Even the ghouls are fleeing. They are not fleeing from you."},
 			"guards": [
 				{"kind": "ghoul", "at": [8.7, 106.7]},
 				{"kind": "ghoul", "at": [11.4, 102.0]},
@@ -234,15 +234,15 @@
 		{
 			"id": "start",
 			"name": "From the beginning",
-			"what": "No leaf, no fruit, no bird. A sage lost his son here, and the forest has been in mourning ever since."
+			"what": "No leaf, no fruit, no water. A sage lost his son in this forest, and in his grief he cursed it. Nothing has lived here since."
 		}
 	],
 	"ending": {
-		"title": "ONE LIT WINDOW",
-		"text": "Behind them, for the first time in years, there is a light in the dead forest. In front of them something very large turns over in its sleep.",
-		"page": "One Lit Window",
+		"title": "ONE LIGHT",
+		"text": "For the first time since the sage's grief, a light burns in the dead forest. Before them, something as large as a hill turns in its sleep.",
+		"page": "One Light",
 		"kicker": "The Cursed Forest",
-		"says": "Behind them, for the first time in years, there is a light in the dead forest. In front of them something very large turns over in its sleep."
+		"says": "For the first time since the sage's grief, a light burns in the dead forest. Before them, something as large as a hill turns in its sleep."
 	},
 	"meadows": [[0, 0, 7], [4, 36, 9], [-14, 48, 7], [-4, 68, 8], [14, 80, 7], [6, 102, 9]],
 	"land": {"middle": [0.0, 51.0], "half": [40.0, 75.0]},

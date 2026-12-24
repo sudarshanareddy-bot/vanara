@@ -7,14 +7,14 @@
 				"from": [0.5, 0.5, 0.6],
 				"to": [0.5, 0.4, 0.95],
 				"tag": "Valmiki, Yuddha Kanda 121 to 123",
-				"says": "They all flew home in one chariot. \"There is the bridge,\" said Rama to Sita. \"There is the cave where I waited for the rain to stop.\" She asked for one more stop, in Kishkindha. She would not go home without the vanara women. Tara did not ask about the war. She asked Angada what he had eaten."
+				"says": "They flew home in Kubera's chariot, and Rama showed Sita the bridge, and the hill where he had waited for the rains to end. At Kishkindha she asked that Tara and all the vanara queens should come with them. Tara held her son's face between her hands, and did not speak."
 			},
 			{
 				"picture": "council",
 				"from": [0.5, 0.5, 0.5],
 				"to": [0.5, 0.45, 0.9],
 				"tag": "Valmiki, Yuddha Kanda 125 to 127",
-				"says": "For fourteen years Bharata had ruled from a hut, with his brother's sandals on the throne. Angada stood in the crowd and watched two brothers run towards each other. He looked across at Sugriva. Some brothers get this, and some do not."
+				"says": "For fourteen years Bharata had refused the throne, and set Rama's sandals upon it, and slept upon the ground. Now he ran to meet his brother. Angada saw them embrace. He looked at Sugriva, and Sugriva was weeping. He, too, had had a brother."
 			}
 		]
 	},
@@ -31,31 +31,40 @@
 			"who": "chapala",
 			"when": ["!said:shoes"],
 			"lines": [
-				["chapala", "They asked us to wear shoes, prince. Out of politeness. I have fallen over four times."],
+				["chapala", "The people touch our hands in the street, my prince. They call us the ones who brought her home."],
 				["angada", "Where is Laghu?"],
-				["chapala", "He went to thank the cooks."],
-				["angada", "When?"],
-				["chapala", "This morning."],
-				["angada", "I see. And the water? They cannot begin without the water of the four seas and five hundred rivers."],
-				["chapala", "The jars are standing by the well. Everybody was afraid of spilling them."]
+				["chapala", "In the king's kitchens. The cooks have heard his story, and will not let him go hungry again."],
+				["angada", "He has earned it."],
+				["chapala", "We all have. But the king is not crowned yet."],
+				["angada", "What is still wanting?"],
+				[
+					"chapala",
+					"The water of the four seas and of five hundred rivers. Hanuman and Jambavan have brought it in golden jars. It was asked that you should carry it, my prince."
+				]
 			],
-			"calls": "Prince! Do I look like a person?"
+			"calls": "My prince! Is this not a wonder?"
 		},
 		{
 			"id": "armlets",
 			"who": "rama",
 			"when": ["done:laghu_find", "!said:armlets"],
 			"lines": [
-				["rama", "Pearls for Hanuman. And for Sugriva a garland like the sun. Where is Angada?"],
-				["angada", "Here, my lord."],
-				["rama", "Hold out your arms."],
-				["rama", "These are called angadas. Armlets. So I am giving you your own name. It seemed to me that you had carried it a long way."],
+				[
+					"rama",
+					"To Hanuman, Sita has given her pearls. To Sugriva I give this garland of gold, bright as the sun. Where is Angada, son of Vali?"
+				],
+				["angada", "I am here, my lord."],
+				["rama", "Come to me. Hold out your arms."],
+				[
+					"rama",
+					"These were made for the kings of my house. In our tongue they are called angada. I give you your own name, son of Vali. You have carried it with more honour than any king."
+				],
 				["angada", "..."],
-				["rama", "(He fastens them himself. He takes some time over the second one.)"],
-				["angada", "(Neither of them says anything about Vali. Both of them know.)"],
-				["sita", "Thank you for sitting down on that beach, prince. If you had not, the vulture would never have looked."]
+				["rama", "(He fastens them upon Angada's arms with his own hands, before all the kings of the earth.)"],
+				["angada", "(Neither of them speaks of Vali. Both of them are thinking of him.)"],
+				["sita", "You sat down on the shore to die sooner than fail me. I did not know your name then. I shall never forget it."]
 			],
-			"calls": "Is Angada here? Let him through, please."
+			"calls": "Let Angada, son of Vali, come forward."
 		}
 	],
 	"earned": [{"card": "armlets", "when": ["said:armlets"]}]

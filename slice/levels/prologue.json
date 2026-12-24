@@ -230,7 +230,7 @@
 		"lamp": "smoke",
 		"goal": "Bring down Vikata",
 		"calls": "Vikata calls his warband",
-		"calls_none": "Vikata calls, and nobody comes",
+		"calls_none": "Vikata calls, and no one is left to answer",
 		"returns": [
 			{"kind": "chital", "at": [-2, 118]},
 			{"kind": "chital", "at": [-8, 124]},
@@ -242,10 +242,10 @@
 	},
 	"ending": {
 		"title": "VIKATA IS BEATEN",
-		"text": "He laughs, comes apart into smoke and is gone. Where he knelt lies a seal: the mark of Shuka the spy, from Lanka.",
+		"text": "\"My king has already seen your death,\" he says, and is smoke, and is gone. Where he knelt lies a seal with the mark of Shuka, the spy of Lanka.",
 		"page": "The grove is free",
 		"kicker": "End of the prologue",
-		"says": "Beaten, Vikata laughs, comes apart into smoke and is gone. Where he knelt lies a seal: the mark of Shuka the spy, from Lanka."
+		"says": "\"My king has already seen your death,\" said Vikata, and was smoke, and was gone. Where he had knelt lay a seal with the mark of Shuka, the spy of Lanka."
 	},
 	"animals": [
 		{"kind": "dhole", "at": [3.6, 7.5]},
@@ -318,21 +318,21 @@
 			"id": "grove",
 			"name": "The Elephant's Back",
 			"at": [22, 11],
-			"says": "There in the east lies Kishkindha, the city in the rock. My father is king there.",
+			"says": "In the east lies Kishkindha, the city within the mountain. My father is king there.",
 			"shows": ["Kishkindha"]
 		},
 		{
 			"id": "middle",
 			"name": "The Hawk's Seat",
 			"at": [-30, 91],
-			"says": "That is Rishyamukha. My uncle Sugriva hides on it, with four friends. Lake Pampa lies at its foot.",
+			"says": "Rishyamukha. My uncle Sugriva lives there in exile, with four who stayed true to him. Lake Pampa lies at its foot.",
 			"shows": ["Rishyamukha", "Lake Pampa", "Matanga's hermitage"]
 		},
 		{
 			"id": "gate",
 			"name": "The Broken Tooth",
 			"at": [26, 129],
-			"says": "The clouds always hang on Prasravana. When the great rains come, its caves stay dry.",
+			"says": "Prasravana, mountain of streams. The clouds never leave it.",
 			"shows": ["Prasravana"]
 		}
 	]

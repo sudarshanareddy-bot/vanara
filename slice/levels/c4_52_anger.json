@@ -4,11 +4,11 @@
 	"id": "c4_52_anger",
 	"name": "Rama's Anger",
 	"kicker": "CHAPTER FOUR",
-	"intro": "For three days Rama has lain on the grass and asked the sea politely. The sea has not answered.",
+	"intro": "For three days and three nights Rama has lain on the shore, fasting, and prayed to the Ocean to let him pass. The Ocean has not answered.",
 	"number": 52,
 	"chapter": 4,
 	"source": "Valmiki, Yuddha Kanda 21 and 22",
-	"goal": "Get the camp away from the water",
+	"goal": "Bring the camp away from the water",
 	"seed": 152,
 	"realm": "shore",
 	"start": [-6, 0],
@@ -64,21 +64,21 @@
 		{
 			"type": "marks",
 			"id": "huts",
-			"title": "Everybody Out!",
+			"title": "The Sleeping Camp",
 			"kicker": "CHAPTER FOUR",
 			"goal": "Warn the sleepers",
 			"area": [-8, 20, 7],
 			"entry": [-8, 20],
 			"after": "t_bow",
 			"main": true,
-			"done": {"title": "They run", "lore": "Behind them the water stands up, and looks for them."},
+			"done": {"title": "They run", "lore": "Behind them the sea rises like a wall, and the sky goes dark at noon."},
 			"what": "scared",
 			"marks": [[-11, 23], [-4, 20], [1, 39], [7, 38]],
 			"each": [
-				["Sleeper", "Whose turn is it to... oh!"],
-				["Cook", "The sea is boiling. Is it meant to boil?"],
-				["Old bear", "Wake my brother!"],
-				["Laghu", "Which way is up?"]
+				["Sleeper", "My prince! What is that light?"],
+				["Cook", "The sea is burning! Run!"],
+				["Old bear", "My brother is still asleep! Wake him!"],
+				["Laghu", "Is it Ravana? Are they upon us?"]
 			],
 			"clear": [[-8, 20, 7]]
 		},
@@ -87,12 +87,12 @@
 			"id": "down",
 			"title": "The Healer and His Herbs",
 			"kicker": "CHAPTER FOUR",
-			"goal": "Bring old Sushena up the dune",
+			"goal": "Bring Sushena the healer up the dune",
 			"area": [4, 36, 8],
 			"entry": [4, 36],
 			"after": "huts",
 			"main": true,
-			"done": {"title": "Grandfather is on dry land", "lore": "He is already telling somebody that they are standing wrongly."},
+			"done": {"title": "The healer is safe", "lore": "He sits down with the basket upon his knees, and begins to count the bandages."},
 			"name": "Sushena",
 			"look": "runner",
 			"tint": "e0dcd0",
@@ -101,10 +101,10 @@
 			"waves": [{"at": 1, "guards": [["scout", 17.8, 55.1], ["warrior", 19.5, 45.9], ["scout", 10.7, 49.1]]}],
 			"hp": 190,
 			"pace": 3.0,
-			"intro": "Your mother's father will not leave without his herbs.",
-			"asks": "I am ready. I was ready an hour ago. Carry this. And this.",
-			"thanks": "Forty kinds of root, all dry. Good boy. You have Tara's elbows.",
-			"danger": "Raiders! In this weather!",
+			"intro": "Sushena, Tara's father, will not leave the herbs that may save an army.",
+			"asks": "I can walk, child of my child. Carry the herbs. There are lives in that basket.",
+			"thanks": "Not one leaf is wet. Remember this basket, Angada. One day we shall need it.",
+			"danger": "Raiders! Even now, with the sea on fire!",
 			"clear": [[4, 36, 8]]
 		},
 		{
@@ -117,7 +117,7 @@
 			"entry": [10, 68],
 			"after": "down",
 			"main": true,
-			"done": {"title": "They are not afraid of you", "lore": "Whales and serpents and turtles, all of them running from the same bow."},
+			"done": {"title": "They let you carry them", "lore": "Whales and serpents and all the creatures of the deep are fleeing from one drawn bow."},
 			"items": [[6, 69], [14, 70], [10, 65]],
 			"to": [[10, 73, 0]],
 			"what": "turtle",
@@ -128,14 +128,17 @@
 		{
 			"type": "reach",
 			"id": "top",
-			"title": "Higher!",
+			"title": "Before the Bow",
 			"kicker": "CHAPTER FOUR",
 			"goal": "Run to the top of the dune",
 			"area": [22, 84, 10],
 			"entry": [22, 84],
 			"after": "whales",
 			"main": true,
-			"done": {"title": "The sea parts", "lore": "And somebody comes up out of it, slowly, hung with weeds and pearls."},
+			"done": {
+				"title": "The sea opens",
+				"lore": "He comes up out of the deep like the sun out of a cloud, dark as a jewel, crowned with pearls, with all the rivers behind him."
+			},
 			"clear": [[22, 84, 10]]
 		},
 		{
@@ -227,15 +230,15 @@
 		{
 			"id": "start",
 			"name": "From the beginning",
-			"what": "For three days Rama has lain on the grass and asked the sea politely. The sea has not answered."
+			"what": "For three days and three nights Rama has lain on the shore, fasting, and prayed to the Ocean to let him pass. The Ocean has not answered."
 		}
 	],
 	"ending": {
-		"title": "NOBODY ASKED",
-		"text": "Everybody looks at Nala. Nala looks at the sea, and holds up his thumb, and shuts one eye.",
-		"page": "Nobody Asked",
+		"title": "A BRIDGE TO LANKA",
+		"text": "A hundred thousand vanaras run shouting into the forest. They will throw a road across the sea.",
+		"page": "A Bridge to Lanka",
 		"kicker": "Rama's Anger",
-		"says": "Everybody looks at Nala. Nala looks at the sea, and holds up his thumb, and shuts one eye."
+		"says": "A hundred thousand vanaras run shouting into the forest. They will throw a road across the sea."
 	},
 	"meadows": [[-6, 0, 8], [-8, 20, 7], [4, 36, 8], [16, 50, 7], [10, 68, 8], [22, 84, 10]],
 	"land": {"middle": [7.0, 42.0], "half": [41.0, 66.0]},
