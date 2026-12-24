@@ -321,6 +321,9 @@ static func hold(skel: Skeleton3D, o: Node3D, side: String, size := 1.0, bow := 
 	# in the T-pose the palms look down and the thumbs point forward (+Z)
 	var palm := Vector3.DOWN
 	var at := knuckle + along * 0.012 * size + palm * 0.034 * size
+	if skel.has_meta("held"): # a polygon hand knows where its own fingers close
+		var h: Array = skel.get_meta("held")[side]
+		at = hand.origin + Vector3(h[0], h[1], h[2])
 	# shaft along the thumb side; the edge of a blade, or the belly of a bow, away from him
 	var up := Vector3.BACK
 	var b := Basis(along, up, along.cross(up))

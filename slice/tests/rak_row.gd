@@ -118,8 +118,38 @@ func _ready() -> void:
 	cam.fov = float(o.fov)
 	add_child(cam)
 	cam.look_at_from_position(Vector3(0, float(o.high) + float(o.get("rise", "0.35")), float(o.dist)), Vector3(0, float(o.high), 0))
+	if o.has("near"): # close to one bone of the first: near=DEF-hand.R from=degrees
+		await _near(cam, o.near, float(o.get("from", "0")), float(o.get("up", "0.25")), float(o.dist))
+	await _save(o.out)
+	if o.has("faces"): # and the face from the front and from the side: faces=a.png,b.png
+		cam.fov = 20.0
+		for k in 2:
+			for c in get_children():
+				if c is Node3D and c.has_meta("anim"):
+					c.visible = c == get_child(0)
+			await _near(cam, "DEF-head", 90.0 * k, 0.03, 1.45)
+			await _save(o.faces.get_slice(",", k))
+	get_tree().quit()
+
+
+func _save(to: String) -> void:
 	for k in 4:
 		await get_tree().process_frame
 	await RenderingServer.frame_post_draw
-	get_viewport().get_texture().get_image().save_png(o.out)
-	get_tree().quit()
+	get_viewport().get_texture().get_image().save_png(to)
+
+
+func _near(cam: Camera3D, bone: String, from: float, up: float, dist: float) -> void:
+	var bones: Skeleton3D = SliceActor._find(get_child(0), "Skeleton3D")
+	var at := BoneAttachment3D.new() # follows the bearing too
+	at.bone_name = bone
+	bones.add_child(at)
+	for k in 3:
+		await get_tree().process_frame
+	var spot := at.global_position
+	var turned := Basis()
+	if bone == "DEF-head":
+		turned = at.global_basis.orthonormalized() * bones.get_bone_global_rest(bones.find_bone(bone)).basis.orthonormalized().inverse()
+		spot += turned.y * 0.11 + turned.z * 0.075
+	from = deg_to_rad(from)
+	cam.look_at_from_position(spot + turned * Vector3(sin(from), up, cos(from)) * dist, spot, turned.y)

@@ -5,9 +5,9 @@ import math, numpy as np
 import body
 
 LOOK = {
-    "rama": {"male": 1, "face": {"head-oval": .5, "chin-prominent-incr": .55, "chin-bones-incr": .55, "chin-width-incr": .10, "l-cheek-bones-incr": .5, "r-cheek-bones-incr": .5, "l-cheek-volume-decr": .4, "r-cheek-volume-decr": .4,
+    "rama": {"male": 1, "strands": True, "face": {"head-oval": .35, "head-invertedtriangular": .35, "chin-prominent-incr": .75, "chin-bones-incr": 1.0, "chin-width-incr": .10, "l-cheek-bones-incr": .5, "r-cheek-bones-incr": .5, "l-cheek-volume-decr": .8, "r-cheek-volume-decr": .8,
              "eyebrows-trans-forward": .5, "nose-scale-horiz-decr": .35, "nose-hump-incr": .2, "mouth-angles-up": .35}, "brow": "calm", "lip": (.56, .27, .21)},
-    "lakshmana": {"male": 1, "face": {"head-square": .35, "chin-prominent-incr": .6, "chin-bones-incr": .75, "chin-width-incr": .25, "l-cheek-bones-incr": .6, "r-cheek-bones-incr": .6, "l-cheek-volume-decr": .7, "r-cheek-volume-decr": .7,
+    "lakshmana": {"male": 1, "strands": True, "face": {"head-square": .35, "chin-prominent-incr": .6, "chin-bones-incr": .75, "chin-width-incr": .25, "l-cheek-bones-incr": .6, "r-cheek-bones-incr": .6, "l-cheek-volume-decr": .7, "r-cheek-volume-decr": .7,
                   "eyebrows-trans-down": .3, "eyebrows-trans-forward": .7, "nose-scale-horiz-decr": .3, "nose-hump-incr": .35}, "brow": "firm", "lip": (.70, .36, .28)},
     "ravana": {"male": 1, "face": {"head-square": .5, "chin-prominent-incr": .7, "chin-bones-incr": .9, "chin-width-incr": .5, "chin-height-incr": .3, "l-cheek-bones-incr": .9, "r-cheek-bones-incr": .9, "l-cheek-volume-decr": .8, "r-cheek-volume-decr": .8,
                "eyebrows-trans-down": .5, "eyebrows-trans-forward": 1.0, "eyebrows-angle-down": 1.0, "nose-hump-incr": .7, "mouth-angles-down": .8}, "brow": "fierce", "lip": (.42, .17, .13), "beard": "full"},
@@ -96,6 +96,19 @@ def head(who, skin, hair, reduce, mark=None, lines=False, crown=False):
     if L.get("ape"): out[-1][2] = [tuple(c * (1 - .20 * h)) for c, h in zip(TINT(M_, L, skin), hollow)]
     F = P, T
     zf = lambda px, py, up=.0016: np.array([px, py, np.nanmax([cast(P, T, px, py), cast(v, tri, px, py)]) + up])
+    if male and L.get("ball_"):  # the muzzle itself: one clean half ball of large planes, laid over the sculpt's own lips and chin
+        n_ = 14; pts, own_ = [], np.array(L["ape"]["muzzle"]); edge_ = np.array(L["ape"]["mask"])
+        for r_, up_ in ((1.02, .0002), (.86, .0030), (.60, .0030), (.28, .0030)):
+            for h_ in (np.arange(n_) + .5 * (len(pts) // n_ % 2)) * 2 * math.pi / n_:
+                px, py = .0405 * r_ * math.sin(h_), -.0685 + .0365 * r_ * math.cos(h_); zz = np.nanmax([cast(P, T, px, py), cast(v, tri, px, py)]) if r_ > .9 else -1; pts.append([px, py, max(zz, L["ball_"](px, py) if r_ < .9 else -1) + up_])
+        pts.append([0, -.0685, L["ball_"](0, -.0685) + .0030]); Q, T_, cs = np.array(pts), [], []
+        for k_ in range(3):
+            for i in range(n_):
+                a, b, c, d = k_ * n_ + i, k_ * n_ + (i + 1) % n_, (k_ + 1) * n_ + i, (k_ + 1) * n_ + (i + 1) % n_
+                T_ += [[a, c, b], [b, c, d]] if k_ % 2 == 0 else [[a, c, d], [a, d, b]]; cs += [edge_ * .45 + own_ * .55 if k_ == 0 else own_ * (1 if (i + k_) % 2 else .97)] * 2
+        for i in range(n_): T_.append([3 * n_ + i, 4 * n_, 3 * n_ + (i + 1) % n_]); cs.append(own_)
+        T_ = [t if np.cross(Q[t[1]] - Q[t[0]], Q[t[2]] - Q[t[0]])[2] > 0 else [t[0], t[2], t[1]] for t in T_]; out.append([Q, np.array(T_), [tuple(c) for c in cs], 0]); BQ, BT = Q, np.array(T_); under_ = (P[:, 0] / .0405) ** 2 + ((P[:, 1] + .0685) / .0365) ** 2 < .92; P[under_ & (P[:, 2] > .055), 2] -= .012
+        zf0 = zf; zf = lambda px, py, up=.0016: np.array([px, py, np.nanmax([cast(BQ, BT, px, py), zf0(px, py, 0)[2]]) + up])
     def strip(top, low, col, up=.0016, metal=0, on=None):  # a shape between two lines of the same number of points
         n = len(top); Q = [zf(a, b, up) if on is None else np.array([a, b, on @ [a, b, 1] + up + (0 if male else .0020)]) for a, b in list(top) + list(low)]; T_ = []
         for i in range(n - 1): T_ += [[i, n + i, n + i + 1], [i, n + i + 1, i + 1]]
@@ -124,9 +137,9 @@ def head(who, skin, hair, reduce, mark=None, lines=False, crown=False):
               "fierce": ([(-.0225, .0105), (-.010, .0165), (.004, .0235), (.016, .0275), (.0275, .0245)], .0095), "soft": ([(-.017, .0150), (-.007, .0195), (.004, .0215), (.014, .0190), (.0230, .0120)], .0030)}[L["brow"]]
         strip([(s * (ex + a), b) for a, b in b_[0]], [(s * (ex + a), b - b_[1] * (.8 if i == 0 else 1 if i < 3 else .55 if i == 3 else .05)) for i, (a, b) in enumerate(b_[0])], L.get("browcol", DARK), .0085 if L["brow"] == "fierce" else .0062 if L.get("ape") else .0040)
     # the lips, found on the sculpt itself: the line between them is where the surface falls back
-    if male: ym = seam()
-    w_ = .0235 if male else .0160; u_, d_ = (.0062, .0085) if male else (.0046, .0062); c_ = .0022 if L["brow"] == "soft" else .0012 if L["brow"] == "calm" else -.0010 if L["brow"] == "fierce" else 0
-    tx = list(np.linspace(-1, 1, 17)) if not male else [-1, -.62, -.25, 0, .25, .62, 1]; bow = lambda *h_: np.interp(tx, [-1, -.62, -.25, 0, .25, .62, 1], h_); mline = [(a * w_, ym + (c_ if abs(a) == 1 else 0)) for a in tx]
+    if male: ym = seam() if not (L.get("ape") and not L["ape"].get("bear")) else -.0745
+    w_ = (.0235 if not (L.get("ape") and not L["ape"].get("bear")) else .0300) if male else .0160; u_, d_ = (.0062, .0085) if male else (.0046, .0062); c_ = .0022 if L["brow"] == "soft" else .0012 if L["brow"] == "calm" else -.0010 if L["brow"] == "fierce" else 0
+    tx = list(np.linspace(-1, 1, 17)) if not male else [-1, -.62, -.25, 0, .25, .62, 1]; bow = lambda *h_: np.interp(tx, [-1, -.62, -.25, 0, .25, .62, 1], h_); mline = [(a * w_, ym + (c_ if abs(a) == 1 else 0) + (.0014 * a * a if male and L.get("ape") and not L["ape"].get("bear") else 0)) for a in tx]  # round the ball of a vanara's muzzle
     lip = np.array(L["lip"]) * (.55 if male else 1) + np.array(L["ape"]["muzzle"] if L.get("ape") else skin) * (.40 if male else 0)
     U = lambda k_: [(a * w_, q[1] + u_ * h_ * k_) for a, q, h_ in zip(tx, mline, bow(0, .62, 1.0, .82, 1.0, .62, 0))]; D_ = lambda k_: [(a * w_, q[1] - d_ * h_ * k_) for a, q, h_ in zip(tx, mline, bow(0, .62, .95, 1.0, .95, .62, 0))]
     if not male:  # her lips bridge the fold between them
@@ -152,13 +165,14 @@ def head(who, skin, hair, reduce, mark=None, lines=False, crown=False):
     line = np.where(z > .055, top - .010 * np.clip((ax - .030) / .025, 0, 1) - .046 * np.clip((ax - .054) / .010, 0, 1), np.where(z > .012, .012 - .030 * (z < .040), -.022))  # short at the nape, so that no lock stands off the neck
     if not male: line = np.where(z > .055, top + .012 * np.clip(1 - ax / .010, 0, 1) - .040 * np.clip((ax - .006) / .046, 0, 1) - .022 * np.clip((ax - .050) / .02, 0, 1), np.where(z > .012, -.004, -.050))
     cap = isin & (y > line) & ~(ear & (y < .024))
-    shell(cap, .003 if crown else .007 + .010 * np.clip((y - .03) / .06, 0, 1) * (1 if male else .8) + .004 * (z < 0) * (y > .01), 210)
+    if male and L.get("strands"): shell(cap, .0055 + .002 * np.clip((y - line) / .03, 0, 1), 210)  # the hair itself is laid on in strands: heroes.py
+    else: shell(cap, .003 if crown else .007 + .010 * np.clip((y - .03) / .06, 0, 1) * (1 if male else .8) + .004 * (z < 0) * (y > .01), 210)
     if not male:
         strip([(-.0016, .092), (.0016, .092)], [(-.0014, .062), (.0014, .062)], (.70, .10, .08), .0125)
         strip([(-.0012, .066), (0, .066), (.0012, .066)], [(-.0012, .046), (0, .046), (.0012, .046)], (.87, .56, .12), .0040, 1)
         strip([(-.0062, .040), (0, .047), (.0062, .040)], [(-.0050, .036), (0, .030), (.0050, .036)], (.87, .56, .12), .0050, 1)
     if L.get("ape") and not L["ape"].get("bare"):  # fur on the cheeks, and a full short beard where he wears one
-        q_ = np.abs(x); fr_ = isin & (y < line + .006) & (y > -.118) & (z > -.03) & ~ear & ((q_ / .056) ** 2 + ((y + .026) / .072) ** 2 > 1) & ((y < .004) | (q_ > .056)) & ((q_ / .040) ** 2 + ((y + .060) / .034) ** 2 > 1)
+        q_ = np.abs(x); fr_ = isin & (y < line + .006) & (y > -.118) & (z > -.03) & ~ear & ((q_ / .056) ** 2 + ((y + .026) / .072) ** 2 > 1) & ((y < .004) | (q_ > .056)) & ((q_ / .042) ** 2 + ((y + (.060 if L["ape"].get("bear") else .066)) / (.034 if L["ape"].get("bear") else .037)) ** 2 > 1)
         shell(fr_, .004 + .008 * np.clip((-.02 - y) / .08, 0, 1), 130)
     elif L.get("beard"):
         jaw = isin & (z > .008) & (y < -.020 - .030 * np.clip((z - .045) / .05, 0, 1) - .012 * np.clip((z - .10) / .02, 0, 1)) & (y > -.122) & (z > .022) & ~ear
@@ -193,8 +207,13 @@ def hand(kind, v, faces, bones, wm, names, reduce, sel):
             elif kind == "grip": to = -b * 1.0 + f * .25 - t * (.35 if j == 1 else 1.1); ax = np.cross(along, to); R = rot(ax, thumb[j - 1])
             else: to = f if kind == "open" else t; ax = np.cross(along, to); R = rot(ax, abs(thumb[j - 1]))
             p = A @ h + d; A = A @ R; d = p - A @ h; M[f"finger{q}-{j}.L"] = (A.copy(), d.copy())
+    loop = []  # the middle of what the fist closes on: inside the ring of the two middle fingers
+    for q in (3, 4):
+        for j in range(1, 4): A, d = M[f"finger{q}-{j}.L"]; loop.append(A @ J(f"finger{q}-{j}") + d)
+        loop.append(A @ bones[f"finger{q}-3.L"][1] + d)
+    hand.loop = (np.mean(loop, 0) - W0) @ np.array([t, b, f]).T
     fs = [q for q in faces if all(sel[a] for a in q)]; P = v.copy(); u = np.unique(np.concatenate([np.array(q) for q in fs])); w = wm[u]; rest = np.ones(len(u)); Q = np.zeros((len(u), 3))
     for n, (A, d) in M.items(): Q += w[:, ids[n], None] * (v[u] @ A.T + d); rest -= w[:, ids[n]]
-    P[u] = Q + rest[:, None] * v[u]; D, T = reduce(P, fs, 300)
+    P[u] = Q + rest[:, None] * v[u]; D, T = reduce(P, fs, 560)
     if np.linalg.det(np.array([t, b, f])) < 0: T = T[:, ::-1]
     return (D - W0) @ np.array([t, b, f]).T, T, ln
