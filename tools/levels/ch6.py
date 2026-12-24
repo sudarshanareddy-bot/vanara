@@ -185,7 +185,7 @@ def homecoming():
     L.step("marks", "last_run", "Somebody Must Hold the Record", 5, "Run!", what="garland", secs=45, begin="Run, with every small vanara in Kishkindha behind you", rival={"name": "The little ones", "look": "runner", "tint": "e0b070"}, marks=[L.at(5, 3, 5), L.at(5, -4, 8), L.at(6, 5, -6), L.at(6, 0, 0), L.at(6, -4, 4), L.at(6, 0, 7)], late="They have beaten you! They will never let you forget it. Again", done=("The record stands", "For once, they nearly won."))
     L.ending("Home", "Kishkindha is yours to roam. Every level can be played again.", kicker="The End")
     L.film("ending",
-           ("kishkindha", [0.5, 0.45, 0.45], [0.5, 0.45, 0.95], "The end", "He stood on the roof at the end of the race, out of breath, with forty small vanaras hanging on to him. The lamps were being lit. Down there somebody was laughing exactly like his father."),
-           ("angada", [0.5, 0.4, 0.45], [0.5, 0.5, 0.9], "Vanara", "Know the time and the place. Bear what is pleasant and what is not. Do not love too much, or too little. He had it all by heart now. He looked round, to see who wanted to hear it."))
+           ("kishkindha", [0.5, 0.45, 0.45], [0.5, 0.45, 0.95], "Side story, the end", "He stood on the roof at the end of the race, out of breath, with forty small vanaras hanging on to him. The lamps were being lit. Down there somebody was laughing exactly like his father."),
+           ("angada", [0.5, 0.4, 0.45], [0.5, 0.5, 0.9], "Valmiki, Kishkindha Kanda 22", "Know the time and the place. Bear what is pleasant and what is not. Do not love too much, or too little. He had it all by heart now. He looked round, to see who wanted to hear it."))
     L.temples((0, "stone_chariot"), (1, "tank"), (2, "royal_platform", 0.8), (3, "mandapa"), (4, "lamp_tower"), (5, "well"), (6, "tower_b"))
     return L

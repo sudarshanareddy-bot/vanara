@@ -13,6 +13,7 @@ var _going := false
 var _leg := 0
 var _all: Array = []
 var _sent: Array = []
+var _fear_t := 0.0
 var _far_t := 0.0
 var _bow_t := 1.0
 
@@ -83,6 +84,9 @@ func tick(dt: float) -> bool:
 	if d.rides:
 		return _ride(dt)
 	var afraid := _foe_near()
+	_fear_t = _fear_t + dt if afraid else 0.0
+	if _fear_t > 14.0 and not lv.demons.any(func(g): return is_instance_valid(g) and not g.dead and g.position.distance_to(who.position) < 5.0):
+		afraid = false # he does not cower for ever because somebody growls far off
 	_far_t = _far_t + dt if far > 14.0 else 0.0
 	if _far_t > 1.0 and _far_t - dt <= 1.0:
 		lv.hud.say(d.name, d.waits, 2.5)
