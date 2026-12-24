@@ -92,6 +92,10 @@ func _ready() -> void:
 	if "part=journey" in only: # from=<id>: level after level in one sitting, as a player goes
 		await _journey(lv)
 		return
+	if "part=birds" in only: # do they sit as well as fly, and never jump or sink?
+		_birds(lv)
+		_done()
+		return
 	if "part=lampmap" in only:
 		load("res://slice/tests/save_tests.gd").new().lamp_map(self, lv)
 		return _done()
@@ -199,6 +203,21 @@ func _ready() -> void:
 	lv._respawn()
 	_check(not h.dead and h.hp == h.max_hp, "hero respawns")
 	_done()
+
+
+func _birds(lv: SliceLevel) -> void:
+	lv.hero.position = Vector3(500, 0, 500)
+	for a in lv.wildlife.filter(func(q): return q.kind == "myna"):
+		a.set_process(false)
+		var spent := {}
+		var worst := 0.0
+		for i in 60 * 120:
+			var was: Vector3 = a.position
+			a.tick(1.0 / 60.0)
+			worst = maxf(worst, was.distance_to(a.position))
+			spent[a.state] = spent.get(a.state, 0.0) + 1.0 / 60.0
+		var sat: float = spent.get("sit", 0.0) + spent.get("peck", 0.0)
+		_check(sat > 30.0 and sat < 112.0 and worst < 0.75, "a myna sits %.0f of 120 s, biggest step %.2f m %s" % [sat, worst, spent])
 
 
 static var _lost := 0 ## failures in the levels before this one

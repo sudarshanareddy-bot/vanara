@@ -89,6 +89,8 @@ func setup(lv: Node3D, k: String, at: Vector2, perch_h: float) -> void:
 	for c in LOOPS:
 		if anim.has_animation(c):
 			anim.get_animation(c).loop_mode = Animation.LOOP_LINEAR
+	if k == "kite":
+		soften(anim)
 	if k == "dhole":
 		_rest()
 	elif perch_h >= 0.0:
@@ -101,32 +103,40 @@ func setup(lv: Node3D, k: String, at: Vector2, perch_h: float) -> void:
 	anim.seek(_rng.randf() * anim.current_animation_length, true)
 
 
+## The kite's own wing beat goes from straight up to straight down, like a
+## cartoon. A real one rows shallowly: each joint is brought towards the glide.
+static func soften(a: AnimationPlayer) -> void:
+	var flap := a.get_animation("flap")
+	if flap.has_meta("soft"):
+		return
+	flap.set_meta("soft", true)
+	var glide := a.get_animation("glide")
+	for t in flap.get_track_count():
+		if flap.track_get_type(t) != Animation.TYPE_ROTATION_3D or not "wing" in str(flap.track_get_path(t)):
+			continue
+		var g := glide.find_track(flap.track_get_path(t), Animation.TYPE_ROTATION_3D)
+		if g < 0:
+			continue
+		var level_: Quaternion = glide.rotation_track_interpolate(g, 0.0)
+		for i in flap.track_get_key_count(t):
+			var q: Quaternion = flap.track_get_key_value(t, i)
+			flap.track_set_key_value(t, i, level_.slerp(q, 0.42))
+
+
 func _make_puppet(file: String) -> void:
 	body = SliceActor._all(model, "MeshInstance3D")[0]
-	if not _mats.has(file):
-		var src := body.mesh.surface_get_material(0) as BaseMaterial3D
-		var b: Dictionary = (load(DIR + file + ".body.json") as JSON).data
-		var mat := ShaderMaterial.new()
-		mat.shader = load("res://slice/animal.gdshader")
-		mat.set_shader_parameter("albedo_tex", src.albedo_texture)
-		mat.set_shader_parameter("painted", 0.0 if src.albedo_texture else 1.0)
-		for p in ["hip", "front", "back", "split", "neck_y", "neck_z"]:
-			mat.set_shader_parameter(p, b[p])
-		mat.set_shader_parameter("wing", 0.045 if kind == "myna" else 0.0)
-		mat.set_shader_parameter("fan", 1.0 if kind == "peacock" else 0.0)
-		mat.set_shader_parameter("tint", Color(0.60, 0.70, 0.74) if kind == "macaque" else Color(0.32, 0.36, 0.5) if kind == "peacock" else Color(0.78, 0.76, 0.74))
-		_mats[file] = mat
-	body.material_override = _mats[file]
+	body.material_override = puppet(body, file)
 	body.extra_cull_margin = 1.0
 	_phase = _rng.randf() * TAU
 	if kind == "myna" and flock:
 		position = home + Vector3(_rng.randf_range(-1.6, 1.6), 0, _rng.randf_range(-1.6, 1.6))
 		position.y = level.height_at(position.x, position.z)
-		_goal.y = _rng.randf() * 2.0
+		_goal = Vector3(_rng.randf_range(5.0, 30.0), 0.5, 1.0)
 		_enter("peck", "idle")
 	elif kind == "myna":
 		position = _orbit_point()
-		_enter("circle", "flap")
+		_legs = _rng.randi_range(1, 3)
+		_next_leg()
 	elif kind == "peacock":
 		facing = -PI * 0.75
 		state = "show"
@@ -135,6 +145,30 @@ func _make_puppet(file: String) -> void:
 		_settle_up()
 	else:
 		_rest()
+
+
+## The cloth of an animal without a skeleton: animal.gdshader with its measures.
+static func puppet(of: MeshInstance3D, file: String) -> ShaderMaterial:
+	if not _mats.has(file):
+		var src := of.mesh.surface_get_material(0) as BaseMaterial3D
+		var b: Dictionary = (load(DIR + file + ".body.json") as JSON).data
+		var mat := ShaderMaterial.new()
+		mat.shader = load("res://slice/animal.gdshader")
+		mat.set_shader_parameter("albedo_tex", src.albedo_texture)
+		mat.set_shader_parameter("painted", 0.0 if src.albedo_texture else 1.0)
+		for p in ["hip", "front", "back", "split", "neck_y", "neck_z"]:
+			mat.set_shader_parameter(p, b[p])
+		if b.has("nape"):
+			mat.set_shader_parameter("nape", Vector2(b.nape[0], b.nape[1]))
+		if b.has("splits"):
+			mat.set_shader_parameter("splits", Vector2(b.splits[0], b.splits[1]))
+			mat.set_shader_parameter("stride", Vector4(b.stride[0], b.stride[1], b.stride[2], b.stride[3]))
+			mat.set_shader_parameter("cross_z", b.cross_z)
+		mat.set_shader_parameter("wing", 0.045 if file == "myna" else 0.0)
+		mat.set_shader_parameter("fan", 1.0 if file == "peacock" else 0.0)
+		mat.set_shader_parameter("tint", Color(0.60, 0.70, 0.74) if file == "macaque" else Color(0.32, 0.36, 0.5) if file == "peacock" else Color(0.78, 0.76, 0.74))
+		_mats[file] = mat
+	return _mats[file]
 
 
 ## A monkey's seat: the bough nearest to its home, or whatever stands there.
@@ -436,8 +470,10 @@ func _process(dt: float) -> void:
 func tick(dt: float) -> void:
 	_t += dt
 	match kind:
-		"kite", "myna":
+		"kite":
 			_tick_kite(dt)
+		"myna":
+			_tick_myna(dt)
 		"macaque" when high:
 			_tick_high(dt)
 		"elephant":
@@ -469,10 +505,13 @@ func tick(dt: float) -> void:
 			_tick_dhole(dt)
 	if body:
 		_gait = move_toward(_gait, _want.x, dt * 4.0)
-		_graze = move_toward(_graze, _want.y, dt * (0.9 if _want.y > 0.5 else 2.5))
-		if kind == "myna":
-			_want.x = 0.0 if state == "peck" else 1.0
-			_phase += dt * (17.0 if fmod(_t, 2.4) < 1.7 else 5.0)
+		if kind != "myna":
+			_graze = move_toward(_graze, _want.y, dt * (0.9 if _want.y > 0.5 else 2.5))
+		if kind == "myna": # bursts of quick beats, and short glides between them
+			_want.x = 0.0 if state in ["peck", "sit"] else 1.0
+			var beats: bool = vel.y > 0.6 or fmod(_t + _orbit, 1.5) < 1.0 or (state == "down" and position.distance_to(_goal) < 1.6)
+			_graze = move_toward(_graze, (1.0 if beats else 0.0) * _want.x, dt * 7.0)
+			_phase += dt * lerpf(8.0, 34.0, _graze)
 		else:
 			var pace: float = _pace(_gait)
 			_phase += dt * pace * TAU / (KINDS[kind].get("stride", 1.0) * maxf(_gait, 1.0) * 1.1)
@@ -605,10 +644,7 @@ func _orbit_point() -> Vector3:
 
 func _tick_kite(dt: float) -> void:
 	if _afraid() and not state in ["gone", "takeoff", "perched"]:
-		if state == "peck":
-			_rise()
-		else:
-			_enter("gone", "flap", 0.2, 1.3)
+		_enter("gone", "flap", 0.2, 1.3)
 	match state:
 		"gone": # up and away till it is quiet
 			var off: Vector3 = position - level.mood.hunt_at()
@@ -618,19 +654,6 @@ func _tick_kite(dt: float) -> void:
 				position -= off.normalized() * (off.length() - 40.0)
 			if _t > 6.0 and not _afraid():
 				_enter("circle", "flap", 0.3)
-		"peck": # on the ground, hopping about
-			_want.x = 0.0
-			if _hero_dist(position) < 5.0:
-				_rise()
-			elif _t > _goal.y:
-				_t = 0.0
-				_goal = Vector3(_rng.randf_range(-1, 1), _rng.randf_range(0.4, 2.2), _rng.randf_range(-1, 1))
-				facing = atan2(_goal.x, _goal.z)
-				_from = position
-			if _t < 0.22 and _from != Vector3.ZERO:
-				position = _from + Vector3(sin(facing), 0, cos(facing)) * _t * 1.4
-				position.y = level.height_at(position.x, position.z) + sin(_t / 0.22 * PI) * 0.09
-			rotation = Vector3(maxf(0.0, sin(_t * 9.0)) * 0.5 if _t > 0.3 and _goal.y > 1.0 else 0.0, facing, 0)
 		"perched":
 			if _hero_dist(perch) < 5.0 or _afraid():
 				_from = position
@@ -650,19 +673,8 @@ func _tick_kite(dt: float) -> void:
 			var climbing := vel.y > 0.35
 			var beat := fmod(_t, 6.0) < 1.6
 			_play("flap" if climbing or beat else "glide", 0.35, 0.8)
-			if flock and _t > 13.0 + _phase and _hero_dist(home) > 12.0 and not _afraid():
-				_enter("down", "flap", 0.3)
-			elif perch != Vector3.INF and _t > 12.0 and _hero_dist(perch) > 13.0:
+			if perch != Vector3.INF and _t > 12.0 and _hero_dist(perch) > 13.0:
 				_enter("approach", "glide", 0.4)
-		"down":
-			var spot := Vector3(home.x + sin(_orbit) * 1.6, 0, home.z + cos(_orbit * 1.7) * 1.6)
-			spot.y = level.height_at(spot.x, spot.z)
-			_fly(spot, dt, 0.8, 0.0)
-			if position.distance_to(spot) < 0.35 or _t > 12.0:
-				position = spot
-				_from = Vector3.ZERO
-				_goal.y = 1.0
-				_enter("peck", "idle")
 		"approach":
 			_fly(perch + Vector3(0, 0.9, 0), dt)
 			if position.distance_to(perch) < 2.0:
@@ -680,11 +692,123 @@ func _tick_kite(dt: float) -> void:
 		rotation = Vector3(0, facing, 0)
 
 
+# ------------------------------------------------------------------ myna
+## It spends most of its time sitting: on a bough, or hopping about on the
+## ground after insects. Between two seats it flies a few easy legs.
+var _legs := 0
+var _seat_up := false
+var _look := 0.0
+
+
+func _tick_myna(dt: float) -> void:
+	if _afraid() and state != "gone":
+		_rise()
+		_enter("gone", "flap")
+	match state:
+		"gone":
+			var off: Vector3 = position - level.mood.hunt_at()
+			off.y = 0.0
+			_fly(position + off.normalized() * 6.0 + Vector3(0, 6.0 if position.y < home.y + 20.0 else 0.0, 0), dt, 1.9, 0.05)
+			if off.length() > 40.0:
+				position -= off.normalized() * (off.length() - 40.0)
+			if _t > 6.0 and not _afraid():
+				_legs = 1
+				_next_leg()
+		"fly":
+			_fly(_goal, dt, 1.35, 0.05)
+			if position.distance_to(_goal) < 1.5 or _t > 6.0:
+				_legs -= 1
+				if _legs > 0:
+					_next_leg()
+				else:
+					_choose_seat()
+		"down":
+			var left := position.distance_to(_goal)
+			# comes in from above, slows, and drops the last hand's breadth
+			_fly(_goal + Vector3(0, clampf(left - 1.0, 0.0, 2.0) * 0.6, 0), dt, clampf(left * 0.35, 0.35, 1.35), 0.0)
+			if left < 0.3 or _t > 14.0:
+				if left > 1.0:
+					_legs = 1
+					_next_leg()
+					return
+				position = _goal
+				_from = Vector3.ZERO
+				_look = facing
+				_goal.x = _rng.randf_range(6.0, 16.0)
+				_goal.y = 0.8
+				_goal.z = 0.0
+				_enter("sit" if _seat_up else "peck", "idle")
+		"sit": # looks about in quick turns
+			if _hero_dist(position) < 3.5 and absf(level.hero.global_position.y - position.y) < 4.0 or _t > _goal.x:
+				_rise()
+				return
+			_goal.y -= dt
+			if _goal.y < 0.0:
+				_goal.y = _rng.randf_range(0.5, 2.4)
+				_look = facing + _rng.randf_range(-1.1, 1.1)
+			facing = lerp_angle(facing, _look, clampf(dt * 14.0, 0, 1))
+			rotation = Vector3(-0.16 + sin(_t * 1.3) * 0.03, facing, 0)
+		"peck": # hops, stops, pecks
+			if _hero_dist(position) < 5.0 or (_t > _goal.x and _goal.x > 0.0):
+				_rise()
+				return
+			_goal.y -= dt
+			_goal.z += dt
+			if _goal.y < 0.0:
+				_goal.y = _rng.randf_range(0.4, 2.2)
+				_goal.z = 0.0
+				facing += _rng.randf_range(-1.5, 1.5)
+				if Vector2(position.x - home.x, position.z - home.z).length() > 3.0:
+					facing = atan2(home.x - position.x, home.z - position.z)
+				_from = position
+			if _goal.z < 0.22 and _from != Vector3.ZERO:
+				position = _from + Vector3(sin(facing), 0, cos(facing)) * _goal.z * 1.4
+				position.y = level.height_at(position.x, position.z) + sin(_goal.z / 0.22 * PI) * 0.09
+			rotation = Vector3(maxf(0.0, sin(_t * 9.0)) * 0.5 if _goal.z > 0.3 and _goal.y > 0.7 else 0.0, facing, 0)
+
+
+func _next_leg() -> void:
+	var a := _rng.randf() * TAU
+	_goal = home + Vector3(cos(a), 0, sin(a)) * _rng.randf_range(6.0, 12.0)
+	_goal.y = maxf(level.height_at(_goal.x, _goal.z), home.y) + _rng.randf_range(4.0, 6.5)
+	_enter("fly", "flap")
+
+
+## A bough that is free, or a place on the ground, away from him.
+func _choose_seat() -> void:
+	_seat_up = false
+	if not flock or _rng.randf() < 0.5:
+		var best := INF
+		for c in level.world.limbs.values():
+			for l: SliceWorld.Limb in c:
+				var mid := l.at(l.length * 0.6)
+				var up: float = mid.y - level.height_at(mid.x, mid.z)
+				if up < 2.2 or up > 9.0 or absf(l.dir.y) > 0.6 or l in _taken:
+					continue
+				var far := Vector2(mid.x - home.x, mid.z - home.z).length() + _rng.randf() * 9.0
+				if far < minf(best, 20.0) and _hero_dist(mid) > 5.0:
+					best = far
+					_goal = mid + Vector3(0, l.r(l.length * 0.6) * 0.95, 0)
+					_seat_up = true
+	if not _seat_up:
+		for i in 14:
+			var p := home + Vector3(_rng.randf_range(-3, 3), 0, _rng.randf_range(-3, 3))
+			p.y = level.height_at(p.x, p.z)
+			if _hero_dist(p) > 7.0 and level.world.collide(p, 0.4).n == Vector3.ZERO:
+				_goal = p
+				_enter("down", "flap")
+				return
+		_legs = 2
+		_next_leg()
+		return
+	_enter("down", "flap")
+
+
 ## The flock goes up at once, each its own way.
 func _rise() -> void:
 	vel = Vector3(sin(facing), 1.4, cos(facing)) * 2.5
-	_orbit = _rng.randf() * TAU
-	_enter("circle", "flap")
+	_legs = _rng.randi_range(1, 3)
+	_next_leg()
 
 
 ## The circle point a little ahead of the bird, so it banks round smoothly.
