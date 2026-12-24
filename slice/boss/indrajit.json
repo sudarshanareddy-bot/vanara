@@ -2,8 +2,8 @@
  "about": "Angada wrecks Indrajit's chariot on the first day and kills his horses and driver (Yuddha Kanda 43 and 44).",
  "script": "lord",
  "name": "Indrajit, Son of Ravana",
- "intro": "He once tied up the king of the gods. He is called Conqueror of Indra. You are Indra's grandson.",
- "hp": 3000,
+ "intro": "He bound the king of the gods in chains, and took the name Conqueror of Indra. Indra's grandson stands before him.",
+ "hp": 3400,
  "speed": 4.2,
  "smoke_share": 0.35,
  "open_bonus": 1.35,
@@ -24,10 +24,10 @@
   {
    "from": 1.0,
    "pause": [
-    0.8,
-    1.3
+    0.58,
+    0.94
    ],
-   "quick": 1.0,
+   "quick": 1.06,
    "opener": "arrows",
    "moves": {
     "arrows": 5,
@@ -38,10 +38,10 @@
   {
    "from": 0.66,
    "pause": [
-    0.8,
-    1.3
+    0.58,
+    0.94
    ],
-   "quick": 1.0,
+   "quick": 1.06,
    "opener": "lanes",
    "moves": {
     "arrows": 4,
@@ -50,15 +50,15 @@
     "hunt": 4,
     "slam": 3
    },
-   "says": "His chariot catches fire. He does not even look round"
+   "says": "His chariot burns. He does not look back at it"
   },
   {
    "from": 0.33,
    "pause": [
-    0.8,
-    1.3
+    0.58,
+    0.94
    ],
-   "quick": 1.15,
+   "quick": 1.22,
    "opener": "arrows12",
    "moves": {
     "arrows12": 4,
@@ -67,7 +67,7 @@
     "hunt": 4,
     "slam": 3
    },
-   "says": "Now he has stopped smiling"
+   "says": "He is no longer smiling"
   }
  ],
  "moves": {
@@ -79,7 +79,7 @@
    "what": "arrow",
    "shots": 6,
    "radius": 1.4,
-   "dmg": 10,
+   "dmg": 12,
    "every": 8
   },
   "arrows12": {
@@ -90,10 +90,10 @@
    "what": "arrow",
    "shots": 13,
    "radius": 1.4,
-   "dmg": 10,
+   "dmg": 12,
    "every": 8,
    "each": 0.2,
-   "open": 2.6
+   "open": 2.29
   },
   "cut": {
    "kind": "swing",
@@ -105,14 +105,14 @@
      "wind": 0.8,
      "arc": 150,
      "range": 4.0,
-     "dmg": 17
+     "dmg": 20
     },
     {
      "clip": "Sword_Regular_C",
      "wind": 0.6,
      "arc": 150,
      "range": 4.0,
-     "dmg": 15
+     "dmg": 18
     }
    ]
   },
@@ -126,21 +126,21 @@
      "wind": 0.75,
      "arc": 150,
      "range": 4.0,
-     "dmg": 15
+     "dmg": 18
     },
     {
      "clip": "Sword_Regular_C",
      "wind": 0.55,
      "arc": 150,
      "range": 4.0,
-     "dmg": 14
+     "dmg": 17
     },
     {
      "clip": "Sword_Regular_A",
      "wind": 0.85,
      "arc": 360,
      "range": 4.2,
-     "dmg": 18
+     "dmg": 22
     }
    ],
    "tired": 1.3
@@ -157,7 +157,7 @@
     "wind": 0.8,
     "arc": 150,
     "range": 4.2,
-    "dmg": 16
+    "dmg": 19
    }
   },
   "hunt": {
@@ -172,7 +172,7 @@
     "wind": 0.8,
     "arc": 150,
     "range": 4.2,
-    "dmg": 13
+    "dmg": 16
    },
    "then": "slam"
   },
@@ -183,7 +183,7 @@
    "wind": 1.25,
    "count": 3,
    "wide": 1.5,
-   "dmg": 16,
+   "dmg": 19,
    "every": 9
   },
   "lanes5": {
@@ -193,7 +193,7 @@
    "wind": 1.25,
    "count": 5,
    "wide": 1.5,
-   "dmg": 15,
+   "dmg": 18,
    "every": 9,
    "spread": 0.4
   },
@@ -203,8 +203,8 @@
    "far": 8.0,
    "wind": 1.1,
    "radius": 4.0,
-   "dmg": 24,
-   "open": 2.8
+   "dmg": 29,
+   "open": 2.46
   }
  },
  "arena": {
@@ -240,5 +240,5 @@
   "crown"
  ],
  "end": "smoke",
- "last": "Enough. You fight well in daylight, vanara. Let us see you fight what you cannot see."
+ "last": "You fight well by daylight, son of Vali. Now fight what no eye has ever seen."
 }

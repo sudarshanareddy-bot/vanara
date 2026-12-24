@@ -2,7 +2,7 @@
  "about": "Fought once and not killed: Angada puts the mace down. The curse is from the Adhyatma Ramayana.",
  "script": "lord",
  "name": "Shuka of the Borrowed Forms",
- "intro": "He has no king any more, and no orders. He is only very tired and very frightened.",
+ "intro": "He has no king now, and no home, and the curse is tearing him apart. He would rather die than remember.",
  "hp": 3000,
  "speed": 3.6,
  "smoke_share": 0.35,
@@ -24,10 +24,10 @@
   {
    "from": 1.0,
    "pause": [
-    0.8,
-    1.3
+    0.58,
+    0.94
    ],
-   "quick": 1.0,
+   "quick": 1.06,
    "opener": "smoke",
    "moves": {
     "cut": 4,
@@ -39,10 +39,10 @@
   {
    "from": 0.75,
    "pause": [
-    0.8,
-    1.3
+    0.58,
+    0.94
    ],
-   "quick": 1.0,
+   "quick": 1.06,
    "opener": "seize",
    "moves": {
     "seize": 5,
@@ -50,16 +50,16 @@
     "cut": 3,
     "slam": 3
    },
-   "says": "He borrows the shape of the Shadow Seizer",
+   "says": "He takes the shape of the Shadow Seizer",
    "tint": "4f8f94"
   },
   {
    "from": 0.5,
    "pause": [
-    0.8,
-    1.3
+    0.58,
+    0.94
    ],
-   "quick": 1.0,
+   "quick": 1.06,
    "opener": "ghosts",
    "moves": {
     "ghosts": 5,
@@ -67,16 +67,16 @@
     "arrows": 4,
     "slam": 3
    },
-   "says": "He borrows Indrajit's voice",
+   "says": "He takes the voice of Indrajit",
    "tint": "8f86b0"
   },
   {
    "from": 0.25,
    "pause": [
-    0.8,
-    1.3
+    0.58,
+    0.94
    ],
-   "quick": 1.1,
+   "quick": 1.17,
    "opener": "quake",
    "moves": {
     "cut3": 4,
@@ -84,7 +84,7 @@
     "quake": 4,
     "slam": 3
    },
-   "says": "He borrows Vali. It does not work any more",
+   "says": "He takes the shape of Vali. Angada does not turn away",
    "tint": "c89058"
   }
  ],
@@ -99,14 +99,14 @@
      "wind": 0.9,
      "arc": 150,
      "range": 4.0,
-     "dmg": 16
+     "dmg": 18
     },
     {
      "clip": "Sword_Regular_C",
      "wind": 0.7,
      "arc": 150,
      "range": 4.0,
-     "dmg": 14
+     "dmg": 15
     }
    ]
   },
@@ -120,21 +120,21 @@
      "wind": 0.8,
      "arc": 150,
      "range": 4.0,
-     "dmg": 15
+     "dmg": 16
     },
     {
      "clip": "Sword_Regular_C",
      "wind": 0.6,
      "arc": 150,
      "range": 4.0,
-     "dmg": 14
+     "dmg": 15
     },
     {
      "clip": "Sword_Regular_A",
      "wind": 0.9,
      "arc": 360,
      "range": 4.2,
-     "dmg": 17
+     "dmg": 19
     }
    ],
    "tired": 1.4
@@ -151,7 +151,7 @@
     "wind": 0.8,
     "arc": 150,
     "range": 4.2,
-    "dmg": 14
+    "dmg": 15
    },
    "then": "slam"
   },
@@ -161,8 +161,8 @@
    "far": 8.0,
    "wind": 1.1,
    "radius": 4.0,
-   "dmg": 22,
-   "open": 3.0
+   "dmg": 24,
+   "open": 2.64
   },
   "seize": {
    "kind": "pull",
@@ -171,10 +171,10 @@
    "wind": 0.9,
    "last": 3.6,
    "force": 4.2,
-   "dmg": 14,
+   "dmg": 15,
    "every": 13,
-   "open": 2.6,
-   "says": "He drags at your shadow. Get behind a pillar"
+   "open": 2.29,
+   "says": "He has seized your shadow. Get behind a pillar"
   },
   "rain": {
    "kind": "volley",
@@ -184,7 +184,7 @@
    "what": "stone",
    "shots": 7,
    "radius": 1.5,
-   "dmg": 12,
+   "dmg": 13,
    "every": 8
   },
   "ghosts": {
@@ -194,8 +194,8 @@
    "count": 4,
    "last": 10,
    "every": 22,
-   "open": 3.4,
-   "says": "He hides among himself. Look for the shadow"
+   "open": 2.99,
+   "says": "He hides among shadows of himself. Only one casts his own"
   },
   "lanes": {
    "kind": "lanes",
@@ -204,7 +204,7 @@
    "wind": 1.25,
    "count": 3,
    "wide": 1.5,
-   "dmg": 14,
+   "dmg": 15,
    "every": 9
   },
   "arrows": {
@@ -215,7 +215,7 @@
    "what": "arrow",
    "shots": 9,
    "radius": 1.4,
-   "dmg": 10,
+   "dmg": 11,
    "every": 8
   },
   "rush": {
@@ -225,8 +225,8 @@
    "wind": 1.1,
    "width": 2.6,
    "pace": 17.0,
-   "dmg": 19,
-   "open": 3.2,
+   "dmg": 21,
+   "open": 2.82,
    "tired": 1.3,
    "every": 7
   },
@@ -236,7 +236,7 @@
    "far": 20.0,
    "wind": 1.1,
    "rings": 2,
-   "dmg": 13,
+   "dmg": 14,
    "every": 9
   }
  },
@@ -270,5 +270,5 @@
   "smoke_height": 1.7
  },
  "end": "mercy",
- "last": "Do it, then. I am so tired of having wings."
+ "last": "Strike, son of Vali. I beg you. Let me not wake again and remember."
 }

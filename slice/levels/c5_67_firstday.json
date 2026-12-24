@@ -4,7 +4,7 @@
 	"id": "c5_67_firstday",
 	"name": "First Day of Battle",
 	"kicker": "CHAPTER FIVE",
-	"intro": "The gates open. So many come out that the sound of their feet arrives before they do.",
+	"intro": "The four gates of Lanka open, and the armies of the night come out. The earth shakes beneath their feet.",
 	"number": 67,
 	"chapter": 5,
 	"source": "Valmiki, Yuddha Kanda 43 and 44",
@@ -58,7 +58,7 @@
 			"entry": [4, 24],
 			"after": "t_orders",
 			"main": true,
-			"done": {"title": "They give ground", "lore": "The first time in a thousand years that anybody has pushed them back towards that gate."},
+			"done": {"title": "They give ground", "lore": "For a thousand years no enemy has driven the host of Lanka back towards its own walls."},
 			"from": [0, 6],
 			"to": [-4, 50],
 			"wide": 13,
@@ -77,7 +77,7 @@
 			"entry": [-4, 48],
 			"after": "push",
 			"main": true,
-			"done": {"title": "Out of step", "lore": "Without the drums they bump into each other."},
+			"done": {"title": "The drums are silent", "lore": "Without them, the ranks of Lanka lose their step and begin to waver."},
 			"what": "drum",
 			"by": "blow",
 			"blows": 2,
@@ -128,14 +128,20 @@
 		{"at": [-6.3, 3.1], "yaw": 116, "look": "runner", "tint": "b8a0c8", "clip": "Idle", "when": []},
 		{"at": [-3.1, 6.3], "yaw": 154, "look": "runner", "clip": "Idle", "when": []}
 	],
-	"places": [{"id": "start", "name": "From the beginning", "what": "The gates open. So many come out that the sound of their feet arrives before they do."}],
-	"boss": {"file": "indrajit", "at": [0, 76], "ring": 14.5, "burnt": 15.0, "lamp": "middle", "goal": "Bring down Indrajit's chariot"},
+	"places": [
+		{
+			"id": "start",
+			"name": "From the beginning",
+			"what": "The four gates of Lanka open, and the armies of the night come out. The earth shakes beneath their feet."
+		}
+	],
+	"boss": {"file": "indrajit", "at": [0, 76], "ring": 14.5, "burnt": 15.0, "lamp": "middle", "goal": "Bring down the chariot of Indrajit"},
 	"ending": {
-		"title": "HE IS NOT GONE",
-		"text": "He stands in the ruin of his chariot and looks at Angada for a long moment. Then there is nobody there. That is worse.",
-		"page": "He Is Not Gone",
+		"title": "HE IS NOT DEFEATED",
+		"text": "Indrajit stands in the wreck of his chariot and looks at Angada. Then no one is standing there. His laughter is still in the air.",
+		"page": "He Is Not Defeated",
 		"kicker": "First Day of Battle",
-		"says": "He stands in the ruin of his chariot and looks at Angada for a long moment. Then there is nobody there. That is worse."
+		"says": "Indrajit stands in the wreck of his chariot and looks at Angada. Then no one is standing there. His laughter is still in the air."
 	},
 	"meadows": [[0, 0, 9], [4, 24, 10], [-4, 48, 10], [0, 76, 13]],
 	"land": {"middle": [0.0, 38.0], "half": [34, 62.0]},

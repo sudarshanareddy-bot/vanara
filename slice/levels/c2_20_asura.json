@@ -4,7 +4,7 @@
 	"id": "c2_20_asura",
 	"name": "The Great Asura",
 	"kicker": "CHAPTER TWO",
-	"intro": "It sleeps among the dead trees like a hill that somebody forgot.",
+	"intro": "An asura sleeps among the dead trees. Neither gods nor men have dared to wake it.",
 	"number": 20,
 	"chapter": 2,
 	"source": "Valmiki, Kishkindha Kanda 48",
@@ -61,7 +61,7 @@
 			"entry": [-10, 18],
 			"after": "t_ravana_q",
 			"main": true,
-			"done": {"title": "They live on what he leaves", "lore": "It is not much."},
+			"done": {"title": "They follow in his footsteps", "lore": "They feed on whatever he leaves alive."},
 			"guards": [
 				{"kind": "ghoul", "at": [-8.2, 21.1]},
 				{"kind": "ghoul", "at": [-6.9, 16.2]},
@@ -80,7 +80,7 @@
 			"entry": [4, 34],
 			"after": "servants",
 			"main": true,
-			"done": {"title": "The bed is burning", "lore": "And the sleeper has noticed."},
+			"done": {"title": "The bed is burning", "lore": "The sleeper opens his eyes."},
 			"what": "timber",
 			"by": "agni",
 			"marks": [[2, 37], [7, 38], [5, 33]],
@@ -97,7 +97,7 @@
 			"entry": [12, 52],
 			"after": "deadwood",
 			"main": true,
-			"done": {"title": "It stands", "lore": "And goes on standing up, for quite some time."},
+			"done": {"title": "He rises", "lore": "The dead trees break round his shoulders. He has seen you."},
 			"clear": [[12, 52, 6]]
 		}
 	],
@@ -126,15 +126,15 @@
 	"hazards": [{"kind": "rocks", "area": [12.0, 52.0, 10], "every": 1.8, "dmg": 13, "when": ["done:deadwood", "!done:run"]}],
 	"stakes": [[9, 39], [17, 56]],
 	"fallen": [[-2, 38], [7, 55], [-5, 20]],
-	"places": [{"id": "start", "name": "From the beginning", "what": "It sleeps among the dead trees like a hill that somebody forgot."}],
+	"places": [{"id": "start", "name": "From the beginning", "what": "An asura sleeps among the dead trees. Neither gods nor men have dared to wake it."}],
 	"gift": "agni",
 	"boss": {"file": "asura", "at": [0, 78], "ring": 14.5, "burnt": 15.0, "lamp": "before", "goal": "Bring down the great asura"},
 	"ending": {
 		"title": "IT WAS NOT RAVANA",
-		"text": "Nobody cheers. Laghu ties a knot.",
+		"text": "The asura is dead, and Sita is not here. No one speaks. Laghu ties another knot in the cord.",
 		"page": "It Was Not Ravana",
 		"kicker": "The Great Asura",
-		"says": "Nobody cheers. Laghu ties a knot."
+		"says": "The asura is dead, and Sita is not here. No one speaks. Laghu ties another knot in the cord."
 	},
 	"meadows": [[0, 0, 7], [-10, 18, 6], [4, 34, 8], [12, 52, 6], [0, 78, 13]],
 	"land": {"middle": [1.0, 39.0], "half": [37.0, 63.0]},

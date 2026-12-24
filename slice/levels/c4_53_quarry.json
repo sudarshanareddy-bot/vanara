@@ -4,7 +4,7 @@
 	"id": "c4_53_quarry",
 	"name": "The Quarry Mountains",
 	"kicker": "CHAPTER FOUR",
-	"intro": "Nala wants stones. Big ones, flat ones, ten thousand of each. He has made a list.",
+	"intro": "A hundred yojanas of sea lie before them. The vanaras are tearing up mountains to fill it.",
 	"number": 53,
 	"chapter": 4,
 	"source": "Valmiki, Yuddha Kanda 22, and a side story",
@@ -67,7 +67,7 @@
 			"entry": [14, 16],
 			"after": "t_list",
 			"main": true,
-			"done": {"title": "Three good ones", "lore": "And one round one. You kick it aside before Nila sees it."},
+			"done": {"title": "The rock gives way", "lore": "It rings as it falls. Nala lays his hand on it, and nods."},
 			"what": "stone",
 			"by": "blow",
 			"blows": 3,
@@ -84,7 +84,7 @@
 			"entry": [4, 34],
 			"after": "break",
 			"main": true,
-			"done": {"title": "The sledge is full", "lore": "Three bears lean on it. It begins to think about moving."},
+			"done": {"title": "The sledge is full", "lore": "Three bears of Jambavan's people put their shoulders to it."},
 			"items": [[12, 20], [9, 31], [-1, 31]],
 			"to": [[4, 37, 0]],
 			"what": "block",
@@ -95,14 +95,14 @@
 		{
 			"type": "fight",
 			"id": "raid",
-			"title": "Somebody Does Not Want a Bridge",
+			"title": "Those Who Fear the Bridge",
 			"kicker": "CHAPTER FOUR",
 			"goal": "Drive the raiders out of the quarry",
 			"area": [4, 34, 9],
 			"entry": [4, 34],
 			"after": "roll",
 			"main": true,
-			"done": {"title": "They broke the sledge", "lore": "Not the stones. Nobody can break those stones. You have tried."},
+			"done": {"title": "They broke the sledge", "lore": "They could not break the stones. Ravana has begun to be afraid of stones."},
 			"guards": [
 				{"kind": "warrior", "at": [6.7, 38.7]},
 				{"kind": "brute", "at": [9.3, 32.9]},
@@ -122,7 +122,7 @@
 			"entry": [-14, 46],
 			"after": "raid",
 			"main": true,
-			"done": {"title": "There is something behind the ledge", "lore": "A roof on the ground. Pillars leaning on each other like old men."},
+			"done": {"title": "Something stands behind the ledge", "lore": "A small roof lies on the ground. Its pillars lean on one another, like the old."},
 			"guards": [
 				{"kind": "archer", "at": [-11.6, 50.2]},
 				{"kind": "archer", "at": [-9.3, 45.0]},
@@ -135,7 +135,7 @@
 		{
 			"type": "talk",
 			"id": "t_rubble",
-			"title": "Good Cut Stone",
+			"title": "The House of a God",
 			"kicker": "CHAPTER FOUR",
 			"goal": "Speak with Nala, son of Vishvakarma",
 			"area": [-4, 66, 8],
@@ -155,14 +155,17 @@
 			"entry": [-4, 66],
 			"after": "t_rubble",
 			"main": true,
-			"done": {"title": "It stands", "lore": "You can hardly see where it was broken."},
+			"done": {"title": "The shrine stands", "lore": "There is a lamp in it again, for the first time in a hundred years."},
 			"items": [[-17, 49], [-9, 64], [9, 76], [15, 78]],
 			"to": [[-5.4, 69.4, 0.6], [-2.6, 69.4, 0.6], [-5.4, 71.8, 0.6], [-2.6, 71.8, 0.6]],
 			"what": "block",
 			"name": "Shrine stone",
 			"makes": "steps",
 			"pace": 0.6,
-			"each": [["nala", "Left. A little. No, my left."], ["nala", "That one goes underneath. They always look as if they go on top."]],
+			"each": [
+				["nala", "Here, my prince. My father turned the grain towards the east."],
+				["nala", "This one lies beneath. It carries all the others, and no one ever sees it."]
+			],
 			"clear": [[-4, 66, 8]]
 		},
 		{
@@ -175,22 +178,22 @@
 			"entry": [1, 64.6],
 			"after": "mend",
 			"main": true,
-			"done": {"title": "Vishvakarma's hand", "lore": "Where you point, stone rises. Nala watches with his mouth open."},
+			"done": {"title": "Vishvakarma's hand", "lore": "Where you point, the stone rises. Nala goes down upon his knees before his father's gift."},
 			"gives": "vishvakarma",
-			"says": "You could have used it and nobody would have known. Give me your hands. I will show you something.",
+			"says": "You were in haste, and no eye was watching, and you rebuilt my house. Hold out your hands, son of Vali. I made the palaces of the gods. Now the stone shall hear you.",
 			"clear": [[-4, 66, 8]]
 		},
 		{
 			"type": "fight",
 			"id": "test",
-			"title": "Try It",
+			"title": "The Stone Obeys",
 			"kicker": "CHAPTER FOUR",
 			"goal": "Use your walls: raise stone between you and them",
 			"area": [12, 78, 9],
 			"entry": [12, 78],
 			"after": "builder",
 			"main": true,
-			"done": {"title": "They run into it", "lore": "Several of them twice."},
+			"done": {"title": "They break upon the stone", "lore": "The mountain itself is fighting for Rama."},
 			"guards": [
 				{"kind": "warrior", "at": [14.7, 82.7]},
 				{"kind": "brute", "at": [17.4, 78.0]},
@@ -249,13 +252,19 @@
 		{"at": [-6.4, 0.7], "yaw": 96, "look": "runner", "tint": "c0a070", "clip": "Idle", "when": []},
 		{"at": [-2.9, 5.7], "yaw": 153, "look": "runner", "tint": "c8b088", "clip": "Idle", "when": []}
 	],
-	"places": [{"id": "start", "name": "From the beginning", "what": "Nala wants stones. Big ones, flat ones, ten thousand of each. He has made a list."}],
+	"places": [
+		{
+			"id": "start",
+			"name": "From the beginning",
+			"what": "A hundred yojanas of sea lie before them. The vanaras are tearing up mountains to fill it."
+		}
+	],
 	"ending": {
-		"title": "GOOD HANDS",
-		"text": "Nala has written a new list. It says only: Angada.",
-		"page": "Good Hands",
+		"title": "THE STONES ARE READY",
+		"text": "By evening the road to the shore is full of stone. Tomorrow the first of it goes into the sea.",
+		"page": "The Stones Are Ready",
 		"kicker": "The Quarry Mountains",
-		"says": "Nala has written a new list. It says only: Angada."
+		"says": "By evening the road to the shore is full of stone. Tomorrow the first of it goes into the sea."
 	},
 	"meadows": [[0, 0, 8], [14, 16, 7], [4, 34, 9], [-14, 46, 8], [-4, 66, 8], [12, 78, 9]],
 	"land": {"middle": [0.0, 39.0], "half": [40.0, 63.0]},

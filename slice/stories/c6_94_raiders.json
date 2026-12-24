@@ -7,21 +7,21 @@
 				"from": [0.5, 0.5, 0.6],
 				"to": [0.5, 0.45, 0.9],
 				"tag": "Valmiki, Yuddha Kanda 109 to 112",
-				"says": "They burned Ravana on sandalwood, like a king. Angada stood beside Vibhishana until the fire was out, because somebody had once done that for him. Then Lanka had a new king, and vanaras and rakshasas carried the same beams."
+				"says": "They burned Ravana on sandalwood, with the honours of a king. \"Death ends all enmity,\" said Rama. \"He is my brother now, as he is yours.\" Angada stood beside Vibhishana until the fire was out. He knew what it was to light it."
 			},
 			{
 				"picture": "search",
 				"from": [0.5, 0.45, 0.5],
 				"to": [0.5, 0.4, 0.8],
 				"tag": "Valmiki, Yuddha Kanda 114 to 118",
-				"says": "Sita came to Rama. She walked through the fire, and Agni himself gave her back, and not one flower in her hair was singed."
+				"says": "Sita came to Rama. Before gods and men she walked into the fire, and Agni himself bore her out of it, unhurt, and gave her back to him. The flowers in her hair had not withered."
 			},
 			{
 				"picture": "grove",
 				"from": [0.5, 0.5, 0.5],
 				"to": [0.5, 0.45, 0.9],
 				"tag": "Valmiki, Yuddha Kanda 120",
-				"says": "\"Ask for anything,\" said Indra to Rama. \"The vanaras who died for me,\" said Rama. \"Let them live.\" It began to rain. All over the field they sat up, as if from sleep. The last of them, by the southern gate, asked how many knots he had missed."
+				"says": "\"Ask what you will,\" said Indra to Rama. \"Let those who died for me live again,\" said Rama. A rain fell from heaven. All over the field the vanaras rose, as if from sleep. And by the southern gate, Laghu opened his eyes."
 			}
 		]
 	},
@@ -32,19 +32,19 @@
 			"who": "laghu",
 			"when": ["!said:again"],
 			"lines": [
-				["laghu", "So Indra gives everybody back, and what do I get? Forty-one knots behind."],
-				["chapala", "He has not stopped talking since he woke up."],
-				["angada", "Good."],
-				["laghu", "Prince, you have been looking at me like that for three days."],
-				["angada", "Like what?"],
-				["laghu", "As if I might run out."],
+				["laghu", "I dreamed that I was in the grove of lamps, my prince, and every one of them was burning."],
+				["chapala", "He was dead. I held him. I do not know how to stop looking at him."],
+				["angada", "Nor do I."],
+				["laghu", "I heard you, prince. When I lay there. You called my name, and I could not answer."],
+				["angada", "You are answering now."],
+				["laghu", "Then I have not missed the end."],
 				[
 					"chapala",
-					"Some of Ravana's captains are in these hills, with everything that they could carry. It is only the three of us. The army is asleep."
+					"Ravana's last captains are in these hills, with all that they could carry. The army is asleep, my prince. Shall I wake them?"
 				],
-				["angada", "Three was enough the first time."]
+				["angada", "Let them sleep. The three of us began this. The three of us shall end it."]
 			],
-			"calls": "Prince! Tell her that I am NOT too thin!"
+			"calls": "My prince. I am strong enough to walk."
 		}
 	],
 	"earned": [{"card": "boon", "when": ["said:again"]}, {"card": "pushpaka", "when": ["done:kubera"]}]

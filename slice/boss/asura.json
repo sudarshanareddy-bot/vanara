@@ -2,8 +2,8 @@
  "about": "The nameless asura of Kishkindha Kanda 48, whom Angada takes for Ravana and fells with his palm.",
  "script": "lord",
  "name": "The Asura of the Dead Forest",
- "intro": "Something as tall as the dead trees gets up. Everyone thinks the same name: Ravana.",
- "hp": 2700,
+ "intro": "He rises among the dead trees like a hill that walks. Every one of them thinks the same name: Ravana.",
+ "hp": 2800,
  "speed": 3.6,
  "smoke_share": 0.35,
  "open_bonus": 1.35,
@@ -24,10 +24,10 @@
   {
    "from": 1.0,
    "pause": [
-    0.8,
-    1.3
+    0.58,
+    0.94
    ],
-   "quick": 1.0,
+   "quick": 1.06,
    "opener": "tree",
    "moves": {
     "club": 4,
@@ -38,10 +38,10 @@
   {
    "from": 0.66,
    "pause": [
-    0.8,
-    1.3
+    0.58,
+    0.94
    ],
-   "quick": 1.0,
+   "quick": 1.06,
    "opener": "quake",
    "moves": {
     "club": 3,
@@ -50,7 +50,7 @@
     "rush": 5,
     "slam": 2
    },
-   "says": "He tears up two trees at once",
+   "says": "He tears two trees out of the earth",
    "guard": {
     "share": 0.3,
     "by": [
@@ -59,17 +59,17 @@
      "heavy"
     ],
     "secs": 8,
-    "says": "His bark catches fire!",
-    "hint": "Dead bark covers him. Burn it"
+    "says": "The dead bark burns! Strike!",
+    "hint": "Dead bark covers him, and no blow can reach him. Burn it"
    }
   },
   {
    "from": 0.33,
    "pause": [
-    0.8,
-    1.3
+    0.58,
+    0.94
    ],
-   "quick": 1.12,
+   "quick": 1.19,
    "opener": "tree3",
    "moves": {
     "club3": 4,
@@ -78,7 +78,7 @@
     "rush": 4,
     "slam": 3
    },
-   "says": "The whole dead forest leans in",
+   "says": "The whole dead forest rises with him",
    "guard": {
     "share": 0.25,
     "by": [
@@ -87,7 +87,7 @@
      "heavy"
     ],
     "secs": 8,
-    "says": "His bark catches fire!",
+    "says": "The dead bark burns! Strike!",
     "hint": "Burn the bark off him again"
    }
   }
@@ -103,14 +103,14 @@
      "wind": 1.0,
      "arc": 170,
      "range": 4.6,
-     "dmg": 19
+     "dmg": 21
     },
     {
      "clip": "Sword_Regular_C",
      "wind": 0.75,
      "arc": 170,
      "range": 4.6,
-     "dmg": 17
+     "dmg": 19
     }
    ]
   },
@@ -124,21 +124,21 @@
      "wind": 0.9,
      "arc": 170,
      "range": 4.6,
-     "dmg": 17
+     "dmg": 19
     },
     {
      "clip": "Sword_Regular_C",
      "wind": 0.65,
      "arc": 170,
      "range": 4.6,
-     "dmg": 15
+     "dmg": 17
     },
     {
      "clip": "Sword_Regular_A",
      "wind": 1.0,
      "arc": 360,
      "range": 4.6,
-     "dmg": 20
+     "dmg": 22
     }
    ],
    "tired": 1.3
@@ -151,7 +151,7 @@
    "what": "timber",
    "shots": 1,
    "radius": 2.4,
-   "dmg": 18,
+   "dmg": 20,
    "every": 5
   },
   "tree2": {
@@ -162,7 +162,7 @@
    "what": "timber",
    "shots": 2,
    "radius": 2.4,
-   "dmg": 17,
+   "dmg": 19,
    "every": 6
   },
   "tree3": {
@@ -173,9 +173,9 @@
    "what": "timber",
    "shots": 3,
    "radius": 2.5,
-   "dmg": 16,
+   "dmg": 18,
    "every": 7,
-   "open": 2.4
+   "open": 2.11
   },
   "slam": {
    "kind": "slam",
@@ -183,8 +183,8 @@
    "far": 8.0,
    "wind": 1.2,
    "radius": 4.6,
-   "dmg": 28,
-   "open": 3.0
+   "dmg": 31,
+   "open": 2.64
   },
   "quake": {
    "kind": "quake",
@@ -192,7 +192,7 @@
    "far": 20.0,
    "wind": 1.1,
    "rings": 1,
-   "dmg": 14,
+   "dmg": 16,
    "every": 9
   },
   "rush": {
@@ -202,8 +202,8 @@
    "wind": 1.2,
    "width": 2.6,
    "pace": 17.0,
-   "dmg": 22,
-   "open": 3.2,
+   "dmg": 25,
+   "open": 2.82,
    "tired": 1.3,
    "every": 7
   }
@@ -237,5 +237,5 @@
   ],
   "smoke_height": 1.7
  },
- "last": "Not... the one... you wanted..."
+ "last": "I am not... the one you seek..."
 }

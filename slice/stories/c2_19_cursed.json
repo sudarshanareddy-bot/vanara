@@ -7,7 +7,7 @@
 				"from": [0.5, 0.5, 0.6],
 				"to": [0.5, 0.45, 0.9],
 				"tag": "Valmiki, Kishkindha Kanda 48",
-				"says": "They searched the Vindhya hills, cave by cave and ravine by ravine. Laghu counted the days with knots in a string. Eighteen knots. Nineteen. Nothing."
+				"says": "They searched the Vindhya mountains, cave by cave and ravine by ravine. Laghu tied a knot in a cord for every day that passed. Twenty knots, and no one had seen Sita."
 			}
 		]
 	},
@@ -22,19 +22,26 @@
 			"who": "laghu",
 			"when": ["!said:knots"],
 			"lines": [
-				["laghu", "Twenty knots. That is ten left, prince. I tied them small, so it looks like less."],
-				["jambavan", "The sage Kandu lived here. His boy was ten years old when the forest took him. So he took the forest."],
-				["angada", "A father cursed all of this?"],
-				["jambavan", "Every tree, child. Grief is a big thing to leave lying about."],
+				["laghu", "Twenty days, my prince. Ten are left to us. We have not found one footprint."],
+				[
+					"jambavan",
+					"The great sage Kandu lived here with his son. The boy was ten years old when he was lost in this forest. In his grief the sage cursed every tree of it."
+				],
+				["angada", "One man's grief did all of this?"],
+				["jambavan", "The grief of a father is stronger than any army, child. You know the grief of a son."],
 				[
 					"?",
 					[
-						["Then we walk quietly.", "jambavan", "Yes. That is the right way to walk here."],
-						["Can it be undone?", "jambavan", "Not by us. But one could light a fire in it."]
+						["Then let us walk through it with respect.", "jambavan", "Well said. The dead are listening here."],
+						[
+							"Can such a curse be lifted?",
+							"jambavan",
+							"Not by our hands. But one god enters every house, even a cursed one. Light the hearth, and he will come."
+						]
 					]
 				]
 			],
-			"calls": "Angada, look at the trees. There is something wrong with the trees."
+			"calls": "My prince, look at the trees. Even the birds have left this place."
 		}
 	],
 	"earned": [{"card": "kandu", "when": ["said:knots"]}]

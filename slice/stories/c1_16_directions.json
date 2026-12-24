@@ -7,14 +7,14 @@
 				"from": [0.5, 0.55, 0.6],
 				"to": [0.5, 0.45, 0.95],
 				"tag": "Valmiki, Kishkindha Kanda 45 to 47",
-				"says": "East, west and north they searched, mountain by mountain, until the month was over. Three armies came home with empty hands. The fourth did not come home."
+				"says": "East, west and north they searched, mountain by mountain, until the month was gone. Three armies came home, and no one had seen Sita. The fourth did not come home."
 			},
 			{
 				"picture": "hanuman",
 				"from": [0.5, 0.5, 0.5],
 				"to": [0.5, 0.5, 0.9],
 				"tag": "Valmiki, Kishkindha Kanda 48",
-				"says": "It had gone south, into the Vindhya hills, and into a forest where nothing grew."
+				"says": "It had gone south through the Vindhya mountains, and into a forest where nothing lived."
 			}
 		]
 	},
@@ -34,22 +34,35 @@
 			"who": "sugriva",
 			"when": ["!said:ring"],
 			"lines": [
-				["sugriva", "East to Vinata. West to Sushena. North to Shatabali. And the south, where Ravana's chariot was seen, to Angada."],
-				["angada", "To me?"],
-				["sugriva", "One month. Search every cave. Whoever comes later than a month will answer to me."],
-				["rama", "Hanuman. Take this ring. My name is on it. If you find her, she will know you by it."],
-				["hanuman", "I take it on my head, lord."],
+				[
+					"sugriva",
+					"Vinata shall search the east, Sushena the west, and Shatabali the north. The south, where Ravana was seen, I give to Angada."
+				],
+				["angada", "You give the south to me, my king?"],
+				[
+					"sugriva",
+					"To you, and to the best we have. Search every cave, every river and every peak. You have one month. Whoever returns later returns to his death."
+				],
+				[
+					"rama",
+					"Hanuman, come to me. Take this ring. My name is on it. When Sita sees it, she will know that you come from me, and she will not be afraid."
+				],
+				["hanuman", "I place it upon my head, my lord."],
 				["angada", "..."],
 				[
 					"?",
 					[
-						["Say nothing.", "rama", "You were about to speak, Angada?"],
-						["Why him, and not the leader?", "rama", "Because my heart said so, Angada. It did not say anything against you."]
+						["Bow, and say nothing.", "rama", "You have a question, Angada. Ask it without fear."],
+						[
+							"My lord, why not the one who leads?",
+							"rama",
+							"You will bring them there, and you will bring them home. It is he who will stand before her. Both are needed. I trust you with all of their lives."
+						]
 					]
 				],
-				["angada", "It is nothing. The south, then. I will choose my own people."]
+				["angada", "I shall search the south to the end of the earth, my lord."]
 			],
-			"calls": "Crown prince. Take your place."
+			"calls": "Crown prince, come forward."
 		},
 		{
 			"id": "jam",
@@ -58,33 +71,44 @@
 			"lines": [
 				[
 					"jambavan",
-					"Sit. A question, for your party's sake. You are thirsty, your men are thirsty, and there is one cup of water. Who drinks?"
+					"Sit beside me, child. You are deep in the desert. Your people are dying of thirst, and there is one cup of water. To whom do you give it?"
 				],
 				[
 					"?",
 					[
-						["The youngest.", "jambavan", "Kind. And the scout who finds the next spring falls down on the way."],
-						["The scout who can find more.", "jambavan", "Ha! So somebody has been thinking in there. I am coming with you."],
 						[
-							"I do. I lead.",
+							"To the youngest.",
 							"jambavan",
-							"Your father's answer. He was right about half the time. I had better come along for the other half."
+							"A kind heart gives that answer. But the scout falls before the next spring, and all of them die, the youngest too."
+						],
+						[
+							"To the scout who can find more.",
+							"jambavan",
+							"A hard answer, and a right one. A leader must sometimes give it. I shall go south with you."
+						],
+						[
+							"To the leader. All depend on him.",
+							"jambavan",
+							"So your father would have answered. A leader drinks last, child. I shall go with you, until you know it."
 						]
 					]
 				],
-				["jambavan", "One month is short, child. It was never meant to be long enough. Remember that when it is over."]
+				[
+					"jambavan",
+					"One month is too short, and Sugriva knows it. The day will come when you must choose between his command and his purpose. Remember this shade."
+				]
 			],
-			"calls": "Child! Over here, in the shade."
+			"calls": "Son of Vali. Sit with me in the shade."
 		},
 		{
 			"id": "go",
 			"who": "chapala",
 			"when": ["done:packs", "!said:go"],
 			"lines": [
-				["chapala", "Everyone is here. Nila, the twins, Gandhamadana, the bear. And Hanuman."],
-				["laghu", "And me!"],
-				["chapala", "And him. I could not stop him."],
-				["angada", "Then we have a month. South."]
+				["chapala", "They are ready, my prince. Nila, the twins, Gandhamadana, Jambavan of the bears, and Hanuman."],
+				["laghu", "And Laghu, my prince. I saw her carried away. Let me help to find her."],
+				["chapala", "He has not slept since that day. I could not refuse him."],
+				["angada", "Then come, all of you. We go south, and we do not come back without Sita."]
 			]
 		}
 	],

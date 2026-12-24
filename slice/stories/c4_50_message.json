@@ -7,14 +7,14 @@
 				"from": [0.5, 0.5, 0.6],
 				"to": [0.5, 0.45, 0.9],
 				"tag": "Valmiki, Yuddha Kanda 4",
-				"says": "The army marched south. Rama rode on Hanuman's shoulders and Lakshmana on Angada's. For days Angada carried the brother of the man who had killed his father. Nobody could say who was more careful of the other."
+				"says": "The host marched south, and the earth shook. Rama rode on the shoulders of Hanuman, and Lakshmana on the shoulders of Angada. So the son of Vali carried the brother of the man who had killed his father, and he did not once let him stumble."
 			},
 			{
 				"picture": "council",
 				"from": [0.55, 0.45, 0.5],
 				"to": [0.5, 0.45, 0.9],
 				"tag": "Valmiki, Yuddha Kanda 17 to 19",
-				"says": "On the shore a stranger came to them out of the sky: Vibhishana, Ravana's own brother, asking for shelter. Test him first, said Angada. \"Whoever comes to me for refuge is safe,\" said Rama. \"Even if it were Ravana.\""
+				"says": "On the shore Vibhishana came to them out of the sky. He had told his brother Ravana to give back Sita, and he had been driven out. Many mistrusted him. \"Whoever comes to me for refuge is safe,\" said Rama. \"Even if it were Ravana himself.\""
 			}
 		]
 	},
@@ -29,24 +29,30 @@
 			"who": "sugriva",
 			"when": ["!said:bird"],
 			"lines": [
-				["sugriva", "Listen to it. It has been up there since breakfast."],
-				["shuka", "Great king Sugriva! Ravana has no quarrel with you! He is a brother to you! Go home!"],
-				["sugriva", "It says that I should go home. It is really a very well spoken bird."],
-				["angada", "That is no envoy. That is a spy. I know that voice."],
-				["sugriva", "Then fetch him down, will you? Gently. No. Do it any way you like."]
+				["sugriva", "Hear it, Angada. Ravana sends me his friendship, through the beak of a bird."],
+				["shuka", "Sugriva, king of the vanaras! Ravana has done you no wrong! What is Rama's wife to you? Take your army and go home!"],
+				[
+					"sugriva",
+					"Tell your master this. He is no friend of mine, and no kin. He is Rama's enemy, and so he is mine. Neither sea nor sky will hide him."
+				],
+				["angada", "My king, that is no envoy. He has been counting our ranks. I know that voice."],
+				["sugriva", "Then bring him down."]
 			],
-			"calls": "Nephew! Come and hear this!"
+			"calls": "Angada! Come and hear what Ravana dares to send me!"
 		},
 		{
 			"id": "mercy",
 			"who": "rama",
 			"when": ["done:crowd", "!said:mercy"],
 			"lines": [
-				["rama", "Is he hurt?"],
-				["angada", "He burned the grove. He counted us for Ravana. He has earned a good deal more than he got."],
-				["rama", "I am sure of it. Untie his feet. Keep him until we have crossed, and see that he eats."],
-				["angada", "Why?"],
-				["rama", "Because he is here, and he is afraid, and that is all I need to know about him today."]
+				["rama", "Is he wounded?"],
+				["angada", "He burned the grove of lamps, my lord. He sold our lives to Ravana. The host asks for his death."],
+				[
+					"rama",
+					"He came with another's words in his mouth, and such a one is not to be killed. Loose his wings. Keep him under guard until we have crossed, and let him eat what you eat."
+				],
+				["angada", "My lord, he is our enemy."],
+				["rama", "He is, and he is afraid, and he is in my hands. What a man does then, Angada, is the whole of dharma."]
 			]
 		},
 		{
@@ -54,20 +60,23 @@
 			"who": "shuka",
 			"when": ["done:bread", "!said:night"],
 			"lines": [
-				["shuka", "You could have let them, you know."],
-				["angada", "I know."],
+				["shuka", "You could have stepped aside today, and let them kill me."],
+				["angada", "I could have."],
 				[
 					"shuka",
-					"I had a house in a forest once. A wife who sang. A great sage came to dinner, and something that wore my wife's face put meat into his food. He cursed me before I could speak."
+					"I was a man of prayer. The sage Agastya came to eat in my house. A rakshasa put on my wife's face, and set forbidden meat before him. For that he cursed me to be what you see."
 				],
-				["angada", "Something that wore a face?"],
-				["shuka", "With teeth like diamonds. I have never told that to anybody. It must be the lentils."],
-				["shuka", "Some day I shall meet Rama, the old man said, and then it will be over. And I met him today, and I am still this."],
+				["angada", "Who was the rakshasa?"],
+				[
+					"shuka",
+					"Vajradamshtra. He has teeth like diamonds. He laughed. My wife died that winter, alone. I have never spoken of it to anyone."
+				],
+				["shuka", "The sage took pity on me. When you have seen Rama, he said, the curse will end. Today I saw Rama. And look at me."],
 				[
 					"?",
 					[
-						["Perhaps meeting him takes longer than a day.", "shuka", "...Perhaps it does."],
-						["Eat your lentils.", "shuka", "That is what she used to say."]
+						["Perhaps it is not enough to see him.", "shuka", "What else is there?"],
+						["To do what he would do.", "shuka", "...You are very young, son of Vali, to say such a thing to me."]
 					]
 				]
 			]

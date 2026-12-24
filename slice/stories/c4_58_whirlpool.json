@@ -7,7 +7,7 @@
 				"from": [0.6, 0.5, 0.5],
 				"to": [0.5, 0.45, 0.9],
 				"tag": "Valmiki, Yuddha Kanda 22",
-				"says": "On the second day, twenty yojanas. A storm broke the work apart, and they tied it together again. On the third day the water ahead of them began to turn."
+				"says": "On the second day they built twenty yojanas. A storm broke the work, and they bound it together again with their own hands. On the third day the water before them began to turn."
 			}
 		]
 	},
@@ -18,12 +18,15 @@
 			"who": "nala",
 			"when": ["!said:turning"],
 			"lines": [
-				["nala", "Eleven stones. It took eleven stones, all from the same pier, and it chewed them."],
-				["nila", "I threw a rock at it. A round one."],
-				["nala", "It has chains on it, prince. I saw them when it turned over. Old iron, sunk right into the hide. Something is pulling it."],
-				["angada", "It is not hungry, then. It is hurting."]
+				["nala", "Eleven stones, my prince, each of them as large as a house. It has crushed them all."],
+				["nila", "I struck it with a boulder with all my strength. It did not feel it."],
+				[
+					"nala",
+					"There are chains on it, my prince. I saw them when it rose. Old iron, sunk into the living flesh. Ravana's men hold the other end."
+				],
+				["angada", "Then it is not our enemy. It is his prisoner."]
 			],
-			"calls": "Do not go any further! Not that way!"
+			"calls": "Go no further, my prince! The bridge is breaking!"
 		}
 	],
 	"earned": [{"card": "makara", "when": ["stage:won"]}]

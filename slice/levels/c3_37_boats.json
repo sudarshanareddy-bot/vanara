@@ -4,7 +4,7 @@
 	"id": "c3_37_boats",
 	"name": "Rakshasa Boats",
 	"kicker": "CHAPTER THREE",
-	"intro": "Boats without lights. Somebody is counting us.",
+	"intro": "Boats without lamps are coming in from the sea. Ravana knows that you are here.",
 	"number": 37,
 	"chapter": 3,
 	"source": "Side story",
@@ -65,7 +65,10 @@
 			"entry": [-12, 14],
 			"after": "t_count",
 			"main": true,
-			"done": {"title": "Lists", "lore": "How many vanaras. How many bears. How afraid they are, from one to ten. Somebody has written: four."},
+			"done": {
+				"title": "Lists",
+				"lore": "The number of the vanaras. The number of the bears. The name of every leader. Someone has counted you, night after night, in a careful hand."
+			},
 			"what": "chest",
 			"marks": [[-15, 16], [-9, 17]],
 			"hold": 1.0,
@@ -82,7 +85,7 @@
 			"entry": [0, 30],
 			"after": "tracks",
 			"main": true,
-			"done": {"title": "Three free men", "lore": "They do not run home. They ask what they can carry."},
+			"done": {"title": "The fishermen are free", "lore": "They do not flee. They ask for spears."},
 			"captive": "fisherman",
 			"drum": [-10, 48],
 			"weakens_boss": false,
@@ -93,9 +96,15 @@
 				{"name": "drummer", "kind": "warrior", "at": [-11, 45], "looks": [180, 260]}
 			],
 			"captives": [
-				{"at": [-5, 30], "yaw": 90, "says": "Bless you. My brother is by the wreck.", "tint": "c8a888", "who": "Fisherman"},
-				{"at": [-18, 46], "yaw": 60, "says": "They made us row for three days.", "tint": "b89878", "who": "Fisherman"},
-				{"at": [-13, 50], "yaw": 190, "says": "Quick, the drum!", "tint": "d8b898", "who": "Fisherman"}
+				{
+					"at": [-5, 30],
+					"yaw": 90,
+					"says": "The gods bless you, prince! My brother is chained by the wreck!",
+					"tint": "c8a888",
+					"who": "Fisherman"
+				},
+				{"at": [-18, 46], "yaw": 60, "says": "For three days they have beaten us to the oars.", "tint": "b89878", "who": "Fisherman"},
+				{"at": [-13, 50], "yaw": 190, "says": "They have seen us! The drum!", "tint": "d8b898", "who": "Fisherman"}
 			],
 			"reinforce": [["scout", 2, 60], ["warrior", 5, 58]],
 			"clear": [[0, 30, 8]]
@@ -110,7 +119,7 @@
 			"entry": [2, 58],
 			"after": "oars",
 			"main": true,
-			"done": {"title": "White, and still", "lore": "Nine boats stand in the bay like toys on a table."},
+			"done": {"title": "The sea stands still", "lore": "Nine boats lie fast in a white bay. No news will reach Lanka tonight."},
 			"what": "boat",
 			"by": "varuna",
 			"marks": [[-2, 60], [4, 62], [-9, 70], [-16, 71]],
@@ -127,7 +136,7 @@
 			"entry": [-12, 74],
 			"after": "freeze",
 			"main": true,
-			"done": {"title": "One is left", "lore": "He is sitting on the side of the last boat, with his hands on his knees."},
+			"done": {"title": "One is left", "lore": "He is sitting alone on the last boat, with his hands upon his knees. He makes no move to flee."},
 			"guards": [
 				{"kind": "warrior", "at": [-9.3, 78.7]},
 				{"kind": "warrior", "at": [-6.7, 72.9]},
@@ -207,14 +216,14 @@
 	],
 	"camps": [],
 	"hides": [[-8, 17, 1.7], [5, 26, 1.7], [-5, 34, 1.7], [-9, 49, 1.8], [-19, 40, 1.6], [0, 37, 1.6], [6, 54, 1.7]],
-	"places": [{"id": "start", "name": "From the beginning", "what": "Boats without lights. Somebody is counting us."}],
+	"places": [{"id": "start", "name": "From the beginning", "what": "Boats without lamps are coming in from the sea. Ravana knows that you are here."}],
 	"gift": "varuna",
 	"ending": {
-		"title": "HE HESITATED",
-		"text": "He could have called. He looked at the freed men instead, and was a bird, and was gone.",
-		"page": "He Hesitated",
+		"title": "HE DID NOT CALL",
+		"text": "He could have called for help. He looked for a long time at the men who were free. Then there was only a green bird, flying south.",
+		"page": "He Did Not Call",
 		"kicker": "Rakshasa Boats",
-		"says": "He could have called. He looked at the freed men instead, and was a bird, and was gone."
+		"says": "He could have called for help. He looked for a long time at the men who were free. Then there was only a green bird, flying south."
 	},
 	"meadows": [[0, 0, 6], [-12, 14, 6], [0, 30, 8], [-14, 44, 8], [2, 58, 7], [-12, 74, 9]],
 	"land": {"middle": [-6.0, 37.0], "half": [34, 61.0]},

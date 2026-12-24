@@ -18,7 +18,8 @@ static func kinds() -> Dictionary:
 		"sneak": SliceMission, "reach": SliceReach, "marks": SliceMarks, "chase": SliceChase,
 		"escort": SliceEscort, "defend": SliceDefend, "fight": SliceFight,
 		"gift": SliceGiftStep, "carry": SliceCarry, "talk": SliceTalkStep, "alike": SliceAlike,
-		"line": SliceBattleLine, "stand": SliceStand, "flight": SliceFlight,
+		"line": SliceBattleLine, "stand": SliceStand, "foot": SliceFoot, "seized": SliceSeized, "flight": SliceFlight,
+		"scene": SliceSceneStep,
 	}
 
 var d := {}

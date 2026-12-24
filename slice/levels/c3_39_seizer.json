@@ -4,7 +4,7 @@
 	"id": "c3_39_seizer",
 	"name": "The Shadow Seizer",
 	"kicker": "CHAPTER THREE",
-	"intro": "The evening watch has stopped moving. Not one of them has fallen. They stand there as if nailed to the sand.",
+	"intro": "The watch upon the shore has fallen silent. They stand like stones, and their shadows run down into the sea.",
 	"number": 39,
 	"chapter": 3,
 	"source": "Side story, after Valmiki, Sundara Kanda 1",
@@ -62,7 +62,10 @@
 			"entry": [-10, 16],
 			"after": "t_shadow",
 			"main": true,
-			"done": {"title": "They fall down and breathe", "lore": "\"I could hear you,\" one says. \"All the time I could hear you.\""},
+			"done": {
+				"title": "They fall, and breathe",
+				"lore": "\"I heard you call me,\" one of them says. \"I could not answer. I thought that I would never answer again.\""
+			},
 			"what": "black_banner",
 			"by": "blow",
 			"blows": 1,
@@ -80,7 +83,7 @@
 			"entry": [4, 34],
 			"after": "shade",
 			"main": true,
-			"done": {"title": "Follow the threads", "lore": "They all run to the same place, where the water is darker."},
+			"done": {"title": "The threads lead to the sea", "lore": "They run to one place, where the water is black."},
 			"what": "black_banner",
 			"by": "blow",
 			"blows": 1,
@@ -103,7 +106,7 @@
 			"entry": [-8, 50],
 			"after": "shade2",
 			"main": true,
-			"done": {"title": "She has noticed", "lore": "The tide goes out all at once, as if somebody had breathed in."},
+			"done": {"title": "She has felt it", "lore": "All at once the sea draws back from the shore."},
 			"what": "water",
 			"by": "varuna",
 			"marks": [[-11, 52], [-5, 52], [-8, 48]],
@@ -171,17 +174,17 @@
 		{
 			"id": "start",
 			"name": "From the beginning",
-			"what": "The evening watch has stopped moving. Not one of them has fallen. They stand there as if nailed to the sand."
+			"what": "The watch upon the shore has fallen silent. They stand like stones, and their shadows run down into the sea."
 		}
 	],
 	"gift": "varuna",
 	"boss": {"file": "seizer", "at": [0, 76], "ring": 14.5, "burnt": 0, "lamp": "tide", "goal": "Bring down the Shadow Seizer"},
 	"ending": {
-		"title": "THE SHADOWS RUN HOME",
-		"text": "They run back over the sand to their owners like dogs that have been called. That night the spring goes quiet, and the gift with it.",
-		"page": "The Shadows Run Home",
+		"title": "THE SHADOWS RETURN",
+		"text": "One by one the shadows come home across the sand. The way over the sea is open for Hanuman. That night the spring falls silent, and Varuna's gift returns to him.",
+		"page": "The Shadows Return",
 		"kicker": "The Shadow Seizer",
-		"says": "They run back over the sand to their owners like dogs that have been called. That night the spring goes quiet, and the gift with it."
+		"says": "One by one the shadows come home across the sand. The way over the sea is open for Hanuman. That night the spring falls silent, and Varuna's gift returns to him."
 	},
 	"meadows": [[0, 0, 8], [-10, 16, 6], [4, 34, 8], [-8, 50, 7], [0, 76, 13]],
 	"land": {"middle": [-3.0, 38.0], "half": [34, 62.0]},

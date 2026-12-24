@@ -7,13 +7,16 @@
 			"who": "nila",
 			"when": ["!said:orders"],
 			"lines": [
-				["nila", "One order from Rama: nobody takes the shape of a man in battle. So we know who is who."],
-				["laghu", "I cannot take any shape. I am just this."],
-				["angada", "That is the best shape there is. Laghu, you hold the left. Slings behind the rocks. When I shout, you shout."],
-				["laghu", "What do I shout?"],
-				["angada", "It does not matter. Loudly."]
+				["nila", "This is Rama's command: let no vanara take the form of a man in battle. So each of us will know his friends."],
+				["laghu", "I have waited for this day since the grove of lamps. Where shall I stand, my prince?"],
+				[
+					"angada",
+					"On the left, Laghu, among the rocks, with the slingers. While you hold, no one can come round us. When I raise the cry, answer it."
+				],
+				["laghu", "What cry, my prince?"],
+				["angada", "Victory to Rama."]
 			],
-			"calls": "They are opening the gate, prince."
+			"calls": "My prince! They are opening the gate!"
 		}
 	],
 	"earned": [{"card": "firstnight", "when": ["done:push"]}]

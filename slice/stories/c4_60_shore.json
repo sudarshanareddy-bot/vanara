@@ -7,14 +7,14 @@
 				"from": [0.5, 0.45, 0.5],
 				"to": [0.5, 0.45, 0.9],
 				"tag": "Valmiki, Yuddha Kanda 25 to 29",
-				"says": "Shuka told Ravana everything, no smaller and no bigger. He even said, \"Give her back.\" Ravana called him a coward and drove him out of the hall. It was the first honest report that he had made in years."
+				"says": "Shuka stood before Ravana and told him the truth. \"Give her back,\" he said, \"or none of us will live.\" Ravana called him a traitor and drove him out. For the first time in many years, Shuka had not lied."
 			},
 			{
 				"picture": "ravana",
 				"from": [0.45, 0.4, 0.5],
 				"to": [0.5, 0.45, 0.9],
 				"tag": "Valmiki, Yuddha Kanda 38 to 41",
-				"says": "From the top of Suvela hill Sugriva saw Ravana on his tower, and before anybody could speak he had leapt over, torn off his crown and wrestled him on his own roof. Rama scolded him. Angada scolded him for longer."
+				"says": "From Mount Suvela, Sugriva saw Ravana standing on his tower. He gave one roar, leapt across, tore the crown from his head, and wrestled with him on the roof of his own palace. Then he sprang back to Rama. All Lanka had seen it."
 			}
 		]
 	},
@@ -29,25 +29,28 @@
 			"who": "lakshmana",
 			"when": ["!said:ride"],
 			"lines": [
-				["lakshmana", "Can you see it?"],
-				["angada", "Gold. On a mountain. It looks like a lamp that somebody left burning."],
-				["lakshmana", "Rama goes on Hanuman's shoulders. I thought... if you would not mind it again."],
-				["angada", "You are heavier than you were."],
-				["lakshmana", "It is the arrows."],
-				["angada", "Hold on to my crown. Not the ears."]
+				["lakshmana", "Lanka. So that is where she is."],
+				["angada", "Golden walls, on the peak of a mountain. It burned, and he has built it up again."],
+				["lakshmana", "My brother will cross on Hanuman's shoulders. I would cross on yours, Angada, if you will bear me."],
+				["angada", "I will bear you, son of Dasharatha. It is an honour to my house."],
+				["lakshmana", "You were not always of that mind. I have never thanked you for your patience with me."],
+				["angada", "My father is dead, and you are not to blame. Hold fast. We shall be the first."]
 			],
-			"calls": "Angada. The fog is lifting."
+			"calls": "Angada. The mist is lifting."
 		},
 		{
 			"id": "free",
 			"who": "shuka",
 			"when": ["done:banner", "!said:free"],
 			"lines": [
-				["rama", "The bridge is finished. Untie him."],
-				["shuka", "You are letting me go? I have seen all of it. I know every number. I shall have to tell him."],
-				["rama", "Tell him everything. Do not make it smaller, and do not make it bigger."],
-				["shuka", "You should have let them have me, Angada. That first day. It would have been so much simpler."],
-				["angada", "I know. Go on. Your lentils are getting cold."]
+				["rama", "We have crossed. I keep my word. Loose him, Angada."],
+				["shuka", "You set me free, my lord? I have seen your whole army. My king will ask me what I saw."],
+				[
+					"rama",
+					"Tell him all of it. Tell him that I have come to the gates of Lanka for Sita. Let him choose while there is still time to choose."
+				],
+				["shuka", "You stood between me and the arrows, son of Vali. No one has ever done that. I do not know how to repay it."],
+				["angada", "Tell Ravana the truth. To his face. That will repay it."]
 			]
 		}
 	],

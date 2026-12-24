@@ -4,7 +4,7 @@
 	"id": "c4_58_whirlpool",
 	"name": "The Whirlpool",
 	"kicker": "CHAPTER FOUR",
-	"intro": "On the third day the sea opens like a mouth, and begins to eat the bridge.",
+	"intro": "On the third day the sea opens like a mouth, and begins to swallow the bridge.",
 	"number": 58,
 	"chapter": 4,
 	"source": "Side story",
@@ -41,14 +41,14 @@
 		{
 			"type": "marks",
 			"id": "ropes",
-			"title": "Tie It Down",
+			"title": "Bind the Bridge",
 			"kicker": "CHAPTER FOUR",
 			"goal": "Drive the mooring posts",
 			"area": [2, 20, 6],
 			"entry": [2, 20],
 			"after": "t_turning",
 			"main": true,
-			"done": {"title": "It holds, for now", "lore": "The ropes sing like the strings of a veena."},
+			"done": {"title": "The bridge holds, for now", "lore": "The ropes groan like living things."},
 			"what": "timber",
 			"by": "blow",
 			"blows": 2,
@@ -66,7 +66,7 @@
 			"entry": [-2, 38],
 			"after": "ropes",
 			"main": true,
-			"done": {"title": "The chain goes slack", "lore": "But the hooks are still in."},
+			"done": {"title": "The chain falls slack", "lore": "But the hooks are still deep in its flesh."},
 			"guards": [
 				{"kind": "sorcerer", "at": [0.1, 41.6]},
 				{"kind": "warrior", "at": [2.1, 37.1]},
@@ -86,7 +86,7 @@
 			"entry": [2, 54],
 			"after": "sorcerers",
 			"main": true,
-			"done": {"title": "It looks at you", "lore": "One eye, as big as a door, and quite mad with pain."},
+			"done": {"title": "It has seen you", "lore": "One eye, as large as a gate, and mad with pain."},
 			"clear": [[2, 54, 6]]
 		}
 	],
@@ -96,16 +96,16 @@
 	],
 	"camps": [],
 	"hazards": [{"kind": "rocks", "area": [-2.0, 38.0, 14], "every": 1.8, "dmg": 12, "when": ["done:t_turning", "!done:run"]}],
-	"places": [{"id": "start", "name": "From the beginning", "what": "On the third day the sea opens like a mouth, and begins to eat the bridge."}],
+	"places": [{"id": "start", "name": "From the beginning", "what": "On the third day the sea opens like a mouth, and begins to swallow the bridge."}],
 	"gift": "ocean",
 	"land": {"middle": [0, 39.0], "half": [19, 65.0]},
 	"boss": {"file": "makara", "at": [0, 78], "ring": 15.5, "burnt": 0, "lamp": "edge", "goal": "Break the chains of the makara"},
 	"ending": {
-		"title": "IT HOLDS THE BRIDGE",
-		"text": "It sinks without a sound. Then the sagging span rises, a hand's breadth at a time, and stays up. Something very large is underneath, and it means to be useful.",
-		"page": "It Holds the Bridge",
+		"title": "THE MAKARA BEARS THE BRIDGE",
+		"text": "It sinks without a sound. Then slowly the broken span begins to rise, and does not fall again. The great beast has taken the bridge upon its back.",
+		"page": "The Makara Bears the Bridge",
 		"kicker": "The Whirlpool",
-		"says": "It sinks without a sound. Then the sagging span rises, a hand's breadth at a time, and stays up. Something very large is underneath, and it means to be useful."
+		"says": "It sinks without a sound. Then slowly the broken span begins to rise, and does not fall again. The great beast has taken the bridge upon its back."
 	},
 	"country": {
 		"hills": 1,

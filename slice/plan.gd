@@ -18,7 +18,7 @@ const FIRST := {
 	"buildings": [], "ruins": [], "fallen": [], "stakes": [],
 	"lamps": [], "stones": [], "allies": [], "camps": [], "tasks": [], "boss": {}, "ending": {}, "animals": [], "story": "", "places": [],
 	"country": {}, "boulders": [], "lookouts": [],
-	"tides": [], "hazards": [], "folk": [], "realm": "jungle", "gift": "", "powers": [], "film": "",
+	"tides": [], "hazards": [], "folk": [], "realm": "jungle", "gift": "", "powers": [], "film": "", "epilogue": {}, "duel": [],
 	"traps": [], "loose": [], "journey": [], "sky": {"time": "day", "weather": "clear", "changes": []},
 }
 const GROVES := [{"trees": [["k_mango", 0.3], ["k_banyan", 0.2], ["k_peepal", 0.2], ["island_tree", 0.3]]}]

@@ -4,7 +4,7 @@
 	"id": "c5_86_nikumbhila",
 	"name": "Nikumbhila Grove",
 	"kicker": "CHAPTER FIVE",
-	"intro": "In a dark grove, a fire is being fed. When it is full, nobody will be able to touch him.",
+	"intro": "In a dark grove Indrajit is feeding a sacred fire. When it is full, neither god nor man will be able to kill him.",
 	"number": 86,
 	"chapter": 5,
 	"source": "Valmiki, Yuddha Kanda 84 to 90",
@@ -61,7 +61,7 @@
 			"entry": [-12, 16],
 			"after": "t_plan",
 			"main": true,
-			"done": {"title": "The ring is broken", "lore": "The chanting stops, and starts again, faster."},
+			"done": {"title": "The outer ring is broken", "lore": "The chanting stops. Then it begins again, faster."},
 			"drum": [4, 35],
 			"weakens_boss": false,
 			"guards": [
@@ -71,8 +71,14 @@
 				{"name": "drummer", "kind": "warrior", "at": [3, 33], "looks": [150, 220]}
 			],
 			"captives": [
-				{"at": [-17, 15], "yaw": 90, "says": "They called my name next.", "tint": "c0a070", "who": "Prisoner"},
-				{"at": [-4, 36], "yaw": 60, "says": "He is at the big fire. He has not slept.", "tint": "e8703c", "who": "Prisoner"}
+				{"at": [-17, 15], "yaw": 90, "says": "They were about to call my name.", "tint": "c0a070", "who": "Prisoner"},
+				{
+					"at": [-4, 36],
+					"yaw": 60,
+					"says": "He sits by the great fire. He has not eaten or slept. He speaks to it, and it answers.",
+					"tint": "e8703c",
+					"who": "Prisoner"
+				}
 			],
 			"reinforce": [["scout", 12, 46], ["warrior", 15, 46]],
 			"clear": [[-12, 16, 6]]
@@ -87,7 +93,7 @@
 			"entry": [12, 46],
 			"after": "priests",
 			"main": true,
-			"done": {"title": "The fire is hungry", "lore": "And somebody has got up from it, very angry indeed."},
+			"done": {"title": "The fires are dying", "lore": "He was not to rise until the rite was done. He has risen."},
 			"what": "altar",
 			"by": "surya",
 			"marks": [[9, 48], [15, 49], [12, 43]],
@@ -133,7 +139,7 @@
 		{
 			"id": "start",
 			"name": "From the beginning",
-			"what": "In a dark grove, a fire is being fed. When it is full, nobody will be able to touch him."
+			"what": "In a dark grove Indrajit is feeding a sacred fire. When it is full, neither god nor man will be able to kill him."
 		}
 	],
 	"gift": "surya",
@@ -146,11 +152,11 @@
 		"goal": "Show the real Indrajit, and hold him for Lakshmana's arrow"
 	},
 	"ending": {
-		"title": "ONE ARROW",
-		"text": "It only takes one. Vibhishana turns away before it lands.",
-		"page": "One Arrow",
+		"title": "THE ARROW OF LAKSHMANA",
+		"text": "\"If Rama is true to dharma, let this arrow kill the son of Ravana.\" It flies. Vibhishana turns his face away.",
+		"page": "The Arrow of Lakshmana",
 		"kicker": "Nikumbhila Grove",
-		"says": "It only takes one. Vibhishana turns away before it lands."
+		"says": "\"If Rama is true to dharma, let this arrow kill the son of Ravana.\" It flies. Vibhishana turns his face away."
 	},
 	"meadows": [[0, 0, 6], [-12, 16, 6], [0, 32, 7], [12, 46, 7], [0, 72, 13]],
 	"land": {"middle": [0.0, 36.0], "half": [38.0, 60.0]},

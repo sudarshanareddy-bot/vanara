@@ -7,21 +7,21 @@
 				"from": [0.24, 0.6, 0.48],
 				"to": [0.6, 0.6, 0.6],
 				"tag": "Valmiki, Aranya Kanda 69 to 75",
-				"says": "Rama and Lakshmana have come far south, asking everyone for Sita. A dying voice sent them to a lake called Pampa, and to a hill beside it."
+				"says": "Rama and Lakshmana have come south through forest after forest, seeking Sita. One whom they set free from a curse sent them to Lake Pampa, and to the hill beside it."
 			},
 			{
 				"picture": "hanuman",
 				"from": [0.36, 0.52, 0.66],
 				"to": [0.55, 0.52, 0.86],
 				"tag": "Valmiki, Kishkindha Kanda 2 to 5",
-				"says": "There a vanara in the dress of a holy man came down to meet them. His name was Hanuman. He carried both of them up the hill to his king, Sugriva."
+				"says": "There Hanuman, son of the Wind, came down to them in the dress of a holy man. He knew them for what they were. He lifted both upon his shoulders and carried them to his king, Sugriva."
 			},
 			{
 				"picture": "council",
 				"from": [0.5, 0.5, 0.6],
 				"to": [0.5, 0.45, 0.9],
 				"tag": "Valmiki, Kishkindha Kanda 15",
-				"says": "Angada's own spies brought the news home: Vali's banished brother has made friends with two strange archers."
+				"says": "Angada's scouts have brought word to Kishkindha: before a sacred fire, Vali's banished brother has sworn friendship with two princes of Ayodhya."
 			}
 		],
 		"ending": [
@@ -30,14 +30,14 @@
 				"from": [0.62, 0.4, 0.5],
 				"to": [0.5, 0.45, 0.9],
 				"tag": "Valmiki, Kishkindha Kanda 11 and 12",
-				"says": "Sugriva could not believe that anyone was strong enough to face Vali. So Rama set one arrow to his bow. It went through seven sala trees and the hill behind them, and came back to him."
+				"says": "Sugriva did not believe that any man could face Vali. Then Rama set one golden arrow to his bow. It passed through seven sala trees, through the mountain behind them and into the earth, and came back to his quiver."
 			},
 			{
 				"picture": "search",
 				"from": [0.7, 0.55, 0.5],
 				"to": [0.5, 0.55, 0.8],
 				"tag": "Side story",
-				"says": "Angada saw it from the hiding place of a boy who was told to go home. He understood it before anyone else in the palace. His father could die."
+				"says": "Angada saw it from the rocks. He understood it before anyone in the palace of Kishkindha. There was one in the world who could kill his father."
 			}
 		]
 	},
@@ -48,26 +48,29 @@
 			"who": "tara",
 			"when": ["!said:asks"],
 			"lines": [
-				["tara", "This stone is the border, Angada. Your father must never pass it."],
-				["angada", "He is afraid of nothing. Why should he fear a hill?"],
+				["tara", "This stone is the border, Angada. Your father, who fears no one living, may never pass it."],
+				["angada", "My father has conquered the four horizons. What is one hill to him?"],
 				[
 					"tara",
-					"He once threw a dead demon, big as a house, and its blood fell on the hut of the sage Matanga. If Vali ever sets foot on this hill, he dies. That is why your uncle hides here."
+					"He slew Dundubhi and hurled the body a league. Its blood fell on the altar of the sage Matanga, who swore that Vali would die if he came here. So your uncle lives upon this hill."
 				],
 				[
 					"?",
 					[
 						[
-							"Uncle Sugriva stole Father's throne.",
+							"My uncle is a traitor. He stole my father's throne.",
 							"tara",
-							"That is what your father believes. I was there. I believe it less every year."
+							"So your father believes. I sat beside that throne, and I saw a grieving brother. I have not been heard."
 						],
-						["Do you want me to fight him?", "tara", "I want you to look. That is harder."]
+						["Do you ask me to fight him, Mother?", "tara", "I ask you to look with your own eyes. It takes more courage."]
 					]
 				],
-				["tara", "See who his new friends are. Then come home and tell me, before you tell the king."]
+				[
+					"tara",
+					"Two princes stand beside him now. Learn who they are, and bring word to me before your father hears of it. I fear what is coming, my son."
+				]
 			],
-			"calls": "Angada. Come here, quietly."
+			"calls": "Angada. Come to me, and speak softly."
 		}
 	],
 	"earned": [{"card": "matanga", "when": ["said:asks"]}, {"card": "suryason", "when": ["done:sun"]}]

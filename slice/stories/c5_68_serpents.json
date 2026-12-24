@@ -7,24 +7,21 @@
 			"who": "vibhishana",
 			"when": ["!said:bound"],
 			"lines": [
-				["vibhishana", "They breathe. Do not touch the arrows. They are alive."],
-				[
-					"angada",
-					"I was one of the ten he sent up to look for the archer. I looked everywhere. There was nothing there. I should have found him."
-				],
+				["vibhishana", "They breathe. Do not touch the arrows. They are living serpents, and each one has drunk of death."],
+				["angada", "Rama sent ten of us into the sky to find the archer. I was the first of them. I found only darkness and laughter."],
 				[
 					"vibhishana",
-					"Nobody finds my nephew when he does not want it. Listen to me. Those who are bound will wake or they will not. Those who stand will be needed either way."
+					"No one finds my nephew when he does not wish it. Do not grieve yet, prince. While breath is in them there is hope. Until they rise, someone must stand above them."
 				],
 				[
 					"?",
 					[
-						["Then let us stand.", "vibhishana", "Yes. Like that."],
-						["What if they do not wake?", "vibhishana", "Then somebody must still stand here and say that they did not come through."]
+						["Then we shall stand.", "vibhishana", "So Vali's son should answer."],
+						["And if they do not wake?", "vibhishana", "Then we shall die here, round them, and Lanka shall count what it cost."]
 					]
 				]
 			],
-			"calls": "Angada! Come here. Quickly. Mind the snakes."
+			"calls": "Angada! Come quickly! They have fallen!"
 		}
 	],
 	"earned": [{"card": "nagapasha", "when": ["said:bound"]}]

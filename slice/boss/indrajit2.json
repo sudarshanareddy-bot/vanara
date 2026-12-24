@@ -2,8 +2,8 @@
  "about": "Indrajit, Unseen",
  "script": "lord",
  "name": "Indrajit, Unseen",
- "intro": "There is an altar, a black goat, and a voice that comes from everywhere.",
- "hp": 3600,
+ "intro": "He stands by the black altar, and laughs, and his voice comes from every side. When his rite is done, no one can ever kill him.",
+ "hp": 4000,
  "speed": 4.4,
  "smoke_share": 0.35,
  "open_bonus": 1.35,
@@ -24,10 +24,10 @@
   {
    "from": 1.0,
    "pause": [
-    0.8,
-    1.3
+    0.58,
+    0.94
    ],
-   "quick": 1.0,
+   "quick": 1.06,
    "opener": "hunt",
    "moves": {
     "arrows": 4,
@@ -39,10 +39,10 @@
   {
    "from": 0.7,
    "pause": [
-    0.8,
-    1.3
+    0.58,
+    0.94
    ],
-   "quick": 1.0,
+   "quick": 1.06,
    "opener": "ghosts",
    "moves": {
     "snakes": 4,
@@ -51,15 +51,15 @@
     "cut": 3,
     "slam": 3
    },
-   "says": "He says one word, and there are four of him"
+   "says": "He speaks one word, and there are four of him"
   },
   {
    "from": 0.36,
    "pause": [
-    0.8,
-    1.3
+    0.58,
+    0.94
    ],
-   "quick": 1.18,
+   "quick": 1.25,
    "opener": "arrows14",
    "moves": {
     "arrows14": 4,
@@ -69,7 +69,7 @@
     "cut3": 3,
     "slam": 3
    },
-   "says": "The fire on the altar goes out. For the first time he is afraid"
+   "says": "The fire on the altar dies. For the first time in his life he is afraid"
   }
  ],
  "moves": {
@@ -81,7 +81,7 @@
    "what": "arrow",
    "shots": 8,
    "radius": 1.4,
-   "dmg": 12,
+   "dmg": 14,
    "every": 8
   },
   "arrows14": {
@@ -92,10 +92,10 @@
    "what": "arrow",
    "shots": 15,
    "radius": 1.4,
-   "dmg": 11,
+   "dmg": 13,
    "every": 8,
    "each": 0.18,
-   "open": 2.6
+   "open": 2.29
   },
   "snakes": {
    "kind": "lanes",
@@ -104,7 +104,7 @@
    "wind": 1.25,
    "count": 3,
    "wide": 1.6,
-   "dmg": 17,
+   "dmg": 20,
    "every": 9
   },
   "lanes": {
@@ -114,7 +114,7 @@
    "wind": 1.25,
    "count": 4,
    "wide": 1.5,
-   "dmg": 16,
+   "dmg": 19,
    "every": 9,
    "spread": 0.45
   },
@@ -125,10 +125,10 @@
    "wind": 1.25,
    "count": 6,
    "wide": 1.5,
-   "dmg": 15,
+   "dmg": 18,
    "every": 9,
    "spread": 0.36,
-   "open": 2.6
+   "open": 2.29
   },
   "hunt": {
    "kind": "step",
@@ -142,7 +142,7 @@
     "wind": 0.8,
     "arc": 150,
     "range": 4.2,
-    "dmg": 12
+    "dmg": 14
    },
    "then": "slam"
   },
@@ -156,14 +156,14 @@
      "wind": 0.75,
      "arc": 150,
      "range": 4.0,
-     "dmg": 18
+     "dmg": 22
     },
     {
      "clip": "Sword_Regular_C",
-     "wind": 0.55,
+     "wind": 0.62,
      "arc": 150,
      "range": 4.0,
-     "dmg": 16
+     "dmg": 19
     }
    ]
   },
@@ -177,21 +177,21 @@
      "wind": 0.7,
      "arc": 150,
      "range": 4.0,
-     "dmg": 16
+     "dmg": 19
     },
     {
      "clip": "Sword_Regular_C",
-     "wind": 0.56,
+     "wind": 0.62,
      "arc": 150,
      "range": 4.0,
-     "dmg": 15
+     "dmg": 18
     },
     {
      "clip": "Sword_Regular_A",
      "wind": 0.85,
      "arc": 360,
      "range": 4.2,
-     "dmg": 19
+     "dmg": 23
     }
    ],
    "tired": 1.3
@@ -202,8 +202,8 @@
    "far": 8.0,
    "wind": 1.05,
    "radius": 4.2,
-   "dmg": 26,
-   "open": 2.8
+   "dmg": 31,
+   "open": 2.46
   },
   "ghosts": {
    "kind": "copies",
@@ -212,8 +212,8 @@
    "count": 3,
    "last": 10,
    "every": 22,
-   "open": 3.4,
-   "says": "Only one of them throws a shadow. Sunlight burns the others"
+   "open": 2.99,
+   "says": "Only one of them casts a shadow. Sunlight burns the others"
   },
   "ghosts5": {
    "kind": "copies",
@@ -222,7 +222,7 @@
    "count": 5,
    "last": 10,
    "every": 22,
-   "open": 3.4,
+   "open": 2.99,
    "says": "Five lies and one truth"
   }
  },
@@ -266,8 +266,8 @@
    "heavy"
   ],
   "secs": 7,
-  "says": "The sunlight finds him!",
-  "hint": "Your blows go through him. Shine sunlight on him"
+  "says": "The light has found him! Strike!",
+  "hint": "Your blows pass through him. No lie can stand in the light of the Sun"
  },
- "last": "Father... the altar... they knew..."
+ "last": "Father... the fire... is out..."
 }

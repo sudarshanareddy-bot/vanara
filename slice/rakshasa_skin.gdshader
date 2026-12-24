@@ -10,6 +10,7 @@ uniform vec3 tint : source_color = vec3(1.0);
 uniform vec3 ember : source_color = vec3(1.0, 0.22, 0.03);
 uniform float ember_power = 0.0;
 uniform float lift = 1.0; // brightness, so that he reads against dark leaves
+uniform float bumps = 1.25; // how deep the skin is carved; people are smooth
 uniform float burn = 0.0;
 uniform float smoke = 0.0; // 1: a charcoal drawing of himself (Vikata)
 
@@ -18,7 +19,7 @@ void fragment() {
 	float grain = texture(noise_tex, UV * 9.0).r;
 	float l = dot(c, vec3(0.3, 0.6, 0.1));
 	NORMAL_MAP = texture(normal_tex, UV).rgb;
-	NORMAL_MAP_DEPTH = 1.25;
+	NORMAL_MAP_DEPTH = bumps;
 	ROUGHNESS = clamp(0.7 - l * 0.2 + (grain - 0.5) * 0.4, 0.42, 0.95);
 	SPECULAR = 0.26; // more than this and black skin turns chalky in the sun
 	// a thin edge of sky light, so that dark skin does not sink into shade

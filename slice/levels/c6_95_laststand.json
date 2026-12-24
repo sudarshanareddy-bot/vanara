@@ -4,7 +4,7 @@
 	"id": "c6_95_laststand",
 	"name": "Shuka's Last Stand",
 	"kicker": "CHAPTER SIX",
-	"intro": "The curse is coming loose. As a rakshasa he could forget what he had done. As a man he will have to remember.",
+	"intro": "The curse is breaking. A rakshasa could forget what he had done. A man must remember all of it.",
 	"number": 95,
 	"chapter": 6,
 	"source": "Later tradition, the Adhyatma Ramayana, and a side story",
@@ -49,14 +49,14 @@
 		{
 			"type": "flight",
 			"id": "chase",
-			"title": "Through the Evening Clouds",
+			"title": "Through the Clouds",
 			"kicker": "CHAPTER SIX",
 			"goal": "Chase Shuka through the sky",
 			"area": [0, 0, 9],
 			"entry": [0, 0],
 			"after": "t_reins",
 			"main": true,
-			"done": {"title": "They fall together", "lore": "Out of the gold, down on to a bare rock in the sea."},
+			"done": {"title": "They fall together", "lore": "Out of the golden clouds, on to a bare rock in the sea."},
 			"begin": "Take the reins",
 			"tint": "ffd27a",
 			"bolts": 3.5,
@@ -76,7 +76,11 @@
 				"name": "Shuka",
 				"body": "scout",
 				"blows": 3,
-				"says": ["You should have let them have me!", "Why do you never do the simple thing?", "Let me go. Let me stay what I am!"]
+				"says": [
+					"You should have let them kill me on the shore!",
+					"What life is there for one who has done what I have done?",
+					"Leave me as I am! A rakshasa does not have to remember!"
+				]
 			},
 			"clear": [[0, 0, 9]]
 		}
@@ -116,17 +120,17 @@
 		{
 			"id": "start",
 			"name": "From the beginning",
-			"what": "The curse is coming loose. As a rakshasa he could forget what he had done. As a man he will have to remember."
+			"what": "The curse is breaking. A rakshasa could forget what he had done. A man must remember all of it."
 		}
 	],
 	"gift": "kubera",
 	"boss": {"file": "shuka", "at": [0, 78], "ring": 15.0, "burnt": 15.0, "lamp": "last", "goal": "Stop Shuka"},
 	"ending": {
-		"title": "USE MY NAME",
-		"text": "\"Vajradamshtra is dead,\" said Angada. \"And a hut can be built again.\" In the morning an old man in bark clothes asked him to use his name. He had missed hearing it.",
-		"page": "Use My Name",
+		"title": "THE CURSE IS ENDED",
+		"text": "\"Vajradamshtra is dead,\" said Angada, and laid down his mace. \"I will not kill you, Shuka. Live, and plant again what you burned.\" In the morning an old man in a robe of bark stood on the rock, and he was weeping. \"Say my name again,\" he asked.",
+		"page": "The Curse Is Ended",
 		"kicker": "Shuka's Last Stand",
-		"says": "\"Vajradamshtra is dead,\" said Angada. \"And a hut can be built again.\" In the morning an old man in bark clothes asked him to use his name. He had missed hearing it."
+		"says": "\"Vajradamshtra is dead,\" said Angada, and laid down his mace. \"I will not kill you, Shuka. Live, and plant again what you burned.\" In the morning an old man in a robe of bark stood on the rock, and he was weeping. \"Say my name again,\" he asked."
 	},
 	"meadows": [[0, 0, 9], [14, 26, 6], [-10, 50, 6], [0, 78, 14]],
 	"land": {"middle": [2.0, 39.0], "half": [38.0, 63.0]},

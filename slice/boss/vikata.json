@@ -1,44 +1,219 @@
 {
-	"about": "Vikata, the Smoke Captain. Every number of his fight. A stage starts at a share of his health ('from') and lists the moves he may pick, with how eager he is for each. near and far: how many metres away Angada must be. A move that ends in an opening has 'open': how many seconds he can be struck with full force. 'wind' is the warning before a blow, in seconds. The engine is slice/boss/boss.gd; his smoke is slice/boss/vikata.gd.",
-	"script": "vikata",
-	"escapes": true,
-	"name": "Vikata, the Smoke Captain",
-	"intro": "The Smoke Captain. Ravana's butcher of the southern woods.",
-	"hp": 2900,
-	"speed": 3.6,
-	"smoke_share": 0.35,
-	"open_bonus": 1.35,
-	"strain": 130,
-	"open_by": 3,
-	"stages": [
-		{"from": 1.0, "pause": [0.9, 1.5], "quick": 1.0, "opener": "cleave",
-			"moves": {"cleave": 4, "slam": 4, "step": 4, "coals": 2}},
-		{"from": 0.66, "pause": [0.8, 1.3], "quick": 1.0, "opener": "flood", "calls": 3,
-			"says": "Vikata pours himself into the smoke",
-			"moves": {"cleave": 3, "slam": 3, "step": 4, "rush": 7, "flood": 3, "coals": 1}},
-		{"from": 0.33, "pause": [0.6, 1.0], "quick": 1.12, "opener": "hunt",
-			"says": "Vikata's axe catches fire",
-			"moves": {"cleave3": 4, "slam": 2, "hunt": 4, "rush": 5, "flood": 3, "coals": 1}}
-	],
-	"moves": {
-		"cleave": {"kind": "swing", "near": 0, "far": 5.0, "blows": [
-			{"clip": "Two_Hand_Swing", "wind": 0.95, "arc": 170, "range": 4.4, "dmg": 20},
-			{"clip": "Sword_Regular_C", "wind": 0.7, "arc": 170, "range": 4.6, "dmg": 18}]},
-		"cleave3": {"kind": "swing", "near": 0, "far": 5.0, "blows": [
-			{"clip": "Two_Hand_Swing", "wind": 0.9, "arc": 170, "range": 4.4, "dmg": 18},
-			{"clip": "Sword_Regular_C", "wind": 0.65, "arc": 170, "range": 4.6, "dmg": 16},
-			{"clip": "Two_Hand_Swing", "wind": 1.0, "arc": 360, "range": 4.4, "dmg": 20}], "tired": 1.3},
-		"slam": {"kind": "slam", "near": 0, "far": 8.0, "wind": 1.2, "radius": 4.4, "dmg": 30, "open": 3.0},
-		"step": {"kind": "step", "near": 3.0, "far": 30.0, "gone": 0.7, "times": 1, "every": 6,
-			"blow": {"clip": "Sword_Regular_A", "wind": 0.8, "arc": 150, "range": 4.4, "dmg": 20}},
-		"hunt": {"kind": "step", "near": 0, "far": 30.0, "gone": 0.6, "times": 3, "every": 9,
-			"blow": {"clip": "Sword_Regular_A", "wind": 0.78, "arc": 150, "range": 4.4, "dmg": 15}, "then": "slam"},
-		"rush": {"kind": "rush", "near": 2.5, "far": 30.0, "wind": 1.2, "width": 2.6, "pace": 17.0, "dmg": 24, "open": 3.6, "tired": 1.4, "every": 7},
-		"flood": {"kind": "flood", "near": 0, "far": 30.0, "wind": 3.0, "last": 7.0, "dmg": 5, "open": 3.8, "every": 26},
-		"coals": {"kind": "coals", "near": 9.0, "far": 30.0, "wind": 0.95, "shots": 3, "dmg": 9, "every": 6}
-	},
-	"arena": {
-		"pillars": [[-8.0, 5.0, 0.3, 0.95], [7.6, -3.8, 1.4, 0.9], [2.5, 8.6, 2.3, 0.95], [-7.6, -7.0, 0.9, 0.85]],
-		"smoke_height": 1.7
-	}
+ "about": "Vikata, the Smoke Captain. Every number of his fight. A stage starts at a share of his health ('from') and lists the moves he may pick, with how eager he is for each. near and far: how many metres away Angada must be. A move that ends in an opening has 'open': how many seconds he can be struck with full force. 'wind' is the warning before a blow, in seconds. The engine is slice/boss/boss.gd; his smoke is slice/boss/vikata.gd.",
+ "script": "vikata",
+ "escapes": true,
+ "name": "Vikata, the Smoke Captain",
+ "intro": "The Smoke Captain. Ravana's butcher of the southern woods.",
+ "hp": 2900,
+ "speed": 3.6,
+ "smoke_share": 0.35,
+ "open_bonus": 1.35,
+ "strain": 130,
+ "open_by": 3,
+ "stages": [
+  {
+   "from": 1.0,
+   "pause": [
+    0.68,
+    1.12
+   ],
+   "quick": 1.06,
+   "opener": "step",
+   "moves": {
+    "cleave": 4,
+    "slam": 4,
+    "step": 7,
+    "coals": 2
+   }
+  },
+  {
+   "from": 0.66,
+   "pause": [
+    0.6,
+    0.98
+   ],
+   "quick": 1.06,
+   "opener": "flood",
+   "calls": 3,
+   "says": "Vikata pours himself into the smoke",
+   "moves": {
+    "cleave": 3,
+    "slam": 3,
+    "step": 6,
+    "rush": 7,
+    "flood": 3,
+    "coals": 1
+   }
+  },
+  {
+   "from": 0.33,
+   "pause": [
+    0.45,
+    0.75
+   ],
+   "quick": 1.19,
+   "opener": "hunt",
+   "says": "Vikata's axe catches fire",
+   "moves": {
+    "cleave3": 4,
+    "slam": 2,
+    "hunt": 4,
+    "rush": 5,
+    "flood": 3,
+    "coals": 1
+   }
+  }
+ ],
+ "moves": {
+  "cleave": {
+   "kind": "swing",
+   "near": 0,
+   "far": 5.0,
+   "blows": [
+    {
+     "clip": "Two_Hand_Swing",
+     "wind": 0.95,
+     "arc": 170,
+     "range": 4.4,
+     "dmg": 20
+    },
+    {
+     "clip": "Sword_Regular_C",
+     "wind": 0.7,
+     "arc": 170,
+     "range": 4.6,
+     "dmg": 18
+    }
+   ]
+  },
+  "cleave3": {
+   "kind": "swing",
+   "near": 0,
+   "far": 5.0,
+   "blows": [
+    {
+     "clip": "Two_Hand_Swing",
+     "wind": 0.9,
+     "arc": 170,
+     "range": 4.4,
+     "dmg": 18
+    },
+    {
+     "clip": "Sword_Regular_C",
+     "wind": 0.65,
+     "arc": 170,
+     "range": 4.6,
+     "dmg": 16
+    },
+    {
+     "clip": "Two_Hand_Swing",
+     "wind": 1.0,
+     "arc": 360,
+     "range": 4.4,
+     "dmg": 20
+    }
+   ],
+   "tired": 1.3
+  },
+  "slam": {
+   "kind": "slam",
+   "near": 0,
+   "far": 8.0,
+   "wind": 1.2,
+   "radius": 4.4,
+   "dmg": 30,
+   "open": 2.7
+  },
+  "step": {
+   "kind": "step",
+   "near": 3.0,
+   "far": 30.0,
+   "gone": 0.7,
+   "times": 1,
+   "every": 4,
+   "blow": {
+    "clip": "Sword_Regular_A",
+    "wind": 0.8,
+    "arc": 150,
+    "range": 4.4,
+    "dmg": 20
+   }
+  },
+  "hunt": {
+   "kind": "step",
+   "near": 0,
+   "far": 30.0,
+   "gone": 0.6,
+   "times": 3,
+   "every": 9,
+   "blow": {
+    "clip": "Sword_Regular_A",
+    "wind": 0.78,
+    "arc": 150,
+    "range": 4.4,
+    "dmg": 15
+   },
+   "then": "slam"
+  },
+  "rush": {
+   "kind": "rush",
+   "near": 2.5,
+   "far": 30.0,
+   "wind": 1.2,
+   "width": 2.6,
+   "pace": 17.0,
+   "dmg": 24,
+   "open": 3.24,
+   "tired": 1.4,
+   "every": 7
+  },
+  "flood": {
+   "kind": "flood",
+   "near": 0,
+   "far": 30.0,
+   "wind": 3.0,
+   "last": 7.0,
+   "dmg": 5,
+   "open": 3.42,
+   "every": 26
+  },
+  "coals": {
+   "kind": "coals",
+   "near": 9.0,
+   "far": 30.0,
+   "wind": 0.95,
+   "shots": 3,
+   "dmg": 9,
+   "every": 6
+  }
+ },
+ "arena": {
+  "pillars": [
+   [
+    -8.0,
+    5.0,
+    0.3,
+    0.95
+   ],
+   [
+    7.6,
+    -3.8,
+    1.4,
+    0.9
+   ],
+   [
+    2.5,
+    8.6,
+    2.3,
+    0.95
+   ],
+   [
+    -7.6,
+    -7.0,
+    0.9,
+    0.85
+   ]
+  ],
+  "smoke_height": 1.7
+ }
 }

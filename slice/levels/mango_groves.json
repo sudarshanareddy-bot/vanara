@@ -88,7 +88,7 @@
 			"id": "baskets",
 			"title": "The First Mangoes",
 			"kicker": "THE HARVEST",
-			"intro": "Dadhimukha's pickers dropped their baskets and ran. Bring in the fruit.",
+			"intro": "The harvest of the king lies where his people fled from it. Bring it in.",
 			"goal": "Gather the mango baskets",
 			"area": [0, 27, 14],
 			"entry": [0, 15],
@@ -98,7 +98,7 @@
 			"main": true,
 			"done": {
 				"title": "The harvest is saved",
-				"lore": "But somebody has made off with the lamp oil. There, between the trees!"
+				"lore": "But a rakshasa has stolen the oil of the harvest lamp. There, between the trees!"
 			}
 		},
 		{
@@ -107,7 +107,7 @@
 			"after": "baskets",
 			"title": "The Oil Thief",
 			"kicker": "THE HARVEST",
-			"intro": "Without oil no lamp will burn tonight.",
+			"intro": "If the lamp does not burn tonight, the people will believe that Kishkindha has fallen.",
 			"goal": "Catch the oil thief",
 			"area": [5, 38, 5],
 			"entry": [2, 33],
@@ -117,7 +117,7 @@
 				[0, 66]
 			],
 			"ambush": [[4, "warrior", -10, 40]],
-			"says": "The oil goes to the fire! All of it goes to the fire!",
+			"says": "Your lamp will never burn again, vanara!",
 			"who": "Rakshasa scout",
 			"main": true,
 			"done": {"title": "The oil is safe", "lore": "Take it back to Dadhimukha, under the big mango tree."}
@@ -128,7 +128,7 @@
 			"after": "thief",
 			"title": "The Keeper's Road",
 			"kicker": "THE HARVEST",
-			"intro": "Dadhimukha will not leave the lighting to anyone else.",
+			"intro": "For forty years Dadhimukha has lit the harvest lamp. He will not fail tonight.",
 			"goal": "Bring Dadhimukha to the great lamp",
 			"area": [-3, 29, 6],
 			"entry": [-1.5, 27.5],
@@ -141,12 +141,12 @@
 				{"at": 2, "guards": [["warrior", 16, 46], ["scout", 4, 50]]},
 				{"at": 4, "guards": [["warrior", -3, 66], ["archer", 8, 68]]}
 			],
-			"asks": "Vali's boy! Good. Walk with me, and keep those things off my heels.",
-			"thanks": "Not a scratch. Now, my prince, light it.",
+			"asks": "Walk beside me, son of Vali. I am old, but I shall light this lamp if it is the last thing that I do.",
+			"thanks": "I give the flame to you, my prince. Light it, in your father's name.",
 			"main": true,
 			"done": {
 				"title": "Dadhimukha is safe",
-				"lore": "In Valmiki's Ramayana Dadhimukha guards Madhuvana, Sugriva's honey grove. One day Angada's own band will drink it dry."
+				"lore": "In Valmiki's Ramayana, Dadhimukha guards Madhuvana, the honey grove of Sugriva. He will meet Angada there again, on a day of great joy."
 			}
 		},
 		{
@@ -155,7 +155,7 @@
 			"after": "keeper",
 			"title": "The Harvest Lamp",
 			"kicker": "THE HARVEST",
-			"intro": "They will all see it burn. Let them come.",
+			"intro": "Every rakshasa in the forest will see it burn. Let them come.",
 			"goal": "Defend the harvest lamp",
 			"area": [0, 78, 13],
 			"entry": [0, 72],
@@ -177,7 +177,7 @@
 			"id": "bell_run",
 			"title": "The Garland Run",
 			"kicker": "A RACE",
-			"intro": "The pickers' children hung marigolds through the orchard. How fast is a prince?",
+			"intro": "The children have hung marigolds through the orchard for the harvest race. Vali won it when he was a boy.",
 			"goal": "Run through the garlands",
 			"area": [-6, 8, 5],
 			"entry": [-6, 8],
@@ -185,7 +185,7 @@
 			"secs": 25,
 			"marks": [[-8, 17], [-5, 28], [2, 38], [10, 48], [4, 57], [-7, 54], [-13, 45], [-9, 37], [-2, 24], [0, 12]],
 			"gift": "garland_run",
-			"done": {"title": "The garland run", "lore": "The children say that only Hanuman was ever faster."}
+			"done": {"title": "The garland run", "lore": "Dadhimukha remembers another boy who ran like this. He became a king."}
 		}
 	],
 	"ending": {
@@ -193,7 +193,7 @@
 		"text": "From hill to hill the lamps of Kishkindha answer it.",
 		"page": "The harvest is safe",
 		"kicker": "The Mango Groves",
-		"says": "The harvest lamp burns, and from hill to hill the lamps of Kishkindha answer it. Dadhimukha sends you off with the best mango of the year."
+		"says": "The harvest lamp burns, and from hill to hill the lamps of Kishkindha answer it. Dadhimukha bows to you, as he bows to your father."
 	},
 	"animals": [
 		{"kind": "peacock", "at": [-5, 5]},
@@ -223,14 +223,14 @@
 			"id": "honey",
 			"name": "The Honey Rock",
 			"at": [27, 71],
-			"says": "Home. When the lamps are lit in Kishkindha you can count them from here.",
+			"says": "Kishkindha. When its lamps are lit, the whole mountain shines like the night sky.",
 			"shows": ["Kishkindha", "Prasravana"]
 		},
 		{
 			"id": "nest",
 			"name": "The Swallows' Ledge",
 			"at": [-29, 48],
-			"says": "Rishyamukha. My father cannot go there, and Uncle Sugriva cannot leave it.",
+			"says": "Rishyamukha. My father may never enter it, and my uncle may never leave it.",
 			"shows": ["Rishyamukha"]
 		}
 	]

@@ -7,6 +7,7 @@ extends CanvasLayer
 
 var level: SliceLevel
 var root: Control
+var point_at := Vector3.INF ## one place that matters more than all others: a giant's wound
 var board: Control ## petals, lotus, weapon, task
 var draw_layer: Control ## signs that belong to places in the world
 var front: Control ## prompt and Vikata's bar, over the signs
@@ -207,6 +208,16 @@ func _build_death() -> void:
 func set_play_visible(v: bool) -> void:
 	for n in [board, draw_layer, front, coach, _toast]:
 		n.visible = v
+
+
+## A great moment has the picture to itself: only words, tips and the circle stay.
+func scene(on: bool) -> void:
+	for n in [board, front, coach]:
+		n.visible = not on
+	if on:
+		if _story_tw:
+			_story_tw.kill()
+		story_box.modulate.a = 0.0
 
 
 # ------------------------------------------------------------------ what the level says
@@ -897,6 +908,11 @@ func _draw_stealth() -> void:
 ## Where to go: the sign of each objective in its own colour, over the leaves.
 ## Out of sight it waits at the edge of the screen with an arrow.
 func _draw_goals() -> void:
+	if point_at != Vector3.INF:
+		_goal_mark(point_at - Vector3(0, 2.9, 0), "boss", 13.0, 0.0)
+		return
+	if not board.visible: # a great moment has the picture to itself
+		return
 	for i in range(level.objectives.list.size() - 1, -1, -1):
 		var o: Dictionary = level.objectives.list[i]
 		if o.on:

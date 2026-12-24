@@ -4,7 +4,7 @@
 	"id": "c5_71_vajra",
 	"name": "Vajradamshtra",
 	"kicker": "CHAPTER FIVE",
-	"intro": "The general with teeth like diamonds comes for Angada's gate. He has a hobby. He likes to wear other people's faces.",
+	"intro": "Vajradamshtra, whose teeth are diamonds, has come to Angada's gate. He takes the faces of those you love.",
 	"number": 71,
 	"chapter": 5,
 	"source": "Valmiki, Yuddha Kanda 53 and 54, and later tradition",
@@ -58,12 +58,12 @@
 			"entry": [10, 20],
 			"after": "t_faces",
 			"main": true,
-			"done": {"title": "Found him", "lore": "He is very offended that you had to look."},
+			"done": {"title": "This is Nila", "lore": "\"One more moment,\" he says, \"and I would have doubted it myself.\""},
 			"look": "chapala",
 			"tint": "e8703c",
 			"verb": "Clap him on the shoulder",
-			"right": "Ow! Who else would I be?",
-			"wrong": "Closer, prince, closer!",
+			"right": "My prince! Strike him, not me! I am Nila!",
+			"wrong": "Come closer, my prince. Closer.",
 			"rounds": [
 				{"at": [[7, 22], [10, 24], [13, 22]], "sign": "shadow", "foes": [["warrior", 6, 24], ["scout", 14, 24]]},
 				{"at": [[6, 21], [8.5, 24], [11.5, 24], [14, 21]], "sign": "smoke", "foes": [["brute", 10, 16], ["warrior", 5, 24]]}
@@ -80,7 +80,10 @@
 			"entry": [-4, 38],
 			"after": "nilas",
 			"main": true,
-			"done": {"title": "A road opens through them", "lore": "At the end of it somebody is standing on a chariot, smiling. The smile throws sparks."},
+			"done": {
+				"title": "Their line breaks open",
+				"lore": "At the end of it stands a chariot, and on it someone is smiling. His teeth flash like lightning."
+			},
 			"from": [10, 24],
 			"to": [0, 54],
 			"wide": 12,
@@ -131,16 +134,16 @@
 		{
 			"id": "start",
 			"name": "From the beginning",
-			"what": "The general with teeth like diamonds comes for Angada's gate. He has a hobby. He likes to wear other people's faces."
+			"what": "Vajradamshtra, whose teeth are diamonds, has come to Angada's gate. He takes the faces of those you love."
 		}
 	],
 	"boss": {"file": "vajradamshtra", "at": [0, 66], "ring": 14.5, "burnt": 15.0, "lamp": "rocks", "goal": "Bring down Vajradamshtra"},
 	"ending": {
-		"title": "SOMETHING CAME LOOSE",
-		"text": "Far away on Lanka's wall a spy puts his hand to his chest. Something in there has come loose, and he does not know why.",
-		"page": "Something Came Loose",
+		"title": "THE CURSE BEGINS TO BREAK",
+		"text": "Far away on the wall of Lanka, Shuka puts his hand to his heart. Something that has held it for years is letting go.",
+		"page": "The Curse Begins to Break",
 		"kicker": "Vajradamshtra",
-		"says": "Far away on Lanka's wall a spy puts his hand to his chest. Something in there has come loose, and he does not know why."
+		"says": "Far away on the wall of Lanka, Shuka puts his hand to his heart. Something that has held it for years is letting go."
 	},
 	"meadows": [[0, 0, 9], [10, 20, 8], [-4, 38, 8], [0, 66, 13]],
 	"land": {"middle": [3.0, 33.0], "half": [34, 57.0]},

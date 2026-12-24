@@ -2,8 +2,8 @@
  "about": "Killed by Angada in a sword duel, Yuddha Kanda 54.",
  "script": "lord",
  "name": "Vajradamshtra, Diamond Tusk",
- "intro": "He laughs like stones in a barrel. Somewhere behind the lines a green bird has begun to scream.",
- "hp": 3400,
+ "intro": "He wore a dead woman's face, and cursed a holy man for sport. His teeth are diamonds, and his laughter is like falling stones.",
+ "hp": 3800,
  "speed": 3.6,
  "smoke_share": 0.35,
  "open_bonus": 1.35,
@@ -23,10 +23,10 @@
   {
    "from": 1.0,
    "pause": [
-    0.8,
-    1.3
+    0.58,
+    0.94
    ],
-   "quick": 1.0,
+   "quick": 1.06,
    "opener": "cut",
    "moves": {
     "cut": 4,
@@ -37,10 +37,10 @@
   {
    "from": 0.66,
    "pause": [
-    0.8,
-    1.3
+    0.58,
+    0.94
    ],
-   "quick": 1.0,
+   "quick": 1.06,
    "opener": "rush",
    "moves": {
     "cut": 3,
@@ -49,15 +49,15 @@
     "quake": 3,
     "slam": 3
    },
-   "says": "Broken crystal grows back, sharper"
+   "says": "The broken crystal grows again, and sharper"
   },
   {
    "from": 0.33,
    "pause": [
-    0.8,
-    1.3
+    0.58,
+    0.94
    ],
-   "quick": 1.15,
+   "quick": 1.22,
    "opener": "shards9",
    "moves": {
     "cut3": 4,
@@ -66,7 +66,7 @@
     "quake2": 4,
     "slam": 3
    },
-   "says": "He tears the crystals out of his own arms and throws them"
+   "says": "He tears the crystals out of his own flesh"
   }
  ],
  "moves": {
@@ -80,14 +80,14 @@
      "wind": 0.95,
      "arc": 170,
      "range": 4.4,
-     "dmg": 20
+     "dmg": 24
     },
     {
      "clip": "Sword_Regular_C",
      "wind": 0.7,
      "arc": 170,
      "range": 4.4,
-     "dmg": 18
+     "dmg": 22
     }
    ]
   },
@@ -101,21 +101,21 @@
      "wind": 0.85,
      "arc": 170,
      "range": 4.4,
-     "dmg": 17
+     "dmg": 20
     },
     {
      "clip": "Sword_Regular_C",
      "wind": 0.6,
      "arc": 170,
      "range": 4.4,
-     "dmg": 16
+     "dmg": 19
     },
     {
      "clip": "Sword_Regular_A",
      "wind": 0.95,
      "arc": 360,
      "range": 4.6,
-     "dmg": 21
+     "dmg": 25
     }
    ],
    "tired": 1.4
@@ -126,8 +126,8 @@
    "far": 8.0,
    "wind": 1.15,
    "radius": 4.6,
-   "dmg": 28,
-   "open": 3.0
+   "dmg": 34,
+   "open": 2.64
   },
   "shards": {
    "kind": "volley",
@@ -137,7 +137,7 @@
    "what": "jewel",
    "shots": 6,
    "radius": 1.5,
-   "dmg": 13,
+   "dmg": 16,
    "every": 8
   },
   "shards9": {
@@ -148,10 +148,10 @@
    "what": "jewel",
    "shots": 9,
    "radius": 1.5,
-   "dmg": 12,
+   "dmg": 14,
    "every": 8,
    "each": 0.2,
-   "open": 2.4
+   "open": 2.11
   },
   "rush": {
    "kind": "rush",
@@ -160,8 +160,8 @@
    "wind": 1.15,
    "width": 2.6,
    "pace": 17.0,
-   "dmg": 23,
-   "open": 3.2,
+   "dmg": 28,
+   "open": 2.82,
    "tired": 1.3,
    "every": 7
   },
@@ -171,7 +171,7 @@
    "far": 20.0,
    "wind": 1.1,
    "rings": 1,
-   "dmg": 15,
+   "dmg": 18,
    "every": 9
   },
   "quake2": {
@@ -180,7 +180,7 @@
    "far": 20.0,
    "wind": 1.1,
    "rings": 2,
-   "dmg": 14,
+   "dmg": 17,
    "every": 9
   }
  },
@@ -226,8 +226,8 @@
   ],
   "times": 3,
   "secs": 9,
-  "says": "The crystal breaks!",
+  "says": "The crystal breaks! Strike!",
   "hint": "Blades slide off him. Break the crystal with heavy blows, or from above, or with a boulder"
  },
- "last": "The sage... still remembers me? Good... good..."
+ "last": "The hermit... so it was he... who sent you..."
 }

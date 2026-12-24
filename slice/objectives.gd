@@ -13,7 +13,7 @@ extends RefCounted
 const KINDS := {
 	"story": {"col": Color("ffc24a"), "name": "The next step"},
 	"lamp": {"col": Color("ffc24a"), "name": "A lamp to light"},
-	"talk": {"col": Color("7df08a"), "name": "Somebody to talk to"},
+	"talk": {"col": Color("7df08a"), "name": "Someone to speak with"},
 	"camp": {"col": Color("ff5638"), "name": "Rakshasa camp"},
 	"quiet": {"col": Color("4fc3ff"), "name": "Quiet mission"},
 	"side": {"col": Color("c792ff"), "name": "Race or extra task"},

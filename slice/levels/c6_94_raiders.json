@@ -4,7 +4,7 @@
 	"id": "c6_94_raiders",
 	"name": "The Last Raiders",
 	"kicker": "CHAPTER SIX",
-	"intro": "Three friends, a few thieves and a pile of stolen treasure. It is almost like the beginning.",
+	"intro": "Ravana is dead, but some of his captains have fled into the hills with the treasures of a hundred cities.",
 	"number": 94,
 	"chapter": 6,
 	"source": "Side story, and Valmiki, Uttara Kanda 15",
@@ -67,7 +67,7 @@
 			"entry": [14, 14],
 			"after": "t_again",
 			"main": true,
-			"done": {"title": "He drops the sack and runs", "lore": "Let him run. He is only frightened."},
+			"done": {"title": "The captain flees", "lore": "Let him go. He has no king to fight for any more."},
 			"guards": [
 				{"kind": "warrior", "at": [16.1, 17.6]},
 				{"kind": "scout", "at": [17.6, 11.9]},
@@ -79,20 +79,23 @@
 		{
 			"type": "marks",
 			"id": "scared",
-			"title": "They Are Only Boys",
+			"title": "They Are Children",
 			"kicker": "CHAPTER SIX",
-			"goal": "Tell the frightened ones to go home",
+			"goal": "Send the frightened ones home",
 			"area": [4, 34, 9],
 			"entry": [4, 34],
 			"after": "captain1",
 			"main": true,
-			"done": {"title": "Three less", "lore": "It is much quicker than fighting. Why did nobody tell you?"},
+			"done": {
+				"title": "Three more who will live",
+				"lore": "The best victory is the one in which no one falls. His father never told him that. He knows it now."
+			},
 			"what": "scared",
 			"marks": [[0, 36], [8, 37], [4, 39]],
 			"each": [
-				["Young raider", "You are not going to... no? Really?"],
-				["Young raider", "Is it true that Vibhishana is king?"],
-				["Laghu", "Go home. Your mothers will want to know how tall you are."]
+				["Young raider", "Kill me quickly, prince. I will not beg."],
+				["Young raider", "Is it true? Vibhishana is king, and there is no more war?"],
+				["Laghu", "The war is over. No one will hurt you. Go home to your mothers."]
 			],
 			"clear": [[4, 34, 9]]
 		},
@@ -106,7 +109,7 @@
 			"entry": [-14, 46],
 			"after": "scared",
 			"main": true,
-			"done": {"title": "Now it is over", "lore": "You wait for somebody else to come out of the trees. Nobody does."},
+			"done": {"title": "It is finished", "lore": "You wait for the next enemy to come out of the trees. None comes. The war is over."},
 			"guards": [
 				{"kind": "brute", "at": [-11.6, 50.2]},
 				{"kind": "brute", "at": [-9.3, 45.0]},
@@ -119,23 +122,23 @@
 		{
 			"type": "carry",
 			"id": "treasure",
-			"title": "Stolen Twice",
+			"title": "What Ravana Took",
 			"kicker": "CHAPTER SIX",
-			"goal": "Bring the treasures to the carts of their owners",
+			"goal": "Bring the treasures back to their owners",
 			"area": [-2, 66, 8],
 			"entry": [-2, 66],
 			"after": "captain2",
 			"main": true,
-			"done": {"title": "Everything is back", "lore": "Except for one piece. Somebody small and green has just flown away with it."},
+			"done": {"title": "All of it is returned", "lore": "All but one clay cup. A green bird has taken it, and flown out over the sea."},
 			"items": [[-17, 49], [-11, 49], [-6, 63], [2, 63]],
 			"to": [[-4, 69, 0], [-2, 70, 0], [0, 69, 0], [2, 68, 0]],
 			"what": "chest",
 			"name": "A stolen chest",
 			"pace": 0.7,
 			"each": [
-				["laghu", "\"Property of Kubera.\" It is written on the bottom. Ravana never looked at the bottom."],
-				["chapala", "This one is somebody's wedding."],
-				["laghu", "This is just spoons."]
+				["laghu", "It bears the seal of Kubera, Ravana's own brother. Ravana robbed his own house first."],
+				["chapala", "These were a bride's. She was taken on her wedding day."],
+				["laghu", "Cups and lamps. Somebody's home."]
 			],
 			"clear": [[-2, 66, 8]]
 		},
@@ -149,9 +152,9 @@
 			"entry": [12, 80.6],
 			"after": "treasure",
 			"main": true,
-			"done": {"title": "Kubera's chariot", "lore": "It is made of flowers and gold, and it hums."},
+			"done": {"title": "Kubera's chariot", "lore": "It is made of flowers and gold, and it waits for you like a living thing."},
 			"gives": "kubera",
-			"says": "My brother took it from me, and you give it back without counting it. Then borrow it, for one evening. She is called Pushpaka. She goes where you think.",
+			"says": "All this my brother took from me, and you give it back without asking for a reward. I am Kubera. Take my chariot, Pushpaka, for this one evening. It goes where your heart goes.",
 			"clear": [[12, 80, 9]]
 		}
 	],
@@ -202,15 +205,15 @@
 		{
 			"id": "start",
 			"name": "From the beginning",
-			"what": "Three friends, a few thieves and a pile of stolen treasure. It is almost like the beginning."
+			"what": "Ravana is dead, but some of his captains have fled into the hills with the treasures of a hundred cities."
 		}
 	],
 	"ending": {
-		"title": "ONE PIECE MISSING",
-		"text": "\"That was Shuka,\" says Laghu. \"Wasn't it? He looked back.\"",
-		"page": "One Piece Missing",
+		"title": "THE CLAY CUP",
+		"text": "\"That was Shuka,\" says Laghu. \"He was a man of prayer once. Where will he go now, prince?\"",
+		"page": "The Clay Cup",
 		"kicker": "The Last Raiders",
-		"says": "\"That was Shuka,\" says Laghu. \"Wasn't it? He looked back.\""
+		"says": "\"That was Shuka,\" says Laghu. \"He was a man of prayer once. Where will he go now, prince?\""
 	},
 	"meadows": [[0, 0, 8], [14, 14, 7], [4, 34, 9], [-14, 46, 8], [-2, 66, 8], [12, 80, 9]],
 	"land": {"middle": [0.0, 40.0], "half": [40.0, 64.0]},

@@ -12,12 +12,12 @@
 			"who": "hanuman",
 			"when": ["!said:wet"],
 			"lines": [
-				["hanuman", "Those birds were wet, Angada. There is water in there."],
-				["laghu", "There is also dark in there."],
-				["hanuman", "Yes. Quite a lot of it."],
-				["angada", "Take hands. I go first, with the light. If it goes out, stand still and I will come back."]
+				["hanuman", "Water dripped from the wings of those birds, my prince. There is a spring within this hill."],
+				["laghu", "There is no light in there. None at all."],
+				["hanuman", "Then we shall bring one. Without water, none of us will see tomorrow."],
+				["angada", "Join hands. I will go first, and carry the light. If it dies, let no one move. I will come back for you."]
 			],
-			"calls": "Here, Angada. Feel the air. It is cool."
+			"calls": "Here, my prince. The air that comes from this cave is cool."
 		}
 	],
 	"earned": [{"card": "rikshabila", "when": ["said:wet"]}, {"card": "ashvins", "when": ["done:twins"]}]

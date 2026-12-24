@@ -10,13 +10,13 @@
 			"who": "vibhishana",
 			"when": ["!said:plan"],
 			"lines": [
-				["vibhishana", "He will not be where you see him. He never is. There will be shadows, and one of them will be my nephew."],
-				["lakshmana", "Show me which."],
-				["angada", "I will. And I will hold him still."],
-				["lakshmana", "Then I only need one arrow."],
-				["vibhishana", "I taught him to walk, you know. Right here."]
+				["vibhishana", "He will not be where you see him. He will set shadows of himself about you, and only one of them will bleed."],
+				["lakshmana", "Then show me which one, son of Vali."],
+				["angada", "I shall. And I shall hold him there for you."],
+				["lakshmana", "Then I swear it by Rama's name. One arrow."],
+				["vibhishana", "I carried him in my arms when he was born. May he forgive me. Go. I will show you the way."]
 			],
-			"calls": "Quietly. We are close."
+			"calls": "Softly. He is near."
 		}
 	],
 	"earned": [{"card": "indrajit", "when": ["stage:won"]}]

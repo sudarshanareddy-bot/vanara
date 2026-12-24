@@ -4,11 +4,11 @@
 	"id": "c5_76_rally",
 	"name": "The Giant Walks",
 	"kicker": "CHAPTER FIVE",
-	"intro": "Kumbhakarna has stepped over the wall. He did not climb it. He stepped over it. The whole army is running away.",
+	"intro": "Kumbhakarna has stepped over the wall of Lanka. He is as tall as a mountain, and the whole host is fleeing from him.",
 	"number": 76,
 	"chapter": 5,
 	"source": "Valmiki, Yuddha Kanda 60 and 66",
-	"goal": "Turn the army round",
+	"goal": "Turn the host",
 	"seed": 176,
 	"realm": "field",
 	"start": [0, 0],
@@ -55,35 +55,35 @@
 		{
 			"type": "marks",
 			"id": "rally1",
-			"title": "Against the Tide",
+			"title": "Stand!",
 			"kicker": "CHAPTER FIVE",
 			"goal": "Stop those who are running",
 			"area": [12, 20, 8],
 			"entry": [12, 20],
 			"after": "t_run",
 			"main": true,
-			"done": {"title": "Four, then twelve", "lore": "Each one that turns round turns another."},
+			"done": {"title": "Four stand, and then twelve", "lore": "Each one who turns shames another into turning."},
 			"what": "scared",
 			"marks": [[8, 22], [16, 21], [12, 25], [5, 34]],
 			"each": [
-				["Runner", "But it is so BIG!"],
-				["Old bear", "I am only going to fetch something."],
-				["Laghu", "I was not running, prince. I was... yes. I was running."],
-				["Mainda", "If you go, I go."]
+				["Runner", "He is as large as a mountain!"],
+				["Old bear", "I have lived long enough, prince. I will turn, if you will."],
+				["Laghu", "I was afraid, my prince. I am still afraid. But I will stand."],
+				["Mainda", "If you stand, I stand."]
 			],
 			"clear": [[12, 20, 8]]
 		},
 		{
 			"type": "fight",
 			"id": "cover",
-			"title": "They Hunt the Runners",
+			"title": "They Hunt Those Who Flee",
 			"kicker": "CHAPTER FIVE",
-			"goal": "Protect the ones who are running",
+			"goal": "Protect those who are fleeing",
 			"area": [0, 38, 9],
 			"entry": [0, 38],
 			"after": "rally1",
 			"main": true,
-			"done": {"title": "They saw it", "lore": "It is harder to run away from somebody who is not running."},
+			"done": {"title": "They saw it", "lore": "It is hard to flee past one who is standing still."},
 			"guards": [
 				{"kind": "warrior", "at": [2.7, 42.7]},
 				{"kind": "scout", "at": [5.3, 36.9]},
@@ -98,34 +98,34 @@
 			"id": "rally2",
 			"title": "Louder",
 			"kicker": "CHAPTER FIVE",
-			"goal": "Turn the rest of the army",
+			"goal": "Turn the rest of the host",
 			"area": [-14, 54, 8],
 			"entry": [-14, 54],
 			"after": "cover",
 			"main": true,
-			"done": {"title": "Your voice is gone", "lore": "You do not need it any more. They are shouting for you."},
+			"done": {"title": "The host has turned", "lore": "From one wing to the other they are shouting the name of the son of Vali."},
 			"what": "scared",
 			"marks": [[-18, 57], [-10, 57], [-14, 51], [-5, 43], [-14, 59]],
 			"each": [
-				["Soldier", "What do we tell our families?"],
-				["Nila", "Ha! I was going the wrong way? It is very smoky."],
-				["Dvivida", "Where is my brother? Then I am going there too."],
-				["Cook", "I have a ladle!"],
-				["Jambavan", "I have been standing here all the time, child. But go on. It is a good speech."]
+				["Soldier", "How shall we ever face our children?"],
+				["Nila", "You are right, son of Vali. It is better to die here."],
+				["Dvivida", "Is my brother still fighting? Then so am I."],
+				["Cook", "I am only a cook, my prince. Give me a spear."],
+				["Jambavan", "I never fled, child. I was waiting to hear if you had Vali's voice. You have."]
 			],
 			"clear": [[-14, 54, 8]]
 		},
 		{
 			"type": "line",
 			"id": "wall",
-			"title": "An Army at Your Back",
+			"title": "With the Host Behind You",
 			"kicker": "CHAPTER FIVE",
 			"goal": "Drive them back to the wall",
 			"area": [0, 72, 10],
 			"entry": [0, 72],
 			"after": "rally2",
 			"main": true,
-			"done": {"title": "The ground shakes", "lore": "It is not the army. The army has stopped. Everybody is looking up."},
+			"done": {"title": "The ground shakes", "lore": "It is not the host. The host has fallen silent. All of them are looking up."},
 			"from": [-14, 56],
 			"to": [0, 80],
 			"wide": 14,
@@ -133,7 +133,7 @@
 			"most": 5,
 			"need": 13,
 			"begin": 0.4,
-			"cries": ["What will we tell them?", "That we STOOD!", "Again! Again!"],
+			"cries": ["For our children!", "Stand! Stand with Angada!", "Victory to Rama!"],
 			"clear": [[0, 72, 11]]
 		}
 	],
@@ -173,15 +173,15 @@
 		{
 			"id": "start",
 			"name": "From the beginning",
-			"what": "Kumbhakarna has stepped over the wall. He did not climb it. He stepped over it. The whole army is running away."
+			"what": "Kumbhakarna has stepped over the wall of Lanka. He is as tall as a mountain, and the whole host is fleeing from him."
 		}
 	],
 	"ending": {
 		"title": "THEY STOOD",
-		"text": "In front of them something bends down to see what is making all that noise.",
+		"text": "Before them the giant bends down, to see who it is that does not flee from him.",
 		"page": "They Stood",
 		"kicker": "The Giant Walks",
-		"says": "In front of them something bends down to see what is making all that noise."
+		"says": "Before them the giant bends down, to see who it is that does not flee from him."
 	},
 	"meadows": [[0, 0, 9], [12, 20, 8], [0, 38, 9], [-14, 54, 8], [0, 72, 10]],
 	"land": {"middle": [-1.0, 36.0], "half": [39.0, 60.0]},

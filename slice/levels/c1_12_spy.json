@@ -4,7 +4,7 @@
 	"id": "c1_12_spy",
 	"name": "Spy in the Rain",
 	"kicker": "CHAPTER ONE",
-	"intro": "Somebody in the palace kitchens asks too many questions. And Chapala says he has no smell.",
+	"intro": "A stranger in the palace asks when the rains will end, and where Rama sleeps.",
 	"number": 12,
 	"chapter": 1,
 	"source": "Side story",
@@ -51,14 +51,14 @@
 			"entry": [14, 14],
 			"after": "t_nose",
 			"main": true,
-			"done": {"title": "He runs", "lore": "And he runs like nobody you ever taught."},
+			"done": {"title": "He flees", "lore": "No servant ever ran like this."},
 			"rounds": [{"at": [[11, 16], [16, 18], [17, 12]], "sign": "eyes", "foes": [["scout", 9, 14]]}],
 			"look": "runner",
 			"tint": "c8b090",
 			"verb": "Look him in the face",
-			"right": "You. Turn round.",
-			"wrong": "P-prince? I only do the onions!",
-			"intro": "Three boys at the door. One of them never looks at you.",
+			"right": "You have no scent, stranger. Show me your true face.",
+			"wrong": "My prince? I have served your house since I was a child!",
+			"intro": "Three servants stand at the door. One of them does not meet your eyes.",
 			"clear": [[14, 14, 6]]
 		},
 		{
@@ -71,10 +71,10 @@
 			"entry": [8, 34],
 			"after": "cooks",
 			"main": true,
-			"done": {"title": "Lightning", "lore": "For one white moment his shadow on the wall has wings."},
+			"done": {"title": "Lightning", "lore": "The lightning shows his shadow on the wall. It has wings."},
 			"at": [8.0, 34.0],
 			"kind": "scout",
-			"who": "The kitchen boy",
+			"who": "The false servant",
 			"pace": 5.0,
 			"blows": 3,
 			"path": [
@@ -97,20 +97,20 @@
 				[-12.0, 44.0]
 			],
 			"ambush": [[4, "warrior", -6, 70], [9, "scout", -2, 98]],
-			"says": "So many questions, prince! I only wanted soup!",
-			"away": "Gone. He will come back to the potters' yard; his bag is there"
+			"says": "You have your father's eyes, prince. He did not see me either.",
+			"away": "He is gone. But he must come back to the potters' yard for what he hid there"
 		},
 		{
 			"type": "fight",
 			"id": "trap",
-			"title": "Friends of the Boy",
+			"title": "Those Who Waited",
 			"kicker": "CHAPTER ONE",
 			"goal": "Beat the rakshasas in the dark",
 			"area": [-10, 66, 8],
 			"entry": [-10, 66],
 			"after": "roofs",
 			"main": true,
-			"done": {"title": "They were waiting for him", "lore": "So he meant to leave tonight, with everything he had counted."},
+			"done": {"title": "They were waiting for him", "lore": "He meant to carry the secrets of Kishkindha to Lanka this very night."},
 			"guards": [
 				{"kind": "warrior", "at": [-7.6, 70.2]},
 				{"kind": "sorcerer", "at": [-5.8, 63.6]},
@@ -129,7 +129,7 @@
 			"entry": [4, 98],
 			"after": "trap",
 			"main": true,
-			"done": {"title": "Nowhere left", "lore": "He stops. He puts down the bag. He is not even out of breath."},
+			"done": {"title": "There is no way out", "lore": "He turns, and is not afraid. He looks at you with something like sorrow."},
 			"guards": [
 				{"kind": "scout", "at": [7.3, 103.7]},
 				{"kind": "warrior", "at": [10.5, 96.6]},
@@ -150,13 +150,16 @@
 			"after": "cornered",
 			"main": true,
 			"lines": [
-				["angada", "Shuka."],
-				["shuka", "You remembered! Most people only remember what I carried."],
+				["angada", "Shuka. The spy of Ravana."],
+				["shuka", "So the son of Vali knows my name. Few who hear it live to speak it."],
 				["angada", "You burned the grove of lamps."],
-				["shuka", "I pointed at it. Others burned it. That is how I sleep. Badly."],
-				["angada", "Why do you serve him?"],
-				["shuka", "I used to have a name people were glad to hear. Ask the forest, if you ever go that far south."],
-				["shuka", "The rains are ending, little prince. Tell your king to look at the calendar."]
+				["shuka", "I showed them where it stood. I have shown them many things, and I see every one of them when I close my eyes."],
+				["angada", "Then why do you serve him?"],
+				[
+					"shuka",
+					"I was a man of prayer once, and the forest was glad of me. One night took that from me. Ask in the south, if you live to go there."
+				],
+				["shuka", "The rains are ending, son of Vali. Has your king forgotten what he swore to Rama?"]
 			],
 			"clear": [[4, 98, 11]]
 		}
@@ -215,21 +218,15 @@
 	],
 	"allies": [{"who": "chapala", "when": ["said:nose"]}],
 	"camps": [],
-	"places": [
-		{
-			"id": "start",
-			"name": "From the beginning",
-			"what": "Somebody in the palace kitchens asks too many questions. And Chapala says he has no smell."
-		}
-	],
+	"places": [{"id": "start", "name": "From the beginning", "what": "A stranger in the palace asks when the rains will end, and where Rama sleeps."}],
 	"paved": 1,
 	"gift": "indra",
 	"ending": {
 		"title": "A GREEN BIRD",
-		"text": "Then there is only a green bird, going south through the rain.",
+		"text": "Where he stood there is only a green bird. It flies south, towards Lanka, through the rain.",
 		"page": "A Green Bird",
 		"kicker": "Spy in the Rain",
-		"says": "Then there is only a green bird, going south through the rain."
+		"says": "Where he stood there is only a green bird. It flies south, towards Lanka, through the rain."
 	},
 	"land": {"middle": [1.0, 49.0], "half": [39.0, 73.0]},
 	"country": {

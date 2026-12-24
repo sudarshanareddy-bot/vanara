@@ -4,7 +4,7 @@
 	"id": "c1_08_duel",
 	"name": "The Duel",
 	"kicker": "CHAPTER ONE",
-	"intro": "A roar at the gates of Kishkindha. The whole city knows the voice.",
+	"intro": "A roar shakes the gates of Kishkindha. It is Sugriva, and he is calling his brother out to fight.",
 	"number": 8,
 	"chapter": 1,
 	"source": "Valmiki, Kishkindha Kanda 14 to 22",
@@ -62,18 +62,18 @@
 			"id": "square",
 			"title": "Boulders over the City",
 			"kicker": "CHAPTER ONE",
-			"goal": "Get the townspeople out of the square",
+			"goal": "Get the people out of the square",
 			"area": [2, 40, 10],
 			"entry": [2, 40],
 			"after": "t_begs",
 			"main": true,
-			"done": {"title": "The square is empty", "lore": "Behind you a roof falls in. Nobody is under it."},
+			"done": {"title": "The square is empty", "lore": "Behind you a roof falls beneath a boulder. No one was left under it."},
 			"what": "scared",
 			"hold": 0.5,
 			"verb": "Send them to the cellars",
 			"marks": [[-4, 42], [7, 45], [3, 33], [10, 38], [-1, 48]],
 			"clear": [[2.0, 40.0, 11]],
-			"intro": "Two kings are fighting outside the walls, and the hills are their stones."
+			"intro": "Two sons of heaven are fighting before the walls, and they are tearing up the hills to do it."
 		},
 		{
 			"type": "escort",
@@ -85,16 +85,19 @@
 			"entry": [2, 40],
 			"after": "square",
 			"main": true,
-			"done": {"title": "She is under the arch", "lore": "Rakshasas, here, today. Someone was waiting for this."},
+			"done": {
+				"title": "She is beneath the arch",
+				"lore": "Rakshasas within the city, on this day of all days. Someone has been waiting for the brothers to fight."
+			},
 			"name": "Vanara mother",
 			"look": "chapala",
 			"tint": "d0a878",
 			"at": [2.0, 40.0],
 			"path": [[7.5, 49.0], [13.0, 58.0], [8.5, 67.0], [4.0, 76.0]],
 			"waves": [{"at": 1, "guards": [["warrior", 14.5, 62.1], ["scout", 11.5, 53.9]]}],
-			"asks": "Prince! My legs are shaking. Take me to the gatehouse, it is stone.",
-			"thanks": "Go on, child. Go to your father.",
-			"danger": "What are they? They are inside the walls!",
+			"asks": "My prince! The walls are falling, and I cannot run. Take me to the gatehouse. It is stone.",
+			"thanks": "I am safe. Go, son of Vali. Go to your father.",
+			"danger": "Rakshasas! They are inside the walls!",
 			"clear": [[2, 40, 10]]
 		},
 		{
@@ -107,14 +110,14 @@
 			"entry": [4, 76],
 			"after": "grandmother",
 			"main": true,
-			"done": {"title": "The gate is free", "lore": "The roaring has stopped."},
+			"done": {"title": "The gate is free", "lore": "Beyond it, the roaring has stopped."},
 			"guards": [
 				{"kind": "warrior", "at": [6.4, 80.2]},
 				{"kind": "warrior", "at": [8.2, 73.6]},
 				{"kind": "scout", "at": [1.6, 71.8]},
 				{"kind": "archer", "at": [-0.2, 78.4]}
 			],
-			"intro": "Shuka's raiders came in over the wall while the whole city was looking the other way.",
+			"intro": "While all Kishkindha watches its king, Shuka's raiders have come over the wall.",
 			"clear": [[4, 76, 9]]
 		},
 		{
@@ -127,7 +130,7 @@
 			"entry": [-9, 92],
 			"after": "looters",
 			"main": true,
-			"done": {"title": "An arrow", "lore": "You heard the string. You did not see who held it."},
+			"done": {"title": "One arrow", "lore": "You heard the bowstring. It sounded like thunder. Then you heard nothing at all."},
 			"clear": [[-9, 92, 5.0]]
 		},
 		{
@@ -141,19 +144,33 @@
 			"after": "gate_run",
 			"main": true,
 			"lines": [
-				["vali", "You shot me while I was fighting another. They told me that you were just, Rama.", 6],
-				["rama", "You drove out your brother and took his wife. This land is under my family's law, and I gave him my word.", 6.5],
-				["vali", "Words. And yet I cannot find the hole in them. Forgive my anger. Look after my son."],
-				["rama", "He will be to you, King Sugriva, what he was to Vali."],
-				["vali", "Brother. We could have had the kingdom and each other. It was not written so."],
-				["vali", "Take this garland. Indra gave it to me. Take it while I still live, or its light goes with me."],
-				["vali", "And take my boy. He is your equal in courage. Be his father now."],
-				["vali", "Angada. Come close. Four things, and then I am done."],
-				["vali", "Know the time and the place, and act as they ask."],
-				["vali", "Bear what is sweet and what is bitter with the same heart."],
-				["vali", "Be true to Sugriva. Never stand with his enemies."],
-				["vali", "Do not cling to anyone. Do not scorn anyone. Walk in the middle."],
-				["angada", "Father. I am here. Father?", 4]
+				[
+					"vali",
+					"I was fighting my brother, Rama, and you struck me from hiding. All the world calls you just. What wrong did I ever do to you?",
+					6
+				],
+				[
+					"rama",
+					"You drove out your younger brother, and you took his wife, who should have been a daughter to you. For that, the law lays this penalty. And I had given him my word.",
+					6.5
+				],
+				[
+					"vali",
+					"It is so. I cannot answer you. Forgive the words I spoke in my pain. I do not grieve for myself. I grieve for Angada, my only son."
+				],
+				["rama", "He shall be to me and to Sugriva all that he was to you. Let your heart be at peace."],
+				[
+					"vali",
+					"Sugriva. It was not written that we two should share a kingdom and love each other as brothers. Do not hold my wrongs against me."
+				],
+				["vali", "Take this golden garland. Indra gave it, and victory lives in it. Take it while I breathe, for when I die its glory goes."],
+				["vali", "And take my son, who is dearer to me than life. In courage he is your equal. Be a father to him."],
+				["vali", "Angada. Come close, my child. Hear me while I can still speak."],
+				["vali", "Know the time, and know the place, and do what they ask of you."],
+				["vali", "Bear what is dear and what is bitter with the same heart."],
+				["vali", "Obey Sugriva. Never stand with those who are his enemies."],
+				["vali", "Love no one too much, and no one too little. Both are great faults. Hold to the middle."],
+				["angada", "Father. I am here. I am here, Father.", 4]
 			],
 			"clear": [[-6, 112, 13]]
 		}
@@ -223,13 +240,19 @@
 		{"at": [-2.6, 119.4], "yaw": 195, "look": "prince", "when": ["done:gate_run"]},
 		{"at": [-9.4, 118.6], "yaw": 160, "look": "hanuman", "when": ["done:gate_run"]}
 	],
-	"places": [{"id": "start", "name": "From the beginning", "what": "A roar at the gates of Kishkindha. The whole city knows the voice."}],
+	"places": [
+		{
+			"id": "start",
+			"name": "From the beginning",
+			"what": "A roar shakes the gates of Kishkindha. It is Sugriva, and he is calling his brother out to fight."
+		}
+	],
 	"ending": {
 		"title": "THE KING IS DEAD",
-		"text": "He was still holding your hand.",
+		"text": "The son of Indra has gone to his father's heaven. His hand is still in yours.",
 		"page": "The King Is Dead",
 		"kicker": "The Duel",
-		"says": "He was still holding your hand."
+		"says": "The son of Indra has gone to his father's heaven. His hand is still in yours."
 	},
 	"meadows": [[0, 0, 9], [2, 40, 10], [13, 58, 6], [4, 76, 8], [-6, 112, 13]],
 	"land": {"middle": [2.0, 56.0], "half": [37.0, 80.0]},

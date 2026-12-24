@@ -32,6 +32,7 @@ var _hero_eyes: SliceLookMod
 var _line_t := 0.0
 var _pick := -1 ## which answer he is looking at; -1 when there is nothing to choose
 var _moved := false
+var _mark := Vector3.INF ## where he stands while they talk
 
 
 static func read(file: String) -> Dictionary:
@@ -166,7 +167,7 @@ func _talk_here() -> Dictionary:
 		var c: Dictionary = _cast.get(t.who, {})
 		if c.is_empty() or not is_instance_valid(c.fig) or c.fig.leaping() or not _in_place(c):
 			continue
-		if c.fig.position.distance_to(lv.hero.position) < NEAR and holds(t.when):
+		if c.fig.position.distance_to(lv.hero.position) < t.get("near", NEAR) and holds(t.when):
 			return t
 	return {}
 
@@ -263,6 +264,10 @@ func _people() -> void:
 				continue # he stays: in a moment he comes along
 			if fig and fig.leaping():
 				continue
+			if fig and want >= 0 and d.cast[who][want].get("walks", false): # he goes there before Angada's eyes
+				c.spot = want
+				c.called = false
+				continue
 			if fig:
 				if fig.bare: # people do not leap into the trees: he goes when nobody looks
 					if want < 0 and fig.position.distance_to(h.position) < 16.0:
@@ -285,6 +290,8 @@ func _people() -> void:
 			continue
 		var s: Dictionary = d.cast[who][want]
 		var at := lv.world.collide(_ground(s.at), 0.4).p as Vector3
+		if s.has("sits"): # on a throne, that high above the ground
+			at = _ground(s.at) + Vector3(0, s.sits, 0)
 		var far := at.distance_to(h.position)
 		if fig == null:
 			if far < (30.0 if s.has("there") or SliceVanara.LOOKS[read("people")[who].look].get("bare", false) else 13.0):
@@ -294,7 +301,15 @@ func _people() -> void:
 			c.fig = null
 		else:
 			fig.eyes.at = h.position + Vector3(0, 1.55, 0) if far < 9.0 else Vector3.INF
-			if not fig.leaping():
+			if s.get("walks", false) and fig.position.distance_to(at) > 0.15:
+				var step := (at - fig.position).limit_length(1.5 * get_process_delta_time())
+				fig.position += step
+				fig.rotation.y = lerp_angle(fig.rotation.y, atan2(step.x, step.z), clampf(get_process_delta_time() * 4.0, 0, 1))
+				fig.play_clip("Walk_Formal", 0.4)
+			elif s.has("sits"):
+				fig.position = at
+				fig.play_clip("Sitting_Idle", 0.4)
+			elif not fig.leaping():
 				var to := (h.position - fig.position) * Vector3(1, 0, 1)
 				var yaw := atan2(to.x, to.z) if far < 5.0 else deg_to_rad(s.yaw)
 				fig.rotation.y = lerp_angle(fig.rotation.y, yaw, clampf(get_process_delta_time() * 4.0, 0, 1))
@@ -327,6 +342,7 @@ func _start(t: Dictionary) -> void:
 	h.crouching = false
 	h.vel = Vector3.ZERO
 	lv.hud.set_play_visible(false)
+	lv.hud.story_box.visible = false
 	if lv.hud.say_box:
 		lv.hud._say_t = 0.0
 	lv.audio.play("click", -10.0)
@@ -336,6 +352,10 @@ func _start(t: Dictionary) -> void:
 	if h.skel and h.skel.find_bone("DEF-head") >= 0 and _hero_eyes == null:
 		_hero_eyes = SliceLookMod.new()
 		h.skel.add_child(_hero_eyes)
+	if t.has("mark"): # the place where he stands for these words
+		_mark = lv.world.collide(_ground(t.mark), 0.5).p
+	else:
+		_mark = Vector3.INF
 	_side = _clear_side()
 	_next()
 
@@ -345,6 +365,11 @@ func fig_of(who: String) -> Node3D:
 		return lv.hero
 	var c: Dictionary = _cast.get(who, {})
 	return c.fig if not c.is_empty() and is_instance_valid(c.fig) else null
+
+
+func _sits(who: String) -> bool:
+	var c: Dictionary = _cast.get(who, {})
+	return c.get("spot", -1) >= 0 and d.cast[who][c.spot].has("sits")
 
 
 func _next() -> void:
@@ -368,7 +393,8 @@ func _next() -> void:
 			if other == null:
 				other = lv.hero
 			f.eyes.at = other.position + Vector3(0, 1.5, 0)
-			f.play_clip("Idle_Talking" if who == l[0] else "Idle", 0.35)
+			var sits := _sits(who)
+			f.play_clip(("Sitting_Talking" if sits else "Idle_Talking") if who == l[0] else ("Sitting_Idle" if sits else "Idle"), 0.35)
 	if _hero_eyes:
 		_hero_eyes.speaks = l[0] == "angada"
 	_aim()
@@ -408,11 +434,15 @@ func _talking(dt: float) -> void:
 		return _stop()
 	_k = move_toward(_k, 1.0, dt * 1.6)
 	_line_t += dt
+	if _mark != Vector3.INF and h.position.distance_to(_mark) > 0.05:
+		h.mover.place(h.position.move_toward(_mark, dt * 3.0))
+		h.position = h.mover.pos
+		h.play_clip("Walk", 0.2)
 	var to := (fig_of(talk.who).position - h.position) * Vector3(1, 0, 1)
 	h.turn_towards(to, dt, 7.0)
 	for who in _cast:
 		var f := fig_of(who) as SliceVanara
-		if f and not f.leaping():
+		if f and not f.leaping() and not _sits(who):
 			var back: Vector3 = (h.position - f.position) * Vector3(1, 0, 1)
 			f.rotation.y = lerp_angle(f.rotation.y, atan2(back.x, back.z), clampf(dt * 6.0, 0, 1))
 	if _hero_eyes:
@@ -456,8 +486,19 @@ func _input(ev: InputEvent) -> void:
 
 
 # ------------------------------------------------------------------ the camera of a talk
+## Where his eyes are: read from his bones, for some sit and some are giants.
 func _head(n: Node3D) -> Vector3:
-	return n.global_position + Vector3(0, 1.72 if n == lv.hero else 1.44 * n.scale.y, 0)
+	if n == lv.hero:
+		return n.global_position + Vector3(0, 1.72, 0)
+	var sk: Skeleton3D = n.skel if n is SliceActor else null
+	var i := sk.find_bone("DEF-head") if sk else -1
+	if i < 0:
+		return n.global_position + Vector3(0, 1.44 * n.scale.y, 0)
+	var top := (sk.global_transform * sk.get_bone_global_rest(i)).origin
+	var now := (sk.global_transform * sk.get_bone_global_pose(i)).origin
+	# he nods and breathes: the picture must not nod with him
+	var y := now.y if absf(now.y - top.y) > 0.25 * n.scale.y else top.y
+	return Vector3(n.global_position.x, y + 0.09 * n.scale.y, n.global_position.z)
 
 
 ## Over the listener's shoulder at the one who speaks.
@@ -469,11 +510,29 @@ func _shot(speaker: Node3D, listener: Node3D, side: float) -> Array:
 	var right := way.cross(Vector3.UP)
 	var near := maxf(0.0, 2.6 - Vector2(a.x - b.x, a.z - b.z).length()) # chest to chest: more from the side
 	# someone as tall as a tree wants room: far enough to see his face and shoulders
-	var big := speaker.scale.y if speaker != lv.hero else 1.0
+	var big := 1.0
+	if speaker is SliceVanara: # his height, and room for a king's ten crowns
+		big = maxf(speaker.scale.y, speaker.scale.y * speaker.model.scale.y * float(SliceVanara.LOOKS[speaker.look].get("room", 1.0)))
+	if listener is SliceVanara and (_seated(listener) or SliceVanara.LOOKS[listener.look].get("heads", false)): # from beside the king, looking down
+		var gap := Vector2(a.x - b.x, a.z - b.z).length()
+		var eye := a - way * clampf(gap - 1.0, 2.6, 5.0) + right * side * 1.1
+		eye.y = lerpf(a.y, b.y, 0.6)
+		return [eye, a + Vector3(0, -0.3, 0) + right * side * 0.1]
 	var back := 1.05 if big < 1.3 else maxf(1.05, 3.3 * big - Vector2(a.x - b.x, a.z - b.z).length())
 	var from := b - way * back + right * side * (0.95 + near * 0.75) + Vector3(0, 0.12, 0)
 	from.y = maxf(from.y, lv.height_at(from.x, from.z) + 0.8)
+	if _seated(speaker): # the one before the throne looks up
+		from = a - way * 6.2 + right * side * 1.5
+		from.y = a.y - 0.85
+		return [from, a + Vector3(0, -0.5, 0) + right * side * 0.12]
 	return [from, a + Vector3(0, -0.27 * (1.0 if big < 1.3 else 0.6 * big), 0) + right * side * 0.12]
+
+
+func _seated(n: Node3D) -> bool:
+	for who in _cast:
+		if _cast[who].get("fig") == n:
+			return _sits(who)
+	return false
 
 
 func _clear_side() -> float:
@@ -506,6 +565,12 @@ func _aim() -> void:
 	if who == null or other == null:
 		return
 	var s := _shot(who, other, _side)
+	var line: Array = talk.lines[at_line]
+	if line.size() > 2 and line[2] is String and line[2] == "wide": # the whole hall, from the floor
+		var a := lv.hero.position
+		var to := (fig_of(talk.who).position - a) * Vector3(1, 0, 1)
+		var right := to.normalized().cross(Vector3.UP)
+		s = [a - to.normalized() * 5.2 + right * _side * 2.6 + Vector3(0, 0.75, 0), a + to * 0.62 + Vector3(0, 2.0, 0)]
 	var push := minf(_line_t * 0.02, 0.16) # drifts in while the words are read
 	var from: Vector3 = s[0].lerp(s[1], push)
 	_view = Transform3D(Basis(), from).looking_at(s[1])

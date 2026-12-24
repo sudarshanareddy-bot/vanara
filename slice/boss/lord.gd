@@ -359,6 +359,8 @@ func _to_his_knees() -> void:
 func _on_held(dt: float, to: Vector3, dist: float) -> void:
 	if plan.get("end", "") == "mercy":
 		_kneel(1.2)
+		if plan.get("route") != "beast":
+			_portrait(dt, 0.2)
 	else:
 		super(dt, to, dist)
 

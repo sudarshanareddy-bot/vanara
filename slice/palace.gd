@@ -22,10 +22,14 @@ static func build_all(l: Node3D) -> void:
 		p._build(spec)
 
 
+var _face := true
+
+
 func _build(s: Dictionary) -> void:
 	var c := Vector2(s.at[0], s.at[1])
 	var deep: float = s.get("deep", 12.0)
 	var wide: float = s.get("wide", 10.0)
+	_face = s.get("face", true)
 	_gold = SliceArsenal._mat(GOLD, 0.34, 0.85)
 	_stone = SliceArsenal._mat(Color(s.get("stone", "4a2c26")), 0.72)
 	_cloth = ShaderMaterial.new()
@@ -228,4 +232,5 @@ func _throne(p: Vector2) -> void:
 	face.material_override = SliceArsenal._mat(Color(0.95, 0.62, 0.2), 0.42, 0.8) # beaten gold, not paint
 	face.transform = Transform3D(Basis(Vector3.UP, PI) * Basis.from_scale(Vector3.ONE * 0.62), Vector3(0, 2.75, 0.55))
 	seat.add_child(face)
+	face.visible = _face # the sun-face of Lanka; Ayodhya's throne has none
 	level.world.add_box(p + Vector2(0, 1.15), Vector2(1.2, 0.75), 0.0, at.y, at.y + 3.6)

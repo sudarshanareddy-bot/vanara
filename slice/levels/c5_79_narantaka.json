@@ -4,7 +4,7 @@
 	"id": "c5_79_narantaka",
 	"name": "Narantaka",
 	"kicker": "CHAPTER FIVE",
-	"intro": "Ravana's son rides a white horse, fast as thought. He goes through whole companies without slowing down.",
+	"intro": "Narantaka, son of Ravana, rides through the host on a horse as swift as thought, and leaves a road of the dead behind him.",
 	"number": 79,
 	"chapter": 5,
 	"source": "Valmiki, Yuddha Kanda 69",
@@ -58,7 +58,7 @@
 			"entry": [-8, 20],
 			"after": "t_go",
 			"main": true,
-			"done": {"title": "He is safe", "lore": "Now it is your turn."},
+			"done": {"title": "He is safe", "lore": "Now Narantaka has seen you."},
 			"name": "Vanara soldier",
 			"look": "runner",
 			"tint": "b89060",
@@ -67,9 +67,9 @@
 			"waves": [{"at": 0, "guards": [["warrior", -5.8, 26.0], ["scout", -3.9, 15.1], ["warrior", -14.3, 18.9]]}],
 			"hp": 170,
 			"pace": 2.5,
-			"asks": "Leave me. He will be back.",
-			"thanks": "He is so fast, prince. You do not see the lance. You only see that you have been hit.",
-			"danger": "Riders!",
+			"asks": "Leave me, my prince. He is coming back.",
+			"thanks": "You never see his lance. You see only the light on it, and then you are lying on the ground.",
+			"danger": "Riders! They are upon us!",
 			"clear": [[-8, 20, 8]]
 		},
 		{
@@ -82,7 +82,7 @@
 			"entry": [6, 38],
 			"after": "wounded",
 			"main": true,
-			"done": {"title": "Hoofbeats", "lore": "The whole field moves out of his way. You do not."},
+			"done": {"title": "Hoofbeats", "lore": "The whole field parts before him. You do not."},
 			"what": "banner",
 			"by": "blow",
 			"blows": 1,
@@ -105,11 +105,17 @@
 			"entry": [6, 38],
 			"after": "lances",
 			"main": true,
-			"done": {"title": "The lance breaks on his chest", "lore": "It breaks like a reed. For the first time in his life Narantaka reins in his horse."},
+			"done": {
+				"title": "The lance breaks upon his breast",
+				"lore": "It breaks like a dry reed. For the first time in his life Narantaka draws in his horse."
+			},
 			"tries": 4,
 			"quick": 1.25,
-			"begin": "Put down your weapon",
-			"who": [["Narantaka", "warrior", "You there! Where is your weapon?"], ["Narantaka", "warrior", "Then die like that!"]],
+			"begin": "Lay down your weapon",
+			"who": [
+				["Narantaka", "warrior", "Who are you, that you stand before me with empty hands?"],
+				["Narantaka", "warrior", "Then die like all the others!"]
+			],
 			"clear": [[6, 38, 9]]
 		}
 	],
@@ -154,16 +160,16 @@
 		{
 			"id": "start",
 			"name": "From the beginning",
-			"what": "Ravana's son rides a white horse, fast as thought. He goes through whole companies without slowing down."
+			"what": "Narantaka, son of Ravana, rides through the host on a horse as swift as thought, and leaves a road of the dead behind him."
 		}
 	],
 	"boss": {"file": "narantaka", "at": [0, 66], "ring": 15.5, "burnt": 15.0, "lamp": "tracks", "goal": "Bring down Narantaka"},
 	"ending": {
-		"title": "EVEN THE GODS SHOUTED",
-		"text": "He has killed the horse as well. That is the part that he will dream about.",
-		"page": "Even the Gods Shouted",
+		"title": "THE GODS REJOICED",
+		"text": "From heaven the gods cry out in praise. The son of Vali stands on the field, with no weapon in his hands.",
+		"page": "The Gods Rejoiced",
 		"kicker": "Narantaka",
-		"says": "He has killed the horse as well. That is the part that he will dream about."
+		"says": "From heaven the gods cry out in praise. The son of Vali stands on the field, with no weapon in his hands."
 	},
 	"meadows": [[0, 0, 9], [-8, 20, 8], [6, 38, 8], [0, 66, 14]],
 	"land": {"middle": [-1.0, 33.0], "half": [34, 57.0]},

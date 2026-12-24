@@ -7,14 +7,14 @@
 				"from": [0.55, 0.5, 0.45],
 				"to": [0.5, 0.45, 0.9],
 				"tag": "Valmiki, Sundara Kanda 15 to 38",
-				"says": "That night, in Ravana's garden, Hanuman sat in an ashoka tree and saw her. She was thin and proud, and afraid of nothing except hope. He spoke Rama's name, very softly, so as not to frighten her."
+				"says": "That night in the ashoka grove, Hanuman found her. Rakshasa women sat round her with drawn swords. She was thin with sorrow, and she had not bowed. Softly, from the tree above, he began to tell the story of Rama."
 			},
 			{
 				"picture": "ravana",
 				"from": [0.5, 0.4, 0.5],
 				"to": [0.5, 0.45, 0.9],
 				"tag": "Valmiki, Sundara Kanda 36 to 40",
-				"says": "He gave her Rama's ring. She gave him the jewel from her hair. \"Two months,\" she said. \"He has given me two months. Tell them that.\""
+				"says": "He gave her Rama's ring, and she wept over it as if Rama himself had come. She gave him the jewel from her hair. \"Two months are left to me,\" she said. \"Tell him that. After that I shall not be alive.\""
 			}
 		]
 	},
@@ -25,26 +25,29 @@
 			"who": "chapala",
 			"when": ["!said:count"],
 			"lines": [
-				["chapala", "Nine boats. Oars wrapped in cloth. And listen: the ones who row are weeping."],
+				["chapala", "Nine boats, with cloth round their oars. My prince, listen. The rowers are weeping."],
 				["angada", "Rakshasas do not weep."],
-				["chapala", "No. Those are fishermen, chained to the benches."],
-				["angada", "Then quietly, until they are free. After that, not quietly."]
+				["chapala", "They are fishermen of this coast. They are chained to the benches."],
+				["angada", "Then not a sound until the last of them is free. After that, let Lanka hear us."]
 			],
-			"calls": "Down. Get down. Look at the water."
+			"calls": "Down, my prince. Look at the water."
 		},
 		{
 			"id": "ice",
 			"who": "shuka",
 			"when": ["done:captain", "!said:ice"],
 			"lines": [
-				["shuka", "You froze the sea. I have to say, I did not have a number for that."],
-				["angada", "Call your guards."],
-				["shuka", "I could."],
-				["angada", "Why don't you?"],
-				["shuka", "One of those fishermen sang while he rowed. My wife used to sing that. He was not supposed to know it."],
-				["shuka", "Four out of ten, I wrote. I shall have to correct it."]
+				["shuka", "So the sea itself obeys you. My king will not believe it."],
+				["angada", "Call your guards, Shuka."],
+				["shuka", "I ought to."],
+				["angada", "Why do you not call?"],
+				[
+					"shuka",
+					"One of those fishermen was singing as he rowed. It was my wife's song. I have not heard it since the night that she died."
+				],
+				["shuka", "I came to count your army, prince. Tonight I have lost the number."]
 			],
-			"calls": "Good evening, prince."
+			"calls": "Peace, son of Vali. I am alone."
 		}
 	]
 }

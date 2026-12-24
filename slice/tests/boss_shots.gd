@@ -176,6 +176,10 @@ func _fair() -> void:
 			h.mover.pos = gate
 			h.mover._go("ground")
 			await _at(gate)
+			if is_instance_valid(lv.boss): # the level may have begun by itself: only one of him
+				lv.demons.erase(lv.boss)
+				lv.boss.queue_free()
+				lv.boss = null
 			lv.stage = "roam"
 			lv._start_boss()
 			h.input_enabled = true

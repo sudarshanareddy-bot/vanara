@@ -7,14 +7,14 @@
 			"who": "laghu",
 			"when": ["!said:reins"],
 			"lines": [
-				["laghu", "He took a cup. A clay cup, prince. All that gold, and he took a cup."],
-				["angada", "Then it is his."],
-				["laghu", "Are you going to kill him?"],
-				["angada", "I do not know."],
-				["laghu", "You always know."],
-				["angada", "Yes. That is what worries me."]
+				["laghu", "Of all that treasure he took one clay cup, my prince. It was his wife's."],
+				["angada", "Then it was never stolen."],
+				["laghu", "He burned the grove, and he sold us to Ravana. Have you come to kill him?"],
+				["angada", "He told Ravana the truth, when it could have cost him his life. I have come to end it. I do not yet know how."],
+				["laghu", "He is afraid of you. He is more afraid of himself."],
+				["angada", "I know. I have seen that look in still water."]
 			],
-			"calls": "Prince, can I drive? No? All right."
+			"calls": "The chariot is ready, my prince. It is listening to you."
 		}
 	],
 	"earned": [{"card": "shukafree", "when": ["stage:won"]}]

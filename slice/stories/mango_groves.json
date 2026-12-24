@@ -8,7 +8,7 @@
 				"!done:baskets"
 			],
 			"who": "dadhimukha",
-			"says": "Vali's boy! My pickers dropped everything and ran. Bring in the baskets before the monkeys do!"
+			"says": "Son of Vali! The rakshasas have driven my people from the orchard. Save the harvest, I beg you!"
 		},
 		{
 			"id": "oil",
@@ -18,7 +18,7 @@
 				"!done:thief"
 			],
 			"who": "dadhimukha",
-			"says": "The oil! He has my lamp oil! Run, boy!"
+			"says": "The sacred oil! He has the oil for the lamp! After him, my prince!"
 		},
 		{
 			"id": "come",
@@ -27,7 +27,7 @@
 				"!entered:keeper"
 			],
 			"who": "dadhimukha",
-			"says": "Good legs. Now come here, under the big mango tree."
+			"says": "Bravely done. Come to me, my prince, beneath the great mango tree."
 		}
 	],
 	"earned": [

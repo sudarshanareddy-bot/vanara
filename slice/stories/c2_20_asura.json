@@ -7,14 +7,14 @@
 				"from": [0.4, 0.5, 0.6],
 				"to": [0.5, 0.5, 0.9],
 				"tag": "Valmiki, Kishkindha Kanda 49 and 50",
-				"says": "They went on. The fire left Angada's hands. There were villages without lamps, and rivers full of teeth, and then days without any water at all."
+				"says": "They went on. The fire had left Angada's hands. They came to villages where no lamp was burning, and to rivers where no one dared to drink. At last there was no water at all."
 			},
 			{
 				"picture": "hanuman",
 				"from": [0.6, 0.3, 0.5],
 				"to": [0.5, 0.4, 0.8],
 				"tag": "Valmiki, Kishkindha Kanda 50",
-				"says": "Then birds flew out of a crack in the hill. Hanuman looked at them for a while. Their wings were wet."
+				"says": "Then birds came out of a cleft in the hill. Hanuman watched them for a long time. Their wings were wet."
 			}
 		]
 	},
@@ -25,19 +25,23 @@
 			"who": "chapala",
 			"when": ["!said:ravana_q"],
 			"lines": [
-				["chapala", "Something taller than a house. It pulled up nine trees to make its bed."],
-				["laghu", "Is it him? Is it Ravana?"],
+				["chapala", "It is taller than a palace gate, my prince. It tore up nine great trees to make its bed."],
+				["laghu", "Is it Ravana? Is Sita here?"],
 				["angada", "..."],
-				["chapala", "Prince? You have gone very quiet."],
+				["chapala", "My prince, will you wait for the others?"],
 				[
 					"?",
 					[
-						["If it is him, he is mine.", "chapala", "I was afraid that you would say that."],
-						["Keep Laghu back.", "chapala", "I will sit on him if I have to."]
+						["If it is Ravana, no one shall wait. He dies here.", "chapala", "Then my spear goes with you. I would not miss that hour."],
+						[
+							"Guard Laghu. I will go in front.",
+							"chapala",
+							"With my life. But I do not like the look in your eyes, my prince. It was in your father's, that day."
+						]
 					]
 				]
 			],
-			"calls": "Angada. Come and see the tracks."
+			"calls": "Angada. Come and see these tracks."
 		}
 	],
 	"earned": [{"card": "asura", "when": ["stage:won"]}]

@@ -131,6 +131,7 @@ func _ready() -> void:
 		missions.append(m)
 		add_child(m)
 		m.lv = self
+	_must_be_seen()
 	_dress()
 	meadow = SliceMeadow.new()
 	add_child(meadow)
@@ -197,6 +198,10 @@ func _ready() -> void:
 	lookouts = SliceLookouts.new()
 	add_child(lookouts)
 	lookouts.setup(self)
+	if not plan.d.duel.is_empty():
+		duel = SliceDuel.new()
+		add_child(duel)
+		duel.setup(self, plan.d.duel)
 	events = SliceEvents.new()
 	add_child(events)
 	events.setup(self)
@@ -601,6 +606,8 @@ func _dress() -> void:
 			var steep := world.grad(px, pz).length()
 			if steep > 0.9 or _in_ruin(px, pz):
 				continue
+			if r < 0.2 and _hides_somebody(px, pz):
+				continue
 			var d := shape_dist(Vector2(px, pz))
 			var open_: bool = plan.d.meadows.any(func(m): return Vector2(px - m[0], pz - m[1]).length() < m[2])
 			if open_ or missions.any(func(m): return m.keeps_clear(px, pz)):
@@ -847,7 +854,48 @@ var tree_kinds: Array = [] ## [kind, x, z] of every living tree, for the map
 var _tree_spots: Array[Vector3] = [] ## x, z and the room each tree wants
 
 
+## Everybody whom the player must see: the people of the story, captives, guards
+## at their posts, whatever a step asks him to find.
+var _seen_spots := PackedVector2Array()
+
+
+func _must_be_seen() -> void:
+	_seen_spots.clear()
+	var add := func(p: Variant) -> void:
+		if p is Array and p.size() >= 2 and (p[0] is float or p[0] is int) and (p[1] is float or p[1] is int):
+			_seen_spots.append(Vector2(p[0], p[1]))
+	if plan.d.story != "":
+		for lines in SliceStory.read(plan.d.story).get("cast", {}).values():
+			for l in lines:
+				add.call(l.at)
+	for l in plan.d.lamps:
+		add.call(l.at)
+	for f in plan.d.folk:
+		add.call(f.at)
+	for m in missions:
+		for key in ["captives", "guards", "marks", "items", "to"]:
+			for q in m.d.get(key, []) if m.d.get(key) is Array else []:
+				add.call(q.get("at", q.beat[0] if q.get("beat", []) else null) if q is Dictionary else q)
+		if m.d.type != "sneak":
+			add.call(m.d.entry)
+
+
+## The camera looks from the south-west (-x, -z). What is tall and stands between
+## it and one of them would cover him.
+func _hides_somebody(x: float, z: float, crown := 1.0) -> bool:
+	for s in _seen_spots:
+		var v := Vector2(x, z) - s
+		if absf(v.x) > 12.0 or absf(v.y) > 12.0:
+			continue
+		var near := -(v.x + v.y) * 0.7071
+		if v.length() < 2.4 + crown or near > 0.0 and near < 5.5 + crown * 2.2 and absf(v.x - v.y) * 0.7071 < 1.6 + crown:
+			return true
+	return false
+
+
 func _room_for_tree(x: float, z: float, gap := 4.5) -> bool:
+	if _hides_somebody(x, z, gap * 0.5):
+		return false
 	for o in [Vector2(2, 0), Vector2(-2, 0), Vector2(0, 2), Vector2(0, -2)]:
 		if world.grad(x + o.x, z + o.y).length() > 0.9:
 			return false
@@ -1152,6 +1200,10 @@ func _mm_build() -> void:
 
 ## Procedural gnarled dead tree, merged into one mesh. Burning ones get fire.
 func _dead_tree(pos: Vector3, s: float, seed_v: int, burning: bool) -> void:
+	if not plan.boss.is_empty(): # no trunk between the camera and a boss's ground
+		var v := Vector2(pos.x - plan.boss_at.x, pos.z - plan.boss_at.z)
+		if v.length() < plan.ring + 9.0 and v.x + v.y < 2.0:
+			return
 	var key := "tree%d" % (absi(seed_v) % 7)
 	if not _scenes.has(key):
 		_scenes[key] = _make_tree_mesh(absi(seed_v) % 7)
@@ -1778,6 +1830,40 @@ func _tick_camera(dt: float) -> void:
 		chest += (chest - _cam_pos).normalized() * 1.1 * low
 	RenderingServer.global_shader_parameter_set("hero_chest", chest)
 	story.lean(cam)
+	_lean_shot(dt)
+
+
+# ------------------------------------------------------------------ a camera of its own for a great moment
+var _shot := Transform3D()
+var _shot_fov := 40.0
+var _shot_k := 0.0
+var _shot_new := 0
+var _shot_pace := 1.6
+
+
+## Whoever wants the picture (a foot that nobody moves, a climb on a giant) asks
+## for it every frame; when nobody does, the usual camera comes back by itself.
+func frame_shot(from: Vector3, at: Vector3, fov := 40.0, follow := 1.0, pace := 1.6) -> void:
+	var want := Transform3D(Basis(), from).looking_at(at)
+	_shot = want if _shot_k <= 0.0 else _shot.interpolate_with(want, clampf(follow, 0.0, 1.0))
+	_shot_fov = fov
+	_shot_new = 3
+	_shot_pace = pace
+
+
+func _lean_shot(dt: float) -> void:
+	_shot_new -= 1
+	var was := _shot_k
+	_shot_k = move_toward(_shot_k, 1.0 if _shot_new > 0 else 0.0, dt / maxf(Engine.time_scale, 0.1) * _shot_pace)
+	if _shot_k <= 0.0:
+		if was > 0.0:
+			cam.fov = 40.0
+		return
+	var k := smoothstep(0.0, 1.0, _shot_k)
+	cam.global_transform = cam.global_transform.interpolate_with(_shot, k)
+	cam.global_position += _kick * 0.5 * k
+	cam.fov = lerpf(cam.fov if _shot_new > 0 and was <= 0.0 else 40.0, _shot_fov, k)
+	RenderingServer.global_shader_parameter_set("hero_room", 1.9)
 
 
 func snap_camera() -> void:
@@ -1991,7 +2077,20 @@ func _on_boss_dead() -> void:
 		if is_instance_valid(d) and not d.dead and d != boss:
 			d.die(Vector3.UP)
 	slow_motion(1.2, 0.25)
-	_end_card()
+	if plan.d.epilogue.is_empty():
+		_end_card()
+	else: # he sees his enemy fall, and then the great moment comes
+		get_tree().create_timer(5.0).timeout.connect(_epilogue)
+
+
+## What closes the level, played by the people themselves.
+func _epilogue() -> void:
+	if duel:
+		duel.queue_free()
+	var s := SliceScene.new()
+	add_child(s)
+	s.over.connect(_end_card)
+	s.play(self, plan.d.epilogue)
 
 
 ## The last task is done, in a level without a boss.
@@ -1999,7 +2098,13 @@ func _level_done() -> void:
 	progress.won()
 	stage = "won"
 	hud.objective("")
-	_end_card()
+	if plan.d.epilogue.is_empty():
+		_end_card()
+	else:
+		_epilogue()
+
+
+var duel: SliceDuel
 
 
 func _end_card() -> void:

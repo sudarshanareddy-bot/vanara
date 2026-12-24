@@ -7,15 +7,15 @@
 			"who": "sugriva",
 			"when": ["done:gate_hold", "!said:home"],
 			"lines": [
-				["sugriva", "What did he say?"],
-				["angada", "No."],
-				["sugriva", "You were gone for three hours. For \"no\"?"],
-				["angada", "He offered me a chair, uncle. And an army. To be avenged on you."],
+				["sugriva", "You are alive. The gods be thanked. What was his answer?"],
+				["angada", "War."],
+				["sugriva", "And he let you come away?"],
+				["angada", "He offered me an army, and your throne, uncle, if I would avenge my father on you."],
 				["sugriva", "...And?"],
-				["angada", "I told him about the time when father carried him under his arm."],
-				["sugriva", "(He laughs. Then he does something he has never done, and puts his arm round Angada's shoulders, and leaves it there.)"]
+				["angada", "I told him that I have a king."],
+				["sugriva", "(Sugriva cannot speak. He takes Vali's son in his arms, and holds him, before the whole host.)"]
 			],
-			"calls": "Nephew! Over here! Are you whole?"
+			"calls": "Angada! My son! Are you wounded?"
 		}
 	],
 	"earned": [{"card": "peak", "when": ["done:peak"]}]

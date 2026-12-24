@@ -2,8 +2,8 @@
  "about": "Killed by Angada, Yuddha Kanda 98.",
  "script": "lord",
  "name": "Mahaparshva",
- "intro": "His mace is as long as a boat. He has come for the biggest crowd he could find, and that is where Laghu is.",
- "hp": 3700,
+ "intro": "The last general of Lanka. He has sworn to Ravana that no one on the left shall live, and Laghu holds the left.",
+ "hp": 4100,
  "speed": 3.6,
  "smoke_share": 0.35,
  "open_bonus": 1.35,
@@ -24,10 +24,10 @@
   {
    "from": 1.0,
    "pause": [
-    0.8,
-    1.3
+    0.58,
+    0.94
    ],
-   "quick": 1.0,
+   "quick": 1.06,
    "opener": "slam",
    "moves": {
     "mace": 5,
@@ -38,10 +38,10 @@
   {
    "from": 0.66,
    "pause": [
-    0.8,
-    1.3
+    0.58,
+    0.94
    ],
-   "quick": 1.0,
+   "quick": 1.06,
    "opener": "call",
    "moves": {
     "mace": 4,
@@ -50,15 +50,15 @@
     "quake": 4,
     "call": 3
    },
-   "says": "He steps over the fallen without looking down"
+   "says": "He walks over the fallen, and does not look down"
   },
   {
    "from": 0.33,
    "pause": [
-    0.8,
-    1.3
+    0.58,
+    0.94
    ],
-   "quick": 1.18,
+   "quick": 1.25,
    "opener": "quake3",
    "moves": {
     "mace3": 5,
@@ -67,7 +67,7 @@
     "quake3": 4,
     "rocks4": 3
    },
-   "says": "You do not hear the drums any more"
+   "says": "On the left the shouting has stopped"
   }
  ],
  "moves": {
@@ -81,14 +81,14 @@
      "wind": 1.0,
      "arc": 180,
      "range": 4.8,
-     "dmg": 21
+     "dmg": 25
     },
     {
      "clip": "Sword_Regular_C",
      "wind": 0.75,
      "arc": 180,
      "range": 4.8,
-     "dmg": 19
+     "dmg": 23
     }
    ]
   },
@@ -102,21 +102,21 @@
      "wind": 0.85,
      "arc": 180,
      "range": 4.8,
-     "dmg": 18
+     "dmg": 22
     },
     {
      "clip": "Sword_Regular_C",
      "wind": 0.6,
      "arc": 180,
      "range": 4.8,
-     "dmg": 17
+     "dmg": 20
     },
     {
      "clip": "Sword_Regular_A",
      "wind": 0.95,
      "arc": 360,
      "range": 5.0,
-     "dmg": 23
+     "dmg": 28
     }
    ],
    "tired": 1.4
@@ -127,8 +127,8 @@
    "far": 8.0,
    "wind": 1.15,
    "radius": 5.0,
-   "dmg": 30,
-   "open": 3.0
+   "dmg": 36,
+   "open": 2.64
   },
   "rocks": {
    "kind": "hurl",
@@ -138,7 +138,7 @@
    "what": "stone",
    "shots": 2,
    "radius": 2.2,
-   "dmg": 17,
+   "dmg": 20,
    "every": 5
   },
   "rocks4": {
@@ -149,7 +149,7 @@
    "what": "stone",
    "shots": 4,
    "radius": 2.2,
-   "dmg": 15,
+   "dmg": 18,
    "every": 8
   },
   "rush": {
@@ -159,8 +159,8 @@
    "wind": 1.1,
    "width": 2.6,
    "pace": 17.0,
-   "dmg": 24,
-   "open": 3.2,
+   "dmg": 29,
+   "open": 2.82,
    "tired": 1.3,
    "every": 7
   },
@@ -170,7 +170,7 @@
    "far": 20.0,
    "wind": 1.1,
    "rings": 1,
-   "dmg": 16,
+   "dmg": 19,
    "every": 9
   },
   "quake3": {
@@ -179,7 +179,7 @@
    "far": 20.0,
    "wind": 1.1,
    "rings": 3,
-   "dmg": 11,
+   "dmg": 13,
    "every": 9
   },
   "call": {
@@ -227,5 +227,5 @@
  "adorn": [
   "crown"
  ],
- "last": "All this... for a slinger?"
+ "last": "The gate is yours... look now... what it has cost you..."
 }

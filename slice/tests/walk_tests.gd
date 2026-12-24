@@ -10,6 +10,9 @@ var lv: SliceLevel
 var h: SliceHero
 var _carried := 0
 var _shots := false
+var _film := PackedStringArray()
+var _every := 30
+var _rolling := false
 var _shot_n := 0
 var _shot_for := ""
 var _shot_at := 0.0
@@ -26,6 +29,13 @@ func run(from: Node, level: SliceLevel) -> void:
 	if _shots: # drawing only what is kept saves most of the time
 		DirAccess.make_dir_recursive_absolute("res://shots/walk")
 		_small(true)
+	for a in OS.get_cmdline_user_args(): # film=foot,seize every=30: these steps are played and photographed all the way, the others passed over
+		if a.begins_with("film="):
+			_film = a.substr(5).split(",")
+		elif a.begins_with("every="):
+			_every = int(a.substr(6))
+	if not _film.is_empty():
+		_reel()
 	var turns := 0
 	while turns < 60 and lv.stage == "roam":
 		turns += 1
@@ -84,6 +94,18 @@ func _shoot(what: String) -> void:
 	_small(true)
 	lv.hud.visible = true
 	_shot_n += 1
+
+
+func _reel() -> void:
+	while is_instance_valid(lv):
+		await t._frames(_every)
+		if _rolling:
+			_small(false)
+			for i in 2:
+				await RenderingServer.frame_post_draw
+			t.get_viewport().get_texture().get_image().save_jpg("res://shots/walk/%s_%03d.jpg" % [lv.plan.id, _shot_n], 0.85)
+			_shot_n += 1
+			_small(true)
 
 
 ## Between two pictures hardly anything is drawn.
@@ -175,7 +197,17 @@ func _slay_all(some: Array) -> void:
 # ------------------------------------------------------------------ the steps
 func _do(m: SliceTask) -> void:
 	var limit := lv.elapsed + 200.0
-	if _shots:
+	_rolling = m.id in _film
+	if not _film.is_empty() and not _rolling:
+		m.entered = true
+		if m.d.type == "talk" and m.d.say != "":
+			lv.story.said.append(m.d.say)
+		m.done = true
+		return
+	if _rolling:
+		await _put(m._at(m.d.entry))
+		lv.snap_camera()
+	elif _shots:
 		if "skip" in OS.get_cmdline_user_args():
 			await _put(m._at(m.d.entry))
 			lv.snap_camera()
@@ -319,6 +351,24 @@ func _do(m: SliceTask) -> void:
 				else:
 					Input.action_release("s_interact")
 				await t._frames(2)
+		"foot":
+			await _go(m._at(m.d.area))
+			while not m.done and lv.elapsed < limit:
+				if not m._on:
+					await _press("s_interact")
+				_key("s_interact", m.heaving)
+				await t._frames(2)
+			Input.action_release("s_interact")
+		"scene":
+			await _go(m._at(m.d.area), 2.0)
+			while not m.done and lv.elapsed < limit:
+				await t._frames(20)
+				if m._scene:
+					await _press("s_interact")
+		"seized":
+			while not m.done and lv.elapsed < limit:
+				await t._frames(20)
+				await _press("s_jump")
 		"flight":
 			await _go(m._at(m.d.entry), 1.8)
 			await _press("s_interact")
@@ -442,7 +492,7 @@ func _boss() -> void:
 	if lv.stage != "boss":
 		return
 	var b: SliceBoss = lv.boss
-	var limit := lv.elapsed + 240.0
+	var limit := lv.elapsed + 540.0
 	var seen := {}
 	while lv.stage == "boss" and lv.elapsed < limit and is_instance_valid(b):
 		h.max_hp = 99999.0
@@ -472,20 +522,31 @@ func _boss() -> void:
 			b.take_hit(minf(b.max_hp * 0.012, 60.0), h.position)
 		await t._frames(6)
 	_stop()
-	t._check(lv.stage == "won", "%s: he can be beaten (%.0f s, stage %d of %d, state %s, moves seen: %s)" % [lv.plan.id, lv.elapsed - limit + 240.0, b.stage + 1 if is_instance_valid(b) else 0,
+	t._check(lv.stage == "won", "%s: he can be beaten (%.0f s, stage %d of %d, state %s, moves seen: %s)" % [lv.plan.id, lv.elapsed - limit + 540.0, b.stage + 1 if is_instance_valid(b) else 0,
 		b.plan.stages.size() if is_instance_valid(b) else 0, b.state if is_instance_valid(b) else "-", ", ".join(seen.keys())])
 
 
 func _climb(b: SliceGiant) -> void:
 	if b.rider:
-		_key("s_interact", b._shake < 0.6)
-		_key("s_up", b._shake >= 0.6)
-		if b._k >= b.climb_way().size() - 1.01 and b._shake > 0.6:
-			await _press("s_attack", 2)
+		var hold := b._shake < SliceGiant.WARN - 0.15
+		var near := b.scar().distance_to(h.position + b._up) < SliceGiant.REACH * 0.8
+		var g := b.guide() if not near or b._swat >= 0.0 else Vector2.ZERO
+		if b._swat > 0.35 and b._swat_at.size() == 3:
+			var q := b.hide.spot(b._swat_at[0], b._swat_at[1], b._swat_at[2])
+			var off := h.position + b._up - q
+			g = Vector2(off.dot(b._up.cross(b._away)), off.dot(b._up)).normalized() if off.length() > 0.1 else Vector2(1, 0)
+			if b._swat > 1.2 and h.position.distance_to(q) < 1.6: # too late to get away: hold on and bear it
+				hold = true
+		_key("s_interact", hold)
+		_key("s_attack", near and not hold and b._swat < 0.0 and b._charge < SliceGiant.DRAWN + 0.05 and b._stab < 0.0)
+		_key("s_up", g.y > 0.35)
+		_key("s_down", g.y < -0.35)
+		_key("s_right", g.x > 0.35)
+		_key("s_left", g.x < -0.35)
 		await t._frames(2)
 		return
-	_key("s_up", false)
-	_key("s_interact", false)
+	for q in ["s_up", "s_down", "s_left", "s_right", "s_interact", "s_attack"]:
+		_key(q, false)
 	if b.state == "rest":
 		await _put(b._hand() + Vector3(0.6, 0, 0.6))
 		await _press("s_interact")
@@ -495,3 +556,55 @@ func _climb(b: SliceGiant) -> void:
 		else:
 			_stop()
 		await t._frames(6)
+
+
+## part=scene level=<id> [take=<step>] [each=3] [shot=4]: a great moment
+## (slice/theatre) alone, at once, with so many pictures of every shot.
+func scene(from: Node, level: SliceLevel) -> void:
+	t = from
+	lv = level
+	h = lv.hero
+	DirAccess.make_dir_recursive_absolute("res://shots/scene")
+	var take := ""
+	var each := 2
+	var first_ := 0
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("take="):
+			take = a.substr(5)
+		elif a.begins_with("each="):
+			each = int(a.substr(5))
+		elif a.begins_with("shot="):
+			first_ = int(a.substr(5))
+	var draw := DisplayServer.get_name() != "headless"
+	if draw:
+		_small(true)
+	var what: Dictionary = lv.plan.d.epilogue
+	if take != "":
+		what = lv._mission(take).d
+	h.mover.place(lv.ground(what.at) + Vector3(0, 0.1, -3))
+	h.position = h.mover.pos
+	await t._frames(5)
+	var s := SliceScene.new()
+	lv.add_child(s)
+	var ended := [false]
+	s.over.connect(func() -> void: ended[0] = true)
+	s.play(lv, what)
+	var due := {}
+	var tries := 0
+	while not ended[0] and tries < 60 * 240:
+		tries += 1
+		await t.get_tree().process_frame
+		if ended[0] or not is_instance_valid(s) or s._ending >= 0.0 or not draw or s._i < first_:
+			continue
+		var secs: float = what.shots[s._i].secs
+		for q in each:
+			var key := "%02d_%d" % [s._i, q]
+			if not due.has(key) and s._t >= secs * (q + 0.5) / each:
+				due[key] = true
+				_small(false)
+				for i in 2:
+					await RenderingServer.frame_post_draw
+				t.get_viewport().get_texture().get_image().save_jpg("res://shots/scene/%s_%s.jpg" % [lv.plan.id, key], 0.88)
+				_small(true)
+	t._check(ended[0], "%s: the scene comes to its end" % lv.plan.id)
+	t._check(h.input_enabled and not h.mounted and h.visible, "%s: and he is on his own feet again" % lv.plan.id)

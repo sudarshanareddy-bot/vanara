@@ -2,8 +2,8 @@
  "about": "Makara of the Deep",
  "script": "giant",
  "name": "Makara of the Deep",
- "intro": "Ravana's chain is round its neck. It has not slept since the bridge began.",
- "hp": 3000,
+ "intro": "The chains of Ravana are sunk into its flesh. It is mad with pain, and it is devouring the bridge.",
+ "hp": 3400,
  "speed": 0.0,
  "smoke_share": 0.35,
  "open_bonus": 1.35,
@@ -19,10 +19,10 @@
   {
    "from": 1.0,
    "pause": [
-    0.9,
-    1.4
+    0.65,
+    1.01
    ],
-   "quick": 1.0,
+   "quick": 1.06,
    "opener": "spit",
    "moves": {
     "bite": 5,
@@ -32,10 +32,10 @@
   {
    "from": 0.66,
    "pause": [
-    0.8,
-    1.2
+    0.58,
+    0.86
    ],
-   "quick": 1.0,
+   "quick": 1.06,
    "opener": "wave",
    "moves": {
     "bite": 6,
@@ -43,15 +43,15 @@
     "wave": 4,
     "drink": 3
    },
-   "says": "The sea turns round it in a ring"
+   "says": "The whole sea turns about it"
   },
   {
    "from": 0.33,
    "pause": [
-    0.7,
-    1.1
+    0.5,
+    0.79
    ],
-   "quick": 1.15,
+   "quick": 1.22,
    "opener": "wave2",
    "moves": {
     "bite": 6,
@@ -59,7 +59,7 @@
     "wave2": 4,
     "drink": 3
    },
-   "says": "One chain is left"
+   "says": "One chain still holds it"
   }
  ],
  "moves": {
@@ -69,9 +69,10 @@
    "far": 40,
    "wind": 1.3,
    "radius": 3.4,
-   "dmg": 26,
+   "dmg": 31,
    "rest": 4.5,
-   "every": 6
+   "every": 6,
+   "open": 0.88
   },
   "spit": {
    "kind": "volley",
@@ -81,7 +82,7 @@
    "what": "stone",
    "shots": 5,
    "radius": 1.7,
-   "dmg": 13,
+   "dmg": 16,
    "every": 8
   },
   "spit6": {
@@ -92,7 +93,7 @@
    "what": "stone",
    "shots": 9,
    "radius": 1.7,
-   "dmg": 12,
+   "dmg": 14,
    "every": 8
   },
   "wave": {
@@ -101,7 +102,7 @@
    "far": 20.0,
    "wind": 1.2,
    "rings": 1,
-   "dmg": 15,
+   "dmg": 18,
    "every": 9
   },
   "wave2": {
@@ -110,7 +111,7 @@
    "far": 20.0,
    "wind": 1.2,
    "rings": 3,
-   "dmg": 14,
+   "dmg": 17,
    "every": 10
   },
   "drink": {
@@ -120,10 +121,10 @@
    "wind": 0.9,
    "last": 3.6,
    "force": 4.2,
-   "dmg": 16,
+   "dmg": 19,
    "every": 15,
-   "open": 2.6,
-   "says": "It drinks the whole sea in. Get behind a stone!"
+   "open": 2.29,
+   "says": "It is swallowing the sea! Get behind a stone!"
   }
  },
  "arena": {
@@ -165,6 +166,6 @@
  "bleeds": false,
  "wall": "spray",
  "end": "mercy",
- "last": "The chain falls off. It looks at you for a long moment. Then the whirlpool closes, and the sea is flat.",
- "hint": "Its scales are too thick. Wait until it bites the rock, then climb its neck and break the chain"
+ "last": "The last chain falls. The great beast looks at you for a long moment. Then the whirlpool closes, and the sea is still.",
+ "hint": "No weapon can pierce its scales. When it bites the rock, climb its neck and break the chains"
 }

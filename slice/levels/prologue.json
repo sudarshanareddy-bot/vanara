@@ -92,7 +92,7 @@
 		["k_peepal", 18, 50, 10.5], ["k_mango", -6, 3, 7.5]
 	],
 	"boughs": [["k_peepal", -6.8, 25, 0, 29], ["k_peepal", -1.8, 37.8, 0, 30], ["k_peepal", 0.6, 80.2, 2, 89]],
-	"burning": [[10, 21], [-10, 35], [12, 94], [-9, 84], [-15, 118], [8, 126]],
+	"burning": [[10, 21], [-10, 35], [12, 94], [-9, 84], [-10, 138], [8, 126]],
 	"palms": [[3.6, 12.5], [-4, 19.5], [8.5, 31], [9.5, 84.5], [-7, 91.5], [-12.5, 116.5], [4.5, 129], [-5, 132]],
 	"great": [[4.5, 29], [4.5, 91.8], [2.5, 112.5]],
 	"stones": [{"id": "trail", "at": [-5.2, 10.2]}, {"id": "shrine", "at": [14.5, 51.5]}, {"id": "gate", "at": [-3, 107]}],
@@ -110,7 +110,7 @@
 			"turn": 0.15,
 			"stones": [
 				[0, -0.6, 0.6, 2, 0, -2, 3.1], [0, 3.2, 0.6, 1.8, 0, -2, 4.9], [0.1, 6.2, 0.6, 1.2, 0, -2, 1.9],
-				[-3.4, -5.6, 2.8, 0.55, 0, -2, 3.4], [2.3, 1.4, 0.7, 0.5, 0.5, -1, 0.8]
+				[-3.4, -5.6, 2.8, 0.55, 0, -2, 0.9], [2.3, 1.4, 0.7, 0.5, 0.5, -1, 0.8]
 			]
 		}
 	],
@@ -230,7 +230,7 @@
 		"lamp": "smoke",
 		"goal": "Bring down Vikata",
 		"calls": "Vikata calls his warband",
-		"calls_none": "Vikata calls, and nobody comes",
+		"calls_none": "Vikata calls, and no one is left to answer",
 		"returns": [
 			{"kind": "chital", "at": [-2, 118]},
 			{"kind": "chital", "at": [-8, 124]},
@@ -242,10 +242,10 @@
 	},
 	"ending": {
 		"title": "VIKATA IS BEATEN",
-		"text": "He laughs, comes apart into smoke and is gone. Where he knelt lies a seal: the mark of Shuka the spy, from Lanka.",
+		"text": "\"My king has already seen your death,\" he says, and is smoke, and is gone. Where he knelt lies a seal with the mark of Shuka, the spy of Lanka.",
 		"page": "The grove is free",
 		"kicker": "End of the prologue",
-		"says": "Beaten, Vikata laughs, comes apart into smoke and is gone. Where he knelt lies a seal: the mark of Shuka the spy, from Lanka."
+		"says": "\"My king has already seen your death,\" said Vikata, and was smoke, and was gone. Where he had knelt lay a seal with the mark of Shuka, the spy of Lanka."
 	},
 	"animals": [
 		{"kind": "dhole", "at": [3.6, 7.5]},
@@ -318,21 +318,21 @@
 			"id": "grove",
 			"name": "The Elephant's Back",
 			"at": [22, 11],
-			"says": "There in the east lies Kishkindha, the city in the rock. My father is king there.",
+			"says": "In the east lies Kishkindha, the city within the mountain. My father is king there.",
 			"shows": ["Kishkindha"]
 		},
 		{
 			"id": "middle",
 			"name": "The Hawk's Seat",
 			"at": [-30, 91],
-			"says": "That is Rishyamukha. My uncle Sugriva hides on it, with four friends. Lake Pampa lies at its foot.",
+			"says": "Rishyamukha. My uncle Sugriva lives there in exile, with four who stayed true to him. Lake Pampa lies at its foot.",
 			"shows": ["Rishyamukha", "Lake Pampa", "Matanga's hermitage"]
 		},
 		{
 			"id": "gate",
 			"name": "The Broken Tooth",
 			"at": [26, 129],
-			"says": "The clouds always hang on Prasravana. When the great rains come, its caves stay dry.",
+			"says": "Prasravana, mountain of streams. The clouds never leave it.",
 			"shows": ["Prasravana"]
 		}
 	]

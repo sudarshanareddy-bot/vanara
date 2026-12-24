@@ -2,8 +2,8 @@
  "about": "The Ten-Faced Guard",
  "script": "lord",
  "name": "The Ten-Faced Guard",
- "intro": "Ravana's last guard: one body, ten masks, ten tricks. Above you, the gods have come to watch.",
- "hp": 5200,
+ "intro": "Ravana's last guard. It has one body and ten faces, and every face is a power that he stole. Above the field, the gods are watching.",
+ "hp": 5800,
  "speed": 3.6,
  "smoke_share": 0.35,
  "open_bonus": 1.35,
@@ -23,10 +23,10 @@
   {
    "from": 1.0,
    "pause": [
-    0.8,
-    1.3
+    0.58,
+    0.94
    ],
-   "quick": 1.0,
+   "quick": 1.06,
    "opener": "smoke",
    "moves": {
     "smoke": 5,
@@ -41,24 +41,24 @@
      "vayu"
     ],
     "secs": 9,
-    "says": "The wind takes his smoke!",
-    "hint": "The first mask is smoke. Call the wind"
+    "says": "The wind has taken his smoke! Strike!",
+    "hint": "The first face is smoke. Vayu lends you the wind"
    }
   },
   {
    "from": 0.9,
    "pause": [
-    0.8,
-    1.3
+    0.58,
+    0.94
    ],
-   "quick": 1.0,
+   "quick": 1.06,
    "opener": "ghosts",
    "moves": {
     "ghosts": 6,
     "cut": 4,
     "slam": 2
    },
-   "says": "The second mask: many",
+   "says": "The second face: the liar",
    "lends": "surya",
    "guard": {
     "share": 0.12,
@@ -66,24 +66,24 @@
      "surya"
     ],
     "secs": 9,
-    "says": "The sun knows which one is real!",
-    "hint": "The second mask lies. Show it the sun"
+    "says": "The Sun has found the true one! Strike!",
+    "hint": "The second face is a lie. Surya lends you his light"
    }
   },
   {
    "from": 0.8,
    "pause": [
-    0.8,
-    1.3
+    0.58,
+    0.94
    ],
-   "quick": 1.0,
+   "quick": 1.06,
    "opener": "trees",
    "moves": {
     "trees": 5,
     "cut": 4,
     "slam": 2
    },
-   "says": "The third mask: thorns",
+   "says": "The third face: the dead forest",
    "lends": "agni",
    "guard": {
     "share": 0.12,
@@ -92,24 +92,24 @@
      "fire"
     ],
     "secs": 9,
-    "says": "He burns!",
-    "hint": "The third mask is dead wood. Fire"
+    "says": "He burns! Strike!",
+    "hint": "The third face is dead wood. Agni lends you his fire"
    }
   },
   {
    "from": 0.7,
    "pause": [
-    0.8,
-    1.3
+    0.58,
+    0.94
    ],
-   "quick": 1.0,
+   "quick": 1.06,
    "opener": "rush",
    "moves": {
     "rush": 6,
     "cut": 4,
     "slam": 2
    },
-   "says": "The fourth mask: the bull",
+   "says": "The fourth face: the charging bull",
    "lends": "ashvins",
    "guard": {
     "share": 0.12,
@@ -117,24 +117,24 @@
      "ashvins"
     ],
     "secs": 9,
-    "says": "He does not know which of you to look at!",
-    "hint": "The fourth mask sees only one enemy. Be two"
+    "says": "He cannot face you both! Strike!",
+    "hint": "The fourth face sees one enemy only. The Ashvins stand beside you"
    }
   },
   {
    "from": 0.6,
    "pause": [
-    0.8,
-    1.3
+    0.58,
+    0.94
    ],
-   "quick": 1.0,
+   "quick": 1.06,
    "opener": "lanes",
    "moves": {
     "lanes": 5,
     "cut": 4,
     "slam": 2
    },
-   "says": "The fifth mask: fire",
+   "says": "The fifth face: the burning city",
    "lends": "varuna",
    "guard": {
     "share": 0.12,
@@ -143,24 +143,24 @@
      "ice"
     ],
     "secs": 9,
-    "says": "Ice in the fire!",
-    "hint": "The fifth mask burns. Freeze it"
+    "says": "The fire is dead! Strike!",
+    "hint": "The fifth face is fire. Varuna lends you the waters"
    }
   },
   {
    "from": 0.5,
    "pause": [
-    0.8,
-    1.3
+    0.58,
+    0.94
    ],
-   "quick": 1.0,
+   "quick": 1.06,
    "opener": "quake",
    "moves": {
     "quake": 5,
     "cut3": 4,
     "slam": 2
    },
-   "says": "The sixth mask: the earthquake",
+   "says": "The sixth face: the breaker of the earth",
    "lends": "vishvakarma",
    "guard": {
     "share": 0.12,
@@ -168,24 +168,24 @@
      "vishvakarma"
     ],
     "secs": 9,
-    "says": "The ground obeys you now!",
-    "hint": "The sixth mask shakes the ground. Raise a stone under him"
+    "says": "The earth obeys you! Strike!",
+    "hint": "The sixth face breaks the earth. Vishvakarma lends you his hand: raise the stone beneath him"
    }
   },
   {
    "from": 0.4,
    "pause": [
-    0.8,
-    1.3
+    0.58,
+    0.94
    ],
-   "quick": 1.0,
+   "quick": 1.06,
    "opener": "rocks",
    "moves": {
     "rocks": 6,
     "cut3": 3,
     "slam": 2
    },
-   "says": "The seventh mask: the mountain",
+   "says": "The seventh face: the thrower of mountains",
    "lends": "ocean",
    "guard": {
     "share": 0.12,
@@ -193,24 +193,24 @@
      "ocean"
     ],
     "secs": 9,
-    "says": "The sea holds his mountain up!",
-    "hint": "The seventh mask throws mountains. Let the sea hold him"
+    "says": "The Ocean holds him fast! Strike!",
+    "hint": "The seventh face throws mountains. Let the Ocean bear them, as it bore the bridge"
    }
   },
   {
    "from": 0.3,
    "pause": [
-    0.8,
-    1.3
+    0.58,
+    0.94
    ],
-   "quick": 1.0,
+   "quick": 1.06,
    "opener": "arrows",
    "moves": {
     "arrows": 5,
     "hunt": 3,
     "slam": 4
    },
-   "says": "The eighth mask: serpents",
+   "says": "The eighth face: the lord of serpents",
    "lends": "garuda",
    "guard": {
     "share": 0.12,
@@ -218,17 +218,17 @@
      "garuda"
     ],
     "secs": 14,
-    "says": "The serpents flee!",
-    "hint": "The eighth mask is a nest of serpents. Spread Garuda's wings"
+    "says": "The serpents flee from you! Strike!",
+    "hint": "The eighth face is a nest of serpents. Garuda lends you his wings"
    }
   },
   {
    "from": 0.2,
    "pause": [
-    0.8,
-    1.3
+    0.58,
+    0.94
    ],
-   "quick": 1.12,
+   "quick": 1.19,
    "opener": "cut3",
    "moves": {
     "cut3": 4,
@@ -236,7 +236,7 @@
     "quake": 3,
     "slam": 2
    },
-   "says": "The ninth mask: armour of black iron",
+   "says": "The ninth face: black iron",
    "lends": "indra",
    "guard": {
     "share": 0.12,
@@ -244,22 +244,22 @@
      "indra"
     ],
     "secs": 9,
-    "says": "Lightning loves iron!",
-    "hint": "The ninth mask is iron. Call your grandfather"
+    "says": "The thunderbolt has struck him! Strike!",
+    "hint": "The ninth face is iron. Call upon Indra, your grandfather"
    }
   },
   {
    "from": 0.1,
    "pause": [
-    1.4,
-    2.0
+    1.01,
+    1.44
    ],
-   "quick": 0.9,
+   "quick": 0.95,
    "moves": {
     "face": 5,
     "slam": 3
    },
-   "says": "The tenth mask comes off. It is your father's face",
+   "says": "The tenth face is your father's",
    "bare": true,
    "silent": true,
    "guard": {
@@ -268,8 +268,8 @@
      "fist"
     ],
     "secs": 999,
-    "says": "Goodbye, Father.",
-    "hint": "No weapon will do. Use your bare hands"
+    "says": "Forgive me, Father.",
+    "hint": "No god can help you here. Lay down your weapon, and strike with your bare hand"
    }
   }
  ],
@@ -284,14 +284,14 @@
      "wind": 0.9,
      "arc": 160,
      "range": 4.4,
-     "dmg": 18
+     "dmg": 22
     },
     {
      "clip": "Sword_Regular_C",
      "wind": 0.65,
      "arc": 160,
      "range": 4.4,
-     "dmg": 16
+     "dmg": 19
     }
    ]
   },
@@ -305,21 +305,21 @@
      "wind": 0.8,
      "arc": 160,
      "range": 4.4,
-     "dmg": 16
+     "dmg": 19
     },
     {
      "clip": "Sword_Regular_C",
      "wind": 0.6,
      "arc": 160,
      "range": 4.4,
-     "dmg": 15
+     "dmg": 18
     },
     {
      "clip": "Sword_Regular_A",
      "wind": 0.9,
      "arc": 360,
      "range": 4.6,
-     "dmg": 19
+     "dmg": 23
     }
    ],
    "tired": 1.3
@@ -330,8 +330,8 @@
    "far": 8.0,
    "wind": 1.1,
    "radius": 4.4,
-   "dmg": 26,
-   "open": 3.0
+   "dmg": 31,
+   "open": 2.64
   },
   "smoke": {
    "kind": "step",
@@ -345,7 +345,7 @@
     "wind": 0.8,
     "arc": 150,
     "range": 4.2,
-    "dmg": 15
+    "dmg": 18
    }
   },
   "ghosts": {
@@ -355,7 +355,7 @@
    "count": 4,
    "last": 10,
    "every": 12,
-   "open": 3.4,
+   "open": 2.99,
    "says": "Five masks. One shadow"
   },
   "trees": {
@@ -366,7 +366,7 @@
    "what": "timber",
    "shots": 3,
    "radius": 2.2,
-   "dmg": 15,
+   "dmg": 18,
    "every": 4
   },
   "rush": {
@@ -376,8 +376,8 @@
    "wind": 1.05,
    "width": 2.6,
    "pace": 17.0,
-   "dmg": 21,
-   "open": 3.2,
+   "dmg": 25,
+   "open": 2.82,
    "tired": 1.3,
    "every": 4
   },
@@ -388,7 +388,7 @@
    "wind": 1.25,
    "count": 5,
    "wide": 1.6,
-   "dmg": 15,
+   "dmg": 18,
    "every": 5,
    "spread": 0.4
   },
@@ -398,7 +398,7 @@
    "far": 20.0,
    "wind": 1.1,
    "rings": 3,
-   "dmg": 13,
+   "dmg": 16,
    "every": 5
   },
   "rocks": {
@@ -409,7 +409,7 @@
    "what": "stone",
    "shots": 4,
    "radius": 2.6,
-   "dmg": 15,
+   "dmg": 18,
    "every": 5
   },
   "arrows": {
@@ -420,7 +420,7 @@
    "what": "arrow",
    "shots": 12,
    "radius": 1.4,
-   "dmg": 11,
+   "dmg": 13,
    "every": 6,
    "each": 0.2
   },
@@ -436,7 +436,7 @@
     "wind": 0.8,
     "arc": 150,
     "range": 4.2,
-    "dmg": 13
+    "dmg": 16
    },
    "then": "slam"
   },
@@ -450,7 +450,7 @@
      "wind": 1.3,
      "arc": 120,
      "range": 4.0,
-     "dmg": 12
+     "dmg": 14
     }
    ]
   }
@@ -487,5 +487,5 @@
  "adorn": [
   "masks"
  ],
- "last": "The mask breaks in two. There was nobody behind it at all."
+ "last": "The face breaks in two. There was no one behind it."
 }

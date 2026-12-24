@@ -195,3 +195,15 @@ A plain list of everything not done yet in Vanara. Ticked items are done.
 - [ ] No real music or voices; the models of the story's people are stand-ins.
 - [ ] Section numbers on some lore cards are from memory: only those marked as checked were checked.
 - [ ] Speed on a real graphics card is not measured in the new levels.
+
+## v0.31.0 (24 Dec, Reddy's first playtest of the whole story)
+
+- [x] Every line of dialogue rewritten in a grave epic voice, close to Valmiki.
+- [x] Ravana's court: ten heads in the picture, Angada's foot, the four who seize him, the leap through the roof.
+- [x] Giants are climbed hand over hand on their real skin, with a close camera, a wound to strike and a hand to dodge.
+- [x] Every boss is tougher and less predictable; Vikata vanishes in smoke and comes back suddenly.
+- [x] The last fight: Rama and Ravana duel in chariots above it; then the arrow of Brahma, played by the people themselves (`slice/theatre`).
+- [x] The coronation and the homecoming end in scenes of their own.
+- [x] No tall plant hides anybody the player must see, in any level.
+- [ ] Reddy's verdict, then side levels. The 74 approved story models (branch claude/project-thread-t4m9ot) are not in yet.
+- [ ] People's faces are plain when the camera comes close; new models would help most there.

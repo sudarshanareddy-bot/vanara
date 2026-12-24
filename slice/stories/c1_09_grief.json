@@ -7,7 +7,7 @@
 				"from": [0.4, 0.4, 0.5],
 				"to": [0.5, 0.5, 0.9],
 				"tag": "Valmiki, Kishkindha Kanda 26",
-				"says": "Sugriva was crowned king with water from the rivers and the seas. Rama asked for one thing: that Vali's son be named crown prince. Then the clouds came up from the south, and it began to rain."
+				"says": "Sugriva was made king with water from the holy rivers and the four seas. Rama asked that Vali's son be named crown prince. Then the clouds came up from the south, and the rains began."
 			}
 		]
 	},
@@ -25,40 +25,51 @@
 			"who": "tara",
 			"when": ["!said:mother"],
 			"lines": [
-				["tara", "They have washed him. They have put his arm rings on. He looks as if he were going to say something rude about breakfast."],
+				["tara", "They have washed him, and put on his arm rings and his garland of flowers. He looks like a king asleep."],
 				["angada", "..."],
-				["tara", "It has to be sandalwood, Angada. And flowers from the places he loved. You know where they are. Nobody else does."],
+				[
+					"tara",
+					"He must have sandalwood, Angada, and flowers from the places that he loved. You knew his heart. No one else can choose them."
+				],
 				[
 					"?",
 					[
-						["I will bring all of it.", "tara", "Do not hurry. Today nothing is late any more."],
+						["I will bring all of it, Mother.", "tara", "Go slowly, my son. This is the last thing that we can do for him."],
 						[
-							"Why do we let Sugriva near him?",
+							"Must Sugriva stand beside him?",
 							"tara",
-							"Because your father asked it. And because Sugriva has not stopped weeping either."
+							"Your father asked it with his last breath. And Sugriva has not ceased to weep. He, too, has lost Vali."
 						]
 					]
 				]
 			],
-			"calls": "Come and sit with me first."
+			"calls": "Come, my son. Sit beside me first."
 		},
 		{
 			"id": "after",
 			"who": "tara",
 			"when": ["done:lamps", "!said:after"],
 			"lines": [
-				["tara", "He told you to be true to Sugriva."],
+				["tara", "With his last breath he told you to be true to Sugriva."],
 				[
 					"?",
 					[
-						["I will do it. I do not have to like it.", "tara", "No. Liking comes later, or it does not. Do it anyway."],
-						["I do not know if I can.", "tara", "Nobody knew if you could carry that wood, either."]
+						[
+							"I will obey. My heart has not yet followed.",
+							"tara",
+							"Then let your deeds go first, my son. The heart comes after, when it can."
+						],
+						[
+							"Mother, I do not know if I have the strength.",
+							"tara",
+							"Today you carried your father to the fire. There is nothing heavier in this world."
+						]
 					]
 				],
-				["tara", "Now come home. You have not eaten."]
+				["tara", "Come. Kishkindha has need of you, and so have I."]
 			]
 		}
 	],
-	"barks": [{"id": "b0", "when": ["said:mother"], "who": "chapala", "says": "I will not talk, unless you want me to."}],
+	"barks": [{"id": "b0", "when": ["said:mother"], "who": "chapala", "says": "I shall walk beside you, prince. You need not speak."}],
 	"earned": [{"card": "pyre", "when": ["said:after"]}]
 }

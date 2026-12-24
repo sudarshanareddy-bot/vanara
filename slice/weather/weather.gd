@@ -141,13 +141,16 @@ func show_now(time_: String, weather_: String) -> void:
 		SliceMood.light(lv.env, _sun, now, 0.0, 0.0)
 
 
+var hold := [] ## [time, weather, seconds]: a scene has its own sky (theatre/scene.gd)
+
+
 ## Lets it come over the land.
 func become(time_: String, weather_: String) -> void:
 	if time_ == time and weather_ == weather:
 		return
 	for pair in [[time_, time, "times"], [weather_, weather, "weathers"]]:
 		var line: String = book[pair[2]].get(pair[0], {}).get("says", "")
-		if pair[0] != pair[1] and line != "" and not _said.has(pair[0]):
+		if pair[0] != pair[1] and line != "" and hold.is_empty() and not _said.has(pair[0]):
 			_said[pair[0]] = true
 			_say = line
 	time = time_
@@ -180,14 +183,14 @@ func _holds(c: Dictionary) -> bool:
 
 # ------------------------------------------------------------------ each frame
 func tick(dt: float) -> void:
-	var want := due()
+	var want := due() if hold.is_empty() else hold
 	if want[0] != time or want[1] != weather:
 		if lv.elapsed < 1.0: # a journey that goes on, or begins farther along
 			show_now(want[0], want[1])
 		else:
 			become(want[0], want[1])
 	if _k < 1.0:
-		_k = minf(1.0, _k + dt / TURN)
+		_k = minf(1.0, _k + dt / (TURN if hold.is_empty() else hold[2]))
 		now = _mix(_from, _to, smoothstep(0.0, 1.0, _k))
 		_swing()
 		if _k > 0.45 and _say != "":

@@ -7,14 +7,14 @@
 				"from": [0.55, 0.5, 0.45],
 				"to": [0.5, 0.45, 0.9],
 				"tag": "Valmiki, Sundara Kanda 48 to 54",
-				"says": "They caught Hanuman at last, because he let them, and tied burning cloth to his tail, because they were fools. That night the watchers on the shore saw the southern sky turn orange."
+				"says": "Hanuman let himself be taken, so that he might stand before Ravana and warn him. They bound his tail in cloth and set it on fire. That night the watchers on the shore saw the southern sky turn red. Lanka was burning."
 			},
 			{
 				"picture": "hanuman",
 				"from": [0.4, 0.5, 0.5],
 				"to": [0.5, 0.45, 0.9],
 				"tag": "Valmiki, Sundara Kanda 57 to 60",
-				"says": "He came back in the morning with a roar that they heard before they saw him. \"Seen,\" he said, \"is Sita.\" Angada wanted to go and fetch her that very hour. Jambavan said no: the finding was theirs, but the rescue was Rama's. This time it was easier to give way."
+				"says": "At dawn they heard his roar across the sea. \"I have seen Sita!\" Angada would have gone for her that same hour. But Jambavan said that this was Rama's to do, and the prince bowed to him."
 			}
 		]
 	},
@@ -25,12 +25,12 @@
 			"who": "laghu",
 			"when": ["!said:shadow"],
 			"lines": [
-				["laghu", "Prince, Gavaksha will not answer me. His eyes move. Nothing else moves."],
+				["laghu", "My prince, Gavaksha does not answer me. His eyes are alive. Nothing else in him can move."],
 				["angada", "Look at his shadow."],
-				["laghu", "It... it goes into the sea."],
-				["jambavan", "Hanuman flies over that water tonight. If one of them is here, her sister is out there."]
+				["laghu", "Something is holding it. Something under the water."],
+				["jambavan", "Simhika seized by the shadow all who flew over that sea. She has a sister, then. And Hanuman must come back this way."]
 			],
-			"calls": "Prince! Something is wrong with the watch!"
+			"calls": "My prince! Come! It is the watch!"
 		}
 	],
 	"earned": [{"card": "simhika", "when": ["said:shadow"]}]

@@ -4,7 +4,7 @@
 	"id": "c1_06_border",
 	"name": "Rishyamukha Border",
 	"kicker": "CHAPTER ONE",
-	"intro": "Before sunrise, at the foot of the one hill King Vali can never enter.",
+	"intro": "Before dawn, at the foot of the one hill that King Vali, conqueror of all others, can never enter.",
 	"number": 6,
 	"chapter": 1,
 	"source": "Valmiki, Kishkindha Kanda 11, and a side story",
@@ -69,7 +69,10 @@
 			"entry": [9, 37],
 			"after": "t_asks",
 			"main": true,
-			"done": {"title": "Somebody is awake up there", "lore": "Lamplight moves on the path. And in the rocks beside it, something without a lamp."},
+			"done": {
+				"title": "Someone keeps watch upon the hill",
+				"lore": "A lamp moves on the path above. In the rocks beside it, something waits without a lamp."
+			},
 			"up": 5.0,
 			"clear": [[4, 34, 8]]
 		},
@@ -83,7 +86,7 @@
 			"entry": [4, 34],
 			"after": "look",
 			"main": true,
-			"done": {"title": "The pilgrim is safe", "lore": "He sits down facing east, as if nothing had happened."},
+			"done": {"title": "The pilgrim is on the summit", "lore": "He turns to the east, folds his hands, and is still."},
 			"name": "Old pilgrim",
 			"look": "runner",
 			"tint": "e6e0d4",
@@ -93,9 +96,9 @@
 				{"at": 1, "guards": [["scout", -12.5, 54.1], ["warrior", -15.5, 45.9]]},
 				{"at": 3, "guards": [["warrior", -3.6, 74.5], ["scout", -1.6, 62.7], ["archer", -12.8, 66.8]]}
 			],
-			"intro": "He climbs every day to greet the sun. Today somebody does not want him to arrive.",
-			"asks": "Good morning, young one. Give an old man your arm. The sun does not wait.",
-			"thanks": "Here. From here you can see it come.",
+			"intro": "Each morning for sixty years he has climbed to greet the sun. Today there are rakshasas on his path.",
+			"asks": "Peace upon you, young prince. Lend me your arm. The sun waits for no one, and I have never yet failed to greet him.",
+			"thanks": "Here we stop. See, he rises.",
 			"clear": [[4, 34, 8]]
 		},
 		{
@@ -108,7 +111,7 @@
 			"entry": [-6, 68],
 			"after": "pilgrim",
 			"main": true,
-			"done": {"title": "An offering", "lore": "Cupped hands, clear water, and the first light falling through it."},
+			"done": {"title": "An offering", "lore": "Cupped hands, clear water, and the first light of the world falling through it."},
 			"items": [[-19, 53]],
 			"to": [[-6, 71, 0]],
 			"what": "water",
@@ -126,9 +129,9 @@
 			"entry": [-6, 68.6],
 			"after": "water",
 			"main": true,
-			"done": {"title": "Surya's sunlight", "lore": "The sun is Sugriva's father. He lent his light to Vali's son all the same."},
+			"done": {"title": "Surya's sunlight", "lore": "The Sun is the father of Sugriva. He has given his light to the son of Vali."},
 			"gives": "surya",
-			"says": "You have been taught to hate my son. Look for yourself, then. I will give you light to look by.",
+			"says": "You were taught to hate Sugriva, who is my son. I do not ask you to love him. I give you light, son of Vali. See what is true.",
 			"clear": [[-6, 68, 8.5]]
 		},
 		{
@@ -141,7 +144,7 @@
 			"entry": [14, 80],
 			"after": "sun",
 			"main": true,
-			"done": {"title": "Nobody watches this hill now", "lore": "Shuka's eyes are shut, for today."},
+			"done": {"title": "The hill is free of Ravana's eyes", "lore": "Shuka's banners are ash, and Shuka knows that someone has found him."},
 			"what": "black_banner",
 			"by": "surya",
 			"marks": [[10, 77], [19, 83], [11, 87]],
@@ -152,7 +155,7 @@
 				{"kind": "warrior", "at": [8.4, 83.2]}
 			],
 			"clear": [[14.0, 80.0, 9]],
-			"intro": "They stand in plain sight, wrapped in Shuka's spells. The beam tears them open."
+			"intro": "They stand in plain sight, wrapped in Shuka's sorcery. No darkness can stand in this light."
 		},
 		{
 			"type": "fight",
@@ -164,7 +167,10 @@
 			"entry": [10, 102],
 			"after": "watchers",
 			"main": true,
-			"done": {"title": "The summit is quiet", "lore": "Across the valley four vanaras stand on a rock. One of them is looking straight at you."},
+			"done": {
+				"title": "The summit is won",
+				"lore": "Across the valley stand Sugriva and Hanuman, and with them two princes with great bows. One of the princes is looking at you."
+			},
 			"guards": [
 				{"kind": "warrior", "at": [12.7, 106.7]},
 				{"kind": "warrior", "at": [14.7, 99.3]},
@@ -184,11 +190,14 @@
 			"after": "summit",
 			"main": true,
 			"lines": [
-				["angada", "That is him. He has my father's shoulders."],
-				["sugriva", "You there! Whose son are you?"],
-				["angada", "Vali's."],
-				["sugriva", "Then you are the boy I used to carry on my back. Go home, Angada. Please. Go home before the gates are shut."],
-				["angada", "He was crying. Why would he be crying?"]
+				["angada", "That is my uncle. He stands as my father stands."],
+				["sugriva", "You there, upon the rock! Whose son are you?"],
+				["angada", "I am Angada. I am the son of Vali."],
+				[
+					"sugriva",
+					"Angada. I carried you on these shoulders before you could walk. Go home, child. I beg you, be inside the walls before evening."
+				],
+				["angada", "He wept when he spoke my name. Is that how a traitor weeps?"]
 			],
 			"clear": [[10, 102, 9]]
 		}
@@ -246,7 +255,13 @@
 		{"at": [19, 115], "yaw": 210, "look": "king", "tint": "f2d2a4", "clip": "Idle", "when": ["done:sun"]},
 		{"at": [22, 113], "yaw": 220, "look": "hanuman", "clip": "Idle", "when": ["done:sun"]}
 	],
-	"places": [{"id": "start", "name": "From the beginning", "what": "Before sunrise, at the foot of the one hill King Vali can never enter."}],
+	"places": [
+		{
+			"id": "start",
+			"name": "From the beginning",
+			"what": "Before dawn, at the foot of the one hill that King Vali, conqueror of all others, can never enter."
+		}
+	],
 	"country": {
 		"hills": 1.2,
 		"places": [
@@ -280,11 +295,11 @@
 		]
 	},
 	"ending": {
-		"title": "THE SUN IS UP",
-		"text": "Angada runs home with sunlight in his hand and a question he cannot ask his father.",
-		"page": "The Sun Is Up",
+		"title": "THE SUN HAS RISEN",
+		"text": "Angada goes home with the light of the Sun in his hand, and with a question that he does not dare to ask his father.",
+		"page": "The Sun Has Risen",
 		"kicker": "Rishyamukha Border",
-		"says": "Angada runs home with sunlight in his hand and a question he cannot ask his father."
+		"says": "Angada goes home with the light of the Sun in his hand, and with a question that he does not dare to ask his father."
 	},
 	"meadows": [[0, 0, 6], [4, 34, 8], [-14, 50, 6], [-6, 68, 8.5], [14, 80, 6], [10, 102, 9]],
 	"land": {"middle": [0.0, 51.0], "half": [40.0, 75.0]},

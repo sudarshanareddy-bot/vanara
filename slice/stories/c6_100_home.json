@@ -1,23 +1,5 @@
 {
 	"about": "Homecoming",
-	"films": {
-		"ending": [
-			{
-				"picture": "kishkindha",
-				"from": [0.5, 0.45, 0.45],
-				"to": [0.5, 0.45, 0.95],
-				"tag": "Side story, the end",
-				"says": "He stood on the roof at the end of the race, out of breath, with forty small vanaras hanging on to him. The lamps were being lit. Down there somebody was laughing exactly like his father."
-			},
-			{
-				"picture": "angada",
-				"from": [0.5, 0.4, 0.45],
-				"to": [0.5, 0.5, 0.9],
-				"tag": "Valmiki, Kishkindha Kanda 22",
-				"says": "Know the time and the place. Bear what is pleasant and what is not. Do not love too much, or too little. He had it all by heart now. He looked round, to see who wanted to hear it."
-			}
-		]
-	},
 	"cast": {
 		"mainda": [{"when": [], "at": [4, 5], "yaw": 219}],
 		"dvivida": [{"when": [], "at": [5.4, 4], "yaw": 233}],
@@ -32,61 +14,70 @@
 			"who": "nala",
 			"when": ["!said:games"],
 			"lines": [
-				["nala", "The rules are simple. Three stones, in order. If it rings, you win."],
-				["angada", "And if it does not ring?"],
-				["nala", "Then I shall be polite about it."],
-				["mainda", "We have bet on you, prince."],
-				["dvivida", "I have bet on Nala."],
-				["mainda", "WHAT?"]
+				["nala", "Three stones, my prince, as on the first day of the bridge. Let it ring once more for those who did not come home."],
+				["angada", "And if I fail?"],
+				["nala", "You have not failed yet."],
+				["mainda", "All Kishkindha has come to see you, my prince."],
+				["dvivida", "They are singing your name."],
+				["mainda", "As they once sang your father's."]
 			],
-			"calls": "Prince! You are first!"
+			"calls": "My prince. The first trial is mine."
 		},
 		{
 			"id": "bearsaid",
 			"who": "jambavan",
 			"when": ["done:hanuman", "!said:bearsaid"],
 			"lines": [
-				["jambavan", "I walked round the world once, when it was new. I thought that I had seen everything."],
-				["jambavan", "Your father was the strongest vanara I ever knew. He never learned to wait. You did."],
-				["angada", "It took me long enough."],
-				["jambavan", "It takes everybody long enough, child. Go on. There is somebody watering trees up there."]
+				[
+					"jambavan",
+					"I saw the ocean churned, child. I saw the gods in their youth. I did not think that anything new would come before I died."
+				],
+				[
+					"jambavan",
+					"Your father was the strongest of all vanaras, and strength was all that he had. You have learned to bear, and to forgive, and to wait. You are greater than he was."
+				],
+				["angada", "All that I am, I have from him."],
+				[
+					"jambavan",
+					"And from her. And from Sugriva, and from Rama. That is what it is to be a king. Go now. In the grove of lamps someone is waiting for you."
+				]
 			],
-			"calls": "Child. Sit with me for a moment."
+			"calls": "Son of Vali. Sit with me once more."
 		},
 		{
 			"id": "saplings",
 			"who": "shuka",
 			"when": ["said:bearsaid", "!said:saplings"],
 			"lines": [
-				["shuka", "Forty-three. I lost two to the deer."],
+				["shuka", "One tree for every one that burned. I have planted them all."],
 				["angada", "This was the grove of lamps."],
-				["shuka", "I know what it was. I pointed at it."],
+				["shuka", "I showed them the way to it. I hear it burning every night. By day I plant."],
 				["angada", "..."],
-				["shuka", "It will take sixty years. I am in no hurry. My wife used to say that I had no patience at all."],
-				["angada", "They are good trees, Shuka."],
-				["shuka", "Say it again. Not the trees. The other thing."],
+				["shuka", "I shall not live to sit in their shade. Others will."],
+				["angada", "They will not know who burned it. They will know that someone planted it. Go in peace, Shuka."],
+				["shuka", "Would you say my name once more? As you said it then."],
 				["angada", "Shuka."],
-				["shuka", "Thank you."]
+				["shuka", "I thank you, son of Vali."]
 			],
-			"calls": "Mind where you put your feet, prince."
+			"calls": "Walk gently, prince. They are very young."
 		},
 		{
 			"id": "honey",
 			"who": "sugriva",
 			"when": ["said:saplings", "!said:honey"],
 			"lines": [
-				["sugriva", "I brought two cups. The bees say it is a good year."],
-				["angada", "Uncle, are you nervous?"],
-				["sugriva", "I took your father's kingdom. I have been trying for two years to work out how to say something about that."],
+				["sugriva", "He loved this honey, your father. I have brought two cups. I did not know if you would come."],
+				["angada", "I have come, uncle."],
 				[
-					"angada",
-					"You came to look for me with a lamp. You asked me to go and stop Narantaka. You laughed about the honey. You have been saying it all the time."
+					"sugriva",
+					"I have sat on my brother's throne, and every day I have heard him at the gate. I have no words to ask your pardon, Angada."
 				],
-				["sugriva", "...It will be yours one day. All of it. I only wanted you to know that I know whose it is."],
-				["angada", "Drink your honey, uncle."],
-				["sugriva", "The roof race is a tradition, you know. Somebody has to hold the record."]
+				["angada", "He forgave you with his last breath. He gave me to you. I was slow to hear it. I hear it now, Father."],
+				["sugriva", "...My son. Kishkindha is yours when I am gone. It was always yours. I have only kept it for you."],
+				["angada", "Then keep it for a long time."],
+				["sugriva", "To Vali."]
 			],
-			"calls": "Angada. Up here."
+			"calls": "Angada. Will you sit with me?"
 		}
 	],
 	"earned": [{"card": "kingangada", "when": ["said:honey"]}]

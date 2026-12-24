@@ -4,7 +4,7 @@
 	"id": "c2_25_cave",
 	"name": "Rikshabila Cave",
 	"kicker": "CHAPTER TWO",
-	"intro": "They walk in a line and hold hands. Nobody says who began it.",
+	"intro": "They go down into the earth with their hands joined, so that no one is lost.",
 	"number": 25,
 	"chapter": 2,
 	"source": "Valmiki, Kishkindha Kanda 50, and a side story",
@@ -50,7 +50,7 @@
 			"entry": [0, 32],
 			"after": "t_wet",
 			"main": true,
-			"done": {"title": "Light", "lore": "It is a big room. It would have been better not to know how big."},
+			"done": {"title": "Light", "lore": "The first fire burns. Beyond it the darkness has no walls."},
 			"items": [[-2, 4]],
 			"to": [[0, 35, 0]],
 			"what": "flame",
@@ -70,7 +70,7 @@
 			"entry": [0, 32],
 			"after": "light1",
 			"main": true,
-			"done": {"title": "They only come when it burns low", "lore": "So it must not burn low."},
+			"done": {"title": "They come when the fire sinks", "lore": "Then it must not sink."},
 			"guards": [{"kind": "ghoul", "at": [2.1, 35.6]}, {"kind": "ghoul", "at": [2.1, 28.4]}, {"kind": "ghoul", "at": [-4.2, 32.0]}],
 			"clear": [[0, 32, 8.0]]
 		},
@@ -84,7 +84,7 @@
 			"entry": [-14, 44],
 			"after": "eyes",
 			"main": true,
-			"done": {"title": "The ground shakes", "lore": "Behind you somebody shouts two names."},
+			"done": {"title": "The hill shakes", "lore": "Stone falls behind you, and voices cry out the names of the twins."},
 			"items": [[0, 33.2]],
 			"to": [[-14, 47, 0]],
 			"what": "flame",
@@ -104,12 +104,12 @@
 			"entry": [-6, 62],
 			"after": "light2",
 			"main": true,
-			"done": {"title": "They are alive", "lore": "Only just. They are still arguing about who pushed whom."},
+			"done": {"title": "They are alive", "lore": "Their breath is faint. They are still holding each other's hands."},
 			"what": "stone",
 			"by": "blow",
 			"blows": 2,
 			"marks": [[-8, 64], [-4, 65], [-6, 60]],
-			"intro": "The roof came down on Mainda and Dvivida.",
+			"intro": "The roof has fallen upon Mainda and Dvivida.",
 			"clear": [[-6, 62, 8]]
 		},
 		{
@@ -122,13 +122,13 @@
 			"entry": [-6, 62],
 			"after": "stones",
 			"main": true,
-			"done": {"title": "Both of them, at the same time", "lore": "It was the only way to stop the discussion."},
+			"done": {"title": "You heal them both together", "lore": "Neither would take the leaf before the other had it."},
 			"items": [[15, 74], [9, 75]],
 			"to": [[-6, 63, 0]],
 			"what": "herb",
 			"name": "Healing herb",
 			"pace": 0.9,
-			"each": [["dvivida", "Do him first."], ["mainda", "No. Do him first."]],
+			"each": [["dvivida", "Heal my brother first."], ["mainda", "No. Heal my brother."]],
 			"clear": [[-6, 62, 8]]
 		},
 		{
@@ -141,7 +141,7 @@
 			"entry": [-6, 62],
 			"after": "herbs",
 			"main": true,
-			"done": {"title": "Mainda opens his eyes", "lore": "He frowns. \"Why are there two of you?\""},
+			"done": {"title": "Mainda opens his eyes", "lore": "\"My prince,\" he says. \"There is someone beside you, made of light.\""},
 			"at": [-6, 63],
 			"what": "hut",
 			"name": "Mainda and Dvivida",
@@ -153,7 +153,7 @@
 				[["ghoul", 2.5, 65.1], ["ghoul", -2.9, 53.5], ["ghoul", -14.5, 58.9], ["ghoul", -9.1, 70.5]],
 				[["ghoul", -6.0, 71.0], ["brute", 1.8, 57.5], ["ghoul", -13.8, 57.5]]
 			],
-			"lost": "They are dragged into the dark. You pull them back. Again",
+			"lost": "They are dragged into the dark. You will not allow it. Stand again",
 			"clear": [[-6, 62, 9]]
 		},
 		{
@@ -166,9 +166,9 @@
 			"entry": [-6, 64.1],
 			"after": "wait",
 			"main": true,
-			"done": {"title": "The Ashvins' twin", "lore": "The heavenly twins are healers, and the fathers of Mainda and Dvivida."},
+			"done": {"title": "The Ashvins' twin", "lore": "The Ashvins, physicians of the gods, are the fathers of Mainda and Dvivida."},
 			"gives": "ashvins",
-			"says": "You would not leave our sons. Then you shall not be left alone either.",
+			"says": "You would not leave our sons in the darkness. Then you shall not stand alone in it. Where you fight, one like you shall fight.",
 			"clear": [[-6, 62, 8]]
 		},
 		{
@@ -181,7 +181,7 @@
 			"entry": [6, 92],
 			"after": "twins",
 			"main": true,
-			"done": {"title": "A glow", "lore": "At the end of the cave, where there should be nothing at all, there is a golden light."},
+			"done": {"title": "A glow", "lore": "Where the cave should end in stone, there is a golden light."},
 			"guards": [
 				{"kind": "ghoul", "at": [8.4, 96.2]},
 				{"kind": "ghoul", "at": [10.7, 91.0]},
@@ -224,13 +224,13 @@
 		{"at": [-7.2, 62.6], "yaw": 80, "look": "runner", "tint": "f0d890", "when": ["done:light2", "!done:twins"], "lies": true},
 		{"at": [-4.6, 63.2], "yaw": 250, "look": "runner", "tint": "f0d890", "when": ["done:light2", "!done:twins"], "lies": true}
 	],
-	"places": [{"id": "start", "name": "From the beginning", "what": "They walk in a line and hold hands. Nobody says who began it."}],
+	"places": [{"id": "start", "name": "From the beginning", "what": "They go down into the earth with their hands joined, so that no one is lost."}],
 	"ending": {
 		"title": "GOLD",
-		"text": "It is not the sun. It is trees.",
+		"text": "It is not the sun. It comes from trees.",
 		"page": "Gold",
 		"kicker": "Rikshabila Cave",
-		"says": "It is not the sun. It is trees."
+		"says": "It is not the sun. It comes from trees."
 	},
 	"land": {"middle": [-1.0, 46.0], "half": [39.0, 70.0]},
 	"story": "c2_25_cave"

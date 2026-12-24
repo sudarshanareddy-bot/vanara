@@ -7,7 +7,7 @@
 				"from": [0.5, 0.5, 0.6],
 				"to": [0.5, 0.45, 0.9],
 				"tag": "Valmiki, Yuddha Kanda 60",
-				"says": "Ravana had a brother who slept for six months at a time. They woke him with drums and conches, and a thousand elephants walked over him. At last one eye opened, as wide as a gate."
+				"says": "Ravana had a brother who slept for six months at a time. They woke him with drums and conches, and drove a thousand elephants over his body. At last his eyes opened, like two suns."
 			}
 		],
 		"ending": [
@@ -16,7 +16,7 @@
 				"from": [0.5, 0.5, 0.5],
 				"to": [0.5, 0.45, 0.9],
 				"tag": "Valmiki, Yuddha Kanda 67",
-				"says": "The giant knocked Sugriva down and carried him off under one arm, as Vali had once carried Ravana. From the walls people threw flowers. Sugriva woke, bit off the giant's nose and both his ears, and jumped. Angada caught him. Neither of them ever mentioned it again."
+				"says": "The giant struck down Sugriva and bore him off towards Lanka in triumph. But Sugriva woke. He tore the giant's ears and nose with claws and teeth, broke from his grip, and sprang back into the sky to Rama. Kumbhakarna turned round, red with blood."
 			}
 		]
 	},
@@ -27,13 +27,13 @@
 			"who": "nala",
 			"when": ["!said:run"],
 			"lines": [
-				["nala", "Run! It is as tall as... I measured it. I wish that I had not measured it."],
-				["angada", "Where are you running to, Nala?"],
-				["nala", "The bridge! Home!"],
-				["angada", "And what will you say there, when they ask you where the others are?"],
-				["nala", "...I had not measured that."]
+				["nala", "He is taller than the walls, my prince! No one can fight that! We must save ourselves!"],
+				["angada", "Where will you go, Nala?"],
+				["nala", "Over the bridge! Home!"],
+				["angada", "You built that bridge to bring Sita home. Will you run back across it without her?"],
+				["nala", "...No, my prince. No. I will not."]
 			],
-			"calls": "Prince! Other way! RUN THE OTHER WAY!"
+			"calls": "My prince! Flee! Kumbhakarna is coming!"
 		}
 	],
 	"earned": [{"card": "rally", "when": ["said:run"]}]
