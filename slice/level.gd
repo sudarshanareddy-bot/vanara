@@ -1609,7 +1609,7 @@ func back_to_light() -> void:
 ## Does the use button already mean something else here? Whatever wrote a hint
 ## that is neither his own nor a trap's comes first.
 func busy_hands(p: Vector3) -> bool:
-	return tip_before != "" or grove._other_use(p) or lamps.any(func(l): return l.reach(p))
+	return tip_before != "" or grove._other_use(p) or lamps.any(func(l): return l.reach(p) and l.wanted(hero))
 
 
 func _process(dt: float) -> void:

@@ -428,7 +428,7 @@ func _carry(m: SliceTask, limit: float) -> void:
 		await _press("s_interact")
 		await t._frames(70)
 		if m.placed == had:
-			print("    not put down: held %s, lies at %s, wanted at %s" % [lv.loose.held != null, lv.loose.place_of(q), m.d.to])
+			print("    not put down: held %s, lies at %s, wanted at %s; Angada %s %s %s weapon %s, busy %s, other use %s, tip %s" % [lv.loose.held != null, lv.loose.place_of(q), m.d.to, lv.hero.position, lv.hero.mover.state, lv.hero.action, lv.hero.weapon, lv.busy_hands(lv.loose.place_of(q)), lv.grove._other_use(lv.loose.place_of(q)), lv.tip])
 
 
 # ------------------------------------------------------------------ the boss
