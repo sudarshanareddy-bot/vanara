@@ -95,8 +95,15 @@ func _arm() -> void:
 			w = SliceArsenal.make_sling()
 			w.get_child(0).rotation.x = PI # hangs from his fist
 		"gada": w = (load(AngadaLook.GADA) as PackedScene).instantiate()
+	if PolyGame.on: # his own, in flat planes, as big as his hands ask
+		if k.holds == "sling":
+			for m in SliceActor._all(w, "MeshInstance3D"):
+				m.visible = false
+			w.get_child(0).add_child(PolyArms.make("sling"))
+		elif who in ["chapala", "hanuman", "jambavan"]:
+			w = PolyArms.make({"chapala": "spear", "hanuman": "gada", "jambavan": "sapling"}[who])
 	if w:
-		SliceRakshasa.hold(skel, w, "R", k.tall / 1.8)
+		SliceRakshasa.hold(skel, w, "R", 1.0 if PolyGame.on else k.tall / 1.8)
 
 
 func ready_to_call() -> bool:

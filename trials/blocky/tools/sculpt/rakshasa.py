@@ -52,7 +52,7 @@ CAST = {
     "r_general": {**B, "m": 1.8, "extra": {MASS: .3}, "wide": 1.14, "skin": (.42, .27, .24), "hair": (.06, .04, .04), "cloth": (.10, .20, .18), "trim": (.88, .56, .12), "low": .24, "plate": True,
                   "rak": {"crown": "stack", "stache": 1.3, "tusk": .034, "ear": "disc", "shoulder": 1.25, "girdle": "face", "hem": (GOLD, (.62, .06, .10)), "ash": True}},
     # Ravana's younger brother: the same blood, broad and bearded like him, but a calm brow, white cloth and no weapon
-    "vibhishana": {**B, "m": 1.65, "extra": {MASS: .25}, "wide": 1.09, "skin": (.60, .44, .36), "hair": (.09, .06, .06), "cloth": (.90, .86, .76), "trim": (.80, .46, .10), "low": .30, "slim": True, "plate": True, "sash": (.86, .62, .20), "beads": False,
+    "vibhishana": {**B, "m": 1.65, "extra": {MASS: .25}, "wide": 1.09, "skin": (.60, .44, .36), "hair": (.09, .06, .06), "cloth": (.90, .86, .76), "trim": (.80, .46, .10), "low": .30, "lie": .006, "slim": True, "plate": True, "sash": (.86, .62, .20), "beads": False,
                    "rak": {"hero": True, "swag": True, "motif": (.90, .62, .16), "garland": "rudraksha", "drop": .24, "crown": "tier", "tusk": 0, "ear": "ring", "girdle": None, "hem": (GOLD, (.62, .10, .10)), "ash": True}},
 }
 HARD = {"head-square": .8, "chin-prominent-incr": .7, "chin-bones-incr": 1.0, "chin-width-incr": .8, "l-cheek-bones-incr": 1.0, "r-cheek-bones-incr": 1.0, "l-cheek-volume-decr": .7, "r-cheek-volume-decr": .7,
@@ -170,18 +170,23 @@ def adorn(g):
         for q in (.034, .043, .052):
             P = [F(a, q + b, .0035) for b in (0, .0055) for a in (-.030, -.015, 0, .015, .030)]; add(P, [t for a in range(4) for t in ((a, a + 1, a + 6), (a, a + 6, a + 5))], [CREAM] * 8)
         add([F(-.0045, .026, .004), F(.0045, .026, .004), F(0, .054, .005)], [[0, 1, 2]], [RED])
+    # the head as it is, hair and all: what sits on it is measured, not guessed
+    O_ = A(0, 0, 0); KU = np.linalg.norm(A(1, 0, 0) - O_); HU = (HV - O_) / KU; lvl = HU[(HU[:, 1] > .030) & (HU[:, 1] < .066) & (np.abs(HU[:, 0]) < .12)]
+    mid = lvl[np.abs(lvl[:, 0]) < .025]; zf_, zb_ = mid[:, 2].max(), mid[:, 2].min(); CZ, RZ, RX = (zf_ + zb_) / 2, (zf_ - zb_) / 2 * 1.02 + .002, np.abs(lvl[:, 0]).max() * 1.02 + .001
+    if (human.LOOK.get(g["WHO"], {}).get("ape")) or RZ < .09: CZ, RZ, RX = -.003, .114, .092  # the crowns of the vanaras bring their own measure
+    lobe = HU[(HU[:, 1] > -.050) & (HU[:, 1] < -.020) & (HU[:, 2] > -.020) & (HU[:, 2] < .025)]; EX = (np.abs(lobe[:, 0]).max() if len(lobe) and not human.LOOK.get(g["WHO"], {}).get("ape") else .084) - .004
     # ears: long lobes with a ring, or a carved disc
     if r.get("ear"):
         for s in (1, -1):
             if r["ear"] == "disc":
-                c = A(s * .086, -.052, .006); n = 10
+                c = A(s * (EX + .004), -.046, .006); n = 10
                 rs = [np.array([c + np.array([s * dx, math.cos(q) * rad, math.sin(q) * rad]) for q in np.arange(n) * 2 * math.pi / n]) for rad, dx in ((.010, -.004), (.034, -.002), (.036, .008), (.022, .012), (.012, .010), (.003, .020))]
                 rings(rs, lambda i, j: gold if i in (0, 1, 4) else RED if i == 3 else gold2, 1)
             else:
-                pts = [A(s * (.080 + .010 * abs(math.sin(q))), -.058 + .026 * math.cos(q), .004 + .020 * math.sin(q)) for q in np.linspace(0, 2 * math.pi, 9)]; tube(pts, [.0046] * 9, 5, gold, 1); ball(A(s * .082, -.090, .004), .0085, RED, 1, 5)
-    ring = lambda yy, k, n=12, zoff=0.0, wave=0: np.array([A(math.sin(q) * .092 * k * (1 + wave * (i % 2)), yy, -.003 + zoff + math.cos(q) * .114 * k * (1 + wave * (i % 2))) for i, q in enumerate((np.arange(n) + .5) * 2 * math.pi / n)])
+                pts = [A(s * (EX + .007 * (1 - math.cos(q)) / 2), -.054 + .026 * math.cos(q), .004 + .020 * math.sin(q)) for q in np.linspace(0, 2 * math.pi, 9)]; tube(pts, [.0046] * 9, 5, gold, 1); ball(A(s * (EX + .007), -.086, .004), .0085, RED, 1, 5)
+    ring = lambda yy, k, n=12, zoff=0.0, wave=0: np.array([A(math.sin(q) * RX * k * (1 + wave * (i % 2)), yy, CZ + zoff + math.cos(q) * RZ * k * (1 + wave * (i % 2))) for i, q in enumerate((np.arange(n) + .5) * 2 * math.pi / n)])
     def leaf(q, yy, w, h, lift=1.14, col=gold):
-        c0 = lambda u, t, l_: A(math.sin(q + u) * .092 * l_, yy + t, -.003 + math.cos(q + u) * .114 * l_); u = w / .1
+        c0 = lambda u, t, l_: A(math.sin(q + u) * RX * l_, yy + t, CZ + math.cos(q + u) * RZ * l_); u = w / .1
         ngon([c0(-u, 0, lift), c0(u, 0, lift), c0(u * 1.2, h * .5, lift), c0(0, h, lift * .97), c0(-u * 1.2, h * .5, lift), c0(0, h * .4, lift * 1.10), c0(0, h * .4, lift * .9)],
              [(0, 1, 5), (1, 2, 5), (2, 3, 5), (3, 4, 5), (4, 0, 5), (0, 1, 6), (1, 2, 6), (2, 3, 6), (3, 4, 6), (4, 0, 6)], [col, col, tuple(np.array(col) * .8), tuple(np.array(col) * .8), col] + [tuple(np.array(col) * .7)] * 5, 1)
     c = r.get("crown")

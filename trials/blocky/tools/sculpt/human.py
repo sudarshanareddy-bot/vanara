@@ -100,14 +100,14 @@ def head(who, skin, hair, reduce, mark=None, lines=False, crown=False):
         n_ = 14; pts, own_ = [], np.array(L["ape"]["muzzle"]); edge_ = np.array(L["ape"]["mask"])
         for r_, up_ in ((1.02, .0002), (.86, .0030), (.60, .0030), (.28, .0030)):
             for h_ in (np.arange(n_) + .5 * (len(pts) // n_ % 2)) * 2 * math.pi / n_:
-                px, py = .0405 * r_ * math.sin(h_), -.0685 + .0365 * r_ * math.cos(h_); zz = np.nanmax([cast(P, T, px, py), cast(v, tri, px, py)]) if r_ > .9 else -1; pts.append([px, py, max(zz, L["ball_"](px, py) if r_ < .9 else -1) + up_])
-        pts.append([0, -.0685, L["ball_"](0, -.0685) + .0030]); Q, T_, cs = np.array(pts), [], []
+                px, py = .0405 * r_ * math.sin(h_), -.0645 + .0325 * r_ * math.cos(h_); zz = np.nanmax([cast(P, T, px, py), cast(v, tri, px, py)]) if r_ > .9 else -1; pts.append([px, py, max(zz, L["ball_"](px, py) if r_ < .9 else -1) + up_])
+        pts.append([0, -.0645, L["ball_"](0, -.0645) + .0030]); Q, T_, cs = np.array(pts), [], []
         for k_ in range(3):
             for i in range(n_):
                 a, b, c, d = k_ * n_ + i, k_ * n_ + (i + 1) % n_, (k_ + 1) * n_ + i, (k_ + 1) * n_ + (i + 1) % n_
                 T_ += [[a, c, b], [b, c, d]] if k_ % 2 == 0 else [[a, c, d], [a, d, b]]; cs += [edge_ * .45 + own_ * .55 if k_ == 0 else own_ * (1 if (i + k_) % 2 else .97)] * 2
         for i in range(n_): T_.append([3 * n_ + i, 4 * n_, 3 * n_ + (i + 1) % n_]); cs.append(own_)
-        T_ = [t if np.cross(Q[t[1]] - Q[t[0]], Q[t[2]] - Q[t[0]])[2] > 0 else [t[0], t[2], t[1]] for t in T_]; out.append([Q, np.array(T_), [tuple(c) for c in cs], 0]); BQ, BT = Q, np.array(T_); under_ = (P[:, 0] / .0405) ** 2 + ((P[:, 1] + .0685) / .0365) ** 2 < .92; P[under_ & (P[:, 2] > .055), 2] -= .012
+        T_ = [t if np.cross(Q[t[1]] - Q[t[0]], Q[t[2]] - Q[t[0]])[2] > 0 else [t[0], t[2], t[1]] for t in T_]; out.append([Q, np.array(T_), [tuple(c) for c in cs], 0]); BQ, BT = Q, np.array(T_); under_ = (P[:, 0] / .0405) ** 2 + ((P[:, 1] + .0645) / .0325) ** 2 < .92; P[under_ & (P[:, 2] > .055), 2] -= .012
         zf0 = zf; zf = lambda px, py, up=.0016: np.array([px, py, np.nanmax([cast(BQ, BT, px, py), zf0(px, py, 0)[2]]) + up])
     def strip(top, low, col, up=.0016, metal=0, on=None):  # a shape between two lines of the same number of points
         n = len(top); Q = [zf(a, b, up) if on is None else np.array([a, b, on @ [a, b, 1] + up + (0 if male else .0020)]) for a, b in list(top) + list(low)]; T_ = []
@@ -135,9 +135,9 @@ def head(who, skin, hair, reduce, mark=None, lines=False, crown=False):
         if L.get("face_paint") or L.get("eye"): PAINT(L.get("face_paint"), strip, ex, seam(), skin, L.get("eye"), lid, X, s, plane[s])
         b_ = {"calm": ([(-.021, .0135), (-.009, .0180), (.004, .0205), (.016, .0175), (.0255, .0100)], .0062), "stern": ([(-.0235, .0088), (-.010, .0138), (.004, .0192), (.016, .0205), (.0275, .0160)], .0098), "firm": ([(-.022, .0125), (-.009, .0175), (.004, .0205), (.016, .0180), (.0260, .0105)], .0072),
               "fierce": ([(-.0225, .0105), (-.010, .0165), (.004, .0235), (.016, .0275), (.0275, .0245)], .0095), "soft": ([(-.017, .0150), (-.007, .0195), (.004, .0215), (.014, .0190), (.0230, .0120)], .0030)}[L["brow"]]
-        strip([(s * (ex + a), b) for a, b in b_[0]], [(s * (ex + a), b - b_[1] * (.8 if i == 0 else 1 if i < 3 else .55 if i == 3 else .05)) for i, (a, b) in enumerate(b_[0])], L.get("browcol", DARK), .0085 if L["brow"] == "fierce" else .0062 if L.get("ape") else .0040)
+        strip([(s * (ex + a), b) for a, b in b_[0]], [(s * (ex + a), b - b_[1] * (.8 if i == 0 else 1 if i < 3 else .55 if i == 3 else .05)) for i, (a, b) in enumerate(b_[0])], L.get("browcol", DARK), .0085 if L["brow"] == "fierce" else .0046 if L.get("ape") else .0040)
     # the lips, found on the sculpt itself: the line between them is where the surface falls back
-    if male: ym = seam() if not (L.get("ape") and not L["ape"].get("bear")) else -.0745
+    if male: ym = seam() if not (L.get("ape") and not L["ape"].get("bear")) else -.0705
     w_ = (.0235 if not (L.get("ape") and not L["ape"].get("bear")) else .0300) if male else .0160; u_, d_ = (.0062, .0085) if male else (.0046, .0062); c_ = .0022 if L["brow"] == "soft" else .0012 if L["brow"] == "calm" else -.0010 if L["brow"] == "fierce" else 0
     tx = list(np.linspace(-1, 1, 17)) if not male else [-1, -.62, -.25, 0, .25, .62, 1]; bow = lambda *h_: np.interp(tx, [-1, -.62, -.25, 0, .25, .62, 1], h_); mline = [(a * w_, ym + (c_ if abs(a) == 1 else 0) + (.0014 * a * a if male and L.get("ape") and not L["ape"].get("bear") else 0)) for a in tx]  # round the ball of a vanara's muzzle
     lip = np.array(L["lip"]) * (.55 if male else 1) + np.array(L["ape"]["muzzle"] if L.get("ape") else skin) * (.40 if male else 0)
@@ -217,3 +217,51 @@ def hand(kind, v, faces, bones, wm, names, reduce, sel):
     P[u] = Q + rest[:, None] * v[u]; D, T = reduce(P, fs, 560)
     if np.linalg.det(np.array([t, b, f])) < 0: T = T[:, ::-1]
     return (D - W0) @ np.array([t, b, f]).T, T, ln
+
+
+FINGERS = {1: "thumb", 2: "f_index", 3: "f_middle", 4: "f_ring", 5: "f_pinky"}
+
+def fingers(v, faces, bones, wm, names, reduce, sel, paw=1.0):
+    """The left hand with every finger straight as on the game's skeleton, ready to be bent by its joints.
+    Gives a function of the skeleton's directions (in the hand's own frame: towards the thumb, out of the back, along)
+    -> points, triangles, joints [(name, place)], weights per point {name or None: w}, bends {kind: {name: (axis, angle)}}, middle of the grip."""
+    ids = {n: i for i, n in enumerate(names)}; J = lambda n: bones[n + ".L"][0]
+    W0 = J("wrist"); f = J("finger3-1") - W0; f = f / np.linalg.norm(f); t = J("finger2-1") - J("finger5-1"); t -= f * (t @ f); t /= np.linalg.norm(t); b = np.cross(f, t)
+    if b[1] < 0: b = -b
+    R = np.array([t, b, f]); X = np.array([0, 1.0, 0]); Zf = np.array([0, 0, 1.0]); Xt = np.array([1.0, 0, 0]); into = lambda p: (np.asarray(p) - W0) @ R.T
+    fs = [q for q in faces if all(sel[a] for a in q)]; u = np.unique(np.concatenate([np.array(q) for q in fs])); P = into(v); jt = {(q, j): into(J(f"finger{q}-{j}")) for q in range(1, 6) for j in (1, 2, 3)}; tip = {q: into(bones[f"finger{q}-3.L"][1]) for q in range(1, 6)}
+    def rot(ax, a):
+        ax = ax / np.linalg.norm(ax); K = np.array([[0, -ax[2], ax[1]], [ax[2], 0, -ax[0]], [-ax[1], ax[0], 0]]); return np.eye(3) + math.sin(a) * K + (1 - math.cos(a)) * K @ K
+    def between(a, b_):
+        a, b_ = a / np.linalg.norm(a), b_ / np.linalg.norm(b_); c = np.cross(a, b_); n = np.linalg.norm(c); return np.eye(3) if n < 1e-7 else rot(c, math.atan2(n, a @ b_))
+    def on(dirs):
+        M, at = {}, {}
+        for q in range(1, 6):
+            h = jt[q, 1]
+            for j in range(1, 4):
+                nxt = jt[q, j + 1] if j < 3 else tip[q]; al = nxt - jt[q, j]; A = between(al, dirs[q, j]); M[f"finger{q}-{j}.L"] = (A, h - A @ jt[q, j]); at[q, j] = h; h = h + A @ al
+            at[q, 4] = h
+        w = wm[u]; rest = np.ones(len(u)); Q = np.zeros((len(u), 3))
+        for n, (A, d) in M.items(): Q += w[:, ids[n], None] * (P[u] @ A.T + d); rest -= w[:, ids[n]]
+        S = P.copy(); S[u] = Q + rest[:, None] * P[u]; D, T = reduce(S, fs, 640); T = T if np.linalg.det(R) > 0 else T[:, ::-1]
+        near = u[np.array([np.argmin(((S[u] - p) ** 2).sum(1)) for p in D])]; W = [{(q, j): float(wm[i, ids[f"finger{q}-{j}.L"]]) for q in range(1, 6) for j in (1, 2, 3) if wm[i, ids[f"finger{q}-{j}.L"]] > .01} for i in near]
+        bends = {}
+        for kind, (curls, thumb) in GRIPS.items():
+            bends[kind] = {}
+            for q in range(1, 6):
+                for j in range(1, 4):
+                    al = at[q, j + 1] - at[q, j]; al = al / np.linalg.norm(al)
+                    if q > 1: ax = np.cross(X, al); ax = ax if np.cross(ax, al) @ X < 0 else -ax; a = curls[j - 1] * (1 + .05 * (q - 3))
+                    elif kind == "grip": ax = np.cross(al, -X * 1.0 + Zf * .25 - Xt * (.35 if j == 1 else 1.1)); a = thumb[j - 1]
+                    else: ax = np.cross(al, Zf if kind == "open" else Xt); a = abs(thumb[j - 1]) * .5
+                    bends[kind][q, j] = (ax / np.linalg.norm(ax), a)
+        A = np.eye(3)  # the thumb of a fist comes round the front and lies across the fingers
+        for j, want in ((1, (.42, -.62, .66)), (2, (-.38, -.62, .68)), (3, (-.86, -.36, .36))):
+            al = at[1, j + 1] - at[1, j]; al = al / np.linalg.norm(al); w_ = A.T @ (np.array(want) / np.linalg.norm(want)); ax = np.cross(al, w_); an = math.atan2(np.linalg.norm(ax), al @ w_); ax = ax / np.linalg.norm(ax); bends["grip"][1, j] = (ax, an); A = A @ rot(ax, an)
+        ring = []
+        for q in (3, 4):  # the closed fist: where its two middle fingers run
+            A, d = np.eye(3), np.zeros(3)
+            for j in range(1, 4): p = A @ at[q, j] + d; ring.append(p); A = A @ rot(*bends["grip"][q, j]); d = p - A @ at[q, j]
+            ring.append(A @ at[q, 4] + d)
+        return D, T, at, W, bends, np.mean(ring, 0)
+    return on

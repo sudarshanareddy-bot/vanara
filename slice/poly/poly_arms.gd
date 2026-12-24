@@ -333,6 +333,17 @@ func _sapling() -> void:
 		_turn([[0.029, y - 0.028], [0.036, y], [0.029, y + 0.028]], RED if i % 2 else RED.darkened(0.3), false, 7)
 
 
+## A sling: two plaited cords and a leather cradle with a river stone in it. The fist is at 0.
+func _sling() -> void:
+	for s in [-1.0, 1.0]:
+		_rod([Vector3(0, -0.05, 0), Vector3(s * 0.004, 0.0, 0), Vector3(s * 0.020, 0.30, 0), Vector3(s * 0.050, 0.60, 0)], [0.010, 0.013, 0.012, 0.014], Color(0.62, 0.44, 0.24), false, 5)
+	for y in [0.14, 0.42]:
+		_turn([[0.018, y - 0.014], [0.030, y], [0.018, y + 0.014]], RED, false, 6)
+	_turn([[0.0, 0.565], [0.062, 0.590], [0.086, 0.650], [0.070, 0.690]], Color(0.36, 0.18, 0.08), false, 8)
+	_turn([[0.0, 0.600], [0.050, 0.625], [0.064, 0.670], [0.044, 0.725], [0.0, 0.740]], Color(0.56, 0.57, 0.58), false, 7)
+	_turn([[0.0, -0.075], [0.022, -0.055], [0.012, -0.030]], GOLD, true, 6)
+
+
 ## An arrow, point down when the fist is closed on it.
 func _arrow() -> void:
 	_turn([[0.0, -0.52], [0.0065, -0.52], [0.0065, 0.26], [0.0, 0.26]], WOOD, false, 5)

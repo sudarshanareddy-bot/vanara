@@ -57,23 +57,33 @@ const HOW := {
 
 ## Others who stand in the same way.
 const LIKE := {"sugriva": "king", "vali": "king", "soldier": "guard", "bear": "guard", "dadhimukha": "guard", "chapala": "guard", "scout": "guard", "tara": "queen",
-	"laghu": "ease", "nala": "ease", "nila": "angada", "messenger": "ease", "sushena": "calm", "vibhishana": "calm"}
+	"laghu": "ease", "mother": "queen", "child": "ease", "pilgrim": "calm", "elder": "calm", "mainda": "ease", "dvivida": "ease", "gandhamadana": "guard", "honey": "guard", "svayamprabha": "queen", "indra": "king", "ocean": "king", "nala": "ease", "nila": "angada", "messenger": "ease", "sushena": "calm", "vibhishana": "calm"}
 
 var how := {}
+var anim: AnimationPlayer
 var _t := 0.0
 
 
-## Gives him his bearing; false if he has none of his own.
-static func take(skel: Skeleton3D, who: String) -> bool:
+func _process(delta: float) -> void:
+	if anim:
+		influence = move_toward(influence, 1.0 if anim.current_animation == "Idle" else 0.0, delta * 3.0)
+		active = influence > 0.0
+
+
+## Gives him his bearing; null if he has none of his own. With `anim` he only takes it while he
+## stands idle: walking, talking and every other movement stay what they are.
+static func take(skel: Skeleton3D, who: String, player: AnimationPlayer = null) -> PolyStance:
 	who = LIKE.get(who, who)
 	if not HOW.has(who):
-		return false
+		return null
 	var m := PolyStance.new()
+	m.anim = player
+	m.influence = 0.0 if player else 1.0
 	m.name = "PolyStance"
 	m.how = HOW[who]
 	m._t = hash(who) % 7
 	skel.add_child(m)
-	return true
+	return m
 
 
 func _process_modification_with_delta(delta: float) -> void:
