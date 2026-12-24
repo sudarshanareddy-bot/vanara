@@ -1,0 +1,15 @@
+VANARA BLOCKY TEST - one level in the new polygon look
+
+This is a try-out beside the real game. Your real game and its saves are not touched.
+
+1. Double-click "Put Vanara Blocky Test together.bat" once. It makes the game from the part files.
+2. Double-click "Vanara Blocky Test.exe" and choose Play.
+
+THE LEVEL: The Four Directions, in the gardens of Kishkindha
+  Sugriva sends four armies to look for Sita. Speak with Sugriva, Rama and Hanuman, race Nila,
+  answer Jambavan, drive the raiding rakshasas out with Hanuman and Jambavan at your side,
+  win a friendly bout, gather the packs and take the south road.
+
+BUTTONS
+  W A S D move, Space jump, left mouse button strike, E talk or pick up. All others: menu, Moves.
+  F8 stops the game and lets you say Good, Bad, Broken or Idea about what you see.

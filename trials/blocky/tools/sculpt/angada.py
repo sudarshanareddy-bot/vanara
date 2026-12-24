@@ -410,7 +410,7 @@ def tone(i, j):
     if O["bear"]: return DARK if (i in (5, 6) and j == 0) else MUZZLE if i >= 5 and j < 2 and i != 8 else HAIR if j >= 3 or i == 0 or i > 9 else tuple(np.array(SKIN) * (.5 if i == 8 and j < 2 else 1))
     if O["beard"] and (i >= 10 or j == 2 and i >= 6): return HAIR              # the beard frames the jaw
     if O["muzzle"] == O["skin"] and i == 8: return SKIN if CALM else (.66, .26, .20) if j < 1 else SKIN  # people have lips, not a snout
-    if i >= 7: return MUZZLE if i != 8 else tuple(np.array(SKIN) * .45)
+    if i >= 7: return MUZZLE if i != 8 or j > 1 else tuple(np.array(SKIN) * (.55, .72)[j])
     return SKIN
 head_from = (len(V), len(F))
 if O["female"]: ROWS = [(yy, [(a * (.90 if i >= 7 else .97) , b) for a, b in row]) for i, (yy, row) in enumerate(ROWS)]
@@ -424,7 +424,8 @@ if HUMAN:
     KH = 1.06 if not O["female"] else 1.05
     for P, T, cs, metal in human.head(WHO, SKIN, HAIR, reduce, O["mark"], O["heads"] > 1, O["crown"] == "tall")[0]: add([hd([p[0] * KH, ey + p[1] * KH, HZ + .088 * K + (p[2] - .098) * KH]) for p in P], T, cs, metal)
 for s in () if HUMAN else (1, -1):
-    P = [at(s * a, yy, b) for yy, row in ROWS for a, b in row]; T, cs = [], []
+    # the corners of the mouth hang a little: seen from above, a level line round a muzzle turns into a grin
+    P = [at(s * a, yy - (0, .007, .018, 0, 0, 0, 0)[j] * (i in (8, 9) and not O["bear"]), b) for i, (yy, row) in enumerate(ROWS) for j, (a, b) in enumerate(row)]; T, cs = [], []
     for i in range(len(ROWS) - 1):
         for j in range(6):
             a, b, c_, d_ = i * 7 + j, i * 7 + j + 1, (i + 1) * 7 + j + 1, (i + 1) * 7 + j
@@ -479,6 +480,7 @@ def loop(yy, k, n=10, zoff=0.0):
 if O["crown"] in ("bun", "veil", "tuft", "hair") and not HUMAN:  # hair drawn back over the head
     rings([loop(.026, 1.0), loop(.050, 1.05), loop(.090, .94, zoff=-.004), loop(.116, .62, zoff=-.008), loop(.124, .20, zoff=-.010)], lambda i, j: HAIR if (i + j) % 2 else HAIR2)
 if O["crown"] == "bun":
+    loop = (lambda l_: lambda yy, *a, **k: l_(yy - .016, *a, **k))(loop) if HUMAN else loop  # down onto the hair
     rings([loop(.112, .26, 8, -.016), loop(.124, .30, 8, -.016)], GOLD, 1); rings([loop(.122, .24, 8, -.016), loop(.142, .42, 8, -.018), loop(.166, .40, 8, -.020), loop(.186, .16, 8, -.022)], lambda i, j: HAIR if (i + j) % 2 else HAIR2)
 if O["crown"] in ("tuft", "band"): rings([loop(.040, 1.00), loop(.040, 1.10), loop(.058, 1.10), loop(.058, 1.0)], GOLD, 1, False)
 if O["crown"] == "tuft":  # a tail of hair from the back of the head

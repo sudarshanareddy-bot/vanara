@@ -257,13 +257,20 @@ func title() -> void:
 		logo.draw_string_outline(f, Vector2(0, 158), "Vanara", HORIZONTAL_ALIGNMENT_LEFT, -1, 148, 12, Color(SliceUi.SHADE, 0.7))
 		logo.draw_string(f, Vector2(3, 163), "Vanara", HORIZONTAL_ALIGNMENT_LEFT, -1, 148, Color("8a2416"))
 		logo.draw_string(f, Vector2(0, 158), "Vanara", HORIZONTAL_ALIGNMENT_LEFT, -1, 148, SliceUi.LEAF_LIT)
-		SliceUi.draw_line(logo, Vector2(6, 196), "Angada's journey through the Ramayana" if not PolyGame.on else "Blocky Test: the bridge of stones", SliceUi.body_font(), 25, SliceUi.IVORY, 5))
+		SliceUi.draw_line(logo, Vector2(6, 196), "Angada's journey through the Ramayana" if not PolyGame.on else "Blocky Test: Angada and the four armies", SliceUi.body_font(), 25, SliceUi.IVORY, 5))
 	_root.add_child(logo)
 	var k := minf(1.0, _root.get_viewport_rect().size.y / 860.0)
 	logo.position *= k
 	logo.scale = Vector2.ONE * k
 	var on: bool = main.level.progress.can_continue()
 	var items := [["Continue", main.begin_from.bind("continue")], ["New journey", anew.bind("start", "prologue")]] if on else [["Go on: " + SliceCampaign.title(SliceCampaign.now()), main.begin_from.bind("start", SliceCampaign.now())]] if SliceCampaign.begun() else [["Play", main.begin_from.bind("start", "prologue")]]
+	if PolyGame.on:
+		if not on:
+			items = [["Play", main.begin_from.bind("start", "blocky_kishkindha")]]
+		else:
+			items[1][1] = anew.bind("start", "blocky_kishkindha")
+		if PolyGame.both():
+			items.append(["World: polygons" if main.settings.poly_world else "World: old foliage", main.other_world])
 	_column(items + [
 		["Chapters", journey],
 		["Leaves of lore", leaves.bind(title)],

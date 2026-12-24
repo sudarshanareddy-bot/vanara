@@ -1,7 +1,7 @@
 extends Node
-## Plays the bridge level of Vanara Blocky Test by itself, through the real buttons, and films it
-## with the camera of the game: past the people on the shore, then the fight out of the sea.
-##   godot --rendering-driver vulkan --fixed-fps 24 -- --blocky --slice-blockyfilm part=people|fight [secs=6] [every=1] [level=…]
+## Plays the level of Vanara Blocky Test by itself, through the real buttons, and films it
+## with the camera of the game: past the kings and the pond, or the fight with the raiders.
+##   godot --rendering-driver vulkan --fixed-fps 24 -- --blocky --slice-blockyfilm part=people|fight|talk|crowns [side [who=hanuman]] [secs=6] [every=1] [level=…]
 ## `measure` (with --headless too): no pictures; says how much every figure bobs and sinks.
 
 var main: Node
@@ -16,32 +16,73 @@ func _ready() -> void:
 	var measure := "measure" in OS.get_cmdline_user_args()
 	get_window().size = Vector2i(int(opt.wide), int(opt.wide) * 9 / 16)
 	main = get_parent()
+	if opt.part == "menu": # as a player does it: the first page, then its first leaf
+		main.show_title()
+		for i in 40:
+			await get_tree().process_frame
+		if DisplayServer.get_name() != "headless":
+			await RenderingServer.frame_post_draw
+			DirAccess.make_dir_recursive_absolute("res://shots/blocky")
+			get_viewport().get_texture().get_image().save_jpg("res://shots/blocky/menu.jpg", 0.93)
+		main.menu._first.pressed.emit()
+		for i in 90:
+			await get_tree().process_frame
+		print("film done menu: ", main.level.plan.id, " ", main.level.mode, " films ", main.film.playing(), " goal: ", main.level.missions.filter(func(m): return not m.done)[0].d.goal)
+		return get_tree().quit()
 	main.films = false
 	main._begin()
 	main.hud.fade.color.a = 0.0
 	main.hud.visible = false
 	lv = main.level
 	var h := lv.hero
-	var path := [Vector3(0.6, 0, 1.2), Vector3(1.0, 0, 9.0)]
+	var path := [Vector3(-1.5, 0, 0.5), Vector3(-6.0, 0, 7.0), Vector3(-9.0, 0, 24.0), Vector3(-18, 0, 40)]
 	if opt.part == "fight":
-		lv.story.said.append("leaf")
+		lv.story.said.append_array(["ring", "jam"])
 		for m in lv.missions:
-			if m.d.id in ["t_leaf", "pier1"]:
+			if m.d.id in ["t_ring", "race", "t_jam"]:
 				m.done = true
-		lv.stand_at(Vector3(1.5, 0, 29.0))
-		path = [Vector3(3, 0, 38)]
+		lv.stand_at(Vector3(-6, 0, 22))
+		path = [Vector3(0, 0, 32)]
 	else:
-		lv.stand_at(Vector3(1.5, 0, -9.0))
-	var dir := "res://shots/blocky/" + str(opt.part)
+		lv.stand_at(Vector3(1.5, 0, -7.0))
+	var dir := "res://shots/blocky/" + str(opt.get("dir", opt.part))
 	DirAccess.make_dir_recursive_absolute(dir)
-	for i in 30: # everyone comes in, and the camera settles
+	for i in (90 if opt.part == "fight" else 30): # everyone comes in, and the camera settles
 		await get_tree().process_frame
 	var cost := []
 	var last := {}
 	var worst := {}
 	var n := 0
+	if opt.part == "crowns": # stands behind and under great trees, then climbs one: can he always be seen?
+		await _crowns(dir)
+		return get_tree().quit()
+	var own: Camera3D = null
+	if "side" in OS.get_cmdline_user_args(): # from close by and low, to judge feet, hands and weapons
+		own = Camera3D.new()
+		own.fov = 38.0
+		add_child(own)
+		own.make_current()
+	if opt.part == "talk":
+		lv.stand_at(Vector3(-0.2, 0, 1.6))
 	for i in int(float(opt.secs) * 24.0):
+		if own:
+			var on: Node3D = h
+			if opt.has("who"): # someone of the band
+				var a: Node3D = lv.allies.one(opt.who)
+				on = a if a else h
+			own.look_at_from_position(on.global_position + Vector3(-3.6, 1.5, 3.6), on.global_position + Vector3(0, 0.95, 0))
 		lv.using_pad = true
+		if opt.part == "talk":
+			var ev := InputEventAction.new()
+			ev.action = "s_interact"
+			ev.pressed = i % 14 == 6
+			if i % 14 in [6, 7]:
+				Input.parse_input_event(ev)
+			await RenderingServer.frame_post_draw
+			if i % int(opt.every) == 0:
+				get_viewport().get_texture().get_image().save_jpg("%s/%04d.jpg" % [dir, n], 0.93)
+				n += 1
+			continue
 		var goal: Vector3 = path[0]
 		var near := 1e9
 		if opt.part == "fight":
@@ -128,3 +169,23 @@ func _steer(d: Vector3) -> void:
 			Input.action_press(p[0], minf(p[1], 1.0))
 		else:
 			Input.action_release(p[0])
+
+
+func _crowns(dir: String) -> void:
+	var h := lv.hero
+	var tops: Array = lv._tree_spots.map(func(t): return Vector3(t.x, 0, t.y))
+	tops.sort_custom(func(a, b): return a.distance_to(h.position) < b.distance_to(h.position))
+	var used := []
+	var n := 0
+	for t: Vector3 in tops:
+		if used.size() >= 4 or used.any(func(u): return u.distance_to(t) < 9.0):
+			continue
+		used.append(t)
+		for off in [Vector3(2.2, 0, 2.2), Vector3(5.5, 0, 5.5)]:
+			lv.stand_at(Vector3(t.x, 0, t.z) + off)
+			for i in 26:
+				await get_tree().process_frame
+			await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_jpg("%s/%04d.jpg" % [dir, n], 0.93)
+			n += 1
+	print("film done crowns ", used)

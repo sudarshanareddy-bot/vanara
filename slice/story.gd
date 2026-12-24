@@ -361,6 +361,16 @@ func _start(t: Dictionary) -> void:
 	_next()
 
 
+## Those who take up room.
+func standing() -> Array:
+	var out := []
+	for who in _cast:
+		var fig: Variant = _cast[who].fig
+		if is_instance_valid(fig) and fig.visible and not fig.leaping() and not fig.bare and fig.scale.x < 1.5:
+			out.append(fig)
+	return out
+
+
 func fig_of(who: String) -> Node3D:
 	if who == "angada":
 		return lv.hero

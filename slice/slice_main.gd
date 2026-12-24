@@ -38,7 +38,7 @@ var menu: SliceMenu
 var film: SliceFilm
 var paused := false
 var settings := {"master": 0.9, "music": 0.75, "effects": 0.9, "fullscreen": false, "shake": true, "flashes": true, "quality": 1, "fps": false,
-	"hints": true, "buttons": true, "text": 0, "hold_crouch": false}
+	"hints": true, "buttons": true, "text": 0, "hold_crouch": false, "poly_world": not OS.has_feature("combo")}
 var notes: SliceNotes ## the note key, F8
 var films := false ## a check wants to see the films
 var _testing := false ## filmed or checked by a script: keeps nothing, never pauses by itself
@@ -75,7 +75,7 @@ func _ready() -> void:
 	if PolyGame.on:
 		var poly := PolyGame.new()
 		add_child(poly)
-		poly.setup(level)
+		poly.setup(level, bool(settings.poly_world) and not "old-world" in args)
 	hud = SliceHud.new()
 	hud.level = level
 	add_child(hud)
@@ -199,7 +199,7 @@ func _which_level(args: Array) -> String:
 	next_level = ""
 	if id == "":
 		id = str(SliceSave.part("run", {}).get("level", ""))
-	return id if SlicePlan.exists(id) else "blocky_bridge" if PolyGame.on else "prologue"
+	return id if SlicePlan.exists(id) else "blocky_kishkindha" if PolyGame.on else "prologue"
 
 
 static func setup_input() -> void:
@@ -276,6 +276,12 @@ func edit(id: String, only_play := false) -> void:
 	for i in 3:
 		await get_tree().process_frame
 	get_tree().reload_current_scene()
+
+
+## Vanara Blocky Test: the same place with the old foliage and ground, or all in polygons.
+func other_world() -> void:
+	change("poly_world", not settings.poly_world)
+	open_level(level.plan.id)
 
 
 ## Builds another level, and begins it at this place.

@@ -3030,3 +3030,17 @@ func _separate() -> void:
 				else:
 					a.nudge(push * -0.5)
 					b.nudge(push * 0.5)
+	for p in story.standing() + events.standing(): # those who stand about keep their place; the others go round them
+		for a: SliceActor in all:
+			var dv: Vector3 = a.position - p.position
+			var near := a.radius + 0.32
+			if absf(dv.y) > 1.5:
+				continue
+			dv.y = 0.0
+			var dist := dv.length()
+			if dist < near and dist > 0.0001:
+				var push := dv / dist * (near - dist)
+				if a == hero:
+					hero.mover.shove(push)
+				else:
+					a.nudge(push)

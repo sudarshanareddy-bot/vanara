@@ -8,7 +8,7 @@ static var on := false
 
 ## name in a story, or look of a body -> [file in cast/, size]
 const CAST := {"rama": ["rama", 1.06], "lakshmana": ["lakshmana", 1.03], "sita": ["sita", 0.93], "sugriva": ["sugriva", 1.03], "hanuman": ["hanuman", 1.12], "jambavan": ["jambavan", 1.12],
-	"nala": ["worker3", 0.97], "chapala": ["chapala", 0.90], "laghu": ["worker1", 0.88], "worker2": ["worker2", 0.94], "worker4": ["worker3", 0.92], "ravana": ["ravana", 1.6], "kumbhakarna": ["kumbhakarna", 2.6],
+	"nila": ["worker2", 0.97], "nala": ["worker3", 0.97], "chapala": ["chapala", 0.90], "laghu": ["worker1", 0.88], "worker2": ["worker2", 0.94], "worker4": ["worker3", 0.92], "ravana": ["ravana", 1.6], "kumbhakarna": ["kumbhakarna", 2.6],
 	"runner": ["worker2", 0.94], "king": ["sugriva", 1.05], "prince": ["lakshmana", 1.03], "lady": ["sita", 0.93]}
 const CLOTH_NEAR := 11.0 ## closer than this, clothes really hang and swing; farther they follow the bones
 
@@ -16,16 +16,31 @@ var level: SliceLevel
 var _new: Array[Node] = []
 
 
+## The build in which the old foliage and ground can be chosen (feature "combo").
+static func both() -> bool:
+	return OS.has_feature("combo") or "--combo" in OS.get_cmdline_user_args()
+
+
 static func wanted() -> bool:
 	return OS.has_feature("blocky") or "--blocky" in OS.get_cmdline_user_args()
 
 
-func setup(l: SliceLevel) -> void:
+## `all`: the land too; otherwise only people, animals, movable things and buildings.
+func setup(l: SliceLevel, all := true) -> void:
 	level = l
-	if level.plan.d.realm == "bridge": # a place made for this look
+	PolySkin.mode = "full" if all else "mixed"
+	if level.plan.d.realm == "bridge" and all: # a place made for this look
 		var isle := PolyIsle.new()
 		level.add_child(isle)
 		isle.build(level)
+	else: # softer light: gold and skin keep their colour in the sun
+		level.env.tonemap_mode = Environment.TONE_MAPPER_AGX
+		level.env.tonemap_exposure = 1.4
+		var w := level.weather
+		for t in w.book.times.values():
+			if not t.has("crisp"):
+				t.merge({"crisp": true, "colour": float(t.colour) * 1.16, "contrast": float(t.contrast) * 1.1}, true)
+		w.show_now(w.time, w.weather)
 	PolySkin.dress(level)
 	PolyAngada.wear(level.hero)
 	get_tree().node_added.connect(_came)
@@ -45,7 +60,7 @@ func _process(_dt: float) -> void:
 		if not level.is_ancestor_of(n):
 			continue
 		n.set_meta("dressed", true)
-		if n.mesh:
+		if n.mesh and not (PolySkin.mode == "mixed" and PolySkin._nature(n)):
 			PolySkin.dress_one(n)
 
 

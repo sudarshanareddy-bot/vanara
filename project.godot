@@ -5,7 +5,7 @@ config_version=5
 
 [application]
 
-config/name="Vanara"
+config/name="Vanara Blocky Test"
 config/description="Play as Angada, prince of Kishkindha, through the Ramayana."
 config/version="0.31.0"
 run/main_scene="res://slice/slice_main.tscn"

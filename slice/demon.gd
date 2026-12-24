@@ -1635,7 +1635,7 @@ func die(push: Vector3, how := "") -> void:
 	else:
 		if away != Vector3.ZERO:
 			facing = atan2(-away.x, -away.z)
-		play_action(["Death01", "Death_B", "Death_C"][randi() % 3], 1.5, 0.05)
+		play_action(["Death01", "Death_B", "Death01"][randi() % 3], 1.5, 0.05) # Death_C rolls over with the legs in the air
 		fly = away * 3.0 + Vector3.UP * 2.0
 	action_left = 9.0
 	quiet = how in ["limp", "back"]

@@ -27,7 +27,7 @@ static func dress(root: Node) -> void:
 	for n in _all(root):
 		if n.is_queued_for_deletion():
 			continue
-		if n is SliceFar:
+		if n is SliceFar and mode == "full":
 			far(n)
 		elif n is SliceVanara:
 			person(n)
@@ -328,8 +328,15 @@ static func shader_of(sh: Shader) -> Shader:
 	var bumps := RegEx.create_from_string("\\n[^\\n;]*\\bNORMAL_MAP(_DEPTH)?\\s*=[^;]*;")
 	code = bumps.sub(code, "\n", true)
 	if "uniform float folds" in code: # leaves: lit as one soft crown, each a little lighter or darker
-		code = code.replace("void fragment() {", """uniform float round_ = 0.0; // a crown of round heads, not single leaves
-void fragment() {
+		code = code.replace("void vertex() {", "uniform float round_ = 0.0; // a crown of round heads, not single leaves\nvoid vertex() {")
+		# a round head folds away whole too, as soon as its edge comes before him; CUSTOM0.w is its size
+		code = code.replace("CUSTOM0.w * 0.8;", """CUSTOM0.w * 0.8;
+		if (round_ > 0.5) {
+			float wide = CUSTOM0.w * length(MODEL_MATRIX[0].xyz);
+			off = 1.15 + 1.6 * max(length(mid - eye - dir * along) - wide * 0.85, 0.0) / hero_room;
+			along -= wide * 0.5;
+		}""")
+		code = code.replace("void fragment() {", """void fragment() {
 	if (cut > 0.0) {
 		vec3 up_ = (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz;
 		NORMAL = round_ > 0.5 ? (FRONT_FACING ? NORMAL : -NORMAL) : normalize((dot(NORMAL, up_) < 0.0 ? -NORMAL : NORMAL) + up_ * 0.35);
@@ -455,7 +462,9 @@ static func mesh_of(mesh: Mesh, kind: String, over: Material = null, mats: Array
 		var m: Material = over if over else mats[s] if s < mats.size() else mesh.surface_get_material(s)
 		var ix: PackedInt32Array = a[Mesh.ARRAY_INDEX] if a[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(a[Mesh.ARRAY_VERTEX].size()))
 		before += ix.size() / 3
-		var r: Array = (_heads(a, ix, 42 if diag(a) > 5.0 else 6, 1) if kind in CROWNS else _leaves(a, ix)) if _cut(m) else _planes(a, ix, kind)
+		if kind in CROWNS and m is ShaderMaterial and float(m.get_shader_parameter("folds") if m.get_shader_parameter("folds") else 0.0) > 1.5:
+			continue # twigs: the round heads stand for them, and few planes would make splinters of them
+		var r: Array = (_heads(a, ix, 72 if diag(a) > 5.0 else 9, 1) if kind in CROWNS else _leaves(a, ix)) if _cut(m) else _planes(a, ix, kind)
 		if r.is_empty():
 			continue
 		if kind in CROWNS and _cut(m):
@@ -802,6 +811,7 @@ static func _heads(a: Array, ix: PackedInt32Array, many: int, fine: int) -> Arra
 	var pts := PackedVector3Array()
 	var src := PackedInt32Array()
 	var tris := PackedInt32Array()
+	var whole := [] ## of each head: its middle and its size
 	for k in many:
 		var spread := Vector3.ZERO
 		var n := 0
@@ -818,6 +828,7 @@ static func _heads(a: Array, ix: PackedInt32Array, many: int, fine: int) -> Arra
 		var size := Vector3(sqrt(spread.x / n), sqrt(spread.y / n), sqrt(spread.z / n))
 		var even := (size.x + size.y + size.z) / 3.0
 		size = size.lerp(Vector3.ONE * even, 0.55) * 2.15
+		whole.append(Vector4(mid[k].x, mid[k].y, mid[k].z, maxf(size.x, size.z)))
 		var base := pts.size()
 		for p: Vector3 in ball[0]:
 			var luck := fposmod(sin(p.dot(Vector3(12.9, 78.2, 37.7)) + k * 3.1) * 437.5, 1.0)
@@ -841,6 +852,13 @@ static func _heads(a: Array, ix: PackedInt32Array, many: int, fine: int) -> Arra
 			for k in each:
 				nor[i + k] = (nor[i + k] * 0.55 + (pos[i + k] - c).normalized() * 0.6).normalized()
 	out[0][Mesh.ARRAY_NORMAL] = nor
+	if out[0][Mesh.ARRAY_CUSTOM0] is PackedFloat32Array:
+		var fold: PackedFloat32Array = out[0][Mesh.ARRAY_CUSTOM0]
+		for i in pos.size():
+			var w: Vector4 = whole[i / each]
+			for c in 4:
+				fold[i * 4 + c] = w[c]
+		out[0][Mesh.ARRAY_CUSTOM0] = fold
 	return out
 
 

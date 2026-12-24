@@ -76,7 +76,7 @@ func begin(level_: SliceLevel, who_: String, at: Vector3) -> void:
 	k = KINDS[who]
 	title = k.title
 	setup(k.look, Color(SliceStory.read("people").get(who, {}).get("tint", "ffffff")))
-	radius = 0.42
+	radius = 0.62 if PolyGame.on else 0.42 # broader bodies
 	position = at
 	ward = SliceWard.new().setup(k.hp, 0.42)
 	ward.tells = false

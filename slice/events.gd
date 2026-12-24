@@ -129,6 +129,15 @@ func _lands(f: Dictionary) -> void:
 			d.take_hit(float(h.get("dmg", 12.0)) * 2.0, f.at, 1.4, "down", 20.0)
 
 
+## Those who take up room: people on their feet.
+func standing() -> Array:
+	var out := []
+	for f in _folk:
+		if is_instance_valid(f.node) and not f.d.get("lies", false) and f.d.get("up", 0.0) == 0.0:
+			out.append(f.node)
+	return out
+
+
 func _people() -> void:
 	var p := lv.hero.position
 	for f in _folk:
