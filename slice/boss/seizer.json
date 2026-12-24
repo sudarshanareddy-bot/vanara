@@ -3,7 +3,7 @@
  "script": "lord",
  "name": "Chhayagrahi, the Shadow Seizer",
  "intro": "Whoever crosses her sea loses his shadow first, and then his life.",
- "hp": 3000,
+ "hp": 3400,
  "speed": 3.6,
  "smoke_share": 0.35,
  "open_bonus": 1.35,
@@ -24,10 +24,10 @@
   {
    "from": 1.0,
    "pause": [
-    0.8,
-    1.3
+    0.58,
+    0.94
    ],
-   "quick": 1.0,
+   "quick": 1.06,
    "opener": "seize",
    "moves": {
     "claw": 4,
@@ -39,10 +39,10 @@
   {
    "from": 0.66,
    "pause": [
-    0.8,
-    1.3
+    0.58,
+    0.94
    ],
-   "quick": 1.0,
+   "quick": 1.06,
    "opener": "rain",
    "moves": {
     "claw": 3,
@@ -67,10 +67,10 @@
   {
    "from": 0.33,
    "pause": [
-    0.8,
-    1.3
+    0.58,
+    0.94
    ],
-   "quick": 1.12,
+   "quick": 1.19,
    "opener": "dive3",
    "moves": {
     "claw3": 4,
@@ -104,14 +104,14 @@
      "wind": 0.9,
      "arc": 160,
      "range": 4.4,
-     "dmg": 18
+     "dmg": 22
     },
     {
      "clip": "Sword_Regular_C",
      "wind": 0.65,
      "arc": 160,
      "range": 4.4,
-     "dmg": 16
+     "dmg": 19
     }
    ]
   },
@@ -125,21 +125,21 @@
      "wind": 0.85,
      "arc": 160,
      "range": 4.4,
-     "dmg": 16
+     "dmg": 19
     },
     {
      "clip": "Sword_Regular_C",
      "wind": 0.6,
      "arc": 160,
      "range": 4.4,
-     "dmg": 15
+     "dmg": 18
     },
     {
      "clip": "Sword_Regular_A",
      "wind": 0.95,
      "arc": 360,
      "range": 4.6,
-     "dmg": 19
+     "dmg": 23
     }
    ],
    "tired": 1.3
@@ -151,9 +151,9 @@
    "wind": 0.9,
    "last": 3.6,
    "force": 4.2,
-   "dmg": 18,
+   "dmg": 22,
    "every": 13,
-   "open": 2.6,
+   "open": 2.29,
    "says": "She has your shadow! Hide it behind a pillar"
   },
   "seize2": {
@@ -163,9 +163,9 @@
    "wind": 0.9,
    "last": 3.6,
    "force": 5.0,
-   "dmg": 20,
+   "dmg": 24,
    "every": 11,
-   "open": 2.6,
+   "open": 2.29,
    "says": "She has your shadow! Hide it behind a pillar"
   },
   "spout": {
@@ -175,7 +175,7 @@
    "wind": 1.25,
    "count": 2,
    "wide": 2.0,
-   "dmg": 16,
+   "dmg": 19,
    "every": 9
   },
   "spouts": {
@@ -185,9 +185,9 @@
    "wind": 1.25,
    "count": 4,
    "wide": 2.0,
-   "dmg": 15,
+   "dmg": 18,
    "every": 9,
-   "open": 2.4
+   "open": 2.11
   },
   "rain": {
    "kind": "volley",
@@ -197,7 +197,7 @@
    "what": "stone",
    "shots": 8,
    "radius": 1.5,
-   "dmg": 13,
+   "dmg": 16,
    "every": 8
   },
   "slam": {
@@ -206,8 +206,8 @@
    "far": 8.0,
    "wind": 1.15,
    "radius": 4.4,
-   "dmg": 26,
-   "open": 2.8
+   "dmg": 31,
+   "open": 2.46
   },
   "dive": {
    "kind": "step",
@@ -221,7 +221,7 @@
     "wind": 0.8,
     "arc": 150,
     "range": 4.2,
-    "dmg": 18
+    "dmg": 22
    }
   },
   "dive3": {
@@ -236,7 +236,7 @@
     "wind": 0.8,
     "arc": 150,
     "range": 4.2,
-    "dmg": 12
+    "dmg": 14
    },
    "then": "slam"
   }

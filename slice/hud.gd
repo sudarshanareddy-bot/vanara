@@ -7,6 +7,7 @@ extends CanvasLayer
 
 var level: SliceLevel
 var root: Control
+var point_at := Vector3.INF ## one place that matters more than all others: a giant's wound
 var board: Control ## petals, lotus, weapon, task
 var draw_layer: Control ## signs that belong to places in the world
 var front: Control ## prompt and Vikata's bar, over the signs
@@ -903,6 +904,9 @@ func _draw_stealth() -> void:
 ## Where to go: the sign of each objective in its own colour, over the leaves.
 ## Out of sight it waits at the edge of the screen with an arrow.
 func _draw_goals() -> void:
+	if point_at != Vector3.INF:
+		_goal_mark(point_at - Vector3(0, 2.9, 0), "boss", 13.0, 0.0)
+		return
 	if not board.visible: # a great moment has the picture to itself
 		return
 	for i in range(level.objectives.list.size() - 1, -1, -1):

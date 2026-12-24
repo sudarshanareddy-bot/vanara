@@ -3,7 +3,7 @@
  "script": "lord",
  "name": "Hema's Golden Guardian",
  "intro": "The last work of Maya, made on the day of his death. It has waited an age for one of Indra's blood.",
- "hp": 3300,
+ "hp": 3700,
  "speed": 3.6,
  "smoke_share": 0.35,
  "open_bonus": 1.35,
@@ -23,10 +23,10 @@
   {
    "from": 1.0,
    "pause": [
-    0.8,
-    1.3
+    0.58,
+    0.94
    ],
-   "quick": 1.0,
+   "quick": 1.06,
    "opener": "cut",
    "moves": {
     "cut": 4,
@@ -38,10 +38,10 @@
   {
    "from": 0.68,
    "pause": [
-    0.8,
-    1.3
+    0.58,
+    0.94
    ],
-   "quick": 1.0,
+   "quick": 1.06,
    "opener": "mirror",
    "moves": {
     "cut": 3,
@@ -55,10 +55,10 @@
   {
    "from": 0.36,
    "pause": [
-    0.8,
-    1.3
+    0.58,
+    0.94
    ],
-   "quick": 1.12,
+   "quick": 1.19,
    "opener": "light5",
    "moves": {
     "cut3": 4,
@@ -82,14 +82,14 @@
      "wind": 0.95,
      "arc": 160,
      "range": 4.6,
-     "dmg": 19
+     "dmg": 23
     },
     {
      "clip": "Sword_Regular_C",
      "wind": 0.7,
      "arc": 160,
      "range": 4.6,
-     "dmg": 17
+     "dmg": 20
     }
    ]
   },
@@ -103,21 +103,21 @@
      "wind": 0.9,
      "arc": 160,
      "range": 4.6,
-     "dmg": 17
+     "dmg": 20
     },
     {
      "clip": "Sword_Regular_C",
      "wind": 0.6,
      "arc": 160,
      "range": 4.6,
-     "dmg": 15
+     "dmg": 18
     },
     {
      "clip": "Sword_Regular_A",
      "wind": 0.95,
      "arc": 360,
      "range": 4.8,
-     "dmg": 20
+     "dmg": 24
     }
    ],
    "tired": 1.4
@@ -128,8 +128,8 @@
    "far": 8.0,
    "wind": 1.2,
    "radius": 4.6,
-   "dmg": 28,
-   "open": 3.0
+   "dmg": 34,
+   "open": 2.64
   },
   "light": {
    "kind": "lanes",
@@ -138,7 +138,7 @@
    "wind": 1.25,
    "count": 3,
    "wide": 1.8,
-   "dmg": 17,
+   "dmg": 20,
    "every": 9
   },
   "light5": {
@@ -148,10 +148,10 @@
    "wind": 1.25,
    "count": 5,
    "wide": 1.8,
-   "dmg": 16,
+   "dmg": 19,
    "every": 9,
    "spread": 0.42,
-   "open": 2.6
+   "open": 2.29
   },
   "quake": {
    "kind": "quake",
@@ -159,7 +159,7 @@
    "far": 20.0,
    "wind": 1.1,
    "rings": 2,
-   "dmg": 14,
+   "dmg": 17,
    "every": 9
   },
   "block": {
@@ -170,7 +170,7 @@
    "what": "block",
    "shots": 2,
    "radius": 2.2,
-   "dmg": 17,
+   "dmg": 20,
    "every": 5
   },
   "mirror": {
@@ -180,7 +180,7 @@
    "count": 3,
    "last": 10,
    "every": 22,
-   "open": 3.4,
+   "open": 2.99,
    "says": "Only the living one casts a shadow"
   },
   "mirror4": {
@@ -190,7 +190,7 @@
    "count": 4,
    "last": 10,
    "every": 22,
-   "open": 3.4,
+   "open": 2.99,
    "says": "Four faces, one shadow!"
   }
  },

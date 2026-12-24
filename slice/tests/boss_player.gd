@@ -211,18 +211,34 @@ func _lord(b: SliceLord, to: Vector3) -> bool:
 
 func _giant(b: SliceGiant, to: Vector3) -> bool:
 	if b.rider:
-		var hold: bool = b._shake < 0.55 and b._shake < 0.55 - k.late * 0.5 and randf() > k.slips * 0.04
-		var top: bool = b._k >= b.climb_way().size() - 1.01
+		var hold: bool = b._shake < SliceGiant.WARN - k.late * 0.4 and randf() > k.slips * 0.04
+		var g := b.guide()
+		var there: bool = b.scar().distance_to(h.position + b._up) < SliceGiant.REACH * 0.8
 		if hold:
 			Input.action_press("s_interact")
+			Input.action_release("s_attack")
 			await s._frame(Vector3.ZERO)
-		else:
-			Input.action_release("s_interact")
-			if top and b._swing <= 0.0:
-				await s._press("s_attack", 2)
-				await s._wait(k.slow)
+			return true
+		Input.action_release("s_interact")
+		if b._swat > 1.2 and h.position.distance_to(b.hide.spot(b._swat_at[0], b._swat_at[1], b._swat_at[2])) < 1.6 and randf() > k.slips * 0.1:
+			Input.action_press("s_interact") # too late to get away: hold on and bear it
+			await s._frame(Vector3.ZERO)
+			return true
+		if b._swat > k.late and b._swat_at.size() == 3 and b._charge <= 0.0: # away from under his hand
+			var q := b.hide.spot(b._swat_at[0], b._swat_at[1], b._swat_at[2])
+			var off := h.position + b._up - q
+			g = Vector2(off.dot(b._up.cross(b._away)), off.dot(b._up))
+			g = g.normalized() if g.length() > 0.1 else Vector2(1, 0)
+		elif there and b._stab < 0.0:
+			if b._charge < SliceGiant.DRAWN + k.late * 0.3:
+				Input.action_press("s_attack")
 			else:
-				await s._frame(Vector3(1, 0, 1).normalized())
+				Input.action_release("s_attack")
+			await s._frame(Vector3.ZERO)
+			return true
+		Input.action_release("s_attack")
+		# the world direction that the stick turns back into this push
+		await s._frame(Vector3(-1, 0, 1).normalized() * g.x + Vector3(1, 0, 1).normalized() * g.y)
 		return true
 	Input.action_release("s_interact")
 	if b.state == "rest" and b.st_t > k.late:

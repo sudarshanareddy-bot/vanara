@@ -356,7 +356,7 @@ func lean() -> Vector3:
 func back() -> float:
 	if not up() or not is_instance_valid(_intro_for):
 		return 0.0
-	return 3.2 + clampf((_intro_for.position.distance_to(level.hero.position) - 6.0) * 0.45, 0.0, 3.6) + _giant() * 1.15
+	return 3.2 + clampf((_intro_for.position.distance_to(level.hero.position) - 6.0) * 0.45, 0.0, 3.6) + _giant() * 1.6
 
 
 ## How much taller he is than the usual lord: a giant wants more of the picture.

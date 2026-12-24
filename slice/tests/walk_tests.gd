@@ -522,14 +522,21 @@ func _boss() -> void:
 
 func _climb(b: SliceGiant) -> void:
 	if b.rider:
-		_key("s_interact", b._shake < 0.6)
-		_key("s_up", b._shake >= 0.6)
-		if b._k >= b.climb_way().size() - 1.01 and b._shake > 0.6:
-			await _press("s_attack", 2)
+		var hold := b._shake < 0.7
+		var near := b.scar().distance_to(h.position + b._up) < SliceGiant.REACH * 0.8
+		var g := b.guide() if not near or b._swat >= 0.0 else Vector2.ZERO
+		if b._swat >= 0.0 and near:
+			g = Vector2(1, 0)
+		_key("s_interact", hold)
+		_key("s_attack", near and not hold and b._swat < 0.0 and b._charge < SliceGiant.DRAWN + 0.05 and b._stab < 0.0)
+		_key("s_up", g.y > 0.35)
+		_key("s_down", g.y < -0.35)
+		_key("s_right", g.x > 0.35)
+		_key("s_left", g.x < -0.35)
 		await t._frames(2)
 		return
-	_key("s_up", false)
-	_key("s_interact", false)
+	for q in ["s_up", "s_down", "s_left", "s_right", "s_interact", "s_attack"]:
+		_key(q, false)
 	if b.state == "rest":
 		await _put(b._hand() + Vector3(0.6, 0, 0.6))
 		await _press("s_interact")

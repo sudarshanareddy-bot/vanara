@@ -3,7 +3,7 @@
  "script": "lord",
  "name": "Narantaka",
  "intro": "A lance of fire, a horse as swift as thought, and behind him a road of the dead.",
- "hp": 3300,
+ "hp": 3700,
  "speed": 4.4,
  "smoke_share": 0.35,
  "open_bonus": 1.35,
@@ -24,10 +24,10 @@
   {
    "from": 1.0,
    "pause": [
-    0.8,
-    1.3
+    0.58,
+    0.94
    ],
-   "quick": 1.0,
+   "quick": 1.06,
    "opener": "lance",
    "moves": {
     "lance": 7,
@@ -50,10 +50,10 @@
   {
    "from": 0.66,
    "pause": [
-    0.8,
-    1.3
+    0.58,
+    0.94
    ],
-   "quick": 1.0,
+   "quick": 1.06,
    "opener": "slam",
    "moves": {
     "sweep": 4,
@@ -67,10 +67,10 @@
   {
    "from": 0.33,
    "pause": [
-    0.8,
-    1.3
+    0.58,
+    0.94
    ],
-   "quick": 1.15,
+   "quick": 1.22,
    "opener": "quake",
    "moves": {
     "sweep3": 4,
@@ -90,8 +90,8 @@
    "wind": 1.1,
    "width": 2.4,
    "pace": 20.0,
-   "dmg": 24,
-   "open": 3.0,
+   "dmg": 29,
+   "open": 2.64,
    "tired": 1.3,
    "every": 3
   },
@@ -105,14 +105,14 @@
      "wind": 0.9,
      "arc": 180,
      "range": 4.6,
-     "dmg": 18
+     "dmg": 22
     },
     {
      "clip": "Sword_Regular_C",
      "wind": 0.7,
      "arc": 180,
      "range": 4.6,
-     "dmg": 16
+     "dmg": 19
     }
    ]
   },
@@ -126,21 +126,21 @@
      "wind": 0.8,
      "arc": 180,
      "range": 4.2,
-     "dmg": 16
+     "dmg": 19
     },
     {
      "clip": "Sword_Regular_C",
      "wind": 0.6,
      "arc": 180,
      "range": 4.2,
-     "dmg": 15
+     "dmg": 18
     },
     {
      "clip": "Sword_Regular_A",
      "wind": 0.9,
      "arc": 360,
      "range": 4.4,
-     "dmg": 19
+     "dmg": 23
     }
    ],
    "tired": 1.3
@@ -151,8 +151,8 @@
    "far": 8.0,
    "wind": 1.1,
    "radius": 4.2,
-   "dmg": 26,
-   "open": 3.0
+   "dmg": 31,
+   "open": 2.64
   },
   "rush": {
    "kind": "rush",
@@ -161,8 +161,8 @@
    "wind": 1.1,
    "width": 2.6,
    "pace": 17.0,
-   "dmg": 21,
-   "open": 3.2,
+   "dmg": 25,
+   "open": 2.82,
    "tired": 1.3,
    "every": 7
   },
@@ -174,7 +174,7 @@
    "what": "stone",
    "shots": 2,
    "radius": 2.2,
-   "dmg": 15,
+   "dmg": 18,
    "every": 5
   },
   "quake": {
@@ -183,7 +183,7 @@
    "far": 20.0,
    "wind": 1.1,
    "rings": 2,
-   "dmg": 14,
+   "dmg": 17,
    "every": 9
   }
  },

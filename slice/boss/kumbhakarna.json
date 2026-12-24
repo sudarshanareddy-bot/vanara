@@ -3,7 +3,7 @@
  "script": "giant",
  "name": "Kumbhakarna",
  "intro": "He told Ravana that this war was wrong. He came to die in it, for he would not leave his brother alone.",
- "hp": 4000,
+ "hp": 4500,
  "speed": 1.3,
  "smoke_share": 0.35,
  "open_bonus": 1.35,
@@ -24,28 +24,30 @@
   {
    "from": 1.0,
    "pause": [
-    1.0,
-    1.5
+    0.72,
+    1.08
    ],
-   "quick": 1.0,
-   "opener": "quake",
+   "quick": 1.06,
+   "opener": "palm",
    "moves": {
-    "palm": 6,
+    "palm": 5,
     "stomp": 3,
-    "quake": 2
+    "quake": 3,
+    "trample": 3
    }
   },
   {
    "from": 0.75,
    "pause": [
-    0.9,
-    1.3
+    0.65,
+    0.94
    ],
-   "quick": 1.0,
+   "quick": 1.06,
    "opener": "rocks",
    "moves": {
-    "palm": 5,
-    "stomp": 3,
+    "palm2": 5,
+    "trample": 4,
+    "stomp": 2,
     "rocks": 4
    },
    "says": "He has felt you. He tears at his own shoulder to reach you"
@@ -53,14 +55,14 @@
   {
    "from": 0.5,
    "pause": [
-    0.9,
-    1.3
+    0.65,
+    0.94
    ],
-   "quick": 1.0,
+   "quick": 1.06,
    "opener": "quake",
    "moves": {
-    "palm": 5,
-    "stomp": 3,
+    "palm2": 5,
+    "trample": 4,
     "quake": 4,
     "rocks": 3
    },
@@ -69,14 +71,14 @@
   {
    "from": 0.25,
    "pause": [
-    0.7,
-    1.1
+    0.5,
+    0.79
    ],
-   "quick": 1.15,
+   "quick": 1.22,
    "opener": "quake3",
    "moves": {
-    "palm": 5,
-    "stomp": 3,
+    "palm2": 5,
+    "trample4": 4,
     "quake3": 4,
     "rocks": 4
    },
@@ -90,9 +92,40 @@
    "far": 40,
    "wind": 1.5,
    "radius": 3.6,
-   "dmg": 28,
+   "dmg": 34,
+   "rest": 5.0,
+   "every": 5,
+   "open": 0.88
+  },
+  "palm2": {
+   "kind": "palm",
+   "near": 0,
+   "far": 40,
+   "wind": 1.4,
+   "radius": 3.6,
+   "dmg": 31,
    "rest": 4.6,
-   "every": 7
+   "every": 5,
+   "twice": 0.4,
+   "open": 0.88
+  },
+  "trample": {
+   "kind": "trample",
+   "near": 0,
+   "far": 40,
+   "steps": 3,
+   "radius": 3.0,
+   "dmg": 18,
+   "every": 9
+  },
+  "trample4": {
+   "kind": "trample",
+   "near": 0,
+   "far": 40,
+   "steps": 4,
+   "radius": 3.0,
+   "dmg": 17,
+   "every": 9
   },
   "stomp": {
    "kind": "stomp",
@@ -100,7 +133,7 @@
    "far": 7.0,
    "wind": 1.3,
    "radius": 5.0,
-   "dmg": 26,
+   "dmg": 31,
    "every": 6
   },
   "quake": {
@@ -109,7 +142,7 @@
    "far": 20.0,
    "wind": 1.3,
    "rings": 1,
-   "dmg": 16,
+   "dmg": 19,
    "every": 9
   },
   "quake3": {
@@ -118,7 +151,7 @@
    "far": 20.0,
    "wind": 1.3,
    "rings": 3,
-   "dmg": 14,
+   "dmg": 17,
    "every": 11
   },
   "rocks": {
@@ -129,7 +162,7 @@
    "what": "stone",
    "shots": 3,
    "radius": 2.4,
-   "dmg": 16,
+   "dmg": 19,
    "every": 9
   }
  },
@@ -137,14 +170,47 @@
   "pillars": [],
   "smoke_height": 1.7
  },
- "route": [
-  "DEF-hand.R",
-  "DEF-forearm.R",
-  "DEF-upper_arm.R",
-  "DEF-spine.003",
-  "DEF-head"
+ "route": "man",
+ "strikes": 6,
+ "swat": 20,
+ "scars": [
+  [
+   "arm",
+   0.12,
+   [
+    -1,
+    0,
+    -0.6
+   ]
+  ],
+  [
+   "back",
+   0.45,
+   [
+    0,
+    0,
+    -1
+   ]
+  ],
+  [
+   "back",
+   0.75,
+   [
+    0.5,
+    0,
+    -1
+   ]
+  ],
+  [
+   "head",
+   0.5,
+   [
+    0,
+    0,
+    -1
+   ]
+  ]
  ],
- "strikes": 5,
  "tall": 11.0,
  "near": 8.0,
  "arm": 8.5,

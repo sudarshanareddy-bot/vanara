@@ -62,7 +62,9 @@ const BELLY := Color(0.52, 0.5, 0.38)
 
 static var _hide_shader: Shader
 var _jaw: Node3D
-var _chain: Node3D
+const CHAINS: Array[int] = [22, 18, 14] ## the rings of his neck that Ravana's chains hold
+var _chains: Array[Node3D] = []
+var freed := 0 ## chains already broken
 var _spines: Array[MeshInstance3D] = []
 
 
@@ -129,29 +131,31 @@ func _ready() -> void:
 		m.top_level = true
 		add_child(m)
 		_spines.append(m)
-	_chain = Node3D.new() # Ravana's chain, still hot from the forge
-	_chain.top_level = true
-	add_child(_chain)
-	var iron := StandardMaterial3D.new()
+	var iron := StandardMaterial3D.new() # Ravana's chains, still hot from the forge
 	iron.albedo_color = Color(0.12, 0.1, 0.1)
 	iron.metallic = 0.8
 	iron.roughness = 0.4
 	iron.emission_enabled = true
 	iron.emission = Color(0.9, 0.2, 0.03)
 	iron.emission_energy_multiplier = 0.22
-	for i in 18:
-		var m := MeshInstance3D.new()
-		var ring := TorusMesh.new()
-		ring.inner_radius = 0.2
-		ring.outer_radius = 0.36
-		m.mesh = ring
-		m.material_override = iron
-		var a := TAU * i / 18.0
-		m.position = Vector3(cos(a), sin(a), 0) * 1.86
-		m.rotation = Vector3(0, 0, a + PI * 0.5)
-		m.rotate_object_local(Vector3.RIGHT, PI * 0.5 if i % 2 else 0.35)
-		m.scale = Vector3(1.35, 1, 1)
-		_chain.add_child(m)
+	for q in CHAINS:
+		var c := Node3D.new()
+		c.top_level = true
+		add_child(c)
+		_chains.append(c)
+		for i in 18:
+			var m := MeshInstance3D.new()
+			var ring := TorusMesh.new()
+			ring.inner_radius = 0.2
+			ring.outer_radius = 0.36
+			m.mesh = ring
+			m.material_override = iron
+			var a := TAU * i / 18.0
+			m.position = Vector3(cos(a), sin(a), 0) * 1.86
+			m.rotation = Vector3(0, 0, a + PI * 0.5)
+			m.rotate_object_local(Vector3.RIGHT, PI * 0.5 if i % 2 else 0.35)
+			m.scale = Vector3(1.35, 1, 1)
+			c.add_child(m)
 
 
 static func _hide(rows: Vector2, scaly: float) -> ShaderMaterial:
@@ -293,6 +297,44 @@ func way() -> Array[Vector3]:
 	return out
 
 
+## His skin as a ground to climb on (hide.gd): "neck" by ring, "head" by metres
+## along the skull, the angle PI / 2 on top.
+func core(part: String, t: float) -> Vector3:
+	if part == "head":
+		return _head.global_transform * Vector3(0, 0, t)
+	var i := clampi(int(t), 0, _pts.size() - 2)
+	return _pts[i].lerp(_pts[i + 1], clampf(t - i, 0.0, 1.0))
+
+
+func skin(part: String, t: float, a: float) -> Vector3:
+	if part == "head":
+		var k := smoothstep(-1.5, 2.0, t)
+		var y := sin(a)
+		return _head.global_transform * Vector3(cos(a) * lerpf(1.22, 0.68, k), y * (lerpf(1.02, 0.42, k) if y > 0.0 else 0.6), t)
+	var d := (core(part, t + 0.5) - core(part, t - 0.5)).normalized()
+	var x := d.cross(Vector3(0.01, 0, 1)).normalized()
+	var u := x.cross(d).normalized()
+	if u.y < 0.0:
+		u = -u
+	return core(part, t) + (x * cos(a) + u * sin(a)) * _thick(int(t))
+
+
+func find(part: String, p: Vector3, lo: float, hi: float) -> Vector2:
+	if part == "head":
+		var l := _head.global_transform.affine_inverse() * p
+		return Vector2(clampf(l.z, lo, hi), atan2(l.y, l.x))
+	var best := lo
+	var t := lo
+	while t < hi:
+		if core(part, t).distance_squared_to(p) < core(part, best).distance_squared_to(p):
+			best = t
+		t += 0.25
+	var way := p - core(part, best)
+	var top := skin(part, best, PI * 0.5) - core(part, best)
+	var side := skin(part, best, 0.0) - core(part, best)
+	return Vector2(best, atan2(way.dot(top), way.dot(side)))
+
+
 func tick(dt: float, state: String, st_t: float, wind: float) -> void:
 	_t += dt
 	down = move_toward(down, _want, dt * (4.5 if _want > down else 1.1))
@@ -328,9 +370,11 @@ func tick(dt: float, state: String, st_t: float, wind: float) -> void:
 			out = -out
 		var lean := (out * 1.0 - along * 0.75).normalized()
 		_spines[i].global_transform = Transform3D(Basis(Quaternion(Vector3.UP, lean)), _pts[at] + out * (_thick(at) + 0.25))
-	var hold := (_pts[11] - _pts[9]).normalized()
-	_chain.visible = not state in ["held", "dead", "stunned"]
-	_chain.global_transform = Transform3D(Basis(Quaternion(Vector3.BACK, hold)).scaled(Vector3.ONE * (_thick(10) + 0.12) / 1.86), _pts[10])
+	for i in _chains.size():
+		var at := CHAINS[i]
+		var hold := (_pts[at + 1] - _pts[at - 1]).normalized()
+		_chains[i].visible = i >= freed and not state in ["held", "dead", "stunned"]
+		_chains[i].global_transform = Transform3D(Basis(Quaternion(Vector3.BACK, hold)).scaled(Vector3.ONE * (_thick(at) + 0.12) / 1.86), _pts[at])
 
 
 static func _thick(i: int) -> float:

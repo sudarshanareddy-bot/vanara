@@ -15,6 +15,10 @@ var wisps: GPUParticles3D
 var _under := 0.0
 var _burn_t := 0.0
 var _told := {}
+var _gone := 0.7 ## how long he stays away this time
+var _false: Array = [] ## where smoke gathers without him
+var _swim := 0.0
+var _ambush := 0.0
 
 
 func prepare(p: Dictionary, a: SliceArena, from_stage := 0) -> void:
@@ -70,6 +74,7 @@ func _every_frame(dt: float) -> void:
 func _finish(dt: float, before: Vector3) -> void:
 	super._finish(dt, before)
 	model.position.y = -2.0 * _under
+	model.visible = _under < 0.85 # under the smoke nothing of him is seen
 	if state in ["stunned", "held"]:
 		model.position.y = 0.0
 
@@ -164,10 +169,17 @@ func _vanish() -> void:
 	visible = false
 	blow = move.blow
 	_glint = false
+	_gone = float(move.gone) / quick * randf_range(1.0, 2.6)
 	target_pos = _behind()
 	_clear_marks()
-	_mark("fan", target_pos, _yaw_at_hero(target_pos), {"far": blow.range, "arc": blow.arc})
-	_once("step", "He goes up in smoke. Watch the ground behind you")
+	_false.clear()
+	for i in 3: # smoke gathers in more than one place, and only one of them is him
+		var a := TAU * (i + randf()) / 3.0
+		var p: Vector3 = level.hero.position + Vector3(cos(a), 0, sin(a)) * randf_range(3.2, 5.5)
+		p = level.world.in_ring(p, 1.0)
+		p.y = level.world.height(p.x, p.z)
+		_false.append(p)
+	_once("step", "He is gone. Listen, and be ready to leap aside")
 
 
 ## A place behind Angada's back where Vikata can stand.
@@ -190,28 +202,35 @@ func _yaw_at_hero(from: Vector3) -> float:
 
 
 func _on_blink(dt: float, _to: Vector3, _dist: float) -> void:
-	var gone: float = move.gone / quick
-	if st_t < gone * 0.7: # the smoke still follows him, then gathers
-		target_pos = target_pos.lerp(_behind(), clampf(dt * 9.0, 0, 1))
-	target_pos.y = level.world.height(target_pos.x, target_pos.z)
-	if not marks.is_empty():
-		marks[0].turn(target_pos, _yaw_at_hero(target_pos))
-	if fmod(st_t, 0.12) < dt:
-		SliceFx.burst(level, target_pos + Vector3(0, 0.8, 0), "ash", Vector3.UP, 0.8)
-	if st_t < gone:
+	# nothing shows where he is: only smoke that means nothing, and a breath from his side
+	if fmod(st_t, 0.34) < dt and st_t < _gone - 0.3:
+		SliceFx.burst(level, _false[randi() % _false.size()] + Vector3(0, 0.8, 0), "ash", Vector3.UP, 0.7)
+	if st_t >= _gone - 0.3 and st_t - dt < _gone - 0.3:
+		level.audio.play_at("growl%d" % (randi() % 2), _behind(), 3.0, 0.7)
+	if st_t < _gone:
 		return
+	target_pos = _behind()
 	position = target_pos
 	fall = 0.0
 	visible = true
 	facing = _yaw_at_hero(position)
-	_puff(1.3)
-	wind = blow.wind / quick
+	_puff(2.0)
+	level.kick(0.25)
+	level.audio.play_at("spotted", position, 1.0, 0.6)
+	wind = maxf(blow.wind * 0.72, 0.5) / quick
 	move_name = "step"
+	_glint = false
 	_set_state("windup")
 	_attack_clip(blow.clip)
+	_mark("fan", position, facing, {"far": blow.range, "arc": blow.arc})
 
 
 func _after_blow() -> void:
+	if move.kind == "flood": # back under the smoke
+		_puff(1.4)
+		_ambush = randf_range(1.8, 2.8) / quick
+		_set_state("under")
+		return
 	if move.kind != "step":
 		super._after_blow()
 		return
@@ -230,6 +249,8 @@ func _go_flood() -> void:
 	wind = move.wind
 	_glint = true
 	_burn_t = 0.4
+	_swim = 0.0
+	_ambush = 1.6
 	_set_state("sink")
 	play_action("Spell_Simple_Shoot", 0.5, 0.2)
 	arena.flood(true, wind)
@@ -255,7 +276,24 @@ func _on_under(dt: float, to: Vector3, dist: float) -> void:
 	play_clip("walk", 0.2, 1.4)
 	if h.position.y - level.height_at(h.position.x, h.position.z) > 1.0 and not h.dead:
 		_once("drop", "He swims below you. Drop on him with a blow!")
-	if st_t > move.last or h.dead:
+	_swim += dt
+	_ambush -= dt
+	if fmod(_swim, 0.4) < dt: # all that shows of him: a stir in the smoke
+		SliceFx.burst(level, position + Vector3(0, 1.3, 0), "ash", Vector3.UP, 0.5)
+	if _ambush <= 0.0 and arena.in_smoke(h.position) and _swim < move.last - 0.8:
+		position = _behind()
+		facing = _yaw_at_hero(position)
+		blow = {"clip": "Sword_Regular_A", "wind": 0.6, "arc": 160.0, "range": 4.2, "dmg": 16.0}
+		wind = 0.6 / quick
+		_glint = false
+		move_name = "step"
+		_puff(1.8)
+		level.audio.play_at("growl0", position, 2.0, 0.8)
+		_set_state("windup")
+		_attack_clip(blow.clip)
+		_mark("fan", position, facing, {"far": blow.range, "arc": blow.arc})
+		return
+	if _swim > move.last or h.dead:
 		arena.flood(false, 1.2)
 		_next = "slam"
 		cd = 0.0

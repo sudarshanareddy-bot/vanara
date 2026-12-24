@@ -267,7 +267,7 @@ func _go_swing() -> void:
 
 func _draw_back(b: Dictionary) -> void:
 	blow = b
-	wind = b.wind / quick
+	wind = b.wind / quick * randf_range(0.82, 1.24) # now quick, now held back
 	_glint = false
 	_struck = false
 	move_name = "swing"
@@ -316,7 +316,7 @@ func _after_blow() -> void:
 
 # ------------------------------------------------------------------ slam: a circle, then he is open
 func _go_slam() -> void:
-	wind = move.wind / quick
+	wind = move.wind / quick * randf_range(0.85, 1.2)
 	_glint = false
 	var h: SliceHero = level.hero
 	# where Angada is going, within the reach of his axe
@@ -343,6 +343,37 @@ func _on_raise(dt: float, _to: Vector3, _dist: float) -> void:
 		if Vector2(gap.x, gap.z).length() < move.radius and gap.y < 0.9:
 			_hit_hero(move.dmg, target_pos)
 		open_up(move.open, "stuck")
+
+
+# ------------------------------------------------------------------ shove: he will not stand and be beaten
+const SHOVE := {"kind": "shove", "radius": 4.0, "dmg": 9.0, "wind": 0.7}
+
+var _nerve := 0.0 ## blows he took while he was not open
+
+
+func _throw_off() -> void:
+	_nerve = 0.0
+	move_id = "shove"
+	move = SHOVE
+	tally[move_id] = tally.get(move_id, [0, 0])
+	tally[move_id][0] += 1
+	_clear_marks()
+	stop_action()
+	wind = SHOVE.wind / quick
+	_glint = true
+	_set_state("shove")
+	play_action("Power_Burst", 1.9, 0.08)
+	level.audio.play_at("growl1", position, 2.0, 0.6)
+	_mark("ring", position, 0.0, {"far": SHOVE.radius})
+
+
+func _on_shove(dt: float, to: Vector3, dist: float) -> void:
+	if _warn(dt, to, 2.0):
+		_clear_marks()
+		level.ground_impact(position, 1.4)
+		if dist < SHOVE.radius and level.hero.position.y - position.y < 1.4 and _hit_hero(SHOVE.dmg, position):
+			_blast = to.normalized() * 13.0
+		_over(0.35)
 
 
 # ------------------------------------------------------------------ rush: a lane, and stone at its end
@@ -512,6 +543,10 @@ func take_hit(amount: float, from: Vector3, power := 1.0, effect := "", wear := 
 			_turn_stage()
 		return
 	if state != "exposed":
+		_nerve += 1.0
+		if _nerve >= 8.0 and state in ["chase", "recover"]:
+			_throw_off()
+			return
 		strain += wear
 		if strain >= plan.strain and not state in ["rush", "under", "sink"]:
 			level.hud.toast("%s loses his footing! Strike now" % plan.name.get_slice(",", 0))
@@ -541,7 +576,19 @@ func _turn_stage() -> void:
 		_blast = off.normalized() * 11.0
 
 
-func _on_turn(_dt: float, _to: Vector3, _dist: float) -> void:
+## The picture is his for a moment: he rises, he speaks, he falls.
+func _portrait(dt: float, low := 0.32) -> void:
+	var t := tall()
+	var way: Vector3 = (level.hero.position - position) * Vector3(1, 0, 1)
+	way = way.normalized() if way.length() > 0.3 else forward()
+	var from := position + way.rotated(Vector3.UP, 0.42) * (t * 1.35 + 1.6) + Vector3(0, t * low, 0)
+	from.y = maxf(from.y, level.height_at(from.x, from.z) + 0.6)
+	level.frame_shot(from, position + Vector3(0, t * 0.62 + model.position.y, 0), 46.0, clampf(dt * 4.0, 0, 1), 3.2)
+
+
+func _on_turn(dt: float, _to: Vector3, _dist: float) -> void:
+	if st_t < 1.25:
+		_portrait(dt)
 	if st_t > 1.7:
 		stop_action()
 		cd = 0.0
@@ -564,6 +611,8 @@ func _to_his_knees() -> void:
 
 func _on_stunned(dt: float, _to: Vector3, _dist: float) -> void:
 	_kneel(0.0)
+	if st_t < 1.5:
+		_portrait(dt, 0.24)
 	if stars:
 		stars.rotation.y += dt * 5.0
 

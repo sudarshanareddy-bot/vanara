@@ -72,7 +72,7 @@ boss("seizer", "Chhayagrahi, the Shadow Seizer", "Whoever crosses her sea loses 
 boss("makara", "Makara of the Deep", "The chains of Ravana are sunk into its flesh. It is mad with pain, and it is devouring the bridge.", 3000,
      [stage(1.0, {"bite": 5, "spit": 4}, "spit", pause=(0.9, 1.4)), stage(0.66, {"bite": 6, "spit": 4, "wave": 4, "drink": 3}, "wave", pause=(0.8, 1.2), says="The whole sea turns about it"),
       stage(0.33, {"bite": 6, "spit6": 4, "wave2": 4, "drink": 3}, "wave2", quick=1.15, pause=(0.7, 1.1), says="One chain still holds it")],
-     {"bite": {"kind": "palm", "near": 0, "far": 40, "wind": 1.3, "radius": 3.4, "dmg": 26, "rest": 4.5, "every": 6}, "spit": volley("stone", 5, 13, 1.7, near=0), "spit6": volley("stone", 9, 12, 1.7, near=0),
+     {"bite": {"kind": "palm", "near": 0, "far": 40, "wind": 1.3, "radius": 3.4, "dmg": 26, "rest": 4.5, "every": 6, "open": 1}, "spit": volley("stone", 5, 13, 1.7, near=0), "spit6": volley("stone", 9, 12, 1.7, near=0),
       "wave": quake(1, 15, 1.2), "wave2": quake(3, 14, 1.2, every=10), "drink": pull(16, "It is swallowing the sea! Get behind a stone!", every=15)},
      script="giant", speed=0.0, route="beast", strikes=5, tall=8.0, arm=11.0, grab=4.2, climb=0.75, skin=0.9, bleeds=False, wall="spray", look={"tall": 8.0, "radius": 2.4, "hp": 3000},
      end="mercy", last="The last chain falls. The great beast looks at you for a long moment. Then the whirlpool closes, and the sea is still.", hint="No weapon can pierce its scales. When it bites the rock, climb its neck and break the chains")
@@ -93,12 +93,14 @@ boss("vajradamshtra", "Vajradamshtra, Diamond Tusk", "He wore a dead woman's fac
      guard={"share": 0.12, "by": ["heavy", "dive", "stone"], "times": 3, "secs": 9, "says": "The crystal breaks! Strike!", "hint": "Blades slide off him. Break the crystal with heavy blows, or from above, or with a boulder"},
      last="The hermit... so it was he... who sent you...", about="Killed by Angada in a sword duel, Yuddha Kanda 54.")
 boss("kumbhakarna", "Kumbhakarna", "He told Ravana that this war was wrong. He came to die in it, for he would not leave his brother alone.", 4000,
-     [stage(1.0, {"palm": 6, "stomp": 3, "quake": 2}, "quake", pause=(1.0, 1.5)), stage(0.75, {"palm": 5, "stomp": 3, "rocks": 4}, "rocks", pause=(0.9, 1.3), says="He has felt you. He tears at his own shoulder to reach you"),
-      stage(0.5, {"palm": 5, "stomp": 3, "quake": 4, "rocks": 3}, "quake", pause=(0.9, 1.3), says="Half his armour lies broken in the sand"),
-      stage(0.25, {"palm": 5, "stomp": 3, "quake3": 4, "rocks": 4}, "quake3", quick=1.15, pause=(0.7, 1.1), says="His blood runs like a river, and still he goes on towards Rama")],
-     {"palm": {"kind": "palm", "near": 0, "far": 40, "wind": 1.5, "radius": 3.6, "dmg": 28, "rest": 4.6, "every": 7}, "stomp": {"kind": "stomp", "near": 0, "far": 7.0, "wind": 1.3, "radius": 5.0, "dmg": 26, "every": 6},
+     [stage(1.0, {"palm": 5, "stomp": 3, "quake": 3, "trample": 3}, "palm", pause=(1.0, 1.5)), stage(0.75, {"palm2": 5, "trample": 4, "stomp": 2, "rocks": 4}, "rocks", pause=(0.9, 1.3), says="He has felt you. He tears at his own shoulder to reach you"),
+      stage(0.5, {"palm2": 5, "trample": 4, "quake": 4, "rocks": 3}, "quake", pause=(0.9, 1.3), says="Half his armour lies broken in the sand"),
+      stage(0.25, {"palm2": 5, "trample4": 4, "quake3": 4, "rocks": 4}, "quake3", quick=1.15, pause=(0.7, 1.1), says="His blood runs like a river, and still he goes on towards Rama")],
+     {"palm": {"kind": "palm", "near": 0, "far": 40, "wind": 1.5, "radius": 3.6, "dmg": 28, "rest": 5.0, "every": 5, "open": 1}, "palm2": {"kind": "palm", "near": 0, "far": 40, "wind": 1.4, "radius": 3.6, "dmg": 26, "rest": 4.6, "every": 5, "twice": 0.4, "open": 1},
+      "trample": {"kind": "trample", "near": 0, "far": 40, "steps": 3, "radius": 3.0, "dmg": 15, "every": 9}, "trample4": {"kind": "trample", "near": 0, "far": 40, "steps": 4, "radius": 3.0, "dmg": 14, "every": 9}, "stomp": {"kind": "stomp", "near": 0, "far": 7.0, "wind": 1.3, "radius": 5.0, "dmg": 26, "every": 6},
       "quake": quake(1, 16, 1.3), "quake3": quake(3, 14, 1.3, every=11), "rocks": hurl("stone", 3, 16, 2.4, near=8.0, every=9)},
-     script="giant", speed=1.3, route=["DEF-hand.R", "DEF-forearm.R", "DEF-upper_arm.R", "DEF-spine.003", "DEF-head"], strikes=5, tall=11.0, near=8.0, arm=8.5, grab=4.0, climb=0.8, skin=0.9,
+     script="giant", speed=1.3, route="man", strikes=8, swat=20,
+     scars=[["arm", 0.12, [-1, 0, -0.6]], ["back", 0.45, [0, 0, -1]], ["back", 0.75, [0.5, 0, -1]], ["head", 0.5, [0, 0, -1]]], tall=11.0, near=8.0, arm=8.5, grab=4.0, climb=0.8, skin=0.9,
      look={"body": "vikata", "right": "", "left": "", "tall": 11.0, "radius": 2.6, "tints": ["8a6a52"]}, scale=3.0, pillars=[], end="mercy", last="You have your father's heart, little one. I am weary. Let Rama come. Tell my brother... that I kept faith with him.",
      hint="From the ground no blow can wound him. When his hand strikes the earth, climb it")
 boss("narantaka", "Narantaka", "A lance of fire, a horse as swift as thought, and behind him a road of the dead.", 3300,
@@ -149,7 +151,23 @@ boss("shuka", "Shuka of the Borrowed Forms", "He has no king now, and no home, a
      look={"body": "sorcerer", "right": "staff", "left": "", "tall": 2.3, "radius": 0.6, "tints": ["8fb070"]}, scale=1.15, end="mercy", last="Strike, son of Vali. I beg you. Let me not wake again and remember.",
      about="Fought once and not killed: Angada puts the mace down. The curse is from the Adhyatma Ramayana.")
 
+def tough(b, dmg=1.2, hp=1.12, pause=0.72, opens=0.88):
+    """After the first playtest: less breath between his moves, harder blows, shorter openings."""
+    b["hp"] = int(round(b["hp"] * hp, -2))
+    for s in b["stages"]:
+        s["pause"] = [round(x * pause, 2) for x in s["pause"]]
+        s["quick"] = round(s["quick"] * 1.06, 2)
+    for m in b["moves"].values():
+        if "dmg" in m:
+            m["dmg"] = round(m["dmg"] * dmg)
+        if "open" in m:
+            m["open"] = round(m["open"] * opens, 2)
+        for q in m.get("blows", []) + ([m["blow"]] if "blow" in m else []):
+            q["dmg"] = round(q["dmg"] * dmg)
+
+
 for id, b in B.items():
+    tough(b, **{"asura": {"dmg": 1.12, "hp": 1.05}, "shuka": {"dmg": 1.1, "hp": 1.0}}.get(id, {}))
     with open(os.path.join(OUT, id + ".json"), "w") as f:
         json.dump(b, f, indent=1, ensure_ascii=False)
         f.write("\n")
