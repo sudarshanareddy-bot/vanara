@@ -7,6 +7,19 @@ VANARA @VERSION@ - THE WHOLE MAIN STORY, from the Burned Grove to the homecoming
    begin any level of the game at once, without playing the ones before it.
 
 NEW IN THIS VERSION
+  * Every line of the main story's dialogue is written anew.
+  * RAVANA'S COURT, the last fight and the homecoming are played out in the
+    game itself. Any key goes on to the next moment.
+  * GIANTS cannot be hurt from below. Dodge the hand, run to it while it lies
+    on the ground and press E. The camera comes close. Climb hand over hand
+    with W, A, S, D to the glowing wound. Hold E while he shakes. When his hand
+    comes to swat you, climb out from under it. At the wound, hold left click
+    to draw back and let go to strike.
+  * VIKATA vanishes in his smoke and comes back behind you. Every boss is
+    tougher and harder to read.
+  * Nothing tall hides the people you must find.
+
+ALSO IN THE GAME
   * 46 levels: the prologue, the practice level and the 44 levels of the main
     story, in six chapters, with 14 bosses.
   * GIFTS OF THE GODS (X, or View on a controller): a god lends Angada one power for a few
@@ -19,9 +32,6 @@ NEW IN THIS VERSION
   * THE BIG MAP (M): drag it, turn the wheel to zoom, click what you have found
     to read about it. What you have not found stays hidden.
   * THE GREAT LEAP: once it is earned, crouch, then jump.
-  * GIANTS cannot be hurt from below. Dodge the hand, run to it while it lies
-    on the ground, press E, climb with W, and hold E while he shakes. At the
-    top, strike.
 
 SAVING. The game saves by itself: at every lamp you light, when a camp breaks
 or a scout goes free, when you pause and when you close it. Light the small
