@@ -67,7 +67,7 @@ def head(who, skin, hair, reduce, mark=None, lines=False, crown=False):
     def seam():
         ys = np.linspace(-.085, -.045, 81)
         zz = np.array([cast(v, tri, .002, q) for q in ys])
-        mid = [i for i in range(3, 78) if zz[i] < zz[i - 3] - .0004 and zz[i] < zz[i + 3] - .0004]
+        mid = [i for i in range(3, 78) if zz[i] < zz[i - 3] - .0004 and zz[i] < zz[i + 3] - .0004 and (ys[i] < -.056 or not L.get("ape"))]  # not the fold under a vanara's nose
         return ys[mid[len(mid) // 2]] if mid else -.066
     if not male:  # a flat, smooth profile from nose to chin: the mouth sits back, the chin is small and fine
         mid_ = isin & (np.abs(x) < .004); ax_ = np.abs(x); pz = lambda yy: z[mid_ & (np.abs(y - yy) < .004)].max()
@@ -112,14 +112,14 @@ def head(who, skin, hair, reduce, mark=None, lines=False, crown=False):
         thick = [.0012, .0032, .0042, .0036, .0010] if male else [.0005, .0014, .0020, .0022, .0010]
         strip(X(lid), X(low), tuple(np.array(L["ape"]["mask"] if L.get("ape") else skin) * (.74 if male else .84)), .0024, on=plane[s])
         strip(X([(a, b + t * .6) for (a, b), t in zip(low, thick)]), X([(a, b - t * .4) for (a, b), t in zip(low, thick)]), DARK, .0036, on=plane[s])
-        if L["brow"] in ("calm", "firm", "soft"):  # the eye under its lowered lid: warm shade, and the dark of the iris looking out
-            cut_ = {"calm": .46, "firm": .52, "soft": .40}[L["brow"]] * (.62 if L.get("iris") else 1); mid_ = [(a, b0 * (1 - cut_) + b1 * cut_ + (.0006 if male else .0010)) for (a, b1), (_, b0) in zip(lid, low)]
+        if L["brow"] in ("calm", "firm", "soft", "stern"):  # the eye under its lowered lid: warm shade, and the dark of the iris looking out
+            cut_ = {"calm": .46, "firm": .52, "stern": .46, "soft": .40}[L["brow"]] * (.62 if L.get("iris") else 1); mid_ = [(a, b0 * (1 - cut_) + b1 * cut_ + (.0006 if male else .0010)) for (a, b1), (_, b0) in zip(lid, low)]
             strip(X(mid_[1:4]), X(low[1:4]), tuple(np.array(L["ape"]["mask"] if L.get("ape") else skin) * .44), .0038, on=plane[s])
             iris = [(a, np.interp(a, [p_[0] for p_ in mid_], [p_[1] for p_ in mid_]) + .0004) for a in ((-.0064, -.001, .0044) if L.get("iris") else (-.0052, -.001, .0032))]; strip(X(iris), X([(a, np.interp(a, [p_[0] for p_ in low], [p_[1] for p_ in low])) for a, _ in iris]), L.get("iris", (.075, .042, .032)), .0044, on=plane[s])
             if L.get("iris"): pu = [(a, np.interp(a, [p_[0] for p_ in mid_], [p_[1] for p_ in mid_])) for a in (-.0028, -.001, .0008)]; strip(X(pu), X([(a, np.interp(a, [p_[0] for p_ in low], [p_[1] for p_ in low]) + .0010) for a, _ in pu]), DARK, .0050, on=plane[s])
             strip(X([(a, b + t * .5) for (a, b), t in zip(mid_, thick)]), X([(a, b - t * .4) for (a, b), t in zip(mid_, thick)]), DARK, .0046, on=plane[s])
         if L.get("face_paint") or L.get("eye"): PAINT(L.get("face_paint"), strip, ex, seam(), skin, L.get("eye"), lid, X, s, plane[s])
-        b_ = {"calm": ([(-.021, .0135), (-.009, .0180), (.004, .0205), (.016, .0175), (.0255, .0100)], .0062), "firm": ([(-.022, .0125), (-.009, .0175), (.004, .0205), (.016, .0180), (.0260, .0105)], .0072),
+        b_ = {"calm": ([(-.021, .0135), (-.009, .0180), (.004, .0205), (.016, .0175), (.0255, .0100)], .0062), "stern": ([(-.0235, .0088), (-.010, .0138), (.004, .0192), (.016, .0205), (.0275, .0160)], .0098), "firm": ([(-.022, .0125), (-.009, .0175), (.004, .0205), (.016, .0180), (.0260, .0105)], .0072),
               "fierce": ([(-.0225, .0105), (-.010, .0165), (.004, .0235), (.016, .0275), (.0275, .0245)], .0095), "soft": ([(-.017, .0150), (-.007, .0195), (.004, .0215), (.014, .0190), (.0230, .0120)], .0030)}[L["brow"]]
         strip([(s * (ex + a), b) for a, b in b_[0]], [(s * (ex + a), b - b_[1] * (.8 if i == 0 else 1 if i < 3 else .55 if i == 3 else .05)) for i, (a, b) in enumerate(b_[0])], L.get("browcol", DARK), .0085 if L["brow"] == "fierce" else .0062 if L.get("ape") else .0040)
     # the lips, found on the sculpt itself: the line between them is where the surface falls back

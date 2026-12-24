@@ -157,7 +157,7 @@ def shell(sel, grow, n, col, metal=False, relax=0, thick=True, hold=None):
         if R: out.append([Q, np.array(R), [np.array(cs[0]) * .8] * len(R), metal, np.vstack([w, w]), hold])
 
 # --- the body in large planes; head and hands are designed further down -----------------
-v += nm2 * (-.45 if O["sari"] else 0 if O["female"] else 1) * (.009 * arm * (1 - hand) + .005 * part("lowerleg") + O.get("buff", 0) * (.075 * part("upperarm") + .055 * part("lowerarm") + .085 * part("upperleg") + .060 * part("lowerleg") + .100 * np.clip((v[:, 1] - 1.12) / .12, 0, 1) * np.clip((1.47 - v[:, 1]) / .05, 0, 1) * (part("upperarm", "lowerarm") < .3)))[:, None]; x, y, z = v.T  # sturdier limbs
+v += nm2 * (-.45 if O["sari"] else 0 if O["female"] else 1) * (.009 * arm * (1 - hand) + .005 * part("lowerleg") + O.get("buff", 0) * (.075 * part("upperarm") + .055 * part("lowerarm") + (.085 + O.get("legs", 0)) * part("upperleg") + (.060 + O.get("legs", 0) * .8) * part("lowerleg") + .100 * np.clip((v[:, 1] - 1.12) / .12, 0, 1) * np.clip((1.47 - v[:, 1]) / .05, 0, 1) * (part("upperarm", "lowerarm") < .3)))[:, None]; x, y, z = v.T  # sturdier limbs
 if O.get("paw"):  # a bear's: thick to the wrist and the ankle, on broad feet
     v += nm2 * (.018 * part("lowerarm") * (1 - hand) + .020 * part("upperarm") + .026 * part("lowerleg"))[:, None]; w_ = part("foot", "toe")
     for s in (1, -1):
