@@ -22,7 +22,7 @@ def border():
     L.talk("asks", "tara", 0, [
         ("tara", "This stone is the border, Angada. Your father must never pass it."),
         ("angada", "He is afraid of nothing. Why should he fear a hill?"),
-        ("tara", "He threw a dead demon once, a buffalo as big as a house. The blood fell on the hut of the sage Matanga. If Vali ever sets foot on this hill, he dies. Your uncle knows that. It is why he hides here."),
+        ("tara", "He once threw a dead demon, big as a house, and its blood fell on the hut of the sage Matanga. If Vali ever sets foot on this hill, he dies. Your uncle knows that. It is why he hides here."),
         ("?", [["Uncle Sugriva stole Father's throne.", "tara", "That is what your father believes. I was there. I believe it less every year."],
                ["Do you want me to fight him?", "tara", "I want you to look. That is harder."]]),
         ("tara", "See who his new friends are. Then come home and tell me, before you tell the king."),

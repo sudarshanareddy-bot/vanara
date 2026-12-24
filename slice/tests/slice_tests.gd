@@ -89,6 +89,9 @@ func _ready() -> void:
 		await _frames(5)
 		await load("res://slice/tests/walk_tests.gd").new().run(self, lv)
 		return _done()
+	if "part=journey" in only: # from=<id>: level after level in one sitting, as a player goes
+		await _journey(lv)
+		return
 	if "part=lampmap" in only:
 		load("res://slice/tests/save_tests.gd").new().lamp_map(self, lv)
 		return _done()
@@ -196,6 +199,30 @@ func _ready() -> void:
 	lv._respawn()
 	_check(not h.dead and h.hp == h.max_hp, "hero respawns")
 	_done()
+
+
+static var _lost := 0 ## failures in the levels before this one
+
+
+func _journey(lv: SliceLevel) -> void:
+	var id: String = lv.plan.id
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("from=") and main.next_place == "" and id == "prologue":
+			main.open_level(a.substr(5), "start")
+			return
+	main.next_place = ""
+	main._begin("start")
+	await _frames(5)
+	await load("res://slice/tests/walk_tests.gd").new().run(self, lv)
+	_check(int(SliceSave.part("levels", {}).get(id, {}).get("done", 0)) > 0, "%s is kept as finished" % id)
+	var next := SliceCampaign.after(id)
+	_check(next == "" or SliceCampaign.now() == next, "%s leads to %s" % [id, next])
+	print("JOURNEY %s: %s | skills %s | memory %d MB" % [id, "ok" if fails == 0 else "FAIL", SliceSave.part("satchel", {}), OS.get_static_memory_usage() / 1048576])
+	_lost += fails
+	if next == "":
+		fails = _lost
+		return _done()
+	main.open_level(next, "start")
 
 
 func _done() -> void:

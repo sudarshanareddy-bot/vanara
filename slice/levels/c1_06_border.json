@@ -27,7 +27,7 @@
 		[10, 102, 10, 102, 6.5]
 	],
 	"sky": {
-		"time": "dusk",
+		"time": "evening",
 		"weather": "mist",
 		"changes": [{"after": "pilgrim", "time": "morning", "weather": "mist"}, {"after": "sun", "time": "morning", "weather": "clear"}]
 	},

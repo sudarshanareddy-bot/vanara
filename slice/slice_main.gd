@@ -56,7 +56,7 @@ func _ready() -> void:
 		if part.trim_prefix("save").is_valid_int():
 			part = "across" # one journey through several runs of the game
 		SliceSave.dir = "user://test_saves/%s/" % (part if part != "" else "other") # so that checks can run side by side
-		if not "keep" in args:
+		if not "keep" in args and next_level == "": # a journey through many levels goes on
 			SliceSave.wipe()
 	SliceSave.open()
 	process_mode = Node.PROCESS_MODE_ALWAYS

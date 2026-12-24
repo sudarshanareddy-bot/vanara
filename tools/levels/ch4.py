@@ -55,7 +55,7 @@ def message():
     L.talk("night", "shuka", 3, [
         ("shuka", "You could have let them, you know."),
         ("angada", "I know."),
-        ("shuka", "I had a house in a forest once. A wife who sang. A great sage came to dinner, and while my back was turned something that wore a face put meat into his food. He cursed me before he had finished chewing."),
+        ("shuka", "I had a house in a forest once. A wife who sang. A great sage came to dinner, and something that wore my wife's face put meat into his food. He cursed me before I could speak."),
         ("angada", "Something that wore a face?"),
         ("shuka", "With teeth like diamonds. I have never told that to anybody. It must be the lentils."),
         ("shuka", "Some day I shall meet Rama, the old man said, and then it will be over. And I met him today, and I am still this."),
