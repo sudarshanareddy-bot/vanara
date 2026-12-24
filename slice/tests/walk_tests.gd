@@ -244,6 +244,11 @@ func _do(m: SliceTask) -> void:
 			while not m.done and lv.elapsed < limit:
 				_slay_all(m.foes())
 				await t._frames(5)
+				if m is SliceMission and not m.goals().is_empty():
+					await _go(m.goals()[0], 1.2)
+					Input.action_press("s_interact")
+					await t._frames(60)
+					Input.action_release("s_interact")
 		"marks":
 			await _marks(m, limit)
 		"chase":

@@ -37,7 +37,12 @@
 		"fasting",
 		"sampati",
 		"howfar",
-		"root"
+		"root",
+		"mahendra",
+		"waiting",
+		"varuna",
+		"simhika",
+		"madhuvana"
 	],
 	"cards": {
 		"vanaras": {
@@ -335,6 +340,46 @@
 			"picture": "hanuman",
 			"view": [0.5, 0.5, 0.6],
 			"text": "Jambavan tells Angada that he could leap a thousand yojanas and come back, but that he is their lord, and a lord is to be protected like a wife. \"You are the root of this work. While the root is sound, the fruit will come.\"\n\nThen he goes to Hanuman, who has been sitting apart in silence, and reminds him who he is. Hanuman begins to grow."
+		},
+		"mahendra": {
+			"title": "The Hill That Groaned",
+			"tag": "Valmiki",
+			"where": "Sundara Kanda 1",
+			"picture": "hanuman",
+			"view": [0.5, 0.5, 0.6],
+			"text": "Before his great leap Hanuman pressed down on Mount Mahendra with his feet. Water burst from the rock, the trees dropped all their flowers, and snakes came spitting fire out of their holes. The hermits and heavenly singers who lived there fled into the sky.\n\nThe rescue in this level is ours. In Valmiki the hermits are quite able to fly."
+		},
+		"waiting": {
+			"title": "Vali's Last Advice",
+			"tag": "Valmiki",
+			"where": "Kishkindha Kanda 22",
+			"picture": "angada",
+			"view": [0.5, 0.45, 0.6],
+			"text": "Dying, Vali told his son: know the place and the time now, bear what is pleasant and what is not, meet joy and sorrow as they come, and obey Sugriva. Do not love anybody too much, he said, and do not love anybody too little. Both are faults.\n\nWhile Hanuman was in Lanka the others waited on the northern shore. Valmiki says nothing about how they lived there."
+		},
+		"varuna": {
+			"title": "A God in the Family",
+			"tag": "Valmiki",
+			"where": "Bala Kanda 17",
+			"picture": "council",
+			"view": [0.4, 0.5, 0.5],
+			"text": "The gods sent sons among the vanaras. Varuna, lord of waters, was the father of Sushena, the healer. Sushena's daughter was Tara, Angada's mother.\n\nSo Angada has Indra for a grandfather on one side and Varuna for a great-grandfather on the other."
+		},
+		"simhika": {
+			"title": "She Who Catches Shadows",
+			"tag": "Valmiki",
+			"where": "Sundara Kanda 1",
+			"picture": "hanuman",
+			"view": [0.6, 0.6, 0.5],
+			"text": "Halfway across the sea Hanuman feels himself held, like a ship in a contrary wind. Simhika, a rakshasi in the water, has seized him by his shadow. He remembers that Sugriva once warned him of such a creature, lets himself fall into her mouth, and breaks out again.\n\nChhayagrahi, \"shadow seizer\", is what such beings are called. The one on this beach is ours."
+		},
+		"madhuvana": {
+			"title": "The Honey Grove",
+			"tag": "Valmiki",
+			"where": "Sundara Kanda 61 to 63",
+			"picture": "grove",
+			"view": [0.5, 0.5, 0.7],
+			"text": "On the way home the searchers come to Madhuvana, Sugriva's own honey grove, guarded by his uncle Dadhimukha. They ask Angada, and he gives them leave. They drink, sing, laugh, wrestle, fall asleep and break down the trees, and when Dadhimukha tries to stop them it goes badly for him.\n\nHe flies to Sugriva to complain. Sugriva is delighted: they would never have dared, he says, if they had not found Sita."
 		}
 	}
 }

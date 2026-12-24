@@ -15,6 +15,8 @@ const LOOKS := {
 	"queen": {"body": "queen", "tail": 0.95, "fur": Color(0.45, 0.25, 0.12)},
 	"prince": {"body": "prince", "bare": true}, # Rama and Lakshmana: people, without fur or tail
 	"lady": {"body": "lady", "bare": true},
+	"vulture": {"bird": 1.75, "bare": true}, # Sampati
+	"parrot": {"bird": 0.75, "bare": true}, # Shuka, when he flies
 }
 const FAR := 4 ## layers of fur when seen from the game's camera
 const NEAR := 14 ## and when the camera leans in for a talk
@@ -37,6 +39,9 @@ var _gone := Callable()
 func setup(look_ := "runner", tint_ := Color.WHITE) -> void:
 	look = look_
 	tint = tint_
+	if LOOKS[look].has("bird"):
+		_bird(LOOKS[look].bird)
+		return
 	var body: String = LOOKS[look].body
 	model = (load(DIR + body + ".glb") as PackedScene).instantiate()
 	add_child(model)
@@ -58,6 +63,30 @@ func setup(look_ := "runner", tint_ := Color.WHITE) -> void:
 	_tail = Node3D.new()
 	att.add_child(_tail)
 	near(false)
+	play_clip("Idle")
+
+
+const BIRD_CLIPS := {"Idle": "idle", "Idle_Talking": "idle", "Crouch_Idle": "idle", "Jog_Fwd": "hop", "Walk": "hop", "NinjaJump_Idle": "flap", "fly": "glide", "flap": "flap"}
+
+
+## One of the great birds, on his own feet.
+func _bird(size: float) -> void:
+	model = (load("res://slice/assets/wildlife/eagle.glb") as PackedScene).instantiate()
+	model.scale = Vector3.ONE * size
+	add_child(model)
+	skel = _find(model, "Skeleton3D")
+	for m in _all(model, "MeshInstance3D"):
+		meshes.append(m)
+		var mat := (m.mesh.surface_get_material(0) as BaseMaterial3D).duplicate() as BaseMaterial3D
+		mat.albedo_color = tint
+		mat.roughness = 0.9
+		m.set_surface_override_material(0, mat)
+	anim = _find(model, "AnimationPlayer")
+	for c in ["idle", "hop", "glide", "flap"]:
+		anim.get_animation(c).loop_mode = Animation.LOOP_LINEAR
+	anim_names = BIRD_CLIPS.duplicate()
+	eyes = SliceLookMod.new()
+	add_child(eyes) # a bird turns his whole self
 	play_clip("Idle")
 
 

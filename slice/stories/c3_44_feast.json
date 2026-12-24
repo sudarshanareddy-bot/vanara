@@ -1,0 +1,64 @@
+{
+	"about": "Madhuvana: The Feast",
+	"films": {
+		"ending": [
+			{
+				"picture": "kishkindha",
+				"from": [0.5, 0.4, 0.5],
+				"to": [0.5, 0.45, 0.9],
+				"tag": "Side story",
+				"says": "That evening Angada slipped away to the river, where he had once lit a fire for his father. Somebody tall was standing in the mist, with a golden garland. Have you eaten, he asked. Are you well. Are you angry with me?"
+			},
+			{
+				"picture": "angada",
+				"from": [0.5, 0.4, 0.45],
+				"to": [0.5, 0.5, 0.8],
+				"tag": "Side story",
+				"says": "Then he held out his hand, the way he used to. \"Move me,\" he said. And Angada took hold of his father's arm, and turned, and threw him. Vali laughed all the way down. It was the grip that he had always meant to teach him."
+			},
+			{
+				"picture": "council",
+				"from": [0.5, 0.45, 0.5],
+				"to": [0.5, 0.45, 0.9],
+				"tag": "Valmiki, Sundara Kanda 65 and 66",
+				"says": "And Hanuman put the jewel from Sita's hair into Rama's hand. Rama held it for a long time. \"When I look at this,\" he said, \"I see her.\""
+			}
+		]
+	},
+	"cast": {
+		"hanuman": [{"when": ["!said:yes"], "at": [1.6, 1.6], "yaw": 225}],
+		"laghu": [{"when": ["!said:yes"], "at": [-2, 2], "yaw": 135}],
+		"dadhimukha": [{"when": ["done:wrestle"], "at": [12, 74], "yaw": 180}]
+	},
+	"talks": [
+		{
+			"id": "yes",
+			"who": "hanuman",
+			"when": ["!said:yes"],
+			"lines": [
+				["hanuman", "It is forbidden, of course."],
+				["laghu", "Very forbidden."],
+				["hanuman", "Only the crown prince could allow it."],
+				["angada", "..."],
+				["laghu", "He is thinking. Oh, please let him be thinking."],
+				["angada", "You came with me to the end of the world. You sat down beside me to die. Drink the honey. All of it."]
+			],
+			"calls": "Prince. A small question of law."
+		},
+		{
+			"id": "uncle",
+			"who": "dadhimukha",
+			"when": ["done:wrestle", "!said:uncle"],
+			"lines": [
+				["dadhimukha", "My trees! My beautiful trees! Forty years I have kept these bees!"],
+				["angada", "Great-uncle, sit down. Have you ever tasted it?"],
+				["dadhimukha", "Tasted it? It is the king's!"],
+				["angada", "I am the king's son. Both kings'. Here."],
+				["dadhimukha", "...It is rather good."],
+				["dadhimukha", "I shall complain to Sugriva! In a moment."]
+			],
+			"calls": "Who is that? WHO is that in my tree?"
+		}
+	],
+	"earned": [{"card": "madhuvana", "when": ["said:yes"]}]
+}

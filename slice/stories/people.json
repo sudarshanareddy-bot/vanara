@@ -24,7 +24,7 @@
 	"dvivida": {"name": "Dvivida", "look": "runner", "tint": "f0d890"},
 	"gandhamadana": {"name": "Gandhamadana", "look": "runner", "tint": "b8a0c8"},
 	"bear": {"name": "Bear of Jambavan's band", "look": "jambavan", "tint": "c8a080"},
-	"sampati": {"name": "Sampati", "look": "runner", "tint": "c8b8a0"},
+	"sampati": {"name": "Sampati", "look": "vulture", "tint": "9a8f88"},
 	"svayamprabha": {"name": "Svayamprabha", "look": "lady", "tint": "fff0d0"},
 	"vibhishana": {"name": "Vibhishana", "look": "prince", "tint": "6a86a0"},
 	"ocean": {"name": "The Ocean", "look": "prince", "tint": "6ac0d0"},
