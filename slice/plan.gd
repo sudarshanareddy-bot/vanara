@@ -13,7 +13,7 @@ const FORMAT := 1
 const FIRST := {
 	"format": 1, "id": "", "name": "A new level", "kicker": "", "intro": "", "chapter": -1, "number": 0, "source": "", "goal": "Find the way",
 	"seed": 1, "land": {"middle": [0, 40], "half": [46, 60]}, "start": [0, 0],
-	"trail": [], "hills": [], "rises": [], "ponds": [], "burnt": [], "groves": [],
+	"trail": [], "hills": [], "rises": [], "ponds": [], "burnt": [], "meadows": [], "groves": [],
 	"trees": [], "boughs": [], "hides": [], "rocks": [], "burning": [], "palms": [], "great": [],
 	"buildings": [], "ruins": [], "fallen": [], "stakes": [],
 	"lamps": [], "stones": [], "allies": [], "camps": [], "tasks": [], "boss": {}, "ending": {}, "animals": [], "story": "", "places": [],

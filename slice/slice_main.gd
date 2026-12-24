@@ -38,6 +38,7 @@ var film: SliceFilm
 var paused := false
 var settings := {"master": 0.9, "music": 0.75, "effects": 0.9, "fullscreen": false, "shake": true, "flashes": true, "quality": 1, "fps": false,
 	"hints": true, "buttons": true, "text": 0, "hold_crouch": false}
+var notes: SliceNotes ## the note key, F8
 var films := false ## a check wants to see the films
 var _testing := false ## filmed or checked by a script: keeps nothing, never pauses by itself
 
@@ -79,6 +80,9 @@ func _ready() -> void:
 	add_child(menu)
 	film = SliceFilm.new()
 	add_child(film)
+	notes = SliceNotes.new()
+	notes.main = self
+	add_child(notes)
 	level.story.reads.connect(_read)
 	_apply_settings()
 	hud.set_play_visible(false)
@@ -97,6 +101,9 @@ func _ready() -> void:
 		return
 	if "--slice-wildlife" in args:
 		add_child(load("res://slice/tests/wildlife_shots.gd").new())
+		return
+	if "--slice-notes" in args:
+		add_child(load("res://slice/tests/note_shots.gd").new())
 		return
 	if "--slice-birds" in args:
 		add_child(load("res://slice/tests/bird_film.gd").new())
@@ -188,7 +195,7 @@ static func setup_input() -> void:
 
 
 func _input(ev: InputEvent) -> void:
-	if level == null:
+	if level == null or notes and notes.open:
 		return
 	if SliceKeys.notice(ev):
 		get_tree().call_group("shows_buttons", "queue_redraw")

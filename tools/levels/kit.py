@@ -71,18 +71,37 @@ class Level:
         s.wide = wide
         s.keep = []  # [x, z, r]: nothing is scattered here
         s.wanted = []
+        s.meadows = []  # clearings in the wild: open ground, though no path covers it
         a = None
         for w in s.way:
             if a:
                 s.d["trail"].append([a[0], a[1], w[0], w[1], wide])
             if w[2]:
-                s.d["trail"].append([w[0], w[1], w[0], w[1], r1(max(3.4, w[2] * 0.72))])  # the rest of the clearing is grass
+                s._floor(w)
             a = w
 
     # ------------------------------------------------------------ places
     def at(s, i, dx=0.0, dz=0.0):
         w = s.way[i]
         return [r1(w[0] + dx), r1(w[1] + dz)]
+
+    def _floor(s, w):
+        """The ground of a clearing. In a town it is a paved square. In the wild it
+        is a meadow with the way through it and a few bare, trodden places, no two alike."""
+        if s.d.get("paved") or s.d["realm"] in ("lanka", "bridge", "cave"):
+            s.d["trail"].append([w[0], w[1], w[0], w[1], r1(max(3.4, w[2] * 0.72))])
+            return
+        rng = random.Random("%s %s %s" % (s.id, w[0], w[1]))
+        s.d["trail"].append([w[0], w[1], w[0], w[1], r1(rng.uniform(2.4, 3.2))])
+        turn = rng.uniform(0, math.tau)
+        for k in range(2 if w[2] < 7 else 3):
+            a = turn + k * math.tau / 3 + rng.uniform(-0.5, 0.5)
+            far = w[2] * rng.uniform(0.3, 0.6)
+            r = rng.uniform(1.3, 2.3)
+            x, z = w[0] + math.sin(a) * far, w[1] + math.cos(a) * far
+            b = a + rng.uniform(0.8, 2.0)
+            s.d["trail"].append([r1(x), r1(z), r1(x + math.sin(b) * r), r1(z + math.cos(b) * r), r1(r)])
+        s.meadows.append([w[0], w[1], w[2]])
 
     def spur(s, i, pts, wide=2.6):
         """A side path from station i. Gives back the numbers of its stations."""
@@ -92,7 +111,7 @@ class Level:
             out.append(len(s.way) - 1)
             s.d["trail"].append([a[0], a[1], p[0], p[1], wide])
             if p[2]:
-                s.d["trail"].append([p[0], p[1], p[0], p[1], r1(max(3.0, p[2] * 0.72))])
+                s._floor(p)
             a = p
         return out
 
@@ -326,6 +345,8 @@ class Level:
 
     def lay(s):
         d, rng = s.d, s.rng
+        if s.meadows:
+            d["meadows"] = s.meadows
         xs = [w[0] for w in s.way]
         zs = [w[1] for w in s.way]
         mx, mz = (min(xs) + max(xs)) / 2, (min(zs) + max(zs)) / 2

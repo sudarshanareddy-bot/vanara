@@ -170,7 +170,11 @@ static func fire(scale := 1.0, with_light := true) -> Node3D:
 	pm.scale_max = 1.2
 	pm.scale_curve = curve_tex([Vector2(0, 0.6), Vector2(0.3, 1.0), Vector2(1, 0.1)])
 	pm.color_ramp = ramp([Color(1.0, 0.85, 0.45, 1), Color(1.0, 0.45, 0.08, 0.9), Color(0.6, 0.08, 0.02, 0.5), Color(0.1, 0.02, 0.0, 0)], [0.0, 0.3, 0.65, 1.0])
-	var flame := particles(int(48 * scale) + 8, 0.9, 0.7 * scale, billboard_mat(soft_dot(), true, Color(2.4, 1.6, 1.0)), pm)
+	# a great fire is many small tongues, not one white ball: they are laid over one another
+	var big := maxf(scale - 1.0, 0.0)
+	pm.initial_velocity_max *= 1.0 + big * 0.7
+	pm.emission_sphere_radius *= 1.0 + big * 0.5
+	var flame := particles(int(48 * scale) + 8, 0.9 + big * 0.25, 0.7 * scale / (1.0 + big * 0.75), billboard_mat(soft_dot(), true, Color(2.4, 1.6, 1.0) / (1.0 + big * 2.2)), pm)
 	root.add_child(flame)
 	var sm := ParticleProcessMaterial.new()
 	sm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE

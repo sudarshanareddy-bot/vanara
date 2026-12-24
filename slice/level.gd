@@ -485,13 +485,13 @@ void fragment() {
 		float hollow = texture(mask, wp.xz * 0.085 + 0.13).r + (texture(mask, wp.xz * 0.4).r - 0.5) * 0.12;
 		float pool = smoothstep(0.555, 0.64, hollow) * smoothstep(0.75, 1.0, path) * smoothstep(0.975, 0.995, wn.y) * smoothstep(0.35, 0.95, weather.y) * (1.0 - 0.8 * burn);
 		a = soaked(a, weather.y * mix(0.45, 1.1, path));
-		a = mix(a * (1.0 - 0.45 * smoothstep(0.0, 0.3, pool)), vec3(0.24, 0.28, 0.30) * (1.0 - 0.6 * weather.w), pool * pool * 0.62); // the bright sky in it
+		a = mix(a * (1.0 - 0.45 * smoothstep(0.0, 0.3, pool)), vec3(0.12, 0.15, 0.155) * (1.0 - 0.6 * weather.w), pool * pool * 0.62); // the bright sky in it
 		METALLIC = pool * 0.55;
 		n = mix(n, vec3(0.5, 0.5, 1.0), pool * 0.97);
 		rough = mix(mix(0.92, 0.55, weather.y * max(path, slope)), 0.07, pool);
 	}
 	ALBEDO = a;
-	EMISSION = vec3(0.22, 0.34, 0.05) * wave(wp.xz) * 0.5;
+	EMISSION = (a * 0.8 + vec3(0.05, 0.07, 0.012)) * wave(wp.xz) * 0.5; // the land breathes in, it is not painted
 	NORMAL_MAP = n;
 	ROUGHNESS = rough;
 }
@@ -599,11 +599,11 @@ func _dress() -> void:
 			var steep := world.grad(px, pz).length()
 			if steep > 0.9 or _in_ruin(px, pz):
 				continue
-			if missions.any(func(m): return m.keeps_clear(px, pz)):
-				if r < 0.12 and not world.cover_at(px, pz):
-					_mm_add(["flower_gazania", "shrub_sorrel_01"][rng.randi() % 2], pos, 0.2 + size * 0.15, yaw)
-				continue
 			var d := shape_dist(Vector2(px, pz))
+			var open_: bool = plan.d.meadows.any(func(m): return Vector2(px - m[0], pz - m[1]).length() < m[2])
+			if open_ or missions.any(func(m): return m.keeps_clear(px, pz)):
+				_meadow(pos, d, r, size, yaw, patch.get_noise_2d(px * 2.2, pz * 2.2) * 1.8, rng, corruption_at(px, pz) > 0.45)
+				continue
 			var cor := corruption_at(px, pz)
 			var wet := patch.get_noise_2d(px, pz) * 1.6 # -1 dry and flowery, 1 deep green
 			if d < -0.5:
@@ -656,6 +656,23 @@ func _dress() -> void:
 		add_child(far)
 		far.build(self)
 	randomize()
+
+
+## Open ground to fight and walk on: flowers and low ferns in drifts, never tall
+## enough to hide a foe, and nothing on the bare earth.
+func _meadow(pos: Vector3, d: float, r: float, size: float, yaw: float, drift: float, rng: RandomNumberGenerator, burnt: bool) -> void:
+	if d < -0.3 or burnt or world.cover_at(pos.x, pos.z):
+		return
+	if drift > 0.35:
+		if r < 0.55:
+			_mm_add(["flower_gazania", "shrub_sorrel_01"][int(yaw * 7.0) % 2 if r < 0.1 else (0 if drift > 0.7 else 1)], pos, 0.22 + size * 0.2, yaw)
+	elif drift < -0.3:
+		if r < 0.4:
+			_mm_add(["k_fern1", "k_fern3", "k_fern4", "k_fern5"][rng.randi() % 4], pos, 0.3 + size * 0.35, yaw)
+		elif r < 0.44:
+			_mm_add("rock_moss_set_01", pos - Vector3(0, 0.1, 0), 0.25 + size * 0.3, yaw, true)
+	elif r < 0.1:
+		_mm_add(_low_plant(drift, rng), pos, 0.35 + size * 0.3, yaw)
 
 
 ## A place to hide: chest-high ferns, thick in the middle, with red ixora

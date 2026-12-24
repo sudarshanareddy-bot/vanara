@@ -224,7 +224,7 @@ func _process(dt: float) -> void:
 
 
 func _input(ev: InputEvent) -> void:
-	if page == "":
+	if page == "" or main.notes and main.notes.open:
 		return
 	if _waits:
 		_catch(ev)
@@ -687,9 +687,34 @@ func pause() -> void:
 		["Leaves of lore", leaves.bind(pause)],
 		["Moves", moves.bind(pause)],
 		["Settings", settings.bind(pause)],
+		["Feedback", feedback.bind(pause), "F8"],
 		["Restart from the last lamp", main.last_light],
 		["Save and quit to title" if not SliceDesk.trying else "Back to the title" if SliceDesk.only_play else "Back to the editor", main.leave],
 	], Vector2(100, 196), 440.0)
+	_go()
+
+
+## The notes he has made with F8, and how to hand them over.
+func feedback(back: Callable) -> void:
+	_open("feedback", back, 0.45)
+	_heading("Feedback")
+	var box := _sheet(620.0, 150.0, 110.0, 200.0)
+	box.add_theme_constant_override("separation", 14)
+	var n := SliceNotes.count()
+	_writing(box, "Press F8 at any moment. The game stops, keeps a picture, and you say in two clicks what is good or wrong.", 24)
+	_writing(box, "%s kept in the folder \"feedback\" beside the game. Nothing is sent over the internet." % ["No notes" if n == 0 else "One note" if n == 1 else "%d notes" % n], 22, SliceUi.INK_SOFT)
+	_writing(box, "When you have finished playing, choose \"Pack my feedback\". It makes one zip file, ready to send.", 22, SliceUi.INK_SOFT)
+	_column([
+		["Write a note now", func(): main.notes.begin()],
+		["Pack my feedback", func():
+			var to := SliceNotes.pack() if SliceNotes.count() > 0 else ""
+			if to == "":
+				say("There are no notes yet" if SliceNotes.count() == 0 else "The zip could not be made")
+			else:
+				say("Packed: " + to.get_file())
+				OS.shell_show_in_file_manager(to)],
+		["Open the folder", SliceNotes.show_folder],
+	], Vector2(100, 200), 420.0)
 	_go()
 
 
