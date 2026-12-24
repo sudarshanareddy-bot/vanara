@@ -229,7 +229,7 @@ func _ride(h: SliceHero, dt: float) -> void:
 		level.audio.play_at("hit%d" % (_hits % 3), p, 3.0, 0.65)
 		level.hitstop(0.12)
 		level.kick(0.3)
-		flash(1.0)
+		flash(0.45)
 		var least: float = plan.stages[stage + 1].from if stage + 1 < plan.stages.size() else 0.0
 		var from: float = plan.stages[stage].from
 		hp = max_hp * lerpf(from, least, float(_hits) / float(plan.strikes)) + 0.01

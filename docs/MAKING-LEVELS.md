@@ -229,6 +229,13 @@ bring their own `guards`, `trees`, `rocks`, `hides`, `clear`, `fires`, `stakes`.
 | `chase` | bring the runner down | `kind`, `at`, `path`, `pace`, `blows`, `ambush` `[path point, kind, x,z]`, `says` |
 | `escort` | bring somebody home | `name`, `look`, `at`, `path`, `hp`, `waves` `{at: path point, guards: [[kind,x,z]]}`, `asks`, `thanks` |
 | `defend` | keep a thing whole | `what` lamp, stone or hut, `at`, `hp`, `every`, `waves` `[[[kind,x,z], ...], ...]` |
+| `alike` | find the real one among false ones | `rounds` `[{at, sign, foes}]`, `look`; sign is `shadow`, `smoke` or `eyes` |
+| `carry` | carry things to their places | `items`, `to` `[x,z,height]`, `what`, `makes` (pyre, steps, boat, fire or nothing), `fades`, `more`, `in_order`, `pace` |
+| `gift` | pray, and be lent a god's power | `gives`: a name in `slice/gifts/gifts.json` |
+| `line` | push a battle line forward | `from`, `to`, `kinds`, `most`, `need` |
+| `flight` | fly through rings on wings | `rings` `[x,z,height]`, `foe`, `bolts` |
+| `stand` | stand firm against strong men | `tries`, `who` `[[name, body, words]]` |
+| `talk` | listen | `say` (id of a talk) or `lines` `[[who, words, seconds]]` |
 | `sneak` | free captives unseen | `captives`, `guards`, `hides`, `drum`, `reinforce`, `cry`, `fury`: see `slice/missions/eight_watchers.json` |
 
 Whoever fails may always try again at once. A step never ends the game.
@@ -279,3 +286,28 @@ marks a power that is shown on the Bhakti page as still to come. Code tells it t
 was done with `level.devotion.deed(kind, what)`; the same `what` counts only once. A camp's
 `"yields"` is how many of its last rakshasas may give up (2 unless said otherwise, 0: none).
 Never change the names (ids) in that file: saved journeys use them.
+
+## The levels of the main story (`tools/levels`)
+
+The 44 levels of the main path are written by short Python recipes, one file per chapter
+(`ch1.py` ... `ch6.py`), with `kit.py` for everything they share and `bosses.py` for the
+numbers of every boss. `python3 tools/levels/make.py [c5_ ...]` writes them to
+`slice/levels` and `slice/stories`. A level changed by hand must be listed in `KEEP` in
+`make.py`, or the next run overwrites it.
+
+- `realm` picks the country: names in `slice/realms.json` (jungle, hills, garden, shore,
+  isle, quarry, golden, lanka, field, bridge, cave). There: `paved` (1 paths of stone slabs,
+  2 the whole ground), `slab` its colour, `dread` how strongly rakshasas change the light.
+- `meadows` `[x, z, radius, bare]`: open ground with flowers in drifts.
+- `gift`: the power he begins with.
+- `number` is the place in the journey (1 to 100). A side level only needs a free number and
+  joins the journey by itself (`slice/campaign.gd`).
+- Temples: `L.temples((station, kind, size), ...)` finds room for them; all kinds are in
+  `docs/TEMPLES.md`.
+- Bosses: `slice/boss/lord.gd` explains every key at its top. `bare`: he fights with his
+  hands. `lends`: the one gift he holds in that stage. `slice/boss/giant.gd`: giants to climb.
+
+Checks for one level: `-- --slice-tests part=plan level=<id>` (can everything be reached),
+`part=walk level=<id>` (a robot plays it), `part=journey from=<id>` (from there to the end).
+Is a boss fair: `-- --slice-boss level=<id> scene=fair skill=novice|usual|sharp seeds=1-3
+every=9999 quick`; the last line says how it went.

@@ -13,6 +13,7 @@ var pillars: Array = [] ## {node, boxes, at, hurt, top, down}
 var falls := 0 ## how often Angada fell in this stage
 var reached := 0 ## the stage he starts from after a fall
 var wall: MeshInstance3D
+var look := "embers" ## what the wall is made of: see WALLS
 var layers: Array[MeshInstance3D] = []
 var flood_k := 0.0 ## 0 no smoke on the floor, 1 full height
 var _flood_to := 0.0
@@ -26,6 +27,7 @@ const INTRO := 3.4
 func build(lv: Node3D, p: Dictionary, at: Vector3, r: float) -> void:
 	level = lv
 	plan = p.arena
+	look = p.get("wall", "embers")
 	centre = Vector3(at.x, lv.height_at(at.x, at.z), at.z)
 	ring_r = r
 	for q in plan.pillars:
@@ -128,7 +130,7 @@ func raise(b: SliceDemon, with_intro: bool) -> void:
 	var m := ShaderMaterial.new()
 	m.shader = sh
 	m.set_shader_parameter("smoke", _smoke())
-	var paint: Array = WALLS.get(String(plan.get("wall", "embers")), [])
+	var paint: Array = WALLS.get(look, [])
 	for i in paint.size():
 		m.set_shader_parameter(["dark", "pale", "edge"][i], paint[i])
 	wall = MeshInstance3D.new()
