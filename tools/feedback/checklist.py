@@ -4,15 +4,27 @@ import base64, json, sys, html
 
 GO = 'Title screen, Chapters, then the level'
 QUICK = [
- ("q_start", "The first five minutes", "Start a new game. Is it clear what to do, and does it make you want to go on?"),
- ("q_fight", "How a fight feels", "Prologue, first camp. Do the blows land with weight? Titan Quest 2 is the target."),
- ("q_vikata", "Vikata", "The boss of the prologue. Fair? Exciting? Do you see each blow coming?"),
- ("q_map", "The big map", "Press M. Drag it, scroll to zoom, click things you have found."),
- ("q_birds", "Birds and animals", "Mango Groves. Watch a myna take off, glide, land and peck."),
- ("q_giant", "Climbing the giant", "Chapter 5, Kumbhakarna. Wait for his palm, press E, climb, hold on when he shakes."),
- ("q_court", "Ravana's court", "Chapter 5, Ravana's Court. Angada puts his foot down. Does the moment land?"),
- ("q_end", "The last fight and the homecoming", "Chapter 5, Rama and Ravana, then Chapter 6, Homecoming."),
+ ("q_start", "The first five minutes", "Start a new game. Is it clear what to do, and can you see everybody you must find?"),
+ ("q_talk", "The dialogue", "Any level. Does it sound like the Ramayana, with the world in the balance?"),
+ ("q_vikata", "Vikata", "The boss of the prologue. He vanishes, then strikes from behind. Fair? Exciting?"),
+ ("q_boss", "How hard the bosses are", "Try two or three others: The Great Asura, Mahaparshva, Rama and Ravana."),
+ ("q_giant", "Climbing the giant", "Chapter 5, Kumbhakarna. Climb from his hand to the wound, hold left click, let go."),
+ ("q_court", "Ravana's court", "Chapter 5, Ravana's Court. Does the moment land now?"),
+ ("q_end", "The last fight", "Chapter 5, Rama and Ravana. The duel overhead, the masks, the arrow of Brahma."),
+ ("q_home", "The coronation and the homecoming", "Chapter 6, Coronation, then Homecoming."),
 ]
+# what is new in this version, shown under the question
+NEW = {
+ "q_start": "tall plants no longer grow in front of anybody you must find, in every level",
+ "q_talk": "every line of the main story is written anew",
+ "q_vikata": "he is truly gone in his smoke and comes back behind you, already striking. He opens the fight with it",
+ "q_boss": "every boss has more moves, hits harder and is less easy to read",
+ "q_giant": "the camera comes close behind him, he climbs hand over hand on the giant's skin, and draws back before each blow",
+ "q_court": "the court, the talk and the planted foot are staged again, close to Valmiki",
+ "q_end": "Rama and Ravana fight in their chariots while you fight below, and Ravana's fall is played out in the game",
+ "q_home": "Rama gives Angada his own armlet, and lamps go down the river for Vali",
+}
+WAS = {"q_talk": "st_talk", "q_boss": "df_boss", "q_home": "q_end"} # asked under another name before
 TOPICS = [
 ("Moving about", [
  ("mv_run", "Running and turning", "Smooth, quick to answer, no sliding feet"),
@@ -124,7 +136,7 @@ LV = [
 
 def main(version, picture, out):
     pic = base64.b64encode(open(picture, "rb").read()).decode()
-    data = {"v": version, "quick": QUICK, "topics": TOPICS, "ch": CH, "lv": LV}
+    data = {"v": version, "quick": QUICK, "topics": TOPICS, "ch": CH, "lv": LV, "new": NEW, "was": WAS}
     page = open(__file__.replace("checklist.py", "page.html"), encoding="utf-8").read()
     page = page.replace("@PIC@", pic).replace("@DATA@", json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")).replace("@V@", html.escape(version))
     open(out, "w", encoding="utf-8").write(page)
