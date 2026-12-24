@@ -501,7 +501,7 @@ func foot(f: Node3D, s: String, at: Vector3, turn: float, tip := 0.0) -> void:
 
 
 ## Walking: the feet stay where they are set down. `s`: how far he has come along `path`.
-func walk(f: Node3D, path: Callable, s: float, stride := 0.62, wide := 0.11, t := 0.0, turns := {}, drop := 0.05) -> void:
+func walk(f: Node3D, path: Callable, s: float, stride := 0.62, wide := 0.11, t := 0.0, turns := {}, drop := 0.05, lift := 0.16) -> void:
 	var at: Vector3 = path.call(s)
 	var on: Vector3 = (path.call(s + 0.2) - at) * Vector3(1, 0, 1)
 	var here := ground_at(at.x, at.z).y * 0.5 + (ground_at(at.x + on.x, at.z + on.z).y + ground_at(at.x - on.x, at.z - on.z).y) * 0.25
@@ -516,7 +516,7 @@ func walk(f: Node3D, path: Callable, s: float, stride := 0.62, wide := 0.11, t :
 		var go := smoothstep(0.55, 1.0, u)
 		var p0 := _step(path, k * stride + stride * 0.55, wide if q[0] == "L" else -wide)
 		var p1 := _step(path, (k + 2.0) * stride + stride * 0.55, wide if q[0] == "L" else -wide)
-		foot(f, q[0], p0.lerp(p1, go) + Vector3.UP * 0.16 * sin(go * PI), 0.08 if q[0] == "L" else -0.08, 0.55 * smoothstep(0.42, 0.62, u) * (1.0 - smoothstep(0.7, 1.0, u)))
+		foot(f, q[0], p0.lerp(p1, go) + Vector3.UP * lift * sin(go * PI), 0.08 if q[0] == "L" else -0.08, minf(0.55, lift * 3.4) * smoothstep(0.42, 0.62, u) * (1.0 - smoothstep(0.7, 1.0, u)))
 
 
 func _step(path: Callable, s: float, side: float) -> Vector3:

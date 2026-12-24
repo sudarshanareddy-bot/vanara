@@ -35,6 +35,8 @@ var _cols := PackedColorArray()
 var _near: Array[PackedInt32Array] = [] ## for each round shape, the corners that can meet it
 var _room: Array[PackedFloat32Array] = [] ## and how close each may come
 var _ends: Array = []
+var _skirt := PackedInt32Array() ## corners of a skirt: it stays round both legs together
+var _out := PackedVector3Array() ## the way each of them faces
 var _time := 0.0
 var _mesh := ArrayMesh.new()
 
@@ -70,6 +72,10 @@ func setup(on: Skeleton3D, d: Dictionary, skin: Skin) -> void:
 				for q in 4:
 					_bone.append(int(d.b[v][q]))
 					_weight.append(float(d.w[v][q]))
+				if c.size() > 5 and c[5] == "skirt" and float(c[4][v - v0]) < 1.0:
+					var mid := skel.get_bone_global_rest(skel.find_bone("DEF-hips")).origin
+					_skirt.append(at[key])
+					_out.append(Vector3(p.x - mid.x, 0, p.z - mid.z).normalized())
 			id[v] = at[key]
 		var seen := {}
 		for i in range(int(c[0]), int(c[1])):
@@ -102,12 +108,13 @@ func setup(on: Skeleton3D, d: Dictionary, skin: Skin) -> void:
 		var i := skel.find_bone(r[0])
 		var j := skel.find_bone(r[1])
 		_ends.append([i, j, r[2], r[3]])
+		var legs: bool = r[0].contains("thigh") or r[0].contains("shin") or r[0].contains("foot")
 		var who := PackedInt32Array()
 		var room := PackedFloat32Array()
 		var a := skel.get_bone_global_rest(i).origin
 		var b := skel.get_bone_global_rest(j).origin
 		for v in _rest.size():
-			if _hold[v] >= 1.0:
+			if _hold[v] >= 1.0 or (legs and _skirt.has(v)):
 				continue
 			var u := clampf((_rest[v] - a).dot(b - a) / (b - a).length_squared(), 0.0, 1.0)
 			var gap := _rest[v].distance_to(a.lerp(b, u))
@@ -194,6 +201,7 @@ func step(dt: float) -> void:
 				d *= (l - _len[i] * size) / l * _stiff[i] / (wa + wb)
 				_p[a] += d * wa
 				_p[b] -= d * wb
+			_round_legs(size)
 			for c in ends.size():
 				var a: Vector3 = ends[c][0]
 				var ab: Vector3 = ends[c][1] - a
@@ -210,6 +218,37 @@ func step(dt: float) -> void:
 						_old[who[i]] = _old[who[i]].lerp(_p[who[i]], 0.35) # it drags on the skin
 	_goal = goal
 	_draw()
+
+
+## A skirt lies round both legs as round one thing: no corner comes nearer, on the side it faces,
+## than the leg that reaches farthest to that side at its height.
+func _round_legs(size: float) -> void:
+	if _skirt.is_empty():
+		return
+	var turn := skel.global_transform.basis.orthonormalized()
+	var parts := [] # points down both legs, each with its thickness
+	for s in ["L", "R"]:
+		var j := []
+		for b in ["DEF-thigh.", "DEF-shin.", "DEF-foot.", "DEF-toe."]:
+			j.append(skel.global_transform * skel.get_bone_global_pose(skel.find_bone(b + s)).origin)
+		for k in 7:
+			parts.append([j[0].lerp(j[1], k / 7.0), lerpf(0.100, 0.075, k / 7.0) * size])
+			parts.append([j[1].lerp(j[2], k / 6.0), lerpf(0.075, 0.055, k / 6.0) * size])
+		var toes: Vector3 = j[3] + (j[3] - j[2]) * 0.45
+		for k in 3:
+			parts.append([j[2].lerp(toes, (k + 1) / 3.0), 0.045 * size])
+	for i in _skirt.size():
+		var v := _skirt[i]
+		var d := turn * _out[i]
+		var p := _p[v]
+		var far := -INF
+		for q: Array in parts:
+			var c: Vector3 = q[0]
+			if absf(c.y - p.y) < 0.10 * size:
+				far = maxf(far, c.dot(d) + q[1])
+		if far > -INF and p.dot(d) < far:
+			_p[v] = p + d * (far - p.dot(d))
+			_old[v] = _old[v].lerp(_p[v], 0.35)
 
 
 func _draw() -> void:

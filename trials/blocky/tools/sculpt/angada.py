@@ -151,7 +151,7 @@ def shell(sel, grow, n, col, metal=False, relax=0, thick=True, hold=None):
 v += nm2 * (-.45 if O["sari"] else 0 if O["female"] else 1) * (.009 * arm * (1 - hand) + .005 * part("lowerleg"))[:, None]; x, y, z = v.T  # sturdier limbs
 bare = smooth(v, isin_used & (headw < .6), 2)
 gone = ((y > ey - .112) & (headw > .5)) | (hand > .5)
-if O["sari"]: gone |= (leg + part("root", "pelvis") > .4) & (y > .10) & (y < .96)  # under the skirt
+if O["sari"]: gone |= (y > .10) & (y < .985) & (arm < .3) & (hand < .1)  # under the skirt
 P, T = reduce(bare, [f for f in faces if not all(gone[a] for a in f)], 1000)
 kb = tree(bare, used); near = np.array([kb.find(m)[1] for m in P[T].mean(1)])
 def bodycol(i): return RED if leg[i] > .3 and y[i] > LOW + .035 and not O["sari"] else SKIN
@@ -294,7 +294,7 @@ root = Hd["upperleg01.L"]
 V, F, C, G = [], [], [], []
 off = 0
 CLOTH = []  # what hangs and swings: first and last triangle, first and last point, how firmly each point is held (poly_cloth.gd)
-def cloth(n_v, n_f, hold): CLOTH.append([n_f, len(F), n_v, off, np.round(np.clip(hold, 0, 1), 3).tolist()])
+def cloth(n_v, n_f, hold, kind=""): CLOTH.append([n_f, len(F), n_v, off, np.round(np.clip(hold, 0, 1), 3).tolist(), kind])
 for P, T, cs, metal, w, *more in out:
     n_v, n_f = off, len(F)
     Q = pose(P, np.asarray(w, float)); V += Q.tolist(); F += (T + off).tolist(); C += [list(map(float, c)) for c in cs]; G += [int(metal)] * len(T); off += len(P)
@@ -354,13 +354,13 @@ if O["sari"]:
             for sd, w_ in (("L", l_), ("R", 1 - l_)): o[q, gi["DEF-thigh." + sd]] = .8 * t * w_
         return o
     hy = Hd["upperleg01.L"][1]; mid0 = (Hd["upperleg01.L"] + Hd["upperleg01.R"]) / 2; rs = []
-    for yy, rx, rz in ((1.20, .122, .112), (1.10, .158, .140), (.97, .186, .152), (.82, .190, .160), (.55, .172, .156), (.30, .182, .172), (.10, .222, .212), (.035, .240, .228)):
+    for yy, rx, rz in ((1.20, .122, .112), (1.10, .158, .140), (.97, .186, .152), (.82, .190, .160), (.55, .172, .156), (.30, .182, .172), (.10, .245, .240), (.035, .270, .262)):
         rs.append(np.array([[mid0[0] + math.sin(a) * rx * 1.14 * (1 + (.07 * (1.1 - yy) if j % 2 else 0)), hy * yy, mid0[2] + .012 + math.cos(a) * rz * (1 + (.07 * (1.1 - yy) if j % 2 else 0))] for j, a in enumerate(np.arange(18) * 2 * math.pi / 18)]))
     fine_ = []  # more rows, for the cloth to bend in
     for a_1, a_2 in zip(rs, rs[1:]): fine_ += [a_1] + ([a_1 * (1 - q) + a_2 * q for q in (1 / 3, 2 / 3)] if a_1[0][1] - a_2[0][1] > .14 else [])
     rs = fine_ + [rs[-1]]; n_v, n_f = off, len(F)
     rings(rs[::-1], lambda i, j: ORANGE if i == 0 else RED, 0, False)
-    cloth(n_v, n_f, [1 if p_[1] > hy * .96 else .35 * max(0, p_[1] / hy - .70) / .26 for p_ in np.vstack(rs[::-1])])
+    cloth(n_v, n_f, [1 if p_[1] > hy * .96 else .35 * max(0, p_[1] / hy - .70) / .26 for p_ in np.vstack(rs[::-1])], "skirt")
 # the fall of cloth in front, hanging from the belt between the legs
 if RIG: BIND = chain(["cloth_f.01", "cloth_f.02", "cloth_f.03"])
 hp = lambda q: D["root"] @ (np.array(q) - bones["root"][0]) + Hd["root"]

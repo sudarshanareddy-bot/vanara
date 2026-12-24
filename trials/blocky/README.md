@@ -64,3 +64,8 @@ People with both hands free or with a weapon of the scene's own are made with `E
 Light is kept to what play can carry: one sun with shadows, SSAO, 4x MSAA at full size, a few spots; no
 SDFGI, SSIL, blur or thick fog. Triangles drawn, shadows included, before the plants were added: bridge 2.6 million, duels 0.3 million.
 Speed on a real graphics card is not measured.
+
+Cloth: `slice/poly/poly_cloth.gd`. `angada.py` writes which triangles are cloth and how firmly each corner
+is held (`cloth` in the cast files); `PolyAngada.figure(who, clip, hands, true)` makes it move, `false`
+leaves it on the bones (for a crowd). `live = true` lets it run in play. Skirts stay round both legs
+together. `PolyCloth.wind` is the wind. `grove.tscn cut=walk` shows it best.

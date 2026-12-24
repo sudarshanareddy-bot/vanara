@@ -111,7 +111,7 @@ func _moment(t: float) -> void:
 func _stroll(t: float) -> void:
 	var f := sita
 	PolyCloth.wind = Vector3(-3.6 - 2.0 * sin(t * 1.3), 0.3, -1.0)
-	walk(f, func(s: float) -> Vector3: return Vector3(-1.7 + s * 0.96, 0, 0.55 + s * 0.28), 0.78 * t, 0.44, 0.07, t, {"DEF-spine.002": [0.0, 0, 0.03 * sin(t * 5.5)], "DEF-head": [0.02, 0.25, 0.0]}, 0.03)
+	walk(f, func(s: float) -> Vector3: return Vector3(-1.7 + s * 0.96, 0, 0.55 + s * 0.28), 0.66 * t, 0.33, 0.06, t, {"DEF-spine.002": [0.0, 0, 0.03 * sin(t * 5.5)], "DEF-head": [0.02, 0.25, 0.0]}, 0.02, 0.06)
 	var own := f.global_transform.basis.orthonormalized()
 	palm(f, "R", f.global_transform * Vector3(0.015, 1.36, 0.19), own * Vector3(-0.12, 0.10, 1.0), own * Vector3(1.0, 0.42, 0.0), own * Vector3(-0.8, -1.0, -0.1))
 	cam.fov = 30.0
