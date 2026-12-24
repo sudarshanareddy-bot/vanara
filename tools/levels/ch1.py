@@ -310,6 +310,8 @@ def armies():
            clear=[L.at(3) + [9.5]], intro="Forty cages. On the foot of every bird, a king's message that never arrived.", done=("They rise", "A thousand wings beat at once, and the wind that lifts them turns and comes back to you."))
     L.step("gift", "wind", "The Wind", 3, "Stand in the wind", area=L.at(3, 0, 4) + [5], gives="vayu", says="You have opened my roads, son of Vali. Now they are open to you. I am the breath of all that lives. Ride upon me.",
            done=("Vayu's wind", "The lord of breath. In the air he carries you. On the ground he clears your way."))
+    L.step("span", "gap", "The Old Bridge", 3, "Cross the broken bridge", at=L.at(3, 10, 4), yaw=90, decks=[5, 5], gaps=[7.6], main=True,
+           intro="The people who built it are forgotten. The slabs have fallen, and only the wind still crosses.", done=("The wind has carried you", "What no leap can cross, a breath can."))
     L.stand("hanuman", 4, 3, 3)
     L.bark("hanuman", "That is my father's voice. He has chosen well.")
     L.card("vayuson", "Son of the Wind", "Valmiki", "Kishkindha Kanda 66", "Hanuman's mother was Anjana. The Wind saw her on a mountain top, and Hanuman was born with his father's speed and strength. As a small child he saw the rising sun, thought that it was a fruit, and jumped for it.\n\nHe has forgotten how strong he is. Jambavan will remind him, soon.", "hanuman", [0.5, 0.5, 0.6])
@@ -331,7 +333,7 @@ def armies():
 
 @level
 def valley():
-    L = Level("c1_15_valley", 15, 1, "The Valley Trial", [(0, 0, 7), (-12, 18, 6), (-2, 36, 7), (14, 48, 7), (8, 68, 8), (-8, 80, 6), (-4, 106, 13)],
+    L = Level("c1_15_valley", 15, 1, "The Valley Trial", [(0, 0, 7), (-12, 18, 6), (-2, 36, 7), (6, 96, 7), (0, 116, 8), (-16, 128, 6), (-12, 154, 13)],
               realm="hills", sky=("evening", "clouds"), source="Side story", gift="vayu",
               intro="Vikata, the Smoke Captain, holds the old temple in the valley. The elders are watching to see who will go down.", goal="Go down to the old temple")
     L.build("gopuram_old", 3, 12, 5, -0.9, 0.8)
@@ -357,6 +359,8 @@ def valley():
     L.trap("rocks", 3, -4, 3, turn=40, peg=L.at(3, -3.5, -2))
     L.trap("snare", 4, 0, -5, turn=20)
     L.trap("fire", 4, 5, 6, to=L.at(4, -4, 7))
+    L.span("bridge", "The Bridge into the Valley", 2, 3, decks=(5, 4, 9), gaps=(7.6, 7.9), wide=4.6, keeps=["warrior", "archer", "warrior"],
+           intro="The road to the temple crossed this valley once. Vikata's men wait on the far end, close to the edge.", done=("The bridge is yours", "The wind took them. It bore you."))
     L.fight("steps_f", "The Broken Steps", 3, "warrior archer warrior scout", "Take the broken steps. A gust blows them off", done=("The steps are yours", "Below, Vikata has heard the wind. He is calling his guard together."))
     L.fight("court", "The Burned Court", 4, "brute warrior sorcerer archer warrior", "Break the smoke captain's guard", sky={"time": "dusk", "weather": "clouds"}, done=("His guard has fallen", "A green bird watches from the broken wall. Then the smoke begins to rise."))
     L.boss("vikata2", 6, "Bring down Vikata", lamp="smoke", ring=14.6)

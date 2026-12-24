@@ -292,7 +292,7 @@ func _use_agni(h: SliceHero, _dir: Vector3) -> float:
 	SliceFx.burst(lv, h.position + Vector3(0, 1, 0), "embers", Vector3.UP, 1.6)
 	lv.audio.play_at("ward", h.position, 0.0, 0.7)
 	if not is_instance_valid(_fire_fx):
-		_fire_fx = SliceFx.fire(0.34)
+		_fire_fx = SliceFx.fire(0.13)
 		h.add_child(_fire_fx)
 	SliceBits.of(lv).wave(h.position, 3.4, Color(1.7, 0.42, 0.05), 0.45, true, 0.8)
 	for i in 10:
@@ -453,6 +453,9 @@ func _unmake(m: Dictionary) -> void:
 func _use_ocean(h: SliceHero, dir: Vector3) -> float:
 	var to := (lv.aim_point() - h.position) * Vector3(1, 0, 1)
 	var spot := h.position + dir * clampf(to.length(), SEA_R + 0.7, 9.0) # before him, never round him
+	var parts: bool = lv.missions.any(func(m): return m is SliceSurge and m.parts(h.position, dir))
+	if parts: # the sea itself is there, and it opens
+		return clampf(to.length(), 4.0, 9.0)
 	_raise_sea(spot)
 	lv.audio.play_at("ward", spot, 1.0, 0.6)
 	lv.kick(0.25)

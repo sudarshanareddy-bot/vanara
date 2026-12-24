@@ -82,6 +82,46 @@ void fragment() {
 }
 """
 
+## A wall of water across the way: UV.x along it, UV.y from its foot in front over the crest to its foot behind.
+const WALL := """
+uniform float level = 1.0;
+uniform float t = 0.0;
+uniform float lean = 0.0;      // how far the crest hangs over, for a wave that runs
+uniform float gap_at = 0.0;    // where it parts, in metres from the middle
+uniform float gap = 0.0;       // half as wide as the opening
+uniform float half_long = 8.0;
+uniform float rush = 1.0;
+varying float up;
+varying float edge;
+varying float along;
+void vertex() {
+	float x = VERTEX.x;
+	along = x;
+	up = VERTEX.y;
+	float open = 1.0 - smoothstep(gap - 0.7, gap + 0.5, abs(x - gap_at));
+	open *= step(0.01, gap);
+	edge = smoothstep(gap + 1.9, gap + 0.2, abs(x - gap_at)) * step(0.01, gap);
+	float ends = smoothstep(half_long, half_long - 2.6, abs(x));
+	float h = level * (1.0 + 0.10 * sin(x * 0.9 + t * 1.7) + 0.05 * sin(x * 2.3 - t * 2.9) + 0.12 * edge) * mix(1.0, 0.02, open) * mix(0.25, 1.0, ends);
+	VERTEX.y *= max(h, 0.01);
+	VERTEX.z *= mix(1.0, 0.5, open);
+	VERTEX.z += lean * pow(up, 1.7) * h + (sin(x * 1.7 + t * 2.6 + up * 3.0) * 0.12) * up;
+	VERTEX.x += (x - gap_at) * edge * 0.05 * up;
+}
+void fragment() {
+	float f = abs(dot(normalize(NORMAL), normalize(VIEW)));
+	float run = fract(up * 1.6 - t * 0.9 * rush + sin(along * 1.3) * 0.16 + sin(along * 4.1 + t) * 0.05);
+	float line = smoothstep(0.86, 0.95, run) * smoothstep(1.0, 0.96, run);
+	float deep = 0.5 + 0.5 * sin(along * 3.1 + up * 5.0 - t * 2.6) * sin(along * 1.9 - up * 4.0 + t * 3.4);
+	float torn = 0.012 * sin(along * 2.6 + t * 3.0) + 0.008 * sin(along * 7.0 - t * 5.0);
+	float crest = smoothstep(0.955 + torn, 0.99 + torn, up) * 0.8;
+	float foam = smoothstep(0.13 + torn, 0.02, up);
+	float rim = pow(1.0 - f, 2.5);
+	ALBEDO = mix(col.rgb * (0.55 + 0.55 * up + 0.35 * deep), vec3(0.92, 0.99, 1.0), clamp(crest + foam * 0.85 + line * 0.4 + edge * 0.10 + rim * 0.2, 0.0, 1.0));
+	ALPHA = clamp(0.84 + 0.10 * deep + crest * 0.3 + foam * 0.3 + line * 0.2, 0.0, 0.95) * smoothstep(0.0, 0.03, level);
+}
+"""
+
 const FROST := """
 shader_type spatial;
 render_mode cull_back, diffuse_lambert;
@@ -135,7 +175,7 @@ void fragment() {
 static func _mat(kind: String, col: Color, blend := "blend_mix") -> ShaderMaterial:
 	if not _shaders.has(kind):
 		var s := Shader.new()
-		var body: String = {"beam": BEAM, "gust": GUST, "front": FRONT, "sea": SEA, "frost": FROST, "stroke": STROKE, "sign": SIGN}[kind]
+		var body: String = {"beam": BEAM, "gust": GUST, "front": FRONT, "sea": SEA, "wall": WALL, "frost": FROST, "stroke": STROKE, "sign": SIGN}[kind]
 		s.code = body if kind == "frost" else HEAD % blend + body
 		_shaders[kind] = s
 	var m := ShaderMaterial.new()
@@ -314,6 +354,35 @@ static func sea_level(n: MeshInstance3D, k: float, t: float) -> void:
 	var m := n.material_override as ShaderMaterial
 	m.set_shader_parameter("level", k)
 	m.set_shader_parameter("t", t)
+
+
+## A wall of water, `long` metres from end to end and `high` metres tall, that
+## stands across local Z. It is up by its "level", and opens at "gap_at".
+static func water_wall(on: Node3D, long: float, high: float, deep: float, lean := 0.0) -> MeshInstance3D:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var nx := maxi(8, int(long / 0.35))
+	const NV := 14
+	for j in NV + 1:
+		var v := float(j) / NV
+		var a := v * PI
+		var y := pow(sin(a), 0.62) # steep sides and a round crest
+		for i in nx + 1:
+			st.set_uv(Vector2(float(i) / nx, v))
+			st.add_vertex(Vector3((float(i) / nx - 0.5) * long, y, cos(a) * deep * 0.5))
+	for j in NV:
+		for i in nx:
+			var p := j * (nx + 1) + i
+			for q in [p, p + 1, p + nx + 1, p + 1, p + nx + 2, p + nx + 1]:
+				st.add_index(q)
+	st.generate_normals()
+	var m := _mat("wall", Color(0.04, 0.42, 0.55))
+	m.set_shader_parameter("half_long", long * 0.5)
+	m.set_shader_parameter("lean", lean)
+	var n := _put(on, st.commit(), m)
+	n.scale.y = high
+	n.custom_aabb = AABB(Vector3(-long * 0.5, 0, -deep - 2.0), Vector3(long, 1.6, deep * 2.0 + 4.0))
+	return n
 
 
 ## Spikes of ice out of the ground. spots: [[where, how high, seconds until it comes, which way it leans]]

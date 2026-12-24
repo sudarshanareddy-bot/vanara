@@ -867,9 +867,20 @@ func _stand_on_world(dt: float, before: Vector3) -> void:
 	if before.y - y > 0.5:
 		fall += 30.0 * dt
 		y = maxf(y, before.y - fall * dt)
+		position = Vector3(p.x, y, p.z)
 	else:
+		var hard := fall
 		fall = 0.0
-	position = Vector3(p.x, y, p.z)
+		position = Vector3(p.x, y, p.z)
+		_came_down(hard)
+
+
+## He has fallen, and the ground takes its share: nothing for a hop, most of him for a cliff.
+func _came_down(speed: float) -> void:
+	if speed < 11.5 or dead or group == "boss" or heavy():
+		return
+	level.audio.play_at("slam", position, -4.0, 1.5)
+	level._hurt(self, {"dmg": (speed - 8.0) * 14.0, "power": 0.3, "effect": "", "poise": 40.0, "gift": true}, 1.0, position + Vector3(0.1, 0, 0.1), position + Vector3(0, 0.6, 0))
 
 
 func _spy_move(to_hero: Vector3, dist: float, dt: float) -> void:
@@ -1365,8 +1376,13 @@ func _fly(dt: float) -> void:
 	var floor_y: float = w.floor_at(Vector3(to.x, position.y, to.z), 0.6, false).y
 	if y <= floor_y and fly.y < 0.0:
 		y = floor_y
+		var hard := -fly.y
 		fly = Vector3.ZERO
 		SliceFx.burst(level, Vector3(to.x, y + 0.1, to.z), "dust", Vector3.UP, 0.8)
+		position = Vector3(to.x, y, to.z)
+		_came_down(hard)
+		if dead:
+			return
 	position = Vector3(to.x, y, to.z)
 	if state == "launched":
 		# turns on his back as he goes up, and stays there

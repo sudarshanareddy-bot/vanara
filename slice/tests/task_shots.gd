@@ -139,3 +139,81 @@ func _garlands() -> void:
 	while m.left > 0.0 and n < 1400:
 		await _to(m._nodes[m._next()].position)
 	await _wait(3.0)
+
+
+func _of(kind: String) -> SliceTask:
+	for m in lv.missions:
+		if m.d.type == kind:
+			return m
+	return null
+
+
+## Over the broken bridge with the wind. "bare" on the command line: without it, to see that nobody can.
+func _span() -> void:
+	var m := _of("span") as SliceSpan
+	_before(m.id)
+	lv.gifts.grant("vayu", false)
+	await _start_at(SlicePlan.v3(m.d.at) - m._ahead * 5.0)
+	await _wait(0.6)
+	var bare := "bare" in OS.get_cmdline_user_args()
+	var falls := 0
+	while not m.done and n < 2400 and falls < 3:
+		var at := m._metre(h.position)
+		var part := -1
+		for i in m._parts.size():
+			if h.position.y > m._top - 0.4 and at > m._parts[i][0] - 0.5 and at < m._parts[i][1] + 0.6:
+				part = i
+		if part < 0 or part == m._parts.size() - 1:
+			if part >= 0 and lv.gifts.wait.get("vayu", 0.0) <= 0.0 and not m.foes().is_empty():
+				await _press("s_gift", 1, m._ahead)
+			elif not (part >= 0 and await _fights(20.0)):
+				await _frame(m._ahead if at < m._parts[-1][0] + 2.0 else Vector3.ZERO)
+			if part < 0 and at > m._parts[0][1]:
+				break
+			continue
+		if at < m._parts[part][1] - 0.7 or lv.gifts.wait.get("vayu", 0.0) > 0.0:
+			await _frame(m._ahead if at < m._parts[part][1] - 0.9 else Vector3.ZERO)
+			continue
+		var from := at
+		await _press("s_jump", 2, m._ahead)
+		while h.mover.vel.y > 1.0 and not h.mover.grounded():
+			await _frame(m._ahead)
+		await _press("s_jump", 2, m._ahead)
+		while h.mover.vel.y > -2.0 and not h.mover.grounded():
+			await _frame(m._ahead)
+		if not bare:
+			await _press("s_gift", 1, m._ahead)
+		var last := 0.0
+		while not h.mover.grounded() and n < 2400:
+			if h.position.y > m._top:
+				last = m._metre(h.position)
+			await _frame(m._ahead)
+		print("SPAN leap from %.1f: over the way until %.1f (%.1f m), landed at %.1f, %.1f m under it, gap to %.1f" % [from, last, last - m._parts[part][1], m._metre(h.position), m._top - h.position.y, m._parts[part + 1][0]])
+		if h.position.y < m._top - 1.0:
+			falls += 1
+			await _start_at(SlicePlan.v3(m.d.at) - m._ahead * 3.0)
+	print("SPAN done %s, frames %d, foes %d" % [m.done, n, m.foes().size()])
+	await _wait(1.5)
+
+
+## Through the standing sea and the waves.
+func _surge() -> void:
+	var m := _of("surge") as SliceSurge
+	_before(m.id)
+	lv.gifts.grant("ocean", false)
+	await _start_at(SlicePlan.v3(m.d.at) - m._ahead * 4.0)
+	await _wait(0.5)
+	var bare := "bare" in OS.get_cmdline_user_args()
+	var hurt := h.hp
+	while not m.done and n < 1800:
+		var at := m._metre(h.position)
+		var ahead := 99.0
+		for w in m._water:
+			if w.m > at and (w.open < 0.8 or absf(m._aside(h.position) - w.at) > 1.6):
+				ahead = minf(ahead, w.m - at)
+		if not bare and ahead < 7.5 and lv.gifts.wait.get("ocean", 0.0) <= 0.0:
+			await _press("s_gift", 1, m._ahead)
+		else:
+			await _frame(m._ahead if ahead > 3.4 or bare else Vector3.ZERO)
+	print("SURGE done %s at %.1f of %.1f, frames %d, lost %.0f" % [m.done, m._metre(h.position), m._end(), n, hurt - h.hp])
+	await _wait(1.5)

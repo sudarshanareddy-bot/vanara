@@ -369,6 +369,26 @@ func _do(m: SliceTask) -> void:
 			while not m.done and lv.elapsed < limit:
 				await t._frames(20)
 				await _press("s_jump")
+		"span":
+			await _span(m)
+		"surge":
+			await _go(m._at(m.d.entry), 1.5)
+			while not m.done and lv.elapsed < limit:
+				var wall := 99.0
+				for w in m._water:
+					if w.m > m._metre(h.position) and (w.open < 0.8 or absf(m._aside(h.position) - w.at) > 1.6):
+						wall = minf(wall, w.m - m._metre(h.position))
+				if wall < 7.5 and lv.gifts.wait.get("ocean", 0.0) <= 0.0:
+					lv.using_pad = true
+					await _press("s_gift")
+				if wall > 3.4:
+					_steer(h.position + m._ahead * 4.0)
+				else:
+					_stop()
+				_slay_all(lv.demons)
+				await t._frames(2)
+			lv.using_pad = false
+			_stop()
 		"flight":
 			await _go(m._at(m.d.entry), 1.8)
 			await _press("s_interact")
@@ -385,6 +405,45 @@ func _do(m: SliceTask) -> void:
 				await t._frames(2)
 			_key("s_jump", false)
 			_key("s_crouch", false)
+
+
+## Over the broken bridge, as a player does it: two jumps, then the wind.
+func _span(m: SliceSpan) -> void:
+	await _go(m._at(m.d.entry) - m._ahead * 1.5, 1.0)
+	var falls := 0
+	while not m.done and falls < 4:
+		_steer(h.position + m._ahead * 4.0)
+		lv.using_pad = true
+		var at := m._metre(h.position)
+		var ends := -1.0
+		for p in m._parts.slice(0, -1):
+			if at < p[1] + 0.5 and at > p[0] - 0.5:
+				ends = p[1]
+		if at > m._parts[-1][0]:
+			_stop()
+			_slay_all(m.foes())
+		if ends > 0.0 and at > ends - 0.9 and lv.gifts.wait.get("vayu", 0.0) > 0.0:
+			_stop()
+		elif ends > 0.0 and at > ends - 0.7:
+			await _press("s_jump", 2)
+			for i in 60:
+				await t._frames(1)
+				if h.mover.vel.y < 1.0:
+					break
+			await _press("s_jump", 2)
+			for i in 60:
+				await t._frames(1)
+				if h.mover.vel.y < -2.0:
+					break
+			await _press("s_gift", 2)
+			while not h.mover.grounded():
+				await t._frames(1)
+			if h.position.y < m._top - 1.0:
+				falls += 1
+				await _put(m._at(m.d.entry) - m._ahead * 1.5)
+		await t._frames(1)
+	lv.using_pad = false
+	_stop()
 
 
 func _key(a: String, on: bool) -> void:

@@ -358,6 +358,71 @@
    ]
   },
   {
+   "type": "gift",
+   "id": "wind",
+   "title": "The Wind",
+   "kicker": "VANARA BLOCKY TEST",
+   "goal": "",
+   "area": [
+    -3,
+    27,
+    5
+   ],
+   "entry": [
+    -1,
+    29
+   ],
+   "after": "race",
+   "main": true,
+   "gives": "vayu",
+   "says": "Breath of all that lives, go with me.",
+   "done": {
+    "title": "Vayu's wind",
+    "lore": "In the air he carries you. On the ground he clears your way."
+   }
+  },
+  {
+   "type": "span",
+   "id": "gap",
+   "title": "The Old Bridge",
+   "kicker": "VANARA BLOCKY TEST",
+   "goal": "Cross the broken bridge",
+   "area": [
+    -7,
+    32,
+    5
+   ],
+   "entry": [
+    -7,
+    32
+   ],
+   "after": "wind",
+   "main": true,
+   "at": [
+    -8,
+    32
+   ],
+   "yaw": 270,
+   "decks": [
+    4.5,
+    6
+   ],
+   "gaps": [
+    7.6
+   ],
+   "keeps": [
+    "warrior",
+    "scout"
+   ],
+   "wide": 4.2,
+   "high": 3.4,
+   "intro": "The slabs have fallen, and only the wind still crosses.",
+   "done": {
+    "title": "The wind has carried you",
+    "lore": "What no leap can cross, a breath can."
+   }
+  },
+  {
    "type": "talk",
    "id": "t_jam",
    "title": "The Old Bear's Question",
@@ -372,7 +437,7 @@
     -18,
     44
    ],
-   "after": "race",
+   "after": "gap",
    "main": true,
    "say": "jam",
    "clear": [
