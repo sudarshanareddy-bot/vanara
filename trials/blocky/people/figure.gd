@@ -3,8 +3,8 @@ extends SliceActor
 ## A faceted person on the game's own skeleton, so every clip of the game fits.
 ## who: angada, hanuman, rama, lakshmana, jambavan, nala, worker
 
-const GOLD := Color("e9ad2e")
-const GOLD_DEEP := Color("c47f22")
+const GOLD := Color("d4932c")
+const GOLD_DEEP := Color("a4661c")
 const RED := Color("b3202c")
 const ORANGE := Color("e8701f")
 const SAFFRON := Color("ee8a22")

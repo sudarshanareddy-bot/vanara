@@ -170,7 +170,7 @@ static func mats() -> Array[StandardMaterial3D]:
 		var g := StandardMaterial3D.new()
 		g.vertex_color_use_as_albedo = true
 		g.vertex_color_is_srgb = true
-		g.metallic = 0.6
+		g.metallic = 0.75
 		g.roughness = 0.42
 		_mats = [m, g]
 	return _mats

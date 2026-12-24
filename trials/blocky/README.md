@@ -8,3 +8,9 @@ on the skeleton and clips of v0.25.0. Our own designs; nothing taken from any bo
 - Picture: `godot --rendering-driver vulkan --fixed-fps 24 --quit-after 14 res://world/shore.tscn -- shot=two out=/tmp/x.png` (two, run, face)
 - One person: `res://tools/studio.tscn -- who=angada,rama clip=Idle yaw=20 pose=carry close=1 out=/tmp/x.png`
 - The playable part (lift, lay, fight three rakshasas) is written but has only been started for 60 frames, not played or tested. No Windows export yet.
+
+## Second try (24 Dec, after "goofy")
+`tools/sculpt/angada.py` starts from the MakeHuman base mesh (CC0; base.obj, default.mhskel, default_weights.mhw and three
+targets from github.com/makehumancommunity/makehuman, folder in env MH), adds a vanara face, cuts armour and cloth out of the
+body's own surface, reduces to about 4,500 flat triangles, poses it and writes `people/angada.json`.
+Pictures: `shot=solo` and `shot=solo_near`. One frozen pose only: it does not move yet.

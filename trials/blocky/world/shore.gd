@@ -813,6 +813,8 @@ func _tick_camera(dt: float) -> void:
 
 const SHOTS := {
 	"two": [Vector3(-0.55, 2.35, 4.6), Vector3(0.15, 2.12, -1.0), 35, Vector3(-1.05, 1, -0.2), 0.42, "Idle", 0.5, false],
+	"solo": [Vector3(-0.25, 1.80, 3.25), Vector3(0.22, 1.80, -0.6), 38, Vector3(9, 0, 11), PI, "Idle", 0.5, false],
+	"solo_near": [Vector3(0.75, 2.40, 1.75), Vector3(0.28, 2.36, -0.4), 30, Vector3(9, 0, 11), PI, "Idle", 0.5, false],
 	"face": [Vector3(-0.35, 2.75, 1.75), Vector3(-0.98, 2.62, -0.2), 30, Vector3(-1.05, 1, -0.2), 0.42, "Idle", 0.5, false],
 	"run": [Vector3(1.3, 3.1, 2.6), Vector3(1.0, 2.0, -5), 50, Vector3(0.3, 1, -2.2), PI + 0.35, "Jog_Fwd", 0.28, false],
 	"group": [Vector3(-1.2, 2.55, 6.4), Vector3(0.35, 2.05, -4.5), 40, Vector3(-1.75, 1, -0.4), 0.75, "Idle", 0.5, false],
@@ -840,6 +842,8 @@ func _shot() -> void:
 			f.anim.play(["Hit_Chest", "Sword_Regular_C", "Walk"][i])
 			f.anim.seek([0.25, 0.4, 0.3][i], true)
 			f.anim.pause()
+	if args.shot.begins_with("solo"):
+		_solo()
 	if args.shot in ["two", "face"]:
 		_put("rama", Vector3(0.42, 1, -4.9), 0.95)
 		_put("lakshmana", Vector3(-0.42, 1, -6.0), 0.75)
@@ -930,6 +934,51 @@ func _shot() -> void:
 			load_.rotation = Vector3(0, hero.rotation.y + 2.6, 0)
 	get_viewport().get_texture().get_image().save_png(args.get("out", "/tmp/shot.png"))
 	get_tree().quit()
+
+
+## The sculpted Angada (tools/sculpt/angada.py) on the stones, alone.
+func _solo() -> void:
+	for f in folk.values():
+		f.hide()
+	for i in carriers.size():
+		carriers[i].z = -26.0 - i * 5.0
+		if i == 0:
+			carriers[0].load.hide()
+	hero.hide()
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://people/angada.json"))
+	var s := Shape.new(null, 3)
+	s.shade = 0.025
+	var pt := func(i: float) -> Vector3: return Vector3(d.v[int(i)][0], d.v[int(i)][1], d.v[int(i)][2])
+	for i in d.f.size():
+		var f: Array = d.f[i]
+		var a: Vector3 = pt.call(f[0])
+		var b: Vector3 = pt.call(f[1])
+		var c: Vector3 = pt.call(f[2])
+		s.tri(a, b, c, (b - a).cross(c - a), Color(d.c[i][0], d.c[i][1], d.c[i][2]), Callable(), int(d.g[i]))
+	var n := Node3D.new()
+	n.add_child(s.node())
+	add_child(n)
+	n.scale = Vector3.ONE * 1.05
+	n.rotation.y = 0.62
+	n.position = Vector3(0, 1.0 - 0.088 * 1.05 - 0.015, -0.5)
+	# the gada stands on its head beside him, his hand round the grip
+	var g := Props.gada()
+	n.add_child(g)
+	var palm := Vector3(d.palm[0], d.palm[1], d.palm[2])
+	var foot := Vector3(palm.x - 0.22, 0.12, palm.z + 0.12)
+	var up := (foot - palm).normalized()
+	g.basis = Basis(Quaternion(Vector3.UP, up)).scaled(Vector3.ONE * 0.88)
+	g.position = palm + up * 0.10
+	# the stone under his raised foot
+	var st := Props.stone(Vector3(0.40, 0.36, 0.30), 71, false)
+	st.rotation = Vector3(-PI / 2, 0.4, 0)
+	var fl := n.to_global(Vector3(d.foot_l[0], d.foot_l[1] - 0.075, d.foot_l[2] + 0.07))
+	st.position = fl - Vector3(0, 0.30 * 0.72, 0)
+	add_child(st)
+	var env: Environment = (land.find_children("*", "WorldEnvironment", false, false)[0] as WorldEnvironment).environment
+	env.ssil_enabled = true
+	env.ssil_intensity = 1.6
+	env.ssil_radius = 3.0
 
 
 func _put(who: String, at: Vector3, face: float) -> void:
