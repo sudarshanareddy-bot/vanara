@@ -179,10 +179,14 @@ func _orbit(poly: bool) -> void:
 var _eye := Vector3.ZERO
 var _aim := Vector3.ZERO
 var _follow := false
+var _set := false ## the camera stands where _eye says
 const EYE := Vector3(5.6, 2.9, 1.5)
 
 
 func _process(dt: float) -> void: # after the game has placed its own camera
+	if _set:
+		lv.cam.look_at_from_position(_eye, _aim)
+		return
 	if not _follow:
 		return
 	var at := lv.hero.position
@@ -350,15 +354,20 @@ func _boss() -> void:
 	var b: SliceActor = lv.boss
 	var who := "kumbhakarna" if lv.plan.d.boss.file == "kumbhakarna" else "ravana"
 	PolyAngada.friend(b, who)
+	for n in b.skel.get_children(): # the crown of his old shape
+		if n is BoneAttachment3D and n.bone_name == "DEF-head":
+			n.visible = false
 	PolySkin.dress(lv)
 	PolyAngada.wear(h)
 	print("BOSS ", b.name, " ", b.model.scale, " bones ", b.skel.get_bone_count(), " scale ", b.scale)
-	var big: float = b.model.scale.y
+	var big: float = maxf((b.skel.global_transform * b.skel.get_bone_global_rest(b.skel.find_bone("DEF-head"))).origin.y - b.position.y, 1.5) / 1.6
+	print("size ", big)
+	(lv.get_node("Sun") as DirectionalLight3D).directional_shadow_max_distance = 30.0
 	var dir := "res://shots/boss_%s" % who
 	DirAccess.make_dir_recursive_absolute(dir)
 	process_priority = 1000
 	var every := 1
-	var secs := 6.0
+	var secs := 5.0
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("every="):
 			every = int(a.substr(6))
@@ -374,12 +383,17 @@ func _boss() -> void:
 				_tap(t[0], i == t[1])
 		_tap("s_attack", to.length() < far + 0.8 and i % 8 < 4)
 		h.hp = maxf(h.hp, 60.0)
-		var mid := h.position.lerp(b.position, 0.5) + Vector3(0, 0.75 * big, 0)
+		var mid := h.position.lerp(b.position, 0.5) + Vector3(0, 0.62 * big + 0.35, 0)
 		var side := to.normalized().cross(Vector3.UP)
+		if i > 0 and side.dot(_eye - mid) < 0.0: # he springs about: the camera stays on its side of them
+			side = -side
 		_aim = mid if i == 0 else _aim.lerp(mid, 0.12)
-		var eye := mid + side * (3.4 + 2.6 * big) - to.normalized() * (1.8 + 1.4 * big) + Vector3(0, 0.1 + 0.15 * big, 0)
+		if who == "ravana": # from behind Angada, so that the ten heads are seen
+			side = side * 0.42 - to.normalized() * 0.75
+		var eye := mid + side * (2.6 + 1.5 * big + to.length() * 0.45) - to.normalized() * (1.0 + 0.5 * big) + Vector3(0, 0.5 - 0.35 * big, 0)
 		_eye = eye if i == 0 else _eye.lerp(eye, 0.06)
-		lv.cam.look_at_from_position(_eye, _aim)
+		_eye.y = maxf(_eye.y, lv.height_at(_eye.x, _eye.z) + 0.9)
+		_set = true
 		if DisplayServer.get_name() == "headless":
 			await get_tree().process_frame
 			if i % 12 == 0:

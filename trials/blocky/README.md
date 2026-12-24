@@ -33,3 +33,11 @@ Still one frozen pose, never animated.
   plays itself: `--fixed-fps 24 -- --slice-autoplay secs=7 poly`.
 - Needs hand work: peacock and other small thin animals, carved temples, banana and fern leaves,
   traps, shields and cloth pictures. Still as before: water, fire, distant tree pictures, peacock fans.
+
+## Two looks (24 Dec)
+
+- `PolySkin.mode`: "mixed" (people, animals, things, buildings, far country) or "full" (all; round crowns, soft ground, hanging roots).
+- One picture: `-- --slice-poly one [mixed] cast only=group,tree,far`; film through the real buttons: `--fixed-fps 24 -- --slice-poly show poly [mixed] [light]`; boss cut: `-- --slice-poly boss poly mixed level=c5_78_kumbha`. Run with --headless to read what he does instead of drawing it.
+- People: `WHO=rama RIG=<repo>/slice/poly/cast/rama.json python angada.py out.json` (table CAST); `EMPTY=1` and `<name>_bare.json` for the game's own companions and bosses. Women need two more MakeHuman targets (CC0): caucasian-female-young, female-young-averagemuscle-averageweight-idealproportions; Kumbhakarna, Jambavan and Ravana universal-male-young-maxmuscle-maxweight.
+- Line-up: `godot res://slice/tests/poly_cast.tscn -- [who=rama,sita] out=/tmp/x.png`.
+- Open: a round crown can hide Angada; the peacock keeps his old shape; carved temples are plain.
