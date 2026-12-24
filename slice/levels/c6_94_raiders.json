@@ -141,7 +141,7 @@
 		{"id": "road", "name": "The Hill Road", "at": [6, 1], "wake": [4.0, 1.2]},
 		{"id": "cache", "name": "The Thieves' Camp", "at": [-9, 42], "wake": [-11.0, 42.2]}
 	],
-	"buildings": [["gopuram_old", -9, 39, 1.2, 0.8], ["pillar", -22, 49, 0.4, 0.9], ["hut", 9, 69, -1.5, 0.95]],
+	"buildings": [["gopuram_old", -10, 28, 1.2, 0.8], ["pillar", -22, 49, 0.4, 0.9], ["hut", 9, 69, -1.5, 0.95]],
 	"hills": [
 		[-24.9, 33.0, 6.6, 4.3],
 		[24.1, -4.2, 7.2, 4.6],

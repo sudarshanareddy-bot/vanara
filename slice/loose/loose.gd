@@ -503,7 +503,7 @@ func _touching(th: Thing, p: Vector3, r: float) -> Array:
 
 func _strike(th: Thing, d: SliceDemon, at: Vector3, share := 1.0) -> void:
 	th.struck.append(d)
-	var c: Dictionary = {"dmg": th.d.dmg, "power": th.d.power, "effect": th.d.effect if th.d.effect != "daze" else "", "poise": th.d.poise, "bhakti": 2.0}
+	var c: Dictionary = {"dmg": th.d.dmg * (2.0 if lv.devotion.has("boulder") else 1.0), "power": th.d.power * (1.6 if lv.devotion.has("boulder") else 1.0), "effect": th.d.effect if th.d.effect != "daze" else "", "poise": th.d.poise, "bhakti": 2.0}
 	var calm: bool = d.unaware()
 	lv._hurt(d, c, share, at - th.vel * 0.05, at)
 	lv.hitstop(0.08 if th.d.dmg < 30 else 0.13)

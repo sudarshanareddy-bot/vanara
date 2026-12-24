@@ -44,6 +44,7 @@ var arrow_back := 0.0
 var flourish := 0.0 ## he lifts what he has just made
 var focus := 0.0 ## how long he has just dodged at the last moment
 var caught = null ## the snare he hangs in (traps/snare.gd)
+var _thunder_t := 0 ## when Indra's thunder may answer his slam again
 var poison := 0.0 ## health a poisoned dart still takes
 var _shown := Vector3.INF ## where he was last drawn
 var _charged_fx := false
@@ -482,6 +483,7 @@ func jump(move: Vector3) -> void:
 		dodge_t = 0.0
 		mover.jump(dodge_dir)
 		return
+	var mighty: bool = crouching and mover.grounded() and level.devotion.has("leap")
 	crouch(false)
 	if mover.grounded():
 		if attacking() and (not finishing.is_empty() or hit_done and ct < mv.out):
@@ -493,6 +495,11 @@ func jump(move: Vector3) -> void:
 	var hold := mover.pos
 	if not mover.jump(move):
 		mover.press_jump()
+	elif mighty and mover.state == "air": # the leap that Jambavan saw on the shore
+		mover.vel = Vector3(mover.vel.x * 2.1, mover.vel.y * 1.55, mover.vel.z * 2.1)
+		level.ground_impact(position, 0.8)
+		level.audio.play_at("slam", position, -6.0, 1.5)
+		SliceFx.burst(level, position, "dust", Vector3.UP, 1.4)
 	elif from_bamboo and mover.state == "air":
 		# the stems spring back and throw him far
 		mover.vel = Vector3(mover.vel.x * 1.5, mover.vel.y * 1.28, mover.vel.z * 1.5)
@@ -559,6 +566,9 @@ func _show(what: String, v: float) -> void:
 			land_lock = 0.32
 			var power := clampf(0.9 + v * 0.09, 1.0, 2.0)
 			level.hero_strike(self, {"shape": "slam", "dive": true, "dmg": 24.0 + minf(v, 14.0) * 2.2, "range": 2.6 + power * 0.9, "power": 1.8, "poise": 20.0 + v * 2.0, "effect": "down"})
+			if level.devotion.has("thunder") and _thunder_t <= Time.get_ticks_msec():
+				_thunder_t = Time.get_ticks_msec() + 5000
+				level.gifts.thunder(position)
 			level.ground_impact(mover.pos + forward() * 0.8, power)
 			level.noise(mover.pos, SliceSenses.SLAM)
 
@@ -1504,7 +1514,13 @@ func take_hit(dmg: float, from: Vector3, magic := false) -> bool:
 	dmg = level.devotion.soften(dmg, from, magic)
 	if dmg <= 0.0:
 		return false
+	var firm: bool = level.devotion.has("stance") and mover.grounded() and velocity_flat() < 0.6
+	if firm:
+		dmg *= 0.65
 	hp -= dmg
+	if hp <= 0.0 and not _rose and level.devotion.has("sanjeevani"):
+		_rise_again()
+		return true
 	level.grove.stop(self)
 	level.traps.stop()
 	level.loose.drop()
@@ -1514,11 +1530,11 @@ func take_hit(dmg: float, from: Vector3, magic := false) -> bool:
 	crouch(false)
 	last_hit = Time.get_ticks_msec() / 1000.0
 	flash(0.7)
-	if not attacking() and dodge_t <= 0.0 and mover.grounded():
+	if not attacking() and dodge_t <= 0.0 and mover.grounded() and not firm:
 		play_action("Hit_Chest", 1.6, 0.05)
 	var push := global_position - from
 	push.y = 0
-	if push.length() > 0.01:
+	if push.length() > 0.01 and not firm:
 		mover.shove(push.normalized() * 0.4)
 	level.audio.play("hurt", -3.0)
 	level.hud.hurt()
@@ -1541,6 +1557,28 @@ func take_hit(dmg: float, from: Vector3, magic := false) -> bool:
 		play_action("Death01", 1.0, 0.1)
 		died.emit(self)
 	return true
+
+
+## Sanjeevani: once in every level the herbs of Hanuman's mountain raise him.
+var _rose := false
+
+
+func _rise_again() -> void:
+	_rose = true
+	hp = max_hp
+	poison = 0.0
+	invuln = 2.5
+	level.slow_motion(0.35, 0.8)
+	level.hud.toast("The herbs of Hanuman's mountain: he rises again")
+	level.audio.play("conch", -4.0)
+	SliceFx.burst(level, global_position + Vector3(0, 1.0, 0), "gold", Vector3.UP, 2.4)
+	for d in level.demons:
+		if is_instance_valid(d) and not d.dead and d.position.distance_to(position) < 5.0:
+			d.take_hit(10.0, position, 3.0, "down", 10.0)
+
+
+func velocity_flat() -> float:
+	return Vector2(mover.vel.x, mover.vel.z).length()
 
 
 ## The net has him: he hangs in it until he is through (traps/snare.gd).
@@ -1569,6 +1607,8 @@ func out_of_net(at: Vector3) -> void:
 
 ## A poisoned dart: slow, but a salve or the balm ends it.
 func sting(much: float) -> void:
+	if level.devotion.has("garuda"):
+		return # Garuda's feather
 	if poison <= 0.0:
 		level.hud.toast("Poison! Banyan balm or a salve stops it  [s_heal]")
 	poison = minf(poison + much, 30.0)

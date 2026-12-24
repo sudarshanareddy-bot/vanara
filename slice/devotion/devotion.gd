@@ -170,6 +170,9 @@ func _earned(by: Dictionary) -> bool:
 		return true
 	if by.has("level"):
 		return d.level >= int(by.level)
+	if str(by.done).begins_with("level:"): # a whole level, in any journey
+		var rec: Dictionary = SliceSave.data.get("levels", {}).get(str(by.done).substr(6), {})
+		return int(rec.get("done", 0)) > 0
 	return did("help", by.done) or lv.is_done(by.done)
 
 
@@ -193,6 +196,8 @@ func how(id: String) -> String:
 		return "This needs Bhakti %d" % by.level
 	if id == "tree":
 		return "Its roots hold fast. Finish The Eight Watchers, and you can lift it"
+	if str(by.get("done", "")).begins_with("level:"):
+		return "The story teaches him this later"
 	return "He cannot do this yet"
 
 

@@ -11,7 +11,7 @@ def raiders():
            ("search", [0.5, 0.45, 0.5], [0.5, 0.4, 0.8], "Valmiki, Yuddha Kanda 114 to 118", "Sita came to Rama. She walked through the fire, and Agni himself gave her back, and not one flower in her hair was singed."),
            ("grove", [0.5, 0.5, 0.5], [0.5, 0.45, 0.9], "Valmiki, Yuddha Kanda 120", "\"Ask for anything,\" said Indra to Rama. \"The vanaras who died for me,\" said Rama. \"Let them live.\" It began to rain. All over the field they sat up, as if from sleep. The last of them, by the southern gate, asked how many knots he had missed."))
     L.d["sky"] = {"time": "morning", "weather": "rain", "changes": []}
-    L.build("gopuram_old", 2, -13, 5, 1.2, 0.8)
+    L.build("gopuram_old", 2, -14, -6, 1.2, 0.8)
     L.build("pillar", 3, -8, 3, 0.4, 0.9)
     L.build("hut", 4, 11, 3, -1.5, 0.95)
     L.lamp("road", "The Hill Road", 0, 6, 1)

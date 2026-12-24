@@ -1464,6 +1464,16 @@ func _react(effect: String, push: Vector3, power: float) -> void:
 	var away := push.normalized() if push.length() > 0.01 else -forward()
 	if kind == "brute":
 		return
+	if heavy() and effect in ["launch", "down"] and mercy <= 0.0 and state != "stunned" and level.devotion.has("grip") and not look.has("friend"):
+		# Vali's grip: seized by the arm, and over his shoulder
+		mercy = 4.0
+		_leave_ground_marks()
+		_set_state("launched")
+		fly = away * 5.0 + Vector3.UP * 6.0
+		play_action("Hit_Knockback", 1.1, 0.05)
+		action_left = 9.0
+		level.audio.play_at("roar", global_position, -8.0, 1.3)
+		return
 	if heavy() and hp >= max_hp * 0.3 or heavy() and _was_stunned:
 		# only what would throw another man makes him stagger
 		if (effect != "" or power >= 2.0) and state in ["windup", "chase", "strike"] and mercy <= 0.0:

@@ -2668,6 +2668,8 @@ func bhakti_wave(pos: Vector3) -> void:
 	tw.parallel().tween_property(flash, "light_energy", 0.0, 0.7)
 	tw.tween_callback(ring.queue_free)
 	tw.tween_callback(flash.queue_free)
+	if devotion.has("rally"):
+		allies.rally()
 	var any := false
 	for d in demons:
 		if not is_instance_valid(d) or d.dead or d.state in ["dormant", "emerge"]:

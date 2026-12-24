@@ -197,6 +197,15 @@ func _use_indra(h: SliceHero, dir: Vector3) -> float:
 	return h.position.distance_to(spot)
 
 
+## Indra answers his grandson's slam (the lasting power, not the gift).
+func thunder(at: Vector3) -> void:
+	bolt(at)
+	var done := []
+	for d in lv.demons.duplicate():
+		if is_instance_valid(d) and not d.dead and d.position.distance_to(at) < 4.5 + d.radius:
+			_shock(d, done, 2)
+
+
 ## Lightning goes on to every wet foe within reach.
 func _shock(d: SliceDemon, done: Array, more: int) -> void:
 	if d in done or d.dead:
