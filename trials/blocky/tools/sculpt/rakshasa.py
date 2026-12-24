@@ -52,8 +52,8 @@ CAST = {
     "r_general": {**B, "m": 1.8, "extra": {MASS: .3}, "wide": 1.14, "skin": (.42, .27, .24), "hair": (.06, .04, .04), "cloth": (.10, .20, .18), "trim": (.88, .56, .12), "low": .24, "plate": True,
                   "rak": {"crown": "stack", "stache": 1.3, "tusk": .034, "ear": "disc", "shoulder": 1.25, "girdle": "face", "hem": (GOLD, (.62, .06, .10)), "ash": True}},
     # Ravana's younger brother: the same blood, broad and bearded like him, but a calm brow, white cloth and no weapon
-    "vibhishana": {**B, "m": 1.65, "extra": {MASS: .25}, "wide": 1.09, "skin": (.60, .44, .36), "hair": (.09, .06, .06), "cloth": (.90, .86, .76), "trim": (.80, .46, .10), "low": .16, "plate": True, "sash": (.86, .62, .20), "beads": True,
-                   "rak": {"crown": "tier", "tusk": 0, "ear": "ring", "girdle": None, "hem": (GOLD, (.62, .10, .10)), "ash": True}},
+    "vibhishana": {**B, "m": 1.65, "extra": {MASS: .25}, "wide": 1.09, "skin": (.60, .44, .36), "hair": (.09, .06, .06), "cloth": (.90, .86, .76), "trim": (.80, .46, .10), "low": .30, "slim": True, "plate": True, "sash": (.86, .62, .20), "beads": False,
+                   "rak": {"hero": True, "swag": True, "motif": (.90, .62, .16), "garland": "rudraksha", "drop": .24, "crown": "tier", "tusk": 0, "ear": "ring", "girdle": None, "hem": (GOLD, (.62, .10, .10)), "ash": True}},
 }
 HARD = {"head-square": .8, "chin-prominent-incr": .7, "chin-bones-incr": 1.0, "chin-width-incr": .8, "l-cheek-bones-incr": 1.0, "r-cheek-bones-incr": 1.0, "l-cheek-volume-decr": .7, "r-cheek-volume-decr": .7,
         "eyebrows-trans-down": .7, "eyebrows-trans-forward": 1.3, "eyebrows-angle-down": 1.1, "nose-hump-incr": .6, "mouth-angles-down": 1.0}
@@ -295,6 +295,14 @@ def adorn(g):
         ball(e(0, -.006, .046), .0145, gold, 1, 6, (1.3, .8, 1)); tube([e(-.026, -.030, .024), e(0, -.036, .034), e(.026, -.030, .024)], [.006] * 3, 5, (.30, .04, .04))
         bind(hang)
         for k in (-3, -2, 2, 3): q = k * .34; p = rim(q, hips - .005, .046); tube([p, p - [0, .16, 0]], [.0045, .0045], 4, gold2, 1); ball(p - [0, .175, 0], .0155, gold, 1, 6, (1, 1.3, 1))
+    if r.get("girdle") == "lion":  # the medallion of the good: a calm lion in a round of rays, a leaf hanging below it
+        c0 = rim(0, hips + .046, .050); e = lambda *q: c0 + np.array(q); n = 16; turn_ = np.arange(n) * 2 * math.pi / n
+        for rad, z, col in ((.074, -.010, gold2), (.064, .004, gold)): ngon([e(math.sin(a) * rad, math.cos(a) * rad, z) for a in turn_] + [e(0, 0, z + .008), e(0, 0, -.045)], [(k, (k + 1) % n, n) for k in range(n)] + [(k, (k + 1) % n, n + 1) for k in range(n)], [col if k % 2 else tuple(np.array(col) * .90) for k in range(2 * n)], 1)
+        for k in range(12): a = k * math.pi / 6; shard(e(math.sin(a) * .030, math.cos(a) * .030, .016), e(math.sin(a) * .060, math.cos(a) * .060, .012), np.array([math.cos(a), -math.sin(a), 0]) * .0095, np.array([0, 0, .008]), gold2 if k % 2 else tuple(np.minimum(1, np.array(gold) * 1.1)), 1)
+        ngon([e(-.027, .020, .016), e(-.010, .031, .022), e(.010, .031, .022), e(.027, .020, .016), e(.022, -.012, .020), e(.011, -.028, .024), e(-.011, -.028, .024), e(-.022, -.012, .020), e(0, .002, .040), e(0, 0, 0)], [(a, (a + 1) % 8, 8) for a in range(8)] + [(a, (a + 1) % 8, 9) for a in range(8)], [gold if a % 2 else gold2 for a in range(16)], 1)
+        for s in (1, -1): shard(e(s * .005, .012, .036), e(s * .018, .014, .026), np.array([0, .0028, 0]), np.array([0, 0, .003]), (.22, .12, .05))
+        ball(e(0, -.010, .036), .0085, tuple(np.array(gold2) * .8), 1, 6, (1.3, .8, 1))
+        bind(hang); p = e(0, -.075, .012); shard(p, p - [0, .070, -.004], np.array([.020, 0, 0]), np.array([0, 0, .007]), gold, 1); ball(p - [0, .022, -.012], .0085, RED, 1, 6); ball(p - [0, .078, 0], .0085, gold, 1, 6)
     if r.get("leaves") or r.get("rags"):  # a skirt of palm leaf, or of rags
         bind(hang); base = np.array(r["leaves"] if isinstance(r.get("leaves"), tuple) else (.94, .70, .22) if r.get("leaves") else O["cloth"]); rng = np.random.RandomState(2)
         for row, (n, l, lift) in enumerate(((20, .40, .045), (18, .27, .062))):

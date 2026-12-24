@@ -11,7 +11,7 @@ func _ready() -> void:
 	var list: PackedStringArray = o.who.split(",")
 	for i in list.size():
 		var who := list[i].get_slice("*", 0).get_slice(":", 0)
-		var f := PolyAngada.figure(who, "Idle", {"hanuman": ["flat", "grip"], "sita": ["open", "grip"], "rama": ["grip", "grip"]}.get(who.get_slice("_", 0), ["grip", "grip"]) if o.has("stand") else ["grip", "grip"])
+		var f := PolyAngada.figure(who, "Idle", {"hanuman": ["flat", "grip"], "sita": ["open", "grip"], "tara": ["open", "open"], "jambavan": ["open", "grip"], "bear": ["open", "grip"], "soldier": ["open", "grip"], "scout": ["open", "grip"], "sugriva": ["open", "grip"], "vali": ["open", "grip"], "sushena": ["open", "grip"], "chapala": ["open", "grip"], "rama": ["grip", "grip"]}.get(who.get_slice("_", 0), ["grip", "grip"]) if o.has("stand") else ["grip", "grip"])
 		add_child(f)
 		var sk: Skeleton3D = SliceActor._find(f, "Skeleton3D")
 		var k := 0
