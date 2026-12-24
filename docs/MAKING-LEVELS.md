@@ -108,7 +108,7 @@ Everything may be left out except `name`; what it is then stands in `FIRST` in
 | `trees` | trees that must stand just there | `[kind, x,z, height]` |
 | `boughs` | a tree whose bough hangs over a guard's way | `[kind, x,z, toward x,z]` |
 | `hides` | ferns to hide in | `[x,z,radius]` |
-| `buildings` | | `[kind, x,z, turn, size]` |
+| `buildings` | temples, ruins, huts; the kinds are listed in [TEMPLES.md](TEMPLES.md) | `[kind, x,z, turn, size]` |
 | `palms`, `stakes`, `fallen`, `rocks`, `ruins` | | see prologue.json |
 | `lamps` | shrines; **never change an `id` once players have it** | `{id, name, at, wake, great}` |
 | `stones` | name stones, where Angada chants; **never change an `id`** | `{id, at}` |

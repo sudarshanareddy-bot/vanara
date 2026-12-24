@@ -191,7 +191,8 @@ func _gather() -> void:
 	for b in lv.plan.d.buildings:
 		match b[0]:
 			"hut": _stamp("hut", b[1], b[2], 9.0)
-			"gopuram", "gopuram_old", "hall": _stamp("temple", b[1], b[2], 17.0)
+			"gopuram", "gopuram_old", "hall", "mandapa", "mandapa_ruin", "shrine_carved", "royal_platform", "temple_red", "round_ruin", "tower_a",\
+			"tower_b", "tower_c", "stone_temple", "lanka_tower", "lanka_hall", "lanka_temple": _stamp("temple", b[1], b[2], 17.0)
 	for p in lv.plan.ponds:
 		_stamp("lotus", p.x, p.y, 7.0)
 	# the country round it: hills where it is high, woods where it is low

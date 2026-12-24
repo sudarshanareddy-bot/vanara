@@ -50,6 +50,38 @@ All from [Sketchfab](https://sketchfab.com), [CC BY 4.0](https://creativecommons
 | [Peacock 3D Model](https://sketchfab.com/3d-models/peacock-3d-model-28890ebd5b7a400d85a1477007053bd0) | Pratham Ambre | peacocks |
 | [Common Myna 3d Model Free](https://sketchfab.com/3d-models/common-myna-3d-model-free-102ccde8b113480fab81de79e432dcd5) | iRahulRajput | mynas |
 
+## More temples and ruins
+
+From [Sketchfab](https://sketchfab.com), lightened by tools/prepare_ruins.py. Licences: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) unless marked; the ones marked [CC BY-NC](https://creativecommons.org/licenses/by-nc/4.0/) may not be used in anything that is sold.
+
+| Model | Maker | Used for | Licence |
+|---|---|---|---|
+| [Free - 3D Scan - 12th Century Bhumija Shikara](https://sketchfab.com/3d-models/da50bd1451e24c5f80c9e48f8bd5ff29) | Akhanda Setu | carved shrine | CC BY 4.0 |
+| [Mahanavami Dibba - Hampi 3D Scan from drone](https://sketchfab.com/3d-models/9f2a30594cfc4141b8bd8ec94f6c85f5) | Perspectiv | royal platform, hampi | CC BY 4.0 |
+| [Temple](https://sketchfab.com/3d-models/d53e88ffc1fc4c3a872eca3535946082) | abhayexe | red stone temple | CC BY 4.0 |
+| [Polonnaruwa Vatadage–Sri Lanka](https://sketchfab.com/3d-models/07971a73684d4cb49aee77c33b56240d) | nuwandammika | round ruin, sri lanka | CC BY 4.0 |
+| [Patung Dwarapala Pintu Utara](https://sketchfab.com/3d-models/75a1945e6b9e4a62866b13479fb48e1b) | nusaheritage.id | gate guardian | CC BY 4.0 |
+| [Gapura Candi Bali](https://sketchfab.com/3d-models/f0dca21a51a149c7b93e8f4e1ed18c37) | alterego.visual | split gateway | CC BY 4.0 |
+| [Stone Chariot in Hampi](https://sketchfab.com/3d-models/cb01a9df8996485692d238c64a2509df) | kordeshrushti | stone chariot, hampi | CC BY 4.0 |
+| [Narasimha Statue Hampi](https://sketchfab.com/3d-models/93626639ff5f4e6a80ae1aa710c5c89c) | pradeep_t_v | narasimha, hampi | CC BY 4.0 |
+| [Indian Temples](https://sketchfab.com/3d-models/12b72dbe488f4800a080d352c724247f) | yanix | temple tower a, temple tower b, temple tower c | CC BY 4.0 |
+| [Rock Mountain with cave (realistic version)](https://sketchfab.com/3d-models/184293c4ef6f49daa06ea2654a40b6ed) | Jungle Jim | rocky hill | CC BY 4.0 |
+| [Photogrammetry of mahabalipuram temple wall](https://sketchfab.com/3d-models/801e36b73d6b49078d8914cb3cb0b73d) | Harex-Studio | carved wall, mahabalipuram | CC BY-NC 4.0, **replace before any commercial release** |
+| [Pillar Ashapura](https://sketchfab.com/3d-models/41150d016382430387d23a3209133464) | yatharth13091997 | carved pillar | CC BY 4.0 |
+| [Candi Apit](https://sketchfab.com/3d-models/be4a9fe23f5a483e8e79093565ea4155) | dekahobby | tall stone temple | CC BY 4.0 |
+| [Ruin Ancient Temple - Khmer Architecture A 05](https://sketchfab.com/3d-models/26378463180d4dc1848dc0d758850d66) | Mega 3D | ruined terrace | CC BY 4.0 |
+| [Angkor Temple Doorway](https://sketchfab.com/3d-models/c35d333c543842fa9890b5d4103fac6a) | smileyapes | carved doorway | CC BY 4.0 |
+| [Free - 3D Scan of 6the Century carved platform](https://sketchfab.com/3d-models/8e5cac3a04ef4c6d8b975bf8c8796b9a) | Akhanda Setu | carved temple base | CC BY 4.0 |
+| [South Indian Ancient Temple Pillar](https://sketchfab.com/3d-models/71e488c8a52b4be08b520edd4b98325d) | bharath.rico | lion-beast pillar | CC BY-NC 4.0, **replace before any commercial release** |
+| [Photogrammetry of Tamil -Simma Yazhi](https://sketchfab.com/3d-models/d6e483e0dced4c0fafff33f406d49e73) | Harex-Studio | seated lion | CC BY-NC 4.0, **replace before any commercial release** |
+| [Hero stone -Nanjundapuram](https://sketchfab.com/3d-models/cc805406bef44657be8b13c5979e7c8b) | ganeshhari37 | hero stone | CC BY 4.0 |
+| [Lion : gate's protector](https://sketchfab.com/3d-models/1b768e42b7644f9a85f3c484516d15b1) | Nicolas Parizeau | lion guard | CC BY 4.0 |
+| [Naga, Haw Pha Bang Temple, Laos](https://sketchfab.com/3d-models/3305c09f1957408d8424c307bc051e00) | Agisense | serpent rail | CC BY 4.0 |
+| [Ancient Rajmahal (royal palace)](https://sketchfab.com/3d-models/abb617d43d73404a9c5b32dd6f671c51) | Pradip8698 | palace tower | CC BY 4.0 |
+| [Candi Prambanan low poly](https://sketchfab.com/3d-models/cdd1b1ad94044be58d5fff6ae2485b37) | imanboer | great temple | CC BY 4.0 |
+
+Made for Vanara by tools/make_temple_pieces.py, our own work, on the Poly Haven rock texture (CC0): mandapa, mandapa_ruin, hill_shrine, lamp_tower, well, balance_gate, steps, tank, court_wall, court_wall_broken, cave, lanka_wall, lanka_gate, lanka_tower, lanka_hall.
+
 ## Old paintings in the cutscenes and on the lore leaves (v0.17.0)
 
 From two museums' open collections. The Smithsonian's are [CC0](https://creativecommons.org/publicdomain/zero/1.0/), The Met's are public domain (Open Access, CC0). Cropped and recompressed, otherwise unchanged.
