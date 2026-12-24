@@ -183,15 +183,15 @@ if not O["sari"]:
 # --- ornament that lies on the body: a string of beads, a pendant, the clasp of the belt
 fr = np.where(isin_used & (arm < .3) & (z > 0) & (y > .9) & (y < 1.52))[0]
 def on_chest(px, py, lift):
-    d = (x[fr] - px) ** 2 + (y[fr] - py) ** 2; q = fr[np.argsort(d)[:6]]; return np.array([px, py, z[q].max() + lift])
+    d = (x[fr] - px) ** 2 + (y[fr] - py) ** 2; q = fr[np.argsort(d)[:6]]; return np.array([px, py, z[q[:3] if HUMAN else q].max() + lift])
 def stud(c, r_, dz, col, n=6, metal=True):  # a cut stone: a flat pyramid of n sides
     P = np.array([c + [math.sin(a) * r_[0], math.cos(a) * r_[1], 0] for a in np.arange(n) * 2 * math.pi / n] + [c + [math.sin(a) * r_[0] * .5, math.cos(a) * r_[1] * .5, dz] for a in np.arange(n) * 2 * math.pi / n] + [c + [0, 0, dz * 1.15]])
     T = [t for k in range(n) for t in ((k, k + n, (k + 1) % n + n), (k, (k + 1) % n + n, (k + 1) % n), (k + n, 2 * n, (k + 1) % n + n))]
     out.append([P, np.array(T), [np.array(col) * (.85 + .15 * (i % 2)) for i in range(len(T))], metal, skin(P, kb)])
 over_ = .030 if O["plate"] else .020
 if O["beads"] and not O["sari"]:
-    for wide_, low_, r0, col in ((.115, .235, .0105, (.36, .13, .06)), (.090, .135, .0095, GOLD)):
-        for t in np.linspace(-1, 1, 17): stud(on_chest(wide_ * t, 1.445 - low_ * (1 - abs(t) ** 1.7), over_), (r0, r0), r0, col, 5, col == GOLD)
+    for wide_, low_, r0, col in ((.100 if HUMAN else .115, .235, .0105, (.36, .13, .06)), (.080 if HUMAN else .090, .135, .0095, GOLD)):
+        for t in np.linspace(-1, 1, 23 if HUMAN else 17): stud(on_chest(wide_ * t, 1.445 - low_ * (1 - abs(t) ** 1.7), over_), (r0, r0), r0, col, 5, col == GOLD)
     stud(on_chest(0, 1.445 - .165, over_), (.024, .032), .016, GOLD); stud(on_chest(0, 1.445 - .165, over_ + .010), (.011, .016), .014, (.70, .05, .08), 6)
 if O["buckle"]:
     c_ = on_chest(0, 1.030, .030); stud(c_, (.060, .044), .020, GOLD, 8); stud(c_ + [0, 0, .012], (.022, .020), .018, (.70, .05, .08), 6)
@@ -459,7 +459,7 @@ if O["mark"] and not HUMAN:  # the mark on the forehead
 if O["heads"] > 1 and not HUMAN:
     for yy_ in (.020, .029, .038): add([at(-.030, yy_, .1035), at(.030, yy_, .1035), at(.030, yy_ + .005, .1025), at(-.030, yy_ + .005, .1025), at(0, yy_, .1115), at(0, yy_ + .005, .1105)], [[0, 4, 5], [0, 5, 3], [4, 1, 2], [4, 2, 5]], [(.93, .92, .88)] * 4)
 # hair falling to the nape
-for a in (-.05, -.018, .018, .05): shard(at(a, -.085, -.080), at(a * 1.15, -.165, -.092), at(a + .024, -.085, -.080) - at(a, -.085, -.080), at(a, -.085, -.056) - at(a, -.085, -.080), HAIR if abs(a) > .03 else HAIR2)
+for a in () if HUMAN and not O["female"] else (-.05, -.018, .018, .05): shard(at(a, -.085, -.080), at(a * 1.15, -.165, -.092), at(a + .024, -.085, -.080) - at(a, -.085, -.080), at(a, -.085, -.056) - at(a, -.085, -.080), HAIR if abs(a) > .03 else HAIR2)
 # the crown: a band, a tall cap that narrows upward, a leaf in front and smaller ones beside it
 def loop(yy, k, n=10, zoff=0.0):
     k = k * (1.06 if O["crown"] == "tall" else 1.13) if HUMAN and O["crown"] in ("tall", "band") else k
@@ -541,10 +541,11 @@ if O["holds"] == "sword":
     pts = [(.12, .0, .026), (.35, .010, .034), (.58, .045, .045), (.78, .11, .052), (.93, .20, .030), (1.02, .29, .002)]
     rings([np.array([S + a_ * h - f * bend + f * w, S + a_ * h - f * bend + np.cross(a_, f) * .006, S + a_ * h - f * bend - f * w, S + a_ * h - f * bend - np.cross(a_, f) * .006]) for h, bend, w in pts], STEEL, 1)
 if O["quiver"] and RIG:
-    keep_ = BIND; BIND = "DEF-spine.003"; b_ = np.array([-.06, J["DEF-spine.003"][1] - .06, J["DEF-spine.003"][2] - .19]); d_ = unit([-.35, 1, -.05]); u_, w_ = frame(d_)
+    keep_ = BIND; BIND = "DEF-spine.003"; b_ = np.array([-.06, J["DEF-spine.003"][1] - .25, J["DEF-spine.003"][2] - .20]); d_ = unit([-.55, 1, -.12])  # low on the back: nothing of it shows beside his face
+    u_, w_ = frame(d_)
     tube([b_ - d_ * .22, b_ - d_ * .20, b_ + d_ * .22, b_ + d_ * .25], [.040, .052, .060, .062], 8, lambda i, j: GOLD if i != 1 else (.42, .20, .09))
     for k in range(5):
-        e_ = b_ + d_ * .25 + (u_ * math.cos(k * 1.26) + w_ * math.sin(k * 1.26)) * .032; tube([e_, e_ + d_ * .15], [.004, .004], 4, WOOD); shard(e_ + d_ * .10, e_ + d_ * .20, u_ * .018, w_ * .006, (.92, .88, .78) if k % 2 else ORANGE)
+        e_ = b_ + d_ * .25 + (u_ * math.cos(k * 1.26) + w_ * math.sin(k * 1.26)) * .032; tube([e_, e_ + d_ * .10], [.004, .004], 4, WOOD); shard(e_ + d_ * .05, e_ + d_ * .14, u_ * .018, w_ * .006, (.92, .88, .78) if k % 2 else ORANGE)
     BIND = keep_
 # left: flat on the knee, the fingers bending over it
 Wl = Hd["wrist.L"]; f = unit(thigh + over * -.10); b = unit(over - f * (over @ f)); u = np.cross(f, b)
