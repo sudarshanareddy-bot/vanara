@@ -55,6 +55,48 @@ func _bush() -> void:
 	await _wait(1.9)
 
 
+## The camp's own leaves, as the rule grew them: he runs in upright, ducks by
+## himself, is hidden, creeps up behind a guard and out again.
+func _duck() -> void:
+	var c: Dictionary = lv.plan.camps.values()[0] if not lv.plan.camps.is_empty() else {}
+	var g: Array = c.guards[int(_o("guard", "2"))].at if c else lv.missions.filter(func(m): return m.d.get("guards", []))[int(_o("step", "0"))].d.guards[int(_o("guard", "0"))].at
+	for d in lv.demons:
+		if d.position.distance_to(Vector3(g[0], d.position.y, g[1])) > 30.0:
+			d.hide()
+	var post := Vector2(g[0], g[1])
+	var near := Vector3.INF
+	for q in lv.world.covers:
+		if q.z > 1.2 and Vector2(q.x, q.y).distance_to(post) < Vector2(near.x, near.y).distance_to(post):
+			near = q
+	var way := (Vector2(near.x, near.y) - post).normalized()
+	var from := post + way * 11.0
+	_alone()
+	_guard(Vector3(g[0], 0, g[1]), atan2(-way.x, -way.y))
+	await _low(Vector3(from.x, 0, from.y))
+	h.crouching = false
+	n = 0
+	await _wait(0.5)
+	for i in 24 * 7:
+		var to := Vector3(near.x, 0, near.y) - h.position
+		to.y = 0
+		if to.length() < 0.4:
+			break
+		await _frame(to.normalized())
+	print("DUCK crouching %s hidden %s cover %s" % [h.crouching, h.hidden(), lv.world.cover_at(h.position.x, h.position.z)])
+	await _wait(1.2)
+	print("DUCK crouching %s hidden %s thickets %d" % [h.crouching, h.hidden(), lv.thickets])
+	for i in 40:
+		await _frame(Vector3(way.x, 0, way.y))
+	print("DUCK out again, crouching %s" % h.crouching)
+
+
+func _o(what: String, else_: String) -> String:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with(what + "="):
+			return a.substr(what.length() + 1)
+	return else_
+
+
 ## Every guard walks to the far side of the camp and back: does he get there?
 func _ways() -> void:
 	var t := Time.get_ticks_usec()

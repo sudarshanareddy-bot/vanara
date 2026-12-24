@@ -9,6 +9,7 @@ var level: SliceLevel
 var root: Control
 var point_at := Vector3.INF ## one place that matters more than all others: a giant's wound
 var board: Control ## petals, lotus, weapon, task
+var hush: ColorRect ## the soft edges of the picture while he is hidden
 var draw_layer: Control ## signs that belong to places in the world
 var front: Control ## prompt and Vikata's bar, over the signs
 var coach: SliceCoach
@@ -89,6 +90,13 @@ func _ready() -> void:
 	root = _full(null)
 	root.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	add_child(root)
+	hush = ColorRect.new()
+	hush.set_anchors_preset(Control.PRESET_FULL_RECT)
+	hush.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hush.material = ShaderMaterial.new()
+	(hush.material as ShaderMaterial).shader = load("res://slice/hush.gdshader")
+	hush.visible = false
+	root.add_child(hush)
 	draw_layer = _full(root)
 	draw_layer.draw.connect(_draw_world_ui)
 	board = _full(root)
@@ -380,6 +388,9 @@ func _process(dt: float) -> void:
 	var bare: float = 0.0 if level.arena and level.arena.intro_on() else 1.0
 	board.modulate.a = move_toward(board.modulate.a, bare, real * 4.0)
 	front.modulate.a = board.modulate.a
+	hush.visible = level.hero._shade > 0.0 and level.mode == "play"
+	if hush.visible:
+		(hush.material as ShaderMaterial).set_shader_parameter("k", smoothstep(0.0, 1.0, level.hero._shade))
 	draw_layer.modulate.a = board.modulate.a
 	if bare == 0.0 and _toast_tw:
 		_toast_tw.kill()
@@ -918,6 +929,13 @@ func _draw_stealth() -> void:
 		draw_layer.draw_style_box(SliceUi.box(Color(SliceUi.SHADE, 0.72 * _eye), 19), Rect2(c.x - wide * 0.5 - 44.0, c.y - 19.0, wide + 76.0, 38.0))
 		_draw_eye(c + Vector2(-wide * 0.5 - 16.0, 0), open, col)
 		draw_layer.draw_string(font_body, c + Vector2(-wide * 0.5 + 16.0, 8.0), word, HORIZONTAL_ALIGNMENT_LEFT, -1, 23, col)
+	if h._shade > 0.0 and h.takedown.is_empty(): # over his head: an eye that is shut
+		var top := _on_screen(h.global_position + Vector3(0, 1.75, 0))
+		draw_layer.draw_circle(top, 17.0, Color(SliceUi.SHADE, 0.75 * h._shade), true, -1.0, true)
+		draw_layer.draw_arc(top, 17.0, 0, TAU, 32, Color(0.55, 0.95, 0.5, 0.8 * h._shade), 1.6, true)
+		draw_layer.draw_set_transform(top - Vector2(0, 3), 0.0, Vector2.ONE * 0.6)
+		_draw_eye(Vector2.ZERO, 0.0, Color(0.7, 1.0, 0.6, h._shade))
+		draw_layer.draw_set_transform(Vector2.ZERO)
 	var full := held()
 	if full > 0.0:
 		draw_layer.draw_arc(me, 34.0, 0, TAU, 32, Color(0, 0, 0, 0.55), 9.0, true)

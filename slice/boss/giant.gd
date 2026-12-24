@@ -434,6 +434,7 @@ func _mount(h: SliceHero, where: Array) -> void:
 	_swat_cd = randf_range(4.0, 6.0)
 	_asked = 0.0
 	_grips.clear()
+	_heading = Vector3.ZERO
 	at = hide.outer(where)
 	if beast or state == "rest": # an arm on the ground: he starts on its upper side
 		for i in 24:
@@ -941,7 +942,27 @@ func _picture(h: SliceHero, p: Vector3, dt: float) -> void:
 		_side = best
 	_turned = _turned.lerp(_side, clampf(dt * 3.5, 0, 1))
 	if h.hp > 0.0:
-		level.frame_shot(_eye_at(p, _turned), see, 58.0, clampf(dt * 5.0, 0, 1), 1.8)
+		level.frame_shot(_level_eye(_eye_at(p, _turned), see, dt), see, 58.0, clampf(dt * 5.0, 0, 1), 1.8)
+
+
+var _heading := Vector3.ZERO ## from him to the eye, flat
+
+
+## Under his belly or on top of his shoulder "away from the skin" is straight
+## down or up. The eye never goes there, or the picture would turn over: it
+## stays at the side it came from and comes round no faster than a man turns.
+func _level_eye(eye_: Vector3, see: Vector3, dt: float) -> Vector3:
+	var to := eye_ - see
+	var flat := to * Vector3(1, 0, 1)
+	if _heading == Vector3.ZERO:
+		_heading = flat.normalized() if flat.length() > 0.1 else Vector3.BACK
+	elif flat.length() > 1.4:
+		var by := _heading.signed_angle_to(flat, Vector3.UP)
+		_heading = _heading.rotated(Vector3.UP, clampf(by, -dt * 2.6, dt * 2.6)).normalized()
+	var wide := maxf(flat.length(), to.length() * 0.66)
+	var out_ := see + _heading * wide + Vector3(0, clampf(to.y, -wide * 0.85, wide * 1.1), 0)
+	out_.y = maxf(out_.y, level.height_at(out_.x, out_.z) + 0.7)
+	return out_
 
 
 var _seek := 0.0

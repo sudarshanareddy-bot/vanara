@@ -134,6 +134,8 @@ func _striking() -> void:
 
 
 func _aiming() -> void:
+	h.mover.place(Vector3(0, 0, 3)) # open ground, no bough above
+	h.position = h.mover.pos
 	await _calm()
 	var way := h.forward()
 	var a := _dummy(h.position + way * 6.0)

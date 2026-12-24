@@ -63,6 +63,7 @@ var arena: SliceArena ## Vikata's ground: the wall of smoke, pillars, the flood
 var cam_pitch := CAM_PITCH
 var boss: SliceDemon
 var boss_started := false
+var thickets := 0 ## patches of tall fern the rule for camps has grown
 var using_pad := false
 var mark := SliceEye.new(self) ## the foe he keeps his eye on, with a pad
 var wheel_open := false ## he is choosing a weapon: time nearly stops
@@ -565,6 +566,8 @@ func _dress() -> void:
 		_grow(t[0], Vector3(t[1], height_at(t[1], t[2]), t[2]), t[3], rng.randf() * TAU)
 	for h in plan.d.hides:
 		grow_hide(h[0], h[1], h[2])
+	if not draft: # the editor shows only what stands in the file
+		thickets = SliceThicket.round_all(self)
 	for r in plan.d.rocks:
 		_mm_add(r[0], ground([r[1], r[2]]) - Vector3(0, 0.08, 0), r[3], r[4], true)
 	var realm := plan.realm

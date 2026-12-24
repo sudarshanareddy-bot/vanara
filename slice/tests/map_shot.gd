@@ -78,6 +78,13 @@ func _ready() -> void:
 			if i % 8 == 0 and m > a.y:
 				img.set_pixel(i, int((m - a.y) * s), Color.WHITE if m % 50 != 0 else Color.YELLOW)
 	DirAccess.make_dir_recursive_absolute("shots")
+	print("%s: %d thickets grown by the rule" % [lv.plan.id, lv.thickets])
+	for m in lv.missions: # the guards' posts, black
+		for g in m.d.get("guards", []) if m.d.get("guards") is Array else []:
+			_post(img, g.beat[0] if g.get("beat", []) else g.at, a, s)
+	for c: Dictionary in lv.plan.camps.values():
+		for g in c.guards:
+			_post(img, g.at, a, s)
 	img.save_png("shots/map.png")
 	print("saved shots/map.png, corner ", a, ", ", s, " dots a metre, lines every 10 m")
 	get_tree().quit()
@@ -89,3 +96,7 @@ func _dot(img: Image, a: Vector2, s: int, x: float, z: float, r: int, c: Color) 
 			var q := Vector2i(int((x - a.x) * s) + i, int((z - a.y) * s) + j)
 			if i * i + j * j <= r * r and q.x >= 0 and q.y >= 0 and q.x < img.get_width() and q.y < img.get_height():
 				img.set_pixelv(q, c)
+
+
+func _post(img: Image, p: Array, a: Vector2, s: int) -> void:
+	img.fill_rect(Rect2i(int((p[0] - a.x - 0.4) * s), int((p[1] - a.y - 0.4) * s), s, s), Color.BLACK)
