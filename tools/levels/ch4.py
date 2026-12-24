@@ -73,7 +73,7 @@ def anger():
               realm="shore", sky=("evening", "clouds"), source="Valmiki, Yuddha Kanda 21 and 22",
               intro="For three days Rama has lain on the grass and asked the sea politely. The sea has not answered.", goal="Get the camp away from the water")
     L.film("opening", ("search", [0.5, 0.6, 0.5], [0.5, 0.45, 0.9], "Valmiki, Yuddha Kanda 21", "One day. Two days. Three. He lay on a bed of grass with his head on his arm and asked the sea to let them pass. Angada kept the watch. On the fourth morning Rama stood up."))
-    L.rise(5, 10, 36, 9)
+    L.rise(5, 3.6, 20, 8) # an island at the end: the water stands all round it
     L.rise(3, 4, 26, 6)
     L.build("hut", 1, 11, 3, -1.5, 0.9)
     L.build("hut", 2, -11, 5, 1.4, 0.9)
@@ -89,7 +89,7 @@ def anger():
     ], calls="Stand back from me, Angada.")
     L.tide(-0.6, 25, when=["said:bow"])
     L.tide(0.7, 40, when=["done:huts"])
-    L.tide(2.2, 45, when=["done:down"])
+    L.tide(2.6, 40, when=["done:down"])
     L.hazard("lightning", 1, 18, 2.4, 12, when=["said:bow", "!done:top"])
     L.hazard("lightning", 3, 16, 2.4, 12, when=["done:huts", "!done:top"])
     L.step("marks", "huts", "Everybody Out!", 1, "Warn the sleepers", what="scared", marks=[L.at(1, -3, 3), L.at(1, 4, 0), L.at(2, -3, 3), L.at(2, 3, 2)], sky={"time": "dusk", "weather": "monsoon"}, each=[["Sleeper", "Whose turn is it to... oh!"], ["Cook", "The sea is boiling. Is it meant to boil?"], ["Old bear", "Wake my brother!"], ["Laghu", "Which way is up?"]],
@@ -98,7 +98,7 @@ def anger():
              done=("Grandfather is on dry land", "He is already telling somebody that they are standing wrongly."))
     L.step("carry", "whales", "What the Sea Threw Out", 4, "Carry the stranded turtles to the pool", items=[L.at(4, -4, 1), L.at(4, 4, 2), L.at(4, 0, -3)], to=[L.at(4, 0, 5) + [0]], what="turtle", name="A sea turtle", pace=0.7, done=("They are not afraid of you", "Whales and serpents and turtles, all of them running from the same bow."))
     L.step("reach", "top", "Higher!", 5, "Run to the top of the dune", sky={"time": "morning", "weather": "clear"}, done=("The sea parts", "And somebody comes up out of it, slowly, hung with weeds and pearls."))
-    L.stand("ocean", 5, 0, 5.5, size=1.8)
+    L.stand("ocean", 5, 8.5, 13.5, size=3.4)
     L.stand("rama", 5, -3, 3)
     L.talk("ocean", "ocean", 5, [
         ("ocean", "Put it away, son of Raghu. I beg you."),
@@ -109,6 +109,7 @@ def anger():
         ("ocean", "He never told you, did he?"),
         ("nala", "Nobody asked."),
     ], place=False, title="The Ocean", calls="Enough! Enough. I am here.", others=[("nala", 3.4, 2.4)])
+    L.d["tasks"][-1]["clear"] += [[29, 95, 8], [33, 103, 7]] # no trees between them and the sea
     L.card("ocean", "The Ocean Speaks", "Valmiki", "Yuddha Kanda 21 and 22", "For three nights Rama waits on a bed of grass. Then he strings his bow, and the sea begins to smoke and boil. The Ocean himself rises, dark as a beryl, wearing red garlands and jewels. It is my nature, he says, to be deep and not to be crossed.\n\nHe tells Rama about Nala, son of Vishvakarma, who has his father's gift, and promises to bear what Nala builds. Nala says modestly that it is all true, but that nobody had asked him.", "council", [0.4, 0.5, 0.6])
     L.ending("Nobody Asked", "Everybody looks at Nala. Nala looks at the sea, and holds up his thumb, and shuts one eye.")
     L.temples((2, "tower_a"), (3, "hero_stone", 1.2), (4, "steps"), (0, "temple_red"))

@@ -76,11 +76,14 @@ def coronation():
            ("search", [0.5, 0.5, 0.6], [0.5, 0.4, 0.95], "Valmiki, Yuddha Kanda 121 to 123", "They all flew home in one chariot. \"There is the bridge,\" said Rama to Sita. \"There is the cave where I waited for the rain to stop.\" She asked for one more stop, in Kishkindha. She would not go home without the vanara women. Tara did not ask about the war. She asked Angada what he had eaten."),
            ("council", [0.5, 0.5, 0.5], [0.5, 0.45, 0.9], "Valmiki, Yuddha Kanda 125 to 127", "For fourteen years Bharata had ruled from a hut, with his brother's sandals on the throne. Angada stood in the crowd and watched two brothers run towards each other. He looked across at Sugriva. Some brothers get this, and some do not."))
     L.d["country"] = {"hills": 0.4, "places": [dict(KISHKINDHA, name="Ayodhya", note="The city that nobody can conquer")]}
-    L.build("hall", 4, 0, 20, 3.14, 1.0)
+    L.d["halls"] = [{"at": L.at(4), "deep": 12, "wide": 9, "cloth": "c4700c", "stone": "a89878"}]
+    L.d["trail"].append([0, 58, 0, 80, 9])
+    L.keep.append([0, 68, 16])
+    L.build("hall", 4, 0, 31, 3.14, 1.0)
     L.build("gopuram", 0, 0, -14, 0.0, 1.2)
-    for q in [(1, 12, 3, -1.5), (2, -14, 4, 1.4), (3, -11, 2, 1.4)]:
+    for q in [(1, 12, 3, -1.5), (2, -14, 4, 1.4), (3, 2, 15, 3.0)]:
         L.build("mandapa", *q, 1.0)
-    for q in [(2, -8, -5), (2, 8, -5), (4, -9, 4), (4, 9, 4)]:
+    for q in [(2, -8, -5), (2, 8, -5)]:
         L.build("pillar", *q, 0.0, 1.0)
     L.lamp("gate", "The Gate of Ayodhya", 0, 6, 1)
     L.lamp("street", "The Street of Lamps", 2, 6, -4)
@@ -101,9 +104,9 @@ def coronation():
            done=("Not a drop", "Somebody in the crowd claps. Then all of them do."))
     L.step("marks", "lamps", "Lamps for the Road", 2, "Light the lamps along the street", what="diya", hold=0.6, verb="Light it", marks=[L.at(2, -5, 2), L.at(2, 5, 2), L.at(2, 0, 6), L.at(3, 4, -2), L.at(3, -3, 3)], sky={"time": "night", "weather": "clear"}, done=("The whole street", "From above it must look as if the sky had come down to have a look."))
     L.step("alike", "laghu_find", "In the Kitchens", 3, "Find Laghu among the cooks", look="runner", verb="Tap him on the shoulder", right="Mmf! Prince! I can explain!", wrong="I am only the cook, sir!", rounds=[{"at": [L.at(3, -3, 2), L.at(3, 0, 4), L.at(3, 3, 2), L.at(3, 4, -1)], "sign": "eyes", "foes": []}], done=("Found", "He has promised the cooks to marry all of them."))
-    L.stand("rama", 4, 0, 6.5, size=1.0)
-    L.stand("sita", 4, 1.8, 7)
-    L.stand("lakshmana", 4, -2, 7)
+    L.stand("rama", 4, 0, 4.6, size=1.0)
+    L.stand("sita", 4, 1.7, 4.9)
+    L.stand("lakshmana", 4, -1.9, 4.9)
     L.stand("tara", 4, 5, 3)
     L.talk("armlets", "rama", 4, [
         ("rama", "Pearls for Hanuman. And for Sugriva a garland like the sun. Where is Angada?"),

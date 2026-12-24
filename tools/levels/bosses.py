@@ -139,7 +139,7 @@ boss("tenfaced", "The Ten-Faced Guard", "Ravana's last guard: one body, ten mask
      {"cut": swing((0.9, 160, 4.4, 18), (0.65, 160, 4.4, 16)), "cut3": swing((0.8, 160, 4.4, 16), (0.6, 160, 4.4, 15), (0.9, 360, 4.6, 19), tired=1.3), "slam": slam(1.1, 4.4, 26, 3.0),
       "smoke": step(15, 2, "", 6), "ghosts": copies(4, "Five masks. One shadow", every=12), "trees": hurl("timber", 3, 15, every=4), "rush": rush(1.05, 21, every=4), "lanes": lanes(5, 15, 1.6, spread=0.4, every=5),
       "quake": quake(3, 13, every=5), "rocks": hurl("stone", 4, 15, 2.6, every=5), "arrows": volley("arrow", 12, 11, 1.4, each=0.2, every=6), "hunt": step(13, 3, "slam", 9), "face": swing((1.3, 120, 4.0, 12))},
-     look={"body": "vikata", "right": "khadga", "left": "", "tall": 3.8, "tints": ["9a6058"]}, scale=1.05, adorn=["heads", "crown"], last="The mask breaks in two. There was nobody behind it at all.", strain=200)
+     look={"body": "vikata", "right": "khadga", "left": "", "tall": 3.8, "tints": ["9a6058"]}, scale=1.05, adorn=["masks"], last="The mask breaks in two. There was nobody behind it at all.", strain=200)
 # ---------------------------------------------------------------- chapter 6
 boss("shuka", "Shuka of the Borrowed Forms", "He has no king any more, and no orders. He is only very tired and very frightened.", 3000,
      [stage(1.0, {"cut": 4, "smoke": 5, "slam": 3}, "smoke", says=""), stage(0.75, {"seize": 5, "rain": 4, "cut": 3, "slam": 3}, "seize", says="He borrows the shape of the Shadow Seizer", tint="4f8f94"),

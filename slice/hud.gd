@@ -576,7 +576,7 @@ func _draw_weapon(h: SliceHero, at: Vector2) -> void:
 	board.draw_arc(at, 64.0, 0, TAU, 64, ready_, 2.0, true)
 	for i in 16: # a ring of beads, as on a temple lamp
 		board.draw_circle(at + Vector2(0, -57).rotated(TAU * i / 16.0), 1.7, Color(SliceUi.GOLD, 0.5), true, -1.0, true)
-	SliceUi.draw_icon(board, h.weapon, at, 88.0)
+	SliceUi.draw_icon(board, "hands" if h.weapon == "fists" else h.weapon, at, 88.0)
 	if h.charge > 0.02:
 		board.draw_arc(at, 64.0, -PI / 2, -PI / 2 + TAU * h.charge, 48, SliceUi.LEAF_LIT if h.charge >= 1.0 else SliceUi.SAFFRON, 7.0, true)
 	var count := {"spear": h.spears, "tree": h.palm_life, "bow": h.arrows}.get(h.weapon, -1) as int

@@ -19,8 +19,8 @@ def court():
     L.film("opening",
            ("council", [0.5, 0.5, 0.6], [0.5, 0.45, 0.9], "Valmiki, Yuddha Kanda 41", "The armies closed round the city. \"Go to him once more,\" said Rama. \"Why me?\" was all that Angada could say. \"Because you know what it costs,\" said Rama. \"You will say it kindly.\""))
     gate(L, 0, -13)
-    L.build("lanka_hall", 3, 0, 19, 3.14, 1.4)
-    for q in [(1, -6, 2), (1, 6, 2), (2, -8, 3), (2, 8, 3), (3, -11, 2), (3, 11, 2), (3, -10, -6), (3, 10, -6)]:
+    L.build("lanka_hall", 3, 0, 24, 3.14, 1.4)
+    for q in [(1, -6, 2), (1, 6, 2), (2, -8, 3), (2, 8, 3)]:
         L.build("pillar", *q, 0.0, 1.0)
     L.lamp("gate", "Inside the Southern Gate", 0, 5, 1)
     L.lamp("steps", "The Steps of the Hall", 2, 5, -4)
@@ -29,6 +29,10 @@ def court():
                done=[("They stare", "White walls, red flowers, children on the roofs. It is beautiful. You had not expected that."), ("Ten faces", "All of them are looking at you, and one of them is smiling.")][i - 1])
     L.step("alike", "guards", "The Real Doorkeeper", 2, "Find the real doorkeeper, and do not be drawn into a fight", look="prince", tint="7a6a80", verb="Greet this one", right="Pass, envoy", wrong="Ha! The monkey bows to smoke!",
            rounds=[{"at": [L.at(2, -3, 3), L.at(2, 0, 4), L.at(2, 3, 3)], "sign": "smoke", "foes": [["scout"] + L.at(2, -5, 0), ["scout"] + L.at(2, 5, 0)]}], done=("The doors open", "Somebody behind you is laughing. You do not turn round."))
+    L.d["halls"] = [{"at": L.at(3), "deep": 12.5, "wide": 8.6, "cloth": "7a0c10", "stone": "5a332a"}]
+    L.d["land_look"] = {"paved": 2.0, "grass": 0.0, "slab": [0.36, 0.2, 0.15]}
+    L.d["trail"].append([0, 50, 0, 76, 12])
+    L.keep.append([0, 62, 17])
     L.stand("ravana", 3, 0, 5)
     L.stand("indrajit", 3, 4, 4)
     L.folk(3, "general rakshasa general rakshasa rakshasa general", 8.6, turn=290, arc=160)

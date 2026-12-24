@@ -455,6 +455,13 @@
       "source": "made for Vanara by tools/make_temple_pieces.py",
       "licence": "own work",
       "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/wildlife/horse*",
+      "use": "Narantaka's war horse (scaled, darkened; its stride is made in slice/horse.gdshader)",
+      "source": "\"Realtime Ranchers 3D Model Pack\" by Lyndon Daniels, https://opengameart.org/content/realtime-ranchers-3d-model-pack",
+      "licence": "CC0 1.0",
+      "commercial_ok": true
     }
   ]
 }

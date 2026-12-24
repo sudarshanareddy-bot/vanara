@@ -27,6 +27,10 @@ extends SliceVikata
 ##   summon  who: [kinds]
 ##   gust    a wind that pushes Angada back, with stones in it
 
+var _masks: SliceMasks
+var _gait := 0.0 ## the horse: 0 stands, 1 gallops
+var _beat := 0.0
+var _was_at := Vector3.ZERO
 var guard := {}
 var broken := 0.0 ## seconds his guard is still open
 var _vain := 0
@@ -73,6 +77,8 @@ func _show_veil() -> void:
 
 func _stage_guard() -> void:
 	guard = plan.stages[stage].get("guard", plan.get("guard", {}))
+	if _masks:
+		_masks.show_stage(stage)
 	broken = 0.0
 	_vain = 0
 	var bare: bool = plan.stages[stage].get("bare", false)
@@ -122,11 +128,14 @@ func _adorn(what: String) -> void:
 				_shell.append(on)
 		"heads":
 			SliceRakshasa.ten_heads(meshes, skel, look.body, look.tints[0])
+		"masks":
+			_masks = SliceMasks.new()
+			var hb := _on_bone("DEF-head")
+			hb.add_child(_masks)
+			_masks.show_stage(stage)
 		"crown":
 			var on := _on_bone("DEF-head")
-			var c := SliceProps.make("jewel")
-			c.position = Vector3(0, 0.26, 0)
-			on.add_child(c)
+			on.add_child(SliceRakshasa.crown())
 		"gold":
 			for m in meshes:
 				for s in m.mesh.get_surface_count():
@@ -147,6 +156,9 @@ func _adorn(what: String) -> void:
 			h.name = "Horse"
 			add_child(h)
 			_shell.append(h)
+			var legs := SliceSaddle.new()
+			skel.add_child(legs)
+			h.visibility_changed.connect(func() -> void: legs.on = h.visible)
 
 
 func _on_bone(bone: String) -> Node3D:
@@ -188,37 +200,36 @@ static func _mask(col: Color) -> Node3D:
 
 
 ## A war horse out of plain shapes; he sits on it until the first fall.
+## A real horse: the coat, mane and stride are in horse.gdshader.
 static func _horse() -> Node3D:
-	var n := Node3D.new()
-	var coat := Color(0.09, 0.07, 0.07)
-	for q in [["ball", 0.62, Vector3(0, 1.45, -0.1), Vector3(0.75, 0.8, 1.75)], ["ball", 0.4, Vector3(0, 1.95, 1.0), Vector3(0.6, 1.5, 0.8)], ["ball", 0.27, Vector3(0, 2.45, 1.4), Vector3(0.65, 0.75, 1.6)],
-			["leg", 0.13, Vector3(0.28, 0.62, 0.75), Vector3.ONE], ["leg", 0.13, Vector3(-0.28, 0.62, 0.75), Vector3.ONE], ["leg", 0.14, Vector3(0.28, 0.62, -0.95), Vector3.ONE], ["leg", 0.14, Vector3(-0.28, 0.62, -0.95), Vector3.ONE],
-			["ball", 0.2, Vector3(0, 1.25, -1.35), Vector3(0.6, 2.4, 0.6)]]:
-		var m := MeshInstance3D.new()
-		if q[0] == "ball":
-			var s := SphereMesh.new()
-			s.radius = q[1]
-			s.height = q[1] * 2.0
-			m.mesh = s
-		else:
-			var c := CylinderMesh.new()
-			c.top_radius = q[1]
-			c.bottom_radius = q[1] * 0.6
-			c.height = 1.3
-			m.mesh = c
-			m.set_meta("leg", q[2].z)
-		m.position = q[2]
-		m.scale = q[3]
-		m.material_override = SliceProps._mat(coat if q[1] != 0.2 else Color(0.5, 0.06, 0.03))
-		n.add_child(m)
-	var cloth := MeshInstance3D.new()
-	var b := BoxMesh.new()
-	b.size = Vector3(1.02, 0.5, 1.0)
-	cloth.mesh = b
-	cloth.position = Vector3(0, 1.65, -0.1)
-	cloth.material_override = SliceProps._mat(Color(0.6, 0.08, 0.04))
-	n.add_child(cloth)
-	return n
+	var m := MeshInstance3D.new()
+	m.mesh = load("res://slice/assets/wildlife/horse.obj")
+	var looks := []
+	for q in [["horse_coat.jpg", Color(0.33, 0.27, 0.27), 0.0], ["horse_hair.png", Color(0.2, 0.15, 0.13), 1.0], ["horse_coat.jpg", Color(0.03, 0.015, 0.01), 0.0]]: # coat, mane, eyes
+		var s := ShaderMaterial.new()
+		s.shader = load("res://slice/horse.gdshader")
+		s.set_shader_parameter("tex", load("res://slice/assets/wildlife/" + q[0]))
+		s.set_shader_parameter("tint", q[1])
+		s.set_shader_parameter("hair", q[2])
+		looks.append(s)
+	for i in m.mesh.get_surface_count():
+		m.set_surface_override_material(i, looks[i])
+	m.set_meta("looks", looks)
+	return m
+
+
+## The stride keeps time with the ground he covers, so that no hoof slides.
+func _gallop(horse: Node3D, dt: float) -> void:
+	var pace := Vector2(position.x - _was_at.x, position.z - _was_at.z).length() / maxf(dt, 0.001)
+	_was_at = position
+	_gait = move_toward(_gait, clampf(pace / 5.0, 0.0, 1.0), dt * 3.0)
+	_beat = fposmod(_beat + dt * clampf(pace / 5.2, 0.9 * signf(_gait), 2.6), 1.0)
+	for i in 3:
+		var s: ShaderMaterial = horse.get_meta("looks")[i]
+		s.set_shader_parameter("beat", _beat)
+		s.set_shader_parameter("gait", _gait)
+	horse.position.y = (0.05 + 0.09 * sin(TAU * _beat)) * _gait
+	horse.rotation.x = 0.07 * cos(TAU * _beat) * _gait
 
 
 # ------------------------------------------------------------------ every frame
@@ -235,9 +246,7 @@ func _every_frame(dt: float) -> void:
 		SliceGifts.flap(w, _clock_t, 0.3)
 	var horse := get_node_or_null("Horse") as Node3D
 	if horse:
-		for l in horse.get_children():
-			if l.has_meta("leg"):
-				l.rotation.x = sin(_clock_t * 9.0 + l.get_meta("leg") * 3.0) * (0.5 if state in ["rush", "chase"] else 0.05)
+		_gallop(horse, dt)
 	_fly_things(dt)
 	_run_rings(dt)
 	for c in _copies:
@@ -248,7 +257,7 @@ func _every_frame(dt: float) -> void:
 func _finish(dt: float, before: Vector3) -> void:
 	super(dt, before)
 	if has_node("Horse") and get_node("Horse").visible:
-		model.position.y = 1.15
+		model.position.y = 1.15 + get_node("Horse").position.y
 
 
 func break_guard() -> void:
