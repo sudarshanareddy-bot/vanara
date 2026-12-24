@@ -1,0 +1,764 @@
+{
+ "bear": {
+  "size": [
+   0.73,
+   1.39,
+   2
+  ],
+  "clips": {
+   "eat": {
+    "seconds": 7.33,
+    "speed": 0,
+    "low": 0
+   },
+   "breathe": {
+    "seconds": 3.33,
+    "speed": 0,
+    "low": 0
+   },
+   "idle": {
+    "seconds": 6.67,
+    "speed": 0,
+    "low": 0
+   },
+   "strike": {
+    "seconds": 3,
+    "speed": 0,
+    "low": 0
+   },
+   "hit": {
+    "seconds": 2.87,
+    "speed": 0,
+    "low": 0
+   },
+   "sleep": {
+    "seconds": 4.17,
+    "speed": 0,
+    "low": -0.13
+   },
+   "sit": {
+    "seconds": 5,
+    "speed": 0,
+    "low": -0.18
+   },
+   "tall": {
+    "seconds": 5,
+    "speed": 0,
+    "low": 0.01
+   },
+   "angry": {
+    "seconds": 4,
+    "speed": 0,
+    "low": 0
+   },
+   "charge": {
+    "seconds": 1.83,
+    "speed": 4.7,
+    "low": -0.01
+   },
+   "die": {
+    "seconds": 1.33,
+    "speed": 0.71,
+    "low": -0.08
+   },
+   "run": {
+    "seconds": 0.53,
+    "speed": 6.46,
+    "low": -0.01
+   },
+   "sneak": {
+    "seconds": 5.33,
+    "speed": 0.17,
+    "low": -0.01
+   },
+   "trot": {
+    "seconds": 0.67,
+    "speed": 3.87,
+    "low": -0.05
+   },
+   "walk": {
+    "seconds": 1.67,
+    "speed": 0.83,
+    "low": -0.01
+   },
+   "rise": {
+    "seconds": 3,
+    "speed": 0,
+    "low": -0.02
+   }
+  }
+ },
+ "bee": {
+  "size": [
+   0.09,
+   0.04,
+   0.12
+  ],
+  "clips": {
+   "idle": {
+    "seconds": 4,
+    "speed": 0,
+    "low": -0.02
+   },
+   "fly": {
+    "seconds": 1.5,
+    "speed": 0,
+    "low": 0.16
+   }
+  }
+ },
+ "blue_whale": {
+  "size": [
+   13.62,
+   6.49,
+   26
+  ],
+  "clips": {
+   "swim": {
+    "seconds": 24,
+    "speed": 0,
+    "low": -3.24
+   }
+  }
+ },
+ "boar": {
+  "size": [
+   0.47,
+   0.99,
+   1.77
+  ],
+  "clips": {
+   "strike": {
+    "seconds": 0.43,
+    "speed": 0,
+    "low": -0.02
+   },
+   "alert": {
+    "seconds": 0.73,
+    "speed": 0,
+    "low": 0
+   },
+   "graze": {
+    "seconds": 6.3,
+    "speed": 0,
+    "low": 0
+   },
+   "idle": {
+    "seconds": 1.57,
+    "speed": 0,
+    "low": 0
+   },
+   "sniff": {
+    "seconds": 4,
+    "speed": 0,
+    "low": 0
+   },
+   "run": {
+    "seconds": 0.4,
+    "speed": 4.82,
+    "low": 0
+   },
+   "sprint": {
+    "seconds": 0.3,
+    "speed": 7.3,
+    "low": -0.02
+   },
+   "trot": {
+    "seconds": 0.53,
+    "speed": 3.09,
+    "low": -0.02
+   },
+   "walk": {
+    "seconds": 0.8,
+    "speed": 1.14,
+    "low": 0
+   },
+   "die": {
+    "seconds": 0.4,
+    "speed": 0.48,
+    "low": -0.01
+   },
+   "hit": {
+    "seconds": 0.67,
+    "speed": 0,
+    "low": 0
+   }
+  }
+ },
+ "cobra": {
+  "size": [
+   2.14,
+   1.5,
+   3.07
+  ],
+  "clips": {
+   "idle": {
+    "seconds": 2.5,
+    "speed": 0,
+    "low": -0.03
+   },
+   "watch": {
+    "seconds": 2.8,
+    "speed": 0,
+    "low": 0
+   },
+   "rear": {
+    "seconds": 1.1,
+    "speed": 0,
+    "low": -0.06
+   }
+  }
+ },
+ "crab": {
+  "size": [
+   3,
+   1.46,
+   1.65
+  ],
+  "clips": {
+   "forward": {
+    "seconds": 0.93,
+    "speed": 1.91,
+    "low": 0
+   },
+   "walk": {
+    "seconds": 3.27,
+    "speed": 0.67,
+    "low": 0
+   },
+   "flip": {
+    "seconds": 3.5,
+    "speed": 0,
+    "low": -0.12
+   },
+   "eat": {
+    "seconds": 4,
+    "speed": 0,
+    "low": -0.06
+   },
+   "die": {
+    "seconds": 3.27,
+    "speed": 0,
+    "low": -0.04
+   },
+   "beaten": {
+    "seconds": 5.47,
+    "speed": 0,
+    "low": -0.23
+   },
+   "jab": {
+    "seconds": 2.33,
+    "speed": 0,
+    "low": -0.15
+   },
+   "slam": {
+    "seconds": 2.97,
+    "speed": 0,
+    "low": -0.03
+   },
+   "snap": {
+    "seconds": 2.33,
+    "speed": 0,
+    "low": -0.08
+   },
+   "claw": {
+    "seconds": 2.33,
+    "speed": 0,
+    "low": -0.08
+   }
+  }
+ },
+ "crocodile": {
+  "size": [
+   1.65,
+   0.79,
+   4.6
+  ],
+  "clips": {
+   "idle": {
+    "seconds": 6,
+    "speed": 0,
+    "low": 0
+   },
+   "rest": {
+    "seconds": 8,
+    "speed": 0,
+    "low": 0
+   },
+   "walk": {
+    "seconds": 1.33,
+    "speed": 0.59,
+    "low": 0
+   },
+   "swim": {
+    "seconds": 1,
+    "speed": 0,
+    "low": 0.24
+   },
+   "bite": {
+    "seconds": 2,
+    "speed": 0,
+    "low": 0.01
+   },
+   "roll": {
+    "seconds": 2,
+    "speed": 0,
+    "low": 0.03
+   }
+  }
+ },
+ "crow": {
+  "size": [
+   0.13,
+   0.28,
+   0.5
+  ],
+  "clips": {
+   "idle": {
+    "seconds": 2.2,
+    "speed": 0,
+    "low": 0
+   },
+   "peck": {
+    "seconds": 2.2,
+    "speed": 0,
+    "low": 0
+   },
+   "look": {
+    "seconds": 2.4,
+    "speed": 0,
+    "low": 0
+   },
+   "rise": {
+    "seconds": 1.3,
+    "speed": 0,
+    "low": -0.02
+   },
+   "fly": {
+    "seconds": 0.8,
+    "speed": 0,
+    "low": -0.03
+   },
+   "glide": {
+    "seconds": 2,
+    "speed": 0,
+    "low": 0.01
+   }
+  }
+ },
+ "dolphin": {
+  "size": [
+   0.83,
+   0.95,
+   2.6
+  ],
+  "clips": {
+   "swim": {
+    "seconds": 2.27,
+    "speed": 0,
+    "low": -0.56
+   }
+  }
+ },
+ "garuda": {
+  "size": [
+   9,
+   7.08,
+   10.62
+  ],
+  "clips": {
+   "fly": {
+    "seconds": 1.1,
+    "speed": 0.52,
+    "low": -5.16
+   },
+   "glide": {
+    "seconds": 3,
+    "speed": 0,
+    "low": -4.69
+   }
+  }
+ },
+ "gold_fish": {
+  "size": [
+   0.06,
+   0.2,
+   0.5
+  ],
+  "clips": {
+   "swim": {
+    "seconds": 2.92,
+    "speed": 0,
+    "low": -0.1
+   }
+  }
+ },
+ "golden_guardian": {
+  "size": [
+   8.87,
+   7,
+   5.67
+  ],
+  "clips": {
+   "idle": {
+    "seconds": 3,
+    "speed": 0,
+    "low": -0.12
+   },
+   "rise": {
+    "seconds": 3.3,
+    "speed": 0.51,
+    "low": -0.13
+   },
+   "fall": {
+    "seconds": 2.63,
+    "speed": 0.64,
+    "low": -0.13
+   }
+  }
+ },
+ "great_eagle": {
+  "size": [
+   2.2,
+   0.53,
+   1.04
+  ],
+  "clips": {
+   "fly": {
+    "seconds": 2.9,
+    "speed": 0,
+    "low": -0.31
+   },
+   "glide": {
+    "seconds": 3,
+    "speed": 0,
+    "low": -0.29
+   }
+  }
+ },
+ "horse": {
+  "size": [
+   0.55,
+   2.1,
+   2.63
+  ],
+  "clips": {
+   "idle": {
+    "seconds": 8,
+    "speed": 0,
+    "low": 0
+   },
+   "walk": {
+    "seconds": 2.2,
+    "speed": 1.51,
+    "low": 0
+   },
+   "trot": {
+    "seconds": 1.47,
+    "speed": 3.48,
+    "low": 0.01
+   },
+   "run": {
+    "seconds": 0.97,
+    "speed": 10.7,
+    "low": -0.01
+   },
+   "paw": {
+    "seconds": 2.4,
+    "speed": 0,
+    "low": -0.04
+   },
+   "graze": {
+    "seconds": 6,
+    "speed": 0,
+    "low": -0.03
+   },
+   "look": {
+    "seconds": 3.6,
+    "speed": 0,
+    "low": -0.02
+   },
+   "rear": {
+    "seconds": 2.6,
+    "speed": 0,
+    "low": 0
+   },
+   "jump": {
+    "seconds": 2.73,
+    "speed": 5.48,
+    "low": -0.01
+   }
+  }
+ },
+ "horse_chariot": {
+  "size": [
+   3.11,
+   2.6,
+   5.56
+  ],
+  "clips": {
+   "run": {
+    "seconds": 0.54,
+    "speed": 6.98,
+    "low": -0.01
+   }
+  }
+ },
+ "humpback": {
+  "size": [
+   8.72,
+   3.77,
+   13
+  ],
+  "clips": {
+   "swim": {
+    "seconds": 10,
+    "speed": 0,
+    "low": -2.26
+   }
+  }
+ },
+ "jackal": {
+  "size": [
+   0.24,
+   0.61,
+   0.95
+  ],
+  "clips": {
+   "walk": {
+    "seconds": 0.67,
+    "speed": 1.02,
+    "low": 0
+   },
+   "trot": {
+    "seconds": 0.4,
+    "speed": 2.45,
+    "low": 0
+   },
+   "run": {
+    "seconds": 0.37,
+    "speed": 4.54,
+    "low": -0.01
+   },
+   "idle": {
+    "seconds": 6,
+    "speed": 0,
+    "low": 0
+   },
+   "look": {
+    "seconds": 4,
+    "speed": 0,
+    "low": 0
+   },
+   "sniff": {
+    "seconds": 0.93,
+    "speed": 0.46,
+    "low": 0
+   },
+   "howl": {
+    "seconds": 4,
+    "speed": 0,
+    "low": -0.02
+   },
+   "sit": {
+    "seconds": 8,
+    "speed": 0,
+    "low": -0.02
+   },
+   "dig": {
+    "seconds": 1.2,
+    "speed": 0,
+    "low": 0
+   }
+  }
+ },
+ "parrot": {
+  "size": [
+   0.18,
+   0.36,
+   0.67
+  ],
+  "clips": {
+   "preen": {
+    "seconds": 5.98,
+    "speed": 0,
+    "low": 0
+   },
+   "look": {
+    "seconds": 9.98,
+    "speed": 0,
+    "low": -0.02
+   },
+   "idle": {
+    "seconds": 6.65,
+    "speed": 0,
+    "low": 0
+   },
+   "rise": {
+    "seconds": 2,
+    "speed": 0,
+    "low": -0.01
+   },
+   "land": {
+    "seconds": 3,
+    "speed": 0,
+    "low": 0
+   },
+   "hover": {
+    "seconds": 1.1,
+    "speed": 0,
+    "low": 0.46
+   },
+   "fly": {
+    "seconds": 0.93,
+    "speed": 0,
+    "low": 0.53
+   },
+   "attack": {
+    "seconds": 5.97,
+    "speed": 0,
+    "low": 0.43
+   }
+  }
+ },
+ "sea_reptile": {
+  "size": [
+   5.14,
+   2.66,
+   16
+  ],
+  "clips": {
+   "swim": {
+    "seconds": 5,
+    "speed": 0,
+    "low": -0.07
+   },
+   "hunt": {
+    "seconds": 5.5,
+    "speed": 0,
+    "low": -0.78
+   },
+   "turn": {
+    "seconds": 4,
+    "speed": 0,
+    "low": -0.79
+   },
+   "dive": {
+    "seconds": 4.9,
+    "speed": 0,
+    "low": -6.74
+   }
+  }
+ },
+ "sea_serpent": {
+  "size": [
+   2.82,
+   8.89,
+   4.22
+  ],
+  "clips": {
+   "idle": {
+    "seconds": 5,
+    "speed": 0,
+    "low": -0.02
+   },
+   "strike": {
+    "seconds": 1.5,
+    "speed": 0,
+    "low": 0
+   }
+  }
+ },
+ "turtle": {
+  "size": [
+   1.2,
+   0.43,
+   1.5
+  ],
+  "clips": {
+   "swim": {
+    "seconds": 2.6,
+    "speed": 0,
+    "low": -0.33
+   },
+   "drift": {
+    "seconds": 5,
+    "speed": 0,
+    "low": -0.17
+   }
+  }
+ },
+ "vulture": {
+  "size": [
+   2.23,
+   3.2,
+   3.58
+  ],
+  "clips": {
+   "idle": {
+    "seconds": 4,
+    "speed": 0,
+    "low": -0.02
+   }
+  }
+ },
+ "war_elephant": {
+  "size": [
+   2.27,
+   3.34,
+   5.2
+  ],
+  "clips": {
+   "strike": {
+    "seconds": 2.47,
+    "speed": 0,
+    "low": -0.02
+   },
+   "trample": {
+    "seconds": 2.47,
+    "speed": 0,
+    "low": 0
+   },
+   "lying": {
+    "seconds": 1.97,
+    "speed": 0,
+    "low": -0.58
+   },
+   "idle": {
+    "seconds": 6.67,
+    "speed": 0,
+    "low": -0.01
+   },
+   "look": {
+    "seconds": 6.67,
+    "speed": 0,
+    "low": -0.11
+   },
+   "walk": {
+    "seconds": 3.97,
+    "speed": 0.65,
+    "low": -0.05
+   },
+   "die": {
+    "seconds": 5.9,
+    "speed": 0.31,
+    "low": -0.06
+   },
+   "lie": {
+    "seconds": 2,
+    "speed": 0,
+    "low": -0.45
+   },
+   "get_up": {
+    "seconds": 4,
+    "speed": 0,
+    "low": -0.56
+   },
+   "run": {
+    "seconds": 1.97,
+    "speed": 1.68,
+    "low": -0.01
+   }
+  }
+ }
+}

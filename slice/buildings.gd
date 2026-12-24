@@ -28,7 +28,8 @@ const ROCK_BUMPS := "granite/rock_boulder_dry_nor_gl_1k.jpg"
 const GRANITE := {"made": 1.0, "wall": ROCK, "bumps": ROCK_BUMPS, "tint": Color(1.12, 1.02, 0.88), "age": 0.4}
 const GRANITE_OLD := {"made": 1.0, "wall": ROCK, "bumps": ROCK_BUMPS, "tint": Color(1.0, 0.94, 0.84), "age": 0.85}
 const SANDSTONE := {"age": 0.5, "tint": Color(1.15, 1.0, 0.88)}
-const LANKA := {"made": 1.0, "own_colour": true, "wall": ROCK, "bumps": ROCK_BUMPS, "tint": Color(0.52, 0.45, 0.47), "age": 0.12}
+## White stone and gold, as Valmiki has it. For the dark city: tint (0.52, 0.45, 0.47), age 0.12
+const LANKA := {"made": 1.0, "own_colour": true, "wall": ROCK, "bumps": ROCK_BUMPS, "tint": Color(1.7, 1.62, 1.5), "age": 0.05}
 
 ## Scans and models whose blocks were measured by tools/prepare_props.py and
 ## stand beside the model as <kind>.blocks.json. age: how much moss has grown.
