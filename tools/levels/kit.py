@@ -367,6 +367,23 @@ class Level:
                     if rng.random() < 0.6 and not walled:
                         d["hills"].append([r1(x + rng.uniform(-1.5, 1.5)), r1(z + rng.uniform(-1.5, 1.5)), r1(r * 0.52), r1(h * 0.75)])
                     n += 1
+        if d["realm"] == "field": # the war has been here already
+            r2 = random.Random(s.id)
+            litter = []
+            bag = ["arrows", "arrows", "chariot", "black_banner", "arrows", "wreck", "fire", "banner"]
+            for _ in range(500):
+                if len(litter) >= 5 * len(s.way):
+                    break
+                w = r2.choice(s.way)
+                a, r = r2.uniform(0, math.tau), r2.uniform(3.5, (w[2] or 4) + 7)
+                x, z = w[0] + math.sin(a) * r, w[1] + math.cos(a) * r
+                kind = bag[len(litter) % len(bag)]
+                if s.far(x, z) < (-99 if kind == "arrows" else -1.5) or any(math.hypot(x - q[1], z - q[2]) < 4.5 for q in litter):
+                    continue
+                if any(math.hypot(x - h[0], z - h[1]) < h[2] + 1 for h in d["hills"]) or any(math.hypot(x - k[0], z - k[1]) < k[2] + 0.8 for k in s.keep):
+                    continue
+                litter.append([kind, r1(x), r1(z), r2.randrange(360)])
+            d["litter"] = litter
         kinds = LIFE.get(d["realm"], [])
         got = 0
         for _ in range(200):

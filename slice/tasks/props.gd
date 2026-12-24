@@ -94,6 +94,23 @@ static func parts(kind: String) -> Array:
 			return [["ball", [0.2, 0.14], [0, 0.08, 0], CLAY, []], ["fire", [0.14], [0, 0.14, 0.08], RED, []]]
 		"drum":
 			return [["rod", [0.4, 0.4, 0.75], [0, 0.55, 0], RED, []], ["rod", [0.42, 0.42, 0.06], [0, 0.94, 0], Color(0.85, 0.76, 0.58), []], ["ring", [0.41, 0.04], [0, 0.85, 0], BRASS, []]]
+		"chariot": # thrown on its side, one wheel still up
+			var out := [["box", [1.3, 0.9, 0.1], [0, 0.55, 0.5], RED.darkened(0.45), [28, 0, 14]], ["box", [1.4, 0.1, 1.2], [0.05, 0.3, 0], WOOD, [10, 0, 24]], ["rod", [0.05, 0.05, 2.4], [0.5, 0.28, -1.1], DARK, [82, 24, 0]],
+				["ring", [0.62, 0.05], [-0.72, 0.66, 0.1], WOOD, [0, 0, 66]], ["ball", [0.1], [-0.72, 0.66, 0.1], BRASS, []], ["ring", [0.62, 0.05], [1.5, 0.08, 0.8], DARK, [4, 0, 5]]]
+			for i in 3:
+				out.append(["rod", [0.025, 0.025, 1.16], [-0.72, 0.66, 0.1], WOOD, [60.0 * i, 0, -24]])
+			return out
+		"arrows": # a volley that hit nobody
+			var out := []
+			for i in 7:
+				var a := i * 2.4
+				var at := [cos(a) * 0.32 * sqrt(i), 0.0, sin(a) * 0.32 * sqrt(i)]
+				out.append(["rod", [0.012, 0.012, 0.75], [at[0], 0.33, at[2]], WOOD, [14.0 + i, 0, -10.0 - i * 2]])
+				out.append(["box", [0.07, 0.16, 0.012], [at[0] + 0.07 + i * 0.012, 0.64, at[2] + 0.09], RED.darkened(0.2), [14.0 + i, 0, -10.0 - i * 2]])
+			return out
+		"boat": # a long black raiding boat: high stem and stern, benches, oars shipped
+			return [["hull", [4.6, 1.3, 0.75], [0, 0.0, 0], DARK.lerp(WOOD, 0.45), [0, 0, 4]], ["box", [1.05, 0.06, 0.26], [0, 0.5, -0.8], WOOD, []], ["box", [1.15, 0.06, 0.26], [0, 0.48, 0.1], WOOD, []], ["box", [1.0, 0.06, 0.26], [0, 0.5, 1.0], WOOD, []],
+				["rod", [0.03, 0.03, 2.9], [0.28, 0.6, 0.1], WOOD.lightened(0.1), [90, 6, 0]], ["rod", [0.03, 0.03, 2.9], [-0.3, 0.6, 0.0], WOOD.lightened(0.1), [90, -5, 0]], ["ball", [0.14, 0.3], [0, 1.5, 2.36], RED, []]]
 		"wreck":
 			return [["box", [1.6, 0.18, 0.5], [0, 0.2, 0], WOOD, [0, 20, 12]], ["box", [1.2, 0.14, 0.4], [0.3, 0.42, 0.2], DARK, [10, -30, -8]], ["rod", [0.06, 0.06, 1.6], [-0.3, 0.6, 0], DARK, [0, 0, 55]]]
 		"plate":
@@ -130,6 +147,8 @@ static func make(kind: String, glow := false) -> Node3D:
 				b.radial_segments = 14
 				b.rings = 7
 				m.mesh = b
+			"hull": # long, wide, deep
+				m.mesh = _hull(s[0], s[1], s[2])
 			"rod":
 				var c := CylinderMesh.new()
 				c.bottom_radius = s[0]
@@ -159,6 +178,32 @@ static func make(kind: String, glow := false) -> Node3D:
 		l.position.y = 1.1
 		root.add_child(l)
 	return root
+
+
+static func _hull(long: float, wide: float, deep: float) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	const N := 14
+	const K := 8
+	for shell in 2: # outside and inside
+		for i in N + 1:
+			var t := lerpf(-1.0, 1.0, float(i) / N)
+			var w := wide * 0.5 * pow(maxf(0.0, 1.0 - absf(t * t * t)), 0.8) - 0.05 * shell
+			var rise := pow(absf(t), 3.5) * deep * 1.1
+			for k in K + 1:
+				var a := lerpf(-1.0, 1.0, float(k) / K)
+				var y := deep * pow(absf(a), 2.2) * (1.0 - 0.45 * absf(t)) + rise + 0.06 * shell
+				st.add_vertex(Vector3(maxf(w, 0.02) * signf(a) * pow(absf(a), 0.55), y, t * long * 0.5))
+		for i in N:
+			for k in K:
+				var v: int = shell * (N + 1) * (K + 1) + i * (K + 1) + k
+				var q := [v, v + 1, v + K + 1, v + 1, v + K + 2, v + K + 1]
+				if shell == 1:
+					q.reverse()
+				for x in q:
+					st.add_index(x)
+	st.generate_normals()
+	return st.commit()
 
 
 static func _mat(c: Color) -> StandardMaterial3D:

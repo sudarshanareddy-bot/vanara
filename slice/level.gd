@@ -118,6 +118,7 @@ func _ready() -> void:
 	boulders.build(self)
 	_build_ruins()
 	SlicePalace.build_all(self)
+	SliceLitter.build(self)
 	buildings = SliceBuildings.new()
 	add_child(buildings)
 	buildings.build(self)

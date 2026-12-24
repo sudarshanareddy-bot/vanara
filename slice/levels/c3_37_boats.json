@@ -111,7 +111,7 @@
 			"after": "oars",
 			"main": true,
 			"done": {"title": "White, and still", "lore": "Nine boats stand in the bay like toys on a table."},
-			"what": "wreck",
+			"what": "boat",
 			"by": "varuna",
 			"marks": [[-2, 60], [4, 62], [-9, 70], [-16, 71]],
 			"guards": [{"kind": "warrior", "at": [5.0, 63.2]}, {"kind": "scout", "at": [5.0, 52.8]}, {"kind": "archer", "at": [-4.0, 58.0]}],

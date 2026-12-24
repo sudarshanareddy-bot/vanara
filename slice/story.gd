@@ -500,6 +500,8 @@ func _clear_side() -> float:
 
 func _aim() -> void:
 	var who := fig_of(talk.lines[at_line][0])
+	if who == null: # somebody in the crowd: the one he speaks to is shown
+		who = fig_of(talk.who)
 	var other: Node3D = lv.hero if who != lv.hero else fig_of(talk.who)
 	if who == null or other == null:
 		return
