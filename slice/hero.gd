@@ -546,10 +546,14 @@ func _show(what: String, v: float) -> void:
 			stop_action()
 			_end_attack()
 			dodge_t = 0.0
-			play_clip("Freefall", 0.18, 0.5)
+			play_clip("Tail_Hang", 0.3)
 			level.audio.play_at("step", mover.pos, -3.0, 0.7)
 			level.audio.play_at("swing0", mover.pos, -12.0, 0.7)
 			level.rustle(v_pos())
+		"taut": # the branch takes his weight
+			level.audio.play_at("step", mover.pos, -6.0, 0.5)
+			level.rustle(v_pos())
+			SliceFx.burst(level, v_pos() + Vector3(0, -0.2, 0), "leaves", Vector3.DOWN, 0.35)
 		"fling":
 			play_action("Backflip" if v > 6.0 else "Tumble", 2.9, 0.08)
 			level.audio.play_at("swing2", global_position, -7.0, 1.1)
@@ -606,7 +610,7 @@ func _animate(move: Vector3, dt: float) -> void:
 		return
 	match mover.state:
 		"hang":
-			play_clip("Freefall" if takedown.is_empty() else "Rope_Hang", 0.25, 0.5)
+			play_clip("Tail_Hang" if takedown.is_empty() else "Rope_Hang", 0.25, 1.0 if takedown.is_empty() else 0.5)
 		"ground":
 			if dodge_t > 0.0 or not uproot.is_empty() or not gather.is_empty():
 				return
@@ -713,6 +717,8 @@ func _tick_tail(dt: float) -> void:
 		look.turn = angle_difference(_last_facing, facing) / maxf(dt, 0.001)
 		_last_facing = facing
 		look.gripping = mover.state == "limb"
+		if mover.state == "hang":
+			look.drag(mover.vel, basis, dt)
 		look.tail_hold(mover.bough if mover.state == "hang" else {}, dt)
 		look.step(dt)
 		return

@@ -20,12 +20,14 @@ extends RefCounted
 ##   on   [0..1, m]      the left hand holds the shaft, so many metres from the right one
 ##   re, le              which way the elbows point
 ##   rf, lf  [x, z, turn, up, heel]   a foot: where it stands, how high it is lifted, heel up (degrees)
+##   op   [right, left]  0 the fist is closed, 1 the hand hangs open
 ##   rk, lk              which way the knees point
 
 const REST := {
 	"hip": [0.0, -0.05, 0.0], "hr": [0.0, 4.0, 0.0], "cr": [0.0, 6.0, 0.0], "look": [0.0, 4.0],
 	"rh": [-0.30, -0.34, 0.24, 0.0], "rw": [-0.15, 0.55, 0.80, 0.0], "lh": [0.32, -0.36, 0.20], "on": [0.0, 0.3],
 	"re": [-0.7, -0.6, -0.5], "le": [0.7, -0.6, -0.5],
+	"op": [0.0, 0.0],
 	"rf": [-0.17, -0.12, -28.0, 0.0, 0.0], "lf": [0.15, 0.16, 12.0, 0.0, 0.0], "rk": [-0.35, 0.0, 1.0], "lk": [0.25, 0.0, 1.0],
 }
 const FPS := 60.0
@@ -207,6 +209,7 @@ func pose(v: Dictionary) -> Array[Transform3D]:
 				var q: Quaternion = _fist[f]
 				if n.ends_with(".L"): # the other hand is its mirror
 					q = Quaternion(q.x, -q.y, -q.z, q.w)
+				q = q.slerp(sk.get_bone_rest(i).basis.get_rotation_quaternion(), clampf(v.op[1 if n.ends_with(".L") else 0], 0.0, 1.0))
 				g[i].basis = g[p].basis.orthonormalized() * Basis(q)
 	return g
 

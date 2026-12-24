@@ -247,9 +247,21 @@ func _hang() -> void:
 	await _wait(0.8)
 
 
+var _turned := 0.0
+
 func _swing() -> void:
 	_clear()
-	var b := _on_bough(Vector3(18, 0, 50))
+	var where := Vector3(18, 0, 50)
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("at="):
+			var q := a.substr(3).split(",")
+			where = Vector3(float(q[0]), 0, float(q[1]))
+		if a.begins_with("far="):
+			far_off = float(a.substr(4))
+		if a.begins_with("turn="):
+			_turned = float(a.substr(5))
+	var b := _on_bough(where)
+	look_at_side = look_at_side.rotated(Vector3.UP, _turned)
 	await _wait(0.2)
 	await _press("s_hang", 2)
 	await _wait(0.5)
