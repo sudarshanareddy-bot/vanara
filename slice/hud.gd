@@ -742,6 +742,7 @@ var _say_who: Label
 var _say_what: Label
 var _say_t := 0.0
 var _hold := 0.0
+var _hold_at := -10 ## the frame in which somebody last filled the circle
 var _eye := 0.0 ## the eye at the foot of the screen fades in when he sneaks
 
 
@@ -769,6 +770,14 @@ func say(who: String, what: String, secs := 6.0) -> void:
 ## How far a held button has got, 0 to 1.
 func hold(k: float) -> void:
 	_hold = k
+	_hold_at = Engine.get_process_frames()
+
+
+## How full the circle round him is. Whoever fills it says so every frame; when
+## nobody does (it is done, he let go, he was hit, the scene changed) it is
+## gone, so no piece of work can leave it standing on him.
+func held() -> float:
+	return _hold if Engine.get_process_frames() - _hold_at <= 2 else 0.0
 
 
 # ------------------------------------------------------------------ signs in the world
@@ -879,9 +888,10 @@ func _draw_stealth() -> void:
 		draw_layer.draw_style_box(SliceUi.box(Color(SliceUi.SHADE, 0.72 * _eye), 19), Rect2(c.x - wide * 0.5 - 44.0, c.y - 19.0, wide + 76.0, 38.0))
 		_draw_eye(c + Vector2(-wide * 0.5 - 16.0, 0), open, col)
 		draw_layer.draw_string(font_body, c + Vector2(-wide * 0.5 + 16.0, 8.0), word, HORIZONTAL_ALIGNMENT_LEFT, -1, 23, col)
-	if _hold > 0.0:
+	var full := held()
+	if full > 0.0:
 		draw_layer.draw_arc(me, 34.0, 0, TAU, 32, Color(0, 0, 0, 0.55), 9.0, true)
-		draw_layer.draw_arc(me, 34.0, -PI / 2, -PI / 2 + TAU * minf(_hold, 1.0), 32, Color(1.0, 0.8, 0.4), 6.0, true)
+		draw_layer.draw_arc(me, 34.0, -PI / 2, -PI / 2 + TAU * minf(full, 1.0), 32, Color(1.0, 0.8, 0.4), 6.0, true)
 
 
 ## Where to go: the sign of each objective in its own colour, over the leaves.

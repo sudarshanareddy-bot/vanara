@@ -201,7 +201,7 @@ func _held(what: String, at: Vector3, dt: float, secs := 1.1) -> bool:
 
 
 func _let_go() -> void:
-	if _hold > 0.0 or lv.hud._hold > 0.0:
+	if _hold > 0.0 or lv.hud.held() > 0.0:
 		_hold = 0.0
 		lv.hud.hold(0.0)
 

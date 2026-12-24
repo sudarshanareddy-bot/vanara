@@ -259,8 +259,16 @@ func _pit() -> void:
 	_clear_demons()
 	await _at(Vector3(0.5, 0, 12.5))
 	t._check("leaves off" in lv.tip, "a hint at the edge: " + lv.tip)
+	Input.action_press("s_interact")
+	await _wait(0.3)
+	t._check(lv.hud.held() > 0.0, "a circle fills while he works")
+	Input.action_release("s_interact")
+	await _wait(0.15)
+	t._check(lv.hud.held() == 0.0 and tr.state != "safe", "he lets go: the circle is gone")
 	await _press("s_interact", 1.1)
 	t._check(tr.state == "safe", "and he uncovers it")
+	await _wait(0.15)
+	t._check(lv.hud.held() == 0.0, "it is done: the circle is gone")
 	h.revive(lv.ground([0, 3]))
 
 
@@ -274,6 +282,7 @@ func _snare() -> void:
 		await _press("s_interact")
 	await _wait(0.2)
 	t._check(h.caught == null and h.mover.grounded() and h.position.y < tr.at.y + 0.3, "he bites himself free")
+	t._check(lv.hud.held() == 0.0, "and no circle stays on him")
 	lv.traps.clear()
 	h.revive(lv.ground([-4, 12]))
 	var d := _foe(lv.ground([-4, 2.0]), 80.0)
@@ -419,6 +428,7 @@ func _own() -> void:
 		await _press("s_trap")
 		await _wait(1.0)
 		t._check(bag.has(id) == 0 and lv.traps.all.any(func(tr): return tr.mine and tr.d.made == id), "he sets it with one press: " + id)
+		t._check(lv.hud.held() == 0.0, "and the circle is gone")
 	var own := lv.traps.all.filter(func(tr): return tr.mine)
 	h.revive(lv.ground([-14, -8]))
 	for tr in own:
