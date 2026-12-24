@@ -193,7 +193,7 @@ if O["sari"]:  # her cloth covers her from the collar to the hips, with short sl
     short = np.where(x > 0, reach("L"), reach("R")) < .52
     shell((headw < .62) & (y > .93) & (y < 1.435) & ((arm < .55) | (short & (y > 1.2))) & (leg < .75), .009, 420, ORANGE, False, 5)
 elif O["female"]: shell((arm < .55) & (headw < .62) & (y > 1.165) & (y < 1.435), .010, 220, RED, False, 8)  # a blouse
-if O["collar"]: shell((arm < .62) & (headw < .75) & (y > (1.405 if O["plate"] else 1.425)) & (y < 1.500), .024 if O["plate"] else .016, 76, GOLD, True, 3 if not O.get("clean") else 5)
+if O["collar"]: shell((arm < .62) & (headw < .75) & (y > (1.405 if O["plate"] else 1.425)) & (y < 1.500), .024 if O["plate"] else O.get("lie", .016), 76, GOLD, True, 3 if not O.get("clean") else 5)
 slant = lambda k, m: x * k + (y - 1.27) * m  # a band from one shoulder to the other hip
 if O["sash"]: shell(torso & (np.abs(slant(.80, -.60)) < (.085 if O["female"] else .060)) & (y > 1.0) & (y < 1.49), .026, 170 if O["female"] else 110, O["sash"], False, 14 if O["female"] else 4)
 if O["thread"]: shell(torso & (np.abs(slant(.80, -.60)) < .026) & (y > 1.0) & (y < 1.49), .016, 70, (.93, .88, .76), False, 2)
@@ -584,10 +584,10 @@ def real_hands(sd, W_, f_, b_):
     global BIND
     BIND = "DEF-hand." + sd; t_ = np.cross(f_, b_); t_ = t_ if t_[2] > 0 else -t_; sel_ = (hand > .42) & (v0[:, 0] > 0)
     for k_, kind in enumerate(human.GRIPS):
-        D_, T_, ln_ = human.hand(kind, v0, faces, bones, wm, names, reduce, sel_); g_ = 1.12 * BIG * O.get("paw", 1) * (1.2 if O.get("paw") else 1) * (.92 if O["female"] else 1.0); a0 = len(F)
+        D_, T_, ln_ = human.hand(kind, v0, faces, bones, wm, names, reduce, sel_); loop_ = human.hand.loop if kind == "grip" else loop_; g_ = 1.12 * BIG * O.get("paw", 1) * (1.2 if O.get("paw") else 1) * (.92 if O["female"] else 1.0); a0 = len(F)
         if np.linalg.det(np.array([t_, b_, f_])) < 0: T_ = T_[:, ::-1]
         add([W_ + g_ * (p[0] * t_ + p[1] * b_ + (p[2] - .004) * f_) for p in D_], T_, [SKIN if q % 3 else SKIN2 for q in range(len(T_))]); HANDS.append([a0, len(F), (1 if sd == "L" else 4) + k_])
-    return W_ + g_ * (-.036 * b_ + .096 * f_)  # the middle of what the fist closes on
+    print('loop', sd, loop_.round(3)); return W_ + g_ * (loop_[1] * b_ + (loop_[2] - .004) * f_)  # the middle of what the fist closes on
 if RIG: S = real_hands("R", Wr, f, l)
 else: slab(Wr, f, l, .029, .046, .096, SKIN)
 for k in () if RIG else range(4):
@@ -621,7 +621,7 @@ Wl = Hd["wrist.L"]; f = unit(thigh + over * -.10); b = unit(over - f * (over @ f
 BIND = "DEF-hand.L"
 if RIG:
     f = unit(J["DEF-f_middle.01.L"] - Wl); b = np.array([1., 0, 0]); b = unit(b - f * (b @ f)); u = np.cross(f, b)
-if RIG: real_hands("L", Wl, f, b)
+if RIG: SL = real_hands("L", Wl, f, b)
 else: slab(Wl, f, b, .029, .045, .092, SKIN)
 for k in () if RIG else range(4):
     sp = (k - 1.5); c0 = Wl + f * .088 + u * sp * .0215; g_ = unit(f + u * sp * .09); ln = [.94, 1.06, 1.0, .82][k if u[0] < 0 else 3 - k]
@@ -638,7 +638,8 @@ for i in range(len(path) - 1):
     a, b, c_, d_ = path[max(i - 1, 0)], path[i], path[i + 1], path[min(i + 2, len(path) - 1)]
     for t in (0, .5): fine.append(.5 * (2 * b + (c_ - a) * t + (2 * a - 5 * b + 4 * c_ - d_) * t * t + (3 * b - a - 3 * c_ + d_) * t ** 3))
 fine.append(path[-1])
-if O["tail"]: tube(fine, np.linspace(.038, .020, len(fine)), 6, (lambda i, j: tuple(np.array(O["fur"]) * (1 - .12 * ((i + j) % 2)))) if O.get("fur") else SKIN)
+if RIG: fine = [path[0] + np.array([0, .045, .130]), path[0] + np.array([0, .022, .060])] + fine  # it grows out of his back, not out of the air behind him
+if O["tail"]: tube(fine, np.linspace(.042, .020, len(fine)), 6, (lambda i, j: tuple(np.array(O["fur"]) * (1 - .12 * ((i + j) % 2)))) if O.get("fur") else SKIN)
 e, d = path[-1], unit(path[-1] - path[-2]); u1, u2 = frame(d)
 for row, (n, back, spread, ln) in enumerate(((5, .035, .55, .11), (5, .01, .36, .15), (4, -.02, .16, .18))) if O["tail"] else ():  # clumps of hair, row over row
     for k in range(n):
@@ -648,7 +649,7 @@ for row, (n, back, spread, ln) in enumerate(((5, .035, .55, .11), (5, .01, .36, 
 V = np.array(V)
 if RIG:
     B_ = np.vstack(BW); top = np.argsort(-B_, 1)[:, :4]; w4 = np.take_along_axis(B_, top, 1); w4 /= w4.sum(1, keepdims=True)
-    json.dump({"cloth": CLOTH, "hands": HANDS, "hold": [2, 4 if O["holds"] else 5], "v": np.round(V, 4).tolist(), "f": F, "c": np.round(C, 3).tolist(), "g": G, "bones": GB, "b": top.tolist(), "w": np.round(w4, 3).tolist(), "shift": SHIFT, "grip": S.tolist(), "axis": a_.tolist()}, open(RIG, "w"))
+    json.dump({"held": {"R": (S - J["DEF-hand.R"]).round(4).tolist(), "L": (SL - J["DEF-hand.L"]).round(4).tolist()}, "cloth": CLOTH, "hands": HANDS, "hold": [2, 4 if O["holds"] else 5], "v": np.round(V, 4).tolist(), "f": F, "c": np.round(C, 3).tolist(), "g": G, "bones": GB, "b": top.tolist(), "w": np.round(w4, 3).tolist(), "shift": SHIFT, "grip": S.tolist(), "axis": a_.tolist()}, open(RIG, "w"))
     print("rig", len(F), len(V), len(B_), "scale", BIG, S_, V.min(0), V.max(0)); D["head"] = np.eye(3)
 json.dump({"v": np.round(V, 4).tolist(), "f": F, "c": C, "g": G, "palm": S.tolist(), "axis": a_.tolist(), "foot_l": Hd["foot.L"].tolist(), "low": float(V[:, 1].min()), "foot_r": Hd["foot.R"].tolist()}, open(OUT, "w"))
 print("triangles", len(F), "palm", S.round(2), "axis", a_.round(2), "feet", Hd["foot.L"].round(2), Hd["foot.R"].round(2), "low", V[:, 1].min())

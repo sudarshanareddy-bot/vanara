@@ -13,7 +13,7 @@
   "poly": "kumbhakarna_empty", "body": "vikata",
   "right": "",
   "left": "",
-  "tall": 14.0,
+  "tall": 11.0,
   "radius": 2.6,
   "tints": [
    "8a6a52"
@@ -211,7 +211,7 @@
    ]
   ]
  ],
- "tall": 14.0,
+ "tall": 11.0,
  "near": 8.0,
  "arm": 8.5,
  "grab": 4.0,

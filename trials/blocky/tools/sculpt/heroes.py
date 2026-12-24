@@ -20,9 +20,9 @@ CAST = {
     "jambavan": {**H, "buff": .15, "tail": False, "paw": 1.42, "m": 1.6, "extra": {"universal-male-young-maxmuscle-maxweight": .95}, "wide": 1.22, "belly": .075, "head": 1.17, "skin": (.215, .165, .145), "fur": (.170, .130, .115), "hair": (.185, .142, .125), "cloth": (.03, .22, .28), "trim": (.86, .60, .18), "low": .36, "plate": False, "collar": False, "beads": False,
                  "rak": {"hero": True, "crown": "bear", "claws": True, "girdle": "lion", "garland": "rudraksha", "hem": ((.86, .60, .18), (.50, .06, .07)), "motif": (.86, .66, .30), "moon": True, "ruff": (.40, .36, .325), "brow": (.46, .42, .40)}},
     # the princes in exile: bark cloth in the colours of the forest, matted hair wound high, the bow and the quiver; jewels few and fine
-    "rama": {**P_, "m": 1.12, "wide": 1.04, "skin": (.60, .405, .30), "muzzle": (.60, .405, .30), "cloth": (.95, .58, .10), "trim": (.72, .13, .06), "low": .20, "sash": (.95, .66, .16), "mark": None, "beads": False,
+    "rama": {**P_, "lie": .004, "m": 1.12, "wide": 1.04, "skin": (.60, .405, .30), "muzzle": (.60, .405, .30), "cloth": (.95, .58, .10), "trim": (.72, .13, .06), "low": .20, "sash": (.95, .66, .16), "mark": None, "beads": False,
              "rak": {"hero": True, "crown": "jata", "ear": "ring", "tilak": True, "janeu": True, "garland": ("rudraksha", "tulasi"), "drop": .20, "motif": (.99, .84, .36), "band": (.72, .13, .06), "girdle": "bells"}},
-    "lakshmana": {**P_, "m": 1.05, "wide": 1.03, "skin": (.84, .60, .44), "muzzle": (.84, .60, .44), "cloth": (.62, .20, .07), "trim": (.95, .66, .16), "low": .20, "sash": (.10, .22, .46), "mark": None, "beads": False,
+    "lakshmana": {**P_, "lie": .004, "m": 1.05, "wide": 1.03, "skin": (.84, .60, .44), "muzzle": (.84, .60, .44), "cloth": (.62, .20, .07), "trim": (.95, .66, .16), "low": .20, "sash": (.10, .22, .46), "mark": None, "beads": False,
                   "rak": {"hero": True, "tilak": True, "crown": "jata", "ear": "ring", "janeu": True, "garland": "rudraksha", "drop": .24, "motif": (.95, .66, .20), "band": (.10, .22, .46), "girdle": "bells", "knot": .82}},
     "sita": {**P_, "holds": None, "quiver": False, "female": True, "skin": (.86, .62, .45), "muzzle": (.86, .62, .45), "cloth": (.80, .16, .07), "trim": (.96, .66, .16), "crown": "veil", "mark": (.72, .06, .05), "sari": True, "sash": (.90, .30, .10), "beads": True,
              "rak": {"hero": True, "ear": None, "motif": (.99, .80, .30), "girdle": None, "bride": True}},
@@ -78,12 +78,16 @@ def ape(v, L, ex, faces):
     """Carves the muzzle out of a man's head; the eyes stay where they are."""
     a = L["ape"]; x, y, z = v[:, 0].copy(), v[:, 1].copy(), v[:, 2].copy(); f = z > .035; bear = a.get("bear")
     n = np.exp(-(x / .017) ** 2 - ((y + .034) / .020) ** 2) * (z > .085)
-    v[:, 2] -= (.010 if not bear else .004) * n; v[:, 0] *= 1 + .42 * n
+    v[:, 2] -= .004 * n; v[:, 0] *= 1 + (.42 if bear else -.16) * n  # a small, narrow nose
     h = .030 if not bear else .034; m = np.exp(-(np.abs(x) / .036) ** 3 - (np.abs(y + (.062 if not bear else .054)) / h) ** 3) * f
-    v[:, 2] += a["snout"] * m; v[:, 0] *= 1 + a["wide"] * m
+    v[:, 2] += (a["snout"] if bear else a["snout"] * .35) * m; v[:, 0] *= 1 + a["wide"] * m * (1 if bear else .5 * np.clip((-.046 - y) / .010, 0, 1))
     b = np.exp(-((np.abs(x) - ex * .9) / .026) ** 2 - ((y - .019) / .010) ** 2) * (z > .05); v[:, 2] += (.0065 + a.get("brow", 0)) * b
     if a.get("long"):  # the long upper lip of the vanaras, rounded, and a broad low nose
-        v[:, 2] += a["long"] * np.exp(-(x / .026) ** 2 - ((y + .055) / .011) ** 2) * f; v[:, 0] *= 1 + .30 * np.exp(-(x / .014) ** 2 - ((y + .036) / .010) ** 2) * f
+        v[:, 2] += a["long"] * np.exp(-(x / .026) ** 2 - ((y + .055) / .011) ** 2) * f
+    if not bear:  # the mouth sits on a rounded muzzle that comes forward like half a ball
+        fem = "long" not in a; A_, B_, C_, H_ = (.030, .027, -.0640, .013) if fem else (.0405, .0365, -.0685, .040); H_ *= a.get("ball", 1); X_, Y_, Z_ = v.T; e_ = (X_ / A_) ** 2 + ((Y_ - C_) / B_) ** 2; front = Z_ > .055
+        rim_ = front & (e_ > 1) & (e_ < 1.7); q_ = lambda i: np.stack([np.ones(i.sum()), X_[i] ** 2, Y_[i] - C_, (Y_[i] - C_) ** 2], 1); k_, *_r = np.linalg.lstsq(q_(rim_), Z_[rim_], rcond=None)
+        in_ = front & (e_ < 1); base = q_(in_) @ k_; base += 0 if fem else np.clip((C_ - Y_[in_]) / B_, 0, 1) * .010; dome = np.sqrt(np.clip(1 - e_[in_], 0, 1)); keep = .25 if not fem else .55; L["ball_"] = None if fem else lambda px, py: float((q_c := np.array([1, px * px, py - C_, (py - C_) ** 2])) @ k_ + np.clip((C_ - py) / B_, 0, 1) * .010 + H_ * math.sqrt(max(0, 1 - (px / A_) ** 2 - ((py - C_) / B_) ** 2))); v[in_, 2] = base + H_ * dome + keep * np.clip(Z_[in_] - base, -.004, .004) * dome
     if a.get("full"):  # a full beard, broad at the jaw and drawn down below the chin
         t = np.clip((-.082 - y) / .014, 0, 1) * np.clip((z + .02) / .05, 0, 1) * np.clip((y + .150) / .03, 0, 1); v[:, 1] -= a["full"] * t * np.clip(1.25 - np.abs(x) / .060, 0, 1); v[:, 0] *= 1 + 5 * a["full"] * np.clip((-.050 - y) / .045, 0, 1) * (z > -.02) * (y > -.15) * (np.abs(x) > .02); v[:, 2] += a["full"] * .35 * t * (y < -.080)
     if bear: v[:, 0] *= 1 + .10 * np.clip((.03 - np.abs(y + .02)) / .05 + .4, 0, 1) * (z < .10)
@@ -96,8 +100,9 @@ def tint(M, L, skin):
     for i, (x, y, z) in enumerate(M):
         q = abs(x); heart = (q / .056) ** 2 + ((y + .026) / .070) ** 2 < 1 or (0 < y and q < .054 and not a.get("bear"))
         if a.get("bare"): heart = z > .012 and y < .054 and (q / .078) ** 2 + ((y + .030) / .100) ** 2 < 1
-        c = a["muzzle"] if (q / (.037 if not a.get("bear") else .040)) ** 2 + ((y + .060) / .031) ** 2 < 1 else a["mask"] if heart else a["fur"]
-        if a.get("long") and y < -.082: c = a["fur"]  # the beard begins under the lip
+        ball = (q / .037) ** 2 + ((y + .060) / .031) ** 2 if "long" not in a and not a.get("bear") else (q / .040) ** 2 + ((y + .060) / .031) ** 2 if a.get("bear") else (q / .0415) ** 2 + ((y + .0680) / .0350) ** 2  # the whole half ball is bare skin, under the lip too
+        c = tuple(np.array(a["mask"]) * (1 - (k__ := min(1, max(0, 1 - ball) * 3))) + np.array(a["muzzle"]) * k__) if ball < 1 else a["mask"] if heart else a["fur"]
+        if a.get("long") and y < -.082 and ball >= 1: c = a["fur"]  # the beard begins under the lip
         out.append(np.array(c if z > (.012 if a.get("bare") else .040) else a["fur"]) * (1 - .10 * (i % 2) * (not heart)))
     return out
 
@@ -314,7 +319,10 @@ def adorn(q):
         col = r.get("band", gold); dark = tuple(np.array(col) * .78); top_ = lambda: rings([wrap(.060, .004, 14), wrap(.086, .006, 14), wrap(.104, .008, 14), wrap(.104, .004, 14, .72) + [0, .012, 0], wrap(.104, .004, 14, .30) + [0, .020, 0], wrap(.104, 0, 14, .02) + [0, .021, 0]], lambda i, j: fur if (i + j) % 2 else fur2)  # the crown of his head, in short fur
         fall = lambda col: [shard(A(s * .012, .050, -.118), A(s * (.045 + .015 * s), -.115 - .02 * s, -.165), D(.017, 0, 0), D(0, 0, .007), col if s > 0 else tuple(np.array(col) * .8)) for s in (1, -1)]
     if c == "band":  # a cloth knotted round the head
-        top_(); rings([wrap(.050, -.018), wrap(.048, .000), wrap(.062, .006), wrap(.077, .004), wrap(.080, -.012)], lambda i, j: col if j % 2 else dark, 0, False); ball(A(0, .050, -.140), .019, col, 0, 7); fall(col)
+        top_(); rings([wrap(.050, -.018), wrap(.048, .000), wrap(.062, .006), wrap(.077, .004), wrap(.080, -.012)], lambda i, j: col if j % 2 else dark, 0, False); bk = wrap(.062, .006, 32)[15:17].mean(0); ball(bk, .019, col, 0, 7)
+        if r.get("mane"): fall(col)
+        else:
+            for s in (1, -1): shard(bk + D(s * .014, -.060, -.012), bk, D(.012, 0, 0), D(0, 0, .004), col); shard(bk + D(s * .014, -.060, -.012), bk + D(s * .024, -.135, -.004), D(.013, 0, 0), D(0, 0, .004), dark)
         if r.get("feather"):
             for k, (a, l) in enumerate(((-1.9, .150), (-2.15, .115))): b = A(math.sin(a) * .100, .050, math.cos(a) * .118); m_ = b + D(-.012, l * .55, -.030); shard(m_, b, D(.0, .004, .016), D(.004, 0, 0), r["feather"]); shard(m_, b + D(-.030, l, -.075), D(.0, .006, .016), D(.004, 0, 0), tuple(np.array(r["feather"]) * 1.3) if k else (.96, .70, .16))
     if c == "pagri":  # wound in folds, a jewel in front, the end hanging behind
@@ -332,7 +340,6 @@ def adorn(q):
         for a in (.25, -.5, 1.4, -1.7): ball(wrap(.064, .006, 18)[int(a / 6.283 * 18) % 18], .0105, (.96, .92, .84) if a > 0 else (.95, .58, .10), 0, 6)
     if c == "helm":  # a round cap of bronze with a ridge and guards at the cheeks
         br, br2 = (.62, .40, .14), (.48, .29, .09); rings([wrap(.050, -.018, 14), wrap(.044, .000, 14), wrap(.056, .006, 14), wrap(.062, .006, 14), wrap(.090, .013, 14), wrap(.112, .014, 14, .90), wrap(.130, .006, 14, .52), wrap(.140, 0, 14, .04)], lambda i, j: br if (i + j) % 2 or i < 2 else br2, 1)
-        for k in range(5): a = (k - 2) * .30; ball(A(0, .140 - .10 * (k - 2) ** 2 * .05, -.006 - (k - 2) * .040), .012, br, 1, 6)
         shard(A(0, .136, -.010), A(0, .205, -.034), D(.010, 0, 0), D(0, 0, .010), (.70, .10, .06))
         for s in (1, -1): ngon([A(s * .088, .038, .050), A(s * .090, .038, -.012), A(s * .088, -.034, .008), A(s * .080, -.058, .034), A(s * .080, -.020, .054), A(s * .100, -.004, .020), A(s * .070, -.004, .020)], [(k, (k + 1) % 5, 5) for k in range(5)] + [(k, (k + 1) % 5, 6) for k in range(5)], [br, br2] * 5, 1)
     if c == "flame":  # tongues of copper, for the son of Fire
@@ -351,6 +358,20 @@ def adorn(q):
         for a, h in ((0, .130), (.7, .095), (-.7, .095), (1.4, .080), (-1.4, .080), (2.1, .070), (-2.1, .070)): leaf(a, .056, .034, h, 1.13)
         ball(A(0, .100, .140), .013, (.42, .08, .30), 1, 6)
     if c == "jata":  # hair of the exile, wound in coils on the crown, tied with beads and a flower, the rest falling behind the shoulders
+        # strand by strand from an uneven hairline, lying on the scalp, drawn back into the knot
+        C0 = np.array([0, .025, -.010]); U_ = HL - C0; R_ = np.linalg.norm(U_, axis=1); U_ = U_ / R_[:, None]; H0 = np.array(hair); rng = np.random.RandomState(3 if r.get("knot") else 7)
+        def scalp(p, up): d = np.array(p, float) - C0; d /= np.linalg.norm(d); dt = np.where((R_ < .165) & (HL[:, 1] > -.05), U_ @ d, -1); w = np.maximum(dt - min(.955, np.sort(dt)[-5]), 0) ** 2 + 1e-12 * (dt > 0); return C0 + d * ((w @ R_) / w.sum() + up)
+        shades = [tuple(np.minimum(1, H0 * k_)) for k_ in (1.0, .72, 1.45, .86, 1.85, 1.15)]
+        for lay, (n_, w0_, up_) in enumerate(((30, .0105, -.0020), (34, .0052, .0052), (22, .0034, .0084))):
+            for i in range(n_):
+                h = 2 * math.pi * (i + .5 * (lay % 2) + rng.uniform(-.22, .22) * (lay > 0)) / n_ - math.pi; b_ = abs(h); y0 = np.interp(b_, [0, .45, .75, 1.0, 1.35, 1.8, 2.4, 3.15], [.055, .054, .038, .008, -.018, -.028, -.031, -.034]) + rng.uniform(-.0050, .0040) + .006 * lay * rng.uniform(0, 1.6)
+                p0 = np.array([math.sin(h) * .078, y0, -.006 + math.cos(h) * .095]); p1 = np.array([math.sin(h + .22 * (-1) ** i * .4) * .030, .125, -.024 + math.cos(h) * .030]); wob = rng.uniform(-.0035, .0035); m = 7; path = []
+                for t in np.linspace(0, 1, m): q_ = p0 + (p1 - p0) * t; q_ = q_ + np.array([math.cos(h), 0, -math.sin(h)]) * wob * math.sin(math.pi * t * 1.6); path.append(A(*scalp(q_, up_ * (min(1, t * 5) if lay else 1) - .0030 * (t == 0))))
+                wd = [w0_ * k_ for k_ in (.35, .92, 1.08, 1.06, 1.0, .88, .72)]; tube(path, wd, 5, (lambda c0, c1: lambda a, b: c0 if b % 2 else c1)(shades[(i * 5 + lay * 2) % 6], shades[(i * 5 + lay * 2 + 1) % 6]))
+        for s in (1, -1):  # and a few hairs that got away: at the temple, before the ear, on the brow
+            for k, (x_, y_, z_, dx, dy, dz, w_) in enumerate(((.062, .036, .052, .010, -.062, .004, .0026), (.067, .024, .036, .009, -.078, .000, .0030), (.070, .014, .022, .006, -.050, .006, .0022), (.030, .064, .088, .016, -.016, .010, .0018))):
+                if k == 3 and s < 0: continue
+                b0 = scalp((s * x_, y_, z_), .002); tube([A(*(b0 + np.array([s * dx * math.sin(t * 2.2), dy * t, dz * math.sin(t * 3)]))) for t in np.linspace(0, 1, 6)], [w_, w_, w_ * .9, w_ * .75, w_ * .5, w_ * .12], 4, shades[(k * 2 + (s > 0)) % 6])
         k0 = r.get("knot", 1.0); wrap = lambda h, y0: [ring(a, b, 12, h) for a, b in y0]
         n = 14; lock = lambda yy, rad, z0, wv: np.array([A(math.sin(a) * rad * (1 + wv * (i % 2)), yy, z0 + math.cos(a) * rad * 1.08 * (1 + wv * (i % 2))) for i, a in enumerate(np.arange(n) * 2 * math.pi / n)]); hue = (hair, hair2, hair, tuple(np.minimum(1, np.array(hair) * 1.6)))
         up1 = lambda t: .092 + (t - .092) * k0; k0 = r.get("knot", 1.0)
@@ -362,7 +383,7 @@ def adorn(q):
         ball(f_ + D(0, .006, .010), .0085, RED if r.get("tilak") else BLUE, 1, 6)
         for row, (n, l, z0) in enumerate(((7, .235, -.088), (6, .180, -.108))):
             for k in range(n):
-                a = (k - (n - 1) / 2) * .30; b = A(math.sin(a) * .080, .020 - .01 * row, -math.cos(a) * .082 - .010 * row); m = A(math.sin(a) * .094, -.080, -math.cos(a) * .100 - .014); e = A(math.sin(a) * .100, -l, -.128 - .010 * (k % 2)); w = D(math.cos(a) * .021, 0, math.sin(a) * .021); o = D(math.sin(a) * .010, 0, -.012)
+                a = (k - (n - 1) / 2) * .30; b = A(math.sin(a) * .074, .052 - .01 * row, -math.cos(a) * .070 - .016 - .006 * row); m = A(math.sin(a) * .094, -.080, -math.cos(a) * .100 - .014); e = A(math.sin(a) * .100, -l, -.128 - .010 * (k % 2)); w = D(math.cos(a) * .021, 0, math.sin(a) * .021); o = D(math.sin(a) * .010, 0, -.012)
                 shard(m, b, w, o, hair if (k + row) % 2 else hair2); shard(m, e, w, o, hair2 if (k + row) % 2 else hair)
     if r.get("bride"):  # her hair is gathered in a low knot at the nape
         ball(A(0, -.070, -.078), .078, hair, 0, 10, (.95, .85, .62)); ball(A(0, -.030, -.066), .074, hair2, 0, 10, (1, .8, .7))
@@ -439,7 +460,7 @@ def adorn(q):
                     h = 2 * math.pi * k / 32 * s; out_ = D(math.sin(h), 0, math.cos(h)); u_ = D(math.cos(h), 0, -math.sin(h)); g_ = .002 + .004 * row
                     b = at(tem, k) + D(0, -.004 - .022 * row - (.050 * (i == 3)), 0); m_ = at(jaw, k) + out_ * (g_ + .008 * big) + D(0, .016 - .030 * row - .010 * (i % 2), 0); e = at(low_, k - .3) + out_ * (.004 + .016 * big * (1 - i / 4)) - D(0, (.030 + .022 * (i % 2) + .030 * row) * big, 0)
                     c = tuple(np.minimum(1, M0 * ((1.14, .92, 1.04, .84)[(i + row * 2) % 4]))); shard(m_, b, u_ * .036, out_ * .014, c); shard(m_, e, u_ * .034, out_ * .012, tuple(np.array(c) * .93))
-        for row, (n, y_, z_, l) in enumerate(((5, -.098, .070, .050), (4, -.092, .086, .044))):  # the beard ends in locks too
+        for row, (n, y_, z_, l) in enumerate(((5, -.110, .058, .050), (4, -.107, .070, .044))):  # the beard ends in locks too
             for k in range(n):
                 a = (k - (n - 1) / 2) * .022; b = A(a, y_, z_ - 7 * a * a); shard(b, b + D(a * .15, -l * big * (1.25 - 14 * abs(a)), -.006), D(.015, 0, 0), D(0, 0, .013), tuple(np.minimum(1, M0 * ((1.10, .90)[(k + row) % 2]))))
     if r.get("etch"):  # worked gold: a raised border at the neck, the lines of the breast, vines, and a pointed plate over the belly

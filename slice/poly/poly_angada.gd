@@ -74,6 +74,8 @@ static func body(skel: Skeleton3D, file: String, made_on: Skeleton3D = null, han
 			rest.origin += up.inverse() * Vector3(-shift if s == "L" else shift, 0, 0)
 			skel.set_bone_rest(b, rest)
 			skel.set_bone_pose_position(b, rest.origin)
+	if d.has("held") and made_on == null: # where the fist closes, from the wrist (SliceRakshasa.hold)
+		skel.set_meta("held", d.held)
 	var off := {} # the triangles of the hands he does not wear
 	var wear := [int(d.hold[0]), int(d.hold[1])] if d.has("hold") else []
 	for i in hands.size():
