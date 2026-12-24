@@ -11,6 +11,10 @@ const LOOKS := {
 	"runner": {"body": "runner", "tail": 0.85, "fur": Color(0.43, 0.29, 0.18)},
 	"hanuman": {"body": "hanuman", "tail": 1.15, "fur": Color(0.5, 0.29, 0.115)},
 	"jambavan": {"body": "jambavan", "tail": 0.14, "fur": Color(0.08, 0.058, 0.046)}, # the king of the bears
+	"king": {"body": "king", "tail": 1.1, "fur": Color(0.55, 0.32, 0.12)}, # Vali, and Sugriva after him
+	"queen": {"body": "queen", "tail": 0.95, "fur": Color(0.45, 0.25, 0.12)},
+	"prince": {"body": "prince", "bare": true}, # Rama and Lakshmana: people, without fur or tail
+	"lady": {"body": "lady", "bare": true},
 }
 const FAR := 4 ## layers of fur when seen from the game's camera
 const NEAR := 14 ## and when the camera leans in for a talk
@@ -71,6 +75,8 @@ func near(yes: bool) -> void:
 	if n == _layers:
 		return
 	_layers = n
+	if LOOKS[look].get("bare", false):
+		return
 	for f in _furs:
 		f.queue_free()
 	_furs.clear()
