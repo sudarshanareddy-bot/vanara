@@ -160,7 +160,7 @@
     },
     {
      "clip": "Sword_Regular_C",
-     "wind": 0.55,
+     "wind": 0.62,
      "arc": 150,
      "range": 4.0,
      "dmg": 19
@@ -181,7 +181,7 @@
     },
     {
      "clip": "Sword_Regular_C",
-     "wind": 0.56,
+     "wind": 0.62,
      "arc": 150,
      "range": 4.0,
      "dmg": 18

@@ -194,6 +194,10 @@ func _body() -> void:
 	await _wait(0.3)
 	t._check(not d.carried and absf(d.position.y - h.position.y) < 0.5, "and lays it down")
 	var th: SliceLoose.Thing = lv.loose.all.filter(func(q): return q.who == d)[0]
+	for i in 12: # a body laid in the bushes is hidden: this one must lie in the open
+		if lv.world.cover_at(d.position.x, d.position.z):
+			d.position = lv.ground([d.position.x + 0.5, d.position.z])
+	t._check(not lv.world.cover_at(d.position.x, d.position.z), "he lies in the open")
 	var o := _calm(d.position + Vector3(0, 0, 6.0), PI)
 	h.revive(lv.ground([X - 12.0, -6]))
 	await _wait(0.6)

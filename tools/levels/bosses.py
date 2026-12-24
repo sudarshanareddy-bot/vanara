@@ -99,7 +99,7 @@ boss("kumbhakarna", "Kumbhakarna", "He told Ravana that this war was wrong. He c
      {"palm": {"kind": "palm", "near": 0, "far": 40, "wind": 1.5, "radius": 3.6, "dmg": 28, "rest": 5.0, "every": 5, "open": 1}, "palm2": {"kind": "palm", "near": 0, "far": 40, "wind": 1.4, "radius": 3.6, "dmg": 26, "rest": 4.6, "every": 5, "twice": 0.4, "open": 1},
       "trample": {"kind": "trample", "near": 0, "far": 40, "steps": 3, "radius": 3.0, "dmg": 15, "every": 9}, "trample4": {"kind": "trample", "near": 0, "far": 40, "steps": 4, "radius": 3.0, "dmg": 14, "every": 9}, "stomp": {"kind": "stomp", "near": 0, "far": 7.0, "wind": 1.3, "radius": 5.0, "dmg": 26, "every": 6},
       "quake": quake(1, 16, 1.3), "quake3": quake(3, 14, 1.3, every=11), "rocks": hurl("stone", 3, 16, 2.4, near=8.0, every=9)},
-     script="giant", speed=1.3, route="man", strikes=8, swat=20,
+     script="giant", speed=1.3, route="man", strikes=7, swat=20,
      scars=[["arm", 0.12, [-1, 0, -0.6]], ["back", 0.45, [0, 0, -1]], ["back", 0.75, [0.5, 0, -1]], ["head", 0.5, [0, 0, -1]]], tall=11.0, near=8.0, arm=8.5, grab=4.0, climb=0.8, skin=0.9,
      look={"body": "vikata", "right": "", "left": "", "tall": 11.0, "radius": 2.6, "tints": ["8a6a52"]}, scale=3.0, pillars=[], end="mercy", last="You have your father's heart, little one. I am weary. Let Rama come. Tell my brother... that I kept faith with him.",
      hint="From the ground no blow can wound him. When his hand strikes the earth, climb it")
@@ -115,7 +115,7 @@ boss("indrajit2", "Indrajit, Unseen", "He stands by the black altar, and laughs,
      [stage(1.0, {"arrows": 4, "snakes": 4, "hunt": 5, "cut": 3}, "hunt"), stage(0.7, {"snakes": 4, "ghosts": 6, "lanes": 4, "cut": 3, "slam": 3}, "ghosts", says="He speaks one word, and there are four of him"),
       stage(0.36, {"arrows14": 4, "ghosts5": 5, "lanes5": 4, "hunt": 4, "cut3": 3, "slam": 3}, "arrows14", quick=1.18, says="The fire on the altar dies. For the first time in his life he is afraid")],
      {"arrows": volley("arrow", 8, 12, 1.4), "arrows14": volley("arrow", 15, 11, 1.4, each=0.18, open=2.6), "snakes": lanes(3, 17, 1.6), "lanes": lanes(4, 16, 1.5, spread=0.45), "lanes5": lanes(6, 15, 1.5, spread=0.36, open=2.6),
-      "hunt": step(12, 3, "slam", 9), "cut": swing((0.75, 150, 4.0, 18), (0.55, 150, 4.0, 16)), "cut3": swing((0.7, 150, 4.0, 16), (0.56, 150, 4.0, 15), (0.85, 360, 4.2, 19), tired=1.3), "slam": slam(1.05, 4.2, 26, 2.8),
+      "hunt": step(12, 3, "slam", 9), "cut": swing((0.75, 150, 4.0, 18), (0.62, 150, 4.0, 16)), "cut3": swing((0.7, 150, 4.0, 16), (0.62, 150, 4.0, 15), (0.85, 360, 4.2, 19), tired=1.3), "slam": slam(1.05, 4.2, 26, 2.8),
       "ghosts": copies(3, "Only one of them casts a shadow. Sunlight burns the others"), "ghosts5": copies(5, "Five lies and one truth")},
      look={"body": "sorcerer", "right": "khadga", "left": "bow", "tall": 2.5, "radius": 0.6, "tints": ["8f86b0"]}, scale=1.25, speed=4.4, adorn=["crown"], smoky=True,
      guard={"share": 0.3, "by": ["surya", "heavy"], "secs": 7, "says": "The light has found him! Strike!", "hint": "Your blows pass through him. No lie can stand in the light of the Sun"}, last="Father... the fire... is out...")
