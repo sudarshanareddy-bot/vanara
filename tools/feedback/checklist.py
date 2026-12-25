@@ -4,28 +4,41 @@ import base64, json, sys, html
 
 GO = 'Title screen, Chapters, then the level'
 QUICK = [
- ("q_start", "The first five minutes", "Start a new game. Is it clear what to do, and can you see everybody you must find?"),
- ("q_talk", "The dialogue", "Any level. Does it sound like the Ramayana, with the world in the balance?"),
- ("q_vikata", "Vikata", "The boss of the prologue. He vanishes, then strikes from behind. Fair? Exciting?"),
- ("q_boss", "How hard the bosses are", "Try two or three others: The Great Asura, Mahaparshva, Rama and Ravana."),
- ("q_giant", "Climbing the giant", "Chapter 5, Kumbhakarna. Climb from his hand to the wound, hold left click, let go."),
- ("q_court", "Ravana's court", "Chapter 5, Ravana's Court. Does the moment land now?"),
- ("q_end", "The last fight", "Chapter 5, Rama and Ravana. The duel overhead, the masks, the arrow of Brahma."),
- ("q_home", "The coronation and the homecoming", "Chapter 6, Coronation, then Homecoming."),
+ ("q_giant", "Climbing Kumbhakarna", "Levels, Chapter 5, Kumbhakarna. Can you find the place to climb, and get to his neck?"),
+ ("q_pad", "The Xbox controller", "Move, strike, dodge, jump, powers, heal, crouch. Any button under the wrong finger?"),
+ ("q_boss", "Boss fights", "Vikata first, then the Great Asura or Mahaparshva. Entrance, moves, last blow."),
+ ("q_gifts", "The gifts of the gods", "Vayu in Calling the Armies, the Ocean in The Squirrel. Do you see what each does, and when to use it?"),
+ ("q_hide", "Hiding in the ferns", "Any camp. Is there enough cover, and do you know when you are hidden?"),
+ ("q_phys", "Bodies, water and things", "Run into people, wade, throw jars, drop from a height. Anything unreal or stuck?"),
+ ("q_cast", "The bad and the good, close up", "Rakshasas big and small, Vibhishana, Hanuman, Jambavan, in fights and in talks."),
+ ("q_court", "Ravana's court", "Chapter 5. His sword stays away until he means it."),
+ ("q_end", "The last fight and Rama's thanks", "Chapter 5, Rama and Ravana, to the end of the scene."),
+ ("q_start", "The first five minutes", "Start a new game. Is it clear what to do?"),
 ]
 # what is new in this version, shown under the question
 NEW = {
- "q_start": "tall plants no longer grow in front of anybody you must find, in every level",
- "q_talk": "every line of the main story is written anew",
- "q_vikata": "he is truly gone in his smoke and comes back behind you, already striking. He opens the fight with it",
- "q_boss": "every boss has more moves, hits harder and is less easy to read",
- "q_giant": "the camera comes close behind him, he climbs hand over hand on the giant's skin, and draws back before each blow",
- "q_court": "the court, the talk and the planted foot are staged again, close to Valmiki",
- "q_end": "Rama and Ravana fight in their chariots while you fight below, and Ravana's fall is played out in the game",
- "q_home": "Rama gives Angada his own armlet, and lamps go down the river for Vali",
+ "q_giant": "he is 11 m tall, the places to climb are marked, he climbs with hands and feet, and the grip is mended",
+ "q_pad": "your own list is mapped, the rest is filled in, and the pad is drawn on a page in the menu",
+ "q_boss": "every boss has an entrance, new moves, a moment of rage and a close film of the last blow. The camera is lower. You cannot push a boss any more",
+ "q_gifts": "every effect is redone, and the levels teach them: a safe place first, then a harder one, then a fight",
+ "q_hide": "tall fern round every camp, he ducks by himself, and a clear sign when he is hidden. Ferns bend aside when he stands and fights",
+ "q_phys": "steps, dust, splashes and wading are new, and what he hits falls, rolls and breaks",
+ "q_cast": "every figure is new, with Indian jewellery, dress and weapons, shorter chins and flatter brows",
+ "q_court": "camera beside the king, a new throne, and the sword drawn only when it is serious",
+ "q_end": "both faces are seen when Rama thanks Angada",
+ "q_start": "menu with four words: Play, Levels, Settings, More",
 }
-WAS = {"q_talk": "st_talk", "q_boss": "df_boss", "q_home": "q_end"} # asked under another name before
+WAS = {"q_gifts": "gf_weave", "q_boss": "df_boss", "q_cast": "an_foes"} # asked under another name before
 TOPICS = [
+("Things I decided for you, say no to any", [
+ ("my_cam", "The camera in boss fights", "42 degrees instead of 49, so he looks as tall as he is"),
+ ("my_spare", "Who is not slain", "Angada does not slay the Makara or Shuka, and Kumbhakarna falls to Rama, as in Valmiki"),
+ ("my_duck", "He ducks by himself in tall fern", "Only when guards are near"),
+ ("my_flash", "A struck enemy lights up along his edges", "Before, all of him turned pale"),
+ ("my_glow", "Angada glows through what hides him", "A gold shape behind pillars and trunks"),
+ ("my_med", "Making medicine for somebody sick", "Gathering, making, and a word on the plant. Enough, or more of it?"),
+ ("my_look", "The combo look for the whole game", "Blocky people in the old world. Is this the one?"),
+]),
 ("Moving about", [
  ("mv_run", "Running and turning", "Smooth, quick to answer, no sliding feet"),
  ("mv_jump", "Jump, double jump, landing", ""),
@@ -34,9 +47,15 @@ TOPICS = [
  ("mv_leap", "The great leap", "Crouch, then jump. Earned in the story"),
  ("mv_water", "Swimming, wading and moving water", "Boats, currents, the whirlpool"),
  ("mv_cam", "The camera", "Distance, walls in the way, big bosses"),
+ ("mv_push", "Bumping into people, animals and bosses", ""),
+ ("mv_steps", "Footsteps, dust and splashes", ""),
  ("mv_stuck", "Places where you got stuck", "Press F8 on the spot, it keeps the place"),
 ]),
 ("Fighting", [
+ ("ft_impact", "The weight of a blow", "Sparks, cracks, dust, the short stop when it lands"),
+ ("ft_last", "The film of a boss's last blow", "Too long, too short, or right?"),
+ ("ft_rage", "The moment a boss grows angry", ""),
+ ("ft_block", "Leaves and pillars in the way of a fight", ""),
  ("ft_light", "Light and heavy combos", "Gada first, then the spear and the sling"),
  ("ft_dodge", "The dodge", "Does it save you when you think it should?"),
  ("ft_marks", "Red marks on the ground", "Can you read them in time and in every light?"),
@@ -81,7 +100,7 @@ TOPICS = [
  ("df_early", "Chapter 1", ""), ("df_mid", "Chapters 2 to 4", ""), ("df_war", "Chapter 5", ""), ("df_boss", "Bosses in general", ""), ("df_stealth", "Sneaking", ""), ("df_fall", "What happens when you fall", "Do you start again too far back?"),
 ]),
 ("Menus, controls and sound", [
- ("mn_menu", "Menus and settings", ""), ("mn_keys", "The keys", "Any that sit badly under the hand"), ("mn_f8", "The F8 feedback note", "Quick enough to use while playing?"), ("mn_sound", "Sound so far", "Stand-in sound, real music comes later"),
+ ("mn_menu", "Menus and settings", ""), ("mn_pad", "The controller, button by button", "Sticks, RB, RT, B, A, d-pad, Y, X, press left stick"), ("mn_keys", "The keys", "Any that sit badly under the hand"), ("mn_f8", "The F8 feedback note", "Quick enough to use while playing?"), ("mn_sound", "Sound so far", "Stand-in sound, real music comes later"),
 ]),
 ]
 CH = ["Prologue and practice", "Chapter 1: Kishkindha", "Chapter 2: The Search South", "Chapter 3: The Shore", "Chapter 4: The Bridge", "Chapter 5: The War of Lanka", "Chapter 6: The Return"]
