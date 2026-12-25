@@ -38,6 +38,8 @@ static func lay(w: SliceWorld) -> void:
 	var keep := w._taken
 	for b in w.plan.d.boulders: # those the file asks for
 		_pile(w, rng, b[0], b[1], b[2], [])
+	for b in w.plan.d.stacks:
+		_stack(w, rng, b[0], b[1], b[2], SliceCountry.WATER + b[3])
 	for h in w.plan.d.hills:
 		for i in int(h[2] * 0.8):
 			var a := rng.randf() * TAU
@@ -119,8 +121,32 @@ static func _lay(w: SliceWorld, rng: RandomNumberGenerator, x: float, z: float, 
 	var y := low + tall * s * 0.22
 	var xf := Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * s), Vector3(x, y, z))
 	w.stones.append({"kind": kind, "xf": xf, "r": s})
-	# the land rises to its top. A square metre reaches past the edge, so the
-	# solid shape is a little slimmer than the drawn one
+	_raise(w, kind, xf, s)
+
+
+## A rock that stands in the sea, its top this high: boulders on broader boulders,
+## down to the bed. The file's "stacks": [x, z, radius, metres above the water].
+static func _stack(w: SliceWorld, rng: RandomNumberGenerator, x: float, z: float, r: float, top: float) -> void:
+	var at := Vector2(x, z)
+	while top > w.country.lie(x, z) - 0.5:
+		var kind := rng.randi() % KINDS
+		var box := _meshes[kind].get_aabb()
+		var flat := rng.randf_range(0.75, 0.95)
+		var xf := Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(r, r * flat, r)), Vector3(at.x, top - box.end.y * r * flat, at.y))
+		w.stones.append({"kind": kind, "xf": xf, "r": r})
+		_raise(w, kind, xf, r)
+		top -= r * rng.randf_range(0.75, 1.05)
+		r *= rng.randf_range(1.12, 1.28)
+		at = Vector2(x, z) + Vector2.from_angle(rng.randf() * TAU) * r * 0.16
+
+
+## The land rises to its top. A square metre reaches past the edge, so the
+## solid shape is a little slimmer than the drawn one.
+static func _raise(w: SliceWorld, kind: int, xf: Transform3D, s: float) -> void:
+	var x := xf.origin.x
+	var z := xf.origin.z
+	var y := xf.origin.y
+	var high := xf.basis.y.length()
 	var inv := (xf * Transform3D(Basis().scaled(Vector3(0.93, 1, 0.93)), Vector3.ZERO)).affine_inverse()
 	var reach := ceili(s * WIDE)
 	for j in range(maxi(int(z) - reach - w.z0, 0), mini(int(z) + reach - w.z0, w.deep) + 1):
@@ -134,8 +160,8 @@ static func _lay(w: SliceWorld, rng: RandomNumberGenerator, x: float, z: float, 
 			if top == -INF:
 				continue
 			var k := j * (w.wide + 1) + i
-			if y + top * s > w.heights[k]:
-				w.heights[k] = y + top * s
+			if y + top * high > w.heights[k]:
+				w.heights[k] = y + top * high
 				w.stony[k] = 1
 
 

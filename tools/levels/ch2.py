@@ -268,16 +268,17 @@ def sampati():
 
 @level
 def leap():
-    L = Level("c2_32_leap", 32, 2, "A Hundred Yojanas", [(0, 0, 9), (14, 16, 7), (6, 36, 8), (-12, 50, 7), (0, 70, 8), (12, 90, 9)],
+    L = Level("c2_32_leap", 32, 2, "A Hundred Yojanas", [(6, 0, 9), (-8, 20, 7), (0, 40, 0), (-8, 62, 7), (4, 82, 0), (-5, 100, 9)],
               realm="shore", sky=("morning", "clear"), source="Valmiki, Kishkindha Kanda 64 to 67",
               intro="The sea has no far shore. One after another the mightiest of the vanaras say how far they can leap, and none can leap so far.", goal="Learn who can cross the sea")
-    L.rise(5, 6, 24, 7)
-    L.d["hills"] += [L.at(1, 12, 6) + [6, 4.5], L.at(2, 12, 2) + [6, 5], L.at(3, -11, 4) + [6, 5]]
+    L.d["land"] = {"middle": [6.0, 50.0], "half": [32.0, 74.0]}  # the water's edge lies at x = -19, close to the way
+    low = [(-23.5, 25, 2.5, 0.9), (-30, 30, 2.4, 1.3), (-35, 36.5, 2.5, 1.1), (-30, 43, 2.3, 1.7), (-35.5, 49, 2.4, 1.4), (-29, 55, 2.6, 1.2)]
+    high = [(-23.5, 67, 2.5, 1.9), (-30, 72, 2.4, 3.0), (-36, 78.5, 2.4, 4.0), (-31, 86, 2.4, 5.0), (-37, 93, 2.5, 6.0), (-31, 101, 2.7, 7.2)]
+    L.stacks(*low, *high, (-45, 20, 3.0, 2.2), (-49, 44, 2.6, 4.5), (-46, 62, 2.2, 1.0), (-52, 82, 3.4, 6.5), (-48, 108, 2.8, 3.2), (-27, 12, 1.6, 0.6), (-25, 112, 2.2, 1.6), (-41, 60, 1.5, 0.4))
     L.build("arch", 4, 0, 0, 0.2, 1.1)
-    L.build("pillar_carved", 2, -8, 2, 0.5, 0.9)
-    L.build("pillar_carved", 3, 6, 5, 0.5, 0.9)
+    L.build("pillar_carved", 2, 9, 2, 0.5, 0.9)
     L.lamp("shore", "The Edge of the World", 0, 6, 2)
-    L.lamp("cliffs", "The Leaping Stones", 3, 5, -4)
+    L.lamp("cliffs", "The Leaping Stones", 3, 5, -3)
     L.folk(0, "runner:c0a070 chapala:e8703c runner:f0d890 runner:f0d890 chapala", 6.5, turn=190, arc=170)
     L.talk("count", "jambavan", 0, [
         ("jambavan", "A hundred yojanas lie between us and Sita. Who among you can cross them?"),
@@ -288,9 +289,9 @@ def leap():
         ("jambavan", "Show me, son of Vali."),
     ], calls="Come, all of you. Let each one speak truly of his strength.", others=[("nila", -2.4, 2.4), ("laghu", -3.6, 0.4)])
     L.card("howfar", "How Far Can You Leap?", "Valmiki", "Kishkindha Kanda 65", "One after another the heroes name a number. Gaja ten yojanas, Gavaksha twenty, Gandhamadana fifty, Mainda sixty, Dvivida seventy, Sushena eighty. Old Jambavan says ninety.\n\nAngada says a hundred, and then, honestly: \"but whether I have the strength to come back, I do not know.\"", "council", [0.5, 0.5, 0.8])
-    L.step("marks", "leaps1", "The First Leaps", 1, "Cross the leaping stones in time", what="garland", secs=30, begin="Leap", marks=[L.at(1, 4, 3), L.at(1, 0, 7), L.at(2, 4, -5), L.at(2, -2, 0), L.at(2, 2, 6), L.at(3, 8, -3), L.at(3, 0, 0)],
+    L.step("marks", "leaps1", "The First Leaps", 1, "Leap from rock to rock across the surf", what="garland", secs=42, begin="Leap", entry=[-13.0, 22.5], marks=[list(q[:2]) for q in low] + [[-14.5, 60.5]],
            late="Too slow. The waves would have taken you. Try again", done=("Fifty yojanas, and more", "The whole host has risen to its feet to watch."))
-    L.step("marks", "leaps2", "The Great Leaps", 3, "Cross the high stones in time", what="garland", secs=34, begin="Leap", marks=[L.at(3, 5, 4), L.at(4, -4, -4), L.at(4, 0, 4), L.at(4, 5, 8), L.at(5, -4, -5), L.at(5, 0, 0), L.at(5, 4, 5)],
+    L.step("marks", "leaps2", "The Great Leaps", 3, "Leap across the high rocks", what="garland", secs=48, begin="Leap", entry=[-13.0, 65.0], marks=[list(q[:2]) for q in high] + [[-15.5, 100.5]],
            late="Too slow. Try again", done=("A hundred yojanas", "You could reach Lanka. You know it now. You do not know if you would ever come back."))
     L.stand("jambavan", 5, 2, 3)
     L.stand("hanuman", 5, -5, 5)
@@ -310,5 +311,5 @@ def leap():
     L.film("ending",
            ("hanuman", [0.5, 0.55, 0.45], [0.5, 0.45, 0.95], "Valmiki, Kishkindha Kanda 67", "He grew until he stood like a mountain, and his voice shook the sky. \"As an arrow flies from Rama's bow,\" he said, \"so shall I go to Lanka. If I do not find her there, I shall go to heaven itself.\""),
            ("search", [0.3, 0.4, 0.5], [0.5, 0.4, 0.8], "Valmiki, Sundara Kanda 1", "The sea took his shadow, and he was gone. On the shore they turned to Angada. Now all their lives were in his hands, and there was nothing to do but wait."))
-    L.temples((0, "lamp_tower"), (2, "terrace_ruin"), (3, "rock_peak"), (4, "hill_shrine"))
+    L.temples((0, "lamp_tower"), (3, "terrace_ruin"), (5, "hill_shrine"))
     return L

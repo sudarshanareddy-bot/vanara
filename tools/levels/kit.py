@@ -336,6 +336,10 @@ class Level:
         """The land swells up here, gently enough to walk. h may be less than nought: a hollow."""
         s.d["rises"].append(s.at(i, dx, dz) + [r, h] + ([flat] if flat else []))
 
+    def stacks(s, *rocks):
+        """Rocks that stand in the sea: (x, z, radius, metres above the water)."""
+        s.d.setdefault("stacks", []).extend([list(q) for q in rocks])
+
     def trap(s, kind, i, dx=0, dz=0, **k):
         s.d["traps"].append({"kind": kind, "at": s.at(i, dx, dz), **k})
 

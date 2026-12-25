@@ -122,6 +122,8 @@ func _ready() -> void:
 	var boulders := SliceBoulders.new()
 	add_child(boulders)
 	boulders.build(self)
+	if not plan.d.stacks.is_empty():
+		add_child(SliceSurf.new(self))
 	_build_ruins()
 	SlicePalace.build_all(self)
 	SliceLitter.build(self)
@@ -673,7 +675,7 @@ func _dress() -> void:
 			x += 1.5
 			var e := world.rim(px, pz)
 			var s := world.country.wet(px, pz)
-			if s > 4.5 and s < 13.0 and r < 0.1:
+			if s > 4.5 and s < 13.0 and r < 0.1 and not plan.realm.water in ["sea", "isle"]: # no lotus grows in salt water
 				_mm_add("k_lotus", Vector3(px, SliceWorld.WATER + 0.03, pz), 0.9 + size * 0.7, yaw, true)
 			if s > -1.5 or world.stony_at(px, pz):
 				continue
@@ -1650,6 +1652,7 @@ uniform sampler2D ripple : hint_normal, repeat_enable, filter_linear_mipmap_anis
 uniform sampler2D foam : repeat_enable, filter_linear_mipmap;
 uniform sampler2D depth_tex : hint_depth_texture, filter_nearest;
 global uniform vec3 hero_chest;
+uniform float sea = 0.0; // 1: long swells roll in to the shore, which lies at +x
 uniform float under_him = 0.0; // how deep the water is where he swims, metres
 uniform vec3 deep_col = vec3(0.008, 0.036, 0.030);
 uniform vec3 shallow_col = vec3(0.045, 0.10, 0.055);
@@ -1669,8 +1672,15 @@ void fragment() {
 	float known = max(deep, clamp(under_him / 4.2, 0.0, 1.0) * (1.0 - smoothstep(0.9, 2.8, distance(wp.xz, hero_chest.xz))));
 	float shore = 1.0 - smoothstep(0.0, 0.35, known);
 	float white = smoothstep(0.6, 0.95, f * 0.7 + shore * 0.55) * 0.55 + smoothstep(0.66, 0.9, streak) * smoothstep(0.45, 0.75, f) * 0.12;
-	ALBEDO = mix(mix(shallow_col, deep_col, known), vec3(0.42, 0.50, 0.46), white);
 	NORMAL_MAP = mix(n1, n2, 0.5);
+	if (sea > 0.0) {
+		float bent = texture(foam, wp.xz * 0.006).r * 9.0 + texture(foam, wp.xz * 0.03 + 0.3).r * 1.6;
+		float w = wp.x * 0.34 - TIME * 0.75 + bent;
+		float crest = pow(0.5 + 0.5 * sin(w), 14.0) * smoothstep(0.42, 0.62, texture(foam, wp.xz * vec2(0.05, 0.02) - vec2(TIME * 0.012, 0.0)).r);
+		white = max(white, crest * smoothstep(0.30, 0.62, f) * 0.8);
+		NORMAL_MAP.x = clamp(NORMAL_MAP.x + cos(w) * 0.10, 0.0, 1.0);
+	}
+	ALBEDO = mix(mix(shallow_col, deep_col, known), vec3(0.42, 0.50, 0.46), white);
 	NORMAL_MAP_DEPTH = 0.55;
 	ROUGHNESS = 0.16 + white * 0.5;
 	SPECULAR = 0.35;
@@ -1688,6 +1698,7 @@ void fragment() {
 		t.as_normal_map = pair[1]
 		t.bump_strength = 6.0
 		m.set_shader_parameter(pair[0], t)
+	m.set_shader_parameter("sea", 1.0 if plan.realm.water == "sea" else 0.0)
 	m.set_shader_parameter("deep_col", SliceRealm.vec(plan.realm.deep))
 	m.set_shader_parameter("shallow_col", SliceRealm.vec(plan.realm.shallow))
 	var mi := MeshInstance3D.new()
