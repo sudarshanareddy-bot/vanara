@@ -144,7 +144,7 @@
 		"at": [0, 0],
 		"turn": 0.0,
 		"cast": {
-			"laghu": {"look": "runner", "at": [0.0, 0.05, 0.85], "face": [0, 6], "fallen": 1},
+			"laghu": {"look": "runner", "at": [0.0, 0.85], "face": [0, 6], "fallen": 1},
 			"chapala": {"look": "chapala", "at": [-3.6, 4.2], "face": [0, 0]},
 			"s1": {"look": "runner", "tint": "c0a070", "at": [2.4, 2.4], "face": [0, 0]},
 			"s2": {"look": "runner", "tint": "b8a0c8", "at": [-3.9, 1.0], "face": [0, 0]},

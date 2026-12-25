@@ -421,7 +421,8 @@ static func clock(secs: float) -> String:
 func anew(place: String, level := "") -> void:
 	var back := title if page == "title" else journey
 	if not main.level.progress.can_continue():
-		return main.begin_from(place, level)
+		main.begin_from(place, level)
+		return
 	_open("anew", back, 0.35)
 	_heading("Begin a new journey?", "", 96)
 	var box := _sheet(100.0, 190.0, 620.0, 300.0)

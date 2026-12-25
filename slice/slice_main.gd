@@ -189,7 +189,8 @@ func _ready() -> void:
 	if next_place != "":
 		var place := next_place
 		next_place = ""
-		return begin_from(place)
+		begin_from(place)
+		return
 	show_title()
 
 

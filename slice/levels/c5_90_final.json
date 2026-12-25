@@ -291,22 +291,22 @@
 			},
 			{
 				"secs": 6.5,
-				"from": ["angada", -1.7, 1.5, 2.2],
-				"at": ["angada", 0.5, 1.35, 0],
-				"to": ["angada", -1.4, 1.5, 1.9],
+				"from": ["angada", 1.5, 1.45, 2.3],
+				"at": ["angada", -0.6, 1.4, 0],
+				"to": ["angada", 1.2, 1.45, 2.0],
 				"says": ["Rama", "I heard you behind me, through all ten of its faces. I did not look back, son of Vali."],
 				"fov": 40,
 				"speaker": "rama",
 				"do": {
-					"rama": {"show": true, "go": ["angada", 1.35, 0, 0.4], "over": 0.01, "face": "angada", "eyes": "angada", "clip": "Idle_Talking"},
-					"angada": {"face": [2, 2], "eyes": "rama"}
+					"rama": {"show": true, "go": ["angada", -1.35, 0, 0.4], "over": 0.01, "face": "angada", "eyes": "angada", "clip": "Idle_Talking"},
+					"angada": {"face": [-3.2, 2], "eyes": "rama"}
 				}
 			},
 			{
 				"secs": 5.0,
-				"from": ["angada", 1.9, 1.5, 1.7],
-				"at": ["angada", 0.1, 1.5, 0],
-				"to": ["angada", 1.6, 1.5, 1.5],
+				"from": ["angada", -0.35, 1.5, 2.1],
+				"at": ["angada", 0, 1.48, 0],
+				"to": ["angada", -0.3, 1.5, 1.8],
 				"says": ["Angada", "There was no need, my lord."],
 				"fov": 36,
 				"do": {"rama": {"clip": "Idle"}, "angada": {"clip": "Idle_Talking", "bend": 0.12}}

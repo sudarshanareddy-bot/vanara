@@ -76,6 +76,8 @@ func _came(n: Node) -> void:
 func _process(_dt: float) -> void:
 	var todo := _new
 	_new = []
+	if not is_instance_valid(level): # another level is being opened
+		return
 	for n in todo:
 		if not is_instance_valid(n) or not n.is_inside_tree() or n.has_meta("dressed") or n.name == "PolyBody" or n is PolyCloth:
 			continue

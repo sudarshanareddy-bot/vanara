@@ -659,9 +659,10 @@ func scene(from: Node, level: SliceLevel) -> void:
 	if take != "":
 		what = lv._mission(take).d
 		for m in lv.missions: # what comes before it has been done, and its rakshasas are gone
+			m.done = true # itself too, or the level plays it a second time over this one
 			if m.id == take:
 				break
-			m.done = true
+		lv.stage = "won" # and nothing follows
 		for g in lv.demons:
 			if is_instance_valid(g):
 				g.queue_free()

@@ -75,6 +75,9 @@ func _title_and_play() -> void:
 	await t._frames(12)
 	t._check(main.menu.page == "title" and _focus() == "Play", "the title opens on Play")
 	await _key(KEY_DOWN)
+	if PolyGame.on: # the test level stands between them
+		t._check(_focus() == "Test level", "down goes to the test level")
+		await _key(KEY_DOWN)
 	t._check(_focus() == "Levels", "down goes to Levels")
 	await _key(KEY_ENTER)
 	await t._frames(8)
@@ -275,7 +278,7 @@ func _lessons() -> void:
 	lv.demons.clear()
 	for i in 90:
 		await t._frames(1)
-	t._check(c.shown == "move", "first he learns to walk (%s)" % c.shown)
+	t._check(c.shown == "move", "first he learns to walk (%s; %s, %.1f, %.1f, %.1f)" % [c.shown, c.visible, main.hud._say_t, main.hud.story_box.modulate.a, c._idle_t])
 	Input.action_press("s_up")
 	for i in 90:
 		await t._frames(1)
@@ -283,7 +286,7 @@ func _lessons() -> void:
 	t._check(SliceCoach.learned.has("move"), "walking is learned by walking")
 	for i in 130:
 		await t._frames(1)
-	t._check(c.shown == "jump", "then to jump (%s)" % c.shown)
+	t._check(c.shown == "jump", "then to jump (%s; %s, %.1f, %.1f)" % [c.shown, c.visible, main.hud._say_t, main.hud.story_box.modulate.a])
 	h.hp = 20.0
 	for i in 60:
 		await t._frames(1)
@@ -301,7 +304,7 @@ func _places() -> void:
 	h.hp = 40.0
 	lv.start_play("vikata")
 	await t._frames(3)
-	t._check(h.position.z > 86.0 and lv.checkpoint.z > 86.0, "one can start before Vikata")
+	t._check(h.position.z > 86.0 and lv.checkpoint.z > 86.0, "one can start before Vikata (%s)" % h.position)
 	lv.back_to_light()
 	await t._frames(3)
 	t._check(h.hp == h.max_hp and h.deaths == 0, "back to the last lamp, and it is no fall")
