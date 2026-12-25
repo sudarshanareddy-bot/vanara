@@ -78,6 +78,7 @@ var country: SliceCountry
 var land := PackedFloat32Array() ## the bare ground as it is drawn, under the boulders
 var stony := PackedByteArray() ## 1 where a boulder lies: nothing grows there
 var stones: Array[Dictionary] = [] ## the boulders: {kind, xf, r}
+var sea: SliceSea ## salt water; he can walk where it has opened
 var x0 := 0 ## corner of the square metres the land is kept in
 var z0 := 0
 var wide := 0 ## and how many there are
@@ -124,6 +125,8 @@ func _init(of: SlicePlan) -> void:
 	for j in deep + 1:
 		for i in wide + 1:
 			heights[j * (wide + 1) + i] = _shape(x0 + i, z0 + j)
+	for c in plan.d.channels:
+		_channel(c)
 	for f in feet:
 		_level_off(f)
 	for p in plan.ponds:
@@ -285,6 +288,18 @@ func _dig(p: Vector4) -> void:
 			heights[k] = lerpf(heights[k], y, smoothstep(-4.0, -0.6, d)) - (0.1 + p.w) * smoothstep(-0.7, 1.7, d)
 
 
+## An arm of the sea across the land: [x, z, which way he crosses it (degrees), half as wide as its bed].
+func _channel(c: Array) -> void:
+	var ahead := Vector2(sin(deg_to_rad(c[2])), cos(deg_to_rad(c[2])))
+	for j in deep + 1:
+		for i in wide + 1:
+			var p := Vector2(x0 + i, z0 + j)
+			var off := absf((p - Vector2(c[0], c[1])).dot(ahead) + _edge.get_noise_2d(p.x * 0.45, p.y * 0.45) * 5.5 * smoothstep(1.0, 10.0, absf((p - Vector2(c[0], c[1])).dot(ahead.orthogonal()))))
+			if off < c[3] + SliceSurge.BANK:
+				var k := j * (wide + 1) + i
+				heights[k] = minf(heights[k], lerpf(WATER - 1.75, heights[k], smoothstep(c[3], c[3] + SliceSurge.BANK, off)))
+
+
 ## Levels the ground where a building stands, easing back over three metres.
 func _level_off(f: Array) -> void:
 	var c := Vector2(f[0], f[1])
@@ -379,7 +394,17 @@ func stony_at(x: float, z: float) -> bool:
 
 
 func over_river(x: float, z: float) -> bool:
-	return height(x, z) < WATER - 0.9
+	return height(x, z) < WATER - 0.9 and not (sea and sea.dry(x, z))
+
+
+## Is this place too deep under water to stand there?
+func sunk(p: Vector3) -> bool:
+	return p.y < WATER - 1.0 and not (sea and sea.dry(p.x, p.z))
+
+
+## How much water stands over this place.
+func water_over(p: Vector3) -> float:
+	return 0.0 if sea and sea.dry(p.x, p.z) else maxf(0.0, WATER - p.y)
 
 
 # ------------------------------------------------------------------ building

@@ -173,10 +173,8 @@
 			"done": {"title": "The sea has let you pass", "lore": "It closes behind you without a sound."},
 			"at": [1.5, 66.0],
 			"yaw": -4.8,
-			"walls": [5, 13],
-			"waves": [19, 40, 3.6, 6.0],
-			"long": 30,
-			"intro": "The tide has come back into the lagoon, and it stands across the sand like a wall. Hold up your hand, as he told you.",
+			"arms": [[10, 4], [28, 4]],
+			"intro": "The tide has come back, and two arms of the sea lie across your way. No one can swim against them. Stand at the edge and hold up your hand, as he told you.",
 			"clear": [[2, 60, 9]]
 		},
 		{
@@ -237,6 +235,7 @@
 	"folk": [{"at": [-2.5, 63], "yaw": 90, "look": "jambavan", "tint": "c8a080", "when": ["done:nets"]}],
 	"ponds": [[10, 34, 5, 0.8], [-24, 46, 5, 0.8]],
 	"places": [{"id": "start", "name": "The start", "what": "The bridge has cut off a lagoon, and the creatures of the sea are dying in it."}],
+	"channels": [[0.7, 75.9, -4.8, 4], [-0.8, 93.9, -4.8, 4]],
 	"ending": {
 		"title": "PEACE",
 		"text": "Since the duel, something in him had been shut like a gate. Tonight, beside the sea, he finds it standing open.",

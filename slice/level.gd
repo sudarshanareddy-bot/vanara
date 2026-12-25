@@ -516,6 +516,7 @@ uniform vec3 sand_col : source_color = vec3(0.62, 0.5, 0.33);
 uniform float paved = 0.0; // 1: the paths are laid with slabs, 2: everything is
 uniform vec3 slab : source_color = vec3(0.5, 0.45, 0.37);
 uniform float sand = -99.0; // ground lower than this is beach
+uniform float tide = -9999.0; // how high the sea stands: the sand is wet as far as the waves run
 uniform float landfall = 9999.0; // south of this the bridge has reached the land: red sand
 varying vec3 wp;
 varying vec3 wn;
@@ -598,6 +599,10 @@ void fragment() {
 		n = mix(n, vec3(0.5, 0.5, 1.0), pool * 0.97);
 		rough = mix(mix(0.92, 0.55, weather.y * max(path, slope)), 0.07, pool);
 	}
+	float washed = smoothstep(tide + 0.62, tide + 0.28, wp.y + (m - 0.5) * 0.25) * (1.0 - tiled);
+	a *= 1.0 - 0.42 * washed;
+	rough = mix(rough, 0.38, washed);
+	n = mix(n, vec3(0.5, 0.5, 1.0), washed * 0.6);
 	ALBEDO = a;
 	EMISSION = (a * 0.8 + vec3(0.05, 0.07, 0.012)) * wave(wp.xz) * 0.5; // the land breathes in, it is not painted
 	NORMAL_MAP = n;
@@ -618,6 +623,8 @@ void fragment() {
 	mat.set_shader_parameter("earth_tint", SliceRealm.vec(r.earth))
 	mat.set_shader_parameter("sand", r.sand)
 	mat.set_shader_parameter("paved", float(plan.d.get("paved", r.paved)))
+	if plan.realm.water in ["sea", "isle"]:
+		mat.set_shader_parameter("tide", float(plan.realm.level))
 	mat.set_shader_parameter("landfall", float(plan.d.get("landfall", 9999.0)))
 	mat.set_shader_parameter("slab", SliceRealm.col(plan.d.get("slab", r.slab)))
 	SliceBoulders.dress(mat)
@@ -793,6 +800,8 @@ func _meadow(pos: Vector3, d: float, r: float, size: float, yaw: float, drift: f
 ## heads run together along the way, tall in the middle and low at the skirt, with
 ## red ixora on one side. Red flowers in tall leaves always mean "crouch here".
 func grow_hide(x: float, z: float, r: float, way := Vector2.ZERO) -> void:
+	if not plan.d.channels.is_empty() and height_at(x, z) < SliceWorld.WATER + 0.2:
+		return
 	var rng := RandomNumberGenerator.new()
 	rng.seed = int(x * 91.0 + z * 57.0)
 	if way == Vector2.ZERO:
@@ -1034,6 +1043,8 @@ func _room_for_tree(x: float, z: float, gap := 4.5) -> bool:
 
 ## A living tree he can climb: the model, and its wood in the solid world.
 func _grow(kind: String, pos: Vector3, tall: float, yaw: float, room := 4.5) -> void:
+	if not plan.d.channels.is_empty() and pos.y < SliceWorld.WATER + 0.2: # an arm of the sea has come here
+		return
 	_tree_spots.append(Vector3(pos.x, pos.z, room))
 	tree_kinds.append([kind, pos.x, pos.z])
 	if world.pond_at(pos.x, pos.z) > -1.2:
@@ -1698,10 +1709,18 @@ func _stone_mesh(size: Vector3) -> ArrayMesh:
 	return st.commit()
 
 
+var sea: SliceSea ## salt water, where there is any
 var water_mat: ShaderMaterial
 
 
 func _build_water() -> void:
+	if plan.realm.water in ["sea", "isle"] and not plan.d.silt:
+		sea = SliceSea.new(self)
+		water_mat = sea.material_override
+		sea.position = Vector3(plan.middle.x, SliceWorld.WATER, plan.middle.y)
+		add_child(sea)
+		world.sea = sea
+		return
 	var sh := Shader.new()
 	sh.code = """
 shader_type spatial;
@@ -1710,7 +1729,6 @@ uniform sampler2D ripple : hint_normal, repeat_enable, filter_linear_mipmap_anis
 uniform sampler2D foam : repeat_enable, filter_linear_mipmap;
 uniform sampler2D depth_tex : hint_depth_texture, filter_nearest;
 global uniform vec3 hero_chest;
-uniform float sea = 0.0; // 1: long swells roll in to the shore, which lies at +x
 uniform float under_him = 0.0; // how deep the water is where he swims, metres
 uniform vec3 deep_col = vec3(0.008, 0.036, 0.030);
 uniform vec3 shallow_col = vec3(0.045, 0.10, 0.055);
@@ -1734,13 +1752,6 @@ void fragment() {
 	white *= 1.0 - 0.8 * silt;
 	float eddies = mix(1.0, 0.82 + 0.42 * smoothstep(0.3, 0.75, streak) + 0.4 * (f - 0.5), silt);
 	NORMAL_MAP = mix(n1, n2, 0.5);
-	if (sea > 0.0) {
-		float bent = texture(foam, wp.xz * 0.006).r * 9.0 + texture(foam, wp.xz * 0.03 + 0.3).r * 1.6;
-		float w = wp.x * 0.34 - TIME * 0.75 + bent;
-		float crest = pow(0.5 + 0.5 * sin(w), 14.0) * smoothstep(0.42, 0.62, texture(foam, wp.xz * vec2(0.05, 0.02) - vec2(TIME * 0.012, 0.0)).r);
-		white = max(white, crest * smoothstep(0.30, 0.62, f) * 0.8);
-		NORMAL_MAP.x = clamp(NORMAL_MAP.x + cos(w) * 0.10, 0.0, 1.0);
-	}
 	ALBEDO = mix(mix(shallow_col, deep_col, known) * eddies, mix(vec3(0.42, 0.50, 0.46), vec3(0.5, 0.36, 0.22), silt), white);
 	NORMAL_MAP_DEPTH = 0.55;
 	ROUGHNESS = 0.16 + white * 0.5;
@@ -1759,7 +1770,6 @@ void fragment() {
 		t.as_normal_map = pair[1]
 		t.bump_strength = 6.0
 		m.set_shader_parameter(pair[0], t)
-	m.set_shader_parameter("sea", 1.0 if plan.realm.water == "sea" else 0.0)
 	m.set_shader_parameter("deep_col", Vector3(0.05, 0.027, 0.012) if plan.d.silt else SliceRealm.vec(plan.realm.deep))
 	m.set_shader_parameter("shallow_col", Vector3(0.078, 0.044, 0.02) if plan.d.silt else SliceRealm.vec(plan.realm.shallow))
 	m.set_shader_parameter("silt", 1.0 if plan.d.silt else 0.0)

@@ -205,12 +205,15 @@ class Level:
         c = s.at(i, dx, dz)
         return s.step("remedy", id, title, i, goal, area=c + [5], hurt=[s.at(i, h[0], h[1]) + [h[2]] for h in hurt], plants=[[p[0]] + s.at(i, p[1], p[2]) + [p[3]] for p in plants], **k)
 
-    def surge(s, id, title, i, j, goal="Go through the sea", walls=(), waves=(), off=6.0, **k):
-        """Water across the way from station i to j: standing walls and running waves (slice/tasks/surge.gd)."""
+    def surge(s, id, title, i, j, goal="Go through the sea", arms=((11, 4),), off=6.0, **k):
+        """Arms of the sea across the way from station i to j, that only the Ocean's gift opens (slice/tasks/surge.gd).
+        arms: (metres along the way, half as wide as the bed); on each side comes 7 m of slope."""
         a, b = s.way[i], s.way[j]
         long = math.hypot(b[0] - a[0], b[1] - a[1])
         ux, uz = (b[0] - a[0]) / long, (b[1] - a[1]) / long
-        return s.step("surge", id, title, i, goal, at=[round(a[0] + ux * off, 1), round(a[1] + uz * off, 1)], yaw=round(math.degrees(math.atan2(ux, uz)), 1), walls=list(walls), waves=list(waves), **k)
+        yaw = round(math.degrees(math.atan2(ux, uz)), 1)
+        s.d.setdefault("channels", []).extend([[round(a[0] + ux * (off + m), 1), round(a[1] + uz * (off + m), 1), yaw, half] for m, half in arms])
+        return s.step("surge", id, title, i, goal, at=[round(a[0] + ux * off, 1), round(a[1] + uz * off, 1)], yaw=yaw, arms=[list(q) for q in arms], **k)
 
     def fight(s, id, title, i, kinds, goal, **k):
         return s.step("fight", id, title, i, goal, guards=s.foes(i, kinds), **k)

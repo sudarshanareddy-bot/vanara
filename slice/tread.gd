@@ -29,7 +29,7 @@ func setup(lv: SliceLevel, skel: Skeleton3D, how_big := 1.0) -> void:
 ## Once a frame. moving: metres a second along the ground.
 func tick(dt: float, at: Vector3, way: Vector3, on_ground: bool, swims: bool) -> void:
 	var speed := Vector2(way.x, way.z).length()
-	depth = maxf(0.0, SliceWorld.WATER - at.y) if on_ground or swims else 0.0
+	depth = level.world.water_over(at) if on_ground or swims else 0.0
 	_t -= dt
 	var b := SliceBits.of(level)
 	if depth > 0.03 or swims:
@@ -72,7 +72,7 @@ func tick(dt: float, at: Vector3, way: Vector3, on_ground: bool, swims: bool) ->
 static func step(lv: SliceLevel, p: Vector3, way: Vector3, hard: float, damp := 0.0, side := 0) -> void:
 	var b := SliceBits.of(lv)
 	var back := -way.normalized() * Vector3(1, 0, 1)
-	var under := SliceWorld.WATER - p.y
+	var under: float = lv.world.water_over(p)
 	if under > 0.02:
 		var top := Vector3(p.x, SliceWorld.WATER + 0.02, p.z)
 		b.ripple(top, 0.45 + 0.4 * hard, 0.6)
