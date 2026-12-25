@@ -112,7 +112,7 @@
 			"main": true,
 			"done": {"title": "The host comes out of the mist", "lore": "All that day, and all that night, it does not cease to come."},
 			"at": [4, 119],
-			"what": "lamp",
+			"what": "banner",
 			"name": "Rama's banner",
 			"hp": 360,
 			"every": 22,
@@ -167,6 +167,7 @@
 	"places": [{"id": "start", "name": "The start", "what": "On the fifth day the last stones are laid, in mist. Then the mist lifts."}],
 	"gift": "ocean",
 	"land": {"middle": [0, 59.0], "half": [21, 83.0]},
+	"landfall": 86.0,
 	"ending": {
 		"title": "THE FIRES OF THE HOST",
 		"text": "That night the host lights its fires round Lanka, and they are more than the stars. High in the ashoka grove someone sees them, and weeps for joy.",

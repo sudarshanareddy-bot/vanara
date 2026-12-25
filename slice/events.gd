@@ -3,7 +3,8 @@ extends Node3D
 ## What happens to the land itself while a level is played: water that rises
 ## and falls, rocks and arrows that come down, people who live there.
 ## In the level's file:
-##   "tides":   [{"when": [facts], "level": metres, "secs": 20}]  the last one whose facts hold
+##   "tides":   [{"when": [facts], "level": metres, "secs": 20}]  the last one whose facts hold;
+##              "then": [level, secs]  and after that it creeps on
 ##   "hazards": [{"kind": "rocks", "when": [facts], "area": [x, z, r], "every": 2.0, "r": 1.7, "dmg": 12}]
 ##              kinds: rocks, arrows, lightning, fire. A ring on the ground warns of each.
 ##   "folk":    [{"at": [x, z], "yaw": 0, "look": "runner", "tint": "ffffff", "clip": "Idle", "when": [facts], "lies": false}]
@@ -16,6 +17,10 @@ var _next := {} ## hazard number -> seconds
 var _falling: Array = [] ## {mark, node, at, t, full, h}
 var _folk: Array = []
 var _sea: Node3D
+var _tide_i := -2 ## which tide runs, since when, and how high the water stood then
+var _tide_t := 0.0
+var _tide_from := 0.0
+var _flotsam: Array = []
 
 
 func setup(level: SliceLevel) -> void:
@@ -63,20 +68,62 @@ func tick(dt: float) -> void:
 
 
 func _tide(dt: float) -> void:
-	if lv.plan.d.tides.is_empty():
+	var ts: Array = lv.plan.d.tides
+	if ts.is_empty():
 		return
-	var want: float = lv.plan.realm.level
-	var secs := 12.0
-	for t in lv.plan.d.tides:
-		if lv.story.holds(t.when):
-			want = t.level
-			secs = t.get("secs", 12.0)
-	var gap := absf(want - SliceCountry.WATER)
-	if gap < 0.001:
-		return
-	SliceCountry.WATER = want if dt <= 0.0 else move_toward(SliceCountry.WATER, want, dt * maxf(gap, 0.6) / secs * 2.0)
+	var now := -1
+	for i in ts.size():
+		if lv.story.holds(ts[i].when):
+			now = i
+	if now != _tide_i or dt <= 0.0:
+		_tide_i = now
+		_tide_t = 0.0
+		_tide_from = SliceCountry.WATER
+	var t: Dictionary = ts[now] if now >= 0 else {"level": lv.plan.realm.level}
+	var secs := float(t.get("secs", 12.0))
+	_tide_t = secs if dt <= 0.0 else _tide_t + dt
+	var y := lerpf(_tide_from, t.level, smoothstep(0.0, secs, _tide_t))
+	if t.has("then") and _tide_t > secs:
+		y = lerpf(t.level, t.then[0], clampf((_tide_t - secs) / float(t.then[1]), 0.0, 1.0))
+	SliceCountry.WATER = y
 	if _sea:
-		_sea.position.y = SliceCountry.WATER
+		_sea.position.y = y
+	if lv.plan.d.silt:
+		_drift(dt)
+
+
+const FLOATS := ["timber", "leaves", "jar", "leaves", "timber", "leaves", "sack", "leaves"]
+
+
+## What a flood carries off: it goes by round him, wherever the water is deep enough.
+func _drift(dt: float) -> void:
+	if _flotsam.is_empty():
+		for k in FLOATS:
+			var n := Node3D.new()
+			var m: Node3D
+			if k == "leaves":
+				m = MeshInstance3D.new()
+				m.mesh = lv.torn_bough()
+			else:
+				m = SliceProps.make(k)
+			n.add_child(m)
+			n.visible = false
+			lv.add_child(n)
+			_flotsam.append(n)
+	var hero := lv.hero.position
+	for i in _flotsam.size():
+		var n: Node3D = _flotsam[i]
+		n.position += Vector3(0.45, 0, 1.45) * dt * (0.8 + 0.05 * i)
+		var deep := SliceCountry.WATER - lv.height_at(n.position.x, n.position.z)
+		n.visible = deep > 0.35 and Vector2(n.position.x - hero.x, n.position.z - hero.z).length() < 26.0
+		if not n.visible:
+			var p := hero + Vector3(randf_range(-20, 16), 0, randf_range(-20, 14))
+			if SliceCountry.WATER - lv.height_at(p.x, p.z) > 0.5 and Vector2(p.x - hero.x, p.z - hero.z).length() > 9.0:
+				n.position = p
+				n.rotation.y = randf() * TAU
+		n.position.y = SliceCountry.WATER - 0.12 + 0.04 * sin(lv.elapsed * 1.7 + i)
+		n.rotation.y += dt * 0.12 * (1 if i % 2 else -1)
+		n.rotation.z = 0.06 * sin(lv.elapsed * 1.3 + i * 2.0)
 
 
 func _drop(h: Dictionary, at: Vector3) -> void:

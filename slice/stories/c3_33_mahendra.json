@@ -20,7 +20,7 @@
 	},
 	"cast": {
 		"jambavan": [{"when": [], "at": [1.6, 1.6], "yaw": 225}],
-		"hanuman": [{"when": ["done:summit", "!said:bye"], "at": [4, 101], "yaw": 180, "size": 2.6}]
+		"hanuman": [{"when": ["done:summit", "!said:bye"], "at": [-6, 101], "yaw": 180, "size": 2.6}]
 	},
 	"talks": [
 		{

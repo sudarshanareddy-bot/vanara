@@ -516,6 +516,7 @@ uniform vec3 sand_col : source_color = vec3(0.62, 0.5, 0.33);
 uniform float paved = 0.0; // 1: the paths are laid with slabs, 2: everything is
 uniform vec3 slab : source_color = vec3(0.5, 0.45, 0.37);
 uniform float sand = -99.0; // ground lower than this is beach
+uniform float landfall = 9999.0; // south of this the bridge has reached the land: red sand
 varying vec3 wp;
 varying vec3 wn;
 varying vec3 pc;
@@ -542,7 +543,12 @@ void fragment() {
 	float tiled = 0.0;
 	if (paved > 0.5) {
 		// hewn slabs, laid in rows, each a little different; the big ones of the bridge are rough
-		tiled = paved > 1.5 ? 1.0 : smoothstep(0.35, 0.6, path);
+		tiled = paved > 1.5 ? 1.0 - smoothstep(-0.35, 0.35, (wp.z - landfall) * 0.35 + (m - 0.5) * 5.0 + (texture(mask, wp.xz * 0.12).r - 0.5) * 2.0) : smoothstep(0.35, 0.6, path);
+		if (paved > 1.5 && tiled < 1.0) { // wind-blown, in low ripples, darker where it lies thin on the stone
+			float ripple = sin(wp.z * 5.2 + texture(mask, wp.xz * 0.06).r * 22.0);
+			a = vec3(0.33, 0.125, 0.065) * mix(0.72, 1.12, smoothstep(0.25, 0.75, texture(mask, wp.xz * 0.09).r)) * (0.94 + 0.07 * ripple) * mix(0.6, 1.0, smoothstep(0.7, 0.0, tiled));
+			n = vec3(0.5, 0.5 + 0.07 * cos(wp.z * 5.2 + texture(mask, wp.xz * 0.06).r * 22.0), 0.99);
+		}
 		vec2 size = paved > 1.5 ? vec2(2.7, 1.9) : vec2(1.5, 1.5);
 		vec2 q = wp.xz / size + (texture(mask, wp.xz * 0.11).rg - 0.5) * (paved > 1.5 ? 0.22 : 0.05);
 		q.x += 0.5 * mod(floor(q.y), 2.0);
@@ -612,6 +618,7 @@ void fragment() {
 	mat.set_shader_parameter("earth_tint", SliceRealm.vec(r.earth))
 	mat.set_shader_parameter("sand", r.sand)
 	mat.set_shader_parameter("paved", float(plan.d.get("paved", r.paved)))
+	mat.set_shader_parameter("landfall", float(plan.d.get("landfall", 9999.0)))
 	mat.set_shader_parameter("slab", SliceRealm.col(plan.d.get("slab", r.slab)))
 	SliceBoulders.dress(mat)
 	var nt := NoiseTexture2D.new()
@@ -1171,11 +1178,12 @@ var _clear := {}
 
 
 ## The same plant, drawn so that it opens up in front of Angada.
-func _see_through(mesh: Mesh, name: String) -> Mesh:
+## wood: the limbs that never fold, which its branches grow from.
+func _see_through(mesh: Mesh, name: String, wood: Mesh = null) -> Mesh:
 	if _clear.has(mesh):
 		return _clear[mesh]
 	var tall := name in TREES or name in TALL # the rest are too low to hide him
-	var out := _with_leaf_middles(mesh) if tall else mesh.duplicate() as ArrayMesh
+	var out := _with_leaf_middles(mesh, wood) if tall else mesh.duplicate() as ArrayMesh
 	for i in out.get_surface_count():
 		var m := out.surface_get_material(i) as BaseMaterial3D
 		if m == null:
@@ -1228,7 +1236,7 @@ const BRANCH_LENGTH := 0.8 ## as cut by tools/prepare_plants.py
 
 ## Copies a plant's mesh, telling every corner of a leaf where that leaf's
 ## middle is. Keeps the simpler far-away versions of the mesh.
-func _with_leaf_middles(mesh: ArrayMesh) -> ArrayMesh:
+func _with_leaf_middles(mesh: ArrayMesh, wood: Mesh = null) -> ArrayMesh:
 	var out := ArrayMesh.new()
 	for s in mesh.get_surface_count():
 		var m := mesh.surface_get_material(s) as BaseMaterial3D
@@ -1249,6 +1257,8 @@ func _with_leaf_middles(mesh: ArrayMesh) -> ArrayMesh:
 						root[b] = root[root[b]]
 						b = root[b]
 					root[b] = a
+			var grown := PackedFloat32Array() # and how far it is from the limb it grows on
+			var heart := PackedVector3Array() # a branch: the middle of the wood beside each corner
 			var sum := PackedVector3Array()
 			sum.resize(vs.size())
 			var count := PackedInt32Array()
@@ -1261,29 +1271,40 @@ func _with_leaf_middles(mesh: ArrayMesh) -> ArrayMesh:
 				sum[a] += vs[i]
 				count[a] += 1
 			if m.resource_name.ends_with("cast_branches"):
-				# lengths of branch, not leaves: all scraps of one length go together
-				var lengths := {}
+				# lengths of branch, not leaves: the scraps of one length that touch go together
+				var cell := {}
 				for i in vs.size():
 					if root[i] == i:
-						var c := sum[i] / count[i]
-						lengths.get_or_add(Vector3i((c / BRANCH_LENGTH).floor()), []).append(i)
+						cell[i] = Vector3i((sum[i] / count[i] / BRANCH_LENGTH).floor())
+				var seen := {}
 				var into := PackedInt32Array(range(vs.size()))
-				for k in lengths:
-					var first: int = lengths[k][0]
-					for i in lengths[k].slice(1):
-						sum[first] += sum[i]
-						count[first] += count[i]
-						into[i] = first
 				for i in vs.size():
-					root[i] = into[root[i]]
+					var a := root[i]
+					while into[a] != a:
+						a = into[a]
+					var key := [cell[root[i]], Vector3i((vs[i] * 500.0).round())]
+					var b: int = seen.get_or_add(key, a)
+					while into[b] != b:
+						b = into[b]
+					if a != b:
+						into[a] = b
+						sum[b] += sum[a]
+						count[b] += count[a]
+				for i in vs.size():
+					var a := root[i]
+					while into[a] != a:
+						a = into[a]
+					root[i] = a
+				heart = _along(vs, root, sum, count)
+				grown = _from_limb(vs, wood)
 			var mids := PackedFloat32Array()
 			mids.resize(vs.size() * 4)
 			for i in vs.size():
-				var c := sum[root[i]] / count[root[i]]
+				var c := sum[root[i]] / count[root[i]] if heart.is_empty() else heart[i]
 				mids[i * 4] = c.x
 				mids[i * 4 + 1] = c.y
 				mids[i * 4 + 2] = c.z
-				mids[i * 4 + 3] = fposmod(root[i] * 0.618034, 1.0)
+				mids[i * 4 + 3] = fposmod(root[i] * 0.618034, 1.0) if heart.is_empty() else grown[i]
 			arrays[Mesh.ARRAY_CUSTOM0] = mids
 			flags = Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
 		var lods := {}
@@ -1299,6 +1320,68 @@ func _with_leaf_middles(mesh: ArrayMesh) -> ArrayMesh:
 			lods[l.edge_length] = list
 		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], lods, flags)
 		out.surface_set_material(s, m)
+	return out
+
+
+## The limbs of a tree that never fold: he climbs them.
+func _limbs(parts: Array) -> Mesh:
+	for p in parts:
+		var m: Material = p[0].surface_get_material(0)
+		if m and m.resource_name.ends_with("cast_wood"):
+			return p[0]
+	return null
+
+
+const NEAR_LIMB := 1.2
+
+
+## How far every corner is from the place where its branch leaves a limb;
+## NEAR_LIMB if there is none so near.
+static func _from_limb(vs: PackedVector3Array, wood: Mesh) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	out.resize(vs.size())
+	out.fill(NEAR_LIMB)
+	if wood == null:
+		return out
+	var limb := {}
+	for v in wood.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+		limb[Vector3i((v * 500.0).round())] = true
+	var joints := {} # cell -> the corners that branch and limb share
+	for v in vs:
+		if limb.has(Vector3i((v * 500.0).round())):
+			joints.get_or_add(Vector3i((v / NEAR_LIMB).floor()), {})[Vector3i((v * 8.0).round())] = v
+	for i in vs.size():
+		var c := Vector3i((vs[i] / NEAR_LIMB).floor())
+		for x in 3:
+			for y in 3:
+				for z in 3:
+					var k := c + Vector3i(x - 1, y - 1, z - 1)
+					if joints.has(k):
+						for v in joints[k].values():
+							out[i] = minf(out[i], vs[i].distance_to(v))
+	return out
+
+
+## For every corner of these lengths of branch the nearest place on the line
+## through the length, so that a branch can thin out to a point like a twig.
+static func _along(vs: PackedVector3Array, root: PackedInt32Array, sum: PackedVector3Array, count: PackedInt32Array) -> PackedVector3Array:
+	var way := PackedVector3Array() # of each length: from its middle towards its farthest corner
+	way.resize(vs.size())
+	for i in vs.size():
+		var off := vs[i] - sum[root[i]] / count[root[i]]
+		if off.length_squared() > way[root[i]].length_squared():
+			way[root[i]] = off
+	var line := PackedVector3Array() # and then the way all its corners lean, which is truer
+	line.resize(vs.size())
+	for i in vs.size():
+		var off := vs[i] - sum[root[i]] / count[root[i]]
+		line[root[i]] += off * off.dot(way[root[i]].normalized())
+	var out := PackedVector3Array()
+	out.resize(vs.size())
+	for i in vs.size():
+		var mid := sum[root[i]] / count[root[i]]
+		var d := line[root[i]].normalized()
+		out[i] = mid + d * (vs[i] - mid).dot(d)
 	return out
 
 
@@ -1323,7 +1406,7 @@ func _mm_build() -> void:
 				for part in e.parts:
 					var mm := MultiMesh.new()
 					mm.transform_format = MultiMesh.TRANSFORM_3D
-					mm.mesh = _see_through(part[0], name) if tree or name in TALL or name.begins_with("k_") or name in LITTLE else part[0]
+					mm.mesh = _see_through(part[0], name, _limbs(e.parts)) if tree or name in TALL or name.begins_with("k_") or name in LITTLE else part[0]
 					mm.instance_count = list.size()
 					for i in list.size():
 						mm.set_instance_transform(i, list[i] * part[1])
@@ -1491,7 +1574,12 @@ func _build_story_props() -> void:
 	ash.uv1_scale = Vector3.ONE * 1.6
 	ash.roughness = 1.0
 	var kin := load("res://slice/assets/angada/angada_shadow.glb") as PackedScene
-	for p in plan.d.fallen:
+	var lost := ["citizen1", "soldier", "citizen3", "scout", "citizen2"]
+	for i in plan.d.fallen.size():
+		var p: Array = plan.d.fallen[i]
+		if PolyGame.on:
+			_lay_down(lost[i % lost.size()], ground(p))
+			continue
 		var c := kin.instantiate() as Node3D
 		c.scale = Vector3.ONE * randf_range(0.8, 0.95)
 		c.position = ground(p)
@@ -1516,40 +1604,10 @@ func _build_story_props() -> void:
 
 
 func war_stake(at: Vector3) -> void:
-	var wood := StandardMaterial3D.new()
-	wood.albedo_color = Color(0.08, 0.05, 0.035)
-	wood.roughness = 0.9
-	var cloth := StandardMaterial3D.new()
-	cloth.albedo_color = Color(0.22, 0.03, 0.02)
-	cloth.roughness = 1.0
-	cloth.cull_mode = BaseMaterial3D.CULL_DISABLED
-	var stake := MeshInstance3D.new()
-	var cy := CylinderMesh.new()
-	cy.top_radius = 0.02
-	cy.bottom_radius = 0.07
-	cy.height = 3.2
-	stake.mesh = cy
-	stake.material_override = wood
-	stake.position = at + Vector3(0, 1.5, 0)
-	stake.rotation = Vector3(randf_range(-0.15, 0.15), 0, randf_range(-0.15, 0.15))
-	add_child(stake)
-	var ban := MeshInstance3D.new()
-	var q := QuadMesh.new()
-	q.size = Vector2(0.6, 1.3)
-	ban.mesh = q
-	ban.material_override = cloth
-	ban.position = Vector3(0.32, 0.7, 0)
-	stake.add_child(ban)
-	var skull := MeshInstance3D.new()
-	var sp := SphereMesh.new()
-	sp.radius = 0.12
-	sp.height = 0.26
-	skull.mesh = sp
-	var bone := StandardMaterial3D.new()
-	bone.albedo_color = Color(0.42, 0.37, 0.3)
-	skull.material_override = bone
-	skull.position = Vector3(0, 1.65, 0)
-	stake.add_child(skull)
+	var b := SliceBanner.make("camp")
+	b.position = at - Vector3(0, 0.1, 0)
+	b.rotation = Vector3(randf_range(-0.12, 0.12), randf_range(-0.5, 0.5), randf_range(-0.12, 0.12))
+	add_child(b)
 
 
 ## The great diya shrine; its lamp has "great": true in the file.
@@ -1656,10 +1714,11 @@ uniform float sea = 0.0; // 1: long swells roll in to the shore, which lies at +
 uniform float under_him = 0.0; // how deep the water is where he swims, metres
 uniform vec3 deep_col = vec3(0.008, 0.036, 0.030);
 uniform vec3 shallow_col = vec3(0.045, 0.10, 0.055);
+uniform float silt = 0.0; // a river in flood: brown, and nobody sees the bottom
 varying vec3 wp;
 void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 void fragment() {
-	vec2 flow = vec2(0.05, 0.16) * TIME;
+	vec2 flow = vec2(0.05, 0.16) * TIME * (1.0 + 1.6 * silt);
 	vec3 n1 = texture(ripple, wp.xz * 0.07 - flow * 0.35).rgb;
 	vec3 n2 = texture(ripple, wp.xz * 0.17 - flow * 0.8).rgb;
 	float raw = texture(depth_tex, SCREEN_UV).r;
@@ -1672,6 +1731,8 @@ void fragment() {
 	float known = max(deep, clamp(under_him / 4.2, 0.0, 1.0) * (1.0 - smoothstep(0.9, 2.8, distance(wp.xz, hero_chest.xz))));
 	float shore = 1.0 - smoothstep(0.0, 0.35, known);
 	float white = smoothstep(0.6, 0.95, f * 0.7 + shore * 0.55) * 0.55 + smoothstep(0.66, 0.9, streak) * smoothstep(0.45, 0.75, f) * 0.12;
+	white *= 1.0 - 0.8 * silt;
+	float eddies = mix(1.0, 0.82 + 0.42 * smoothstep(0.3, 0.75, streak) + 0.4 * (f - 0.5), silt);
 	NORMAL_MAP = mix(n1, n2, 0.5);
 	if (sea > 0.0) {
 		float bent = texture(foam, wp.xz * 0.006).r * 9.0 + texture(foam, wp.xz * 0.03 + 0.3).r * 1.6;
@@ -1680,11 +1741,11 @@ void fragment() {
 		white = max(white, crest * smoothstep(0.30, 0.62, f) * 0.8);
 		NORMAL_MAP.x = clamp(NORMAL_MAP.x + cos(w) * 0.10, 0.0, 1.0);
 	}
-	ALBEDO = mix(mix(shallow_col, deep_col, known), vec3(0.42, 0.50, 0.46), white);
+	ALBEDO = mix(mix(shallow_col, deep_col, known) * eddies, mix(vec3(0.42, 0.50, 0.46), vec3(0.5, 0.36, 0.22), silt), white);
 	NORMAL_MAP_DEPTH = 0.55;
 	ROUGHNESS = 0.16 + white * 0.5;
 	SPECULAR = 0.35;
-	ALPHA = mix(0.55, 0.96, deep);
+	ALPHA = mix(mix(0.55, 0.84 * smoothstep(0.0, 0.035, deep), silt), 0.97, deep);
 }
 """
 	var m := ShaderMaterial.new()
@@ -1699,8 +1760,9 @@ void fragment() {
 		t.bump_strength = 6.0
 		m.set_shader_parameter(pair[0], t)
 	m.set_shader_parameter("sea", 1.0 if plan.realm.water == "sea" else 0.0)
-	m.set_shader_parameter("deep_col", SliceRealm.vec(plan.realm.deep))
-	m.set_shader_parameter("shallow_col", SliceRealm.vec(plan.realm.shallow))
+	m.set_shader_parameter("deep_col", Vector3(0.05, 0.027, 0.012) if plan.d.silt else SliceRealm.vec(plan.realm.deep))
+	m.set_shader_parameter("shallow_col", Vector3(0.078, 0.044, 0.02) if plan.d.silt else SliceRealm.vec(plan.realm.shallow))
+	m.set_shader_parameter("silt", 1.0 if plan.d.silt else 0.0)
 	var mi := MeshInstance3D.new()
 	mi.name = "Water"
 	var q := PlaneMesh.new()
@@ -2919,6 +2981,25 @@ func lay_spear(at: Vector3) -> void:
 	laid.append({"node": n, "t": 0.0})
 
 
+## One of his people who died here. He lies as he fell, in his own clothes, dark with soot.
+func _lay_down(who: String, at: Vector3) -> void:
+	var c := PolyAngada.figure(who, "Death01")
+	c.position = at
+	c.rotation.y = randf() * TAU
+	add_child(c)
+	var ap := c.get_meta("anim") as AnimationPlayer
+	ap.seek(ap.get_animation("Death01").length - 0.01, true)
+	ap.pause()
+	var soot := StandardMaterial3D.new()
+	soot.albedo_color = Color(0.05, 0.04, 0.035, 0.5)
+	soot.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	soot.roughness = 1.0
+	for m in SliceActor._all(c, "MeshInstance3D"):
+		m.material_overlay = soot
+		m.layers = 16 # the stain lies on the ground, it does not paint him
+	SliceFx.stain(self, at, 2.0)
+
+
 # ------------------------------------------------------------------ young palms
 ## Slim young palms he can tear out and swing. They grow back after a while.
 var palms: Array = []
@@ -2929,7 +3010,7 @@ func _plant_palms() -> void:
 	for i in all.size():
 		var at := ground(all[i])
 		var great: bool = i >= plan.d.palms.size()
-		var n := young_palm(GREAT if great else YOUNG)
+		var n := young_palm(GREAT if great else YOUNG, true)
 		add_child(n)
 		n.position = at
 		n.rotation.y = i * 1.7
@@ -2941,7 +3022,8 @@ const GREAT := 5.6 ## only the power of the uprooted tree moves one of these
 
 
 ## A palm of his own height and a half, standing with its foot at the origin.
-func young_palm(high := YOUNG) -> Node3D:
+## rooted: its leaves fold aside like those of any tree when they hide a fight; in his arms they never do.
+func young_palm(high := YOUNG, rooted := false) -> Node3D:
 	const KIND := "k_arecanut1"
 	_mm_load(KIND)
 	var e: Dictionary = _mm[KIND][0]
@@ -2951,7 +3033,7 @@ func young_palm(high := YOUNG) -> Node3D:
 	var root := Node3D.new()
 	for part in e.parts:
 		var m := MeshInstance3D.new()
-		m.mesh = _palm_mesh(part[0], KIND)
+		m.mesh = _see_through(part[0], KIND) if rooted else _palm_mesh(part[0], KIND)
 		m.transform = Transform3D(Basis().scaled(Vector3.ONE * sc), Vector3(-foot.x, 0, -foot.z) * sc) * (part[1] as Transform3D)
 		root.add_child(m)
 	return root
@@ -3477,3 +3559,9 @@ func _separate() -> void:
 					hero.mover.shove(push)
 				else:
 					a.nudge(push)
+
+
+## A bough torn off by the flood, still in leaf.
+func torn_bough() -> Mesh:
+	_mm_load("k_ixora")
+	return _see_through(_mm["k_ixora"][0].parts[0][0], "k_ixora")

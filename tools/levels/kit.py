@@ -336,6 +336,12 @@ class Level:
         """The land swells up here, gently enough to walk. h may be less than nought: a hollow."""
         s.d["rises"].append(s.at(i, dx, dz) + [r, h] + ([flat] if flat else []))
 
+    def coast(s, x):
+        """The water's edge runs along this x, on every level by the sea; the land lies to the right of it."""
+        right = max(w[0] for w in s.way) + 26
+        zs = [w[1] for w in s.way]
+        s.d["land"] = {"middle": [r1((x - 7 + right) / 2), r1((min(zs) + max(zs)) / 2)], "half": [r1((right - x + 7) / 2), r1((max(zs) - min(zs)) / 2 + 24)]}
+
     def stacks(s, *rocks):
         """Rocks that stand in the sea: (x, z, radius, metres above the water)."""
         s.d.setdefault("stacks", []).extend([list(q) for q in rocks])
@@ -359,8 +365,9 @@ class Level:
     def hazard(s, kind, i, r, every, dmg=12, when=None, **k):
         s.d["hazards"].append({"kind": kind, "area": s.at(i) + [r], "every": every, "dmg": dmg, "when": when if when is not None else s._fact(s.last), **k})
 
-    def tide(s, level, secs=20, when=None):
-        s.d["tides"].append({"when": when if when is not None else s._fact(s.last), "level": level, "secs": secs})
+    def tide(s, level, secs=20, when=None, then=None):
+        """then=(level, secs): after that the water creeps on."""
+        s.d["tides"].append({"when": when if when is not None else s._fact(s.last), "level": level, "secs": secs, **({"then": list(then)} if then else {})})
 
     def folk(s, i, looks, r=None, clip="Idle", when=None, turn=0.0, arc=360.0, **k):
         ls = looks.split()

@@ -1080,6 +1080,10 @@ func _draw_voice() -> void:
 	SliceUi.draw_line(draw_layer, Vector2(clampf(s.x - w * 0.5, 30, all.x - w - 30), s.y - 28), name_, font_body, 20, col, 7)
 
 
+func speaking() -> bool:
+	return say_box != null and say_box.visible and _say_t > 0.0
+
+
 ## How far a held button has got, 0 to 1.
 func hold(k: float) -> void:
 	_hold = k

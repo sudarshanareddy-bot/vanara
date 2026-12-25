@@ -260,6 +260,7 @@ def shore():
               intro="On the fifth day the last stones are laid, in mist. Then the mist lifts.", goal="Be the first to set foot on Lanka")
     span(L, 21, 24)
     L.d["sky"] = {"time": "morning", "weather": "mist", "changes": []}
+    L.d["landfall"] = 86.0  # here the bridge ends and the red sand of Lanka begins
     L.lamp("fog", "The Fifth Day", 0, 5, 1)
     L.lamp("beach", "The Last Stone", 3, 4.5, -3)
     for i in (0, 1, 2, 3):
@@ -278,7 +279,7 @@ def shore():
              asks="I am ready, son of Vali. Run!", thanks="Set me down here. I will walk on to his land on my own feet.", danger="An archer on the left! I have him!", sky={"time": "morning", "weather": "clear"}, done=("All who built the bridge saw you run", "From one end of the sea to the other they are shouting your name."))
     L.stand("lakshmana", 4, 4, 0)
     L.fight("landing", "The First upon the Shore", 4, "warrior warrior brute archer scout warrior", "Win the beach", done=("You stand upon Lanka", "The sand is red here. Beyond it are the walls, and beyond the walls is Sita."))
-    L.step("defend", "banner", "The Banner of Rama", 5, "Protect the banner until the host has crossed", at=L.at(5, 0, 1), what="lamp", name="Rama's banner", hp=360, every=22, begin="Plant the banner",
+    L.step("defend", "banner", "The Banner of Rama", 5, "Protect the banner until the host has crossed", at=L.at(5, 0, 1), what="banner", name="Rama's banner", hp=360, every=22, begin="Plant the banner",
            waves=[L.wave(5, "warrior scout archer warrior", 8.4, 0), L.wave(5, "brute brute archer scout", 8.4, 40), L.wave(5, "warrior sorcerer brute archer warrior", 8.4, 70)], lost="The banner falls. Raise it again", done=("The host comes out of the mist", "All that day, and all that night, it does not cease to come."))
     L.stand("shuka", 5, 2, 5)
     L.stand("rama", 5, -2.6, 5)

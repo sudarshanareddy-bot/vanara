@@ -83,6 +83,7 @@ func girth() -> float:
 	return _limb.r(_t) if _limb else 0.0
 
 
+var laden := false ## his arms are full: brushing a tree or a rock he does not climb it (a jump at it still does)
 var lift := 0.0 ## seconds a wind or wings carry him (gifts/)
 
 
@@ -162,7 +163,11 @@ func _ground(h: float, want: Vector3, stick: Vector3, busy: bool) -> void:
 	if floor_kind == "land" and want.length() > 0.1:
 		var g := world.grad(pos.x, pos.z)
 		var rise := g.dot(Vector2(want.x, want.z).normalized())
-		if rise > SliceWorld.STEEP and not busy:
+		if rise > SliceWorld.STEEP and laden:
+			var hill := g.normalized()
+			step -= Vector3(hill.x, 0, hill.y) * maxf(0.0, step.dot(Vector3(hill.x, 0, hill.y)))
+			rise = 0.0
+		elif rise > SliceWorld.STEEP and not busy:
 			_grab_cliff(stick)
 			return
 		if rise > 0.0:
@@ -190,7 +195,7 @@ func _ground(h: float, want: Vector3, stick: Vector3, busy: bool) -> void:
 				if hit.n == Vector3.ZERO and world.touched.steep():
 					hit.n = push.normalized()
 					hit.limb = world.touched
-	if hit.n != Vector3.ZERO and not busy and stick.dot(-hit.n) > 0.2:
+	if hit.n != Vector3.ZERO and not busy and not laden and stick.dot(-hit.n) > 0.2:
 		_push_t += h
 		if _push_t > 0.14 and _take_hold(hit, stick):
 			return

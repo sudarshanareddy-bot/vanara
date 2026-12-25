@@ -176,7 +176,7 @@ void fragment() {
 static func _mat(kind: String, col: Color, blend := "blend_mix") -> ShaderMaterial:
 	if not _shaders.has(kind):
 		var s := Shader.new()
-		var body: String = {"beam": BEAM, "gust": GUST, "front": FRONT, "sea": SEA, "wall": WALL, "frost": FROST, "stroke": STROKE, "sign": SIGN, "shaft": SHAFT, "glow": GLOW}[kind]
+		var body: String = {"beam": BEAM, "gust": GUST, "front": FRONT, "sea": SEA, "wall": WALL, "frost": FROST, "stroke": STROKE, "sign": SIGN, "shaft": SHAFT, "dawn": DAWN, "glow": GLOW}[kind]
 		s.code = body if kind == "frost" else HEAD % blend + body
 		_shaders[kind] = s
 	var m := ShaderMaterial.new()
@@ -515,6 +515,19 @@ static func fire_line(lv: SliceLevel, from: Vector3, dir: Vector3, long: float, 
 	beam(lv, from + Vector3(0, 0.55, 0), from + dir * long + Vector3(0, 0.55, 0), wide * 0.7, Color(1.0, 0.42, 0.1), 0.32)
 
 
+const DAWN := """
+void fragment() {
+	// sunlight running out over the ground: UV.y along it, UV.x across the fan
+	float x = UV.x * 2.0 - 1.0;
+	float side = pow(max(0.0, 1.0 - x * x), 1.4);
+	float rays = 0.62 + 0.38 * sin(x * 13.0 + 0.6) * sin(x * 5.0 - 0.4);
+	float head = min(k * 4.0, 1.0);
+	float along = smoothstep(0.0, 0.06, UV.y) * smoothstep(0.0, 0.14, head * 1.14 - UV.y) * mix(1.0, 0.4, UV.y);
+	ALBEDO = col.rgb * 2.2;
+	ALPHA = side * rays * along * (1.0 - smoothstep(0.55, 1.0, k)) * col.a;
+}
+"""
+
 const SHAFT := """
 void vertex() {
 	vec3 r = normalize(vec3(INV_VIEW_MATRIX[0].x, 0.0, INV_VIEW_MATRIX[0].z));
@@ -565,3 +578,29 @@ static func _facing(on: Node3D, at: Vector3, q: Mesh, kind: String, c: Color, se
 	var n := _put(on, q, m)
 	n.global_transform = Transform3D(Basis(), at)
 	_live(n, m, secs)
+
+
+## A fan of light laid over the land from `at` towards `dir`: where it goes, there it burns.
+static func dawn(on: SliceLevel, at: Vector3, dir: Vector3, far: float, wide: float, c: Color, secs: float) -> void:
+	const ROWS := 14
+	const COLS := 6
+	var t := SurfaceTool.new()
+	t.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var across := dir.cross(Vector3.UP).normalized()
+	for i in ROWS + 1:
+		var v := float(i) / ROWS
+		for j in COLS + 1:
+			var u := float(j) / COLS
+			var p := at + dir * far * v + across * (u - 0.5) * lerpf(0.9, wide, v)
+			p.y = on.height_at(p.x, p.z) + 0.09
+			t.set_uv(Vector2(u, v))
+			t.add_vertex(p - at)
+	for i in ROWS:
+		for j in COLS:
+			var q := i * (COLS + 1) + j
+			for n in [q, q + 1, q + COLS + 1, q + 1, q + COLS + 2, q + COLS + 1]:
+				t.add_index(n)
+	var m := _mat("dawn", c, "blend_add")
+	var f := _put(on, t.commit(), m)
+	f.global_position = at
+	_live(f, m, secs)

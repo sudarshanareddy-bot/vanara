@@ -271,7 +271,7 @@ def leap():
     L = Level("c2_32_leap", 32, 2, "A Hundred Yojanas", [(6, 0, 9), (-8, 20, 7), (0, 40, 0), (-8, 62, 7), (4, 82, 0), (-5, 100, 9)],
               realm="shore", sky=("morning", "clear"), source="Valmiki, Kishkindha Kanda 64 to 67",
               intro="The sea has no far shore. One after another the mightiest of the vanaras say how far they can leap, and none can leap so far.", goal="Learn who can cross the sea")
-    L.d["land"] = {"middle": [6.0, 50.0], "half": [32.0, 74.0]}  # the water's edge lies at x = -19, close to the way
+    L.coast(-19)
     low = [(-23.5, 25, 2.5, 0.9), (-30, 30, 2.4, 1.3), (-35, 36.5, 2.5, 1.1), (-30, 43, 2.3, 1.7), (-35.5, 49, 2.4, 1.4), (-29, 55, 2.6, 1.2)]
     high = [(-23.5, 67, 2.5, 1.9), (-30, 72, 2.4, 3.0), (-36, 78.5, 2.4, 4.0), (-31, 86, 2.4, 5.0), (-37, 93, 2.5, 6.0), (-31, 101, 2.7, 7.2)]
     L.stacks(*low, *high, (-45, 20, 3.0, 2.2), (-49, 44, 2.6, 4.5), (-46, 62, 2.2, 1.0), (-52, 82, 3.4, 6.5), (-48, 108, 2.8, 3.2), (-27, 12, 1.6, 0.6), (-25, 112, 2.2, 1.6), (-41, 60, 1.5, 0.4))

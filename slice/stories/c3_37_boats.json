@@ -18,7 +18,7 @@
 			}
 		]
 	},
-	"cast": {"chapala": [{"when": [], "at": [1.6, 1.6], "yaw": 225}], "shuka": [{"when": ["done:captain", "!said:ice"], "at": [-12, 79], "yaw": 180}]},
+	"cast": {"chapala": [{"when": [], "at": [1.6, 1.6], "yaw": 225}], "shuka": [{"when": ["done:captain", "!said:ice"], "at": [-13, 80], "yaw": 180}]},
 	"talks": [
 		{
 			"id": "count",

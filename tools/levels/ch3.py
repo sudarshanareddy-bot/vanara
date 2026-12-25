@@ -5,11 +5,13 @@ import moments
 
 @level
 def mahendra():
-    L = Level("c3_33_mahendra", 33, 3, "Hanuman's Leap", [(0, 0, 8), (14, 16, 6), (8, 34, 8), (-12, 46, 7), (-6, 64, 8), (12, 76, 7), (4, 96, 10)],
-              realm="hills", sky=("morning", "clear"), source="Valmiki, Sundara Kanda 1, and a side story",
+    L = Level("c3_33_mahendra", 33, 3, "Hanuman's Leap", [(0, 0, 8), (14, 16, 6), (8, 34, 8), (-12, 46, 7), (-6, 64, 8), (8, 76, 7), (-6, 96, 9)],
+              realm="cliffs", sky=("morning", "clear"), source="Valmiki, Sundara Kanda 1, and a side story",
               intro="Hanuman is gathering his strength to leap. The mountain is breaking beneath his feet.", goal="Clear the mountain before Hanuman leaps")
     L.d["country"] = {"hills": 1, "places": [dict(MAHENDRA, at=[150, 230], h=130)]}
     L.rise(6, 9, 30, 8)
+    L.coast(-23)  # the summit is bare rock, and falls straight into the sea
+    L.stacks((-13.5, 97.5, 6.0, 13.6), (-19, 104, 4.2, 9.5), (-19.5, 91, 4.4, 8.5), (-24, 98, 3.4, 4.0), (-31, 88, 2.6, 1.6), (-34, 107, 3.2, 3.0), (-46, 95, 3.0, 5.0), (-27, 74, 2.6, 2.0), (-30, 56, 3.0, 3.4), (-26, 38, 2.4, 1.4))
     L.build("hut", 2, 11, 2, -1.4, 0.9)
     L.build("pillar_carved", 4, -8, 3, 0.5, 0.85)
     L.build("arch", 5, 0, 0, 0.4, 1.1)
@@ -50,16 +52,18 @@ def mahendra():
            ("hanuman", [0.5, 0.5, 0.5], [0.55, 0.4, 0.95], "Valmiki, Sundara Kanda 1", "He leapt. The trees of the mountain were torn up and flew behind him, as friends go a little way with one who is leaving, and they fell in blossom upon the sea."),
            ("search", [0.35, 0.45, 0.6], [0.5, 0.45, 0.9], "Valmiki, Sundara Kanda 1", "Mainaka, the golden mountain, rose from the waves so that he might rest. He touched it with his hand, and flew on. \"There is no rest for me,\" he said, \"until Rama's work is done.\""))
     L.temples((2, "rock_peak"), (4, "hill_shrine"), (6, "mandapa_ruin"), (3, "well"))
-    moments.leap(lambda cast, shots, **k: L.epilogue(6, cast, shots, **k))
+    moments.leap(lambda cast, shots, **k: L.epilogue(6, cast, shots, turn=-90, dx=-8.6, dz=1.5, **k))
     return L
 
 
 @level
 def camp():
-    L = Level("c3_34_camp", 34, 3, "Waiting for Hanuman", [(0, 0, 9), (16, 14, 7), (6, 34, 8), (-12, 46, 7), (10, 60, 8), (-4, 80, 9)],
+    L = Level("c3_34_camp", 34, 3, "Waiting for Hanuman", [(-6, 0, 9), (10, 14, 7), (0, 34, 8), (-9, 46, 7), (6, 60, 8), (-7, 80, 9)],
               realm="shore", sky=("day", "clear"), source="Side story", intro="No food, no water and no news. All of them look to Angada, and he can fight none of it.", goal="Build a camp on the shore")
+    L.coast(-19)  # the sea is in sight from the camp
+    L.stacks((-25, 14, 2.4, 1.6), (-29, -6, 3.0, 3.2), (-27, 52, 2.4, 1.2), (-33, 76, 3.2, 4.0))
     L.build("hut", 0, 11, 6, -1.8, 0.9)
-    L.build("hut", 0, -11, 5, 1.6, 0.9)
+    L.build("hut", 0, -3, 12, 2.6, 0.9)
     L.build("pillar_carved", 3, -8, 3, 0.5, 0.85)
     L.build("elephant_stone", 4, 9, 4, -2.2, 0.9)
     L.lamp("camp", "Shore Camp", 0, 6, 1)
@@ -86,8 +90,8 @@ def camp():
     L.step("gift", "varuna", "The Lord of Waters", 4, "Pray at the spring", area=L.at(4, 0, 5) + [5], gives="varuna", says="You dug with your own hands, and gave to everyone before you drank. So a king does. I am Varuna. The waters know you now.",
            done=("Varuna's water", "Varuna, lord of the waters, was the father of Sushena. Sushena was the father of Tara."))
     L.card("varuna", "Tara's Grandfather", "Valmiki", "Bala Kanda 17", "The gods sent sons among the vanaras. Varuna, lord of waters, was the father of Sushena, the healer. Sushena's daughter was Tara, Angada's mother.\n\nSo Angada has Indra for a grandfather on one side and Varuna for a great-grandfather on the other.", "council", [0.4, 0.5, 0.5])
-    L.step("carry", "jars", "Water for the Host", 5, "Carry water to the camp", items=[L.at(4, -3, 5), L.at(4, 3, 5), L.at(4, 0, 6.5)], to=[L.at(0, 0, 4) + [0]], what="jar", name="Water jar", pace=0.7, done=("Everyone has drunk", "Angada drinks last. A leader drinks last. Jambavan sees it, and is silent."))
-    L.step("defend", "night", "The First Night", 0, "Protect the camp fire until dawn", at=L.at(0, 0, 2), what="lamp", name="The camp fire", hp=340, every=22, begin="Light the camp fire", sky={"time": "dusk", "weather": "clear"},
+    L.step("carry", "jars", "Water for the Host", 5, "Carry water to the camp", items=[L.at(4, -3, 5), L.at(4, 3, 5), L.at(4, 0, 6.5)], to=[L.at(0, 0, 4) + [0]], what="jar", name="Water jar", pace=0.7, sky={"time": "night", "weather": "clear"}, done=("Everyone has drunk", "Angada drinks last. A leader drinks last. Jambavan sees it, and is silent."))
+    L.step("defend", "night", "The First Night", 0, "Protect the camp fire until dawn", at=L.at(0, 0, 2), what="campfire", name="The camp fire", hp=340, every=22, begin="Light the camp fire", sky={"time": "sunrise", "weather": "clear"},
            waves=[L.wave(0, "warrior scout scout archer", 8.5, 20), L.wave(0, "brute warrior archer scout", 8.5, 70), L.wave(0, "warrior warrior sorcerer brute archer", 8.5, 0)], lost="They have trampled the fire. Light it again", done=("Morning", "The sun rises, and no one is lost. Jambavan bows his white head to the prince."))
     L.ending("The Fire on the Shore", "Every night they kept it burning, so that one who was far away could find them in the dark.")
     L.film("ending", ("hanuman", [0.4, 0.5, 0.5], [0.5, 0.45, 0.9], "Valmiki, Sundara Kanda 1 and 2", "Far out, a demon seized Hanuman by his shadow, and he killed her and flew on. At evening he stood on the farther shore, and saw Lanka upon its mountain, golden, vast, and guarded on every side."))
@@ -97,10 +101,12 @@ def camp():
 
 @level
 def boats():
-    L = Level("c3_37_boats", 37, 3, "Boats Without Lamps", [(0, 0, 6), (-12, 14, 6), (0, 30, 8), (-14, 44, 8), (2, 58, 7), (-12, 74, 9)],
+    L = Level("c3_37_boats", 37, 3, "Boats Without Lamps", [(0, 0, 6), (-12, 14, 6), (0, 30, 8), (-13, 44, 8), (-4, 59, 7), (-13, 75, 9)],
               realm="shore", sky=("night", "clear"), source="Side story", gift="varuna", intro="Boats without lamps are coming in from the sea. Ravana knows that you are here.", goal="Find out who has landed")
     for q in [(2, 8, 3), (3, 8, -4), (5, 9, 3)]:
         L.build("pillar_carved", *q, 0.4, 0.8)
+    L.coast(-22.5)
+    L.stacks((-31, 30, 2.6, 1.8), (-34, 66, 3.0, 3.0), (-30, 90, 2.4, 1.0))
     L.d["hides"] += [L.at(1, 4, 3) + [1.7], L.at(2, 5, -4) + [1.7], L.at(2, -5, 4) + [1.7], L.at(3, 5, 5) + [1.8], L.at(3, -5, -4) + [1.6], L.at(2, 0, 7) + [1.6], L.at(4, 4, -4) + [1.7]]
     L.lamp("dune", "Behind the Dune", 0, 4, 2)
     L.lamp("wreck", "The Old Wreck", 4, 5, -3)
@@ -115,7 +121,7 @@ def boats():
            guards=[{"name": "watch", "kind": "warrior", "beat": [L.at(2, -4, 2), L.at(2, 4, 3)]}, {"name": "scout", "kind": "scout", "beat": [L.at(3, -5, -5), L.at(3, 5, -2), L.at(3, 0, 5)]}, {"name": "bow", "kind": "archer", "at": L.at(3, 6, 2), "looks": [200, 120]}, {"name": "drummer", "kind": "warrior", "at": L.at(3, 3, 1), "looks": [180, 260]}],
            captives=[{"at": L.at(2, -5, 0), "yaw": 90, "says": "The gods bless you, prince! My brother is chained by the wreck!", "tint": "c8a888", "who": "Fisherman"}, {"at": L.at(3, -4, 2), "yaw": 60, "says": "For three days they have beaten us to the oars.", "tint": "b89878", "who": "Fisherman"}, {"at": L.at(3, 1, 6), "yaw": 190, "says": "They have seen us! The drum!", "tint": "d8b898", "who": "Fisherman"}],
            reinforce=[["scout"] + L.at(4, 0, 2), ["warrior"] + L.at(4, 3, 0)], done=("The fishermen are free", "They do not flee. They ask for spears."))
-    L.step("marks", "freeze", "Close the Bay", 4, "Freeze the boats with Varuna's water", what="boat", by="varuna", marks=[L.at(4, -4, 2), L.at(4, 2, 4), L.at(5, 3, -4), L.at(5, -4, -3)], guards=L.foes(4, "warrior scout archer", 6), done=("The sea stands still", "Nine boats lie fast in a white bay. No news will reach Lanka tonight."))
+    L.step("marks", "freeze", "Close the Bay", 4, "Freeze the boats with Varuna's water", what="boat", by="varuna", marks=[[-20.5, 54], [-21, 61.5], [-21.5, 69], [-21, 77]], guards=L.foes(4, "warrior scout archer", 6), done=("The sea stands still", "Nine boats lie fast in a white bay. No news will reach Lanka tonight."))
     L.fight("captain", "Battle on the Ice", 5, "warrior warrior brute archer scout", "Defeat the landing party", done=("One is left", "He is sitting alone on the last boat, with his hands upon his knees. He makes no move to flee."))
     L.stand("shuka", 5, 0, 5)
     L.talk("ice", "shuka", 5, [

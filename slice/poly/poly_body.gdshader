@@ -63,7 +63,7 @@ void fragment() {
 			discard;
 		}
 		c = mix(c, vec3(0.012), smoothstep(-0.5, 0.0, eaten));
-		EMISSION += vec3(1.0, 0.3, 0.05) * smoothstep(-0.05, 0.12, eaten) * 5.0;
+		EMISSION += vec3(1.0, 0.3, 0.05) * smoothstep(-0.05, 0.12, eaten) * mix(3.0, 0.9, burn); // glowing coal, not sparks of white: what is left last is nearly ash
 	}
 	ALBEDO = c;
 }
