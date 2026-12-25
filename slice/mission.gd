@@ -87,6 +87,7 @@ func _build_captive(c: Dictionary) -> void:
 	add_child(n)
 	_rod(Vector3(0, -0.2, -0.26), Vector3(0, 2.25, -0.26), 0.075, _mat(Color(0.15, 0.09, 0.055)), n)
 	var who := SliceVanara.new()
+	who.set_meta("who", PolyGame.of_crowd("runner", "", hash(at.round())))
 	n.add_child(who)
 	who.setup("runner", Color(c.get("tint", "ffffff")))
 	who.anim_names["idle"] = "Idle_Hurt"

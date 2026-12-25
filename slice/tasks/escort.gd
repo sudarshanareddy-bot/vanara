@@ -16,6 +16,7 @@ var _sent: Array = []
 var _fear_t := 0.0
 var _far_t := 0.0
 var _bow_t := 1.0
+var _twin := "" ## who he is in the story's cast, "" if he is not in it
 
 
 func first() -> Dictionary:
@@ -35,9 +36,13 @@ func start() -> void:
 	if done:
 		return
 	who = SliceVanara.new()
+	if PolyGame.on:
+		who.set_meta("who", PolyGame.by_name(d.name))
 	add_child(who)
 	who.setup(d.look if SliceVanara.LOOKS.has(d.look) else "runner", Color(d.tint))
 	who.position = _at(d.at)
+	_twin = lv.story.known_as(d.name) if lv.story else ""
+	who.visible = _twin == ""
 	ward = SliceWard.new().setup(d.hp, 0.45)
 	who.add_child(ward)
 	ward.struck.connect(_on_struck)
@@ -52,6 +57,35 @@ func goals() -> Array:
 	return [who.position]
 
 
+## The one he has just spoken with in the story and the one who comes along are
+## the same person: never two of him at once.
+func _step_in() -> void:
+	who.visible = true
+	var fig := lv.story.fig_of(_twin)
+	if fig is SliceVanara and not fig is SliceAlly and fig.position.distance_to(who.position) < 12.0:
+		who.position = fig.position
+		who.rotation.y = fig.rotation.y
+		who.facing = fig.rotation.y
+		lv.story.take_over(_twin).queue_free()
+		_enter()
+		if d.asks != "":
+			lv.hud.say(d.name, d.asks, 5.0)
+
+
+## At the end of the way he who is no climber stands there until the story has
+## him again, or until nobody looks.
+func _process(_dt: float) -> void:
+	if not done or not is_instance_valid(who) or not who.bare or who.is_queued_for_deletion():
+		return
+	var fig: Node3D = lv.story.fig_of(_twin) if _twin != "" else null
+	if fig and fig.position.distance_to(who.position) < 12.0:
+		fig.position = who.position
+		fig.rotation.y = who.rotation.y
+		who.queue_free()
+	elif who.position.distance_to(lv.hero.position) > 32.0:
+		who.queue_free()
+
+
 func _foe_near() -> bool:
 	return lv.demons.any(func(g): return is_instance_valid(g) and not g.dead and not g.unaware() and g.position.distance_to(who.position) < 13.0)
 
@@ -60,6 +94,8 @@ func tick(dt: float) -> bool:
 	if done or not is_instance_valid(who):
 		return false
 	var h := lv.hero
+	if not entered and _twin != "":
+		_step_in()
 	var far := who.position.distance_to(h.position)
 	who.eyes.at = h.position + Vector3(0, 1.55, 0) if far < 8.0 else Vector3.INF
 	if not _going:
@@ -220,6 +256,10 @@ func reset() -> void:
 func _finish() -> void:
 	super()
 	_going = false
+	if who.bare: # men and birds do not leap into the trees
+		who.eyes.at = Vector3.INF
+		who.play_clip("Idle", 0.4)
+		return
 	var up := who.position + Vector3(0, 7, 14)
 	var least := INF
 	for t in lv._tree_spots:
@@ -244,6 +284,7 @@ func recall(s: Dictionary) -> void:
 		who.queue_free()
 		who = null
 	elif int(s.get("leg", 0)) > 0 and is_instance_valid(who):
+		who.visible = true
 		_leg = clampi(int(s.leg), 0, d.path.size() - 1)
 		_going = true
 		who.position = _at(d.path[_leg - 1])

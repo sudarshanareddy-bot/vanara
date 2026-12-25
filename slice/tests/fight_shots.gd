@@ -554,3 +554,17 @@ func _things() -> void:
 	await _wait(1.4)
 	for th in lv.loose.all:
 		print("THING ", th.kind, " ", th.state, " ", th.node.global_position)
+
+
+## He prays at the altar of a god: he sits down, prays, stands up. scene=pray level=c1_14_armies
+func _pray() -> void:
+	for m in lv.missions:
+		if m is SliceGiftStep:
+			m.d.after = ""
+			var at: Vector3 = lv.ground(m.d.area)
+			await _spot(at + Vector3(-1.2, 0, -1.2))
+			look_at_side = Vector3(-0.9, 0.3, 0.5).normalized()
+			await _wait(0.6)
+			await _press("s_interact", 24 * 4)
+			await _wait(4.0)
+			return

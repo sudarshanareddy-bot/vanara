@@ -142,6 +142,11 @@ func _ready() -> void:
 	iron.emission_enabled = true
 	iron.emission = Color(0.9, 0.2, 0.03)
 	iron.emission_energy_multiplier = 0.22
+	var ring := TorusMesh.new() # one link for all of them
+	ring.inner_radius = 0.2
+	ring.outer_radius = 0.36
+	ring.rings = 14
+	ring.ring_segments = 8
 	for q in CHAINS:
 		var c := Node3D.new()
 		c.top_level = true
@@ -149,9 +154,6 @@ func _ready() -> void:
 		_chains.append(c)
 		for i in 18:
 			var m := MeshInstance3D.new()
-			var ring := TorusMesh.new()
-			ring.inner_radius = 0.2
-			ring.outer_radius = 0.36
 			m.mesh = ring
 			m.material_override = iron
 			var a := TAU * i / 18.0

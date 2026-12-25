@@ -59,7 +59,9 @@ func show_line(who: String, what: String, last: bool) -> void:
 	_last = last
 	var w := minf(WIDE, _root.get_viewport_rect().size.x - 80.0)
 	_words.size = Vector2(w - 112, 10)
-	var tall := 54.0 + _words.get_line_count() * _words.get_line_height() + 28.0
+	# counted from the words themselves: the label still knows only the width of the line before
+	var lines := roundf(SliceUi.body_font().get_multiline_string_size(what, HORIZONTAL_ALIGNMENT_LEFT, w - 114, 27).y / SliceUi.body_font().get_height(27))
+	var tall := 54.0 + lines * (_words.get_line_height() + _words.get_theme_constant("line_spacing")) + 24.0
 	SliceUi.pin(_leaf, Control.PRESET_CENTER_BOTTOM, Vector2(-w * 0.5, -tall - 66.0), Vector2(w, tall))
 	SliceUi.pin(_keys, Control.PRESET_CENTER_BOTTOM, Vector2(-w * 0.5, -56), Vector2(w - 6.0, 40))
 	_keys.queue_redraw()

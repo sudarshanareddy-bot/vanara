@@ -199,7 +199,7 @@
 			"clear": [[10, 102, 10]]
 		},
 		{
-			"type": "talk",
+			"type": "scene",
 			"id": "afar",
 			"title": "The Brother",
 			"kicker": "CHAPTER ONE",
@@ -208,17 +208,80 @@
 			"entry": [10, 102],
 			"after": "summit",
 			"main": true,
-			"lines": [
-				["angada", "That is my uncle. He stands as my father stands."],
-				["sugriva", "You there, upon the rock! Whose son are you?"],
-				["angada", "I am Angada. I am the son of Vali."],
-				[
-					"sugriva",
-					"Angada. I carried you on these shoulders before you could walk. Go home, child. I beg you, be inside the walls before evening."
-				],
-				["angada", "He wept when he spoke my name. Is that how a traitor weeps?"]
+			"cast": {
+				"angada": {"at": [0, -5.5], "face": "sugriva"},
+				"sugriva": {"look": "king", "tint": "f2d2a4", "at": [0, 5.5], "face": [0, -5.5]},
+				"hanuman": {"look": "hanuman", "at": [-1.9, 6.6], "face": [0, -5.5]},
+				"rama": {"look": "prince", "tint": "7f93a8", "at": [2.6, 8.6], "face": [0, -5.5], "bow": true},
+				"lakshmana": {"look": "prince", "at": [4.0, 8.2], "face": [0, -5.5], "bow": true}
+			},
+			"shots": [
+				{
+					"secs": 5.0,
+					"from": ["angada", -0.95, 1.95, -2.3],
+					"at": ["sugriva", 0, 1.2, 0],
+					"to": ["angada", -0.8, 1.85, -1.9],
+					"says": ["Angada", "That is my uncle. He stands as my father stands."],
+					"fov": 36,
+					"sky": ["morning", "clear"],
+					"do": {"sugriva": {"eyes": "angada"}},
+					"fx": [[0.3, "sound:bell", -10.0, 0.8]]
+				},
+				{
+					"secs": 4.5,
+					"from": ["sugriva", 1.1, 1.55, 3.3],
+					"at": ["sugriva", -0.25, 1.35, 0],
+					"to": ["sugriva", 0.95, 1.55, 2.9],
+					"says": ["Sugriva", "You there, upon the rock! Whose son are you?"],
+					"fov": 30,
+					"speaker": "sugriva"
+				},
+				{
+					"secs": 4.5,
+					"from": ["angada", 0.9, 1.5, 2.2],
+					"at": ["angada", 0, 1.54, 0],
+					"to": ["angada", 0.75, 1.5, 1.9],
+					"says": ["Angada", "I am Angada. I am the son of Vali."],
+					"do": {"angada": {"eyes": "sugriva"}},
+					"fov": 34,
+					"speaker": "angada"
+				},
+				{
+					"secs": 5.5,
+					"from": ["sugriva", 0.9, 1.55, 2.5],
+					"at": ["sugriva", 0, 1.52, 0],
+					"to": ["sugriva", 0.7, 1.55, 2.1],
+					"says": ["Sugriva", "Angada. I carried you on these shoulders before you could walk."],
+					"do": {"sugriva": {"bend": 0.12, "clip": "Idle_Talking"}},
+					"fov": 30,
+					"speaker": "sugriva"
+				},
+				{
+					"secs": 5.5,
+					"from": ["sugriva", 0.7, 1.55, 2.1],
+					"at": ["sugriva", 0, 1.52, 0],
+					"to": ["sugriva", 0.6, 1.55, 1.85],
+					"says": ["Sugriva", "Go home, child. I beg you, be inside the walls before evening."],
+					"cut": false,
+					"fov": 30,
+					"speaker": "sugriva"
+				},
+				{
+					"secs": 6.0,
+					"from": ["angada", 1.5, 1.65, 1.1],
+					"at": ["angada", 0.1, 1.54, 0.2],
+					"to": ["angada", 1.3, 1.6, 0.9],
+					"says": ["Angada", "He wept when he spoke my name. Is that how a traitor weeps?"],
+					"fov": 36,
+					"do": {
+						"sugriva": {"go": [-0.4, 0, 9.5], "over": 6.0, "clip": "Walk", "ease": false, "face": [-0.5, 14], "bend": 0.2},
+						"angada": {"bend": 0.1}
+					}
+				}
 			],
-			"clear": [[10, 102, 9]]
+			"turn": 37,
+			"at": [10, 102.5],
+			"clear": [[10.0, 102.0, 11]]
 		}
 	],
 	"lamps": [
@@ -234,7 +297,7 @@
 		["lion_seated", 14.4, 21.5, -2.27, 1.0],
 		["mandapa_ruin", 26.6, 25.8, -1.22, 1.0],
 		["hill_shrine", -6.0, 83.0, 3.14, 1.0],
-		["rock_peak", -12.0, 102.0, 1.57, 1.0],
+		["rock_peak", -13.0, 102.0, 1.57, 1.0],
 		["doorway", -1.2, 52.3, -1.75, 1.0]
 	],
 	"hills": [
@@ -251,9 +314,10 @@
 		[-19.5, 8.5, 7.0, 6.1],
 		[-25.6, 31.3, 7.5, 5.9],
 		[-26.4, 29.8, 3.9, 4.4],
-		[-29.7, 91.5, 7.5, 6.5],
-		[-30.0, 91.1, 3.9, 4.9],
-		[-7.5, -14.1, 7.8, 5.4]
+		[-11.3, -12.0, 8.0, 4.0],
+		[-11.7, -11.9, 4.2, 3.0],
+		[-28.9, 115.5, 7.0, 6.1],
+		[-29.0, 114.1, 3.7, 4.6]
 	],
 	"rises": [[10, 102, 26, 6, 7]],
 	"animals": [
@@ -271,8 +335,8 @@
 	],
 	"camps": [],
 	"folk": [
-		{"at": [19, 115], "yaw": 210, "look": "king", "tint": "f2d2a4", "clip": "Idle", "when": ["done:sun"]},
-		{"at": [22, 113], "yaw": 220, "look": "hanuman", "clip": "Idle", "when": ["done:sun"]}
+		{"at": [19, 115], "yaw": 210, "look": "king", "tint": "f2d2a4", "clip": "Idle", "when": ["done:sun", "!entered:afar"]},
+		{"at": [22, 113], "yaw": 220, "look": "hanuman", "clip": "Idle", "when": ["done:sun", "!entered:afar"]}
 	],
 	"places": [
 		{

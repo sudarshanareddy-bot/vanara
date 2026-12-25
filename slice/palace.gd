@@ -232,5 +232,5 @@ func _throne(p: Vector2) -> void:
 	face.material_override = SliceArsenal._mat(Color(0.95, 0.62, 0.2), 0.42, 0.8) # beaten gold, not paint
 	face.transform = Transform3D(Basis(Vector3.UP, PI) * Basis.from_scale(Vector3.ONE * 0.62), Vector3(0, 2.75, 0.55))
 	seat.add_child(face)
-	face.visible = _face # the sun-face of Lanka; Ayodhya's throne has none
+	face.visible = _face and not PolyGame.on # the sun-face of Lanka; Ayodhya's throne has none, and ten sculpted heads need none above them
 	level.world.add_box(p + Vector2(0, 1.15), Vector2(1.2, 0.75), 0.0, at.y, at.y + 3.6)

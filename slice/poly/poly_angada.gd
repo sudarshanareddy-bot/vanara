@@ -40,7 +40,7 @@ static func figure(who: String, clip := "Idle", hands := [], moving := false) ->
 ## A companion of the game in his new shape, on the bones he already has.
 static func friend(v: SliceActor, who := "") -> bool:
 	var file := "res://slice/poly/cast/%s_bare.json" % (who if who != "" else v.look)
-	if v.skel == null or not FileAccess.file_exists(file):
+	if v.skel == null or not there(file):
 		return false
 	var model := (load(AngadaLook.MODEL) as PackedScene).instantiate()
 	var out := body(v.skel, file, SliceActor._find(model, "Skeleton3D"))
@@ -56,6 +56,17 @@ static var _read := {}
 static var _meshes := {}
 
 
+## The body as slice/poly/bake.gd laid it down for a build: read in a few milliseconds, where
+## the sculptor's own file takes a quarter of a second, long enough to see the game stop.
+static func _baked(file: String) -> ArrayMesh:
+	var res := file.trim_suffix(".json") + ".res"
+	return load(res) if ResourceLoader.exists(res) else null
+
+
+static func there(file: String) -> bool:
+	return FileAccess.file_exists(file) or ResourceLoader.exists(file.trim_suffix(".json") + ".res")
+
+
 static func _data(file: String) -> Dictionary:
 	if not _read.has(file):
 		_read[file] = JSON.parse_string(FileAccess.get_file_as_string(file))
@@ -64,7 +75,8 @@ static func _data(file: String) -> Dictionary:
 
 ## `made_on`: the bones the shape was made on, when they are not the ones it goes on.
 static func body(skel: Skeleton3D, file: String, made_on: Skeleton3D = null, hands := [], moving := false) -> MeshInstance3D:
-	var d: Dictionary = _data(file)
+	var ready := _baked(file) if not moving else null
+	var d: Dictionary = ready.get_meta("d") if ready else _data(file)
 	var shift: float = d.get("shift", 0.0)
 	if shift != 0.0 and made_on == null: # narrower shoulders than Angada's
 		for s in ["L", "R"]:
@@ -94,6 +106,8 @@ static func body(skel: Skeleton3D, file: String, made_on: Skeleton3D = null, han
 			from.origin.x -= shift if n.ends_with(".L") else -shift
 		skin.add_named_bind(to, from.affine_inverse())
 	var key := "%s %s" % [file, moving]
+	if ready:
+		_meshes[key] = ready
 	var mesh: ArrayMesh = _meshes.get(key, ArrayMesh.new()) # the same body twice is read once
 	for metal in (0 if _meshes.has(key) else 2):
 		var pos := PackedVector3Array()

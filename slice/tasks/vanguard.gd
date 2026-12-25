@@ -10,6 +10,13 @@ static func make(kind: String) -> SliceVanguard:
 
 
 func _build(look: Dictionary) -> void:
+	if PolyGame.on and PolyDemon.can(look):
+		PolyDemon.build(self, look)
+		for side in [["R", look.right], ["L", look.left]]:
+			if side[1] != "":
+				PolyDemon.give(skel, side[1], side[0])
+		play_clip(look.idle)
+		return
 	model = (load(SliceRakshasa.DIR + look.body + ".glb") as PackedScene).instantiate()
 	add_child(model)
 	skel = _find(model, "Skeleton3D")

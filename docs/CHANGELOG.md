@@ -72,6 +72,37 @@ My choice: some lines are ours, not Valmiki's, to join the verses: Vibhishana's 
 
 ## The people and the polygon look (combo build)
 
+### 25 December 2026, 05:05
+- Vali's last words (level 8) are a played scene now: Vali on the ground, Tara at his head, Angada holding his hand, Rama's answer, the golden garland, the four counsels. Until now they were captions under the play camera, seen from far above.
+- The same for three more moments of chapter 1: Angada sees his uncle Sugriva across the rocks; Rama calls Angada by his name and lays a hand on his shoulder; Shuka the spy, who leaves as a green bird.
+- Laghu's fall (level 87) is played by the people themselves instead of a painted picture (My choice; the words are the old ones and a few new).
+- Crowds: ten new bodies, people of Ayodhya and more vanaras. Before, most of a crowd wore the bodies of Lakshmana, Sita, Chapala or Jambavan; at Vali's death Rama himself looked like Lakshmana.
+- Sampati, Lakshmana and Vibhishana no longer stand there twice when they come along with Angada. The vulture king is seen when he speaks, and does not leap into a tree with his burnt wings.
+- Rakshasas stand still while a scene is played; before, they could strike Angada in the middle of it.
+- Long lines in a talk no longer run over the edge of the paper.
+- Coronation: Rama's head is in the picture while he gives the armlets.
+
+### 25 December 2026, 04:15
+- Clearer light in the combo look: less amber and less haze in the evening and in the golden cave, so that people and rakshasas keep their own colours (My choice).
+- Ravana's court: the camera stands beside the king, no longer behind his back, and the gold face above the throne is gone (it sat like an eleventh head).
+- Vikata as smoke is dark smoke with embers at its edge; he looked like white plaster.
+- To pray, Angada lays his weapon on the ground beside him. The light of the god is a thin shaft and no longer fills the picture with white.
+- Rings on the water are soft swells.
+- No skin shows any more between the cloths of those who bend low, Kumbhakarna above all.
+- The Makara rises without a stop of half a second.
+- A robot walked through all 45 levels in the combo look: every step can be done.
+
+### 25 December 2026, 03:45
+- All twelve bosses filmed move by move in the new look, and what looked wrong was mended:
+  - Narantaka sat in the air above his horse; now he sits in the saddle through every blow.
+  - Vajradamshtra's diamond skin was big loose bars; now it is cut crystals growing from shoulders, back, forearms and shins (My choice).
+  - A boss who tears up a stone or a tree carries it on his hand; it used to swallow his whole body.
+  - Smoke and dust are soft again; they looked like black rocks hanging in the air.
+  - Hema's guardian is old gold with dark teal cloth, so that he stands out in the golden cave (My choice).
+  - The game says "she" of Chhayagrahi.
+- The two guards, Prahasta and the champions who pull at Angada's foot, and the ranks in the battles, wear the new bodies; they still had the old ones.
+- Two causes of stutter are gone: a new kind of character took 0.2 to 0.5 seconds to appear the first time (now 0.005), and a battle line 0.4 seconds.
+
 ### 25 December 2026, 03:15
 - To pray, Angada sits on the ground with crossed legs, back straight, his hands open on his knees and his weapon put away. This is how he prays at the altars of the gods, under the peepal and at the name stones.
 - The home and loading screens show Rama, Sita, Lakshmana, Hanuman, Angada, Jambavan and Sugriva, all from our own figures in our own land. To swap the picture, replace `slice/ui/art/home.jpg` (16:9, left third quiet). A `loading.jpg` beside it gives the loading screen its own.

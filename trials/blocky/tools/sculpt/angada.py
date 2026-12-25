@@ -179,7 +179,7 @@ wm_part = (part("lowerarm") + part("lowerleg") + part("upperarm") * (z < -.0)) >
 if O["sari"]:  # nothing of her shows through a seam of the cloth: under it she is painted in its colour
     under = lambda s_: (lambda a, b: (v - a) @ ((b - a) / ((b - a) @ (b - a))))(bones["upperarm01." + s_][0], bones["lowerarm01." + s_][0])
     clad = (headw < .62) & (y > .90) & (y < 1.44) & ((arm < .60) | ((np.where(x > 0, under("L"), under("R")) < .50) & (y > 1.15)))
-def bodycol(i): return ORANGE if O["sari"] and clad[i] else tuple(np.array(O["fur"]) * (1 - .10 * (i % 2))) if O.get("fur") and (wm_part[i] or (z[i] < -.030 and arm[i] < .5 and y[i] > .95)) and not (leg[i] > .3 and y[i] > LOW + .035) else RED if leg[i] > .3 and y[i] > LOW + .035 and not O["sari"] else SKIN
+def bodycol(i): return ORANGE if O["sari"] and clad[i] else tuple(np.array(O["fur"]) * (1 - .10 * (i % 2))) if O.get("fur") and (wm_part[i] or (z[i] < -.030 and arm[i] < .5 and y[i] > .95)) and not (leg[i] > .3 and y[i] > LOW + .035) else RED if (leg[i] > .3 or y[i] < .96 and arm[i] < .3 and hand[i] < .1) and y[i] > LOW + .035 and not O["sari"] else SKIN  # seat and knees too: nothing shows where the cloth parts in a deep bend
 out.append([P, T, [relief(i, bodycol(i)) for i in near], False, skin(P, kb)])
 
 # --- what he wears, cut from the body -------------------------------------------------

@@ -77,6 +77,8 @@ func _ready() -> void:
 	if "part=editor" in only:
 		await load("res://slice/tests/editor_tests.gd").new().run(self, lv)
 		return _done()
+	if Array(only).any(func(a): return a.begins_with("hitch")):
+		_watch()
 	if "part=plan" in only:
 		for q in SlicePlanCheck.of(lv):
 			_check(not q.bad, "%s: %s %s" % [lv.plan.id, q.says, q.at])
@@ -407,6 +409,29 @@ func _trial(lv: SliceLevel) -> void:
 			SliceDesk.close()
 			_done()
 	_score = [fails, checks]
+
+
+## With "hitch": says which frames took long (over hitch=<ms>, 60) and what came into the game just then.
+func _watch() -> void:
+	var over := 60.0
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("hitch="):
+			over = float(a.substr(6))
+	var came := {}
+	get_tree().node_added.connect(func(n: Node) -> void:
+		var s: Script = n.get_script()
+		var k: String = s.resource_path.get_file() if s else String(n.get_parent().name if n.get_parent() else "") + "/" + n.get_class()
+		came[k] = came.get(k, 0) + 1)
+	var was := Time.get_ticks_usec()
+	var n := 0
+	while is_inside_tree():
+		came.clear()
+		await get_tree().process_frame
+		var now := Time.get_ticks_usec()
+		n += 1
+		if (now - was) / 1000.0 > over:
+			print("HITCH frame %d %.0f ms, new: %s" % [n, (now - was) / 1000.0, str(came).left(1500)])
+		was = Time.get_ticks_usec()
 
 
 func _frames(n: int) -> void:

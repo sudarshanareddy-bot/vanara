@@ -162,7 +162,7 @@ func _new_look() -> void:
 	look = SliceRakshasa.KINDS[kind].merged(own_look, true)
 	var flat := PolyGame.on and PolyDemon.can(look)
 	if flat:
-		PolyDemon.build(self)
+		PolyDemon.build(self, look)
 	else:
 		load_model(SliceRakshasa.dir_of(look.body) + look.body + ".glb", 1.0)
 		anim.remove_animation_library("")

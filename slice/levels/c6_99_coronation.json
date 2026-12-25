@@ -181,14 +181,14 @@
 				},
 				{
 					"secs": 9.0,
-					"from": [3.1, 1.25, 4.7],
-					"at": [0.1, 1.15, 5.05],
-					"to": [2.5, 1.2, 4.75],
+					"from": [3.3, 1.45, 4.5],
+					"at": [0.1, 1.38, 5.1],
+					"to": [2.8, 1.4, 4.6],
 					"says": [
 						"Rama",
 						"These were made for the kings of my house. In our tongue such an armlet is called angada. I give you your own name, son of Vali. You have carried it with more honour than any king."
 					],
-					"fov": 36,
+					"fov": 42,
 					"speaker": "rama",
 					"do": {
 						"rama": {"clip": "Idle_Talking", "bend": 0.35, "hands": {"R": ["angada", 0.3, 1.0, 0.16], "L": ["angada", 0.42, 0.95, 0.06]}},
@@ -309,8 +309,8 @@
 		{"at": [1.5, 58.7], "yaw": 351, "look": "prince", "tint": "fff0e0", "clip": "Idle", "when": []},
 		{"at": [-3.0, 59.1], "yaw": 19, "look": "lady", "clip": "Idle", "when": []},
 		{"at": [-6.8, 61.5], "yaw": 46, "look": "jambavan", "clip": "Idle", "when": []},
-		{"at": [-9.1, 65.5], "yaw": 75, "look": "hanuman", "clip": "Idle", "when": []},
-		{"at": [-9.2, 70.0], "yaw": 102, "look": "king", "tint": "f2d2a4", "clip": "Idle", "when": []}
+		{"at": [-9.1, 65.5], "yaw": 75, "look": "hanuman", "who": "soldier", "clip": "Idle", "when": []},
+		{"at": [-9.2, 70.0], "yaw": 102, "look": "king", "who": "mainda", "tint": "f2d2a4", "clip": "Idle", "when": []}
 	],
 	"places": [
 		{

@@ -188,6 +188,7 @@ func _scared() -> Node3D:
 	var n := Node3D.new()
 	for i in 3:
 		var v := SliceVanara.new()
+		v.set_meta("who", PolyGame.of_crowd("runner", "", i))
 		n.add_child(v)
 		v.setup("runner", [Color("ffffff"), Color("e0c8a8"), Color("c8c0b8")][i])
 		v.position = Vector3(cos(i * 2.1), 0, sin(i * 2.1)) * 2.2
@@ -222,6 +223,8 @@ func _race() -> void:
 		return
 	if not is_instance_valid(_friend):
 		_friend = SliceVanara.new()
+		if PolyGame.on:
+			_friend.set_meta("who", PolyGame.by_name(d.rival.get("name", "")))
 		add_child(_friend)
 		_friend.setup(d.rival.get("look", "runner"), Color(d.rival.get("tint", "ffffff")))
 	var pts: Array = [_at(d.entry)] + _nodes.map(func(n): return n.position)

@@ -233,6 +233,14 @@ func place_of(who: String) -> Vector3:
 	return c.at if c.get("spot", -1) >= 0 and c.has("at") else Vector3.INF
 
 
+## Who in this story's cast has that name, "" if nobody has.
+func known_as(called: String) -> String:
+	for who in d.get("cast", {}):
+		if read("people")[who].name == called:
+			return who
+	return ""
+
+
 ## His figure, handed over: from now on he is a companion (allies/).
 func take_over(who: String) -> SliceVanara:
 	var c: Dictionary = _cast.get(who, {})
@@ -427,7 +435,7 @@ func _next() -> void:
 				other = lv.hero
 			f.eyes.at = other.position + Vector3(0, 1.5, 0)
 			var sits := _sits(who)
-			f.play_clip(("Sitting_Talking" if sits else "Idle_Talking") if who == l[0] else ("Sitting_Idle" if sits else "Idle"), 0.35)
+			f.play_clip(("Sitting_Talking" if sits else "Idle_Talking") if who == l[0] and String(l[1]).length() > 34 else ("Sitting_Idle" if sits else "Idle"), 0.35)
 	if _hero_eyes:
 		_hero_eyes.speaks = l[0] == "angada"
 	_aim()
@@ -564,8 +572,16 @@ func _shot(speaker: Node3D, listener: Node3D, side: float) -> Array:
 	if listener is SliceVanara and (_seated(listener) or SliceVanara.LOOKS[listener.look].get("heads", false)): # from beside the king, looking down
 		var gap := Vector2(a.x - b.x, a.z - b.z).length()
 		var eye := a - way * clampf(gap - 1.0, 2.6, 5.0) + right * side * 1.1
+		if gap < 3.8: # face to face with him: from the side, or the king's back fills the picture
+			eye = a - way * 1.8 + right * side * 2.2
+			eye.y = a.y + 0.3
+			return [eye, a + Vector3(0, -0.22, 0) - way * 0.1]
 		eye.y = lerpf(a.y, b.y, 0.6)
 		return [eye, a + Vector3(0, -0.3, 0) + right * side * 0.1]
+	if speaker is SliceVanara and SliceVanara.LOOKS[speaker.look].has("bird") or a.y < b.y - 0.4: # he lies low or is a bird on the ground: past the listener's side, or a back fills the picture
+		var low := a - way * 3.4 + right * side * 2.7
+		low.y = maxf(a.y + 0.35, lv.height_at(low.x, low.z) + 0.7)
+		return [low, a + Vector3(0, -0.3, 0)]
 	var back := 1.05 if big < 1.3 else maxf(1.05, 3.3 * big - Vector2(a.x - b.x, a.z - b.z).length())
 	var from := b - way * back + right * side * (0.95 + near * 0.75) + Vector3(0, 0.12, 0)
 	from.y = maxf(from.y, lv.height_at(from.x, from.z) + 0.8)

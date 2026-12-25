@@ -139,8 +139,8 @@ def serpents():
     L.rise(4, 7, 26, 7)
     L.lamp("ring", "The Ring", 0, 6, 1)
     L.lamp("cliff", "Under the Nest", 3, 5, -4)
-    L.d["folk"] += [{"at": L.at(0, -1.2, 3), "yaw": 90, "look": "prince", "tint": "7f93a8", "lies": True}, {"at": L.at(0, 1.4, 3.6), "yaw": 100, "look": "prince", "lies": True}]
-    L.folk(0, "runner:c0a070 king:f2d2a4 jambavan runner:e0dcd0 chapala", 6.6, turn=120, arc=250, clip="Idle_Hurt")
+    L.d["folk"] += [{"at": L.at(0, -1.2, 3), "yaw": 90, "look": "prince", "tint": "7f93a8", "lies": True}, {"at": L.at(0, 1.4, 3.6), "yaw": 100, "look": "prince", "who": "lakshmana", "lies": True}]
+    L.folk(0, "runner:c0a070 king:f2d2a4 jambavan@jambavan runner:e0dcd0 chapala", 6.6, turn=120, arc=250, clip="Idle_Hurt")
     L.talk("bound", "vibhishana", 0, [
         ("vibhishana", "They breathe. Do not touch the arrows. They are living serpents, and each one has drunk of death."),
         ("angada", "Rama sent ten of us into the sky to find the archer. I was the first of them. I found only darkness and laughter."),
@@ -313,7 +313,7 @@ def falsesita():
     L.lamp("tent", "Where Rama Fell", 0, 6, 1)
     L.lamp("mist", "The Field of Lies", 3, 5, -4)
     L.d["folk"] += [{"at": L.at(0, -1, 3.4), "yaw": 100, "look": "prince", "tint": "7f93a8", "lies": True, "when": ["!done:truth"]}]
-    L.folk(0, "prince king:f2d2a4 jambavan hanuman runner", 6.6, turn=130, arc=230, clip="Idle_Hurt", when=["!done:truth"])
+    L.folk(0, "prince@lakshmana king:f2d2a4 jambavan@jambavan hanuman runner", 6.6, turn=130, arc=230, clip="Idle_Hurt", when=["!done:truth"])
     L.talk("lie", "vibhishana", 0, [
         ("vibhishana", "It is not true, Angada. She lives."),
         ("angada", "Hanuman saw her die. He stood as near to her as I stand to you."),
@@ -394,9 +394,24 @@ def mahaparshva():
     L.boss("mahaparshva", 3, "Bring down Mahaparshva", lamp="gate", ring=15.5)
     L.card("mahaparshva", "The Last Duel at the Gate", "Valmiki", "Yuddha Kanda 98", "Mahaparshva drives the vanaras back until Angada meets him. Angada throws an iron bar that knocks him senseless off his chariot. He comes to and hits Angada with many arrows, then swings a great axe. Angada steps aside.\n\nThen, filled with anger, and as strong as his father, he strikes him over the heart with his fist. The heart bursts, and Ravana, hearing it, roars.", "angada", [0.5, 0.45, 0.5], when=["stage:won"])
     L.ending("The Left Held", "The southern gate is won. Angada turns round, to tell Laghu.")
+    L.epilogue(0, {
+        "laghu": {"look": "runner", "at": [0.0, 0.05, 0.85], "face": [0, 6], "fallen": 1},
+        "chapala": {"at": [-3.6, 4.2], "face": [0, 0]}, "s1": {"look": "runner", "tint": "c0a070", "at": [2.4, 2.4], "face": [0, 0]}, "s2": {"look": "runner", "tint": "b8a0c8", "at": [-3.9, 1.0], "face": [0, 0]},
+        "s3": {"look": "chapala", "at": [3.4, 0.6], "face": [0, 0]}, "s4": {"look": "jambavan", "at": [-3.4, -0.6], "face": [0, 0]}, "s5": {"look": "runner", "tint": "f0d890", "at": [1.0, 3.6], "face": [0, 0]},
+        "angada": {"at": [4.5, 6.5], "face": [0, 0]},
+    }, [
+        shot(6.5, [-4.6, 2.3, -4.0], [0.4, 0.8, 1.2], to=[-3.6, 1.9, -3.2], fov=42, sky=["dusk", "clear"], says=("", "There had been twelve of them on the left, and the left had held."),
+             do={"laghu": {"bend": 0.12}, "s1": {"bend": 0.25}, "s2": {"bend": 0.25}, "s3": {"bend": 0.3}, "s4": {"bend": 0.25}, "s5": {"bend": 0.25}, "angada": {"go": [1.6, 0, 2.2], "over": 6.0, "clip": "Jog_Fwd", "ease": False}}, fx=[[0.6, "sound:bell", -9.0, 0.55]]),
+        shot(5.0, [-1.5, 1.2, -1.4], ["angada", 0, 1.5, 0], to=[-1.3, 1.15, -1.2], fov=36, speaker="angada", says=("Angada", "Laghu. The gate is ours. Laghu?"), do={"angada": {"go": [0.95, 0, 0.3], "over": 3.6, "clip": "Walk", "ease": False, "face": "laghu"}}),
+        shot(6.5, [-2.5, 1.5, 1.2], [0.3, 0.72, -0.35], to=[-2.1, 1.35, 0.9], fov=40, says=("", "He lay as if he were resting. The cord was round his wrist, with a knot in it for every day since they left home."), do={"angada": {"go": [0.95, 0, -0.2], "over": 0.01, "clip": "Idle", "kneel": 1, "face": [0, -0.35], "bend": 0.3}}),
+        shot(6.0, [-1.1, 0.8, -0.4], [0.95, 1.0, -0.15], to=[-0.9, 0.78, -0.35], fov=36, speaker="chapala", says=("Chapala", "He called your name when they came, my prince. He was not afraid."),
+             do={"chapala": {"go": [-1.5, 0, 1.9], "over": 4.0, "clip": "Walk", "face": "laghu"}, "angada": {"bend": 0.5, "hands": {"R": [0.45, 0.62, -0.35], "L": [0.42, 0.66, -0.15]}}}),
+        shot(5.5, ["chapala", -0.7, 1.5, 2.0], ["chapala", 0, 1.42, 0], to=["chapala", -0.55, 1.5, 1.75], fov=32, says=("", "Bear what is dear and what is bitter, his father had said."), do={"chapala": {"clip": "Idle", "bend": 0.25}}),
+        shot(5.0, [-0.8, 0.72, -0.3], [0.95, 1.02, -0.15], to=[-0.6, 0.7, -0.25], fov=34, speaker="angada", says=("Angada", "I told you to stay alive, Laghu."), do={}),
+        shot(8.0, [-2.8, 1.5, -2.8], [0.2, 0.7, 0.2], to=[-5.2, 3.8, -5.6], till=[0.2, 0.8, 0.8], fov=42, says=("", "Then he carried him back in his own arms. He did not say one word, all that long way."),
+             do={"s1": {"kneel": 1, "slowly": True}, "s2": {"kneel": 1, "slowly": True}, "s5": {"kneel": 1, "slowly": True}, "chapala": {"kneel": 1, "slowly": True, "bend": 0.4}}, fx=[[0.8, "sound:conch", -10.0, 0.7]]),
+    ])
     L.film("ending",
-           ("grove", [0.5, 0.5, 0.45], [0.5, 0.5, 0.75], "Side story", "There had been twelve of them, and the left had held. Laghu sat against the wall, as if he were resting. His sling was in his hand, and the cord with the knots was round his wrist."),
-           ("grove", [0.35, 0.5, 0.5], [0.5, 0.45, 0.8], "Side story", "Angada carried him back to Chapala in his own arms. He weighed almost nothing. \"Bear what is dear and what is bitter,\" his father had said. He bore it. He did not say one word, all that long way."),
            ("council", [0.5, 0.5, 0.5], [0.5, 0.45, 0.9], "Valmiki, Yuddha Kanda 100 and 101", "Then Ravana's spear struck down Lakshmana, and Rama wept over him. \"Where in the world would I find another brother?\" he said. Hanuman brought the mountain of herbs a second time, and Lakshmana opened his eyes. For Laghu it came too late."))
     L.temples((1, "naga"), (2, "split_gate"), (3, "guardian", 1.4), (0, "lion_guard"))
     return L

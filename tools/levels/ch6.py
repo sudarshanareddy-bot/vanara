@@ -90,7 +90,7 @@ def coronation():
     crowd = "prince:f0d8c0 lady:f0d8c0 prince:d8b898 lady:e8c8a8 prince:fff0e0 lady"
     L.folk(0, "prince:f0d8c0 lady:f0d8c0 prince:d8b898 lady runner:c0a070", 7.4, turn=40, arc=280)
     L.folk(2, crowd, 8.4, turn=30, arc=310)
-    L.folk(4, crowd + " jambavan hanuman king:f2d2a4", 9.4, turn=60, arc=250)
+    L.folk(4, crowd + " jambavan hanuman@soldier king:f2d2a4@mainda", 9.4, turn=60, arc=250)
     L.talk("shoes", "chapala", 0, [
         ("chapala", "The people touch our hands in the street, my prince. They call us the ones who brought her home."),
         ("angada", "Where is Laghu?"),
@@ -126,7 +126,7 @@ def coronation():
         shot(6.5, ["rama", 0.9, 1.0, 2.6], ["rama", 0, 1.0, 0], to=["rama", 0.6, 1.0, 2.1], fov=36, speaker="rama", do={"rama": {"clip": "Sitting_Talking", "eyes": "angada"}}, says=("Rama", "I have given to Sugriva a garland of gold, bright as the sun. Where is Angada, son of Vali?")),
         shot(4.5, ["angada", 1.0, 1.4, 2.6], ["angada", 0, 1.3, 0], to=["angada", 0.8, 1.4, 2.2], fov=40, do={"rama": {"clip": "Sitting_Idle"}, "angada": {"go": [0, 0, 4.4], "clip": "Walk", "over": 4.5, "ease": False, "face": [0, 9], "eyes": "rama"}}, says=("Angada", "I am here, my lord.")),
         shot(5.5, [3.4, 1.5, 3.4], [0, 1.2, 5.6], to=[2.8, 1.4, 3.8], fov=44, do={"rama": {"go": [0, 0, 5.75], "over": 0.01, "clip": "Idle", "face": "angada", "eyes": "angada"}, "angada": {"clip": "Idle", "kneel": 1, "face": "rama"}}, says=("", "The king came down from his throne, before all the kings of the earth, and stood before him.")),
-        shot(9.0, [3.1, 1.25, 4.7], [0.1, 1.15, 5.05], to=[2.5, 1.2, 4.75], fov=36, speaker="rama", do={"rama": {"clip": "Idle_Talking", "bend": 0.35, "hands": {"R": ["angada", 0.3, 1.0, 0.16], "L": ["angada", 0.42, 0.95, 0.06]}}, "gift": {"show": True, "on": ["angada", "L", 0.8], "size": 1.2}, "angada": {"clip": "Idle", "kneel": 1, "eyes": "rama"}}, fx=[[4.0, "sound:bell", -4.0, 1.2]],
+        shot(9.0, [3.3, 1.45, 4.5], [0.1, 1.38, 5.1], to=[2.8, 1.4, 4.6], fov=42, speaker="rama", do={"rama": {"clip": "Idle_Talking", "bend": 0.35, "hands": {"R": ["angada", 0.3, 1.0, 0.16], "L": ["angada", 0.42, 0.95, 0.06]}}, "gift": {"show": True, "on": ["angada", "L", 0.8], "size": 1.2}, "angada": {"clip": "Idle", "kneel": 1, "eyes": "rama"}}, fx=[[4.0, "sound:bell", -4.0, 1.2]],
              says=("Rama", "These were made for the kings of my house. In our tongue such an armlet is called angada. I give you your own name, son of Vali. You have carried it with more honour than any king.")),
         shot(6.0, ["angada", 0.75, 1.15, 1.5], ["angada", 0, 1.05, 0], to=["angada", 0.55, 1.1, 1.25], fov=34, do={"rama": {"clip": "Idle", "bend": 0.0, "hands": {}, "go": [1.3, 0, 6.5], "over": 1.5}, "angada": {"clip": "Idle", "kneel": 1, "eyes": "rama"}}, says=("", "Neither of them spoke of Vali. Both of them were thinking of him.")),
         shot(8.0, ["sita", 0.8, 1.5, 1.9], ["sita", 0, 1.45, 0], to=["sita", 0.6, 1.5, 1.6], fov=36, speaker="sita", do={"sita": {"clip": "Idle_Talking", "eyes": "angada"}}, says=("Sita", "You sat down upon the shore to die, sooner than fail me. I did not know your name then. I shall never forget it.")),
