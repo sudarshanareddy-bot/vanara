@@ -60,6 +60,9 @@ func _ready() -> void:
 				m.visible = false
 	if probe:
 		_ready_probe()
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("out="): # a folder of its own, for several films at a time
+			kind += "_" + a.substr(4)
 	for one in scene.split(","): # several scenes in one go, each in its own folder
 		n = 0
 		folder = one + kind
@@ -421,3 +424,46 @@ func _one_tree(want: String, seen: Dictionary) -> void:
 	await _hold(-d, 0.9)
 	await _wait(0.3)
 	h.hp = h.max_hp
+
+
+## Through the low plants where they stand thickest: he walks, stops, runs back,
+## stands. Only what his body meets may move.
+func _brush() -> void:
+	seed(5)
+	var low: Array = []
+	for k in lv._mm:
+		if k.begins_with("k_fern") or k == "k_bush" or k == "k_ixora":
+			for e in lv._mm[k]:
+				for xf: Transform3D in e.list:
+					low.append(Vector2(xf.origin.x, xf.origin.z))
+	var best := Vector2.ZERO
+	var most := -1
+	var way := Vector2(1, -1).normalized() # across the picture
+	for i in 900:
+		var a := Vector2(lv.plan.start.x, lv.plan.start.z) + Vector2(randf_range(-22, 22), randf_range(-8, 40))
+		var n := 0
+		for q: Vector2 in low:
+			if absf(q.x - a.x) < 9.0 and absf(q.y - a.y) < 9.0 and Geometry2D.get_closest_point_to_segment(q, a, a + way * 7.0).distance_to(q) < 0.8:
+				n += 1
+		for k in 8:
+			var q := a + way * float(k)
+			if lv.world.grad(q.x, q.y).length() > 0.5 or lv.world.collide(Vector3(q.x, lv.height_at(q.x, q.y), q.y), 0.5).n != Vector3.ZERO:
+				n = -1
+		if n > most:
+			most = n
+			best = a
+	print("BRUSH from ", best, " past ", most, " plants")
+	for d in lv.demons:
+		d.hide()
+		d.position.y -= 200.0
+	h.mover.pos = Vector3(best.x, lv.height_at(best.x, best.y), best.y)
+	await _at(h.mover.pos)
+	var was := step
+	step = 9999
+	await _wait(0.6)
+	step = was
+	var on := Vector3(way.x, 0, way.y)
+	await _hold(on, 1.1)
+	await _wait(0.9)
+	await _hold(-on, 0.9)
+	await _wait(0.8)

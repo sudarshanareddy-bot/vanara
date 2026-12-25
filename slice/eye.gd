@@ -36,7 +36,10 @@ func _fits(d: SliceDemon, more := 0.0) -> bool:
 func take(h: SliceHero) -> bool:
 	var least := INF
 	foe = null
-	for d: SliceDemon in lv.demons:
+	for q in lv.demons: # some may be burnt away already
+		if not is_instance_valid(q):
+			continue
+		var d: SliceDemon = q
 		if not _fits(d):
 			continue
 		var to: Vector3 = (d.position - h.position) * Vector3(1, 0, 1)
@@ -52,7 +55,10 @@ func take(h: SliceHero) -> bool:
 func _turn(way: Vector3) -> void:
 	var best: SliceDemon = null
 	var least := INF
-	for d: SliceDemon in lv.demons:
+	for q in lv.demons: # some may be burnt away already
+		if not is_instance_valid(q):
+			continue
+		var d: SliceDemon = q
 		if d == foe or not _fits(d):
 			continue
 		var to: Vector3 = (d.position - foe.position) * Vector3(1, 0, 1)

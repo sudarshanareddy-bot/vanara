@@ -1,0 +1,57 @@
+{
+	"_": "The ground of each boss: see slice/boss/grounds.gd. A boss without a line stands among ruins, as Vikata does.",
+	"asura": {
+		"_": "The forest that the sage Kandu cursed: no leaf, no fruit, no water (Kishkindha Kanda 48).",
+		"wall": "rot", "pillar": "trunk", "at": [[-7.4, 3.0, 0.3, 0.95], [6.2, -6.0, 1.4, 1.05], [7.6, 5.2, 2.3, 0.85], [-4.6, -8.2, 0.9, 0.95]],
+		"floor": ["roots", [0.02, 0.016, 0.014], 0.75], "light": [0.86, 1.0, 0.78, 2.2], "round": [["dead_tree", 13, 8.5]], "lies": [["ribs", 5]]
+	},
+	"guardian": {
+		"_": "Maya's golden cave.",
+		"wall": "gold", "pillar": "gold", "at": [[-6.6, 6.6, 0.0, 0.95], [6.6, -6.6, 0.0, 0.95], [6.6, 6.6, 0.0, 0.95], [-6.6, -6.6, 0.0, 0.95]],
+		"floor": ["lotus", [0.75, 0.5, 0.13], 0.7], "round": [["gold_column", 12, 7.5]]
+	},
+	"seizer": {
+		"_": "The shore: rocks that the sea has cut.",
+		"pillar": "stack", "at": [[-8.2, 1.6, 0.3, 0.9], [4.4, -7.8, 1.4, 1.0], [6.4, 6.6, 2.3, 0.95], [-3.4, -8.6, 0.9, 0.8]],
+		"floor": ["tide", [0.75, 0.82, 0.82], 0.5], "round": [["sea_rock", 8, 6.5]], "lies": [["kelp", 9]]
+	},
+	"indrajit": {
+		"_": "The first day. His arrows are serpents.",
+		"wall": "storm", "at": [[-8.6, 2.0, 0.3, 0.95], [5.0, -7.6, 1.4, 0.9], [4.6, 8.0, 2.3, 0.95], [-7.0, -7.2, 0.9, 0.85]],
+		"floor": ["coils", [0.03, 0.05, 0.15], 0.85], "round": [["black_standard", 9, 7.5], ["spears", 5, 4.0]], "lies": [["arrows", 9], ["wheel", 2], ["shield", 4]]
+	},
+	"vajradamshtra": {
+		"_": "He of the diamond teeth: the rock itself bites.",
+		"wall": "diamond", "pillar": "crystal", "at": [[-7.0, 5.8, 0.3, 0.9], [8.2, -1.8, 1.4, 1.0], [3.4, 8.4, 2.3, 0.85], [-6.2, -7.2, 0.9, 0.95]],
+		"round": [["teeth", 12, 6.5]], "lies": [["shards", 10], ["arrows", 4]]
+	},
+	"kumbhakarna": {
+		"_": "Where he walks nothing is left standing.",
+		"wall": "dust", "round": [["standard", 5, 7.0], ["spears", 5, 4.2]], "lies": [["shield", 6], ["wheel", 3], ["arrows", 5]]
+	},
+	"narantaka": {
+		"_": "He rides round and round: the ground is his racecourse.",
+		"wall": "dust", "at": [[-3.6, 3.4, 0.3, 0.95], [3.8, -3.4, 1.4, 0.9], [8.8, 7.2, 2.3, 0.95], [-9.0, -7.0, 0.9, 0.85]],
+		"floor": ["hooves", [0.05, 0.035, 0.02], 0.8], "round": [["spears", 13, 4.4], ["standard", 4, 7.0]], "lies": [["shield", 4], ["arrows", 5]]
+	},
+	"indrajit2": {
+		"_": "Nikumbhila: the banyan, and the plan of his fire altar on the ground.",
+		"wall": "rite", "pillar": "trunk", "at": [[-6.4, 6.4, 0.3, 0.95], [6.4, -6.4, 1.4, 0.95], [6.4, 6.4, 2.3, 0.9], [-6.4, -6.4, 0.9, 0.95]],
+		"floor": ["altar", [0.2, 0.02, 0.014], 0.75], "light": [1.0, 0.72, 0.55, 2.2], "round": [["banyan", 8, 8.5], ["black_standard", 4, 6.5]]
+	},
+	"mahaparshva": {
+		"_": "Before the gate of Lanka.",
+		"wall": "gate", "pillar": "lanka", "at": [[-8.4, 3.4, 0.0, 0.95], [-3.4, 8.4, 0.0, 0.95], [8.4, -3.4, 0.0, 0.95], [3.4, -8.4, 0.0, 0.95]],
+		"round": [["standard", 13, 7.5]], "lies": [["shield", 7], ["arrows", 6]]
+	},
+	"tenfaced": {
+		"_": "The last day of the war: a wheel of ten spokes.",
+		"wall": "war", "pillar": "lanka", "at": [[-8.8, 0.0, 0.0, 1.0], [0.6, 8.8, 0.0, 0.9], [8.8, -0.6, 0.0, 1.0], [0.0, -8.8, 0.0, 0.9]],
+		"floor": ["wheel", [0.13, 0.018, 0.012], 0.75], "round": [["standard", 10, 8.5], ["black_standard", 6, 7.0]], "lies": [["wheel", 3], ["shield", 5], ["arrows", 7]]
+	},
+	"shuka": {
+		"_": "The curse of Agastya is on him, and on the place.",
+		"wall": "curse", "pillar": "stack", "at": [[-7.8, 4.4, 0.3, 0.9], [7.4, -4.6, 1.4, 0.95], [1.4, 8.8, 2.3, 0.85], [-6.6, -7.4, 0.9, 0.95]],
+		"floor": ["lotus", [0.07, 0.03, 0.1], 0.6], "round": [["dead_tree", 7, 7.0], ["sea_rock", 5, 5.5]]
+	}
+}

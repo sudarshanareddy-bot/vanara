@@ -108,6 +108,7 @@ func _trees() -> void:
 
 
 func _ruins() -> void:
+	var ways := {} ## roof -> does a pillar or wall under it lead up?
 	var bad := 0
 	var n := 0
 	for b in w.boxes:
@@ -119,12 +120,21 @@ func _ruins() -> void:
 			var out := b.world_dir([Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)][k])
 			var half: float = b.h.x if k < 2 else b.h.y
 			m.place(Vector3(b.c.x, b.y1, b.c.y) + out * (half + 0.7))
-			if _go(-out, 5.0, func(): return m.grounded() and absf(m.pos.y - b.y1) < 0.05):
+			# a pillar that bears a roof: he swings round its edge and stands on that
+			var roof := w.over_head(Vector3(b.c.x, b.y1, b.c.y), 1.7, b)
+			if _go(-out, 5.0, func(): return m.grounded() and (absf(m.pos.y - b.y1) < 0.05 or roof and m.pos.y > roof.y1 - 0.05)):
 				ok = true
 				break
-		if not ok:
+		var bears := w.over_head(Vector3(b.c.x, b.y1, b.c.y), 1.7, b)
+		if bears: # what stands under a roof need not lead up, but one of them must
+			ways[bears] = ways.get(bears, false) or ok
+		elif not ok:
 			bad += 1
 			print("    ruin block at %.1v top %.1f: ended %s at %.1v" % [b.c, b.y1, m.state, m.pos])
+	for r: SliceWorld.Box in ways:
+		if not ways[r]:
+			bad += 1
+			print("    no way up to the roof at %.1v top %.1f half %.1v" % [r.c, r.y1, r.h])
 	t._check(bad == 0, "every ruin can be climbed (%d of %d)" % [n - bad, n])
 
 

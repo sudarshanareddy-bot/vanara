@@ -344,7 +344,14 @@ func _the_mission() -> void:
 			lv._respawn()
 			lv._respawn_t = -1.0
 			await _wait(1.5)
-			t._check(h.hidden() and not m.seen, "and lies hidden there, unseen")
+			t._check(not h.crouching and not m.seen, "he stands there upright, and nobody looks until he stirs")
+			await _press("s_crouch", 0.1)
+			await _wait(0.5)
+			t._check(h.hidden() and not m.seen, "one press, and he is hidden")
+	h.crouching = false
+	await _put(Vector3(m.d.hides[0][0], 0, m.d.hides[0][1]), false)
+	await _wait(0.6)
+	t._check(lv.world.cover_at(h.position.x, h.position.z) and not h.crouching and not h.hidden(), "walking into leaves never makes him crouch")
 	t._check(m.done and lv.scouts_freed, "all three free: the task is done")
 	await _wait(3.5)
 	t._check(m.captives.all(func(c): return not is_instance_valid(c.who)), "and they are away through the trees")

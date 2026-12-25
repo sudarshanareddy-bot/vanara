@@ -9,7 +9,6 @@ render_mode cull_disabled;
 #include "res://slice/mood.gdshaderinc"
 uniform sampler2D ripple : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D depth_tex : hint_depth_texture, filter_nearest;
-global uniform vec3 hero_chest;
 varying vec3 wp;
 void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 void fragment() {
@@ -17,17 +16,11 @@ void fragment() {
 	vec4 vp = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, raw, 1.0);
 	float deep = clamp((VERTEX.z - vp.z / vp.w) / 0.95, 0.0, 1.0);
 	vec3 n = mix(texture(ripple, wp.xz * 0.12 + TIME * vec2(0.010, 0.006)).rgb, texture(ripple, wp.xz * 0.27 - TIME * vec2(0.008, 0.013)).rgb, 0.5);
-	// rings run out from his legs
-	vec2 off = wp.xz - hero_chest.xz;
-	float r = length(off);
-	float wade = (1.0 - smoothstep(0.3, 2.6, r)) * (1.0 - smoothstep(1.2, 1.7, hero_chest.y - wp.y)) * step(0.0, hero_chest.y - wp.y);
-	float ring = sin(r * 13.0 - TIME * 8.0) * wade;
-	n.xy += normalize(off + vec2(0.001)) * ring * 0.22;
 	float sick = blight(wp.xz);
 	float rim = 1.0 - smoothstep(0.02, 0.13, deep);
 	vec3 c = mix(vec3(0.045, 0.085, 0.030), vec3(0.006, 0.030, 0.020), deep);
 	c = drained(c, sick * 0.8, vec3(0.9, 0.9, 1.0));
-	ALBEDO = c + vec3(0.16, 0.18, 0.14) * (rim * 0.35 + max(ring, 0.0) * 0.45);
+	ALBEDO = c + vec3(0.16, 0.18, 0.14) * (rim * 0.35);
 	NORMAL_MAP = n;
 	NORMAL_MAP_DEPTH = 0.35;
 	ROUGHNESS = 0.1;

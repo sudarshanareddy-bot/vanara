@@ -646,6 +646,7 @@ func tick(dt: float) -> void:
 			var b: Vector3 = _leap[1]
 			position = a.lerp(b, k)
 			position.y += sin(k * PI) * (1.4 + absf(b.y - a.y) * 0.35)
+			position.y = maxf(position.y, level.height_at(position.x, position.z) + 0.35 * sin(k * PI)) # over the brow of a hill, not through it
 			turn_towards(b - a, dt, 12.0)
 			play_clip("Leap_Fly")
 			if k >= 1.0:

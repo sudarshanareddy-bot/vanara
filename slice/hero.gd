@@ -430,7 +430,7 @@ func _buttons(move: Vector3, dt: float) -> void:
 	if Input.is_action_just_pressed("s_interact") and _act():
 		return
 	if hold_crouch:
-		crouch(Input.is_action_pressed("s_crouch") or _ducks)
+		crouch(Input.is_action_pressed("s_crouch"))
 	elif Input.is_action_just_pressed("s_crouch"):
 		crouch(not crouching)
 	if SliceKeys.just("s_call"):
@@ -1311,7 +1311,7 @@ func crouch(on: bool) -> void:
 		drop_palm()
 
 
-## Crouching in leaves, not striking or rolling: nobody sees him.
+## Only the crouch button makes him crouch. Crouching in leaves, not striking or rolling: nobody sees him.
 func hidden() -> bool:
 	return hide_t > 0.2
 
@@ -1322,7 +1322,6 @@ func in_crown() -> bool:
 
 
 func _sneak(dt: float) -> void:
-	_duck(dt)
 	if crouching and (mover.on_climb() or mover.state in ["swim", "hang", "hoist"]):
 		crouching = false
 	var in_leaves: bool = crouching and mover.grounded() and mover.floor_kind in ["land", "box"] and not attacking() and dodge_t <= 0.0 and level.world.cover_at(position.x, position.z)
@@ -1336,47 +1335,8 @@ func _sneak(dt: float) -> void:
 	_sink(dt)
 
 
-var _ducks := false ## did he crouch by himself?
-var _stays_up := false ## the player stood him up in these leaves
-var _bare_t := 0.0
-var _was_low := false
 var _shade := 0.0
 static var _shade_mat: ShaderMaterial
-
-
-## In tall leaves near a guard who has not seen him he crouches by himself, and
-## stands up again behind them. The crouch button still has the last word.
-func _duck(dt: float) -> void:
-	var leaves: bool = mover.grounded() and level.world.cover_at(position.x, position.z)
-	_bare_t = 0.0 if leaves else _bare_t + dt
-	if _bare_t > 0.3:
-		_stays_up = false
-	elif _was_low and not crouching: # he was stood up: let him stand
-		_stays_up = true
-	_was_low = crouching
-	if _ducks:
-		if not crouching: # he struck, was hit, or the player stood him up
-			_ducks = false
-			_stays_up = leaves
-		elif _bare_t > 0.3:
-			crouch(false)
-			_ducks = false
-	elif leaves and not crouching and not _stays_up and input_enabled and not attacking() and dodge_t <= 0.0 and takedown.is_empty() and finishing.is_empty() and level.loose.held == null and _guards_near():
-		crouch(true)
-		_ducks = crouching
-
-
-## Is somebody close who does not know of him, and nobody who does?
-func _guards_near() -> bool:
-	var some := false
-	for d in level.demons:
-		if not is_instance_valid(d) or d.dead or not d.visible or d.state == "dormant" or d.group == "boss":
-			continue
-		var far: float = d.position.distance_to(position)
-		if not d.unaware() and far < 30.0:
-			return false
-		some = some or d.unaware() and far < 24.0
-	return some
 
 
 ## Hidden, his colours sink into the shade of the leaves.
@@ -1471,7 +1431,7 @@ func _tick_grab(dt: float) -> void:
 			var fall: Tween = d.create_tween().set_parallel()
 			fall.tween_property(d.model, "rotation:x", 0.0, 0.5)
 			fall.tween_property(d.model, "position:y", 0.0, 0.5)
-			crouching = true
+			crouching = k.low # as the player had him
 			k.back = position
 	elif k.t < 1.42:
 		# lets him down where he stood, stepping back from under him
@@ -1520,7 +1480,7 @@ func _begin_takedown(q: Dictionary) -> void:
 	invuln = 2.5
 	if q.has("beside"):
 		var way: Vector3 = (d.position - position) * Vector3(1, 0, 1)
-		takedown.merge({"beside": true, "from": position, "leaves": hidden(), "way": way.normalized() if way.length() > 0.1 else forward()})
+		takedown.merge({"beside": true, "from": position, "leaves": hidden(), "low": crouching, "way": way.normalized() if way.length() > 0.1 else forward()})
 		play_clip("Crouch_Idle", 0.15)
 		level.close_up(1.4)
 		return
