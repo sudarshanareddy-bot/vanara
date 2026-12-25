@@ -10,7 +10,7 @@
 	"source": "Side story",
 	"goal": "Reach the broken span",
 	"seed": 158,
-	"realm": "bridge",
+	"realm": "causeway",
 	"start": [0, 0],
 	"trail": [
 		[0, 0, 0, 0, 5.0],
@@ -99,7 +99,23 @@
 	"hazards": [{"kind": "rocks", "area": [-2.0, 38.0, 14], "every": 1.8, "dmg": 12, "when": ["done:t_turning", "!done:run"]}],
 	"places": [{"id": "start", "name": "The start", "what": "On the third day the sea opens like a mouth, and begins to swallow the bridge."}],
 	"gift": "ocean",
-	"land": {"middle": [0, 39.0], "half": [19, 65.0]},
+	"land": {
+		"middle": [0, 39.0],
+		"half": [24, 65.0],
+		"road": [
+			[0, -100, 5.5],
+			[0, -13, 5.5],
+			[0, 0, 7.6],
+			[1.0, 10.0, 4.6],
+			[2, 20, 6.6],
+			[0.0, 29.0, 4.6],
+			[-2, 38, 7.6],
+			[0.0, 46.0, 4.6],
+			[2, 54, 6.6],
+			[1.0, 66.0, 4.6],
+			[0, 78, 18.0]
+		]
+	},
 	"boss": {"file": "makara", "at": [0, 78], "ring": 15.5, "burnt": 0, "lamp": "edge", "goal": "Break the chains of the makara"},
 	"ending": {
 		"title": "THE MAKARA BEARS THE BRIDGE",

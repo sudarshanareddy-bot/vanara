@@ -10,7 +10,7 @@
 	"source": "Valmiki, Yuddha Kanda 22 and 24, and a side story",
 	"goal": "Be the first to set foot on Lanka",
 	"seed": 160,
-	"realm": "bridge",
+	"realm": "causeway",
 	"start": [0, 0],
 	"trail": [
 		[0, 0, 0, 0, 5.0],
@@ -143,7 +143,7 @@
 		{"id": "fog", "name": "The Fifth Day", "at": [5, 1], "wake": [3.0, 1.2]},
 		{"id": "beach", "name": "The Last Stone", "at": [6.5, 69], "wake": [4.5, 69.2]}
 	],
-	"buildings": [["guardian", 12.1, 103.0, -2.09, 1.0]],
+	"buildings": [["split_gate", 21.3, 128.0, -2.09, 1.0], ["guardian", 12.1, 103.0, -2.09, 1.0]],
 	"camps": [],
 	"folk": [
 		{"at": [5.2, 3.0], "yaw": 240, "look": "runner", "tint": "c0a070", "clip": "Idle", "when": []},
@@ -166,7 +166,27 @@
 	"stakes": [[-6, 93], [6, 94], [-1, 120]],
 	"places": [{"id": "start", "name": "The start", "what": "On the fifth day the last stones are laid, in mist. Then the mist lifts."}],
 	"gift": "ocean",
-	"land": {"middle": [0, 59.0], "half": [21, 83.0]},
+	"land": {
+		"middle": [0, 59.0],
+		"half": [60, 83.0],
+		"road": [
+			[0, -100, 5.5],
+			[0, -13, 5.5],
+			[0, 0, 7.6],
+			[1.0, 12.0, 4.6],
+			[2, 24, 6.6],
+			[0.0, 36.0, 4.6],
+			[-2, 48, 7.6],
+			[0.0, 60.0, 4.6],
+			[2, 72, 7.6],
+			[1.0, 84.0, 4.6],
+			[0, 96, 10.6],
+			[2.0, 107.0, 4.6],
+			[4, 118, 10.2],
+			[4, 124, 40],
+			[4, 260, 160]
+		]
+	},
 	"landfall": 86.0,
 	"ending": {
 		"title": "THE FIRES OF THE HOST",

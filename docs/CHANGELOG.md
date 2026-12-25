@@ -18,6 +18,8 @@ Bosses
 The sea (levels 16 to 28)
 - A sea that moves, with surf and wet sand; the Ocean opens it before Angada and closes it behind him; the Ocean's gift is a wave that rises and holds. Dolphins leap, turtles swim off. When the sea has closed, the words what to do come at once.
 
+- **The bridge to Lanka (levels 26 to 28)** was a wide paved square from which one hardly saw the sea. Now it is a road of stones, narrow between the piers and wider where there is fighting, with rough blocks along both sides, surf breaking on them, and the sea left and right. In level 28 it ends on the red sand of Lanka.
+
 Smaller
 - Falling stones throw a shadow that grows darker and sharper, with pebbles first, instead of a glowing disc. Fallen arrows stand in the earth for a while.
 - Flames that somebody wears leave no tongues hanging in the air.
