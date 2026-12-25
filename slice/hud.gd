@@ -219,6 +219,7 @@ func set_play_visible(v: bool) -> void:
 
 
 ## A great moment has the picture to itself: only words, tips and the circle stay.
+## Cards and notes that come in the middle of it wait until it is over.
 func scene(on: bool) -> void:
 	for n in [board, front, coach]:
 		n.visible = not on
@@ -226,18 +227,26 @@ func scene(on: bool) -> void:
 		if _story_tw:
 			_story_tw.kill()
 		story_box.modulate.a = 0.0
-	_in_scene = on
+		if _toast_tw and _toast_tw.is_running():
+			_toast_tw.kill()
+			_later.toast = [_toast_line]
+		_toast.modulate.a = 0.0
+	words_low(on)
 	_saved.visible = not on
-	_seat_words()
 
 
 var _in_scene := false
+var _later := {} ## "toast" or "story" -> what it was to say
 
 
 ## The last words of a boss, while the eye rests on his face.
 func words_low(on: bool) -> void:
 	_in_scene = on
 	_seat_words()
+	if not on:
+		for what in _later:
+			callv(what, _later[what])
+		_later.clear()
 
 
 ## In a great moment the words stand at the very foot, off the faces.
@@ -260,6 +269,9 @@ func prompt(t: String) -> void:
 
 
 func toast(t: String) -> void:
+	if _in_scene:
+		_later.toast = [t]
+		return
 	_toast_line = t
 	var w := SliceUi.line_width(t, font_body, 24) + 84.0
 	SliceUi.pin(_toast, Control.PRESET_CENTER_TOP, Vector2(-w * 0.5, 104), Vector2(w, 50))
@@ -304,6 +316,9 @@ var _saved_tw: Tween
 
 
 func story(kicker: String, title: String, body: String, hold_for := 3.0, low := false) -> void:
+	if _in_scene:
+		_later.story = [kicker, title, body, hold_for, low]
+		return
 	# low: leaves the middle free for whoever is being introduced
 	SliceUi.pin(story_box, Control.PRESET_CENTER_BOTTOM if low else Control.PRESET_CENTER_TOP, Vector2(-520, -300 if low else 118), Vector2(1040, 250))
 	story_kicker.text = kicker.capitalize() if kicker == kicker.to_upper() else kicker

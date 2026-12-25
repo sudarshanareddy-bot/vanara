@@ -285,7 +285,7 @@ func title() -> void:
 		items = [["Continue", main.begin_from.bind("start", now), "", false, "Next: %s." % SliceCampaign.title(now)]]
 	else:
 		items = [["Play", main.begin_from.bind("start", "prologue"), "", false, "Begin the story."]]
-	if PolyGame.on:
+	if PolyGame.on and not PolyGame.old_land(): # the whole journey needs no level to try things in
 		items.append(["Test level", anew.bind("start", "blocky_kishkindha") if on else main.begin_from.bind("start", "blocky_kishkindha"), "", false, "Angada and the four armies: every new thing in one place."])
 	_column(items + [
 		["Levels", journey, "", false, "Choose any chapter and level."],

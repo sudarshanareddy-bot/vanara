@@ -72,6 +72,14 @@ My choice: some lines are ours, not Valmiki's, to join the verses: Vibhishana's 
 
 ## The people and the polygon look (combo build)
 
+### 25 December 2026, 05:45
+- Clearer light in the polygon look: less haze by day and night, and a boss fight is no longer lost in fog. My choice.
+- When somebody speaks from more than 6 metres away the picture goes to him, so you see who is speaking.
+- Cards such as "Uprooted tree" and small notes no longer lie over a played scene or over a boss's last words. They wait until it is over.
+- In "Ravana's Last Offer" the question to Nala is asked by Angada, no longer by Nala himself.
+- "Test level" is gone from the first page of the whole-journey build: Play, Levels, Settings, More, Quit.
+- A new guide comes with the build, with what to look at first.
+
 ### 25 December 2026, 05:05
 - Vali's last words (level 8) are a played scene now: Vali on the ground, Tara at his head, Angada holding his hand, Rama's answer, the golden garland, the four counsels. Until now they were captions under the play camera, seen from far above.
 - The same for three more moments of chapter 1: Angada sees his uncle Sugriva across the rocks; Rama calls Angada by his name and lays a hand on his shoulder; Shuka the spy, who leaves as a green bird.
