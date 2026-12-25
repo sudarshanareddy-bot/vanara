@@ -112,6 +112,8 @@ func _rest(th: Thing, at: Vector3) -> void:
 			th.who.fly = Vector3.ZERO
 		return
 	th.node.visible = true
+	if th.node is SliceKid:
+		th.node.carried(false)
 	th.node.global_position = at + Vector3(0, float(th.d.r) * 0.92, 0)
 	th.node.rotation = Vector3(0, th.turn, 0)
 	th.node.scale = Vector3.ONE
@@ -204,6 +206,8 @@ func lift(h: SliceHero, th: Thing) -> void:
 	h.stop_action()
 	held = th
 	th.state = "held"
+	if th.node is SliceKid:
+		th.node.carried(true)
 	th.struck = []
 	_lift_t = 0.0
 	_throw_t = -1.0

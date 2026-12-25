@@ -61,6 +61,7 @@
 			"done": {"title": "This is Nila", "lore": "\"One more moment,\" he says, \"and I would have doubted it myself.\""},
 			"look": "chapala",
 			"tint": "e8703c",
+			"who": "nila",
 			"verb": "Put a hand on his shoulder",
 			"right": "My prince! Strike him, not me! I am Nila!",
 			"wrong": "Come closer, my prince. Closer.",

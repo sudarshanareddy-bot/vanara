@@ -116,6 +116,7 @@ func tick(dt: float) -> bool:
 			break
 	if got.size() == _nodes.size():
 		_finish()
+		_process(0.0) # at once: the scene that may follow stands on the bare ground
 		return false
 	lv.hud.objective("%s    %d / %d" % [d.goal, got.size(), _nodes.size()])
 	return near < 14.0 or d.main

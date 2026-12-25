@@ -25,6 +25,7 @@ var _tide_i := -2 ## which tide runs, since when, and how high the water stood t
 var _tide_t := 0.0
 var _tide_from := 0.0
 var _flotsam: Array = []
+var rout: SliceRout
 
 
 func setup(level: SliceLevel) -> void:
@@ -32,6 +33,10 @@ func setup(level: SliceLevel) -> void:
 	_sea = lv.get_node_or_null("Water")
 	for f in lv.plan.d.folk:
 		_folk.append({"d": f, "node": null})
+	if not lv.plan.d.looms.is_empty() or not lv.plan.d.rout.is_empty():
+		rout = SliceRout.new()
+		add_child(rout)
+		rout.setup(lv)
 
 
 func clear() -> void:
@@ -46,6 +51,8 @@ func clear() -> void:
 func tick(dt: float) -> void:
 	_tide(dt)
 	_people()
+	if rout:
+		rout.tick(dt)
 	var hs: Array = lv.plan.d.hazards
 	for i in hs.size():
 		var h: Dictionary = hs[i]
@@ -82,6 +89,9 @@ func tick(dt: float) -> void:
 ## A scene begins: the water stands where it was on its way to.
 func settle() -> void:
 	_tide(0.001) # the newest facts first
+	_people()
+	if rout: # he and they are in the scene themselves
+		rout.hush(true)
 	if _tide_i >= 0 and _tide_t < float(lv.plan.d.tides[_tide_i].get("secs", 20.0)):
 		_tide(0.0)
 

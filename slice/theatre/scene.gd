@@ -10,7 +10,7 @@ extends Node3D
 ##   shots        one after another: {secs, from, to, at, till, fov, says [who, words], do {id: ...}, fx [...], sky, slow, dark, cut}
 ##                places: [x, up, z] from the middle, or [id, x, up, z] in somebody's own directions
 ##                from, to: where the camera stands and moves; at, till: what it looks at
-##   do           id -> {kneel (0 or 1), on [id, "L", 0..1] (worn on that arm), clip, act, pose [clip, from sec, to sec], go [x, up, z], over secs, ease, face, eyes, sink, bend, hands {"L": place},
+##   do           id -> {kneel (0 or 1), on [id, "L", 0..1] (worn on that arm), clip, rate (how fast it plays), act, pose [clip, from sec, to sec], from, go [x, up, z], over secs, ease, face, eyes, sink, bend, hands {"L": place},
 ##                 show, draw 0..1 (the arrow on the string), size}
 ##                 grow (to this size), fallen (1 on his back, 0 he rises; the cast says it first, and with "bed" how high he lies)
 ##   fx           [seconds, kind, place, strength]: kinds of fx.gd, and shaft and lamp (with a colour), hills (fires answer from so many hills, within so many seconds), flash, quake, clash, sound:<name>, petals, lamps
@@ -470,6 +470,8 @@ func _next() -> void:
 		if w.has("clip"):
 			_now[id].pose = []
 		_now[id].merge(w, true)
+		if w.has("from"): # he has been moved while nobody looked
+			_place(f, _where(w.from))
 		_now[id].start = f.global_position
 		if w.has("show"):
 			f.visible = w.show
@@ -501,6 +503,8 @@ func _settle(id: String, n: Dictionary) -> void:
 func _process(real: float) -> void:
 	if not on or lv == null:
 		return
+	for n in lv.story._cast.values(): # one who is to stand here afterwards comes when it is over
+		_hide(n.get("fig"))
 	var dt := real
 	if _ending >= 0.0:
 		_ending += dt
@@ -605,7 +609,7 @@ func _acts(id: String, f: Node3D, n: Dictionary, k: float, dt: float) -> void:
 			a.anim.speed_scale = 1.0
 			a.anim.seek(lerpf(pose[1], pose[2], k), false)
 		else:
-			f.play_clip(n.clip, 0.3)
+			f.play_clip(n.clip, 0.3, float(n.get("rate", 1.0)))
 		var l := SliceLimbs.on(f.skel)
 		if n.get("kneel", 0) > 0:
 			n.down = move_toward(n.get("down", 0.0 if n.has("slowly") else 1.0), 1.0, dt * 1.4)
