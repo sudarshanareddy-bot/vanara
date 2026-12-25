@@ -599,7 +599,8 @@ void fragment() {
 		a = mix(a * (1.0 - 0.45 * smoothstep(0.0, 0.3, pool)), vec3(0.12, 0.15, 0.155) * (1.0 - 0.6 * weather.w), pool * pool * 0.62); // the bright sky in it
 		METALLIC = pool * 0.55;
 		n = mix(n, vec3(0.5, 0.5, 1.0), pool * 0.97);
-		rough = mix(mix(0.92, 0.55, weather.y * max(path, slope)), 0.07, pool);
+		rough = mix(mix(0.92, 0.62, weather.y * max(path, slope)), 0.07, pool);
+		SPECULAR = mix(mix(0.5, 0.1, weather.y), 0.5, pool); // against a low sun wet earth gleams, it does not turn to snow
 	}
 	float washed = smoothstep(tide + 0.62, tide + 0.28, wp.y + (m - 0.5) * 0.25) * (1.0 - tiled);
 	a *= 1.0 - 0.42 * washed;

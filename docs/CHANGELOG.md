@@ -13,7 +13,8 @@ Mended
 - Rakshasas who leap after Angada no longer land inside a wall.
 - **No boss gives the same blow three times running.** If nothing else fits from where he stands, he changes his ground first. Diamond Tusk could strike the same spot six times.
 - **Level 34**: the rakshasas come only after the talk with Rama, who has just risen from death. Before, they fought round him while he spoke.
-- Ash and embers at a boss's end are half as big.
+- Ash and embers at a boss's end are half as big, and glow deep orange instead of cream.
+- Wet ground no longer turns white like snow when the sun stands low in the rain (Vikata's end, level 15).
 
 The sea (levels 16 to 28)
 - **The bridge to Lanka (levels 26 to 28)** was a wide paved square from which one hardly saw the sea. Now it is a road of stones, narrow between the piers and wider where there is fighting, with rough blocks along both sides, surf breaking on them, and the sea left and right. In level 28 it ends on the red sand of Lanka.
