@@ -287,6 +287,27 @@ func _armlet() -> Node3D:
 	return n
 
 
+## One who lies there lies on the earth itself: turned to its slope, and let down
+## until his back or his head touches it. (His feet do not count: he keeps a stance.)
+func _rests(f: SliceActor) -> void:
+	var seen: int = f.get_meta("laid", 0)
+	f.set_meta("laid", seen + 1)
+	if seen > 3: # once, while the picture is still dark: his breath must not lift him
+		return
+	var back := -f.global_basis.y.normalized() # from his head to his feet
+	var ends := [f.global_position, f.global_position - back * 1.5 * f.scale.y]
+	var slope: float = lv.height_at(ends[1].x, ends[1].z) - lv.height_at(ends[0].x, ends[0].z)
+	f.rotation.x = -PI / 2 + atan2(slope, 1.5 * f.scale.y)
+	var gap := 9.0
+	for b in ["DEF-spine.001", "DEF-spine.003", "DEF-head"]:
+		var i := f.skel.find_bone(b)
+		if i >= 0:
+			var at := f.skel.global_transform * f.skel.get_bone_global_pose(i).origin
+			gap = minf(gap, at.y - lv.height_at(at.x, at.z) - 0.13 * f.scale.y)
+	if gap < 5.0:
+		f.global_position.y -= gap
+
+
 ## One knee on the ground, his back straight, a hand on the other knee.
 func _kneels(f: SliceActor, k: float) -> void:
 	var sk := f.skel
@@ -480,8 +501,12 @@ func _acts(id: String, f: Node3D, n: Dictionary, k: float, dt: float) -> void:
 			n.small = f.scale.x
 		f.scale = Vector3.ONE * lerpf(n.small, float(n.grow), smoothstep(0.0, 1.0, k))
 	if f is SliceActor and d.cast[id].has("fallen"): # on his back, as one who has fallen; 0: he rises
-		var x_ := move_toward(f.rotation.x, -1.45 if float(n.fallen) > 0.5 else 0.0, dt * 0.75)
+		var x_ := f.rotation.x
+		if float(n.fallen) < 0.5 or x_ > -1.4:
+			x_ = move_toward(x_, -1.45 if float(n.fallen) > 0.5 else 0.0, dt * 0.75)
 		f.rotation.x = x_
+		if x_ < -1.4 and not n.has("go"):
+			_rests(f)
 	if n.has("lies"): # he topples backwards, stiff as a tree
 		var x := smoothstep(0.0, 1.0, clampf((_t - float(n.get("wait", 0.0))) / float(n.lies), 0, 1))
 		f.rotation.x = -x * 1.45

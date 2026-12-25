@@ -395,7 +395,7 @@ def mahaparshva():
     L.card("mahaparshva", "The Last Duel at the Gate", "Valmiki", "Yuddha Kanda 98", "Mahaparshva drives the vanaras back until Angada meets him. Angada throws an iron bar that knocks him senseless off his chariot. He comes to and hits Angada with many arrows, then swings a great axe. Angada steps aside.\n\nThen, filled with anger, and as strong as his father, he strikes him over the heart with his fist. The heart bursts, and Ravana, hearing it, roars.", "angada", [0.5, 0.45, 0.5], when=["stage:won"])
     L.ending("The Left Held", "The southern gate is won. Angada turns round, to tell Laghu.")
     L.epilogue(0, {
-        "laghu": {"look": "runner", "at": [0.0, 0.05, 0.85], "face": [0, 6], "fallen": 1},
+        "laghu": {"look": "runner", "at": [0.0, 0.85], "face": [0, 6], "fallen": 1},
         "chapala": {"at": [-3.6, 4.2], "face": [0, 0]}, "s1": {"look": "runner", "tint": "c0a070", "at": [2.4, 2.4], "face": [0, 0]}, "s2": {"look": "runner", "tint": "b8a0c8", "at": [-3.9, 1.0], "face": [0, 0]},
         "s3": {"look": "chapala", "at": [3.4, 0.6], "face": [0, 0]}, "s4": {"look": "jambavan", "at": [-3.4, -0.6], "face": [0, 0]}, "s5": {"look": "runner", "tint": "f0d890", "at": [1.0, 3.6], "face": [0, 0]},
         "angada": {"at": [4.5, 6.5], "face": [0, 0]},
@@ -473,9 +473,9 @@ def final():
         shot(4.6, [2.6, 0.7, -7.0], ["ravana", 0, 0.9, 0], to=[3.2, 0.6, -6.2], fov=46, do={"ravana": {"act": "Death01", "speed": 0.6, "clip": "none", "go": [7.6, 0, -2.6], "wait": 0.5, "over": 1.3, "falls": 1, "face": [6, -8]}}, fx=[[1.75, "quake", [7.6, 0, -2.6], 0.8], [1.8, "dust", [7.6, 0.2, -2.6], 1.0], [1.8, "embers", [7.6, 0.3, -2.6], 1.6]]),
         shot(6.5, [9.0, 1.0, -6.6], [5, 1.4, 0], to=[5.5, 3.6, -12.5], till=[0, 1.5, 0], fov=48, sky=["morning", "clear", 4.0], do={"rama": {"pose": [], "clip": "Idle", "eyes": [7.6, 0, -2.6]}, "angada": {"kneel": 0, "clip": "Idle", "go": [-0.6, 0, -5.2], "eyes": [7.6, 0, -2.6]}},
              fx=[[0.5, "sound:wind"], [3.2, "petals"], [3.4, "sound:conch", -4.0, 1.0]], says=("", "The bow slipped from his hand, and the king of the rakshasas fell from his chariot to the earth. The wind blew sweet, and the sun gave light again.")),
-        shot(6.5, ["angada", -1.7, 1.5, 2.2], ["angada", 0.5, 1.35, 0], to=["angada", -1.4, 1.5, 1.9], fov=40, speaker="rama", do={"rama": {"show": True, "go": ["angada", 1.35, 0, 0.4], "over": 0.01, "face": "angada", "eyes": "angada", "clip": "Idle_Talking"}, "angada": {"face": [2, 2], "eyes": "rama"}},
+        shot(6.5, ["angada", 1.5, 1.45, 2.3], ["angada", -0.6, 1.4, 0], to=["angada", 1.2, 1.45, 2.0], fov=40, speaker="rama", do={"rama": {"show": True, "go": ["angada", -1.35, 0, 0.4], "over": 0.01, "face": "angada", "eyes": "angada", "clip": "Idle_Talking"}, "angada": {"face": [-3.2, 2], "eyes": "rama"}},
              says=("Rama", "I heard you behind me, through all ten of its faces. I did not look back, son of Vali.")),
-        shot(5.0, ["angada", 1.9, 1.5, 1.7], ["angada", 0.1, 1.5, 0], to=["angada", 1.6, 1.5, 1.5], fov=36, do={"rama": {"clip": "Idle"}, "angada": {"clip": "Idle_Talking", "bend": 0.12}}, says=("Angada", "There was no need, my lord.")),
+        shot(5.0, ["angada", -0.35, 1.5, 2.1], ["angada", 0, 1.48, 0], to=["angada", -0.3, 1.5, 1.8], fov=36, do={"rama": {"clip": "Idle"}, "angada": {"clip": "Idle_Talking", "bend": 0.12}}, says=("Angada", "There was no need, my lord.")),
         shot(6.0, [-2.0, 2.2, -9.5], [1.5, 1.4, -2], to=[-4.0, 7.5, -17], till=[1, 1.0, 0], fov=46, do={"angada": {"clip": "Idle", "bend": 0.0, "eyes": [7.6, 0, -2.6]}, "rama": {"eyes": [7.6, 0, -2.6]}}),
     ])
     L.temples((1, "hero_stone", 1.2), (2, "lanka_temple", 0.8), (3, "lanka_tower"), (0, "terrace_ruin"))

@@ -3,12 +3,18 @@
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
 
-## Round 10, 25 December, 05:30
+## Round 11, 25 December, 05:20
+**Two farewells at the end of the war.**
+- Laghu lies on the earth where he fell. He floated a hand's breadth above it. The same is now true of everyone who lies in a scene.
+- When Rama thanks Angada you see both their faces. Rama's bow and arm stood in front of them.
+- The work of the other thread on characters, crowds and scenes is joined with this one.
+
+## Round 10, 25 December, 05:00
 **The moment a boss grows angry** was filmed for four of them. The ground jumps under his feet and sparks rise round him. Before, dark lumps flew before his face.
 - When a boss stands far from Angada the camera steps back and looks up a little, so his head is never behind his own bar of health.
 - Kumbhakarna's edges no longer stay lit while Angada climbs him: light along the edges means a blow is coming, and nothing else.
 
-## Round 9, 25 December, 05:15
+## Round 9, 25 December, 04:55
 **Boss fights, seen through the player's own camera.** Five fights were filmed the way you see them, and corrected.
 - The camera stands lower and closer before a boss, so he looks as tall as he is. My choice: 42 degrees instead of 49.
 - When a boss stands between Angada and the camera, the picture goes with him. He could fall off the lower edge.
