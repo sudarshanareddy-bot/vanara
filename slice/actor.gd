@@ -11,7 +11,7 @@ var skel: Skeleton3D
 var anim: AnimationPlayer
 var mod: SwingMod
 var meshes: Array[MeshInstance3D] = []
-var flash_mat: StandardMaterial3D
+var flash_mat: ShaderMaterial
 var hp := 100.0
 var max_hp := 100.0
 var radius := 0.45
@@ -21,6 +21,7 @@ var vel := Vector3.ZERO
 var anim_names := {"idle": "idle", "walk": "walk", "run": "run"}
 var _clip := ""
 var _flash := 0.0
+var _is_lit := true
 var last_hit := -100.0
 
 
@@ -45,11 +46,8 @@ func load_model(path: String, scale_v: float) -> void:
 		mod = SwingMod.new()
 		skel.add_child(mod)
 		mod.to_sk = (skel.global_transform.basis.inverse() * global_transform.basis).orthonormalized() if is_inside_tree() else Basis()
-	flash_mat = StandardMaterial3D.new()
-	flash_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	flash_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	flash_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	flash_mat.albedo_color = Color(1, 1, 1, 0)
+	flash_mat = ShaderMaterial.new()
+	flash_mat.shader = preload("res://slice/flash.gdshader")
 	for m in meshes:
 		m.material_overlay = flash_mat
 
@@ -103,6 +101,18 @@ func play_clip(key: String, blend := 0.2, speed := 1.0) -> void:
 
 func flash(strength := 0.9) -> void:
 	_flash = strength
+	_lit(true)
+
+
+## The light lies over him only while he is struck: a second skin that shows nothing
+## would still be drawn, and there are many of them in a camp.
+func _lit(on: bool) -> void:
+	if self is SliceHero or on == _is_lit:
+		return
+	_is_lit = on
+	for m in meshes:
+		if is_instance_valid(m):
+			m.material_overlay = flash_mat if on else null
 
 
 func tick_common(dt: float) -> void:
@@ -112,7 +122,11 @@ func tick_common(dt: float) -> void:
 			action = ""
 	if _flash > 0.0:
 		_flash = maxf(0.0, _flash - dt * 9.0)
-		flash_mat.albedo_color = Color(1.0, 0.72, 0.5, _flash * 0.6)
+		flash_mat.set_shader_parameter("amount", _flash)
+		if _flash <= 0.0:
+			_lit(false)
+	elif _is_lit:
+		_lit(false)
 	if mod:
 		mod.flinch = maxf(0.0, mod.flinch - dt * 5.0)
 	rotation.y = facing

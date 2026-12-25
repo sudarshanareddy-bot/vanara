@@ -298,8 +298,8 @@ static func burst(parent: Node, pos: Vector3, kind: String, dir := Vector3.UP, p
 				"colours": [Color(2.4, 0.9, 0.2), Color(1.8, 0.35, 0.08)]})
 		"smoke":
 			# a column that hides a man for a moment and then tears apart: many small wisps
-			b.throw("puff", int(64 * many), pos, {"spread": 28.0, "speed": [0.8, 3.4 * many], "round": 0.4 * many, "high": 1.0 * many, "out": [0.2, 1.3 * many], "ring": 0.2, "fall": -0.9, "drag": 2.2, "life": [0.4, 1.3], "size": [0.12, 0.36], "long": 0.9, "spin": 0.3,
-				"colours": [Color(0.5, 0.47, 0.47), Color(0.4, 0.37, 0.39), Color(0.6, 0.56, 0.53), Color(0.31, 0.29, 0.31)]})
+			b.throw("puff", int(64 * many), pos, {"spread": 28.0, "speed": [0.8, 3.4 * many], "round": 0.4 * many, "high": 1.0 * many, "out": [0.2, 1.3 * many], "ring": 0.2, "fall": -0.9, "drag": 2.2, "life": [0.4, 1.3], "size": [0.1, 0.27], "long": 2.1, "spin": 0.3,
+				"colours": [Color(0.4, 0.34, 0.29), Color(0.3, 0.255, 0.22), Color(0.5, 0.43, 0.37), Color(0.21, 0.18, 0.16)]})
 			b.throw("leaf", int(14 * power), pos, {"spread": 80.0, "speed": [0.6, 2.6 * many], "round": 0.6 * many, "high": 0.9 * many, "fall": -1.0, "drag": 1.6, "life": [0.7, 1.7], "size": [0.05, 0.13], "spin": 1.6,
 				"colours": [Color(0.1, 0.09, 0.09), Color(0.55, 0.2, 0.06)]})
 		"sparks":
@@ -397,20 +397,30 @@ static func crack(parent: Node, pos: Vector3, size: float) -> void:
 		var im := Image.create(256, 256, false, Image.FORMAT_RGBA8)
 		var rng := RandomNumberGenerator.new()
 		rng.seed = 5
-		for arm in 11:
-			var a := TAU * arm / 11.0 + rng.randf_range(-0.2, 0.2)
-			var p := Vector2(128, 128)
-			var far := rng.randf_range(70, 122)
-			for i in int(far):
-				a += rng.randf_range(-0.14, 0.14)
-				p += Vector2.from_angle(a)
-				var wide := lerpf(3.6, 0.4, i / far)
-				for x in range(-4, 5):
-					for y in range(-4, 5):
-						var k := clampf(wide - Vector2(x, y).length(), 0.0, 1.0)
+		# splinters of ground with sharp corners, open towards the middle, some of them forked
+		var lines := []
+		for arm in 9:
+			var a := TAU * arm / 9.0 + rng.randf_range(-0.22, 0.22)
+			var p := Vector2(128, 128) + Vector2.from_angle(a) * rng.randf_range(6, 26)
+			var far := rng.randf_range(0.55, 1.0)
+			for i in 6:
+				var q := p + Vector2.from_angle(a + rng.randf_range(-0.55, 0.55)) * rng.randf_range(10, 21) * far
+				lines.append([p, q, lerpf(2.5, 0.5, i / 6.0), lerpf(2.5, 0.5, (i + 1) / 6.0)])
+				if i in [1, 3] and rng.randf() < 0.7:
+					var r := q + Vector2.from_angle(a + (0.9 if rng.randf() < 0.5 else -0.9)) * rng.randf_range(12, 26) * far
+					lines.append([q, r, 1.3, 0.3])
+				p = q
+		for l in lines:
+			var steps := int(l[0].distance_to(l[1]) * 1.5)
+			for i in steps + 1:
+				var p: Vector2 = l[0].lerp(l[1], float(i) / steps)
+				var wide: float = lerpf(l[2], l[3], float(i) / steps)
+				for x in range(-3, 4):
+					for y in range(-3, 4):
+						var k := clampf(wide - Vector2(x, y).length() + 0.4, 0.0, 1.0)
 						var q := Vector2i(p) + Vector2i(x, y)
 						if k > 0.0 and q.x >= 0 and q.y >= 0 and q.x < 256 and q.y < 256:
-							im.set_pixelv(q, Color(0.03, 0.022, 0.015, maxf(im.get_pixelv(q).a, k * 0.92)))
+							im.set_pixelv(q, Color(0.05, 0.038, 0.028, maxf(im.get_pixelv(q).a, k * 0.85)))
 		im.generate_mipmaps()
 		_crack = ImageTexture.create_from_image(im)
 	var d := Decal.new()

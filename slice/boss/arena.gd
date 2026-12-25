@@ -132,6 +132,7 @@ func raise(b: SliceDemon, with_intro: bool) -> void:
 		entrance.begin(self, b, own)
 	level.world.ring_c = Vector2(centre.x, centre.z)
 	level.world.ring_r = ring_r
+	RenderingServer.global_shader_parameter_set("fight_ring", Vector4(centre.x, centre.y, centre.z, ring_r))
 	if wall:
 		wall.queue_free()
 	var sh := Shader.new()
@@ -160,6 +161,7 @@ func raise(b: SliceDemon, with_intro: bool) -> void:
 
 func drop() -> void:
 	level.world.ring_r = 0.0
+	RenderingServer.global_shader_parameter_set("fight_ring", Vector4())
 	intro_t = -1.0
 	flood(false, 0.6)
 	if wall:
@@ -357,20 +359,23 @@ func lean() -> Vector3:
 	if not up() or not is_instance_valid(_intro_for) or _intro_for.dead or not _intro_for.visible:
 		return Vector3.ZERO
 	var to: Vector3 = (_intro_for.position - level.hero.position) * Vector3(1, 0, 1)
+	# when he stands between Angada and the eye, the picture goes much farther with him:
+	# the ground near the eye is the narrow end of what it sees
+	var near := smoothstep(0.5, 5.0, -(to.x + to.z) * 0.7071)
 	# he is tall and stands under his own bar of health: both sit a little lower
-	return (to * 0.4).limit_length(2.7) + Vector3(0.6, 0, 0.6) + Vector3(0, _giant() * 0.4, 0)
+	return (to * lerpf(0.4, 0.62, near)).limit_length(lerpf(2.7, 5.5, near)) + Vector3(0.6, 0, 0.6) * (1.0 - near) + Vector3(0, giant() * 0.4, 0)
 
 
 ## The camera steps back so far that both stay in the picture.
 func back() -> float:
 	if not up() or not is_instance_valid(_intro_for):
 		return 0.0
-	return 3.2 + clampf((_intro_for.position.distance_to(level.hero.position) - 6.0) * 0.45, 0.0, 3.6) + _giant() * 1.6
+	return 2.0 + clampf((_intro_for.position.distance_to(level.hero.position) - 6.0) * 0.45, 0.0, 3.6) + giant() * 1.6
 
 
 ## How much taller he is than the usual lord: a giant wants more of the picture.
-func _giant() -> float:
-	return clampf(_intro_for.tall() - 5.5, 0.0, 6.0)
+func giant() -> float:
+	return 0.0 if not is_instance_valid(_intro_for) else clampf(_intro_for.tall() - 5.5, 0.0, 6.0)
 
 
 func intro_on() -> bool:

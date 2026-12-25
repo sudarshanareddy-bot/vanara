@@ -13,6 +13,7 @@ uniform float keeps = 0.0; // how much of its colour it keeps when the land sick
 uniform float folds = 0.0; // leaves and twigs: CUSTOM0 = middle of the leaf, a random number; 2: branches
 global uniform vec3 hero_chest;
 global uniform float hero_room; // how wide they fold open
+global uniform vec4 fight_ring; // a boss's ground: middle, radius; no leaf hangs between it and the camera
 varying vec3 wp;
 varying float sick;
 varying float glad;
@@ -30,6 +31,11 @@ void vertex() {
 		float over = smoothstep(0.9, 2.2, len - along) * (1.0 - smoothstep(1.5, 2.7, off));
 		// right over his body even the near ones, or he is lost in the crown
 		over = max(over, smoothstep(0.35, 1.0, len - along) * (1.0 - smoothstep(1.15, 1.9, off)));
+		if (fight_ring.w > 0.0 && mid.y > fight_ring.y + 1.2 && eye.y > mid.y + 0.05) {
+			vec3 to = mid - eye;
+			vec2 lands = eye.xz + to.xz * (eye.y - fight_ring.y - 1.0) / -to.y; // what this leaf would hide
+			over = max(over, step(length(lands - fight_ring.xz), fight_ring.w + 5.0 + CUSTOM0.w * 1.5));
+		}
 		if (folds > 1.5) over = smoothstep(0.0, 0.25, over); // a length of branch is there or gone, never crumpled
 		VERTEX = mix(VERTEX, CUSTOM0.xyz, over);
 		// in more than a mild wind the crown stirs, each leaf in its own time

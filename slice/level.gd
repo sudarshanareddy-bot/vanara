@@ -9,6 +9,7 @@ signal finished(stats)
 
 const ENV := "res://slice/assets/env/"
 const CAM_PITCH := 49.0
+const CAM_BOSS := 42.0
 const CAM_DIST := 12.1 ## 15% farther back than before v0.24
 
 
@@ -101,6 +102,7 @@ func _ready() -> void:
 		RenderingServer.global_shader_parameter_add("hero_chest", RenderingServer.GLOBAL_VAR_TYPE_VEC3, Vector3(0, -1000, 0))
 		RenderingServer.global_shader_parameter_add("hero_room", RenderingServer.GLOBAL_VAR_TYPE_FLOAT, 1.0)
 	SliceMood.declare()
+	RenderingServer.global_shader_parameter_set("fight_ring", Vector4())
 	audio = SliceAudio.new()
 	add_child(audio)
 	bag = SliceBag.new(self)
@@ -1738,14 +1740,19 @@ func _pitch_clear(focus: Vector3, a: float, ruins := false) -> bool:
 	return true
 
 
+## Before a boss the eye sinks a little: he stands up against the smoke, as tall as he is.
+func _lowest() -> float:
+	return CAM_BOSS if arena.up() and arena.giant() <= 0.0 else CAM_PITCH
+
+
 ## The lowest camera angle from which no rock stands between it and him. Under
 ## a cliff that is nearly straight down.
 func _clear_pitch(focus: Vector3) -> float:
-	for a in [CAM_PITCH, 55.0, 61.0, 67.0, 73.0, 79.0, 84.0, 88.0]:
+	for a in [_lowest(), 55.0, 61.0, 67.0, 73.0, 79.0, 84.0, 88.0]:
 		if _pitch_clear(focus, a, true):
 			return a
 	# under an arch there is no such angle: look from where the land allows
-	for a in [CAM_PITCH, 55.0, 61.0, 67.0, 73.0, 79.0, 84.0]:
+	for a in [_lowest(), 55.0, 61.0, 67.0, 73.0, 79.0, 84.0]:
 		if _pitch_clear(focus, a):
 			return a
 	return 88.0

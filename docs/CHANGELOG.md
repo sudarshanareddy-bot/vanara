@@ -3,6 +3,17 @@
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
 
+## Round 9, 25 December, 05:15
+**Boss fights, seen through the player's own camera.** Five fights were filmed the way you see them, and corrected.
+- The camera stands lower and closer before a boss, so he looks as tall as he is. My choice: 42 degrees instead of 49.
+- When a boss stands between Angada and the camera, the picture goes with him. He could fall off the lower edge.
+- No tree crown hangs over the fight any more: leaves in front of a boss's ground fold away whole.
+- A struck enemy lights up along his edges and keeps his shape. Before, all of him turned pale for a moment.
+- The ground breaks in sharp cracks. The old ones looked like spiders.
+- Vikata's smoke is warmer and torn into wisps.
+
+**Lighter to draw.** Every rakshasa was drawn twice, all the time, only to be able to flash when struck. Now only while he is struck. This helps most in full camps.
+
 ## Round 8, 25 December, 04:45
 **Those who are not slain have an ending too.** Until now they simply were not there any more.
 - *Indrajit* (first day of battle) stands and laughs at Angada, and is gone in smoke: "Now fight what no eye has ever seen."

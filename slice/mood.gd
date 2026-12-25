@@ -43,6 +43,7 @@ static func declare() -> void:
 	_known = true
 	for i in 5:
 		RenderingServer.global_shader_parameter_add("blight_%d" % i, RenderingServer.GLOBAL_VAR_TYPE_VEC4, Vector4(0, 0, 0, -9))
+	RenderingServer.global_shader_parameter_add("fight_ring", RenderingServer.GLOBAL_VAR_TYPE_VEC4, Vector4(0, 0, 0, 0)) # middle and radius of a boss's ground
 	RenderingServer.global_shader_parameter_add("weather", RenderingServer.GLOBAL_VAR_TYPE_VEC4, Vector4(0, 0, 1, 0)) # weather/weather.gd
 
 
