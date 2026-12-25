@@ -153,7 +153,7 @@ def duel():
     ], area=c + [8], goal="Stay with your father", sky={"time": "evening", "weather": "clear"})
     L.card("fourwords", "Four Things", "Valmiki", "Kishkindha Kanda 22", "Dying, Vali gives Sugriva the golden garland of Indra and asks him to treat Angada as his own son. Then he turns to Angada. Look to time and place. Bear pleasure and pain. Obey Sugriva and do not side with those who are against him. Be neither too fond nor without affection: keep to the middle.\n\nEverything Angada does afterwards can be read as an answer to those words.", "kishkindha", [0.45, 0.5, 0.5])
     L.card("ramaanswer", "Was It Just?", "Valmiki", "Kishkindha Kanda 17 and 18", "Vali accuses Rama for almost a whole chapter: you hid, I had no quarrel with you, what will good people say? Rama answers that a younger brother's wife is like a daughter, and that Vali broke that law.\n\nVali accepts the answer. Readers have argued about it for two thousand years, and the poem lets both of them speak.", "search", [0.5, 0.5, 0.6])
-    L.ending("The King Is Dead", "The son of Indra has gone to his father's heaven. His hand is still in yours.")
+    L.ending("The King Is Dead", "The son of Indra has gone to his father's heaven. His hand is still in yours.", quiet=True)
     L.temples((2, "lamp_tower"), (2, "tank"), (3, "tower_b"), (4, "court_wall"), (1, "lion_seated"), (6, "tower_a"))
     return L
 
@@ -207,7 +207,7 @@ def grief():
         ("tara", "Come. Kishkindha has need of you, and so have I."),
     ], dx=-4, dz=-3, title="Home")
     L.card("pyre", "The King's Pyre", "Valmiki", "Kishkindha Kanda 25", "Sugriva, Tara and Angada bring Vali to the river on a litter, and the whole city walks behind. Angada, weeping, lights the fire with Sugriva beside him, and walks round it. Then they all go down to the river and offer water.\n\nThe painting shows this day. It was made in the hills of Kangra about 1780.", "kishkindha", [0.5, 0.5, 0.8])
-    L.ending("Lamps on the River", "In the morning Sugriva is crowned, and at Rama's wish Angada is named crown prince. The city calls out his name. He hears only the river.")
+    L.ending("Lamps on the River", "In the morning Sugriva is crowned, and at Rama's wish Angada is named crown prince. The city calls out his name. He hears only the river.", quiet=True)
     L.film("ending", ("kishkindha", [0.4, 0.4, 0.5], [0.5, 0.5, 0.9], "Valmiki, Kishkindha Kanda 26", "Sugriva was made king with water from the holy rivers and the four seas. Rama asked that Vali's son be named crown prince. Then the clouds came up from the south, and the rains began."))
     L.temples((6, "steps", 1.2), (6, "lamp_tower"), (4, "hero_stone", 1.2), (2, "shrine_carved"), (3, "tower_a"), (5, "well"))
     return L

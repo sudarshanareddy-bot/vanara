@@ -393,7 +393,7 @@ def mahaparshva():
     L.fight("axe_guard", "The Axe Guard", 2, "brute warrior sorcerer brute archer", "Defeat the axe guard", done=("Then he comes himself", "The ground opens before him as he walks."))
     L.boss("mahaparshva", 3, "Defeat Mahaparshva", lamp="gate", ring=15.5)
     L.card("mahaparshva", "The Last Duel at the Gate", "Valmiki", "Yuddha Kanda 98", "Mahaparshva drives the vanaras back until Angada meets him. Angada throws an iron bar that knocks him senseless off his chariot. He comes to and hits Angada with many arrows, then swings a great axe. Angada steps aside.\n\nThen, filled with anger, and as strong as his father, he strikes him over the heart with his fist. The heart bursts, and Ravana, hearing it, roars.", "angada", [0.5, 0.45, 0.5], when=["stage:won"])
-    L.ending("The Left Held", "The southern gate is won. Angada turns round, to tell Laghu.")
+    L.ending("The Left Held", "The southern gate is won. Angada turns round, to tell Laghu.", quiet=True)
     L.epilogue(0, {
         "laghu": {"look": "runner", "at": [0.0, 0.85], "face": [0, 6], "fallen": 1},
         "chapala": {"at": [-3.6, 4.2], "face": [0, 0]}, "s1": {"look": "runner", "tint": "c0a070", "at": [2.4, 2.4], "face": [0, 0]}, "s2": {"look": "runner", "tint": "b8a0c8", "at": [-3.9, 1.0], "face": [0, 0]},

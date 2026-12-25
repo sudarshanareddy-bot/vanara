@@ -132,7 +132,8 @@
 		"text": "The southern gate is won. Angada turns round, to tell Laghu.",
 		"page": "The Left Held",
 		"kicker": "The Last General",
-		"says": "The southern gate is won. Angada turns round, to tell Laghu."
+		"says": "The southern gate is won. Angada turns round, to tell Laghu.",
+		"quiet": true
 	},
 	"epilogue": {
 		"at": [0, 0],

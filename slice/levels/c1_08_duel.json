@@ -397,7 +397,8 @@
 		"text": "The son of Indra has gone to his father's heaven. His hand is still in yours.",
 		"page": "The King Is Dead",
 		"kicker": "Brother Against Brother",
-		"says": "The son of Indra has gone to his father's heaven. His hand is still in yours."
+		"says": "The son of Indra has gone to his father's heaven. His hand is still in yours.",
+		"quiet": true
 	},
 	"meadows": [[0, 0, 9], [2, 40, 10], [13, 58, 6], [4, 76, 8], [-6, 112, 13]],
 	"land": {"middle": [2.0, 56.0], "half": [37.0, 80.0]},

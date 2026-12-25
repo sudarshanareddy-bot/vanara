@@ -77,7 +77,7 @@ func deed(kind: String, what: String, quiet := false) -> bool:
 	if id in d.deeds:
 		return false
 	d.deeds.append(id)
-	if not quiet and (kind != "lore" or said.is_empty()): # a leaf often comes with the deed itself
+	if not quiet and not lv.plan.d.ending.get("quiet", false) and (kind != "lore" or said.is_empty()): # a leaf often comes with the deed itself
 		said = {"says": line.says, "good": true, "t": 0.0}
 	if not quiet:
 		glow = 1.0

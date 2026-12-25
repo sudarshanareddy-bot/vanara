@@ -756,10 +756,10 @@ func finished(stats: Dictionary) -> void:
 	_open("finished", main.leave, 0.35)
 	var bye: Dictionary = main.level.plan.farewell()
 	_heading(bye.page, bye.kicker)
-	var box := _sheet(560.0, 150.0, 110.0, 200.0)
+	var box := _sheet(740.0, 150.0, 90.0, 200.0)
 	box.add_theme_constant_override("separation", 10)
 	_writing(box, bye.says, 26)
-	for r in [["Time", clock(stats.time)], ["Rakshasas defeated", str(stats.kills)], ["Falls", str(stats.deaths)]]:
+	for r in [] if bye.get("quiet", false) else [["Time", clock(stats.time)], ["Rakshasas defeated", str(stats.kills)], ["Falls", str(stats.deaths)]]:
 		var row := Control.new()
 		row.custom_minimum_size.y = 46
 		row.draw.connect(func():
@@ -769,7 +769,7 @@ func finished(stats: Dictionary) -> void:
 		box.add_child(row)
 	var next := SliceCampaign.after(main.level.plan.id) if not SliceDesk.trying else ""
 	var on: Array = [["Next: " + SliceCampaign.title(next), main.begin_from.bind("start", next)]] if next != "" else []
-	_column(on + [["Main menu" if not SliceDesk.trying else "Main menu" if SliceDesk.only_play else "Back to the editor", main.leave], ["Credits", credits.bind(finished.bind(stats))]], Vector2(100, 200), 380.0)
+	_column(on + [["Main menu" if not SliceDesk.trying else "Main menu" if SliceDesk.only_play else "Back to the editor", main.leave], ["Credits", credits.bind(finished.bind(stats))]], Vector2(100, 200), 600.0)
 	# he may still be jumping about: that must not choose anything
 	var first := _first
 	get_tree().create_timer(0.9).timeout.connect(func():

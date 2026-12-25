@@ -70,7 +70,10 @@ func tick(dt: float) -> bool:
 func pray() -> void:
 	var g: Dictionary = SliceGifts.book()[d.gives]
 	var c := SliceRealm.col(g.col)
-	lv.hud.say("Angada", d.says if d.says != "" else g.pray, 5.0)
+	if d.says != "": # the god answers him, from the stone
+		lv.hud.say(g.god, d.says, 7.0, _stone)
+	else:
+		lv.hud.say("Angada", g.pray, 5.0)
 	SliceGifts.streak(lv, _at(d.area), _at(d.area) + Vector3(0, 30, 0), 1.5, Color(c, 0.42), 2.6)
 	for i in 4:
 		SliceFx.burst(lv, _at(d.area) + Vector3(0, 1.0 + i, 0), "gold", Vector3.UP, 1.6)

@@ -377,8 +377,10 @@ class Level:
         s.d["trail"].append([w[0], w[1], w[0], w[1], 13.0])
         s.last = "boss"
 
-    def ending(s, title, says, kicker=None):
+    def ending(s, title, says, kicker=None, quiet=False):
         s.d["ending"] = {"title": title.upper(), "text": says, "page": title, "kicker": kicker or s.d["name"], "says": says}
+        if quiet:  # a death: no count of time, kills and falls under the words
+            s.d["ending"]["quiet"] = True
 
     # ------------------------------------------------------------ laying it out
     def far(s, x, z):

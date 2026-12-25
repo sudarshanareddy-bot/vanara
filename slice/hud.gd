@@ -280,6 +280,8 @@ func prompt(t: String) -> void:
 
 ## A word of advice goes the moment it has been followed.
 func unsay(t: String) -> void:
+	if _toast_next == t:
+		_toast_next = ""
 	if _toast_line == t and _toast.modulate.a > 0.0:
 		if _toast_tw:
 			_toast_tw.kill()
@@ -290,7 +292,13 @@ func toast(t: String) -> void:
 	if _in_scene:
 		_later.toast = [t]
 		return
+	if _say_t > 0.0 or not _say_next.is_empty() or _title_up():
+		_toast_next = t
+		_toast_wait = 0.0
+		return
 	_clear_note()
+	_toast_next = ""
+	_toast_up = 0.0
 	_toast_line = t
 	var w := SliceUi.line_width(t, font_body, 24) + 84.0
 	SliceUi.pin(_toast, Control.PRESET_CENTER_TOP, Vector2(-w * 0.5, 104), Vector2(w, 50))
@@ -301,6 +309,22 @@ func toast(t: String) -> void:
 	_toast_tw.tween_property(_toast, "modulate:a", 1.0, 0.16)
 	_toast_tw.tween_interval(clampf(1.4 + t.length() * 0.035, 2.2, 5.0))
 	_toast_tw.tween_property(_toast, "modulate:a", 0.0, 0.6)
+
+
+var _toast_next := "" ## the notice that waits for words or a title to end; only the newest matters
+var _toast_wait := 0.0
+var _toast_up := 0.0 ## how long the present one has been up
+
+
+## Words and titles come before a notice. Hardly read, it comes again afterwards.
+func _clear_toast() -> void:
+	if _toast_tw == null or not _toast_tw.is_running():
+		return
+	_toast_tw.kill()
+	_toast.modulate.a = 0.0
+	if _toast_up < 1.5 and _toast_next == "":
+		_toast_next = _toast_line
+		_toast_wait = 0.0
 
 
 ## The strip hangs below a title, so that neither covers the other.
@@ -359,10 +383,13 @@ func note(kicker: String, title: String, body: String, hold_for := 3.0) -> void:
 
 
 var _notes: Array = []
+var _notes_t := 0.0 ## how long the newest of them has waited
+const OLD_NEWS := 12.0 ## a card that waited longer tells of something long past
 
 
 func _wait_note(n: Array) -> void:
 	_notes.append(n)
+	_notes_t = 0.0
 	if _notes.size() > 2: # he is quicker than the cards: only the newest matter
 		_notes.pop_front()
 
@@ -370,7 +397,7 @@ func _wait_note(n: Array) -> void:
 ## The top of the picture holds one thing at a time: first what somebody says,
 ## then a title, then a notice.
 func top_free() -> bool:
-	return _say_t <= 0.0 and _say_next.is_empty() and story_box.modulate.a < 0.02 and not (_story_tw != null and _story_tw.is_running()) and _toast.modulate.a < 0.02
+	return _toast_next == "" and _say_t <= 0.0 and _say_next.is_empty() and story_box.modulate.a < 0.02 and not (_story_tw != null and _story_tw.is_running()) and _toast.modulate.a < 0.02 and not (_toast_tw != null and _toast_tw.is_running())
 
 
 var _note_now: Array = [] ## the small card that is up
@@ -384,21 +411,36 @@ func _clear_note() -> void:
 		return
 	if _note_t < 1.8:
 		_notes.push_front(_note_now)
+		_notes_t = 0.0
 	_note_now = []
 	if _story_tw:
 		_story_tw.kill()
 	story_box.modulate.a = 0.0
 
 
+## The large title of a level or its boss is on the screen.
+func _title_up() -> bool:
+	return _note_now.is_empty() and story_box.offset_top > 0.0 and _story_tw != null and _story_tw.is_running()
+
+
 func _tick_top(real: float) -> void:
 	if _in_scene:
 		return
 	_note_t += real
-	var title_up: bool = _note_now.is_empty() and story_box.offset_top > 0.0 and _story_tw != null and _story_tw.is_running()
+	_toast_up += real
+	_toast_wait += real
+	if _toast_wait > OLD_NEWS:
+		_toast_next = ""
+	_notes_t += real
+	if _notes_t > OLD_NEWS:
+		_notes.clear()
+	var title_up := _title_up()
 	if not _say_next.is_empty() and not title_up:
 		var s := _say_next
 		_say_next = []
-		callv("say", s)
+		say(s[0], s[1], s[2], s[3] if is_instance_valid(s[3]) else null)
+	elif _toast_next != "" and _say_t <= 0.0 and not title_up:
+		toast(_toast_next)
 	elif not _notes.is_empty() and top_free():
 		callv("note", _notes.pop_front())
 
@@ -410,6 +452,11 @@ func story(kicker: String, title: String, body: String, hold_for := 3.0, low := 
 	if not small:
 		_notes.clear()
 		_note_now = []
+	if not small and not low: # a large title: the rest waits for it
+		_clear_toast()
+		if _say_t > 1.0:
+			_say_next = [_say_who.text, _say_what.text, _say_t, _say_by if is_instance_valid(_say_by) else null]
+		_say_t = 0.0
 	# low: leaves the middle free for whoever is being introduced
 	SliceUi.pin(story_box, Control.PRESET_CENTER_BOTTOM if low else Control.PRESET_CENTER_TOP, Vector2(-380 if small else -520, -300 if low else 64 if small else 118), Vector2(760 if small else 1040, 120 if small else 250))
 	story_title.add_theme_font_size_override("font_size", 38 if small else 68)
@@ -864,10 +911,13 @@ func _draw_band() -> void:
 func _draw_task(s: Vector2) -> void:
 	if boss_fill >= 0.0: # the bar says it
 		return
+	var clear := 1.0 - story_box.modulate.a if _title_up() else 1.0 # it waits for a large title
+	if clear < 0.02:
+		return
 	var y := 26.0 + SliceChart.R * 2.0 + 40.0
 	for i in level.objectives.list.size():
 		var o: Dictionary = level.objectives.list[i]
-		var a := 1.0 if o.on else 0.6
+		var a := clear * (1.0 if o.on else 0.6)
 		var goal: String = o.goal if o.on else "Then: " + o.goal
 		var big := 24 if i == 0 else 21
 		var bits: Array = [] if o.state == "" or not o.on else [o.state]
@@ -879,7 +929,7 @@ func _draw_task(s: Vector2) -> void:
 		var wide := maxf(w, w2)
 		SliceUi.veil(board, Rect2(s.x - wide - 170, y - 22, wide + 170, 74 if rest != "" else 44), 0.74 * a, true, false)
 		if i == 0 and level.objectives.fresh > 0.0: # a new one: its colour runs under it
-			board.draw_rect(Rect2(s.x - 66 - w, y + 17, w, 2.5), Color(SliceObjectives.colour(o.kind), level.objectives.fresh))
+			board.draw_rect(Rect2(s.x - 66 - w, y + 17, w, 2.5), Color(SliceObjectives.colour(o.kind), level.objectives.fresh * a))
 		SliceChart.sign_(board, Vector2(s.x - 40, y), (11.0 if i == 0 else 9.0) * (1.0 + 0.5 * (level.objectives.fresh if i == 0 else 0.0)), o.kind, a)
 		SliceUi.draw_line(board, Vector2(s.x - 66 - w, y), goal, font_title, big, Color(SliceUi.IVORY, a), 5)
 		if rest != "":
@@ -932,10 +982,11 @@ var _eye := 0.0 ## the eye at the foot of the screen fades in when he sneaks
 ## Somebody speaks. `by` is his body, where the name alone does not lead to him.
 func say(who: String, what: String, secs := 6.0, by: Node3D = null) -> void:
 	if not _in_scene:
-		if _note_now.is_empty() and story_box.offset_top > 0.0 and _story_tw != null and _story_tw.is_running():
+		if _title_up():
 			_say_next = [who, what, secs, by]
 			return
 		_clear_note()
+		_clear_toast()
 	if say_box == null:
 		say_box = VBoxContainer.new()
 		say_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
