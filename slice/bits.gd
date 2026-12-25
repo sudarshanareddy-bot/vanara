@@ -50,7 +50,7 @@ func _init() -> void:
 		o.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		o.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 		var mat := ShaderMaterial.new()
-		mat.shader = _shader("shines" if k in SHINES else "stain" if k == "print" else "smoke" if k == "puff" else "")
+		mat.shader = _shader("shines" if k in SHINES else "stain" if k == "print" else "smoke" if k == "puff" else "water" if k == "ripple" else "")
 		mat.set_shader_parameter("shape", SHAPE[k])
 		o.material_override = mat
 		o.visible = false
@@ -128,7 +128,7 @@ func wave(at: Vector3, far: float, col: Color, life := 0.45, shines := false, th
 
 ## A ring that runs out over the water.
 func ripple(at: Vector3, far: float, life := 1.1) -> void:
-	throw("ripple", 1, at, {"speed": [0, 0], "fall": 0.0, "life": [life, life], "size": [far, far], "colours": [Color(0.55, 0.7, 0.73)], "thick": 0.3})
+	throw("ripple", 1, at, {"speed": [0, 0], "fall": 0.0, "life": [life, life], "size": [far, far], "colours": [Color(0.72, 0.86, 0.88)], "thick": 1.1})
 
 
 ## The flash where a blow lands.
@@ -165,6 +165,8 @@ static func _shader(how: String) -> Shader:
 				code = code.replace("specular_disabled", "unshaded")
 			"smoke":
 				code = code.replace("cull_disabled", "cull_back, depth_draw_never").replace("ALBEDO = tint;", "ALBEDO = tint; ALPHA = smoothstep(0.22, 0.95, clamp(dot(normalize(round_), VIEW), 0.0, 1.0)) * fade * 0.62;") # thick in its middle, nothing at its edge
+			"water": # a swell, not a hoop
+				code = code.replace("specular_disabled", "depth_draw_never").replace("ALBEDO = tint;", "ALBEDO = tint; ALPHA = band * band * fade * 0.38;").replace("ROUGHNESS = 1.0", "ROUGHNESS = 0.15")
 			"stain":
 				code = code.replace("specular_disabled", "unshaded, blend_mul, depth_draw_never").replace("ALBEDO = tint;", "ALBEDO = mix(vec3(1.0), tint, fade);")
 		s.code = code

@@ -9,6 +9,7 @@ uniform int shape = 0;
 varying vec3 tint;
 varying float fade;
 varying vec3 round_; // of a puff: away from its middle, as if it were a ball
+varying float band; // of a ring: 0 at its rims, 1 on its crest
 varying float lit; // dust and foam let the light through, so they are never dark
 
 mat3 turn(vec3 axis, float a) {
@@ -47,6 +48,7 @@ void vertex() {
 			float r = size * e;
 			float crest = p.y > 0.5 && p.y < 1.5 ? 1.0 : 0.0;
 			vec3 d = vec3(p.x, 0.0, p.z);
+			band = clamp(1.0 - abs(p.y - 1.0), 0.0, 1.0);
 			p = d * max(r + (p.y - 1.0) * wide, 0.0) + vec3(0.0, 0.02 + crest * wide * 1.5 - 0.3 * smoothstep(0.5, 0.8, k), 0.0);
 			n = normalize(d * (NORMAL.y == 0.0 && VERTEX.y > 1.0 ? 1.0 : 0.3) + vec3(0.0, 1.0, 0.0));
 		} else {
