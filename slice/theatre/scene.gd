@@ -733,7 +733,7 @@ func _curtain() -> void:
 		b.set_anchors_preset(Control.PRESET_TOP_WIDE if i == 0 else Control.PRESET_BOTTOM_WIDE)
 		_layer.add_child(b)
 		b.anchor_bottom = 0.09 if i == 0 else 1.0
-		b.anchor_top = 0.0 if i == 0 else 0.91
+		b.anchor_top = 0.0 if i == 0 else 0.85 # room for a name and two lines, so that the words stand on black
 		b.offset_top = 0
 		b.offset_bottom = 0
 		b.modulate.a = 0.0
