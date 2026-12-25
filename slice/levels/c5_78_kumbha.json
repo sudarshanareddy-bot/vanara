@@ -142,6 +142,124 @@
 		"kicker": "Kumbhakarna",
 		"says": "Rama's arrow has done the rest. No one cheers. Vibhishana sits beside his brother until the night has come."
 	},
+	"epilogue": {
+		"at": [0, 68],
+		"turn": 0.0,
+		"cast": {
+			"kumbhakarna": {"at": [0, 11], "face": [0, 0], "clip": "Idle"},
+			"rama": {"look": "prince", "tint": "9db2c8", "at": [0, -9.0], "face": [0, 11], "bow": true, "clip": "Sword_Idle"},
+			"angada": {"at": [-2.4, -7.4], "face": [0, 11], "clip": "Idle"},
+			"vibhishana": {"look": "prince", "tint": "6a86a0", "at": [2.6, -9.8], "face": [0, 11]},
+			"arrow": {"look": "arrow", "at": [0, -30, 0], "hidden": true}
+		},
+		"shots": [
+			{
+				"secs": 6.0,
+				"from": [-3.6, 1.0, -13.0],
+				"at": [0, 4.6, 8],
+				"to": [-3.0, 1.0, -12.0],
+				"says": ["", "He rose once more from his knees, and stood between them and the sun."],
+				"fov": 58,
+				"sky": ["evening", "clouds"],
+				"do": {"rama": {"eyes": [0, 9, 11]}, "angada": {"eyes": [0, 9, 11]}, "kumbhakarna": {"eyes": [0, 1, -9]}},
+				"fx": [[0.1, "sound:drone", -2.0, 0.6], [2.0, "quake", [2, 0, 9], 0.7]]
+			},
+			{
+				"secs": 8.5,
+				"from": [1.4, 7.4, 3.6],
+				"at": [0, 9.6, 11],
+				"to": [1.0, 8.2, 4.4],
+				"says": [
+					"Kumbhakarna",
+					"I am not Vali, and I am no demon of the woods, Rama. I am Kumbhakarna. I told my brother that he was wrong. And I am here."
+				],
+				"fov": 44,
+				"speaker": "kumbhakarna",
+				"do": {"kumbhakarna": {"clip": "Idle_Talking"}}
+			},
+			{
+				"secs": 5.5,
+				"from": ["vibhishana", -0.9, 1.6, 1.4],
+				"at": ["vibhishana", 0, 1.6, 0],
+				"to": ["vibhishana", -0.7, 1.6, 1.2],
+				"says": ["Vibhishana", "Let it be quick."],
+				"fov": 34,
+				"speaker": "vibhishana",
+				"do": {"vibhishana": {"eyes": [0, 9, 11]}, "kumbhakarna": {"clip": "Idle"}}
+			},
+			{
+				"secs": 5.5,
+				"from": ["rama", 1.5, 1.3, 1.9],
+				"at": ["rama", 0.1, 1.45, 0.2],
+				"to": ["rama", 1.0, 1.4, 1.5],
+				"fov": 38,
+				"do": {"rama": {"pose": ["Bow_Draw", 0.3, 1.05], "eyes": [0, 9, 11]}, "arrow": {"show": true, "draw": "rama", "glow": [0.05, 0.9]}},
+				"fx": [[0.5, "sound:ward", -4.0, 0.7], [3.6, "sound:heartbeat"], [4.6, "sound:heartbeat"]]
+			},
+			{
+				"secs": 1.8,
+				"from": ["arrow", 0.6, 0.35, -2.0],
+				"at": ["arrow", 0, 0.3, 2.5],
+				"fov": 56,
+				"ease": false,
+				"do": {
+					"rama": {"pose": ["Bow_Draw", 1.08, 1.5]},
+					"arrow": {"draw": -1, "go": [0, 8.6, 9.6], "over": 1.8, "ease": false, "glow": [1.0, 1.8]}
+				},
+				"fx": [[0.02, "sound:bolt", 0.0, 0.5]]
+			},
+			{
+				"secs": 5.6,
+				"from": [-9.0, 1.2, -7.0],
+				"at": [0, 7.0, 10],
+				"to": [-9.6, 1.4, -8.0],
+				"till": [0, 2.0, 17],
+				"fov": 58,
+				"slow": 0.7,
+				"do": {"arrow": {"show": false}, "kumbhakarna": {"clip": "none", "lies": 2.8, "wait": 0.7}},
+				"fx": [
+					[0.02, "flash", [0, 0, 0], 0.9],
+					[0.05, "sparks", [0, 8.6, 9.4], 3.0],
+					[0.1, "sound:roar", 4.0, 0.35],
+					[3.3, "quake", [0, 0, 17], 1.6],
+					[3.32, "quake", [0, 0, 21], 1.6],
+					[3.4, "dust", [-3, 0.3, 17], 4.0],
+					[3.45, "dust", [3, 0.3, 18], 4.0],
+					[3.5, "dust", [0, 0.3, 21], 4.0],
+					[3.5, "sound:slam", 4.0, 0.4]
+				]
+			},
+			{
+				"secs": 7.0,
+				"from": [-4.6, 1.6, -4.0],
+				"at": [0, 1.4, 8],
+				"to": [-5.2, 2.6, -6.5],
+				"till": [0, 1.6, 12],
+				"says": ["", "He fell like a mountain whose wings Indra has cut, and the sea leapt in its bed. No one in the host cheered."],
+				"fov": 48,
+				"sky": ["dusk", "clouds", 5.0],
+				"do": {
+					"vibhishana": {"go": [2.2, 0, 7.4], "over": 5.5, "clip": "Walk", "face": [0, 12]},
+					"rama": {"pose": [], "clip": "Idle", "bend": 0.12},
+					"angada": {"bend": 0.15}
+				},
+				"fx": [[0.2, "sound:wind"]]
+			},
+			{
+				"secs": 7.5,
+				"from": [4.6, 1.1, 5.0],
+				"at": [2.2, 1.0, 7.6],
+				"to": [4.2, 1.2, 4.6],
+				"says": ["Vibhishana", "When I was small, he carried me on that shoulder. From there I could see the whole of Lanka."],
+				"fov": 40,
+				"do": {
+					"vibhishana": {"kneel": 1, "slowly": 1, "clip": "Idle", "face": [0, 12], "bend": 0.3},
+					"rama": {"go": [3.4, 0, 6.4], "over": 0.01, "face": [1, 11]},
+					"angada": {"go": [0.4, 0, 5.6], "over": 0.01, "face": [1, 11], "kneel": 1}
+				}
+			}
+		]
+	},
 	"meadows": [[0, 0, 9], [8, 20, 8], [-4, 38, 8], [0, 68, 15]],
 	"land": {"middle": [2.0, 34.0], "half": [34, 58.0]},
 	"litter": [

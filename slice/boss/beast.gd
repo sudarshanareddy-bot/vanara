@@ -23,9 +23,11 @@ render_mode cull_disabled;
 uniform sampler2D stone_a : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform vec2 rows = vec2(1.0);
 uniform float scaly = 1.0;
+uniform float flat_ = 0.0;
 varying vec3 at;
 void vertex() { at = VERTEX; }
 void fragment() {
+	if (flat_ > 0.5) { NORMAL = normalize(cross(dFdy(VERTEX), dFdx(VERTEX))); }
 	vec2 q = UV * rows;
 	q.x += 0.5 * mod(floor(q.y), 2.0);
 	vec2 f = fract(q) - vec2(0.5, 0.0);
@@ -74,6 +76,8 @@ func _ready() -> void:
 	_body.mesh = _mesh
 	_body.material_override = _hide(Vector2(26.0, 2.5), 1.0)
 	_body.top_level = true
+	_body.set_meta("dressed", true) # drawn anew every frame: the polygon look may not keep a copy of it
+	(_body.material_override as ShaderMaterial).set_shader_parameter("flat_", 1.0 if PolyGame.on else 0.0)
 	add_child(_body)
 	_head = Node3D.new()
 	_head.top_level = true
@@ -340,7 +344,7 @@ func tick(dt: float, state: String, st_t: float, wind: float) -> void:
 	down = move_toward(down, _want, dt * (4.5 if _want > down else 1.1))
 	var root := get_parent() as Node3D
 	var f := Vector3(sin(root.rotation.y), 0, cos(root.rotation.y))
-	var base := Vector3(root.position.x, SliceCountry.WATER - 3.0, root.position.z)
+	var base := Vector3(root.position.x, SliceCountry.WATER - 3.0 + position.y, root.position.z)
 	var rear := clampf(st_t / wind, 0, 1) if state == "palm" else 0.0
 	var top := base + Vector3(0, 11.5 + rear * 2.0 + sin(_t * 0.9) * 0.5, 0) + f * (2.0 - rear * 2.5) + f.cross(Vector3.UP) * sin(_t * 0.6) * 1.2
 	var nose := top + f * 3.2 + Vector3(0, -1.0 + sin(_t * 1.3) * 0.2, 0)

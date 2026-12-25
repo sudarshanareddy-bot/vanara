@@ -204,6 +204,101 @@
 		"kicker": "End of Chapter One",
 		"says": "Four armies leave Kishkindha by four roads, and the earth trembles beneath them. The one that goes south will not come back within the month."
 	},
+	"epilogue": {
+		"at": [2, 94],
+		"turn": 0.0,
+		"cast": {
+			"rama": {"look": "prince", "tint": "9db2c8", "at": [0.62, 0], "face": [-0.6, 0]},
+			"hanuman": {"look": "hanuman", "at": [-0.72, 0], "face": [0.6, 0]},
+			"lakshmana": {"look": "prince", "at": [2.0, 1.5], "face": [-0.4, 0]},
+			"sugriva": {"look": "king", "tint": "f2d2a4", "at": [-0.5, 2.6], "face": [0, 0]},
+			"angada": {"at": [-2.4, 1.2], "face": [0.4, 0], "clip": "Idle"},
+			"ring": {"look": "armlet", "at": [0.6, -30, 0], "hidden": true, "size": 0.34}
+		},
+		"shots": [
+			{
+				"secs": 6.0,
+				"from": [-4.6, 0.9, -5.2],
+				"at": [0, 1.3, 0.4],
+				"to": [-3.0, 1.3, -4.4],
+				"says": ["", "Armies went out to the four ends of the earth. But Rama called one back, and spoke to him alone."],
+				"fov": 44,
+				"sky": ["evening", "clear"],
+				"do": {"hanuman": {"eyes": "rama"}, "rama": {"eyes": "hanuman"}, "angada": {"eyes": "rama"}},
+				"fx": [[0.2, "sound:wind"]]
+			},
+			{
+				"secs": 8.5,
+				"from": ["hanuman", -0.75, 1.75, -0.55],
+				"at": ["rama", 0, 1.62, 0],
+				"to": ["hanuman", -0.65, 1.72, -0.35],
+				"says": [
+					"Rama",
+					"Neither earth nor sky nor water can stop you, son of the Wind. In you there is strength, and courage, and a clear mind. When I look at you, my heart tells me that you will find her."
+				],
+				"fov": 34,
+				"speaker": "rama",
+				"do": {"rama": {"clip": "Idle_Talking", "eyes": "hanuman"}}
+			},
+			{
+				"secs": 6.0,
+				"from": [0.1, 1.45, -1.9],
+				"at": [0, 1.2, 0],
+				"to": [0.05, 1.35, -1.35],
+				"says": ["Rama", "Take this ring. My name is cut in it. When she sees it, she will know that I sent you, and she will not be afraid."],
+				"fov": 32,
+				"do": {
+					"rama": {"clip": "Idle", "hands": {"R": [0.13, 1.22, -0.04]}, "eyes": [0, 1.2, 0]},
+					"hanuman": {"hands": {"R": [-0.12, 1.12, -0.06], "L": [-0.1, 1.12, 0.1]}, "eyes": [0, 1.2, 0]},
+					"ring": {"show": true, "go": [0.05, 1.27, -0.05], "over": 0.01}
+				},
+				"fx": [[0.4, "sound:ward", -8.0, 1.4], [1.2, "gold", [0.05, 1.27, -0.05], 0.12]]
+			},
+			{
+				"secs": 6.5,
+				"from": [-0.3, 1.3, -2.6],
+				"at": [-0.6, 1.0, 0],
+				"to": [-0.4, 1.2, -2.1],
+				"says": ["", "He laid it against his forehead, and bowed at the feet of Rama."],
+				"fov": 38,
+				"do": {
+					"hanuman": {"kneel": 1, "slowly": 1, "bend": 0.35, "hands": {"R": ["hanuman", -0.05, 1.36, 0.3], "L": ["hanuman", 0.07, 1.36, 0.3]}},
+					"ring": {"go": ["hanuman", 0.01, 1.44, 0.3], "over": 1.6},
+					"rama": {"hands": {}, "eyes": "hanuman"}
+				},
+				"fx": [[2.2, "sound:conch", -10.0, 0.9]]
+			},
+			{
+				"secs": 6.0,
+				"from": ["angada", 0.95, 1.5, 1.7],
+				"at": ["angada", 0, 1.5, 0],
+				"to": ["angada", 0.75, 1.52, 1.4],
+				"says": ["Hanuman", "Lead us, prince. The south is long, and we have one month."],
+				"fov": 34,
+				"speaker": "hanuman",
+				"do": {
+					"angada": {"eyes": "hanuman"},
+					"hanuman": {"kneel": 0, "bend": 0.0, "hands": {}, "face": "angada", "eyes": "angada"},
+					"ring": {"show": false}
+				}
+			},
+			{
+				"secs": 7.0,
+				"from": [-1.2, 1.2, -5.4],
+				"at": [-0.6, 1.4, 0],
+				"to": [-1.6, 4.4, -10.5],
+				"till": [-0.2, 1.6, 3],
+				"fov": 46,
+				"do": {
+					"hanuman": {"face": [-3, -8]},
+					"angada": {"face": [-3, -8], "eyes": [-3, 2, -8]},
+					"rama": {"eyes": [-3, 2, -8]},
+					"sugriva": {"eyes": [-3, 2, -8]}
+				},
+				"fx": [[0.6, "petals"], [1.0, "sound:conch", -4.0, 1.0]]
+			}
+		]
+	},
 	"meadows": [[0, 0, 10], [14, 16, 7], [0, 32, 9], [-18, 44, 7], [-4, 62, 8], [14, 74, 8], [2, 94, 10]],
 	"land": {"middle": [-2.0, 47.0], "half": [42.0, 71.0]},
 	"country": {

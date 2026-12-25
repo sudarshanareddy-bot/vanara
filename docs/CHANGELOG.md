@@ -2,6 +2,19 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
+
+## Round 5, 25 December, 03:45
+**Medicine you can see.** Sushena, the healer of the vanaras (Valmiki, Yuddha Kanda), kneels at a grinding stone in three levels: Rishyamukha Border, the first day of battle and the test level. He names the herbs, the marker leads to the neem tree and the banana plant, Angada kneels and grinds the salve, and lays it on the wounded, who stand up again.
+
+**Simpler menus.** The first page has Play (or Continue), Levels, Settings, More and Quit. Beside each line stands in plain words what it is for. The pause page shows what you were doing. Every level is one line.
+
+**Every boss has an entrance of his own.** Vikarala walks in with his club and breaks the ground. The asura climbs out of the earth. The golden guardian wakes from stone. Indrajit comes down from the sky, and later laughs unseen from three sides. Kumbhakarna's foot fills the picture before he does. Narantaka rides in. The Makara rises from the sea. Any button skips it.
+
+**Mended**
+- The Makara had no neck in the polygon look, and a man with an axe stood inside it. Both gone.
+- Vikarala could get stuck on a slope at the edge of his ring. The ring is level now, and nobody is held by a steep bank any more.
+- The small lesson leaf no longer lies over somebody's words.
+
 ## The people and the polygon look (combo build)
 
 ### 25 December 2026, 03:15

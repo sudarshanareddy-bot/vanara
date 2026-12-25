@@ -1,5 +1,6 @@
 """Chapter 3, The Shore: keeping a camp alive while somebody else is the hero."""
 from kit import level, Level, MAHENDRA
+import moments
 
 
 @level
@@ -49,6 +50,7 @@ def mahendra():
            ("hanuman", [0.5, 0.5, 0.5], [0.55, 0.4, 0.95], "Valmiki, Sundara Kanda 1", "He leapt. The trees of the mountain were torn up and flew behind him, as friends go a little way with one who is leaving, and they fell in blossom upon the sea."),
            ("search", [0.35, 0.45, 0.6], [0.5, 0.45, 0.9], "Valmiki, Sundara Kanda 1", "Mainaka, the golden mountain, rose from the waves so that he might rest. He touched it with his hand, and flew on. \"There is no rest for me,\" he said, \"until Rama's work is done.\""))
     L.temples((2, "rock_peak"), (4, "hill_shrine"), (6, "mandapa_ruin"), (3, "well"))
+    moments.leap(lambda cast, shots, **k: L.epilogue(6, cast, shots, **k))
     return L
 
 
@@ -204,4 +206,5 @@ def feast():
            ("angada", [0.5, 0.4, 0.45], [0.5, 0.5, 0.8], "Side story", "Vali held out his hand, as he had done in the training yard. Angada took hold of his arm, and turned, and threw him to the earth. \"Now I have nothing left to teach you,\" said Vali, and his face was full of joy. Then there was only the mist."),
            ("council", [0.5, 0.45, 0.5], [0.5, 0.45, 0.9], "Valmiki, Sundara Kanda 65 and 66", "Hanuman laid the jewel from Sita's hair in Rama's hand. Rama held it against his heart, and wept. \"When I see this,\" he said, \"I see her.\""))
     L.temples((0, "mandapa"), (2, "tank"), (3, "well"), (4, "tower_c"), (5, "lamp_tower"))
+    moments.seen(lambda cast, shots, **k: L.epilogue(5, cast, shots, **k))
     return L

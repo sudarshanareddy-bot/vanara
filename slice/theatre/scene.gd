@@ -12,6 +12,7 @@ extends Node3D
 ##                from, to: where the camera stands and moves; at, till: what it looks at
 ##   do           id -> {kneel (0 or 1), on [id, "L", 0..1] (worn on that arm), clip, act, pose [clip, from sec, to sec], go [x, up, z], over secs, ease, face, eyes, sink, bend, hands {"L": place},
 ##                 show, draw 0..1 (the arrow on the string), size}
+##                 grow (to this size), fallen (1 on his back, 0 he rises; the cast says it first)
 ##   fx           [seconds, kind, place, strength]: kinds of fx.gd, and flash, quake, clash, sound:<name>, petals, lamps
 
 signal over
@@ -92,6 +93,8 @@ func _enter(id: String, c: Dictionary) -> void:
 		fig = _lamp()
 	elif look == "armlet":
 		fig = _armlet()
+	elif look == "peak":
+		fig = _peak()
 	else:
 		fig = SliceVanara.new()
 	if look != "angada":
@@ -122,10 +125,12 @@ func _enter(id: String, c: Dictionary) -> void:
 			var n := SliceRakshasa.crown()
 			n.basis = fig.skel.get_bone_global_rest(fig.skel.find_bone("DEF-head")).basis.orthonormalized().inverse()
 			att.add_child(n)
-	elif look.begins_with("prop:") or look == "lamp":
+	elif look.begins_with("prop:") or look in ["lamp", "armlet"]:
 		fig.scale = Vector3.ONE * float(c.get("size", 1.0))
 	figs[id] = fig
-	_now[id] = {"clip": c.get("clip", "Idle")}
+	_now[id] = {"clip": c.get("clip", "Idle"), "fallen": float(c.get("fallen", 0.0))}
+	if c.get("fallen", 0) > 0 and fig is SliceActor:
+		fig.rotation.x = -1.45
 	if c.has("rides"):
 		var p: Array = c.get("at", [0, 0])
 		fig.position = Vector3(p[0], 0, p[1])
@@ -201,6 +206,33 @@ func _lamp() -> Node3D:
 	l.light_energy = 0.9
 	l.omni_range = 3.2
 	l.position.y = 0.3
+	n.add_child(l)
+	return n
+
+
+## The top of a mountain, with its rock, its trees and a glow of healing herbs.
+func _peak() -> Node3D:
+	var n := Node3D.new()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	for q in [[0.0, 0.0, 0.0, 3.4], [2.2, -0.2, 0.6, 2.3], [-2.0, -0.3, 0.8, 2.5], [0.4, -0.2, -2.1, 2.4], [0.2, 2.2, 0.0, 2.2], [0.1, -1.9, 0.0, 2.2]]:
+		var m := SliceProps.make("stone")
+		n.add_child(m)
+		m.position = Vector3(q[0], q[1], q[2])
+		m.scale = Vector3.ONE * q[3] * 1.7
+		m.rotation = Vector3(rng.randf(), rng.randf() * TAU, rng.randf())
+	for i in 16:
+		var a := TAU * i / 16.0
+		var h := SliceProps.make("herb", i % 3 == 0)
+		n.add_child(h)
+		h.position = Vector3(cos(a) * rng.randf_range(0.6, 2.6), 0.0, sin(a) * rng.randf_range(0.6, 2.6))
+		h.position.y = 3.6 - h.position.length() * 0.75
+		h.scale = Vector3.ONE * rng.randf_range(2.2, 4.0)
+	var l := OmniLight3D.new()
+	l.light_color = Color(1.0, 0.86, 0.5)
+	l.light_energy = 3.0
+	l.omni_range = 16.0
+	l.position.y = 4.5
 	n.add_child(l)
 	return n
 
@@ -304,7 +336,7 @@ func _next() -> void:
 		var n: Dictionary = _now[id]
 		if n.has("go"):
 			_settle(id, n)
-		_now[id] = {"clip": n.clip, "sink": n.get("sink", 0.0), "bend": n.get("bend", 0.0), "eyes": n.get("eyes", null), "draw": n.get("draw", -1.0), "hands": n.get("hands", {}), "kneel": n.get("kneel", 0), "pose": n.get("pose", [])}
+		_now[id] = {"clip": n.clip, "sink": n.get("sink", 0.0), "bend": n.get("bend", 0.0), "eyes": n.get("eyes", null), "draw": n.get("draw", -1.0), "hands": n.get("hands", {}), "kneel": n.get("kneel", 0), "fallen": n.get("fallen", 0.0), "pose": n.get("pose", [])}
 		if n.has("on"):
 			_now[id].on = n.on
 			_now[id].size = n.get("size", 1.0)
@@ -410,6 +442,13 @@ func _acts(id: String, f: Node3D, n: Dictionary, k: float, dt: float) -> void:
 		f.global_position = at
 	if n.has("face"):
 		_look(f, n.face, clampf(dt * 5.0, 0, 1))
+	if n.has("grow"): # he takes his true size
+		if not n.has("small"):
+			n.small = f.scale.x
+		f.scale = Vector3.ONE * lerpf(n.small, float(n.grow), smoothstep(0.0, 1.0, k))
+	if f is SliceActor and d.cast[id].has("fallen"): # on his back, as one who has fallen; 0: he rises
+		var x_ := move_toward(f.rotation.x, -1.45 if float(n.fallen) > 0.5 else 0.0, dt * 0.75)
+		f.rotation.x = x_
 	if n.has("lies"): # he topples backwards, stiff as a tree
 		var x := smoothstep(0.0, 1.0, clampf((_t - float(n.get("wait", 0.0))) / float(n.lies), 0, 1))
 		f.rotation.x = -x * 1.45

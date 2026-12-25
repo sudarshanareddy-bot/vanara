@@ -240,6 +240,110 @@
 		"kicker": "Rama's Anger",
 		"says": "A hundred thousand vanaras run shouting into the forest. They will throw a road across the sea."
 	},
+	"epilogue": {
+		"at": [22, 84],
+		"turn": 0.0,
+		"cast": {
+			"rama": {"look": "prince", "tint": "9db2c8", "at": [0, 0], "face": [0, 10], "bow": true, "clip": "Sword_Idle"},
+			"lakshmana": {"look": "prince", "at": [2.2, -1.6], "face": [0, 4]},
+			"angada": {"at": [-2.2, -1.8], "face": [0, 4], "clip": "Idle"},
+			"vibhishana": {"look": "prince", "tint": "6a86a0", "at": [-3.6, -2.4], "face": [0, 4]},
+			"nala": {"look": "runner", "tint": "c8b088", "at": [3.6, -2.2], "face": [0, 4]},
+			"ocean": {"look": "prince", "tint": "6ac0d0", "at": [0, -5.0, 7.5], "face": [0, 0], "hidden": true, "size": 1.7},
+			"arrow": {"look": "arrow", "at": [0, -30, 0], "hidden": true}
+		},
+		"shots": [
+			{
+				"secs": 6.0,
+				"from": [2.6, 0.8, 4.6],
+				"at": [0, 1.4, 0],
+				"to": [1.7, 1.0, 3.4],
+				"says": ["Rama", "I have lain at his door for three nights, and he takes patience for weakness. Lakshmana. My arrows."],
+				"fov": 40,
+				"sky": ["dusk", "clouds"],
+				"fx": [[0.1, "sound:wind", 0.0, 0.7]],
+				"do": {"rama": {"eyes": [0, 1, 20]}, "angada": {"eyes": "rama"}}
+			},
+			{
+				"secs": 6.5,
+				"from": ["rama", 1.5, 1.3, 1.9],
+				"at": ["rama", 0.1, 1.45, 0.2],
+				"to": ["rama", 1.0, 1.4, 1.5],
+				"says": ["", "The sky went dark, and stars fell. The sea drew back from the shore, and everything that lives in it cried out."],
+				"fov": 38,
+				"do": {"rama": {"pose": ["Bow_Draw", 0.3, 1.0], "eyes": [0, 1, 20]}, "arrow": {"show": true, "draw": "rama", "glow": [0.05, 1.0]}},
+				"fx": [[0.6, "sound:drone", -2.0, 0.7], [2.0, "quake", [0, 0, 6], 0.4], [3.6, "quake", [2, 0, 6], 0.6], [5.0, "sound:bolt", 0.0, 0.5]]
+			},
+			{
+				"secs": 5.0,
+				"from": [-3.6, 1.1, -5.6],
+				"at": [0, 1.6, 4],
+				"to": [-3.0, 1.2, -5.0],
+				"till": [0, 3.0, 7],
+				"fov": 50,
+				"do": {
+					"rama": {"pose": ["Bow_Draw", 1.0, 1.03]},
+					"ocean": {"show": true, "go": [0, 0.4, 7.5], "over": 4.2, "clip": "Idle", "eyes": "rama"}
+				},
+				"fx": [
+					[0.1, "water", [0, 0.3, 7], 3.0],
+					[0.6, "water", [1.4, 0.3, 6.6], 3.0],
+					[1.1, "water", [-1.4, 0.3, 6.6], 3.0],
+					[1.8, "water", [0, 0.6, 6.6], 4.0],
+					[2.4, "water", [0.8, 0.8, 6.6], 3.0],
+					[0.2, "sound:roar", -4.0, 0.4],
+					[3.6, "sound:conch", -6.0, 0.7]
+				]
+			},
+			{
+				"secs": 9.0,
+				"from": [1.6, 1.4, 3.0],
+				"at": [0, 3.2, 7.5],
+				"to": [1.2, 1.5, 3.6],
+				"says": [
+					"The Ocean",
+					"Earth, wind, fire, water, each must be what it was made to be, son of Raghu. I am deep, and cannot be crossed. That is my nature. But I will hold up what you build."
+				],
+				"fov": 40,
+				"speaker": "ocean",
+				"do": {"ocean": {"clip": "Idle_Talking", "bend": 0.15, "hands": {"R": ["ocean", -0.03, 1.3, 0.26], "L": ["ocean", 0.03, 1.3, 0.26]}}}
+			},
+			{
+				"secs": 6.5,
+				"from": ["nala", 0.9, 1.5, 1.6],
+				"at": ["nala", 0, 1.5, 0],
+				"to": ["nala", 0.7, 1.5, 1.4],
+				"says": ["The Ocean", "That one there is Nala, son of the builder of the gods. Let him lay the stones. None of them will sink."],
+				"fov": 36,
+				"do": {"nala": {"eyes": "ocean"}, "ocean": {"hands": {}, "bend": 0.0}},
+				"speaker": "ocean"
+			},
+			{
+				"secs": 7.0,
+				"from": ["rama", 1.6, 1.4, 1.5],
+				"at": ["rama", 0, 1.5, 0],
+				"to": ["rama", 1.4, 1.4, 1.3],
+				"says": ["Rama", "Then let it be so. This arrow cannot be put back. Show me where it may fall, and harm no one."],
+				"fov": 38,
+				"speaker": "rama",
+				"do": {"rama": {"pose": [], "clip": "Idle", "eyes": "ocean"}, "arrow": {"draw": -1, "show": false}}
+			},
+			{
+				"secs": 7.0,
+				"from": [-1.0, 1.6, -7.0],
+				"at": [0, 1.6, 4],
+				"to": [-1.0, 5.0, -11.0],
+				"says": [
+					"",
+					"It fell far to the north, and burned that shore into a desert. And where the sea had raged it lay down before them, and was still."
+				],
+				"fov": 48,
+				"sky": ["evening", "clear", 5.0],
+				"do": {"ocean": {"go": [0, -5, 7.5], "over": 4.5}, "angada": {"eyes": "nala", "face": "nala"}},
+				"fx": [[2.6, "water", [0, 0.3, 7], 3.0], [3.2, "petals"], [3.4, "sound:conch", -5.0, 1.0]]
+			}
+		]
+	},
 	"meadows": [[-6, 0, 8], [-8, 20, 7], [4, 36, 8], [16, 50, 7], [10, 68, 8], [22, 84, 10]],
 	"land": {"middle": [7.0, 42.0], "half": [41.0, 66.0]},
 	"country": {
