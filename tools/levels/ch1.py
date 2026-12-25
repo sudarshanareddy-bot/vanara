@@ -30,6 +30,12 @@ def border():
     L.card("matanga", "The Hill Vali Could Not Enter", "Valmiki", "Kishkindha Kanda 11", "Vali fought Dundubhi, a demon in the shape of a buffalo, and flung the body a whole league. Drops of its blood fell on the hermitage of the sage Matanga. The sage cursed whoever had done it: if he came to this wood again, he would die.\n\nSo Rishyamukha became the one safe place on earth for Sugriva.", "council", [0.5, 0.5, 0.6])
     L.step("reach", "look", "The Broken Gate", 2, "Climb the old gate and look at the hill", up=5.0, area=[L.at(2, 13, 7)[0], L.at(2, 13, 7)[1], 7], entry=L.at(2, 5, 3),
            done=("Someone keeps watch upon the hill", "A lamp moves on the path above. In the rocks beside it, something waits without a lamp."))
+    L.remedy("healer", "The Healer on the Border", 2, "Help the healer", dx=-3, dz=-3, hurt=((-6, -1, 60), (-5.5, 2.5, 120), (-1.5, 1.5, 200)), plants=(("k_neem", 8, 9, 7.5), ("k_banana", 8, -7, 2.6), ("k_banana2", 9.5, -5, 2.4)),
+             says="You have quick hands, son of Vali. These three watched the hill, and the rakshasas found them. I need two sprigs of neem and one banana leaf.",
+             learns="Neem to clean the wound, the leaf to keep it cool. Remember it. You can make this wherever neem grows, out of your own satchel.",
+             thanks="Your grandfather Indra gives strength. The forest gives it back. Go now.",
+             intro="Sushena, father of Tara, knows every herb of the southern hills. He is your mother's father, and he has work for you.", done=("They will live", "Neem and a cool leaf. The oldest medicine of the forest is the first that a leader should learn."))
+    L.card("sushena", "The Physician of the Vanaras", "Valmiki", "Yuddha Kanda 74 and 101", "Sushena, father of Queen Tara, is the healer of the vanara host. When Lakshmana lies as if dead on the field of Lanka, it is Sushena who feels that life has not left him, and who names the herbs that Hanuman must bring from the northern mountain.\n\nNeem, turmeric, honey and the sap of the banyan are still used in Ayurveda, India's old science of life.", "grove", [0.5, 0.5, 0.6])
     L.escort("pilgrim", "The Old Pilgrim", 2, 4, "Bring the pilgrim up the hill", "pilgrim",
              waves=[(0.3, 3, "scout warrior"), (0.75, 4, "warrior scout archer")], sky={"time": "morning", "weather": "mist"},
              intro="Each morning for sixty years he has climbed to greet the sun. Today there are rakshasas on his path.",

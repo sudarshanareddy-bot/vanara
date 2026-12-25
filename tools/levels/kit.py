@@ -200,6 +200,11 @@ class Level:
         at = [round(a[0] + ux * off, 1), round(a[1] + uz * off, 1)]
         return s.step("span", id, title, i, goal, at=at, yaw=round(math.degrees(math.atan2(ux, uz)), 1), decks=list(decks), gaps=list(gaps), high=high, **k)
 
+    def remedy(s, id, title, i, goal="Help the healer", hurt=((-3, 2, 60), (-1.5, 4, 150), (3.5, 3, 250)), plants=(("k_neem", 6, 7, 7.5), ("k_banana", -7, -3, 2.6), ("k_banana2", -7.5, 0, 2.4)), dx=0, dz=0, **k):
+        """The healer's stone, the plants of the medicine and the wounded, round station i (slice/tasks/remedy.gd)."""
+        c = s.at(i, dx, dz)
+        return s.step("remedy", id, title, i, goal, area=c + [5], hurt=[s.at(i, h[0], h[1]) + [h[2]] for h in hurt], plants=[[p[0]] + s.at(i, p[1], p[2]) + [p[3]] for p in plants], **k)
+
     def surge(s, id, title, i, j, goal="Go through the sea", walls=(), waves=(), off=6.0, **k):
         """Water across the way from station i to j: standing walls and running waves (slice/tasks/surge.gd)."""
         a, b = s.way[i], s.way[j]

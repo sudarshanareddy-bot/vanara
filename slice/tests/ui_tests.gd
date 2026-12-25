@@ -75,13 +75,13 @@ func _title_and_play() -> void:
 	await t._frames(12)
 	t._check(main.menu.page == "title" and _focus() == "Play", "the title opens on Play")
 	await _key(KEY_DOWN)
-	t._check(_focus() == "Chapters", "down goes to Chapters")
+	t._check(_focus() == "Levels", "down goes to Levels")
 	await _key(KEY_ENTER)
 	await t._frames(8)
 	t._check(main.menu.page == "journey", "Journey opens")
 	await _key(KEY_ENTER)
 	await _key(KEY_DOWN)
-	t._check(_focus() == "The Eight Watchers", "a place can be chosen by keys (%s)" % _focus())
+	t._check(_focus().strip_edges() == "From The Eight Watchers", "a place can be chosen by keys (%s)" % _focus())
 	await _key(KEY_ESCAPE)
 	await t._frames(8)
 	t._check(main.menu.page == "title", "Esc goes back")
@@ -101,7 +101,7 @@ func _pause_pages() -> void:
 	await _key(KEY_ESCAPE)
 	await t._frames(4)
 	t._check(main.menu.page == "pause", "and Esc goes back to pause")
-	for i in 3:
+	for i in 3: # the menu forgets where one was, and begins at the top
 		await _key(KEY_DOWN)
 	await _key(KEY_ENTER)
 	t._check(main.menu.page == "bhakti", "Bhakti opens from pause (%s)" % main.menu.page)
@@ -110,7 +110,10 @@ func _pause_pages() -> void:
 	for i in 5:
 		await _key(KEY_DOWN)
 	await _key(KEY_ENTER)
-	t._check(main.menu.page == "moves", "Moves opens from pause (%s)" % main.menu.page)
+	await _key(KEY_ENTER)
+	t._check(main.menu.page == "moves", "How to play opens from pause (%s)" % main.menu.page)
+	await _key(KEY_ESCAPE)
+	t._check(main.menu.page == "more", "Esc goes back one page")
 	await _key(KEY_ESCAPE)
 	t._check(main.menu.page == "pause" and main.get_tree().paused and lv.mode == "play", "back to pause, still paused")
 	await _key(KEY_ESCAPE)
@@ -133,11 +136,11 @@ func _pause_pages() -> void:
 func _pad() -> void:
 	await _button(JOY_BUTTON_START)
 	t._check(SliceKeys.pad and lv.using_pad and main.paused, "Start pauses, and the signs turn to the pad")
-	for b in [JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_A]:
+	for b in [JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_A]:
 		await _button(b)
 	t._check(main.menu.page == "settings", "the pad opens Settings")
 	await _button(JOY_BUTTON_RIGHT_SHOULDER)
-	t._check(_focus() == "Controls", "RB turns the page")
+	t._check(_focus() == "Buttons", "RB turns the page")
 	await _button(JOY_BUTTON_B)
 	await _button(JOY_BUTTON_B)
 	await t._frames(6)

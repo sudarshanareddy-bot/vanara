@@ -217,3 +217,34 @@ func _surge() -> void:
 			await _frame(m._ahead if ahead > 3.4 or bare else Vector3.ZERO)
 	print("SURGE done %s at %.1f of %.1f, frames %d, lost %.0f" % [m.done, m._metre(h.position), m._end(), n, hurt - h.hp])
 	await _wait(1.5)
+
+
+## The healer's lesson: neem, a leaf, the stone, the wounded.
+func _remedy() -> void:
+	var m := _of("remedy") as SliceRemedy
+	_before(m.id)
+	await _start_at(m._at(m.d.entry) + Vector3(-1, 0, -1.5))
+	await _wait(1.0)
+	while not m.done and n < 1500:
+		var g := m.goals()
+		if g.is_empty():
+			break
+		var plants: bool = not m._ground_up and not m.missing().is_empty()
+		if h.position.distance_to(g[0]) > (1.7 if plants else 1.9) * (1.0 if plants else 0.9):
+			await _to(g[0])
+			continue
+		h.facing = atan2(g[0].x - h.position.x, g[0].z - h.position.z)
+		if plants:
+			await _press("s_interact", 2)
+			await _wait(1.5)
+		else:
+			Input.action_press("s_interact")
+			var had := [m._well.size(), m._ground_up]
+			for i in 80:
+				await _frame(Vector3.ZERO)
+				if had != [m._well.size(), m._ground_up]:
+					break
+			Input.action_release("s_interact")
+			await _wait(0.3)
+	await _wait(2.5)
+	print("REMEDY done %s, %d frames" % [m.done, n])

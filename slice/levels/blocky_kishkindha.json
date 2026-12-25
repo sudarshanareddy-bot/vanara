@@ -252,6 +252,13 @@
    0.2,
    88.7,
    1.7
+  ],
+  [
+   1,
+   90,
+   1,
+   90,
+   14.0
   ]
  ],
  "sky": {
@@ -517,6 +524,70 @@
    "late": true
   },
   {
+   "type": "remedy",
+   "id": "healer",
+   "title": "The Healer of the Host",
+   "kicker": "VANARA BLOCKY TEST",
+   "goal": "Help the healer",
+   "area": [
+    -8,
+    63,
+    5
+   ],
+   "entry": [
+    -8,
+    61
+   ],
+   "after": "raid",
+   "main": true,
+   "makes": "salve",
+   "hurt": [
+    [
+     -12,
+     65,
+     60
+    ],
+    [
+     -10,
+     68,
+     150
+    ],
+    [
+     -5,
+     67,
+     220
+    ]
+   ],
+   "plants": [
+    [
+     "k_neem",
+     -15,
+     67,
+     7.5
+    ],
+    [
+     "k_banana",
+     3,
+     58,
+     2.6
+    ],
+    [
+     "k_banana2",
+     4,
+     61,
+     2.4
+    ]
+   ],
+   "says": "You have quick hands, son of Vali. The raiders left three for me. I need two sprigs of neem and one banana leaf.",
+   "learns": "Neem to clean the wound, the leaf to keep it cool. You can make this wherever neem grows, out of your own satchel.",
+   "thanks": "They will march with you after all.",
+   "intro": "Sushena, father of Tara, knows every herb of the southern hills.",
+   "done": {
+    "title": "They will march",
+    "lore": "The oldest medicine of the forest is the first that a leader should learn."
+   }
+  },
+  {
    "type": "fight",
    "id": "bout",
    "title": "A Friendly Bout",
@@ -531,7 +602,7 @@
     14,
     74
    ],
-   "after": "raid",
+   "after": "healer",
    "main": true,
    "done": {
     "title": "Mainda and Dvivida join you",

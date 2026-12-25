@@ -243,7 +243,7 @@ func _pages() -> void:
 			names.append(w)
 			await _button(D)
 		t._check(names.size() >= 6, "the %s is walked with the D-pad: %s" % [from, ", ".join(names)])
-		for w: String in ["Map", "Satchel", "Bhakti", "Leaves of lore", "Moves", "Settings", "Chapters", "Credits", "Feedback"]:
+		for w: String in ["Map", "Satchel", "Bhakti", "Settings", "Levels", "More"]:
 			if not w in names:
 				continue
 			for i in 14:
@@ -259,7 +259,7 @@ func _pages() -> void:
 			if w == "Settings":
 				for i in 4:
 					await _button(JOY_BUTTON_RIGHT_SHOULDER)
-				t._check(_focus() == "Controller", "RB turns the pages of the settings (%s)" % _focus())
+				t._check(_focus() == "Xbox controller", "RB turns the pages of the settings (%s)" % _focus())
 				await _button(JOY_BUTTON_A)
 				var row := main.get_viewport().gui_get_focus_owner() as SliceRow
 				t._check(row != null, "A steps into the page")

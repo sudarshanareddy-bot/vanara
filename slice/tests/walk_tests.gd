@@ -369,6 +369,23 @@ func _do(m: SliceTask) -> void:
 			while not m.done and lv.elapsed < limit:
 				await t._frames(20)
 				await _press("s_jump")
+		"remedy":
+			await _go(m._at(m.d.entry), 2.0)
+			while not m.done and lv.elapsed < limit:
+				var g := m.goals()
+				if g.is_empty():
+					break
+				var plants: bool = not m._ground_up and not m.missing().is_empty()
+				await _go(g[0], 1.9 if not plants else 1.6)
+				if plants:
+					h.facing = atan2(g[0].x - h.position.x, g[0].z - h.position.z)
+					await _press("s_interact")
+					await t._frames(70)
+				else:
+					Input.action_press("s_interact")
+					await t._frames(80)
+					Input.action_release("s_interact")
+					await t._frames(4)
 		"span":
 			await _span(m)
 		"surge":
@@ -563,7 +580,7 @@ func _boss() -> void:
 			await _press("s_attack")
 			continue
 		if "log" in OS.get_cmdline_user_args():
-			print("      %.1f %s %s hp %d stage %d dist %.1f" % [lv.elapsed, b.state, b.move_id, b.hp, b.stage, b.position.distance_to(h.position)])
+			print("      %.1f %s %s hp %d stage %d dist %.1f  %s %s, he %s %s" % [lv.elapsed, b.state, b.move_id, b.hp, b.stage, b.position.distance_to(h.position), b.position, b.mover.state if "mover" in b else "", h.position, h.mover.state])
 		if b.move_id != "" and not seen.has(b.move_id):
 			seen[b.move_id] = true
 		if b.state == "stunned":

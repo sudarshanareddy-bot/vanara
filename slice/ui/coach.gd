@@ -104,6 +104,11 @@ func _process(dt: float) -> void:
 		else:
 			_idle_t = 0.0
 		var sooner := _next(h, lv)
+		if hud._say_t > 0.3 and not shown in FIGHT: # two leaves never lie over each other
+			_rest[shown] = _clock + 1.0
+			shown = ""
+			_idle_t = 0.0
+			return
 		if _idle_t > 2.5 or _shown_t > 16.0 or not enabled or h.dead:
 			_rest[shown] = _clock + (45.0 if _shown_t > 16.0 else 6.0)
 			shown = ""
@@ -113,7 +118,7 @@ func _process(dt: float) -> void:
 			_idle_t = 1.0
 	else:
 		_idle_t += real
-		if _idle_t > 0.9 and enabled and hud.story_box.modulate.a < 0.05 and not h.dead:
+		if _idle_t > 0.9 and enabled and hud.story_box.modulate.a < 0.05 and hud._say_t <= 0.0 and not h.dead:
 			var id := _next(h, lv)
 			if id != "":
 				_show(id)

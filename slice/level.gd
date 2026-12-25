@@ -752,6 +752,8 @@ static var _measured := {}
 ## The climbable limbs of a tree: measured by hand (WOOD), or by
 ## tools/prepare_plants.py, which leaves them beside the model.
 static func _wood(kind: String) -> Array:
+	if kind == "k_neem": # its small paired leaves are the jacaranda's
+		kind = "jacaranda"
 	if kind in WOOD:
 		return WOOD[kind]
 	if not _measured.has(kind):
@@ -968,16 +970,18 @@ var _mm := {}
 
 const LITE := ["jacaranda", "island_tree", "pachira_aquatica_01", "anthurium_botany_01", "calathea_orbifolia_01",
 	"shrub_04", "fern_02", "shrub_03", "flower_gazania", "shrub_sorrel_01"]
-const TREES := ["jacaranda", "island_tree", "k_banyan", "k_banyan_old", "k_peepal", "k_mango", "k_palm", "k_bamboo",
+const TREES := ["jacaranda", "island_tree", "k_banyan", "k_banyan_old", "k_peepal", "k_mango", "k_palm", "k_bamboo", "k_neem",
 	"k_arecanut1", "k_arecanut2", "k_arecanut3"]
 ## Leaf colours that need more than the usual step from studio light to sun.
 const TINTS := {"k_mango": Color(0.5, 0.62, 0.4), "k_banyan_old": Color(1.5, 1.6, 1.2), "k_lotus": Color(1.5, 1.5, 1.5),
-	"k_banana": Color(0.55, 0.8, 0.42)}
+	"k_banana": Color(0.55, 0.8, 0.42), "k_neem": Color(0.62, 0.95, 0.5)}
 ## 0 low, 1 medium, 2 high. Set by the menu before the level is built.
 static var quality := 1
 
 
 func _mm_path(name: String) -> String:
+	if name == "k_neem":
+		name = "jacaranda"
 	if name.begins_with("k_"):
 		return ENV + "kish/" + name + ".glb"
 	if name in LITE:
@@ -1181,7 +1185,7 @@ func _mm_build() -> void:
 			for k in cells:
 				var list: Array = cells[k]
 				if tree and not draft: # farther off, a picture of it stands in its place
-					add_child(SliceFar.pictures(list.map(func(xf): return {"kind": name, "at": xf.origin, "tall": xf.basis.y.length() * e.h}), SliceFar.NEAR))
+					add_child(SliceFar.pictures(list.map(func(xf): return {"kind": "k_mango" if name == "k_neem" else name, "at": xf.origin, "tall": xf.basis.y.length() * e.h}), SliceFar.NEAR))
 				for part in e.parts:
 					var mm := MultiMesh.new()
 					mm.transform_format = MultiMesh.TRANSFORM_3D

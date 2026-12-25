@@ -119,6 +119,10 @@ def firstday():
     ], calls="My prince! They are opening the gate!", others=[("laghu", -2.2, 2.2)])
     L.leave("nila", "laghu")
     L.step("line", "push", "The Southern Line", 1, "Push the line towards the gate", **{"from": L.at(0, 0, 6), "to": L.at(2, 0, 2)}, wide=13, kinds=["warrior", "warrior", "scout", "archer"], most=4, need=12, done=("They give ground", "For a thousand years no enemy has driven the host of Lanka back towards its own walls."))
+    L.remedy("healer", "Sushena on the Field", 1, "Help the healer", makes="balm", dx=-5, dz=0, hurt=((-7.5, 3, 60), (-4, 4.5, 170), (-8, -3, 40), (-3.5, -4, 330)), plants=(("k_banyan", 9, 6, 9.0), ("k_banana", 9, -5, 2.6)),
+             says="Look at them, child. Four, and it is not yet noon. I need the milk of the banyan, and a broad leaf to spread it on.",
+             learns="The sap closes what iron has opened. Keep some with you: it heals slowly, but it goes on healing while you fight.",
+             thanks="They will stand in the line again before evening. Now go and make fewer of them for me.", intro="Sushena, the physician of the host, kneels between the fallen.", done=("Four more shields in the line", "He closes his satchel, and is already looking for the next one."))
     L.card("firstnight", "The Night Battle", "Valmiki", "Yuddha Kanda 43 and 44", "The first day of the war ends in single combats, and Angada's is with Indrajit, Ravana's son. The fighting goes on into the night, when nobody can tell friend from enemy in the dust.\n\nAngada kills Indrajit's horses and driver and smashes his chariot. The gods and sages praise him for it. Indrajit, ashamed and furious, makes himself invisible.", "angada", [0.5, 0.5, 0.6])
     L.step("marks", "drums", "Their Drums", 2, "Break the war drums", what="drum", by="blow", blows=2, marks=[L.at(2, -5, 2), L.at(2, 5, 3), L.at(2, 0, 6)], guards=L.foes(2, "warrior brute archer scout", 7), done=("The drums are silent", "Without them, the ranks of Lanka lose their step and begin to waver."))
     L.boss("indrajit", 3, "Bring down the chariot of Indrajit", lamp="middle", ring=14.5)

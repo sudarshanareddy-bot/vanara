@@ -150,10 +150,18 @@ func _heading(t: String, kicker := "", top := 54.0) -> void:
 
 func _column(items: Array, at: Vector2, wide := 420.0) -> SliceLeafButton.Column:
 	var c := SliceLeafButton.Column.new()
+	var tale: Label = null
 	for i in items:
 		var b := c.put(SliceLeafButton.make(i[0], wide, i[1], i[2] if i.size() > 2 else "", i[3] if i.size() > 3 else false))
 		if _first == null:
 			_first = b
+		if i.size() > 4: # what it is for, in a few plain words beside the lit leaf
+			b.set_meta("tells", i[4])
+			if tale == null:
+				tale = SliceUi.label(_root, "", SliceUi.body_font(), 25, SliceUi.IVORY, 7)
+			b.focus_entered.connect(func():
+				tale.text = b.get_meta("tells")
+				tale.position = at + Vector2(wide + 52.0, b.home.y + SliceLeafButton.TALL * 0.5) * c.scale - Vector2(0, 17))
 	_root.add_child(c)
 	c.position = at
 	var all := c.get_children().filter(func(x: Node) -> bool: return x is SliceLeafButton and x.focus_mode == Control.FOCUS_ALL)
@@ -261,30 +269,29 @@ func title() -> void:
 		logo.draw_string_outline(f, Vector2(0, 158), "Vanara", HORIZONTAL_ALIGNMENT_LEFT, -1, 148, 12, Color(SliceUi.SHADE, 0.7))
 		logo.draw_string(f, Vector2(3, 163), "Vanara", HORIZONTAL_ALIGNMENT_LEFT, -1, 148, Color("8a2416"))
 		logo.draw_string(f, Vector2(0, 158), "Vanara", HORIZONTAL_ALIGNMENT_LEFT, -1, 148, SliceUi.LEAF_LIT)
-		SliceUi.draw_line(logo, Vector2(6, 196), "Angada's journey through the Ramayana" if not PolyGame.on else "Blocky Test: Angada and the four armies", SliceUi.body_font(), 25, SliceUi.IVORY, 5))
+		SliceUi.draw_line(logo, Vector2(6, 196), "Angada's journey through the Ramayana", SliceUi.body_font(), 25, SliceUi.IVORY, 5))
 	_root.add_child(logo)
 	var k := minf(1.0, _root.get_viewport_rect().size.y / 860.0)
 	logo.position *= k
 	logo.scale = Vector2.ONE * k
 	var on: bool = main.level.progress.can_continue()
-	var items := [["Continue", main.begin_from.bind("continue")], ["New journey", anew.bind("start", "prologue")]] if on else [["Go on: " + SliceCampaign.title(SliceCampaign.now()), main.begin_from.bind("start", SliceCampaign.now())]] if SliceCampaign.begun() else [["Play", main.begin_from.bind("start", "prologue")]]
+	var now := SliceCampaign.now() if SliceCampaign.begun() else "prologue"
+	var items := []
+	if on:
+		items = [["Continue", main.begin_from.bind("continue"), "", false, "Go on from the last lamp you lit."], ["New game", anew.bind("start", "prologue"), "", false, "Begin the story again from its first page."]]
+	elif SliceCampaign.begun():
+		items = [["Continue", main.begin_from.bind("start", now), "", false, "Next: %s." % SliceCampaign.title(now)]]
+	else:
+		items = [["Play", main.begin_from.bind("start", "prologue"), "", false, "Begin the story."]]
 	if PolyGame.on:
-		if not on:
-			items = [["Play", main.begin_from.bind("start", "blocky_kishkindha")]]
-		else:
-			items[1][1] = anew.bind("start", "blocky_kishkindha")
+		items.append(["Test level", anew.bind("start", "blocky_kishkindha") if on else main.begin_from.bind("start", "blocky_kishkindha"), "", false, "Angada and the four armies: every new thing in one place."])
 	_column(items + [
-		["Chapters", journey],
-		["Leaves of lore", leaves.bind(title)],
-		["Moves", moves.bind(title)],
-		["Settings", settings.bind(title)],
-		["Level editor", levels.bind(title)],
-		["Credits", credits.bind(title)],
-		["Quit", func(): get_tree().quit()],
+		["Levels", journey, "", false, "Choose any chapter and level."],
+		["Settings", settings.bind(title), "", false, "Buttons, picture, sound and text size."],
+		["More", more.bind(title), "", false, "How to play, the stories, make a level, credits."],
+		["Quit", func(): get_tree().quit(), "", false, "Close the game."],
 	], Vector2(100, (330 if not on else 318) * k), 380.0)
-	if on: # where the journey stands, beside its leaf
-		var l := SliceUi.label(_root, _stands(), SliceUi.body_font(), 23, SliceUi.IVORY, 6)
-		l.position = Vector2(526, 332 * k)
+	_first.set_meta("tells", ("%s\n%s" % [_stands(), "Go on from the last lamp you lit."]) if on else _first.get_meta("tells"))
 	var v := SliceUi.label(_root, "Version %s   ·   playtest, stand-in art" % ProjectSettings.get_setting("application/config/version"), SliceUi.body_font(), 18, Color(SliceUi.IVORY, 0.8), 5)
 	SliceUi.pin(v, Control.PRESET_BOTTOM_RIGHT, Vector2(-460, -52), Vector2(430, 30))
 	v.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -297,14 +304,34 @@ func wait_for(name_: String) -> void:
 	_heading(name_, "One moment")
 
 
+## What is not needed to play, on a page of its own.
+func more(back: Callable) -> void:
+	var home := more.bind(back)
+	_open("more", back, 0.3)
+	_heading("More", "", 96)
+	var list := [
+		["How to play", moves.bind(home), "", false, "Every move, with its button."],
+		["Stories", leaves.bind(home), "", false, "The people and places of the Ramayana you have met."],
+	]
+	if back == title:
+		list += [
+			["Make a level", levels.bind(home), "", false, "Build your own, with mouse and keyboard."],
+			["Credits", credits.bind(home), "", false, "Whose work is in this game."],
+		]
+	else:
+		list += [["Tell us what you think", feedback.bind(home), "F8", false, "Write down what is good or broken."]]
+	_column(list + [["Back", back, "", false, ""]], Vector2(100, 196), 440.0)
+	_go()
+
+
 # ------------------------------------------------------------------ the journey: chapters and places
 func journey(at := 0) -> void:
 	_open("journey", title, 0.25)
-	_heading("Chapters")
+	_heading("Levels")
 	var items := []
 	for i in CHAPTERS.size():
 		var c: Array = CHAPTERS[i]
-		items.append([c[1], Callable(), "", i > 0])
+		items.append([c[1], Callable()])
 	var col := _column(items, Vector2(70, 146), 440.0)
 	var box := _sheet(590.0)
 	var leaves := col.get_children().filter(func(x): return x is SliceLeafButton)
@@ -337,23 +364,25 @@ func _chapter(box: VBoxContainer, i: int) -> void:
 		box.add_child(SliceRow.make("note", "%d of %d levels are here. The others are side stories, still to come." % [mine.size(), c[3]]))
 
 
-## A level and the places one can begin it from.
-func _level(box: VBoxContainer, p: SlicePlan, named: bool) -> void:
+## A level: one line to play it, and one more for every lamp he has lit there.
+func _level(box: VBoxContainer, p: SlicePlan, _named: bool) -> void:
 	var pr: SliceProgress = main.level.progress
-	if named:
-		box.add_child(SliceRow.make("head", p.title))
 	var rec := pr.level_record(p.id)
-	if rec.done > 0:
-		var best := "   ·   best time %s" % clock(rec.best) if rec.best > 0.0 else ""
-		box.add_child(SliceRow.make("note", "Finished %s%s" % ["once" if rec.done == 1 else "%d times" % rec.done, best]))
 	var on := pr.can_continue()
 	if on and pr.run().level == p.id:
-		var go := SliceRow.make("go", "Continue your journey", null, [], _stands().replace("\n", "   ·   "))
+		var go := SliceRow.make("go", "Continue: " + p.title, null, [], _stands().replace("\n", "   ·   "))
 		go.on_press = main.begin_from.bind("continue")
 		box.add_child(go)
-	for q in p.places():
+	var said := ""
+	if rec.done > 0:
+		said = "Finished %s%s" % ["once" if rec.done == 1 else "%d times" % rec.done, "   ·   best time %s" % clock(rec.best) if rec.best > 0.0 else ""]
+	var places := p.places()
+	for i in places.size():
+		var q: Dictionary = places[i]
 		var lit: bool = q.get("lamp", "") in rec.lamps
-		var r := SliceRow.make("go", q.name, null, [], q.what if not lit else q.what + "   ·   you have lit this lamp")
+		if i > 0 and not lit and q.get("lamp", "") != "":
+			continue
+		var r := SliceRow.make("go", p.title if i == 0 else "      From " + q.name, null, [], said if i == 0 else "you have lit this lamp" if lit else q.what)
 		r.on_press = anew.bind(q.id, p.id) if on else main.begin_from.bind(q.id, p.id)
 		box.add_child(r)
 
@@ -399,7 +428,7 @@ func moves(back: Callable) -> void:
 	_open("moves", back, 0.3)
 	SliceCoach.learned["moves"] = true
 	main.save_settings()
-	_heading("Moves")
+	_heading("How to play")
 	var box := _sheet(90.0, 136.0, 90.0)
 	var cols := HBoxContainer.new()
 	cols.add_theme_constant_override("separation", 30)
@@ -516,7 +545,7 @@ func settings(back: Callable, tab := 0) -> void:
 	_open("settings", back, 0.3)
 	_heading("Settings")
 	var box: VBoxContainer
-	var col := _column([["Gameplay", Callable()], ["Controls", Callable()], ["Graphics", Callable()], ["Sound", Callable()], ["Controller", Callable()]], Vector2(70, 146), 320.0)
+	var col := _column([["Help and comfort", Callable()], ["Buttons", Callable()], ["Picture", Callable()], ["Sound", Callable()], ["Xbox controller", Callable()]], Vector2(70, 146), 320.0)
 	box = _sheet(470.0)
 	_tabs = col.get_children().filter(func(x): return x is SliceLeafButton)
 	for i in _tabs.size():
@@ -590,7 +619,7 @@ func _settings_page(box: VBoxContainer, i: int) -> void:
 			box.add_child(SlicePadPage.new())
 			put.call("choice", "Controller shivers on hits", "vibration", ["Off", "On"])
 			put.call("choice", "Stick dead zone", "dead_zone", ["Small", "Normal", "Large"])
-			box.add_child(SliceRow.make("note", "Change any button under Controls. A drifting stick needs a larger dead zone."))
+			box.add_child(SliceRow.make("note", "Change any button under Buttons. A drifting stick needs a larger dead zone."))
 
 
 func _wait_for(r: SliceRow) -> void:
@@ -657,7 +686,7 @@ func leaves(back: Callable) -> void:
 	_open("leaves", back, 0.45)
 	var all: Array = SliceStory.read("cards").order
 	var have := SliceStory.found()
-	_heading("Leaves of lore", "%d of %d found" % [all.filter(func(id): return id in have).size(), all.size()], 40.0)
+	_heading("Stories", "%d of %d leaves found" % [all.filter(func(id): return id in have).size(), all.size()], 40.0)
 	var items := []
 	for id in all:
 		items.append([SliceStory.card(id).title if id in have else "Not found yet", Callable(), "", not id in have])
@@ -693,18 +722,21 @@ func leaf(id: String) -> void:
 func pause() -> void:
 	_open("pause", main.toggle_pause, 0.35)
 	_heading("Paused", "", 96)
+	var last := ["Save and quit", "Your place is kept."] if not SliceDesk.trying else ["Back to the title", ""] if SliceDesk.only_play else ["Back to the editor", ""]
 	_column([
-		["Resume", main.toggle_pause],
-		["Map", chart.bind(pause)],
-		["Satchel", satchel.bind(pause)],
-		["Bhakti", bhakti.bind(pause)],
-		["Leaves of lore", leaves.bind(pause)],
-		["Moves", moves.bind(pause)],
-		["Settings", settings.bind(pause)],
-		["Feedback", feedback.bind(pause), "F8"],
-		["Restart from the last lamp", main.last_light],
-		["Save and quit to title" if not SliceDesk.trying else "Back to the title" if SliceDesk.only_play else "Back to the editor", main.leave],
+		["Resume", main.toggle_pause, "", false, "Back to the game."],
+		["Map", chart.bind(pause), SliceKeys.words("s_map"), false, "Where you are and where to go."],
+		["Satchel", satchel.bind(pause), SliceKeys.words("s_bag"), false, "Make medicine and weapons, choose what you carry."],
+		["Bhakti", bhakti.bind(pause), "", false, "Your good deeds, and the blessings they earned."],
+		["Settings", settings.bind(pause), "", false, "Buttons, picture, sound and text size."],
+		["More", more.bind(pause), "", false, "How to play, the stories, tell us what you think."],
+		["Back to the last lamp", main.last_light, "", false, "Try again from the last lamp you lit."],
+		[last[0], main.leave, "", false, last[1]],
 	], Vector2(100, 196), 440.0)
+	var o: Array = main.level.objectives.list
+	if not o.is_empty(): # what he was doing, for whoever comes back after a while
+		var now := SliceUi.label(_root, "Now:  " + SliceUi.plain(o[0].goal), SliceUi.title_font(), 30, SliceUi.GOLD, 6)
+		now.position = Vector2(104, 158)
 	_go()
 
 

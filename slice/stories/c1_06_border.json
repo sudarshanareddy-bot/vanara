@@ -73,5 +73,5 @@
 			"calls": "Angada. Come to me, and speak softly."
 		}
 	],
-	"earned": [{"card": "matanga", "when": ["said:asks"]}, {"card": "suryason", "when": ["done:sun"]}]
+	"earned": [{"card": "matanga", "when": ["said:asks"]}, {"card": "sushena", "when": ["done:healer"]}, {"card": "suryason", "when": ["done:sun"]}]
 }
