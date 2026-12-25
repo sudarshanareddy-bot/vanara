@@ -56,9 +56,20 @@ def border():
             done=("The summit is won", "Across the valley stand Sugriva and Hanuman, and with them two princes with great bows. One of the princes is looking at you."))
     L.d["folk"] += [{"at": L.at(6, 9, 13), "yaw": 210, "look": "king", "tint": "f2d2a4", "clip": "Idle", "when": ["done:sun"]},
                     {"at": L.at(6, 12, 11), "yaw": 220, "look": "hanuman", "clip": "Idle", "when": ["done:sun"]}]
-    L.step("talk", "afar", "The Brother", 6, "Look across to Sugriva", area=L.at(6, 0, 4) + [7], lines=[
-        ["angada", "That is my uncle. He stands as my father stands."], ["sugriva", "You there, upon the rock! Whose son are you?"], ["angada", "I am Angada. I am the son of Vali."],
-        ["sugriva", "Angada. I carried you on these shoulders before you could walk. Go home, child. I beg you, be inside the walls before evening."], ["angada", "He wept when he spoke my name. Is that how a traitor weeps?"]])
+    L.d["folk"][0]["when"] = L.d["folk"][1]["when"] = ["done:sun", "!entered:afar"]
+    them, him = dict(fov=30, speaker="sugriva"), dict(fov=34, speaker="angada")
+    L.scene("afar", "The Brother", 6, {
+        "angada": {"at": [0, -5.5], "face": "sugriva"}, "sugriva": {"look": "king", "tint": "f2d2a4", "at": [0, 5.5], "face": [0, -5.5]}, "hanuman": {"at": [-1.9, 6.6], "face": [0, -5.5]},
+        "rama": {"look": "prince", "tint": "7f93a8", "at": [2.6, 8.6], "face": [0, -5.5], "bow": True}, "lakshmana": {"look": "prince", "at": [4.0, 8.2], "face": [0, -5.5], "bow": True},
+    }, [
+        shot(5.0, ["angada", -0.95, 1.95, -2.3], ["sugriva", 0, 1.2, 0], to=["angada", -0.8, 1.85, -1.9], fov=36, sky=["morning", "clear"], says=("Angada", "That is my uncle. He stands as my father stands."), do={"sugriva": {"eyes": "angada"}}, fx=[[0.3, "sound:bell", -10.0, 0.8]]),
+        shot(4.5, ["sugriva", 1.1, 1.55, 3.3], ["sugriva", -0.25, 1.35, 0], to=["sugriva", 0.95, 1.55, 2.9], says=("Sugriva", "You there, upon the rock! Whose son are you?"), **them),
+        shot(4.5, ["angada", 0.9, 1.5, 2.2], ["angada", 0, 1.54, 0], to=["angada", 0.75, 1.5, 1.9], says=("Angada", "I am Angada. I am the son of Vali."), do={"angada": {"eyes": "sugriva"}}, **him),
+        shot(5.5, ["sugriva", 0.9, 1.55, 2.5], ["sugriva", 0, 1.52, 0], to=["sugriva", 0.7, 1.55, 2.1], says=("Sugriva", "Angada. I carried you on these shoulders before you could walk."), do={"sugriva": {"bend": 0.12, "clip": "Idle_Talking"}}, **them),
+        shot(5.5, ["sugriva", 0.7, 1.55, 2.1], ["sugriva", 0, 1.52, 0], to=["sugriva", 0.6, 1.55, 1.85], says=("Sugriva", "Go home, child. I beg you, be inside the walls before evening."), cut=False, **them),
+        shot(6.0, ["angada", 1.5, 1.65, 1.1], ["angada", 0.1, 1.54, 0.2], to=["angada", 1.3, 1.6, 0.9], fov=36, says=("Angada", "He wept when he spoke my name. Is that how a traitor weeps?"),
+             do={"sugriva": {"go": [-0.4, 0, 9.5], "over": 6.0, "clip": "Walk", "ease": False, "face": [-0.5, 14], "bend": 0.2}, "angada": {"bend": 0.1}}),
+    ], turn=37, dx=0, dz=0.5, area=L.at(6, 0, 4) + [7], clear=[L.at(6) + [11]], goal="Look across to Sugriva")
     L.ending("The Sun Has Risen", "Angada goes home with the light of the Sun in his hand, and with a question that he does not dare to ask his father.")
     L.film("ending",
            ("hanuman", [0.62, 0.4, 0.5], [0.5, 0.45, 0.9], "Valmiki, Kishkindha Kanda 11 and 12", "Sugriva did not believe that any man could face Vali. Then Rama set one golden arrow to his bow. It passed through seven sala trees, through the mountain behind them and into the earth, and came back to his quiver."),
@@ -242,9 +253,18 @@ def monsoon():
            done=("You set it down, and turn to go", "A voice speaks out of the cave."))
     L.stand("rama", 6, 2, 6)
     L.stand("lakshmana", 6, 5, 6)
-    L.step("talk", "thanks", "By Name", 6, "Leave quietly", area=L.at(6) + [9], lines=[
-        ["rama", "Stay, Angada, son of Vali."], ["angada", "You know my name?"], ["rama", "I took your father's life, and he gave you into my care. I have not spent one night since then without your name."],
-        ["lakshmana", "Each day he has asked for news of you. My brother does not forget those who are entrusted to him."], ["rama", "You have come through the flood. Are the hill people safe?"], ["angada", "Not one is lost."], ["rama", "Then you have done today what a king does. Your father would be proud, and so am I."]])
+    L.scene("thanks", "By Name", 6, {
+        "angada": {"at": [0, 0.6], "face": [0, -4]}, "rama": {"look": "prince", "tint": "7f93a8", "at": [0.2, 4.6], "face": [0, 0]}, "lakshmana": {"look": "prince", "at": [2.2, 5.0], "face": [0, 0], "bow": True},
+    }, [
+        shot(5.0, [0.9, 1.5, -3.6], [0.1, 1.35, 0.6], to=[0.7, 1.5, -2.6], fov=36, speaker="rama", says=("Rama", "Stay, Angada, son of Vali."), do={"angada": {"go": [0, 0, -0.5], "over": 2.6, "clip": "Walk", "ease": False}}),
+        shot(4.0, [1.1, 1.55, 2.6], [0, 1.42, -0.5], to=[0.95, 1.55, 2.2], fov=32, speaker="angada", says=("Angada", "You know my name?"), do={"angada": {"clip": "Idle", "face": "rama", "eyes": "rama"}}),
+        shot(8.0, ["rama", 0.9, 1.6, 2.4], ["rama", 0, 1.5, 0], to=["rama", 0.7, 1.6, 1.9], fov=32, speaker="rama", says=("Rama", "I took your father's life, and he gave you into my care. I have not spent one night since then without your name."), do={"rama": {"eyes": "angada"}}),
+        shot(6.0, ["lakshmana", -0.9, 1.5, 2.3], ["lakshmana", 0, 1.42, 0], to=["lakshmana", -0.75, 1.5, 2.0], fov=32, speaker="lakshmana", says=("Lakshmana", "Each day he has asked for news of you. My brother does not forget those who are entrusted to him."), do={"lakshmana": {"eyes": "angada"}}),
+        shot(5.0, [-3.0, 1.7, 1.4], [0.1, 1.3, 0.7], to=[-2.8, 1.65, 1.0], fov=46, speaker="rama", says=("Rama", "You have come through the flood. Are the hill people safe?"), do={"rama": {"go": [0.1, 0, 1.0], "over": 3.6, "clip": "Walk", "ease": False}}),
+        shot(4.0, ["rama", -1.15, 1.75, -0.7], ["angada", 0, 1.56, 0], to=["rama", -1.05, 1.72, -0.5], fov=34, speaker="angada", says=("Angada", "Not one is lost."), do={"rama": {"clip": "Idle"}, "angada": {"face": "rama"}}),
+        shot(7.5, [-2.5, 1.65, 0.7], [0.2, 1.48, 0.0], to=[-2.2, 1.6, 0.6], fov=38, speaker="rama", says=("Rama", "Then you have done today what a king does. Your father would be proud, and so am I."),
+             do={"rama": {"clip": "Idle", "go": [0.42, 0, 0.42], "over": 1.4, "face": "angada", "hands": {"R": ["angada", 0.30, 1.52, 0.05]}, "bend": 0.05}, "angada": {"bend": 0.08}}, fx=[[2.0, "sound:bell", -9.0, 0.9]]),
+    ], turn=20, area=L.at(6) + [9], goal="Leave quietly")
     L.card("rains", "Rama Waits Out the Rain", "Valmiki", "Kishkindha Kanda 27 and 28", "In the four months of the monsoon no army could move. Rama and Lakshmana lived in a cave on Prasravana hill. Valmiki stops the story there and lets Rama describe the rain: clouds like stairs to the sun, frogs like drums, a sky that seems wounded and bandaged with cloud.\n\nMany readers think it is the most beautiful chapter in the book.", "search", [0.4, 0.5, 0.6])
     L.ending("The Rain Hill", "Angada goes down the hill in the rain. He had carried his anger all the way up. He finds that some of it has stayed behind.")
     L.temples((0, "cave"), (2, "hill_shrine"), (3, "well"), (5, "rock_peak"), (6, "tank"))
@@ -285,10 +305,18 @@ def spy():
     L.fight("trap", "Those Who Waited", 4, "warrior sorcerer scout warrior", "Beat the rakshasas in the dark", done=("They were waiting for him", "He meant to carry the secrets of Kishkindha to Lanka this very night."))
     L.fight("cornered", "Under the North Wall", 6, "scout warrior archer warrior brute", "Corner the spy", done=("There is no way out", "He turns, and is not afraid. He looks at you with something like sorrow."))
     L.stand("shuka", 6, 0, 5)
-    L.step("talk", "name", "A Name", 6, "Speak to the spy", lines=[
-        ["angada", "Shuka. The spy of Ravana."], ["shuka", "So the son of Vali knows my name. Few who hear it live to speak it."], ["angada", "You burned the grove of lamps."],
-        ["shuka", "I showed them where it stood. I have shown them many things, and I see every one of them when I close my eyes."], ["angada", "Then why do you serve him?"],
-        ["shuka", "I was a man of prayer once, and the forest was glad of me. One night took that from me. Ask in the south, if you live to go there."], ["shuka", "The rains are ending, son of Vali. Has your king forgotten what he swore to Rama?"]])
+    L.scene("name", "A Name", 6, {
+        "angada": {"at": [0, 0.4], "face": [0, 4]}, "shuka": {"look": "runner", "at": [0, 3.6], "face": [0, 0]}, "chapala": {"at": [-2.0, -1.2], "face": [0, 4]}, "bird": {"look": "parrot", "tint": "6ab04a", "at": [0, 1.3, 3.6], "face": [6, 14], "hidden": True, "clip": "flap"},
+    }, [
+        shot(4.5, [-1.0, 1.9, -1.9], [0.1, 1.2, 3.4], to=[-0.85, 1.8, -1.4], fov=36, speaker="angada", says=("Angada", "Shuka. The spy of Ravana."), do={"shuka": {"eyes": "angada"}, "angada": {"eyes": "shuka"}}, fx=[[0.5, "flash", 0, 0.5]]),
+        shot(6.0, ["shuka", 0.95, 1.6, 2.7], ["shuka", 0, 1.56, 0], to=["shuka", 0.8, 1.6, 2.35], fov=32, speaker="shuka", says=("Shuka", "So the son of Vali knows my name. Few who hear it live to speak it."), do={"shuka": {"clip": "Idle_Talking"}}),
+        shot(4.0, ["angada", -0.85, 1.5, 2.1], ["angada", 0, 1.56, 0], to=["angada", -0.7, 1.5, 1.8], fov=32, speaker="angada", says=("Angada", "You burned the grove of lamps.")),
+        shot(8.0, ["shuka", -0.9, 1.55, 2.5], ["shuka", 0, 1.56, 0], to=["shuka", -0.75, 1.55, 2.15], fov=30, speaker="shuka", says=("Shuka", "I showed them where it stood. I have shown them many things, and I see every one of them when I close my eyes."), do={"shuka": {"bend": 0.12}}),
+        shot(4.0, ["angada", 0.75, 1.5, 1.9], ["angada", 0, 1.56, 0], to=["angada", 0.65, 1.5, 1.7], fov=32, speaker="angada", says=("Angada", "Then why do you serve him?")),
+        shot(8.5, [3.9, 1.7, 1.7], [0, 1.3, 2.0], to=[3.4, 1.65, 1.8], fov=44, speaker="shuka", says=("Shuka", "I was a man of prayer once, and the forest was glad of me. One night took that from me. Ask in the south, if you live to go there."), do={"shuka": {"bend": 0.2}}),
+        shot(7.0, ["shuka", 0.8, 1.6, 2.4], ["shuka", 0, 1.56, 0], to=["shuka", 0.6, 1.6, 2.1], fov=30, speaker="shuka", says=("Shuka", "The rains are ending, son of Vali. Has your king forgotten what he swore to Rama?"), do={"shuka": {"bend": 0.0}}),
+        shot(4.5, [-1.0, 1.8, -1.6], [0.1, 1.5, 3.6], till=[2.6, 4.6, 7.5], fov=40, do={"shuka": {"show": False}, "bird": {"show": True, "go": [4.5, 6.5, 12], "over": 4.2, "clip": "flap"}, "chapala": {"eyes": "bird"}}, fx=[[0.02, "flash", 0, 0.9], [0.1, "sound:thunder", -4.0, 1.0]]),
+    ], turn=0, goal="Speak to the spy")
     L.leave("shuka")
     L.card("shukaname", "Who Was Shuka?", "Later tradition", "Adhyatma Ramayana, Yuddha Kanda", "In Valmiki, Shuka is Ravana's messenger and spy. A later book, the Adhyatma Ramayana, tells what he was before: a gentle sage in the forest, a friend of the gods. A rakshasa tricked him, a curse fell on him, and he had to live as a rakshasa himself until he met Rama.\n\nThis game follows him along that road.", "shuka", [0.72, 0.52, 0.5])
     L.ending("A Green Bird", "Where he stood there is only a green bird. It flies south, towards Lanka, through the rain.")

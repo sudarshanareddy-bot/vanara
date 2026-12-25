@@ -658,6 +658,14 @@ func scene(from: Node, level: SliceLevel) -> void:
 	var what: Dictionary = lv.plan.d.epilogue
 	if take != "":
 		what = lv._mission(take).d
+		for m in lv.missions: # what comes before it has been done, and its rakshasas are gone
+			if m.id == take:
+				break
+			m.done = true
+		for g in lv.demons:
+			if is_instance_valid(g):
+				g.queue_free()
+		lv.demons.clear()
 	h.mover.place(lv.ground(what.at) + Vector3(0, 0.1, -3))
 	h.position = h.mover.pos
 	await t._frames(5)

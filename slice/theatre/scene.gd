@@ -27,6 +27,7 @@ var _mid := Vector3.ZERO
 var _turn := Basis()
 var _now := {} ## id -> what he is about in this shot
 var _hidden: Array = []
+var _still: Array = [] ## rakshasas who wait until it is over
 var _made: Array[Node] = []
 var _veil: ColorRect
 var _bars: Array[ColorRect] = []
@@ -61,6 +62,9 @@ func play(level: SliceLevel, what: Dictionary) -> void:
 		_hide(a)
 	for x in lv.demons:
 		_hide(x)
+		if is_instance_valid(x) and x.process_mode != Node.PROCESS_MODE_DISABLED: # nobody strikes him while the story speaks
+			x.process_mode = Node.PROCESS_MODE_DISABLED
+			_still.append(x)
 	_hide(lv.duel)
 	for p in lv.arena.pillars if lv.arena else []:
 		_hide(p.node)
@@ -634,6 +638,10 @@ func _clear() -> void:
 		if is_instance_valid(n):
 			n.visible = true
 	_hidden.clear()
+	for x in _still:
+		if is_instance_valid(x):
+			x.process_mode = Node.PROCESS_MODE_INHERIT
+	_still.clear()
 	var h := lv.hero
 	SliceLimbs.on(h.skel).rest()
 	h.rotation.x = 0.0

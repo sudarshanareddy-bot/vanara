@@ -140,7 +140,7 @@
 			"clear": [[4, 98, 12]]
 		},
 		{
-			"type": "talk",
+			"type": "scene",
 			"id": "name",
 			"title": "A Name",
 			"kicker": "CHAPTER ONE",
@@ -149,18 +149,101 @@
 			"entry": [4, 98],
 			"after": "cornered",
 			"main": true,
-			"lines": [
-				["angada", "Shuka. The spy of Ravana."],
-				["shuka", "So the son of Vali knows my name. Few who hear it live to speak it."],
-				["angada", "You burned the grove of lamps."],
-				["shuka", "I showed them where it stood. I have shown them many things, and I see every one of them when I close my eyes."],
-				["angada", "Then why do you serve him?"],
-				[
-					"shuka",
-					"I was a man of prayer once, and the forest was glad of me. One night took that from me. Ask in the south, if you live to go there."
-				],
-				["shuka", "The rains are ending, son of Vali. Has your king forgotten what he swore to Rama?"]
+			"cast": {
+				"angada": {"at": [0, 0.4], "face": [0, 4]},
+				"shuka": {"look": "runner", "tint": "9ab87a", "at": [0, 3.6], "face": [0, 0]},
+				"chapala": {"look": "chapala", "at": [-2.0, -1.2], "face": [0, 4]},
+				"bird": {"look": "parrot", "tint": "6ab04a", "at": [0, 1.3, 3.6], "face": [6, 14], "hidden": true, "clip": "flap"}
+			},
+			"shots": [
+				{
+					"secs": 4.5,
+					"from": [-1.0, 1.9, -1.9],
+					"at": [0.1, 1.2, 3.4],
+					"to": [-0.85, 1.8, -1.4],
+					"says": ["Angada", "Shuka. The spy of Ravana."],
+					"fov": 36,
+					"speaker": "angada",
+					"do": {"shuka": {"eyes": "angada"}, "angada": {"eyes": "shuka"}},
+					"fx": [[0.5, "flash", 0, 0.5]]
+				},
+				{
+					"secs": 6.0,
+					"from": ["shuka", 0.95, 1.6, 2.7],
+					"at": ["shuka", 0, 1.56, 0],
+					"to": ["shuka", 0.8, 1.6, 2.35],
+					"says": ["Shuka", "So the son of Vali knows my name. Few who hear it live to speak it."],
+					"fov": 32,
+					"speaker": "shuka",
+					"do": {"shuka": {"clip": "Idle_Talking"}}
+				},
+				{
+					"secs": 4.0,
+					"from": ["angada", -0.85, 1.5, 2.1],
+					"at": ["angada", 0, 1.56, 0],
+					"to": ["angada", -0.7, 1.5, 1.8],
+					"says": ["Angada", "You burned the grove of lamps."],
+					"fov": 32,
+					"speaker": "angada"
+				},
+				{
+					"secs": 8.0,
+					"from": ["shuka", -0.9, 1.55, 2.5],
+					"at": ["shuka", 0, 1.56, 0],
+					"to": ["shuka", -0.75, 1.55, 2.15],
+					"says": ["Shuka", "I showed them where it stood. I have shown them many things, and I see every one of them when I close my eyes."],
+					"fov": 30,
+					"speaker": "shuka",
+					"do": {"shuka": {"bend": 0.12}}
+				},
+				{
+					"secs": 4.0,
+					"from": ["angada", 0.75, 1.5, 1.9],
+					"at": ["angada", 0, 1.56, 0],
+					"to": ["angada", 0.65, 1.5, 1.7],
+					"says": ["Angada", "Then why do you serve him?"],
+					"fov": 32,
+					"speaker": "angada"
+				},
+				{
+					"secs": 8.5,
+					"from": [3.9, 1.7, 1.7],
+					"at": [0, 1.3, 2.0],
+					"to": [3.4, 1.65, 1.8],
+					"says": [
+						"Shuka",
+						"I was a man of prayer once, and the forest was glad of me. One night took that from me. Ask in the south, if you live to go there."
+					],
+					"fov": 44,
+					"speaker": "shuka",
+					"do": {"shuka": {"bend": 0.2}}
+				},
+				{
+					"secs": 7.0,
+					"from": ["shuka", 0.8, 1.6, 2.4],
+					"at": ["shuka", 0, 1.56, 0],
+					"to": ["shuka", 0.6, 1.6, 2.1],
+					"says": ["Shuka", "The rains are ending, son of Vali. Has your king forgotten what he swore to Rama?"],
+					"fov": 30,
+					"speaker": "shuka",
+					"do": {"shuka": {"bend": 0.0}}
+				},
+				{
+					"secs": 4.5,
+					"from": [-1.0, 1.8, -1.6],
+					"at": [0.1, 1.5, 3.6],
+					"till": [2.6, 4.6, 7.5],
+					"fov": 40,
+					"do": {
+						"shuka": {"show": false},
+						"bird": {"show": true, "go": [4.5, 6.5, 12], "over": 4.2, "clip": "flap"},
+						"chapala": {"eyes": "bird"}
+					},
+					"fx": [[0.02, "flash", 0, 0.9], [0.1, "sound:thunder", -4.0, 1.0]]
+				}
 			],
+			"turn": 0,
+			"at": [4, 98],
 			"clear": [[4, 98, 11]]
 		}
 	],

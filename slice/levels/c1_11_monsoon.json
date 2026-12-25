@@ -192,7 +192,7 @@
 			"clear": [[14, 102, 9]]
 		},
 		{
-			"type": "talk",
+			"type": "scene",
 			"id": "thanks",
 			"title": "By Name",
 			"kicker": "CHAPTER ONE",
@@ -201,15 +201,96 @@
 			"entry": [14, 102],
 			"after": "supplies",
 			"main": true,
-			"lines": [
-				["rama", "Stay, Angada, son of Vali."],
-				["angada", "You know my name?"],
-				["rama", "I took your father's life, and he gave you into my care. I have not spent one night since then without your name."],
-				["lakshmana", "Each day he has asked for news of you. My brother does not forget those who are entrusted to him."],
-				["rama", "You have come through the flood. Are the hill people safe?"],
-				["angada", "Not one is lost."],
-				["rama", "Then you have done today what a king does. Your father would be proud, and so am I."]
+			"cast": {
+				"angada": {"at": [0, 0.6], "face": [0, -4]},
+				"rama": {"look": "prince", "tint": "7f93a8", "at": [0.2, 4.6], "face": [0, 0]},
+				"lakshmana": {"look": "prince", "at": [2.2, 5.0], "face": [0, 0], "bow": true}
+			},
+			"shots": [
+				{
+					"secs": 5.0,
+					"from": [0.9, 1.5, -3.6],
+					"at": [0.1, 1.35, 0.6],
+					"to": [0.7, 1.5, -2.6],
+					"says": ["Rama", "Stay, Angada, son of Vali."],
+					"fov": 36,
+					"speaker": "rama",
+					"do": {"angada": {"go": [0, 0, -0.5], "over": 2.6, "clip": "Walk", "ease": false}}
+				},
+				{
+					"secs": 4.0,
+					"from": [1.1, 1.55, 2.6],
+					"at": [0, 1.42, -0.5],
+					"to": [0.95, 1.55, 2.2],
+					"says": ["Angada", "You know my name?"],
+					"fov": 32,
+					"speaker": "angada",
+					"do": {"angada": {"clip": "Idle", "face": "rama", "eyes": "rama"}}
+				},
+				{
+					"secs": 8.0,
+					"from": ["rama", 0.9, 1.6, 2.4],
+					"at": ["rama", 0, 1.5, 0],
+					"to": ["rama", 0.7, 1.6, 1.9],
+					"says": ["Rama", "I took your father's life, and he gave you into my care. I have not spent one night since then without your name."],
+					"fov": 32,
+					"speaker": "rama",
+					"do": {"rama": {"eyes": "angada"}}
+				},
+				{
+					"secs": 6.0,
+					"from": ["lakshmana", -0.9, 1.5, 2.3],
+					"at": ["lakshmana", 0, 1.42, 0],
+					"to": ["lakshmana", -0.75, 1.5, 2.0],
+					"says": ["Lakshmana", "Each day he has asked for news of you. My brother does not forget those who are entrusted to him."],
+					"fov": 32,
+					"speaker": "lakshmana",
+					"do": {"lakshmana": {"eyes": "angada"}}
+				},
+				{
+					"secs": 5.0,
+					"from": [-3.0, 1.7, 1.4],
+					"at": [0.1, 1.3, 0.7],
+					"to": [-2.8, 1.65, 1.0],
+					"says": ["Rama", "You have come through the flood. Are the hill people safe?"],
+					"fov": 46,
+					"speaker": "rama",
+					"do": {"rama": {"go": [0.1, 0, 1.0], "over": 3.6, "clip": "Walk", "ease": false}}
+				},
+				{
+					"secs": 4.0,
+					"from": ["rama", -1.15, 1.75, -0.7],
+					"at": ["angada", 0, 1.56, 0],
+					"to": ["rama", -1.05, 1.72, -0.5],
+					"says": ["Angada", "Not one is lost."],
+					"fov": 34,
+					"speaker": "angada",
+					"do": {"rama": {"clip": "Idle"}, "angada": {"face": "rama"}}
+				},
+				{
+					"secs": 7.5,
+					"from": [-2.5, 1.65, 0.7],
+					"at": [0.2, 1.48, 0.0],
+					"to": [-2.2, 1.6, 0.6],
+					"says": ["Rama", "Then you have done today what a king does. Your father would be proud, and so am I."],
+					"fov": 38,
+					"speaker": "rama",
+					"do": {
+						"rama": {
+							"clip": "Idle",
+							"go": [0.42, 0, 0.42],
+							"over": 1.4,
+							"face": "angada",
+							"hands": {"R": ["angada", 0.3, 1.52, 0.05]},
+							"bend": 0.05
+						},
+						"angada": {"bend": 0.08}
+					},
+					"fx": [[2.0, "sound:bell", -9.0, 0.9]]
+				}
 			],
+			"turn": 20,
+			"at": [14, 102],
 			"clear": [[14, 102, 9]]
 		}
 	],
