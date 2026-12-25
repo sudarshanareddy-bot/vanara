@@ -94,6 +94,11 @@ func _effects() -> void:
 	for k: String in SliceBits.HOLDS:
 		if k != "print":
 			bits.throw(k, 1, at, {"speed": [0.0, 0.0], "fall": 0.0, "life": [0.1, 0.1], "size": [0.002, 0.002]})
+	for shot in ["stone", "spear", "arrow"]:
+		add_child(SliceLevel._flier(shot, SliceLevel._hero_flier.bind(shot)))
+	add_child(SliceLevel._flier("their_stone", SliceLevel._stone_flier))
+	add_child(SliceLevel._flier("their_arrow", SliceLevel._arrow_flier))
+	SliceFx.crack(self, at, 0.01)
 	add_child(SliceFx.fire(0.5))
 	add_child(SliceFx.sparks(1.0))
 	add_child(SliceFx.daze(1.8))

@@ -145,7 +145,7 @@ func tick(dt: float) -> void:
 		if h in speared:
 			lv.hud.unsay(OUT)
 		speared.erase(h)
-	elif not h in speared and not h.dead and h.caught == null and lv.world.in_hole(h.position.x, h.position.z) and h.mover.state in ["ground", "air"] and h.mover.vel.y <= 0.5:
+	elif not h in speared and not h.dead and h.caught == null and Vector2(h.position.x - at.x, h.position.z - at.z).length() < 2.2 and lv.world.in_hole(h.position.x, h.position.z) and h.mover.state in ["ground", "air"] and h.mover.vel.y <= 0.5:
 		speared.append(h)
 		lv.loose.drop()
 		h.net_him(self)
