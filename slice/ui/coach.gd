@@ -132,6 +132,8 @@ func _process(dt: float) -> void:
 
 
 func _next(h: SliceHero, lv: SliceLevel) -> String:
+	if lv.plan.peace() and lv.plan.d.ending.get("quiet", false): # no lessons at a funeral
+		return ""
 	for q in LESSONS:
 		if not learned.has(q[0]) and _rest.get(q[0], 0.0) <= _clock and _useful(q[0], h, lv):
 			return q[0]

@@ -14,7 +14,7 @@ Newest first. One entry for each round of work. "My choice" marks what Claude de
 - A hint goes once it has been followed, and after 10 seconds in any case.
 - The gods sign their own words when they give a gift (they were signed "Angada").
 - After Vali's death, the farewell to him and Laghu's fall the last page holds only words, no count ("quiet" in the level's ending).
-- A level without enemies gives no hints for hiding, and the levels of mourning show no signs of reward for a deed (the deed still counts).
+- A level without enemies gives no hints for hiding, and the levels of mourning show no signs of reward for a deed (the deed still counts). The funeral gives no lessons either.
 - Sparing is taught in plain words instead of "This is not the way of Rama". "Speak with the elder of the hills" has its "the".
 - The button "Next: ..." shows the whole name of the next level.
 - Fixed: two marks of the last race lay in the river; a fallen rakshasa could spoil the check for a fight nearby.
