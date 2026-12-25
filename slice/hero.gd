@@ -75,6 +75,7 @@ static var new_look := true
 var look: AngadaLook
 var _last_facing := 0.0
 var mover: SliceMover
+var _dive_streak := 0.0 ## how long the streak of a leaping strike still hangs in the air once he is down
 var land_lock := 0.0 ## a heavy landing roots him for a moment
 var shadow: MeshInstance3D ## shows where he will come down
 
@@ -299,6 +300,10 @@ func tick(dt: float) -> void:
 	dodge_cd = maxf(0.0, dodge_cd - dt)
 	power_cd = maxf(0.0, power_cd - dt)
 	land_lock = maxf(0.0, land_lock - dt)
+	if _dive_streak > 0.0 and not mover.plunging: # down again, or struck out of the air
+		_dive_streak -= dt
+		if _dive_streak <= 0.0 and not attacking():
+			arsenal_trail(false)
 	call_cd = maxf(0.0, call_cd - dt)
 	if poison > 0.0:
 		var sip := minf(poison, 3.0 * dt)
@@ -776,6 +781,7 @@ func start_attack(heavy := false) -> void:
 			play_action("Overhead_Slam", 2.6, 0.06)
 			action_left = 9.0
 			arsenal_trail(true)
+			_dive_streak = 0.12
 			level.audio.play_at("swing2", global_position, -4.0, 0.8)
 		return
 	if attacking():

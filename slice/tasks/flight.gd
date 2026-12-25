@@ -128,7 +128,7 @@ func _hunt(dt: float) -> bool:
 			_foe.play_action("Hit_Chest", 1.0, 0.05)
 			var says: Array = d.foe.get("says", [])
 			if _blows - 1 < says.size():
-				lv.hud.say(d.foe.name, says[_blows - 1], 3.0)
+				lv.hud.say(d.foe.name, says[_blows - 1], 3.0, _foe)
 			if _blows >= int(d.foe.blows):
 				SliceFx.burst(lv, _foe.position, "ash", Vector3.UP, 2.0)
 				_foe.queue_free()

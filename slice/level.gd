@@ -398,9 +398,13 @@ func _ground_tile(i0: int, j0: int, w: int, h: int, mat: Material) -> void:
 			var sd := shape_dist(Vector2(x, z))
 			col[k] = Color(1.0 - smoothstep(-1.5, 1.2, sd), corruption_at(x, z), smoothstep(-3.3, -1.0, sd))
 	var idx := PackedInt32Array()
+	var crag: Array = [] ## the steep squares, cut as broken granite by themselves
 	for j in h:
 		for i in w:
 			var a := j * (w + 1) + i
+			if world.steep_square(i0 + i, j0 + j):
+				crag.append(Vector2i(i, j))
+				continue
 			idx.append_array([a, a + 1, a + w + 2, a, a + w + 2, a + w + 1])
 	var arr := []
 	arr.resize(Mesh.ARRAY_MAX)
@@ -411,11 +415,77 @@ func _ground_tile(i0: int, j0: int, w: int, h: int, mat: Material) -> void:
 	arr[Mesh.ARRAY_TEX_UV] = uv
 	arr[Mesh.ARRAY_INDEX] = idx
 	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	if not idx.is_empty():
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	if not crag.is_empty():
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _crags(crag, i0, j0, w, col))
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh
 	mi.material_override = mat
 	add_child(mi)
+
+
+## Cliffs and steep flanks: each square metre in nine, pushed out and in as
+## blocks of split granite, every face with an edge of its own. At the border
+## with gentler land nothing is moved, so there is no gap.
+func _crags(squares: Array, i0: int, j0: int, w: int, col: PackedColorArray) -> Array:
+	const K := 3
+	var pos := PackedVector3Array()
+	var nor := PackedVector3Array()
+	var tan := PackedFloat32Array()
+	var cs := PackedColorArray()
+	var row := world.wide + 1
+	var hs := world.land
+	var made := {} # corners are shared by the squares round them
+	for s: Vector2i in squares:
+		var gi := i0 + s.x
+		var gj := j0 + s.y
+		var c := col[s.y * (w + 1) + s.x]
+		var v: Array[Vector3] = []
+		for b in K + 1:
+			for a in K + 1:
+				var key := Vector2i(gi * K + a, gj * K + b)
+				if not made.has(key):
+					made[key] = _crag_at(hs, row, gi, gj, a / float(K), b / float(K))
+				v.append(made[key])
+		for b in K:
+			for a in K:
+				var q := b * (K + 1) + a
+				# the shorter diagonal, so that edges run along the rock and not across it
+				var turn: bool = v[q].distance_squared_to(v[q + K + 2]) > v[q + 1].distance_squared_to(v[q + K + 1])
+				for t: Array in ([[q, q + 1, q + K + 1], [q + 1, q + K + 2, q + K + 1]] if turn else [[q, q + 1, q + K + 2], [q, q + K + 2, q + K + 1]]):
+					var n := (v[t[2]] - v[t[0]]).cross(v[t[1]] - v[t[0]]).normalized()
+					for p in t:
+						pos.append(v[p])
+						nor.append(n)
+						tan.append_array([1.0, 0.0, 0.0, 1.0])
+						cs.append(Color(c.r, c.g, c.b, 0.0)) # no alpha: it is rock whichever way it faces
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = pos
+	arr[Mesh.ARRAY_NORMAL] = nor
+	arr[Mesh.ARRAY_TANGENT] = tan
+	arr[Mesh.ARRAY_COLOR] = cs
+	return arr
+
+
+func _crag_at(hs: PackedFloat32Array, row: int, gi: int, gj: int, u: float, v: float) -> Vector3:
+	var k := gj * row + gi
+	var h00 := hs[k]
+	var h10 := hs[k + 1]
+	var h01 := hs[k + row]
+	var h11 := hs[k + row + 1]
+	var y := lerpf(lerpf(h00, h10, u), lerpf(h01, h11, u), v)
+	var p := Vector3(world.x0 + gi + u, y, world.z0 + gj + v)
+	var free := lerpf(lerpf(world.crag_free(gi, gj), world.crag_free(gi + 1, gj), u), lerpf(world.crag_free(gi, gj + 1), world.crag_free(gi + 1, gj + 1), u), v)
+	if free <= 0.0:
+		return p
+	var gx := lerpf(h10 - h00, h11 - h01, v)
+	var gz := lerpf(h01 - h00, h11 - h10, u)
+	var out := Vector3(-gx, 0.7, -gz).normalized()
+	var split := world.split.get_noise_3d(p.x, p.y * 1.7, p.z) # one number for each block
+	var fine := world.split.get_noise_3d(p.x * 2.6 + 90.0, p.y * 3.4, p.z * 2.6)
+	return p + out * (split * 0.42 + fine * 0.13) * free
 
 
 func _ground_material() -> ShaderMaterial:
@@ -442,7 +512,8 @@ varying vec3 wp;
 varying vec3 wn;
 varying vec3 pc;
 varying float sick;
-void vertex() { wp = VERTEX; wn = NORMAL; pc = COLOR.rgb; sick = blight(wp.xz); }
+varying float crag; // split granite: rock whichever way its faces look
+void vertex() { wp = VERTEX; wn = NORMAL; pc = COLOR.rgb; crag = 1.0 - COLOR.a; sick = blight(wp.xz); }
 void fragment() {
 	vec2 uv = wp.xz * 0.22;
 	float m = texture(mask, wp.xz * 0.03).r;
@@ -484,7 +555,7 @@ void fragment() {
 	a = mix(a, texture(ba, uv * 0.7).rgb * 0.8, burn);
 	n = mix(n, texture(bn, uv * 0.7).rgb, burn);
 	// rock wherever it is steep, painted on from the side the face looks to
-	float slope = smoothstep(0.2, 0.42, 1.0 - wn.y + (m - 0.5) * 0.25);
+	float slope = max(smoothstep(0.2, 0.42, 1.0 - wn.y + (m - 0.5) * 0.25), smoothstep(0.35, 0.65, crag - smoothstep(0.86, 0.97, wn.y) * 0.8 + (m - 0.5) * 0.5));
 	float moss = 0.0;
 	if (slope > 0.01) {
 		vec3 face = normalize(wn);
