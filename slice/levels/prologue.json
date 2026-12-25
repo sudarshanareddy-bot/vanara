@@ -101,8 +101,8 @@
 		["arch", -1, 104, -0.29, 1.35], ["hut", -11, -4, 1.1, 0.95], ["hut", -13.5, 5.5, 1.9, 0.85],
 		["hut", 10.5, -6.5, -0.7, 0.9], ["nandi", 13.2, 45.6, -0.85, 1], ["elephant_stone", 16, 18.5, 2.2, 1],
 		["elephant_stone", 6.5, 101.5, -2.5, 0.9], ["wall", -40.5, 68.5, 0.35, 0.62], ["wall", 14, 110.5, 1.2, 0.62],
-		["pillar_carved", -11.5, 80, 0.3, 0.9], ["pillar_carved", -39.2, 49.4, 1.8, 0.75], ["pillar_carved", -10.6, 101, 0.9, 0.9],
-		["pillar_carved", 11, 113.5, 0.2, 0.85], ["pillar_carved", -19.5, 34, 0.8, 0.95], ["pillar_carved", -20.5, 41.6, 2.4, 0.95]
+		["pillar_carved", -11.5, 80, 0.3, 0.9], ["pillar_carved", -39.2, 49.4, 1.8, 0.95], ["pillar_carved", -10.6, 101, 0.9, 0.9],
+		["pillar_carved", 11, 113.5, 0.2, 0.95], ["pillar_carved", -19.5, 34, 0.8, 0.95], ["pillar_carved", -20.5, 41.6, 2.4, 0.95]
 	],
 	"ruins": [
 		{
@@ -208,7 +208,7 @@
 		["stone", 3, 17], ["stone", 3.6, 21.5], ["log", 5.5, 22.8], ["firepot", 0.6, 26], ["firepot", -2.4, 32],
 		["boulder", -6.5, 21], ["stone", -8.6, 29], ["pot", 6.4, 33.6], ["pot", 11.4, 53.2], ["pot", 10.8, 54],
 		["stone", 4.6, 53.4], ["stone", 3.2, 58.6], ["boulder", 8, 79], ["log", -5.8, 85.6], ["firepot", -1.8, 90.6],
-		["firepot", 0.8, 92.2], ["stone", 8.2, 93.2], ["stone", 0.4, 85.8], ["stone", -50.6, 57.4], ["stone", -46.6, 61.4],
+		["firepot", 0.8, 92.2], ["stone", 8.2, 93.2], ["stone", 0.4, 85.8], ["stone", -50.6, 57.4], ["stone", -48.4, 59.6],
 		["stone", -61.4, 55.4], ["pot", -58.4, 61.2], ["firepot", -54.6, 66], ["boulder", 3.4, 116.6], ["boulder", -9.4, 119],
 		["log", -8.5, 128.5], ["firepot", 4.6, 124.6], ["firepot", -13.4, 123.6], ["stone", -4, 112.4]
 	],
@@ -248,8 +248,8 @@
 		"says": "\"My king has already seen your death,\" said Vikata, and was smoke, and was gone. Where he had knelt lay a seal with the mark of Shuka, the spy of Lanka."
 	},
 	"animals": [
-		{"kind": "dhole", "at": [-9.5, 19]},
-		{"kind": "dhole", "at": [-11, 21.5]},
+		{"kind": "dhole", "at": [9.5, 7]},
+		{"kind": "dhole", "at": [10.5, 9.5]},
 		{"kind": "dhole", "at": [17.5, 62]},
 		{"kind": "dhole", "at": [18.5, 65]},
 		{"kind": "kite", "at": [0.5, 8.5], "up": -1},

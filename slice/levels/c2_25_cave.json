@@ -151,7 +151,7 @@
 			"waves": [
 				[["ghoul", -1.5, 69.8], ["ghoul", -1.5, 54.2], ["ghoul", -15.0, 62.0]],
 				[["ghoul", 2.5, 65.1], ["ghoul", -2.9, 53.5], ["ghoul", -14.5, 58.9], ["ghoul", -9.1, 70.5]],
-				[["ghoul", -6.0, 71.0], ["brute", 1.8, 57.5], ["ghoul", -13.8, 57.5]]
+				[["ghoul", -3.3, 69.5], ["brute", -0.9, 55.9], ["ghoul", -13.9, 60.6]]
 			],
 			"lost": "They are dragged into the dark. You will not allow it. Stand again",
 			"clear": [[-6, 62, 9]]

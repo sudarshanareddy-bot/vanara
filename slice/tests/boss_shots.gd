@@ -264,6 +264,8 @@ func _fair() -> void:
 
 ## The level as it was before the fight.
 func _again(at := Vector3(-2, 0, 106)) -> void:
+	for c in lv.finished.get_connections(): # the last victory's end card must not come up in this fight
+		lv.finished.disconnect(c.callable)
 	lv.arena.drop()
 	for d in lv.demons.duplicate():
 		if is_instance_valid(d) and d.group == "boss":
