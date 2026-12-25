@@ -338,12 +338,16 @@ func die(push: Vector3, how := "") -> void:
 	_under = 0.0
 	arena.flood(false, 0.4)
 	_show_veil()
-	_puff(2.5)
+	_last_puff()
 	if wisps:
 		wisps.emitting = false
 	super.die(push, how)
 	if plan.get("escapes", false):
 		_slip_away()
+
+
+func _last_puff() -> void:
+	_puff(2.5)
 
 
 ## Beaten, but not dead: he laughs, comes apart into smoke and is gone. He is met again later.

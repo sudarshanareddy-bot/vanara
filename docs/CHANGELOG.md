@@ -3,6 +3,17 @@
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
 
+## Round 8, 25 December, 04:45
+**Those who are not slain have an ending too.** Until now they simply were not there any more.
+- *Indrajit* (first day of battle) stands and laughs at Angada, and is gone in smoke: "Now fight what no eye has ever seen."
+- *The Makara*: the last chain is off, its great head comes down to Angada and looks at him, and it sinks back into the sea.
+- *Shuka* kneels before Angada and begs for the blow.
+- *Kumbhakarna* speaks his last words on his knees, and the scene of his fall follows at once, without a pause.
+
+**Mended**
+- One who is spared or slips away no longer bleeds or burns.
+- Only Vikata and Indrajit leave smoke. The Seizer, the golden guardian and others left it too.
+
 ## Round 7, 25 December, 04:35
 **The end of a boss is a moment of its own.** When Angada finishes him, the picture goes low beside the two of them, slows at the blow, watches him fall, and then looks up past the fallen one to Angada. A few seconds; any button ends it. Before, all of it was seen from far above. My choice: the last words of a boss now stand below the picture, not over him.
 - The slain burn to flakes and embers that rise with the heat, no longer to dark balls.

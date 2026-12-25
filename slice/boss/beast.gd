@@ -288,6 +288,12 @@ func lay(at: Vector3) -> void:
 	_want = 1.0
 
 
+## Half way down, to see who stands there.
+func look_at_him(at: Vector3) -> void:
+	_spot = at
+	_want = 0.72
+
+
 func lift() -> void:
 	_want = 0.0
 

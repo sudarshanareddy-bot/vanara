@@ -2104,7 +2104,10 @@ func _on_boss_dead() -> void:
 		else:
 			_end_card()
 	else: # he sees his enemy fall, and then the great moment comes
-		get_tree().create_timer(5.0).timeout.connect(_epilogue)
+		if is_instance_valid(last_blow) and not last_blow.is_queued_for_deletion():
+			last_blow.over.connect(_epilogue)
+		else:
+			get_tree().create_timer(5.0).timeout.connect(_epilogue)
 
 
 var last_blow: SliceLastBlow
@@ -2854,9 +2857,10 @@ func on_demon_died(d: SliceDemon, push: Vector3) -> void:
 	hero.kills += 1
 	hero.bhakti = minf(hero.max_bhakti, hero.bhakti + 8.0)
 	var big := 2.4 if d.kind == "brute" else 1.5 if d.heavy() else 1.0
-	if not d.quiet:
+	if not d.quiet and d.visible: # one who is spared or slips away does not bleed
 		SliceFx.burst(self, d.global_position + Vector3(0, 1.0 * big, 0), "ichor", (push.normalized() + Vector3.UP).normalized(), 1.4 * big)
-	audio.play_at("death", d.global_position, -14.0 if d.quiet else 0.0, 0.7 if d.kind == "brute" else randf_range(0.9, 1.2))
+	if d.visible:
+		audio.play_at("death", d.global_position, -14.0 if d.quiet else 0.0, 0.7 if d.kind == "brute" else randf_range(0.9, 1.2))
 	grove.spoils(d)
 	if d.kind != "brute" and randf() < 0.35:
 		_drop_orb(d.global_position)
@@ -2864,6 +2868,8 @@ func on_demon_died(d: SliceDemon, push: Vector3) -> void:
 
 ## The body burns away to ash where it fell.
 func turn_to_ash(d: SliceDemon) -> void:
+	if not d.visible:
+		return
 	var big := 2.2 if d.kind == "brute" else 1.3 if d.heavy() else 0.8
 	var at := d.global_position + Vector3(0, 0.3 * big, 0)
 	SliceFx.burst(self, at, "ash", Vector3.UP, big)

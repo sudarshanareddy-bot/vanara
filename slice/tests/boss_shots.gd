@@ -137,10 +137,14 @@ func _finish() -> void:
 	h.facing = 0.0
 	v.hp = 0.5
 	v.solid_t = 9.0
-	await _press("s_attack", 2)
+	if v.plan.get("end", "") != "" or v.stage + 1 < v.plan.stages.size():
+		v.stage = v.plan.stages.size() - 1
+		v._to_his_knees()
+	else:
+		await _press("s_attack", 2)
 	await _wait(1.6)
 	await _press("s_interact", 2)
-	await _wait(4.6)
+	await _wait(6.0)
 
 
 func _coals() -> void:

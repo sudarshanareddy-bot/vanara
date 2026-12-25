@@ -120,6 +120,28 @@ func tall() -> float:
 	return plan.get("tall", 11.0)
 
 
+const LOOKS := 3.4 ## seconds the freed beast looks at him before it goes under
+
+
+## The last chain is off: its head comes down to him, it looks, and the sea takes it back.
+func _set_free(dt: float) -> void:
+	var h: SliceHero = level.hero
+	if st_t < LOOKS:
+		var near := (position - h.position) * Vector3(1, 0, 1)
+		beast.look_at_him(h.position + near.normalized() * near.length() * 0.5 + Vector3(0, 2.4, 0))
+	else:
+		if st_t - dt < LOOKS:
+			level.audio.play_at("roar", position, -4.0, 0.5)
+		if beast.position.y > -6.0 and fmod(st_t, 0.22) < dt:
+			SliceFx.splash(level, position + Vector3(sin(facing), 0, cos(facing)) * 1.6 + Vector3(randf_range(-2.4, 2.4), 0.3, randf_range(-2.4, 2.4)), 2.6)
+		beast.look_at_him(position + Vector3(sin(facing), 0, cos(facing)) * 3.0 + Vector3(0, 2.4, 0))
+		beast.position.y -= dt * 9.0 * smoothstep(LOOKS, LOOKS + 0.9, st_t)
+
+
+func _parting_time() -> float:
+	return LOOKS + 1.7 if beast else super()
+
+
 ## How much bigger than the giant these numbers were found with.
 func _big() -> float:
 	return tall() / 11.0
@@ -135,6 +157,8 @@ func _every_frame(dt: float) -> void:
 	_open = maxf(0.0, _open - dt)
 	_clock += dt
 	if beast:
+		if state == "held":
+			_set_free(dt)
 		beast.tick(dt, state, st_t, wind)
 	else:
 		_lay_arm(dt)

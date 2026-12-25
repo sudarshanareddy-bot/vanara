@@ -343,27 +343,51 @@ func _to_his_knees() -> void:
 		"smoke":
 			hp = 1.0
 			arena.flood(false, 0.5)
+			_part()
 			level.hud.say(plan.name.get_slice(",", 0), plan.get("last", "You will see me again."), 4.5)
 			level.audio.play_at("roar", position, -2.0, 1.4)
-			_puff(3.0)
-			_vanish_for_good()
+			_set_state("held")
+			_vanish_for_good(3.2)
 		"mercy":
 			hp = 1.0
+			_part()
 			level.hud.say(plan.name.get_slice(",", 0), plan.get("last", "Enough. I yield."), 5.0)
 			for d in level.demons.duplicate():
 				if is_instance_valid(d) and d != self and d.group == group and not d.dead:
 					d.die(Vector3.UP)
 			_set_state("held")
-			_vanish_for_good(3.0)
+			_vanish_for_good(_parting_time())
 		_:
 			super()
 			if plan.has("last"):
 				level.hud.say(plan.name.get_slice(",", 0), plan.last, 4.0)
 
 
+## He is beaten, but nobody strikes him down: the picture stays with the two of them.
+func _part() -> void:
+	level.last_blow = SliceLastBlow.on(level, self)
+	level.last_blow.parting = true
+
+
+func _parting_time() -> float:
+	return 3.0
+
+
+## Only those whose power is smoke leave smoke behind.
+func _last_puff() -> void:
+	if plan.get("smoky", false):
+		super()
+	else:
+		SliceFx.burst(level, position + Vector3(0, 1.2, 0), "ash", Vector3.UP, 1.4)
+
+
 func _on_held(dt: float, to: Vector3, dist: float) -> void:
-	if plan.get("end", "") == "mercy":
+	if plan.get("end", "") == "smoke": # he stands and laughs, and is gone
+		_hold_clip("Boss_Call", 1.9)
+		turn_towards(to, dt, 3.0)
+	elif plan.get("end", "") == "mercy":
 		_kneel(1.2)
+		turn_towards(to, dt, 5.0)
 		if plan.get("route") != "beast":
 			_portrait(dt, 0.2)
 	else:
@@ -373,7 +397,9 @@ func _on_held(dt: float, to: Vector3, dist: float) -> void:
 func _vanish_for_good(wait := 0.0) -> void:
 	get_tree().create_timer(wait + 0.05).timeout.connect(func():
 		dead = true
-		if wait > 0.0:
+		if plan.get("end", "") == "smoke":
+			_puff(3.0)
+		elif plan.get("route", "") != "beast":
 			SliceFx.burst(level, position + Vector3(0, 1.5, 0), "gold", Vector3.UP, 2.0)
 		visible = false
 		_set_state("dead")
