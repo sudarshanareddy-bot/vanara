@@ -5,7 +5,7 @@ import moments
 
 @level
 def mahendra():
-    L = Level("c3_33_mahendra", 33, 3, "Mahendra Hill", [(0, 0, 8), (14, 16, 6), (8, 34, 8), (-12, 46, 7), (-6, 64, 8), (12, 76, 7), (4, 96, 10)],
+    L = Level("c3_33_mahendra", 33, 3, "Hanuman's Leap", [(0, 0, 8), (14, 16, 6), (8, 34, 8), (-12, 46, 7), (-6, 64, 8), (12, 76, 7), (4, 96, 10)],
               realm="hills", sky=("morning", "clear"), source="Valmiki, Sundara Kanda 1, and a side story",
               intro="Hanuman is gathering his strength to leap. The mountain is breaking beneath his feet.", goal="Bring everyone off the mountain")
     L.d["country"] = {"hills": 1, "places": [dict(MAHENDRA, at=[150, 230], h=130)]}
@@ -56,7 +56,7 @@ def mahendra():
 
 @level
 def camp():
-    L = Level("c3_34_camp", 34, 3, "Shore Camp", [(0, 0, 9), (16, 14, 7), (6, 34, 8), (-12, 46, 7), (10, 60, 8), (-4, 80, 9)],
+    L = Level("c3_34_camp", 34, 3, "Waiting for Hanuman", [(0, 0, 9), (16, 14, 7), (6, 34, 8), (-12, 46, 7), (10, 60, 8), (-4, 80, 9)],
               realm="shore", sky=("day", "clear"), source="Side story", intro="No food, no water and no news. All of them look to Angada, and he can fight none of it.", goal="Build a camp that lasts")
     L.build("hut", 0, 11, 6, -1.8, 0.9)
     L.build("hut", 0, -11, 5, 1.6, 0.9)
@@ -97,7 +97,7 @@ def camp():
 
 @level
 def boats():
-    L = Level("c3_37_boats", 37, 3, "Rakshasa Boats", [(0, 0, 6), (-12, 14, 6), (0, 30, 8), (-14, 44, 8), (2, 58, 7), (-12, 74, 9)],
+    L = Level("c3_37_boats", 37, 3, "Boats Without Lamps", [(0, 0, 6), (-12, 14, 6), (0, 30, 8), (-14, 44, 8), (2, 58, 7), (-12, 74, 9)],
               realm="shore", sky=("night", "clear"), source="Side story", gift="varuna", intro="Boats without lamps are coming in from the sea. Ravana knows that you are here.", goal="Find out who is landing")
     for q in [(2, 8, 3), (3, 8, -4), (5, 9, 3)]:
         L.build("pillar", *q, 0.4, 0.8)
@@ -137,7 +137,7 @@ def boats():
 
 @level
 def seizer():
-    L = Level("c3_39_seizer", 39, 3, "The Shadow Seizer", [(0, 0, 8), (-10, 16, 6), (4, 34, 8), (-8, 50, 7), (0, 76, 13)],
+    L = Level("c3_39_seizer", 39, 3, "The Stolen Shadows", [(0, 0, 8), (-10, 16, 6), (4, 34, 8), (-8, 50, 7), (0, 76, 13)],
               realm="shore", sky=("evening", "clear"), source="Side story, after Valmiki, Sundara Kanda 1", gift="varuna",
               intro="The watch upon the shore has fallen silent. They stand like stones, and their shadows run down into the sea.", goal="Find what holds them")
     L.lamp("watch", "The Evening Watch", 0, 5, 2)
@@ -167,7 +167,7 @@ def seizer():
 
 @level
 def feast():
-    L = Level("c3_44_feast", 44, 3, "Madhuvana: The Feast", [(0, 0, 9), (14, 14, 7), (4, 32, 9), (-14, 42, 8), (-6, 60, 8), (12, 70, 8)],
+    L = Level("c3_44_feast", 44, 3, "The Honey Grove", [(0, 0, 9), (14, 14, 7), (4, 32, 9), (-14, 42, 8), (-6, 60, 8), (12, 70, 8)],
               realm="garden", sky=("morning", "clear"), source="Valmiki, Sundara Kanda 61 and 62",
               intro="This is the king's own honey grove, and no one may enter it. But they have found Sita, and all of them look to Angada.", goal="Give your people their feast")
     L.build("hall", 0, 0, -16, 0.0, 0.7)

@@ -1,5 +1,5 @@
 {
-	"about": "The False Sita",
+	"about": "The War Falls Silent",
 	"cast": {"vibhishana": [{"when": ["!entered:witness"], "at": [1.6, 1.6], "yaw": 225}, {"when": ["done:truth"], "at": [1, 69], "yaw": 225}]},
 	"talks": [
 		{

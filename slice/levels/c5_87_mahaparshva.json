@@ -2,7 +2,7 @@
 	"about": "Written by tools/levels (ch5.py). See tools/levels/kit.py before changing it by hand.",
 	"format": 1,
 	"id": "c5_87_mahaparshva",
-	"name": "Mahaparshva",
+	"name": "The Last General",
 	"kicker": "CHAPTER FIVE",
 	"intro": "Mahaparshva, last general of the southern gate, has come out with an axe that splits the earth.",
 	"number": 87,
@@ -137,7 +137,7 @@
 		"title": "THE LEFT HELD",
 		"text": "The southern gate is won. Angada turns round, to tell Laghu.",
 		"page": "The Left Held",
-		"kicker": "Mahaparshva",
+		"kicker": "The Last General",
 		"says": "The southern gate is won. Angada turns round, to tell Laghu."
 	},
 	"epilogue": {

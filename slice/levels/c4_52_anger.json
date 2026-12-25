@@ -2,7 +2,7 @@
 	"about": "Written by tools/levels (ch4.py). See tools/levels/kit.py before changing it by hand.",
 	"format": 1,
 	"id": "c4_52_anger",
-	"name": "Rama's Anger",
+	"name": "Rama and the Ocean",
 	"kicker": "CHAPTER FOUR",
 	"intro": "For three days and three nights Rama has lain on the shore, fasting, and prayed to the Ocean to let him pass. The Ocean has not answered.",
 	"number": 52,
@@ -237,7 +237,7 @@
 		"title": "A BRIDGE TO LANKA",
 		"text": "A hundred thousand vanaras run shouting into the forest. They will throw a road across the sea.",
 		"page": "A Bridge to Lanka",
-		"kicker": "Rama's Anger",
+		"kicker": "Rama and the Ocean",
 		"says": "A hundred thousand vanaras run shouting into the forest. They will throw a road across the sea."
 	},
 	"epilogue": {

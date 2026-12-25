@@ -1,5 +1,5 @@
 {
-	"about": "Sampati's Cliff",
+	"about": "The Wingless Vulture",
 	"cast": {
 		"hanuman": [{"when": [], "at": [1.6, 1.6], "yaw": 225}],
 		"sampati": [{"when": ["done:cliff_top", "!entered:down"], "at": [11, 70], "yaw": 207}, {"when": ["done:stand_up"], "at": [-12, 63], "yaw": 214}],

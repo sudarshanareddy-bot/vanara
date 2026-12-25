@@ -2,7 +2,7 @@
 	"about": "Written by tools/levels (ch5.py). See tools/levels/kit.py before changing it by hand.",
 	"format": 1,
 	"id": "c5_68_serpents",
-	"name": "Serpent Arrows",
+	"name": "Bound by Serpents",
 	"kicker": "CHAPTER FIVE",
 	"intro": "Arrows fall from an empty sky, and every arrow becomes a serpent.",
 	"number": 68,
@@ -198,7 +198,7 @@
 		"title": "THE WIND LIFTS THE SEA",
 		"text": "Every serpent on the field lies still. They are looking up.",
 		"page": "The Wind Lifts the Sea",
-		"kicker": "Serpent Arrows",
+		"kicker": "Bound by Serpents",
 		"says": "Every serpent on the field lies still. They are looking up."
 	},
 	"meadows": [[0, 0, 9], [12, 18, 7], [2, 36, 8], [-14, 48, 7], [-4, 64, 8]],

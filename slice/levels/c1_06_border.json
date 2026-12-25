@@ -2,7 +2,7 @@
 	"about": "Written by tools/levels (ch1.py). See tools/levels/kit.py before changing it by hand.",
 	"format": 1,
 	"id": "c1_06_border",
-	"name": "Rishyamukha Border",
+	"name": "The Forbidden Hill",
 	"kicker": "CHAPTER ONE",
 	"intro": "Before dawn, at the foot of the one hill that King Vali, conqueror of all others, can never enter.",
 	"number": 6,
@@ -381,7 +381,7 @@
 		"title": "THE SUN HAS RISEN",
 		"text": "Angada goes home with the light of the Sun in his hand, and with a question that he does not dare to ask his father.",
 		"page": "The Sun Has Risen",
-		"kicker": "Rishyamukha Border",
+		"kicker": "The Forbidden Hill",
 		"says": "Angada goes home with the light of the Sun in his hand, and with a question that he does not dare to ask his father."
 	},
 	"meadows": [[0, 0, 6], [4, 34, 8], [-14, 50, 6], [-6, 68, 8.5], [14, 80, 6], [10, 102, 9]],

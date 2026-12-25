@@ -2,7 +2,7 @@
 	"about": "Written by tools/levels (ch2.py). See tools/levels/kit.py before changing it by hand.",
 	"format": 1,
 	"id": "c2_25_cave",
-	"name": "Rikshabila Cave",
+	"name": "The Lightless Cave",
 	"kicker": "CHAPTER TWO",
 	"intro": "They go down into the earth with their hands joined, so that no one is lost.",
 	"number": 25,
@@ -229,7 +229,7 @@
 		"title": "GOLD",
 		"text": "It is not the sun. It comes from trees.",
 		"page": "Gold",
-		"kicker": "Rikshabila Cave",
+		"kicker": "The Lightless Cave",
 		"says": "It is not the sun. It comes from trees."
 	},
 	"land": {"middle": [-1.0, 46.0], "half": [39.0, 70.0]},

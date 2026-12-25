@@ -2,7 +2,7 @@
 	"about": "Written by tools/levels (ch5.py). See tools/levels/kit.py before changing it by hand.",
 	"format": 1,
 	"id": "c5_71_vajra",
-	"name": "Vajradamshtra",
+	"name": "The Stealer of Faces",
 	"kicker": "CHAPTER FIVE",
 	"intro": "Vajradamshtra, whose teeth are diamonds, has come to Angada's gate. He takes the faces of those you love.",
 	"number": 71,
@@ -142,7 +142,7 @@
 		"title": "THE CURSE BEGINS TO BREAK",
 		"text": "Far away on the wall of Lanka, Shuka puts his hand to his heart. Something that has held it for years is letting go.",
 		"page": "The Curse Begins to Break",
-		"kicker": "Vajradamshtra",
+		"kicker": "The Stealer of Faces",
 		"says": "Far away on the wall of Lanka, Shuka puts his hand to his heart. Something that has held it for years is letting go."
 	},
 	"meadows": [[0, 0, 9], [10, 20, 8], [-4, 38, 8], [0, 66, 13]],

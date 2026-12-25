@@ -2,7 +2,7 @@
 	"about": "Written by tools/levels (ch4.py). See tools/levels/kit.py before changing it by hand.",
 	"format": 1,
 	"id": "c4_54_plan",
-	"name": "Nala's Plan",
+	"name": "The First Stone",
 	"kicker": "CHAPTER FOUR",
 	"intro": "Nala has drawn a line in the sand. At one end of it stands the army of Rama. At the other end is Sita.",
 	"number": 54,
@@ -166,7 +166,7 @@
 		"title": "THE FIRST DAY",
 		"text": "\"One yojana,\" says Nala, and wipes his eyes. \"Ninety-nine are left. Bring me the next mountain.\"",
 		"page": "The First Day",
-		"kicker": "Nala's Plan",
+		"kicker": "The First Stone",
 		"says": "\"One yojana,\" says Nala, and wipes his eyes. \"Ninety-nine are left. Bring me the next mountain.\""
 	},
 	"country": {

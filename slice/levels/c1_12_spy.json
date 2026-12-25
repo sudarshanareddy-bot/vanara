@@ -2,7 +2,7 @@
 	"about": "Written by tools/levels (ch1.py). See tools/levels/kit.py before changing it by hand.",
 	"format": 1,
 	"id": "c1_12_spy",
-	"name": "Spy in the Rain",
+	"name": "A Stranger in the Palace",
 	"kicker": "CHAPTER ONE",
 	"intro": "A stranger in the palace asks when the rains will end, and where Rama sleeps.",
 	"number": 12,
@@ -308,7 +308,7 @@
 		"title": "A GREEN BIRD",
 		"text": "Where he stood there is only a green bird. It flies south, towards Lanka, through the rain.",
 		"page": "A Green Bird",
-		"kicker": "Spy in the Rain",
+		"kicker": "A Stranger in the Palace",
 		"says": "Where he stood there is only a green bird. It flies south, towards Lanka, through the rain."
 	},
 	"land": {"middle": [1.0, 49.0], "half": [39.0, 73.0]},

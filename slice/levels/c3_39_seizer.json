@@ -2,7 +2,7 @@
 	"about": "Written by tools/levels (ch3.py). See tools/levels/kit.py before changing it by hand.",
 	"format": 1,
 	"id": "c3_39_seizer",
-	"name": "The Shadow Seizer",
+	"name": "The Stolen Shadows",
 	"kicker": "CHAPTER THREE",
 	"intro": "The watch upon the shore has fallen silent. They stand like stones, and their shadows run down into the sea.",
 	"number": 39,
@@ -183,7 +183,7 @@
 		"title": "THE SHADOWS RETURN",
 		"text": "One by one the shadows come home across the sand. The way over the sea is open for Hanuman. That night the spring falls silent, and Varuna's gift returns to him.",
 		"page": "The Shadows Return",
-		"kicker": "The Shadow Seizer",
+		"kicker": "The Stolen Shadows",
 		"says": "One by one the shadows come home across the sand. The way over the sea is open for Hanuman. That night the spring falls silent, and Varuna's gift returns to him."
 	},
 	"meadows": [[0, 0, 8], [-10, 16, 6], [4, 34, 8], [-8, 50, 7], [0, 76, 13]],

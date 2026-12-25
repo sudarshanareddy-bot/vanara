@@ -73,7 +73,7 @@ def court():
 
 @level
 def roof():
-    L = Level("c5_66_roof", 66, 5, "The Broken Roof", [(0, 0, 8), (12, 18, 7), (-2, 34, 8), (-14, 50, 7), (2, 66, 8), (-4, 90, 9)], realm="lanka", sky=("night", "clear"),
+    L = Level("c5_66_roof", 66, 5, "Escape from Ravana's Palace", [(0, 0, 8), (12, 18, 7), (-2, 34, 8), (-14, 50, 7), (2, 66, 8), (-4, 90, 9)], realm="lanka", sky=("night", "clear"),
               source="Valmiki, Yuddha Kanda 41", intro="He stands upon the roof of Ravana's own palace, and every sword in Lanka is coming for him.", goal="Break through, and return to Rama")
     for q in [(0, 11, 5, -1.6), (1, -12, 2, 1.4), (2, 13, 4, -1.4), (4, 13, 2, -1.6)]:
         L.build("lanka_hall", *q, 0.9)
@@ -105,7 +105,7 @@ def roof():
 
 @level
 def firstday():
-    L = Level("c5_67_firstday", 67, 5, "First Day of Battle", [(0, 0, 9), (4, 24, 10), (-4, 48, 10), (0, 76, 13)], realm="field", sky=("morning", "clear"),
+    L = Level("c5_67_firstday", 67, 5, "The Gates of Lanka Open", [(0, 0, 9), (4, 24, 10), (-4, 48, 10), (0, 76, 13)], realm="field", sky=("morning", "clear"),
               source="Valmiki, Yuddha Kanda 43 and 44", intro="The four gates of Lanka open, and the armies of the night come out. The earth shakes beneath their feet.", goal="Hold the southern gate")
     gate(L, 3, 26)
     L.lamp("camp", "The Southern Camp", 0, 6, 1)
@@ -134,7 +134,7 @@ def firstday():
 
 @level
 def serpents():
-    L = Level("c5_68_serpents", 68, 5, "Serpent Arrows", [(0, 0, 9), (12, 18, 7), (2, 36, 8), (-14, 48, 7), (-4, 64, 8)], realm="field", sky=("night", "clear"),
+    L = Level("c5_68_serpents", 68, 5, "Bound by Serpents", [(0, 0, 9), (12, 18, 7), (2, 36, 8), (-14, 48, 7), (-4, 64, 8)], realm="field", sky=("night", "clear"),
               source="Valmiki, Yuddha Kanda 45 to 49, and a side story", intro="Arrows fall from an empty sky, and every arrow becomes a serpent.", goal="Hold the ring round Rama and Lakshmana")
     L.rise(4, 7, 26, 7)
     L.lamp("ring", "The Ring", 0, 6, 1)
@@ -162,7 +162,7 @@ def serpents():
 
 @level
 def wings():
-    L = Level("c5_69_wings", 69, 5, "Garuda's Wings", [(0, 0, 9), (16, 20, 6), (0, 44, 8), (-18, 62, 7), (4, 84, 9)], realm="lanka", sky=("morning", "clear"),
+    L = Level("c5_69_wings", 69, 5, "The Coming of Garuda", [(0, 0, 9), (16, 20, 6), (0, 44, 8), (-18, 62, 7), (4, 84, 9)], realm="lanka", sky=("morning", "clear"),
               source="Valmiki, Yuddha Kanda 50, and a side story", gift="garuda", intro="Garuda comes down like a second sun, and every serpent on the field flees from him.", goal="Fly with Garuda")
     for q in [(1, 10, 6, 1.2), (2, -14, 2, 1.0), (3, -9, 8, 1.2)]:
         L.build("lanka_tower", q[0], q[1], q[2], 0.4, q[3])
@@ -193,7 +193,7 @@ def wings():
 
 @level
 def vajra():
-    L = Level("c5_71_vajra", 71, 5, "Vajradamshtra", [(0, 0, 9), (10, 20, 8), (-4, 38, 8), (0, 66, 13)], realm="field", sky=("day", "clear"),
+    L = Level("c5_71_vajra", 71, 5, "The Stealer of Faces", [(0, 0, 9), (10, 20, 8), (-4, 38, 8), (0, 66, 13)], realm="field", sky=("day", "clear"),
               source="Valmiki, Yuddha Kanda 53 and 54, and later tradition", intro="Vajradamshtra, whose teeth are diamonds, has come to Angada's gate. He takes the faces of those you love.", goal="Meet Vajradamshtra")
     gate(L, 3, 26)
     L.lamp("gate", "Angada's Gate", 0, 6, 1)
@@ -223,7 +223,7 @@ def vajra():
 
 @level
 def giant_walks():
-    L = Level("c5_76_rally", 76, 5, "The Giant Walks", [(0, 0, 9), (12, 20, 8), (0, 38, 9), (-14, 54, 8), (0, 72, 10)], realm="field", sky=("morning", "clouds"),
+    L = Level("c5_76_rally", 76, 5, "Kumbhakarna Awakes", [(0, 0, 9), (12, 20, 8), (0, 38, 9), (-14, 54, 8), (0, 72, 10)], realm="field", sky=("morning", "clouds"),
               source="Valmiki, Yuddha Kanda 60 and 66", intro="Kumbhakarna has stepped over the wall of Lanka. He is as tall as a mountain, and the whole host is fleeing from him.", goal="Turn the host")
     L.film("opening", ("ravana", [0.5, 0.5, 0.6], [0.5, 0.45, 0.9], "Valmiki, Yuddha Kanda 60", "Ravana had a brother who slept for six months at a time. They woke him with drums and conches, and drove a thousand elephants over his body. At last his eyes opened, like two suns."))
     gate(L, 4, 22)
@@ -251,7 +251,7 @@ def giant_walks():
 
 @level
 def kumbhakarna():
-    L = Level("c5_78_kumbha", 78, 5, "Kumbhakarna", [(0, 0, 9), (8, 20, 8), (-4, 38, 8), (0, 68, 15)], realm="field", sky=("evening", "clear"),
+    L = Level("c5_78_kumbha", 78, 5, "The Fall of Kumbhakarna", [(0, 0, 9), (8, 20, 8), (-4, 38, 8), (0, 68, 15)], realm="field", sky=("evening", "clear"),
               source="Valmiki, Yuddha Kanda 63 and 67", intro="He told Ravana that this war was wrong. Then he put on his armour and came to die in it, for his brother's sake.", goal="Face Kumbhakarna")
     gate(L, 3, 28)
     L.lamp("camp", "The Broken Camp", 0, 6, 1)
@@ -279,7 +279,7 @@ def kumbhakarna():
 
 @level
 def narantaka():
-    L = Level("c5_79_narantaka", 79, 5, "Narantaka", [(0, 0, 9), (-8, 20, 8), (6, 38, 8), (0, 66, 14)], realm="field", sky=("day", "clear"),
+    L = Level("c5_79_narantaka", 79, 5, "Narantaka's Charge", [(0, 0, 9), (-8, 20, 8), (6, 38, 8), (0, 66, 14)], realm="field", sky=("day", "clear"),
               source="Valmiki, Yuddha Kanda 69", intro="Narantaka, son of Ravana, rides through the host on a horse as swift as thought, and leaves a road of the dead behind him.", goal="Stop Narantaka")
     gate(L, 3, 27)
     L.lamp("line", "Behind the Line", 0, 6, 1)
@@ -308,7 +308,7 @@ def narantaka():
 
 @level
 def falsesita():
-    L = Level("c5_85_falsesita", 85, 5, "The False Sita", [(0, 0, 9), (12, 18, 7), (2, 36, 8), (-14, 48, 7), (-2, 66, 9)], realm="field", sky=("dusk", "clouds"),
+    L = Level("c5_85_falsesita", 85, 5, "The War Falls Silent", [(0, 0, 9), (12, 18, 7), (2, 36, 8), (-14, 48, 7), (-2, 66, 9)], realm="field", sky=("dusk", "clouds"),
               source="Valmiki, Yuddha Kanda 81 to 84, and a side story", intro="Before the eyes of the host, Indrajit has cut down Sita in his chariot. No one is fighting any more.", goal="Learn the truth")
     L.lamp("tent", "Where Rama Fell", 0, 6, 1)
     L.lamp("mist", "The Field of Lies", 3, 5, -4)
@@ -342,7 +342,7 @@ def falsesita():
 
 @level
 def nikumbhila():
-    L = Level("c5_86_nikumbhila", 86, 5, "Nikumbhila Grove", [(0, 0, 6), (-12, 16, 6), (0, 32, 7), (12, 46, 7), (0, 72, 13)], realm="cursed", sky=("dusk", "mist"),
+    L = Level("c5_86_nikumbhila", 86, 5, "Indrajit's Last Rite", [(0, 0, 6), (-12, 16, 6), (0, 32, 7), (12, 46, 7), (0, 72, 13)], realm="cursed", sky=("dusk", "mist"),
               source="Valmiki, Yuddha Kanda 84 to 90", gift="surya", intro="In a dark grove Indrajit is feeding a sacred fire. When it is full, neither god nor man will be able to kill him.", goal="Reach Indrajit before noon")
     L.d["sky"] = {"time": "evening", "weather": "mist", "changes": []}
     L.d["hides"] += [L.at(1, 4, 0) + [1.7], L.at(1, -4, 3) + [1.7], L.at(2, 5, -3) + [1.7], L.at(2, -5, 2) + [1.7], L.at(3, -5, -2) + [1.7], L.at(3, 4, 5) + [1.6]]
@@ -373,7 +373,7 @@ def nikumbhila():
 
 @level
 def mahaparshva():
-    L = Level("c5_87_mahaparshva", 87, 5, "Mahaparshva", [(0, 0, 9), (6, 22, 9), (-4, 44, 8), (0, 72, 14)], realm="field", sky=("evening", "clouds"),
+    L = Level("c5_87_mahaparshva", 87, 5, "The Last General", [(0, 0, 9), (6, 22, 9), (-4, 44, 8), (0, 72, 14)], realm="field", sky=("evening", "clouds"),
               source="Valmiki, Yuddha Kanda 98, and a side story", intro="Mahaparshva, last general of the southern gate, has come out with an axe that splits the earth.", goal="Win the southern gate")
     gate(L, 3, 27)
     L.lamp("camp", "The Southern Camp", 0, 6, 1)

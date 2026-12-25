@@ -2,7 +2,7 @@
 	"about": "Written by tools/levels (ch4.py). See tools/levels/kit.py before changing it by hand.",
 	"format": 1,
 	"id": "c4_58_whirlpool",
-	"name": "The Whirlpool",
+	"name": "The Mouth of the Sea",
 	"kicker": "CHAPTER FOUR",
 	"intro": "On the third day the sea opens like a mouth, and begins to swallow the bridge.",
 	"number": 58,
@@ -104,7 +104,7 @@
 		"title": "THE MAKARA BEARS THE BRIDGE",
 		"text": "It sinks without a sound. Then slowly the broken span begins to rise, and does not fall again. The great beast has taken the bridge upon its back.",
 		"page": "The Makara Bears the Bridge",
-		"kicker": "The Whirlpool",
+		"kicker": "The Mouth of the Sea",
 		"says": "It sinks without a sound. Then slowly the broken span begins to rise, and does not fall again. The great beast has taken the bridge upon its back."
 	},
 	"country": {

@@ -2,7 +2,7 @@
 	"about": "Written by tools/levels (ch5.py). See tools/levels/kit.py before changing it by hand.",
 	"format": 1,
 	"id": "c5_76_rally",
-	"name": "The Giant Walks",
+	"name": "Kumbhakarna Awakes",
 	"kicker": "CHAPTER FIVE",
 	"intro": "Kumbhakarna has stepped over the wall of Lanka. He is as tall as a mountain, and the whole host is fleeing from him.",
 	"number": 76,
@@ -180,7 +180,7 @@
 		"title": "THEY STOOD",
 		"text": "Before them the giant bends down, to see who it is that does not flee from him.",
 		"page": "They Stood",
-		"kicker": "The Giant Walks",
+		"kicker": "Kumbhakarna Awakes",
 		"says": "Before them the giant bends down, to see who it is that does not flee from him."
 	},
 	"meadows": [[0, 0, 9], [12, 20, 8], [0, 38, 9], [-14, 54, 8], [0, 72, 10]],

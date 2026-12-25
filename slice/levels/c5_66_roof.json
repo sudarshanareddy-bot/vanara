@@ -2,7 +2,7 @@
 	"about": "Written by tools/levels (ch5.py). See tools/levels/kit.py before changing it by hand.",
 	"format": 1,
 	"id": "c5_66_roof",
-	"name": "The Broken Roof",
+	"name": "Escape from Ravana's Palace",
 	"kicker": "CHAPTER FIVE",
 	"intro": "He stands upon the roof of Ravana's own palace, and every sword in Lanka is coming for him.",
 	"number": 66,
@@ -192,7 +192,7 @@
 		"title": "NO",
 		"text": "At dawn the gates of Lanka will open.",
 		"page": "No",
-		"kicker": "The Broken Roof",
+		"kicker": "Escape from Ravana's Palace",
 		"says": "At dawn the gates of Lanka will open."
 	},
 	"land": {"middle": [-1.0, 45.0], "half": [39.0, 69.0]},

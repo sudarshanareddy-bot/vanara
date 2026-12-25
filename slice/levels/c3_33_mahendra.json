@@ -2,7 +2,7 @@
 	"about": "Written by tools/levels (ch3.py). See tools/levels/kit.py before changing it by hand.",
 	"format": 1,
 	"id": "c3_33_mahendra",
-	"name": "Mahendra Hill",
+	"name": "Hanuman's Leap",
 	"kicker": "CHAPTER THREE",
 	"intro": "Hanuman is gathering his strength to leap. The mountain is breaking beneath his feet.",
 	"number": 33,
@@ -230,7 +230,7 @@
 		"title": "HE HAS GONE",
 		"text": "The trees rise from the mountain and follow him, and fall into the sea like flowers.",
 		"page": "He Has Gone",
-		"kicker": "Mahendra Hill",
+		"kicker": "Hanuman's Leap",
 		"says": "The trees rise from the mountain and follow him, and fall into the sea like flowers."
 	},
 	"epilogue": {

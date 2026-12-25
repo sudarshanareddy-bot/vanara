@@ -2,7 +2,7 @@
 	"about": "Written by tools/levels (ch2.py). See tools/levels/kit.py before changing it by hand.",
 	"format": 1,
 	"id": "c2_19_cursed",
-	"name": "The Cursed Forest",
+	"name": "The Sage's Curse",
 	"kicker": "CHAPTER TWO",
 	"intro": "No leaf, no fruit, no water. A sage lost his son in this forest, and in his grief he cursed it. Nothing has lived here since.",
 	"number": 19,
@@ -241,7 +241,7 @@
 		"title": "ONE LIGHT",
 		"text": "For the first time since the sage's grief, a light burns in the dead forest. Before them, something as large as a hill turns in its sleep.",
 		"page": "One Light",
-		"kicker": "The Cursed Forest",
+		"kicker": "The Sage's Curse",
 		"says": "For the first time since the sage's grief, a light burns in the dead forest. Before them, something as large as a hill turns in its sleep."
 	},
 	"meadows": [[0, 0, 7], [4, 36, 9], [-14, 48, 7], [-4, 68, 8], [14, 80, 7], [6, 102, 9]],

@@ -2,7 +2,7 @@
 	"about": "Written by tools/levels (ch1.py). See tools/levels/kit.py before changing it by hand.",
 	"format": 1,
 	"id": "c1_14_armies",
-	"name": "Calling the Armies",
+	"name": "The Gathering of the Host",
 	"kicker": "CHAPTER ONE",
 	"intro": "Ten days ago the king sent out his call. The far tribes have not answered, and no messenger bird has returned.",
 	"number": 14,
@@ -260,7 +260,7 @@
 		"title": "FIRES ON EVERY HILL",
 		"text": "By morning the vanaras cover the valley like a sea. No one living has seen such a host. They have come for Rama, and for Sita.",
 		"page": "Fires on Every Hill",
-		"kicker": "Calling the Armies",
+		"kicker": "The Gathering of the Host",
 		"says": "By morning the vanaras cover the valley like a sea. No one living has seen such a host. They have come for Rama, and for Sita."
 	},
 	"meadows": [[0, 0, 7], [6, 34, 9], [-14, 46, 8], [-8, 66, 7], [12, 78, 9], [4, 100, 10]],

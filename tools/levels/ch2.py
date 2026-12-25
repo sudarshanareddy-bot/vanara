@@ -4,7 +4,7 @@ from kit import level, Level, VINDHYA
 
 @level
 def cursed():
-    L = Level("c2_19_cursed", 19, 2, "The Cursed Forest", [(0, 0, 7), (12, 18, 0), (4, 36, 9), (-14, 48, 7), (-4, 68, 8), (14, 80, 7), (6, 102, 9)],
+    L = Level("c2_19_cursed", 19, 2, "The Sage's Curse", [(0, 0, 7), (12, 18, 0), (4, 36, 9), (-14, 48, 7), (-4, 68, 8), (14, 80, 7), (6, 102, 9)],
               realm="cursed", sky=("day", "clouds"), source="Valmiki, Kishkindha Kanda 48, and a side story",
               intro="No leaf, no fruit, no water. A sage lost his son in this forest, and in his grief he cursed it. Nothing has lived here since.", goal="Find a way through the dead forest")
     L.film("opening",
@@ -47,7 +47,7 @@ def cursed():
 
 @level
 def great_asura():
-    L = Level("c2_20_asura", 20, 2, "The Great Asura", [(0, 0, 7), (-10, 18, 6), (4, 34, 8), (12, 52, 6), (0, 78, 13)],
+    L = Level("c2_20_asura", 20, 2, "The Sleeping Asura", [(0, 0, 7), (-10, 18, 6), (4, 34, 8), (12, 52, 6), (0, 78, 13)],
               realm="cursed", sky=("evening", "clouds"), source="Valmiki, Kishkindha Kanda 48", gift="agni",
               intro="An asura sleeps among the dead trees. Neither gods nor men have dared to wake it.", goal="Find out what lives here")
     L.lamp("camp", "The Dead Camp", 0, 5, 2)
@@ -80,7 +80,7 @@ def great_asura():
 
 @level
 def cave():
-    L = Level("c2_25_cave", 25, 2, "Rikshabila Cave", [(0, 0, 6), (8, 16, 0), (0, 32, 7), (-14, 44, 6), (-6, 62, 8), (12, 72, 6), (6, 92, 8)],
+    L = Level("c2_25_cave", 25, 2, "The Lightless Cave", [(0, 0, 6), (8, 16, 0), (0, 32, 7), (-14, 44, 6), (-6, 62, 8), (12, 72, 6), (6, 92, 8)],
               realm="cave", sky=("night", "clear"), source="Valmiki, Kishkindha Kanda 50, and a side story", wide=3.6,
               intro="They go down into the earth with their hands joined, so that no one is lost.", goal="Find water in the dark")
     for q in [(2, 7, 4), (2, -7, -2), (4, 8, -4), (4, -8, 3), (6, 7, 5)]:
@@ -124,7 +124,7 @@ def cave():
 
 @level
 def golden_grove():
-    L = Level("c2_26_golden", 26, 2, "The Golden Grove", [(0, 0, 7), (-10, 16, 6), (2, 34, 8), (16, 46, 7), (4, 64, 8), (-12, 78, 7), (0, 98, 9)],
+    L = Level("c2_26_golden", 26, 2, "The Palace of Maya", [(0, 0, 7), (-10, 16, 6), (2, 34, 8), (16, 46, 7), (4, 64, 8), (-12, 78, 7), (0, 98, 9)],
               realm="golden", sky=("day", "clear"), source="Valmiki, Kishkindha Kanda 50 and 51, and a side story", gift="ashvins", wide=3.4,
               intro="Trees of gold, lakes of gold, a palace without a king. Maya, builder of the asuras, made all of it. Nothing here is what it seems.", goal="Find who lives here")
     L.d["ponds"] = [L.at(2, -11, 3) + [5, 0.7], L.at(5, 9, 6) + [5, 0.7]]
@@ -199,7 +199,7 @@ def guardian():
 
 @level
 def sampati():
-    L = Level("c2_31_sampati", 31, 2, "Sampati's Cliff", [(0, 0, 8), (12, 16, 0), (18, 34, 7), (4, 48, 7), (10, 68, 9), (-6, 82, 7), (-14, 60, 8)],
+    L = Level("c2_31_sampati", 31, 2, "The Wingless Vulture", [(0, 0, 8), (12, 16, 0), (18, 34, 7), (4, 48, 7), (10, 68, 9), (-6, 82, 7), (-14, 60, 8)],
               realm="shore", sky=("evening", "clouds"), source="Valmiki, Kishkindha Kanda 56 to 63, and a side story",
               intro="They have sat down on the shore to die. From the cliff above, something very old is looking down at them.", goal="Speak with the king of the vultures")
     L.d["hills"] += [L.at(4, 3, 16) + [11, 7.5], L.at(4, 4, 18) + [6.5, 5]]
@@ -249,7 +249,7 @@ def sampati():
 
 @level
 def leap():
-    L = Level("c2_32_leap", 32, 2, "Who Can Leap?", [(0, 0, 9), (14, 16, 7), (6, 36, 8), (-12, 50, 7), (0, 70, 8), (12, 90, 9)],
+    L = Level("c2_32_leap", 32, 2, "A Hundred Yojanas", [(0, 0, 9), (14, 16, 7), (6, 36, 8), (-12, 50, 7), (0, 70, 8), (12, 90, 9)],
               realm="shore", sky=("morning", "clear"), source="Valmiki, Kishkindha Kanda 64 to 67",
               intro="The sea has no far shore. One after another the mightiest of the vanaras say how far they can leap, and none can leap so far.", goal="Find out who can cross the sea")
     L.rise(5, 6, 24, 7)

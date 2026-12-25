@@ -2,7 +2,7 @@
 	"about": "Written by tools/levels (ch6.py). See tools/levels/kit.py before changing it by hand.",
 	"format": 1,
 	"id": "c6_95_laststand",
-	"name": "Shuka's Last Stand",
+	"name": "Shuka Remembers",
 	"kicker": "CHAPTER SIX",
 	"intro": "The curse is breaking. A rakshasa could forget what he had done. A man must remember all of it.",
 	"number": 95,
@@ -129,7 +129,7 @@
 		"title": "THE CURSE IS ENDED",
 		"text": "\"Vajradamshtra is dead,\" said Angada, and laid down his mace. \"I will not kill you, Shuka. Live, and plant again what you burned.\" In the morning an old man in a robe of bark stood on the rock, and he was weeping. \"Say my name again,\" he asked.",
 		"page": "The Curse Is Ended",
-		"kicker": "Shuka's Last Stand",
+		"kicker": "Shuka Remembers",
 		"says": "\"Vajradamshtra is dead,\" said Angada, and laid down his mace. \"I will not kill you, Shuka. Live, and plant again what you burned.\" In the morning an old man in a robe of bark stood on the rock, and he was weeping. \"Say my name again,\" he asked."
 	},
 	"meadows": [[0, 0, 9], [14, 26, 6], [-10, 50, 6], [0, 78, 14]],

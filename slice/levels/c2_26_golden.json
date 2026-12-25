@@ -2,7 +2,7 @@
 	"about": "Written by tools/levels (ch2.py). See tools/levels/kit.py before changing it by hand.",
 	"format": 1,
 	"id": "c2_26_golden",
-	"name": "The Golden Grove",
+	"name": "The Palace of Maya",
 	"kicker": "CHAPTER TWO",
 	"intro": "Trees of gold, lakes of gold, a palace without a king. Maya, builder of the asuras, made all of it. Nothing here is what it seems.",
 	"number": 26,
@@ -221,7 +221,7 @@
 		"title": "THE KEEPER OF THE HOUSE",
 		"text": "She feeds them all, and asks for nothing. But when they wish to leave, her face grows dark. No one leaves Maya's cave alive.",
 		"page": "The Keeper of the House",
-		"kicker": "The Golden Grove",
+		"kicker": "The Palace of Maya",
 		"says": "She feeds them all, and asks for nothing. But when they wish to leave, her face grows dark. No one leaves Maya's cave alive."
 	},
 	"meadows": [[0, 0, 7], [-10, 16, 6], [2, 34, 8], [16, 46, 7], [4, 64, 8], [-12, 78, 7], [0, 98, 9]],

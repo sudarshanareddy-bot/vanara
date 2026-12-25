@@ -5,7 +5,7 @@ import moments
 
 @level
 def border():
-    L = Level("c1_06_border", 6, 1, "Rishyamukha Border", [(0, 0, 6), (9, 17, 0), (4, 34, 8), (-14, 50, 6), (-6, 68, 8.5), (14, 80, 6), (10, 102, 9)],
+    L = Level("c1_06_border", 6, 1, "The Forbidden Hill", [(0, 0, 6), (9, 17, 0), (4, 34, 8), (-14, 50, 6), (-6, 68, 8.5), (14, 80, 6), (10, 102, 9)],
               realm="hills", sky=("evening", "mist"), source="Valmiki, Kishkindha Kanda 11, and a side story",
               intro="Before dawn, at the foot of the one hill that King Vali, conqueror of all others, can never enter.", goal="Climb Rishyamukha",
               country={"hills": 1.2, "places": [KISHKINDHA, PAMPA, PRASRAVANA]})
@@ -80,7 +80,7 @@ def border():
 
 @level
 def duel():
-    L = Level("c1_08_duel", 8, 1, "The Duel", [(0, 0, 9), (-7, 21, 0), (2, 40, 10), (13, 58, 6), (4, 76, 8), (-9, 92, 0), (-6, 112, 13)],
+    L = Level("c1_08_duel", 8, 1, "Brother Against Brother", [(0, 0, 9), (-7, 21, 0), (2, 40, 10), (13, 58, 6), (4, 76, 8), (-9, 92, 0), (-6, 112, 13)],
               realm="garden", sky=("evening", "clouds"), source="Valmiki, Kishkindha Kanda 14 to 22",
               intro="A roar shakes the gates of Kishkindha. It is Sugriva, and he is calling his brother out to fight.", goal="Reach your father")
     L.build("mandapa", 0, 2, -14, 0, 1.2)
@@ -160,7 +160,7 @@ def duel():
 
 @level
 def grief():
-    L = Level("c1_09_grief", 9, 1, "Tara's Grief", [(0, 0, 8), (10, 18, 0), (18, 34, 8), (4, 48, 6), (-14, 58, 9), (6, 78, 8), (-6, 98, 10)],
+    L = Level("c1_09_grief", 9, 1, "Farewell to Vali", [(0, 0, 8), (10, 18, 0), (18, 34, 8), (4, 48, 6), (-14, 58, 9), (6, 78, 8), (-6, 98, 10)],
               realm="garden", sky=("morning", "mist"), source="Valmiki, Kishkindha Kanda 25",
               intro="No drums, and no enemies. A son is gathering wood for his father's pyre.", goal="Build your father's pyre")
     L.build("hall", 0, 4, -14, 0.1, 0.85)
@@ -215,7 +215,7 @@ def grief():
 
 @level
 def monsoon():
-    L = Level("c1_11_monsoon", 11, 1, "Monsoon on Prasravana", [(0, 0, 6), (-10, 17, 0), (-4, 34, 9), (-12, 52, 7), (4, 66, 7), (20, 80, 8), (14, 102, 9)],
+    L = Level("c1_11_monsoon", 11, 1, "Four Months of Rain", [(0, 0, 6), (-10, 17, 0), (-4, 34, 9), (-12, 52, 7), (4, 66, 7), (20, 80, 8), (14, 102, 9)],
               realm="hills", sky=("day", "rain"), source="Valmiki, Kishkindha Kanda 27 and 28, and a side story",
               intro="For four months the rain will fall, and no army can march. Rama waits in a cave on Prasravana hill, and grieves for Sita.", goal="Bring the supplies to Rama's cave")
     L.rise(6, 7, 26, 8)
@@ -273,7 +273,7 @@ def monsoon():
 
 @level
 def spy():
-    L = Level("c1_12_spy", 12, 1, "Spy in the Rain", [(0, 0, 8), (14, 14, 6), (8, 34, 8), (-12, 44, 7), (-10, 66, 8), (12, 76, 7), (4, 98, 11)],
+    L = Level("c1_12_spy", 12, 1, "A Stranger in the Palace", [(0, 0, 8), (14, 14, 6), (8, 34, 8), (-12, 44, 7), (-10, 66, 8), (12, 76, 7), (4, 98, 11)],
               realm="garden", paved=1, sky=("night", "rain"), source="Side story", gift="indra",
               intro="A stranger in the palace asks when the rains will end, and where Rama sleeps.", goal="Find the spy")
     L.build("hall", 0, -2, -14, 0.0, 0.9)
@@ -329,7 +329,7 @@ def spy():
 
 @level
 def armies():
-    L = Level("c1_14_armies", 14, 1, "Calling the Armies", [(0, 0, 7), (12, 16, 0), (6, 34, 9), (-14, 46, 8), (-8, 66, 7), (12, 78, 9), (4, 100, 10)],
+    L = Level("c1_14_armies", 14, 1, "The Gathering of the Host", [(0, 0, 7), (12, 16, 0), (6, 34, 9), (-14, 46, 8), (-8, 66, 7), (12, 78, 9), (4, 100, 10)],
               realm="hills", sky=("morning", "clear"), source="Valmiki, Kishkindha Kanda 37 and 39, and a side story",
               intro="Ten days ago the king sent out his call. The far tribes have not answered, and no messenger bird has returned.", goal="Bring the last bands in")
     L.rise(6, 7, 26, 8)
@@ -380,7 +380,7 @@ def armies():
 
 @level
 def valley():
-    L = Level("c1_15_valley", 15, 1, "The Valley Trial", [(0, 0, 7), (-12, 18, 6), (-2, 36, 7), (6, 96, 7), (0, 116, 8), (-16, 128, 6), (-12, 154, 13)],
+    L = Level("c1_15_valley", 15, 1, "The Smoke Captain", [(0, 0, 7), (-12, 18, 6), (-2, 36, 7), (6, 96, 7), (0, 116, 8), (-16, 128, 6), (-12, 154, 13)],
               realm="hills", sky=("evening", "clouds"), source="Side story", gift="vayu",
               intro="Vikata, the Smoke Captain, holds the old temple in the valley. The elders are watching to see who will go down.", goal="Go down to the old temple")
     L.build("gopuram_old", 3, 12, 5, -0.9, 0.8)
@@ -419,7 +419,7 @@ def valley():
 
 @level
 def directions():
-    L = Level("c1_16_directions", 16, 1, "The Four Directions", [(0, 0, 10), (14, 16, 7), (0, 32, 9), (-18, 44, 7), (-4, 62, 8), (14, 74, 8), (2, 94, 10)],
+    L = Level("c1_16_directions", 16, 1, "The Ring of Rama", [(0, 0, 10), (14, 16, 7), (0, 32, 9), (-18, 44, 7), (-4, 62, 8), (14, 74, 8), (2, 94, 10)],
               realm="garden", sky=("morning", "clear"), source="Valmiki, Kishkindha Kanda 40 to 44",
               intro="Four armies, and four roads. One month to find Sita.", goal="Choose those who will follow you")
     L.build("hall", 0, 0, -16, 0.0, 0.9)

@@ -2,7 +2,7 @@
 	"about": "Written by tools/levels (ch5.py). See tools/levels/kit.py before changing it by hand.",
 	"format": 1,
 	"id": "c5_69_wings",
-	"name": "Garuda's Wings",
+	"name": "The Coming of Garuda",
 	"kicker": "CHAPTER FIVE",
 	"intro": "Garuda comes down like a second sun, and every serpent on the field flees from him.",
 	"number": 69,
@@ -163,7 +163,7 @@
 		"title": "ONE FEATHER",
 		"text": "Garuda goes back into the sun. In Angada's hand lies one golden feather. No serpent and no poison will ever hold him again.",
 		"page": "One Feather",
-		"kicker": "Garuda's Wings",
+		"kicker": "The Coming of Garuda",
 		"says": "Garuda goes back into the sun. In Angada's hand lies one golden feather. No serpent and no poison will ever hold him again."
 	},
 	"land": {"middle": [-1.0, 42.0], "half": [43.0, 66.0]},

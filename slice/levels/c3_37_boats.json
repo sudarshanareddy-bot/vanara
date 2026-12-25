@@ -2,7 +2,7 @@
 	"about": "Written by tools/levels (ch3.py). See tools/levels/kit.py before changing it by hand.",
 	"format": 1,
 	"id": "c3_37_boats",
-	"name": "Rakshasa Boats",
+	"name": "Boats Without Lamps",
 	"kicker": "CHAPTER THREE",
 	"intro": "Boats without lamps are coming in from the sea. Ravana knows that you are here.",
 	"number": 37,
@@ -222,7 +222,7 @@
 		"title": "HE DID NOT CALL",
 		"text": "He could have called for help. He looked for a long time at the men who were free. Then there was only a green bird, flying south.",
 		"page": "He Did Not Call",
-		"kicker": "Rakshasa Boats",
+		"kicker": "Boats Without Lamps",
 		"says": "He could have called for help. He looked for a long time at the men who were free. Then there was only a green bird, flying south."
 	},
 	"meadows": [[0, 0, 6], [-12, 14, 6], [0, 30, 8], [-14, 44, 8], [2, 58, 7], [-12, 74, 9]],

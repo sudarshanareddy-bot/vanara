@@ -2,7 +2,7 @@
 	"about": "Written by tools/levels (ch5.py). See tools/levels/kit.py before changing it by hand.",
 	"format": 1,
 	"id": "c5_79_narantaka",
-	"name": "Narantaka",
+	"name": "Narantaka's Charge",
 	"kicker": "CHAPTER FIVE",
 	"intro": "Narantaka, son of Ravana, rides through the host on a horse as swift as thought, and leaves a road of the dead behind him.",
 	"number": 79,
@@ -168,7 +168,7 @@
 		"title": "THE GODS REJOICED",
 		"text": "From heaven the gods cry out in praise. The son of Vali stands on the field, with no weapon in his hands.",
 		"page": "The Gods Rejoiced",
-		"kicker": "Narantaka",
+		"kicker": "Narantaka's Charge",
 		"says": "From heaven the gods cry out in praise. The son of Vali stands on the field, with no weapon in his hands."
 	},
 	"epilogue": {

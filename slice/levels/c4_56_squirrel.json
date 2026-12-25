@@ -2,7 +2,7 @@
 	"about": "Written by tools/levels (ch4.py). See tools/levels/kit.py before changing it by hand.",
 	"format": 1,
 	"id": "c4_56_squirrel",
-	"name": "The Squirrel",
+	"name": "The Smallest Builder",
 	"kicker": "CHAPTER FOUR",
 	"intro": "The bridge has cut off a lagoon, and the creatures of the sea are dying in it.",
 	"number": 56,
@@ -241,7 +241,7 @@
 		"title": "PEACE",
 		"text": "Since the duel, something in him had been shut like a gate. Tonight, beside the sea, he finds it standing open.",
 		"page": "Peace",
-		"kicker": "The Squirrel",
+		"kicker": "The Smallest Builder",
 		"says": "Since the duel, something in him had been shut like a gate. Tonight, beside the sea, he finds it standing open."
 	},
 	"meadows": [[0, 0, 8], [12, 16, 7], [0, 32, 8], [-14, 44, 8], [2, 60, 9], [-2, 108, 9]],

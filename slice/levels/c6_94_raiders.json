@@ -2,7 +2,7 @@
 	"about": "Written by tools/levels (ch6.py). See tools/levels/kit.py before changing it by hand.",
 	"format": 1,
 	"id": "c6_94_raiders",
-	"name": "The Last Raiders",
+	"name": "The Treasures of a Hundred Cities",
 	"kicker": "CHAPTER SIX",
 	"intro": "Ravana is dead, but some of his captains have fled into the hills with the treasures of a hundred cities.",
 	"number": 94,
@@ -212,7 +212,7 @@
 		"title": "THE CLAY CUP",
 		"text": "\"That was Shuka,\" says Laghu. \"He was a man of prayer once. Where will he go now, prince?\"",
 		"page": "The Clay Cup",
-		"kicker": "The Last Raiders",
+		"kicker": "The Treasures of a Hundred Cities",
 		"says": "\"That was Shuka,\" says Laghu. \"He was a man of prayer once. Where will he go now, prince?\""
 	},
 	"meadows": [[0, 0, 8], [14, 14, 7], [4, 34, 9], [-14, 46, 8], [-2, 66, 8], [12, 80, 9]],

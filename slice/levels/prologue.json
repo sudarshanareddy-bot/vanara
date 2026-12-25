@@ -2,7 +2,7 @@
 	"about": "A whole level. x and z in metres: +z leads away from the start, to the upper right of the screen; +x to the upper left. How to change or make one: docs/MAKING-LEVELS.md, or use the level editor in the game. Kinds of everything: slice/plan.gd.",
 	"format": 1,
 	"id": "prologue",
-	"name": "The Burned Grove",
+	"name": "Fire in the Sacred Grove",
 	"kicker": "PROLOGUE",
 	"intro": "Southern forest of Kishkindha. Shuka, Ravana's spy, has led rakshasas into the sacred grove.",
 	"number": 1,

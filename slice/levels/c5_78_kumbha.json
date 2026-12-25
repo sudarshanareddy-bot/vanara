@@ -2,7 +2,7 @@
 	"about": "Written by tools/levels (ch5.py). See tools/levels/kit.py before changing it by hand.",
 	"format": 1,
 	"id": "c5_78_kumbha",
-	"name": "Kumbhakarna",
+	"name": "The Fall of Kumbhakarna",
 	"kicker": "CHAPTER FIVE",
 	"intro": "He told Ravana that this war was wrong. Then he put on his armour and came to die in it, for his brother's sake.",
 	"number": 78,
@@ -139,7 +139,7 @@
 		"title": "THE FALL OF KUMBHAKARNA",
 		"text": "Rama's arrow has done the rest. No one cheers. Vibhishana sits beside his brother until the night has come.",
 		"page": "The Fall of Kumbhakarna",
-		"kicker": "Kumbhakarna",
+		"kicker": "The Fall of Kumbhakarna",
 		"says": "Rama's arrow has done the rest. No one cheers. Vibhishana sits beside his brother until the night has come."
 	},
 	"epilogue": {

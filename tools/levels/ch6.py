@@ -4,7 +4,7 @@ from kit import level, shot, Level, KISHKINDHA, RISHYAMUKHA
 
 @level
 def raiders():
-    L = Level("c6_94_raiders", 94, 6, "The Last Raiders", [(0, 0, 8), (14, 14, 7), (4, 34, 9), (-14, 46, 8), (-2, 66, 8), (12, 80, 9)], realm="hills", sky=("morning", "rain"),
+    L = Level("c6_94_raiders", 94, 6, "The Treasures of a Hundred Cities", [(0, 0, 8), (14, 14, 7), (4, 34, 9), (-14, 46, 8), (-2, 66, 8), (12, 80, 9)], realm="hills", sky=("morning", "rain"),
               source="Side story, and Valmiki, Uttara Kanda 15", intro="Ravana is dead, but some of his captains have fled into the hills with the treasures of a hundred cities.", goal="Bring back what was stolen")
     L.film("opening",
            ("ravana", [0.5, 0.5, 0.6], [0.5, 0.45, 0.9], "Valmiki, Yuddha Kanda 109 to 112", "They burned Ravana on sandalwood, with the honours of a king. \"Death ends all enmity,\" said Rama. \"He is my brother now, as he is yours.\" Angada stood beside Vibhishana until the fire was out. He knew what it was to light it."),
@@ -43,7 +43,7 @@ def raiders():
 
 @level
 def laststand():
-    L = Level("c6_95_laststand", 95, 6, "Shuka's Last Stand", [(0, 0, 9), (14, 26, 6), (-10, 50, 6), (0, 78, 14)], realm="isle", sky=("evening", "clear"),
+    L = Level("c6_95_laststand", 95, 6, "Shuka Remembers", [(0, 0, 9), (14, 26, 6), (-10, 50, 6), (0, 78, 14)], realm="isle", sky=("evening", "clear"),
               source="Later tradition, the Adhyatma Ramayana, and a side story", gift="kubera", intro="The curse is breaking. A rakshasa could forget what he had done. A man must remember all of it.", goal="Catch Shuka")
     L.d["scatter_hills"] = False
     L.lamp("rock", "The Landing Rock", 0, 5, 2)
@@ -70,7 +70,7 @@ def laststand():
 
 @level
 def coronation():
-    L = Level("c6_99_coronation", 99, 6, "Coronation", [(0, 0, 9), (14, 16, 8), (0, 36, 10), (-16, 48, 8), (0, 68, 11)], realm="garden", paved=1, slab=[0.62, 0.56, 0.47], sky=("evening", "clear"),
+    L = Level("c6_99_coronation", 99, 6, "The Lamps of Ayodhya", [(0, 0, 9), (14, 16, 8), (0, 36, 10), (-16, 48, 8), (0, 68, 11)], realm="garden", paved=1, slab=[0.62, 0.56, 0.47], sky=("evening", "clear"),
               source="Valmiki, Yuddha Kanda 121 to 128", intro="After fourteen years the king has come home. All Ayodhya is waiting for him, with its lamps unlit.", goal="Prepare the crowning of Rama")
     L.film("opening",
            ("search", [0.5, 0.5, 0.6], [0.5, 0.4, 0.95], "Valmiki, Yuddha Kanda 121 to 123", "They flew home in Kubera's chariot, and Rama showed Sita the bridge, and the hill where he had waited for the rains to end. At Kishkindha she asked that Tara and all the vanara queens should come with them. Tara held her son's face between her hands, and did not speak."),
@@ -141,7 +141,7 @@ def coronation():
 
 @level
 def homecoming():
-    L = Level("c6_100_home", 100, 6, "Homecoming", [(0, 0, 10), (16, 16, 9), (2, 36, 9), (-16, 48, 9), (-4, 70, 9), (12, 84, 8), (2, 104, 9)], realm="jungle", sky=("morning", "clear"),
+    L = Level("c6_100_home", 100, 6, "Home to Kishkindha", [(0, 0, 10), (16, 16, 9), (2, 36, 9), (-16, 48, 9), (-4, 70, 9), (12, 84, 8), (2, 104, 9)], realm="jungle", sky=("morning", "clear"),
               source="Valmiki, Yuddha Kanda 128 and Uttara Kanda 108, and a side story", intro="Kishkindha holds the games of victory, in honour of the living and of the dead.", goal="Go home")
     L.d["country"] = {"hills": 1, "places": [dict(KISHKINDHA, at=[190, 150]), RISHYAMUKHA]}
     L.build("hall", 0, 0, -18, 0.0, 0.9)

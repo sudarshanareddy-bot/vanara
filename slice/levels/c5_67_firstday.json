@@ -2,7 +2,7 @@
 	"about": "Written by tools/levels (ch5.py). See tools/levels/kit.py before changing it by hand.",
 	"format": 1,
 	"id": "c5_67_firstday",
-	"name": "First Day of Battle",
+	"name": "The Gates of Lanka Open",
 	"kicker": "CHAPTER FIVE",
 	"intro": "The four gates of Lanka open, and the armies of the night come out. The earth shakes beneath their feet.",
 	"number": 67,
@@ -160,7 +160,7 @@
 		"title": "HE IS NOT DEFEATED",
 		"text": "Indrajit stands in the wreck of his chariot and looks at Angada. Then no one is standing there. His laughter is still in the air.",
 		"page": "He Is Not Defeated",
-		"kicker": "First Day of Battle",
+		"kicker": "The Gates of Lanka Open",
 		"says": "Indrajit stands in the wreck of his chariot and looks at Angada. Then no one is standing there. His laughter is still in the air."
 	},
 	"meadows": [[0, 0, 9], [4, 24, 10], [-4, 48, 10], [0, 76, 13]],

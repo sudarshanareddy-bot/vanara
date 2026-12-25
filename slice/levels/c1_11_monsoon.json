@@ -2,7 +2,7 @@
 	"about": "Written by tools/levels (ch1.py). See tools/levels/kit.py before changing it by hand.",
 	"format": 1,
 	"id": "c1_11_monsoon",
-	"name": "Monsoon on Prasravana",
+	"name": "Four Months of Rain",
 	"kicker": "CHAPTER ONE",
 	"intro": "For four months the rain will fall, and no army can march. Rama waits in a cave on Prasravana hill, and grieves for Sita.",
 	"number": 11,
@@ -360,7 +360,7 @@
 		"title": "THE RAIN HILL",
 		"text": "Angada goes down the hill in the rain. He had carried his anger all the way up. He finds that some of it has stayed behind.",
 		"page": "The Rain Hill",
-		"kicker": "Monsoon on Prasravana",
+		"kicker": "Four Months of Rain",
 		"says": "Angada goes down the hill in the rain. He had carried his anger all the way up. He finds that some of it has stayed behind."
 	},
 	"meadows": [[0, 0, 6], [-4, 34, 9], [-12, 52, 7], [4, 66, 7], [20, 80, 8], [14, 102, 9]],

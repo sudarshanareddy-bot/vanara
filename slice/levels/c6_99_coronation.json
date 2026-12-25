@@ -2,7 +2,7 @@
 	"about": "Written by tools/levels (ch6.py). See tools/levels/kit.py before changing it by hand.",
 	"format": 1,
 	"id": "c6_99_coronation",
-	"name": "Coronation",
+	"name": "The Lamps of Ayodhya",
 	"kicker": "CHAPTER SIX",
 	"intro": "After fourteen years the king has come home. All Ayodhya is waiting for him, with its lamps unlit.",
 	"number": 99,
@@ -348,7 +348,7 @@
 		"title": "HIS OWN NAME",
 		"text": "Tara turns the golden armlet to the light, and reads her son's name in it. \"Your father sees this,\" she says.",
 		"page": "His Own Name",
-		"kicker": "Coronation",
+		"kicker": "The Lamps of Ayodhya",
 		"says": "Tara turns the golden armlet to the light, and reads her son's name in it. \"Your father sees this,\" she says."
 	},
 	"land": {"middle": [-1.0, 34.0], "half": [41.0, 58.0]},

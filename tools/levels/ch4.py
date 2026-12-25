@@ -14,7 +14,7 @@ def span(L, wide=17, more=22):
 
 @level
 def message():
-    L = Level("c4_50_message", 50, 4, "Shuka's Message", [(0, 0, 9), (14, 16, 7), (2, 34, 9), (-14, 46, 7), (4, 62, 8)],
+    L = Level("c4_50_message", 50, 4, "Ravana's Messenger", [(0, 0, 9), (14, 16, 7), (2, 34, 9), (-14, 46, 7), (4, 62, 8)],
               realm="shore", sky=("day", "clear"), source="Valmiki, Yuddha Kanda 20 and 24, and later tradition",
               intro="The host of the vanaras has reached the southern sea. Above it a green bird is circling, and it speaks with the voice of Ravana.", goal="Bring down Ravana's messenger")
     L.film("opening",
@@ -70,7 +70,7 @@ def message():
 
 @level
 def anger():
-    L = Level("c4_52_anger", 52, 4, "Rama's Anger", [(-6, 0, 8), (-8, 20, 7), (4, 36, 8), (16, 50, 7), (10, 68, 8), (22, 84, 10)],
+    L = Level("c4_52_anger", 52, 4, "Rama and the Ocean", [(-6, 0, 8), (-8, 20, 7), (4, 36, 8), (16, 50, 7), (10, 68, 8), (22, 84, 10)],
               realm="shore", sky=("evening", "clouds"), source="Valmiki, Yuddha Kanda 21 and 22",
               intro="For three days and three nights Rama has lain on the shore, fasting, and prayed to the Ocean to let him pass. The Ocean has not answered.", goal="Bring the camp away from the water")
     L.film("opening", ("search", [0.5, 0.6, 0.5], [0.5, 0.45, 0.9], "Valmiki, Yuddha Kanda 21", "He spread sacred grass on the sand and lay down with his arm beneath his head, facing the sea, and he kept silence. One night passed, and a second, and a third. On the fourth morning Rama stood up, and his eyes were red."))
@@ -120,7 +120,7 @@ def anger():
 
 @level
 def quarry():
-    L = Level("c4_53_quarry", 53, 4, "The Quarry Mountains", [(0, 0, 8), (14, 16, 7), (4, 34, 9), (-14, 46, 8), (-4, 66, 8), (12, 78, 9)],
+    L = Level("c4_53_quarry", 53, 4, "Mountains for the Bridge", [(0, 0, 8), (14, 16, 7), (4, 34, 9), (-14, 46, 8), (-4, 66, 8), (12, 78, 9)],
               realm="quarry", sky=("morning", "clear"), source="Valmiki, Yuddha Kanda 22, and a side story", intro="A hundred yojanas of sea lie before them. The vanaras are tearing up mountains to fill it.", goal="Bring stones for the bridge")
     L.build("pillar", 4, -6, 4, 0.2, 0.9)
     L.build("pillar", 4, 6, 5, 0.6, 0.9)
@@ -161,7 +161,7 @@ def quarry():
 
 @level
 def plan():
-    L = Level("c4_54_plan", 54, 4, "Nala's Plan", PIER, realm="bridge", sky=("day", "clear"), source="Valmiki, Yuddha Kanda 22", gift="vishvakarma",
+    L = Level("c4_54_plan", 54, 4, "The First Stone", PIER, realm="bridge", sky=("day", "clear"), source="Valmiki, Yuddha Kanda 22", gift="vishvakarma",
               intro="Nala has drawn a line in the sand. At one end of it stands the army of Rama. At the other end is Sita.", goal="Lay the first piers")
     span(L)
     L.lamp("shore", "Where the Bridge Begins", 0, 5, 1)
@@ -189,7 +189,7 @@ def plan():
 
 @level
 def squirrel():
-    L = Level("c4_56_squirrel", 56, 4, "The Squirrel", [(0, 0, 8), (12, 16, 7), (0, 32, 8), (-14, 44, 8), (2, 60, 9), (-2, 108, 9)],
+    L = Level("c4_56_squirrel", 56, 4, "The Smallest Builder", [(0, 0, 8), (12, 16, 7), (0, 32, 8), (-14, 44, 8), (2, 60, 9), (-2, 108, 9)],
               realm="isle", sky=("morning", "clear"), source="Later tradition, the Ranganatha Ramayana, and a side story",
               intro="The bridge has cut off a lagoon, and the creatures of the sea are dying in it.", goal="Save those whom the bridge has stranded")
     L.d["scatter_hills"] = False
@@ -231,7 +231,7 @@ def squirrel():
 
 @level
 def whirlpool():
-    L = Level("c4_58_whirlpool", 58, 4, "The Whirlpool", [(0, 0, 7), (2, 20, 6), (-2, 38, 7), (2, 54, 6), (0, 78, 14)], realm="bridge", sky=("evening", "clouds"), source="Side story", gift="ocean",
+    L = Level("c4_58_whirlpool", 58, 4, "The Mouth of the Sea", [(0, 0, 7), (2, 20, 6), (-2, 38, 7), (2, 54, 6), (0, 78, 14)], realm="bridge", sky=("evening", "clouds"), source="Side story", gift="ocean",
               intro="On the third day the sea opens like a mouth, and begins to swallow the bridge.", goal="Reach the broken span")
     span(L, 19, 26)
     L.film("opening", ("search", [0.6, 0.5, 0.5], [0.5, 0.45, 0.9], "Valmiki, Yuddha Kanda 22", "On the second day they built twenty yojanas. A storm broke the work, and they bound it together again with their own hands. On the third day the water before them began to turn."))
@@ -256,7 +256,7 @@ def whirlpool():
 
 @level
 def shore():
-    L = Level("c4_60_shore", 60, 4, "Lanka's Shore", [(0, 0, 7), (2, 24, 6), (-2, 48, 7), (2, 72, 7), (0, 96, 10), (4, 118, 9)], realm="bridge", sky=("dusk", "mist"), source="Valmiki, Yuddha Kanda 22 and 24, and a side story", gift="ocean",
+    L = Level("c4_60_shore", 60, 4, "The Far Shore", [(0, 0, 7), (2, 24, 6), (-2, 48, 7), (2, 72, 7), (0, 96, 10), (4, 118, 9)], realm="bridge", sky=("dusk", "mist"), source="Valmiki, Yuddha Kanda 22 and 24, and a side story", gift="ocean",
               intro="On the fifth day the last stones are laid, in mist. Then the mist lifts.", goal="Be the first upon Lanka's shore")
     span(L, 21, 24)
     L.d["sky"] = {"time": "morning", "weather": "mist", "changes": []}

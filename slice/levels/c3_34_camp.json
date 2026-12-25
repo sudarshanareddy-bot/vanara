@@ -2,7 +2,7 @@
 	"about": "Written by tools/levels (ch3.py). See tools/levels/kit.py before changing it by hand.",
 	"format": 1,
 	"id": "c3_34_camp",
-	"name": "Shore Camp",
+	"name": "Waiting for Hanuman",
 	"kicker": "CHAPTER THREE",
 	"intro": "No food, no water and no news. All of them look to Angada, and he can fight none of it.",
 	"number": 34,
@@ -270,7 +270,7 @@
 		"title": "THE FIRE ON THE SHORE",
 		"text": "Every night they kept it burning, so that one who was far away could find them in the dark.",
 		"page": "The Fire on the Shore",
-		"kicker": "Shore Camp",
+		"kicker": "Waiting for Hanuman",
 		"says": "Every night they kept it burning, so that one who was far away could find them in the dark."
 	},
 	"meadows": [[0, 0, 9], [16, 14, 7], [6, 34, 8], [-12, 46, 7], [10, 60, 8], [-4, 80, 9]],

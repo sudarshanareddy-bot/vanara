@@ -1,5 +1,5 @@
 {
-	"about": "The Duel",
+	"about": "Brother Against Brother",
 	"cast": {"tara": [{"when": ["!said:begs"], "at": [1.6, 1.6], "yaw": 225}], "vali": [{"when": ["!said:begs"], "at": [-2.2, 1.5], "yaw": 124}]},
 	"talks": [
 		{

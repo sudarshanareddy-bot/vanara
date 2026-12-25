@@ -2,7 +2,7 @@
 	"about": "Written by tools/levels (ch5.py). See tools/levels/kit.py before changing it by hand.",
 	"format": 1,
 	"id": "c5_86_nikumbhila",
-	"name": "Nikumbhila Grove",
+	"name": "Indrajit's Last Rite",
 	"kicker": "CHAPTER FIVE",
 	"intro": "In a dark grove Indrajit is feeding a sacred fire. When it is full, neither god nor man will be able to kill him.",
 	"number": 86,
@@ -155,7 +155,7 @@
 		"title": "THE ARROW OF LAKSHMANA",
 		"text": "\"If Rama is true to dharma, let this arrow kill the son of Ravana.\" It flies. Vibhishana turns his face away.",
 		"page": "The Arrow of Lakshmana",
-		"kicker": "Nikumbhila Grove",
+		"kicker": "Indrajit's Last Rite",
 		"says": "\"If Rama is true to dharma, let this arrow kill the son of Ravana.\" It flies. Vibhishana turns his face away."
 	},
 	"epilogue": {

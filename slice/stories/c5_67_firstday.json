@@ -1,5 +1,5 @@
 {
-	"about": "First Day of Battle",
+	"about": "The Gates of Lanka Open",
 	"cast": {"nila": [{"when": ["!said:orders"], "at": [1.6, 1.6], "yaw": 225}], "laghu": [{"when": ["!said:orders"], "at": [-2.2, 2.2], "yaw": 135}]},
 	"talks": [
 		{

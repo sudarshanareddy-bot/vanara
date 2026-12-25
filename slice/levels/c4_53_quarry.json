@@ -2,7 +2,7 @@
 	"about": "Written by tools/levels (ch4.py). See tools/levels/kit.py before changing it by hand.",
 	"format": 1,
 	"id": "c4_53_quarry",
-	"name": "The Quarry Mountains",
+	"name": "Mountains for the Bridge",
 	"kicker": "CHAPTER FOUR",
 	"intro": "A hundred yojanas of sea lie before them. The vanaras are tearing up mountains to fill it.",
 	"number": 53,
@@ -263,7 +263,7 @@
 		"title": "THE STONES ARE READY",
 		"text": "By evening the road to the shore is full of stone. Tomorrow the first of it goes into the sea.",
 		"page": "The Stones Are Ready",
-		"kicker": "The Quarry Mountains",
+		"kicker": "Mountains for the Bridge",
 		"says": "By evening the road to the shore is full of stone. Tomorrow the first of it goes into the sea."
 	},
 	"meadows": [[0, 0, 8], [14, 16, 7], [4, 34, 9], [-14, 46, 8], [-4, 66, 8], [12, 78, 9]],
