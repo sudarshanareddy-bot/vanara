@@ -49,10 +49,20 @@ var beast: SliceBeast
 var parts := {} ## name -> {bone, lo, hi, r: PackedFloat32Array, low, high}
 
 
+static var _known := {} ## a body is measured once in a sitting: it takes a tenth of a second
+
+
 static func of(s: Skeleton3D) -> SliceHide:
 	var h := SliceHide.new()
 	h.skel = s
-	h._measure()
+	var key := "%d %s" % [s.get_bone_count(), s.get_bone_global_rest(0)]
+	for m: MeshInstance3D in s.find_children("*", "MeshInstance3D", true, false):
+		if m.skin and m.mesh is ArrayMesh and m.visible:
+			key += " %d" % m.mesh.get_instance_id()
+	if not _known.has(key):
+		h._measure()
+		_known[key] = h.parts
+	h.parts = _known[key].duplicate(true)
 	return h
 
 

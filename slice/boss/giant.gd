@@ -111,8 +111,14 @@ var beast: SliceBeast
 func _new_look() -> void:
 	super()
 	if plan.get("route") == "beast":
-		beast = SliceBeast.new()
-		add_child(beast)
+		beast = level.get_meta("beast") if level and level.has_meta("beast") and is_instance_valid(level.get_meta("beast")) else null
+		if beast and beast.get_parent() == level: # made while the level was loading (SliceWarm)
+			beast.process_mode = Node.PROCESS_MODE_INHERIT
+			beast.visible = true
+			beast.reparent(self, false)
+		else:
+			beast = SliceBeast.new()
+			add_child(beast)
 		model.visible = false
 
 
