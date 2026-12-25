@@ -107,7 +107,7 @@ def anger():
         ("ocean", "Earth, wind, water and fire keep the nature that they were given. Mine is to be deep. If I let one army walk dry across my bed, the world would lose its order."),
         ("ocean", "But I can bear a burden. In your host is Nala, the son of Vishvakarma, who builds for the gods. Let him build a bridge. Whatever he lays upon me, I will hold up."),
         ("nala", "It is true, my lord. My father gave me his gift. I can build it."),
-        ("ocean", "Nala, why did you never tell us?"),
+        ("angada", "Nala, why did you never tell us?"),
         ("nala", "I was never asked, my prince, and it is not good to praise oneself. Let us begin today."),
     ], place=False, title="The Ocean", calls="Hold, son of Raghu! I am here!", others=[("nala", 3.4, 2.4)])
     L.d["tasks"][-1]["clear"] += [[29, 95, 8], [33, 103, 7]] # no trees between them and the sea

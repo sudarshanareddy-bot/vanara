@@ -126,9 +126,10 @@ func _own(s: Dictionary) -> Dictionary:
 		s.sun = s.sun.lerp(Color(1.0, 0.93, 0.84), white)
 		s.fog = s.fog.lerp(Color(0.80, 0.84, 0.90), white)
 		s.mist_col = s.mist_col.lerp(Color(0.92, 0.94, 0.97), white)
-		s.fog_thick *= 0.7
-		s.mist *= 0.65
-		s.colour = lerpf(s.colour, 1.06, 0.6)
+		s.fog_thick *= 0.45
+		s.mist *= 0.4
+		s.contrast = maxf(s.contrast, 1.08) + 0.05
+		s.colour = lerpf(s.colour, 1.1, 0.6)
 	return s
 
 
