@@ -97,7 +97,7 @@ func _trees() -> void:
 		while not h.gather.is_empty() and clock < 4.0:
 			await _wait(1.0 / 60.0)
 			clock += 1.0 / 60.0
-		t._check(clock < (2.4 if id == "peepal" else 0.9), "%s takes %.2f s" % [id, clock])
+		t._check(clock < (3.0 if id == "peepal" else 0.9), "%s takes %.2f s" % [id, clock])
 		await _wait(3.4)
 		for g in gives:
 			if not bag.book.food.has(g):

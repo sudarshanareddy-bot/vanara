@@ -33,7 +33,8 @@ void fragment() {
 		if (smoke * ((1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0)) * 0.8 + rubbed * 0.45) > 1.0) {
 			discard;
 		}
-		vec3 coal = mix(vec3(0.012), vec3(0.42), lit * lit * (0.3 + 1.4 * sqrt(dot(c, vec3(0.35, 0.5, 0.15)))));
+		vec3 coal = mix(vec3(0.010, 0.009, 0.011), vec3(0.105, 0.100, 0.110), lit * lit * (0.3 + 1.4 * sqrt(dot(c, vec3(0.35, 0.5, 0.15)))));
+		coal += vec3(0.75, 0.16, 0.03) * smoothstep(0.58, 0.95, 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0)) * (0.35 + 0.65 * rubbed); // embers along his outline
 		c = mix(c, vec3(0.012), smoke);
 		EMISSION = mix(EMISSION, coal * 0.75, smoke);
 		METALLIC *= 1.0 - smoke;

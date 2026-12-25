@@ -564,6 +564,10 @@ func _shot(speaker: Node3D, listener: Node3D, side: float) -> Array:
 	if listener is SliceVanara and (_seated(listener) or SliceVanara.LOOKS[listener.look].get("heads", false)): # from beside the king, looking down
 		var gap := Vector2(a.x - b.x, a.z - b.z).length()
 		var eye := a - way * clampf(gap - 1.0, 2.6, 5.0) + right * side * 1.1
+		if gap < 3.8: # face to face with him: from the side, or the king's back fills the picture
+			eye = a - way * 1.8 + right * side * 2.2
+			eye.y = a.y + 0.3
+			return [eye, a + Vector3(0, -0.22, 0) - way * 0.1]
 		eye.y = lerpf(a.y, b.y, 0.6)
 		return [eye, a + Vector3(0, -0.3, 0) + right * side * 0.1]
 	var back := 1.05 if big < 1.3 else maxf(1.05, 3.3 * big - Vector2(a.x - b.x, a.z - b.z).length())
