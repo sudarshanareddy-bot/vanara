@@ -4,6 +4,14 @@ Newest first. One entry for each round of work. "My choice" marks what Claude de
 
 
 ## Words, menus and signs (25 December, to be merged into the next build)
+- All 46 levels played by a test player who knows nothing and only follows the signs (`part=first level=<id>`; without a window it writes down what the screen asks, in about a minute a level). What it stumbled over is mended:
+  - Beside a cage, drum, post, banner or altar the button is named, and a blow turns to the thing even if the mouse points elsewhere. A thing far from the middle of its step counts at once (the trapped animals of Mahendra did not).
+  - The sign no longer goes back to the start of a step before the last leaf, basket or honey pot is found.
+  - With a torn-out palm in his hands he can take up what the step asks for; he lets the palm go. What the step asks for comes before a log beside it, and things of a later step cannot be taken yet.
+  - Riddles: the hint no longer hides the button; the rakshasas a wrong choice calls have signs.
+  - Whoever is guarded calls when he is struck, and the sign turns to him.
+  - After a fall the goal names the boss he has met. In a camp the nearest rakshasa has a sign when none is near.
+  - The healer speaks before the signs lead to his plants; in the first level the sign leads to the captive scouts right after the promise to free them.
 - Read as a newcomer, all levels: the opening says who Rama, Sita and the vanaras are, and 32 steps that gave an order without a reason now have one line of why.
 - With many blessings the row of petals no longer runs into the power button, and the action prompt stands clear of it.
 - Riddles ("find the real one"): the false servant is the one who will not look at you, as the words say (before, it was the other way round). After a while, or a wrong choice, a hint says what to look for.

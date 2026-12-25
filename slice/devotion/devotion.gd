@@ -195,7 +195,7 @@ func how(id: String) -> String:
 	if by.has("level"):
 		return "This needs Bhakti %d" % by.level
 	if id == "tree":
-		return "Its roots hold fast. Free the scouts in The Eight Watchers to gain this strength"
+		return "Its roots hold fast. Free the captive scouts to gain this strength"
 	if str(by.get("done", "")).begins_with("level:"):
 		return "You will learn this later in the story"
 	return "You cannot do this yet"

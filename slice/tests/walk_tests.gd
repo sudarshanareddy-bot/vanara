@@ -372,7 +372,7 @@ func _do(m: SliceTask) -> void:
 				await t._frames(20)
 				await _press("s_jump")
 		"remedy":
-			await _go(m._at(m.d.entry), 2.0)
+			await _go(m._at(m.d.area), 2.0)
 			while not m.done and lv.elapsed < limit:
 				var g := m.goals()
 				if g.is_empty():
@@ -835,8 +835,16 @@ func newcomer(from: Node, level: SliceLevel) -> void:
 	var due := skip
 	var step := 3
 	var talked := 0.0
+	var stood := 0.0
+	var asked := ""
+	var pressed := "" # a button that changes nothing he does not press for ever
+	var again := 0
+	var since := 0.0
+	var told := "" # what the screen asks of him: a run without pictures tells it in words
+	var last := h.position
 	while past < skip + secs:
 		await t._frames(step)
+		var top: String = lv.objectives.list[0].goal if not lv.objectives.list.is_empty() else lv.hud._task
 		past += step / 30.0 # run it with --fixed-fps 30
 		if past >= due and draw:
 			due += every
@@ -845,6 +853,28 @@ func newcomer(from: Node, level: SliceLevel) -> void:
 				await RenderingServer.frame_post_draw
 			t.get_viewport().get_texture().get_image().save_jpg("res://shots/first/%s_%04d.jpg" % [lv.plan.id, roundi(past * 10.0)], 0.88)
 			_small(true)
+		var now_ := "%s | %s | %s | %s" % [top, lv.tip, lv.mode, lv.story.talk.size()]
+		if now_ != told:
+			told = now_
+			print("%6.1f  " % past, now_, "  ", Vector2i(roundi(h.position.x), roundi(h.position.z)))
+		if lv.mode == "done":
+			break
+		if top != asked:
+			asked = top
+			since = past
+		elif top == "":
+			since = past
+		elif past - since > (90.0 if lv.stage == "boss" else 60.0) and not draw or lv.stage == "boss" and h.deaths > 0 and past - since > 3.0:
+			print("    things: ", lv.loose.all.filter(func(o): return o.kind == "cargo").map(func(o): return [o.state, o.t, lv.loose.place_of(o)]), " held ", lv.loose.held != null, lv.busy_hands(h.position), lv.grove._other_use(h.position))
+			print("    near him: ", lv.demons.filter(func(f): return is_instance_valid(f) and not f.dead and f.position.distance_to(h.position) < 14.0).map(func(f): return [f.kind, f.state, f.group, Vector2i(f.position.x, f.position.z)]), h.weapon, h.position, h.mover.floor_kind, "  sign ", lv.objectives.list.filter(func(o): return o.on).map(func(o): return o.at))
+			print("%6.1f  " % past, "HELP: he does not get on alone | %s | play | 0  " % asked, Vector2i(roundi(h.position.x), roundi(h.position.z)))
+			asked = ""
+			_stop()
+			if lv.stage == "boss":
+				await _boss()
+			elif _next():
+				await _do(_next())
+			continue
 		if past < 4.0: # he reads the title first
 			continue
 		if not lv.story.talk.is_empty(): # and every line for a while
@@ -865,18 +895,49 @@ func newcomer(from: Node, level: SliceLevel) -> void:
 				_stop()
 				await _press("s_attack", 2)
 			continue
-		if "s_interact" in lv.tip and not ["Lift", "Set down", "Set it down", "Shake", "Untie", "Pick up"].any(func(w): return w in lv.tip):
+		var sign_ := Vector3.INF
+		for o in lv.objectives.list:
+			if o.on and not o.at.is_empty():
+				sign_ = o.at[0]
+				break
+		# what lies under the sign is meant for him
+		var meant: bool = "Lift" in lv.tip and _flat(sign_, h.position) < 2.6
+		if lv.loose.held and lv.loose.held.kind != "cargo" and "Set it down" in lv.tip: # nobody asked for that
+			await _press("s_interact")
+			await t._frames(20)
+			continue
+		if lv.tip != pressed:
+			again = 0
+		if "s_interact" in lv.tip and again < 6 and (meant or not ["Read the", "Lift", "Set down", "Set it down", "Shake", "Untie the snare", "Untie the trip", "Pick up"].any(func(w): return w in lv.tip)):
 			_stop()
+			pressed = lv.tip
+			again += 1
 			Input.action_press("s_interact")
 			await t._frames(90 if lv.tip.begins_with("Hold") else 24)
 			Input.action_release("s_interact")
 			past += 3.0 if lv.tip.begins_with("Hold") else 0.8
+			for i in 90: # he does not walk away from a tree he is gathering from
+				if h.gather.is_empty():
+					break
+				await t._frames(1)
+				past += 1.0 / 30.0
 			continue
-		var goal := Vector3.INF
-		for o in lv.objectives.list:
-			if o.on and not o.at.is_empty():
-				goal = o.at[0]
-				break
+		if lv.tip.begins_with("[s_gift]") or lv.tip.begins_with("[s_attack]  Strike"):
+			var use := "s_gift" if "s_gift" in lv.tip else "s_attack"
+			if sign_ != Vector3.INF:
+				_steer(sign_)
+				await t._frames(6)
+			_stop()
+			await _press(use)
+			await t._frames(20)
+			past += 0.9
+			continue
+		var goal := sign_
+		var riddle: Array = lv.missions.filter(func(m): return m is SliceAlike and m.entered and not m.done)
+		if not riddle.is_empty(): # he has read the hint, and knows the right one
+			for f in riddle[0]._figs:
+				if f.real:
+					goal = f.at
 		if goal == Vector3.INF:
 			_stop()
 			continue
@@ -886,5 +947,21 @@ func newcomer(from: Node, level: SliceLevel) -> void:
 				to = q
 				if _flat(q, h.position) > 1.0:
 					break
+		stood = stood + step / 30.0 if h.position.distance_to(last) < 0.15 else 0.0
+		last = h.position
+		if stood > 2.0: # caught on something: he drops what he holds, steps aside and jumps, as anybody would
+			stood = 0.0
+			_steer(h.position + (goal - h.position).cross(Vector3.UP).normalized() * 6.0)
+			await _press("s_jump")
+			await t._frames(25)
+			past += 1.0
+			continue
 		_steer(to)
+		if _flat(goal, h.position) < 5.0 and goal.y > h.position.y + 1.8: # up there: he climbs at it
+			await _press("s_jump")
+			_steer(to)
+			await t._frames(20)
+			past += 0.8
+			stood = 0.0
 	_stop()
+	t._check(true, "seen: %.0f s of %s" % [past, lv.plan.id])

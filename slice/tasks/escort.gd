@@ -16,12 +16,22 @@ var _sent: Array = []
 var _fear_t := 0.0
 var _far_t := 0.0
 var _bow_t := 1.0
+var _hurt_t := 0.0 ## seconds for which he counts as under attack
+var _cry_t := 0.0 ## until he calls out again
 var _twin := "" ## who he is in the story's cast, "" if he is not in it
 
 
 func first() -> Dictionary:
 	return {"goal": "Bring them home", "name": "Vanara", "look": "runner", "tint": "ffffff", "at": [0, 0], "path": [], "hp": 110.0, "pace": 2.7,
 		"waves": [], "begin": "", "asks": "", "danger": "Rakshasas! Help me!", "thanks": "", "waits": "Wait for me!", "rides": false}
+
+
+## His name within a sentence: "Sampati", but "the old pilgrim".
+func _called(begins := false) -> String:
+	var words: PackedStringArray = d.name.split(" ")
+	if words.size() < 2 or words[1] != words[1].to_lower():
+		return d.name
+	return ("The " if begins else "the ") + d.name.to_lower()
 
 
 func start() -> void:
@@ -57,7 +67,7 @@ func _voice() -> Node3D:
 func goals() -> Array:
 	if done or waits() or who == null:
 		return []
-	if _going and who.position.distance_to(lv.hero.position) < 12.0:
+	if _going and _hurt_t <= 0.0 and who.position.distance_to(lv.hero.position) < 12.0:
 		return [_at(d.path.back())]
 	return [who.position]
 
@@ -110,7 +120,7 @@ func tick(dt: float) -> bool:
 			if d.asks != "":
 				lv.hud.say(d.name, d.asks, 5.0, _voice())
 		if far < 2.8 and h.mover.grounded():
-			lv.tip = "[s_interact]  " + (d.begin if d.begin != "" else "Go with %s" % d.name)
+			lv.tip = "[s_interact]  " + (d.begin if d.begin != "" else "Go with %s" % _called())
 			if Input.is_action_just_pressed("s_interact") and h.input_enabled:
 				set_out()
 		if far > 16.0 and not d.main:
@@ -124,6 +134,8 @@ func tick(dt: float) -> bool:
 			lv.hud.say(d.name, d.danger, 3.0, _voice())
 	if d.rides:
 		return _ride(dt)
+	_hurt_t = maxf(_hurt_t - dt, 0.0)
+	_cry_t = maxf(_cry_t - dt, 0.0)
 	var afraid := _foe_near()
 	_fear_t = _fear_t + dt if afraid else 0.0
 	if _fear_t > 14.0 and not lv.demons.any(func(g): return is_instance_valid(g) and not g.dead and g.position.distance_to(who.position) < 5.0):
@@ -224,13 +236,17 @@ func _walk(dt: float) -> void:
 	who.play_clip("Jog_Fwd", 0.2, float(d.pace) / who.stride)
 
 
-func _on_struck(_share: float) -> void:
+func _on_struck(share: float) -> void:
 	who.play_action("Hit_Chest", 1.4, 0.06)
 	lv.audio.play_at("hurt", who.position, -4.0, 1.4)
+	_hurt_t = 6.0
+	if _cry_t <= 0.0 and share > 0.0: # the sign and the goal turn to him; this says why
+		_cry_t = 9.0
+		lv.hud.toast("%s is badly hurt!" % _called(true) if share < 0.4 else "%s is under attack!" % _called(true))
 
 
 func _lost() -> void:
-	lv.hud.toast("%s is hurt and falls back. Stay close, and stand between them" % d.name)
+	lv.hud.toast("%s is hurt and falls back. Stay close, and stand in the way of the rakshasas" % _called(true))
 	_fall_back()
 	lv.hero.position = lv.world.collide(who.position + Vector3(1.2, 0, 1.2), 0.5).p
 	lv.hero.mover.place(lv.hero.position)
@@ -247,6 +263,8 @@ func _fall_back() -> void:
 	_sent = _sent.filter(func(w): return _leg > int(w.at))
 	who.position = _at(d.at if _leg == 0 else d.path[_leg - 1])
 	who.stop_action()
+	_hurt_t = 0.0
+	_cry_t = 0.0
 	ward.mend()
 
 

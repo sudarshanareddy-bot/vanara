@@ -168,11 +168,19 @@ func _watch_bodies() -> void:
 # ------------------------------------------------------------------ in his hands
 ## What he could lift here, or null.
 func near(h: SliceHero) -> Thing:
-	if held or not h.mover.grounded() or h.mover.floor_kind in ["limb", "perch"] or h.weapon == "tree" or h.attacking() or not h.takedown.is_empty():
+	if held or not h.mover.grounded() or h.mover.floor_kind in ["limb", "perch"] or h.attacking() or not h.takedown.is_empty():
 		return null
 	var best: Thing = null
 	var least := REACH
+	var later := [] # what a step that has not come yet will ask for
+	for m in lv.missions:
+		if m is SliceCarry and m.waits():
+			later.append_array(m._things)
 	for th: Thing in all:
+		if th in later:
+			continue
+		if h.weapon == "tree" and th.kind != "cargo": # for what the step asks for he lets the palm go
+			continue
 		if th.state != "lies" or th.t < 0.0 or th.kind == "body" and (not is_instance_valid(th.who) or th.who.lies <= 0.6):
 			continue
 		var to := place_of(th) - h.position
@@ -180,6 +188,8 @@ func near(h: SliceHero) -> Thing:
 			continue
 		to.y = 0
 		var far := to.length() - (0.2 if th.kind != "body" else 0.7) # a body is meant before a stone beside it
+		if th.kind == "cargo": # what the step asks for is meant before a log beside it
+			far -= 0.6
 		if far > 0.5 and h.forward().dot(to.normalized()) < 0.0:
 			far += 0.5
 		if far < least:

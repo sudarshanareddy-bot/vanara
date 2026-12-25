@@ -167,8 +167,12 @@ func of_task(m: SliceTask) -> Dictionary:
 func of_camp(g: String) -> Dictionary:
 	var left := lv.demons.filter(func(d): return is_instance_valid(d) and not d.dead and d.group == g)
 	var at: Array = [lv.ground(lv.plan.camps[g].at)]
-	if g == _here: # he is there: only the last few need pointing out
-		at = left.map(func(d): return d.position) if left.size() <= 2 else []
+	if g == _here: # he is there: only the last few need pointing out, or the nearest when nobody is near
+		at = left.map(func(d): return d.position)
+		if at.size() > 2:
+			var hp := lv.hero.position
+			at.sort_custom(func(a, b): return a.distance_squared_to(hp) < b.distance_squared_to(hp))
+			at = at.slice(0, 1) if hp.distance_to(at[0]) > 9.0 else []
 	var goal := "Defeat the rakshasas in the camp"
 	for s in steps:
 		if s.do == "camp:" + g:

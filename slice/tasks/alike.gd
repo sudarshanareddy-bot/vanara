@@ -73,7 +73,11 @@ static func _wisps() -> ParticleProcessMaterial:
 
 
 func goals() -> Array:
-	return [] if done or waits() else [_at(d.area)] if not entered or _figs.is_empty() else []
+	if done or waits():
+		return []
+	if entered and not foes().is_empty(): # whom a wrong choice has called: they come first
+		return foes().map(func(g): return g.position).slice(0, 2)
+	return [_at(d.area)] if not entered or _figs.is_empty() else []
 
 
 func tick(dt: float) -> bool:
@@ -105,13 +109,14 @@ func tick(dt: float) -> bool:
 				n.rotation.y = lerp_angle(n.rotation.y, yaw, minf(1.0, dt * 3.0))
 		if n.position.distance_to(h.position) < 2.3 and (best.is_empty() or n.position.distance_to(h.position) < best.node.position.distance_to(h.position)):
 			best = f
-	if not best.is_empty() and foes().is_empty() and h.mover.grounded() and _held(d.verb, best.node.position, dt, 0.8):
-		choose(best)
+	if not best.is_empty() and foes().is_empty() and h.mover.grounded():
+		if _held(d.verb, best.node.position, dt, 0.8): # beside one of them the button counts, not the hint
+			choose(best)
 	elif not _figs.is_empty() and foes().is_empty(): # after a while, or a mistake, what to look for
 		_looked += dt
 		if _looked > 12.0:
 			lv.tip = CLUE.get(d.rounds[round_].get("sign", "shadow"), "")
-	lv.hud.objective("%s    %d / %d" % [d.goal, round_, d.rounds.size()])
+	lv.hud.objective("%s    %d / %d" % [d.goal, round_, d.rounds.size()] if foes().is_empty() else "Defeat the rakshasas")
 	return true
 
 

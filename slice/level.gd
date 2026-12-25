@@ -64,6 +64,7 @@ var arena: SliceArena ## Vikata's ground: the wall of smoke, pillars, the flood
 var cam_pitch := CAM_PITCH
 var boss: SliceDemon
 var boss_started := false
+var boss_met := false ## he has fought him before, and fell
 var thickets := 0 ## patches of tall fern the rule for camps has grown
 var using_pad := false
 var mark := SliceEye.new(self) ## the foe he keeps his eye on, with a pad
@@ -2292,6 +2293,8 @@ func _goal() -> String:
 	for m in missions:
 		if m.d.main and not m.done and not m.waits():
 			return m.d.goal
+	if boss_met and not plan.boss.is_empty(): # he knows by now who waits there
+		return plan.boss.goal
 	return plan.d.goal + ("    Camps broken  %d / %d" % [camps_broken.size(), plan.camps.size()] if not plan.camps.is_empty() else "")
 
 
@@ -2356,6 +2359,7 @@ func _start_boss() -> void:
 		return
 	stage = "boss"
 	boss_started = true
+	boss_met = true
 	if plan.boss.lamp != "":
 		checkpoint = progress.lamp(plan.boss.lamp).at
 	var book := SliceBoss.read(plan.boss.file)
