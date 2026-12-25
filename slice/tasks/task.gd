@@ -134,11 +134,15 @@ func start() -> void:
 		_guard(g)
 
 
-## One of the file's guards: {kind, at, beat, looks}.
+## One of the file's guards: {kind, at, beat, looks, look}.
 func _guard(g: Dictionary) -> SliceDemon:
 	var path: Array = g.get("beat", [])
 	var at: Array = path[0] if not path.is_empty() else g.at
-	var one := lv._spawn(SlicePlan.rakshasa(g.kind), Vector3(at[0], 0, at[1]), id, false)
+	var who: SliceDemon = null
+	if g.has("look"): # not just anyone: his own body and name
+		who = SliceDemon.new()
+		who.own_look = g.look
+	var one := lv._spawn(SlicePlan.rakshasa(g.kind), Vector3(at[0], 0, at[1]), id, false, who)
 	one.looks = g.get("looks", []).map(func(a): return deg_to_rad(a))
 	one.stand_guard()
 	one.beat = path.map(func(p): return Vector3(p[0], 0, p[1]))

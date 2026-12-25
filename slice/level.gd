@@ -2475,7 +2475,7 @@ func _hurt(d: SliceDemon, c: Dictionary, share: float, from: Vector3, at: Vector
 	var away := (d.global_position - from) * Vector3(1, 0, 1)
 	var heavy: bool = c.dmg >= 22.0
 	spark(at, 1.5 if heavy or crit else 0.9)
-	SliceFx.burst(self, at, "ichor", (away.normalized() + Vector3.UP * 0.5).normalized(), 1.4 if heavy else 1.0)
+	SliceFx.burst(self, at, "dust" if d.look.has("friend") else "ichor", (away.normalized() + Vector3.UP * 0.5).normalized(), 1.4 if heavy else 1.0)
 	damage_number(d.global_position + Vector3(0, d.tall() * 0.86, 0), maxf(before - d.hp, 1.0), crit)
 	audio.play_at("hit%d" % (randi() % 3), d.global_position, 1.0 if crit or heavy else -2.0, 0.8 if heavy else 1.0)
 
@@ -2484,6 +2484,19 @@ func _hurt(d: SliceDemon, c: Dictionary, share: float, from: Vector3, at: Vector
 func spark(at: Vector3, size := 1.0) -> void:
 	SliceBits.of(self).star(at + (cam.global_position - at).normalized() * 0.35, 0.62 * size)
 	SliceFx.burst(self, at, "sparks", Vector3.UP, 0.9 * size)
+
+
+## Nobody attacks while the first word of a level is still to be heard, and a
+## friend waits until the bout with him begins.
+func hushed(d: SliceDemon) -> bool:
+	if d.look.has("friend"):
+		return missions.any(func(m): return m.id == d.group and m.waits())
+	if missions.is_empty():
+		return false
+	var t: Dictionary = missions[0].d
+	if t.get("type", "") != "talk" or not t.get("main", false) or missions[0].done:
+		return false
+	return Vector2(hero.position.x - t.area[0], hero.position.z - t.area[1]).length() < float(t.area[2]) + 9.0
 
 
 ## How many rakshasas are striking at him this moment.

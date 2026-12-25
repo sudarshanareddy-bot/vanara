@@ -911,7 +911,7 @@ func _draw_stealth() -> void:
 	var hunted := false
 	var sought := false
 	for d in level.demons:
-		if not is_instance_valid(d) or d.dead or d.seized or d.group == "boss" or not d.visible or d.state == "dormant":
+		if not is_instance_valid(d) or d.dead or d.seized or d.group == "boss" or not d.visible or d.state == "dormant" or d.look.has("friend"):
 			continue
 		var hunts: bool = not d.unaware()
 		if d.position.distance_to(h.position) > 34.0:

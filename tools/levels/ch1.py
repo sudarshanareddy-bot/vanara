@@ -459,7 +459,7 @@ def directions():
                ["To the leader. All depend on him.", "jambavan", "So your father would have answered. A leader drinks last, child. I shall go with you, until you know it."]]),
         ("jambavan", "One month is too short, and Sugriva knows it. The day will come when you must choose between his command and his purpose. Remember this shade."),
     ], title="The Old Bear's Question", calls="Son of Vali. Sit with me in the shade.")
-    L.step("fight", "bout", "A Friendly Bout", 5, "Win a bout with the twins Mainda and Dvivida", guards=[{"kind": "sparrer", "at": L.at(5, -3, 3)}, {"kind": "sparrer", "at": L.at(5, 3, 3)}], clear=[L.at(5) + [9]],
+    L.step("fight", "bout", "A Friendly Bout", 5, "Win a bout with the twins Mainda and Dvivida", guards=[{"kind": "sparrer", "at": L.at(5, -3, 3), "look": {"poly": "mainda", "name": "Mainda", "tall": 1.86}}, {"kind": "sparrer", "at": L.at(5, 3, 3), "look": {"poly": "dvivida", "name": "Dvivida", "tall": 1.86, "friend": ["Ha! Well struck", "Brother, he hits like Vali"]}}], clear=[L.at(5) + [9]],
            intro="Sons of the Ashvins, the divine physicians. They have never been defeated while they stood together.", done=("Mainda and Dvivida join you", "\"We bow to no one but heaven,\" they say. \"But we will follow you.\""))
     L.stand("chapala", 6, 3, 1)
     L.stand("laghu", 6, -3, 1)

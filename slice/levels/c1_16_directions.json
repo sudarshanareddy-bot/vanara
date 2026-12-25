@@ -105,7 +105,14 @@
 			"after": "t_jam",
 			"main": true,
 			"done": {"title": "Mainda and Dvivida join you", "lore": "\"We bow to no one but heaven,\" they say. \"But we will follow you.\""},
-			"guards": [{"kind": "sparrer", "at": [11, 77]}, {"kind": "sparrer", "at": [17, 77]}],
+			"guards": [
+				{"kind": "sparrer", "at": [11, 77], "look": {"poly": "mainda", "name": "Mainda", "tall": 1.86}},
+				{
+					"kind": "sparrer",
+					"at": [17, 77],
+					"look": {"poly": "dvivida", "name": "Dvivida", "tall": 1.86, "friend": ["Ha! Well struck", "Brother, he hits like Vali"]}
+				}
+			],
 			"clear": [[14.0, 74.0, 9]],
 			"intro": "Sons of the Ashvins, the divine physicians. They have never been defeated while they stood together."
 		},
