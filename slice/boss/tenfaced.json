@@ -10,13 +10,14 @@
  "strain": 200,
  "open_by": 3,
  "look": {
-  "poly": "r_ten", "body": "vikata",
+  "body": "vikata",
   "right": "khadga",
   "left": "",
   "tall": 3.8,
   "tints": [
    "9a6058"
-  ]
+  ],
+  "poly": "r_ten"
  },
  "scale": 1.05,
  "stages": [
@@ -487,5 +488,6 @@
  "adorn": [
   "masks"
  ],
- "last": "The face breaks in two. There was no one behind it."
+ "last": "The face breaks in two. There was no one behind it.",
+ "end": "hollow"
 }

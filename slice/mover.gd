@@ -214,7 +214,7 @@ func _ground(h: float, want: Vector3, stick: Vector3, busy: bool) -> void:
 	floor_limb = f.limb
 	if f.kind == "land" and world.grad(pos.x, pos.z).length() < 0.8 and pos.y > SliceWorld.WATER:
 		safe = pos
-	if pos.y < SliceWorld.WATER - 1.0:
+	if world.sunk(pos):
 		_go("swim")
 
 
@@ -662,7 +662,7 @@ func _on_cliff(h: float, stick: Vector3, screen: Vector2) -> void:
 	pos.y = world.height(pos.x, pos.z)
 	up = (Vector3(-n.x, 0, -n.z) + Vector3.UP * steep).normalized()
 	face = -(n * steep + Vector3.UP).normalized()
-	if pos.y < SliceWorld.WATER - 1.0:
+	if world.sunk(pos):
 		_go("swim")
 
 

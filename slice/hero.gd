@@ -396,7 +396,7 @@ func tick(dt: float) -> void:
 		want = lunge + move * SPEED * (0.3 if mv.get("shape", "") == "shot" else 0.08)
 	elif land_lock > 0.0:
 		want = Vector3.ZERO
-	var deep := SliceWorld.WATER - mover.pos.y if mover.state == "ground" else 0.0
+	var deep: float = level.world.water_over(mover.pos) if mover.state == "ground" else 0.0
 	if deep > 0.12: # the water holds his legs back, the more the deeper it is
 		want *= lerpf(1.0, 0.42, smoothstep(0.12, 0.85, deep))
 	# a body does not start or stop in one instant

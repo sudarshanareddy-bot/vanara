@@ -10,13 +10,14 @@
  "strain": 130,
  "open_by": 3,
  "look": {
-  "poly": "r_vajra", "body": "vikata",
+  "body": "vikata",
   "right": "khadga",
   "left": "",
   "tall": 3.4,
   "tints": [
    "9aa6b8"
-  ]
+  ],
+  "poly": "r_vajra"
  },
  "scale": 0.95,
  "stages": [

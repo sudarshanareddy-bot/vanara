@@ -69,7 +69,8 @@
 			"main": true,
 			"done": {"title": "Three", "lore": "The oldest of them looks back at you for a long moment. Then she is gone into the deep."},
 			"items": [[9, 18], [15, 19], [0, 29]],
-			"to": [[4, 35, 0]],
+			"to": [[16, 29, 0]],
+			"makes": "sea",
 			"what": "turtle",
 			"name": "A turtle",
 			"pace": 0.7,
@@ -106,10 +107,10 @@
 			"after": "hunters",
 			"main": true,
 			"done": {"title": "They are free", "lore": "They leap three times into the light, and the vanaras on the bridge shout for joy."},
-			"what": "thorns",
-			"by": "blow",
-			"blows": 1,
-			"marks": [[-17, 47], [-11, 47], [-14, 44], [-18, 42]],
+			"what": "dolphin",
+			"hold": 1.1,
+			"verb": "Cut the net",
+			"marks": [[-22, 49], [-22, 44], [-25, 51], [-25, 41]],
 			"clear": [[-14, 44, 8]]
 		},
 		{
@@ -173,10 +174,8 @@
 			"done": {"title": "The sea has let you pass", "lore": "It closes behind you without a sound."},
 			"at": [1.5, 66.0],
 			"yaw": -4.8,
-			"walls": [5, 13],
-			"waves": [19, 40, 3.6, 6.0],
-			"long": 30,
-			"intro": "The tide has come back into the lagoon, and it stands across the sand like a wall. Hold up your hand, as he told you.",
+			"arms": [[10, 4], [28, 4]],
+			"intro": "The tide has come back, and two arms of the sea lie across your way. No one can swim against them. Stand at the edge and hold up your hand, as he told you.",
 			"clear": [[2, 60, 9]]
 		},
 		{
@@ -206,7 +205,7 @@
 		{"id": "bar", "name": "The Sand Bar", "at": [5, 2], "wake": [3.0, 2.2]},
 		{"id": "lagoon", "name": "The Lagoon", "at": [-10, 39], "wake": [-12.0, 39.2]}
 	],
-	"buildings": [["relief_wall", 21.6, 27.5, -2.44, 1.0], ["lamp_tower", -14.0, 57.0, 3.14, 1.0], ["hill_shrine", 14.8, 2.6, -1.75, 1.0]],
+	"buildings": [["relief_wall", 17.1, 30.1, -2.79, 1.0], ["lamp_tower", -14.0, 57.0, 3.14, 1.0], ["hill_shrine", 14.8, 2.6, -1.75, 1.0]],
 	"palms": [
 		[-21.8, 52.4],
 		[9.2, -3.6],
@@ -215,13 +214,13 @@
 		[9.6, 40.4],
 		[3.0, 13.4],
 		[7.0, 50.6],
-		[13.7, 25.7],
 		[14.9, 55.3],
 		[0.1, 46.2],
+		[-23.6, 46.1],
 		[22.9, 6.0],
+		[-26.0, 40.6],
 		[-8.0, 94.6],
-		[-9.9, 57.5],
-		[5.3, -9.0]
+		[-9.9, 57.5]
 	],
 	"animals": [
 		{"kind": "macaque", "at": [-8.3, 8.9]},
@@ -236,8 +235,8 @@
 	"allies": [{"who": "laghu", "when": ["said:busy"]}],
 	"camps": [],
 	"folk": [{"at": [-2.5, 63], "yaw": 90, "look": "jambavan", "tint": "c8a080", "when": ["done:nets"]}],
-	"ponds": [[10, 34, 5, 0.8], [-24, 46, 5, 0.8]],
 	"places": [{"id": "start", "name": "The start", "what": "The bridge has cut off a lagoon, and the creatures of the sea are dying in it."}],
+	"channels": [[0, 28, 0, 3, 24, 70], [0, 47, 0, 3, -70, -28], [0.7, 75.9, -4.8, 4], [-0.8, 93.9, -4.8, 4]],
 	"ending": {
 		"title": "PEACE",
 		"text": "Since the duel, something in him had been shut like a gate. Tonight, beside the sea, he finds it standing open.",

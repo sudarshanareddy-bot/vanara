@@ -188,7 +188,8 @@ def squirrel():
               realm="isle", sky=("morning", "clear"), source="Later tradition, the Ranganatha Ramayana, and a side story",
               intro="The bridge has cut off a lagoon, and the creatures of the sea are dying in it.", goal="Save the creatures of the lagoon")
     L.d["scatter_hills"] = False
-    L.d["ponds"] = [L.at(2, 10, 2) + [5, 0.8], L.at(3, -10, 2) + [5, 0.8]]
+    L.bay(2, 24, -4, 70)   # two bays of the lagoon: here the turtles go in, there the dolphins lie
+    L.bay(3, -14, 3, -70)
     L.lamp("bar", "The Sand Bar", 0, 5, 2)
     L.lamp("lagoon", "The Lagoon", 3, 4, -5)
     L.talk("busy", "laghu", 0, [
@@ -198,9 +199,9 @@ def squirrel():
         ("angada", "We came to free one who is held captive. We shall not leave others to die on the way."),
     ], calls="My prince! Come and see!")
     L.ally("laghu")
-    L.step("carry", "turtles", "The Slow Ones", 1, "Carry the turtles to the sea", items=[L.at(1, -3, 2), L.at(1, 3, 3), L.at(2, 0, -3)], to=[L.at(2, 4, 3) + [0]], what="turtle", name="A turtle", pace=0.7, done=("Three", "The oldest of them looks back at you for a long moment. Then she is gone into the deep."))
+    L.step("carry", "turtles", "The Slow Ones", 1, "Carry the turtles to the sea", items=[L.at(1, -3, 2), L.at(1, 3, 3), L.at(2, 0, -3)], to=[L.at(2, 16, -3) + [0]], makes="sea", what="turtle", name="A turtle", pace=0.7, done=("Three", "The oldest of them looks back at you for a long moment. Then she is gone into the deep."))
     L.fight("hunters", "The Helpless", 2, "warrior scout archer scout warrior", "Defeat the raiders in the lagoon", done=("None of them is lost", "The dolphins have stopped crying."))
-    L.step("marks", "nets", "The Netted Dolphins", 3, "Free the dolphins from the nets", what="thorns", by="blow", blows=1, marks=[L.at(3, -3, 3), L.at(3, 3, 3), L.at(3, 0, 0), L.at(3, -4, -2)], done=("They are free", "They leap three times into the light, and the vanaras on the bridge shout for joy."))
+    L.step("marks", "nets", "The Netted Dolphins", 3, "Free the dolphins from the nets", what="dolphin", hold=1.1, verb="Cut the net", marks=[L.at(3, -8, 5), L.at(3, -8, 0), L.at(3, -11, 7), L.at(3, -11, -3)], done=("They are free", "They leap three times into the light, and the vanaras on the bridge shout for joy."))
     L.step("carry", "sand", "The Smallest Builder", 4, "Fill the gaps with sand and small stones", items=[L.at(3, 3, -1), L.at(4, -4, -2), L.at(4, 4, -2)], to=[L.at(4, 0, 2) + [0]], what="sack", name="Sand for the cracks", pace=0.9,
            intro="A squirrel rolls in the sand, runs on to the bridge, shakes the sand from its fur and runs back again. It has been doing so since morning.", each=[["laghu", "It has worked as long as any of us, my prince."]], done=("The gaps are filled", "Where the small stones lie, the great ones no longer move."))
     L.d["folk"].append({"at": L.at(4, -4.5, 3), "yaw": 90, "look": "jambavan", "tint": "c8a080", "when": ["done:nets"]})
@@ -216,8 +217,8 @@ def squirrel():
     ], place=False, title="Three Stripes", calls="Do not touch it. Do not mock.")
     L.card("squirrel", "The Squirrel's Stripes", "Later tradition", "Ranganatha Ramayana (Telugu), and folk tales all over India", "Valmiki does not tell this story. It appears in the Telugu Ranganatha Ramayana and lives on in every Indian language: a squirrel rolls in the sand and shakes it out on the bridge to fill the cracks. When the vanaras laugh, Rama strokes its back, and his fingers leave the stripes that the palm squirrel wears to this day.\n\nPeople still say \"a squirrel's service\" for a small thing given with a whole heart.", "grove", [0.5, 0.6, 0.5])
     L.step("gift", "hold", "The Ocean Gives Thanks", 4, "Give thanks to the Ocean", area=L.at(4, 0, -5) + [5], gives="ocean", says="You bear a great burden, son of Vali, and still you stooped to bear theirs. Take one drop of me. Whatever it touches I will hold up for you, as I hold up the bridge.", done=("The Ocean's Hold", "One drop of the sea hangs above your palm, round and shining like a pearl."))
-    L.surge("parting", "Where the Sea Stands", 4, 5, "Go through the sea", walls=(5, 13), waves=(19, 40, 3.6, 6.0), off=6.0, long=30,
-            intro="The tide has come back into the lagoon, and it stands across the sand like a wall. Hold up your hand, as he told you.", done=("The sea has let you pass", "It closes behind you without a sound."))
+    L.surge("parting", "Where the Sea Stands", 4, 5, "Go through the sea", arms=((10, 4), (28, 4)), off=6.0,
+            intro="The tide has come back, and two arms of the sea lie across your way. No one can swim against them. Stand at the edge and hold up your hand, as he told you.", done=("The sea has let you pass", "It closes behind you without a sound."))
     L.fight("try", "The Ocean's Grip", 5, "warrior brute warrior scout brute archer", "Defeat the raiders with the Ocean's Hold", intro="Raiders have come in with the tide. The Ocean will hold them, if you ask it.", done=("The sea holds them", "They hang helpless in the air. Then the Ocean lets them fall."))
     L.ending("Peace", "Since the duel, something in him had been shut like a gate. Tonight, beside the sea, he finds it standing open.")
     L.temples((1, "relief_wall"), (3, "lamp_tower"), (0, "hill_shrine"))

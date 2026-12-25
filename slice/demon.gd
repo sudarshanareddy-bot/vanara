@@ -1126,8 +1126,8 @@ func _notices(dist: float, above: float, hunting: bool) -> float:
 	var h: SliceHero = level.hero
 	if h.dead or not h.takedown.is_empty() or absf(above) > 16.0:
 		return 0.0
-	if not hunting and state != "search" and level.sheltered():
-		return 0.0 # he has just woken in the light of a lamp
+	if not hunting and state != "search" and (level.sheltered() or level.hushed(self)):
+		return 0.0 # he has just woken in the light of a lamp, or somebody is still to be heard
 	var k: Dictionary = SliceSenses.KINDS[kind]
 	if h.hidden():
 		return 1.6 if absf(above) < 2.0 and dist < (SliceSenses.PROBE if state in ["search", "suspect"] or hunting else 0.8) else 0.0
@@ -1561,7 +1561,7 @@ func _react(effect: String, push: Vector3, power: float) -> void:
 	elif effect == "pin":
 		_set_state("pinned")
 		stop_action()
-	elif hp < max_hp * 0.3 and not _was_stunned and state != "down" and not level.anyone_dazed(self):
+	elif hp < max_hp * 0.3 and not _was_stunned and not look.has("friend") and state != "down" and not level.anyone_dazed(self):
 		_was_stunned = true
 		_set_state("stunned")
 		stop_action()
@@ -1581,7 +1581,7 @@ func _leave_ground_marks() -> void:
 
 ## effect: "", launch, down, pin. wear: how much it costs Vikata's balance.
 func take_hit(amount: float, from: Vector3, power := 1.0, effect := "", wear := 5.0) -> void:
-	if dead or state == "dormant" or state == "emerge":
+	if dead or state == "dormant" or state == "emerge" or look.has("friend") and level.hushed(self):
 		return
 	if unaware():
 		amount *= 1.5 # caught unawares
@@ -1626,7 +1626,7 @@ func take_hit(amount: float, from: Vector3, power := 1.0, effect := "", wear := 
 		die(push, "hurl" if power >= 1.8 and not heavy() else "")
 
 
-## A friend in a bout of practice: he laughs, bows, and is off into the trees.
+## A friend in a bout of practice: he drops on one knee, laughs, gets up, and is off into the trees.
 func _yields() -> void:
 	dead = true
 	if telegraph:
@@ -1635,14 +1635,25 @@ func _yields() -> void:
 	fly = Vector3.ZERO
 	stop_action()
 	anim.speed_scale = 1.0
-	play_clip("idle", 0.2)
-	SliceFx.burst(level, global_position + Vector3(0, 1.2, 0), "gold", Vector3.UP, 1.0)
-	level.hud.toast(look.friend[randi() % look.friend.size()])
+	flash(0.0)
+	var to: Vector3 = level.hero.global_position - global_position
+	facing = atan2(to.x, to.z)
+	rotation.y = facing
+	play_clip("Fixing_Kneeling", 0.25, 0.35)
+	SliceFx.burst(level, global_position + Vector3(0, 0.3, 0), "dust", Vector3.UP, 0.8)
+	var line: String = look.friend[randi() % look.friend.size()]
+	if look.has("name"):
+		level.hud.say(look.name, line, 3.5)
+	else:
+		level.hud.toast(line)
 	level.audio.play("bell", -8.0)
 	level.demons.erase(self)
 	died.emit(self)
 	var tw := create_tween()
-	tw.tween_interval(1.3)
+	tw.tween_interval(1.9)
+	tw.tween_callback(func(): play_clip("Idle_FoldArms", 0.4))
+	tw.tween_interval(1.8)
+	tw.tween_callback(func(): play_clip("NinjaJump_Idle", 0.1))
 	tw.tween_property(self, "position", position + Vector3(0, 11, 12), 1.0).set_ease(Tween.EASE_IN)
 	tw.tween_callback(queue_free)
 

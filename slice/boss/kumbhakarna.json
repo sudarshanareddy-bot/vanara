@@ -10,14 +10,15 @@
  "strain": 130,
  "open_by": 3,
  "look": {
-  "poly": "kumbhakarna_empty", "body": "vikata",
+  "body": "vikata",
   "right": "",
   "left": "",
   "tall": 11.0,
   "radius": 2.6,
   "tints": [
    "8a6a52"
-  ]
+  ],
+  "poly": "kumbhakarna_empty"
  },
  "scale": 3.0,
  "stages": [

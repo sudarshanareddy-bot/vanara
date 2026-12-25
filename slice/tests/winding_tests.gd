@@ -56,7 +56,8 @@ func _gallery(lv: SliceLevel) -> void:
 		put.call(what, q)
 	one.call("hewn", lv._stone_mesh(Vector3(1, 2, 1)))
 	one.call("lord_crystal", SliceLord._crystal(1.0))
-	one.call("mask", SliceMasks.face())
+	for i in SliceMasks.KINDS.size():
+		one.call("mask_" + SliceMasks.KINDS[i][0], SliceMasks.face(i))
 	for k in ["drop", "star", "shard"]:
 		var m := SliceBits._mesh(k)
 		if m:

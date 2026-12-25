@@ -8,7 +8,8 @@ extends SliceTask
 ## by: "blow" when each must be struck (`blows` times), or the name of a gift
 ##     (gifts/gifts.json) that must reach it.
 ## rival: {"name", "look", "tint"}: a friend runs the same way in just `secs`.
-## what: "garland", "mango", "scared" (vanaras running about), or a name from props.gd.
+## what: "garland", "mango", "scared" (vanaras running about),
+## "dolphin" (caught in a net, moved to the nearest shallow water; use hold), or a name from props.gd.
 ## marks: [x, z, metres above the ground (left out: 0)]. what: "garland" (a ring
 ## of marigolds to go through) or "mango" (a basket of fruit to pick up).
 
@@ -30,10 +31,18 @@ func first() -> Dictionary:
 
 func build() -> void:
 	super()
+	if d.what == "dolphin":
+		var there := []
+		for m in d.marks:
+			there.append(_shallows(m, 0.72, there))
+		d.marks = there
 	for m in d.marks:
-		var n := _mango() if d.what == "mango" else _garland() if d.what == "garland" else _scared() if d.what == "scared" else SliceProps.make(d.what, d.by == "")
+		var n := _mango() if d.what == "mango" else _garland() if d.what == "garland" else _scared() if d.what == "scared" else SliceDolphin.new(lv) if d.what == "dolphin" else SliceProps.make(d.what, d.by == "")
 		add_child(n)
 		n.position = _at(m) + Vector3(0, m[2] if m.size() > 2 else 0.0, 0)
+		if d.what == "dolphin":
+			n.position.y = SliceWorld.WATER
+			n.rotation.y = m[0] * 2.0 + m[1]
 		_nodes.append(n)
 	if d.secs > 0.0:
 		_post = _bell(_at(d.entry))
@@ -47,6 +56,8 @@ func start() -> void:
 
 func _show() -> void:
 	for i in _nodes.size():
+		if not is_instance_valid(_nodes[i]) or _nodes[i] is SliceDolphin and _nodes[i].free:
+			continue
 		var on := not done and not i in got and not (lv.mode == "play" and waits())
 		_nodes[i].visible = on and (d.secs <= 0.0 or (left > 0.0 and i <= got.size() + 1))
 		if d.secs > 0.0 and _nodes[i].visible: # the next one shines, the one after it only shows the way
@@ -111,6 +122,8 @@ func _touches(i: int, more := 0.0) -> bool:
 
 func _take(i: int) -> void:
 	got.append(i)
+	if _nodes[i] is SliceDolphin:
+		_nodes[i].go()
 	SliceFx.burst(lv, _nodes[i].position + Vector3(0, 1.1, 0), "gold", Vector3.UP, 0.7)
 	lv.audio.tone("bell", -9.0, 1.0 + got.size() * 0.06)
 	_show()

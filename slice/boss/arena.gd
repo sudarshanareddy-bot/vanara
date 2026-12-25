@@ -382,10 +382,7 @@ func coal(from: Vector3, to: Vector3, dmg: float) -> void:
 func light_axe(d: SliceDemon) -> void:
 	if not d.arms.has("R") or d.arms.R.has_node("Blaze"):
 		return
-	var f := SliceFx.fire(0.32)
-	f.name = "Blaze"
-	d.arms.R.add_child(f)
-	f.position = Vector3(0, 0.75, 0)
+	SliceFx.carried_fire(d.arms.R, Vector3(0, 0.75, 0), 0.32, true).name = "Blaze"
 
 
 # ------------------------------------------------------------------ the camera

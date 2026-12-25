@@ -1,7 +1,6 @@
 {
  "about": "Simhika in Valmiki (Sundara Kanda 1): she seizes Hanuman by his shadow. Chhayagrahi means shadow seizer.",
  "script": "lord",
- "she": true,
  "name": "Chhayagrahi, the Shadow Seizer",
  "intro": "Whoever crosses her sea loses his shadow first, and then his life.",
  "hp": 3400,
@@ -11,14 +10,15 @@
  "strain": 130,
  "open_by": 3,
  "look": {
-  "poly": "r_seizer", "body": "sorcerer",
+  "body": "sorcerer",
   "right": "",
   "left": "",
   "tall": 3.6,
   "radius": 0.9,
   "tints": [
    "4f8f94"
-  ]
+  ],
+  "poly": "r_seizer"
  },
  "scale": 1.75,
  "stages": [
@@ -272,5 +272,6 @@
   "smoke_height": 1.7
  },
  "wall": "spray",
- "last": "Then go... son of light... the way is open..."
+ "last": "Then go... son of light... the way is open...",
+ "she": true
 }

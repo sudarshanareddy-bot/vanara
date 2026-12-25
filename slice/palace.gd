@@ -228,7 +228,7 @@ func _throne(p: Vector2) -> void:
 		var leaf := SliceArsenal._lathe(seat, [[0.0, 0.0], [0.11, 0.1], [0.12, 0.2], [0.05, 0.4], [0.0, 0.58]], _gold, 5, 0.35)
 		leaf.transform = Transform3D(Basis(Vector3.BACK, -a), Vector3(sin(a) * 1.3, 2.6 + cos(a) * 1.3, 0.62))
 	var face := MeshInstance3D.new()
-	face.mesh = SliceMasks.face()
+	face.mesh = SliceMasks.face(9)
 	face.material_override = SliceArsenal._mat(Color(0.95, 0.62, 0.2), 0.42, 0.8) # beaten gold, not paint
 	face.transform = Transform3D(Basis(Vector3.UP, PI) * Basis.from_scale(Vector3.ONE * 0.62), Vector3(0, 2.75, 0.55))
 	seat.add_child(face)
