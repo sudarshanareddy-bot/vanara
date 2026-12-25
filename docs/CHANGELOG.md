@@ -3,6 +3,10 @@
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
 
+## Round 14, 25 December, 06:10
+- When a pillar, a trunk or a wall stands before Angada, his shape glows through it in gold. The new blocky Angada had lost this. In talks and scenes the glow stays off.
+- Joined with the other thread's newest work: a boss never runs out of moves when you stand close, and children, chicks and lamps are carried in his arms.
+
 ## Round 13, 25 December, 06:00
 **An ordinary camp fight, filmed through your camera.**
 - Tall ferns bend down and aside round Angada while he stands and fights. When he crouches they rise again and hide him.

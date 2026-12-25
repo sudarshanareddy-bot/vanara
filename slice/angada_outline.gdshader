@@ -8,6 +8,7 @@ global uniform vec3 hero_chest;
 uniform vec4 glow : source_color = vec4(1.0, 0.62, 0.22, 1.0);
 
 void fragment() {
+	if (distance(CAMERA_POSITION_WORLD, hero_chest) < 8.0) discard; // in talks and scenes who stands before him simply stands before him
 	float raw = texture(depth_tex, SCREEN_UV).r;
 	vec4 v = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, raw, 1.0);
 	float hidden = (v.z / v.w) - VERTEX.z; // how far in front of him the thing is
