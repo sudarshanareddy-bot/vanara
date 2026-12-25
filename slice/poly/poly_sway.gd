@@ -80,7 +80,11 @@ func _process_modification_with_delta(delta: float) -> void:
 	if dt <= 0.0:
 		return
 	var yaw := atan2(xf.basis.z.x, xf.basis.z.z)
-	if _was == Vector3.INF:
+	var fresh := _was == Vector3.INF # the picture has only just come to him
+	if fresh:
+		_flow = 0.0
+		_rise = 0.0
+		_turn = 0.0
 		_was = xf.origin
 		_yaw = yaw
 	var size := maxf(xf.basis.y.length(), 0.01)
@@ -98,8 +102,14 @@ func _process_modification_with_delta(delta: float) -> void:
 	var r := _pitch(sk, 1)
 	var want_f := maxf(maxf(l, r), 0.0) * 0.8 - minf(_flow, 0.0) * 0.4 - _rise * 0.35
 	var want_b := minf(minf(l, r), 0.0) * 0.8 - 0.32 * maxf(_flow, 0.0) + _rise * 0.35
+	var curl := 0.35 # hanging, its lower end turns back to the plumb line
 	if _hips >= 0 and (sk.get_bone_global_pose(_hips).basis * _hips_rest).y.y < 0.7: # he lies: it falls on his legs
-		want_f = minf(maxf(l, r), 0.0) * 1.15 - 0.6
+		want_f = minf(maxf(l, r), 0.0) * 1.15 - 0.8
+		curl = -0.22 # and lying, it bends down over them
+	if fresh: # his cloth has long settled: it does not start from where it was last seen
+		_front = Vector2(want_f, 0.0)
+		_back = Vector2(want_b, 0.0)
+		_side = Vector2()
 	for i in 2: # two small steps, so that the springs stay calm at a low frame rate
 		_front = _spring(_front, want_f, 240.0, 19.0, dt * 0.5)
 		_back = _spring(_back, want_b, 160.0, 14.0, dt * 0.5)
@@ -108,8 +118,8 @@ func _process_modification_with_delta(delta: float) -> void:
 	var b := minf(_back.x, want_b * 0.85) - 0.012 * sin(_clock * 1.4)
 	_thrown = lerpf(_thrown, aside, 1.0 - exp(-dt * 5.0))
 	_lay(sk, _f[0], -f - absf(_thrown) * 0.25, _side.x * 0.5 + _thrown)
-	_lay(sk, _f[1], f * 0.35 + _front.y * 0.02, _side.x * 0.35)
-	_lay(sk, _f[2], f * 0.35 + _front.y * 0.03, _side.x * 0.35)
+	_lay(sk, _f[1], f * curl + _front.y * 0.02, _side.x * 0.35)
+	_lay(sk, _f[2], f * curl + _front.y * 0.03, _side.x * 0.35)
 	_lay(sk, _b[0], -b, _side.x * 0.5)
 	_lay(sk, _b[1], b * 0.2 + _back.y * 0.02, _side.x * 0.35)
 	_lay(sk, _b[2], b * 0.2 + _back.y * 0.03, _side.x * 0.35)

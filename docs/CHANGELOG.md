@@ -107,6 +107,7 @@ My choice: some lines are ours, not Valmiki's, to join the verses: Vibhishana's 
 - In the honey feast Nila said words that belong to Dadhimukha. He has his own now, my choice: "Now a son of Fire, my prince!"
 - Maya's golden weights are golden. They were blocks of grey stone.
 - In the dark cave the flame Angada carries lights the ground round him, and the light shrinks as the flame dies. It gave almost none.
+- Kumbhakarna's fall: his long front cloth lies down on his legs. It could stand stiffly in the air. The same holds for everyone who lies on his back.
 - A new guide comes with the build, with what to look at first.
 
 ### 25 December 2026, 05:05

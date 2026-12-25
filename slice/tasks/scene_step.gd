@@ -18,6 +18,7 @@ func tick(_dt: float) -> bool:
 			lv.hud.objective(d.goal)
 			return false
 		entered = true
+		lv.events._people() # whoever stood here waiting for it goes: he plays in it himself
 		_scene = SliceScene.new()
 		lv.add_child(_scene)
 		_scene.over.connect(func() -> void:

@@ -199,8 +199,8 @@
 			{
 				"secs": 1.8,
 				"from": ["arrow", 0.6, 0.35, -2.0],
-				"at": ["arrow", 0, 0.3, 2.5],
-				"fov": 56,
+				"at": ["arrow", 0, 0.75, 2.5],
+				"fov": 58,
 				"ease": false,
 				"do": {
 					"rama": {"pose": ["Bow_Draw", 1.08, 1.5]},
