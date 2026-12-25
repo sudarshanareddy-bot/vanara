@@ -127,7 +127,7 @@ def duel():
                     {"at": [c[0] - 3.4, c[1] + 6.6], "yaw": 160, "look": "hanuman", "when": here}]
     vali = dict(fov=34, speaker="vali")
     L.scene("words", "Vali's Last Words", 6, {
-        "vali": {"look": "king", "tint": "fff0cc", "at": [0, 0.13, 0.95], "face": [0, 6], "fallen": 1},
+        "vali": {"look": "king", "tint": "fff0cc", "at": [0, 0.07, 0.95], "face": [0, 6], "fallen": 1},
         "tara": {"look": "queen", "at": [0.42, -1.5], "face": [0, -0.7]}, "angada": {"at": [-3.4, -4.6], "face": [-0.95, -0.6]},
         "sugriva": {"look": "king", "tint": "f2d2a4", "at": [2.3, 1.5], "face": [0, 0]}, "hanuman": {"at": [3.3, 3.3], "face": [0, 0]},
         "rama": {"look": "prince", "tint": "7f93a8", "at": [-0.7, 3.3], "face": [0, 0], "bow": True}, "lakshmana": {"look": "prince", "at": [-2.2, 3.9], "face": [0, 0], "bow": True},

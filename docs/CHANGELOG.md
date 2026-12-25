@@ -35,6 +35,16 @@ My choice: some lines are ours, not Valmiki's, to join the verses: Vibhishana's 
 
 ## The people and the polygon look (combo build)
 
+### 25 December 2026, 05:05
+- Vali's last words (level 8) are a played scene now: Vali on the ground, Tara at his head, Angada holding his hand, Rama's answer, the golden garland, the four counsels. Until now they were captions under the play camera, seen from far above.
+- The same for three more moments of chapter 1: Angada sees his uncle Sugriva across the rocks; Rama calls Angada by his name and lays a hand on his shoulder; Shuka the spy, who leaves as a green bird.
+- Laghu's fall (level 87) is played by the people themselves instead of a painted picture (My choice; the words are the old ones and a few new).
+- Crowds: ten new bodies, people of Ayodhya and more vanaras. Before, most of a crowd wore the bodies of Lakshmana, Sita, Chapala or Jambavan; at Vali's death Rama himself looked like Lakshmana.
+- Sampati, Lakshmana and Vibhishana no longer stand there twice when they come along with Angada. The vulture king is seen when he speaks, and does not leap into a tree with his burnt wings.
+- Rakshasas stand still while a scene is played; before, they could strike Angada in the middle of it.
+- Long lines in a talk no longer run over the edge of the paper.
+- Coronation: Rama's head is in the picture while he gives the armlets.
+
 ### 25 December 2026, 04:15
 - Clearer light in the combo look: less amber and less haze in the evening and in the golden cave, so that people and rakshasas keep their own colours (My choice).
 - Ravana's court: the camera stands beside the king, no longer behind his back, and the gold face above the throne is gone (it sat like an eleventh head).

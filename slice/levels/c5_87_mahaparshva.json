@@ -140,6 +140,108 @@
 		"kicker": "Mahaparshva",
 		"says": "The southern gate is won. Angada turns round, to tell Laghu."
 	},
+	"epilogue": {
+		"at": [0, 0],
+		"turn": 0.0,
+		"cast": {
+			"laghu": {"look": "runner", "at": [0.0, 0.05, 0.85], "face": [0, 6], "fallen": 1},
+			"chapala": {"look": "chapala", "at": [-3.6, 4.2], "face": [0, 0]},
+			"s1": {"look": "runner", "tint": "c0a070", "at": [2.4, 2.4], "face": [0, 0]},
+			"s2": {"look": "runner", "tint": "b8a0c8", "at": [-3.9, 1.0], "face": [0, 0]},
+			"s3": {"look": "chapala", "at": [3.4, 0.6], "face": [0, 0]},
+			"s4": {"look": "jambavan", "at": [-3.4, -0.6], "face": [0, 0]},
+			"s5": {"look": "runner", "tint": "f0d890", "at": [1.0, 3.6], "face": [0, 0]},
+			"angada": {"at": [4.5, 6.5], "face": [0, 0]}
+		},
+		"shots": [
+			{
+				"secs": 6.5,
+				"from": [-4.6, 2.3, -4.0],
+				"at": [0.4, 0.8, 1.2],
+				"to": [-3.6, 1.9, -3.2],
+				"says": ["", "There had been twelve of them on the left, and the left had held."],
+				"fov": 42,
+				"sky": ["dusk", "clear"],
+				"do": {
+					"laghu": {"bend": 0.12},
+					"s1": {"bend": 0.25},
+					"s2": {"bend": 0.25},
+					"s3": {"bend": 0.3},
+					"s4": {"bend": 0.25},
+					"s5": {"bend": 0.25},
+					"angada": {"go": [1.6, 0, 2.2], "over": 6.0, "clip": "Jog_Fwd", "ease": false}
+				},
+				"fx": [[0.6, "sound:bell", -9.0, 0.55]]
+			},
+			{
+				"secs": 5.0,
+				"from": [-1.5, 1.2, -1.4],
+				"at": ["angada", 0, 1.5, 0],
+				"to": [-1.3, 1.15, -1.2],
+				"says": ["Angada", "Laghu. The gate is ours. Laghu?"],
+				"fov": 36,
+				"speaker": "angada",
+				"do": {"angada": {"go": [0.95, 0, 0.3], "over": 3.6, "clip": "Walk", "ease": false, "face": "laghu"}}
+			},
+			{
+				"secs": 6.5,
+				"from": [-2.5, 1.5, 1.2],
+				"at": [0.3, 0.72, -0.35],
+				"to": [-2.1, 1.35, 0.9],
+				"says": ["", "He lay as if he were resting. The cord was round his wrist, with a knot in it for every day since they left home."],
+				"fov": 40,
+				"do": {"angada": {"go": [0.95, 0, -0.2], "over": 0.01, "clip": "Idle", "kneel": 1, "face": [0, -0.35], "bend": 0.3}}
+			},
+			{
+				"secs": 6.0,
+				"from": [-1.1, 0.8, -0.4],
+				"at": [0.95, 1.0, -0.15],
+				"to": [-0.9, 0.78, -0.35],
+				"says": ["Chapala", "He called your name when they came, my prince. He was not afraid."],
+				"fov": 36,
+				"speaker": "chapala",
+				"do": {
+					"chapala": {"go": [-1.5, 0, 1.9], "over": 4.0, "clip": "Walk", "face": "laghu"},
+					"angada": {"bend": 0.5, "hands": {"R": [0.45, 0.62, -0.35], "L": [0.42, 0.66, -0.15]}}
+				}
+			},
+			{
+				"secs": 5.5,
+				"from": ["chapala", -0.7, 1.5, 2.0],
+				"at": ["chapala", 0, 1.42, 0],
+				"to": ["chapala", -0.55, 1.5, 1.75],
+				"says": ["", "Bear what is dear and what is bitter, his father had said."],
+				"fov": 32,
+				"do": {"chapala": {"clip": "Idle", "bend": 0.25}}
+			},
+			{
+				"secs": 5.0,
+				"from": [-0.8, 0.72, -0.3],
+				"at": [0.95, 1.02, -0.15],
+				"to": [-0.6, 0.7, -0.25],
+				"says": ["Angada", "I told you to stay alive, Laghu."],
+				"fov": 34,
+				"speaker": "angada",
+				"do": {}
+			},
+			{
+				"secs": 8.0,
+				"from": [-2.8, 1.5, -2.8],
+				"at": [0.2, 0.7, 0.2],
+				"to": [-5.2, 3.8, -5.6],
+				"till": [0.2, 0.8, 0.8],
+				"says": ["", "Then he carried him back in his own arms. He did not say one word, all that long way."],
+				"fov": 42,
+				"do": {
+					"s1": {"kneel": 1, "slowly": true},
+					"s2": {"kneel": 1, "slowly": true},
+					"s5": {"kneel": 1, "slowly": true},
+					"chapala": {"kneel": 1, "slowly": true, "bend": 0.4}
+				},
+				"fx": [[0.8, "sound:conch", -10.0, 0.7]]
+			}
+		]
+	},
 	"meadows": [[0, 0, 9], [6, 22, 9], [-4, 44, 8], [0, 72, 14]],
 	"land": {"middle": [1.0, 36.0], "half": [34, 60.0]},
 	"litter": [

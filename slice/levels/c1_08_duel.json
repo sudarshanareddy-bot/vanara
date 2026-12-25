@@ -144,7 +144,7 @@
 			"after": "gate_run",
 			"main": true,
 			"cast": {
-				"vali": {"look": "king", "tint": "fff0cc", "at": [0, 0.13, 0.95], "face": [0, 6], "fallen": 1},
+				"vali": {"look": "king", "tint": "fff0cc", "at": [0, 0.07, 0.95], "face": [0, 6], "fallen": 1},
 				"tara": {"look": "queen", "at": [0.42, -1.5], "face": [0, -0.7]},
 				"angada": {"at": [-3.4, -4.6], "face": [-0.95, -0.6]},
 				"sugriva": {"look": "king", "tint": "f2d2a4", "at": [2.3, 1.5], "face": [0, 0]},

@@ -3,20 +3,6 @@
 	"films": {
 		"ending": [
 			{
-				"picture": "grove",
-				"from": [0.5, 0.5, 0.45],
-				"to": [0.5, 0.5, 0.75],
-				"tag": "Side story",
-				"says": "There had been twelve of them, and the left had held. Laghu sat against the wall, as if he were resting. His sling was in his hand, and the cord with the knots was round his wrist."
-			},
-			{
-				"picture": "grove",
-				"from": [0.35, 0.5, 0.5],
-				"to": [0.5, 0.45, 0.8],
-				"tag": "Side story",
-				"says": "Angada carried him back to Chapala in his own arms. He weighed almost nothing. \"Bear what is dear and what is bitter,\" his father had said. He bore it. He did not say one word, all that long way."
-			},
-			{
 				"picture": "council",
 				"from": [0.5, 0.5, 0.5],
 				"to": [0.5, 0.45, 0.9],
