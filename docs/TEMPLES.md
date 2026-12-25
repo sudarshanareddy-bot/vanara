@@ -52,3 +52,20 @@ Numbers are levels of the story doc; ★ is the main path. Size 1 is the real si
 - Downloads: add a line to SPECS in `tools/prepare_ruins.py`. It makes a light copy and `<kind>.blocks.json`, the solid boxes he stands on: `[x, z, half width, half depth, bottom, top]`. `way` keeps a doorway open.
 - Give the kind a look in SCANS in `slice/buildings.gd`, a name in `slice/editor/things.gd` and a line in `CREDITS.md` and `slice/assets/credits.json`.
 - Look at it: `-- --slice-pieces only=mandapa` saves `shots/pieces/mandapa.jpg`; add `blocks` to see the solid boxes in red.
+
+### See it before anyone else does (no exceptions)
+
+A scan was once taken in after one look from the front. From above, where the
+player looks, its top was a heap of torn junk, and it stood in 64 places. So:
+
+1. `-- --slice-crude above only=mandapa` draws the piece from above from four
+   sides, in its game stone: `shots/crude/above_build_0.jpg`. `in=env/kish` does a
+   whole folder of plants, rocks or props.
+2. Look at the picture. Torn edges, holes, a missing or melted top, floor sheets
+   that came along, smeared colours: mend it, make our own, or leave it out.
+3. Then see it standing in a level, at the player's camera:
+   `-- --slice-lush level=<id> tag=look at=x,z`.
+4. Only now place it in more levels.
+
+Free scans are photographed by people standing on the ground: nobody has seen
+their tops. Distrust them all.

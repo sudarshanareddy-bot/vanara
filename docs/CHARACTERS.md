@@ -1,0 +1,62 @@
+# Giving a character a new model
+
+One character is two files in `slice/characters`:
+
+| File | What it is |
+|---|---|
+| `hanuman.glb` | The artist's model. Not there? Then the game uses the body it has now. |
+| `hanuman.json` | His card: how tall he is, how he stands, where his fists close. |
+
+To swap somebody: **put in the `.glb` with the right name. That is all.** Every walk,
+blow, fall, weapon and scene goes on as before. To go back: take the file out again.
+
+## For the artist
+
+1. **Any person-shaped body.** Any size, thin or broad, long arms or short. The game
+   measures it and scales it to the height on the card.
+2. **Arms down or straight out** (A-pose or T-pose), standing straight, legs a little
+   apart, hands empty and open, mouth closed.
+3. **Bones with the usual names.** Mixamo's free automatic bones work as they come. So do
+   names from Blender's Rigify, Unreal and Godot. Needed: hips, three for the spine, neck,
+   head, and on each side shoulder, upper arm, lower arm, hand, thigh, shin, foot, toe.
+4. **Good to have:** three bones in each finger (hands then really close round a weapon);
+   `tail.01` to `tail.10`; for a dhoti or skirt `cloth_f.01` to `03` down the front and
+   `cloth_b.01` to `03` down the back: they swing by themselves. A model to copy the bones
+   from: `slice/assets/angada/angada.glb`.
+5. **Crown, jewels, armour, clothes** are part of the model and tied to the bones
+   beneath them (a crown to the head alone). **No weapon in the hand:** the game gives it.
+6. **Colours** as pictures inside the file, or painted on the points. Up to 60,000
+   triangles, 25,000 for those who come in groups.
+7. Reddy's rules for all of them: dignified, fully dressed, no staring white eyes, no grins.
+
+## Putting it in
+
+1. Save it as `slice/characters/<name>.glb`. The names are those of the cards; the
+   rakshasas begin with `r_` (`r_warrior`, `r_archer`).
+2. `godot --headless --import`
+3. `godot --headless -s res://slice/characters/check.gd -- <name>` says in plain words what
+   is missing.
+4. **Look at him from all sides, moving and holding something, before he goes into the
+   game:** `godot res://slice/tests/rak_row.tscn -- who=<name>:gada,<name>:khadga,<name>:bow clip=Idle,Jog_Fwd:0.3,Overhead_Slam:0.35 turn=0,90,180 out=/tmp/look.png`
+5. Play a fight and a talk with him: `godot -- --blocky old-world level=c1_06_border`.
+
+## The card
+
+| Key | Meaning |
+|---|---|
+| `tall` | Metres to the top of the head, without the crown. For rakshasas the kind says it (`slice/rakshasa.gd`, `slice/boss`). |
+| `bearing` | How he stands when he is at ease: a name from `slice/poly/poly_stance.gd`. |
+| `body` | The body he has as long as there is no `.glb` (`slice/poly/cast`). |
+| `size` | 1.05 makes the new model 5 % larger, if a big head or hood fooled the measure. |
+| `held` | `{"R": [x, y, z], "L": [x, y, z]}` metres from the wrist to the middle of the closed fist. Only if a weapon does not sit right; otherwise the game measures the hand. |
+| `cloth_clear` | For a great belly: how far a thigh may rise before it lifts the cloth. |
+
+`_roles.json` says who in the stories wears whose body, and who stands in a crowd.
+
+## Tried
+
+25 December 2026: Angada was given a broader body made with his arms straight out and no
+tail, a warrior a thin long-armed one with pictures for colours, a third had Mixamo's bone
+names, a hundred times the size and its back to us. All three walked, fought, held their
+weapons and fell in the game without a line of code. Import and check take under a minute;
+looking at him properly takes ten more. The work is in `slice/characters/book.gd`.
