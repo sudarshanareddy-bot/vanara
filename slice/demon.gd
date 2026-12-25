@@ -479,7 +479,7 @@ func _start_leap(to: Vector3) -> void:
 	leap_cd = randf_range(3.0, 4.5)
 	stuck_t = 0.0
 	_set_state("leap")
-	play_action("NinjaJump_Start", 1.4, 0.08)
+	play_action("Leap_Up", 1.4, 0.08)
 	SliceFx.burst(level, position + Vector3(0, 0.1, 0), "dust", Vector3.UP, 0.7)
 
 
@@ -647,7 +647,7 @@ func tick(dt: float) -> void:
 			position = a.lerp(b, k)
 			position.y += sin(k * PI) * (1.4 + absf(b.y - a.y) * 0.35)
 			turn_towards(b - a, dt, 12.0)
-			play_clip("NinjaJump_Idle")
+			play_clip("Leap_Fly")
 			if k >= 1.0:
 				position = b
 				fall = 0.0

@@ -10,6 +10,7 @@ extends Node
 ##   --slice-pieces   save a look at each temple piece by itself
 ##   --slice-lush   save stills of the land from fixed places
 ##   --slice-poly   the polygonal skin (trial) beside the game as it is
+##   --slice-reel   every movement with every weapon, frame by frame, at the game's camera
 ##   --slice-moves   film running, climbing, leaping and striking
 ##   --slice-fight   film the weapons, finishers and the tail hang
 ##   --slice-bhakti  film name stones, mercy, the shield, the great tree and the Bhakti page
@@ -131,6 +132,9 @@ func _ready() -> void:
 		return
 	if "--slice-sky" in args:
 		add_child(load("res://slice/tests/sky_shots.gd").new())
+		return
+	if "--slice-reel" in args:
+		add_child(load("res://slice/tests/reel.gd").new())
 		return
 	if "--slice-moves" in args:
 		add_child(load("res://slice/tests/move_shots.gd").new())

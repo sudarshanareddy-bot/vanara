@@ -496,7 +496,7 @@ func _mount(h: SliceHero, where: Array) -> void:
 	h.stop_action()
 	h.dodge_t = 0.0
 	h._hands_free(true)
-	h.play_clip("NinjaJump_Idle", 0.08)
+	h.play_clip("Leap_Fly", 0.08)
 	level.hud.coach.visible = false
 	level.hud.point_at = Vector3.INF
 	for m: MeshInstance3D in _marks:

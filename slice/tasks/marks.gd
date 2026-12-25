@@ -242,7 +242,7 @@ func _race() -> void:
 			_friend.position = Vector3(p.x, maxf(low, p.y), p.z)
 			if Vector2(v.x, v.z).length() > 0.01:
 				_friend.rotation.y = lerp_angle(_friend.rotation.y, atan2(v.x, v.z), 0.2)
-			_friend.play_clip("NinjaJump_Idle" if up else "Jog_Fwd", 0.15, 1.6)
+			_friend.play_clip("Leap_Fly" if up else "Jog_Fwd", 0.15, 1.6)
 			return
 		gone -= leg
 

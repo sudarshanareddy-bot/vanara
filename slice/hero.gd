@@ -538,7 +538,7 @@ func jump(move: Vector3) -> void:
 func _show(what: String, v: float) -> void:
 	match what:
 		"jump", "leap":
-			play_action("NinjaJump_Start", 1.9, 0.06)
+			play_action("Leap_Up", 1.0, 0.05)
 			level.audio.play_at("swing1", global_position, -12.0, 0.8)
 			SliceFx.burst(level, mover.pos + Vector3(0, 0.1, 0), "dust", Vector3.UP, 0.5)
 		"double":
@@ -566,7 +566,7 @@ func _show(what: String, v: float) -> void:
 			play_action("Backflip" if v > 6.0 else "Tumble", 2.9, 0.08)
 			level.audio.play_at("swing2", global_position, -7.0, 1.1)
 		"hoist":
-			play_action("NinjaJump_Start", 2.6, 0.08)
+			play_action("Leap_Up", 1.4, 0.08)
 		"splash":
 			stop_action()
 			level.audio.play_at("slam", mover.pos, -10.0, 1.6)
@@ -586,8 +586,8 @@ func _show(what: String, v: float) -> void:
 				level.noise(mover.pos, SliceSenses.LANDING)
 			elif v > 1.2:
 				SliceFx.burst(level, mover.pos + Vector3(0, 0.1, 0), "dust", Vector3.UP, 0.5)
-				play_action("NinjaJump_Land", 2.6, 0.05)
-				action_left = 0.16
+				play_action("Leap_Land", 1.3, 0.05)
+				action_left = 0.26
 			else:
 				stop_action()
 		"slam":
@@ -624,7 +624,7 @@ func _animate(move: Vector3, dt: float) -> void:
 				return
 			if move.length() > 0.1 and land_lock <= 0.0:
 				turn_towards(move, dt, 16.0)
-				if action in ["NinjaJump_Land", "Land_Hero", "NinjaJump_Start", "Tumble"]:
+				if action in ["Leap_Land", "Land_Hero", "Leap_Up", "Tumble"]:
 					stop_action()
 				if crouching:
 					play_clip("Crouch_Fwd", 0.2, 1.7 * move.length())
@@ -649,7 +649,7 @@ func _animate(move: Vector3, dt: float) -> void:
 		"air":
 			if move.length() > 0.1:
 				turn_towards(move, dt, 9.0)
-			play_clip("Freefall" if mover.vel.y < -17.0 else "NinjaJump_Idle", 0.2)
+			play_clip("Freefall" if mover.vel.y < -17.0 else ("Leap_Fly" if mover.vel.y > -3.0 else "Leap_Fall"), 0.18)
 		"limb", "wall", "cliff":
 			var v := mover.climbing
 			var way := v.y if absf(v.y) > 0.1 else absf(v.x)
@@ -1754,7 +1754,7 @@ func out_of_net(at: Vector3) -> void:
 	land_lock = 0.3
 	invuln = maxf(invuln, 1.0)
 	stop_action()
-	play_action("NinjaJump_Land", 1.2, 0.05)
+	play_action("Leap_Land", 1.2, 0.05)
 
 
 ## A poisoned dart: slow, but a salve or the balm ends it.
