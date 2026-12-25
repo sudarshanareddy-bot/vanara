@@ -175,15 +175,15 @@
 		"at": [0, 66],
 		"turn": 0.0,
 		"cast": {
-			"rama": {"look": "prince", "tint": "9db2c8", "at": [0.9, 0.4], "face": [0, -6], "clip": "none", "fallen": 1},
-			"lakshmana": {"look": "prince", "at": [-0.9, 0.6], "face": [0, -6], "clip": "none", "fallen": 1},
+			"rama": {"look": "prince", "tint": "9db2c8", "at": [0.9, 0.4], "face": [0, -6], "clip": "Idle"},
+			"lakshmana": {"look": "prince", "at": [-0.9, 0.6], "face": [0, -6], "clip": "Idle"},
 			"jambavan": {"look": "jambavan", "at": [2.7, -0.7], "face": [0, 0]},
 			"vibhishana": {"look": "prince", "tint": "6a86a0", "at": [-2.6, -0.6], "face": [0, 0]},
 			"angada": {"at": [0.0, -1.7], "face": [0, 1], "clip": "Idle"},
-			"soldier": {"look": "runner", "tint": "b89060", "at": [3.6, 2.6], "face": [0, 9], "clip": "none", "fallen": 1},
-			"nila": {"look": "chapala", "tint": "e8703c", "at": [-3.8, 2.4], "face": [2, 9], "clip": "none", "fallen": 1},
-			"hanuman": {"look": "hanuman", "at": [0, -30, 0], "face": [0, 0], "hidden": true, "size": 1.0},
-			"peak": {"look": "peak", "at": [0, -60, 0], "hidden": true}
+			"soldier": {"look": "runner", "tint": "b89060", "at": [3.6, 2.6], "face": [0, 9], "clip": "Idle"},
+			"nila": {"look": "chapala", "tint": "e8703c", "at": [-3.8, 2.4], "face": [2, 9], "clip": "Idle"},
+			"hanuman": {"look": "hanuman", "at": [0, 27, 52], "face": [0, 0], "hidden": true, "size": 1.0},
+			"peak": {"look": "peak", "at": [0, 29.4, 52], "hidden": true}
 		},
 		"shots": [
 			{
@@ -197,7 +197,14 @@
 				],
 				"fov": 46,
 				"sky": ["night", "clear"],
-				"do": {"angada": {"kneel": 1, "bend": 0.2}, "vibhishana": {"bend": 0.1}},
+				"do": {
+					"rama": {"pose": ["Death01", 2.2, 2.2]},
+					"lakshmana": {"pose": ["Death01", 2.2, 2.2]},
+					"soldier": {"pose": ["Death01", 2.2, 2.2]},
+					"nila": {"pose": ["Death01", 2.2, 2.2]},
+					"angada": {"kneel": 1, "bend": 0.2},
+					"vibhishana": {"bend": 0.1}
+				},
 				"fx": [[0.1, "sound:wind", -2.0, 0.7]]
 			},
 			{
@@ -237,7 +244,10 @@
 				"says": ["", "The herbs had hidden from him. So he tore up the mountain, and brought it through the sky with all its trees."],
 				"fov": 60,
 				"ease": false,
-				"do": {"hanuman": {"go": [0, 24, 78], "over": 0.01}, "peak": {"show": true, "go": [0, 26.5, 78], "over": 0.01}}
+				"do": {
+					"hanuman": {"show": true, "go": [0, 19.0, 34], "over": 5.6, "ease": false},
+					"peak": {"show": true, "go": [0, 21.4, 34], "over": 5.6, "ease": false}
+				}
 			},
 			{
 				"secs": 5.0,
@@ -259,11 +269,11 @@
 				"fov": 42,
 				"sky": ["morning", "clear", 3.5],
 				"do": {
-					"rama": {"fallen": 0, "clip": "Idle"},
-					"lakshmana": {"fallen": 0, "clip": "Idle"},
-					"soldier": {"fallen": 0, "clip": "Idle"},
-					"nila": {"fallen": 0, "clip": "Idle"},
-					"angada": {"go": [-1.5, 0, -2.0], "over": 0.01, "face": [0.6, 0.4]}
+					"rama": {"pose": ["Get_Up", 0.15, 1.54]},
+					"lakshmana": {"pose": ["Get_Up", 0.15, 1.54]},
+					"soldier": {"pose": ["Get_Up", 0.15, 1.54]},
+					"nila": {"pose": ["Get_Up", 0.15, 1.54]},
+					"angada": {"go": [2.6, 0, -2.2], "over": 0.01, "face": [0.6, 0.4]}
 				},
 				"fx": [
 					[0.1, "gold", [0.9, 0.5, 0.4], 1.0],
@@ -285,7 +295,9 @@
 					"hanuman": {"go": [0.0, 0, -1.4], "over": 0.01, "clip": "Idle", "face": [0.9, 0.4], "eyes": "rama"},
 					"peak": {"show": false},
 					"rama": {"clip": "Idle_Talking", "eyes": "hanuman", "face": "hanuman"},
-					"lakshmana": {"face": "hanuman", "eyes": "hanuman"},
+					"soldier": {"clip": "Idle"},
+					"nila": {"clip": "Idle"},
+					"lakshmana": {"clip": "Idle", "face": "hanuman", "eyes": "hanuman"},
 					"angada": {"eyes": "hanuman"}
 				},
 				"fx": [[0.6, "sound:conch", -5.0, 1.0]]

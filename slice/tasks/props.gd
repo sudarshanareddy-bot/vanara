@@ -92,6 +92,13 @@ static func parts(kind: String) -> Array:
 			return [["ball", [0.2, 0.26], [0, 0.18, 0], Color(0.35, 0.75, 0.35), []], ["ball", [0.09], [0.1, 0.33, 0.05], Color(0.8, 1.0, 0.7), []], ["ball", [0.08], [-0.1, 0.3, 0.02], Color(0.75, 1.0, 0.8), []]]
 		"jewel":
 			return [["ring", [0.24, 0.05], [0, 0.3, 0], BRASS, [90, 0, 0]], ["ball", [0.09], [0, 0.08, 0.02], Color(0.8, 0.05, 0.12), []], ["ball", [0.06], [0.18, 0.15, 0.02], Color(0.1, 0.55, 0.3), []], ["ball", [0.06], [-0.18, 0.15, 0.02], Color(0.1, 0.3, 0.75), []]]
+		"chudamani": # the jewel of Sita's hair: a pearl born of the water in a lotus of gold
+			var out := [["ball", [0.12], [0, 0.0, 0.03], Color(0.86, 0.93, 1.0), []], ["ball", [0.06], [0, -0.33, 0], Color(0.8, 0.05, 0.12), []]]
+			for i in 8:
+				var a := TAU * i / 8.0
+				out.append(["ball", [0.085, 0.16], [sin(a) * 0.17, cos(a) * 0.17, 0], BRASS, [0, 0, -rad_to_deg(a)]])
+				out.append(["ball", [0.032], [sin(a + 0.39) * 0.24, cos(a + 0.39) * 0.24, 0], Color(0.95, 0.93, 0.88), []])
+			return out
 		"snare":
 			return [["ring", [0.5, 0.04], [0, 0.05, 0], CLOTH, []], ["rod", [0.05, 0.04, 1.4], [0.55, 0.6, 0], WOOD, [0, 0, 25]]]
 		"diya":

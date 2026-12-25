@@ -29,6 +29,7 @@ func setup(level: SliceLevel, at: Array) -> void:
 		v.setup(q[1], Color(q[2]))
 		if not v.anim.has_animation("Bow_Draw"):
 			SliceRakshasa._bow_clips(v.anim.get_animation_library(""), v.skel)
+		v.skel.set_meta("player", v.anim)
 		SliceRakshasa.give(v.skel, "bow", "L", 1.0)
 		_who.append(v)
 

@@ -19,6 +19,7 @@ const LOOKS := {
 	"ravana": {"rakshasa": "archer", "tall": 1.42, "heads": true, "room": 1.25, "tint": Color(0.7, 0.48, 0.42), "bare": true},
 	"indrajit": {"rakshasa": "archer", "tall": 1.12, "tint": Color(0.6, 0.68, 0.85), "bare": true},
 	"general": {"rakshasa": "brute", "tall": 1.0, "tint": Color(0.85, 0.7, 0.6), "bare": true},
+	"kumbhakarna": {"rakshasa": "brute", "tall": 4.4, "tint": Color(0.75, 0.6, 0.5), "bare": true},
 	"rakshasa": {"rakshasa": "warrior", "tall": 1.0, "tint": Color.WHITE, "bare": true},
 	"vulture": {"bird": 1.75, "bare": true}, # Sampati
 	"parrot": {"bird": 0.75, "bare": true}, # Shuka, when he flies

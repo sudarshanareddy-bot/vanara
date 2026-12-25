@@ -11,6 +11,8 @@ var _f := [] ## [bone, rest rotation, side axis, forward axis] of the front clot
 var _b := []
 var _t := [] ## the tail
 var _legs := []
+var _hips := -1
+var _hips_rest := Basis()
 var _was := Vector3.INF
 var _yaw := 0.0
 var _front := Vector2() ## how far out, and how fast
@@ -39,6 +41,9 @@ func _ready() -> void:
 		_t.append(_chain(sk, "tail.%02d" % (i + 1)))
 	for s in ["L", "R"]:
 		_legs.append([sk.find_bone("DEF-thigh." + s), sk.find_bone("DEF-shin." + s)])
+	if not _f[0].is_empty():
+		_hips = sk.get_bone_parent(_f[0][0])
+		_hips_rest = sk.get_bone_global_rest(_hips).basis.inverse()
 	_clock = randf() * 9.0
 	_seen = VisibleOnScreenNotifier3D.new()
 	_seen.aabb = AABB(Vector3(-1.5, 0, -1.5), Vector3(3, 2.4, 3))
@@ -91,6 +96,8 @@ func _process_modification_with_delta(delta: float) -> void:
 	var r := _pitch(sk, 1)
 	var want_f := maxf(maxf(l, r), 0.0) * 0.8 - minf(_flow, 0.0) * 0.4 - _rise * 0.35
 	var want_b := minf(minf(l, r), 0.0) * 0.8 - 0.32 * maxf(_flow, 0.0) + _rise * 0.35
+	if _hips >= 0 and (sk.get_bone_global_pose(_hips).basis * _hips_rest).y.y < 0.7: # he lies: it falls on his legs
+		want_f = minf(maxf(l, r), 0.0) * 1.15 - 0.6
 	for i in 2: # two small steps, so that the springs stay calm at a low frame rate
 		_front = _spring(_front, want_f, 240.0, 19.0, dt * 0.5)
 		_back = _spring(_back, want_b, 160.0, 14.0, dt * 0.5)
@@ -118,7 +125,10 @@ func _lay(sk: Skeleton3D, c: Array, nod: float, lean: float) -> void:
 		sk.set_bone_pose_rotation(c[0], c[1] * Quaternion(c[2], clampf(nod, -1.6, 1.6)) * Quaternion(c[3], lean))
 
 
-## How far forward (+) or back (-) a thigh points.
+## How far forward (+) or back (-) a thigh points, as seen from his hips: the cloth hangs
+## on them, so it lies along the legs of one who lies on his back.
 func _pitch(sk: Skeleton3D, side: int) -> float:
 	var d := sk.get_bone_global_pose(_legs[side][1]).origin - sk.get_bone_global_pose(_legs[side][0]).origin
+	if _hips >= 0:
+		d = (sk.get_bone_global_pose(_hips).basis * _hips_rest).inverse() * d
 	return atan2(d.z, maxf(-d.y, 0.05))
