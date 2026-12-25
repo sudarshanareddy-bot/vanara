@@ -298,7 +298,7 @@
 				"fov": 40,
 				"speaker": "rama",
 				"do": {
-					"rama": {"show": true, "go": ["angada", 1.0, 0, 0.15], "over": 0.01, "face": "angada", "eyes": "angada", "clip": "Idle_Talking"},
+					"rama": {"show": true, "go": ["angada", 1.35, 0, 0.4], "over": 0.01, "face": "angada", "eyes": "angada", "clip": "Idle_Talking"},
 					"angada": {"face": [2, 2], "eyes": "rama"}
 				}
 			},

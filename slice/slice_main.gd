@@ -199,7 +199,7 @@ func _which_level(args: Array) -> String:
 	next_level = ""
 	if id == "":
 		id = str(SliceSave.part("run", {}).get("level", ""))
-	return id if SlicePlan.exists(id) else "blocky_kishkindha" if PolyGame.on else "prologue"
+	return id if SlicePlan.exists(id) else "blocky_kishkindha" if PolyGame.trial() else "prologue"
 
 
 static func setup_input() -> void:

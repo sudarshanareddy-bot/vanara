@@ -609,3 +609,75 @@ func scene(from: Node, level: SliceLevel) -> void:
 				_small(true)
 	t._check(ended[0], "%s: the scene comes to its end" % lv.plan.id)
 	t._check(h.input_enabled and not h.mounted and h.visible, "%s: and he is on his own feet again" % lv.plan.id)
+
+
+## part=talks level=<id> [talk=<id>] [each=1]: every talk of a level at once, a picture
+## of each line (or of every so many), in shots/talks.
+func talks(from: Node, level: SliceLevel) -> void:
+	t = from
+	lv = level
+	h = lv.hero
+	h.max_hp = 99999.0
+	h.hp = 99999.0
+	DirAccess.make_dir_recursive_absolute("res://shots/talks")
+	var draw := DisplayServer.get_name() != "headless"
+	var one := ""
+	var each := 1
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("talk="):
+			one = a.substr(5)
+		elif a.begins_with("each="):
+			each = int(a.substr(5))
+	if draw:
+		_small(true)
+	await t._frames(5)
+	for k in lv.story.d.talks:
+		for w: String in k.when:
+			var what := w.get_slice(":", 1)
+			if w.begins_with("said:"):
+				lv.story.said.append(what)
+			elif w.begins_with("done:"):
+				for m in lv.missions:
+					if m.id == what:
+						m.done = true
+		for g in lv.demons: # nobody breaks in
+			if is_instance_valid(g):
+				g.queue_free()
+		lv.demons.clear()
+		if one != "" and k.id != one:
+			lv.story.said.append(k.id)
+			continue
+		await t._frames(6)
+		var f: Node3D = lv.story.fig_of(k.who)
+		if f == null: # he comes only once a step has begun
+			for spot in lv.story.d.cast.get(k.who, []):
+				for w: String in spot.when:
+					for m in lv.missions:
+						if m.id == w.get_slice(":", 1) and not w.begins_with("!"):
+							m.set("done" if w.begins_with("done") else "entered", true)
+			await t._frames(30)
+			f = lv.story.fig_of(k.who)
+		if f == null:
+			t._check(false, "%s: %s stands ready for \"%s\"" % [lv.plan.id, k.who, k.id])
+			lv.story.said.append(k.id)
+			continue
+		var at := f.position + Basis(Vector3.UP, f.rotation.y) * Vector3(0.3, 0, 2.3)
+		h.mover.place(Vector3(at.x, lv.height_at(at.x, at.z) + 0.1, at.z))
+		h.position = h.mover.pos
+		await t._frames(50)
+		if lv.story.talk.is_empty():
+			lv.story._start(k)
+		var i := 0
+		while not lv.story.talk.is_empty() and i < 40:
+			await t._frames(45 if i % each == 0 else 4)
+			if draw and i % each == 0:
+				_small(false)
+				for q in 2:
+					await RenderingServer.frame_post_draw
+				t.get_viewport().get_texture().get_image().save_jpg("res://shots/talks/%s_%s_%02d.jpg" % [lv.plan.id, k.id, i], 0.86)
+				_small(true)
+			i += 1
+			lv.story._next()
+		t._check(i > 0, "%s: \"%s\" is spoken, %d lines" % [lv.plan.id, k.id, i])
+		if not k.id in lv.story.said:
+			lv.story.said.append(k.id)

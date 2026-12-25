@@ -334,9 +334,9 @@
 			},
 			{
 				"secs": 4.5,
-				"from": ["small", 0.7, 1.4, 1.7],
-				"at": ["small", 0, 1.25, 0],
-				"to": ["small", 0.55, 1.4, 1.5],
+				"from": ["small", 0.9, 1.6, 2.2],
+				"at": ["small", 0, 1.48, 0],
+				"to": ["small", 0.7, 1.6, 1.9],
 				"says": ["The smallest of them", "Prince Angada, was King Vali truly your father?"],
 				"fov": 38,
 				"speaker": "small",

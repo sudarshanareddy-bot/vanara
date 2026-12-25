@@ -75,7 +75,7 @@ folk("scout", (.45, .33, .17), (.72, .49, .34), (.18, .36, .14), (.52, .32, .12)
 folk("messenger", (.52, .32, .18), (.75, .51, .37), (.90, .86, .74), (.72, .12, .08), {"crown": "pagri", "band": (.72, .12, .08), "motif": (.80, .20, .12)}, m=1.0, young=True, sash=(.72, .12, .08))
 # those met on the way: each a face and a dress of their own
 folk("mother", (.60, .40, .22), (.80, .56, .42), (.66, .12, .16), (.95, .78, .36), {"crown": "leaves", "ear": "ring", "motif": (.98, .84, .46)}, face=SOFT_, female=True, sash=(.95, .66, .20), beads=True)
-folk("child", (.66, .45, .25), (.82, .60, .45), (.96, .62, .12), (.72, .16, .08), {"crown": "band", "band": (.72, .16, .08), "garland": "flowers", "drop": .14, "motif": (.99, .88, .50)}, m=.55, wide=.90, young=True, face={"head-oval": .9, "nose-point-up": .6, "mouth-angles-up": .6}, sash=(.72, .16, .08), head=1.16)
+folk("child", (.66, .45, .25), (.82, .60, .45), (.96, .62, .12), (.72, .16, .08), {"crown": "band", "band": (.72, .16, .08), "garland": "flowers", "drop": .14, "motif": (.99, .88, .50)}, m=.20, extra={"universal-male-young-averagemuscle-averageweight": .7, "male-young-maxmuscle-averageweight-idealproportions": .25}, wide=.78, young=True, face={"head-oval": .9, "nose-point-up": .6, "mouth-angles-up": .6}, sash=(.72, .16, .08), head=1.26)
 folk("pilgrim", (.70, .64, .56), (.80, .57, .45), (.90, .46, .08), (.60, .20, .06), {"crown": "leaves", "ear": None, "garland": ("rudraksha", "tulasi"), "drop": .22, "ruff": (.88, .85, .79), "janeu": True, "motif": (.98, .80, .40)}, m=.80, wide=.96, sash=(.90, .46, .08), brow="calm", face={**KEEN2, "head-oval": .6, "l-cheek-volume-decr": 1.0, "r-cheek-volume-decr": 1.0, "nose-hump-incr": .4}, face_={"full": .034})
 folk("elder", (.62, .57, .52), (.72, .48, .37), (.36, .24, .14), (.78, .56, .24), {"crown": "pagri", "band": (.92, .88, .76), "garland": "rudraksha", "drop": .24, "ruff": (.80, .77, .71), "motif": (.86, .70, .40)}, m=1.05, sash=(.58, .10, .07), brow="firm", face={**KEEN, "head-diamond": .7, "head-square": 0, "nose-hump-incr": .5}, face_={"full": .030})
 folk("mainda", (.70, .50, .24), (.80, .55, .38), (.06, .32, .42), (.95, .78, .34), {"crown": "band", "band": (.06, .32, .42), "garland": "flowers", "motif": (.96, .84, .46)}, m=1.35, sash=(.06, .32, .42), brow="firm", face={**KEEN2, "head-oval": .6}, face_={"full": .012})
@@ -86,10 +86,15 @@ folk("honey", (.56, .37, .15), (.78, .53, .34), (.90, .62, .08), (.36, .20, .06)
 CAST["svayamprabha"] = {**CAST["sita"], "cloth": (.88, .85, .76), "trim": (.82, .52, .14), "sash": (.86, .48, .14), "skin": (.84, .62, .47), "muzzle": (.84, .62, .47), "rak": {**CAST["sita"]["rak"], "motif": (.90, .60, .22)}}
 LOOK["svayamprabha"] = human.LOOK["sita"]
 CAST["indra"] = {**P_, "lie": .004, "holds": None, "quiver": False, "m": 1.3, "wide": 1.07, "skin": (.86, .64, .42), "muzzle": (.86, .64, .42), "cloth": (.93, .92, .97), "trim": (.40, .22, .66), "low": .20, "sash": (.40, .22, .66), "mark": None, "beads": False,
-                 "rak": {"hero": True, "crown": "vajra", "ear": "disc", "tilak": True, "janeu": True, "garland": "flowers", "chain": True, "motif": (.90, .76, .36), "band": (.40, .22, .66), "girdle": "lion", "swag": True}}
+                 "rak": {"hero": True, "crown": "vajra", "ear": "disc", "tilak": True, "janeu": True, "garland": "flowers", "fall": True, "chain": True, "motif": (.90, .76, .36), "band": (.40, .22, .66), "girdle": "lion", "swag": True}}
 LOOK["indra"] = {**{k: q for k, q in human.LOOK["rama"].items() if k != "strands"}, "brow": "firm"}
 CAST["ocean"] = {**CAST["indra"], "m": 1.4, "wide": 1.10, "skin": (.20, .50, .56), "muzzle": (.20, .50, .56), "cloth": (.05, .26, .44), "trim": (.72, .90, .88), "sash": (.55, .86, .84), "rak": {**CAST["indra"]["rak"], "crown": "kirita", "motif": (.70, .92, .88), "band": (.10, .40, .50), "chain": False, "garland": ("flowers", "tulasi")}}
 LOOK["ocean"] = {**{k: q for k, q in human.LOOK["lakshmana"].items() if k != "strands"}, "brow": "calm", "lip": (.14, .34, .40)}
+# Rama on the day he is made king: the same man in yellow silk, crowned; and the driver of Indra's chariot
+CAST["rama_king"] = {**CAST["rama"], "holds": None, "quiver": False, "cloth": (.96, .70, .12), "sash": (.80, .14, .08), "rak": {**CAST["rama"]["rak"], "crown": "kirita", "fall": True, "ear": "disc", "garland": ("flowers", "tulasi"), "chain": True, "swag": True, "girdle": "lion", "motif": (.99, .88, .46)}}
+LOOK["rama_king"] = {k: q for k, q in human.LOOK["rama"].items() if k != "strands"}
+CAST["matali"] = {**CAST["indra"], "m": 1.1, "wide": 1.02, "cloth": (.90, .88, .80), "trim": (.16, .42, .52), "sash": (.16, .42, .52), "rak": {**CAST["indra"]["rak"], "crown": "kirita", "fall": True, "ear": "ring", "garland": "flowers", "chain": False, "swag": False, "band": (.16, .42, .52), "girdle": "bells"}}
+LOOK["matali"] = {**{k: q for k, q in human.LOOK["lakshmana"].items() if k != "strands"}, "brow": "calm"}
 CAST["bear"] = {**CAST["jambavan"], "m": 1.45, "skin": (.26, .165, .11), "fur": (.235, .145, .095), "hair": (.25, .155, .10), "belly": .05, "cloth": (.40, .12, .07), "trim": (.62, .42, .20), "buff": .06,
                 "rak": {**CAST["jambavan"]["rak"], "moon": True, "garland": "rudraksha", "girdle": None, "ruff": (.30, .20, .14), "brow": (.20, .13, .09), "motif": (.80, .60, .28)}}
 LOOK["bear"] = {**LOOK["jambavan"], "ape": {**LOOK["jambavan"]["ape"], "mask": (.32, .21, .15), "fur": (.25, .155, .10), "muzzle": (.32, .21, .15)}}
@@ -405,6 +410,7 @@ def adorn(q):
         f_ = A(0, .108, .034)  # a jewel and its two leaves
         for t_ in (0, 1, -1): shard(f_ + D(0, -.006, 0), f_ + D(t_ * .030, .050 - .016 * abs(t_), .004), D(.012, 0, 0) if not t_ else D(.006, .008 * t_, 0), D(0, 0, .007), gold if not t_ else gold2, 1)
         ball(f_ + D(0, .006, .010), .0085, RED if r.get("tilak") else BLUE, 1, 6)
+    if c == "jata" or r.get("fall"):  # long hair behind the shoulders, under a crown too
         for row, (n, l, z0) in enumerate(((7, .235, -.088), (6, .180, -.108))):
             for k in range(n):
                 a = (k - (n - 1) / 2) * .30; sn, cs = math.sin(a), math.cos(a)

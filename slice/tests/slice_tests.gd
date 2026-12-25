@@ -92,6 +92,11 @@ func _ready() -> void:
 		await _frames(5)
 		await load("res://slice/tests/walk_tests.gd").new().scene(self, lv)
 		return _done()
+	if "part=talks" in only: # with level=<id>: a picture of every line that is spoken there
+		main._begin()
+		await _frames(5)
+		await load("res://slice/tests/walk_tests.gd").new().talks(self, lv)
+		return _done()
 	if "part=walk" in only: # with level=<id>: a robot plays it from the first step to the last
 		main._begin()
 		await _frames(5)

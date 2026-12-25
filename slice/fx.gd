@@ -32,6 +32,20 @@ static func soft_dot(name := "dot", hard := 0.0) -> Texture2D:
 	return t
 
 
+## The shine round a flame: bright at the heart and gone long before the edge, so no disc is seen.
+static func halo() -> Texture2D:
+	if not _tex.has("halo"):
+		var t: GradientTexture2D = soft_dot("halo_").duplicate()
+		var g := Gradient.new()
+		g.offsets = PackedFloat32Array([0.0, 0.12, 0.25, 0.4, 0.6, 0.8, 1.0])
+		g.colors = PackedColorArray([1.0, 0.62, 0.34, 0.15, 0.045, 0.01, 0.0].map(func(a): return Color(1, 1, 1, a)))
+		t.gradient = g
+		t.width = 128
+		t.height = 128
+		_tex["halo"] = t
+	return _tex.halo
+
+
 static func smoke_tex() -> Texture2D:
 	if _tex.has("smoke"):
 		return _tex.smoke
