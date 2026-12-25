@@ -74,7 +74,7 @@ func _every_frame(dt: float) -> void:
 func _finish(dt: float, before: Vector3) -> void:
 	super._finish(dt, before)
 	model.position.y = lift - 2.0 * _under
-	model.visible = _under < 0.85 # under the smoke nothing of him is seen
+	model.visible = _under < 0.85 and plan.get("route", "") != "beast" # under the smoke nothing of him is seen
 	if state in ["stunned", "held"]:
 		model.position.y = 0.0
 
@@ -142,6 +142,8 @@ func _on_emerge(dt: float, to: Vector3, _dist: float) -> void:
 			anim.speed_scale = 1.0
 			_set_state("chase")
 		return
+	if arena.entrance:
+		return arena.entrance.act(self, dt)
 	visible = arena.intro_t > 0.55
 	if fmod(st_t, 0.14) < dt and st_t < 1.0:
 		_puff(1.2)

@@ -402,6 +402,8 @@ func wake() -> void:
 	state = "emerge"
 	st_t = 0.0
 	visible = true
+	if group == "boss" and level.arena and level.arena.entrance: # he has an entrance of his own
+		return
 	SliceFx.burst(level, global_position + Vector3(0, 0.3, 0), "ash", Vector3.UP, 1.0 if kind != "brute" else 2.2)
 	if kind == "spy":
 		SliceFx.burst(level, global_position + Vector3(0, 1, 0), "violet", Vector3.UP, 1.0)

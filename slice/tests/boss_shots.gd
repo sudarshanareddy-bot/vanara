@@ -40,6 +40,28 @@ func _intro() -> void:
 	await _hold(Vector3(0, 0, 1), 6.0)
 
 
+## The entrance of this level's boss, as the player sees it.
+func _enter() -> void:
+	_clear()
+	lv.stage = "roam"
+	folder = "enter_" + String(lv.plan.boss.file)
+	DirAccess.make_dir_recursive_absolute("res://shots/moves/" + folder)
+	if lv.hud._story_tw:
+		lv.hud._story_tw.kill()
+	lv.hud.story_box.modulate.a = 0.0
+	var c: Vector3 = lv.plan.boss_at
+	h.mover.pos = Vector3(c.x, lv.height_at(c.x, c.z - 9.0), c.z - 9.0)
+	h.mover._go("ground")
+	await _at(h.mover.pos)
+	get_parent().hud.story_box.visible = true
+	if lv.stage != "boss":
+		lv.arena.told.erase("intro")
+		lv._start_boss()
+	while lv.arena.intro_on():
+		await _frame(Vector3.ZERO)
+	await _wait(1.6)
+
+
 func _cleave() -> void:
 	var v := await _begin()
 	h.position = v.position + Vector3(0, 0, -3.2)

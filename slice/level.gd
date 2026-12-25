@@ -2040,7 +2040,8 @@ func _start_boss() -> void:
 	if first:
 		hero.input_enabled = false
 		hero._end_attack()
-		hud.story("", v.plan.name.get_slice(",", 0).to_upper(), v.plan.intro, 2.4, true)
+		if arena.entrance == null: # else his name comes when he is seen
+			hud.story("", v.plan.name.get_slice(",", 0).to_upper(), v.plan.intro, 2.4, true)
 	else:
 		hud.toast({"spray": "The sea closes round you again", "dust": "The ring closes round you again"}.get(arena.look, "The smoke closes round you again" if v.plan.get("smoky", v.plan.get("script", "") == "") else "%s waits for you" % v.plan.name.get_slice(",", 0)))
 	boss.wake()
@@ -2068,6 +2069,8 @@ func _tick_boss(dt: float) -> void:
 		arena.film(cam, dt / maxf(Engine.time_scale, 0.01))
 		if not arena.intro_on():
 			arena.intro_t = -1.0
+			if arena.entrance and is_instance_valid(boss):
+				arena.entrance.end(boss)
 			hero.input_enabled = true
 
 

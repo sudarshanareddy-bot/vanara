@@ -22,6 +22,8 @@ var _show: Tween
 var intro_t := -1.0
 var _intro_for: SliceDemon
 const INTRO := 3.4
+var intro_len := INTRO
+var entrance: SliceEntrance ## a film of his own, if he has one
 
 
 func build(lv: Node3D, p: Dictionary, at: Vector3, r: float) -> void:
@@ -121,6 +123,13 @@ func raise(b: SliceDemon, with_intro: bool) -> void:
 	_mend()
 	_intro_for = b
 	intro_t = 0.0 if with_intro else -1.0
+	intro_len = INTRO
+	entrance = null
+	var own := SliceEntrance.of(level.plan.boss.file) if with_intro else {}
+	if not own.is_empty():
+		intro_len = own.secs
+		entrance = SliceEntrance.new()
+		entrance.begin(self, b, own)
 	level.world.ring_c = Vector2(centre.x, centre.z)
 	level.world.ring_r = ring_r
 	if wall:
@@ -365,12 +374,12 @@ func _giant() -> float:
 
 
 func intro_on() -> bool:
-	return intro_t >= 0.0 and intro_t < INTRO
+	return intro_t >= 0.0 and intro_t < intro_len
 
 
 func skip_intro() -> void:
 	if intro_on():
-		intro_t = maxf(intro_t, INTRO - 0.45)
+		intro_t = maxf(intro_t, intro_len - 0.45)
 
 
 ## His entrance: low by the ground, up along him as the smoke becomes a body,
@@ -379,6 +388,8 @@ func film(cam: Camera3D, real: float) -> void:
 	if not intro_on() or not is_instance_valid(_intro_for):
 		return
 	intro_t += real
+	if entrance:
+		return entrance.film(cam, intro_t)
 	var b := _intro_for.position
 	var home := cam.global_transform
 	var from_h: Vector3 = ((level.hero.position - b) * Vector3(1, 0, 1)).normalized()
