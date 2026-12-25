@@ -3,6 +3,17 @@
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
 
+## A newcomer walks the whole game (25 December, to be merged into the next build)
+- All 46 levels played by a test player who knows nothing and only follows the signs (`part=first level=<id>`; without a window it writes down what the screen asks, in about a minute a level). What it stumbled over is mended:
+  - Beside a cage, drum, post, banner or altar the button is named, and a blow turns to the thing even if the mouse points elsewhere. A thing far from the middle of its step counts at once (the trapped animals of Mahendra did not).
+  - The sign no longer goes back to the start of a step before the last leaf, basket or honey pot is found.
+  - What the step asks for comes before a log beside it, and things of a later step cannot be taken yet.
+  - What he sets down before its place counts, also when it rolls a step short of it (the contest stones at home did not).
+  - Riddles: the hint no longer hides the button; the rakshasas a wrong choice calls have signs.
+  - Whoever is guarded calls when he is struck, and the sign turns to him.
+  - After a fall the goal names the boss he has met. In a camp the nearest rakshasa has a sign when none is near.
+  - The healer speaks before the signs lead to his plants; in the first level the sign leads to the captive scouts right after the promise to free them.
+
 ## 0.34.0, "Combo Test 4", 25 December, evening
 - **Frame rate.** Measured without a graphics card, the thinking time per picture is about half of Combo Test 3 (opening level 8.9 to 4.7 ms, The Border 8.4 to 3.1 ms). Rakshasas and animals far away and out of the picture rest; walls are looked up by place; the signs are drawn anew every other picture.
 - **No more jerks at an entrance.** Everybody and everything a level needs (people, bosses, weapons, masks, gifts, sounds) is prepared behind the loading page. In The Border the longest pause fell from 240 to 26 ms, at the first day of the war from 306 to 33 ms.

@@ -92,10 +92,10 @@ func goals() -> Array:
 		return []
 	if d.secs > 0.0:
 		return [_nodes[_next()].position] if left > 0.0 else [_at(d.entry)]
-	if area_dist(lv.hero.position) > 14.0:
-		return [_at(d.entry)]
 	var open_ := range(_nodes.size()).filter(func(i): return not i in got).map(func(i): return _nodes[i].position)
 	open_.sort_custom(func(a, b): return a.distance_squared_to(lv.hero.position) < b.distance_squared_to(lv.hero.position))
+	if not entered and area_dist(lv.hero.position) > 14.0 and lv.hero.position.distance_to(open_[0]) > 14.0:
+		return [_at(d.entry)]
 	return open_.slice(0, 2) # the nearest; all at once would only be a crowd of arrows
 
 
@@ -145,7 +145,8 @@ func tick(dt: float) -> bool:
 	var h := lv.hero
 	var near := area_dist(h.position)
 	if not entered:
-		if near > (3.0 if d.secs <= 0.0 else -INF) and h.position.distance_to(_at(d.entry)) > 6.0:
+		if near > (3.0 if d.secs <= 0.0 else -INF) and h.position.distance_to(_at(d.entry)) > 6.0 \
+				and (d.secs > 0.0 or not _nodes.any(func(n): return n.position.distance_to(h.position) < 6.0)): # some lie far from the middle
 			if d.main:
 				lv.hud.objective(d.goal)
 			return d.main
@@ -170,8 +171,40 @@ func tick(dt: float) -> bool:
 		_finish()
 		_process(0.0) # at once: the scene that may follow stands on the bare ground
 		return false
+	if d.by != "":
+		_tell(h)
 	lv.hud.objective("%s    %d / %d" % [d.goal, got.size(), _nodes.size()])
 	return near < 14.0 or d.main
+
+
+## The thing beside him that waits for a blow: with no enemy near his blow turns
+## to it, wherever the mouse points. INF: there is none.
+func to_strike(h: SliceHero) -> Vector3:
+	var best := Vector3.INF
+	if d.by == "blow" and entered and not done and not waits():
+		for i in _nodes.size():
+			var at := _nodes[i].position
+			if not i in got and absf(at.y - h.position.y) < 2.5 and h.position.distance_to(at) < minf(3.2, h.position.distance_to(best)):
+				best = at
+	return best
+
+
+## Beside one that wants a blow or a god's gift: which button that is. Not while
+## somebody is at his throat.
+func _tell(h: SliceHero) -> void:
+	for i in _nodes.size():
+		var at := _nodes[i].position
+		if i in got or absf(at.y - h.position.y) > 2.5 or Vector2(at.x - h.position.x, at.z - h.position.z).length() > (2.6 if d.by == "blow" else 5.0):
+			continue
+		if lv.demons.any(func(g): return is_instance_valid(g) and not g.dead and not g.unaware() and g.position.distance_to(h.position) < 7.0):
+			return
+		if d.by == "blow":
+			lv.tip = "[s_attack]  Strike"
+		elif lv.gifts.now() == d.by:
+			lv.tip = "[s_gift]  Use " + SliceGifts.title(d.by) if lv.gifts.ready_share() >= 1.0 else ""
+		elif d.by in lv.gifts.have:
+			lv.tip = "Hold [s_gift]  Change to " + SliceGifts.title(d.by)
+		return
 
 
 func _touches(i: int, more := 0.0) -> bool:
@@ -237,7 +270,7 @@ func _run(dt: float) -> bool:
 			lv.tip = "[s_interact]  " + d.begin
 			if Input.is_action_just_pressed("s_interact") and h.input_enabled:
 				begin_run()
-		if h.position.distance_to(at) > 14.0 and not d.main:
+		if h.position.distance_to(at) > 7.0 and not d.main: # a race he may leave alone has the word only at its bell
 			return false
 		lv.hud.objective(d.goal + ("    Best %.1f s" % best if best > 0.0 else ""))
 		return true

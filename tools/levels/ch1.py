@@ -63,7 +63,7 @@ def border():
         "rama": {"look": "prince", "tint": "7f93a8", "at": [2.0, 7.6], "face": [0, -5.5], "bow": True}, "lakshmana": {"look": "prince", "at": [3.5, 7.4], "face": [0, -5.5], "bow": True},
     }, [
         shot(5.0, ["angada", -0.95, 1.95, -2.3], ["sugriva", 0, 1.2, 0], to=["angada", -0.8, 1.85, -1.9], fov=36, sky=["sunrise", "clear"], says=("Angada", "That is my uncle. He stands as my father stands."), do={"sugriva": {"eyes": "angada"}}, fx=[[0.3, "sound:bell", -10.0, 0.8]]),
-        shot(4.5, ["sugriva", 1.1, 1.55, 3.3], ["sugriva", -0.25, 1.35, 0], to=["sugriva", 0.95, 1.55, 2.9], says=("Sugriva", "You there, upon the rock! Whose son are you?"), **them),
+        shot(4.5, ["sugriva", 1.1, 1.55, 3.3], ["sugriva", -0.25, 1.35, 0], to=["sugriva", 0.95, 1.55, 2.9], says=("Sugriva", "You there, on the hill! Whose son are you?"), **them),
         shot(4.5, ["angada", 0.9, 1.5, 2.2], ["angada", 0, 1.54, 0], to=["angada", 0.75, 1.5, 1.9], says=("Angada", "I am Angada. I am the son of Vali."), do={"angada": {"eyes": "sugriva"}}, **him),
         shot(5.5, ["sugriva", 0.9, 1.55, 2.5], ["sugriva", 0, 1.52, 0], to=["sugriva", 0.7, 1.55, 2.1], says=("Sugriva", "Angada. I carried you on these shoulders before you could walk."), do={"sugriva": {"bend": 0.12, "clip": "Idle_Talking"}}, **them),
         shot(5.5, ["sugriva", 0.7, 1.55, 2.1], ["sugriva", 0, 1.52, 0], to=["sugriva", 0.6, 1.55, 1.85], says=("Sugriva", "Go home, child. I beg you, be inside the walls before evening."), cut=False, **them),

@@ -189,7 +189,7 @@ func _great_tree() -> void:
 	for q in great.slice(0, 2): # the third stands in Vikata's ring
 		_put(lv.world.collide(q.at + Vector3(-1.1, 0, -0.7), 0.5).p)
 		await _wait(0.3)
-		t._check(lv.tip.contains("Eight Watchers"), "%s: %s" % [q.at, lv.tip])
+		t._check(lv.tip.contains("captive scouts"), "%s: %s" % [q.at, lv.tip])
 	await _tap("s_interact")
 	t._check(h.uproot.is_empty(), "he cannot lift it yet")
 	dv.deed("help", "watchers")

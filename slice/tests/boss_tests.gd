@@ -11,7 +11,7 @@ func run(tests: Node, level: SliceLevel) -> void:
 	t = tests
 	lv = level
 	h = lv.hero
-	t.main._begin()
+	await t.main._begin()
 	await _frames(5)
 	for d in lv.demons.duplicate():
 		d.queue_free()

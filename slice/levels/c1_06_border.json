@@ -239,7 +239,7 @@
 					"from": ["sugriva", 1.1, 1.55, 3.3],
 					"at": ["sugriva", -0.25, 1.35, 0],
 					"to": ["sugriva", 0.95, 1.55, 2.9],
-					"says": ["Sugriva", "You there, upon the rock! Whose son are you?"],
+					"says": ["Sugriva", "You there, on the hill! Whose son are you?"],
 					"fov": 30,
 					"speaker": "sugriva"
 				},
