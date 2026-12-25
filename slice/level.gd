@@ -1347,7 +1347,12 @@ func _build_story_props() -> void:
 	ash.uv1_scale = Vector3.ONE * 1.6
 	ash.roughness = 1.0
 	var kin := load("res://slice/assets/angada/angada_shadow.glb") as PackedScene
-	for p in plan.d.fallen:
+	var lost := ["citizen1", "soldier", "citizen3", "scout", "citizen2"]
+	for i in plan.d.fallen.size():
+		var p: Array = plan.d.fallen[i]
+		if PolyGame.on:
+			_lay_down(lost[i % lost.size()], ground(p))
+			continue
 		var c := kin.instantiate() as Node3D
 		c.scale = Vector3.ONE * randf_range(0.8, 0.95)
 		c.position = ground(p)
@@ -2784,6 +2789,25 @@ func lay_spear(at: Vector3) -> void:
 	laid.append({"node": n, "t": 0.0})
 
 
+## One of his people who died here. He lies as he fell, in his own clothes, dark with soot.
+func _lay_down(who: String, at: Vector3) -> void:
+	var c := PolyAngada.figure(who, "Death01")
+	c.position = at
+	c.rotation.y = randf() * TAU
+	add_child(c)
+	var ap := c.get_meta("anim") as AnimationPlayer
+	ap.seek(ap.get_animation("Death01").length - 0.01, true)
+	ap.pause()
+	var soot := StandardMaterial3D.new()
+	soot.albedo_color = Color(0.05, 0.04, 0.035, 0.5)
+	soot.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	soot.roughness = 1.0
+	for m in SliceActor._all(c, "MeshInstance3D"):
+		m.material_overlay = soot
+		m.layers = 16 # the stain lies on the ground, it does not paint him
+	SliceFx.stain(self, at, 2.0)
+
+
 # ------------------------------------------------------------------ young palms
 ## Slim young palms he can tear out and swing. They grow back after a while.
 var palms: Array = []
@@ -2794,7 +2818,7 @@ func _plant_palms() -> void:
 	for i in all.size():
 		var at := ground(all[i])
 		var great: bool = i >= plan.d.palms.size()
-		var n := young_palm(GREAT if great else YOUNG)
+		var n := young_palm(GREAT if great else YOUNG, true)
 		add_child(n)
 		n.position = at
 		n.rotation.y = i * 1.7
@@ -2806,7 +2830,8 @@ const GREAT := 5.6 ## only the power of the uprooted tree moves one of these
 
 
 ## A palm of his own height and a half, standing with its foot at the origin.
-func young_palm(high := YOUNG) -> Node3D:
+## rooted: its leaves fold aside like those of any tree when they hide a fight; in his arms they never do.
+func young_palm(high := YOUNG, rooted := false) -> Node3D:
 	const KIND := "k_arecanut1"
 	_mm_load(KIND)
 	var e: Dictionary = _mm[KIND][0]
@@ -2816,7 +2841,7 @@ func young_palm(high := YOUNG) -> Node3D:
 	var root := Node3D.new()
 	for part in e.parts:
 		var m := MeshInstance3D.new()
-		m.mesh = _palm_mesh(part[0], KIND)
+		m.mesh = _see_through(part[0], KIND) if rooted else _palm_mesh(part[0], KIND)
 		m.transform = Transform3D(Basis().scaled(Vector3.ONE * sc), Vector3(-foot.x, 0, -foot.z) * sc) * (part[1] as Transform3D)
 		root.add_child(m)
 	return root
