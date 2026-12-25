@@ -101,6 +101,7 @@ My choice: some lines are ours, not Valmiki's, to join the verses: Vibhishana's 
 - Whoever speaks while you gather or carry is named properly ("Little vanara", not "child").
 - **Narantaka and Indrajit could stop fighting.** When Angada stood close to them they ran out of moves they were allowed to use, and stood there until he walked off. Now a boss always has an answer, or gives ground. The test player checks it in every boss fight.
 - In the honey feast Nila said words that belong to Dadhimukha. He has his own now, my choice: "Now a son of Fire, my prince!"
+- Maya's golden weights are golden. They were blocks of grey stone.
 - A new guide comes with the build, with what to look at first.
 
 ### 25 December 2026, 05:05

@@ -194,6 +194,8 @@ func say(th: Thing) -> String:
 	var n: String = th.d.name
 	for a in ["A ", "An ", "The "]:
 		n = n.trim_prefix(a)
+	if th.kind == "cargo": # the level's file writes it as a title
+		n = n.left(1).to_lower() + n.substr(1)
 	return "[s_interact]  %s the %s" % ["Take up" if th.d.has("arms") else "Lift", n]
 
 

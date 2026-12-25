@@ -147,7 +147,7 @@ def golden_grove():
            rounds=[{"at": [L.at(1, -3, 2), L.at(1, 0, 4), L.at(1, 3, 2)], "sign": "shadow", "foes": [["ghoul"] + L.at(1, -4, 4), ["ghoul"] + L.at(1, 4, 4)]},
                    {"at": [L.at(1, -4, 0), L.at(1, -2, 4), L.at(1, 2, 4), L.at(1, 4, 0)], "sign": "eyes", "foes": [["warrior"] + L.at(1, -4, 4), ["ghoul"] + L.at(1, 4, 4)]}],
            intro="Three boys call your name with one voice. Gold can copy a face. It cannot cast the shadow of a living child.", done=("Two are found", "\"I called and called,\" says Laghu, \"and only my own voice came back.\""))
-    L.step("carry", "plates1", "Two Stones", 2, "Set the golden weights on the plates", items=[L.at(2, -5, -2), L.at(3, 2, 2)], to=[L.at(2, -2, 4) + [0.1], L.at(2, 3, 4) + [0.1]], what="block", name="Golden weight", pace=0.65,
+    L.step("carry", "plates1", "Two Stones", 2, "Set the golden weights on the plates", items=[L.at(2, -5, -2), L.at(3, 2, 2)], to=[L.at(2, -2, 4) + [0.1], L.at(2, 3, 4) + [0.1]], what="weight", name="Golden weight", pace=0.65,
            intro="Two great plates lie in the floor. The door obeys only when both bear a weight.", done=("The door opens", "Cool air comes through it, and the scent of real flowers."))
     L.fight("guards", "Hollow Guards", 3, "warrior archer warrior warrior", "Break the hollow guards", done=("There is no one inside the armour", "Maya's will still moves them, though he has been dead for an age."))
     L.step("marks", "leaves", "The Bridge That Hides", 4, "Collect the golden leaves", what="plate", marks=[L.at(4, -4, 2), L.at(4, 4, 2), L.at(4, 0, 5), L.at(5, 2, -3), L.at(5, -3, 2)], done=("Five leaves, five notes", "Together they are a song that a builder made for the one he loved. A stone slides away."))

@@ -96,7 +96,7 @@
 			"done": {"title": "The door opens", "lore": "Cool air comes through it, and the scent of real flowers."},
 			"items": [[-3, 32], [18, 48]],
 			"to": [[0, 38, 0.1], [5, 38, 0.1]],
-			"what": "block",
+			"what": "weight",
 			"name": "Golden weight",
 			"pace": 0.65,
 			"intro": "Two great plates lie in the floor. The door obeys only when both bear a weight.",
