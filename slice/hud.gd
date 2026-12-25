@@ -294,6 +294,15 @@ func toast(t: String) -> void:
 	_toast_tw.tween_property(_toast, "modulate:a", 0.0, 0.6)
 
 
+## The strip hangs below a title, so that neither covers the other.
+func _toast_place() -> void:
+	if _toast.modulate.a <= 0.0:
+		return
+	if story_box.modulate.a > 0.02 and story_box.offset_top > 0.0: # not the low one
+		_toast.offset_top = maxf(_toast.offset_top, story_box.offset_bottom + 10.0)
+		_toast.offset_bottom = _toast.offset_top + 50.0
+
+
 ## A small flame in the corner: the journey is saved.
 func saved() -> void:
 	if _saved == null:
@@ -416,6 +425,7 @@ func show_fps(on: bool) -> void:
 func _process(dt: float) -> void:
 	if fps_label and fps_label.visible:
 		fps_label.text = "%d FPS" % Engine.get_frames_per_second()
+	_toast_place()
 	if level == null or level.hero == null:
 		return
 	var real := dt / maxf(Engine.time_scale, 0.01) # slow motion must not slow the signs
