@@ -12,7 +12,7 @@ extends Node3D
 ##                from, to: where the camera stands and moves; at, till: what it looks at
 ##   do           id -> {kneel (0 or 1), on [id, "L", 0..1] (worn on that arm), clip, act, pose [clip, from sec, to sec], go [x, up, z], over secs, ease, face, eyes, sink, bend, hands {"L": place},
 ##                 show, draw 0..1 (the arrow on the string), size}
-##                 grow (to this size), fallen (1 on his back, 0 he rises; the cast says it first)
+##                 grow (to this size), fallen (1 on his back, 0 he rises; the cast says it first, and with "bed" how high he lies)
 ##   fx           [seconds, kind, place, strength]: kinds of fx.gd, and shaft and lamp (with a colour), hills (fires answer from so many hills, within so many seconds), flash, quake, clash, sound:<name>, petals, lamps
 
 signal over
@@ -292,7 +292,8 @@ func _armlet() -> Node3D:
 
 ## One who lies there lies on the earth itself: turned to its slope, and let down
 ## until his back or his head touches it. (His feet do not count: he keeps a stance.)
-func _rests(f: SliceActor) -> void:
+## bed: how high what he lies on stands above the ground.
+static func _rests(f: SliceActor, lv: SliceLevel, bed := 0.0) -> void:
 	var seen: int = f.get_meta("laid", 0)
 	f.set_meta("laid", seen + 1)
 	if seen > 3: # once, while the picture is still dark: his breath must not lift him
@@ -306,7 +307,7 @@ func _rests(f: SliceActor) -> void:
 		var i := f.skel.find_bone(b)
 		if i >= 0:
 			var at := f.skel.global_transform * f.skel.get_bone_global_pose(i).origin
-			gap = minf(gap, at.y - lv.height_at(at.x, at.z) - 0.13 * f.scale.y)
+			gap = minf(gap, at.y - lv.height_at(at.x, at.z) - bed - 0.13 * f.scale.y)
 	if gap < 5.0:
 		f.global_position.y -= gap
 
@@ -583,7 +584,7 @@ func _acts(id: String, f: Node3D, n: Dictionary, k: float, dt: float) -> void:
 			x_ = move_toward(x_, -1.45 if float(n.fallen) > 0.5 else 0.0, dt * 0.75)
 		f.rotation.x = x_
 		if x_ < -1.4 and not n.has("go"):
-			_rests(f)
+			_rests(f, lv, float(d.cast[id].get("bed", 0.0)))
 	if n.has("lies"): # he topples backwards, stiff as a tree
 		var t_ := (_t - float(n.get("wait", 0.0))) / float(n.lies)
 		var x := pow(clampf(t_, 0.0, 1.0), 3.0) # slowly at first, then with all his weight

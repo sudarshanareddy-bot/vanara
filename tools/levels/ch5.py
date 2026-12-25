@@ -361,8 +361,20 @@ def falsesita():
               source="Valmiki, Yuddha Kanda 81 to 84, and a side story", intro="Before the eyes of the host, Indrajit has cut down Sita in his chariot. No one is fighting any more.", goal="Learn the truth")
     L.lamp("tent", "Where Rama Fell", 0, 6, 1)
     L.lamp("mist", "The Field of Lies", 3, 5, -4)
-    L.d["folk"] += [{"at": L.at(0, -1, 3.4), "yaw": 100, "look": "prince", "tint": "7f93a8", "lies": True, "when": ["!done:truth"]}]
-    L.folk(0, "prince@lakshmana king:f2d2a4 jambavan@jambavan hanuman runner", 6.6, turn=130, arc=230, clip="Idle_Hurt", when=["!done:truth"])
+    L.d["folk"] += [{"at": L.at(0, -1, 3.4), "yaw": 100, "look": "prince", "tint": "7f93a8", "lies": True, "when": ["!done:friends"]}]
+    L.folk(0, "prince@lakshmana king:f2d2a4 jambavan@jambavan hanuman runner", 6.6, turn=130, arc=230, clip="Idle_Hurt", when=["!done:friends"])
+    # where she fell: the host stands round her without a word, and leaves the side open from which Angada comes with the sun behind him
+    turn = 34
+    def put(x, z):
+        k = math.radians(turn)
+        z += 2.7  # the bier stands beyond the place to which Vibhishana is led
+        return L.at(4, round(x * math.cos(k) + z * math.sin(k), 2), round(z * math.cos(k) - x * math.sin(k), 2))
+    mourn = {"rama": (0.75, 1.5, "prince", "7f93a8"), "lakshmana": (-0.35, 2.3, "prince", ""), "hanuman": (-2.3, 1.2, "hanuman", ""), "king": (2.7, 1.3, "king", "f2d2a4"), "jambavan": (3.7, -0.2, "jambavan", ""),
+             "r1": (-3.4, 0.0, "runner", "d8b080"), "r2": (-3.9, 2.2, "runner", "b8a088"), "r3": (1.5, 3.4, "runner", "c09868"), "r4": (-1.5, 3.8, "runner", "e0dcd0"), "r5": (4.4, 2.0, "runner", "c0a070")}
+    for who, (x, z, look, tint) in mourn.items():
+        for clip, when in (("Idle_Hurt", ["done:friends", "!entered:maya"]), ("Idle", ["done:maya"])):
+            L.d["folk"].append({"at": put(x, z), "yaw": round(math.degrees(math.atan2(-x, -z))) % 360 + turn, "look": look, **({"tint": tint} if tint else {}), **({"who": who} if who in ("lakshmana", "jambavan") else {}), "clip": clip, "when": when})
+    L.d["folk"].append({"at": put(-0.82, 0), "yaw": turn - 90, "look": "sita", "lies": True, "bed": 0.3, "when": ["!done:truth"]})
     L.talk("lie", "vibhishana", 0, [
         ("vibhishana", "It is not true, Angada. She lives."),
         ("angada", "Hanuman saw her die. He stood as near to her as I stand to you."),
@@ -375,9 +387,23 @@ def falsesita():
     L.step("gift", "surya", "The Hour of the Sun", 2, "Pray for light", area=L.at(2, 0, 4) + [5], gives="surya", says="On Rishyamukha I gave you light to see your uncle by. You have used it well. Take it again, Angada. No lie can stand in it.", sky={"time": "morning", "weather": "mist"}, done=("Surya's sunlight", "Once it showed him a brother who was weeping. Today it must show him a lie."))
     L.step("alike", "friends", "A Field Full of Lies", 3, "Find your true companions", look="runner", verb="Take his hand", right="My prince! It is I! Believe me!", wrong="Come closer, my prince.",
            rounds=[{"at": [L.at(3, -3, 2), L.at(3, 0, 4), L.at(3, 3, 2)], "sign": "shadow", "foes": [["ghoul"] + L.at(3, -4, 4), ["warrior"] + L.at(3, 4, 4)]}, {"at": [L.at(3, -4, 0), L.at(3, -2, 4), L.at(3, 2, 4), L.at(3, 4, 0)], "sign": "smoke", "foes": [["ghoul"] + L.at(3, -5, 3), ["sorcerer"] + L.at(3, 5, 3)]}], intro="Rakshasas with borrowed faces walk among those who mourn.", done=("Two are true", "The others go up in smoke."))
-    L.escort("witness", "The One Whom No One Believes", 3, 4, "Bring Vibhishana to where she fell", "vibhishana", hp=190, pace=2.9, waves=[(0.4, 4, "warrior sorcerer scout"), (0.7, 4, "warrior brute archer")], asks="If I have lied to you, let your host kill me there.", thanks="Here. Now raise your light, son of Vali.", danger="My nephew has found me!", done=("There she lies", "In yellow silk, and quite still. The whole host is watching you."))
-    L.step("marks", "truth", "Under the Light of the Sun", 4, "Turn the sunlight on the body", what="black_banner", by="surya", marks=[L.at(4, 0, 4)], done=("Smoke", "Smoke! Only smoke. She lives, Angada! Sita lives!"))
-    L.stand("vibhishana", 4, 3, 3)
+    L.escort("witness", "The One Whom No One Believes", 3, 4, "Bring Vibhishana to where she fell", "vibhishana", hp=190, pace=2.9, waves=[(0.4, 4, "warrior sorcerer scout"), (0.7, 4, "warrior brute archer")], asks="If I have lied to you, let your host kill me there.", thanks="Here. Now raise your light, son of Vali.", danger="My nephew has found me!", done=("There she lies", "Under a white cloth, and quite still. The whole host is watching you."))
+    L.step("marks", "truth", "Under the Light of the Sun", 4, "Turn the sunlight on the body", what="shroud", by="surya", marks=[put(0, 0) + [0, turn]], intro="The host stands round her, and no one speaks. Only Surya's light can show what she is.")
+    here = {w: {"look": v[2], "at": [v[0], v[1]], "face": [0, 0], **({"tint": v[3]} if v[3] else {})} for w, v in mourn.items()}
+    bowed = {w: {"bend": 0.5, "eyes": [0.7, 0.5, 0]} for w in ("lakshmana", "hanuman", "king", "jambavan", "r1", "r2", "r3", "r4", "r5")}
+    up = {w: {"bend": 0.0, "eyes": [0, 2.4, 0]} for w in bowed}
+    L.scene("maya", "Smoke", 4, {
+        **here, "angada": {"at": [-0.9, -3.3], "face": [0, 0]}, "vibhishana": {"at": [1.5, -2.9], "face": [0, 0]},
+        "sita": {"at": [-0.82, 0.3, 0], "face": [-9, 0], "fallen": 1, "bed": 0.3}, "cloth": {"look": "prop:shroud", "at": [0, 0], "face": [0, 9]}, "empty": {"look": "prop:shroud_fallen", "at": [0, 0], "face": [0, 9], "hidden": True},
+    }, [
+        shot(5.0, [-2.6, 1.9, -6.0], [0.2, 0.9, 0.6], to=[-2.2, 1.8, -5.3], fov=44, sky=["sunrise", "clear"], do={**bowed, "sita": {"hands": {"L": ["sita", 0.05, 0.30, -0.98], "R": ["sita", -0.05, 0.27, -0.92]}}, "rama": {"kneel": 1, "bend": 0.4, "eyes": [0.7, 0.5, 0]}, "angada": {"hands": {"R": ["angada", -0.24, 1.62, 0.5]}}}, fx=[[0.1, "sound:drone", -10.0, 0.9], [2.4, "gold", ["angada", -0.24, 1.75, 0.55], 0.7]], says=("Vibhishana", "Now, son of Vali. Let the sun look at her.")),
+        shot(4.6, [1.5, 1.35, -1.9], [0.45, 0.5, 0], to=[1.3, 1.25, -1.6], fov=38, do={"angada": {}}, fx=[[0.3, "gold", [0.6, 0.75, 0], 0.7], [1.9, "sound:wind", -6.0, 0.6], *[[2.0 + 0.2 * i, "smoke", [[0.7, 0.45, 0], [-0.5, 0.4, 0.1], [0.3, 0.45, -0.1], [0.0, 0.4, 0.1]][i % 4], 0.6 + 0.05 * i] for i in range(13)]]),
+        shot(4.8, [-1.9, 1.7, -3.0], [0.1, 0.8, 0.3], to=[-1.6, 1.6, -2.6], fov=42, do={"sita": {"show": False}, "cloth": {"show": False}, "empty": {"show": True}}, fx=[[0.0, "smoke", [0.5, 0.45, 0], 1.3], [0.0, "smoke", [-0.3, 0.45, 0], 1.2], [0.1, "sound:wind", -2.0, 0.7], *[[0.2 + 0.3 * i, "smoke", [[0.4, 0.5, 0], [-0.4, 0.45, 0], [0.0, 0.6, 0]][i % 3], 1.1 - 0.13 * i] for i in range(6)]], says=("", "There was no one there. Only smoke, and an empty cloth.")),
+        shot(5.0, [0.1, 1.35, -1.3], ["rama", 0, 1.3, 0], to=[0.2, 1.6, -1.0], till=["rama", 0, 1.75, 0], fov=36, speaker="rama", do={**up, "rama": {"kneel": 0, "bend": 0.0, "eyes": [1.4, 1.75, -3]}}, says=("Rama", "Then she lives?")),
+        shot(6.0, [0.4, 1.8, -0.9], ["vibhishana", 0, 1.6, 0], to=[0.6, 1.8, -1.2], fov=36, speaker="vibhishana", do={"vibhishana": {"eyes": "rama"}}, says=("Vibhishana", "She lives, my lord. It was only smoke. My brother would see Lanka burn before he let her come to harm.")),
+        shot(4.6, [-3.6, 1.5, -3.8], [0.3, 1.1, 0.6], to=[-4.4, 2.4, -5.0], till=[0.2, 1.9, 2], fov=50, do={"rama": {"eyes": "vibhishana"}, "angada": {"eyes": "rama"}}, fx=[[0.2, "sound:conch", -6.0, 1.0]]),
+    ], turn=turn, dx=round(2.7 * math.sin(math.radians(turn)), 2), dz=round(2.7 * math.cos(math.radians(turn)), 2), goal="Go to Rama", area=L.at(4) + [12])
+    L.stand("vibhishana", 4, *[round(a - b, 2) for a, b in zip(put(1.5, -2.9), L.at(4))])
     L.talk("grove", "vibhishana", 4, [
         ("vibhishana", "He wanted our grief, so that no one would look for him. He is in the grove of Nikumbhila. If he completes his sacrifice there, no weapon in the three worlds will ever kill him."),
         ("angada", "How long have we?"),
