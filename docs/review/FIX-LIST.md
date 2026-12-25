@@ -101,6 +101,7 @@ Build reviewed: Combo Test 3, commit c0ba857 (25 Dec, 16:50). Items first seen o
 | 86 | B | Kumbhakarna Awakes (level 36) | "He has stepped over the wall of Lanka, tall as a mountain, and the whole host flees from him." He is nowhere to be seen, and a few vanaras stand on a meadow. | His dark shape in the haze behind the wall from the first step, nearer each time; the ground shakes; dozens run past Angada. | Looks | sent | 36-rally |
 | 87 | C | Diamond Tusk (level 35), when he tears out his crystals | The camera stands behind the dust wall of the arena; one sees only grey streaks. | The dust wall thins before the camera. | Fights | sent | 35-vajra |
 | 88 | B | The Fall of Kumbhakarna (level 37), before the fight | "Bring ropes to the three companies": the rings lie on an empty field, and nobody takes the rope. The climb itself is good now. | A handful of vanaras at each place who take the rope and stretch it; these ropes then hold the giant. | Looks | sent | 37-kumbhakarna |
+| 89 | A | The War Falls Silent (level 39), the truth under the sun | "There she lies, in yellow silk, and quite still. The whole host is watching you", "Turn the sunlight on the body". There is no body: the level file sets a black banner there. No host is watching, only Vibhishana stands on a meadow with a log and a jar. | A figure in yellow silk on the ground, the host in a silent ring, Rama among them; the light touches her, and she turns to smoke. | Looks | sent | 39-false-sita |
 
 ## Seen only small, look again after the build
 
@@ -109,4 +110,4 @@ Build reviewed: Combo Test 3, commit c0ba857 (25 Dec, 16:50). Items first seen o
 ## Progress
 
 The review goes on since Combo Test 3 is out (25 Dec, 16:56 Stockholm time).
-Seen so far: levels 1 to 38 (21, 37 and 38 without the end of the fight). Next: 39 and on in order.
+Seen so far: levels 1 to 39 (21 without the end of the fight). Next: 40 and on in order.
