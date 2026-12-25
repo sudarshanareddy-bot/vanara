@@ -60,8 +60,8 @@ def mahendra():
 def camp():
     L = Level("c3_34_camp", 34, 3, "Waiting for Hanuman", [(-6, 0, 9), (10, 14, 7), (0, 34, 8), (-9, 46, 7), (6, 60, 8), (-7, 80, 9)],
               realm="shore", sky=("day", "clear"), source="Side story", intro="No food, no water and no news. All of them look to Angada, and he can fight none of it.", goal="Build a camp on the shore")
-    L.coast(-19)  # the sea is in sight from the camp
-    L.stacks((-25, 14, 2.4, 1.6), (-29, -6, 3.0, 3.2), (-27, 52, 2.4, 1.2), (-33, 76, 3.2, 4.0))
+    L.coast(-15.5)  # the sea is in sight from the camp
+    L.stacks((-23, 14, 2.4, 1.6), (-29, -6, 3.0, 3.2), (-27, 52, 2.4, 1.2), (-33, 76, 3.2, 4.0))
     L.build("hut", 0, 11, 6, -1.8, 0.9)
     L.build("hut", 0, -3, 12, 2.6, 0.9)
     L.build("pillar_carved", 3, -8, 3, 0.5, 0.85)

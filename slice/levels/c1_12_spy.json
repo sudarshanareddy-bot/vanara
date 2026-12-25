@@ -153,7 +153,7 @@
 				"angada": {"at": [0, 0.4], "face": [0, 4]},
 				"shuka": {"look": "runner", "tint": "9ab87a", "at": [0, 3.6], "face": [0, 0]},
 				"chapala": {"look": "chapala", "at": [-2.0, -1.2], "face": [0, 4]},
-				"bird": {"look": "parrot", "tint": "6ab04a", "at": [0, 1.3, 3.6], "face": [6, 14], "hidden": true, "clip": "flap"}
+				"bird": {"look": "parrot", "at": [0, 1.3, 3.6], "face": [6, 14], "hidden": true, "clip": "flap"}
 			},
 			"shots": [
 				{

@@ -22,7 +22,7 @@ const LOOKS := {
 	"kumbhakarna": {"rakshasa": "brute", "tall": 4.4, "tint": Color(0.75, 0.6, 0.5), "bare": true},
 	"rakshasa": {"rakshasa": "warrior", "tall": 1.0, "tint": Color.WHITE, "bare": true},
 	"vulture": {"bird": 1.06, "own": "vulture", "bare": true}, # Sampati: tools/animals/vulture.py
-	"parrot": {"bird": 0.75, "bare": true}, # Shuka, when he flies
+	"parrot": {"bird": 1.15, "own": "parrot", "bare": true}, # Shuka, when he flies: tools/animals/parrot.py
 }
 const FAR := 4 ## layers of fur when seen from the game's camera
 const NEAR := 14 ## and when the camera leans in for a talk
@@ -102,6 +102,7 @@ func _demon(l: Dictionary) -> void:
 
 const BIRD_CLIPS := {
 	"eagle": {"Idle": "idle", "Idle_Talking": "idle", "Crouch_Idle": "idle", "Jog_Fwd": "hop", "Walk": "hop", "Leap_Fly": "flap", "fly": "glide", "flap": "flap"},
+	"parrot": {"Idle": "idle", "Idle_Talking": "talk", "Crouch_Idle": "idle", "Jog_Fwd": "hop", "Walk": "hop", "Leap_Fly": "flap", "fly": "glide", "flap": "flap"},
 	"vulture": {"Idle": "idle", "Idle_Talking": "talk", "Crouch_Idle": "crouch", "Jog_Fwd": "walk", "Walk": "walk", "Leap_Fly": "flap", "fly": "glide", "flap": "flap", "Fixing_Kneeling": "bow"},
 }
 
@@ -125,6 +126,7 @@ func _bird(size: float, kind: String) -> void:
 			own.shader = load("res://slice/poly/poly_body.gdshader")
 			own.set_shader_parameter("noise_tex", SliceRakshasa.noise())
 			own.set_shader_parameter("rough", 0.86)
+			own.set_shader_parameter("tint", Color.WHITE)
 			m.set_surface_override_material(0, own)
 	anim = _find(model, "AnimationPlayer")
 	anim_names = BIRD_CLIPS[kind].duplicate()
