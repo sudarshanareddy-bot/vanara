@@ -5,6 +5,7 @@ extends Node
 
 const DIR := "res://slice/assets/audio/"
 var _cache := {}
+static var _fetched: Array[Resource] = []
 var _pool: Array[AudioStreamPlayer] = []
 var _pool3d: Array[AudioStreamPlayer3D] = []
 var drone: AudioStreamPlayer
@@ -31,6 +32,14 @@ func _ready() -> void:
 	drone = _loop_player("drone", "Music", -6.0)
 	combat = _loop_player("combat", "Music", -60.0)
 	wind = _loop_player("wind", "Effects", -14.0)
+
+
+## Every sound is fetched before the level begins, not at the first blow.
+func fetch() -> void:
+	if _fetched.is_empty():
+		for f in ResourceLoader.list_directory(DIR):
+			if f.ends_with(".wav"):
+				_fetched.append(load(DIR + f))
 
 
 func stream(n: String, loop := false) -> AudioStream:

@@ -309,6 +309,7 @@ func open_level(id: String, place := "") -> void:
 func _begin(place := "start") -> void:
 	menu.close()
 	hud.fade.color.a = 1.0
+	await SliceWarm.run(level)
 	level.progress.keeps = not SliceDesk.trying
 	level.start_play(place)
 	if SliceDesk.trying and SliceDesk.from != Vector3.INF:

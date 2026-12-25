@@ -33,6 +33,17 @@ var _petals := 0.0
 var _flash := 0.0
 
 
+static var _shader: Shader
+
+static func dome_mat() -> ShaderMaterial:
+	if _shader == null:
+		_shader = Shader.new()
+		_shader.code = DOME
+	var m := ShaderMaterial.new()
+	m.shader = _shader
+	return m
+
+
 func setup(level: SliceLevel) -> void:
 	lv = level
 	visible = false
@@ -45,9 +56,7 @@ func setup(level: SliceLevel) -> void:
 	s.radius = WIDE + 0.12
 	s.height = s.radius * 2.0
 	m.mesh = s
-	_dome = ShaderMaterial.new()
-	_dome.shader = Shader.new()
-	_dome.shader.code = DOME
+	_dome = dome_mat()
 	m.material_override = _dome
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	m.position.y = 0.95
