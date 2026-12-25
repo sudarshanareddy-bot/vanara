@@ -278,6 +278,7 @@ func _use_vayu(h: SliceHero, dir: Vector3) -> float:
 		SliceGodFx.updraft(lv, h.position - Vector3(0, 1.2, 0), 5.5, col("vayu"))
 	SliceGodFx.gust(lv, h.position + dir * 0.4, dir, LONG, 90.0, Color(col("vayu"), 0.95))
 	lv.kick(0.12)
+	lv.loose.blast(h.position + dir * 4.5, 5.0, 24.0)
 	var hit := _before(h, dir, LONG, 90.0)
 	var fire: bool = hit.any(func(d): return has(d, "fire"))
 	for d in hit:

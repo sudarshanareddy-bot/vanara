@@ -288,8 +288,8 @@ func _snare() -> void:
 	t._check(h.caught == null and h.mover.grounded() and h.position.y < tr.at.y + 0.3, "he bites himself free")
 	t._check(lv.hud.held() == 0.0, "and no circle stays on him")
 	lv.traps.clear()
-	h.revive(lv.ground([-4, 12]))
-	var d := _foe(lv.ground([-4, 2.0]), 80.0)
+	h.revive(lv.ground([-4, 1])) # from the other side: here nothing makes him go round
+	var d := _foe(lv.ground([-4, 8.6]), 80.0)
 	await _wait(1.8)
 	t._check(d.seized and d.state == "held", "a hunter hangs in it (%s)" % d.state)
 	var was := d.hp

@@ -4,6 +4,11 @@ Newest first. One entry for each round of work. "My choice" marks what Claude de
 
 ## 25 December 2026, the night build
 
+### Round 4 (01:50): things have weight
+- Slain rakshasas fall by their own weight: they fold over steps, slide off edges and lie the way the ground lies, before they burn to ash.
+- Pots, stones, logs, fire pots and boulders lie about in every level. Run into a pot and it rolls off and breaks on the next one. A blow, a boss's slam or Vayu's wind sends them flying. A boulder makes you walk round it.
+- Arrows and spears stay where they land and quiver. A blow against stone strikes sparks, against wood it strikes chips.
+
 ### Round 3 (01:20): the gifts teach themselves
 - **Vayu.** Right after the prayer an old granite bridge stands in the way, its slabs fallen. Leaves stream across the gap. Two jumps fall short; two jumps and the wind carry him over. In The Valley Trial the bridge has two gaps, and Vikata's men stand near the far edge, so that the wind can throw them off.
 - **The Ocean.** In The Squirrel the sea stands across the way like a wall and opens where Angada holds up his hand. Then waves come running, and he parts them. After that comes the fight with foes held up in the water.

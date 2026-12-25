@@ -2205,6 +2205,9 @@ func hero_strike(h: SliceHero, c: Dictionary) -> void:
 		any = true
 		killed = killed or d.dead
 	grove.struck(h, c, any)
+	loose.hit(h, c)
+	if not any:
+		_strike_wall(h, c)
 	gifts.struck(h, c)
 	traps.struck(h, c)
 	devotion.struck(h, c)
@@ -2782,6 +2785,7 @@ func ground_impact(pos: Vector3, power: float) -> void:
 	SliceFx.burst(self, pos + Vector3(0, 0.1, 0), "stones", Vector3.UP, minf(power, 2.0) * 0.8)
 	SliceBits.of(self).wave(pos, 1.7 + 1.5 * power, (SliceFx.earth_at(self, pos)[0] as Color).lerp(Color(0.84, 0.77, 0.66), 0.45), 0.42, false, 0.5 / sqrt(maxf(power, 1.0)))
 	audio.play_at("slam", pos, -2.0 + power * 2.0, 1.0 / sqrt(power))
+	loose.blast(pos, 1.2 + 1.3 * power, 14.0 * power)
 	kick(0.2 * power)
 
 
@@ -2992,10 +2996,60 @@ func _tick_bolts(dt: float) -> void:
 				hit = true
 		var gp := b.global_position
 		hit = hit or allies.stops(gp, bd.dmg)
-		if hit or bd.life <= 0.0 or (bd.life < 2.9 and world.solid(gp)):
+		var stops: bool = bd.life < 2.9 and world.solid(gp)
+		if not hit and stops and bd.fx == "dust": # it stays where it went in, and quivers
+			_stick(b, bd.dir)
+			SliceFx.burst(self, gp, "dust", -bd.dir, 0.35)
+			audio.play_at("step", gp, -6.0, 1.8)
+			bolts.erase(bd)
+			continue
+		if hit or bd.life <= 0.0 or stops:
 			SliceFx.burst(self, gp, bd.fx, Vector3.UP, 0.6)
 			b.queue_free()
 			bolts.erase(bd)
+
+
+var _stuck: Array = []
+
+
+func _stick(b: Node3D, dir: Vector3) -> void:
+	b.global_position -= dir * 0.12
+	var axis := dir.cross(Vector3.UP).normalized() if absf(dir.y) < 0.95 else Vector3.RIGHT
+	var was := b.global_basis
+	var tw := b.create_tween()
+	tw.tween_method(func(k: float) -> void: b.global_basis = Basis(axis, sin(k * 60.0) * 0.09 * (1.0 - k) * (1.0 - k)) * was, 0.0, 1.0, 0.7)
+	tw.tween_interval(9.0)
+	tw.tween_property(b, "scale", Vector3.ONE * 0.01, 0.5)
+	tw.tween_callback(b.queue_free)
+	_stuck.append(b)
+	if _stuck.size() > 24:
+		var old: Variant = _stuck.pop_front()
+		if is_instance_valid(old):
+			old.queue_free()
+
+
+## A blow that finds no foe but a wall, a rock or a trunk: sparks or chips, and it is felt.
+func _strike_wall(h: SliceHero, c: Dictionary) -> void:
+	if not c.shape in ["arc", "line", "slam"] or c.range > 5.0:
+		return
+	var ahead := h.forward()
+	for r in [0.7, 1.1, 1.5, 1.9]:
+		if r > c.range:
+			break
+		var at: Vector3 = h.position + Vector3(0, 1.0, 0) + ahead * r
+		if not world.solid(at):
+			continue
+		var wood: bool = world.collide(at - Vector3(0, 0.6, 0), 0.4).get("limb") != null
+		var bits := SliceBits.of(self)
+		if wood:
+			SliceFx.burst(self, at, "chips", -ahead + Vector3.UP * 0.4, 0.7)
+		else:
+			bits.throw("glow", 16, at, {"dir": -ahead + Vector3.UP * 0.6, "spread": 50.0, "speed": [2.5, 7.0], "fall": 11.0, "drag": 1.0, "life": [0.2, 0.5], "size": [0.02, 0.045], "long": 1.6, "colours": [Color(3.0, 2.0, 0.8), Color(3.0, 2.8, 2.0)]})
+			bits.throw("shard", 7, at, {"dir": -ahead + Vector3.UP * 0.5, "spread": 45.0, "speed": [1.5, 4.0], "fall": 12.0, "life": [0.5, 0.9], "size": [0.03, 0.07], "floor": h.position.y, "colours": [Color(0.55, 0.5, 0.44), Color(0.4, 0.36, 0.32)]})
+		audio.play_at("hit%d" % (randi() % 3), at, -5.0, 0.6 if wood else 1.7)
+		hitstop(0.04)
+		kick(0.1)
+		return
 
 
 func _separate() -> void:

@@ -28,6 +28,7 @@ var group := ""
 var _growl_t := 0.0
 var _goal_yaw := 0.0
 var _dissolve := 0.0
+var _falls: SliceFall ## his body, once it only has its weight
 var aura: Node3D
 var sink := 0.0
 var home := Vector3.ZERO
@@ -442,6 +443,21 @@ func rouse(call_others := true) -> void:
 						d.rouse(false))
 
 
+## The blow has been seen; from here on he falls by his own weight (fall.gd).
+func _give_way() -> void:
+	if _falls or quiet or carried or lies > 0.0 or skel == null or self is SliceBoss:
+		return
+	if st_t < (0.06 if fly.length() > 5.0 else 0.2) or st_t > 0.6 or level.hero.position.distance_to(position) > 30.0:
+		return
+	var push := fly if fly != Vector3.ZERO else forward() * -1.6
+	_falls = SliceFall.begin(skel, level.world, push, tall())
+	_falls.hit_ground = func(at: Vector3, hard: float) -> void:
+		SliceFx.burst(level, at + Vector3(0, 0.1, 0), "dust", Vector3.UP, clampf(hard * 0.13, 0.3, 1.1))
+		level.audio.play_at("slam", at, clampf(-16.0 + hard, -14.0, -5.0), 1.5)
+	fly = Vector3.ZERO
+	anim.speed_scale = 0.0
+
+
 ## The smoke ring is Vikata's own fight. The camps keep out of it.
 func _shut_out() -> bool:
 	return group != "boss" and level.world.ring_r > 0.0
@@ -483,7 +499,14 @@ func tick(dt: float) -> void:
 		sink = maxf(0.0, _dissolve - 1.7)
 		if carried:
 			fly = Vector3.ZERO
-		if fly != Vector3.ZERO:
+		_give_way()
+		if _falls:
+			if not _falls.asleep and st_t < 2.6:
+				_dissolve = minf(_dissolve, 0.8 - dt)
+			var mid := _falls.middle()
+			if mid != Vector3.INF:
+				position = Vector3(mid.x, level.world.floor_at(mid, 0.2, false).y, mid.z)
+		elif fly != Vector3.ZERO:
 			_fly(dt)
 		for m in meshes:
 			for s in m.mesh.get_surface_count():
@@ -493,7 +516,10 @@ func tick(dt: float) -> void:
 		if _dissolve > 2.9:
 			queue_free()
 		tick_common(dt)
-		model.position.y = -sink * sink * 2.0
+		if _falls:
+			_falls.lower = sink * sink * 2.0
+		else:
+			model.position.y = -sink * sink * 2.0
 		return
 	refresh_space()
 	if seized:
