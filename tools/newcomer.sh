@@ -2,7 +2,7 @@
 # The newcomer in words: tools/newcomer.sh <seconds> <level id> ... : what the screen asked, from when to when, and which buttons it named.
 # *** HELPED: he did not get on alone for a minute (fights, flights and holding firm are beyond him; anything else is worth a look).
 cd "$(dirname "$0")/.."; mkdir -p /tmp/t; S=$1; shift
-printf '%s\n' "$@" | xargs -P5 -I{} sh -c 'timeout 280 godot --headless --fixed-fps 30 -- --slice-tests part=first level={} skip=0 secs='$S' > /tmp/t/{}.txt 2>&1'
+printf '%s\n' "$@" | xargs -P5 -I{} sh -c 'timeout 280 godot --headless --fixed-fps 30 -- --blocky old-world --slice-tests part=first level={} skip=0 secs='$S' > /tmp/t/{}.txt 2>&1'
 for l in "$@"; do echo "== $l"; grep "SCRIPT ERR" /tmp/t/$l.txt | sort | uniq -c| head -3
 python3 - /tmp/t/$l.txt <<'P'
 import re,sys

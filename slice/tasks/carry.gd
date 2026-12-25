@@ -142,9 +142,12 @@ func tick(dt: float) -> bool:
 			var p: Vector3 = lv.loose.place_of(t)
 			if t.state == "lies" and t.t > 1.0 and p.y < SliceCountry.WATER - 0.4: # washed away
 				lv.loose._rest(t, t.home)
+			var there := -1 # wider than the button's reach: he sets it down before his feet
 			for i in d.to.size():
-				if _open(i) and _flat(p, _at(d.to[i])) < 2.1 and t in _things:
-					_put(t, i)
+				if _open(i) and _flat(p, _at(d.to[i])) < 3.0 and (there < 0 or _flat(p, _at(d.to[i])) < _flat(p, _at(d.to[there]))):
+					there = i
+			if there >= 0 and _flat(p, t.home) > 0.6: # not where it lay from the beginning
+				_put(t, there)
 	if placed >= d.items.size():
 		_finish()
 		return false

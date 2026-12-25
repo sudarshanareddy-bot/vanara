@@ -8,6 +8,7 @@ Newest first. One entry for each round of work. "My choice" marks what Claude de
   - Beside a cage, drum, post, banner or altar the button is named, and a blow turns to the thing even if the mouse points elsewhere. A thing far from the middle of its step counts at once (the trapped animals of Mahendra did not).
   - The sign no longer goes back to the start of a step before the last leaf, basket or honey pot is found.
   - What the step asks for comes before a log beside it, and things of a later step cannot be taken yet.
+  - What he sets down before its place counts, also when it rolls a step short of it (the contest stones at home did not).
   - Riddles: the hint no longer hides the button; the rakshasas a wrong choice calls have signs.
   - Whoever is guarded calls when he is struck, and the sign turns to him.
   - After a fall the goal names the boss he has met. In a camp the nearest rakshasa has a sign when none is near.
