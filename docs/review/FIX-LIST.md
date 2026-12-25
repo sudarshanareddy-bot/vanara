@@ -105,6 +105,8 @@ Build reviewed: Combo Test 3, commit c0ba857 (25 Dec, 16:50). Items first seen o
 | 90 | A | Indrajit's Last Rite (level 40), the fight | A leaf ball of the great banyan hangs right before the camera as a black hexagon and covers up to 40 percent of the picture, four pictures in a row (about 20 seconds). | The crown of any tree between camera and fight fades or is lifted away, as it is with other trees. | Looks, Fights | sent | 40-indrajit |
 | 91 | B | Level 40, the grove | The banyan's crown is black balls on sticks, like a paper model; the broken trunks are smooth columns. The "black altars" are pale stone tables with a golden dish, the same as the good prayer stones beside them. | A dark banyan with real leaves and hanging roots; altars of black stone with bones, blood and a black flame. | Looks | sent | 40-indrajit |
 | 92 | C | First step of level 41 | Seven fighters, four bushes, a flag and a prayer stone in one picture: Angada is hardly found. | Fewer bushes on the line of battle. | Looks | sent | 41-mahaparshva |
+| 93 | A | Shuka Remembers (level 44), the fight | "He takes the shape of the Shadow Seizer", "He takes the shape of Vali. Angada does not turn away", and he never changes: the same dark Shuka from beginning to end. His whole name is Borrowed Forms, and the face of the dead father is the heart of the scene. | He really wears the body of each one, and last that of Vali; Angada lowers his mace for a breath. | Looks (bodies), Fights | sent | 44-shuka |
+| 94 | A | Level 44, the closing film | A stone pillar stands before the camera and hides Shuka while he says his last words. | Both men seen, the stone out of the way. | Fights | sent | 44-shuka |
 
 ## Seen only small, look again after the build
 
@@ -113,4 +115,4 @@ Build reviewed: Combo Test 3, commit c0ba857 (25 Dec, 16:50). Items first seen o
 ## Progress
 
 The review goes on since Combo Test 3 is out (25 Dec, 16:56 Stockholm time).
-Seen so far: levels 1 to 39 (21 without the end of the fight). Next: 40 and on in order.
+Seen so far: levels 1 to 41, 43 and 44 (21 without the end of the fight). Next: 42, 45, 46.
