@@ -92,7 +92,8 @@ func tick(dt: float) -> void:
 		f.weight = move_toward(f.weight, 1.0 if d == first else 0.0, dt * 2.5)
 		f.mat.set_shader_parameter("aware", 0.6 if d.state == "search" else clampf(d.aware, 0.0, 1.0))
 		f.mat.set_shader_parameter("show", f.show * f.weight * (1.0 - 0.65 * smoothstep(11.0, 20.0, far) * (1.0 - d.aware)))
-		if f.t <= 0.0:
+		f.node.visible = f.show * f.weight > 0.01
+		if f.t <= 0.0 and f.node.visible: # only what can be seen is measured out
 			f.t = 0.09 + 0.004 * far
 			_draw_fan(d, f.node)
 	_ghost.visible = last != Vector3.INF and not h.dead
@@ -114,12 +115,21 @@ func _who_matters() -> SliceDemon:
 	return best
 
 
+static var _fan: Shader
+
+## Made once for the whole game, not for every guard.
+static func fan_mat() -> ShaderMaterial:
+	if _fan == null:
+		_fan = Shader.new()
+		_fan.code = FAN
+	var mat := ShaderMaterial.new()
+	mat.shader = _fan
+	return mat
+
+
 func _new_fan() -> Dictionary:
 	var m := MeshInstance3D.new()
-	var mat := ShaderMaterial.new()
-	var sh := Shader.new()
-	sh.code = FAN
-	mat.shader = sh
+	var mat := fan_mat()
 	m.mesh = ArrayMesh.new()
 	m.material_override = mat
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

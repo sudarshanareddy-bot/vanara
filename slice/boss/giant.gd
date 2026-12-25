@@ -562,8 +562,7 @@ func _mark_of(col: Color) -> MeshInstance3D:
 	b.rings = 12
 	o.mesh = b
 	var m := ShaderMaterial.new()
-	m.shader = Shader.new()
-	m.shader.code = WOUND if col.b < 0.15 else HOLD
+	m.shader = SliceArena._made(WOUND if col.b < 0.15 else HOLD)
 	m.set_shader_parameter("lies", beast == null)
 	o.material_override = m
 	o.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

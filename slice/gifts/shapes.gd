@@ -106,13 +106,14 @@ void fragment() {
 
 
 static func _mat(kind: String, col: Color, blend := "blend_mix") -> ShaderMaterial:
-	if not _shaders.has(kind):
+	var id := kind + blend # one kind may be laid on in two ways
+	if not _shaders.has(id):
 		var s := Shader.new()
 		var body: String = {"beam": BEAM, "gust": GUST, "front": FRONT, "frost": FROST, "stroke": STROKE, "sign": SIGN, "shaft": SHAFT, "dawn": DAWN, "glow": GLOW}[kind]
 		s.code = body if kind == "frost" else HEAD % blend + body
-		_shaders[kind] = s
+		_shaders[id] = s
 	var m := ShaderMaterial.new()
-	m.shader = _shaders[kind]
+	m.shader = _shaders[id]
 	m.set_shader_parameter("col", col)
 	return m
 

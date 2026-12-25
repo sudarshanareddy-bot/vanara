@@ -139,10 +139,8 @@ func raise(b: SliceDemon, with_intro: bool) -> void:
 	RenderingServer.global_shader_parameter_set("fight_ring", Vector4(centre.x, centre.y, centre.z, ring_r))
 	if wall:
 		wall.queue_free()
-	var sh := Shader.new()
-	sh.code = WALL
 	var m := ShaderMaterial.new()
-	m.shader = sh
+	m.shader = _made(WALL)
 	m.set_shader_parameter("smoke", _smoke())
 	var paint: Array = WALLS.get(look, [])
 	for i in paint.size():
@@ -190,6 +188,29 @@ func _fade_wall(a: float, b: float, secs: float) -> void:
 
 
 static var _noise_tex: NoiseTexture2D
+
+
+static var _shaders := {}
+
+## Each of these is made once for the whole game, not at the moment a boss appears.
+static func _made(code: String) -> Shader:
+	if not _shaders.has(code):
+		var sh := Shader.new()
+		sh.code = code
+		_shaders[code] = sh
+	return _shaders[code]
+
+
+## Shows a speck of the wall and of the smoke on the floor (see SliceWarm).
+func warm(on: Node3D) -> void:
+	for code: String in [WALL, FLOOR]:
+		var m := MeshInstance3D.new()
+		m.mesh = QuadMesh.new()
+		var mat := ShaderMaterial.new()
+		mat.shader = _made(code)
+		mat.set_shader_parameter("smoke", _smoke())
+		m.material_override = mat
+		on.add_child(m)
 
 
 static func _smoke() -> Texture2D:
@@ -284,11 +305,9 @@ func flood(on: bool, secs: float) -> void:
 	_flood_to = 1.0 if on else 0.0
 	_flood_rate = 1.0 / maxf(secs, 0.05)
 	if on and layers.is_empty():
-		var sh := Shader.new()
-		sh.code = FLOOR
 		for i in 3:
 			var m := ShaderMaterial.new()
-			m.shader = sh
+			m.shader = _made(FLOOR)
 			m.set_shader_parameter("smoke", _smoke())
 			m.set_shader_parameter("seed", i * 2.1)
 			m.set_shader_parameter("radius", ring_r)
