@@ -1,5 +1,5 @@
 {
-	"about": "The Golden Grove",
+	"about": "The Palace of Maya",
 	"cast": {
 		"jambavan": [{"when": ["!said:maya"], "at": [1.6, 1.6], "yaw": 225}],
 		"laghu": [{"when": ["!said:maya"], "at": [-2, 2], "yaw": 135}],

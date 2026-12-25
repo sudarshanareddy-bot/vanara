@@ -1,5 +1,5 @@
 {
-	"about": "The Squirrel",
+	"about": "The Smallest Builder",
 	"cast": {"laghu": [{"when": ["!said:busy"], "at": [1.6, 1.6], "yaw": 225}], "rama": [{"when": ["done:sand"], "at": [4, 64], "yaw": 207}]},
 	"talks": [
 		{
@@ -20,7 +20,7 @@
 			"when": ["done:sand", "!said:stripes"],
 			"lines": [
 				["bear", "Out of the way, little one! Mountains are being carried here!"],
-				["rama", "Let it pass, Nila. It is building the bridge."],
+				["rama", "Let it pass, my friend. It is building the bridge."],
 				["bear", "My lord, it brings only a few grains of sand!"],
 				[
 					"rama",

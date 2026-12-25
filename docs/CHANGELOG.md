@@ -8,6 +8,26 @@ Newest first. One entry for each round of work. "My choice" marks what Claude de
 - **With something in his arms he no longer climbs by himself.** Brushing a tree or a steep bank with a log used to make him climb it and drop the log. If you jump at the tree he still climbs, and drops it.
 - Looked at again: the fight at the cliff in water. Angada stood on a boulder at the water's edge and his blows still landed on the rakshasa below, so nothing was changed.
 
+## Words, menus and signs (25 December, to be merged into the next build)
+- Every level has a new name, and the player counts them 1 to 46 with no gaps. The number comes from the order of play (SliceCampaign.count); "number" in a level file is only its place in the plan.
+- The page "Levels" is new (slice/ui/level_page.gd): chapters, levels, what each is about, what is done, and one button: Play, Continue or Play again.
+- The sign of an objective floats over the top of the person, thing or building it means (slice/tops.gd), and moves with it. Of many alike out of the picture only the nearest has an arrow.
+- Titles of steps are small cards at the top of the picture, one after the other. Only levels and their bosses have the large title.
+- Goals, step titles, hints, menus and blessings are rewritten in plain English.
+- One thing at a time at the top of the picture (hud.gd, top_free): first what somebody says, then a title, then a notice. The goals at the right wait for a large title. A card that waited more than 12 seconds is dropped.
+- After the review of Combo Test 3: speech stands at the very top, so that three lines end above the goals; in the great moments the words stand whole on the black bar, which is a little taller; in a chase the distance is told once, and the name of a speaker out of sight keeps clear of the map.
+- A warning or an answer to a button ("Jump the log!", "Not enough Bhakti") never waits: whoever speaks goes on after it.
+- A step has a card only when it has words of its own to tell; its goal stands at the right.
+- A hint goes once it has been followed, and after 10 seconds in any case.
+- The gods sign their own words when they give a gift (they were signed "Angada").
+- After Vali's death, the farewell to him and Laghu's fall the last page holds only words, no count ("quiet" in the level's ending).
+- A level without enemies gives no hints for hiding, and the levels of mourning show no signs of reward for a deed (the deed still counts). The funeral gives no lessons either.
+- Sparing is taught in plain words instead of "This is not the way of Rama". "Speak with the elder of the hills" has its "the".
+- Seen as a newcomer: in a net one sign says what to press and no other hint stands beside it; the hint for sparing comes only close to the one who gave up; goals name people shortly ("Speak with Nala").
+- Mended in the story: on the first day Nala has built fourteen yojanas, as Valmiki says (his words said one); Rama no longer calls a bear Nila; the hermit of Mahendra is called a hermit.
+- The button "Next: ..." shows the whole name of the next level.
+- Fixed: two marks of the last race lay in the river; a fallen rakshasa could spoil the check for a fight nearby.
+
 ## Round 18, 25 December, 16:05
 What the studio review and my own films showed. Each line below was seen on film unless it says otherwise.
 - **A struck boss keeps his own colours.** Only his edges flash. Before, his whole body turned to pale glass, and with quick blows he stayed so.
@@ -154,6 +174,20 @@ My choice: some lines are ours, not Valmiki's, to join the verses: Vibhishana's 
 - The small lesson leaf no longer lies over somebody's words.
 
 ## The people and the polygon look (combo build)
+
+### 25 December 2026, 16:40, version 0.33.0 (Combo Test 3)
+- **The broken pose from your picture is gone.** The jump had been taken from a ninja's leap with a body bent double. He has a leap of his own now. Afterwards every movement was filmed with the mace while he guides the pilgrim, talks and fights.
+- **The yellow streak that stayed on the ground** is gone. The trails of a blow are thin, clear and fade at once.
+- **The people in a talk are not covered** by the band with the words, by leaves or by the edge of the picture.
+- **Seven scanned ruins looked melted.** They are replaced by our own carved granite: walls, pillars, steps, the round ruin and the shrine with the great lamp and twelve little lamps that light with it.
+- **Cliffs are split granite** and whole. For some hours today they had holes and splinters; that never reached you, but every cliff was made anew.
+- **Angada is found at a glance**: a warm light of his own and an edge of light. The common rakshasas are duller than he is.
+- **Tara's Grief**: Vali lies on the pyre in white cloth and flowers. There is a pond, and the four lamps drift out on it.
+- Pits have walls of earth. Burnt trees look like trees with stumps. The bark of the mango trees is brown.
+- The dholes and one of the fallen no longer lie or stand in the picture while somebody speaks.
+- Two walls and two pillars in the first level could not be climbed. Now they can.
+- For later artists: a character is one model file and one small card. Put a new model in the folder and it is fitted to the game's movements by itself. See docs/CHARACTERS.md.
+- What the fights got today is under "Round 15" to "Round 18"; names, menus and signs are under "Words, menus and signs".
 
 ### 25 December 2026, 05:45
 - Clearer light in the polygon look: less haze by day and night, and a boss fight is no longer lost in fog. My choice.

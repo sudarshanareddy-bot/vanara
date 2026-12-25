@@ -70,10 +70,6 @@ const HOW := {
 		"legs": [[Vector3(0.80, -0.16, 0.58), Vector3(-0.97, -0.02, -0.05)], [Vector3(-0.80, -0.08, 0.58), Vector3(0.95, 0.10, 0.10)]]},
 }
 
-## Others who stand in the same way.
-const LIKE := {"sugriva": "king", "vali": "king", "soldier": "guard", "bear": "guard", "dadhimukha": "guard", "chapala": "guard", "scout": "guard", "tara": "queen",
-	"laghu": "ease", "mother": "queen", "child": "ease", "pilgrim": "calm", "elder": "calm", "mainda": "ease", "dvivida": "ease", "gandhamadana": "guard", "honey": "guard", "svayamprabha": "queen", "indra": "king", "ocean": "king", "nala": "ease", "nila": "angada", "messenger": "ease", "sushena": "calm", "vibhishana": "calm",
-	"citizen1": "calm", "citizen2": "ease", "citizen3": "calm", "woman1": "queen", "woman2": "queen", "woman3": "queen", "maid1": "queen", "maid2": "ease", "hillman1": "guard", "hillman2": "ease"}
 
 var how := {}
 var asked := -1.0 ## seconds he still keeps this bearing, when it is held for a while only (sit)
@@ -96,7 +92,7 @@ func _process(delta: float) -> void:
 ## Gives him his bearing; null if he has none of his own. With `anim` he only takes it while he
 ## stands idle: walking, talking and every other movement stay what they are.
 static func take(skel: Skeleton3D, who: String, player: AnimationPlayer = null) -> PolyStance:
-	who = LIKE.get(who, who)
+	who = SliceCharacters.card(who).get("bearing", who) ## his card says how he stands
 	if not HOW.has(who):
 		return null
 	var m := PolyStance.new()

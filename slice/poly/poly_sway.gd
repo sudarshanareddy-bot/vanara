@@ -12,6 +12,7 @@ var _b := []
 var _t := [] ## the tail
 var _legs := []
 var _hips := -1
+var clear := 0.0 ## a great belly carries the cloth in front of the legs: so far a thigh may rise before it touches
 var aside := 0.0 ## the front cloth is thrown to one side (+ his left), radians
 var _thrown := 0.0
 var _hips_rest := Basis()
@@ -100,10 +101,10 @@ func _process_modification_with_delta(delta: float) -> void:
 	_clock += dt * (1.0 + 1.4 * absf(_flow))
 	var l := _pitch(sk, 0)
 	var r := _pitch(sk, 1)
-	var want_f := maxf(maxf(l, r), 0.0) * 0.8 - minf(_flow, 0.0) * 0.4 - _rise * 0.35
+	var want_f := maxf(maxf(l, r) - clear, 0.0) * 0.8 - minf(_flow, 0.0) * 0.4 - _rise * 0.35
 	var want_b := minf(minf(l, r), 0.0) * 0.8 - 0.32 * maxf(_flow, 0.0) + _rise * 0.35
 	var curl := 0.35 # hanging, its lower end turns back to the plumb line
-	if _hips >= 0 and (sk.get_bone_global_pose(_hips).basis * _hips_rest).y.y < 0.7: # he lies: it falls on his legs
+	if _hips >= 0 and (xf.basis.orthonormalized() * sk.get_bone_global_pose(_hips).basis * _hips_rest).y.normalized().y < 0.7: # he lies: it falls on his legs
 		want_f = minf(maxf(l, r), 0.0) * 1.15 - 0.8
 		curl = -0.22 # and lying, it bends down over them
 	if fresh: # his cloth has long settled: it does not start from where it was last seen

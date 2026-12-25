@@ -79,6 +79,7 @@ static func sky(time_: String, weather_: String) -> Dictionary:
 		"fog": fog.lerp(dull, w.soft), "fog_thick": t.fog_thick + w.haze, "mist": t.mist + w.mist, "mist_col": _col(t.mist_col).lerp(pale, w.soft),
 		"colour": t.colour + w.colour, "contrast": t.contrast,
 		"night": t.night, "dark": t.sight, "sight": w.sight, "hear": w.hear,
+		"east": _col(t.get("east", [0.0, 0.0, 0.0])) * (1.0 - 0.5 * w.soft), # where the sun comes up, before it is there
 		"rain": w.rain, "wet": w.wet, "wind": w.wind, "low_mist": w.low_mist, "storm": w.storm,
 		"petals": t.petals * w.petals, "pollen": t.pollen * w.petals, "fireflies": t.fireflies * w.fireflies, "halo": t.halo,
 	}
@@ -203,7 +204,8 @@ func tick(dt: float) -> void:
 		now = _mix(_from, _to, smoothstep(0.0, 1.0, _k))
 		_swing()
 		if _k > 0.45 and _say != "":
-			lv.hud.toast(_say)
+			if not lv.plan.peace(): # they are hints for hiding
+				lv.hud.toast(_say)
 			_say = ""
 	# rain wets the ground quickly; it dries slowly
 	wet = move_toward(wet, now.wet, dt / (8.0 if now.wet > wet else DRY))
@@ -266,5 +268,10 @@ func _light_on(p: Vector3) -> float:
 
 func _send() -> void:
 	RenderingServer.global_shader_parameter_set("weather", Vector4(now.rain, wet, now.wind, now.night))
-	_air.show_rain(now)
+	if lv.plan.realm.dry > 0.0: # no fireflies in a dead land
+		var bare := now.duplicate()
+		bare.fireflies = 0.0
+		_air.show_rain(bare)
+	else:
+		_air.show_rain(now)
 	_dome.show_sky(now)

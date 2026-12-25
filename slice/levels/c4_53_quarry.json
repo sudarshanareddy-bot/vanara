@@ -2,7 +2,7 @@
 	"about": "Written by tools/levels (ch4.py). See tools/levels/kit.py before changing it by hand.",
 	"format": 1,
 	"id": "c4_53_quarry",
-	"name": "The Quarry Mountains",
+	"name": "Mountains for the Bridge",
 	"kicker": "CHAPTER FOUR",
 	"intro": "A hundred yojanas of sea lie before them. The vanaras are tearing up mountains to fill it.",
 	"number": 53,
@@ -48,9 +48,9 @@
 		{
 			"type": "talk",
 			"id": "t_list",
-			"title": "Nala, son of Vishvakarma",
+			"title": "Nala",
 			"kicker": "CHAPTER FOUR",
-			"goal": "Speak with Nala, son of Vishvakarma",
+			"goal": "Speak with Nala",
 			"area": [0, 0, 8],
 			"entry": [0, 0],
 			"main": true,
@@ -60,9 +60,9 @@
 		{
 			"type": "marks",
 			"id": "break",
-			"title": "Break the Face",
+			"title": "The Heart of the Mountain",
 			"kicker": "CHAPTER FOUR",
-			"goal": "Break blocks out of the rock",
+			"goal": "Break stone from the cliff",
 			"area": [14, 16, 7],
 			"entry": [14, 16],
 			"after": "t_list",
@@ -79,7 +79,7 @@
 			"id": "roll",
 			"title": "Down the Hill",
 			"kicker": "CHAPTER FOUR",
-			"goal": "Bring the blocks to the sledge",
+			"goal": "Carry the stones to the sledge",
 			"area": [4, 34, 9],
 			"entry": [4, 34],
 			"after": "break",
@@ -97,7 +97,7 @@
 			"id": "raid",
 			"title": "Those Who Fear the Bridge",
 			"kicker": "CHAPTER FOUR",
-			"goal": "Drive the raiders out of the quarry",
+			"goal": "Defeat the raiders in the quarry",
 			"area": [4, 34, 9],
 			"entry": [4, 34],
 			"after": "roll",
@@ -117,7 +117,7 @@
 			"id": "hold",
 			"title": "The Upper Ledge",
 			"kicker": "CHAPTER FOUR",
-			"goal": "Clear the upper ledge",
+			"goal": "Defeat the raiders on the upper ledge",
 			"area": [-14, 46, 8],
 			"entry": [-14, 46],
 			"after": "raid",
@@ -137,7 +137,7 @@
 			"id": "t_rubble",
 			"title": "The House of a God",
 			"kicker": "CHAPTER FOUR",
-			"goal": "Speak with Nala, son of Vishvakarma",
+			"goal": "Speak with Nala",
 			"area": [-4, 66, 8],
 			"entry": [-4, 66],
 			"after": "hold",
@@ -148,9 +148,9 @@
 		{
 			"type": "carry",
 			"id": "mend",
-			"title": "Stone on Stone",
+			"title": "A Roof for a God",
 			"kicker": "CHAPTER FOUR",
-			"goal": "Put the shrine back together",
+			"goal": "Rebuild the shrine",
 			"area": [-4, 66, 8],
 			"entry": [-4, 66],
 			"after": "t_rubble",
@@ -188,7 +188,7 @@
 			"id": "test",
 			"title": "The Stone Obeys",
 			"kicker": "CHAPTER FOUR",
-			"goal": "Use your walls: raise stone between you and them",
+			"goal": "Raise stone walls against the rakshasas",
 			"area": [12, 78, 9],
 			"entry": [12, 78],
 			"after": "builder",
@@ -217,7 +217,7 @@
 		["tower_c", 15.8, -2.8, -1.4, 1.0],
 		["court_wall_broken", 4.0, 51.0, 3.14, 1.0],
 		["rock_peak", -24.5, 64.2, 2.62, 1.0],
-		["carved_base", -4.0, 81.0, 3.14, 1.0],
+		["carved_base", -11.5, 79.0, 2.62, 1.0],
 		["shrine_carved", 8.8, 63.7, -1.4, 1.0]
 	],
 	"hills": [
@@ -234,14 +234,15 @@
 		[27.6, 42.9, 6.6, 5.0],
 		[28.0, 43.7, 3.4, 3.8],
 		[29.1, 18.1, 6.5, 5.9],
-		[28.6, 17.5, 3.4, 4.4]
+		[28.6, 17.5, 3.4, 4.4],
+		[-3.6, 92.6, 7.5, 4.5]
 	],
 	"animals": [
-		{"kind": "blackbuck", "at": [-17.4, 85.0]},
-		{"kind": "macaque", "at": [18.7, 50.9]},
-		{"kind": "blackbuck", "at": [-7.5, 22.3]},
-		{"kind": "blackbuck", "at": [-25.7, 46.4]},
-		{"kind": "macaque", "at": [24.8, 26.3]},
+		{"kind": "blackbuck", "at": [14.2, 47.4]},
+		{"kind": "macaque", "at": [-10.1, 9.3]},
+		{"kind": "blackbuck", "at": [-4.3, 19.7]},
+		{"kind": "blackbuck", "at": [26.7, 35.2]},
+		{"kind": "macaque", "at": [14.8, 55.8]},
 		{"kind": "kite", "at": [14, 16], "up": -1},
 		{"kind": "myna", "at": [-14, 46], "up": -1},
 		{"kind": "kite", "at": [12, 78], "up": -1}
@@ -252,18 +253,12 @@
 		{"at": [-6.4, 0.7], "yaw": 96, "look": "runner", "tint": "c0a070", "clip": "Idle", "when": []},
 		{"at": [-2.9, 5.7], "yaw": 153, "look": "runner", "tint": "c8b088", "clip": "Idle", "when": []}
 	],
-	"places": [
-		{
-			"id": "start",
-			"name": "From the beginning",
-			"what": "A hundred yojanas of sea lie before them. The vanaras are tearing up mountains to fill it."
-		}
-	],
+	"places": [{"id": "start", "name": "The start", "what": "A hundred yojanas of sea lie before them. The vanaras are tearing up mountains to fill it."}],
 	"ending": {
 		"title": "THE STONES ARE READY",
 		"text": "By evening the road to the shore is full of stone. Tomorrow the first of it goes into the sea.",
 		"page": "The Stones Are Ready",
-		"kicker": "The Quarry Mountains",
+		"kicker": "Mountains for the Bridge",
 		"says": "By evening the road to the shore is full of stone. Tomorrow the first of it goes into the sea."
 	},
 	"meadows": [[0, 0, 8], [14, 16, 7], [4, 34, 9], [-14, 46, 8], [-4, 66, 8], [12, 78, 9]],

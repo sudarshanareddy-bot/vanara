@@ -10,6 +10,7 @@ uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap_anisotropic, re
 uniform sampler2D orm_tex : hint_default_white, filter_linear_mipmap, repeat_enable;
 uniform vec4 tint : source_color = vec4(1.0);
 uniform float cut = 0.0; // alpha cut-off; 0 for solid wood
+uniform float dry = 0.0; // 1: dead and brown on the stem, whatever green its photograph has
 uniform float keeps = 0.0; // how much of its colour it keeps when the land sickens
 uniform float folds = 0.0; // leaves and twigs: CUSTOM0 = middle of the leaf, a random number; 2: branches, whose every corner knows the heart of the wood beside it
 uniform float bows = 0.0; // low leafy plants bend when they are brushed against: how far their leaves reach, metres
@@ -82,6 +83,7 @@ void fragment() {
 	float grain = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));
 	if (1.0 - smoothstep(0.7, 1.8, length(wp - CAMERA_POSITION_WORLD)) > grain) discard;
 	vec3 c = t.rgb * tint.rgb;
+	c = mix(c, vec3(0.86, 0.50, 0.24) * dot(t.rgb, vec3(0.42, 0.45, 0.13)) * 0.95, dry);
 	ALBEDO = cut > 0.0 ? drained(c, sick * 0.62, vec3(1.0, 0.88, 0.62)) * mix(1.0, 0.85, sick) : drained(c, sick * 0.4, vec3(1.0, 0.97, 0.94));
 	NORMAL_MAP = texture(normal_tex, UV).rgb;
 	ROUGHNESS = max(texture(orm_tex, UV).g, cut > 0.0 ? 0.62 : 0.0); // damp leaves, not glass

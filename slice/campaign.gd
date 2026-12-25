@@ -1,12 +1,14 @@
 class_name SliceCampaign
-## The order of the journey. Every level of the game has a "number" in its file
-## (as in the story: the prologue is 1, Kishkindha's groves 3, the war 65 and up).
+## The order of the journey. Every level of the game has a "number" in its file:
+## its place in the plan of a hundred levels, which has gaps, and which nobody who
+## plays may ever see. What the player sees is "count": 1, 2, 3 and so on in the
+## order of play. It is worked out here, so it stays right when a level joins.
 ## After one comes the next that is built, so a level can be added at any time.
 
 static var _all: Array = []
 
 
-## [{id, number, chapter, name}], in the order they are played.
+## [{id, number, count, chapter, name}], in the order they are played.
 static func all() -> Array:
 	if _all.is_empty():
 		for id in SlicePlan.list():
@@ -16,6 +18,8 @@ static func all() -> Array:
 			if d.number > 0:
 				_all.append({"id": id, "number": int(d.number), "chapter": int(d.chapter), "name": d.name})
 		_all.sort_custom(func(a, b): return a.number < b.number)
+		for i in _all.size():
+			_all[i].count = i + 1
 	return _all
 
 
@@ -30,6 +34,19 @@ static func after(id: String) -> String:
 			if l.number > n:
 				return l.id
 	return ""
+
+
+## Which level this is, counted from 1 in the order of play. 0: not one of the journey.
+static func count(id: String) -> int:
+	for l in all():
+		if l.id == id:
+			return l.count
+	return 0
+
+
+## "Level 7", or "" for a level outside the journey.
+static func called(id: String) -> String:
+	return "Level %d" % count(id) if count(id) > 0 else ""
 
 
 static func title(id: String) -> String:

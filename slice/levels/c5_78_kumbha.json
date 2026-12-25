@@ -2,7 +2,7 @@
 	"about": "Written by tools/levels (ch5.py). See tools/levels/kit.py before changing it by hand.",
 	"format": 1,
 	"id": "c5_78_kumbha",
-	"name": "Kumbhakarna",
+	"name": "The Fall of Kumbhakarna",
 	"kicker": "CHAPTER FIVE",
 	"intro": "He told Ravana that this war was wrong. Then he put on his armour and came to die in it, for his brother's sake.",
 	"number": 78,
@@ -53,7 +53,7 @@
 			"id": "ropes",
 			"title": "Ropes",
 			"kicker": "CHAPTER FIVE",
-			"goal": "Bring the great ropes to the companies",
+			"goal": "Bring ropes to the three companies",
 			"area": [8, 20, 8],
 			"entry": [8, 20],
 			"after": "t_right",
@@ -72,7 +72,7 @@
 			"id": "body",
 			"title": "His Bodyguard",
 			"kicker": "CHAPTER FIVE",
-			"goal": "Clear the way to the giant",
+			"goal": "Defeat Kumbhakarna's bodyguard",
 			"area": [-4, 38, 8],
 			"entry": [-4, 38],
 			"after": "ropes",
@@ -130,7 +130,7 @@
 	"places": [
 		{
 			"id": "start",
-			"name": "From the beginning",
+			"name": "The start",
 			"what": "He told Ravana that this war was wrong. Then he put on his armour and came to die in it, for his brother's sake."
 		}
 	],
@@ -139,7 +139,7 @@
 		"title": "THE FALL OF KUMBHAKARNA",
 		"text": "Rama's arrow has done the rest. No one cheers. Vibhishana sits beside his brother until the night has come.",
 		"page": "The Fall of Kumbhakarna",
-		"kicker": "Kumbhakarna",
+		"kicker": "The Fall of Kumbhakarna",
 		"says": "Rama's arrow has done the rest. No one cheers. Vibhishana sits beside his brother until the night has come."
 	},
 	"epilogue": {
@@ -215,7 +215,7 @@
 				"to": [-15.5, 1.6, 2.0],
 				"till": [0, 2.0, 16],
 				"fov": 58,
-				"do": {"arrow": {"show": false}, "kumbhakarna": {"pose": ["Death01", 0.0, 1.6]}},
+				"do": {"arrow": {"show": false}, "kumbhakarna": {"clip": "Idle", "lies": 3.4, "wait": 1.2, "bend": 0.12}},
 				"fx": [
 					[0.02, "flash", [0, 0, 0], 0.9],
 					[0.05, "sparks", [0, 8.6, 9.4], 3.0],
@@ -238,7 +238,7 @@
 				"fov": 50,
 				"sky": ["dusk", "clouds", 5.0],
 				"do": {
-					"kumbhakarna": {"pose": ["Death01", 1.6, 1.6]},
+					"kumbhakarna": {"clip": "Idle", "lies": 0.01, "wait": -1.0},
 					"vibhishana": {"go": [2.2, 0, 7.4], "over": 5.5, "clip": "Walk", "face": [0, 12]},
 					"rama": {"pose": [], "clip": "Idle", "bend": 0.12},
 					"angada": {"bend": 0.15}

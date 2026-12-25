@@ -112,6 +112,12 @@ func _init(of: SlicePlan) -> void:
 	_roll.seed = 4
 	_roll.frequency = 0.025
 	_roll.fractal_octaves = 4
+	split.seed = 21
+	split.noise_type = FastNoiseLite.TYPE_CELLULAR
+	split.cellular_return_type = FastNoiseLite.RETURN_CELL_VALUE
+	split.cellular_jitter = 0.8
+	split.frequency = 0.62
+	split.fractal_type = FastNoiseLite.FRACTAL_NONE
 	_edge.seed = 9
 	_edge.frequency = 0.09
 	heights.resize((wide + 1) * (deep + 1))
@@ -125,8 +131,84 @@ func _init(of: SlicePlan) -> void:
 	for t in plan.d.traps:
 		if t.get("kind", "") == "pit":
 			_sink(t.at)
+	_blunt()
 	land = heights.duplicate()
 	SliceBoulders.lay(self)
+
+
+## A single point that stands far above everything round it is a thorn, not a hill.
+func _blunt() -> void:
+	var row := wide + 1
+	for pass_ in 2:
+		for j in range(1, deep):
+			for i in range(1, wide):
+				var k := j * row + i
+				var top := maxf(maxf(heights[k - 1], heights[k + 1]), maxf(heights[k - row], heights[k + row]))
+				if heights[k] > top + 0.35:
+					heights[k] = top + 0.35
+
+
+var _steep := PackedByteArray()
+
+
+## Bare rock: where the land drops more than 85 cm across a square metre. A hole in such a
+## face is closed, and a few steep squares by themselves are a bank of earth, no cliff.
+func steep_square(i: int, j: int) -> bool:
+	if i < 0 or j < 0 or i >= wide or j >= deep:
+		return false
+	if _steep.is_empty():
+		_find_steep()
+	return _steep[j * wide + i] > 0
+
+
+func _find_steep() -> void:
+	_steep.resize(wide * deep)
+	for j in deep:
+		for i in wide:
+			var k := j * (wide + 1) + i
+			var a := land[k]
+			var b := land[k + 1]
+			var c := land[k + wide + 1]
+			var d := land[k + wide + 2]
+			if maxf(maxf(a, b), maxf(c, d)) - minf(minf(a, b), minf(c, d)) > 0.85 and not in_pit(x0 + i + 0.5, z0 + j + 0.5):
+				_steep[j * wide + i] = 1
+	for pass_ in 3: # what is shut in on three sides belongs to the rock
+		var was := _steep.duplicate()
+		for j in range(1, deep - 1):
+			for i in range(1, wide - 1):
+				var k := j * wide + i
+				if was[k] == 0 and was[k - 1] + was[k + 1] + was[k - wide] + was[k + wide] >= 3 and not in_pit(x0 + i + 0.5, z0 + j + 0.5):
+					_steep[k] = 1
+	var seen := PackedByteArray()
+	seen.resize(wide * deep)
+	for start in wide * deep:
+		if _steep[start] == 0 or seen[start]:
+			continue
+		var patch := PackedInt32Array([start])
+		seen[start] = 1
+		var n := 0
+		while n < patch.size():
+			var k := patch[n]
+			n += 1
+			for q: int in [k - 1 if k % wide > 0 else -1, k + 1 if k % wide < wide - 1 else -1, k - wide, k + wide]:
+				if q >= 0 and q < _steep.size() and _steep[q] and not seen[q]:
+					seen[q] = 1
+					patch.append(q)
+		if patch.size() < 9:
+			for k in patch:
+				_steep[k] = 0
+
+
+func in_pit(x: float, z: float) -> bool:
+	for c in dug:
+		if absf(c.x - x) < 2.6 and absf(c.y - z) < 2.6:
+			return true
+	return false
+
+
+## 1 where all four squares round a corner are steep, else 0: only there may the rock be moved.
+func crag_free(i: int, j: int) -> float:
+	return 1.0 if steep_square(i, j) and steep_square(i - 1, j) and steep_square(i, j - 1) and steep_square(i - 1, j - 1) else 0.0
 
 
 ## Distance past the edge of the land: negative inside.
@@ -175,6 +257,7 @@ func _shelf(x: float, z: float, d: float) -> float:
 	return up * room
 
 
+var split := FastNoiseLite.new() ## how the granite of the cliffs has broken into blocks
 var _taken: Array[Vector3] = [] ## places the file has given to something
 var pond_level := PackedFloat32Array()
 
@@ -218,6 +301,7 @@ func _level_off(f: Array) -> void:
 # ---- pits (slice/traps/pit.gd): a hole four squares wide, two at the bottom
 const HOLE := 2.4
 var holes: Array[Vector3] = [] ## x, z and rim height of those that lie open
+var dug: Array[Vector2] = [] ## the middle of every pit, covered or open: its walls are earth
 var lids: Array[Vector3] = [] ## x, z, radius of covers thrown over a pit
 var flung := false ## he who is asked about flies: no slope stops him
 var shy := false ## he who is asked about knows where the pits are
@@ -231,6 +315,7 @@ static func hole_at(p: Array) -> Vector2:
 func _sink(p: Array) -> void:
 	var c := hole_at(p)
 	var y := height(c.x, c.y)
+	dug.append(c)
 	for j in range(-1, 3):
 		for i in range(-1, 3):
 			var k := (int(floorf(c.y)) + j - z0) * (wide + 1) + int(floorf(c.x)) + i - x0

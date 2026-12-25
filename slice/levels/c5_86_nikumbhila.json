@@ -2,7 +2,7 @@
 	"about": "Written by tools/levels (ch5.py). See tools/levels/kit.py before changing it by hand.",
 	"format": 1,
 	"id": "c5_86_nikumbhila",
-	"name": "Nikumbhila Grove",
+	"name": "Indrajit's Last Rite",
 	"kicker": "CHAPTER FIVE",
 	"intro": "In a dark grove Indrajit is feeding a sacred fire. When it is full, neither god nor man will be able to kill him.",
 	"number": 86,
@@ -56,7 +56,7 @@
 			"id": "priests",
 			"title": "The Outer Ring",
 			"kicker": "CHAPTER FIVE",
-			"goal": "Free the prisoners before they are fed to the fire",
+			"goal": "Free the prisoners before the sacrifice",
 			"area": [-4, 26, 16],
 			"entry": [-12, 16],
 			"after": "t_plan",
@@ -88,7 +88,7 @@
 			"id": "braziers",
 			"title": "Starve the Fire",
 			"kicker": "CHAPTER FIVE",
-			"goal": "Turn the sunlight on the black altars",
+			"goal": "Destroy the black altars with sunlight",
 			"area": [12, 46, 7],
 			"entry": [12, 46],
 			"after": "priests",
@@ -138,24 +138,17 @@
 	"places": [
 		{
 			"id": "start",
-			"name": "From the beginning",
+			"name": "The start",
 			"what": "In a dark grove Indrajit is feeding a sacred fire. When it is full, neither god nor man will be able to kill him."
 		}
 	],
 	"gift": "surya",
-	"boss": {
-		"file": "indrajit2",
-		"at": [0, 72],
-		"ring": 14.5,
-		"burnt": 15.0,
-		"lamp": "fire",
-		"goal": "Show the real Indrajit, and hold him for Lakshmana's arrow"
-	},
+	"boss": {"file": "indrajit2", "at": [0, 72], "ring": 14.5, "burnt": 15.0, "lamp": "fire", "goal": "Reveal the real Indrajit and hold him for Lakshmana"},
 	"ending": {
 		"title": "THE ARROW OF LAKSHMANA",
 		"text": "\"If Rama is true to dharma, let this arrow kill the son of Ravana.\" It flies. Vibhishana turns his face away.",
 		"page": "The Arrow of Lakshmana",
-		"kicker": "Nikumbhila Grove",
+		"kicker": "Indrajit's Last Rite",
 		"says": "\"If Rama is true to dharma, let this arrow kill the son of Ravana.\" It flies. Vibhishana turns his face away."
 	},
 	"epilogue": {
@@ -247,13 +240,13 @@
 				"till": [0, 0.5, 7.0],
 				"fov": 44,
 				"slow": 0.7,
-				"do": {"arrow": {"show": false}, "indrajit": {"pose": ["Death01", 0.0, 1.8]}},
+				"do": {"arrow": {"show": false}, "indrajit": {"pose": [], "clip": "Idle", "kneel": 1, "slowly": 1, "bend": 0.75, "eyes": null}},
 				"fx": [
 					[0.02, "flash", [0, 0, 0], 1.0],
 					[0.04, "sparks", [0, 1.5, 5.8], 2.4],
 					[0.05, "sound:slam", 0.0, 0.6],
-					[2.8, "quake", [0, 0, 6.6], 0.5],
-					[2.85, "dust", [0, 0.2, 6.8], 1.4]
+					[0.75, "quake", [0, 0, 6.0], 0.3],
+					[0.8, "dust", [0, 0.2, 6.0], 0.8]
 				]
 			},
 			{
@@ -266,7 +259,7 @@
 				"fov": 46,
 				"sky": ["morning", "clear", 4.5],
 				"do": {
-					"indrajit": {"pose": ["Death01", 1.8, 1.8]},
+					"indrajit": {"kneel": 0, "bend": 0.0, "pose": ["Death01", 1.8, 1.8]},
 					"lakshmana": {"pose": [], "clip": "Idle"},
 					"hanuman": {"eyes": "lakshmana"},
 					"angada": {"eyes": "lakshmana"}

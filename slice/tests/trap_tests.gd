@@ -317,7 +317,7 @@ func _snare() -> void:
 	await _at(Vector3(-4, 0, 6))
 	await _wait(0.5)
 	t._check(h.caught == tr and h.position.y > tr.at.y + 0.8, "the snare has him")
-	t._check("Bite" in lv.tip, "a hint how to get free")
+	t._check("bite" in lv.tip, "a hint how to get free")
 	for i in 7:
 		await _press("s_interact")
 	await _wait(0.2)

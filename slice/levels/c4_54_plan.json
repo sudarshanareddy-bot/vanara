@@ -2,7 +2,7 @@
 	"about": "Written by tools/levels (ch4.py). See tools/levels/kit.py before changing it by hand.",
 	"format": 1,
 	"id": "c4_54_plan",
-	"name": "Nala's Plan",
+	"name": "The First Stone",
 	"kicker": "CHAPTER FOUR",
 	"intro": "Nala has drawn a line in the sand. At one end of it stands the army of Rama. At the other end is Sita.",
 	"number": 54,
@@ -28,9 +28,9 @@
 		{
 			"type": "talk",
 			"id": "t_leaf",
-			"title": "Nala, son of Vishvakarma",
+			"title": "Nala",
 			"kicker": "CHAPTER FOUR",
-			"goal": "Speak with Nala, son of Vishvakarma",
+			"goal": "Speak with Nala",
 			"area": [0, 0, 8],
 			"entry": [0, 0],
 			"main": true,
@@ -42,7 +42,7 @@
 			"id": "pier1",
 			"title": "The First Pier",
 			"kicker": "CHAPTER FOUR",
-			"goal": "Set the stones in Nala's order",
+			"goal": "Place the stones in Nala's order",
 			"area": [0, 20, 6],
 			"entry": [0, 20],
 			"after": "t_leaf",
@@ -63,7 +63,7 @@
 			"id": "divers",
 			"title": "Out of the Sea",
 			"kicker": "CHAPTER FOUR",
-			"goal": "Beat the rakshasas who climb the pier",
+			"goal": "Defeat the rakshasas on the pier",
 			"area": [3, 38, 8],
 			"entry": [3, 38],
 			"after": "pier1",
@@ -83,7 +83,7 @@
 			"id": "pier2",
 			"title": "The Second Pier",
 			"kicker": "CHAPTER FOUR",
-			"goal": "Set the tall stones, and climb what you built",
+			"goal": "Build the stone stair and climb it",
 			"area": [3, 38, 8],
 			"entry": [3, 38],
 			"after": "divers",
@@ -101,14 +101,14 @@
 		{
 			"type": "marks",
 			"id": "wedges",
-			"title": "Drive the Wedges",
+			"title": "The Keystone",
 			"kicker": "CHAPTER FOUR",
 			"goal": "Drive the wedges home",
 			"area": [-3, 56, 7],
 			"entry": [-3, 56],
 			"after": "pier2",
 			"main": true,
-			"done": {"title": "Tight", "lore": "The wedges are home"},
+			"done": {"title": "The wedges are home", "lore": "A hair would not pass between the stones."},
 			"what": "timber",
 			"by": "blow",
 			"blows": 2,
@@ -119,9 +119,9 @@
 		{
 			"type": "defend",
 			"id": "keystone",
-			"title": "A hair would not pass between the stones.",
+			"title": "The Bridge Is Tested",
 			"kicker": "CHAPTER FOUR",
-			"goal": "Protect the keystone while it settles",
+			"goal": "Protect the keystone until it settles",
 			"area": [0, 76, 9],
 			"entry": [0, 76],
 			"after": "wedges",
@@ -156,7 +156,7 @@
 	"places": [
 		{
 			"id": "start",
-			"name": "From the beginning",
+			"name": "The start",
 			"what": "Nala has drawn a line in the sand. At one end of it stands the army of Rama. At the other end is Sita."
 		}
 	],
@@ -164,10 +164,10 @@
 	"land": {"middle": [0, 38.0], "half": [17, 60.0]},
 	"ending": {
 		"title": "THE FIRST DAY",
-		"text": "\"One yojana,\" says Nala, and wipes his eyes. \"Ninety-nine are left. Bring me the next mountain.\"",
+		"text": "\"Fourteen yojanas,\" says Nala, and wipes his eyes. \"Eighty-six are left. Bring me the next mountain.\"",
 		"page": "The First Day",
-		"kicker": "Nala's Plan",
-		"says": "\"One yojana,\" says Nala, and wipes his eyes. \"Ninety-nine are left. Bring me the next mountain.\""
+		"kicker": "The First Stone",
+		"says": "\"Fourteen yojanas,\" says Nala, and wipes his eyes. \"Eighty-six are left. Bring me the next mountain.\""
 	},
 	"country": {
 		"hills": 1,

@@ -154,7 +154,7 @@ func tick(dt: float) -> bool:
 			entered = true
 			_gone = _empty_posts()
 			lv.checkpoint = _ground(d.entry[0], d.entry[1])
-			lv.hud.story(d.kicker, d.title, d.intro, 4.0)
+			lv.hud.note(d.kicker, d.title, d.intro, 4.0)
 		return false
 	_runner_t -= dt
 	if seen:
@@ -276,7 +276,7 @@ func _finish() -> void:
 		lv.hero.max_salves += 1 if gift else 0
 		lv.hero.salves = lv.hero.max_salves
 	get_tree().create_timer(5.5).timeout.connect(func():
-		lv.hud.story("NEVER SEEN: ONE MORE SALVE TO CARRY" if gift else "NEVER SEEN" if not seen else d.done.get("kicker", ""), d.done.get("title", d.title), d.done.get("lore", ""), 8.0))
+		lv.hud.note("Never seen: you can carry one more salve" if gift else "Never seen" if not seen else d.done.get("kicker", ""), d.done.get("title", d.title), d.done.get("lore", ""), 8.0))
 
 
 # ------------------------------------------------------------------ the alarm

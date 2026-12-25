@@ -77,7 +77,7 @@ func deed(kind: String, what: String, quiet := false) -> bool:
 	if id in d.deeds:
 		return false
 	d.deeds.append(id)
-	if not quiet and (kind != "lore" or said.is_empty()): # a leaf often comes with the deed itself
+	if not quiet and not lv.plan.d.ending.get("quiet", false) and (kind != "lore" or said.is_empty()): # a leaf often comes with the deed itself
 		said = {"says": line.says, "good": true, "t": 0.0}
 	if not quiet:
 		glow = 1.0
@@ -118,7 +118,7 @@ func _break_code() -> void:
 	d.points = maxi(d.points - int(book.broken.costs), int(book.levels[d.level - 1].need) if d.level > 0 else 0)
 	lv.hero.bhakti = 0.0
 	said = {"says": book.broken.says, "good": false, "t": 0.0}
-	lv.hud.toast("The lotus closes. This is not the way of Rama")
+	lv.hud.toast("The lotus closes. A warrior does not strike one who has yielded")
 	lv.audio.play("heartbeat", 0.0, 0.0)
 	lv.progress.want()
 
@@ -195,10 +195,10 @@ func how(id: String) -> String:
 	if by.has("level"):
 		return "This needs Bhakti %d" % by.level
 	if id == "tree":
-		return "Its roots hold fast. Finish The Eight Watchers, and you can lift it"
+		return "Its roots hold fast. Free the scouts in The Eight Watchers to gain this strength"
 	if str(by.get("done", "")).begins_with("level:"):
-		return "The story teaches him this later"
-	return "He cannot do this yet"
+		return "You will learn this later in the story"
+	return "You cannot do this yet"
 
 
 ## The button of the shield: a gamepad has none to spare, there it is the Wave's, held.
@@ -217,7 +217,7 @@ func raise_shield() -> void:
 	if shield.left > 0.0:
 		return
 	if h.bhakti < p.cost:
-		lv.hud.toast("The lotus is not full enough")
+		lv.hud.toast("The lotus is not full enough", true)
 		return
 	h.bhakti -= p.cost
 	shield.raise(p.lasts)
@@ -625,7 +625,7 @@ func tick(dt: float) -> void:
 
 func _tell(n: Dictionary) -> void:
 	var h := lv.hero
-	lv.hud.story(n.kicker, n.title, n.says, 4.0)
+	lv.hud.note(n.kicker, n.title, n.says, 4.0)
 	lv.audio.play("conch" if n.kicker == "A new power" else "bell", -5.0, 0.0)
 	SliceFx.burst(lv, h.position + Vector3(0, 0.6, 0), "gold", Vector3.UP, 1.5)
 	SliceFx.burst(lv, h.position + Vector3(0, 3.4, 0), "blessing", Vector3.DOWN, 1.6)

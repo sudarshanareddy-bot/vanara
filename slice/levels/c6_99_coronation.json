@@ -2,7 +2,7 @@
 	"about": "Written by tools/levels (ch6.py). See tools/levels/kit.py before changing it by hand.",
 	"format": 1,
 	"id": "c6_99_coronation",
-	"name": "Coronation",
+	"name": "The Lamps of Ayodhya",
 	"kicker": "CHAPTER SIX",
 	"intro": "After fourteen years the king has come home. All Ayodhya is waiting for him, with its lamps unlit.",
 	"number": 99,
@@ -73,7 +73,7 @@
 			"done": {"title": "The street is shining", "lore": "A lamp burns in every window of Ayodhya. For fourteen years there was none."},
 			"what": "diya",
 			"hold": 0.6,
-			"verb": "Light it",
+			"verb": "Light the lamp",
 			"marks": [[-5, 38], [5, 38], [0, 42], [-12, 46], [-19, 51]],
 			"clear": [[0, 36, 10]]
 		},
@@ -82,15 +82,15 @@
 			"id": "laghu_find",
 			"title": "In the Kitchens",
 			"kicker": "CHAPTER SIX",
-			"goal": "Find Laghu among the servants",
+			"goal": "Find Laghu in the kitchens",
 			"area": [-16, 48, 8],
 			"entry": [-16, 48],
 			"after": "lamps",
 			"main": true,
 			"done": {"title": "Found", "lore": "They have written his name in the book of the house, beside the names of the great."},
 			"look": "runner",
-			"verb": "Lay a hand on his shoulder",
-			"right": "My prince! They asked me to tell them how we found her. I told them all of it, from the beginning.",
+			"verb": "Put a hand on his shoulder",
+			"right": "My prince! They asked me to tell them how we found her. I told them all of it.",
 			"wrong": "My lord? I am only the cook.",
 			"rounds": [{"at": [[-19, 50], [-16, 52], [-13, 50], [-12, 47]], "sign": "eyes", "foes": []}],
 			"clear": [[-16, 48, 8]]
@@ -113,7 +113,7 @@
 			"id": "gift",
 			"title": "The Gift of Rama",
 			"kicker": "CHAPTER SIX",
-			"goal": "Go to the king",
+			"goal": "Go to Rama",
 			"area": [0, 68, 11],
 			"entry": [0, 68],
 			"after": "t_armlets",
@@ -221,9 +221,9 @@
 				},
 				{
 					"secs": 4.5,
-					"from": ["tara", -1.0, 1.7, 1.9],
-					"at": ["tara", 0, 1.58, 0],
-					"to": ["tara", -0.8, 1.7, 1.6],
+					"from": ["tara", 1.0, 1.6, 1.9],
+					"at": ["tara", 0, 1.5, 0],
+					"to": ["tara", 0.8, 1.6, 1.6],
 					"fov": 36,
 					"do": {"sita": {"clip": "Idle"}, "tara": {"eyes": "angada"}, "angada": {"kneel": 0, "clip": "Idle", "face": [0, -4]}}
 				},
@@ -310,12 +310,12 @@
 		{"at": [-3.0, 59.1], "yaw": 19, "look": "lady", "clip": "Idle", "when": []},
 		{"at": [-6.8, 61.5], "yaw": 46, "look": "jambavan", "clip": "Idle", "when": []},
 		{"at": [-9.1, 65.5], "yaw": 75, "look": "hanuman", "who": "soldier", "clip": "Idle", "when": []},
-		{"at": [-9.2, 70.0], "yaw": 102, "look": "king", "who": "mainda", "tint": "f2d2a4", "clip": "Idle", "when": []}
+		{"at": [-9.2, 70.0], "yaw": 102, "look": "king", "tint": "f2d2a4", "who": "mainda", "clip": "Idle", "when": []}
 	],
 	"places": [
 		{
 			"id": "start",
-			"name": "From the beginning",
+			"name": "The start",
 			"what": "After fourteen years the king has come home. All Ayodhya is waiting for him, with its lamps unlit."
 		}
 	],
@@ -348,7 +348,7 @@
 		"title": "HIS OWN NAME",
 		"text": "Tara turns the golden armlet to the light, and reads her son's name in it. \"Your father sees this,\" she says.",
 		"page": "His Own Name",
-		"kicker": "Coronation",
+		"kicker": "The Lamps of Ayodhya",
 		"says": "Tara turns the golden armlet to the light, and reads her son's name in it. \"Your father sees this,\" she says."
 	},
 	"land": {"middle": [-1.0, 34.0], "half": [41.0, 58.0]},

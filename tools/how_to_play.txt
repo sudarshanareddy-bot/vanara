@@ -1,9 +1,9 @@
-VANARA @VERSION@ - THE WHOLE MAIN STORY, from the Burned Grove to the homecoming
+VANARA @VERSION@ - THE WHOLE MAIN STORY, from the burning grove to the homecoming
 
 1. Double-click "Put Vanara together.bat" once. It makes Vanara.exe from the
    @PARTS@ part files.
 2. Double-click Vanara.exe. Choose Play, or Continue once you have a
-   journey. When a level ends, the next one is offered. Chapters lets you
+   game under way. When a level ends, the next one is offered. Levels lets you
    begin any level of the game at once, without playing the ones before it.
 
 NEW IN THIS VERSION
@@ -51,7 +51,7 @@ be changed under Settings, Controls.
                      hold Tab / LB for the weapon wheel; tapping Tab swaps back
   Use .............. E / Y    finish a dazed enemy, silent takedown,
                               tear out a young palm, light the diya,
-                              talk, pick up a leaf of lore,
+                              talk, pick up a story leaf,
                               shake, cut or pray at a tree,
                               chant at a name stone, let an enemy go
   Hang by the tail . C / LT   on a branch, or while jumping under one.
@@ -134,20 +134,20 @@ THINGS TO TRY
     fight, coconut water gives you quick feet. Hold F to choose.
   * Shoot or kick coconuts down onto a rakshasa's head. Climb bamboo
     and jump off: it flings you.
-  * THE MANGO GROVES: Chapters, Chapter One. A short second level:
+  * THE FIRST LAMP OF HARVEST: Levels, Chapter 1. A short level:
     gather, chase a thief, walk old Dadhimukha home, defend the harvest lamp.
     Beside the first hut hangs a bell: ring it for a race through garlands.
   * THE LEVEL EDITOR: title page, Level editor. Change a copy of a level
     or make your own, with the mouse. Everything can be undone.
     How: HOW-TO-EDIT-LEVELS.txt.
-  * THE STORY: New journey opens with the story so far. Press E to turn a
+  * THE STORY: A new game opens with the story so far. Press E to turn a
     page, Esc to skip it. Chapala, captain of Angada's scouts, waits up the
     trail. Press E beside her to talk. She comes back as the level goes on.
   * LEAVES OF LORE: three bundles of palm leaves lie on stones near the
     trail, and nine more are earned by what you do. Each tells a piece of the
     Ramayana and says how sure it is: Valmiki, Later tradition or Side story.
-    Read them again under Leaves of lore, on the title page or when paused.
-  * VIKATA: Chapters, Vikata takes you straight to him. His blows are drawn
+    Read them again under More, Stories, on the title page or when paused.
+  * VIKATA: Levels, Prologue, "Play from The Old Stone Gate" takes you to him. His blows are drawn
     on the ground before they land. While he is smoke your blows do little:
     wait for his axe to stick in the ground, let him charge into a stone, or
     blow the smoke off him with a Bhakti Wave. When he floods the ring, climb a
@@ -180,7 +180,7 @@ THINGS TO TRY
   * WEATHER AND NIGHT: rain comes over The Eight Watchers and drowns the
     sound of your steps. In mist nobody sees far. At night they see you late,
     unless you stand in firelight. A storm breaks when Vikata wakes. In The
-    Mango Groves evening turns to night while you play. Lightning can be
+    First Lamp of Harvest evening turns to night while you play. Lightning can be
     switched off: Settings, Lightning flashes.
   * Wade into the lotus pond, to the lower right of the big shrine lamp.
     Climb on the elephant's back; it waits for you. Look for monkeys on the

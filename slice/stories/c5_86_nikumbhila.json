@@ -1,5 +1,5 @@
 {
-	"about": "Nikumbhila Grove",
+	"about": "Indrajit's Last Rite",
 	"cast": {
 		"lakshmana": [{"when": [], "at": [-2, 2], "yaw": 135}, {"when": ["!said:plan"], "at": [-2, 2], "yaw": 135}],
 		"vibhishana": [{"when": ["!said:plan"], "at": [1.6, 1.6], "yaw": 225}]

@@ -1,5 +1,5 @@
 {
-	"about": "The Valley Trial",
+	"about": "The Smoke Captain",
 	"cast": {"elder": [{"when": [], "at": [1.6, 1.6], "yaw": 225}], "chapala": [{"when": ["!said:elders"], "at": [-2.5, 2], "yaw": 129}]},
 	"talks": [
 		{

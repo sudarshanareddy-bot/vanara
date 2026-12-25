@@ -107,27 +107,6 @@
       "commercial_ok": true
     },
     {
-      "path": "slice/assets/build/wall.*",
-      "use": "ruined temple walls",
-      "source": "\"Free - 3D Scan of 9th Century Temple Outer Wall\" by Akhanda Setu, https://sketchfab.com/3d-models/free-3d-scan-of-9th-century-temple-outer-wall-7ad2f66af45544deaa9465b678bc9f56",
-      "licence": "CC BY 4.0 (attribution required; simplified and re-coloured for Vanara)",
-      "commercial_ok": true
-    },
-    {
-      "path": "slice/assets/build/pillar.*",
-      "use": "fallen temple pillars",
-      "source": "\"Free 3DScan 9th Century Pillar\" by Akhanda Setu, https://sketchfab.com/3d-models/free-3dscan-9th-century-pillar-f16d9708a3d84c0d8c36376dc176a9af",
-      "licence": "CC BY 4.0 (attribution required; simplified and re-coloured for Vanara)",
-      "commercial_ok": true
-    },
-    {
-      "path": "slice/assets/build/elephant_stone.*",
-      "use": "stone elephants",
-      "source": "\"Broken Elephant Statue at Hampi\" by renderman47, https://sketchfab.com/3d-models/broken-elephant-statue-at-hampi-b62673759c7c4abdb0bbe20b97355a7e",
-      "licence": "CC BY 4.0 (attribution required; simplified and re-coloured for Vanara)",
-      "commercial_ok": true
-    },
-    {
       "path": "slice/assets/build/nandi.*",
       "use": "Nandi by the shrine",
       "source": "\"Nandi Bull DMA\" by pressefr, https://sketchfab.com/3d-models/nandi-bull-dma-294bbedb343144f2bf59497a8db049fd",
@@ -289,13 +268,6 @@
       "commercial_ok": true
     },
     {
-      "path": "slice/assets/build/shrine_carved.glb",
-      "use": "carved shrine (lightened by tools/prepare_ruins.py)",
-      "source": "\"Free - 3D Scan - 12th Century Bhumija Shikara\" by Akhanda Setu, https://sketchfab.com/3d-models/da50bd1451e24c5f80c9e48f8bd5ff29",
-      "licence": "CC BY 4.0 (attribution required)",
-      "commercial_ok": true
-    },
-    {
       "path": "slice/assets/build/royal_platform.glb",
       "use": "royal platform, hampi (lightened by tools/prepare_ruins.py)",
       "source": "\"Mahanavami Dibba - Hampi 3D Scan from drone\" by Perspectiv, https://sketchfab.com/3d-models/9f2a30594cfc4141b8bd8ec94f6c85f5",
@@ -366,13 +338,6 @@
       "commercial_ok": false
     },
     {
-      "path": "slice/assets/build/pillar_carved.glb",
-      "use": "carved pillar (lightened by tools/prepare_ruins.py)",
-      "source": "\"Pillar Ashapura\" by yatharth13091997, https://sketchfab.com/3d-models/41150d016382430387d23a3209133464",
-      "licence": "CC BY 4.0 (attribution required)",
-      "commercial_ok": true
-    },
-    {
       "path": "slice/assets/build/stone_temple.glb",
       "use": "tall stone temple (lightened by tools/prepare_ruins.py)",
       "source": "\"Candi Apit\" by dekahobby, https://sketchfab.com/3d-models/be4a9fe23f5a483e8e79093565ea4155",
@@ -394,23 +359,9 @@
       "commercial_ok": true
     },
     {
-      "path": "slice/assets/build/carved_base.glb",
-      "use": "carved temple base (lightened by tools/prepare_ruins.py)",
-      "source": "\"Free - 3D Scan of 6the Century carved platform\" by Akhanda Setu, https://sketchfab.com/3d-models/8e5cac3a04ef4c6d8b975bf8c8796b9a",
-      "licence": "CC BY 4.0 (attribution required)",
-      "commercial_ok": true
-    },
-    {
       "path": "slice/assets/build/pillar_yali.glb",
       "use": "lion-beast pillar (lightened by tools/prepare_ruins.py)",
       "source": "\"South Indian Ancient Temple Pillar\" by bharath.rico, https://sketchfab.com/3d-models/71e488c8a52b4be08b520edd4b98325d",
-      "licence": "CC BY-NC 4.0 (attribution required)",
-      "commercial_ok": false
-    },
-    {
-      "path": "slice/assets/build/lion_seated.glb",
-      "use": "seated lion (lightened by tools/prepare_ruins.py)",
-      "source": "\"Photogrammetry of Tamil -Simma Yazhi\" by Harex-Studio, https://sketchfab.com/3d-models/d6e483e0dced4c0fafff33f406d49e73",
       "licence": "CC BY-NC 4.0 (attribution required)",
       "commercial_ok": false
     },
@@ -423,7 +374,7 @@
     },
     {
       "path": "slice/assets/build/lion_guard.glb",
-      "use": "lion guard (lightened by tools/prepare_ruins.py)",
+      "use": "lion guard (lightened, its torn floor cut off); also the figure of lion_seated.glb",
       "source": "\"Lion : gate's protector\" by Nicolas Parizeau, https://sketchfab.com/3d-models/1b768e42b7644f9a85f3c484516d15b1",
       "licence": "CC BY 4.0 (attribution required)",
       "commercial_ok": true

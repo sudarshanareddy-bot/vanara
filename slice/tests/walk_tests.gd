@@ -486,8 +486,16 @@ func _marks(m: SliceTask, limit: float) -> void:
 						to = q
 						if _flat(q, h.position) > 1.0:
 							break
+				if h.mover.state == "swim" or lv.world.height(p.x, p.z) > SliceWorld.WATER + 0.5 and lv.world.country.wet(p.x, p.z) > -12.0 or lv.world.country.wet(h.position.x, h.position.z) > -6.0:
+					to = p # rocks in the sea: he leaps from one to the next, and climbs out of the water
 				_steer(to)
 				await t._frames(2)
+				var on := h.position + (to - h.position).normalized() * 0.9
+				if h.mover.grounded() and lv.world.floor_at(on + Vector3(0, 0.5, 0), 0.0).y < h.position.y - 1.0 and _flat(p, h.position) > 2.0:
+					await _press("s_jump", 2)
+					while h.mover.vel.y > 1.0:
+						await t._frames(1)
+					await _press("s_jump", 2)
 			_stop()
 		return
 	while not m.done and lv.elapsed < limit:

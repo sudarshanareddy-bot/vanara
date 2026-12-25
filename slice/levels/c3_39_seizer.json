@@ -2,7 +2,7 @@
 	"about": "Written by tools/levels (ch3.py). See tools/levels/kit.py before changing it by hand.",
 	"format": 1,
 	"id": "c3_39_seizer",
-	"name": "The Shadow Seizer",
+	"name": "The Stolen Shadows",
 	"kicker": "CHAPTER THREE",
 	"intro": "The watch upon the shore has fallen silent. They stand like stones, and their shadows run down into the sea.",
 	"number": 39,
@@ -55,9 +55,9 @@
 		{
 			"type": "marks",
 			"id": "shade",
-			"title": "Cut the Shadows Loose",
+			"title": "The Bound Shadows",
 			"kicker": "CHAPTER THREE",
-			"goal": "Strike the threads of shadow",
+			"goal": "Cut the threads of shadow",
 			"area": [-10, 16, 6],
 			"entry": [-10, 16],
 			"after": "t_shadow",
@@ -76,9 +76,9 @@
 		{
 			"type": "marks",
 			"id": "shade2",
-			"title": "Three More",
+			"title": "The Rest of the Watch",
 			"kicker": "CHAPTER THREE",
-			"goal": "Free the rest of the watch",
+			"goal": "Free the other watchmen",
 			"area": [4, 34, 8],
 			"entry": [4, 34],
 			"after": "shade",
@@ -173,17 +173,17 @@
 	"places": [
 		{
 			"id": "start",
-			"name": "From the beginning",
+			"name": "The start",
 			"what": "The watch upon the shore has fallen silent. They stand like stones, and their shadows run down into the sea."
 		}
 	],
 	"gift": "varuna",
-	"boss": {"file": "seizer", "at": [0, 76], "ring": 14.5, "burnt": 0, "lamp": "tide", "goal": "Bring down the Shadow Seizer"},
+	"boss": {"file": "seizer", "at": [0, 76], "ring": 14.5, "burnt": 0, "lamp": "tide", "goal": "Defeat the Shadow Seizer"},
 	"ending": {
 		"title": "THE SHADOWS RETURN",
 		"text": "One by one the shadows come home across the sand. The way over the sea is open for Hanuman. That night the spring falls silent, and Varuna's gift returns to him.",
 		"page": "The Shadows Return",
-		"kicker": "The Shadow Seizer",
+		"kicker": "The Stolen Shadows",
 		"says": "One by one the shadows come home across the sand. The way over the sea is open for Hanuman. That night the spring falls silent, and Varuna's gift returns to him."
 	},
 	"meadows": [[0, 0, 8], [-10, 16, 6], [4, 34, 8], [-8, 50, 7], [0, 76, 13]],

@@ -7,6 +7,7 @@ extends CanvasLayer
 
 var level: SliceLevel
 var root: Control
+var tops: SliceTops ## how high the things are that the signs float over
 var point_at := Vector3.INF ## one place that matters more than all others: a giant's wound
 var board: Control ## petals, lotus, weapon, task
 var hush: ColorRect ## the soft edges of the picture while he is hidden
@@ -152,6 +153,7 @@ func _build_story() -> void:
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	line.draw.connect(func(): SliceUi.divider(line, line.size * Vector2(0.5, 0.5), 260.0, SliceUi.GOLD, 9.0))
 	story_box.add_child(line)
+	_story_line = line
 	story_body = SliceUi.label(story_box, "", font_body, 25, SliceUi.IVORY, 5)
 	for l in [story_kicker, story_title, story_body]:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -249,10 +251,24 @@ func words_low(on: bool) -> void:
 		_later.clear()
 
 
-## In a great moment the words stand at the very foot, off the faces.
+## In a great moment the words stand at the very foot, off the faces. In play
+## they stand high in the picture, over the far land: the middle and the foot
+## belong to Angada, his friends and those he fights.
+## Where spoken words begin: at the very top, so that three lines end above the
+## goals at the right; lower only while a boss has his bar there.
+func _words_top() -> float:
+	return 104.0 if boss_fill >= 0.0 else 34.0
+
+
 func _seat_words() -> void:
 	if say_box:
-		SliceUi.pin(say_box, Control.PRESET_CENTER_BOTTOM, Vector2(-520, -112) if _in_scene else Vector2(-410, -306), Vector2(1040 if _in_scene else 820, 90))
+		say_box.grow_vertical = Control.GROW_DIRECTION_BEGIN if _in_scene else Control.GROW_DIRECTION_END
+		_say_who.add_theme_font_size_override("font_size", 22 if _in_scene else 20)
+		_say_what.add_theme_font_size_override("font_size", 26 if _in_scene else 24)
+		if _in_scene:
+			SliceUi.pin(say_box, Control.PRESET_CENTER_BOTTOM, Vector2(-620, -104), Vector2(1240, 100))
+		else:
+			SliceUi.pin(say_box, Control.PRESET_CENTER_TOP, Vector2(-330, _words_top()), Vector2(660, 0))
 		say_box.queue_redraw()
 
 
@@ -268,10 +284,35 @@ func prompt(t: String) -> void:
 	_prompt = t
 
 
-func toast(t: String) -> void:
+## A word of advice goes the moment it has been followed.
+func unsay(t: String) -> void:
+	if _toast_next == t:
+		_toast_next = ""
+	if _toast_line == t and _toast.modulate.a > 0.0:
+		if _toast_tw:
+			_toast_tw.kill()
+		_toast.modulate.a = 0.0
+
+
+## now: an answer to a button or a warning. That cannot wait: whoever speaks goes
+## on afterwards. A line with "!" in it is always one.
+func toast(t: String, now := false) -> void:
 	if _in_scene:
 		_later.toast = [t]
 		return
+	now = now or "!" in t
+	if now and _say_t > 0.0 and not _title_up():
+		if _say_t > 1.0:
+			_say_next = [_say_who.text, _say_what.text, _say_t, _say_by if is_instance_valid(_say_by) else null]
+		_say_t = 0.0
+	elif not now and (_say_t > 0.0 or not _say_next.is_empty() or _title_up()):
+		_toast_next = t
+		_toast_wait = 0.0
+		return
+	_clear_note()
+	_toast_next = ""
+	_toast_up = 0.0
+	_toast_now = now
 	_toast_line = t
 	var w := SliceUi.line_width(t, font_body, 24) + 84.0
 	SliceUi.pin(_toast, Control.PRESET_CENTER_TOP, Vector2(-w * 0.5, 104), Vector2(w, 50))
@@ -282,6 +323,32 @@ func toast(t: String) -> void:
 	_toast_tw.tween_property(_toast, "modulate:a", 1.0, 0.16)
 	_toast_tw.tween_interval(clampf(1.4 + t.length() * 0.035, 2.2, 5.0))
 	_toast_tw.tween_property(_toast, "modulate:a", 0.0, 0.6)
+
+
+var _toast_next := "" ## the notice that waits for words or a title to end; only the newest matters
+var _toast_wait := 0.0
+var _toast_now := false ## the one that is up cannot wait
+var _toast_up := 0.0 ## how long the present one has been up
+
+
+## Words and titles come before a notice. Hardly read, it comes again afterwards.
+func _clear_toast() -> void:
+	if _toast_tw == null or not _toast_tw.is_running():
+		return
+	_toast_tw.kill()
+	_toast.modulate.a = 0.0
+	if _toast_up < 1.5 and _toast_next == "":
+		_toast_next = _toast_line
+		_toast_wait = 0.0
+
+
+## The strip hangs below a title, so that neither covers the other.
+func _toast_place() -> void:
+	if _toast.modulate.a <= 0.0:
+		return
+	if story_box.modulate.a > 0.02 and story_box.offset_top > 0.0: # not the low one
+		_toast.offset_top = maxf(_toast.offset_top, story_box.offset_bottom + 44.0)
+		_toast.offset_bottom = _toast.offset_top + 50.0
 
 
 ## A small flame in the corner: the journey is saved.
@@ -315,12 +382,103 @@ var _saved: Control
 var _saved_tw: Tween
 
 
-func story(kicker: String, title: String, body: String, hold_for := 3.0, low := false) -> void:
-	if _in_scene:
-		_later.story = [kicker, title, body, hold_for, low]
+var _story_line: Control
+
+
+## A step of the level, a place or a deed: a small card at the top of the picture,
+## clear of Angada and of whoever he is fighting. The big one is for a level and its lord.
+## One at a time: what was done is read before the name of what comes next.
+func note(kicker: String, title: String, body: String, hold_for := 3.0) -> void:
+	if not _in_scene and not top_free():
+		_wait_note([kicker, title, body, hold_for])
 		return
+	story(kicker, title, body, hold_for, false, true)
+	_note_now = [kicker, title, body, hold_for]
+	_note_t = 0.0
+
+
+var _notes: Array = []
+var _notes_t := 0.0 ## how long the newest of them has waited
+const OLD_NEWS := 12.0 ## a card that waited longer tells of something long past
+
+
+func _wait_note(n: Array) -> void:
+	_notes.append(n)
+	_notes_t = 0.0
+	if _notes.size() > 2: # he is quicker than the cards: only the newest matter
+		_notes.pop_front()
+
+
+## The top of the picture holds one thing at a time: first what somebody says,
+## then a title, then a notice.
+func top_free() -> bool:
+	return _toast_next == "" and _say_t <= 0.0 and _say_next.is_empty() and story_box.modulate.a < 0.02 and not (_story_tw != null and _story_tw.is_running()) and _toast.modulate.a < 0.02 and not (_toast_tw != null and _toast_tw.is_running())
+
+
+var _note_now: Array = [] ## the small card that is up
+var _note_t := 0.0 ## for how long
+var _say_next: Array = [] ## words that wait until the title of the level is gone
+
+
+## A small card gives way at once. Hardly read, it comes again afterwards.
+func _clear_note() -> void:
+	if _note_now.is_empty() or story_box.modulate.a < 0.02 and not (_story_tw != null and _story_tw.is_running()):
+		return
+	if _note_t < 1.8:
+		_notes.push_front(_note_now)
+		_notes_t = 0.0
+	_note_now = []
+	if _story_tw:
+		_story_tw.kill()
+	story_box.modulate.a = 0.0
+
+
+## The large title of a level or its boss is on the screen.
+func _title_up() -> bool:
+	return _note_now.is_empty() and story_box.offset_top > 0.0 and _story_tw != null and _story_tw.is_running()
+
+
+func _tick_top(real: float) -> void:
+	if _in_scene:
+		return
+	_note_t += real
+	_toast_up += real
+	_toast_wait += real
+	if _toast_wait > OLD_NEWS:
+		_toast_next = ""
+	_notes_t += real
+	if _notes_t > OLD_NEWS:
+		_notes.clear()
+	var title_up := _title_up()
+	var warned := _toast_now and _toast_tw != null and _toast_tw.is_running()
+	if not _say_next.is_empty() and not title_up and not warned:
+		var s := _say_next
+		_say_next = []
+		say(s[0], s[1], s[2], s[3] if is_instance_valid(s[3]) else null)
+	elif _toast_next != "" and _say_t <= 0.0 and not title_up:
+		toast(_toast_next)
+	elif not _notes.is_empty() and top_free():
+		callv("note", _notes.pop_front())
+
+
+func story(kicker: String, title: String, body: String, hold_for := 3.0, low := false, small := false) -> void:
+	if _in_scene:
+		_later.story = [kicker, title, body, hold_for, low, small]
+		return
+	if not small:
+		_notes.clear()
+		_note_now = []
+	if not small and not low: # a large title: the rest waits for it
+		_clear_toast()
+		if _say_t > 1.0:
+			_say_next = [_say_who.text, _say_what.text, _say_t, _say_by if is_instance_valid(_say_by) else null]
+		_say_t = 0.0
 	# low: leaves the middle free for whoever is being introduced
-	SliceUi.pin(story_box, Control.PRESET_CENTER_BOTTOM if low else Control.PRESET_CENTER_TOP, Vector2(-520, -300 if low else 118), Vector2(1040, 250))
+	SliceUi.pin(story_box, Control.PRESET_CENTER_BOTTOM if low else Control.PRESET_CENTER_TOP, Vector2(-380 if small else -520, -300 if low else 64 if small else 118), Vector2(760 if small else 1040, 120 if small else 250))
+	story_title.add_theme_font_size_override("font_size", 38 if small else 68)
+	story_body.add_theme_font_size_override("font_size", 23 if small else 25)
+	story_kicker.add_theme_font_size_override("font_size", 19 if small else 22)
+	_story_line.visible = not small
 	story_kicker.text = kicker.capitalize() if kicker == kicker.to_upper() else kicker
 	story_title.text = title.capitalize() if title == title.to_upper() else title
 	story_body.text = body
@@ -330,7 +488,7 @@ func story(kicker: String, title: String, body: String, hold_for := 3.0, low := 
 	_story_tw = create_tween()
 	_story_tw.tween_property(story_box, "modulate:a", 1.0, 0.7)
 	_story_tw.tween_interval(maxf(hold_for, body.length() * 0.05))
-	_story_tw.tween_property(story_box, "modulate:a", 0.0, 1.0)
+	_story_tw.tween_property(story_box, "modulate:a", 0.0, 0.5 if small else 1.0)
 
 
 func boss_bar(n: String, f: float, enraged: bool) -> void:
@@ -376,6 +534,8 @@ func show_fps(on: bool) -> void:
 func _process(dt: float) -> void:
 	if fps_label and fps_label.visible:
 		fps_label.text = "%d FPS" % Engine.get_frames_per_second()
+	_toast_place()
+	_tick_top(dt / maxf(Engine.time_scale, 0.01))
 	if level == null or level.hero == null:
 		return
 	var real := dt / maxf(Engine.time_scale, 0.01) # slow motion must not slow the signs
@@ -418,6 +578,8 @@ func _process(dt: float) -> void:
 	if say_box:
 		_say_t = maxf(0.0, _say_t - real)
 		say_box.modulate.a = clampf(_say_t * 1.5, 0.0, 1.0)
+		if not _in_scene: # below a note, if there is one
+			say_box.offset_top = move_toward(say_box.offset_top, 166.0 if _toast.modulate.a > 0.05 else _words_top(), real * 400.0)
 	# nothing but the title while a boss makes his entrance
 	var bare: float = 0.0 if level.arena and level.arena.intro_on() else 1.0
 	board.modulate.a = move_toward(board.modulate.a, bare, real * 4.0)
@@ -765,10 +927,13 @@ func _draw_band() -> void:
 func _draw_task(s: Vector2) -> void:
 	if boss_fill >= 0.0: # the bar says it
 		return
+	var clear := 1.0 - story_box.modulate.a if _title_up() else 1.0 # it waits for a large title
+	if clear < 0.02:
+		return
 	var y := 26.0 + SliceChart.R * 2.0 + 40.0
 	for i in level.objectives.list.size():
 		var o: Dictionary = level.objectives.list[i]
-		var a := 1.0 if o.on else 0.6
+		var a := clear * (1.0 if o.on else 0.6)
 		var goal: String = o.goal if o.on else "Then: " + o.goal
 		var big := 24 if i == 0 else 21
 		var bits: Array = [] if o.state == "" or not o.on else [o.state]
@@ -780,7 +945,7 @@ func _draw_task(s: Vector2) -> void:
 		var wide := maxf(w, w2)
 		SliceUi.veil(board, Rect2(s.x - wide - 170, y - 22, wide + 170, 74 if rest != "" else 44), 0.74 * a, true, false)
 		if i == 0 and level.objectives.fresh > 0.0: # a new one: its colour runs under it
-			board.draw_rect(Rect2(s.x - 66 - w, y + 17, w, 2.5), Color(SliceObjectives.colour(o.kind), level.objectives.fresh))
+			board.draw_rect(Rect2(s.x - 66 - w, y + 17, w, 2.5), Color(SliceObjectives.colour(o.kind), level.objectives.fresh * a))
 		SliceChart.sign_(board, Vector2(s.x - 40, y), (11.0 if i == 0 else 9.0) * (1.0 + 0.5 * (level.objectives.fresh if i == 0 else 0.0)), o.kind, a)
 		SliceUi.draw_line(board, Vector2(s.x - 66 - w, y), goal, font_title, big, Color(SliceUi.IVORY, a), 5)
 		if rest != "":
@@ -824,31 +989,95 @@ var say_box: VBoxContainer
 var _say_who: Label
 var _say_what: Label
 var _say_t := 0.0
+var _say_by: Node3D
 var _hold := 0.0
 var _hold_at := -10 ## the frame in which somebody last filled the circle
 var _eye := 0.0 ## the eye at the foot of the screen fades in when he sneaks
 
 
-## Somebody speaks: a line near the foot of the screen.
-func say(who: String, what: String, secs := 6.0) -> void:
+## Somebody speaks. `by` is his body, where the name alone does not lead to him.
+func say(who: String, what: String, secs := 6.0, by: Node3D = null) -> void:
+	if not _in_scene:
+		if _title_up():
+			_say_next = [who, what, secs, by]
+			return
+		_clear_note()
+		_clear_toast()
 	if say_box == null:
 		say_box = VBoxContainer.new()
 		say_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		say_box.add_theme_constant_override("separation", -2)
 		say_box.draw.connect(func():
-			SliceUi.veil(say_box, Rect2(Vector2(-40, -10), say_box.size + Vector2(80, 20)), 0.5 if _in_scene else 0.74))
+			var wide: float = say_box.size.x
+			if not _in_scene: # no wider than the words
+				wide = minf(wide, maxf(_words_wide(_say_who), _words_wide(_say_what)))
+			if _in_scene: # they stand on the black bar
+				return
+			SliceUi.veil(say_box, Rect2(Vector2((say_box.size.x - wide) * 0.5 - 60, -8), Vector2(wide + 120, say_box.size.y + 16)), 0.5 if _in_scene else 0.7))
 		root.add_child(say_box)
-		_seat_words()
-		say_box.grow_vertical = Control.GROW_DIRECTION_BEGIN
 		_say_who = SliceUi.label(say_box, "", font_title, 22, SliceUi.GOLD)
 		_say_what = SliceUi.label(say_box, "", font_body, 26, SliceUi.IVORY)
 		for l in [_say_who, _say_what]:
 			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_seat_words()
 	var folk: Variant = SliceStory.read("people").get(who) # a level names him by his key; the player reads his name
 	_say_who.text = folk.name if folk is Dictionary else who
 	_say_what.text = what
 	_say_t = secs
+	_say_by = by if by else _voice(who, _say_who.text)
+	say_box.queue_redraw()
+
+
+func _words_wide(l: Label) -> float:
+	return l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x
+
+
+## The body that belongs to a voice, null if nobody in sight of the story has it.
+func _voice(who: String, named: String) -> Node3D:
+	for a in level.allies.band:
+		if a.title == named or a.who == who:
+			return a
+	if level.story:
+		return level.story.fig_of(who if SliceStory.read("people").has(who) else level.story.known_as(named))
+	return null
+
+
+## Who is speaking: a small golden petal over his head, or, when he is not in the
+## picture, his name at its edge with the way to him.
+func _draw_voice() -> void:
+	if _in_scene or _say_t <= 0.0 or not is_instance_valid(_say_by) or _say_by == level.hero or not _say_by.is_visible_in_tree():
+		return
+	var col := Color(SliceUi.GOLD, clampf(_say_t * 1.5, 0.0, 1.0))
+	var tall: float = _say_by.tall() if _say_by.has_method("tall") else 1.9
+	var head: Vector3 = _say_by.global_position + Vector3(0, tall + 0.35, 0)
+	var behind := level.cam.is_position_behind(head)
+	var s := _on_screen(head)
+	var all := draw_layer.size
+	var room := Rect2(Vector2(60, 90), all - Vector2(120, 260))
+	if not behind and room.has_point(s):
+		s.y += sin(_t * 4.0) * 3.0
+		var tip := PackedVector2Array([s, s + Vector2(-9, -11), s + Vector2(-13, -24), s + Vector2(0, -19), s + Vector2(13, -24), s + Vector2(9, -11)])
+		var back := PackedVector2Array()
+		for q in tip:
+			back.append(s + Vector2(0, -14) + (q - s - Vector2(0, -14)) * 1.35)
+		draw_layer.draw_colored_polygon(back, Color(SliceUi.SHADE, col.a * 0.9))
+		draw_layer.draw_colored_polygon(tip, col)
+		return
+	if behind:
+		s = all - s
+	var c := room.get_center()
+	var v := s - c
+	if behind: # he is behind the eye: show it at the foot, left or right
+		v.y = absf(v.y)
+	v *= minf(room.size.x * 0.5 / maxf(absf(v.x), 0.01), room.size.y * 0.5 / maxf(absf(v.y), 0.01))
+	s = c + v
+	if s.x > all.x - 440.0 and s.y < 400.0: # the small map and the goals are there
+		s.y = 400.0
+	SliceChart._arrow(draw_layer, s, v.normalized(), 13.0, col)
+	var name_ := _say_who.text
+	var w := font_body.get_string_size(name_, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
+	SliceUi.draw_line(draw_layer, Vector2(clampf(s.x - w * 0.5, 30, all.x - w - 30), s.y - 28), name_, font_body, 20, col, 7)
 
 
 func speaking() -> bool:
@@ -935,14 +1164,14 @@ func _draw_stealth() -> void:
 			else:
 				# an outline that fills as he makes up his mind
 				_mark(s, "", col, d.aware)
-		if d.noticing or fresh:
-			var to := _on_screen(d.global_position + Vector3(0, 1.0, 0)) - me
-			if level.cam.is_position_behind(d.global_position):
-				to = -to
-			var a := to.angle()
-			var w: float = 0.12 + 0.3 * d.aware
-			draw_layer.draw_arc(me, 92.0, a - w - 0.03, a + w + 0.03, 20, Color(0, 0, 0, 0.5), 9.0, true)
-			draw_layer.draw_arc(me, 92.0, a - w, a + w, 20, col, 5.0, true)
+		var seen := _on_screen(d.global_position + Vector3(0, 1.0, 0))
+		var gone := level.cam.is_position_behind(d.global_position)
+		# whoever is in the picture has his own sign; one outside it is pointed at, well clear of Angada's body
+		if d.noticing or fresh and (gone or not Rect2(Vector2.ZERO, draw_layer.size).has_point(seen)):
+			var to := (seen - me) * (-1.0 if gone else 1.0)
+			var wide_ := maxf(120.0, _on_screen(h.global_position).distance_to(_on_screen(h.global_position + Vector3(0, 2.0, 0))) * 1.3)
+			var way := to.normalized()
+			SliceChart._arrow(draw_layer, me + way * wide_, way, 11.0 + 5.0 * d.aware, col)
 	var show: bool = h.takedown.is_empty() and h.crouching or most > 0.05 or sought
 	_eye = move_toward(_eye, 1.0 if show else 0.0, 0.08)
 	if _eye > 0.0:
@@ -989,45 +1218,70 @@ func _draw_stealth() -> void:
 		draw_layer.draw_arc(me, 34.0, -PI / 2, -PI / 2 + TAU * minf(full, 1.0), 32, Color(1.0, 0.8, 0.4), 6.0, true)
 
 
-## Where to go: the sign of each objective in its own colour, over the leaves.
-## Out of sight it waits at the edge of the screen with an arrow.
+## Where to go: the sign of each objective in its own colour, floating over the
+## top of what it means. Nothing runs down from it into the ground. Out of sight
+## it waits at the edge of the screen with an arrow.
 func _draw_goals() -> void:
 	if point_at != Vector3.INF:
-		_goal_mark(point_at - Vector3(0, 2.9, 0), "boss", 13.0, 0.0)
+		_goal_mark(point_at, point_at, "boss", 13.0, 0.0)
 		return
 	if not board.visible: # a great moment has the picture to itself
 		return
+	if tops == null:
+		tops = SliceTops.new(level)
 	for i in range(level.objectives.list.size() - 1, -1, -1):
 		var o: Dictionary = level.objectives.list[i]
 		if o.on:
-			for at: Vector3 in o.at:
-				_goal_mark(at, o.kind, 13.0 if i == 0 else 10.5, level.objectives.fresh if i == 0 else 0.0)
+			var near := 0
+			for k in o.at.size():
+				if o.at[k].distance_to(level.hero.position) < o.at[near].distance_to(level.hero.position):
+					near = k
+			for k in o.at.size():
+				var at: Vector3 = o.at[k]
+				_goal_mark(at, tops.over(at, "%s %d" % [o.id, k], get_process_delta_time()), o.kind, 13.0 if i == 0 else 10.5, level.objectives.fresh if i == 0 else 0.0, k == near)
 
 
-func _goal_mark(at: Vector3, kind: String, r: float, fresh: float) -> void:
-	var s := _on_screen(at + Vector3(0, 2.9, 0))
+## at: where it is. top: the highest point of it, over which the sign floats.
+## edge: when it is out of the picture, an arrow at the edge shows the way. Of many
+## alike only the nearest has one, so that arrows do not lie on one another.
+func _goal_mark(at: Vector3, top: Vector3, kind: String, r: float, fresh: float, edge := true) -> void:
+	var col := SliceObjectives.colour(kind)
+	r *= 1.0 + 0.35 * fresh * absf(sin(_t * 5.0))
+	var s := _on_screen(top) - Vector2(0, r + 20.0 + 3.0 * sin(_t * 2.6))
+	var foot := _on_screen(at)
 	if level.cam.is_position_behind(at):
 		s = draw_layer.size - s
+		foot = s
 	# clear of the small map and the list on the right
 	var room := Rect2(Vector2(70, 100), draw_layer.size - Vector2(350, 330))
-	var col := SliceObjectives.colour(kind)
+	var wide := Rect2(Vector2(20, 60), draw_layer.size - Vector2(40, 260))
+	var list := Rect2(draw_layer.size.x - 420, 0, 420, 400)
+	if say_box and not _in_scene and _say_t > 0.0: # not over somebody's words
+		var words := say_box.get_rect().grow_individual(30, 60, 30, r + 34.0)
+		if words.has_point(s):
+			s.y = words.end.y
 	var far := at.distance_to(level.hero.position)
-	var away := not room.has_point(s)
-	r *= 1.0 + 0.35 * fresh * absf(sin(_t * 5.0))
-	if away and Rect2(Vector2(20, 60), draw_layer.size - Vector2(40, 260)).has_point(s) and not Rect2(draw_layer.size.x - 420, 0, 420, 400).has_point(s):
-		away = false
+	var seen := func(p: Vector2) -> bool: return room.has_point(p) or wide.has_point(p) and not list.has_point(p)
+	var away: bool = not seen.call(s)
+	if away and seen.call(foot) and s.y < foot.y: # so tall that its top is out of the picture
+		s = Vector2(clampf(s.x, wide.position.x, list.position.x - 20.0 if foot.x < list.position.x else wide.end.x), wide.position.y + 24.0)
+		away = not seen.call(s)
+	if away and not edge:
+		return
 	if away:
+		if is_instance_valid(say_box) and say_box.is_visible_in_tree() and say_box.modulate.a > 0.1: # above the words being spoken
+			room.size.y = minf(room.size.y, draw_layer.size.y * 0.6 - room.position.y)
 		var c := room.get_center()
 		var v := s - c
 		v *= minf(room.size.x * 0.5 / maxf(absf(v.x), 0.01), room.size.y * 0.5 / maxf(absf(v.y), 0.01))
 		s = c + v
 		var d := v.normalized()
 		SliceChart._arrow(draw_layer, s + d * (r + 17.0), d, 10.0, col)
-	else: # a thread down to the place itself
-		var foot := _on_screen(at + Vector3(0, 0.1, 0))
-		draw_layer.draw_line(s, foot, Color(0, 0, 0, 0.5), 5.0, true)
-		draw_layer.draw_line(s, foot, Color(col, 0.85), 2.5, true)
-		draw_layer.draw_circle(foot, 5.0, col, true, -1.0, true)
+	else: # a small tip under it says: this one, below me
+		var tip := s + Vector2(0, r + 13.0)
+		for q in [[8.5, Color(0.02, 0.06, 0.06, 0.9)], [5.0, col]]:
+			var n: float = q[0]
+			draw_layer.draw_colored_polygon(PackedVector2Array([tip + Vector2(-n * 1.25, -n * 0.6), tip + Vector2(n * 1.25, -n * 0.6), tip + Vector2(0, n * 0.8)]), q[1])
 	SliceChart.sign_(draw_layer, s, r, kind)
 	if far > 6.0:
 		var t := "%d m" % roundi(far)
@@ -1066,6 +1320,7 @@ func _draw_world_ui() -> void:
 		return
 	_draw_goals()
 	_draw_stealth()
+	_draw_voice()
 	for a in level.allies.band: # the one who needs a hand can be found in the crowd
 		if a.state == "down" and not level.cam.is_position_behind(a.position):
 			_mark(_on_screen(a.position + Vector3(0, 1.9, 0)), "!", SliceUi.GREEN, 1.0)

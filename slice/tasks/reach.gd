@@ -9,6 +9,11 @@ func first() -> Dictionary:
 	return {"goal": "Find the way there", "up": 0.0, "high": 0.0}
 
 
+## The place itself, which may be the top of a gate or a cliff, not the way up to it.
+func goals() -> Array:
+	return [] if done or waits() else [_at(d.area)]
+
+
 func tick(_dt: float) -> bool:
 	if done:
 		return false

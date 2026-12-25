@@ -211,7 +211,7 @@ func _write(show: bool) -> void:
 	if not keeps:
 		return
 	if not SliceSave.write():
-		lv.hud.toast("The journey could not be saved. Is the disk full?")
+		lv.hud.toast("Your progress could not be saved. Is the disk full?")
 	elif show:
 		lv.hud.saved()
 
@@ -240,4 +240,4 @@ func where() -> String:
 	for m in lv.missions:
 		if m.area_dist(lv.checkpoint) < 6.0:
 			return m.d.title
-	return "The start of the trail"
+	return "The start"

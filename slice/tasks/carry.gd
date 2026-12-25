@@ -5,8 +5,9 @@ extends SliceTask
 ## (one place takes any number). what: a name from props.gd. makes:
 ##   ""       they stay where they were laid
 ##   "pyre"   a pyre grows out of them
+##   "bier"   the pyre of a king, who is laid on it when it stands (no fire yet)
 ##   "steps"  each becomes a stone block one can stand on, `height` tall
-##   "boat"   they float away on the water
+##   "float"  they are set on the water of the pond beside them and drift away
 ##   "fire"   a great fire is lit
 ## fades: a flame that lives only so many seconds once it is lifted; more: when
 ##   true all of them come from the first of `items`, as many as there are places.
@@ -17,6 +18,8 @@ var _things: Array = [] ## SliceLoose.Thing, null once placed
 var _slots: Array[Node3D] = []
 var _full: Array = [] ## what stands in each place
 var placed := 0
+var _bier: SliceBier
+var _afloat: Array = [] ## [thing, the water it drifts on, when it was set]
 var _life := 1.0
 
 
@@ -61,6 +64,10 @@ func start() -> void:
 		if is_instance_valid(f):
 			f.queue_free()
 	_full.clear()
+	_afloat.clear()
+	if _bier:
+		_bier.queue_free()
+		_bier = null
 	_things.clear()
 	if not done:
 		_lay()
@@ -86,7 +93,7 @@ func _open(i: int) -> bool:
 
 func _show() -> void:
 	for i in _slots.size():
-		_slots[i].visible = not done and lv.mode == "play" and not waits() and _open(i)
+		_slots[i].visible = d.makes != "fire" and not done and lv.mode == "play" and not waits() and _open(i)
 
 
 func goals() -> Array:
@@ -193,6 +200,30 @@ func _stand(i: int) -> void:
 			log_.position.y = 0.1 + 0.3 * (k / 2)
 			log_.position.z = 0.35 * (1.0 if k % 2 else -1.0)
 			log_.rotation.y = PI / 2 * (k / 2 % 2)
+		"bier":
+			if _bier == null:
+				_bier = SliceBier.new()
+				add_child(_bier)
+				_bier.position = at
+				_bier.rotation.y = deg_to_rad(d.get("turn", 0.0))
+			_bier.build_up((k + 1.0) / d.items.size())
+			if k + 1 == d.items.size():
+				_bier.lay_king(done)
+		"float":
+			var m := SliceProps.make(d.what)
+			n.add_child(m)
+			var f := OmniLight3D.new()
+			f.light_color = Color(1.0, 0.66, 0.3)
+			f.light_energy = 1.6
+			f.omni_range = 4.0
+			f.position.y = 0.5
+			n.add_child(f)
+			var near := 0
+			for q in lv.plan.ponds.size():
+				if Vector2(lv.plan.ponds[q].x - at.x, lv.plan.ponds[q].y - at.z).length() < Vector2(lv.plan.ponds[near].x - at.x, lv.plan.ponds[near].y - at.z).length():
+					near = q
+			_afloat.append([n, near, lv.elapsed])
+			set_process(true)
 		"flames":
 			var b := SliceProps.make("brazier")
 			n.add_child(b)
@@ -206,6 +237,23 @@ func _stand(i: int) -> void:
 				var a := k * 2.4
 				m.position = Vector3(cos(a), 0, sin(a)) * 0.38 * sqrt(float(k)) + Vector3(0, 0.12 * (k / 5), 0)
 				m.rotation.y = a
+
+
+## The lamps go out over the water, slower and slower, one behind the other.
+func _process(dt: float) -> void:
+	for a in _afloat:
+		var n: Node3D = a[0]
+		if not is_instance_valid(n):
+			continue
+		var p: Vector4 = lv.plan.ponds[a[1]]
+		var age: float = lv.elapsed - a[2]
+		var out := Vector3(p.x - n.position.x, 0, p.y - n.position.z)
+		var swim := lv.world.pond_at(n.position.x, n.position.z)
+		if out.length() > 0.7 + (_afloat.find(a) % 4) * 0.8:
+			n.position += out.normalized().rotated(Vector3.UP, 0.35 * sin(age * 0.23 + _afloat.find(a))) * dt * (0.9 if swim < 0.3 else 0.30)
+		var level_ := lv.world.pond_level[a[1]] + 0.02 + 0.015 * sin(lv.elapsed * 1.7 + n.position.x)
+		n.position.y = move_toward(n.position.y, level_, dt * 0.8)
+		n.rotation.z = 0.05 * sin(lv.elapsed * 1.3 + n.position.z)
 
 
 func _finish() -> void:

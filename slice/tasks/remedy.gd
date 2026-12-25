@@ -113,6 +113,14 @@ func goals() -> Array:
 	return [n.at] if not n.is_empty() else [_at(d.area)]
 
 
+## The plant he needs, up to its crown.
+func top_of(goal: Vector3) -> float:
+	for n in lv.grove.trees:
+		if n.at.distance_to(goal) < 0.1:
+			return n.at.y + n.tall
+	return -INF
+
+
 func _plant_with(good: String) -> Dictionary:
 	var best := {}
 	var least := INF
@@ -139,7 +147,7 @@ func tick(dt: float) -> bool:
 	if not _said and h.position.distance_to(at) < 5.0:
 		_said = true
 		if d.says != "":
-			lv.hud.say(d.name, d.says, 5.0)
+			lv.hud.say(d.name, d.says, 5.0, _healer)
 	if _ground_up:
 		return _tend(dt)
 	var need := missing()
@@ -174,9 +182,9 @@ func _grind() -> void:
 	lv.progress.want()
 	SliceFx.burst(lv, _at(d.area) + Vector3(0, 0.8, 0), "gold", Vector3.UP, 0.6)
 	lv.audio.tone("bell", -8.0, 1.2)
-	lv.hud.story("MEDICINE", str(r.name), str(r.lore) + " " + str(r.tell), 5.0)
+	lv.hud.note("New medicine", str(r.name), str(r.lore) + " " + str(r.tell), 5.0)
 	if d.learns != "":
-		lv.hud.say(d.name, d.learns, 5.0)
+		lv.hud.say(d.name, d.learns, 5.0, _healer)
 
 
 func _tend(dt: float) -> bool:
@@ -195,7 +203,7 @@ func _tend(dt: float) -> bool:
 		break
 	if _well.size() == _men.size():
 		if d.thanks != "":
-			lv.hud.say(d.name, d.thanks, 4.5)
+			lv.hud.say(d.name, d.thanks, 4.5, _healer)
 		_finish()
 		return false
 	return true

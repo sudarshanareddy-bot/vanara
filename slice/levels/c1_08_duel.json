@@ -2,7 +2,7 @@
 	"about": "Written by tools/levels (ch1.py). See tools/levels/kit.py before changing it by hand.",
 	"format": 1,
 	"id": "c1_08_duel",
-	"name": "The Duel",
+	"name": "Brother Against Brother",
 	"kicker": "CHAPTER ONE",
 	"intro": "A roar shakes the gates of Kishkindha. It is Sugriva, and he is calling his brother out to fight.",
 	"number": 8,
@@ -60,9 +60,9 @@
 		{
 			"type": "marks",
 			"id": "square",
-			"title": "Boulders over the City",
+			"title": "Boulders from the Sky",
 			"kicker": "CHAPTER ONE",
-			"goal": "Get the people out of the square",
+			"goal": "Warn the people in the square",
 			"area": [2, 40, 10],
 			"entry": [2, 40],
 			"after": "t_begs",
@@ -70,7 +70,7 @@
 			"done": {"title": "The square is empty", "lore": "Behind you a roof falls beneath a boulder. No one was left under it."},
 			"what": "scared",
 			"hold": 0.5,
-			"verb": "Send them to the cellars",
+			"verb": "Send them to shelter",
 			"marks": [[-4, 42], [7, 45], [3, 33], [10, 38], [-1, 48]],
 			"clear": [[2.0, 40.0, 11]],
 			"intro": "Two sons of heaven are fighting before the walls, and they are tearing up the hills to do it."
@@ -80,7 +80,7 @@
 			"id": "grandmother",
 			"title": "The Last House",
 			"kicker": "CHAPTER ONE",
-			"goal": "Bring the mother to the gatehouse",
+			"goal": "Take the mother and child to the gatehouse",
 			"area": [2, 40, 10],
 			"entry": [2, 40],
 			"after": "square",
@@ -103,9 +103,9 @@
 		{
 			"type": "fight",
 			"id": "looters",
-			"title": "Shuka's Chance",
+			"title": "Enemies Within",
 			"kicker": "CHAPTER ONE",
-			"goal": "Throw the raiders out of the city",
+			"goal": "Drive the raiders from the city",
 			"area": [4, 76, 8],
 			"entry": [4, 76],
 			"after": "grandmother",
@@ -196,9 +196,9 @@
 				},
 				{
 					"secs": 7.0,
-					"from": [1.0, 1.15, 0.75],
-					"at": [-0.12, 0.72, -0.92],
-					"to": [0.8, 1.1, 0.5],
+					"from": [1.9, 1.55, -0.1],
+					"at": [-0.12, 0.94, -0.92],
+					"to": [1.7, 1.5, -0.2],
 					"says": [
 						"King Vali",
 						"It is so. I cannot answer you. Forgive the words I spoke in my pain. I do not grieve for myself. I grieve for Angada, my only son."
@@ -250,18 +250,18 @@
 				},
 				{
 					"secs": 5.5,
-					"from": [2.7, 1.7, -2.6],
-					"at": [0.1, 0.8, -0.2],
-					"to": [2.4, 1.6, -2.4],
+					"from": [2.9, 1.5, -2.9],
+					"at": [0.1, 1.12, -0.2],
+					"to": [2.6, 1.45, -2.6],
 					"says": ["King Vali", "And take my son, who is dearer to me than life. In courage he is your equal. Be a father to him."],
-					"fov": 40,
+					"fov": 46,
 					"speaker": "vali"
 				},
 				{
 					"secs": 5.0,
-					"from": [0.45, 1.4, 1.35],
-					"at": [-0.35, 0.86, -0.75],
-					"to": [0.35, 1.35, 1.1],
+					"from": [0.45, 1.4, 1.2],
+					"at": [-0.38, 0.86, -0.75],
+					"to": [0.35, 1.35, 1.0],
 					"says": ["King Vali", "Angada. Come close, my child. Hear me while I can still speak."],
 					"do": {
 						"vali": {"eyes": "angada", "hands": {"R": [-0.52, 0.78, -0.55]}},
@@ -284,14 +284,14 @@
 				},
 				{
 					"secs": 8.0,
-					"from": [0.42, 1.35, 0.45],
-					"at": [0, 0.66, -1.12],
-					"to": [0.36, 1.25, 0.25],
+					"from": [0.42, 1.45, 0.45],
+					"at": [0, 0.57, -1.02],
+					"to": [0.36, 1.35, 0.25],
 					"says": [
 						"King Vali",
 						"Obey Sugriva. Never stand with those who are his enemies. Love no one too much, and no one too little. Both are great faults. Hold to the middle."
 					],
-					"fov": 34,
+					"fov": 21,
 					"speaker": "vali"
 				},
 				{
@@ -380,7 +380,7 @@
 	"folk": [
 		{"at": [-6.0, 113.0], "yaw": 180, "look": "king", "tint": "fff0cc", "when": ["done:gate_run", "!entered:words"], "lies": true},
 		{"at": [-8.4, 113.4], "yaw": 110, "look": "queen", "when": ["done:gate_run", "!entered:words"], "clip": "Fixing_Kneeling"},
-		{"at": [-2.8, 114.6], "yaw": 230, "look": "king", "tint": "f2d2a4", "when": ["done:gate_run", "!entered:words"]},
+		{"at": [-2.8, 114.6], "yaw": 230, "look": "king", "tint": "f2d2a4", "when": ["done:gate_run", "!entered:words"], "clip": "Fixing_Kneeling"},
 		{"at": [-4.8, 118.5], "yaw": 185, "look": "prince", "tint": "7f93a8", "when": ["done:gate_run", "!entered:words"]},
 		{"at": [-2.6, 119.4], "yaw": 195, "look": "prince", "who": "lakshmana", "when": ["done:gate_run", "!entered:words"]},
 		{"at": [-9.4, 118.6], "yaw": 160, "look": "hanuman", "when": ["done:gate_run", "!entered:words"]}
@@ -388,7 +388,7 @@
 	"places": [
 		{
 			"id": "start",
-			"name": "From the beginning",
+			"name": "The start",
 			"what": "A roar shakes the gates of Kishkindha. It is Sugriva, and he is calling his brother out to fight."
 		}
 	],
@@ -396,8 +396,9 @@
 		"title": "THE KING IS DEAD",
 		"text": "The son of Indra has gone to his father's heaven. His hand is still in yours.",
 		"page": "The King Is Dead",
-		"kicker": "The Duel",
-		"says": "The son of Indra has gone to his father's heaven. His hand is still in yours."
+		"kicker": "Brother Against Brother",
+		"says": "The son of Indra has gone to his father's heaven. His hand is still in yours.",
+		"quiet": true
 	},
 	"meadows": [[0, 0, 9], [2, 40, 10], [13, 58, 6], [4, 76, 8], [-6, 112, 13]],
 	"land": {"middle": [2.0, 56.0], "half": [37.0, 80.0]},

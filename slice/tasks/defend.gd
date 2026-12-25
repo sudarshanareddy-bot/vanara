@@ -16,7 +16,7 @@ var _warned := 1.0
 
 func first() -> Dictionary:
 	return {"goal": "Defend the lamp", "at": [0, 0], "what": "lamp", "name": "The lamp", "hp": 260.0, "waves": [], "every": 28.0,
-		"begin": "Light the lamp", "lost": "The lamp is broken. Light it again when you are ready"}
+		"begin": "Light the lamp", "lost": "The lamp has gone out. Light it again when you are ready"}
 
 
 func build() -> void:

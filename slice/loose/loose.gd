@@ -251,7 +251,7 @@ func buttons(h: SliceHero, _move: Vector3) -> bool:
 		drop()
 		return false
 	if Input.is_action_just_pressed("s_jump") and not held.d.leap:
-		lv.hud.toast("Too heavy to jump with")
+		lv.hud.toast("Too heavy to jump with", true)
 		return true
 	for a in ["s_hang", "s_power", "s_weapon1", "s_weapon2", "s_weapon3", "s_weapon4", "s_weapon5", "s_weapon6", "s_next", "s_prev"]:
 		if Input.is_action_just_pressed(a):

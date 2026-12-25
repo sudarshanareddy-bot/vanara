@@ -13,7 +13,7 @@ extends Node3D
 ##   do           id -> {kneel (0 or 1), on [id, "L", 0..1] (worn on that arm), clip, act, pose [clip, from sec, to sec], go [x, up, z], over secs, ease, face, eyes, sink, bend, hands {"L": place},
 ##                 show, draw 0..1 (the arrow on the string), size}
 ##                 grow (to this size), fallen (1 on his back, 0 he rises; the cast says it first)
-##   fx           [seconds, kind, place, strength]: kinds of fx.gd, and shaft and lamp (with a colour), flash, quake, clash, sound:<name>, petals, lamps
+##   fx           [seconds, kind, place, strength]: kinds of fx.gd, and shaft and lamp (with a colour), hills (fires answer from so many hills, within so many seconds), flash, quake, clash, sound:<name>, petals, lamps
 
 signal over
 
@@ -30,6 +30,7 @@ var _hidden: Array = []
 var _still: Array = [] ## rakshasas who wait until it is over
 var _made: Array[Node] = []
 var _veil: ColorRect
+var stays_dark := false ## a death closes the level: no way back to the meadow, the last words come out of the dark
 var _bars: Array[ColorRect] = []
 var _layer: CanvasLayer
 var _ending := -1.0
@@ -114,7 +115,7 @@ func _enter(id: String, c: Dictionary) -> void:
 			if size < 0.75 and look in ["runner", "chapala"]:
 				who = "child"
 				size /= 0.62
-			if not PolyGame.CAST.has(who) and PolyGame.of_crowd(look, c.get("tint", ""), figs.size()) != "":
+			if SliceCharacters.of(who).is_empty() and PolyGame.of_crowd(look, c.get("tint", ""), figs.size()) != "":
 				who = PolyGame.of_crowd(look, c.get("tint", ""), figs.size())
 			fig.set_meta("who", who)
 		fig.setup(look, Color(c.get("tint", "ffffff")))
@@ -379,6 +380,72 @@ func _look(f: Node3D, what: Variant, k: float) -> void:
 
 
 # ------------------------------------------------------------------ the pictures
+var _raised := 0.0 ## how far the picture is tipped up for a crown, radians
+var _light: SliceFaceLight
+
+
+## Whom this picture is about: the one it looks at, and the one who speaks.
+func _about(s: Dictionary) -> Array:
+	var out := []
+	for id in [s.at[0], s.get("till", [0])[0], s.get("speaker", "")]:
+		if id is String and figs.has(id) and not id in out and figs[id] is SliceActor and figs[id].visible:
+			out.append(id)
+	return out
+
+
+## The top of all he wears on his head.
+func _crown(id: String) -> Vector3:
+	var f: SliceActor = figs[id]
+	var i := f.skel.find_bone("DEF-head")
+	if i < 0:
+		return f.global_position
+	if not f.has_meta("crown"):
+		var top := 0.0
+		for m in f.skel.get_children():
+			if m is MeshInstance3D and m.visible and m.mesh:
+				top = maxf(top, m.mesh.get_aabb().end.y)
+		f.set_meta("crown", clampf(top - f.skel.get_bone_global_rest(i).origin.y, 0.24, 0.6))
+	return _bone(id, "DEF-head") + Vector3.UP * float(f.get_meta("crown")) * f.skel.global_basis.y.length()
+
+
+## No head is cut off: where a crown would leave the picture, the picture is tipped up a little.
+func _whole(s: Dictionary, from: Vector3, at: Vector3, fov: float, cut: bool, dt: float) -> Vector3:
+	var view := Transform3D(Basis(), from).looking_at(at)
+	var edge := atan(tan(deg_to_rad(fov) * 0.5) * 0.72) # the dark band takes a part
+	var over := 0.0
+	for id in _about(s):
+		var p := view.affine_inverse() * _crown(id)
+		if p.z < -0.2:
+			var up := atan2(p.y, -p.z) - edge
+			over = maxf(over, minf(up, 0.3))
+	_raised = over if cut else lerpf(_raised, over, 1.0 - exp(-dt * 4.0))
+	return from + (at - from).rotated(view.basis.x, _raised) if _raised > 0.001 else at
+
+
+## A light for the face the picture is about.
+func _face_light(s: Dictionary, from: Vector3, at: Vector3, cut: bool, dt: float) -> void:
+	var who := _about(s)
+	if who.is_empty() and not s.at[0] is String: # it looks between two: the one nearest its middle whose face is seen
+		var best := 0.24
+		for id in figs:
+			if not (figs[id] is SliceActor and figs[id].visible) or figs[id].skel.find_bone("DEF-head") < 0:
+				continue
+			var to := _bone(id, "DEF-head") - from
+			if to.length() > 7.0 * figs[id].skel.global_basis.y.length():
+				continue
+			var off := to.angle_to(at - from) + (0.12 if figs[id].global_basis.z.dot(to) > 0.0 else 0.0)
+			if off < best:
+				best = off
+				who = [id]
+	if _light == null:
+		_light = SliceFaceLight.on(lv, self)
+	if who.is_empty() or s.get("dark", false):
+		return _light.fade(dt)
+	var f: SliceActor = figs[who[0]]
+	if f.skel.find_bone("DEF-head") >= 0:
+		_light.shine(_bone(who[0], "DEF-head"), f.skel.global_basis.y.length(), from, dt, cut)
+
+
 func _next() -> void:
 	_i += 1
 	_t = 0.0
@@ -434,11 +501,17 @@ func _process(real: float) -> void:
 	var dt := real
 	if _ending >= 0.0:
 		_ending += dt
-		_veil.color = Color(0, 0, 0, clampf(1.0 - absf(_ending - 0.6) / 0.6, 0, 1))
-		if _ending >= 0.6 and _ending - dt < 0.6:
+		var slow := 2.2 if stays_dark else 0.6
+		_veil.color = Color(0, 0, 0, 1.0 if stays_dark and _ending > slow else clampf(1.0 - absf(_ending - slow) / slow, 0, 1))
+		if _ending >= slow and _ending - dt < slow:
 			_clear()
-		if _ending > 1.25:
+			if stays_dark:
+				_only_words(true)
+		if _ending > slow + 0.65:
 			on = false
+			if stays_dark:
+				over.emit()
+				return
 			_layer.queue_free()
 			over.emit()
 			queue_free()
@@ -460,7 +533,9 @@ func _process(real: float) -> void:
 	var at := _where(s.at).lerp(_where(s.get("till", s.at)), e)
 	var low := lv.height_at(from.x, from.z) + 0.25
 	from.y = maxf(from.y, low)
+	at = _whole(s, from, at, float(s.get("fov", 38.0)), was <= 0.0, dt)
 	lv.frame_shot(from, at, float(s.get("fov", 38.0)), 1.0, 99.0)
+	_face_light(s, from, at, was <= 0.0, dt)
 	# darkness at the first picture and wherever it is asked for
 	var dark := 0.0
 	if _i == 0 or s.get("dark", false):
@@ -508,8 +583,14 @@ func _acts(id: String, f: Node3D, n: Dictionary, k: float, dt: float) -> void:
 		if x_ < -1.4 and not n.has("go"):
 			_rests(f)
 	if n.has("lies"): # he topples backwards, stiff as a tree
-		var x := smoothstep(0.0, 1.0, clampf((_t - float(n.get("wait", 0.0))) / float(n.lies), 0, 1))
-		f.rotation.x = -x * 1.45
+		var t_ := (_t - float(n.get("wait", 0.0))) / float(n.lies)
+		var x := pow(clampf(t_, 0.0, 1.0), 3.0) # slowly at first, then with all his weight
+		if t_ > 1.0 and t_ < 1.25: # the ground gives him back a little
+			x -= sin((t_ - 1.0) / 0.25 * PI) * 0.035
+		f.rotation.x = -x * 1.5
+		var lift := maxf(x, 0.0) * 0.1 * f.global_basis.y.length() # he lies on the ground, not in it
+		f.position.y += lift - (0.0 if n.has("go") else float(f.get_meta("lift", 0.0)))
+		f.set_meta("lift", lift)
 	if f is SliceActor:
 		var pose: Array = n.get("pose", [])
 		if not pose.is_empty():
@@ -588,6 +669,8 @@ func _effect(f: Array) -> void:
 		"lamp": # a light in his hands
 			SliceGodFx.glow(self, at, 0.9 * much, f[4], 2.6)
 			_shine(at, f[4], 2.2 * much, 3.5, 3.0)
+		"hills": # fires answer from hill to hill: [secs, "hills", [0, 0, 0], how many, over how many seconds]
+			_answer(int(f[3]), float(f[4]) if f.size() > 4 else 5.0)
 		"petals":
 			_rain_of_flowers()
 		_:
@@ -609,6 +692,70 @@ func _shine(at: Vector3, c: Color, bright: float, far: float, secs: float) -> vo
 	w.tween_property(l, "light_energy", bright, secs * 0.25)
 	w.tween_property(l, "light_energy", 0.0, secs * 0.75).set_ease(Tween.EASE_IN)
 	w.tween_callback(l.queue_free)
+
+
+## From hill to hill another fire is lit, the near ones first, wherever the camera
+## can see the land.
+func _answer(many: int, secs: float) -> void:
+	var cam := lv.get_viewport().get_camera_3d()
+	var eye := cam.global_position
+	var ahead := -cam.global_basis.z
+	var mid := atan2(ahead.x, ahead.z)
+	var wide := deg_to_rad(cam.fov) * 0.85 # the picture is broader than it is high
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 108
+	var spots: Array[Vector3] = []
+	for i in many:
+		var a := mid + lerpf(-wide, wide, (i + rng.randf_range(0.15, 0.85)) / many)
+		var seen: Array[Vector3] = []
+		var high := -INF
+		for k in 48: # outwards from here: what lies behind a ridge is not seen
+			var far := 34.0 + k * 8.0
+			var p := eye + Vector3(sin(a), 0, cos(a)) * far
+			p.y = lv.height_at(p.x, p.z) if lv.world.x0 < p.x and p.x < lv.world.x0 + lv.world.wide and lv.world.z0 < p.z and p.z < lv.world.z0 + lv.world.deep else lv.world.country.lie(p.x, p.z)
+			var up := (p.y + 6.0 - eye.y) / far
+			if up > high + 0.004:
+				high = up
+				if p.y > lv.world.country.WATER + 2.0:
+					seen.append(p)
+		if not seen.is_empty():
+			spots.append(seen[seen.size() - 1 - rng.randi() % mini(3, seen.size())])
+	spots.sort_custom(func(a, b): return a.distance_squared_to(eye) < b.distance_squared_to(eye))
+	for i in spots.size():
+		var far := spots[i].distance_to(eye)
+		var w := create_tween()
+		w.tween_interval(secs * i / maxf(spots.size(), 1.0))
+		w.tween_callback(func() -> void:
+			if not on:
+				return
+			var fire := SliceFx.fire(2.4 + far * 0.018, false)
+			add_child(fire)
+			fire.global_position = spots[i] + Vector3(0, 4.5, 0) # among the tops of the trees
+			var halo := MeshInstance3D.new()
+			var q := QuadMesh.new()
+			q.size = Vector2.ONE * (6.0 + far * 0.085)
+			halo.mesh = q
+			var gold := SliceFx.billboard_mat(_soft(), true, Color(2.6, 1.35, 0.42, 0.9))
+			gold.disable_fog = true # a fire is seen through the haze of a night
+			halo.material_override = gold
+			for g in fire.get_children():
+				if g is GPUParticles3D and g.draw_pass_1.material is BaseMaterial3D:
+					g.draw_pass_1.material.disable_fog = true
+			halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			fire.add_child(halo)
+			lv.audio.tone("ignite", -16.0 - far * 0.03, 0.8))
+
+
+static func _soft() -> GradientTexture2D:
+	var g := Gradient.new()
+	g.colors = PackedColorArray([Color(1, 1, 1, 1), Color(0.42, 0.42, 0.42, 0.42), Color(0.1, 0.1, 0.1, 0.1), Color(0, 0, 0, 0)])
+	g.offsets = PackedFloat32Array([0.0, 0.07, 0.35, 1.0])
+	var t := GradientTexture2D.new()
+	t.gradient = g
+	t.fill = GradientTexture2D.FILL_RADIAL
+	t.fill_from = Vector2(0.5, 0.5)
+	t.fill_to = Vector2(1.0, 0.5)
+	return t
 
 
 ## The gods rain flowers on those who have done well.
@@ -659,7 +806,7 @@ func _curtain() -> void:
 		b.set_anchors_preset(Control.PRESET_TOP_WIDE if i == 0 else Control.PRESET_BOTTOM_WIDE)
 		_layer.add_child(b)
 		b.anchor_bottom = 0.09 if i == 0 else 1.0
-		b.anchor_top = 0.0 if i == 0 else 0.91
+		b.anchor_top = 0.0 if i == 0 else 0.85 # room for a name and two lines, so that the words stand on black
 		b.offset_top = 0
 		b.offset_bottom = 0
 		b.modulate.a = 0.0
@@ -711,9 +858,21 @@ func _clear() -> void:
 		b.visible = false
 
 
+## In the dark there is nothing to steer and no sign to read.
+func _only_words(yes: bool) -> void:
+	for n in [lv.hud.board, lv.hud.front, lv.hud.coach]:
+		n.visible = not yes
+	lv.hero.input_enabled = not yes
+
+
+func _exit_tree() -> void:
+	if stays_dark and _ending > 0.0 and is_instance_valid(lv) and is_instance_valid(lv.hud):
+		_only_words(false)
+
+
 ## Cut short: the level is left, or he begins again.
 func stop() -> void:
-	if on and _ending < 0.6:
+	if on and _ending < (2.2 if stays_dark else 0.6):
 		_clear()
 	on = false
 	queue_free()

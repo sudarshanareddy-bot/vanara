@@ -13,7 +13,7 @@ const FORMAT := 1
 const FIRST := {
 	"format": 1, "id": "", "name": "A new level", "kicker": "", "intro": "", "chapter": -1, "number": 0, "source": "", "goal": "Find the way",
 	"seed": 1, "land": {"middle": [0, 40], "half": [46, 60]}, "start": [0, 0],
-	"trail": [], "hills": [], "rises": [], "ponds": [], "burnt": [], "meadows": [], "groves": [],
+	"trail": [], "hills": [], "rises": [], "stacks": [], "ponds": [], "burnt": [], "meadows": [], "groves": [],
 	"trees": [], "boughs": [], "hides": [], "rocks": [], "burning": [], "palms": [], "great": [],
 	"buildings": [], "ruins": [], "fallen": [], "stakes": [],
 	"lamps": [], "stones": [], "allies": [], "camps": [], "tasks": [], "boss": {}, "ending": {}, "animals": [], "story": "", "places": [],
@@ -159,6 +159,14 @@ func take(from: Dictionary) -> void:
 		groves.append({"below": g.get("below", INF), "trees": summed})
 
 
+## Nobody to fight or to hide from in the whole level: a funeral, a coronation, a homecoming.
+func peace() -> bool:
+	if not d.camps.is_empty() or not d.boss.is_empty():
+		return false
+	return not d.tasks.any(func(t: Dictionary) -> bool:
+		return ["waves", "wave", "foes", "enemies", "guards"].any(func(k: String) -> bool: return t.has(k)))
+
+
 ## The last page: {page, kicker, says}, or what can be said without them.
 func farewell() -> Dictionary:
 	return filled(d.ending, {"page": d.ending.get("title", title), "kicker": title, "says": d.ending.get("text", "")})
@@ -181,7 +189,7 @@ func lamp(name_: String) -> Dictionary:
 
 ## Where somebody can begin: always the start, then what the file offers.
 func places() -> Array:
-	return d.places if not d.places.is_empty() else [{"id": "start", "name": "From the beginning", "what": d.intro}]
+	return d.places if not d.places.is_empty() else [{"id": "start", "name": "The start", "what": d.intro}]
 
 
 ## Signed distance to the trail and its clearings: negative on them.

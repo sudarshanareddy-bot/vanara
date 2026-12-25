@@ -98,7 +98,7 @@ func tick(dt: float) -> bool:
 		runner._set_state("flee")
 	if runner.hits_taken >= int(d.blows):
 		runner.die((runner.position - h.position).normalized())
-	lv.hud.objective("%s    %d m" % [d.goal, roundi(far)])
+	lv.hud.objective(d.goal) # how far he is stands beside it already
 	return true
 
 
@@ -115,7 +115,7 @@ func _flee() -> void:
 	runner._set_state("flee")
 	lv.audio.play_at("spotted", runner.position + Vector3(0, 1.5, 0), 0.0)
 	if d.says != "":
-		lv.hud.say(d.who, d.says, 3.0)
+		lv.hud.say(d.who, d.says, 3.0, runner)
 
 
 func _escape() -> void:

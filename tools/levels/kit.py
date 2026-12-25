@@ -266,8 +266,11 @@ class Level:
         if mark:
             t["mark"] = mark
         s.story["talks"].append(t)
-        n = PEOPLE[who]["name"]
-        q = s.step("talk", "t_" + id, title or n, i, goal or "Speak with " + n, main=main, say=id, **k)
+        n = PEOPLE[who]["name"].split(",")[0]
+        spoken = n
+        if n.split(" ")[0] in ("Vanara", "Old", "Elder", "Little", "Bear", "Keeper", "The"):  # as in slice/story.gd whom()
+            spoken = "the " + n[4:] if n.startswith("The ") else "the " + n[0].lower() + n[1:]
+        q = s.step("talk", "t_" + id, title or n, i, goal or "Speak with " + spoken, main=main, say=id, **k)
         if not stay:
             s.leave(who, *[o[0] for o in others])
         return q
@@ -333,6 +336,10 @@ class Level:
         """The land swells up here, gently enough to walk. h may be less than nought: a hollow."""
         s.d["rises"].append(s.at(i, dx, dz) + [r, h] + ([flat] if flat else []))
 
+    def stacks(s, *rocks):
+        """Rocks that stand in the sea: (x, z, radius, metres above the water)."""
+        s.d.setdefault("stacks", []).extend([list(q) for q in rocks])
+
     def trap(s, kind, i, dx=0, dz=0, **k):
         s.d["traps"].append({"kind": kind, "at": s.at(i, dx, dz), **k})
 
@@ -378,8 +385,10 @@ class Level:
         s.d["trail"].append([w[0], w[1], w[0], w[1], 13.0])
         s.last = "boss"
 
-    def ending(s, title, says, kicker=None):
+    def ending(s, title, says, kicker=None, quiet=False):
         s.d["ending"] = {"title": title.upper(), "text": says, "page": title, "kicker": kicker or s.d["name"], "says": says}
+        if quiet:  # a death: no count of time, kills and falls under the words
+            s.d["ending"]["quiet"] = True
 
     # ------------------------------------------------------------ laying it out
     def far(s, x, z):
@@ -461,7 +470,7 @@ class Level:
         if "country" not in d and not walled:
             d["country"] = {"hills": 1, "places": FAR[d["chapter"]]}
         if not d["places"]:
-            d["places"] = [{"id": "start", "name": "From the beginning", "what": d["intro"]}] 
+            d["places"] = [{"id": "start", "name": "The start", "what": d["intro"]}] 
 
     def write(s):
         s.lay()

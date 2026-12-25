@@ -1,5 +1,5 @@
 {
-	"about": "Calling the Armies",
+	"about": "The Gathering of the Host",
 	"cast": {
 		"chapala": [{"when": ["!said:count"], "at": [1.6, 1.6], "yaw": 225}],
 		"hanuman": [{"when": ["done:gap", "!done:beacon_fire"], "at": [-5, 69], "yaw": 225}, {"when": ["done:beacon_fire"], "at": [1, 98], "yaw": 56}],
@@ -27,7 +27,7 @@
 			"who": "hanuman",
 			"when": ["done:beacon_fire", "!said:answer"],
 			"lines": [
-				["hanuman", "Each of those fires is a people on its way to us."],
+				["hanuman", "Look out from the hill, son of Vali. They have seen it."],
 				["angada", "They come at Sugriva's command."],
 				["hanuman", "They come because the son of Vali set the messengers free. That word will travel before them."]
 			]

@@ -35,19 +35,19 @@ const LANKA := {"made": 1.0, "own_colour": true, "wall": ROCK, "bumps": ROCK_BUM
 const SCANS := {
 	"gopuram_old": {"tint": Color(0.86, 0.84, 0.78), "age": 0.8},
 	"arch": {"tint": Color(0.95, 0.9, 0.82), "age": 0.65, "wall": "rabdentse_ruins_wall/rabdentse_ruins_wall_diff_1k.jpg"},
-	"wall": {"age": 0.6}, "pillar": {"tint": Color(0.85, 0.88, 0.88), "age": 0.7},
-	"elephant_stone": {"age": 1.0, "tint": Color(0.6, 0.6, 0.58)}, "nandi": {"age": 0.25}, "hut": {"age": 0.0, "tint": Color(0.8, 0.76, 0.68)},
+	"nandi": {"age": 0.25}, "hut": {"age": 0.0, "tint": Color(0.8, 0.76, 0.68)},
 	# scans and models lightened by tools/prepare_ruins.py
-	"shrine_carved": {"age": 0.6, "tint": Color(1.0, 0.96, 0.9)}, "royal_platform": {"age": 0.5}, "temple_red": {"age": 0.6, "tint": Color(1.05, 0.95, 0.86)},
+	"royal_platform": {"age": 0.5}, "temple_red": {"age": 0.6, "tint": Color(1.05, 0.95, 0.86)},
 	"round_ruin": {"age": 0.6}, "guardian": {"age": 0.45, "tint": Color(0.8, 0.78, 0.74)}, "split_gate": {"age": 0.6, "tint": Color(0.85, 0.8, 0.76)},
 	"stone_chariot": {"age": 0.35}, "narasimha": {"age": 0.45, "tint": Color(0.92, 0.86, 0.78)}, "tower_a": SANDSTONE, "tower_b": SANDSTONE, "tower_c": SANDSTONE,
-	"rock_peak": {"age": 0.45, "tint": Color(1.5, 1.4, 1.25)}, "relief_wall": {"age": 0.6}, "pillar_carved": {"age": 0.4},
-	"pillar_yali": {"age": 0.4, "tint": Color(1.3, 1.25, 1.15)}, "doorway": {"age": 0.6, "tint": Color(0.95, 0.9, 0.84)}, "carved_base": {"age": 0.6},
-	"lion_seated": {"age": 0.4, "tint": Color(1.6, 1.5, 1.35)}, "hero_stone": {"age": 0.5}, "terrace_ruin": {"age": 0.7}, "stone_temple": {"age": 0.6},
+	"rock_peak": {"age": 0.45, "tint": Color(1.5, 1.4, 1.25)}, "relief_wall": {"age": 0.6},
+	"pillar_yali": {"age": 0.4, "tint": Color(1.3, 1.25, 1.15)}, "doorway": {"age": 0.6, "tint": Color(0.95, 0.9, 0.84)},
+	"hero_stone": {"age": 0.5}, "terrace_ruin": {"age": 0.7}, "stone_temple": {"age": 0.6},
 	# these belong to Lanka
 	"naga": {"age": 0.1}, "lion_guard": {"age": 0.3}, "palace_tower": {"age": 0.1, "tint": Color(1.2, 1.1, 0.95)}, "lanka_temple": {"age": 0.2, "tint": Color(1.15, 1.02, 1.0)},
 	# built by tools/make_temple_pieces.py: Kishkindha's granite, then Lanka's dark stone and gold
-	"mandapa": GRANITE, "mandapa_ruin": GRANITE_OLD, "hill_shrine": GRANITE, "lamp_tower": GRANITE, "well": GRANITE_OLD,
+	"pillar": GRANITE_OLD, "pillar_carved": GRANITE, "wall": GRANITE_OLD, "shrine_carved": GRANITE, "carved_base": GRANITE_OLD, "elephant_stone": GRANITE_OLD, "lion_seated": GRANITE,
+	"mandapa": GRANITE, "mandapa_ruin": GRANITE_OLD, "hill_shrine": GRANITE, "lamp_tower": GRANITE, "lamp_shrine": GRANITE_OLD, "well": GRANITE_OLD,
 	"balance_gate": GRANITE, "steps": GRANITE_OLD, "tank": GRANITE, "court_wall": GRANITE, "court_wall_broken": GRANITE_OLD, "cave": GRANITE_OLD,
 	"lanka_wall": LANKA, "lanka_gate": LANKA, "lanka_tower": LANKA, "lanka_hall": LANKA,
 }
@@ -102,7 +102,7 @@ func _raise(lv: SliceLevel, kind: String, at: Vector2, turn: float, size: float)
 	n.rotation.y = turn
 	n.scale = Vector3.ONE * size
 	add_child(n)
-	if kind in ["wall", "relief_wall", "carved_base"]: # scanned from one side only: its twin stands at its back
+	if kind == "relief_wall": # scanned from one side only: its twin stands at its back
 		var half := Vector3(sin(turn), 0, cos(turn)) * 0.45 * size
 		var twin := n.duplicate() as Node3D
 		n.position += half
