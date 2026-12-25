@@ -254,7 +254,7 @@
 		{"kind": "dhole", "at": [18.5, 65]},
 		{"kind": "kite", "at": [0.5, 8.5], "up": -1},
 		{"kind": "kite", "at": [13, 57], "up": -1},
-		{"kind": "kite", "at": [-24, 59], "up": -1},
+		{"kind": "kite", "at": [-19.5, 34], "up": 4.58},
 		{"kind": "peacock", "at": [-4.6, 9.5]},
 		{"kind": "peacock", "at": [15, 33]},
 		{"kind": "macaque", "at": [-7, 1.5]},
