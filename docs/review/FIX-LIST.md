@@ -81,6 +81,11 @@ Build reviewed: Combo Test 3, commit c0ba857 (25 Dec, 16:50). Items first seen o
 | 66 | B | Boats Without Lamps (level 20) | The enemy's boats lie on dry sand among ferns, far from any water, and Angada freezes them there. A red ball hangs in the air at each boat. | The boats rock in shallow water at the edge of the beach; the ice closes the water round them. | Looks, Fights (water) | sent | 20-boats |
 | 67 | B | Makara (level 28) | The fight is good, but the neck stands on whole paving like a pillar, no hole, no water. | Broken paving and churning water round the neck; stones break when it comes up. | Looks, Fights | sent | 28-makara |
 | 68 | C | Talk with Rama (level 27) | A bear speaks, and the picture shows Rama. | The one who speaks is in the picture. | Looks | sent | 27-squirrel |
+| 69 | B | The Far Shore (level 29) | "Win the beach", and there is no beach, only the same paving. "Rama's banner" is a golden lamp, and the red flag beside it belongs to the enemy. The sea carries lotus flowers. | Sand of Lanka at the end of the bridge, dark cliffs behind it, a real tall banner of Rama, no lotus in the sea. | Looks | sent | 29-far-shore |
+| 70 | B | The Far Shore, a camera shot near the end (picture 21) | Empty paving fills the picture; only the top of Lakshmana's head stands at the lower edge, and a paved spike sticks out of the ground. | The two men or the crossing host in the picture. | Looks | sent | 29-far-shore |
+| 71 | B | The Shadow Seizer (level 21) | "Freeze her pools with Varuna's water" are three golden jars on dry sand. | Dark pools in the rock that swallow shadows and close with ice. | Looks, Fights | sent | 21-seizer |
+| 72 | C | The Honey Grove (level 22) | The honey lies on the lawn as shining gold balls; there is no hive in any tree. The friendly push of the companions is marked with a glowing lava disc. | Combs hang from the trees and drip; no disc in a game among friends. | Looks, Fights | sent | 22-honey |
+| 73 | B | Ravana's Court (level 30) | The scene in the hall is very good. Outside, the text promises white towers, golden doors and ten thousand rakshasas, and one sees an empty dark square with ferns; through the arches of the hall stand rocks and palms. | Walls, towers and lit windows round the square, a crowd on the roofs, night city behind the arches. | Looks | sent | 30-court |
 
 ## Seen only small, look again after the build
 
@@ -89,4 +94,4 @@ Build reviewed: Combo Test 3, commit c0ba857 (25 Dec, 16:50). Items first seen o
 ## Progress
 
 The review goes on since Combo Test 3 is out (25 Dec, 16:56 Stockholm time).
-Seen so far: levels 1 to 20 and 25 to 28. Next: 21 and on in order.
+Seen so far: levels 1 to 22 and 25 to 30 (level 21 without the end of the fight). Next: 23, 24, 31 and on in order.
