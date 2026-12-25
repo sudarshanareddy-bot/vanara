@@ -375,6 +375,8 @@ func tick(dt: float) -> void:
 		_near_things()
 		_said = level.tip
 		_buttons(move, dt)
+	if skel and arsenal:
+		arsenal.lay_down(PolyStance.seated(skel), self)
 	if skel and PolyStance.seated(skel): # he has to stand up before he can go anywhere
 		if gather.is_empty() and (move.length() > 0.4 or attacking() or dodge_t > 0.0):
 			PolyStance.rise(skel)

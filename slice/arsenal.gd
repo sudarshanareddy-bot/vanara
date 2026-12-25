@@ -94,9 +94,41 @@ func free_hands(yes: bool) -> void:
 		_arrange()
 
 
+var _laid: Node3D ## the weapon he laid beside him
+
+
+## He sits down to pray: his weapon lies on the ground at his right hand.
+func lay_down(yes: bool, h: SliceHero) -> void:
+	if yes == is_instance_valid(_laid):
+		return
+	if yes:
+		_laid = Node3D.new()
+		if models.has(held) and held != "tree":
+			var m: Node3D = models[held].duplicate(0)
+			m.transform = Transform3D()
+			m.visible = true
+			_laid.add_child(m)
+		h.get_parent().add_child(_laid)
+		var ahead := h.forward()
+		var right := ahead.cross(Vector3.UP).normalized()
+		var at := h.global_position + right * 0.72 - ahead * 0.35
+		if h.get_parent().has_method("height_at"):
+			at.y = maxf(h.get_parent().height_at(at.x, at.z), h.global_position.y - 0.3)
+		at.y += 0.14 if held == "gada" else 0.05
+		_laid.global_transform = Transform3D(Basis(right, ahead, right.cross(ahead)), at)
+	else:
+		_laid.queue_free()
+		_laid = null
+	free_hands(yes)
+	_arrange()
+
+
 func _arrange() -> void:
 	for n in models:
 		var m: Node3D = models[n]
+		if is_instance_valid(_laid):
+			m.visible = false
+			continue
 		var in_fist: bool = n == held and not _hands_free
 		var on_back: bool = not in_fist and (n == held or n == "gada") and not (n == "gada" and _hands_free and held != "gada")
 		m.visible = in_fist or (on_back and n != "sling")

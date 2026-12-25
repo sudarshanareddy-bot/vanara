@@ -71,7 +71,7 @@ func pray() -> void:
 	var g: Dictionary = SliceGifts.book()[d.gives]
 	var c := SliceRealm.col(g.col)
 	lv.hud.say("Angada", d.says if d.says != "" else g.pray, 5.0)
-	SliceGifts.streak(lv, _at(d.area), _at(d.area) + Vector3(0, 30, 0), 3.2, Color(c, 0.9), 2.2)
+	SliceGifts.streak(lv, _at(d.area), _at(d.area) + Vector3(0, 30, 0), 1.5, Color(c, 0.42), 2.6)
 	for i in 4:
 		SliceFx.burst(lv, _at(d.area) + Vector3(0, 1.0 + i, 0), "gold", Vector3.UP, 1.6)
 	lv.kick(0.3)
