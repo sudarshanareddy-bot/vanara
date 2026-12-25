@@ -74,6 +74,9 @@ Build reviewed: Combo Test 3, commit c0ba857 (25 Dec, 16:50). Items first seen o
 | 59 | B | Mount Mahendra (level 18), Hanuman's great leap | "He stood on the summit with his face to the sea", and he stands on a lawn with his face to a rock wall. The way up is a flat garden path, nothing of a mountain that groans. One of the greatest moments of the Ramayana. | A bare rocky summit above the open sea, wind and clouds; he looks out over the water to the horizon and leaps there. | Looks | sent | 18-mahendra |
 | 60 | B | The quarry (level 25), the shrine | "Rebuild the shrine" ends as four flat slabs lying loose on the ground, and Vishvakarma thanks him for a rebuilt house. The sledge for the stones is only rings on the ground. | With each stone the small shrine grows: base, wall, roof, spire. A wooden sledge that fills up. | Looks | sent | 25-quarry |
 | 61 | C | Level 18, the trapped animals | "Free the trapped animals" are toy birds in lamp-like cages. | Say "birds", or set deer in the traps. | Words | sent | 18-mahendra |
+| 62 | B | Waiting for Hanuman (level 19) | "Protect the camp fire until dawn" is played in bright daylight. In the level file the change of sky comes after the step "night" instead of before it. | Night falls when the last jar is brought; the fire is the only light; dawn comes when the last wave is beaten. | Looks | sent | 19-camp |
+| 63 | B | Waiting for Hanuman (level 19) | Eleven fetching walks, five minutes, before anything happens, and never a look at the sea they are all waiting beside. The spring has no water, not even after Varuna. | Half the walks; the camp stands on the shore, the horizon where Hanuman went always in view; real water wells up at the spring. | plan, Looks | sent | 19-camp |
+| 64 | B | The First Stone (level 26) | The bridge over the ocean is a paved square, so wide that one hardly ever sees the sea. The stones that Nala wants laid in the sea are set on the paving: "The second. The sea is holding it." | A narrow road of stones, waves on both sides, its end broken off in the water; each stone goes into the sea at the end, floats, and the bridge is one piece longer. | Looks, Fights (water) | sent | 26-first-stone |
 
 ## Seen only small, look again after the build
 
@@ -82,4 +85,4 @@ Build reviewed: Combo Test 3, commit c0ba857 (25 Dec, 16:50). Items first seen o
 ## Progress
 
 The review goes on since Combo Test 3 is out (25 Dec, 16:56 Stockholm time).
-Seen so far: levels 1 to 18 and 25. Next: 19 and on in order.
+Seen so far: levels 1 to 19, 25 and 26. Next: 20 and on in order.
