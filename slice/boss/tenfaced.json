@@ -386,12 +386,12 @@
    "kind": "lanes",
    "near": 2.0,
    "far": 40.0,
-   "wind": 1.25,
+   "wind": 1.75,
    "count": 5,
-   "wide": 1.6,
+   "wide": 1.4,
    "dmg": 18,
    "every": 5,
-   "spread": 0.4
+   "spread": 0.44
   },
   "quake": {
    "kind": "quake",

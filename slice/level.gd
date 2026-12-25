@@ -3219,8 +3219,8 @@ func _dust_skirt(pos: Vector3, power: float) -> void:
 	var b := SliceBits.of(self)
 	var wide := sqrt(maxf(power, 0.4))
 	var earth: Array = SliceFx.earth_at(self, pos)
-	b.throw("puff", int(20 + 12 * wide), pos + Vector3(0, 0.1, 0), {"dir": Vector3.UP, "spread": 30.0, "speed": [0.1, 0.5], "ring": 0.45 * wide, "out": [5.5 * wide, 8.5 * wide], "drag": 4.2, "fall": -0.25,
-		"life": [0.4, 0.8], "size": [0.16 * wide, 0.34 * wide], "spin": 0.5, "colours": SliceTread.dust(earth)})
+	b.throw("puff", int(34 + 22 * wide), pos + Vector3(0, 0.1, 0), {"dir": Vector3.UP, "spread": 30.0, "speed": [0.1, 0.6], "ring": 0.35 * wide, "out": [2.2 * wide, 8.2 * wide], "drag": 4.2, "fall": -0.25,
+		"life": [0.4, 0.95], "size": [0.22 * wide, 0.48 * wide], "spin": 0.5, "colours": SliceTread.dust(earth)})
 	b.throw("shard", int(8 + 5 * wide), pos + Vector3(0, 0.06, 0), {"dir": Vector3.UP, "spread": 35.0, "speed": [1.2, 2.6 * wide], "ring": 0.4 * wide, "out": [2.2 * wide, 4.6 * wide], "drag": 0.6, "fall": 13.0,
 		"life": [0.4, 0.8], "size": [0.04, 0.11 * wide], "spin": 2.5, "floor": pos.y + 0.02, "colours": [earth[0].darkened(0.35), earth[1].darkened(0.45)]})
 
@@ -3361,6 +3361,7 @@ func _tick_orbs(_dt: float) -> void:
 		if not is_instance_valid(o):
 			orbs.erase(o)
 			continue
+		o.visible = not is_instance_valid(last_blow) # they wait until the film of the last blow is over
 		o.rotation.y = t * 1.6 + o.position.x
 		var to: Vector3 = hero.global_position + Vector3(0, 0.9, 0) - o.global_position
 		if not hero.dead and hero.hp < hero.max_hp and to.length() < 3.4: # it comes to him by itself

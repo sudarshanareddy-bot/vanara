@@ -127,8 +127,9 @@ func _process(dt: float) -> void:
 		var k := smoothstep(FALL, LONG, _fell)
 		var away := (b - h) * Vector3(1, 0, 1)
 		var line := away.normalized() if away.length() > 0.5 else _line
-		from = h + line * clampf(away.length() + 1.4, 4.2, 5.4) + _side * lerpf(1.7, 0.9, k) + Vector3(0, lerpf(0.7, 1.0, k), 0)
-		at = h + Vector3(0, lerpf(1.2, 1.45, k), 0)
+		# from beside the fallen one, never over him: he lies along the edge of the picture
+		from = h + _side * lerpf(4.6, 3.9, k) + line * lerpf(1.9, 1.5, k) + Vector3(0, lerpf(0.9, 1.15, k), 0)
+		at = h + line * 0.55 + Vector3(0, lerpf(1.05, 1.3, k), 0)
 		fov = lerpf(44.0, 38.0, k)
 		if _fell - real < FALL: # a cut, not a flight
 			lv.cut_shot(from, at)

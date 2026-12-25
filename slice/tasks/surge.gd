@@ -113,8 +113,8 @@ func tick(dt: float) -> bool:
 			SliceBits.of(lv).throw("drop", 9, h.position + Vector3(0, 1.0, 0), {"dir": Vector3.UP - _ahead, "spread": 40.0, "speed": [1.5, 4.0], "round": 0.5, "fall": 12.0, "life": [0.4, 0.8], "size": [0.05, 0.12], "long": 0.7, "colours": [Color(0.86, 0.97, 1.0)]})
 	elif lv.sea and lv.sea.dry(h.position.x, h.position.z) and h.position.y < SliceWorld.WATER:
 		_spray(h, dt)
-	if lv.sea and lv.sea.gap(1.0) < 0.5 and h.mover.grounded():
-		lv.tip = "[s_gift]  The Ocean opens the water before you"
+	if lv.sea and lv.sea.gap(1.0) < 0.5 and (h.mover.grounded() or h.mover.state == "swim"):
+		lv.tip = "[s_gift]  The Ocean opens the water before you" if lv.gifts.ready_share() >= 1.0 else "The sea has closed. In a moment the Ocean will hear you again"
 	return true
 
 

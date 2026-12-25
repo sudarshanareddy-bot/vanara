@@ -481,7 +481,7 @@ func _hollow() -> void:
 	tw.tween_callback(func() -> void:
 		if _masks:
 			_masks.split()
-		level.audio.play_at("impact", position + Vector3(0, tall() * 0.9, 0), -2.0, 1.5)
+		level.audio.play_at("slam", position + Vector3(0, tall() * 0.9, 0), 0.0, 1.9)
 		level.hud.say(plan.name.get_slice(",", 0), plan.get("last", ""), 4.5))
 	tw.tween_interval(1.0)
 	tw.tween_callback(func() -> void:

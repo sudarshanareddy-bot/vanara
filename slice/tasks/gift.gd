@@ -103,7 +103,7 @@ func answer() -> Dictionary:
 		var a := i * 1.9
 		var far := 2.0 - i * 0.22
 		air.append([0.5 + i * 0.3, own[0], [cos(a) * far, 0.4 + i * 0.25, 2.1 + sin(a) * far], 0.8])
-	var second := {"secs": maxf(3.4, 1.2 + words.length() * 0.055), "from": [-3.4, 0.5, 6.2], "to": [-2.7, 0.45, 5.4], "at": [0, 1.5, 1.8], "till": [0, 2.1, 1.8], "fov": 48,
+	var second := {"secs": maxf(3.4, 1.2 + words.length() * 0.055), "from": [-4.3, 1.2, 7.3], "to": [-3.5, 1.05, 6.5], "at": [0, 1.0, 1.5], "till": [0, 1.25, 1.5], "fov": 46,
 		"do": {"angada": {"kneel": 1, "bend": 0.0, "raise": 0.5}},
 		"fx": [[0.25, "shaft", [0, 0, 1.9], 2.0, c], [0.3, "sound:bell", -2.0, 0.8], [0.35, "sound:" + own[1], -8.0, 0.9]] + air}
 	if words != "":
