@@ -175,7 +175,7 @@ func _hold_hero(p: Vector3, dt: float) -> void:
 	var h := lv.hero
 	h.position = p
 	h.facing += dt * 0.9 * exp(-t * 0.4)
-	lv.tip = "[s_interact]  Bite yourself free!"
+	lv.tip = "[s_interact]  Press again and again to bite yourself free"
 	lv.hud.hold(bitten)
 	if h.input_enabled and (Input.is_action_just_pressed("s_interact") or Input.is_action_just_pressed("s_attack") or Input.is_action_just_pressed("s_jump")):
 		bitten += 1.0 / float(d.bites)

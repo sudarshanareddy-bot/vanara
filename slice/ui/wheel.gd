@@ -5,8 +5,8 @@ extends Control
 ## New weapons join by themselves when he makes them (SliceMoves.ORDER).
 
 const TELL := {
-	"gada": ["Gada", "Heavy and slow. Breaks a guard, throws them about."],
-	"spear": ["Spear", "Long and quick. Keeps them off, and can be thrown."],
+	"gada": ["Gada", "Heavy and slow. Breaks a guard and knocks enemies back."],
+	"spear": ["Spear", "Long and quick. Keeps enemies at a distance, and can be thrown."],
 	"sling": ["Sling", "Strikes from far away, or from up in a tree."],
 }
 const SLOW := 0.12

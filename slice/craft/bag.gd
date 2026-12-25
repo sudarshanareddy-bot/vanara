@@ -250,7 +250,7 @@ func use(id := "") -> bool:
 	if id == "salve":
 		return h.use_salve()
 	if has(id) <= 0:
-		lv.hud.toast("No medicine left")
+		lv.hud.toast("No medicine left", true)
 		return false
 	var m: Dictionary = book.medicines[id]
 	if m.has("heals") and h.mend_wish() <= 0.0 or m.has("mends") and (mend_left > 0.0 or h.hp >= h.max_hp) or m.has("swift") and swift > 1.0 or m.has("ward") and ward > 1.0 or m.has("bhakti") and h.poison <= 0.0 and h.bhakti >= h.max_bhakti:

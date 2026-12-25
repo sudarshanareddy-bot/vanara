@@ -10,12 +10,15 @@ Newest first. One entry for each round of work. "My choice" marks what Claude de
 - Titles of steps are small cards at the top of the picture, one after the other. Only levels and their bosses have the large title.
 - Goals, step titles, hints, menus and blessings are rewritten in plain English.
 - One thing at a time at the top of the picture (hud.gd, top_free): first what somebody says, then a title, then a notice. The goals at the right wait for a large title. A card that waited more than 12 seconds is dropped.
+- A warning or an answer to a button ("Jump the log!", "Not enough Bhakti") never waits: whoever speaks goes on after it.
 - A step has a card only when it has words of its own to tell; its goal stands at the right.
 - A hint goes once it has been followed, and after 10 seconds in any case.
 - The gods sign their own words when they give a gift (they were signed "Angada").
 - After Vali's death, the farewell to him and Laghu's fall the last page holds only words, no count ("quiet" in the level's ending).
 - A level without enemies gives no hints for hiding, and the levels of mourning show no signs of reward for a deed (the deed still counts). The funeral gives no lessons either.
 - Sparing is taught in plain words instead of "This is not the way of Rama". "Speak with the elder of the hills" has its "the".
+- Seen as a newcomer: in a net one sign says what to press and no other hint stands beside it; the hint for sparing comes only close to the one who gave up; goals name people shortly ("Speak with Nala").
+- Mended in the story: on the first day Nala has built fourteen yojanas, as Valmiki says (his words said one); Rama no longer calls a bear Nila; the hermit of Mahendra is called a hermit.
 - The button "Next: ..." shows the whole name of the next level.
 - Fixed: two marks of the last race lay in the river; a fallen rakshasa could spoil the check for a fight nearby.
 

@@ -1312,7 +1312,7 @@ func tail_hang(move: Vector3) -> void:
 	elif level.using_pad and level.mark.take(self): # no bough: he fixes his eye on one foe
 		pass
 	elif mover.state in ["air", "ground", "limb"]:
-		level.hud.toast("No branch and no enemy near" if level.using_pad else "No branch within reach of his tail")
+		level.hud.toast("No branch and no enemy near" if level.using_pad else "No branch within reach of his tail", true)
 
 
 # ------------------------------------------------------------------ stealth
@@ -1587,7 +1587,7 @@ func bhakti_wave() -> void:
 	if dead or power_cd > 0.0 or mover.plunging or not finishing.is_empty() or not takedown.is_empty():
 		return
 	if bhakti < 40.0:
-		level.hud.toast("Not enough Bhakti")
+		level.hud.toast("Not enough Bhakti", true)
 		return
 	bhakti -= 40.0
 	power_cd = 1.0
