@@ -70,6 +70,7 @@ Build reviewed: Combo Test 3, commit c0ba857 (25 Dec, 16:50). Items first seen o
 | 55 | C | Garland gate of the race (level 10) | A row of glowing yellow balls. | Marigold strings between two poles. | Looks | sent | 10-directions |
 | 56 | C | Golden levels (14, 15) | Pale stone burns out to white-yellow, the carving is lost. | A little less light on stone there. | Looks | sent | 15-guardian |
 | 57 | A | Sampati (level 16) | The text says that he is as old as the hills and the sun has burned his wings away. On the screen lies a wine-red American bald eagle with huge whole wings: flat, one colour, without feathers. On the way down he flaps and glides over the ground as big as a house, and Angada stands inside him. | A very old Indian vulture, grey and bent, with bare burnt stumps, who walks slowly step by step and leans on Angada. At the end his wings grow again, as in Valmiki. | Looks | sent | 16-sampati |
+| 58 | A | How Far Can You Leap (level 17) | "Cross the leaping stones" and "Cross the high stones", but there is no stone and no sea: Angada runs along flat sand through rows of glowing balls. The whole level is over in 40 seconds, right before Hanuman's great leap. | Rocks standing in the surf, low ones first, then high ones, with waves between them; whoever misses falls into the water and climbs out. The open sea always in view, too wide for anyone. | Looks (stones, sea), Fights (water) | sent | 17-leap |
 
 ## Seen only small, look again after the build
 
