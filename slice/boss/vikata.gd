@@ -126,7 +126,7 @@ func open_up(secs: float, why: String) -> void:
 
 func _turn_stage() -> void:
 	super._turn_stage()
-	_puff(2.2)
+	_turn_puff()
 	if stage == 2:
 		arena.light_axe(self)
 
@@ -344,6 +344,10 @@ func die(push: Vector3, how := "") -> void:
 	super.die(push, how)
 	if plan.get("escapes", false):
 		_slip_away()
+
+
+func _turn_puff() -> void:
+	_puff(2.2)
 
 
 func _last_puff() -> void:

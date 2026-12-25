@@ -557,6 +557,8 @@ func _end_stars() -> void:
 
 func _set_state(s: String) -> void:
 	super._set_state(s)
+	if s in ["ridden", "chase", "held", "exposed", "rest"]:
+		_flare(0.0) # no blow is coming: his edges stop burning
 	if s != "exposed":
 		_end_stars()
 

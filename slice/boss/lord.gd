@@ -381,6 +381,15 @@ func _last_puff() -> void:
 		SliceFx.burst(level, position + Vector3(0, 1.2, 0), "ash", Vector3.UP, 1.4)
 
 
+## His rage: the ground jumps under his feet, and heat rises round him.
+func _turn_puff() -> void:
+	if plan.get("smoky", false):
+		super()
+		return
+	level.ground_impact(position + forward() * 0.3, 1.5)
+	SliceFx.burst(level, position + Vector3(0, tall() * 0.35, 0), "embers", Vector3.UP, 2.4)
+
+
 func _on_held(dt: float, to: Vector3, dist: float) -> void:
 	if plan.get("end", "") == "smoke": # he stands and laughs, and is gone
 		_hold_clip("Boss_Call", 1.9)

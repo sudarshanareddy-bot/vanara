@@ -147,6 +147,22 @@ func _finish() -> void:
 	await _wait(6.0)
 
 
+## He turns: a third of his strength is gone, and the fight changes. to=1 or 2
+func _turn() -> void:
+	var to := int(_opt("to", "1"))
+	var v := await _begin(to - 1)
+	var mid := lv.world.ring_c
+	v.position = Vector3(mid.x, lv.height_at(mid.x, mid.y), mid.y)
+	h.mover.pos = v.position + Vector3(-2.0, 0, -2.0 - v.radius)
+	h.mover.pos.y = lv.height_at(h.mover.pos.x, h.mover.pos.z)
+	h.position = h.mover.pos
+	v.hp = v.max_hp * float(v.plan.stages[to].from) + 0.5
+	v.solid_t = 9.0
+	v.stage = to - 1
+	v._turn_stage()
+	await _wait(5.0)
+
+
 func _coals() -> void:
 	var v := await _begin(0)
 	await _do(v, "coals", 2.4)

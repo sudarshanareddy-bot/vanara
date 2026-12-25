@@ -3,6 +3,11 @@
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
 
+## Round 10, 25 December, 05:30
+**The moment a boss grows angry** was filmed for four of them. The ground jumps under his feet and sparks rise round him. Before, dark lumps flew before his face.
+- When a boss stands far from Angada the camera steps back and looks up a little, so his head is never behind his own bar of health.
+- Kumbhakarna's edges no longer stay lit while Angada climbs him: light along the edges means a blow is coming, and nothing else.
+
 ## Round 9, 25 December, 05:15
 **Boss fights, seen through the player's own camera.** Five fights were filmed the way you see them, and corrected.
 - The camera stands lower and closer before a boss, so he looks as tall as he is. My choice: 42 degrees instead of 49.

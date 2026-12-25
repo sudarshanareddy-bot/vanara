@@ -362,15 +362,17 @@ func lean() -> Vector3:
 	# when he stands between Angada and the eye, the picture goes much farther with him:
 	# the ground near the eye is the narrow end of what it sees
 	var near := smoothstep(0.5, 5.0, -(to.x + to.z) * 0.7071)
+	# far on the other side his head would be behind the bar: the picture looks up to him
+	var beyond := smoothstep(4.0, 9.0, (to.x + to.z) * 0.7071)
 	# he is tall and stands under his own bar of health: both sit a little lower
-	return (to * lerpf(0.4, 0.62, near)).limit_length(lerpf(2.7, 5.5, near)) + Vector3(0.6, 0, 0.6) * (1.0 - near) + Vector3(0, giant() * 0.4, 0)
+	return (to * lerpf(0.4, 0.62, near)).limit_length(lerpf(2.7, 5.5, near)) + Vector3(0.6, 0, 0.6) * (1.0 - near) + Vector3(0, giant() * 0.4 + 1.5 * beyond, 0)
 
 
 ## The camera steps back so far that both stay in the picture.
 func back() -> float:
 	if not up() or not is_instance_valid(_intro_for):
 		return 0.0
-	return 2.0 + clampf((_intro_for.position.distance_to(level.hero.position) - 6.0) * 0.45, 0.0, 3.6) + giant() * 1.6
+	return 2.0 + clampf((_intro_for.position.distance_to(level.hero.position) - 5.0) * 0.8, 0.0, 4.8) + giant() * 1.6
 
 
 ## How much taller he is than the usual lord: a giant wants more of the picture.
