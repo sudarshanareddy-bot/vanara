@@ -20,7 +20,7 @@ func run(tests: Node, level: SliceLevel) -> void:
 		tr.queue_free()
 	lv.traps.all.clear()
 	# all of it, or some: only=lift,pit
-	var some: Array = ["lift", "throws", "body", "pit", "snare", "log", "darts", "fire", "rocks", "own", "saved"]
+	var some: Array = ["lift", "throws", "body", "pit", "snare", "log", "darts", "fire", "rocks", "own", "saved", "full_arms"]
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("only="):
 			some = a.substr(5).split(",")
@@ -67,6 +67,42 @@ func _calm(at: Vector3, face := 0.0) -> SliceDemon:
 	d.facing = face
 	d._goal_yaw = face
 	return d
+
+
+## With a log in his arms he brushes a tree and does not climb it; with empty hands he does.
+func _full_arms() -> void:
+	var right := Vector3(-1, 0, 1).normalized()
+	for cell in lv.world.limbs.values():
+		for l in cell:
+			var from: Vector3 = l.a - right * 1.5
+			from.y = lv.height_at(from.x, from.z)
+			if not l.steep() or l.prev or absf(l.a.y - from.y) > 0.8 or lv.world.collide(from, 0.5).n != Vector3.ZERO or from.y < SliceWorld.WATER + 0.3:
+				continue
+			for full in [false, true]:
+				h.mover.place(from)
+				h.position = from
+				await _wait(0.2)
+				var th: SliceLoose.Thing = null
+				if full:
+					th = lv.loose.lay("log", from + right * 0.4)
+					await _press("s_interact")
+					await _wait(0.9)
+				Input.action_press("s_right")
+				var climbed := false
+				for i in 60:
+					await _wait(0.02)
+					climbed = climbed or h.mover.on_climb()
+				Input.action_release("s_right")
+				if not full and not climbed: # no good trunk to try it on
+					break
+				if full:
+					t._check(lv.loose.held == th and not climbed, "with a log in his arms he does not climb the tree he brushes")
+					await _press("s_interact")
+					await _wait(0.3)
+					lv.loose.all.erase(th)
+					th.node.queue_free()
+					return
+	t._check(false, "a trunk to try it on")
 
 
 func _lift() -> void:

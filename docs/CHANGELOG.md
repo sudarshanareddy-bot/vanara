@@ -5,6 +5,7 @@ Newest first. One entry for each round of work. "My choice" marks what Claude de
 
 ## Round 19, 25 December, 16:40
 - **The Sun's gift shows where it goes**: a warm fan of light runs out over the ground from Angada's feet, so you see how far it reaches (seen on film).
+- **With something in his arms he no longer climbs by himself.** Brushing a tree or a steep bank with a log used to make him climb it and drop the log. If you jump at the tree he still climbs, and drops it.
 - Looked at again: the fight at the cliff in water. Angada stood on a boulder at the water's edge and his blows still landed on the rakshasa below, so nothing was changed.
 
 ## Round 18, 25 December, 16:05
