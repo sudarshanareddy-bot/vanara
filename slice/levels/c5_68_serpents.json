@@ -109,7 +109,8 @@
 			"done": {"title": "They are safe", "lore": "They press themselves against you, and are quiet."},
 			"items": [[-8, 65], [0, 66]],
 			"to": [[-4, 67, 0]],
-			"what": "nest",
+			"what": "chick",
+			"rests": "eyrie",
 			"name": "A frightened chick",
 			"pace": 0.9,
 			"clear": [[-4, 64, 8]]

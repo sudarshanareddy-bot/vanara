@@ -175,7 +175,7 @@ func _tick_air(dt: float) -> void:
 	var well := clampf(1.0 - air * 1.6, 0.0, 1.0)
 	petals.amount_ratio = well * sky.petals
 	motes.amount_ratio = well * sky.pollen
-	mist.amount_ratio = clampf(maxf(air * 1.3 - 0.2, sky.low_mist), 0.0, 1.0)
+	mist.amount_ratio = clampf(maxf(air * 1.3 - 0.2, sky.low_mist), 0.0, 1.0) * (0.45 if PolyGame.on else 1.0)
 	_mist_mat.albedo_color = Color(0.80, 0.80, 0.86, 0.17).lerp(Color(0.92, 0.94, 0.96, 0.27), sky.low_mist).lerp(Color(0.40, 0.50, 0.74, 0.17), sky.night)
 	petals.emitting = petals.amount_ratio > 0.03
 	motes.emitting = motes.amount_ratio > 0.03
@@ -193,6 +193,8 @@ func show_air(k: float, glad := 0.0) -> void:
 ## The light of this sky, under this much dread.
 static func light(e: Environment, sun: DirectionalLight3D, s: Dictionary, k: float, glad: float) -> void:
 	var lift := glad * glad * (1.0 - k)
+	if PolyGame.on: # dread is told by ash, embers and cold light; the haze must not swallow plain colours, or a boss
+		k *= 0.42
 	sun.light_color = s.sun * Color.WHITE.lerp(DREAD.sun, k)
 	sun.light_energy = s.power * lerpf(1.0, DREAD.power, k) * (1.0 + lift * 0.28)
 	e.ambient_light_energy = s.sky * lerpf(1.0, DREAD.sky, k)

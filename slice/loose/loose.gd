@@ -80,11 +80,18 @@ func lay(kind: String, at: Vector3) -> Thing:
 	return th
 
 
+## What lives, or is holy, or would spill, is held in his arms and set down. It is never thrown.
+const GENTLE := {"child": [1.0, 0.36, 0.13], "chick": [1.12, 0.36, 0.1], "turtle": [0.92, 0.62, 0.34], "jar": [0.98, 0.42, 0.2], "water": [0.98, 0.42, 0.2],
+	"honey": [0.98, 0.42, 0.2], "diya": [1.12, 0.42, 0.09], "herb": [1.08, 0.4, 0.09], "sandalwood": [0.98, 0.42, 0.3]} ## how high, how far before him, half as wide
+
+
 ## Something a step wants carried (tasks/carry.gd): it is never lost, and does little harm when thrown.
 func cargo(what: String, name_: String, at: Vector3, pace_: float) -> Thing:
 	var th := Thing.new()
 	th.kind = "cargo"
 	th.d = {"name": name_, "lift": 0.45, "pace": pace_, "leap": true, "far": 7, "speed": 11, "dmg": 6, "power": 1.0, "effect": "", "poise": 4, "wide": 0, "noise": [6, 0.3], "r": 0.12, "again": 0}
+	if GENTLE.has(what):
+		th.d.arms = GENTLE[what]
 	th.home = at
 	th.turn = fposmod(at.x * 1.7, TAU)
 	th.node = SliceProps.make(what, true)
@@ -184,7 +191,10 @@ func near(h: SliceHero) -> Thing:
 
 
 func say(th: Thing) -> String:
-	return "[s_interact]  Lift the %s" % th.d.name
+	var n: String = th.d.name
+	for a in ["A ", "An ", "The "]:
+		n = n.trim_prefix(a)
+	return "[s_interact]  %s the %s" % ["Take up" if th.d.has("arms") else "Lift", n]
 
 
 func lift(h: SliceHero, th: Thing) -> void:
@@ -230,7 +240,10 @@ func buttons(h: SliceHero, _move: Vector3) -> bool:
 		set_down()
 		return true
 	if Input.is_action_just_pressed("s_attack") or Input.is_action_just_pressed("s_heavy"):
-		begin_throw()
+		if held.d.has("arms"):
+			set_down()
+		else:
+			begin_throw()
 		return true
 	if Input.is_action_just_pressed("s_dodge"):
 		drop()
@@ -355,6 +368,8 @@ func _arc(a: Vector3, b: Vector3, speed: float) -> Vector3:
 
 
 func _over_head(h: SliceHero) -> Vector3:
+	if held.d.has("arms"):
+		return h.position + Vector3(0, float(held.d.arms[0]) - (0.4 if h.crouching else 0.0), 0) + h.forward() * float(held.d.arms[1])
 	return h.position + Vector3(0, 1.72 + float(held.d.r) * (1.0 if held.kind != "body" else 1.4) - (0.62 if h.crouching else 0.0), 0) + h.forward() * 0.1
 
 
@@ -577,6 +592,10 @@ func _tick_held(dt: float) -> void:
 			return _throw()
 	held.turn = h.facing
 	_pose(held, at, 0.0)
+	if held.d.has("arms"):
+		h.look.reach_to(at + Vector3(0, 0.06, 0), smoothstep(0.0, 0.3, _lift_t), float(held.d.arms[2]))
+		h.model.position.y = -0.28 * sin(clampf(_lift_t * 1.15, 0, 1) * PI) if h.mover.grounded() else 0.0
+		return
 	var wide: float = {"boulder": 0.42, "log": 0.5, "body": 0.38}.get(held.kind, 0.22)
 	h.look.reach_to(at - Vector3(0, float(held.d.r) * 0.55, 0), smoothstep(0.0, 0.3, _lift_t), wide)
 	h.model.position.y = -0.28 * sin(clampf(_lift_t * 1.15, 0, 1) * PI) if h.mover.grounded() else 0.0

@@ -14,7 +14,7 @@ func tick(_dt: float) -> bool:
 	if done or waits():
 		return false
 	if _scene == null:
-		if area_dist(lv.hero.position) > 0.0 or not lv.story.talk.is_empty() or not lv.hero.mover.grounded():
+		if area_dist(lv.hero.position) > 0.0 or not lv.story.talk.is_empty() or not lv.hero.mover.grounded() or lv.hud.story_box.modulate.a > 0.05: # what he has just won is read first
 			lv.hud.objective(d.goal)
 			return false
 		entered = true

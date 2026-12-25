@@ -219,6 +219,7 @@ func set_play_visible(v: bool) -> void:
 
 
 ## A great moment has the picture to itself: only words, tips and the circle stay.
+## Cards and notes that come in the middle of it wait until it is over.
 func scene(on: bool) -> void:
 	for n in [board, front, coach]:
 		n.visible = not on
@@ -226,28 +227,26 @@ func scene(on: bool) -> void:
 		if _story_tw:
 			_story_tw.kill()
 		story_box.modulate.a = 0.0
-	_in_scene = on
+		if _toast_tw and _toast_tw.is_running():
+			_toast_tw.kill()
+			_later.toast = [_toast_line]
+		_toast.modulate.a = 0.0
+	words_low(on)
 	_saved.visible = not on
-	_seat_words()
-	_alone = on
-	if not on and not _sign.is_empty():
-		var late := _sign
-		_sign = []
-		if level.stage != "won":
-			callv("story", late)
-
-
-var _alone := false ## a scene is played
-var _sign: Array = [] ## what was to be shown meanwhile
 
 
 var _in_scene := false
+var _later := {} ## "toast" or "story" -> what it was to say
 
 
 ## The last words of a boss, while the eye rests on his face.
 func words_low(on: bool) -> void:
 	_in_scene = on
 	_seat_words()
+	if not on:
+		for what in _later:
+			callv(what, _later[what])
+		_later.clear()
 
 
 ## In a great moment the words stand at the very foot, off the faces.
@@ -270,6 +269,9 @@ func prompt(t: String) -> void:
 
 
 func toast(t: String) -> void:
+	if _in_scene:
+		_later.toast = [t]
+		return
 	_toast_line = t
 	var w := SliceUi.line_width(t, font_body, 24) + 84.0
 	SliceUi.pin(_toast, Control.PRESET_CENTER_TOP, Vector2(-w * 0.5, 104), Vector2(w, 50))
@@ -314,10 +316,10 @@ var _saved_tw: Tween
 
 
 func story(kicker: String, title: String, body: String, hold_for := 3.0, low := false) -> void:
-	# low: leaves the middle free for whoever is being introduced
-	if _alone:
-		_sign = [kicker, title, body, hold_for, low]
+	if _in_scene:
+		_later.story = [kicker, title, body, hold_for, low]
 		return
+	# low: leaves the middle free for whoever is being introduced
 	SliceUi.pin(story_box, Control.PRESET_CENTER_BOTTOM if low else Control.PRESET_CENTER_TOP, Vector2(-520, -300 if low else 118), Vector2(1040, 250))
 	story_kicker.text = kicker.capitalize() if kicker == kicker.to_upper() else kicker
 	story_title.text = title.capitalize() if title == title.to_upper() else title
@@ -843,7 +845,8 @@ func say(who: String, what: String, secs := 6.0) -> void:
 		for l in [_say_who, _say_what]:
 			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_say_who.text = who
+	var folk: Variant = SliceStory.read("people").get(who) # a level names him by his key; the player reads his name
+	_say_who.text = folk.name if folk is Dictionary else who
 	_say_what.text = what
 	_say_t = secs
 

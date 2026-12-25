@@ -75,7 +75,7 @@ func _title_and_play() -> void:
 	await t._frames(12)
 	t._check(main.menu.page == "title" and _focus() == "Play", "the title opens on Play")
 	await _key(KEY_DOWN)
-	if PolyGame.on: # the test level stands between them
+	if PolyGame.on and not PolyGame.old_land(): # the test level stands between them
 		t._check(_focus() == "Test level", "down goes to the test level")
 		await _key(KEY_DOWN)
 	t._check(_focus() == "Levels", "down goes to Levels")

@@ -10,6 +10,7 @@ extends SliceTask
 ##   "fire"   a great fire is lit
 ## fades: a flame that lives only so many seconds once it is lifted; more: when
 ##   true all of them come from the first of `items`, as many as there are places.
+## rests: a thing that stands ready at the places from the beginning (a nest).
 ## in_order: the places are open one after the other.
 
 var _things: Array = [] ## SliceLoose.Thing, null once placed
@@ -20,7 +21,7 @@ var _life := 1.0
 
 
 func first() -> Dictionary:
-	return {"goal": "Bring them together", "items": [], "to": [], "what": "sack", "name": "", "makes": "", "in_order": false, "pace": 0.75, "each": [], "fades": 0.0, "more": false, "lost": "It has gone out. Fetch it again"}
+	return {"goal": "Bring them together", "items": [], "to": [], "what": "sack", "name": "", "makes": "", "in_order": false, "pace": 0.75, "each": [], "fades": 0.0, "more": false, "rests": "", "lost": "It has gone out. Fetch it again"}
 
 
 func build() -> void:
@@ -35,6 +36,10 @@ func build() -> void:
 		add_child(s)
 		s.position = _at(t) + Vector3(0, 0.08, 0)
 		_slots.append(s)
+		if d.rests != "":
+			var bed := SliceProps.make(d.rests)
+			add_child(bed)
+			bed.position = _at(t)
 	_show()
 
 

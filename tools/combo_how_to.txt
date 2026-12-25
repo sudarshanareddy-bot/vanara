@@ -1,0 +1,209 @@
+@NAME@ @VERSION@ - THE WHOLE STORY with the polygon people
+
+This is a try-out beside your other builds. It has its own journey and its own
+saves: nothing of the others is touched.
+
+1. Double-click "Put @NAME@ together.bat" once. It makes the game
+   from the @PARTS@ part files.
+2. Double-click "@NAME@.exe". Choose Play, or Continue once you have
+   a journey. When a level ends, the next one is offered. Chapters lets you
+   begin any level at once.
+
+IF YOU HAVE HALF AN HOUR, LOOK AT THESE FIRST (all under Chapters)
+  * The Burned Grove, then Vikata: the first level and its boss.
+  * The Duel, its last step: Vali's last words.
+  * Ravana's Court.
+  * Kumbhakarna, 11 metres tall.
+  * Coronation, and Homecoming.
+
+NEW IN THIS VERSION
+  * Everybody in the whole journey has a polygon body of his own: heroes,
+    rakshasas, bosses, and the people in the crowds.
+  * Kumbhakarna is the largest enemy. All stand at their true heights.
+  * Five more great moments are played out by the people themselves: Angada
+    sees his uncle, Vali's last words, Rama calls Angada by his name, Shuka the
+    spy, and Laghu's fall. Any key goes on to the next picture.
+  * Blows, bosses, their last moments and the gifts of the gods are redone.
+  * To pray, Angada sits down with crossed legs and lays his weapon beside him.
+  * Spear and sling are seen in his hand. The gada is made anew.
+  * Clothes, sashes and hair swing with every step.
+  * Water: soft rings, and he wades instead of walking on the bottom.
+  * The light is clearer, with less haze.
+  * An Xbox controller works in the menus and in play, laid out as you wrote it.
+    It was tested with simulated presses, not with a real controller.
+  * The full list is in CHANGELOG.md.
+
+NOT CHECKED YET: how fast it runs on your graphics card. If it is slow, press
+Esc, Settings, Graphics, Low, and tell me the frames per second.
+
+ALSO IN THE GAME
+  * 46 levels: the prologue, the practice level and the 44 levels of the main
+    story, in six chapters, with 14 bosses.
+  * GIFTS OF THE GODS (X, or D-pad right on a controller): a god lends Angada one power for a few
+    levels. Press X to use it. With more than one gift, hold X for the next.
+  * FEEDBACK (F8): stops the game, keeps a picture and the place, and lets you
+    say Good, Bad, Broken or Idea in two clicks. A line of words is optional.
+    Pause, Feedback, "Pack my feedback" puts all notes into one file to send.
+    Nothing is sent by itself. The notes are in the folder "feedback" beside
+    the game.
+  * THE BIG MAP (M): drag it, turn the wheel to zoom, click what you have found
+    to read about it. What you have not found stays hidden.
+  * THE GREAT LEAP: once it is earned, crouch, then jump.
+
+SAVING. The game saves by itself: at every lamp you light, when a camp breaks
+or a scout goes free, when you pause and when you close it. Light the small
+diya shrines beside the trail with E: they heal you, fill your salves, and are
+where you wake after a fall. A lit one lets you rest again. New versions of the
+game go on with the same journey.
+
+CONTROLS (keyboard + mouse, or a controller). The game teaches them as you
+play and lists them under Moves (H, or Start then Moves). Every button can
+be changed under Settings, Controls.
+  Move ............. WASD / left stick
+  Aim .............. mouse / right stick
+  Light blow ....... left click / RB     keep clicking for a combo
+  Heavy blow ....... right click / RT    hold to charge it
+  Change weapon .... 1 gada, 2 spear, 3 sling, or mouse wheel / tap LB
+                     (4, 5, 6: the weapons you make yourself)
+                     hold Tab / LB for the weapon wheel; tapping Tab swaps back
+  Use .............. E / Y    finish a dazed enemy, silent takedown,
+                              tear out a young palm, light the diya,
+                              talk, pick up a leaf of lore,
+                              shake, cut or pray at a tree,
+                              chant at a name stone, let an enemy go
+  Hang by the tail . C / LT   on a branch, or while jumping under one.
+                              Move to swing, Space to fling off, C to climb up
+  Aim at one foe ... hold LT with no branch near (controller only); a flick
+                     of the right stick takes the next one
+  Jump ............. Space / A   (again in the air for a double jump)
+  Climb ............ run or jump at any tree, cliff or ruin
+  Dodge ............ Shift / B   (at the last moment, time slows)
+  Diving slam ...... left click while in the air
+  Crouch ........... Ctrl / press the left stick
+  Bird call ........ V / crouched, D-pad down   lures one guard to where you hide
+  Bhakti Wave ...... Q / D-pad up   (costs four petals of the lotus)
+  Rama Nama shield . R / D-pad left   (from Bhakti 2; costs three petals)
+  Medicine ......... F / X   hold it to choose which one
+  Satchel .......... B / press the right stick   make weapons and medicine
+  Lift and throw ... E lifts a stone, log, pot or body, left click / RB
+                     throws it, E again sets it down without a sound
+  Set a trap ....... T / crouched, D-pad left   hold it to choose which one
+  Call companions .. G / D-pad down   Chapala leaps in, Laghu throws
+                     three quick stones; with nobody near: wait here, or come
+  Gift of a god .... X / D-pad right on a controller   hold it for the next gift
+  Map .............. M / View
+  Feedback note .... F8
+  Pause ............ Esc / Start
+
+WHERE TO GO. Top right: a small map, and under it what to do now. Each thing
+has one colour and one shape, the same on the list, on the map, on the rim of
+the map and over the place itself: red triangle a camp, blue eye a quiet
+mission, green speech sign somebody to talk to, gold the next step or lamp,
+violet a race, pink star the captain.
+
+THINGS TO TRY
+  * Light, light, heavy with the gada throws an enemy into the air.
+    Light, heavy spins. Hold heavy for a great slam.
+  * Throw the spear with a heavy blow: it pins an enemy. Walk over it to
+    pick it up again. You carry three.
+  * The sling hits from a distance and from the trees.
+  * Stand by a young palm and press E. Then swing it. It breaks after 7 blows.
+  * When an enemy sways, dazed, press E beside him.
+  * COMPANIONS: Chapala and her spear come along once you have met her,
+    Laghu and his sling once you have freed him. They daze enemies and leave
+    the last blow to you. When one goes down, stand close and press E.
+  * LIFT AND THROW: stones, logs, boulders and clay pots lie about.
+    Press E to lift one over your head, aim, and throw. A pot makes them see
+    stars, a fire pot sets the ground alight, a log or boulder bowls them over.
+    A stone thrown past a guard makes him go and look.
+  * BODIES: a guard you take down in silence lies there for a while. Lift
+    him and set him down in tall leaves, or the others find him and search.
+  * TRAPS: rakshasas have been at work. Odd heaps of dead leaves hide pits
+    and nets, a thin line lets a log roll, a stone face spits poison, oil burns
+    across the path. Crouch and a ring shows what is amiss. Hold E to make a
+    trap harmless. Better: lead them into it, throw them into it, or cut the
+    rope of the hanging rocks while they stand below.
+  * YOUR OWN TRAPS: make them in the satchel (B) from rope, bamboo, stones
+    and mangoes. Vine snare, bamboo spikes, a rockfall, and mangoes that draw a
+    guard away from his post. T sets one at your feet.
+  * BHAKTI: good deeds make Angada's devotion grow: lighting diyas,
+    chanting at a stone with Rama's name on it, praying under a peepal, freeing
+    captives, keeping your word, reading leaves of lore, and sparing those who
+    give up. The ring round the lotus shows how far you are. There are seven
+    steps, and each gives a blessing for good. Pause, Bhakti, shows them all.
+  * MERCY: the last rakshasas of a camp may throw down their weapon and
+    kneel. Press E beside one to let him go. Strike him twice and the lotus
+    closes, and devotion falls.
+  * THE RAMA NAMA SHIELD (R, from Bhakti 2): for six seconds arrows,
+    stones, magic and smoke cannot touch you, and blows hurt half as much.
+  * THE GREAT PALMS: finish The Eight Watchers, and you can tear out the
+    three tall palms too. Hold right click to hurl the whole tree.
+  * TREES THAT GIVE: strike a tree, or stand by it and press E. What
+    falls comes to you by itself. Bamboo gives poles, the banyan rope and
+    healing sap, the mango fruit and wood, the coconut palm coconuts, old forest
+    trees hard wood, banana plants broad leaves, mossy rocks stones. Slain
+    rakshasas leave iron. The peepal is sacred: pray under it for Bhakti.
+  * THE SATCHEL (B): make a mango-wood club (very fast), a stone hammer
+    (slow, throws everyone down) and a bamboo bow (hold right click: the arrow
+    goes through a row of enemies). They go on your weapon wheel at once and are
+    yours for good. Four more things make your weapons better.
+  * MEDICINE: a mango is a quick bite, banyan balm heals slowly while you
+    fight, coconut water gives you quick feet. Hold F to choose.
+  * Shoot or kick coconuts down onto a rakshasa's head. Climb bamboo
+    and jump off: it flings you.
+  * THE MANGO GROVES: Chapters, Chapter One. A short second level:
+    gather, chase a thief, walk old Dadhimukha home, defend the harvest lamp.
+    Beside the first hut hangs a bell: ring it for a race through garlands.
+  * THE LEVEL EDITOR: title page, Level editor. Change a copy of a level
+    or make your own, with the mouse. Everything can be undone.
+    How: HOW-TO-EDIT-LEVELS.txt.
+  * THE STORY: New journey opens with the story so far. Press E to turn a
+    page, Esc to skip it. Chapala, captain of Angada's scouts, waits up the
+    trail. Press E beside her to talk. She comes back as the level goes on.
+  * LEAVES OF LORE: three bundles of palm leaves lie on stones near the
+    trail, and nine more are earned by what you do. Each tells a piece of the
+    Ramayana and says how sure it is: Valmiki, Later tradition or Side story.
+    Read them again under Leaves of lore, on the title page or when paused.
+  * VIKATA: Chapters, Vikata takes you straight to him. His blows are drawn
+    on the ground before they land. While he is smoke your blows do little:
+    wait for his axe to stick in the ground, let him charge into a stone, or
+    blow the smoke off him with a Bhakti Wave. When he floods the ring, climb a
+    stone and drop on him. Fall, and you start again at the stage you reached.
+  * THE EIGHT WATCHERS: just before the second camp a small saffron
+    mark points off the path, to the lower right of the screen. Follow it.
+    Eight rakshasas hold three vanara
+    scouts. Crouch. The light on the ground shows what each guard sees: the
+    full inner part sees you even crouched, the striped part only when you
+    stand. Tall ferns with red flowers hide you.
+  * Press E beside a guard who has not seen you, from the leaves or from behind.
+  * Hold E at a post to untie a scout. Hold E at the war drum to cut its skin,
+    so that nobody can raise the alarm.
+  * Seen? Run, break their line of sight, crouch in leaves away from the place
+    where they lost you (the red ring). They search, then give up.
+  * Rushing in is the hard way. Whoever sees you calls the whole camp a breath
+    later, unless you strike him or slip out of his sight. The longer you stand
+    and fight, the fiercer they get, and the war drum brings more. Run, and
+    they cool down. The one with the big club cannot be taken by surprise: go
+    round him.
+  * Two guards of the first camp, one of the second and two of the Eight
+    Watchers walk under a branch.
+    Climb that tree unseen, stand on the branch, press C to hang, wait until
+    he is below you and press E. Nobody else wakes.
+
+  * THE LIVING LAND: the jungle fades and mist creeps in where rakshasas
+    are, and pales round those who hunt you. Beat every one of them in a camp
+    and stay a moment: grass and flowers run back over the burnt ground, the
+    fires die and animals come home.
+  * WEATHER AND NIGHT: rain comes over The Eight Watchers and drowns the
+    sound of your steps. In mist nobody sees far. At night they see you late,
+    unless you stand in firelight. A storm breaks when Vikata wakes. In The
+    Mango Groves evening turns to night while you play. Lightning can be
+    switched off: Settings, Lightning flashes.
+  * Wade into the lotus pond, to the lower right of the big shrine lamp.
+    Climb on the elephant's back; it waits for you. Look for monkeys on the
+    boughs and on the temple roofs.
+
+GRAPHICS: Settings, Graphics (Low / Medium / High). Turn on "Frames per second" to see
+the frame rate. If it runs slowly, choose Low.
+Needs a graphics card that supports Vulkan or DirectX 12.
+Art is stand-in: see CREDITS.md for every asset and its licence.

@@ -1116,7 +1116,7 @@ func _near_things() -> void:
 	if attacking():
 		return
 	if level.loose.held:
-		level.tip = "[s_attack]  Throw      [s_interact]  Set it down"
+		level.tip = "[s_interact]  Set down" if level.loose.held.d.has("arms") else "[s_attack]  Throw      [s_interact]  Set it down"
 		return
 	var prey: SliceDemon = _stunned()
 	if prey:
