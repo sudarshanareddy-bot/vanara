@@ -7,8 +7,14 @@ uniform vec3 tint : source_color = vec3(1.0);
 uniform float rough = 0.82;
 uniform float metal = 0.0;
 uniform float glow_power = 4.0; // 4 at rest, 16 when a blow is about to fall
+uniform float dull = 0.0; // 1: a common soldier: smoke and use have taken the shine
 uniform float burn = 0.0;
 uniform float smoke = 0.0;
+uniform float painted = 0.0; // 1: his colours are a picture (an artist's model), not on the points
+uniform sampler2D skin_tex : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D bump_tex : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform vec4 own : source_color = vec4(1.0);
+uniform float bump = 0.0;
 varying vec3 at;
 
 vec3 linear_of(vec3 c) {
@@ -20,10 +26,21 @@ void vertex() {
 }
 
 void fragment() {
-	vec3 c = linear_of(COLOR.rgb) * mix(vec3(1.0), tint * 1.5, step(tint.r + tint.g + tint.b, 2.95) * 0.6);
+	vec3 skin = linear_of(COLOR.rgb);
+	if (painted > 0.0) {
+		skin = texture(skin_tex, UV).rgb * own.rgb;
+		if (bump > 0.0) {
+			NORMAL_MAP = texture(bump_tex, UV).rgb;
+			NORMAL_MAP_DEPTH = bump;
+		}
+	}
+	skin = mix(skin, mix(vec3(dot(skin, vec3(0.3, 0.55, 0.15))) * vec3(0.92, 0.94, 1.06), skin, 0.6) * 0.62, dull);
+	vec3 c = skin * mix(vec3(1.0), tint * 1.5, step(tint.r + tint.g + tint.b, 2.95) * 0.6);
 	float edge = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
 	float flare = clamp((glow_power - 4.0) / 12.0, 0.0, 1.0);
-	EMISSION = c * edge * 0.3 + vec3(1.0, 0.24, 0.04) * flare * (edge * 1.4 + 0.05);
+	// flat planes light up whole, so only those that nearly turn away may: he stays himself, with a burning outline
+	float brim = smoothstep(0.62, 0.95, 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0));
+	EMISSION = c * edge * 0.3 + vec3(1.0, 0.20, 0.03) * flare * (brim * 1.5 + 0.015);
 	ROUGHNESS = rough;
 	METALLIC = metal;
 	if (smoke > 0.0) { // planes of coal and chalk, gone at the outline
@@ -33,8 +50,8 @@ void fragment() {
 		if (smoke * ((1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0)) * 0.8 + rubbed * 0.45) > 1.0) {
 			discard;
 		}
-		vec3 coal = mix(vec3(0.010, 0.009, 0.011), vec3(0.105, 0.100, 0.110), lit * lit * (0.3 + 1.4 * sqrt(dot(c, vec3(0.35, 0.5, 0.15)))));
-		coal += vec3(0.75, 0.16, 0.03) * smoothstep(0.58, 0.95, 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0)) * (0.35 + 0.65 * rubbed); // embers along his outline
+		vec3 coal = mix(vec3(0.030, 0.029, 0.034), vec3(0.24, 0.235, 0.25), lit * lit * (0.3 + 1.4 * sqrt(dot(c, vec3(0.35, 0.5, 0.15)))));
+		coal += vec3(1.7, 0.42, 0.08) * smoothstep(0.55, 0.92, 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0)) * (0.35 + 0.65 * rubbed); // embers along his outline
 		c = mix(c, vec3(0.012), smoke);
 		EMISSION = mix(EMISSION, coal * 0.75, smoke);
 		METALLIC *= 1.0 - smoke;

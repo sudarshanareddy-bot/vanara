@@ -14,7 +14,9 @@ vec3 granite(vec3 p, vec3 n, sampler2D noise, out float moss) {
 	vec3 w = granite_weights(n);
 	vec3 q = p * 0.16;
 	vec3 photo = texture(stone_a, q.zy).rgb * w.x + texture(stone_a, q.xz).rgb * w.y + texture(stone_a, q.xy).rgb * w.z;
-	float lum = dot(photo, vec3(0.33));
+	vec3 g = p * 0.83 + 0.37; // and again five times finer: the grain one sees from near
+	float grain = dot(texture(stone_a, g.zy).rgb * w.x + texture(stone_a, g.xz).rgb * w.y + texture(stone_a, g.xy).rgb * w.z, vec3(0.33));
+	float lum = clamp(dot(photo, vec3(0.33)) + (grain - 0.42) * 0.75, 0.0, 1.0);
 	float wide = texture(noise, p.xz * 0.017 + p.y * 0.011).r;
 	float patchy = texture(noise, p.zx * 0.061 + p.y * 0.05).r;
 	vec3 c = mix(vec3(0.60, 0.54, 0.50), vec3(0.70, 0.56, 0.43), smoothstep(0.35, 0.65, wide));
@@ -33,5 +35,8 @@ vec3 granite(vec3 p, vec3 n, sampler2D noise, out float moss) {
 vec3 granite_bumps(vec3 p, vec3 n) {
 	vec3 w = granite_weights(n);
 	vec3 q = p * 0.16;
-	return texture(stone_n, q.zy).rgb * w.x + texture(stone_n, q.xz).rgb * w.y + texture(stone_n, q.xy).rgb * w.z;
+	vec3 g = p * 0.83 + 0.37;
+	vec3 fine = texture(stone_n, g.zy).rgb * w.x + texture(stone_n, g.xz).rgb * w.y + texture(stone_n, g.xy).rgb * w.z;
+	vec3 b = texture(stone_n, q.zy).rgb * w.x + texture(stone_n, q.xz).rgb * w.y + texture(stone_n, q.xy).rgb * w.z;
+	return vec3(b.xy + (fine.xy - 0.5) * 0.8, b.z);
 }

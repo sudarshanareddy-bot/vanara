@@ -7,6 +7,9 @@ extends RefCounted
 const DATA := "res://slice/poly/angada_poly.json"
 
 
+const HIS_OWN := 1 << 18 ## the light layer that only Angada is on
+
+
 static func wear(hero: SliceHero) -> MeshInstance3D:
 	for m in hero.meshes:
 		m.visible = false
@@ -20,8 +23,22 @@ static func wear(hero: SliceHero) -> MeshInstance3D:
 	for i in out.mesh.get_surface_count():
 		var m: Material = out.mesh.surface_get_material(i).duplicate()
 		m.next_pass = glow
+		if m is StandardMaterial3D: # an edge of light all round him: he is found at a glance among rakshasas in red and gold
+			m.rim_enabled = true
+			m.rim = 0.7
+			m.rim_tint = 0.35
 		out.set_surface_override_material(i, m)
 	_mace(hero)
+	if PolyGame.on: # his own warm light from above; it falls on nobody else and not on the ground
+		out.layers |= HIS_OWN
+		var lamp := OmniLight3D.new()
+		lamp.light_cull_mask = HIS_OWN
+		lamp.light_color = Color(1.0, 0.90, 0.70)
+		lamp.light_energy = 1.5
+		lamp.light_specular = 0.6
+		lamp.omni_range = 4.5
+		lamp.position = Vector3(0, 3.3, 0)
+		hero.add_child(lamp)
 	return out
 
 
@@ -71,7 +88,7 @@ static func _baked(file: String) -> ArrayMesh:
 
 
 static func there(file: String) -> bool:
-	return FileAccess.file_exists(file) or ResourceLoader.exists(file.trim_suffix(".json") + ".res")
+	return SliceCharacters.has_model(SliceCharacters.name_of(file)) or FileAccess.file_exists(file) or ResourceLoader.exists(file.trim_suffix(".json") + ".res")
 
 
 static func _data(file: String) -> Dictionary:
@@ -82,6 +99,8 @@ static func _data(file: String) -> Dictionary:
 
 ## `made_on`: the bones the shape was made on, when they are not the ones it goes on.
 static func body(skel: Skeleton3D, file: String, made_on: Skeleton3D = null, hands := [], moving := false) -> MeshInstance3D:
+	if made_on == null and SliceCharacters.has_model(SliceCharacters.name_of(file)): # an artist has made him
+		return SliceCharacters.put(skel, SliceCharacters.name_of(file), hands)
 	var ready := _baked(file) if not moving else null
 	var d: Dictionary = ready.get_meta("d") if ready else _data(file)
 	var shift: float = d.get("shift", 0.0)
@@ -182,8 +201,8 @@ static func _mace(hero: SliceHero) -> void:
 		for m in SliceActor._all(to, "MeshInstance3D"):
 			m.visible = false
 		to.add_child(PolyArms.make(w[1]))
-	var d := _data("res://slice/poly/cast/angada_empty.json")
-	if PolyGame.on and d.has("held"):
+	if PolyGame.on and hero.skel.has_meta("held"):
+		var d := {"held": hero.skel.get_meta("held")}
 		var wrist := hero.skel.get_bone_global_rest(hero.skel.find_bone("DEF-hand.R"))
 		a.grip.origin = wrist.affine_inverse() * (wrist.origin + Vector3(d.held.R[0], d.held.R[1], d.held.R[2]))
 		wrist = hero.skel.get_bone_global_rest(hero.skel.find_bone("DEF-hand.L"))

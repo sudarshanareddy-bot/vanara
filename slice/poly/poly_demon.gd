@@ -40,9 +40,12 @@ static func build(d: SliceActor, look: Dictionary) -> void:
 	var body := PolyAngada.body(d.skel, file_of(look))
 	body.set_meta("dressed", true)
 	paint(body)
+	if float(look.tall) < 2.8: # the common ones: gold gone dull, cloth gone dark, so that the prince shines among them
+		for s in body.mesh.get_surface_count():
+			body.get_surface_override_material(s).set_shader_parameter("dull", 1.0)
 	body.material_overlay = d.flash_mat
 	d.meshes.append(body)
-	PolySway.give(d.skel).clear = 0.45 if "kumbhakarna" in file_of(look) else 0.0
+	PolySway.give(d.skel).clear = float(SliceCharacters.card(SliceCharacters.name_of(file_of(look))).get("cloth_clear", 0.0))
 
 
 static func give(skel: Skeleton3D, what: String, side: String) -> MeshInstance3D:
@@ -62,4 +65,11 @@ static func paint(m: MeshInstance3D) -> void:
 		mat.set_shader_parameter("noise_tex", SliceRakshasa.noise())
 		mat.set_shader_parameter("rough", was.roughness)
 		mat.set_shader_parameter("metal", was.metallic)
+		if was.albedo_texture: # an artist's model brings pictures instead of coloured planes
+			mat.set_shader_parameter("painted", 1.0)
+			mat.set_shader_parameter("skin_tex", was.albedo_texture)
+			mat.set_shader_parameter("own", was.albedo_color)
+			if was.normal_enabled:
+				mat.set_shader_parameter("bump_tex", was.normal_texture)
+				mat.set_shader_parameter("bump", was.normal_scale)
 		m.set_surface_override_material(s, mat)

@@ -3,6 +3,7 @@ extends SliceTrap
 ## really dug in the land (SliceWorld._sink), so anyone may climb out again.
 ## Running over it breaks the cover; whoever creeps has a moment longer.
 
+const OUT := "Climb out, or jump:  [s_jump]"
 const DEEP := 2.4
 const WIDE := 1.55 ## of the cover
 
@@ -139,8 +140,10 @@ func tick(dt: float) -> void:
 			h.invuln = 0.0
 			h.take_hit(d.dmg, h.position)
 			lv.kick(0.4)
-			lv.hud.toast("Climb out, or jump:  [s_jump]")
+			lv.hud.toast(OUT)
 	elif h.position.y > at.y - 0.25:
+		if h in speared:
+			lv.hud.unsay(OUT)
 		speared.erase(h)
 	elif not h in speared and not h.dead and h.caught == null and lv.world.in_hole(h.position.x, h.position.z) and h.mover.state in ["ground", "air"] and h.mover.vel.y <= 0.5:
 		speared.append(h)

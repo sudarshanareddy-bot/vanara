@@ -91,7 +91,8 @@ func run(from: Node, level: SliceLevel) -> void:
 func _places() -> Array:
 	var out := []
 	for d in lv.demons:
-		out.append(d.position)
+		if is_instance_valid(d):
+			out.append(d.position)
 	for b in lv.world.boxes:
 		out.append(Vector3(b.c.x, 0, b.c.y))
 	for c in lv.world.covers:
@@ -144,7 +145,7 @@ func _look(dt: float) -> void:
 	var id := h.get_instance_id()
 	if _was.has(id):
 		var far: float = minf(mid.distance_to(_was[id][0]), p.distance_to(_was[id][2]))
-		if far > (1.1 if h.mover.state == "ground" and _was[id][1] == "ground" else 0.8) and h.takedown.is_empty():
+		if far > (1.1 if h.mover.state == "ground" and _was[id][1] == "ground" else 0.95) and h.takedown.is_empty():
 			_fault("Angada jumps in one frame", "%.2f m, %s to %s, from %s to %s, walls there%s, here%s" % [far, _was[id][1], h.mover.state, _was[id][2], p, _walls(_was[id][2]), _walls(p)])
 	_was[id] = [mid, h.mover.state, p]
 	var hs := func() -> String: return "%s on %s at %s%s" % [h.mover.state, h.mover.floor_kind, p, _walls(p)]

@@ -6,8 +6,8 @@
 	"opens": ["said:shrine"],
 	"title": "The Eight Watchers",
 	"kicker": "SIDE STORY",
-	"intro": "Ravana has set eight rakshasas in these woods to watch Rama. They have caught three of Chapala's scouts. Crouch, and go in quietly: over the wall, round it, or through the trees.",
-	"goal": "Free the scouts",
+	"intro": "Ravana has set eight rakshasas in these woods to watch Rama. They have caught three of Chapala's scouts. Go in unseen: over the wall, around it, or through the trees.",
+	"goal": "Free the captive scouts",
 	"area": [-56, 60, 18.5],
 	"entry": [-39.5, 47.5],
 	"shout": 8.5,
@@ -68,6 +68,6 @@
 	"done": {
 		"kicker": "ALL THREE SCOUTS SAVED",
 		"title": "The Scouts Are Free",
-		"lore": "Valmiki tells that Ravana sent eight rakshasas to Janasthana to watch Rama, and that Sita dropped her jewels among five vanaras on a hill. The scouts and their rescue are made up for this game."
+		"lore": "Valmiki tells that Ravana sent eight rakshasas to Janasthana to watch Rama, and that Sita dropped her jewels among five vanaras on a hill. The scouts and their rescue are an invention of this game."
 	}
 }

@@ -2,7 +2,7 @@
 	"about": "Written by tools/levels (ch5.py). See tools/levels/kit.py before changing it by hand.",
 	"format": 1,
 	"id": "c5_85_falsesita",
-	"name": "The False Sita",
+	"name": "The War Falls Silent",
 	"kicker": "CHAPTER FIVE",
 	"intro": "Before the eyes of the host, Indrajit has cut down Sita in his chariot. No one is fighting any more.",
 	"number": 85,
@@ -57,7 +57,7 @@
 			"id": "way",
 			"title": "They Do Not Halt for Grief",
 			"kicker": "CHAPTER FIVE",
-			"goal": "Clear the way to the rise",
+			"goal": "Defeat the rakshasas on the rise",
 			"area": [12, 18, 7],
 			"entry": [12, 18],
 			"after": "t_lie",
@@ -92,7 +92,7 @@
 			"id": "friends",
 			"title": "A Field Full of Lies",
 			"kicker": "CHAPTER FIVE",
-			"goal": "Find the true friends among the false",
+			"goal": "Find your true companions",
 			"area": [-14, 48, 7],
 			"entry": [-14, 48],
 			"after": "surya",
@@ -140,7 +140,7 @@
 			"id": "truth",
 			"title": "Under the Light of the Sun",
 			"kicker": "CHAPTER FIVE",
-			"goal": "Show what it is",
+			"goal": "Turn the sunlight on the body",
 			"area": [-2, 66, 9],
 			"entry": [-2, 66],
 			"after": "witness",
@@ -197,7 +197,7 @@
 	"places": [
 		{
 			"id": "start",
-			"name": "From the beginning",
+			"name": "The start",
 			"what": "Before the eyes of the host, Indrajit has cut down Sita in his chariot. No one is fighting any more."
 		}
 	],
@@ -205,7 +205,7 @@
 		"title": "SHE LIVES",
 		"text": "The cry goes through the host like fire through dry grass: she lives, she lives! And they are already running.",
 		"page": "She Lives",
-		"kicker": "The False Sita",
+		"kicker": "The War Falls Silent",
 		"says": "The cry goes through the host like fire through dry grass: she lives, she lives! And they are already running."
 	},
 	"meadows": [[0, 0, 9], [12, 18, 7], [2, 36, 8], [-14, 48, 7], [-2, 66, 9]],

@@ -1,8 +1,8 @@
 class_name SliceStealthView
 extends Node3D
 ## Shows what the rakshasas can see and hear, drawn on the ground:
-## a fan before each guard (the inner part sees even a crouching man, the pale
-## outer part only one who stands), the ring of a noise he made, and a faint
+## the edge of what the guard sees who matters most just now (within the inner line
+## he sees even a crouching man), filling from him outward as he notices, the ring of a noise he made, and a faint
 ## footprint of light where they last saw him.
 
 const RAYS := 26
@@ -22,6 +22,7 @@ shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled, blend_mix;
 uniform vec4 tint : source_color;
 uniform float show = 0.0;
+uniform float aware = 0.0; // 0 suspects nothing, 1 sees him
 varying float low;
 varying float reach;
 varying float wide;
@@ -30,14 +31,12 @@ void fragment() {
 	// UV.x: 0 at his feet, 1 where his sight ends. UV.y: 0..1 across the fan.
 	// reach: metres he sees along this ray. wide: metres across the fan here.
 	float m = UV.x * reach;
-	float ends = min(UV.y, 1.0 - UV.y) * wide;
-	float line = smoothstep(0.17, 0.09, ends);
-	float inner = step(UV.x, low);
-	float ring = smoothstep(0.12, 0.05, abs(UV.x - low) * reach) * step(low, 0.97);
-	float rim = smoothstep(0.2, 0.1, reach - m);
-	float bars = smoothstep(0.42, 0.5, abs(fract(m * 0.8) - 0.5) * 2.0);
-	float body = mix(0.035 + 0.1 * bars, 0.17 + 0.1 * UV.x, inner);
-	float a = max(body, max(max(line, rim) * 0.62, ring * 0.8));
+	float in_ = min(min(UV.y, 1.0 - UV.y) * wide, reach - m); // metres from the edge
+	float edge = exp(-max(in_ - 0.03, 0.0) * 5.0) * 0.5 * smoothstep(0.0, 0.05, in_); // a breath of light along it, soft inward
+	float ring = exp(-abs(UV.x - low) * reach * 7.0) * 0.22 * step(low, 0.97); // beyond it he misses a man who crouches
+	float fills = smoothstep(0.35, -0.35, m - aware * reach) * smoothstep(0.02, 0.12, aware); // what he has made out so far, from him outward
+	float front = exp(-abs(m - aware * reach) * 4.0) * smoothstep(0.02, 0.12, aware);
+	float a = max(edge, ring) * (0.55 + 0.45 * aware) + 0.015 + fills * 0.05 + front * 0.14;
 	ALBEDO = tint.rgb;
 	ALPHA = a * show * smoothstep(0.35, 0.9, m);
 }
@@ -65,6 +64,7 @@ func tick(dt: float) -> void:
 			_fans[d].node.queue_free()
 			_fans.erase(d)
 	var last := Vector3.INF
+	var first := _who_matters()
 	for one in lv.demons:
 		if not is_instance_valid(one):
 			continue
@@ -89,7 +89,9 @@ func tick(dt: float) -> void:
 		if d.state == "search":
 			tint = DOUBT
 		f.mat.set_shader_parameter("tint", tint)
-		f.mat.set_shader_parameter("show", f.show * (1.0 - 0.65 * smoothstep(11.0, 20.0, far) * (1.0 - d.aware)))
+		f.weight = move_toward(f.weight, 1.0 if d == first else 0.0, dt * 2.5)
+		f.mat.set_shader_parameter("aware", 0.6 if d.state == "search" else clampf(d.aware, 0.0, 1.0))
+		f.mat.set_shader_parameter("show", f.show * f.weight * (1.0 - 0.65 * smoothstep(11.0, 20.0, far) * (1.0 - d.aware)))
 		if f.t <= 0.0:
 			f.t = 0.09 + 0.004 * far
 			_draw_fan(d, f.node)
@@ -97,6 +99,19 @@ func tick(dt: float) -> void:
 	if _ghost.visible:
 		_ghost.position = Vector3(last.x, lv.world.floor_at(last + Vector3(0, 0.5, 0), 0.5, false).y + 0.12, last.z)
 		_ghost_mat.set_shader_parameter("alpha", 0.65 + 0.25 * sin(lv.elapsed * 6.0))
+
+
+## One fan is enough to read: of the guard who has noticed most, else the nearest.
+func _who_matters() -> SliceDemon:
+	var best: SliceDemon = null
+	var most := -INF
+	for d in lv.demons:
+		if is_instance_valid(d) and not d.dead and d.visible and d.group != "boss" and d.unaware():
+			var w: float = d.aware * 30.0 - d.position.distance_to(lv.hero.position) + (2.0 if _fans.has(d) and _fans[d].weight > 0.5 else 0.0)
+			if w > most:
+				most = w
+				best = d
+	return best
 
 
 func _new_fan() -> Dictionary:
@@ -109,7 +124,7 @@ func _new_fan() -> Dictionary:
 	m.material_override = mat
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(m)
-	return {"node": m, "mat": mat, "t": 0.0, "show": 0.0}
+	return {"node": m, "mat": mat, "t": 0.0, "show": 0.0, "weight": 0.0}
 
 
 func _draw_fan(d: SliceDemon, node: MeshInstance3D) -> void:

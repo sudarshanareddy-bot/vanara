@@ -2,13 +2,13 @@
 	"about": "Written by tools/levels (ch4.py). See tools/levels/kit.py before changing it by hand.",
 	"format": 1,
 	"id": "c4_50_message",
-	"name": "Shuka's Message",
+	"name": "Ravana's Messenger",
 	"kicker": "CHAPTER FOUR",
 	"intro": "The host of the vanaras has reached the southern sea. Above it a green bird is circling, and it speaks with the voice of Ravana.",
 	"number": 50,
 	"chapter": 4,
 	"source": "Valmiki, Yuddha Kanda 20 and 24, and later tradition",
-	"goal": "Bring down Ravana's messenger",
+	"goal": "Catch Ravana's messenger",
 	"seed": 150,
 	"realm": "shore",
 	"start": [0, 0],
@@ -57,7 +57,7 @@
 			"id": "bird",
 			"title": "A Green Bird",
 			"kicker": "CHAPTER FOUR",
-			"goal": "Bring down the green bird",
+			"goal": "Bring the green bird down",
 			"area": [14, 16, 7],
 			"entry": [14, 16],
 			"after": "t_bird",
@@ -94,7 +94,7 @@
 			"id": "crowd",
 			"title": "The Law of Envoys",
 			"kicker": "CHAPTER FOUR",
-			"goal": "Keep Shuka alive",
+			"goal": "Protect Shuka",
 			"area": [2, 34, 9],
 			"entry": [2, 34],
 			"after": "bird",
@@ -232,7 +232,7 @@
 	"places": [
 		{
 			"id": "start",
-			"name": "From the beginning",
+			"name": "The start",
 			"what": "The host of the vanaras has reached the southern sea. Above it a green bird is circling, and it speaks with the voice of Ravana."
 		}
 	],
@@ -240,7 +240,7 @@
 		"title": "THE WATCH BY THE PRISONER",
 		"text": "Angada keeps the watch himself until morning. No one, of either army, comes near the hut.",
 		"page": "The Watch by the Prisoner",
-		"kicker": "Shuka's Message",
+		"kicker": "Ravana's Messenger",
 		"says": "Angada keeps the watch himself until morning. No one, of either army, comes near the hut."
 	},
 	"meadows": [[0, 0, 9], [14, 16, 7], [2, 34, 9], [-14, 46, 7], [4, 62, 8]],

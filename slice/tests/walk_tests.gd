@@ -665,6 +665,10 @@ func scene(from: Node, level: SliceLevel) -> void:
 	var what: Dictionary = lv.plan.d.epilogue
 	if take != "":
 		what = lv._mission(take).d
+		if what.type == "gift":
+			var stone := lv.ground([what.area[0], what.area[1]])
+			h.position = stone + (lv.ground([what.entry[0], what.entry[1]]) - stone).normalized() * 2.2
+			what = lv._mission(take).answer()
 		for m in lv.missions: # what comes before it has been done, and its rakshasas are gone
 			m.done = true # itself too, or the level plays it a second time over this one
 			if m.id == take:
@@ -695,7 +699,7 @@ func scene(from: Node, level: SliceLevel) -> void:
 		if "leap" in OS.get_cmdline_user_args(): # only the moments before each picture are played
 			for q in each + 1:
 				var at := secs * (q + 0.5) / each if q < each else secs + 0.9
-				if s._t < at - 0.9 and (q == 0 or due.has("%02d_%d" % [s._i, q - 1])):
+				if s._t < at - 0.9 and s._t > 0.6 and (q == 0 or due.has("%02d_%d" % [s._i, q - 1])):
 					s._t = at - 0.9
 					break
 				elif s._t < at:

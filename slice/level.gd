@@ -394,7 +394,7 @@ func _ground_tile(i0: int, j0: int, w: int, h: int, mat: Material) -> void:
 			nor[k] = Vector3(-dx, 2.0, -dz).normalized()
 			tan[k * 4] = 1.0
 			tan[k * 4 + 3] = 1.0
-			uv[k] = Vector2(x, z)
+			uv[k] = Vector2(1.0 if world.in_pit(x, z) else 0.0, 0.0) # dug earth
 			var sd := shape_dist(Vector2(x, z))
 			col[k] = Color(1.0 - smoothstep(-1.5, 1.2, sd), corruption_at(x, z), smoothstep(-3.3, -1.0, sd))
 	var idx := PackedInt32Array()
@@ -436,18 +436,20 @@ func _crags(squares: Array, i0: int, j0: int, w: int, col: PackedColorArray) -> 
 	var cs := PackedColorArray()
 	var row := world.wide + 1
 	var hs := world.land
-	var made := {} # corners are shared by the squares round them
+	var made := {} # corners are shared by the squares round them: [place, how free, the land's own direction]
 	for s: Vector2i in squares:
 		var gi := i0 + s.x
 		var gj := j0 + s.y
 		var c := col[s.y * (w + 1) + s.x]
 		var v: Array[Vector3] = []
+		var soft: Array = []
 		for b in K + 1:
 			for a in K + 1:
 				var key := Vector2i(gi * K + a, gj * K + b)
 				if not made.has(key):
 					made[key] = _crag_at(hs, row, gi, gj, a / float(K), b / float(K))
-				v.append(made[key])
+				v.append(made[key][0])
+				soft.append(made[key])
 		for b in K:
 			for a in K:
 				var q := b * (K + 1) + a
@@ -455,11 +457,12 @@ func _crags(squares: Array, i0: int, j0: int, w: int, col: PackedColorArray) -> 
 				var turn: bool = v[q].distance_squared_to(v[q + K + 2]) > v[q + 1].distance_squared_to(v[q + K + 1])
 				for t: Array in ([[q, q + 1, q + K + 1], [q + 1, q + K + 2, q + K + 1]] if turn else [[q, q + 1, q + K + 2], [q, q + K + 2, q + K + 1]]):
 					var n := (v[t[2]] - v[t[0]]).cross(v[t[1]] - v[t[0]]).normalized()
-					for p in t:
+					for p: int in t: # towards its border the rock goes over into the land, in shape and in colour
+						var free: float = soft[p][1]
 						pos.append(v[p])
-						nor.append(n)
+						nor.append((soft[p][2] as Vector3).lerp(n, free).normalized())
 						tan.append_array([1.0, 0.0, 0.0, 1.0])
-						cs.append(Color(c.r, c.g, c.b, 0.0)) # no alpha: it is rock whichever way it faces
+						cs.append(Color(c.r, c.g, c.b, 0.0 if free > 0.5 else 1.0)) # no alpha: it is rock whichever way it faces
 	var arr := []
 	arr.resize(Mesh.ARRAY_MAX)
 	arr[Mesh.ARRAY_VERTEX] = pos
@@ -469,7 +472,7 @@ func _crags(squares: Array, i0: int, j0: int, w: int, col: PackedColorArray) -> 
 	return arr
 
 
-func _crag_at(hs: PackedFloat32Array, row: int, gi: int, gj: int, u: float, v: float) -> Vector3:
+func _crag_at(hs: PackedFloat32Array, row: int, gi: int, gj: int, u: float, v: float) -> Array:
 	var k := gj * row + gi
 	var h00 := hs[k]
 	var h10 := hs[k + 1]
@@ -478,14 +481,17 @@ func _crag_at(hs: PackedFloat32Array, row: int, gi: int, gj: int, u: float, v: f
 	var y := lerpf(lerpf(h00, h10, u), lerpf(h01, h11, u), v)
 	var p := Vector3(world.x0 + gi + u, y, world.z0 + gj + v)
 	var free := lerpf(lerpf(world.crag_free(gi, gj), world.crag_free(gi + 1, gj), u), lerpf(world.crag_free(gi, gj + 1), world.crag_free(gi + 1, gj + 1), u), v)
+	var flat := func(i: int, j: int) -> Vector3: # the same direction as the ground mesh has there
+		return Vector3(hs[j * row + maxi(i - 1, 0)] - hs[j * row + mini(i + 1, world.wide)], 2.0, hs[maxi(j - 1, 0) * row + i] - hs[mini(j + 1, world.deep) * row + i]).normalized()
+	var smooth: Vector3 = (flat.call(gi, gj) as Vector3).lerp(flat.call(gi + 1, gj), u).lerp((flat.call(gi, gj + 1) as Vector3).lerp(flat.call(gi + 1, gj + 1), u), v)
 	if free <= 0.0:
-		return p
+		return [p, 0.0, smooth]
 	var gx := lerpf(h10 - h00, h11 - h01, v)
 	var gz := lerpf(h01 - h00, h11 - h10, u)
 	var out := Vector3(-gx, 0.7, -gz).normalized()
 	var split := world.split.get_noise_3d(p.x, p.y * 1.7, p.z) # one number for each block
 	var fine := world.split.get_noise_3d(p.x * 2.6 + 90.0, p.y * 3.4, p.z * 2.6)
-	return p + out * (split * 0.42 + fine * 0.13) * free
+	return [p + out * (split * 0.42 + fine * 0.13) * free, free, smooth]
 
 
 func _ground_material() -> ShaderMaterial:
@@ -512,8 +518,9 @@ varying vec3 wp;
 varying vec3 wn;
 varying vec3 pc;
 varying float sick;
+varying float dug; // the walls of a pit are earth
 varying float crag; // split granite: rock whichever way its faces look
-void vertex() { wp = VERTEX; wn = NORMAL; pc = COLOR.rgb; crag = 1.0 - COLOR.a; sick = blight(wp.xz); }
+void vertex() { wp = VERTEX; wn = NORMAL; pc = COLOR.rgb; crag = 1.0 - COLOR.a; dug = UV.x; sick = blight(wp.xz); }
 void fragment() {
 	vec2 uv = wp.xz * 0.22;
 	float m = texture(mask, wp.xz * 0.03).r;
@@ -555,7 +562,14 @@ void fragment() {
 	a = mix(a, texture(ba, uv * 0.7).rgb * 0.8, burn);
 	n = mix(n, texture(bn, uv * 0.7).rgb, burn);
 	// rock wherever it is steep, painted on from the side the face looks to
-	float slope = max(smoothstep(0.2, 0.42, 1.0 - wn.y + (m - 0.5) * 0.25), smoothstep(0.35, 0.65, crag - smoothstep(0.86, 0.97, wn.y) * 0.8 + (m - 0.5) * 0.5));
+	float slope = max(smoothstep(0.2, 0.42, 1.0 - wn.y + (m - 0.5) * 0.25), smoothstep(0.35, 0.65, crag + (m - 0.5) * 0.4));
+	if (dug > 0.01) { // red earth, darker the deeper, with a root or a stone in it
+		slope *= 1.0 - dug;
+		float side = dug * smoothstep(0.93, 0.72, wn.y);
+		vec2 wall = abs(wn.x) > abs(wn.z) ? wp.zy : wp.xy;
+		a = mix(a, earth_tint * vec3(0.20, 0.105, 0.055) * mix(0.55, 1.35, texture(mask, wall * 0.35).r) * mix(0.8, 1.15, dot(texture(pa, wall * 0.4).rgb, vec3(0.6))), side);
+		n = mix(n, texture(pn, wall * 0.4).rgb, side);
+	}
 	float moss = 0.0;
 	if (slope > 0.01) {
 		vec3 face = normalize(wn);
@@ -1065,6 +1079,8 @@ const LITE := ["jacaranda", "island_tree", "pachira_aquatica_01", "anthurium_bot
 	"shrub_04", "fern_02", "shrub_03", "flower_gazania", "shrub_sorrel_01"]
 const TREES := ["jacaranda", "island_tree", "k_banyan", "k_banyan_old", "k_peepal", "k_mango", "k_palm", "k_bamboo", "k_neem",
 	"k_arecanut1", "k_arecanut2", "k_arecanut3"]
+## Bark whose photograph leans to violet.
+const BARKS := {"k_mango": Color(1.02, 1.05, 0.72)}
 ## Leaf colours that need more than the usual step from studio light to sun.
 const TINTS := {"k_mango": Color(0.5, 0.62, 0.4), "k_banyan_old": Color(1.5, 1.6, 1.2), "k_lotus": Color(1.5, 1.5, 1.5),
 	"k_banana": Color(0.55, 0.8, 0.42), "k_neem": Color(0.62, 0.95, 0.5)}
@@ -1167,7 +1183,7 @@ func _see_through(mesh: Mesh, name: String) -> Mesh:
 		var leafy := m.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED
 		var ours := name.begins_with("k_")
 		# the scans were shot in a dry season: leaves get their monsoon green back
-		sm.set_shader_parameter("tint", m.albedo_color * (Color.WHITE if name in CAST and not leafy else TINTS.get(name, Color(0.6, 0.76, 0.5) if leafy else Color.WHITE) if ours else Color.WHITE if name in LITTLE else Color(0.66, 0.9, 0.42) if leafy else Color.WHITE))
+		sm.set_shader_parameter("tint", m.albedo_color * (BARKS.get(name, Color.WHITE) if name in CAST and not leafy else TINTS.get(name, Color(0.6, 0.76, 0.5) if leafy else Color.WHITE) if ours else Color.WHITE if name in LITTLE else Color(0.66, 0.9, 0.42) if leafy else Color.WHITE))
 		if leafy and not name in LITTLE:
 			sm.set_shader_parameter("tint", sm.get_shader_parameter("tint") * SliceRealm.col(plan.realm.leaf))
 		sm.set_shader_parameter("cut", maxf(m.alpha_scissor_threshold, 0.3) if leafy else 0.0)
@@ -1326,24 +1342,29 @@ func _dead_tree(pos: Vector3, s: float, seed_v: int, burning: bool) -> void:
 		var v := Vector2(pos.x - plan.boss_at.x, pos.z - plan.boss_at.z)
 		if v.length() < plan.ring + 9.0 and v.x + v.y < 2.0:
 			return
-	var key := "tree%d" % (absi(seed_v) % 7)
+	var form := absi(seed_v) % STUMP
+	for c in plan.burnt: # on the camera's side of a camp only stumps are left: a tree there would hide the fight
+		var v := Vector2(pos.x - c.x, pos.z - c.y)
+		if v.length() < c.z + 5.0 and v.x + v.y < c.z * 0.35:
+			form = STUMP + absi(seed_v) % 3
+	var key := "tree%d" % form
 	if not _scenes.has(key):
-		_scenes[key] = _make_tree_mesh(absi(seed_v) % 7)
-		_woods[key] = SliceWorld.measure_bark(_dead_wood[absi(seed_v) % 7], _scenes[key], Transform3D())
+		_scenes[key] = _make_tree_mesh(form)
+		_woods[key] = SliceWorld.measure_bark(_dead_wood[form], _scenes[key], Transform3D())
 	var mi := MeshInstance3D.new()
 	mi.mesh = _scenes[key]
 	mi.position = pos
 	mi.rotation.y = float(seed_v % 628) / 100.0
 	mi.scale = Vector3.ONE * s
 	add_child(mi)
-	world.add_tree(_dead_wood[absi(seed_v) % 7], mi.transform, s, _woods[key])
+	world.add_tree(_dead_wood[form], mi.transform, s, _woods[key])
 	_tree_spots.append(Vector3(pos.x, pos.z, 4.5))
 	if burning:
 		var f := SliceFx.fire(1.1)
-		f.position = pos + Vector3(0, 2.6 * s, 0)
+		f.position = pos + Vector3(0, (2.6 if form < STUMP else 0.7) * s, 0)
 		add_child(f)
 		var f2 := SliceFx.fire(0.6, false)
-		f2.position = pos + Vector3(0.4, 4.2 * s, 0.3)
+		f2.position = pos + (Vector3(0.4, 4.2 * s, 0.3) if form < STUMP else Vector3(0.25, 0.2, 0.3))
 		add_child(f2)
 		f.add_to_group("camp_fire")
 		f2.add_to_group("camp_fire")
@@ -1359,13 +1380,19 @@ func _make_tree_mesh(variant: int) -> ArrayMesh:
 	bark.albedo_texture = _tex("dead_tree_trunk/textures/dead_tree_trunk_diff_1k.jpg")
 	bark.normal_enabled = true
 	bark.normal_texture = _tex("dead_tree_trunk/textures/dead_tree_trunk_nor_gl_1k.jpg")
-	bark.albedo_color = Color(0.32, 0.28, 0.26)
+	bark.albedo_color = Color(0.46, 0.40, 0.37)
 	bark.uv1_scale = Vector3(2, 3, 1)
 	bark.roughness = 0.95
 	var wood := [[0.0, 0.0, 0.0, 0.42, -1]]
-	_branch(st, rng, Transform3D(), 0.42, 4.2 + rng.randf() * 1.5, 0, wood, 0)
+	_rough.seed = 300 + variant
+	if variant >= STUMP: # broken off low, where a tree would stand before the fight
+		_limb(st, Transform3D(), 0.46, 1.25, 0, true)
+		wood.append([0.0, 1.1, 0.0, 0.36, 0])
+	else:
+		_branch(st, rng, Transform3D(), 0.42, 4.2 + rng.randf() * 1.5, 0, wood, 0)
 	_dead_wood[variant] = wood
 	st.generate_normals()
+	st.generate_tangents()
 	var mesh := st.commit()
 	var sm := ShaderMaterial.new()
 	sm.shader = load("res://slice/foliage.gdshader")
@@ -1376,18 +1403,58 @@ func _make_tree_mesh(variant: int) -> ArrayMesh:
 	return mesh
 
 
+const STUMP := 7 ## the kinds of dead tree from here on are stumps
 var _dead_wood := {}
+var _rough := RandomNumberGenerator.new() ## the shape of dead wood; where it stands has its own luck
+
+
+## A limb of a burnt tree: it bends, swells and thins, and where it broke it is splintered.
+func _limb(st: SurfaceTool, xf: Transform3D, r: float, length: float, depth: int, broken: bool) -> void:
+	var sides := 11 if depth == 0 else (8 if depth == 1 else 5)
+	var rings := maxi(3, int(length * (2.6 if depth < 2 else 1.6)))
+	var foot := -0.45 if depth == 0 else 0.0 # its foot goes into the ground, on a slope too
+	var wave_ := _rough.randf() * TAU
+	var bend := r * _rough.randf_range(0.5, 1.1)
+	var knots := []
+	for i in sides:
+		knots.append(_rough.randf_range(0.84, 1.16))
+	var rows: Array[PackedVector3Array] = []
+	for k in rings + 1:
+		var t := k / float(rings)
+		var thick := r * lerpf(1.0, 0.62, t) * _rough.randf_range(0.93, 1.07)
+		if depth == 0: # the foot spreads into its roots
+			thick *= 1.0 + 0.55 * pow(maxf(0.0, 1.0 - t * length / 0.7), 2.0)
+		var mid := Vector3(cos(wave_), 0, sin(wave_)) * bend * sin(t * PI) + Vector3(0, lerpf(foot, length, t), 0)
+		var row := PackedVector3Array()
+		for i in sides + 1:
+			var a := TAU * i / sides
+			var out := Vector3(cos(a), 0, sin(a)) * thick * lerpf(knots[i % sides], 1.0, t * 0.4) * (1.0 + 0.10 * sin(a * 3.0 + wave_ + t * 2.0))
+			var up := 0.0
+			if k == rings and broken:
+				up = r * 2.2 * absf(sin(i % sides * 2.4 + wave_)) # splinters
+				out *= 0.55
+			row.append(xf * (mid + out + Vector3(0, up, 0)))
+		rows.append(row)
+	for k in rings:
+		for i in sides:
+			for q: Array in [[k, i], [k, i + 1], [k + 1, i], [k, i + 1], [k + 1, i + 1], [k + 1, i]]:
+				st.set_smooth_group(0)
+				st.set_uv(Vector2(float(q[1]) / sides * maxf(1.0, roundf(r * 5.0)), q[0] / float(rings) * length * 0.55))
+				st.add_vertex(rows[q[0]][q[1]])
+	var heart := xf * Vector3(0, length + (-r * 0.8 if broken else r * 0.2), 0) # the torn heart, or a blunt tip
+	for i in sides:
+		for v: Vector3 in [rows[rings][i], rows[rings][i + 1], heart]:
+			st.set_smooth_group(1)
+			st.set_uv(Vector2(v.x, v.z) * 1.5)
+			st.add_vertex(v)
 
 
 ## wood collects the solid pieces he can climb: x, y, z, radius, parent.
 func _branch(st: SurfaceTool, rng: RandomNumberGenerator, xf: Transform3D, r: float, length: float, depth: int, wood: Array, from: int) -> void:
-	var cyl := CylinderMesh.new()
-	cyl.top_radius = r * 0.62
-	cyl.bottom_radius = r
-	cyl.height = length
-	cyl.radial_segments = 7 if depth < 2 else 5
-	cyl.rings = 1
-	st.append_from(cyl, 0, xf * Transform3D(Basis(), Vector3(0, length * 0.5, 0)))
+	_limb(st, xf, r, length, depth, depth > 0 and _rough.randf() < 0.45)
+	for i in 3 if depth in [1, 2] else 0: # what the fire left of the twigs
+		var at := xf * Transform3D(Basis(Vector3.UP, _rough.randf() * TAU) * Basis(Vector3.RIGHT, _rough.randf_range(0.6, 1.2)), Vector3(0, length * _rough.randf_range(0.35, 0.95), 0))
+		_limb(st, at, r * 0.2, length * _rough.randf_range(0.18, 0.36), 3, false)
 	if depth >= 3 or r < 0.05:
 		return
 	var tip := xf * Transform3D(Basis(), Vector3(0, length * 0.92, 0))
@@ -1481,47 +1548,22 @@ func war_stake(at: Vector3) -> void:
 
 ## The great diya shrine; its lamp has "great": true in the file.
 func _build_shrine(at: Vector3) -> void:
-	var stone := StandardMaterial3D.new()
-	stone.albedo_texture = _tex("rocky_trail/rocky_trail_diff_1k.jpg")
-	stone.albedo_color = Color(0.45, 0.42, 0.4)
-	stone.uv1_scale = Vector3(2, 1, 1)
-	stone.roughness = 0.9
-	var base := MeshInstance3D.new()
-	var cy := CylinderMesh.new()
-	cy.top_radius = 2.0
-	cy.bottom_radius = 2.3
-	cy.height = 0.45
-	base.mesh = cy
-	base.material_override = stone
-	base.position = at + Vector3(0, 0.15, 0)
-	add_child(base)
-	var by := base.position.y
-	world.add_box(Vector2(at.x, at.z), Vector2(1.7, 1.7), 0.0, by - 0.5, by + 0.22)
-	world.add_box(Vector2(at.x, at.z), Vector2(0.23, 0.23), 0.0, by, by + 3.2)
-	var post := MeshInstance3D.new()
-	var bx := BoxMesh.new()
-	bx.size = Vector3(0.45, 3.0, 0.45)
-	post.mesh = bx
-	post.material_override = stone
-	post.position = base.position + Vector3(0, 1.7, 0)
-	add_child(post)
-	var arm := MeshInstance3D.new()
-	var bx2 := BoxMesh.new()
-	bx2.size = Vector3(1.4, 0.2, 0.25)
-	arm.mesh = bx2
-	arm.material_override = stone
-	arm.position = post.position + Vector3(0.5, 1.4, 0)
-	add_child(arm)
-	var lamp := _place("brass_diya_lantern", arm.position + Vector3(0.95, -1.25, 0), 3.2, 0.0)
-	lamp.name = "Diya"
+	var shrine := SliceBuildings.new()
+	add_child(shrine)
+	shrine._raise(self, "lamp_shrine", Vector2(at.x, at.z), 0.0, 1.0)
 	shrine_flame = Node3D.new()
-	shrine_flame.position = lamp.position + Vector3(0, 0.35, 0)
+	shrine_flame.position = at + Vector3(0, 3.62, 0) # in the bowl on its head
 	add_child(shrine_flame)
-	SliceFx.stain(self, base.position + Vector3(0.5, 0.3, 0.6), 3.2)
-	for i in 6:
-		var a := TAU * i / 6.0
-		var d := _place("brass_diya_lantern", base.position + Vector3(cos(a) * 1.6, 0.22, sin(a) * 1.6), 0.9, a, 1.3 if i % 2 == 0 else 0.0)
-		d.name = "Offering%d" % i
+	# the little lamps on its arms take fire from the great one (SliceLamp.kindle)
+	for ring in 3:
+		for i in 4:
+			var a := PI / 4 + PI / 2 * i
+			var arm := 0.70 - ring * 0.05
+			var cup := Node3D.new()
+			cup.name = "Cup%d" % (ring * 4 + i)
+			shrine_flame.add_child(cup)
+			cup.global_position = at + Vector3(cos(a) * arm, 1.72 + ring * 0.55, sin(a) * arm)
+	SliceFx.stain(self, at + Vector3(1.9, 0.02, 2.1), 1.6) # who fell defending it
 
 
 func _in_ruin(x: float, z: float) -> bool:
@@ -1582,10 +1624,10 @@ func _stone_mesh(size: Vector3) -> ArrayMesh:
 			var b: Vector3 = at.call(rings[i], (k + 1) % 8)
 			var c: Vector3 = at.call(rings[i + 1], (k + 1) % 8)
 			var d: Vector3 = at.call(rings[i + 1], k)
-			for v in [a, c, b, a, d, c]:
+			for v in [a, b, c, a, c, d]: # clockwise from outside, or the block is a hollow shell
 				st.add_vertex(v)
 	for k in range(1, 7):
-		for v in [at.call(rings[2], 0), at.call(rings[2], k + 1), at.call(rings[2], k)]:
+		for v in [at.call(rings[2], 0), at.call(rings[2], k), at.call(rings[2], k + 1)]:
 			st.add_vertex(v)
 	st.generate_normals()
 	st.index()
@@ -1752,13 +1794,14 @@ func start_play(place := "start") -> void:
 	if place == "continue":
 		progress.go_on()
 		finds.setup(self)
-		hud.story("The journey goes on", progress.where(), "", 2.5)
+		hud.note(plan.title, progress.where(), "", 2.5)
 		snap_camera()
 		return
 	progress.begin(place)
 	finds.setup(self)
 	if not quiet:
-		hud.story(plan.d.kicker, plan.title, plan.d.intro)
+		var n := SliceCampaign.called(plan.id)
+		hud.story(plan.d.kicker.capitalize() + ("   ·   " + n if n != "" and plan.d.kicker != "" else n), plan.title, plan.d.intro)
 	snap_camera()
 
 
@@ -1925,6 +1968,72 @@ func view_turn() -> float:
 	return _duck_turn * smoothstep(0.0, 1.0, _duck) if _duck > 0.0 else 0.0
 
 
+var _beneath := Vector2.ZERO ## the angle and distance that see under the boughs while he fights there; zero = the usual
+var _wood_t := 0.0
+var _open := 0.0 ## how far the crown over a fight stands open, 0 to 1
+var _open_at := Vector3.ZERO
+
+
+## Boughs do not dissolve, and through a great tree nobody sees a fight. So while he
+## fights beneath one the camera comes down under its crown, as far as it must.
+func _look_under(focus: Vector3, foe: Vector3) -> void:
+	var marks := [focus + Vector3(0, 1.1, 0), foe + Vector3(0, 1.1, 0)]
+	var limbs := {}
+	for i in range(-2, 3):
+		for j in range(-2, 3):
+			for l in world.near_limbs(focus + Vector3(i, 0, j) * SliceWorld.CELL):
+				if l.r(0.0) > 0.07:
+					limbs[l] = true
+	var best := Vector2.ZERO
+	var least := INF
+	for o: Vector2 in [Vector2.ZERO, Vector2(40, 11.5), Vector2(33, 10.0), Vector2(26, 9.0), Vector2(20, 8.5)]:
+		var a := deg_to_rad(o.x if o.x > 0.0 else _lowest())
+		var far := o.y if o.y > 0.0 else CAM_DIST
+		var eye := focus + Vector3(-0.7071 * cos(a), sin(a), -0.7071 * cos(a)) * far
+		var cost := 0.0 if o == _beneath else 0.6 # rather stay than swing to and fro
+		cost += 0.0 if o.x == 0.0 else 0.8 + (40.0 - o.x) * 0.03
+		if o.x > 0.0 and (height_at(eye.x, eye.z) > eye.y - 0.7 or world.in_stone(eye) or not _pitch_clear(focus, o.x, true)):
+			continue
+		for l in limbs:
+			for m: Vector3 in marks:
+				var q := Geometry3D.get_closest_points_between_segments(m + (eye - m).normalized() * 0.6, eye, l.a, l.b)
+				if q[0].distance_to(q[1]) < l.r(q[1].distance_to(l.a)) + 0.25:
+					cost += 1.0
+		if cost < least:
+			least = cost
+			best = o
+	_beneath = best
+
+
+func _over_a_fight(dt: float, focus: Vector3) -> void:
+	_wood_t -= dt
+	var foe := Vector3.INF
+	if stage == "boss" or arena.up() or hero.mover.state in ["hang", "climb"]:
+		_beneath = Vector2.ZERO
+	elif _in_a_fight():
+		for d in demons:
+			if is_instance_valid(d) and not d.dead and d.visible and (foe == Vector3.INF or d.position.distance_squared_to(hero.position) < foe.distance_squared_to(hero.position)):
+				foe = d.position
+		if _wood_t <= 0.0:
+			_wood_t = 0.5
+			_look_under(focus, foe)
+	elif _wood_t < -1.2: # the fight has been over for a moment
+		_beneath = Vector2.ZERO
+	# and the leaves over the two of them draw back like a curtain
+	if arena.up():
+		_open = 0.0
+		return
+	var crown := foe != Vector3.INF and foe.distance_to(focus) < 9.0
+	if crown and _open <= 0.0:
+		_open_at = focus
+	if crown:
+		_open_at = _open_at.lerp((focus + foe) * 0.5, clampf(dt * 3.0, 0, 1))
+	var was := _open
+	_open = move_toward(_open, 1.0 if crown else 0.0, dt * (1.6 if crown else 0.7))
+	if _open > 0.0 or was > 0.0:
+		RenderingServer.global_shader_parameter_set("fight_ring", Vector4(_open_at.x, _open_at.y, _open_at.z, _open * 1.2))
+
+
 func _tick_camera(dt: float) -> void:
 	water_mat.set_shader_parameter("under_him", maxf(0.0, SliceWorld.WATER - height_at(hero.position.x, hero.position.z)))
 	var focus := hero.global_position + arena.lean() # a boss is kept in the picture
@@ -1932,6 +2041,9 @@ func _tick_camera(dt: float) -> void:
 	var want := _clear_pitch(_cam_focus)
 	# and starts rising before he is behind it
 	want = maxf(want, _clear_pitch(_cam_focus + Vector3(hero.vel.x, 0, hero.vel.z) * 0.5))
+	_over_a_fight(dt, focus)
+	if _beneath.x > 0.0:
+		want = _beneath.x
 	cam_pitch = lerpf(cam_pitch, want, clampf(dt * ((40.0 if world.in_stone(cam.global_position) else 14.0) if want > cam_pitch else 3.0), 0, 1))
 	# under a bough near the ground the camera ducks beneath the leaves
 	var ducks: bool = hero.mover.state == "hang" and hero.mover.bough.p.y - height_at(focus.x, focus.z) < 6.0
@@ -1950,7 +2062,7 @@ func _tick_camera(dt: float) -> void:
 		# leans in for a finisher or a silent kill
 		cam_dist = lerpf(cam_dist, 10.5 if stage in ["boss", "won"] else 7.2, clampf(dt / maxf(Engine.time_scale, 0.1) * 6.0, 0, 1))
 	else:
-		cam_dist = lerpf(cam_dist, CAM_DIST + arena.back() + (3.0 if off and hero.mover.state != "hang" else (2.5 if hero.crouching else 0.0)), clampf(dt * (1.6 if cam_dist > CAM_DIST - 0.5 else 4.0), 0, 1))
+		cam_dist = lerpf(cam_dist, _beneath.y if _beneath.y > 0.0 else CAM_DIST + arena.back() + (3.0 if off and hero.mover.state != "hang" else (2.5 if hero.crouching else 0.0)), clampf(dt * (1.6 if cam_dist > CAM_DIST - 0.5 else 4.0), 0, 1))
 	focus += mark.peek(dt)
 	var follow := Vector3(6, 6.0 + absf(hero.mover.vel.y) * 0.4, 6) * dt
 	_cam_focus = Vector3(lerpf(_cam_focus.x, focus.x, minf(follow.x, 1)), lerpf(_cam_focus.y, focus.y, minf(follow.y, 1)), lerpf(_cam_focus.z, focus.z, minf(follow.z, 1)))
@@ -2416,7 +2528,7 @@ func _hurt(d: SliceDemon, c: Dictionary, share: float, from: Vector3, at: Vector
 	var heavy: bool = c.dmg >= 22.0
 	spark(at, 1.5 if heavy or crit else 0.9)
 	SliceFx.burst(self, at, "ichor", (away.normalized() + Vector3.UP * 0.5).normalized(), 1.4 if heavy else 1.0)
-	damage_number(d.global_position + Vector3(0, d.tall() + 0.1, 0), maxf(before - d.hp, 1.0), crit)
+	damage_number(d.global_position + Vector3(0, d.tall() * 0.86, 0), maxf(before - d.hp, 1.0), crit)
 	audio.play_at("hit%d" % (randi() % 3), d.global_position, 1.0 if crit or heavy else -2.0, 0.8 if heavy else 1.0)
 
 
@@ -2915,22 +3027,34 @@ func _set_pace() -> void:
 	Engine.time_scale = SliceWheel.SLOW if wheel_open else (0.03 if _clock < _hitstop_until else (_slow if _clock < _slow_until else 1.0))
 
 
+var _num_at := -9.0
+var _num := 0
+
+
+## Blow after blow each number takes its own place, to the left and right by turns:
+## one printed over the other nobody can read.
 func damage_number(pos: Vector3, amount: float, crit: bool) -> void:
+	_num = (_num + 1) % 5 if _clock - _num_at < 0.9 else 0
+	_num_at = _clock
+	var aside: Vector3 = cam.global_basis.x * [0.0, 0.5, -0.5, 0.9, -0.9][_num]
 	var l := Label3D.new()
 	l.text = str(int(round(amount)))
 	l.font = load("res://slice/assets/fonts/Eczar.ttf")
-	l.font_size = 72 if crit else 52
-	l.outline_size = 14
+	l.font_size = 52
+	l.outline_size = 12
 	l.modulate = Color(1.0, 0.82, 0.3) if crit else Color(0.95, 0.92, 0.88)
 	l.outline_modulate = Color(0.08, 0.0, 0.0)
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	l.no_depth_test = true
-	l.pixel_size = 0.006
-	l.position = pos + Vector3(randf_range(-0.3, 0.3), 0, randf_range(-0.3, 0.3))
+	l.pixel_size = 0.0052 * clampf(cam.global_position.distance_to(pos) / CAM_DIST, 0.7, 1.5) # as large on the screen near and far
+	l.position = pos + aside * 0.6
 	add_child(l)
+	l.scale = Vector3.ONE * (1.6 if crit else 1.2)
 	var tw := create_tween()
-	tw.tween_property(l, "position:y", l.position.y + 1.3, 0.8).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
-	tw.parallel().tween_property(l, "modulate:a", 0.0, 0.8).set_delay(0.35)
+	tw.tween_property(l, "position", pos + aside + Vector3(0, 0.45, 0), 0.5).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	tw.parallel().tween_property(l, "scale", Vector3.ONE, 0.14).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(l, "modulate:a", 0.0, 0.18).set_delay(0.32)
+	tw.parallel().tween_property(l, "outline_modulate:a", 0.0, 0.18).set_delay(0.32) # or a black shadow of it stays behind
 	tw.tween_callback(l.queue_free)
 
 
@@ -3028,22 +3152,55 @@ func turn_to_ash(d: SliceDemon) -> void:
 	SliceFx.stain(self, d.global_position, 2.4 * big, true)
 
 
-func _drop_orb(p: Vector3) -> void:
+static var _life_mesh: ArrayMesh
+
+
+## What gives him strength back is one of the flames that count his life: a cut
+## drop of fire, broad below and drawn out to a point.
+static func life_flame() -> MeshInstance3D:
+	if _life_mesh == null:
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		st.set_smooth_group(-1)
+		var rows := [[-0.13, 0.0], [-0.09, 0.075], [-0.01, 0.105], [0.09, 0.07], [0.17, 0.03], [0.24, 0.0]]
+		for j in rows.size() - 1:
+			var up: float = (rows[j][0] + 0.13) / 0.37
+			st.set_color(Color(1.0, 0.80, 0.36).lerp(Color(0.95, 0.26, 0.05), up))
+			for i in 6:
+				var p := func(row: Array, k: int) -> Vector3:
+					var a := TAU * k / 6.0 + float(row[0]) * 2.2
+					return Vector3(cos(a) * row[1], row[0], sin(a) * row[1])
+				var a0: Vector3 = p.call(rows[j], i)
+				var a1: Vector3 = p.call(rows[j], i + 1)
+				var b0: Vector3 = p.call(rows[j + 1], i)
+				var b1: Vector3 = p.call(rows[j + 1], i + 1)
+				if rows[j][1] > 0.0:
+					for v in [a0, a1, b1]:
+						st.add_vertex(v)
+				if rows[j + 1][1] > 0.0:
+					for v in [a0, b1, b0]:
+						st.add_vertex(v)
+		st.generate_normals()
+		_life_mesh = st.commit()
 	var o := MeshInstance3D.new()
-	var s := SphereMesh.new()
-	s.radius = 0.16
-	s.height = 0.32
-	o.mesh = s
+	o.mesh = _life_mesh
 	var m := StandardMaterial3D.new()
-	m.albedo_color = Color(0.5, 0.02, 0.02)
+	m.vertex_color_use_as_albedo = true
+	m.roughness = 0.35
 	m.emission_enabled = true
-	m.emission = Color(1.0, 0.1, 0.05)
-	m.emission_energy_multiplier = 3.0
+	m.emission = Color(1.0, 0.36, 0.08)
+	m.emission_energy_multiplier = 0.55
 	o.material_override = m
+	o.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return o
+
+
+func _drop_orb(p: Vector3) -> void:
+	var o := life_flame()
 	var l := OmniLight3D.new()
-	l.light_color = Color(1.0, 0.15, 0.08)
-	l.light_energy = 1.2
-	l.omni_range = 2.5
+	l.light_color = Color(1.0, 0.55, 0.22)
+	l.light_energy = 0.7
+	l.omni_range = 1.8
 	o.add_child(l)
 	add_child(o)
 	o.global_position = p + Vector3(randf_range(-0.6, 0.6), 0.5, randf_range(-0.6, 0.6))
@@ -3057,7 +3214,13 @@ func _tick_orbs(_dt: float) -> void:
 		if not is_instance_valid(o):
 			orbs.erase(o)
 			continue
-		o.position.y = o.get_meta("y") + 0.5 + sin(t * 3.0 + o.position.x) * 0.1
+		o.rotation.y = t * 1.6 + o.position.x
+		var to: Vector3 = hero.global_position + Vector3(0, 0.9, 0) - o.global_position
+		if not hero.dead and hero.hp < hero.max_hp and to.length() < 3.4: # it comes to him by itself
+			o.global_position += to.normalized() * minf(_dt * lerpf(9.0, 3.0, to.length() / 3.4), to.length())
+			o.set_meta("y", o.position.y - 0.5)
+		else:
+			o.position.y = o.get_meta("y") + 0.5 + sin(t * 3.0 + o.position.x) * 0.1
 		if not hero.dead and o.global_position.distance_to(hero.global_position + Vector3(0, 0.5, 0)) < 1.3 and hero.hp < hero.max_hp:
 			hero.hp = minf(hero.max_hp, hero.hp + 18.0)
 			audio.play("bell", -16.0)
@@ -3068,16 +3231,13 @@ func _tick_orbs(_dt: float) -> void:
 
 func spawn_bolt(from: Vector3, to: Vector3, dmg: float) -> void:
 	var b := Node3D.new()
-	var m := MeshInstance3D.new()
-	var s := SphereMesh.new()
-	s.radius = 0.18
-	s.height = 0.36
-	m.mesh = s
-	var mat := StandardMaterial3D.new()
+	var m := life_flame() # a tongue of cold violet fire, its point trailing behind
+	var mat: StandardMaterial3D = m.material_override
+	mat.vertex_color_use_as_albedo = false
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.albedo_color = Color(0.9, 0.6, 1.0)
-	mat.emission_enabled = true
-	m.material_override = mat
+	mat.albedo_color = Color(1.1, 0.62, 1.5)
+	m.quaternion = Quaternion(Vector3.UP, -(to - from).normalized())
+	m.scale = Vector3(1.3, 1.9, 1.3)
 	b.add_child(m)
 	var l := OmniLight3D.new()
 	l.light_color = Color(0.6, 0.25, 1.0)

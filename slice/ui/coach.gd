@@ -9,24 +9,24 @@ extends Control
 
 const LESSONS := [ ## the first useful one is shown
 	["dodge", "[s_dodge]  Dodge just before the blow lands"],
-	["snare", "[s_interact]  Bite the net, again and again"],
-	["heal", "[s_heal]  Take a neem salve: it heals you"],
+	["snare", "[s_interact]  Press again and again to bite through the net"],
+	["heal", "[s_heal]  Use a neem salve to heal"],
 	["light", "[s_attack]  Strike. Keep pressing for a combo"],
 	["heavy", "[s_heavy]  Heavy blow. Hold it to hit harder"],
 	["wave", "[s_power]  Bhakti Wave throws them all back"],
 	["shield", "[s_shield]  Raise the Rama Nama shield"],
-	["ally", "[s_ally]  Call your companions in"],
+	["ally", "[s_ally]  Call your companions to your side"],
 	["revive", "Stand beside your companion. [s_interact]  helps them up"],
 	["spare", "He has given up. [s_interact]  lets him go"],
 	["slam", "Leap at them, then [s_attack]  in the air to slam"],
 	["move", "[move]  Walk"],
 	["jump", "[s_jump]  Jump. Press it again in the air"],
-	["climb", "Walk into any tree, cliff or ruin to climb it"],
+	["climb", "Walk into a tree, cliff or ruin to climb it"],
 	["crouch", "[s_crouch]  Crouch among tall leaves to hide"],
 	["call", "[s_call]  Call like a koel: one guard comes to look"],
-	["gather", "[s_interact]  Shake it, and see what the tree gives"],
-	["bag", "[s_bag]  Open your satchel to make something"],
-	["lift", "[s_interact]  Lift it over your head"],
+	["gather", "[s_interact]  Shake the tree for fruit and herbs"],
+	["bag", "[s_bag]  Open your satchel and make something"],
+	["lift", "[s_interact]  Lift the stone or pot"],
 	["throw", "[s_attack]  Throw it. The noise draws guards, too"],
 	["body", "[s_interact]  Carry him into the leaves before he is found"],
 	["disarm", "Hold [s_interact]  to make the trap harmless"],
@@ -110,8 +110,8 @@ func _process(dt: float) -> void:
 			shown = ""
 			_idle_t = 0.0
 			return
-		if _idle_t > 2.5 or _shown_t > 16.0 or not enabled or h.dead:
-			_rest[shown] = _clock + (45.0 if _shown_t > 16.0 else 6.0)
+		if _idle_t > 2.5 or _shown_t > 10.0 or not enabled or h.dead:
+			_rest[shown] = _clock + (90.0 if _shown_t > 10.0 else 6.0)
 			shown = ""
 			_idle_t = 0.0
 		elif sooner != shown and sooner in FIGHT and not shown in FIGHT:
@@ -132,6 +132,8 @@ func _process(dt: float) -> void:
 
 
 func _next(h: SliceHero, lv: SliceLevel) -> String:
+	if lv.plan.peace() and lv.plan.d.ending.get("quiet", false): # no lessons at a funeral
+		return ""
 	for q in LESSONS:
 		if not learned.has(q[0]) and _rest.get(q[0], 0.0) <= _clock and _useful(q[0], h, lv):
 			return q[0]
@@ -226,7 +228,7 @@ func _done(id: String, h: SliceHero, lv: SliceLevel) -> bool:
 		"spare": return lv.devotion.did("spare")
 		"slam": return h.mover.plunging
 		"move": return _walked > 4.0
-		"jump": return h.mover.state == "air" and h.mover.jumps_left <= 0
+		"jump": return h.mover.state == "air" and (h.mover.jumps_left <= 0 or shown == "jump" and _shown_t > 3.0)
 		"climb": return h.mover.on_climb()
 		"crouch": return h.crouching
 		"call": return h.call_cd > 0.0

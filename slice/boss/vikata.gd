@@ -131,6 +131,10 @@ func _turn_stage() -> void:
 		arena.light_axe(self)
 
 
+func unseen() -> bool:
+	return _under > 0.5
+
+
 ## His entrance: smoke gathers, becomes a drawing, and the drawing becomes flesh.
 func _on_emerge(dt: float, to: Vector3, _dist: float) -> void:
 	facing = atan2(to.x, to.z)
@@ -143,6 +147,8 @@ func _on_emerge(dt: float, to: Vector3, _dist: float) -> void:
 			_set_state("chase")
 		return
 	if arena.entrance:
+		if arena.intro_t > 3.3 and arena.intro_t < 7.4: # flesh while he shows himself, smoke again before the fight
+			solid_t = 0.6
 		return arena.entrance.act(self, dt)
 	visible = arena.intro_t > 0.55
 	if fmod(st_t, 0.14) < dt and st_t < 1.0:

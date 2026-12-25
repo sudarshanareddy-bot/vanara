@@ -15,15 +15,16 @@ varying vec3 axis;
 void vertex() { axis = normalize((MODELVIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz); }
 void fragment() {
 	vec3 v = normalize(VIEW - axis * dot(VIEW, axis));
+	float across = mix(0.38, 1.0, smoothstep(0.1, 0.65, length(VIEW - axis * dot(VIEW, axis)))); // looked at from its end it must not heap up into a white blot
 	float f = abs(dot(normalize(NORMAL), v));       // 1 in the middle of the shaft, 0 at its rim
 	float thin = k * k * 0.85;
 	f = clamp((f - thin) / (1.0 - thin), 0.0, 1.0);
-	float u = 1.0 - UV.y;
-	float ends = smoothstep(0.0, 0.03, u) * smoothstep(1.0, 0.9, u) * step(u, k * 9.0);
+	float u = 1.0 - UV.y * 2.0; // the side of a cylinder has only the upper half of the sheet
+	float ends = smoothstep(0.0, 0.05, u) * pow(1.0 - u, 0.8) * smoothstep(0.0, 0.12, k * 9.0 - u); // it thins out into the air, it is not cut off
 	float run = 0.75 + 0.25 * sin(u * 46.0 - k * 60.0 + UV.x * 12.0);
 	float core = smoothstep(0.72, 0.95, f);
-	ALBEDO = mix(col.rgb, vec3(1.0), core * 0.8) * (1.0 + core);
-	ALPHA = (core * 0.9 + pow(f, 1.6) * 0.38 * run) * ends * col.a * (1.0 - k * k);
+	ALBEDO = mix(col.rgb, vec3(1.0, 0.95, 0.82), core * 0.45) * (1.0 + core * 0.6);
+	ALPHA = across * (core * 0.42 + pow(f, 2.2) * 0.45 * run) * ends * col.a * (1.0 - k * k);
 }
 """
 
@@ -166,8 +167,8 @@ void fragment() {
 	float a = texture(pic, UV).a;
 	vec2 p = UV * 2.0 - 1.0;
 	float glow = smoothstep(1.0, 0.1, length(p)) * 0.22;
-	ALBEDO = mix(col.rgb, vec3(1.0), a * 0.25) * 1.3;
-	ALPHA = (a * 0.85 + glow) * smoothstep(0.0, 0.08, k) * (1.0 - smoothstep(0.5, 1.0, k)) * col.a;
+	ALBEDO = mix(col.rgb, vec3(1.0), a * 0.25) * 1.2;
+	ALPHA = (a * (0.18 + 0.3 * smoothstep(0.95, 0.2, length(p))) + glow * 1.3) * smoothstep(0.0, 0.08, k) * (1.0 - smoothstep(0.5, 1.0, k)) * col.a;
 }
 """
 
@@ -175,7 +176,7 @@ void fragment() {
 static func _mat(kind: String, col: Color, blend := "blend_mix") -> ShaderMaterial:
 	if not _shaders.has(kind):
 		var s := Shader.new()
-		var body: String = {"beam": BEAM, "gust": GUST, "front": FRONT, "sea": SEA, "wall": WALL, "frost": FROST, "stroke": STROKE, "sign": SIGN}[kind]
+		var body: String = {"beam": BEAM, "gust": GUST, "front": FRONT, "sea": SEA, "wall": WALL, "frost": FROST, "stroke": STROKE, "sign": SIGN, "shaft": SHAFT, "glow": GLOW}[kind]
 		s.code = body if kind == "frost" else HEAD % blend + body
 		_shaders[kind] = s
 	var m := ShaderMaterial.new()
@@ -224,7 +225,7 @@ static func beam(on: Node3D, a: Vector3, b: Vector3, wide: float, c: Color, secs
 ## The god's own sign over his head for a moment. Whoever plays knows whose power it was.
 static func sign_of(h: Node3D, id: String, col: Color) -> void:
 	var q := QuadMesh.new()
-	q.size = Vector2(1.5, 1.5)
+	q.size = Vector2(1.15, 1.15)
 	var m := _mat("sign", col, "blend_add")
 	m.set_shader_parameter("pic", load("res://slice/ui/icons/gods/%s.svg" % id))
 	var n := _put(h, q, m)
@@ -233,9 +234,9 @@ static func sign_of(h: Node3D, id: String, col: Color) -> void:
 	if cam:
 		away = ((h.global_position - cam.global_position) * Vector3(1, 0, 1)).normalized() * 0.4
 	n.top_level = true
-	n.global_position = h.global_position + Vector3(0, 2.75, 0) + away
+	n.global_position = h.global_position + Vector3(0, 3.15, 0) + away
 	n.extra_cull_margin = 3.0
-	_live(n, m, 1.1)
+	_live(n, m, 0.85)
 
 
 ## Wind: a front that rolls out over all it can reach (arc in degrees), and streams curling behind it.
@@ -413,15 +414,17 @@ static func frost(lv: SliceLevel, spots: Array, stays := 2.6) -> void:
 	tw.tween_callback(n.queue_free)
 
 
-## Six-sided, with a cut point: one metre high.
+## Six-sided and broad at the foot, with a cut point: one metre high. The sides
+## go round clockwise as seen from outside, else one looks into an empty shell.
 static func _spike() -> ArrayMesh:
 	if not _meshes.has("spike"):
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		st.set_smooth_group(-1)
 		var p := func(i: int, r: float, y: float) -> Vector3: return Vector3(cos(TAU * i / 6.0) * r, y, sin(TAU * i / 6.0) * r)
 		var tip := Vector3(0.12, 1.0, 0.05)
 		for i in 6:
-			for v in [p.call(i, 0.8, -0.1), p.call(i, 1.0, 0.66), p.call(i + 1, 1.0, 0.66), p.call(i, 0.8, -0.1), p.call(i + 1, 1.0, 0.66), p.call(i + 1, 0.8, -0.1), p.call(i, 1.0, 0.66), tip, p.call(i + 1, 1.0, 0.66)]:
+			for v in [p.call(i, 1.05, -0.3), p.call(i + 1, 0.8, 0.62), p.call(i, 0.8, 0.62), p.call(i, 1.05, -0.3), p.call(i + 1, 1.05, -0.3), p.call(i + 1, 0.8, 0.62), p.call(i, 0.8, 0.62), p.call(i + 1, 0.8, 0.62), tip]:
 				st.add_vertex(v)
 		st.generate_normals()
 		_meshes.spike = st.commit()
@@ -510,3 +513,55 @@ static func fire_line(lv: SliceLevel, from: Vector3, dir: Vector3, long: float, 
 		b.throw("glow", 5, p + Vector3(0, 0.05, 0), {"dir": Vector3.UP + dir * 0.25, "spread": 16.0, "speed": [3.0, 7.5], "round": wide * 0.42, "fall": -1.0, "drag": 2.6, "life": [0.25, 0.6], "size": [0.10, 0.22], "long": 1.2, "delay": late, "colours": [Color(3.0, 1.5, 0.35), Color(2.6, 0.7, 0.1), Color(3.0, 2.2, 0.9)]})
 		b.throw("puff", 2, p + Vector3(0, 0.2, 0), {"spread": 25.0, "speed": [0.8, 2.4], "round": wide * 0.4, "fall": -1.2, "drag": 1.6, "life": [0.5, 1.0], "size": [0.2, 0.42], "delay": late * 2.0, "colours": [Color(0.2, 0.16, 0.14), Color(0.42, 0.18, 0.08)]})
 	beam(lv, from + Vector3(0, 0.55, 0), from + dir * long + Vector3(0, 0.55, 0), wide * 0.7, Color(1.0, 0.42, 0.1), 0.32)
+
+
+const SHAFT := """
+void vertex() {
+	vec3 r = normalize(vec3(INV_VIEW_MATRIX[0].x, 0.0, INV_VIEW_MATRIX[0].z));
+	VERTEX = r * VERTEX.x + vec3(0.0, VERTEX.y, 0.0);
+}
+void fragment() {
+	// broad light falling through air: brightest where it comes from, streaked, with no edge
+	float x = UV.x * 2.0 - 1.0;
+	float side = pow(max(0.0, 1.0 - x * x), 1.6);
+	float rays = 0.72 + 0.28 * sin(x * 9.0 + TIME * 0.35) * sin(x * 21.0 - TIME * 0.5 + 1.3);
+	float up = 1.0 - UV.y;
+	float along = smoothstep(0.0, 0.10, up) * mix(0.55, 1.0, up) * smoothstep(1.0, 0.75, up);
+	float t = smoothstep(0.0, 0.18, k) * (1.0 - smoothstep(0.7, 1.0, k));
+	ALBEDO = mix(col.rgb, vec3(1.0), 0.25);
+	ALPHA = side * rays * along * t * 0.62;
+}
+"""
+
+const GLOW := """
+void vertex() { VERTEX = INV_VIEW_MATRIX[0].xyz * VERTEX.x + INV_VIEW_MATRIX[1].xyz * VERTEX.y; }
+void fragment() {
+	float r = length(UV * 2.0 - 1.0);
+	float t = smoothstep(0.0, 0.25, k) * (1.0 - smoothstep(0.7, 1.0, k));
+	float body = exp(-r * r * 38.0) + exp(-r * r * 7.0) * 0.35;
+	ALBEDO = mix(col.rgb, vec3(1.0), exp(-r * r * 60.0)) * 1.5;
+	ALPHA = clamp(body, 0.0, 1.0) * smoothstep(1.0, 0.7, r) * t;
+}
+"""
+
+
+## Light out of the sky on a place, broad and soft: it always turns its face to the camera.
+static func daylight(on: Node3D, at: Vector3, wide: float, c: Color, secs: float) -> void:
+	var q := QuadMesh.new()
+	q.size = Vector2(wide, 16.0)
+	q.center_offset = Vector3(0, 7.9, 0)
+	_facing(on, at, q, "shaft", Color(c, 1.0), secs)
+
+
+## A small light with a warm heart, held in the hands.
+static func glow(on: Node3D, at: Vector3, wide: float, c: Color, secs: float) -> void:
+	var q := QuadMesh.new()
+	q.size = Vector2(wide, wide)
+	_facing(on, at, q, "glow", c, secs)
+
+
+static func _facing(on: Node3D, at: Vector3, q: Mesh, kind: String, c: Color, secs: float) -> void:
+	var m := _mat(kind, c, "blend_add")
+	var n := _put(on, q, m)
+	n.global_transform = Transform3D(Basis(), at)
+	_live(n, m, secs)

@@ -2,13 +2,13 @@
 	"about": "A whole level. x and z in metres: +z leads away from the start, to the upper right of the screen; +x to the upper left. How to change or make one: docs/MAKING-LEVELS.md, or use the level editor in the game. Kinds of everything: slice/plan.gd.",
 	"format": 1,
 	"id": "prologue",
-	"name": "The Burned Grove",
+	"name": "Fire in the Sacred Grove",
 	"kicker": "PROLOGUE",
-	"intro": "Southern forest of Kishkindha. Shuka, Ravana's spy, has led rakshasas into the sacred grove.",
+	"intro": "The sacred grove of lamps is burning. Shuka, Ravana's spy, has led rakshasas into Kishkindha, the kingdom of the vanaras.",
 	"number": 1,
 	"chapter": 0,
 	"source": "Side story",
-	"goal": "Find Vikata, beyond the second camp",
+	"goal": "Drive the rakshasas from the grove",
 	"seed": 2026,
 	"land": {"middle": [-16, 66], "half": [62, 92]},
 	"country": {
@@ -101,8 +101,8 @@
 		["arch", -1, 104, -0.29, 1.35], ["hut", -11, -4, 1.1, 0.95], ["hut", -13.5, 5.5, 1.9, 0.85],
 		["hut", 10.5, -6.5, -0.7, 0.9], ["nandi", 13.2, 45.6, -0.85, 1], ["elephant_stone", 16, 18.5, 2.2, 1],
 		["elephant_stone", 6.5, 101.5, -2.5, 0.9], ["wall", -40.5, 68.5, 0.35, 0.62], ["wall", 14, 110.5, 1.2, 0.62],
-		["pillar_carved", -11.5, 80, 0.3, 0.9], ["pillar_carved", -39.2, 49.4, 1.8, 0.75], ["pillar_carved", -10.6, 101, 0.9, 0.9],
-		["pillar_carved", 11, 113.5, 0.2, 0.85], ["pillar_carved", -19.5, 34, 0.8, 0.95], ["pillar_carved", -20.5, 41.6, 2.4, 0.95]
+		["pillar_carved", -11.5, 80, 0.3, 0.9], ["pillar_carved", -39.2, 49.4, 1.8, 0.95], ["pillar_carved", -10.6, 101, 0.9, 0.9],
+		["pillar_carved", 11, 113.5, 0.2, 0.95], ["pillar_carved", -19.5, 34, 0.8, 0.95], ["pillar_carved", -20.5, 41.6, 2.4, 0.95]
 	],
 	"ruins": [
 		{
@@ -114,7 +114,7 @@
 			]
 		}
 	],
-	"fallen": [[2.2, 6], [-1.8, 11], [3, 24], [-4, 30], [5, 33]],
+	"fallen": [[4.2, 13.5], [-1.8, 11], [3, 24], [-4, 30], [5, 33]],
 	"stakes": [[3.4, 15], [-3.4, 17], [9, 30], [-12.5, 29.5], [-6.5, 77], [9, 82], [-1.5, 96], [4, 98]],
 	"lamps": [
 		{"id": "edge", "name": "The Edge of the Grove", "at": [2.9, 10.5], "wake": [1.1, 10.2]},
@@ -150,7 +150,7 @@
 				{"kind": "scout", "at": [6, 26]},
 				{"kind": "grunt", "at": [-7, 25], "beat": [[-9, 26.5], [-4.6, 23.5]]}
 			],
-			"beaten": "Camp broken. Vikata will have fewer fighters to call",
+			"beaten": "The camp has fallen. Vikata has fewer warriors to call",
 			"returns": [
 				{"kind": "chital", "at": [-4, 26]},
 				{"kind": "chital", "at": [-6, 28.5]},
@@ -173,7 +173,7 @@
 				{"kind": "spy", "at": [-5, 94]},
 				{"kind": "spy", "at": [9, 85]}
 			],
-			"beaten": "Camp broken. Vikata will have fewer fighters to call",
+			"beaten": "The camp has fallen. Vikata has fewer warriors to call",
 			"more": {
 				"when_left": 3,
 				"says": "More rakshasas claw out of the ash",
@@ -208,17 +208,17 @@
 		["stone", 3, 17], ["stone", 3.6, 21.5], ["log", 5.5, 22.8], ["firepot", 0.6, 26], ["firepot", -2.4, 32],
 		["boulder", -6.5, 21], ["stone", -8.6, 29], ["pot", 6.4, 33.6], ["pot", 11.4, 53.2], ["pot", 10.8, 54],
 		["stone", 4.6, 53.4], ["stone", 3.2, 58.6], ["boulder", 8, 79], ["log", -5.8, 85.6], ["firepot", -1.8, 90.6],
-		["firepot", 0.8, 92.2], ["stone", 8.2, 93.2], ["stone", 0.4, 85.8], ["stone", -50.6, 57.4], ["stone", -46.6, 61.4],
+		["firepot", 0.8, 92.2], ["stone", 8.2, 93.2], ["stone", 0.4, 85.8], ["stone", -50.6, 57.4], ["stone", -48.4, 59.6],
 		["stone", -61.4, 55.4], ["pot", -58.4, 61.2], ["firepot", -54.6, 66], ["boulder", 3.4, 116.6], ["boulder", -9.4, 119],
 		["log", -8.5, 128.5], ["firepot", 4.6, 124.6], ["firepot", -13.4, 123.6], ["stone", -4, 112.4]
 	],
 	"journey": [
 		{"do": "said:meet", "if": "start", "goal": "Talk to Chapala", "at": [1.7, 3.6]},
-		{"do": "camp:a1", "goal": "Break the first camp"},
+		{"do": "camp:a1", "goal": "Defeat the rakshasas in the first camp"},
 		{"do": "lamp:shrine", "goal": "Light the lamp at the old shrine"},
-		{"do": "camp:a2", "goal": "Break the second camp"},
+		{"do": "camp:a2", "goal": "Defeat the rakshasas in the second camp"},
 		{"do": "lamp:smoke", "goal": "Light the lamp at the stone gate"},
-		{"do": "stage:won", "goal": "Bring down Vikata"}
+		{"do": "stage:won", "goal": "Defeat Vikata"}
 	],
 	"tasks": ["eight_watchers"],
 	"boss": {
@@ -228,7 +228,7 @@
 		"ring": 14.6,
 		"wake": 12,
 		"lamp": "smoke",
-		"goal": "Bring down Vikata",
+		"goal": "Defeat Vikata",
 		"calls": "Vikata calls his warband",
 		"calls_none": "Vikata calls, and no one is left to answer",
 		"returns": [
@@ -241,19 +241,19 @@
 		]
 	},
 	"ending": {
-		"title": "VIKATA IS BEATEN",
-		"text": "\"My king has already seen your death,\" he says, and is smoke, and is gone. Where he knelt lies a seal with the mark of Shuka, the spy of Lanka.",
+		"title": "VIKATA IS DEFEATED",
+		"text": "\"My king has already seen your death,\" he says, and turns to smoke, and is gone. Where he knelt lies a seal with the mark of Shuka, the spy of Lanka.",
 		"page": "The grove is free",
 		"kicker": "End of the prologue",
 		"says": "\"My king has already seen your death,\" said Vikata, and was smoke, and was gone. Where he had knelt lay a seal with the mark of Shuka, the spy of Lanka."
 	},
 	"animals": [
-		{"kind": "dhole", "at": [3.6, 7.5]},
-		{"kind": "dhole", "at": [2.6, 10.5]},
-		{"kind": "dhole", "at": [11.5, 53.5]},
-		{"kind": "dhole", "at": [12, 56.5]},
+		{"kind": "dhole", "at": [9.5, 7]},
+		{"kind": "dhole", "at": [10.5, 9.5]},
+		{"kind": "dhole", "at": [17.5, 62]},
+		{"kind": "dhole", "at": [18.5, 65]},
 		{"kind": "kite", "at": [0.5, 8.5], "up": -1},
-		{"kind": "kite", "at": [8, 50], "up": 3.35},
+		{"kind": "kite", "at": [13, 57], "up": -1},
 		{"kind": "kite", "at": [-24, 59], "up": -1},
 		{"kind": "peacock", "at": [-4.6, 9.5]},
 		{"kind": "peacock", "at": [15, 33]},
@@ -292,7 +292,7 @@
 	],
 	"story": "prologue",
 	"places": [
-		{"id": "start", "name": "From the beginning", "what": "The edge of the grove, and the first rakshasa camp"},
+		{"id": "start", "name": "The start", "what": "The edge of the grove, and the first rakshasa camp"},
 		{
 			"id": "watchers",
 			"name": "The Eight Watchers",

@@ -2,7 +2,7 @@
 	"about": "Written by tools/levels (ch5.py). See tools/levels/kit.py before changing it by hand.",
 	"format": 1,
 	"id": "c5_71_vajra",
-	"name": "Vajradamshtra",
+	"name": "The Stealer of Faces",
 	"kicker": "CHAPTER FIVE",
 	"intro": "Vajradamshtra, whose teeth are diamonds, has come to Angada's gate. He takes the faces of those you love.",
 	"number": 71,
@@ -51,7 +51,7 @@
 		{
 			"type": "alike",
 			"id": "nilas",
-			"title": "Which One Is Nila?",
+			"title": "Three Faces of Nila",
 			"kicker": "CHAPTER FIVE",
 			"goal": "Find the real Nila",
 			"area": [10, 20, 8],
@@ -61,7 +61,7 @@
 			"done": {"title": "This is Nila", "lore": "\"One more moment,\" he says, \"and I would have doubted it myself.\""},
 			"look": "chapala",
 			"tint": "e8703c",
-			"verb": "Clap him on the shoulder",
+			"verb": "Put a hand on his shoulder",
 			"right": "My prince! Strike him, not me! I am Nila!",
 			"wrong": "Come closer, my prince. Closer.",
 			"rounds": [
@@ -75,7 +75,7 @@
 			"id": "gateline",
 			"title": "The Line at the Gate",
 			"kicker": "CHAPTER FIVE",
-			"goal": "Turn the line",
+			"goal": "Break the enemy line",
 			"area": [-4, 38, 8],
 			"entry": [-4, 38],
 			"after": "nilas",
@@ -133,16 +133,16 @@
 	"places": [
 		{
 			"id": "start",
-			"name": "From the beginning",
+			"name": "The start",
 			"what": "Vajradamshtra, whose teeth are diamonds, has come to Angada's gate. He takes the faces of those you love."
 		}
 	],
-	"boss": {"file": "vajradamshtra", "at": [0, 66], "ring": 14.5, "burnt": 15.0, "lamp": "rocks", "goal": "Bring down Vajradamshtra"},
+	"boss": {"file": "vajradamshtra", "at": [0, 66], "ring": 14.5, "burnt": 15.0, "lamp": "rocks", "goal": "Defeat Vajradamshtra"},
 	"ending": {
 		"title": "THE CURSE BEGINS TO BREAK",
 		"text": "Far away on the wall of Lanka, Shuka puts his hand to his heart. Something that has held it for years is letting go.",
 		"page": "The Curse Begins to Break",
-		"kicker": "Vajradamshtra",
+		"kicker": "The Stealer of Faces",
 		"says": "Far away on the wall of Lanka, Shuka puts his hand to his heart. Something that has held it for years is letting go."
 	},
 	"meadows": [[0, 0, 9], [10, 20, 8], [-4, 38, 8], [0, 66, 13]],

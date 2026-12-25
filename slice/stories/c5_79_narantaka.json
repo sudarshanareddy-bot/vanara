@@ -1,5 +1,5 @@
 {
-	"about": "Narantaka",
+	"about": "Narantaka's Charge",
 	"cast": {"sugriva": [{"when": ["!said:go"], "at": [1.6, 1.6], "yaw": 225}]},
 	"talks": [
 		{

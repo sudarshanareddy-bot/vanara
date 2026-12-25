@@ -2,13 +2,13 @@
 	"about": "Written by tools/levels (ch4.py). See tools/levels/kit.py before changing it by hand.",
 	"format": 1,
 	"id": "c4_52_anger",
-	"name": "Rama's Anger",
+	"name": "Rama and the Ocean",
 	"kicker": "CHAPTER FOUR",
 	"intro": "For three days and three nights Rama has lain on the shore, fasting, and prayed to the Ocean to let him pass. The Ocean has not answered.",
 	"number": 52,
 	"chapter": 4,
 	"source": "Valmiki, Yuddha Kanda 21 and 22",
-	"goal": "Bring the camp away from the water",
+	"goal": "Move the camp to high ground",
 	"seed": 152,
 	"realm": "shore",
 	"start": [-6, 0],
@@ -66,7 +66,7 @@
 			"id": "huts",
 			"title": "The Sleeping Camp",
 			"kicker": "CHAPTER FOUR",
-			"goal": "Warn the sleepers",
+			"goal": "Wake the sleeping vanaras",
 			"area": [-8, 20, 7],
 			"entry": [-8, 20],
 			"after": "t_bow",
@@ -87,7 +87,7 @@
 			"id": "down",
 			"title": "The Healer and His Herbs",
 			"kicker": "CHAPTER FOUR",
-			"goal": "Bring Sushena the healer up the dune",
+			"goal": "Escort Sushena up the dune",
 			"area": [4, 36, 8],
 			"entry": [4, 36],
 			"after": "huts",
@@ -110,7 +110,7 @@
 		{
 			"type": "carry",
 			"id": "whales",
-			"title": "What the Sea Threw Out",
+			"title": "Stranded by the Tide",
 			"kicker": "CHAPTER FOUR",
 			"goal": "Carry the stranded turtles to the pool",
 			"area": [10, 68, 8],
@@ -229,7 +229,7 @@
 	"places": [
 		{
 			"id": "start",
-			"name": "From the beginning",
+			"name": "The start",
 			"what": "For three days and three nights Rama has lain on the shore, fasting, and prayed to the Ocean to let him pass. The Ocean has not answered."
 		}
 	],
@@ -237,7 +237,7 @@
 		"title": "A BRIDGE TO LANKA",
 		"text": "A hundred thousand vanaras run shouting into the forest. They will throw a road across the sea.",
 		"page": "A Bridge to Lanka",
-		"kicker": "Rama's Anger",
+		"kicker": "Rama and the Ocean",
 		"says": "A hundred thousand vanaras run shouting into the forest. They will throw a road across the sea."
 	},
 	"epilogue": {

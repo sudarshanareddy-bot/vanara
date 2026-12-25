@@ -218,7 +218,7 @@ func tick(dt: float) -> bool:
 		return false
 	var goal: String = d.goal
 	if _over >= _parts.size() - 1:
-		goal = "Blow them off the bridge"
+		goal = "Blow the rakshasas off the bridge"
 	lv.hud.objective(goal)
 	if _on >= 0 and _on < _parts.size() - 1:
 		lv.tip = "Run, [s_jump] twice, and in the air [s_gift]: the wind carries you over"

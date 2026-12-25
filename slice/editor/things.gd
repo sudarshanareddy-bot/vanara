@@ -425,7 +425,7 @@ static func add(d: Dictionary, tool: String, at: Vector2, near := "") -> String:
 			return _put(d, "lamps", {"id": _free_id(d, "lamp"), "name": "A lamp shrine", "at": here, "wake": _p(at, -1.8, -0.4), "great": false})
 		"stone": return _put(d, "stones", {"id": _free_id(d, "stone"), "at": here})
 		"boss":
-			d.boss = SlicePlan.filled({"at": here, "goal": "Bring down Vikata", "calls": "Vikata calls his warband", "calls_none": "Vikata calls, and nobody comes"}, SlicePlan.BOSS)
+			d.boss = SlicePlan.filled({"at": here, "goal": "Defeat Vikata", "calls": "Vikata calls his warband", "calls_none": "Vikata calls, and nobody comes"}, SlicePlan.BOSS)
 			return "boss"
 		"camp":
 			_put(d, "camps", SlicePlan.filled({"id": _free_id(d, "camp"), "at": here, "guards": [{"kind": "warrior", "at": _p(at, -2, 1)}, {"kind": "warrior", "at": _p(at, 2.5, 0)}, {"kind": "scout", "at": _p(at, 0, 3.5)}]}, SlicePlan.CAMP))

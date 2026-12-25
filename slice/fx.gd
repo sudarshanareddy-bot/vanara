@@ -46,6 +46,47 @@ static func halo() -> Texture2D:
 	return _tex.halo
 
 
+## Four tongues of flame side by side: broad below, torn and pointed above, each its own way.
+static func flame_tex() -> Texture2D:
+	if not _tex.has("flame"):
+		const W := 64
+		const H := 96
+		var img := Image.create(W * 4, H, false, Image.FORMAT_RGBA8)
+		var n := FastNoiseLite.new()
+		n.frequency = 0.045
+		n.fractal_octaves = 3
+		for f in 4:
+			n.seed = 5 + f * 31
+			for y in H:
+				var up := 1.0 - (y + 0.5) / H
+				var lean := (sin(up * 3.4 + f * 1.7) * 0.30 + sin(up * 7.0 + f * 2.9) * 0.10) * up
+				var wide := 0.62 * pow(sin(PI * pow(clampf(up * 0.94 + 0.05, 0.0, 1.0), 0.55)), 0.85) * (1.0 - up * 0.35)
+				for x in W:
+					var u := (x + 0.5) / W * 2.0 - 1.0 - lean
+					var bite := n.get_noise_2d(x, y * 0.6) * (0.25 + 0.75 * up)
+					var k := 1.0 - absf(u) / maxf(wide, 0.01) + bite * 0.9
+					var rim := minf(1.0 - absf((x + 0.5) / W * 2.0 - 1.0), minf(up, 1.0 - up) * 2.0) * 8.0
+					var a := smoothstep(0.0, 0.30, k) * clampf(rim, 0.0, 1.0)
+					var heart := 0.55 + 0.45 * smoothstep(0.2, 0.85, k)
+					img.set_pixel(f * W + x, y, Color(heart, heart, heart, a))
+		img.generate_mipmaps()
+		_tex["flame"] = ImageTexture.create_from_image(img)
+	return _tex["flame"]
+
+
+## A burnt flake: small, uneven, with corners. Never a ball.
+static func flake_tex() -> Texture2D:
+	if not _tex.has("flake"):
+		var img := Image.create(32, 32, false, Image.FORMAT_RGBA8)
+		var shape := PackedVector2Array([Vector2(15, 1), Vector2(20, 11), Vector2(17, 17), Vector2(21, 25), Vector2(13, 31), Vector2(12, 20), Vector2(9, 13)])
+		for y in 32:
+			for x in 32:
+				img.set_pixel(x, y, Color(1, 1, 1, 1.0 if Geometry2D.is_point_in_polygon(Vector2(x, y), shape) else 0.0))
+		img.generate_mipmaps()
+		_tex["flake"] = ImageTexture.create_from_image(img)
+	return _tex["flake"]
+
+
 static func smoke_tex() -> Texture2D:
 	if _tex.has("smoke"):
 		return _tex.smoke
@@ -188,7 +229,14 @@ static func fire(scale := 1.0, with_light := true) -> Node3D:
 	var big := maxf(scale - 1.0, 0.0)
 	pm.initial_velocity_max *= 1.0 + big * 0.7
 	pm.emission_sphere_radius *= 1.0 + big * 0.5
-	var flame := particles(int(48 * scale) + 8, 0.9 + big * 0.25, 0.7 * scale / (1.0 + big * 0.75), billboard_mat(soft_dot(), true, Color(2.4, 1.6, 1.0) / (1.0 + big * 2.2)), pm)
+	pm.angle_min = -16.0
+	pm.angle_max = 16.0
+	pm.anim_offset_max = 1.0
+	var skin := billboard_mat(flame_tex(), true, Color(2.4, 1.6, 1.0) / (1.0 + big * 2.2))
+	skin.particles_anim_h_frames = 4
+	skin.particles_anim_v_frames = 1
+	var flame := particles(int(30 * scale) + 8, 0.8 + big * 0.25, 0.7 * scale / (1.0 + big * 0.75), skin, pm)
+	(flame.draw_pass_1 as QuadMesh).size *= Vector2(0.9, 1.5)
 	root.add_child(flame)
 	var sm := ParticleProcessMaterial.new()
 	sm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
@@ -235,8 +283,12 @@ static func sparks(scale := 1.0) -> GPUParticles3D:
 	pm.turbulence_influence_max = 0.5
 	pm.scale_min = 0.5
 	pm.scale_max = 1.0
+	pm.angle_min = -180.0
+	pm.angle_max = 180.0
+	pm.angular_velocity_min = -200.0
+	pm.angular_velocity_max = 200.0
 	pm.color_ramp = ramp([Color(1, 0.8, 0.4, 1), Color(1, 0.3, 0.05, 1), Color(0.5, 0.05, 0, 0)], [0, 0.5, 1])
-	var p := particles(int(14 * scale) + 4, 2.5, 0.06, billboard_mat(soft_dot("s", 0.3), true, Color(3, 2, 1)), pm)
+	var p := particles(int(14 * scale) + 4, 2.5, 0.075, billboard_mat(flake_tex(), true, Color(3, 2, 1)), pm)
 	return p
 
 
@@ -255,7 +307,11 @@ static func ambient_embers() -> Node3D:
 	pm.turbulence_noise_strength = 2.0
 	pm.turbulence_noise_scale = 3.0
 	pm.color_ramp = ramp([Color(1, 0.5, 0.1, 0), Color(1, 0.45, 0.1, 1), Color(0.8, 0.15, 0.02, 0)], [0, 0.2, 1])
-	var e := particles(140, 7.0, 0.05, billboard_mat(soft_dot("s", 0.3), true, Color(3, 1.8, 0.8)), pm)
+	var e := particles(140, 7.0, 0.065, billboard_mat(flake_tex(), true, Color(3, 1.8, 0.8)), pm)
+	pm.angle_min = -180.0
+	pm.angle_max = 180.0
+	pm.angular_velocity_min = -120.0
+	pm.angular_velocity_max = 120.0
 	e.position.y = 2.0
 	e.visibility_aabb = AABB(Vector3(-25, -6, -25), Vector3(50, 20, 50))
 	root.add_child(e)

@@ -47,7 +47,7 @@ const SCANS := {
 	"naga": {"age": 0.1}, "lion_guard": {"age": 0.3}, "palace_tower": {"age": 0.1, "tint": Color(1.2, 1.1, 0.95)}, "lanka_temple": {"age": 0.2, "tint": Color(1.15, 1.02, 1.0)},
 	# built by tools/make_temple_pieces.py: Kishkindha's granite, then Lanka's dark stone and gold
 	"pillar": GRANITE_OLD, "pillar_carved": GRANITE, "wall": GRANITE_OLD, "shrine_carved": GRANITE, "carved_base": GRANITE_OLD, "elephant_stone": GRANITE_OLD, "lion_seated": GRANITE,
-	"mandapa": GRANITE, "mandapa_ruin": GRANITE_OLD, "hill_shrine": GRANITE, "lamp_tower": GRANITE, "well": GRANITE_OLD,
+	"mandapa": GRANITE, "mandapa_ruin": GRANITE_OLD, "hill_shrine": GRANITE, "lamp_tower": GRANITE, "lamp_shrine": GRANITE_OLD, "well": GRANITE_OLD,
 	"balance_gate": GRANITE, "steps": GRANITE_OLD, "tank": GRANITE, "court_wall": GRANITE, "court_wall_broken": GRANITE_OLD, "cave": GRANITE_OLD,
 	"lanka_wall": LANKA, "lanka_gate": LANKA, "lanka_tower": LANKA, "lanka_hall": LANKA,
 }

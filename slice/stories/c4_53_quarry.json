@@ -1,5 +1,5 @@
 {
-	"about": "The Quarry Mountains",
+	"about": "Mountains for the Bridge",
 	"cast": {
 		"nala": [{"when": ["!said:list"], "at": [1.6, 1.6], "yaw": 225}, {"when": ["done:hold"], "at": [0, 66], "yaw": 270}],
 		"nila": [{"when": ["!said:list"], "at": [-2.4, 2.2], "yaw": 133}]

@@ -29,10 +29,13 @@ func run(tests: Node, level: SliceLevel) -> void:
 	await _stand(0, -4)
 	var o := lv.objectives
 	t._check(_ids() == ["said:meet"], "first: talk to Chapala, and nothing else %s" % [_ids()])
+	await _signs(t)
+	var counts := SliceCampaign.all().map(func(l): return l.count)
+	t._check(counts == range(1, counts.size() + 1), "the levels are counted 1, 2, 3 with no gap")
 	t._check(o.list[0].kind == "talk" and o.list[0].at.size() == 1, "one green mark")
 	lv.story.said.append("meet")
 	await t._frames(3)
-	t._check(_ids() == ["camp:a1"] and o.list[0].goal == "Break the first camp", "then the first camp %s" % [_ids()])
+	t._check(_ids() == ["camp:a1"] and o.list[0].goal == "Defeat the rakshasas in the first camp", "then the first camp %s" % [_ids()])
 	await _clear("a1")
 	t._check(_ids()[0] == "lamp:shrine", "then the old shrine %s" % [_ids()])
 	lv.light_shrine()
@@ -65,6 +68,27 @@ func run(tests: Node, level: SliceLevel) -> void:
 	for way in [Vector3(4, 0, 0), Vector3(0, 0, 4), Vector3(-3, 0, 2)]: # the map must turn as the camera does
 		var seen := lv.cam.unproject_position(hp + way) - lv.cam.unproject_position(hp)
 		t._check(absf(seen.angle_to(SliceChart.turn(way.x, way.z))) < 0.6, "the map points the way the screen does (%s)" % way)
+
+
+## The sign of an objective floats over the top of what it means, never in the ground.
+func _signs(tests: Node) -> void:
+	t = tests
+	var tops := SliceTops.new(lv)
+	var who: Node3D = lv.story.fig_of("chapala")
+	if who:
+		t._check(tops.top(who.position) > who.position.y + 1.3, "the sign is over her head (%.1f m)" % (tops.top(who.position) - who.position.y))
+	var lamp: Node3D = lv.lamps[0]
+	t._check(tops.top(lamp.position) > lamp.position.y + 0.8, "over the top of the lamp (%.1f m)" % (tops.top(lamp.position) - lamp.position.y))
+	var d := lv._spawn("grunt", Vector3(1, 0, 2), "film", false)
+	await t._frames(3)
+	var was := tops.over(d.position, "x", 0.016)
+	d.position += Vector3(0.4, 0, 0.3)
+	var now := tops.over(d.position, "x", 0.016)
+	t._check(was.y > d.position.y + 1.3 and Vector2(now.x - d.position.x, now.z - d.position.z).length() < 0.01, "over a rakshasa's head, and it goes with him")
+	lv.demons.erase(d)
+	d.queue_free()
+	var open := Vector3(0, lv.height_at(0, -4), -4)
+	t._check(tops.top(open) >= open.y + 2.0, "over an open place it hangs above a man's height")
 
 
 func _clear(g: String) -> void:
