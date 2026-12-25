@@ -64,7 +64,7 @@ Build reviewed: Combo Test 3, commit c0ba857 (25 Dec, 16:50). Items first seen o
 | 49 | B | The spy (level 7) | It is over in a minute and a half. The chase "over the roofs" is twelve seconds along a garden path, then two fights. The spy matters to the whole story. | A real chase over roofs in the rain, see the level plan. | plan | open | |
 | 50 | B | Vikata's smoke over the whole ground (level 9) | Angada himself disappears in it: for seconds only his crown and a white star are seen while he is struck. | The smoke thins round Angada, or his warm edge shines through, so that one always sees him. | Fights | sent | 09-vikata |
 | 51 | C | Vikata's end, close film (level 9) | Flame drops as large as Angada's head hang in the sky, two golden pins float above Vikata's body, and his leg fills the picture. | Small sparks low over the ground, his whole body in view, ornaments lying on him. | Fights | sent | 09-vikata-end |
-| 52 | B | Start of The Golden Guardian (15) and The Mouth of the Sea (28) | Two hollow guards strike Angada while the title still stands and the goal says "Speak with Svayamprabha". He is "Hunted" from the first second and hurt before he can do anything. | Nobody attacks before the first talk is over. | Fights | sent | 15-guardian |
+| 52 | B | Start of levels 15, 28 and 34 | Two hollow guards strike Angada while the title still stands and the goal says "Speak with Svayamprabha". He is "Hunted" from the first second and hurt before he can do anything. | Nobody attacks before the first talk is over. | Fights | sent | 15-guardian |
 | 53 | B | Angada falls, seen with the Golden Guardian | "Angada falls" is pale grey on a pale picture, hardly readable. He stands upright, and three drops of life still show. | He sinks to his knees, the picture darkens first, then the words; the life is seen to be empty. | Fights, Words | sent | 15-guardian |
 | 54 | B | Level 10, the friendly bout | Mainda and Dvivida are friends, yet they bleed, fall like dead men, and the sign says "Hunted". One of them also attacks during the race with Nila, before the bout has begun, and is beaten there. | They wait until the bout; no blood, no "Hunted"; the beaten one kneels, laughs and gets up. | Fights | sent | 10-directions |
 | 55 | C | Garland gate of the race (level 10) | A row of glowing yellow balls. | Marigold strings between two poles. | Looks | sent | 10-directions |
@@ -91,6 +91,11 @@ Build reviewed: Combo Test 3, commit c0ba857 (25 Dec, 16:50). Items first seen o
 | 76 | B | Escape from Ravana's Palace (level 31) | The text puts him on the palace roof, then in streets full of torches with every bell ringing. One sees a night meadow with ferns, flowers and pieces of paving. | At least one real street: walls on both sides, torches, stairs and roofs to run over; no flowers and logs. | Looks, plan | sent | 31-palace |
 | 77 | B | Level 31, last talk | The camera looks at empty grass, and a big bird flies through it wing first; the men are not in the picture. | Angada and Sugriva in the picture, birds never near the camera in a talk. | Looks | sent | 31-palace |
 | 78 | C | "A new power" and long step titles | The long text runs over the goal line at the right (level 31). | Narrower text, or the goal line waits. | Words | sent | 31-palace |
+| 79 | A | The Coming of Garuda (level 34) | Garuda is never seen. "He comes down like a second sun", "Fly behind Garuda", and Angada flies alone through rings. The "last serpent" is a man with grey wings. | Garuda himself: huge, golden, sinking out of the sun at the start while the snakes flee, then flying ahead, and rising into the sun at the end. The enemy in the air is a real serpent. | Looks (Garuda, serpent), Fights (flight) | sent | 34-garuda |
+| 80 | A | Bound by Serpents (level 33) | Rama and Lakshmana lie on the grass as if asleep; no serpent binds them and no arrow is in them. "The serpents on the rocks" are chains beside small posts. | Dark living snakes wound round both brothers, arrows in the ground around them; the host silent in a ring. On the rocks real snakes that strike. | Looks, Fights | sent | 33-serpents |
+| 81 | B | The Gates of Lanka Open (level 32) | Lanka's wall and gate are magnificent, but only in Indrajit's arena. Before that the first battle of the war is some ten fighters on a meadow with bright green bushes. | The wall in view from the first step, both lines standing, smoke, broken ladders, few plants. | Looks, plan | sent | 32-first-day |
+| 82 | B | Flames in the air | Loose flames still hang in the air or stand on the ground where a rakshasa died (levels 32 and 33). | A few embers that rise and go out within a second. | Fights | sent | 32-first-day, 33-serpents |
+| 83 | C | First talk, level 32 | Angada looks down so far that his hair hides his face while he speaks. | Face to the one he speaks to. | Looks | sent | 32-first-day |
 
 ## Seen only small, look again after the build
 
@@ -99,4 +104,4 @@ Build reviewed: Combo Test 3, commit c0ba857 (25 Dec, 16:50). Items first seen o
 ## Progress
 
 The review goes on since Combo Test 3 is out (25 Dec, 16:56 Stockholm time).
-Seen so far: levels 1 to 31 (level 21 without the end of the fight). Next: 32 and on in order.
+Seen so far: levels 1 to 34 (level 21 without the end of the fight). Next: 35 and on in order.
