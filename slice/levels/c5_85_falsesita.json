@@ -188,9 +188,9 @@
 	"camps": [],
 	"folk": [
 		{"at": [-1, 3.4], "yaw": 100, "look": "prince", "tint": "7f93a8", "lies": true, "when": ["!done:truth"]},
-		{"at": [5.1, -4.2], "yaw": 309, "look": "prince", "clip": "Idle_Hurt", "when": ["!done:truth"]},
+		{"at": [5.1, -4.2], "yaw": 309, "look": "prince", "who": "lakshmana", "clip": "Idle_Hurt", "when": ["!done:truth"]},
 		{"at": [0.5, -6.6], "yaw": 356, "look": "king", "tint": "f2d2a4", "clip": "Idle_Hurt", "when": ["!done:truth"]},
-		{"at": [-4.4, -4.9], "yaw": 42, "look": "jambavan", "clip": "Idle_Hurt", "when": ["!done:truth"]},
+		{"at": [-4.4, -4.9], "yaw": 42, "look": "jambavan", "who": "jambavan", "clip": "Idle_Hurt", "when": ["!done:truth"]},
 		{"at": [-6.6, -0.2], "yaw": 88, "look": "hanuman", "clip": "Idle_Hurt", "when": ["!done:truth"]},
 		{"at": [-4.7, 4.6], "yaw": 134, "look": "runner", "clip": "Idle_Hurt", "when": ["!done:truth"]}
 	],

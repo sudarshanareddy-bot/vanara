@@ -59,6 +59,7 @@ func _draw_up() -> void:
 	const TINTS := ["ffffff", "e8c8a0", "c8d0d8", "ffd8b0", "d0b090"]
 	for i in 6:
 		var v := SliceVanara.new()
+		v.set_meta("who", PolyGame.of_crowd("runner", "", [3, 0, 1, 3, 2, 4][i]))
 		add_child(v)
 		v.setup("runner", Color(TINTS[i % 5]))
 		v.set_meta("side", (i - 2.5) * float(d.wide) / 5.0 + (2.0 if i > 2 else -2.0))

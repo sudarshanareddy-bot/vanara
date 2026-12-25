@@ -95,6 +95,20 @@ CAST["rama_king"] = {**CAST["rama"], "holds": None, "quiver": False, "cloth": (.
 LOOK["rama_king"] = {k: q for k, q in human.LOOK["rama"].items() if k != "strands"}
 CAST["matali"] = {**CAST["indra"], "m": 1.1, "wide": 1.02, "cloth": (.90, .88, .80), "trim": (.16, .42, .52), "sash": (.16, .42, .52), "rak": {**CAST["indra"]["rak"], "crown": "kirita", "fall": True, "ear": "ring", "garland": "flowers", "chain": False, "swag": False, "band": (.16, .42, .52), "girdle": "bells"}}
 LOOK["matali"] = {**{k: q for k, q in human.LOOK["lakshmana"].items() if k != "strands"}, "brow": "calm"}
+# the people of Ayodhya on the great day: plainer than princes, no two alike
+for _w, _skin, _cloth, _sash, _band, _m in (("citizen1", (.70, .48, .34), (.92, .88, .78), (.66, .14, .10), (.66, .14, .10), .95), ("citizen2", (.58, .39, .28), (.90, .62, .16), (.12, .34, .44), (.92, .90, .82), 1.15),
+                                            ("citizen3", (.78, .56, .41), (.30, .46, .26), (.93, .90, .80), (.90, .56, .10), .85)):
+    CAST[_w] = {**CAST["indra"], "m": _m, "wide": 1.0, "skin": _skin, "muzzle": _skin, "cloth": _cloth, "trim": _sash, "sash": _sash,
+                "rak": {**CAST["indra"]["rak"], "crown": "pagri", "band": _band, "ear": "ring", "tilak": True, "garland": "tulasi" if _w == "citizen1" else "flowers" if _w == "citizen2" else "rudraksha", "drop": .20, "fall": False, "chain": False, "swag": False, "girdle": None, "motif": (.90, .80, .50)}}
+    LOOK[_w] = {**{k: q for k, q in human.LOOK["lakshmana" if _w != "citizen2" else "rama"].items() if k != "strands"}, "brow": "calm"}
+for _w, _skin, _cloth, _sash, _trim in (("woman1", (.74, .51, .36), (.06, .36, .30), (.94, .62, .14), (.94, .70, .22)), ("woman2", (.64, .43, .31), (.12, .20, .46), (.80, .24, .36), (.92, .74, .36)), ("woman3", (.82, .60, .45), (.92, .66, .16), (.60, .12, .26), (.60, .12, .26))):
+    CAST[_w] = {**CAST["sita"], "cloth": _cloth, "trim": _trim, "sash": _sash, "skin": _skin, "muzzle": _skin, "rak": {**CAST["sita"]["rak"], "motif": (.96, .82, .46)}}
+    LOOK[_w] = human.LOOK["sita"]
+# more of the vanaras, for the crowds: two women of the caves and two men of the hills
+folk("maid1", (.44, .25, .13), (.74, .47, .33), (.14, .24, .50), (.93, .70, .26), {"crown": "leaves", "ear": "ring", "garland": "flowers", "drop": .16, "motif": (.94, .82, .50)}, face=SOFT_, female=True, sash=(.92, .52, .14))
+folk("maid2", (.66, .44, .22), (.82, .57, .41), (.94, .60, .10), (.62, .12, .30), {"crown": "band", "band": (.62, .12, .30), "ear": "disc", "motif": (.99, .88, .56)}, face=SOFT_, female=True, sash=(.62, .12, .30), beads=True)
+folk("hillman1", (.34, .23, .15), (.66, .44, .32), (.44, .30, .14), (.86, .62, .24), {"crown": "band", "band": (.10, .36, .34), "garland": "rudraksha", "motif": (.92, .78, .44)}, m=1.25, sash=(.10, .36, .34), brow="calm", face={**KEEN2, "head-oval": .5}, face_={"full": .016})
+folk("hillman2", (.60, .41, .24), (.80, .54, .38), (.24, .16, .42), (.95, .76, .34), {"crown": "pagri", "band": (.94, .60, .12), "garland": "flowers", "drop": .18, "motif": (.98, .84, .52)}, m=1.15, sash=(.94, .60, .12), brow="firm", face={**KEEN, "head-square": .3}, face_={"full": .012})
 CAST["bear"] = {**CAST["jambavan"], "m": 1.45, "skin": (.26, .165, .11), "fur": (.235, .145, .095), "hair": (.25, .155, .10), "belly": .05, "cloth": (.40, .12, .07), "trim": (.62, .42, .20), "buff": .06,
                 "rak": {**CAST["jambavan"]["rak"], "moon": True, "garland": "rudraksha", "girdle": None, "ruff": (.30, .20, .14), "brow": (.20, .13, .09), "motif": (.80, .60, .28)}}
 LOOK["bear"] = {**LOOK["jambavan"], "ape": {**LOOK["jambavan"]["ape"], "mask": (.32, .21, .15), "fur": (.25, .155, .10), "muzzle": (.32, .21, .15)}}

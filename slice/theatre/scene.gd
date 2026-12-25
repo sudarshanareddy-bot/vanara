@@ -110,6 +110,8 @@ func _enter(id: String, c: Dictionary) -> void:
 			if size < 0.75 and look in ["runner", "chapala"]:
 				who = "child"
 				size /= 0.62
+			if not PolyGame.CAST.has(who) and PolyGame.of_crowd(look, c.get("tint", ""), figs.size()) != "":
+				who = PolyGame.of_crowd(look, c.get("tint", ""), figs.size())
 			fig.set_meta("who", who)
 		fig.setup(look, Color(c.get("tint", "ffffff")))
 		fig.near(true)

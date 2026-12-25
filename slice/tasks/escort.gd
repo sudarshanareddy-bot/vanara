@@ -36,6 +36,8 @@ func start() -> void:
 	if done:
 		return
 	who = SliceVanara.new()
+	if PolyGame.on:
+		who.set_meta("who", PolyGame.by_name(d.name))
 	add_child(who)
 	who.setup(d.look if SliceVanara.LOOKS.has(d.look) else "runner", Color(d.tint))
 	who.position = _at(d.at)
@@ -92,7 +94,7 @@ func tick(dt: float) -> bool:
 	if done or not is_instance_valid(who):
 		return false
 	var h := lv.hero
-	if not who.visible:
+	if not entered and _twin != "":
 		_step_in()
 	var far := who.position.distance_to(h.position)
 	who.eyes.at = h.position + Vector3(0, 1.55, 0) if far < 8.0 else Vector3.INF

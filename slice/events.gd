@@ -148,6 +148,8 @@ func _people() -> void:
 			n = SliceVanara.new()
 			if f.d.has("who"):
 				n.set_meta("who", f.d.who)
+			elif PolyGame.of_crowd(f.d.get("look", "runner"), f.d.get("tint", ""), _folk.find(f)) != "":
+				n.set_meta("who", PolyGame.of_crowd(f.d.get("look", "runner"), f.d.get("tint", ""), _folk.find(f)))
 			add_child(n)
 			n.setup(f.d.get("look", "runner"), Color(f.d.get("tint", "ffffff")))
 			n.position = lv.world.collide(lv.ground(at), 0.4).p

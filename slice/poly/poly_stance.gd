@@ -62,7 +62,8 @@ const HOW := {
 
 ## Others who stand in the same way.
 const LIKE := {"sugriva": "king", "vali": "king", "soldier": "guard", "bear": "guard", "dadhimukha": "guard", "chapala": "guard", "scout": "guard", "tara": "queen",
-	"laghu": "ease", "mother": "queen", "child": "ease", "pilgrim": "calm", "elder": "calm", "mainda": "ease", "dvivida": "ease", "gandhamadana": "guard", "honey": "guard", "svayamprabha": "queen", "indra": "king", "ocean": "king", "nala": "ease", "nila": "angada", "messenger": "ease", "sushena": "calm", "vibhishana": "calm"}
+	"laghu": "ease", "mother": "queen", "child": "ease", "pilgrim": "calm", "elder": "calm", "mainda": "ease", "dvivida": "ease", "gandhamadana": "guard", "honey": "guard", "svayamprabha": "queen", "indra": "king", "ocean": "king", "nala": "ease", "nila": "angada", "messenger": "ease", "sushena": "calm", "vibhishana": "calm",
+	"citizen1": "calm", "citizen2": "ease", "citizen3": "calm", "woman1": "queen", "woman2": "queen", "woman3": "queen", "maid1": "queen", "maid2": "ease", "hillman1": "guard", "hillman2": "ease"}
 
 var how := {}
 var asked := -1.0 ## seconds he still keeps this bearing, when it is held for a while only (sit)

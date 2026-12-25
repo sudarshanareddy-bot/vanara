@@ -139,8 +139,8 @@ def serpents():
     L.rise(4, 7, 26, 7)
     L.lamp("ring", "The Ring", 0, 6, 1)
     L.lamp("cliff", "Under the Nest", 3, 5, -4)
-    L.d["folk"] += [{"at": L.at(0, -1.2, 3), "yaw": 90, "look": "prince", "tint": "7f93a8", "lies": True}, {"at": L.at(0, 1.4, 3.6), "yaw": 100, "look": "prince", "lies": True}]
-    L.folk(0, "runner:c0a070 king:f2d2a4 jambavan runner:e0dcd0 chapala", 6.6, turn=120, arc=250, clip="Idle_Hurt")
+    L.d["folk"] += [{"at": L.at(0, -1.2, 3), "yaw": 90, "look": "prince", "tint": "7f93a8", "lies": True}, {"at": L.at(0, 1.4, 3.6), "yaw": 100, "look": "prince", "who": "lakshmana", "lies": True}]
+    L.folk(0, "runner:c0a070 king:f2d2a4 jambavan@jambavan runner:e0dcd0 chapala", 6.6, turn=120, arc=250, clip="Idle_Hurt")
     L.talk("bound", "vibhishana", 0, [
         ("vibhishana", "They breathe. Do not touch the arrows. They are living serpents, and each one has drunk of death."),
         ("angada", "Rama sent ten of us into the sky to find the archer. I was the first of them. I found only darkness and laughter."),
@@ -313,7 +313,7 @@ def falsesita():
     L.lamp("tent", "Where Rama Fell", 0, 6, 1)
     L.lamp("mist", "The Field of Lies", 3, 5, -4)
     L.d["folk"] += [{"at": L.at(0, -1, 3.4), "yaw": 100, "look": "prince", "tint": "7f93a8", "lies": True, "when": ["!done:truth"]}]
-    L.folk(0, "prince king:f2d2a4 jambavan hanuman runner", 6.6, turn=130, arc=230, clip="Idle_Hurt", when=["!done:truth"])
+    L.folk(0, "prince@lakshmana king:f2d2a4 jambavan@jambavan hanuman runner", 6.6, turn=130, arc=230, clip="Idle_Hurt", when=["!done:truth"])
     L.talk("lie", "vibhishana", 0, [
         ("vibhishana", "It is not true, Angada. She lives."),
         ("angada", "Hanuman saw her die. He stood as near to her as I stand to you."),

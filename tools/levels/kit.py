@@ -358,9 +358,10 @@ class Level:
     def folk(s, i, looks, r=None, clip="Idle", when=None, turn=0.0, arc=360.0, **k):
         ls = looks.split()
         for l, p in zip(ls, s.around(i, len(ls), r, turn, arc)):
+            l, _, who = l.partition("@")  # who he is, where a look alone does not say it
             l, _, tint = l.partition(":")
             c = s.at(i)
-            s.d["folk"].append({"at": p, "yaw": round(math.degrees(math.atan2(c[0] - p[0], c[1] - p[1]))) % 360, "look": l, **({"tint": tint} if tint else {}), "clip": clip, "when": when or [], **k})
+            s.d["folk"].append({"at": p, "yaw": round(math.degrees(math.atan2(c[0] - p[0], c[1] - p[1]))) % 360, "look": l, **({"tint": tint} if tint else {}), **({"who": who} if who else {}), "clip": clip, "when": when or [], **k})
 
     def scene(s, id, title, i, cast, shots, turn=0.0, dx=0, dz=0, goal="", **k):
         """A great moment played by the people themselves (slice/theatre/scene.gd)."""

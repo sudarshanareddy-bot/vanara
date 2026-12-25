@@ -65,6 +65,7 @@ func start() -> void:
 
 func _one(look: String, tint: String, at: Vector3, yaw: float, clip: String) -> SliceVanara:
 	var n := SliceVanara.new()
+	n.set_meta("who", PolyGame.of_crowd("runner", "", hash(at.round())) if clip != "Fixing_Kneeling" else "healer" if look == "runner" else look)
 	add_child(n)
 	n.setup(look if SliceVanara.LOOKS.has(look) else "runner", Color(tint))
 	n.position = Vector3(at.x, lv.height_at(at.x, at.z), at.z)
