@@ -178,7 +178,7 @@ func _talk_here() -> Dictionary:
 ## they are marked "now": those belong to the fight, or to the chase.
 func _calls() -> void:
 	if not _news.is_empty():
-		lv.hud.toast("New story: %s. Read it under Pause, More, Stories" % card(_news.pop_front()).title)
+		lv.hud.toast("New story to read: %s" % card(_news.pop_front()).title)
 		_quiet = 5.0
 		return
 	var h := lv.hero

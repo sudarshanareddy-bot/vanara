@@ -299,7 +299,7 @@ func _toast_place() -> void:
 	if _toast.modulate.a <= 0.0:
 		return
 	if story_box.modulate.a > 0.02 and story_box.offset_top > 0.0: # not the low one
-		_toast.offset_top = maxf(_toast.offset_top, story_box.offset_bottom + 10.0)
+		_toast.offset_top = maxf(_toast.offset_top, story_box.offset_bottom + 44.0)
 		_toast.offset_bottom = _toast.offset_top + 50.0
 
 
