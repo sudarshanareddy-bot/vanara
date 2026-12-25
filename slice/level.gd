@@ -2190,6 +2190,7 @@ var _shot_pace := 1.6
 ## Whoever wants the picture (a foot that nobody moves, a climb on a giant) asks
 ## for it every frame; when nobody does, the usual camera comes back by itself.
 func frame_shot(from: Vector3, at: Vector3, fov := 40.0, follow := 1.0, pace := 1.6) -> void:
+	from = _free_eye(from, at)
 	var want := Transform3D(Basis(), from).looking_at(at)
 	_shot = want if _shot_k <= 0.0 else _shot.interpolate_with(want, clampf(follow, 0.0, 1.0))
 	_shot_fov = fov
@@ -2197,8 +2198,26 @@ func frame_shot(from: Vector3, at: Vector3, fov := 40.0, follow := 1.0, pace := 
 	_shot_pace = pace
 
 
+## The nearest place for the camera from which nothing solid stands before `at`:
+## a little round, to whichever side it was free last, or closer.
+func _free_eye(from: Vector3, at: Vector3) -> Vector3:
+	var off := from - at
+	var side := off.cross(Vector3.UP).normalized() * 0.35
+	for turn in [0.0, 0.3, -0.3, 0.6, -0.6, 0.95, -0.95, 1.4, -1.4]:
+		var to := off.rotated(Vector3.UP, turn * _eye_side)
+		if world.sees(at, at + to) and world.sees(at + side, at + to + side) and world.sees(at - side, at + to - side):
+			if turn != 0.0:
+				_eye_side = signf(turn) * _eye_side
+			return at + to
+	return from
+
+
+var _eye_side := 1.0
+
+
 ## The same, at once: a cut instead of a flight.
 func cut_shot(from: Vector3, at: Vector3) -> void:
+	from = _free_eye(from, at)
 	_shot = Transform3D(Basis(), from).looking_at(at)
 	_shot_k = 1.0
 

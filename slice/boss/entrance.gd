@@ -178,7 +178,13 @@ func film(cam: Camera3D, t: float) -> void:
 	if i != _shot: # where a pillar would stand before the lens, he films from the other side
 		_shot = i
 		_flip = 1.0
-		if on != "angada" and _hidden(s, from):
+		if on == "angada": # past his shoulder to the other one: from the side where no pillar hides him
+			var him := home + Vector3(0, 2.0, 0)
+			if not arena.level.world.sees(at(_turned(s.get("to", s.eye)), from), him):
+				_flip = -1.0
+				if not arena.level.world.sees(at(_turned(s.get("to", s.eye)), from), him):
+					_flip = 1.0
+		elif _hidden(s, from):
 			_flip = -1.0
 			if _hidden(s, from):
 				_flip = 1.0

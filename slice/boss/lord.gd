@@ -12,7 +12,7 @@ extends SliceVikata
 ##           for `secs` seconds: names of gifts, "fire", "wet", "ice", "heavy" (blows of
 ##           two hands), "dive", "fist" (kicks), "stone" (what he throws).
 ##           says: once it breaks. hint: after a few blows in vain
-##   end     "" he falls; "smoke" he laughs and is gone; "mercy" he gives himself up
+##   end     "" he falls; "hollow" his face breaks and nobody was behind it; "smoke" he laughs and is gone; "mercy" he gives himself up
 ##   last    his last words
 ## A stage with "bare": true: Angada fights with his hands. "silent": no gift answers.
 ## "lends": the one gift he holds during it.
@@ -88,7 +88,7 @@ func _stage_guard() -> void:
 	if plan.stages[stage].has("lends"): # the god who can help steps forward
 		level.gifts.lend(plan.stages[stage].lends)
 	var t: String = plan.stages[stage].get("tint", "")
-	if t != "":
+	if t != "" and _worn == "": # a borrowed body has its own colours
 		for m in meshes:
 			for s in m.mesh.get_surface_count():
 				var mat := m.get_surface_override_material(s) as ShaderMaterial
@@ -178,7 +178,6 @@ func _adorn(what: String) -> void:
 			var h := _horse()
 			h.name = "Horse"
 			add_child(h)
-			_shell.append(h)
 			var legs := SliceSaddle.new()
 			legs.horse = h
 			skel.add_child(legs)
@@ -339,10 +338,93 @@ func _share(from: Vector3, power: float, effect: String, wear: float) -> float:
 	return much * float(guard.get("share", 0.15))
 
 
+## His horse goes down under him, and stays where it fell.
+func _unhorse(h: Node3D) -> void:
+	var at := h.global_transform
+	remove_child(h)
+	h.name = "Fallen"
+	level.add_child(h)
+	h.global_transform = at
+	for i in 3:
+		(h.get_meta("looks")[i] as ShaderMaterial).set_shader_parameter("gait", 0.0)
+	for l in skel.get_children():
+		if l is SliceSaddle:
+			l.on = false
+	model.position.y = 0.0
+	position = level.world.collide(position + forward() * 1.6, radius).p
+	position.y = level.world.height(position.x, position.z)
+	var side := at.basis.x.normalized()
+	var down := Basis(at.basis.z.normalized(), 1.45) * at.basis
+	var tw := h.create_tween() # its forelegs give way, then it rolls on to its flank
+	tw.tween_property(h, "rotation:x", h.rotation.x + 0.16, 0.22)
+	tw.tween_property(h, "quaternion", down.get_rotation_quaternion(), 0.55).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	tw.parallel().tween_property(h, "position", at.origin + side * 0.7 + Vector3(0, 0.34, 0), 0.55)
+	tw.tween_callback(func() -> void:
+		level.ground_impact(h.position, 1.3)
+		SliceBits.of(level).throw("puff", 26, h.position + Vector3(0, 0.1, 0), {"spread": 80.0, "speed": [0.6, 2.4], "out": [1.0, 2.6], "round": 1.0, "fall": -0.2, "drag": 2.2, "life": [0.6, 1.3], "size": [0.3, 0.8], "colours": [Color(0.42, 0.34, 0.25), Color(0.52, 0.43, 0.32)]}))
+
+
+## He puts on another body: {"poly": whose, "right": what he holds}; {} is his own again.
+var _worn := ""
+var _lent := {}
+
+func _wear(w: Dictionary) -> void:
+	if not PolyGame.on or w.get("poly", "") == _worn or not PolyDemon.can({"poly": w.poly} if w.has("poly") else look):
+		return
+	_worn = w.get("poly", "")
+	_lent = w
+	var keep := [hp, max_hp, speed, dmg, reach, radius, cd, title]
+	var lights := [aura, eye_light]
+	var turned := model.rotation
+	model.queue_free()
+	remove_child(model)
+	for a in [meshes, gear, arms, streaks]:
+		a.clear()
+	plant = null
+	tread = null
+	var own := own_look
+	own_look = own_look.merged(w, true)
+	_new_look()
+	own_look = own
+	for l in [aura, eye_light]:
+		if l and not l in lights:
+			l.queue_free()
+	aura = lights[0]
+	eye_light = lights[1]
+	hp = keep[0]
+	max_hp = keep[1]
+	speed = keep[2]
+	dmg = keep[3]
+	reach = keep[4]
+	radius = keep[5]
+	cd = keep[6]
+	title = keep[7]
+	model.rotation = turned
+	refresh_space()
+	SliceBits.of(level).throw("puff", 60, position + Vector3(0, tall() * 0.45, 0), {"spread": 180.0, "speed": [0.6, 3.2], "round": 0.5, "high": tall() * 0.5, "fall": -0.5, "drag": 2.0, "life": [0.6, 1.5], "size": [0.4, 1.0], "spin": 1.2, "colours": [Color(0.06, 0.09, 0.08), Color(0.10, 0.15, 0.13), Color(0.20, 0.27, 0.22)]})
+
+
 func _turn_stage() -> void:
+	var next: Dictionary = plan.stages[stage + 1]
+	if next.has("wears"):
+		_wear(next.wears)
 	super()
+	if next.get("stays_him", false) and level.hero.mover.grounded(): # Angada cannot raise his hand for a moment
+		var h: SliceHero = level.hero
+		_blast = Vector3.ZERO
+		h.stop_action()
+		h.input_enabled = false
+		h.invuln = maxf(h.invuln, 2.2)
+		get_tree().create_timer(1.7).timeout.connect(func() -> void: h.input_enabled = true)
+	if has_node("Horse") and next.get("guard", {"by": 1}).is_empty():
+		_unhorse(get_node("Horse"))
 	_end_copies()
 	_stage_guard()
+
+
+## Vikata's axe catches fire; a sword of steel does not.
+func _axe_burns() -> bool:
+	return plan.get("smoky", false) and look.get("right", "") != "khadga"
 
 
 func _once(what: String, words: String) -> void:
@@ -352,6 +434,7 @@ func _once(what: String, words: String) -> void:
 
 # ------------------------------------------------------------------ the end
 func _to_his_knees() -> void:
+	_wear({})
 	_end_copies()
 	for t in _things:
 		t.node.queue_free()
@@ -369,6 +452,13 @@ func _to_his_knees() -> void:
 			level.audio.play_at("roar", position, -2.0, 1.4)
 			_set_state("held")
 			_vanish_for_good(3.2)
+		"hollow":
+			hp = 1.0
+			_part()
+			level.hero.bare_hands(false)
+			_set_state("held")
+			play_action("Hit_Chest", 0.45, 0.3)
+			_hollow()
 		"mercy":
 			hp = 1.0
 			_part()
@@ -382,6 +472,25 @@ func _to_his_knees() -> void:
 			super()
 			if plan.has("last"):
 				level.hud.say(plan.name.get_slice(",", 0), plan.last, 4.0)
+
+
+## His last face breaks; behind it, under all that gold, there was no one.
+func _hollow() -> void:
+	var tw := create_tween()
+	tw.tween_interval(0.9)
+	tw.tween_callback(func() -> void:
+		if _masks:
+			_masks.split()
+		level.audio.play_at("impact", position + Vector3(0, tall() * 0.9, 0), -2.0, 1.5)
+		level.hud.say(plan.name.get_slice(",", 0), plan.get("last", ""), 4.5))
+	tw.tween_interval(1.0)
+	tw.tween_callback(func() -> void:
+		if _masks:
+			_masks.drop(level)
+			_masks = null
+		skel.visible = false
+		SliceBits.of(level).throw("puff", 70, position + Vector3(0, tall() * 0.45, 0), {"spread": 180.0, "speed": [0.3, 1.8], "round": 0.5, "high": tall() * 0.5, "fall": -0.6, "drag": 1.8, "life": [0.9, 2.2], "size": [0.35, 0.95], "spin": 1.0, "colours": [Color(0.05, 0.04, 0.05), Color(0.13, 0.10, 0.11), Color(0.24, 0.19, 0.17)]}))
+	tw.tween_callback(_vanish_for_good.bind(2.6))
 
 
 ## He is beaten, but nobody strikes him down: the picture stays with the two of them.
@@ -429,7 +538,7 @@ func _vanish_for_good(wait := 0.0) -> void:
 		dead = true
 		if plan.get("end", "") == "smoke":
 			_puff(3.0)
-		elif plan.get("route", "") != "beast":
+		elif plan.get("route", "") != "beast" and plan.get("end", "") != "hollow":
 			SliceFx.burst(level, position + Vector3(0, 1.5, 0), "gold", Vector3.UP, 2.0)
 		visible = false
 		_set_state("dead")
@@ -723,7 +832,7 @@ func _go_copies() -> void:
 	position = spots.pop_back()
 	for p in spots:
 		var c := SliceDemon.new()
-		c.own_look = own_look.merged({"hp": 1.0, "dmg": 6.0, "speed": 3.4, "melee": true, "heavy": false, "windup": 0.8, "blows": ["Sword_Regular_A"]}, true)
+		c.own_look = own_look.merged(_lent, true).merged({"hp": 1.0, "dmg": 6.0, "speed": 3.4, "melee": true, "heavy": false, "windup": 0.8, "blows": ["Sword_Regular_A"]}, true)
 		level.add_child(c)
 		c.setup(level, "grunt")
 		if not (PolyGame.on and PolyDemon.can(c.look)):

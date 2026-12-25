@@ -208,6 +208,24 @@ static func particles(amount: int, life: float, quad: float, mat: Material, pm: 
 	return p
 
 
+## A flame that somebody carries or wears: it stays on him, upright, and leaves
+## no tongues hanging in the air behind him.
+static func carried_fire(on: Node3D, at: Vector3, scale := 0.5, with_light := false) -> Node3D:
+	var f := fire(scale, with_light)
+	for p in f.get_children():
+		if p is GPUParticles3D:
+			p.local_coords = true
+	f.top_level = true
+	on.add_child(f)
+	var keep := RemoteTransform3D.new()
+	keep.update_rotation = false
+	keep.update_scale = false
+	keep.position = at
+	on.add_child(keep)
+	keep.remote_path = keep.get_path_to(f)
+	return f
+
+
 ## A campfire / burning-tree flame with smoke and sparks, plus its light.
 static func fire(scale := 1.0, with_light := true) -> Node3D:
 	var root := Node3D.new()

@@ -10,13 +10,14 @@
  "strain": 130,
  "open_by": 3,
  "look": {
-  "poly": "r_guardian", "body": "vikata",
+  "body": "vikata",
   "right": "khadga",
   "left": "",
   "tall": 3.9,
   "tints": [
    "ffffff"
-  ]
+  ],
+  "poly": "r_guardian"
  },
  "scale": 1.1,
  "stages": [

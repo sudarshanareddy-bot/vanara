@@ -10,14 +10,15 @@
  "strain": 130,
  "open_by": 3,
  "look": {
-  "poly": "r_asura", "body": "brute",
+  "body": "brute",
   "right": "club",
   "left": "",
   "tall": 4.2,
   "radius": 1.1,
   "tints": [
    "8a8468"
-  ]
+  ],
+  "poly": "r_asura"
  },
  "scale": 1.5,
  "stages": [

@@ -78,7 +78,7 @@ func lend(id: String) -> void:
 	at = 0
 	wait[id] = 0.0
 	lv.audio.play("bell", -6.0)
-	lv.hud.toast("%s lends you a hand.   [s_gift]  %s" % [book()[id].god, book()[id].does])
+	lv.hud.toast("%s %s you a hand.   [s_gift]  %s" % [book()[id].god, "lend" if String(book()[id].god).ends_with("Ashvins") else "lends", book()[id].does])
 
 
 func now() -> String:
@@ -636,9 +636,7 @@ func ail(d: SliceDemon, what: String, secs: float) -> void:
 			if has(d, "wet"):
 				_cure(d, "wet")
 				return
-			fx = SliceFx.fire(0.5, false)
-			fx.position.y = d.tall() * 0.45
-			d.add_child(fx)
+			fx = SliceFx.carried_fire(d, Vector3(0, d.tall() * 0.45, 0))
 		"ice":
 			fx = SliceGodFx.shell(d, maxf(d.radius * 1.25, 0.6), d.tall() * 1.02)
 			if d is SliceBoss:

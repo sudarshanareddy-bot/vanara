@@ -610,7 +610,7 @@ func _draw_board() -> void:
 	_draw_weapon(h, Vector2(s.x - 96, s.y - 92))
 	_draw_mark()
 	_draw_task(s)
-	_draw_gift(Vector2(616, s.y - 66))
+	_draw_gift(Vector2(maxf(616.0, 184.0 + _petals_of(h) * 34.0 + 34.0), s.y - 66)) # beside the last petal, however many
 	_draw_feed(s)
 	_draw_band()
 
@@ -690,11 +690,15 @@ func _draw_devotion(at: Vector2) -> void:
 	SliceUi.draw_line(board, p + Vector2(24, 0), line, font_body, 22, Color(SliceUi.IVORY if good else Color("ffb09a"), a))
 
 
+func _petals_of(h: SliceHero) -> int:
+	return clampi(roundi(h.max_hp / 10.0), PETALS, 14) # blessings add petals
+
+
 func _draw_health(h: SliceHero, foot: Vector2) -> void:
 	var share: float = 100.0 * h.hp / h.max_hp
 	var low := share <= 30.0 and not h.dead
 	const STEP := 34.0
-	var many := clampi(roundi(h.max_hp / 10.0), PETALS, 14) # blessings add petals
+	var many := _petals_of(h)
 	for i in many:
 		var p := foot + Vector2(i * STEP, 0)
 		var lo := i * 100.0 / many

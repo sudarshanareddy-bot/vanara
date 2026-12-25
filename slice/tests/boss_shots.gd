@@ -500,6 +500,7 @@ func _moves() -> void:
 		b.position = lv.arena.centre
 		h.mover.pos = lv.arena.centre + Vector3(0, 0, -float(_opt("gap", "5.5")))
 		b.facing = PI
+		b.visible = true
 		b._set_state("chase")
 		await _wait(0.4)
 		folder = "%s_%s" % [_opt("boss", "b"), id]
@@ -514,4 +515,17 @@ func _moves() -> void:
 			b.begin(id)
 		await _wait(float(_opt("secs", "3.4")))
 		step = 100000
+	if "stages" in OS.get_cmdline_user_args(): # and how he goes over from one part of the fight to the next
+		while b.stage + 1 < b.plan.stages.size():
+			b.stop_action()
+			b._set_state("chase")
+			folder = "%s_stage%d" % [_opt("boss", "b"), b.stage + 1]
+			DirAccess.make_dir_recursive_absolute("res://shots/moves/" + folder)
+			n = 0
+			step = was
+			b.cd = 99.0
+			b._turn_stage()
+			await _wait(float(_opt("secs", "3.4")))
+			step = 100000
+			await _wait(0.5)
 	RenderingServer.frame_pre_draw.disconnect(eye)
