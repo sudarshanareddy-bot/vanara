@@ -7,7 +7,7 @@ def raiders():
     L = Level("c6_94_raiders", 94, 6, "The Treasures of a Hundred Cities", [(0, 0, 8), (14, 14, 7), (4, 34, 9), (-14, 46, 8), (-2, 66, 8), (12, 80, 9)], realm="hills", sky=("morning", "rain"),
               source="Side story, and Valmiki, Uttara Kanda 15", intro="Ravana is dead, but some of his captains have fled into the hills with the treasures of a hundred cities.", goal="Recover the stolen treasures")
     L.film("opening",
-           ("ravana", [0.5, 0.5, 0.6], [0.5, 0.45, 0.9], "Valmiki, Yuddha Kanda 109 to 112", "They burned Ravana on sandalwood, with the honours of a king. \"Death ends all enmity,\" said Rama. \"He is my brother now, as he is yours.\" Angada stood beside Vibhishana until the fire was out. He knew what it was to light it."),
+           ("ravana", [0.5, 0.5, 0.6], [0.5, 0.45, 0.9], "Valmiki, Yuddha Kanda 109 to 112", "They burned Ravana on sandalwood, with the honours of a king. Vibhishana lit the fire with his own hand. Angada stood beside Vibhishana until it was out. He knew what it was to light such a fire."),
            ("search", [0.5, 0.45, 0.5], [0.5, 0.4, 0.8], "Valmiki, Yuddha Kanda 114 to 118", "Sita came to Rama. Before gods and men she walked into the fire, and Agni himself bore her out of it, unhurt, and gave her back to him. The flowers in her hair had not withered."),
            ("grove", [0.5, 0.5, 0.5], [0.5, 0.45, 0.9], "Valmiki, Yuddha Kanda 120", "\"Ask what you will,\" said Indra to Rama. \"Let those who died for me live again,\" said Rama. A rain fell from heaven. All over the field the vanaras rose, as if from sleep. And by the southern gate, Laghu opened his eyes."))
     L.d["sky"] = {"time": "morning", "weather": "rain", "changes": []}

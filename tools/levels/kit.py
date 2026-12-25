@@ -266,8 +266,11 @@ class Level:
         if mark:
             t["mark"] = mark
         s.story["talks"].append(t)
-        n = PEOPLE[who]["name"]
-        q = s.step("talk", "t_" + id, title or n, i, goal or "Speak with " + n, main=main, say=id, **k)
+        n = PEOPLE[who]["name"].split(",")[0]
+        spoken = n
+        if n.split(" ")[0] in ("Vanara", "Old", "Elder", "Little", "Bear", "Keeper", "The"):  # as in slice/story.gd whom()
+            spoken = "the " + n[4:] if n.startswith("The ") else "the " + n[0].lower() + n[1:]
+        q = s.step("talk", "t_" + id, title or n, i, goal or "Speak with " + spoken, main=main, say=id, **k)
         if not stay:
             s.leave(who, *[o[0] for o in others])
         return q

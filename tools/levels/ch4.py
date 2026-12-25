@@ -179,10 +179,10 @@ def plan():
            each=[["nala", "The first. Let it lie deep."], ["nala", "The second. The sea is holding it."], ["nala", "The third. Now, my prince!"]], done=("The pier stands", "Nala writes the name of Rama upon the first stone, and the sea does not wash it away."))
     L.fight("divers", "Out of the Sea", 2, "scout warrior scout archer warrior", "Defeat the rakshasas on the pier", done=("The sea takes them back", "They carried chisels in their belts. They came to kill the bridge."))
     L.step("carry", "pier2", "The Second Pier", 2, "Build the stone stair and climb it", items=[L.at(1, -3, 5), L.at(1, 3, 5), L.at(2, 4, -4), L.at(2, -4, -4)], to=[L.at(2, -3, 1) + [0.9], L.at(2, -1, 3) + [1.7], L.at(2, 1, 3) + [2.5], L.at(2, 3, 1) + [3.2]], what="block", name="Tall stone", makes="steps", in_order=True, pace=0.65, done=("A stair of stone", "From its top you can see the way that is still to go. There is no end to it."))
-    L.step("marks", "wedges", "The Keystone", 3, "Drive the wedges home", what="timber", by="blow", blows=2, marks=[L.at(3, -3, 0), L.at(3, 3, 1), L.at(3, 0, 3)], guards=L.foes(3, "scout archer", 5), done=("Tight", "The wedges are home"))
-    L.step("defend", "keystone", "A hair would not pass between the stones.", 4, "Protect the keystone until it settles", at=L.at(4, 0, 2), what="stone", name="The keystone", hp=340, every=20, begin="Lower the keystone", waves=[L.wave(4, "scout scout warrior", 8, 180, 180), L.wave(4, "archer brute scout warrior", 8, 150, 240), L.wave(4, "brute warrior warrior sorcerer", 8, 180, 200)], lost="It slips. Lower it again",
+    L.step("marks", "wedges", "The Keystone", 3, "Drive the wedges home", what="timber", by="blow", blows=2, marks=[L.at(3, -3, 0), L.at(3, 3, 1), L.at(3, 0, 3)], guards=L.foes(3, "scout archer", 5), done=("The wedges are home", "A hair would not pass between the stones."))
+    L.step("defend", "keystone", "The Bridge Is Tested", 4, "Protect the keystone until it settles", at=L.at(4, 0, 2), what="stone", name="The keystone", hp=340, every=20, begin="Lower the keystone", waves=[L.wave(4, "scout scout warrior", 8, 180, 180), L.wave(4, "archer brute scout warrior", 8, 150, 240), L.wave(4, "brute warrior warrior sorcerer", 8, 180, 200)], lost="It slips. Lower it again",
            done=("The bridge rings", "From shore to shore the whole host hears it, and falls silent."))
-    L.ending("The First Day", "\"One yojana,\" says Nala, and wipes his eyes. \"Ninety-nine are left. Bring me the next mountain.\"")
+    L.ending("The First Day", "\"Fourteen yojanas,\" says Nala, and wipes his eyes. \"Eighty-six are left. Bring me the next mountain.\"")
     L.film("ending", ("search", [0.5, 0.45, 0.5], [0.5, 0.45, 0.9], "Valmiki, Yuddha Kanda 22", "On the first day they built fourteen yojanas. Serpents of the sea rose up beside the bridge, with bronze collars round their necks and rakshasas on their backs. The vanaras broke the collars, and the serpents bowed their heads and bore the stones."))
     return L
 
@@ -212,7 +212,7 @@ def squirrel():
     L.stand("rama", 4, 2, 4)
     L.talk("stripes", "rama", 4, [
         ("bear", "Out of the way, little one! Mountains are being carried here!"),
-        ("rama", "Let it pass, Nila. It is building the bridge."),
+        ("rama", "Let it pass, my friend. It is building the bridge."),
         ("bear", "My lord, it brings only a few grains of sand!"),
         ("rama", "And what more could it bring? It gives all the strength that it has. Who among us can say as much? Come to me, little one."),
         ("angada", "He is thanking it. As he would thank a king."),

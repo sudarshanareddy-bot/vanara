@@ -217,7 +217,7 @@ func raise_shield() -> void:
 	if shield.left > 0.0:
 		return
 	if h.bhakti < p.cost:
-		lv.hud.toast("The lotus is not full enough")
+		lv.hud.toast("The lotus is not full enough", true)
 		return
 	h.bhakti -= p.cost
 	shield.raise(p.lasts)

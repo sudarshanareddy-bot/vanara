@@ -16,6 +16,7 @@
 	"shuka": {"name": "Shuka", "look": "runner", "tint": "9ab87a"},
 	"pilgrim": {"name": "Old pilgrim", "look": "runner", "tint": "e6e0d4"},
 	"elder": {"name": "Elder of the hills", "look": "runner", "tint": "d8d2c8"},
+	"hermit": {"name": "Old hermit", "look": "runner", "tint": "d8d2c8"},
 	"mother": {"name": "Vanara mother", "look": "chapala", "tint": "d0a878"},
 	"child": {"name": "Little vanara", "look": "runner", "tint": "e0b070"},
 	"nila": {"name": "Nila, son of Agni", "look": "chapala", "tint": "e8703c"},

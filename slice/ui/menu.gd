@@ -17,25 +17,25 @@ const MOVES := [
 	["Move", [
 		["[move]", "Walk and run"],
 		["[s_jump]", "Jump; again in the air for a double jump"],
-		["[s_dodge]", "Dodge; nothing can hit you. Lets go of a climb"],
+		["[s_dodge]", "Dodge: nothing can hit you. Climbing: let go"],
 		["[move]", "Walk into a tree, cliff or ruin to climb it"],
 		["[s_hang]", "Hang by your tail; swing, then jump to fly off"],
 	]],
 	["Fight", [
-		["[s_attack]", "Light blows run on into a combo"],
-		["[s_heavy]", "Heavy blow. Hold it to charge"],
-		["[s_attack] [s_heavy]", "Whirl round, hitting all of them"],
+		["[s_attack]", "Light attack. Keep pressing for a combo"],
+		["[s_heavy]", "Heavy attack. Hold it to charge"],
+		["[s_attack] [s_heavy]", "Spin, and hit everyone around you"],
 		["[s_attack] [s_attack] [s_heavy]", "Throw an enemy into the air"],
-		["[s_jump] [s_attack]", "Diving slam; harder from higher up"],
+		["[s_jump] [s_attack]", "Slam down; harder from higher up"],
 		["[s_interact]", "Finish a dazed enemy; tear out a young palm"],
 		["[s_power]", "Bhakti Wave, for four petals of the lotus"],
 		["[s_shield]", "Rama Nama shield, from Bhakti 2"],
-		["[s_ally]", "Companions: strike now; no enemy near: wait, or come"],
+		["[s_ally]", "Companions: attack. No enemy near: wait, or follow"],
 		["[s_interact]", "Help up a companion who is down"],
-		["[s_interact]", "Let one go who kneels and gives up"],
+		["[s_interact]", "Let an enemy go who has given up"],
 	]],
 	["Weapons", [
-		["[s_wheel]", "Hold: choose. Tap: the one before"],
+		["[s_wheel]", "Hold: choose. Tap: back to the last one"],
 		["[wheel]", "Next weapon"],
 		["[s_heavy]", "Spear: throw it. Walk over it to pick it up"],
 		["[s_heavy]", "Sling: hold for a far, hard shot"],
@@ -53,7 +53,7 @@ const MOVES := [
 	]],
 	["Healing and making", [
 		["[s_heal]", "Take medicine. Hold: choose which"],
-		["[s_interact]", "Shake, cut or pull at a tree; a blow does it too"],
+		["[s_interact]", "Shake or cut a tree for fruit, wood and herbs"],
 		["[s_bag]", "Your satchel: make medicine and weapons"],
 		["[s_interact]", "Light a diya, or rest at one: heals you and saves"],
 		["[s_interact]", "Chant at a name stone: fills the lotus"],
@@ -564,7 +564,7 @@ func _settings_page(box: VBoxContainer, i: int) -> void:
 	match i:
 		0:
 			box.add_child(SliceRow.make("head", "Help while you play"))
-			put.call("choice", "Teach moves during play", "hints", ["No", "Yes"])
+			put.call("choice", "Teach me the moves as I play", "hints", ["No", "Yes"])
 			put.call("choice", "Button hints on screen", "buttons", ["Hidden", "Shown"])
 			var again := SliceRow.make("go", "Show all lessons again")
 			again.on_press = func():
@@ -594,10 +594,10 @@ func _settings_page(box: VBoxContainer, i: int) -> void:
 					r.queue_redraw()
 			box.add_child(reset)
 		2:
-			put.call("choice", "Window", "fullscreen", ["Window", "Full screen"])
+			put.call("choice", "Display", "fullscreen", ["Windowed", "Full screen"])
 			put.call("choice", "Quality", "quality", ["Low, fastest", "Medium", "High"])
 			box.add_child(SliceRow.make("note", "The density of the plants changes the next time you start the game."))
-			put.call("choice", "Frames per second", "fps", ["Hidden", "Shown"])
+			put.call("choice", "Show frames per second", "fps", ["No", "Yes"])
 		3:
 			put.call("slider", "Master volume", "master")
 			put.call("slider", "Music", "music")

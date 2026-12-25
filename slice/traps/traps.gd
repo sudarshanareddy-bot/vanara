@@ -141,19 +141,19 @@ func lay(h: SliceHero) -> void:
 	var id_: String = bag.d.trap
 	if bag.traps().is_empty():
 		var can := bag.recipes().filter(func(r): return r.kind == "trap" and bag.bar(r.id) == "")
-		lv.hud.toast("You have no trap ready. Make one in your satchel  [s_bag]" if can else "You have no trap ready. Traps are made from vines, bamboo and stones  [s_bag]")
+		lv.hud.toast("You have no trap ready. Make one in your satchel  [s_bag]" if can else "You have no trap ready. Traps are made from vines, bamboo and stones  [s_bag]", true)
 		return
 	if bag.has(id_) <= 0:
 		id_ = bag.traps()[0]
 		bag.d.trap = id_
 	if not h.mover.grounded() or h.mover.floor_kind != "land":
-		return lv.hud.toast("Traps are set on open ground")
+		return lv.hud.toast("Traps are set on open ground", true)
 	var p := h.position + h.forward() * 1.2
 	p.y = lv.world.floor_at(p + Vector3(0, 0.5, 0), 0.5, false).y
 	if lv.world.grad(p.x, p.z).length() > 0.7 or p.y < SliceWorld.WATER + 0.2 or lv.world.collide(p, 0.6).n != Vector3.ZERO:
-		return lv.hud.toast("No room for a trap here")
+		return lv.hud.toast("No room for a trap here", true)
 	if all.any(func(tr): return tr.state == "set" and tr.at.distance_to(p) < 1.9):
-		return lv.hud.toast("Too close to another trap")
+		return lv.hud.toast("Too close to another trap", true)
 	h._end_attack()
 	h.crouch(true)
 	_setting = {"id": id_, "t": 0.0, "at": p}

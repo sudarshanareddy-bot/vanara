@@ -288,17 +288,25 @@ func unsay(t: String) -> void:
 		_toast.modulate.a = 0.0
 
 
-func toast(t: String) -> void:
+## now: an answer to a button or a warning. That cannot wait: whoever speaks goes
+## on afterwards. A line with "!" in it is always one.
+func toast(t: String, now := false) -> void:
 	if _in_scene:
 		_later.toast = [t]
 		return
-	if _say_t > 0.0 or not _say_next.is_empty() or _title_up():
+	now = now or "!" in t
+	if now and _say_t > 0.0 and not _title_up():
+		if _say_t > 1.0:
+			_say_next = [_say_who.text, _say_what.text, _say_t, _say_by if is_instance_valid(_say_by) else null]
+		_say_t = 0.0
+	elif not now and (_say_t > 0.0 or not _say_next.is_empty() or _title_up()):
 		_toast_next = t
 		_toast_wait = 0.0
 		return
 	_clear_note()
 	_toast_next = ""
 	_toast_up = 0.0
+	_toast_now = now
 	_toast_line = t
 	var w := SliceUi.line_width(t, font_body, 24) + 84.0
 	SliceUi.pin(_toast, Control.PRESET_CENTER_TOP, Vector2(-w * 0.5, 104), Vector2(w, 50))
@@ -313,6 +321,7 @@ func toast(t: String) -> void:
 
 var _toast_next := "" ## the notice that waits for words or a title to end; only the newest matters
 var _toast_wait := 0.0
+var _toast_now := false ## the one that is up cannot wait
 var _toast_up := 0.0 ## how long the present one has been up
 
 
@@ -435,7 +444,8 @@ func _tick_top(real: float) -> void:
 	if _notes_t > OLD_NEWS:
 		_notes.clear()
 	var title_up := _title_up()
-	if not _say_next.is_empty() and not title_up:
+	var warned := _toast_now and _toast_tw != null and _toast_tw.is_running()
+	if not _say_next.is_empty() and not title_up and not warned:
 		var s := _say_next
 		_say_next = []
 		say(s[0], s[1], s[2], s[3] if is_instance_valid(s[3]) else null)

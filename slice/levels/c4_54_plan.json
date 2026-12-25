@@ -28,9 +28,9 @@
 		{
 			"type": "talk",
 			"id": "t_leaf",
-			"title": "Nala, son of Vishvakarma",
+			"title": "Nala",
 			"kicker": "CHAPTER FOUR",
-			"goal": "Speak with Nala, son of Vishvakarma",
+			"goal": "Speak with Nala",
 			"area": [0, 0, 8],
 			"entry": [0, 0],
 			"main": true,
@@ -108,7 +108,7 @@
 			"entry": [-3, 56],
 			"after": "pier2",
 			"main": true,
-			"done": {"title": "Tight", "lore": "The wedges are home"},
+			"done": {"title": "The wedges are home", "lore": "A hair would not pass between the stones."},
 			"what": "timber",
 			"by": "blow",
 			"blows": 2,
@@ -119,7 +119,7 @@
 		{
 			"type": "defend",
 			"id": "keystone",
-			"title": "A hair would not pass between the stones.",
+			"title": "The Bridge Is Tested",
 			"kicker": "CHAPTER FOUR",
 			"goal": "Protect the keystone until it settles",
 			"area": [0, 76, 9],
@@ -164,10 +164,10 @@
 	"land": {"middle": [0, 38.0], "half": [17, 60.0]},
 	"ending": {
 		"title": "THE FIRST DAY",
-		"text": "\"One yojana,\" says Nala, and wipes his eyes. \"Ninety-nine are left. Bring me the next mountain.\"",
+		"text": "\"Fourteen yojanas,\" says Nala, and wipes his eyes. \"Eighty-six are left. Bring me the next mountain.\"",
 		"page": "The First Day",
 		"kicker": "The First Stone",
-		"says": "\"One yojana,\" says Nala, and wipes his eyes. \"Ninety-nine are left. Bring me the next mountain.\""
+		"says": "\"Fourteen yojanas,\" says Nala, and wipes his eyes. \"Eighty-six are left. Bring me the next mountain.\""
 	},
 	"country": {
 		"hills": 1,

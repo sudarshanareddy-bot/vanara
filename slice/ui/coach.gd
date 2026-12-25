@@ -9,7 +9,6 @@ extends Control
 
 const LESSONS := [ ## the first useful one is shown
 	["dodge", "[s_dodge]  Dodge just before the blow lands"],
-	["snare", "[s_interact]  Press again and again to bite through the net"],
 	["heal", "[s_heal]  Use a neem salve to heal"],
 	["light", "[s_attack]  Strike. Keep pressing for a combo"],
 	["heavy", "[s_heavy]  Heavy blow. Hold it to hit harder"],
@@ -35,7 +34,7 @@ const LESSONS := [ ## the first useful one is shown
 	["wheel", "Hold [s_wheel]  to choose another weapon"],
 	["moves", "[s_moves]  See every move, at any time"],
 ]
-const FIGHT := ["dodge", "snare", "heal", "light", "heavy", "wave", "shield", "ally", "revive", "spare", "slam"]
+const FIGHT := ["dodge", "heal", "light", "heavy", "wave", "shield", "ally", "revive", "spare", "slam"]
 
 static var learned := {}
 static var enabled := true
@@ -171,13 +170,14 @@ func _near(h: SliceHero, lv: SliceLevel, far: float, roused: bool) -> int:
 func _useful(id: String, h: SliceHero, lv: SliceLevel) -> bool:
 	var fight := _near(h, lv, 9.0, true)
 	var calm := fight == 0
+	if h.caught != null: # the sign at the foot tells him how to get free, and nothing else matters now
+		return false
 	match id:
 		"dodge":
 			for d in lv.demons:
 				if is_instance_valid(d) and not d.dead and d.state == "windup" and d.position.distance_to(h.position) < 5.0:
 					return true
 			return false
-		"snare": return h.caught != null and h.caught.title() == "snare"
 		"lift":
 			var th := lv.loose.near(h)
 			return calm and th != null and th.who == null
@@ -194,7 +194,7 @@ func _useful(id: String, h: SliceHero, lv: SliceLevel) -> bool:
 		"shield": return lv.devotion.has("shield") and h.bhakti >= 30.0 and (not lv.bolts.is_empty() or fight > 2)
 		"ally": return fight > 1 and learned.has("light") and lv.allies.band.any(func(a): return a.ready_to_call())
 		"revive": return lv.allies.band.any(func(a): return a.state == "down")
-		"spare": return lv.devotion.spared.any(func(s): return not s.gone)
+		"spare": return lv.devotion.spared.any(func(s): return not s.gone and is_instance_valid(s.e) and s.e.position.distance_to(h.position) < 7.0)
 		"slam": return h.in_crown() and h.mover.state != "hang" and fight > 0
 		"move": return _walked < 3.0
 		"jump": return calm and learned.has("move")
@@ -215,7 +215,6 @@ func _done(id: String, h: SliceHero, lv: SliceLevel) -> bool:
 		"ally": return lv.allies.band.any(func(a): return a.call_cd > 0.0)
 		"revive": return lv.allies.helped_up
 		"heal": return h.heal_left > 0.0
-		"snare": return h.caught != null and h.caught.title() == "snare" and h.caught.bitten > 0.5
 		"lift": return lv.loose.held != null
 		"throw": return lv.loose.held != null and lv.loose._throw_t >= 0.0
 		"body": return lv.loose.held != null and lv.loose.held.who != null
