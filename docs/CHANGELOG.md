@@ -18,7 +18,7 @@ What the studio review and my own films showed. Each line below was seen on film
 
 Still wrong, and known:
 - Fighting at the foot of a cliff in water: Angada can end up on a rock while his enemy stands below.
-- Kumbhakarna: seen from very near while climbing, thin gaps show between the facets of his trousers. (The robot player climbed and beat him in nine of nine fights on this version.)
+- Kumbhakarna: seen from very near while climbing, thin gaps show between the facets of his trousers. (The robot player climbed and beat him in all seven fights on this version.)
 - Not checked: speed on a real graphics card, and a person playing it.
 
 ## Round 17, 25 December, 13:45
