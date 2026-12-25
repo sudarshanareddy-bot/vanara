@@ -209,36 +209,36 @@
 				"fx": [[0.02, "sound:bolt", 0.0, 0.5]]
 			},
 			{
-				"secs": 5.6,
-				"from": [-9.0, 1.2, -7.0],
-				"at": [0, 7.0, 10],
-				"to": [-9.6, 1.4, -8.0],
-				"till": [0, 2.0, 17],
+				"secs": 6.4,
+				"from": [-15.0, 1.2, 1.0],
+				"at": [0, 6.0, 12],
+				"to": [-15.5, 1.6, 2.0],
+				"till": [0, 2.0, 16],
 				"fov": 58,
-				"slow": 0.7,
-				"do": {"arrow": {"show": false}, "kumbhakarna": {"clip": "none", "lies": 2.8, "wait": 0.7}},
+				"do": {"arrow": {"show": false}, "kumbhakarna": {"pose": ["Death01", 0.0, 1.6]}},
 				"fx": [
 					[0.02, "flash", [0, 0, 0], 0.9],
 					[0.05, "sparks", [0, 8.6, 9.4], 3.0],
 					[0.1, "sound:roar", 4.0, 0.35],
-					[3.3, "quake", [0, 0, 17], 1.6],
-					[3.32, "quake", [0, 0, 21], 1.6],
-					[3.4, "dust", [-3, 0.3, 17], 4.0],
-					[3.45, "dust", [3, 0.3, 18], 4.0],
-					[3.5, "dust", [0, 0.3, 21], 4.0],
-					[3.5, "sound:slam", 4.0, 0.4]
+					[4.6, "quake", [0, 0, 14], 1.6],
+					[4.75, "quake", [0, 0, 18], 1.6],
+					[4.6, "dust", [-3, 0.3, 14], 4.0],
+					[4.7, "dust", [3, 0.3, 16], 4.0],
+					[4.8, "dust", [0, 0.3, 19], 4.0],
+					[4.7, "sound:slam", 4.0, 0.4]
 				]
 			},
 			{
 				"secs": 7.0,
-				"from": [-4.6, 1.6, -4.0],
-				"at": [0, 1.4, 8],
-				"to": [-5.2, 2.6, -6.5],
-				"till": [0, 1.6, 12],
+				"from": [-9.0, 1.6, 4.0],
+				"at": [0, 1.4, 12],
+				"to": [-11.0, 2.6, 2.5],
+				"till": [0, 1.6, 13],
 				"says": ["", "He fell like a mountain whose wings Indra has cut, and the sea leapt in its bed. No one in the host cheered."],
-				"fov": 48,
+				"fov": 50,
 				"sky": ["dusk", "clouds", 5.0],
 				"do": {
+					"kumbhakarna": {"pose": ["Death01", 1.6, 1.6]},
 					"vibhishana": {"go": [2.2, 0, 7.4], "over": 5.5, "clip": "Walk", "face": [0, 12]},
 					"rama": {"pose": [], "clip": "Idle", "bend": 0.12},
 					"angada": {"bend": 0.15}
@@ -247,15 +247,15 @@
 			},
 			{
 				"secs": 7.5,
-				"from": [4.6, 1.1, 5.0],
-				"at": [2.2, 1.0, 7.6],
-				"to": [4.2, 1.2, 4.6],
+				"from": [7.4, 1.2, 12.4],
+				"at": [2.6, 1.2, 16.0],
+				"to": [6.9, 1.4, 11.8],
 				"says": ["Vibhishana", "When I was small, he carried me on that shoulder. From there I could see the whole of Lanka."],
-				"fov": 40,
+				"fov": 44,
 				"do": {
-					"vibhishana": {"kneel": 1, "slowly": 1, "clip": "Idle", "face": [0, 12], "bend": 0.3},
-					"rama": {"go": [3.4, 0, 6.4], "over": 0.01, "face": [1, 11]},
-					"angada": {"go": [0.4, 0, 5.6], "over": 0.01, "face": [1, 11], "kneel": 1}
+					"vibhishana": {"go": [3.6, 0, 15.2], "over": 0.01, "kneel": 1, "slowly": 1, "clip": "Idle", "face": [0, 16.5], "bend": 0.3},
+					"rama": {"go": [-0.4, 0, 4.6], "over": 0.01, "face": [1, 11]},
+					"angada": {"go": [-1.6, 0, 5.6], "over": 0.01, "face": [1, 11], "kneel": 1}
 				}
 			}
 		]

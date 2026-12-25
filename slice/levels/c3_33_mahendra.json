@@ -340,10 +340,10 @@
 			},
 			{
 				"secs": 5.5,
-				"from": [-0.6, 3.4, -11.5],
-				"at": [0, 2.4, 0],
-				"to": [-0.6, 6.0, -15.0],
-				"till": [0, 6.0, 20],
+				"from": [-0.6, 2.2, -9.4],
+				"at": [0, 2.0, 0],
+				"to": [-0.6, 3.6, -13.0],
+				"till": [0, 3.2, 10],
 				"says": ["Angada", "Go, son of the Wind. We will stand on one foot until you come."],
 				"fov": 48
 			}

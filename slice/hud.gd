@@ -226,6 +226,19 @@ func scene(on: bool) -> void:
 		if _story_tw:
 			_story_tw.kill()
 		story_box.modulate.a = 0.0
+	_in_scene = on
+	_saved.visible = not on
+	_seat_words()
+
+
+var _in_scene := false
+
+
+## In a great moment the words stand at the very foot, off the faces.
+func _seat_words() -> void:
+	if say_box:
+		SliceUi.pin(say_box, Control.PRESET_CENTER_BOTTOM, Vector2(-520, -112) if _in_scene else Vector2(-410, -306), Vector2(1040 if _in_scene else 820, 90))
+		say_box.queue_redraw()
 
 
 # ------------------------------------------------------------------ what the level says
@@ -802,9 +815,9 @@ func say(who: String, what: String, secs := 6.0) -> void:
 		say_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		say_box.add_theme_constant_override("separation", -2)
 		say_box.draw.connect(func():
-			SliceUi.veil(say_box, Rect2(Vector2(-40, -10), say_box.size + Vector2(80, 20)), 0.74))
+			SliceUi.veil(say_box, Rect2(Vector2(-40, -10), say_box.size + Vector2(80, 20)), 0.5 if _in_scene else 0.74))
 		root.add_child(say_box)
-		SliceUi.pin(say_box, Control.PRESET_CENTER_BOTTOM, Vector2(-410, -306), Vector2(820, 90))
+		_seat_words()
 		say_box.grow_vertical = Control.GROW_DIRECTION_BEGIN
 		_say_who = SliceUi.label(say_box, "", font_title, 22, SliceUi.GOLD)
 		_say_what = SliceUi.label(say_box, "", font_body, 26, SliceUi.IVORY)

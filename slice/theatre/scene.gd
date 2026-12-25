@@ -117,6 +117,7 @@ func _enter(id: String, c: Dictionary) -> void:
 		if c.get("bow", false):
 			if not fig.anim.has_animation("Bow_Draw"):
 				SliceRakshasa._bow_clips(fig.anim.get_animation_library(""), fig.skel)
+			fig.skel.set_meta("player", fig.anim)
 			SliceRakshasa.give(fig.skel, "bow", "L", float(c.get("bow_size", 1.0)))
 		if c.get("crown", false) and not fig.has_meta("poly"): # those bodies wear their own
 			var att := BoneAttachment3D.new()
@@ -228,12 +229,38 @@ func _peak() -> Node3D:
 		h.position = Vector3(cos(a) * rng.randf_range(0.6, 2.6), 0.0, sin(a) * rng.randf_range(0.6, 2.6))
 		h.position.y = 3.6 - h.position.length() * 0.75
 		h.scale = Vector3.ONE * rng.randf_range(2.2, 4.0)
+	for i in 14: # and all its trees
+		var a := TAU * i / 14.0 + rng.randf() * 0.3
+		var out := rng.randf_range(1.2, 3.6)
+		var t := _little_tree(rng.randf_range(1.3, 2.3))
+		n.add_child(t)
+		t.position = Vector3(cos(a) * out, 3.9 - out * out * 0.17, sin(a) * out)
+		t.rotation = Vector3(sin(a) * out * 0.09, a, -cos(a) * out * 0.09)
 	var l := OmniLight3D.new()
 	l.light_color = Color(1.0, 0.86, 0.5)
 	l.light_energy = 3.0
 	l.omni_range = 16.0
 	l.position.y = 4.5
 	n.add_child(l)
+	return n
+
+
+## A tree of the mountain, seen from far below.
+func _little_tree(tall: float) -> Node3D:
+	var n := Node3D.new()
+	var stem := CylinderMesh.new()
+	stem.top_radius = 0.04 * tall
+	stem.bottom_radius = 0.08 * tall
+	stem.height = tall
+	stem.radial_segments = 5
+	SliceChariot._put(n, stem, Vector3(0, tall * 0.4, 0), SliceArsenal._mat(Color(0.28, 0.18, 0.1), 0.95, 0.0))
+	for q in [[0.0, 1.0, 0.0, 0.42], [0.26, 0.78, 0.1, 0.3], [-0.24, 0.82, -0.12, 0.32]]:
+		var c := SphereMesh.new()
+		c.radius = q[3] * tall
+		c.height = c.radius * 1.6
+		c.radial_segments = 7
+		c.rings = 4
+		SliceChariot._put(n, c, Vector3(q[0], q[1], q[2]) * tall, SliceArsenal._mat(Color(0.16, 0.36, 0.12).lightened(absf(q[0]) * 0.4), 0.9, 0.0))
 	return n
 
 

@@ -306,7 +306,7 @@
 				],
 				"fov": 40,
 				"speaker": "ocean",
-				"do": {"ocean": {"clip": "Idle_Talking", "bend": 0.15, "hands": {"R": ["ocean", -0.03, 1.3, 0.26], "L": ["ocean", 0.03, 1.3, 0.26]}}}
+				"do": {"ocean": {"clip": "Idle_Talking", "bend": 0.15, "hands": {"R": ["ocean", -0.03, 1.05, 0.3], "L": ["ocean", 0.03, 1.05, 0.3]}}}
 			},
 			{
 				"secs": 6.5,
@@ -320,9 +320,9 @@
 			},
 			{
 				"secs": 7.0,
-				"from": ["rama", 1.6, 1.4, 1.5],
+				"from": ["rama", -1.4, 1.5, 1.7],
 				"at": ["rama", 0, 1.5, 0],
-				"to": ["rama", 1.4, 1.4, 1.3],
+				"to": ["rama", -1.2, 1.5, 1.5],
 				"says": ["Rama", "Then let it be so. This arrow cannot be put back. Show me where it may fall, and harm no one."],
 				"fov": 38,
 				"speaker": "rama",

@@ -77,7 +77,7 @@ func _process(dt: float) -> void:
 	var lv := hud.level
 	if lv == null or lv.hero == null or lv.mode != "play" or get_tree().paused:
 		return
-	visible = not (lv.arena and lv.arena.intro_on()) and (lv.story == null or lv.story.talk.is_empty())
+	visible = not hud._in_scene and not (lv.arena and lv.arena.intro_on()) and (lv.story == null or lv.story.talk.is_empty())
 	var real := dt / maxf(Engine.time_scale, 0.01)
 	_clock += real
 	var h := lv.hero

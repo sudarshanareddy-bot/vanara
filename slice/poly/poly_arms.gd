@@ -24,12 +24,21 @@ static func make(what: String) -> MeshInstance3D:
 	if not _kept.has(what):
 		var b := PolyArms.new()
 		b.call("_" + what)
+		if what in ["bow", "kodanda", "unstrung"]: # drawn in the plane of the paper; in the hand it bends towards him
+			b._turned(Basis(Vector3.UP, -PI / 2))
 		_kept[what] = b._mesh()
 	var o := MeshInstance3D.new()
 	o.name = what
 	o.mesh = _kept[what]
 	o.set_meta("dressed", true)
 	return o
+
+
+func _turned(t: Basis) -> void:
+	for i in 2:
+		for q in _p[i].size():
+			_p[i][q] = t * (_p[i][q] as Vector3)
+			_n[i][q] = t * (_n[i][q] as Vector3)
 
 
 func _mesh() -> ArrayMesh:
@@ -379,9 +388,14 @@ func _lotus() -> void:
 
 ## The princes' own bow, strung, with gold at both tips.
 func _kodanda() -> void:
-	_bow()
+	_unstrung()
 	var x := -0.30 * 0.875 * 0.875 + 0.62 * 0.035
 	_rod([Vector3(x, -0.70, 0), Vector3(x, 0.70, 0)], [0.0028, 0.0028], Color(0.92, 0.88, 0.76), false, 4)
+
+
+## The same without its string: PolyString draws it.
+func _unstrung() -> void:
+	_bow()
 	for s in [-1.0, 1.0]:
 		_spike(Vector3(-0.21, s * 0.78, 0), Vector3(-0.19, s * 0.88, 0), 0.020, GOLD, true, 6)
 		_turn([[0.012, -0.05], [0.021, 0.0], [0.012, 0.05]], GOLD, true, 6, 0.0, 1.0, Vector3(-0.075, s * 0.40, 0), Basis(Vector3.BACK, s * 0.35))

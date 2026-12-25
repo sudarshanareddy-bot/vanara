@@ -3,6 +3,24 @@
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
 
+## Round 6, 25 December, 04:00
+**Seven great moments of the story are now played by the people themselves**, in the manner of Ravana's court, close to Valmiki. Each closes its level, and any button skips it.
+- *The Four Directions*: Rama gives Hanuman the ring (Kishkindha Kanda 44).
+- *Mahendra*: Hanuman grows, the mountain groans, and he leaps (Sundara Kanda 1).
+- *The Honey Grove*: "Seen is Sita", and the jewel of her hair, a pearl in a small gold lotus (Sundara Kanda 64 to 66).
+- *The Anger at the Ocean*: three nights, one arrow, and the Ocean comes with folded hands (Yuddha Kanda 21 and 22).
+- *Kumbhakarna*: he falls like a mountain, nobody cheers, and Vibhishana kneels at his brother's shoulder (Yuddha Kanda 67).
+- *Nikumbhila*: Lakshmana lays Rama's truth on the string (Yuddha Kanda 90).
+- *Narantaka*: the night of Brahma's weapon, and Hanuman brings the whole mountain with all its trees (Yuddha Kanda 74).
+
+My choice: some lines are ours, not Valmiki's, to join the verses: Vibhishana's "He carried me on that shoulder", Lakshmana's "You held him for one breath".
+
+**Mended**
+- The bows of Rama, Lakshmana and Indrajit were half invisible in the polygon look: only the grip and the gold rings showed. They have whole bows now, and the string goes back with the fingers.
+- Bows of the polygon look (the rakshasa archers' too) were held turned sideways. They bend towards the archer now.
+- Those who fall or rise do it with the whole body, no longer stiff as a board, and a sash lies on the legs of one who lies down.
+- The spoken words stand below the picture and never over a face.
+
 ## Round 5, 25 December, 03:45
 **Medicine you can see.** Sushena, the healer of the vanaras (Valmiki, Yuddha Kanda), kneels at a grinding stone in three levels: Rishyamukha Border, the first day of battle and the test level. He names the herbs, the marker leads to the neem tree and the banana plant, Angada kneels and grinds the salve, and lays it on the wounded, who stand up again.
 

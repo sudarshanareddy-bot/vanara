@@ -674,6 +674,14 @@ func scene(from: Node, level: SliceLevel) -> void:
 		if ended[0] or not is_instance_valid(s) or s._ending >= 0.0 or not draw or s._i < first_:
 			continue
 		var secs: float = what.shots[s._i].secs
+		if "leap" in OS.get_cmdline_user_args(): # only the moments before each picture are played
+			for q in each + 1:
+				var at := secs * (q + 0.5) / each if q < each else secs + 0.9
+				if s._t < at - 0.9 and (q == 0 or due.has("%02d_%d" % [s._i, q - 1])):
+					s._t = at - 0.9
+					break
+				elif s._t < at:
+					break
 		for q in each:
 			var key := "%02d_%d" % [s._i, q]
 			if not due.has(key) and s._t >= secs * (q + 0.5) / each:
