@@ -67,6 +67,7 @@ var _fall := 0.0
 var _leap_cd := 0.0
 var _left := 0 ## stones still to come of a volley
 var _side := 1.0
+var _aside := false ## making room for Angada
 
 
 func begin(level_: SliceLevel, who_: String, at: Vector3) -> void:
@@ -228,9 +229,12 @@ func _follow(dt: float, h: SliceHero) -> void:
 		if low:
 			pace = minf(pace, 2.7 if far < 9.0 else 4.2)
 		_walk(go if far > 5.0 else there, pace, dt, low)
-	elif far < 1.1 and h.vel.length() > 0.5: # out of his way
-		_walk(position - gap.normalized() * 2.0 + side, 3.0, dt, low)
+	elif far < (2.4 if _aside else 1.8): # never against him: two steps away, to his own side
+		_aside = true
+		var off := -gap.normalized() if far > 0.2 else Vector3.RIGHT.rotated(Vector3.UP, h.facing) * _side
+		_walk(position + (off * 2.0 - side * 0.6), 4.2 if h.vel.length() > 3.0 else 2.4, dt, low)
 	else:
+		_aside = false
 		_moved = Vector3.INF
 		play_clip("Crouch_Idle" if low else k.idle, 0.3)
 		if far > 1.5:
@@ -378,6 +382,14 @@ func _fight(dt: float) -> void:
 	if absf(rise) > 2.2 or far > 9.0:
 		if _leap_cd <= 0.0 and (absf(rise) > 2.2 or far > 12.0) and bound_to(foe.position):
 			return
+	# not where Angada stands: he goes round the foe to the other side
+	var from_him := (position - lv.hero.position) * Vector3(1, 0, 1)
+	if from_him.length() < (1.7 if _cd > 0.15 else 1.1) and absf(rise) < 1.7:
+		var round_ := to.normalized().cross(Vector3.UP)
+		if round_.dot(from_him) < 0.0:
+			round_ = -round_
+		_walk(position + round_ * 2.0 + from_him.normalized(), k.speed * 0.7, dt)
+		return
 	if far > k.reach + foe.radius - 0.5:
 		_walk(foe.position, k.speed * (1.0 if _cd < 0.6 or far > 4.5 else 0.45), dt)
 		return

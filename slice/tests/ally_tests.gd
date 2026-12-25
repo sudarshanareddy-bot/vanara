@@ -81,10 +81,13 @@ func run(test: Node, level: SliceLevel) -> void:
 		t._check(await _until(func(): return not c.leaping() and c.position.distance_to(h.position) < 6.0), "she follows to %s (%.1f m)" % [q, c.position.distance_to(h.position)])
 	await _go(0, 28)
 	await _until(func(): return c.position.distance_to(h.position) < 5.0)
+	await _wait(1.2) # she may have to step out of his way
 	var at := c.position
 	await _wait(1.0)
 	t._check(c.position.distance_to(at) < 1.0, "and stands when he stands")
 	t._check(absf(c.position.y - lv.world.floor_at(c.position, 0.6, false).y) < 0.15, "with her feet on the ground")
+	c.position = h.position + Vector3(0.7, 0, 0.3)
+	t._check(await _until(func(): return ((c.position - h.position) * Vector3(1, 0, 1)).length() > 2.1, 3.0), "she never stays against him (%.1f m)" % c.position.distance_to(h.position))
 	# up on a hill: over the rock in one bound
 	await _go(27, 43)
 	t._check(await _until(func(): return not c.leaping() and c.position.distance_to(h.position) < 7.5, 12.0), "she follows up a hill (%.1f m)" % c.position.distance_to(h.position))
