@@ -17,6 +17,17 @@ Newest first. One entry for each round of work. "My choice" marks what Claude de
 
 ## The people and the polygon look (combo build)
 
+### 25 December 2026, 03:45
+- All twelve bosses filmed move by move in the new look, and what looked wrong was mended:
+  - Narantaka sat in the air above his horse; now he sits in the saddle through every blow.
+  - Vajradamshtra's diamond skin was big loose bars; now it is cut crystals growing from shoulders, back, forearms and shins (My choice).
+  - A boss who tears up a stone or a tree carries it on his hand; it used to swallow his whole body.
+  - Smoke and dust are soft again; they looked like black rocks hanging in the air.
+  - Hema's guardian is old gold with dark teal cloth, so that he stands out in the golden cave (My choice).
+  - The game says "she" of Chhayagrahi.
+- The two guards, Prahasta and the champions who pull at Angada's foot, and the ranks in the battles, wear the new bodies; they still had the old ones.
+- Two causes of stutter are gone: a new kind of character took 0.2 to 0.5 seconds to appear the first time (now 0.005), and a battle line 0.4 seconds.
+
 ### 25 December 2026, 03:15
 - To pray, Angada sits on the ground with crossed legs, back straight, his hands open on his knees and his weapon put away. This is how he prays at the altars of the gods, under the peepal and at the name stones.
 - The home and loading screens show Rama, Sita, Lakshmana, Hanuman, Angada, Jambavan and Sugriva, all from our own figures in our own land. To swap the picture, replace `slice/ui/art/home.jpg` (16:9, left third quiet). A `loading.jpg` beside it gives the loading screen its own.

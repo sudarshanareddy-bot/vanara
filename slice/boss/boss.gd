@@ -597,7 +597,7 @@ func take_hit(amount: float, from: Vector3, power := 1.0, effect := "", wear := 
 			return
 		strain += wear
 		if strain >= plan.strain and not state in ["rush", "under", "sink"]:
-			level.hud.toast("%s loses his footing! Strike now" % plan.name.get_slice(",", 0))
+			level.hud.toast("%s loses %s footing! Strike now" % [plan.name.get_slice(",", 0), "her" if plan.get("she", false) else "his"])
 			level.audio.play_at("roar", position, -4.0, 1.2)
 			open_up(2.4, "strain")
 

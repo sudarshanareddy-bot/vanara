@@ -104,31 +104,51 @@ func _show_shell(on: bool) -> void:
 
 
 # ------------------------------------------------------------------ what he wears
+## A six-sided crystal standing on its foot, cut to a point.
+static func _crystal(long: float) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_smooth_group(-1)
+	var r := long * 0.17
+	for i in 6:
+		var a := Vector3(cos(TAU * i / 6.0), 0, sin(TAU * i / 6.0))
+		var b := Vector3(cos(TAU * (i + 1) / 6.0), 0, sin(TAU * (i + 1) / 6.0))
+		var hip := Vector3(0, long * 0.62, 0)
+		var tip := Vector3(r * 0.25, long, 0)
+		for v: Vector3 in [a * r * 0.7, a * r + hip, b * r + hip, a * r * 0.7, b * r + hip, b * r * 0.7, a * r + hip, tip, b * r + hip]:
+			st.add_vertex(v)
+	st.generate_normals()
+	return st.commit()
+
+
 func _adorn(what: String) -> void:
 	if what in ["heads", "crown", "gold"] and skel.has_node("PolyBody"):
 		return # his body in flat planes has them already
 	match what:
 		"crystals":
 			var m := StandardMaterial3D.new()
-			m.albedo_color = Color(0.55, 0.85, 1.0, 0.82)
-			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-			m.metallic = 0.3
-			m.roughness = 0.08
+			m.albedo_color = Color(0.74, 0.88, 0.98)
+			m.metallic = 0.35
+			m.roughness = 0.12
 			m.emission_enabled = true
-			m.emission = Color(0.1, 0.3, 0.45)
-			for q in [["DEF-spine.003", 9, 0.34], ["DEF-upper_arm.L", 4, 0.17], ["DEF-upper_arm.R", 4, 0.17], ["DEF-forearm.L", 3, 0.13], ["DEF-forearm.R", 3, 0.13], ["DEF-thigh.L", 4, 0.2], ["DEF-thigh.R", 4, 0.2], ["DEF-head", 4, 0.18]]:
-				var on := _on_bone(q[0])
-				for i in q[1]:
-					var c := MeshInstance3D.new()
-					var p := PrismMesh.new()
-					p.size = Vector3(0.16, 0.42, 0.16) * (0.7 + 0.3 * (i % 3)) * float(q[2]) / 0.25
-					c.mesh = p
-					c.material_override = m
-					var a: float = TAU * i / q[1] + i * 0.3
-					c.position = Vector3(cos(a) * q[2], 0.12 * (i % 3), sin(a) * q[2])
-					c.rotation = Vector3(sin(a) * 0.9, 0.0, -cos(a) * 0.9)
-					on.add_child(c)
-				_shell.append(on)
+			m.emission = Color(0.05, 0.13, 0.2)
+			# bone, foot of the crystal, the way it points, length: out of shoulders,
+			# back and forearms, never before his face or across his joints
+			for q in [["DEF-shoulder.L", [[0.14, 0.06, -0.01, 0.45, 1.0, 0.0, 0.25], [0.19, 0.03, 0.03, 0.9, 0.8, 0.25, 0.19], [0.18, 0.03, -0.06, 0.85, 0.7, -0.5, 0.2]]],
+					["DEF-spine.003", [[0.0, 0.12, -0.13, 0.0, 0.9, -0.8, 0.27], [0.09, 0.09, -0.13, 0.4, 0.8, -0.8, 0.21], [-0.09, 0.09, -0.13, -0.4, 0.8, -0.8, 0.21], [0.05, -0.02, -0.14, 0.25, 0.45, -1.0, 0.17], [-0.05, -0.02, -0.14, -0.25, 0.45, -1.0, 0.17], [0.0, -0.1, -0.13, 0.0, 0.3, -1.0, 0.14]]],
+					["DEF-forearm.L", [[0.05, -0.06, -0.02, 1.0, 0.7, -0.3, 0.15], [0.05, -0.12, -0.02, 1.0, 0.6, -0.2, 0.12]]],
+					["DEF-shin.L", [[0.03, -0.1, 0.06, 0.4, 0.8, 1.0, 0.12]]]]:
+				for side in ([1.0, -1.0] if q[0].ends_with(".L") else [1.0]):
+					var on := _on_bone(q[0] if side > 0.0 else q[0].replace(".L", ".R"))
+					for c: Array in q[1]:
+						var n := MeshInstance3D.new()
+						n.mesh = _crystal(c[6])
+						n.material_override = m
+						var y := Vector3(c[3] * side, c[4], c[5]).normalized()
+						var x := y.cross(Vector3(0.3, 0.1, 1.0)).normalized()
+						n.transform = Transform3D(Basis(x, y, x.cross(y)), Vector3(c[0] * side, c[1], c[2]))
+						on.add_child(n)
+					_shell.append(on)
 		"heads":
 			SliceRakshasa.ten_heads(meshes, skel, look.body, look.tints[0])
 		"masks":
@@ -160,6 +180,7 @@ func _adorn(what: String) -> void:
 			add_child(h)
 			_shell.append(h)
 			var legs := SliceSaddle.new()
+			legs.horse = h
 			skel.add_child(legs)
 			h.visibility_changed.connect(func() -> void: legs.on = h.visible)
 
@@ -326,7 +347,7 @@ func _turn_stage() -> void:
 
 func _once(what: String, words: String) -> void:
 	if plan.get("smoky", false) or what in ["step"]:
-		super(what, words)
+		super(what, words if not plan.get("she", false) else words.replace("He ", "She ").replace(" his ", " her ").replace(" he ", " she "))
 
 
 # ------------------------------------------------------------------ the end
@@ -426,11 +447,31 @@ var _load: Node3D
 
 func _take_up(what: String) -> void:
 	_load = _heavy(what, float(move.radius))
-	_on_left().add_child(_load)
-	_load.position = Vector3(0, -0.5 * _load.scale.y if what == "timber" else -0.2, 0)
+	add_child(_load)
+	_load.top_level = true
+	_load.set_meta("size", _load.scale.x * (1.0 if what == "timber" else clampf(tall() / 5.0, 0.7, 2.0)))
+	_load.set_meta("what", what)
+	_bear()
 	SliceFx.burst(level, position + forward() * tall() * 0.35, "dust", Vector3.UP, 1.3)
 	SliceFx.burst(level, position + forward() * tall() * 0.35, "stones", Vector3.UP, 1.0)
 	level.audio.play_at("slam", position, -8.0, 1.3)
+
+
+## It lies on his palm and never in his body: a stone's middle is half its own
+## width beyond the hand, a tree is gripped by the trunk above its roots.
+func _bear() -> void:
+	var hand := _on_left()
+	var size: float = _load.get_meta("size")
+	var turned := hand.global_basis.orthonormalized()
+	var at := hand.global_position
+	if _load.get_meta("what") == "timber":
+		at -= turned.y * 0.5 * size
+	else:
+		var palm: Vector3 = (hand.get_parent() as Node3D).global_basis.y.normalized()
+		var out := (at - (position + Vector3(0, tall() * 0.6, 0))).normalized()
+		at += (palm + out * 0.8).normalized() * (0.55 * size + 0.05 * tall())
+		at.y = maxf(at.y, level.height_at(at.x, at.z) + 0.3 * size)
+	_load.global_transform = Transform3D(turned.scaled(Vector3.ONE * size), at)
 
 
 func _on_left() -> Node3D:
@@ -461,6 +502,8 @@ func _on_hurl(dt: float, to: Vector3, _dist: float) -> void:
 	var beat := wind + blow_i * 0.8
 	if blow_i < int(move.shots) and _load == null and st_t > beat - (0.62 * wind if blow_i == 0 else 0.5):
 		_take_up(move.get("what", "stone"))
+	elif is_instance_valid(_load):
+		_bear()
 	if blow_i < int(move.shots) and st_t > wind + blow_i * 0.8:
 		if blow_i > 0:
 			play_action("Boss_Throw", 1.05, 0.12)

@@ -8,6 +8,7 @@ uniform float now = 0.0;
 uniform int shape = 0;
 varying vec3 tint;
 varying float fade;
+varying vec3 round_; // of a puff: away from its middle, as if it were a ball
 varying float lit; // dust and foam let the light through, so they are never dark
 
 mat3 turn(vec3 axis, float a) {
@@ -69,6 +70,7 @@ void vertex() {
 			mat3 m = turn(axis, a);
 			if (shape == 0) { // puffs swell and then melt away
 				big = smoothstep(0.0, 0.22, k) * (0.75 + 0.5 * k) * sqrt(max(1.0 - k * k * k, 0.0)) * (1.0 - smoothstep(0.55, 1.0, k) * 0.75);
+				big *= 1.45;
 				tint *= mix(1.0, 0.82, k);
 			} else if (shape == 4) { // the flash is there at once and shrinks into itself
 				big = (k < 0.25 ? mix(0.55, 1.0, k * 4.0) : 1.0 - pow((k - 0.25) / 0.75, 1.5));
@@ -85,6 +87,7 @@ void vertex() {
 			}
 			p = m * p * size * big + way;
 			n = m * n;
+			round_ = (VIEW_MATRIX * vec4(m * normalize(VERTEX), 0.0)).xyz;
 		}
 		vec4 w = VIEW_MATRIX * vec4(at + p, 1.0);
 		VERTEX = w.xyz;

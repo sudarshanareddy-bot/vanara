@@ -50,7 +50,7 @@ func _init() -> void:
 		o.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		o.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 		var mat := ShaderMaterial.new()
-		mat.shader = _shader("shines" if k in SHINES else "stain" if k == "print" else "")
+		mat.shader = _shader("shines" if k in SHINES else "stain" if k == "print" else "smoke" if k == "puff" else "")
 		mat.set_shader_parameter("shape", SHAPE[k])
 		o.material_override = mat
 		o.visible = false
@@ -163,6 +163,8 @@ static func _shader(how: String) -> Shader:
 		match how:
 			"shines":
 				code = code.replace("specular_disabled", "unshaded")
+			"smoke":
+				code = code.replace("cull_disabled", "cull_back, depth_draw_never").replace("ALBEDO = tint;", "ALBEDO = tint; ALPHA = smoothstep(0.22, 0.95, clamp(dot(normalize(round_), VIEW), 0.0, 1.0)) * fade * 0.62;") # thick in its middle, nothing at its edge
 			"stain":
 				code = code.replace("specular_disabled", "unshaded, blend_mul, depth_draw_never").replace("ALBEDO = tint;", "ALBEDO = mix(vec3(1.0), tint, fade);")
 		s.code = code
