@@ -1079,11 +1079,12 @@ var _clear := {}
 
 
 ## The same plant, drawn so that it opens up in front of Angada.
-func _see_through(mesh: Mesh, name: String) -> Mesh:
+## wood: the limbs that never fold, which its branches grow from.
+func _see_through(mesh: Mesh, name: String, wood: Mesh = null) -> Mesh:
 	if _clear.has(mesh):
 		return _clear[mesh]
 	var tall := name in TREES or name in TALL # the rest are too low to hide him
-	var out := _with_leaf_middles(mesh) if tall else mesh.duplicate() as ArrayMesh
+	var out := _with_leaf_middles(mesh, wood) if tall else mesh.duplicate() as ArrayMesh
 	for i in out.get_surface_count():
 		var m := out.surface_get_material(i) as BaseMaterial3D
 		if m == null:
@@ -1135,7 +1136,7 @@ const BRANCH_LENGTH := 0.8 ## as cut by tools/prepare_plants.py
 
 ## Copies a plant's mesh, telling every corner of a leaf where that leaf's
 ## middle is. Keeps the simpler far-away versions of the mesh.
-func _with_leaf_middles(mesh: ArrayMesh) -> ArrayMesh:
+func _with_leaf_middles(mesh: ArrayMesh, wood: Mesh = null) -> ArrayMesh:
 	var out := ArrayMesh.new()
 	for s in mesh.get_surface_count():
 		var m := mesh.surface_get_material(s) as BaseMaterial3D
@@ -1156,6 +1157,8 @@ func _with_leaf_middles(mesh: ArrayMesh) -> ArrayMesh:
 						root[b] = root[root[b]]
 						b = root[b]
 					root[b] = a
+			var grown := PackedFloat32Array() # and how far it is from the limb it grows on
+			var heart := PackedVector3Array() # a branch: the middle of the wood beside each corner
 			var sum := PackedVector3Array()
 			sum.resize(vs.size())
 			var count := PackedInt32Array()
@@ -1168,29 +1171,40 @@ func _with_leaf_middles(mesh: ArrayMesh) -> ArrayMesh:
 				sum[a] += vs[i]
 				count[a] += 1
 			if m.resource_name.ends_with("cast_branches"):
-				# lengths of branch, not leaves: all scraps of one length go together
-				var lengths := {}
+				# lengths of branch, not leaves: the scraps of one length that touch go together
+				var cell := {}
 				for i in vs.size():
 					if root[i] == i:
-						var c := sum[i] / count[i]
-						lengths.get_or_add(Vector3i((c / BRANCH_LENGTH).floor()), []).append(i)
+						cell[i] = Vector3i((sum[i] / count[i] / BRANCH_LENGTH).floor())
+				var seen := {}
 				var into := PackedInt32Array(range(vs.size()))
-				for k in lengths:
-					var first: int = lengths[k][0]
-					for i in lengths[k].slice(1):
-						sum[first] += sum[i]
-						count[first] += count[i]
-						into[i] = first
 				for i in vs.size():
-					root[i] = into[root[i]]
+					var a := root[i]
+					while into[a] != a:
+						a = into[a]
+					var key := [cell[root[i]], Vector3i((vs[i] * 500.0).round())]
+					var b: int = seen.get_or_add(key, a)
+					while into[b] != b:
+						b = into[b]
+					if a != b:
+						into[a] = b
+						sum[b] += sum[a]
+						count[b] += count[a]
+				for i in vs.size():
+					var a := root[i]
+					while into[a] != a:
+						a = into[a]
+					root[i] = a
+				heart = _along(vs, root, sum, count)
+				grown = _from_limb(vs, wood)
 			var mids := PackedFloat32Array()
 			mids.resize(vs.size() * 4)
 			for i in vs.size():
-				var c := sum[root[i]] / count[root[i]]
+				var c := sum[root[i]] / count[root[i]] if heart.is_empty() else heart[i]
 				mids[i * 4] = c.x
 				mids[i * 4 + 1] = c.y
 				mids[i * 4 + 2] = c.z
-				mids[i * 4 + 3] = fposmod(root[i] * 0.618034, 1.0)
+				mids[i * 4 + 3] = fposmod(root[i] * 0.618034, 1.0) if heart.is_empty() else grown[i]
 			arrays[Mesh.ARRAY_CUSTOM0] = mids
 			flags = Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
 		var lods := {}
@@ -1206,6 +1220,68 @@ func _with_leaf_middles(mesh: ArrayMesh) -> ArrayMesh:
 			lods[l.edge_length] = list
 		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], lods, flags)
 		out.surface_set_material(s, m)
+	return out
+
+
+## The limbs of a tree that never fold: he climbs them.
+func _limbs(parts: Array) -> Mesh:
+	for p in parts:
+		var m: Material = p[0].surface_get_material(0)
+		if m and m.resource_name.ends_with("cast_wood"):
+			return p[0]
+	return null
+
+
+const NEAR_LIMB := 1.2
+
+
+## How far every corner is from the place where its branch leaves a limb;
+## NEAR_LIMB if there is none so near.
+static func _from_limb(vs: PackedVector3Array, wood: Mesh) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	out.resize(vs.size())
+	out.fill(NEAR_LIMB)
+	if wood == null:
+		return out
+	var limb := {}
+	for v in wood.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+		limb[Vector3i((v * 500.0).round())] = true
+	var joints := {} # cell -> the corners that branch and limb share
+	for v in vs:
+		if limb.has(Vector3i((v * 500.0).round())):
+			joints.get_or_add(Vector3i((v / NEAR_LIMB).floor()), {})[Vector3i((v * 8.0).round())] = v
+	for i in vs.size():
+		var c := Vector3i((vs[i] / NEAR_LIMB).floor())
+		for x in 3:
+			for y in 3:
+				for z in 3:
+					var k := c + Vector3i(x - 1, y - 1, z - 1)
+					if joints.has(k):
+						for v in joints[k].values():
+							out[i] = minf(out[i], vs[i].distance_to(v))
+	return out
+
+
+## For every corner of these lengths of branch the nearest place on the line
+## through the length, so that a branch can thin out to a point like a twig.
+static func _along(vs: PackedVector3Array, root: PackedInt32Array, sum: PackedVector3Array, count: PackedInt32Array) -> PackedVector3Array:
+	var way := PackedVector3Array() # of each length: from its middle towards its farthest corner
+	way.resize(vs.size())
+	for i in vs.size():
+		var off := vs[i] - sum[root[i]] / count[root[i]]
+		if off.length_squared() > way[root[i]].length_squared():
+			way[root[i]] = off
+	var line := PackedVector3Array() # and then the way all its corners lean, which is truer
+	line.resize(vs.size())
+	for i in vs.size():
+		var off := vs[i] - sum[root[i]] / count[root[i]]
+		line[root[i]] += off * off.dot(way[root[i]].normalized())
+	var out := PackedVector3Array()
+	out.resize(vs.size())
+	for i in vs.size():
+		var mid := sum[root[i]] / count[root[i]]
+		var d := line[root[i]].normalized()
+		out[i] = mid + d * (vs[i] - mid).dot(d)
 	return out
 
 
@@ -1230,7 +1306,7 @@ func _mm_build() -> void:
 				for part in e.parts:
 					var mm := MultiMesh.new()
 					mm.transform_format = MultiMesh.TRANSFORM_3D
-					mm.mesh = _see_through(part[0], name) if tree or name in TALL or name.begins_with("k_") or name in LITTLE else part[0]
+					mm.mesh = _see_through(part[0], name, _limbs(e.parts)) if tree or name in TALL or name.begins_with("k_") or name in LITTLE else part[0]
 					mm.instance_count = list.size()
 					for i in list.size():
 						mm.set_instance_transform(i, list[i] * part[1])

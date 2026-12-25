@@ -851,6 +851,10 @@ func say(who: String, what: String, secs := 6.0) -> void:
 	_say_t = secs
 
 
+func speaking() -> bool:
+	return say_box != null and say_box.visible and _say_t > 0.0
+
+
 ## How far a held button has got, 0 to 1.
 func hold(k: float) -> void:
 	_hold = k

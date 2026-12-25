@@ -11,7 +11,7 @@ uniform sampler2D orm_tex : hint_default_white, filter_linear_mipmap, repeat_ena
 uniform vec4 tint : source_color = vec4(1.0);
 uniform float cut = 0.0; // alpha cut-off; 0 for solid wood
 uniform float keeps = 0.0; // how much of its colour it keeps when the land sickens
-uniform float folds = 0.0; // leaves and twigs: CUSTOM0 = middle of the leaf, a random number; 2: branches
+uniform float folds = 0.0; // leaves and twigs: CUSTOM0 = middle of the leaf, a random number; 2: branches, whose every corner knows the heart of the wood beside it
 uniform float bows = 0.0; // low leafy plants bend when they are brushed against: how far their leaves reach, metres
 global uniform vec3 hero_chest;
 global uniform float hero_room; // how wide they fold open
@@ -22,6 +22,8 @@ varying float glad;
 
 void vertex() {
 	if (folds > 0.5) {
+		bool branch = folds > 1.5; // CUSTOM0.w is how far it is from the limb it grows on
+		float own = branch ? 0.4 : CUSTOM0.w;
 		// each leaf knows its own middle: it folds away whole, never in dots
 		vec3 mid = (MODEL_MATRIX * vec4(CUSTOM0.xyz, 1.0)).xyz;
 		vec3 eye = CAMERA_POSITION_WORLD;
@@ -29,20 +31,21 @@ void vertex() {
 		float len = max(length(dir), 0.01);
 		dir /= len;
 		float along = dot(mid - eye, dir);
-		float off = length(mid - eye - dir * along) / hero_room + CUSTOM0.w * 0.8;
+		float off = length(mid - eye - dir * along) / hero_room + own * 0.8;
 		float over = smoothstep(0.9, 2.2, len - along) * (1.0 - smoothstep(1.5, 2.7, off));
 		// right over his body even the near ones, or he is lost in the crown
 		over = max(over, smoothstep(0.35, 1.0, len - along) * (1.0 - smoothstep(1.15, 1.9, off)));
 		if (fight_ring.w > 0.0 && mid.y > fight_ring.y + 1.2 && eye.y > mid.y + 0.05) {
 			vec3 to = mid - eye;
 			vec2 lands = eye.xz + to.xz * (eye.y - fight_ring.y - 1.0) / -to.y; // what this leaf would hide
-			over = max(over, step(length(lands - fight_ring.xz), fight_ring.w + min(fight_ring.w, 1.0) * (5.0 + CUSTOM0.w * 1.5)));
+			float past = length(lands - fight_ring.xz) - fight_ring.w - min(fight_ring.w, 1.0) * (5.0 + own * 1.5);
+			over = max(over, branch ? 1.0 - smoothstep(0.0, 1.5, past) : step(past, 0.0));
 		}
-		if (folds > 1.5) over = smoothstep(0.0, 0.25, over); // a length of branch is there or gone, never crumpled
+		if (branch) over = smoothstep(0.0, 0.7, over) * smoothstep(0.05, 1.1, CUSTOM0.w); // a branch thins out to a point, like a twig, and never ends in a stump
 		VERTEX = mix(VERTEX, CUSTOM0.xyz, over);
 		// in more than a mild wind the crown stirs, each leaf in its own time
 		float stir = max(weather.z - 1.0, 0.0);
-		if (stir > 0.01 && folds < 1.5) {
+		if (stir > 0.01 && !branch) {
 			float gust = 0.6 + 0.4 * sin(TIME * 0.9 + mid.x * 0.11 + mid.z * 0.07);
 			vec3 sway = vec3(sin(TIME * 2.1 + mid.x * 0.5) + 0.5 * sin(TIME * 6.3 + CUSTOM0.w * 6.28), 0.5 * sin(TIME * 5.1 + CUSTOM0.w * 9.0), cos(TIME * 1.8 + mid.z * 0.5)) * stir * gust * 0.035;
 			VERTEX += (inverse(MODEL_MATRIX) * vec4(sway, 0.0)).xyz;

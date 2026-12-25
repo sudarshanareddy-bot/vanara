@@ -44,6 +44,7 @@ var hud: SliceHud
 var shown := "" ## the lesson on the screen
 var _line := ""
 var _k := 0.0
+var _foot := 0.0 ## how high the hint hangs
 var _shown_t := 0.0
 var _idle_t := 0.0
 var _rest := {} ## lesson -> when it may be shown again
@@ -126,7 +127,11 @@ func _process(dt: float) -> void:
 	_k = move_toward(_k, 1.0 if shown != "" and enabled else 0.0, real * 5.0)
 	_leaf_box.modulate.a = _k
 	if _k > 0.0:
-		_leaf_box.position = Vector2(lerpf(6.0, 26.0, ease(_k, 0.4)), size.y - 250.0)
+		var foot := size.y - 250.0
+		if hud.speaking(): # words are being said there: he hangs above them
+			foot = minf(foot, hud.say_box.position.y - 82.0)
+		_foot = foot if _k < 0.05 else lerpf(_foot, foot, 0.2)
+		_leaf_box.position = Vector2(lerpf(6.0, 26.0, ease(_k, 0.4)), _foot)
 		_leaf_box.size = Vector2(SliceUi.line_width(_line, SliceUi.body_font(), 24) + 86.0, 56)
 		_leaf_box.queue_redraw()
 
