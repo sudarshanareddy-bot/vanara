@@ -33,7 +33,7 @@ func _ready() -> void:
 		ap.play(c.get_slice(":", 0))
 		ap.seek(float(c.get_slice(":", 1)) if ":" in c else float(o.at), true)
 		if o.has("stand"): # in his own bearing
-			PolyStance.take(sk, who.trim_suffix("_empty").trim_suffix("_bare"))
+			PolyStance.take(sk, o.stand if o.stand != "1" else who.trim_suffix("_empty").trim_suffix("_bare"))
 	var ground := MeshInstance3D.new()
 	var disc := CylinderMesh.new()
 	disc.top_radius = 60.0

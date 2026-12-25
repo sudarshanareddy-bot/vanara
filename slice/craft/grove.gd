@@ -14,7 +14,7 @@ const WAYS := { ## how he does it: clip, from, the moment it gives, to, speed, b
 	"pluck": ["Knife_Throw", 0.05, 0.36, 0.6, 1.2, false],
 	"break": ["Overhead_Slam", 0.3, 0.76, 1.1, 1.6, false],
 	"pull": ["Rope_Pull", 0.0, 0.72, 1.0, 1.25, true],
-	"pray": ["Land_Hero", 0.42, 1.7, 2.1, 1.0, true],
+	"pray": ["Land_Hero", 0.42, 2.6, 3.2, 1.0, true],
 }
 const BIG := {"mango": 1.25, "coconut": 1.35, "bamboo": 1.0} ## larger than life, to be seen from the game's camera
 const FRUIT := {"mango": 0.2, "coconut": 0.2, "banana": 0.1}
@@ -196,12 +196,14 @@ func stop(h: SliceHero) -> void:
 	if h.gather.is_empty():
 		return
 	h.gather = {}
+	PolyStance.rise(h.skel)
 	h.stop_action()
 	h.anim.speed_scale = 1.0
 
 
 func _pray(h: SliceHero, g: Dictionary, dt: float) -> void:
-	if h.anim.current_animation_position > 0.55: # on one knee, head bowed
+	PolyStance.sit(h.skel) # on the ground, legs crossed, hands open
+	if h.anim.current_animation_position > 0.55:
 		h.anim.seek(0.55, true)
 		h.anim.speed_scale = 0.0
 	if not g.done and h._stick().length() > 0.5 and g.ct > 0.7:

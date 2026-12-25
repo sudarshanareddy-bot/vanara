@@ -529,12 +529,13 @@ func act(h: SliceHero) -> bool:
 	return true
 
 
-## He kneels, and says the name three times.
+## He sits down with crossed legs, and says the name three times.
 func chant(h: SliceHero, dt: float) -> void:
 	var g := h.gather
 	var s: SliceNameStone = g.stone
 	g.ct += dt
-	if h.anim.current_animation_position > 0.55: # head bowed
+	PolyStance.sit(h.skel) # legs crossed, hands open on his knees
+	if h.anim.current_animation_position > 0.55:
 		h.anim.seek(0.55, true)
 		h.anim.speed_scale = 0.0
 	if not g.done and h._stick().length() > 0.5 and g.ct > 0.5:

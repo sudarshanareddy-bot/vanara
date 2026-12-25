@@ -647,7 +647,11 @@ func talks(from: Node, level: SliceLevel) -> void:
 		if one != "" and k.id != one:
 			lv.story.said.append(k.id)
 			continue
-		await t._frames(6)
+		for spot in lv.story.d.cast.get(k.who, []): # they come when he is near
+			if lv.story.holds(spot.when):
+				h.mover.place(Vector3(spot.at[0], lv.height_at(spot.at[0], spot.at[1] - 4.0) + 0.1, spot.at[1] - 4.0))
+				h.position = h.mover.pos
+		await t._frames(30)
 		var f: Node3D = lv.story.fig_of(k.who)
 		if f == null: # he comes only once a step has begun
 			for spot in lv.story.d.cast.get(k.who, []):
@@ -661,6 +665,10 @@ func talks(from: Node, level: SliceLevel) -> void:
 			t._check(false, "%s: %s stands ready for \"%s\"" % [lv.plan.id, k.who, k.id])
 			lv.story.said.append(k.id)
 			continue
+		for q in 90: # he comes down out of a tree
+			if not (f is SliceVanara and f.leaping()):
+				break
+			await t._frames(1)
 		var at := f.position + Basis(Vector3.UP, f.rotation.y) * Vector3(0.3, 0, 2.3)
 		h.mover.place(Vector3(at.x, lv.height_at(at.x, at.z) + 0.1, at.z))
 		h.position = h.mover.pos

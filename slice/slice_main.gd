@@ -168,6 +168,9 @@ func _ready() -> void:
 	if "--slice-fight" in args:
 		add_child(load("res://slice/tests/fight_shots.gd").new())
 		return
+	if "--slice-group" in args:
+		add_child(load("res://slice/tests/group_shot.gd").new())
+		return
 	if "--slice-blockyfilm" in args:
 		add_child(load("res://slice/tests/blocky_film.gd").new())
 		return

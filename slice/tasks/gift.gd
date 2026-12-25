@@ -34,6 +34,9 @@ func build() -> void:
 		d.goal = "Pray to " + SliceGifts.book()[d.gives].god
 
 
+var _sat := false ## he sits here now, his weapon put away
+
+
 func goals() -> Array:
 	return [] if done or waits() else [_at(d.area)]
 
@@ -44,11 +47,22 @@ func tick(dt: float) -> bool:
 	var h := lv.hero
 	var at := _at(d.area)
 	var far := (h.position - at).length()
+	if _sat and not PolyStance.seated(h.skel) and _hold <= 0.0:
+		_sat = false
+		h._hands_free(false)
 	_light.light_energy = 1.5 + 0.5 * sin(lv.elapsed * 2.0)
 	if not entered and far < 9.0:
 		_enter()
-	if far < 2.6 and h.mover.grounded() and _held("Pray", at, dt, 1.8):
-		pray()
+	if far < 2.6 and h.mover.grounded():
+		if _held("Pray", at, dt, 2.4):
+			PolyStance.sit(h.skel, 2.2)
+			get_tree().create_timer(2.9).timeout.connect(func() -> void: h._hands_free(false))
+			pray()
+		elif _hold > 0.0: # seated before the stone, legs crossed
+			PolyStance.sit(h.skel, 0.3)
+			if not _sat:
+				_sat = true
+				h._hands_free(true)
 	lv.hud.objective(d.goal)
 	return not done
 
