@@ -96,6 +96,11 @@ Build reviewed: Combo Test 3, commit c0ba857 (25 Dec, 16:50). Items first seen o
 | 81 | B | The Gates of Lanka Open (level 32) | Lanka's wall and gate are magnificent, but only in Indrajit's arena. Before that the first battle of the war is some ten fighters on a meadow with bright green bushes. | The wall in view from the first step, both lines standing, smoke, broken ladders, few plants. | Looks, plan | sent | 32-first-day |
 | 82 | B | Flames in the air | Loose flames still hang in the air or stand on the ground where a rakshasa died (levels 32 and 33). | A few embers that rise and go out within a second. | Fights | sent | 32-first-day, 33-serpents |
 | 83 | C | First talk, level 32 | Angada looks down so far that his hair hides his face while he speaks. | Face to the one he speaks to. | Looks | sent | 32-first-day |
+| 84 | A | Narantaka's Charge (level 38), the fight | His horse vanishes and comes back. While he "reels in the saddle" he stands or crouches on the ground and no horse is anywhere; seconds later he sits on it again. Only at the first third of his life does the text say that the horse has fallen. | The horse stays under him through every move until it falls, and that fall is seen. | Fights, Looks | sent | 38-narantaka |
+| 85 | B | Nila (level 35; also 10 and others that use him) | "Find the real Nila", "put a hand on his shoulder", and there stand four women: Nila wears Chapala's body, hardly recoloured. Seen beside Chapala herself. | His own body: a young vanara commander, red like fire, son of Agni. A recoloured man from the crowd is enough at first. | Looks | sent | 35-vajra |
+| 86 | B | Kumbhakarna Awakes (level 36) | "He has stepped over the wall of Lanka, tall as a mountain, and the whole host flees from him." He is nowhere to be seen, and a few vanaras stand on a meadow. | His dark shape in the haze behind the wall from the first step, nearer each time; the ground shakes; dozens run past Angada. | Looks | sent | 36-rally |
+| 87 | C | Diamond Tusk (level 35), when he tears out his crystals | The camera stands behind the dust wall of the arena; one sees only grey streaks. | The dust wall thins before the camera. | Fights | sent | 35-vajra |
+| 88 | B | The Fall of Kumbhakarna (level 37), before the fight | "Bring ropes to the three companies": the rings lie on an empty field, and nobody takes the rope. The climb itself is good now. | A handful of vanaras at each place who take the rope and stretch it; these ropes then hold the giant. | Looks | sent | 37-kumbhakarna |
 
 ## Seen only small, look again after the build
 
@@ -104,4 +109,4 @@ Build reviewed: Combo Test 3, commit c0ba857 (25 Dec, 16:50). Items first seen o
 ## Progress
 
 The review goes on since Combo Test 3 is out (25 Dec, 16:56 Stockholm time).
-Seen so far: levels 1 to 34 (level 21 without the end of the fight). Next: 35 and on in order.
+Seen so far: levels 1 to 38 (21, 37 and 38 without the end of the fight). Next: 39 and on in order.
