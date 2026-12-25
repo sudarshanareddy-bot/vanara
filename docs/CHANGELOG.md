@@ -89,7 +89,7 @@ My choice: some lines are ours, not Valmiki's, to join the verses: Vibhishana's 
 - Clearer light in the polygon look: less haze by day and night, and a boss fight is no longer lost in fog. My choice.
 - When somebody speaks from more than 6 metres away the picture goes to him, so you see who is speaking.
 - Cards such as "Uprooted tree" and small notes no longer lie over a played scene or over a boss's last words. They wait until it is over.
-- In "Ravana's Last Offer" the question to Nala is asked by Angada, no longer by Nala himself.
+- In "Rama's Anger" the question to Nala is asked by Angada, no longer by Nala himself.
 - "Test level" is gone from the first page of the whole-journey build: Play, Levels, Settings, More, Quit.
 - A new guide comes with the build, with what to look at first.
 
