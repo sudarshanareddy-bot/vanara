@@ -101,6 +101,7 @@ func goals() -> Array:
 
 ## The sea carries the boats up and down until it stands still round them.
 func _process(_dt: float) -> void:
+	_unbar()
 	if d.get("what", "") != "boat" or lv.sea == null:
 		return
 	for i in _nodes.size():
@@ -169,7 +170,7 @@ func tick(dt: float) -> bool:
 			break
 	if got.size() == _nodes.size():
 		_finish()
-		_process(0.0) # at once: the scene that may follow stands on the bare ground
+		_unbar() # at once: the scene that may follow stands on the bare ground
 		return false
 	if d.by != "":
 		_tell(h)
@@ -214,7 +215,7 @@ func _touches(i: int, more := 0.0) -> bool:
 
 
 ## The light has passed over her: stone and cloth are left to the scene that follows.
-func _process(_dt: float) -> void:
+func _unbar() -> void:
 	if _wall and done and _wall.y1 > _wall.y0:
 		_wall.y1 = _wall.y0
 		_show()

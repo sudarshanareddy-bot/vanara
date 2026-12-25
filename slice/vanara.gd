@@ -37,6 +37,7 @@ var stride := 3.6 ## metres a second at which his feet do not slide in "Jog_Fwd"
 var _furs: Array[MeshInstance3D] = []
 var _tail: Node3D
 var _layers := 0
+var wakeful := false ## one whose steps are felt even when nobody sees him
 var dozing := false
 var bare: bool: ## a person: no fur, no tail
 	get: return LOOKS[look].get("bare", false)
@@ -274,7 +275,7 @@ static func tail_mesh() -> ArrayMesh:
 ## crowd cost more time than everything else in a big camp.
 func _doze() -> void:
 	var cam := get_viewport().get_camera_3d()
-	var off := cam != null and action == "" and _path.is_empty() and cam.global_position.distance_squared_to(global_position) > 200.0 \
+	var off := not wakeful and cam != null and action == "" and _path.is_empty() and cam.global_position.distance_squared_to(global_position) > 200.0 \
 		and not get_parent() is SliceScene and not cam.is_position_in_frustum(global_position + Vector3(0, 0.2, 0)) and not cam.is_position_in_frustum(global_position + Vector3(0, 2.0, 0))
 	if off != dozing:
 		dozing = off

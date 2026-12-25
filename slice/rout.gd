@@ -27,6 +27,7 @@ func setup(level: SliceLevel) -> void:
 	if not g.is_empty():
 		giant = SliceVanara.new()
 		giant.set_meta("who", g.who)
+		giant.wakeful = true
 		add_child(giant)
 		giant.setup(g.who)
 		_tall = giant.model.scale.y
