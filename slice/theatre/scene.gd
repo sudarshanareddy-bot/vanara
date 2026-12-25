@@ -748,8 +748,8 @@ func _answer(many: int, secs: float) -> void:
 
 static func _soft() -> GradientTexture2D:
 	var g := Gradient.new()
-	g.colors = [Color(1, 1, 1, 1), Color(0.35, 0.35, 0.35, 0.35), Color(0, 0, 0, 0)]
-	g.offsets = [0.0, 0.28, 1.0]
+	g.colors = PackedColorArray([Color(1, 1, 1, 1), Color(0.42, 0.42, 0.42, 0.42), Color(0.1, 0.1, 0.1, 0.1), Color(0, 0, 0, 0)])
+	g.offsets = PackedFloat32Array([0.0, 0.07, 0.35, 1.0])
 	var t := GradientTexture2D.new()
 	t.gradient = g
 	t.fill = GradientTexture2D.FILL_RADIAL
