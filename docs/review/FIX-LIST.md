@@ -57,7 +57,7 @@ Build reviewed: Combo Test 3, commit c0ba857 (25 Dec, 16:50). Items first seen o
 | 42 | B | Speech of three lines (Jambavan, level 8) | It runs into the goal line at the right; both hard to read. | Speech never over the goal: narrower band, two lines at most. | Words | fixed 06f2bf0, judge Jambavan's long line | 08-armies |
 | 43 | B | Rock beside the cages (level 8), the old gate in the monsoon | Stone stretched and blurred, looks melted, right beside sharp grass. | The same clean rock as the new cliffs. | Looks | sent | 08-armies, 06-monsoon |
 | 44 | C | Prayer scenes (Vayu, Indra) | Kneeling Angada sinks to the lower edge, and the god's words lie across him. | Camera a little lower and nearer, whole kneeling figure above the words. | Fights | sent | 06-monsoon |
-| 45 | B | Falling stones (The Duel) | The warning on the ground is a glowing orange lava disc with a burning rim, like a magic gate. Stones break off a wall here, nothing burns. | The stone's own dark shadow that grows, dust and small pebbles falling first, then the stone. | Fights | sent | 04-duel |
+| 45 | B | Falling stones (The Duel, level 18 all the way) | The warning on the ground is a glowing orange lava disc with a burning rim, like a magic gate. Stones break off a wall here, nothing burns. | The stone's own dark shadow that grows, dust and small pebbles falling first, then the stone. | Fights | sent | 04-duel |
 | 46 | B | Rain on paved ground (level 7) | The puddles are jet black flat blotches, like burnt holes in the paving. | Wet stone that shines softly, with puddles that mirror the sky and lamps; same mend as No 39. | Looks | sent | 07-spy |
 | 47 | C | Chase of the spy (level 7) | His name lies over the map and the goal line, and the distance stands twice: "8 m · 8 m". | Name only at the marker, one distance. | Words | fixed 06f2bf0, not yet seen | 07-spy |
 | 48 | C | Companions | Chapala stops inside or right against Angada, seen three times in one level. | She keeps two steps away, beside or behind. | Fights | sent | 07-spy |
@@ -71,6 +71,9 @@ Build reviewed: Combo Test 3, commit c0ba857 (25 Dec, 16:50). Items first seen o
 | 56 | C | Golden levels (14, 15) | Pale stone burns out to white-yellow, the carving is lost. | A little less light on stone there. | Looks | sent | 15-guardian |
 | 57 | A | Sampati (level 16) | The text says that he is as old as the hills and the sun has burned his wings away. On the screen lies a wine-red American bald eagle with huge whole wings: flat, one colour, without feathers. On the way down he flaps and glides over the ground as big as a house, and Angada stands inside him. | A very old Indian vulture, grey and bent, with bare burnt stumps, who walks slowly step by step and leans on Angada. At the end his wings grow again, as in Valmiki. | Looks | sent | 16-sampati |
 | 58 | A | How Far Can You Leap (level 17) | "Cross the leaping stones" and "Cross the high stones", but there is no stone and no sea: Angada runs along flat sand through rows of glowing balls. The whole level is over in 40 seconds, right before Hanuman's great leap. | Rocks standing in the surf, low ones first, then high ones, with waves between them; whoever misses falls into the water and climbs out. The open sea always in view, too wide for anyone. | Looks (stones, sea), Fights (water) | sent | 17-leap |
+| 59 | B | Mount Mahendra (level 18), Hanuman's great leap | "He stood on the summit with his face to the sea", and he stands on a lawn with his face to a rock wall. The way up is a flat garden path, nothing of a mountain that groans. One of the greatest moments of the Ramayana. | A bare rocky summit above the open sea, wind and clouds; he looks out over the water to the horizon and leaps there. | Looks | sent | 18-mahendra |
+| 60 | B | The quarry (level 25), the shrine | "Rebuild the shrine" ends as four flat slabs lying loose on the ground, and Vishvakarma thanks him for a rebuilt house. The sledge for the stones is only rings on the ground. | With each stone the small shrine grows: base, wall, roof, spire. A wooden sledge that fills up. | Looks | sent | 25-quarry |
+| 61 | C | Level 18, the trapped animals | "Free the trapped animals" are toy birds in lamp-like cages. | Say "birds", or set deer in the traps. | Words | sent | 18-mahendra |
 
 ## Seen only small, look again after the build
 
@@ -79,4 +82,4 @@ Build reviewed: Combo Test 3, commit c0ba857 (25 Dec, 16:50). Items first seen o
 ## Progress
 
 The review goes on since Combo Test 3 is out (25 Dec, 16:56 Stockholm time).
-Seen so far: levels 1 to 16. Next: 17 and on in order.
+Seen so far: levels 1 to 18 and 25. Next: 19 and on in order.
