@@ -169,7 +169,8 @@ func _new_look() -> void:
 		anim.add_animation_library("", SliceRakshasa.clips(skel, look.body))
 		SliceRakshasa.dress(meshes, look.body, look.tints[randi() % look.tints.size()])
 	anim_names = {"idle": look.idle, "walk": look.get("walk", "Walk"), "run": look.run}
-	if flat and look.idle == "Idle": # the plain "Idle" puts a hand on the hip: no rakshasa waits for a fight like that
+	if flat and look.idle == "Idle" and look.get("poly", "") != "kumbhakarna_empty": # (he is climbed: his every pose is measured)
+		# the plain "Idle" puts a hand on the hip: no rakshasa waits for a fight like that
 		PolyStance.take(skel, "brute" if look.right == "club" or look.body == "brute" and look.right != "parashu" else "lord", anim)
 	for side in [["R", look.right], ["L", look.left]]:
 		if side[1] != "":
