@@ -23,7 +23,7 @@ func _ready() -> void:
 			o[a.get_slice("=", 0)] = a.get_slice("=", 1)
 	var main := get_parent()
 	main.films = false
-	main._begin()
+	await main._begin()
 	main.hud.fade.color.a = 0.0
 	main.hud.visible = false
 	var lv: SliceLevel = main.level

@@ -17,7 +17,7 @@ func _ready() -> void:
 			dir = "res://shots/" + a.substr(4)
 	DirAccess.make_dir_recursive_absolute(dir)
 	var main := get_parent()
-	main._begin()
+	await main._begin()
 	main.hud.fade.color.a = 0.0
 	var lv: SliceLevel = main.level
 	var h := lv.hero

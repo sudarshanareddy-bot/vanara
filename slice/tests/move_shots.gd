@@ -48,7 +48,7 @@ func _ready() -> void:
 	var main := get_parent()
 	if stills:
 		main.level.apply_quality(1 if "medium" in OS.get_cmdline_user_args() else 0)
-	main._begin()
+	await main._begin()
 	main.hud.fade.color.a = 0.0
 	main.hud.story_box.visible = false
 	lv = main.level

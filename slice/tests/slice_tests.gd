@@ -19,37 +19,37 @@ func _ready() -> void:
 	var lv: SliceLevel = main.level
 	var only := OS.get_cmdline_user_args()
 	if "part=fight" in only:
-		main._begin()
+		await main._begin()
 		await _frames(5)
 		await load("res://slice/tests/fight_tests.gd").new().run(self, lv)
 		return _done()
 	if "part=allies" in only:
-		main._begin()
+		await main._begin()
 		await _frames(5)
 		await load("res://slice/tests/ally_tests.gd").new().run(self, lv)
 		return _done()
 	if "part=craft" in only:
-		main._begin()
+		await main._begin()
 		await _frames(5)
 		await load("res://slice/tests/craft_tests.gd").new().run(self, lv)
 		return _done()
 	if "part=traps" in only:
-		main._begin()
+		await main._begin()
 		await _frames(5)
 		await load("res://slice/tests/trap_tests.gd").new().run(self, lv)
 		return _done()
 	if "part=bhakti" in only:
-		main._begin()
+		await main._begin()
 		await _frames(5)
 		await load("res://slice/tests/devotion_tests.gd").new().run(self, lv)
 		return _done()
 	if "part=sky" in only:
-		main._begin()
+		await main._begin()
 		await _frames(5)
 		await load("res://slice/tests/sky_tests.gd").new().run(self, lv)
 		return _done()
 	if "part=mood" in only:
-		main._begin()
+		await main._begin()
 		await _frames(5)
 		await load("res://slice/tests/mood_tests.gd").new().run(self, lv)
 		return _done()
@@ -85,47 +85,47 @@ func _ready() -> void:
 		_check(lv.plan.trouble == "", "%s is read and checked" % lv.plan.id)
 		return _done()
 	if "part=tasks" in only: # with level=mango_groves
-		main._begin()
+		await main._begin()
 		await _frames(5)
 		await load("res://slice/tests/task_tests.gd").new().run(self, lv)
 		return _done()
 	if "part=first" in only: # with [level=<id>] [secs=90] [every=2.5] [skip=0]: the start of a level as a newcomer sees it, in pictures
-		main._begin()
+		await main._begin()
 		await _frames(5)
 		await load("res://slice/tests/walk_tests.gd").new().newcomer(self, lv)
 		return _done()
 	if "part=scene" in only: # with level=<id>, take=<step>: a great moment by itself
-		main._begin()
+		await main._begin()
 		await _frames(5)
 		await load("res://slice/tests/walk_tests.gd").new().scene(self, lv)
 		return _done()
 	if "part=talks" in only: # with level=<id>: a picture of every line that is spoken there
-		main._begin()
+		await main._begin()
 		await _frames(5)
 		await load("res://slice/tests/walk_tests.gd").new().talks(self, lv)
 		return _done()
 	if "part=walk" in only: # with level=<id>: a robot plays it from the first step to the last
-		main._begin()
+		await main._begin()
 		await _frames(5)
 		await load("res://slice/tests/walk_tests.gd").new().run(self, lv)
 		return _done()
 	if "part=blows" in only: # with level=<id>: a monkey at the buttons, and is anything where nothing can be?
-		main._begin()
+		await main._begin()
 		await _frames(5)
 		await load("res://slice/tests/blow_probe.gd").new().run(self, lv)
 		return _done()
 	if "part=careless" in only: # with level=<id>: real pad presses without any sense
-		main._begin()
+		await main._begin()
 		await _frames(5)
 		await load("res://slice/tests/careless_tests.gd").new().run(self, lv)
 		return _done()
 	if "part=winding" in only: # with level=<id>: is any shape inside out?
-		main._begin()
+		await main._begin()
 		await _frames(5)
 		await load("res://slice/tests/winding_tests.gd").new().run(self, lv)
 		return _done()
 	if "part=soak" in only: # with level=<id>: a monkey at the buttons, and is anything where nothing can be?
-		main._begin()
+		await main._begin()
 		await _frames(5)
 		await load("res://slice/tests/soak_tests.gd").new().run(self, lv)
 		return _done()
@@ -144,7 +144,7 @@ func _ready() -> void:
 			await load("res://slice/tests/save_tests.gd").new().across(self, lv, a.substr(5))
 			return _done()
 	if "part=stealth" in only:
-		main._begin()
+		await main._begin()
 		await _frames(5)
 		await load("res://slice/tests/stealth_tests.gd").new().run(self, lv)
 		return _done()
@@ -155,7 +155,7 @@ func _ready() -> void:
 	_check(lv.wildlife.size() >= 2, "wildlife placed")
 	for a in lv.wildlife:
 		_check(lv.corruption_at(a.home.x, a.home.z) < 0.3, "%s lives in healthy jungle" % a.kind)
-	main._begin()
+	await main._begin()
 	await _frames(5)
 	var h := lv.hero
 	_check(h.visible and lv.mode == "play", "play starts")
@@ -270,7 +270,7 @@ func _journey(lv: SliceLevel) -> void:
 			main.open_level(a.substr(5), "start")
 			return
 	main.next_place = ""
-	main._begin("start")
+	await main._begin("start")
 	await _frames(5)
 	await load("res://slice/tests/walk_tests.gd").new().run(self, lv)
 	_check(int(SliceSave.part("levels", {}).get(id, {}).get("done", 0)) > 0, "%s is kept as finished" % id)
@@ -419,7 +419,7 @@ func _trial(lv: SliceLevel) -> void:
 			_check(lv.plan.title == "Tried Out" and not lv.draft, "Play builds the level as it lies on the desk")
 			_was = JSON.stringify(SliceSave.data)
 			SliceSave.part("bag", {"wood": 0}).wood = 7
-			main._begin()
+			await main._begin()
 			await _frames(5)
 			_check(Vector2(lv.hero.position.x - 2, lv.hero.position.z - 60).length() < 3.0, "and begins where the editor looked")
 			lv.progress.want()

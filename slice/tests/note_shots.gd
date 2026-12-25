@@ -5,7 +5,7 @@ extends Node
 func _ready() -> void:
 	var main := get_parent()
 	var bad := 0
-	main._begin()
+	await main._begin()
 	for i in 20:
 		await get_tree().process_frame
 	var dir := SliceNotes.folder()

@@ -28,7 +28,7 @@ func _ready() -> void:
 		if a.begins_with("only="):
 			only = a.substr(5).split(",")
 	var main := get_parent()
-	main._begin()
+	await main._begin()
 	main.hud.visible = false
 	var lv: SliceLevel = main.level
 	var h := lv.hero

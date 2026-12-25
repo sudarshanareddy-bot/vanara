@@ -30,7 +30,7 @@ func _ready() -> void:
 		print("film done menu: ", main.level.plan.id, " ", main.level.mode, " films ", main.film.playing(), " goal: ", main.level.missions.filter(func(m): return not m.done)[0].d.goal)
 		return get_tree().quit()
 	main.films = false
-	main._begin()
+	await main._begin()
 	main.hud.fade.color.a = 0.0
 	main.hud.visible = false
 	lv = main.level

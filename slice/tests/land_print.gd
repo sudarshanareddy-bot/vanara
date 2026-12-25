@@ -43,7 +43,7 @@ func _ready() -> void:
 			_line("meadow", [c.position, c.multimesh.instance_count])
 	for f in get_tree().get_nodes_in_group("camp_fire"):
 		_line("fire", f.position)
-	main._begin()
+	await main._begin()
 	await get_tree().process_frame
 	for d in lv.demons:
 		_line("rakshasa", [d.kind, d.group, d.get_meta("post"), d.home, d.beat, d.looks])
