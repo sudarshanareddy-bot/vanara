@@ -414,7 +414,7 @@ func _draw_board() -> void:
 	_draw_weapon(h, Vector2(s.x - 96, s.y - 92))
 	_draw_mark()
 	_draw_task(s)
-	_draw_gift(Vector2(712, s.y - 66))
+	_draw_gift(Vector2(616, s.y - 66))
 	_draw_feed(s)
 	_draw_band()
 
@@ -655,6 +655,16 @@ func _draw_weapon(h: SliceHero, at: Vector2) -> void:
 
 
 ## The gift of a god: the god's own sign, and a ring that fills until it can be used.
+## Kept: a picture loaded only for one drawing is gone before it is shown.
+var _signs := {}
+
+
+func _god_sign(id: String) -> Texture2D:
+	if not _signs.has(id):
+		_signs[id] = load("res://slice/ui/icons/gods/%s.svg" % id)
+	return _signs[id]
+
+
 func _draw_gift(at: Vector2) -> void:
 	var g := level.gifts
 	if g.now() == "":
@@ -662,11 +672,11 @@ func _draw_gift(at: Vector2) -> void:
 	var k := g.ready_share()
 	var c := g.col()
 	board.draw_circle(at, 34.0, Color(SliceUi.SHADE, 0.84), true, -1.0, true)
-	board.draw_arc(at, 34.0, -PI / 2, -PI / 2 + TAU * k, 48, c, 4.0, true)
-	board.draw_texture_rect(load("res://slice/ui/icons/gods/%s.svg" % g.now()), Rect2(at - Vector2(24, 24), Vector2(48, 48)), false, Color(c.lightened(0.25), 0.35 + 0.65 * float(k >= 1.0)))
+	board.draw_texture_rect(_god_sign(g.now()), Rect2(at - Vector2(24, 24), Vector2(48, 48)), false, Color(c.lightened(0.25), 0.35 + 0.6 * float(k >= 1.0)))
+	board.draw_arc(at, 34.0, -PI / 2, -PI / 2 + TAU * minf(k, 0.999), 48, c, 4.0, true)
 	if show_buttons:
 		SliceUi.draw_glyph(board, "s_gift", at + Vector2(28, 28), 19)
-	SliceUi.draw_line(board, at + Vector2(44, -4), SliceGifts.title(g.now()), font_body, 19, Color(SliceUi.IVORY, 0.55 + 0.45 * k), 5)
+	SliceUi.draw_line(board, at + Vector2(44, -4), SliceGifts.title(g.now()), font_body, 19, Color(SliceUi.IVORY, (0.55 + 0.45 * k) * (1.0 - clampf(_eye * 2.0, 0.0, 1.0))), 5) # the word of the eye stands there too
 
 
 func _centre(ci: CanvasItem, t: String, at: Vector2, size: int, col: Color) -> void:

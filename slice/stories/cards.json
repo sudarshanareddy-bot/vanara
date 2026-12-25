@@ -71,7 +71,8 @@
 		"pushpaka",
 		"shukafree",
 		"armlets",
-		"kingangada"
+		"kingangada",
+		"sushena"
 	],
 	"cards": {
 		"vanaras": {
@@ -641,6 +642,14 @@
 			"picture": "kishkindha",
 			"view": [0.5, 0.45, 0.8],
 			"text": "Years later, when Rama's time on earth came to its end, Sugriva wished to go with him. Before he left he made Angada king of Kishkindha.\n\nThat is the last that Valmiki tells of him: the boy whose father was shot from behind a tree, who sat down on a beach to die, whose foot nobody could move. He became king, and he was given the kingdom by the uncle he had once feared the most."
+		},
+		"sushena": {
+			"title": "The Physician of the Vanaras",
+			"tag": "Valmiki",
+			"where": "Yuddha Kanda 74 and 101",
+			"picture": "grove",
+			"view": [0.5, 0.5, 0.6],
+			"text": "Sushena, father of Queen Tara, is the healer of the vanara host. When Lakshmana lies as if dead on the field of Lanka, it is Sushena who feels that life has not left him, and who names the herbs that Hanuman must bring from the northern mountain.\n\nNeem, turmeric, honey and the sap of the banyan are still used in Ayurveda, India's old science of life."
 		}
 	}
 }

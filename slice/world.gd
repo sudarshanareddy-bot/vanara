@@ -672,7 +672,9 @@ func walk(from: Vector3, to: Vector3, radius: float, inside := false) -> Diction
 		var g := grad(ahead.x, ahead.z)
 		if flung or not shy and not lids.is_empty() and _on_lid(ahead):
 			g = Vector2.ZERO
-		if g.length() > STEEP and absf(g.dot(Vector2(step.x, step.z).normalized())) > 0.3:
+		if g.length() > STEEP and g.dot(Vector2(step.x, step.z)) < 0.0 and grad(from.x, from.z).length() > STEEP * 0.75:
+			pass # he already stands on the steep bank: down is always open, or he would be held there
+		elif g.length() > STEEP and absf(g.dot(Vector2(step.x, step.z).normalized())) > 0.3:
 			var side := Vector2(-g.y, g.x).normalized()
 			var along := side * side.dot(Vector2(step.x, step.z))
 			to = from + Vector3(along.x, 0, along.y)

@@ -2,7 +2,7 @@
 	"about": "Calling the Armies",
 	"cast": {
 		"chapala": [{"when": ["!said:count"], "at": [1.6, 1.6], "yaw": 225}],
-		"hanuman": [{"when": ["done:wind", "!done:beacon_fire"], "at": [-5, 69], "yaw": 225}, {"when": ["done:beacon_fire"], "at": [1, 98], "yaw": 56}],
+		"hanuman": [{"when": ["done:gap", "!done:beacon_fire"], "at": [-5, 69], "yaw": 225}, {"when": ["done:beacon_fire"], "at": [1, 98], "yaw": 56}],
 		"jambavan": [{"when": ["done:beacon_fire"], "at": [7, 98], "yaw": 304}]
 	},
 	"talks": [
@@ -33,6 +33,6 @@
 			]
 		}
 	],
-	"barks": [{"id": "b0", "when": ["done:wind"], "who": "hanuman", "says": "That is my father's voice. He has chosen well."}],
-	"earned": [{"card": "tribes", "when": ["said:count"]}, {"card": "vayuson", "when": ["done:wind"]}]
+	"barks": [{"id": "b0", "when": ["done:gap"], "who": "hanuman", "says": "That is my father's voice. He has chosen well."}],
+	"earned": [{"card": "tribes", "when": ["said:count"]}, {"card": "vayuson", "when": ["done:gap"]}]
 }

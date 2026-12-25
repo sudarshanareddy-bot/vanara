@@ -61,6 +61,8 @@ func setup(level: SliceLevel) -> void:
 		if book.has(q[0]) and q[0] != "_":
 			var th := lay(q[0], lv.ground([q[1], q[2]]))
 			th.placed = true
+	if lv.plan.d.loose.is_empty() and not lv.plan.d.realm in ["court"]:
+		_strew.call_deferred()
 	_build_aim()
 
 
@@ -395,7 +397,14 @@ func _pose(th: Thing, at: Vector3, roll: float) -> void:
 
 
 # ------------------------------------------------------------------ every frame
+var _runs := Vector3.ZERO ## how fast he goes, in truth
+var _ran_from := Vector3.INF
+
+
 func tick(dt: float) -> void:
+	if dt > 0.0:
+		_runs = ((lv.hero.position - _ran_from) / dt).limit_length(12.0) if _ran_from != Vector3.INF else Vector3.ZERO
+		_ran_from = lv.hero.position
 	_tick_held(dt)
 	for th: Thing in all.duplicate():
 		th.t += dt
@@ -409,11 +418,140 @@ func tick(dt: float) -> void:
 				_fly(th, dt)
 			"rolls":
 				_roll(th, dt)
+			"lies":
+				if th.kind != "body" and th.t > 0.3:
+					_nudged(th, dt)
 			"gone":
 				if th.t > float(th.d.again) and th.placed and lv.hero.position.distance_to(th.home) > 9.0:
 					_rest(th, th.home)
 	_watch_bodies()
 	_tick_fires(dt)
+
+
+const WEIGHT := {"stone": 0.5, "pot": 0.35, "firepot": 0.35, "log": 2.2, "boulder": 6.0}
+
+
+## Whoever runs into a thing pushes it: a pot rolls off, a boulder holds him up.
+func _nudged(th: Thing, _dt: float) -> void:
+	var at := th.node.global_position
+	if at.distance_squared_to(lv.hero.position) > 900.0:
+		return
+	var heavy: float = WEIGHT.get(th.kind, 0.0)
+	if heavy <= 0.0:
+		return
+	var r: float = float(th.d.r)
+	var h := lv.hero
+	if h.mover.grounded() and h.takedown.is_empty() and not busy():
+		_met_by(th, h.position, h.radius, _runs, at, r, heavy, func(v: Vector3) -> void: h.mover.shove(v))
+	for d in lv.demons:
+		if th.state == "lies" and is_instance_valid(d) and not d.dead and d.visible and d.fly == Vector3.ZERO and d.state in ["chase", "windup", "strike", "recover"]:
+			_met_by(th, d.position, d.radius, d.forward() * d.speed, at, r, heavy * (0.4 if d.heavy() else 1.0), func(v: Vector3) -> void: d.nudge(v))
+
+
+func _met_by(th: Thing, who: Vector3, thick: float, v: Vector3, at: Vector3, r: float, heavy: float, back: Callable) -> void:
+	var to := (at - who) * Vector3(1, 0, 1)
+	var far := to.length()
+	if far > thick + r * 0.8 or absf(who.y - (at.y - r)) > 0.7:
+		return
+	var out := to / far if far > 0.01 else Vector3.BACK
+	var into := v.dot(out)
+	if heavy > 4.0: # he goes round it
+		back.call(-out * (thick + r * 0.8 - far))
+		if into < 5.0:
+			return
+	elif into < 0.8:
+		return
+	knock(th, out * into * clampf(1.25 / (0.7 + heavy * 0.6), 0.12, 1.2), 0.9 / (0.6 + heavy))
+
+
+## A thing that lay there is on its way: pushed, struck, or hit by another.
+func knock(th: Thing, v: Vector3, up := 1.0) -> void:
+	if th.state != "lies" or not WEIGHT.has(th.kind):
+		return
+	th.struck.clear()
+	th.vel = v + Vector3(0, up, 0)
+	th.state = "rolls"
+	th.t = 0.0
+	th.home = th.home if th.placed else th.node.global_position
+	if v.length() > 1.5:
+		lv.audio.play_at("step", th.node.global_position, -8.0, 1.5 if th.kind in ["pot", "firepot"] else 0.8)
+
+
+## His blow reaches what lies there too: a clay pot flies to pieces, a stone flies off.
+func hit(h: SliceHero, c: Dictionary) -> void:
+	for th: Thing in all.duplicate():
+		if th.state != "lies" or not WEIGHT.has(th.kind):
+			continue
+		var to: Vector3 = (th.node.global_position - h.position) * Vector3(1, 0, 1)
+		var far := to.length() - float(th.d.r)
+		if far > minf(float(c.range), 3.4) or absf(th.node.global_position.y - h.position.y) > 1.6:
+			continue
+		if c.shape in ["arc", "line"] and to.length() > 0.5 and rad_to_deg(h.forward().angle_to(to)) > (75.0 if c.shape == "arc" else 35.0):
+			continue
+		_blown(th, to.normalized(), float(c.dmg))
+
+
+## Something strong goes over the place: wind, a boss's blow on the ground, the sea.
+func blast(at: Vector3, r: float, power: float) -> void:
+	for th: Thing in all.duplicate():
+		if th.state == "lies" and WEIGHT.has(th.kind):
+			var to: Vector3 = (th.node.global_position - at) * Vector3(1, 0, 1)
+			if to.length() < r and absf(th.node.global_position.y - at.y) < 2.0:
+				_blown(th, to.normalized() if to.length() > 0.1 else Vector3.BACK, power * (1.3 - to.length() / r))
+
+
+func _blown(th: Thing, out: Vector3, power: float) -> void:
+	if th.d.get("breaks", false) and power > 9.0:
+		th.struck.clear()
+		th.vel = out * 6.0
+		return _land(th, th.node.global_position, true)
+	var heavy: float = WEIGHT[th.kind]
+	knock(th, out * clampf(power * 0.32 / (0.5 + heavy * 0.5), 0.0, 10.0), clampf(power * 0.14 / heavy, 0.3, 4.5))
+	if th.kind in ["stone", "boulder"]:
+		SliceFx.burst(lv, th.node.global_position, "chips", -out + Vector3.UP, 0.5)
+
+
+## Nothing in the level's file lies about? Then the land has its own: pots where
+## people live or camp, stones and logs along the way, now and then a boulder.
+func _strew() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(lv.plan.d.get("seed", 1)) * 31 + 7
+	var spots := []
+	for t in lv.plan.d.tasks:
+		if t is Dictionary and t.get("area", []).size() > 2 and t.get("type", "") in ["fight", "defend", "escort", "talk", "marks", "stand"]:
+			spots.append([t.area[0], t.area[1], t.area[2], t.type])
+	for l in lv.plan.d.lamps:
+		if l.has("at"):
+			spots.append([l.at[0], l.at[1], 4.0, "lamp"])
+	for c in lv.plan.d.camps:
+		if c.has("at"):
+			spots.append([c.at[0], c.at[1], 6.0, "fight"])
+	var seen := []
+	for s in spots:
+		var c := Vector2(s[0], s[1])
+		if seen.any(func(q): return q.distance_to(c) < 9.0) or seen.size() > 9:
+			continue
+		seen.append(c)
+		var wants: Array = {"talk": ["pot", "pot", "pot", "stone"], "lamp": ["pot", "pot"], "fight": ["pot", "pot", "stone", "stone", "log", "boulder", "firepot"]}.get(s[3], ["pot", "stone", "stone", "log"])
+		var corner := rng.randf() * TAU
+		for kind: String in wants:
+			for tries in 12:
+				var a := corner + rng.randf_range(-0.35, 0.35) + (0.0 if kind == "pot" else rng.randf() * TAU) # pots stand together
+				var r: float = s[2] * rng.randf_range(0.72, 1.05)
+				var p := Vector3(c.x + sin(a) * r, 0, c.y + cos(a) * r)
+				if _free(p, float(book[kind].r)):
+					var th := lay(kind, lv.ground([p.x, p.z]))
+					th.placed = true
+					break
+
+
+func _free(p: Vector3, r: float) -> bool:
+	p.y = lv.height_at(p.x, p.z)
+	if p.y < SliceWorld.WATER + 0.3 or lv.world.pond_at(p.x, p.z) > -0.6 or lv.world.grad(p.x, p.z).length() > 0.35 or lv.world.rim(p.x, p.z) > -2.0:
+		return false
+	if lv.world.collide(p, r + 0.35).n != Vector3.ZERO or lv.world.floor_at(p + Vector3(0, 2.0, 0), 0.0, false).y > p.y + 0.1:
+		return false
+	return not all.any(func(q): return q.kind != "body" and q.node.global_position.distance_to(p) < r + float(q.d.r) + 0.12)
 
 
 func _tick_held(dt: float) -> void:
@@ -560,6 +698,17 @@ func _roll(th: Thing, dt: float) -> void:
 		# downhill it goes on
 		var g := lv.world.grad(p.x, p.z).limit_length(1.0)
 		th.vel -= Vector3(g.x, 0, g.y) * 9.0 * dt
+	if flat.length() > 1.2: # it meets the other things that lie there
+		for o: Thing in all:
+			if o != th and o.state == "lies" and WEIGHT.has(o.kind) and o.node.global_position.distance_to(p) < float(o.d.r) + float(th.d.r):
+				var out := (o.node.global_position - p) * Vector3(1, 0, 1)
+				out = out.normalized() if out.length() > 0.01 else flat.normalized()
+				var share: float = WEIGHT.get(th.kind, 1.0) / (float(WEIGHT.get(th.kind, 1.0)) + float(WEIGHT[o.kind]))
+				if o.d.get("breaks", false) and flat.length() * share > 3.2:
+					_land.call_deferred(o, o.node.global_position, true)
+				else:
+					knock(o, out * flat.length() * share * 1.3, 0.6)
+				th.vel -= out * flat.length() * (1.0 - share)
 	if flat.length() > 2.5 and th.d.has("rolls"):
 		for d in _touching(th, p, float(th.d.r) + 0.1):
 			_strike(th, d, p, 0.6)

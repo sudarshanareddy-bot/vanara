@@ -19,5 +19,5 @@
 			"calls": "My prince! They are opening the gate!"
 		}
 	],
-	"earned": [{"card": "firstnight", "when": ["done:push"]}]
+	"earned": [{"card": "firstnight", "when": ["done:healer"]}]
 }

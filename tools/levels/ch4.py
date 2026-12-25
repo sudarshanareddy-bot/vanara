@@ -187,7 +187,7 @@ def plan():
 
 @level
 def squirrel():
-    L = Level("c4_56_squirrel", 56, 4, "The Squirrel", [(0, 0, 8), (12, 16, 7), (0, 32, 8), (-14, 44, 8), (2, 60, 9)],
+    L = Level("c4_56_squirrel", 56, 4, "The Squirrel", [(0, 0, 8), (12, 16, 7), (0, 32, 8), (-14, 44, 8), (2, 60, 9), (-2, 108, 9)],
               realm="isle", sky=("morning", "clear"), source="Later tradition, the Ranganatha Ramayana, and a side story",
               intro="The bridge has cut off a lagoon, and the creatures of the sea are dying in it.", goal="Save those whom the bridge has stranded")
     L.d["scatter_hills"] = False
@@ -219,7 +219,9 @@ def squirrel():
     ], place=False, title="Three Stripes", calls="Do not touch it. Do not mock.")
     L.card("squirrel", "The Squirrel's Stripes", "Later tradition", "Ranganatha Ramayana (Telugu), and folk tales all over India", "Valmiki does not tell this story. It appears in the Telugu Ranganatha Ramayana and lives on in every Indian language: a squirrel rolls in the sand and shakes it out on the bridge to fill the cracks. When the vanaras laugh, Rama strokes its back, and his fingers leave the stripes that the palm squirrel wears to this day.\n\nPeople still say \"a squirrel's service\" for a small thing given with a whole heart.", "grove", [0.5, 0.6, 0.5])
     L.step("gift", "hold", "The Ocean Gives Thanks", 4, "Thank the sea for bearing the bridge", area=L.at(4, 0, -5) + [5], gives="ocean", says="You bear a great burden, son of Vali, and still you stooped to bear theirs. Take one drop of me. Whatever it touches I will hold up for you, as I hold up the bridge.", done=("The Ocean's Hold", "One drop of the sea hangs above your palm, round and shining like a pearl."))
-    L.fight("try", "Hold Them Up", 4, "warrior brute warrior scout brute archer", "Use the Ocean's Hold", done=("The sea holds them", "They hang helpless in the air. Then the Ocean lets them fall."))
+    L.surge("parting", "Where the Sea Stands", 4, 5, "Go through the sea", walls=(5, 13), waves=(19, 40, 3.6, 6.0), off=6.0, long=30,
+            intro="The tide has come back into the lagoon, and it stands across the sand like a wall. Hold up your hand, as he told you.", done=("The sea has let you pass", "It closes behind you without a sound."))
+    L.fight("try", "Hold Them Up", 5, "warrior brute warrior scout brute archer", "Use the Ocean's Hold", done=("The sea holds them", "They hang helpless in the air. Then the Ocean lets them fall."))
     L.ending("Peace", "Since the duel, something in him had been shut like a gate. Tonight, beside the sea, he finds it standing open.")
     L.temples((1, "relief_wall"), (3, "lamp_tower"), (0, "hill_shrine"))
     return L

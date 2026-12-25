@@ -162,6 +162,10 @@ class Level:
 
     # ------------------------------------------------------------ steps
     def step(s, type, id, title, i, goal="", main=True, after=None, r=None, **k):
+        if type in ("span", "surge"):  # nothing is built on its way
+            yaw = math.radians(k["yaw"])
+            for m in range(0, 58 if type == "span" and len(k["decks"]) > 2 else 40, 5):
+                s.keep.append([k["at"][0] + math.sin(yaw) * m, k["at"][1] + math.cos(yaw) * m, 6])
         w = s.way[i]
         t = {"type": type, "id": id, "title": title, "kicker": s.kick, "goal": goal, "area": [w[0], w[1], r or max(5.0, w[2])], "entry": [w[0], w[1]]}
         if not goal:
@@ -185,6 +189,28 @@ class Level:
             t["clear"] = [[w[0], w[1], max(8.0, w[2] + 1) if type in ("fight", "defend", "line", "stand") else w[2] or 5.0]]
         s.d["tasks"].append(t)
         return t
+
+    def span(s, id, title, i, j, goal="Cross the broken bridge", decks=(5, 5), gaps=(7.6,), high=3.4, **k):
+        """An old bridge with open parts too wide to jump, in the middle of the way from station i to j (slice/tasks/span.gd)."""
+        a, b = s.way[i], s.way[j]
+        long = math.hypot(b[0] - a[0], b[1] - a[1])
+        ux, uz = (b[0] - a[0]) / long, (b[1] - a[1]) / long
+        whole = 2 * math.ceil(high / 0.42) * 0.62 + sum(decks) + sum(gaps)
+        off = max(3.0, (long - whole) / 2)
+        at = [round(a[0] + ux * off, 1), round(a[1] + uz * off, 1)]
+        return s.step("span", id, title, i, goal, at=at, yaw=round(math.degrees(math.atan2(ux, uz)), 1), decks=list(decks), gaps=list(gaps), high=high, **k)
+
+    def remedy(s, id, title, i, goal="Help the healer", hurt=((-3, 2, 60), (-1.5, 4, 150), (3.5, 3, 250)), plants=(("k_neem", 6, 7, 7.5), ("k_banana", -7, -3, 2.6), ("k_banana2", -7.5, 0, 2.4)), dx=0, dz=0, **k):
+        """The healer's stone, the plants of the medicine and the wounded, round station i (slice/tasks/remedy.gd)."""
+        c = s.at(i, dx, dz)
+        return s.step("remedy", id, title, i, goal, area=c + [5], hurt=[s.at(i, h[0], h[1]) + [h[2]] for h in hurt], plants=[[p[0]] + s.at(i, p[1], p[2]) + [p[3]] for p in plants], **k)
+
+    def surge(s, id, title, i, j, goal="Go through the sea", walls=(), waves=(), off=6.0, **k):
+        """Water across the way from station i to j: standing walls and running waves (slice/tasks/surge.gd)."""
+        a, b = s.way[i], s.way[j]
+        long = math.hypot(b[0] - a[0], b[1] - a[1])
+        ux, uz = (b[0] - a[0]) / long, (b[1] - a[1]) / long
+        return s.step("surge", id, title, i, goal, at=[round(a[0] + ux * off, 1), round(a[1] + uz * off, 1)], yaw=round(math.degrees(math.atan2(ux, uz)), 1), walls=list(walls), waves=list(waves), **k)
 
     def fight(s, id, title, i, kinds, goal, **k):
         return s.step("fight", id, title, i, goal, guards=s.foes(i, kinds), **k)

@@ -184,7 +184,7 @@ func _leaves() -> Array:
 func _menus() -> void:
 	main.menu.title()
 	await t._frames(2)
-	t._check(main.menu._first.words == "Continue" and "New journey" in _leaves(), "with a save, the title offers Continue first")
+	t._check(main.menu._first.words == "Continue" and "New game" in _leaves(), "with a save, the title offers Continue first")
 	main.menu.anew("start")
 	await t._frames(2)
 	t._check(main.menu.page == "anew" and main.menu._first.words == "Keep my journey", "a new journey asks before it replaces the old")
@@ -193,7 +193,7 @@ func _menus() -> void:
 	t._check(not lv.progress.can_continue() and lv.progress.level_record().done == 1, "a finished level has no Continue, but is remembered")
 	main.menu.title()
 	await t._frames(2)
-	t._check(main.menu._first.words.begins_with("Go on"), "then the title offers the next level (%s)" % main.menu._first.words)
+	t._check(main.menu._first.get_meta("tells").begins_with("Next: "), "then the title offers the next level (%s)" % main.menu._first.get_meta("tells"))
 	main.menu.close()
 
 

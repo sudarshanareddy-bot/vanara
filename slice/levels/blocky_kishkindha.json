@@ -252,6 +252,13 @@
    0.2,
    88.7,
    1.7
+  ],
+  [
+   1,
+   90,
+   1,
+   90,
+   14.0
   ]
  ],
  "sky": {
@@ -358,6 +365,71 @@
    ]
   },
   {
+   "type": "gift",
+   "id": "wind",
+   "title": "The Wind",
+   "kicker": "VANARA BLOCKY TEST",
+   "goal": "",
+   "area": [
+    -3,
+    27,
+    5
+   ],
+   "entry": [
+    -1,
+    29
+   ],
+   "after": "race",
+   "main": true,
+   "gives": "vayu",
+   "says": "Breath of all that lives, go with me.",
+   "done": {
+    "title": "Vayu's wind",
+    "lore": "In the air he carries you. On the ground he clears your way."
+   }
+  },
+  {
+   "type": "span",
+   "id": "gap",
+   "title": "The Old Bridge",
+   "kicker": "VANARA BLOCKY TEST",
+   "goal": "Cross the broken bridge",
+   "area": [
+    -7,
+    32,
+    5
+   ],
+   "entry": [
+    -7,
+    32
+   ],
+   "after": "wind",
+   "main": true,
+   "at": [
+    -8,
+    32
+   ],
+   "yaw": 270,
+   "decks": [
+    4.5,
+    6
+   ],
+   "gaps": [
+    7.6
+   ],
+   "keeps": [
+    "warrior",
+    "scout"
+   ],
+   "wide": 4.2,
+   "high": 3.4,
+   "intro": "The slabs have fallen, and only the wind still crosses.",
+   "done": {
+    "title": "The wind has carried you",
+    "lore": "What no leap can cross, a breath can."
+   }
+  },
+  {
    "type": "talk",
    "id": "t_jam",
    "title": "The Old Bear's Question",
@@ -372,7 +444,7 @@
     -18,
     44
    ],
-   "after": "race",
+   "after": "gap",
    "main": true,
    "say": "jam",
    "clear": [
@@ -452,6 +524,70 @@
    "late": true
   },
   {
+   "type": "remedy",
+   "id": "healer",
+   "title": "The Healer of the Host",
+   "kicker": "VANARA BLOCKY TEST",
+   "goal": "Help the healer",
+   "area": [
+    -8,
+    63,
+    5
+   ],
+   "entry": [
+    -8,
+    61
+   ],
+   "after": "raid",
+   "main": true,
+   "makes": "salve",
+   "hurt": [
+    [
+     -12,
+     65,
+     60
+    ],
+    [
+     -10,
+     68,
+     150
+    ],
+    [
+     -5,
+     67,
+     220
+    ]
+   ],
+   "plants": [
+    [
+     "k_neem",
+     -15,
+     67,
+     7.5
+    ],
+    [
+     "k_banana",
+     3,
+     58,
+     2.6
+    ],
+    [
+     "k_banana2",
+     4,
+     61,
+     2.4
+    ]
+   ],
+   "says": "You have quick hands, son of Vali. The raiders left three for me. I need two sprigs of neem and one banana leaf.",
+   "learns": "Neem to clean the wound, the leaf to keep it cool. You can make this wherever neem grows, out of your own satchel.",
+   "thanks": "They will march with you after all.",
+   "intro": "Sushena, father of Tara, knows every herb of the southern hills.",
+   "done": {
+    "title": "They will march",
+    "lore": "The oldest medicine of the forest is the first that a leader should learn."
+   }
+  },
+  {
    "type": "fight",
    "id": "bout",
    "title": "A Friendly Bout",
@@ -466,7 +602,7 @@
     14,
     74
    ],
-   "after": "raid",
+   "after": "healer",
    "main": true,
    "done": {
     "title": "Mainda and Dvivida join you",

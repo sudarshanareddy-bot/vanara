@@ -507,3 +507,50 @@ func _gifts() -> void:
 
 
 var _ground := Vector3.ZERO
+
+
+## How the slain fall: on the flat, on steps, over an edge. scene=falls (level=blocky_kishkindha)
+func _falls() -> void:
+	var m: SliceSpan = null
+	for q in lv.missions:
+		if q is SliceSpan:
+			m = q
+	await _spot(m._along(3.0) - Vector3(0, m.d.high, 0) - m._side * 7.0)
+	var set_ := [[m._along(4.6, 0, -0.8), -m._ahead * 5.0 + Vector3.UP * 2.0], [m._along(9.0, 0, -1.4), -m._side * 5.0 + Vector3.UP * 3.0], [m._along(1.0, 0, -3.2), -m._ahead * 4.0 + Vector3.UP * 3.0], [m._along(11.5, 0, -1.7), -m._side * 1.5]]
+	watch = m._along(3.6, -2.0, -2.5)
+	look_at_side = (-m._side * 1.0 + Vector3.UP * 0.35 - m._ahead * 0.25).normalized()
+	far_off = 6.5
+	var some := []
+	for q in set_:
+		var d := lv._spawn(SlicePlan.rakshasa(["warrior", "scout", "warrior", "archer"][some.size()]), q[0], "film", false)
+		d.position = q[0]
+		d.position.y = lv.world.floor_at(q[0] + Vector3(0, 0.5, 0), 0.5, false).y
+		d.visible = true
+		d.state = "chase"
+		d.cd = 99.0
+		some.append(d)
+	await _wait(0.25)
+	for i in some.size():
+		some[i].die(set_[i][1])
+		some[i].fly = set_[i][1]
+	await _wait(3.4)
+
+
+## He runs into what lies there, strikes it, and the wind takes the rest. scene=things
+func _things() -> void:
+	await _spot(Vector3(0, 0, 6))
+	for q in [["pot", 0.1, 8.0], ["pot", 0.6, 8.3], ["stone", -0.2, 9.0], ["log", 0.2, 10.5], ["pot", 1.6, 12.0], ["pot", 2.0, 12.4], ["stone", 1.2, 12.6], ["boulder", 0.2, 14.0], ["pot", 0.0, 17.0], ["stone", 0.7, 17.4], ["firepot", -0.8, 17.2]]:
+		lv.loose.lay(q[0], lv.ground([q[1], q[2]]))
+	await _wait(0.5)
+	for i in 28:
+		await _frame(Vector3(0, 0, 1))
+	h.facing = 0.9
+	await _press("s_attack", 1, Vector3(1.5, 0, 0.9))
+	await _wait(0.9)
+	for i in 26:
+		await _frame(Vector3(0.05, 0, 1))
+	lv.gifts.grant("vayu", false)
+	await _press("s_gift", 1, Vector3(0, 0, 1))
+	await _wait(1.4)
+	for th in lv.loose.all:
+		print("THING ", th.kind, " ", th.state, " ", th.node.global_position)
