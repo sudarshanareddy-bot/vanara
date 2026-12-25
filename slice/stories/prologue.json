@@ -87,7 +87,7 @@
 			]}
 	],
 	"barks": [
-		{"id": "b_camp", "when": ["camp:a1", "said:meet"], "who": "chapala", "says": "Their camp is broken! Now they know that the son of Vali has come."},
+		{"id": "b_camp", "when": ["camp:a1", "said:meet"], "who": "chapala", "says": "Their camp has fallen! Now they know that the son of Vali has come."},
 		{"id": "b_past", "when": ["start", "!said:meet"], "past": [0, 18], "who": "chapala", "says": "My brother is still in their hands, my prince! West of the old shrine!"}
 	],
 	"leaves": [

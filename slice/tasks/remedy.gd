@@ -113,6 +113,14 @@ func goals() -> Array:
 	return [n.at] if not n.is_empty() else [_at(d.area)]
 
 
+## The plant he needs, up to its crown.
+func top_of(goal: Vector3) -> float:
+	for n in lv.grove.trees:
+		if n.at.distance_to(goal) < 0.1:
+			return n.at.y + n.tall
+	return -INF
+
+
 func _plant_with(good: String) -> Dictionary:
 	var best := {}
 	var least := INF
@@ -174,7 +182,7 @@ func _grind() -> void:
 	lv.progress.want()
 	SliceFx.burst(lv, _at(d.area) + Vector3(0, 0.8, 0), "gold", Vector3.UP, 0.6)
 	lv.audio.tone("bell", -8.0, 1.2)
-	lv.hud.story("MEDICINE", str(r.name), str(r.lore) + " " + str(r.tell), 5.0)
+	lv.hud.note("New medicine", str(r.name), str(r.lore) + " " + str(r.tell), 5.0)
 	if d.learns != "":
 		lv.hud.say(d.name, d.learns, 5.0, _healer)
 

@@ -127,7 +127,7 @@ Everything may be left out except `name`; what it is then stands in `FIRST` in
 | `journey` | what the screen asks for, one step after the other; left out: the main tasks, the camps, the boss | below |
 | `sky` | the hour of the day and the weather, and when they change | below |
 | `story` | a file in `slice/stories` (the top of `slice/story.gd` explains it). A shout in `barks` waits until no enemy is near; `"now": true` lets it be heard in a chase or a fight | text |
-| `ending` | the last page | `{page, kicker, says}` |
+| `ending` | the last page | `{page, kicker, says}`; `"quiet": true` leaves out the count of time and kills |
 | `places` | where Chapters lets one begin | `{id, name, what, lamp or task}` |
 
 A guard is `{"kind": "warrior", "at": [x,z]}`, with `"beat": [[x,z],[x,z]]` if he

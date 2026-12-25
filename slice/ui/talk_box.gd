@@ -44,7 +44,7 @@ func _ready() -> void:
 	_keys.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_keys.add_to_group("shows_buttons")
 	_keys.draw.connect(func():
-		var t := "[s_interact]  Go on" if not _last else "[s_interact]  Done"
+		var t := "[s_interact]  Continue" if not _last else "[s_interact]  Done"
 		var out := "" if _last else "[s_pause]  Skip      "
 		var w := SliceUi.line_width(out + t, SliceUi.body_font(), 21)
 		SliceUi.draw_line(_keys, Vector2(_keys.size.x - w, 20), out + t, SliceUi.body_font(), 21, SliceUi.IVORY, 6))

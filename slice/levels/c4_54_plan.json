@@ -2,7 +2,7 @@
 	"about": "Written by tools/levels (ch4.py). See tools/levels/kit.py before changing it by hand.",
 	"format": 1,
 	"id": "c4_54_plan",
-	"name": "Nala's Plan",
+	"name": "The First Stone",
 	"kicker": "CHAPTER FOUR",
 	"intro": "Nala has drawn a line in the sand. At one end of it stands the army of Rama. At the other end is Sita.",
 	"number": 54,
@@ -42,7 +42,7 @@
 			"id": "pier1",
 			"title": "The First Pier",
 			"kicker": "CHAPTER FOUR",
-			"goal": "Set the stones in Nala's order",
+			"goal": "Place the stones in Nala's order",
 			"area": [0, 20, 6],
 			"entry": [0, 20],
 			"after": "t_leaf",
@@ -63,7 +63,7 @@
 			"id": "divers",
 			"title": "Out of the Sea",
 			"kicker": "CHAPTER FOUR",
-			"goal": "Beat the rakshasas who climb the pier",
+			"goal": "Defeat the rakshasas on the pier",
 			"area": [3, 38, 8],
 			"entry": [3, 38],
 			"after": "pier1",
@@ -83,7 +83,7 @@
 			"id": "pier2",
 			"title": "The Second Pier",
 			"kicker": "CHAPTER FOUR",
-			"goal": "Set the tall stones, and climb what you built",
+			"goal": "Build the stone stair and climb it",
 			"area": [3, 38, 8],
 			"entry": [3, 38],
 			"after": "divers",
@@ -101,7 +101,7 @@
 		{
 			"type": "marks",
 			"id": "wedges",
-			"title": "Drive the Wedges",
+			"title": "The Keystone",
 			"kicker": "CHAPTER FOUR",
 			"goal": "Drive the wedges home",
 			"area": [-3, 56, 7],
@@ -121,7 +121,7 @@
 			"id": "keystone",
 			"title": "A hair would not pass between the stones.",
 			"kicker": "CHAPTER FOUR",
-			"goal": "Protect the keystone while it settles",
+			"goal": "Protect the keystone until it settles",
 			"area": [0, 76, 9],
 			"entry": [0, 76],
 			"after": "wedges",
@@ -156,7 +156,7 @@
 	"places": [
 		{
 			"id": "start",
-			"name": "From the beginning",
+			"name": "The start",
 			"what": "Nala has drawn a line in the sand. At one end of it stands the army of Rama. At the other end is Sita."
 		}
 	],
@@ -166,7 +166,7 @@
 		"title": "THE FIRST DAY",
 		"text": "\"One yojana,\" says Nala, and wipes his eyes. \"Ninety-nine are left. Bring me the next mountain.\"",
 		"page": "The First Day",
-		"kicker": "Nala's Plan",
+		"kicker": "The First Stone",
 		"says": "\"One yojana,\" says Nala, and wipes his eyes. \"Ninety-nine are left. Bring me the next mountain.\""
 	},
 	"country": {

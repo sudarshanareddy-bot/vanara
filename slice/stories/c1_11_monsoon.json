@@ -1,5 +1,5 @@
 {
-	"about": "Monsoon on Prasravana",
+	"about": "Four Months of Rain",
 	"cast": {
 		"sugriva": [{"when": ["!said:orders"], "at": [1.6, 1.6], "yaw": 225}],
 		"rama": [{"when": ["done:supplies"], "at": [16, 108], "yaw": 198}],

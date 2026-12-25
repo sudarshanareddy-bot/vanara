@@ -2,7 +2,7 @@
 	"about": "The one level of Vanara Blocky Test: the polygon look in play. Made by hand after c4_54_plan; not part of the journey (no number).",
 	"format": 1,
 	"id": "blocky_bridge",
-	"name": "The Bridge of Stones",
+	"name": "The First Stone",
 	"kicker": "VANARA BLOCKY TEST",
 	"intro": "Nala has drawn a line in the sand. At one end of it stands the army of Rama. At the other end is Sita.",
 	"chapter": 4,
@@ -157,7 +157,7 @@
 	"places": [
 		{
 			"id": "start",
-			"name": "From the beginning",
+			"name": "The start",
 			"what": "Nala has drawn a line in the sand. At one end of it stands the army of Rama. At the other end is Sita."
 		}
 	],
@@ -166,7 +166,7 @@
 		"title": "THE FIRST DAY",
 		"text": "\"One yojana,\" says Nala, and wipes his eyes. \"Ninety-nine are left. Bring me the next mountain.\"",
 		"page": "The First Day",
-		"kicker": "The Bridge of Stones",
+		"kicker": "The First Stone",
 		"says": "\"One yojana,\" says Nala, and wipes his eyes. \"Ninety-nine are left. Bring me the next mountain.\""
 	},
 	"country": {

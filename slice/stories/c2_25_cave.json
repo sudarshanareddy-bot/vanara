@@ -1,5 +1,5 @@
 {
-	"about": "Rikshabila Cave",
+	"about": "The Lightless Cave",
 	"cast": {
 		"hanuman": [{"when": ["!said:wet"], "at": [1.6, 1.6], "yaw": 225}],
 		"laghu": [{"when": ["!said:wet"], "at": [-2, 2], "yaw": 135}],

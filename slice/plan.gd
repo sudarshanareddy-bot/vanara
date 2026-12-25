@@ -159,6 +159,14 @@ func take(from: Dictionary) -> void:
 		groves.append({"below": g.get("below", INF), "trees": summed})
 
 
+## Nobody to fight or to hide from in the whole level: a funeral, a coronation, a homecoming.
+func peace() -> bool:
+	if not d.camps.is_empty() or not d.boss.is_empty():
+		return false
+	return not d.tasks.any(func(t: Dictionary) -> bool:
+		return ["waves", "wave", "foes", "enemies", "guards"].any(func(k: String) -> bool: return t.has(k)))
+
+
 ## The last page: {page, kicker, says}, or what can be said without them.
 func farewell() -> Dictionary:
 	return filled(d.ending, {"page": d.ending.get("title", title), "kicker": title, "says": d.ending.get("text", "")})
@@ -181,7 +189,7 @@ func lamp(name_: String) -> Dictionary:
 
 ## Where somebody can begin: always the start, then what the file offers.
 func places() -> Array:
-	return d.places if not d.places.is_empty() else [{"id": "start", "name": "From the beginning", "what": d.intro}]
+	return d.places if not d.places.is_empty() else [{"id": "start", "name": "The start", "what": d.intro}]
 
 
 ## Signed distance to the trail and its clearings: negative on them.

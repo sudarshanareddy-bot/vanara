@@ -1,5 +1,5 @@
 {
-	"about": "The Squirrel",
+	"about": "The Smallest Builder",
 	"cast": {"laghu": [{"when": ["!said:busy"], "at": [1.6, 1.6], "yaw": 225}], "rama": [{"when": ["done:sand"], "at": [4, 64], "yaw": 207}]},
 	"talks": [
 		{

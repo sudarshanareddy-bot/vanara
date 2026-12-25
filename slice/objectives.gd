@@ -15,8 +15,8 @@ const KINDS := {
 	"lamp": {"col": Color("ffc24a"), "name": "A lamp to light"},
 	"talk": {"col": Color("7df08a"), "name": "Someone to speak with"},
 	"camp": {"col": Color("ff5638"), "name": "Rakshasa camp"},
-	"quiet": {"col": Color("4fc3ff"), "name": "Quiet mission"},
-	"side": {"col": Color("c792ff"), "name": "Race or extra task"},
+	"quiet": {"col": Color("4fc3ff"), "name": "Stealth mission"},
+	"side": {"col": Color("c792ff"), "name": "Side task"},
 	"boss": {"col": Color("ff5fb4"), "name": "The lord of this place"},
 }
 
@@ -113,7 +113,7 @@ func _main() -> Dictionary:
 	match s.do.get_slice(":", 0):
 		"camp": o = of_camp(id)
 		"done": o = of_task(lv._mission(id))
-		"lamp": o = _one(s.do, "lamp", "Light the lamp", [lv.lamps.filter(func(l): return l.id == id)[0].at])
+		"lamp": o = _one(s.do, "lamp", "Light the lamp", [lv.lamps.filter(func(l): return l.id == id)[0].position])
 		"stage": o = _one(s.do, "boss", lv.plan.boss.goal, [lv.ground([lv.plan.boss_at.x, lv.plan.boss_at.z])])
 		_: o = _one(s.do, "talk", "", [lv.ground(s.at)])
 	o.goal = s.get("goal", o.goal)
@@ -133,7 +133,7 @@ func _also() -> Dictionary:
 			continue
 		var at := lv.ground(spot.at)
 		if at.distance_to(hp) < 16.0:
-			return _one("said:" + t.id, "talk", "Talk to " + SliceStory.read("people")[t.who].name, [at])
+			return _one("said:" + t.id, "talk", "Talk to " + SliceStory.whom(t.who), [at])
 	var best := {}
 	var least := INF
 	for m in lv.missions:
@@ -169,7 +169,7 @@ func of_camp(g: String) -> Dictionary:
 	var at: Array = [lv.ground(lv.plan.camps[g].at)]
 	if g == _here: # he is there: only the last few need pointing out
 		at = left.map(func(d): return d.position) if left.size() <= 2 else []
-	var goal := "Break the camp"
+	var goal := "Defeat the rakshasas in the camp"
 	for s in steps:
 		if s.do == "camp:" + g:
 			goal = s.get("goal", goal)

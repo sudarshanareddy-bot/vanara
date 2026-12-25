@@ -1,5 +1,5 @@
 {
-	"about": "Garuda's Wings",
+	"about": "The Coming of Garuda",
 	"cast": {"rama": [{"when": ["!said:friend"], "at": [-2, 3], "yaw": 146}], "lakshmana": [{"when": ["!said:friend"], "at": [-3.6, 1], "yaw": 106}]},
 	"talks": [
 		{

@@ -2,7 +2,7 @@
 	"about": "Written by tools/levels (ch1.py). See tools/levels/kit.py before changing it by hand.",
 	"format": 1,
 	"id": "c1_11_monsoon",
-	"name": "Monsoon on Prasravana",
+	"name": "Four Months of Rain",
 	"kicker": "CHAPTER ONE",
 	"intro": "For four months the rain will fall, and no army can march. Rama waits in a cave on Prasravana hill, and grieves for Sita.",
 	"number": 11,
@@ -79,7 +79,7 @@
 		{
 			"type": "escort",
 			"id": "flood1",
-			"title": "The Water Is Coming",
+			"title": "The River Rises",
 			"kicker": "CHAPTER ONE",
 			"goal": "Lead the elder to the old gate",
 			"area": [-4, 34, 9],
@@ -101,7 +101,7 @@
 		{
 			"type": "carry",
 			"id": "flood2",
-			"title": "The Little Ones",
+			"title": "The Children",
 			"kicker": "CHAPTER ONE",
 			"goal": "Carry the children to the old gate",
 			"area": [-12, 52, 7],
@@ -124,9 +124,9 @@
 		{
 			"type": "reach",
 			"id": "roof",
-			"title": "The Last Roof",
+			"title": "Alone in the Rain",
 			"kicker": "CHAPTER ONE",
-			"goal": "Climb the old gate above the flood",
+			"goal": "Climb the old gate",
 			"area": [16, 62, 7],
 			"entry": [9, 66],
 			"after": "flood2",
@@ -156,9 +156,9 @@
 		{
 			"type": "fight",
 			"id": "ridge",
-			"title": "Lightning on the Ridge",
+			"title": "Storm on the Ridge",
 			"kicker": "CHAPTER ONE",
-			"goal": "Clear the ridge. Wet ground carries lightning",
+			"goal": "Defeat the rakshasas on the ridge with lightning",
 			"area": [20, 80, 8],
 			"entry": [20, 80],
 			"after": "storm",
@@ -352,7 +352,7 @@
 	"places": [
 		{
 			"id": "start",
-			"name": "From the beginning",
+			"name": "The start",
 			"what": "For four months the rain will fall, and no army can march. Rama waits in a cave on Prasravana hill, and grieves for Sita."
 		}
 	],
@@ -360,7 +360,7 @@
 		"title": "THE RAIN HILL",
 		"text": "Angada goes down the hill in the rain. He had carried his anger all the way up. He finds that some of it has stayed behind.",
 		"page": "The Rain Hill",
-		"kicker": "Monsoon on Prasravana",
+		"kicker": "Four Months of Rain",
 		"says": "Angada goes down the hill in the rain. He had carried his anger all the way up. He finds that some of it has stayed behind."
 	},
 	"meadows": [[0, 0, 6], [-4, 34, 9], [-12, 52, 7], [4, 66, 7], [20, 80, 8], [14, 102, 9]],

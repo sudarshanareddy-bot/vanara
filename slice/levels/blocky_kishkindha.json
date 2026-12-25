@@ -2,7 +2,7 @@
  "about": "The one level of Vanara Blocky Test: The Four Directions (c1_16) in the polygon look, with a raid of rakshasas and a lotus pond added. Not part of the journey (no number).",
  "format": 1,
  "id": "blocky_kishkindha",
- "name": "The Four Directions",
+ "name": "The Ring of Rama",
  "kicker": "VANARA BLOCKY TEST",
  "intro": "Four armies, and four roads. One month to find Sita.",
  "chapter": 1,
@@ -1065,7 +1065,7 @@
  "places": [
   {
    "id": "start",
-   "name": "From the beginning",
+   "name": "The start",
    "what": "Four armies, and four roads. One month to find Sita."
   }
  ],

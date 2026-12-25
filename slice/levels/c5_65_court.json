@@ -44,7 +44,7 @@
 			"id": "prince",
 			"title": "A Son of Ravana",
 			"kicker": "CHAPTER FIVE",
-			"goal": "Answer the prince who bars your way",
+			"goal": "Defeat the prince who bars your way",
 			"area": [-6, 38, 8],
 			"entry": [-6, 38],
 			"after": "way1",
@@ -71,7 +71,7 @@
 			"id": "foot",
 			"title": "The Foot of Angada",
 			"kicker": "CHAPTER FIVE",
-			"goal": "Let nobody move your foot",
+			"goal": "Let no one move your foot",
 			"area": [0, 62, 11],
 			"entry": [0, 62],
 			"after": "t_message",
@@ -126,9 +126,9 @@
 		{
 			"type": "seized",
 			"id": "seize",
-			"title": "Four Take Hold of Him",
+			"title": "Four Against One",
 			"kicker": "CHAPTER FIVE",
-			"goal": "Let them take hold of you",
+			"goal": "Let them seize you",
 			"area": [0, 62, 11],
 			"entry": [0, 62],
 			"after": "t_feet",
@@ -159,7 +159,7 @@
 		["naga", 9.5, 5.5, -2.09, 1.0]
 	],
 	"hills": [[-17.7, 20.9, 6.4, 5.3], [-18.0, 0.8, 6.4, 6.2], [-18.0, 1.8, 3.3, 4.6], [-26.3, 76.3, 6.6, 4.7], [-25.8, 37.3, 7.2, 4.7]],
-	"palms": [[9.0, -4.8], [-10.1, 4.9], [-6.2, 19.1], [13.0, 1.2], [-19.4, 42.0], [-10.4, -6.8], [-11.2, -0.9], [-7.0, 13.7], [-10.4, 22.2], [5.6, 34.6]],
+	"palms": [[9.0, -4.8], [-10.1, 4.9], [-13.7, 44.3], [-6.2, 19.1], [13.0, 1.2], [-19.4, 42.0], [-10.4, -6.8], [-11.2, -0.9], [-7.0, 13.7], [-10.4, 22.2]],
 	"animals": [
 		{"kind": "peacock", "at": [-12.6, 14.9]},
 		{"kind": "macaque", "at": [5.4, 37.7]},
@@ -185,7 +185,7 @@
 	"places": [
 		{
 			"id": "start",
-			"name": "From the beginning",
+			"name": "The start",
 			"what": "Before the first arrow flies, the law of kings asks for one last offer of peace. Rama has chosen who will carry it."
 		}
 	],

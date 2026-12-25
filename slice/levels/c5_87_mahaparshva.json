@@ -2,7 +2,7 @@
 	"about": "Written by tools/levels (ch5.py). See tools/levels/kit.py before changing it by hand.",
 	"format": 1,
 	"id": "c5_87_mahaparshva",
-	"name": "Mahaparshva",
+	"name": "The Last General",
 	"kicker": "CHAPTER FIVE",
 	"intro": "Mahaparshva, last general of the southern gate, has come out with an axe that splits the earth.",
 	"number": 87,
@@ -53,7 +53,7 @@
 			"id": "last_line",
 			"title": "The Last Line",
 			"kicker": "CHAPTER FIVE",
-			"goal": "Break through to the gate",
+			"goal": "Lead the line to the gate",
 			"area": [6, 22, 9],
 			"entry": [6, 22],
 			"after": "t_left",
@@ -73,7 +73,7 @@
 			"id": "axe_guard",
 			"title": "The Axe Guard",
 			"kicker": "CHAPTER FIVE",
-			"goal": "Beat the axe guard",
+			"goal": "Defeat the axe guard",
 			"area": [-4, 44, 8],
 			"entry": [-4, 44],
 			"after": "last_line",
@@ -125,20 +125,15 @@
 		{"at": [-6.3, 3.1], "yaw": 116, "look": "runner", "tint": "b8a0c8", "clip": "Idle", "when": []},
 		{"at": [-3.1, 6.3], "yaw": 154, "look": "runner", "clip": "Idle", "when": []}
 	],
-	"places": [
-		{
-			"id": "start",
-			"name": "From the beginning",
-			"what": "Mahaparshva, last general of the southern gate, has come out with an axe that splits the earth."
-		}
-	],
-	"boss": {"file": "mahaparshva", "at": [0, 72], "ring": 15.5, "burnt": 15.0, "lamp": "gate", "goal": "Bring down Mahaparshva"},
+	"places": [{"id": "start", "name": "The start", "what": "Mahaparshva, last general of the southern gate, has come out with an axe that splits the earth."}],
+	"boss": {"file": "mahaparshva", "at": [0, 72], "ring": 15.5, "burnt": 15.0, "lamp": "gate", "goal": "Defeat Mahaparshva"},
 	"ending": {
 		"title": "THE LEFT HELD",
 		"text": "The southern gate is won. Angada turns round, to tell Laghu.",
 		"page": "The Left Held",
-		"kicker": "Mahaparshva",
-		"says": "The southern gate is won. Angada turns round, to tell Laghu."
+		"kicker": "The Last General",
+		"says": "The southern gate is won. Angada turns round, to tell Laghu.",
+		"quiet": true
 	},
 	"epilogue": {
 		"at": [0, 0],

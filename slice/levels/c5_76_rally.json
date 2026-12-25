@@ -2,13 +2,13 @@
 	"about": "Written by tools/levels (ch5.py). See tools/levels/kit.py before changing it by hand.",
 	"format": 1,
 	"id": "c5_76_rally",
-	"name": "The Giant Walks",
+	"name": "Kumbhakarna Awakes",
 	"kicker": "CHAPTER FIVE",
 	"intro": "Kumbhakarna has stepped over the wall of Lanka. He is as tall as a mountain, and the whole host is fleeing from him.",
 	"number": 76,
 	"chapter": 5,
 	"source": "Valmiki, Yuddha Kanda 60 and 66",
-	"goal": "Turn the host",
+	"goal": "Stop the retreat",
 	"seed": 176,
 	"realm": "field",
 	"start": [0, 0],
@@ -57,7 +57,7 @@
 			"id": "rally1",
 			"title": "Stand!",
 			"kicker": "CHAPTER FIVE",
-			"goal": "Stop those who are running",
+			"goal": "Stop the fleeing vanaras",
 			"area": [12, 20, 8],
 			"entry": [12, 20],
 			"after": "t_run",
@@ -76,9 +76,9 @@
 		{
 			"type": "fight",
 			"id": "cover",
-			"title": "They Hunt Those Who Flee",
+			"title": "The Hunted",
 			"kicker": "CHAPTER FIVE",
-			"goal": "Protect those who are fleeing",
+			"goal": "Defend the fleeing vanaras",
 			"area": [0, 38, 9],
 			"entry": [0, 38],
 			"after": "rally1",
@@ -98,7 +98,7 @@
 			"id": "rally2",
 			"title": "Louder",
 			"kicker": "CHAPTER FIVE",
-			"goal": "Turn the rest of the host",
+			"goal": "Rally the rest of the host",
 			"area": [-14, 54, 8],
 			"entry": [-14, 54],
 			"after": "cover",
@@ -118,7 +118,7 @@
 		{
 			"type": "line",
 			"id": "wall",
-			"title": "With the Host Behind You",
+			"title": "The Host Returns",
 			"kicker": "CHAPTER FIVE",
 			"goal": "Drive them back to the wall",
 			"area": [0, 72, 10],
@@ -172,7 +172,7 @@
 	"places": [
 		{
 			"id": "start",
-			"name": "From the beginning",
+			"name": "The start",
 			"what": "Kumbhakarna has stepped over the wall of Lanka. He is as tall as a mountain, and the whole host is fleeing from him."
 		}
 	],
@@ -180,7 +180,7 @@
 		"title": "THEY STOOD",
 		"text": "Before them the giant bends down, to see who it is that does not flee from him.",
 		"page": "They Stood",
-		"kicker": "The Giant Walks",
+		"kicker": "Kumbhakarna Awakes",
 		"says": "Before them the giant bends down, to see who it is that does not flee from him."
 	},
 	"meadows": [[0, 0, 9], [12, 20, 8], [0, 38, 9], [-14, 54, 8], [0, 72, 10]],

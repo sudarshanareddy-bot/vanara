@@ -1794,13 +1794,14 @@ func start_play(place := "start") -> void:
 	if place == "continue":
 		progress.go_on()
 		finds.setup(self)
-		hud.story("The journey goes on", progress.where(), "", 2.5)
+		hud.note(plan.title, progress.where(), "", 2.5)
 		snap_camera()
 		return
 	progress.begin(place)
 	finds.setup(self)
 	if not quiet:
-		hud.story(plan.d.kicker, plan.title, plan.d.intro)
+		var n := SliceCampaign.called(plan.id)
+		hud.story(plan.d.kicker.capitalize() + ("   ·   " + n if n != "" and plan.d.kicker != "" else n), plan.title, plan.d.intro)
 	snap_camera()
 
 

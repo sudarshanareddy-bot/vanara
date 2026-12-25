@@ -1086,7 +1086,7 @@ func bare_hands(yes: bool) -> void:
 
 func equip(what: String) -> void:
 	if weapon == "fists" and what != "fists" and not dead:
-		level.hud.toast("Not with a weapon. Not this one")
+		level.hud.toast("Angada fights this enemy with empty hands")
 		return
 	if what == weapon or dead or arsenal == null or not finishing.is_empty() or not takedown.is_empty():
 		return

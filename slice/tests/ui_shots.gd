@@ -138,7 +138,7 @@ func _signs() -> void:
 	hud._say_t = 0.0
 	hud._toast.modulate.a = 0.0
 	hud.story_box.visible = true
-	hud.story("PROLOGUE", "The Burned Grove", "Southern forest of Kishkindha. Shuka, Ravana's spy, has led rakshasas into the sacred grove.")
+	hud.story("Prologue", "Fire in the Sacred Grove", "The sacred grove of lamps is burning. Shuka, Ravana's spy, has led rakshasas into Kishkindha, the kingdom of the vanaras.")
 	await _still(1.2)
 	await _snap("story")
 	hud.story_box.modulate.a = 0.0
@@ -263,7 +263,13 @@ func _saves() -> void:
 	await _page(func():
 		_menu().title()
 		_menu().anew("start"), "anew")
-	await _page(func(): _menu().journey(0), "journey")
+	await _page(func(): _menu().journey(), "journey")
+	SliceSave.data.levels["c5_65_court"] = {"done": 1.0, "best": 611.0, "falls": 0.0, "lamps": []}
+	await _page(func(): _menu().journey(5), "journey5")
+	await _page(func(): _menu().anew("start", "c1_08_duel"), "anew_other")
+	SliceSave.data.run = {}
+	await _page(func(): _menu().journey(), "journey_after")
+	await _page(func(): _menu().title(), "title_after")
 	lv.progress.going = going
 
 

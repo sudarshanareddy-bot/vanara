@@ -4,7 +4,7 @@ from kit import level, Level, VINDHYA
 
 @level
 def cursed():
-    L = Level("c2_19_cursed", 19, 2, "The Cursed Forest", [(0, 0, 7), (12, 18, 0), (4, 36, 9), (-14, 48, 7), (-4, 68, 8), (14, 80, 7), (6, 102, 9)],
+    L = Level("c2_19_cursed", 19, 2, "The Sage's Curse", [(0, 0, 7), (12, 18, 0), (4, 36, 9), (-14, 48, 7), (-4, 68, 8), (14, 80, 7), (6, 102, 9)],
               realm="cursed", sky=("day", "clouds"), source="Valmiki, Kishkindha Kanda 48, and a side story",
               intro="No leaf, no fruit, no water. A sage lost his son in this forest, and in his grief he cursed it. Nothing has lived here since.", goal="Find a way through the dead forest")
     L.film("opening",
@@ -25,20 +25,20 @@ def cursed():
     L.leave("jambavan")
     L.card("kandu", "Kandu's Curse", "Valmiki", "Kishkindha Kanda 48", "South of the Vindhya the searchers come to a land without water, where trees have neither leaves nor fruit, and no deer, elephant or bird can live. Valmiki tells why: the great sage Kandu lost his ten year old son in that forest, and in his anger he cursed it.\n\nNobody in the poem lifts the curse. The hearth in this level is ours.", "search", [0.3, 0.5, 0.6])
     L.ally("laghu")
-    L.step("reach", "hut", "Somebody Lived Here", 4, "Look for shelter among the dead trees", done=("A hearth", "Clean stones, a broom, a child's bow beside the door. The ashes have been cold for many years. Around them, things without names are sleeping."))
-    L.fight("sleepers", "The Hungry Ones", 4, "ghoul ghoul ghoul ghoul", "Drive the ghouls from the hearth", done=("They crawl back under the roots", "They fear this hearth, even when it is cold."))
-    L.step("carry", "wood", "Dry Wood", 4, "Gather dry wood for the sage's hearth", items=[L.at(3, -3, 3), L.at(3, 4, 0), L.at(5, -3, -2), L.at(5, 2, 4)], to=[L.at(4, 0, 3) + [0]], what="timber", name="Dry wood", makes="pyre", pace=0.75,
+    L.step("reach", "hut", "The Sage's Hut", 4, "Search the dead forest for shelter", done=("A hearth", "Clean stones, a broom, a child's bow beside the door. The ashes have been cold for many years. Around them, things without names are sleeping."))
+    L.fight("sleepers", "What Wakes in the Ashes", 4, "ghoul ghoul ghoul ghoul", "Defeat the ghouls around the hearth", done=("They crawl back under the roots", "They fear this hearth, even when it is cold."))
+    L.step("carry", "wood", "Wood for the Hearth", 4, "Gather dry wood for the sage's hearth", items=[L.at(3, -3, 3), L.at(3, 4, 0), L.at(5, -3, -2), L.at(5, 2, 4)], to=[L.at(4, 0, 3) + [0]], what="timber", name="Dry wood", makes="pyre", pace=0.75,
            done=("The wood is gathered", "The whole forest is dead. It has waited a long time for a fire."))
-    L.step("defend", "guard_fire", "The First Spark", 4, "Keep the ghouls off while the wood catches", at=L.at(4, 0, 3), what="hut", name="The hearth", hp=260, every=18, begin="Strike a spark",
+    L.step("defend", "guard_fire", "The First Spark", 4, "Protect the hearth until the fire takes", at=L.at(4, 0, 3), what="hut", name="The hearth", hp=260, every=18, begin="Strike a spark",
            waves=[L.wave(4, "ghoul ghoul", 10, 40), L.wave(4, "ghoul ghoul ghoul", 10, 100), L.wave(4, "ghoul ghoul warrior ghoul", 10, 10)], lost="They have scattered the hearth. Build it again",
            done=("A thread of smoke", "Then a small flame, no larger than a child's hand."))
     L.stand("nila", 4, 4, 1)
     L.step("gift", "agni", "The Fire in the Wood", 4, "Pray at the hearth", area=L.at(4, 0, 4.5) + [5], gives="agni", says="No one has called me into this house since the boy died. I am Agni. I sit at every hearth, and I carry every prayer. I shall go with you, son of Vali.", sky={"time": "dusk", "weather": "clouds"},
            done=("Agni's fire", "Nila, son of the god of fire, bows his head to the flame."))
     L.leave("nila")
-    L.step("marks", "thorns", "The Wall of Thorns", 5, "Burn the thorns off the path", what="thorns", by="agni", marks=[L.at(5, -2, 4), L.at(5, 2, 7), L.at(5, 5, 2)], guards=L.foes(5, "ghoul ghoul ghoul", 6), clear=[L.at(5) + [8]],
+    L.step("marks", "thorns", "The Wall of Thorns", 5, "Burn away the thorns", what="thorns", by="agni", marks=[L.at(5, -2, 4), L.at(5, 2, 7), L.at(5, 5, 2)], guards=L.foes(5, "ghoul ghoul ghoul", 6), clear=[L.at(5) + [8]],
            intro="Black thorns have closed the road. No one was ever meant to leave this forest.", done=("The road is open", "Behind the thorns there are footprints. Each is as long as a boat."))
-    L.fight("clearing", "Fire in the Dark", 6, "ghoul ghoul ghoul ghoul ghoul brute", "Beat back the ghouls with your burning weapon", sky={"time": "night", "weather": "mist"},
+    L.fight("clearing", "Fire in the Dark", 6, "ghoul ghoul ghoul ghoul ghoul brute", "Defeat the ghouls with your burning weapon", sky={"time": "night", "weather": "mist"},
             done=("The dark draws back", "Even the ghouls are fleeing. They are not fleeing from you."))
     L.ending("One Light", "For the first time since the sage's grief, a light burns in the dead forest. Before them, something as large as a hill turns in its sleep.")
     L.temples((2, "court_wall_broken"), (3, "round_ruin", 0.8), (4, "hero_stone", 1.2), (6, "temple_red"), (1, "doorway"))
@@ -47,9 +47,9 @@ def cursed():
 
 @level
 def great_asura():
-    L = Level("c2_20_asura", 20, 2, "The Great Asura", [(0, 0, 7), (-10, 18, 6), (4, 34, 8), (12, 52, 6), (0, 78, 13)],
+    L = Level("c2_20_asura", 20, 2, "The Sleeping Asura", [(0, 0, 7), (-10, 18, 6), (4, 34, 8), (12, 52, 6), (0, 78, 13)],
               realm="cursed", sky=("evening", "clouds"), source="Valmiki, Kishkindha Kanda 48", gift="agni",
-              intro="An asura sleeps among the dead trees. Neither gods nor men have dared to wake it.", goal="Find out what lives here")
+              intro="An asura sleeps among the dead trees. Neither gods nor men have dared to wake it.", goal="Find out what sleeps here")
     L.lamp("camp", "The Dead Camp", 0, 5, 2)
     L.lamp("before", "Among the Uprooted Trees", 3, 5, -3)
     L.d["fallen"] += [L.at(2, -6, 4), L.at(3, -5, 3), L.at(1, 5, 2)]
@@ -63,12 +63,12 @@ def great_asura():
     ], calls="Angada. Come and see these tracks.", others=[("laghu", -2, 2.4)])
     L.ally("chapala")
     L.leave("laghu")
-    L.fight("servants", "What Follows the Giant", 1, "ghoul ghoul scout ghoul", "Clear the way", done=("They follow in his footsteps", "They feed on whatever he leaves alive."))
-    L.step("marks", "deadwood", "His Bed of Trees", 2, "Burn the fallen trees out of the way", what="timber", by="agni", marks=[L.at(2, -2, 3), L.at(2, 3, 4), L.at(2, 1, -1)], guards=L.foes(2, "ghoul ghoul brute", 6), clear=[L.at(2) + [9]],
+    L.fight("servants", "What Follows the Giant", 1, "ghoul ghoul scout ghoul", "Defeat the ghouls on the path", done=("They follow in his footsteps", "They feed on whatever he leaves alive."))
+    L.step("marks", "deadwood", "His Bed of Trees", 2, "Burn through the fallen trees", what="timber", by="agni", marks=[L.at(2, -2, 3), L.at(2, 3, 4), L.at(2, 1, -1)], guards=L.foes(2, "ghoul ghoul brute", 6), clear=[L.at(2) + [9]],
            done=("The bed is burning", "The sleeper opens his eyes."))
     L.hazard("rocks", 3, 10, 1.8, 13, when=["done:deadwood", "!done:run"])
-    L.step("reach", "run", "It Gets Up", 3, "Go towards it", area=L.at(3, -1, 4) + [5], done=("He rises", "The dead trees break round his shoulders. He has seen you."))
-    L.boss("asura", 4, "Bring down the great asura", lamp="before", ring=14.5)
+    L.step("reach", "run", "The Sleeper Wakes", 3, "Approach the asura", area=L.at(3, -1, 4) + [5], done=("He rises", "The dead trees break round his shoulders. He has seen you."))
+    L.boss("asura", 4, "Defeat the great asura", lamp="before", ring=14.5)
     L.card("asura", "The Wrong Enemy", "Valmiki", "Kishkindha Kanda 48", "In the dead forest the searchers meet a huge asura, as big as a mountain, who cries \"You are all lost!\" and comes at them with his fist raised. Angada takes him for Ravana and strikes him with the flat of his hand. Blood runs from the asura's mouth, and he falls like a hill.\n\nIt was not Ravana. The poem says that the vanaras searched the forest once more and then sat down under a tree, tired and without hope.", "ravana", [0.4, 0.4, 0.6], when=["stage:won"])
     L.ending("It Was Not Ravana", "The asura is dead, and Sita is not here. No one speaks. Laghu ties another knot in the cord.")
     L.film("ending",
@@ -80,7 +80,7 @@ def great_asura():
 
 @level
 def cave():
-    L = Level("c2_25_cave", 25, 2, "Rikshabila Cave", [(0, 0, 6), (8, 16, 0), (0, 32, 7), (-14, 44, 6), (-6, 62, 8), (12, 72, 6), (6, 92, 8)],
+    L = Level("c2_25_cave", 25, 2, "The Lightless Cave", [(0, 0, 6), (8, 16, 0), (0, 32, 7), (-14, 44, 6), (-6, 62, 8), (12, 72, 6), (6, 92, 8)],
               realm="cave", sky=("night", "clear"), source="Valmiki, Kishkindha Kanda 50, and a side story", wide=3.6,
               intro="They go down into the earth with their hands joined, so that no one is lost.", goal="Find water in the dark")
     for q in [(2, 7, 4), (2, -7, -2), (4, 8, -4), (4, -8, 3), (6, 7, 5)]:
@@ -96,19 +96,19 @@ def cave():
     ], calls="Here, my prince. The air that comes from this cave is cool.", others=[("laghu", -2, 2)])
     L.leave("laghu", "hanuman")
     L.card("rikshabila", "The Bear's Hole", "Valmiki", "Kishkindha Kanda 50", "The thirsty searchers see swans, cranes and ducks come out of a cave, dripping wet and red with lotus dust. Hanuman says that there must be water inside. The cave is called Rikshabila, the bear's hole, and it is so dark that they walk holding on to one another for a whole league.", "hanuman", [0.5, 0.5, 0.7])
-    L.step("carry", "light1", "The Only Light", 2, "Carry the flame to the first brazier", items=[L.at(0, -2, 4)], to=[L.at(2, 0, 3) + [0]], what="flame", name="The light", makes="flames", fades=26.0, pace=0.95,
+    L.step("carry", "light1", "The Only Light", 2, "Light the first brazier", items=[L.at(0, -2, 4)], to=[L.at(2, 0, 3) + [0]], what="flame", name="The light", makes="flames", fades=26.0, pace=0.95,
            done=("Light", "The first fire burns. Beyond it the darkness has no walls."))
-    L.fight("eyes", "Things That Live Here", 2, "ghoul ghoul ghoul", "Keep them out of the light", done=("They come when the fire sinks", "Then it must not sink."))
-    L.step("carry", "light2", "Deeper", 3, "Carry the flame on, before it dies", items=[L.at(2, 0, 1.2)], to=[L.at(3, 0, 3) + [0]], what="flame", name="The light", makes="flames", fades=20.0, pace=0.95,
+    L.fight("eyes", "What the Dark Hides", 2, "ghoul ghoul ghoul", "Defeat the creatures of the cave", done=("They come when the fire sinks", "Then it must not sink."))
+    L.step("carry", "light2", "Deeper", 3, "Light the next brazier before the flame dies", items=[L.at(2, 0, 1.2)], to=[L.at(3, 0, 3) + [0]], what="flame", name="The light", makes="flames", fades=20.0, pace=0.95,
            done=("The hill shakes", "Stone falls behind you, and voices cry out the names of the twins."))
     L.hazard("rocks", 4, 10, 1.4, 12, when=["done:light2", "!done:stones"])
     L.d["folk"] += [{"at": L.at(4, -1.2, 0.6), "yaw": 80, "look": "runner", "tint": "f0d890", "when": ["done:light2", "!done:twins"], "lies": True},
                     {"at": L.at(4, 1.4, 1.2), "yaw": 250, "look": "runner", "tint": "f0d890", "when": ["done:light2", "!done:twins"], "lies": True}]
-    L.step("marks", "stones", "Under the Rock", 4, "Break the fallen rocks off the brothers", what="stone", by="blow", blows=2, marks=[L.at(4, -2, 2), L.at(4, 2, 3), L.at(4, 0, -2)],
+    L.step("marks", "stones", "The Fallen Roof", 4, "Break the rocks that trap the twins", what="stone", by="blow", blows=2, marks=[L.at(4, -2, 2), L.at(4, 2, 3), L.at(4, 0, -2)],
            intro="The roof has fallen upon Mainda and Dvivida.", done=("They are alive", "Their breath is faint. They are still holding each other's hands."))
-    L.step("carry", "herbs", "Sap and Leaf", 4, "Bring healing herbs to the brothers", items=[L.at(5, 3, 2), L.at(5, -3, 3)], to=[L.at(4, 0, 1) + [0]], what="herb", name="Healing herb", pace=0.9,
-           each=[["dvivida", "Heal my brother first."], ["mainda", "No. Heal my brother."]], done=("You heal them both together", "Neither would take the leaf before the other had it."))
-    L.step("defend", "wait", "I Will Not Go Without Them", 4, "Guard the brothers in the dark", at=L.at(4, 0, 1), what="hut", name="Mainda and Dvivida", hp=300, every=18, begin="Stand by them",
+    L.step("carry", "herbs", "Brother for Brother", 4, "Bring healing herbs to the twins", items=[L.at(5, 3, 2), L.at(5, -3, 3)], to=[L.at(4, 0, 1) + [0]], what="herb", name="Healing herb", pace=0.9,
+           each=[["dvivida", "Heal my brother first."], ["mainda", "No. Heal my brother."]], done=("They heal together", "Neither would take the leaf before the other had it."))
+    L.step("defend", "wait", "No One Left Behind", 4, "Protect the twins", at=L.at(4, 0, 1), what="hut", name="Mainda and Dvivida", hp=300, every=18, begin="Stand by them",
            waves=[L.wave(4, "ghoul ghoul ghoul", 9, 30), L.wave(4, "ghoul ghoul ghoul ghoul", 9, 70), L.wave(4, "ghoul brute ghoul", 9, 0)], lost="They are dragged into the dark. You will not allow it. Stand again",
            done=("Mainda opens his eyes", "\"My prince,\" he says. \"There is someone beside you, made of light.\""))
     L.step("gift", "twins", "The Riders of the Dawn", 4, "Give thanks", area=L.at(4, 0, 4.5) + [5], gives="ashvins", says="You would not leave our sons in the darkness. Then you shall not stand alone in it. Where you fight, one like you shall fight.",
@@ -116,7 +116,7 @@ def cave():
     L.card("ashvins", "Two Pairs of Twins", "Valmiki", "Bala Kanda 17", "When the gods sent sons to help Rama, the Ashvins, twin gods who heal and ride before the dawn, became the fathers of Mainda and Dvivida. In the war these two fight side by side in almost every battle.\n\nThe rockfall, and the second Angada, are inventions of this game.", "council", [0.4, 0.5, 0.6])
     L.stand("mainda", 5, 3, 3)
     L.stand("dvivida", 5, 4.6, 1.6)
-    L.fight("last", "The Last of the Dark", 6, "ghoul ghoul brute ghoul ghoul", "Fight your way through, two against many", done=("A glow", "Where the cave should end in stone, there is a golden light."))
+    L.fight("last", "The Last of the Dark", 6, "ghoul ghoul brute ghoul ghoul", "Fight towards the light with your twin", done=("A glow", "Where the cave should end in stone, there is a golden light."))
     L.ending("Gold", "It is not the sun. It comes from trees.")
     L.temples((2, "relief_wall"), (4, "carved_base"), (6, "doorway", 1.2), (5, "lion_seated"))
     return L
@@ -124,9 +124,9 @@ def cave():
 
 @level
 def golden_grove():
-    L = Level("c2_26_golden", 26, 2, "The Golden Grove", [(0, 0, 7), (-10, 16, 6), (2, 34, 8), (16, 46, 7), (4, 64, 8), (-12, 78, 7), (0, 98, 9)],
+    L = Level("c2_26_golden", 26, 2, "The Palace of Maya", [(0, 0, 7), (-10, 16, 6), (2, 34, 8), (16, 46, 7), (4, 64, 8), (-12, 78, 7), (0, 98, 9)],
               realm="golden", sky=("day", "clear"), source="Valmiki, Kishkindha Kanda 50 and 51, and a side story", gift="ashvins", wide=3.4,
-              intro="Trees of gold, lakes of gold, a palace without a king. Maya, builder of the asuras, made all of it. Nothing here is what it seems.", goal="Find who lives here")
+              intro="Trees of gold, lakes of gold, a palace without a king. Maya, builder of the asuras, made all of it. Nothing here is what it seems.", goal="Find out who lives in the palace")
     L.d["ponds"] = [L.at(2, -11, 3) + [5, 0.7], L.at(5, 9, 6) + [5, 0.7]]
     L.build("mandapa", 6, 0, 17, 3.14, 1.2)
     for q in [(1, -6, 3), (3, 7, 3), (4, -8, 2), (4, 8, 2)]:
@@ -143,15 +143,15 @@ def golden_grove():
     ], calls="Come here, child. Trust nothing that you see.", others=[("laghu", -2, 2)])
     L.leave("laghu", "jambavan")
     L.card("maya", "Maya the Builder", "Valmiki", "Kishkindha Kanda 51", "Inside the cave the searchers find golden trees, lotus pools with golden fish, and palaces of gold and silver. They were made by Maya, the great architect of the asuras. When he fell in love with the nymph Hema, Indra struck him down with his thunderbolt, and the gods gave the place to her.", "kishkindha", [0.5, 0.4, 0.7])
-    L.step("alike", "friends", "Which One Is Laghu?", 1, "Find the real Laghu", look="runner", verb="Take his hand", right="His hand is warm. This is Laghu", wrong="The hand is as cold as metal!",
+    L.step("alike", "friends", "Three Faces of Laghu", 1, "Find the real Laghu", look="runner", verb="Take his hand", right="His hand is warm. This is Laghu", wrong="The hand is as cold as metal!",
            rounds=[{"at": [L.at(1, -3, 2), L.at(1, 0, 4), L.at(1, 3, 2)], "sign": "shadow", "foes": [["ghoul"] + L.at(1, -4, 4), ["ghoul"] + L.at(1, 4, 4)]},
                    {"at": [L.at(1, -4, 0), L.at(1, -2, 4), L.at(1, 2, 4), L.at(1, 4, 0)], "sign": "eyes", "foes": [["warrior"] + L.at(1, -4, 4), ["ghoul"] + L.at(1, 4, 4)]}],
-           intro="Three boys call your name with one voice. Gold can copy a face. It cannot cast the shadow of a living child.", done=("Two are found", "\"I called and called,\" says Laghu, \"and only my own voice came back.\""))
-    L.step("carry", "plates1", "Two Stones", 2, "Set the golden weights on the plates", items=[L.at(2, -5, -2), L.at(3, 2, 2)], to=[L.at(2, -2, 4) + [0.1], L.at(2, 3, 4) + [0.1]], what="weight", name="Golden weight", pace=0.65,
+           intro="Three boys call your name with one voice. Gold can copy a face. It cannot cast the shadow of a living child.", done=("You have found Laghu", "\"I called and called,\" says Laghu, \"and only my own voice came back.\""))
+    L.step("carry", "plates1", "Two Stones", 2, "Place a golden weight on each plate", items=[L.at(2, -5, -2), L.at(3, 2, 2)], to=[L.at(2, -2, 4) + [0.1], L.at(2, 3, 4) + [0.1]], what="weight", name="Golden weight", pace=0.65,
            intro="Two great plates lie in the floor. The door obeys only when both bear a weight.", done=("The door opens", "Cool air comes through it, and the scent of real flowers."))
-    L.fight("guards", "Hollow Guards", 3, "warrior archer warrior warrior", "Break the hollow guards", done=("There is no one inside the armour", "Maya's will still moves them, though he has been dead for an age."))
-    L.step("marks", "leaves", "The Bridge That Hides", 4, "Collect the golden leaves", what="plate", marks=[L.at(4, -4, 2), L.at(4, 4, 2), L.at(4, 0, 5), L.at(5, 2, -3), L.at(5, -3, 2)], done=("Five leaves, five notes", "Together they are a song that a builder made for the one he loved. A stone slides away."))
-    L.step("alike", "door", "The Right Door", 5, "Choose the real chest", look="chest", verb="Open it", right="It holds the plan of the palace", wrong="A false chest! It has teeth!", rounds=[{"at": [L.at(5, -3, 3), L.at(5, 0, 4), L.at(5, 3, 3)], "sign": "shadow", "foes": [["ghoul"] + L.at(5, -4, 1), ["brute"] + L.at(5, 4, 1)]}],
+    L.fight("guards", "The Hollow Guards", 3, "warrior archer warrior warrior", "Defeat the hollow guards", done=("There is no one inside the armour", "Maya's will still moves them, though he has been dead for an age."))
+    L.step("marks", "leaves", "The Hidden Bridge", 4, "Collect the golden leaves", what="plate", marks=[L.at(4, -4, 2), L.at(4, 4, 2), L.at(4, 0, 5), L.at(5, 2, -3), L.at(5, -3, 2)], done=("Five leaves, five notes", "Together they are a song that a builder made for the one he loved. A stone slides away."))
+    L.step("alike", "door", "The Builder's Chest", 5, "Find the real chest", look="chest", verb="Open it", right="It holds the plan of the palace", wrong="A false chest! It has teeth!", rounds=[{"at": [L.at(5, -3, 3), L.at(5, 0, 4), L.at(5, 3, 3)], "sign": "shadow", "foes": [["ghoul"] + L.at(5, -4, 1), ["brute"] + L.at(5, 4, 1)]}],
            done=("A drawing of the palace", "At its heart stands one statue, crowned, with no eyes."))
     L.stand("svayamprabha", 6, 0, 4)
     L.talk("host", "svayamprabha", 6, [
@@ -185,9 +185,9 @@ def guardian():
         ("?", [["Then I will stay, and the others shall go free.", "svayamprabha", "It would follow you to the ends of the earth. Face it here, son of Vali, where your people are safe."], ["Then it has waited long enough.", "svayamprabha", "That was Vali's voice. Remember also that Tara is your mother. Strike as he would, and think as she would."]]),
     ], calls="Son of Vali. Before you go, there is something you must know.")
     L.step("marks", "seals", "Maya's Seals", 1, "Break the four seals on the door", what="jar", by="blow", blows=1, marks=[L.at(1, -3, 1), L.at(1, 3, 1), L.at(1, -1, 4), L.at(1, 2, -3)], guards=L.foes(1, "warrior scout", 5), done=("The seals are broken", "The last of Maya's voices falls silent."))
-    L.fight("court", "The Hollow Court", 2, "warrior warrior archer brute archer", "Break the hollow court. Use your twin", done=("The hollow court has fallen", "The echo runs through every empty hall of the palace."))
-    L.step("carry", "boulders", "Something Heavy", 3, "Roll the stones clear of the door", items=[L.at(3, -3, 2), L.at(3, 3, 1)], to=[L.at(2, -5, 5) + [0], L.at(2, 5, 5) + [0]], what="stone", name="Great stone", pace=0.55, done=("The door is clear", "These stones were set here by asuras. You have moved them alone."))
-    L.boss("guardian", 4, "Bring down the Golden Guardian", lamp="door", ring=14.5, burnt=0)
+    L.fight("court", "The Hollow Court", 2, "warrior warrior archer brute archer", "Defeat the hollow court beside your twin", done=("The hollow court has fallen", "The echo runs through every empty hall of the palace."))
+    L.step("carry", "boulders", "The Sealed Way", 3, "Push the stones away from the door", items=[L.at(3, -3, 2), L.at(3, 3, 1)], to=[L.at(2, -5, 5) + [0], L.at(2, 5, 5) + [0]], what="stone", name="Great stone", pace=0.55, done=("The door is clear", "These stones were set here by asuras. You have moved them alone."))
+    L.boss("guardian", 4, "Defeat the Golden Guardian", lamp="door", ring=14.5, burnt=0)
     L.card("mayadeath", "The Thunderbolt", "Valmiki", "Kishkindha Kanda 51", "Svayamprabha tells the vanaras why the golden palace stands empty. Maya loved the nymph Hema, who belonged to the court of Indra. Indra came with his thunderbolt and killed him. Brahma then gave the forest, the palace and all its gold to Hema.\n\nThe statue that waited for Indra's grandson is an invention of this game.", "council", [0.5, 0.3, 0.5], when=["stage:won"])
     L.ending("The Twin Bows", "The one made of light bows to him, and is gone. Angada lifts the great golden head above his own and hurls it from the hall. He has his father's strength now.")
     L.film("ending",
@@ -199,7 +199,7 @@ def guardian():
 
 @level
 def sampati():
-    L = Level("c2_31_sampati", 31, 2, "Sampati's Cliff", [(0, 0, 8), (12, 16, 0), (18, 34, 7), (4, 48, 7), (10, 68, 9), (-6, 82, 7), (-14, 60, 8)],
+    L = Level("c2_31_sampati", 31, 2, "The Wingless Vulture", [(0, 0, 8), (12, 16, 0), (18, 34, 7), (4, 48, 7), (10, 68, 9), (-6, 82, 7), (-14, 60, 8)],
               realm="shore", sky=("evening", "clouds"), source="Valmiki, Kishkindha Kanda 56 to 63, and a side story",
               intro="They have sat down on the shore to die. From the cliff above, something very old is looking down at them.", goal="Speak with the king of the vultures")
     L.d["hills"] += [L.at(4, 3, 16) + [11, 7.5], L.at(4, 4, 18) + [6.5, 5]]
@@ -216,7 +216,7 @@ def sampati():
         ("angada", "Tell my king that I obeyed him to the end. Comfort my mother. She has lived only for me. I shall not rise."),
         ("?", [["Jatayu was blessed. He died fighting for Sita.", "hanuman", "Be still. Someone cried out upon the cliff."], ["A vulture gave his life for Rama. I have given nothing.", "hanuman", "Be still. Someone cried out upon the cliff."]]),
     ], calls="My prince. For two days you have not spoken.")
-    L.card("fasting", "Angada Sits Down", "Valmiki", "Kishkindha Kanda 53 to 55", "When the month is over, it is Angada who loses hope. He says that Sugriva is cruel and has never forgiven him for being Vali's son. Hanuman argues with him, praises Sugriva and even tries to divide the others from him. It does not help.\n\nThey all sit down on the darbha grass facing east, resolved to fast to death. It is the lowest point of Angada's story, and Valmiki does not hide it.", "angada", [0.5, 0.5, 0.6])
+    L.card("fasting", "Angada Sits Down", "Valmiki", "Kishkindha Kanda 53 to 55", "When the month is over, it is Angada who loses hope. He says that Sugriva is cruel and has never forgiven him for being Vali's son. Hanuman argues with him, praises Sugriva and even tries to divide the others from him. Nothing moves him.\n\nThey all sit down on the darbha grass facing east, resolved to fast to death. It is Angada's darkest hour, and Valmiki does not hide it.", "angada", [0.5, 0.5, 0.6])
     L.step("reach", "cliff_top", "The Voice on the Cliff", 4, "Climb the cliff to the voice", high=7.0, area=L.at(4, 3, 17) + [9], entry=L.at(4, 0, 5),
            done=("Sampati", "He is as old as the hills, and he has no wings. The sun has burned them away."))
     L.stand("sampati", 4, 1, 2)
@@ -227,10 +227,10 @@ def sampati():
         ("angada", "All the world shall remember him."),
         ("sampati", "So he died as he lived, and I was not beside him. Help me down to the sea, prince. I would pour out water for my brother, and I cannot fly."),
     ], place=False, title="Jatayu's Brother")
-    L.escort("down", "Down to the Water", 4, 6, "Bring Sampati down to the sea", "sampati", hp=170, pace=2.4, waves=[(0.25, 5, "warrior scout scout"), (0.65, 6, "warrior archer brute")],
+    L.escort("down", "The Last Farewell", 4, 6, "Help Sampati down to the sea", "sampati", hp=170, pace=2.4, waves=[(0.25, 5, "warrior scout scout"), (0.65, 6, "warrior archer brute")],
              intro="Ravana's raiders have seen the brother of Jatayu. They mean to finish what their king began.", asks="Slowly, prince. It is many years since I left this rock.", thanks="Water, for Jatayu. Go in peace, my brother. You flew higher than I did, in the end.", danger="Servants of Ravana! Would you kill two brothers of one house?",
              sky={"time": "dusk", "weather": "clear"}, done=("He pours out the water", "He speaks his brother's name to the sea. No one moves until it is done."))
-    L.step("defend", "stand_up", "They Get Up Again", 6, "Defend Sampati with your people", at=L.at(6, 0, 2), what="stone", name="Sampati's rock", hp=300, every=20, begin="Call the others to their feet",
+    L.step("defend", "stand_up", "The Host Rises", 6, "Protect Sampati", at=L.at(6, 0, 2), what="stone", name="Sampati's rock", hp=300, every=20, begin="Call the others to their feet",
            waves=[L.wave(6, "warrior scout archer", 11, 30), L.wave(6, "brute scout warrior scout", 11, 80), L.wave(6, "warrior warrior brute archer archer", 11, 10)], lost="They have reached the rock. Drive them back",
            done=("The dying have risen", "An hour ago they were waiting for death. They look at one another, and at Angada."))
     L.stand("sampati", 6, 2, 3)
@@ -249,9 +249,9 @@ def sampati():
 
 @level
 def leap():
-    L = Level("c2_32_leap", 32, 2, "Who Can Leap?", [(0, 0, 9), (14, 16, 7), (6, 36, 8), (-12, 50, 7), (0, 70, 8), (12, 90, 9)],
+    L = Level("c2_32_leap", 32, 2, "A Hundred Yojanas", [(0, 0, 9), (14, 16, 7), (6, 36, 8), (-12, 50, 7), (0, 70, 8), (12, 90, 9)],
               realm="shore", sky=("morning", "clear"), source="Valmiki, Kishkindha Kanda 64 to 67",
-              intro="The sea has no far shore. One after another the mightiest of the vanaras say how far they can leap, and none can leap so far.", goal="Find out who can cross the sea")
+              intro="The sea has no far shore. One after another the mightiest of the vanaras say how far they can leap, and none can leap so far.", goal="Learn who can cross the sea")
     L.rise(5, 6, 24, 7)
     L.d["hills"] += [L.at(1, 12, 6) + [6, 4.5], L.at(2, 12, 2) + [6, 5], L.at(3, -11, 4) + [6, 5]]
     L.build("arch", 4, 0, 0, 0.2, 1.1)
@@ -269,10 +269,10 @@ def leap():
         ("jambavan", "Show me, son of Vali."),
     ], calls="Come, all of you. Let each one speak truly of his strength.", others=[("nila", -2.4, 2.4), ("laghu", -3.6, 0.4)])
     L.card("howfar", "How Far Can You Leap?", "Valmiki", "Kishkindha Kanda 65", "One after another the heroes name a number. Gaja ten yojanas, Gavaksha twenty, Gandhamadana fifty, Mainda sixty, Dvivida seventy, Sushena eighty. Old Jambavan says ninety.\n\nAngada says a hundred, and then, honestly: \"but whether I have the strength to come back, I do not know.\"", "council", [0.5, 0.5, 0.8])
-    L.step("marks", "leaps1", "The First Leaps", 1, "Take the leaping stones in time", what="garland", secs=30, begin="Leap", marks=[L.at(1, 4, 3), L.at(1, 0, 7), L.at(2, 4, -5), L.at(2, -2, 0), L.at(2, 2, 6), L.at(3, 8, -3), L.at(3, 0, 0)],
-           late="Too slow. The waves would have taken you. Again", done=("Fifty yojanas, and more", "The whole host has risen to its feet to watch."))
-    L.step("marks", "leaps2", "The Great Leaps", 3, "Take the high leaps in time", what="garland", secs=34, begin="Leap", marks=[L.at(3, 5, 4), L.at(4, -4, -4), L.at(4, 0, 4), L.at(4, 5, 8), L.at(5, -4, -5), L.at(5, 0, 0), L.at(5, 4, 5)],
-           late="Too slow. Again", done=("A hundred yojanas", "You could reach Lanka. You know it now. You do not know if you would ever come back."))
+    L.step("marks", "leaps1", "The First Leaps", 1, "Cross the leaping stones in time", what="garland", secs=30, begin="Leap", marks=[L.at(1, 4, 3), L.at(1, 0, 7), L.at(2, 4, -5), L.at(2, -2, 0), L.at(2, 2, 6), L.at(3, 8, -3), L.at(3, 0, 0)],
+           late="Too slow. The waves would have taken you. Try again", done=("Fifty yojanas, and more", "The whole host has risen to its feet to watch."))
+    L.step("marks", "leaps2", "The Great Leaps", 3, "Cross the high stones in time", what="garland", secs=34, begin="Leap", marks=[L.at(3, 5, 4), L.at(4, -4, -4), L.at(4, 0, 4), L.at(4, 5, 8), L.at(5, -4, -5), L.at(5, 0, 0), L.at(5, 4, 5)],
+           late="Too slow. Try again", done=("A hundred yojanas", "You could reach Lanka. You know it now. You do not know if you would ever come back."))
     L.stand("jambavan", 5, 2, 3)
     L.stand("hanuman", 5, -5, 5)
     L.talk("root", "jambavan", 5, [
@@ -286,7 +286,7 @@ def leap():
         ("angada", "Go, Hanuman. Until you come back we shall stand here on one foot, as those stand who pray. All our lives go with you."),
         ("hanuman", "I shall see Sita, my prince. I shall come back. My heart tells me so."),
     ], place=False, title="The Root of the Tree", calls="Enough, son of Vali. Come to me.")
-    L.card("root", "The Root of the Tree", "Valmiki", "Kishkindha Kanda 65 and 66", "Jambavan tells Angada that he could leap a thousand yojanas and come back, but that he is their lord, and a lord is to be protected like a wife. \"You are the root of this work. While the root is sound, the fruit will come.\"\n\nThen he goes to Hanuman, who has been sitting apart in silence, and reminds him who he is. Hanuman begins to grow.", "hanuman", [0.5, 0.5, 0.6])
+    L.card("root", "The Root of the Tree", "Valmiki", "Kishkindha Kanda 65 and 66", "Jambavan tells Angada that he could leap a thousand yojanas and come back, but that he is their lord, and a lord must be protected. \"You are the root of this work. While the root is sound, the fruit will come.\"\n\nThen he goes to Hanuman, who has been sitting apart in silence, and reminds him who he is. Hanuman begins to grow.", "hanuman", [0.5, 0.5, 0.6])
     L.ending("Hanuman Rises", "Angada could have gone, and he steps aside. It is the hardest thing that he has ever done.", kicker="End of Chapter Two")
     L.film("ending",
            ("hanuman", [0.5, 0.55, 0.45], [0.5, 0.45, 0.95], "Valmiki, Kishkindha Kanda 67", "He grew until he stood like a mountain, and his voice shook the sky. \"As an arrow flies from Rama's bow,\" he said, \"so shall I go to Lanka. If I do not find her there, I shall go to heaven itself.\""),

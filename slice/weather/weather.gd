@@ -203,7 +203,8 @@ func tick(dt: float) -> void:
 		now = _mix(_from, _to, smoothstep(0.0, 1.0, _k))
 		_swing()
 		if _k > 0.45 and _say != "":
-			lv.hud.toast(_say)
+			if not lv.plan.peace(): # they are hints for hiding
+				lv.hud.toast(_say)
 			_say = ""
 	# rain wets the ground quickly; it dries slowly
 	wet = move_toward(wet, now.wet, dt / (8.0 if now.wet > wet else DRY))
