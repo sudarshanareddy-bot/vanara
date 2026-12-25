@@ -22,7 +22,7 @@ def court():
     gate(L, 0, -13)
     L.build("lanka_hall", 3, 0, 24, 3.14, 1.4)
     for q in [(1, -6, 2), (1, 6, 2), (2, -8, 3), (2, 8, 3)]:
-        L.build("pillar", *q, 0.0, 1.0)
+        L.build("pillar_carved", *q, 0.0, 1.0)
     L.lamp("gate", "Inside the Southern Gate", 0, 5, 1)
     L.lamp("steps", "The Steps of the Hall", 2, 5, -4)
     L.step("reach", "way1", "The Street of Lamps", 1, "Walk through the city of your enemy", done=("The City of Ravana", "White towers, golden doors, lamps in every window. Ten thousand rakshasas look down at one enemy, and no one speaks."))
@@ -79,7 +79,7 @@ def roof():
         L.build("lanka_hall", *q, 0.9)
     L.build("lanka_gate", 5, 0, 17, 3.14, 1.0)
     for q in [(1, 6, 4), (2, -7, 4), (3, 7, 3), (4, -8, 0)]:
-        L.build("pillar", *q, 0.0, 1.0)
+        L.build("pillar_carved", *q, 0.0, 1.0)
     L.lamp("palace", "The Palace Yard", 0, 5, -3)
     L.lamp("garden", "The Garden Wall", 3, 5, -4)
     L.step("marks", "peak", "The Peak of the Palace", 0, "Set your foot on the peak of the palace, and break it", what="stone", by="blow", blows=4, marks=[L.at(0, 0, 4)], done=("The peak of the palace falls", "It breaks like a mountain struck by the thunderbolt. Ravana sees it, and in it he sees his own end."))

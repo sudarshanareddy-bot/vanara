@@ -18,6 +18,7 @@ var feed: Array = [] ## [good, how many, when]: shown at the side of the screen
 var mend_left := 0.0 ## health the balm still has to give
 var mend_rate := 0.0
 var swift := 0.0 ## seconds of quick feet left
+var ward := 0.0 ## seconds of toughened skin left
 
 
 static func read() -> Dictionary:
@@ -252,7 +253,7 @@ func use(id := "") -> bool:
 		lv.hud.toast("No medicine left")
 		return false
 	var m: Dictionary = book.medicines[id]
-	if m.has("heals") and h.mend_wish() <= 0.0 or m.has("mends") and (mend_left > 0.0 or h.hp >= h.max_hp) or m.has("swift") and swift > 1.0:
+	if m.has("heals") and h.mend_wish() <= 0.0 or m.has("mends") and (mend_left > 0.0 or h.hp >= h.max_hp) or m.has("swift") and swift > 1.0 or m.has("ward") and ward > 1.0 or m.has("bhakti") and h.poison <= 0.0 and h.bhakti >= h.max_bhakti:
 		return false
 	d.cures[id] = has(id) - 1
 	if m.has("heals"):
@@ -264,6 +265,11 @@ func use(id := "") -> bool:
 	if m.has("swift"):
 		swift = m.swift
 		h.dodge_cd = 0.0
+	if m.has("ward"):
+		ward = m.ward
+	if m.has("bhakti"):
+		h.poison = 0.0
+		h.bhakti = minf(h.max_bhakti, h.bhakti + m.bhakti)
 	SliceFx.burst(lv, h.global_position + Vector3(0, 1, 0), "gold", Vector3.UP, 0.4)
 	lv.audio.play("bell", -14.0)
 	return true
@@ -282,8 +288,10 @@ func tick(dt: float) -> void:
 	if h.dead:
 		mend_left = 0.0
 		swift = 0.0
+		ward = 0.0
 		return
 	swift = maxf(0.0, swift - dt)
+	ward = maxf(0.0, ward - dt)
 	if mend_left > 0.0:
 		var k := minf(mend_left, mend_rate * dt)
 		mend_left -= k

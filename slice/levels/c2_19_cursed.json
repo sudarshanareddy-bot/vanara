@@ -202,9 +202,9 @@
 		{"id": "thorn", "name": "Before the Thorns", "at": [19, 76], "wake": [17.0, 76.2]}
 	],
 	"buildings": [
-		["pillar", 13, 42, 0.6, 0.8],
-		["pillar", -13, 72, 0.6, 0.8],
-		["pillar", 14, 96, 0.6, 0.8],
+		["pillar_carved", 13, 42, 0.6, 0.8],
+		["pillar_carved", -13, 72, 0.6, 0.8],
+		["pillar_carved", 14, 96, 0.6, 0.8],
 		["hut", 6, 73, -1.3, 0.9],
 		["court_wall_broken", 4.0, 52.0, 3.14, 1.0],
 		["round_ruin", -25.6, 61.8, 2.44, 0.8],

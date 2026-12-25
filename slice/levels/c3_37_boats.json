@@ -165,9 +165,9 @@
 		{"id": "wreck", "name": "The Old Wreck", "at": [7, 55], "wake": [5.0, 55.2]}
 	],
 	"buildings": [
-		["pillar", 8, 33, 0.4, 0.8],
-		["pillar", -6, 40, 0.4, 0.8],
-		["pillar", -3, 77, 0.4, 0.8],
+		["pillar_carved", 8, 33, 0.4, 0.8],
+		["pillar_carved", -6, 40, 0.4, 0.8],
+		["pillar_carved", -3, 77, 0.4, 0.8],
 		["relief_wall", 8.0, 43.9, -2.62, 1.0],
 		["tower_c", -26.3, 54.3, 2.27, 1.0],
 		["lamp_tower", -12.0, 88.0, 3.14, 1.0]

@@ -82,22 +82,27 @@ static func step(lv: SliceLevel, p: Vector3, way: Vector3, hard: float, damp := 
 		return
 	var kind := ground(lv, p)
 	var earth: Array = EARTH[kind]
-	var n := int(4.0 + 5.0 * hard)
+	var n := int(4.0 + 6.0 * hard)
 	if damp < 0.4 and kind != "stone" and kind != "mud":
-		b.throw("puff", n if kind != "grass" else 3, p + Vector3(0, 0.04, 0), {"dir": back + Vector3.UP * 0.7, "spread": 50.0, "speed": [0.3, 0.5 + 0.9 * hard], "round": 0.08, "fall": -0.25, "drag": 2.6, "life": [0.3, 0.6], "size": [0.04, 0.07 + 0.07 * hard], "spin": 0.4,
-			"colours": earth})
+		b.throw("puff", n if kind != "grass" else int(2 + 2 * hard), p + Vector3(0, 0.04, 0), {"dir": back + Vector3.UP * 0.7, "spread": 50.0, "speed": [0.3, 0.6 + 1.2 * hard], "round": 0.1, "fall": -0.3, "drag": 2.4, "life": [0.35, 0.75], "size": [0.08, 0.12 + 0.12 * hard], "spin": 0.4,
+			"colours": dust(earth)})
 	match kind:
 		"grass":
-			b.throw("leaf", int(1.0 + 3.5 * hard), p + Vector3(0, 0.08, 0), {"dir": back * 0.7 + Vector3.UP, "spread": 50.0, "speed": [0.8, 1.0 + 1.8 * hard], "round": 0.12, "fall": 6.0, "drag": 1.6, "life": [0.4, 0.8], "size": [0.06, 0.13], "spin": 1.6, "floor": p.y + 0.02,
+			b.throw("leaf", int(2.0 + 5.0 * hard), p + Vector3(0, 0.08, 0), {"dir": back * 0.7 + Vector3.UP, "spread": 50.0, "speed": [0.8, 1.0 + 1.8 * hard], "round": 0.12, "fall": 6.0, "drag": 1.6, "life": [0.45, 0.9], "size": [0.09, 0.17], "spin": 1.6, "floor": p.y + 0.02,
 				"colours": [Color(0.36, 0.56, 0.14), Color(0.24, 0.42, 0.10), Color(0.5, 0.58, 0.2)]})
 		"mud":
 			b.throw("drop", int(3 + 6 * hard), p + Vector3(0, 0.03, 0), {"dir": back + Vector3.UP * 1.2, "spread": 50.0, "speed": [0.8, 1.0 + 2.0 * hard], "fall": 12.0, "life": [0.3, 0.55], "size": [0.04, 0.09], "long": 0.4, "floor": p.y, "colours": earth})
 		"stone":
 			b.throw("shard", int(2 * hard), p + Vector3(0, 0.03, 0), {"dir": back + Vector3.UP, "spread": 50.0, "speed": [0.6, 1.8], "fall": 12.0, "life": [0.3, 0.5], "size": [0.02, 0.045], "floor": p.y, "colours": earth})
 		"trail", "sand", "ash":
-			b.throw("shard", int(2.4 * hard), p + Vector3(0, 0.03, 0), {"dir": back + Vector3.UP * 0.9, "spread": 40.0, "speed": [0.8, 1.0 + 1.8 * hard], "fall": 13.0, "life": [0.3, 0.55], "size": [0.02, 0.06], "spin": 3.0, "floor": p.y, "colours": [earth[1].darkened(0.3)]})
+			b.throw("shard", int(1.5 + 3.0 * hard), p + Vector3(0, 0.03, 0), {"dir": back + Vector3.UP * 0.9, "spread": 40.0, "speed": [0.8, 1.0 + 1.8 * hard], "fall": 13.0, "life": [0.3, 0.55], "size": [0.03, 0.075], "spin": 3.0, "floor": p.y, "colours": [earth[1].darkened(0.3)]})
 	if damp > 0.12 or kind in ["mud", "sand"]:
 		b.mark(p, way, side, 0.5 * maxf(damp, 0.5 if kind in ["mud", "sand"] else 0.0), lv.world)
+
+
+## Dust in the air is paler than the ground it came from: the sun shines through it.
+static func dust(earth: Array) -> Array:
+	return earth.map(func(c: Color): return c.lerp(Color(1.0, 0.93, 0.82), 0.2 if c.get_luminance() < 0.35 else 0.42))
 
 
 const EARTH := {

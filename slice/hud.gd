@@ -621,7 +621,7 @@ func _draw_salves(h: SliceHero, at: Vector2) -> void:
 		board.draw_arc(ring, 20.5 + 2.5 * sin(_t * 6.0), 0, TAU, 32, SliceUi.GOLD, 2.0, true)
 	# what is at work in him: a ring that runs out
 	var y := at.y - 100.0
-	for q in [["poison", h.poison, 30.0], ["balm", bag.mend_left, 60.0], ["coconut", bag.swift, 20.0]]:
+	for q in [["poison", h.poison, 30.0], ["balm", bag.mend_left, 60.0], ["coconut", bag.swift, 20.0], ["bark", bag.ward, 25.0]]:
 		if q[1] <= 0.0:
 			continue
 		var c := Vector2(at.x + 14.0, y)

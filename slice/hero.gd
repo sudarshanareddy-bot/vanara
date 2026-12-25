@@ -257,7 +257,9 @@ func _stick() -> Vector2:
 	if not input_enabled:
 		return Vector2.ZERO
 	var v := Input.get_vector("s_left", "s_right", "s_up", "s_down")
-	return Vector2(v.x, -v.y) if v.length() >= 0.15 else Vector2.ZERO
+	if v.length() < 0.15:
+		return Vector2.ZERO
+	return Vector2(v.x, -v.y).rotated(level.view_turn()) # when he hangs from his tail the picture may be turned
 
 
 func _hands_free(yes: bool) -> void:
@@ -860,6 +862,11 @@ func _begin_move(id: String, keep_aim := false) -> void:
 		target = level.mark.foe if gap < reach + mv.get("lunge", 0.0) + 0.6 else null
 	elif finishing.is_empty() or not is_instance_valid(target):
 		target = _pick_target(aim, reach + mv.get("lunge", 0.0), 40.0 if mv.get("shape", "") == "shot" else 60.0)
+	if target == null and finishing.is_empty() and not level.mark.on() and mv.get("shape", "") != "shot":
+		# nobody where he points, but somebody within a step: he means him, unless he is walking away
+		var near := _pick_target(aim, minf(reach + mv.get("lunge", 0.0), 3.6), 180.0)
+		if near and (_stick().length() < 0.3 or vel.dot(near.position - position) > 0.0):
+			target = near
 	lunge = Vector3.ZERO
 	var windup: float = maxf((mv.hit - mv.from) / mv.wind, 0.05)
 	if target:
@@ -1629,6 +1636,8 @@ func take_hit(dmg: float, from: Vector3, magic := false) -> bool:
 	if level.stage == "boss" and level.arena: # who falls often at one stage is hit a little softer
 		dmg *= 1.0 - 0.1 * mini(level.arena.falls, 4)
 	dmg = level.devotion.soften(dmg, from, magic)
+	if level.bag.ward > 0.0:
+		dmg *= 0.67
 	if dmg <= 0.0:
 		return false
 	var firm: bool = level.devotion.has("stance") and mover.grounded() and velocity_flat() < 0.6

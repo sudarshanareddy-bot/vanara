@@ -10,7 +10,7 @@ def cursed():
     L.film("opening",
            ("hanuman", [0.5, 0.5, 0.6], [0.5, 0.45, 0.9], "Valmiki, Kishkindha Kanda 48", "They searched the Vindhya mountains, cave by cave and ravine by ravine. Laghu tied a knot in a cord for every day that passed. Twenty knots, and no one had seen Sita."))
     for q in [(2, 9, 6), (4, -9, 4), (6, 8, -6)]:
-        L.build("pillar", *q, 0.6, 0.8)
+        L.build("pillar_carved", *q, 0.6, 0.8)
     L.build("hut", 4, 10, 5, -1.3, 0.9)
     L.lamp("edge", "The Edge of the Dead Wood", 0, 5, 2)
     L.lamp("hearth", "The Cold Hearth", 3, 5, -4)
@@ -84,7 +84,7 @@ def cave():
               realm="cave", sky=("night", "clear"), source="Valmiki, Kishkindha Kanda 50, and a side story", wide=3.6,
               intro="They go down into the earth with their hands joined, so that no one is lost.", goal="Find water in the dark")
     for q in [(2, 7, 4), (2, -7, -2), (4, 8, -4), (4, -8, 3), (6, 7, 5)]:
-        L.build("pillar", *q, 0.4, 0.95)
+        L.build("pillar_carved", *q, 0.4, 0.95)
     L.lamp("mouth", "The Mouth of the Cave", 0, 4.5, 2)
     L.lamp("fall", "Where the Roof Came Down", 3, 4.5, -3)
     L.lamp("drip", "The Dripping Hall", 5, 4.5, -3)
@@ -130,7 +130,7 @@ def golden_grove():
     L.d["ponds"] = [L.at(2, -11, 3) + [5, 0.7], L.at(5, 9, 6) + [5, 0.7]]
     L.build("mandapa", 6, 0, 17, 3.14, 1.2)
     for q in [(1, -6, 3), (3, 7, 3), (4, -8, 2), (4, 8, 2)]:
-        L.build("pillar", *q, 0.4, 0.95)
+        L.build("pillar_carved", *q, 0.4, 0.95)
     L.build("elephant_stone", 2, 8, 5, -2.0, 0.9)
     L.lamp("gate", "The Golden Gate", 0, 5, 2)
     L.lamp("pond", "The Pond of Golden Fish", 3, 5, -4)
@@ -175,7 +175,7 @@ def guardian():
               realm="golden", sky=("evening", "clear"), source="Side story, around Valmiki, Kishkindha Kanda 51", gift="ashvins", wide=3.4,
               intro="As they go, the last statue turns its head. It is looking at Angada.", goal="Leave the golden palace")
     for q in [(0, -7, 4), (0, 7, 4), (2, 8, 2), (2, -8, 2), (3, -6, 3)]:
-        L.build("pillar", *q, 0.4, 0.95)
+        L.build("pillar_carved", *q, 0.4, 0.95)
     L.lamp("hall", "Svayamprabha's Hall", 0, 5, 2)
     L.lamp("door", "The Door Without a Handle", 3, 5, -3)
     L.talk("indra", "svayamprabha", 0, [
@@ -204,7 +204,7 @@ def sampati():
               intro="They have sat down on the shore to die. From the cliff above, something very old is looking down at them.", goal="Speak with the king of the vultures")
     L.d["hills"] += [L.at(4, 3, 16) + [11, 7.5], L.at(4, 4, 18) + [6.5, 5]]
     L.keep.append(L.at(4, 3, 17) + [11])
-    L.build("pillar", 2, 7, 2, 0.5, 0.85)
+    L.build("pillar_carved", 2, 7, 2, 0.5, 0.85)
     L.build("wall", 3, -9, -3, 0.9, 0.7)
     L.lamp("fast", "The Fasting Ground", 0, 5, 2)
     L.lamp("cliff", "The Foot of the Cliff", 4, 6, -5)
@@ -255,8 +255,8 @@ def leap():
     L.rise(5, 6, 24, 7)
     L.d["hills"] += [L.at(1, 12, 6) + [6, 4.5], L.at(2, 12, 2) + [6, 5], L.at(3, -11, 4) + [6, 5]]
     L.build("arch", 4, 0, 0, 0.2, 1.1)
-    L.build("pillar", 2, -8, 2, 0.5, 0.9)
-    L.build("pillar", 3, 6, 5, 0.5, 0.9)
+    L.build("pillar_carved", 2, -8, 2, 0.5, 0.9)
+    L.build("pillar_carved", 3, 6, 5, 0.5, 0.9)
     L.lamp("shore", "The Edge of the World", 0, 6, 2)
     L.lamp("cliffs", "The Leaping Stones", 3, 5, -4)
     L.folk(0, "runner:c0a070 chapala:e8703c runner:f0d890 runner:f0d890 chapala", 6.5, turn=190, arc=170)

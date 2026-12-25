@@ -11,7 +11,7 @@ def mahendra():
     L.d["country"] = {"hills": 1, "places": [dict(MAHENDRA, at=[150, 230], h=130)]}
     L.rise(6, 9, 30, 8)
     L.build("hut", 2, 11, 2, -1.4, 0.9)
-    L.build("pillar", 4, -8, 3, 0.5, 0.85)
+    L.build("pillar_carved", 4, -8, 3, 0.5, 0.85)
     L.build("arch", 5, 0, 0, 0.4, 1.1)
     L.lamp("foot", "The Foot of the Hill", 0, 6, 2)
     L.lamp("hermitage", "The Hermits' Ledge", 2, 6, -4)
@@ -60,7 +60,7 @@ def camp():
               realm="shore", sky=("day", "clear"), source="Side story", intro="No food, no water and no news. All of them look to Angada, and he can fight none of it.", goal="Build a camp that lasts")
     L.build("hut", 0, 11, 6, -1.8, 0.9)
     L.build("hut", 0, -11, 5, 1.6, 0.9)
-    L.build("pillar", 3, -8, 3, 0.5, 0.85)
+    L.build("pillar_carved", 3, -8, 3, 0.5, 0.85)
     L.build("elephant_stone", 4, 9, 4, -2.2, 0.9)
     L.lamp("camp", "Shore Camp", 0, 6, 1)
     L.lamp("spring", "The Choked Spring", 4, 6, -4)
@@ -100,7 +100,7 @@ def boats():
     L = Level("c3_37_boats", 37, 3, "Rakshasa Boats", [(0, 0, 6), (-12, 14, 6), (0, 30, 8), (-14, 44, 8), (2, 58, 7), (-12, 74, 9)],
               realm="shore", sky=("night", "clear"), source="Side story", gift="varuna", intro="Boats without lamps are coming in from the sea. Ravana knows that you are here.", goal="Find out who is landing")
     for q in [(2, 8, 3), (3, 8, -4), (5, 9, 3)]:
-        L.build("pillar", *q, 0.4, 0.8)
+        L.build("pillar_carved", *q, 0.4, 0.8)
     L.d["hides"] += [L.at(1, 4, 3) + [1.7], L.at(2, 5, -4) + [1.7], L.at(2, -5, 4) + [1.7], L.at(3, 5, 5) + [1.8], L.at(3, -5, -4) + [1.6], L.at(2, 0, 7) + [1.6], L.at(4, 4, -4) + [1.7]]
     L.lamp("dune", "Behind the Dune", 0, 4, 2)
     L.lamp("wreck", "The Old Wreck", 4, 5, -3)

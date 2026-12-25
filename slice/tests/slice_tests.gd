@@ -104,6 +104,11 @@ func _ready() -> void:
 		await _frames(5)
 		await load("res://slice/tests/walk_tests.gd").new().run(self, lv)
 		return _done()
+	if "part=blows" in only: # with level=<id>: a monkey at the buttons, and is anything where nothing can be?
+		main._begin()
+		await _frames(5)
+		await load("res://slice/tests/blow_probe.gd").new().run(self, lv)
+		return _done()
 	if "part=soak" in only: # with level=<id>: a monkey at the buttons, and is anything where nothing can be?
 		main._begin()
 		await _frames(5)

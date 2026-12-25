@@ -138,7 +138,7 @@ func _walls(p: Vector3) -> String:
 func _look(dt: float) -> void:
 	var w := lv.world
 	var p := h.position
-	var mid := p + h.mover.up # letting go of a bough he turns about his middle
+	var mid := p + h.basis.y * SliceMover.HIPS # letting go of a bough he turns about his middle
 	if not p.is_finite():
 		_fault("Angada is nowhere", str(p))
 	var id := h.get_instance_id()
