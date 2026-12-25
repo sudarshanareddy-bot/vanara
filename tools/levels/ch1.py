@@ -311,7 +311,7 @@ def spy():
     L.fight("cornered", "Under the North Wall", 6, "scout warrior archer warrior brute", "Follow the spy to the north wall", done=("There is no way out", "He turns, and is not afraid. He looks at you with something like sorrow."))
     L.stand("shuka", 6, 0, 5)
     L.scene("name", "A Name", 6, {
-        "angada": {"at": [0, 0.4], "face": [0, 4]}, "shuka": {"look": "runner", "at": [0, 3.6], "face": [0, 0]}, "chapala": {"at": [-2.0, -1.2], "face": [0, 4]}, "bird": {"look": "parrot", "tint": "6ab04a", "at": [0, 1.3, 3.6], "face": [6, 14], "hidden": True, "clip": "flap"},
+        "angada": {"at": [0, 0.4], "face": [0, 4]}, "shuka": {"look": "runner", "at": [0, 3.6], "face": [0, 0]}, "chapala": {"at": [-2.0, -1.2], "face": [0, 4]}, "bird": {"look": "parrot", "at": [0, 1.3, 3.6], "face": [6, 14], "hidden": True, "clip": "flap"},
     }, [
         shot(4.5, [-1.0, 1.9, -1.9], [0.1, 1.2, 3.4], to=[-0.85, 1.8, -1.4], fov=36, speaker="angada", says=("Angada", "Shuka. The spy of Ravana."), do={"shuka": {"eyes": "angada"}, "angada": {"eyes": "shuka"}}, fx=[[0.5, "flash", 0, 0.5]]),
         shot(6.0, ["shuka", 0.95, 1.6, 2.7], ["shuka", 0, 1.56, 0], to=["shuka", 0.8, 1.6, 2.35], fov=32, speaker="shuka", says=("Shuka", "So the son of Vali knows my name. Few who hear it live to speak it."), do={"shuka": {"clip": "Idle_Talking"}}),

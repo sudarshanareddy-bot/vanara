@@ -45,7 +45,7 @@ func _feathers() -> void:
 		m.visible = false
 	var b := SliceVanara.new()
 	runner.add_child(b)
-	b.setup("parrot", Color("6ab04a"))
+	b.setup("parrot")
 	b.position.y = 1.0
 	b.play_clip("flap")
 
