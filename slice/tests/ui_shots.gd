@@ -156,6 +156,25 @@ func _play() -> void:
 	await _snap("play")
 
 
+## A small card beside a goal that is too long for one row.
+func _card() -> void:
+	await _spot()
+	await _still(1.0)
+	var hud: SliceHud = get_parent().hud
+	lv.process_mode = Node.PROCESS_MODE_DISABLED # nobody calls to him, and the goals stay as they are
+	hud._say_t = 0.0
+	hud._clear_toast()
+	hud._toast_next = ""
+	hud.story_box.visible = true
+	hud._note_now = ["a small card, so the goals stay up"]
+	hud.story("A new power", "Rama Nama shield", "Hold R and say the name of Rama. No blow and no arrow can reach you while it lasts", 6.0, false, true)
+	for o in lv.objectives.list:
+		o.goal = "Bring Vibhishana to the place where she fell"
+	await _still(1.2)
+	await _snap("card")
+	lv.process_mode = Node.PROCESS_MODE_INHERIT
+
+
 func _fight() -> void:
 	await _spot()
 	h.hp = 62.0

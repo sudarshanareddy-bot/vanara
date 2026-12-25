@@ -52,7 +52,7 @@
 			"after": "t_nose",
 			"main": true,
 			"done": {"title": "He flees", "lore": "No servant ever ran like this."},
-			"rounds": [{"at": [[11, 16], [16, 18], [17, 12]], "sign": "eyes", "foes": [["scout", 9, 14]]}],
+			"rounds": [{"at": [[11, 16], [16, 18], [17, 12]], "sign": "shy", "foes": [["scout", 9, 14]]}],
 			"look": "runner",
 			"tint": "c8b090",
 			"verb": "Question him",

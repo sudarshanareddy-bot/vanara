@@ -202,6 +202,7 @@
 				{"kind": "brute", "at": [6.6, 78.0]},
 				{"kind": "scout", "at": [9.3, 82.7]}
 			],
+			"intro": "Raiders have come to break the bridge before it is begun. Hold up your hands, as the Builder told you.",
 			"clear": [[12, 78, 10]]
 		}
 	],

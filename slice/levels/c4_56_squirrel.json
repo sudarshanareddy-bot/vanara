@@ -198,6 +198,7 @@
 				{"kind": "brute", "at": [-7.4, 108.0]},
 				{"kind": "archer", "at": [-4.7, 112.7]}
 			],
+			"intro": "Raiders have come in with the tide. The Ocean will hold them, if you ask it.",
 			"clear": [[-2, 108, 10]]
 		}
 	],

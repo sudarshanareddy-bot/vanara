@@ -214,9 +214,10 @@
 	],
 	"journey": [
 		{"do": "said:meet", "if": "start", "goal": "Talk to Chapala", "at": [1.7, 3.6]},
-		{"do": "camp:a1", "goal": "Defeat the rakshasas in the first camp"},
+		{"do": "camp:a1", "goal": "Defeat the rakshasas on the road"},
 		{"do": "lamp:shrine", "goal": "Light the lamp at the old shrine"},
-		{"do": "camp:a2", "goal": "Defeat the rakshasas in the second camp"},
+		{"do": "done:watchers", "goal": "Free the captive scouts, unseen"},
+		{"do": "camp:a2", "goal": "Defeat the rakshasas before the gate"},
 		{"do": "lamp:smoke", "goal": "Light the lamp at the stone gate"},
 		{"do": "stage:won", "goal": "Defeat Vikata"}
 	],
@@ -302,7 +303,7 @@
 		{
 			"id": "shrine",
 			"name": "The Old Diya Shrine",
-			"what": "Halfway: the lamp is lit, the second camp is ahead",
+			"what": "Halfway: the lamp is lit, the rakshasas before the gate are ahead",
 			"lamp": "shrine"
 		},
 		{

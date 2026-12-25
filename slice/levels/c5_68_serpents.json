@@ -140,6 +140,7 @@
 				[["ghoul", -4.0, 72.6], ["scout", 4.2, 66.7], ["ghoul", 1.1, 57.0], ["ghoul", -9.1, 57.0], ["scout", -12.2, 66.7]]
 			],
 			"lost": "They have reached the nest. Again",
+			"intro": "The serpents have not given up, and the mother is still far away.",
 			"clear": [[-4, 64, 9]]
 		},
 		{

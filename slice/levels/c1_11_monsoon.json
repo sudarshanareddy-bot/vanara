@@ -172,6 +172,7 @@
 				{"kind": "archer", "at": [15.6, 78.0]},
 				{"kind": "scout", "at": [16.8, 83.6]}
 			],
+			"intro": "Rakshasas hold the ridge, and the only path to Rama's cave runs over it.",
 			"clear": [[20, 80, 9]]
 		},
 		{

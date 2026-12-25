@@ -130,10 +130,10 @@
 	"boss": {"file": "tenfaced", "at": [0, 74], "ring": 16.0, "burnt": 15.0, "lamp": "back", "goal": "Defeat the Ten-Faced Guard"},
 	"ending": {
 		"title": "THE TENTH MASK",
-		"text": "For the last one the gods had nothing to give him. He struck down his own grief, with his bare hand. Behind him the sky split open.",
+		"text": "For the last one the gods had nothing to give him. He struck down his own grief, with his bare hand.",
 		"page": "The Tenth Mask",
 		"kicker": "End of Chapter Five",
-		"says": "For the last one the gods had nothing to give him. He struck down his own grief, with his bare hand. Behind him the sky split open."
+		"says": "For the last one the gods had nothing to give him. He struck down his own grief, with his bare hand."
 	},
 	"duel": [0.0, 74.0],
 	"epilogue": {

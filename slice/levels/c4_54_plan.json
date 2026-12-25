@@ -96,6 +96,7 @@
 			"makes": "steps",
 			"in_order": true,
 			"pace": 0.65,
+			"intro": "The second pier is taller than the first. Set its stones as a stair, and climb.",
 			"clear": [[3, 38, 8]]
 		},
 		{
@@ -114,6 +115,7 @@
 			"blows": 2,
 			"marks": [[-6, 56], [0, 57], [-3, 59]],
 			"guards": [{"kind": "scout", "at": [-0.5, 60.3]}, {"kind": "archer", "at": [-5.5, 51.7]}],
+			"intro": "Wedges must hold the stones apart until the last one is lowered between them.",
 			"clear": [[-3, 56, 7]]
 		},
 		{
@@ -139,6 +141,7 @@
 				[["brute", 0.0, 68.0], ["warrior", -6.1, 70.9], ["warrior", -7.9, 77.4], ["sorcerer", -4.0, 82.9]]
 			],
 			"lost": "It slips. Lower it again",
+			"intro": "This stone carries all the others. Until it has settled, one blow could bring down the pier.",
 			"clear": [[0, 76, 10]]
 		}
 	],

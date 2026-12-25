@@ -126,7 +126,7 @@
 			"hp": 130,
 			"pace": 3.4,
 			"asks": "I climbed up to see him. He is going to save the queen.",
-			"thanks": "He is as tall as the sky!",
+			"thanks": "I saw him! He was praying, and the whole mountain shook!",
 			"danger": "Rakshasas! Hold me tight, prince!",
 			"clear": [[8, 76, 7]]
 		},
@@ -140,7 +140,7 @@
 			"entry": [-6, 96],
 			"after": "child",
 			"main": true,
-			"done": {"title": "He fills the sky", "lore": "His tail is raised like the banner of Indra. He bends his head to you, as one does to a king."},
+			"done": {"title": "The last upon the mountain", "lore": "He is looking south. He turns, and bends his head to you, as one does to a king."},
 			"clear": [[-6, 96, 9]]
 		},
 		{
@@ -228,10 +228,10 @@
 	],
 	"ending": {
 		"title": "HE HAS GONE",
-		"text": "The trees rise from the mountain and follow him, and fall into the sea like flowers.",
+		"text": "They look south until there is nothing left to see. Then, one after another, they turn to Angada.",
 		"page": "He Has Gone",
 		"kicker": "Hanuman's Leap",
-		"says": "The trees rise from the mountain and follow him, and fall into the sea like flowers."
+		"says": "They look south until there is nothing left to see. Then, one after another, they turn to Angada."
 	},
 	"epilogue": {
 		"at": [-14.6, 97.5],

@@ -325,3 +325,8 @@ the top of `slice/theatre/scene.gd`; `final()` in `tools/levels/ch5.py` is a ful
 example. `"duel": [x, z]` lets Rama and Ravana fight in chariots above that place.
 To see one at once: `-- --slice-tests part=scene level=<id> [take=<step>]`; with a
 screen it leaves pictures in `shots/scene`.
+
+A closing film tells its moment FIRST and ONCE. No talk, done text, lore card,
+end card or painted page of the same level may give it away or tell it again:
+end the play just before it, and hand the lore card over with
+`when=["stage:won"]`.

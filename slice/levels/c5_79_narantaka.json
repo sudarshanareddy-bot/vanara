@@ -116,6 +116,7 @@
 				["Narantaka", "warrior", "Who are you, that you stand before me with empty hands?"],
 				["Narantaka", "warrior", "Then die like all the others!"]
 			],
+			"intro": "\"Why do you kill common soldiers, Narantaka? Here I stand. Throw your lance at me.\"",
 			"clear": [[6, 38, 9]]
 		}
 	],
@@ -165,11 +166,11 @@
 	],
 	"boss": {"file": "narantaka", "at": [0, 66], "ring": 15.5, "burnt": 15.0, "lamp": "tracks", "goal": "Defeat Narantaka"},
 	"ending": {
-		"title": "THE GODS REJOICED",
-		"text": "From heaven the gods cry out in praise. The son of Vali stands on the field, with no weapon in his hands.",
-		"page": "The Gods Rejoiced",
+		"title": "THE HOST STANDS AGAIN",
+		"text": "All who had fallen are on their feet. In Lanka they hear the shout, and no one there sleeps again that night.",
+		"page": "The Host Stands Again",
 		"kicker": "Narantaka's Charge",
-		"says": "From heaven the gods cry out in praise. The son of Vali stands on the field, with no weapon in his hands."
+		"says": "All who had fallen are on their feet. In Lanka they hear the shout, and no one there sleeps again that night."
 	},
 	"epilogue": {
 		"at": [0, 66],
@@ -187,13 +188,13 @@
 		},
 		"shots": [
 			{
-				"secs": 7.0,
+				"secs": 9.5,
 				"from": [-3.8, 1.0, -4.8],
 				"at": [0, 0.6, 0.4],
 				"to": [-2.6, 1.4, -4.2],
 				"says": [
 					"",
-					"By night Indrajit loosed the weapon of Brahma, and the whole host fell: Rama, and Lakshmana, and sixty-seven crores of vanaras."
+					"The gods had cried out in praise of the son of Vali. But by night Indrajit loosed the weapon of Brahma, and the whole host fell: Rama, and Lakshmana, and sixty-seven crores of vanaras."
 				],
 				"fov": 46,
 				"sky": ["night", "clear"],

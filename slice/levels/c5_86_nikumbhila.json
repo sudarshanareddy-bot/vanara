@@ -103,6 +103,7 @@
 				{"kind": "warrior", "at": [9.0, 40.8], "beat": [[9.0, 40.8], [15.0, 51.2]]},
 				{"kind": "ghoul", "at": [6.8, 49.0]}
 			],
+			"intro": "Black altars feed his fire. They cannot bear the light of the Sun.",
 			"clear": [[12, 46, 7]]
 		}
 	],
@@ -146,10 +147,10 @@
 	"boss": {"file": "indrajit2", "at": [0, 72], "ring": 14.5, "burnt": 15.0, "lamp": "fire", "goal": "Reveal the real Indrajit and hold him for Lakshmana"},
 	"ending": {
 		"title": "THE ARROW OF LAKSHMANA",
-		"text": "\"If Rama is true to dharma, let this arrow kill the son of Ravana.\" It flies. Vibhishana turns his face away.",
+		"text": "In Lanka the king asks for his son, and no one dares to answer him.",
 		"page": "The Arrow of Lakshmana",
 		"kicker": "Indrajit's Last Rite",
-		"says": "\"If Rama is true to dharma, let this arrow kill the son of Ravana.\" It flies. Vibhishana turns his face away."
+		"says": "In Lanka the king asks for his son, and no one dares to answer him."
 	},
 	"epilogue": {
 		"at": [0, 72],

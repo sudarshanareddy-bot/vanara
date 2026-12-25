@@ -2,7 +2,8 @@ class_name SliceAlike
 extends SliceTask
 ## The step "alike": several look the same and one is real. Whoever looks well
 ## can tell: a made-up one throws no shadow ("shadow"), has smoke at the feet
-## ("smoke"), or never looks at him ("eyes"). Surya's beam and Indra's light
+## ("smoke"), or never looks at him ("eyes"). "shy" is the other way round: the one he
+## looks for is the only one who will not look at him. Surya's beam and Indra's light
 ## burn the false ones away. Greeting a false one wakes rakshasas.
 ## rounds: [{"at": [[x, z], ...], "sign": "shadow", "foes": [[kind, x, z], ...]}]
 ## look: runner, chapala, hanuman, jambavan, or a name from props.gd (plate, chest).
@@ -10,6 +11,8 @@ extends SliceTask
 var round_ := 0
 var _figs: Array = [] ## {node, real, at}
 var _rest := 0.0
+var _looked := 0.0 ## how long he has been looking at them
+const CLUE := {"shadow": "Only the real one throws a shadow", "smoke": "Smoke rises at the feet of the false ones", "eyes": "Only the real one looks at you", "shy": "The false one will not look at you"}
 
 
 func first() -> Dictionary:
@@ -93,12 +96,21 @@ func tick(dt: float) -> bool:
 		var n: Node3D = f.node
 		if n is SliceVanara:
 			n.play_clip("Idle", 0.3)
-			var looks: bool = f.real or d.rounds[round_].get("sign", "") != "eyes"
+			var sign_: String = d.rounds[round_].get("sign", "shadow")
+			var looks: bool = f.real if sign_ == "eyes" else not f.real if sign_ == "shy" else true
 			n.eyes.at = h.position + Vector3(0, 1.5, 0) if looks and n.position.distance_to(h.position) < 9.0 else Vector3.INF
+			if n.position.distance_to(h.position) < 9.0: # his eyes are too small to see from up here: he turns with them
+				var to := h.position - n.position
+				var yaw := atan2(to.x, to.z) + (0.0 if looks else PI)
+				n.rotation.y = lerp_angle(n.rotation.y, yaw, minf(1.0, dt * 3.0))
 		if n.position.distance_to(h.position) < 2.3 and (best.is_empty() or n.position.distance_to(h.position) < best.node.position.distance_to(h.position)):
 			best = f
 	if not best.is_empty() and foes().is_empty() and h.mover.grounded() and _held(d.verb, best.node.position, dt, 0.8):
 		choose(best)
+	elif not _figs.is_empty() and foes().is_empty(): # after a while, or a mistake, what to look for
+		_looked += dt
+		if _looked > 12.0:
+			lv.tip = CLUE.get(d.rounds[round_].get("sign", "shadow"), "")
 	lv.hud.objective("%s    %d / %d" % [d.goal, round_, d.rounds.size()])
 	return true
 
@@ -118,6 +130,7 @@ func choose(f: Dictionary) -> void:
 		lv.hud.toast(d.right)
 	else:
 		lv.hud.toast(d.wrong)
+		_looked = 20.0
 		lv.audio.play_at("roar", f.at, -8.0, 1.3)
 		_send_wave(d.rounds[round_].get("foes", [["warrior", f.at.x, f.at.z]]))
 	for g in _figs:

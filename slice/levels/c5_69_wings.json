@@ -234,6 +234,7 @@
 			"begin": "Spread your wings",
 			"bolts": 4.0,
 			"guide": "garuda",
+			"intro": "Garuda hunts the serpents between the towers of Lanka. Stay close behind him.",
 			"clear": [[0, 0, 9]]
 		},
 		{
@@ -257,6 +258,7 @@
 				{"kind": "scout", "at": [1.0, 78.8]},
 				{"kind": "ghoul", "at": [-1.2, 87.0]}
 			],
+			"intro": "The captains of the host still lie bound by serpents.",
 			"clear": [[4, 84, 9]]
 		},
 		{

@@ -55,7 +55,10 @@
 					"sampati",
 					"You have given me back my brother's name. I cannot fight Ravana. But a vulture's eyes see to the end of the earth. Be silent, all of you, and let me look."
 				],
-				["sampati", "A hundred yojanas of sea. Beyond it, an island. A city of gold upon three peaks. A grove of ashoka trees."],
+				[
+					"sampati",
+					"A hundred yojanas of sea, as far as an ox cart goes in a hundred days. Beyond it, an island. A city of gold upon three peaks. A grove of ashoka trees."
+				],
 				[
 					"sampati",
 					"And there, among the rakshasa women, one in yellow silk, thin as the new moon. Her lips are moving. She is saying the name of Rama. She lives."
@@ -63,5 +66,5 @@
 			]
 		}
 	],
-	"earned": [{"card": "fasting", "when": ["said:fast"]}, {"card": "sampati", "when": ["said:sees"]}]
+	"earned": [{"card": "fasting", "when": ["said:fast"]}, {"card": "sampati", "when": ["stage:won"]}]
 }

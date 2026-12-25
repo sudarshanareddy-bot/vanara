@@ -192,6 +192,7 @@
 				[["warrior", -6.0, 8.5], ["warrior", 2.1, 2.6], ["sorcerer", -1.0, -6.9], ["brute", -11.0, -6.9], ["archer", -14.1, 2.6]]
 			],
 			"lost": "They have trampled the fire. Light it again",
+			"intro": "The raiders will come back in the dark. And if the fire goes out, Hanuman cannot find the shore.",
 			"clear": [[-6, 0, 10]]
 		}
 	],
