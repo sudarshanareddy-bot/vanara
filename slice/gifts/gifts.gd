@@ -194,6 +194,7 @@ func _use_surya(h: SliceHero, dir: Vector3) -> float:
 		_streak(from, from + (to - from).rotated(Vector3.UP, (i - 1) * 0.13), 1.5 if i == 1 else 0.8, col("surya"), 0.95 if i == 1 else 0.75)
 	SliceBits.of(lv).star(from, 0.8, Color(2.6, 1.8, 0.7), 0.16)
 	_sunlit(from, to)
+	SliceGodFx.dawn(lv, h.position, dir, LONG, 10.0, Color(col("surya"), 1.0), 1.5)
 	for i in 6:
 		SliceBits.of(lv).throw("glow", 7, from + dir * (i * 2.6 + 1.0), {"spread": 180.0, "speed": [0.2, 1.4], "round": 0.6, "high": 0.8, "fall": -0.6, "drag": 1.2, "life": [0.6, 1.4], "size": [0.03, 0.07], "delay": 0.1, "colours": [Color(3.0, 2.2, 0.8), Color(2.4, 1.4, 0.4)]})
 	lv.audio.play_at("ward", h.position, 0.0, 1.5)

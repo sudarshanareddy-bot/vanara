@@ -3,6 +3,10 @@
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
 
+## Round 19, 25 December, 16:40
+- **The Sun's gift shows where it goes**: a warm fan of light runs out over the ground from Angada's feet, so you see how far it reaches (seen on film).
+- Looked at again: the fight at the cliff in water. Angada stood on a boulder at the water's edge and his blows still landed on the rakshasa below, so nothing was changed.
+
 ## Round 18, 25 December, 16:05
 What the studio review and my own films showed. Each line below was seen on film unless it says otherwise.
 - **A struck boss keeps his own colours.** Only his edges flash. Before, his whole body turned to pale glass, and with quick blows he stayed so.
@@ -13,11 +17,10 @@ What the studio review and my own films showed. Each line below was seen on film
 - **Fights under great trees**: the crown opens and the camera comes down under the boughs.
 - **Damage numbers** are small, quick and one size.
 - **Fire and embers**: torn flakes and real tongues of flame. The red ball left by the slain is a small flame of life that flies to Angada when he is hurt.
-- **The Sun's gift** is a warm light that runs along the ground. The rakshasa it hits keeps his colours (he turned white), and the sun sign is a soft glow. Still to do: the shafts of light are hard to see when they point straight away from you.
+- **The Sun's gift** is a warm light that runs along the ground. The rakshasa it hits keeps his colours (he turned white), and the sun sign is a soft glow.
 - **Hollow ice, crystals and stone blocks** are solid. They were built inside out and seemed to hover.
 
 Still wrong, and known:
-- Fighting at the foot of a cliff in water: Angada can end up on a rock while his enemy stands below.
 - Kumbhakarna: seen from very near while climbing, thin gaps show between the facets of his trousers. (The robot player climbed and beat him in all seven fights on this version.)
 - Not checked: speed on a real graphics card, and a person playing it.
 
