@@ -70,7 +70,7 @@ def laststand():
 
 @level
 def coronation():
-    L = Level("c6_99_coronation", 99, 6, "The Lamps of Ayodhya", [(0, 0, 9), (14, 16, 8), (0, 36, 10), (-16, 48, 8), (0, 68, 11)], realm="garden", paved=1, slab=[0.62, 0.56, 0.47], sky=("evening", "clear"),
+    L = Level("c6_99_coronation", 99, 6, "The Lamps of Ayodhya", [(0, 0, 7), (15, 17, 5), (0, 37, 6), (-17, 49, 5.5), (0, 68, 11)], realm="garden", paved=1, wide=5.2, slab=[0.62, 0.56, 0.47], sky=("evening", "clear"),
               source="Valmiki, Yuddha Kanda 121 to 128", intro="After fourteen years the king has come home. All Ayodhya is waiting for him, with its lamps unlit.", goal="Prepare the crowning of Rama")
     L.film("opening",
            ("search", [0.5, 0.5, 0.6], [0.5, 0.4, 0.95], "Valmiki, Yuddha Kanda 121 to 123", "They flew home in Kubera's chariot, and Rama showed Sita the bridge, and the hill where he had waited for the rains to end. At Kishkindha she asked that Tara and all the vanara queens should come with them. Tara held her son's face between her hands, and did not speak."),
@@ -81,15 +81,10 @@ def coronation():
     L.keep.append([0, 68, 16])
     L.build("hall", 4, 0, 31, 3.14, 1.0)
     L.build("gopuram", 0, 0, -14, 0.0, 1.2)
-    for q in [(1, 12, 3, -1.5), (2, -14, 4, 1.4), (3, 2, 15, 3.0)]:
-        L.build("mandapa", *q, 1.0)
-    for q in [(2, -8, -5), (2, 8, -5)]:
-        L.build("pillar_carved", *q, 0.0, 1.0)
     L.lamp("gate", "The Gate of Ayodhya", 0, 6, 1)
     L.lamp("street", "The Street of Lamps", 2, 6, -4)
     crowd = "prince:f0d8c0 lady:f0d8c0 prince:d8b898 lady:e8c8a8 prince:fff0e0 lady"
-    L.folk(0, "prince:f0d8c0 lady:f0d8c0 prince:d8b898 lady runner:c0a070", 7.4, turn=40, arc=280)
-    L.folk(2, crowd, 8.4, turn=30, arc=310)
+    L.folk(0, "prince:f0d8c0 lady:f0d8c0 runner:c0a070", 5.6, turn=150, arc=100)
     L.folk(4, crowd + " jambavan hanuman@soldier king:f2d2a4@mainda", 9.4, turn=60, arc=250)
     L.talk("shoes", "chapala", 0, [
         ("chapala", "The people touch our hands in the street, my prince. They call us the ones who brought her home."),
@@ -104,6 +99,11 @@ def coronation():
            done=("Not one drop is lost", "The people bow as the water passes, and then as the son of Vali passes."))
     L.step("marks", "lamps", "Lamps for the Road", 2, "Light the lamps along the street", what="diya", hold=0.6, verb="Light the lamp", marks=[L.at(2, -5, 2), L.at(2, 5, 2), L.at(2, 0, 6), L.at(3, 4, -2), L.at(3, -3, 3)], sky={"time": "night", "weather": "clear"}, done=("The street is shining", "A lamp burns in every window of Ayodhya. For fourteen years there was none."))
     L.step("alike", "laghu_find", "In the Kitchens", 3, "Find Laghu in the kitchens", look="runner", verb="Put a hand on his shoulder", right="My prince! They asked me to tell them how we found her. I told them all of it.", wrong="My lord? I am only the cook.", rounds=[{"at": [L.at(3, -3, 2), L.at(3, 0, 4), L.at(3, 3, 2), L.at(3, 4, -1)], "sign": "eyes", "foes": []}], intro="The king is about to be crowned, and one who deserves to see it is still among the cooks.", done=("Found", "They have written his name in the book of the house, beside the names of the great."))
+    L.d["windows"] = "lamps"
+    here = ["!entered:gift"]  # the king sits there before a word is said
+    L.d["folk"] += [{"at": L.at(4, 0, 9.45), "yaw": 180, "up": 1.17, "look": "prince", "who": "rama_king", "clip": "Sitting_Idle", "when": here},
+                    {"at": L.at(4, -3.0, 8.6), "yaw": 180, "up": 0.32, "look": "lady", "who": "sita", "when": here},
+                    {"at": L.at(4, 3.0, 8.6), "yaw": 180, "up": 0.32, "look": "prince", "who": "lakshmana", "when": here}]
     L.stand("sugriva", 4, -4.6, 1.5)
     L.stand("tara", 4, 4.6, 1.5)
     L.talk("armlets", "sugriva", 4, [
@@ -135,7 +135,8 @@ def coronation():
     ], goal="Go to Rama")
     L.card("armlets", "Angada's Angadas", "Valmiki", "Yuddha Kanda 128", "Rama is crowned with water brought from the four seas and five hundred rivers. Then he gives gifts. Sugriva receives a golden garland, shining like the rays of the sun, and Angada a pair of armlets, set with cat's-eyes and jewels like moonbeams.\n\nThe Sanskrit word for an armlet worn on the upper arm is angada. Sita gives her own pearls to Hanuman.", "council", [0.5, 0.5, 0.55])
     L.ending("His Own Name", "Tara turns the golden armlet to the light, and reads her son's name in it. \"Your father sees this,\" she says.")
-    L.temples((1, "mandapa"), (2, "tank"), (2, "lamp_tower"), (3, "tower_b"), (4, "lion_seated", 1.3), (4, "pillar_yali"), (0, "tower_a"))
+    L.street(0, 4, rows=2, people="prince:f0d8c0 lady:f0d8c0 lady prince:d8b898 lady:e8c8a8 prince:fff0e0 lady:f0d8c0 prince".split())
+    L.temples((2, "tank"), (4, "lion_seated", 1.3), (0, "tower_a"))
     return L
 
 

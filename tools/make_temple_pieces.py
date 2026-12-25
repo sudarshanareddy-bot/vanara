@@ -26,6 +26,7 @@ class Stone:
 
     def __init__(self, seed=1):
         self.v, self.f, self.gold, self.soft, self.blocks = [], [], [], [], []
+        self.dark, self.glow = {}, set()  # faces of wood in the shade (how dark), and panes with a lamp behind them
         self.r = random.Random(seed)
 
     def add(self, vs, fs, gold=0.0, soft=False, at=None):
@@ -685,6 +686,118 @@ def lanka_hall(s):
     kalasha(s, 0, 0, 10.5, 1.0)
 
 
+def pane(s, x, y, z, w, h, side, deep=.16):
+    """A window with a pointed head in a raised frame, a lamp behind its lattice.
+    side: 0 looks to the front (-y), 1 to the right, 3 to the left. x, y: the middle of its sill on the wall."""
+    m = Matrix.Translation((x, y, z)) @ Matrix.Rotation(math.pi / 2 * side, 4, "Z")
+    for sx in (-1, 1):
+        s.box(sx * (w / 2 + .07), -deep / 2, -.02, .14, deep, h * .74, at=m)
+    s.box(0, -deep / 2 - .05, -.14, w + .46, deep + .1, .13, 1, at=m)
+    arch = [(w / 2 * math.cos(a), h * .72 + h * .28 * math.sin(a) ** .8) for a in [math.pi * k / 8 for k in range(9)]]
+    for (x0, z0), (x1, z1) in zip(arch, arch[1:]):  # the frame over it
+        s.add([(x0, 0, z0), (x1, 0, z1), (x1 * 1.28, 0, z1 + .15), (x0 * 1.28, 0, z0 + .15), (x0, -deep, z0), (x1, -deep, z1), (x1 * 1.28, -deep, z1 + .15), (x0 * 1.28, -deep, z0 + .15)],
+              [(4, 5, 6, 7), (1, 0, 4, 5)[::-1], (2, 3, 7, 6)[::-1]], at=m)
+    n = len(s.f)
+    s.add([(-w / 2, -.03, 0), (w / 2, -.03, 0)] + [(p[0], -.03, p[1]) for p in arch], [tuple(range(len(arch) + 2))], at=m)
+    s.glow.add(n)
+    n = len(s.f)
+    for i in range(1, 4):  # the lattice
+        s.box(-w / 2 + w * i / 4, -.06, 0, .035, .05, h * (.94 if i == 2 else .86), at=m, bevel=.004)
+    for i in range(1, 5):
+        s.box(0, -.06, h * .17 * i, w, .05, .035, at=m, bevel=.004)
+    for i in range(n, len(s.f)):
+        s.dark[i] = .4
+
+
+def rail(s, x0, x1, y, z, turn=0, h=.75):
+    """Turned balusters under a hand rail, along x (or y with turn)."""
+    m = Matrix.Rotation(math.pi / 2 * turn, 4, "Z")
+    n = max(2, round((x1 - x0) / .3))
+    for i in range(n + 1):
+        x = x0 + (x1 - x0) * i / n
+        s.turned(x, y, [(.045, z), (.045, z + h * .16), (.085, z + h * .36), (.04, z + h * .62), (.055, z + h * .9)], 6, 0, False, at=m)
+    s.box((x0 + x1) / 2, y, z + h * .88, x1 - x0 + .16, .16, .11, 1, at=m)
+
+
+def town_house(s, kind):
+    """A house of Ayodhya: a porch on the street, a balcony over it, a terrace on the roof."""
+    w, d = [(6.4, 5.0), (5.2, 5.0), (7.6, 4.8)][kind]
+    plinth(s, 0, 0, w, d + 1.2, .5, 1)
+    s.box(0, -d / 2 - 1.05, -1, 2.0, .6, 1.24)
+    s.solid(0, 0, w / 2 + .15, d / 2 + .75, -2, .5)
+    back = .45  # the wall stands behind the porch
+    low, deep = 3.1, d - .9
+    s.slabs(0, back, [(w - .3, deep, .5), (w - .3, deep, .5 + low)])
+    s.solid(0, back, w / 2 - .15, deep / 2, .5, .5 + low)
+    face = back - deep / 2
+    n = [4, 4, 6][kind]
+    for i in range(n):
+        x = (i / (n - 1) - .5) * (w - .7)
+        pillar(s, x, -d / 2 - .2, .5, low - .05, .15, 1)
+        s.solid(x, -d / 2 - .2, .2, .2, .5, .5 + low)
+    # the door, two leaves of dark wood with gold on them
+    s.box(0, face - .06, .5, 1.75, .14, 2.45)
+    a = len(s.f)
+    s.box(-.36, face - .13, .5, .7, .06, 2.1)
+    s.box(.36, face - .13, .5, .7, .06, 2.1)
+    for i in range(a, len(s.f)):
+        s.dark[i] = .34
+    for sx in (-1, 1):
+        for k in range(3):
+            s.box(sx * .36, face - .18, .8 + k * .6, .5, .05, .07, 1)
+        pane(s, sx * w * .31, face, 1.3, .8, 1.35, 0)
+    for side, sx in ((1, 1), (3, -1)):
+        pane(s, sx * (w / 2 - .15), back, 1.3, .8, 1.35, side)
+    # the balcony and the storey behind it
+    z = .5 + low
+    s.box(0, -.1, z - .06, w + .5, d + 1.0, .24, bevel=.05)
+    eaves(s, 0, -.1, w + .2, d + .7, z - .02, .3, 1)
+    s.solid(0, -.1, w / 2 + .3, d / 2 + .5, z - .06, z + .18)
+    z += .18
+    rail(s, -w / 2 - .05, w / 2 + .05, -d / 2 - .42, z)
+    for sx in (-1, 1):
+        rail(s, face - .42 - (d / 2 + .42 + face) + .42, face - .2, -sx * (w / 2 + .05), z, 1)
+    tall = 2.75
+    s.slabs(0, back, [(w - .7, deep - .1, z), (w - .7, deep - .1, z + tall)])
+    s.solid(0, back, w / 2 - .35, deep / 2 - .05, z, z + tall)
+    panes = [3, 3, 5][kind]
+    for i in range(panes):
+        x = (i - (panes - 1) / 2) * (w - 1.2) / panes
+        pane(s, x, face + .05, z + (.05 if i == panes // 2 else .6), .85, 2.1 if i == panes // 2 else 1.4, 0)
+        if i:
+            q = x - (w - 1.2) / panes / 2
+            s.box(q, face - .02, z, .16, .16, tall * .92)
+    for side, sx in ((1, 1), (3, -1)):
+        pane(s, sx * (w / 2 - .35), back, z + .6, .85, 1.4, side)
+    z += tall
+    eaves(s, 0, back, w - .7, deep - .1, z, .55, 1)
+    z += .2
+    s.slabs(0, back, [(w - .9, deep - .3, z - .3), (w - .9, deep - .3, z + .1)])
+    s.solid(0, back, w / 2 - .3, deep / 2, z - .2, z + .1)
+    z += .1
+    if kind == 1:  # one more storey, and a dome
+        s.slabs(0, back, [(w - 2.0, deep - 1.2, z), (w - 2.0, deep - 1.2, z + 2.0)])
+        s.solid(0, back, w / 2 - 1.0, deep / 2 - .6, z, z + 2.0)
+        for x in (-.75, .75):
+            pane(s, x, back - deep / 2 + .6, z + .45, .7, 1.2, 0)
+        for side, sx in ((1, 1), (3, -1)):
+            pane(s, sx * (w / 2 - 1.0), back, z + .45, .7, 1.2, side)
+        eaves(s, 0, back, w - 2.0, deep - 1.2, z + 2.0, .4, 1)
+        s.turned(0, back, [(1.0, z + 2.1), (1.0, z + 2.3), (1.25, z + 2.45), (1.2, z + 2.8), (.8, z + 3.3), (.2, z + 3.6)], 12, 1, True)
+        kalasha(s, 0, back, z + 3.5, .6)
+    else:  # a terrace with an open pavilion on it
+        for x0, x1, y, t in ((-w / 2 + .5, w / 2 - .5, back - deep / 2 + .2, 0),):
+            rail(s, x0, x1, y, z, t, .6)
+        x = (w / 2 - 1.5) * (1 if kind == 0 else 0)
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                pillar(s, x + sx * .7, back + .3 + sy * .7, z, 1.7, .1, 1)
+        eaves(s, x, back + .3, 1.6, 1.6, z + 1.72, .3, 1)
+        s.turned(x, back + .3, [(.8, z + 1.8), (.98, z + 1.95), (.95, z + 2.2), (.6, z + 2.6), (.12, z + 2.8)], 12, 1, True)
+        kalasha(s, x, back + .3, z + 2.75, .45)
+        s.solid(x, back + .3, .9, .9, z + 1.7, z + 2.4)
+
+
 def panel(s, m, w, h, turn, out, flower=True):
     """A carved field on one side of a block: raised frame, and a lotus in it."""
     a = m @ Matrix.Rotation(math.pi / 2 * turn, 4, "Z") @ Matrix.Translation((0, -out, 0)) @ Matrix.Rotation(math.pi / 2, 4, "X")
@@ -916,6 +1029,7 @@ PIECES = {
     "lamp_tower": (lamp_tower, 1), "lamp_shrine": (lamp_shrine, 1), "well": (well, 2), "balance_gate": (balance_gate, 1), "steps": (ghat, 4), "tank": (tank, 5),
     "court_wall": (lambda s: court_wall(s, False), 6), "court_wall_broken": (lambda s: court_wall(s, True), 7), "cave": (cave, 1),
     "lanka_wall": (lanka_wall, 9), "lanka_gate": (lanka_gate, 1), "lanka_tower": (lanka_tower, 1), "lanka_hall": (lanka_hall, 1),
+    "house_a": (lambda s: town_house(s, 0), 1), "house_b": (lambda s: town_house(s, 1), 2), "house_c": (lambda s: town_house(s, 2), 3),
 }
 
 
@@ -953,7 +1067,7 @@ def finish(name, s, dest):
                         hit += 1 - q[3] / 3.0 * .8
                 seen[key] = 1 - .72 * hit / len(rays)
             k = seen[key] * (.62 + .38 * min(1, max(0, (c.z + .4) / 1.2)))
-            col[li].color = (k, s.gold[f.index], 0, 1)
+            col[li].color = (k * s.dark.get(f.index, 1), s.gold[f.index], 1.0 if f.index in s.glow else 0.0, 1)
     me.materials.append(bpy.data.materials.new("stone"))
     json.dump([[round(float(v), 2) for v in b] for b in s.blocks], open("%s/%s.blocks.json" % (dest, name), "w"))
     bpy.ops.export_scene.gltf(filepath="%s/%s.glb" % (dest, name), export_format="GLB", export_animations=False, export_vertex_color="ACTIVE", export_all_vertex_colors=True)

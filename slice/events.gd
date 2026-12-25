@@ -26,6 +26,7 @@ var _tide_t := 0.0
 var _tide_from := 0.0
 var _flotsam: Array = []
 var rout: SliceRout
+var festoon: SliceFestoon
 
 
 func setup(level: SliceLevel) -> void:
@@ -33,6 +34,10 @@ func setup(level: SliceLevel) -> void:
 	_sea = lv.get_node_or_null("Water")
 	for f in lv.plan.d.folk:
 		_folk.append({"d": f, "node": null})
+	if not lv.plan.d.garlands.is_empty() or lv.plan.d.windows != "":
+		festoon = SliceFestoon.new()
+		add_child(festoon)
+		festoon.setup(lv)
 	if not lv.plan.d.looms.is_empty() or not lv.plan.d.rout.is_empty():
 		rout = SliceRout.new()
 		add_child(rout)
@@ -53,6 +58,8 @@ func tick(dt: float) -> void:
 	_people()
 	if rout:
 		rout.tick(dt)
+	if festoon:
+		festoon.tick(dt)
 	var hs: Array = lv.plan.d.hazards
 	for i in hs.size():
 		var h: Dictionary = hs[i]
@@ -236,7 +243,7 @@ func _people() -> void:
 				n.set_meta("who", PolyGame.of_crowd(f.d.get("look", "runner"), f.d.get("tint", ""), _folk.find(f)))
 			add_child(n)
 			n.setup(f.d.get("look", "runner"), Color(f.d.get("tint", "ffffff")))
-			n.position = lv.ground(at) if f.d.has("bed") else lv.world.collide(lv.ground(at), 0.4).p
+			n.position = lv.ground(at) if f.d.has("bed") or f.d.get("up", 0.0) > 0.0 else lv.world.collide(lv.ground(at), 0.4).p
 			n.position.y += f.d.get("up", 0.0)
 			n.rotation.y = deg_to_rad(f.d.get("yaw", 0.0))
 			f.node = n
