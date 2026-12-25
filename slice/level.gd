@@ -1594,10 +1594,11 @@ global uniform vec3 hero_chest;
 uniform float under_him = 0.0; // how deep the water is where he swims, metres
 uniform vec3 deep_col = vec3(0.008, 0.036, 0.030);
 uniform vec3 shallow_col = vec3(0.045, 0.10, 0.055);
+uniform float silt = 0.0; // a river in flood: brown, and nobody sees the bottom
 varying vec3 wp;
 void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 void fragment() {
-	vec2 flow = vec2(0.05, 0.16) * TIME;
+	vec2 flow = vec2(0.05, 0.16) * TIME * (1.0 + 1.6 * silt);
 	vec3 n1 = texture(ripple, wp.xz * 0.07 - flow * 0.35).rgb;
 	vec3 n2 = texture(ripple, wp.xz * 0.17 - flow * 0.8).rgb;
 	float raw = texture(depth_tex, SCREEN_UV).r;
@@ -1610,12 +1611,14 @@ void fragment() {
 	float known = max(deep, clamp(under_him / 4.2, 0.0, 1.0) * (1.0 - smoothstep(0.9, 2.8, distance(wp.xz, hero_chest.xz))));
 	float shore = 1.0 - smoothstep(0.0, 0.35, known);
 	float white = smoothstep(0.6, 0.95, f * 0.7 + shore * 0.55) * 0.55 + smoothstep(0.66, 0.9, streak) * smoothstep(0.45, 0.75, f) * 0.12;
-	ALBEDO = mix(mix(shallow_col, deep_col, known), vec3(0.42, 0.50, 0.46), white);
+	white *= 1.0 - 0.8 * silt;
+	float eddies = mix(1.0, 0.82 + 0.42 * smoothstep(0.3, 0.75, streak) + 0.4 * (f - 0.5), silt);
+	ALBEDO = mix(mix(shallow_col, deep_col, known) * eddies, mix(vec3(0.42, 0.50, 0.46), vec3(0.5, 0.36, 0.22), silt), white);
 	NORMAL_MAP = mix(n1, n2, 0.5);
 	NORMAL_MAP_DEPTH = 0.55;
 	ROUGHNESS = 0.16 + white * 0.5;
 	SPECULAR = 0.35;
-	ALPHA = mix(0.55, 0.96, deep);
+	ALPHA = mix(mix(0.55, 0.84 * smoothstep(0.0, 0.035, deep), silt), 0.97, deep);
 }
 """
 	var m := ShaderMaterial.new()
@@ -1629,8 +1632,9 @@ void fragment() {
 		t.as_normal_map = pair[1]
 		t.bump_strength = 6.0
 		m.set_shader_parameter(pair[0], t)
-	m.set_shader_parameter("deep_col", SliceRealm.vec(plan.realm.deep))
-	m.set_shader_parameter("shallow_col", SliceRealm.vec(plan.realm.shallow))
+	m.set_shader_parameter("deep_col", Vector3(0.05, 0.027, 0.012) if plan.d.silt else SliceRealm.vec(plan.realm.deep))
+	m.set_shader_parameter("shallow_col", Vector3(0.078, 0.044, 0.02) if plan.d.silt else SliceRealm.vec(plan.realm.shallow))
+	m.set_shader_parameter("silt", 1.0 if plan.d.silt else 0.0)
 	var mi := MeshInstance3D.new()
 	mi.name = "Water"
 	var q := PlaneMesh.new()
@@ -3420,3 +3424,9 @@ func _separate() -> void:
 					hero.mover.shove(push)
 				else:
 					a.nudge(push)
+
+
+## A bough torn off by the flood, still in leaf.
+func torn_bough() -> Mesh:
+	_mm_load("k_ixora")
+	return _see_through(_mm["k_ixora"][0].parts[0][0], "k_ixora")

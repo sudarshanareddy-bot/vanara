@@ -114,6 +114,7 @@
 			"what": "child",
 			"name": "A child in a blanket",
 			"pace": 0.8,
+			"raised": 0.75,
 			"each": [
 				["child", "My grandfather said that the prince would come. I was not afraid."],
 				["child", "Is the river angry with us?"],
@@ -344,10 +345,11 @@
 	],
 	"camps": [],
 	"tides": [
-		{"when": ["done:bridge"], "level": 0.8, "secs": 30},
-		{"when": ["done:flood1"], "level": 1.9, "secs": 40},
-		{"when": ["done:flood2"], "level": 3.4, "secs": 40},
-		{"when": ["done:storm"], "level": 0.0, "secs": 40}
+		{"when": [], "level": -0.4, "secs": 5},
+		{"when": ["done:bridge"], "level": 0.55, "secs": 9, "then": [1.7, 45]},
+		{"when": ["done:flood1"], "level": 2.5, "secs": 6, "then": [3.2, 80]},
+		{"when": ["done:flood2"], "level": 4.2, "secs": 12, "then": [4.85, 35]},
+		{"when": ["done:storm"], "level": -0.4, "secs": 24}
 	],
 	"places": [
 		{
@@ -356,6 +358,7 @@
 			"what": "For four months the rain will fall, and no army can march. Rama waits in a cave on Prasravana hill, and grieves for Sita."
 		}
 	],
+	"silt": true,
 	"ending": {
 		"title": "THE RAIN HILL",
 		"text": "Angada goes down the hill in the rain. He had carried his anger all the way up. He finds that some of it has stayed behind.",

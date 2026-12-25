@@ -21,7 +21,7 @@ var _life := 1.0
 
 
 func first() -> Dictionary:
-	return {"goal": "Bring them together", "items": [], "to": [], "what": "sack", "name": "", "makes": "", "in_order": false, "pace": 0.75, "each": [], "fades": 0.0, "more": false, "rests": "", "lost": "It has gone out. Fetch it again"}
+	return {"goal": "Bring them together", "items": [], "to": [], "what": "sack", "name": "", "makes": "", "in_order": false, "pace": 0.75, "each": [], "fades": 0.0, "more": false, "raised": 0.0, "rests": "", "lost": "It has gone out. Fetch it again"}
 
 
 func build() -> void:
@@ -31,6 +31,13 @@ func build() -> void:
 		while d.items.size() < d.to.size():
 			d.items.append(d.items[0])
 		d.items.resize(d.to.size())
+	if d.raised > 0.0: # each waits on a stone, out of the water
+		for t in d.items:
+			var s := lv.gifts._slab(Vector3(1.15, d.raised + 0.6, 1.15), Color(0.72, 0.7, 0.66))
+			add_child(s)
+			s.position = _at(t) + Vector3(0, d.raised * 0.5 - 0.3, 0)
+			s.rotation.y = t[0]
+			lv.world.add_box(Vector2(s.position.x, s.position.z), Vector2(0.55, 0.55), t[0], s.position.y - 1.0, s.position.y + d.raised * 0.5 + 0.3)
 	for t in d.to:
 		var s := SliceProps.slot(0.85)
 		add_child(s)
@@ -70,7 +77,7 @@ func _lay() -> void:
 				t.node.queue_free()
 	_things.clear()
 	for i in range(placed, mini(placed + 1, d.items.size()) if d.more else d.items.size()):
-		_things.append(lv.loose.cargo(d.what, _word(), _at(d.items[i]), float(d.pace)))
+		_things.append(lv.loose.cargo(d.what, _word(), _at(d.items[i]) + Vector3(0, d.raised, 0), float(d.pace)))
 
 
 func _open(i: int) -> bool:

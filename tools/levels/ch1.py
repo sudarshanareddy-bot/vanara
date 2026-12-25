@@ -235,13 +235,16 @@ def monsoon():
         ("?", [["I am the son of Vali.", "sugriva", "You are, and may you never forget it. I swore to him that I would be a father to you. I shall keep that oath, whether or not you accept it."], ["I will go.", "sugriva", "May the gods go with you. The river is rising. If the hill people are in danger, look to them first."]]),
     ], calls="Angada. I have a charge for you.", stay=False)
     L.fight("bridge", "Thieves in the Rain", 2, "warrior scout scout archer", "Drive the raiders out of the village", done=("The village is free", "But behind the huts, the stream has become a river."))
-    L.tide(0.8, 30, when=["done:bridge"])
-    L.tide(1.9, 40, when=["done:flood1"])
-    L.tide(3.4, 40, when=["done:flood2"])
-    L.tide(0.0, 40, when=["done:storm"])
+    # the village street lies at 0, the children at 2.6, the old gate at 5
+    L.d["silt"] = True
+    L.tide(-0.4, 5, when=[])
+    L.tide(0.55, 9, when=["done:bridge"], then=(1.7, 45))
+    L.tide(2.5, 6, when=["done:flood1"], then=(3.2, 80))
+    L.tide(4.2, 12, when=["done:flood2"], then=(4.85, 35))
+    L.tide(-0.4, 24, when=["done:storm"])
     L.escort("flood1", "The Water Is Coming", 2, 4, "Lead the elder to the old gate", "elder", waves=[(0.7, 4, "scout warrior")], sky={"time": "day", "weather": "monsoon"},
              intro="The river has burst its banks.", asks="The water has broken through! To the high ground, my prince! I will follow you.", thanks="I am safe. But my grandchildren are still below! Save them!", done=("The elder is on dry stone", "The path by which you came is under the river."))
-    L.step("carry", "flood2", "The Little Ones", 3, "Carry the children to the old gate", items=[L.at(3, -4, 2), L.at(3, 3, 4), L.at(3, 1, -4)], to=[L.at(4, 5, 2) + [0]], what="child", name="A child in a blanket", pace=0.8,
+    L.step("carry", "flood2", "The Little Ones", 3, "Carry the children to the old gate", items=[L.at(3, -4, 2), L.at(3, 3, 4), L.at(3, 1, -4)], to=[L.at(4, 5, 2) + [0]], what="child", name="A child in a blanket", pace=0.8, raised=0.75,
            each=[["child", "My grandfather said that the prince would come. I was not afraid."], ["child", "Is the river angry with us?"], ["child", "Take my brother first. He is smaller."]], done=("Every child is safe", "You count them once, and then once more. No one is missing."))
     L.step("reach", "roof", "The Last Roof", 4, "Climb the old gate above the flood", up=5.5, area=L.at(4, 12, -4) + [7], entry=L.at(4, 5, 0),
            done=("Nothing is left but water and sky", "There is no one here to see a prince weep. The sky has been weeping for days."))

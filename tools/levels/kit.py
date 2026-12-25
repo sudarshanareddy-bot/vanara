@@ -352,8 +352,9 @@ class Level:
     def hazard(s, kind, i, r, every, dmg=12, when=None, **k):
         s.d["hazards"].append({"kind": kind, "area": s.at(i) + [r], "every": every, "dmg": dmg, "when": when if when is not None else s._fact(s.last), **k})
 
-    def tide(s, level, secs=20, when=None):
-        s.d["tides"].append({"when": when if when is not None else s._fact(s.last), "level": level, "secs": secs})
+    def tide(s, level, secs=20, when=None, then=None):
+        """then=(level, secs): after that the water creeps on."""
+        s.d["tides"].append({"when": when if when is not None else s._fact(s.last), "level": level, "secs": secs, **({"then": list(then)} if then else {})})
 
     def folk(s, i, looks, r=None, clip="Idle", when=None, turn=0.0, arc=360.0, **k):
         ls = looks.split()
