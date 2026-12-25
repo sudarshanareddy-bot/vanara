@@ -267,5 +267,10 @@ func _light_on(p: Vector3) -> float:
 
 func _send() -> void:
 	RenderingServer.global_shader_parameter_set("weather", Vector4(now.rain, wet, now.wind, now.night))
-	_air.show_rain(now)
+	if lv.plan.realm.dry > 0.0: # no fireflies in a dead land
+		var bare := now.duplicate()
+		bare.fireflies = 0.0
+		_air.show_rain(bare)
+	else:
+		_air.show_rain(now)
 	_dome.show_sky(now)

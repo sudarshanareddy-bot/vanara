@@ -27,7 +27,7 @@
 			"who": "hanuman",
 			"when": ["done:beacon_fire", "!said:answer"],
 			"lines": [
-				["hanuman", "Each of those fires is a people on its way to us."],
+				["hanuman", "Look out from the hill, son of Vali. They have seen it."],
 				["angada", "They come at Sugriva's command."],
 				["hanuman", "They come because the son of Vali set the messengers free. That word will travel before them."]
 			]

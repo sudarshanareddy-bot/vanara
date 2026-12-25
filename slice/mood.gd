@@ -173,7 +173,7 @@ func _tick_air(dt: float) -> void:
 		p.global_position = Vector3(h.x, h.y, h.z)
 	var sky := lv.weather.now
 	var well := clampf(1.0 - air * 1.6, 0.0, 1.0)
-	petals.amount_ratio = well * sky.petals
+	petals.amount_ratio = well * sky.petals * (1.0 - float(lv.plan.realm.dry))
 	motes.amount_ratio = well * sky.pollen
 	mist.amount_ratio = clampf(maxf(air * 1.3 - 0.2, sky.low_mist), 0.0, 1.0) * (0.45 if PolyGame.on else 1.0)
 	_mist_mat.albedo_color = Color(0.80, 0.80, 0.86, 0.17).lerp(Color(0.92, 0.94, 0.96, 0.27), sky.low_mist).lerp(Color(0.40, 0.50, 0.74, 0.17), sky.night)

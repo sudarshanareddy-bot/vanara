@@ -1108,6 +1108,8 @@ func _mm_add(name: String, pos: Vector3, height: float, yaw: float, raw := false
 	var e: Dictionary = vs[randi() % vs.size()]
 	var sc: float = height if raw else height / e.h
 	var xf := Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * sc), pos)
+	if plan.realm.dry > 0.0 and name in LUSH:
+		return
 	if name != "k_lotus" and world.pond_at(pos.x, pos.z) > -0.5:
 		return # drawn from the same luck, so that no other tree moves
 	e.list.append(xf)
@@ -1160,6 +1162,7 @@ const LUMPS := ["rock_moss_set_01", "root_cluster_01", "tree_stump_01", "dead_tr
 
 const LITTLE := ["flower_gazania", "shrub_sorrel_01"] ## flowers that keep the colours of their photographs
 const TALL := ["pachira_aquatica_01", "shrub_04", "calathea_orbifolia_01", "k_monstera1", "k_monstera2", "k_monstera3", "k_banana", "k_banana2"]
+const LUSH := ["flower_gazania", "shrub_sorrel_01", "calathea_orbifolia_01", "k_monstera1", "k_monstera2", "k_monstera3", "k_banana", "k_banana2", "k_lotus", "pachira_aquatica_01"] ## what cannot stand in a dead land, not even dry
 const DEEP := 7.0 ## this far from every path the jungle grows tall, and hides him
 const HIDING := ["k_monstera1", "k_monstera2", "k_monstera3", "shrub_04", "pachira_aquatica_01"] ## big enough to crouch under
 var _clear := {}
@@ -1186,6 +1189,7 @@ func _see_through(mesh: Mesh, name: String) -> Mesh:
 		sm.set_shader_parameter("tint", m.albedo_color * (BARKS.get(name, Color.WHITE) if name in CAST and not leafy else TINTS.get(name, Color(0.6, 0.76, 0.5) if leafy else Color.WHITE) if ours else Color.WHITE if name in LITTLE else Color(0.66, 0.9, 0.42) if leafy else Color.WHITE))
 		if leafy and not name in LITTLE:
 			sm.set_shader_parameter("tint", sm.get_shader_parameter("tint") * SliceRealm.col(plan.realm.leaf))
+		sm.set_shader_parameter("dry", float(plan.realm.dry) if leafy else 0.0)
 		sm.set_shader_parameter("cut", maxf(m.alpha_scissor_threshold, 0.3) if leafy else 0.0)
 		sm.set_shader_parameter("folds", (2.0 if m.resource_name.ends_with("cast_branches") else 1.0) if tall and _folds(m) else 0.0)
 		sm.set_shader_parameter("bows", _reach(out) if leafy and not tall else 0.0)
@@ -2367,8 +2371,14 @@ func _epilogue() -> void:
 		duel.queue_free()
 	var s := SliceScene.new()
 	add_child(s)
+	s.stays_dark = plan.d.ending.get("quiet", false)
 	s.over.connect(_end_card)
 	s.play(self, plan.d.epilogue)
+
+
+## Is this step the last thing to do here?
+func closes_with(m: SliceTask) -> bool:
+	return plan.boss.is_empty() and missions.all(func(q): return q == m or q.done or not q.d.main)
 
 
 ## The last task is done, in a level without a boss.

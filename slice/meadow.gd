@@ -86,6 +86,8 @@ func build(lv: SliceLevel, mask: Texture2D) -> void:
 				var tall := lerpf(0.13, 0.27, edge) + lush * lush * 0.24 * edge
 				var f := drift.get_noise_2d(here.x, here.y) * 1.7 + (0.35 if scorched else 0.0)
 				var many := int(smoothstep(0.12, 0.65, f) * 3.4 * smoothstep(-0.4, 0.8, 1.0 if scorched else d) + rng.randf() * 0.9)
+				if lv.plan.realm.dry > 0.0: # nothing flowers in a dead land
+					many = 0
 				var hue: Color = HUES[int((sort.get_noise_2d(here.x, here.y) * 0.9 + 0.5 + rng.randf() * 0.3) * HUES.size()) % HUES.size()]
 				if many >= 3 and rng.randf() < 0.09 and w.pond_at(here.x, here.y) <= 0.0:
 					beds.append(Vector3(here.x, w.height(here.x, here.y), here.y))

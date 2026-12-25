@@ -21,6 +21,7 @@ func tick(_dt: float) -> bool:
 		lv.events._people() # whoever stood here waiting for it goes: he plays in it himself
 		_scene = SliceScene.new()
 		lv.add_child(_scene)
+		_scene.stays_dark = lv.plan.d.ending.get("quiet", false) and lv.plan.d.epilogue.is_empty() and lv.closes_with(self)
 		_scene.over.connect(func() -> void:
 			_scene = null
 			_finish())

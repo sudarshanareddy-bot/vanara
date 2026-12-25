@@ -121,7 +121,7 @@ def duel():
     c = L.at(6)
     L.d["folk"] += [{"at": [c[0], c[1] + 1], "yaw": 180, "look": "king", "tint": "fff0cc", "when": here, "lies": True},
                     {"at": [c[0] - 2.4, c[1] + 1.4], "yaw": 110, "look": "queen", "when": here, "clip": "Fixing_Kneeling"},
-                    {"at": [c[0] + 3.2, c[1] + 2.6], "yaw": 230, "look": "king", "tint": "f2d2a4", "when": here},
+                    {"at": [c[0] + 3.2, c[1] + 2.6], "yaw": 230, "look": "king", "tint": "f2d2a4", "when": here, "clip": "Fixing_Kneeling"},
                     {"at": [c[0] + 1.2, c[1] + 6.5], "yaw": 185, "look": "prince", "tint": "7f93a8", "when": here},
                     {"at": [c[0] + 3.4, c[1] + 7.4], "yaw": 195, "look": "prince", "who": "lakshmana", "when": here},
                     {"at": [c[0] - 3.4, c[1] + 6.6], "yaw": 160, "look": "hanuman", "when": here}]
@@ -144,7 +144,7 @@ def duel():
         shot(6.5, [-1.9, 1.3, 1.6], [0.4, 0.86, -0.4], to=[-1.7, 1.2, 1.4], fov=40, speaker="vali", says=("King Vali", "Take this golden garland. Indra gave it, and victory lives in it. Take it while I breathe, for when I die its glory goes."),
              do={"sugriva": {"clip": "Idle", "kneel": 1, "slowly": True, "face": [0, -0.5], "bend": 0.35}}, fx=[[3.0, "sound:bell", -8.0, 1.3]]),
         shot(5.5, [2.9, 1.5, -2.9], [0.1, 1.12, -0.2], to=[2.6, 1.45, -2.6], fov=46, speaker="vali", says=("King Vali", "And take my son, who is dearer to me than life. In courage he is your equal. Be a father to him.")),
-        shot(5.0, [0.45, 1.4, 1.35], [-0.35, 0.86, -0.75], to=[0.35, 1.35, 1.1], says=("King Vali", "Angada. Come close, my child. Hear me while I can still speak."), do={"vali": {"eyes": "angada", "hands": {"R": [-0.52, 0.78, -0.55]}}, "angada": {"bend": 0.45, "hands": {"R": [-0.58, 0.74, -0.50], "L": [-0.56, 0.84, -0.62]}}}, **vali),
+        shot(5.0, [0.45, 1.4, 1.2], [-0.38, 0.86, -0.75], to=[0.35, 1.35, 1.0], says=("King Vali", "Angada. Come close, my child. Hear me while I can still speak."), do={"vali": {"eyes": "angada", "hands": {"R": [-0.52, 0.78, -0.55]}}, "angada": {"bend": 0.45, "hands": {"R": [-0.58, 0.74, -0.50], "L": [-0.56, 0.84, -0.62]}}}, **vali),
         shot(8.0, [0.9, 1.15, -0.1], [-0.95, 0.98, -0.5], to=[0.7, 1.1, -0.15], fov=34, speaker="vali", says=("King Vali", "Know the time, and know the place, and do what they ask of you. Bear what is dear and what is bitter with the same heart.")),
         shot(8.0, [0.42, 1.45, 0.45], [0, 0.57, -1.02], to=[0.36, 1.35, 0.25], fov=21, speaker="vali", says=("King Vali", "Obey Sugriva. Never stand with those who are his enemies. Love no one too much, and no one too little. Both are great faults. Hold to the middle.")),
         shot(5.0, [0.75, 1.1, -0.1], [-0.95, 1.05, -0.5], to=[0.6, 1.05, -0.15], fov=36, says=("Angada", "Father. I am here. I am here, Father."), do={"vali": {"bend": 0.0, "eyes": None, "hands": {}}, "angada": {"bend": 0.6}}),
@@ -370,11 +370,26 @@ def armies():
            done=("The beacon burns", "A fire answers from the next hill, and another beyond it, until the whole night is burning."))
     L.stand("jambavan", 6, 3, -2)
     L.talk("answer", "hanuman", 6, [
-        ("hanuman", "Each of those fires is a people on its way to us."),
+        ("hanuman", "Look out from the hill, son of Vali. They have seen it."),
         ("angada", "They come at Sugriva's command."),
         ("hanuman", "They come because the son of Vali set the messengers free. That word will travel before them."),
     ], dx=-3, dz=-2, title="Fires on Every Hill")
     L.ending("Fires on Every Hill", "By morning the vanaras cover the valley like a sea. No one living has seen such a host. They have come for Rama, and for Sita.")
+    host = {}  # rows of vanaras and bears, tribe beside tribe, all looking to the hill
+    tints = ["c08a50", "e0b070", "8a5a3a", "d8c8a8", "6a4a34", "b8703c"]
+    for k in range(22):
+        row, col = k // 6, k % 6
+        look = "jambavan" if k in (3, 9, 16) else ("chapala" if k % 5 == 2 else "runner")
+        host["h%d" % k] = {"look": look, "tint": tints[(k * 5 + row) % 6], "at": [(col - 2.5) * 1.9 + (0.8 if row % 2 else 0) + ((k * 7) % 5 - 2) * 0.14, 6.6 + row * 2.1 + ((k * 3) % 4) * 0.16], "face": [0, -6]}
+    L.epilogue(6, {
+        "angada": {"at": [0, 0], "face": [0, 20]}, "hanuman": {"at": [-1.7, -0.5], "face": [0, 20]}, "jambavan": {"at": [2.0, -0.6], "face": [0, 20]}, "sugriva": {"at": [-60, -60], "face": [0, 20]}, **host,
+    }, [
+        shot(9.0, [1.5, 2.3, -4.6], [0.1, 2.1, 9], to=[1.1, 2.5, -4.0], till=[0.1, 3.0, 9], fov=44, sky=["night", "clear"], do={**{h: {"show": False} for h in host}, "angada": {"clip": "Idle"}},
+             fx=[[1.6, "hills", [0, 0, 0], 14, 5.5], [1.8, "sound:conch", -12.0, 0.8], [5.0, "sound:conch", -18.0, 0.7]], says=("", "A fire answered from the next hill, and another beyond it, until the whole night was burning.")),
+        shot(6.0, ["angada", 0.9, 1.5, 1.8], ["angada", 0, 1.5, 0], to=["angada", 0.7, 1.5, 1.5], fov=36, speaker="hanuman", do={"hanuman": {"eyes": "angada"}}, says=("Hanuman", "Each of those fires is a people on its way to us.")),
+        shot(9.0, [-3.4, 1.7, 3.6], [0.4, 1.0, 9.5], to=[-5.2, 4.6, 0.8], till=[0.4, 0.6, 11], fov=50, sky=["morning", "clear"], do={**{h: {"show": True, "eyes": "angada"} for h in host}},
+             fx=[[1.0, "sound:conch", -5.0, 1.0], [2.2, "sound:drum", -8.0, 0.9]], says=("", "By morning they covered the valley like a sea. No one living has seen such a host.")),
+    ], turn=180)
     L.temples((2, "terrace_ruin"), (3, "well"), (5, "hill_shrine"), (6, "lamp_tower"), (4, "rock_peak"), (1, "hero_stone"))
     return L
 

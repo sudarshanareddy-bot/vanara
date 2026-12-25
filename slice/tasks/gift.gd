@@ -20,8 +20,8 @@ func build() -> void:
 	_stone.position = at
 	_stone.rotation.y = PI / 4
 	var c := SliceRealm.col(SliceGifts.book()[d.gives].col)
-	var f := SliceFx.fire(0.22, false)
-	f.position.y = 1.14
+	var f := SliceFx.fire(0.38, false)
+	f.position.y = 1.22
 	_stone.add_child(f)
 	_light = OmniLight3D.new()
 	_light.light_color = c

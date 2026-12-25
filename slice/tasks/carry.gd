@@ -86,7 +86,7 @@ func _open(i: int) -> bool:
 
 func _show() -> void:
 	for i in _slots.size():
-		_slots[i].visible = not done and lv.mode == "play" and not waits() and _open(i)
+		_slots[i].visible = d.makes != "fire" and not done and lv.mode == "play" and not waits() and _open(i)
 
 
 func goals() -> Array:

@@ -259,9 +259,9 @@
 				},
 				{
 					"secs": 5.0,
-					"from": [0.45, 1.4, 1.35],
-					"at": [-0.35, 0.86, -0.75],
-					"to": [0.35, 1.35, 1.1],
+					"from": [0.45, 1.4, 1.2],
+					"at": [-0.38, 0.86, -0.75],
+					"to": [0.35, 1.35, 1.0],
 					"says": ["King Vali", "Angada. Come close, my child. Hear me while I can still speak."],
 					"do": {
 						"vali": {"eyes": "angada", "hands": {"R": [-0.52, 0.78, -0.55]}},
@@ -380,7 +380,7 @@
 	"folk": [
 		{"at": [-6.0, 113.0], "yaw": 180, "look": "king", "tint": "fff0cc", "when": ["done:gate_run", "!entered:words"], "lies": true},
 		{"at": [-8.4, 113.4], "yaw": 110, "look": "queen", "when": ["done:gate_run", "!entered:words"], "clip": "Fixing_Kneeling"},
-		{"at": [-2.8, 114.6], "yaw": 230, "look": "king", "tint": "f2d2a4", "when": ["done:gate_run", "!entered:words"]},
+		{"at": [-2.8, 114.6], "yaw": 230, "look": "king", "tint": "f2d2a4", "when": ["done:gate_run", "!entered:words"], "clip": "Fixing_Kneeling"},
 		{"at": [-4.8, 118.5], "yaw": 185, "look": "prince", "tint": "7f93a8", "when": ["done:gate_run", "!entered:words"]},
 		{"at": [-2.6, 119.4], "yaw": 195, "look": "prince", "who": "lakshmana", "when": ["done:gate_run", "!entered:words"]},
 		{"at": [-9.4, 118.6], "yaw": 160, "look": "hanuman", "when": ["done:gate_run", "!entered:words"]}

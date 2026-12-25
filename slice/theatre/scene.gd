@@ -13,7 +13,7 @@ extends Node3D
 ##   do           id -> {kneel (0 or 1), on [id, "L", 0..1] (worn on that arm), clip, act, pose [clip, from sec, to sec], go [x, up, z], over secs, ease, face, eyes, sink, bend, hands {"L": place},
 ##                 show, draw 0..1 (the arrow on the string), size}
 ##                 grow (to this size), fallen (1 on his back, 0 he rises; the cast says it first)
-##   fx           [seconds, kind, place, strength]: kinds of fx.gd, and shaft and lamp (with a colour), flash, quake, clash, sound:<name>, petals, lamps
+##   fx           [seconds, kind, place, strength]: kinds of fx.gd, and shaft and lamp (with a colour), hills (fires answer from so many hills, within so many seconds), flash, quake, clash, sound:<name>, petals, lamps
 
 signal over
 
@@ -30,6 +30,7 @@ var _hidden: Array = []
 var _still: Array = [] ## rakshasas who wait until it is over
 var _made: Array[Node] = []
 var _veil: ColorRect
+var stays_dark := false ## a death closes the level: no way back to the meadow, the last words come out of the dark
 var _bars: Array[ColorRect] = []
 var _layer: CanvasLayer
 var _ending := -1.0
@@ -410,7 +411,7 @@ func _crown(id: String) -> Vector3:
 ## No head is cut off: where a crown would leave the picture, the picture is tipped up a little.
 func _whole(s: Dictionary, from: Vector3, at: Vector3, fov: float, cut: bool, dt: float) -> Vector3:
 	var view := Transform3D(Basis(), from).looking_at(at)
-	var edge := atan(tan(deg_to_rad(fov) * 0.5) * 0.77) # the dark band takes a part
+	var edge := atan(tan(deg_to_rad(fov) * 0.5) * 0.72) # the dark band takes a part
 	var over := 0.0
 	for id in _about(s):
 		var p := view.affine_inverse() * _crown(id)
@@ -500,11 +501,17 @@ func _process(real: float) -> void:
 	var dt := real
 	if _ending >= 0.0:
 		_ending += dt
-		_veil.color = Color(0, 0, 0, clampf(1.0 - absf(_ending - 0.6) / 0.6, 0, 1))
-		if _ending >= 0.6 and _ending - dt < 0.6:
+		var slow := 2.2 if stays_dark else 0.6
+		_veil.color = Color(0, 0, 0, 1.0 if stays_dark and _ending > slow else clampf(1.0 - absf(_ending - slow) / slow, 0, 1))
+		if _ending >= slow and _ending - dt < slow:
 			_clear()
-		if _ending > 1.25:
+			if stays_dark:
+				_only_words(true)
+		if _ending > slow + 0.65:
 			on = false
+			if stays_dark:
+				over.emit()
+				return
 			_layer.queue_free()
 			over.emit()
 			queue_free()
@@ -662,6 +669,8 @@ func _effect(f: Array) -> void:
 		"lamp": # a light in his hands
 			SliceGodFx.glow(self, at, 0.9 * much, f[4], 2.6)
 			_shine(at, f[4], 2.2 * much, 3.5, 3.0)
+		"hills": # fires answer from hill to hill: [secs, "hills", [0, 0, 0], how many, over how many seconds]
+			_answer(int(f[3]), float(f[4]) if f.size() > 4 else 5.0)
 		"petals":
 			_rain_of_flowers()
 		_:
@@ -683,6 +692,70 @@ func _shine(at: Vector3, c: Color, bright: float, far: float, secs: float) -> vo
 	w.tween_property(l, "light_energy", bright, secs * 0.25)
 	w.tween_property(l, "light_energy", 0.0, secs * 0.75).set_ease(Tween.EASE_IN)
 	w.tween_callback(l.queue_free)
+
+
+## From hill to hill another fire is lit, the near ones first, wherever the camera
+## can see the land.
+func _answer(many: int, secs: float) -> void:
+	var cam := lv.get_viewport().get_camera_3d()
+	var eye := cam.global_position
+	var ahead := -cam.global_basis.z
+	var mid := atan2(ahead.x, ahead.z)
+	var wide := deg_to_rad(cam.fov) * 0.85 # the picture is broader than it is high
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 108
+	var spots: Array[Vector3] = []
+	for i in many:
+		var a := mid + lerpf(-wide, wide, (i + rng.randf_range(0.15, 0.85)) / many)
+		var seen: Array[Vector3] = []
+		var high := -INF
+		for k in 48: # outwards from here: what lies behind a ridge is not seen
+			var far := 34.0 + k * 8.0
+			var p := eye + Vector3(sin(a), 0, cos(a)) * far
+			p.y = lv.height_at(p.x, p.z) if lv.world.x0 < p.x and p.x < lv.world.x0 + lv.world.wide and lv.world.z0 < p.z and p.z < lv.world.z0 + lv.world.deep else lv.world.country.lie(p.x, p.z)
+			var up := (p.y + 6.0 - eye.y) / far
+			if up > high + 0.004:
+				high = up
+				if p.y > lv.world.country.WATER + 2.0:
+					seen.append(p)
+		if not seen.is_empty():
+			spots.append(seen[seen.size() - 1 - rng.randi() % mini(3, seen.size())])
+	spots.sort_custom(func(a, b): return a.distance_squared_to(eye) < b.distance_squared_to(eye))
+	for i in spots.size():
+		var far := spots[i].distance_to(eye)
+		var w := create_tween()
+		w.tween_interval(secs * i / maxf(spots.size(), 1.0))
+		w.tween_callback(func() -> void:
+			if not on:
+				return
+			var fire := SliceFx.fire(2.4 + far * 0.018, false)
+			add_child(fire)
+			fire.global_position = spots[i] + Vector3(0, 4.5, 0) # among the tops of the trees
+			var halo := MeshInstance3D.new()
+			var q := QuadMesh.new()
+			q.size = Vector2.ONE * (6.0 + far * 0.085)
+			halo.mesh = q
+			var gold := SliceFx.billboard_mat(_soft(), true, Color(2.6, 1.35, 0.42, 0.9))
+			gold.disable_fog = true # a fire is seen through the haze of a night
+			halo.material_override = gold
+			for g in fire.get_children():
+				if g is GPUParticles3D and g.draw_pass_1.material is BaseMaterial3D:
+					g.draw_pass_1.material.disable_fog = true
+			halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			fire.add_child(halo)
+			lv.audio.tone("ignite", -16.0 - far * 0.03, 0.8))
+
+
+static func _soft() -> GradientTexture2D:
+	var g := Gradient.new()
+	g.colors = [Color(1, 1, 1, 1), Color(0.35, 0.35, 0.35, 0.35), Color(0, 0, 0, 0)]
+	g.offsets = [0.0, 0.28, 1.0]
+	var t := GradientTexture2D.new()
+	t.gradient = g
+	t.fill = GradientTexture2D.FILL_RADIAL
+	t.fill_from = Vector2(0.5, 0.5)
+	t.fill_to = Vector2(1.0, 0.5)
+	return t
 
 
 ## The gods rain flowers on those who have done well.
@@ -785,9 +858,21 @@ func _clear() -> void:
 		b.visible = false
 
 
+## In the dark there is nothing to steer and no sign to read.
+func _only_words(yes: bool) -> void:
+	for n in [lv.hud.board, lv.hud.front, lv.hud.coach]:
+		n.visible = not yes
+	lv.hero.input_enabled = not yes
+
+
+func _exit_tree() -> void:
+	if stays_dark and _ending > 0.0 and is_instance_valid(lv) and is_instance_valid(lv.hud):
+		_only_words(false)
+
+
 ## Cut short: the level is left, or he begins again.
 func stop() -> void:
-	if on and _ending < 0.6:
+	if on and _ending < (2.2 if stays_dark else 0.6):
 		_clear()
 	on = false
 	queue_free()

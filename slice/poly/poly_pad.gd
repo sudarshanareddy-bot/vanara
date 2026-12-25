@@ -1,10 +1,11 @@
 class_name PolyPad
 extends SkeletonModifier3D
 ## The gold on Angada's shoulders. A shoulder piece hangs between the shoulder and the arm:
-## it follows the arm a little more than halfway, so that it never turns its hollow side to the eye when
+## it follows the arm half the way and never far, so that it never turns its hollow side to the eye when
 ## he raises or folds his arms. Each has a joint of its own, "pad.L" and "pad.R".
 
-const FOLLOWS := 0.6 ## of the way the arm has turned
+const FOLLOWS := 0.5 ## of the way the arm has swung (its roll counts for nothing)
+const MOST := 0.6 ## radians; farther, and it would stand off his shoulder like a plate
 
 var _of := [] ## [pad, shoulder, arm, rest of each]
 var _look := 0.0
@@ -40,7 +41,7 @@ func _process_modification_with_delta(delta: float) -> void:
 		var arm := sk.get_bone_global_pose(b[2])
 		var up: Basis = sk.get_bone_global_pose(b[1]).basis.orthonormalized() * b[3]
 		var turned: Basis = arm.basis.orthonormalized() * b[4]
-		sk.set_bone_global_pose(b[0], Transform3D(up.slerp(turned, FOLLOWS), arm.origin))
+		sk.set_bone_global_pose(b[0], Transform3D(up * swing(up.inverse() * turned, sk.get_bone_global_rest(b[2]).basis.y.normalized()), arm.origin))
 	_look -= delta
 	if _look <= 0.0: # what moves his arms comes first
 		_look = 0.5
@@ -48,3 +49,12 @@ func _process_modification_with_delta(delta: float) -> void:
 			if sk.get_child(i) is SkeletonModifier3D:
 				sk.move_child.call_deferred(self, -1)
 				break
+
+
+## How the piece turns when the arm, which lies along `along` at rest, has turned by `turn`.
+static func swing(turn: Basis, along: Vector3) -> Basis:
+	var to := (turn * along).normalized()
+	var axis := along.cross(to)
+	if axis.length() < 0.001:
+		return Basis()
+	return Basis(axis.normalized(), minf(along.angle_to(to) * FOLLOWS, MOST))
