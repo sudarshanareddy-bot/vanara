@@ -1182,6 +1182,7 @@ func _act() -> bool:
 		return true
 	var thing: SliceLoose.Thing = level.loose.near(self)
 	if thing:
+		drop_palm() # with a tree in his arms he lets it fall first
 		level.loose.lift(self, thing)
 		return true
 	if mover.grounded() and weapon != "tree":

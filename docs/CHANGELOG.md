@@ -14,6 +14,7 @@ Newest first. One entry for each round of work. "My choice" marks what Claude de
 - **Coasts and dawns**: Mahendra's cliffs, rocks in the surf and the leap over them, a ravine, real hours before dawn and at sunrise, Sampati, a green parrot.
 - **Words**: the opening says who Rama, Sita and the vanaras are; every order has its reason; the closing films tell their moment once.
 - Mended: in The Border the healer did not speak to one who stood right at the sign.
+- Mended: with an uprooted tree in his arms he could not lift anything, and nothing said why. Now he lets the tree fall and lifts it.
 
 ## Words, menus and signs (25 December)
 - Read as a newcomer, all levels: the opening says who Rama, Sita and the vanaras are, and 32 steps that gave an order without a reason now have one line of why.
