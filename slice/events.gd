@@ -7,10 +7,14 @@ extends Node3D
 ##              "then": [level, secs]  and after that it creeps on
 ##   "hazards": [{"kind": "rocks", "when": [facts], "area": [x, z, r], "every": 2.0, "r": 1.7, "dmg": 12}]
 ##              kinds: rocks, arrows, lightning, fire. A ring on the ground warns of each.
-##   "folk":    [{"at": [x, z], "yaw": 0, "look": "runner", "tint": "ffffff", "clip": "Idle", "when": [facts], "lies": false}]
+##   "folk":    [{"at": [x, z], "yaw": 0, "look": "runner", "tint": "ffffff", "clip": "Idle", "when": [facts], "lies": false, "bound": false}]
+##              (bed: how high the bier is on which he is laid out, on his back, his hands together; with "lies")
+##              (bound: the serpents of Indrajit lie round him who lies there)
 ## Facts: story.gd (done:, entered:, said:, camp:, ! = not).
 
 const LOOKS := 40.0
+
+const FOLDED := {"L": Vector3(0.05, 1.04, 0.17), "R": Vector3(-0.05, 0.99, 0.15)} ## his hands, as he would hold them standing
 
 var lv: SliceLevel
 var _next := {} ## hazard number -> seconds
@@ -60,9 +64,17 @@ func tick(dt: float) -> void:
 		f.t += dt
 		var k: float = f.t / f.full
 		f.mark.fill(clampf(k, 0, 1))
+		if f.h.kind == "rocks" and k < 0.85: # the pebbles that come loose with it are down first
+			f.grit -= dt
+			if f.grit <= 0.0:
+				f.grit = 0.09
+				var r: float = f.h.get("r", 1.7)
+				SliceBits.of(lv).throw("shard", 2, f.at + Vector3(0, 5.0, 0), {"dir": Vector3.DOWN, "spread": 5.0, "speed": [6.0, 9.0], "round": r * 0.8, "fall": 14.0, "drag": 0.1, "floor": f.at.y + 0.03, "life": [0.8, 1.3], "size": [0.05, 0.11], "colours": [Color(0.44, 0.40, 0.35), Color(0.33, 0.29, 0.25)]})
+				SliceBits.of(lv).throw("puff", 1, f.at + Vector3(0, 0.1, 0), {"spread": 80.0, "speed": [0.3, 0.8], "round": r * 0.8, "fall": -0.2, "drag": 2.0, "life": [0.4, 0.8], "size": [0.12, 0.28], "colours": [Color(0.55, 0.47, 0.36)]})
 		if is_instance_valid(f.node):
 			f.node.position = f.at + Vector3(0, 26.0 * (1.0 - k * k), 0)
-			f.node.rotate_x(dt * 3.0)
+			if f.h.kind != "arrows": # those come down point first
+				f.node.rotate_x(dt * 3.0)
 		if k >= 1.0:
 			_lands(f)
 
@@ -139,7 +151,7 @@ func _drop(h: Dictionary, at: Vector3) -> void:
 		return
 	var m := SliceMark.new()
 	lv.add_child(m)
-	m.lay(lv, "ring", at, 0.0, {"far": h.get("r", 1.7)})
+	m.lay(lv, "ring", at, 0.0, {"far": h.get("r", 1.7), "shade": h.kind in ["rocks", "arrows"]})
 	var node: Node3D = null
 	match h.kind:
 		"rocks":
@@ -158,7 +170,7 @@ func _drop(h: Dictionary, at: Vector3) -> void:
 	if node:
 		lv.add_child(node)
 		node.position = at + Vector3(0, 26, 0)
-	_falling.append({"mark": m, "node": node, "at": at, "t": 0.0, "full": h.get("warn", 1.15), "h": h})
+	_falling.append({"mark": m, "node": node, "at": at, "t": 0.0, "full": h.get("warn", 1.15), "h": h, "grit": 0.0})
 
 
 func _lands(f: Dictionary) -> void:
@@ -167,7 +179,15 @@ func _lands(f: Dictionary) -> void:
 	var h: Dictionary = f.h
 	var r: float = h.get("r", 1.7)
 	if is_instance_valid(f.node):
-		f.node.queue_free()
+		if h.kind == "arrows": # they stand in the earth for a while
+			f.node.position = f.at + Vector3(0, 0.1, 0)
+			f.node.rotation = Vector3(randf_range(-0.25, 0.25), 0, randf_range(-0.25, 0.25))
+			var tw: Tween = f.node.create_tween()
+			tw.tween_interval(5.0)
+			tw.tween_property(f.node, "position:y", f.at.y - 1.6, 1.2)
+			tw.tween_callback(f.node.queue_free)
+		else:
+			f.node.queue_free()
 	if h.kind == "lightning":
 		lv.gifts.bolt(f.at)
 	elif h.kind == "arrows":
@@ -206,22 +226,32 @@ func _people() -> void:
 				n.set_meta("who", PolyGame.of_crowd(f.d.get("look", "runner"), f.d.get("tint", ""), _folk.find(f)))
 			add_child(n)
 			n.setup(f.d.get("look", "runner"), Color(f.d.get("tint", "ffffff")))
-			n.position = lv.world.collide(lv.ground(at), 0.4).p
+			n.position = lv.ground(at) if f.d.has("bed") else lv.world.collide(lv.ground(at), 0.4).p
 			n.position.y += f.d.get("up", 0.0)
 			n.rotation.y = deg_to_rad(f.d.get("yaw", 0.0))
 			f.node = n
 			var clip: String = f.d.get("clip", "Idle")
-			if f.d.get("lies", false):
+			if f.d.has("bed"): # laid out with care, the hands together
+				n.play_clip("Idle", 0.0)
+				n.rotation.x = -PI / 2
+				n.eyes.active = false
+			elif f.d.get("lies", false):
 				n.play_action("Death_A", 1.0, 0.0)
 				n.anim.seek(n.anim.current_animation_length - 0.02, true)
 				n.anim.pause()
 				n.action_left = 1e9
 				n.eyes.active = false
+				if f.d.get("bound", false):
+					SliceSerpent.bind(n)
 			else:
 				n.play_clip(clip, 0.1)
 				n.anim.seek(randf() * 1.5, true)
 		elif not near and n:
 			n.queue_free()
 			f.node = null
+		elif n and f.d.has("bed"):
+			SliceScene._rests(n, lv, f.d.bed)
+			for side in FOLDED:
+				SliceLimbs.on(n.skel).aim("hand." + side, n.global_transform * (FOLDED[side] as Vector3), 1.0)
 		elif n and not f.d.get("lies", false):
 			n.eyes.at = p + Vector3(0, 1.5, 0) if n.position.distance_to(p) < 7.0 else Vector3.INF

@@ -14,7 +14,7 @@ func _ready() -> void:
 	main.show_title()
 	await _wait(1.5)
 	await _shot("01_title")
-	main._begin()
+	await main._begin()
 	var lv: SliceLevel = main.level
 	var h := lv.hero
 	await _wait(2.5)

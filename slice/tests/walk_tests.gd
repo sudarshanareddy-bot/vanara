@@ -393,15 +393,14 @@ func _do(m: SliceTask) -> void:
 		"surge":
 			await _go(m._at(m.d.entry), 1.5)
 			while not m.done and lv.elapsed < limit:
-				var wall := 99.0
-				for w in m._water:
-					if w.m > m._metre(h.position) and (w.open < 0.8 or absf(m._aside(h.position) - w.at) > 1.6):
-						wall = minf(wall, w.m - m._metre(h.position))
-				if wall < 7.5 and lv.gifts.wait.get("ocean", 0.0) <= 0.0:
+				var open: float = lv.sea.gap(4.0)
+				if h.mover.grounded() and open < 1.0 and not m.arm(m._metre(h.position) + 1.0).is_empty() and lv.gifts.wait.get("ocean", 0.0) <= 0.0:
 					lv.using_pad = true
+					h.facing = atan2(m._ahead.x, m._ahead.z)
 					await _press("s_gift")
-				if wall > 3.4:
-					_steer(h.position + m._ahead * 4.0)
+				if open > 1.0 or m.arm(m._metre(h.position) + 1.0).is_empty():
+					var on: Vector3 = m._along(m._metre(h.position) + 4.0, 0.0 if lv.sea.lane.is_empty() else m._aside(Vector3(lv.sea.lane.at.x, 0, lv.sea.lane.at.y)))
+					_steer(on)
 				else:
 					_stop()
 				_slay_all(lv.demons)
@@ -687,12 +686,18 @@ func scene(from: Node, level: SliceLevel) -> void:
 			if m.id == take:
 				m.entered = true
 				break
-		lv.events._people()
-		lv.stage = "won" # and nothing follows
-		for g in lv.demons:
-			if is_instance_valid(g):
-				g.queue_free()
-		lv.demons.clear()
+	else:
+		for m in lv.missions: # the end of the level: everything is done
+			m.done = true
+			m.entered = true
+			if m is SliceSceneStep and is_instance_valid(m._scene): # it had begun by itself
+				m._scene.stop()
+	lv.events._people()
+	lv.stage = "won" # and nothing follows
+	for g in lv.demons:
+		if is_instance_valid(g):
+			g.queue_free()
+	lv.demons.clear()
 	h.mover.place(lv.ground(what.at) + Vector3(0, 0.1, -3))
 	h.position = h.mover.pos
 	await t._frames(5)

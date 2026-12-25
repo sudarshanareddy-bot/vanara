@@ -10,14 +10,15 @@
  "strain": 130,
  "open_by": 3,
  "look": {
-  "poly": "r_shuka", "body": "sorcerer",
+  "body": "sorcerer",
   "right": "staff",
   "left": "",
   "tall": 2.3,
   "radius": 0.6,
   "tints": [
    "8fb070"
-  ]
+  ],
+  "poly": "r_shuka"
  },
  "scale": 1.15,
  "stages": [
@@ -51,7 +52,11 @@
     "slam": 3
    },
    "says": "He takes the shape of the Shadow Seizer",
-   "tint": "4f8f94"
+   "tint": "4f8f94",
+   "wears": {
+    "poly": "r_seizer",
+    "right": ""
+   }
   },
   {
    "from": 0.5,
@@ -67,8 +72,12 @@
     "arrows": 4,
     "slam": 3
    },
-   "says": "He takes the voice of Indrajit",
-   "tint": "8f86b0"
+   "says": "He takes the shape of Indrajit",
+   "tint": "8f86b0",
+   "wears": {
+    "poly": "r_indrajit",
+    "right": "khadga"
+   }
   },
   {
    "from": 0.25,
@@ -85,7 +94,12 @@
     "slam": 3
    },
    "says": "He takes the shape of Vali. Angada does not turn away",
-   "tint": "c89058"
+   "tint": "c89058",
+   "wears": {
+    "poly": "vali",
+    "right": "gada"
+   },
+   "stays_him": true
   }
  ],
  "moves": {

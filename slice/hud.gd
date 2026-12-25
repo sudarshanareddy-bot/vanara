@@ -203,6 +203,22 @@ func _build_death() -> void:
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	death_box.add_child(box)
+	# a band of dusk behind the words, so that they stand out before any land
+	var band := TextureRect.new()
+	var g := GradientTexture2D.new()
+	g.gradient = Gradient.new()
+	g.gradient.offsets = PackedFloat32Array([0.0, 0.3, 0.7, 1.0])
+	g.gradient.colors = PackedColorArray([Color(0.05, 0.01, 0.01, 0.0), Color(0.05, 0.01, 0.01, 0.8), Color(0.05, 0.01, 0.01, 0.8), Color(0.05, 0.01, 0.01, 0.0)])
+	g.fill_to = Vector2(0, 1)
+	g.width = 4
+	band.texture = g
+	band.stretch_mode = TextureRect.STRETCH_SCALE
+	band.anchor_right = 1.0
+	band.anchor_top = 0.28
+	band.anchor_bottom = 0.72
+	band.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	death_box.add_child(band)
+	death_box.move_child(band, 1)
 	var a := SliceUi.label(box, "Angada falls", font_title, 88, SliceUi.IVORY, 8)
 	var line := Control.new()
 	line.custom_minimum_size = Vector2(0, 34)
@@ -508,13 +524,16 @@ func death() -> void:
 		_death_tw.kill()
 	_death_tw = create_tween()
 	_death_tw.tween_property(death_box, "modulate:a", 1.0, 1.0)
+	_death_tw.tween_interval(1.85) # then dark for a moment: nobody sees him set on his feet again
+	_death_tw.tween_property(fade, "color:a", 1.0, 0.5)
 
 
 func revive() -> void:
 	if _death_tw:
 		_death_tw.kill()
+	death_box.modulate.a = 0.0
 	_death_tw = create_tween()
-	_death_tw.tween_property(death_box, "modulate:a", 0.0, 0.6)
+	_death_tw.tween_property(fade, "color:a", 0.0, 0.8)
 
 
 func fade_to(a: float, t := 0.8) -> Tween:
@@ -531,6 +550,9 @@ func show_fps(on: bool) -> void:
 
 
 # ------------------------------------------------------------------ every frame
+var _beat := false
+
+
 func _process(dt: float) -> void:
 	if fps_label and fps_label.visible:
 		fps_label.text = "%d FPS" % Engine.get_frames_per_second()
@@ -591,10 +613,13 @@ func _process(dt: float) -> void:
 	if bare == 0.0 and _toast_tw:
 		_toast_tw.kill()
 		_toast.modulate.a = move_toward(_toast.modulate.a, 0.0, real * 4.0)
-	draw_layer.queue_redraw()
-	chart.tick()
-	board.queue_redraw()
-	front.queue_redraw()
+	draw_layer.queue_redraw() # signs over heads go with the camera, at every picture
+	_beat = not _beat # the still signs take turns: every other picture is enough for them
+	if _beat:
+		chart.tick()
+		front.queue_redraw()
+	else:
+		board.queue_redraw()
 
 
 # ------------------------------------------------------------------ petals, lotus, weapon, task
@@ -610,7 +635,7 @@ func _draw_board() -> void:
 	_draw_weapon(h, Vector2(s.x - 96, s.y - 92))
 	_draw_mark()
 	_draw_task(s)
-	_draw_gift(Vector2(616, s.y - 66))
+	_draw_gift(Vector2(maxf(616.0, 184.0 + _petals_of(h) * 34.0 + 34.0), s.y - 66)) # beside the last petal, however many
 	_draw_feed(s)
 	_draw_band()
 
@@ -690,10 +715,14 @@ func _draw_devotion(at: Vector2) -> void:
 	SliceUi.draw_line(board, p + Vector2(24, 0), line, font_body, 22, Color(SliceUi.IVORY if good else Color("ffb09a"), a))
 
 
+func _petals_of(h: SliceHero) -> int:
+	return clampi(roundi(h.max_hp / 10.0), PETALS, 14) # blessings add petals
+
+
 func _draw_health(h: SliceHero, foot: Vector2) -> void:
 	var share: float = 100.0 * h.hp / h.max_hp
 	var low := share <= 30.0 and not h.dead
-	var many := clampi(roundi(h.max_hp / 10.0), PETALS, 14) # blessings add petals
+	var many := _petals_of(h) # blessings add petals
 	var gap := minf(34.0, 380.0 / (many - 1)) # closer together, before the row runs into the gift of the gods
 	for i in many:
 		var p := foot + Vector2(i * gap, 0)
@@ -1169,7 +1198,7 @@ func _draw_stealth() -> void:
 	var hunted := false
 	var sought := false
 	for d in level.demons:
-		if not is_instance_valid(d) or d.dead or d.seized or d.group == "boss" or not d.visible or d.state == "dormant":
+		if not is_instance_valid(d) or d.dead or d.seized or d.group == "boss" or not d.visible or d.state == "dormant" or d.look.has("friend"):
 			continue
 		var hunts: bool = not d.unaware()
 		if d.position.distance_to(h.position) > 34.0:

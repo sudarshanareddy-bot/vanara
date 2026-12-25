@@ -10,13 +10,14 @@
  "strain": 200,
  "open_by": 3,
  "look": {
-  "poly": "r_ten", "body": "vikata",
+  "body": "vikata",
   "right": "khadga",
   "left": "",
   "tall": 3.8,
   "tints": [
    "9a6058"
-  ]
+  ],
+  "poly": "r_ten"
  },
  "scale": 1.05,
  "stages": [
@@ -385,12 +386,12 @@
    "kind": "lanes",
    "near": 2.0,
    "far": 40.0,
-   "wind": 1.25,
+   "wind": 1.75,
    "count": 5,
-   "wide": 1.6,
+   "wide": 1.4,
    "dmg": 18,
    "every": 5,
-   "spread": 0.4
+   "spread": 0.44
   },
   "quake": {
    "kind": "quake",
@@ -487,5 +488,6 @@
  "adorn": [
   "masks"
  ],
- "last": "The face breaks in two. There was no one behind it."
+ "last": "The face breaks in two. There was no one behind it.",
+ "end": "hollow"
 }

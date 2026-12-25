@@ -92,9 +92,11 @@ func tick(dt: float) -> void:
 		f.weight = move_toward(f.weight, 1.0 if d == first else 0.0, dt * 2.5)
 		f.mat.set_shader_parameter("aware", 0.6 if d.state == "search" else clampf(d.aware, 0.0, 1.0))
 		f.mat.set_shader_parameter("show", f.show * f.weight * (1.0 - 0.65 * smoothstep(11.0, 20.0, far) * (1.0 - d.aware)))
-		if f.t <= 0.0:
-			f.t = 0.09 + 0.004 * far
-			_draw_fan(d, f.node)
+		f.node.visible = f.show * f.weight > 0.01
+		if f.t <= 0.0 and f.node.visible: # only what can be seen is measured out
+			var new: bool = (f.node.mesh as ArrayMesh).get_surface_count() == 0
+			if _draw_fan(d, f, RAYS / 2 if new else maxi(RAYS / 7, 1)):
+				f.t = 0.03 + 0.004 * far
 	_ghost.visible = last != Vector3.INF and not h.dead
 	if _ghost.visible:
 		_ghost.position = Vector3(last.x, lv.world.floor_at(last + Vector3(0, 0.5, 0), 0.5, false).y + 0.12, last.z)
@@ -114,12 +116,21 @@ func _who_matters() -> SliceDemon:
 	return best
 
 
+static var _fan: Shader
+
+## Made once for the whole game, not for every guard.
+static func fan_mat() -> ShaderMaterial:
+	if _fan == null:
+		_fan = Shader.new()
+		_fan.code = FAN
+	var mat := ShaderMaterial.new()
+	mat.shader = _fan
+	return mat
+
+
 func _new_fan() -> Dictionary:
 	var m := MeshInstance3D.new()
-	var mat := ShaderMaterial.new()
-	var sh := Shader.new()
-	sh.code = FAN
-	mat.shader = sh
+	var mat := fan_mat()
 	m.mesh = ArrayMesh.new()
 	m.material_override = mat
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -127,44 +138,64 @@ func _new_fan() -> Dictionary:
 	return {"node": m, "mat": mat, "t": 0.0, "show": 0.0, "weight": 0.0}
 
 
-func _draw_fan(d: SliceDemon, node: MeshInstance3D) -> void:
+## The fan is measured out a few rays at a time, so that no single picture has to wait
+## for the whole of it; when the last ray is there, it is laid down in one piece.
+## Returns true when that has happened.
+func _draw_fan(d: SliceDemon, f: Dictionary, rays: int) -> bool:
 	var k: Dictionary = SliceSenses.KINDS[d.kind]
 	var clear := lv.weather.seen # as far as he would see Angada where Angada is now
 	var w := lv.world
-	var eye := d.eye()
+	if not f.has("work") or f.work.is_empty():
+		f.work = {"i": 0, "from": d.position, "eye": d.eye(), "facing": d.facing, "pos": PackedVector3Array(), "uv": PackedVector2Array(), "uv2": PackedVector2Array(), "col": PackedColorArray()}
+	var q_: Dictionary = f.work
+	var from: Vector3 = q_.from
+	var arc := deg_to_rad(k.arc)
+	const RINGS := 7
 	var pos := PackedVector3Array()
 	var uv := PackedVector2Array()
 	var uv2 := PackedVector2Array()
 	var col := PackedColorArray()
-	var idx := PackedInt32Array()
-	var arc := deg_to_rad(k.arc)
-	const RINGS := 7
-	for i in RAYS:
-		var a: float = d.facing + arc * (float(i) / (RAYS - 1) - 0.5)
+	var last := mini(q_.i + rays, RAYS)
+	for i: int in range(q_.i, last):
+		var a: float = q_.facing + arc * (float(i) / (RAYS - 1) - 0.5)
 		var dir := Vector3(sin(a), 0, cos(a))
-		var far := w.sight_along(eye, dir, k.far * clear, 1.2)
+		var far := w.sight_along(q_.eye, dir, k.far * clear, 1.2)
 		for r in RINGS:
 			var q := float(r) / (RINGS - 1)
-			var p := d.position + dir * far * q
+			var p := from + dir * far * q
 			# up a cliff it runs on inside the rock, out of sight
-			p.y = minf(w.floor_at(Vector3(p.x, d.position.y + 1.2, p.z), 0.6, false).y, d.position.y + 1.5) + 0.1
+			p.y = minf(w.floor_at(Vector3(p.x, from.y + 1.2, p.z), 0.6, false).y, from.y + 1.5) + 0.1
 			pos.append(p)
 			uv.append(Vector2(q, float(i) / (RAYS - 1)))
 			uv2.append(Vector2(far, arc * far * q))
 			col.append(Color(minf(k.low * clear / maxf(far, 0.1), 1.0), 0, 0))
-			if i > 0 and r > 0:
+	q_.i = last
+	q_.pos.append_array(pos)
+	q_.uv.append_array(uv)
+	q_.uv2.append_array(uv2)
+	q_.col.append_array(col)
+	if last < RAYS:
+		return false
+	if _weave.is_empty():
+		for i in range(1, RAYS):
+			for r in range(1, RINGS):
 				var b := i * RINGS + r
-				idx.append_array([b, b - 1, b - RINGS, b - 1, b - RINGS - 1, b - RINGS])
+				_weave.append_array([b, b - 1, b - RINGS, b - 1, b - RINGS - 1, b - RINGS])
 	var arr := []
 	arr.resize(Mesh.ARRAY_MAX)
-	arr[Mesh.ARRAY_VERTEX] = pos
-	arr[Mesh.ARRAY_TEX_UV] = uv
-	arr[Mesh.ARRAY_TEX_UV2] = uv2
-	arr[Mesh.ARRAY_COLOR] = col
-	arr[Mesh.ARRAY_INDEX] = idx
-	var mesh := node.mesh as ArrayMesh
+	arr[Mesh.ARRAY_VERTEX] = q_.pos
+	arr[Mesh.ARRAY_TEX_UV] = q_.uv
+	arr[Mesh.ARRAY_TEX_UV2] = q_.uv2
+	arr[Mesh.ARRAY_COLOR] = q_.col
+	arr[Mesh.ARRAY_INDEX] = _weave
+	var mesh := (f.node as MeshInstance3D).mesh as ArrayMesh
 	mesh.clear_surfaces()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	f.work = {}
+	return true
+
+
+static var _weave := PackedInt32Array()
 
 
 ## A ring that runs out as far as the sound carries.

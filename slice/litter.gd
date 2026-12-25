@@ -7,6 +7,9 @@ extends Object
 
 static func build(l: Node3D) -> void:
 	for q in l.plan.d.get("litter", []):
+		var ring: Dictionary = l.plan.d.get("boss", {})
+		if ring.has("at") and q[0] != "arrows" and Vector2(q[1] - ring.at[0], q[2] - ring.at[1]).length() < float(ring.get("ring", 14.0)) + 1.0:
+			continue # nothing for him to wade through
 		var n: Node3D
 		if q[0] == "fire":
 			n = SliceFx.fire(0.55, false)

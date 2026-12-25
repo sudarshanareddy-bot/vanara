@@ -10,14 +10,15 @@
  "strain": 130,
  "open_by": 3,
  "look": {
-  "poly": "r_mahaparshva", "body": "brute",
+  "body": "brute",
   "right": "parashu",
   "left": "",
   "tall": 3.7,
   "radius": 1.1,
   "tints": [
    "a86a5a"
-  ]
+  ],
+  "poly": "r_mahaparshva"
  },
  "scale": 1.4,
  "stages": [

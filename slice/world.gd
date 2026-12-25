@@ -78,6 +78,7 @@ var country: SliceCountry
 var land := PackedFloat32Array() ## the bare ground as it is drawn, under the boulders
 var stony := PackedByteArray() ## 1 where a boulder lies: nothing grows there
 var stones: Array[Dictionary] = [] ## the boulders: {kind, xf, r}
+var sea: SliceSea ## salt water; he can walk where it has opened
 var x0 := 0 ## corner of the square metres the land is kept in
 var z0 := 0
 var wide := 0 ## and how many there are
@@ -124,6 +125,8 @@ func _init(of: SlicePlan) -> void:
 	for j in deep + 1:
 		for i in wide + 1:
 			heights[j * (wide + 1) + i] = _shape(x0 + i, z0 + j)
+	for c in plan.d.channels:
+		_channel(c)
 	for f in feet:
 		_level_off(f)
 	for p in plan.ponds:
@@ -285,6 +288,24 @@ func _dig(p: Vector4) -> void:
 			heights[k] = lerpf(heights[k], y, smoothstep(-4.0, -0.6, d)) - (0.1 + p.w) * smoothstep(-0.7, 1.7, d)
 
 
+## An arm of the sea across the land: [x, z, which way he crosses it (degrees), half as wide as its bed],
+## and for a bay that ends in the land: from and to, metres to the side.
+func _channel(c: Array) -> void:
+	var ahead := Vector2(sin(deg_to_rad(c[2])), cos(deg_to_rad(c[2])))
+	for j in deep + 1:
+		for i in wide + 1:
+			var p := Vector2(x0 + i, z0 + j)
+			var off := absf((p - Vector2(c[0], c[1])).dot(ahead) + _edge.get_noise_2d(p.x * 0.45, p.y * 0.45) * 5.5 * smoothstep(1.0, 10.0, absf((p - Vector2(c[0], c[1])).dot(ahead.orthogonal()))))
+			if c.size() > 4: # its head is round
+				var side := (p - Vector2(c[0], c[1])).dot(ahead.orthogonal())
+				var past := maxf(c[4] - side, side - c[5])
+				if past > 0.0:
+					off = Vector2(maxf(off, 0.0), past).length()
+			if off < c[3] + SliceSurge.BANK:
+				var k := j * (wide + 1) + i
+				heights[k] = minf(heights[k], lerpf(WATER - 1.75, heights[k], smoothstep(c[3], c[3] + SliceSurge.BANK, off)))
+
+
 ## Levels the ground where a building stands, easing back over three metres.
 func _level_off(f: Array) -> void:
 	var c := Vector2(f[0], f[1])
@@ -379,7 +400,17 @@ func stony_at(x: float, z: float) -> bool:
 
 
 func over_river(x: float, z: float) -> bool:
-	return height(x, z) < WATER - 0.9
+	return height(x, z) < WATER - 0.9 and not (sea and sea.dry(x, z))
+
+
+## Is this place too deep under water to stand there?
+func sunk(p: Vector3) -> bool:
+	return p.y < WATER - 1.0 and not (sea and sea.dry(p.x, p.z))
+
+
+## How much water stands over this place.
+func water_over(p: Vector3) -> float:
+	return 0.0 if sea and sea.dry(p.x, p.z) else maxf(0.0, WATER - p.y)
 
 
 # ------------------------------------------------------------------ building
@@ -616,6 +647,50 @@ func add_box(c: Vector2, half: Vector2, yaw: float, y0: float, y1: float) -> Box
 	return b
 
 
+const YARD := 6.0 ## the side of the squares in which walls are looked up
+const REACH := 3.0 ## a wall is listed in every square it comes this near to
+var _yards := {} ## square -> Array[Box]
+var _listed := {} ## Box -> where it stood when it was listed
+var _counted := -1
+
+
+## The walls that a body here, no wider than REACH, could touch.
+func near_boxes(p: Vector3) -> Array:
+	if _counted != boxes.size():
+		_counted = boxes.size()
+		_yards.clear()
+		_listed.clear()
+		for b in boxes:
+			_list(b)
+	return _yards.get(Vector2i(floori(p.x / YARD), floori(p.z / YARD)), [])
+
+
+func _yards_of(b: Box) -> Array[Vector2i]:
+	var c: Vector2 = _listed[b]
+	var r := b.h.length() + REACH
+	var out: Array[Vector2i] = []
+	for i in range(floori((c.x - r) / YARD), floori((c.x + r) / YARD) + 1):
+		for j in range(floori((c.y - r) / YARD), floori((c.y + r) / YARD) + 1):
+			out.append(Vector2i(i, j))
+	return out
+
+
+func _list(b: Box) -> void:
+	_listed[b] = b.c
+	for k in _yards_of(b):
+		if not _yards.has(k):
+			_yards[k] = []
+		_yards[k].append(b)
+
+
+## Something solid walks about (an elephant): it is listed anew where it stands now.
+func moved(b: Box) -> void:
+	if _listed.has(b) and (_listed[b] as Vector2).distance_squared_to(b.c) > 0.25:
+		for k in _yards_of(b):
+			_yards[k].erase(b)
+		_list(b)
+
+
 func near_limbs(p: Vector3) -> Array:
 	return limbs.get(Vector2i(floori(p.x / CELL), floori(p.z / CELL)), [])
 
@@ -625,7 +700,7 @@ func near_limbs(p: Vector3) -> Array:
 func floor_at(p: Vector3, up: float, trees := true) -> Dictionary:
 	var top := p.y + up
 	var out := {"y": height(p.x, p.z), "kind": "land", "limb": null}
-	for b in boxes:
+	for b: Box in near_boxes(p):
 		if b.y1 > top or b.y1 <= out.y:
 			continue
 		var q := b.local(p).abs()
@@ -717,7 +792,7 @@ func collide(p: Vector3, radius: float, whole := false) -> Dictionary:
 					deepest = need - dist
 					out.n = n
 					out.limb = l
-	for b in boxes:
+	for b: Box in (near_boxes(p) if radius < REACH - 0.6 else boxes):
 		if out.p.y > b.y1 - 0.55 or out.p.y + 1.5 < b.y0:
 			continue
 		var q := b.local(out.p)
@@ -789,7 +864,7 @@ func out_of_ring(from: Vector3, to: Vector3, r: float) -> Vector3:
 
 ## The slab or wall a body standing here would have its chest or head in, or null.
 func over_head(p: Vector3, tall := 1.7, but: Box = null) -> Box:
-	for b in boxes:
+	for b: Box in near_boxes(p):
 		if b == but or p.y + tall < b.y0 or p.y + 0.6 > b.y1:
 			continue
 		var q := b.local(p).abs()
@@ -799,7 +874,7 @@ func over_head(p: Vector3, tall := 1.7, but: Box = null) -> Box:
 
 
 func in_stone(p: Vector3) -> bool:
-	for b in boxes:
+	for b: Box in near_boxes(p):
 		if p.y < b.y1 and p.y > b.y0:
 			var q := b.local(p).abs()
 			if q.x < b.h.x and q.y < b.h.y:
@@ -811,7 +886,7 @@ func in_stone(p: Vector3) -> bool:
 func solid(p: Vector3) -> bool:
 	if p.y < height(p.x, p.z):
 		return true
-	for b in boxes:
+	for b: Box in near_boxes(p):
 		if p.y < b.y1 and p.y > b.y0:
 			var q := b.local(p).abs()
 			if q.x < b.h.x and q.y < b.h.y:

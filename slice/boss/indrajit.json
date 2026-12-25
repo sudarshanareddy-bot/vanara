@@ -10,14 +10,15 @@
  "strain": 130,
  "open_by": 3,
  "look": {
-  "poly": "r_indrajit", "body": "sorcerer",
+  "body": "sorcerer",
   "right": "khadga",
   "left": "bow",
   "tall": 2.5,
   "radius": 0.6,
   "tints": [
    "c8a060"
-  ]
+  ],
+  "poly": "r_indrajit"
  },
  "scale": 1.25,
  "stages": [

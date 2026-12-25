@@ -78,7 +78,7 @@ func lend(id: String) -> void:
 	at = 0
 	wait[id] = 0.0
 	lv.audio.play("bell", -6.0)
-	lv.hud.toast("%s lends you a hand.   [s_gift]  %s" % [book()[id].god, book()[id].does])
+	lv.hud.toast("%s %s you a hand.   [s_gift]  %s" % [book()[id].god, "lend" if String(book()[id].god).ends_with("Ashvins") else "lends", book()[id].does])
 
 
 func now() -> String:
@@ -500,7 +500,8 @@ func _use_ocean(h: SliceHero, dir: Vector3) -> float:
 	var parts: bool = lv.missions.any(func(m): return m is SliceSurge and m.parts(h.position, dir))
 	if parts: # the sea itself is there, and it opens
 		return clampf(to.length(), 4.0, 9.0)
-	_raise_sea(spot)
+	_raise_sea(spot, h.position)
+	var ahead: Vector3 = _seas.back().ahead
 	lv.audio.play_at("ward", spot, 1.0, 0.6)
 	lv.kick(0.25)
 	for b in lv.bolts: # arrows and fire stop in the air
@@ -515,7 +516,7 @@ func _use_ocean(h: SliceHero, dir: Vector3) -> float:
 				continue
 			if _held.any(func(q): return q.who == d):
 				continue
-			_held.append({"who": d, "t": SEA_SECS - 0.12, "y": d.position.y, "at": spot, "off": (d.position - spot) * Vector3(1, 0, 1)})
+			_held.append({"who": d, "t": SEA_SECS - 0.12, "y": d.position.y, "at": spot, "ahead": ahead, "off": (d.position - spot) * Vector3(1, 0, 1)})
 	return h.position.distance_to(spot)
 
 
@@ -525,32 +526,33 @@ const SEA_R := 3.4
 var _seas: Array = [] ## {node, t, at}
 
 
-func _raise_sea(spot: Vector3) -> void:
+func _raise_sea(spot: Vector3, from: Vector3) -> void:
 	var at := Vector3(spot.x, lv.world.floor_at(spot + Vector3(0, 1.0, 0), 0.3, false).y - 0.1, spot.z)
-	_seas.append({"node": SliceGodFx.sea(lv, at, SEA_R, 4.4, Color(0.05, 0.46, 0.60)), "t": 0.0, "at": at, "wash": 0.0})
-	SliceBits.of(lv).throw("drop", 70, at + Vector3(0, 0.2, 0), {"spread": 24.0, "speed": [5.0, 11.0], "ring": SEA_R * 0.9, "round": 0.5, "fall": 13.0, "drag": 0.5, "life": [0.6, 1.2], "size": [0.06, 0.17], "long": 0.9, "floor": at.y + 0.1, "colours": [Color(0.86, 0.97, 1.0), Color(0.45, 0.8, 0.88)]})
-	SliceBits.of(lv).wave(at, SEA_R * 1.5, Color(0.8, 0.95, 1.0), 0.5, false, 0.8)
+	var ahead := (spot - from) * Vector3(1, 0, 1)
+	ahead = ahead.normalized() if ahead.length() > 0.1 else Vector3.BACK
+	_seas.append({"node": SliceGodFx.sea(lv, at, SEA_R, from), "t": 0.0, "at": at, "wash": 0.0, "ahead": ahead, "broke": false})
 
 
-## It stands up in a third of a second, sinks slowly, and falls all at once.
+## The wave rears up behind them, holds them on its face, falls, and runs out over the ground.
 func _tick_sea(dt: float) -> void:
+	const FOAM := [Color(0.86, 0.95, 0.95), Color(0.60, 0.82, 0.84)]
 	for q in _seas.duplicate():
 		q.t += dt
 		q.wash -= dt
-		var up := clampf(q.t / 0.32, 0.0, 1.0)
-		var k := (1.0 - pow(1.0 - up, 3.0)) * (1.0 - 0.45 * clampf(q.t / SEA_SECS, 0, 1)) * (1.0 - smoothstep(SEA_SECS - 0.22, SEA_SECS, q.t))
-		SliceGodFx.sea_level(q.node, k, q.t)
-		if q.wash <= 0.0 and q.t < SEA_SECS - 0.3:
-			q.wash = 0.3
-			SliceBits.of(lv).throw("puff", 9, q.at + Vector3(0, 0.16, 0), {"spread": 60.0, "speed": [0.2, 0.7], "out": [0.6, 1.8], "ring": SEA_R * 1.0, "fall": 0.4, "drag": 1.6, "life": [0.5, 0.9], "size": [0.14, 0.32], "colours": [Color(0.88, 0.97, 1.0)]})
-			SliceBits.of(lv).throw("drop", 8, q.at + Vector3(0, 4.4 * k, 0), {"spread": 40.0, "speed": [1.0, 3.0], "ring": SEA_R * 0.95, "fall": 12.0, "life": [0.6, 1.0], "size": [0.05, 0.11], "long": 0.6, "floor": q.at.y + 0.1, "colours": [Color(0.86, 0.97, 1.0)]})
-		if q.t >= SEA_SECS:
+		SliceGodFx.sea_level(q.node, SEA_SECS - q.t, q.t)
+		if not q.broke and q.t > SEA_SECS - 0.1: # the crest comes down
+			q.broke = true
+			SliceBits.of(lv).throw("drop", 60, q.at + Vector3(0, 0.9, 0), {"dir": Vector3.UP - q.ahead * 0.6, "spread": 40.0, "speed": [3.0, 7.5], "round": SEA_R * 0.7, "fall": 13.0, "drag": 0.5, "life": [0.6, 1.2], "size": [0.05, 0.14], "long": 0.9, "floor": q.at.y + 0.1, "colours": FOAM})
+			SliceBits.of(lv).throw("puff", 16, q.at + Vector3(0, 0.9, 0), {"spread": 60.0, "speed": [0.6, 1.8], "round": SEA_R * 0.7, "fall": 1.4, "drag": 1.6, "life": [0.5, 0.9], "size": [0.25, 0.55], "colours": [Color(0.86, 0.95, 0.95)]})
+			lv.audio.play_at("slam", q.at, -2.0, 0.6)
+			lv.kick(0.3)
+		if q.wash <= 0.0 and q.t > 0.25 and q.t < SEA_SECS - 0.3: # drops off its crest
+			q.wash = 0.12
+			var a := randf_range(-0.75, 0.75)
+			SliceBits.of(lv).throw("drop", 5, q.at + (q.ahead as Vector3).rotated(Vector3.UP, a) * (SEA_R - 1.2) + Vector3(0, 3.1 * cos(a), 0), {"dir": Vector3.UP - q.ahead, "spread": 30.0, "speed": [1.0, 3.0], "round": 0.6, "fall": 12.0, "life": [0.4, 0.8], "size": [0.04, 0.09], "long": 0.6, "floor": q.at.y + 0.1, "colours": FOAM})
+		if q.t >= SEA_SECS + 0.7:
 			_seas.erase(q)
 			q.node.queue_free()
-			SliceBits.of(lv).wave(q.at, SEA_R * 2.2, Color(0.8, 0.95, 1.0), 0.6, false, 1.2)
-			SliceBits.of(lv).throw("drop", 90, q.at + Vector3(0, 0.5, 0), {"spread": 70.0, "speed": [2.0, 6.0], "out": [3.0, 9.0], "round": SEA_R * 0.8, "high": 1.2, "fall": 13.0, "drag": 0.6, "life": [0.5, 1.1], "size": [0.06, 0.18], "long": 0.8, "floor": q.at.y + 0.1, "colours": [Color(0.86, 0.97, 1.0), Color(0.45, 0.8, 0.88)]})
-			lv.audio.play_at("slam", q.at, 0.0, 0.7)
-			lv.kick(0.35)
 
 
 func _use_garuda(h: SliceHero, _dir: Vector3) -> float:
@@ -572,26 +574,63 @@ func _use_garuda(h: SliceHero, _dir: Vector3) -> float:
 static func wing_pair(c: Color) -> Node3D:
 	var n := Node3D.new()
 	n.position = Vector3(0, 1.35, -0.22)
+	var m := StandardMaterial3D.new()
+	m.vertex_color_use_as_albedo = true
+	m.vertex_color_is_srgb = true
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.roughness = 0.7
+	m.emission_enabled = true
+	m.emission = c
+	m.emission_energy_multiplier = 0.28
 	for side in [-1.0, 1.0]:
 		var wing := Node3D.new()
 		wing.name = "L" if side < 0 else "R"
 		n.add_child(wing)
-		for i in 9:
-			var f := MeshInstance3D.new()
-			var q := BoxMesh.new()
-			var long := 0.75 + 0.95 * sin((i + 1) / 9.0 * PI * 0.72)
-			q.size = Vector3(0.15, 0.012, long)
-			f.mesh = q
-			var m := StandardMaterial3D.new()
-			m.albedo_color = c.lerp(Color(1, 0.95, 0.8), i / 14.0)
-			m.emission_enabled = true
-			m.emission = c
-			m.emission_energy_multiplier = 0.9
-			f.material_override = m
-			f.position = Vector3(side * (0.22 + i * 0.19), 0.24 * sin(i / 8.0 * PI), -long * 0.42)
-			f.rotation.y = side * -0.11 * i
-			wing.add_child(f)
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var arm := func(k: float) -> Vector3: return Vector3(side * (0.12 + 1.75 * k), 0.30 * sin(k * PI * 0.85), 0.16 * sin(k * PI) - 0.10 * k)
+		for row in 3: # the long flight feathers, and two shorter rows lying over them
+			var many: int = [13, 11, 9][row]
+			for i in many:
+				var k := (i + 0.5) / many
+				var root: Vector3 = arm.call(k) + Vector3(0, 0.014 * row, 0)
+				var long: float = (0.62 + 0.62 * smoothstep(0.35, 0.95, k)) * [1.0, 0.56, 0.3][row]
+				var out := deg_to_rad(lerpf(4.0, 74.0, k * k)) # the last ones point outwards
+				var dir := Vector3(side * sin(out), -0.05, -cos(out))
+				var col := c.darkened(0.42 - 0.18 * row).lerp(Color(1, 0.93, 0.72) if row == 2 else c, 0.25 * row)
+				_plume(st, root, root + dir * long, 0.092 + 0.012 * row, col.darkened(0.10 * (i % 2)), col.lightened(0.22))
+		for i in 6: # the arm that carries them
+			var a: Vector3 = arm.call(i / 6.0)
+			var b: Vector3 = arm.call((i + 1) / 6.0)
+			var w := 0.055 * (1.0 - i / 8.0)
+			for q in [[Vector3(0, w, 0), Vector3(0, 0, w)], [Vector3(0, 0, w), Vector3(0, -w, 0)], [Vector3(0, -w, 0), Vector3(0, 0, -w)], [Vector3(0, 0, -w), Vector3(0, w, 0)]]:
+				_tri(st, a + q[0], b + q[0], b + q[1], c.lightened(0.12))
+				_tri(st, a + q[0], b + q[1], a + q[1], c.lightened(0.12))
+		var f := MeshInstance3D.new()
+		f.mesh = st.commit()
+		f.material_override = m
+		wing.add_child(f)
 	return n
+
+
+## One feather: a blade folded a little along its quill, pointed at the end.
+static func _plume(st: SurfaceTool, a: Vector3, b: Vector3, wide: float, col: Color, tip: Color) -> void:
+	var dir := b - a
+	var side := dir.cross(Vector3.UP).normalized() * wide
+	var mid := a + dir * 0.62 + Vector3(0, 0.02, 0)
+	for s in [-1.0, 1.0]:
+		var low: Vector3 = side * s - Vector3(0, 0.012, 0)
+		_tri(st, a, a + low * 0.5, mid, col)
+		_tri(st, a + low * 0.5, mid + low, mid, col)
+		_tri(st, mid, mid + low, b, tip)
+
+
+static func _tri(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, col: Color) -> void:
+	var up := (b - a).cross(c - a).normalized()
+	for p in [a, b, c]:
+		st.set_color(col)
+		st.set_normal(up if up.y >= 0.0 else -up)
+		st.add_vertex(p)
 
 
 static func flap(w: Node3D, t: float, much := 0.35) -> void:
@@ -634,9 +673,7 @@ func ail(d: SliceDemon, what: String, secs: float) -> void:
 			if has(d, "wet"):
 				_cure(d, "wet")
 				return
-			fx = SliceFx.fire(0.5, false)
-			fx.position.y = d.tall() * 0.45
-			d.add_child(fx)
+			fx = SliceFx.carried_fire(d, Vector3(0, d.tall() * 0.45, 0))
 		"ice":
 			fx = SliceGodFx.shell(d, maxf(d.radius * 1.25, 0.6), d.tall() * 1.02)
 			if d is SliceBoss:
@@ -711,11 +748,13 @@ func tick(dt: float) -> void:
 				_blow(q.who, 24.0, q.who.position + Vector3(0.1, 0, 0), 1.5, "down", 30.0)
 				lv.ground_impact(q.who.position, 1.2)
 			continue
-		# they turn slowly in it, helpless, and sink again as it runs out
-		var rose: float = clampf((SEA_SECS - q.t) * 1.6, 0.0, 1.0)
-		var up: float = rose * rose * (3.0 - 2.0 * rose) * 1.9 * (0.45 + 0.55 * q.t / SEA_SECS)
-		var off: Vector3 = (q.off as Vector3).rotated(Vector3.UP, (SEA_SECS - q.t) * 0.7).limit_length(SEA_R * 0.62)
-		q.who.position = Vector3(q.at.x + off.x, q.y + up + sin(q.t * 4.0) * 0.12, q.at.z + off.z)
+		# it lifts them on to its face, and they roll there, helpless, until it falls
+		var rose := smoothstep(0.1, 0.8, SEA_SECS - q.t)
+		var up := rose * (1.15 - 0.3 * smoothstep(1.0, 0.0, q.t))
+		var side: Vector3 = (q.ahead as Vector3).cross(Vector3.UP)
+		var to: Vector3 = (q.ahead as Vector3) * (1.25 + 0.2 * sin(q.t * 2.1)) + side * clampf((q.off as Vector3).dot(side), -2.1, 2.1)
+		var off: Vector3 = (q.off as Vector3).lerp(to, rose)
+		q.who.position = Vector3(q.at.x + off.x, q.y + up + sin(q.t * 3.0 + q.off.x) * 0.16, q.at.z + off.z)
 		q.who.held_still()
 	_tick_sea(dt)
 	burns = maxf(0.0, burns - dt)

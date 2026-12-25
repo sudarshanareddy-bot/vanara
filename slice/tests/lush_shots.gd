@@ -34,7 +34,7 @@ func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute("res://shots/lush")
 	get_window().size = size
 	var main := get_parent()
-	main._begin()
+	await main._begin()
 	main.hud.visible = false
 	main.hud.fade.color.a = 0.0
 	var lv: SliceLevel = main.level

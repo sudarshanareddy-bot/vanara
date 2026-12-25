@@ -1,4 +1,6 @@
 """Chapter 5, The War of Lanka: the last offer of peace, and the war that follows its refusal."""
+import math
+
 from kit import level, shot, Level, LANKA, CITY
 import moments
 
@@ -139,7 +141,7 @@ def serpents():
     L.rise(4, 7, 26, 7)
     L.lamp("ring", "The Ring", 0, 6, 1)
     L.lamp("cliff", "Under the Nest", 3, 5, -4)
-    L.d["folk"] += [{"at": L.at(0, -1.2, 3), "yaw": 90, "look": "prince", "tint": "7f93a8", "lies": True}, {"at": L.at(0, 1.4, 3.6), "yaw": 100, "look": "prince", "who": "lakshmana", "lies": True}]
+    L.d["folk"] += [{"at": L.at(0, -1.2, 3), "yaw": 90, "look": "prince", "tint": "7f93a8", "lies": True, "bound": True}, {"at": L.at(0, 1.4, 3.6), "yaw": 100, "look": "prince", "who": "lakshmana", "lies": True, "bound": True}]
     L.folk(0, "runner:c0a070 king:f2d2a4 jambavan@jambavan runner:e0dcd0 chapala", 6.6, turn=120, arc=250, clip="Idle_Hurt")
     L.talk("bound", "vibhishana", 0, [
         ("vibhishana", "They breathe. Do not touch the arrows. They are living serpents, and each one has drunk of death."),
@@ -151,7 +153,7 @@ def serpents():
     L.step("defend", "ring1", "The Ring", 0, "Protect Rama and Lakshmana", at=L.at(0, 0, 3.2), what="hut", name="Rama and Lakshmana", hp=360, every=20, begin="Take your place in the ring",
            waves=[L.wave(0, "scout warrior ghoul ghoul", 8.6, 20), L.wave(0, "archer warrior brute scout", 8.6, 70), L.wave(0, "sorcerer ghoul ghoul warrior warrior", 8.6, 0)], lost="They have broken the ring. You throw them back. Again",
            done=("A silence", "In it there is a small, high cry from the cliff. Some creature is calling for its mother."))
-    L.step("marks", "snakes", "A Cry from the Cliff", 3, "Defeat the serpents on the rocks", what="chain", by="blow", blows=2, marks=[L.at(2, -3, 3), L.at(2, 4, 2), L.at(3, 3, 3), L.at(3, -3, 2)], guards=L.foes(3, "ghoul ghoul scout", 5), intro="The serpents are climbing to an eagle's nest. No one would blame you if you looked away.", done=("They fall from the rock", "The nest is just above you."))
+    L.step("marks", "snakes", "A Cry from the Cliff", 3, "Defeat the serpents on the rocks", what="serpent", by="blow", blows=2, marks=[L.at(2, -3, 3), L.at(2, 4, 2), L.at(3, 3, 3), L.at(3, -3, 2)], guards=L.foes(3, "ghoul ghoul scout", 5), intro="The serpents are climbing to an eagle's nest. No one would blame you if you looked away.", done=("They fall from the rock", "The nest is just above you."))
     L.step("carry", "eggs", "The Nest", 4, "Return the chicks to the nest", items=[L.at(4, -4, 1), L.at(4, 4, 2)], to=[L.at(4, 0, 3) + [0]], what="chick", rests="eyrie", name="A frightened chick", pace=0.9, done=("They are safe", "They press themselves against you, and are quiet."))
     L.step("defend", "nest", "The Eagle's Children", 4, "Protect the nest", at=L.at(4, 0, 3), what="hut", name="The nest", hp=260, every=18, begin="Stand over the nest", waves=[L.wave(4, "ghoul ghoul ghoul", 8.6, 60), L.wave(4, "ghoul scout ghoul ghoul scout", 8.6, 0)], lost="They have reached the nest. Again", intro="The serpents have not given up, and the mother is still far away.", done=("The east grows pale", "A great wind rises where there was none. All over the field, the serpents lift their heads in fear."))
     L.step("gift", "garuda", "The King of Birds", 4, "Look to the sky", area=L.at(4, 0, -4) + [5], gives="garuda", says="Two princes lay dying, and the world with them. And still you heard the crying of my little ones. I am Garuda. Come, son of Vali. There is a battle in the sky.", sky={"time": "morning", "weather": "clear"}, done=("Garuda's wings", "They open like the dawn. Until the serpents are gone, they are yours."))
@@ -168,11 +170,43 @@ def wings():
         L.build("lanka_tower", q[0], q[1], q[2], 0.4, q[3])
     L.lamp("field", "Where the Brothers Lay", 0, 6, 1)
     L.lamp("towers", "Among the Towers", 2, 5, -4)
+    # the sun stands at +z of this scene: he comes out of it
+    turn, here = 205, ["!entered:arrive"]
+    def put(x, z):
+        k = math.radians(turn)
+        return L.at(0, round(x * math.cos(k) + z * math.sin(k), 1), round(z * math.cos(k) - x * math.sin(k), 1))
+    L.d["folk"] += [{"at": put(-0.95, -2.0), "yaw": turn - 180, "look": "prince", "tint": "7f93a8", "lies": True, "bound": True, "when": here},
+                    {"at": put(0.95, -2.0), "yaw": turn - 180, "look": "prince", "who": "lakshmana", "lies": True, "bound": True, "when": here},
+                    {"at": put(3.0, -2.4), "yaw": turn - 60, "look": "vibhishana", "who": "vibhishana", "when": here}, {"at": put(-3.8, -0.6), "yaw": turn + 90, "look": "king", "tint": "f2d2a4", "when": here},
+                    {"at": put(4.2, 0.2), "yaw": turn - 90, "look": "jambavan", "who": "jambavan", "when": here}]
+    lying = {w: {"hands": {"L": [w, 0.38, 0.13, -0.95], "R": [w, -0.38, 0.13, -0.95]}} for w in ("rama", "lakshmana")}
+    him, near_ = {"garuda": {"clip": "Idle"}}, {"angada": {"eyes": [0, 3, 2.6]}, "vibhishana": {"eyes": [0, 3, 2.6]}, "sugriva": {"eyes": [0, 3, 2.6]}}
+    L.scene("arrive", "Out of the Sun", 0, {
+        "garuda": {"look": "garuda", "at": [5, 36, 98], "face": [0, 0], "clip": "flap"},
+        "rama": {"at": [-0.95, -2.0], "face": [-0.95, -9], "fallen": 1}, "lakshmana": {"at": [0.95, -2.0], "face": [0.95, -9], "fallen": 1},
+        "snakes": {"look": "prop:bonds", "at": [-0.95, -0.95], "face": [-0.95, 9]}, "snakes2": {"look": "prop:bonds", "at": [0.95, -0.95], "face": [0.95, 9]},
+        "one": {"look": "prop:slither", "at": [-1.7, -0.6], "face": [-9, -2.0], "hidden": True}, "two": {"look": "prop:slither", "at": [1.7, -1.0], "face": [9, -3.0], "hidden": True}, "three": {"look": "prop:slither", "at": [0.1, -2.2], "face": [1.5, -12], "hidden": True}, "four": {"look": "prop:slither", "at": [-0.2, -1.4], "face": [-4, -10], "hidden": True},
+        "angada": {"at": [-3.0, -3.2], "face": [0, 0]}, "vibhishana": {"at": [3.0, -2.4], "face": [0, 0]}, "sugriva": {"at": [-3.8, -0.6], "face": [0, 0]}, "jambavan": {"at": [4.2, 0.2], "face": [0, 0]},
+    }, [
+        shot(3.6, [-1.7, 1.5, -4.6], [-0.4, 0.3, -1.0], to=[-1.2, 1.35, -4.2], fov=44, sky=["sunrise", "clear"], do={**lying, "angada": {"kneel": 1, "bend": 0.4}}, fx=[[1.6, "sound:wind", -4.0, 0.7]], says=("Sugriva", "The night is over, and they do not wake.")),
+        shot(5.0, [0.4, 0.55, -6.2], [0.5, 2.2, 6], to=[0.4, 0.6, -5.6], till=[1.0, 13, 32], fov=52, do={**lying, "garuda": {"clip": "flap", "go": [1.6, 13, 32], "over": 5.0, "ease": False}, "angada": {"kneel": 0, "eyes": [2, 12, 40]}, "vibhishana": {"eyes": [2, 12, 40]}},
+             fx=[[0.1, "sound:wind", 2.0, 0.9], [0.8, "leaves", [0, 1.2, 1], 2.4], [1.8, "dust", [-3, 0.3, 3], 2.4], [2.6, "leaves", [1, 1.5, -2], 2.4], [3.2, "sound:conch", -10.0, 0.8]], says=("Vibhishana", "The wind! Look to the sun!")),
+        shot(3.4, [-0.9, 0.9, -6.6], [0.4, 7.5, 12], to=[-0.8, 0.9, -6.0], till=[0, 2.6, 2.4], fov=54, do={**lying, "garuda": {"clip": "flap", "go": [0, 0.02, 2.4], "over": 2.9}, **near_},
+             fx=[[2.2, "dust", [0, 0.2, 2.9], 3.0], [2.5, "sound:slam", -6.0, 0.6], [2.7, "dust", [1.5, 0.2, 2.0], 2.4], [2.8, "leaves", [0, 1, 1.5], 2.0]]),
+        shot(4.0, [0.2, 0.75, -5.4], [0, 1.0, 0.5], to=[0.2, 0.7, -4.9], till=[0, 1.9, 2.0], fov=52, do={**lying, "garuda": {"clip": "spread"}, "snakes": {"show": False}, "snakes2": {"show": False}, **near_,
+                 "one": {"show": True, "go": [-15, 0, -2.6], "over": 7.0, "ease": False}, "two": {"show": True, "go": [15, 0, -4.0], "over": 7.0, "ease": False}, "three": {"show": True, "go": [2.6, 0, -15], "over": 6.5, "ease": False}, "four": {"show": True, "go": [-5, 0, -14], "over": 7.0, "ease": False}},
+             fx=[[0.1, "sound:ignite", -8.0, 0.6]], says=("", "The serpents that had bound the sons of Dasharatha saw him, and fled.")),
+        shot(5.0, [3.1, 1.15, -1.4], [0, 0.75, 0.1], to=[2.8, 1.05, -1.6], fov=42, do={**lying, "garuda": {"clip": "bow"}, "one": {"show": False}, "two": {"show": False}, "three": {"show": False}, "four": {"show": False}},
+             fx=[[1.0, "sound:bell", -6.0, 0.8], [1.2, "gold", [-0.95, 0.35, -0.3], 0.8], [1.9, "gold", [0.95, 0.35, -0.3], 0.8], [2.0, "sound:bell", -6.0, 1.0]], says=("", "He bent over them and touched their faces, and every wound was closed.")),
+        shot(4.6, [-2.8, 1.3, -5.4], [0, 1.2, -1.2], to=[-2.5, 1.4, -5.0], till=[0, 1.7, 0], fov=46, do={**him, "rama": {"fallen": 0, "hands": {}}, "lakshmana": {"fallen": 0, "hands": {}}, "vibhishana": {"eyes": [0, 1.7, -2]}, "angada": {"eyes": [0, 1.7, -2]}}, fx=[[2.6, "petals"]]),
+        shot(5.0, [-2.2, 1.75, 0.7], ["rama", 0, 1.72, 0], to=[-2.0, 1.75, 0.45], fov=34, speaker="rama", do={"rama": {"face": [0, 3], "eyes": [0, 4.0, 2.4]}, "lakshmana": {"face": [0, 3], "eyes": [0, 4.0, 2.4]}}, says=("Rama", "Who are you, shining one, who comes with the strength of the wind and with a father's hands?")),
+        shot(6.6, [1.9, 2.0, -1.6], ["garuda", 0, 1.62, 0.5], to=[1.6, 2.1, -1.2], fov=40, do=him, says=("Garuda", "I am your friend, Rama. I am your own breath, that walks outside you. When the war is won, you will understand.")),
+        shot(6.4, [-3.9, 1.95, -4.7], ["garuda", 0, 1.35, 0.3], to=[-3.7, 1.95, -4.4], fov=42, do={"garuda": {"clip": "spread", "face": "angada"}, "angada": {"face": "garuda", "eyes": [0, 3.6, 2.4]}}, says=("Garuda", "And you, who climbed a cliff in the night for my little ones. Spread your wings. The sky is not yet clean.")),
+    ], turn=turn, goal="Go to Rama and Lakshmana", area=L.at(0) + [9])
     L.stand("rama", 0, -2, 3)
     L.stand("lakshmana", 0, -3.6, 1)
     L.talk("friend", "rama", 0, [
-        ("rama", "He touched our faces, and our wounds were closed. I asked him who he was."),
-        ("rama", "\"I am your friend, and your own breath that walks outside you,\" he said. \"When you have won, you will know the rest.\""),
+        ("rama", "I asked him who he was. He would only say that he is our friend."),
         ("lakshmana", "He told us that there was one who stood above us all night, and still climbed a cliff to save his kin."),
         ("angada", "They were crying, my lord."),
         ("rama", "I know. That is why I am glad that it is you who stands beside me."),
@@ -180,12 +214,27 @@ def wings():
     L.leave("rama", "lakshmana")
     L.card("garuda", "The Friend from the Sky", "Valmiki", "Yuddha Kanda 50", "A great wind comes up, the sea shakes and the trees fall. The serpents that bind the brothers see Garuda and flee into the water. He strokes the faces of Rama and Lakshmana, and their wounds close, and they are stronger than before.\n\nRama asks him who he is. I am your friend, he answers, your own breath moving outside you. Do not wonder about it now. You will understand when the war is over.", "jatayu", [0.5, 0.4, 0.7])
     a, b, c, d = L.at(1), L.at(2), L.at(3), L.at(4)
-    L.step("flight", "canyon", "The Canyon of Towers", 0, "Fly behind Garuda", rings=[L.at(0, 4, 10) + [6], a + [11], L.at(1, -4, 12) + [15], b + [12], L.at(2, -10, 8) + [9], c + [13], L.at(3, 10, 10) + [17], d + [10]], begin="Spread your wings", bolts=4.0,
+    L.step("flight", "canyon", "The Canyon of Towers", 0, "Fly behind Garuda", rings=[L.at(0, 4, 10) + [6], a + [11], L.at(1, -4, 12) + [15], b + [12], L.at(2, -10, 8) + [9], c + [13], L.at(3, 10, 10) + [17], d + [10]], begin="Spread your wings", bolts=4.0, guide="garuda",
            intro="Garuda hunts the serpents between the towers of Lanka. Stay close behind him.", done=("The sky bears you", "All Lanka lies beneath your wings."))
-    L.step("marks", "coils", "In the Coils", 4, "Free the captains", what="chain", by="blow", blows=2, marks=[L.at(4, -4, 2), L.at(4, 4, 2), L.at(4, 0, 5)], guards=L.foes(4, "ghoul ghoul scout ghoul", 6), intro="The captains of the host still lie bound by serpents.", done=("They breathe", "\"I saw Garuda in the sky,\" says one of them, \"and beside him the son of Vali.\""))
-    L.step("flight", "last", "The Last Serpent", 4, "Drive the last serpent out of the sky", rings=[L.at(4, -6, -8) + [8], c + [14], L.at(3, -4, -12) + [18], b + [16], L.at(2, 8, -6) + [12], a + [15], L.at(1, -8, -10) + [10], L.at(0, 0, 6) + [7]], foe={"name": "The last serpent", "body": "spy", "blows": 3, "says": ["My wings! He has torn my wings!", "The bane of serpents! Flee!"]}, begin="Follow it", bolts=3.0,
+    L.step("marks", "coils", "In the Coils", 4, "Free the captains", what="coils", by="blow", blows=2, marks=[L.at(4, -4, 2), L.at(4, 4, 2), L.at(4, 0, 5)], guards=L.foes(4, "ghoul ghoul scout ghoul", 6), intro="The captains of the host still lie bound by serpents.", done=("They breathe", "\"I saw Garuda in the sky,\" says one of them, \"and beside him the son of Vali.\""))
+    for q, who in zip([L.at(4, -4, 2), L.at(4, 4, 2), L.at(4, 0, 5)], ("runner:c0a070", "king:d8b890", "runner:e0dcd0")):
+        look, _, tint = who.partition(":")
+        L.d["folk"].append({"at": q, "yaw": 180, "look": look, "tint": tint, "clip": "Idle", "when": ["!done:last"]})
+    L.step("flight", "last", "The Last Serpent", 4, "Drive the last serpent out of the sky", rings=[L.at(4, -6, -8) + [8], c + [14], L.at(3, -4, -12) + [18], b + [16], L.at(2, 8, -6) + [12], a + [15], L.at(1, -8, -10) + [10], L.at(0, 0, 6) + [7]], guide="garuda", foe={"name": "The last serpent", "body": "serpent", "blows": 3, "says": ["My wings! He has torn my wings!", "The bane of serpents! Flee!"]}, begin="Follow it", bolts=3.0,
            done=("The sky is clear", "Not one of the serpents of Indrajit is left alive."))
     L.fight("landing", "The Dead Rise", 0, "warrior warrior brute scout archer", "Defeat the rakshasas on the field", done=("They believed that Rama was dead", "In Lanka the drums of victory have fallen silent. Ravana has heard the vanaras shouting for joy."))
+    L.epilogue(0, {
+        "garuda": {"look": "garuda", "at": [0, 3.0], "face": "angada", "clip": "Idle"}, "angada": {"at": [0, -1.6], "face": "garuda"},
+        "rama": {"at": [-2.3, -1.9], "face": "garuda"}, "lakshmana": {"at": [-3.5, -2.6], "face": "garuda"}, "sugriva": {"at": [2.4, -2.2], "face": "garuda"}, "vibhishana": {"at": [3.7, -2.8], "face": "garuda"},
+        "feather": {"look": "prop:feather", "at": [0.3, 3.4, 0.6], "face": [4, 0], "hidden": True},
+    }, [
+        shot(5.6, [1.6, 1.0, -4.6], [0, 2.2, 1.5], to=[1.4, 1.0, -4.2], fov=48, do={"angada": {"eyes": [0, 3.6, 2.5]}, "rama": {"eyes": [0, 3.6, 2.5]}}, fx=[[0.1, "sound:drone", -8.0, 1.0]], says=("Garuda", "Now the sky is clean. You fly well, for one who was born in a tree.")),
+        shot(5.4, [-1.5, 2.0, -0.6], ["garuda", 0, 1.62, 0.5], to=[-1.3, 2.1, -0.3], fov=40, do={"garuda": {"clip": "spread"}}, says=("Garuda", "No serpent and no poison shall ever hold you again, son of Vali.")),
+        shot(5.0, [0.75, 2.05, 0.1], [0, 1.35, -1.4], to=[0.6, 2.0, -0.1], fov=38, do={"feather": {"show": True, "go": [0.0, 1.20, -1.16], "over": 3.6, "face": [-3, -1]}, "angada": {"eyes": "feather", "hands": {"L": ["angada", 0.12, 1.16, 0.42], "R": ["angada", -0.12, 1.16, 0.42]}}}, fx=[[3.6, "gold", [0, 1.3, -1.16], 0.5], [3.6, "sound:bell", -8.0, 1.2]]),
+        shot(5.0, [0.5, 0.7, -6.0], [0, 2.0, 1], to=[0.5, 0.75, -6.8], till=[0, 9, 22], fov=54, do={"garuda": {"clip": "flap", "face": [2, 60], "go": [1, 13, 32], "over": 5.0}, "feather": {"show": False}, "angada": {"eyes": [1, 10, 30]}, "rama": {"eyes": [1, 10, 30]}, "sugriva": {"eyes": [1, 10, 30]}},
+             fx=[[0.1, "dust", [0, 0.2, 3], 3.0], [0.2, "sound:wind", 4.0, 0.8], [0.8, "leaves", [0, 1, 2], 2.4]]),
+        shot(6.0, [0.4, 1.7, -8.6], [0.4, 8.0, 24], to=[0.4, 2.0, -9.6], till=[1, 12, 40], fov=50, do={"garuda": {"clip": "glide", "go": [4, 34, 110], "over": 6.0, "ease": False}}, fx=[[0.4, "petals"], [0.6, "sound:conch", -8.0, 1.0]], says=("", "And the king of birds went back into the sun.")),
+    ], turn=205)
     L.ending("One Feather", "Garuda goes back into the sun. In Angada's hand lies one golden feather. No serpent and no poison will ever hold him again.")
     L.temples((0, "lion_guard"), (1, "palace_tower"), (2, "lanka_temple", 0.9), (4, "lanka_tower"), (3, "naga"))
     return L
@@ -312,8 +361,20 @@ def falsesita():
               source="Valmiki, Yuddha Kanda 81 to 84, and a side story", intro="Before the eyes of the host, Indrajit has cut down Sita in his chariot. No one is fighting any more.", goal="Learn the truth")
     L.lamp("tent", "Where Rama Fell", 0, 6, 1)
     L.lamp("mist", "The Field of Lies", 3, 5, -4)
-    L.d["folk"] += [{"at": L.at(0, -1, 3.4), "yaw": 100, "look": "prince", "tint": "7f93a8", "lies": True, "when": ["!done:truth"]}]
-    L.folk(0, "prince@lakshmana king:f2d2a4 jambavan@jambavan hanuman runner", 6.6, turn=130, arc=230, clip="Idle_Hurt", when=["!done:truth"])
+    L.d["folk"] += [{"at": L.at(0, -1, 3.4), "yaw": 100, "look": "prince", "tint": "7f93a8", "lies": True, "when": ["!done:friends"]}]
+    L.folk(0, "prince@lakshmana king:f2d2a4 jambavan@jambavan hanuman runner", 6.6, turn=130, arc=230, clip="Idle_Hurt", when=["!done:friends"])
+    # where she fell: the host stands round her without a word, and leaves the side open from which Angada comes with the sun behind him
+    turn = 34
+    def put(x, z):
+        k = math.radians(turn)
+        z += 2.7  # the bier stands beyond the place to which Vibhishana is led
+        return L.at(4, round(x * math.cos(k) + z * math.sin(k), 2), round(z * math.cos(k) - x * math.sin(k), 2))
+    mourn = {"rama": (0.75, 1.5, "prince", "7f93a8"), "lakshmana": (-0.35, 2.3, "prince", ""), "hanuman": (-2.3, 1.2, "hanuman", ""), "king": (2.7, 1.3, "king", "f2d2a4"), "jambavan": (3.7, -0.2, "jambavan", ""),
+             "r1": (-3.4, 0.0, "runner", "d8b080"), "r2": (-3.9, 2.2, "runner", "b8a088"), "r3": (1.5, 3.4, "runner", "c09868"), "r4": (-1.5, 3.8, "runner", "e0dcd0"), "r5": (4.4, 2.0, "runner", "c0a070")}
+    for who, (x, z, look, tint) in mourn.items():
+        for clip, when in (("Idle_Hurt", ["done:friends", "!entered:maya"]), ("Idle", ["done:maya"])):
+            L.d["folk"].append({"at": put(x, z), "yaw": round(math.degrees(math.atan2(-x, -z))) % 360 + turn, "look": look, **({"tint": tint} if tint else {}), **({"who": who} if who in ("lakshmana", "jambavan") else {}), "clip": clip, "when": when})
+    L.d["folk"].append({"at": put(-0.82, 0), "yaw": turn - 90, "look": "sita", "lies": True, "bed": 0.3, "when": ["!done:truth"]})
     L.talk("lie", "vibhishana", 0, [
         ("vibhishana", "It is not true, Angada. She lives."),
         ("angada", "Hanuman saw her die. He stood as near to her as I stand to you."),
@@ -326,9 +387,23 @@ def falsesita():
     L.step("gift", "surya", "The Hour of the Sun", 2, "Pray for light", area=L.at(2, 0, 4) + [5], gives="surya", says="On Rishyamukha I gave you light to see your uncle by. You have used it well. Take it again, Angada. No lie can stand in it.", sky={"time": "morning", "weather": "mist"}, done=("Surya's sunlight", "Once it showed him a brother who was weeping. Today it must show him a lie."))
     L.step("alike", "friends", "A Field Full of Lies", 3, "Find your true companions", look="runner", verb="Take his hand", right="My prince! It is I! Believe me!", wrong="Come closer, my prince.",
            rounds=[{"at": [L.at(3, -3, 2), L.at(3, 0, 4), L.at(3, 3, 2)], "sign": "shadow", "foes": [["ghoul"] + L.at(3, -4, 4), ["warrior"] + L.at(3, 4, 4)]}, {"at": [L.at(3, -4, 0), L.at(3, -2, 4), L.at(3, 2, 4), L.at(3, 4, 0)], "sign": "smoke", "foes": [["ghoul"] + L.at(3, -5, 3), ["sorcerer"] + L.at(3, 5, 3)]}], intro="Rakshasas with borrowed faces walk among those who mourn.", done=("Two are true", "The others go up in smoke."))
-    L.escort("witness", "The One Whom No One Believes", 3, 4, "Bring Vibhishana to where she fell", "vibhishana", hp=190, pace=2.9, waves=[(0.4, 4, "warrior sorcerer scout"), (0.7, 4, "warrior brute archer")], asks="If I have lied to you, let your host kill me there.", thanks="Here. Now raise your light, son of Vali.", danger="My nephew has found me!", done=("There she lies", "In yellow silk, and quite still. The whole host is watching you."))
-    L.step("marks", "truth", "Under the Light of the Sun", 4, "Turn the sunlight on the body", what="black_banner", by="surya", marks=[L.at(4, 0, 4)], done=("Smoke", "Smoke! Only smoke. She lives, Angada! Sita lives!"))
-    L.stand("vibhishana", 4, 3, 3)
+    L.escort("witness", "The One Whom No One Believes", 3, 4, "Bring Vibhishana to where she fell", "vibhishana", hp=190, pace=2.9, waves=[(0.4, 4, "warrior sorcerer scout"), (0.7, 4, "warrior brute archer")], asks="If I have lied to you, let your host kill me there.", thanks="Here. Now raise your light, son of Vali.", danger="My nephew has found me!", done=("There she lies", "Under a white cloth, and quite still. The whole host is watching you."))
+    L.step("marks", "truth", "Under the Light of the Sun", 4, "Turn the sunlight on the body", what="shroud", by="surya", marks=[put(0, 0) + [0, turn]], intro="The host stands round her, and no one speaks. Only Surya's light can show what she is.")
+    here = {w: {"look": v[2], "at": [v[0], v[1]], "face": [0, 0], **({"tint": v[3]} if v[3] else {})} for w, v in mourn.items()}
+    bowed = {w: {"bend": 0.5, "eyes": [0.7, 0.5, 0]} for w in ("lakshmana", "hanuman", "king", "jambavan", "r1", "r2", "r3", "r4", "r5")}
+    up = {w: {"bend": 0.0, "eyes": [0, 2.4, 0]} for w in bowed}
+    L.scene("maya", "Smoke", 4, {
+        **here, "angada": {"at": [-0.9, -3.3], "face": [0, 0]}, "vibhishana": {"at": [1.5, -2.9], "face": [0, 0]},
+        "sita": {"at": [-0.82, 0.3, 0], "face": [-9, 0], "fallen": 1, "bed": 0.3}, "cloth": {"look": "prop:shroud", "at": [0, 0], "face": [0, 9]}, "empty": {"look": "prop:shroud_fallen", "at": [0, 0], "face": [0, 9], "hidden": True},
+    }, [
+        shot(5.0, [-2.6, 1.9, -6.0], [0.2, 0.9, 0.6], to=[-2.2, 1.8, -5.3], fov=44, sky=["sunrise", "clear"], do={**bowed, "sita": {"hands": {"L": ["sita", 0.05, 0.30, -0.98], "R": ["sita", -0.05, 0.27, -0.92]}}, "rama": {"kneel": 1, "bend": 0.4, "eyes": [0.7, 0.5, 0]}, "angada": {"hands": {"R": ["angada", -0.24, 1.62, 0.5]}}}, fx=[[0.1, "sound:drone", -10.0, 0.9], [2.4, "gold", ["angada", -0.24, 1.75, 0.55], 0.7]], says=("Vibhishana", "Now, son of Vali. Let the sun look at her.")),
+        shot(4.6, [1.5, 1.35, -1.9], [0.45, 0.5, 0], to=[1.3, 1.25, -1.6], fov=38, do={"angada": {}}, fx=[[0.3, "gold", [0.6, 0.75, 0], 0.7], [1.9, "sound:wind", -6.0, 0.6], *[[2.0 + 0.2 * i, "smoke", [[0.7, 0.45, 0], [-0.5, 0.4, 0.1], [0.3, 0.45, -0.1], [0.0, 0.4, 0.1]][i % 4], 0.6 + 0.05 * i] for i in range(13)]]),
+        shot(4.8, [-1.9, 1.7, -3.0], [0.1, 0.8, 0.3], to=[-1.6, 1.6, -2.6], fov=42, do={"sita": {"show": False}, "cloth": {"show": False}, "empty": {"show": True}}, fx=[[0.0, "smoke", [0.5, 0.45, 0], 1.3], [0.0, "smoke", [-0.3, 0.45, 0], 1.2], [0.1, "sound:wind", -2.0, 0.7], *[[0.2 + 0.3 * i, "smoke", [[0.4, 0.5, 0], [-0.4, 0.45, 0], [0.0, 0.6, 0]][i % 3], 1.1 - 0.13 * i] for i in range(6)]], says=("", "There was no one there. Only smoke, and an empty cloth.")),
+        shot(5.0, [0.1, 1.35, -1.3], ["rama", 0, 1.3, 0], to=[0.2, 1.6, -1.0], till=["rama", 0, 1.75, 0], fov=36, speaker="rama", do={**up, "rama": {"kneel": 0, "bend": 0.0, "eyes": [1.4, 1.75, -3]}}, says=("Rama", "Then she lives?")),
+        shot(6.0, [0.4, 1.8, -0.9], ["vibhishana", 0, 1.6, 0], to=[0.6, 1.8, -1.2], fov=36, speaker="vibhishana", do={"vibhishana": {"eyes": "rama"}}, says=("Vibhishana", "She lives, my lord. It was only smoke. My brother would see Lanka burn before he let her come to harm.")),
+        shot(4.6, [-3.6, 1.5, -3.8], [0.3, 1.1, 0.6], to=[-4.4, 2.4, -5.0], till=[0.2, 1.9, 2], fov=50, do={"rama": {"eyes": "vibhishana"}, "angada": {"eyes": "rama"}}, fx=[[0.2, "sound:conch", -6.0, 1.0]]),
+    ], turn=turn, dx=round(2.7 * math.sin(math.radians(turn)), 2), dz=round(2.7 * math.cos(math.radians(turn)), 2), goal="Go to Rama", area=L.at(4) + [12])
+    L.stand("vibhishana", 4, *[round(a - b, 2) for a, b in zip(put(1.5, -2.9), L.at(4))])
     L.talk("grove", "vibhishana", 4, [
         ("vibhishana", "He wanted our grief, so that no one would look for him. He is in the grove of Nikumbhila. If he completes his sacrifice there, no weapon in the three worlds will ever kill him."),
         ("angada", "How long have we?"),

@@ -8,6 +8,7 @@ extends Node3D
 signal finished(stats)
 
 const ENV := "res://slice/assets/env/"
+const CAM_WING := 24.0
 const CAM_PITCH := 49.0
 const CAM_BOSS := 42.0
 const CAM_DIST := 12.1 ## 15% farther back than before v0.24
@@ -220,6 +221,7 @@ func _ready() -> void:
 				m.gifted(what, from, dir, reach))
 	objectives.setup(self)
 	finds.setup(self)
+	SliceRehearsal.of(self)
 
 
 # ------------------------------------------------------------------ world shape
@@ -517,6 +519,7 @@ uniform vec3 sand_col : source_color = vec3(0.62, 0.5, 0.33);
 uniform float paved = 0.0; // 1: the paths are laid with slabs, 2: everything is
 uniform vec3 slab : source_color = vec3(0.5, 0.45, 0.37);
 uniform float sand = -99.0; // ground lower than this is beach
+uniform float tide = -9999.0; // how high the sea stands: the sand is wet as far as the waves run
 uniform float landfall = 9999.0; // south of this the bridge has reached the land: red sand
 varying vec3 wp;
 varying vec3 wn;
@@ -599,6 +602,10 @@ void fragment() {
 		n = mix(n, vec3(0.5, 0.5, 1.0), pool * 0.97);
 		rough = mix(mix(0.92, 0.55, weather.y * max(path, slope)), 0.07, pool);
 	}
+	float washed = smoothstep(tide + 0.62, tide + 0.28, wp.y + (m - 0.5) * 0.25) * (1.0 - tiled);
+	a *= 1.0 - 0.42 * washed;
+	rough = mix(rough, 0.38, washed);
+	n = mix(n, vec3(0.5, 0.5, 1.0), washed * 0.6);
 	ALBEDO = a;
 	EMISSION = (a * 0.8 + vec3(0.05, 0.07, 0.012)) * wave(wp.xz) * 0.5; // the land breathes in, it is not painted
 	NORMAL_MAP = n;
@@ -619,6 +626,8 @@ void fragment() {
 	mat.set_shader_parameter("earth_tint", SliceRealm.vec(r.earth))
 	mat.set_shader_parameter("sand", r.sand)
 	mat.set_shader_parameter("paved", float(plan.d.get("paved", r.paved)))
+	if plan.realm.water in ["sea", "isle"]:
+		mat.set_shader_parameter("tide", float(plan.realm.level))
 	mat.set_shader_parameter("landfall", float(plan.d.get("landfall", 9999.0)))
 	mat.set_shader_parameter("slab", SliceRealm.col(plan.d.get("slab", r.slab)))
 	SliceBoulders.dress(mat)
@@ -794,6 +803,8 @@ func _meadow(pos: Vector3, d: float, r: float, size: float, yaw: float, drift: f
 ## heads run together along the way, tall in the middle and low at the skirt, with
 ## red ixora on one side. Red flowers in tall leaves always mean "crouch here".
 func grow_hide(x: float, z: float, r: float, way := Vector2.ZERO) -> void:
+	if not plan.d.channels.is_empty() and height_at(x, z) < SliceWorld.WATER + 0.2:
+		return
 	var rng := RandomNumberGenerator.new()
 	rng.seed = int(x * 91.0 + z * 57.0)
 	if way == Vector2.ZERO:
@@ -1035,6 +1046,8 @@ func _room_for_tree(x: float, z: float, gap := 4.5) -> bool:
 
 ## A living tree he can climb: the model, and its wood in the solid world.
 func _grow(kind: String, pos: Vector3, tall: float, yaw: float, room := 4.5) -> void:
+	if not plan.d.channels.is_empty() and pos.y < SliceWorld.WATER + 0.2: # an arm of the sea has come here
+		return
 	_tree_spots.append(Vector3(pos.x, pos.z, room))
 	tree_kinds.append([kind, pos.x, pos.z])
 	if world.pond_at(pos.x, pos.z) > -1.2:
@@ -1699,10 +1712,18 @@ func _stone_mesh(size: Vector3) -> ArrayMesh:
 	return st.commit()
 
 
+var sea: SliceSea ## salt water, where there is any
 var water_mat: ShaderMaterial
 
 
 func _build_water() -> void:
+	if plan.realm.water in ["sea", "isle"] and not plan.d.silt:
+		sea = SliceSea.new(self)
+		water_mat = sea.material_override
+		sea.position = Vector3(plan.middle.x, SliceWorld.WATER, plan.middle.y)
+		add_child(sea)
+		world.sea = sea
+		return
 	var sh := Shader.new()
 	sh.code = """
 shader_type spatial;
@@ -1711,7 +1732,6 @@ uniform sampler2D ripple : hint_normal, repeat_enable, filter_linear_mipmap_anis
 uniform sampler2D foam : repeat_enable, filter_linear_mipmap;
 uniform sampler2D depth_tex : hint_depth_texture, filter_nearest;
 global uniform vec3 hero_chest;
-uniform float sea = 0.0; // 1: long swells roll in to the shore, which lies at +x
 uniform float under_him = 0.0; // how deep the water is where he swims, metres
 uniform vec3 deep_col = vec3(0.008, 0.036, 0.030);
 uniform vec3 shallow_col = vec3(0.045, 0.10, 0.055);
@@ -1735,13 +1755,6 @@ void fragment() {
 	white *= 1.0 - 0.8 * silt;
 	float eddies = mix(1.0, 0.82 + 0.42 * smoothstep(0.3, 0.75, streak) + 0.4 * (f - 0.5), silt);
 	NORMAL_MAP = mix(n1, n2, 0.5);
-	if (sea > 0.0) {
-		float bent = texture(foam, wp.xz * 0.006).r * 9.0 + texture(foam, wp.xz * 0.03 + 0.3).r * 1.6;
-		float w = wp.x * 0.34 - TIME * 0.75 + bent;
-		float crest = pow(0.5 + 0.5 * sin(w), 14.0) * smoothstep(0.42, 0.62, texture(foam, wp.xz * vec2(0.05, 0.02) - vec2(TIME * 0.012, 0.0)).r);
-		white = max(white, crest * smoothstep(0.30, 0.62, f) * 0.8);
-		NORMAL_MAP.x = clamp(NORMAL_MAP.x + cos(w) * 0.10, 0.0, 1.0);
-	}
 	ALBEDO = mix(mix(shallow_col, deep_col, known) * eddies, mix(vec3(0.42, 0.50, 0.46), vec3(0.5, 0.36, 0.22), silt), white);
 	NORMAL_MAP_DEPTH = 0.55;
 	ROUGHNESS = 0.16 + white * 0.5;
@@ -1760,7 +1773,6 @@ void fragment() {
 		t.as_normal_map = pair[1]
 		t.bump_strength = 6.0
 		m.set_shader_parameter(pair[0], t)
-	m.set_shader_parameter("sea", 1.0 if plan.realm.water == "sea" else 0.0)
 	m.set_shader_parameter("deep_col", Vector3(0.05, 0.027, 0.012) if plan.d.silt else SliceRealm.vec(plan.realm.deep))
 	m.set_shader_parameter("shallow_col", Vector3(0.078, 0.044, 0.02) if plan.d.silt else SliceRealm.vec(plan.realm.shallow))
 	m.set_shader_parameter("silt", 1.0 if plan.d.silt else 0.0)
@@ -1922,33 +1934,52 @@ func _process(dt: float) -> void:
 	elapsed += dt
 	_clock += dt / maxf(Engine.time_scale, 0.01)
 	_set_pace()
+	SlicePace.begin()
 	if hero:
 		hero.tick(dt)
+	SlicePace.lap("Angada")
+	_turn = (_turn + 1) % 4
+	var nth := 0
 	for d in demons.duplicate():
 		if is_instance_valid(d):
-			d.tick(dt)
+			nth += 1
+			_wakes(d, dt, nth % 4 == _turn)
+	SlicePace.lap("rakshasas")
 	allies.tick(dt)
+	SlicePace.lap("companions")
 	gifts.tick(dt)
+	SlicePace.lap("gifts")
 	events.tick(dt)
+	SlicePace.lap("events")
 	_separate()
 	_tick_bolts(dt)
 	_tick_shots(dt)
 	_tick_palms(dt)
 	loose.tick(dt)
 	traps.tick(dt)
+	SlicePace.lap("things")
 	grove.tick(dt)
+	SlicePace.lap("trees")
 	bag.tick(dt)
 	devotion.tick(dt)
 	_tick_orbs(dt)
+	SlicePace.lap("satchel")
 	story.tick(dt)
+	SlicePace.lap("story")
 	_tick_stage(dt)
+	SlicePace.lap("steps")
 	progress.tick(dt)
+	SlicePace.lap("saving")
 	view.tick(dt)
 	weather.tick(dt)
 	mood.tick(dt)
+	SlicePace.lap("weather")
 	_tick_brush(dt)
+	SlicePace.lap("grass")
 	_tick_camera(dt)
+	SlicePace.lap("camera")
 	_tick_boss(dt)
+	SlicePace.lap("boss")
 	if _respawn_t >= 0.0:
 		_respawn_t -= dt / maxf(Engine.time_scale, 0.01)
 		if _respawn_t < 0.0:
@@ -1957,6 +1988,34 @@ func _process(dt: float) -> void:
 	if embers:
 		embers.global_position = hero.global_position
 	audio.set_combat(_live_demons() > 0 or (boss_started and boss and not boss.dead))
+
+
+var _turn := 0
+const FAR_OFF := 34.0 ## metres: nobody can be fought or heard from here
+
+
+## Far from Angada and outside the picture?
+func unseen(p: Vector3) -> bool:
+	return p.distance_squared_to(hero.position) > FAR_OFF * FAR_OFF and not cam.is_position_in_frustum(p + Vector3(0, 1.0, 0))
+
+
+## Rakshasas far away and out of the picture go on with their rounds, but only at
+## every fourth picture, and their bodies rest. Whoever fights is always awake.
+func _wakes(d: SliceDemon, dt: float, his_turn: bool) -> void:
+	if d.group != "boss" and not d.dead and d.state in ["guard", "return", "dormant"] and d.fly == Vector3.ZERO and unseen(d.position):
+		d.owed += dt
+		if d.process_mode == Node.PROCESS_MODE_INHERIT:
+			d.process_mode = Node.PROCESS_MODE_DISABLED
+			d.set_meta("rests", true)
+		if not his_turn:
+			return
+		dt = d.owed
+	elif d.has_meta("rests"):
+		d.remove_meta("rests")
+		d.process_mode = Node.PROCESS_MODE_INHERIT
+		dt += d.owed
+	d.owed = 0.0
+	d.tick(dt)
 
 
 func _cam_target(focus: Vector3) -> Vector3:
@@ -1988,7 +2047,10 @@ func _lowest() -> float:
 ## The lowest camera angle from which no rock stands between it and him. Under
 ## a cliff that is nearly straight down.
 func _clear_pitch(focus: Vector3) -> float:
-	for a in [_lowest(), 55.0, 61.0, 67.0, 73.0, 79.0, 84.0, 88.0]:
+	var open_ := [_lowest(), 55.0, 61.0, 67.0, 73.0, 79.0, 84.0, 88.0]
+	if hero.flying: # on the wing he looks over the land and sees who flies ahead
+		open_ = [CAM_WING, 32.0, 40.0, 47.0] + open_
+	for a in open_:
 		if _pitch_clear(focus, a, true):
 			return a
 	# under an arch there is no such angle: look from where the land allows
@@ -2112,13 +2174,19 @@ func _over_a_fight(dt: float, focus: Vector3) -> void:
 		RenderingServer.global_shader_parameter_set("fight_ring", Vector4(_open_at.x, _open_at.y, _open_at.z, _open * 1.2))
 
 
+var _pitch_want := 0.0
+
+
 func _tick_camera(dt: float) -> void:
 	water_mat.set_shader_parameter("under_him", maxf(0.0, SliceWorld.WATER - height_at(hero.position.x, hero.position.z)))
 	var focus := hero.global_position + arena.lean() # a boss is kept in the picture
 	# rises quickly when a cliff comes between them, settles back slowly
-	var want := _clear_pitch(_cam_focus)
-	# and starts rising before he is behind it
-	want = maxf(want, _clear_pitch(_cam_focus + Vector3(hero.vel.x, 0, hero.vel.z) * 0.5))
+	if _turn % 2 == 0 or _pitch_want == 0.0:
+		_pitch_want = _clear_pitch(_cam_focus)
+		# and starts rising before he is behind it
+		if Vector2(hero.vel.x, hero.vel.z).length() > 0.5:
+			_pitch_want = maxf(_pitch_want, _clear_pitch(_cam_focus + Vector3(hero.vel.x, 0, hero.vel.z) * 0.5))
+	var want := _pitch_want
 	_over_a_fight(dt, focus)
 	if _beneath.x > 0.0:
 		want = _beneath.x
@@ -2140,7 +2208,7 @@ func _tick_camera(dt: float) -> void:
 		# leans in for a finisher or a silent kill
 		cam_dist = lerpf(cam_dist, 10.5 if stage in ["boss", "won"] else 7.2, clampf(dt / maxf(Engine.time_scale, 0.1) * 6.0, 0, 1))
 	else:
-		cam_dist = lerpf(cam_dist, _beneath.y if _beneath.y > 0.0 else CAM_DIST + arena.back() + (3.0 if off and hero.mover.state != "hang" else (2.5 if hero.crouching else 0.0)), clampf(dt * (1.6 if cam_dist > CAM_DIST - 0.5 else 4.0), 0, 1))
+		cam_dist = lerpf(cam_dist, _beneath.y if _beneath.y > 0.0 else CAM_DIST + (1.5 if hero.flying else 0.0) + arena.back() + (3.0 if off and hero.mover.state != "hang" else (2.5 if hero.crouching else 0.0)), clampf(dt * (1.6 if cam_dist > CAM_DIST - 0.5 else 4.0), 0, 1))
 	focus += mark.peek(dt)
 	var follow := Vector3(6, 6.0 + absf(hero.mover.vel.y) * 0.4, 6) * dt
 	_cam_focus = Vector3(lerpf(_cam_focus.x, focus.x, minf(follow.x, 1)), lerpf(_cam_focus.y, focus.y, minf(follow.y, 1)), lerpf(_cam_focus.z, focus.z, minf(follow.z, 1)))
@@ -2181,6 +2249,7 @@ var _shot_pace := 1.6
 ## Whoever wants the picture (a foot that nobody moves, a climb on a giant) asks
 ## for it every frame; when nobody does, the usual camera comes back by itself.
 func frame_shot(from: Vector3, at: Vector3, fov := 40.0, follow := 1.0, pace := 1.6) -> void:
+	from = _free_eye(from, at)
 	var want := Transform3D(Basis(), from).looking_at(at)
 	_shot = want if _shot_k <= 0.0 else _shot.interpolate_with(want, clampf(follow, 0.0, 1.0))
 	_shot_fov = fov
@@ -2188,8 +2257,26 @@ func frame_shot(from: Vector3, at: Vector3, fov := 40.0, follow := 1.0, pace := 
 	_shot_pace = pace
 
 
+## The nearest place for the camera from which nothing solid stands before `at`:
+## a little round, to whichever side it was free last, or closer.
+func _free_eye(from: Vector3, at: Vector3) -> Vector3:
+	var off := from - at
+	var side := off.cross(Vector3.UP).normalized() * 0.35
+	for turn in [0.0, 0.3, -0.3, 0.6, -0.6, 0.95, -0.95, 1.4, -1.4]:
+		var to := off.rotated(Vector3.UP, turn * _eye_side)
+		if world.sees(at, at + to) and world.sees(at + side, at + to + side) and world.sees(at - side, at + to - side):
+			if turn != 0.0:
+				_eye_side = signf(turn) * _eye_side
+			return at + to
+	return from
+
+
+var _eye_side := 1.0
+
+
 ## The same, at once: a cut instead of a flight.
 func cut_shot(from: Vector3, at: Vector3) -> void:
+	from = _free_eye(from, at)
 	_shot = Transform3D(Basis(), from).looking_at(at)
 	_shot_k = 1.0
 
@@ -2614,7 +2701,7 @@ func _hurt(d: SliceDemon, c: Dictionary, share: float, from: Vector3, at: Vector
 	var away := (d.global_position - from) * Vector3(1, 0, 1)
 	var heavy: bool = c.dmg >= 22.0
 	spark(at, 1.5 if heavy or crit else 0.9)
-	SliceFx.burst(self, at, "ichor", (away.normalized() + Vector3.UP * 0.5).normalized(), 1.4 if heavy else 1.0)
+	SliceFx.burst(self, at, "dust" if d.look.has("friend") else "ichor", (away.normalized() + Vector3.UP * 0.5).normalized(), 1.4 if heavy else 1.0)
 	damage_number(d.global_position + Vector3(0, d.tall() * 0.86, 0), maxf(before - d.hp, 1.0), crit)
 	audio.play_at("hit%d" % (randi() % 3), d.global_position, 1.0 if crit or heavy else -2.0, 0.8 if heavy else 1.0)
 
@@ -2623,6 +2710,19 @@ func _hurt(d: SliceDemon, c: Dictionary, share: float, from: Vector3, at: Vector
 func spark(at: Vector3, size := 1.0) -> void:
 	SliceBits.of(self).star(at + (cam.global_position - at).normalized() * 0.35, 0.62 * size)
 	SliceFx.burst(self, at, "sparks", Vector3.UP, 0.9 * size)
+
+
+## Nobody attacks while the first word of a level is still to be heard, and a
+## friend waits until the bout with him begins.
+func hushed(d: SliceDemon) -> bool:
+	if d.look.has("friend"):
+		return missions.any(func(m): return m.id == d.group and m.waits())
+	if missions.is_empty():
+		return false
+	var t: Dictionary = missions[0].d
+	if t.get("type", "") != "talk" or not t.get("main", false) or missions[0].done:
+		return false
+	return Vector2(hero.position.x - t.area[0], hero.position.z - t.area[1]).length() < float(t.area[2]) + 9.0
 
 
 ## How many rakshasas are striking at him this moment.
@@ -3013,6 +3113,8 @@ func _plant_palms() -> void:
 	var all: Array = plan.d.palms + plan.d.great
 	for i in all.size():
 		var at := ground(all[i])
+		if not plan.d.channels.is_empty() and at.y < SliceWorld.WATER + 0.4:
+			continue
 		var great: bool = i >= plan.d.palms.size()
 		var n := young_palm(GREAT if great else YOUNG, true)
 		add_child(n)
@@ -3179,8 +3281,8 @@ func _dust_skirt(pos: Vector3, power: float) -> void:
 	var b := SliceBits.of(self)
 	var wide := sqrt(maxf(power, 0.4))
 	var earth: Array = SliceFx.earth_at(self, pos)
-	b.throw("puff", int(20 + 12 * wide), pos + Vector3(0, 0.1, 0), {"dir": Vector3.UP, "spread": 30.0, "speed": [0.1, 0.5], "ring": 0.45 * wide, "out": [5.5 * wide, 8.5 * wide], "drag": 4.2, "fall": -0.25,
-		"life": [0.4, 0.8], "size": [0.16 * wide, 0.34 * wide], "spin": 0.5, "colours": SliceTread.dust(earth)})
+	b.throw("puff", int(34 + 22 * wide), pos + Vector3(0, 0.1, 0), {"dir": Vector3.UP, "spread": 30.0, "speed": [0.1, 0.6], "ring": 0.35 * wide, "out": [2.2 * wide, 8.2 * wide], "drag": 4.2, "fall": -0.25,
+		"life": [0.4, 0.95], "size": [0.22 * wide, 0.48 * wide], "spin": 0.5, "colours": SliceTread.dust(earth)})
 	b.throw("shard", int(8 + 5 * wide), pos + Vector3(0, 0.06, 0), {"dir": Vector3.UP, "spread": 35.0, "speed": [1.2, 2.6 * wide], "ring": 0.4 * wide, "out": [2.2 * wide, 4.6 * wide], "drag": 0.6, "fall": 13.0,
 		"life": [0.4, 0.8], "size": [0.04, 0.11 * wide], "spin": 2.5, "floor": pos.y + 0.02, "colours": [earth[0].darkened(0.35), earth[1].darkened(0.45)]})
 
@@ -3321,6 +3423,7 @@ func _tick_orbs(_dt: float) -> void:
 		if not is_instance_valid(o):
 			orbs.erase(o)
 			continue
+		o.visible = not is_instance_valid(last_blow) # they wait until the film of the last blow is over
 		o.rotation.y = t * 1.6 + o.position.x
 		var to: Vector3 = hero.global_position + Vector3(0, 0.9, 0) - o.global_position
 		if not hero.dead and hero.hp < hero.max_hp and to.length() < 3.4: # it comes to him by itself

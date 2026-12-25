@@ -179,8 +179,6 @@ func near(h: SliceHero) -> Thing:
 	for th: Thing in all:
 		if th in later:
 			continue
-		if h.weapon == "tree" and th.kind != "cargo": # for what the step asks for he lets the palm go
-			continue
 		if th.state != "lies" or th.t < 0.0 or th.kind == "body" and (not is_instance_valid(th.who) or th.who.lies <= 0.6):
 			continue
 		var to := place_of(th) - h.position

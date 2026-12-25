@@ -10,14 +10,15 @@
  "strain": 130,
  "open_by": 3,
  "look": {
-  "poly": "r_narantaka", "body": "warrior",
+  "body": "warrior",
   "right": "spear",
   "left": "",
   "tall": 3.0,
   "radius": 0.9,
   "tints": [
    "b05a48"
-  ]
+  ],
+  "poly": "r_narantaka"
  },
  "scale": 1.35,
  "stages": [

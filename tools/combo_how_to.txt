@@ -16,16 +16,18 @@ IF YOU HAVE HALF AN HOUR, LOOK AT THESE FIRST (all under Levels)
   * The Fall of Kumbhakarna: he is 11 metres tall.
   * The Lamps of Ayodhya, and Home to Kishkindha.
 
-NEW SINCE COMBO TEST 2
-  * The broken pose and the streak that stayed on the ground are gone.
-  * New names for all levels, a new page "Levels", one text at a time.
-  * Ruins, shrines and cliffs are carved and split granite, made anew.
-  * Struck bosses keep their colours; a scene when a god gives his gift.
-  * Tara's Grief: the king on his pyre, and lamps that drift on water.
+NEW SINCE COMBO TEST 3
+  * The frame rate: half the thinking per picture, no jerks when people or
+    bosses appear for the first time.
+  * Garuda and the serpents (Levels 33 and 34), made anew.
+  * A sea that rises and breaks on the beach; new cliffs, dawns and birds.
+  * Ten masks for the Ten-Faced Guard, true shapes for Shuka.
+  * Every order now says why.
   * The full list is in CHANGELOG.md.
 
-NOT CHECKED YET: how fast it runs on your graphics card. If it is slow, press
-Esc, Settings, Graphics, Low, and tell me the frames per second.
+IF IT STILL DROPS: play on. The game writes every slow moment into
+slow_moments.txt beside the game. Nothing is sent by itself. If it is bad,
+press Esc, Settings, Graphics, Low.
 
 ALSO IN THE GAME
   * 46 levels: the prologue, the practice level and the 44 levels of the main

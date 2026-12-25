@@ -139,13 +139,13 @@ boss("tenfaced", "The Ten-Faced Guard", "Ravana's last guard. It has one body an
       stage(0.2, {"cut3": 4, "lanes": 4, "quake": 3, "slam": 2}, "cut3", quick=1.12, says="The ninth face: black iron", lends="indra", guard=G(["indra"], "The thunderbolt has struck him! Strike!", "The ninth face is iron. Call upon Indra, your grandfather")),
       stage(0.1, {"face": 5, "slam": 3}, "", quick=0.9, pause=(1.4, 2.0), says="The tenth face is your father's", bare=True, silent=True, guard=dict(G(["fist"], "Forgive me, Father.", "No god can help you here. Lay down your weapon, and strike with your bare hand", 0.02), secs=999))],
      {"cut": swing((0.9, 160, 4.4, 18), (0.65, 160, 4.4, 16)), "cut3": swing((0.8, 160, 4.4, 16), (0.6, 160, 4.4, 15), (0.9, 360, 4.6, 19), tired=1.3), "slam": slam(1.1, 4.4, 26, 3.0),
-      "smoke": step(15, 2, "", 6), "ghosts": copies(4, "Five masks. One shadow", every=12), "trees": hurl("timber", 3, 15, every=4), "rush": rush(1.05, 21, every=4), "lanes": lanes(5, 15, 1.6, spread=0.4, every=5),
+      "smoke": step(15, 2, "", 6), "ghosts": copies(4, "Five masks. One shadow", every=12), "trees": hurl("timber", 3, 15, every=4), "rush": rush(1.05, 21, every=4), "lanes": lanes(5, 15, 1.4, 1.75, spread=0.44, every=5),
       "quake": quake(3, 13, every=5), "rocks": hurl("stone", 4, 15, 2.6, every=5), "arrows": volley("arrow", 12, 11, 1.4, each=0.2, every=6), "hunt": step(13, 3, "slam", 9), "face": swing((1.3, 120, 4.0, 12))},
-     look={"body": "vikata", "right": "khadga", "left": "", "tall": 3.8, "tints": ["9a6058"]}, scale=1.05, adorn=["masks"], last="The face breaks in two. There was no one behind it.", strain=200)
+     look={"body": "vikata", "right": "khadga", "left": "", "tall": 3.8, "tints": ["9a6058"]}, scale=1.05, adorn=["masks"], last="The face breaks in two. There was no one behind it.", end="hollow", strain=200)
 # ---------------------------------------------------------------- chapter 6
 boss("shuka", "Shuka of the Borrowed Forms", "He has no king now, and no home, and the curse is tearing him apart. He would rather die than remember.", 3000,
-     [stage(1.0, {"cut": 4, "smoke": 5, "slam": 3}, "smoke", says=""), stage(0.75, {"seize": 5, "rain": 4, "cut": 3, "slam": 3}, "seize", says="He takes the shape of the Shadow Seizer", tint="4f8f94"),
-      stage(0.5, {"ghosts": 5, "lanes": 4, "arrows": 4, "slam": 3}, "ghosts", says="He takes the voice of Indrajit", tint="8f86b0"), stage(0.25, {"cut3": 4, "rush": 4, "quake": 4, "slam": 3}, "quake", quick=1.1, says="He takes the shape of Vali. Angada does not turn away", tint="c89058")],
+     [stage(1.0, {"cut": 4, "smoke": 5, "slam": 3}, "smoke", says=""), stage(0.75, {"seize": 5, "rain": 4, "cut": 3, "slam": 3}, "seize", says="He takes the shape of the Shadow Seizer", tint="4f8f94", wears={"poly": "r_seizer", "right": ""}),
+      stage(0.5, {"ghosts": 5, "lanes": 4, "arrows": 4, "slam": 3}, "ghosts", says="He takes the shape of Indrajit", tint="8f86b0", wears={"poly": "r_indrajit", "right": "khadga"}), stage(0.25, {"cut3": 4, "rush": 4, "quake": 4, "slam": 3}, "quake", quick=1.1, says="He takes the shape of Vali. Angada does not turn away", tint="c89058", wears={"poly": "vali", "right": "gada"}, stays_him=True)],
      {"cut": swing((0.9, 150, 4.0, 16), (0.7, 150, 4.0, 14)), "cut3": swing((0.8, 150, 4.0, 15), (0.6, 150, 4.0, 14), (0.9, 360, 4.2, 17), tired=1.4), "smoke": step(14, 2, "slam", 7), "slam": slam(1.1, 4.0, 22, 3.0), "seize": pull(14, "He has seized your shadow. Get behind a pillar"),
       "rain": volley("stone", 7, 12), "ghosts": copies(4, "He hides among shadows of himself. Only one casts his own"), "lanes": lanes(3, 14, 1.5), "arrows": volley("arrow", 9, 10, 1.4), "rush": rush(1.1, 19), "quake": quake(2, 13)},
      look={"body": "sorcerer", "right": "staff", "left": "", "tall": 2.3, "radius": 0.6, "tints": ["8fb070"]}, scale=1.15, end="mercy", last="Strike, son of Vali. I beg you. Let me not wake again and remember.",
@@ -166,7 +166,14 @@ def tough(b, dmg=1.2, hp=1.12, pause=0.72, opens=0.88):
             q["dmg"] = round(q["dmg"] * dmg)
 
 
+# whose body each has in flat planes (slice/poly/cast), and who is a woman
+POLY = {"asura": "r_asura", "guardian": "r_guardian", "indrajit": "r_indrajit", "indrajit2": "r_indrajit", "kumbhakarna": "kumbhakarna_empty", "mahaparshva": "r_mahaparshva", "narantaka": "r_narantaka",
+        "seizer": "r_seizer", "shuka": "r_shuka", "tenfaced": "r_ten", "vajradamshtra": "r_vajra", "vikarala": "r_vikarala"}
+B["seizer"]["she"] = True
+
 for id, b in B.items():
+    if id in POLY:
+        b.setdefault("look", {})["poly"] = POLY[id]
     tough(b, **{"asura": {"dmg": 1.12, "hp": 1.05}, "shuka": {"dmg": 1.1, "hp": 1.0}}.get(id, {}))
     with open(os.path.join(OUT, id + ".json"), "w") as f:
         json.dump(b, f, indent=1, ensure_ascii=False)

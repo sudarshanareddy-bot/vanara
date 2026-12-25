@@ -88,6 +88,18 @@ func _ground(x: float, z: float) -> Vector3:
 	return Vector3(x, lv.height_at(x, z), z)
 
 
+## The place nearest to p where the sea is about so deep, 2.5 m from the others.
+func _shallows(p: Array, deep: float, others: Array = []) -> Array:
+	for r in range(0, 34):
+		for i in maxi(1, r * 5):
+			var a := TAU * i / maxi(1, r * 5)
+			var x: float = p[0] + cos(a) * r
+			var z: float = p[1] + sin(a) * r
+			if absf(SliceWorld.WATER - lv.world.height(x, z) - deep) < 0.12 and not others.any(func(o): return Vector2(o[0] - x, o[1] - z).length() < 2.5):
+				return [snappedf(x, 0.1), snappedf(z, 0.1)] + p.slice(2)
+	return p
+
+
 func _at(p: Array) -> Vector3:
 	return _ground(p[0], p[1])
 
@@ -134,11 +146,15 @@ func start() -> void:
 		_guard(g)
 
 
-## One of the file's guards: {kind, at, beat, looks}.
+## One of the file's guards: {kind, at, beat, looks, look}.
 func _guard(g: Dictionary) -> SliceDemon:
 	var path: Array = g.get("beat", [])
 	var at: Array = path[0] if not path.is_empty() else g.at
-	var one := lv._spawn(SlicePlan.rakshasa(g.kind), Vector3(at[0], 0, at[1]), id, false)
+	var who: SliceDemon = null
+	if g.has("look"): # not just anyone: his own body and name
+		who = SliceDemon.new()
+		who.own_look = g.look
+	var one := lv._spawn(SlicePlan.rakshasa(g.kind), Vector3(at[0], 0, at[1]), id, false, who)
 	one.looks = g.get("looks", []).map(func(a): return deg_to_rad(a))
 	one.stand_guard()
 	one.beat = path.map(func(p): return Vector3(p[0], 0, p[1]))

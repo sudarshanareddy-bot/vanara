@@ -10,7 +10,7 @@ func _ready() -> void:
 	main = get_parent()
 	DirAccess.make_dir_recursive_absolute("res://shots/slice")
 	get_window().size = Vector2i(1600, 900)
-	main._begin()
+	await main._begin()
 	main.hud.visible = false
 	var lv: SliceLevel = main.level
 	var h := lv.hero

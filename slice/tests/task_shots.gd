@@ -206,15 +206,12 @@ func _surge() -> void:
 	var bare := "bare" in OS.get_cmdline_user_args()
 	var hurt := h.hp
 	while not m.done and n < 1800:
-		var at := m._metre(h.position)
-		var ahead := 99.0
-		for w in m._water:
-			if w.m > at and (w.open < 0.8 or absf(m._aside(h.position) - w.at) > 1.6):
-				ahead = minf(ahead, w.m - at)
-		if not bare and ahead < 7.5 and lv.gifts.wait.get("ocean", 0.0) <= 0.0:
+		var before := not m.arm(m._metre(h.position) + 1.0).is_empty()
+		var open := lv.sea.gap(4.0)
+		if not bare and before and open < 1.0 and h.mover.grounded() and lv.gifts.wait.get("ocean", 0.0) <= 0.0:
 			await _press("s_gift", 1, m._ahead)
 		else:
-			await _frame(m._ahead if ahead > 3.4 or bare else Vector3.ZERO)
+			await _frame(m._ahead if open > 1.0 or bare or not before else Vector3.ZERO)
 	print("SURGE done %s at %.1f of %.1f, frames %d, lost %.0f" % [m.done, m._metre(h.position), m._end(), n, hurt - h.hp])
 	await _wait(1.5)
 

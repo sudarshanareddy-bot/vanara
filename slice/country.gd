@@ -10,6 +10,7 @@ extends RefCounted
 ## and behind the hills stands a thorn forest too thick to push through.
 ## A file says what lies out there under "country" (docs/MAKING-LEVELS.md).
 
+static var drag := Vector3.ZERO ## what else pulls at a swimmer (tasks/surge.gd)
 static var WATER := -8.0 ## how high the water stands; a flood moves it (tasks/flood.gd)
 static var BED := -12.5
 const HALF_RIVER := 18.5 ## from its middle to where the bank begins to fall
@@ -35,6 +36,7 @@ func _init(of: SlicePlan) -> void:
 	water = plan.realm.water
 	walls = plan.realm.walls
 	WATER = plan.realm.level
+	drag = Vector3.ZERO
 	BED = plan.realm.bed
 	_edge.seed = 9
 	_edge.frequency = 0.09
@@ -133,7 +135,7 @@ func current(x: float, z: float) -> Vector3:
 	var flow := out.cross(Vector3.UP) * 0.7 - out * clampf((s - 16.0) * 1.1, 0.0, 8.0)
 	var past := z - plan.middle.y
 	flow.z -= signf(past) * clampf((absf(past) - plan.half.y - 14.0) * 0.6, 0.0, 8.0)
-	return flow
+	return flow + drag
 
 
 ## Is he past the middle of the river?

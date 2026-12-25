@@ -128,7 +128,12 @@ func _turn_stage() -> void:
 	super._turn_stage()
 	_turn_puff()
 	if stage == 2:
-		arena.light_axe(self)
+		if _axe_burns():
+			arena.light_axe(self)
+
+
+func _axe_burns() -> bool:
+	return true
 
 
 func unseen() -> bool:
