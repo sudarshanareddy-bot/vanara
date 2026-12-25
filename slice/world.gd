@@ -288,13 +288,19 @@ func _dig(p: Vector4) -> void:
 			heights[k] = lerpf(heights[k], y, smoothstep(-4.0, -0.6, d)) - (0.1 + p.w) * smoothstep(-0.7, 1.7, d)
 
 
-## An arm of the sea across the land: [x, z, which way he crosses it (degrees), half as wide as its bed].
+## An arm of the sea across the land: [x, z, which way he crosses it (degrees), half as wide as its bed],
+## and for a bay that ends in the land: from and to, metres to the side.
 func _channel(c: Array) -> void:
 	var ahead := Vector2(sin(deg_to_rad(c[2])), cos(deg_to_rad(c[2])))
 	for j in deep + 1:
 		for i in wide + 1:
 			var p := Vector2(x0 + i, z0 + j)
 			var off := absf((p - Vector2(c[0], c[1])).dot(ahead) + _edge.get_noise_2d(p.x * 0.45, p.y * 0.45) * 5.5 * smoothstep(1.0, 10.0, absf((p - Vector2(c[0], c[1])).dot(ahead.orthogonal()))))
+			if c.size() > 4: # its head is round
+				var side := (p - Vector2(c[0], c[1])).dot(ahead.orthogonal())
+				var past := maxf(c[4] - side, side - c[5])
+				if past > 0.0:
+					off = Vector2(maxf(off, 0.0), past).length()
 			if off < c[3] + SliceSurge.BANK:
 				var k := j * (wide + 1) + i
 				heights[k] = minf(heights[k], lerpf(WATER - 1.75, heights[k], smoothstep(c[3], c[3] + SliceSurge.BANK, off)))

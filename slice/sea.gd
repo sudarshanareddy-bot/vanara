@@ -177,6 +177,12 @@ func off(x: float, z: float) -> float:
 	return _off[clampi(roundi(z) - w.z0, 0, w.deep) * (w.wide + 1) + clampi(roundi(x) - w.x0, 0, w.wide)]
 
 
+## The way to the open water from here.
+func out(x: float, z: float) -> Vector3:
+	var v := Vector3(off(x + 3, z) - off(x - 3, z), 0, off(x, z + 3) - off(x, z - 3))
+	return v.normalized() if v.length() > 0.1 else Vector3(x - lv.plan.middle.x, 0, z - lv.plan.middle.y).normalized()
+
+
 ## How far a wave lifts the water here just now (the same sums as in sea.gdshaderinc).
 func lift(x: float, z: float) -> float:
 	var o := off(x, z)

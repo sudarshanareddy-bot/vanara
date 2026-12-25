@@ -9,6 +9,8 @@ extends SliceTask
 ##   "steps"  each becomes a stone block one can stand on, `height` tall
 ##   "float"  they are set on the water of the pond beside them and drift away
 ##   "fire"   a great fire is lit
+##   "sea"    they are living things: set down in the surf, they swim away (the
+##            places are moved to the nearest shallow water)
 ## fades: a flame that lives only so many seconds once it is lifted; more: when
 ##   true all of them come from the first of `items`, as many as there are places.
 ## rests: a thing that stands ready at the places from the beginning (a nest).
@@ -34,6 +36,8 @@ func build() -> void:
 		while d.items.size() < d.to.size():
 			d.items.append(d.items[0])
 		d.items.resize(d.to.size())
+	if d.makes == "sea":
+		d.to = d.to.map(func(t): return _shallows(t, 0.35))
 	if d.raised > 0.0: # each waits on a stone, out of the water
 		for t in d.items:
 			var s := lv.gifts._slab(Vector3(1.15, d.raised + 0.6, 1.15), Color(0.72, 0.7, 0.66))
@@ -224,6 +228,11 @@ func _stand(i: int) -> void:
 					near = q
 			_afloat.append([n, near, lv.elapsed])
 			set_process(true)
+		"sea":
+			var m := SliceProps.make(d.what)
+			n.add_child(m)
+			_afloat.append([n, -1, lv.elapsed])
+			set_process(true)
 		"flames":
 			var b := SliceProps.make("brazier")
 			n.add_child(b)
@@ -245,8 +254,17 @@ func _process(dt: float) -> void:
 		var n: Node3D = a[0]
 		if not is_instance_valid(n):
 			continue
-		var p: Vector4 = lv.plan.ponds[a[1]]
 		var age: float = lv.elapsed - a[2]
+		if a[1] < 0: # it rows out with its flippers, and goes under
+			var way := lv.sea.out(n.position.x, n.position.z) if lv.sea else Vector3.BACK
+			n.position += way * dt * minf(1.6, 0.3 + age * 0.35) * (0.75 + 0.25 * sin(age * 4.0))
+			var on: float = lv.world.height(n.position.x, n.position.z)
+			n.position.y = maxf(on, SliceCountry.WATER - 0.22 - maxf(0.0, age - 5.0) * 0.25)
+			n.rotation.y = lerp_angle(n.rotation.y, atan2(way.x, way.z), clampf(dt * 1.5, 0.0, 1.0))
+			n.rotation.z = 0.08 * sin(age * 4.0)
+			n.visible = age < 12.0
+			continue
+		var p: Vector4 = lv.plan.ponds[a[1]]
 		var out := Vector3(p.x - n.position.x, 0, p.y - n.position.z)
 		var swim := lv.world.pond_at(n.position.x, n.position.z)
 		if out.length() > 0.7 + (_afloat.find(a) % 4) * 0.8:

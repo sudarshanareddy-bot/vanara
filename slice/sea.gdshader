@@ -66,7 +66,7 @@ void fragment() {
 	// the lace where it ends on the sand or against a rock
 	float lip = 1.0 - smoothstep(0.02, 0.24 + 0.10 * a, thick);
 	white = max(white, lip * mix(0.45, 0.95, clot));
-	white = max(white, (1.0 - smoothstep(0.1, 0.9, thick)) * net * 0.5);
+	white = max(white, (1.0 - smoothstep(0.1, 0.7, thick)) * net * 0.35);
 	white = clamp(white, 0.0, 1.0);
 
 	vec3 water = mix(shallow_col, deep_col, known);

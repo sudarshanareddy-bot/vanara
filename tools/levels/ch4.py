@@ -193,7 +193,8 @@ def squirrel():
               realm="isle", sky=("morning", "clear"), source="Later tradition, the Ranganatha Ramayana, and a side story",
               intro="The bridge has cut off a lagoon, and the creatures of the sea are dying in it.", goal="Save the creatures of the lagoon")
     L.d["scatter_hills"] = False
-    L.d["ponds"] = [L.at(2, 10, 2) + [5, 0.8], L.at(3, -10, 2) + [5, 0.8]]
+    L.bay(2, 24, -4, 70)   # two bays of the lagoon: here the turtles go in, there the dolphins lie
+    L.bay(3, -14, 3, -70)
     L.lamp("bar", "The Sand Bar", 0, 5, 2)
     L.lamp("lagoon", "The Lagoon", 3, 4, -5)
     L.talk("busy", "laghu", 0, [
@@ -203,9 +204,9 @@ def squirrel():
         ("angada", "We came to free one who is held captive. We shall not leave others to die on the way."),
     ], calls="My prince! Come and see!")
     L.ally("laghu")
-    L.step("carry", "turtles", "The Slow Ones", 1, "Carry the turtles to the sea", items=[L.at(1, -3, 2), L.at(1, 3, 3), L.at(2, 0, -3)], to=[L.at(2, 4, 3) + [0]], what="turtle", name="A turtle", pace=0.7, done=("Three", "The oldest of them looks back at you for a long moment. Then she is gone into the deep."))
+    L.step("carry", "turtles", "The Slow Ones", 1, "Carry the turtles to the sea", items=[L.at(1, -3, 2), L.at(1, 3, 3), L.at(2, 0, -3)], to=[L.at(2, 16, -3) + [0]], makes="sea", what="turtle", name="A turtle", pace=0.7, done=("Three", "The oldest of them looks back at you for a long moment. Then she is gone into the deep."))
     L.fight("hunters", "The Helpless", 2, "warrior scout archer scout warrior", "Defeat the raiders in the lagoon", done=("None of them is lost", "The dolphins have stopped crying."))
-    L.step("marks", "nets", "The Netted Dolphins", 3, "Free the dolphins from the nets", what="thorns", by="blow", blows=1, marks=[L.at(3, -3, 3), L.at(3, 3, 3), L.at(3, 0, 0), L.at(3, -4, -2)], done=("They are free", "They leap three times into the light, and the vanaras on the bridge shout for joy."))
+    L.step("marks", "nets", "The Netted Dolphins", 3, "Free the dolphins from the nets", what="dolphin", hold=1.1, verb="Cut the net", marks=[L.at(3, -8, 5), L.at(3, -8, 0), L.at(3, -11, 7), L.at(3, -11, -3)], done=("They are free", "They leap three times into the light, and the vanaras on the bridge shout for joy."))
     L.step("carry", "sand", "The Smallest Builder", 4, "Fill the gaps with sand and small stones", items=[L.at(3, 3, -1), L.at(4, -4, -2), L.at(4, 4, -2)], to=[L.at(4, 0, 2) + [0]], what="sack", name="Sand for the cracks", pace=0.9,
            intro="A squirrel rolls in the sand, runs on to the bridge, shakes the sand from its fur and runs back again. It has been doing so since morning.", each=[["laghu", "It has worked as long as any of us, my prince."]], done=("The gaps are filled", "Where the small stones lie, the great ones no longer move."))
     L.d["folk"].append({"at": L.at(4, -4.5, 3), "yaw": 90, "look": "jambavan", "tint": "c8a080", "when": ["done:nets"]})

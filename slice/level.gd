@@ -3032,6 +3032,8 @@ func _plant_palms() -> void:
 	var all: Array = plan.d.palms + plan.d.great
 	for i in all.size():
 		var at := ground(all[i])
+		if not plan.d.channels.is_empty() and at.y < SliceWorld.WATER + 0.4:
+			continue
 		var great: bool = i >= plan.d.palms.size()
 		var n := young_palm(GREAT if great else YOUNG, true)
 		add_child(n)

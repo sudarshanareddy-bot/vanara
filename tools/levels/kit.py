@@ -205,6 +205,12 @@ class Level:
         c = s.at(i, dx, dz)
         return s.step("remedy", id, title, i, goal, area=c + [5], hurt=[s.at(i, h[0], h[1]) + [h[2]] for h in hurt], plants=[[p[0]] + s.at(i, p[1], p[2]) + [p[3]] for p in plants], **k)
 
+    def bay(s, i, dx, dz, to, half=3):
+        """A bay of the sea that reaches into the land: its head by station i (+dx, dz), and out along x to `to`."""
+        x, z = s.at(i, dx, dz)
+        a, b = sorted([x, to])
+        s.d.setdefault("channels", []).append([0, z, 0, half, a, b])
+
     def surge(s, id, title, i, j, goal="Go through the sea", arms=((11, 4),), off=6.0, **k):
         """Arms of the sea across the way from station i to j, that only the Ocean's gift opens (slice/tasks/surge.gd).
         arms: (metres along the way, half as wide as the bed); on each side comes 7 m of slope."""
