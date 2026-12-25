@@ -29,7 +29,7 @@ Build reviewed: Combo Test 3, commit c0ba857 (25 Dec, 16:50). Items first seen o
 | 14 | B | Prologue, Vikata's entrance | After a good first pose he stands straight like a toy figure, feet together, arms hanging, his axe loose at his side. | He plants the axe, leans in, smoke rolls off him; the last pose is a threat. | Fights | fixed d7cc4b2, not yet seen again | 14-vikata-entrance |
 | 15 | B | Prologue, fight with Vikata | As smoke he is dark grey on dark brown ground in rain, and is lost. | Paler smoke, glowing eyes and edges, so that the player always knows where he is unless he has vanished on purpose. | Fights | closed on c0ba857 | 15-vikata-smoke |
 | 16 | B | The Mango Groves, the end | "The lamp burns, and from hill to hill the lamps of Kishkindha answer it", but the lamp is out of the picture and no hill answers. The level ends on grass. | The camera goes to the lamp and up to the hills, where one light after another appears. | Looks | sent, on c0ba857 still only told in the title, no lamp to be seen | 16-lamp-not-seen |
-| 17 | C | Page after a level | The first button is cut off: "Next: Rishyamukha Bord". | The button grows, or the name goes below it. | Words | fixed e02ad77, not yet seen again | 17-button-cut |
+| 17 | C | Page after a level | The first button is cut off: "Next: Rishyamukha Bord". | The button grows, or the name goes below it. | Words | closed on c0ba857 | 17-button-cut |
 | 18 | A | All 11 gifts of the gods, seen on Rishyamukha | The words of the god are signed "Angada" (slice/tasks/gift.gd:73). The Sun says "Sugriva, who is my son" and the player reads it as Angada's words. | Signed with the god's name: Surya, Indra, Vayu, Agni, the Ashvins and so on. | Words | closed on c0ba857 | 18-god-signed-angada |
 | 19 | B | All 11 gifts of the gods | A god speaks to Angada, and it passes as a line of text while he runs on. No pause, no light, no look. These are the holy moments of the game. | A short scene, 6 to 10 seconds: Angada bows, light in the colour of the god, the god felt as light and voice, then the gift on his hand. | Fights, scenes with Looks | fixed d7cc4b2, not yet seen again | 18-god-signed-angada |
 | 20 | B | All fights since 25 Dec | Embers are pale round balls, like lamps in the air, and an orange ball stays hanging where a rakshasa died. | Small torn sparks and flakes that rise, cool and go out. | Fights | coded d7cc4b2, owner saw it only partly, judge first | 20-ember-balls, 21-sunbeam-and-orbs |
@@ -62,8 +62,13 @@ Build reviewed: Combo Test 3, commit c0ba857 (25 Dec, 16:50). Items first seen o
 | 47 | C | Chase of the spy (level 7) | His name lies over the map and the goal line, and the distance stands twice: "8 m · 8 m". | Name only at the marker, one distance. | Words | fixed 06f2bf0, not yet seen | 07-spy |
 | 48 | C | Companions | Chapala stops inside or right against Angada, seen three times in one level. | She keeps two steps away, beside or behind. | Fights | sent | 07-spy |
 | 49 | B | The spy (level 7) | It is over in a minute and a half. The chase "over the roofs" is twelve seconds along a garden path, then two fights. The spy matters to the whole story. | A real chase over roofs in the rain, see the level plan. | plan | open | |
-| 50 | B | Vikata's smoke over the whole ground (level 9) | Angada himself disappears in it: for seconds only his crown and a white star are seen while he is struck. | The smoke thins round Angada, or his warm edge shines through, so that one always sees him. | Fights | open | 09-vikata |
-| 51 | C | Vikata's end, close film (level 9) | Flame drops as large as Angada's head hang in the sky, two golden pins float above Vikata's body, and his leg fills the picture. | Small sparks low over the ground, his whole body in view, ornaments lying on him. | Fights | open | 09-vikata-end |
+| 50 | B | Vikata's smoke over the whole ground (level 9) | Angada himself disappears in it: for seconds only his crown and a white star are seen while he is struck. | The smoke thins round Angada, or his warm edge shines through, so that one always sees him. | Fights | sent | 09-vikata |
+| 51 | C | Vikata's end, close film (level 9) | Flame drops as large as Angada's head hang in the sky, two golden pins float above Vikata's body, and his leg fills the picture. | Small sparks low over the ground, his whole body in view, ornaments lying on him. | Fights | sent | 09-vikata-end |
+| 52 | B | The Golden Guardian (level 15), start | Two hollow guards strike Angada while the title still stands and the goal says "Speak with Svayamprabha". He is "Hunted" from the first second and hurt before he can do anything. | Nobody attacks before the first talk is over. | Fights | sent | 15-guardian |
+| 53 | B | Angada falls, seen with the Golden Guardian | "Angada falls" is pale grey on a pale picture, hardly readable. He stands upright, and three drops of life still show. | He sinks to his knees, the picture darkens first, then the words; the life is seen to be empty. | Fights, Words | sent | 15-guardian |
+| 54 | B | Level 10, the friendly bout | Mainda and Dvivida are friends, yet they bleed, fall like dead men, and the sign says "Hunted". One of them also attacks during the race with Nila, before the bout has begun, and is beaten there. | They wait until the bout; no blood, no "Hunted"; the beaten one kneels, laughs and gets up. | Fights | sent | 10-directions |
+| 55 | C | Garland gate of the race (level 10) | A row of glowing yellow balls. | Marigold strings between two poles. | Looks | sent | 10-directions |
+| 56 | C | Golden levels (14, 15) | Pale stone burns out to white-yellow, the carving is lost. | A little less light on stone there. | Looks | sent | 15-guardian |
 
 ## Seen only small, look again after the build
 
@@ -72,4 +77,4 @@ Build reviewed: Combo Test 3, commit c0ba857 (25 Dec, 16:50). Items first seen o
 ## Progress
 
 The review goes on since Combo Test 3 is out (25 Dec, 16:56 Stockholm time).
-Seen so far: levels 1 to 9 and 11 to 14. Next: 10, 15 and on in order.
+Seen so far: levels 1 to 15. Next: 16 and on in order.
