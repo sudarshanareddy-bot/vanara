@@ -184,7 +184,7 @@ func _give_powers() -> void:
 		if not p.by.has("start"):
 			var how: String = p.tell
 			if p.id == "shield":
-				how += "\n" + SliceUi.plain(shield_button())
+				how += "\nPress " + SliceUi.plain(shield_button()) if not shield_button().begins_with("Hold") else "\n" + SliceUi.plain(shield_button())
 			_news.append({"kicker": "A new power", "title": p.name, "says": how})
 		lv.progress.want()
 

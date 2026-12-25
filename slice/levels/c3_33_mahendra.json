@@ -10,7 +10,7 @@
 	"source": "Valmiki, Sundara Kanda 1, and a side story",
 	"goal": "Clear the mountain before Hanuman leaps",
 	"seed": 133,
-	"realm": "hills",
+	"realm": "cliffs",
 	"start": [0, 0],
 	"trail": [
 		[0, 0, 0, 0, 3.1],
@@ -36,16 +36,16 @@
 		[-2.3, 63.0, -2.6, 61.2, 1.8],
 		[-8.5, 60.8, -10.8, 60.8, 2.3],
 		[-8.5, 66.2, -8.0, 67.6, 1.5],
-		[-6, 64, 12, 76, 3.2],
-		[12, 76, 12, 76, 3.0],
-		[12.1, 73.6, 10.4, 73.2, 1.7],
-		[9.2, 75.5, 8.3, 76.8, 1.6],
-		[14.2, 77.7, 15.3, 75.7, 2.3],
-		[12, 76, 4, 96, 3.2],
-		[4, 96, 4, 96, 2.5],
-		[-1.7, 95.8, -3.1, 97.3, 2.0],
-		[7.1, 99.5, 8.6, 99.1, 1.6],
-		[3.9, 92.7, 1.9, 92.0, 2.2]
+		[-6, 64, 8, 76, 3.2],
+		[8, 76, 8, 76, 2.8],
+		[8.5, 73.8, 7.5, 73.0, 1.3],
+		[4.7, 74.7, 3.6, 76.3, 2.0],
+		[8.4, 78.2, 10.1, 78.5, 1.7],
+		[8, 76, -6, 96, 3.2],
+		[-6, 96, -6, 96, 2.5],
+		[-10.3, 98.0, -10.6, 99.8, 1.9],
+		[-2.3, 99.9, -0.8, 99.3, 1.6],
+		[-6.5, 92.6, -7.9, 92.9, 1.4]
 	],
 	"sky": {"time": "morning", "weather": "clear", "changes": []},
 	"tasks": [
@@ -111,24 +111,24 @@
 			"title": "The Child on the Mountain",
 			"kicker": "CHAPTER THREE",
 			"goal": "Carry the child down the mountain",
-			"area": [12, 76, 7],
-			"entry": [12, 76],
+			"area": [8, 76, 7],
+			"entry": [8, 76],
 			"after": "deer",
 			"main": true,
 			"done": {"title": "The mountain is empty", "lore": "Only one still stands upon it."},
 			"name": "Little vanara",
 			"look": "runner",
 			"tint": "e0b070",
-			"at": [12.0, 76.0],
-			"path": [[3.0, 70.0], [-6.0, 64.0], [-9.0, 55.0], [-12.0, 46.0]],
+			"at": [8.0, 76.0],
+			"path": [[1.0, 70.0], [-6.0, 64.0], [-9.0, 55.0], [-12.0, 46.0]],
 			"waves": [{"at": 1, "guards": [["scout", -3.8, 70.0], ["scout", -1.9, 59.1], ["warrior", -12.3, 62.9]]}],
 			"rides": false,
 			"hp": 130,
 			"pace": 3.4,
 			"asks": "I climbed up to see him. He is going to save the queen.",
-			"thanks": "He is as tall as the sky!",
+			"thanks": "I saw him! He was praying, and the whole mountain shook!",
 			"danger": "Rakshasas! Hold me tight, prince!",
-			"clear": [[12, 76, 7]]
+			"clear": [[8, 76, 7]]
 		},
 		{
 			"type": "reach",
@@ -136,12 +136,12 @@
 			"title": "A Last Look",
 			"kicker": "CHAPTER THREE",
 			"goal": "Return to Hanuman on the summit",
-			"area": [4, 96, 10],
-			"entry": [4, 96],
+			"area": [-6, 96, 9],
+			"entry": [-6, 96],
 			"after": "child",
 			"main": true,
-			"done": {"title": "He fills the sky", "lore": "His tail is raised like the banner of Indra. He bends his head to you, as one does to a king."},
-			"clear": [[4, 96, 10]]
+			"done": {"title": "The last upon the mountain", "lore": "He is looking south. He turns, and bends his head to you, as one does to a king."},
+			"clear": [[-6, 96, 9]]
 		},
 		{
 			"type": "talk",
@@ -149,12 +149,12 @@
 			"title": "Hanuman",
 			"kicker": "CHAPTER THREE",
 			"goal": "Speak with Hanuman",
-			"area": [4, 96, 10],
-			"entry": [4, 96],
+			"area": [-6, 96, 9],
+			"entry": [-6, 96],
 			"after": "summit",
 			"main": true,
 			"say": "bye",
-			"clear": [[4, 96, 10]]
+			"clear": [[-6, 96, 9]]
 		}
 	],
 	"lamps": [
@@ -165,47 +165,34 @@
 	"buildings": [
 		["hut", 19, 36, -1.4, 0.9],
 		["pillar_carved", -14, 67, 0.5, 0.85],
-		["arch", 12, 76, 0.4, 1.1],
+		["arch", 8, 76, 0.4, 1.1],
 		["rock_peak", 15.2, 53.7, -2.79, 1.0],
 		["hill_shrine", -6.0, 79.0, 3.14, 1.0],
-		["mandapa_ruin", 21.3, 106.0, -2.09, 1.0],
-		["well", -22.0, 54.4, 2.27, 1.0]
+		["mandapa_ruin", 10.5, 105.5, -2.09, 1.0],
+		["well", -20.4, 56.0, 2.44, 1.0]
 	],
 	"hills": [
-		[-12.7, 20.4, 8.6, 6.4],
-		[-12.7, 19.2, 4.5, 4.8],
-		[30.5, 84.6, 6.6, 4.0],
-		[30.0, 83.7, 3.4, 3.0],
-		[-17.0, -3.2, 6.7, 5.6],
-		[-13.0, 110.2, 7.9, 4.7],
-		[-13.0, 109.4, 4.1, 3.6],
-		[18.4, -3.0, 7.9, 5.5],
-		[-23.0, 80.2, 7.6, 6.2],
-		[-23.3, 78.7, 4.0, 4.6],
-		[27.2, 27.4, 6.0, 5.5],
-		[27.4, 26.0, 3.1, 4.1],
-		[-27.1, 35.0, 6.9, 5.5]
+		[-6.9, 20.4, 8.6, 6.4],
+		[-6.9, 19.2, 4.5, 4.8],
+		[27.0, 5.7, 6.1, 4.5],
+		[-19.2, -1.4, 6.4, 5.7],
+		[-18.9, -1.1, 3.3, 4.3],
+		[21.1, -12.8, 8.2, 6.3],
+		[26.9, 83.5, 7.6, 6.4],
+		[-20.2, 108.1, 6.8, 5.7],
+		[-20.0, 106.9, 3.5, 4.2],
+		[30.1, 102.3, 6.9, 5.7],
+		[31.0, 102.0, 3.6, 4.3],
+		[-19.8, 78.8, 6.8, 5.8],
+		[-20.3, 79.3, 3.5, 4.3]
 	],
-	"rises": [[4, 96, 30, 9, 8]],
-	"animals": [
-		{"kind": "blackbuck", "at": [17.2, 25.1]},
-		{"kind": "blackbuck", "at": [5.2, -8.4]},
-		{"kind": "macaque", "at": [-14.9, 35.3]},
-		{"kind": "peacock", "at": [-3.7, 109.7]},
-		{"kind": "chital", "at": [20.5, 27.4]},
-		{"kind": "blackbuck", "at": [27.3, 91.4]},
-		{"kind": "blackbuck", "at": [28.0, 20.6]},
-		{"kind": "macaque", "at": [22.2, 8.0]},
-		{"kind": "kite", "at": [14, 16], "up": -1},
-		{"kind": "myna", "at": [-12, 46], "up": -1},
-		{"kind": "kite", "at": [12, 76], "up": -1}
-	],
+	"rises": [[-6, 96, 30, 9, 8]],
 	"camps": [],
 	"hazards": [
 		{"kind": "rocks", "area": [14.0, 16.0, 9], "every": 1.7, "dmg": 12, "when": ["done:t_shake", "!done:summit"]},
 		{"kind": "rocks", "area": [8.0, 34.0, 11], "every": 1.8, "dmg": 12, "when": ["done:t_shake", "!done:summit"]},
 		{"kind": "rocks", "area": [-6.0, 64.0, 11], "every": 1.6, "dmg": 12, "when": ["done:t_shake", "!done:summit"]},
-		{"kind": "rocks", "area": [12.0, 76.0, 9], "every": 1.4, "dmg": 12, "when": ["done:t_shake", "!done:summit"]}
+		{"kind": "rocks", "area": [8.0, 76.0, 9], "every": 1.4, "dmg": 12, "when": ["done:t_shake", "!done:summit"]}
 	],
 	"folk": [
 		{"at": [8.0, 38.0], "yaw": 180, "look": "runner", "tint": "e6e0d4", "clip": "Crouch_Idle", "when": ["!done:hermits"]},
@@ -226,16 +213,29 @@
 			}
 		]
 	},
+	"land": {"middle": [5.0, 48.0], "half": [35.0, 72.0]},
+	"stacks": [
+		[-13.5, 97.5, 6.0, 13.6],
+		[-19, 104, 4.2, 9.5],
+		[-19.5, 91, 4.4, 8.5],
+		[-24, 98, 3.4, 4.0],
+		[-31, 88, 2.6, 1.6],
+		[-34, 107, 3.2, 3.0],
+		[-46, 95, 3.0, 5.0],
+		[-27, 74, 2.6, 2.0],
+		[-30, 56, 3.0, 3.4],
+		[-26, 38, 2.4, 1.4]
+	],
 	"ending": {
 		"title": "HE HAS GONE",
-		"text": "The trees rise from the mountain and follow him, and fall into the sea like flowers.",
+		"text": "They look south until there is nothing left to see. Then, one after another, they turn to Angada.",
 		"page": "He Has Gone",
 		"kicker": "Hanuman's Leap",
-		"says": "The trees rise from the mountain and follow him, and fall into the sea like flowers."
+		"says": "They look south until there is nothing left to see. Then, one after another, they turn to Angada."
 	},
 	"epilogue": {
-		"at": [4, 96],
-		"turn": 0.0,
+		"at": [-14.6, 97.5],
+		"turn": -90,
 		"cast": {
 			"hanuman": {"look": "hanuman", "at": [0, 0], "face": [0, 10], "clip": "Idle"},
 			"jambavan": {"look": "jambavan", "at": [-3.4, -4.2], "face": [0, 0]},
@@ -349,7 +349,6 @@
 			}
 		]
 	},
-	"meadows": [[0, 0, 8], [14, 16, 6], [8, 34, 8], [-12, 46, 7], [-6, 64, 8], [12, 76, 7], [4, 96, 10]],
-	"land": {"middle": [1.0, 48.0], "half": [39.0, 72.0]},
+	"meadows": [[0, 0, 8], [14, 16, 6], [8, 34, 8], [-12, 46, 7], [-6, 64, 8], [8, 76, 7], [-6, 96, 9]],
 	"story": "c3_33_mahendra"
 }

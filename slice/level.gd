@@ -8,6 +8,7 @@ extends Node3D
 signal finished(stats)
 
 const ENV := "res://slice/assets/env/"
+const CAM_WING := 24.0
 const CAM_PITCH := 49.0
 const CAM_BOSS := 42.0
 const CAM_DIST := 12.1 ## 15% farther back than before v0.24
@@ -219,6 +220,7 @@ func _ready() -> void:
 				m.gifted(what, from, dir, reach))
 	objectives.setup(self)
 	finds.setup(self)
+	SliceRehearsal.of(self)
 
 
 # ------------------------------------------------------------------ world shape
@@ -1931,33 +1933,52 @@ func _process(dt: float) -> void:
 	elapsed += dt
 	_clock += dt / maxf(Engine.time_scale, 0.01)
 	_set_pace()
+	SlicePace.begin()
 	if hero:
 		hero.tick(dt)
+	SlicePace.lap("Angada")
+	_turn = (_turn + 1) % 4
+	var nth := 0
 	for d in demons.duplicate():
 		if is_instance_valid(d):
-			d.tick(dt)
+			nth += 1
+			_wakes(d, dt, nth % 4 == _turn)
+	SlicePace.lap("rakshasas")
 	allies.tick(dt)
+	SlicePace.lap("companions")
 	gifts.tick(dt)
+	SlicePace.lap("gifts")
 	events.tick(dt)
+	SlicePace.lap("events")
 	_separate()
 	_tick_bolts(dt)
 	_tick_shots(dt)
 	_tick_palms(dt)
 	loose.tick(dt)
 	traps.tick(dt)
+	SlicePace.lap("things")
 	grove.tick(dt)
+	SlicePace.lap("trees")
 	bag.tick(dt)
 	devotion.tick(dt)
 	_tick_orbs(dt)
+	SlicePace.lap("satchel")
 	story.tick(dt)
+	SlicePace.lap("story")
 	_tick_stage(dt)
+	SlicePace.lap("steps")
 	progress.tick(dt)
+	SlicePace.lap("saving")
 	view.tick(dt)
 	weather.tick(dt)
 	mood.tick(dt)
+	SlicePace.lap("weather")
 	_tick_brush(dt)
+	SlicePace.lap("grass")
 	_tick_camera(dt)
+	SlicePace.lap("camera")
 	_tick_boss(dt)
+	SlicePace.lap("boss")
 	if _respawn_t >= 0.0:
 		_respawn_t -= dt / maxf(Engine.time_scale, 0.01)
 		if _respawn_t < 0.0:
@@ -1966,6 +1987,34 @@ func _process(dt: float) -> void:
 	if embers:
 		embers.global_position = hero.global_position
 	audio.set_combat(_live_demons() > 0 or (boss_started and boss and not boss.dead))
+
+
+var _turn := 0
+const FAR_OFF := 34.0 ## metres: nobody can be fought or heard from here
+
+
+## Far from Angada and outside the picture?
+func unseen(p: Vector3) -> bool:
+	return p.distance_squared_to(hero.position) > FAR_OFF * FAR_OFF and not cam.is_position_in_frustum(p + Vector3(0, 1.0, 0))
+
+
+## Rakshasas far away and out of the picture go on with their rounds, but only at
+## every fourth picture, and their bodies rest. Whoever fights is always awake.
+func _wakes(d: SliceDemon, dt: float, his_turn: bool) -> void:
+	if d.group != "boss" and not d.dead and d.state in ["guard", "return", "dormant"] and d.fly == Vector3.ZERO and unseen(d.position):
+		d.owed += dt
+		if d.process_mode == Node.PROCESS_MODE_INHERIT:
+			d.process_mode = Node.PROCESS_MODE_DISABLED
+			d.set_meta("rests", true)
+		if not his_turn:
+			return
+		dt = d.owed
+	elif d.has_meta("rests"):
+		d.remove_meta("rests")
+		d.process_mode = Node.PROCESS_MODE_INHERIT
+		dt += d.owed
+	d.owed = 0.0
+	d.tick(dt)
 
 
 func _cam_target(focus: Vector3) -> Vector3:
@@ -1997,7 +2046,10 @@ func _lowest() -> float:
 ## The lowest camera angle from which no rock stands between it and him. Under
 ## a cliff that is nearly straight down.
 func _clear_pitch(focus: Vector3) -> float:
-	for a in [_lowest(), 55.0, 61.0, 67.0, 73.0, 79.0, 84.0, 88.0]:
+	var open_ := [_lowest(), 55.0, 61.0, 67.0, 73.0, 79.0, 84.0, 88.0]
+	if hero.flying: # on the wing he looks over the land and sees who flies ahead
+		open_ = [CAM_WING, 32.0, 40.0, 47.0] + open_
+	for a in open_:
 		if _pitch_clear(focus, a, true):
 			return a
 	# under an arch there is no such angle: look from where the land allows
@@ -2121,13 +2173,19 @@ func _over_a_fight(dt: float, focus: Vector3) -> void:
 		RenderingServer.global_shader_parameter_set("fight_ring", Vector4(_open_at.x, _open_at.y, _open_at.z, _open * 1.2))
 
 
+var _pitch_want := 0.0
+
+
 func _tick_camera(dt: float) -> void:
 	water_mat.set_shader_parameter("under_him", maxf(0.0, SliceWorld.WATER - height_at(hero.position.x, hero.position.z)))
 	var focus := hero.global_position + arena.lean() # a boss is kept in the picture
 	# rises quickly when a cliff comes between them, settles back slowly
-	var want := _clear_pitch(_cam_focus)
-	# and starts rising before he is behind it
-	want = maxf(want, _clear_pitch(_cam_focus + Vector3(hero.vel.x, 0, hero.vel.z) * 0.5))
+	if _turn % 2 == 0 or _pitch_want == 0.0:
+		_pitch_want = _clear_pitch(_cam_focus)
+		# and starts rising before he is behind it
+		if Vector2(hero.vel.x, hero.vel.z).length() > 0.5:
+			_pitch_want = maxf(_pitch_want, _clear_pitch(_cam_focus + Vector3(hero.vel.x, 0, hero.vel.z) * 0.5))
+	var want := _pitch_want
 	_over_a_fight(dt, focus)
 	if _beneath.x > 0.0:
 		want = _beneath.x
@@ -2149,7 +2207,7 @@ func _tick_camera(dt: float) -> void:
 		# leans in for a finisher or a silent kill
 		cam_dist = lerpf(cam_dist, 10.5 if stage in ["boss", "won"] else 7.2, clampf(dt / maxf(Engine.time_scale, 0.1) * 6.0, 0, 1))
 	else:
-		cam_dist = lerpf(cam_dist, _beneath.y if _beneath.y > 0.0 else CAM_DIST + arena.back() + (3.0 if off and hero.mover.state != "hang" else (2.5 if hero.crouching else 0.0)), clampf(dt * (1.6 if cam_dist > CAM_DIST - 0.5 else 4.0), 0, 1))
+		cam_dist = lerpf(cam_dist, _beneath.y if _beneath.y > 0.0 else CAM_DIST + (1.5 if hero.flying else 0.0) + arena.back() + (3.0 if off and hero.mover.state != "hang" else (2.5 if hero.crouching else 0.0)), clampf(dt * (1.6 if cam_dist > CAM_DIST - 0.5 else 4.0), 0, 1))
 	focus += mark.peek(dt)
 	var follow := Vector3(6, 6.0 + absf(hero.mover.vel.y) * 0.4, 6) * dt
 	_cam_focus = Vector3(lerpf(_cam_focus.x, focus.x, minf(follow.x, 1)), lerpf(_cam_focus.y, focus.y, minf(follow.y, 1)), lerpf(_cam_focus.z, focus.z, minf(follow.z, 1)))

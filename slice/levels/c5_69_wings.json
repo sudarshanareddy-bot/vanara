@@ -26,6 +26,187 @@
 	"sky": {"time": "morning", "weather": "clear", "changes": []},
 	"tasks": [
 		{
+			"type": "scene",
+			"id": "arrive",
+			"title": "Out of the Sun",
+			"kicker": "CHAPTER FIVE",
+			"goal": "Go to Rama and Lakshmana",
+			"area": [0.0, 0.0, 9],
+			"entry": [0, 0],
+			"main": true,
+			"cast": {
+				"garuda": {"look": "garuda", "at": [5, 36, 98], "face": [0, 0], "clip": "flap"},
+				"rama": {"look": "prince", "tint": "9db2c8", "at": [-0.95, -2.0], "face": [-0.95, -9], "fallen": 1},
+				"lakshmana": {"look": "prince", "at": [0.95, -2.0], "face": [0.95, -9], "fallen": 1},
+				"snakes": {"look": "prop:bonds", "at": [-0.95, -0.95], "face": [-0.95, 9]},
+				"snakes2": {"look": "prop:bonds", "at": [0.95, -0.95], "face": [0.95, 9]},
+				"one": {"look": "prop:slither", "at": [-1.7, -0.6], "face": [-9, -2.0], "hidden": true},
+				"two": {"look": "prop:slither", "at": [1.7, -1.0], "face": [9, -3.0], "hidden": true},
+				"three": {"look": "prop:slither", "at": [0.1, -2.2], "face": [1.5, -12], "hidden": true},
+				"four": {"look": "prop:slither", "at": [-0.2, -1.4], "face": [-4, -10], "hidden": true},
+				"angada": {"at": [-3.0, -3.2], "face": [0, 0]},
+				"vibhishana": {"look": "prince", "tint": "6a86a0", "at": [3.0, -2.4], "face": [0, 0]},
+				"sugriva": {"look": "king", "tint": "f2d2a4", "at": [-3.8, -0.6], "face": [0, 0]},
+				"jambavan": {"look": "jambavan", "at": [4.2, 0.2], "face": [0, 0]}
+			},
+			"shots": [
+				{
+					"secs": 3.6,
+					"from": [-1.7, 1.5, -4.6],
+					"at": [-0.4, 0.3, -1.0],
+					"to": [-1.2, 1.35, -4.2],
+					"says": ["Sugriva", "The night is over, and they do not wake."],
+					"fov": 44,
+					"sky": ["sunrise", "clear"],
+					"do": {
+						"rama": {"hands": {"L": ["rama", 0.38, 0.13, -0.95], "R": ["rama", -0.38, 0.13, -0.95]}},
+						"lakshmana": {"hands": {"L": ["lakshmana", 0.38, 0.13, -0.95], "R": ["lakshmana", -0.38, 0.13, -0.95]}},
+						"angada": {"kneel": 1, "bend": 0.4}
+					},
+					"fx": [[1.6, "sound:wind", -4.0, 0.7]]
+				},
+				{
+					"secs": 5.0,
+					"from": [0.4, 0.55, -6.2],
+					"at": [0.5, 2.2, 6],
+					"to": [0.4, 0.6, -5.6],
+					"till": [1.0, 13, 32],
+					"says": ["Vibhishana", "The wind! Look to the sun!"],
+					"fov": 52,
+					"do": {
+						"rama": {"hands": {"L": ["rama", 0.38, 0.13, -0.95], "R": ["rama", -0.38, 0.13, -0.95]}},
+						"lakshmana": {"hands": {"L": ["lakshmana", 0.38, 0.13, -0.95], "R": ["lakshmana", -0.38, 0.13, -0.95]}},
+						"garuda": {"clip": "flap", "go": [1.6, 13, 32], "over": 5.0, "ease": false},
+						"angada": {"kneel": 0, "eyes": [2, 12, 40]},
+						"vibhishana": {"eyes": [2, 12, 40]}
+					},
+					"fx": [
+						[0.1, "sound:wind", 2.0, 0.9],
+						[0.8, "leaves", [0, 1.2, 1], 2.4],
+						[1.8, "dust", [-3, 0.3, 3], 2.4],
+						[2.6, "leaves", [1, 1.5, -2], 2.4],
+						[3.2, "sound:conch", -10.0, 0.8]
+					]
+				},
+				{
+					"secs": 3.4,
+					"from": [-0.9, 0.9, -6.6],
+					"at": [0.4, 7.5, 12],
+					"to": [-0.8, 0.9, -6.0],
+					"till": [0, 2.6, 2.4],
+					"fov": 54,
+					"do": {
+						"rama": {"hands": {"L": ["rama", 0.38, 0.13, -0.95], "R": ["rama", -0.38, 0.13, -0.95]}},
+						"lakshmana": {"hands": {"L": ["lakshmana", 0.38, 0.13, -0.95], "R": ["lakshmana", -0.38, 0.13, -0.95]}},
+						"garuda": {"clip": "flap", "go": [0, 0.02, 2.4], "over": 2.9},
+						"angada": {"eyes": [0, 3, 2.6]},
+						"vibhishana": {"eyes": [0, 3, 2.6]},
+						"sugriva": {"eyes": [0, 3, 2.6]}
+					},
+					"fx": [
+						[2.2, "dust", [0, 0.2, 2.9], 3.0],
+						[2.5, "sound:slam", -6.0, 0.6],
+						[2.7, "dust", [1.5, 0.2, 2.0], 2.4],
+						[2.8, "leaves", [0, 1, 1.5], 2.0]
+					]
+				},
+				{
+					"secs": 4.0,
+					"from": [0.2, 0.75, -5.4],
+					"at": [0, 1.0, 0.5],
+					"to": [0.2, 0.7, -4.9],
+					"till": [0, 1.9, 2.0],
+					"says": ["", "The serpents that had bound the sons of Dasharatha saw him, and fled."],
+					"fov": 52,
+					"do": {
+						"rama": {"hands": {"L": ["rama", 0.38, 0.13, -0.95], "R": ["rama", -0.38, 0.13, -0.95]}},
+						"lakshmana": {"hands": {"L": ["lakshmana", 0.38, 0.13, -0.95], "R": ["lakshmana", -0.38, 0.13, -0.95]}},
+						"garuda": {"clip": "spread"},
+						"snakes": {"show": false},
+						"snakes2": {"show": false},
+						"angada": {"eyes": [0, 3, 2.6]},
+						"vibhishana": {"eyes": [0, 3, 2.6]},
+						"sugriva": {"eyes": [0, 3, 2.6]},
+						"one": {"show": true, "go": [-15, 0, -2.6], "over": 7.0, "ease": false},
+						"two": {"show": true, "go": [15, 0, -4.0], "over": 7.0, "ease": false},
+						"three": {"show": true, "go": [2.6, 0, -15], "over": 6.5, "ease": false},
+						"four": {"show": true, "go": [-5, 0, -14], "over": 7.0, "ease": false}
+					},
+					"fx": [[0.1, "sound:ignite", -8.0, 0.6]]
+				},
+				{
+					"secs": 5.0,
+					"from": [3.1, 1.15, -1.4],
+					"at": [0, 0.75, 0.1],
+					"to": [2.8, 1.05, -1.6],
+					"says": ["", "He bent over them and touched their faces, and every wound was closed."],
+					"fov": 42,
+					"do": {
+						"rama": {"hands": {"L": ["rama", 0.38, 0.13, -0.95], "R": ["rama", -0.38, 0.13, -0.95]}},
+						"lakshmana": {"hands": {"L": ["lakshmana", 0.38, 0.13, -0.95], "R": ["lakshmana", -0.38, 0.13, -0.95]}},
+						"garuda": {"clip": "bow"},
+						"one": {"show": false},
+						"two": {"show": false},
+						"three": {"show": false},
+						"four": {"show": false}
+					},
+					"fx": [
+						[1.0, "sound:bell", -6.0, 0.8],
+						[1.2, "gold", [-0.95, 0.35, -0.3], 0.8],
+						[1.9, "gold", [0.95, 0.35, -0.3], 0.8],
+						[2.0, "sound:bell", -6.0, 1.0]
+					]
+				},
+				{
+					"secs": 4.6,
+					"from": [-2.8, 1.3, -5.4],
+					"at": [0, 1.2, -1.2],
+					"to": [-2.5, 1.4, -5.0],
+					"till": [0, 1.7, 0],
+					"fov": 46,
+					"do": {
+						"garuda": {"clip": "Idle"},
+						"rama": {"fallen": 0, "hands": {}},
+						"lakshmana": {"fallen": 0, "hands": {}},
+						"vibhishana": {"eyes": [0, 1.7, -2]},
+						"angada": {"eyes": [0, 1.7, -2]}
+					},
+					"fx": [[2.6, "petals"]]
+				},
+				{
+					"secs": 5.0,
+					"from": [-2.2, 1.75, 0.7],
+					"at": ["rama", 0, 1.72, 0],
+					"to": [-2.0, 1.75, 0.45],
+					"says": ["Rama", "Who are you, shining one, who comes with the strength of the wind and with a father's hands?"],
+					"fov": 34,
+					"speaker": "rama",
+					"do": {"rama": {"face": [0, 3], "eyes": [0, 4.0, 2.4]}, "lakshmana": {"face": [0, 3], "eyes": [0, 4.0, 2.4]}}
+				},
+				{
+					"secs": 6.6,
+					"from": [1.9, 2.0, -1.6],
+					"at": ["garuda", 0, 1.62, 0.5],
+					"to": [1.6, 2.1, -1.2],
+					"says": ["Garuda", "I am your friend, Rama. I am your own breath, that walks outside you. When the war is won, you will understand."],
+					"fov": 40,
+					"do": {"garuda": {"clip": "Idle"}}
+				},
+				{
+					"secs": 6.4,
+					"from": [-3.9, 1.95, -4.7],
+					"at": ["garuda", 0, 1.35, 0.3],
+					"to": [-3.7, 1.95, -4.4],
+					"says": ["Garuda", "And you, who climbed a cliff in the night for my little ones. Spread your wings. The sky is not yet clean."],
+					"fov": 42,
+					"do": {"garuda": {"clip": "spread", "face": "angada"}, "angada": {"face": "garuda", "eyes": [0, 3.6, 2.4]}}
+				}
+			],
+			"turn": 205,
+			"at": [0, 0],
+			"clear": [[0, 0, 9]]
+		},
+		{
 			"type": "talk",
 			"id": "t_friend",
 			"title": "The Friend",
@@ -33,6 +214,7 @@
 			"goal": "Speak with Rama",
 			"area": [0, 0, 9],
 			"entry": [0, 0],
+			"after": "arrive",
 			"main": true,
 			"say": "friend",
 			"clear": [[0, 0, 9]]
@@ -51,6 +233,8 @@
 			"rings": [[4, 10, 6], [16.0, 20.0, 11], [12, 32, 15], [0.0, 44.0, 12], [-10, 52, 9], [-18.0, 62.0, 13], [-8, 72, 17], [4.0, 84.0, 10]],
 			"begin": "Spread your wings",
 			"bolts": 4.0,
+			"guide": "garuda",
+			"intro": "Garuda hunts the serpents between the towers of Lanka. Stay close behind him.",
 			"clear": [[0, 0, 9]]
 		},
 		{
@@ -64,7 +248,7 @@
 			"after": "canyon",
 			"main": true,
 			"done": {"title": "They breathe", "lore": "\"I saw Garuda in the sky,\" says one of them, \"and beside him the son of Vali.\""},
-			"what": "chain",
+			"what": "coils",
 			"by": "blow",
 			"blows": 2,
 			"marks": [[0, 86], [8, 86], [4, 89]],
@@ -74,6 +258,7 @@
 				{"kind": "scout", "at": [1.0, 78.8]},
 				{"kind": "ghoul", "at": [-1.2, 87.0]}
 			],
+			"intro": "The captains of the host still lie bound by serpents.",
 			"clear": [[4, 84, 9]]
 		},
 		{
@@ -88,7 +273,8 @@
 			"main": true,
 			"done": {"title": "The sky is clear", "lore": "Not one of the serpents of Indrajit is left alive."},
 			"rings": [[-2, 76, 8], [-18.0, 62.0, 14], [-22, 50, 18], [0.0, 44.0, 16], [8, 38, 12], [16.0, 20.0, 15], [8, 10, 10], [0, 6, 7]],
-			"foe": {"name": "The last serpent", "body": "spy", "blows": 3, "says": ["My wings! He has torn my wings!", "The bane of serpents! Flee!"]},
+			"guide": "garuda",
+			"foe": {"name": "The last serpent", "body": "serpent", "blows": 3, "says": ["My wings! He has torn my wings!", "The bane of serpents! Flee!"]},
 			"begin": "Follow it",
 			"bolts": 3.0,
 			"clear": [[4, 84, 9]]
@@ -157,8 +343,91 @@
 		{"kind": "myna", "at": [-18, 62], "up": -1}
 	],
 	"camps": [],
+	"folk": [
+		{"at": [1.7, 1.4], "yaw": 25, "look": "prince", "tint": "7f93a8", "lies": true, "bound": true, "when": ["!entered:arrive"]},
+		{"at": [0.0, 2.2], "yaw": 25, "look": "prince", "who": "lakshmana", "lies": true, "bound": true, "when": ["!entered:arrive"]},
+		{"at": [-1.7, 3.4], "yaw": 145, "look": "vibhishana", "who": "vibhishana", "when": ["!entered:arrive"]},
+		{"at": [3.7, -1.1], "yaw": 295, "look": "king", "tint": "f2d2a4", "when": ["!entered:arrive"]},
+		{"at": [-3.9, 1.6], "yaw": 115, "look": "jambavan", "who": "jambavan", "when": ["!entered:arrive"]},
+		{"at": [0, 86], "yaw": 180, "look": "runner", "tint": "c0a070", "clip": "Idle", "when": ["!done:last"]},
+		{"at": [8, 86], "yaw": 180, "look": "king", "tint": "d8b890", "clip": "Idle", "when": ["!done:last"]},
+		{"at": [4, 89], "yaw": 180, "look": "runner", "tint": "e0dcd0", "clip": "Idle", "when": ["!done:last"]}
+	],
 	"places": [{"id": "start", "name": "The start", "what": "Garuda comes down like a second sun, and every serpent on the field flees from him."}],
 	"gift": "garuda",
+	"epilogue": {
+		"at": [0, 0],
+		"turn": 205,
+		"cast": {
+			"garuda": {"look": "garuda", "at": [0, 3.0], "face": "angada", "clip": "Idle"},
+			"angada": {"at": [0, -1.6], "face": "garuda"},
+			"rama": {"look": "prince", "tint": "9db2c8", "at": [-2.3, -1.9], "face": "garuda"},
+			"lakshmana": {"look": "prince", "at": [-3.5, -2.6], "face": "garuda"},
+			"sugriva": {"look": "king", "tint": "f2d2a4", "at": [2.4, -2.2], "face": "garuda"},
+			"vibhishana": {"look": "prince", "tint": "6a86a0", "at": [3.7, -2.8], "face": "garuda"},
+			"feather": {"look": "prop:feather", "at": [0.3, 3.4, 0.6], "face": [4, 0], "hidden": true}
+		},
+		"shots": [
+			{
+				"secs": 5.6,
+				"from": [1.6, 1.0, -4.6],
+				"at": [0, 2.2, 1.5],
+				"to": [1.4, 1.0, -4.2],
+				"says": ["Garuda", "Now the sky is clean. You fly well, for one who was born in a tree."],
+				"fov": 48,
+				"do": {"angada": {"eyes": [0, 3.6, 2.5]}, "rama": {"eyes": [0, 3.6, 2.5]}},
+				"fx": [[0.1, "sound:drone", -8.0, 1.0]]
+			},
+			{
+				"secs": 5.4,
+				"from": [-1.5, 2.0, -0.6],
+				"at": ["garuda", 0, 1.62, 0.5],
+				"to": [-1.3, 2.1, -0.3],
+				"says": ["Garuda", "No serpent and no poison shall ever hold you again, son of Vali."],
+				"fov": 40,
+				"do": {"garuda": {"clip": "spread"}}
+			},
+			{
+				"secs": 5.0,
+				"from": [0.75, 2.05, 0.1],
+				"at": [0, 1.35, -1.4],
+				"to": [0.6, 2.0, -0.1],
+				"fov": 38,
+				"do": {
+					"feather": {"show": true, "go": [0.0, 1.2, -1.16], "over": 3.6, "face": [-3, -1]},
+					"angada": {"eyes": "feather", "hands": {"L": ["angada", 0.12, 1.16, 0.42], "R": ["angada", -0.12, 1.16, 0.42]}}
+				},
+				"fx": [[3.6, "gold", [0, 1.3, -1.16], 0.5], [3.6, "sound:bell", -8.0, 1.2]]
+			},
+			{
+				"secs": 5.0,
+				"from": [0.5, 0.7, -6.0],
+				"at": [0, 2.0, 1],
+				"to": [0.5, 0.75, -6.8],
+				"till": [0, 9, 22],
+				"fov": 54,
+				"do": {
+					"garuda": {"clip": "flap", "face": [2, 60], "go": [1, 13, 32], "over": 5.0},
+					"feather": {"show": false},
+					"angada": {"eyes": [1, 10, 30]},
+					"rama": {"eyes": [1, 10, 30]},
+					"sugriva": {"eyes": [1, 10, 30]}
+				},
+				"fx": [[0.1, "dust", [0, 0.2, 3], 3.0], [0.2, "sound:wind", 4.0, 0.8], [0.8, "leaves", [0, 1, 2], 2.4]]
+			},
+			{
+				"secs": 6.0,
+				"from": [0.4, 1.7, -8.6],
+				"at": [0.4, 8.0, 24],
+				"to": [0.4, 2.0, -9.6],
+				"till": [1, 12, 40],
+				"says": ["", "And the king of birds went back into the sun."],
+				"fov": 50,
+				"do": {"garuda": {"clip": "glide", "go": [4, 34, 110], "over": 6.0, "ease": false}},
+				"fx": [[0.4, "petals"], [0.6, "sound:conch", -8.0, 1.0]]
+			}
+		]
+	},
 	"ending": {
 		"title": "ONE FEATHER",
 		"text": "Garuda goes back into the sun. In Angada's hand lies one golden feather. No serpent and no poison will ever hold him again.",

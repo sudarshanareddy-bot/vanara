@@ -70,6 +70,7 @@
 				{"kind": "warrior", "at": [8.2, 16.3]},
 				{"kind": "archer", "at": [9.2, 21.1]}
 			],
+			"intro": "The rise is the first place that the morning sun will touch. Rakshasas hold it.",
 			"clear": [[12, 18, 8.0]]
 		},
 		{
@@ -106,6 +107,7 @@
 				{"at": [[-17, 50], [-14, 52], [-11, 50]], "sign": "shadow", "foes": [["ghoul", -18, 52], ["warrior", -10, 52]]},
 				{"at": [[-18, 48], [-16, 52], [-12, 52], [-10, 48]], "sign": "smoke", "foes": [["ghoul", -19, 51], ["sorcerer", -9, 51]]}
 			],
+			"intro": "Rakshasas with borrowed faces walk among those who mourn.",
 			"clear": [[-14, 48, 7]]
 		},
 		{
@@ -113,7 +115,7 @@
 			"id": "witness",
 			"title": "The One Whom No One Believes",
 			"kicker": "CHAPTER FIVE",
-			"goal": "Bring Vibhishana to the place where she fell",
+			"goal": "Bring Vibhishana to where she fell",
 			"area": [-14, 48, 7],
 			"entry": [-14, 48],
 			"after": "friends",

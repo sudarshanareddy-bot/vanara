@@ -88,6 +88,9 @@ func _ready() -> void:
 	add_child(menu)
 	film = SliceFilm.new()
 	add_child(film)
+	var pace := SlicePace.new()
+	pace.main = self
+	add_child(pace)
 	notes = SliceNotes.new()
 	notes.main = self
 	add_child(notes)

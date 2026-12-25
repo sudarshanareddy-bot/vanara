@@ -67,6 +67,7 @@
 			"blows": 1,
 			"marks": [[7, 19], [13, 19], [9, 22], [12, 15]],
 			"guards": [{"kind": "warrior", "at": [12.5, 22.3]}, {"kind": "scout", "at": [7.5, 13.7]}],
+			"intro": "Four seals hold the door shut. In each of them a voice of Maya is still speaking.",
 			"clear": [[10, 18, 6]]
 		},
 		{

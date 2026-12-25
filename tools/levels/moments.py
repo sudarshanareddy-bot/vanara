@@ -175,8 +175,8 @@ def mountain(put):
         "hanuman": {"at": [0, 27, 52], "face": [0, 0], "hidden": True, "size": 1.0},
         "peak": {"look": "peak", "at": [0, 29.4, 52], "hidden": True},
     }, [
-        shot(7.0, [-3.8, 1.0, -4.8], [0, 0.6, 0.4], to=[-2.6, 1.4, -4.2], fov=46, sky=["night", "clear"], do={"rama": {"pose": ["Death01", 2.2, 2.2]}, "lakshmana": {"pose": ["Death01", 2.2, 2.2]}, "soldier": {"pose": ["Death01", 2.2, 2.2]}, "nila": {"pose": ["Death01", 2.2, 2.2]}, "angada": {"kneel": 1, "bend": 0.2}, "vibhishana": {"bend": 0.1}},
-             fx=[[0.1, "sound:wind", -2.0, 0.7]], says=("", "By night Indrajit loosed the weapon of Brahma, and the whole host fell: Rama, and Lakshmana, and sixty-seven crores of vanaras.")),
+        shot(9.5, [-3.8, 1.0, -4.8], [0, 0.6, 0.4], to=[-2.6, 1.4, -4.2], fov=46, sky=["night", "clear"], do={"rama": {"pose": ["Death01", 2.2, 2.2]}, "lakshmana": {"pose": ["Death01", 2.2, 2.2]}, "soldier": {"pose": ["Death01", 2.2, 2.2]}, "nila": {"pose": ["Death01", 2.2, 2.2]}, "angada": {"kneel": 1, "bend": 0.2}, "vibhishana": {"bend": 0.1}},
+             fx=[[0.1, "sound:wind", -2.0, 0.7]], says=("", "The gods had cried out in praise of the son of Vali. But by night Indrajit loosed the weapon of Brahma, and the whole host fell: Rama, and Lakshmana, and sixty-seven crores of vanaras.")),
         shot(8.0, ["jambavan", -0.95, 1.5, 1.5], ["jambavan", 0, 1.5, 0], to=["jambavan", -0.8, 1.5, 1.3], fov=36, speaker="jambavan", do={"jambavan": {"clip": "Idle_Talking", "eyes": "angada"}},
              says=("Jambavan", "I cannot see who you are. Tell me one thing. Is Hanuman alive? If he lives, then all of us live, even though we are dead.")),
         shot(4.6, [0.6, 0.9, -3.8], ["angada", 0, 1.1, 0], to=[0.5, 0.8, -3.4], till=[0, 12, 18], fov=50, sky=["dusk", "clear", 3.0], do={"angada": {"face": [0, 9], "kneel": 0, "bend": 0, "eyes": [0, 14, 24]}, "jambavan": {"clip": "Idle", "eyes": [0, 14, 24]}, "hanuman": {"show": True, "clip": "Jump", "go": [0, 9, 26], "over": 0.01}},

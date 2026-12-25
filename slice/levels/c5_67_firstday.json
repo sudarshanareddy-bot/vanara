@@ -108,6 +108,7 @@
 				{"kind": "archer", "at": [-7.5, 41.9]},
 				{"kind": "scout", "at": [-10.1, 51.5]}
 			],
+			"intro": "The ranks of Lanka march to these drums. Silence them.",
 			"clear": [[-4, 48, 10]]
 		}
 	],

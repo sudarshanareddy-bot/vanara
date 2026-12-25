@@ -5,11 +5,13 @@ import moments
 
 @level
 def mahendra():
-    L = Level("c3_33_mahendra", 33, 3, "Hanuman's Leap", [(0, 0, 8), (14, 16, 6), (8, 34, 8), (-12, 46, 7), (-6, 64, 8), (12, 76, 7), (4, 96, 10)],
-              realm="hills", sky=("morning", "clear"), source="Valmiki, Sundara Kanda 1, and a side story",
+    L = Level("c3_33_mahendra", 33, 3, "Hanuman's Leap", [(0, 0, 8), (14, 16, 6), (8, 34, 8), (-12, 46, 7), (-6, 64, 8), (8, 76, 7), (-6, 96, 9)],
+              realm="cliffs", sky=("morning", "clear"), source="Valmiki, Sundara Kanda 1, and a side story",
               intro="Hanuman is gathering his strength to leap. The mountain is breaking beneath his feet.", goal="Clear the mountain before Hanuman leaps")
     L.d["country"] = {"hills": 1, "places": [dict(MAHENDRA, at=[150, 230], h=130)]}
     L.rise(6, 9, 30, 8)
+    L.coast(-23)  # the summit is bare rock, and falls straight into the sea
+    L.stacks((-13.5, 97.5, 6.0, 13.6), (-19, 104, 4.2, 9.5), (-19.5, 91, 4.4, 8.5), (-24, 98, 3.4, 4.0), (-31, 88, 2.6, 1.6), (-34, 107, 3.2, 3.0), (-46, 95, 3.0, 5.0), (-27, 74, 2.6, 2.0), (-30, 56, 3.0, 3.4), (-26, 38, 2.4, 1.4))
     L.build("hut", 2, 11, 2, -1.4, 0.9)
     L.build("pillar_carved", 4, -8, 3, 0.5, 0.85)
     L.build("arch", 5, 0, 0, 0.4, 1.1)
@@ -33,33 +35,33 @@ def mahendra():
     L.step("marks", "deer", "Those Who Cannot Flee", 4, "Free the trapped animals", what="cage", by="blow", blows=1, marks=[L.at(3, -3, 2), L.at(3, 3, 3), L.at(4, -4, 3), L.at(4, 4, 2)], guards=L.foes(3, "warrior scout archer", 5),
            intro="Hunters left their cages on this mountain, and fled.", done=("They run free", "They stream down past you, into the shelter of the trees."))
     L.escort("child", "The Child on the Mountain", 5, 3, "Carry the child down the mountain", "child", rides=False, hp=130, pace=3.4, waves=[(0.35, 4, "scout scout warrior")],
-             asks="I climbed up to see him. He is going to save the queen.", thanks="He is as tall as the sky!", danger="Rakshasas! Hold me tight, prince!", done=("The mountain is empty", "Only one still stands upon it."))
-    L.step("reach", "summit", "A Last Look", 6, "Return to Hanuman on the summit", done=("He fills the sky", "His tail is raised like the banner of Indra. He bends his head to you, as one does to a king."))
-    L.stand("hanuman", 6, 0, 5, size=2.6)
+             asks="I climbed up to see him. He is going to save the queen.", thanks="I saw him! He was praying, and the whole mountain shook!", danger="Rakshasas! Hold me tight, prince!", done=("The mountain is empty", "Only one still stands upon it."))
+    L.step("reach", "summit", "A Last Look", 6, "Return to Hanuman on the summit", done=("The last upon the mountain", "He is looking south. He turns, and bends his head to you, as one does to a king."))
+    L.stand("hanuman", 6, 0, 5)
     L.talk("bye", "hanuman", 6, [
         ("hanuman", "Is everyone safe, my prince?"),
         ("angada", "All of them. No one is left on the mountain but you."),
         ("hanuman", "Then I can go. I would not have it said that one life was lost for the sake of my leap."),
-        ("angada", "And if you do not find her, Hanuman?"),
-        ("hanuman", "Then I shall drag Ravana here in chains, or tear up Lanka by its roots. But I shall find her, my prince."),
-        ("hanuman", "Keep them alive. I only have to cross the sea. You have to keep hope on this shore."),
+        ("angada", "And what is left for us to do?"),
+        ("hanuman", "The harder part, my prince. Keep them alive. I only have to cross the sea. You have to keep hope on this shore."),
     ], place=False, title="Hanuman", calls="Angada. Come up to me.")
     L.leave("hanuman")
-    L.ending("He Has Gone", "The trees rise from the mountain and follow him, and fall into the sea like flowers.")
+    L.ending("He Has Gone", "They look south until there is nothing left to see. Then, one after another, they turn to Angada.")
     L.film("ending",
-           ("hanuman", [0.5, 0.5, 0.5], [0.55, 0.4, 0.95], "Valmiki, Sundara Kanda 1", "He leapt. The trees of the mountain were torn up and flew behind him, as friends go a little way with one who is leaving, and they fell in blossom upon the sea."),
            ("search", [0.35, 0.45, 0.6], [0.5, 0.45, 0.9], "Valmiki, Sundara Kanda 1", "Mainaka, the golden mountain, rose from the waves so that he might rest. He touched it with his hand, and flew on. \"There is no rest for me,\" he said, \"until Rama's work is done.\""))
     L.temples((2, "rock_peak"), (4, "hill_shrine"), (6, "mandapa_ruin"), (3, "well"))
-    moments.leap(lambda cast, shots, **k: L.epilogue(6, cast, shots, **k))
+    moments.leap(lambda cast, shots, **k: L.epilogue(6, cast, shots, turn=-90, dx=-8.6, dz=1.5, **k))
     return L
 
 
 @level
 def camp():
-    L = Level("c3_34_camp", 34, 3, "Waiting for Hanuman", [(0, 0, 9), (16, 14, 7), (6, 34, 8), (-12, 46, 7), (10, 60, 8), (-4, 80, 9)],
+    L = Level("c3_34_camp", 34, 3, "Waiting for Hanuman", [(-6, 0, 9), (10, 14, 7), (0, 34, 8), (-9, 46, 7), (6, 60, 8), (-7, 80, 9)],
               realm="shore", sky=("day", "clear"), source="Side story", intro="No food, no water and no news. All of them look to Angada, and he can fight none of it.", goal="Build a camp on the shore")
+    L.coast(-15.5)  # the sea is in sight from the camp
+    L.stacks((-23, 14, 2.4, 1.6), (-29, -6, 3.0, 3.2), (-27, 52, 2.4, 1.2), (-33, 76, 3.2, 4.0))
     L.build("hut", 0, 11, 6, -1.8, 0.9)
-    L.build("hut", 0, -11, 5, 1.6, 0.9)
+    L.build("hut", 0, -3, 12, 2.6, 0.9)
     L.build("pillar_carved", 3, -8, 3, 0.5, 0.85)
     L.build("elephant_stone", 4, 9, 4, -2.2, 0.9)
     L.lamp("camp", "Shore Camp", 0, 6, 1)
@@ -86,9 +88,9 @@ def camp():
     L.step("gift", "varuna", "The Lord of Waters", 4, "Pray at the spring", area=L.at(4, 0, 5) + [5], gives="varuna", says="You dug with your own hands, and gave to everyone before you drank. So a king does. I am Varuna. The waters know you now.",
            done=("Varuna's water", "Varuna, lord of the waters, was the father of Sushena. Sushena was the father of Tara."))
     L.card("varuna", "Tara's Grandfather", "Valmiki", "Bala Kanda 17", "The gods sent sons among the vanaras. Varuna, lord of waters, was the father of Sushena, the healer. Sushena's daughter was Tara, Angada's mother.\n\nSo Angada has Indra for a grandfather on one side and Varuna for a great-grandfather on the other.", "council", [0.4, 0.5, 0.5])
-    L.step("carry", "jars", "Water for the Host", 5, "Carry water to the camp", items=[L.at(4, -3, 5), L.at(4, 3, 5), L.at(4, 0, 6.5)], to=[L.at(0, 0, 4) + [0]], what="jar", name="Water jar", pace=0.7, done=("Everyone has drunk", "Angada drinks last. A leader drinks last. Jambavan sees it, and is silent."))
-    L.step("defend", "night", "The First Night", 0, "Protect the camp fire until dawn", at=L.at(0, 0, 2), what="campfire", name="The camp fire", hp=340, every=22, begin="Light the camp fire", sky={"time": "dusk", "weather": "clear"},
-           waves=[L.wave(0, "warrior scout scout archer", 8.5, 20), L.wave(0, "brute warrior archer scout", 8.5, 70), L.wave(0, "warrior warrior sorcerer brute archer", 8.5, 0)], lost="They have trampled the fire. Light it again", done=("Morning", "The sun rises, and no one is lost. Jambavan bows his white head to the prince."))
+    L.step("carry", "jars", "Water for the Host", 5, "Carry water to the camp", items=[L.at(4, -3, 5), L.at(4, 3, 5), L.at(4, 0, 6.5)], to=[L.at(0, 0, 4) + [0]], what="jar", name="Water jar", pace=0.7, sky={"time": "night", "weather": "clear"}, done=("Everyone has drunk", "Angada drinks last. A leader drinks last. Jambavan sees it, and is silent."))
+    L.step("defend", "night", "The First Night", 0, "Protect the camp fire until dawn", at=L.at(0, 0, 2), what="campfire", name="The camp fire", hp=340, every=22, begin="Light the camp fire", sky={"time": "sunrise", "weather": "clear"},
+           waves=[L.wave(0, "warrior scout scout archer", 8.5, 20), L.wave(0, "brute warrior archer scout", 8.5, 70), L.wave(0, "warrior warrior sorcerer brute archer", 8.5, 0)], lost="They have trampled the fire. Light it again", intro="The raiders will come back in the dark. And if the fire goes out, Hanuman cannot find the shore.", done=("Morning", "The sun rises, and no one is lost. Jambavan bows his white head to the prince."))
     L.ending("The Fire on the Shore", "Every night they kept it burning, so that one who was far away could find them in the dark.")
     L.film("ending", ("hanuman", [0.4, 0.5, 0.5], [0.5, 0.45, 0.9], "Valmiki, Sundara Kanda 1 and 2", "Far out, a demon seized Hanuman by his shadow, and he killed her and flew on. At evening he stood on the farther shore, and saw Lanka upon its mountain, golden, vast, and guarded on every side."))
     L.temples((0, "steps"), (2, "relief_wall"), (3, "lamp_tower"), (5, "shrine_carved"))
@@ -97,10 +99,12 @@ def camp():
 
 @level
 def boats():
-    L = Level("c3_37_boats", 37, 3, "Boats Without Lamps", [(0, 0, 6), (-12, 14, 6), (0, 30, 8), (-14, 44, 8), (2, 58, 7), (-12, 74, 9)],
+    L = Level("c3_37_boats", 37, 3, "Boats Without Lamps", [(0, 0, 6), (-12, 14, 6), (0, 30, 8), (-13, 44, 8), (-4, 59, 7), (-13, 75, 9)],
               realm="shore", sky=("night", "clear"), source="Side story", gift="varuna", intro="Boats without lamps are coming in from the sea. Ravana knows that you are here.", goal="Find out who has landed")
     for q in [(2, 8, 3), (3, 8, -4), (5, 9, 3)]:
         L.build("pillar_carved", *q, 0.4, 0.8)
+    L.coast(-22.5)
+    L.stacks((-31, 30, 2.6, 1.8), (-34, 66, 3.0, 3.0), (-30, 90, 2.4, 1.0))
     L.d["hides"] += [L.at(1, 4, 3) + [1.7], L.at(2, 5, -4) + [1.7], L.at(2, -5, 4) + [1.7], L.at(3, 5, 5) + [1.8], L.at(3, -5, -4) + [1.6], L.at(2, 0, 7) + [1.6], L.at(4, 4, -4) + [1.7]]
     L.lamp("dune", "Behind the Dune", 0, 4, 2)
     L.lamp("wreck", "The Old Wreck", 4, 5, -3)
@@ -110,12 +114,12 @@ def boats():
         ("chapala", "They are fishermen of this coast. They are chained to the benches."),
         ("angada", "Then not a sound until the last of them is free. After that, let Lanka hear us."),
     ], calls="Down, my prince. Look at the water.")
-    L.step("marks", "tracks", "Marks in the Sand", 1, "Search the enemy's cargo", what="chest", marks=[L.at(1, -3, 2), L.at(1, 3, 3)], hold=1.0, verb="Open it", done=("Lists", "The number of the vanaras. The number of the bears. The name of every leader. Someone has counted you, night after night, in a careful hand."))
+    L.step("marks", "tracks", "Marks in the Sand", 1, "Search the enemy's cargo", what="chest", marks=[L.at(1, -3, 2), L.at(1, 3, 3)], hold=1.0, verb="Open it", intro="They have carried chests up the sand. What would Lanka bring to a shore where no one lives?", done=("Lists", "The number of the vanaras. The number of the bears. The name of every leader. Someone has counted you, night after night, in a careful hand."))
     L.step("sneak", "oars", "The Men at the Oars", 2, "Free the fishermen", area=L.at(3, 0, -4) + [16], captive="fisherman", drum=L.at(3, 4, 4), weakens_boss=False,
            guards=[{"name": "watch", "kind": "warrior", "beat": [L.at(2, -4, 2), L.at(2, 4, 3)]}, {"name": "scout", "kind": "scout", "beat": [L.at(3, -5, -5), L.at(3, 5, -2), L.at(3, 0, 5)]}, {"name": "bow", "kind": "archer", "at": L.at(3, 6, 2), "looks": [200, 120]}, {"name": "drummer", "kind": "warrior", "at": L.at(3, 3, 1), "looks": [180, 260]}],
            captives=[{"at": L.at(2, -5, 0), "yaw": 90, "says": "The gods bless you, prince! My brother is chained by the wreck!", "tint": "c8a888", "who": "Fisherman"}, {"at": L.at(3, -4, 2), "yaw": 60, "says": "For three days they have beaten us to the oars.", "tint": "b89878", "who": "Fisherman"}, {"at": L.at(3, 1, 6), "yaw": 190, "says": "They have seen us! The drum!", "tint": "d8b898", "who": "Fisherman"}],
            reinforce=[["scout"] + L.at(4, 0, 2), ["warrior"] + L.at(4, 3, 0)], done=("The fishermen are free", "They do not flee. They ask for spears."))
-    L.step("marks", "freeze", "Close the Bay", 4, "Freeze the boats with Varuna's water", what="boat", by="varuna", marks=[L.at(4, -4, 2), L.at(4, 2, 4), L.at(5, 3, -4), L.at(5, -4, -3)], guards=L.foes(4, "warrior scout archer", 6), done=("The sea stands still", "Nine boats lie fast in a white bay. No news will reach Lanka tonight."))
+    L.step("marks", "freeze", "Close the Bay", 4, "Freeze the boats with Varuna's water", what="boat", by="varuna", marks=[[-20.5, 54], [-21, 61.5], [-21.5, 69], [-21, 77]], guards=L.foes(4, "warrior scout archer", 6), intro="The rowers are free. Now no boat may return to Lanka with what it has seen.", done=("The sea stands still", "Nine boats lie fast in a white bay. No news will reach Lanka tonight."))
     L.fight("captain", "Battle on the Ice", 5, "warrior warrior brute archer scout", "Defeat the landing party", done=("One is left", "He is sitting alone on the last boat, with his hands upon his knees. He makes no move to flee."))
     L.stand("shuka", 5, 0, 5)
     L.talk("ice", "shuka", 5, [
@@ -153,9 +157,9 @@ def seizer():
     ], calls="My prince! Come! It is the watch!", others=[("jambavan", -2.2, 2)])
     L.leave("jambavan", "laghu")
     L.card("simhika", "She Who Catches Shadows", "Valmiki", "Sundara Kanda 1", "Halfway across the sea Hanuman feels himself held, like a ship in a contrary wind. Simhika, a rakshasi in the water, has seized him by his shadow. He remembers that Sugriva once warned him of such a creature, lets himself fall into her mouth, and breaks out again.\n\nChhayagrahi, \"shadow seizer\", is what such beings are called. The one on this beach is ours.", "hanuman", [0.6, 0.6, 0.5])
-    L.step("marks", "shade", "The Bound Shadows", 1, "Cut the threads of shadow", what="black_banner", by="blow", blows=1, marks=[L.at(1, -2, 1), L.at(1, 2, 0)], guards=L.foes(1, "scout ghoul", 5), done=("They fall, and breathe", "\"I heard you call me,\" one of them says. \"I could not answer. I thought that I would never answer again.\""))
+    L.step("marks", "shade", "The Bound Shadows", 1, "Cut the threads of shadow", what="black_banner", by="blow", blows=1, marks=[L.at(1, -2, 1), L.at(1, 2, 0)], guards=L.foes(1, "scout ghoul", 5), intro="A dark thread binds each shadow to the sea. Cut the thread, and the watchman is free.", done=("They fall, and breathe", "\"I heard you call me,\" one of them says. \"I could not answer. I thought that I would never answer again.\""))
     L.step("marks", "shade2", "The Rest of the Watch", 2, "Free the other watchmen", what="black_banner", by="blow", blows=1, marks=[L.at(2, -3, 1), L.at(2, 3, 1), L.at(2, 0, 3)], guards=L.foes(2, "ghoul ghoul warrior archer", 6), done=("The threads lead to the sea", "They run to one place, where the water is black."))
-    L.step("marks", "pools", "Her Pools", 3, "Freeze her pools with Varuna's water", what="water", by="varuna", marks=[L.at(3, -3, 2), L.at(3, 3, 2), L.at(3, 0, -2)], guards=L.foes(3, "ghoul ghoul sorcerer", 6), done=("She has felt it", "All at once the sea draws back from the shore."))
+    L.step("marks", "pools", "Her Pools", 3, "Freeze her pools with Varuna's water", what="water", by="varuna", marks=[L.at(3, -3, 2), L.at(3, 3, 2), L.at(3, 0, -2)], guards=L.foes(3, "ghoul ghoul sorcerer", 6), intro="She reaches the shore through these dark pools. Close them, and she must come herself.", done=("She has felt it", "All at once the sea draws back from the shore."))
     L.boss("seizer", 4, "Defeat the Shadow Seizer", lamp="tide", ring=14.5, burnt=0)
     L.ending("The Shadows Return", "One by one the shadows come home across the sand. The way over the sea is open for Hanuman. That night the spring falls silent, and Varuna's gift returns to him.")
     L.film("ending",
@@ -200,11 +204,10 @@ def feast():
         ("dadhimukha", "...Then let them drink. Let them drink all of it."),
         ("dadhimukha", "I must take this word to Sugriva. He will be angry. And then, I think, he will weep for joy."),
     ], place=False, title="The Keeper of the Grove", calls="Who dares? Who has broken into the grove of the king?")
-    L.ending("The King Hears", "When Sugriva hears that his grove has been laid waste, he raises his tail for joy. \"They have found her,\" he says. \"They would never have dared it otherwise.\"", kicker="End of Chapter Three")
+    L.ending("The King Knew", "Sugriva had known it first. When they told him that his grove was laid waste, he raised his tail for joy. \"They have found her,\" he said. \"They would never have dared it otherwise.\"", kicker="End of Chapter Three")
     L.film("ending",
            ("kishkindha", [0.5, 0.4, 0.5], [0.5, 0.45, 0.9], "Side story", "That evening Angada went alone to the river where he had lit his father's pyre. Someone tall stood in the mist, with a golden garland. \"Are you still angry with me, my son?\" he asked. \"No, Father,\" said Angada. \"Not any more.\""),
-           ("angada", [0.5, 0.4, 0.45], [0.5, 0.5, 0.8], "Side story", "Vali held out his hand, as he had done in the training yard. Angada took hold of his arm, and turned, and threw him to the earth. \"Now I have nothing left to teach you,\" said Vali, and his face was full of joy. Then there was only the mist."),
-           ("council", [0.5, 0.45, 0.5], [0.5, 0.45, 0.9], "Valmiki, Sundara Kanda 65 and 66", "Hanuman laid the jewel from Sita's hair in Rama's hand. Rama held it against his heart, and wept. \"When I see this,\" he said, \"I see her.\""))
+           ("angada", [0.5, 0.4, 0.45], [0.5, 0.5, 0.8], "Side story", "Vali held out his hand, as he had done in the training yard. Angada took hold of his arm, and turned, and threw him to the earth. \"Now I have nothing left to teach you,\" said Vali, and his face was full of joy. Then there was only the mist."))
     L.temples((0, "mandapa"), (2, "tank"), (3, "well"), (4, "tower_c"), (5, "lamp_tower"))
     moments.seen(lambda cast, shots, **k: L.epilogue(5, cast, shots, **k))
     return L

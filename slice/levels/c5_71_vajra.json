@@ -68,6 +68,7 @@
 				{"at": [[7, 22], [10, 24], [13, 22]], "sign": "shadow", "foes": [["warrior", 6, 24], ["scout", 14, 24]]},
 				{"at": [[6, 21], [8.5, 24], [11.5, 24], [14, 21]], "sign": "smoke", "foes": [["brute", 10, 16], ["warrior", 5, 24]]}
 			],
+			"intro": "Three men stand at the post, and all of them are Nila. But a borrowed face is made of smoke.",
 			"clear": [[10, 20, 8]]
 		},
 		{

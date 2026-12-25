@@ -3,13 +3,6 @@
 	"films": {
 		"ending": [
 			{
-				"picture": "hanuman",
-				"from": [0.5, 0.5, 0.5],
-				"to": [0.55, 0.4, 0.95],
-				"tag": "Valmiki, Sundara Kanda 1",
-				"says": "He leapt. The trees of the mountain were torn up and flew behind him, as friends go a little way with one who is leaving, and they fell in blossom upon the sea."
-			},
-			{
 				"picture": "search",
 				"from": [0.35, 0.45, 0.6],
 				"to": [0.5, 0.45, 0.9],
@@ -18,10 +11,7 @@
 			}
 		]
 	},
-	"cast": {
-		"jambavan": [{"when": [], "at": [1.6, 1.6], "yaw": 225}],
-		"hanuman": [{"when": ["done:summit", "!said:bye"], "at": [4, 101], "yaw": 180, "size": 2.6}]
-	},
+	"cast": {"jambavan": [{"when": [], "at": [1.6, 1.6], "yaw": 225}], "hanuman": [{"when": ["done:summit", "!said:bye"], "at": [-6, 101], "yaw": 180}]},
 	"talks": [
 		{
 			"id": "shake",
@@ -44,9 +34,8 @@
 				["hanuman", "Is everyone safe, my prince?"],
 				["angada", "All of them. No one is left on the mountain but you."],
 				["hanuman", "Then I can go. I would not have it said that one life was lost for the sake of my leap."],
-				["angada", "And if you do not find her, Hanuman?"],
-				["hanuman", "Then I shall drag Ravana here in chains, or tear up Lanka by its roots. But I shall find her, my prince."],
-				["hanuman", "Keep them alive. I only have to cross the sea. You have to keep hope on this shore."]
+				["angada", "And what is left for us to do?"],
+				["hanuman", "The harder part, my prince. Keep them alive. I only have to cross the sea. You have to keep hope on this shore."]
 			],
 			"calls": "Angada. Come up to me."
 		}

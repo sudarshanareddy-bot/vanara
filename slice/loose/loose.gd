@@ -168,7 +168,7 @@ func _watch_bodies() -> void:
 # ------------------------------------------------------------------ in his hands
 ## What he could lift here, or null.
 func near(h: SliceHero) -> Thing:
-	if held or not h.mover.grounded() or h.mover.floor_kind in ["limb", "perch"] or h.weapon == "tree" or h.attacking() or not h.takedown.is_empty():
+	if held or not h.mover.grounded() or h.mover.floor_kind in ["limb", "perch"] or h.attacking() or not h.takedown.is_empty():
 		return null
 	var best: Thing = null
 	var least := REACH

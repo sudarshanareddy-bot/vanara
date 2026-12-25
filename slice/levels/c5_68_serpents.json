@@ -88,7 +88,7 @@
 			"after": "ring1",
 			"main": true,
 			"done": {"title": "They fall from the rock", "lore": "The nest is just above you."},
-			"what": "chain",
+			"what": "serpent",
 			"by": "blow",
 			"blows": 2,
 			"marks": [[-1, 39], [6, 38], [-11, 51], [-17, 50]],
@@ -140,6 +140,7 @@
 				[["ghoul", -4.0, 72.6], ["scout", 4.2, 66.7], ["ghoul", 1.1, 57.0], ["ghoul", -9.1, 57.0], ["scout", -12.2, 66.7]]
 			],
 			"lost": "They have reached the nest. Again",
+			"intro": "The serpents have not given up, and the mother is still far away.",
 			"clear": [[-4, 64, 9]]
 		},
 		{
@@ -185,8 +186,8 @@
 	"rises": [[-4, 64, 26, 7, 7]],
 	"camps": [],
 	"folk": [
-		{"at": [-1.2, 3], "yaw": 90, "look": "prince", "tint": "7f93a8", "lies": true},
-		{"at": [1.4, 3.6], "yaw": 100, "look": "prince", "who": "lakshmana", "lies": true},
+		{"at": [-1.2, 3], "yaw": 90, "look": "prince", "tint": "7f93a8", "lies": true, "bound": true},
+		{"at": [1.4, 3.6], "yaw": 100, "look": "prince", "who": "lakshmana", "lies": true, "bound": true},
 		{"at": [5.7, -3.3], "yaw": 300, "look": "runner", "tint": "c0a070", "clip": "Idle_Hurt", "when": []},
 		{"at": [1.1, -6.5], "yaw": 350, "look": "king", "tint": "f2d2a4", "clip": "Idle_Hurt", "when": []},
 		{"at": [-4.2, -5.1], "yaw": 39, "look": "jambavan", "who": "jambavan", "clip": "Idle_Hurt", "when": []},

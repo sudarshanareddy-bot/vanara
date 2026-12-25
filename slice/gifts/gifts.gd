@@ -574,26 +574,63 @@ func _use_garuda(h: SliceHero, _dir: Vector3) -> float:
 static func wing_pair(c: Color) -> Node3D:
 	var n := Node3D.new()
 	n.position = Vector3(0, 1.35, -0.22)
+	var m := StandardMaterial3D.new()
+	m.vertex_color_use_as_albedo = true
+	m.vertex_color_is_srgb = true
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.roughness = 0.7
+	m.emission_enabled = true
+	m.emission = c
+	m.emission_energy_multiplier = 0.28
 	for side in [-1.0, 1.0]:
 		var wing := Node3D.new()
 		wing.name = "L" if side < 0 else "R"
 		n.add_child(wing)
-		for i in 9:
-			var f := MeshInstance3D.new()
-			var q := BoxMesh.new()
-			var long := 0.75 + 0.95 * sin((i + 1) / 9.0 * PI * 0.72)
-			q.size = Vector3(0.15, 0.012, long)
-			f.mesh = q
-			var m := StandardMaterial3D.new()
-			m.albedo_color = c.lerp(Color(1, 0.95, 0.8), i / 14.0)
-			m.emission_enabled = true
-			m.emission = c
-			m.emission_energy_multiplier = 0.9
-			f.material_override = m
-			f.position = Vector3(side * (0.22 + i * 0.19), 0.24 * sin(i / 8.0 * PI), -long * 0.42)
-			f.rotation.y = side * -0.11 * i
-			wing.add_child(f)
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var arm := func(k: float) -> Vector3: return Vector3(side * (0.12 + 1.75 * k), 0.30 * sin(k * PI * 0.85), 0.16 * sin(k * PI) - 0.10 * k)
+		for row in 3: # the long flight feathers, and two shorter rows lying over them
+			var many: int = [13, 11, 9][row]
+			for i in many:
+				var k := (i + 0.5) / many
+				var root: Vector3 = arm.call(k) + Vector3(0, 0.014 * row, 0)
+				var long: float = (0.62 + 0.62 * smoothstep(0.35, 0.95, k)) * [1.0, 0.56, 0.3][row]
+				var out := deg_to_rad(lerpf(4.0, 74.0, k * k)) # the last ones point outwards
+				var dir := Vector3(side * sin(out), -0.05, -cos(out))
+				var col := c.darkened(0.42 - 0.18 * row).lerp(Color(1, 0.93, 0.72) if row == 2 else c, 0.25 * row)
+				_plume(st, root, root + dir * long, 0.092 + 0.012 * row, col.darkened(0.10 * (i % 2)), col.lightened(0.22))
+		for i in 6: # the arm that carries them
+			var a: Vector3 = arm.call(i / 6.0)
+			var b: Vector3 = arm.call((i + 1) / 6.0)
+			var w := 0.055 * (1.0 - i / 8.0)
+			for q in [[Vector3(0, w, 0), Vector3(0, 0, w)], [Vector3(0, 0, w), Vector3(0, -w, 0)], [Vector3(0, -w, 0), Vector3(0, 0, -w)], [Vector3(0, 0, -w), Vector3(0, w, 0)]]:
+				_tri(st, a + q[0], b + q[0], b + q[1], c.lightened(0.12))
+				_tri(st, a + q[0], b + q[1], a + q[1], c.lightened(0.12))
+		var f := MeshInstance3D.new()
+		f.mesh = st.commit()
+		f.material_override = m
+		wing.add_child(f)
 	return n
+
+
+## One feather: a blade folded a little along its quill, pointed at the end.
+static func _plume(st: SurfaceTool, a: Vector3, b: Vector3, wide: float, col: Color, tip: Color) -> void:
+	var dir := b - a
+	var side := dir.cross(Vector3.UP).normalized() * wide
+	var mid := a + dir * 0.62 + Vector3(0, 0.02, 0)
+	for s in [-1.0, 1.0]:
+		var low: Vector3 = side * s - Vector3(0, 0.012, 0)
+		_tri(st, a, a + low * 0.5, mid, col)
+		_tri(st, a + low * 0.5, mid + low, mid, col)
+		_tri(st, mid, mid + low, b, tip)
+
+
+static func _tri(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, col: Color) -> void:
+	var up := (b - a).cross(c - a).normalized()
+	for p in [a, b, c]:
+		st.set_color(col)
+		st.set_normal(up if up.y >= 0.0 else -up)
+		st.add_vertex(p)
 
 
 static func flap(w: Node3D, t: float, much := 0.35) -> void:

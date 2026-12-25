@@ -134,6 +134,7 @@
 			"done": {"title": "Five leaves, five notes", "lore": "Together they are a song that a builder made for the one he loved. A stone slides away."},
 			"what": "plate",
 			"marks": [[0, 66], [8, 66], [4, 69], [-10, 75], [-15, 80]],
+			"intro": "The path ends at a blank wall. In the grass lie leaves of gold, and each of them rings when it is touched.",
 			"clear": [[4, 64, 8]]
 		},
 		{
@@ -152,6 +153,7 @@
 			"right": "It holds the plan of the palace",
 			"wrong": "A false chest! It has teeth!",
 			"rounds": [{"at": [[-15, 81], [-12, 82], [-9, 81]], "sign": "shadow", "foes": [["ghoul", -16, 79], ["brute", -8, 79]]}],
+			"intro": "Maya drew a plan of his palace, and locked it away. Beside it he set chests that only seem to be chests.",
 			"clear": [[-12, 78, 7]]
 		},
 		{

@@ -89,6 +89,11 @@ func _ready() -> void:
 		await _frames(5)
 		await load("res://slice/tests/task_tests.gd").new().run(self, lv)
 		return _done()
+	if "part=first" in only: # with [level=<id>] [secs=90] [every=2.5] [skip=0]: the start of a level as a newcomer sees it, in pictures
+		main._begin()
+		await _frames(5)
+		await load("res://slice/tests/walk_tests.gd").new().newcomer(self, lv)
+		return _done()
 	if "part=scene" in only: # with level=<id>, take=<step>: a great moment by itself
 		main._begin()
 		await _frames(5)

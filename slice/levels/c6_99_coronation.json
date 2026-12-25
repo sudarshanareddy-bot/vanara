@@ -93,6 +93,7 @@
 			"right": "My prince! They asked me to tell them how we found her. I told them all of it.",
 			"wrong": "My lord? I am only the cook.",
 			"rounds": [{"at": [[-19, 50], [-16, 52], [-13, 50], [-12, 47]], "sign": "eyes", "foes": []}],
+			"intro": "The king is about to be crowned, and one who deserves to see it is still among the cooks.",
 			"clear": [[-16, 48, 8]]
 		},
 		{

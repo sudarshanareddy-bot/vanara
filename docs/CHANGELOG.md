@@ -24,14 +24,35 @@ Smaller
 - The dust of a heavy blow is one cloud, not separate balls.
 - When Angada falls, the words stand on a dark band, and the picture is dark while he is set back at the lamp.
 - The sign of a god's gift no longer covers the last petals of strength.
-- In the prayer scenes the whole figure of Angada is in the picture (not yet seen on film).
+- In the prayer scenes no wall and no lamp stands before the camera any more (filmed at Indra's stone).
+- Vikata's smoke parts round Angada as he moves, so he is never lost in it. The burning wall of a boss's ground is clear on the side where the camera stands.
+- Leaves close to the camera fold away, so a crown no longer covers half the picture. Thick branches stay.
+- Companions keep two steps away from Angada, also in a fight.
 
 ## Round 19, 25 December, 16:40
 - **The Sun's gift shows where it goes**: a warm fan of light runs out over the ground from Angada's feet, so you see how far it reaches (seen on film).
 - **With something in his arms he no longer climbs by himself.** Brushing a tree or a steep bank with a log used to make him climb it and drop the log. If you jump at the tree he still climbs, and drops it.
 - Looked at again: the fight at the cliff in water. Angada stood on a boulder at the water's edge and his blows still landed on the rakshasa below, so nothing was changed.
 
-## Words, menus and signs (25 December, to be merged into the next build)
+## 0.34.0, "Combo Test 4", 25 December, evening
+- **Frame rate.** Measured without a graphics card, the thinking time per picture is about half of Combo Test 3 (opening level 8.9 to 4.7 ms, The Border 8.4 to 3.1 ms). Rakshasas and animals far away and out of the picture rest; walls are looked up by place; the signs are drawn anew every other picture.
+- **No more jerks at an entrance.** Everybody and everything a level needs (people, bosses, weapons, masks, gifts, sounds) is prepared behind the loading page. In The Border the longest pause fell from 240 to 26 ms, at the first day of the war from 306 to 33 ms.
+- **If the graphics card cannot keep up**, the land is drawn up to a fifth coarser until there is room again. Signs and words stay sharp.
+- **slow_moments.txt** beside the game: every moment under 40 pictures a second, with place and cause. Nothing is sent by itself.
+- **Garuda** is a model of his own: crowned, golden, red wings that beat and glide. He comes out of the sun, heals Rama and Lakshmana, and goes. The serpents are real serpents: on the brothers, round the captains, on the rocks and in the air.
+- **The sea** rises, breaks and runs up the beach (slice/sea.gd). Turtles and dolphins.
+- **Bosses**: ten masks for the Ten-Faced Guard, true shapes for Shuka, Narantaka's horse falls under him.
+- **Coasts and dawns**: Mahendra's cliffs, rocks in the surf and the leap over them, a ravine, real hours before dawn and at sunrise, Sampati, a green parrot.
+- **Words**: the opening says who Rama, Sita and the vanaras are; every order has its reason; the closing films tell their moment once.
+- Mended: in The Border the healer did not speak to one who stood right at the sign.
+- Mended: with an uprooted tree in his arms he could not lift anything, and nothing said why. Now he lets the tree fall and lifts it.
+
+## Words, menus and signs (25 December)
+- Read as a newcomer, all levels: the opening says who Rama, Sita and the vanaras are, and 32 steps that gave an order without a reason now have one line of why.
+- With many blessings the row of petals no longer runs into the power button, and the action prompt stands clear of it.
+- Riddles ("find the real one"): the false servant is the one who will not look at you, as the words say (before, it was the other way round). After a while, or a wrong choice, a hint says what to look for.
+- Closing films tell their moment first and once. "Rama and the Ocean" ends when the shore is empty, and only the film shows the Ocean rising; its last dune now stands over the open sea. Talks, cards and end pages that repeated or gave away a film are gone in nine more levels (the ring, the leap, the jewel, Kumbhakarna, Indrajit, Ravana and others).
+- A long goal stands in two rows, clear of the card in the middle.
 - Every level has a new name, and the player counts them 1 to 46 with no gaps. The number comes from the order of play (SliceCampaign.count); "number" in a level file is only its place in the plan.
 - The page "Levels" is new (slice/ui/level_page.gd): chapters, levels, what each is about, what is done, and one button: Play, Continue or Play again.
 - The sign of an objective floats over the top of the person, thing or building it means (slice/tops.gd), and moves with it. Of many alike out of the picture only the nearest has an arrow.
@@ -50,6 +71,11 @@ Smaller
 - Mended in the story: on the first day Nala has built fourteen yojanas, as Valmiki says (his words said one); Rama no longer calls a bear Nila; the hermit of Mahendra is called a hermit.
 - The button "Next: ..." shows the whole name of the next level.
 - Fixed: two marks of the last race lay in the river; a fallen rakshasa could spoil the check for a fight nearby.
+
+## Round 19, 25 December, 16:40
+- **The Sun's gift shows where it goes**: a warm fan of light runs out over the ground from Angada's feet, so you see how far it reaches (seen on film).
+- **With something in his arms he no longer climbs by himself.** Brushing a tree or a steep bank with a log used to make him climb it and drop the log. If you jump at the tree he still climbs, and drops it.
+- Looked at again: the fight at the cliff in water. Angada stood on a boulder at the water's edge and his blows still landed on the rakshasa below, so nothing was changed.
 
 ## Round 18, 25 December, 16:05
 What the studio review and my own films showed. Each line below was seen on film unless it says otherwise.

@@ -78,6 +78,7 @@
 				"lore": "A lamp moves on the path above. In the rocks beside it, something waits without a lamp."
 			},
 			"up": 5.0,
+			"intro": "From the top of the broken gate the whole path can be seen.",
 			"clear": [[4, 34, 8]]
 		},
 		{
@@ -140,6 +141,7 @@
 			"what": "water",
 			"name": "Bowl of water",
 			"pace": 0.7,
+			"intro": "The pilgrim is too weary to go down to the spring again. He asks for water, to offer to the rising sun.",
 			"clear": [[-6, 68, 8.5]]
 		},
 		{
@@ -200,6 +202,7 @@
 				{"kind": "archer", "at": [7.3, 97.3]},
 				{"kind": "brute", "at": [5.3, 104.7]}
 			],
+			"intro": "The last of Shuka's men hold the summit, and from the summit you can see who stands with Sugriva.",
 			"clear": [[10, 102, 10]]
 		},
 		{

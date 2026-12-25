@@ -77,7 +77,7 @@ for s, n in ((1, "L"), (-1, "R")):
 
 
 # ------------------------------------------------------------------ forms
-def loft(rings, sides, col, weight, close=(True, True), top=None):
+def loft(rings, sides, col, weight, close=(True, True)):
     """rings: (centre, half width, half height, way). Points run round the way."""
     pts = []
     for c, w, h, way in rings:
@@ -204,7 +204,7 @@ NECK = [(-0.38, 1.33, 0.115, 0.12), (-0.50, 1.335, 0.085, 0.088), (-0.61, 1.36, 
 
 def neck_weight(p):
     if p.y > -0.40:
-        return "DEF-spine.003" and {"DEF-spine.003": 0.6, "DEF-neck": 0.4}
+        return {"DEF-spine.003": 0.6, "DEF-neck": 0.4}
     if p.y > -0.56:
         return {"DEF-neck": 1.0}
     if p.y > -0.655:
@@ -579,13 +579,13 @@ def glide(t):
 
 
 # ------------------------------------------------------------------ all together
-if __name__ == "__main__":
+def build(called, form, clips, to):
+    """Mesh, rig and clips of one bird, and out to the file."""
+    global ARM
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.context.scene.render.fps = FPS
-    trunk(); tail(); neck(); head(); collar()
-    for s, n in ((1, "L"), (-1, "R")):
-        leg(s, n); wing(s, n)
-    me = bpy.data.meshes.new("Vulture")
+    form()
+    me = bpy.data.meshes.new(called)
     pts, polys, cols, ws = [], [], [], []
     for p, c, w in faces:
         base = len(pts)
@@ -596,11 +596,11 @@ if __name__ == "__main__":
     for poly, c in zip(me.polygons, cols):
         for i in poly.loop_indices:
             at.data[i].color = (*c, 1.0)
-    mat = bpy.data.materials.new("Vulture")
+    mat = bpy.data.materials.new(called)
     mat.use_nodes = True
     mat.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.86
     me.materials.append(mat)
-    body = bpy.data.objects.new("Vulture", me)
+    body = bpy.data.objects.new(called, me)
     bpy.context.collection.objects.link(body)
     arm = bpy.data.armatures.new("Rig")
     ARM = bpy.data.objects.new("Rig", arm)
@@ -621,7 +621,17 @@ if __name__ == "__main__":
                 body.vertex_groups[n].add([i], k, "REPLACE")
     body.parent = ARM
     body.modifiers.new("Rig", "ARMATURE").object = ARM
-    for name, secs, how in (("idle", 5.0, idle), ("talk", 4.0, talk), ("walk", 1.0, walk), ("bow", 4.0, bow), ("crouch", 3.0, crouch), ("grow", 4.5, grow), ("spread", 3.2, spread), ("flap", 1.3, flap), ("glide", 3.0, glide)):
-        clip(name, secs, how, 2 if secs < 2 else 4)
-    bpy.ops.export_scene.gltf(filepath=sys.argv[-1], export_format="GLB", export_animations=True, export_animation_mode="NLA_TRACKS", export_vertex_color="ACTIVE", export_all_vertex_colors=True, export_force_sampling=True, export_optimize_animation_size=False)
+    for name, secs, how, step in clips:
+        clip(name, secs, how, step)
+    bpy.ops.export_scene.gltf(filepath=to, export_format="GLB", export_animations=True, export_animation_mode="NLA_TRACKS", export_vertex_color="ACTIVE", export_all_vertex_colors=True, export_force_sampling=True, export_optimize_animation_size=False)
     print("OK", sum(len(p) - 2 for p in polys), "triangles,", len(BONES), "bones")
+
+
+def whole():
+    trunk(); tail(); neck(); head(); collar()
+    for s, n in ((1, "L"), (-1, "R")):
+        leg(s, n); wing(s, n)
+
+
+if __name__ == "__main__":
+    build("Vulture", whole, (("idle", 5.0, idle, 4), ("talk", 4.0, talk, 4), ("walk", 1.0, walk, 2), ("bow", 4.0, bow, 4), ("crouch", 3.0, crouch, 4), ("grow", 4.5, grow, 4), ("spread", 3.2, spread, 4), ("flap", 1.3, flap, 2), ("glide", 3.0, glide, 4)), sys.argv[-1])

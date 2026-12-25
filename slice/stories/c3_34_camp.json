@@ -11,7 +11,7 @@
 			}
 		]
 	},
-	"cast": {"jambavan": [{"when": ["!said:wait"], "at": [1.6, 1.6], "yaw": 225}]},
+	"cast": {"jambavan": [{"when": ["!said:wait"], "at": [-4.4, 1.6], "yaw": 225}]},
 	"talks": [
 		{
 			"id": "wait",
