@@ -81,7 +81,7 @@ func lay(kind: String, at: Vector3) -> Thing:
 
 
 ## What lives, or is holy, or would spill, is held in his arms and set down. It is never thrown.
-const GENTLE := {"child": [1.0, 0.36, 0.13], "chick": [1.12, 0.36, 0.1], "turtle": [0.92, 0.62, 0.34], "jar": [0.98, 0.42, 0.2], "water": [0.98, 0.42, 0.2],
+const GENTLE := {"flame": [1.02, 0.5, 0.05], "child": [1.0, 0.36, 0.13], "chick": [1.12, 0.36, 0.1], "turtle": [0.92, 0.62, 0.34], "jar": [0.98, 0.42, 0.2], "water": [0.98, 0.42, 0.2],
 	"honey": [0.98, 0.42, 0.2], "diya": [1.12, 0.42, 0.09], "herb": [1.08, 0.4, 0.09], "sandalwood": [0.98, 0.42, 0.3]} ## how high, how far before him, half as wide
 
 

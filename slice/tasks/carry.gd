@@ -108,6 +108,7 @@ func tick(dt: float) -> bool:
 	if d.fades > 0.0:
 		if lv.loose.held in _things and lv.loose.held != null:
 			_life -= dt / float(d.fades)
+			_glow(lv.loose.held)
 			if _life <= 0.0:
 				_life = 1.0
 				lv.hud.toast(d.lost)
@@ -134,6 +135,16 @@ func tick(dt: float) -> bool:
 		_lay()
 	lv.hud.objective("%s    %d / %d%s" % [d.goal, placed, d.items.size(), "    Flame %d%%" % int(_life * 100.0) if d.fades > 0.0 else ""])
 	return true
+
+
+## A flame lights the ground round him, less and less as it dies.
+func _glow(t: SliceLoose.Thing) -> void:
+	for l in t.node.get_children():
+		if l is OmniLight3D:
+			var k := 0.3 + 0.7 * clampf(_life, 0.0, 1.0)
+			l.light_color = Color(1.0, 0.62, 0.28)
+			l.omni_range = 11.0 * k
+			l.light_energy = 4.5 * k * (1.0 + 0.07 * sin(lv.elapsed * 13.0) + 0.05 * sin(lv.elapsed * 23.0))
 
 
 static func _flat(a: Vector3, b: Vector3) -> float:

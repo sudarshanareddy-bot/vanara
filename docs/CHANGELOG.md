@@ -106,6 +106,7 @@ My choice: some lines are ours, not Valmiki's, to join the verses: Vibhishana's 
 - **Narantaka and Indrajit could stop fighting.** When Angada stood close to them they ran out of moves they were allowed to use, and stood there until he walked off. Now a boss always has an answer, or gives ground. The test player checks it in every boss fight.
 - In the honey feast Nila said words that belong to Dadhimukha. He has his own now, my choice: "Now a son of Fire, my prince!"
 - Maya's golden weights are golden. They were blocks of grey stone.
+- In the dark cave the flame Angada carries lights the ground round him, and the light shrinks as the flame dies. It gave almost none.
 - A new guide comes with the build, with what to look at first.
 
 ### 25 December 2026, 05:05
