@@ -71,7 +71,7 @@ static func _baked(file: String) -> ArrayMesh:
 
 
 static func there(file: String) -> bool:
-	return FileAccess.file_exists(file) or ResourceLoader.exists(file.trim_suffix(".json") + ".res")
+	return SliceCharacters.has_model(SliceCharacters.name_of(file)) or FileAccess.file_exists(file) or ResourceLoader.exists(file.trim_suffix(".json") + ".res")
 
 
 static func _data(file: String) -> Dictionary:
@@ -82,6 +82,8 @@ static func _data(file: String) -> Dictionary:
 
 ## `made_on`: the bones the shape was made on, when they are not the ones it goes on.
 static func body(skel: Skeleton3D, file: String, made_on: Skeleton3D = null, hands := [], moving := false) -> MeshInstance3D:
+	if made_on == null and SliceCharacters.has_model(SliceCharacters.name_of(file)): # an artist has made him
+		return SliceCharacters.put(skel, SliceCharacters.name_of(file), hands)
 	var ready := _baked(file) if not moving else null
 	var d: Dictionary = ready.get_meta("d") if ready else _data(file)
 	var shift: float = d.get("shift", 0.0)
@@ -182,8 +184,8 @@ static func _mace(hero: SliceHero) -> void:
 		for m in SliceActor._all(to, "MeshInstance3D"):
 			m.visible = false
 		to.add_child(PolyArms.make(w[1]))
-	var d := _data("res://slice/poly/cast/angada_empty.json")
-	if PolyGame.on and d.has("held"):
+	if PolyGame.on and hero.skel.has_meta("held"):
+		var d := {"held": hero.skel.get_meta("held")}
 		var wrist := hero.skel.get_bone_global_rest(hero.skel.find_bone("DEF-hand.R"))
 		a.grip.origin = wrist.affine_inverse() * (wrist.origin + Vector3(d.held.R[0], d.held.R[1], d.held.R[2]))
 		wrist = hero.skel.get_bone_global_rest(hero.skel.find_bone("DEF-hand.L"))

@@ -1,0 +1,28 @@
+{
+	"plays": {
+		"healer": {"is": "sushena"},
+		"queen_bees": {"is": "honey"},
+		"indrajit": {"is": "r_indrajit"},
+		"general": {"is": "r_general"},
+		"rakshasa": {"is": "r_courtier"},
+		"shuka": {"is": "r_shuka"},
+		"runner": {"is": "messenger", "tall": 1.74},
+		"king": {"is": "sugriva"},
+		"queen": {"is": "tara"},
+		"prince": {"is": "lakshmana"},
+		"lady": {"is": "sita"},
+		"worker2": {"is": "nala", "tall": 1.8},
+		"worker4": {"is": "soldier", "tall": 1.78}
+	},
+	"crowds": {
+		"runner": ["hillman1", "scout", "hillman2", "soldier", "messenger", "gandhamadana", "elder"],
+		"chapala": ["maid1", "maid2", "mother"],
+		"jambavan": ["bear"],
+		"prince": ["citizen1", "citizen2", "citizen3"],
+		"lady": ["woman1", "woman2", "woman3"]
+	},
+	"by_colour": {
+		"prince": {"7f93a8": "rama", "9db2c8": "rama"},
+		"king": {"fff0cc": "vali"}
+	}
+}

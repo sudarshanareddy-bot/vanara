@@ -74,6 +74,10 @@ Learned from building the first two. Worth reading before the first click.
   a guard walks, not farther).
 - **A lamp before anything hard,** and about one a minute and a half of play.
 - **A step is 1 to 3 minutes.** Four or five steps make a level of 8 to 12.
+- **No model goes in unseen.** Every building, statue, plant and prop is looked at
+  from the player's camera, from above and from all sides before it is placed;
+  `docs/TEMPLES.md`, "See it before anyone else does", says how. After placing,
+  walk the level with your eyes: `--slice-lush level=<id> tag=tour at=x,z_x,z`.
 - **Say where the story comes from.** `source` is "Valmiki", "Later tradition" or
   "Side story", and nobody from the Ramayana does what they never would.
 
