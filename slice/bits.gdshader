@@ -87,6 +87,7 @@ void vertex() {
 					p.y *= 1.0 + INSTANCE_CUSTOM.z * min(length(vel) * 0.35, 6.0);
 				}
 			}
+			big *= smoothstep(0.3, 4.5, distance(at + way, CAMERA_POSITION_WORLD)); // none grows huge before the lens
 			p = m * p * size * big + way;
 			n = m * n;
 			round_ = (VIEW_MATRIX * vec4(m * normalize(VERTEX), 0.0)).xyz;

@@ -139,9 +139,9 @@ func answer() -> Dictionary:
 		second.do.garuda = {"clip": "flap", "go": [0.4, 4.6, -7.0], "over": second.secs}
 		second.till = [0, 3.4, 0.0]
 	var turn := atan2(to.x, to.z)
-	var first_ := {"secs": 3.4, "from": [2.05, 1.25, 0.25], "to": [1.75, 1.2, 0.6], "at": [0, 1.0, 2.1], "till": [0, 0.95, 2.1], "fov": 42, "says": ["Angada", g.pray],
+	var first_ := {"secs": 3.4, "from": [4.4, 1.6, 5.4], "to": [3.8, 1.45, 4.9], "at": [0, 0.85, 1.3], "till": [0, 0.8, 1.4], "fov": 42, "says": ["Angada", g.pray],
 		"do": {"angada": {"kneel": 1, "slowly": true, "bend": 0.4}}}
-	var third := {"secs": 3.0, "from": [0.95, 1.55, 0.1], "to": [0.7, 1.6, 0.5], "at": [0, 1.55, 2.1], "till": [0, 1.62, 2.1], "fov": 36,
+	var third := {"secs": 3.0, "from": [2.9, 1.5, -0.9], "to": [2.4, 1.45, -0.6], "at": [0, 0.95, 2.0], "till": [0, 1.0, 2.0], "fov": 46,
 		"do": {"angada": {"kneel": 0, "bend": 0.0, "clip": "Idle", "hands": {"L": ["angada", 0.13, 1.18, 0.42], "R": ["angada", -0.13, 1.18, 0.42]}}},
 		"fx": [[0.1, "lamp", [0, 1.24, 1.66], 0.45, c], [0.3, own[0], [0, 1.3, 1.66], 0.4], [0.4, "sound:bell", -5.0, 1.2]]}
 	for shot: Dictionary in [first_, second, third]:

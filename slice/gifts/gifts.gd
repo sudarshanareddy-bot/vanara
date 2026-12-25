@@ -433,12 +433,62 @@ func _use_varuna(h: SliceHero, dir: Vector3) -> float:
 
 func _floe(p: Vector3, turn: float) -> void:
 	var y := SliceCountry.WATER
-	var n := _slab(Vector3(1.5, 0.35, 1.7), Color(0.72, 0.92, 1.0, 0.82), 0.12)
+	var rng := RandomNumberGenerator.new()
+	var n := floe(rng, 2.1)
 	lv.add_child(n)
 	n.position = Vector3(p.x, y - 0.02, p.z)
-	n.rotation.y = turn + randf_range(-0.12, 0.12)
 	var b := lv.world.add_box(Vector2(p.x, p.z), Vector2(0.78, 0.88), turn, y - 0.6, y + 0.14)
 	_made.append({"box": b, "node": n, "t": 14.0, "ice": true})
+
+
+const ICE := """
+shader_type spatial;
+uniform sampler2D noise : repeat_enable, filter_linear_mipmap;
+varying vec3 wp;
+void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
+void fragment() {
+	float a = texture(noise, wp.xz * 0.11).r;
+	float b = texture(noise, wp.zx * 0.19 + 0.3).r;
+	float crack = 1.0 - smoothstep(0.004, 0.022, abs(a - b));
+	float frost = smoothstep(0.42, 0.66, texture(noise, wp.xz * 0.5).r);
+	vec3 c = mix(vec3(0.16, 0.36, 0.46), vec3(0.62, 0.76, 0.82), frost * 0.75);
+	ALBEDO = mix(c, vec3(0.8, 0.9, 0.94), crack * 0.8);
+	ROUGHNESS = mix(0.16, 0.7, max(frost, crack));
+	SPECULAR = 0.6;
+}
+"""
+
+static var _ice: ShaderMaterial
+
+
+## A plate of ice as wide as `wide`, no two broken alike.
+static func floe(rng: RandomNumberGenerator, wide: float) -> MeshInstance3D:
+	if _ice == null:
+		_ice = ShaderMaterial.new()
+		_ice.shader = Shader.new()
+		_ice.shader.code = ICE
+		_ice.set_shader_parameter("noise", SliceArena._smoke())
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var n := rng.randi_range(5, 7)
+	var rim: Array[Vector3] = []
+	for i in n:
+		var a := TAU * (i + rng.randf_range(-0.28, 0.28)) / n
+		rim.append(Vector3(cos(a), 0, sin(a)) * wide * 0.5 * rng.randf_range(0.82, 1.12))
+	for i in n:
+		var p := rim[i]
+		var q := rim[(i + 1) % n]
+		var side := (q - p).cross(Vector3.DOWN).normalized()
+		for v: Array in [[Vector3(0, 0.12, 0), Vector3.UP], [p + Vector3(0, 0.1, 0), Vector3.UP], [q + Vector3(0, 0.1, 0), Vector3.UP],
+				[p + Vector3(0, 0.1, 0), side], [p * 1.06 - Vector3(0, 0.25, 0), side], [q + Vector3(0, 0.1, 0), side],
+				[q + Vector3(0, 0.1, 0), side], [p * 1.06 - Vector3(0, 0.25, 0), side], [q * 1.06 - Vector3(0, 0.25, 0), side]]:
+			st.set_normal(v[1])
+			st.add_vertex(v[0])
+	var m := MeshInstance3D.new()
+	m.mesh = st.commit()
+	m.material_override = _ice
+	m.set_meta("dressed", true)
+	return m
 
 
 func _slab(size: Vector3, c: Color, rough := 0.9) -> MeshInstance3D:

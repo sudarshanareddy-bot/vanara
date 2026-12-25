@@ -362,11 +362,11 @@ static func burst(parent: Node, pos: Vector3, kind: String, dir := Vector3.UP, p
 	var many := sqrt(clampf(power, 0.2, 4.0))
 	match kind:
 		"ichor":
-			b.throw("drop", int(16 * power), pos, {"dir": dir, "spread": 50.0, "speed": [2.5 * power, 7.0 * power], "fall": 15.0, "drag": 0.8, "life": [0.45, 0.9], "size": [0.05, 0.11],
+			b.throw("drop", int(16 * power), pos, {"dir": dir, "spread": 50.0, "speed": [2.5 * power, 7.0 * power], "fall": 15.0, "drag": 0.8, "life": [0.45, 0.9], "size": [0.035, 0.08],
 				"long": 0.8, "floor": low, "colours": [Color(0.34, 0.02, 0.02), Color(0.22, 0.01, 0.015), Color(0.45, 0.05, 0.03)]})
 		"ash":
 			# burnt flakes that climb with the heat, like paper from a fire: never lumps
-			b.throw("leaf", int(34 * power), pos, {"spread": 80.0, "speed": [0.5, 2.2 * many], "round": 0.5 * power, "high": 0.7 * power, "fall": -1.1, "drag": 1.7, "life": [0.9, 2.1], "size": [0.05, 0.15 * many], "spin": 1.6,
+			b.throw("leaf", int(34 * power), pos, {"spread": 80.0, "speed": [0.5, 2.2 * many], "round": 0.5 * power, "high": 0.7 * power, "fall": -1.1, "drag": 1.7, "life": [0.9, 2.1], "size": [0.03, 0.085 * many], "spin": 1.6,
 				"colours": [Color(0.1, 0.09, 0.09), Color(0.2, 0.17, 0.15), Color(0.32, 0.27, 0.23), Color(0.55, 0.2, 0.06)]})
 			b.throw("glow", int(12 * power), pos, {"spread": 80.0, "speed": [1.0, 4.0 * power], "round": 0.3 * power, "high": 0.6 * power, "fall": -1.5, "drag": 1.8, "life": [0.5, 1.4], "size": [0.03, 0.07],
 				"colours": [Color(2.4, 0.9, 0.2), Color(1.8, 0.35, 0.08)]})
@@ -374,7 +374,7 @@ static func burst(parent: Node, pos: Vector3, kind: String, dir := Vector3.UP, p
 			# a column that hides a man for a moment and then tears apart: many small wisps
 			b.throw("puff", int(64 * many), pos, {"spread": 28.0, "speed": [0.8, 3.4 * many], "round": 0.4 * many, "high": 1.0 * many, "out": [0.2, 1.3 * many], "ring": 0.2, "fall": -0.9, "drag": 2.2, "life": [0.4, 1.3], "size": [0.1, 0.27], "long": 2.1, "spin": 0.3,
 				"colours": [Color(0.4, 0.34, 0.29), Color(0.3, 0.255, 0.22), Color(0.5, 0.43, 0.37), Color(0.21, 0.18, 0.16)]})
-			b.throw("leaf", int(14 * power), pos, {"spread": 80.0, "speed": [0.6, 2.6 * many], "round": 0.6 * many, "high": 0.9 * many, "fall": -1.0, "drag": 1.6, "life": [0.7, 1.7], "size": [0.05, 0.13], "spin": 1.6,
+			b.throw("leaf", int(14 * power), pos, {"spread": 80.0, "speed": [0.6, 2.6 * many], "round": 0.6 * many, "high": 0.9 * many, "fall": -1.0, "drag": 1.6, "life": [0.7, 1.7], "size": [0.03, 0.08], "spin": 1.6,
 				"colours": [Color(0.1, 0.09, 0.09), Color(0.55, 0.2, 0.06)]})
 		"sparks":
 			b.throw("glow", int(12 * power), pos, {"dir": dir, "spread": 75.0, "speed": [4.0 * power, 12.0 * power], "fall": 16.0, "drag": 3.0, "life": [0.16, 0.42], "size": [0.03, 0.06], "long": 1.2, "floor": low,
