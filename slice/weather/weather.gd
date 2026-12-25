@@ -121,6 +121,14 @@ func _own(s: Dictionary) -> Dictionary:
 	s.fog_thick += r.haze
 	s.fog *= air
 	s.shade *= air
+	if PolyGame.on: # plain planes of colour drink the light: less amber and less haze, so that every hue stays itself
+		var white: float = 0.45 * (1.0 - s.night)
+		s.sun = s.sun.lerp(Color(1.0, 0.93, 0.84), white)
+		s.fog = s.fog.lerp(Color(0.80, 0.84, 0.90), white)
+		s.mist_col = s.mist_col.lerp(Color(0.92, 0.94, 0.97), white)
+		s.fog_thick *= 0.7
+		s.mist *= 0.65
+		s.colour = lerpf(s.colour, 1.06, 0.6)
 	return s
 
 

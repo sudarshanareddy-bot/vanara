@@ -35,6 +35,16 @@ My choice: some lines are ours, not Valmiki's, to join the verses: Vibhishana's 
 
 ## The people and the polygon look (combo build)
 
+### 25 December 2026, 04:15
+- Clearer light in the combo look: less amber and less haze in the evening and in the golden cave, so that people and rakshasas keep their own colours (My choice).
+- Ravana's court: the camera stands beside the king, no longer behind his back, and the gold face above the throne is gone (it sat like an eleventh head).
+- Vikata as smoke is dark smoke with embers at its edge; he looked like white plaster.
+- To pray, Angada lays his weapon on the ground beside him. The light of the god is a thin shaft and no longer fills the picture with white.
+- Rings on the water are soft swells.
+- No skin shows any more between the cloths of those who bend low, Kumbhakarna above all.
+- The Makara rises without a stop of half a second.
+- A robot walked through all 45 levels in the combo look: every step can be done.
+
 ### 25 December 2026, 03:45
 - All twelve bosses filmed move by move in the new look, and what looked wrong was mended:
   - Narantaka sat in the air above his horse; now he sits in the saddle through every blow.
