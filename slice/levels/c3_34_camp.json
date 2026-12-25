@@ -177,7 +177,7 @@
 			"main": true,
 			"done": {"title": "Morning", "lore": "The sun rises, and no one is lost. Jambavan bows his white head to the prince."},
 			"at": [0, 2],
-			"what": "lamp",
+			"what": "campfire",
 			"name": "The camp fire",
 			"hp": 340,
 			"every": 22,

@@ -102,14 +102,21 @@ static func parts(kind: String) -> Array:
 			for i in 7:
 				out.append(["ring", [0.17, 0.05], [0.2 + i * 0.22, 0.95 - i * 0.12, 0], IRON, [90.0 * (i % 2), 0, 20]])
 			return out
-		"banner":
-			return [["rod", [0.06, 0.05, 3.4], [0, 1.7, 0], WOOD, []], ["box", [1.1, 0.8, 0.04], [0.58, 2.85, 0], Color(0.95, 0.5, 0.08), []], ["ball", [0.12], [0, 3.45, 0], BRASS, []], ["ball", [0.2, 0.4], [0.6, 2.85, 0], Color(1.0, 0.85, 0.4), []]]
-		"black_banner":
-			return [["rod", [0.06, 0.05, 3.4], [0, 1.7, 0], DARK, []], ["box", [1.1, 0.8, 0.04], [0.58, 2.85, 0], Color(0.12, 0.03, 0.04), []], ["ball", [0.2, 0.4], [0.6, 2.85, 0], RED, []]]
+		"banner", "black_banner": # made by SliceBanner
+			return []
 		"mortar": # the healer's stone: a block, a bowl hewn into it, leaves, jars; the pestle comes last
 			return [["box", [0.8, 0.42, 0.62], [0, 0.21, 0], Color(0.47, 0.45, 0.42), []], ["rod", [0.24, 0.17, 0.2], [0, 0.5, 0], Color(0.36, 0.34, 0.32), []], ["rod", [0.19, 0.19, 0.02], [0, 0.601, 0], Color(0.24, 0.4, 0.13), []],
 				["ball", [0.11, 0.2], [0.3, 0.52, 0.18], Color(0.62, 0.3, 0.16), []], ["ball", [0.09, 0.17], [0.32, 0.5, -0.05], Color(0.7, 0.38, 0.2), []], ["ball", [0.16, 0.05], [-0.28, 0.44, 0.14], Color(0.26, 0.46, 0.14), []],
 				["rod", [0.05, 0.035, 0.36], [0.05, 0.72, 0], Color(0.4, 0.38, 0.35), [0, 0, -12]]]
+		"campfire": # crossed logs in a ring of stones; whoever lights it adds the fire
+			var out := [["rod", [0.62, 0.5, 0.05], [0, 0.03, 0], Color(0.07, 0.06, 0.055), []]]
+			for i in 11:
+				var a := TAU * i / 11.0
+				out.append(["rock", [0.15 + 0.03 * sin(i * 2.7), i % 3], [cos(a) * 0.68, 0.05, sin(a) * 0.68], STONE, [0, i * 67, 0]])
+			for i in 7:
+				var a := TAU * i / 7.0
+				out.append(["rod", [0.075, 0.055, 0.95], [cos(a) * 0.27, 0.36, sin(a) * 0.27], [WOOD, DARK, WOOD.darkened(0.2)][i % 3], [33, rad_to_deg(atan2(-cos(a), -sin(a))), 0]])
+			return out
 		"brazier":
 			return [["rod", [0.3, 0.12, 0.3], [0, 0.15, 0], IRON, []], ["rod", [0.06, 0.06, 0.7], [0, 0.5, 0], IRON, []], ["rod", [0.16, 0.42, 0.3], [0, 0.95, 0], BRASS.darkened(0.3), []]]
 		"altar":
@@ -161,6 +168,8 @@ static func parts(kind: String) -> Array:
 
 static func make(kind: String, glow := false) -> Node3D:
 	var root := Node3D.new()
+	if kind in ["banner", "black_banner"]:
+		root.add_child(SliceBanner.make("rama" if kind == "banner" else "lanka"))
 	for p in parts(kind):
 		if p[0] == "fire":
 			var f := SliceFx.fire(p[1][0], true)

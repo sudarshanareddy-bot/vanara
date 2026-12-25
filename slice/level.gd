@@ -438,6 +438,7 @@ uniform vec3 sand_col : source_color = vec3(0.62, 0.5, 0.33);
 uniform float paved = 0.0; // 1: the paths are laid with slabs, 2: everything is
 uniform vec3 slab : source_color = vec3(0.5, 0.45, 0.37);
 uniform float sand = -99.0; // ground lower than this is beach
+uniform float landfall = 9999.0; // south of this the bridge has reached the land: red sand
 varying vec3 wp;
 varying vec3 wn;
 varying vec3 pc;
@@ -462,7 +463,12 @@ void fragment() {
 	float tiled = 0.0;
 	if (paved > 0.5) {
 		// hewn slabs, laid in rows, each a little different; the big ones of the bridge are rough
-		tiled = paved > 1.5 ? 1.0 : smoothstep(0.35, 0.6, path);
+		tiled = paved > 1.5 ? 1.0 - smoothstep(-0.35, 0.35, (wp.z - landfall) * 0.35 + (m - 0.5) * 5.0 + (texture(mask, wp.xz * 0.12).r - 0.5) * 2.0) : smoothstep(0.35, 0.6, path);
+		if (paved > 1.5 && tiled < 1.0) { // wind-blown, in low ripples, darker where it lies thin on the stone
+			float ripple = sin(wp.z * 5.2 + texture(mask, wp.xz * 0.06).r * 22.0);
+			a = vec3(0.33, 0.125, 0.065) * mix(0.72, 1.12, smoothstep(0.25, 0.75, texture(mask, wp.xz * 0.09).r)) * (0.94 + 0.07 * ripple) * mix(0.6, 1.0, smoothstep(0.7, 0.0, tiled));
+			n = vec3(0.5, 0.5 + 0.07 * cos(wp.z * 5.2 + texture(mask, wp.xz * 0.06).r * 22.0), 0.99);
+		}
 		vec2 size = paved > 1.5 ? vec2(2.7, 1.9) : vec2(1.5, 1.5);
 		vec2 q = wp.xz / size + (texture(mask, wp.xz * 0.11).rg - 0.5) * (paved > 1.5 ? 0.22 : 0.05);
 		q.x += 0.5 * mod(floor(q.y), 2.0);
@@ -525,6 +531,7 @@ void fragment() {
 	mat.set_shader_parameter("earth_tint", SliceRealm.vec(r.earth))
 	mat.set_shader_parameter("sand", r.sand)
 	mat.set_shader_parameter("paved", float(plan.d.get("paved", r.paved)))
+	mat.set_shader_parameter("landfall", float(plan.d.get("landfall", 9999.0)))
 	mat.set_shader_parameter("slab", SliceRealm.col(plan.d.get("slab", r.slab)))
 	SliceBoulders.dress(mat)
 	var nt := NoiseTexture2D.new()
@@ -1453,40 +1460,10 @@ func _build_story_props() -> void:
 
 
 func war_stake(at: Vector3) -> void:
-	var wood := StandardMaterial3D.new()
-	wood.albedo_color = Color(0.08, 0.05, 0.035)
-	wood.roughness = 0.9
-	var cloth := StandardMaterial3D.new()
-	cloth.albedo_color = Color(0.22, 0.03, 0.02)
-	cloth.roughness = 1.0
-	cloth.cull_mode = BaseMaterial3D.CULL_DISABLED
-	var stake := MeshInstance3D.new()
-	var cy := CylinderMesh.new()
-	cy.top_radius = 0.02
-	cy.bottom_radius = 0.07
-	cy.height = 3.2
-	stake.mesh = cy
-	stake.material_override = wood
-	stake.position = at + Vector3(0, 1.5, 0)
-	stake.rotation = Vector3(randf_range(-0.15, 0.15), 0, randf_range(-0.15, 0.15))
-	add_child(stake)
-	var ban := MeshInstance3D.new()
-	var q := QuadMesh.new()
-	q.size = Vector2(0.6, 1.3)
-	ban.mesh = q
-	ban.material_override = cloth
-	ban.position = Vector3(0.32, 0.7, 0)
-	stake.add_child(ban)
-	var skull := MeshInstance3D.new()
-	var sp := SphereMesh.new()
-	sp.radius = 0.12
-	sp.height = 0.26
-	skull.mesh = sp
-	var bone := StandardMaterial3D.new()
-	bone.albedo_color = Color(0.42, 0.37, 0.3)
-	skull.material_override = bone
-	skull.position = Vector3(0, 1.65, 0)
-	stake.add_child(skull)
+	var b := SliceBanner.make("camp")
+	b.position = at - Vector3(0, 0.1, 0)
+	b.rotation = Vector3(randf_range(-0.12, 0.12), randf_range(-0.5, 0.5), randf_range(-0.12, 0.12))
+	add_child(b)
 
 
 ## The great diya shrine; its lamp has "great": true in the file.
