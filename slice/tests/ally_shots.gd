@@ -57,10 +57,16 @@ func _fight() -> void:
 	if "near" in OS.get_cmdline_user_args():
 		h.position = Vector3(5.0, 0, 5.0)
 		h.mover.place(h.position)
-		watch = Vector3(0.6, 1.0, 5.4)
+		for i in 26: # the camera keeps the two of them in the picture
+			if not is_instance_valid(ally) or not is_instance_valid(foe):
+				print("GONE ", i, " ally ", is_instance_valid(ally), " foe ", is_instance_valid(foe))
+				break
+			watch = ally.position.lerp(foe.position, 0.35) + Vector3(0, 1.0, 0)
+			far_off = clampf(ally.position.distance_to(foe.position) * 0.8 + 2.6, 4.0, 9.0)
+			await _wait(0.25)
 	else:
 		_foe(Vector3(3.4, 0, 6.6), 500.0, false)
-	await _wait(6.5)
+		await _wait(6.5)
 	watch = Vector3.ZERO
 	foe = null
 

@@ -86,6 +86,13 @@ static func parts(kind: String) -> Array:
 				["box", [0.042, 0.007, 0.012], [0.042, 0.565, 0.139], Color(0.12, 0.06, 0.04), [0, 16, -8]], ["box", [0.042, 0.007, 0.012], [-0.042, 0.565, 0.139], Color(0.12, 0.06, 0.04), [0, -16, 8]],
 				["ball", [0.04, 0.07], [0.125, 0.57, 0.0], Color(0.6, 0.41, 0.3), []], ["ball", [0.04, 0.07], [-0.125, 0.57, 0.0], Color(0.6, 0.41, 0.3), []],
 				["box", [0.05, 0.36, 0.02], [0.05, 0.27, 0.2], wool.lightened(0.12), [-6, 0, 28]]]
+		"bier": # a slab of the field, squared for one who is mourned, flowers at its foot
+			var out := [["box", [2.2, 0.3, 0.98], [0, 0.15, 0], Color(0.5, 0.47, 0.43), []], ["box", [2.5, 0.12, 1.3], [0, 0.05, 0], Color(0.42, 0.39, 0.36), []]]
+			out.append(["ball", [0.24, 0.17], [0.72, 0.31, 0], Color(0.6, 0.16, 0.1), []]) # a cushion under the head
+			for i in 44: # one long string of marigolds along the stone
+				var x := -1.08 + i * 0.05
+				out.append(["ball", [0.034, 0.055], [x, 0.24 - 0.09 * absf(sin(x * 3.6)), -0.515], [Color(0.95, 0.5, 0.06), Color(0.88, 0.36, 0.05)][i % 2], []])
+			return out
 		"cage":
 			var out := [["rod", [0.62, 0.62, 0.08], [0, 0.05, 0], DARK, []], ["ring", [0.6, 0.05], [0, 0.7, 0], DARK, []], ["rod", [0.62, 0.04, 0.36], [0, 1.45, 0], DARK, []], ["ball", [0.13, 0.24], [0.1, 0.32, 0], Color(0.15, 0.4, 0.75), []], ["ball", [0.12, 0.22], [-0.2, 0.3, 0.1], Color(0.8, 0.35, 0.1), []]]
 			for i in 10:
@@ -180,7 +187,16 @@ static func make(kind: String, glow := false) -> Node3D:
 		root.add_child(SliceSerpent.feather())
 	if kind == "coils":
 		root.add_child(SliceSerpent.coil())
-	for p in parts(kind):
+	if kind in ["shroud", "shroud_fallen"]: # over one who lies on the bier; and when nobody lies under it any more
+		var c := MeshInstance3D.new()
+		c.mesh = _shroud(1.0 if kind == "shroud" else 0.0)
+		var linen := StandardMaterial3D.new()
+		linen.albedo_color = Color(0.60, 0.565, 0.49)
+		linen.roughness = 0.95
+		linen.cull_mode = BaseMaterial3D.CULL_DISABLED
+		c.material_override = linen
+		root.add_child(c)
+	for p in parts("bier" if kind in ["shroud", "shroud_fallen"] else kind):
 		if p[0] == "fire":
 			var f := SliceFx.fire(p[1][0], true)
 			f.position = Vector3(p[2][0], p[2][1], p[2][2])
@@ -234,6 +250,35 @@ static func make(kind: String, glow := false) -> Node3D:
 		l.position.y = 1.1
 		root.add_child(l)
 	return root
+
+
+## A white cloth over the bier (its top lies at 0.3): from the feet at -x up to the
+## breast. full 1: somebody lies under it; 0: it has sunk on to the stone.
+static func _shroud(full: float) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_smooth_group(-1)
+	const N := 16
+	const K := 14
+	var at := func(i: int, k: int) -> Vector3:
+		var x := lerpf(-1.08, 0.06, float(i) / N)
+		var z := lerpf(-0.72, 0.72, float(k) / K)
+		var body := 0.0
+		for b in [[-0.86, 0.60, 0.20, 0.36], [-0.50, 0.49, 0.28, 0.32], [-0.08, 0.40, 0.30, 0.30]]: # the hem over her feet, knees, hips: where, how high, how long, how wide
+			body = maxf(body, b[1] * exp(-pow((x - b[0]) / b[2], 2.0) * 0.5) * exp(-pow(absf(z) / b[3], 3.0)))
+		var fold := (sin(x * 23.0 + z * 9.0) * 0.5 + sin(x * 11.0 - z * 17.0)) * 0.009
+		var over := maxf(0.0, absf(z) - 0.5) # what hangs down beside the stone
+		return Vector3(x, 0.312 + body * full + absf(fold) * (1.0 if full > 0.0 else 2.6) - over * 1.15, signf(z) * minf(absf(z), 0.505 + over * 0.12 + fold * 1.5))
+	for i in N:
+		for k in K:
+			var a: Vector3 = at.call(i, k)
+			var b: Vector3 = at.call(i + 1, k)
+			var c: Vector3 = at.call(i + 1, k + 1)
+			var e: Vector3 = at.call(i, k + 1)
+			for v in [a, b, c, a, c, e]:
+				st.add_vertex(v)
+	st.generate_normals()
+	return st.commit()
 
 
 static func _hull(long: float, wide: float, deep: float) -> ArrayMesh:

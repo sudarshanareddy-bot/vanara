@@ -3,47 +3,29 @@
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
 
-## Round 20, 25 December, 21:35
+## Round 21, 25 December, 22:40
 Frame rate (after "frame rate drops")
-- **Nothing is prepared in the middle of a fight any more** (slice/warm.gd). A boss's body, enemies who come later, dust, sparks, marks on the ground, the gods' gifts and the sounds used to be fetched at the moment they first appeared, and the picture stood still. Now that happens while the level loads. Measured on Claude's machine without a graphics card: Narantaka's arrival 324 thousandths of a second, now 2; first day of the war 306, now 33; border level 219, now 16.
-- **Crouching near a camp stuttered** about ten times a second, because the field of view of every guard was worked out in one go. Now only the one you see, a few rays at a time: 8.4 thousandths, now 0.8.
 - **People outside the picture rest** until the camera comes near them. In the army's camp that halves the work (4.3 thousandths of a second a picture, now 2.1).
 - **Stones, spears and arrows are copied, not built anew** at every shot: 6 to 8 thousandths, now under 3.
 
 Mended
 - With two pits open, falling into one dragged Angada across the whole map to the other. Found by the robot that presses buttons at random.
 - Rakshasas who leap after Angada no longer land inside a wall.
-
-Bosses
-- **Ten new masks for the Ten-Faced Guard**, stern and cut in flat planes, each after the power it stole: smoke, liar, dead wood, bull, fire, earth, mountain, serpent, iron, and Vali with closed eyes. The one he fights with comes forward on to his face; the beaten ones hang dark and cracked. At the end the last face breaks, the body is gone, and masks and ring fall to the ground: nobody was behind them (my choice).
-- His fire lanes give a little more time and wider gaps (my choice).
-- **Narantaka's horse** stays under him, and falls when he loses it. **Shuka** really wears the body of each shape he takes: the Shadow Seizer, Indrajit, Vali.
-- The film after a last blow stands beside the fallen boss, not over him. No pillar stands before the camera in these pictures.
-- The great banyan round Indrajit has real heads of leaves instead of dark balls, and they fold away before the camera.
+- **No boss gives the same blow three times running.** If nothing else fits from where he stands, he changes his ground first. Diamond Tusk could strike the same spot six times.
+- **Level 34**: the rakshasas come only after the talk with Rama, who has just risen from death. Before, they fought round him while he spoke.
+- Ash and embers at a boss's end are half as big.
 
 The sea (levels 16 to 28)
-- A sea that moves, with surf and wet sand; the Ocean opens it before Angada and closes it behind him; the Ocean's gift is a wave that rises and holds. Dolphins leap, turtles swim off. When the sea has closed, the words what to do come at once.
-
 - **The bridge to Lanka (levels 26 to 28)** was a wide paved square from which one hardly saw the sea. Now it is a road of stones, narrow between the piers and wider where there is fighting, with rough blocks along both sides, surf breaking on them, and the sea left and right. In level 28 it ends on the red sand of Lanka.
 - **Makara (level 28)** no longer stands on whole paving like a pillar. It breaks up through the bridge: slabs stand on end round its neck, and the sea boils in the hole.
 - **Boats Without Lamps (level 20)**: the boats lay on dry sand. Now they ride at anchor and rock with the waves. Varuna's water breaks the sea into plates of ice round them, and they lie fast in it. One can stand on the ice and in the boats.
 
 Smaller
-- Falling stones throw a shadow that grows darker and sharper, with pebbles first, instead of a glowing disc. Fallen arrows stand in the earth for a while.
-- Flames that somebody wears leave no tongues hanging in the air.
-- The dust of a heavy blow is one cloud, not separate balls.
-- When Angada falls, the words stand on a dark band, and the picture is dark while he is set back at the lamp.
-- The sign of a god's gift no longer covers the last petals of strength.
 - In the prayer scenes the whole of Angada is seen in all three pictures, and no wall stands before the camera (filmed at Indra's stone).
 - Ash, splinters and leaves never grow huge before the camera; the ash at a boss's end is small flakes.
 - Vikata's smoke parts round Angada as he moves, so he is never lost in it. The burning wall of a boss's ground is clear on the side where the camera stands.
 - Leaves close to the camera fold away, so a crown no longer covers half the picture. Thick branches stay.
 - Companions keep two steps away from Angada, also in a fight.
-
-## Round 19, 25 December, 16:40
-- **The Sun's gift shows where it goes**: a warm fan of light runs out over the ground from Angada's feet, so you see how far it reaches (seen on film).
-- **With something in his arms he no longer climbs by himself.** Brushing a tree or a steep bank with a log used to make him climb it and drop the log. If you jump at the tree he still climbs, and drops it.
-- Looked at again: the fight at the cliff in water. Angada stood on a boulder at the water's edge and his blows still landed on the rakshasa below, so nothing was changed.
 
 ## 0.34.0, "Combo Test 4", 25 December, evening
 - **Frame rate.** Measured without a graphics card, the thinking time per picture is about half of Combo Test 3 (opening level 8.9 to 4.7 ms, The Border 8.4 to 3.1 ms). Rakshasas and animals far away and out of the picture rest; walls are looked up by place; the signs are drawn anew every other picture.
@@ -57,6 +39,34 @@ Smaller
 - **Words**: the opening says who Rama, Sita and the vanaras are; every order has its reason; the closing films tell their moment once.
 - Mended: in The Border the healer did not speak to one who stood right at the sign.
 - Mended: with an uprooted tree in his arms he could not lift anything, and nothing said why. Now he lets the tree fall and lifts it.
+
+## Round 20, 25 December, 21:35
+Frame rate (after "frame rate drops")
+- **Nothing is prepared in the middle of a fight any more** (slice/warm.gd). A boss's body, enemies who come later, dust, sparks, marks on the ground, the gods' gifts and the sounds used to be fetched at the moment they first appeared, and the picture stood still. Now that happens while the level loads. Measured on Claude's machine without a graphics card: Narantaka's arrival 324 thousandths of a second, now 2; first day of the war 306, now 33; border level 219, now 16.
+- **Crouching near a camp stuttered** about ten times a second, because the field of view of every guard was worked out in one go. Now only the one you see, a few rays at a time: 8.4 thousandths, now 0.8.
+
+Bosses
+- **Ten new masks for the Ten-Faced Guard**, stern and cut in flat planes, each after the power it stole: smoke, liar, dead wood, bull, fire, earth, mountain, serpent, iron, and Vali with closed eyes. The one he fights with comes forward on to his face; the beaten ones hang dark and cracked. At the end the last face breaks, the body is gone, and masks and ring fall to the ground: nobody was behind them (my choice).
+- His fire lanes give a little more time and wider gaps (my choice).
+- **Narantaka's horse** stays under him, and falls when he loses it. **Shuka** really wears the body of each shape he takes: the Shadow Seizer, Indrajit, Vali.
+- The film after a last blow stands beside the fallen boss, not over him. No pillar stands before the camera in these pictures.
+- The great banyan round Indrajit has real heads of leaves instead of dark balls, and they fold away before the camera.
+
+The sea (levels 16 to 28)
+- A sea that moves, with surf and wet sand; the Ocean opens it before Angada and closes it behind him; the Ocean's gift is a wave that rises and holds. Dolphins leap, turtles swim off. When the sea has closed, the words what to do come at once.
+
+Smaller
+- Falling stones throw a shadow that grows darker and sharper, with pebbles first, instead of a glowing disc. Fallen arrows stand in the earth for a while.
+- Flames that somebody wears leave no tongues hanging in the air.
+- The dust of a heavy blow is one cloud, not separate balls.
+- When Angada falls, the words stand on a dark band, and the picture is dark while he is set back at the lamp.
+- The sign of a god's gift no longer covers the last petals of strength.
+- In the prayer scenes the whole figure of Angada is in the picture (not yet seen on film).
+
+## Round 19, 25 December, 16:40
+- **The Sun's gift shows where it goes**: a warm fan of light runs out over the ground from Angada's feet, so you see how far it reaches (seen on film).
+- **With something in his arms he no longer climbs by himself.** Brushing a tree or a steep bank with a log used to make him climb it and drop the log. If you jump at the tree he still climbs, and drops it.
+- Looked at again: the fight at the cliff in water. Angada stood on a boulder at the water's edge and his blows still landed on the rakshasa below, so nothing was changed.
 
 ## Words, menus and signs (25 December)
 - Read as a newcomer, all levels: the opening says who Rama, Sita and the vanaras are, and 32 steps that gave an order without a reason now have one line of why.

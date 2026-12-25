@@ -7,7 +7,7 @@ func _ready() -> void:
 	out = ProjectSettings.globalize_path("res://").path_join("shots/slice")
 	DirAccess.make_dir_recursive_absolute(out)
 	get_window().size = Vector2i(1600, 900)
-	main._begin()
+	await main._begin()
 	var lv: SliceLevel = main.level
 	main.hud.visible = false
 	lv.cam_dist = 6.0

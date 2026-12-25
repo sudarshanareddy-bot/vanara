@@ -701,6 +701,9 @@ func scene(from: Node, level: SliceLevel) -> void:
 	h.mover.place(lv.ground(what.at) + Vector3(0, 0.1, -3))
 	h.position = h.mover.pos
 	await t._frames(5)
+	for m in lv.missions: # it had begun by itself: only one is played
+		if m is SliceSceneStep and is_instance_valid(m._scene):
+			m._scene.stop()
 	var s := SliceScene.new()
 	lv.add_child(s)
 	var ended := [false]

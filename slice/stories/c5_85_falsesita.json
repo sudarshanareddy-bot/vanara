@@ -1,6 +1,6 @@
 {
 	"about": "The War Falls Silent",
-	"cast": {"vibhishana": [{"when": ["!entered:witness"], "at": [1.6, 1.6], "yaw": 225}, {"when": ["done:truth"], "at": [1, 69], "yaw": 225}]},
+	"cast": {"vibhishana": [{"when": ["!entered:witness"], "at": [1.6, 1.6], "yaw": 225}, {"when": ["done:maya"], "at": [-0.9, 65.0], "yaw": 312}]},
 	"talks": [
 		{
 			"id": "lie",
@@ -24,7 +24,7 @@
 		{
 			"id": "grove",
 			"who": "vibhishana",
-			"when": ["done:truth", "!said:grove"],
+			"when": ["done:maya", "!said:grove"],
 			"lines": [
 				[
 					"vibhishana",

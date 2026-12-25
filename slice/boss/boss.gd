@@ -207,10 +207,11 @@ func _on_call(_dt: float, _to: Vector3, _dist: float) -> void:
 var _lost_for := 0.0 ## how long he has found nothing to do
 
 
-## The same blow never comes three times running, unless it is all he can do from here.
+## The same blow never comes three times running. If it is all he can do from here he first
+## changes his ground, and only strikes so again when that has led to nothing.
 func _choose(dist: float) -> String:
 	var id := _pick(dist, false)
-	return id if id != "" else _pick(dist, true)
+	return id if id != "" or _lost_for < 1.4 else _pick(dist, true)
 
 
 func _pick(dist: float, again: bool) -> String:

@@ -23,6 +23,7 @@ var _post: Node3D
 var _hits := {}
 var _fast: Array = [] ## boats held in the ice
 var _friend: SliceVanara
+var _wall: SliceWorld.Box ## round one who lies on a bier
 
 
 func first() -> Dictionary:
@@ -43,6 +44,10 @@ func build() -> void:
 		var n := _mango() if d.what == "mango" else _garland() if d.what == "garland" else _scared() if d.what == "scared" else SliceDolphin.new(lv) if d.what == "dolphin" else SliceProps.make(d.what, d.by == "")
 		add_child(n)
 		n.position = _at(m) + Vector3(0, m[2] if m.size() > 2 else 0.0, 0)
+		if m.size() > 3:
+			n.rotation.y = deg_to_rad(m[3])
+		if d.what == "shroud": # nobody walks over her
+			_wall = lv.world.add_box(Vector2(n.position.x, n.position.z), Vector2(1.15, 0.6), n.rotation.y, n.position.y - 0.3, n.position.y + 1.6)
 		if d.what == "dolphin":
 			n.position.y = SliceWorld.WATER
 			n.rotation.y = m[0] * 2.0 + m[1]
@@ -58,6 +63,8 @@ func build() -> void:
 
 func start() -> void:
 	super()
+	if _wall:
+		_wall.y1 = _wall.y0 + (0.0 if done else 1.9)
 	_show()
 
 
@@ -70,7 +77,7 @@ func _show() -> void:
 			if i in got:
 				_freeze(i)
 			continue
-		var on := not done and not i in got and not (lv.mode == "play" and waits())
+		var on := not done and not i in got and not (lv.mode == "play" and waits() and _wall == null) # who lies on a bier is there from the beginning
 		_nodes[i].visible = on and (d.secs <= 0.0 or (left > 0.0 and i <= got.size() + 1))
 		if d.secs > 0.0 and _nodes[i].visible: # the next one shines, the one after it only shows the way
 			_nodes[i].scale = Vector3.ONE * (1.0 if i == got.size() else 0.55)
@@ -94,6 +101,9 @@ func goals() -> Array:
 
 ## The sea carries the boats up and down until it stands still round them.
 func _process(_dt: float) -> void:
+	if _wall and done and _wall.y1 > _wall.y0:
+		_wall.y1 = _wall.y0
+		_show()
 	if d.get("what", "") != "boat" or lv.sea == null:
 		return
 	for i in _nodes.size():
@@ -172,6 +182,7 @@ func _touches(i: int, more := 0.0) -> bool:
 	return Vector2(chest.x - at.x, chest.z - at.z).length() < REACH + more and absf(chest.y - at.y) < 2.2
 
 
+## The light has passed over her: stone and cloth are left to the scene that follows.
 func _take(i: int) -> void:
 	got.append(i)
 	if _nodes[i] is SliceDolphin:

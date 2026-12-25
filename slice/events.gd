@@ -8,10 +8,13 @@ extends Node3D
 ##   "hazards": [{"kind": "rocks", "when": [facts], "area": [x, z, r], "every": 2.0, "r": 1.7, "dmg": 12}]
 ##              kinds: rocks, arrows, lightning, fire. A ring on the ground warns of each.
 ##   "folk":    [{"at": [x, z], "yaw": 0, "look": "runner", "tint": "ffffff", "clip": "Idle", "when": [facts], "lies": false, "bound": false}]
+##              (bed: how high the bier is on which he is laid out, on his back, his hands together; with "lies")
 ##              (bound: the serpents of Indrajit lie round him who lies there)
 ## Facts: story.gd (done:, entered:, said:, camp:, ! = not).
 
 const LOOKS := 40.0
+
+const FOLDED := {"L": Vector3(0.05, 1.04, 0.17), "R": Vector3(-0.05, 0.99, 0.15)} ## his hands, as he would hold them standing
 
 var lv: SliceLevel
 var _next := {} ## hazard number -> seconds
@@ -223,12 +226,16 @@ func _people() -> void:
 				n.set_meta("who", PolyGame.of_crowd(f.d.get("look", "runner"), f.d.get("tint", ""), _folk.find(f)))
 			add_child(n)
 			n.setup(f.d.get("look", "runner"), Color(f.d.get("tint", "ffffff")))
-			n.position = lv.world.collide(lv.ground(at), 0.4).p
+			n.position = lv.ground(at) if f.d.has("bed") else lv.world.collide(lv.ground(at), 0.4).p
 			n.position.y += f.d.get("up", 0.0)
 			n.rotation.y = deg_to_rad(f.d.get("yaw", 0.0))
 			f.node = n
 			var clip: String = f.d.get("clip", "Idle")
-			if f.d.get("lies", false):
+			if f.d.has("bed"): # laid out with care, the hands together
+				n.play_clip("Idle", 0.0)
+				n.rotation.x = -PI / 2
+				n.eyes.active = false
+			elif f.d.get("lies", false):
 				n.play_action("Death_A", 1.0, 0.0)
 				n.anim.seek(n.anim.current_animation_length - 0.02, true)
 				n.anim.pause()
@@ -242,5 +249,9 @@ func _people() -> void:
 		elif not near and n:
 			n.queue_free()
 			f.node = null
+		elif n and f.d.has("bed"):
+			SliceScene._rests(n, lv, f.d.bed)
+			for side in FOLDED:
+				SliceLimbs.on(n.skel).aim("hand." + side, n.global_transform * (FOLDED[side] as Vector3), 1.0)
 		elif n and not f.d.get("lies", false):
 			n.eyes.at = p + Vector3(0, 1.5, 0) if n.position.distance_to(p) < 7.0 else Vector3.INF

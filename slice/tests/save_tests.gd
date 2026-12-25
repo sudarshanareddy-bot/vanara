@@ -89,7 +89,7 @@ func _old_saves() -> void:
 
 # ------------------------------------------------------------------ in play
 func _lamps() -> void:
-	main._begin("start")
+	await main._begin("start")
 	await t._frames(5)
 	t._check(lv.lamps.size() == 3, "three lamps on the way")
 	for l in lv.lamps:
@@ -206,7 +206,7 @@ func across(tests: Node, level: SliceLevel, step: String) -> void:
 	var m := (lv.missions[0] as SliceMission)
 	match step:
 		"save1": # plays, then is killed without any goodbye
-			main._begin("start")
+			await main._begin("start")
 			await t._frames(5)
 			lv.lamps[0].kindle()
 			for d in lv.demons.duplicate():
@@ -229,7 +229,7 @@ func across(tests: Node, level: SliceLevel, step: String) -> void:
 			OS.kill(OS.get_process_id())
 		"save2": # continues, looks, plays on and closes the window
 			t._check(lv.progress.can_continue(), "after a hard kill there is a journey to continue")
-			main._begin("continue")
+			await main._begin("continue")
 			await t._frames(5)
 			t._check(h.position.distance_to(m.captives[1].at) < 6.0, "he wakes near the scout he freed")
 			t._check(h.weapon == "spear" and absf(h.bhakti - 81.0) < 12.0, "same weapon, same Bhakti (%s, %.0f)" % [h.weapon, h.bhakti])
@@ -247,7 +247,7 @@ func across(tests: Node, level: SliceLevel, step: String) -> void:
 			h.kills = 9
 			main.notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
 		"save3": # the mission's gift stays, also on a new journey; wins
-			main._begin("continue")
+			await main._begin("continue")
 			await t._frames(5)
 			t._check(m.done and lv.scouts_freed and h.max_salves == 4 and h.salves == 4, "the finished mission and its gift are kept")
 			t._check(h.kills == 9 and h.position.distance_to(lv.lamps[2].at) < 1.0, "what he did after the last lamp is kept too")
@@ -257,7 +257,7 @@ func across(tests: Node, level: SliceLevel, step: String) -> void:
 			t._check(lv.stage == "boss", "Vikata wakes")
 			lv.progress.save()
 		"save4": # closed in the middle of the boss fight
-			main._begin("continue")
+			await main._begin("continue")
 			await t._frames(5)
 			t._check(lv.stage == "roam" and lv.world.ring_r == 0.0 and h.position.z > 86.0, "closed in the boss fight, he wakes before it")
 			h.mover.place(Vector3(-3, 0, 112))
@@ -272,7 +272,7 @@ func across(tests: Node, level: SliceLevel, step: String) -> void:
 			t._check(lv.stage == "won", "Vikata falls")
 		"save5":
 			t._check(not lv.progress.can_continue() and lv.progress.level_record().done == 1, "closed in the last scene, the win still counts")
-			main._begin("start")
+			await main._begin("start")
 			await t._frames(5)
 			t._check(h.max_salves == 4 and lv.demons.size() > 15 and not m.done, "a new journey: rakshasas are back, the gift stays")
 			m.entered = true
