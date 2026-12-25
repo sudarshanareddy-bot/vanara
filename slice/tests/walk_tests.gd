@@ -570,6 +570,9 @@ func _boss() -> void:
 	var b: SliceBoss = lv.boss
 	var limit := lv.elapsed + 540.0
 	var seen := {}
+	var idle := 0.0 # how long he has only stood there or walked
+	var worst := 0.0
+	var before := lv.elapsed
 	while lv.stage == "boss" and lv.elapsed < limit and is_instance_valid(b):
 		h.max_hp = 99999.0
 		h.hp = 99999.0
@@ -581,6 +584,9 @@ func _boss() -> void:
 			continue
 		if "log" in OS.get_cmdline_user_args():
 			print("      %.1f %s %s hp %d stage %d dist %.1f  %s %s, he %s %s" % [lv.elapsed, b.state, b.move_id, b.hp, b.stage, b.position.distance_to(h.position), b.position, b.mover.state if "mover" in b else "", h.position, h.mover.state])
+		idle = idle + lv.elapsed - before if b.state == "chase" else 0.0
+		before = lv.elapsed
+		worst = maxf(worst, idle)
 		if b.move_id != "" and not seen.has(b.move_id):
 			seen[b.move_id] = true
 		if b.state == "stunned":
@@ -598,6 +604,7 @@ func _boss() -> void:
 			b.take_hit(minf(b.max_hp * 0.012, 60.0), h.position)
 		await t._frames(6)
 	_stop()
+	t._check(worst < 9.0, "%s: the boss never stands idle (%.1f s at most)" % [lv.plan.id, worst])
 	t._check(lv.stage == "won", "%s: he can be beaten (%.0f s, stage %d of %d, state %s, moves seen: %s)" % [lv.plan.id, lv.elapsed - limit + 540.0, b.stage + 1 if is_instance_valid(b) else 0,
 		b.plan.stages.size() if is_instance_valid(b) else 0, b.state if is_instance_valid(b) else "-", ", ".join(seen.keys())])
 

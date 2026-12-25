@@ -178,7 +178,13 @@ func _on_chase(dt: float, to: Vector3, dist: float) -> void:
 		var id := _next if _next != "" else _choose(dist)
 		_next = ""
 		if id != "":
+			_lost_for = 0.0
 			begin(id)
+			return
+		_lost_for += dt
+		if _lost_for > 0.6 and dist < 4.0: # none of his blows fits so close: he gives ground
+			position -= to.normalized() * speed * 0.7 * dt
+			play_clip("walk", 0.2, -0.9)
 			return
 	if dist > 3.4:
 		var by := _towards(level.hero.position) if dist > 4.0 else to.normalized()
@@ -198,7 +204,16 @@ func _on_call(_dt: float, _to: Vector3, _dist: float) -> void:
 		_set_state("chase")
 
 
+var _lost_for := 0.0 ## how long he has found nothing to do
+
+
+## The same blow never comes three times running, unless it is all he can do from here.
 func _choose(dist: float) -> String:
+	var id := _pick(dist, false)
+	return id if id != "" else _pick(dist, true)
+
+
+func _pick(dist: float, again: bool) -> String:
 	var s: Dictionary = plan.stages[stage]
 	var best := ""
 	var most := 0.0
@@ -208,7 +223,7 @@ func _choose(dist: float) -> String:
 		var m: Dictionary = plan.moves[id]
 		if _clock_t < ready_at.get(id, 0.0) or dist < m.near and not out_of_reach or dist > m.far:
 			continue
-		if _recent.size() > 1 and _recent[-1] == id and _recent[-2] == id:
+		if not again and _recent.size() > 1 and _recent[-1] == id and _recent[-2] == id:
 			continue
 		if out_of_reach and m.kind == "swing":
 			continue

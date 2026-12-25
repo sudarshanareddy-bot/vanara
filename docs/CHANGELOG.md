@@ -93,6 +93,8 @@ My choice: some lines are ours, not Valmiki's, to join the verses: Vibhishana's 
 - "Test level" is gone from the first page of the whole-journey build: Play, Levels, Settings, More, Quit.
 - Children, eagle chicks, sea turtles, lamps, water and honey are carried in Angada's arms and set down. Before, he held them over his head and could throw them like a stone. The child in the flood was a sack; now it is a small vanara wrapped in a blanket. The chicks have a real nest.
 - Whoever speaks while you gather or carry is named properly ("Little vanara", not "child").
+- **Narantaka and Indrajit could stop fighting.** When Angada stood close to them they ran out of moves they were allowed to use, and stood there until he walked off. Now a boss always has an answer, or gives ground. The test player checks it in every boss fight.
+- In the honey feast Nila said words that belong to Dadhimukha. He has his own now, my choice: "Now a son of Fire, my prince!"
 - A new guide comes with the build, with what to look at first.
 
 ### 25 December 2026, 05:05

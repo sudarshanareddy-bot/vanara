@@ -143,7 +143,7 @@
 			"who": [
 				["Mainda", "runner", "Stand fast, my prince! Let us see the strength of Vali's son!"],
 				["Dvivida", "runner", "Together, brother! No one has ever stood against us both!"],
-				["Nila", "chapala", "Prince or no prince, out of my grove! I am the king's own uncle!"]
+				["Nila", "chapala", "Now a son of Fire, my prince! Rock have I moved, and trees. Let me see if I can move you!"]
 			],
 			"begin": "Plant your foot",
 			"clear": [[-6, 60, 9]]
