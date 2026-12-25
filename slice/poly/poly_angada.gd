@@ -76,14 +76,9 @@ static func body(skel: Skeleton3D, file: String, made_on: Skeleton3D = null, han
 			skel.set_bone_pose_position(b, rest.origin)
 	if d.has("held") and made_on == null: # where the fist closes, from the wrist (SliceRakshasa.hold)
 		skel.set_meta("held", d.held)
-	var off := {} # the triangles of the hands he does not wear
-	var wear := [int(d.hold[0]), int(d.hold[1])] if d.has("hold") else []
-	for i in hands.size():
-		wear[i] = 1 + i * 3 + ["grip", "open", "flat"].find(hands[i])
-	for h in d.get("hands", []):
-		if not int(h[2]) in wear:
-			for i in range(int(h[0]), int(h[1])):
-				off[i] = true
+	if d.has("fingers") and made_on == null: # his own finger joints
+		PolyFingers.fit(skel, d, hands)
+	var off := {} # triangles that something else draws
 	if moving:
 		off.merge(PolyCloth.of_faces(d))
 	var skin := Skin.new()
@@ -98,7 +93,7 @@ static func body(skel: Skeleton3D, file: String, made_on: Skeleton3D = null, han
 		if shift != 0.0 and (n.contains("arm") or n.contains("hand") or n.contains("f_") or n.contains("thumb")) and not n.contains("cloth"):
 			from.origin.x -= shift if n.ends_with(".L") else -shift
 		skin.add_named_bind(to, from.affine_inverse())
-	var key := "%s %s %s" % [file, hands, moving]
+	var key := "%s %s" % [file, moving]
 	var mesh: ArrayMesh = _meshes.get(key, ArrayMesh.new()) # the same body twice is read once
 	for metal in (0 if _meshes.has(key) else 2):
 		var pos := PackedVector3Array()
@@ -152,34 +147,23 @@ static func body(skel: Skeleton3D, file: String, made_on: Skeleton3D = null, han
 	return out
 
 
-## His gada in the same planes: eight sides, a full round head with a ridge and a spike.
+## His own weapons in flat planes, held where his fingers close.
 static func _mace(hero: SliceHero) -> void:
-	var g: Node3D = hero.arsenal.models.gada
-	for m in SliceActor._all(g, "MeshInstance3D"):
-		m.visible = false
-	var gold := SliceArsenal._mat(Color(0.80, 0.50, 0.10), 0.42, 0.32)
-	var wood := SliceArsenal._mat(Color(0.40, 0.10, 0.06), 0.8, 0.0)
-	for part in [[wood, [[0.024, -0.22], [0.024, 0.42]]],
-			[gold, [[0.0, -0.28], [0.042, -0.25], [0.024, -0.21]]], [gold, [[0.024, 0.09], [0.040, 0.11], [0.024, 0.13]]],
-			[gold, [[0.024, 0.36], [0.055, 0.40], [0.125, 0.47], [0.165, 0.57], [0.180, 0.585], [0.165, 0.60], [0.135, 0.70], [0.06, 0.77], [0.045, 0.79], [0.0, 0.90]]]]:
-		var m := SliceArsenal._lathe(g, part[1], part[0], 9)
-		var a := m.mesh.surface_get_arrays(0)
-		var pos := PackedVector3Array()
-		var nor := PackedVector3Array()
-		var ix: PackedInt32Array = a[Mesh.ARRAY_INDEX]
-		for t in range(0, ix.size(), 3): # flat: every face has corners of its own
-			var p: Vector3 = a[Mesh.ARRAY_VERTEX][ix[t]]
-			var q: Vector3 = a[Mesh.ARRAY_VERTEX][ix[t + 1]]
-			var r: Vector3 = a[Mesh.ARRAY_VERTEX][ix[t + 2]]
-			var n := (r - p).cross(q - p).normalized()
-			if n.dot(a[Mesh.ARRAY_NORMAL][ix[t]]) < 0.0:
-				n = -n
-			pos.append_array([p, q, r])
-			nor.append_array([n, n, n])
-		var o := []
-		o.resize(Mesh.ARRAY_MAX)
-		o[Mesh.ARRAY_VERTEX] = pos
-		o[Mesh.ARRAY_NORMAL] = nor
-		var flat := ArrayMesh.new()
-		flat.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, o)
-		m.mesh = flat
+	var a := hero.arsenal
+	for n in a.models: # the plane cutter would eat a thin shaft or a cord
+		for m in SliceActor._all(a.models[n], "MeshInstance3D"):
+			m.set_meta("dressed", true)
+	for w in [["gada", "mace"], ["spear", "spear"], ["sling", "sling"]]:
+		var to: Node3D = a.models[w[0]]
+		if w[0] == "sling":
+			to = to.get_child(0) # what swings
+		for m in SliceActor._all(to, "MeshInstance3D"):
+			m.visible = false
+		to.add_child(PolyArms.make(w[1]))
+	var d := _data("res://slice/poly/cast/angada_empty.json")
+	if PolyGame.on and d.has("held"):
+		var wrist := hero.skel.get_bone_global_rest(hero.skel.find_bone("DEF-hand.R"))
+		a.grip.origin = wrist.affine_inverse() * (wrist.origin + Vector3(d.held.R[0], d.held.R[1], d.held.R[2]))
+		wrist = hero.skel.get_bone_global_rest(hero.skel.find_bone("DEF-hand.L"))
+		a.left.position = wrist.affine_inverse() * (wrist.origin + Vector3(d.held.L[0], d.held.L[1], d.held.L[2]))
+		a.draw(a.held)

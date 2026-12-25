@@ -87,9 +87,7 @@ func _init(kind := "indra") -> void:
 	flag.position = Vector3(-0.75, 4.05, -1.8)
 	add_child(flag)
 	if k.get("skull", false): # Ravana's banner bears a man's head
-		_ball(self, 0.13, Vector3(-0.75, 4.75, -0.95), SliceArsenal._mat(Color(0.8, 0.75, 0.62), 0.7))
-		for side: float in [-1.0, 1.0]:
-			_ball(self, 0.036, Vector3(-0.75 + side * 0.05, 4.77, -0.84), SliceArsenal._mat(Color(0.02, 0.0, 0.0), 1.0))
+		_skull(Vector3(-0.75, 4.74, -0.95))
 	else:
 		_ball(self, 0.1, Vector3(-0.75, 4.7, -0.95), trim)
 
@@ -142,3 +140,25 @@ static func _ring(on: Node3D, r: float, thick: float, mat: Material, at := Vecto
 	t.rings = 32
 	t.ring_segments = 8
 	_put(on, t, at, mat).rotation_degrees = turn
+
+
+## Weathered bone upon the staff: a crown, hollow cheeks and a jaw, in few planes.
+func _skull(at: Vector3) -> void:
+	var bone := SliceArsenal._mat(Color(0.42, 0.36, 0.27), 0.95)
+	var dark := SliceArsenal._mat(Color(0.03, 0.015, 0.01), 1.0)
+	var n := Node3D.new()
+	n.position = at
+	add_child(n)
+	for b in [[Vector3(0, 0.05, -0.02), Vector3(0.115, 0.11, 0.135), bone], [Vector3(0, -0.035, 0.055), Vector3(0.075, 0.06, 0.06), bone], [Vector3(0, -0.105, 0.05), Vector3(0.05, 0.035, 0.05), bone],
+			[Vector3(-0.043, 0.022, 0.098), Vector3(0.03, 0.026, 0.02), dark], [Vector3(0.043, 0.022, 0.098), Vector3(0.03, 0.026, 0.02), dark], [Vector3(0, -0.025, 0.112), Vector3(0.012, 0.02, 0.01), dark]]:
+		var m := MeshInstance3D.new()
+		var s := SphereMesh.new()
+		s.radius = 1.0
+		s.height = 2.0
+		s.radial_segments = 8
+		s.rings = 4
+		m.mesh = s
+		m.material_override = b[2]
+		m.position = b[0]
+		m.scale = b[1]
+		n.add_child(m)

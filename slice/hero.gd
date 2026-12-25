@@ -375,6 +375,10 @@ func tick(dt: float) -> void:
 		_near_things()
 		_said = level.tip
 		_buttons(move, dt)
+	if skel and PolyStance.seated(skel): # he has to stand up before he can go anywhere
+		if gather.is_empty() and (move.length() > 0.4 or attacking() or dodge_t > 0.0):
+			PolyStance.rise(skel)
+		move = Vector3.ZERO
 	var want: Vector3 = move * SPEED * (SliceMoves.KIT[weapon].speed as float) * (SNEAK if crouching else 1.0) * (1.18 if level.bag.swift > 0.0 else 1.0) * level.loose.pace()
 	if dodge_t > 0.0:
 		dodge_t -= dt

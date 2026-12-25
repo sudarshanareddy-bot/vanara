@@ -177,7 +177,7 @@ func _people() -> void:
 	for i in 4:
 		who["w%d" % i] = person("worker%d" % (i % 3 + 1), Vector3.ZERO, PI, 0.98, ["flat", "flat"])
 		who["s%d" % i] = _boulder(30 + i, Vector3(0.60, 0.46, 0.52) * (1.0 + 0.10 * (i % 2)), 0.5)
-	who.sugriva = person("sugriva_bare", Vector3(-4.75, 0.0, 1.75), 0.95, 1.06, ["flat", "grip"])
+	who.sugriva = person("sugriva", Vector3(-4.75, 0.0, 1.75), 0.95, 1.06, ["flat", "grip"])
 	who.lap = _boulder(61, Vector3(0.35, 0.27, 0.32), 0.42)
 	who.brush = holder(func() -> void: rod(Vector3(0, -0.13, 0), Vector3(0, 0.10, 0), [0.004, 0.012, 0.009, 0.009, 0.012], mat(Color(0.80, 0.62, 0.35)), 5))
 	who.jambavan = person("jambavan", Vector3(-5.35, 0.0, 2.5), 1.05, 1.16, ["open", "grip"])

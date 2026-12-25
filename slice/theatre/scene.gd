@@ -101,14 +101,21 @@ func _enter(id: String, c: Dictionary) -> void:
 		on_.add_child(fig)
 		_made.append(fig)
 	if fig is SliceVanara:
+		var size := float(c.get("size", 1.0))
+		if PolyGame.on: # everyone his own body; the little ones are children, not small men
+			var who := "rama_king" if id == "rama" and c.get("crown", false) else id
+			if size < 0.75 and look in ["runner", "chapala"]:
+				who = "child"
+				size /= 0.62
+			fig.set_meta("who", who)
 		fig.setup(look, Color(c.get("tint", "ffffff")))
 		fig.near(true)
-		fig.scale = Vector3.ONE * float(c.get("size", 1.0))
+		fig.scale = Vector3.ONE * size
 		if c.get("bow", false):
 			if not fig.anim.has_animation("Bow_Draw"):
 				SliceRakshasa._bow_clips(fig.anim.get_animation_library(""), fig.skel)
 			SliceRakshasa.give(fig.skel, "bow", "L", float(c.get("bow_size", 1.0)))
-		if c.get("crown", false):
+		if c.get("crown", false) and not fig.has_meta("poly"): # those bodies wear their own
 			var att := BoneAttachment3D.new()
 			att.bone_name = "DEF-head"
 			fig.skel.add_child(att)
@@ -157,7 +164,7 @@ func _arrow() -> Node3D:
 	var g := QuadMesh.new()
 	g.size = Vector2.ONE * 1.1
 	glow.mesh = g
-	var gm := SliceFx.billboard_mat(SliceFx.soft_dot(), true, Color(1.0, 0.72, 0.35, 0.9))
+	var gm := SliceFx.billboard_mat(SliceFx.halo(), true, Color(1.0, 0.72, 0.35, 0.8))
 	glow.material_override = gm
 	glow.position.z = 1.05
 	glow.name = "Glow"
@@ -186,7 +193,7 @@ func _lamp() -> Node3D:
 	var g := QuadMesh.new()
 	g.size = Vector2.ONE * 0.75
 	glow.mesh = g
-	glow.material_override = SliceFx.billboard_mat(SliceFx.soft_dot(), true, Color(1.0, 0.55, 0.2, 0.55))
+	glow.material_override = SliceFx.billboard_mat(SliceFx.halo(), true, Color(1.0, 0.55, 0.2, 0.6))
 	glow.position.y = 0.09
 	n.add_child(glow)
 	var l := OmniLight3D.new()
@@ -252,7 +259,8 @@ func _where(p: Array) -> Vector3:
 	if p[0] is String:
 		var f: Node3D = figs[p[0]]
 		var up: float = f.global_transform.basis.y.length() * (f.model.scale.y if f is SliceVanara and f.model else 1.0)
-		return f.global_position + Basis(Vector3.UP, f.global_rotation.y) * (Vector3(p[1], p[2], p[3]) * up)
+		var tall := 1.06 if f.has_meta("poly") and p[2] > 1.2 else 1.0 # these bodies carry their heads a little higher
+		return f.global_position + Basis(Vector3.UP, f.global_rotation.y) * (Vector3(p[1], p[2] * tall, p[3]) * up)
 	var at := _mid + _turn * Vector3(p[0], 0, p[2])
 	at.y = _mid.y + float(p[1])
 	return at

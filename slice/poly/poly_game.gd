@@ -6,11 +6,18 @@ extends Node
 
 static var on := false
 
-## name in a story, or look of a body -> [file in cast/, size]
-const CAST := {"rama": ["rama", 1.06], "lakshmana": ["lakshmana", 1.03], "sita": ["sita", 0.93], "sugriva": ["sugriva", 1.03], "hanuman": ["hanuman", 1.12], "jambavan": ["jambavan", 1.12],
-	"vibhishana": ["vibhishana", 1.10], "indrajit": ["r_indrajit", 1.10], "general": ["r_general", 1.25], "rakshasa": ["r_courtier", 1.08],
-	"nila": ["worker2", 0.97], "nala": ["worker3", 0.97], "chapala": ["chapala", 0.90], "laghu": ["worker1", 0.88], "worker2": ["worker2", 0.94], "worker4": ["worker3", 0.92], "ravana": ["ravana_empty", 1.5], "kumbhakarna": ["kumbhakarna_empty", 2.6],
-	"runner": ["worker2", 0.94], "king": ["sugriva", 1.05], "prince": ["lakshmana", 1.03], "lady": ["sita", 0.93]}
+## name in a story, or look of a body -> [file in cast/, how tall in metres to the top of the head]
+const CAST := {
+	"rama": ["rama_empty", 2.05], "lakshmana": ["lakshmana_empty", 1.92], "sita": ["sita", 1.73], "hanuman": ["hanuman", 2.0], "jambavan": ["jambavan", 2.1],
+	"sugriva": ["sugriva", 1.95], "vali": ["vali", 2.1], "tara": ["tara", 1.7], "nala": ["nala", 1.84], "nila": ["nila", 1.9],
+	"chapala": ["chapala", 1.66], "laghu": ["laghu", 1.62], "healer": ["sushena", 1.72], "dadhimukha": ["dadhimukha", 1.8], "soldier": ["soldier", 1.8],
+	"scout": ["scout", 1.72], "messenger": ["messenger", 1.7], "bear": ["bear", 2.0], "vibhishana": ["vibhishana", 1.95], "mother": ["mother", 1.6],
+	"child": ["child", 1.12], "pilgrim": ["pilgrim", 1.62], "elder": ["elder", 1.7], "mainda": ["mainda", 1.86], "dvivida": ["dvivida", 1.86],
+	"gandhamadana": ["gandhamadana", 1.84], "queen_bees": ["honey", 1.7], "svayamprabha": ["svayamprabha", 1.7], "indra": ["indra", 2.05], "ocean": ["ocean", 2.2],
+	"ravana": ["ravana_empty", 2.8], "indrajit": ["r_indrajit", 2.1], "kumbhakarna": ["kumbhakarna_empty", 11.0], "general": ["r_general", 2.3], "rakshasa": ["r_courtier", 2.0],
+	"shuka": ["r_shuka", 1.75], "runner": ["messenger", 1.74], "king": ["sugriva", 1.95], "queen": ["tara", 1.7], "prince": ["lakshmana_empty", 1.92],
+	"lady": ["sita", 1.73], "rama_king": ["rama_king", 2.05], "matali": ["matali", 1.86], "worker2": ["nala", 1.8], "worker4": ["soldier", 1.78],
+}
 const CLOTH_NEAR := 11.0 ## closer than this, clothes really hang and swing; farther they follow the bones
 
 var level: SliceLevel
@@ -20,6 +27,11 @@ var _new: Array[Node] = []
 ## The combo: new people in the old land (feature "combo", or -- --blocky old-world).
 static func old_land() -> bool:
 	return OS.has_feature("combo") or "old-world" in OS.get_cmdline_user_args()
+
+
+## The first try: one level of its own, land and all. The combo plays the whole journey.
+static func trial() -> bool:
+	return on and not old_land()
 
 
 static func wanted() -> bool:
@@ -74,7 +86,7 @@ static func embody(v: SliceVanara) -> bool:
 		return false
 	var c: Array = CAST[who]
 	v.model = (load(AngadaLook.MODEL) as PackedScene).instantiate()
-	v.model.scale = Vector3.ONE * float(c[1])
+	v.model.scale = Vector3.ONE * float(c[1]) / PolyDemon.MAN
 	v.add_child(v.model)
 	for m in SliceActor._all(v.model, "MeshInstance3D"):
 		m.visible = false
@@ -84,13 +96,12 @@ static func embody(v: SliceVanara) -> bool:
 	v.model.add_child(v.anim)
 	v.anim.add_animation_library("", AngadaLook.clips(v.skel))
 	var file: String = c[0]
-	if v is SliceAlly: # he carries his own weapon
-		var bare := file + ("_empty" if file in ["hanuman", "rama", "ravana", "kumbhakarna"] else "_bare")
-		if FileAccess.file_exists("res://slice/poly/cast/%s.json" % bare):
-			file = bare
 	var body := PolyAngada.body(v.skel, "res://slice/poly/cast/%s.json" % file)
 	body.set_meta("dressed", true)
 	v.meshes.append(body)
+	if not v is SliceAlly: # who only stands and talks has a bearing of his own
+		PolyStance.take(v.skel, String(CAST[who][0]).trim_suffix("_empty"), v.anim)
+	PolySway.give(v.skel)
 	v.eyes = SliceLookMod.new()
 	v.skel.add_child(v.eyes)
 	v.set_meta("poly", true)

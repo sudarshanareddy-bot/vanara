@@ -2,6 +2,29 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
+## The people and the polygon look (combo build)
+
+### 25 December 2026, 03:15
+- To pray, Angada sits on the ground with crossed legs, back straight, his hands open on his knees and his weapon put away. This is how he prays at the altars of the gods, under the peepal and at the name stones.
+- The home and loading screens show Rama, Sita, Lakshmana, Hanuman, Angada, Jambavan and Sugriva, all from our own figures in our own land. To swap the picture, replace `slice/ui/art/home.jpg` (16:9, left third quiet). A `loading.jpg` beside it gives the loading screen its own.
+- Every line of the story's 76 talks can now be photographed by itself to check it.
+- Cheap cloth: skirts and tails of everyone hang on springs. The legs push them, a run streams them back, a turn swings them. It costs 0.008 milliseconds for each figure, measured, and nothing for those out of sight.
+
+### 25 December 2026, 02:45
+- The combo look now plays the whole journey from the first level, not one test level.
+- The last fight, the coronation and the homecoming were filmed shot by shot and corrected: nobody's head is cut off, Rama and Angada no longer stand inside each other, lamps and the arrow of Brahma shine softly instead of as flat discs.
+- Rama has a body of his own as crowned king. Matali, Indra's driver, has one too. The children at the river are children, not small men.
+- The skull on Ravana's banner is weathered bone (it looked comic).
+
+### 25 December 2026, 00:45
+- Vanaras: shorter chins. A muzzle that is half a ball and ends just past the nose. Beards are thick locks of hair, clearly not a chin. Brows stand out about 40% less.
+- Crowns are fitted to each measured head (Vibhishana, Ravana, the generals), and earrings hang from the ears.
+- Every hand has its own finger joints. A fist closes round what it holds, and an empty hand moves with the animation.
+- Eleven more people have bodies of their own: Mainda, Dvivida, Gandhamadana, the honey keeper, Svayamprabha, Indra, the Ocean, a mother, a child, a pilgrim and an elder.
+- Kumbhakarna is 11 m, the largest enemy in the game.
+- Everyone in the story has a true height in metres.
+- My choice: young vanaras (soldiers, scouts, messengers, children) have no beards, so that Angada and the elders stand out.
+
 ## 25 December 2026, the night build
 
 ### Round 4 (01:07): things have weight

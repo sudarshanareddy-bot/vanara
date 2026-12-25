@@ -53,27 +53,75 @@ const HOW := {
 		"L": [Vector3(0.50, -0.86, 0.06), Vector3(0.10, -0.86, 0.50), Vector3(0.0, -0.92, 0.38), Vector3(-0.50, 0.30, 0.80)],
 		"R": [Vector3(-0.44, -0.86, 0.26), Vector3(-0.16, 0.10, 0.98), Vector3(0.0, 0, 1.0), Vector3(-0.04, 1, 0.02)],
 		"foot": [[0.19, 0.03, 20], [-0.19, 0.0, 20]]},
+	# padmasana: he sits on the ground, legs folded, back straight, eyes lowered, the hands open on his knees
+	"lotus": {"hips": [Vector3(0, -0.80, -0.06), Vector3(-6, 0, 0)], "chest": Vector3(-3, 0, 0), "head": Vector3(9, 0, 0),
+		"L": [Vector3(0.40, -0.90, 0.14), Vector3(0.40, -0.62, 0.70), Vector3(0.36, -0.22, 0.90), Vector3(0.95, 0.10, -0.30)],
+		"R": [Vector3(-0.40, -0.90, 0.14), Vector3(-0.40, -0.62, 0.70), Vector3(-0.36, -0.22, 0.90), Vector3(-0.95, 0.10, -0.30)],
+		"legs": [[Vector3(0.80, -0.16, 0.58), Vector3(-0.97, -0.02, -0.05)], [Vector3(-0.80, -0.08, 0.58), Vector3(0.95, 0.10, 0.10)]]},
 }
 
 ## Others who stand in the same way.
 const LIKE := {"sugriva": "king", "vali": "king", "soldier": "guard", "bear": "guard", "dadhimukha": "guard", "chapala": "guard", "scout": "guard", "tara": "queen",
-	"laghu": "ease", "nala": "ease", "nila": "angada", "messenger": "ease", "sushena": "calm", "vibhishana": "calm"}
+	"laghu": "ease", "mother": "queen", "child": "ease", "pilgrim": "calm", "elder": "calm", "mainda": "ease", "dvivida": "ease", "gandhamadana": "guard", "honey": "guard", "svayamprabha": "queen", "indra": "king", "ocean": "king", "nala": "ease", "nila": "angada", "messenger": "ease", "sushena": "calm", "vibhishana": "calm"}
 
 var how := {}
+var asked := -1.0 ## seconds he still keeps this bearing, when it is held for a while only (sit)
+var anim: AnimationPlayer
 var _t := 0.0
+var _down := 0.0
 
 
-## Gives him his bearing; false if he has none of his own.
-static func take(skel: Skeleton3D, who: String) -> bool:
+func _process(delta: float) -> void:
+	if how.has("legs") and asked != -1.0: # down and up again, gently
+		asked = maxf(0.0, asked - delta)
+		_down = move_toward(_down, 1.0 if asked > 0.0 else 0.0, delta * 1.9)
+		influence = smoothstep(0.0, 1.0, _down)
+		active = _down > 0.0
+	if anim:
+		influence = move_toward(influence, 1.0 if anim.current_animation == "Idle" else 0.0, delta * 3.0)
+		active = influence > 0.0
+
+
+## Gives him his bearing; null if he has none of his own. With `anim` he only takes it while he
+## stands idle: walking, talking and every other movement stay what they are.
+static func take(skel: Skeleton3D, who: String, player: AnimationPlayer = null) -> PolyStance:
 	who = LIKE.get(who, who)
 	if not HOW.has(who):
-		return false
+		return null
 	var m := PolyStance.new()
+	m.anim = player
+	m.influence = 0.0 if player else 1.0
 	m.name = "PolyStance"
 	m.how = HOW[who]
 	m._t = hash(who) % 7
 	skel.add_child(m)
-	return true
+	return m
+
+
+## He sits down with folded legs and stays so for `secs`; asked again, he stays longer.
+static func sit(skel: Skeleton3D, secs := 0.4) -> void:
+	var m := skel.get_node_or_null("Lotus") as PolyStance
+	if m == null:
+		if skel.find_bone("DEF-thigh.L") < 0:
+			return
+		m = PolyStance.new()
+		m.name = "Lotus"
+		m.how = HOW.lotus
+		m.influence = 0.0
+		m.asked = 0.0
+		skel.add_child(m)
+	m.asked = maxf(m.asked, secs)
+
+
+static func seated(skel: Skeleton3D) -> bool:
+	var m := skel.get_node_or_null("Lotus") as PolyStance
+	return m != null and m._down > 0.3
+
+
+static func rise(skel: Skeleton3D) -> void:
+	var m := skel.get_node_or_null("Lotus") as PolyStance
+	if m:
+		m.asked = 0.0
 
 
 func _process_modification_with_delta(delta: float) -> void:
@@ -122,6 +170,8 @@ func _process_modification_with_delta(delta: float) -> void:
 		var twist := Basis(Quaternion((hand * lower).normalized(), (bend * lower).normalized())) * hand
 		put.call("DEF-forearm." + s, bend.slerp(twist, 0.5))
 		put.call("DEF-hand." + s, hand)
+	if how.has("legs"):
+		return _fold(sk, put, rest)
 	for i in 2:
 		var s: String = ["L", "R"][i]
 		var f: Array = how.foot[i]
@@ -155,3 +205,34 @@ func _process_modification_with_delta(delta: float) -> void:
 			var b := sk.find_bone("%s.0%d" % [n, k + 1])
 			if b >= 0:
 				sk.set_bone_pose_rotation(b, sk.get_bone_rest(b).basis.get_rotation_quaternion())
+
+
+## Legs folded under him: each thigh and shin along a direction, the foot pointed, the cloth in his lap.
+func _fold(sk: Skeleton3D, put: Callable, rest: Callable) -> void:
+	for i in 2:
+		var s: String = ["L", "R"][i]
+		var thigh: Vector3 = how.legs[i][0].normalized()
+		var shin: Vector3 = how.legs[i][1].normalized()
+		var knee: Vector3 = rest.call("DEF-shin." + s)
+		var foot: Vector3 = rest.call("DEF-foot." + s)
+		var ahead: Vector3 = ((rest.call("DEF-toe." + s) - foot) * Vector3(1, 0, 1)).normalized()
+		var turn := func(from: Vector3, dir: Vector3, front: Vector3) -> Basis: # the bone along dir, its front side to front
+			var fr := from.normalized()
+			var z0 := (ahead - fr * fr.dot(ahead)).normalized()
+			var z1 := (front - dir * front.dot(dir)).normalized()
+			return Basis(z1.cross(dir), z1, dir) * Basis(z0.cross(fr), z0, fr).transposed()
+		put.call("DEF-thigh." + s, turn.call(knee - rest.call("DEF-thigh." + s), thigh, -shin))
+		put.call("DEF-shin." + s, turn.call(foot - knee, shin, thigh))
+		var back := (thigh - shin * thigh.dot(shin)).normalized()
+		var toes := Basis(back.cross(shin), back, shin) * Basis(Vector3.UP.cross(ahead), Vector3.UP, ahead).transposed()
+		put.call("DEF-foot." + s, toes)
+		put.call("DEF-toe." + s, toes)
+	for n in ["f", "b"]:
+		for k in 3:
+			if sk.find_bone("cloth_%s.0%d" % [n, k + 1]) >= 0:
+				put.call("cloth_%s.0%d" % [n, k + 1], Basis(Vector3.RIGHT, [-1.35, -0.35, 0.0][k] if n == "f" else 1.35))
+	for k in 9: # the tail lies round him on the ground
+		var a: Vector3 = rest.call("tail.%02d" % (k + 1))
+		var b: Vector3 = rest.call("tail.%02d" % (k + 2))
+		var round_ := clampf(k * 0.24 - 0.4, 0.0, 1.8)
+		put.call("tail.%02d" % (k + 1), Basis(Quaternion((b - a).normalized(), Vector3(sin(round_), [-1.6, -1.1, -0.5, -0.1][k] if k < 4 else 0.0, -cos(round_)).normalized())))
