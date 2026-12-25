@@ -808,3 +808,83 @@ func talks(from: Node, level: SliceLevel) -> void:
 		t._check(i > 0, "%s: \"%s\" is spoken, %d lines" % [lv.plan.id, k.id, i])
 		if not k.id in lv.story.said:
 			lv.story.said.append(k.id)
+
+
+# -------------------------------------------------------------- the newcomer
+## He goes where the sign points, listens, and strikes who stands before him: no
+## god's hand helps him. A picture every few seconds, with every word on it.
+func newcomer(from: Node, level: SliceLevel) -> void:
+	t = from
+	lv = level
+	h = lv.hero
+	lv.using_pad = false
+	var secs := 90.0
+	var every := 2.5
+	var skip := 0.0
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("secs="):
+			secs = float(a.substr(5))
+		elif a.begins_with("every="):
+			every = float(a.substr(6))
+		elif a.begins_with("skip="):
+			skip = float(a.substr(5))
+	var draw := DisplayServer.get_name() != "headless"
+	DirAccess.make_dir_recursive_absolute("res://shots/first")
+	_small(true)
+	var past := 0.0
+	var due := skip
+	var step := 3
+	var talked := 0.0
+	while past < skip + secs:
+		await t._frames(step)
+		past += step / 30.0 # run it with --fixed-fps 30
+		if past >= due and draw:
+			due += every
+			_small(false)
+			for i in 2:
+				await RenderingServer.frame_post_draw
+			t.get_viewport().get_texture().get_image().save_jpg("res://shots/first/%s_%04d.jpg" % [lv.plan.id, roundi(past * 10.0)], 0.88)
+			_small(true)
+		if past < 4.0: # he reads the title first
+			continue
+		if not lv.story.talk.is_empty(): # and every line for a while
+			_stop()
+			talked += step / 30.0
+			if talked > 2.6:
+				talked = 0.0
+				await _press("s_interact")
+			continue
+		var foe: SliceDemon = null
+		for f in lv.demons:
+			if is_instance_valid(f) and not f.dead and f.position.distance_to(h.position) < 9.0 and (foe == null or f.position.distance_to(h.position) < foe.position.distance_to(h.position)):
+				foe = f
+		if foe:
+			if _flat(foe.position, h.position) > 2.0:
+				_steer(foe.position)
+			else:
+				_stop()
+				await _press("s_attack", 2)
+			continue
+		if "s_interact" in lv.tip and not ["Lift", "Set down", "Set it down", "Shake", "Untie", "Pick up"].any(func(w): return w in lv.tip):
+			_stop()
+			Input.action_press("s_interact")
+			await t._frames(90 if lv.tip.begins_with("Hold") else 24)
+			Input.action_release("s_interact")
+			past += 3.0 if lv.tip.begins_with("Hold") else 0.8
+			continue
+		var goal := Vector3.INF
+		for o in lv.objectives.list:
+			if o.on and not o.at.is_empty():
+				goal = o.at[0]
+				break
+		if goal == Vector3.INF:
+			_stop()
+			continue
+		var to := goal
+		if not lv.world.open_way(h.position, goal):
+			for q in lv.world.way(h.position, goal):
+				to = q
+				if _flat(q, h.position) > 1.0:
+					break
+		_steer(to)
+	_stop()

@@ -139,7 +139,7 @@ func tick(dt: float) -> bool:
 	var h := lv.hero
 	var at := _at(d.area)
 	if not entered:
-		if h.position.distance_to(at) > 7.0:
+		if h.position.distance_to(at) > 4.8: # near enough to hear him: only then the signs lead on to the plants
 			if d.main:
 				lv.hud.objective(d.goal)
 			return d.main
@@ -157,7 +157,7 @@ func tick(dt: float) -> bool:
 		lv.hud.objective("Gather %s    %d / %d" % [str(book.goods[g[0]].name).to_lower(), g[1], g[2]])
 		var n := _plant_with(g[0])
 		if not n.is_empty() and n.at.distance_to(h.position) < 5.0 and lv.tip == "":
-			lv.tip = "[s_interact]  " + str(lv.grove.info(n).say)
+			lv.tip = "%s: step up to it" % lv.grove.info(n).name # the button works only within his reach
 		return true
 	lv.hud.objective("Grind it at the healer's stone")
 	if h.position.distance_to(at) < 2.3 and h.mover.grounded():
