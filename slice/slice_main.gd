@@ -189,7 +189,8 @@ func _ready() -> void:
 	if next_place != "":
 		var place := next_place
 		next_place = ""
-		return begin_from(place)
+		begin_from(place)
+		return
 	show_title()
 
 
@@ -257,7 +258,8 @@ func begin_from(place: String, id := "") -> void:
 	if place == "continue":
 		id = level.progress.run().level
 	if id != "" and id != level.plan.id:
-		return open_level(id, place)
+		open_level(id, place)
+		return
 	menu.close()
 	hud.fade.color.a = 1.0
 	if place == "start":

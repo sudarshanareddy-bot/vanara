@@ -118,6 +118,8 @@ func tick(dt: float) -> void:
 	var real := dt / maxf(Engine.time_scale, 0.01)
 	if not talk.is_empty():
 		return _talking(real)
+	if lv.hud._in_scene: # nobody comes, goes or calls while a great moment is played: he may be playing in it
+		return
 	_k = move_toward(_k, 0.0, real * 1.8)
 	_people()
 	_quiet -= real
@@ -414,6 +416,8 @@ func _sits(who: String) -> bool:
 
 
 func _next() -> void:
+	if talk.is_empty(): # it broke off a moment ago
+		return
 	at_line += 1
 	if at_line >= talk.lines.size():
 		return _finish()

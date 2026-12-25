@@ -3085,6 +3085,14 @@ func _strike_wall(h: SliceHero, c: Dictionary) -> void:
 		return
 
 
+## How far somebody gives way when another runs into him: 1 a scout, a third a
+## brute, 0 a boss. Nobody pushes a boss over the field by walking.
+func _yields(a: SliceActor) -> float:
+	if a is SliceDemon and (a as SliceDemon).group == "boss":
+		return 0.0
+	return clampf(pow(0.5 / maxf(a.radius, 0.1), 2.0), 0.3, 1.0)
+
+
 func _separate() -> void:
 	var all: Array = [hero]
 	all.append_array(allies.bodies())
@@ -3106,11 +3114,18 @@ func _separate() -> void:
 				if a == hero and b is SliceAlly:
 					b.nudge(push) # companions make room and never hold him up
 				elif a == hero:
-					b.nudge(push * 0.85)
-					hero.mover.shove(push * -0.15)
+					var gives := 0.85 * _yields(b)
+					hero.mover.shove(push * -(1.0 - gives))
+					# with a wall at his back he cannot give way: then the other must
+					var left := min_d - Vector2(b.position.x - hero.mover.pos.x, b.position.z - hero.mover.pos.z).length()
+					if left > 0.0 and hero.mover.state == "ground":
+						b.nudge(push.normalized() * left)
 				else:
-					a.nudge(push * -0.5)
-					b.nudge(push * 0.5)
+					var ka := _yields(a)
+					var kb := _yields(b)
+					var sum := maxf(ka + kb, 0.001)
+					a.nudge(push * -ka / sum)
+					b.nudge(push * kb / sum)
 	for p in story.standing() + events.standing(): # those who stand about keep their place; the others go round them
 		for a: SliceActor in all:
 			var dv: Vector3 = a.position - p.position

@@ -3,6 +3,13 @@
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
 
+## Round 12, 25 December, 05:45
+**A boss stands like a rock.** Angada could push any boss across the field just by running at him, and so spoil his blow. Now he runs into him as into a wall. A brute gives way a little, a scout easily.
+- While a scene is played nobody else calls out, walks in or leaves.
+- "New power" and "New leaf of lore" signs wait until a scene is over.
+- Small faults mended: a talk that breaks off, opening another level from the menu.
+- Every level was walked by the test player from its beginning to its end.
+
 ## Round 11, 25 December, 05:20
 **Two farewells at the end of the war.**
 - Laghu lies on the earth where he fell. He floated a hand's breadth above it. The same is now true of everyone who lies in a scene.
