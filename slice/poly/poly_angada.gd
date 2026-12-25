@@ -103,7 +103,8 @@ static func body(skel: Skeleton3D, file: String, made_on: Skeleton3D = null, han
 	var skin := Skin.new()
 	for n in d.bones:
 		if made_on == null:
-			skin.add_named_bind(n, skel.get_bone_global_rest(skel.find_bone(n)).affine_inverse())
+			var b := PolyPad.joint(skel, n) if n.begins_with("pad.") else skel.find_bone(n)
+			skin.add_named_bind(n, skel.get_bone_global_rest(b).affine_inverse())
 			continue
 		var to: String = n if skel.find_bone(n) >= 0 else "DEF-hips"
 		var from := made_on.get_bone_global_rest(made_on.find_bone(n))

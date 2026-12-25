@@ -221,9 +221,9 @@
 				},
 				{
 					"secs": 4.5,
-					"from": ["tara", -1.0, 1.7, 1.9],
-					"at": ["tara", 0, 1.58, 0],
-					"to": ["tara", -0.8, 1.7, 1.6],
+					"from": ["tara", 1.0, 1.6, 1.9],
+					"at": ["tara", 0, 1.5, 0],
+					"to": ["tara", 0.8, 1.6, 1.6],
 					"fov": 36,
 					"do": {"sita": {"clip": "Idle"}, "tara": {"eyes": "angada"}, "angada": {"kneel": 0, "clip": "Idle", "face": [0, -4]}}
 				},
@@ -310,7 +310,7 @@
 		{"at": [-3.0, 59.1], "yaw": 19, "look": "lady", "clip": "Idle", "when": []},
 		{"at": [-6.8, 61.5], "yaw": 46, "look": "jambavan", "clip": "Idle", "when": []},
 		{"at": [-9.1, 65.5], "yaw": 75, "look": "hanuman", "who": "soldier", "clip": "Idle", "when": []},
-		{"at": [-9.2, 70.0], "yaw": 102, "look": "king", "who": "mainda", "tint": "f2d2a4", "clip": "Idle", "when": []}
+		{"at": [-9.2, 70.0], "yaw": 102, "look": "king", "tint": "f2d2a4", "who": "mainda", "clip": "Idle", "when": []}
 	],
 	"places": [
 		{

@@ -557,7 +557,7 @@ def adorn(q):
     if r.get("lion"):  # the lions of Kishkindha: a face of gold on each shoulder, its mane laid back in leaves
         LK = r["lion"] if r["lion"] is not True else 1.18
         for s, sd in ((1, "L"), (-1, "R")):
-            bind("DEF-upper_arm." + sd); j = J["DEF-upper_arm." + sd]; nn = np.array([s * .10, .74, .66]); nn /= np.linalg.norm(nn); up = np.array([-s, 0, 0.]); up -= nn * (up @ nn); up /= np.linalg.norm(up); rt = np.cross(up, nn)
+            bind("pad." + sd if "pad.L" in g["gi"] else "DEF-upper_arm." + sd); j = J["DEF-upper_arm." + sd]; nn = np.array([s * .10, .74, .66]); nn /= np.linalg.norm(nn); up = np.array([-s, 0, 0.]); up -= nn * (up @ nn); up /= np.linalg.norm(up); rt = np.cross(up, nn)
             c0 = j + np.array([s * .052, 0, 0]); near = V[own & (np.linalg.norm(V - c0, axis=1) < .17)] - c0; al = near @ nn - 2.2 * np.linalg.norm(near - np.outer(near @ nn, nn), axis=1); d_ = (near[np.argsort(al)[-6:]] @ nn).max() + .002
             e = lambda a, b, d: c0 + rt * a * LK + up * b * LK + nn * (d_ + d * LK)
             # the shoulder plate under it, three leaves deep

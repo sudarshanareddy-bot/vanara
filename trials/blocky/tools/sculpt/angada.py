@@ -318,7 +318,7 @@ if RIG:
         Hd[n] = Dm[i] @ bones[n][0] + T0[i]; D[n] = Dm[i]
     D["head"] = np.eye(3) * BIG; Hd["head"] = trunk0(bones["head"][0])
     # which of the game's bones each of these bones belongs to
-    GB = list(J); gi = {n: i for i, n in enumerate(GB)}
+    GB = list(J) + (["pad.L", "pad.R"] if (O.get("rak") or {}).get("lion") else []); gi = {n: i for i, n in enumerate(GB)}
     def rebind(P, w):
         out_ = np.zeros((len(P), len(GB))); w = np.asarray(w, float); mid_ = np.zeros(len(P))
         for i, n in enumerate(names):

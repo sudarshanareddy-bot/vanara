@@ -379,6 +379,72 @@ func _look(f: Node3D, what: Variant, k: float) -> void:
 
 
 # ------------------------------------------------------------------ the pictures
+var _raised := 0.0 ## how far the picture is tipped up for a crown, radians
+var _light: SliceFaceLight
+
+
+## Whom this picture is about: the one it looks at, and the one who speaks.
+func _about(s: Dictionary) -> Array:
+	var out := []
+	for id in [s.at[0], s.get("till", [0])[0], s.get("speaker", "")]:
+		if id is String and figs.has(id) and not id in out and figs[id] is SliceActor and figs[id].visible:
+			out.append(id)
+	return out
+
+
+## The top of all he wears on his head.
+func _crown(id: String) -> Vector3:
+	var f: SliceActor = figs[id]
+	var i := f.skel.find_bone("DEF-head")
+	if i < 0:
+		return f.global_position
+	if not f.has_meta("crown"):
+		var top := 0.0
+		for m in f.skel.get_children():
+			if m is MeshInstance3D and m.visible and m.mesh:
+				top = maxf(top, m.mesh.get_aabb().end.y)
+		f.set_meta("crown", clampf(top - f.skel.get_bone_global_rest(i).origin.y, 0.24, 0.6))
+	return _bone(id, "DEF-head") + Vector3.UP * float(f.get_meta("crown")) * f.skel.global_basis.y.length()
+
+
+## No head is cut off: where a crown would leave the picture, the picture is tipped up a little.
+func _whole(s: Dictionary, from: Vector3, at: Vector3, fov: float, cut: bool, dt: float) -> Vector3:
+	var view := Transform3D(Basis(), from).looking_at(at)
+	var edge := atan(tan(deg_to_rad(fov) * 0.5) * 0.77) # the dark band takes a part
+	var over := 0.0
+	for id in _about(s):
+		var p := view.affine_inverse() * _crown(id)
+		if p.z < -0.2:
+			var up := atan2(p.y, -p.z) - edge
+			over = maxf(over, minf(up, 0.3))
+	_raised = over if cut else lerpf(_raised, over, 1.0 - exp(-dt * 4.0))
+	return from + (at - from).rotated(view.basis.x, _raised) if _raised > 0.001 else at
+
+
+## A light for the face the picture is about.
+func _shine(s: Dictionary, from: Vector3, at: Vector3, cut: bool, dt: float) -> void:
+	var who := _about(s)
+	if who.is_empty() and not s.at[0] is String: # it looks between two: the one nearest its middle whose face is seen
+		var best := 0.24
+		for id in figs:
+			if not (figs[id] is SliceActor and figs[id].visible) or figs[id].skel.find_bone("DEF-head") < 0:
+				continue
+			var to := _bone(id, "DEF-head") - from
+			if to.length() > 7.0 * figs[id].skel.global_basis.y.length():
+				continue
+			var off := to.angle_to(at - from) + (0.12 if figs[id].global_basis.z.dot(to) > 0.0 else 0.0)
+			if off < best:
+				best = off
+				who = [id]
+	if _light == null:
+		_light = SliceFaceLight.on(lv, self)
+	if who.is_empty() or s.get("dark", false):
+		return _light.fade(dt)
+	var f: SliceActor = figs[who[0]]
+	if f.skel.find_bone("DEF-head") >= 0:
+		_light.shine(_bone(who[0], "DEF-head"), f.skel.global_basis.y.length(), from, dt, cut)
+
+
 func _next() -> void:
 	_i += 1
 	_t = 0.0
@@ -460,7 +526,9 @@ func _process(real: float) -> void:
 	var at := _where(s.at).lerp(_where(s.get("till", s.at)), e)
 	var low := lv.height_at(from.x, from.z) + 0.25
 	from.y = maxf(from.y, low)
+	at = _whole(s, from, at, float(s.get("fov", 38.0)), was <= 0.0, dt)
 	lv.frame_shot(from, at, float(s.get("fov", 38.0)), 1.0, 99.0)
+	_shine(s, from, at, was <= 0.0, dt)
 	# darkness at the first picture and wherever it is asked for
 	var dark := 0.0
 	if _i == 0 or s.get("dark", false):
@@ -508,8 +576,14 @@ func _acts(id: String, f: Node3D, n: Dictionary, k: float, dt: float) -> void:
 		if x_ < -1.4 and not n.has("go"):
 			_rests(f)
 	if n.has("lies"): # he topples backwards, stiff as a tree
-		var x := smoothstep(0.0, 1.0, clampf((_t - float(n.get("wait", 0.0))) / float(n.lies), 0, 1))
-		f.rotation.x = -x * 1.45
+		var t_ := (_t - float(n.get("wait", 0.0))) / float(n.lies)
+		var x := pow(clampf(t_, 0.0, 1.0), 3.0) # slowly at first, then with all his weight
+		if t_ > 1.0 and t_ < 1.25: # the ground gives him back a little
+			x -= sin((t_ - 1.0) / 0.25 * PI) * 0.035
+		f.rotation.x = -x * 1.5
+		var lift := maxf(x, 0.0) * 0.1 * f.global_basis.y.length() # he lies on the ground, not in it
+		f.position.y += lift - (0.0 if n.has("go") else float(f.get_meta("lift", 0.0)))
+		f.set_meta("lift", lift)
 	if f is SliceActor:
 		var pose: Array = n.get("pose", [])
 		if not pose.is_empty():

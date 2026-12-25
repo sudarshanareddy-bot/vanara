@@ -646,11 +646,23 @@ func _aim() -> void:
 	var push := minf(_line_t * 0.02, 0.16) # drifts in while the words are read
 	var from: Vector3 = s[0].lerp(s[1], push)
 	_view = Transform3D(Basis(), from).looking_at(s[1])
+	if _light == null:
+		_light = SliceFaceLight.on(lv, self)
+	var size: float = who.skel.global_basis.y.length() if who is SliceActor else 1.0
+	_light.shine(_head(who), size, from, get_process_delta_time(), _lit != who)
+	_lit = who
+
+
+var _light: SliceFaceLight ## on the face of whoever speaks
+var _lit: Node3D
 
 
 ## Last word on the camera, after the level has placed it.
 func lean(cam: Camera3D) -> void:
+	if _light:
+		_light.visible = _k > 0.05
 	if _k <= 0.0:
+		_lit = null
 		return
 	var k := smoothstep(0.0, 1.0, _k)
 	cam.global_transform = cam.global_transform.interpolate_with(_view, k)

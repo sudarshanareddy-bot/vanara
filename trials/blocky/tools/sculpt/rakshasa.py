@@ -40,8 +40,8 @@ CAST = {
                     "rak": {"crown": "turban", "stache": 1.25, "tusk": .036, "ear": "ring", "shoulder": 1.15, "girdle": "bells", "hem": (GOLD, (.62, .13, .12))}},
     "r_vajra": {**B, "m": 1.8, "wide": 1.12, "skin": (.33, .42, .54), "hair": (.10, .11, .16), "cloth": (.12, .16, .34), "trim": (.78, .82, .90), "low": .34, "gold": (.74, .77, .84), "plate": True,
                 "rak": {"crown": "stack", "stache": 1.1, "tusk": .085, "gem": (.78, .92, 1.0), "ear": "disc", "shoulder": 1.25, "girdle": "face", "hem": ((.78, .82, .90), (.40, .07, .12))}},
-    "r_shuka": {**B, "m": .95, "wide": .98, "skin": (.36, .46, .24), "hair": (.07, .05, .05), "cloth": (.06, .30, .16), "trim": (.72, .08, .10), "low": .22, "sash": (.72, .08, .10), "beads": True,
-                "rak": {"crown": "turban", "stache": .9, "tusk": 0, "ear": "ring", "girdle": "bells", "hem": (GOLD, (.72, .08, .10))}},
+    "r_shuka": {**B, "m": .95, "wide": .98, "skin": (.27, .35, .23), "hair": (.07, .05, .05), "cloth": (.06, .30, .16), "trim": (.50, .06, .09), "low": .22, "sash": (.42, .05, .08), "beads": True,
+                "rak": {"crown": "wound", "stache": .35, "trimmed": True, "point": True, "tusk": 0, "ear": "ring", "girdle": "bells", "hem": (GOLD, (.50, .06, .09))}},
     "r_seizer": {**B, "female": True, "m": 1.0, "skin": (.15, .38, .40), "hair": (.05, .10, .13), "cloth": (.05, .16, .24), "trim": (.30, .62, .56), "low": .16, "collar": True, "gold": (.60, .56, .36),
                  "rak": {"crown": "mane", "tusk": .040, "ear": "disc", "garland": "skulls", "girdle": "bells", "paint": (.40, .72, .66)}},
     "r_ten": {**B, "m": 1.8, "wide": 1.14, "skin": (.46, .20, .19), "hair": (.06, .04, .04), "cloth": (.12, .09, .26), "trim": (.88, .56, .12), "low": .32, "plate": True,
@@ -149,10 +149,14 @@ def adorn(g):
     # the moustache: thick at the lip, swept out past the cheek and curled up
     if r.get("stache"):
         k = r["stache"]
-        for s in (1, -1):
+        for s in (1, -1) if r.get("trimmed") else ():  # short and trimmed, ending straight at the corners of the mouth
+            tube([F(s * a, b, c) for a, b, c in ((.001, ym + .014, .005), (.012, ym + .013, .007), (.025, ym + .007, .006), (.038, ym + .006, .002), (.046, ym + .011, -.003))], [.0050, .0078, .0074, .0048, .0006], 6, lambda i, j: hair if (i + j) % 2 else hair2)
+        for s in () if r.get("trimmed") else (1, -1):
             pts = [F(s * a, b, c) for a, b, c in ((.000, ym + .015, .004), (.014, ym + .013, .008), (.030, ym + .002, .008), (.045, ym - .008, .008))]  # it hangs before it turns up: a hard mouth, never a smile
             e = pts[-1]; pts += [e + (A(s * a, b, c) - A(0, 0, 0)) for a, b, c in ((.018 + .004 * k, -.004, -.010), (.031 + .010 * k, .012 + .006 * k, -.018), (.026 + .014 * k, .032 + .014 * k, -.016), (.012 + .012 * k, .036 + .014 * k, -.010))]
             tube(pts, [q * (.70 + .30 * k) for q in (.0060, .0135, .0160, .0150, .0125, .0090, .0055, .0008)], 6, lambda i, j: hair if (i + j) % 2 else hair2)
+    if r.get("point"):  # a short beard, brought to a point
+        for a, l_ in ((0, .050), (-.013, .036), (.013, .036)): shard(F(a, ym - .034, -.004), F(a * .4, ym - .050 - l_, .004), A(.013, 0, 0) - A(0, 0, 0), A(0, 0, .011) - A(0, 0, 0), hair if a == 0 else hair2)
     if r.get("beard"):  # a long beard in locks
         for k, (a, l) in enumerate(((-.030, .09), (.030, .09), (-.016, .15), (.016, .15), (0, .20))):
             shard(F(a, ym - .040, -.010), A(a * 1.1, -.085 - l, .115), A(.016, 0, 0) - A(0, 0, 0), A(0, 0, .022) - A(0, 0, 0), tuple(np.array(r["beard"]) * (1 - .12 * (k % 2))))
@@ -228,6 +232,13 @@ def adorn(g):
         rings([ring(.030, 1.02), ring(.030, 1.16), ring(.050, 1.24), ring(.054, 1.10)], gold, 1, False)
         leaf(0, .040, .042, .150, 1.36)
         for s in (1, -1): leaf(s * .9, .046, .026, .080, 1.34)
+    if c == "wound":  # a cloth wound close about the head, its folds crossing over the brow, one end hanging behind
+        lit = tuple(g["O"]["trim"]); deep = tuple(np.array(lit) * .74)
+        prof = [(.040, 1.05), (.052, 1.17), (.070, 1.20), (.080, 1.12), (.092, 1.15), (.108, 1.04), (.118, .92), (.130, .70), (.138, .40), (.142, .05)]
+        rings([ring(a, b, 14, -.30 * (a - .040)) for a, b in prof], lambda i, j: lit if ((j + i) // 2) % 2 else deep)
+        rings([ring(.034, 1.01), ring(.034, 1.09), ring(.045, 1.13), ring(.048, 1.05)], gold2, 1, False)
+        leaf(0, .044, .022, .060, 1.18)
+        for a, l_, c_ in ((-.018, .30, lit), (.020, .24, deep)): shard(A(a, .035, -.098), A(a * 2.2, .035 - l_, -.128), A(.026, 0, 0) - A(0, 0, 0), A(0, 0, -.010) - A(0, 0, 0), c_)
     if c == "mane":  # matted hair, long and wild, with a bone through the knot
         rng = np.random.RandomState(4)
         for row, (yy, n, l, out_) in enumerate(((.060, 11, .30, 1.9), (.090, 9, .24, 1.6), (.110, 7, .16, 1.4))):

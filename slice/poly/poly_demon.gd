@@ -42,7 +42,7 @@ static func build(d: SliceActor, look: Dictionary) -> void:
 	paint(body)
 	body.material_overlay = d.flash_mat
 	d.meshes.append(body)
-	PolySway.give(d.skel)
+	PolySway.give(d.skel).clear = 0.45 if "kumbhakarna" in file_of(look) else 0.0
 
 
 static func give(skel: Skeleton3D, what: String, side: String) -> MeshInstance3D:

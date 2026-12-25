@@ -196,9 +196,9 @@
 				},
 				{
 					"secs": 7.0,
-					"from": [1.0, 1.15, 0.75],
-					"at": [-0.12, 0.72, -0.92],
-					"to": [0.8, 1.1, 0.5],
+					"from": [1.9, 1.55, -0.1],
+					"at": [-0.12, 0.94, -0.92],
+					"to": [1.7, 1.5, -0.2],
 					"says": [
 						"King Vali",
 						"It is so. I cannot answer you. Forgive the words I spoke in my pain. I do not grieve for myself. I grieve for Angada, my only son."
@@ -250,11 +250,11 @@
 				},
 				{
 					"secs": 5.5,
-					"from": [2.7, 1.7, -2.6],
-					"at": [0.1, 0.8, -0.2],
-					"to": [2.4, 1.6, -2.4],
+					"from": [2.9, 1.5, -2.9],
+					"at": [0.1, 1.12, -0.2],
+					"to": [2.6, 1.45, -2.6],
 					"says": ["King Vali", "And take my son, who is dearer to me than life. In courage he is your equal. Be a father to him."],
-					"fov": 40,
+					"fov": 46,
 					"speaker": "vali"
 				},
 				{
@@ -284,14 +284,14 @@
 				},
 				{
 					"secs": 8.0,
-					"from": [0.42, 1.35, 0.45],
-					"at": [0, 0.66, -1.12],
-					"to": [0.36, 1.25, 0.25],
+					"from": [0.42, 1.45, 0.45],
+					"at": [0, 0.57, -1.02],
+					"to": [0.36, 1.35, 0.25],
 					"says": [
 						"King Vali",
 						"Obey Sugriva. Never stand with those who are his enemies. Love no one too much, and no one too little. Both are great faults. Hold to the middle."
 					],
-					"fov": 34,
+					"fov": 21,
 					"speaker": "vali"
 				},
 				{

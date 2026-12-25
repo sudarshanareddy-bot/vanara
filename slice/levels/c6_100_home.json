@@ -334,11 +334,11 @@
 			},
 			{
 				"secs": 4.5,
-				"from": ["small", 0.9, 1.6, 2.2],
-				"at": ["small", 0, 1.48, 0],
-				"to": ["small", 0.7, 1.6, 1.9],
+				"from": ["small", 2.1, 1.6, 1.15],
+				"at": ["small", 0.1, 1.42, 0.12],
+				"to": ["small", 1.8, 1.6, 1.05],
 				"says": ["The smallest of them", "Prince Angada, was King Vali truly your father?"],
-				"fov": 38,
+				"fov": 40,
 				"speaker": "small",
 				"do": {"small": {"clip": "Idle_Talking", "eyes": "angada"}}
 			},
@@ -365,12 +365,12 @@
 			},
 			{
 				"secs": 7.0,
-				"from": [1.6, 0.7, 7.4],
-				"at": [0, 0.3, 5.4],
-				"to": [1.6, 0.9, 9.0],
-				"till": [0, 0.25, 6.2],
+				"from": [1.9, 0.75, 8.2],
+				"at": [0, 0.72, 4.4],
+				"to": [1.7, 0.95, 10.4],
+				"till": [0, 0.6, 5.2],
 				"says": ["", "And he set a lamp upon the water, for Vali, son of Indra, king of Kishkindha."],
-				"fov": 42,
+				"fov": 46,
 				"do": {"lamp": {"go": [0, -0.1, 7.6], "over": 6.0, "wait": 0.6}, "angada": {"clip": "Idle", "kneel": 1, "hands": {}, "eyes": "lamp"}},
 				"fx": [[0.6, "sound:bell", -8.0, 0.7]]
 			},
