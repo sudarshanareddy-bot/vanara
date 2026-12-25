@@ -2937,28 +2937,32 @@ var shots: Array = []
 var laid: Array = [] ## spears lying about
 
 
-func hero_shot(from: Vector3, to: Vector3, c: Dictionary) -> void:
-	var node: Node3D
-	var speed := 27.0
-	if c.shot == "spear":
-		node = Node3D.new()
-		var s := SliceArsenal.make_spear()
+## Whatever flies is made once and copied from then on: building one anew cost a
+## slow picture at every single shot.
+static var _flying := {}
+
+static func _flier(what: String, build: Callable) -> Node3D:
+	if not _flying.has(what) or not is_instance_valid(_flying[what]):
+		_flying[what] = build.call()
+	return (_flying[what] as Node3D).duplicate()
+
+
+## What Angada throws or shoots, with its trail.
+static func _hero_flier(shot: String) -> Node3D:
+	var node := Node3D.new()
+	if shot == "spear":
+		var s: Node3D = PolyArms.make("spear") if PolyGame.on else SliceArsenal.make_spear()
 		s.rotation.x = -PI / 2 # its point looks down the node's -Z
 		node.add_child(s)
-		speed = 25.0 + 8.0 * c.charge
-	elif c.shot == "arrow":
-		speed = 40.0 + 10.0 * c.charge
-		node = Node3D.new()
+	elif shot == "arrow":
 		var a := SliceGoods.arrow()
 		a.rotation.x = -PI / 2
 		a.scale = Vector3.ONE * 1.35
 		node.add_child(a)
 	else:
-		speed = (27.0 + 9.0 * c.charge) * c.get("far", 1.0)
-		node = Node3D.new()
 		var m := MeshInstance3D.new()
 		var q := SphereMesh.new()
-		q.radius = 0.09 if c.shot == "stone" else 0.12
+		q.radius = 0.09 if shot == "stone" else 0.12
 		q.height = q.radius * 1.8
 		q.radial_segments = 8
 		q.rings = 5
@@ -2972,6 +2976,12 @@ func hero_shot(from: Vector3, to: Vector3, c: Dictionary) -> void:
 	var trail := SliceFx.particles(26, 0.22, 0.16, SliceFx.billboard_mat(SliceFx.soft_dot(), true), pm)
 	trail.local_coords = false
 	node.add_child(trail)
+	return node
+
+
+func hero_shot(from: Vector3, to: Vector3, c: Dictionary) -> void:
+	var node := _flier(c.shot, _hero_flier.bind(c.shot))
+	var speed: float = 25.0 + 8.0 * c.charge if c.shot == "spear" else 40.0 + 10.0 * c.charge if c.shot == "arrow" else (27.0 + 9.0 * c.charge) * c.get("far", 1.0)
 	if c.shot == "arrow": # a streak behind it, or the eye would lose it
 		var streak := MeshInstance3D.new()
 		var long := PrismMesh.new()
@@ -3079,7 +3089,7 @@ func _shot_lands(s: Dictionary, d: SliceDemon, p: Vector3) -> void:
 
 ## A spear left on the ground for him to pick up.
 func lay_spear(at: Vector3) -> void:
-	var n := SliceArsenal.make_spear()
+	var n := _flier("laid", func() -> Node3D: return PolyArms.make("spear") if PolyGame.on else SliceArsenal.make_spear())
 	add_child(n)
 	at.y = world.floor_at(at + Vector3(0, 0.5, 0), 0.0, false).y
 	n.global_position = at + Vector3(0, 0.06, 0)
@@ -3471,7 +3481,7 @@ func spawn_bolt(from: Vector3, to: Vector3, dmg: float) -> void:
 
 
 ## A rock hurled in an arc at someone up a tree.
-func throw_stone(from: Vector3, to: Vector3, dmg: float) -> void:
+static func _stone_flier() -> Node3D:
 	var b := MeshInstance3D.new()
 	var s := SphereMesh.new()
 	s.radius = 0.17
@@ -3483,6 +3493,11 @@ func throw_stone(from: Vector3, to: Vector3, dmg: float) -> void:
 	m.albedo_color = Color(0.3, 0.27, 0.24)
 	m.roughness = 0.95
 	b.material_override = m
+	return b
+
+
+func throw_stone(from: Vector3, to: Vector3, dmg: float) -> void:
+	var b := _flier("their_stone", _stone_flier)
 	add_child(b)
 	b.global_position = from
 	const SPEED := 15.0
@@ -3493,8 +3508,7 @@ func throw_stone(from: Vector3, to: Vector3, dmg: float) -> void:
 	bolts.append({"node": b, "dir": dir, "life": 3.0, "dmg": dmg, "speed": SPEED, "drop": DROP, "fx": "dust"})
 
 
-## An archer's arrow: fast and nearly straight.
-func loose_arrow(from: Vector3, to: Vector3, dmg: float) -> void:
+static func _arrow_flier() -> Node3D:
 	var b := Node3D.new()
 	var m := SliceRakshasa.weapon("arrow")
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -3518,6 +3532,12 @@ func loose_arrow(from: Vector3, to: Vector3, dmg: float) -> void:
 	t.rotation.x = PI / 2
 	t.position.z = -0.75
 	b.add_child(t)
+	return b
+
+
+## An archer's arrow: fast and nearly straight.
+func loose_arrow(from: Vector3, to: Vector3, dmg: float) -> void:
+	var b := _flier("their_arrow", _arrow_flier)
 	add_child(b)
 	b.global_position = from
 	const SPEED := 24.0

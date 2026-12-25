@@ -30,6 +30,12 @@ Newest first. One entry for each round of work. "My choice" marks what Claude de
 Frame rate (after "frame rate drops")
 - **Nothing is prepared in the middle of a fight any more** (slice/warm.gd). A boss's body, enemies who come later, dust, sparks, marks on the ground, the gods' gifts and the sounds used to be fetched at the moment they first appeared, and the picture stood still. Now that happens while the level loads. Measured on Claude's machine without a graphics card: Narantaka's arrival 324 thousandths of a second, now 2; first day of the war 306, now 33; border level 219, now 16.
 - **Crouching near a camp stuttered** about ten times a second, because the field of view of every guard was worked out in one go. Now only the one you see, a few rays at a time: 8.4 thousandths, now 0.8.
+- **People outside the picture rest** until the camera comes near them. In the army's camp that halves the work (4.3 thousandths of a second a picture, now 2.1).
+- **Stones, spears and arrows are copied, not built anew** at every shot: 6 to 8 thousandths, now under 3.
+
+Mended
+- With two pits open, falling into one dragged Angada across the whole map to the other. Found by the robot that presses buttons at random.
+- Rakshasas who leap after Angada no longer land inside a wall.
 
 Bosses
 - **Ten new masks for the Ten-Faced Guard**, stern and cut in flat planes, each after the power it stole: smoke, liar, dead wood, bull, fire, earth, mountain, serpent, iron, and Vali with closed eyes. The one he fights with comes forward on to his face; the beaten ones hang dark and cracked. At the end the last face breaks, the body is gone, and masks and ring fall to the ground: nobody was behind them (my choice).
