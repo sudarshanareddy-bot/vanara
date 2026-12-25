@@ -77,7 +77,7 @@ func _process(dt: float) -> void:
 	var lv := hud.level
 	if lv == null or lv.hero == null or lv.mode != "play" or get_tree().paused:
 		return
-	visible = not hud._in_scene and not (lv.arena and lv.arena.intro_on()) and (lv.story == null or lv.story.talk.is_empty())
+	visible = hud.board.visible and lv.stage != "won" and not hud._in_scene and not (lv.arena and lv.arena.intro_on()) and (lv.story == null or lv.story.talk.is_empty())
 	var real := dt / maxf(Engine.time_scale, 0.01)
 	_clock += real
 	var h := lv.hero
@@ -186,7 +186,7 @@ func _useful(id: String, h: SliceHero, lv: SliceLevel) -> bool:
 		"lift":
 			var th := lv.loose.near(h)
 			return calm and th != null and th.who == null
-		"throw": return lv.loose.held != null and lv.loose.held.who == null and not lv.loose.held.d.has("arms")
+		"throw": return lv.loose.held != null and lv.loose.held.kind != "cargo" and lv.loose.held.who == null and not lv.loose.held.d.has("arms")
 		"body":
 			var th := lv.loose.near(h)
 			return calm and th != null and th.who != null and _near(h, lv, 26.0, false) > 0
@@ -221,7 +221,7 @@ func _done(id: String, h: SliceHero, lv: SliceLevel) -> bool:
 		"revive": return lv.allies.helped_up
 		"heal": return h.heal_left > 0.0
 		"lift": return lv.loose.held != null
-		"throw": return lv.loose.held != null and lv.loose._throw_t >= 0.0
+		"throw": return lv.loose.held != null and lv.loose.held.kind != "cargo" and lv.loose._throw_t >= 0.0
 		"body": return lv.loose.held != null and lv.loose.held.who != null
 		"disarm": return lv.traps.undone > 0
 		"set_trap": return lv.traps.setting()

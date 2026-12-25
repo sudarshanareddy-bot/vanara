@@ -3,6 +3,14 @@
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
 
+## The walk in pictures, levels 1 to 13 (25 December, to be merged into the next build)
+- Lessons ("Jump", "Throw it") no longer appear on the black picture after a level is won, and never tell him to throw what a step asks him to carry.
+- The sign for a broken bridge leads to the foot of its steps, then up, then to the next part. It stood 8 metres in front of it.
+- Thorns and dead trees burn under every blow while the weapon burns, and the button says so. Before, each heap waited 14 seconds for the gift.
+- "The Ring of Rama": Mainda and Dvivida come for their bout when it is time, no longer in the middle of the race.
+- An objective sign at the edge of the picture keeps clear of spoken words. "0 left" is gone. A child in the flood no longer asks for what is already done.
+- Names in large letters are written properly: "The Asura of the Dead Forest", not "Of The".
+
 ## A newcomer walks the whole game (25 December, to be merged into the next build)
 - All 46 levels played by a test player who knows nothing and only follows the signs (`part=first level=<id>`; without a window it writes down what the screen asks, in about a minute a level). What it stumbled over is mended:
   - Beside a cage, drum, post, banner or altar the button is named, and a blow turns to the thing even if the mouse points elsewhere. A thing far from the middle of its step counts at once (the trapped animals of Mahendra did not).

@@ -177,4 +177,4 @@ func of_camp(g: String) -> Dictionary:
 	for s in steps:
 		if s.do == "camp:" + g:
 			goal = s.get("goal", goal)
-	return _one("camp:" + g, "camp", goal, at, "%d left" % left.size())
+	return _one("camp:" + g, "camp", goal, at, "%d left" % left.size() if not left.is_empty() else "")

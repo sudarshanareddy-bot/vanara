@@ -247,7 +247,7 @@ def monsoon():
     L.escort("flood1", "The River Rises", 2, 4, "Lead the elder to the old gate", "elder", waves=[(0.7, 4, "scout warrior")], sky={"time": "day", "weather": "monsoon"},
              intro="The river has burst its banks.", asks="The water has broken through! To the high ground, my prince! I will follow you.", thanks="I am safe. But my grandchildren are still below! Save them!", done=("The elder is on dry stone", "The path by which you came is under the river."))
     L.step("carry", "flood2", "The Children", 3, "Carry the children to the old gate", items=[L.at(3, -4, 2), L.at(3, 3, 4), L.at(3, 1, -4)], to=[L.at(4, 5, 2) + [0]], what="child", name="A child in a blanket", pace=0.8, raised=0.75,
-           each=[["child", "My grandfather said that the prince would come. I was not afraid."], ["child", "Is the river angry with us?"], ["child", "Take my brother first. He is smaller."]], done=("Every child is safe", "You count them once, and then once more. No one is missing."))
+           each=[["child", "My grandfather said that the prince would come. I was not afraid."], ["child", "Is the river angry with us?"], ["child", "Is my brother here? Then all of us are safe."]], done=("Every child is safe", "You count them once, and then once more. No one is missing."))
     L.step("reach", "roof", "Alone in the Rain", 4, "Climb the old gate", up=5.5, area=L.at(4, 12, -4) + [7], entry=L.at(4, 5, 0),
            done=("Nothing is left but water and sky", "There is no one here to see a prince weep. The sky has been weeping for days."))
     L.step("gift", "storm", "Grandfather", 4, "Cry out to the sky", area=L.at(4, 4, 2) + [5], gives="indra", says="I have watched over you from your birth. Vali was my son. Did you believe, Angada, that only clouds were weeping?",
@@ -479,7 +479,7 @@ def directions():
                ["To the leader. All depend on him.", "jambavan", "So your father would have answered. A leader drinks last, child. I shall go with you, until you know it."]]),
         ("jambavan", "One month is too short, and Sugriva knows it. The day will come when you must choose between his command and his purpose. Remember this shade."),
     ], title="The Old Bear's Question", calls="Son of Vali. Sit with me in the shade.")
-    L.step("fight", "bout", "A Friendly Bout", 5, "Win a bout with Mainda and Dvivida", guards=[{"kind": "sparrer", "at": L.at(5, -3, 3), "look": {"poly": "mainda", "name": "Mainda", "tall": 1.86}}, {"kind": "sparrer", "at": L.at(5, 3, 3), "look": {"poly": "dvivida", "name": "Dvivida", "tall": 1.86, "friend": ["Ha! Well struck", "Brother, he hits like Vali"]}}], clear=[L.at(5) + [9]],
+    L.step("fight", "bout", "A Friendly Bout", 5, "Win a bout with Mainda and Dvivida", late=True, guards=[{"kind": "sparrer", "at": L.at(5, -3, 3), "look": {"poly": "mainda", "name": "Mainda", "tall": 1.86}}, {"kind": "sparrer", "at": L.at(5, 3, 3), "look": {"poly": "dvivida", "name": "Dvivida", "tall": 1.86, "friend": ["Ha! Well struck", "Brother, he hits like Vali"]}}], clear=[L.at(5) + [9]],
            intro="Sons of the Ashvins, the divine physicians. They have never been defeated while they stood together.", done=("Mainda and Dvivida join you", "\"We bow to no one but heaven,\" they say. \"But we will follow you.\""))
     L.stand("chapala", 6, 3, 1)
     L.stand("laghu", 6, -3, 1)

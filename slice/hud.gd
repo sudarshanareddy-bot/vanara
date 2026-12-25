@@ -495,8 +495,8 @@ func story(kicker: String, title: String, body: String, hold_for := 3.0, low := 
 	story_body.add_theme_font_size_override("font_size", 23 if small else 25)
 	story_kicker.add_theme_font_size_override("font_size", 19 if small else 22)
 	_story_line.visible = not small
-	story_kicker.text = kicker.capitalize() if kicker == kicker.to_upper() else kicker
-	story_title.text = title.capitalize() if title == title.to_upper() else title
+	story_kicker.text = _titled(kicker) if kicker == kicker.to_upper() else kicker
+	story_title.text = _titled(title) if title == title.to_upper() else title
 	story_body.text = body
 	story_kicker.visible = kicker != ""
 	if _story_tw:
@@ -507,10 +507,19 @@ func story(kicker: String, title: String, body: String, hold_for := 3.0, low := 
 	_story_tw.tween_property(story_box, "modulate:a", 0.0, 0.5 if small else 1.0)
 
 
+## "THE FALL OF KUMBHAKARNA" -> "The Fall of Kumbhakarna": the small words stay small.
+static func _titled(t: String) -> String:
+	var words := t.capitalize().split(" ")
+	for i in range(1, words.size()):
+		if words[i].to_lower() in ["of", "the", "a", "an", "and", "in", "on", "to", "at", "by", "for", "from", "with"] and not words[i - 1][-1] in [",", ".", ":"]:
+			words[i] = words[i].to_lower()
+	return " ".join(words)
+
+
 func boss_bar(n: String, f: float, enraged: bool) -> void:
 	if boss_fill < 0.0:
 		boss_ghost = f
-	boss_name = n.capitalize()
+	boss_name = _titled(n)
 	boss_fill = f
 	boss_enraged = enraged
 
@@ -1314,8 +1323,9 @@ func _goal_mark(at: Vector3, top: Vector3, kind: String, r: float, fresh: float,
 	var room := Rect2(Vector2(70, 100), draw_layer.size - Vector2(350, 330))
 	var wide := Rect2(Vector2(20, 60), draw_layer.size - Vector2(40, 260))
 	var list := Rect2(draw_layer.size.x - 420, 0, 420, 400)
+	var words := Rect2()
 	if say_box and not _in_scene and _say_t > 0.0: # not over somebody's words
-		var words := say_box.get_rect().grow_individual(30, 60, 30, r + 34.0)
+		words = say_box.get_rect().grow_individual(30, 60, 30, r + 34.0)
 		if words.has_point(s):
 			s.y = words.end.y
 	var far := at.distance_to(level.hero.position)
@@ -1333,6 +1343,8 @@ func _goal_mark(at: Vector3, top: Vector3, kind: String, r: float, fresh: float,
 		var v := s - c
 		v *= minf(room.size.x * 0.5 / maxf(absf(v.x), 0.01), room.size.y * 0.5 / maxf(absf(v.y), 0.01))
 		s = c + v
+		if words.has_point(s):
+			s.y = words.end.y + 8.0
 		var d := v.normalized()
 		SliceChart._arrow(draw_layer, s + d * (r + 17.0), d, 10.0, col)
 	else: # a small tip under it says: this one, below me

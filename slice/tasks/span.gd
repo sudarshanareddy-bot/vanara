@@ -172,7 +172,11 @@ func goals() -> Array:
 	if done or waits():
 		return []
 	if _on < 0:
-		return [_at(d.entry)]
+		var m := _metre(lv.hero.position)
+		var up := lv.hero.position.y > lv.height_at(lv.hero.position.x, lv.hero.position.z) + 0.2 # on them, not beside or under them
+		if m > -4.5 and (up or m < 0.6) and m < _parts[0][0] + 0.8 and absf((lv.hero.position - _foot).dot(_side)) < d.wide * 0.5 + 1.0: # at the steps or on them: up
+			return [_along((_parts[0][0] + _parts[0][1]) * 0.5)]
+		return [lv.ground([(_foot - _ahead).x, (_foot - _ahead).z])] # the foot of its steps
 	return [_along((_parts[mini(_on + 1, _parts.size() - 1)][0] + _parts[mini(_on + 1, _parts.size() - 1)][1]) * 0.5)]
 
 
