@@ -77,6 +77,9 @@ func kindle(quiet := false) -> void:
 			l.omni_range = 12.0
 			l.shadow_enabled = true
 		flame.add_child(f)
+		for cup in flame.get_children(): # and from it the little lamps on the arms
+			if cup.name.begins_with("Cup"):
+				_small_flame(cup, 0.62)
 		lv.shrine_lit = true
 	else:
 		_small_flame()
@@ -130,11 +133,11 @@ void fragment() {
 
 
 ## A wick's flame: a drop of orange with a yellow heart, that leans and trembles.
-func _small_flame() -> void:
+func _small_flame(on := flame, size := 1.0) -> void:
 	var m := MeshInstance3D.new()
 	var q := QuadMesh.new()
-	q.size = Vector2(0.3, 0.48)
-	q.center_offset = Vector3(0, 0.2, 0)
+	q.size = Vector2(0.3, 0.48) * size
+	q.center_offset = Vector3(0, 0.2 * size, 0)
 	m.mesh = q
 	var sh := Shader.new()
 	sh.code = FLAME
@@ -143,7 +146,9 @@ func _small_flame() -> void:
 	m.material_override = mat
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	m.extra_cull_margin = 1.0
-	flame.add_child(m)
+	on.add_child(m)
+	if on != flame: # one of many: the great flame gives the light
+		return
 	var l := FlickerLight.new()
 	l.light_color = Color(1.0, 0.62, 0.28)
 	l.base_energy = 1.5
