@@ -531,6 +531,9 @@ func show_fps(on: bool) -> void:
 
 
 # ------------------------------------------------------------------ every frame
+var _beat := false
+
+
 func _process(dt: float) -> void:
 	if fps_label and fps_label.visible:
 		fps_label.text = "%d FPS" % Engine.get_frames_per_second()
@@ -591,10 +594,13 @@ func _process(dt: float) -> void:
 	if bare == 0.0 and _toast_tw:
 		_toast_tw.kill()
 		_toast.modulate.a = move_toward(_toast.modulate.a, 0.0, real * 4.0)
-	draw_layer.queue_redraw()
-	chart.tick()
-	board.queue_redraw()
-	front.queue_redraw()
+	draw_layer.queue_redraw() # signs over heads go with the camera, at every picture
+	_beat = not _beat # the still signs take turns: every other picture is enough for them
+	if _beat:
+		chart.tick()
+		front.queue_redraw()
+	else:
+		board.queue_redraw()
 
 
 # ------------------------------------------------------------------ petals, lotus, weapon, task

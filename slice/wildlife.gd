@@ -333,6 +333,7 @@ func _tick_elephant(dt: float) -> void:
 	var size: float = KINDS.elephant.scale
 	_block.c = Vector2(position.x, position.z)
 	_block.yaw = facing
+	level.world.moved(_block)
 	_block.y0 = position.y - 1.0
 	_block.y1 = position.y + 1.95 * size
 
@@ -470,6 +471,10 @@ func _process(dt: float) -> void:
 		if anim:
 			anim.active = near
 	if near:
+		if anim: # out of the picture nobody sees him breathe
+			var rests: bool = level.unseen(position)
+			if rests == anim.active:
+				anim.active = not rests
 		tick(dt)
 
 

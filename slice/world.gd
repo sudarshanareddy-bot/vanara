@@ -616,6 +616,50 @@ func add_box(c: Vector2, half: Vector2, yaw: float, y0: float, y1: float) -> Box
 	return b
 
 
+const YARD := 6.0 ## the side of the squares in which walls are looked up
+const REACH := 3.0 ## a wall is listed in every square it comes this near to
+var _yards := {} ## square -> Array[Box]
+var _listed := {} ## Box -> where it stood when it was listed
+var _counted := -1
+
+
+## The walls that a body here, no wider than REACH, could touch.
+func near_boxes(p: Vector3) -> Array:
+	if _counted != boxes.size():
+		_counted = boxes.size()
+		_yards.clear()
+		_listed.clear()
+		for b in boxes:
+			_list(b)
+	return _yards.get(Vector2i(floori(p.x / YARD), floori(p.z / YARD)), [])
+
+
+func _yards_of(b: Box) -> Array[Vector2i]:
+	var c: Vector2 = _listed[b]
+	var r := b.h.length() + REACH
+	var out: Array[Vector2i] = []
+	for i in range(floori((c.x - r) / YARD), floori((c.x + r) / YARD) + 1):
+		for j in range(floori((c.y - r) / YARD), floori((c.y + r) / YARD) + 1):
+			out.append(Vector2i(i, j))
+	return out
+
+
+func _list(b: Box) -> void:
+	_listed[b] = b.c
+	for k in _yards_of(b):
+		if not _yards.has(k):
+			_yards[k] = []
+		_yards[k].append(b)
+
+
+## Something solid walks about (an elephant): it is listed anew where it stands now.
+func moved(b: Box) -> void:
+	if _listed.has(b) and (_listed[b] as Vector2).distance_squared_to(b.c) > 0.25:
+		for k in _yards_of(b):
+			_yards[k].erase(b)
+		_list(b)
+
+
 func near_limbs(p: Vector3) -> Array:
 	return limbs.get(Vector2i(floori(p.x / CELL), floori(p.z / CELL)), [])
 
@@ -625,7 +669,7 @@ func near_limbs(p: Vector3) -> Array:
 func floor_at(p: Vector3, up: float, trees := true) -> Dictionary:
 	var top := p.y + up
 	var out := {"y": height(p.x, p.z), "kind": "land", "limb": null}
-	for b in boxes:
+	for b: Box in near_boxes(p):
 		if b.y1 > top or b.y1 <= out.y:
 			continue
 		var q := b.local(p).abs()
@@ -717,7 +761,7 @@ func collide(p: Vector3, radius: float, whole := false) -> Dictionary:
 					deepest = need - dist
 					out.n = n
 					out.limb = l
-	for b in boxes:
+	for b: Box in (near_boxes(p) if radius < REACH - 0.6 else boxes):
 		if out.p.y > b.y1 - 0.55 or out.p.y + 1.5 < b.y0:
 			continue
 		var q := b.local(out.p)
@@ -789,7 +833,7 @@ func out_of_ring(from: Vector3, to: Vector3, r: float) -> Vector3:
 
 ## The slab or wall a body standing here would have its chest or head in, or null.
 func over_head(p: Vector3, tall := 1.7, but: Box = null) -> Box:
-	for b in boxes:
+	for b: Box in near_boxes(p):
 		if b == but or p.y + tall < b.y0 or p.y + 0.6 > b.y1:
 			continue
 		var q := b.local(p).abs()
@@ -799,7 +843,7 @@ func over_head(p: Vector3, tall := 1.7, but: Box = null) -> Box:
 
 
 func in_stone(p: Vector3) -> bool:
-	for b in boxes:
+	for b: Box in near_boxes(p):
 		if p.y < b.y1 and p.y > b.y0:
 			var q := b.local(p).abs()
 			if q.x < b.h.x and q.y < b.h.y:
@@ -811,7 +855,7 @@ func in_stone(p: Vector3) -> bool:
 func solid(p: Vector3) -> bool:
 	if p.y < height(p.x, p.z):
 		return true
-	for b in boxes:
+	for b: Box in near_boxes(p):
 		if p.y < b.y1 and p.y > b.y0:
 			var q := b.local(p).abs()
 			if q.x < b.h.x and q.y < b.h.y:

@@ -6,6 +6,7 @@ extends SliceActor
 ## (Vikata, the Smoke Captain: cleave, telegraphed ground slam, summons,
 ## enraged second phase). Bodies, weapons and numbers: slice/rakshasa.gd.
 
+var owed := 0.0 ## time he has rested, far away and out of sight (level.gd _wakes)
 var kind := "grunt"
 var state := "dormant" ## dormant, emerge, guard, suspect (goes to look), search (has lost him), return,
 ## to_drum, drumming, leap, chase, windup, strike, recover, exposed,
