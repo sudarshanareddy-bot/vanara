@@ -36,7 +36,7 @@ void fragment() {
 	float ring = exp(-abs(UV.x - low) * reach * 7.0) * 0.22 * step(low, 0.97); // beyond it he misses a man who crouches
 	float fills = smoothstep(0.35, -0.35, m - aware * reach) * smoothstep(0.02, 0.12, aware); // what he has made out so far, from him outward
 	float front = exp(-abs(m - aware * reach) * 4.0) * smoothstep(0.02, 0.12, aware);
-	float a = max(edge, ring) * (0.55 + 0.45 * aware) + 0.02 + fills * 0.11 + front * 0.2;
+	float a = max(edge, ring) * (0.55 + 0.45 * aware) + 0.015 + fills * 0.05 + front * 0.14;
 	ALBEDO = tint.rgb;
 	ALPHA = a * show * smoothstep(0.35, 0.9, m);
 }

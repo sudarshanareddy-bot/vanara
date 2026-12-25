@@ -192,12 +192,13 @@ func _use_surya(h: SliceHero, dir: Vector3) -> float:
 	var to := h.position + Vector3(0, 0.9, 0) + dir * LONG
 	for i in 3: # a fan of three shafts, the middle one the strongest
 		_streak(from, from + (to - from).rotated(Vector3.UP, (i - 1) * 0.13), 1.5 if i == 1 else 0.8, col("surya"), 0.95 if i == 1 else 0.75)
-	SliceBits.of(lv).star(from, 1.5, Color(3.0, 2.2, 0.9), 0.3)
+	SliceBits.of(lv).star(from, 0.8, Color(2.6, 1.8, 0.7), 0.16)
+	_sunlit(from, to)
 	for i in 6:
 		SliceBits.of(lv).throw("glow", 7, from + dir * (i * 2.6 + 1.0), {"spread": 180.0, "speed": [0.2, 1.4], "round": 0.6, "high": 0.8, "fall": -0.6, "drag": 1.2, "life": [0.6, 1.4], "size": [0.03, 0.07], "delay": 0.1, "colours": [Color(3.0, 2.2, 0.8), Color(2.4, 1.4, 0.4)]})
 	lv.audio.play_at("ward", h.position, 0.0, 1.5)
 	for d in _before(h, dir, LONG, 26.0):
-		SliceBits.of(lv).star(d.position + Vector3(0, d.tall() * 0.6, 0), 1.6, Color(3.0, 2.0, 0.7), 0.22)
+		SliceBits.of(lv).star(d.position + Vector3(0, d.tall() * 0.6, 0), 0.8, Color(2.6, 1.7, 0.6), 0.16)
 		SliceFx.burst(lv, d.position + Vector3(0, d.tall() * 0.6, 0), "embers", Vector3.UP, 0.8) # it burns where it lands
 		if has(d, "wet"): # steam
 			SliceFx.burst(lv, d.position + Vector3(0, 1, 0), "dust", Vector3.UP, 1.4)
@@ -205,6 +206,20 @@ func _use_surya(h: SliceHero, dir: Vector3) -> float:
 			_blow(d, 20.0, h.position, 1.0, "daze", 20.0)
 		_blow(d, 20.0, h.position, 0.8, "daze", 24.0)
 	return LONG
+
+
+## The light of it runs along the ground and over everyone it reaches.
+func _sunlit(from: Vector3, to: Vector3) -> void:
+	var l := OmniLight3D.new()
+	l.light_color = Color(1.0, 0.74, 0.34)
+	l.light_energy = 5.0
+	l.omni_range = 7.0
+	lv.add_child(l)
+	l.global_position = from + Vector3(0, 0.9, 0)
+	var w := l.create_tween()
+	w.tween_property(l, "global_position", from.lerp(to, 0.7) + Vector3(0, 0.9, 0), 0.35).set_ease(Tween.EASE_OUT)
+	w.tween_property(l, "light_energy", 0.0, 0.6)
+	w.tween_callback(l.queue_free)
 
 
 func _use_indra(h: SliceHero, dir: Vector3) -> float:

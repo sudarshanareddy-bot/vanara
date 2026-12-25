@@ -15,6 +15,7 @@ varying vec3 axis;
 void vertex() { axis = normalize((MODELVIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz); }
 void fragment() {
 	vec3 v = normalize(VIEW - axis * dot(VIEW, axis));
+	float across = mix(0.38, 1.0, smoothstep(0.1, 0.65, length(VIEW - axis * dot(VIEW, axis)))); // looked at from its end it must not heap up into a white blot
 	float f = abs(dot(normalize(NORMAL), v));       // 1 in the middle of the shaft, 0 at its rim
 	float thin = k * k * 0.85;
 	f = clamp((f - thin) / (1.0 - thin), 0.0, 1.0);
@@ -23,7 +24,7 @@ void fragment() {
 	float run = 0.75 + 0.25 * sin(u * 46.0 - k * 60.0 + UV.x * 12.0);
 	float core = smoothstep(0.72, 0.95, f);
 	ALBEDO = mix(col.rgb, vec3(1.0, 0.95, 0.82), core * 0.45) * (1.0 + core * 0.6);
-	ALPHA = (core * 0.42 + pow(f, 2.2) * 0.45 * run) * ends * col.a * (1.0 - k * k);
+	ALPHA = across * (core * 0.42 + pow(f, 2.2) * 0.45 * run) * ends * col.a * (1.0 - k * k);
 }
 """
 
@@ -166,8 +167,8 @@ void fragment() {
 	float a = texture(pic, UV).a;
 	vec2 p = UV * 2.0 - 1.0;
 	float glow = smoothstep(1.0, 0.1, length(p)) * 0.22;
-	ALBEDO = mix(col.rgb, vec3(1.0), a * 0.25) * 1.3;
-	ALPHA = (a * 0.55 + glow) * smoothstep(0.0, 0.08, k) * (1.0 - smoothstep(0.5, 1.0, k)) * col.a;
+	ALBEDO = mix(col.rgb, vec3(1.0), a * 0.25) * 1.2;
+	ALPHA = (a * (0.18 + 0.3 * smoothstep(0.95, 0.2, length(p))) + glow * 1.3) * smoothstep(0.0, 0.08, k) * (1.0 - smoothstep(0.5, 1.0, k)) * col.a;
 }
 """
 
