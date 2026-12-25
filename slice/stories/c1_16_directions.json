@@ -44,10 +44,10 @@
 					"To you, and to the best we have. Search every cave, every river and every peak. You have one month. Whoever returns later returns to his death."
 				],
 				[
-					"rama",
-					"Hanuman, come to me. Take this ring. My name is on it. When Sita sees it, she will know that you come from me, and she will not be afraid."
+					"sugriva",
+					"Hanuman, you will go with him. Neither earth nor sea nor sky can hold you back. If any one of us is to find her, it is you."
 				],
-				["hanuman", "I place it upon my head, my lord."],
+				["hanuman", "I shall go where the prince leads, my king."],
 				["angada", "..."],
 				[
 					"?",
@@ -112,5 +112,5 @@
 			]
 		}
 	],
-	"earned": [{"card": "ring", "when": ["said:ring"]}]
+	"earned": [{"card": "ring", "when": ["stage:won"]}]
 }

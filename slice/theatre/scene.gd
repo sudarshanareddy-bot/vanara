@@ -70,6 +70,8 @@ func play(level: SliceLevel, what: Dictionary) -> void:
 	for p in lv.arena.pillars if lv.arena else []:
 		_hide(p.node)
 	_curtain()
+	if lv.events:
+		lv.events.settle()
 	for id in d.cast:
 		_enter(id, d.cast[id])
 	lv.hud.scene(true)

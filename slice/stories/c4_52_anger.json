@@ -12,10 +12,8 @@
 		]
 	},
 	"cast": {
-		"lakshmana": [{"when": [], "at": [-8.5, 2.5], "yaw": 135}],
-		"rama": [{"when": ["!done:top"], "at": [-4.4, 1.6], "yaw": 225}, {"when": ["done:top"], "at": [19, 87], "yaw": 135}],
-		"ocean": [{"when": ["done:top"], "at": [30.5, 97.5], "yaw": 212, "size": 3.4}],
-		"nala": [{"when": ["done:top"], "at": [25.4, 86.4], "yaw": 235}]
+		"lakshmana": [{"when": ["!done:top"], "at": [-8.5, 2.5], "yaw": 135}, {"when": ["done:top"], "at": [-8, 87.5], "yaw": 107}],
+		"rama": [{"when": ["!done:top"], "at": [-4.4, 1.6], "yaw": 225}, {"when": ["done:top"], "at": [-6, 89], "yaw": 135}]
 	},
 	"talks": [
 		{
@@ -33,28 +31,7 @@
 				["rama", "Then go, Angada. I shall not loose while one of them is in danger. But go quickly. My anger is hard to hold."]
 			],
 			"calls": "Stand back from me, Angada."
-		},
-		{
-			"id": "ocean",
-			"who": "ocean",
-			"when": ["done:top", "!said:ocean"],
-			"lines": [
-				["ocean", "Lay down your arrow, son of Raghu. I am the Ocean, and I come to you with folded hands."],
-				["rama", "For three days I asked you."],
-				[
-					"ocean",
-					"Earth, wind, water and fire keep the nature that they were given. Mine is to be deep. If I let one army walk dry across my bed, the world would lose its order."
-				],
-				[
-					"ocean",
-					"But I can bear a burden. In your host is Nala, the son of Vishvakarma, who builds for the gods. Let him build a bridge. Whatever he lays upon me, I will hold up."
-				],
-				["nala", "It is true, my lord. My father gave me his gift. I can build it."],
-				["angada", "Nala, why did you never tell us?"],
-				["nala", "I was never asked, my prince, and it is not good to praise oneself. Let us begin today."]
-			],
-			"calls": "Hold, son of Raghu! I am here!"
 		}
 	],
-	"earned": [{"card": "ocean", "when": ["said:ocean"]}]
+	"earned": [{"card": "ocean", "when": ["stage:won"]}]
 }

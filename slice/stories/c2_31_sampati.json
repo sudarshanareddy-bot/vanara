@@ -63,5 +63,5 @@
 			]
 		}
 	],
-	"earned": [{"card": "fasting", "when": ["said:fast"]}, {"card": "sampati", "when": ["said:sees"]}]
+	"earned": [{"card": "fasting", "when": ["said:fast"]}, {"card": "sampati", "when": ["stage:won"]}]
 }

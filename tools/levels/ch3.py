@@ -35,21 +35,19 @@ def mahendra():
     L.step("marks", "deer", "Those Who Cannot Flee", 4, "Free the trapped animals", what="cage", by="blow", blows=1, marks=[L.at(3, -3, 2), L.at(3, 3, 3), L.at(4, -4, 3), L.at(4, 4, 2)], guards=L.foes(3, "warrior scout archer", 5),
            intro="Hunters left their cages on this mountain, and fled.", done=("They run free", "They stream down past you, into the shelter of the trees."))
     L.escort("child", "The Child on the Mountain", 5, 3, "Carry the child down the mountain", "child", rides=False, hp=130, pace=3.4, waves=[(0.35, 4, "scout scout warrior")],
-             asks="I climbed up to see him. He is going to save the queen.", thanks="He is as tall as the sky!", danger="Rakshasas! Hold me tight, prince!", done=("The mountain is empty", "Only one still stands upon it."))
-    L.step("reach", "summit", "A Last Look", 6, "Return to Hanuman on the summit", done=("He fills the sky", "His tail is raised like the banner of Indra. He bends his head to you, as one does to a king."))
-    L.stand("hanuman", 6, 0, 5, size=2.6)
+             asks="I climbed up to see him. He is going to save the queen.", thanks="I saw him! He was praying, and the whole mountain shook!", danger="Rakshasas! Hold me tight, prince!", done=("The mountain is empty", "Only one still stands upon it."))
+    L.step("reach", "summit", "A Last Look", 6, "Return to Hanuman on the summit", done=("The last upon the mountain", "He is looking south. He turns, and bends his head to you, as one does to a king."))
+    L.stand("hanuman", 6, 0, 5)
     L.talk("bye", "hanuman", 6, [
         ("hanuman", "Is everyone safe, my prince?"),
         ("angada", "All of them. No one is left on the mountain but you."),
         ("hanuman", "Then I can go. I would not have it said that one life was lost for the sake of my leap."),
-        ("angada", "And if you do not find her, Hanuman?"),
-        ("hanuman", "Then I shall drag Ravana here in chains, or tear up Lanka by its roots. But I shall find her, my prince."),
-        ("hanuman", "Keep them alive. I only have to cross the sea. You have to keep hope on this shore."),
+        ("angada", "And what is left for us to do?"),
+        ("hanuman", "The harder part, my prince. Keep them alive. I only have to cross the sea. You have to keep hope on this shore."),
     ], place=False, title="Hanuman", calls="Angada. Come up to me.")
     L.leave("hanuman")
-    L.ending("He Has Gone", "The trees rise from the mountain and follow him, and fall into the sea like flowers.")
+    L.ending("He Has Gone", "They look south until there is nothing left to see. Then, one after another, they turn to Angada.")
     L.film("ending",
-           ("hanuman", [0.5, 0.5, 0.5], [0.55, 0.4, 0.95], "Valmiki, Sundara Kanda 1", "He leapt. The trees of the mountain were torn up and flew behind him, as friends go a little way with one who is leaving, and they fell in blossom upon the sea."),
            ("search", [0.35, 0.45, 0.6], [0.5, 0.45, 0.9], "Valmiki, Sundara Kanda 1", "Mainaka, the golden mountain, rose from the waves so that he might rest. He touched it with his hand, and flew on. \"There is no rest for me,\" he said, \"until Rama's work is done.\""))
     L.temples((2, "rock_peak"), (4, "hill_shrine"), (6, "mandapa_ruin"), (3, "well"))
     moments.leap(lambda cast, shots, **k: L.epilogue(6, cast, shots, turn=-90, dx=-8.6, dz=1.5, **k))
@@ -206,11 +204,10 @@ def feast():
         ("dadhimukha", "...Then let them drink. Let them drink all of it."),
         ("dadhimukha", "I must take this word to Sugriva. He will be angry. And then, I think, he will weep for joy."),
     ], place=False, title="The Keeper of the Grove", calls="Who dares? Who has broken into the grove of the king?")
-    L.ending("The King Hears", "When Sugriva hears that his grove has been laid waste, he raises his tail for joy. \"They have found her,\" he says. \"They would never have dared it otherwise.\"", kicker="End of Chapter Three")
+    L.ending("The King Knew", "Sugriva had known it first. When they told him that his grove was laid waste, he raised his tail for joy. \"They have found her,\" he said. \"They would never have dared it otherwise.\"", kicker="End of Chapter Three")
     L.film("ending",
            ("kishkindha", [0.5, 0.4, 0.5], [0.5, 0.45, 0.9], "Side story", "That evening Angada went alone to the river where he had lit his father's pyre. Someone tall stood in the mist, with a golden garland. \"Are you still angry with me, my son?\" he asked. \"No, Father,\" said Angada. \"Not any more.\""),
-           ("angada", [0.5, 0.4, 0.45], [0.5, 0.5, 0.8], "Side story", "Vali held out his hand, as he had done in the training yard. Angada took hold of his arm, and turned, and threw him to the earth. \"Now I have nothing left to teach you,\" said Vali, and his face was full of joy. Then there was only the mist."),
-           ("council", [0.5, 0.45, 0.5], [0.5, 0.45, 0.9], "Valmiki, Sundara Kanda 65 and 66", "Hanuman laid the jewel from Sita's hair in Rama's hand. Rama held it against his heart, and wept. \"When I see this,\" he said, \"I see her.\""))
+           ("angada", [0.5, 0.4, 0.45], [0.5, 0.5, 0.8], "Side story", "Vali held out his hand, as he had done in the training yard. Angada took hold of his arm, and turned, and threw him to the earth. \"Now I have nothing left to teach you,\" said Vali, and his face was full of joy. Then there was only the mist."))
     L.temples((0, "mandapa"), (2, "tank"), (3, "well"), (4, "tower_c"), (5, "lamp_tower"))
     moments.seen(lambda cast, shots, **k: L.epilogue(5, cast, shots, **k))
     return L

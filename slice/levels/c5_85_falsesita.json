@@ -113,7 +113,7 @@
 			"id": "witness",
 			"title": "The One Whom No One Believes",
 			"kicker": "CHAPTER FIVE",
-			"goal": "Bring Vibhishana to the place where she fell",
+			"goal": "Bring Vibhishana to where she fell",
 			"area": [-14, 48, 7],
 			"entry": [-14, 48],
 			"after": "friends",

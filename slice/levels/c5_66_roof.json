@@ -110,7 +110,7 @@
 			"id": "gate_hold",
 			"title": "Unmoving",
 			"kicker": "CHAPTER FIVE",
-			"goal": "Stand firm against their charge, while the gate is opened",
+			"goal": "Stand firm until the gate is open",
 			"area": [-4, 90, 9],
 			"entry": [-4, 90],
 			"after": "elite",

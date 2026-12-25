@@ -222,11 +222,11 @@
 		}
 	],
 	"ending": {
-		"title": "THE KING HEARS",
-		"text": "When Sugriva hears that his grove has been laid waste, he raises his tail for joy. \"They have found her,\" he says. \"They would never have dared it otherwise.\"",
-		"page": "The King Hears",
+		"title": "THE KING KNEW",
+		"text": "Sugriva had known it first. When they told him that his grove was laid waste, he raised his tail for joy. \"They have found her,\" he said. \"They would never have dared it otherwise.\"",
+		"page": "The King Knew",
 		"kicker": "End of Chapter Three",
-		"says": "When Sugriva hears that his grove has been laid waste, he raises his tail for joy. \"They have found her,\" he says. \"They would never have dared it otherwise.\""
+		"says": "Sugriva had known it first. When they told him that his grove was laid waste, he raised his tail for joy. \"They have found her,\" he said. \"They would never have dared it otherwise.\""
 	},
 	"epilogue": {
 		"at": [12, 70],

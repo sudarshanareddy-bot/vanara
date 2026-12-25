@@ -67,6 +67,13 @@ func tick(dt: float) -> void:
 			_lands(f)
 
 
+## A scene begins: the water stands where it was on its way to.
+func settle() -> void:
+	_tide(0.001) # the newest facts first
+	if _tide_i >= 0 and _tide_t < float(lv.plan.d.tides[_tide_i].get("secs", 20.0)):
+		_tide(0.0)
+
+
 func _tide(dt: float) -> void:
 	var ts: Array = lv.plan.d.tides
 	if ts.is_empty():

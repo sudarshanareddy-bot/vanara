@@ -239,7 +239,7 @@ def sampati():
         ("sampati", "A hundred yojanas of sea. Beyond it, an island. A city of gold upon three peaks. A grove of ashoka trees."),
         ("sampati", "And there, among the rakshasa women, one in yellow silk, thin as the new moon. Her lips are moving. She is saying the name of Rama. She lives."),
     ], place=False, title="A Hundred Yojanas", others=[("laghu", -2, 2)], sky={"time": "morning", "weather": "clear"})
-    L.card("sampati", "Wings Near the Sun", "Valmiki", "Kishkindha Kanda 58 to 63", "Sampati and Jatayu once raced to the sun. Jatayu grew weak, and Sampati covered him with his own wings, which burned away. He fell on the Vindhya and lived there for ages without flying.\n\nA sage had promised him that his wings would grow again on the day he told Rama's messengers where Sita was. In the middle of his story, while the vanaras watch, red feathers begin to sprout.", "jatayu", [0.6, 0.5, 0.7])
+    L.card("sampati", "Wings Near the Sun", "Valmiki", "Kishkindha Kanda 58 to 63", "Sampati and Jatayu once raced to the sun. Jatayu grew weak, and Sampati covered him with his own wings, which burned away. He fell on the Vindhya and lived there for ages without flying.\n\nA sage had promised him that his wings would grow again on the day he told Rama's messengers where Sita was. In the middle of his story, while the vanaras watch, red feathers begin to sprout.", "jatayu", [0.6, 0.5, 0.7], when=["stage:won"])
     # his wings grow again before their eyes; the sea lies at +z
     L.epilogue(6, {
         "sampati": {"look": "vulture", "at": [0, 0], "face": [-1.2, -4]},
@@ -309,7 +309,6 @@ def leap():
     L.card("root", "The Root of the Tree", "Valmiki", "Kishkindha Kanda 65 and 66", "Jambavan tells Angada that he could leap a thousand yojanas and come back, but that he is their lord, and a lord must be protected. \"You are the root of this work. While the root is sound, the fruit will come.\"\n\nThen he goes to Hanuman, who has been sitting apart in silence, and reminds him who he is. Hanuman begins to grow.", "hanuman", [0.5, 0.5, 0.6])
     L.ending("Hanuman Rises", "Angada could have gone, and he steps aside. It is the hardest thing that he has ever done.", kicker="End of Chapter Two")
     L.film("ending",
-           ("hanuman", [0.5, 0.55, 0.45], [0.5, 0.45, 0.95], "Valmiki, Kishkindha Kanda 67", "He grew until he stood like a mountain, and his voice shook the sky. \"As an arrow flies from Rama's bow,\" he said, \"so shall I go to Lanka. If I do not find her there, I shall go to heaven itself.\""),
-           ("search", [0.3, 0.4, 0.5], [0.5, 0.4, 0.8], "Valmiki, Sundara Kanda 1", "The sea took his shadow, and he was gone. On the shore they turned to Angada. Now all their lives were in his hands, and there was nothing to do but wait."))
+           ("hanuman", [0.5, 0.55, 0.45], [0.5, 0.45, 0.95], "Valmiki, Kishkindha Kanda 67", "The vanaras shouted for joy, and at the sound of it Hanuman grew, as a fire grows when the wind finds it. \"This shore will not bear my leap,\" he said. \"I shall climb Mahendra, where the peaks are strong.\""))
     L.temples((0, "lamp_tower"), (3, "terrace_ruin"), (5, "hill_shrine"))
     return L

@@ -671,6 +671,9 @@ func scene(from: Node, level: SliceLevel) -> void:
 	if draw:
 		_small(true)
 	var what: Dictionary = lv.plan.d.epilogue
+	if take == "": # the whole level lies behind him, and the sea stands as it does then
+		for m in lv.missions:
+			m.done = true
 	if take != "":
 		what = lv._mission(take).d
 		if what.type == "gift":

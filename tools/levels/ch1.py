@@ -459,13 +459,13 @@ def directions():
         ("sugriva", "Vinata shall search the east, Sushena the west, and Shatabali the north. The south, where Ravana was seen, I give to Angada."),
         ("angada", "You give the south to me, my king?"),
         ("sugriva", "To you, and to the best we have. Search every cave, every river and every peak. You have one month. Whoever returns later returns to his death."),
-        ("rama", "Hanuman, come to me. Take this ring. My name is on it. When Sita sees it, she will know that you come from me, and she will not be afraid."),
-        ("hanuman", "I place it upon my head, my lord."),
+        ("sugriva", "Hanuman, you will go with him. Neither earth nor sea nor sky can hold you back. If any one of us is to find her, it is you."),
+        ("hanuman", "I shall go where the prince leads, my king."),
         ("angada", "..."),
         ("?", [["Bow, and say nothing.", "rama", "You have a question, Angada. Ask it without fear."], ["My lord, why not the one who leads?", "rama", "You will bring them there, and you will bring them home. It is he who will stand before her. Both are needed. I trust you with all of their lives."]]),
         ("angada", "I shall search the south to the end of the earth, my lord."),
     ], calls="Crown prince, come forward.", others=[("rama", -2, 3.2), ("lakshmana", -4, 2.6), ("hanuman", -4.5, 0)], dx=0.6, dz=3.6)
-    L.card("ring", "The Ring", "Valmiki", "Kishkindha Kanda 44", "Sugriva describes the whole world to his searchers, land by land. Then he speaks to Hanuman alone, because he trusts him most. Rama sees it, and gives Hanuman a ring with his own name on it, as a sign for Sita.\n\nThe leader of that party was Angada. What he thought at that moment the poem does not say.", "hanuman", [0.45, 0.5, 0.5])
+    L.card("ring", "The Ring", "Valmiki", "Kishkindha Kanda 44", "Sugriva describes the whole world to his searchers, land by land. Then he speaks to Hanuman alone, because he trusts him most. Rama sees it, and gives Hanuman a ring with his own name on it, as a sign for Sita.\n\nThe leader of that party was Angada. What he thought at that moment the poem does not say.", "hanuman", [0.45, 0.5, 0.5], when=["stage:won"])
     L.stand("nila", 1, 2, 3)
     L.step("marks", "race", "A Race with Nila", 1, "Race Nila around the camp", what="garland", secs=34, rival={"name": "Nila", "look": "chapala", "tint": "e8703c"}, begin="Race Nila",
            marks=[L.at(2, 6, -5), L.at(2, 0, 3), L.at(3, 6, 0), L.at(3, 0, 5), L.at(4, -4, 0), L.at(4, 4, 4), L.at(5, -4, -3), L.at(2, 8, 2)],

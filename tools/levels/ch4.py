@@ -70,11 +70,12 @@ def message():
 
 @level
 def anger():
-    L = Level("c4_52_anger", 52, 4, "Rama and the Ocean", [(-6, 0, 8), (-8, 20, 7), (4, 36, 8), (16, 50, 7), (10, 68, 8), (22, 84, 10)],
+    L = Level("c4_52_anger", 52, 4, "Rama and the Ocean", [(-6, 0, 8), (-8, 20, 7), (4, 36, 8), (16, 50, 7), (10, 68, 8), (-3, 86, 10)],
               realm="shore", sky=("evening", "clouds"), source="Valmiki, Yuddha Kanda 21 and 22",
               intro="For three days and three nights Rama has lain on the shore, fasting, and prayed to the Ocean to let him pass. The Ocean has not answered.", goal="Move the camp to high ground")
     L.film("opening", ("search", [0.5, 0.6, 0.5], [0.5, 0.45, 0.9], "Valmiki, Yuddha Kanda 21", "He spread sacred grass on the sand and lay down with his arm beneath his head, facing the sea, and he kept silence. One night passed, and a second, and a third. On the fourth morning Rama stood up, and his eyes were red."))
-    L.rise(5, 3.6, 20, 8) # an island at the end: the water stands all round it
+    L.coast(-20)
+    L.rise(5, 3.6, 20, 8) # the last dune stands over the open sea, and the water comes up round it
     L.rise(3, 4, 26, 6)
     L.build("hut", 1, 11, 3, -1.5, 0.9)
     L.build("hut", 2, -11, 5, 1.4, 0.9)
@@ -98,23 +99,15 @@ def anger():
     L.escort("down", "The Healer and His Herbs", 2, 3, "Escort Sushena up the dune", "healer", hp=190, pace=3.0, waves=[(0.5, 3, "scout warrior scout")], intro="Sushena, Tara's father, will not leave the herbs that may save an army.", asks="I can walk, child of my child. Carry the herbs. There are lives in that basket.", thanks="Not one leaf is wet. Remember this basket, Angada. One day we shall need it.", danger="Raiders! Even now, with the sea on fire!",
              done=("The healer is safe", "He sits down with the basket upon his knees, and begins to count the bandages."))
     L.step("carry", "whales", "Stranded by the Tide", 4, "Carry the stranded turtles to the pool", items=[L.at(4, -4, 1), L.at(4, 4, 2), L.at(4, 0, -3)], to=[L.at(4, 0, 5) + [0]], what="turtle", name="A sea turtle", pace=0.7, done=("They let you carry them", "Whales and serpents and all the creatures of the deep are fleeing from one drawn bow."))
-    L.step("reach", "top", "Before the Bow", 5, "Run to the top of the dune", sky={"time": "morning", "weather": "clear"}, done=("The sea opens", "He comes up out of the deep like the sun out of a cloud, dark as a jewel, crowned with pearls, with all the rivers behind him."))
-    L.stand("ocean", 5, 8.5, 13.5, size=3.4)
+    L.step("reach", "top", "Before the Bow", 5, "Run to the top of the dune", done=("The shore is empty", "No one is left beside the water. Rama has kept his word, and waited. Now he lifts his bow."))
     L.stand("rama", 5, -3, 3)
-    L.talk("ocean", "ocean", 5, [
-        ("ocean", "Lay down your arrow, son of Raghu. I am the Ocean, and I come to you with folded hands."),
-        ("rama", "For three days I asked you."),
-        ("ocean", "Earth, wind, water and fire keep the nature that they were given. Mine is to be deep. If I let one army walk dry across my bed, the world would lose its order."),
-        ("ocean", "But I can bear a burden. In your host is Nala, the son of Vishvakarma, who builds for the gods. Let him build a bridge. Whatever he lays upon me, I will hold up."),
-        ("nala", "It is true, my lord. My father gave me his gift. I can build it."),
-        ("angada", "Nala, why did you never tell us?"),
-        ("nala", "I was never asked, my prince, and it is not good to praise oneself. Let us begin today."),
-    ], place=False, title="The Ocean", calls="Hold, son of Raghu! I am here!", others=[("nala", 3.4, 2.4)])
-    L.d["tasks"][-1]["clear"] += [[29, 95, 8], [33, 103, 7]] # no trees between them and the sea
-    L.card("ocean", "The Ocean Speaks", "Valmiki", "Yuddha Kanda 21 and 22", "For three nights Rama waits on a bed of grass. Then he strings his bow, and the sea begins to smoke and boil. The Ocean himself rises, dark as a beryl, wearing red garlands and jewels. It is my nature, he says, to be deep and not to be crossed.\n\nHe tells Rama about Nala, son of Vishvakarma, who has his father's gift, and promises to bear what Nala builds. Nala says modestly that it is all true, but that nobody had asked him.", "council", [0.4, 0.5, 0.6])
+    L.stand("lakshmana", 5, -5, 1.5)
+    # the Ocean rises in the closing film, and only there
+    L.d["tasks"][-1].setdefault("clear", []).extend([L.at(5, -13, k) + [8] for k in (-12, 0, 12)]) # no trees between them and the sea
+    L.card("ocean", "The Ocean Speaks", "Valmiki", "Yuddha Kanda 21 and 22", "For three nights Rama waits on a bed of grass. Then he strings his bow, and the sea begins to smoke and boil. The Ocean himself rises, dark as a beryl, wearing red garlands and jewels. It is my nature, he says, to be deep and not to be crossed.\n\nHe tells Rama about Nala, son of Vishvakarma, who has his father's gift, and promises to bear what Nala builds. Nala says modestly that it is all true, but that nobody had asked him.", "council", [0.4, 0.5, 0.6], when=["stage:won"])
     L.ending("A Bridge to Lanka", "A hundred thousand vanaras run shouting into the forest. They will throw a road across the sea.")
     L.temples((2, "tower_a"), (3, "hero_stone", 1.2), (4, "steps"), (0, "temple_red"))
-    moments.ocean(lambda cast, shots, **k: L.epilogue(5, cast, shots, **k))
+    moments.ocean(lambda cast, shots, **k: L.epilogue(5, cast, shots, turn=-90, dx=-5, **k))
     return L
 
 
@@ -131,6 +124,8 @@ def quarry():
     L.folk(0, "jambavan:c8a080 runner:c0a070 runner:c8b088", 6.4, turn=220, arc=170)
     L.talk("list", "nala", 0, [
         ("nala", "A hundred yojanas, my prince. It must carry the greatest army that ever marched. If one stone is false, thousands will drown."),
+        ("angada", "And in all these years you never told us of this gift."),
+        ("nala", "I was never asked, my prince. It is not good to praise oneself."),
         ("nila", "My people will bring you whatever you call for, Nala, by day and by night."),
         ("nala", "Bring me the bones of this mountain. The heart of the rock, and not its skin."),
         ("angada", "Tell me where to strike."),

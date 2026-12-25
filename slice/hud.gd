@@ -474,7 +474,7 @@ func story(kicker: String, title: String, body: String, hold_for := 3.0, low := 
 			_say_next = [_say_who.text, _say_what.text, _say_t, _say_by if is_instance_valid(_say_by) else null]
 		_say_t = 0.0
 	# low: leaves the middle free for whoever is being introduced
-	SliceUi.pin(story_box, Control.PRESET_CENTER_BOTTOM if low else Control.PRESET_CENTER_TOP, Vector2(-380 if small else -520, -300 if low else 64 if small else 118), Vector2(760 if small else 1040, 120 if small else 250))
+	SliceUi.pin(story_box, Control.PRESET_CENTER_BOTTOM if low else Control.PRESET_CENTER_TOP, Vector2(-CARD * 0.5 if small else -520, -300 if low else 64 if small else 118), Vector2(CARD if small else 1040, 120 if small else 250))
 	story_title.add_theme_font_size_override("font_size", 38 if small else 68)
 	story_body.add_theme_font_size_override("font_size", 23 if small else 25)
 	story_kicker.add_theme_font_size_override("font_size", 19 if small else 22)
@@ -924,6 +924,28 @@ func _draw_band() -> void:
 
 ## What to do now, under the small map: each with the sign and the colour that
 ## its marks have in the world and on the map, and how far it is.
+const CARD := 760.0 ## how wide the small card at the top is
+const GOAL_ROW := 28.0
+
+
+## A long goal stands in two rows of about the same length, so that it never
+## runs into the card in the middle.
+func _goal_rows(goal: String, big: int, room: float) -> PackedStringArray:
+	var whole := font_title.get_string_size(goal, HORIZONTAL_ALIGNMENT_LEFT, -1, big).x
+	var words := goal.split(" ")
+	if whole <= room or words.size() < 3:
+		return [goal]
+	var best := 1
+	var least := INF
+	for i in range(1, words.size()):
+		var a := font_title.get_string_size(" ".join(words.slice(0, i)), HORIZONTAL_ALIGNMENT_LEFT, -1, big).x
+		var b := font_title.get_string_size(" ".join(words.slice(i)), HORIZONTAL_ALIGNMENT_LEFT, -1, big).x
+		if maxf(a, b) < least:
+			least = maxf(a, b)
+			best = i
+	return [" ".join(words.slice(0, best)), " ".join(words.slice(best))]
+
+
 func _draw_task(s: Vector2) -> void:
 	if boss_fill >= 0.0: # the bar says it
 		return
@@ -940,14 +962,21 @@ func _draw_task(s: Vector2) -> void:
 		if o.on and not o.at.is_empty():
 			bits.append("%d m" % roundi(o.at[0].distance_to(level.hero.position)))
 		var rest := "  ·  ".join(bits)
-		var w := font_title.get_string_size(goal, HORIZONTAL_ALIGNMENT_LEFT, -1, big).x
+		var rows := _goal_rows(goal, big, s.x * 0.5 - CARD * 0.5 - 90.0)
+		var w := 0.0
+		for row in rows:
+			w = maxf(w, font_title.get_string_size(row, HORIZONTAL_ALIGNMENT_LEFT, -1, big).x)
+		var more := (rows.size() - 1) * GOAL_ROW
 		var w2 := font_body.get_string_size(rest, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
 		var wide := maxf(w, w2)
-		SliceUi.veil(board, Rect2(s.x - wide - 170, y - 22, wide + 170, 74 if rest != "" else 44), 0.74 * a, true, false)
+		SliceUi.veil(board, Rect2(s.x - wide - 170, y - 22, wide + 170, (74 if rest != "" else 44) + more), 0.74 * a, true, false)
 		if i == 0 and level.objectives.fresh > 0.0: # a new one: its colour runs under it
-			board.draw_rect(Rect2(s.x - 66 - w, y + 17, w, 2.5), Color(SliceObjectives.colour(o.kind), level.objectives.fresh * a))
+			board.draw_rect(Rect2(s.x - 66 - w, y + 17 + more, w, 2.5), Color(SliceObjectives.colour(o.kind), level.objectives.fresh * a))
 		SliceChart.sign_(board, Vector2(s.x - 40, y), (11.0 if i == 0 else 9.0) * (1.0 + 0.5 * (level.objectives.fresh if i == 0 else 0.0)), o.kind, a)
-		SliceUi.draw_line(board, Vector2(s.x - 66 - w, y), goal, font_title, big, Color(SliceUi.IVORY, a), 5)
+		for k in rows.size():
+			var wk := font_title.get_string_size(rows[k], HORIZONTAL_ALIGNMENT_LEFT, -1, big).x
+			SliceUi.draw_line(board, Vector2(s.x - 66 - wk, y + k * GOAL_ROW), rows[k], font_title, big, Color(SliceUi.IVORY, a), 5)
+		y += more
 		if rest != "":
 			SliceUi.draw_line(board, Vector2(s.x - 66 - w2, y + 30), rest, font_body, 20, Color(SliceObjectives.colour(o.kind).lerp(SliceUi.IVORY, 0.35), a), 5)
 			y += 30.0

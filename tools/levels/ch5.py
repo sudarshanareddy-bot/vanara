@@ -87,7 +87,7 @@ def roof():
     L.fight("yard", "Every Lamp Is Lit", 1, "warrior scout archer warrior", "Fight through the palace yard", done=("Bells", "Every bell in Lanka is sounding. The whole city has risen against one."))
     L.step("marks", "roofs", "Over the Roofs", 2, "Reach the wall before they close in", what="garland", secs=36, begin="Run", marks=[L.at(2, 3, 4), L.at(2, -4, 6), L.at(3, 3, -3), L.at(3, -2, 3), L.at(3, 4, 6), L.at(4, -4, -4), L.at(4, 0, 2)], late="Cut off. Back over the garden wall", guards=[], done=("They could not hold you", "Behind you the streets are filling with torches."))
     L.fight("elite", "Prahasta's Own", 4, "brute warrior sorcerer archer warrior scout", "Defeat Prahasta's guard", done=("One gate remains", "Beyond it lie the fires of Rama's host."))
-    L.step("stand", "gate_hold", "Unmoving", 5, "Stand firm against their charge, while the gate is opened", tries=5, quick=1.15, begin="Turn, and stand", who=[["Gate captain", "brute", "Now! All together! Throw him down!"], ["Lancer", "warrior", "For Ravana!"]], done=("The gate is open", "They broke upon you like waves upon a rock. What the hall of Ravana learned, his gate has learned."))
+    L.step("stand", "gate_hold", "Unmoving", 5, "Stand firm until the gate is open", tries=5, quick=1.15, begin="Turn, and stand", who=[["Gate captain", "brute", "Now! All together! Throw him down!"], ["Lancer", "warrior", "For Ravana!"]], done=("The gate is open", "They broke upon you like waves upon a rock. What the hall of Ravana learned, his gate has learned."))
     L.stand("sugriva", 5, 2, 4)
     L.talk("home", "sugriva", 5, [
         ("sugriva", "You are alive. The gods be thanked. What was his answer?"),
@@ -264,14 +264,14 @@ def kumbhakarna():
         ("angada", "Then why does he fight for him?"),
         ("vibhishana", "He said to me: \"You chose what is right, and you chose well. But I have eaten his bread. I shall not leave him to die alone.\""),
         ("angada", "How can he be brought down?"),
-        ("vibhishana", "No one of you can kill him. Bring him to his knees, and Rama will end it. Let it be quick, son of Vali. I ask it as his brother."),
+        ("vibhishana", "No one of you can kill him. Bring him to his knees, son of Vali, and leave the rest to Rama. I ask it as his brother."),
     ], calls="Prince of the vanaras. Hear me, before you go to him.")
     L.leave("vibhishana")
-    L.card("kumbha", "The One Who Stayed", "Valmiki", "Yuddha Kanda 63 and 67", "Kumbhakarna scolds Ravana before he fights for him: you listened to no one, and now you reap it. But a brother in trouble is a brother. He goes out alone, eats vanaras by the handful, fells Sugriva and shrugs off mountain tops.\n\nRama takes off his arms, then his legs, and at last his head, with arrows. It falls on the gates of Lanka and breaks them.", "ravana", [0.4, 0.5, 0.6])
+    L.card("kumbha", "The One Who Stayed", "Valmiki", "Yuddha Kanda 63 and 67", "Kumbhakarna scolds Ravana before he fights for him: you listened to no one, and now you reap it. But a brother in trouble is a brother. He goes out alone, eats vanaras by the handful, fells Sugriva and shrugs off mountain tops.\n\nRama takes off his arms, then his legs, and at last his head, with arrows. It falls on the gates of Lanka and breaks them.", "ravana", [0.4, 0.5, 0.6], when=["stage:won"])
     L.step("carry", "ropes", "Ropes", 1, "Bring ropes to the three companies", items=[L.at(1, -4, 2), L.at(1, 4, 3), L.at(0, 0, 6)], to=[L.at(2, 0, 2) + [0]], what="snare", name="Ship's rope", pace=0.75, each=[["nala", "With these we bound the bridge together in the storm. They will hold him for one breath."]], done=("Three ropes, and sixty hands on each", "No one speaks. They are looking at you."))
     L.fight("body", "His Bodyguard", 2, "warrior brute archer warrior sorcerer brute", "Defeat Kumbhakarna's bodyguard", done=("No one is left but him", "He has seen you. He sets down his foot, and the towers of Lanka shake."))
     L.boss("kumbhakarna", 3, "Bring Kumbhakarna to his knees", lamp="step", ring=16.0)
-    L.ending("The Fall of Kumbhakarna", "Rama's arrow has done the rest. No one cheers. Vibhishana sits beside his brother until the night has come.")
+    L.ending("The Fall of Kumbhakarna", "Lanka has lost her mountain. All night, by one small lamp, Vibhishana sits beside his brother.")
     L.temples((1, "terrace_ruin"), (3, "palace_tower"))
     moments.giant_falls(lambda cast, shots, **k: L.epilogue(3, cast, shots, **k))
     return L
@@ -300,7 +300,7 @@ def narantaka():
     L.step("stand", "empty", "Empty Hands", 2, "Face him unarmed", tries=4, quick=1.25, begin="Lay down your weapon", who=[["Narantaka", "warrior", "Who are you, that you stand before me with empty hands?"], ["Narantaka", "warrior", "Then die like all the others!"]], done=("The lance breaks upon his breast", "It breaks like a dry reed. For the first time in his life Narantaka draws in his horse."))
     L.boss("narantaka", 3, "Defeat Narantaka", lamp="tracks", ring=15.5)
     L.card("narantaka", "Throw It at Me", "Valmiki", "Yuddha Kanda 69", "Narantaka rides through the vanara army with a shining lance, and nobody can even lift a tree in time. Sugriva sends Angada, who walks out without any weapon at all. Why do you kill common soldiers, he says. Throw it at me.\n\nThe lance, sharp as a thunderbolt, breaks on Angada's chest. He kills the horse with the flat of his hand. Narantaka strikes him on the head, he staggers, and comes back. One blow of his fist to the heart ends it. The gods shout in the sky.", "angada", [0.5, 0.45, 0.5], when=["stage:won"])
-    L.ending("The Gods Rejoiced", "From heaven the gods cry out in praise. The son of Vali stands on the field, with no weapon in his hands.")
+    L.ending("The Host Stands Again", "All who had fallen are on their feet. In Lanka they hear the shout, and no one there sleeps again that night.")
     L.temples((1, "carved_base"), (2, "hero_stone"), (3, "lion_guard", 1.2))
     moments.mountain(lambda cast, shots, **k: L.epilogue(3, cast, shots, **k))
     return L
@@ -326,7 +326,7 @@ def falsesita():
     L.step("gift", "surya", "The Hour of the Sun", 2, "Pray for light", area=L.at(2, 0, 4) + [5], gives="surya", says="On Rishyamukha I gave you light to see your uncle by. You have used it well. Take it again, Angada. No lie can stand in it.", sky={"time": "morning", "weather": "mist"}, done=("Surya's sunlight", "Once it showed him a brother who was weeping. Today it must show him a lie."))
     L.step("alike", "friends", "A Field Full of Lies", 3, "Find your true companions", look="runner", verb="Take his hand", right="My prince! It is I! Believe me!", wrong="Come closer, my prince.",
            rounds=[{"at": [L.at(3, -3, 2), L.at(3, 0, 4), L.at(3, 3, 2)], "sign": "shadow", "foes": [["ghoul"] + L.at(3, -4, 4), ["warrior"] + L.at(3, 4, 4)]}, {"at": [L.at(3, -4, 0), L.at(3, -2, 4), L.at(3, 2, 4), L.at(3, 4, 0)], "sign": "smoke", "foes": [["ghoul"] + L.at(3, -5, 3), ["sorcerer"] + L.at(3, 5, 3)]}], done=("Two are true", "The others go up in smoke."))
-    L.escort("witness", "The One Whom No One Believes", 3, 4, "Bring Vibhishana to the place where she fell", "vibhishana", hp=190, pace=2.9, waves=[(0.4, 4, "warrior sorcerer scout"), (0.7, 4, "warrior brute archer")], asks="If I have lied to you, let your host kill me there.", thanks="Here. Now raise your light, son of Vali.", danger="My nephew has found me!", done=("There she lies", "In yellow silk, and quite still. The whole host is watching you."))
+    L.escort("witness", "The One Whom No One Believes", 3, 4, "Bring Vibhishana to where she fell", "vibhishana", hp=190, pace=2.9, waves=[(0.4, 4, "warrior sorcerer scout"), (0.7, 4, "warrior brute archer")], asks="If I have lied to you, let your host kill me there.", thanks="Here. Now raise your light, son of Vali.", danger="My nephew has found me!", done=("There she lies", "In yellow silk, and quite still. The whole host is watching you."))
     L.step("marks", "truth", "Under the Light of the Sun", 4, "Turn the sunlight on the body", what="black_banner", by="surya", marks=[L.at(4, 0, 4)], done=("Smoke", "Smoke! Only smoke. She lives, Angada! Sita lives!"))
     L.stand("vibhishana", 4, 3, 3)
     L.talk("grove", "vibhishana", 4, [
@@ -365,7 +365,7 @@ def nikumbhila():
     L.step("marks", "braziers", "Starve the Fire", 3, "Destroy the black altars with sunlight", what="altar", by="surya", marks=[L.at(3, -3, 2), L.at(3, 3, 3), L.at(3, 0, -3)], guards=L.foes(3, "sorcerer ghoul warrior ghoul", 6), done=("The fires are dying", "He was not to rise until the rite was done. He has risen."))
     L.boss("indrajit2", 4, "Reveal the real Indrajit and hold him for Lakshmana", lamp="fire", ring=14.5)
     L.card("indrajit", "The Conqueror of Indra", "Valmiki", "Yuddha Kanda 84 to 90", "Indrajit means \"he who conquered Indra\". Disturbed before his rite is finished, he fights Lakshmana for three days and three nights. Hanuman carries Lakshmana on his shoulders, and Vibhishana leads the way.\n\nAt last Lakshmana lays an arrow on the string and says: if Rama is truthful and keeps his word, then strike. It takes off Indrajit's head.", "council", [0.5, 0.5, 0.6], when=["stage:won"])
-    L.ending("The Arrow of Lakshmana", "\"If Rama is true to dharma, let this arrow kill the son of Ravana.\" It flies. Vibhishana turns his face away.")
+    L.ending("The Arrow of Lakshmana", "In Lanka the king asks for his son, and no one dares to answer him.")
     L.temples((1, "naga"), (2, "naga", 1.2), (3, "stone_temple"), (4, "guardian", 1.2))
     moments.vow(lambda cast, shots, **k: L.epilogue(4, cast, shots, **k))
     return L
@@ -441,9 +441,8 @@ def final():
     L.fight("back1", "At His Back", 2, "sorcerer brute archer warrior brute scout", "Let no one reach Rama", done=("Rama has not looked back", "Not once."))
     L.boss("tenfaced", 3, "Defeat the Ten-Faced Guard", lamp="back", ring=16.0)
     L.card("ravanafalls", "The Arrow That Came Back", "Valmiki", "Yuddha Kanda 107 and 108", "Whenever Rama cuts off one of Ravana's heads, another grows. Matali, his driver, reminds him of the arrow that Brahma made. Wind is in its feathers, fire and sun in its point, and Mount Meru in its weight.\n\nIt goes through Ravana's heart, takes his life, falls into the earth and then, quietly, returns to the quiver. Rama lets Vibhishana mourn. \"Enmity ends with death,\" he says. \"He is my brother now as much as yours.\"", "ravana", [0.45, 0.4, 0.5], when=["stage:won"])
-    L.ending("The Tenth Mask", "For the last one the gods had nothing to give him. He struck down his own grief, with his bare hand. Behind him the sky split open.", kicker="End of Chapter Five")
+    L.ending("The Tenth Mask", "For the last one the gods had nothing to give him. He struck down his own grief, with his bare hand.", kicker="End of Chapter Five")
     L.film("ending",
-           ("ravana", [0.5, 0.45, 0.45], [0.5, 0.45, 0.95], "Valmiki, Yuddha Kanda 108", "Rama set to his bow the arrow of Brahma, with the wind in its feathers, and the sun and the fire in its point. It pierced the heart of Ravana, and carried away his life, and entered the earth. Then, its work done, it came back to the quiver."),
            ("council", [0.5, 0.5, 0.5], [0.5, 0.45, 0.9], "Valmiki, Yuddha Kanda 109", "The gods rained flowers, and the whole host wept for joy. Vibhishana wept for his brother. \"Death ends all enmity,\" said Rama. \"Give him the fire of a king.\" And Angada, son of Vali, bowed his head."))
     L.d["duel"] = L.at(3)
     # Yuddha Kanda 108: Matali reminds him, the arrow of Brahma, the fall, the silence

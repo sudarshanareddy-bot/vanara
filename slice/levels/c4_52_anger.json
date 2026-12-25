@@ -37,17 +37,13 @@
 		[6.6, 67.7, 7.3, 69.9, 2.3],
 		[11.3, 70.4, 12.7, 69.8, 1.6],
 		[12.4, 64.7, 11.8, 62.7, 2.1],
-		[10, 68, 22, 84, 3.2],
-		[22, 84, 22, 84, 3.2],
-		[17.9, 80.3, 16.8, 81.2, 1.4],
-		[22.5, 87.7, 24.4, 87.9, 1.9],
-		[25.4, 83.9, 25.6, 82.3, 1.6]
+		[10, 68, -3, 86, 3.2],
+		[-3, 86, -3, 86, 2.8],
+		[-7.6, 89.4, -6.5, 90.4, 1.5],
+		[1.4, 87.9, 2.9, 86.5, 2.0],
+		[-5.2, 83.6, -6.5, 84.3, 1.4]
 	],
-	"sky": {
-		"time": "evening",
-		"weather": "clouds",
-		"changes": [{"after": "huts", "time": "dusk", "weather": "monsoon"}, {"after": "top", "time": "morning", "weather": "clear"}]
-	},
+	"sky": {"time": "evening", "weather": "clouds", "changes": [{"after": "huts", "time": "dusk", "weather": "monsoon"}]},
 	"tasks": [
 		{
 			"type": "talk",
@@ -131,28 +127,12 @@
 			"title": "Before the Bow",
 			"kicker": "CHAPTER FOUR",
 			"goal": "Run to the top of the dune",
-			"area": [22, 84, 10],
-			"entry": [22, 84],
+			"area": [-3, 86, 10],
+			"entry": [-3, 86],
 			"after": "whales",
 			"main": true,
-			"done": {
-				"title": "The sea opens",
-				"lore": "He comes up out of the deep like the sun out of a cloud, dark as a jewel, crowned with pearls, with all the rivers behind him."
-			},
-			"clear": [[22, 84, 10]]
-		},
-		{
-			"type": "talk",
-			"id": "t_ocean",
-			"title": "The Ocean",
-			"kicker": "CHAPTER FOUR",
-			"goal": "Speak with the Ocean",
-			"area": [22, 84, 10],
-			"entry": [22, 84],
-			"after": "top",
-			"main": true,
-			"say": "ocean",
-			"clear": [[22, 84, 10], [29, 95, 8], [33, 103, 7]]
+			"done": {"title": "The shore is empty", "lore": "No one is left beside the water. Rama has kept his word, and waited. Now he lifts his bow."},
+			"clear": [[-3, 86, 10], [-16, 74, 8], [-16, 86, 8], [-16, 98, 8]]
 		}
 	],
 	"lamps": [
@@ -164,57 +144,51 @@
 		["hut", -7, 41, 1.4, 0.9],
 		["tower_a", 19.0, 36.0, -1.57, 1.0],
 		["hero_stone", 19.8, 60.3, -2.79, 1.2],
-		["steps", -3.0, 78.9, 2.27, 1.0],
+		["steps", 15.8, 84.0, -2.79, 1.0],
 		["temple_red", 7.0, 10.9, -2.27, 1.0]
 	],
 	"hills": [
-		[10.4, -11.6, 7.2, 5.9],
-		[10.2, -11.3, 3.7, 4.4],
-		[-11.1, 59.0, 7.8, 6.1],
-		[-22.4, 2.2, 7.0, 4.8],
-		[-23.2, 3.1, 3.6, 3.6],
-		[-21.2, 35.9, 7.2, 5.0],
-		[-22.1, 37.1, 3.8, 3.7],
-		[17.1, 21.5, 6.4, 4.9],
-		[23.9, 1.0, 7.0, 4.2],
-		[23.9, 2.2, 3.6, 3.1],
-		[4.7, 93.6, 7.2, 5.1],
-		[6.0, 92.4, 3.7, 3.9],
-		[36.2, 48.2, 8.8, 6.2],
-		[35.0, 48.9, 4.6, 4.6],
-		[-24.4, 85.7, 7.4, 5.9],
-		[-25.0, 86.1, 3.9, 4.5]
+		[29.1, 73.5, 8.0, 4.7],
+		[28.8, 73.2, 4.2, 3.5],
+		[32.3, 40.5, 6.0, 5.6],
+		[15.9, -1.9, 6.3, 6.0],
+		[15.1, -2.5, 3.3, 4.5],
+		[29.5, 20.0, 6.6, 6.0],
+		[30.5, 19.5, 3.5, 4.5],
+		[-4.6, 59.4, 6.6, 6.2],
+		[-3.8, 58.4, 3.4, 4.6],
+		[18.8, 100.7, 7.1, 5.1]
 	],
-	"rises": [[22, 84, 20, 3.6, 8], [16, 50, 26, 4, 6]],
+	"rises": [[-3, 86, 20, 3.6, 8], [16, 50, 26, 4, 6]],
 	"palms": [
-		[-13.1, -11.3],
-		[-2.8, 48.1],
-		[-16.9, 26.4],
-		[23.7, 59.3],
-		[26.9, 36.5],
-		[8.0, 54.6],
-		[26.8, 70.3],
-		[10.3, 79.7],
-		[0.8, 58.5],
-		[-15.7, -0.5],
-		[5.0, 75.9],
-		[-15.2, 14.4],
-		[9.4, 28.4],
-		[-0.5, 7.7],
-		[-0.9, 62.1],
-		[-6.8, 33.1]
+		[2.8, 48.7],
+		[8.6, 79.3],
+		[5.1, 56.6],
+		[-15.2, 6.8],
+		[13.4, 29.1],
+		[-2.5, 47.1],
+		[-10.6, -9.4],
+		[-15.4, 26.5],
+		[-2.5, 9.4],
+		[-18.1, 16.1],
+		[-12.2, 10.4],
+		[-8.8, 34.5],
+		[10.1, 94.0],
+		[17.7, 73.4],
+		[5.4, 94.5],
+		[3.7, 98.5]
 	],
 	"animals": [
-		{"kind": "macaque", "at": [-11.5, 7.5]},
-		{"kind": "peacock", "at": [0.2, -6.7]},
-		{"kind": "chital", "at": [-11.9, -9.9]},
-		{"kind": "macaque", "at": [-23.7, 15.7]},
-		{"kind": "macaque", "at": [8.7, 25.2]},
-		{"kind": "peacock", "at": [3.3, 85.0]},
-		{"kind": "chital", "at": [-6.0, 88.8]},
+		{"kind": "macaque", "at": [-1.5, 99.3]},
+		{"kind": "peacock", "at": [28.8, 83.8]},
+		{"kind": "chital", "at": [23.4, 54.9]},
+		{"kind": "macaque", "at": [3.0, 58.0]},
+		{"kind": "macaque", "at": [8.3, 59.0]},
+		{"kind": "peacock", "at": [24.1, 88.2]},
+		{"kind": "chital", "at": [-14.3, 11.5]},
 		{"kind": "kite", "at": [-8, 20], "up": -1},
 		{"kind": "myna", "at": [16, 50], "up": -1},
-		{"kind": "kite", "at": [22, 84], "up": -1}
+		{"kind": "kite", "at": [-3, 86], "up": -1}
 	],
 	"camps": [],
 	"hazards": [
@@ -233,6 +207,7 @@
 			"what": "For three days and three nights Rama has lain on the shore, fasting, and prayed to the Ocean to let him pass. The Ocean has not answered."
 		}
 	],
+	"land": {"middle": [7.5, 43.0], "half": [34.5, 67.0]},
 	"ending": {
 		"title": "A BRIDGE TO LANKA",
 		"text": "A hundred thousand vanaras run shouting into the forest. They will throw a road across the sea.",
@@ -241,8 +216,8 @@
 		"says": "A hundred thousand vanaras run shouting into the forest. They will throw a road across the sea."
 	},
 	"epilogue": {
-		"at": [22, 84],
-		"turn": 0.0,
+		"at": [-8, 86],
+		"turn": -90,
 		"cast": {
 			"rama": {"look": "prince", "tint": "9db2c8", "at": [0, 0], "face": [0, 10], "bow": true, "clip": "Sword_Idle"},
 			"lakshmana": {"look": "prince", "at": [2.2, -1.6], "face": [0, 4]},
@@ -344,8 +319,7 @@
 			}
 		]
 	},
-	"meadows": [[-6, 0, 8], [-8, 20, 7], [4, 36, 8], [16, 50, 7], [10, 68, 8], [22, 84, 10]],
-	"land": {"middle": [7.0, 42.0], "half": [41.0, 66.0]},
+	"meadows": [[-6, 0, 8], [-8, 20, 7], [4, 36, 8], [16, 50, 7], [10, 68, 8], [-3, 86, 10]],
 	"country": {
 		"hills": 1,
 		"places": [

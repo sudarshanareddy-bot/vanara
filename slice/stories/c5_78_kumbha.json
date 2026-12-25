@@ -16,11 +16,11 @@
 				["angada", "How can he be brought down?"],
 				[
 					"vibhishana",
-					"No one of you can kill him. Bring him to his knees, and Rama will end it. Let it be quick, son of Vali. I ask it as his brother."
+					"No one of you can kill him. Bring him to his knees, son of Vali, and leave the rest to Rama. I ask it as his brother."
 				]
 			],
 			"calls": "Prince of the vanaras. Hear me, before you go to him."
 		}
 	],
-	"earned": [{"card": "kumbha", "when": ["said:right"]}]
+	"earned": [{"card": "kumbha", "when": ["stage:won"]}]
 }

@@ -137,10 +137,10 @@
 	"boss": {"file": "kumbhakarna", "at": [0, 68], "ring": 16.0, "burnt": 15.0, "lamp": "step", "goal": "Bring Kumbhakarna to his knees"},
 	"ending": {
 		"title": "THE FALL OF KUMBHAKARNA",
-		"text": "Rama's arrow has done the rest. No one cheers. Vibhishana sits beside his brother until the night has come.",
+		"text": "Lanka has lost her mountain. All night, by one small lamp, Vibhishana sits beside his brother.",
 		"page": "The Fall of Kumbhakarna",
 		"kicker": "The Fall of Kumbhakarna",
-		"says": "Rama's arrow has done the rest. No one cheers. Vibhishana sits beside his brother until the night has come."
+		"says": "Lanka has lost her mountain. All night, by one small lamp, Vibhishana sits beside his brother."
 	},
 	"epilogue": {
 		"at": [0, 68],
