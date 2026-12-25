@@ -61,9 +61,17 @@ func tick(dt: float) -> void:
 		f.t += dt
 		var k: float = f.t / f.full
 		f.mark.fill(clampf(k, 0, 1))
+		if f.h.kind == "rocks" and k < 0.85: # the pebbles that come loose with it are down first
+			f.grit -= dt
+			if f.grit <= 0.0:
+				f.grit = 0.09
+				var r: float = f.h.get("r", 1.7)
+				SliceBits.of(lv).throw("shard", 2, f.at + Vector3(0, 5.0, 0), {"dir": Vector3.DOWN, "spread": 5.0, "speed": [6.0, 9.0], "round": r * 0.8, "fall": 14.0, "drag": 0.1, "floor": f.at.y + 0.03, "life": [0.8, 1.3], "size": [0.05, 0.11], "colours": [Color(0.44, 0.40, 0.35), Color(0.33, 0.29, 0.25)]})
+				SliceBits.of(lv).throw("puff", 1, f.at + Vector3(0, 0.1, 0), {"spread": 80.0, "speed": [0.3, 0.8], "round": r * 0.8, "fall": -0.2, "drag": 2.0, "life": [0.4, 0.8], "size": [0.12, 0.28], "colours": [Color(0.55, 0.47, 0.36)]})
 		if is_instance_valid(f.node):
 			f.node.position = f.at + Vector3(0, 26.0 * (1.0 - k * k), 0)
-			f.node.rotate_x(dt * 3.0)
+			if f.h.kind != "arrows": # those come down point first
+				f.node.rotate_x(dt * 3.0)
 		if k >= 1.0:
 			_lands(f)
 
@@ -140,7 +148,7 @@ func _drop(h: Dictionary, at: Vector3) -> void:
 		return
 	var m := SliceMark.new()
 	lv.add_child(m)
-	m.lay(lv, "ring", at, 0.0, {"far": h.get("r", 1.7)})
+	m.lay(lv, "ring", at, 0.0, {"far": h.get("r", 1.7), "shade": h.kind in ["rocks", "arrows"]})
 	var node: Node3D = null
 	match h.kind:
 		"rocks":
@@ -159,7 +167,7 @@ func _drop(h: Dictionary, at: Vector3) -> void:
 	if node:
 		lv.add_child(node)
 		node.position = at + Vector3(0, 26, 0)
-	_falling.append({"mark": m, "node": node, "at": at, "t": 0.0, "full": h.get("warn", 1.15), "h": h})
+	_falling.append({"mark": m, "node": node, "at": at, "t": 0.0, "full": h.get("warn", 1.15), "h": h, "grit": 0.0})
 
 
 func _lands(f: Dictionary) -> void:
@@ -168,7 +176,15 @@ func _lands(f: Dictionary) -> void:
 	var h: Dictionary = f.h
 	var r: float = h.get("r", 1.7)
 	if is_instance_valid(f.node):
-		f.node.queue_free()
+		if h.kind == "arrows": # they stand in the earth for a while
+			f.node.position = f.at + Vector3(0, 0.1, 0)
+			f.node.rotation = Vector3(randf_range(-0.25, 0.25), 0, randf_range(-0.25, 0.25))
+			var tw: Tween = f.node.create_tween()
+			tw.tween_interval(5.0)
+			tw.tween_property(f.node, "position:y", f.at.y - 1.6, 1.2)
+			tw.tween_callback(f.node.queue_free)
+		else:
+			f.node.queue_free()
 	if h.kind == "lightning":
 		lv.gifts.bolt(f.at)
 	elif h.kind == "arrows":

@@ -203,6 +203,22 @@ func _build_death() -> void:
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	death_box.add_child(box)
+	# a band of dusk behind the words, so that they stand out before any land
+	var band := TextureRect.new()
+	var g := GradientTexture2D.new()
+	g.gradient = Gradient.new()
+	g.gradient.offsets = PackedFloat32Array([0.0, 0.3, 0.7, 1.0])
+	g.gradient.colors = PackedColorArray([Color(0.05, 0.01, 0.01, 0.0), Color(0.05, 0.01, 0.01, 0.8), Color(0.05, 0.01, 0.01, 0.8), Color(0.05, 0.01, 0.01, 0.0)])
+	g.fill_to = Vector2(0, 1)
+	g.width = 4
+	band.texture = g
+	band.stretch_mode = TextureRect.STRETCH_SCALE
+	band.anchor_right = 1.0
+	band.anchor_top = 0.28
+	band.anchor_bottom = 0.72
+	band.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	death_box.add_child(band)
+	death_box.move_child(band, 1)
 	var a := SliceUi.label(box, "Angada falls", font_title, 88, SliceUi.IVORY, 8)
 	var line := Control.new()
 	line.custom_minimum_size = Vector2(0, 34)
@@ -508,13 +524,16 @@ func death() -> void:
 		_death_tw.kill()
 	_death_tw = create_tween()
 	_death_tw.tween_property(death_box, "modulate:a", 1.0, 1.0)
+	_death_tw.tween_interval(1.85) # then dark for a moment: nobody sees him set on his feet again
+	_death_tw.tween_property(fade, "color:a", 1.0, 0.5)
 
 
 func revive() -> void:
 	if _death_tw:
 		_death_tw.kill()
+	death_box.modulate.a = 0.0
 	_death_tw = create_tween()
-	_death_tw.tween_property(death_box, "modulate:a", 0.0, 0.6)
+	_death_tw.tween_property(fade, "color:a", 0.0, 0.8)
 
 
 func fade_to(a: float, t := 0.8) -> Tween:

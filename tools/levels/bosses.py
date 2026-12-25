@@ -139,7 +139,7 @@ boss("tenfaced", "The Ten-Faced Guard", "Ravana's last guard. It has one body an
       stage(0.2, {"cut3": 4, "lanes": 4, "quake": 3, "slam": 2}, "cut3", quick=1.12, says="The ninth face: black iron", lends="indra", guard=G(["indra"], "The thunderbolt has struck him! Strike!", "The ninth face is iron. Call upon Indra, your grandfather")),
       stage(0.1, {"face": 5, "slam": 3}, "", quick=0.9, pause=(1.4, 2.0), says="The tenth face is your father's", bare=True, silent=True, guard=dict(G(["fist"], "Forgive me, Father.", "No god can help you here. Lay down your weapon, and strike with your bare hand", 0.02), secs=999))],
      {"cut": swing((0.9, 160, 4.4, 18), (0.65, 160, 4.4, 16)), "cut3": swing((0.8, 160, 4.4, 16), (0.6, 160, 4.4, 15), (0.9, 360, 4.6, 19), tired=1.3), "slam": slam(1.1, 4.4, 26, 3.0),
-      "smoke": step(15, 2, "", 6), "ghosts": copies(4, "Five masks. One shadow", every=12), "trees": hurl("timber", 3, 15, every=4), "rush": rush(1.05, 21, every=4), "lanes": lanes(5, 15, 1.6, spread=0.4, every=5),
+      "smoke": step(15, 2, "", 6), "ghosts": copies(4, "Five masks. One shadow", every=12), "trees": hurl("timber", 3, 15, every=4), "rush": rush(1.05, 21, every=4), "lanes": lanes(5, 15, 1.4, 1.75, spread=0.44, every=5),
       "quake": quake(3, 13, every=5), "rocks": hurl("stone", 4, 15, 2.6, every=5), "arrows": volley("arrow", 12, 11, 1.4, each=0.2, every=6), "hunt": step(13, 3, "slam", 9), "face": swing((1.3, 120, 4.0, 12))},
      look={"body": "vikata", "right": "khadga", "left": "", "tall": 3.8, "tints": ["9a6058"]}, scale=1.05, adorn=["masks"], last="The face breaks in two. There was no one behind it.", end="hollow", strain=200)
 # ---------------------------------------------------------------- chapter 6

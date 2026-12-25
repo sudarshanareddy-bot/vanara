@@ -129,6 +129,72 @@ static func _put(into: Node3D, mesh: Mesh, stuff: String, at := Vector3.ZERO, tu
 	return m
 
 
+## A head of leaves, each leaf two flat planes, looser at its edge.
+static var _clumps := {}
+
+static func _clump(kind: int) -> ArrayMesh:
+	if _clumps.has(kind):
+		return _clumps[kind]
+	var r := RandomNumberGenerator.new()
+	r.seed = 71 + kind
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_smooth_group(-1)
+	for i in 84:
+		var y := r.randf_range(-0.55, 1.0)
+		var out := Vector3.RIGHT.rotated(Vector3.UP, i * 2.4) * sqrt(maxf(1.0 - y * y, 0.05)) + Vector3(0, y, 0)
+		var at := out * r.randf_range(0.55, 0.95)
+		var way := (out + Vector3(r.randf_range(-0.7, 0.7), r.randf_range(-0.9, 0.1), r.randf_range(-0.7, 0.7))).normalized()
+		var side := way.cross(out + Vector3(0.01, 0.0, 0.02)).normalized()
+		var up := side.cross(way).normalized()
+		var long := r.randf_range(0.34, 0.52)
+		var a := at
+		var tip := at + way * long
+		var l := at + way * long * 0.42 + side * long * 0.27 + up * long * 0.1
+		var q := at + way * long * 0.42 - side * long * 0.27 + up * long * 0.1
+		st.set_color(Color(0.10, 0.135, 0.055).lerp(Color(0.20, 0.22, 0.08), maxf(y, 0.0) * r.randf()))
+		for v: Vector3 in [a, l, tip, a, tip, q]:
+			st.add_vertex(v)
+	st.generate_normals()
+	_clumps[kind] = st.commit()
+	return _clumps[kind]
+
+
+## It folds aside, whole, when it hangs between the eye and the ground of the fight.
+static func _clump_mat() -> ShaderMaterial:
+	if not _clumps.has("mat"):
+		var m := ShaderMaterial.new()
+		m.shader = SliceArena._made("""shader_type spatial;
+render_mode cull_disabled, specular_disabled;
+global uniform vec3 hero_chest;
+global uniform vec4 fight_ring;
+void vertex() {
+	vec3 mid = MODEL_MATRIX[3].xyz;
+	vec3 eye = CAMERA_POSITION_WORLD;
+	vec3 dir = hero_chest - eye;
+	float len = max(length(dir), 0.01);
+	dir /= len;
+	float along = dot(mid - eye, dir);
+	float over = smoothstep(0.9, 2.2, len - along) * (1.0 - smoothstep(2.6, 3.8, length(mid - eye - dir * along)));
+	if (fight_ring.w > 0.0 && mid.y > fight_ring.y + 1.2 && eye.y > mid.y + 0.05) {
+		vec3 to = mid - eye;
+		vec2 lands = eye.xz + to.xz * (eye.y - fight_ring.y - 1.0) / -to.y;
+		over = max(over, 1.0 - smoothstep(0.0, 3.0, length(lands - fight_ring.xz) - fight_ring.w - 4.0));
+	}
+	over = max(over, 1.0 - smoothstep(3.0, 4.5, length(mid - eye))); // right before the lens
+	VERTEX *= 1.0 - over;
+}
+void fragment() {
+	ALBEDO = COLOR.rgb;
+	ROUGHNESS = 0.8;
+	BACKLIGHT = COLOR.rgb * 0.5;
+	if (!FRONT_FACING) NORMAL = -NORMAL;
+}
+""")
+		_clumps["mat"] = m
+	return _clumps["mat"]
+
+
 static func _rod(into: Node3D, from: Vector3, to: Vector3, a: float, b: float, stuff: String) -> void:
 	var c := CylinderMesh.new()
 	c.bottom_radius = a
@@ -235,12 +301,13 @@ static func _tall(kind: String, tall: float, r: RandomNumberGenerator) -> Node3D
 					thick *= 0.74
 					p = q
 					if k > 0:
-						var clump := SphereMesh.new()
-						clump.radius = r.randf_range(0.7, 1.15)
-						clump.height = clump.radius * r.randf_range(0.8, 1.1)
-						clump.radial_segments = 7
-						clump.rings = 4
-						_put(n, clump, "leaf", p + Vector3(0, 0.35, 0), Vector3(r.randf(), r.randf() * 3.0, r.randf()))
+						var clump := MeshInstance3D.new()
+						clump.mesh = _clump(r.randi() % 3)
+						clump.material_override = _clump_mat()
+						clump.position = p + Vector3(0, 0.3, 0)
+						clump.rotation.y = r.randf() * TAU
+						clump.scale = Vector3(1.0, 0.8, 1.0) * r.randf_range(0.85, 1.35)
+						n.add_child(clump)
 						for hang in 2:
 							var from := p + Vector3(r.randf_range(-0.5, 0.5), 0, r.randf_range(-0.5, 0.5))
 							_rod(n, from - Vector3(r.randf_range(-0.2, 0.2), from.y * r.randf_range(0.25, 0.75), 0), from, 0.012, 0.03, "char")

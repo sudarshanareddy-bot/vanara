@@ -127,7 +127,7 @@ func drop(level: SliceLevel) -> void:
 		tw.tween_method(func(k: float) -> void: c.basis = Basis(turn.slerp(lie, k)).scaled_local(size), 0.0, 1.0, secs)
 		tw.chain().tween_callback(func() -> void:
 			SliceBits.of(level).throw("puff", 5, c.position, {"spread": 80.0, "speed": [0.4, 1.2], "round": 0.2, "drag": 2.4, "life": [0.4, 0.8], "size": [0.12, 0.3], "colours": [Color(0.42, 0.36, 0.28)]})
-			level.audio.play_at("impact", c.position, -14.0, 1.6))
+			level.audio.play_at("step", c.position, -4.0, 0.6))
 
 
 # ------------------------------------------------------------------ the carving
