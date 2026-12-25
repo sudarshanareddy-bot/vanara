@@ -146,7 +146,7 @@ func _offers() -> void:
 		return
 	var t := _talk_here()
 	if not t.is_empty():
-		lv.tip = "[s_interact]  Talk to %s" % read("people")[t.who].name
+		lv.tip = "[s_interact]  Talk to %s" % whom(t.who)
 		if Input.is_action_just_pressed("s_interact"):
 			_start(t)
 		return
@@ -164,6 +164,14 @@ func _guarded() -> bool:
 	return lv.demons.any(func(g): return is_instance_valid(g) and not g.dead and g.position.distance_to(lv.hero.position) < 9.0)
 
 
+## His name inside a sentence: "Chapala", "the elder of the hills".
+static func whom(who: String) -> String:
+	var n: String = read("people")[who].name.get_slice(",", 0)
+	if n.get_slice(" ", 0) in ["Vanara", "Old", "Elder", "Little", "Bear", "Keeper", "The"]:
+		n = "the " + n.trim_prefix("The ") if n.begins_with("The ") else "the " + n[0].to_lower() + n.substr(1)
+	return n
+
+
 func _talk_here() -> Dictionary:
 	for t in d.talks:
 		var c: Dictionary = _cast.get(t.who, {})
@@ -177,7 +185,7 @@ func _talk_here() -> Dictionary:
 ## Words shouted as he comes by, one at a time and never over a fight, unless
 ## they are marked "now": those belong to the fight, or to the chase.
 func _calls() -> void:
-	if not _news.is_empty():
+	if not _news.is_empty() and lv.hud.top_free():
 		lv.hud.toast("New story to read: %s" % card(_news.pop_front()).title)
 		_quiet = 5.0
 		return

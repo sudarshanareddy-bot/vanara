@@ -110,8 +110,8 @@ func _process(dt: float) -> void:
 			shown = ""
 			_idle_t = 0.0
 			return
-		if _idle_t > 2.5 or _shown_t > 16.0 or not enabled or h.dead:
-			_rest[shown] = _clock + (45.0 if _shown_t > 16.0 else 6.0)
+		if _idle_t > 2.5 or _shown_t > 10.0 or not enabled or h.dead:
+			_rest[shown] = _clock + (90.0 if _shown_t > 10.0 else 6.0)
 			shown = ""
 			_idle_t = 0.0
 		elif sooner != shown and sooner in FIGHT and not shown in FIGHT:
@@ -226,7 +226,7 @@ func _done(id: String, h: SliceHero, lv: SliceLevel) -> bool:
 		"spare": return lv.devotion.did("spare")
 		"slam": return h.mover.plunging
 		"move": return _walked > 4.0
-		"jump": return h.mover.state == "air" and h.mover.jumps_left <= 0
+		"jump": return h.mover.state == "air" and (h.mover.jumps_left <= 0 or shown == "jump" and _shown_t > 3.0)
 		"climb": return h.mover.on_climb()
 		"crouch": return h.crouching
 		"call": return h.call_cd > 0.0

@@ -170,7 +170,7 @@ func tick(_dt: float) -> bool:
 func _enter() -> void:
 	entered = true
 	lv.checkpoint = _at(d.entry)
-	if d.title != "":
+	if d.title != "" and d.intro != "": # without a tale of its own, its goal at the right is enough
 		lv.hud.note("", d.title, d.intro, 3.0)
 	lv.progress.want()
 

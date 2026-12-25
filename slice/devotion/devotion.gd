@@ -118,7 +118,7 @@ func _break_code() -> void:
 	d.points = maxi(d.points - int(book.broken.costs), int(book.levels[d.level - 1].need) if d.level > 0 else 0)
 	lv.hero.bhakti = 0.0
 	said = {"says": book.broken.says, "good": false, "t": 0.0}
-	lv.hud.toast("The lotus closes. This is not the way of Rama")
+	lv.hud.toast("The lotus closes. A warrior does not strike one who has yielded")
 	lv.audio.play("heartbeat", 0.0, 0.0)
 	lv.progress.want()
 

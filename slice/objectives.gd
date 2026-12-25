@@ -133,7 +133,7 @@ func _also() -> Dictionary:
 			continue
 		var at := lv.ground(spot.at)
 		if at.distance_to(hp) < 16.0:
-			return _one("said:" + t.id, "talk", "Talk to " + SliceStory.read("people")[t.who].name, [at])
+			return _one("said:" + t.id, "talk", "Talk to " + SliceStory.whom(t.who), [at])
 	var best := {}
 	var least := INF
 	for m in lv.missions:

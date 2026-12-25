@@ -278,10 +278,19 @@ func prompt(t: String) -> void:
 	_prompt = t
 
 
+## A word of advice goes the moment it has been followed.
+func unsay(t: String) -> void:
+	if _toast_line == t and _toast.modulate.a > 0.0:
+		if _toast_tw:
+			_toast_tw.kill()
+		_toast.modulate.a = 0.0
+
+
 func toast(t: String) -> void:
 	if _in_scene:
 		_later.toast = [t]
 		return
+	_clear_note()
 	_toast_line = t
 	var w := SliceUi.line_width(t, font_body, 24) + 84.0
 	SliceUi.pin(_toast, Control.PRESET_CENTER_TOP, Vector2(-w * 0.5, 104), Vector2(w, 50))
@@ -341,19 +350,56 @@ var _story_line: Control
 ## clear of Angada and of whoever he is fighting. The big one is for a level and its lord.
 ## One at a time: what was done is read before the name of what comes next.
 func note(kicker: String, title: String, body: String, hold_for := 3.0) -> void:
-	if not _in_scene and _story_tw and _story_tw.is_running():
-		_notes.append([kicker, title, body, hold_for])
-		if _notes.size() > 2: # he is quicker than the cards: only the newest matter
-			_notes.pop_front()
+	if not _in_scene and not top_free():
+		_wait_note([kicker, title, body, hold_for])
 		return
 	story(kicker, title, body, hold_for, false, true)
+	_note_now = [kicker, title, body, hold_for]
+	_note_t = 0.0
 
 
 var _notes: Array = []
 
 
-func _next_note() -> void:
-	if not _notes.is_empty():
+func _wait_note(n: Array) -> void:
+	_notes.append(n)
+	if _notes.size() > 2: # he is quicker than the cards: only the newest matter
+		_notes.pop_front()
+
+
+## The top of the picture holds one thing at a time: first what somebody says,
+## then a title, then a notice.
+func top_free() -> bool:
+	return _say_t <= 0.0 and _say_next.is_empty() and story_box.modulate.a < 0.02 and not (_story_tw != null and _story_tw.is_running()) and _toast.modulate.a < 0.02
+
+
+var _note_now: Array = [] ## the small card that is up
+var _note_t := 0.0 ## for how long
+var _say_next: Array = [] ## words that wait until the title of the level is gone
+
+
+## A small card gives way at once. Hardly read, it comes again afterwards.
+func _clear_note() -> void:
+	if _note_now.is_empty() or story_box.modulate.a < 0.02 and not (_story_tw != null and _story_tw.is_running()):
+		return
+	if _note_t < 1.8:
+		_notes.push_front(_note_now)
+	_note_now = []
+	if _story_tw:
+		_story_tw.kill()
+	story_box.modulate.a = 0.0
+
+
+func _tick_top(real: float) -> void:
+	if _in_scene:
+		return
+	_note_t += real
+	var title_up: bool = _note_now.is_empty() and story_box.offset_top > 0.0 and _story_tw != null and _story_tw.is_running()
+	if not _say_next.is_empty() and not title_up:
+		var s := _say_next
+		_say_next = []
+		callv("say", s)
+	elif not _notes.is_empty() and top_free():
 		callv("note", _notes.pop_front())
 
 
@@ -363,8 +409,9 @@ func story(kicker: String, title: String, body: String, hold_for := 3.0, low := 
 		return
 	if not small:
 		_notes.clear()
+		_note_now = []
 	# low: leaves the middle free for whoever is being introduced
-	SliceUi.pin(story_box, Control.PRESET_CENTER_BOTTOM if low else Control.PRESET_CENTER_TOP, Vector2(-520, -300 if low else 64 if small else 118), Vector2(1040, 120 if small else 250))
+	SliceUi.pin(story_box, Control.PRESET_CENTER_BOTTOM if low else Control.PRESET_CENTER_TOP, Vector2(-380 if small else -520, -300 if low else 64 if small else 118), Vector2(760 if small else 1040, 120 if small else 250))
 	story_title.add_theme_font_size_override("font_size", 38 if small else 68)
 	story_body.add_theme_font_size_override("font_size", 23 if small else 25)
 	story_kicker.add_theme_font_size_override("font_size", 19 if small else 22)
@@ -379,7 +426,6 @@ func story(kicker: String, title: String, body: String, hold_for := 3.0, low := 
 	_story_tw.tween_property(story_box, "modulate:a", 1.0, 0.7)
 	_story_tw.tween_interval(maxf(hold_for, body.length() * 0.05))
 	_story_tw.tween_property(story_box, "modulate:a", 0.0, 0.5 if small else 1.0)
-	_story_tw.finished.connect(_next_note, CONNECT_DEFERRED)
 
 
 func boss_bar(n: String, f: float, enraged: bool) -> void:
@@ -426,6 +472,7 @@ func _process(dt: float) -> void:
 	if fps_label and fps_label.visible:
 		fps_label.text = "%d FPS" % Engine.get_frames_per_second()
 	_toast_place()
+	_tick_top(dt / maxf(Engine.time_scale, 0.01))
 	if level == null or level.hero == null:
 		return
 	var real := dt / maxf(Engine.time_scale, 0.01) # slow motion must not slow the signs
@@ -884,6 +931,11 @@ var _eye := 0.0 ## the eye at the foot of the screen fades in when he sneaks
 
 ## Somebody speaks. `by` is his body, where the name alone does not lead to him.
 func say(who: String, what: String, secs := 6.0, by: Node3D = null) -> void:
+	if not _in_scene:
+		if _note_now.is_empty() and story_box.offset_top > 0.0 and _story_tw != null and _story_tw.is_running():
+			_say_next = [who, what, secs, by]
+			return
+		_clear_note()
 	if say_box == null:
 		say_box = VBoxContainer.new()
 		say_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
