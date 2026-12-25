@@ -427,7 +427,7 @@ func _next() -> void:
 				other = lv.hero
 			f.eyes.at = other.position + Vector3(0, 1.5, 0)
 			var sits := _sits(who)
-			f.play_clip(("Sitting_Talking" if sits else "Idle_Talking") if who == l[0] else ("Sitting_Idle" if sits else "Idle"), 0.35)
+			f.play_clip(("Sitting_Talking" if sits else "Idle_Talking") if who == l[0] and String(l[1]).length() > 34 else ("Sitting_Idle" if sits else "Idle"), 0.35)
 	if _hero_eyes:
 		_hero_eyes.speaks = l[0] == "angada"
 	_aim()

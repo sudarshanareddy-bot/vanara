@@ -15,7 +15,7 @@ static func file_of(look: Dictionary) -> String:
 
 
 static func can(look: Dictionary) -> bool:
-	return FileAccess.file_exists(file_of(look))
+	return PolyAngada.there(file_of(look))
 
 
 ## Angada's clips and the drawing of the bow.
@@ -29,15 +29,15 @@ static func clips(skel: Skeleton3D) -> AnimationLibrary:
 	return _lib
 
 
-static func build(d: SliceDemon) -> void:
-	d.load_model(AngadaLook.MODEL, float(d.look.tall) / MAN)
+static func build(d: SliceActor, look: Dictionary) -> void:
+	d.load_model(AngadaLook.MODEL, float(look.tall) / MAN)
 	for m in d.meshes:
 		m.visible = false
 		m.set_meta("dressed", true)
 	d.meshes.clear()
 	d.anim.remove_animation_library("")
 	d.anim.add_animation_library("", clips(d.skel))
-	var body := PolyAngada.body(d.skel, file_of(d.look))
+	var body := PolyAngada.body(d.skel, file_of(look))
 	body.set_meta("dressed", true)
 	paint(body)
 	body.material_overlay = d.flash_mat
