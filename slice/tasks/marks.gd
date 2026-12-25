@@ -21,6 +21,7 @@ var got: Array = [] ## numbers of the marks he has touched
 var _nodes: Array[Node3D] = []
 var _post: Node3D
 var _hits := {}
+var _fast: Array = [] ## boats held in the ice
 var _friend: SliceVanara
 var _wall: SliceWorld.Box ## round one who lies on a bier
 
@@ -37,6 +38,8 @@ func build() -> void:
 		for m in d.marks:
 			there.append(_shallows(m, 0.72, there))
 		d.marks = there
+	if d.what == "boat" and lv.sea: # they ride at anchor, a few steps out
+		d.marks = d.marks.map(func(m): return _shallows(m, 1.5, []))
 	for m in d.marks:
 		var n := _mango() if d.what == "mango" else _garland() if d.what == "garland" else _scared() if d.what == "scared" else SliceDolphin.new(lv) if d.what == "dolphin" else SliceProps.make(d.what, d.by == "")
 		add_child(n)
@@ -48,6 +51,10 @@ func build() -> void:
 		if d.what == "dolphin":
 			n.position.y = SliceWorld.WATER
 			n.rotation.y = m[0] * 2.0 + m[1]
+		if d.what == "boat" and lv.sea:
+			var out: Vector3 = lv.sea.out(n.position.x, n.position.z)
+			n.rotation.y = atan2(-out.x, -out.z) + 0.5 * sin(m[1]) # the stem to the land
+			lv.world.add_box(Vector2(n.position.x, n.position.z), Vector2(0.6, 1.9), n.rotation.y, SliceWorld.WATER - 0.8, SliceWorld.WATER + 0.45)
 		_nodes.append(n)
 	if d.secs > 0.0:
 		_post = _bell(_at(d.entry))
@@ -64,6 +71,11 @@ func start() -> void:
 func _show() -> void:
 	for i in _nodes.size():
 		if not is_instance_valid(_nodes[i]) or _nodes[i] is SliceDolphin and _nodes[i].free:
+			continue
+		if d.what == "boat": # it stays where it lies, frozen in or not
+			_nodes[i].visible = true
+			if i in got:
+				_freeze(i)
 			continue
 		var on := not done and not i in got and not (lv.mode == "play" and waits() and _wall == null) # she lies there from the beginning
 		_nodes[i].visible = on and (d.secs <= 0.0 or (left > 0.0 and i <= got.size() + 1))
@@ -85,6 +97,46 @@ func goals() -> Array:
 	var open_ := range(_nodes.size()).filter(func(i): return not i in got).map(func(i): return _nodes[i].position)
 	open_.sort_custom(func(a, b): return a.distance_squared_to(lv.hero.position) < b.distance_squared_to(lv.hero.position))
 	return open_.slice(0, 2) # the nearest; all at once would only be a crowd of arrows
+
+
+## The sea carries the boats up and down until it stands still round them.
+func _process(_dt: float) -> void:
+	if d.get("what", "") != "boat" or lv.sea == null:
+		return
+	for i in _nodes.size():
+		var n := _nodes[i]
+		if not _nodes[i].visible or i in _fast or lv.hero and n.position.distance_squared_to(lv.hero.position) > 3600.0:
+			continue
+		var f := Vector3(sin(n.rotation.y), 0, cos(n.rotation.y)) * 1.8
+		var fore: float = lv.sea.lift(n.position.x + f.x, n.position.z + f.z)
+		var aft: float = lv.sea.lift(n.position.x - f.x, n.position.z - f.z)
+		n.position.y = SliceWorld.WATER + 0.12 + (fore + aft) * 0.5
+		n.rotation.x = -atan2(fore - aft, 3.6) * 0.8
+		n.rotation.z = 0.05 * sin(lv.sea.t * 1.3 + i * 2.0)
+
+
+func _freeze(i: int) -> void:
+	if i in _fast:
+		return
+	_fast.append(i)
+	var n := _nodes[i]
+	var ice := Node3D.new()
+	add_child(ice)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 37 + i
+	for ring in 3:
+		for k in 9 + ring * 4:
+			var a := TAU * k / (9 + ring * 4) + rng.randf_range(-0.15, 0.15)
+			var far := 1.3 + ring * 1.15
+			var at := n.position + (Vector3(cos(a) * (0.35 + far), 0, sin(a) * (1.7 + far))).rotated(Vector3.UP, n.rotation.y)
+			if lv.height_at(at.x, at.z) > SliceWorld.WATER + 0.1:
+				continue
+			var p := SliceGifts.floe(rng, 1.7)
+			ice.add_child(p)
+			p.position = Vector3(at.x, SliceWorld.WATER + 0.04 + rng.randf_range(-0.03, 0.07), at.z)
+			lv.world.add_box(Vector2(at.x, at.z), Vector2(0.75, 0.75), 0.0, SliceWorld.WATER - 0.6, SliceWorld.WATER + 0.15)
+	n.position.y = SliceWorld.WATER + 0.12
+	n.rotation.z = 0.09 * (1 if i % 2 else -1)
 
 
 func tick(dt: float) -> bool:

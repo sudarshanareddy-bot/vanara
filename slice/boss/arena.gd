@@ -248,6 +248,13 @@ uniform float fade = 0.0;
 uniform vec3 dark = vec3(0.018, 0.017, 0.02);
 uniform vec3 pale = vec3(0.2, 0.195, 0.19);
 uniform vec3 edge = vec3(1.5, 0.36, 0.05);
+varying float before; // 1: the camera stands outside, and this side of the ring would hide the fight
+void vertex() {
+	vec2 out_ = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz - MODEL_MATRIX[3].xz;
+	vec2 eye = CAMERA_POSITION_WORLD.xz - MODEL_MATRIX[3].xz;
+	float r = length(out_);
+	before = smoothstep(-0.4, 0.8, dot(out_ / r, eye) - r);
+}
 void fragment() {
 	vec2 uv = UV * vec2(6.0, 1.0);
 	float a = texture(smoke, uv * vec2(1.0, 0.6) + vec2(TIME * 0.05, TIME * 0.16)).r;
@@ -259,7 +266,7 @@ void fragment() {
 	float hot = smoothstep(0.55, 0.8, b) * smoothstep(0.6, 1.0, h) + smoothstep(0.93, 1.0, h) * 0.8;
 	vec3 grey = mix(dark, pale, smoothstep(0.35, 0.85, stroke) * 0.7);
 	ALBEDO = mix(grey, edge, clamp(hot, 0.0, 1.0));
-	ALPHA = clamp(mix(body, 1.0, low * 0.45) * low * 1.3, 0.0, 0.95) * fade;
+	ALPHA = clamp(mix(body, 1.0, low * 0.45) * low * 1.3, 0.0, 0.95) * fade * (1.0 - before);
 }
 """
 
@@ -272,6 +279,7 @@ uniform sampler2D depth_tex : hint_depth_texture, filter_linear;
 uniform float shown = 0.0;
 uniform float seed = 0.0;
 uniform float radius = 14.0;
+global uniform vec3 hero_chest;
 void fragment() {
 	vec2 p = UV;
 	float r = length(p) / radius;
@@ -297,6 +305,12 @@ void fragment() {
 	float come = smoothstep(1.0 - shown * 1.25, 1.25 - shown * 1.25, r + (a - 0.5) * 0.3);
 	ALBEDO = mix(vec3(0.05, 0.048, 0.052), vec3(0.3, 0.29, 0.285), smoothstep(0.3, 0.72, a * 0.4 + b * 0.6));
 	ALPHA = clamp(0.5 + body * 0.6, 0.0, 1.0) * soft * come * smoothstep(1.0, 0.94, r) * 0.6;
+	// round Angada it parts as he moves, so that he is never lost in it
+	vec3 eye = CAMERA_POSITION_WORLD;
+	vec3 to = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz - eye;
+	vec3 dir = normalize(hero_chest - eye);
+	float off = length(to - dir * dot(to, dir)) + (b - 0.5) * 0.9;
+	ALPHA *= mix(0.1, 1.0, smoothstep(0.8, 2.1, off));
 }
 """
 

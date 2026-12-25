@@ -102,7 +102,7 @@ class Level:
     def _floor(s, w):
         """The ground of a clearing. In a town it is a paved square. In the wild it
         is a meadow with the way through it and a few bare, trodden places, no two alike."""
-        if s.d.get("paved") or s.d["realm"] in ("lanka", "bridge", "cave"):
+        if s.d.get("paved") or s.d["realm"] in ("lanka", "bridge", "causeway", "cave"):
             s.d["trail"].append([w[0], w[1], w[0], w[1], r1(max(3.4, w[2] * 0.72))])
             return
         rng = random.Random("%s %s %s" % (s.id, w[0], w[1]))

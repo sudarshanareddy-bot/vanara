@@ -553,7 +553,7 @@ void fragment() {
 			n = vec3(0.5, 0.5 + 0.07 * cos(wp.z * 5.2 + texture(mask, wp.xz * 0.06).r * 22.0), 0.99);
 		}
 		vec2 size = paved > 1.5 ? vec2(2.7, 1.9) : vec2(1.5, 1.5);
-		vec2 q = wp.xz / size + (texture(mask, wp.xz * 0.11).rg - 0.5) * (paved > 1.5 ? 0.22 : 0.05);
+		vec2 q = wp.xz / size + (texture(mask, wp.xz * 0.11).rg - 0.5) * (paved > 1.5 ? 0.11 : 0.05);
 		q.x += 0.5 * mod(floor(q.y), 2.0);
 		vec2 id = floor(q);
 		vec2 f = fract(q);
@@ -1722,6 +1722,8 @@ func _build_water() -> void:
 		sea.position = Vector3(plan.middle.x, SliceWorld.WATER, plan.middle.y)
 		add_child(sea)
 		world.sea = sea
+		if plan.d.get("land", {}).has("road"):
+			add_child(SliceCauseway.new(self))
 		return
 	var sh := Shader.new()
 	sh.code = """
