@@ -113,11 +113,11 @@
 		{"id": "door", "name": "The Door Without a Handle", "at": [-7, 47], "wake": [-9.0, 47.2]}
 	],
 	"buildings": [
-		["pillar", -7, 4, 0.4, 0.95],
-		["pillar", 7, 4, 0.4, 0.95],
-		["pillar", 6, 36, 0.4, 0.95],
-		["pillar", -10, 36, 0.4, 0.95],
-		["pillar", -18, 53, 0.4, 0.95],
+		["pillar_carved", -7, 4, 0.4, 0.95],
+		["pillar_carved", 7, 4, 0.4, 0.95],
+		["pillar_carved", 6, 36, 0.4, 0.95],
+		["pillar_carved", -10, 36, 0.4, 0.95],
+		["pillar_carved", -18, 53, 0.4, 0.95],
 		["doorway", 15.0, 0.0, -1.57, 1.0],
 		["lion_seated", 11.7, 27.8, -2.97, 1.2],
 		["stone_temple", 4.2, 50.9, -2.79, 1.0],

@@ -3,6 +3,18 @@
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
 
+## Round 17, 25 December, 13:45
+The rough half of the night's list, each watched on film from the player's own camera.
+- **Dust and smoke are back.** Since round 9 every puff in the game was invisible, by a mistake of mine: running, landing, slams, boss smoke. They are soft clouds now. A slam sends a skirt of dust and clods outward; the grey hoop on the ground is gone.
+- **Weapon trails** are thin, soft and curved, and fade at the tail; hardly there for the sling. A kick's trail now follows the foot that kicks (it followed the other one).
+- **Hanging by the tail**: the picture shows all of him, the bough and the guard below. The view turns if a trunk is in the way, and the keys turn with it.
+- **Swimming**: his body under water keeps its colours (it was a white ghost), and the water round him stays as dark as it is deep.
+- **Nobody stands on an enemy's head**: he slides off beside him.
+- **A blow finds the enemy beside him** when he points at nobody, unless he is walking away.
+- **Two more Ayurvedic medicines** (my choice): the lotus cooler ends poison and brings back Bhakti, made from lotus petals; mango-bark paste makes blows hurt a third less for 25 seconds. Lotus in ponds and rivers can be gathered.
+- The view reaches him faster when he climbs Kumbhakarna.
+- The bare white pillars in ruins are carved ones now.
+
 ## Round 16, 25 December, 12:15
 Reddy's three notes from playing v0.32.0.
 - **The "fisheye lens" under Angada is gone.** Two things made it. Every plant within 1.7 m was pressed flat, away from him, so a disc slid along with him; and near guards every footstep sent a glassy ring over the ground. Now a plant bends only when a body touches it, all of it at once, its own way, and swings back. Rakshasas stir the plants too. The rings on ponds no longer follow him either; only his steps make them.

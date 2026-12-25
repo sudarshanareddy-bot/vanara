@@ -79,6 +79,10 @@ static func make(id: String) -> Node3D:
 		"neem":
 			for i in 7:
 				_leaf(root, Vector3(-0.2 + i * 0.05, 0, 0), Vector3(0.5, 0.2, 1.0 if i % 2 else -1.0), 0.2, "neem", Color(0.2, 0.42, 0.1))
+		"lotus":
+			for i in 7:
+				var a := TAU * i / 7.0
+				_leaf(root, Vector3.ZERO, Vector3(cos(a), 0.7, sin(a)), 0.24, "petal", Color(0.93, 0.5, 0.66))
 		"stone":
 			root.add_child(_rock(0.17, 3, mat("stone", Color(0.3, 0.29, 0.28), 0.95)))
 		"iron":

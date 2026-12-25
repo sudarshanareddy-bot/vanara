@@ -982,7 +982,7 @@ func _picture(h: SliceHero, p: Vector3, dt: float) -> void:
 		_side = best
 	_turned = _turned.lerp(_side, clampf(dt * 3.5, 0, 1))
 	if h.hp > 0.0:
-		level.frame_shot(_level_eye(_eye_at(p, _turned), see, dt), see, 58.0, clampf(dt * 5.0, 0, 1), 1.8)
+		level.frame_shot(_level_eye(_eye_at(p, _turned), see, dt), see, 58.0, clampf(dt * 5.0, 0, 1), 3.2)
 
 
 var _heading := Vector3.ZERO ## from him to the eye, flat

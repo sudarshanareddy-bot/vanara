@@ -127,6 +127,8 @@ func _step(h: float, want: Vector3, stick: Vector3, screen: Vector2, busy: bool)
 		"hang": _hang(h, stick)
 		"fly": _fly(h, stick)
 	pos = world.in_ring(world.country.held(from, pos), 0.5)
+	if state == "hoist":
+		pos.y = maxf(pos.y, world.height(pos.x, pos.z) - 0.05)
 	if state == "limb": # a bough that dips to a ledge must not take his feet into it
 		pos.y = maxf(pos.y, world.height(pos.x, pos.z) - 0.1)
 	if not pos.is_finite() or pos.y < SliceWorld.BED - 5.0:
@@ -222,6 +224,12 @@ func shove(v: Vector3) -> void:
 	var f := world.floor_at(to, 0.6)
 	if pos.y - f.y < 0.6:
 		pos = Vector3(to.x, f.y, to.z)
+
+
+## In the air, off somebody's shoulders.
+func slip(v: Vector3) -> void:
+	if state == "air":
+		pos = world.in_ring(world.collide(pos + v, GIRTH).p, 0.5)
 
 
 # ------------------------------------------------------------------ jumping

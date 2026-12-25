@@ -246,7 +246,7 @@ func _frame(d: Vector3) -> void:
 			lv.process_mode = Node.PROCESS_MODE_PAUSABLE
 		if n % 48 == 0:
 			print("frame %d: %d k triangles, %d draws" % [n, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1000, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
-		get_viewport().get_texture().get_image().save_jpg("res://shots/moves/%s/%04d.jpg" % [folder, n], 0.92)
+		get_viewport().get_texture().get_image().save_jpg("res://shots/moves/%s/%s.jpg" % [folder, _name if _name else "%04d" % n], 0.92)
 	if "tell" in OS.get_cmdline_user_args(): # what is going on, in words
 		var near := ""
 		for foe in lv.demons:
@@ -467,3 +467,33 @@ func _brush() -> void:
 	await _wait(0.9)
 	await _hold(-on, 0.9)
 	await _wait(0.8)
+
+
+## One picture at the place of every task of the level, as he would first see it
+## (at=x,z: only there), to look a whole journey over in a few minutes.
+func _tour() -> void:
+	var spots: Array = [[lv.plan.start.x, lv.plan.start.z]]
+	for m in lv.missions:
+		spots.append(m.d.entry)
+	if not lv.plan.boss.is_empty():
+		spots.append([lv.plan.boss_at.x - 9.0, lv.plan.boss_at.z - 9.0])
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("at="):
+			var p := a.substr(3).split(",")
+			spots = [[float(p[0]), float(p[1])]]
+	for s: Array in spots:
+		var p := lv.world.collide(Vector3(s[0], lv.height_at(s[0], s[1]), s[1]), 0.6).p as Vector3
+		h.mover.pos = Vector3(p.x, lv.height_at(p.x, p.z), p.z)
+		h.hp = h.max_hp
+		step = 9999
+		await _at(h.mover.pos)
+		await _wait(1.0)
+		n = 0
+		step = 1
+		_name = "%02d" % _tours
+		_tours += 1
+		await _frame(Vector3.ZERO)
+
+
+var _tours := 0
+var _name := ""

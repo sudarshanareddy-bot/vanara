@@ -1521,6 +1521,9 @@ func _stone_mesh(size: Vector3) -> ArrayMesh:
 	return st.commit()
 
 
+var water_mat: ShaderMaterial
+
+
 func _build_water() -> void:
 	var sh := Shader.new()
 	sh.code = """
@@ -1529,6 +1532,8 @@ render_mode cull_disabled;
 uniform sampler2D ripple : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D foam : repeat_enable, filter_linear_mipmap;
 uniform sampler2D depth_tex : hint_depth_texture, filter_nearest;
+global uniform vec3 hero_chest;
+uniform float under_him = 0.0; // how deep the water is where he swims, metres
 uniform vec3 deep_col = vec3(0.008, 0.036, 0.030);
 uniform vec3 shallow_col = vec3(0.045, 0.10, 0.055);
 varying vec3 wp;
@@ -1543,9 +1548,11 @@ void fragment() {
 	float f = texture(foam, wp.xz * 0.11 - flow * 0.6).r;
 	// long thin streaks where the current runs, froth only along the rocks
 	float streak = texture(foam, vec2(wp.x * 0.21, wp.z * 0.035) - flow * vec2(0.4, 0.5)).r;
-	float shore = 1.0 - smoothstep(0.0, 0.35, deep);
+	// a swimmer is no shore: round him the water keeps the colour of its true depth
+	float known = max(deep, clamp(under_him / 4.2, 0.0, 1.0) * (1.0 - smoothstep(0.9, 2.8, distance(wp.xz, hero_chest.xz))));
+	float shore = 1.0 - smoothstep(0.0, 0.35, known);
 	float white = smoothstep(0.6, 0.95, f * 0.7 + shore * 0.55) * 0.55 + smoothstep(0.66, 0.9, streak) * smoothstep(0.45, 0.75, f) * 0.12;
-	ALBEDO = mix(mix(shallow_col, deep_col, deep), vec3(0.42, 0.50, 0.46), white);
+	ALBEDO = mix(mix(shallow_col, deep_col, known), vec3(0.42, 0.50, 0.46), white);
 	NORMAL_MAP = mix(n1, n2, 0.5);
 	NORMAL_MAP_DEPTH = 0.55;
 	ROUGHNESS = 0.16 + white * 0.5;
@@ -1572,6 +1579,7 @@ void fragment() {
 	q.size = Vector2.ONE * SliceCountry.REACH * 2.0
 	mi.mesh = q
 	mi.material_override = m
+	water_mat = m
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.position = Vector3(plan.middle.x, SliceWorld.WATER, plan.middle.y)
 	add_child(mi)
@@ -1800,19 +1808,24 @@ func _clear_pitch(focus: Vector3) -> float:
 
 ## Where the ducking camera sees him and the guard below the bough with no wood
 ## in between: how steep (degrees), how far turned (radians) and how far away.
-## Turns only a little, so that left stays left.
+## Far enough back for the whole of him and the ground below. His keys turn with
+## the picture (hero.gd), so that left stays left.
 func _clear_view(bough: Vector3) -> Vector3:
 	var ground := height_at(bough.x, bough.z)
-	var best := Vector3(16.0, 0.0, 7.0)
+	var tall := bough.y - ground
+	var need := maxf(6.2, (tall + 1.0) / 0.70)
+	var best := Vector3(16.0, 0.0, need)
 	var least := INF
-	for far in [7.0, 6.0, 5.2]:
-		for turn in [0.0, 0.3, -0.3, 0.6, -0.6]:
-			for a in [16.0, 24.0, 32.0]:
+	for far in [need, need * 1.25, need * 0.9]:
+		for turn in [0.0, 0.3, -0.3, 0.6, -0.6, 1.0, -1.0, 1.5, -1.5, 2.1, -2.1, 2.7, -2.7]:
+			for a in [10.0, 18.0, 28.0]:
 				var p := deg_to_rad(a)
-				var eye: Vector3 = Vector3(bough.x, ground + 0.75, bough.z) + (Vector3(-0.7071 * cos(p), 0, -0.7071 * cos(p)).rotated(Vector3.UP, turn) + Vector3(0, sin(p), 0)) * far
-				var cost: float = (7.0 - far) * 0.5 + absf(turn) * 1.5 + (a - 16.0) * 0.04
+				var eye: Vector3 = Vector3(bough.x, ground + tall * 0.5, bough.z) + (Vector3(-0.7071 * cos(p), 0, -0.7071 * cos(p)).rotated(Vector3.UP, turn) + Vector3(0, sin(p), 0)) * far
+				var cost: float = absf(need - far) * 0.5 + absf(turn) * 0.8 + (a - 10.0) * 0.03
 				if cost >= least:
 					continue
+				if height_at(eye.x, eye.z) > eye.y - 0.5 or world.in_stone(eye) or world.in_stone(eye.lerp(bough - Vector3(0, 1.5, 0), 0.4)):
+					cost += 9.0
 				var limbs := {}
 				for t in [0.0, 0.35, 0.7, 1.0]:
 					for l in world.near_limbs(eye.lerp(bough, t)):
@@ -1825,18 +1838,24 @@ func _clear_view(bough: Vector3) -> Vector3:
 					var c: Vector3 = Geometry3D.get_closest_point_to_segment(eye, l.a, l.b)
 					if c.distance_to(eye) < l.r(0.0) + 0.7: # wood right before the lens
 						cost += 6.0
-					for low in [0.7, 1.7, 2.6]:
+					for low in [0.7, 1.7, 2.6, tall - 1.0]:
 						var body: Vector3 = bough - Vector3(0, low, 0)
 						var q := Geometry3D.get_closest_points_between_segments(body + (eye - body).normalized() * 0.5, eye, l.a, l.b)
 						if q[0].distance_to(q[1]) < l.r(q[1].distance_to(l.a)) + 0.12:
-							cost += 2.0
+							cost += 3.0
 				if cost < least:
 					least = cost
 					best = Vector3(a, turn, far)
 	return best
 
 
+## How far the picture is turned from its usual north, radians: only under a bough.
+func view_turn() -> float:
+	return _duck_turn * smoothstep(0.0, 1.0, _duck) if _duck > 0.0 else 0.0
+
+
 func _tick_camera(dt: float) -> void:
+	water_mat.set_shader_parameter("under_him", maxf(0.0, SliceWorld.WATER - height_at(hero.position.x, hero.position.z)))
 	var focus := hero.global_position + arena.lean() # a boss is kept in the picture
 	# rises quickly when a cliff comes between them, settles back slowly
 	var want := _clear_pitch(_cam_focus)
@@ -1851,7 +1870,8 @@ func _tick_camera(dt: float) -> void:
 		if _duck_for != hero.mover.bough.p:
 			_duck_for = hero.mover.bough.p
 			_duck_view = _clear_view(_duck_for)
-		focus.y = height_at(focus.x, focus.z) + 0.75
+		var floor_y := height_at(focus.x, focus.z)
+		focus.y = floor_y + (hero.mover.bough.p.y - floor_y) * 0.5 - 0.9
 	# step back a little when he is off the ground, to show where he can go
 	var high: float = focus.y - height_at(focus.x, focus.z)
 	var off: bool = hero.mover.on_climb() or high > 2.5
@@ -1869,8 +1889,6 @@ func _tick_camera(dt: float) -> void:
 		_cam_pos = lookouts.eye(_cam_pos, _cam_focus, wide)
 	if low > 0.0:
 		var a := _duck_view.x
-		while a < 45.0 and not _pitch_clear(_cam_focus, a, true):
-			a += 6.0
 		_duck_pitch = lerpf(_duck_pitch, a, clampf(dt * 5.0, 0, 1))
 		var p := deg_to_rad(lerpf(cam_pitch, _duck_pitch, low))
 		var far := lerpf(cam_dist, _duck_view.z, low)
@@ -2853,10 +2871,22 @@ func _in_a_fight() -> bool:
 	return false
 
 
+## Dust that rolls away over the ground on all sides, with clods hopping ahead of
+## it. The plants close by are pressed outward for a moment.
+func _dust_skirt(pos: Vector3, power: float) -> void:
+	var b := SliceBits.of(self)
+	var wide := sqrt(maxf(power, 0.4))
+	var earth: Array = SliceFx.earth_at(self, pos)
+	b.throw("puff", int(20 + 12 * wide), pos + Vector3(0, 0.1, 0), {"dir": Vector3.UP, "spread": 30.0, "speed": [0.1, 0.5], "ring": 0.45 * wide, "out": [5.5 * wide, 8.5 * wide], "drag": 4.2, "fall": -0.25,
+		"life": [0.4, 0.8], "size": [0.16 * wide, 0.34 * wide], "spin": 0.5, "colours": SliceTread.dust(earth)})
+	b.throw("shard", int(8 + 5 * wide), pos + Vector3(0, 0.06, 0), {"dir": Vector3.UP, "spread": 35.0, "speed": [1.2, 2.6 * wide], "ring": 0.4 * wide, "out": [2.2 * wide, 4.6 * wide], "drag": 0.6, "fall": 13.0,
+		"life": [0.4, 0.8], "size": [0.04, 0.11 * wide], "spin": 2.5, "floor": pos.y + 0.02, "colours": [earth[0].darkened(0.35), earth[1].darkened(0.45)]})
+
+
 func ground_impact(pos: Vector3, power: float) -> void:
 	SliceFx.burst(self, pos + Vector3(0, 0.1, 0), "dust", Vector3.UP, power)
 	SliceFx.burst(self, pos + Vector3(0, 0.1, 0), "stones", Vector3.UP, minf(power, 2.0) * 0.8)
-	SliceBits.of(self).wave(pos, 1.7 + 1.5 * power, (SliceFx.earth_at(self, pos)[0] as Color).lerp(Color(0.84, 0.77, 0.66), 0.85) * 1.15, 0.42, false, 0.5 / sqrt(maxf(power, 1.0)))
+	_dust_skirt(pos, power)
 	audio.play_at("slam", pos, -2.0 + power * 2.0, 1.0 / sqrt(power))
 	loose.blast(pos, 1.2 + 1.3 * power, 14.0 * power)
 	kick(0.2 * power)
@@ -3147,17 +3177,29 @@ func _separate() -> void:
 			var a: SliceActor = all[i]
 			var b: SliceActor = all[j]
 			var dv := b.position - a.position
-			if absf(dv.y) > 1.5:
+			var reach := 1.5
+			var above := a == hero and dv.y < -0.6
+			if a == hero and hero.mover.state == "air" and b is SliceDemon and dv.y < 0.0 and b.tall() < 4.0:
+				reach = b.tall() # nobody is stood upon: he slides off beside him
+			if absf(dv.y) > reach:
 				continue
 			dv.y = 0
 			var min_d := a.radius + b.radius
 			var dist := dv.length()
+			if dist < 0.001: # exactly in one place: any side will do
+				dv = hero.forward() * 0.001 if a == hero else Vector3(0.001, 0, 0)
+				dist = 0.001
 			if dist < min_d and dist > 0.0001:
 				var push := dv / dist * (min_d - dist)
+				if above: # he slides, he is not thrown
+					push = push.limit_length(0.14)
 				if a == hero and b is SliceAlly:
 					b.nudge(push) # companions make room and never hold him up
 				elif a == hero:
 					var gives := 0.85 * _yields(b)
+					if above:
+						hero.mover.slip(-push)
+						continue
 					hero.mover.shove(push * -(1.0 - gives))
 					# with a wall at his back he cannot give way: then the other must
 					var left := min_d - Vector2(b.position.x - hero.mover.pos.x, b.position.z - hero.mover.pos.z).length()

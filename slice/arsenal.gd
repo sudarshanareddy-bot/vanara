@@ -19,13 +19,16 @@ var glow: StandardMaterial3D ## the gada's gold, which shines with Bhakti
 var trail_on := false
 var trail_limb := false ## the streak follows his foot, not the weapon
 var trail_colour := Color(1.5, 0.92, 0.3)
-const FADE := 0.12 ## seconds a streak lasts
+const CLEAR := {"gada": 1.0, "tree": 0.9, "club": 0.9, "hammer": 1.0, "spear": 0.9, "sling": 0.22, "bow": 0.0, "fists": 0.4} ## how much of the streak is seen
+const FADE := 0.13 ## seconds a streak lasts
 var whirl := 0.0 ## how fast the sling turns, 0..1
 var _spin := 0.0
-var _points: Array = [] ## [base, tip, age]
+var _points: Array = [] ## [base, tip, age, shoulder]
 var _ribbon: MeshInstance3D
 var _mesh := ImmediateMesh.new()
 var _foot := -1
+var _hip := -1
+var _shoulder := -1
 var _cord: Node3D
 var _hands_free := false
 
@@ -55,19 +58,15 @@ func setup(skel: Skeleton3D) -> void:
 	arrow.top_level = true
 	arrow.visible = false
 	add_child(arrow)
-	_foot = sk.find_bone("DEF-foot.R")
+	_foot = sk.find_bone("DEF-foot.L") # every kick is his left
+	_hip = sk.find_bone("DEF-thigh.L")
+	_shoulder = sk.find_bone("DEF-upper_arm.R")
 	_ribbon = MeshInstance3D.new()
 	_ribbon.mesh = _mesh
 	_ribbon.top_level = true
 	_ribbon.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_ribbon.extra_cull_margin = 1000.0
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.cull_mode = BaseMaterial3D.CULL_DISABLED
-	m.vertex_color_use_as_albedo = true
-	m.no_depth_test = false
-	_ribbon.material_override = m
+	_ribbon.material_override = SliceStreak.paint()
 	add_child(_ribbon)
 	draw("gada")
 	sk.skeleton_updated.connect(_sample)
@@ -265,42 +264,44 @@ func _mark() -> void:
 		return
 	if not _points.is_empty() and (_points[-1][1] as Vector3).distance_to(b) < 0.02:
 		return
-	_points.append([a, b, 0.0])
+	_points.append([a, b, 0.0, (sk.global_transform * sk.get_bone_global_pose(_shoulder if not trail_limb else _hip)).origin])
 
 
-## A crisp crescent behind the edge: full where the weapon is now, down to nothing
-## where it was a moment ago.
+## A thin crescent behind the edge: clear where the weapon is now, down to
+## nothing where it was a moment ago. Between two moments it runs round his
+## shoulder, so that it is a curve however fast the blow is.
 func _draw_ribbon() -> void:
 	_mesh.clear_surfaces()
 	var n := _points.size()
-	if n < 3:
+	if n < 2:
 		return
 	_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+	var much: float = 1.0 if trail_limb else CLEAR.get(held, 1.0)
 	var before: Array = []
 	for i in n - 1:
-		for k in (7 if i == n - 2 else 6):
-			var f := k / 6.0
-			var old := clampf(lerpf(_points[i][2], _points[i + 1][2], f) / FADE, 0.0, 1.0)
-			var e := []
-			for side in 2:
-				e.append((_points[i][side] as Vector3).cubic_interpolate(_points[i + 1][side], _points[maxi(i - 1, 0)][side], _points[mini(i + 2, n - 1)][side], f))
-			var wide := 1.0 - old
-			var row := [e[1], (e[1] as Vector3).lerp(e[0], 0.28 * wide), (e[1] as Vector3).lerp(e[0], wide), wide]
+		for k in (9 if i == n - 2 else 8):
+			var f := k / 8.0
+			var mid: Vector3 = (_points[i][3] as Vector3).lerp(_points[i + 1][3], f)
+			var tip := _round(_points[i][1], _points[i][3], _points[i + 1][1], _points[i + 1][3], f)
+			var base := _round(_points[i][0], _points[i][3], _points[i + 1][0], _points[i + 1][3], f)
+			var life := 1.0 - clampf(lerpf(_points[i][2], _points[i + 1][2], f) / FADE, 0.0, 1.0)
+			var row := [mid + tip, mid + tip.lerp(base, 0.2 + 0.75 * life), life * much]
 			if not before.is_empty():
-				_quad(before[0], before[1], row[1], row[0], before[3], row[3], 0.62, 0.3)
-				_quad(before[1], before[2], row[2], row[1], before[3], row[3], 0.2, 0.0)
+				for v in [[before, 1], [before, 0], [row, 0], [before, 1], [row, 0], [row, 1]]:
+					_mesh.surface_set_color(Color(trail_colour, v[0][2]))
+					_mesh.surface_set_uv(Vector2(1.0 - v[1], 0))
+					_mesh.surface_add_vertex(v[0][v[1]])
 			before = row
 	_mesh.surface_end()
 
 
-func _quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, old: float, new: float, out: float, inner: float) -> void:
-	var ca := Color(trail_colour, out * minf(old * 1.6, 1.0))
-	var cb := Color(trail_colour, inner * minf(old * 1.6, 1.0))
-	var cc := Color(trail_colour, inner * minf(new * 1.6, 1.0))
-	var cd := Color(trail_colour, out * minf(new * 1.6, 1.0))
-	for v in [[a, ca], [b, cb], [c, cc], [a, ca], [c, cc], [d, cd]]:
-		_mesh.surface_set_color(v[1])
-		_mesh.surface_add_vertex(v[0])
+## From a to b as an arm goes: round the shoulder, not straight across.
+static func _round(a: Vector3, from: Vector3, b: Vector3, to: Vector3, f: float) -> Vector3:
+	var p := a - from
+	var q := b - to
+	if p.length() < 0.05 or q.length() < 0.05 or p.angle_to(q) > 2.9:
+		return p.lerp(q, f)
+	return p.normalized().slerp(q.normalized(), f) * lerpf(p.length(), q.length(), f)
 
 
 # ------------------------------------------------------------------ models

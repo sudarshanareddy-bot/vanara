@@ -276,7 +276,9 @@ func shake(n: Dictionary, from: Vector3, power: float) -> void:
 	var soft: float = {"bamboo": 0.1, "areca": 0.06, "palm": 0.045, "banana": 0.16, "mango": 0.03, "neem": 0.03, "wild": 0.035, "banyan": 0.014, "peepal": 0.012}.get(n.id, 0.0)
 	_stir(n, soft * power)
 	var low: bool = info(n).get("low", false)
-	if low:
+	if n.id == "lotus":
+		SliceBits.of(lv).ripple(n.at + Vector3(0, 0.03, 0), 1.3)
+	elif low:
 		SliceFx.burst(lv, n.at + Vector3(0, 0.4, 0), "stones", Vector3.UP, power)
 	else:
 		lv.rustle(n.at + Vector3(0, clampf(n.tall * 0.55, 0.8, 5.0), 0), 1.3 * power)

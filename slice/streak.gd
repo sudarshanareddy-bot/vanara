@@ -41,6 +41,11 @@ func _init() -> void:
 	top_level = true
 	cast_shadow = SHADOW_CASTING_SETTING_OFF
 	extra_cull_margin = 1000.0
+	material_override = paint()
+
+
+## What every streak is made of: bright at its edge, a breath of light within.
+static func paint() -> ShaderMaterial:
 	if _mat == null:
 		_mat = ShaderMaterial.new()
 		_mat.shader = Shader.new()
@@ -55,7 +60,7 @@ void fragment() {
 	ALPHA = a * k * smoothstep(0.0, 0.35, k);
 }
 """
-	material_override = _mat
+	return _mat
 
 
 func _ready() -> void:

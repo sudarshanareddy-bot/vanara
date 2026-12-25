@@ -314,7 +314,7 @@ static func burst(parent: Node, pos: Vector3, kind: String, dir := Vector3.UP, p
 		"dust":
 			var earth := earth_at(parent, pos)
 			b.throw("puff", int(20 * many), pos, {"spread": 60.0, "speed": [0.4, 1.4 * many], "out": [1.6 * power, 4.6 * power], "ring": 0.3 * power, "fall": -0.35, "drag": 3.6, "life": [0.35, 0.95], "size": [0.1 * many, 0.3 * many], "spin": 0.4,
-				"colours": earth})
+				"colours": SliceTread.dust(earth)})
 			b.throw("shard", int(7 * power), pos, {"spread": 45.0, "speed": [2.0, 5.0 * many], "out": [0.6, 2.6 * power], "fall": 15.0, "drag": 0.5, "life": [0.5, 1.0], "size": [0.04, 0.12 * many], "spin": 2.5, "floor": low,
 				"colours": [earth[0].darkened(0.3), earth[1].darkened(0.45)]})
 		"water":
