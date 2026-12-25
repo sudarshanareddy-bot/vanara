@@ -1,5 +1,6 @@
 """Chapter 5, The War of Lanka: the last offer of peace, and the war that follows its refusal."""
 from kit import level, shot, Level, LANKA, CITY
+import moments
 
 ARMY = "runner:c0a070 jambavan:c8a080 chapala:e8703c runner:f0d890 runner:b8a0c8 runner"
 FIELD = dict(realm="field")
@@ -272,6 +273,7 @@ def kumbhakarna():
     L.boss("kumbhakarna", 3, "Bring Kumbhakarna to his knees", lamp="step", ring=16.0)
     L.ending("The Fall of Kumbhakarna", "Rama's arrow has done the rest. No one cheers. Vibhishana sits beside his brother until the night has come.")
     L.temples((1, "terrace_ruin"), (3, "palace_tower"))
+    moments.giant_falls(lambda cast, shots, **k: L.epilogue(3, cast, shots, **k))
     return L
 
 
@@ -299,10 +301,8 @@ def narantaka():
     L.boss("narantaka", 3, "Bring down Narantaka", lamp="tracks", ring=15.5)
     L.card("narantaka", "Throw It at Me", "Valmiki", "Yuddha Kanda 69", "Narantaka rides through the vanara army with a shining lance, and nobody can even lift a tree in time. Sugriva sends Angada, who walks out without any weapon at all. Why do you kill common soldiers, he says. Throw it at me.\n\nThe lance, sharp as a thunderbolt, breaks on Angada's chest. He kills the horse with the flat of his hand. Narantaka strikes him on the head, he staggers, and comes back. One blow of his fist to the heart ends it. The gods shout in the sky.", "angada", [0.5, 0.45, 0.5], when=["stage:won"])
     L.ending("The Gods Rejoiced", "From heaven the gods cry out in praise. The son of Vali stands on the field, with no weapon in his hands.")
-    L.film("ending",
-           ("search", [0.5, 0.6, 0.5], [0.5, 0.45, 0.9], "Valmiki, Yuddha Kanda 73 and 74", "Then by night Indrajit loosed the weapon of Brahma, and the whole host fell. Old Jambavan, blind with blood, asked only one thing. \"Is Hanuman alive? If he lives, then all of us live, even though we are dead.\""),
-           ("hanuman", [0.5, 0.5, 0.5], [0.5, 0.4, 0.95], "Valmiki, Yuddha Kanda 74", "Hanuman flew to the Himalaya for the four herbs that give back life. They hid themselves from him, so he tore up the mountain and brought it through the sky. Its scent passed over the field, and the dead sat up."))
     L.temples((1, "carved_base"), (2, "hero_stone"), (3, "lion_guard", 1.2))
+    moments.mountain(lambda cast, shots, **k: L.epilogue(3, cast, shots, **k))
     return L
 
 
@@ -367,6 +367,7 @@ def nikumbhila():
     L.card("indrajit", "The One Who Beat Indra", "Valmiki", "Yuddha Kanda 84 to 90", "Indrajit means \"he who conquered Indra\". Disturbed before his rite is finished, he fights Lakshmana for three days and three nights. Hanuman carries Lakshmana on his shoulders, and Vibhishana leads the way.\n\nAt last Lakshmana lays an arrow on the string and says: if Rama is truthful and keeps his word, then strike. It takes off Indrajit's head.", "council", [0.5, 0.5, 0.6], when=["stage:won"])
     L.ending("The Arrow of Lakshmana", "\"If Rama is true to dharma, let this arrow kill the son of Ravana.\" It flies. Vibhishana turns his face away.")
     L.temples((1, "naga"), (2, "naga", 1.2), (3, "stone_temple"), (4, "guardian", 1.2))
+    moments.vow(lambda cast, shots, **k: L.epilogue(4, cast, shots, **k))
     return L
 
 

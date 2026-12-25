@@ -158,6 +158,131 @@
 		"kicker": "Nikumbhila Grove",
 		"says": "\"If Rama is true to dharma, let this arrow kill the son of Ravana.\" It flies. Vibhishana turns his face away."
 	},
+	"epilogue": {
+		"at": [0, 72],
+		"turn": 0.0,
+		"cast": {
+			"lakshmana": {"look": "prince", "at": [0, -4.6], "face": [0, 6], "bow": true, "clip": "Sword_Idle"},
+			"indrajit": {"look": "indrajit", "at": [0, 6.0], "face": [0, -5], "bow": true, "clip": "Sword_Idle"},
+			"angada": {"at": [-1.9, -3.4], "face": [0, 6], "clip": "Idle"},
+			"vibhishana": {"look": "prince", "tint": "6a86a0", "at": [2.0, -5.6], "face": [0, 6]},
+			"hanuman": {"look": "hanuman", "at": [-2.8, -5.8], "face": [0, 6]},
+			"arrow": {"look": "arrow", "at": [0, -30, 0], "hidden": true}
+		},
+		"shots": [
+			{
+				"secs": 5.0,
+				"from": [-3.0, 0.9, -8.4],
+				"at": [0, 1.5, 0],
+				"to": [-2.4, 1.0, -7.6],
+				"says": ["", "For three days they had fought. The sky was woven shut with arrows."],
+				"fov": 48,
+				"sky": ["dusk", "mist"],
+				"do": {
+					"lakshmana": {"pose": ["Bow_Draw", 0.35, 1.0], "eyes": "indrajit"},
+					"indrajit": {"pose": ["Bow_Draw", 0.35, 1.0], "eyes": "lakshmana"}
+				},
+				"fx": [
+					[1.2, "clash", [0, 1.6, -4], 1.2, [0, 1.6, 5.6]],
+					[2.2, "clash", [0, 1.6, -4], 1.4, [0, 1.6, 5.6]],
+					[3.2, "clash", [0, 1.6, -4], 1.8, [0, 1.6, 5.6]]
+				]
+			},
+			{
+				"secs": 7.0,
+				"from": ["indrajit", 0.9, 1.3, 2.0],
+				"at": ["indrajit", 0, 1.6, 0],
+				"to": ["indrajit", 0.7, 1.4, 1.6],
+				"says": [
+					"Indrajit",
+					"I bound the king of heaven, and led him through Lanka on a rope. What are you? A younger brother who carries another man's water."
+				],
+				"fov": 34,
+				"speaker": "indrajit",
+				"do": {"indrajit": {"pose": [], "clip": "Idle_Talking", "eyes": "lakshmana"}, "lakshmana": {"pose": [], "clip": "Sword_Idle"}}
+			},
+			{
+				"secs": 9.0,
+				"from": ["lakshmana", 1.4, 1.35, 1.9],
+				"at": ["lakshmana", 0.05, 1.5, 0.1],
+				"to": ["lakshmana", 0.85, 1.45, 1.35],
+				"says": [
+					"Lakshmana",
+					"If Rama, son of Dasharatha, is true to dharma, if he has never broken his word, and if no one is his equal, then, arrow, kill the son of Ravana."
+				],
+				"fov": 36,
+				"speaker": "lakshmana",
+				"do": {
+					"lakshmana": {"pose": ["Bow_Draw", 0.3, 1.04], "eyes": "indrajit"},
+					"indrajit": {"clip": "Idle"},
+					"arrow": {"show": true, "draw": "lakshmana", "glow": [0.05, 0.9]}
+				},
+				"fx": [[0.4, "sound:ward", -6.0, 0.8], [6.5, "sound:heartbeat"], [7.6, "sound:heartbeat"]]
+			},
+			{
+				"secs": 2.6,
+				"from": ["vibhishana", 0.7, 1.6, 1.3],
+				"at": ["vibhishana", 0, 1.6, 0],
+				"fov": 32,
+				"do": {"vibhishana": {"face": [6, -6], "bend": 0.15}}
+			},
+			{
+				"secs": 1.3,
+				"from": ["arrow", 0.5, 0.3, -1.7],
+				"at": ["arrow", 0, 0.05, 1.5],
+				"fov": 54,
+				"ease": false,
+				"do": {
+					"lakshmana": {"pose": ["Bow_Draw", 1.08, 1.5]},
+					"arrow": {"draw": -1, "go": ["indrajit", 0, 1.45, 0.3], "over": 1.3, "ease": false, "glow": [1.0, 1.4]},
+					"indrajit": {"eyes": "arrow"}
+				},
+				"fx": [[0.02, "sound:bolt", 0.0, 0.7]]
+			},
+			{
+				"secs": 4.4,
+				"from": ["indrajit", 2.2, 0.8, 2.8],
+				"at": [0, 1.2, 6.0],
+				"to": ["indrajit", 2.5, 0.7, 3.2],
+				"till": [0, 0.5, 7.0],
+				"fov": 44,
+				"slow": 0.7,
+				"do": {"arrow": {"show": false}, "indrajit": {"clip": "none", "lies": 1.5, "wait": 0.5}},
+				"fx": [
+					[0.02, "flash", [0, 0, 0], 1.0],
+					[0.04, "sparks", [0, 1.5, 5.8], 2.4],
+					[0.05, "sound:slam", 0.0, 0.6],
+					[1.8, "quake", [0, 0, 7.2], 0.6],
+					[1.85, "dust", [0, 0.2, 7.2], 2.0]
+				]
+			},
+			{
+				"secs": 6.5,
+				"from": [3.4, 1.0, -9.0],
+				"at": [-0.6, 1.5, -3],
+				"to": [3.0, 3.2, -12.0],
+				"till": [0, 1.6, 2],
+				"says": ["", "The mist went up out of the grove like smoke from a fire that is out. In heaven Indra laid down his fear."],
+				"fov": 46,
+				"sky": ["morning", "clear", 4.5],
+				"do": {"lakshmana": {"pose": [], "clip": "Idle"}, "hanuman": {"eyes": "lakshmana"}, "angada": {"eyes": "lakshmana"}},
+				"fx": [[1.6, "petals"], [1.8, "sound:conch", -4.0, 1.0]]
+			},
+			{
+				"secs": 6.0,
+				"from": ["angada", 0.95, 1.5, 1.7],
+				"at": ["angada", 0, 1.5, 0],
+				"to": ["angada", 0.8, 1.5, 1.5],
+				"says": ["Lakshmana", "You held him for one breath, son of Vali. It was enough."],
+				"fov": 36,
+				"speaker": "lakshmana",
+				"do": {
+					"lakshmana": {"go": ["angada", 1.35, 0, 0.5], "over": 0.01, "face": "angada", "eyes": "angada"},
+					"angada": {"eyes": "lakshmana", "face": [2, -3]}
+				}
+			}
+		]
+	},
 	"meadows": [[0, 0, 6], [-12, 16, 6], [0, 32, 7], [12, 46, 7], [0, 72, 13]],
 	"land": {"middle": [0.0, 36.0], "half": [38.0, 60.0]},
 	"country": {

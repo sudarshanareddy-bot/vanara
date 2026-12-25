@@ -106,7 +106,7 @@ func tick(dt: float) -> void:
 		call("_on_" + state, dt, to, to.length())
 	_finish(dt, before)
 	if state == "emerge":
-		model.position.y = 0.0
+		model.position.y = arena.entrance.lift if arena.entrance and arena.intro_on() else 0.0
 
 
 ## States in which he stands and fights: his feet belong to the ground, not to the clip.

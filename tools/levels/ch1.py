@@ -1,5 +1,6 @@
 """Chapter 1, Kishkindha: a prince loses his father and serves the people he blames for it."""
 from kit import level, Level, PAMPA, KISHKINDHA, RISHYAMUKHA, PRASRAVANA
+import moments
 
 
 @level
@@ -431,4 +432,5 @@ def directions():
            ("council", [0.5, 0.55, 0.6], [0.5, 0.45, 0.95], "Valmiki, Kishkindha Kanda 45 to 47", "East, west and north they searched, mountain by mountain, until the month was gone. Three armies came home, and no one had seen Sita. The fourth did not come home."),
            ("hanuman", [0.5, 0.5, 0.5], [0.5, 0.5, 0.9], "Valmiki, Kishkindha Kanda 48", "It had gone south through the Vindhya mountains, and into a forest where nothing lived."))
     L.temples((0, "lion_seated", 1.2), (1, "tower_a"), (2, "mandapa"), (3, "tower_b"), (4, "tank"), (5, "lamp_tower"))
+    moments.ring(lambda cast, shots, **k: L.epilogue(6, cast, shots, **k))
     return L

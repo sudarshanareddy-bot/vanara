@@ -1,5 +1,6 @@
 """Chapter 4, The Bridge: an army builds a road across the sea in five days."""
 from kit import level, Level, MAHENDRA, LANKA
+import moments
 
 PIER = [(0, 0, 8), (0, 20, 6), (3, 38, 8), (-3, 56, 7), (0, 76, 9)]
 
@@ -113,6 +114,7 @@ def anger():
     L.card("ocean", "The Ocean Speaks", "Valmiki", "Yuddha Kanda 21 and 22", "For three nights Rama waits on a bed of grass. Then he strings his bow, and the sea begins to smoke and boil. The Ocean himself rises, dark as a beryl, wearing red garlands and jewels. It is my nature, he says, to be deep and not to be crossed.\n\nHe tells Rama about Nala, son of Vishvakarma, who has his father's gift, and promises to bear what Nala builds. Nala says modestly that it is all true, but that nobody had asked him.", "council", [0.4, 0.5, 0.6])
     L.ending("A Bridge to Lanka", "A hundred thousand vanaras run shouting into the forest. They will throw a road across the sea.")
     L.temples((2, "tower_a"), (3, "hero_stone", 1.2), (4, "steps"), (0, "temple_red"))
+    moments.ocean(lambda cast, shots, **k: L.epilogue(5, cast, shots, **k))
     return L
 
 
