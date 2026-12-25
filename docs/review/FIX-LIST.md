@@ -107,6 +107,10 @@ Build reviewed: Combo Test 3, commit c0ba857 (25 Dec, 16:50). Items first seen o
 | 92 | C | First step of level 41 | Seven fighters, four bushes, a flag and a prayer stone in one picture: Angada is hardly found. | Fewer bushes on the line of battle. | Looks | sent | 41-mahaparshva |
 | 93 | A | Shuka Remembers (level 44), the fight | "He takes the shape of the Shadow Seizer", "He takes the shape of Vali. Angada does not turn away", and he never changes: the same dark Shuka from beginning to end. His whole name is Borrowed Forms, and the face of the dead father is the heart of the scene. | He really wears the body of each one, and last that of Vali; Angada lowers his mace for a breath. | Looks (bodies), Fights | sent | 44-shuka |
 | 94 | A | Level 44, the closing film | A stone pillar stands before the camera and hides Shuka while he says his last words. | Both men seen, the stone out of the way. | Fights | sent | 44-shuka |
+| 95 | B | The Lamps of Ayodhya (level 45) | "All Ayodhya is waiting for him", "carry the water through the crowd", "lamps along the street", and there is no city, no street and no crowd: a meadow with some paving and one or two people. The throne place itself and the closing film are beautiful. | One street with houses on both sides, balconies, garlands, people in rows, lamps that light up one after the other. | Looks | sent | 45-ayodhya |
+| 96 | B | Level 45, "Go to Rama" | The marker hangs over an empty carpet; Rama is nowhere, the throne is empty until the film begins. | Rama and Sita on the throne when Angada comes. | Looks | sent | 45-ayodhya |
+| 97 | B | Home to Kishkindha (level 46), Shuka | At the end of level 44 the curse is broken: "an old man in a robe of bark stood on the rock". Here he stands as a green rakshasa in armour again. | An old hermit, white beard, bark robe. | Looks | sent | 46-home |
+| 98 | C | Level 46, the three stones | Laid down, they turn to other, larger stones that stand crooked in each other, and a broken log sticks out of one. | Three clean stones, one on the other. | Looks | sent | 46-home |
 
 ## Seen only small, look again after the build
 
@@ -115,4 +119,4 @@ Build reviewed: Combo Test 3, commit c0ba857 (25 Dec, 16:50). Items first seen o
 ## Progress
 
 The review goes on since Combo Test 3 is out (25 Dec, 16:56 Stockholm time).
-Seen so far: levels 1 to 41, 43 and 44 (21 without the end of the fight). Next: 42, 45, 46.
+Seen so far: levels 1 to 41, 43 to 46 (21 without the end of the fight). Next: 42.
