@@ -7,7 +7,8 @@ extends Node3D
 ##              "then": [level, secs]  and after that it creeps on
 ##   "hazards": [{"kind": "rocks", "when": [facts], "area": [x, z, r], "every": 2.0, "r": 1.7, "dmg": 12}]
 ##              kinds: rocks, arrows, lightning, fire. A ring on the ground warns of each.
-##   "folk":    [{"at": [x, z], "yaw": 0, "look": "runner", "tint": "ffffff", "clip": "Idle", "when": [facts], "lies": false}]
+##   "folk":    [{"at": [x, z], "yaw": 0, "look": "runner", "tint": "ffffff", "clip": "Idle", "when": [facts], "lies": false, "bound": false}]
+##              (bound: the serpents of Indrajit lie round him who lies there)
 ## Facts: story.gd (done:, entered:, said:, camp:, ! = not).
 
 const LOOKS := 40.0
@@ -210,6 +211,8 @@ func _people() -> void:
 				n.anim.pause()
 				n.action_left = 1e9
 				n.eyes.active = false
+				if f.d.get("bound", false):
+					SliceSerpent.bind(n)
 			else:
 				n.play_clip(clip, 0.1)
 				n.anim.seek(randf() * 1.5, true)

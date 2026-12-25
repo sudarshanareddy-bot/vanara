@@ -22,6 +22,7 @@ const LOOKS := {
 	"kumbhakarna": {"rakshasa": "brute", "tall": 4.4, "tint": Color(0.75, 0.6, 0.5), "bare": true},
 	"rakshasa": {"rakshasa": "warrior", "tall": 1.0, "tint": Color.WHITE, "bare": true},
 	"vulture": {"bird": 1.06, "own": "vulture", "bare": true}, # Sampati: tools/animals/vulture.py
+	"garuda": {"bird": 1.9, "own": "garuda", "bare": true}, # tools/animals/garuda.py
 	"parrot": {"bird": 1.15, "own": "parrot", "bare": true}, # Shuka, when he flies: tools/animals/parrot.py
 }
 const FAR := 4 ## layers of fur when seen from the game's camera
@@ -102,6 +103,7 @@ func _demon(l: Dictionary) -> void:
 
 const BIRD_CLIPS := {
 	"eagle": {"Idle": "idle", "Idle_Talking": "idle", "Crouch_Idle": "idle", "Jog_Fwd": "hop", "Walk": "hop", "Leap_Fly": "flap", "fly": "glide", "flap": "flap"},
+	"garuda": {"Idle": "idle", "Idle_Talking": "idle", "Crouch_Idle": "bow", "Walk": "idle", "Jog_Fwd": "idle", "Leap_Fly": "flap", "fly": "glide", "flap": "flap", "Fixing_Kneeling": "bow"},
 	"parrot": {"Idle": "idle", "Idle_Talking": "talk", "Crouch_Idle": "idle", "Jog_Fwd": "hop", "Walk": "hop", "Leap_Fly": "flap", "fly": "glide", "flap": "flap"},
 	"vulture": {"Idle": "idle", "Idle_Talking": "talk", "Crouch_Idle": "crouch", "Jog_Fwd": "walk", "Walk": "walk", "Leap_Fly": "flap", "fly": "glide", "flap": "flap", "Fixing_Kneeling": "bow"},
 }

@@ -108,8 +108,13 @@ func answer() -> Dictionary:
 		"fx": [[0.25, "shaft", [0, 0, 1.9], 2.0, c], [0.3, "sound:bell", -2.0, 0.8], [0.35, "sound:" + own[1], -8.0, 0.9]] + air}
 	if words != "":
 		second.says = [g.god, words]
+	var there := {"angada": {"look": "angada", "at": [0, 2.1], "face": [0, 0], "clip": "Idle"}}
+	if d.gives == "garuda": # the king of birds shows himself, high in his own light
+		there.garuda = {"look": "garuda", "at": [0.6, 5.6, -9.0], "face": [0, 2.1], "clip": "flap"}
+		second.do.garuda = {"clip": "flap", "go": [0.4, 4.6, -7.0], "over": second.secs}
+		second.till = [0, 3.4, 0.0]
 	return {"at": [at.x, at.z], "turn": rad_to_deg(atan2(to.x, to.z)),
-		"cast": {"angada": {"look": "angada", "at": [0, 2.1], "face": [0, 0], "clip": "Idle"}},
+		"cast": there,
 		"shots": [
 			{"secs": 3.4, "from": [1.5, 1.25, -0.9], "to": [1.15, 1.2, -0.45], "at": [0, 1.05, 2.1], "till": [0, 1.0, 2.1], "fov": 38, "says": ["Angada", g.pray],
 				"do": {"angada": {"kneel": 1, "slowly": true, "bend": 0.4}}},

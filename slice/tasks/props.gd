@@ -102,7 +102,7 @@ static func parts(kind: String) -> Array:
 			for i in 7:
 				out.append(["ring", [0.17, 0.05], [0.2 + i * 0.22, 0.95 - i * 0.12, 0], IRON, [90.0 * (i % 2), 0, 20]])
 			return out
-		"banner", "black_banner": # made by SliceBanner
+		"serpent", "coils", "bonds", "slither", "feather", "banner", "black_banner": # made by SliceSerpent and SliceBanner
 			return []
 		"mortar": # the healer's stone: a block, a bowl hewn into it, leaves, jars; the pestle comes last
 			return [["box", [0.8, 0.42, 0.62], [0, 0.21, 0], Color(0.47, 0.45, 0.42), []], ["rod", [0.24, 0.17, 0.2], [0, 0.5, 0], Color(0.36, 0.34, 0.32), []], ["rod", [0.19, 0.19, 0.02], [0, 0.601, 0], Color(0.24, 0.4, 0.13), []],
@@ -170,6 +170,16 @@ static func make(kind: String, glow := false) -> Node3D:
 	var root := Node3D.new()
 	if kind in ["banner", "black_banner"]:
 		root.add_child(SliceBanner.make("rama" if kind == "banner" else "lanka"))
+	if kind == "serpent":
+		root.add_child(SliceSerpent.reared())
+	if kind == "bonds":
+		root.add_child(SliceSerpent.bonds())
+	if kind == "slither": # one that flees through the grass
+		root.add_child(SliceSerpent.flying(1.9, 0.05, 0.13))
+	if kind == "feather":
+		root.add_child(SliceSerpent.feather())
+	if kind == "coils":
+		root.add_child(SliceSerpent.coil())
 	for p in parts(kind):
 		if p[0] == "fire":
 			var f := SliceFx.fire(p[1][0], true)

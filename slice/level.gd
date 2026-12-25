@@ -8,6 +8,7 @@ extends Node3D
 signal finished(stats)
 
 const ENV := "res://slice/assets/env/"
+const CAM_WING := 24.0
 const CAM_PITCH := 49.0
 const CAM_BOSS := 42.0
 const CAM_DIST := 12.1 ## 15% farther back than before v0.24
@@ -1987,7 +1988,10 @@ func _lowest() -> float:
 ## The lowest camera angle from which no rock stands between it and him. Under
 ## a cliff that is nearly straight down.
 func _clear_pitch(focus: Vector3) -> float:
-	for a in [_lowest(), 55.0, 61.0, 67.0, 73.0, 79.0, 84.0, 88.0]:
+	var open_ := [_lowest(), 55.0, 61.0, 67.0, 73.0, 79.0, 84.0, 88.0]
+	if hero.flying: # on the wing he looks over the land and sees who flies ahead
+		open_ = [CAM_WING, 32.0, 40.0, 47.0] + open_
+	for a in open_:
 		if _pitch_clear(focus, a, true):
 			return a
 	# under an arch there is no such angle: look from where the land allows
@@ -2139,7 +2143,7 @@ func _tick_camera(dt: float) -> void:
 		# leans in for a finisher or a silent kill
 		cam_dist = lerpf(cam_dist, 10.5 if stage in ["boss", "won"] else 7.2, clampf(dt / maxf(Engine.time_scale, 0.1) * 6.0, 0, 1))
 	else:
-		cam_dist = lerpf(cam_dist, _beneath.y if _beneath.y > 0.0 else CAM_DIST + arena.back() + (3.0 if off and hero.mover.state != "hang" else (2.5 if hero.crouching else 0.0)), clampf(dt * (1.6 if cam_dist > CAM_DIST - 0.5 else 4.0), 0, 1))
+		cam_dist = lerpf(cam_dist, _beneath.y if _beneath.y > 0.0 else CAM_DIST + (1.5 if hero.flying else 0.0) + arena.back() + (3.0 if off and hero.mover.state != "hang" else (2.5 if hero.crouching else 0.0)), clampf(dt * (1.6 if cam_dist > CAM_DIST - 0.5 else 4.0), 0, 1))
 	focus += mark.peek(dt)
 	var follow := Vector3(6, 6.0 + absf(hero.mover.vel.y) * 0.4, 6) * dt
 	_cam_focus = Vector3(lerpf(_cam_focus.x, focus.x, minf(follow.x, 1)), lerpf(_cam_focus.y, focus.y, minf(follow.y, 1)), lerpf(_cam_focus.z, focus.z, minf(follow.z, 1)))

@@ -1,14 +1,16 @@
 {
 	"about": "The Coming of Garuda",
-	"cast": {"rama": [{"when": ["!said:friend"], "at": [-2, 3], "yaw": 146}], "lakshmana": [{"when": ["!said:friend"], "at": [-3.6, 1], "yaw": 106}]},
+	"cast": {
+		"rama": [{"when": ["done:arrive", "!said:friend"], "at": [-2, 3], "yaw": 146}],
+		"lakshmana": [{"when": ["done:arrive", "!said:friend"], "at": [-3.6, 1], "yaw": 106}]
+	},
 	"talks": [
 		{
 			"id": "friend",
 			"who": "rama",
-			"when": ["!said:friend"],
+			"when": ["done:arrive", "!said:friend"],
 			"lines": [
-				["rama", "He touched our faces, and our wounds were closed. I asked him who he was."],
-				["rama", "\"I am your friend, and your own breath that walks outside you,\" he said. \"When you have won, you will know the rest.\""],
+				["rama", "I asked him who he was. He would only say that he is our friend."],
 				["lakshmana", "He told us that there was one who stood above us all night, and still climbed a cliff to save his kin."],
 				["angada", "They were crying, my lord."],
 				["rama", "I know. That is why I am glad that it is you who stands beside me."]

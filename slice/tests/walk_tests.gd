@@ -682,12 +682,18 @@ func scene(from: Node, level: SliceLevel) -> void:
 			if m.id == take:
 				m.entered = true
 				break
-		lv.events._people()
-		lv.stage = "won" # and nothing follows
-		for g in lv.demons:
-			if is_instance_valid(g):
-				g.queue_free()
-		lv.demons.clear()
+	else:
+		for m in lv.missions: # the end of the level: everything is done
+			m.done = true
+			m.entered = true
+			if m is SliceSceneStep and is_instance_valid(m._scene): # it had begun by itself
+				m._scene.stop()
+	lv.events._people()
+	lv.stage = "won" # and nothing follows
+	for g in lv.demons:
+		if is_instance_valid(g):
+			g.queue_free()
+	lv.demons.clear()
 	h.mover.place(lv.ground(what.at) + Vector3(0, 0.1, -3))
 	h.position = h.mover.pos
 	await t._frames(5)
