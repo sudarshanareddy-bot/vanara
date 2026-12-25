@@ -179,7 +179,7 @@ func _useful(id: String, h: SliceHero, lv: SliceLevel) -> bool:
 		"lift":
 			var th := lv.loose.near(h)
 			return calm and th != null and th.who == null
-		"throw": return lv.loose.held != null and lv.loose.held.who == null
+		"throw": return lv.loose.held != null and lv.loose.held.who == null and not lv.loose.held.d.has("arms")
 		"body":
 			var th := lv.loose.near(h)
 			return calm and th != null and th.who != null and _near(h, lv, 26.0, false) > 0

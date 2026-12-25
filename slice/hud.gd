@@ -845,7 +845,8 @@ func say(who: String, what: String, secs := 6.0) -> void:
 		for l in [_say_who, _say_what]:
 			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_say_who.text = who
+	var folk: Variant = SliceStory.read("people").get(who) # a level names him by his key; the player reads his name
+	_say_who.text = folk.name if folk is Dictionary else who
 	_say_what.text = what
 	_say_t = secs
 

@@ -91,6 +91,8 @@ My choice: some lines are ours, not Valmiki's, to join the verses: Vibhishana's 
 - Cards such as "Uprooted tree" and small notes no longer lie over a played scene or over a boss's last words. They wait until it is over.
 - In "Rama's Anger" the question to Nala is asked by Angada, no longer by Nala himself.
 - "Test level" is gone from the first page of the whole-journey build: Play, Levels, Settings, More, Quit.
+- Children, eagle chicks, sea turtles, lamps, water and honey are carried in Angada's arms and set down. Before, he held them over his head and could throw them like a stone. The child in the flood was a sack; now it is a small vanara wrapped in a blanket. The chicks have a real nest.
+- Whoever speaks while you gather or carry is named properly ("Little vanara", not "child").
 - A new guide comes with the build, with what to look at first.
 
 ### 25 December 2026, 05:05

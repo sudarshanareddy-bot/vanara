@@ -111,7 +111,7 @@
 			"done": {"title": "Every child is safe", "lore": "You count them once, and then once more. No one is missing."},
 			"items": [[-16, 54], [-9, 56], [-11, 48]],
 			"to": [[9, 68, 0]],
-			"what": "sack",
+			"what": "child",
 			"name": "A child in a blanket",
 			"pace": 0.8,
 			"each": [
