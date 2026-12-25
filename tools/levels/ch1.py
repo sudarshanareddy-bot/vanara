@@ -16,7 +16,7 @@ def border():
     L.rise(6, 6, 26, 7)
     L.build("gopuram_old", 2, 13, 7, 0.8, 0.75)
     for q in [(1, -4, 3), (3, -7, 2), (5, 7, -3)]:
-        L.build("pillar", *q, 0.7, 0.85)
+        L.build("pillar_carved", *q, 0.7, 0.85)
     L.build("nandi", 4, -9, 4, 1.2, 0.9)
     L.lamp("foot", "The Foot of the Hill", 2, 6, -3)
     L.lamp("ledge", "The Pilgrim's Rest", 4, 6, 3)
@@ -90,7 +90,7 @@ def duel():
     L.build("gopuram", 3, 15, 4, -0.9, 0.85)
     L.build("balance_gate", 5, 0, 0, 0.6, 1.4)
     for q in [(2, -8, 9), (2, 9, 9), (4, -9, 3), (4, 9, -2)]:
-        L.build("pillar", *q, 0.4, 0.9)
+        L.build("pillar_carved", *q, 0.4, 0.9)
     L.lamp("palace", "The Palace Steps", 0, 6, 2)
     L.lamp("well", "The Well Square", 2, -7, -6)
     L.lamp("gate", "The Outer Gate", 4, 6, 4)
@@ -165,8 +165,8 @@ def grief():
               intro="No drums, and no enemies. A son is gathering wood for his father's pyre.", goal="Build your father's pyre")
     L.build("hall", 0, 4, -14, 0.1, 0.85)
     L.build("gopuram", 2, 13, 4, -1.0, 0.8)
-    L.build("pillar", 2, -7, 3, 0.2, 0.9)
-    L.build("pillar", 2, 3, 9, 0.9, 0.9)
+    L.build("pillar_carved", 2, -7, 3, 0.2, 0.9)
+    L.build("pillar_carved", 2, 3, 9, 0.9, 0.9)
     L.build("hut", 3, -12, -4, 1.2, 0.95)
     L.build("elephant_stone", 5, 8, 4, -2.0, 0.9)
     L.d["trees"] += [["k_mango"] + L.at(5, -6, 6) + [10], ["k_mango"] + L.at(5, 7, -6) + [9], ["k_banyan"] + L.at(4, -10, 6) + [12]]
@@ -284,7 +284,7 @@ def spy():
     L.build("hut", 4, -11, -3, 1.3, 0.95)
     L.build("hut", 5, 11, 3, -1.2, 0.95)
     for q in [(2, -7, 6), (4, 8, 6), (6, -9, -6), (6, 10, -4)]:
-        L.build("pillar", *q, 0.4, 0.9)
+        L.build("pillar_carved", *q, 0.4, 0.9)
     L.lamp("kitchen", "The Kitchen Door", 0, 6, 2)
     L.lamp("yard", "The Potters' Yard", 3, 5, -4)
     L.lamp("wall", "Under the North Wall", 5, 5, -4)
@@ -336,7 +336,7 @@ def armies():
     L.build("gopuram_old", 3, -12, 4, 1.2, 0.75)
     L.build("wall", 2, 11, 3, 1.4, 0.7)
     L.build("arch", 4, 0, 0, 0.2, 1.1)
-    L.build("pillar", 5, 9, 3, 0.5, 0.9)
+    L.build("pillar_carved", 5, 9, 3, 0.5, 0.9)
     L.lamp("camp", "The Gathering Ground", 0, 5, 2)
     L.lamp("birds", "The Silent Wood", 3, 6, -4)
     L.lamp("beacon", "Below the Beacon", 5, 6, -4)
@@ -387,7 +387,7 @@ def valley():
     L.build("arch", 5, 1, 9, -0.1, 1.3)
     L.build("wall", 2, -10, 3, 0.4, 0.7)
     for q in [(4, -8, 4), (4, 9, -3), (5, -7, 2)]:
-        L.build("pillar", *q, 0.5, 0.85)
+        L.build("pillar_carved", *q, 0.5, 0.85)
     L.d["burnt"] = [L.at(4) + [9], L.at(5) + [8]]
     L.d["burning"] = [L.at(4, -9, 9), L.at(5, 9, 0)]
     L.lamp("rim", "The Valley Rim", 0, 5, 2)

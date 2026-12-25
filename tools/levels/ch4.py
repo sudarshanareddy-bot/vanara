@@ -122,8 +122,8 @@ def anger():
 def quarry():
     L = Level("c4_53_quarry", 53, 4, "Mountains for the Bridge", [(0, 0, 8), (14, 16, 7), (4, 34, 9), (-14, 46, 8), (-4, 66, 8), (12, 78, 9)],
               realm="quarry", sky=("morning", "clear"), source="Valmiki, Yuddha Kanda 22, and a side story", intro="A hundred yojanas of sea lie before them. The vanaras are tearing up mountains to fill it.", goal="Bring stones for the bridge")
-    L.build("pillar", 4, -6, 4, 0.2, 0.9)
-    L.build("pillar", 4, 6, 5, 0.6, 0.9)
+    L.build("pillar_carved", 4, -6, 4, 0.2, 0.9)
+    L.build("pillar_carved", 4, 6, 5, 0.6, 0.9)
     L.build("arch", 1, 0, 0, 0.6, 1.1)
     L.build("wall", 2, 11, 4, 1.3, 0.8)
     L.lamp("quarry", "The Quarry Gate", 0, 6, 2)

@@ -1,15 +1,15 @@
 shader_type spatial;
 render_mode cull_disabled, specular_disabled, skip_vertex_transform;
 #include "res://slice/mood.gdshaderinc"
+#include "res://slice/brush.gdshaderinc"
 // Meadow grass. Each clump takes its root colour from the same map as the
 // ground shader, so grass and earth read as one surface. It sways in the wind
-// and parts around Angada.
+// and bends where somebody treads on it.
 uniform sampler2D mask : repeat_enable, filter_linear_mipmap;
 uniform vec3 low_a : source_color = vec3(0.15, 0.24, 0.07);
 uniform vec3 low_b : source_color = vec3(0.29, 0.37, 0.11);
 uniform float regrow = 0.0; // 1: grows only once the rakshasas have gone
 uniform float bloom = 0.0; // 1: meadow flowers
-global uniform vec3 hero_chest;
 varying vec3 tone;
 varying float up;
 varying float sick;
@@ -34,13 +34,12 @@ void vertex() {
 	float gust = texture(mask, root.xz * 0.018 + vec2(TIME * 0.022, TIME * 0.013)).r - 0.35;
 	float flut = sin(TIME * 2.6 + root.x * 1.7 + root.z * 2.3 + UV.x * 6.0);
 	vec2 lean = vec2(0.8, 0.6) * (gust * 0.9 + flut * 0.05) * min(weather.z, 2.2) * up * up * 0.5;
-	// and it bends away from his legs
-	vec2 off = root.xz - hero_chest.xz;
-	float near = 1.0 - smoothstep(0.25, 1.0, length(off));
-	near *= 1.0 - smoothstep(1.4, 2.2, abs(hero_chest.y - 1.1 - root.y));
-	lean += normalize(off + vec2(0.001)) * near * 0.55 * up;
+	// a clump he treads on goes over the way he went, and swings back
+	float luck = own_number(root.xz);
+	vec3 trod = touched(root.xz, luck);
+	lean += trod.xz * trod.y * mix(0.45, 0.85, luck) * up;
 	w.xz += lean * max(tall, 0.0) * 1.6;
-	w.y -= (dot(lean, lean) * 0.5 + near * 0.45 * up) * max(tall, 0.0);
+	w.y -= (dot(lean, lean) * 0.5 + abs(trod.y) * 0.3 * up) * max(tall, 0.0);
 	VERTEX = (VIEW_MATRIX * vec4(w, 1.0)).xyz;
 	// lit like the ground it stands on, so the meadow never glitters
 	NORMAL = normalize((VIEW_MATRIX * vec4(mix(vec3(0.0, 1.0, 0.0), normalize(vec3(NORMAL.x, 0.6, NORMAL.z)), 0.25), 0.0)).xyz);

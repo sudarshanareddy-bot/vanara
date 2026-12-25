@@ -147,7 +147,7 @@ func tick(dt: float) -> bool:
 	if not _said and h.position.distance_to(at) < 5.0:
 		_said = true
 		if d.says != "":
-			lv.hud.say(d.name, d.says, 5.0)
+			lv.hud.say(d.name, d.says, 5.0, _healer)
 	if _ground_up:
 		return _tend(dt)
 	var need := missing()
@@ -184,7 +184,7 @@ func _grind() -> void:
 	lv.audio.tone("bell", -8.0, 1.2)
 	lv.hud.note("New medicine", str(r.name), str(r.lore) + " " + str(r.tell), 5.0)
 	if d.learns != "":
-		lv.hud.say(d.name, d.learns, 5.0)
+		lv.hud.say(d.name, d.learns, 5.0, _healer)
 
 
 func _tend(dt: float) -> bool:
@@ -203,7 +203,7 @@ func _tend(dt: float) -> bool:
 		break
 	if _well.size() == _men.size():
 		if d.thanks != "":
-			lv.hud.say(d.name, d.thanks, 4.5)
+			lv.hud.say(d.name, d.thanks, 4.5, _healer)
 		_finish()
 		return false
 	return true

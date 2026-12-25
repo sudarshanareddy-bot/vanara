@@ -112,6 +112,12 @@ func _init(of: SlicePlan) -> void:
 	_roll.seed = 4
 	_roll.frequency = 0.025
 	_roll.fractal_octaves = 4
+	split.seed = 21
+	split.noise_type = FastNoiseLite.TYPE_CELLULAR
+	split.cellular_return_type = FastNoiseLite.RETURN_CELL_VALUE
+	split.cellular_jitter = 0.8
+	split.frequency = 0.62
+	split.fractal_type = FastNoiseLite.FRACTAL_NONE
 	_edge.seed = 9
 	_edge.frequency = 0.09
 	heights.resize((wide + 1) * (deep + 1))
@@ -125,8 +131,38 @@ func _init(of: SlicePlan) -> void:
 	for t in plan.d.traps:
 		if t.get("kind", "") == "pit":
 			_sink(t.at)
+	_blunt()
 	land = heights.duplicate()
 	SliceBoulders.lay(self)
+
+
+## A single point that stands far above everything round it is a thorn, not a hill.
+func _blunt() -> void:
+	var row := wide + 1
+	for pass_ in 2:
+		for j in range(1, deep):
+			for i in range(1, wide):
+				var k := j * row + i
+				var top := maxf(maxf(heights[k - 1], heights[k + 1]), maxf(heights[k - row], heights[k + row]))
+				if heights[k] > top + 0.35:
+					heights[k] = top + 0.35
+
+
+## Steep enough to be bare rock: the land drops more than 85 cm across this square metre.
+func steep_square(i: int, j: int) -> bool:
+	if i < 0 or j < 0 or i >= wide or j >= deep:
+		return false
+	var k := j * (wide + 1) + i
+	var a := land[k]
+	var b := land[k + 1]
+	var c := land[k + wide + 1]
+	var d := land[k + wide + 2]
+	return maxf(maxf(a, b), maxf(c, d)) - minf(minf(a, b), minf(c, d)) > 0.85
+
+
+## 1 where all four squares round a corner are steep, else 0: only there may the rock be moved.
+func crag_free(i: int, j: int) -> float:
+	return 1.0 if steep_square(i, j) and steep_square(i - 1, j) and steep_square(i, j - 1) and steep_square(i - 1, j - 1) else 0.0
 
 
 ## Distance past the edge of the land: negative inside.
@@ -175,6 +211,7 @@ func _shelf(x: float, z: float, d: float) -> float:
 	return up * room
 
 
+var split := FastNoiseLite.new() ## how the granite of the cliffs has broken into blocks
 var _taken: Array[Vector3] = [] ## places the file has given to something
 var pond_level := PackedFloat32Array()
 
@@ -638,6 +675,8 @@ func collide(p: Vector3, radius: float, whole := false) -> Dictionary:
 		var q := b.local(out.p)
 		var over := b.h + Vector2(radius, radius) - q.abs()
 		if over.x > 0.0 and over.y > 0.0:
+			if b.y0 > out.p.y + 0.55 and minf(over.x, over.y) > radius + 0.25:
+				continue # he is under it, not before it
 			var push := Vector2(signf(q.x) if q.x != 0.0 else 1.0, 0) if over.x < over.y else Vector2(0, signf(q.y) if q.y != 0.0 else 1.0)
 			var n := b.world_dir(push)
 			out.p += n * minf(over.x, over.y)
@@ -698,6 +737,17 @@ func out_of_ring(from: Vector3, to: Vector3, r: float) -> Vector3:
 	if v.length() < ring_r + r:
 		v = v.normalized() * (ring_r + r)
 	return Vector3(ring_c.x + v.x, to.y, ring_c.y + v.y)
+
+
+## The slab or wall a body standing here would have its chest or head in, or null.
+func over_head(p: Vector3, tall := 1.7, but: Box = null) -> Box:
+	for b in boxes:
+		if b == but or p.y + tall < b.y0 or p.y + 0.6 > b.y1:
+			continue
+		var q := b.local(p).abs()
+		if q.x < b.h.x and q.y < b.h.y:
+			return b
+	return null
 
 
 func in_stone(p: Vector3) -> bool:

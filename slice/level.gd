@@ -86,7 +86,8 @@ var _duck_for := Vector3.INF ## the bough it was chosen for
 var _duck_turn := 0.0
 var _duck_pitch := 16.0
 var _room := 1.0 ## how wide the leaves fold open round him
-var _treads := 0.0 ## the low plants lie down round his feet while he stands
+var brush := SliceBrush.new() ## which plants somebody has touched
+var woke_at := Vector3.INF ## where he came to himself after a fall; nobody looks there until he stirs
 static var _globals_made := false
 var env: Environment
 var _won_t := -1.0
@@ -102,7 +103,6 @@ func _ready() -> void:
 		_globals_made = true
 		RenderingServer.global_shader_parameter_add("hero_chest", RenderingServer.GLOBAL_VAR_TYPE_VEC3, Vector3(0, -1000, 0))
 		RenderingServer.global_shader_parameter_add("hero_room", RenderingServer.GLOBAL_VAR_TYPE_FLOAT, 1.0)
-		RenderingServer.global_shader_parameter_add("hero_treads", RenderingServer.GLOBAL_VAR_TYPE_FLOAT, 0.0)
 	SliceMood.declare()
 	RenderingServer.global_shader_parameter_set("fight_ring", Vector4())
 	audio = SliceAudio.new()
@@ -398,9 +398,13 @@ func _ground_tile(i0: int, j0: int, w: int, h: int, mat: Material) -> void:
 			var sd := shape_dist(Vector2(x, z))
 			col[k] = Color(1.0 - smoothstep(-1.5, 1.2, sd), corruption_at(x, z), smoothstep(-3.3, -1.0, sd))
 	var idx := PackedInt32Array()
+	var crag: Array = [] ## the steep squares, cut as broken granite by themselves
 	for j in h:
 		for i in w:
 			var a := j * (w + 1) + i
+			if world.steep_square(i0 + i, j0 + j):
+				crag.append(Vector2i(i, j))
+				continue
 			idx.append_array([a, a + 1, a + w + 2, a, a + w + 2, a + w + 1])
 	var arr := []
 	arr.resize(Mesh.ARRAY_MAX)
@@ -411,11 +415,77 @@ func _ground_tile(i0: int, j0: int, w: int, h: int, mat: Material) -> void:
 	arr[Mesh.ARRAY_TEX_UV] = uv
 	arr[Mesh.ARRAY_INDEX] = idx
 	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	if not idx.is_empty():
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	if not crag.is_empty():
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _crags(crag, i0, j0, w, col))
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh
 	mi.material_override = mat
 	add_child(mi)
+
+
+## Cliffs and steep flanks: each square metre in nine, pushed out and in as
+## blocks of split granite, every face with an edge of its own. At the border
+## with gentler land nothing is moved, so there is no gap.
+func _crags(squares: Array, i0: int, j0: int, w: int, col: PackedColorArray) -> Array:
+	const K := 3
+	var pos := PackedVector3Array()
+	var nor := PackedVector3Array()
+	var tan := PackedFloat32Array()
+	var cs := PackedColorArray()
+	var row := world.wide + 1
+	var hs := world.land
+	var made := {} # corners are shared by the squares round them
+	for s: Vector2i in squares:
+		var gi := i0 + s.x
+		var gj := j0 + s.y
+		var c := col[s.y * (w + 1) + s.x]
+		var v: Array[Vector3] = []
+		for b in K + 1:
+			for a in K + 1:
+				var key := Vector2i(gi * K + a, gj * K + b)
+				if not made.has(key):
+					made[key] = _crag_at(hs, row, gi, gj, a / float(K), b / float(K))
+				v.append(made[key])
+		for b in K:
+			for a in K:
+				var q := b * (K + 1) + a
+				# the shorter diagonal, so that edges run along the rock and not across it
+				var turn: bool = v[q].distance_squared_to(v[q + K + 2]) > v[q + 1].distance_squared_to(v[q + K + 1])
+				for t: Array in ([[q, q + 1, q + K + 1], [q + 1, q + K + 2, q + K + 1]] if turn else [[q, q + 1, q + K + 2], [q, q + K + 2, q + K + 1]]):
+					var n := (v[t[2]] - v[t[0]]).cross(v[t[1]] - v[t[0]]).normalized()
+					for p in t:
+						pos.append(v[p])
+						nor.append(n)
+						tan.append_array([1.0, 0.0, 0.0, 1.0])
+						cs.append(Color(c.r, c.g, c.b, 0.0)) # no alpha: it is rock whichever way it faces
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = pos
+	arr[Mesh.ARRAY_NORMAL] = nor
+	arr[Mesh.ARRAY_TANGENT] = tan
+	arr[Mesh.ARRAY_COLOR] = cs
+	return arr
+
+
+func _crag_at(hs: PackedFloat32Array, row: int, gi: int, gj: int, u: float, v: float) -> Vector3:
+	var k := gj * row + gi
+	var h00 := hs[k]
+	var h10 := hs[k + 1]
+	var h01 := hs[k + row]
+	var h11 := hs[k + row + 1]
+	var y := lerpf(lerpf(h00, h10, u), lerpf(h01, h11, u), v)
+	var p := Vector3(world.x0 + gi + u, y, world.z0 + gj + v)
+	var free := lerpf(lerpf(world.crag_free(gi, gj), world.crag_free(gi + 1, gj), u), lerpf(world.crag_free(gi, gj + 1), world.crag_free(gi + 1, gj + 1), u), v)
+	if free <= 0.0:
+		return p
+	var gx := lerpf(h10 - h00, h11 - h01, v)
+	var gz := lerpf(h01 - h00, h11 - h10, u)
+	var out := Vector3(-gx, 0.7, -gz).normalized()
+	var split := world.split.get_noise_3d(p.x, p.y * 1.7, p.z) # one number for each block
+	var fine := world.split.get_noise_3d(p.x * 2.6 + 90.0, p.y * 3.4, p.z * 2.6)
+	return p + out * (split * 0.42 + fine * 0.13) * free
 
 
 func _ground_material() -> ShaderMaterial:
@@ -442,7 +512,8 @@ varying vec3 wp;
 varying vec3 wn;
 varying vec3 pc;
 varying float sick;
-void vertex() { wp = VERTEX; wn = NORMAL; pc = COLOR.rgb; sick = blight(wp.xz); }
+varying float crag; // split granite: rock whichever way its faces look
+void vertex() { wp = VERTEX; wn = NORMAL; pc = COLOR.rgb; crag = 1.0 - COLOR.a; sick = blight(wp.xz); }
 void fragment() {
 	vec2 uv = wp.xz * 0.22;
 	float m = texture(mask, wp.xz * 0.03).r;
@@ -484,7 +555,7 @@ void fragment() {
 	a = mix(a, texture(ba, uv * 0.7).rgb * 0.8, burn);
 	n = mix(n, texture(bn, uv * 0.7).rgb, burn);
 	// rock wherever it is steep, painted on from the side the face looks to
-	float slope = smoothstep(0.2, 0.42, 1.0 - wn.y + (m - 0.5) * 0.25);
+	float slope = max(smoothstep(0.2, 0.42, 1.0 - wn.y + (m - 0.5) * 0.25), smoothstep(0.35, 0.65, crag - smoothstep(0.86, 0.97, wn.y) * 0.8 + (m - 0.5) * 0.5));
 	float moss = 0.0;
 	if (slope > 0.01) {
 		vec3 face = normalize(wn);
@@ -570,8 +641,6 @@ func _dress() -> void:
 		_grow(t[0], Vector3(t[1], height_at(t[1], t[2]), t[2]), t[3], rng.randf() * TAU)
 	for h in plan.d.hides:
 		grow_hide(h[0], h[1], h[2])
-	if not draft: # the editor shows only what stands in the file
-		thickets = SliceThicket.round_all(self)
 	for r in plan.d.rocks:
 		_mm_add(r[0], ground([r[1], r[2]]) - Vector3(0, 0.08, 0), r[3], r[4], true)
 	var realm := plan.realm
@@ -638,7 +707,7 @@ func _dress() -> void:
 				if r < 0.42:
 					_mm_add(_low_plant(wet, rng), pos, 0.45 + size * 0.45, yaw)
 				elif r < 0.52 and wet < 0.2:
-					_mm_add("k_ixora", pos, 0.55 + size * 0.3, yaw)
+					_mm_add("k_fern3", pos, 0.4 + size * 0.25, yaw)
 				elif r < 0.7:
 					_mm_add(["flower_gazania", "shrub_sorrel_01"][rng.randi() % 2], pos, 0.25 + size * 0.2, yaw)
 				elif r < 0.78:
@@ -648,16 +717,19 @@ func _dress() -> void:
 				if not t.is_empty() and d > t[2] * 0.45 and _room_for_tree(px, pz, t[2]):
 					_grow(t[0], pos, t[1], yaw, t[2])
 				elif r < 0.17:
-					_mm_add(_tall_plant(wet, rng), pos, 1.3 + size * 1.1, yaw)
+					# by the path they stay low: tall leaves there always mean a place to hide
+					_mm_add(_tall_plant(wet, rng), pos, 1.3 + size * 1.1 if d > DEEP else 0.7 + size * 0.45, yaw)
 				elif r < 0.2:
 					_mm_add(["k_banana", "k_banana2"][rng.randi() % 2], pos, 2.4 + size * 1.3, yaw)
 				elif r < 0.58:
 					_mm_add(_low_plant(wet, rng), pos, 0.5 + size * 0.7, yaw)
 				elif r < 0.64 and wet < 0.1:
-					_mm_add("k_ixora", pos, 0.6 + size * 0.4, yaw)
+					_mm_add("calathea_orbifolia_01", pos, 0.45 + size * 0.3, yaw)
 				elif r <= 0.8:
 					_mm_add(["flower_gazania", "shrub_sorrel_01"][rng.randi() % 2], pos, 0.3 + size * 0.2, yaw)
 		z += 1.5
+	if not draft: # the editor shows only what stands in the file
+		thickets = SliceThicket.round_all(self) # now that it can grow at the feet of the trees
 	# fires the rakshasas set at the edge of each clearing
 	for q in plan.d.burning:
 		var p := ground(q)
@@ -694,24 +766,41 @@ func _meadow(pos: Vector3, d: float, r: float, size: float, yaw: float, drift: f
 		_mm_add(_low_plant(drift, rng), pos, 0.35 + size * 0.3, yaw)
 
 
-## A place to hide: chest-high ferns, thick in the middle, with red ixora
-## round the edge. Red flowers in tall fern always mean "crouch here".
-func grow_hide(x: float, z: float, r: float) -> void:
+## A place to hide: a clump of chest-high leaves, as they grow in the wild: a few
+## heads run together along the way, tall in the middle and low at the skirt, with
+## red ixora on one side. Red flowers in tall leaves always mean "crouch here".
+func grow_hide(x: float, z: float, r: float, way := Vector2.ZERO) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = int(x * 91.0 + z * 57.0)
-	world.add_cover(x, z, r)
-	var n := int(r * r * 5.0)
-	for i in n:
-		# sunflower spiral: even, without rows
-		var q := sqrt((i + 0.5) / n)
-		var a := i * 2.39996 + rng.randf() * 0.4
-		var px := x + cos(a) * q * r * 0.95
-		var pz := z + sin(a) * q * r * 0.95
-		var at := Vector3(px, height_at(px, pz) - 0.05, pz)
-		if q > 0.82 and i % 3 == 0:
-			_plant_sure("k_ixora", at, 0.75 + rng.randf() * 0.2, rng.randf() * TAU)
-		else:
-			_plant_sure(["k_fern1", "k_fern2", "k_fern4"][rng.randi() % 3], at, 1.05 + rng.randf() * 0.35, rng.randf() * TAU)
+	if way == Vector2.ZERO:
+		way = Vector2.from_angle(rng.randf() * TAU)
+	var mid := Vector2(x, z)
+	var heads: Array[Vector3] = [Vector3(x, z, r * 0.82)]
+	for side: float in [-1.0, 1.0]:
+		var q := mid + way * side * r * rng.randf_range(0.55, 0.8) + way.orthogonal() * r * rng.randf_range(-0.4, 0.4)
+		heads.append(Vector3(q.x, q.y, r * rng.randf_range(0.42, 0.6)))
+	var kinds: Array = ["k_fern1", "k_fern2", "k_fern4"]
+	var main: String = kinds[rng.randi() % 3]
+	if plan.realm.grass < 0.7: # by the sea and on burnt fields: scrub
+		main = "k_bush"
+	var red := rng.randf() * TAU
+	for h in heads:
+		world.add_cover(h.x, h.y, h.z)
+		var n := int(h.z * h.z * 5.5) + 1
+		for i in n:
+			var q := sqrt((i + 0.5) / n)
+			var p := Vector2(h.x, h.y) + Vector2.from_angle(i * 2.39996 + rng.randf() * 0.9) * q * h.z * 0.95
+			var out := 0.0 # 0 in the heart of the whole clump, 1 at its skirt
+			for o in heads:
+				out = maxf(out, 1.0 - p.distance_to(Vector2(o.x, o.y)) / o.z)
+			out = 1.0 - out
+			var at := Vector3(p.x, height_at(p.x, p.y) - 0.05, p.y)
+			var tall := lerpf(1.25, 0.8, out * out) * rng.randf_range(0.9, 1.1)
+			var yaw := rng.randf() * TAU
+			if out > 0.6 and absf(angle_difference((p - mid).angle(), red)) < 0.9:
+				_plant_sure("k_ixora", at, 0.7 + rng.randf() * 0.25, yaw)
+			else:
+				_plant_sure(main if rng.randf() < 0.75 else kinds[rng.randi() % 3], at, tall, yaw)
 
 
 ## Like _mm_add, but on every graphics setting.
@@ -1055,7 +1144,8 @@ const LUMPS := ["rock_moss_set_01", "root_cluster_01", "tree_stump_01", "dead_tr
 
 const LITTLE := ["flower_gazania", "shrub_sorrel_01"] ## flowers that keep the colours of their photographs
 const TALL := ["pachira_aquatica_01", "shrub_04", "calathea_orbifolia_01", "k_monstera1", "k_monstera2", "k_monstera3", "k_banana", "k_banana2"]
-const HIDING := ["k_monstera1", "k_monstera2", "k_monstera3", "k_banana", "k_banana2", "shrub_04", "pachira_aquatica_01"] ## big enough to crouch under
+const DEEP := 7.0 ## this far from every path the jungle grows tall, and hides him
+const HIDING := ["k_monstera1", "k_monstera2", "k_monstera3", "shrub_04", "pachira_aquatica_01"] ## big enough to crouch under
 var _clear := {}
 
 
@@ -1082,11 +1172,28 @@ func _see_through(mesh: Mesh, name: String) -> Mesh:
 			sm.set_shader_parameter("tint", sm.get_shader_parameter("tint") * SliceRealm.col(plan.realm.leaf))
 		sm.set_shader_parameter("cut", maxf(m.alpha_scissor_threshold, 0.3) if leafy else 0.0)
 		sm.set_shader_parameter("folds", (2.0 if m.resource_name.ends_with("cast_branches") else 1.0) if tall and _folds(m) else 0.0)
-		sm.set_shader_parameter("bows", 1.0 if leafy and not tall else 0.0)
+		sm.set_shader_parameter("bows", _reach(out) if leafy and not tall else 0.0)
 		sm.set_shader_parameter("keeps", 0.65 if name == "k_ixora" else 0.0) # its red still says "hide here"
 		out.surface_set_material(i, sm)
 	_clear[mesh] = out
 	return out
+
+
+## Everybody near him who goes through the plants stirs them.
+func _tick_brush(dt: float) -> void:
+	var at := hero.position
+	if at.y - height_at(at.x, at.z) < 0.9:
+		brush.touch(at, hero.vel, 0.34, 0.6 if hero.crouching else 1.0)
+	for d in demons:
+		if is_instance_valid(d) and d.visible and d.position.distance_squared_to(at) < 40.0 and d.position.y - height_at(d.position.x, d.position.z) < 0.9:
+			brush.touch(d.position, d.vel, d.radius * 0.75, 1.0)
+	brush.tick(dt, at)
+
+
+## How far a plant's leaves reach from its root.
+static func _reach(m: Mesh) -> float:
+	var b := m.get_aabb()
+	return clampf(maxf(b.size.x, b.size.z) * 0.5, 0.05, 1.5)
 
 
 ## Leaves and twigs fold aside in front of the camera; trunks never do.
@@ -1485,6 +1592,9 @@ func _stone_mesh(size: Vector3) -> ArrayMesh:
 	return st.commit()
 
 
+var water_mat: ShaderMaterial
+
+
 func _build_water() -> void:
 	var sh := Shader.new()
 	sh.code = """
@@ -1493,6 +1603,8 @@ render_mode cull_disabled;
 uniform sampler2D ripple : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D foam : repeat_enable, filter_linear_mipmap;
 uniform sampler2D depth_tex : hint_depth_texture, filter_nearest;
+global uniform vec3 hero_chest;
+uniform float under_him = 0.0; // how deep the water is where he swims, metres
 uniform vec3 deep_col = vec3(0.008, 0.036, 0.030);
 uniform vec3 shallow_col = vec3(0.045, 0.10, 0.055);
 varying vec3 wp;
@@ -1507,9 +1619,11 @@ void fragment() {
 	float f = texture(foam, wp.xz * 0.11 - flow * 0.6).r;
 	// long thin streaks where the current runs, froth only along the rocks
 	float streak = texture(foam, vec2(wp.x * 0.21, wp.z * 0.035) - flow * vec2(0.4, 0.5)).r;
-	float shore = 1.0 - smoothstep(0.0, 0.35, deep);
+	// a swimmer is no shore: round him the water keeps the colour of its true depth
+	float known = max(deep, clamp(under_him / 4.2, 0.0, 1.0) * (1.0 - smoothstep(0.9, 2.8, distance(wp.xz, hero_chest.xz))));
+	float shore = 1.0 - smoothstep(0.0, 0.35, known);
 	float white = smoothstep(0.6, 0.95, f * 0.7 + shore * 0.55) * 0.55 + smoothstep(0.66, 0.9, streak) * smoothstep(0.45, 0.75, f) * 0.12;
-	ALBEDO = mix(mix(shallow_col, deep_col, deep), vec3(0.42, 0.50, 0.46), white);
+	ALBEDO = mix(mix(shallow_col, deep_col, known), vec3(0.42, 0.50, 0.46), white);
 	NORMAL_MAP = mix(n1, n2, 0.5);
 	NORMAL_MAP_DEPTH = 0.55;
 	ROUGHNESS = 0.16 + white * 0.5;
@@ -1536,6 +1650,7 @@ void fragment() {
 	q.size = Vector2.ONE * SliceCountry.REACH * 2.0
 	mi.mesh = q
 	mi.material_override = m
+	water_mat = m
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.position = Vector3(plan.middle.x, SliceWorld.WATER, plan.middle.y)
 	add_child(mi)
@@ -1711,6 +1826,7 @@ func _process(dt: float) -> void:
 	view.tick(dt)
 	weather.tick(dt)
 	mood.tick(dt)
+	_tick_brush(dt)
 	_tick_camera(dt)
 	_tick_boss(dt)
 	if _respawn_t >= 0.0:
@@ -1764,19 +1880,24 @@ func _clear_pitch(focus: Vector3) -> float:
 
 ## Where the ducking camera sees him and the guard below the bough with no wood
 ## in between: how steep (degrees), how far turned (radians) and how far away.
-## Turns only a little, so that left stays left.
+## Far enough back for the whole of him and the ground below. His keys turn with
+## the picture (hero.gd), so that left stays left.
 func _clear_view(bough: Vector3) -> Vector3:
 	var ground := height_at(bough.x, bough.z)
-	var best := Vector3(16.0, 0.0, 7.0)
+	var tall := bough.y - ground
+	var need := maxf(6.2, (tall + 1.0) / 0.70)
+	var best := Vector3(16.0, 0.0, need)
 	var least := INF
-	for far in [7.0, 6.0, 5.2]:
-		for turn in [0.0, 0.3, -0.3, 0.6, -0.6]:
-			for a in [16.0, 24.0, 32.0]:
+	for far in [need, need * 1.25, need * 0.9]:
+		for turn in [0.0, 0.3, -0.3, 0.6, -0.6, 1.0, -1.0, 1.5, -1.5, 2.1, -2.1, 2.7, -2.7]:
+			for a in [10.0, 18.0, 28.0]:
 				var p := deg_to_rad(a)
-				var eye: Vector3 = Vector3(bough.x, ground + 0.75, bough.z) + (Vector3(-0.7071 * cos(p), 0, -0.7071 * cos(p)).rotated(Vector3.UP, turn) + Vector3(0, sin(p), 0)) * far
-				var cost: float = (7.0 - far) * 0.5 + absf(turn) * 1.5 + (a - 16.0) * 0.04
+				var eye: Vector3 = Vector3(bough.x, ground + tall * 0.5, bough.z) + (Vector3(-0.7071 * cos(p), 0, -0.7071 * cos(p)).rotated(Vector3.UP, turn) + Vector3(0, sin(p), 0)) * far
+				var cost: float = absf(need - far) * 0.5 + absf(turn) * 0.8 + (a - 10.0) * 0.03
 				if cost >= least:
 					continue
+				if height_at(eye.x, eye.z) > eye.y - 0.5 or world.in_stone(eye) or world.in_stone(eye.lerp(bough - Vector3(0, 1.5, 0), 0.4)):
+					cost += 9.0
 				var limbs := {}
 				for t in [0.0, 0.35, 0.7, 1.0]:
 					for l in world.near_limbs(eye.lerp(bough, t)):
@@ -1789,18 +1910,24 @@ func _clear_view(bough: Vector3) -> Vector3:
 					var c: Vector3 = Geometry3D.get_closest_point_to_segment(eye, l.a, l.b)
 					if c.distance_to(eye) < l.r(0.0) + 0.7: # wood right before the lens
 						cost += 6.0
-					for low in [0.7, 1.7, 2.6]:
+					for low in [0.7, 1.7, 2.6, tall - 1.0]:
 						var body: Vector3 = bough - Vector3(0, low, 0)
 						var q := Geometry3D.get_closest_points_between_segments(body + (eye - body).normalized() * 0.5, eye, l.a, l.b)
 						if q[0].distance_to(q[1]) < l.r(q[1].distance_to(l.a)) + 0.12:
-							cost += 2.0
+							cost += 3.0
 				if cost < least:
 					least = cost
 					best = Vector3(a, turn, far)
 	return best
 
 
+## How far the picture is turned from its usual north, radians: only under a bough.
+func view_turn() -> float:
+	return _duck_turn * smoothstep(0.0, 1.0, _duck) if _duck > 0.0 else 0.0
+
+
 func _tick_camera(dt: float) -> void:
+	water_mat.set_shader_parameter("under_him", maxf(0.0, SliceWorld.WATER - height_at(hero.position.x, hero.position.z)))
 	var focus := hero.global_position + arena.lean() # a boss is kept in the picture
 	# rises quickly when a cliff comes between them, settles back slowly
 	var want := _clear_pitch(_cam_focus)
@@ -1815,7 +1942,8 @@ func _tick_camera(dt: float) -> void:
 		if _duck_for != hero.mover.bough.p:
 			_duck_for = hero.mover.bough.p
 			_duck_view = _clear_view(_duck_for)
-		focus.y = height_at(focus.x, focus.z) + 0.75
+		var floor_y := height_at(focus.x, focus.z)
+		focus.y = floor_y + (hero.mover.bough.p.y - floor_y) * 0.5 - 0.9
 	# step back a little when he is off the ground, to show where he can go
 	var high: float = focus.y - height_at(focus.x, focus.z)
 	var off: bool = hero.mover.on_climb() or high > 2.5
@@ -1833,8 +1961,6 @@ func _tick_camera(dt: float) -> void:
 		_cam_pos = lookouts.eye(_cam_pos, _cam_focus, wide)
 	if low > 0.0:
 		var a := _duck_view.x
-		while a < 45.0 and not _pitch_clear(_cam_focus, a, true):
-			a += 6.0
 		_duck_pitch = lerpf(_duck_pitch, a, clampf(dt * 5.0, 0, 1))
 		var p := deg_to_rad(lerpf(cam_pitch, _duck_pitch, low))
 		var far := lerpf(cam_dist, _duck_view.z, low)
@@ -1847,8 +1973,6 @@ func _tick_camera(dt: float) -> void:
 	var aloft: bool = hero.mover.floor_kind in ["limb", "perch"] and hero.mover.grounded()
 	_room = lerpf(_room, 2.0 if ducks else (1.45 if aloft else (1.7 if hero.crouching else 1.5 if _in_a_fight() else 1.0)), clampf(dt * 5.0, 0, 1))
 	RenderingServer.global_shader_parameter_set("hero_room", _room)
-	_treads = move_toward(_treads, 1.0 if not hero.crouching and hero.mover.grounded() else 0.0, dt * 4.0)
-	RenderingServer.global_shader_parameter_set("hero_treads", _treads)
 	var chest: Vector3 = Vector3(hero.global_position.x, focus.y, hero.global_position.z) + Vector3(0, 0.8 if hero.mover.floor_kind == "perch" and hero.mover.grounded() else 1.1, 0)
 	if low > 0.0: # and behind him too, so that no sprig hangs between him and the guard
 		chest += (chest - _cam_pos).normalized() * 1.1 * low
@@ -2028,7 +2152,7 @@ func _spawn(kind: String, p: Vector3, g: String, wake_now := true, who: SliceDem
 
 
 func sheltered() -> bool:
-	return lamps.any(func(l): return l.shelters(hero))
+	return hero.position.distance_to(woke_at) < 1.0 or lamps.any(func(l): return l.shelters(hero))
 
 
 func light_shrine() -> void:
@@ -2181,10 +2305,9 @@ func _respawn() -> void:
 	for d in demons:
 		if is_instance_valid(d) and not d.dead and d.group != "boss":
 			d.go_home()
+	woke_at = hero.position
 	for m in missions:
 		m.reset()
-		if m.entered and not m.done and m.area_dist(checkpoint) < 8.0:
-			hero.crouching = true # still on his quiet errand
 	hud.revive()
 	if stage == "boss" and boss and is_instance_valid(boss) and not boss.dead:
 		# Vikata settles again until Angada comes back for him
@@ -2377,17 +2500,13 @@ func witnesses(d: SliceDemon) -> Array[SliceDemon]:
 # ------------------------------------------------------------------ what they hear and know
 ## A sound at this place: [how far it carries, how much it alarms].
 func noise(at: Vector3, how: Array) -> void:
-	var heard := false
 	var carries: float = how[0] * weather.now.hear
 	for d in demons:
 		if is_instance_valid(d) and not d.dead and d.unaware():
 			var far: float = d.position.distance_to(at)
 			if far < carries:
 				d.hear(at, how[1] * (1.0 - 0.6 * far / carries))
-				heard = true
-	# drawn only when somebody who has not noticed him is near enough to hear it
-	if heard:
-		view.noise_ring(at, carries, how[1])
+	# nothing is drawn round him: whoever hears it turns his head, and the mark over him fills
 
 
 ## The nearest guard who has noticed nothing.
@@ -2818,14 +2937,28 @@ func damage_number(pos: Vector3, amount: float, crit: bool) -> void:
 
 ## Somebody is at him: the leaves open wider, so that both are seen.
 func _in_a_fight() -> bool:
-	return demons.any(func(d) -> bool:
-		return is_instance_valid(d) and not d.dead and not d.state in ["dormant", "guard", "search", "stunned"] and d.position.distance_squared_to(hero.position) < 36.0)
+	for d in demons: # one of them may just have left the world
+		if is_instance_valid(d) and not d.dead and not d.state in ["dormant", "guard", "search", "stunned"] and d.position.distance_squared_to(hero.position) < 36.0:
+			return true
+	return false
+
+
+## Dust that rolls away over the ground on all sides, with clods hopping ahead of
+## it. The plants close by are pressed outward for a moment.
+func _dust_skirt(pos: Vector3, power: float) -> void:
+	var b := SliceBits.of(self)
+	var wide := sqrt(maxf(power, 0.4))
+	var earth: Array = SliceFx.earth_at(self, pos)
+	b.throw("puff", int(20 + 12 * wide), pos + Vector3(0, 0.1, 0), {"dir": Vector3.UP, "spread": 30.0, "speed": [0.1, 0.5], "ring": 0.45 * wide, "out": [5.5 * wide, 8.5 * wide], "drag": 4.2, "fall": -0.25,
+		"life": [0.4, 0.8], "size": [0.16 * wide, 0.34 * wide], "spin": 0.5, "colours": SliceTread.dust(earth)})
+	b.throw("shard", int(8 + 5 * wide), pos + Vector3(0, 0.06, 0), {"dir": Vector3.UP, "spread": 35.0, "speed": [1.2, 2.6 * wide], "ring": 0.4 * wide, "out": [2.2 * wide, 4.6 * wide], "drag": 0.6, "fall": 13.0,
+		"life": [0.4, 0.8], "size": [0.04, 0.11 * wide], "spin": 2.5, "floor": pos.y + 0.02, "colours": [earth[0].darkened(0.35), earth[1].darkened(0.45)]})
 
 
 func ground_impact(pos: Vector3, power: float) -> void:
 	SliceFx.burst(self, pos + Vector3(0, 0.1, 0), "dust", Vector3.UP, power)
 	SliceFx.burst(self, pos + Vector3(0, 0.1, 0), "stones", Vector3.UP, minf(power, 2.0) * 0.8)
-	SliceBits.of(self).wave(pos, 1.7 + 1.5 * power, (SliceFx.earth_at(self, pos)[0] as Color).lerp(Color(0.84, 0.77, 0.66), 0.85) * 1.15, 0.42, false, 0.5 / sqrt(maxf(power, 1.0)))
+	_dust_skirt(pos, power)
 	audio.play_at("slam", pos, -2.0 + power * 2.0, 1.0 / sqrt(power))
 	loose.blast(pos, 1.2 + 1.3 * power, 14.0 * power)
 	kick(0.2 * power)
@@ -3116,17 +3249,29 @@ func _separate() -> void:
 			var a: SliceActor = all[i]
 			var b: SliceActor = all[j]
 			var dv := b.position - a.position
-			if absf(dv.y) > 1.5:
+			var reach := 1.5
+			var above := a == hero and dv.y < -0.6
+			if a == hero and hero.mover.state == "air" and b is SliceDemon and dv.y < 0.0 and b.tall() < 4.0:
+				reach = b.tall() # nobody is stood upon: he slides off beside him
+			if absf(dv.y) > reach:
 				continue
 			dv.y = 0
 			var min_d := a.radius + b.radius
 			var dist := dv.length()
+			if dist < 0.001: # exactly in one place: any side will do
+				dv = hero.forward() * 0.001 if a == hero else Vector3(0.001, 0, 0)
+				dist = 0.001
 			if dist < min_d and dist > 0.0001:
 				var push := dv / dist * (min_d - dist)
+				if above: # he slides, he is not thrown
+					push = push.limit_length(0.14)
 				if a == hero and b is SliceAlly:
 					b.nudge(push) # companions make room and never hold him up
 				elif a == hero:
 					var gives := 0.85 * _yields(b)
+					if above:
+						hero.mover.slip(-push)
+						continue
 					hero.mover.shove(push * -(1.0 - gives))
 					# with a wall at his back he cannot give way: then the other must
 					var left := min_d - Vector2(b.position.x - hero.mover.pos.x, b.position.z - hero.mover.pos.z).length()

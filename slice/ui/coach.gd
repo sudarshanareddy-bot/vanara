@@ -22,7 +22,7 @@ const LESSONS := [ ## the first useful one is shown
 	["move", "[move]  Walk"],
 	["jump", "[s_jump]  Jump. Press it again in the air"],
 	["climb", "Walk into a tree, cliff or ruin to climb it"],
-	["crouch", "[s_crouch]  Crouch. Tall leaves hide you"],
+	["crouch", "[s_crouch]  Crouch among tall leaves to hide"],
 	["call", "[s_call]  Call like a koel: one guard comes to look"],
 	["gather", "[s_interact]  Shake the tree for fruit and herbs"],
 	["bag", "[s_bag]  Open your satchel and make something"],

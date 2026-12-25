@@ -246,6 +246,20 @@ func _medicine() -> void:
 	h.hp = h.max_hp
 	bag.take("mango")
 	t._check(bag.has("mango") == 1, "a healthy one keeps it")
+	bag.d.goods = {"lotus": 2, "leaf": 1, "softwood": 1, "sap": 1}
+	t._check(bag.make("lotus_cooler") and bag.make("bark"), "a cooler of lotus and a paste of mango bark are made")
+	h.poison = 20.0
+	h.bhakti = 10.0
+	t._check(bag.use("lotus_cooler") and h.poison <= 0.0 and h.bhakti >= 44.0, "the lotus ends poison and brings Bhakti back")
+	h.hp = h.max_hp
+	h.invuln = 0.0
+	h.dodge_t = 0.0
+	t._check(bag.use("bark"), "he puts the bark paste on")
+	h.take_hit(30.0, h.position + Vector3(1, 0, 0))
+	t._check(absf(h.max_hp - h.hp - 20.0) < 1.5, "and a blow of 30 costs him %.0f" % (h.max_hp - h.hp))
+	bag.ward = 0.0
+	h.revive(h.position)
+	await _wait(0.3)
 	bag.take("coconut")
 	bag.choose("coconut")
 	await _press("s_heal")

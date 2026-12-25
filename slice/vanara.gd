@@ -99,7 +99,7 @@ func _demon(l: Dictionary) -> void:
 	play_clip("Idle")
 
 
-const BIRD_CLIPS := {"Idle": "idle", "Idle_Talking": "idle", "Crouch_Idle": "idle", "Jog_Fwd": "hop", "Walk": "hop", "NinjaJump_Idle": "flap", "fly": "glide", "flap": "flap"}
+const BIRD_CLIPS := {"Idle": "idle", "Idle_Talking": "idle", "Crouch_Idle": "idle", "Jog_Fwd": "hop", "Walk": "hop", "Leap_Fly": "flap", "fly": "glide", "flap": "flap"}
 
 
 ## One of the great birds, on his own feet.
@@ -287,11 +287,11 @@ func _leap() -> void:
 		facing = lerp_angle(global_rotation.y, atan2(flat.x, flat.z), clampf(get_process_delta_time() * 12.0, 0, 1))
 		global_rotation.y = facing
 	stop_action()
-	play_clip("NinjaJump_Idle", 0.12)
+	play_clip("Leap_Fly", 0.12)
 	if k >= 1.0:
 		_path.clear()
 		if b.y <= a.y:
-			play_action("NinjaJump_Land", 1.2, 0.08)
+			play_action("Leap_Land", 1.2, 0.08)
 			play_clip("Idle", 0.25)
 		if _gone.is_valid():
 			_gone.call()

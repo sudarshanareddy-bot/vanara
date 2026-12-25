@@ -40,6 +40,33 @@ func _intro() -> void:
 	await _hold(Vector3(0, 0, 1), 6.0)
 
 
+## His ground: as the player sees it at the first step, from the other side, and from above.
+func _place() -> void:
+	var c: Vector3 = lv.plan.boss_at
+	_clear()
+	lv.stage = "roam"
+	lv.arena.told["intro"] = true
+	h.mover.pos = Vector3(c.x - 2.5, lv.height_at(c.x - 2.5, c.z - 5.0), c.z - 5.0)
+	h.mover._go("ground")
+	await _at(h.mover.pos)
+	lv._start_boss()
+	lv.boss.position = Vector3(c.x + 1.0, lv.height_at(c.x + 1.0, c.z + 1.0), c.z + 1.0)
+	var was := step
+	step = 1000
+	await _wait(1.4)
+	h.mover.pos = Vector3(c.x - 2.5, lv.height_at(c.x - 2.5, c.z - 5.0), c.z - 5.0)
+	await _wait(0.6)
+	for eye in [null, Vector3(-17, 21, -17), Vector3(-4.0, 1.9, -9.5)]:
+		step = 1
+		if eye:
+			lv.hud.visible = false
+			lv.cam.look_at_from_position(c + eye, c + (Vector3(0, 0, 0) if eye.y > 5.0 else Vector3(2, 3.0, 6)))
+			lv.process_mode = Node.PROCESS_MODE_DISABLED
+		await _frame(Vector3.ZERO)
+		lv.process_mode = Node.PROCESS_MODE_PAUSABLE
+	step = was
+
+
 ## The entrance of this level's boss, as the player sees it.
 func _enter() -> void:
 	_clear()

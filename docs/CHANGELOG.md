@@ -11,6 +11,44 @@ Newest first. One entry for each round of work. "My choice" marks what Claude de
 - Goals, step titles, hints, menus and blessings are rewritten in plain English.
 - Fixed: two marks of the last race lay in the river; a fallen rakshasa could spoil the check for a fight nearby.
 
+## Round 17, 25 December, 13:45
+The rough half of the night's list, each watched on film from the player's own camera.
+- **Dust and smoke are back.** Since round 9 every puff in the game was invisible, by a mistake of mine: running, landing, slams, boss smoke. They are soft clouds now. A slam sends a skirt of dust and clods outward; the grey hoop on the ground is gone.
+- **Weapon trails** are thin, soft and curved, and fade at the tail; hardly there for the sling. A kick's trail now follows the foot that kicks (it followed the other one).
+- **Hanging by the tail**: the picture shows all of him, the bough and the guard below. The view turns if a trunk is in the way, and the keys turn with it.
+- **Swimming**: his body under water keeps its colours (it was a white ghost), and the water round him stays as dark as it is deep.
+- **Nobody stands on an enemy's head**: he slides off beside him.
+- **A blow finds the enemy beside him** when he points at nobody, unless he is walking away.
+- **Two more Ayurvedic medicines** (my choice): the lotus cooler ends poison and brings back Bhakti, made from lotus petals; mango-bark paste makes blows hurt a third less for 25 seconds. Lotus in ponds and rivers can be gathered.
+- The view reaches him faster when he climbs Kumbhakarna.
+- The bare white pillars in ruins are carved ones now.
+
+## Round 16, 25 December, 12:15
+Reddy's three notes from playing v0.32.0.
+- **The "fisheye lens" under Angada is gone.** Two things made it. Every plant within 1.7 m was pressed flat, away from him, so a disc slid along with him; and near guards every footstep sent a glassy ring over the ground. Now a plant bends only when a body touches it, all of it at once, its own way, and swings back. Rakshasas stir the plants too. The rings on ponds no longer follow him either; only his steps make them.
+- **He crouches only when you press crouch.** Nothing makes him do it any more, not walking into leaves, a fall, or a silent takedown. After a fall nobody notices him until he stirs.
+- **Hiding places have a purpose.** At every place with guards they form a way in: it begins beside the path, goes a dash at a time along trees, rocks and walls, and ends behind each guard. They grow as natural clumps with red flowers on one side; red flowers grow nowhere else. Wild plants near paths stay low.
+
+## Round 15, 25 December, 11:40
+**Every boss has a ground of his own.** All of them stood on the same grey earth, between the same four pillars, behind the same grey smoke. Now (my choice, each from the story):
+- The asura: the forest that a sage cursed. Dead trees, roots in the earth, green smoke. You climb the broken trunks.
+- The Golden Guardian: Maya's hall. A golden lotus on the floor, golden pillars.
+- The Shadow Seizer: wet sand with foam, rocks cut by the sea.
+- Indrajit on the first day: blue storm smoke, his black standards, spears and arrows left behind.
+- Vajradamshtra, he of the diamond teeth: white crystals break out of the earth.
+- Indrajit at Nikumbhila: old banyans, and the plan of his fire altar on the ground.
+- Narantaka and Kumbhakarna: dust, spears, fallen shields. Mahaparshva and the last battle: black pillars with the red banners of Lanka.
+- Shuka: violet smoke, as the curse is on him.
+- Vikata keeps his ruins and his smoke.
+**The camera keeps his head below his bar of health** and Angada's feet in the picture.
+**A new test for physics.** A monkey at the buttons runs, jumps, climbs, throws and strikes without a plan in all 48 levels, and the test looks after every frame whether something is where nothing can be. It found, and these are mended:
+- Climbing or jumping into a ceiling threw Angada up to 5 m aside. Now he swings round the edge of a roof, or his head stops him.
+- Leaping from a trunk onto a bough moved him 1.4 m at once.
+- Letting go of a swing deep in a thick trunk threw him aside.
+- A pot or stone let go in the air stayed hanging there. Now it falls.
+- Scouts leapt through the top of a hill.
+- After a kill during a tail hang he could no longer choose an enemy to look at.
+
 ## Round 14, 25 December, 06:10
 - When a pillar, a trunk or a wall stands before Angada, his shape glows through it in gold. The new blocky Angada had lost this. In talks and scenes the glow stays off.
 - Joined with the other thread's newest work: a boss never runs out of moves when you stand close, and children, chicks and lamps are carried in his arms.

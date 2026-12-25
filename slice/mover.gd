@@ -51,6 +51,7 @@ var _limb: SliceWorld.Limb
 var _t := 0.0
 var _n := Vector3.BACK ## outwards from what he is climbing
 var _box: SliceWorld.Box
+var _eave := false ## he has just swung round the edge of a roof
 var _held := Vector3.ZERO ## the direction held when he took hold: it means "up"
 var _held_out := Vector3.ZERO ## after hauling himself up it still means "onwards"
 var _onward_t := 0.0 ## but only for a moment, then a direction is a direction again
@@ -126,6 +127,8 @@ func _step(h: float, want: Vector3, stick: Vector3, screen: Vector2, busy: bool)
 		"hang": _hang(h, stick)
 		"fly": _fly(h, stick)
 	pos = world.in_ring(world.country.held(from, pos), 0.5)
+	if state == "hoist":
+		pos.y = maxf(pos.y, world.height(pos.x, pos.z) - 0.05)
 	if state == "limb": # a bough that dips to a ledge must not take his feet into it
 		pos.y = maxf(pos.y, world.height(pos.x, pos.z) - 0.1)
 	if not pos.is_finite() or pos.y < SliceWorld.BED - 5.0:
@@ -221,6 +224,12 @@ func shove(v: Vector3) -> void:
 	var f := world.floor_at(to, 0.6)
 	if pos.y - f.y < 0.6:
 		pos = Vector3(to.x, f.y, to.z)
+
+
+## In the air, off somebody's shoulders.
+func slip(v: Vector3) -> void:
+	if state == "air":
+		pos = world.in_ring(world.collide(pos + v, GIRTH).p, 0.5)
 
 
 # ------------------------------------------------------------------ jumping
@@ -337,10 +346,18 @@ func _air(h: float, stick: Vector3) -> void:
 	fall_from = maxf(fall_from, pos.y)
 	var from := pos
 	var to := pos + vel * h
+	if vel.y > 0.0: # his head meets a slab or a ceiling: it stops him, it does not throw him aside
+		var roof := world.over_head(Vector3(from.x, to.y, from.z), 1.55)
+		if roof and roof.y0 > from.y + 1.0:
+			to.y = minf(to.y, maxf(from.y, roof.y0 - 1.56))
+			vel.y = 0.0
 	var can_grab := _no_grab <= 0.0 and not plunging and not diving
 	# trunks and walls
 	var hit := world.collide(to, GIRTH)
 	if hit.n != Vector3.ZERO:
+		var out := Vector3(hit.p.x - to.x, 0, hit.p.z - to.z)
+		if out.length() > 0.45: # deep in the wood, let go from a swing: he slides out, and is not thrown
+			hit.p = to + out.normalized() * 0.12
 		to = Vector3(hit.p.x, to.y, hit.p.z)
 		if can_grab and (stick.dot(-hit.n) > 0.25 or vel.dot(-hit.n) > 2.5) and _take_hold(hit, stick, to):
 			return
@@ -414,7 +431,10 @@ func _take_hold(hit: Dictionary, stick: Vector3, at := Vector3.INF) -> bool:
 	_box = b
 	_n = hit.n
 	if b.y1 - pos.y < 1.25:
-		_haul(Vector3(pos.x, b.y1, pos.z) - _n * 0.75)
+		var top := Vector3(pos.x, b.y1, pos.z) - _n * 0.75
+		if world.over_head(top, 1.7, b):
+			return false
+		_haul(top)
 		return true
 	_start_climb("wall", stick)
 	return true
@@ -430,6 +450,7 @@ func _start_climb(s: String, stick: Vector3) -> void:
 	_held = stick.normalized() if stick.length() > 0.3 else Vector3.ZERO
 	_held_out = Vector3.ZERO
 	_bound = 0.0
+	_eave = false
 	_go(s)
 	events.append(["grab", 0.0])
 
@@ -507,8 +528,7 @@ func _on_limb(h: float, stick: Vector3, screen: Vector2) -> void:
 		var over := _t - _limb.length
 		var pick := _next_limb(_limb, stick)
 		if not pick.steep():
-			pos = pick.at(minf(0.5, pick.length * 0.5)) + Vector3.UP * pick.ra
-			_haul(pos)
+			_haul(pick.at(minf(0.5, pick.length * 0.5)) + Vector3.UP * pick.ra)
 			return
 		_limb = pick
 		_t = over
@@ -574,16 +594,47 @@ func _on_wall(h: float, stick: Vector3, screen: Vector2) -> void:
 	pos = pos.lerp(_box.world(q, pos.y), clampf(h * 18.0, 0, 1))
 	up = Vector3.UP
 	face = -_n
+	var roof := world.over_head(pos, 1.7, _box) if v.y > 0.0 else null
+	if roof:
+		if not _round_the_eave(roof):
+			pos.y -= v.y * CLIMB * h
+		return
 	if pos.y > _box.y1 - 1.15:
-		_haul(Vector3(pos.x, _box.y1, pos.z) - _n * (HOLD + 0.45))
+		var top := Vector3(pos.x, _box.y1, pos.z) - _n * (HOLD + 0.45)
+		roof = world.over_head(top, 1.7, _box)
+		if roof == null:
+			_haul(top)
+		elif v.y > 0.0 and not _round_the_eave(roof):
+			pos.y = _box.y1 - 1.15
 		return
 	var f := world.floor_at(pos, 0.1)
 	if pos.y <= f.y:
 		pos.y = f.y
 		if v.y < 0.0:
 			_stand()
-	elif pos.y < _box.y0 - 0.8:
-		let_go(1.0)
+	elif pos.y < _box.y0 - 0.7:
+		if _eave: # his hands have the edge, his body follows
+			pos.y += 5.0 * h
+		elif pos.y < _box.y0 - 0.8:
+			let_go(1.0)
+	else:
+		_eave = false
+
+
+## A roof stands out over the wall he climbs: he swings out to its edge and goes
+## on there. False when the edge is too far for his arms.
+func _round_the_eave(roof: SliceWorld.Box) -> bool:
+	var q := roof.local(pos)
+	var out := Vector2(_n.x, _n.z).rotated(roof.yaw)
+	var nl := Vector2(signf(out.x), 0) if absf(out.x) > absf(out.y) else Vector2(0, signf(out.y))
+	var far := roof.h.x - q.x * nl.x if nl.x != 0.0 else roof.h.y - q.y * nl.y
+	if far > 2.4 or roof.y1 - pos.y > 3.4 and far > 1.2:
+		return false
+	_box = roof
+	_eave = true
+	_n = roof.world_dir(nl)
+	_held = Vector3.ZERO
+	return true
 
 
 func _on_cliff(h: float, stick: Vector3, screen: Vector2) -> void:

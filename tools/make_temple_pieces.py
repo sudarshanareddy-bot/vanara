@@ -635,7 +635,233 @@ def lanka_hall(s):
     kalasha(s, 0, 0, 10.5, 1.0)
 
 
+def panel(s, m, w, h, turn, out, flower=True):
+    """A carved field on one side of a block: raised frame, and a lotus in it."""
+    a = m @ Matrix.Rotation(math.pi / 2 * turn, 4, "Z") @ Matrix.Translation((0, -out, 0)) @ Matrix.Rotation(math.pi / 2, 4, "X")
+    e = min(w, h) * .11
+    for x, y, bw, bh in ((0, -h / 2 + e / 2, w, e), (0, h / 2 - e / 2, w, e), (-w / 2 + e / 2, 0, e, h - e * 2), (w / 2 - e / 2, 0, e, h - e * 2)):
+        s.box(x, y, -.03, bw, bh, .07, at=a, bevel=.012)
+    if not flower:
+        return
+    r = min(w, h) * .27
+    s.turned(0, 0, [(r, -.02), (r, .018), (r * .8, .035)], 16, at=a)
+    for i in range(8):
+        p = a @ Matrix.Rotation(math.tau * i / 8, 4, "Z") @ Matrix.Translation((r * .62, 0, .03))
+        s.turned(0, 0, [(r * .3, -.02), (r * .26, .025), (r * .1, .045)], 6, sy=.62, at=p)
+    s.turned(0, 0, [(r * .3, .02), (r * .26, .06), (r * .08, .08)], 8, at=a)
+
+
+def lone_pillar(s):
+    """A pillar left standing where a hall once was: carved blocks, eight-sided shaft,
+    and brackets that still carry the end of a beam."""
+    s.box(0, 0, -1.6, 1.5, 1.5, 1.78, rough=.012)
+    s.slabs(0, 0, [(1.2, 1.2, .16), (1.2, 1.2, .3), (1.32, 1.32, .35), (1.32, 1.32, .45), (1.02, 1.02, .55)])
+    h, z, r = 4.0, .5, .34
+    pillar(s, 0, 0, z, h, r)
+    for a, b in ((.1, .3), (.44, .56), (.7, .8)):
+        for k in range(4):
+            panel(s, Matrix.Translation((0, 0, z + (a + b) / 2 * h)), r * 1.62, (b - a) * h * .8, k, r + .0)
+    top = z + h * 1.0
+    s.box(.12, 0, top, 2.0, .52, .42, rough=.02, bevel=.05)
+    s.solid(0, 0, .75, .75, -2, .2)
+    s.solid(0, 0, .6, .6, .2, .55)
+    s.solid(0, 0, .4, .4, .55, 3.85)
+    s.solid(.1, 0, 1.02, .55, 3.85, top + .42)
+
+
+def lion_pillar(s):
+    """Stambha: a high carved foot, a fluted shaft and a lotus under a stone pot."""
+    s.box(0, 0, -1.6, 1.7, 1.7, 1.75, rough=.01)
+    s.slabs(0, 0, [(1.4, 1.4, .1), (1.4, 1.4, .26), (1.2, 1.2, .32), (1.2, 1.2, 1.2), (1.42, 1.42, 1.28), (1.42, 1.42, 1.4), (1.0, 1.0, 1.5)])
+    for k in range(4):
+        panel(s, Matrix.Translation((0, 0, .76)), 1.0, .74, k, .6)
+    z, r = 1.45, .36
+    s.turned(0, 0, [(r * 1.15, z), (r * 1.15, z + .1), (r, z + .16), (r * .8, z + 2.7)], 16, phase=math.pi / 16)
+    for i in range(16):  # flutes stand proud of the shaft
+        m = Matrix.Rotation(math.tau * i / 16, 4, "Z") @ Matrix.Translation((r * .9, 0, z + .3)) @ Matrix.Rotation(-.029, 4, "Y")
+        s.box(0, 0, 0, .07, .065, 2.25, at=m, bevel=.015)
+    for q in (.2, 1.45, 2.6):
+        k = r * (1.0 - .2 * q / 2.7)
+        s.turned(0, 0, [(k, z + q - .07), (k + .09, z + q - .02), (k + .09, z + q + .03), (k, z + q + .08)], 16)
+    c = z + 2.72
+    s.turned(0, 0, [(.27, c), (.36, c + .08), (.62, c + .3), (.66, c + .38), (.5, c + .42)], 16)
+    for i in range(12):  # petals of the lotus
+        m = Matrix.Rotation(math.tau * i / 12, 4, "Z") @ Matrix.Translation((.5, 0, c + .2)) @ Matrix.Rotation(.75, 4, "Y")
+        s.turned(0, 0, [(.02, -.24), (.13, -.08), (.15, .06), (.02, .24)], 8, sy=.9, at=m @ Matrix.Diagonal((.35, 1, 1, 1)))
+    s.slabs(0, 0, [(.9, .9, c + .4), (1.12, 1.12, c + .5), (1.12, 1.12, c + .62), (.8, .8, c + .68)])
+    kalasha(s, 0, 0, c + .64, .62, 0)
+    s.solid(0, 0, .85, .85, -2, .15)
+    s.solid(0, 0, .7, .7, .15, 1.42)
+    s.solid(0, 0, .38, .38, 1.42, c + .1)
+    s.solid(0, 0, .58, .58, c + .1, c + .66)
+
+
+def temple_wall(s):
+    """What still stands of a temple's outer wall: pilasters, niches with small roofs,
+    the curved eave, and above it the first courses of a tower, broken off."""
+    w, d = 8.0, 1.5
+    plinth(s, 0, 0, w, d, 1.3)
+    s.solid(0, 0, w / 2 + .14, d / 2 + .14, -2, 1.3)
+    z, h = 1.3, 3.5
+    s.box(0, 0, z - .1, w, d - .3, h + .1, bevel=.02)
+    s.solid(0, 0, w / 2, d / 2, 1.3, z + h)
+    for side in (-1, 1):
+        for i in range(9):
+            x = (i / 8 - .5) * (w - .4)
+            if i in (2, 6):  # niche: dark field, frame, little roof
+                s.box(x, side * (d / 2 - .13), z + .35, 1.0, .1, 2.0)
+                for q in (-.5, .5):
+                    s.box(x + q, side * (d / 2 - .06), z + .2, .17, .24, 2.1)
+                s.box(x, side * (d / 2 - .04), z + .1, 1.4, .34, .16)
+                s.box(x, side * (d / 2 - .04), z + 2.3, 1.45, .36, .16)
+                shala(s, x, side * (d / 2 - .1), z + 2.46, 1.0, .19, .62, 0)
+                m = Matrix.Translation((x, side * (d / 2 - .08), z + 1.3)) @ Matrix.Rotation(math.pi / 2 * side, 4, "X")
+                s.turned(0, 0, [(.32, -.02), (.32, .06), (.24, .1)], 16, at=m)
+                for k in range(8):
+                    p = m @ Matrix.Rotation(math.tau * k / 8, 4, "Z") @ Matrix.Translation((.2, 0, .09))
+                    s.turned(0, 0, [(.1, -.02), (.08, .05), (.03, .08)], 6, sy=.6, at=p)
+            else:
+                s.box(x, side * (d / 2 - .1), z, .34, .24, .3)
+                s.box(x, side * (d / 2 - .12), z + .3, .25, .2, 2.4)
+                s.slabs(x, side * (d / 2 - .12), [(.25, .2, z + 2.68), (.42, .32, z + 2.82), (.42, .32, z + 2.95), (.62, .3, z + 3.1), (.62, .3, z + 3.3)])
+    eaves(s, 0, 0, w - .3, d - .2, z + h - .05, .42)
+    s.solid(0, 0, w / 2 + .3, d / 2 + .3, z + h - .1, z + h + .15)
+    y0 = z + h + .12
+    tops = {}
+    for k in range(4):
+        x = -w / 2 + .1
+        while x < w / 2 - .3:
+            l = min(s.r.uniform(.7, 1.5), w / 2 - .1 - x)
+            mid = x + l / 2
+            if k < 4.4 - abs(mid + 1.2) * .95 + s.r.uniform(-.5, .5):
+                s.box(mid, 0, y0 + k * .5, l - .02, d - .25 - k * .1, .49, rough=.03, bevel=.05)
+                for c in range(16):
+                    if x - .05 <= -w / 2 + (c + .5) * w / 16 <= x + l + .05:
+                        tops[c] = y0 + (k + 1) * .5
+            x += l
+    for c, top in tops.items():
+        s.solid(-w / 2 + (c + .5) * w / 16, 0, w / 32, .55, y0, top)
+    for x, y, turn in ((3.4, -1.5, .5), (2.3, -1.9, 1.9), (-3.7, 1.6, .9)):
+        s.box(0, 0, -.1, .9, .7, .5, rough=.04, at=Matrix.Translation((x, y, -.1)) @ Matrix.Rotation(turn, 4, "Z") @ Matrix.Rotation(.2, 4, "Y"))
+
+
+def tower_shrine(s):
+    """A small shrine of the southern kind: one room, and a tower of storeys on it."""
+    plinth(s, 0, .3, 3.7, 3.7, .9)
+    s.solid(0, .3, 2.0, 2.0, -2, .9)
+    z = .9
+    s.box(0, 1.85, z, 3.2, .4, 2.3)
+    s.solid(0, 1.85, 1.6, .22, z, z + 2.3)
+    for sx in (-1, 1):
+        s.box(sx * 1.4, .3, z, .4, 3.1, 2.3)
+        s.solid(sx * 1.4, .3, .22, 1.55, z, z + 2.3)
+        s.box(sx * 1.05, -1.1, z, 1.1, .4, 2.3)
+        s.solid(sx * 1.05, -1.1, .55, .22, z, z + 2.3)
+        s.box(sx * .58, -1.32, z, .14, .12, 1.95)
+        for y in (-.9, -.1, .7, 1.5):
+            s.box(sx * 1.62, y, z, .1, .2, 2.2)
+        s.box(sx * 1.63, .3, z + .4, .1, .55, 1.1)
+        for x in (.8, 1.4):
+            s.box(sx * x, -1.32, z, .18, .1, 2.2)
+    s.box(0, -1.1, z + 1.95, 1.1, .44, .36)
+    s.box(0, -1.35, z + 1.9, 1.3, .1, .16)
+    for x in (-1.2, 0, 1.2):
+        s.box(x, 2.07, z, .2, .1, 2.2)
+    s.turned(0, .5, [(.34, z), (.34, z + .16), (.24, z + .2), (.24, z + .5), (.2, z + .62), (.05, z + .68)], 16)
+    eaves(s, 0, .3, 3.2, 3.2, z + 2.34, .42)
+    s.solid(0, .3, 1.95, 1.95, z + 2.2, z + 2.55)
+    top, w = z + 2.5, 2.75
+    for k in range(3):
+        hh = 1.0 - k * .1
+        storey(s, 0, .3, w, w, top, hh * 1.25, 0.0, k < 2)
+        s.solid(0, .3, w / 2, w / 2, top, top + hh * .9)
+        top += hh * .9
+        w -= .68
+    s.turned(0, .3, [(.52, top), (.52, top + .12), (.78, top + .24), (.76, top + .48), (.55, top + .74), (.16, top + .92)], 8, 0, False, math.pi / 8)
+    kalasha(s, 0, .3, top + .88, .5, 0)
+    s.solid(0, .3, .6, .6, top, top + .9)
+    for i in range(3):
+        s.box(0, -1.85 - i * .34, -.6, 1.5, .4, .6 + .68 - i * .24)
+        s.solid(0, -1.85 - i * .34, .75, .2, -2, .68 - i * .24)
+
+
+def carved_base(s):
+    """The foot of a hall that is gone: mouldings, a frieze of lotuses, and stumps."""
+    w, d = 9.6, 1.6
+    plinth(s, 0, 0, w, d, 1.1)
+    s.box(0, 0, 1.0, w - .1, d - .1, .75, bevel=.02)
+    for side in (0, 2):
+        for i in range(11):
+            m = Matrix.Translation(((i - 5) * .86, 0, 1.44))
+            panel(s, m, .78, .56, side, d / 2 - .04)
+    s.slabs(0, 0, [(w - .1, d - .1, 1.74), (w + .16, d + .16, 1.8), (w + .22, d + .22, 1.94), (w, d, 2.0)])
+    s.solid(0, 0, w / 2 + .1, d / 2 + .1, -2, 2.0)
+    for x, up in ((-3.9, .4), (-1.3, .22), (1.3, .12), (3.9, .3)):
+        pillar(s, x, 0, 2.0, 3.2, .27, upto=up)
+        s.solid(x, 0, .3, .3, 2.0, 2.0 + 3.2 * up)
+
+
+def stone_elephant(s):
+    """An elephant cut from one block, saddle cloth and all, on a low moulded base.
+    The body is our own animal's, standing still (slice/assets/wildlife/elephant.glb)."""
+    import os
+    here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.ops.import_scene.gltf(filepath=here + "/slice/assets/wildlife/elephant.glb")
+    for o in bpy.data.objects:
+        if o.type == "ARMATURE":
+            o.data.pose_position = "REST"
+    vs, fs = [], []
+    deps = bpy.context.evaluated_depsgraph_get()
+    for o in bpy.data.objects:
+        if o.type != "MESH" or len(o.data.polygons) < 100:
+            continue
+        me = o.evaluated_get(deps).to_mesh()
+        n = len(vs)
+        vs += [Matrix.Rotation(-math.pi / 2, 4, "Z") @ o.matrix_world @ v.co for v in me.vertices]
+        fs += [tuple(n + i for i in p.vertices) for p in me.polygons]
+    lo = [min(v[k] for v in vs) for k in range(3)]
+    hi = [max(v[k] for v in vs) for k in range(3)]
+    k = 2.5 / (hi[2] - lo[2])
+    mid = ((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2)
+    w, d = (hi[0] - lo[0]) * k, (hi[1] - lo[1]) * k
+    print("elephant", w, d, len(fs))
+    s.add([((v.x - mid[0]) * k, (v.y - mid[1]) * k, (v.z - lo[2]) * k + .55) for v in vs], fs, soft=True)
+    plinth(s, 0, 0, w + .1, d + .1, .58)
+    s.solid(0, 0, w / 2 + .2, d / 2 + .2, -2, .58)
+    s.solid(0, 0, w * .36, d * .42, .58, 2.6)
+
+
+def stone_lion(s):
+    """The guardian lion again, in Kishkindha's granite, on a lotus base. The
+    figure is the scan of lion_guard; its own photograph is left out."""
+    import os
+    here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.ops.import_scene.gltf(filepath=here + "/slice/assets/build/lion_guard.glb")
+    o = next(o for o in bpy.data.objects if o.type == "MESH")
+    bpy.context.view_layer.objects.active = o
+    m = o.modifiers.new("weld", "WELD")
+    m.merge_threshold = .001
+    m = o.modifiers.new("less", "DECIMATE")
+    m.ratio = .6
+    me = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
+    k = 1.9 / 2.9
+    s.add([((v.x + .12) * k, (v.y + .15) * k, (v.z - .5) * k + .95) for v in (o.matrix_world @ v.co for v in me.vertices)],
+          [tuple(p.vertices) for p in me.polygons], soft=True)
+    s.box(0, 0, -1.6, 1.5, 1.7, 1.76, bevel=.05)
+    s.slabs(0, 0, [(1.3, 1.5, .1), (1.3, 1.5, .28), (1.1, 1.3, .34), (1.1, 1.3, .72), (1.34, 1.54, .8), (1.34, 1.54, .93), (1.2, 1.4, .97)])
+    for t_ in range(4):
+        panel(s, Matrix.Translation((0, 0, .53)), .95 if t_ % 2 == 0 else 1.1, .34, t_, .65 if t_ % 2 == 0 else .55)
+    s.solid(0, 0, .75, .85, -2, .16)
+    s.solid(0, 0, .65, .75, .16, .95)
+    s.solid(0, .1, .42, .6, .95, 2.2)
+    s.solid(0, -.25, .3, .35, 2.2, 2.85)
+
+
 PIECES = {
+    "lion_seated": (stone_lion, 1), "elephant_stone": (stone_elephant, 1),
+    "pillar": (lone_pillar, 2), "pillar_carved": (lion_pillar, 1), "wall": (temple_wall, 5), "shrine_carved": (tower_shrine, 1), "carved_base": (carved_base, 4),
     "mandapa": (lambda s: hall(s, False), 3), "mandapa_ruin": (lambda s: hall(s, True), 8), "hill_shrine": (hill_shrine, 1),
     "lamp_tower": (lamp_tower, 1), "well": (well, 2), "balance_gate": (balance_gate, 1), "steps": (ghat, 4), "tank": (tank, 5),
     "court_wall": (lambda s: court_wall(s, False), 6), "court_wall_broken": (lambda s: court_wall(s, True), 7), "cave": (cave, 1),

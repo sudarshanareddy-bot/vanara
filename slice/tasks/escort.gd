@@ -49,6 +49,11 @@ func start() -> void:
 	ward.fell.connect(_lost)
 
 
+## The one who is seen speaking: his twin of the story until he sets out.
+func _voice() -> Node3D:
+	return who if is_instance_valid(who) and who.visible else null
+
+
 func goals() -> Array:
 	if done or waits() or who == null:
 		return []
@@ -69,7 +74,7 @@ func _step_in() -> void:
 		lv.story.take_over(_twin).queue_free()
 		_enter()
 		if d.asks != "":
-			lv.hud.say(d.name, d.asks, 5.0)
+			lv.hud.say(d.name, d.asks, 5.0, _voice())
 
 
 ## At the end of the way he who is no climber stands there until the story has
@@ -103,7 +108,7 @@ func tick(dt: float) -> bool:
 		if not entered and far < 9.0:
 			_enter()
 			if d.asks != "":
-				lv.hud.say(d.name, d.asks, 5.0)
+				lv.hud.say(d.name, d.asks, 5.0, _voice())
 		if far < 2.8 and h.mover.grounded():
 			lv.tip = "[s_interact]  " + (d.begin if d.begin != "" else "Go with %s" % d.name)
 			if Input.is_action_just_pressed("s_interact") and h.input_enabled:
@@ -116,7 +121,7 @@ func tick(dt: float) -> bool:
 		if _leg >= int(w.at) and not w in _sent:
 			_sent.append(w)
 			_all.append_array(_send_wave(w.guards, ward))
-			lv.hud.say(d.name, d.danger, 3.0)
+			lv.hud.say(d.name, d.danger, 3.0, _voice())
 	if d.rides:
 		return _ride(dt)
 	var afraid := _foe_near()
@@ -125,7 +130,7 @@ func tick(dt: float) -> bool:
 		afraid = false # he does not cower for ever because somebody growls far off
 	_far_t = _far_t + dt if far > 14.0 else 0.0
 	if _far_t > 1.0 and _far_t - dt <= 1.0:
-		lv.hud.say(d.name, d.waits, 2.5)
+		lv.hud.say(d.name, d.waits, 2.5, _voice())
 	if afraid:
 		who.play_clip("Crouch_Idle", 0.25)
 	elif far > 14.0:
@@ -135,7 +140,7 @@ func tick(dt: float) -> bool:
 		_walk(dt)
 	if _leg >= d.path.size():
 		if d.thanks != "":
-			lv.hud.say(d.name, d.thanks, 5.0)
+			lv.hud.say(d.name, d.thanks, 5.0, _voice())
 		_finish()
 		return false
 	lv.hud.objective("%s    %s %d%%" % [d.goal, d.name, ceili(100.0 * ward.hp / ward.max_hp)])
@@ -166,7 +171,7 @@ func _ride(dt: float) -> bool:
 		who.position = lv.world.collide(h.position + Vector3(1.1, 0, 0.6), 0.4).p
 		who.play_clip("Idle", 0.2)
 		if d.thanks != "":
-			lv.hud.say(d.name, d.thanks, 5.0)
+			lv.hud.say(d.name, d.thanks, 5.0, _voice())
 		_finish()
 		return false
 	lv.hud.objective(d.goal)

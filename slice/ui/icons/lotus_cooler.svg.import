@@ -2,19 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://6bqgjt7h1j"
-path="res://.godot/imported/pillar_carved_Image_0.jpg-32359e2680749c9097f620d69e53e8f3.ctex"
+uid="uid://453bfag0q2wv"
+path="res://.godot/imported/lotus_cooler.svg-4462485502b5774ed0d3e6e720e9065a.ctex"
 metadata={
 "vram_texture": false
-}
-generator_parameters={
-"md5": "3203a41742edde71645cd393d52cef19"
 }
 
 [deps]
 
-source_file="res://slice/assets/build/pillar_carved_Image_0.jpg"
-dest_files=["res://.godot/imported/pillar_carved_Image_0.jpg-32359e2680749c9097f620d69e53e8f3.ctex"]
+source_file="res://slice/ui/icons/lotus_cooler.svg"
+dest_files=["res://.godot/imported/lotus_cooler.svg-4462485502b5774ed0d3e6e720e9065a.ctex"]
 
 [params]
 
@@ -27,7 +24,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 mipmaps/preserve_alpha_test_coverage=false
 mipmaps/alpha_test_threshold=0.5
@@ -44,3 +41,6 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
+svg/scale=1.0
+editor/scale_with_editor_scale=false
+editor/convert_colors_with_editor_theme=false

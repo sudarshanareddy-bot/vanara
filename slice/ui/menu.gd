@@ -41,7 +41,7 @@ const MOVES := [
 		["[s_heavy]", "Sling: hold for a far, hard shot"],
 	]],
 	["Stealth", [
-		["[s_crouch]", "Crouch; tall leaves hide you"],
+		["[s_crouch]", "Crouch; among tall leaves nobody sees you"],
 		["[s_call]", "Call like a koel: one guard comes to look"],
 		["[s_interact]", "Silent takedown: from behind, leaves or above"],
 	]],

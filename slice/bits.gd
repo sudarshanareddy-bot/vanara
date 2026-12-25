@@ -50,7 +50,7 @@ func _init() -> void:
 		o.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		o.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 		var mat := ShaderMaterial.new()
-		mat.shader = _shader("shines" if k in SHINES else "stain" if k == "print" else "smoke" if k == "puff" else "water" if k == "ripple" else "")
+		mat.shader = _shader("rim" if k in ["halo", "wave"] else "shines" if k in SHINES else "stain" if k == "print" else "smoke" if k == "puff" else "water" if k == "ripple" else "")
 		mat.set_shader_parameter("shape", SHAPE[k])
 		o.material_override = mat
 		o.visible = false
@@ -163,8 +163,14 @@ static func _shader(how: String) -> Shader:
 		match how:
 			"shines":
 				code = code.replace("specular_disabled", "unshaded")
-			"smoke":
-				code = code.replace("cull_disabled", "cull_back, depth_draw_never").replace("ALBEDO = tint;", "ALBEDO = tint; ALPHA = smoothstep(0.22, 0.95, clamp(dot(normalize(round_), VIEW), 0.0, 1.0)) * fade * 0.62;") # thick in its middle, nothing at its edge
+			"rim": # a front of light, bright on its crest and gone at both feet
+				code = code.replace("specular_disabled", "unshaded, depth_draw_never").replace("ALBEDO = tint;", "ALBEDO = tint; ALPHA = band * band * fade * 0.55;")
+			"smoke": # a soft cloud that always faces the eye: thick in its middle, ragged at its edge
+				code = code.replace("cull_disabled", "cull_disabled, depth_draw_never")
+				code = code.replace("p = m * p * size * big + way;", "vec2 flat_ = mat2(vec2(cos(a), sin(a)), vec2(-sin(a), cos(a))) * p.xy; cloud = vec3(p.xy * 2.0, luck); p = (vec3(VIEW_MATRIX[0].x, VIEW_MATRIX[1].x, VIEW_MATRIX[2].x) * flat_.x + vec3(VIEW_MATRIX[0].y, VIEW_MATRIX[1].y, VIEW_MATRIX[2].y) * flat_.y + vec3(VIEW_MATRIX[0].z, VIEW_MATRIX[1].z, VIEW_MATRIX[2].z) * 0.45) * size * big * 1.5 + way;")
+				code = code.replace("n = m * n;", "n = vec3(0.0, 1.0, 0.0);")
+				code = code.replace("varying vec3 tint;", "varying vec3 tint;\nvarying vec3 cloud;\nfloat lump(vec2 q) { return sin(q.x * 3.1 + sin(q.y * 2.3)) * sin(q.y * 3.7 + sin(q.x * 1.9)) * 0.5 + sin(q.x * 6.7 + q.y * 5.3) * 0.18; }")
+				code = code.replace("ALBEDO = tint;", "float far_ = length(cloud.xy) + lump(cloud.xy * 1.3 + cloud.z * 40.0) * 0.28; ALBEDO = tint; ALPHA = smoothstep(0.92, 0.12, far_) * fade * 0.6;")
 			"water": # a swell, not a hoop
 				code = code.replace("specular_disabled", "depth_draw_never").replace("ALBEDO = tint;", "ALBEDO = tint; ALPHA = band * band * fade * 0.38;").replace("ROUGHNESS = 1.0", "ROUGHNESS = 0.15")
 			"stain":
@@ -181,13 +187,9 @@ static func _mesh(kind: String) -> ArrayMesh:
 	rng.seed = 11
 	var tris: Array[Vector3] = []
 	match kind:
-		"puff": # a lump of twenty faces, no two alike
-			var g := (1.0 + sqrt(5.0)) / 2.0
-			var v: Array[Vector3] = []
-			for q in [[-1, g, 0], [1, g, 0], [-1, -g, 0], [1, -g, 0], [0, -1, g], [0, 1, g], [0, -1, -g], [0, 1, -g], [g, 0, -1], [g, 0, 1], [-g, 0, -1], [-g, 0, 1]]:
-				v.append(Vector3(q[0], q[1], q[2]).normalized() * rng.randf_range(0.38, 0.56))
-			for f in [[0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11], [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8], [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9], [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1]]:
-				tris.append_array([v[f[0]], v[f[1]], v[f[2]]])
+		"puff": # turned to the eye by the shader
+			for q in [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]:
+				tris.append(Vector3(q[0], q[1], 0) * 0.5)
 		"shard": # a splinter of stone or wood
 			var v: Array[Vector3] = [Vector3(0, 0.62, 0.05), Vector3(0.3, -0.2, 0.22), Vector3(-0.34, -0.12, 0.16), Vector3(0.04, -0.3, -0.34), Vector3(0.1, -0.5, 0.0)]
 			for f in [[0, 1, 2], [0, 3, 1], [0, 2, 3], [4, 2, 1], [4, 1, 3], [4, 3, 2]]:

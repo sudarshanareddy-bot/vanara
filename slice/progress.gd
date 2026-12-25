@@ -127,10 +127,8 @@ func go_on() -> void:
 	lv.devotion.recall()
 	lv.checkpoint = _safe(r.at)
 	h.revive(lv.checkpoint)
+	lv.woke_at = h.position
 	h.invuln = 0.0
-	for m in lv.missions:
-		if m.entered and not m.done and m.area_dist(lv.checkpoint) < 8.0:
-			h.crouching = true
 	going = true
 	_wanted = false
 

@@ -60,6 +60,9 @@ func _ready() -> void:
 				m.visible = false
 	if probe:
 		_ready_probe()
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("out="): # a folder of its own, for several films at a time
+			kind += "_" + a.substr(4)
 	for one in scene.split(","): # several scenes in one go, each in its own folder
 		n = 0
 		folder = one + kind
@@ -243,7 +246,7 @@ func _frame(d: Vector3) -> void:
 			lv.process_mode = Node.PROCESS_MODE_PAUSABLE
 		if n % 48 == 0:
 			print("frame %d: %d k triangles, %d draws" % [n, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1000, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
-		get_viewport().get_texture().get_image().save_jpg("res://shots/moves/%s/%04d.jpg" % [folder, n], 0.92)
+		get_viewport().get_texture().get_image().save_jpg("res://shots/moves/%s/%s.jpg" % [folder, _name if _name else "%04d" % n], 0.92)
 	if "tell" in OS.get_cmdline_user_args(): # what is going on, in words
 		var near := ""
 		for foe in lv.demons:
@@ -421,3 +424,76 @@ func _one_tree(want: String, seen: Dictionary) -> void:
 	await _hold(-d, 0.9)
 	await _wait(0.3)
 	h.hp = h.max_hp
+
+
+## Through the low plants where they stand thickest: he walks, stops, runs back,
+## stands. Only what his body meets may move.
+func _brush() -> void:
+	seed(5)
+	var low: Array = []
+	for k in lv._mm:
+		if k.begins_with("k_fern") or k == "k_bush" or k == "k_ixora":
+			for e in lv._mm[k]:
+				for xf: Transform3D in e.list:
+					low.append(Vector2(xf.origin.x, xf.origin.z))
+	var best := Vector2.ZERO
+	var most := -1
+	var way := Vector2(1, -1).normalized() # across the picture
+	for i in 900:
+		var a := Vector2(lv.plan.start.x, lv.plan.start.z) + Vector2(randf_range(-22, 22), randf_range(-8, 40))
+		var n := 0
+		for q: Vector2 in low:
+			if absf(q.x - a.x) < 9.0 and absf(q.y - a.y) < 9.0 and Geometry2D.get_closest_point_to_segment(q, a, a + way * 7.0).distance_to(q) < 0.8:
+				n += 1
+		for k in 8:
+			var q := a + way * float(k)
+			if lv.world.grad(q.x, q.y).length() > 0.5 or lv.world.collide(Vector3(q.x, lv.height_at(q.x, q.y), q.y), 0.5).n != Vector3.ZERO:
+				n = -1
+		if n > most:
+			most = n
+			best = a
+	print("BRUSH from ", best, " past ", most, " plants")
+	for d in lv.demons:
+		d.hide()
+		d.position.y -= 200.0
+	h.mover.pos = Vector3(best.x, lv.height_at(best.x, best.y), best.y)
+	await _at(h.mover.pos)
+	var was := step
+	step = 9999
+	await _wait(0.6)
+	step = was
+	var on := Vector3(way.x, 0, way.y)
+	await _hold(on, 1.1)
+	await _wait(0.9)
+	await _hold(-on, 0.9)
+	await _wait(0.8)
+
+
+## One picture at the place of every task of the level, as he would first see it
+## (at=x,z: only there), to look a whole journey over in a few minutes.
+func _tour() -> void:
+	var spots: Array = [[lv.plan.start.x, lv.plan.start.z]]
+	for m in lv.missions:
+		spots.append(m.d.entry)
+	if not lv.plan.boss.is_empty():
+		spots.append([lv.plan.boss_at.x - 9.0, lv.plan.boss_at.z - 9.0])
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("at="):
+			var p := a.substr(3).split(",")
+			spots = [[float(p[0]), float(p[1])]]
+	for s: Array in spots:
+		var p := lv.world.collide(Vector3(s[0], lv.height_at(s[0], s[1]), s[1]), 0.6).p as Vector3
+		h.mover.pos = Vector3(p.x, lv.height_at(p.x, p.z), p.z)
+		h.hp = h.max_hp
+		step = 9999
+		await _at(h.mover.pos)
+		await _wait(1.0)
+		n = 0
+		step = 1
+		_name = "%02d" % _tours
+		_tours += 1
+		await _frame(Vector3.ZERO)
+
+
+var _tours := 0
+var _name := ""

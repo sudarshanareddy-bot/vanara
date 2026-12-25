@@ -198,11 +198,11 @@
 		{"id": "drip", "name": "The Dripping Hall", "at": [16.5, 69], "wake": [14.5, 69.2]}
 	],
 	"buildings": [
-		["pillar", 7, 36, 0.4, 0.95],
-		["pillar", -7, 30, 0.4, 0.95],
-		["pillar", 2, 58, 0.4, 0.95],
-		["pillar", -14, 65, 0.4, 0.95],
-		["pillar", 13, 97, 0.4, 0.95],
+		["pillar_carved", 7, 36, 0.4, 0.95],
+		["pillar_carved", -7, 30, 0.4, 0.95],
+		["pillar_carved", 2, 58, 0.4, 0.95],
+		["pillar_carved", -14, 65, 0.4, 0.95],
+		["pillar_carved", 13, 97, 0.4, 0.95],
 		["relief_wall", 0.0, 47.0, 3.14, 1.0],
 		["carved_base", -6.0, 78.0, 3.14, 1.0],
 		["doorway", 22.0, 92.0, -1.57, 1.2],

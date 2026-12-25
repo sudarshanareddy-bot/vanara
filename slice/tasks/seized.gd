@@ -55,7 +55,7 @@ func tick(dt: float) -> bool:
 		_up += dt
 		lift = HEIGHT * (1.0 - pow(1.0 - clampf((_up - 0.25) / 1.1, 0.0, 1.0), 2.0))
 	h.position = _spot + Vector3(0, lift, 0)
-	h.play_clip("Idle" if lift <= 0.0 else "NinjaJump_Idle", 0.2)
+	h.play_clip("Idle" if lift <= 0.0 else "Leap_Fly", 0.2)
 	l.sink = 0.28 * smoothstep(0.0, 0.22, _up) if lift <= 0.0 and _up >= 0.0 else 0.0
 	for i in _men.size():
 		var m := _men[i]
@@ -70,7 +70,7 @@ func tick(dt: float) -> bool:
 			at.y = maxf(at.y, h.position.y - 0.62 - 0.12 * i)
 		m.position = at
 		m.rotation.y = atan2(-way.x, -way.z)
-		m.play_clip("Jog_Fwd" if near < 0.97 else ("NinjaJump_Idle" if lift > 0.0 else "Push"), 0.2)
+		m.play_clip("Jog_Fwd" if near < 0.97 else ("Leap_Fly" if lift > 0.0 else "Push"), 0.2)
 		if _up > 1.35:
 			SliceLimbs.on(m.skel).rest()
 		elif near > 0.9:

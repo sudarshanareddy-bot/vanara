@@ -75,6 +75,7 @@ static var new_look := true
 var look: AngadaLook
 var _last_facing := 0.0
 var mover: SliceMover
+var _dive_streak := 0.0 ## how long the streak of a leaping strike still hangs in the air once he is down
 var land_lock := 0.0 ## a heavy landing roots him for a moment
 var shadow: MeshInstance3D ## shows where he will come down
 
@@ -256,7 +257,9 @@ func _stick() -> Vector2:
 	if not input_enabled:
 		return Vector2.ZERO
 	var v := Input.get_vector("s_left", "s_right", "s_up", "s_down")
-	return Vector2(v.x, -v.y) if v.length() >= 0.15 else Vector2.ZERO
+	if v.length() < 0.15:
+		return Vector2.ZERO
+	return Vector2(v.x, -v.y).rotated(level.view_turn()) # when he hangs from his tail the picture may be turned
 
 
 func _hands_free(yes: bool) -> void:
@@ -299,6 +302,10 @@ func tick(dt: float) -> void:
 	dodge_cd = maxf(0.0, dodge_cd - dt)
 	power_cd = maxf(0.0, power_cd - dt)
 	land_lock = maxf(0.0, land_lock - dt)
+	if _dive_streak > 0.0 and not mover.plunging: # down again, or struck out of the air
+		_dive_streak -= dt
+		if _dive_streak <= 0.0 and not attacking():
+			arsenal_trail(false)
 	call_cd = maxf(0.0, call_cd - dt)
 	if poison > 0.0:
 		var sip := minf(poison, 3.0 * dt)
@@ -430,7 +437,7 @@ func _buttons(move: Vector3, dt: float) -> void:
 	if Input.is_action_just_pressed("s_interact") and _act():
 		return
 	if hold_crouch:
-		crouch(Input.is_action_pressed("s_crouch") or _ducks)
+		crouch(Input.is_action_pressed("s_crouch"))
 	elif Input.is_action_just_pressed("s_crouch"):
 		crouch(not crouching)
 	if SliceKeys.just("s_call"):
@@ -538,7 +545,7 @@ func jump(move: Vector3) -> void:
 func _show(what: String, v: float) -> void:
 	match what:
 		"jump", "leap":
-			play_action("NinjaJump_Start", 1.9, 0.06)
+			play_action("Leap_Up", 1.0, 0.05)
 			level.audio.play_at("swing1", global_position, -12.0, 0.8)
 			SliceFx.burst(level, mover.pos + Vector3(0, 0.1, 0), "dust", Vector3.UP, 0.5)
 		"double":
@@ -566,7 +573,7 @@ func _show(what: String, v: float) -> void:
 			play_action("Backflip" if v > 6.0 else "Tumble", 2.9, 0.08)
 			level.audio.play_at("swing2", global_position, -7.0, 1.1)
 		"hoist":
-			play_action("NinjaJump_Start", 2.6, 0.08)
+			play_action("Leap_Up", 1.4, 0.08)
 		"splash":
 			stop_action()
 			level.audio.play_at("slam", mover.pos, -10.0, 1.6)
@@ -586,8 +593,8 @@ func _show(what: String, v: float) -> void:
 				level.noise(mover.pos, SliceSenses.LANDING)
 			elif v > 1.2:
 				SliceFx.burst(level, mover.pos + Vector3(0, 0.1, 0), "dust", Vector3.UP, 0.5)
-				play_action("NinjaJump_Land", 2.6, 0.05)
-				action_left = 0.16
+				play_action("Leap_Land", 1.3, 0.05)
+				action_left = 0.26
 			else:
 				stop_action()
 		"slam":
@@ -624,7 +631,7 @@ func _animate(move: Vector3, dt: float) -> void:
 				return
 			if move.length() > 0.1 and land_lock <= 0.0:
 				turn_towards(move, dt, 16.0)
-				if action in ["NinjaJump_Land", "Land_Hero", "NinjaJump_Start", "Tumble"]:
+				if action in ["Leap_Land", "Land_Hero", "Leap_Up", "Tumble"]:
 					stop_action()
 				if crouching:
 					play_clip("Crouch_Fwd", 0.2, 1.7 * move.length())
@@ -649,7 +656,7 @@ func _animate(move: Vector3, dt: float) -> void:
 		"air":
 			if move.length() > 0.1:
 				turn_towards(move, dt, 9.0)
-			play_clip("Freefall" if mover.vel.y < -17.0 else "NinjaJump_Idle", 0.2)
+			play_clip("Freefall" if mover.vel.y < -17.0 else ("Leap_Fly" if mover.vel.y > -3.0 else "Leap_Fall"), 0.18)
 		"limb", "wall", "cliff":
 			var v := mover.climbing
 			var way := v.y if absf(v.y) > 0.1 else absf(v.x)
@@ -776,6 +783,7 @@ func start_attack(heavy := false) -> void:
 			play_action("Overhead_Slam", 2.6, 0.06)
 			action_left = 9.0
 			arsenal_trail(true)
+			_dive_streak = 0.12
 			level.audio.play_at("swing2", global_position, -4.0, 0.8)
 		return
 	if attacking():
@@ -854,6 +862,11 @@ func _begin_move(id: String, keep_aim := false) -> void:
 		target = level.mark.foe if gap < reach + mv.get("lunge", 0.0) + 0.6 else null
 	elif finishing.is_empty() or not is_instance_valid(target):
 		target = _pick_target(aim, reach + mv.get("lunge", 0.0), 40.0 if mv.get("shape", "") == "shot" else 60.0)
+	if target == null and finishing.is_empty() and not level.mark.on() and mv.get("shape", "") != "shot":
+		# nobody where he points, but somebody within a step: he means him, unless he is walking away
+		var near := _pick_target(aim, minf(reach + mv.get("lunge", 0.0), 3.6), 180.0)
+		if near and (_stick().length() < 0.3 or vel.dot(near.position - position) > 0.0):
+			target = near
 	lunge = Vector3.ZERO
 	var windup: float = maxf((mv.hit - mv.from) / mv.wind, 0.05)
 	if target:
@@ -1311,7 +1324,7 @@ func crouch(on: bool) -> void:
 		drop_palm()
 
 
-## Crouching in leaves, not striking or rolling: nobody sees him.
+## Only the crouch button makes him crouch. Crouching in leaves, not striking or rolling: nobody sees him.
 func hidden() -> bool:
 	return hide_t > 0.2
 
@@ -1322,7 +1335,6 @@ func in_crown() -> bool:
 
 
 func _sneak(dt: float) -> void:
-	_duck(dt)
 	if crouching and (mover.on_climb() or mover.state in ["swim", "hang", "hoist"]):
 		crouching = false
 	var in_leaves: bool = crouching and mover.grounded() and mover.floor_kind in ["land", "box"] and not attacking() and dodge_t <= 0.0 and level.world.cover_at(position.x, position.z)
@@ -1336,47 +1348,8 @@ func _sneak(dt: float) -> void:
 	_sink(dt)
 
 
-var _ducks := false ## did he crouch by himself?
-var _stays_up := false ## the player stood him up in these leaves
-var _bare_t := 0.0
-var _was_low := false
 var _shade := 0.0
 static var _shade_mat: ShaderMaterial
-
-
-## In tall leaves near a guard who has not seen him he crouches by himself, and
-## stands up again behind them. The crouch button still has the last word.
-func _duck(dt: float) -> void:
-	var leaves: bool = mover.grounded() and level.world.cover_at(position.x, position.z)
-	_bare_t = 0.0 if leaves else _bare_t + dt
-	if _bare_t > 0.3:
-		_stays_up = false
-	elif _was_low and not crouching: # he was stood up: let him stand
-		_stays_up = true
-	_was_low = crouching
-	if _ducks:
-		if not crouching: # he struck, was hit, or the player stood him up
-			_ducks = false
-			_stays_up = leaves
-		elif _bare_t > 0.3:
-			crouch(false)
-			_ducks = false
-	elif leaves and not crouching and not _stays_up and input_enabled and not attacking() and dodge_t <= 0.0 and takedown.is_empty() and finishing.is_empty() and level.loose.held == null and _guards_near():
-		crouch(true)
-		_ducks = crouching
-
-
-## Is somebody close who does not know of him, and nobody who does?
-func _guards_near() -> bool:
-	var some := false
-	for d in level.demons:
-		if not is_instance_valid(d) or d.dead or not d.visible or d.state == "dormant" or d.group == "boss":
-			continue
-		var far: float = d.position.distance_to(position)
-		if not d.unaware() and far < 30.0:
-			return false
-		some = some or d.unaware() and far < 24.0
-	return some
 
 
 ## Hidden, his colours sink into the shade of the leaves.
@@ -1471,7 +1444,7 @@ func _tick_grab(dt: float) -> void:
 			var fall: Tween = d.create_tween().set_parallel()
 			fall.tween_property(d.model, "rotation:x", 0.0, 0.5)
 			fall.tween_property(d.model, "position:y", 0.0, 0.5)
-			crouching = true
+			crouching = k.low # as the player had him
 			k.back = position
 	elif k.t < 1.42:
 		# lets him down where he stood, stepping back from under him
@@ -1520,7 +1493,7 @@ func _begin_takedown(q: Dictionary) -> void:
 	invuln = 2.5
 	if q.has("beside"):
 		var way: Vector3 = (d.position - position) * Vector3(1, 0, 1)
-		takedown.merge({"beside": true, "from": position, "leaves": hidden(), "way": way.normalized() if way.length() > 0.1 else forward()})
+		takedown.merge({"beside": true, "from": position, "leaves": hidden(), "low": crouching, "way": way.normalized() if way.length() > 0.1 else forward()})
 		play_clip("Crouch_Idle", 0.15)
 		level.close_up(1.4)
 		return
@@ -1663,6 +1636,8 @@ func take_hit(dmg: float, from: Vector3, magic := false) -> bool:
 	if level.stage == "boss" and level.arena: # who falls often at one stage is hit a little softer
 		dmg *= 1.0 - 0.1 * mini(level.arena.falls, 4)
 	dmg = level.devotion.soften(dmg, from, magic)
+	if level.bag.ward > 0.0:
+		dmg *= 0.67
 	if dmg <= 0.0:
 		return false
 	var firm: bool = level.devotion.has("stance") and mover.grounded() and velocity_flat() < 0.6
@@ -1754,7 +1729,7 @@ func out_of_net(at: Vector3) -> void:
 	land_lock = 0.3
 	invuln = maxf(invuln, 1.0)
 	stop_action()
-	play_action("NinjaJump_Land", 1.2, 0.05)
+	play_action("Leap_Land", 1.2, 0.05)
 
 
 ## A poisoned dart: slow, but a salve or the balm ends it.

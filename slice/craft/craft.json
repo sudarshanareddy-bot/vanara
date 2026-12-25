@@ -6,7 +6,7 @@
 		"  a new good        a line in goods, a picture slice/ui/icons/<icon>.svg and, if it should look its own, a model in goods.gd",
 		"  a new improvement a recipe with improves = a weapon, force = how much harder it hits, and any of: spears, bleed, far",
 		"  a new weapon      a recipe with weapon = true, its blows in moveset.gd (M and KIT) and its model in goods.gd",
-		"  a new medicine    a line in medicines: heals at once, mends = petals' worth over so many seconds, swift = seconds of quick feet",
+		"  a new medicine    a line in medicines: heals at once, mends = petals' worth over so many seconds, swift = seconds of quick feet, ward = seconds in which blows hurt a third less, bhakti = devotion it brings (and it ends poison)",
 		"  a new trap        a recipe of kind trap: its line \"trap\" is what a level would write to place it (slice/traps); add its id to TRAPS in bag.gd",
 		"Never rename an id: saves use it."
 	],
@@ -19,7 +19,8 @@
 		"iron": {"name": "Iron scrap", "most": 12},
 		"sap": {"name": "Banyan sap", "most": 8},
 		"leaf": {"name": "Banana leaf", "most": 8},
-		"neem": {"name": "Neem leaves", "most": 8}
+		"neem": {"name": "Neem leaves", "most": 8},
+		"lotus": {"name": "Lotus petals", "most": 8}
 	},
 	"trees": {
 		"mango": {"name": "Mango tree", "kinds": ["k_mango"], "way": "kick", "say": "Shake the mango tree", "gives": {"mango": 3, "softwood": 1}, "again": 90,
@@ -41,13 +42,17 @@
 		"wild": {"name": "Old forest tree", "kinds": ["island_tree"], "way": "kick", "say": "Break off a dead bough", "gives": {"hardwood": 2}, "again": 90,
 			"lore": "Vanaras fought with what the forest gave them. In the war of Lanka they tore up whole trees and swung them.", "tells": "A hard kick brings down heavy boughs."},
 		"rock": {"name": "Mossy rock", "kinds": ["rock_moss_set_01"], "way": "break", "say": "Break off a stone", "gives": {"stone": 1}, "again": 60, "low": true,
-			"lore": "Stones and boulders were the vanaras' first weapons, and later the bridge to Lanka.", "tells": "Strike it for stones."}
+			"lore": "Stones and boulders were the vanaras' first weapons, and later the bridge to Lanka.", "tells": "Strike it for stones."},
+		"lotus": {"name": "Lotus", "kinds": ["k_lotus"], "way": "pluck", "say": "Gather lotus petals", "gives": {"lotus": 2}, "again": 90, "low": true,
+			"lore": "The lotus grows out of mud and stays clean. Valmiki's Pampa lake is full of them, and Rama walks beside it thinking of Sita.", "tells": "Its petals cool the blood and calm the mind."}
 	},
 	"medicines": {
 		"salve": {"name": "Neem salve", "tell": "Heals more than half of you at once.", "most": 0},
 		"mango": {"name": "Mango", "tell": "Sweet and quick: one petal back.", "most": 8, "heals": 10},
 		"balm": {"name": "Banyan balm", "tell": "Closes wounds slowly, even while you fight.", "most": 4, "mends": 60, "over": 12},
-		"coconut": {"name": "Coconut water", "tell": "Quick feet: you run faster and dodge twice as often.", "most": 4, "swift": 20}
+		"coconut": {"name": "Coconut water", "tell": "Quick feet: you run faster and dodge twice as often.", "most": 4, "swift": 20},
+		"lotus_cooler": {"name": "Lotus cooler", "tell": "Ends poison and calms the mind: a third of your Bhakti comes back.", "most": 4, "bhakti": 35},
+		"bark": {"name": "Mango-bark paste", "tell": "Toughens the skin: blows hurt a third less for a while.", "most": 4, "ward": 25}
 	},
 	"food": {
 		"banana": {"name": "Banana", "heals": 6}
@@ -74,6 +79,10 @@
 			"tell": "Heals more than half of you at once. Lamps refill it too.", "lore": "Neem paste is a very old Indian remedy for the skin."},
 		{"id": "balm", "kind": "medicine", "name": "Banyan balm", "needs": {"sap": 1, "leaf": 1}, "makes": 1,
 			"tell": "Six petals come back over twelve seconds, even while you fight.", "lore": "Ayurveda has long used the banyan's milky sap on cracked skin and sores."},
+		{"id": "lotus_cooler", "kind": "medicine", "name": "Lotus cooler", "needs": {"lotus": 2, "leaf": 1}, "makes": 1,
+			"tell": "Ends poison at once and brings back a third of your Bhakti.", "lore": "In Ayurveda the lotus is a cooling plant, given for fever and burning thirst."},
+		{"id": "bark", "kind": "medicine", "name": "Mango-bark paste", "needs": {"softwood": 1, "sap": 1}, "makes": 1,
+			"tell": "For twenty-five seconds every blow hurts a third less. Put it on before a hard fight.", "lore": "Mango bark is astringent: it tightens the skin. Village healers still use it on wounds."},
 		{"id": "vine_snare", "kind": "trap", "name": "Vine snare", "needs": {"rope": 2, "bamboo": 1}, "makes": 1, "trap": {"kind": "snare", "holds": 7.0, "heavy": 3.0},
 			"tell": "Whoever steps in it is swung up and hangs there. Lead them over it, or lay fruit beside it.",
 			"lore": "Hunters of the forest tied such snares to a bent sapling. Vanaras learned them the hard way."},

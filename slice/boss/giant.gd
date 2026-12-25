@@ -496,7 +496,7 @@ func _mount(h: SliceHero, where: Array) -> void:
 	h.stop_action()
 	h.dodge_t = 0.0
 	h._hands_free(true)
-	h.play_clip("NinjaJump_Idle", 0.08)
+	h.play_clip("Leap_Fly", 0.08)
 	level.hud.coach.visible = false
 	level.hud.point_at = Vector3.INF
 	for m: MeshInstance3D in _marks:
@@ -982,7 +982,7 @@ func _picture(h: SliceHero, p: Vector3, dt: float) -> void:
 		_side = best
 	_turned = _turned.lerp(_side, clampf(dt * 3.5, 0, 1))
 	if h.hp > 0.0:
-		level.frame_shot(_level_eye(_eye_at(p, _turned), see, dt), see, 58.0, clampf(dt * 5.0, 0, 1), 1.8)
+		level.frame_shot(_level_eye(_eye_at(p, _turned), see, dt), see, 58.0, clampf(dt * 5.0, 0, 1), 3.2)
 
 
 var _heading := Vector3.ZERO ## from him to the eye, flat

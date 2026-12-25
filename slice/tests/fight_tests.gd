@@ -26,7 +26,30 @@ func run(tests: Node, level: SliceLevel) -> void:
 	await _seen_kill()
 	await _swing()
 	await _dodge_out()
+	await _on_a_head()
 	await _kinds()
+
+
+## He comes down on somebody's head: he slides off beside him at once.
+func _on_a_head() -> void:
+	h.revive(Vector3(0, 0, 3))
+	await _wait(0.3)
+	var d := _foe(h.position + Vector3(4, 0, 0))
+	await _wait(0.1)
+	h.mover.pos = d.position + Vector3(0, 3.0, 0)
+	h.position = h.mover.pos
+	h._shown = h.position
+	h.mover.vel = Vector3.ZERO
+	h.mover._go("air")
+	var over := 0.0
+	var highest := 0.0
+	for i in 90:
+		await _wait(1.0 / 60.0)
+		var flat := Vector2(h.position.x - d.position.x, h.position.z - d.position.z).length()
+		highest = maxf(highest, h.position.y - d.position.y)
+		if flat < 0.35 and h.position.y - d.position.y > 0.3:
+			over += 1.0 / 60.0
+	t._check(highest > 2.0 and over < 0.5 and h.position.distance_to(d.position) > 0.6 and h.mover.grounded() and absf(h.position.y - d.position.y) < 0.6, "nobody stands on a head (from %.1f m, %.2f s above it, %.1f high at the end, %.1f m beside)" % [highest, over, h.position.y - d.position.y, Vector2(h.position.x - d.position.x, h.position.z - d.position.z).length()])
 
 
 func _wait(sec: float) -> void:

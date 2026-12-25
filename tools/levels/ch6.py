@@ -12,7 +12,7 @@ def raiders():
            ("grove", [0.5, 0.5, 0.5], [0.5, 0.45, 0.9], "Valmiki, Yuddha Kanda 120", "\"Ask what you will,\" said Indra to Rama. \"Let those who died for me live again,\" said Rama. A rain fell from heaven. All over the field the vanaras rose, as if from sleep. And by the southern gate, Laghu opened his eyes."))
     L.d["sky"] = {"time": "morning", "weather": "rain", "changes": []}
     L.build("gopuram_old", 2, -14, -6, 1.2, 0.8)
-    L.build("pillar", 3, -8, 3, 0.4, 0.9)
+    L.build("pillar_carved", 3, -8, 3, 0.4, 0.9)
     L.build("hut", 4, 11, 3, -1.5, 0.95)
     L.lamp("road", "The Hill Road", 0, 6, 1)
     L.lamp("cache", "The Thieves' Camp", 3, 5, -4)
@@ -84,7 +84,7 @@ def coronation():
     for q in [(1, 12, 3, -1.5), (2, -14, 4, 1.4), (3, 2, 15, 3.0)]:
         L.build("mandapa", *q, 1.0)
     for q in [(2, -8, -5), (2, 8, -5)]:
-        L.build("pillar", *q, 0.0, 1.0)
+        L.build("pillar_carved", *q, 0.0, 1.0)
     L.lamp("gate", "The Gate of Ayodhya", 0, 6, 1)
     L.lamp("street", "The Street of Lamps", 2, 6, -4)
     crowd = "prince:f0d8c0 lady:f0d8c0 prince:d8b898 lady:e8c8a8 prince:fff0e0 lady"

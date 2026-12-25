@@ -55,39 +55,54 @@ func _bush() -> void:
 	await _wait(1.9)
 
 
-## The camp's own leaves, as the rule grew them: he runs in upright, ducks by
-## himself, is hidden, creeps up behind a guard and out again.
+## The way in that the rule grew for a camp (step=0: the first with guards):
+## from the path into the first clump, upright; he crouches there, and creeps on
+## from clump to clump until he is behind the first guard.
 func _duck() -> void:
 	var c: Dictionary = lv.plan.camps.values()[0] if not lv.plan.camps.is_empty() else {}
-	var g: Array = c.guards[int(_o("guard", "2"))].at if c else lv.missions.filter(func(m): return m.d.get("guards", []))[int(_o("step", "0"))].d.guards[int(_o("guard", "0"))].at
-	for d in lv.demons:
-		if d.position.distance_to(Vector3(g[0], d.position.y, g[1])) > 30.0:
-			d.hide()
+	var all: Array = c.guards if c else lv.missions.filter(func(m): return m.d.get("guards", []))[int(_o("step", "0"))].d.guards
+	var one: Dictionary = all[int(_o("guard", "0"))]
+	var g: Array = one.at if one.has("at") else one.beat[0]
 	var post := Vector2(g[0], g[1])
-	var near := Vector3.INF
-	for q in lv.world.covers:
-		if q.z > 1.2 and Vector2(q.x, q.y).distance_to(post) < Vector2(near.x, near.y).distance_to(post):
-			near = q
-	var way := (Vector2(near.x, near.y) - post).normalized()
-	var from := post + way * 11.0
-	_alone()
-	_guard(Vector3(g[0], 0, g[1]), atan2(-way.x, -way.y))
-	await _low(Vector3(from.x, 0, from.y))
-	h.crouching = false
-	n = 0
-	await _wait(0.5)
-	for i in 24 * 7:
-		var to := Vector3(near.x, 0, near.y) - h.position
-		to.y = 0
-		if to.length() < 0.4:
+	var spots: Array = lv.world.covers.filter(func(q: Vector3) -> bool: return q.z > 0.9 and Vector2(q.x, q.y).distance_to(post) < 24.0)
+	var last := Vector2.INF
+	var door := post
+	for q: Vector3 in spots:
+		if Vector2(q.x, q.y).distance_to(post) < last.distance_to(post):
+			last = Vector2(q.x, q.y)
+	var at := last
+	var way: Array[Vector2] = [last]
+	for i in 5: # back along the clumps, away from him
+		var next := Vector2.INF
+		for q: Vector3 in spots:
+			var p := Vector2(q.x, q.y)
+			if p.distance_to(at) < 4.6 and p.distance_to(post) > at.distance_to(post) + 1.0 and p.distance_to(post) > (0.0 if next == Vector2.INF else next.distance_to(post)):
+				next = p
+		if next == Vector2.INF:
 			break
-		await _frame(to.normalized())
-	print("DUCK crouching %s hidden %s cover %s" % [h.crouching, h.hidden(), lv.world.cover_at(h.position.x, h.position.z)])
-	await _wait(1.2)
-	print("DUCK crouching %s hidden %s thickets %d" % [h.crouching, h.hidden(), lv.thickets])
-	for i in 40:
-		await _frame(Vector3(way.x, 0, way.y))
-	print("DUCK out again, crouching %s" % h.crouching)
+		way.push_front(next)
+		at = next
+		door = next
+	var out := (door - post).normalized()
+	h.mover.pos = Vector3(door.x + out.x * 4.0, 0, door.y + out.y * 4.0)
+	h.mover.pos.y = lv.height_at(h.mover.pos.x, h.mover.pos.z)
+	h.position = h.mover.pos
+	await get_tree().process_frame
+	lv.snap_camera()
+	print("DUCK way of %d clumps, %d by the rule" % [way.size(), lv.thickets])
+	for k in way.size():
+		for i in 24 * 6:
+			var to := Vector3(way[k].x, 0, way[k].y) - h.position
+			to.y = 0
+			if to.length() < 0.4:
+				break
+			await _frame(to.normalized())
+		if k == 0:
+			await _wait(0.4)
+			print("DUCK in the leaves upright: crouching %s hidden %s" % [h.crouching, h.hidden()])
+			await _press("s_crouch", 2)
+		await _wait(0.5)
+		print("DUCK clump %d: crouching %s hidden %s, sees him: %s" % [k, h.crouching, h.hidden(), lv.demons.any(func(d): return is_instance_valid(d) and d.state == "chase")])
 
 
 func _o(what: String, else_: String) -> String:
