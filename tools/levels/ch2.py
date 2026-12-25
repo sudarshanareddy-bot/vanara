@@ -109,7 +109,7 @@ def cave():
     L.step("carry", "herbs", "Brother for Brother", 4, "Bring healing herbs to the twins", items=[L.at(5, 3, 2), L.at(5, -3, 3)], to=[L.at(4, 0, 1) + [0]], what="herb", name="Healing herb", pace=0.9,
            each=[["dvivida", "Heal my brother first."], ["mainda", "No. Heal my brother."]], done=("They heal together", "Neither would take the leaf before the other had it."))
     L.step("defend", "wait", "No One Left Behind", 4, "Protect the twins", at=L.at(4, 0, 1), what="hut", name="Mainda and Dvivida", hp=300, every=18, begin="Stand by them",
-           waves=[L.wave(4, "ghoul ghoul ghoul", 9, 30), L.wave(4, "ghoul ghoul ghoul ghoul", 9, 70), L.wave(4, "ghoul brute ghoul", 9, 0)], lost="They are dragged into the dark. You will not allow it. Stand again",
+           waves=[L.wave(4, "ghoul ghoul ghoul", 9, 30), L.wave(4, "ghoul ghoul ghoul ghoul", 9, 70), L.wave(4, "ghoul brute ghoul", 8, 20)], lost="They are dragged into the dark. You will not allow it. Stand again",
            done=("Mainda opens his eyes", "\"My prince,\" he says. \"There is someone beside you, made of light.\""))
     L.step("gift", "twins", "The Riders of the Dawn", 4, "Give thanks", area=L.at(4, 0, 4.5) + [5], gives="ashvins", says="You would not leave our sons in the darkness. Then you shall not stand alone in it. Where you fight, one like you shall fight.",
            done=("The Ashvins' twin", "The Ashvins, physicians of the gods, are the fathers of Mainda and Dvivida."))

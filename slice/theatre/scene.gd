@@ -422,7 +422,7 @@ func _whole(s: Dictionary, from: Vector3, at: Vector3, fov: float, cut: bool, dt
 
 
 ## A light for the face the picture is about.
-func _shine(s: Dictionary, from: Vector3, at: Vector3, cut: bool, dt: float) -> void:
+func _face_light(s: Dictionary, from: Vector3, at: Vector3, cut: bool, dt: float) -> void:
 	var who := _about(s)
 	if who.is_empty() and not s.at[0] is String: # it looks between two: the one nearest its middle whose face is seen
 		var best := 0.24
@@ -528,7 +528,7 @@ func _process(real: float) -> void:
 	from.y = maxf(from.y, low)
 	at = _whole(s, from, at, float(s.get("fov", 38.0)), was <= 0.0, dt)
 	lv.frame_shot(from, at, float(s.get("fov", 38.0)), 1.0, 99.0)
-	_shine(s, from, at, was <= 0.0, dt)
+	_face_light(s, from, at, was <= 0.0, dt)
 	# darkness at the first picture and wherever it is asked for
 	var dark := 0.0
 	if _i == 0 or s.get("dark", false):
