@@ -5,7 +5,8 @@ render_mode unshaded, blend_add, cull_back, shadows_disabled;
 uniform float amount = 0.0;
 
 void fragment() {
-	float edge = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.2);
+	// a steep curve: bodies of flat planes would light up whole planes at a time
+	float edge = smoothstep(0.55, 0.95, 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0));
 	ALBEDO = vec3(1.0, 0.68, 0.42);
-	ALPHA = amount * mix(0.07, 0.8, edge);
+	ALPHA = amount * mix(0.05, 0.9, edge);
 }

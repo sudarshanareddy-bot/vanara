@@ -13,7 +13,7 @@ extends Node3D
 ##   do           id -> {kneel (0 or 1), on [id, "L", 0..1] (worn on that arm), clip, act, pose [clip, from sec, to sec], go [x, up, z], over secs, ease, face, eyes, sink, bend, hands {"L": place},
 ##                 show, draw 0..1 (the arrow on the string), size}
 ##                 grow (to this size), fallen (1 on his back, 0 he rises; the cast says it first)
-##   fx           [seconds, kind, place, strength]: kinds of fx.gd, and flash, quake, clash, sound:<name>, petals, lamps
+##   fx           [seconds, kind, place, strength]: kinds of fx.gd, and shaft and lamp (with a colour), flash, quake, clash, sound:<name>, petals, lamps
 
 signal over
 
@@ -652,6 +652,16 @@ func _effect(f: Array) -> void:
 			SliceFx.burst(self, mid, "sparks", Vector3.UP, much * 1.6)
 			lv.kick(0.12 * much)
 			lv.audio.play("hit%d" % randi_range(0, 2), -6.0)
+		"shaft": # light out of the sky: [secs, "shaft", place, width, colour]
+			var c: Color = f[4]
+			var secs: float = d.shots[_i].secs - f[0]
+			SliceGodFx.daylight(self, at, much, c, secs)
+			_shine(at + Vector3(0, 3.2, 0), c, 4.0, 8.0, secs)
+			for i in int(secs * 5.0): # motes that hang in it
+				SliceBits.of(lv).throw("puff", 1, at + Vector3(randf_range(-0.5, 0.5) * much, randf_range(0.3, 4.5), randf_range(-0.5, 0.5) * much), {"dir": Vector3.DOWN, "spread": 60.0, "speed": [0.05, 0.2], "fall": 0.0, "life": [secs * 0.6, secs], "size": [0.02, 0.045], "colours": [c.lightened(0.5)]})
+		"lamp": # a light in his hands
+			SliceGodFx.glow(self, at, 0.9 * much, f[4], 2.6)
+			_shine(at, f[4], 2.2 * much, 3.5, 3.0)
 		"petals":
 			_rain_of_flowers()
 		_:
@@ -659,6 +669,20 @@ func _effect(f: Array) -> void:
 				lv.audio.tone(f[1].get_slice(":", 1), f[2] if f.size() > 2 and not f[2] is Array else -4.0, f[3] if f.size() > 3 else 1.0)
 			else:
 				SliceFx.burst(self, at, f[1], Vector3.UP, much)
+
+
+## A light that swells and goes.
+func _shine(at: Vector3, c: Color, bright: float, far: float, secs: float) -> void:
+	var l := OmniLight3D.new()
+	l.light_color = c
+	l.light_energy = 0.0
+	l.omni_range = far
+	add_child(l)
+	l.global_position = at
+	var w := l.create_tween()
+	w.tween_property(l, "light_energy", bright, secs * 0.25)
+	w.tween_property(l, "light_energy", 0.0, secs * 0.75).set_ease(Tween.EASE_IN)
+	w.tween_callback(l.queue_free)
 
 
 ## The gods rain flowers on those who have done well.

@@ -16,8 +16,10 @@ void vertex() {
 	vec3 foot = MODEL_MATRIX[3].xyz;
 	vec3 right = INV_VIEW_MATRIX[0].xyz;
 	vec3 up = normalize(mix(INV_VIEW_MATRIX[1].xyz, vec3(0.0, 1.0, 0.0), 0.45));
-	float grow = smoothstep(0.0, 1.0, heat) * (0.85 + 0.15 * sin(TIME * 7.0 + seed * 40.0));
-	vec3 p = foot + right * VERTEX.x * big * 0.95 + up * (VERTEX.y + 0.42) * big * 1.5 * grow + INV_VIEW_MATRIX[2].xyz * 0.15;
+	// every tongue shoots up, sinks and starts again in its own time; the tall ones are slender
+	float beat = fract(TIME * (0.55 + seed * 0.7) + seed * 17.0);
+	float grow = smoothstep(0.0, 1.0, heat * 1.6 - seed * 0.6) * (0.5 + 0.75 * sin(3.1416 * pow(beat, 0.7))) * (0.92 + 0.08 * sin(TIME * 11.0 + seed * 40.0));
+	vec3 p = foot + right * VERTEX.x * big * mix(1.15, 0.8, seed) + up * (VERTEX.y + 0.42) * big * 1.5 * grow + INV_VIEW_MATRIX[2].xyz * 0.15;
 	POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(p, 1.0);
 }
 void fragment() {
@@ -71,8 +73,8 @@ static func over(points: Array, big: float) -> SliceFlames:
 	mm.mesh = q
 	mm.instance_count = points.size()
 	for i in points.size():
-		mm.set_instance_transform(i, Transform3D(Basis(), points[i]))
-		mm.set_instance_custom_data(i, Color(fposmod(i * 0.61803, 1.0), big * (0.8 + 0.4 * fposmod(i * 0.377, 1.0)), 0, 0))
+		mm.set_instance_transform(i, Transform3D(Basis(), points[i] + Vector3(sin(i * 5.1), 0.0, cos(i * 3.7)) * 0.16))
+		mm.set_instance_custom_data(i, Color(fposmod(i * 0.61803, 1.0), big * (0.5 + 0.85 * pow(fposmod(i * 0.377, 1.0), 1.5)), 0, 0))
 	f.multimesh = mm
 	f.material_override = f.mat
 	f.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

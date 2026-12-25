@@ -169,6 +169,8 @@ func _new_look() -> void:
 		anim.add_animation_library("", SliceRakshasa.clips(skel, look.body))
 		SliceRakshasa.dress(meshes, look.body, look.tints[randi() % look.tints.size()])
 	anim_names = {"idle": look.idle, "walk": look.get("walk", "Walk"), "run": look.run}
+	if flat and look.idle == "Idle": # the plain "Idle" puts a hand on the hip: no rakshasa waits for a fight like that
+		PolyStance.take(skel, "brute" if look.right == "club" or look.body == "brute" and look.right != "parashu" else "lord", anim)
 	for side in [["R", look.right], ["L", look.left]]:
 		if side[1] != "":
 			var w := PolyDemon.give(skel, side[1], side[0]) if flat else SliceRakshasa.give(skel, side[1], side[0], SliceRakshasa.grip(look))
@@ -1091,6 +1093,11 @@ func _set_state(s: String) -> void:
 
 var _broken := false
 var quiet := false ## died without a sound
+
+
+## Has he gone where no eye can follow him?
+func unseen() -> bool:
+	return false
 
 
 func tall() -> float:

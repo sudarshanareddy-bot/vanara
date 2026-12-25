@@ -15,7 +15,7 @@ uniform float folds = 0.0; // leaves and twigs: CUSTOM0 = middle of the leaf, a 
 uniform float bows = 0.0; // low leafy plants bend when they are brushed against: how far their leaves reach, metres
 global uniform vec3 hero_chest;
 global uniform float hero_room; // how wide they fold open
-global uniform vec4 fight_ring; // a boss's ground: middle, radius; no leaf hangs between it and the camera
+global uniform vec4 fight_ring; // a boss's ground, or any fight: middle, radius; no leaf hangs between it and the camera
 varying vec3 wp;
 varying float sick;
 varying float glad;
@@ -36,7 +36,7 @@ void vertex() {
 		if (fight_ring.w > 0.0 && mid.y > fight_ring.y + 1.2 && eye.y > mid.y + 0.05) {
 			vec3 to = mid - eye;
 			vec2 lands = eye.xz + to.xz * (eye.y - fight_ring.y - 1.0) / -to.y; // what this leaf would hide
-			over = max(over, step(length(lands - fight_ring.xz), fight_ring.w + 5.0 + CUSTOM0.w * 1.5));
+			over = max(over, step(length(lands - fight_ring.xz), fight_ring.w + min(fight_ring.w, 1.0) * (5.0 + CUSTOM0.w * 1.5)));
 		}
 		if (folds > 1.5) over = smoothstep(0.0, 0.25, over); // a length of branch is there or gone, never crumpled
 		VERTEX = mix(VERTEX, CUSTOM0.xyz, over);

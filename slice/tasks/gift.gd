@@ -44,6 +44,8 @@ func goals() -> Array:
 func tick(dt: float) -> bool:
 	if done:
 		return false
+	if is_instance_valid(_scene):
+		return true
 	var h := lv.hero
 	var at := _at(d.area)
 	var far := (h.position - at).length()
@@ -56,7 +58,6 @@ func tick(dt: float) -> bool:
 	if far < 2.6 and h.mover.grounded():
 		if _held("Pray", at, dt, 2.4):
 			PolyStance.sit(h.skel, 2.2)
-			get_tree().create_timer(2.9).timeout.connect(func() -> void: h._hands_free(false))
 			pray()
 		elif _hold > 0.0: # seated before the stone, legs crossed
 			PolyStance.sit(h.skel, 0.3)
@@ -67,17 +68,67 @@ func tick(dt: float) -> bool:
 	return not done
 
 
+## The god answers: a short scene, the same for every gift, in the god's own colour
+## and with the god's own sign. Any key goes on, as in every scene.
+const SIGNS := { # what the air is full of, and what is heard
+	"vayu": ["leaves", "swing0"], "indra": ["sparks", "slam"], "varuna": ["water", "ward"], "ocean": ["water", "ward"],
+	"agni": ["embers", "ignite"], "vishvakarma": ["stones", "slam"], "garuda": ["leaves", "swing0"],
+}
+
+var _scene: SliceScene
+
+
 func pray() -> void:
+	if is_instance_valid(_scene) or done:
+		return
+	PolyStance.rise(lv.hero.skel)
+	_scene = SliceScene.new()
+	lv.add_child(_scene)
+	_scene.over.connect(func() -> void:
+		_scene = null
+		_given())
+	_scene.play(lv, answer())
+
+
+## That scene, as slice/theatre/scene.gd wants it.
+func answer() -> Dictionary:
 	var g: Dictionary = SliceGifts.book()[d.gives]
+	var at := _at(d.area)
+	var to := lv.hero.position - at
 	var c := SliceRealm.col(g.col)
-	if d.says != "": # the god answers him, from the stone
-		lv.hud.say(g.god, d.says, 7.0, _stone)
-	else:
-		lv.hud.say("Angada", g.pray, 5.0)
-	SliceGifts.streak(lv, _at(d.area), _at(d.area) + Vector3(0, 30, 0), 1.5, Color(c, 0.42), 2.6)
-	for i in 4:
-		SliceFx.burst(lv, _at(d.area) + Vector3(0, 1.0 + i, 0), "gold", Vector3.UP, 1.6)
-	lv.kick(0.3)
+	var words: String = d.says if d.says != g.pray else "" # what the god says
+	var own: Array = SIGNS.get(d.gives, ["gold", "bell"])
+	var air := []
+	for i in 7: # it goes round him and closes in
+		var a := i * 1.9
+		var far := 2.0 - i * 0.22
+		air.append([0.5 + i * 0.3, own[0], [cos(a) * far, 0.4 + i * 0.25, 2.1 + sin(a) * far], 0.8])
+	var second := {"secs": maxf(3.4, 1.2 + words.length() * 0.055), "from": [-3.4, 0.5, 6.2], "to": [-2.7, 0.45, 5.4], "at": [0, 1.5, 1.8], "till": [0, 2.1, 1.8], "fov": 48,
+		"do": {"angada": {"kneel": 1, "bend": 0.0, "raise": 0.5}},
+		"fx": [[0.25, "shaft", [0, 0, 1.9], 2.0, c], [0.3, "sound:bell", -2.0, 0.8], [0.35, "sound:" + own[1], -8.0, 0.9]] + air}
+	if words != "":
+		second.says = [g.god, words]
+	return {"at": [at.x, at.z], "turn": rad_to_deg(atan2(to.x, to.z)),
+		"cast": {"angada": {"look": "angada", "at": [0, 2.1], "face": [0, 0], "clip": "Idle"}},
+		"shots": [
+			{"secs": 3.4, "from": [1.5, 1.25, -0.9], "to": [1.15, 1.2, -0.45], "at": [0, 1.05, 2.1], "till": [0, 1.0, 2.1], "fov": 38, "says": ["Angada", g.pray],
+				"do": {"angada": {"kneel": 1, "slowly": true, "bend": 0.4}}},
+			second,
+			{"secs": 3.0, "from": [0.95, 1.55, 0.1], "to": [0.7, 1.6, 0.5], "at": [0, 1.55, 2.1], "till": [0, 1.62, 2.1], "fov": 36,
+				"do": {"angada": {"kneel": 0, "bend": 0.0, "clip": "Idle", "hands": {"L": ["angada", 0.13, 1.18, 0.42], "R": ["angada", -0.13, 1.18, 0.42]}}},
+				"fx": [[0.1, "lamp", [0, 1.32, 1.66], 1.0, c], [0.3, own[0], [0, 1.3, 1.66], 0.5], [2.1, "gold", [0, 1.4, 1.8], 0.8], [0.4, "sound:bell", -5.0, 1.2]]},
+		]}
+
+
+func _given() -> void:
+	var g: Dictionary = SliceGifts.book()[d.gives]
 	d.done = SlicePlan.filled(d.done, {"kicker": "GIFT OF THE GODS", "title": g.name, "lore": g.does})
 	_finish()
 	lv.gifts.grant(d.gives)
+
+
+func reset() -> void:
+	super()
+	if is_instance_valid(_scene):
+		_scene.stop()
+	_scene = null

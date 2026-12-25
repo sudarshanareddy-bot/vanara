@@ -452,6 +452,62 @@ func _wade() -> void:
 
 
 ## A run over grass and trail, a stop, a jump and a roll.
+## A brawl where the ground does not help: in the shallows, on a slope, under a
+## tree, against a wall. scene=where on=water|slope|tree|wall every=4 [level=...]
+func _where() -> void:
+	var on := "water"
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("on="):
+			on = a.substr(3)
+	var best := Vector3.INF
+	var worth := -INF
+	var from := h.position
+	for i in range(-60, 61, 2):
+		for j in range(-60, 61, 2):
+			var x := from.x + i
+			var z := from.z + j
+			var y := lv.height_at(x, z)
+			var tilt := Vector2(lv.height_at(x + 2, z) - lv.height_at(x - 2, z), lv.height_at(x, z + 2) - lv.height_at(x, z - 2)).length() / 4.0
+			var here := Vector3(x, y, z)
+			if lv.world.in_stone(here + Vector3(0, 0.8, 0)):
+				continue
+			var w := -0.02 * Vector2(i, j).length()
+			match on:
+				"water": w -= absf(y - (SliceCountry.WATER - 0.55)) * 4.0 + tilt * 3.0
+				"slope": w += (tilt * 6.0 if tilt < 0.75 else -9.0) - (9.0 if y < SliceCountry.WATER + 0.3 else 0.0)
+				"wall": w += (5.0 if lv.world.in_stone(here + Vector3(1.6, 0.8, 0)) else 0.0) - (9.0 if y < SliceCountry.WATER + 0.3 else 0.0)
+				"tree":
+					var b := _bough_near(here)
+					w += (6.0 if b and Vector2(b.p.x - x, b.p.z - z).length() < 1.5 else 0.0) - (9.0 if y < SliceCountry.WATER + 0.3 else 0.0)
+			if w > worth:
+				worth = w
+				best = here
+	print("where: ", on, " at ", best, " worth ", worth)
+	_clear()
+	folder = "where_" + on
+	DirAccess.make_dir_recursive_absolute("res://shots/moves/" + folder)
+	await _at(best)
+	h.max_hp = 9999.0
+	h.hp = 9999.0
+	var foes := []
+	for i in 3:
+		var p := best + Vector3(cos(i * 2.1), 0, sin(i * 2.1)) * 3.4
+		foes.append(_foe(Vector3(p.x, lv.height_at(p.x, p.z), p.z), 260.0, false))
+	for t_ in 110:
+		var foe: SliceDemon = null
+		for d in foes:
+			if is_instance_valid(d) and not d.dead and (foe == null or d.position.distance_to(h.position) < foe.position.distance_to(h.position)):
+				foe = d
+		if foe == null:
+			break
+		var to := (foe.position - h.position) * Vector3(1, 0, 1)
+		if to.length() > 3.0:
+			await _frame(to.normalized())
+		else:
+			await _press("s_dodge" if t_ % 11 == 5 else "s_heavy" if t_ % 7 == 0 else "s_attack", 2, to.normalized())
+	await _wait(1.0)
+
+
 func _steps() -> void:
 	await _spot(Vector3(-1.5, 0, 0.0))
 	look_at_side = Vector3(-0.9, 0.35, -0.35).normalized()

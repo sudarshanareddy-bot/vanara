@@ -38,8 +38,17 @@ static func _stuff(what: String) -> Material:
 		"stone", "wet", "black", "crystal":
 			m.albedo_texture = load("res://slice/assets/env/granite/rock_boulder_dry_diff_1k.jpg")
 			m.uv1_scale = Vector3.ONE * 0.5
-			m.albedo_color = {"stone": Color(0.95, 0.92, 0.88), "wet": Color(0.5, 0.56, 0.6), "black": Color(0.34, 0.31, 0.33), "crystal": Color(1.25, 1.3, 1.45)}[what]
-			m.roughness = {"stone": 0.9, "wet": 0.35, "black": 0.55, "crystal": 0.25}[what]
+			m.albedo_color = {"stone": Color(0.95, 0.92, 0.88), "wet": Color(0.5, 0.56, 0.6), "black": Color(0.34, 0.31, 0.33), "crystal": Color(0.62, 0.86, 1.12)}[what]
+			m.roughness = {"stone": 0.9, "wet": 0.35, "black": 0.55, "crystal": 0.08}[what]
+			if what == "crystal": # clear as ice, with light in the depth and along the cut edges
+				m.uv1_scale = Vector3.ONE * 0.16
+				m.metallic = 0.25
+				m.rim_enabled = true
+				m.rim = 0.9
+				m.rim_tint = 0.3
+				m.emission_enabled = true
+				m.emission = Color(0.06, 0.2, 0.34)
+				m.emission_energy_multiplier = 0.9
 		"weed":
 			m.albedo_color = Color(0.13, 0.15, 0.045)
 			m.roughness = 0.4
