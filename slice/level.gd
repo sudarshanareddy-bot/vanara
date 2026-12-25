@@ -1723,15 +1723,7 @@ func _build_water() -> void:
 		add_child(sea)
 		world.sea = sea
 		if plan.d.get("land", {}).has("road"):
-			var stones := SliceCauseway.new(self)
-			var stuff := ShaderMaterial.new()
-			stuff.shader = load("res://slice/causeway.gdshader")
-			SliceBoulders.dress(stuff)
-			stuff.set_shader_parameter("mask", ground_mask)
-			stuff.set_shader_parameter("slab", SliceRealm.col(plan.d.get("slab", plan.realm.slab)))
-			stuff.set_shader_parameter("tide", float(plan.realm.level))
-			stones.material_override = stuff
-			add_child(stones)
+			add_child(SliceCauseway.new(self))
 		return
 	var sh := Shader.new()
 	sh.code = """

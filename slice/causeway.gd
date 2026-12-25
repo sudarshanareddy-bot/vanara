@@ -10,6 +10,7 @@ const STEP := 1.75
 func _init(level: SliceLevel) -> void:
 	var w := level.world
 	name = "Causeway"
+	material_override = stone(level)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 22
 	var all: Array[Transform3D] = []
@@ -36,6 +37,17 @@ func _init(level: SliceLevel) -> void:
 	multimesh.instance_count = all.size()
 	for i in all.size():
 		multimesh.set_instance_transform(i, all[i])
+
+
+## What such a block is made of.
+static func stone(level: SliceLevel) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://slice/causeway.gdshader")
+	SliceBoulders.dress(m)
+	m.set_shader_parameter("mask", level.ground_mask)
+	m.set_shader_parameter("slab", SliceRealm.col(level.plan.d.get("slab", level.plan.realm.slab)))
+	m.set_shader_parameter("tide", float(level.plan.realm.level))
+	return m
 
 
 ## A block of 1 m with its edges knocked off.
