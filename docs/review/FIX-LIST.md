@@ -86,6 +86,11 @@ Build reviewed: Combo Test 3, commit c0ba857 (25 Dec, 16:50). Items first seen o
 | 71 | B | The Shadow Seizer (level 21) | "Freeze her pools with Varuna's water" are three golden jars on dry sand. | Dark pools in the rock that swallow shadows and close with ice. | Looks, Fights | sent | 21-seizer |
 | 72 | C | The Honey Grove (level 22) | The honey lies on the lawn as shining gold balls; there is no hive in any tree. The friendly push of the companions is marked with a glowing lava disc. | Combs hang from the trees and drip; no disc in a game among friends. | Looks, Fights | sent | 22-honey |
 | 73 | B | Ravana's Court (level 30) | The scene in the hall is very good. Outside, the text promises white towers, golden doors and ten thousand rakshasas, and one sees an empty dark square with ferns; through the arches of the hall stand rocks and palms. | Walls, towers and lit windows round the square, a crowd on the roofs, night city behind the arches. | Looks | sent | 30-court |
+| 74 | A | Rama and the Ocean (level 24) | The story runs in the wrong order. The player first speaks with the Ocean, who already gives way; then the closing film shows Rama losing patience, drawing the bow, and the Ocean saying the same words a second time. | No talk with the Ocean in play. Angada reaches the top of the dune, and the film tells it once: three nights, the bow, the sea draws back, the Ocean rises, Nala, the arrow to the north. | Words (story step), Looks | sent | 24-ocean |
+| 75 | B | The green bird (level 23) | Shuka comes as a green parrot. On the screen flies a flat dark brown wing sheet, three times as wide as Angada, with a small green tail; no feathers, the wings on edge. | A green parrot with red beak, about as big as Angada's arm span at most, flapping well, landing on branches. | Looks | sent | 23-green-bird |
+| 76 | B | Escape from Ravana's Palace (level 31) | The text puts him on the palace roof, then in streets full of torches with every bell ringing. One sees a night meadow with ferns, flowers and pieces of paving. | At least one real street: walls on both sides, torches, stairs and roofs to run over; no flowers and logs. | Looks, plan | sent | 31-palace |
+| 77 | B | Level 31, last talk | The camera looks at empty grass, and a big bird flies through it wing first; the men are not in the picture. | Angada and Sugriva in the picture, birds never near the camera in a talk. | Looks | sent | 31-palace |
+| 78 | C | "A new power" and long step titles | The long text runs over the goal line at the right (level 31). | Narrower text, or the goal line waits. | Words | sent | 31-palace |
 
 ## Seen only small, look again after the build
 
@@ -94,4 +99,4 @@ Build reviewed: Combo Test 3, commit c0ba857 (25 Dec, 16:50). Items first seen o
 ## Progress
 
 The review goes on since Combo Test 3 is out (25 Dec, 16:56 Stockholm time).
-Seen so far: levels 1 to 22 and 25 to 30 (level 21 without the end of the fight). Next: 23, 24, 31 and on in order.
+Seen so far: levels 1 to 31 (level 21 without the end of the fight). Next: 32 and on in order.
