@@ -11,7 +11,9 @@ uniform vec4 tint : source_color = vec4(1.0);
 uniform float cut = 0.0; // alpha cut-off; 0 for solid wood
 uniform float keeps = 0.0; // how much of its colour it keeps when the land sickens
 uniform float folds = 0.0; // leaves and twigs: CUSTOM0 = middle of the leaf, a random number; 2: branches
+uniform float bows = 0.0; // low leafy plants: they are trodden aside
 global uniform vec3 hero_chest;
+global uniform float hero_treads; // 1 he stands and fights, 0 he hides among them
 global uniform float hero_room; // how wide they fold open
 global uniform vec4 fight_ring; // a boss's ground: middle, radius; no leaf hangs between it and the camera
 varying vec3 wp;
@@ -47,6 +49,18 @@ void vertex() {
 		}
 	}
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	if (bows > 0.5 && hero_treads > 0.01) {
+		// down and away from his legs, and from the side the camera looks from
+		float foot = hero_chest.y - 1.1;
+		vec2 off = wp.xz - hero_chest.xz;
+		vec2 front = normalize(CAMERA_POSITION_WORLD.xz - hero_chest.xz + vec2(0.001)) * 0.75;
+		float near = 1.0 - smoothstep(0.7, 1.7, min(length(off), length(off - front)));
+		near *= hero_treads * step(foot - 0.5, wp.y) * (1.0 - smoothstep(1.6, 2.2, wp.y - foot));
+		float rise = max(wp.y - foot, 0.0);
+		wp.y -= rise * near * 0.78;
+		wp.xz += normalize(off + vec2(0.001)) * near * rise * 0.45;
+		VERTEX = (inverse(MODEL_MATRIX) * vec4(wp, 1.0)).xyz;
+	}
 	sick = blight(wp.xz) * (1.0 - keeps);
 	glad = wave(wp.xz);
 }

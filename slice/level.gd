@@ -86,6 +86,7 @@ var _duck_for := Vector3.INF ## the bough it was chosen for
 var _duck_turn := 0.0
 var _duck_pitch := 16.0
 var _room := 1.0 ## how wide the leaves fold open round him
+var _treads := 0.0 ## the low plants lie down round his feet while he stands
 static var _globals_made := false
 var env: Environment
 var _won_t := -1.0
@@ -101,6 +102,7 @@ func _ready() -> void:
 		_globals_made = true
 		RenderingServer.global_shader_parameter_add("hero_chest", RenderingServer.GLOBAL_VAR_TYPE_VEC3, Vector3(0, -1000, 0))
 		RenderingServer.global_shader_parameter_add("hero_room", RenderingServer.GLOBAL_VAR_TYPE_FLOAT, 1.0)
+		RenderingServer.global_shader_parameter_add("hero_treads", RenderingServer.GLOBAL_VAR_TYPE_FLOAT, 0.0)
 	SliceMood.declare()
 	RenderingServer.global_shader_parameter_set("fight_ring", Vector4())
 	audio = SliceAudio.new()
@@ -1080,6 +1082,7 @@ func _see_through(mesh: Mesh, name: String) -> Mesh:
 			sm.set_shader_parameter("tint", sm.get_shader_parameter("tint") * SliceRealm.col(plan.realm.leaf))
 		sm.set_shader_parameter("cut", maxf(m.alpha_scissor_threshold, 0.3) if leafy else 0.0)
 		sm.set_shader_parameter("folds", (2.0 if m.resource_name.ends_with("cast_branches") else 1.0) if tall and _folds(m) else 0.0)
+		sm.set_shader_parameter("bows", 1.0 if leafy and not tall else 0.0)
 		sm.set_shader_parameter("keeps", 0.65 if name == "k_ixora" else 0.0) # its red still says "hide here"
 		out.surface_set_material(i, sm)
 	_clear[mesh] = out
@@ -1841,8 +1844,10 @@ func _tick_camera(dt: float) -> void:
 	cam.look_at(_cam_focus + _kick + Vector3(0, 1.0 + wide * SliceLookouts.LIFT, 0))
 	# the leaves open wider where he stands on a bough or hangs from it
 	var aloft: bool = hero.mover.floor_kind in ["limb", "perch"] and hero.mover.grounded()
-	_room = lerpf(_room, 2.0 if ducks else (1.45 if aloft else (1.7 if hero.crouching else 1.0)), clampf(dt * 5.0, 0, 1))
+	_room = lerpf(_room, 2.0 if ducks else (1.45 if aloft else (1.7 if hero.crouching else 1.5 if _in_a_fight() else 1.0)), clampf(dt * 5.0, 0, 1))
 	RenderingServer.global_shader_parameter_set("hero_room", _room)
+	_treads = move_toward(_treads, 1.0 if not hero.crouching and hero.mover.grounded() else 0.0, dt * 4.0)
+	RenderingServer.global_shader_parameter_set("hero_treads", _treads)
 	var chest: Vector3 = Vector3(hero.global_position.x, focus.y, hero.global_position.z) + Vector3(0, 0.8 if hero.mover.floor_kind == "perch" and hero.mover.grounded() else 1.1, 0)
 	if low > 0.0: # and behind him too, so that no sprig hangs between him and the guard
 		chest += (chest - _cam_pos).normalized() * 1.1 * low
@@ -2810,10 +2815,16 @@ func damage_number(pos: Vector3, amount: float, crit: bool) -> void:
 	tw.tween_callback(l.queue_free)
 
 
+## Somebody is at him: the leaves open wider, so that both are seen.
+func _in_a_fight() -> bool:
+	return demons.any(func(d: SliceDemon) -> bool:
+		return is_instance_valid(d) and not d.dead and not d.state in ["dormant", "guard", "search", "stunned"] and d.position.distance_squared_to(hero.position) < 36.0)
+
+
 func ground_impact(pos: Vector3, power: float) -> void:
 	SliceFx.burst(self, pos + Vector3(0, 0.1, 0), "dust", Vector3.UP, power)
 	SliceFx.burst(self, pos + Vector3(0, 0.1, 0), "stones", Vector3.UP, minf(power, 2.0) * 0.8)
-	SliceBits.of(self).wave(pos, 1.7 + 1.5 * power, (SliceFx.earth_at(self, pos)[0] as Color).lerp(Color(0.84, 0.77, 0.66), 0.45), 0.42, false, 0.5 / sqrt(maxf(power, 1.0)))
+	SliceBits.of(self).wave(pos, 1.7 + 1.5 * power, (SliceFx.earth_at(self, pos)[0] as Color).lerp(Color(0.84, 0.77, 0.66), 0.85) * 1.15, 0.42, false, 0.5 / sqrt(maxf(power, 1.0)))
 	audio.play_at("slam", pos, -2.0 + power * 2.0, 1.0 / sqrt(power))
 	loose.blast(pos, 1.2 + 1.3 * power, 14.0 * power)
 	kick(0.2 * power)

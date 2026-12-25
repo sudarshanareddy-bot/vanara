@@ -3,6 +3,12 @@
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
 
+## Round 13, 25 December, 06:00
+**An ordinary camp fight, filmed through your camera.**
+- Tall ferns bend down and aside round Angada while he stands and fights. When he crouches they rise again and hide him.
+- Leaves above open wider while an enemy is close, so both fighters are seen.
+- The ring under a heavy blow has the colour of dust. It was nearly black.
+
 ## Round 12, 25 December, 05:45
 **A boss stands like a rock.** Angada could push any boss across the field just by running at him, and so spoil his blow. Now he runs into him as into a wall. A brute gives way a little, a scout easily.
 - While a scene is played nobody else calls out, walks in or leaves.
