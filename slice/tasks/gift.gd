@@ -90,6 +90,31 @@ func pray() -> void:
 	_scene.play(lv, answer())
 
 
+## Rock and walls stand near many of these stones: the picture is taken from the other
+## side, or from nearer, until nothing stands between the lens and him.
+func _free(shot: Dictionary, at: Vector3, turn: float) -> void:
+	var look := Vector3(shot.till[0], shot.till[1], shot.till[2])
+	for near in [1.0, 0.75, 0.55]:
+		for side in [1.0, -1.0]:
+			var ok := true
+			var ends := []
+			for k in ["from", "to"]:
+				var p := Vector3(shot[k][0] * side, shot[k][1], shot[k][2])
+				p = look + (p - look) * near
+				ends.append([p.x, p.y, p.z])
+				var eye := at + p.rotated(Vector3.UP, turn)
+				var goal := at + look.rotated(Vector3.UP, turn)
+				for i in 13:
+					var q := eye.lerp(goal, i / 13.0)
+					for o in [Vector3.ZERO, Vector3(0.45, 0, 0), Vector3(-0.45, 0, 0), Vector3(0, 0, 0.45), Vector3(0, 0, -0.45)] if i == 0 else [Vector3.ZERO]:
+						if q.distance_to(at + Vector3(0, q.y - at.y, 0)) > 1.1 and (lv.world.in_stone(q + o) or lv.height_at(q.x + o.x, q.z + o.z) > q.y - 0.1):
+							ok = false
+			if ok:
+				shot["from"] = ends[0]
+				shot["to"] = ends[1]
+				return
+
+
 ## That scene, as slice/theatre/scene.gd wants it.
 func answer() -> Dictionary:
 	var g: Dictionary = SliceGifts.book()[d.gives]
@@ -108,16 +133,17 @@ func answer() -> Dictionary:
 		"fx": [[0.25, "shaft", [0, 0, 1.9], 2.0, c], [0.3, "sound:bell", -2.0, 0.8], [0.35, "sound:" + own[1], -8.0, 0.9]] + air}
 	if words != "":
 		second.says = [g.god, words]
-	return {"at": [at.x, at.z], "turn": rad_to_deg(atan2(to.x, to.z)),
+	var turn := atan2(to.x, to.z)
+	var first_ := {"secs": 3.4, "from": [2.05, 1.25, 0.25], "to": [1.75, 1.2, 0.6], "at": [0, 1.0, 2.1], "till": [0, 0.95, 2.1], "fov": 42, "says": ["Angada", g.pray],
+		"do": {"angada": {"kneel": 1, "slowly": true, "bend": 0.4}}}
+	var third := {"secs": 3.0, "from": [0.95, 1.55, 0.1], "to": [0.7, 1.6, 0.5], "at": [0, 1.55, 2.1], "till": [0, 1.62, 2.1], "fov": 36,
+		"do": {"angada": {"kneel": 0, "bend": 0.0, "clip": "Idle", "hands": {"L": ["angada", 0.13, 1.18, 0.42], "R": ["angada", -0.13, 1.18, 0.42]}}},
+		"fx": [[0.1, "lamp", [0, 1.24, 1.66], 0.45, c], [0.3, own[0], [0, 1.3, 1.66], 0.4], [0.4, "sound:bell", -5.0, 1.2]]}
+	for shot: Dictionary in [first_, second, third]:
+		_free(shot, at, turn)
+	return {"at": [at.x, at.z], "turn": rad_to_deg(turn),
 		"cast": {"angada": {"look": "angada", "at": [0, 2.1], "face": [0, 0], "clip": "Idle"}},
-		"shots": [
-			{"secs": 3.4, "from": [1.5, 1.25, -0.9], "to": [1.15, 1.2, -0.45], "at": [0, 1.05, 2.1], "till": [0, 1.0, 2.1], "fov": 38, "says": ["Angada", g.pray],
-				"do": {"angada": {"kneel": 1, "slowly": true, "bend": 0.4}}},
-			second,
-			{"secs": 3.0, "from": [0.95, 1.55, 0.1], "to": [0.7, 1.6, 0.5], "at": [0, 1.55, 2.1], "till": [0, 1.62, 2.1], "fov": 36,
-				"do": {"angada": {"kneel": 0, "bend": 0.0, "clip": "Idle", "hands": {"L": ["angada", 0.13, 1.18, 0.42], "R": ["angada", -0.13, 1.18, 0.42]}}},
-				"fx": [[0.1, "lamp", [0, 1.32, 1.66], 1.0, c], [0.3, own[0], [0, 1.3, 1.66], 0.5], [2.1, "gold", [0, 1.4, 1.8], 0.8], [0.4, "sound:bell", -5.0, 1.2]]},
-		]}
+		"shots": [first_, second, third]}
 
 
 func _given() -> void:
