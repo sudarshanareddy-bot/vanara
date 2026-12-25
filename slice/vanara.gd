@@ -21,7 +21,7 @@ const LOOKS := {
 	"general": {"rakshasa": "brute", "tall": 1.0, "tint": Color(0.85, 0.7, 0.6), "bare": true},
 	"kumbhakarna": {"rakshasa": "brute", "tall": 4.4, "tint": Color(0.75, 0.6, 0.5), "bare": true},
 	"rakshasa": {"rakshasa": "warrior", "tall": 1.0, "tint": Color.WHITE, "bare": true},
-	"vulture": {"bird": 1.75, "bare": true}, # Sampati
+	"vulture": {"bird": 1.06, "own": "vulture", "bare": true}, # Sampati: tools/animals/vulture.py
 	"parrot": {"bird": 0.75, "bare": true}, # Shuka, when he flies
 }
 const FAR := 4 ## layers of fur when seen from the game's camera
@@ -32,6 +32,7 @@ static var _tail_mesh: ArrayMesh
 var look := "runner"
 var tint := Color.WHITE
 var eyes: SliceLookMod
+var stride := 3.6 ## metres a second at which his feet do not slide in "Jog_Fwd"
 var _furs: Array[MeshInstance3D] = []
 var _tail: Node3D
 var _layers := 0
@@ -48,7 +49,7 @@ func setup(look_ := "runner", tint_ := Color.WHITE) -> void:
 	if PolyGame.on and PolyGame.embody(self):
 		return
 	if LOOKS[look].has("bird"):
-		_bird(LOOKS[look].bird)
+		_bird(LOOKS[look].bird, LOOKS[look].get("own", "eagle"))
 		return
 	if LOOKS[look].has("rakshasa"):
 		_demon(LOOKS[look])
@@ -99,27 +100,44 @@ func _demon(l: Dictionary) -> void:
 	play_clip("Idle")
 
 
-const BIRD_CLIPS := {"Idle": "idle", "Idle_Talking": "idle", "Crouch_Idle": "idle", "Jog_Fwd": "hop", "Walk": "hop", "Leap_Fly": "flap", "fly": "glide", "flap": "flap"}
+const BIRD_CLIPS := {
+	"eagle": {"Idle": "idle", "Idle_Talking": "idle", "Crouch_Idle": "idle", "Jog_Fwd": "hop", "Walk": "hop", "Leap_Fly": "flap", "fly": "glide", "flap": "flap"},
+	"vulture": {"Idle": "idle", "Idle_Talking": "talk", "Crouch_Idle": "crouch", "Jog_Fwd": "walk", "Walk": "walk", "Leap_Fly": "flap", "fly": "glide", "flap": "flap", "Fixing_Kneeling": "bow"},
+}
 
 
 ## One of the great birds, on his own feet.
-func _bird(size: float) -> void:
-	model = (load("res://slice/assets/wildlife/eagle.glb") as PackedScene).instantiate()
+func _bird(size: float, kind: String) -> void:
+	model = (load("res://slice/assets/wildlife/%s.glb" % kind) as PackedScene).instantiate()
 	model.scale = Vector3.ONE * size
 	add_child(model)
 	skel = _find(model, "Skeleton3D")
 	for m in _all(model, "MeshInstance3D"):
 		meshes.append(m)
-		var mat := (m.mesh.surface_get_material(0) as BaseMaterial3D).duplicate() as BaseMaterial3D
-		mat.albedo_color = tint
-		mat.roughness = 0.9
-		m.set_surface_override_material(0, mat)
+		if kind == "eagle":
+			var mat := (m.mesh.surface_get_material(0) as BaseMaterial3D).duplicate() as BaseMaterial3D
+			mat.albedo_color = tint
+			mat.roughness = 0.9
+			m.set_surface_override_material(0, mat)
+		else: # made in flat planes, with his colours on the points
+			m.set_meta("dressed", true)
+			var own := ShaderMaterial.new()
+			own.shader = load("res://slice/poly/poly_body.gdshader")
+			own.set_shader_parameter("noise_tex", SliceRakshasa.noise())
+			own.set_shader_parameter("rough", 0.86)
+			m.set_surface_override_material(0, own)
 	anim = _find(model, "AnimationPlayer")
-	for c in ["idle", "hop", "glide", "flap"]:
-		anim.get_animation(c).loop_mode = Animation.LOOP_LINEAR
-	anim_names = BIRD_CLIPS.duplicate()
+	anim_names = BIRD_CLIPS[kind].duplicate()
+	if kind == "vulture":
+		stride = 0.84 * size
+	for c in anim.get_animation_list():
+		if c != "grow":
+			anim.get_animation(c).loop_mode = Animation.LOOP_LINEAR
 	eyes = SliceLookMod.new()
-	add_child(eyes) # a bird turns his whole self
+	if skel.find_bone("DEF-head") >= 0:
+		skel.add_child(eyes)
+	else:
+		add_child(eyes) # a small bird turns his whole self
 	play_clip("Idle")
 
 

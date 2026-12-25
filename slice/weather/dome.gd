@@ -13,6 +13,8 @@ uniform vec4 low : source_color;
 uniform float cover = 1.0; // hides the photograph
 uniform float cloud = 0.0;
 uniform float stars = 0.0;
+uniform vec3 east = vec3(0.0); // the glow over the place where the sun comes up
+uniform vec3 east_way = vec3(0.0, 0.0, 1.0);
 uniform sampler2D noise : repeat_enable, filter_linear_mipmap;
 varying vec3 way;
 void vertex() {
@@ -34,7 +36,9 @@ void fragment() {
 		float s = smoothstep(0.09, 0.0, length(fract(q) - 0.2 - r.xy * 0.6)) * step(0.62, r.z) * mix(0.3, 1.6, r.w * r.w);
 		c += vec3(0.85, 0.92, 1.0) * s * stars * smoothstep(0.05, 0.3, up) * (0.8 + 0.2 * sin(TIME * 2.0 + r.w * 40.0));
 	}
-	ALBEDO = mix(c, grey, heavy * min(cloud + 0.35, 1.0));
+	float near_sun = max(dot(normalize(vec3(d.x, 0.0, d.z)), east_way), 0.0);
+	vec3 dawn = east * (pow(near_sun, 2.5) * exp(-up * 3.2) + 0.7 * pow(near_sun, 14.0) * exp(-up * 7.0));
+	ALBEDO = mix(c, grey, heavy * min(cloud + 0.35, 1.0)) * (1.0 - 0.6 * clamp(length(dawn), 0.0, 1.0)) + dawn;
 	ALPHA = cover;
 }
 """
@@ -70,4 +74,6 @@ func show_sky(now: Dictionary) -> void:
 		_mat.set_shader_parameter("top", now.top)
 		_mat.set_shader_parameter("low", now.fog.darkened(0.28 * now.storm))
 		_mat.set_shader_parameter("cloud", now.cloud)
+		_mat.set_shader_parameter("east", Vector3(now.east.r, now.east.g, now.east.b))
+		_mat.set_shader_parameter("east_way", Basis(Vector3.UP, deg_to_rad(now.from)) * Vector3.BACK)
 		_mat.set_shader_parameter("stars", now.night * (1.0 - now.cloud))

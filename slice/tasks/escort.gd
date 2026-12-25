@@ -221,7 +221,7 @@ func _walk(dt: float) -> void:
 	who.position = Vector3(at.x, lv.world.floor_at(at + Vector3(0, 0.6, 0), 0.0, false).y, at.z)
 	who.facing = lerp_angle(who.facing, atan2(v.x, v.z), clampf(dt * 7.0, 0, 1))
 	who.rotation.y = who.facing
-	who.play_clip("Jog_Fwd", 0.2, float(d.pace) / 3.6)
+	who.play_clip("Jog_Fwd", 0.2, float(d.pace) / who.stride)
 
 
 func _on_struck(_share: float) -> void:

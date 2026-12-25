@@ -1,5 +1,5 @@
 """Chapter 2, The Search: a month runs out in the south."""
-from kit import level, Level, VINDHYA
+from kit import level, shot, Level, VINDHYA
 
 
 @level
@@ -227,7 +227,7 @@ def sampati():
         ("angada", "All the world shall remember him."),
         ("sampati", "So he died as he lived, and I was not beside him. Help me down to the sea, prince. I would pour out water for my brother, and I cannot fly."),
     ], place=False, title="Jatayu's Brother")
-    L.escort("down", "The Last Farewell", 4, 6, "Help Sampati down to the sea", "sampati", hp=170, pace=2.4, waves=[(0.25, 5, "warrior scout scout"), (0.65, 6, "warrior archer brute")],
+    L.escort("down", "The Last Farewell", 4, 6, "Help Sampati down to the sea", "sampati", hp=170, pace=1.3, waves=[(0.25, 5, "warrior scout scout"), (0.65, 6, "warrior archer brute")],
              intro="Ravana's raiders have seen the brother of Jatayu. They mean to finish what their king began.", asks="Slowly, prince. It is many years since I left this rock.", thanks="Water, for Jatayu. Go in peace, my brother. You flew higher than I did, in the end.", danger="Servants of Ravana! Would you kill two brothers of one house?",
              sky={"time": "dusk", "weather": "clear"}, done=("He pours out the water", "He speaks his brother's name to the sea. No one moves until it is done."))
     L.step("defend", "stand_up", "The Host Rises", 6, "Protect Sampati", at=L.at(6, 0, 2), what="stone", name="Sampati's rock", hp=300, every=20, begin="Call the others to their feet",
@@ -238,10 +238,29 @@ def sampati():
         ("sampati", "You have given me back my brother's name. I cannot fight Ravana. But a vulture's eyes see to the end of the earth. Be silent, all of you, and let me look."),
         ("sampati", "A hundred yojanas of sea. Beyond it, an island. A city of gold upon three peaks. A grove of ashoka trees."),
         ("sampati", "And there, among the rakshasa women, one in yellow silk, thin as the new moon. Her lips are moving. She is saying the name of Rama. She lives."),
-        ("laghu", "King of birds! Your wings!"),
-        ("sampati", "The sage foretold it. On the day I helped the servants of Rama, he said, my wings would grow again. Go, my children. You will find her."),
     ], place=False, title="A Hundred Yojanas", others=[("laghu", -2, 2)], sky={"time": "morning", "weather": "clear"})
     L.card("sampati", "Wings Near the Sun", "Valmiki", "Kishkindha Kanda 58 to 63", "Sampati and Jatayu once raced to the sun. Jatayu grew weak, and Sampati covered him with his own wings, which burned away. He fell on the Vindhya and lived there for ages without flying.\n\nA sage had promised him that his wings would grow again on the day he told Rama's messengers where Sita was. In the middle of his story, while the vanaras watch, red feathers begin to sprout.", "jatayu", [0.6, 0.5, 0.7])
+    # his wings grow again before their eyes; the sea lies at +z
+    L.epilogue(6, {
+        "sampati": {"look": "vulture", "at": [0, 0], "face": [-1.2, -4]},
+        "angada": {"at": [-2.1, -3.6], "face": "sampati", "clip": "Idle"},
+        "laghu": {"at": [1.7, -3.9], "face": "sampati"},
+        "hanuman": {"at": [-4.0, -3.2], "face": "sampati"},
+        "jambavan": {"at": [3.4, -3.6], "face": "sampati"},
+        "soldier": {"look": "runner", "at": [5.0, -2.6], "face": "sampati"},
+    }, [
+        shot(4.6, ["sampati", 2.5, 1.25, 1.7], ["sampati", 0.2, 1.25, 0.1], to=["sampati", 2.2, 1.2, 1.5], fov=40, sky=["sunrise", "clear"], do={"sampati": {"pose": ["grow", 0.0, 2.5]}},
+             fx=[[1.1, "sound:drone", -6.0, 1.2], [1.6, "gold", ["sampati", 0.55, 1.2, -0.1], 0.35], [1.9, "gold", ["sampati", -0.55, 1.2, -0.1], 0.35]], says=("Laghu", "King of birds! Your wings!")),
+        shot(5.0, [-0.5, 0.7, -6.6], [0, 1.9, 0], to=[-0.4, 0.6, -5.8], till=[0, 2.2, 0], fov=52, do={"sampati": {"pose": ["grow", 2.0, 4.5]}, "angada": {"eyes": [0, 2.4, 0]}, "laghu": {"eyes": [0, 2.4, 0]}},
+             fx=[[0.6, "sound:wind", 0.0, 0.9], [1.2, "leaves", [0, 1.6, 0], 1.6], [2.6, "sound:conch", -8.0, 1.0], [2.8, "petals"]], says=("", "Red feathers broke out of the old burns, and the wings of his youth opened over them.")),
+        shot(6.5, ["sampati", -1.0, 1.75, 2.9], ["sampati", 0, 1.75, 0], to=["sampati", -0.8, 1.75, 2.5], fov=40, do={"sampati": {"clip": "spread"}},
+             says=("Sampati", "The sage foretold it. On the day I helped the servants of Rama, he said, my wings would grow again.")),
+        shot(4.6, [-2.8, 1.5, -0.9], ["angada", 0, 1.5, 0], to=[-2.6, 1.5, -1.4], fov=38, do={"sampati": {"clip": "spread"}, "angada": {"eyes": [0, 2.2, 0]}, "hanuman": {"eyes": [0, 2.2, 0]}}, says=("Sampati", "Go, my children. You will find her.")),
+        shot(5.0, [-0.4, 0.8, -6.4], [0, 2.2, 0], to=[-0.6, 0.9, -7.4], till=[0, 9.0, 22], fov=54, do={"sampati": {"clip": "flap", "face": [0, 20], "go": [0, 11, 30], "over": 5.0}, "angada": {"eyes": [0, 8, 20]}, "laghu": {"eyes": [0, 8, 20]}},
+             fx=[[0.1, "dust", [0, 0.2, 0], 2.6], [0.2, "sound:wind", 4.0, 0.8], [0.7, "dust", [0, 0.2, 1.0], 1.6]]),
+        shot(6.0, [-0.6, 2.3, -9.6], [0, 5.0, 14], to=[-0.6, 2.9, -11.4], till=[0, 6.0, 20], fov=50, do={"sampati": {"clip": "glide", "go": [-9, 19, 95], "over": 6.0, "ease": False}},
+             says=("Angada", "She lives. We have sat on this shore long enough. Up, all of you.")),
+    ], turn=-90)
     L.ending("Sita Lives", "Sita is alive, and no one speaks of death any more. Between them and her lie a hundred yojanas of sea.")
     L.temples((2, "shrine_carved"), (3, "hero_stone"), (5, "terrace_ruin"), (0, "rock_peak"))
     return L

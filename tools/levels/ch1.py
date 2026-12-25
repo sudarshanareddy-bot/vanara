@@ -6,7 +6,7 @@ import moments
 @level
 def border():
     L = Level("c1_06_border", 6, 1, "The Forbidden Hill", [(0, 0, 6), (9, 17, 0), (4, 34, 8), (-14, 50, 6), (-6, 68, 8.5), (14, 80, 6), (10, 102, 9)],
-              realm="hills", sky=("evening", "mist"), source="Valmiki, Kishkindha Kanda 11, and a side story",
+              realm="hills", sky=("before_dawn", "mist"), source="Valmiki, Kishkindha Kanda 11, and a side story",
               intro="Before dawn, at the foot of the one hill that King Vali, conqueror of all others, can never enter.", goal="Climb Rishyamukha",
               country={"hills": 1.2, "places": [KISHKINDHA, PAMPA, PRASRAVANA]})
     L.film("opening",
@@ -38,14 +38,14 @@ def border():
              intro="Sushena, father of Tara, knows every herb of the southern hills. He is your mother's father, and he has work for you.", done=("They will live", "Neem and a cool leaf. The oldest medicine of the forest is the first that a leader should learn."))
     L.card("sushena", "The Physician of the Vanaras", "Valmiki", "Yuddha Kanda 74 and 101", "Sushena, father of Queen Tara, is the healer of the vanara host. When Lakshmana lies as if dead on the field of Lanka, it is Sushena who feels that life has not left him, and who names the herbs that Hanuman must bring from the northern mountain.\n\nNeem, turmeric, honey and the sap of the banyan are still used in Ayurveda, India's old science of life.", "grove", [0.5, 0.5, 0.6])
     L.escort("pilgrim", "The Old Pilgrim", 2, 4, "Guide the pilgrim to the summit", "pilgrim",
-             waves=[(0.3, 3, "scout warrior"), (0.75, 4, "warrior scout archer")], sky={"time": "morning", "weather": "mist"},
+             waves=[(0.3, 3, "scout warrior"), (0.75, 4, "warrior scout archer")], sky={"time": "sunrise", "weather": "clear"},
              intro="Each morning for sixty years he has climbed to greet the sun. Today there are rakshasas on his path.",
              asks="Peace upon you, young prince. Lend me your arm. The sun waits for no one, and I have never yet failed to greet him.", thanks="Here we stop. See, he rises.",
              done=("The pilgrim is on the summit", "He turns to the east, folds his hands, and is still."))
     L.step("carry", "water", "Water for the Sun", 4, "Carry spring water to the altar", items=[L.at(3, -5, 3)], to=[L.at(4, 0, 3) + [0]], what="water", name="Bowl of water", pace=0.7,
            done=("An offering", "Cupped hands, clear water, and the first light of the world falling through it."))
     L.step("gift", "sun", "The Rising Sun", 4, "Offer the water to the sun", area=L.at(4, 0, 3) + [5], gives="surya",
-           says="You were taught to hate Sugriva, who is my son. I do not ask you to love him. I give you light, son of Vali. See what is true.", sky={"time": "morning", "weather": "clear"},
+           says="You were taught to hate Sugriva, who is my son. I do not ask you to love him. I give you light, son of Vali. See what is true.", sky={"time": "sunrise", "weather": "clear"},
            done=("Surya's sunlight", "The Sun is the father of Sugriva. He has given his light to the son of Vali."))
     L.card("suryason", "Son of the Sun", "Valmiki", "Kishkindha Kanda and Uttara Kanda", "Vali is the son of Indra, lord of storms. Sugriva, his brother, is the son of Surya, the sun. That is why the poem so often calls Sugriva the sun's son.\n\nPouring water towards the rising sun is still a morning prayer in India today.", "hanuman", [0.4, 0.3, 0.6])
     L.step("marks", "watchers", "The Hidden Watchers", 5, "Burn Shuka's banners with sunlight", what="black_banner", by="surya", area=L.at(5) + [12],
@@ -60,9 +60,9 @@ def border():
     them, him = dict(fov=30, speaker="sugriva"), dict(fov=34, speaker="angada")
     L.scene("afar", "The Brother", 6, {
         "angada": {"at": [0, -5.5], "face": "sugriva"}, "sugriva": {"look": "king", "tint": "f2d2a4", "at": [0, 5.5], "face": [0, -5.5]}, "hanuman": {"at": [-1.9, 6.6], "face": [0, -5.5]},
-        "rama": {"look": "prince", "tint": "7f93a8", "at": [2.6, 8.6], "face": [0, -5.5], "bow": True}, "lakshmana": {"look": "prince", "at": [4.0, 8.2], "face": [0, -5.5], "bow": True},
+        "rama": {"look": "prince", "tint": "7f93a8", "at": [2.0, 7.6], "face": [0, -5.5], "bow": True}, "lakshmana": {"look": "prince", "at": [3.5, 7.4], "face": [0, -5.5], "bow": True},
     }, [
-        shot(5.0, ["angada", -0.95, 1.95, -2.3], ["sugriva", 0, 1.2, 0], to=["angada", -0.8, 1.85, -1.9], fov=36, sky=["morning", "clear"], says=("Angada", "That is my uncle. He stands as my father stands."), do={"sugriva": {"eyes": "angada"}}, fx=[[0.3, "sound:bell", -10.0, 0.8]]),
+        shot(5.0, ["angada", -0.95, 1.95, -2.3], ["sugriva", 0, 1.2, 0], to=["angada", -0.8, 1.85, -1.9], fov=36, sky=["sunrise", "clear"], says=("Angada", "That is my uncle. He stands as my father stands."), do={"sugriva": {"eyes": "angada"}}, fx=[[0.3, "sound:bell", -10.0, 0.8]]),
         shot(4.5, ["sugriva", 1.1, 1.55, 3.3], ["sugriva", -0.25, 1.35, 0], to=["sugriva", 0.95, 1.55, 2.9], says=("Sugriva", "You there, upon the rock! Whose son are you?"), **them),
         shot(4.5, ["angada", 0.9, 1.5, 2.2], ["angada", 0, 1.54, 0], to=["angada", 0.75, 1.5, 1.9], says=("Angada", "I am Angada. I am the son of Vali."), do={"angada": {"eyes": "sugriva"}}, **him),
         shot(5.5, ["sugriva", 0.9, 1.55, 2.5], ["sugriva", 0, 1.52, 0], to=["sugriva", 0.7, 1.55, 2.1], says=("Sugriva", "Angada. I carried you on these shoulders before you could walk."), do={"sugriva": {"bend": 0.12, "clip": "Idle_Talking"}}, **them),
@@ -74,6 +74,7 @@ def border():
     L.film("ending",
            ("hanuman", [0.62, 0.4, 0.5], [0.5, 0.45, 0.9], "Valmiki, Kishkindha Kanda 11 and 12", "Sugriva did not believe that any man could face Vali. Then Rama set one golden arrow to his bow. It passed through seven sala trees, through the mountain behind them and into the earth, and came back to his quiver."),
            ("search", [0.7, 0.55, 0.5], [0.5, 0.55, 0.8], "Side story", "Angada saw it from the rocks. He understood it before anyone in the palace of Kishkindha. There was one in the world who could kill his father."))
+    L.d["sky"]["changes"].insert(0, {"after": "healer", "time": "first_light", "weather": "mist"})
     L.temples((1, "lion_seated"), (2, "mandapa_ruin"), (4, "hill_shrine"), (6, "rock_peak"), (3, "doorway"))
     return L
 

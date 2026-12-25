@@ -42,9 +42,13 @@
 		[8.0, 104.7, 9.4, 105.1, 1.5]
 	],
 	"sky": {
-		"time": "evening",
+		"time": "before_dawn",
 		"weather": "mist",
-		"changes": [{"after": "pilgrim", "time": "morning", "weather": "mist"}, {"after": "sun", "time": "morning", "weather": "clear"}]
+		"changes": [
+			{"after": "healer", "time": "first_light", "weather": "mist"},
+			{"after": "pilgrim", "time": "sunrise", "weather": "clear"},
+			{"after": "sun", "time": "sunrise", "weather": "clear"}
+		]
 	},
 	"tasks": [
 		{
@@ -212,8 +216,8 @@
 				"angada": {"at": [0, -5.5], "face": "sugriva"},
 				"sugriva": {"look": "king", "tint": "f2d2a4", "at": [0, 5.5], "face": [0, -5.5]},
 				"hanuman": {"look": "hanuman", "at": [-1.9, 6.6], "face": [0, -5.5]},
-				"rama": {"look": "prince", "tint": "7f93a8", "at": [2.6, 8.6], "face": [0, -5.5], "bow": true},
-				"lakshmana": {"look": "prince", "at": [4.0, 8.2], "face": [0, -5.5], "bow": true}
+				"rama": {"look": "prince", "tint": "7f93a8", "at": [2.0, 7.6], "face": [0, -5.5], "bow": true},
+				"lakshmana": {"look": "prince", "at": [3.5, 7.4], "face": [0, -5.5], "bow": true}
 			},
 			"shots": [
 				{
@@ -223,7 +227,7 @@
 					"to": ["angada", -0.8, 1.85, -1.9],
 					"says": ["Angada", "That is my uncle. He stands as my father stands."],
 					"fov": 36,
-					"sky": ["morning", "clear"],
+					"sky": ["sunrise", "clear"],
 					"do": {"sugriva": {"eyes": "angada"}},
 					"fx": [[0.3, "sound:bell", -10.0, 0.8]]
 				},
