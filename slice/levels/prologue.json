@@ -114,7 +114,7 @@
 			]
 		}
 	],
-	"fallen": [[2.2, 6], [-1.8, 11], [3, 24], [-4, 30], [5, 33]],
+	"fallen": [[4.2, 13.5], [-1.8, 11], [3, 24], [-4, 30], [5, 33]],
 	"stakes": [[3.4, 15], [-3.4, 17], [9, 30], [-12.5, 29.5], [-6.5, 77], [9, 82], [-1.5, 96], [4, 98]],
 	"lamps": [
 		{"id": "edge", "name": "The Edge of the Grove", "at": [2.9, 10.5], "wake": [1.1, 10.2]},
@@ -248,12 +248,12 @@
 		"says": "\"My king has already seen your death,\" said Vikata, and was smoke, and was gone. Where he had knelt lay a seal with the mark of Shuka, the spy of Lanka."
 	},
 	"animals": [
-		{"kind": "dhole", "at": [3.6, 7.5]},
-		{"kind": "dhole", "at": [2.6, 10.5]},
-		{"kind": "dhole", "at": [11.5, 53.5]},
-		{"kind": "dhole", "at": [12, 56.5]},
+		{"kind": "dhole", "at": [-9.5, 19]},
+		{"kind": "dhole", "at": [-11, 21.5]},
+		{"kind": "dhole", "at": [17.5, 62]},
+		{"kind": "dhole", "at": [18.5, 65]},
 		{"kind": "kite", "at": [0.5, 8.5], "up": -1},
-		{"kind": "kite", "at": [8, 50], "up": 3.35},
+		{"kind": "kite", "at": [13, 57], "up": -1},
 		{"kind": "kite", "at": [-24, 59], "up": -1},
 		{"kind": "peacock", "at": [-4.6, 9.5]},
 		{"kind": "peacock", "at": [15, 33]},

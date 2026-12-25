@@ -172,6 +172,7 @@ def grief():
     L.d["trees"] += [["k_mango"] + L.at(5, -6, 6) + [10], ["k_mango"] + L.at(5, 7, -6) + [9], ["k_banyan"] + L.at(4, -10, 6) + [12]]
     L.lamp("palace", "The Palace Steps", 0, 6, 2)
     L.lamp("river", "The River Steps", 6, 7, -6)
+    L.d["ponds"] = [L.at(6, -16.5, 1.5) + [9.5, 1.0]]  # a still arm of the river, for the four lamps
     L.talk("mother", "tara", 0, [
         ("tara", "They have washed him, and put on his arm rings and his garland of flowers. He looks like a king asleep."),
         ("angada", "..."),
@@ -191,14 +192,14 @@ def grief():
            each=[["angada", "He brought me here on his shoulders to see the sun set. He said that all of it would be mine to protect."], ["angada", "He slept beneath this tree after his battles. The deer were not afraid of him."], ["chapala", "My mother sent him these at each harvest. He never let the basket go home empty."]],
            done=("The flowers are gathered", "There is still the wood."))
     L.stand("sugriva", 4, 2, 3)
-    L.step("carry", "wood", "Sandalwood", 4, "Carry sandalwood to the river", items=[L.at(4, -4, 2), L.at(4, 0, 5), L.at(4, 4, -3), L.at(4, -3, -5)], to=[L.at(6, 0, 1) + [0]], what="sandalwood", name="Sandalwood", makes="pyre", pace=0.62,
+    L.step("carry", "wood", "Sandalwood", 4, "Carry sandalwood to the river", items=[L.at(4, -4, 2), L.at(4, 0, 5), L.at(4, 4, -3), L.at(4, -3, -5)], to=[L.at(6, 0, 1) + [0]], what="sandalwood", name="Sandalwood", makes="bier", turn=20, pace=0.62,
            each=[["sugriva", "Let me carry this with you, Angada. I ask it as his brother."], ["sugriva", "When I was wounded he carried me home on his shoulders for four days. He did not once put me down."], ["angada", "You wished for his death."], ["sugriva", "I wished for it, and it was given to me. Now I would give the kingdom, and my life, to hear him roar at my gate."]],
            done=("The pyre is built", "His son built one side of it, and his brother the other."))
     L.stand("tara", 6, -4, -3)
     L.stand("sugriva", 6, 4, -3)
     L.step("carry", "fire", "The Son's Fire", 6, "Carry the flame to the pyre", items=[L.at(6, 7, -4)], to=[L.at(6, 0, 1) + [0]], what="flame", name="Flame", makes="fire", pace=0.6, sky={"time": "dusk", "weather": "clear"},
            done=("The fire takes him", "He walked round his father once, weeping, and set the flame to the wood. So a son sets his father on the last road."))
-    L.step("carry", "lamps", "Lamps on the Water", 6, "Set four lamps on the river", items=[L.at(6, 5, -5)], more=True, to=[L.at(6, -8, k * 3 - 3) + [0] for k in range(4)], what="diya", name="Clay lamp", pace=0.8, sky={"time": "night", "weather": "clear"},
+    L.step("carry", "lamps", "Lamps on the Water", 6, "Set four lamps on the river", items=[L.at(6, 5, -5)], more=True, to=[L.at(6, -8, k * 3 - 3) + [0] for k in range(4)], what="diya", name="Clay lamp", makes="float", pace=0.8, sky={"time": "night", "weather": "clear"},
            each=[["angada", "For the one who taught me to stand."], ["angada", "For the shoulders that carried me."], ["angada", "For the king who was not afraid."], ["angada", "For my father."]],
            done=("Four lamps upon the river", "They go down the dark water together, until no eye can tell them from the stars."))
     L.talk("after", "tara", 6, [

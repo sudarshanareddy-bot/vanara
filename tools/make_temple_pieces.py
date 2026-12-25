@@ -301,6 +301,56 @@ def lamp_tower(s):
     s.solid(0, 0, .45, .45, 2.1, 9.2)
 
 
+def lamp_shrine(s):
+    """The great diya of a village: worn round steps, a carved foot, three rings of
+    lamps on arms, and on its head a lotus that holds the flame."""
+    for k, r in enumerate((2.1, 1.62, 1.18)):
+        z = k * .22
+        s.turned(0, 0, [(r - .3, -1.2 if k == 0 else z - .02), (r - .3, z + .205)], 24)
+        n = (13, 11, 9)[k]
+        for i in range(n):  # each ring laid of curved stones, worn and a little out of line
+            a0, a1 = math.tau * (i + .025) / n, math.tau * (i + .975) / n
+            out, up = r + s.r.uniform(-.03, .03), z + .22 + s.r.uniform(-.015, .012)
+            vs, fs = [], []
+            for q in range(5):
+                a = a0 + (a1 - a0) * q / 4
+                for rr, zz in ((out + .03, -1.2 if k == 0 else z - .02), (out + .03, up - .07), (out - .02, up), (r - .5, up), (r - .5, -1.2 if k == 0 else z - .02)):
+                    vs.append((rr * math.cos(a), rr * math.sin(a), zz))
+            for q in range(4):
+                for e in range(5):
+                    fs.append((q * 5 + e, q * 5 + 5 + e, q * 5 + 5 + (e + 1) % 5, q * 5 + (e + 1) % 5))
+            fs += [(4, 3, 2, 1, 0), (20, 21, 22, 23, 24)]
+            s.add(vs, fs)
+        s.solid(0, 0, r * .78, r * .78, -2 if k == 0 else z, z + .22)
+        s.solid(0, 0, r * .97, r * .4, -2 if k == 0 else z, z + .22)
+        s.solid(0, 0, r * .4, r * .97, -2 if k == 0 else z, z + .22)
+    for i in range(16):  # a lotus lies open round the foot
+        m = Matrix.Rotation(math.tau * i / 16, 4, "Z") @ Matrix.Translation((.72, 0, .7)) @ Matrix.Rotation(1.15, 4, "Y")
+        s.turned(0, 0, [(.02, -.2), (.13, -.06), (.15, .06), (.02, .24)], 8, sy=.9, at=m @ Matrix.Diagonal((.4, 1, 1, 1)))
+    s.slabs(0, 0, [(.98, .98, .66), (.98, .98, .74), (.8, .8, .8), (.8, .8, 1.26), (.98, .98, 1.32), (.98, .98, 1.4), (.7, .7, 1.46)])
+    for k in range(4):
+        panel(s, Matrix.Translation((0, 0, 1.03)), .62, .42, k, .4)
+    s.turned(0, 0, [(.29, 1.44), (.29, 1.56), (.25, 1.6), (.19, 3.05)], 8, phase=math.pi / 8)
+    for k in range(3):
+        z = 1.6 + k * .55
+        r = .25 - (z - 1.6) * .04
+        s.turned(0, 0, [(r, z - .1), (r + .1, z - .03), (r + .1, z + .03), (r, z + .1)], 16)
+        arm = .70 - k * .05
+        for i in range(4):
+            m = Matrix.Rotation(math.pi / 4 + math.pi / 2 * i, 4, "Z")
+            s.box(arm / 2, 0, z - .05, arm, .1, .1, at=m, bevel=.02)
+            s.turned(arm, 0, [(.04, z), (.1, z + .05), (.125, z + .11), (.08, z + .09)], 10, .6, True, at=m)
+    c = 3.05
+    s.turned(0, 0, [(.19, c), (.3, c + .05), (.3, c + .1), (.2, c + .15), (.46, c + .36), (.52, c + .5), (.44, c + .5), (.3, c + .4)], 20)
+    for i in range(12):  # petals under the bowl
+        m = Matrix.Rotation(math.tau * i / 12, 4, "Z") @ Matrix.Translation((.4, 0, c + .28)) @ Matrix.Rotation(.75, 4, "Y")
+        s.turned(0, 0, [(.02, -.2), (.1, -.07), (.12, .05), (.02, .22)], 8, sy=.9, at=m @ Matrix.Diagonal((.35, 1, 1, 1)))
+    s.turned(0, 0, [(.53, c + .46), (.56, c + .49), (.53, c + .53)], 20, 1)
+    s.solid(0, 0, .5, .5, .66, 1.44)
+    s.solid(0, 0, .26, .26, 1.44, c + .2)
+    s.solid(0, 0, .46, .46, c + .2, c + .5)
+
+
 def well(s):
     """A round village well: carved curb, two posts and the beam for the rope."""
     n = 14
@@ -863,7 +913,7 @@ PIECES = {
     "lion_seated": (stone_lion, 1), "elephant_stone": (stone_elephant, 1),
     "pillar": (lone_pillar, 2), "pillar_carved": (lion_pillar, 1), "wall": (temple_wall, 5), "shrine_carved": (tower_shrine, 1), "carved_base": (carved_base, 4),
     "mandapa": (lambda s: hall(s, False), 3), "mandapa_ruin": (lambda s: hall(s, True), 8), "hill_shrine": (hill_shrine, 1),
-    "lamp_tower": (lamp_tower, 1), "well": (well, 2), "balance_gate": (balance_gate, 1), "steps": (ghat, 4), "tank": (tank, 5),
+    "lamp_tower": (lamp_tower, 1), "lamp_shrine": (lamp_shrine, 1), "well": (well, 2), "balance_gate": (balance_gate, 1), "steps": (ghat, 4), "tank": (tank, 5),
     "court_wall": (lambda s: court_wall(s, False), 6), "court_wall_broken": (lambda s: court_wall(s, True), 7), "cave": (cave, 1),
     "lanka_wall": (lanka_wall, 9), "lanka_gate": (lanka_gate, 1), "lanka_tower": (lanka_tower, 1), "lanka_hall": (lanka_hall, 1),
 }

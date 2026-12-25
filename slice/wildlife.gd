@@ -397,6 +397,12 @@ const _KITE := """
 	float barb = noise(vec2(p.x * 26.0, p.y * 5.0));
 	float quill = smoothstep(0.35, 0.5, abs(fract(p.x * 4.5 + p.y * 0.8) - 0.5));
 	vec3 chestnut = mix(vec3(0.060, 0.024, 0.013), vec3(0.105, 0.043, 0.022), barb) * (1.0 - quill * 0.18);
+	// rows of feathers, each with a pale edge; the long ones at the back of the wing are darker
+	vec2 row = vec2(p.x * 7.0, p.y * 9.0);
+	row.x += 0.5 * mod(floor(row.y), 2.0);
+	vec2 f1 = fract(row) - vec2(0.5, 0.0);
+	float scale_ = smoothstep(0.30, 0.42, length(vec2(f1.x, f1.y * 0.7 - 0.05)));
+	chestnut *= mix(0.72, 1.45, hash(floor(row))) * mix(1.0, 1.7, scale_ * 0.6);
 	bool white = min(id.r, min(id.g, id.b)) > 0.6;
 	bool horn = id.r > 0.75 && id.g > 0.4 && id.b < 0.45;
 	bool eye = max(id.r, max(id.g, id.b)) < 0.2;

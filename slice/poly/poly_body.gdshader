@@ -7,6 +7,7 @@ uniform vec3 tint : source_color = vec3(1.0);
 uniform float rough = 0.82;
 uniform float metal = 0.0;
 uniform float glow_power = 4.0; // 4 at rest, 16 when a blow is about to fall
+uniform float dull = 0.0; // 1: a common soldier: smoke and use have taken the shine
 uniform float burn = 0.0;
 uniform float smoke = 0.0;
 uniform float painted = 0.0; // 1: his colours are a picture (an artist's model), not on the points
@@ -33,6 +34,7 @@ void fragment() {
 			NORMAL_MAP_DEPTH = bump;
 		}
 	}
+	skin = mix(skin, mix(vec3(dot(skin, vec3(0.3, 0.55, 0.15))) * vec3(0.92, 0.94, 1.06), skin, 0.6) * 0.62, dull);
 	vec3 c = skin * mix(vec3(1.0), tint * 1.5, step(tint.r + tint.g + tint.b, 2.95) * 0.6);
 	float edge = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
 	float flare = clamp((glow_power - 4.0) / 12.0, 0.0, 1.0);
