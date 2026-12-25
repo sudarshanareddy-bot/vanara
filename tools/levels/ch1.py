@@ -334,6 +334,8 @@ def armies():
               realm="hills", sky=("morning", "clear"), source="Valmiki, Kishkindha Kanda 37 and 39, and a side story",
               intro="Ten days ago the king sent out his call. The far tribes have not answered, and no messenger bird has returned.", goal="Find the missing tribes")
     L.rise(6, 7, 26, 8)
+    for dz in (-6, -2, 2, 6, 10):  # the ravine under the old bridge
+        L.d["rises"].append(L.at(3, 22, 4 + dz) + [8.5, -6.5])
     L.build("gopuram_old", 3, -12, 4, 1.2, 0.75)
     L.build("wall", 2, 11, 3, 1.4, 0.7)
     L.build("arch", 4, 0, 0, 0.2, 1.1)
@@ -358,7 +360,7 @@ def armies():
            clear=[L.at(3) + [9.5]], intro="Forty cages. On the foot of every bird, a king's message that never arrived.", done=("They rise", "A thousand wings beat at once, and the wind that lifts them turns and comes back to you."))
     L.step("gift", "wind", "The Wind", 3, "Step into the wind", area=L.at(3, 0, 4) + [5], gives="vayu", says="You have opened my roads, son of Vali. Now they are open to you. I am the breath of all that lives. Ride upon me.",
            done=("Vayu's wind", "The lord of breath. In the air he carries you. On the ground he clears your way."))
-    L.step("span", "gap", "The Old Bridge", 3, "Cross the broken bridge", at=L.at(3, 10, 4), yaw=90, decks=[5, 5], gaps=[7.6], main=True,
+    L.step("span", "gap", "The Old Bridge", 3, "Cross the broken bridge", at=L.at(3, 10, 4), yaw=90, decks=[5, 5], gaps=[7.6], high=1.7, main=True,
            intro="The people who built it are forgotten. The slabs have fallen, and only the wind still crosses.", done=("The wind has carried you", "What no leap can cross, a breath can."))
     L.stand("hanuman", 4, 3, 3)
     L.bark("hanuman", "That is my father's voice. He has chosen well.")

@@ -131,6 +131,7 @@
 			"yaw": 90,
 			"decks": [5, 5],
 			"gaps": [7.6],
+			"high": 1.7,
 			"intro": "The people who built it are forgotten. The slabs have fallen, and only the wind still crosses.",
 			"clear": [[-14, 46, 8]]
 		},
@@ -227,7 +228,7 @@
 		[-14.9, 105.0, 6.9, 4.6],
 		[-15.5, 105.7, 3.6, 3.5]
 	],
-	"rises": [[4, 100, 26, 7, 8]],
+	"rises": [[4, 100, 26, 7, 8], [8, 44, 8.5, -6.5], [8, 48, 8.5, -6.5], [8, 52, 8.5, -6.5], [8, 56, 8.5, -6.5], [8, 60, 8.5, -6.5]],
 	"traps": [{"kind": "snare", "at": [12, 16], "turn": 0}, {"kind": "pit", "at": [-19, 42], "open": true}],
 	"animals": [
 		{"kind": "blackbuck", "at": [-3.8, 7.4]},
