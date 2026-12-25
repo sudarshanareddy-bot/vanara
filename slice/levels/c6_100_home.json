@@ -53,9 +53,9 @@
 		{
 			"type": "talk",
 			"id": "t_games",
-			"title": "Nala, son of Vishvakarma",
+			"title": "Nala",
 			"kicker": "CHAPTER SIX",
-			"goal": "Speak with Nala, son of Vishvakarma",
+			"goal": "Speak with Nala",
 			"area": [0, 0, 10],
 			"entry": [0, 0],
 			"main": true,

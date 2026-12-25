@@ -39,9 +39,9 @@
 		{
 			"type": "talk",
 			"id": "t_orders",
-			"title": "Nila, son of Agni",
+			"title": "Nila",
 			"kicker": "CHAPTER FIVE",
-			"goal": "Speak with Nila, son of Agni",
+			"goal": "Speak with Nila",
 			"area": [0, 0, 9],
 			"entry": [0, 0],
 			"main": true,

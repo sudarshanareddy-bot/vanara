@@ -72,7 +72,7 @@
 			"after": "t_shake",
 			"main": true,
 			"done": {"title": "The hermits are safe", "lore": "At the foot of the mountain they sit down again, and take up their prayer for Hanuman."},
-			"name": "Elder of the hills",
+			"name": "Old hermit",
 			"look": "runner",
 			"tint": "d8d2c8",
 			"at": [8.0, 34.0],

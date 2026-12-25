@@ -146,7 +146,7 @@
 			"id": "t_ocean",
 			"title": "The Ocean",
 			"kicker": "CHAPTER FOUR",
-			"goal": "Speak with The Ocean",
+			"goal": "Speak with the Ocean",
 			"area": [22, 84, 10],
 			"entry": [22, 84],
 			"after": "top",

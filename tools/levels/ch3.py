@@ -27,7 +27,7 @@ def mahendra():
     for i, r, e in [(1, 9, 1.7), (2, 11, 1.8), (4, 11, 1.6), (5, 9, 1.4)]:
         L.hazard("rocks", i, r, e, 12, when=["done:t_shake", "!done:summit"])
     L.folk(2, "runner:e6e0d4 runner:d8d2c8", 4, when=["!done:hermits"], clip="Crouch_Idle")
-    L.escort("hermits", "The Hermits", 2, 0, "Guide the hermit down the mountain", "elder", hp=150, pace=3.0, waves=[(0.4, 1, "scout warrior scout")],
+    L.escort("hermits", "The Hermits", 2, 0, "Guide the hermit down the mountain", "hermit", hp=150, pace=3.0, waves=[(0.4, 1, "scout warrior scout")],
              intro="The hermits have prayed on this mountain all their lives. They will not leave it without help.", asks="Is this the end of the age, my son?", thanks="Then it is not the end. It is the servant of Rama. Tell him that our prayers go with him.", danger="Rakshasas! They would stop the messenger!",
              done=("The hermits are safe", "At the foot of the mountain they sit down again, and take up their prayer for Hanuman."))
     L.step("marks", "deer", "Those Who Cannot Flee", 4, "Free the trapped animals", what="cage", by="blow", blows=1, marks=[L.at(3, -3, 2), L.at(3, 3, 3), L.at(4, -4, 3), L.at(4, 4, 2)], guards=L.foes(3, "warrior scout archer", 5),
