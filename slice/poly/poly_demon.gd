@@ -42,6 +42,7 @@ static func build(d: SliceDemon) -> void:
 	paint(body)
 	body.material_overlay = d.flash_mat
 	d.meshes.append(body)
+	PolySway.give(d.skel)
 
 
 static func give(skel: Skeleton3D, what: String, side: String) -> MeshInstance3D:

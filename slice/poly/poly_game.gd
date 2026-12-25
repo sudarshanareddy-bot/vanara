@@ -101,6 +101,7 @@ static func embody(v: SliceVanara) -> bool:
 	v.meshes.append(body)
 	if not v is SliceAlly: # who only stands and talks has a bearing of his own
 		PolyStance.take(v.skel, String(CAST[who][0]).trim_suffix("_empty"), v.anim)
+	PolySway.give(v.skel)
 	v.eyes = SliceLookMod.new()
 	v.skel.add_child(v.eyes)
 	v.set_meta("poly", true)
