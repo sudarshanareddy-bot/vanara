@@ -6,10 +6,10 @@ saves: nothing of the others is touched.
 1. Double-click "Put @NAME@ together.bat" once. It makes the game
    from the @PARTS@ part files.
 2. Double-click "@NAME@.exe". Choose Play, or Continue once you have
-   a journey. When a level ends, the next one is offered. Chapters lets you
+   a journey. When a level ends, the next one is offered. Levels lets you
    begin any level at once.
 
-IF YOU HAVE HALF AN HOUR, LOOK AT THESE FIRST (all under Chapters)
+IF YOU HAVE HALF AN HOUR, LOOK AT THESE FIRST (all under Levels)
   * The Burned Grove, then Vikata: the first level and its boss.
   * The Duel, its last step: Vali's last words.
   * Ravana's Court.
@@ -151,20 +151,20 @@ THINGS TO TRY
     fight, coconut water gives you quick feet. Hold F to choose.
   * Shoot or kick coconuts down onto a rakshasa's head. Climb bamboo
     and jump off: it flings you.
-  * THE MANGO GROVES: Chapters, Chapter One. A short second level:
+  * THE MANGO GROVES: Levels, Chapter One. A short second level:
     gather, chase a thief, walk old Dadhimukha home, defend the harvest lamp.
     Beside the first hut hangs a bell: ring it for a race through garlands.
-  * THE LEVEL EDITOR: title page, Level editor. Change a copy of a level
+  * THE LEVEL EDITOR: title page, More, Make a level. Change a copy of a level
     or make your own, with the mouse. Everything can be undone.
     How: HOW-TO-EDIT-LEVELS.txt.
-  * THE STORY: New journey opens with the story so far. Press E to turn a
+  * THE STORY: a new game opens with the story so far. Press E to turn a
     page, Esc to skip it. Chapala, captain of Angada's scouts, waits up the
     trail. Press E beside her to talk. She comes back as the level goes on.
   * LEAVES OF LORE: three bundles of palm leaves lie on stones near the
     trail, and nine more are earned by what you do. Each tells a piece of the
     Ramayana and says how sure it is: Valmiki, Later tradition or Side story.
-    Read them again under Leaves of lore, on the title page or when paused.
-  * VIKATA: Chapters, Vikata takes you straight to him. His blows are drawn
+    Read them again under More on the title page, or when paused.
+  * VIKATA: Levels, Vikata takes you straight to him. His blows are drawn
     on the ground before they land. While he is smoke your blows do little:
     wait for his axe to stick in the ground, let him charge into a stone, or
     blow the smoke off him with a Bhakti Wave. When he floods the ring, climb a
