@@ -6,8 +6,14 @@ extends Node
 
 func _ready() -> void:
 	var lv: SliceLevel = get_parent().level
-	var a := Vector2(-48, -28)
-	var b := Vector2(48, 144)
+	if "words" in OS.get_cmdline_user_args(): # only what the rule for hiding places did
+		print("%s: %d thickets grown by the rule" % [lv.plan.id, lv.thickets])
+		for r in SliceThicket.report:
+			print("    ", r)
+		get_tree().quit()
+		return
+	var a: Vector2 = (lv.plan.middle - lv.plan.half).floor() if lv.plan.id != "prologue" else Vector2(-48, -28)
+	var b: Vector2 = (lv.plan.middle + lv.plan.half).ceil() if lv.plan.id != "prologue" else Vector2(48, 144)
 	var s := 8
 	for q in OS.get_cmdline_user_args():
 		if q.begins_with("from="):
@@ -79,14 +85,16 @@ func _ready() -> void:
 				img.set_pixel(i, int((m - a.y) * s), Color.WHITE if m % 50 != 0 else Color.YELLOW)
 	DirAccess.make_dir_recursive_absolute("shots")
 	print("%s: %d thickets grown by the rule" % [lv.plan.id, lv.thickets])
+	for r in SliceThicket.report:
+		print("    ", r)
 	for m in lv.missions: # the guards' posts, black
 		for g in m.d.get("guards", []) if m.d.get("guards") is Array else []:
 			_post(img, g.beat[0] if g.get("beat", []) else g.at, a, s)
 	for c: Dictionary in lv.plan.camps.values():
 		for g in c.guards:
 			_post(img, g.at, a, s)
-	img.save_png("shots/map.png")
-	print("saved shots/map.png, corner ", a, ", ", s, " dots a metre, lines every 10 m")
+	img.save_png("shots/map_%s.png" % lv.plan.id)
+	print("saved shots/map_%s.png" % lv.plan.id, ", corner ", a, ", ", s, " dots a metre, lines every 10 m")
 	get_tree().quit()
 
 

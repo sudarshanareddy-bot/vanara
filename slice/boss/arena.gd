@@ -29,16 +29,18 @@ var entrance: SliceEntrance ## a film of his own, if he has one
 func build(lv: Node3D, p: Dictionary, at: Vector3, r: float) -> void:
 	level = lv
 	plan = p.arena
-	look = p.get("wall", "embers")
+	var own := SliceGrounds.of(level.plan.boss.file)
+	look = own.get("wall", p.get("wall", "embers"))
 	centre = Vector3(at.x, lv.height_at(at.x, at.z), at.z)
 	ring_r = r
-	for q in plan.pillars:
-		_raise_pillar([q[0] + at.x, q[1] + at.z] + q.slice(2)) # the boss's file counts from the middle of his ground
+	for q in own.get("at", plan.pillars):
+		_raise_pillar([q[0] + at.x, q[1] + at.z] + q.slice(2), own.get("pillar", "drum")) # the file counts from the middle of his ground
+	SliceGrounds.dress(self, own, level, centre, ring_r)
 
 
 # ------------------------------------------------------------------ pillars
 ## Drums of hewn stone, set a little askew, wide enough to climb and stand on.
-func _raise_pillar(q: Array) -> void:
+func _raise_pillar(q: Array, kind := "drum") -> void:
 	var base: float = level.height_at(q[0], q[1])
 	var node := Node3D.new()
 	node.position = Vector3(q[0], base, q[1])
@@ -48,8 +50,10 @@ func _raise_pillar(q: Array) -> void:
 	var mine := [
 		level.world.add_box(Vector2(q[0], q[1]), Vector2(0.95, 0.95), q[2], base - 1.0, base + 0.42 * q[3]),
 		level.world.add_box(Vector2(q[0], q[1]), Vector2(0.64, 0.64), q[2], base - 1.0, base + 4.1 * q[3])]
+	if kind != "drum":
+		node.add_child(SliceGrounds.pillar(kind, q[3], pillars.size() + 3))
 	# half width, bottom, top, turn
-	for d in [[0.95, -1.0, 0.42, 0.0], [0.62, 0.42, 1.62, 0.05], [0.6, 1.62, 2.75, -0.06], [0.6, 2.75, 3.75, 0.04], [0.68, 3.75, 4.1, 0.0]]:
+	for d in [] if kind != "drum" else [[0.95, -1.0, 0.42, 0.0], [0.62, 0.42, 1.62, 0.05], [0.6, 1.62, 2.75, -0.06], [0.6, 2.75, 3.75, 0.04], [0.68, 3.75, 4.1, 0.0]]:
 		var y0: float = d[1] * q[3]
 		var y1: float = d[2] * q[3]
 		var m := MeshInstance3D.new()
@@ -202,6 +206,14 @@ static func _smoke() -> Texture2D:
 const WALLS := {
 	"embers": [], # a rakshasa's: smoke and sparks
 	"spray": [Vector3(0.05, 0.17, 0.2), Vector3(0.42, 0.6, 0.64), Vector3(0.95, 1.05, 1.08)],
+	"rot": [Vector3(0.018, 0.026, 0.014), Vector3(0.15, 0.18, 0.11), Vector3(0.5, 0.85, 0.16)], # a cursed forest
+	"gold": [Vector3(0.13, 0.075, 0.015), Vector3(0.5, 0.35, 0.12), Vector3(1.5, 1.1, 0.42)],
+	"storm": [Vector3(0.012, 0.016, 0.045), Vector3(0.13, 0.17, 0.3), Vector3(0.55, 0.85, 1.9)],
+	"diamond": [Vector3(0.1, 0.09, 0.085), Vector3(0.42, 0.4, 0.4), Vector3(1.1, 1.15, 1.3)],
+	"rite": [Vector3(0.012, 0.008, 0.01), Vector3(0.13, 0.085, 0.08), Vector3(1.7, 0.16, 0.03)],
+	"gate": [Vector3(0.05, 0.018, 0.01), Vector3(0.3, 0.15, 0.08), Vector3(1.9, 0.75, 0.14)],
+	"war": [Vector3(0.05, 0.008, 0.008), Vector3(0.32, 0.06, 0.045), Vector3(2.0, 0.95, 0.25)],
+	"curse": [Vector3(0.028, 0.014, 0.04), Vector3(0.19, 0.13, 0.24), Vector3(0.75, 0.42, 1.2)],
 	"dust": [Vector3(0.16, 0.11, 0.05), Vector3(0.5, 0.38, 0.2), Vector3(1.15, 0.85, 0.4)],
 }
 
@@ -302,6 +314,7 @@ func in_smoke(p: Vector3) -> bool:
 
 
 func tick(dt: float) -> void:
+	_keep_both(dt)
 	if flood_k != _flood_to:
 		flood_k = move_toward(flood_k, _flood_to, dt * _flood_rate)
 	for i in layers.size():
@@ -365,14 +378,40 @@ func lean() -> Vector3:
 	# far on the other side his head would be behind the bar: the picture looks up to him
 	var beyond := smoothstep(4.0, 9.0, (to.x + to.z) * 0.7071)
 	# he is tall and stands under his own bar of health: both sit a little lower
-	return (to * lerpf(0.4, 0.62, near)).limit_length(lerpf(2.7, 5.5, near)) + Vector3(0.6, 0, 0.6) * (1.0 - near) + Vector3(0, giant() * 0.4 + 1.5 * beyond, 0)
+	return (to * lerpf(0.4, 0.62, near)).limit_length(lerpf(2.7, 5.5, near)) + Vector3(0.6, 0, 0.6) * (1.0 - near) + Vector3(0, giant() * 0.4 + 1.5 * beyond + _rise, 0)
 
 
 ## The camera steps back so far that both stay in the picture.
 func back() -> float:
 	if not up() or not is_instance_valid(_intro_for):
 		return 0.0
-	return 2.0 + clampf((_intro_for.position.distance_to(level.hero.position) - 5.0) * 0.8, 0.0, 4.8) + giant() * 1.6
+	return 2.0 + clampf((_intro_for.position.distance_to(level.hero.position) - 5.0) * 0.8, 0.0, 4.8) + giant() * 1.6 + _step_back
+
+
+var _rise := 0.0 ## the picture looks up a little more
+var _step_back := 0.0 ## and from a little farther
+
+
+## His head stays below his bar of health and Angada's feet above the lower edge,
+## wherever the two stand.
+func _keep_both(dt: float) -> void:
+	var on := up() and is_instance_valid(_intro_for) and not _intro_for.dead and _intro_for.visible and not intro_on() and giant() <= 0.0
+	var over := 0.0
+	var under := 0.0
+	if on:
+		var cam: Camera3D = level.cam
+		var tall := cam.get_viewport().get_visible_rect().size.y
+		var head: Vector3 = _intro_for.position + Vector3(0, _intro_for.tall() * 1.05, 0)
+		if not cam.is_position_behind(head):
+			over = 0.15 - cam.unproject_position(head).y / tall
+		under = cam.unproject_position(level.hero.position).y / tall - 0.85
+	if over > 0.0 and under < 0.0:
+		_rise = minf(3.0, _rise + minf(over, 0.12) * 28.0 * dt)
+	elif over > 0.0:
+		_step_back = minf(4.0, _step_back + minf(over, 0.12) * 28.0 * dt)
+	elif over < -0.07 or not on:
+		_rise = move_toward(_rise, 0.0, dt * 0.8)
+		_step_back = move_toward(_step_back, 0.0, dt * 0.8)
 
 
 ## How much taller he is than the usual lord: a giant wants more of the picture.

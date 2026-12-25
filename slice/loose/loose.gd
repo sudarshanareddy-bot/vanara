@@ -268,9 +268,14 @@ func set_down() -> void:
 	var at := h.position + h.forward() * 0.8
 	at = lv.world.collide(at, 0.35).p
 	at.y = lv.world.floor_at(at + Vector3(0, 0.4, 0), 0.4, false).y
-	if absf(at.y - h.position.y) > 0.8:
-		at = h.position
 	var th := held
+	if absf(at.y - h.position.y) > 0.8: # from a bough, a wall or a leap: it falls, and does not hang there
+		at = h.position
+		if not th.d.has("arms") and th.kind != "body":
+			_let_go()
+			_slips(th, h)
+			return
+		at.y = lv.world.floor_at(at + Vector3(0, 0.3, 0), 0.3, false).y
 	_let_go()
 	th.turn = h.facing
 	if th.kind == "body" and is_instance_valid(th.who):
@@ -289,16 +294,24 @@ func drop() -> void:
 	var h := lv.hero
 	_let_go()
 	if th.d.get("breaks", false):
-		th.state = "flies"
-		th.vel = Vector3.ZERO
-		th.t = 0.0
-		if th.kind != "body":
-			th.node.global_position = h.position + h.forward() * 0.5 + Vector3(0, 1.6, 0)
+		_slips(th, h)
 		return
 	var at := h.position + h.forward() * 0.6
 	at.y = lv.world.floor_at(at + Vector3(0, 0.5, 0), 0.4, false).y
+	if h.position.y - at.y > 0.8 and not th.d.has("arms"):
+		_slips(th, h)
+		return
 	_rest(th, at)
 	lv.audio.play_at("step", at, -3.0, 0.6)
+
+
+func _slips(th: Thing, h: SliceHero) -> void:
+	th.state = "flies"
+	th.vel = Vector3.ZERO
+	th.t = 0.0
+	th.struck.clear()
+	if th.kind != "body":
+		th.node.global_position = h.position + h.forward() * 0.5 + Vector3(0, 1.6, 0)
 
 
 func _let_go() -> void:

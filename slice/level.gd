@@ -86,7 +86,8 @@ var _duck_for := Vector3.INF ## the bough it was chosen for
 var _duck_turn := 0.0
 var _duck_pitch := 16.0
 var _room := 1.0 ## how wide the leaves fold open round him
-var _treads := 0.0 ## the low plants lie down round his feet while he stands
+var brush := SliceBrush.new() ## which plants somebody has touched
+var woke_at := Vector3.INF ## where he came to himself after a fall; nobody looks there until he stirs
 static var _globals_made := false
 var env: Environment
 var _won_t := -1.0
@@ -102,7 +103,6 @@ func _ready() -> void:
 		_globals_made = true
 		RenderingServer.global_shader_parameter_add("hero_chest", RenderingServer.GLOBAL_VAR_TYPE_VEC3, Vector3(0, -1000, 0))
 		RenderingServer.global_shader_parameter_add("hero_room", RenderingServer.GLOBAL_VAR_TYPE_FLOAT, 1.0)
-		RenderingServer.global_shader_parameter_add("hero_treads", RenderingServer.GLOBAL_VAR_TYPE_FLOAT, 0.0)
 	SliceMood.declare()
 	RenderingServer.global_shader_parameter_set("fight_ring", Vector4())
 	audio = SliceAudio.new()
@@ -570,8 +570,6 @@ func _dress() -> void:
 		_grow(t[0], Vector3(t[1], height_at(t[1], t[2]), t[2]), t[3], rng.randf() * TAU)
 	for h in plan.d.hides:
 		grow_hide(h[0], h[1], h[2])
-	if not draft: # the editor shows only what stands in the file
-		thickets = SliceThicket.round_all(self)
 	for r in plan.d.rocks:
 		_mm_add(r[0], ground([r[1], r[2]]) - Vector3(0, 0.08, 0), r[3], r[4], true)
 	var realm := plan.realm
@@ -638,7 +636,7 @@ func _dress() -> void:
 				if r < 0.42:
 					_mm_add(_low_plant(wet, rng), pos, 0.45 + size * 0.45, yaw)
 				elif r < 0.52 and wet < 0.2:
-					_mm_add("k_ixora", pos, 0.55 + size * 0.3, yaw)
+					_mm_add("k_fern3", pos, 0.4 + size * 0.25, yaw)
 				elif r < 0.7:
 					_mm_add(["flower_gazania", "shrub_sorrel_01"][rng.randi() % 2], pos, 0.25 + size * 0.2, yaw)
 				elif r < 0.78:
@@ -648,16 +646,19 @@ func _dress() -> void:
 				if not t.is_empty() and d > t[2] * 0.45 and _room_for_tree(px, pz, t[2]):
 					_grow(t[0], pos, t[1], yaw, t[2])
 				elif r < 0.17:
-					_mm_add(_tall_plant(wet, rng), pos, 1.3 + size * 1.1, yaw)
+					# by the path they stay low: tall leaves there always mean a place to hide
+					_mm_add(_tall_plant(wet, rng), pos, 1.3 + size * 1.1 if d > DEEP else 0.7 + size * 0.45, yaw)
 				elif r < 0.2:
 					_mm_add(["k_banana", "k_banana2"][rng.randi() % 2], pos, 2.4 + size * 1.3, yaw)
 				elif r < 0.58:
 					_mm_add(_low_plant(wet, rng), pos, 0.5 + size * 0.7, yaw)
 				elif r < 0.64 and wet < 0.1:
-					_mm_add("k_ixora", pos, 0.6 + size * 0.4, yaw)
+					_mm_add("calathea_orbifolia_01", pos, 0.45 + size * 0.3, yaw)
 				elif r <= 0.8:
 					_mm_add(["flower_gazania", "shrub_sorrel_01"][rng.randi() % 2], pos, 0.3 + size * 0.2, yaw)
 		z += 1.5
+	if not draft: # the editor shows only what stands in the file
+		thickets = SliceThicket.round_all(self) # now that it can grow at the feet of the trees
 	# fires the rakshasas set at the edge of each clearing
 	for q in plan.d.burning:
 		var p := ground(q)
@@ -694,24 +695,41 @@ func _meadow(pos: Vector3, d: float, r: float, size: float, yaw: float, drift: f
 		_mm_add(_low_plant(drift, rng), pos, 0.35 + size * 0.3, yaw)
 
 
-## A place to hide: chest-high ferns, thick in the middle, with red ixora
-## round the edge. Red flowers in tall fern always mean "crouch here".
-func grow_hide(x: float, z: float, r: float) -> void:
+## A place to hide: a clump of chest-high leaves, as they grow in the wild: a few
+## heads run together along the way, tall in the middle and low at the skirt, with
+## red ixora on one side. Red flowers in tall leaves always mean "crouch here".
+func grow_hide(x: float, z: float, r: float, way := Vector2.ZERO) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = int(x * 91.0 + z * 57.0)
-	world.add_cover(x, z, r)
-	var n := int(r * r * 5.0)
-	for i in n:
-		# sunflower spiral: even, without rows
-		var q := sqrt((i + 0.5) / n)
-		var a := i * 2.39996 + rng.randf() * 0.4
-		var px := x + cos(a) * q * r * 0.95
-		var pz := z + sin(a) * q * r * 0.95
-		var at := Vector3(px, height_at(px, pz) - 0.05, pz)
-		if q > 0.82 and i % 3 == 0:
-			_plant_sure("k_ixora", at, 0.75 + rng.randf() * 0.2, rng.randf() * TAU)
-		else:
-			_plant_sure(["k_fern1", "k_fern2", "k_fern4"][rng.randi() % 3], at, 1.05 + rng.randf() * 0.35, rng.randf() * TAU)
+	if way == Vector2.ZERO:
+		way = Vector2.from_angle(rng.randf() * TAU)
+	var mid := Vector2(x, z)
+	var heads: Array[Vector3] = [Vector3(x, z, r * 0.82)]
+	for side: float in [-1.0, 1.0]:
+		var q := mid + way * side * r * rng.randf_range(0.55, 0.8) + way.orthogonal() * r * rng.randf_range(-0.4, 0.4)
+		heads.append(Vector3(q.x, q.y, r * rng.randf_range(0.42, 0.6)))
+	var kinds: Array = ["k_fern1", "k_fern2", "k_fern4"]
+	var main: String = kinds[rng.randi() % 3]
+	if plan.realm.grass < 0.7: # by the sea and on burnt fields: scrub
+		main = "k_bush"
+	var red := rng.randf() * TAU
+	for h in heads:
+		world.add_cover(h.x, h.y, h.z)
+		var n := int(h.z * h.z * 5.5) + 1
+		for i in n:
+			var q := sqrt((i + 0.5) / n)
+			var p := Vector2(h.x, h.y) + Vector2.from_angle(i * 2.39996 + rng.randf() * 0.9) * q * h.z * 0.95
+			var out := 0.0 # 0 in the heart of the whole clump, 1 at its skirt
+			for o in heads:
+				out = maxf(out, 1.0 - p.distance_to(Vector2(o.x, o.y)) / o.z)
+			out = 1.0 - out
+			var at := Vector3(p.x, height_at(p.x, p.y) - 0.05, p.y)
+			var tall := lerpf(1.25, 0.8, out * out) * rng.randf_range(0.9, 1.1)
+			var yaw := rng.randf() * TAU
+			if out > 0.6 and absf(angle_difference((p - mid).angle(), red)) < 0.9:
+				_plant_sure("k_ixora", at, 0.7 + rng.randf() * 0.25, yaw)
+			else:
+				_plant_sure(main if rng.randf() < 0.75 else kinds[rng.randi() % 3], at, tall, yaw)
 
 
 ## Like _mm_add, but on every graphics setting.
@@ -1055,7 +1073,8 @@ const LUMPS := ["rock_moss_set_01", "root_cluster_01", "tree_stump_01", "dead_tr
 
 const LITTLE := ["flower_gazania", "shrub_sorrel_01"] ## flowers that keep the colours of their photographs
 const TALL := ["pachira_aquatica_01", "shrub_04", "calathea_orbifolia_01", "k_monstera1", "k_monstera2", "k_monstera3", "k_banana", "k_banana2"]
-const HIDING := ["k_monstera1", "k_monstera2", "k_monstera3", "k_banana", "k_banana2", "shrub_04", "pachira_aquatica_01"] ## big enough to crouch under
+const DEEP := 7.0 ## this far from every path the jungle grows tall, and hides him
+const HIDING := ["k_monstera1", "k_monstera2", "k_monstera3", "shrub_04", "pachira_aquatica_01"] ## big enough to crouch under
 var _clear := {}
 
 
@@ -1082,11 +1101,28 @@ func _see_through(mesh: Mesh, name: String) -> Mesh:
 			sm.set_shader_parameter("tint", sm.get_shader_parameter("tint") * SliceRealm.col(plan.realm.leaf))
 		sm.set_shader_parameter("cut", maxf(m.alpha_scissor_threshold, 0.3) if leafy else 0.0)
 		sm.set_shader_parameter("folds", (2.0 if m.resource_name.ends_with("cast_branches") else 1.0) if tall and _folds(m) else 0.0)
-		sm.set_shader_parameter("bows", 1.0 if leafy and not tall else 0.0)
+		sm.set_shader_parameter("bows", _reach(out) if leafy and not tall else 0.0)
 		sm.set_shader_parameter("keeps", 0.65 if name == "k_ixora" else 0.0) # its red still says "hide here"
 		out.surface_set_material(i, sm)
 	_clear[mesh] = out
 	return out
+
+
+## Everybody near him who goes through the plants stirs them.
+func _tick_brush(dt: float) -> void:
+	var at := hero.position
+	if at.y - height_at(at.x, at.z) < 0.9:
+		brush.touch(at, hero.vel, 0.34, 0.6 if hero.crouching else 1.0)
+	for d in demons:
+		if is_instance_valid(d) and d.visible and d.position.distance_squared_to(at) < 40.0 and d.position.y - height_at(d.position.x, d.position.z) < 0.9:
+			brush.touch(d.position, d.vel, d.radius * 0.75, 1.0)
+	brush.tick(dt, at)
+
+
+## How far a plant's leaves reach from its root.
+static func _reach(m: Mesh) -> float:
+	var b := m.get_aabb()
+	return clampf(maxf(b.size.x, b.size.z) * 0.5, 0.05, 1.5)
 
 
 ## Leaves and twigs fold aside in front of the camera; trunks never do.
@@ -1710,6 +1746,7 @@ func _process(dt: float) -> void:
 	view.tick(dt)
 	weather.tick(dt)
 	mood.tick(dt)
+	_tick_brush(dt)
 	_tick_camera(dt)
 	_tick_boss(dt)
 	if _respawn_t >= 0.0:
@@ -1846,8 +1883,6 @@ func _tick_camera(dt: float) -> void:
 	var aloft: bool = hero.mover.floor_kind in ["limb", "perch"] and hero.mover.grounded()
 	_room = lerpf(_room, 2.0 if ducks else (1.45 if aloft else (1.7 if hero.crouching else 1.5 if _in_a_fight() else 1.0)), clampf(dt * 5.0, 0, 1))
 	RenderingServer.global_shader_parameter_set("hero_room", _room)
-	_treads = move_toward(_treads, 1.0 if not hero.crouching and hero.mover.grounded() else 0.0, dt * 4.0)
-	RenderingServer.global_shader_parameter_set("hero_treads", _treads)
 	var chest: Vector3 = Vector3(hero.global_position.x, focus.y, hero.global_position.z) + Vector3(0, 0.8 if hero.mover.floor_kind == "perch" and hero.mover.grounded() else 1.1, 0)
 	if low > 0.0: # and behind him too, so that no sprig hangs between him and the guard
 		chest += (chest - _cam_pos).normalized() * 1.1 * low
@@ -2027,7 +2062,7 @@ func _spawn(kind: String, p: Vector3, g: String, wake_now := true, who: SliceDem
 
 
 func sheltered() -> bool:
-	return lamps.any(func(l): return l.shelters(hero))
+	return hero.position.distance_to(woke_at) < 1.0 or lamps.any(func(l): return l.shelters(hero))
 
 
 func light_shrine() -> void:
@@ -2180,10 +2215,9 @@ func _respawn() -> void:
 	for d in demons:
 		if is_instance_valid(d) and not d.dead and d.group != "boss":
 			d.go_home()
+	woke_at = hero.position
 	for m in missions:
 		m.reset()
-		if m.entered and not m.done and m.area_dist(checkpoint) < 8.0:
-			hero.crouching = true # still on his quiet errand
 	hud.revive()
 	if stage == "boss" and boss and is_instance_valid(boss) and not boss.dead:
 		# Vikata settles again until Angada comes back for him
@@ -2376,17 +2410,13 @@ func witnesses(d: SliceDemon) -> Array[SliceDemon]:
 # ------------------------------------------------------------------ what they hear and know
 ## A sound at this place: [how far it carries, how much it alarms].
 func noise(at: Vector3, how: Array) -> void:
-	var heard := false
 	var carries: float = how[0] * weather.now.hear
 	for d in demons:
 		if is_instance_valid(d) and not d.dead and d.unaware():
 			var far: float = d.position.distance_to(at)
 			if far < carries:
 				d.hear(at, how[1] * (1.0 - 0.6 * far / carries))
-				heard = true
-	# drawn only when somebody who has not noticed him is near enough to hear it
-	if heard:
-		view.noise_ring(at, carries, how[1])
+	# nothing is drawn round him: whoever hears it turns his head, and the mark over him fills
 
 
 ## The nearest guard who has noticed nothing.
@@ -2817,8 +2847,10 @@ func damage_number(pos: Vector3, amount: float, crit: bool) -> void:
 
 ## Somebody is at him: the leaves open wider, so that both are seen.
 func _in_a_fight() -> bool:
-	return demons.any(func(d: SliceDemon) -> bool:
-		return is_instance_valid(d) and not d.dead and not d.state in ["dormant", "guard", "search", "stunned"] and d.position.distance_squared_to(hero.position) < 36.0)
+	for d in demons: # one of them may just have left the world
+		if is_instance_valid(d) and not d.dead and not d.state in ["dormant", "guard", "search", "stunned"] and d.position.distance_squared_to(hero.position) < 36.0:
+			return true
+	return false
 
 
 func ground_impact(pos: Vector3, power: float) -> void:

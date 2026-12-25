@@ -638,6 +638,8 @@ func collide(p: Vector3, radius: float, whole := false) -> Dictionary:
 		var q := b.local(out.p)
 		var over := b.h + Vector2(radius, radius) - q.abs()
 		if over.x > 0.0 and over.y > 0.0:
+			if b.y0 > out.p.y + 0.55 and minf(over.x, over.y) > radius + 0.25:
+				continue # he is under it, not before it
 			var push := Vector2(signf(q.x) if q.x != 0.0 else 1.0, 0) if over.x < over.y else Vector2(0, signf(q.y) if q.y != 0.0 else 1.0)
 			var n := b.world_dir(push)
 			out.p += n * minf(over.x, over.y)
@@ -698,6 +700,17 @@ func out_of_ring(from: Vector3, to: Vector3, r: float) -> Vector3:
 	if v.length() < ring_r + r:
 		v = v.normalized() * (ring_r + r)
 	return Vector3(ring_c.x + v.x, to.y, ring_c.y + v.y)
+
+
+## The slab or wall a body standing here would have its chest or head in, or null.
+func over_head(p: Vector3, tall := 1.7, but: Box = null) -> Box:
+	for b in boxes:
+		if b == but or p.y + tall < b.y0 or p.y + 0.6 > b.y1:
+			continue
+		var q := b.local(p).abs()
+		if q.x < b.h.x and q.y < b.h.y:
+			return b
+	return null
 
 
 func in_stone(p: Vector3) -> bool:
