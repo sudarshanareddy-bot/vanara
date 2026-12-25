@@ -3,6 +3,24 @@
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
 
+## Round 18, 25 December, 16:05
+What the studio review and my own films showed. Each line below was seen on film unless it says otherwise.
+- **A struck boss keeps his own colours.** Only his edges flash. Before, his whole body turned to pale glass, and with quick blows he stayed so.
+- **What guards see** is one soft field with a thin edge that fills as he notices you, and only for the guard who matters. Four guards no longer cover the screen with red and yellow stripes. (Tested; the film of it came after this note.)
+- **Vikata** has an entrance of his own: twice out of the smoke in a new place, then the axe into the ground and a roar. His smoke rolls like a sea; it was a flat whirl. The camera follows Angada while Vikata hides in it.
+- **The great rakshasas stand like fighters.** They waited with a hand on the hip. Now the heavy ones are bent forward with the club on the ground, the lords square with the blade held low.
+- **When a god gives a gift** there is a short scene, in all twelve places: Angada kneels and prays, light falls on him, the god answers, and the light comes into his hands. Any key goes on. In eleven places the god's own words were being spoken by Angada; that is mended.
+- **Fights under great trees**: the crown opens and the camera comes down under the boughs.
+- **Damage numbers** are small, quick and one size.
+- **Fire and embers**: torn flakes and real tongues of flame. The red ball left by the slain is a small flame of life that flies to Angada when he is hurt.
+- **Hollow ice, crystals and stone blocks** are solid. They were built inside out and seemed to hover.
+
+Still wrong, and known:
+- The Sun's beam turns the rakshasa it hits white, and the sun sign above him looks like a sticker.
+- Fighting at the foot of a cliff in water: Angada can end up on a rock while his enemy stands below.
+- Angada partly sinks into Kumbhakarna's chest plate when the giant leans forward.
+- Not checked: speed on a real graphics card, and a person playing it.
+
 ## Round 17, 25 December, 13:45
 The rough half of the night's list, each watched on film from the player's own camera.
 - **Dust and smoke are back.** Since round 9 every puff in the game was invisible, by a mistake of mine: running, landing, slams, boss smoke. They are soft clouds now. A slam sends a skirt of dust and clods outward; the grey hoop on the ground is gone.

@@ -254,10 +254,18 @@ uniform float radius = 14.0;
 void fragment() {
 	vec2 p = UV;
 	float r = length(p) / radius;
-	float turn = TIME * 0.1 * (1.2 - r) + seed;
-	vec2 q = mat2(vec2(cos(turn), sin(turn)), vec2(-sin(turn), cos(turn))) * p;
-	float a = texture(smoke, q * 0.05 + vec2(TIME * 0.012, seed)).r;
-	float b = texture(smoke, q * 0.13 - vec2(seed, TIME * 0.03)).r;
+	// it wheels, the middle faster than the edge; started afresh by turns, or in a
+	// minute the whole ground would be wound up into grooves
+	float a = 0.0;
+	float b = 0.0;
+	for (int i = 0; i < 2; i++) {
+		float ph = fract(TIME * 0.09 + float(i) * 0.5);
+		float turn = (ph - 0.5) * 1.1 * (1.2 - r) + TIME * 0.05 + seed + float(i) * 1.7;
+		vec2 q = mat2(vec2(cos(turn), sin(turn)), vec2(-sin(turn), cos(turn))) * p;
+		float w = 1.0 - abs(ph * 2.0 - 1.0);
+		a += w * texture(smoke, q * 0.05 + vec2(TIME * 0.012, seed)).r;
+		b += w * texture(smoke, q * 0.13 - vec2(seed, TIME * 0.03)).r;
+	}
 	float body = smoothstep(0.3, 0.62, a * 0.6 + b * 0.45);
 	// thin where something sticks out of it, so that there is no hard line
 	float raw = texture(depth_tex, SCREEN_UV).r;
@@ -313,6 +321,9 @@ func in_smoke(p: Vector3) -> bool:
 	return flood_k > 0.75 and p.y - level.height_at(p.x, p.z) < plan.smoke_height - 0.5
 
 
+var _bank_t := 0.0
+
+
 func tick(dt: float) -> void:
 	_keep_both(dt)
 	if flood_k != _flood_to:
@@ -321,6 +332,17 @@ func tick(dt: float) -> void:
 		layers[i].visible = flood_k > 0.0
 		layers[i].position.y = centre.y + plan.smoke_height * (0.35 + 0.325 * i) * (0.3 + 0.7 * flood_k)
 		(layers[i].material_override as ShaderMaterial).set_shader_parameter("shown", flood_k)
+	if flood_k > 0.35: # and it rolls: banks of it heave up and sink back, most of all along the wall
+		_bank_t -= dt
+		if _bank_t <= 0.0:
+			_bank_t = 0.12
+			for i in 4:
+				var far := ring_r * (sqrt(randf()) if i > 1 else randf_range(0.82, 0.98))
+				var a := randf() * TAU
+				var p := centre + Vector3(cos(a), 0, sin(a)) * far
+				p.y = level.height_at(p.x, p.z) + plan.smoke_height * 0.55
+				SliceBits.of(level).throw("puff", 1, p, {"dir": Vector3(-sin(a), 0.35, cos(a)), "spread": 25.0, "speed": [0.5, 1.3], "round": 0.5, "fall": 0.12, "drag": 0.4, "life": [1.8, 3.0], "size": [0.9, 1.7], "spin": 0.05,
+					"colours": [Color(0.52, 0.5, 0.49), Color(0.4, 0.385, 0.38), Color(0.62, 0.6, 0.58)]})
 
 
 # ------------------------------------------------------------------ embers
@@ -371,7 +393,7 @@ func light_axe(d: SliceDemon) -> void:
 func lean() -> Vector3:
 	if not up() or not is_instance_valid(_intro_for) or _intro_for.dead or not _intro_for.visible:
 		return Vector3.ZERO
-	var to: Vector3 = (_intro_for.position - level.hero.position) * Vector3(1, 0, 1)
+	var to: Vector3 = (_intro_for.position - level.hero.position) * Vector3(1, 0, 1) * (1.0 - _lost) # hidden in his smoke he draws no eye
 	# when he stands between Angada and the eye, the picture goes much farther with him:
 	# the ground near the eye is the narrow end of what it sees
 	var near := smoothstep(0.5, 5.0, -(to.x + to.z) * 0.7071)
@@ -385,9 +407,10 @@ func lean() -> Vector3:
 func back() -> float:
 	if not up() or not is_instance_valid(_intro_for):
 		return 0.0
-	return 2.0 + clampf((_intro_for.position.distance_to(level.hero.position) - 5.0) * 0.8, 0.0, 4.8) + giant() * 1.6 + _step_back
+	return 2.0 + clampf((_intro_for.position.distance_to(level.hero.position) - 5.0) * 0.8, 0.0, 4.8) * (1.0 - _lost) + giant() * 1.6 + _step_back
 
 
+var _lost := 0.0 ## 1 while nobody can see where he is
 var _rise := 0.0 ## the picture looks up a little more
 var _step_back := 0.0 ## and from a little farther
 
@@ -396,9 +419,10 @@ var _step_back := 0.0 ## and from a little farther
 ## wherever the two stand.
 func _keep_both(dt: float) -> void:
 	var on := up() and is_instance_valid(_intro_for) and not _intro_for.dead and _intro_for.visible and not intro_on() and giant() <= 0.0
+	_lost = move_toward(_lost, 1.0 if on and _intro_for.unseen() else 0.0, dt * 1.2)
 	var over := 0.0
 	var under := 0.0
-	if on:
+	if on and _lost < 0.5:
 		var cam: Camera3D = level.cam
 		var tall := cam.get_viewport().get_visible_rect().size.y
 		var head: Vector3 = _intro_for.position + Vector3(0, _intro_for.tall() * 1.05, 0)

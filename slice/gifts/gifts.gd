@@ -197,6 +197,8 @@ func _use_surya(h: SliceHero, dir: Vector3) -> float:
 		SliceBits.of(lv).throw("glow", 7, from + dir * (i * 2.6 + 1.0), {"spread": 180.0, "speed": [0.2, 1.4], "round": 0.6, "high": 0.8, "fall": -0.6, "drag": 1.2, "life": [0.6, 1.4], "size": [0.03, 0.07], "delay": 0.1, "colours": [Color(3.0, 2.2, 0.8), Color(2.4, 1.4, 0.4)]})
 	lv.audio.play_at("ward", h.position, 0.0, 1.5)
 	for d in _before(h, dir, LONG, 26.0):
+		SliceBits.of(lv).star(d.position + Vector3(0, d.tall() * 0.6, 0), 1.6, Color(3.0, 2.0, 0.7), 0.22)
+		SliceFx.burst(lv, d.position + Vector3(0, d.tall() * 0.6, 0), "embers", Vector3.UP, 0.8) # it burns where it lands
 		if has(d, "wet"): # steam
 			SliceFx.burst(lv, d.position + Vector3(0, 1, 0), "dust", Vector3.UP, 1.4)
 			_cure(d, "wet")

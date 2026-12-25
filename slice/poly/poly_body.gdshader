@@ -23,7 +23,9 @@ void fragment() {
 	vec3 c = linear_of(COLOR.rgb) * mix(vec3(1.0), tint * 1.5, step(tint.r + tint.g + tint.b, 2.95) * 0.6);
 	float edge = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
 	float flare = clamp((glow_power - 4.0) / 12.0, 0.0, 1.0);
-	EMISSION = c * edge * 0.3 + vec3(1.0, 0.24, 0.04) * flare * (edge * 1.4 + 0.05);
+	// flat planes light up whole, so only those that nearly turn away may: he stays himself, with a burning outline
+	float brim = smoothstep(0.62, 0.95, 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0));
+	EMISSION = c * edge * 0.3 + vec3(1.0, 0.20, 0.03) * flare * (brim * 1.5 + 0.015);
 	ROUGHNESS = rough;
 	METALLIC = metal;
 	if (smoke > 0.0) { // planes of coal and chalk, gone at the outline
@@ -33,8 +35,8 @@ void fragment() {
 		if (smoke * ((1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0)) * 0.8 + rubbed * 0.45) > 1.0) {
 			discard;
 		}
-		vec3 coal = mix(vec3(0.010, 0.009, 0.011), vec3(0.105, 0.100, 0.110), lit * lit * (0.3 + 1.4 * sqrt(dot(c, vec3(0.35, 0.5, 0.15)))));
-		coal += vec3(0.75, 0.16, 0.03) * smoothstep(0.58, 0.95, 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0)) * (0.35 + 0.65 * rubbed); // embers along his outline
+		vec3 coal = mix(vec3(0.030, 0.029, 0.034), vec3(0.24, 0.235, 0.25), lit * lit * (0.3 + 1.4 * sqrt(dot(c, vec3(0.35, 0.5, 0.15)))));
+		coal += vec3(1.7, 0.42, 0.08) * smoothstep(0.55, 0.92, 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0)) * (0.35 + 0.65 * rubbed); // embers along his outline
 		c = mix(c, vec3(0.012), smoke);
 		EMISSION = mix(EMISSION, coal * 0.75, smoke);
 		METALLIC *= 1.0 - smoke;

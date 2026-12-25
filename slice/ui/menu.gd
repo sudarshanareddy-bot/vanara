@@ -207,7 +207,7 @@ func _sheet(left: float, top := 136.0, right := 90.0, foot := 88.0) -> VBoxConta
 	_scroll.add_child(box)
 	# no longer than what is written on it
 	var fit := func():
-		if sheet.is_inside_tree():
+		if is_instance_valid(_root) and is_instance_valid(sheet) and sheet.is_inside_tree(): # the page may be closed by now
 			var most: float = _root.size.y - top - foot
 			sheet.size.y = clampf(box.get_combined_minimum_size().y + 68.0, 150.0, most)
 	box.minimum_size_changed.connect(func(): fit.call_deferred())

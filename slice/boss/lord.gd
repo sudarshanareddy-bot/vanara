@@ -115,7 +115,7 @@ static func _crystal(long: float) -> ArrayMesh:
 		var b := Vector3(cos(TAU * (i + 1) / 6.0), 0, sin(TAU * (i + 1) / 6.0))
 		var hip := Vector3(0, long * 0.62, 0)
 		var tip := Vector3(r * 0.25, long, 0)
-		for v: Vector3 in [a * r * 0.7, a * r + hip, b * r + hip, a * r * 0.7, b * r + hip, b * r * 0.7, a * r + hip, tip, b * r + hip]:
+		for v: Vector3 in [a * r * 0.7, b * r + hip, a * r + hip, a * r * 0.7, b * r * 0.7, b * r + hip, a * r + hip, b * r + hip, tip]:
 			st.add_vertex(v)
 	st.generate_normals()
 	return st.commit()

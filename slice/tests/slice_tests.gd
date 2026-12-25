@@ -109,6 +109,16 @@ func _ready() -> void:
 		await _frames(5)
 		await load("res://slice/tests/blow_probe.gd").new().run(self, lv)
 		return _done()
+	if "part=careless" in only: # with level=<id>: real pad presses without any sense
+		main._begin()
+		await _frames(5)
+		await load("res://slice/tests/careless_tests.gd").new().run(self, lv)
+		return _done()
+	if "part=winding" in only: # with level=<id>: is any shape inside out?
+		main._begin()
+		await _frames(5)
+		await load("res://slice/tests/winding_tests.gd").new().run(self, lv)
+		return _done()
 	if "part=soak" in only: # with level=<id>: a monkey at the buttons, and is anything where nothing can be?
 		main._begin()
 		await _frames(5)

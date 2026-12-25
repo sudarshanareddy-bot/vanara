@@ -53,6 +53,16 @@ const HOW := {
 		"L": [Vector3(0.50, -0.86, 0.06), Vector3(0.10, -0.86, 0.50), Vector3(0.0, -0.92, 0.38), Vector3(-0.50, 0.30, 0.80)],
 		"R": [Vector3(-0.44, -0.86, 0.26), Vector3(-0.16, 0.10, 0.98), Vector3(0.0, 0, 1.0), Vector3(-0.04, 1, 0.02)],
 		"foot": [[0.19, 0.03, 20], [-0.19, 0.0, 20]]},
+	# the great rakshasas. "brute": bent forward over his own weight, knees loose, the club hanging to the ground.
+	# "lord": square on wide feet, chest out, the blade held low before him.
+	"brute": {"hips": [Vector3(0, -0.10, -0.05), Vector3(12, 8, 0)], "chest": Vector3(30, 6, 2), "head": Vector3(6, -4, 0),
+		"L": [Vector3(0.62, -0.76, 0.20), Vector3(0.16, -0.72, 0.68), Vector3(0.02, -0.92, 0.38), Vector3(-0.62, 0.20, 0.76)],
+		"R": [Vector3(-0.62, -0.78, -0.02), Vector3(-0.22, -0.88, 0.42), Vector3(-0.04, -0.90, -0.42), Vector3(-0.30, -0.38, 0.87)],
+		"foot": [[0.27, 0.14, 30], [-0.27, -0.08, 34]]},
+	"lord": {"hips": [Vector3(0, -0.06, 0), Vector3(2, 10, 0)], "chest": Vector3(2, 8, 0), "head": Vector3(5, -2, 0),
+		"L": [Vector3(0.66, -0.72, 0.02), Vector3(0.10, -0.62, 0.78), Vector3(0.02, -0.66, 0.75), Vector3(-0.60, 0.40, 0.70)],
+		"R": [Vector3(-0.62, -0.76, -0.12), Vector3(-0.16, -0.66, 0.73), Vector3(0.10, -0.80, 0.02), Vector3(0.20, -0.18, 0.96)],
+		"foot": [[0.24, 0.12, 28], [-0.24, -0.06, 32]]},
 	# padmasana: he sits on the ground, legs folded, back straight, eyes lowered, the hands open on his knees
 	"lotus": {"hips": [Vector3(0, -0.80, -0.06), Vector3(-6, 0, 0)], "chest": Vector3(-3, 0, 0), "head": Vector3(9, 0, 0),
 		"L": [Vector3(0.40, -0.90, 0.14), Vector3(0.40, -0.62, 0.70), Vector3(0.36, -0.22, 0.90), Vector3(0.95, 0.10, -0.30)],
