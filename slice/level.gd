@@ -1862,6 +1862,12 @@ func frame_shot(from: Vector3, at: Vector3, fov := 40.0, follow := 1.0, pace := 
 	_shot_pace = pace
 
 
+## The same, at once: a cut instead of a flight.
+func cut_shot(from: Vector3, at: Vector3) -> void:
+	_shot = Transform3D(Basis(), from).looking_at(at)
+	_shot_k = 1.0
+
+
 func _lean_shot(dt: float) -> void:
 	_shot_new -= 1
 	var was := _shot_k
@@ -2093,9 +2099,15 @@ func _on_boss_dead() -> void:
 			d.die(Vector3.UP)
 	slow_motion(1.2, 0.25)
 	if plan.d.epilogue.is_empty():
-		_end_card()
+		if is_instance_valid(last_blow):
+			last_blow.over.connect(_end_card)
+		else:
+			_end_card()
 	else: # he sees his enemy fall, and then the great moment comes
 		get_tree().create_timer(5.0).timeout.connect(_epilogue)
+
+
+var last_blow: SliceLastBlow
 
 
 ## What closes the level, played by the people themselves.
@@ -2305,7 +2317,8 @@ func finish_blow(h: SliceHero, d: SliceDemon, last: bool) -> void:
 	if last:
 		d.hp = 0.0
 		d.die(push, "hurl")
-		slow_motion(0.55, 0.3)
+		if d != boss:
+			slow_motion(0.55, 0.3)
 		if d != boss: # his end needs no number
 			damage_number(at + Vector3(0, 0.8, 0), d.max_hp, true)
 	else:

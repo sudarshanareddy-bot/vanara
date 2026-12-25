@@ -16,7 +16,7 @@ const CAST := {
 	"gandhamadana": ["gandhamadana", 1.84], "queen_bees": ["honey", 1.7], "svayamprabha": ["svayamprabha", 1.7], "indra": ["indra", 2.05], "ocean": ["ocean", 2.2],
 	"ravana": ["ravana_empty", 2.8], "indrajit": ["r_indrajit", 2.1], "kumbhakarna": ["kumbhakarna_empty", 11.0], "general": ["r_general", 2.3], "rakshasa": ["r_courtier", 2.0],
 	"shuka": ["r_shuka", 1.75], "runner": ["messenger", 1.74], "king": ["sugriva", 1.95], "queen": ["tara", 1.7], "prince": ["lakshmana_empty", 1.92],
-	"lady": ["sita", 1.73], "rama_king": ["rama_king", 2.05], "matali": ["matali", 1.86], "worker2": ["nala", 1.8], "worker4": ["soldier", 1.78],
+	"lady": ["sita", 1.73], "rama_king": ["rama_king", 2.05], "matali": ["matali", 1.86], "angada": ["angada_empty", 2.0], "worker2": ["nala", 1.8], "worker4": ["soldier", 1.78],
 }
 const CLOTH_NEAR := 11.0 ## closer than this, clothes really hang and swing; farther they follow the bones
 

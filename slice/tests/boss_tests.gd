@@ -93,7 +93,7 @@ func _push(to: Vector3) -> void:
 ## Every number the kit reads is there, for every boss in the folder.
 func _the_file() -> void:
 	for f in DirAccess.get_files_at("res://slice/boss"):
-		if not f.ends_with(".json"):
+		if not f.ends_with(".json") or f == "entrances.json":
 			continue
 		var p := SliceBoss.read(f.get_basename())
 		var bad := []

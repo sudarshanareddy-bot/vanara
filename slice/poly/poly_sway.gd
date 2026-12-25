@@ -12,6 +12,8 @@ var _b := []
 var _t := [] ## the tail
 var _legs := []
 var _hips := -1
+var aside := 0.0 ## the front cloth is thrown to one side (+ his left), radians
+var _thrown := 0.0
 var _hips_rest := Basis()
 var _was := Vector3.INF
 var _yaw := 0.0
@@ -104,7 +106,8 @@ func _process_modification_with_delta(delta: float) -> void:
 		_side = _spring(_side, -_turn, 90.0, 9.0, dt * 0.5)
 	var f := maxf(_front.x, want_f * 0.85) + 0.012 * sin(_clock * 1.7)
 	var b := minf(_back.x, want_b * 0.85) - 0.012 * sin(_clock * 1.4)
-	_lay(sk, _f[0], -f, _side.x * 0.5)
+	_thrown = lerpf(_thrown, aside, 1.0 - exp(-dt * 5.0))
+	_lay(sk, _f[0], -f - absf(_thrown) * 0.25, _side.x * 0.5 + _thrown)
 	_lay(sk, _f[1], f * 0.35 + _front.y * 0.02, _side.x * 0.35)
 	_lay(sk, _f[2], f * 0.35 + _front.y * 0.03, _side.x * 0.35)
 	_lay(sk, _b[0], -b, _side.x * 0.5)

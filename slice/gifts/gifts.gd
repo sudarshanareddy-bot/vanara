@@ -318,10 +318,22 @@ func _use_ashvins(h: SliceHero, _dir: Vector3) -> float:
 		return 0.0
 	var v := SliceVanara.new()
 	lv.add_child(v)
+	v.set_meta("who", "angada")
 	v.setup("hanuman", Color(1.7, 1.25, 0.5))
 	v.position = h.position
 	v.facing = h.facing
 	twin = v
+	# he steps out of Angada's own body, gold at every edge, the same mace in his hand
+	for m in v.meshes:
+		(m as MeshInstance3D).material_overlay = _gilt()
+	if v.has_meta("poly"):
+		var mace := PolyArms.make("mace")
+		SliceRakshasa.hold(v.skel, mace, "R")
+		mace.material_overlay = _gilt()
+	var beside := h.forward().cross(Vector3.UP) * (1.0 if randf() < 0.5 else -1.0)
+	var to: Vector3 = lv.world.collide(h.position + beside * 1.9, 0.5).p
+	if absf(to.y - h.position.y) < 0.8:
+		v.create_tween().tween_property(v, "position", to, 0.35).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_twin_t = 24.0
 	var l := OmniLight3D.new()
 	l.light_color = col("ashvins")
@@ -332,6 +344,17 @@ func _use_ashvins(h: SliceHero, _dir: Vector3) -> float:
 	SliceFx.burst(lv, h.position + Vector3(0, 1, 0), "gold", Vector3.UP, 1.5)
 	lv.audio.play_at("ward", h.position, 0.0, 1.2)
 	return 0.0
+
+
+var _gold: ShaderMaterial
+
+func _gilt() -> ShaderMaterial:
+	if _gold == null:
+		var s := Shader.new()
+		s.code = "shader_type spatial;\nrender_mode unshaded, blend_add, depth_draw_never;\nvoid fragment() {\n\tfloat e = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 1.6);\n\tALBEDO = vec3(1.0, 0.68, 0.22) * (0.06 + e * (0.5 + 0.1 * sin(TIME * 5.0)));\n}"
+		_gold = ShaderMaterial.new()
+		_gold.shader = s
+	return _gold
 
 
 func _drop_twin() -> void:
@@ -349,7 +372,9 @@ func struck(h: SliceHero, c: Dictionary) -> void:
 	for d in lv.demons:
 		if is_instance_valid(d) and not d.dead and not d.state in ["dormant", "emerge", "blink"] and d.position.distance_to(twin.position) < 3.2 + d.radius and (best == null or d.position.distance_to(twin.position) < best.position.distance_to(twin.position)):
 			best = d
-	(twin as SliceVanara).play_action("Sword_Regular_A", 1.6, 0.05)
+	var same: String = h.anim.current_animation # the same blow in the same breath
+	var his := twin as SliceVanara
+	his.play_action(same if his.anim.has_animation(same) else "Sword_Regular_A", 1.4, 0.05)
 	if best:
 		var to := best.position - twin.position
 		(twin as SliceVanara).facing = atan2(to.x, to.z)

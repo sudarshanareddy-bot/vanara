@@ -292,7 +292,19 @@ func step(at: Array, by: Vector3) -> Array:
 	var on: Array = d.low if nt < d.lo else d.high if nt > d.hi else []
 	if not on.is_empty():
 		return next_to(on, spot(part, clampf(nt, d.lo, d.hi), na))
-	return outer([part, clampf(nt, d.lo, d.hi - (d.hi - d.lo) * (0.12 if d.high.is_empty() else 0.0)), na])
+	return outer([part, clampf(nt, d.lo, d.hi - (d.hi - d.lo) * (0.12 if d.high.is_empty() else 0.0)), _off_the_inside(part, na, by.length() / maxf(ea.length(), 0.01))])
+
+
+## Between his legs there is no room to climb and nothing to see: whoever comes
+## there is led round to the front or the back of the leg while he moves.
+const INSIDE := 1.25 ## radians to each side of the line that looks at the other leg
+
+func _off_the_inside(part: String, a: float, far: float) -> float:
+	if beast or not part in ["thigh", "thighL", "shin", "shinL"]:
+		return a
+	var off := wrapf(a - angle(part, Vector3.LEFT if part.ends_with("L") else Vector3.RIGHT), -PI, PI)
+	var gap := INSIDE - absf(off)
+	return a if gap <= 0.0 else a + (1.0 if off >= 0.0 else -1.0) * minf(gap, 0.02 + far * 1.4)
 
 
 ## Where a skirt or a belt covers the leg, the place lies on that: never beneath it.

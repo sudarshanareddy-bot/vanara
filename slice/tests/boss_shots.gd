@@ -129,15 +129,18 @@ func _flood() -> void:
 
 func _finish() -> void:
 	var v := await _begin(2)
-	h.mover.pos = v.position + Vector3(0, 0, -2.6)
+	var mid := lv.world.ring_c
+	v.position = Vector3(mid.x, lv.height_at(mid.x, mid.y), mid.y)
+	h.mover.pos = v.position + Vector3(0, 0, -1.6 - v.radius)
+	h.mover.pos.y = lv.height_at(h.mover.pos.x, h.mover.pos.z)
 	h.position = h.mover.pos
 	h.facing = 0.0
-	v.hp = 5.0
+	v.hp = 0.5
 	v.solid_t = 9.0
 	await _press("s_attack", 2)
 	await _wait(1.6)
 	await _press("s_interact", 2)
-	await _wait(3.4)
+	await _wait(4.6)
 
 
 func _coals() -> void:

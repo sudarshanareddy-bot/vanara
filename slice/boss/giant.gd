@@ -139,6 +139,7 @@ func _every_frame(dt: float) -> void:
 	else:
 		_lay_arm(dt)
 	var h: SliceHero = level.hero
+	_sash(h)
 	if rider:
 		_ride(h, dt)
 		return
@@ -159,6 +160,21 @@ func _every_frame(dt: float) -> void:
 	var push := Vector3(-1, 0, 1).normalized() * stick.x + Vector3(1, 0, 1).normalized() * stick.y
 	if _asked > 0.0 or h.input_enabled and Input.is_action_pressed("s_interact") or flies and far < 2.4 and push.dot(way.normalized()) > 0.3:
 		_mount(h, it[0])
+
+
+## The long front of his dhoti is flung to the other side while someone climbs his legs:
+## it must never hang between the eye and Angada.
+func _sash(h: SliceHero) -> void:
+	if _cloth == null:
+		_cloth = skel.get_node_or_null("PolySway") as PolySway
+	if _cloth == null:
+		return
+	var p := model.global_transform.affine_inverse() * h.position
+	var low := h.position.y < _joint("DEF-hips").y + 0.6
+	_cloth.aside = (-0.95 if p.x > 0.0 else 0.95) if rider and low else 0.0
+
+
+var _cloth: PolySway
 
 
 func _may_climb(h: SliceHero) -> bool:

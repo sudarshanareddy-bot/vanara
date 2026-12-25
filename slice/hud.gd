@@ -234,6 +234,12 @@ func scene(on: bool) -> void:
 var _in_scene := false
 
 
+## The last words of a boss, while the eye rests on his face.
+func words_low(on: bool) -> void:
+	_in_scene = on
+	_seat_words()
+
+
 ## In a great moment the words stand at the very foot, off the faces.
 func _seat_words() -> void:
 	if say_box:

@@ -651,6 +651,7 @@ func _on_turn(dt: float, _to: Vector3, _dist: float) -> void:
 
 func _to_his_knees() -> void:
 	hp = 1.0
+	level.hud.words_low(true)
 	stop_action()
 	anim.speed_scale = 1.0
 	_set_state("stunned")
@@ -689,6 +690,8 @@ func _on_held(_dt: float, _to: Vector3, _dist: float) -> void:
 func die(push: Vector3, how := "") -> void:
 	_clear_marks()
 	_end_stars()
+	if not is_instance_valid(level.last_blow):
+		level.hud.words_low(false)
 	super.die(push, how)
 	# from his knees he topples over backwards, away from Angada
 	if push.length() > 0.01:

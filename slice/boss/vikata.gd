@@ -105,14 +105,14 @@ func _share(_from: Vector3, power: float, effect: String, wear: float) -> float:
 			_once("gust", "The gust tears his smoke away. Strike!")
 		return 1.0
 	if veil > 0.6 and state != "exposed":
-		SliceFx.burst(level, position + Vector3(0, 1.6, 0), "ash", Vector3.UP, 0.5)
+		SliceFx.burst(level, position + Vector3(0, 1.6, 0), "smoke", Vector3.UP, 0.5)
 		if hits_taken > 3:
 			_once("smoke", "Your blows pass through smoke. Let him slam, then strike")
 	return lerpf(1.0, plan.smoke_share, clampf(veil, 0, 1))
 
 
 func _puff(size: float) -> void:
-	SliceFx.burst(level, position + Vector3(0, 1.4, 0), "ash", Vector3.UP, size)
+	SliceFx.burst(level, position + Vector3(0, 1.4, 0), "smoke", Vector3.UP, size)
 	SliceFx.burst(level, position + Vector3(0, 0.6, 0), "embers", Vector3.UP, size * 0.5)
 
 
@@ -214,7 +214,7 @@ func _yaw_at_hero(from: Vector3) -> float:
 func _on_blink(dt: float, _to: Vector3, _dist: float) -> void:
 	# nothing shows where he is: only smoke that means nothing, and a breath from his side
 	if fmod(st_t, 0.34) < dt and st_t < _gone - 0.3:
-		SliceFx.burst(level, _false[randi() % _false.size()] + Vector3(0, 0.8, 0), "ash", Vector3.UP, 0.7)
+		SliceFx.burst(level, _false[randi() % _false.size()] + Vector3(0, 0.8, 0), "smoke", Vector3.UP, 0.7)
 	if st_t >= _gone - 0.3 and st_t - dt < _gone - 0.3:
 		level.audio.play_at("growl%d" % (randi() % 2), _behind(), 3.0, 0.7)
 	if st_t < _gone:
@@ -289,7 +289,7 @@ func _on_under(dt: float, to: Vector3, dist: float) -> void:
 	_swim += dt
 	_ambush -= dt
 	if fmod(_swim, 0.4) < dt: # all that shows of him: a stir in the smoke
-		SliceFx.burst(level, position + Vector3(0, 1.3, 0), "ash", Vector3.UP, 0.5)
+		SliceFx.burst(level, position + Vector3(0, 1.3, 0), "smoke", Vector3.UP, 0.5)
 	if _ambush <= 0.0 and arena.in_smoke(h.position) and _swim < move.last - 0.8:
 		position = _behind()
 		facing = _yaw_at_hero(position)

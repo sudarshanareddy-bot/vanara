@@ -1252,6 +1252,8 @@ func _begin_finish(d: SliceDemon) -> void:
 	d.held_still()
 	invuln = 3.0
 	level.close_up(2.2)
+	if d is SliceBoss and d.hp <= 1.0:
+		level.last_blow = SliceLastBlow.on(level, d)
 	_begin_move(finishing[0])
 
 

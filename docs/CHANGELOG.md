@@ -3,6 +3,16 @@
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
 
+## Round 7, 25 December, 04:35
+**The end of a boss is a moment of its own.** When Angada finishes him, the picture goes low beside the two of them, slows at the blow, watches him fall, and then looks up past the fallen one to Angada. A few seconds; any button ends it. Before, all of it was seen from far above. My choice: the last words of a boss now stand below the picture, not over him.
+- The slain burn to flakes and embers that rise with the heat, no longer to dark balls.
+- Vikata's smoke is a cloud of many small wisps.
+
+**Mended**
+- Climbing Kumbhakarna: his long front cloth swings out of the way, and the climb keeps to the outside of his legs, so Angada is always seen.
+- The gift of the Ashvins: the twin is a golden Angada who steps out to the side and strikes the same blow. Before, a pale double stood inside Angada.
+- A robot walked every one of the 47 levels to its end in the polygon look.
+
 ## Round 6, 25 December, 04:00
 **Seven great moments of the story are now played by the people themselves**, in the manner of Ravana's court, close to Valmiki. Each closes its level, and any button skips it.
 - *The Four Directions*: Rama gives Hanuman the ring (Kishkindha Kanda 44).
