@@ -14,6 +14,13 @@ static func wear(hero: SliceHero) -> MeshInstance3D:
 		if m.name == "ShadowBody":
 			m.visible = false
 	var out := body(hero.skel, "res://slice/poly/cast/angada_empty.json" if PolyGame.on else DATA)
+	# behind a trunk or a pillar he glows through, as the first Angada did
+	var glow := ShaderMaterial.new()
+	glow.shader = load("res://slice/angada_outline.gdshader")
+	for i in out.mesh.get_surface_count():
+		var m: Material = out.mesh.surface_get_material(i).duplicate()
+		m.next_pass = glow
+		out.set_surface_override_material(i, m)
 	_mace(hero)
 	return out
 
