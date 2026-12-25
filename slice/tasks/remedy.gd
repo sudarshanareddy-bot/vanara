@@ -139,7 +139,7 @@ func tick(dt: float) -> bool:
 	var h := lv.hero
 	var at := _at(d.area)
 	if not entered:
-		if h.position.distance_to(at) > 4.8: # near enough to hear him: only then the signs lead on to the plants
+		if h.position.distance_to(at) > 4.8 and h.position.distance_to(_at(d.entry)) > 2.2: # near enough to hear him: only then the signs lead on to the plants
 			if d.main:
 				lv.hud.objective(d.goal)
 			return d.main

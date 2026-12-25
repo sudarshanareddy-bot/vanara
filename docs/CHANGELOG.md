@@ -3,7 +3,19 @@
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
 
-## Words, menus and signs (25 December, to be merged into the next build)
+## 0.34.0, "Combo Test 4", 25 December, evening
+- **Frame rate.** Measured without a graphics card, the thinking time per picture is about half of Combo Test 3 (opening level 8.9 to 4.7 ms, The Border 8.4 to 3.1 ms). Rakshasas and animals far away and out of the picture rest; walls are looked up by place; the signs are drawn anew every other picture.
+- **No more jerks at an entrance.** Everybody and everything a level needs (people, bosses, weapons, masks, gifts, sounds) is prepared behind the loading page. In The Border the longest pause fell from 240 to 26 ms, at the first day of the war from 306 to 33 ms.
+- **If the graphics card cannot keep up**, the land is drawn up to a fifth coarser until there is room again. Signs and words stay sharp.
+- **slow_moments.txt** beside the game: every moment under 40 pictures a second, with place and cause. Nothing is sent by itself.
+- **Garuda** is a model of his own: crowned, golden, red wings that beat and glide. He comes out of the sun, heals Rama and Lakshmana, and goes. The serpents are real serpents: on the brothers, round the captains, on the rocks and in the air.
+- **The sea** rises, breaks and runs up the beach (slice/sea.gd). Turtles and dolphins.
+- **Bosses**: ten masks for the Ten-Faced Guard, true shapes for Shuka, Narantaka's horse falls under him.
+- **Coasts and dawns**: Mahendra's cliffs, rocks in the surf and the leap over them, a ravine, real hours before dawn and at sunrise, Sampati, a green parrot.
+- **Words**: the opening says who Rama, Sita and the vanaras are; every order has its reason; the closing films tell their moment once.
+- Mended: in The Border the healer did not speak to one who stood right at the sign.
+
+## Words, menus and signs (25 December)
 - Read as a newcomer, all levels: the opening says who Rama, Sita and the vanaras are, and 32 steps that gave an order without a reason now have one line of why.
 - With many blessings the row of petals no longer runs into the power button, and the action prompt stands clear of it.
 - Riddles ("find the real one"): the false servant is the one who will not look at you, as the words say (before, it was the other way round). After a while, or a wrong choice, a hint says what to look for.
