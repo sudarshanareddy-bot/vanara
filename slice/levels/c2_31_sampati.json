@@ -92,9 +92,9 @@
 		{
 			"type": "escort",
 			"id": "down",
-			"title": "Down to the Water",
+			"title": "The Last Farewell",
 			"kicker": "CHAPTER TWO",
-			"goal": "Bring Sampati down to the sea",
+			"goal": "Help Sampati down to the sea",
 			"area": [10, 68, 9],
 			"entry": [10, 68],
 			"after": "t_brother",
@@ -120,9 +120,9 @@
 		{
 			"type": "defend",
 			"id": "stand_up",
-			"title": "They Get Up Again",
+			"title": "The Host Rises",
 			"kicker": "CHAPTER TWO",
-			"goal": "Defend Sampati with your people",
+			"goal": "Protect Sampati",
 			"area": [-14, 60, 8],
 			"entry": [-14, 60],
 			"after": "down",
@@ -227,7 +227,7 @@
 	"places": [
 		{
 			"id": "start",
-			"name": "From the beginning",
+			"name": "The start",
 			"what": "They have sat down on the shore to die. From the cliff above, something very old is looking down at them."
 		}
 	],

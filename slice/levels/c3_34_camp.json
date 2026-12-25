@@ -8,7 +8,7 @@
 	"number": 34,
 	"chapter": 3,
 	"source": "Side story",
-	"goal": "Build a camp that lasts",
+	"goal": "Build a camp on the shore",
 	"seed": 134,
 	"realm": "shore",
 	"start": [0, 0],
@@ -82,7 +82,7 @@
 			"id": "thorn_wall",
 			"title": "A Wall of Thorns",
 			"kicker": "CHAPTER THREE",
-			"goal": "Bring thorn bundles to the edge of the camp",
+			"goal": "Carry thorn bundles to the camp's edge",
 			"area": [6, 34, 8],
 			"entry": [6, 34],
 			"after": "wood",
@@ -100,7 +100,7 @@
 			"id": "test1",
 			"title": "They Have Seen the Smoke",
 			"kicker": "CHAPTER THREE",
-			"goal": "Drive the raiders off the wall",
+			"goal": "Defeat the raiders at the wall",
 			"area": [16, 14, 7],
 			"entry": [16, 14],
 			"after": "thorn_wall",
@@ -117,9 +117,9 @@
 		{
 			"type": "marks",
 			"id": "stones",
-			"title": "The Spring Under the Rocks",
+			"title": "The Buried Spring",
 			"kicker": "CHAPTER THREE",
-			"goal": "Clear the stones off the spring",
+			"goal": "Clear the stones from the spring",
 			"area": [10, 60, 8],
 			"entry": [10, 60],
 			"after": "test1",
@@ -150,7 +150,7 @@
 		{
 			"type": "carry",
 			"id": "jars",
-			"title": "Water for Everybody",
+			"title": "Water for the Host",
 			"kicker": "CHAPTER THREE",
 			"goal": "Carry water to the camp",
 			"area": [-4, 80, 9],
@@ -170,7 +170,7 @@
 			"id": "night",
 			"title": "The First Night",
 			"kicker": "CHAPTER THREE",
-			"goal": "Hold the camp",
+			"goal": "Protect the camp fire until dawn",
 			"area": [0, 0, 9],
 			"entry": [0, 0],
 			"after": "jars",
@@ -259,13 +259,7 @@
 		{"at": [0.9, 6.5], "yaw": 188, "look": "runner", "tint": "d8b080", "clip": "Idle", "when": []},
 		{"at": [5.3, 3.9], "yaw": 234, "look": "runner", "clip": "Idle", "when": []}
 	],
-	"places": [
-		{
-			"id": "start",
-			"name": "From the beginning",
-			"what": "No food, no water and no news. All of them look to Angada, and he can fight none of it."
-		}
-	],
+	"places": [{"id": "start", "name": "The start", "what": "No food, no water and no news. All of them look to Angada, and he can fight none of it."}],
 	"ending": {
 		"title": "THE FIRE ON THE SHORE",
 		"text": "Every night they kept it burning, so that one who was far away could find them in the dark.",

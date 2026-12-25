@@ -460,7 +460,7 @@ class Level:
         if "country" not in d and not walled:
             d["country"] = {"hills": 1, "places": FAR[d["chapter"]]}
         if not d["places"]:
-            d["places"] = [{"id": "start", "name": "From the beginning", "what": d["intro"]}] 
+            d["places"] = [{"id": "start", "name": "The start", "what": d["intro"]}] 
 
     def write(s):
         s.lay()

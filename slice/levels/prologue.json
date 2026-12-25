@@ -4,11 +4,11 @@
 	"id": "prologue",
 	"name": "Fire in the Sacred Grove",
 	"kicker": "PROLOGUE",
-	"intro": "Southern forest of Kishkindha. Shuka, Ravana's spy, has led rakshasas into the sacred grove.",
+	"intro": "The sacred grove of lamps is burning. Shuka, Ravana's spy, has led rakshasas into Kishkindha, the kingdom of the vanaras.",
 	"number": 1,
 	"chapter": 0,
 	"source": "Side story",
-	"goal": "Find Vikata, beyond the second camp",
+	"goal": "Drive the rakshasas from the grove",
 	"seed": 2026,
 	"land": {"middle": [-16, 66], "half": [62, 92]},
 	"country": {
@@ -150,7 +150,7 @@
 				{"kind": "scout", "at": [6, 26]},
 				{"kind": "grunt", "at": [-7, 25], "beat": [[-9, 26.5], [-4.6, 23.5]]}
 			],
-			"beaten": "Camp broken. Vikata will have fewer fighters to call",
+			"beaten": "The camp has fallen. Vikata has fewer warriors to call",
 			"returns": [
 				{"kind": "chital", "at": [-4, 26]},
 				{"kind": "chital", "at": [-6, 28.5]},
@@ -173,7 +173,7 @@
 				{"kind": "spy", "at": [-5, 94]},
 				{"kind": "spy", "at": [9, 85]}
 			],
-			"beaten": "Camp broken. Vikata will have fewer fighters to call",
+			"beaten": "The camp has fallen. Vikata has fewer warriors to call",
 			"more": {
 				"when_left": 3,
 				"says": "More rakshasas claw out of the ash",
@@ -214,11 +214,11 @@
 	],
 	"journey": [
 		{"do": "said:meet", "if": "start", "goal": "Talk to Chapala", "at": [1.7, 3.6]},
-		{"do": "camp:a1", "goal": "Break the first camp"},
+		{"do": "camp:a1", "goal": "Defeat the rakshasas in the first camp"},
 		{"do": "lamp:shrine", "goal": "Light the lamp at the old shrine"},
-		{"do": "camp:a2", "goal": "Break the second camp"},
+		{"do": "camp:a2", "goal": "Defeat the rakshasas in the second camp"},
 		{"do": "lamp:smoke", "goal": "Light the lamp at the stone gate"},
-		{"do": "stage:won", "goal": "Bring down Vikata"}
+		{"do": "stage:won", "goal": "Defeat Vikata"}
 	],
 	"tasks": ["eight_watchers"],
 	"boss": {
@@ -228,7 +228,7 @@
 		"ring": 14.6,
 		"wake": 12,
 		"lamp": "smoke",
-		"goal": "Bring down Vikata",
+		"goal": "Defeat Vikata",
 		"calls": "Vikata calls his warband",
 		"calls_none": "Vikata calls, and no one is left to answer",
 		"returns": [
@@ -241,8 +241,8 @@
 		]
 	},
 	"ending": {
-		"title": "VIKATA IS BEATEN",
-		"text": "\"My king has already seen your death,\" he says, and is smoke, and is gone. Where he knelt lies a seal with the mark of Shuka, the spy of Lanka.",
+		"title": "VIKATA IS DEFEATED",
+		"text": "\"My king has already seen your death,\" he says, and turns to smoke, and is gone. Where he knelt lies a seal with the mark of Shuka, the spy of Lanka.",
 		"page": "The grove is free",
 		"kicker": "End of the prologue",
 		"says": "\"My king has already seen your death,\" said Vikata, and was smoke, and was gone. Where he had knelt lay a seal with the mark of Shuka, the spy of Lanka."
@@ -292,7 +292,7 @@
 	],
 	"story": "prologue",
 	"places": [
-		{"id": "start", "name": "From the beginning", "what": "The edge of the grove, and the first rakshasa camp"},
+		{"id": "start", "name": "The start", "what": "The edge of the grove, and the first rakshasa camp"},
 		{
 			"id": "watchers",
 			"name": "The Eight Watchers",

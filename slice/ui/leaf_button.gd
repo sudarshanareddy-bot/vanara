@@ -10,6 +10,7 @@ const HOLE := 30.0
 var words := ""
 var small := "" ## a second, softer word at the right end
 var dim := false
+var always := false ## the one that matters on its page: lit even when the keys are elsewhere
 var _lit := 0.0
 var _mat: ShaderMaterial
 var home := Vector2.ZERO
@@ -36,7 +37,7 @@ static func make(t: String, wide: float, cb: Callable, small_ := "", dim_ := fal
 
 
 func _process(dt: float) -> void:
-	var want := 1.0 if has_focus() else 0.0
+	var want := 1.0 if has_focus() else 0.6 if always else 0.0
 	if _lit == want:
 		return
 	_lit = move_toward(_lit, want, dt * 9.0)

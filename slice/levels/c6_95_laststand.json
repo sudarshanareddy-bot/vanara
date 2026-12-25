@@ -8,7 +8,7 @@
 	"number": 95,
 	"chapter": 6,
 	"source": "Later tradition, the Adhyatma Ramayana, and a side story",
-	"goal": "Catch Shuka",
+	"goal": "Follow Shuka",
 	"seed": 195,
 	"realm": "isle",
 	"start": [0, 0],
@@ -57,7 +57,7 @@
 			"after": "t_reins",
 			"main": true,
 			"done": {"title": "They fall together", "lore": "Out of the golden clouds, on to a bare rock in the sea."},
-			"begin": "Take the reins",
+			"begin": "Mount the chariot",
 			"tint": "ffd27a",
 			"bolts": 3.5,
 			"rings": [
@@ -116,15 +116,9 @@
 		{"kind": "myna", "at": [0, 78], "up": -1}
 	],
 	"camps": [],
-	"places": [
-		{
-			"id": "start",
-			"name": "From the beginning",
-			"what": "The curse is breaking. A rakshasa could forget what he had done. A man must remember all of it."
-		}
-	],
+	"places": [{"id": "start", "name": "The start", "what": "The curse is breaking. A rakshasa could forget what he had done. A man must remember all of it."}],
 	"gift": "kubera",
-	"boss": {"file": "shuka", "at": [0, 78], "ring": 15.0, "burnt": 15.0, "lamp": "last", "goal": "Stop Shuka"},
+	"boss": {"file": "shuka", "at": [0, 78], "ring": 15.0, "burnt": 15.0, "lamp": "last", "goal": "Hold Shuka back"},
 	"ending": {
 		"title": "THE CURSE IS ENDED",
 		"text": "\"Vajradamshtra is dead,\" said Angada, and laid down his mace. \"I will not kill you, Shuka. Live, and plant again what you burned.\" In the morning an old man in a robe of bark stood on the rock, and he was weeping. \"Say my name again,\" he asked.",

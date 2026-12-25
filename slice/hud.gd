@@ -7,6 +7,7 @@ extends CanvasLayer
 
 var level: SliceLevel
 var root: Control
+var tops: SliceTops ## how high the things are that the signs float over
 var point_at := Vector3.INF ## one place that matters more than all others: a giant's wound
 var board: Control ## petals, lotus, weapon, task
 var hush: ColorRect ## the soft edges of the picture while he is hidden
@@ -152,6 +153,7 @@ func _build_story() -> void:
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	line.draw.connect(func(): SliceUi.divider(line, line.size * Vector2(0.5, 0.5), 260.0, SliceUi.GOLD, 9.0))
 	story_box.add_child(line)
+	_story_line = line
 	story_body = SliceUi.label(story_box, "", font_body, 25, SliceUi.IVORY, 5)
 	for l in [story_kicker, story_title, story_body]:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -315,12 +317,25 @@ var _saved: Control
 var _saved_tw: Tween
 
 
-func story(kicker: String, title: String, body: String, hold_for := 3.0, low := false) -> void:
+var _story_line: Control
+
+
+## A step of the level, a place or a deed: a small card at the top of the picture,
+## clear of Angada and of whoever he is fighting. The big one is for a level and its lord.
+func note(kicker: String, title: String, body: String, hold_for := 3.0) -> void:
+	story(kicker, title, body, hold_for, false, true)
+
+
+func story(kicker: String, title: String, body: String, hold_for := 3.0, low := false, small := false) -> void:
 	if _in_scene:
-		_later.story = [kicker, title, body, hold_for, low]
+		_later.story = [kicker, title, body, hold_for, low, small]
 		return
 	# low: leaves the middle free for whoever is being introduced
-	SliceUi.pin(story_box, Control.PRESET_CENTER_BOTTOM if low else Control.PRESET_CENTER_TOP, Vector2(-520, -300 if low else 118), Vector2(1040, 250))
+	SliceUi.pin(story_box, Control.PRESET_CENTER_BOTTOM if low else Control.PRESET_CENTER_TOP, Vector2(-520, -300 if low else 64 if small else 118), Vector2(1040, 120 if small else 250))
+	story_title.add_theme_font_size_override("font_size", 38 if small else 68)
+	story_body.add_theme_font_size_override("font_size", 23 if small else 25)
+	story_kicker.add_theme_font_size_override("font_size", 19 if small else 22)
+	_story_line.visible = not small
 	story_kicker.text = kicker.capitalize() if kicker == kicker.to_upper() else kicker
 	story_title.text = title.capitalize() if title == title.to_upper() else title
 	story_body.text = body
@@ -985,33 +1000,44 @@ func _draw_stealth() -> void:
 		draw_layer.draw_arc(me, 34.0, -PI / 2, -PI / 2 + TAU * minf(full, 1.0), 32, Color(1.0, 0.8, 0.4), 6.0, true)
 
 
-## Where to go: the sign of each objective in its own colour, over the leaves.
-## Out of sight it waits at the edge of the screen with an arrow.
+## Where to go: the sign of each objective in its own colour, floating over the
+## top of what it means. Nothing runs down from it into the ground. Out of sight
+## it waits at the edge of the screen with an arrow.
 func _draw_goals() -> void:
 	if point_at != Vector3.INF:
-		_goal_mark(point_at - Vector3(0, 2.9, 0), "boss", 13.0, 0.0)
+		_goal_mark(point_at, point_at, "boss", 13.0, 0.0)
 		return
 	if not board.visible: # a great moment has the picture to itself
 		return
+	if tops == null:
+		tops = SliceTops.new(level)
 	for i in range(level.objectives.list.size() - 1, -1, -1):
 		var o: Dictionary = level.objectives.list[i]
 		if o.on:
-			for at: Vector3 in o.at:
-				_goal_mark(at, o.kind, 13.0 if i == 0 else 10.5, level.objectives.fresh if i == 0 else 0.0)
+			for k in o.at.size():
+				var at: Vector3 = o.at[k]
+				_goal_mark(at, tops.over(at, "%s %d" % [o.id, k], get_process_delta_time()), o.kind, 13.0 if i == 0 else 10.5, level.objectives.fresh if i == 0 else 0.0)
 
 
-func _goal_mark(at: Vector3, kind: String, r: float, fresh: float) -> void:
-	var s := _on_screen(at + Vector3(0, 2.9, 0))
+## at: where it is. top: the highest point of it, over which the sign floats.
+func _goal_mark(at: Vector3, top: Vector3, kind: String, r: float, fresh: float) -> void:
+	var col := SliceObjectives.colour(kind)
+	r *= 1.0 + 0.35 * fresh * absf(sin(_t * 5.0))
+	var s := _on_screen(top) - Vector2(0, r + 20.0 + 3.0 * sin(_t * 2.6))
+	var foot := _on_screen(at)
 	if level.cam.is_position_behind(at):
 		s = draw_layer.size - s
+		foot = s
 	# clear of the small map and the list on the right
 	var room := Rect2(Vector2(70, 100), draw_layer.size - Vector2(350, 330))
-	var col := SliceObjectives.colour(kind)
+	var wide := Rect2(Vector2(20, 60), draw_layer.size - Vector2(40, 260))
+	var list := Rect2(draw_layer.size.x - 420, 0, 420, 400)
 	var far := at.distance_to(level.hero.position)
-	var away := not room.has_point(s)
-	r *= 1.0 + 0.35 * fresh * absf(sin(_t * 5.0))
-	if away and Rect2(Vector2(20, 60), draw_layer.size - Vector2(40, 260)).has_point(s) and not Rect2(draw_layer.size.x - 420, 0, 420, 400).has_point(s):
-		away = false
+	var seen := func(p: Vector2) -> bool: return room.has_point(p) or wide.has_point(p) and not list.has_point(p)
+	var away: bool = not seen.call(s)
+	if away and seen.call(foot) and s.y < foot.y: # so tall that its top is out of the picture
+		s = Vector2(clampf(s.x, wide.position.x, list.position.x - 20.0 if foot.x < list.position.x else wide.end.x), wide.position.y + 24.0)
+		away = not seen.call(s)
 	if away:
 		var c := room.get_center()
 		var v := s - c
@@ -1019,11 +1045,11 @@ func _goal_mark(at: Vector3, kind: String, r: float, fresh: float) -> void:
 		s = c + v
 		var d := v.normalized()
 		SliceChart._arrow(draw_layer, s + d * (r + 17.0), d, 10.0, col)
-	else: # a thread down to the place itself
-		var foot := _on_screen(at + Vector3(0, 0.1, 0))
-		draw_layer.draw_line(s, foot, Color(0, 0, 0, 0.5), 5.0, true)
-		draw_layer.draw_line(s, foot, Color(col, 0.85), 2.5, true)
-		draw_layer.draw_circle(foot, 5.0, col, true, -1.0, true)
+	else: # a small tip under it says: this one, below me
+		var tip := s + Vector2(0, r + 13.0)
+		for q in [[8.5, Color(0.02, 0.06, 0.06, 0.9)], [5.0, col]]:
+			var n: float = q[0]
+			draw_layer.draw_colored_polygon(PackedVector2Array([tip + Vector2(-n * 1.25, -n * 0.6), tip + Vector2(n * 1.25, -n * 0.6), tip + Vector2(0, n * 0.8)]), q[1])
 	SliceChart.sign_(draw_layer, s, r, kind)
 	if far > 6.0:
 		var t := "%d m" % roundi(far)

@@ -8,7 +8,7 @@
 	"number": 50,
 	"chapter": 4,
 	"source": "Valmiki, Yuddha Kanda 20 and 24, and later tradition",
-	"goal": "Bring down Ravana's messenger",
+	"goal": "Catch Ravana's messenger",
 	"seed": 150,
 	"realm": "shore",
 	"start": [0, 0],
@@ -57,7 +57,7 @@
 			"id": "bird",
 			"title": "A Green Bird",
 			"kicker": "CHAPTER FOUR",
-			"goal": "Bring down the green bird",
+			"goal": "Bring the green bird down",
 			"area": [14, 16, 7],
 			"entry": [14, 16],
 			"after": "t_bird",
@@ -94,7 +94,7 @@
 			"id": "crowd",
 			"title": "The Law of Envoys",
 			"kicker": "CHAPTER FOUR",
-			"goal": "Keep Shuka alive",
+			"goal": "Protect Shuka",
 			"area": [2, 34, 9],
 			"entry": [2, 34],
 			"after": "bird",
@@ -232,7 +232,7 @@
 	"places": [
 		{
 			"id": "start",
-			"name": "From the beginning",
+			"name": "The start",
 			"what": "The host of the vanaras has reached the southern sea. Above it a green bird is circling, and it speaks with the voice of Ravana."
 		}
 	],

@@ -155,6 +155,12 @@ func goals() -> Array:
 	return [] if done or waits() else [_at(d.entry)]
 
 
+## How high the thing at one of its goals reaches (y), when it is part of the land
+## and cannot be measured there: a tree, say. -INF: nothing known (slice/tops.gd).
+func top_of(_goal: Vector3) -> float:
+	return -INF
+
+
 ## Every frame. True while he is about this task, so that it owns the objective line.
 func tick(_dt: float) -> bool:
 	return false
@@ -165,7 +171,7 @@ func _enter() -> void:
 	entered = true
 	lv.checkpoint = _at(d.entry)
 	if d.title != "":
-		lv.hud.story(d.kicker, d.title, d.intro, 4.0)
+		lv.hud.note("", d.title, d.intro, 3.0)
 	lv.progress.want()
 
 
@@ -182,7 +188,7 @@ func _finish() -> void:
 		lv.progress.gift(d.gift)
 	lv.progress.want()
 	if d.done.get("title", "") != "":
-		get_tree().create_timer(1.6).timeout.connect(func(): lv.hud.story(d.done.get("kicker", ""), d.done.title, d.done.get("lore", ""), 5.0))
+		get_tree().create_timer(1.6).timeout.connect(func(): lv.hud.note("", d.done.title, d.done.get("lore", ""), 5.0))
 
 
 ## Holding E over something for `secs`. True in the moment it is done.

@@ -193,7 +193,7 @@ static func view(tex: Texture2D, from: Array, to: Array, k: float, screen: Vecto
 
 func _draw_keys() -> void:
 	var f := SliceUi.body_font()
-	var line := "[s_pause]  Skip      [s_interact]  Go on"
+	var line := "[s_pause]  Skip      [s_interact]  Continue"
 	SliceUi.draw_line(_keys, Vector2(_keys.size.x - SliceUi.line_width(line, f, 21), 20), line, f, 21, SliceUi.IVORY, 6)
 	for i in panels.size(): # a petal for each page
 		var c := Vector2(20 + i * 24.0, 30)

@@ -129,7 +129,7 @@
 			"title": "The Keeper's Road",
 			"kicker": "THE HARVEST",
 			"intro": "For forty years Dadhimukha has lit the harvest lamp. He will not fail tonight.",
-			"goal": "Bring Dadhimukha to the great lamp",
+			"goal": "Guide Dadhimukha to the harvest lamp",
 			"area": [-3, 29, 6],
 			"entry": [-1.5, 27.5],
 			"name": "Dadhimukha",
@@ -156,7 +156,7 @@
 			"title": "The Harvest Lamp",
 			"kicker": "THE HARVEST",
 			"intro": "Every rakshasa in the forest will see it burn. Let them come.",
-			"goal": "Defend the harvest lamp",
+			"goal": "Protect the harvest lamp",
 			"area": [0, 78, 13],
 			"entry": [0, 72],
 			"clear": [[0, 78, 13]],
@@ -178,7 +178,7 @@
 			"title": "The Garland Run",
 			"kicker": "A RACE",
 			"intro": "The children have hung marigolds through the orchard for the harvest race. Vali won it when he was a boy.",
-			"goal": "Run through the garlands",
+			"goal": "Run through the garlands in time",
 			"area": [-6, 8, 5],
 			"entry": [-6, 8],
 			"what": "garland",
@@ -214,7 +214,7 @@
 	"places": [
 		{
 			"id": "start",
-			"name": "From the beginning",
+			"name": "The start",
 			"what": "Gather, chase, guard and defend: one evening in the king's orchards"
 		}
 	],

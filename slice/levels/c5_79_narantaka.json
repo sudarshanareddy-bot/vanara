@@ -53,7 +53,7 @@
 			"id": "wounded",
 			"title": "The Broken Company",
 			"kicker": "CHAPTER FIVE",
-			"goal": "Bring the wounded captain back to the line",
+			"goal": "Bring the wounded captain to safety",
 			"area": [-8, 20, 8],
 			"entry": [-8, 20],
 			"after": "t_go",
@@ -77,7 +77,7 @@
 			"id": "lances",
 			"title": "Forest of Lances",
 			"kicker": "CHAPTER FIVE",
-			"goal": "Break the lances planted in the ground",
+			"goal": "Break the lances that bar the way",
 			"area": [6, 38, 8],
 			"entry": [6, 38],
 			"after": "wounded",
@@ -100,7 +100,7 @@
 			"id": "empty",
 			"title": "Empty Hands",
 			"kicker": "CHAPTER FIVE",
-			"goal": "Let him throw",
+			"goal": "Face him unarmed",
 			"area": [6, 38, 8],
 			"entry": [6, 38],
 			"after": "lances",
@@ -159,11 +159,11 @@
 	"places": [
 		{
 			"id": "start",
-			"name": "From the beginning",
+			"name": "The start",
 			"what": "Narantaka, son of Ravana, rides through the host on a horse as swift as thought, and leaves a road of the dead behind him."
 		}
 	],
-	"boss": {"file": "narantaka", "at": [0, 66], "ring": 15.5, "burnt": 15.0, "lamp": "tracks", "goal": "Bring down Narantaka"},
+	"boss": {"file": "narantaka", "at": [0, 66], "ring": 15.5, "burnt": 15.0, "lamp": "tracks", "goal": "Defeat Narantaka"},
 	"ending": {
 		"title": "THE GODS REJOICED",
 		"text": "From heaven the gods cry out in praise. The son of Vali stands on the field, with no weapon in his hands.",

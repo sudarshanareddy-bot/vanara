@@ -8,7 +8,7 @@
 	"number": 100,
 	"chapter": 6,
 	"source": "Valmiki, Yuddha Kanda 128 and Uttara Kanda 108, and a side story",
-	"goal": "Go home",
+	"goal": "Celebrate with your people",
 	"seed": 200,
 	"realm": "jungle",
 	"start": [0, 0],
@@ -67,7 +67,7 @@
 			"id": "stones",
 			"title": "The Trial of Nala",
 			"kicker": "CHAPTER SIX",
-			"goal": "Set three stones, in order",
+			"goal": "Place the three stones in order",
 			"area": [16, 16, 9],
 			"entry": [16, 16],
 			"after": "t_games",
@@ -176,8 +176,8 @@
 			"done": {"title": "You are the first at the river", "lore": "He is laughing, and he is weeping, and the children are all round him."},
 			"what": "garland",
 			"secs": 45,
-			"begin": "Run the race that you ran with your father",
-			"rival": {"name": "The little ones", "look": "runner", "tint": "e0b070"},
+			"begin": "Race the children to the river",
+			"rival": {"name": "The children", "look": "runner", "tint": "e0b070"},
 			"marks": [[15, 89], [8, 92], [7, 98], [2, 104], [-2, 108], [2, 111]],
 			"late": "They were faster. Run again",
 			"clear": [[12, 84, 8]]
@@ -249,7 +249,7 @@
 		{"at": [-12.0, 54.4], "yaw": 212, "look": "runner", "clip": "Idle", "when": []}
 	],
 	"ponds": [[2, 115, 8, 0.9]],
-	"places": [{"id": "start", "name": "From the beginning", "what": "Kishkindha holds the games of victory, in honour of the living and of the dead."}],
+	"places": [{"id": "start", "name": "The start", "what": "Kishkindha holds the games of victory, in honour of the living and of the dead."}],
 	"country": {
 		"hills": 1,
 		"places": [

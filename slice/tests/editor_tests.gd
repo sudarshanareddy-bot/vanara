@@ -236,7 +236,7 @@ func _copies() -> void:
 	SliceDesk.open("prologue")
 	t._check(SliceDesk.id == "" and SliceDesk.now().tasks[0] is Dictionary, "a level of the game is opened as a copy, its missions written out")
 	SliceDesk.save()
-	t._check(SliceDesk.id == "my_burned_grove" and SlicePlan.open("prologue").title == "The Burned Grove", "saved beside it (%s), the game's own untouched" % SliceDesk.id)
+	t._check(SliceDesk.id == "my_fire_in_the_sacred_grove" and SlicePlan.open("prologue").title == "Fire in the Sacred Grove", "saved beside it (%s), the game's own untouched" % SliceDesk.id)
 
 
 func _on_page(says: String) -> void:

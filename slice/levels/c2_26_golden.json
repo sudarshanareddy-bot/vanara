@@ -8,7 +8,7 @@
 	"number": 26,
 	"chapter": 2,
 	"source": "Valmiki, Kishkindha Kanda 50 and 51, and a side story",
-	"goal": "Find who lives here",
+	"goal": "Find out who lives in the palace",
 	"seed": 126,
 	"realm": "golden",
 	"start": [0, 0],
@@ -64,14 +64,14 @@
 		{
 			"type": "alike",
 			"id": "friends",
-			"title": "Which One Is Laghu?",
+			"title": "Three Faces of Laghu",
 			"kicker": "CHAPTER TWO",
 			"goal": "Find the real Laghu",
 			"area": [-10, 16, 6],
 			"entry": [-10, 16],
 			"after": "t_maya",
 			"main": true,
-			"done": {"title": "Two are found", "lore": "\"I called and called,\" says Laghu, \"and only my own voice came back.\""},
+			"done": {"title": "You have found Laghu", "lore": "\"I called and called,\" says Laghu, \"and only my own voice came back.\""},
 			"look": "runner",
 			"verb": "Take his hand",
 			"right": "His hand is warm. This is Laghu",
@@ -88,7 +88,7 @@
 			"id": "plates1",
 			"title": "Two Stones",
 			"kicker": "CHAPTER TWO",
-			"goal": "Set the golden weights on the plates",
+			"goal": "Place a golden weight on each plate",
 			"area": [2, 34, 8],
 			"entry": [2, 34],
 			"after": "friends",
@@ -105,9 +105,9 @@
 		{
 			"type": "fight",
 			"id": "guards",
-			"title": "Hollow Guards",
+			"title": "The Hollow Guards",
 			"kicker": "CHAPTER TWO",
-			"goal": "Break the hollow guards",
+			"goal": "Defeat the hollow guards",
 			"area": [16, 46, 7],
 			"entry": [16, 46],
 			"after": "plates1",
@@ -124,7 +124,7 @@
 		{
 			"type": "marks",
 			"id": "leaves",
-			"title": "The Bridge That Hides",
+			"title": "The Hidden Bridge",
 			"kicker": "CHAPTER TWO",
 			"goal": "Collect the golden leaves",
 			"area": [4, 64, 8],
@@ -139,9 +139,9 @@
 		{
 			"type": "alike",
 			"id": "door",
-			"title": "The Right Door",
+			"title": "The Builder's Chest",
 			"kicker": "CHAPTER TWO",
-			"goal": "Choose the real chest",
+			"goal": "Find the real chest",
 			"area": [-12, 78, 7],
 			"entry": [-12, 78],
 			"after": "leaves",
@@ -212,7 +212,7 @@
 	"places": [
 		{
 			"id": "start",
-			"name": "From the beginning",
+			"name": "The start",
 			"what": "Trees of gold, lakes of gold, a palace without a king. Maya, builder of the asuras, made all of it. Nothing here is what it seems."
 		}
 	],

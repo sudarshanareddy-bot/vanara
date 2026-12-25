@@ -73,7 +73,7 @@
 			"done": {"title": "The street is shining", "lore": "A lamp burns in every window of Ayodhya. For fourteen years there was none."},
 			"what": "diya",
 			"hold": 0.6,
-			"verb": "Light it",
+			"verb": "Light the lamp",
 			"marks": [[-5, 38], [5, 38], [0, 42], [-12, 46], [-19, 51]],
 			"clear": [[0, 36, 10]]
 		},
@@ -82,15 +82,15 @@
 			"id": "laghu_find",
 			"title": "In the Kitchens",
 			"kicker": "CHAPTER SIX",
-			"goal": "Find Laghu among the servants",
+			"goal": "Find Laghu in the kitchens",
 			"area": [-16, 48, 8],
 			"entry": [-16, 48],
 			"after": "lamps",
 			"main": true,
 			"done": {"title": "Found", "lore": "They have written his name in the book of the house, beside the names of the great."},
 			"look": "runner",
-			"verb": "Lay a hand on his shoulder",
-			"right": "My prince! They asked me to tell them how we found her. I told them all of it, from the beginning.",
+			"verb": "Put a hand on his shoulder",
+			"right": "My prince! They asked me to tell them how we found her. I told them all of it.",
 			"wrong": "My lord? I am only the cook.",
 			"rounds": [{"at": [[-19, 50], [-16, 52], [-13, 50], [-12, 47]], "sign": "eyes", "foes": []}],
 			"clear": [[-16, 48, 8]]
@@ -113,7 +113,7 @@
 			"id": "gift",
 			"title": "The Gift of Rama",
 			"kicker": "CHAPTER SIX",
-			"goal": "Go to the king",
+			"goal": "Go to Rama",
 			"area": [0, 68, 11],
 			"entry": [0, 68],
 			"after": "t_armlets",
@@ -315,7 +315,7 @@
 	"places": [
 		{
 			"id": "start",
-			"name": "From the beginning",
+			"name": "The start",
 			"what": "After fourteen years the king has come home. All Ayodhya is waiting for him, with its lamps unlit."
 		}
 	],

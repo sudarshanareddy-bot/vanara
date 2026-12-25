@@ -195,10 +195,10 @@ func how(id: String) -> String:
 	if by.has("level"):
 		return "This needs Bhakti %d" % by.level
 	if id == "tree":
-		return "Its roots hold fast. Finish The Eight Watchers, and you can lift it"
+		return "Its roots hold fast. Free the scouts in The Eight Watchers to gain this strength"
 	if str(by.get("done", "")).begins_with("level:"):
-		return "The story teaches him this later"
-	return "He cannot do this yet"
+		return "You will learn this later in the story"
+	return "You cannot do this yet"
 
 
 ## The button of the shield: a gamepad has none to spare, there it is the Wave's, held.
@@ -625,7 +625,7 @@ func tick(dt: float) -> void:
 
 func _tell(n: Dictionary) -> void:
 	var h := lv.hero
-	lv.hud.story(n.kicker, n.title, n.says, 4.0)
+	lv.hud.note(n.kicker, n.title, n.says, 4.0)
 	lv.audio.play("conch" if n.kicker == "A new power" else "bell", -5.0, 0.0)
 	SliceFx.burst(lv, h.position + Vector3(0, 0.6, 0), "gold", Vector3.UP, 1.5)
 	SliceFx.burst(lv, h.position + Vector3(0, 3.4, 0), "blessing", Vector3.DOWN, 1.6)

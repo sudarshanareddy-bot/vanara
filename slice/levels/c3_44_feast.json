@@ -8,7 +8,7 @@
 	"number": 44,
 	"chapter": 3,
 	"source": "Valmiki, Sundara Kanda 61 and 62",
-	"goal": "Give your people their feast",
+	"goal": "Prepare a feast for your companions",
 	"seed": 144,
 	"realm": "garden",
 	"start": [0, 0],
@@ -60,7 +60,7 @@
 		{
 			"type": "marks",
 			"id": "jars",
-			"title": "Fill Every Jar",
+			"title": "Honey for the Feast",
 			"kicker": "CHAPTER THREE",
 			"goal": "Gather honey in the grove",
 			"area": [14, 14, 7],
@@ -77,9 +77,9 @@
 		{
 			"type": "carry",
 			"id": "share",
-			"title": "One for Everybody",
+			"title": "Sharing the Honey",
 			"kicker": "CHAPTER THREE",
-			"goal": "Bring honey to your friends",
+			"goal": "Bring honey to your companions",
 			"area": [4, 32, 9],
 			"entry": [4, 32],
 			"after": "jars",
@@ -103,9 +103,9 @@
 		{
 			"type": "escort",
 			"id": "sleepy",
-			"title": "A Sleepy Friend",
+			"title": "Laghu Sleeps",
 			"kicker": "CHAPTER THREE",
-			"goal": "Take Laghu to a safe branch",
+			"goal": "Take Laghu somewhere quiet to rest",
 			"area": [4, 32, 9],
 			"entry": [4, 32],
 			"after": "share",
@@ -129,7 +129,7 @@
 			"id": "wrestle",
 			"title": "A Trial of Strength",
 			"kicker": "CHAPTER THREE",
-			"goal": "Let them try to move you",
+			"goal": "Stand firm against your companions",
 			"area": [-6, 60, 8],
 			"entry": [-6, 60],
 			"after": "sleepy",
@@ -217,7 +217,7 @@
 	"places": [
 		{
 			"id": "start",
-			"name": "From the beginning",
+			"name": "The start",
 			"what": "This is the king's own honey grove, and no one may enter it. But they have found Sita, and all of them look to Angada."
 		}
 	],

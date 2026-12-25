@@ -44,7 +44,7 @@
 			"id": "prince",
 			"title": "A Son of Ravana",
 			"kicker": "CHAPTER FIVE",
-			"goal": "Answer the prince who bars your way",
+			"goal": "Defeat the prince who bars your way",
 			"area": [-6, 38, 8],
 			"entry": [-6, 38],
 			"after": "way1",
@@ -71,7 +71,7 @@
 			"id": "foot",
 			"title": "The Foot of Angada",
 			"kicker": "CHAPTER FIVE",
-			"goal": "Let nobody move your foot",
+			"goal": "Let no one move your foot",
 			"area": [0, 62, 11],
 			"entry": [0, 62],
 			"after": "t_message",
@@ -126,9 +126,9 @@
 		{
 			"type": "seized",
 			"id": "seize",
-			"title": "Four Take Hold of Him",
+			"title": "Four Against One",
 			"kicker": "CHAPTER FIVE",
-			"goal": "Let them take hold of you",
+			"goal": "Let them seize you",
 			"area": [0, 62, 11],
 			"entry": [0, 62],
 			"after": "t_feet",
@@ -185,7 +185,7 @@
 	"places": [
 		{
 			"id": "start",
-			"name": "From the beginning",
+			"name": "The start",
 			"what": "Before the first arrow flies, the law of kings asks for one last offer of peace. Rama has chosen who will carry it."
 		}
 	],

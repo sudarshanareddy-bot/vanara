@@ -60,9 +60,9 @@
 		{
 			"type": "marks",
 			"id": "break",
-			"title": "Break the Face",
+			"title": "The Heart of the Mountain",
 			"kicker": "CHAPTER FOUR",
-			"goal": "Break blocks out of the rock",
+			"goal": "Break stone from the cliff",
 			"area": [14, 16, 7],
 			"entry": [14, 16],
 			"after": "t_list",
@@ -79,7 +79,7 @@
 			"id": "roll",
 			"title": "Down the Hill",
 			"kicker": "CHAPTER FOUR",
-			"goal": "Bring the blocks to the sledge",
+			"goal": "Carry the stones to the sledge",
 			"area": [4, 34, 9],
 			"entry": [4, 34],
 			"after": "break",
@@ -97,7 +97,7 @@
 			"id": "raid",
 			"title": "Those Who Fear the Bridge",
 			"kicker": "CHAPTER FOUR",
-			"goal": "Drive the raiders out of the quarry",
+			"goal": "Defeat the raiders in the quarry",
 			"area": [4, 34, 9],
 			"entry": [4, 34],
 			"after": "roll",
@@ -117,7 +117,7 @@
 			"id": "hold",
 			"title": "The Upper Ledge",
 			"kicker": "CHAPTER FOUR",
-			"goal": "Clear the upper ledge",
+			"goal": "Defeat the raiders on the upper ledge",
 			"area": [-14, 46, 8],
 			"entry": [-14, 46],
 			"after": "raid",
@@ -148,9 +148,9 @@
 		{
 			"type": "carry",
 			"id": "mend",
-			"title": "Stone on Stone",
+			"title": "A Roof for a God",
 			"kicker": "CHAPTER FOUR",
-			"goal": "Put the shrine back together",
+			"goal": "Rebuild the shrine",
 			"area": [-4, 66, 8],
 			"entry": [-4, 66],
 			"after": "t_rubble",
@@ -188,7 +188,7 @@
 			"id": "test",
 			"title": "The Stone Obeys",
 			"kicker": "CHAPTER FOUR",
-			"goal": "Use your walls: raise stone between you and them",
+			"goal": "Raise stone walls against the rakshasas",
 			"area": [12, 78, 9],
 			"entry": [12, 78],
 			"after": "builder",
@@ -252,13 +252,7 @@
 		{"at": [-6.4, 0.7], "yaw": 96, "look": "runner", "tint": "c0a070", "clip": "Idle", "when": []},
 		{"at": [-2.9, 5.7], "yaw": 153, "look": "runner", "tint": "c8b088", "clip": "Idle", "when": []}
 	],
-	"places": [
-		{
-			"id": "start",
-			"name": "From the beginning",
-			"what": "A hundred yojanas of sea lie before them. The vanaras are tearing up mountains to fill it."
-		}
-	],
+	"places": [{"id": "start", "name": "The start", "what": "A hundred yojanas of sea lie before them. The vanaras are tearing up mountains to fill it."}],
 	"ending": {
 		"title": "THE STONES ARE READY",
 		"text": "By evening the road to the shore is full of stone. Tomorrow the first of it goes into the sea.",

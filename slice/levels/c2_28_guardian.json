@@ -74,7 +74,7 @@
 			"id": "court",
 			"title": "The Hollow Court",
 			"kicker": "CHAPTER TWO",
-			"goal": "Break the hollow court. Use your twin",
+			"goal": "Defeat the hollow court beside your twin",
 			"area": [-2, 34, 8],
 			"entry": [-2, 34],
 			"after": "seals",
@@ -92,9 +92,9 @@
 		{
 			"type": "carry",
 			"id": "boulders",
-			"title": "Something Heavy",
+			"title": "The Sealed Way",
 			"kicker": "CHAPTER TWO",
-			"goal": "Roll the stones clear of the door",
+			"goal": "Push the stones away from the door",
 			"area": [-12, 50, 6],
 			"entry": [-12, 50],
 			"after": "court",
@@ -145,9 +145,9 @@
 		{"kind": "myna", "at": [-12, 50], "up": -1}
 	],
 	"camps": [],
-	"places": [{"id": "start", "name": "From the beginning", "what": "As they go, the last statue turns its head. It is looking at Angada."}],
+	"places": [{"id": "start", "name": "The start", "what": "As they go, the last statue turns its head. It is looking at Angada."}],
 	"gift": "ashvins",
-	"boss": {"file": "guardian", "at": [0, 76], "ring": 14.5, "burnt": 0, "lamp": "door", "goal": "Bring down the Golden Guardian"},
+	"boss": {"file": "guardian", "at": [0, 76], "ring": 14.5, "burnt": 0, "lamp": "door", "goal": "Defeat the Golden Guardian"},
 	"ending": {
 		"title": "THE TWIN BOWS",
 		"text": "The one made of light bows to him, and is gone. Angada lifts the great golden head above his own and hurls it from the hall. He has his father's strength now.",

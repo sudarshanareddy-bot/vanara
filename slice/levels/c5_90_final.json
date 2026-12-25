@@ -53,7 +53,7 @@
 			"id": "field",
 			"title": "The Last Field",
 			"kicker": "CHAPTER FIVE",
-			"goal": "Keep the field clear for the chariots",
+			"goal": "Defeat the rakshasas around the chariots",
 			"area": [8, 22, 9],
 			"entry": [8, 22],
 			"after": "t_back",
@@ -76,7 +76,7 @@
 			"id": "back1",
 			"title": "At His Back",
 			"kicker": "CHAPTER FIVE",
-			"goal": "Let nobody through",
+			"goal": "Let no one reach Rama",
 			"area": [-6, 42, 9],
 			"entry": [-6, 42],
 			"after": "field",
@@ -123,7 +123,7 @@
 	"places": [
 		{
 			"id": "start",
-			"name": "From the beginning",
+			"name": "The start",
 			"what": "Ravana has mounted his chariot, and the sun has gone dark. This is the battle for which the world was waiting."
 		}
 	],

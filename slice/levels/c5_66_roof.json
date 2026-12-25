@@ -32,7 +32,7 @@
 			"id": "peak",
 			"title": "The Peak of the Palace",
 			"kicker": "CHAPTER FIVE",
-			"goal": "Set your foot on the peak of the palace, and break it",
+			"goal": "Break the peak of the palace",
 			"area": [0, 0, 8],
 			"entry": [0, 0],
 			"main": true,
@@ -51,7 +51,7 @@
 			"id": "yard",
 			"title": "Every Lamp Is Lit",
 			"kicker": "CHAPTER FIVE",
-			"goal": "Break through the palace yard",
+			"goal": "Fight through the palace yard",
 			"area": [12, 18, 7],
 			"entry": [12, 18],
 			"after": "peak",
@@ -70,7 +70,7 @@
 			"id": "roofs",
 			"title": "Over the Roofs",
 			"kicker": "CHAPTER FIVE",
-			"goal": "Run for the wall before the ring closes",
+			"goal": "Reach the wall before they close in",
 			"area": [-2, 34, 8],
 			"entry": [-2, 34],
 			"after": "yard",
@@ -89,7 +89,7 @@
 			"id": "elite",
 			"title": "Prahasta's Own",
 			"kicker": "CHAPTER FIVE",
-			"goal": "Break the last guard",
+			"goal": "Defeat Prahasta's guard",
 			"area": [2, 66, 8],
 			"entry": [2, 66],
 			"after": "roofs",
@@ -181,13 +181,7 @@
 		{"kind": "kite", "at": [-4, 90], "up": -1}
 	],
 	"camps": [],
-	"places": [
-		{
-			"id": "start",
-			"name": "From the beginning",
-			"what": "He stands upon the roof of Ravana's own palace, and every sword in Lanka is coming for him."
-		}
-	],
+	"places": [{"id": "start", "name": "The start", "what": "He stands upon the roof of Ravana's own palace, and every sword in Lanka is coming for him."}],
 	"ending": {
 		"title": "NO",
 		"text": "At dawn the gates of Lanka will open.",

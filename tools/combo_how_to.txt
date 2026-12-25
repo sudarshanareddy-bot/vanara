@@ -10,11 +10,11 @@ saves: nothing of the others is touched.
    begin any level at once.
 
 IF YOU HAVE HALF AN HOUR, LOOK AT THESE FIRST (all under Levels)
-  * The Burned Grove, then Vikata: the first level and its boss.
-  * The Duel, its last step: Vali's last words.
+  * Fire in the Sacred Grove: the first level and its boss, Vikata.
+  * Brother Against Brother, its end: Vali's last words.
   * Ravana's Court.
-  * Kumbhakarna, 11 metres tall.
-  * Coronation, and Homecoming.
+  * The Fall of Kumbhakarna: he is 11 metres tall.
+  * The Lamps of Ayodhya, and Home to Kishkindha.
 
 NEW IN THIS VERSION
   * Everybody in the whole journey has a polygon body of his own: heroes,
@@ -68,7 +68,7 @@ be changed under Settings, Controls.
                      hold Tab / LB for the weapon wheel; tapping Tab swaps back
   Use .............. E / Y    finish a dazed enemy, silent takedown,
                               tear out a young palm, light the diya,
-                              talk, pick up a leaf of lore,
+                              talk, pick up a story leaf,
                               shake, cut or pray at a tree,
                               chant at a name stone, let an enemy go
   Hang by the tail . C / LT   on a branch, or while jumping under one.

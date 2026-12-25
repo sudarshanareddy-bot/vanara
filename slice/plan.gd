@@ -181,7 +181,7 @@ func lamp(name_: String) -> Dictionary:
 
 ## Where somebody can begin: always the start, then what the file offers.
 func places() -> Array:
-	return d.places if not d.places.is_empty() else [{"id": "start", "name": "From the beginning", "what": d.intro}]
+	return d.places if not d.places.is_empty() else [{"id": "start", "name": "The start", "what": d.intro}]
 
 
 ## Signed distance to the trail and its clearings: negative on them.

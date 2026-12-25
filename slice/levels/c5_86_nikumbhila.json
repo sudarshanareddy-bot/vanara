@@ -56,7 +56,7 @@
 			"id": "priests",
 			"title": "The Outer Ring",
 			"kicker": "CHAPTER FIVE",
-			"goal": "Free the prisoners before they are fed to the fire",
+			"goal": "Free the prisoners before the sacrifice",
 			"area": [-4, 26, 16],
 			"entry": [-12, 16],
 			"after": "t_plan",
@@ -88,7 +88,7 @@
 			"id": "braziers",
 			"title": "Starve the Fire",
 			"kicker": "CHAPTER FIVE",
-			"goal": "Turn the sunlight on the black altars",
+			"goal": "Destroy the black altars with sunlight",
 			"area": [12, 46, 7],
 			"entry": [12, 46],
 			"after": "priests",
@@ -138,19 +138,12 @@
 	"places": [
 		{
 			"id": "start",
-			"name": "From the beginning",
+			"name": "The start",
 			"what": "In a dark grove Indrajit is feeding a sacred fire. When it is full, neither god nor man will be able to kill him."
 		}
 	],
 	"gift": "surya",
-	"boss": {
-		"file": "indrajit2",
-		"at": [0, 72],
-		"ring": 14.5,
-		"burnt": 15.0,
-		"lamp": "fire",
-		"goal": "Show the real Indrajit, and hold him for Lakshmana's arrow"
-	},
+	"boss": {"file": "indrajit2", "at": [0, 72], "ring": 14.5, "burnt": 15.0, "lamp": "fire", "goal": "Reveal the real Indrajit and hold him for Lakshmana"},
 	"ending": {
 		"title": "THE ARROW OF LAKSHMANA",
 		"text": "\"If Rama is true to dharma, let this arrow kill the son of Ravana.\" It flies. Vibhishana turns his face away.",
