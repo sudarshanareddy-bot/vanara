@@ -10,6 +10,7 @@ Newest first. One entry for each round of work. "My choice" marks what Claude de
 - Titles of steps are small cards at the top of the picture, one after the other. Only levels and their bosses have the large title.
 - Goals, step titles, hints, menus and blessings are rewritten in plain English.
 - One thing at a time at the top of the picture (hud.gd, top_free): first what somebody says, then a title, then a notice. The goals at the right wait for a large title. A card that waited more than 12 seconds is dropped.
+- After the review of Combo Test 3: speech stands at the very top, so that three lines end above the goals; in the great moments the words stand whole on the black bar, which is a little taller; in a chase the distance is told once, and the name of a speaker out of sight keeps clear of the map.
 - A warning or an answer to a button ("Jump the log!", "Not enough Bhakti") never waits: whoever speaks goes on after it.
 - A step has a card only when it has words of its own to tell; its goal stands at the right.
 - A hint goes once it has been followed, and after 10 seconds in any case.

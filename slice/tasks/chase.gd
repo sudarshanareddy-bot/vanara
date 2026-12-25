@@ -98,7 +98,7 @@ func tick(dt: float) -> bool:
 		runner._set_state("flee")
 	if runner.hits_taken >= int(d.blows):
 		runner.die((runner.position - h.position).normalized())
-	lv.hud.objective("%s    %d m" % [d.goal, roundi(far)])
+	lv.hud.objective(d.goal) # how far he is stands beside it already
 	return true
 
 

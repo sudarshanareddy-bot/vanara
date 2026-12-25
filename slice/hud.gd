@@ -254,15 +254,21 @@ func words_low(on: bool) -> void:
 ## In a great moment the words stand at the very foot, off the faces. In play
 ## they stand high in the picture, over the far land: the middle and the foot
 ## belong to Angada, his friends and those he fights.
+## Where spoken words begin: at the very top, so that three lines end above the
+## goals at the right; lower only while a boss has his bar there.
+func _words_top() -> float:
+	return 104.0 if boss_fill >= 0.0 else 34.0
+
+
 func _seat_words() -> void:
 	if say_box:
 		say_box.grow_vertical = Control.GROW_DIRECTION_BEGIN if _in_scene else Control.GROW_DIRECTION_END
 		_say_who.add_theme_font_size_override("font_size", 22 if _in_scene else 20)
 		_say_what.add_theme_font_size_override("font_size", 26 if _in_scene else 24)
 		if _in_scene:
-			SliceUi.pin(say_box, Control.PRESET_CENTER_BOTTOM, Vector2(-520, -112), Vector2(1040, 90))
+			SliceUi.pin(say_box, Control.PRESET_CENTER_BOTTOM, Vector2(-620, -104), Vector2(1240, 100))
 		else:
-			SliceUi.pin(say_box, Control.PRESET_CENTER_TOP, Vector2(-330, 104), Vector2(660, 0))
+			SliceUi.pin(say_box, Control.PRESET_CENTER_TOP, Vector2(-330, _words_top()), Vector2(660, 0))
 		say_box.queue_redraw()
 
 
@@ -573,7 +579,7 @@ func _process(dt: float) -> void:
 		_say_t = maxf(0.0, _say_t - real)
 		say_box.modulate.a = clampf(_say_t * 1.5, 0.0, 1.0)
 		if not _in_scene: # below a note, if there is one
-			say_box.offset_top = move_toward(say_box.offset_top, 166.0 if _toast.modulate.a > 0.05 else 104.0, real * 400.0)
+			say_box.offset_top = move_toward(say_box.offset_top, 166.0 if _toast.modulate.a > 0.05 else _words_top(), real * 400.0)
 	# nothing but the title while a boss makes his entrance
 	var bare: float = 0.0 if level.arena and level.arena.intro_on() else 1.0
 	board.modulate.a = move_toward(board.modulate.a, bare, real * 4.0)
@@ -1005,6 +1011,8 @@ func say(who: String, what: String, secs := 6.0, by: Node3D = null) -> void:
 			var wide: float = say_box.size.x
 			if not _in_scene: # no wider than the words
 				wide = minf(wide, maxf(_words_wide(_say_who), _words_wide(_say_what)))
+			if _in_scene: # they stand on the black bar
+				return
 			SliceUi.veil(say_box, Rect2(Vector2((say_box.size.x - wide) * 0.5 - 60, -8), Vector2(wide + 120, say_box.size.y + 16)), 0.5 if _in_scene else 0.7))
 		root.add_child(say_box)
 		_say_who = SliceUi.label(say_box, "", font_title, 22, SliceUi.GOLD)
@@ -1064,6 +1072,8 @@ func _draw_voice() -> void:
 		v.y = absf(v.y)
 	v *= minf(room.size.x * 0.5 / maxf(absf(v.x), 0.01), room.size.y * 0.5 / maxf(absf(v.y), 0.01))
 	s = c + v
+	if s.x > all.x - 440.0 and s.y < 400.0: # the small map and the goals are there
+		s.y = 400.0
 	SliceChart._arrow(draw_layer, s, v.normalized(), 13.0, col)
 	var name_ := _say_who.text
 	var w := font_body.get_string_size(name_, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
