@@ -39,10 +39,8 @@
 					"Vinata shall search the east, Sushena the west, and Shatabali the north. The south, where Ravana was seen, I give to Angada."
 				],
 				["angada", "You give the south to me, my king?"],
-				[
-					"sugriva",
-					"To you, and to the best we have. Search every cave, every river and every peak. You have one month. Whoever returns later returns to his death."
-				],
+				["sugriva", "To you, and to companions whom you shall choose yourself. The best will not come for the asking. Win them."],
+				["sugriva", "Then search every cave, every river and every peak. You have one month. Whoever returns later returns to his death."],
 				[
 					"sugriva",
 					"Hanuman, you will go with him. Neither earth nor sea nor sky can hold you back. If any one of us is to find her, it is you."

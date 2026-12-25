@@ -116,6 +116,7 @@
 				["Narantaka", "warrior", "Who are you, that you stand before me with empty hands?"],
 				["Narantaka", "warrior", "Then die like all the others!"]
 			],
+			"intro": "\"Why do you kill common soldiers, Narantaka? Here I stand. Throw your lance at me.\"",
 			"clear": [[6, 38, 9]]
 		}
 	],

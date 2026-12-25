@@ -693,10 +693,10 @@ func _draw_devotion(at: Vector2) -> void:
 func _draw_health(h: SliceHero, foot: Vector2) -> void:
 	var share: float = 100.0 * h.hp / h.max_hp
 	var low := share <= 30.0 and not h.dead
-	const STEP := 34.0
 	var many := clampi(roundi(h.max_hp / 10.0), PETALS, 14) # blessings add petals
+	var gap := minf(34.0, 380.0 / (many - 1)) # closer together, before the row runs into the gift of the gods
 	for i in many:
-		var p := foot + Vector2(i * STEP, 0)
+		var p := foot + Vector2(i * gap, 0)
 		var lo := i * 100.0 / many
 		var one := 100.0 / many
 		var k := clampf((share - lo) / one, 0.0, 1.0)
@@ -989,7 +989,7 @@ func _draw_front() -> void:
 	var s := front.size
 	if _prompt_k > 0.0 and _prompt_was != "" and level.hero and not level.hero.dead:
 		var w := SliceUi.line_width(_prompt_was, font_body, 25)
-		var y := s.y - (118.0 if s.x > 1400.0 else 170.0) + (1.0 - _prompt_k) * 8.0
+		var y := s.y - (146.0 if s.x > 1400.0 else 170.0) + (1.0 - _prompt_k) * 8.0
 		front.draw_style_box(SliceUi.box(Color(SliceUi.SHADE, 0.80 * _prompt_k), 25, Color(SliceUi.GOLD, 0.5 * _prompt_k), 1), Rect2(s.x * 0.5 - w * 0.5 - 28, y - 25, w + 56, 50))
 		SliceUi.draw_line(front, Vector2((s.x - w) * 0.5, y), _prompt_was, font_body, 25, Color(SliceUi.IVORY, _prompt_k))
 	if boss_fill >= 0.0:

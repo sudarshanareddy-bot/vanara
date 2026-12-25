@@ -119,6 +119,7 @@
 			"what": "turtle",
 			"name": "A sea turtle",
 			"pace": 0.7,
+			"intro": "The sea is drawing back in fear, and has left its own creatures on the sand.",
 			"clear": [[10, 68, 8]]
 		},
 		{

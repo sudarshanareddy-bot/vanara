@@ -183,6 +183,7 @@
 			"makes": "fire",
 			"fades": 40.0,
 			"pace": 0.85,
+			"intro": "One fire on this hill will call every tribe that has not yet come.",
 			"clear": [[4, 100, 10]]
 		},
 		{

@@ -8,7 +8,7 @@
 			"when": ["!said:elders"],
 			"lines": [
 				["elder", "Vikata has killed nine of our people, and sits in our temple. Your father would already have gone down there."],
-				["angada", "My father is dead, elder. I am here."],
+				["angada", "My father is dead, elder. I am here. Vikata escaped me once, at the old gate. He will not do so twice."],
 				[
 					"elder",
 					"We do not doubt your courage. But the host marches in three days, and it will follow only one whom it trusts. Who shall lead it, son of Vali?"

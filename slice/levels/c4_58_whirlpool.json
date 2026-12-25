@@ -54,6 +54,7 @@
 			"blows": 2,
 			"marks": [[-1, 21], [5, 21], [2, 24]],
 			"guards": [{"kind": "scout", "at": [4.5, 24.3]}, {"kind": "scout", "at": [-0.5, 15.7]}],
+			"intro": "What is left of the bridge must be bound fast, or the whirlpool will swallow that too.",
 			"clear": [[2, 20, 6]]
 		},
 		{

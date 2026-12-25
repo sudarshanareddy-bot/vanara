@@ -71,6 +71,7 @@
 			"blows": 1,
 			"marks": [[-12, 17], [-8, 16]],
 			"guards": [{"kind": "scout", "at": [-7.5, 20.3]}, {"kind": "ghoul", "at": [-12.5, 11.7]}],
+			"intro": "A dark thread binds each shadow to the sea. Cut the thread, and the watchman is free.",
 			"clear": [[-10, 16, 6]]
 		},
 		{
@@ -111,6 +112,7 @@
 			"by": "varuna",
 			"marks": [[-11, 52], [-5, 52], [-8, 48]],
 			"guards": [{"kind": "ghoul", "at": [-5.0, 55.2]}, {"kind": "ghoul", "at": [-5.0, 44.8]}, {"kind": "sorcerer", "at": [-14.0, 50.0]}],
+			"intro": "She reaches the shore through these dark pools. Close them, and she must come herself.",
 			"clear": [[-8, 50, 7]]
 		}
 	],

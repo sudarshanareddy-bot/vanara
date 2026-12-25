@@ -4,6 +4,9 @@ Newest first. One entry for each round of work. "My choice" marks what Claude de
 
 
 ## Words, menus and signs (25 December, to be merged into the next build)
+- Read as a newcomer, all levels: the opening says who Rama, Sita and the vanaras are, and 32 steps that gave an order without a reason now have one line of why.
+- With many blessings the row of petals no longer runs into the power button, and the action prompt stands clear of it.
+- Riddles ("find the real one"): the false servant is the one who will not look at you, as the words say (before, it was the other way round). After a while, or a wrong choice, a hint says what to look for.
 - Closing films tell their moment first and once. "Rama and the Ocean" ends when the shore is empty, and only the film shows the Ocean rising; its last dune now stands over the open sea. Talks, cards and end pages that repeated or gave away a film are gone in nine more levels (the ring, the leap, the jewel, Kumbhakarna, Indrajit, Ravana and others).
 - A long goal stands in two rows, clear of the card in the middle.
 - Every level has a new name, and the player counts them 1 to 46 with no gaps. The number comes from the order of play (SliceCampaign.count); "number" in a level file is only its place in the plan.

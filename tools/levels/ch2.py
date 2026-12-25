@@ -110,7 +110,7 @@ def cave():
            each=[["dvivida", "Heal my brother first."], ["mainda", "No. Heal my brother."]], done=("They heal together", "Neither would take the leaf before the other had it."))
     L.step("defend", "wait", "No One Left Behind", 4, "Protect the twins", at=L.at(4, 0, 1), what="hut", name="Mainda and Dvivida", hp=300, every=18, begin="Stand by them",
            waves=[L.wave(4, "ghoul ghoul ghoul", 9, 30), L.wave(4, "ghoul ghoul ghoul ghoul", 9, 70), L.wave(4, "ghoul brute ghoul", 8, 20)], lost="They are dragged into the dark. You will not allow it. Stand again",
-           done=("Mainda opens his eyes", "\"My prince,\" he says. \"There is someone beside you, made of light.\""))
+           intro="Until the herb has done its work, the twins cannot be moved. And something is coming up out of the dark.", done=("Mainda opens his eyes", "\"My prince,\" he says. \"There is someone beside you, made of light.\""))
     L.step("gift", "twins", "The Riders of the Dawn", 4, "Give thanks", area=L.at(4, 0, 4.5) + [5], gives="ashvins", says="You would not leave our sons in the darkness. Then you shall not stand alone in it. Where you fight, one like you shall fight.",
            done=("The Ashvins' twin", "The Ashvins, physicians of the gods, are the fathers of Mainda and Dvivida."))
     L.card("ashvins", "Two Pairs of Twins", "Valmiki", "Bala Kanda 17", "When the gods sent sons to help Rama, the Ashvins, twin gods who heal and ride before the dawn, became the fathers of Mainda and Dvivida. In the war these two fight side by side in almost every battle.\n\nThe rockfall, and the second Angada, are inventions of this game.", "council", [0.4, 0.5, 0.6])
@@ -150,9 +150,9 @@ def golden_grove():
     L.step("carry", "plates1", "Two Stones", 2, "Place a golden weight on each plate", items=[L.at(2, -5, -2), L.at(3, 2, 2)], to=[L.at(2, -2, 4) + [0.1], L.at(2, 3, 4) + [0.1]], what="weight", name="Golden weight", pace=0.65,
            intro="Two great plates lie in the floor. The door obeys only when both bear a weight.", done=("The door opens", "Cool air comes through it, and the scent of real flowers."))
     L.fight("guards", "The Hollow Guards", 3, "warrior archer warrior warrior", "Defeat the hollow guards", done=("There is no one inside the armour", "Maya's will still moves them, though he has been dead for an age."))
-    L.step("marks", "leaves", "The Hidden Bridge", 4, "Collect the golden leaves", what="plate", marks=[L.at(4, -4, 2), L.at(4, 4, 2), L.at(4, 0, 5), L.at(5, 2, -3), L.at(5, -3, 2)], done=("Five leaves, five notes", "Together they are a song that a builder made for the one he loved. A stone slides away."))
+    L.step("marks", "leaves", "The Hidden Bridge", 4, "Collect the golden leaves", what="plate", marks=[L.at(4, -4, 2), L.at(4, 4, 2), L.at(4, 0, 5), L.at(5, 2, -3), L.at(5, -3, 2)], intro="The path ends at a blank wall. In the grass lie leaves of gold, and each of them rings when it is touched.", done=("Five leaves, five notes", "Together they are a song that a builder made for the one he loved. A stone slides away."))
     L.step("alike", "door", "The Builder's Chest", 5, "Find the real chest", look="chest", verb="Open it", right="It holds the plan of the palace", wrong="A false chest! It has teeth!", rounds=[{"at": [L.at(5, -3, 3), L.at(5, 0, 4), L.at(5, 3, 3)], "sign": "shadow", "foes": [["ghoul"] + L.at(5, -4, 1), ["brute"] + L.at(5, 4, 1)]}],
-           done=("A drawing of the palace", "At its heart stands one statue, crowned, with no eyes."))
+           intro="Maya drew a plan of his palace, and locked it away. Beside it he set chests that only seem to be chests.", done=("A drawing of the palace", "At its heart stands one statue, crowned, with no eyes."))
     L.stand("svayamprabha", 6, 0, 4)
     L.talk("host", "svayamprabha", 6, [
         ("svayamprabha", "Peace, travellers. You are starving. Sit, and eat. You need fear nothing while you are in my care."),
@@ -184,7 +184,7 @@ def guardian():
         ("svayamprabha", "Its maker's anger. Indra killed Maya with the thunderbolt. Ever since that day it has waited for one of Indra's blood."),
         ("?", [["Then I will stay, and the others shall go free.", "svayamprabha", "It would follow you to the ends of the earth. Face it here, son of Vali, where your people are safe."], ["Then it has waited long enough.", "svayamprabha", "That was Vali's voice. Remember also that Tara is your mother. Strike as he would, and think as she would."]]),
     ], calls="Son of Vali. Before you go, there is something you must know.")
-    L.step("marks", "seals", "Maya's Seals", 1, "Break the four seals on the door", what="jar", by="blow", blows=1, marks=[L.at(1, -3, 1), L.at(1, 3, 1), L.at(1, -1, 4), L.at(1, 2, -3)], guards=L.foes(1, "warrior scout", 5), done=("The seals are broken", "The last of Maya's voices falls silent."))
+    L.step("marks", "seals", "Maya's Seals", 1, "Break the four seals on the door", what="jar", by="blow", blows=1, marks=[L.at(1, -3, 1), L.at(1, 3, 1), L.at(1, -1, 4), L.at(1, 2, -3)], guards=L.foes(1, "warrior scout", 5), intro="Four seals hold the door shut. In each of them a voice of Maya is still speaking.", done=("The seals are broken", "The last of Maya's voices falls silent."))
     L.fight("court", "The Hollow Court", 2, "warrior warrior archer brute archer", "Defeat the hollow court beside your twin", done=("The hollow court has fallen", "The echo runs through every empty hall of the palace."))
     L.step("carry", "boulders", "The Sealed Way", 3, "Push the stones away from the door", items=[L.at(3, -3, 2), L.at(3, 3, 1)], to=[L.at(2, -5, 5) + [0], L.at(2, 5, 5) + [0]], what="stone", name="Great stone", pace=0.55, done=("The door is clear", "These stones were set here by asuras. You have moved them alone."))
     L.boss("guardian", 4, "Defeat the Golden Guardian", lamp="door", ring=14.5, burnt=0)
@@ -236,7 +236,7 @@ def sampati():
     L.stand("sampati", 6, 2, 3)
     L.talk("sees", "sampati", 6, [
         ("sampati", "You have given me back my brother's name. I cannot fight Ravana. But a vulture's eyes see to the end of the earth. Be silent, all of you, and let me look."),
-        ("sampati", "A hundred yojanas of sea. Beyond it, an island. A city of gold upon three peaks. A grove of ashoka trees."),
+        ("sampati", "A hundred yojanas of sea, as far as an ox cart goes in a hundred days. Beyond it, an island. A city of gold upon three peaks. A grove of ashoka trees."),
         ("sampati", "And there, among the rakshasa women, one in yellow silk, thin as the new moon. Her lips are moving. She is saying the name of Rama. She lives."),
     ], place=False, title="A Hundred Yojanas", others=[("laghu", -2, 2)], sky={"time": "morning", "weather": "clear"})
     L.card("sampati", "Wings Near the Sun", "Valmiki", "Kishkindha Kanda 58 to 63", "Sampati and Jatayu once raced to the sun. Jatayu grew weak, and Sampati covered him with his own wings, which burned away. He fell on the Vindhya and lived there for ages without flying.\n\nA sage had promised him that his wings would grow again on the day he told Rama's messengers where Sita was. In the middle of his story, while the vanaras watch, red feathers begin to sprout.", "jatayu", [0.6, 0.5, 0.7], when=["stage:won"])

@@ -44,6 +44,7 @@
 			"by": "blow",
 			"blows": 4,
 			"marks": [[0, 4]],
+			"intro": "Ravana would not hear the message. Angada will leave him a sign that he cannot forget.",
 			"clear": [[0, 0, 8]]
 		},
 		{
@@ -82,6 +83,7 @@
 			"marks": [[1, 38], [-6, 40], [-11, 47], [-16, 53], [-10, 56], [-2, 62], [2, 68]],
 			"late": "Cut off. Back over the garden wall",
 			"guards": [],
+			"intro": "The streets are closed. The roofs are still open.",
 			"clear": [[-2, 34, 8]]
 		},
 		{
@@ -123,6 +125,7 @@
 			"quick": 1.15,
 			"begin": "Turn, and stand",
 			"who": [["Gate captain", "brute", "Now! All together! Throw him down!"], ["Lancer", "warrior", "For Ravana!"]],
+			"intro": "The great gate opens slowly. Until it stands open, someone must hold back the whole guard.",
 			"clear": [[-4, 90, 10]]
 		},
 		{

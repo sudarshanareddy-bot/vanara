@@ -326,6 +326,8 @@ func _do(m: SliceTask) -> void:
 			await _carry(m, limit)
 		"alike":
 			await _go(m._at(m.d.area))
+			if DisplayServer.get_name() != "headless": # in a film he looks at them first, until the hint comes
+				await t._frames(260)
 			while not m.done and lv.elapsed < limit:
 				for f in m._figs:
 					if f.real:

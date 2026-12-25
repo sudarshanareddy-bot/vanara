@@ -30,7 +30,7 @@ def border():
     ], calls="Angada. Come to me, and speak softly.", stay=False)
     L.card("matanga", "The Hill Vali Could Not Enter", "Valmiki", "Kishkindha Kanda 11", "Vali fought Dundubhi, a demon in the shape of a buffalo, and flung the body a whole league. Drops of its blood fell on the hermitage of the sage Matanga. The sage cursed whoever had done it: if he came to this wood again, he would die.\n\nSo Rishyamukha became the one safe place on earth for Sugriva.", "council", [0.5, 0.5, 0.6])
     L.step("reach", "look", "The Broken Gate", 2, "Climb the old gate", up=5.0, area=[L.at(2, 13, 7)[0], L.at(2, 13, 7)[1], 7], entry=L.at(2, 5, 3),
-           done=("Someone keeps watch upon the hill", "A lamp moves on the path above. In the rocks beside it, something waits without a lamp."))
+           intro="From the top of the broken gate the whole path can be seen.", done=("Someone keeps watch upon the hill", "A lamp moves on the path above. In the rocks beside it, something waits without a lamp."))
     L.remedy("healer", "Sushena the Healer", 2, "Help the healer", dx=-3, dz=-3, hurt=((-6, -1, 60), (-5.5, 2.5, 120), (-1.5, 1.5, 200)), plants=(("k_neem", 8, 9, 7.5), ("k_banana", 8, -7, 2.6), ("k_banana2", 9.5, -5, 2.4)),
              says="You have quick hands, son of Vali. These three watched the hill, and the rakshasas found them. I need two sprigs of neem and one banana leaf.",
              learns="Neem to clean the wound, the leaf to keep it cool. Remember it. You can make this wherever neem grows, out of your own satchel.",
@@ -43,7 +43,7 @@ def border():
              asks="Peace upon you, young prince. Lend me your arm. The sun waits for no one, and I have never yet failed to greet him.", thanks="Here we stop. See, he rises.",
              done=("The pilgrim is on the summit", "He turns to the east, folds his hands, and is still."))
     L.step("carry", "water", "Water for the Sun", 4, "Carry spring water to the altar", items=[L.at(3, -5, 3)], to=[L.at(4, 0, 3) + [0]], what="water", name="Bowl of water", pace=0.7,
-           done=("An offering", "Cupped hands, clear water, and the first light of the world falling through it."))
+           intro="The pilgrim is too weary to go down to the spring again. He asks for water, to offer to the rising sun.", done=("An offering", "Cupped hands, clear water, and the first light of the world falling through it."))
     L.step("gift", "sun", "The Rising Sun", 4, "Offer the water to the sun", area=L.at(4, 0, 3) + [5], gives="surya",
            says="You were taught to hate Sugriva, who is my son. I do not ask you to love him. I give you light, son of Vali. See what is true.", sky={"time": "sunrise", "weather": "clear"},
            done=("Surya's sunlight", "The Sun is the father of Sugriva. He has given his light to the son of Vali."))
@@ -53,7 +53,7 @@ def border():
            intro="They stand in plain sight, wrapped in Shuka's sorcery. No darkness can stand in this light.",
            done=("The hill is free of Ravana's eyes", "Shuka's banners are ash, and Shuka knows that someone has found him."))
     L.fight("summit", "Shuka's Watchmen", 6, "warrior warrior archer brute", "Defeat the rakshasas on the summit",
-            done=("The summit is won", "Across the valley stand Sugriva and Hanuman, and with them two princes with great bows. One of the princes is looking at you."))
+            intro="The last of Shuka's men hold the summit, and from the summit you can see who stands with Sugriva.", done=("The summit is won", "Across the valley stand Sugriva and Hanuman, and with them two princes with great bows. One of the princes is looking at you."))
     L.d["folk"] += [{"at": L.at(6, 9, 13), "yaw": 210, "look": "king", "tint": "f2d2a4", "clip": "Idle", "when": ["done:sun"]},
                     {"at": L.at(6, 12, 11), "yaw": 220, "look": "hanuman", "clip": "Idle", "when": ["done:sun"]}]
     L.d["folk"][0]["when"] = L.d["folk"][1]["when"] = ["done:sun", "!entered:afar"]
@@ -253,7 +253,7 @@ def monsoon():
     L.step("gift", "storm", "Grandfather", 4, "Cry out to the sky", area=L.at(4, 4, 2) + [5], gives="indra", says="I have watched over you from your birth. Vali was my son. Did you believe, Angada, that only clouds were weeping?",
            done=("Indra's lightning", "Indra, king of the gods, was the father of Vali. Now the storm fights at the side of his grandson."))
     L.card("indravali", "Indra's Grandson", "Valmiki", "Kishkindha Kanda 11 and 22", "Vali was the son of Indra, king of the gods, who sends the rain and carries the thunderbolt. The golden garland that Vali wore in battle was Indra's present.\n\nThat makes Angada Indra's grandson. The poem says it in passing; this scene on the roof is ours.", "council", [0.5, 0.35, 0.5])
-    L.fight("ridge", "Storm on the Ridge", 5, "warrior warrior brute archer scout", "Defeat the rakshasas on the ridge with lightning", done=("The way to the cave is open", "You have carried the food through flood and battle. It is not lost."))
+    L.fight("ridge", "Storm on the Ridge", 5, "warrior warrior brute archer scout", "Defeat the rakshasas on the ridge with lightning", intro="Rakshasas hold the ridge, and the only path to Rama's cave runs over it.", done=("The way to the cave is open", "You have carried the food through flood and battle. It is not lost."))
     L.step("carry", "supplies", "The Cave Mouth", 6, "Leave the supplies at the cave", items=[L.at(5, -3, 5)], to=[L.at(6, 0, 3) + [0]], what="sack", name="Rice and blankets", pace=0.7,
            done=("You set it down, and turn to go", "A voice speaks out of the cave."))
     L.stand("rama", 6, 2, 6)
@@ -300,7 +300,7 @@ def spy():
     ], calls="My prince. Come close, and do not look towards the kitchen.")
     L.ally("chapala")
     L.step("alike", "cooks", "No Scent of the Forest", 1, "Find the false servant", rounds=[
-        {"at": [L.at(1, -3, 2), L.at(1, 2, 4), L.at(1, 3, -2)], "sign": "eyes", "foes": [["scout"] + L.at(1, -5, 0)]}],
+        {"at": [L.at(1, -3, 2), L.at(1, 2, 4), L.at(1, 3, -2)], "sign": "shy", "foes": [["scout"] + L.at(1, -5, 0)]}],
         look="runner", tint="c8b090", verb="Question him", right="You have no scent, stranger. Show me your true face.", wrong="My prince? I have served your house since I was a child!",
         intro="Three servants stand at the door. One of them does not meet your eyes.", done=("He flees", "No servant ever ran like this."))
     L.step("chase", "roofs", "The Chase", 2, "Catch the spy", at=L.at(2), kind="scout", who="The false servant", pace=5.0, blows=3, sky={"time": "night", "weather": "monsoon"},
@@ -373,7 +373,7 @@ def armies():
              asks="You are Vali's son. I knew your father, and his father. Go before us, child. My people are weary, and the enemy is in these woods.", thanks="I saw this hill when the world was young. Let our fire burn here.", danger="They come. Stand firm, my children!", begin="",
              done=("The king of the bears has come", "Jambavan walked the earth when the gods churned the ocean. He has come to serve Rama."))
     L.step("carry", "beacon_fire", "The Signal Fire", 6, "Light the beacon before the flame dies", items=[L.at(5, 5, 2)], to=[L.at(6, 0, 4) + [0]], what="flame", name="Flame", makes="fire", fades=40.0, pace=0.85, sky={"time": "dusk", "weather": "clear"},
-           done=("The beacon burns", "A fire answers from the next hill, and another beyond it, until the whole night is burning."))
+           intro="One fire on this hill will call every tribe that has not yet come.", done=("The beacon burns", "A fire answers from the next hill, and another beyond it, until the whole night is burning."))
     L.stand("jambavan", 6, 3, -2)
     L.talk("answer", "hanuman", 6, [
         ("hanuman", "Look out from the hill, son of Vali. They have seen it."),
@@ -417,7 +417,7 @@ def valley():
     L.lamp("smoke", "The Temple Gate", 5, 5, -2)
     L.talk("elders", "elder", 0, [
         ("elder", "Vikata has killed nine of our people, and sits in our temple. Your father would already have gone down there."),
-        ("angada", "My father is dead, elder. I am here."),
+        ("angada", "My father is dead, elder. I am here. Vikata escaped me once, at the old gate. He will not do so twice."),
         ("elder", "We do not doubt your courage. But the host marches in three days, and it will follow only one whom it trusts. Who shall lead it, son of Vali?"),
         ("?", [["I will go down. You shall judge what you see.", "elder", "Then go, and may Indra guard his grandson. We shall watch."], ["I ask for nothing until Vikata has fallen.", "elder", "That is well said. Those are the words of a leader, and not of a boy."]]),
     ], calls="Son of Vali. The elders would speak with you.", others=[("chapala", -2.5, 2)])
@@ -458,7 +458,8 @@ def directions():
     L.talk("ring", "sugriva", 0, [
         ("sugriva", "Vinata shall search the east, Sushena the west, and Shatabali the north. The south, where Ravana was seen, I give to Angada."),
         ("angada", "You give the south to me, my king?"),
-        ("sugriva", "To you, and to the best we have. Search every cave, every river and every peak. You have one month. Whoever returns later returns to his death."),
+        ("sugriva", "To you, and to companions whom you shall choose yourself. The best will not come for the asking. Win them."),
+        ("sugriva", "Then search every cave, every river and every peak. You have one month. Whoever returns later returns to his death."),
         ("sugriva", "Hanuman, you will go with him. Neither earth nor sea nor sky can hold you back. If any one of us is to find her, it is you."),
         ("hanuman", "I shall go where the prince leads, my king."),
         ("angada", "..."),

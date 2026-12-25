@@ -3,9 +3,9 @@
 	"films": {
 		"opening": [
 			{"picture": "deer", "from": [0.32, 0.565, 0.6], "to": [0.55, 0.64, 0.9], "tag": "Valmiki, Aranya Kanda 42 to 44",
-				"says": "In the forest of Dandaka a golden deer led Rama away from his hut. It was no deer. It was the rakshasa Maricha, and it had come so that Sita would be alone."},
+				"says": "Prince Rama lived in the forest with Sita, his wife. One day a golden deer led him far from their hut. It was no deer. It was a demon, the rakshasa Maricha, and he had come so that Sita would be alone."},
 			{"picture": "jatayu", "from": [0.62, 0.66, 0.78], "to": [0.5, 0.36, 1.0], "tag": "Valmiki, Aranya Kanda 49 to 51",
-				"says": "Then Ravana, king of Lanka, seized Sita and carried her into the sky. Jatayu, the aged king of the vultures, fought him alone to save her. Ravana cut off his wings."},
+				"says": "Then Ravana, king of the rakshasas, seized Sita and carried her into the sky. Jatayu, the aged king of the vultures, fought him alone to save her. Ravana cut off his wings."},
 			{"picture": "ravana", "from": [0.66, 0.285, 0.75], "to": [0.76, 0.25, 0.45], "tag": "Valmiki, Aranya Kanda 54",
 				"says": "High above the hills Sita saw five vanaras on a peak. She tied her jewels in her golden scarf and let them fall, so that someone on earth would know."},
 			{"picture": "ravana", "from": [0.76, 0.605, 0.5], "to": [0.31, 0.375, 0.62], "tag": "Valmiki, Aranya Kanda 54",
@@ -13,7 +13,7 @@
 			{"picture": "grove", "from": [0.7, 0.66, 0.58], "to": [0.5, 0.72, 0.98], "tag": "Side story",
 				"says": "But there were others who had seen him pass. So Shuka, his spy, led rakshasas to a sacred grove of lamps, to find every vanara who had seen it, and to silence them for ever."},
 			{"picture": "kishkindha", "from": [0.5, 0.42, 0.98], "to": [0.84, 0.5, 0.4], "tag": "Side story",
-				"says": "The grove lies in Kishkindha, the land of the vanaras, where Vali is king. His son Angada has seen the smoke."}
+				"says": "The grove lies in Kishkindha, the land of the vanaras, the monkey people of the forest. Vali is their king. His son Angada has seen the smoke."}
 		],
 		"ending": [
 			{"picture": "kishkindha", "from": [0.84, 0.5, 0.36], "to": [0.62, 0.42, 0.74], "tag": "Side story, leading to Valmiki, Kishkindha Kanda 15", "when": ["done:watchers"],

@@ -103,6 +103,7 @@
 				{"kind": "warrior", "at": [9.0, 40.8], "beat": [[9.0, 40.8], [15.0, 51.2]]},
 				{"kind": "ghoul", "at": [6.8, 49.0]}
 			],
+			"intro": "Black altars feed his fire. They cannot bear the light of the Sun.",
 			"clear": [[12, 46, 7]]
 		}
 	],

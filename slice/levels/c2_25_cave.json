@@ -154,6 +154,7 @@
 				[["ghoul", -3.3, 69.5], ["brute", -0.9, 55.9], ["ghoul", -13.9, 60.6]]
 			],
 			"lost": "They are dragged into the dark. You will not allow it. Stand again",
+			"intro": "Until the herb has done its work, the twins cannot be moved. And something is coming up out of the dark.",
 			"clear": [[-6, 62, 9]]
 		},
 		{

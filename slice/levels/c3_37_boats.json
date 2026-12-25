@@ -73,6 +73,7 @@
 			"marks": [[-15, 16], [-9, 17]],
 			"hold": 1.0,
 			"verb": "Open it",
+			"intro": "They have carried chests up the sand. What would Lanka bring to a shore where no one lives?",
 			"clear": [[-12, 14, 6]]
 		},
 		{
@@ -124,6 +125,7 @@
 			"by": "varuna",
 			"marks": [[-20.5, 54], [-21, 61.5], [-21.5, 69], [-21, 77]],
 			"guards": [{"kind": "warrior", "at": [-1.0, 64.2]}, {"kind": "scout", "at": [-1.0, 53.8]}, {"kind": "archer", "at": [-10.0, 59.0]}],
+			"intro": "The rowers are free. Now no boat may return to Lanka with what it has seen.",
 			"clear": [[-4, 59, 7]]
 		},
 		{

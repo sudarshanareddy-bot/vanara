@@ -65,6 +65,7 @@
 			"name": "Ship's rope",
 			"pace": 0.75,
 			"each": [["nala", "With these we bound the bridge together in the storm. They will hold him for one breath."]],
+			"intro": "No blow can fell him while he stands. Three companies will bind his feet, if you bring them ropes.",
 			"clear": [[8, 20, 8]]
 		},
 		{
