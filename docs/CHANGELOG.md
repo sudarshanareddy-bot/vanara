@@ -167,6 +167,20 @@ My choice: some lines are ours, not Valmiki's, to join the verses: Vibhishana's 
 
 ## The people and the polygon look (combo build)
 
+### 25 December 2026, 16:40, version 0.33.0 (Combo Test 3)
+- **The broken pose from your picture is gone.** The jump had been taken from a ninja's leap with a body bent double. He has a leap of his own now. Afterwards every movement was filmed with the mace while he guides the pilgrim, talks and fights.
+- **The yellow streak that stayed on the ground** is gone. The trails of a blow are thin, clear and fade at once.
+- **The people in a talk are not covered** by the band with the words, by leaves or by the edge of the picture.
+- **Seven scanned ruins looked melted.** They are replaced by our own carved granite: walls, pillars, steps, the round ruin and the shrine with the great lamp and twelve little lamps that light with it.
+- **Cliffs are split granite** and whole. For some hours today they had holes and splinters; that never reached you, but every cliff was made anew.
+- **Angada is found at a glance**: a warm light of his own and an edge of light. The common rakshasas are duller than he is.
+- **Tara's Grief**: Vali lies on the pyre in white cloth and flowers. There is a pond, and the four lamps drift out on it.
+- Pits have walls of earth. Burnt trees look like trees with stumps. The bark of the mango trees is brown.
+- The dholes and one of the fallen no longer lie or stand in the picture while somebody speaks.
+- Two walls and two pillars in the first level could not be climbed. Now they can.
+- For later artists: a character is one model file and one small card. Put a new model in the folder and it is fitted to the game's movements by itself. See docs/CHARACTERS.md.
+- What the fights got today is under "Round 15" to "Round 18"; names, menus and signs are under "Words, menus and signs".
+
 ### 25 December 2026, 05:45
 - Clearer light in the polygon look: less haze by day and night, and a boss fight is no longer lost in fog. My choice.
 - When somebody speaks from more than 6 metres away the picture goes to him, so you see who is speaking.

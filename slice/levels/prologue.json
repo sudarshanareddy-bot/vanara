@@ -101,8 +101,8 @@
 		["arch", -1, 104, -0.29, 1.35], ["hut", -11, -4, 1.1, 0.95], ["hut", -13.5, 5.5, 1.9, 0.85],
 		["hut", 10.5, -6.5, -0.7, 0.9], ["nandi", 13.2, 45.6, -0.85, 1], ["elephant_stone", 16, 18.5, 2.2, 1],
 		["elephant_stone", 6.5, 101.5, -2.5, 0.9], ["wall", -40.5, 68.5, 0.35, 0.62], ["wall", 14, 110.5, 1.2, 0.62],
-		["pillar_carved", -11.5, 80, 0.3, 0.9], ["pillar_carved", -39.2, 49.4, 1.8, 0.75], ["pillar_carved", -10.6, 101, 0.9, 0.9],
-		["pillar_carved", 11, 113.5, 0.2, 0.85], ["pillar_carved", -19.5, 34, 0.8, 0.95], ["pillar_carved", -20.5, 41.6, 2.4, 0.95]
+		["pillar_carved", -11.5, 80, 0.3, 0.9], ["pillar_carved", -39.2, 49.4, 1.8, 0.95], ["pillar_carved", -10.6, 101, 0.9, 0.9],
+		["pillar_carved", 11, 113.5, 0.2, 0.95], ["pillar_carved", -19.5, 34, 0.8, 0.95], ["pillar_carved", -20.5, 41.6, 2.4, 0.95]
 	],
 	"ruins": [
 		{
@@ -248,8 +248,8 @@
 		"says": "\"My king has already seen your death,\" said Vikata, and was smoke, and was gone. Where he had knelt lay a seal with the mark of Shuka, the spy of Lanka."
 	},
 	"animals": [
-		{"kind": "dhole", "at": [-9.5, 19]},
-		{"kind": "dhole", "at": [-11, 21.5]},
+		{"kind": "dhole", "at": [9.5, 7]},
+		{"kind": "dhole", "at": [10.5, 9.5]},
 		{"kind": "dhole", "at": [17.5, 62]},
 		{"kind": "dhole", "at": [18.5, 65]},
 		{"kind": "kite", "at": [0.5, 8.5], "up": -1},

@@ -5,9 +5,9 @@ config_version=5
 
 [application]
 
-config/name="Vanara Combo Test 2"
+config/name="Vanara Combo Test 3"
 config/description="Play as Angada, prince of Kishkindha, through the Ramayana."
-config/version="0.32.0"
+config/version="0.33.0"
 run/main_scene="res://slice/slice_main.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
 config/icon="res://assets/icon.svg"

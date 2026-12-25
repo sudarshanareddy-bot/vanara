@@ -16,21 +16,12 @@ IF YOU HAVE HALF AN HOUR, LOOK AT THESE FIRST (all under Levels)
   * The Fall of Kumbhakarna: he is 11 metres tall.
   * The Lamps of Ayodhya, and Home to Kishkindha.
 
-NEW IN THIS VERSION
-  * Everybody in the whole journey has a polygon body of his own: heroes,
-    rakshasas, bosses, and the people in the crowds.
-  * Kumbhakarna is the largest enemy. All stand at their true heights.
-  * Five more great moments are played out by the people themselves: Angada
-    sees his uncle, Vali's last words, Rama calls Angada by his name, Shuka the
-    spy, and Laghu's fall. Any key goes on to the next picture.
-  * Blows, bosses, their last moments and the gifts of the gods are redone.
-  * To pray, Angada sits down with crossed legs and lays his weapon beside him.
-  * Spear and sling are seen in his hand. The gada is made anew.
-  * Clothes, sashes and hair swing with every step.
-  * Water: soft rings, and he wades instead of walking on the bottom.
-  * The light is clearer, with less haze.
-  * An Xbox controller works in the menus and in play, laid out as you wrote it.
-    It was tested with simulated presses, not with a real controller.
+NEW SINCE COMBO TEST 2
+  * The broken pose and the streak that stayed on the ground are gone.
+  * New names for all levels, a new page "Levels", one text at a time.
+  * Ruins, shrines and cliffs are carved and split granite, made anew.
+  * Struck bosses keep their colours; a scene when a god gives his gift.
+  * Tara's Grief: the king on his pyre, and lamps that drift on water.
   * The full list is in CHANGELOG.md.
 
 NOT CHECKED YET: how fast it runs on your graphics card. If it is slow, press
