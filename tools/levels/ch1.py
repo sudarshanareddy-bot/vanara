@@ -67,7 +67,7 @@ def border():
         shot(4.5, ["angada", 0.9, 1.5, 2.2], ["angada", 0, 1.54, 0], to=["angada", 0.75, 1.5, 1.9], says=("Angada", "I am Angada. I am the son of Vali."), do={"angada": {"eyes": "sugriva"}}, **him),
         shot(5.5, ["sugriva", 0.9, 1.55, 2.5], ["sugriva", 0, 1.52, 0], to=["sugriva", 0.7, 1.55, 2.1], says=("Sugriva", "Angada. I carried you on these shoulders before you could walk."), do={"sugriva": {"bend": 0.12, "clip": "Idle_Talking"}}, **them),
         shot(5.5, ["sugriva", 0.7, 1.55, 2.1], ["sugriva", 0, 1.52, 0], to=["sugriva", 0.6, 1.55, 1.85], says=("Sugriva", "Go home, child. I beg you, be inside the walls before evening."), cut=False, **them),
-        shot(6.0, ["angada", 1.5, 1.65, 1.1], ["angada", 0.1, 1.54, 0.2], to=["angada", 1.3, 1.6, 0.9], fov=36, says=("Angada", "He wept when he spoke my name. Is that how a traitor weeps?"),
+        shot(6.0, ["angada", 0.75, 1.6, 2.1], ["angada", 0.05, 1.52, 0], to=["angada", 0.6, 1.58, 1.75], fov=36, says=("Angada", "He wept when he spoke my name. Is that how a traitor weeps?"),
              do={"sugriva": {"go": [-0.4, 0, 9.5], "over": 6.0, "clip": "Walk", "ease": False, "face": [-0.5, 14], "bend": 0.2}, "angada": {"bend": 0.1}}),
     ], turn=37, dx=0, dz=0.5, area=L.at(6, 0, 4) + [7], clear=[L.at(6) + [11]], goal="Look across to Sugriva")
     L.ending("The Sun Has Risen", "Angada goes home with the light of the Sun in his hand, and with a question that he does not dare to ask his father.")

@@ -33,7 +33,7 @@ void vertex() {
 	tint = max(COLOR.r, max(COLOR.g, COLOR.b)) > 1.001 ? COLOR.rgb : pow(COLOR.rgb, vec3(2.2)); // light is given as it is, paint as one picks it
 	vec3 p = VERTEX;
 	vec3 n = NORMAL;
-	lit = shape == 0 ? 0.3 : shape == 3 ? 0.2 : 0.0;
+	lit = shape == 0 ? 0.3 : shape == 3 ? 0.2 : shape == 5 ? 0.22 : 0.0;
 	fade = 1.0 - smoothstep(0.55, 1.0, k);
 	if (t < 0.0 || k >= 1.0) {
 		VERTEX = vec3(0.0, 0.0, 10.0); // behind the eye

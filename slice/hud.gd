@@ -229,6 +229,16 @@ func scene(on: bool) -> void:
 	_in_scene = on
 	_saved.visible = not on
 	_seat_words()
+	_alone = on
+	if not on and not _sign.is_empty():
+		var late := _sign
+		_sign = []
+		if level.stage != "won":
+			callv("story", late)
+
+
+var _alone := false ## a scene is played
+var _sign: Array = [] ## what was to be shown meanwhile
 
 
 var _in_scene := false
@@ -305,6 +315,9 @@ var _saved_tw: Tween
 
 func story(kicker: String, title: String, body: String, hold_for := 3.0, low := false) -> void:
 	# low: leaves the middle free for whoever is being introduced
+	if _alone:
+		_sign = [kicker, title, body, hold_for, low]
+		return
 	SliceUi.pin(story_box, Control.PRESET_CENTER_BOTTOM if low else Control.PRESET_CENTER_TOP, Vector2(-520, -300 if low else 118), Vector2(1040, 250))
 	story_kicker.text = kicker.capitalize() if kicker == kicker.to_upper() else kicker
 	story_title.text = title.capitalize() if title == title.to_upper() else title
