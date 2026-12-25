@@ -178,7 +178,7 @@
 			"secs": 45,
 			"begin": "Race the children to the river",
 			"rival": {"name": "The children", "look": "runner", "tint": "e0b070"},
-			"marks": [[15, 89], [8, 92], [7, 98], [2, 104], [-2, 108], [2, 111]],
+			"marks": [[15, 89], [8, 92], [7, 98], [2, 104], [-2, 105], [2, 106.5]],
 			"late": "They were faster. Run again",
 			"clear": [[12, 84, 8]]
 		}

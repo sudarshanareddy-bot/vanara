@@ -2818,7 +2818,7 @@ func damage_number(pos: Vector3, amount: float, crit: bool) -> void:
 
 ## Somebody is at him: the leaves open wider, so that both are seen.
 func _in_a_fight() -> bool:
-	return demons.any(func(d: SliceDemon) -> bool:
+	return demons.any(func(d) -> bool:
 		return is_instance_valid(d) and not d.dead and not d.state in ["dormant", "guard", "search", "stunned"] and d.position.distance_squared_to(hero.position) < 36.0)
 
 

@@ -188,7 +188,7 @@ func _finish() -> void:
 		lv.progress.gift(d.gift)
 	lv.progress.want()
 	if d.done.get("title", "") != "":
-		get_tree().create_timer(1.6).timeout.connect(func(): lv.hud.note("", d.done.title, d.done.get("lore", ""), 5.0))
+		get_tree().create_timer(0.5).timeout.connect(func(): lv.hud.note("", d.done.title, d.done.get("lore", ""), 5.0))
 
 
 ## Holding E over something for `secs`. True in the moment it is done.

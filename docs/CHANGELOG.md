@@ -3,6 +3,14 @@
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
 
+## Words, menus and signs (25 December, to be merged into the next build)
+- Every level has a new name, and the player counts them 1 to 46 with no gaps. The number comes from the order of play (SliceCampaign.count); "number" in a level file is only its place in the plan.
+- The page "Levels" is new (slice/ui/level_page.gd): chapters, levels, what each is about, what is done, and one button: Play, Continue or Play again.
+- The sign of an objective floats over the top of the person, thing or building it means (slice/tops.gd), and moves with it. Of many alike out of the picture only the nearest has an arrow.
+- Titles of steps are small cards at the top of the picture, one after the other. Only levels and their bosses have the large title.
+- Goals, step titles, hints, menus and blessings are rewritten in plain English.
+- Fixed: two marks of the last race lay in the river; a fallen rakshasa could spoil the check for a fight nearby.
+
 ## Round 14, 25 December, 06:10
 - When a pillar, a trunk or a wall stands before Angada, his shape glows through it in gold. The new blocky Angada had lost this. In talks and scenes the glow stays off.
 - Joined with the other thread's newest work: a boss never runs out of moves when you stand close, and children, chicks and lamps are carried in his arms.

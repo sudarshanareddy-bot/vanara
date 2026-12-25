@@ -322,14 +322,30 @@ var _story_line: Control
 
 ## A step of the level, a place or a deed: a small card at the top of the picture,
 ## clear of Angada and of whoever he is fighting. The big one is for a level and its lord.
+## One at a time: what was done is read before the name of what comes next.
 func note(kicker: String, title: String, body: String, hold_for := 3.0) -> void:
+	if not _in_scene and _story_tw and _story_tw.is_running():
+		_notes.append([kicker, title, body, hold_for])
+		if _notes.size() > 2: # he is quicker than the cards: only the newest matter
+			_notes.pop_front()
+		return
 	story(kicker, title, body, hold_for, false, true)
+
+
+var _notes: Array = []
+
+
+func _next_note() -> void:
+	if not _notes.is_empty():
+		callv("note", _notes.pop_front())
 
 
 func story(kicker: String, title: String, body: String, hold_for := 3.0, low := false, small := false) -> void:
 	if _in_scene:
 		_later.story = [kicker, title, body, hold_for, low, small]
 		return
+	if not small:
+		_notes.clear()
 	# low: leaves the middle free for whoever is being introduced
 	SliceUi.pin(story_box, Control.PRESET_CENTER_BOTTOM if low else Control.PRESET_CENTER_TOP, Vector2(-520, -300 if low else 64 if small else 118), Vector2(1040, 120 if small else 250))
 	story_title.add_theme_font_size_override("font_size", 38 if small else 68)
@@ -345,7 +361,8 @@ func story(kicker: String, title: String, body: String, hold_for := 3.0, low := 
 	_story_tw = create_tween()
 	_story_tw.tween_property(story_box, "modulate:a", 1.0, 0.7)
 	_story_tw.tween_interval(maxf(hold_for, body.length() * 0.05))
-	_story_tw.tween_property(story_box, "modulate:a", 0.0, 1.0)
+	_story_tw.tween_property(story_box, "modulate:a", 0.0, 0.5 if small else 1.0)
+	_story_tw.finished.connect(_next_note, CONNECT_DEFERRED)
 
 
 func boss_bar(n: String, f: float, enraged: bool) -> void:
@@ -1014,13 +1031,19 @@ func _draw_goals() -> void:
 	for i in range(level.objectives.list.size() - 1, -1, -1):
 		var o: Dictionary = level.objectives.list[i]
 		if o.on:
+			var near := 0
+			for k in o.at.size():
+				if o.at[k].distance_to(level.hero.position) < o.at[near].distance_to(level.hero.position):
+					near = k
 			for k in o.at.size():
 				var at: Vector3 = o.at[k]
-				_goal_mark(at, tops.over(at, "%s %d" % [o.id, k], get_process_delta_time()), o.kind, 13.0 if i == 0 else 10.5, level.objectives.fresh if i == 0 else 0.0)
+				_goal_mark(at, tops.over(at, "%s %d" % [o.id, k], get_process_delta_time()), o.kind, 13.0 if i == 0 else 10.5, level.objectives.fresh if i == 0 else 0.0, k == near)
 
 
 ## at: where it is. top: the highest point of it, over which the sign floats.
-func _goal_mark(at: Vector3, top: Vector3, kind: String, r: float, fresh: float) -> void:
+## edge: when it is out of the picture, an arrow at the edge shows the way. Of many
+## alike only the nearest has one, so that arrows do not lie on one another.
+func _goal_mark(at: Vector3, top: Vector3, kind: String, r: float, fresh: float, edge := true) -> void:
 	var col := SliceObjectives.colour(kind)
 	r *= 1.0 + 0.35 * fresh * absf(sin(_t * 5.0))
 	var s := _on_screen(top) - Vector2(0, r + 20.0 + 3.0 * sin(_t * 2.6))
@@ -1038,7 +1061,11 @@ func _goal_mark(at: Vector3, top: Vector3, kind: String, r: float, fresh: float)
 	if away and seen.call(foot) and s.y < foot.y: # so tall that its top is out of the picture
 		s = Vector2(clampf(s.x, wide.position.x, list.position.x - 20.0 if foot.x < list.position.x else wide.end.x), wide.position.y + 24.0)
 		away = not seen.call(s)
+	if away and not edge:
+		return
 	if away:
+		if is_instance_valid(say_box) and say_box.is_visible_in_tree() and say_box.modulate.a > 0.1: # above the words being spoken
+			room.size.y = minf(room.size.y, draw_layer.size.y * 0.6 - room.position.y)
 		var c := room.get_center()
 		var v := s - c
 		v *= minf(room.size.x * 0.5 / maxf(absf(v.x), 0.01), room.size.y * 0.5 / maxf(absf(v.y), 0.01))
