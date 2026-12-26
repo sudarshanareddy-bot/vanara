@@ -1,5 +1,5 @@
 // The sea near a shore: slice/sea.gd works out the same waves for whatever floats.
-uniform sampler2D land : filter_linear, repeat_disable; // r: how high the ground is, g: metres to dry land
+uniform sampler2D land : filter_linear, repeat_disable; // r: how high the ground is, g: metres to dry land, less than 0 on it
 uniform vec2 land_at = vec2(0.0);   // the corner of that map
 uniform vec2 land_size = vec2(100.0);
 uniform float t = 0.0;

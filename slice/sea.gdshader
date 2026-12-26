@@ -14,8 +14,9 @@ varying vec3 wp;
 varying float up; // how far the wave lifts the water here
 
 float lift(vec2 p, float far) {
-	float off = max(ground_at(p).g, 0.0);
-	if (walled > 0.0) far *= smoothstep(0.0, 1.0, off);
+	float shore = ground_at(p).g;
+	float off = max(shore, 0.0);
+	far *= walled > 0.0 ? smoothstep(0.0, 1.0, shore) : smoothstep(-5.0, -2.5, shore); // it runs up the sand, and no farther
 	float th = phase(p, off);
 	vec2 q = on_lane(p);
 	float calm = lane_m.w > 0.0 ? mix(1.0, smoothstep(3.0, 6.0, abs(q.y)), smoothstep(-6.0, -2.0, q.x - lane_m.x) * smoothstep(6.0, 2.0, q.x - lane_m.y)) : 1.0;
