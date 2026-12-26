@@ -1638,7 +1638,7 @@ func use_salve() -> bool:
 ## Thrown off his feet by something heavy: he flies back, catches himself on one hand
 ## and is up again. Nothing else hits him on the way.
 func knock(way: Vector3) -> void:
-	if dead or not mover.grounded() or level.devotion.has("stance") and velocity_flat() < 0.6:
+	if dead or level.in_scene() or not mover.grounded() or level.devotion.has("stance") and velocity_flat() < 0.6:
 		return
 	_end_attack()
 	stop_action()
@@ -1650,6 +1650,8 @@ func knock(way: Vector3) -> void:
 
 
 func take_hit(dmg: float, from: Vector3, magic := false) -> bool:
+	if level.in_scene():
+		return false
 	if dead or invuln > 0.0 or dodge_t > 0.0:
 		if dodge_t > 0.22 and focus <= 0.0 and not dead:
 			_last_moment()

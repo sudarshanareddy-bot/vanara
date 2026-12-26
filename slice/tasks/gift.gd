@@ -44,6 +44,8 @@ func goals() -> Array:
 func tick(dt: float) -> bool:
 	if done:
 		return false
+	if (lv.hero.position - _at(d.area)).length() < 30.0:
+		_look_round()
 	if is_instance_valid(_scene):
 		return true
 	var h := lv.hero
@@ -76,6 +78,43 @@ const SIGNS := { # what the air is full of, and what is heard
 }
 
 var _scene: SliceScene
+var _way := 0.0 ## which side of the stone he prays on, radians
+var _tried := 0
+var _worst := INF
+const WAYS := 24
+
+
+## One good place for the prayer, whatever side he comes from: he stands level with the
+## stone, and nothing rises between him and the lens. One side is looked at in each picture.
+func _look_round() -> void:
+	if _tried >= WAYS:
+		return
+	var turn := TAU * _tried / WAYS
+	_tried += 1
+	var bad := _fault(turn)
+	if bad < _worst - 0.01:
+		_worst = bad
+		_way = turn
+
+
+## How much is wrong with a picture taken on this side; 0: nothing.
+func _fault(turn: float) -> float:
+	var at := _at(d.area)
+	var his := at + Vector3(0, 0, 2.1).rotated(Vector3.UP, turn)
+	var bad := absf(lv.height_at(his.x, his.z) - at.y) * 4.0
+	for up in [0.6, 1.6]:
+		if lv.world.solid(his + Vector3(0, up, 0)):
+			bad += 20.0
+	for shot: Dictionary in _shots():
+		for k in ["from", "to"]:
+			var eye := at + Vector3(shot[k][0], shot[k][1], shot[k][2]).rotated(Vector3.UP, turn)
+			var goal := at + Vector3(shot.till[0], minf(shot.till[1], 1.2), shot.till[2]).rotated(Vector3.UP, turn)
+			for i in 12:
+				var q := eye.lerp(goal, i / 14.0)
+				bad += maxf(0.0, lv.height_at(q.x, q.z) - at.y - 0.2) * 1.5 # a rise fills the lower half
+				if q.distance_to(at + Vector3(0, q.y - at.y, 0)) > 1.1 and lv.world.solid(q):
+					bad += 6.0
+	return bad
 
 
 func pray() -> void:
@@ -120,11 +159,19 @@ func _free(shot: Dictionary, at: Vector3, turn: float) -> void:
 				return
 
 
+## Where the three pictures are taken from, and what they look at.
+static func _shots() -> Array:
+	return [
+		{"from": [4.4, 1.6, 5.4], "to": [3.8, 1.45, 4.9], "at": [0, 0.85, 1.3], "till": [0, 0.8, 1.4], "fov": 42, "speaker": "angada"},
+		{"from": [-4.3, 1.2, 7.3], "to": [-3.5, 1.05, 6.5], "at": [0, 1.0, 1.5], "till": [0, 1.25, 1.5], "fov": 46},
+		{"from": [3.5, 1.6, -1.5], "to": [3.0, 1.55, -1.2], "at": [0, 1.15, 2.0], "till": [0, 1.2, 2.0], "fov": 46, "speaker": "angada"},
+	]
+
+
 ## That scene, as slice/theatre/scene.gd wants it.
 func answer() -> Dictionary:
 	var g: Dictionary = SliceGifts.book()[d.gives]
 	var at := _at(d.area)
-	var to := lv.hero.position - at
 	var c := SliceRealm.col(g.col)
 	var words: String = d.says if d.says != g.pray else "" # what the god says
 	var own: Array = SIGNS.get(d.gives, ["gold", "bell"])
@@ -133,22 +180,27 @@ func answer() -> Dictionary:
 		var a := i * 1.9
 		var far := 2.0 - i * 0.22
 		air.append([0.5 + i * 0.3, own[0], [cos(a) * far, 0.4 + i * 0.25, 2.1 + sin(a) * far], 0.8])
-	var second := {"secs": maxf(3.4, 1.2 + words.length() * 0.055), "from": [-4.3, 1.2, 7.3], "to": [-3.5, 1.05, 6.5], "at": [0, 1.0, 1.5], "till": [0, 1.25, 1.5], "fov": 46,
-		"do": {"angada": {"kneel": 1, "bend": 0.0, "raise": 0.5}},
+	var views := _shots()
+	var second := {"secs": maxf(3.4, 1.2 + words.length() * 0.055), "do": {"angada": {"kneel": 1, "bend": 0.0, "raise": 0.5}},
 		"fx": [[0.25, "shaft", [0, 0, 1.9], 2.0, c], [0.3, "sound:bell", -2.0, 0.8], [0.35, "sound:" + own[1], -8.0, 0.9]] + air}
 	if words != "":
 		second.says = [g.god, words]
 	var there := {"angada": {"look": "angada", "at": [0, 2.1], "face": [0, 0], "clip": "Idle"}}
+	second.merge(views[1])
 	if d.gives == "garuda": # the king of birds shows himself, high in his own light
 		there.garuda = {"look": "garuda", "at": [0.6, 5.6, -9.0], "face": [0, 2.1], "clip": "flap"}
 		second.do.garuda = {"clip": "flap", "go": [0.4, 4.6, -7.0], "over": second.secs}
-		second.till = [0, 3.4, 0.0]
-	var turn := atan2(to.x, to.z)
-	var first_ := {"secs": 3.4, "from": [4.4, 1.6, 5.4], "to": [3.8, 1.45, 4.9], "at": [0, 0.85, 1.3], "till": [0, 0.8, 1.4], "fov": 42, "says": ["Angada", g.pray],
+		second.till = [0, 2.6, 0.0]
+		second.fov = 54
+	while _tried < WAYS:
+		_look_round()
+	var turn := _way
+	var first_ := {"secs": 3.4, "says": ["Angada", g.pray],
 		"do": {"angada": {"kneel": 1, "slowly": true, "bend": 0.4}}}
-	var third := {"secs": 3.0, "from": [2.9, 1.5, -0.9], "to": [2.4, 1.45, -0.6], "at": [0, 0.95, 2.0], "till": [0, 1.0, 2.0], "fov": 46,
-		"do": {"angada": {"kneel": 0, "bend": 0.0, "clip": "Idle", "hands": {"L": ["angada", 0.13, 1.18, 0.42], "R": ["angada", -0.13, 1.18, 0.42]}}},
+	var third := {"secs": 3.0, "do": {"angada": {"kneel": 0, "bend": 0.0, "clip": "Idle", "hands": {"L": ["angada", 0.13, 1.18, 0.42], "R": ["angada", -0.13, 1.18, 0.42]}}},
 		"fx": [[0.1, "lamp", [0, 1.24, 1.66], 0.45, c], [0.3, own[0], [0, 1.3, 1.66], 0.4], [0.4, "sound:bell", -5.0, 1.2]]}
+	first_.merge(views[0])
+	third.merge(views[2])
 	for shot: Dictionary in [first_, second, third]:
 		_free(shot, at, turn)
 	return {"at": [at.x, at.z], "turn": rad_to_deg(turn),

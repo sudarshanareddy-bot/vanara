@@ -287,8 +287,31 @@ func _do(m: SliceTask) -> void:
 		"gift":
 			await _go(m._at(m.d.area), 1.9)
 			Input.action_press("s_interact")
+			var foe: SliceDemon = null
+			var hp := -1.0
+			var hurt := 0.0
+			var drops := false
 			while not m.done and lv.elapsed < limit:
 				await t._frames(3)
+				if foe == null and (m._hold > 1.5 or lv.in_scene()): # one who has crept up strikes at him while he prays
+					var by := h.position + Vector3(1.6, 0, 0)
+					foe = lv._spawn("grunt", lv.ground([by.x, by.z]), "extra", false)
+					foe.visible = true
+					foe.rouse(false)
+					foe.cd = 0.0
+					lv._drop_orb(h.position + Vector3(4.0, 0, 0))
+				if lv.in_scene():
+					if hp >= 0.0:
+						hurt = maxf(hurt, hp - h.hp)
+						drops = drops or lv.orbs.any(func(o): return is_instance_valid(o) and o.visible)
+					hp = h.hp
+			t._check(foe != null and hurt <= 0.0 and foe.telegraph == null and not foe.state in ["windup", "strike"], "%s: nobody strikes him while he prays at \"%s\" (picture's faults %.1f)" % [lv.plan.d.id, m.id, m._worst])
+			if is_instance_valid(foe):
+				await t._frames(3)
+				t._check(not drops and lv.orbs.any(func(o): return is_instance_valid(o) and o.visible), "drops of life are out of the picture, and back afterwards")
+				t._check(foe.visible and foe.process_mode != Node.PROCESS_MODE_DISABLED, "and whoever stood by is awake again")
+				foe.queue_free()
+				lv.demons.erase(foe)
 		"fight", "sneak":
 			await _go(m._at(m.d.entry))
 			while not m.done and lv.elapsed < limit:

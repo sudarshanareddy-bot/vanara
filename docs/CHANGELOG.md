@@ -23,6 +23,8 @@ Newest first. One entry for each round of work. "My choice" marks what Claude de
 - **Rain on paving (level 7):** a clear skin of water that mirrors the sky, no more black blotches.
 ## 26 December, evening: points of the review (for the next build)
 - **The First Stone (level 26):** a stone set down in the sea plunges, comes up again and rocks on the waves before it lies still.
+- **All prayers and great scenes:** nobody hunts, strikes or shoots while a scene plays. Strikes already begun are called off, and Angada has a moment to look round afterwards. Drops of life left by fallen foes are out of the picture until it is over.
+- **Each prayer** now has one fixed place beside the lamp, with open ground before the camera, no ferns round it, and the whole of Angada in the picture. With Garuda, both he and Angada stay in view.
 - **On the bridge and on Lanka's shore** no foam lies on dry land any more, neither on the paving nor on the sand far from the water. On a beach the waves still run up.
 
 ## Round 35, 26 December: friends give Angada room

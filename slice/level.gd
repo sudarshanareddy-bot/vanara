@@ -37,6 +37,7 @@ var grove: SliceGrove ## the trees that give it
 var devotion: SliceDevotion ## Bhakti: his good deeds, blessings and powers (devotion/)
 var wildlife: Array = []
 var bolts: Array = []
+var played: SliceScene ## the great moment that is on just now
 var orbs: Array = []
 var mode := "title" ## title, play, done
 var stage := "roam" ## roam, boss, won
@@ -837,11 +838,19 @@ func _meadow(pos: Vector3, d: float, r: float, size: float, yaw: float, drift: f
 		_mm_add(_low_plant(drift, rng), pos, 0.35 + size * 0.3, yaw)
 
 
+## Round a stone of prayer only grass and small flowers grow: there he kneels, and the
+## picture is taken from close to the ground.
+func prays_at(x: float, z: float) -> bool:
+	return missions.any(func(m: SliceTask) -> bool: return m is SliceGiftStep and Vector2(x - m.d.area[0], z - m.d.area[1]).length() < 9.0)
+
+
 ## A place to hide: a clump of chest-high leaves, as they grow in the wild: a few
 ## heads run together along the way, tall in the middle and low at the skirt, with
 ## red ixora on one side. Red flowers in tall leaves always mean "crouch here".
 func grow_hide(x: float, z: float, r: float, way := Vector2.ZERO) -> void:
 	if not plan.d.channels.is_empty() and height_at(x, z) < SliceWorld.WATER + 0.2:
+		return
+	if prays_at(x, z):
 		return
 	var rng := RandomNumberGenerator.new()
 	rng.seed = int(x * 91.0 + z * 57.0)
@@ -1203,6 +1212,8 @@ func _mm_add(name: String, pos: Vector3, height: float, yaw: float, raw := false
 		return
 	if name != "k_lotus" and world.pond_at(pos.x, pos.z) > -0.5:
 		return # drawn from the same luck, so that no other tree moves
+	if not raw and height > 0.3 and not name in TREES and prays_at(pos.x, pos.z):
+		return
 	e.list.append(xf)
 	if name in HIDING and height > 1.25:
 		world.add_cover(pos.x, pos.z, height * 0.42)
@@ -2035,23 +2046,27 @@ func _process(dt: float) -> void:
 	SlicePace.lap("Angada")
 	_turn = (_turn + 1) % 4
 	var nth := 0
-	for d in demons.duplicate():
+	var rest := in_scene() # while the story speaks nobody hunts or strikes, near or far
+	for d in demons.duplicate() if not rest else []:
 		if is_instance_valid(d):
 			nth += 1
 			_wakes(d, dt, nth % 4 == _turn)
 	SlicePace.lap("rakshasas")
-	allies.tick(dt)
+	if not rest:
+		allies.tick(dt)
 	SlicePace.lap("companions")
 	gifts.tick(dt)
 	SlicePace.lap("gifts")
 	events.tick(dt)
 	SlicePace.lap("events")
 	_separate()
-	_tick_bolts(dt)
-	_tick_shots(dt)
+	if not rest:
+		_tick_bolts(dt)
+		_tick_shots(dt)
 	_tick_palms(dt)
 	loose.tick(dt)
-	traps.tick(dt)
+	if not rest:
+		traps.tick(dt)
 	SlicePace.lap("things")
 	grove.tick(dt)
 	SlicePace.lap("trees")
@@ -2083,6 +2098,34 @@ func _process(dt: float) -> void:
 	if embers:
 		embers.global_position = hero.global_position
 	audio.set_combat(_live_demons() > 0 or (boss_started and boss and not boss.dead))
+
+
+## Do the people of the story play a great moment just now?
+func in_scene() -> bool:
+	return is_instance_valid(played) and played.on
+
+
+## A scene begins: what flies is gone, and strikes already begun are called off.
+func call_off() -> void:
+	for list: Array in [bolts, shots]:
+		for b in list:
+			if is_instance_valid(b.node):
+				b.node.queue_free()
+		list.clear()
+	for d in demons:
+		if not is_instance_valid(d) or d.dead or d.group == "boss":
+			continue
+		if d.telegraph:
+			d.telegraph.queue_free()
+			d.telegraph = null
+		if d.state in ["windup", "strike", "leap"]:
+			d.stop_action()
+			d.fly = Vector3.ZERO
+			d.position.y = height_at(d.position.x, d.position.z)
+			d._set_state("chase")
+		d.cd = maxf(d.cd, 1.5)
+	hero.poison = 0.0
+	hud.hurt_t = 0.0
 
 
 var _turn := 0
@@ -3576,7 +3619,9 @@ func _tick_orbs(_dt: float) -> void:
 		if not is_instance_valid(o):
 			orbs.erase(o)
 			continue
-		o.visible = not is_instance_valid(last_blow) # they wait until the film of the last blow is over
+		o.visible = not is_instance_valid(last_blow) and not in_scene() # they wait until the film of the last blow is over, or the scene
+		if in_scene():
+			continue
 		o.rotation.y = t * 1.6 + o.position.x
 		var to: Vector3 = hero.global_position + Vector3(0, 0.9, 0) - o.global_position
 		if not hero.dead and hero.hp < hero.max_hp and to.length() < 3.4: # it comes to him by itself
