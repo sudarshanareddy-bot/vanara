@@ -15,6 +15,7 @@ Newest first. One entry for each round of work. "My choice" marks what Claude de
 - When the next step has begun, a waiting card that tells how the last one ended is dropped. In level 2 "Take it back to Dadhimukha" came while he already walked beside Angada. All levels (review point 117).
 
 ## For the build after Combo Test 7 (26 December)
+- **The squirrel (level 27):** when the bear speaks, the picture shows the bear, turned to Rama. In a story file "to" beside a person's place says whom he turns to in a talk.
 - Indrajit's grove (level 40): the smooth posts are banyans now, many strands grown together, with roots that became stems. Their boughs rise steeply, so they do not hide the fight from above.
 - The cave of the prayer (level 13) has a roof of rock.
 - **The houses of Kishkindha, Ayodhya and Lanka are built again.** They were flat colour with gold knobs, like toys. Now: limewashed walls worn by rain, a foot of red earth with a white rice-paste border, carved timber sills, doors and brackets, dressed stone pillars, tiled terraces with a railing all round, ribbed gold domes, and windows at the back too. In Lanka the same houses are black stone and gold.

@@ -428,6 +428,14 @@ func fig_of(who: String) -> Node3D:
 	return c.fig if not c.is_empty() and is_instance_valid(c.fig) else null
 
 
+## A third one in a talk may have come to somebody else than Angada: "to" in his place says whom he turns to.
+func _heeds(who: String) -> Node3D:
+	var c: Dictionary = _cast.get(who, {})
+	var to: String = d.cast[who][c.spot].get("to", "") if c.get("spot", -1) >= 0 else ""
+	var f := fig_of(to) if to != "" else null
+	return f if f else lv.hero as Node3D
+
+
 func _sits(who: String) -> bool:
 	var c: Dictionary = _cast.get(who, {})
 	return c.get("spot", -1) >= 0 and d.cast[who][c.spot].has("sits")
@@ -453,7 +461,7 @@ func _next() -> void:
 		if f:
 			f.eyes.speaks = who == l[0]
 			f.eyes.low = 0.14
-			var other := fig_of(l[0]) if who != l[0] else lv.hero as Node3D
+			var other := fig_of(l[0]) if who != l[0] else _heeds(who)
 			if other == null:
 				other = lv.hero
 			f.eyes.at = other.position + Vector3(0, 1.5, 0)
@@ -517,7 +525,7 @@ func _talking(dt: float) -> void:
 	for who in _cast:
 		var f := fig_of(who) as SliceVanara
 		if f and not f.leaping() and not _sits(who):
-			var back: Vector3 = (h.position - f.position) * Vector3(1, 0, 1)
+			var back: Vector3 = (_heeds(who).position - f.position) * Vector3(1, 0, 1)
 			f.rotation.y = lerp_angle(f.rotation.y, atan2(back.x, back.z), clampf(dt * 6.0, 0, 1))
 	if at_line < 0: # nobody speaks before both of them stand well
 		_aim()
@@ -684,10 +692,12 @@ func _open(s: Array, who: Node3D, but: Node3D) -> bool:
 
 
 func _aim() -> void:
-	var who := fig_of(talk.lines[maxi(at_line, 0)][0])
+	var who_id := str(talk.lines[maxi(at_line, 0)][0])
+	var who := fig_of(who_id)
 	if who == null: # somebody in the crowd: the one he speaks to is shown
-		who = fig_of(talk.who)
-	var other: Node3D = lv.hero if who != lv.hero else fig_of(_partner())
+		who_id = talk.who
+		who = fig_of(who_id)
+	var other: Node3D = _heeds(who_id) if who != lv.hero else fig_of(_partner())
 	if who == null or other == null:
 		return
 	var s := _open_view(who, other)

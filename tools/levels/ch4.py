@@ -211,9 +211,9 @@ def squirrel():
     L.step("carry", "turtles", "The Slow Ones", 1, "Carry the turtles to the sea", items=[L.at(1, -3, 2), L.at(1, 3, 3), L.at(2, 0, -3)], to=[L.at(2, 16, -3) + [0]], makes="sea", what="turtle", name="A turtle", pace=0.7, done=("Three", "The oldest of them looks back at you for a long moment. Then she is gone into the deep."))
     L.fight("hunters", "The Helpless", 2, "warrior scout archer scout warrior", "Defeat the raiders in the lagoon", done=("None of them is lost", "The dolphins have stopped crying."))
     L.step("marks", "nets", "The Netted Dolphins", 3, "Free the dolphins from the nets", what="dolphin", hold=1.1, verb="Cut the net", marks=[L.at(3, -8, 5), L.at(3, -8, 0), L.at(3, -11, 7), L.at(3, -11, -3)], done=("They are free", "They leap three times into the light, and the vanaras on the bridge shout for joy."))
+    L.stand("bear", 4, -1.4, 4.8, there=True, to="rama")   # he is seen when he speaks, turned to Rama
     L.step("carry", "sand", "The Smallest Builder", 4, "Fill the gaps with sand and small stones", items=[L.at(3, 3, -1), L.at(4, -4, -2), L.at(4, 4, -2)], to=[L.at(4, 0, 2) + [0]], what="sack", name="Sand for the cracks", pace=0.9,
            intro="A squirrel rolls in the sand, runs on to the bridge, shakes the sand from its fur and runs back again. It has been doing so since morning.", each=[["laghu", "It has worked as long as any of us, my prince."]], done=("The gaps are filled", "Where the small stones lie, the great ones no longer move."))
-    L.d["folk"].append({"at": L.at(4, -4.5, 3), "yaw": 90, "look": "jambavan", "tint": "c8a080", "when": ["done:nets"]})
     L.stand("rama", 4, 2, 4)
     L.talk("stripes", "rama", 4, [
         ("bear", "Out of the way, little one! Mountains are being carried here!"),

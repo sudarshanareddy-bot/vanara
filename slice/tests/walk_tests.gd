@@ -843,6 +843,14 @@ func talks(from: Node, level: SliceLevel) -> void:
 							m.set("done" if w.begins_with("done") else "entered", true)
 			await t._frames(30)
 			f = lv.story.fig_of(k.who)
+		for l: Array in k.lines: # the others who speak in it have come by an earlier step
+			if l[0] is String and l[0] in lv.story.d.cast and lv.story.fig_of(l[0]) == null:
+				for w: String in lv.story.d.cast[l[0]][-1].when:
+					for m in lv.missions:
+						if w == "done:" + m.id:
+							m.done = true
+				await t._frames(30)
+				t._check(lv.story.fig_of(l[0]) != null, "%s: %s, who speaks in \"%s\", is there" % [lv.plan.id, l[0], k.id])
 		if f == null:
 			t._check(false, "%s: %s stands ready for \"%s\"" % [lv.plan.id, k.who, k.id])
 			lv.story.said.append(k.id)
