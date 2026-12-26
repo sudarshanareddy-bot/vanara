@@ -26,8 +26,8 @@
 			"colour": 1.14, "contrast": 1.1, "sight": 0.85, "night": 0.45, "petals": 0.5, "pollen": 0.0, "fireflies": 0.55, "halo": 1.5
 		},
 		"cave": {
-			"name": "Under the earth", "dome": 1.0, "top": [0.01, 0.012, 0.02], "sun": [0.62, 0.74, 1.0], "power": 0.42, "high": 74, "from": 200,
-			"sky": 0.62, "own": 1.0, "shade": [0.34, 0.42, 0.58], "back": 0.0,
+			"name": "Under the earth", "dome": 1.0, "top": [0.01, 0.012, 0.02], "sun": [0.62, 0.74, 1.0], "power": 0.85, "high": 74, "from": 200,
+			"sky": 1.25, "own": 1.0, "shade": [0.42, 0.50, 0.64], "back": 0.0,
 			"fog": [0.05, 0.07, 0.1], "fog_thick": 0.010, "mist": 0.004, "mist_col": [0.4, 0.5, 0.7],
 			"colour": 1.0, "contrast": 1.08, "sight": 0.6, "night": 0.9, "petals": 0.0, "pollen": 0.0, "fireflies": 0.35, "halo": 3.4,
 			"says": "Dark. Keep to the light you carry"

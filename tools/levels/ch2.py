@@ -81,10 +81,11 @@ def great_asura():
 @level
 def cave():
     L = Level("c2_25_cave", 25, 2, "The Lightless Cave", [(0, 0, 6), (8, 16, 0), (0, 32, 7), (-14, 44, 6), (-6, 62, 8), (12, 72, 6), (6, 92, 8)],
-              realm="cave", sky=("night", "clear"), source="Valmiki, Kishkindha Kanda 50, and a side story", wide=3.6,
+              realm="cave", sky=("cave", "clear"), source="Valmiki, Kishkindha Kanda 50, and a side story", wide=3.6,
               intro="They go down into the earth with their hands joined, so that no one is lost.", goal="Find water in the dark")
     for q in [(2, 7, 4), (2, -7, -2), (4, 8, -4), (4, -8, 3), (6, 7, 5)]:
         L.build("pillar_carved", *q, 0.4, 0.95)
+    L.d["ponds"] = [L.at(2, 9, 3) + [4.0, 0.6], L.at(5, -8, 4) + [4.5, 0.7], L.at(6, 10, -3) + [4.0, 0.6], L.at(0, 9, 5) + [3.2, 0.5]]  # it drips from the roof, and stands
     L.lamp("mouth", "The Mouth of the Cave", 0, 4.5, 2)
     L.lamp("fall", "Where the Roof Came Down", 3, 4.5, -3)
     L.lamp("drip", "The Dripping Hall", 5, 4.5, -3)

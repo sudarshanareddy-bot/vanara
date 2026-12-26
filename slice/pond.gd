@@ -65,7 +65,8 @@ func build(level: SliceLevel) -> void:
 			for k in 5:
 				var at := mid + Vector2(rng.randf_range(-1, 1), rng.randf_range(-1, 1)) * 1.25
 				if lv.world.pond_at(at.x, at.y) > 0.7:
-					lv._mm_add("k_lotus", Vector3(at.x, y + 0.02, at.y), rng.randf_range(0.55, 0.95), rng.randf() * TAU, true)
+					if lv.plan.realm.id != "cave": # they need the sun
+						lv._mm_add("k_lotus", Vector3(at.x, y + 0.02, at.y), rng.randf_range(0.55, 0.95), rng.randf() * TAU, true)
 		# a few mossy stones at the edge
 		for k in 7:
 			var a := rng.randf() * TAU
