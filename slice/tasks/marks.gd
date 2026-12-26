@@ -557,33 +557,65 @@ static var _bloom: Array = []
 
 ## A ring of marigolds, upright, wide enough to run through.
 func _garland() -> Node3D:
+	# a gate of welcome: two bamboo poles, marigolds strung between them and down their sides, mango leaves in the string
 	var n := Node3D.new()
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.use_colors = true
+	var path := PackedVector3Array()
+	for side in [-1.0, 1.0]:
+		var pole := MeshInstance3D.new()
+		var c := CylinderMesh.new()
+		c.bottom_radius = 0.05
+		c.top_radius = 0.04
+		c.height = 2.7
+		c.radial_segments = 8
+		pole.mesh = c
+		pole.material_override = _mat(Color(0.36, 0.27, 0.11))
+		pole.position = Vector3(side * 1.15, 1.35, 0)
+		pole.rotation.z = -side * 0.03
+		n.add_child(pole)
+		for i in 15: # wound down the pole
+			var a := i * 0.75
+			path.append(Vector3(side * 1.13 + cos(a) * 0.09, 2.5 - i * 0.125, sin(a) * 0.09))
+	for row in 2:
+		for i in 25: # and in two bows from one to the other
+			var k := i / 24.0
+			path.append(Vector3(lerpf(-1.12, 1.12, k), 2.6 - 4.0 * k * (1.0 - k) * (0.30 + 0.34 * row), 0.03 - 0.06 * row))
 	var s := SphereMesh.new()
-	s.radius = 0.11
-	s.height = 0.17
-	s.radial_segments = 8
+	s.radius = 0.078
+	s.height = 0.12
+	s.radial_segments = 7
 	s.rings = 4
-	var mat := StandardMaterial3D.new()
-	mat.vertex_color_use_as_albedo = true
-	mat.roughness = 0.8
-	mat.emission_enabled = true
-	mat.emission = Color(1.0, 0.45, 0.05)
-	mat.emission_energy_multiplier = 0.35
-	s.material = mat
-	mm.mesh = s
-	const N := 44
-	mm.instance_count = N
-	for i in N:
-		var a := TAU * i / N
-		mm.set_instance_transform(i, Transform3D(Basis(Vector3.BACK, a), Vector3(cos(a) * 1.05, 1.25 + sin(a) * 1.05, sin(i * 2.4) * 0.05)))
-		mm.set_instance_color(i, Color(1.0, 0.62, 0.04) if i % 3 else Color(0.95, 0.3, 0.02))
-	var m := MultiMeshInstance3D.new()
-	m.multimesh = mm
-	n.add_child(m)
+	var leaf := PrismMesh.new()
+	leaf.size = Vector3(0.09, 0.28, 0.012)
+	for kind in 2:
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_colors = true
+		var mat := StandardMaterial3D.new()
+		mat.vertex_color_use_as_albedo = true
+		mat.vertex_color_is_srgb = true
+		mat.roughness = 0.85
+		if kind == 0:
+			mat.emission_enabled = true
+			mat.emission = Color(1.0, 0.42, 0.03)
+			mat.emission_energy_multiplier = 0.10
+		var mesh: PrimitiveMesh = s if kind == 0 else leaf
+		mesh.material = mat
+		mm.mesh = mesh
+		var at := range(path.size()).filter(func(i): return kind == 0 or i >= 30 and i % 3 == 0)
+		mm.instance_count = at.size()
+		for m in at.size():
+			var i: int = at[m]
+			if kind == 0:
+				mm.set_instance_transform(m, Transform3D(Basis.from_euler(Vector3(i * 1.7, i * 2.3, i)), path[i]))
+				mm.set_instance_color(m, [Color(0.92, 0.46, 0.02), Color(0.86, 0.24, 0.015), Color(0.95, 0.60, 0.05)][i % 3])
+			else:
+				mm.set_instance_transform(m, Transform3D(Basis.from_euler(Vector3(0.1 * sin(i), 0.3 * sin(i * 2.0), PI + 0.12 * cos(i))), path[i] - Vector3(0, 0.17, 0)))
+				mm.set_instance_color(m, Color(0.07, 0.19, 0.04).lightened(0.06 * (i % 2)))
+		var show := MultiMeshInstance3D.new()
+		show.multimesh = mm
+		n.add_child(show)
 	_glow(n)
+	(n.get_child(-1) as OmniLight3D).light_energy = 0.35
 	return n
 
 
