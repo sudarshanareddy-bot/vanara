@@ -91,6 +91,8 @@
 				"lore": "The best victory is the one in which no one falls. His father never told him that. He knows it now."
 			},
 			"what": "scared",
+			"people": "rakshasa",
+			"stays": 5.0,
 			"marks": [[0, 36], [8, 37], [4, 39]],
 			"each": [
 				["Young raider", "Kill me quickly, prince. I will not beg."],

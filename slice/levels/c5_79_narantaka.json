@@ -83,7 +83,7 @@
 			"after": "wounded",
 			"main": true,
 			"done": {"title": "Hoofbeats", "lore": "The whole field parts before him. You do not."},
-			"what": "banner",
+			"what": "lances",
 			"by": "blow",
 			"blows": 1,
 			"marks": [[2, 40], [10, 41], [6, 43], [6, 35]],

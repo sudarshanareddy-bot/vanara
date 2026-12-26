@@ -57,7 +57,7 @@ def message():
         ("rama", "He is, and he is afraid, and he is in my hands. What a man does then, Angada, is the whole of dharma."),
     ], place=False, title="Rama")
     L.leave("rama")
-    L.step("carry", "bread", "The Prisoner", 3, "Bring food and water to the guard post", items=[L.at(2, 4, -3), L.at(4, -3, -3)], to=[L.at(3, 0, 2) + [0]], what="jar", name="Food and water", pace=0.85, sky={"time": "night", "weather": "clear"}, done=("He eats", "He gives thanks before he does so, in the words of a priest. Then he seems to remember what he is."))
+    L.step("carry", "bread", "The Prisoner", 3, "Bring food and water to the guard post", items=[L.at(2, 4, -3), L.at(4, -3, -3)], to=[L.at(3, 0, 2) + [0]], what="meal", name="Food and water", pace=0.85, sky={"time": "night", "weather": "clear"}, done=("He eats", "He gives thanks before he does so, in the words of a priest. Then he seems to remember what he is."))
     L.stand("shuka", 3, 1.5, 3.5)
     L.talk("night", "shuka", 3, [
         ("shuka", "You could have stepped aside today, and let them kill me."),
@@ -100,7 +100,7 @@ def anger():
     L.tide(2.6, 40, when=["done:down"])
     L.hazard("lightning", 1, 18, 2.4, 12, when=["said:bow", "!done:top"])
     L.hazard("lightning", 3, 16, 2.4, 12, when=["done:huts", "!done:top"])
-    L.step("marks", "huts", "The Sleeping Camp", 1, "Wake the sleeping vanaras", what="scared", marks=[L.at(1, -3, 3), L.at(1, 4, 0), L.at(2, -3, 3), L.at(2, 3, 2)], sky={"time": "dusk", "weather": "monsoon"}, each=[["Sleeper", "My prince! What is that light?"], ["Cook", "The sea is burning! Run!"], ["Old bear", "My brother is still asleep! Wake him!"], ["Laghu", "Is it Ravana? Are they upon us?"]],
+    L.step("marks", "huts", "The Sleeping Camp", 1, "Wake the sleeping vanaras", what="sleepers", stays=0.8, marks=[L.at(1, -3, 3), L.at(1, 4, 0), L.at(2, -3, 3), L.at(2, 3, 2)], sky={"time": "dusk", "weather": "monsoon"}, each=[["Sleeper", "My prince! What is that light?"], ["Cook", "The sea is burning! Run!"], ["Old bear", "My brother is still asleep! Wake him!"], ["Laghu", "Is it Ravana? Are they upon us?"]],
            done=("They run", "Behind them the sea rises like a wall, and the sky goes dark at noon."))
     L.escort("down", "The Healer and His Herbs", 2, 3, "Escort Sushena up the dune", "healer", hp=190, pace=3.0, waves=[(0.5, 3, "scout warrior scout")], intro="Sushena, Tara's father, will not leave the herbs that may save an army.", asks="I can walk, child of my child. Carry the herbs. There are lives in that basket.", thanks="Not one leaf is wet. Remember this basket, Angada. One day we shall need it.", danger="Raiders! Even now, with the sea on fire!",
              done=("The healer is safe", "He sits down with the basket upon his knees, and begins to count the bandages."))
@@ -180,7 +180,7 @@ def plan():
            each=[["nala", "The first. Let it lie deep."], ["nala", "The second. The sea is holding it."], ["nala", "The third. Now, my prince!"]], done=("The pier stands", "Nala writes the name of Rama upon the first stone, and the sea does not wash it away."))
     L.fight("divers", "Out of the Sea", 2, "scout warrior scout archer warrior", "Defeat the rakshasas on the pier", done=("The sea takes them back", "They carried chisels in their belts. They came to kill the bridge."))
     L.step("carry", "pier2", "The Second Pier", 2, "Build the stone stair and climb it", items=[L.at(1, -3, 5), L.at(1, 3, 5), L.at(2, 4, -4), L.at(2, -4, -4)], to=[L.at(2, -3, 1) + [0.9], L.at(2, -1, 3) + [1.7], L.at(2, 1, 3) + [2.5], L.at(2, 3, 1) + [3.2]], what="block", name="Tall stone", makes="steps", in_order=True, pace=0.65, intro="The second pier is taller than the first. Set its stones as a stair, and climb.", done=("A stair of stone", "From its top you can see the way that is still to go. There is no end to it."))
-    L.step("marks", "wedges", "The Keystone", 3, "Drive the wedges home", what="timber", by="blow", blows=2, marks=[L.at(3, -3, 0), L.at(3, 3, 1), L.at(3, 0, 3)], guards=L.foes(3, "scout archer", 5), intro="Wedges must hold the stones apart until the last one is lowered between them.", done=("The wedges are home", "A hair would not pass between the stones."))
+    L.step("marks", "wedges", "The Keystone", 3, "Drive the wedges home", what="wedge", by="blow", blows=2, marks=[L.at(3, -3, 0), L.at(3, 3, 1), L.at(3, 0, 3)], guards=L.foes(3, "scout archer", 5), intro="Wedges must hold the stones apart until the last one is lowered between them.", done=("The wedges are home", "A hair would not pass between the stones."))
     L.step("defend", "keystone", "The Bridge Is Tested", 4, "Protect the keystone until it settles", at=L.at(4, 0, 2), what="stone", name="The keystone", hp=340, every=20, begin="Lower the keystone", waves=[L.wave(4, "scout scout warrior", 8, 180, 180), L.wave(4, "archer brute scout warrior", 8, 150, 240), L.wave(4, "brute warrior warrior sorcerer", 8, 180, 200)], lost="It slips. Lower it again",
            intro="This stone carries all the others. Until it has settled, one blow could bring down the pier.", done=("The bridge rings", "From shore to shore the whole host hears it, and falls silent."))
     L.ending("The First Day", "\"Fourteen yojanas,\" says Nala, and wipes his eyes. \"Eighty-six are left. Bring me the next mountain.\"")
@@ -247,7 +247,7 @@ def whirlpool():
     ], calls="Go no further, my prince! The bridge is breaking!", others=[("nila", -2.4, 2)])
     L.leave("nala", "nila")
     L.hazard("rocks", 2, 14, 1.8, 12, when=["done:t_turning", "!done:run"])
-    L.step("marks", "ropes", "Bind the Bridge", 1, "Drive the mooring posts", what="timber", by="blow", blows=2, marks=[L.at(1, -3, 1), L.at(1, 3, 1), L.at(1, 0, 4)], guards=L.foes(1, "scout scout", 5), intro="What is left of the bridge must be bound fast, or the whirlpool will swallow that too.", done=("The bridge holds, for now", "The ropes groan like living things."))
+    L.step("marks", "ropes", "Bind the Bridge", 1, "Drive the mooring posts", what="post", by="blow", blows=2, marks=[L.at(1, -3, 1), L.at(1, 3, 1), L.at(1, 0, 4)], guards=L.foes(1, "scout scout", 5), intro="What is left of the bridge must be bound fast, or the whirlpool will swallow that too.", done=("The bridge holds, for now", "The ropes groan like living things."))
     L.fight("sorcerers", "Those Who Hold the Chain", 2, "sorcerer warrior archer sorcerer scout", "Defeat the sorcerers who hold the chain", done=("The chain falls slack", "But the hooks are still deep in its flesh."))
     L.step("reach", "run", "Towards the Whirl", 3, "Cross the broken span", done=("It has seen you", "One eye, as large as a gate, and mad with pain."))
     L.boss("makara", 4, "Break the chains of the makara", lamp="edge", ring=15.5, burnt=0)

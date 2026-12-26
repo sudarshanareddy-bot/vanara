@@ -110,7 +110,7 @@
 			"after": "pier2",
 			"main": true,
 			"done": {"title": "The wedges are home", "lore": "A hair would not pass between the stones."},
-			"what": "timber",
+			"what": "wedge",
 			"by": "blow",
 			"blows": 2,
 			"marks": [[-6, 56], [0, 57], [-3, 59]],

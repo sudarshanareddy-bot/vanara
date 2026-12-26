@@ -3,6 +3,12 @@
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
 
+### The thing and its word (levels 14 to 46)
+- The dark pools of level 21 were golden pots, the threads of shadow and the lances were banners (Rama's own!), Maya's seals were clay jars, the golden leaves were plates, wedges and mooring posts lay flat on the ground. Each has its own shape now; pools freeze over, wedges and posts go deeper with every blow and stay.
+- The sleeping vanaras lie asleep until he wakes them. Frightened people no longer vanish when he reaches them: they look at him, then run off. The young raiders are rakshasas.
+- Texts: great stones are carried, the child is taken down the mountain, "Sampati" instead of "Sampati's rock". Level 19 asks for 3 logs and 2 jars (was 4 and 3).
+- No lesson while his hands are full.
+
 ## The walk in pictures, levels 1 to 13 (25 December, to be merged into the next build)
 - Lessons ("Jump", "Throw it") no longer appear on the black picture after a level is won, and never tell him to throw what a step asks him to carry.
 - The sign for a broken bridge leads to the foot of its steps, then up, then to the next part. It stood 8 metres in front of it.
