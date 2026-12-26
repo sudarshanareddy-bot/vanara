@@ -126,7 +126,7 @@ func _open(name_: String, back: Callable, shade := 0.0) -> void:
 	foot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	SliceUi.pin(foot, Control.PRESET_BOTTOM_LEFT, Vector2(100, -58), Vector2(900, 40))
 	foot.draw.connect(func():
-		var t := "" if page in ["moves", "credits", "map"] else "[code:%s]  Choose      " % ("b:0" if SliceKeys.pad else "k:%d" % KEY_ENTER)
+		var t := "" if page in ["moves", "credits", "map", "wait"] else "[code:%s]  Choose      " % ("b:0" if SliceKeys.pad else "k:%d" % KEY_ENTER)
 		if _back.is_valid():
 			t += "[code:%s]  Back" % ("b:1" if SliceKeys.pad else "k:%d" % KEY_ESCAPE)
 		if page == "map":

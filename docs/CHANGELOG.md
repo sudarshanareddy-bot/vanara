@@ -10,13 +10,12 @@ Newest first. One entry for each round of work. "My choice" marks what Claude de
 - **Level 37**: three companies of vanaras take the ropes. They run with Angada to the giant's ground, and hold him by the ankles whenever he lies on his hand or is climbed. Kumbhakarna's brow lies on his face, his trousers have no holes.
 - **Level 39**: the bier stands on the ground, the heads are free.
 - **Level 45**: Ayodhya has a street: thirteen houses with balconies, marigold strings, citizens before their doors. A lamp before each door that Angada sees; with every lamp more windows shine. Rama sits on his throne.
-"when i double jump the game just stops for .5 seconds"
-- **Cause:** at the very first double jump the hint "Jump. Press it again in the air" counts as learned, and the game wrote that to the disk in the same picture. On a slow disk, or with a virus scanner looking on, the picture waited. All files (settings, journey, list of slow moments) are now written by a helper beside the game. Checked with a disk made half a second slow: the picture stood 506 thousandths of a second at the second jump before, now 21 at the longest.
+- **Double jump** ("when i double jump the game just stops for .5 seconds"). Cause: at the very first double jump the hint "Jump. Press it again in the air" counts as learned, and the game wrote that to the disk in the same picture. On a slow disk, or with a virus scanner looking on, the picture waited. All files (settings, journey, list of slow moments) are now written by a helper beside the game. Checked with a disk made half a second slow: the picture stood 506 thousandths of a second at the second jump before, now 21 at the longest.
 - **The same fault elsewhere:** the list of slow moments from Reddy's PC showed stops of 0.4 to 3.9 seconds where the graphics card met something new, such as the petals after the first freed camp. These are now prepared behind the loading page, the whole way through a level is looked at once there, and what was prepared is kept. Checked in level 1: nothing new is left to prepare in play.
+- Loading takes a little longer for this. The loading page with the name of the level now stays until all is ready, instead of a dark screen.
 - The sharpness of the picture no longer changes during play, only behind the loading page.
 - Loading takes a little longer for this.
-Level 26
-- The bridge grows: while Angada guards the keystone, stone after stone flies over and settles at its far end.
+- **Level 26**: the bridge grows: while Angada guards the keystone, stone after stone flies over and settles at its far end.
 - The rounds below are part of this build too.
 ### The thing and its word (levels 14 to 46)
 - The dark pools of level 21 were golden pots, the threads of shadow and the lances were banners (Rama's own!), Maya's seals were clay jars, the golden leaves were plates, wedges and mooring posts lay flat on the ground. Each has its own shape now; pools freeze over, wedges and posts go deeper with every blow and stay.
