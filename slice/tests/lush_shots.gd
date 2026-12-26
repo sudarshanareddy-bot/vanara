@@ -3,7 +3,7 @@ extends Node
 ## so two builds can be laid side by side (shots/lush/<tag>_<place>.png).
 ##   godot --rendering-driver vulkan -- --slice-lush [tag=before] [size=1280x720] [only=start,camp]
 ## Any other spot, as the player sees it: at=x,z_x,z; from a lookout with the wide
-## view: look=grove,middle; from high above: over=x,z,height_x,z,height
+## view: look=grove,middle; with the game running, camera and guards alive: live=x,z; from high above: over=x,z,height_x,z,height
 
 const PLACES := {
 	"start": Vector3(0, 0, 4), "grove": Vector3(-13, 0, 6), "hall": Vector3(14.5, 0, 24),
@@ -57,6 +57,30 @@ func _ready() -> void:
 		if a.begins_with("over="):
 			for q in a.substr(5).split("_"):
 				spots["over_" + q.replace(",", "x")] = [q.split_floats(","), 0.0]
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("live="): # the same spot with the game running: what the camera does by itself (needs --fixed-fps)
+			for q in a.substr(5).split("_"):
+				var v := q.split_floats(",")
+				for d in lv.demons:
+					d.set_process(true)
+				lv.hero.mover.place(Vector3(v[0], lv.height_at(v[0], v[1]) + 0.3, v[1]))
+				lv.hero.position = lv.hero.mover.pos
+				lv.hero.facing = 0.0
+				lv.snap_camera()
+				RenderingServer.render_loop_enabled = false
+				for i in 75:
+					await get_tree().process_frame
+				RenderingServer.render_loop_enabled = true
+				for i in 4:
+					await get_tree().process_frame
+				await RenderingServer.frame_post_draw
+				get_viewport().get_texture().get_image().save_jpg("res://shots/lush/%s_live_%s.jpg" % [tag, q.replace(",", "x")], 0.92)
+				var there: Array = lv.demons.filter(func(d): return not d.dead and d.visible and d.position.distance_to(lv.hero.position) < 34.0)
+				print("live ", q, " distance %.1f" % lv.cam_dist, "  guards near ", there.size(), ", in the picture ", there.filter(func(d): return lv.in_picture(d.position)).size(),
+					", on to him ", there.filter(func(d): return not d.state in ["guard", "return", "dormant"]).size())
+	if Array(OS.get_cmdline_user_args()).any(func(q): return q.begins_with("live=")):
+		get_tree().quit()
+		return
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("tide="): # the sea at this height
 			for w in lv.get_children():

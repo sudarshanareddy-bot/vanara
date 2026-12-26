@@ -3,6 +3,14 @@
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
 
+## Level by level, round 1: levels 1 and 2 (26 December, own branch, in no build yet)
+- **docs/DESIGN_RULES.md** (the living rulebook) and **docs/PACING.md** (one line for each of the 46 levels).
+- **Before a camp the camera steps back and leans toward the guards**, until one of them notices Angada. On the road into the first camp 3 of 4 guards are in the picture now. All levels. My choice.
+- **Archers and sorcerers no longer shoot from outside the picture**; they come into view first. All levels. My choice.
+- **Level 1**: the first camp has four warriors, all of one kind (were three warriors and two scouts); no hidden pit at its mouth; the dart face and the log at the shrine are gone; the camp before the gate has three kinds of rakshasa instead of four. My choice.
+- **Level 2**: a small rakshasa camp off the road, seen from it, round a stone with the name of Rama; stones, pots and logs to throw. My choice.
+- `--slice-lush live=x,z`: a picture with the game running, and how many guards it shows.
+
 ## 0.35.0, "Combo Test 5", 26 December, morning
 - **Level 6**: the child in Angada's arms is a child, sits in his arms, and is called one.
 - **Level 35**: Nila stands there in his own red.

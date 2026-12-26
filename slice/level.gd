@@ -11,6 +11,7 @@ const ENV := "res://slice/assets/env/"
 const CAM_WING := 24.0
 const CAM_PITCH := 49.0
 const CAM_BOSS := 42.0
+const CAM_SURVEY := 44.0 ## before a camp that has not noticed him
 const CAM_DIST := 12.1 ## 15% farther back than before v0.24
 
 
@@ -2021,6 +2022,40 @@ func _wakes(d: SliceDemon, dt: float, his_turn: bool) -> void:
 	d.tick(dt)
 
 
+## Does the picture show him, all but the outermost edge? Whoever shoots at Angada
+## must be seen: no arrow and no spell comes from outside the picture.
+func in_picture(p: Vector3) -> bool:
+	return cam.is_position_in_frustum(p + Vector3(0, 1.0, 0)) and cam.is_position_in_frustum(p + Vector3(0, 1.0, 0) + (p - hero.position).normalized() * 0.6)
+
+
+const SURVEY := 27.0 ## metres: from here on the eye shows him a camp that has not noticed him
+var _survey := 0.0
+var _survey_to := Vector3.ZERO
+
+
+## Before a camp the eye steps back and leans toward it, so that he sees the guards
+## before they can see him. Once one of them is on to him it is the usual picture.
+func _look_ahead(dt: float) -> Vector3:
+	var sum := Vector3.ZERO
+	var n := 0
+	if mode == "play" and not arena.up() and not hero.crouching and hero.mover.grounded() and _shot_k <= 0.0:
+		for d in demons:
+			if not is_instance_valid(d) or d.dead or not d.visible or d.group == "boss" or d.state == "dormant":
+				continue
+			var to: Vector3 = (d.position - hero.position) * Vector3(1, 0, 1)
+			if to.length() > SURVEY:
+				continue
+			if not d.state in ["guard", "return"]:
+				n = 0
+				break
+			sum += to
+			n += 1
+	_survey = move_toward(_survey, 1.0 if n >= 2 else 0.0, dt * (0.8 if n >= 2 else 1.8))
+	if n >= 2:
+		_survey_to = _survey_to.lerp((sum / n).limit_length(4.0), clampf(dt * 2.0, 0, 1))
+	return _survey_to * smoothstep(0.0, 1.0, _survey)
+
+
 func _cam_target(focus: Vector3) -> Vector3:
 	var p := deg_to_rad(cam_pitch)
 	var back := Vector3(-1, 0, -1).normalized() * cam_dist * cos(p)
@@ -2044,7 +2079,7 @@ func _pitch_clear(focus: Vector3, a: float, ruins := false) -> bool:
 
 ## Before a boss the eye sinks a little: he stands up against the smoke, as tall as he is.
 func _lowest() -> float:
-	return CAM_BOSS if arena.up() and arena.giant() <= 0.0 else CAM_PITCH
+	return CAM_BOSS if arena.up() and arena.giant() <= 0.0 else lerpf(CAM_PITCH, CAM_SURVEY, smoothstep(0.0, 1.0, _survey))
 
 
 ## The lowest camera angle from which no rock stands between it and him. Under
@@ -2211,8 +2246,8 @@ func _tick_camera(dt: float) -> void:
 		# leans in for a finisher or a silent kill
 		cam_dist = lerpf(cam_dist, 10.5 if stage in ["boss", "won"] else 7.2, clampf(dt / maxf(Engine.time_scale, 0.1) * 6.0, 0, 1))
 	else:
-		cam_dist = lerpf(cam_dist, _beneath.y if _beneath.y > 0.0 else CAM_DIST + (1.5 if hero.flying else 0.0) + arena.back() + (3.0 if off and hero.mover.state != "hang" else (2.5 if hero.crouching else 0.0)), clampf(dt * (1.6 if cam_dist > CAM_DIST - 0.5 else 4.0), 0, 1))
-	focus += mark.peek(dt)
+		cam_dist = lerpf(cam_dist, _beneath.y if _beneath.y > 0.0 else CAM_DIST + (1.5 if hero.flying else 0.0) + arena.back() + (3.0 if off and hero.mover.state != "hang" else (2.5 if hero.crouching else 4.9 * smoothstep(0.0, 1.0, _survey))), clampf(dt * (1.6 if cam_dist > CAM_DIST - 0.5 else 4.0), 0, 1))
+	focus += mark.peek(dt) + _look_ahead(dt)
 	var follow := Vector3(6, 6.0 + absf(hero.mover.vel.y) * 0.4, 6) * dt
 	_cam_focus = Vector3(lerpf(_cam_focus.x, focus.x, minf(follow.x, 1)), lerpf(_cam_focus.y, focus.y, minf(follow.y, 1)), lerpf(_cam_focus.z, focus.z, minf(follow.z, 1)))
 	_cam_pos = _cam_target(_cam_focus)
