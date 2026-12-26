@@ -597,10 +597,15 @@ void fragment() {
 	float rough = 0.92;
 	if (weather.y > 0.01) {
 		float hollow = texture(mask, wp.xz * 0.085 + 0.13).r + (texture(mask, wp.xz * 0.4).r - 0.5) * 0.12;
-		float pool = smoothstep(0.555, 0.64, hollow) * smoothstep(0.75, 1.0, path) * smoothstep(0.975, 0.995, wn.y) * smoothstep(0.35, 0.95, weather.y) * (1.0 - 0.8 * burn);
+		float lies = smoothstep(0.75, 1.0, path) * smoothstep(0.975, 0.995, wn.y) * smoothstep(0.35, 0.95, weather.y) * (1.0 - 0.8 * burn);
+		float pool = smoothstep(0.585, 0.66, hollow) * lies;
 		a = soaked(a, weather.y * mix(0.45, 1.1, path));
-		a = mix(a * (1.0 - 0.45 * smoothstep(0.0, 0.3, pool)), vec3(0.12, 0.15, 0.155) * (1.0 - 0.6 * weather.w), pool * pool * 0.62); // the bright sky in it
-		METALLIC = pool * 0.55;
+		a *= 1.0 - 0.42 * smoothstep(0.50, 0.63, hollow) * lies; // the ground is dark with wet long before water stands on it
+		// one sees the bottom through it, and over that the sky: clouds and tree tops that wander as the eye moves
+		vec3 ray = reflect(normalize(wp - CAMERA_POSITION_WORLD), vec3(0.0, 1.0, 0.0));
+		float cloud = texture(mask, ray.xz / max(ray.y, 0.2) * 0.16 + wp.xz * 0.012 + TIME * 0.0015).r;
+		vec3 above = mix(vec3(0.030, 0.050, 0.030), mix(vec3(0.17, 0.205, 0.22), vec3(0.36, 0.40, 0.41), smoothstep(0.5, 0.75, cloud)), smoothstep(0.36, 0.48, cloud)) * (1.0 - 0.72 * weather.w);
+		a = mix(a, a * 0.5 + above * 0.62, pool * 0.85);
 		n = mix(n, vec3(0.5, 0.5, 1.0), pool * 0.97);
 		rough = mix(mix(0.92, 0.62, weather.y * max(path, slope)), 0.07, pool);
 		SPECULAR = mix(mix(0.5, 0.1, weather.y), 0.5, pool); // against a low sun wet earth gleams, it does not turn to snow
@@ -1759,10 +1764,18 @@ void fragment() {
 	float known = max(deep, clamp(under_him / 4.2, 0.0, 1.0) * (1.0 - smoothstep(0.9, 2.8, distance(wp.xz, hero_chest.xz))));
 	float shore = 1.0 - smoothstep(0.0, 0.35, known);
 	float white = smoothstep(0.6, 0.95, f * 0.7 + shore * 0.55) * 0.55 + smoothstep(0.66, 0.9, streak) * smoothstep(0.45, 0.75, f) * 0.12;
-	white *= 1.0 - 0.8 * silt;
+	// in the flood: yellow froth in ropes along the current, and a dirty line of it where the water creeps over the grass
+	float ropes = smoothstep(0.60, 0.74, texture(foam, vec2(wp.x * 0.30 + (f - 0.5) * 0.5, wp.z * 0.05) - flow * vec2(0.4, 0.5)).r) * smoothstep(0.42, 0.62, f);
+	float lip = smoothstep(0.0, 0.006, deep) * (1.0 - smoothstep(0.008, 0.036, deep + (f - 0.5) * 0.09)) * smoothstep(0.34, 0.56, f);
+	white = mix(white * (1.0 - 0.8 * silt), max(ropes * 0.26, lip * 0.5), silt);
 	float eddies = mix(1.0, 0.82 + 0.42 * smoothstep(0.3, 0.75, streak) + 0.4 * (f - 0.5), silt);
 	NORMAL_MAP = mix(n1, n2, 0.5);
 	ALBEDO = mix(mix(shallow_col, deep_col, known) * eddies, mix(vec3(0.42, 0.50, 0.46), vec3(0.5, 0.36, 0.22), silt), white);
+	if (silt > 0.5) { // the grey sky lies on it in torn, running patches
+		vec3 ray = reflect(normalize(wp - CAMERA_POSITION_WORLD), normalize(vec3((n1.xy + n2.xy - 1.0) * 0.5, 1.0).xzy));
+		float cloud = texture(foam, ray.xz / max(ray.y, 0.25) * 0.10 - flow * 0.05 + wp.xz * vec2(0.035, 0.012)).r;
+		ALBEDO += vec3(0.085, 0.094, 0.094) * smoothstep(0.40, 0.78, cloud) * (1.0 - white);
+	}
 	NORMAL_MAP_DEPTH = 0.55;
 	ROUGHNESS = 0.16 + white * 0.5;
 	SPECULAR = 0.35;
