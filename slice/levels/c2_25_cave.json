@@ -227,9 +227,9 @@
 	],
 	"places": [{"id": "start", "name": "The start", "what": "They go down into the earth with their hands joined, so that no one is lost."}],
 	"ending": {
-		"title": "GOLD",
+		"title": "A GOLDEN LIGHT",
 		"text": "It is not the sun. It comes from trees.",
-		"page": "Gold",
+		"page": "A Golden Light",
 		"kicker": "The Lightless Cave",
 		"says": "It is not the sun. It comes from trees."
 	},

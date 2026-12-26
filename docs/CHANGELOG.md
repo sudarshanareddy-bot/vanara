@@ -3,6 +3,9 @@
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
 
+## End titles (26 December, for the next build)
+- Level 31 ended with the single word "No", which read like a mistake: now "One Against Lanka". Level 13: "A Golden Light" instead of "Gold".
+
 ## 0.36.0, "Combo Test 6", 26 December
 - **Levels 30 and 31, Lanka is a city**: streets and squares between dark houses with gold bands and lamps in their windows, fire baskets at the corners, stone underfoot everywhere. Before, there were grass, ferns and logs. The colours are my choice.
 - **Level 32**: Angada fights under the wall of Lanka from the first step, past siege ladders, fires and broken carts.

@@ -117,7 +117,7 @@ def cave():
     L.stand("mainda", 5, 3, 3)
     L.stand("dvivida", 5, 4.6, 1.6)
     L.fight("last", "The Last of the Dark", 6, "ghoul ghoul brute ghoul ghoul", "Fight towards the light with your twin", done=("A glow", "Where the cave should end in stone, there is a golden light."))
-    L.ending("Gold", "It is not the sun. It comes from trees.")
+    L.ending("A Golden Light", "It is not the sun. It comes from trees.")
     L.temples((2, "relief_wall"), (4, "carved_base"), (6, "doorway", 1.2), (5, "lion_seated"))
     return L
 

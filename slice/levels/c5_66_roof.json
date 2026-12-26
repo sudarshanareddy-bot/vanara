@@ -204,11 +204,11 @@
 	"camps": [],
 	"places": [{"id": "start", "name": "The start", "what": "He stands upon the roof of Ravana's own palace, and every sword in Lanka is coming for him."}],
 	"ending": {
-		"title": "NO",
-		"text": "At dawn the gates of Lanka will open.",
-		"page": "No",
+		"title": "ONE AGAINST LANKA",
+		"text": "He broke the peak of the palace, and no one could hold him. At dawn the gates of Lanka will open.",
+		"page": "One Against Lanka",
 		"kicker": "Escape from Ravana's Palace",
-		"says": "At dawn the gates of Lanka will open."
+		"says": "He broke the peak of the palace, and no one could hold him. At dawn the gates of Lanka will open."
 	},
 	"town": true,
 	"land_look": {"paved": 2.0, "grass": 0.0, "slab": [0.36, 0.2, 0.15]},

@@ -101,7 +101,7 @@ def roof():
         ("angada", "I told him that I have a king."),
         ("sugriva", "(Sugriva cannot speak. He takes Vali's son in his arms, and holds him, before the whole host.)"),
     ], place=False, title="What Ravana Offered", calls="Angada! My son! Are you wounded?")
-    L.ending("No", "At dawn the gates of Lanka will open.")
+    L.ending("One Against Lanka", "He broke the peak of the palace, and no one could hold him. At dawn the gates of Lanka will open.")
     L.temples((1, "palace_tower"), (2, "naga"), (3, "lanka_temple", 0.8), (4, "palace_tower"), (0, "lion_guard"))
     L.city()
     L.street(0, 5, half=5.7, style="lanka")
