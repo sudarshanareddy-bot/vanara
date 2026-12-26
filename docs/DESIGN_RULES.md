@@ -73,8 +73,11 @@ Exceptions are allowed if the level file or the changelog says why.
 - **R27. A place off the road is seen from the road** (fire, stone, bird) and gives one thing worth the walk. [Book, Try]
 - **R28. A lamp before anything hard,** at most 5 seconds from where he would fall. Level 1 has it right: 4 s from lamp to boss. [Measured]
 
+- **R29. What the words name is on the screen.** [Measured, studio review of all 46 levels] No city, sea, crowd or person is spoken of that he cannot see. Check it by walking the level, not only by the scene test.
+
 ## Log: which level taught what
 
 | Level | Lesson | Rules |
 |---|---|---|
 | 1, from file, robot and pictures; **Reddy has not played this version** | first camp not visible on arrival; two kinds in the very first fight; hidden pit at its mouth; five kinds of trap; four kinds in camp two | R1, R2, R7, R8, R16, R18 |
+| all 46, studio review | the words speak of things that are not there | R29 |
