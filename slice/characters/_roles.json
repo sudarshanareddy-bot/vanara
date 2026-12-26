@@ -6,6 +6,7 @@
 		"general": {"is": "r_general"},
 		"rakshasa": {"is": "r_courtier"},
 		"shuka": {"is": "r_shuka"},
+		"old_shuka": {"is": "hermit"},
 		"runner": {"is": "messenger", "tall": 1.74},
 		"king": {"is": "sugriva"},
 		"queen": {"is": "tara"},

@@ -6,6 +6,7 @@ extends SliceTask
 ##   ""       they stay where they were laid
 ##   "pyre"   a pyre grows out of them
 ##   "bier"   the pyre of a king, who is laid on it when it stands (no fire yet)
+##   "stack"  they lie one on the other at the first of the places
 ##   "steps"  each becomes a stone block one can stand on, `height` tall
 ##   "float"  they are set on the water of the pond beside them and drift away
 ##   "company" those who wait there take them (a rope: see haulers.gd)
@@ -237,6 +238,12 @@ func _stand(i: int) -> void:
 			lv.world.add_box(Vector2(at.x, at.z), Vector2(1.05, 1.05), 0.0, n.position.y - tall, n.position.y + (tall + 0.8) * 0.5)
 			if d.makes == "shrine" and k + 1 == d.items.size():
 				_raise_shrine()
+		"stack": # stone upon stone, the same that he carried, a little turned as hands lay them
+			var stone := SliceProps.make(d.what)
+			n.add_child(stone)
+			n.position = _at(d.to[0]) + Vector3(0, 0.62 * k, 0)
+			n.rotation.y = deg_to_rad([0.0, 7.0, -5.0][k % 3])
+			lv.world.add_box(Vector2(n.position.x, n.position.z), Vector2(0.58, 0.48), n.rotation.y, n.position.y - 0.3, n.position.y + 0.62)
 		"company":
 			pass
 		"pyre":

@@ -74,10 +74,10 @@
 			"main": true,
 			"done": {"title": "It rings", "lore": "Nala shuts his eyes, and hears a bridge a hundred yojanas long."},
 			"items": [[12, 18], [20, 18], [16, 13]],
-			"to": [[14, 20, 0.8], [16, 20.6, 1.5], [18, 20, 0.8]],
+			"to": [[16, 20.4], [16, 20.4], [16, 20.4]],
 			"what": "block",
 			"name": "Contest stone",
-			"makes": "steps",
+			"makes": "stack",
 			"in_order": true,
 			"pace": 0.75,
 			"clear": [[16, 16, 9]]

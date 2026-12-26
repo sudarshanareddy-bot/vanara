@@ -168,7 +168,7 @@ def homecoming():
         ("dvivida", "They are singing your name."),
         ("mainda", "As they once sang your father's."),
     ], calls="My prince. The first trial is mine.")
-    L.step("carry", "stones", "The Trial of Nala", 1, "Place the three stones in order", items=[L.at(1, -4, 2), L.at(1, 4, 2), L.at(1, 0, -3)], to=[L.at(1, -2, 4) + [0.8], L.at(1, 0, 4.6) + [1.5], L.at(1, 2, 4) + [0.8]], what="block", name="Contest stone", makes="steps", in_order=True, pace=0.75, done=("It rings", "Nala shuts his eyes, and hears a bridge a hundred yojanas long."))
+    L.step("carry", "stones", "The Trial of Nala", 1, "Place the three stones in order", items=[L.at(1, -4, 2), L.at(1, 4, 2), L.at(1, 0, -3)], to=[L.at(1, 0, 4.4), L.at(1, 0, 4.4), L.at(1, 0, 4.4)], what="block", name="Contest stone", makes="stack", in_order=True, pace=0.75, done=("It rings", "Nala shuts his eyes, and hears a bridge a hundred yojanas long."))
     L.step("marks", "trees", "The Trial of Nila", 2, "Race Nila through the trees", what="garland", secs=40, begin="Race", rival={"name": "Nila", "look": "chapala", "tint": "e8703c"}, marks=[L.at(2, 4, 3), L.at(2, -3, 5), L.at(3, 5, -4), L.at(3, 0, 2), L.at(3, -3, -4), L.at(2, 0, -3)], late="Nila was faster. Run again?", done=("You have won", "\"No one has outrun me since the race for the south,\" says Nila, and embraces you."))
     L.step("stand", "hanuman", "The Trial of Hanuman", 3, "Stand firm against Hanuman", tries=4, quick=1.1, begin="Plant your foot", who=[["Hanuman", "hanuman", "I shall not spare you, my prince. It would not be an honour."], ["Hanuman", "hanuman", "So Ravana's champions pulled, and failed. Now feel the hand that carried a mountain."], ["Hanuman", "hanuman", "You stand as your father stood!"], ["Hanuman", "hanuman", "I have carried mountains, my prince. I cannot move you. No one in the three worlds will ever move you now."]], lost="The son of the Wind is strong. Stand again", done=("You have not been moved", "Hanuman bows to him. Then the whole of Kishkindha rises to its feet."))
     L.stand("jambavan", 3, 4, 4)
@@ -178,17 +178,17 @@ def homecoming():
         ("angada", "All that I am, I have from him."),
         ("jambavan", "And from her. And from Sugriva, and from Rama. That is what it is to be a king. Go now. In the grove of lamps someone is waiting for you."),
     ], place=False, title="What Jambavan Saw", calls="Son of Vali. Sit with me once more.")
-    L.stand("shuka", 4, 2, 3)
-    L.talk("saplings", "shuka", 4, [
-        ("shuka", "One tree for every one that burned. I have planted them all."),
+    L.stand("old_shuka", 4, 2, 3)
+    L.talk("saplings", "old_shuka", 4, [
+        ("old_shuka", "One tree for every one that burned. I have planted them all."),
         ("angada", "This was the grove of lamps."),
-        ("shuka", "I showed them the way to it. I hear it burning every night. By day I plant."),
+        ("old_shuka", "I showed them the way to it. I hear it burning every night. By day I plant."),
         ("angada", "..."),
-        ("shuka", "I shall not live to sit in their shade. Others will."),
+        ("old_shuka", "I shall not live to sit in their shade. Others will."),
         ("angada", "They will not know who burned it. They will know that someone planted it. Go in peace, Shuka."),
-        ("shuka", "Would you say my name once more? As you said it then."),
+        ("old_shuka", "Would you say my name once more? As you said it then."),
         ("angada", "Shuka."),
-        ("shuka", "I thank you, son of Vali."),
+        ("old_shuka", "I thank you, son of Vali."),
     ], place=False, title="The New Grove", calls="Walk gently, prince. They are very young.", sky={"time": "evening", "weather": "clear"})
     L.stand("sugriva", 5, 2, 3)
     L.talk("honey", "sugriva", 5, [
