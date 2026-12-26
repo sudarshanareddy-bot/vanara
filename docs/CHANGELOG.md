@@ -8,7 +8,6 @@ Newest first. One entry for each round of work. "My choice" marks what Claude de
 - The spear bearer and the big club bearer knew one blow each, now three; the swordsman has a fourth. Nobody strikes the same blow twice running if he knows another.
 - The flood, seen steeply from above, is brown first; the sky in it is only a thin glint.
 
-## Round 25, 26 December, 08:12 (for the next build)
 ## 0.36.0, "Combo Test 6", 26 December
 - **Levels 30 and 31, Lanka is a city**: streets and squares between dark houses with gold bands and lamps in their windows, fire baskets at the corners, stone underfoot everywhere. Before, there were grass, ferns and logs. The colours are my choice.
 - **Level 32**: Angada fights under the wall of Lanka from the first step, past siege ladders, fires and broken carts.

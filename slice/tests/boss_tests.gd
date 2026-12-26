@@ -20,6 +20,7 @@ func run(tests: Node, level: SliceLevel) -> void:
 		await _the_file()
 		await _entrance()
 		await _announced()
+		await _varied()
 		await _smoke_and_flesh()
 		await _open_in_time()
 	if not "half=1" in OS.get_cmdline_user_args():
@@ -124,6 +125,23 @@ func _entrance() -> void:
 	t._check(h.input_enabled, "the entrance can be skipped")
 	await _secs(3.0, func(): return lv.boss.state == "chase")
 	t._check(lv.boss.visible, "and he stands there")
+
+
+## The same swing twice running opens with two different blows, and both warn as long.
+func _varied() -> void:
+	var v := await _fight()
+	var opened := []
+	for i in 3:
+		_put(v.position + Vector3(0, 0, -3.0))
+		h.hp = 1000.0
+		v.begin("cleave")
+		opened.append(v._chain[0].clip)
+		await _frames(3)
+		t._check(v.marks.size() == 1, "%s is marked on the ground" % opened[-1])
+		v.stop_action()
+		v._set_state("chase")
+		v.cd = 999.0
+	t._check(opened[0] != opened[1] and opened[1] != opened[2], "a swing he repeats opens otherwise: %s" % [opened])
 
 
 func _announced() -> void:
