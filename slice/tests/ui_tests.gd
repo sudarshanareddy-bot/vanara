@@ -58,6 +58,7 @@ func _focus() -> String:
 func _words() -> void:
 	SliceKeys.pad = false
 	t._check(SliceUi.plain("Hold [s_interact]  Untie") == "Hold E  Untie", "hints name the key")
+	_old_news()
 	t._check(SliceHud._titled("THE FALL OF KUMBHAKARNA") == "The Fall of Kumbhakarna" and SliceHud._titled("VIKATA, THE SMOKE CAPTAIN") == "Vikata, The Smoke Captain", "titles are written as in a book")
 	SliceKeys.pad = true
 	t._check(SliceUi.plain("Hold [s_interact]  Untie") == "Hold Y  Untie", "and the pad button on a pad")
@@ -316,3 +317,15 @@ func _places() -> void:
 	lv.back_to_light()
 	await t._frames(3)
 	t._check(h.hp == h.max_hp and h.deaths == 0, "back to the last lamp, and it is no fall")
+
+
+## A card that tells how a step ended must not come once the next step has begun.
+func _old_news() -> void:
+	var hud: SliceHud = main.hud
+	var was := [hud._notes, hud._note_now]
+	hud._notes = [["", "The oil is safe", "", 5.0, "thief"], ["New medicine", "Salve", "", 5.0, ""]]
+	hud._note_now = []
+	hud.next_step()
+	t._check(hud._notes.size() == 1 and hud._notes[0][1] == "Salve", "old news is dropped when the next step begins, other cards stay")
+	hud._notes = was[0]
+	hud._note_now = was[1]

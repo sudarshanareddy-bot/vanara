@@ -3,6 +3,9 @@
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
 
+## Level by level: old news (26 December, own branch, for the build after Combo Test 7)
+- When the next step has begun, a waiting card that tells how the last one ended is dropped. In level 2 "Take it back to Dadhimukha" came while he already walked beside Angada. All levels (review point 117).
+
 ## 0.37.0, "Combo Test 7", 26 December
 - Everything below down to Combo Test 6: rounds 26 to 33 of the fights, new buildings and places, and the end titles.
 - **The Gates of Lanka Open (level 32):** the healer's banyan stands clear of the great line, and what he needs is within reach.
