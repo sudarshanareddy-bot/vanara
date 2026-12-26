@@ -130,6 +130,8 @@ func _ready() -> void:
 	_build_ruins()
 	SlicePalace.build_all(self)
 	SliceLitter.build(self)
+	if plan.realm.sand > -50.0 and plan.realm.water in ["sea", "isle"]:
+		add_child(SliceStrand.new(self))
 	buildings = SliceBuildings.new()
 	add_child(buildings)
 	buildings.build(self)
@@ -468,7 +470,7 @@ func _crags(squares: Array, i0: int, j0: int, w: int, col: PackedColorArray) -> 
 						pos.append(v[p])
 						nor.append((soft[p][2] as Vector3).lerp(n, free).normalized())
 						tan.append_array([1.0, 0.0, 0.0, 1.0])
-						cs.append(Color(c.r, c.g, c.b, 0.0 if free > 0.5 else 1.0)) # no alpha: it is rock whichever way it faces
+						cs.append(Color(c.r, c.g, c.b, 0.0 if free > 0.35 else 1.0)) # no alpha: it is rock whichever way it faces
 	var arr := []
 	arr.resize(Mesh.ARRAY_MAX)
 	arr[Mesh.ARRAY_VERTEX] = pos
@@ -497,7 +499,13 @@ func _crag_at(hs: PackedFloat32Array, row: int, gi: int, gj: int, u: float, v: f
 	var out := Vector3(-gx, 0.7, -gz).normalized()
 	var split := world.split.get_noise_3d(p.x, p.y * 1.7, p.z) # one number for each block
 	var fine := world.split.get_noise_3d(p.x * 2.6 + 90.0, p.y * 3.4, p.z * 2.6)
-	return [p + out * (split * 0.42 + fine * 0.13) * free, free, smooth]
+	# a wall is drawn with long thin faces: small splits would hang on it like the folds of a curtain,
+	# so it bulges in great rounded buttresses, and its faces take their light from the whole wall
+	var wall := smoothstep(1.6, 4.0, Vector2(gx, gz).length())
+	if wall > 0.0:
+		var bulge := world.split.get_noise_3d(p.x * 0.3, p.y * 0.36 + 40.0, p.z * 0.3)
+		p += out * bulge * 1.1 * wall * free
+	return [p + out * (split * 0.42 * (1.0 - wall * 0.45) + fine * 0.13 * (1.0 - wall)) * free, free * (1.0 - 0.6 * wall), smooth]
 
 
 func _ground_material() -> ShaderMaterial:
@@ -546,6 +554,13 @@ void fragment() {
 	float beach = smoothstep(sand + 0.7, sand - 0.5, wp.y + (m - 0.5) * 1.6);
 	if (beach > 0.0) a = mix(a, sand_col * mix(0.8, 1.05, texture(mask, wp.xz * 0.3).r) * mix(0.62, 1.0, smoothstep(-2.1, -1.2, wp.y)), beach);
 	vec3 n = mix(texture(gn, uv).rgb, texture(pn, uv * 0.8).rgb, path);
+	if (beach > 0.0) { // the wind has drawn ripples in it, here clear, there trodden away
+		float bend = texture(mask, wp.xz * 0.035).r * 26.0 + texture(mask, wp.xz * 0.16).r * 5.0;
+		float wave_at = wp.x * 6.5 + wp.z * 3.6 + bend;
+		float seen = beach * smoothstep(0.40, 0.62, texture(mask, wp.xz * 0.045 + 0.7).r) * smoothstep(-1.2, -0.5, wp.y);
+		a *= 1.0 + 0.10 * seen * sin(wave_at);
+		n = mix(n, vec3(0.5 + 0.11 * cos(wave_at), 0.5 + 0.06 * cos(wave_at), 0.99), seen * 0.8);
+	}
 	float tiled = 0.0;
 	if (paved > 0.5) {
 		// hewn slabs, laid in rows, each a little different; the big ones of the bridge are rough

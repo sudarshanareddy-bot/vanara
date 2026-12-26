@@ -409,7 +409,7 @@ func _lineup() -> void:
 		print("cost: triangles %d with them, %d without; draw calls %d and %d" % [tris[0], tris[2], tris[1], tris[3]])
 
 
-## foe=scout|archer|grunt|bruiser|spy|brute: he fights, Angada stands still.
+## foe=scout|archer|grunt|bruiser|spy|brute: he fights, Angada stands still. "struck": at the end he is slain.
 func _foes() -> void:
 	for a in OS.get_cmdline_user_args():
 		if not a.begins_with("foe="):
@@ -427,10 +427,17 @@ func _foes() -> void:
 			var was := ""
 			foe = d
 			far_off = 9.0 if far else 6.5 if k == "brute" else 5.0
-			for i in 24 * 5:
+			for i in 24 * 7:
+				if not is_instance_valid(d):
+					break
 				if d.state != was:
 					was = d.state
 					print("%s frame %d: %s %s, distance %.1f, hero %d" % [k, n, was, d.move_name, d.position.distance_to(h.position), h.hp])
+				if "struck" in OS.get_cmdline_user_args(): # two light blows and the last one
+					if i in [84, 98]:
+						d.take_hit(6.0, h.position, 0.8)
+					elif i == 114:
+						d.take_hit(999.0, h.position, 1.6)
 				await _frame(Vector3.ZERO)
 
 

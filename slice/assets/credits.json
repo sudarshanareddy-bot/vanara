@@ -107,13 +107,6 @@
       "commercial_ok": true
     },
     {
-      "path": "slice/assets/build/hut.*",
-      "use": "vanara huts at the start",
-      "source": "\"Hut with Thatched Pointed Roof\" by rhcreations, https://sketchfab.com/3d-models/hut-with-thatched-pointed-roof-f1bfdb0889564acd837bc95e8472c70b",
-      "licence": "CC BY 4.0 (attribution required; simplified and re-coloured for Vanara)",
-      "commercial_ok": true
-    },
-    {
       "path": "slice/assets/env/kish/k_banyan.*",
       "use": "banyan trees",
       "source": "\"Big banyan tree 3d model free\" by iGauravRajput, https://sketchfab.com/3d-models/big-banyan-tree-3d-model-free-730023dc312a45668e0734bf6c66c265",
@@ -310,25 +303,11 @@
       "commercial_ok": true
     },
     {
-      "path": "slice/assets/build/tower_a.glb, slice/assets/build/tower_c.glb",
-      "use": "temple tower a, temple tower c (lightened by tools/prepare_ruins.py)",
-      "source": "\"Indian Temples\" by yanix, https://sketchfab.com/3d-models/12b72dbe488f4800a080d352c724247f",
-      "licence": "CC BY 4.0 (attribution required)",
-      "commercial_ok": true
-    },
-    {
       "path": "slice/assets/build/rock_peak.glb",
       "use": "rocky hill (lightened by tools/prepare_ruins.py)",
       "source": "\"Rock Mountain with cave (realistic version)\" by Jungle Jim, https://sketchfab.com/3d-models/184293c4ef6f49daa06ea2654a40b6ed",
       "licence": "CC BY 4.0 (attribution required)",
       "commercial_ok": true
-    },
-    {
-      "path": "slice/assets/build/relief_wall.glb",
-      "use": "carved wall, mahabalipuram (lightened by tools/prepare_ruins.py)",
-      "source": "\"Photogrammetry of mahabalipuram temple wall\" by Harex-Studio, https://sketchfab.com/3d-models/801e36b73d6b49078d8914cb3cb0b73d",
-      "licence": "CC BY-NC 4.0 (attribution required)",
-      "commercial_ok": false
     },
     {
       "path": "slice/assets/build/stone_temple.glb",
@@ -376,20 +355,6 @@
       "path": "slice/assets/build/naga.glb",
       "use": "serpent rail (lightened by tools/prepare_ruins.py)",
       "source": "\"Naga, Haw Pha Bang Temple, Laos\" by Agisense, https://sketchfab.com/3d-models/3305c09f1957408d8424c307bc051e00",
-      "licence": "CC BY 4.0 (attribution required)",
-      "commercial_ok": true
-    },
-    {
-      "path": "slice/assets/build/palace_tower.glb",
-      "use": "palace tower (lightened by tools/prepare_ruins.py)",
-      "source": "\"Ancient Rajmahal (royal palace)\" by Pradip8698, https://sketchfab.com/3d-models/abb617d43d73404a9c5b32dd6f671c51",
-      "licence": "CC BY 4.0 (attribution required)",
-      "commercial_ok": true
-    },
-    {
-      "path": "slice/assets/build/lanka_temple.glb",
-      "use": "great temple (lightened by tools/prepare_ruins.py)",
-      "source": "\"Candi Prambanan low poly\" by imanboer, https://sketchfab.com/3d-models/cdd1b1ad94044be58d5fff6ae2485b37",
       "licence": "CC BY 4.0 (attribution required)",
       "commercial_ok": true
     },

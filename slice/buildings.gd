@@ -23,23 +23,23 @@ const ROCK_BUMPS := "granite/rock_boulder_dry_nor_gl_1k.jpg"
 const GRANITE := {"made": 1.0, "wall": ROCK, "bumps": ROCK_BUMPS, "tint": Color(1.12, 1.02, 0.88), "age": 0.4}
 const GRANITE_OLD := {"made": 1.0, "wall": ROCK, "bumps": ROCK_BUMPS, "tint": Color(1.0, 0.94, 0.84), "age": 0.85}
 const DRIP := {"made": 1.0, "wall": ROCK, "bumps": ROCK_BUMPS, "tint": Color(1.35, 1.12, 0.86), "age": 0.0}
-const SANDSTONE := {"age": 0.5, "tint": Color(1.15, 1.0, 0.88)}
+const SANDSTONE := {"made": 1.0, "wall": ROCK, "bumps": ROCK_BUMPS, "tint": Color(0.98, 0.60, 0.40), "age": 0.45}
 const LANKA := {"made": 1.0, "own_colour": true, "wall": ROCK, "bumps": ROCK_BUMPS, "tint": Color(0.52, 0.45, 0.47), "age": 0.12}
 
 ## Scans and models whose blocks were measured by tools/prepare_props.py and
 ## stand beside the model as <kind>.blocks.json. age: how much moss has grown.
 const SCANS := {
 	"arch": {"tint": Color(0.95, 0.9, 0.82), "age": 0.65, "wall": "rabdentse_ruins_wall/rabdentse_ruins_wall_diff_1k.jpg"},
-	"nandi": {"age": 0.25}, "hut": {"age": 0.0, "tint": Color(0.8, 0.76, 0.68)},
+	"nandi": {"age": 0.25}, "hut": {"wall": ROCK, "bumps": ROCK_BUMPS, "own_colour": true, "painted": 1.0, "age": 0.25},
 	# scans and models lightened by tools/prepare_ruins.py
 	"royal_platform": {"age": 0.5}, "temple_red": {"age": 0.6, "tint": Color(1.05, 0.95, 0.86)},
 	"round_ruin": {"age": 0.6}, "guardian": {"age": 0.45, "tint": Color(0.8, 0.78, 0.74)}, "split_gate": {"age": 0.6, "tint": Color(0.85, 0.8, 0.76)},
 	"stone_chariot": {"age": 0.35}, "narasimha": {"age": 0.45, "tint": Color(0.92, 0.86, 0.78)}, "tower_a": SANDSTONE, "tower_c": SANDSTONE,
-	"rock_peak": {"age": 0.45, "tint": Color(1.5, 1.4, 1.25)}, "relief_wall": {"age": 0.6},
+	"rock_peak": {"age": 0.45, "tint": Color(1.5, 1.4, 1.25)}, "relief_wall": GRANITE_OLD,
 	"pillar_yali": {"age": 0.4, "tint": Color(1.3, 1.25, 1.15)}, "doorway": {"age": 0.6, "tint": Color(0.95, 0.9, 0.84)},
 	"hero_stone": {"age": 0.5}, "terrace_ruin": {"age": 0.7}, "stone_temple": {"age": 0.6},
 	# these belong to Lanka
-	"naga": {"age": 0.1}, "lion_guard": {"age": 0.3}, "palace_tower": LANKA, "lanka_temple": {"age": 0.2, "tint": Color(1.15, 1.02, 1.0)},
+	"naga": {"age": 0.1}, "lion_guard": {"age": 0.3}, "palace_tower": LANKA, "lanka_temple": LANKA,
 	# built by tools/make_temple_pieces.py: Kishkindha's granite, then Lanka's dark stone and gold
 	"pillar": GRANITE_OLD, "pillar_carved": GRANITE, "wall": GRANITE_OLD, "shrine_carved": GRANITE, "shrine_1": GRANITE, "shrine_2": GRANITE, "shrine_3": GRANITE, "carved_base": GRANITE_OLD, "elephant_stone": GRANITE_OLD, "lion_seated": GRANITE,
 	"mandapa": GRANITE, "mandapa_ruin": GRANITE_OLD, "hill_shrine": GRANITE, "gopuram": GRANITE, "gopuram_old": GRANITE_OLD, "tower_b": GRANITE, "lamp_tower": GRANITE, "lamp_shrine": GRANITE_OLD, "well": GRANITE_OLD,
@@ -64,7 +64,7 @@ static var _blocks := {}
 
 
 ## The levels know the towers by their old names; the pieces come from tools/make_temple_pieces.py.
-const DRAWN := {"gopuram": "gate_tower", "gopuram_old": "old_temple", "tower_b": "slim_tower", "palace_tower": "slim_tower"}
+const DRAWN := {"gopuram": "gate_tower", "gopuram_old": "old_temple", "tower_b": "slim_tower", "palace_tower": "slim_tower", "hut": "village_hut", "lanka_temple": "demon_temple", "tower_a": "slim_tower", "tower_c": "gate_tower", "relief_wall": "court_wall_broken"}
 
 
 ## Two peoples may build after one plan.
@@ -116,14 +116,6 @@ func _raise(lv: SliceLevel, kind: String, at: Vector2, turn: float, size: float)
 	n.rotation.y = turn
 	n.scale = Vector3.ONE * size
 	add_child(n)
-	if kind == "relief_wall": # scanned from one side only: its twin stands at its back
-		var half := Vector3(sin(turn), 0, cos(turn)) * 0.45 * size
-		var twin := n.duplicate() as Node3D
-		n.position += half
-		twin.position -= half
-		twin.rotation.y = turn + PI
-		_dress(lv, twin, kind)
-		add_child(twin)
 	_dress(lv, n, kind)
 	for b in blocks(kind):
 		var c := at + Vector2(b[0], b[1]).rotated(-turn) * size
@@ -159,6 +151,7 @@ func _stone(lv: SliceLevel, src: BaseMaterial3D, spec: Dictionary) -> ShaderMate
 	m.set_shader_parameter("tint", spec.get("tint", Color.WHITE) * (Color.WHITE if "own_colour" in spec else SliceRealm.col(realm.stone)))
 	m.set_shader_parameter("age", spec.get("age", 1.0) * realm.moss)
 	m.set_shader_parameter("made", spec.get("made", 0.0))
+	m.set_shader_parameter("painted", spec.get("painted", 0.0))
 	m.set_shader_parameter("plain", spec.get("plain", 0.0))
 	_mats[key] = m
 	return m

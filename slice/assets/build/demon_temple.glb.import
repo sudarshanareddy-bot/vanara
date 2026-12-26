@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://vt0h4dthycm1"
-path="res://.godot/imported/palace_tower.glb-cca82f8b19ede7e8c6535b239905637a.scn"
+uid="uid://rpn2qxp2a7n6"
+path="res://.godot/imported/demon_temple.glb-5501d080cedc80c760b830f5cc30bca3.scn"
 
 [deps]
 
-source_file="res://slice/assets/build/palace_tower.glb"
-dest_files=["res://.godot/imported/palace_tower.glb-cca82f8b19ede7e8c6535b239905637a.scn"]
+source_file="res://slice/assets/build/demon_temple.glb"
+dest_files=["res://.godot/imported/demon_temple.glb-5501d080cedc80c760b830f5cc30bca3.scn"]
 
 [params]
 
