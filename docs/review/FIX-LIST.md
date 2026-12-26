@@ -14,7 +14,6 @@ Build reviewed: Combo Test 3, commit c0ba857 (25 Dec, 16:50). Items first seen o
 **Must not go out in the next build (state of 26 Dec, 06:15 Stockholm, seen on df4c261):**
 
 - 110: the game stands still for half a second at the double jump in level 1 (Reddy, on the PC, Combo Test 4).
-- 111: level 36, opening film: two Kumbhakarnas stand in each other, two heads one above the other.
 - 104: the frame rate. Only Reddy's PC can judge it; say so, never "fixed".
 - 95, 96: level 45, the street of Ayodhya is unfinished on df4c261 (the owner says the houses can hide Angada). Finish it or leave it out.
 
@@ -130,7 +129,7 @@ Build reviewed: Combo Test 3, commit c0ba857 (25 Dec, 16:50). Items first seen o
 | 108 | C | Indrajit's end, close film (level 40) | Flat diamonds as big as a hand, black, red and cream, rain down like playing cards. | Small ash flakes and smoke that drift. | Fights | reported 3fead1c, not yet seen again | - |
 | 109 | C | Bosses, seen with Diamond Tusk (level 35) | As long as Angada stays close, the boss gives the same blow with the same orange disc on the same spot, about six times in a row. (The reviewer's robot stands still more than a person would.) | Never the same blow more than twice running; after that a step, a turn or another blow. | Fights | reported 6575ea0, not yet seen again | - |
 | 110 | A | Level 1, the double jump (Reddy on the PC, 25 Dec, 23:52) | "when i double jump the game just stops for .5 seconds and comes back on, literally in the first level" | No pause at any first use: jump, double jump, roll, each weapon, each hint. | Looks (builds), Fights | sent | - |
-| 111 | A | Kumbhakarna Awakes (level 36), the opening film | Behind the wall two Kumbhakarnas stand in each other: two heads one above the other. He should be terrible here and looks like a mistake. | One giant. | Looks | sent | round-4/36-two-giants |
+| 111 | A | Kumbhakarna Awakes (level 36), the opening film | Behind the wall two Kumbhakarnas stand in each other: two heads one above the other. He should be terrible here and looks like a mistake. | One giant. | Looks | closed on 7c9d62b (one giant) | round-4/36-two-giants |
 
 ## Seen only small, look again after the build
 
