@@ -3,36 +3,40 @@
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
 
-## Round 33, 26 December, 13:05 (for the build after Combo Test 6)
+## 0.37.0, "Combo Test 7", 26 December
+- Everything below down to Combo Test 6: rounds 26 to 33 of the fights, new buildings and places, and the end titles.
+- **The Gates of Lanka Open (level 32):** the healer's banyan stands clear of the great line, and what he needs is within reach.
+
+## Round 33, 26 December, 13:05 (in Combo Test 7)
 - What Angada defends (harvest lamp, banner, hearth, keystone) shows a bar at its foot. It flares when it is struck, and calls from the edge of the picture when he is too far away to see it.
 - The bar over a hunted enemy loses a third with each blow that counts; before, it stayed full. "He is gone" disappears when the chase begins again, and the spy gets out of breath once the roofs are behind him.
 - The hint "Jump" no longer shows while Angada flies. "Hunted" is no longer written over the sign of the god's gift.
 
-## Round 32, 26 December, 12:45 (for the build after Combo Test 6)
+## Round 32, 26 December, 12:45 (in Combo Test 7)
 - The roof chase, second pass: the spy looks back at each roof's edge until Angada is near, the camera shows both, no guards stand along the way (the ambush comes after the chase), and no hint about hiding appears while Angada hunts. A blow makes the spy stumble, then he tears himself loose; before, a quick player could end the chase before the first roof.
 
-## Round 31, 26 December, 12:25 (for the build after Combo Test 6)
+## Round 31, 26 December, 12:25 (in Combo Test 7)
 - **The green bird of level 23 flies.** Shuka fluttered at knee height and fell to three blows in three seconds. Now he hovers above Angada's reach, as in Valmiki, where the vanaras leap up to seize him: Angada has to leap at him, or wait for the moment when he swoops low. Each blow makes him tumble in a burst of green feathers, then he shoots up again. The goal says so: "Leap up and bring the green bird down".
 
-## Round 30, 26 December, 12:15 (for the build after Combo Test 6)
+## Round 30, 26 December, 12:15 (in Combo Test 7)
 - **The chase after the spy (level 7) really goes over the roofs.** It was a run along a garden path. Now he springs onto a house, runs from roof to roof in the rain, down across the street, up over two more houses and back along the road. Angada can follow over the roofs or run below and cut him off. The camera leans towards the spy, and Angada's friends leave the catch to him. My choice: five houses, three blows to bring him down.
 - Level 6: in Indra's prayer the camera no longer stands behind a slope of grass, and the shallow edge of the flood is mud, not pale marble.
 - Level 1: a tree trunk could stand on a guard's path and hold him fast. No trunk is set on a guard's path now.
 
-## Round 29, 26 December, 11:50 (for the build after Combo Test 6)
+## Round 29, 26 December, 11:50 (in Combo Test 7)
 - The Ocean's Hold looks like sea: the wave that lifts the enemies was so covered in foam that it read as a white dome; now deep blue-green water with foam only on the crest and the edge.
 - Vayu's gust filmed again in a fight: it throws the whole group back, nothing changed.
 - Angada can climb the three new temple towers. Their foot is too narrow to stand on, and he slid along it instead of taking hold; now he reaches over it.
 
-## Round 28, 26 December, 11:35 (for the build after Combo Test 6)
+## Round 28, 26 December, 11:35 (in Combo Test 7)
 - The ground slam of a club bearer is announced by the same charcoal and embers as a boss's, as wide as the shock runs, instead of a neon pink hoop.
 - When Angada is hit only the edges of the picture redden; before, the whole fight turned pink at every blow.
 - A robot pressing buttons at random played 45 levels, 40 seconds each: no script error; one place left where Angada is wedged for a moment behind a statue (level 15).
 
-## Round 27, 26 December, 11:10 (for the build after Combo Test 6)
+## Round 27, 26 December, 11:10 (in Combo Test 7)
 - Rakshasas no longer strike while Angada is in the middle of a finishing move or a takedown, when nothing can touch him: their blows passed through him like air. They prowl and strike the moment he is done. In a filmed camp fight four of them did not hurt him once in seven seconds; now their blows land.
 - The unarmed ghoul has a second blow.
-## For the build after Combo Test 6 (26 December, 11:30)
+## Places and people, 26 December, 11:30 (in Combo Test 7)
 - **Three temple towers of our own** instead of the red gate tower, the melted old gate and the bare block tower: a gate tower with a barrel roof and five pots, an old temple whose crown has fallen, a slim tower with an eight-sided dome. Carved granite in the southern way (pilasters, niches, rows of small shrines), can be climbed as before. They stand in 20 levels. The slim one, in black stone and gold, also replaces the pink palace tower in Lanka.
 - **Ravana's court**: roofs of Lanka as far as one can see, no more crags behind the curtains. After his leap Angada no longer hangs in the air: he shakes the four off, comes down on the palace roof and stands there before the golden dome, as Valmiki tells it.
 - **Battle lines** in the war of Lanka: no tree and no bush between the camera and the fighters; flames burn on charred beams.
@@ -47,12 +51,12 @@ Newest first. One entry for each round of work. "My choice" marks what Claude de
 - **The quarry's shrine** grows with each stone: foot, walls, roof, tower. Before, four slabs lay on the ground.
 - No clay pots on wild mountains and battlefields; nobody stands in ferns during a scene.
 
-## Round 26, 26 December, 08:40 (for the build after Combo Test 6)
+## Round 26, 26 December, 08:40 (in Combo Test 7)
 - Two new blows for every boss who swings a weapon: a cut from below (Boss_Rise) and a long, narrow lunge (Boss_Lunge). When he repeats a swing, it opens with one of them. In the first third of nearly every boss fight he had only one or two blows to choose from up close.
 - The spear bearer and the big club bearer knew one blow each, now three; the swordsman has a fourth. Nobody strikes the same blow twice running if he knows another.
 - The flood, seen steeply from above, is brown first; the sky in it is only a thin glint.
 
-## End titles (26 December, for the next build)
+## End titles, 26 December (in Combo Test 7)
 - Level 31 ended with the single word "No", which read like a mistake: now "One Against Lanka". Level 13: "A Golden Light" instead of "Gold".
 
 ## 0.36.0, "Combo Test 6", 26 December
