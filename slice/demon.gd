@@ -493,7 +493,7 @@ func _start_leap(to: Vector3) -> void:
 		var on := position.lerp(to, k)
 		var over: float = level.world.floor_at(Vector3(on.x, maxf(position.y, to.y), on.z), 4.0, false).y
 		arc = maxf(arc, minf((over + 0.25 - on.y) / sin(k * PI), 6.0))
-	_leap = [position, to, 0.55 + position.distance_to(to) * 0.035, arc]
+	_leap = [position, to, 0.55 + position.distance_to(to) * 0.035 + (arc - 1.4) * 0.05, arc]
 	leap_cd = randf_range(3.0, 4.5)
 	stuck_t = 0.0
 	_set_state("leap")

@@ -82,6 +82,7 @@ func run(from: Node, level: SliceLevel) -> void:
 				elif _rng.randf() < 0.5:
 					_lever(0.0)
 		if up:
+			_was.clear() # what moved while a screen opened or closed was not watched
 			_stop()
 			shut += 1.0 / 60.0
 			screens[str(main.menu.get("page")) if main.get("menu") else "?"] = true
@@ -109,6 +110,7 @@ func run(from: Node, level: SliceLevel) -> void:
 		_steer(h.position + ((goal - h.position) * Vector3(1, 0, 1)).normalized() * 5.0)
 		await t._frames(1)
 		if not is_instance_valid(lv) or tree.paused:
+			_was.clear()
 			continue
 		if talking != not lv.story.talk.is_empty():
 			talking = not talking
