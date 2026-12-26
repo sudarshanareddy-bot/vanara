@@ -6,6 +6,10 @@ Newest first. One entry for each round of work. "My choice" marks what Claude de
 ## Level by level: old news (26 December, own branch, for the build after Combo Test 7)
 - When the next step has begun, a waiting card that tells how the last one ended is dropped. In level 2 "Take it back to Dadhimukha" came while he already walked beside Angada. All levels (review point 117).
 
+## For the build after Combo Test 7 (26 December)
+- **The houses of Kishkindha, Ayodhya and Lanka are built again.** They were flat colour with gold knobs, like toys. Now: limewashed walls worn by rain, a foot of red earth with a white rice-paste border, carved timber sills, doors and brackets, dressed stone pillars, tiled terraces with a railing all round, ribbed gold domes, and windows at the back too. In Lanka the same houses are black stone and gold.
+- A card that tells how the last step ended no longer appears after the next step has begun.
+
 ## 0.37.0, "Combo Test 7", 26 December
 - Everything below down to Combo Test 6: rounds 26 to 33 of the fights, new buildings and places, and the end titles.
 - **The Gates of Lanka Open (level 32):** the healer's banyan stands clear of the great line, and what he needs is within reach.
