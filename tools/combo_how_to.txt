@@ -16,16 +16,15 @@ IF YOU HAVE HALF AN HOUR, LOOK AT THESE FIRST (all under Levels)
   * The Fall of Kumbhakarna: he is 11 metres tall.
   * The Lamps of Ayodhya, and Home to Kishkindha.
 
-NEW SINCE COMBO TEST 4
-  * The double jump: the game no longer writes files or changes the sharpness
-    of the picture while you play. If anything still stops, tell us where.
-  * Level 36: Kumbhakarna rises behind the wall of Lanka, and the host runs.
-  * Level 37: vanaras take the ropes and hold him by his ankles.
-  * Level 39: the false Sita lies on a real bier, and nobody stands there twice.
-  * Level 45: a street in Ayodhya. With every lamp more windows shine.
-  * All 46 levels were walked by a test player who only follows the signs, and
-    what led astray was mended.
-  * Things look like what they are called: pools, lances, seals, posts.
+NEW SINCE COMBO TEST 5
+  * Levels 1 and 2: a clearer first camp, a new small camp to find, and the
+    camera shows a camp before you walk into it.
+  * Levels 30 and 31: Lanka is a city now, with streets, houses and fires.
+  * Level 32: the first battle is fought under the wall of Lanka.
+  * Talks: whoever speaks fills the picture.
+  * Level 6: the flood looks like a flood. Puddles show the sky.
+  * Level 22: the honey hangs in the trees. Level 46: Shuka and his grove.
+  * More things are prepared before a level, so that nothing stops in play.
   * The full list is in CHANGELOG.md.
 
 IF IT STILL DROPS: play on. The game writes every slow moment into

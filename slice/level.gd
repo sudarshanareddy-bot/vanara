@@ -595,17 +595,23 @@ void fragment() {
 	}
 	// rain: the earth darkens, then water stands in the hollows of the trail
 	float rough = 0.92;
+	vec3 sky_in = vec3(0.0);
 	if (weather.y > 0.01) {
 		float hollow = texture(mask, wp.xz * 0.085 + 0.13).r + (texture(mask, wp.xz * 0.4).r - 0.5) * 0.12;
 		float lies = smoothstep(0.75, 1.0, path) * smoothstep(0.975, 0.995, wn.y) * smoothstep(0.35, 0.95, weather.y) * (1.0 - 0.8 * burn);
 		float pool = smoothstep(0.585, 0.66, hollow) * lies;
 		a = soaked(a, weather.y * mix(0.45, 1.1, path));
-		a *= 1.0 - 0.42 * smoothstep(0.50, 0.63, hollow) * lies; // the ground is dark with wet long before water stands on it
-		// one sees the bottom through it, and over that the sky: clouds and tree tops that wander as the eye moves
-		vec3 ray = reflect(normalize(wp - CAMERA_POSITION_WORLD), vec3(0.0, 1.0, 0.0));
-		float cloud = texture(mask, ray.xz / max(ray.y, 0.2) * 0.16 + wp.xz * 0.012 + TIME * 0.0015).r;
-		vec3 above = mix(vec3(0.030, 0.050, 0.030), mix(vec3(0.17, 0.205, 0.22), vec3(0.36, 0.40, 0.41), smoothstep(0.5, 0.75, cloud)), smoothstep(0.36, 0.48, cloud)) * (1.0 - 0.72 * weather.w);
-		a = mix(a, a * 0.5 + above * 0.62, pool * 0.85);
+		a *= 1.0 - 0.45 * smoothstep(0.0, 0.3, pool);
+		if (pool > 0.02) {
+			// what stands above it is seen in it, shivering, and slides as the eye moves: bright gaps in the clouds, dark leaves
+			vec3 to_eye = normalize(CAMERA_POSITION_WORLD - wp);
+			vec2 shiver = (texture(mask, wp.xz * 0.9 + TIME * vec2(0.11, 0.07)).rg - 0.5) * 0.10 * weather.x;
+			vec2 up = (wp.xz * 0.35 - to_eye.xz / max(to_eye.y, 0.2) * 0.9 + shiver * 3.0) * 0.13;
+			float gap = smoothstep(0.40, 0.66, texture(mask, up).r + (texture(mask, up * 3.7).r - 0.5) * 0.3);
+			float glaze = 0.35 + 0.65 * pow(1.0 - to_eye.y, 2.0);
+			sky_in = mix(vec3(0.010, 0.018, 0.014), vec3(0.30, 0.35, 0.36), gap) * glaze * pool * (1.0 - 0.85 * weather.w);
+			a = mix(a, vec3(0.035, 0.022, 0.014), pool * pool * 0.85); // brown rainwater
+		}
 		n = mix(n, vec3(0.5, 0.5, 1.0), pool * 0.97);
 		rough = mix(mix(0.92, 0.62, weather.y * max(path, slope)), 0.07, pool);
 		SPECULAR = mix(mix(0.5, 0.1, weather.y), 0.5, pool); // against a low sun wet earth gleams, it does not turn to snow
@@ -615,7 +621,7 @@ void fragment() {
 	rough = mix(rough, 0.38, washed);
 	n = mix(n, vec3(0.5, 0.5, 1.0), washed * 0.6);
 	ALBEDO = a;
-	EMISSION = (a * 0.8 + vec3(0.05, 0.07, 0.012)) * wave(wp.xz) * 0.5; // the land breathes in, it is not painted
+	EMISSION = (a * 0.8 + vec3(0.05, 0.07, 0.012)) * wave(wp.xz) * 0.5 + sky_in; // the land breathes in, it is not painted
 	NORMAL_MAP = n;
 	ROUGHNESS = rough;
 }
@@ -1743,6 +1749,7 @@ render_mode cull_disabled;
 uniform sampler2D ripple : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D foam : repeat_enable, filter_linear_mipmap;
 uniform sampler2D depth_tex : hint_depth_texture, filter_nearest;
+global uniform vec4 weather;
 global uniform vec3 hero_chest;
 uniform float under_him = 0.0; // how deep the water is where he swims, metres
 uniform vec3 deep_col = vec3(0.008, 0.036, 0.030);
@@ -1764,21 +1771,35 @@ void fragment() {
 	float known = max(deep, clamp(under_him / 4.2, 0.0, 1.0) * (1.0 - smoothstep(0.9, 2.8, distance(wp.xz, hero_chest.xz))));
 	float shore = 1.0 - smoothstep(0.0, 0.35, known);
 	float white = smoothstep(0.6, 0.95, f * 0.7 + shore * 0.55) * 0.55 + smoothstep(0.66, 0.9, streak) * smoothstep(0.45, 0.75, f) * 0.12;
-	// in the flood: yellow froth in ropes along the current, and a dirty line of it where the water creeps over the grass
-	float ropes = smoothstep(0.60, 0.74, texture(foam, vec2(wp.x * 0.30 + (f - 0.5) * 0.5, wp.z * 0.05) - flow * vec2(0.4, 0.5)).r) * smoothstep(0.42, 0.62, f);
-	float lip = smoothstep(0.0, 0.006, deep) * (1.0 - smoothstep(0.008, 0.036, deep + (f - 0.5) * 0.09)) * smoothstep(0.34, 0.56, f);
-	white = mix(white * (1.0 - 0.8 * silt), max(ropes * 0.26, lip * 0.5), silt);
+	white *= 1.0 - 0.8 * silt;
 	float eddies = mix(1.0, 0.82 + 0.42 * smoothstep(0.3, 0.75, streak) + 0.4 * (f - 0.5), silt);
 	NORMAL_MAP = mix(n1, n2, 0.5);
 	ALBEDO = mix(mix(shallow_col, deep_col, known) * eddies, mix(vec3(0.42, 0.50, 0.46), vec3(0.5, 0.36, 0.22), silt), white);
-	if (silt > 0.5) { // the grey sky lies on it in torn, running patches
-		vec3 ray = reflect(normalize(wp - CAMERA_POSITION_WORLD), normalize(vec3((n1.xy + n2.xy - 1.0) * 0.5, 1.0).xzy));
-		float cloud = texture(foam, ray.xz / max(ray.y, 0.25) * 0.10 - flow * 0.05 + wp.xz * vec2(0.035, 0.012)).r;
-		ALBEDO += vec3(0.085, 0.094, 0.094) * smoothstep(0.40, 0.78, cloud) * (1.0 - white);
-	}
 	NORMAL_MAP_DEPTH = 0.55;
 	ROUGHNESS = 0.16 + white * 0.5;
 	SPECULAR = 0.35;
+	if (silt > 0.5) {
+		// a torrent is known by its threads of froth, its dark troughs and the scum it pushes up the banks
+		float metres = deep * 5.0;
+		vec2 run = vec2(wp.x * 0.13, wp.z * 0.045) - flow * vec2(0.2, 0.6);
+		vec2 bend = (n1.xy - 0.5) * 0.10;
+		float a = texture(foam, run + bend).r;
+		float b = texture(foam, run * 2.6 - bend * 1.4 + 0.37).r;
+		float threads = smoothstep(0.972, 0.998, 1.0 - abs(a - 0.5)) * smoothstep(0.50, 0.68, b);
+		float lap = 0.09 + 0.05 * sin(TIME * 1.3 + wp.x * 0.7 + wp.z * 0.5) + (f - 0.5) * 0.3;
+		float scum = (1.0 - smoothstep(lap, lap + 0.14, metres)) * smoothstep(0.30, 0.55, b);
+		float froth = clamp(threads * 0.55 + scum * 0.6, 0.0, 0.7);
+		float swell = smoothstep(0.30, 0.70, a * 0.7 + b * 0.3);
+		// the bright gaps of the clouds, broken by the waves
+		vec3 to_eye = normalize(CAMERA_POSITION_WORLD - wp);
+		vec2 up = (wp.xz * 0.35 - to_eye.xz / max(to_eye.y, 0.2) * 0.9 + (n1.xy + n2.xy - 1.0) * 2.6) * 0.10;
+		float gap = smoothstep(0.45, 0.68, texture(foam, up).r);
+		ALBEDO = mix(mix(deep_col * 0.7, shallow_col * 0.95, swell), vec3(0.40, 0.33, 0.24), froth);
+		EMISSION = vec3(0.17, 0.18, 0.17) * gap * (0.35 + 0.65 * pow(1.0 - to_eye.y, 2.0)) * (1.0 - froth) * (1.0 - 0.85 * weather.w);
+		NORMAL_MAP_DEPTH = 0.9;
+		ROUGHNESS = mix(0.12, 0.7, froth);
+		SPECULAR = 0.5;
+	}
 	ALPHA = mix(mix(0.55, 0.84 * smoothstep(0.0, 0.035, deep), silt), 0.97, deep);
 }
 """

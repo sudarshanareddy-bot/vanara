@@ -128,11 +128,14 @@ func _light() -> void:
 
 
 func _heavy() -> void:
-	await _stand()
-	var d := _foe(Vector3(0, 0, 5))
-	await _press("s_heavy")
-	await _wait(0.9)
-	var quick := 500.0 - d.hp
+	var d: SliceDemon
+	var quick := 500.0
+	for i in 3: # a lucky blow does twice as much: the plainest of three counts
+		await _stand()
+		d = _foe(Vector3(0, 0, 5))
+		await _press("s_heavy")
+		await _wait(0.9)
+		quick = minf(quick, 500.0 - d.hp)
 	t._check(quick > 20.0, "a heavy blow lands (%.0f)" % quick)
 	await _stand()
 	d = _foe(Vector3(0, 0, 5))

@@ -129,7 +129,7 @@
 			"after": "wedges",
 			"main": true,
 			"done": {"title": "The bridge rings", "lore": "From shore to shore the whole host hears it, and falls silent."},
-			"at": [0, 78],
+			"at": [0, 81],
 			"what": "stone",
 			"name": "The keystone",
 			"hp": 340,

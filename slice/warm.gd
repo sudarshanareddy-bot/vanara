@@ -24,9 +24,9 @@ static func run(level: SliceLevel) -> void:
 	w.position = Vector3(0, 0, -3.0)
 	w.scale = Vector3.ONE * 0.004
 	w._make()
-	hold(w)
 	for i in PICTURES:
 		await level.get_tree().process_frame
+	hold(w) # only now: things take on their flat planes a picture after they appear (poly_game.gd)
 	await w._walk_through()
 	if is_instance_valid(w):
 		w.queue_free()
@@ -36,6 +36,7 @@ func _make() -> void:
 	_people()
 	_effects()
 	_gods()
+	_things()
 	lv.audio.fetch()
 	if not lv.plan.boss.is_empty():
 		lv.arena.warm(self)
@@ -202,5 +203,55 @@ func _gods() -> void:
 		_show(quad, SliceGodFx._mat(k, Color(0, 0, 0, 0)))
 	for k in ["beam", "sign", "stroke", "shaft", "dawn", "glow"]:
 		_show(quad, SliceGodFx._mat(k, Color(0, 0, 0, 0), "blend_add"))
+	_show(SliceGodFx._front(60.0), SliceGodFx._mat("front", Color(0, 0, 0, 0))) # these lie on shapes of their own
+	_show(SliceGodFx._streams(), SliceGodFx._mat("gust", Color(0, 0, 0, 0)))
+	for k in ["dawn", "stroke"]:
+		_show(_bare(), SliceGodFx._mat(k, Color(0, 0, 0, 0), "blend_add"))
+	_show(_bare(), SliceStealthView.fan_mat())
 	var sea := SliceGodFx.sea(lv, Vector3.ZERO, 0.01, Vector3.ONE)
 	sea.reparent(self, false)
+
+
+## One triangle that knows no more than where it lies in the picture.
+func _bare(sided := false) -> ArrayMesh:
+	var t := SurfaceTool.new()
+	t.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for p: Vector2 in [Vector2(0, 0), Vector2(1, 0), Vector2(0, 1)]:
+		t.set_uv(p)
+		if sided:
+			t.set_normal(Vector3.BACK)
+		t.add_vertex(Vector3(p.x, p.y, 0.0))
+	t.index()
+	return t.commit()
+
+
+# ------------------------------------------------------------------ what lies about, is lit, thrown or worn
+func _things() -> void:
+	for id: String in SliceBag.read().goods:
+		add_child(SliceGoods.make(id))
+	_show(QuadMesh.new(), SliceLamp.burning())
+	var fire := SliceFlames.over([Vector3.ZERO], 0.01)
+	fire.top_level = false
+	add_child(fire)
+	add_child(SliceDemon.smoke_ring(Color(0.25, 0.08, 0.35, 0.6), 0.6))
+	var said := JSON.stringify(lv.plan.d)
+	if said.contains("\"alike\""):
+		add_child(SliceAlike.smoke())
+	if lv.plan.boss.is_empty():
+		return
+	var book := SliceBoss.read(lv.plan.boss.file)
+	if book.has("route"): # where he can be held and struck
+		for code: String in [SliceGiant.WOUND, SliceGiant.HOLD]:
+			for mesh: Mesh in [SphereMesh.new(), _bare(true)]:
+				var m := ShaderMaterial.new()
+				m.shader = SliceArena._made(code)
+				_show(mesh, m)
+	var thrown := {}
+	for m: Dictionary in book.get("moves", {}).values():
+		if m.get("what", "stone") != "arrow":
+			thrown[m.get("what", "stone")] = true
+	for what: String in thrown:
+		if what == "timber":
+			add_child(lv.young_palm(4.4))
+		else:
+			add_child(SliceProps.make(what))

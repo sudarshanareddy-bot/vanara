@@ -111,7 +111,7 @@ const EARTH := {
 	"mud": [Color(0.27, 0.19, 0.12), Color(0.20, 0.14, 0.09)],
 	"stone": [Color(0.62, 0.60, 0.55), Color(0.50, 0.48, 0.44)],
 	"sand": [Color(0.82, 0.72, 0.52), Color(0.72, 0.60, 0.42)],
-	"ash": [Color(0.27, 0.25, 0.24), Color(0.18, 0.17, 0.17)],
+	"ash": [Color(0.58, 0.51, 0.45), Color(0.45, 0.39, 0.35), Color(0.65, 0.57, 0.51)], # as the scorched ground is painted, not black
 }
 
 

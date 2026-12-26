@@ -230,13 +230,13 @@ bring their own `guards`, `trees`, `rocks`, `hides`, `clear`, `fires`, `stakes`.
 | `type` | He must | Its own keys |
 |---|---|---|
 | `reach` | get there | `up`: metres above the ground |
-| `fight` | drive the guards out | `guards`, `late` true: they appear only once the step before is done |
-| `marks` | touch every mark | `marks` `[x,z,height]`, `what` garland or mango, `secs` (0: no hurry) |
+| `fight` | drive the guards out | `guards`, `late` true: they appear only once the step before is done (use it when a quiet talk stands on the same ground) |
+| `marks` | touch every mark | `marks` `[x,z,height]`, `what` garland, mango, scared, sleepers, dolphin (caught in a net in shallow water) or a prop; the full list is at the top of `slice/tasks/marks.gd`; `secs` (0: no hurry) |
 | `chase` | bring the runner down | `kind`, `at`, `path`, `pace`, `blows`, `ambush` `[path point, kind, x,z]`, `says` |
 | `escort` | bring somebody home | `name`, `look`, `at`, `path`, `hp`, `waves` `{at: path point, guards: [[kind,x,z]]}`, `asks`, `thanks` |
-| `defend` | keep a thing whole | `what` lamp, stone or hut, `at`, `hp`, `every`, `waves` `[[[kind,x,z], ...], ...]` |
+| `defend` | keep a thing whole | `what` lamp, campfire, banner, stone or hut (put a hut there yourself), `at`, `hp`, `every`, `waves` `[[[kind,x,z], ...], ...]` |
 | `alike` | find the real one among false ones | `rounds` `[{at, sign, foes}]`, `look`; sign is `shadow`, `smoke` or `eyes` |
-| `carry` | carry things to their places | `items`, `to` `[x,z,height]`, `what`, `makes` (pyre, steps, boat, fire or nothing), `fades`, `more`, `in_order`, `pace` |
+| `carry` | carry things to their places | `items`, `to` `[x,z,height]`, `what`, `makes` (pyre, steps, boat, fire, sea: living things that swim away, or nothing), `raised` (metres: each waits on a stone above the water), `fades`, `more`, `in_order`, `pace` |
 | `gift` | pray, and be lent a god's power | `gives`: a name in `slice/gifts/gifts.json` |
 | `line` | push a battle line forward | `from`, `to`, `kinds`, `most`, `need` |
 | `flight` | fly through rings on wings | `rings` `[x,z,height]`, `foe`, `bolts` |
@@ -310,7 +310,17 @@ numbers of every boss. `python3 tools/levels/make.py [c5_ ...]` writes them to
   joins the journey by itself (`slice/campaign.gd`).
 - Temples: `L.temples((station, kind, size), ...)` finds room for them; all kinds are in
   `docs/TEMPLES.md`.
-- Bosses: `slice/boss/lord.gd` explains every key at its top. `bare`: he fights with his
+- A road across the sea (realm `bridge`, `slice/causeway.gd`): `land.road` `[[x, z, half width], ...]`
+  is the only dry ground; blocks lie along both sides by themselves. `landfall`: beyond this z no
+  blocks, there the coast begins. `land.grows` `{"from": [x, z], "to": z, "half": m, "while": step id}`:
+  while that step is played, stones fly in and the road grows; keep fights off that piece.
+- A flood (`tides`, read by `slice/events.gd`): each has `when`, `level`, `secs`, and `then`
+  `[level, seconds]` for the way back. `silt` true: brown water that carries leaves and timber by.
+- Bosses: `slice/boss/lord.gd` explains every key at its top. In a stage: `wears` gives him another
+  body and weapons, `stays_him` holds Angada's hand for a moment (he faces somebody dear to him).
+  `end` "hollow": the face breaks and nobody was behind it.
+- Effects that appear in play must be known to `slice/warm.gd` or `slice/rehearsal.gd`, or the game
+  stops for a moment when they first show. Never write a file in play: `SliceScribe.later()`. `bare`: he fights with his
   hands. `lends`: the one gift he holds in that stage. `slice/boss/giant.gd`: giants to climb.
 
 Checks for one level: `-- --slice-tests part=plan level=<id>` (can everything be reached),

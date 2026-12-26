@@ -238,9 +238,12 @@ func _orig_tex() -> Texture2D:
 	return null
 
 
+static var _flesh: Shader
+
 static func _flesh_mat(base: Color, glow: Color, energy: float, metal := 0.1, tex: Texture2D = null) -> ShaderMaterial:
-	var sh := Shader.new()
-	sh.code = """
+	if _flesh == null: # one for all of them, prepared once
+		_flesh = Shader.new()
+		_flesh.code = """
 shader_type spatial;
 uniform vec4 base : source_color;
 uniform vec4 glow : source_color;
@@ -273,7 +276,7 @@ void fragment() {
 }
 """
 	var m := ShaderMaterial.new()
-	m.shader = sh
+	m.shader = _flesh
 	m.set_shader_parameter("base", base)
 	m.set_shader_parameter("glow", glow)
 	m.set_shader_parameter("energy", energy)
@@ -380,6 +383,12 @@ func _hood() -> void:
 
 
 func _smoke_aura(col: Color, size: float) -> Node3D:
+	var p := smoke_ring(col, size)
+	add_child(p)
+	return p
+
+
+static func smoke_ring(col: Color, size: float) -> GPUParticles3D:
 	var pm := ParticleProcessMaterial.new()
 	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_RING
 	pm.emission_ring_axis = Vector3.UP
@@ -396,7 +405,6 @@ func _smoke_aura(col: Color, size: float) -> Node3D:
 	pm.scale_curve = SliceFx.curve_tex([Vector2(0, 0.5), Vector2(1, 1.2)])
 	pm.color_ramp = SliceFx.ramp([Color(col, 0), col, Color(col, 0)], [0, 0.3, 1])
 	var p := SliceFx.particles(int(18 * size), 2.0, 1.0 * size, SliceFx.billboard_mat(SliceFx.smoke_tex(), false), pm)
-	add_child(p)
 	return p
 
 
@@ -479,7 +487,13 @@ func nudge(v: Vector3) -> void:
 
 ## Rakshasas spring up and down cliffs after him.
 func _start_leap(to: Vector3) -> void:
-	_leap = [position, to, 0.55 + position.distance_to(to) * 0.035]
+	var arc := 1.4 + absf(to.y - position.y) * 0.35
+	for i in range(1, 10): # high enough to clear the steps and roofs on the way
+		var k := i / 10.0
+		var on := position.lerp(to, k)
+		var over: float = level.world.floor_at(Vector3(on.x, maxf(position.y, to.y), on.z), 4.0, false).y
+		arc = maxf(arc, minf((over + 0.25 - on.y) / sin(k * PI), 6.0))
+	_leap = [position, to, 0.55 + position.distance_to(to) * 0.035 + (arc - 1.4) * 0.05, arc]
 	leap_cd = randf_range(3.0, 4.5)
 	stuck_t = 0.0
 	_set_state("leap")
@@ -649,7 +663,7 @@ func tick(dt: float) -> void:
 			var a: Vector3 = _leap[0]
 			var b: Vector3 = _leap[1]
 			position = a.lerp(b, k)
-			position.y += sin(k * PI) * (1.4 + absf(b.y - a.y) * 0.35)
+			position.y += sin(k * PI) * float(_leap[3])
 			position.y = maxf(position.y, level.height_at(position.x, position.z) + 0.35 * sin(k * PI)) # over the brow of a hill, not through it
 			turn_towards(b - a, dt, 12.0)
 			play_clip("Leap_Fly")

@@ -75,7 +75,7 @@ func tick(dt: float) -> bool:
 	h.turn_towards(_man.position - h.position, dt, 6.0)
 	_picture(dt)
 	var k := clampf(1.0 - _t / _wait, 0.0, 1.0)
-	_mark.fill(k)
+	_mark.fill(k * 0.6 if _man is SliceVanara else k)
 	var run := smoothstep(0.45, 1.0, k)
 	var to := _spot + (_from - _spot).normalized() * 1.1
 	_man.position = _from.lerp(to, run)

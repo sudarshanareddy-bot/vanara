@@ -200,6 +200,8 @@ func _build_death() -> void:
 	death_box.add_child(wash)
 	var box := VBoxContainer.new()
 	box.set_anchors_preset(Control.PRESET_FULL_RECT)
+	box.anchor_top = 0.05 # above him: he is seen sinking to his knees
+	box.anchor_bottom = 0.41
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	death_box.add_child(box)
@@ -214,8 +216,8 @@ func _build_death() -> void:
 	band.texture = g
 	band.stretch_mode = TextureRect.STRETCH_SCALE
 	band.anchor_right = 1.0
-	band.anchor_top = 0.28
-	band.anchor_bottom = 0.72
+	band.anchor_top = 0.02
+	band.anchor_bottom = 0.44
 	band.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	death_box.add_child(band)
 	death_box.move_child(band, 1)
@@ -533,8 +535,11 @@ func hurt() -> void:
 func death() -> void:
 	if _death_tw:
 		_death_tw.kill()
+	if _story_tw:
+		_story_tw.kill()
 	_death_tw = create_tween()
-	_death_tw.tween_property(death_box, "modulate:a", 1.0, 1.0)
+	_death_tw.tween_property(story_box, "modulate:a", 0.0, 0.3) # one word at a time
+	_death_tw.parallel().tween_property(death_box, "modulate:a", 1.0, 1.0)
 	_death_tw.tween_interval(1.85) # then dark for a moment: nobody sees him set on his feet again
 	_death_tw.tween_property(fade, "color:a", 1.0, 0.5)
 

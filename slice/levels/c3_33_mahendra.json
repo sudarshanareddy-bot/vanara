@@ -73,7 +73,7 @@
 			"main": true,
 			"done": {"title": "The hermits are safe", "lore": "At the foot of the mountain they sit down again, and take up their prayer for Hanuman."},
 			"name": "Old hermit",
-			"look": "runner",
+			"look": "prince",
 			"tint": "d8d2c8",
 			"at": [8.0, 34.0],
 			"path": [[11.0, 25.0], [14.0, 16.0], [7.0, 8.0], [0.0, 0.0]],
