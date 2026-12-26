@@ -199,7 +199,28 @@ static func parts(kind: String) -> Array:
 			return [["hull", [4.6, 1.3, 0.75], [0, 0.0, 0], DARK.lerp(WOOD, 0.45), [0, 0, 4]], ["box", [1.05, 0.06, 0.26], [0, 0.5, -0.8], WOOD, []], ["box", [1.15, 0.06, 0.26], [0, 0.48, 0.1], WOOD, []], ["box", [1.0, 0.06, 0.26], [0, 0.5, 1.0], WOOD, []],
 				["rod", [0.03, 0.03, 2.9], [0.28, 0.6, 0.1], WOOD.lightened(0.1), [90, 6, 0]], ["rod", [0.03, 0.03, 2.9], [-0.3, 0.6, 0.0], WOOD.lightened(0.1), [90, -5, 0]]]
 		"wreck":
-			return [["box", [1.6, 0.18, 0.5], [0, 0.2, 0], WOOD, [0, 20, 12]], ["box", [1.2, 0.14, 0.4], [0.3, 0.42, 0.2], DARK, [10, -30, -8]], ["rod", [0.06, 0.06, 1.6], [-0.3, 0.6, 0], DARK, [0, 0, 55]]]
+# a supply cart, burnt and broken down over its lost wheel
+			var out := [["box", [0.06, 0.34, 1.9], [0.62, 0.62, 0], DARK, [0, 0, 14]], ["box", [0.06, 0.34, 1.2], [-0.66, 0.34, -0.34], WOOD.darkened(0.35), [0, 6, 14]], ["rod", [0.05, 0.04, 1.9], [0.42, 0.42, -1.75], WOOD.darkened(0.2), [80, 6, 0]], ["rod", [0.05, 0.02, 0.9], [-0.42, 0.22, -1.3], DARK, [84, -14, 0]],
+				["ring", [0.56, 0.055], [0.84, 0.58, 0.25], WOOD.darkened(0.25), [0, 0, 96]], ["ring", [0.56, 0.055], [-1.55, 0.07, 0.7], DARK, [5, 0, 3]]]
+			for i in 5: # planks of the bed, one gone, one sprung
+				if i != 3:
+					out.append(["box", [0.23, 0.05, 1.86 - 0.5 * (i % 2)], [-0.5 + i * 0.26, 0.32 + i * 0.065, 0.1 * (i % 3)], [WOOD, DARK, WOOD.darkened(0.3)][i % 3], [0, 3.0 * (i - 2), 14]])
+			for i in 3:
+				out.append(["rod", [0.025, 0.025, 1.04], [0.84, 0.58, 0.25], WOOD.darkened(0.25), [60.0 * i, 0, 6]])
+				out.append(["rod", [0.025, 0.025, 1.04], [-1.55, 0.08, 0.7], DARK, [90, 60.0 * i + 10, 0]])
+			return out
+		"siege_ladder", "siege_ladder_broken": # bamboo and bark rope, leaning on the wall behind it
+			var whole := kind == "siege_ladder"
+			var tall := 9.6 if whole else 5.2
+			var out := []
+			for side in [-1, 1]:
+				var l: float = tall if side < 0 or whole else tall - 1.3
+				out.append(["rod", [0.055, 0.075, l], [side * 0.36, l * 0.5 * cos(0.27), -1.35 + l * 0.5 * sin(0.27)], WOOD.lightened(0.12), [rad_to_deg(0.27), 0, 0]])
+			for i in int(tall / 0.62):
+				if whole or not i in [3, 6]:
+					var at := 0.45 + i * 0.62
+					out.append(["rod", [0.032, 0.032, 0.86], [0, at * cos(0.27), -1.35 + at * sin(0.27)], WOOD, [0, 0, 90 + (i * 37 % 7 - 3)]])
+			return out
 		"pool", "pool_ice": # black water in a rim of stones; and the same frozen over
 			var ice := kind == "pool_ice"
 			var out := [["rod", [1.3, 1.3, 0.16], [0, 0.02, 0], Color(0.72, 0.88, 0.95) if ice else Color(0.012, 0.02, 0.03), []]]

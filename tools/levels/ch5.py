@@ -113,6 +113,22 @@ def firstday():
     L = Level("c5_67_firstday", 67, 5, "The Gates of Lanka Open", [(0, 0, 9), (4, 24, 10), (-4, 48, 10), (0, 76, 13)], realm="field", sky=("morning", "clear"),
               source="Valmiki, Yuddha Kanda 43 and 44", intro="The four gates of Lanka open, and the armies of the night come out. The earth shakes beneath their feet.", goal="Hold the southern gate")
     gate(L, 3, 26)
+    # the wall of Lanka runs along the whole field: he fights under it from the first step
+    line, foot = [(10.0, -14), (11.0, 2), (15.0, 24), (9.0, 46), (18.5, 62), (18.5, 98)], []
+    for a, b in zip(line, line[1:]):
+        n = math.hypot(b[0] - a[0], b[1] - a[1])
+        u, many = ((b[0] - a[0]) / n, (b[1] - a[1]) / n), max(1, round(n / 9.6))
+        yaw = math.atan2(-u[1], u[0])
+        L.d["buildings"].append(["lanka_tower", round(a[0] + 3.2, 1), a[1], -1.57, 0.8])
+        for k in range(many):
+            x, z = a[0] + u[0] * n * (k + 0.5) / many, a[1] + u[1] * n * (k + 0.5) / many
+            L.d["buildings"].append(["lanka_wall", round(x, 1), round(z, 1), round(yaw, 2), 1.0])
+            L.keep.append([x, z, 5.0])
+            L.meadows.append([round(x - 6, 1), round(z, 1), 5.5])
+            foot.append((x - u[1] * 1.9, z + u[0] * 1.9, math.degrees(yaw)))
+    L.d["litter"] = [["siege_ladder" + ("_broken" if n % 3 == 1 else ""), round(x, 1), round(z + 2.0 * (n % 3 - 1), 1), round(turn + 180 + 7 * (n % 3 - 1))] for n, (x, z, turn) in enumerate(foot[:-2])]
+    L.d["litter"] += [["fire", round(x - 1.6, 1), round(z - 3.6, 1), 0] for x, z, _ in foot[1:-2:2]] + [["wreck", 6, 11, 40], ["chariot", 9, 33, 200], ["wreck", 11, 57, 110]]
+    L.d["land"] = {"middle": [-4.0, 43.0], "half": [40.0, 74.0]}
     L.lamp("camp", "The Southern Camp", 0, 6, 1)
     L.lamp("middle", "The Middle of the Field", 2, 6, -4)
     L.folk(0, ARMY, 7, turn=150, arc=220)
@@ -125,7 +141,7 @@ def firstday():
     ], calls="My prince! They are opening the gate!", others=[("laghu", -2.2, 2.2)])
     L.leave("nila", "laghu")
     L.step("line", "push", "The Southern Line", 1, "Push the enemy line back to the gate", **{"from": L.at(0, 0, 6), "to": L.at(2, 0, 2)}, wide=13, kinds=["warrior", "warrior", "scout", "archer"], most=4, need=12, done=("They give ground", "For a thousand years no enemy has driven the host of Lanka back towards its own walls."))
-    L.remedy("healer", "Sushena on the Field", 1, "Help the healer", makes="balm", dx=-5, dz=0, hurt=((-7.5, 3, 60), (-4, 4.5, 170), (-8, -3, 40), (-3.5, -4, 330)), plants=(("k_banyan", 9, 6, 9.0), ("k_banana", 9, -5, 2.6)),
+    L.remedy("healer", "Sushena on the Field", 1, "Help the healer", makes="balm", dx=-5, dz=0, hurt=((-7.5, 3, 60), (-4, 4.5, 170), (-8, -3, 40), (-3.5, -4, 330)), plants=(("k_banyan", -14, 10, 9.0), ("k_banana", -11, -9, 2.6)),
              says="Look at them, child. Four, and it is not yet noon. I need the milk of the banyan, and a broad leaf to spread it on.",
              learns="The sap closes what iron has opened. Keep some with you: it heals slowly, but it goes on healing while you fight.",
              thanks="They will stand in the line again before evening. Now go and make fewer of them for me.", intro="Sushena, the physician of the host, kneels between the fallen.", done=("Four more shields in the line", "He closes his satchel, and is already looking for the next one."))
