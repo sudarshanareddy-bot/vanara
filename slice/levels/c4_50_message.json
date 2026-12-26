@@ -141,7 +141,7 @@
 			"done": {"title": "He eats", "lore": "He gives thanks before he does so, in the words of a priest. Then he seems to remember what he is."},
 			"items": [[6, 31], [1, 59]],
 			"to": [[-14, 48, 0]],
-			"what": "jar",
+			"what": "meal",
 			"name": "Food and water",
 			"pace": 0.85,
 			"clear": [[-14, 46, 7]]

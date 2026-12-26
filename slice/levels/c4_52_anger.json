@@ -68,7 +68,8 @@
 			"after": "t_bow",
 			"main": true,
 			"done": {"title": "They run", "lore": "Behind them the sea rises like a wall, and the sky goes dark at noon."},
-			"what": "scared",
+			"what": "sleepers",
+			"stays": 0.8,
 			"marks": [[-11, 23], [-4, 20], [1, 39], [7, 38]],
 			"each": [
 				["Sleeper", "My prince! What is that light?"],

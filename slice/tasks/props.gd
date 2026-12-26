@@ -169,6 +169,52 @@ static func parts(kind: String) -> Array:
 				["rod", [0.03, 0.03, 2.9], [0.28, 0.6, 0.1], WOOD.lightened(0.1), [90, 6, 0]], ["rod", [0.03, 0.03, 2.9], [-0.3, 0.6, 0.0], WOOD.lightened(0.1), [90, -5, 0]]]
 		"wreck":
 			return [["box", [1.6, 0.18, 0.5], [0, 0.2, 0], WOOD, [0, 20, 12]], ["box", [1.2, 0.14, 0.4], [0.3, 0.42, 0.2], DARK, [10, -30, -8]], ["rod", [0.06, 0.06, 1.6], [-0.3, 0.6, 0], DARK, [0, 0, 55]]]
+		"pool", "pool_ice": # black water in a rim of stones; and the same frozen over
+			var ice := kind == "pool_ice"
+			var out := [["rod", [1.3, 1.3, 0.16], [0, 0.02, 0], Color(0.72, 0.88, 0.95) if ice else Color(0.012, 0.02, 0.03), []]]
+			for i in 11:
+				var a := TAU * i / 11.0 + 0.2 * sin(i * 3.0)
+				out.append(["rock", [0.24 + 0.09 * sin(i * 2.3), i % 5], [cos(a) * 1.38, 0.04, sin(a) * 1.38], STONE.darkened(0.45), [0, i * 50.0, 0]])
+				if ice and i % 2 == 0:
+					out.append(["box", [0.5, 0.05, 0.34], [cos(a) * 0.75, 0.13, sin(a) * 0.75], Color(0.86, 0.95, 1.0), [6.0 * sin(i), i * 37.0, 5.0 * cos(i)]])
+			return out
+		"thread": # a stake of black wood, cords of shadow drawn tight from it to the ground
+			var out := [["rod", [0.1, 0.05, 1.7], [0, 0.85, 0], Color(0.03, 0.025, 0.035), [0, 0, 4]], ["ball", [0.12], [-0.05, 1.62, 0], Color(0.22, 0.05, 0.28), []]]
+			for i in 5:
+				var a := TAU * i / 5.0
+				out.append(["rod", [0.022, 0.022, 2.0], [cos(a) * 0.62, 0.78, sin(a) * 0.62], Color(0.05, 0.02, 0.08), [0, -rad_to_deg(a), 39]])
+			return out
+		"seal": # a pillar of Maya's gold with a sun upon it
+			var gold := Color(0.92, 0.66, 0.2)
+			var out := [["box", [0.62, 0.16, 0.62], [0, 0.08, 0], STONE, []], ["rod", [0.2, 0.16, 0.8], [0, 0.55, 0], STONE.lightened(0.08), []], ["rod", [0.46, 0.46, 0.1], [0, 1.3, 0], gold, [90, 0, 0]], ["rod", [0.2, 0.2, 0.16], [0, 1.3, 0], RED, [90, 0, 0]], ["ring", [0.4, 0.03], [0, 1.3, 0.05], gold.darkened(0.35), [90, 0, 0]]]
+			for i in 8:
+				var a := TAU * i / 8.0
+				out.append(["box", [0.12, 0.12, 0.07], [cos(a) * 0.5, 1.3 + sin(a) * 0.5, 0], gold.lightened(0.1), [0, 0, rad_to_deg(a) + 45.0]])
+			return out
+		"gold_leaf": # three leaves of beaten gold on one stalk
+			var gold := Color(0.98, 0.74, 0.22)
+			var out := [["rod", [0.03, 0.02, 0.7], [0, 0.35, 0], gold.darkened(0.3), []]]
+			for i in 3:
+				var a := 120.0 * i
+				var to := Vector3(0, 0, 1).rotated(Vector3.UP, deg_to_rad(a))
+				out.append(["ball", [0.34, 0.07], [to.x * 0.34, 0.78, to.z * 0.34], gold, [-26, a, 0]])
+			return out
+		"wedge": # a wooden wedge standing on its point, an iron band round its head
+			return [["rod", [0.12, 0.3, 1.25], [0, 0.6, 0], WOOD.lightened(0.12), []], ["ring", [0.33, 0.04], [0, 1.08, 0], IRON, []], ["rod", [0.29, 0.29, 0.04], [0, 1.24, 0], WOOD.lightened(0.3), []]]
+		"post": # a mooring post with a rope round it
+			return [["rod", [0.2, 0.22, 1.5], [0, 0.75, 0], WOOD, []], ["ring", [0.29, 0.045], [0, 1.0, 0], CLOTH, [6, 0, 0]], ["ring", [0.29, 0.045], [0, 1.09, 0], CLOTH.darkened(0.12), [-5, 0, 4]], ["ring", [0.29, 0.045], [0, 1.18, 0], CLOTH, []], ["rod", [0.21, 0.21, 0.03], [0, 1.51, 0], WOOD.lightened(0.25), []]]
+		"lances": # planted in the ground, points towards him who comes
+			var out := []
+			for i in 7:
+				var x := (i - 3) * 0.32
+				var lean := 14.0 * sin(i * 2.1)
+				out.append(["rod", [0.03, 0.025, 2.5], [x, 1.2, 0.1 * sin(i * 3.0)], WOOD, [16.0 + 5.0 * cos(i * 1.7), 0, lean]])
+				var tip := Vector3(0, 1.38, 0).rotated(Vector3.BACK, deg_to_rad(lean)).rotated(Vector3.RIGHT, deg_to_rad(16.0 + 5.0 * cos(i * 1.7)))
+				out.append(["rod", [0.07, 0.0, 0.34], [x + tip.x, 1.2 + tip.y, 0.1 * sin(i * 3.0) + tip.z], Color(0.55, 0.56, 0.6), [16.0 + 5.0 * cos(i * 1.7), 0, lean]])
+			out.append(["rod", [0.06, 0.06, 2.3], [0, 0.55, 0], DARK, [0, 0, 90]])
+			return out
+		"meal": # bread in a cloth, and a jar of water
+			return [["ball", [0.24, 0.4], [-0.2, 0.22, 0], CLAY, []], ["ring", [0.13, 0.03], [-0.2, 0.43, 0], CLAY.darkened(0.2), []], ["rod", [0.26, 0.3, 0.1], [0.28, 0.06, 0], CLOTH, []], ["ball", [0.15, 0.13], [0.22, 0.16, 0.06], Color(0.72, 0.48, 0.24), []], ["ball", [0.15, 0.13], [0.38, 0.15, -0.06], Color(0.66, 0.42, 0.2), []], ["ball", [0.14, 0.12], [0.3, 0.25, 0], Color(0.76, 0.52, 0.28), []]]
 		"plate":
 			return [["rod", [1.05, 1.0, 0.14], [0, 0.05, 0], BRASS.darkened(0.25), []], ["ring", [0.75, 0.05], [0, 0.13, 0], BRASS, []]]
 		"stone":

@@ -191,6 +191,7 @@
 			"main": true,
 			"done": {"title": "Four stand, and then twelve", "lore": "Each one who turns shames another into turning."},
 			"what": "scared",
+			"stays": 4.5,
 			"marks": [[8, 22], [16, 21], [12, 25], [5, 34]],
 			"each": [
 				["Runner", "He is as large as a mountain!"],
@@ -232,6 +233,7 @@
 			"main": true,
 			"done": {"title": "The host has turned", "lore": "From one wing to the other they are shouting the name of the son of Vali."},
 			"what": "scared",
+			"stays": 4.5,
 			"marks": [[-18, 57], [-10, 57], [-14, 51], [-5, 43], [-14, 59]],
 			"each": [
 				["Soldier", "How shall we ever face our children?"],

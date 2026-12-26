@@ -132,7 +132,7 @@
 			"after": "guards",
 			"main": true,
 			"done": {"title": "Five leaves, five notes", "lore": "Together they are a song that a builder made for the one he loved. A stone slides away."},
-			"what": "plate",
+			"what": "gold_leaf",
 			"marks": [[0, 66], [8, 66], [4, 69], [-10, 75], [-15, 80]],
 			"intro": "The path ends at a blank wall. In the grass lie leaves of gold, and each of them rings when it is touched.",
 			"clear": [[4, 64, 8]]
