@@ -513,6 +513,7 @@ uniform sampler2D ba : source_color, repeat_enable, filter_linear_mipmap_anisotr
 uniform sampler2D bn : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D mask : repeat_enable, filter_linear_mipmap;
 #include "res://slice/granite.gdshaderinc"
+uniform float bare = 0.0; // 1 under the earth: naked rock
 uniform vec3 low_a : source_color = vec3(0.15, 0.24, 0.07); // the same greens as grass.gdshader
 uniform vec3 low_b : source_color = vec3(0.29, 0.37, 0.11);
 uniform vec3 earth_tint = vec3(1.0);
@@ -537,7 +538,7 @@ void fragment() {
 	float path = smoothstep(0.3, 0.7, pc.x * (1.0 - regrown * 0.8) - pc.z * 0.62 * (1.0 - pc.y) - smoothstep(0.42, 0.72, texture(mask, wp.zx * 0.052 + 0.3).r) * 0.75 * (1.0 - 0.85 * pc.x * pc.x) * (1.0 - pc.y) + (m - 0.5) * 0.9 + (texture(mask, wp.xz * 0.21).r - 0.5) * 0.5);
 	// fine speckle turns to static at this height, so the photos only shade a painted colour
 	float g_lum = dot(texture(ga, uv, 1.2).rgb, vec3(0.33));
-	vec3 green = mix(low_a, low_b, smoothstep(0.3, 0.7, m)) * mix(0.5, 1.0, smoothstep(0.03, 0.3, g_lum));
+	vec3 green = mix(low_a, low_b, smoothstep(0.3, 0.7, m)) * mix(0.5, 1.0, smoothstep(0.03, 0.3, g_lum)) * mix(1.0, g_lum * 2.6, bare);
 	vec3 pt = texture(pa, uv * 0.6, 1.0).rgb;
 	vec3 earth = mix(vec3(dot(pt, vec3(0.33))) * vec3(1.35, 0.72, 0.42), pt, 0.45) * mix(0.62, 0.95, smoothstep(0.3, 0.7, texture(mask, wp.xz * 0.075).r));
 	earth *= earth_tint;
@@ -628,8 +629,10 @@ void fragment() {
 """
 	var mat := ShaderMaterial.new()
 	mat.shader = sh
-	mat.set_shader_parameter("ga", _tex("leafy_grass/leafy_grass_diff_1k.jpg"))
-	mat.set_shader_parameter("gn", _tex("leafy_grass/leafy_grass_nor_gl_1k.jpg"))
+	var bare: bool = plan.realm.id == "cave" # nothing has ever grown there
+	mat.set_shader_parameter("bare", 1.0 if bare else 0.0)
+	mat.set_shader_parameter("ga", _tex(SliceBuildings.ROCK if bare else "leafy_grass/leafy_grass_diff_1k.jpg"))
+	mat.set_shader_parameter("gn", _tex(SliceBuildings.ROCK_BUMPS if bare else "leafy_grass/leafy_grass_nor_gl_1k.jpg"))
 	mat.set_shader_parameter("pa", _tex("red_laterite_soil_stones/red_laterite_soil_stones_diff_1k.jpg"))
 	mat.set_shader_parameter("pn", _tex("red_laterite_soil_stones/red_laterite_soil_stones_nor_gl_1k.jpg"))
 	mat.set_shader_parameter("ba", _tex("burned_ground_01/burned_ground_01_diff_1k.jpg"))
@@ -1060,6 +1063,9 @@ func off_the_line(x: float, z: float) -> float:
 func _hides_somebody(x: float, z: float, crown := 1.0) -> bool:
 	if off_the_line(x + 3.5, z + 3.5) < 3.0 + crown:
 		return true
+	for t in plan.d.traps: # no trunk grows through a trap
+		if Vector2(x - t.at[0], z - t.at[1]).length() < 1.3:
+			return true
 	for s in _seen_spots:
 		var v := Vector2(x, z) - s
 		if absf(v.x) > 12.0 or absf(v.y) > 12.0:

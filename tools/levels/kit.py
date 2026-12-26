@@ -571,6 +571,18 @@ class Level:
                     if rng.random() < 0.6 and not walled:
                         d["hills"].append([r1(x + rng.uniform(-1.5, 1.5)), r1(z + rng.uniform(-1.5, 1.5)), r1(r * 0.52), r1(h * 0.75)])
                     n += 1
+        if d["realm"] == "cave":  # spires and columns along the walls, low ones only where the camera looks from
+            r3 = random.Random(s.id + "drip")
+            stood = []
+            for _ in range(900):
+                x, z = mid[0] + r3.uniform(-1, 1) * half[0], mid[1] + r3.uniform(-1, 1) * half[1]
+                gap = s.far(x, z)
+                if not 1.3 < gap < 8 or any(math.hypot(x - q[0], z - q[1]) < 5.2 for q in stood) or any(math.hypot(x - k[0], z - k[1]) < k[2] + 2.5 for k in s.keep):
+                    continue
+                behind = min(s.way, key=lambda w: math.hypot(w[0] - x, w[1] - z))
+                tall = (x - behind[0]) + (z - behind[1]) > 3 and gap > 3
+                stood.append((x, z))
+                d["buildings"].append(["cave_column" if tall and r3.random() < .5 else "dripstone", r1(x), r1(z), round(r3.uniform(0, 6.28), 2), round(r3.uniform(.8, 1.25) if tall else r3.uniform(.5, .75), 2)])
         if d["realm"] == "field": # the war has been here already
             r2 = random.Random(s.id)
             litter = d.get("litter", [])

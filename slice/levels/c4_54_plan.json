@@ -49,10 +49,11 @@
 			"main": true,
 			"done": {"title": "The pier stands", "lore": "Nala writes the name of Rama upon the first stone, and the sea does not wash it away."},
 			"items": [[-4, 4], [4, 4], [0, 6]],
-			"to": [[-2.6, 20, 0.8], [0, 21.6, 1.4], [2.6, 20, 0.8]],
+			"to": [[0, 10.9], [0, 13.0], [0, 15.1]],
+			"site": [0, 11.5, 17.8, 5.4],
 			"what": "block",
 			"name": "Pier stone",
-			"makes": "steps",
+			"makes": "span",
 			"in_order": true,
 			"pace": 0.65,
 			"each": [["nala", "The first. Let it lie deep."], ["nala", "The second. The sea is holding it."], ["nala", "The third. Now, my prince!"]],
@@ -180,7 +181,8 @@
 			[-1.5, 66.0, 4.6],
 			[0, 76, 10.2]
 		],
-		"grows": {"from": [0, 86.4], "to": 97, "half": 4.8, "while": "keystone"}
+		"grows": {"from": [0, 86.4], "to": 97, "half": 4.8, "while": "keystone"},
+		"gap": [11.5, 17.8]
 	},
 	"ending": {
 		"title": "THE FIRST DAY",

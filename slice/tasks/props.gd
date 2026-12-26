@@ -161,7 +161,7 @@ static func parts(kind: String) -> Array:
 				beams.append(["box", [q[4], 0.13, 0.15], [q[0], q[1], q[2]], Color(0.09, 0.065, 0.05), [0, q[3], 5]])
 			return beams
 		"brazier":
-			return [["rod", [0.3, 0.12, 0.3], [0, 0.15, 0], IRON, []], ["rod", [0.06, 0.06, 0.7], [0, 0.5, 0], IRON, []], ["rod", [0.16, 0.42, 0.3], [0, 0.95, 0], BRASS.darkened(0.3), []]]
+			return [["rod", [0.3, 0.12, 0.3], [0, 0.15, 0], IRON, []], ["rod", [0.06, 0.06, 0.7], [0, 0.5, 0], IRON, []], ["rod", [0.16, 0.42, 0.3], [0, 0.95, 0], IRON.darkened(0.45), []]]
 		"fire_basket": # on three iron feet at the corners of Lanka's streets
 			var out := [["rod", [0.42, 0.26, 0.34], [0, 1.28, 0], IRON, []], ["ring", [0.43, 0.035], [0, 1.45, 0], BRASS.darkened(0.2), []], ["ring", [0.24, 0.025], [0, 0.55, 0], IRON, []], ["fire", [0.42], [0, 1.44, 0], RED, []]]
 			for i in 3:

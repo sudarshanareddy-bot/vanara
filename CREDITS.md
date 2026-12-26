@@ -81,7 +81,7 @@ From [Sketchfab](https://sketchfab.com), lightened by tools/prepare_ruins.py. Li
 | [Ancient Rajmahal (royal palace)](https://sketchfab.com/3d-models/abb617d43d73404a9c5b32dd6f671c51) | Pradip8698 | palace tower | CC BY 4.0 |
 | [Candi Prambanan low poly](https://sketchfab.com/3d-models/cdd1b1ad94044be58d5fff6ae2485b37) | imanboer | great temple | CC BY 4.0 |
 
-Made for Vanara by tools/make_temple_pieces.py, our own work, on the Poly Haven rock texture (CC0): mandapa, mandapa_ruin, hill_shrine, lamp_tower, gate_tower, old_temple, slim_tower, well, balance_gate, steps, tank, court_wall, court_wall_broken, cave, lanka_wall, lanka_gate, lanka_tower, lanka_hall.
+Made for Vanara by tools/make_temple_pieces.py, our own work, on the Poly Haven rock texture (CC0): mandapa, mandapa_ruin, hill_shrine, lamp_tower, gate_tower, old_temple, slim_tower, dripstone, cave_column, shrine_1, shrine_2, shrine_3, well, balance_gate, steps, tank, court_wall, court_wall_broken, cave, lanka_wall, lanka_gate, lanka_tower, lanka_hall.
 
 ## Old paintings in the cutscenes and on the lore leaves (v0.17.0)
 

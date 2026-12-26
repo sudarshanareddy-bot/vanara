@@ -908,10 +908,15 @@ def temple_wall(s):
         s.box(0, 0, -.1, .9, .7, .5, rough=.04, at=Matrix.Translation((x, y, -.1)) @ Matrix.Rotation(turn, 4, "Z") @ Matrix.Rotation(.2, 4, "Y"))
 
 
-def tower_shrine(s):
+def tower_shrine(s, upto=4):
     """A small shrine of the southern kind: one room, and a tower of storeys on it."""
     plinth(s, 0, .3, 3.7, 3.7, .9)
     s.solid(0, .3, 2.0, 2.0, -2, .9)
+    for i in range(3):
+        s.box(0, -1.85 - i * .34, -.6, 1.5, .4, .6 + .68 - i * .24)
+        s.solid(0, -1.85 - i * .34, .75, .2, -2, .68 - i * .24)
+    if upto < 2:  # while it is being built: foot, walls, roof, tower
+        return
     z = .9
     s.box(0, 1.85, z, 3.2, .4, 2.3)
     s.solid(0, 1.85, 1.6, .22, z, z + 2.3)
@@ -931,8 +936,13 @@ def tower_shrine(s):
     for x in (-1.2, 0, 1.2):
         s.box(x, 2.07, z, .2, .1, 2.2)
     s.turned(0, .5, [(.34, z), (.34, z + .16), (.24, z + .2), (.24, z + .5), (.2, z + .62), (.05, z + .68)], 16)
+    if upto < 3:
+        return
     eaves(s, 0, .3, 3.2, 3.2, z + 2.34, .42)
     s.solid(0, .3, 1.95, 1.95, z + 2.2, z + 2.55)
+    if upto < 4:
+        s.box(0, .3, z + 2.42, 3.1, 3.1, .12)
+        return
     top, w = z + 2.5, 2.75
     for k in range(3):
         hh = 1.0 - k * .1
@@ -943,9 +953,6 @@ def tower_shrine(s):
     s.turned(0, .3, [(.52, top), (.52, top + .12), (.78, top + .24), (.76, top + .48), (.55, top + .74), (.16, top + .92)], 8, 0, False, math.pi / 8)
     kalasha(s, 0, .3, top + .88, .5, 0)
     s.solid(0, .3, .6, .6, top, top + .9)
-    for i in range(3):
-        s.box(0, -1.85 - i * .34, -.6, 1.5, .4, .6 + .68 - i * .24)
-        s.solid(0, -1.85 - i * .34, .75, .2, -2, .68 - i * .24)
 
 
 def carved_base(s):
@@ -1128,13 +1135,12 @@ def great_vault(s, w, d, z, h, y=0.0):
 def gate_tower(s):
     """Gopuram: the way into a temple town, under five storeys and a barrel roof."""
     y, w, d = .54, 7.7, 4.2
-    s.solid(0, y, w / 2 + .3, d / 2 + .3, -2, .02)
+    s.solid(0, y, 5.0, 4.2, -2, -.1)  # the ground that is levelled for it
     for sx in (-1, 1):  # two piers with the way between them
         x = sx * 2.5
         plinth(s, x, y, 2.5, d, .95)
-        s.solid(x, y, 1.42, d / 2 + .15, -2, .95)
         s.box(x, y, .9, 2.7, d, 3.1, bevel=.02)
-        s.solid(x, y, 1.35, d / 2, .95, 3.4)
+        s.solid(x, y, 1.4, d / 2 + .05, -2, 3.25)
         for q in (-1, 1):  # door posts, and a river goddess's place beside them
             pillar(s, sx * 1.18, y + q * (d / 2 + .02), .1, 3.2, .16)
     bay_wall(s, w, d, .95, 2.9, y, gap=1.3)
@@ -1143,10 +1149,9 @@ def gate_tower(s):
         s.box(0, y + q * (d / 2 + .1), 3.3, 2.7, .16, .3)
         o = Matrix.Translation((0, y + q * (d / 2 + .1), 3.78)) @ Matrix.Rotation(math.pi / 2 * -q, 4, "X")
         s.turned(0, 0, [(.24, -.02), (.24, .1), (.14, .16)], 12, at=o)
-    s.solid(0, y, w / 2, d / 2, 3.2, 4.2)
     eaves(s, 0, y, w, d, 4.0, .5)
     s.slabs(0, y, [(w + .3, d + .3, 4.1), (w + .3, d + .3, 4.35)])
-    s.solid(0, y, w / 2 + .15, d / 2 + .15, 4.0, 4.35)
+    s.solid(0, y, w / 2 + .15, d / 2 + .15, 3.2, 4.35)
     garland(s, w + .2, d + .2, 4.35, 1.05, y)
     z, w, d = rising(s, 6.5, 3.3, 4.35, [(2.2, 5.6, 2.75), (2.0, 4.8, 2.3), (1.8, 4.1, 1.95), (1.6, 3.6, 1.7)], y)
     great_vault(s, w, d, z, 2.9, y)
@@ -1155,13 +1160,12 @@ def gate_tower(s):
 def old_temple(s):
     """A great temple tower that the forest has had for a thousand years: whole at the foot,
     gaps in its rows of small shrines, and its crown fallen."""
-    plinth(s, 0, 0, 13.6, 12.6, 1.5)
-    s.solid(0, 0, 7.0, 6.5, -2, 1.5)
+    plinth(s, 0, 0, 13.2, 12.2, 1.5)
     s.slabs(0, 0, [(13.0, 12.0, 1.2), (13.0, 12.0, 4.0)])
     bay_wall(s, 13.0, 12.0, 1.5, 2.3)
     eaves(s, 0, 0, 13.0, 12.0, 3.95, .5)
     s.slabs(0, 0, [(13.3, 12.3, 4.05), (13.3, 12.3, 4.3)])
-    s.solid(0, 0, 6.65, 6.15, 1.5, 4.3)
+    s.solid(0, 0, 6.7, 6.2, -2, 4.3)
     garland(s, 13.1, 12.1, 4.3, 1.5, 0, .2)
     for turn in range(4):  # a door that is only carved, and three steps before it
         m = Matrix.Rotation(math.pi / 2 * turn, 4, "Z")
@@ -1191,7 +1195,6 @@ def old_temple(s):
 def slim_tower(s):
     """Vimana: the tower over a god's room, square and steep, an eight-sided dome on top."""
     plinth(s, 0, 0, 6.6, 6.4, 1.2)
-    s.solid(0, 0, 3.45, 3.35, -2, 1.2)
     s.slabs(0, 0, [(6.1, 5.9, .9), (6.1, 5.9, 4.2)])
     bay_wall(s, 6.1, 5.9, 1.2, 2.7)
     for turn in range(4):
@@ -1205,7 +1208,7 @@ def slim_tower(s):
         s.turned(0, 0, [(.4, -.02), (.4, .1), (.28, .15)], 16, at=lotus)
     eaves(s, 0, 0, 6.1, 5.9, 4.1, .5)
     s.slabs(0, 0, [(6.4, 6.2, 4.2), (6.4, 6.2, 4.45)])
-    s.solid(0, 0, 3.2, 3.1, 1.2, 4.45)
+    s.solid(0, 0, 3.3, 3.2, -2, 4.45)
     garland(s, 6.3, 6.1, 4.45, 1.25)
     z, w, d = rising(s, 5.2, 5.0, 4.45, [(2.5, 4.6, 4.4), (2.3, 4.0, 3.85), (2.1, 3.45, 3.35), (1.9, 2.9, 2.85), (1.7, 2.4, 2.4)])
     s.turned(0, 0, [(.95, z - .1), (.95, z + .55), (1.6, z + .75), (1.68, z + 1.05), (1.5, z + 1.6), (1.0, z + 2.15), (.3, z + 2.45)], 8, 0, False, math.pi / 8)
@@ -1216,10 +1219,36 @@ def slim_tower(s):
     kalasha(s, 0, 0, z + 2.38, 1.0)
 
 
+def dripstone(s, big):
+    """What water has built in the dark: spires standing in a group, or one column from floor to roof."""
+    def spire(x, y, h, r, top=0.0):
+        n, rings = 11, []
+        for k in range(9):
+            t = k / 8
+            q = r * ((1 - t) ** .75 * .92 + .08) if not top else r * (.42 + 1.15 * abs(t - .55) ** 1.5 * 2)
+            rings.append((q * (1 + .1 * math.sin(k * 2.3 + x * 5)), t * h - .5))
+        i0 = len(s.v)
+        s.turned(x, y, rings, n, 0, True, s.r.uniform(0, 1))
+        for i in range(i0, len(s.v)):  # folds, as the water ran down
+            v = s.v[i]
+            a = math.atan2(v[1] - y, v[0] - x)
+            f = 1 + .13 * math.sin(a * 5 + x * 3 + v[2] * .5) + s.r.uniform(-.05, .05)
+            s.v[i] = (x + (v[0] - x) * f, y + (v[1] - y) * f, v[2] + s.r.uniform(-.04, .04))
+        s.solid(x, y, r * .62, r * .62, -2, (h - .5) * (.55 if not top else 1))
+    if big:
+        spire(0, 0, 9.5, 1.35, 1)
+        for a, h in ((.6, 2.4), (2.3, 1.5), (3.9, 3.0), (5.2, 1.2)):
+            spire(1.5 * math.cos(a), 1.5 * math.sin(a), h, .5)
+    else:
+        for x, y, h, r in ((0, 0, 3.6, .72), (1.05, .35, 2.2, .5), (-.9, .55, 2.7, .55), (.35, -1.0, 1.4, .42), (-.75, -.75, 1.0, .36), (1.5, -.6, .9, .32), (-1.6, -.1, 1.2, .34)):
+            spire(x, y, h, r)
+
+
 PIECES = {
+    "dripstone": (lambda s: dripstone(s, False), 4), "cave_column": (lambda s: dripstone(s, True), 9),
     "gate_tower": (gate_tower, 1), "old_temple": (old_temple, 6), "slim_tower": (slim_tower, 1),
     "lion_seated": (stone_lion, 1), "elephant_stone": (stone_elephant, 1),
-    "pillar": (lone_pillar, 2), "pillar_carved": (lion_pillar, 1), "wall": (temple_wall, 5), "shrine_carved": (tower_shrine, 1), "carved_base": (carved_base, 4),
+    "pillar": (lone_pillar, 2), "pillar_carved": (lion_pillar, 1), "wall": (temple_wall, 5), "shrine_carved": (tower_shrine, 1), "shrine_1": (lambda s: tower_shrine(s, 1), 1), "shrine_2": (lambda s: tower_shrine(s, 2), 1), "shrine_3": (lambda s: tower_shrine(s, 3), 1), "carved_base": (carved_base, 4),
     "mandapa": (lambda s: hall(s, False), 3), "mandapa_ruin": (lambda s: hall(s, True), 8), "hill_shrine": (hill_shrine, 1),
     "lamp_tower": (lamp_tower, 1), "lamp_shrine": (lamp_shrine, 1), "well": (well, 2), "balance_gate": (balance_gate, 1), "steps": (ghat, 4), "tank": (tank, 5),
     "court_wall": (lambda s: court_wall(s, False), 6), "court_wall_broken": (lambda s: court_wall(s, True), 7), "cave": (cave, 1),

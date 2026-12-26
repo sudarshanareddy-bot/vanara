@@ -150,7 +150,7 @@ def quarry():
         ("nala", "A shrine without a name. No one has prayed here for a hundred years."),
         ("?", [["We build a road for Rama. Not from the house of a god.", "nala", "I hoped that you would say so. I was ashamed to have thought of it."], ["Do you know whose hands made it?", "nala", "My father's. I knew his work as soon as I touched it. I said nothing, because I wished to know what you would choose."]]),
     ], place=False, title="The House of a God")
-    L.step("carry", "mend", "A Roof for a God", 4, "Rebuild the shrine", items=[L.at(3, -3, 3), L.at(4, -5, -2), L.at(5, -3, -2), L.at(5, 3, 0)], to=[L.at(4, -1.4, 3.4) + [0.6], L.at(4, 1.4, 3.4) + [0.6], L.at(4, -1.4, 5.8) + [0.6], L.at(4, 1.4, 5.8) + [0.6]], what="block", name="Shrine stone", makes="shrine", faces=L.at(4, 5, 1), clear=[L.at(4, 0, 4.6) + [5]], pace=0.6,
+    L.step("carry", "mend", "A Roof for a God", 4, "Rebuild the shrine", items=[L.at(3, -3, 3), L.at(4, -5, -2), L.at(5, -3, -2), L.at(5, 3, 0)], to=[L.at(4, 2.4, 1.6)], site=L.at(4, 0, 4.6), what="block", name="Shrine stone", makes="shrine", faces=L.at(4, 5, 1), clear=[L.at(4, 0, 4.6) + [5]], pace=0.6,
            each=[["nala", "Here, my prince. My father turned the grain towards the east."], ["nala", "This one lies beneath. It carries all the others, and no one ever sees it."]], done=("The shrine stands", "There is a lamp in it again, for the first time in a hundred years."))
     L.step("gift", "builder", "The Builder of the Gods", 4, "Pray at the mended shrine", area=L.at(4, 5, 1) + [5], gives="vishvakarma", says="You were in haste, and no eye was watching, and you rebuilt my house. Hold out your hands, son of Vali. I made the palaces of the gods. Now the stone shall hear you.", done=("Vishvakarma's hand", "Where you point, the stone rises. Nala goes down upon his knees before his father's gift."))
     L.card("vishvakarma", "The Builder of the Gods", "Valmiki", "Yuddha Kanda 22 and Bala Kanda 17", "Vishvakarma is the architect of the gods. He built Lanka, long before Ravana took it. Nala is his son, and has his skill by a promise that Vishvakarma gave to Nala's mother.\n\nSo the bridge to Lanka is built by the son of the one who built Lanka.", "council", [0.6, 0.5, 0.5])
@@ -166,6 +166,7 @@ def plan():
               intro="Nala has drawn a line in the sand. At one end of it stands the army of Rama. At the other end is Sita.", goal="Lay the first piers")
     span(L)
     L.d["land"]["grows"] = {"from": [0, 86.4], "to": 97, "half": 4.8, "while": "keystone"}   # behind the last fight the host goes on building
+    L.d["land"]["gap"] = [11.5, 17.8]   # here it ends, until the first three stones lie in the sea
     L.lamp("shore", "Where the Bridge Begins", 0, 5, 1)
     L.lamp("second", "The Second Pier", 3, 4.5, -3)
     L.folk(0, "runner:c0a070 jambavan:c8a080 chapala:e8703c runner:b8a0c8", 6.6, turn=150, arc=200)
@@ -177,7 +178,7 @@ def plan():
     ], calls="My prince. The first stone should be laid by your hand.", others=[("rama", -2.6, 2.6)])
     L.leave("rama", "nala")
     L.card("floating", "Stones That Float", "Later tradition", "The Ocean's promise, and Rama's name", "In Valmiki the bridge holds because the Ocean promised to bear it, and because Nala is a master of his craft. Later tradition tells it with more tenderness: the stones floated because Rama's name was written on every one of them.\n\nPeople still write the name on bricks and stones today. Both stories are about the same thing. A stone alone sinks.", "search", [0.5, 0.5, 0.7])
-    L.step("carry", "pier1", "The First Pier", 1, "Place the stones in Nala's order", items=[L.at(0, -4, 4), L.at(0, 4, 4), L.at(0, 0, 6)], to=[L.at(1, -2.6, 0) + [0.8], L.at(1, 0, 1.6) + [1.4], L.at(1, 2.6, 0) + [0.8]], what="block", name="Pier stone", makes="steps", in_order=True, pace=0.65,
+    L.step("carry", "pier1", "The First Pier", 1, "Place the stones in Nala's order", items=[L.at(0, -4, 4), L.at(0, 4, 4), L.at(0, 0, 6)], to=[[0, 10.9], [0, 13.0], [0, 15.1]], site=[0, 11.5, 17.8, 5.4], what="block", name="Pier stone", makes="span", in_order=True, pace=0.65,
            each=[["nala", "The first. Let it lie deep."], ["nala", "The second. The sea is holding it."], ["nala", "The third. Now, my prince!"]], done=("The pier stands", "Nala writes the name of Rama upon the first stone, and the sea does not wash it away."))
     L.fight("divers", "Out of the Sea", 2, "scout warrior scout archer warrior", "Defeat the rakshasas on the pier", done=("The sea takes them back", "They carried chisels in their belts. They came to kill the bridge."))
     L.step("carry", "pier2", "The Second Pier", 2, "Build the stone stair and climb it", items=[L.at(1, -3, 5), L.at(1, 3, 5), L.at(2, 4, -4), L.at(2, -4, -4)], to=[L.at(2, -3, 1) + [0.9], L.at(2, -1, 3) + [1.7], L.at(2, 1, 3) + [2.5], L.at(2, 3, 1) + [3.2]], what="block", name="Tall stone", makes="steps", in_order=True, pace=0.65, intro="The second pier is taller than the first. Set its stones as a stair, and climb.", done=("A stair of stone", "From its top you can see the way that is still to go. There is no end to it."))
