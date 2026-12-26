@@ -11,6 +11,7 @@ var hp := 100.0
 var max_hp := 100.0
 var radius := 0.6
 var down := false
+var last_hit := -99.0 ## seconds, for the bar at its foot (hud.gd)
 var tells := true ## whoever goes for this knows where Angada is, too
 
 
@@ -25,6 +26,7 @@ func hit(dmg: float) -> void:
 	if down:
 		return
 	hp = maxf(hp - dmg, 0.0)
+	last_hit = Time.get_ticks_msec() / 1000.0
 	struck.emit(hp / max_hp)
 	if hp <= 0.0:
 		down = true

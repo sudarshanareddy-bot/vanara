@@ -316,6 +316,16 @@ func unsay(t: String) -> void:
 
 ## now: an answer to a button or a warning. That cannot wait: whoever speaks goes
 ## on afterwards. A line with "!" in it is always one.
+## Takes a note away before its time, when it is no longer true.
+func untoast(t: String) -> void:
+	if _toast_next == t:
+		_toast_next = ""
+	if _toast_line == t:
+		if _toast_tw:
+			_toast_tw.kill()
+		_toast.modulate.a = 0.0
+
+
 func toast(t: String, now := false) -> void:
 	if _in_scene:
 		_later.toast = [t]
@@ -906,6 +916,27 @@ func _god_sign(id: String) -> Texture2D:
 	return _signs[id]
 
 
+## What he defends shows at its foot how much it can still take, and flares when it
+## is struck. Struck out of his sight, it calls from the edge of the picture.
+func _ward_bar(w: SliceWard, now: float) -> void:
+	var hurt := clampf(1.0 - (now - w.last_hit) / 0.6, 0.0, 1.0)
+	var p := w.global_position + Vector3(0, -0.25, 0)
+	var s := _on_screen(p) + Vector2(0, 14)
+	var room := Rect2(Vector2.ZERO, draw_layer.size).grow_individual(-110, -150, -330, -190)
+	if level.cam.is_position_behind(p) or not Rect2(Vector2.ZERO, draw_layer.size).grow(-20).has_point(s):
+		if now - w.last_hit > 2.5:
+			return
+		if level.cam.is_position_behind(p):
+			s = draw_layer.size - s
+		s = s.clamp(room.position, room.end)
+	const W := 132.0
+	var f := clampf(w.hp / w.max_hp, 0.0, 1.0)
+	var col: Color = SliceUi.EVIL.lerp(Color(1.0, 0.76, 0.3), smoothstep(0.2, 0.5, f)).lerp(Color.WHITE, hurt * 0.7)
+	draw_layer.draw_style_box(SliceUi.box(Color(SliceUi.SHADE, 0.9), 7), Rect2(s.x - W * 0.5 - 3, s.y - 3, W + 6, 16).grow(3.0 * hurt))
+	if f > 0.03:
+		draw_layer.draw_style_box(SliceUi.box(col, 5), Rect2(s.x - W * 0.5, s.y, W * f, 10))
+
+
 func _draw_gift(at: Vector2) -> void:
 	var g := level.gifts
 	if g.now() == "":
@@ -1247,6 +1278,7 @@ func _draw_stealth() -> void:
 			var way := to.normalized()
 			SliceChart._arrow(draw_layer, me + way * wide_, way, 11.0 + 5.0 * d.aware, col)
 	var show: bool = h.takedown.is_empty() and h.crouching or most > 0.05 or sought
+	show = show and level.quarry() == null # he hunts now, he does not hide
 	_eye = move_toward(_eye, 1.0 if show else 0.0, 0.08)
 	if _eye > 0.0:
 		var word := "In the open"
@@ -1272,10 +1304,12 @@ func _draw_stealth() -> void:
 			open = maxf(open, 0.6 + most * 0.4)
 			word = "Noticed" if most >= SliceSenses.SUSPECT else word
 		elif sought:
-			word += "  ·  they are searching"
+			word = word if h.hidden() else "They are searching"
 		col.a = _eye
 		var c := Vector2(draw_layer.size.x * 0.5, draw_layer.size.y - 52.0)
 		var wide := font_body.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, 23).x
+		if level.gifts.now() != "": # never over the sign of the god's gift
+			c.x = maxf(c.x, maxf(616.0, 184.0 + _petals_of(h) * 34.0 + 34.0) + 110.0 + wide * 0.5)
 		draw_layer.draw_style_box(SliceUi.box(Color(SliceUi.SHADE, 0.72 * _eye), 19), Rect2(c.x - wide * 0.5 - 44.0, c.y - 19.0, wide + 76.0, 38.0))
 		_draw_eye(c + Vector2(-wide * 0.5 - 16.0, 0), open, col)
 		draw_layer.draw_string(font_body, c + Vector2(-wide * 0.5 + 16.0, 8.0), word, HORIZONTAL_ALIGNMENT_LEFT, -1, 23, col)
@@ -1402,6 +1436,9 @@ func _draw_world_ui() -> void:
 		if a.state == "down" and not level.cam.is_position_behind(a.position):
 			_mark(_on_screen(a.position + Vector3(0, 1.9, 0)), "!", SliceUi.GREEN, 1.0)
 	var now := Time.get_ticks_msec() / 1000.0
+	for m in level.missions:
+		if m is SliceDefend and m.on() and not m.done:
+			_ward_bar(m.ward, now)
 	for d in level.demons:
 		if not is_instance_valid(d) or d.dead or d.kind == "brute" or d.state == "dormant" or not d.visible:
 			continue

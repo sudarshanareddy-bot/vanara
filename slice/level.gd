@@ -2118,24 +2118,33 @@ var _survey := 0.0
 var _survey_to := Vector3.ZERO
 
 
+## The one who flees from Angada in a chase (tasks/chase.gd).
+func quarry() -> SliceDemon:
+	for d in demons:
+		if is_instance_valid(d) and d.quarry and not d.dead:
+			return d
+	return null
+
+
 ## Before a camp the eye steps back and leans toward it, so that he sees the guards
 ## before they can see him. Once one of them is on to him it is the usual picture.
 func _look_ahead(dt: float) -> Vector3:
-	for d in demons: # whoever he hunts stays in the picture
-		if is_instance_valid(d) and d.quarry and not d.dead and mode == "play" and _shot_k <= 0.0:
+	var d := quarry()
+	if d: # whoever he hunts stays in the picture
+		if mode == "play" and _shot_k <= 0.0:
 			_survey = move_toward(_survey, 1.0, dt * 1.2)
-			_survey_to = _survey_to.lerp(((d.position - hero.position) * Vector3(0.45, 0, 0.45)).limit_length(3.8), clampf(dt * 2.5, 0, 1))
+			_survey_to = _survey_to.lerp(((d.position - hero.position) * Vector3(0.45, 0, 0.45)).limit_length(4.8), clampf(dt * 2.5, 0, 1))
 			return _survey_to * smoothstep(0.0, 1.0, _survey)
 	var sum := Vector3.ZERO
 	var n := 0
 	if mode == "play" and not arena.up() and not hero.crouching and hero.mover.grounded() and _shot_k <= 0.0:
-		for d in demons:
-			if not is_instance_valid(d) or d.dead or not d.visible or d.group == "boss" or d.state == "dormant":
+		for e in demons:
+			if not is_instance_valid(e) or e.dead or not e.visible or e.group == "boss" or e.state == "dormant":
 				continue
-			var to: Vector3 = (d.position - hero.position) * Vector3(1, 0, 1)
+			var to: Vector3 = (e.position - hero.position) * Vector3(1, 0, 1)
 			if to.length() > SURVEY:
 				continue
-			if not d.state in ["guard", "return"]:
+			if not e.state in ["guard", "return"]:
 				n = 0
 				break
 			sum += to

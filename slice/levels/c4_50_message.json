@@ -57,7 +57,7 @@
 			"id": "bird",
 			"title": "A Green Bird",
 			"kicker": "CHAPTER FOUR",
-			"goal": "Bring the green bird down",
+			"goal": "Leap up and bring the green bird down",
 			"area": [14, 16, 7],
 			"entry": [14, 16],
 			"after": "t_bird",
