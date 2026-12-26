@@ -53,7 +53,7 @@
 			"after": "t_shoes",
 			"main": true,
 			"done": {"title": "Not one drop is lost", "lore": "The people bow as the water passes, and then as the son of Vali passes."},
-			"items": [[11, 19], [19, 19], [15, 21]],
+			"items": [[11, 19], [3, 35]],
 			"to": [[0, 71, 0]],
 			"what": "jar",
 			"name": "A jar of sacred water",

@@ -101,6 +101,10 @@ for _w, _skin, _cloth, _sash, _band, _m in (("citizen1", (.70, .48, .34), (.92, 
     CAST[_w] = {**CAST["indra"], "m": _m, "wide": 1.0, "skin": _skin, "muzzle": _skin, "cloth": _cloth, "trim": _sash, "sash": _sash,
                 "rak": {**CAST["indra"]["rak"], "crown": "pagri", "band": _band, "ear": "ring", "tilak": True, "garland": "tulasi" if _w == "citizen1" else "flowers" if _w == "citizen2" else "rudraksha", "drop": .20, "fall": False, "chain": False, "swag": False, "girdle": None, "motif": (.90, .80, .50)}}
     LOOK[_w] = {**{k: q for k, q in human.LOOK["lakshmana" if _w != "citizen2" else "rama"].items() if k != "strands"}, "brow": "calm"}
+# the spy who burned the grove, as he was before the curse and is again after it: an old hermit in bark, thin, white-haired, without a jewel
+CAST["hermit"] = {**CAST["lakshmana"], "holds": None, "quiver": False, "m": .62, "wide": .95, "skin": (.60, .42, .31), "muzzle": (.60, .42, .31), "hair": (.80, .78, .73), "cloth": (.42, .29, .18), "trim": (.30, .20, .12), "sash": (.52, .38, .24), "low": .16,
+                  "rak": {"hero": True, "crown": "jata", "ear": None, "tilak": False, "janeu": True, "garland": "rudraksha", "drop": .22, "motif": (.50, .36, .22), "band": (.42, .29, .18), "girdle": None, "knot": .72, "white_beard": (.86, .84, .79), "plain": (.36, .25, .15)}}
+LOOK["hermit"] = {**human.LOOK["lakshmana"], "brow": "calm", "beard": "full", "browcol": (.74, .72, .68), "lip": (.44, .25, .20), "face": {**human.LOOK["lakshmana"]["face"], "nose-hump-incr": .7, "l-cheek-volume-decr": 1.0, "r-cheek-volume-decr": 1.0}}
 for _w, _skin, _cloth, _sash, _trim in (("woman1", (.74, .51, .36), (.06, .36, .30), (.94, .62, .14), (.94, .70, .22)), ("woman2", (.64, .43, .31), (.12, .20, .46), (.80, .24, .36), (.92, .74, .36)), ("woman3", (.82, .60, .45), (.92, .66, .16), (.60, .12, .26), (.60, .12, .26))):
     CAST[_w] = {**CAST["sita"], "cloth": _cloth, "trim": _trim, "sash": _sash, "skin": _skin, "muzzle": _skin, "rak": {**CAST["sita"]["rak"], "motif": (.96, .82, .46)}}
     LOOK[_w] = human.LOOK["sita"]
@@ -308,6 +312,9 @@ def adorn(q):
     if r.get("ruff") and ape_ and not ape_.get("bear"):  # an old one: a white beard, laid in layers
         for row, (n, l, y_, z_) in enumerate(((7, .050, -.088, .098), (5, .060, -.112, .092), (3, .064, -.138, .082))):
             for k in range(n): a = (k - (n - 1) / 2) * .017; shard(A(a, y_, z_ - 7 * a * a), A(a * 1.1, y_ - l, z_ - .008), D(.015, 0, 0), D(0, 0, .014), tuple(np.array(r["ruff"]) * (1 if (k + row) % 2 else .86)))
+    if r.get("white_beard"):  # an old man: the beard falls to his chest, laid in long locks
+        for row, (n, l, y_, z_) in enumerate(((7, .070, -.090, .088), (6, .105, -.108, .088), (5, .140, -.118, .080), (3, .165, -.122, .074))):
+            for k in range(n): a = (k - (n - 1) / 2) * .0155; shard(A(a, y_, z_ - 9 * a * a), A(a * .62, y_ - l * (1 - 5 * abs(a)), z_ - .004 + .006 * row), D(.0135, 0, 0), D(0, 0, .013), tuple(np.array(r["white_beard"]) * (1 if (k + row) % 2 else .85)))
     if r.get("tilak"):  # the mark of the devotee: a red flame between two pale strokes
         add([F(-.0042, .026, .002), F(.0042, .026, .002), F(.0050, .038, .002), F(0, .052, .003), F(-.0050, .038, .002)], [[0, 1, 2], [0, 2, 4], [4, 2, 3]], [RED] * 3)
         for s in (1, -1): add([F(s * .0066, .025, .002), F(s * .0092, .027, .002), F(s * .0110, .048, .003), F(s * .0080, .046, .003)], [[0, 1, 2], [0, 2, 3]] if s > 0 else [[0, 2, 1], [0, 3, 2]], [CREAM] * 2)

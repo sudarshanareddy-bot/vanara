@@ -5,7 +5,7 @@
 		"dvivida": [{"when": [], "at": [5.4, 4], "yaw": 233}],
 		"nala": [{"when": [], "at": [1.6, 1.6], "yaw": 225}],
 		"jambavan": [{"when": ["done:hanuman"], "at": [-12, 52], "yaw": 225}],
-		"shuka": [{"when": ["said:bearsaid"], "at": [-2, 73], "yaw": 214}],
+		"old_shuka": [{"when": ["said:bearsaid"], "at": [-2, 73], "yaw": 214}],
 		"sugriva": [{"when": ["said:saplings"], "at": [14, 87], "yaw": 214}]
 	},
 	"talks": [
@@ -46,18 +46,18 @@
 		},
 		{
 			"id": "saplings",
-			"who": "shuka",
+			"who": "old_shuka",
 			"when": ["said:bearsaid", "!said:saplings"],
 			"lines": [
-				["shuka", "One tree for every one that burned. I have planted them all."],
+				["old_shuka", "One tree for every one that burned. I have planted them all."],
 				["angada", "This was the grove of lamps."],
-				["shuka", "I showed them the way to it. I hear it burning every night. By day I plant."],
+				["old_shuka", "I showed them the way to it. I hear it burning every night. By day I plant."],
 				["angada", "..."],
-				["shuka", "I shall not live to sit in their shade. Others will."],
+				["old_shuka", "I shall not live to sit in their shade. Others will."],
 				["angada", "They will not know who burned it. They will know that someone planted it. Go in peace, Shuka."],
-				["shuka", "Would you say my name once more? As you said it then."],
+				["old_shuka", "Would you say my name once more? As you said it then."],
 				["angada", "Shuka."],
-				["shuka", "I thank you, son of Vali."]
+				["old_shuka", "I thank you, son of Vali."]
 			],
 			"calls": "Walk gently, prince. They are very young."
 		},

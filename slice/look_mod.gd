@@ -5,6 +5,7 @@ extends SkeletonModifier3D
 
 var at := Vector3.INF ## a place in the world, INF: looks where the clip looks
 var speaks := false
+var low := 0.5 ## how far down he may look; in a talk only a little, or crown and hair hide his face
 var _k := 0.0
 var _dir := Vector3.FORWARD
 var _t := 0.0
@@ -33,7 +34,7 @@ func _process_modification() -> void:
 	if _k > 0.0:
 		var f := front.normalized()
 		var side := clampf(f.signed_angle_to((_dir * Vector3(1, 0, 1)).normalized(), Vector3.UP), -1.15, 1.15)
-		var up := clampf(asin(clampf(_dir.y, -1, 1)), -0.5, 0.5)
+		var up := clampf(asin(clampf(_dir.y, -1, 1)), -low, 0.5)
 		var right := Vector3.UP.cross(f).normalized()
 		turn = Quaternion(Vector3.UP, side * _k) * Quaternion(right, -up * _k)
 	if speaks: # small, uneven, as people nod

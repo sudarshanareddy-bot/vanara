@@ -94,7 +94,7 @@
 			"after": "priests",
 			"main": true,
 			"done": {"title": "The fires are dying", "lore": "He was not to rise until the rite was done. He has risen."},
-			"what": "altar",
+			"what": "black_altar",
 			"by": "surya",
 			"marks": [[9, 48], [15, 49], [12, 43]],
 			"guards": [

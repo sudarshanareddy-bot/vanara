@@ -50,7 +50,8 @@
 	"start": [0, -4],
 	"trail": [
 		[0, -6, 0, 14, 4.5], [0, 24, 0, 28, 5.5], [2, 32, 10, 48, 3.8], [10, 50, 10, 50, 5], [9, 52, 0, 70, 3.8],
-		[0, 78, 0, 78, 7.5], [0, 84, 0, 90, 3]
+		[0, 78, 0, 78, 7.5], [0, 84, 0, 90, 3],
+		[10, 50, 22, 49, 1.2], [27, 49, 27, 49, 6]
 	],
 	"hills": [
 		[21, 8, 7, 4.5], [23, 6, 3.5, 4], [-24, 2, 8, 5], [26, 30, 8, 6], [28, 32, 4.5, 4], [-27, 46, 8, 5.5],
@@ -81,7 +82,35 @@
 		"weather": "clear",
 		"changes": [{"after": "thief", "time": "dusk"}, {"after": "keeper", "time": "night"}]
 	},
-	"camps": [],
+	"burning": [[32, 54]],
+	"stones": [{"id": "orchard", "at": [31.5, 46.5]}],
+	"stakes": [[21, 46.4], [21.6, 52]],
+	"traps": [{"kind": "snare", "at": [17.6, 48.2], "turn": 90}],
+	"loose": [
+		["stone", -3.4, 1.5], ["pot", 9.2, -0.4], ["pot", 9.9, 0.5], ["stone", 6.4, 45.4], ["stone", 12.2, 46.6], ["log", 6, 57.5],
+		["pot", 24.4, 45.2], ["firepot", 27.6, 51.4], ["stone", 20.4, 50.4], ["stone", 23.4, 60.6],
+		["boulder", -6.8, 74.6], ["stone", 6.2, 74.4], ["stone", -5.4, 83], ["pot", 7, 82.6], ["pot", 6.2, 83.4], ["log", -8.4, 79.4]
+	],
+	"camps": [
+		{
+			"id": "orchard_watch",
+			"at": [27, 49],
+			"burnt": 7,
+			"guards": [
+				{"kind": "warrior", "at": [26, 46.5]},
+				{"kind": "warrior", "at": [28, 51], "beat": [[24.5, 53.5], [30.5, 52]]},
+				{"kind": "scout", "at": [30.5, 48.5]}
+			],
+			"beaten": "The watch is gone. The stone with Rama's name stands free",
+			"returns": [{"kind": "chital", "at": [26, 50]}, {"kind": "peacock", "at": [24, 47]}, {"kind": "myna", "at": [27, 49], "up": -1}]
+		}
+	],
+	"journey": [
+		{"do": "done:baskets", "goal": "Gather the mango baskets"},
+		{"do": "done:thief", "goal": "Catch the oil thief"},
+		{"do": "done:keeper", "goal": "Guide Dadhimukha to the harvest lamp"},
+		{"do": "done:harvest_lamp", "goal": "Protect the harvest lamp"}
+	],
 	"tasks": [
 		{
 			"type": "marks",

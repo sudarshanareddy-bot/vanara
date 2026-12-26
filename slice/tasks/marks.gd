@@ -13,6 +13,8 @@ extends SliceTask
 ## people: the look of those who run about or sleep (vanara.gd LOOKS); they do not
 ## vanish when he has reached them: they stand before him for `stays` seconds and
 ## then run off, away from him.
+## inside: [kind of animal (wildlife.gd), how many]: they sit in each cage and
+## run or fly off when it breaks. what: "cage" for birds, "pen" for deer.
 ## marks: [x, z, metres above the ground (left out: 0)]. what: "garland" (a ring
 ## of marigolds to go through) or "mango" (a basket of fruit to pick up).
 
@@ -24,16 +26,18 @@ var got: Array = [] ## numbers of the marks he has touched
 var _nodes: Array[Node3D] = []
 var _post: Node3D
 var _hits := {}
+var _bars := {} ## what stops him at each cage while it is whole
+var _held_in := {} ## the animals in each cage
 var _fast: Array = [] ## boats held in the ice
 var _friend: SliceVanara
 var _off := {} ## people he has reached: when, and the way they will run
-const AFTER := {"pool": "pool_ice", "wedge": "", "post": ""} ## what stays there when it is done: another thing, or itself
+const AFTER := {"honeycomb": "honeycomb", "pool": "pool_ice", "wedge": "", "post": "", "cage": "cage_open", "pen": "pen_open"} ## what stays there when it is done: another thing, or itself
 var _wall: SliceWorld.Box ## round one who lies on a bier
 
 
 func first() -> Dictionary:
 	return {"goal": "Touch every garland", "marks": [], "secs": 0.0, "what": "garland", "begin": "Start the run", "late": "Too slow. Try again from the bell",
-		"hold": 0.0, "verb": "Take it", "by": "", "blows": 1, "rival": {}, "each": [], "people": "runner", "stays": 0.0, "leaves": "", "guards_first": false, "until": []}
+		"hold": 0.0, "verb": "Take it", "by": "", "blows": 1, "rival": {}, "each": [], "people": "runner", "stays": 0.0, "leaves": "", "guards_first": false, "until": [], "inside": [], "stays_as": []}
 
 
 func build() -> void:
@@ -64,9 +68,28 @@ func build() -> void:
 			for v in n.get_children():
 				_lies(v)
 		_nodes.append(n)
+		if d.what in ["cage", "pen"]:
+			_lean(n)
+			var half := 0.45 if d.what == "cage" else 0.8
+			_bars[_nodes.size() - 1] = lv.world.add_box(Vector2(n.position.x, n.position.z), Vector2(half, half), 0.0, n.position.y - 0.5, n.position.y - 0.5)
+		if not d.inside.is_empty():
+			_held_in[_nodes.size() - 1] = range(int(d.inside[1])).map(func(k): return _captive(n, k))
 	if d.secs > 0.0:
 		_post = _bell(_at(d.entry))
 	_show()
+
+
+## It stands as the ground slopes, else the high side of its floor is buried.
+func _lean(n: Node3D) -> void:
+	var g := lv.world.grad(n.position.x, n.position.z)
+	n.quaternion = Quaternion(Vector3.UP, Vector3(-g.x, 1.0, -g.y).normalized())
+
+
+func _captive(cage: Node3D, k: int) -> SliceWildlife:
+	var a: SliceWildlife = lv._animal({"kind": d.inside[0], "at": [cage.position.x, cage.position.z]})
+	var side := Vector3(0.24, 0.1, 0).rotated(Vector3.UP, 2.4 * k + cage.position.x) if int(d.inside[1]) > 1 else Vector3(0, 0.1, 0)
+	a.shut_in(cage, side)
+	return a
 
 
 func start() -> void:
@@ -77,12 +100,18 @@ func start() -> void:
 
 
 func _show() -> void:
+	_place_all()
+	for i in _bars:
+		_bars[i].y1 = _bars[i].y0 + (1.95 if _nodes[i].visible and not i in got and not done else 0.0)
+
+
+func _place_all() -> void:
 	for i in _nodes.size():
 		if not is_instance_valid(_nodes[i]) or _nodes[i] is SliceDolphin and _nodes[i].free:
 			continue
 		if i in _off:
 			continue
-		if i in got and AFTER.has(d.what):
+		if i in got and _after(i) != "-":
 			_leave(i)
 			continue
 		if d.what == "boat": # it stays where it lies, frozen in or not
@@ -91,6 +120,8 @@ func _show() -> void:
 				_freeze(i)
 			continue
 		var on := not done and not i in got and not (lv.mode == "play" and waits() and _wall == null) # she lies there from the beginning
+		if d.what == "honeycomb": # a bough grows where it grows
+			on = true
 		if done and not d.until.is_empty(): # what lay there does not vanish before the film that follows
 			on = not lv.story.holds(d.until)
 		_nodes[i].visible = on and (d.secs <= 0.0 or (left > 0.0 and i <= got.size() + 1))
@@ -250,6 +281,8 @@ func _take(i: int) -> void:
 	got.append(i)
 	if _nodes[i] is SliceDolphin:
 		_nodes[i].go()
+	for a in _held_in.get(i, []):
+		a.let_out()
 	if _peopled():
 		_off[i] = {"at": lv.elapsed + float(d.stays), "dir": _way_off(_nodes[i].position)}
 	SliceFx.burst(lv, _nodes[i].position + Vector3(0, 1.1, 0), "gold", Vector3.UP, 0.7)
@@ -419,13 +452,19 @@ func _go_off() -> void:
 			v.play_clip("Jog_Fwd", 0.2, 1.5)
 
 
+## What stays at a mark that is done: another thing, "" the thing itself, "-" nothing.
+## A level may say so for each of its marks: "stays_as": ["-", "spring"].
+func _after(i: int) -> String:
+	return d.stays_as[i] if i < d.stays_as.size() else AFTER.get(d.what, "-")
+
+
 ## What he has done stays to be seen: the pool under ice, the wedge driven home.
 func _leave(i: int) -> void:
 	if _nodes[i].has_meta("left"):
 		return
 	var at := _at(d.marks[i])
-	if AFTER[d.what] != "":
-		var n := SliceProps.make(AFTER[d.what])
+	if _after(i) != "":
+		var n := SliceProps.make(_after(i))
 		add_child(n)
 		_nodes[i].queue_free()
 		_nodes[i] = n
@@ -433,6 +472,8 @@ func _leave(i: int) -> void:
 		at.y -= 0.55
 	_nodes[i].set_meta("left", true)
 	_nodes[i].position = at
+	if d.what in ["cage", "pen"]:
+		_lean(_nodes[i])
 	_nodes[i].visible = true
 
 
@@ -516,33 +557,65 @@ static var _bloom: Array = []
 
 ## A ring of marigolds, upright, wide enough to run through.
 func _garland() -> Node3D:
+	# a gate of welcome: two bamboo poles, marigolds strung between them and down their sides, mango leaves in the string
 	var n := Node3D.new()
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.use_colors = true
+	var path := PackedVector3Array()
+	for side in [-1.0, 1.0]:
+		var pole := MeshInstance3D.new()
+		var c := CylinderMesh.new()
+		c.bottom_radius = 0.05
+		c.top_radius = 0.04
+		c.height = 2.7
+		c.radial_segments = 8
+		pole.mesh = c
+		pole.material_override = _mat(Color(0.36, 0.27, 0.11))
+		pole.position = Vector3(side * 1.15, 1.35, 0)
+		pole.rotation.z = -side * 0.03
+		n.add_child(pole)
+		for i in 15: # wound down the pole
+			var a := i * 0.75
+			path.append(Vector3(side * 1.13 + cos(a) * 0.09, 2.5 - i * 0.125, sin(a) * 0.09))
+	for row in 2:
+		for i in 25: # and in two bows from one to the other
+			var k := i / 24.0
+			path.append(Vector3(lerpf(-1.12, 1.12, k), 2.6 - 4.0 * k * (1.0 - k) * (0.30 + 0.34 * row), 0.03 - 0.06 * row))
 	var s := SphereMesh.new()
-	s.radius = 0.11
-	s.height = 0.17
-	s.radial_segments = 8
+	s.radius = 0.078
+	s.height = 0.12
+	s.radial_segments = 7
 	s.rings = 4
-	var mat := StandardMaterial3D.new()
-	mat.vertex_color_use_as_albedo = true
-	mat.roughness = 0.8
-	mat.emission_enabled = true
-	mat.emission = Color(1.0, 0.45, 0.05)
-	mat.emission_energy_multiplier = 0.35
-	s.material = mat
-	mm.mesh = s
-	const N := 44
-	mm.instance_count = N
-	for i in N:
-		var a := TAU * i / N
-		mm.set_instance_transform(i, Transform3D(Basis(Vector3.BACK, a), Vector3(cos(a) * 1.05, 1.25 + sin(a) * 1.05, sin(i * 2.4) * 0.05)))
-		mm.set_instance_color(i, Color(1.0, 0.62, 0.04) if i % 3 else Color(0.95, 0.3, 0.02))
-	var m := MultiMeshInstance3D.new()
-	m.multimesh = mm
-	n.add_child(m)
+	var leaf := PrismMesh.new()
+	leaf.size = Vector3(0.09, 0.28, 0.012)
+	for kind in 2:
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_colors = true
+		var mat := StandardMaterial3D.new()
+		mat.vertex_color_use_as_albedo = true
+		mat.vertex_color_is_srgb = true
+		mat.roughness = 0.85
+		if kind == 0:
+			mat.emission_enabled = true
+			mat.emission = Color(1.0, 0.42, 0.03)
+			mat.emission_energy_multiplier = 0.10
+		var mesh: PrimitiveMesh = s if kind == 0 else leaf
+		mesh.material = mat
+		mm.mesh = mesh
+		var at := range(path.size()).filter(func(i): return kind == 0 or i >= 30 and i % 3 == 0)
+		mm.instance_count = at.size()
+		for m in at.size():
+			var i: int = at[m]
+			if kind == 0:
+				mm.set_instance_transform(m, Transform3D(Basis.from_euler(Vector3(i * 1.7, i * 2.3, i)), path[i]))
+				mm.set_instance_color(m, [Color(0.92, 0.46, 0.02), Color(0.86, 0.24, 0.015), Color(0.95, 0.60, 0.05)][i % 3])
+			else:
+				mm.set_instance_transform(m, Transform3D(Basis.from_euler(Vector3(0.1 * sin(i), 0.3 * sin(i * 2.0), PI + 0.12 * cos(i))), path[i] - Vector3(0, 0.17, 0)))
+				mm.set_instance_color(m, Color(0.07, 0.19, 0.04).lightened(0.06 * (i % 2)))
+		var show := MultiMeshInstance3D.new()
+		show.multimesh = mm
+		n.add_child(show)
 	_glow(n)
+	(n.get_child(-1) as OmniLight3D).light_energy = 0.35
 	return n
 
 

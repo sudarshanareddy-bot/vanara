@@ -142,9 +142,9 @@ func _near() -> ImageTexture:
 			var y := w.heights[int(z - w.z0) * (w.wide + 1) + int(x - w.x0)]
 			var pond := w.pond_at(x, z) if not lv.plan.ponds.is_empty() else -9.0
 			data[k] = maxf(y, SliceWorld.WATER)
-			data[k + 1] = clampf((pond if pond > -3.0 else (SliceWorld.WATER - y if y < SliceWorld.WATER + 3.0 else -9.0)) * 0.09 + 0.5, 0.0, 1.0)
+			data[k + 1] = clampf((pond if pond > -3.0 else (SliceWorld.WATER - y) * 4.0) * 0.09 + 0.5, 0.0, 1.0)
 			if y < SliceWorld.WATER:
-				data[k + 1] = clampf(0.5 + w.country.wet(x, z) * 0.018, 0.5, 1.0)
+				data[k + 1] = clampf(0.5 + maxf(w.country.wet(x, z) * 0.018, minf((SliceWorld.WATER - y) * 0.36, 0.08)), 0.5, 1.0) # a flat beach is no ink: only its edge is
 			else:
 				data[k + 2] = clampf(0.5 - lv.shape_dist(Vector2(x, z)) * 0.4, 0.0, 1.0)
 				data[k + 3] = lv.corruption_at(x, z)

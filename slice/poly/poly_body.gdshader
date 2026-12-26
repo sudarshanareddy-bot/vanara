@@ -40,7 +40,9 @@ void fragment() {
 	float flare = clamp((glow_power - 4.0) / 12.0, 0.0, 1.0);
 	// flat planes light up whole, so only those that nearly turn away may: he stays himself, with a burning outline
 	float brim = smoothstep(0.62, 0.95, 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0));
-	EMISSION = c * edge * 0.3 + vec3(1.0, 0.20, 0.03) * flare * (brim * 1.5 + 0.015);
+	// seen from the height of the game camera a warm light runs along the outline; close by, in talks and scenes, it is gone
+	float afar = smoothstep(7.0, 12.0, -VERTEX.z);
+	EMISSION = c * edge * 0.3 + vec3(0.62, 0.50, 0.36) * edge * 0.55 * afar + vec3(1.0, 0.20, 0.03) * flare * (brim * 1.5 + 0.015);
 	ROUGHNESS = rough;
 	METALLIC = metal;
 	if (smoke > 0.0) { // planes of coal and chalk, gone at the outline

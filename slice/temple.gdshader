@@ -40,6 +40,11 @@ void fragment() {
 	float green = age * smoothstep(0.42, 0.72, m * 0.75 + fine * 0.35 + max(n.y, 0.0) * 0.28 - 0.08);
 	vec2 uv = abs(n.y) > 0.6 ? wp.xz : (abs(n.x) > abs(n.z) ? wp.zy : wp.xy);
 	c = mix(c, texture(moss, uv * 0.5).rgb * vec3(0.34, 0.56, 0.2), green * 0.75 * (1.0 - gilt));
+	// no stone is whiter than stone: in a golden evening the carving stays, and red stone is earth, not neon
+	float top = max(c.r, max(c.g, c.b));
+	float over = max(top - 0.22, 0.0);
+	vec3 calm = mix(vec3(dot(c, vec3(0.3, 0.59, 0.11))), c, 0.72) * (0.22 + over / (1.0 + over * 3.0)) / max(top, 0.22);
+	c = mix(calm, c, gilt);
 	ALBEDO = soaked(c, weather.y);
 	NORMAL_MAP = texture(normal_tex, UV).rgb;
 	NORMAL_MAP_DEPTH = 1.0 - plain * 0.85;

@@ -17,6 +17,9 @@ func first() -> Dictionary:
 	return {"goal": "Let them take hold of you", "kinds": ["warrior", "warrior", "brute", "warrior"], "hint": "Leap, with all of them"}
 
 
+var _above := false ## the level is over, and he is still in the air
+
+
 func start() -> void:
 	super()
 	_clear()
@@ -97,10 +100,39 @@ func tick(dt: float) -> bool:
 		lv.kick(1.0)
 	_picture(h, dt)
 	if _up > 3.4:
-		_clear()
+		if lv.closes_with(self):
+			_stay()
+		else:
+			_clear()
 		_finish()
 		return false
 	return true
+
+
+## The level ends with this leap: he does not stand in the hall again. The eye
+## stays above the roofs of Lanka while the last words are read.
+func _stay() -> void:
+	for m in _men:
+		if is_instance_valid(m):
+			m.queue_free()
+	_men.clear()
+	lv.hud.scene(false)
+	for n in [lv.hud.board, lv.hud.front, lv.hud.coach]:
+		n.visible = false
+	_above = true
+	set_process(true)
+
+
+func _process(dt: float) -> void:
+	if not _above:
+		return
+	if lv.mode != "play" or not is_instance_valid(lv.hero):
+		_above = false
+		return
+	_up += dt
+	lv.hero.position = _spot + Vector3(0, HEIGHT, 0)
+	lv.hero.play_clip("Leap_Fly", 0.2)
+	_picture(lv.hero, dt)
 
 
 func _way(h: SliceHero, i: int) -> Vector3:
@@ -130,6 +162,7 @@ func _clear() -> void:
 		lv.hero.position = _spot
 		lv.hero.mover.place(_spot)
 	_on = false
+	_above = false
 	for m in _men:
 		if is_instance_valid(m):
 			m.queue_free()

@@ -1,4 +1,5 @@
 """Chapter 6, Home: what kind of man he is when nobody needs him to fight."""
+import math
 from kit import level, shot, Level, KISHKINDHA, RISHYAMUKHA
 
 
@@ -58,7 +59,7 @@ def laststand():
         ("angada", "I know. I have seen that look in still water."),
     ], calls="The chariot is ready, my prince. It is listening to you.")
     L.leave("laghu")
-    L.step("flight", "chase", "Through the Clouds", 0, "Chase Shuka through the sky", begin="Mount the chariot", tint="ffd27a", bolts=3.5,
+    L.step("flight", "chase", "Through the Clouds", 0, "Catch Shuka in the sky", begin="Mount the chariot", tint="ffd27a", bolts=3.5,
            rings=[L.at(0, 6, 10) + [7], a + [13], L.at(1, 4, 14) + [19], b + [15], L.at(2, -8, -10) + [10], L.at(1, 12, -8) + [16], L.at(0, -10, 14) + [20], b + [22], L.at(2, 8, 12) + [12], L.at(3, -6, -8) + [8]],
            foe={"name": "Shuka", "body": "scout", "blows": 3, "says": ["You should have let them kill me on the shore!", "What life is there for one who has done what I have done?", "Leave me as I am! A rakshasa does not have to remember!"]}, done=("They fall together", "Out of the golden clouds, on to a bare rock in the sea."))
     L.boss("shuka", 3, "Hold Shuka back", lamp="last", ring=15.0)
@@ -95,7 +96,7 @@ def coronation():
         ("angada", "What is still wanting?"),
         ("chapala", "The water of the four seas and of five hundred rivers. Hanuman and Jambavan have brought it in golden jars. It was asked that you should carry it, my prince."),
     ], calls="My prince! Is this not a wonder?")
-    L.step("carry", "water", "Five Hundred Rivers", 1, "Carry the sacred water through the crowd", items=[L.at(1, -4, 2), L.at(1, 4, 2), L.at(1, 0, 4)], to=[L.at(4, 0, 3) + [0]], what="jar", name="A jar of sacred water", pace=0.7, sky={"time": "dusk", "weather": "clear"}, each=[["Priest", "The water of the Ganga. The blessing of heaven on you, prince."], ["Priest", "The water of the eastern sea. The road is open for you."]],
+    L.step("carry", "water", "Five Hundred Rivers", 1, "Carry the sacred water through the crowd", items=[L.at(1, -4, 2), L.at(2, 3, -2)], to=[L.at(4, 0, 3) + [0]], what="jar", name="A jar of sacred water", pace=0.7, sky={"time": "dusk", "weather": "clear"}, each=[["Priest", "The water of the Ganga. The blessing of heaven on you, prince."], ["Priest", "The water of the eastern sea. The road is open for you."]],
            done=("Not one drop is lost", "The people bow as the water passes, and then as the son of Vali passes."))
     L.step("marks", "lamps", "Lamps for the Road", 2, "Light the lamps along the street", what="diya", hold=0.6, verb="Light the lamp", marks=[L.at(2, -0.2, 5), L.at(2, -4.8, -1.6), L.at(2, -7.5, 10.3), L.at(2, -12.1, 3.7), L.at(3, 1.7, 7.9)], sky={"time": "night", "weather": "clear"}, done=("The street is shining", "A lamp burns in every window of Ayodhya. For fourteen years there was none."))
     L.step("alike", "laghu_find", "In the Kitchens", 3, "Find Laghu in the kitchens", look="runner", verb="Put a hand on his shoulder", right="My prince! They asked me to tell them how we found her. I told them all of it.", wrong="My lord? I am only the cook.", rounds=[{"at": [L.at(3, -3, 2), L.at(3, 0, 4), L.at(3, 3, 2), L.at(3, 4, -1)], "sign": "eyes", "foes": []}], intro="The king is about to be crowned, and one who deserves to see it is still among the cooks.", done=("Found", "They have written his name in the book of the house, beside the names of the great."))
@@ -168,8 +169,8 @@ def homecoming():
         ("dvivida", "They are singing your name."),
         ("mainda", "As they once sang your father's."),
     ], calls="My prince. The first trial is mine.")
-    L.step("carry", "stones", "The Trial of Nala", 1, "Place the three stones in order", items=[L.at(1, -4, 2), L.at(1, 4, 2), L.at(1, 0, -3)], to=[L.at(1, -2, 4) + [0.8], L.at(1, 0, 4.6) + [1.5], L.at(1, 2, 4) + [0.8]], what="block", name="Contest stone", makes="steps", in_order=True, pace=0.75, done=("It rings", "Nala shuts his eyes, and hears a bridge a hundred yojanas long."))
-    L.step("marks", "trees", "The Trial of Nila", 2, "Race Nila through the trees", what="garland", secs=40, begin="Race", rival={"name": "Nila", "look": "chapala", "tint": "e8703c"}, marks=[L.at(2, 4, 3), L.at(2, -3, 5), L.at(3, 5, -4), L.at(3, 0, 2), L.at(3, -3, -4), L.at(2, 0, -3)], late="Nila was faster. Run again?", done=("You have won", "\"No one has outrun me since the race for the south,\" says Nila, and embraces you."))
+    L.step("carry", "stones", "The Trial of Nala", 1, "Place the three stones in order", items=[L.at(1, -4, 2), L.at(1, 4, 2), L.at(1, 0, -3)], to=[L.at(1, 0, 4.4), L.at(1, 0, 4.4), L.at(1, 0, 4.4)], what="block", name="Contest stone", makes="stack", in_order=True, pace=0.75, done=("It rings", "Nala shuts his eyes, and hears a bridge a hundred yojanas long."))
+    L.step("marks", "trees", "The Trial of Nila", 2, "Race Nila through the trees", what="garland", secs=40, begin="Race", rival={"name": "Nila", "look": "chapala", "tint": "e8703c"}, marks=[L.at(2, 4, 3), L.at(2, -3, 5), L.at(3, 2.5, -6), L.at(3, 0, 2), L.at(3, -3, -4), L.at(2, 0, -3)], late="Nila was faster. Run again?", done=("You have won", "\"No one has outrun me since the race for the south,\" says Nila, and embraces you."))
     L.step("stand", "hanuman", "The Trial of Hanuman", 3, "Stand firm against Hanuman", tries=4, quick=1.1, begin="Plant your foot", who=[["Hanuman", "hanuman", "I shall not spare you, my prince. It would not be an honour."], ["Hanuman", "hanuman", "So Ravana's champions pulled, and failed. Now feel the hand that carried a mountain."], ["Hanuman", "hanuman", "You stand as your father stood!"], ["Hanuman", "hanuman", "I have carried mountains, my prince. I cannot move you. No one in the three worlds will ever move you now."]], lost="The son of the Wind is strong. Stand again", done=("You have not been moved", "Hanuman bows to him. Then the whole of Kishkindha rises to its feet."))
     L.stand("jambavan", 3, 4, 4)
     L.talk("bearsaid", "jambavan", 3, [
@@ -178,17 +179,21 @@ def homecoming():
         ("angada", "All that I am, I have from him."),
         ("jambavan", "And from her. And from Sugriva, and from Rama. That is what it is to be a king. Go now. In the grove of lamps someone is waiting for you."),
     ], place=False, title="What Jambavan Saw", calls="Son of Vali. Sit with me once more.")
-    L.stand("shuka", 4, 2, 3)
-    L.talk("saplings", "shuka", 4, [
-        ("shuka", "One tree for every one that burned. I have planted them all."),
+    L.stand("old_shuka", 4, 2, 3)
+    for a in range(5):  # the young trees that he has planted, row by row
+        for b in range(5):
+            x, z = -10 + a * 4.6 + 0.5 * (b % 2), -9 + b * 4.4 + 0.4 * (a % 2)
+            if math.hypot(x - 2, z - 3) > 3.4 and abs(x) > 2.4: L.d["trees"].append([["k_mango", "k_peepal", "k_neem"][(a + 2 * b) % 3]] + L.at(4, x, z) + [1.7 + 0.22 * ((a * 3 + b * 5) % 5)])
+    L.talk("saplings", "old_shuka", 4, [
+        ("old_shuka", "One tree for every one that burned. I have planted them all."),
         ("angada", "This was the grove of lamps."),
-        ("shuka", "I showed them the way to it. I hear it burning every night. By day I plant."),
+        ("old_shuka", "I showed them the way to it. I hear it burning every night. By day I plant."),
         ("angada", "..."),
-        ("shuka", "I shall not live to sit in their shade. Others will."),
+        ("old_shuka", "I shall not live to sit in their shade. Others will."),
         ("angada", "They will not know who burned it. They will know that someone planted it. Go in peace, Shuka."),
-        ("shuka", "Would you say my name once more? As you said it then."),
+        ("old_shuka", "Would you say my name once more? As you said it then."),
         ("angada", "Shuka."),
-        ("shuka", "I thank you, son of Vali."),
+        ("old_shuka", "I thank you, son of Vali."),
     ], place=False, title="The New Grove", calls="Walk gently, prince. They are very young.", sky={"time": "evening", "weather": "clear"})
     L.stand("sugriva", 5, 2, 3)
     L.talk("honey", "sugriva", 5, [

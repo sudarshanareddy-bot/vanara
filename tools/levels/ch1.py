@@ -193,7 +193,7 @@ def grief():
            each=[["angada", "He brought me here on his shoulders to see the sun set. He said that all of it would be mine to protect."], ["angada", "He slept beneath this tree after his battles. The deer were not afraid of him."], ["chapala", "My mother sent him these at each harvest. He never let the basket go home empty."]],
            done=("The flowers are gathered", "There is still the wood."))
     L.stand("sugriva", 4, 2, 3)
-    L.step("carry", "wood", "Sandalwood", 4, "Carry sandalwood to the river", items=[L.at(4, -4, 2), L.at(4, 0, 5), L.at(4, 4, -3), L.at(4, -3, -5)], to=[L.at(6, 0, 1) + [0]], what="sandalwood", name="Sandalwood", makes="bier", turn=20, pace=0.62,
+    L.step("carry", "wood", "Sandalwood", 4, "Carry sandalwood to the river", items=[L.at(4, -4, 2), L.at(4, 0, 5), L.at(4, 4, -3)], to=[L.at(6, 0, 1) + [0]], what="sandalwood", name="Sandalwood", makes="bier", turn=20, pace=0.62,
            each=[["sugriva", "Let me carry this with you, Angada. I ask it as his brother."], ["sugriva", "When I was wounded he carried me home on his shoulders for four days. He did not once put me down."], ["angada", "You wished for his death."], ["sugriva", "I wished for it, and it was given to me. Now I would give the kingdom, and my life, to hear him roar at my gate."]],
            done=("The pyre is built", "His son built one side of it, and his brother the other."))
     L.stand("tara", 6, -4, -3)
@@ -360,7 +360,7 @@ def armies():
     L.fight("snarers", "The Snare Wood", 2, "scout scout archer warrior", "Defeat the hunters", done=("Lime on the branches, nets between the trees", "These hunters took no meat. They wanted silence."))
     L.trap("snare", 1, 0, 0, turn=0)
     L.trap("pit", 3, -5, -4, open=True)
-    L.step("marks", "cages", "The Cages", 3, "Free the messenger birds", what="cage", by="blow", blows=2, marks=[L.at(3, -4, 2), L.at(3, 3, 5), L.at(3, 5, -2), L.at(3, -2, -5)], guards=L.foes(3, "warrior brute scout archer", 6),
+    L.step("marks", "cages", "The Cages", 3, "Free the messenger birds", what="cage", inside=["myna", 2], by="blow", blows=2, marks=[L.at(3, -4, 2), L.at(3, 3, 5), L.at(3, 5, -2), L.at(3, -2, -5)], guards=L.foes(3, "warrior brute scout archer", 6),
            clear=[L.at(3) + [9.5]], intro="Forty cages. On the foot of every bird, a king's message that never arrived.", done=("They rise", "A thousand wings beat at once, and the wind that lifts them turns and comes back to you."))
     L.step("gift", "wind", "The Wind", 3, "Step into the wind", area=L.at(3, 0, 4) + [5], gives="vayu", says="You have opened my roads, son of Vali. Now they are open to you. I am the breath of all that lives. Ride upon me.",
            done=("Vayu's wind", "The lord of breath. In the air he carries you. On the ground he clears your way."))

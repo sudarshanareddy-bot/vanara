@@ -31,7 +31,6 @@ def court():
     L.fight("prince", "A Son of Ravana", 2, "brute", "Defeat the prince who bars your way", done=("The way is open", "He laid hands on an envoy. No one else in the street asks Angada his business."))
     L.folk(1, "rakshasa general rakshasa rakshasa", 5.6, turn=20, arc=300)
     L.d["halls"] = [{"at": L.at(3), "deep": 12.5, "wide": 8.6, "cloth": "7a0c10", "stone": "5a332a"}]
-    L.d["land_look"] = {"paved": 2.0, "grass": 0.0, "slab": [0.36, 0.2, 0.15]}
     L.d["trail"].append([0, 50, 0, 76, 12])
     L.keep.append([0, 62, 17])
     L.stand("ravana", 3, 0, 9.55, face=L.at(3), sits=0.98)
@@ -70,6 +69,8 @@ def court():
            ("angada", [0.5, 0.4, 0.6], [0.45, 0.35, 0.5], "Valmiki, Yuddha Kanda 41", "\"I am Angada!\" he cried, and all of Lanka heard him. The last offer of peace had been made, and it had been refused. Now there would be war."))
     L.ending("The Last Offer", "It had been made, and refused. Now there would be war.")
     L.temples((1, "palace_tower"), (1, "lion_guard"), (2, "lanka_tower"), (2, "guardian", 1.3), (3, "lanka_tower"), (0, "naga"))
+    L.city()
+    L.street(0, 3, half=5.7, style="lanka", rows=1, people="rakshasa general rakshasa rakshasa".split())
     return L
 
 
@@ -102,6 +103,8 @@ def roof():
     ], place=False, title="What Ravana Offered", calls="Angada! My son! Are you wounded?")
     L.ending("No", "At dawn the gates of Lanka will open.")
     L.temples((1, "palace_tower"), (2, "naga"), (3, "lanka_temple", 0.8), (4, "palace_tower"), (0, "lion_guard"))
+    L.city()
+    L.street(0, 5, half=5.7, style="lanka")
     return L
 
 
@@ -110,6 +113,22 @@ def firstday():
     L = Level("c5_67_firstday", 67, 5, "The Gates of Lanka Open", [(0, 0, 9), (4, 24, 10), (-4, 48, 10), (0, 76, 13)], realm="field", sky=("morning", "clear"),
               source="Valmiki, Yuddha Kanda 43 and 44", intro="The four gates of Lanka open, and the armies of the night come out. The earth shakes beneath their feet.", goal="Hold the southern gate")
     gate(L, 3, 26)
+    # the wall of Lanka runs along the whole field: he fights under it from the first step
+    line, foot = [(10.0, -14), (11.0, 2), (15.0, 24), (9.0, 46), (18.5, 62), (18.5, 98)], []
+    for a, b in zip(line, line[1:]):
+        n = math.hypot(b[0] - a[0], b[1] - a[1])
+        u, many = ((b[0] - a[0]) / n, (b[1] - a[1]) / n), max(1, round(n / 9.6))
+        yaw = math.atan2(-u[1], u[0])
+        L.d["buildings"].append(["lanka_tower", round(a[0] + 3.2, 1), a[1], -1.57, 0.8])
+        for k in range(many):
+            x, z = a[0] + u[0] * n * (k + 0.5) / many, a[1] + u[1] * n * (k + 0.5) / many
+            L.d["buildings"].append(["lanka_wall", round(x, 1), round(z, 1), round(yaw, 2), 1.0])
+            L.keep.append([x, z, 5.0])
+            L.meadows.append([round(x - 6, 1), round(z, 1), 5.5])
+            foot.append((x - u[1] * 1.9, z + u[0] * 1.9, math.degrees(yaw)))
+    L.d["litter"] = [["siege_ladder" + ("_broken" if n % 3 == 1 else ""), round(x, 1), round(z + 2.0 * (n % 3 - 1), 1), round(turn + 180 + 7 * (n % 3 - 1))] for n, (x, z, turn) in enumerate(foot[:-2])]
+    L.d["litter"] += [["fire", round(x - 1.6, 1), round(z - 3.6, 1), 0] for x, z, _ in foot[1:-2:2]] + [["wreck", 6, 11, 40], ["chariot", 9, 33, 200], ["wreck", 11, 57, 110]]
+    L.d["land"] = {"middle": [-4.0, 43.0], "half": [40.0, 74.0]}
     L.lamp("camp", "The Southern Camp", 0, 6, 1)
     L.lamp("middle", "The Middle of the Field", 2, 6, -4)
     L.folk(0, ARMY, 7, turn=150, arc=220)
@@ -122,7 +141,7 @@ def firstday():
     ], calls="My prince! They are opening the gate!", others=[("laghu", -2.2, 2.2)])
     L.leave("nila", "laghu")
     L.step("line", "push", "The Southern Line", 1, "Push the enemy line back to the gate", **{"from": L.at(0, 0, 6), "to": L.at(2, 0, 2)}, wide=13, kinds=["warrior", "warrior", "scout", "archer"], most=4, need=12, done=("They give ground", "For a thousand years no enemy has driven the host of Lanka back towards its own walls."))
-    L.remedy("healer", "Sushena on the Field", 1, "Help the healer", makes="balm", dx=-5, dz=0, hurt=((-7.5, 3, 60), (-4, 4.5, 170), (-8, -3, 40), (-3.5, -4, 330)), plants=(("k_banyan", 9, 6, 9.0), ("k_banana", 9, -5, 2.6)),
+    L.remedy("healer", "Sushena on the Field", 1, "Help the healer", makes="balm", dx=-5, dz=0, hurt=((-7.5, 3, 60), (-4, 4.5, 170), (-8, -3, 40), (-3.5, -4, 330)), plants=(("k_banyan", -14, 10, 9.0), ("k_banana", -11, -9, 2.6)),
              says="Look at them, child. Four, and it is not yet noon. I need the milk of the banyan, and a broad leaf to spread it on.",
              learns="The sap closes what iron has opened. Keep some with you: it heals slowly, but it goes on healing while you fight.",
              thanks="They will stand in the line again before evening. Now go and make fewer of them for me.", intro="Sushena, the physician of the host, kneels between the fallen.", done=("Four more shields in the line", "He closes his satchel, and is already looking for the next one."))
@@ -153,7 +172,7 @@ def serpents():
     L.step("defend", "ring1", "The Ring", 0, "Protect Rama and Lakshmana", at=L.at(0, 0, 3.2), what="hut", name="Rama and Lakshmana", hp=360, every=20, begin="Take your place in the ring",
            waves=[L.wave(0, "scout warrior ghoul ghoul", 8.6, 20), L.wave(0, "archer warrior brute scout", 8.6, 70), L.wave(0, "sorcerer ghoul ghoul warrior warrior", 8.6, 0)], lost="They have broken the ring. You throw them back. Again",
            done=("A silence", "In it there is a small, high cry from the cliff. Some creature is calling for its mother."))
-    L.step("marks", "snakes", "A Cry from the Cliff", 3, "Defeat the serpents on the rocks", what="serpent", by="blow", blows=2, marks=[L.at(2, -3, 3), L.at(2, 4, 2), L.at(3, 3, 3), L.at(3, -3, 2)], guards=L.foes(3, "ghoul ghoul scout", 5), intro="The serpents are climbing to an eagle's nest. No one would blame you if you looked away.", done=("They fall from the rock", "The nest is just above you."))
+    L.step("marks", "snakes", "A Cry from the Cliff", 3, "Defeat the serpents near the nest", what="serpent", by="blow", blows=2, marks=[L.at(2, -3, 3), L.at(2, 4, 2), L.at(3, 3, 3), L.at(3, -3, 2)], guards=L.foes(3, "ghoul ghoul scout", 5), intro="The serpents are creeping towards an eagle's nest. No one would blame you if you looked away.", done=("They will not reach it now", "The nest lies just ahead, under the cliff."))
     L.step("carry", "eggs", "The Nest", 4, "Return the chicks to the nest", items=[L.at(4, -4, 1), L.at(4, 4, 2)], to=[L.at(4, 0, 3) + [0]], what="chick", rests="eyrie", name="A frightened chick", pace=0.9, done=("They are safe", "They press themselves against you, and are quiet."))
     L.step("defend", "nest", "The Eagle's Children", 4, "Protect the nest", at=L.at(4, 0, 3), what="hut", name="The nest", hp=260, every=18, begin="Stand over the nest", waves=[L.wave(4, "ghoul ghoul ghoul", 8.6, 60), L.wave(4, "ghoul scout ghoul ghoul scout", 8.6, 0)], lost="They have reached the nest. Again", intro="The serpents have not given up, and the mother is still far away.", done=("The east grows pale", "A great wind rises where there was none. All over the field, the serpents lift their heads in fear."))
     L.step("gift", "garuda", "The King of Birds", 4, "Look to the sky", area=L.at(4, 0, -4) + [5], gives="garuda", says="Two princes lay dying, and the world with them. And still you heard the crying of my little ones. I am Garuda. Come, son of Vali. There is a battle in the sky.", sky={"time": "morning", "weather": "clear"}, done=("Garuda's wings", "They open like the dawn. Until the serpents are gone, they are yours."))
@@ -278,7 +297,7 @@ def giant_walks():
     gate(L, 4, 22, 0.46)
     L.d["looms"] = {"who": "kumbhakarna", "face": [0, 0], "at": [[[], [-14, 120]], [["done:rally1"], [-14, 111]], [["done:cover"], [-14, 104]], [["done:rally2"], [-14, 98.6]]]}
     L.d["rout"] = {"n": 7, "way": [0, -1], "when": ["done:t_run", "!entered:wall"], "turned": ["done:rally2"]}
-    moments.giant_rises(lambda cast, shots, **k: L.scene("rises", "The Mountain That Walks", 0, cast, shots, **k))
+    moments.giant_rises(lambda cast, shots, **k: L.scene("rises", "The Mountain That Walks", 0, cast, shots, goal="Look towards Lanka", **k))
     L.lamp("rear", "The Rear of the Army", 0, 6, 1)
     L.lamp("mid", "The Trampled Field", 2, 6, -4)
     L.hazard("rocks", 2, 16, 1.8, 13, when=["done:t_run", "!done:wall"])
@@ -291,10 +310,10 @@ def giant_walks():
         ("nala", "...No, my prince. No. I will not."),
     ], calls="My prince! Flee! Kumbhakarna is coming!")
     L.card("rally", "\"Have You Forgotten Who You Are?\"", "Valmiki", "Yuddha Kanda 66", "When Kumbhakarna comes out, the vanaras drop everything and run. Some leap into the sea, some climb trees, some hide in caves. It is Angada who stops them. Have you forgotten who you are, he calls, and what families you come from? Where will you run to? Even at home your wives will laugh at you.\n\nThey run again, and he turns them again. In the end they stand.", "council", [0.5, 0.5, 0.7])
-    L.step("marks", "rally1", "Stand!", 1, "Stop the fleeing vanaras", what="scared", stays=4.5, marks=[L.at(1, -4, 2), L.at(1, 4, 1), L.at(1, 0, 5), L.at(2, 5, -4)], each=[["Runner", "He is as large as a mountain!"], ["Old bear", "I have lived long enough, prince. I will turn, if you will."], ["Laghu", "I was afraid, my prince. I am still afraid. But I will stand."], ["Mainda", "If you stand, I stand."]], done=("Four stand, and then twelve", "Each one who turns shames another into turning."))
+    L.step("marks", "rally1", "Stand!", 1, "Stop the fleeing vanaras", what="scared", stays=4.5, marks=[L.at(1, -4, 2), L.at(1, 4, 1), L.at(1, 0, 5), L.at(2, 1, -4)], each=[["Runner", "He is as large as a mountain!"], ["Old bear", "I have lived long enough, prince. I will turn, if you will."], ["Laghu", "I was afraid, my prince. I am still afraid. But I will stand."], ["Mainda", "If you stand, I stand."]], done=("Four stand, and then twelve", "Each one who turns shames another into turning."))
     L.fight("cover", "The Hunted", 2, "warrior scout warrior archer brute", "Defend the fleeing vanaras", done=("They saw it", "It is hard to flee past one who is standing still."))
     L.step("marks", "rally2", "Louder", 3, "Rally the rest of the host", what="scared", stays=4.5, marks=[L.at(3, -4, 3), L.at(3, 4, 3), L.at(3, 0, -3), L.at(2, -5, 5), L.at(3, 0, 5)], each=[["Soldier", "How shall we ever face our children?"], ["Nila", "You are right, son of Vali. It is better to die here."], ["Dvivida", "Is my brother still fighting? Then so am I."], ["Cook", "I am only a cook, my prince. Give me a spear."], ["Jambavan", "I never fled, child. I was waiting to hear if you had Vali's voice. You have."]], done=("The host has turned", "From one wing to the other they are shouting the name of the son of Vali."))
-    L.step("line", "wall", "The Host Returns", 4, "Drive them back to the wall", **{"from": L.at(3, 0, 2), "to": L.at(4, 0, 8)}, wide=14, kinds=["warrior", "warrior", "archer", "scout", "brute"], most=5, need=13, begin=0.4, cries=["For our children!", "Stand! Stand with Angada!", "Victory to Rama!"], done=("The ground shakes", "It is not the host. The host has fallen silent. All of them are looking up."))
+    L.step("line", "wall", "The Host Returns", 4, "Drive the rakshasas back to the wall", **{"from": L.at(3, 0, 2), "to": L.at(4, 0, 8)}, wide=14, kinds=["warrior", "warrior", "archer", "scout", "brute"], most=5, need=13, begin=0.4, cries=["For our children!", "Stand! Stand with Angada!", "Victory to Rama!"], done=("The ground shakes", "It is not the host. The host has fallen silent. All of them are looking up."))
     L.ending("They Stood", "Before them the giant bends down, to see who it is that does not flee from him.")
     L.film("ending", ("kishkindha", [0.5, 0.5, 0.5], [0.5, 0.45, 0.9], "Valmiki, Yuddha Kanda 67", "The giant struck down Sugriva and bore him off towards Lanka in triumph. But Sugriva woke. He tore the giant's ears and nose with claws and teeth, broke from his grip, and sprang back into the sky to Rama. Kumbhakarna turned round, red with blood."))
     moments.giant_bends(lambda cast, shots, **k: L.epilogue(4, cast, shots, **k))
@@ -393,7 +412,7 @@ def falsesita():
     L.step("gift", "surya", "The Hour of the Sun", 2, "Pray for light", area=L.at(2, 0, 4) + [5], gives="surya", says="On Rishyamukha I gave you light to see your uncle by. You have used it well. Take it again, Angada. No lie can stand in it.", sky={"time": "morning", "weather": "mist"}, done=("Surya's sunlight", "Once it showed him a brother who was weeping. Today it must show him a lie."))
     L.step("alike", "friends", "A Field Full of Lies", 3, "Find your true companions", look="runner", verb="Take his hand", right="My prince! It is I! Believe me!", wrong="Come closer, my prince.",
            rounds=[{"at": [L.at(3, -3, 2), L.at(3, 0, 4), L.at(3, 3, 2)], "sign": "shadow", "foes": [["ghoul"] + L.at(3, -4, 4), ["warrior"] + L.at(3, 4, 4)]}, {"at": [L.at(3, -4, 0), L.at(3, -2, 4), L.at(3, 2, 4), L.at(3, 4, 0)], "sign": "smoke", "foes": [["ghoul"] + L.at(3, -5, 3), ["sorcerer"] + L.at(3, 5, 3)]}], intro="Rakshasas with borrowed faces walk among those who mourn.", done=("Two are true", "The others go up in smoke."))
-    L.escort("witness", "The One Whom No One Believes", 3, 4, "Bring Vibhishana to where she fell", "vibhishana", hp=190, pace=2.9, waves=[(0.4, 4, "warrior sorcerer scout"), (0.7, 4, "warrior brute archer")], asks="If I have lied to you, let your host kill me there.", thanks="Here. Now raise your light, son of Vali.", danger="My nephew has found me!", done=("There she lies", "Under a white cloth, and quite still. The whole host is watching you."))
+    L.escort("witness", "The One Whom No One Believes", 3, 4, "Bring Vibhishana to where she fell", "vibhishana", hp=190, pace=2.9, waves=[(0.2, 3, "warrior sorcerer scout"), (0.5, 3, "warrior brute archer")], asks="If I have lied to you, let your host kill me there.", thanks="Here. Now raise your light, son of Vali.", danger="My nephew has found me!", done=("There she lies", "Under a white cloth, and quite still. The whole host is watching you."))
     L.step("marks", "truth", "Under the Light of the Sun", 4, "Turn the sunlight on the body", what="shroud", by="surya", until=["done:maya"], marks=[put(0, 0) + [0, turn]], intro="The host stands round her, and no one speaks. Only Surya's light can show what she is.")
     here = {w: {"look": v[2], "at": [v[0], v[1]], "face": [0, 0], **({"tint": v[3]} if v[3] else {})} for w, v in mourn.items()}
     bowed = {w: {"bend": 0.5, "eyes": [0.7, 0.5, 0]} for w in ("lakshmana", "hanuman", "king", "jambavan", "r1", "r2", "r3", "r4", "r5")}
@@ -443,7 +462,7 @@ def nikumbhila():
            guards=[{"name": "path", "kind": "warrior", "beat": [L.at(1, -4, 1), L.at(1, 4, 2)]}, {"name": "scout", "kind": "scout", "beat": [L.at(2, -5, -3), L.at(2, 5, 0), L.at(2, 0, 5)]}, {"name": "priest", "kind": "sorcerer", "at": L.at(2, 0, 4), "looks": [180, 250]}, {"name": "drummer", "kind": "warrior", "at": L.at(2, 3, 1), "looks": [150, 220]}],
            captives=[{"at": L.at(1, -5, -1), "yaw": 90, "says": "They were about to call my name.", "tint": "c0a070", "who": "Prisoner"}, {"at": L.at(2, -4, 4), "yaw": 60, "says": "He sits by the great fire. He has not eaten or slept. He speaks to it, and it answers.", "tint": "e8703c", "who": "Prisoner"}],
            reinforce=[[["scout"] + L.at(3, 0, 0), ["warrior"] + L.at(3, 3, 0)]], done=("The outer ring is broken", "The chanting stops. Then it begins again, faster."))
-    L.step("marks", "braziers", "Starve the Fire", 3, "Destroy the black altars with sunlight", what="altar", by="surya", marks=[L.at(3, -3, 2), L.at(3, 3, 3), L.at(3, 0, -3)], guards=L.foes(3, "sorcerer ghoul warrior ghoul", 6), intro="Black altars feed his fire. They cannot bear the light of the Sun.", done=("The fires are dying", "He was not to rise until the rite was done. He has risen."))
+    L.step("marks", "braziers", "Starve the Fire", 3, "Destroy the black altars with sunlight", what="black_altar", by="surya", marks=[L.at(3, -3, 2), L.at(3, 3, 3), L.at(3, 0, -3)], guards=L.foes(3, "sorcerer ghoul warrior ghoul", 6), intro="Black altars feed his fire. They cannot bear the light of the Sun.", done=("The fires are dying", "He was not to rise until the rite was done. He has risen."))
     L.boss("indrajit2", 4, "Reveal the real Indrajit and hold him for Lakshmana", lamp="fire", ring=14.5)
     L.card("indrajit", "The Conqueror of Indra", "Valmiki", "Yuddha Kanda 84 to 90", "Indrajit means \"he who conquered Indra\". Disturbed before his rite is finished, he fights Lakshmana for three days and three nights. Hanuman carries Lakshmana on his shoulders, and Vibhishana leads the way.\n\nAt last Lakshmana lays an arrow on the string and says: if Rama is truthful and keeps his word, then strike. It takes off Indrajit's head.", "council", [0.5, 0.5, 0.6], when=["stage:won"])
     L.ending("The Arrow of Lakshmana", "In Lanka the king asks for his son, and no one dares to answer him.")

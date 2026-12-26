@@ -8,6 +8,7 @@ extends RefCounted
 ## [radius below, radius above, height], ring [radius, thickness].
 
 const WOOD := Color(0.36, 0.22, 0.11)
+const STRAW := Color(0.46, 0.36, 0.18)
 const DARK := Color(0.2, 0.12, 0.07)
 const BRASS := Color(0.86, 0.6, 0.2)
 const STONE := Color(0.62, 0.58, 0.52)
@@ -36,7 +37,22 @@ static func parts(kind: String) -> Array:
 		"jar", "water":
 			return [["ball", [0.28, 0.46], [0, 0.24, 0], CLAY if kind == "jar" else BRASS, []], ["rod", [0.12, 0.17, 0.16], [0, 0.5, 0], CLAY if kind == "jar" else BRASS, []], ["ring", [0.16, 0.03], [0, 0.58, 0], (CLAY if kind == "jar" else BRASS).lightened(0.15), []]]
 		"honey":
-			return [["ball", [0.3, 0.46], [0, 0.24, 0], Color(0.92, 0.6, 0.12), []], ["ring", [0.24, 0.03], [0, 0.34, 0], WOOD, []], ["ball", [0.14, 0.2], [0, 0.46, 0], Color(0.98, 0.74, 0.25), []]]
+			return [["ball", [0.28, 0.46], [0, 0.24, 0], CLAY, []], ["rod", [0.15, 0.19, 0.12], [0, 0.48, 0], CLAY, []], ["ring", [0.21, 0.03], [0, 0.545, 0], CLAY.lightened(0.15), []], ["ball", [0.175, 0.07], [0, 0.545, 0], Color(0.80, 0.44, 0.05), []], ["rod", [0.012, 0.022, 0.2], [0.21, 0.47, 0.03], Color(0.80, 0.44, 0.05), [0, 0, 14]]]
+		"honeycomb": # hangs from a bough, dark and golden, bees' work of a summer; under it a pot to fill
+			var bark := Color(0.20, 0.135, 0.085)
+			var wax := Color(0.42, 0.25, 0.035)
+			var out := [["rod", [0.045, 0.10, 2.7], [1.05, 2.28, 0.85], bark, [0, -45, -86]], # a bough of the tree the level puts behind it, up the picture
+				["ball", [0.21, 0.34], [0.72, 0.17, 0], CLAY, []], ["ring", [0.14, 0.028], [0.72, 0.335, 0], CLAY.lightened(0.15), []], ["ball", [0.115, 0.05], [0.72, 0.325, 0], Color(0.62, 0.30, 0.03), []]]
+			for i in 5: # three broad combs side by side, drawn down to a drop
+				out.append(["ball", [[0.13, 0.17, 0.19, 0.16, 0.11][i], [0.42, 0.66, 0.78, 0.60, 0.36][i]], [0.12 + i * 0.105, [2.02, 1.90, 1.84, 1.92, 2.02][i], [0.02, -0.03, 0.03, -0.02, 0.01][i]], [wax, Color(0.55, 0.35, 0.05), Color(0.70, 0.47, 0.08)][i % 3], []])
+			out.append(["rod", [0.008, 0.012, 1.1], [0.36, 0.95, 0.03], Color(0.95, 0.58, 0.08), [0, 0, 5]])
+			return out
+		"spring": # sweet water in the old rim, risen to the brim
+			var out := [["well", [1.14], [0, 0.10, 0], Color.WHITE, []]]
+			for i in 10:
+				var a := TAU * i / 10.0 + 0.2 * sin(i * 3.0)
+				out.append(["rock", [0.27 + 0.08 * sin(i * 2.3), i % 5], [cos(a) * 1.25, 0.05, sin(a) * 1.25], STONE, [0, i * 50.0, 0]])
+			return out
 		"chest":
 			return [["box", [0.8, 0.42, 0.5], [0, 0.21, 0], WOOD, []], ["rod", [0.25, 0.25, 0.8], [0, 0.42, 0], WOOD.lightened(0.08), [0, 0, 90]], ["box", [0.06, 0.62, 0.54], [-0.26, 0.33, 0], BRASS, []], ["box", [0.06, 0.62, 0.54], [0.26, 0.33, 0], BRASS, []], ["ball", [0.07], [0, 0.4, 0.27], BRASS, []]]
 		"block":
@@ -93,10 +109,25 @@ static func parts(kind: String) -> Array:
 				var x := -1.08 + i * 0.05
 				out.append(["ball", [0.034, 0.055], [x, 0.24 - 0.09 * absf(sin(x * 3.6)), -0.515], [Color(0.95, 0.5, 0.06), Color(0.88, 0.36, 0.05)][i % 2], []])
 			return out
-		"cage":
-			var out := [["rod", [0.62, 0.62, 0.08], [0, 0.05, 0], DARK, []], ["ring", [0.6, 0.05], [0, 0.7, 0], DARK, []], ["rod", [0.62, 0.04, 0.36], [0, 1.45, 0], DARK, []], ["ball", [0.13, 0.24], [0.1, 0.32, 0], Color(0.15, 0.4, 0.75), []], ["ball", [0.12, 0.22], [-0.2, 0.3, 0.1], Color(0.8, 0.35, 0.1), []]]
-			for i in 10:
-				out.append(["rod", [0.025, 0.025, 1.25], [cos(TAU * i / 10) * 0.58, 0.65, sin(TAU * i / 10) * 0.58], WOOD, []])
+		"cage", "pen": # for birds, for deer; who sits in it is a real animal (marks.gd: inside), seen from above through the open bars
+			var r := 0.62 if kind == "cage" else 1.05
+			var out := [["rod", [r - 0.05, r - 0.05, 0.05], [0, 0.03, 0], STRAW, []]]
+			for y in [0.06, 0.75, 1.42]:
+				out.append(["ring", [r - 0.02, 0.05], [0, y, 0], DARK, []])
+			var bars := 10 if kind == "cage" else 14
+			for i in bars:
+				out.append(["rod", [0.025, 0.025, 1.4], [cos(TAU * i / bars) * (r - 0.04), 0.72, sin(TAU * i / bars) * (r - 0.04)], WOOD, []])
+			for i in 3:
+				out.append(["rod", [0.025, 0.025, r * 2.0], [0, 1.43, 0], WOOD, [90, 60.0 * i, 0]])
+			return out
+		"cage_open", "pen_open": # broken: straw, stumps in the lowest hoop, the other hoops and the bars lying about
+			var r := 0.62 if kind == "cage_open" else 1.05
+			var out := [["rod", [r - 0.05, r - 0.05, 0.05], [0, 0.03, 0], STRAW, []], ["ring", [r - 0.02, 0.05], [0, 0.06, 0], DARK, []], ["ring", [r - 0.02, 0.05], [-r * 1.3, 0.3, 0.3], DARK, [0, 0, 28]]]
+			for i in 7:
+				var a := TAU * i / 7.0
+				out.append(["rod", [0.025, 0.012, 0.3 + 0.12 * (i % 3)], [cos(a) * (r - 0.04), 0.2, sin(a) * (r - 0.04)], WOOD, []])
+			for i in 6:
+				out.append(["rod", [0.025, 0.025, 1.1], [r * 0.7 + 0.13 * i, 0.09, -0.5 + 0.2 * i], WOOD, [90, 31.0 * i, 0]])
 			return out
 		"thorns":
 			var out := []
@@ -126,6 +157,21 @@ static func parts(kind: String) -> Array:
 			return out
 		"brazier":
 			return [["rod", [0.3, 0.12, 0.3], [0, 0.15, 0], IRON, []], ["rod", [0.06, 0.06, 0.7], [0, 0.5, 0], IRON, []], ["rod", [0.16, 0.42, 0.3], [0, 0.95, 0], BRASS.darkened(0.3), []]]
+		"fire_basket": # on three iron feet at the corners of Lanka's streets
+			var out := [["rod", [0.42, 0.26, 0.34], [0, 1.28, 0], IRON, []], ["ring", [0.43, 0.035], [0, 1.45, 0], BRASS.darkened(0.2), []], ["ring", [0.24, 0.025], [0, 0.55, 0], IRON, []], ["fire", [0.42], [0, 1.44, 0], RED, []]]
+			for i in 3:
+				var a := TAU * i / 3.0
+				out.append(["rod", [0.035, 0.045, 1.3], [cos(a) * 0.28, 0.6, sin(a) * 0.28], IRON, [-rad_to_deg(sin(a)) * 0.17, 0, rad_to_deg(cos(a)) * 0.17]])
+			return out
+		"black_altar": # of a rite against the gods: black stone, iron horns at the corners, a trough of coals, blood-red powder down its sides
+			var black := Color(0.035, 0.032, 0.036)
+			var out := [["box", [1.6, 0.26, 1.6], [0, 0.13, 0], black, []], ["box", [1.26, 0.22, 1.26], [0, 0.37, 0], black.lightened(0.05), [0, 6, 0]], ["box", [0.86, 0.62, 0.86], [0, 0.78, 0], black, []], ["box", [1.12, 0.14, 1.12], [0, 1.14, 0], black.lightened(0.04), []],
+				["rod", [0.40, 0.30, 0.12], [0, 1.25, 0], IRON, []], ["ring", [0.40, 0.045], [0, 1.31, 0], IRON, []], ["fire", [0.30], [0, 1.30, 0], RED, []]]
+			for i in 4:
+				var a := TAU * i / 4.0 + PI / 4
+				out.append(["rod", [0.012, 0.075, 0.52], [cos(a) * 0.74, 1.42, sin(a) * 0.74], IRON, [rad_to_deg(sin(a)) * 0.35, 0, -rad_to_deg(cos(a)) * 0.35]])
+				out.append(["box", [0.30, 0.44, 0.02], [cos(a + PI / 4) * 0.435, 0.82, sin(a + PI / 4) * 0.435], Color(0.36, 0.02, 0.02), [0, 90 - rad_to_deg(a + PI / 4), 0]])
+			return out
 		"altar":
 			return [["box", [1.5, 0.3, 1.5], [0, 0.15, 0], STONE, []], ["box", [1.15, 0.3, 1.15], [0, 0.43, 0], STONE.lightened(0.05), []], ["box", [0.8, 0.5, 0.8], [0, 0.8, 0], STONE, []], ["rod", [0.46, 0.3, 0.16], [0, 1.12, 0], BRASS.darkened(0.25), []], ["ring", [0.43, 0.035], [0, 1.2, 0], BRASS, []], ["rod", [0.41, 0.41, 0.02], [0, 1.195, 0], Color(0.06, 0.05, 0.045), []]] # a bowl with old ash in it, not a mirror for every fire near it
 		"herb":
@@ -168,7 +214,28 @@ static func parts(kind: String) -> Array:
 			return [["hull", [4.6, 1.3, 0.75], [0, 0.0, 0], DARK.lerp(WOOD, 0.45), [0, 0, 4]], ["box", [1.05, 0.06, 0.26], [0, 0.5, -0.8], WOOD, []], ["box", [1.15, 0.06, 0.26], [0, 0.48, 0.1], WOOD, []], ["box", [1.0, 0.06, 0.26], [0, 0.5, 1.0], WOOD, []],
 				["rod", [0.03, 0.03, 2.9], [0.28, 0.6, 0.1], WOOD.lightened(0.1), [90, 6, 0]], ["rod", [0.03, 0.03, 2.9], [-0.3, 0.6, 0.0], WOOD.lightened(0.1), [90, -5, 0]]]
 		"wreck":
-			return [["box", [1.6, 0.18, 0.5], [0, 0.2, 0], WOOD, [0, 20, 12]], ["box", [1.2, 0.14, 0.4], [0.3, 0.42, 0.2], DARK, [10, -30, -8]], ["rod", [0.06, 0.06, 1.6], [-0.3, 0.6, 0], DARK, [0, 0, 55]]]
+# a supply cart, burnt and broken down over its lost wheel
+			var out := [["box", [0.06, 0.34, 1.9], [0.62, 0.62, 0], DARK, [0, 0, 14]], ["box", [0.06, 0.34, 1.2], [-0.66, 0.34, -0.34], WOOD.darkened(0.35), [0, 6, 14]], ["rod", [0.05, 0.04, 1.9], [0.42, 0.42, -1.75], WOOD.darkened(0.2), [80, 6, 0]], ["rod", [0.05, 0.02, 0.9], [-0.42, 0.22, -1.3], DARK, [84, -14, 0]],
+				["ring", [0.56, 0.055], [0.84, 0.58, 0.25], WOOD.darkened(0.25), [0, 0, 96]], ["ring", [0.56, 0.055], [-1.55, 0.07, 0.7], DARK, [5, 0, 3]]]
+			for i in 5: # planks of the bed, one gone, one sprung
+				if i != 3:
+					out.append(["box", [0.23, 0.05, 1.86 - 0.5 * (i % 2)], [-0.5 + i * 0.26, 0.32 + i * 0.065, 0.1 * (i % 3)], [WOOD, DARK, WOOD.darkened(0.3)][i % 3], [0, 3.0 * (i - 2), 14]])
+			for i in 3:
+				out.append(["rod", [0.025, 0.025, 1.04], [0.84, 0.58, 0.25], WOOD.darkened(0.25), [60.0 * i, 0, 6]])
+				out.append(["rod", [0.025, 0.025, 1.04], [-1.55, 0.08, 0.7], DARK, [90, 60.0 * i + 10, 0]])
+			return out
+		"siege_ladder", "siege_ladder_broken": # bamboo and bark rope, leaning on the wall behind it
+			var whole := kind == "siege_ladder"
+			var tall := 9.6 if whole else 5.2
+			var out := []
+			for side in [-1, 1]:
+				var l: float = tall if side < 0 or whole else tall - 1.3
+				out.append(["rod", [0.055, 0.075, l], [side * 0.36, l * 0.5 * cos(0.27), -1.35 + l * 0.5 * sin(0.27)], WOOD.lightened(0.12), [rad_to_deg(0.27), 0, 0]])
+			for i in int(tall / 0.62):
+				if whole or not i in [3, 6]:
+					var at := 0.45 + i * 0.62
+					out.append(["rod", [0.032, 0.032, 0.86], [0, at * cos(0.27), -1.35 + at * sin(0.27)], WOOD, [0, 0, 90 + (i * 37 % 7 - 3)]])
+			return out
 		"pool", "pool_ice": # black water in a rim of stones; and the same frozen over
 			var ice := kind == "pool_ice"
 			var out := [["rod", [1.3, 1.3, 0.16], [0, 0.02, 0], Color(0.72, 0.88, 0.95) if ice else Color(0.012, 0.02, 0.03), []]]
@@ -284,6 +351,10 @@ static func make(kind: String, glow := false) -> Node3D:
 				m.mesh = b
 			"hull": # long, wide, deep
 				m.mesh = _hull(s[0], s[1], s[2])
+			"well": # water that rises from the ground
+				var w := PlaneMesh.new()
+				w.size = Vector2.ONE * float(s[0]) * 2.0
+				m.mesh = w
 			"rod":
 				var c := CylinderMesh.new()
 				c.bottom_radius = s[0]
@@ -298,7 +369,7 @@ static func make(kind: String, glow := false) -> Node3D:
 				t.rings = 18
 				t.ring_segments = 6
 				m.mesh = t
-		m.material_override = _mat(p[3])
+		m.material_override = _mat(p[3]) if p[0] != "well" else _well()
 		m.position = Vector3(p[2][0], p[2][1], p[2][2])
 		if p[0] == "rock":
 			m.rotation_degrees = Vector3(0, p[4][1] if not p[4].is_empty() else 0.0, 0)
@@ -368,6 +439,41 @@ static func _hull(long: float, wide: float, deep: float) -> ArrayMesh:
 					st.add_index(x)
 	st.generate_normals()
 	return st.commit()
+
+
+static var _water: ShaderMaterial
+
+
+## Clear water in a small round: it wells up a little beside the middle and runs out in rings.
+static func _well() -> ShaderMaterial:
+	if _water == null:
+		var sh := Shader.new()
+		sh.code = """
+shader_type spatial;
+render_mode cull_disabled;
+uniform sampler2D noise_tex : repeat_enable;
+float swell(vec2 p) {
+	float r = length(p - vec2(0.12, -0.07));
+	return sin(r * 26.0 - TIME * 4.2 + texture(noise_tex, p * 0.5).r * 5.0) * exp(-r * 3.4);
+}
+void fragment() {
+	vec2 p = UV * 2.0 - 1.0;
+	float r = length(p);
+	if (r > 0.99) discard;
+	float n = texture(noise_tex, p * 0.35 + vec2(TIME * 0.03, -TIME * 0.02)).r;
+	float h = swell(p);
+	vec2 slope = vec2(swell(p + vec2(0.02, 0.0)) - h, swell(p + vec2(0.0, 0.02)) - h);
+	float bed = smoothstep(1.0, 0.45, r + (n - 0.5) * 0.3);
+	ALBEDO = mix(vec3(0.20, 0.17, 0.10), vec3(0.018, 0.085, 0.085), bed) + vec3(0.16, 0.22, 0.23) * smoothstep(0.02, 0.16, slope.x + slope.y) + vec3(0.10, 0.14, 0.15) * smoothstep(0.52, 0.72, n);
+	NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(-slope.x, 0.0, -slope.y, 0.0)).xyz * 2.5);
+	ROUGHNESS = 0.08;
+	SPECULAR = 0.5;
+}
+"""
+		_water = ShaderMaterial.new()
+		_water.shader = sh
+		_water.set_shader_parameter("noise_tex", SliceRakshasa.noise())
+	return _water
 
 
 static func _mat(c: Color) -> StandardMaterial3D:

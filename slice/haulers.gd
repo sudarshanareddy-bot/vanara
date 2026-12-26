@@ -18,11 +18,13 @@ var _step: SliceTask
 var _to: Array = []
 
 
+const INWARD := 5.0 ## m
+
 func setup(level: SliceLevel) -> void:
 	lv = level
 	var d: Dictionary = lv.plan.d.haulers
 	var hemp := StandardMaterial3D.new()
-	hemp.albedo_color = Color(0.60, 0.47, 0.28)
+	hemp.albedo_color = Color(0.78, 0.63, 0.40)
 	hemp.roughness = 1.0
 	for i in d.stands.size():
 		var men: Array = []
@@ -77,6 +79,14 @@ func _spot(_i: int, m: int, at: Array) -> Vector3:
 	return p
 
 
+## When he sinks down they run in out of the dust, and out again before he rises.
+func _hold(at: Array, foe: Node3D) -> Array:
+	if foe == null:
+		return at
+	var in_ := Vector2(at[0], at[1]).move_toward(Vector2(_aim().x, _aim().z), INWARD)
+	return at if in_.distance_to(Vector2(foe.global_position.x, foe.global_position.z)) < 6.0 else [in_.x, in_.y]
+
+
 func _has_rope(i: int) -> bool:
 	if _step == null:
 		_step = lv._mission(lv.plan.d.haulers.step)
@@ -102,7 +112,7 @@ func tick(dt: float) -> void:
 		var roped := _has_rope(i)
 		var still := true
 		for m in b.men.size():
-			if not _walk(b.men[m], _spot(i, m, d.holds[i] if goes else d.stands[i]), dt):
+			if not _walk(b.men[m], _spot(i, m, _hold(d.holds[i], foe if held else null) if goes else d.stands[i]), dt):
 				still = false
 		b.rope.visible = roped and still
 		if near:
@@ -162,7 +172,12 @@ func _draw(i: int, foe: Node) -> void:
 	var front := _line(first)
 	var ahead := Basis(Vector3.UP, _yaw(first.position)) * Vector3.BACK
 	if foe:
-		var foot: Vector3 = foe._joint("DEF-foot.L" if i % 2 == 0 else "DEF-foot.R") + Vector3(0, 0.25, 0)
+		var foot: Vector3 = foe._joint("DEF-foot.L" if i % 2 == 0 else "DEF-foot.R") + Vector3(0, 0.45, 0)
+		var a0 := atan2(front.x - foot.x, front.z - foot.z)
+		for k in 25: # twice round his ankle
+			var a := a0 + TAU * 2.0 * (24 - k) / 24.0
+			pts.append(foot + Vector3(sin(a) * 0.62, 0.16 * (24 - k) / 24.0, cos(a) * 0.62))
+		foot += Vector3(sin(a0), 0, cos(a0)) * 0.62
 		for k in 12: # taut it is a line; slack it lies in the grass between them
 			var t := 1.0 - k / 12.0
 			var p := front.lerp(foot, t)
@@ -181,7 +196,7 @@ func _draw(i: int, foe: Node) -> void:
 		var p := end - ahead * k * 0.4
 		p.y = maxf(lv.height_at(p.x, p.z) + 0.05, end.y - 0.16 * k * k)
 		pts.append(p)
-	_tube(b.rope.mesh, pts, 0.035)
+	_tube(b.rope.mesh, pts, 0.075 if foe else 0.045) # what holds a mountain is as thick as an arm
 
 
 func _tube(im: ImmediateMesh, pts: PackedVector3Array, r: float) -> void:

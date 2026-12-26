@@ -145,9 +145,8 @@
 			"burnt": 13,
 			"guards": [
 				{"kind": "grunt", "at": [-4, 30]},
-				{"kind": "scout", "at": [3, 32]},
+				{"kind": "grunt", "at": [3, 32]},
 				{"kind": "grunt", "at": [-1, 35], "beat": [[-5, 39], [1.5, 36.5]]},
-				{"kind": "scout", "at": [6, 26]},
 				{"kind": "grunt", "at": [-7, 25], "beat": [[-9, 26.5], [-4.6, 23.5]]}
 			],
 			"beaten": "The camp has fallen. Vikata has fewer warriors to call",
@@ -170,8 +169,7 @@
 				{"kind": "archer", "at": [7, 90]},
 				{"kind": "bruiser", "at": [2, 94]},
 				{"kind": "grunt", "at": [0, 83], "beat": [[-2.6, 81], [3.8, 79.4]]},
-				{"kind": "spy", "at": [-5, 94]},
-				{"kind": "spy", "at": [9, 85]}
+				{"kind": "grunt", "at": [-5, 94]}
 			],
 			"beaten": "The camp has fallen. Vikata has fewer warriors to call",
 			"more": {
@@ -192,11 +190,8 @@
 	],
 	"traps": [
 		{"kind": "pit", "at": [-2.4, 14.4], "open": true},
-		{"kind": "pit", "at": [0.5, 18.5], "open": false},
 		{"kind": "rocks", "at": [-5, 39], "turn": 40, "peg": [-4.6, 34.6]},
 		{"kind": "snare", "at": [5.2, 42.6], "turn": 0},
-		{"kind": "darts", "at": [-7, 59.6], "plate": [-10.6, 62.2]},
-		{"kind": "log", "wire": [[3.4, 56.4], [9.4, 57.4]], "from": [4.9, 64], "to": [7.4, 53.4]},
 		{"kind": "log", "at": [-15, 75.5], "from": [-15, 75.5], "to": [10, 80], "fast": 13},
 		{"kind": "pit", "at": [5.5, 85.5], "open": false},
 		{"kind": "fire", "at": [5, 96.4], "to": [-3, 97.4]},

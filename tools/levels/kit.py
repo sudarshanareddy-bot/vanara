@@ -33,7 +33,7 @@ def reach(kind, size=1.0):
     """How far a building reaches from its middle, read from its solid blocks."""
     known = {"hall": 13, "gopuram": 8, "hut": 5}
     try:
-        b = json.load(open(os.path.join(ROOT, "assets", "build", kind + ".blocks.json")))
+        b = json.load(open(os.path.join(ROOT, "assets", "build", kind.replace("lanka_house", "house") + ".blocks.json")))
         b = b["blocks"] if isinstance(b, dict) else b
         r = max(math.hypot(abs(q[0]) + q[2], abs(q[1]) + q[3]) for q in b) + 0.8
     except OSError:
@@ -187,6 +187,10 @@ class Level:
             t["entry"] = [t["area"][0], r1(t["area"][1] - 2.4)]
         if "clear" not in t and type != "chase":
             t["clear"] = [[w[0], w[1], max(8.0, w[2] + 1) if type in ("fight", "defend", "line", "stand") else w[2] or 5.0]]
+        if type == "line":  # the banner goes straight ahead: no tree stands on its way
+            (ax, az), (bx, bz) = t["from"][:2], t["to"][:2]
+            n = max(1, round(math.hypot(bx - ax, bz - az) / 5))
+            t["clear"] += [[r1(ax + (bx - ax) * m / n), r1(az + (bz - az) * m / n), 4.5] for m in range(n + 1)]
         s.d["tasks"].append(t)
         return t
 
@@ -313,9 +317,10 @@ class Level:
         up the screen from it, where they hide nothing."""
         s.wanted += [(q + (1.0,))[:3] for q in kinds]
 
-    def street(s, i, j, half=5.4, gap=0.5, garland=2, rows=0, people=(), when=None, first=0):
+    def street(s, i, j, half=5.4, gap=0.5, garland=2, rows=0, people=(), when=None, first=0, style=""):
         """Houses on both sides of the way from station i to j, their porches on the street,
-        garlands from balcony to balcony, people in rows before them. Call it last."""
+        garlands from balcony to balcony, people in rows before them. Call it last.
+        style="lanka": Ravana's dark houses, fire baskets on iron feet instead of garlands."""
         deep, wide = 3.3, [6.9, 5.7, 8.1]
         doors = []
         for k in range(i, j):
@@ -333,20 +338,43 @@ class Level:
                     spots = [(x + u[0] * dx + q[0] * dz, z + u[1] * dx + q[1] * dz) for dx in (-w / 2, 0, w / 2) for dz in (-deep, 0, deep)]
                     free = all(s.far(*c) > (-0.5 if c != spots[4] else 2.0) for c in spots) and all(math.hypot(x - h[0], z - h[1]) > h[2] + 2 for h in s.d["hills"])
                     if free:
-                        s.d["buildings"].append(["house_" + "abc"[kind], r1(x), r1(z), round(math.atan2(-q[0], -q[1]), 2), 1.0])
+                        s.d["buildings"].append([(style + "_" if style else "") + "house_" + "abc"[kind], r1(x), r1(z), round(math.atan2(-q[0], -q[1]), 2), 1.0])
                         s.keep.append([r1(x), r1(z), min(w, 2 * deep) / 2])
                         doors.append((k, side, t + w / 2, x - q[0] * deep, z - q[1] * deep))
                         t += w + gap
                         kind = (kind + 1) % 3
                     else:
                         t += 0.5
-        for k in range(i, j):  # from balcony to balcony
+        if style == "lanka":
+            for w in s.way[i:j + 1]:  # and round every square, their faces to it
+                for m in range(48 if w[2] else 0):
+                    g = math.tau * m / 48
+                    q, u = (math.sin(g), math.cos(g)), (math.cos(g), -math.sin(g))
+                    kind = m // 4 % 3
+                    r = w[2] * 1.12 + deep + (4.0 if q[0] + q[1] < -0.5 else 0.2)
+                    x, z, h = w[0] + q[0] * r, w[1] + q[1] * r, wide[kind] / 2
+                    spots = [(x + u[0] * dx + q[0] * dz, z + u[1] * dx + q[1] * dz) for dx in (-h, 0, h) for dz in (-deep, 0, deep)]
+                    if all(s.far(*c) > (-0.8 if c != spots[4] else 2.0) for c in spots) and all(math.hypot(x - o[0], z - o[1]) > o[2] + h - 0.3 for o in s.keep):
+                        s.d["buildings"].append(["lanka_house_" + "abc"[kind], r1(x), r1(z), round(math.atan2(-q[0], -q[1]), 2), 1.0])
+                        s.keep.append([r1(x), r1(z), h])
+            for n, d in enumerate(doors[::2]):
+                a, b = s.way[d[0]], s.way[d[0] + 1]
+                n = math.hypot(b[0] - a[0], b[1] - a[1])
+                u = ((b[0] - a[0]) / n * 3.0, (b[1] - a[1]) / n * 3.0)
+                q = (-u[1] * d[1] / 3.0, u[0] * d[1] / 3.0)
+                s.d.setdefault("litter", []).append(["fire_basket", r1(d[3] + u[0] - q[0] * 0.9), r1(d[4] + u[1] - q[1] * 0.9), 0])
+            for w in s.way[i:j + 1]:
+                for g in (0.2, 1.9, 4.3) if w[2] else ():
+                    x, z = w[0] + math.sin(g) * w[2] * 0.95, w[1] + math.cos(g) * w[2] * 0.95
+                    if all(math.hypot(x - o[0], z - o[1]) > o[2] + 0.4 for o in s.keep):
+                        s.d.setdefault("litter", []).append(["fire_basket", r1(x), r1(z), 0])
+        for k in range(i, j) if style == "" else ():  # from balcony to balcony
             left, right = [[d for d in doors if d[0] == k and d[1] == side] for side in (-1, 1)]
             for d in left[::max(1, garland - 1)]:
                 near = min(right, key=lambda e: abs(e[2] - d[2]), default=None)
                 if near and abs(near[2] - d[2]) < 9 and math.hypot(near[3] - d[3], near[4] - d[4]) < 14:
                     s.d.setdefault("garlands", []).append([r1(d[3]), 4.3, r1(d[4]), r1(near[3]), 4.3, r1(near[4])])
-        for a, b in zip(doors, doors[1:]):  # and along each row of houses
+        for a, b in zip(doors, doors[1:]) if style == "" else ():  # and along each row of houses
             if a[:2] == b[:2] and b[2] - a[2] < 9:
                 s.d.setdefault("garlands", []).append([r1(a[3]), 3.9, r1(a[4]), r1(b[3]), 3.9, r1(b[4])])
         crowd, m, out = list(people), 0, []
@@ -364,6 +392,14 @@ class Level:
                 look, _, tint = look.partition(":")
                 s.d["folk"].append({"at": [r1(px), r1(pz)], "yaw": round(math.degrees(math.atan2(-q[0], -q[1]))) % 360, "look": look, **({"tint": tint} if tint else {}), "clip": "Idle", "when": when or []})
         return out
+
+    def city(s, wide=5.6):
+        """Nothing but stone underfoot: every way is a street, every clearing a paved square."""
+        for t in s.d["trail"]:
+            t[4] = max(t[4], wide) if t[:2] != t[2:4] else r1(t[4] * 1.5)
+        s.d["scatter_hills"] = False
+        s.d["town"] = True
+        s.d["land_look"] = {"paved": 2.0, "grass": 0.0, "slab": [0.36, 0.2, 0.15]}
 
     def _settle(s, mid, half):
         for i, kind, size in s.wanted:
@@ -499,15 +535,16 @@ class Level:
                     n += 1
         if d["realm"] == "field": # the war has been here already
             r2 = random.Random(s.id)
-            litter = []
+            litter = d.get("litter", [])
+            placed = len(litter)
             bag = ["arrows", "arrows", "chariot", "black_banner", "arrows", "wreck", "fire", "banner"]
             for _ in range(500):
-                if len(litter) >= 5 * len(s.way):
+                if len(litter) >= placed + 5 * len(s.way):
                     break
                 w = r2.choice(s.way)
                 a, r = r2.uniform(0, math.tau), r2.uniform(3.5, (w[2] or 4) + 7)
                 x, z = w[0] + math.sin(a) * r, w[1] + math.cos(a) * r
-                kind = bag[len(litter) % len(bag)]
+                kind = bag[(len(litter) - placed) % len(bag)]
                 if s.far(x, z) < (-99 if kind == "arrows" else -1.5) or any(math.hypot(x - q[1], z - q[2]) < 4.5 for q in litter):
                     continue
                 if any(math.hypot(x - h[0], z - h[1]) < h[2] + 1 for h in d["hills"]) or any(math.hypot(x - k[0], z - k[1]) < k[2] + 0.8 for k in s.keep):

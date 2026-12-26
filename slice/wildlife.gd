@@ -33,8 +33,8 @@ const FLEE_AT := 3.8
 const WALK_SPEED := 0.9
 const RUN_SPEED := 5.5
 const FLY_SPEED := 4.6
-const CIRCLE_R := 4.6
-const CIRCLE_H := 3.7
+const CIRCLE_R := 11.0
+const CIRCLE_H := 6.0
 
 static var _mats := {}
 static var _taken: Array = [] ## boughs that have their monkey
@@ -53,6 +53,7 @@ var _goal := Vector3.ZERO
 var _from := Vector3.ZERO
 var _orbit := 0.0
 var _bank := 0.0
+var cage: Node3D ## it sits in there until somebody breaks it open
 var flock := false ## a small bird that feeds on the ground
 var high := false ## a monkey that lives up on a wall, a roof or a bough
 var limb: SliceWorld.Limb
@@ -439,6 +440,30 @@ func come_home() -> void:
 	_enter("return", "run", 0.1)
 
 
+## Behind bars, `side` from the middle of the cage.
+func shut_in(c: Node3D, side: Vector3) -> void:
+	cage = c
+	position = c.position + side
+	vel = Vector3.ZERO
+	if kind == "myna": # seen through bars from high above
+		model.scale *= 1.5
+	_enter("caged", "idle-alert")
+
+
+## It keeps its eye on Angada and turns from one foot to the other.
+func _tick_caged(dt: float) -> void:
+	_turn((level.hero.global_position - position).rotated(Vector3.UP, 1.2 * sin(_t * 0.7 + _orbit)), dt, 2.5)
+	rotation = Vector3(0, facing, 0)
+
+
+func let_out() -> void:
+	cage = null
+	if kind == "myna":
+		_rise()
+	else:
+		_bolt(level.hero.global_position, 17.0)
+
+
 ## Rakshasas on the hunt, or the shadow lying over this spot.
 func _afraid() -> bool:
 	if level.mode == "title" or level.mood == null:
@@ -466,6 +491,8 @@ func _process(dt: float) -> void:
 	# the title screen looks around arena 1 before the hero appears
 	var eye: Vector3 = level.hero.global_position if level.mode != "title" else level.cam.global_position
 	var near := Vector2(position.x - eye.x, position.z - eye.z).length() < FAR
+	if cage: # a cage the story has not come to yet is not there
+		near = near and cage.visible
 	if near != visible:
 		visible = near
 		if anim:
@@ -480,7 +507,9 @@ func _process(dt: float) -> void:
 
 func tick(dt: float) -> void:
 	_t += dt
-	match kind:
+	match kind if cage == null else "caged":
+		"caged":
+			_tick_caged(dt)
 		"kite":
 			_tick_kite(dt)
 		"myna":
@@ -519,7 +548,7 @@ func tick(dt: float) -> void:
 		if kind != "myna":
 			_graze = move_toward(_graze, _want.y, dt * (0.9 if _want.y > 0.5 else 2.5))
 		if kind == "myna": # bursts of quick beats, and short glides between them
-			_want.x = 0.0 if state in ["peck", "sit"] else 1.0
+			_want.x = 0.0 if state in ["peck", "sit", "caged"] else 1.0
 			var beats: bool = vel.y > 0.6 or fmod(_t + _orbit, 1.5) < 1.0 or (state == "down" and position.distance_to(_goal) < 1.6)
 			_graze = move_toward(_graze, (1.0 if beats else 0.0) * _want.x, dt * 7.0)
 			_phase += dt * lerpf(8.0, 34.0, _graze)
@@ -650,7 +679,8 @@ func _move(to: Vector3, speed: float, dt: float, rate: float) -> bool:
 
 # ------------------------------------------------------------------ kite
 func _orbit_point() -> Vector3:
-	return home + Vector3(cos(_orbit) * CIRCLE_R, CIRCLE_H + sin(_orbit * 2.0) * 0.5, sin(_orbit) * CIRCLE_R)
+	var high := CIRCLE_H if level.mode == "play" else 19.0 # out of the picture while people talk
+	return home + Vector3(cos(_orbit) * CIRCLE_R, high + sin(_orbit * 2.0) * 0.5, sin(_orbit) * CIRCLE_R)
 
 
 func _tick_kite(dt: float) -> void:

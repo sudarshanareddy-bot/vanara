@@ -565,6 +565,8 @@ func _strew() -> void:
 	for t in lv.plan.d.tasks:
 		if t is Dictionary and t.get("area", []).size() > 2 and t.get("type", "") in ["fight", "defend", "escort", "talk", "marks", "stand"]:
 			spots.append([t.area[0], t.area[1], t.area[2], t.type])
+		if t is Dictionary and t.get("what", "") in ["cage", "pen"]:
+			_cages.append_array(t.marks)
 	for l in lv.plan.d.lamps:
 		if l.has("at"):
 			spots.append([l.at[0], l.at[1], 4.0, "lamp"])
@@ -580,6 +582,8 @@ func _strew() -> void:
 		var wants: Array = {"talk": ["pot", "pot", "pot", "stone"], "lamp": ["pot", "pot"], "fight": ["pot", "pot", "stone", "stone", "log", "boulder", "firepot"]}.get(s[3], ["pot", "stone", "stone", "log"])
 		if lv.plan.d.windows != "": # a street that has been swept for a king
 			wants = ["pot", "pot"]
+		elif lv.plan.d.town: # no logs and boulders in a street
+			wants = ["pot", "pot", "pot", "firepot"] if s[3] == "fight" else ["pot", "pot"]
 		var corner := rng.randf() * TAU
 		for kind: String in wants:
 			for tries in 12:
@@ -592,7 +596,12 @@ func _strew() -> void:
 					break
 
 
+var _cages: Array = [] ## where they stand or will stand: nothing lies in them
+
+
 func _free(p: Vector3, r: float) -> bool:
+	if _cages.any(func(m): return Vector2(m[0] - p.x, m[1] - p.z).length() < 1.4 + r):
+		return false
 	p.y = lv.height_at(p.x, p.z)
 	if p.y < SliceWorld.WATER + 0.3 or lv.world.pond_at(p.x, p.z) > -0.6 or lv.world.grad(p.x, p.z).length() > 0.35 or lv.world.rim(p.x, p.z) > -2.0:
 		return false

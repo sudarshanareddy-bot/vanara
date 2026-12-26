@@ -662,6 +662,15 @@ for row, (n, back, spread, ln) in enumerate(((5, .035, .55, .11), (5, .01, .36, 
         shard(b0, b0 + unit(d + o * spread) * ln * (1 + .12 * math.sin(k * 2.7)), tan * .024, o * .018, HAIR2 if k % 2 else HAIR)
 
 V = np.array(V)
+if RIG and (O.get("rak") or {}).get("plain"):  # one who owns nothing: no rings, no stones; the belt and the borders are bark like the rest
+    W_ = np.vstack(BW); names_ = {i: n for n, i in gi.items()}; limb = {i for i, n in names_.items() if n.startswith(("DEF-upper_arm", "DEF-forearm", "DEF-shin"))}; bark = np.array(O["rak"]["plain"]); keep = []
+    stones = [np.array(k) for k in (heroes.RED, heroes.GREEN, (.95, .92, .84))]
+    for i, t in enumerate(F):
+        c_ = np.array(C[i], float); on_limb = int(W_[t].mean(0).argmax()) in limb
+        if any(np.abs(c_ - k).sum() < .05 for k in stones) or (G[i] == 1 and on_limb): continue
+        if G[i] == 1: C[i], G[i] = tuple(float(x) for x in bark * (.5 + .6 * c_[0])), 0
+        keep.append(i)
+    F, C, G = [F[i] for i in keep], [C[i] for i in keep], [G[i] for i in keep]
 if RIG:
     B_ = np.vstack(BW); top = np.argsort(-B_, 1)[:, :4]; w4 = np.take_along_axis(B_, top, 1); w4 /= w4.sum(1, keepdims=True)
     json.dump({"held": {"R": (S - J["DEF-hand.R"]).round(4).tolist(), "L": (SL - J["DEF-hand.L"]).round(4).tolist()}, "fingers": FING, "bends": BENDS, "cloth": CLOTH, "v": np.round(V, 4).tolist(), "f": F, "c": np.round(C, 3).tolist(), "g": G, "bones": GB, "b": top.tolist(), "w": np.round(w4, 3).tolist(), "shift": SHIFT, "grip": S.tolist(), "axis": a_.tolist()}, open(RIG, "w"))

@@ -9,6 +9,18 @@ Newest first. One entry for each round of work. "My choice" marks what Claude de
 - The flood, seen steeply from above, is brown first; the sky in it is only a thin glint.
 
 ## Round 25, 26 December, 08:12 (for the next build)
+## 0.36.0, "Combo Test 6", 26 December
+- **Levels 30 and 31, Lanka is a city**: streets and squares between dark houses with gold bands and lamps in their windows, fire baskets at the corners, stone underfoot everywhere. Before, there were grass, ferns and logs. The colours are my choice.
+- **Level 32**: Angada fights under the wall of Lanka from the first step, past siege ladders, fires and broken carts.
+- **Talks in all levels**: whoever speaks fills the picture and nobody stands before them. Angada turns to the one he answers and keeps his head up. Kites stay out of the picture and circle higher.
+- **Level 22**: honeycombs hang in the trees; the glowing balls on the lawn are gone. **Level 19**: clear water rises in the spring when the last stone is gone.
+- **Race gates** are strings of marigolds on bamboo poles.
+- **Shuka** at the end is an old hermit in bark cloth (level 46), and so is the hermit of Mahendra (level 20). He stands among the young trees he has planted. Nala's three stones stand on one another.
+- **Level 37**: thick ropes round Kumbhakarna's ankles; the companies that hold them are in the picture. **Level 40**: Indrajit's altars are black, with horns and coals.
+- **Level 39**: the enemy comes from the field, not into the circle of mourners.
+- Burnt ground is pale ash, not black. The sea is on the map. Temples are less red in the evening sun.
+
+## Round 25, 26 December, 08:12 (in Combo Test 6)
 - The monsoon flood (level 6) looks like brown water: threads of froth in the current, the clouds in it, a rim of scum on the bank. Puddles mirror the sky and shiver in the rain (all wet levels).
 - Friends who wrestle with Angada (levels 22 and 46) run at him over a soft shadow; the embers on the ground are for foes only.
 - "Angada falls" stands above him, so he is seen sinking to his knees; no other title stands beside it.
@@ -16,17 +28,25 @@ Newest first. One entry for each round of work. "My choice" marks what Claude de
 - What is offered at a god's stone is set down before it, not inside it (the bowl in level 3, the child in level 6).
 - The walking robot holds a button for seconds, not pictures: at 60 pictures a second it let go too early and reported a fault that was none.
 
-## Round 24, 26 December, 07:50 (for the next build)
+## Round 24, 26 December, 07:50 (in Combo Test 6)
 - A robot that presses buttons without any plan played all 46 levels, 45 seconds each. What it found:
 - **The alarm drum of the fishermen's camp and of the outer ring at Nikumbhila brought nobody**: their second wave was written down wrongly in the level files, and the game dropped it. Those rakshasas come now.
 - A scout leapt through the steps of a shrine. Whoever leaps goes over what stands in the way now.
 
-## Round 23, 26 December, 07:35 (after Combo Test 5, for the next build)
+## Round 23, 26 December, 07:35 (in Combo Test 6)
 - **Stops in play, all 46 levels**: a robot played every level and wrote down each thing the graphics card met for the first time in the middle of play. There were up to 11 a level (the flame of a lamp, iron on the ground, the marks on a giant, the smoke of the false friends, the tree in a boss's hand). They are prepared behind the loading page now.
 - The tree and the stone a boss lifts look the same in his hand as in the air: they changed their look when he threw them.
 - **Dust on scorched ground** is pale brown like the ground, not black.
 - **Level 26**: the keystone stands nearer the end of the bridge, so the growing bridge is in the picture while Angada fights.
 - The check of the heavy blow failed by chance when the plain blow was a lucky one. Mended in the check.
+
+## Level by level, round 1: levels 1 and 2 (26 December, in Combo Test 6)
+- **docs/DESIGN_RULES.md** (the living rulebook) and **docs/PACING.md** (one line for each of the 46 levels).
+- **Before a camp the camera steps back and leans toward the guards**, until one of them notices Angada. On the road into the first camp 3 of 4 guards are in the picture now. All levels. My choice.
+- **Archers and sorcerers no longer shoot from outside the picture**; they come into view first. All levels. My choice.
+- **Level 1**: the first camp has four warriors, all of one kind (were three warriors and two scouts); no hidden pit at its mouth; the dart face and the log at the shrine are gone; the camp before the gate has three kinds of rakshasa instead of four. My choice.
+- **Level 2**: a small rakshasa camp off the road, seen from it, round a stone with the name of Rama; stones, pots and logs to throw. My choice.
+- `--slice-lush live=x,z`: a picture with the game running, and how many guards it shows.
 
 ## 0.35.0, "Combo Test 5", 26 December, morning
 - **Level 6**: the child in Angada's arms is a child, sits in his arms, and is called one.
@@ -42,6 +62,20 @@ Newest first. One entry for each round of work. "My choice" marks what Claude de
 - Loading takes a little longer for this.
 - **Level 26**: the bridge grows: while Angada guards the keystone, stone after stone flies over and settles at its far end.
 - The rounds below are part of this build too.
+### Real animals in the cages (26 December, for the build after Combo Test 5)
+- Level 18, "Free the caged deer": a spotted deer stands in each cage, watches Angada and runs off when the cage breaks. Level 8: two mynas in each cage, they fly up. Before, two coloured balls lay in them.
+- Cages are open above, stand as the ground slopes, stop Angada while they are whole, and lie broken afterwards.
+
+### Every opening, and two walks that were too long (26 December, for the build after Combo Test 5)
+- Level 12 says what an asura is: one of the giants who once made war on the gods.
+- Level 5: three loads of sandalwood instead of four. Level 45: the second jar of sacred water stands on the way, not behind the houses.
+
+### All 46 levels in pictures (26 December, for the build after Combo Test 5)
+- Battle lines (levels 33, 35, 36, 41, 42): no tree and no hill stands on the way of the banner. In level 41 it hung inside a dead tree. The bare number is now "Ground won 42%".
+- Level 45: two walks with the sacred water instead of three (each about 45 metres). Level 46: a race garland hung inside a lamp stand; level 36: frightened vanaras stood in one.
+- Level 31 ends in the air above the roofs of Lanka. After the great leap he stood back in the hall beside Ravana for seven seconds.
+- Texts: "Defeat the serpents near the nest" (there were no rocks), "Drive the rakshasas back to the wall", "Catch Shuka in the sky", "Drive in the mooring posts", "Bring the wounded soldier to safety".
+
 ### The thing and its word (levels 14 to 46)
 - The dark pools of level 21 were golden pots, the threads of shadow and the lances were banners (Rama's own!), Maya's seals were clay jars, the golden leaves were plates, wedges and mooring posts lay flat on the ground. Each has its own shape now; pools freeze over, wedges and posts go deeper with every blow and stay.
 - The sleeping vanaras lie asleep until he wakes them. Frightened people no longer vanish when he reaches them: they look at him, then run off. The young raiders are rakshasas.

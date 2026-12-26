@@ -938,6 +938,9 @@ func _spy_move(to_hero: Vector3, dist: float, dt: float) -> void:
 		want = -1.0
 	elif dist > (10.0 if kind == "spy" else 13.0):
 		want = 1.0
+	var shown: bool = dist < near or level.in_picture(global_position)
+	if not shown: # he comes into the picture before he shoots
+		want = 1.0
 	var side := to_hero.normalized().cross(Vector3.UP) * sin(level.elapsed / 0.9 + home.x) * 0.6
 	position += (to_hero.normalized() * want + side) * speed * 0.7 * dt
 	if kind == "archer": # he shuffles to and fro on his own feet; the sorcerer glides
@@ -951,7 +954,7 @@ func _spy_move(to_hero: Vector3, dist: float, dt: float) -> void:
 		move_name = "kick"
 		_set_state("windup")
 		_attack_clip("Kick_Front")
-	elif cd <= 0.0 and dist < reach:
+	elif cd <= 0.0 and dist < reach and shown:
 		move_name = "cast"
 		_set_state("windup")
 		_attack_clip("Spell_Simple_Shoot" if kind == "spy" else "Bow_Draw")

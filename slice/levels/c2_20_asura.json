@@ -4,7 +4,7 @@
 	"id": "c2_20_asura",
 	"name": "The Sleeping Asura",
 	"kicker": "CHAPTER TWO",
-	"intro": "An asura sleeps among the dead trees. Neither gods nor men have dared to wake it.",
+	"intro": "Among the dead trees sleeps an asura, one of the giants who once made war on the gods. No one has dared to wake it.",
 	"number": 20,
 	"chapter": 2,
 	"source": "Valmiki, Kishkindha Kanda 48",
@@ -126,7 +126,13 @@
 	"hazards": [{"kind": "rocks", "area": [12.0, 52.0, 10], "every": 1.8, "dmg": 13, "when": ["done:deadwood", "!done:run"]}],
 	"stakes": [[9, 39], [17, 56]],
 	"fallen": [[-2, 38], [7, 55], [-5, 20]],
-	"places": [{"id": "start", "name": "The start", "what": "An asura sleeps among the dead trees. Neither gods nor men have dared to wake it."}],
+	"places": [
+		{
+			"id": "start",
+			"name": "The start",
+			"what": "Among the dead trees sleeps an asura, one of the giants who once made war on the gods. No one has dared to wake it."
+		}
+	],
 	"gift": "agni",
 	"boss": {"file": "asura", "at": [0, 78], "ring": 14.5, "burnt": 15.0, "lamp": "before", "goal": "Defeat the great asura"},
 	"ending": {
