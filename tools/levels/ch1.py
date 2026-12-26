@@ -193,7 +193,7 @@ def grief():
            each=[["angada", "He brought me here on his shoulders to see the sun set. He said that all of it would be mine to protect."], ["angada", "He slept beneath this tree after his battles. The deer were not afraid of him."], ["chapala", "My mother sent him these at each harvest. He never let the basket go home empty."]],
            done=("The flowers are gathered", "There is still the wood."))
     L.stand("sugriva", 4, 2, 3)
-    L.step("carry", "wood", "Sandalwood", 4, "Carry sandalwood to the river", items=[L.at(4, -4, 2), L.at(4, 0, 5), L.at(4, 4, -3), L.at(4, -3, -5)], to=[L.at(6, 0, 1) + [0]], what="sandalwood", name="Sandalwood", makes="bier", turn=20, pace=0.62,
+    L.step("carry", "wood", "Sandalwood", 4, "Carry sandalwood to the river", items=[L.at(4, -4, 2), L.at(4, 0, 5), L.at(4, 4, -3)], to=[L.at(6, 0, 1) + [0]], what="sandalwood", name="Sandalwood", makes="bier", turn=20, pace=0.62,
            each=[["sugriva", "Let me carry this with you, Angada. I ask it as his brother."], ["sugriva", "When I was wounded he carried me home on his shoulders for four days. He did not once put me down."], ["angada", "You wished for his death."], ["sugriva", "I wished for it, and it was given to me. Now I would give the kingdom, and my life, to hear him roar at my gate."]],
            done=("The pyre is built", "His son built one side of it, and his brother the other."))
     L.stand("tara", 6, -4, -3)
