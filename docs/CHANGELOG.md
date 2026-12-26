@@ -8,7 +8,7 @@ Newest first. One entry for each round of work. "My choice" marks what Claude de
 - **Cause:** at the very first double jump the hint "Jump. Press it again in the air" counts as learned, and the game wrote that to the disk in the same picture. On a slow disk, or with a virus scanner looking on, the picture waited. All files (settings, journey, list of slow moments) are now written by a helper beside the game. Checked with a disk made half a second slow: the picture stood 506 thousandths of a second at the second jump before, now 21 at the longest.
 - **The same fault elsewhere:** the list of slow moments from Reddy's PC showed stops of 0.4 to 3.9 seconds where the graphics card met something new, such as the petals after the first freed camp. These are now prepared behind the loading page, the whole way through a level is looked at once there, and what was prepared is kept. Checked in level 1: nothing new is left to prepare in play.
 - The sharpness of the picture no longer changes during play, only behind the loading page.
-- Loading takes a little longer for this.
+- Loading takes a little longer for this. The loading page with the name of the level now stays until all is ready, instead of a dark screen.
 
 Level 26
 - The bridge grows: while Angada guards the keystone, stone after stone flies over and settles at its far end.
