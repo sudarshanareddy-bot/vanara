@@ -1,6 +1,6 @@
 # Vanara: the ranked fix list
 
-**State on 26 Dec 2026, 18:08 Stockholm, for Combo Test 8 (v0.38.0, e6106a0): 114 of 117 points confirmed in film.** Left: 104 (frame rate) and 110 (stop at the double jump), which only Reddy's PC can prove, and 117 (a late title in level 2, harmless). Reopened at 16:38 on Reddy's word, for these points only.
+**State on 26 Dec 2026, 18:08 Stockholm, for Combo Test 8 (v0.38.0, e6106a0): 115 of 117 points confirmed in film.** (117 on a90043a, which is newer than Combo Test 8.) Left: 104 (frame rate) and 110 (stop at the double jump), which only Reddy's PC can prove. Reopened at 16:38 on Reddy's word, for these points only.
 
 Kept by the thread "Review Vanara like a studio". It lists only what was seen with own eyes in
 pictures of real play, and only what is not already on another list. Pictures: project files, `review/round-N/`.
@@ -135,7 +135,7 @@ The other open points go to the thread "Refine every level in order", level by l
 | 114 | C | Page after level 31 | The large title of the page is the single word "No". It reads like a mistake or a refusal, not like the end of the escape. | A title that tells what was won, such as the answer of Ravana in a full sentence. | Words | closed on d8efb4a (One Against Lanka) | - |
 | 115 | B | The chases in levels 7 and 23 | The red bar over the runner stays full however often Angada strikes him, because only the count of blows matters. It looks as if the blows did nothing. In level 7 the note "He is gone" still stands on the screen while the second chase is already running. | The bar loses a third with each blow that counts; the note goes when the chase begins again. | Fights | closed on b6b7fa5 (the bar falls with each blow in level 23; the spy is caught in the first chase) | - |
 | 116 | B | Two companions in a fight (seen with Hanuman and Jambavan on the bridge test level) | They run to the same foe as Angada and stand so close that all three become one clump; the foe and his warning are hidden behind their backs. Jambavan stands with his legs in a carrying stone. | Each takes a foe of his own, or a place at the side or behind him; nobody between camera and Angada's foe; stones are walked round. | Fights | closed on 7b8bcfa (each takes a foe of his own, Angada and his foe stay in view) | round-4/companions-60a66dd |
-| 117 | C | The First Lamp of Harvest (level 2) | The title "The oil is safe. Take it back to Dadhimukha" comes when Dadhimukha already walks beside Angada, because titles wait in a row behind each other. | A title that is no longer true is dropped. | Levels | half, on e6106a0: the card The oil is safe is gone, but the opening card The Oil Thief comes when the thief is long caught. Sent again to Levels, for the next build | - |
+| 117 | C | The First Lamp of Harvest (level 2) | The title "The oil is safe. Take it back to Dadhimukha" comes when Dadhimukha already walks beside Angada, because titles wait in a row behind each other. | A title that is no longer true is dropped. | Levels | closed, seen on a90043a (not in Combo Test 8, comes with the next build) | - |
 
 ## Seen only small, look again after the build
 
