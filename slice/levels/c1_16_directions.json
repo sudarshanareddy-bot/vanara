@@ -105,6 +105,7 @@
 			"after": "t_jam",
 			"main": true,
 			"done": {"title": "Mainda and Dvivida join you", "lore": "\"We bow to no one but heaven,\" they say. \"But we will follow you.\""},
+			"late": true,
 			"guards": [
 				{"kind": "sparrer", "at": [11, 77], "look": {"poly": "mainda", "name": "Mainda", "tall": 1.86}},
 				{

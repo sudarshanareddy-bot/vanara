@@ -829,16 +829,20 @@ func newcomer(from: Node, level: SliceLevel) -> void:
 	var secs := 90.0
 	var every := 2.5
 	var skip := 0.0
+	var into := "res://shots/first" # its own folder, so that two may film at once
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("secs="):
 			secs = float(a.substr(5))
 		elif a.begins_with("every="):
 			every = float(a.substr(6))
+		elif a.begins_with("to="):
+			into = a.substr(3)
 		elif a.begins_with("skip="):
 			skip = float(a.substr(5))
 	var draw := DisplayServer.get_name() != "headless"
-	DirAccess.make_dir_recursive_absolute("res://shots/first")
+	DirAccess.make_dir_recursive_absolute(into)
 	_small(true)
+	RenderingServer.render_loop_enabled = not draw
 	var past := 0.0
 	var due := skip
 	var step := 3
@@ -857,10 +861,12 @@ func newcomer(from: Node, level: SliceLevel) -> void:
 		if past >= due and draw:
 			due += every
 			_small(false)
-			for i in 2:
+			RenderingServer.render_loop_enabled = true # between two pictures nothing is drawn: that is most of the time
+			for i in 3:
 				await RenderingServer.frame_post_draw
-			t.get_viewport().get_texture().get_image().save_jpg("res://shots/first/%s_%04d.jpg" % [lv.plan.id, roundi(past * 10.0)], 0.88)
+			t.get_viewport().get_texture().get_image().save_jpg("%s/%s_%04d.jpg" % [into, lv.plan.id, roundi(past * 10.0)], 0.88)
 			_small(true)
+			RenderingServer.render_loop_enabled = false
 		var now_ := "%s | %s | %s | %s" % [top, lv.tip, lv.mode, lv.story.talk.size()]
 		if now_ != told:
 			told = now_
@@ -872,7 +878,7 @@ func newcomer(from: Node, level: SliceLevel) -> void:
 			since = past
 		elif top == "":
 			since = past
-		elif past - since > (90.0 if lv.stage == "boss" else 60.0) and not draw or lv.stage == "boss" and h.deaths > 0 and past - since > 3.0:
+		elif past - since > (90.0 if lv.stage == "boss" else 60.0) or lv.stage == "boss" and h.deaths > 0 and past - since > 3.0:
 			print("    things: ", lv.loose.all.filter(func(o): return o.kind == "cargo").map(func(o): return [o.state, o.t, lv.loose.place_of(o)]), " held ", lv.loose.held != null, lv.busy_hands(h.position), lv.grove._other_use(h.position))
 			print("    near him: ", lv.demons.filter(func(f): return is_instance_valid(f) and not f.dead and f.position.distance_to(h.position) < 14.0).map(func(f): return [f.kind, f.state, f.group, Vector2i(f.position.x, f.position.z)]), h.weapon, h.position, h.mover.floor_kind, "  sign ", lv.objectives.list.filter(func(o): return o.on).map(func(o): return o.at))
 			print("%6.1f  " % past, "HELP: he does not get on alone | %s | play | 0  " % asked, Vector2i(roundi(h.position.x), roundi(h.position.z)))
@@ -950,7 +956,7 @@ func newcomer(from: Node, level: SliceLevel) -> void:
 			_stop()
 			continue
 		var to := goal
-		if not lv.world.open_way(h.position, goal):
+		if goal.y < lv.height_at(goal.x, goal.z) + 1.5 and not lv.world.open_way(h.position, goal):
 			for q in lv.world.way(h.position, goal):
 				to = q
 				if _flat(q, h.position) > 1.0:

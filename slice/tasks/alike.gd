@@ -118,7 +118,7 @@ func tick(dt: float) -> bool:
 		_looked += dt
 		if _looked > 12.0:
 			lv.tip = CLUE.get(d.rounds[round_].get("sign", "shadow"), "")
-	lv.hud.objective("%s    %d / %d" % [d.goal, round_, d.rounds.size()] if foes().is_empty() else "Defeat the rakshasas")
+	lv.hud.objective("%s    %d / %d" % [d.goal, round_, d.rounds.size()] if foes().is_empty() else "Defeat them first")
 	return true
 
 

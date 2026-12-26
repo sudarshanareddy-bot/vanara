@@ -1894,7 +1894,7 @@ func start_play(place := "start") -> void:
 	finds.setup(self)
 	if not quiet:
 		var n := SliceCampaign.called(plan.id)
-		hud.story(plan.d.kicker.capitalize() + ("   ·   " + n if n != "" and plan.d.kicker != "" else n), plan.title, plan.d.intro)
+		hud.story(SliceHud._titled(plan.d.kicker) + ("   ·   " + n if n != "" and plan.d.kicker != "" else n), plan.title, plan.d.intro)
 	snap_camera()
 
 

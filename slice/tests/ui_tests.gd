@@ -58,6 +58,7 @@ func _focus() -> String:
 func _words() -> void:
 	SliceKeys.pad = false
 	t._check(SliceUi.plain("Hold [s_interact]  Untie") == "Hold E  Untie", "hints name the key")
+	t._check(SliceHud._titled("THE FALL OF KUMBHAKARNA") == "The Fall of Kumbhakarna" and SliceHud._titled("VIKATA, THE SMOKE CAPTAIN") == "Vikata, The Smoke Captain", "titles are written as in a book")
 	SliceKeys.pad = true
 	t._check(SliceUi.plain("Hold [s_interact]  Untie") == "Hold Y  Untie", "and the pad button on a pad")
 	SliceKeys.pad = false

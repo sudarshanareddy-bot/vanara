@@ -110,7 +110,7 @@
 			"id": "child",
 			"title": "The Child on the Mountain",
 			"kicker": "CHAPTER THREE",
-			"goal": "Carry the child down the mountain",
+			"goal": "Take the child down the mountain",
 			"area": [8, 76, 7],
 			"entry": [8, 76],
 			"after": "deer",

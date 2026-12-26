@@ -118,7 +118,7 @@
 			"each": [
 				["child", "My grandfather said that the prince would come. I was not afraid."],
 				["child", "Is the river angry with us?"],
-				["child", "Take my brother first. He is smaller."]
+				["child", "Is my brother here? Then all of us are safe."]
 			],
 			"clear": [[-12, 52, 7]]
 		},

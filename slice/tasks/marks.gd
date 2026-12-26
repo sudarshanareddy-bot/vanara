@@ -178,11 +178,17 @@ func tick(dt: float) -> bool:
 	return near < 14.0 or d.main
 
 
+## Does a blow do it? What Agni's fire must burn a burning weapon burns as well,
+## so that he need not wait for the gift before each heap.
+func _by_blow() -> bool:
+	return d.by == "blow" or d.by == "agni" and lv.gifts.burns > 0.0
+
+
 ## The thing beside him that waits for a blow: with no enemy near his blow turns
 ## to it, wherever the mouse points. INF: there is none.
 func to_strike(h: SliceHero) -> Vector3:
 	var best := Vector3.INF
-	if d.by == "blow" and entered and not done and not waits():
+	if _by_blow() and entered and not done and not waits():
 		for i in _nodes.size():
 			var at := _nodes[i].position
 			if not i in got and absf(at.y - h.position.y) < 2.5 and h.position.distance_to(at) < minf(3.2, h.position.distance_to(best)):
@@ -195,12 +201,12 @@ func to_strike(h: SliceHero) -> Vector3:
 func _tell(h: SliceHero) -> void:
 	for i in _nodes.size():
 		var at := _nodes[i].position
-		if i in got or absf(at.y - h.position.y) > 2.5 or Vector2(at.x - h.position.x, at.z - h.position.z).length() > (2.6 if d.by == "blow" else 5.0):
+		if i in got or absf(at.y - h.position.y) > 2.5 or Vector2(at.x - h.position.x, at.z - h.position.z).length() > (2.6 if _by_blow() else 5.0):
 			continue
 		if lv.demons.any(func(g): return is_instance_valid(g) and not g.dead and not g.unaware() and g.position.distance_to(h.position) < 7.0):
 			return
-		if d.by == "blow":
-			lv.tip = "[s_attack]  Strike"
+		if _by_blow():
+			lv.tip = "[s_attack]  Strike" if d.by == "blow" else "[s_attack]  Strike with the burning weapon"
 		elif lv.gifts.now() == d.by:
 			lv.tip = "[s_gift]  Use " + SliceGifts.title(d.by) if lv.gifts.ready_share() >= 1.0 else ""
 		elif d.by in lv.gifts.have:
@@ -236,7 +242,7 @@ func _take(i: int) -> void:
 
 
 func struck(h: SliceHero, c: Dictionary) -> void:
-	if d.by != "blow" or not entered:
+	if not _by_blow() or not entered:
 		return
 	for i in _nodes.size():
 		if i in got:
@@ -249,7 +255,7 @@ func struck(h: SliceHero, c: Dictionary) -> void:
 		SliceFx.burst(lv, _nodes[i].position + Vector3(0, 0.8, 0), "dust", Vector3.UP, 0.8)
 		lv.audio.play_at("hit0", _nodes[i].position, -2.0, 0.6)
 		lv.hitstop(0.06)
-		if _hits[i] >= int(d.blows):
+		if _hits[i] >= int(d.blows) or d.by != "blow":
 			lv.ground_impact(_nodes[i].position, 0.7)
 			_take(i)
 

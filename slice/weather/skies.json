@@ -89,7 +89,7 @@
 		"monsoon": {
 			"name": "Monsoon storm", "sun": 0.42, "soft": 0.75, "sky": 1.22, "haze": 0.003, "mist": 0.002, "colour": 0.16,
 			"rain": 1.0, "wet": 1.0, "wind": 2.8, "low_mist": 0.2, "storm": 1.0, "sight": 0.75, "hear": 0.45, "petals": 0.0, "fireflies": 0.0,
-			"says": "The storm breaks. They hear little and see less"
+			"says": "The storm breaks. Rakshasas hear little and see less"
 		}
 	}
 }
