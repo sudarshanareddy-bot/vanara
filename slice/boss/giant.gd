@@ -330,8 +330,10 @@ func _on_chase(dt: float, to: Vector3, dist: float) -> void:
 		var id := _next if _next != "" else _choose(dist)
 		_next = ""
 		if id != "":
+			_lost_for = 0.0
 			begin(id)
 			return
+		_lost_for += dt
 	if dist > float(plan.get("near", 6.0)) * _big() and beast == null:
 		position += to.normalized() * speed * dt
 		play_clip("walk", 0.4, 0.45)

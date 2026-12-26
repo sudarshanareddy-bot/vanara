@@ -600,7 +600,8 @@ void fragment() {
 		a = mix(a * (1.0 - 0.45 * smoothstep(0.0, 0.3, pool)), vec3(0.12, 0.15, 0.155) * (1.0 - 0.6 * weather.w), pool * pool * 0.62); // the bright sky in it
 		METALLIC = pool * 0.55;
 		n = mix(n, vec3(0.5, 0.5, 1.0), pool * 0.97);
-		rough = mix(mix(0.92, 0.55, weather.y * max(path, slope)), 0.07, pool);
+		rough = mix(mix(0.92, 0.62, weather.y * max(path, slope)), 0.07, pool);
+		SPECULAR = mix(mix(0.5, 0.1, weather.y), 0.5, pool); // against a low sun wet earth gleams, it does not turn to snow
 	}
 	float washed = smoothstep(tide + 0.62, tide + 0.28, wp.y + (m - 0.5) * 0.25) * (1.0 - tiled);
 	a *= 1.0 - 0.42 * washed;
@@ -1725,6 +1726,8 @@ func _build_water() -> void:
 		world.sea = sea
 		if plan.d.get("land", {}).has("road"):
 			add_child(SliceCauseway.new(self))
+			if plan.d.land.has("grows"):
+				add_child(SliceCauseway.End.new(self, plan.d.land.grows))
 		return
 	var sh := Shader.new()
 	sh.code = """
@@ -3452,13 +3455,20 @@ func _tick_orbs(_dt: float) -> void:
 
 
 func spawn_bolt(from: Vector3, to: Vector3, dmg: float) -> void:
+	var b := bolt_look((to - from).normalized())
+	add_child(b)
+	b.global_position = from
+	bolts.append({"node": b, "dir": (to - from).normalized(), "life": 3.0, "dmg": dmg, "speed": 9.0, "drop": 0.0, "fx": "violet"})
+
+
+static func bolt_look(way: Vector3) -> Node3D:
 	var b := Node3D.new()
 	var m := life_flame() # a tongue of cold violet fire, its point trailing behind
 	var mat: StandardMaterial3D = m.material_override
 	mat.vertex_color_use_as_albedo = false
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.albedo_color = Color(1.1, 0.62, 1.5)
-	m.quaternion = Quaternion(Vector3.UP, -(to - from).normalized())
+	m.quaternion = Quaternion(Vector3.UP, -way)
 	m.scale = Vector3(1.3, 1.9, 1.3)
 	b.add_child(m)
 	var l := OmniLight3D.new()
@@ -3475,9 +3485,7 @@ func spawn_bolt(from: Vector3, to: Vector3, dmg: float) -> void:
 	var trail := SliceFx.particles(30, 0.5, 0.4, SliceFx.billboard_mat(SliceFx.smoke_tex(), true), pm)
 	trail.local_coords = false
 	b.add_child(trail)
-	add_child(b)
-	b.global_position = from
-	bolts.append({"node": b, "dir": (to - from).normalized(), "life": 3.0, "dmg": dmg, "speed": 9.0, "drop": 0.0, "fx": "violet"})
+	return b
 
 
 ## A rock hurled in an arc at someone up a tree.

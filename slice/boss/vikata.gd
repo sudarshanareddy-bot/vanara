@@ -23,7 +23,8 @@ var _ambush := 0.0
 
 func prepare(p: Dictionary, a: SliceArena, from_stage := 0) -> void:
 	super.prepare(p, a, from_stage)
-	wisps = _trail()
+	wisps = smoke_trail()
+	add_child(wisps)
 	_show_veil()
 
 
@@ -34,7 +35,7 @@ func _once(what: String, words: String) -> void:
 
 
 ## Smoke that streams off him and stays hanging where he was.
-func _trail() -> GPUParticles3D:
+static func smoke_trail() -> GPUParticles3D:
 	var pm := ParticleProcessMaterial.new()
 	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
 	pm.emission_box_extents = Vector3(0.7, 1.5, 0.5)
@@ -54,7 +55,6 @@ func _trail() -> GPUParticles3D:
 	var p := SliceFx.particles(46, 1.3, 1.5, SliceFx.billboard_mat(SliceFx.smoke_tex(), false), pm)
 	p.local_coords = false
 	p.position.y = 1.8
-	add_child(p)
 	return p
 
 

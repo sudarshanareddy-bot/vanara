@@ -22,6 +22,7 @@ static var trouble := "" ## what went wrong when it was opened, in plain words
 
 
 static func open() -> void:
+	SliceScribe.finish()
 	trouble = ""
 	data = {}
 	var found: Variant = _read(FILE)
@@ -69,36 +70,57 @@ static func fit(d: Dictionary, shape: Dictionary) -> Dictionary:
 ## Written beside the old one first and read back, so that a crash or a power
 ## cut in the middle never costs more than the last few moments.
 static func write() -> bool:
+	SliceScribe.finish()
+	return _put(_text(), dir)
+
+
+## The same without holding the game up. If it fails, "failed" says so soon after.
+static var failed := false
+static var checked := false ## a script is checking the game: every save is on the disk at once
+static func write_later() -> void:
+	SliceScribe.later("journey", _put_later.bind(_text(), dir))
+
+
+static func _put_later(text: String, to: String) -> void:
+	if not _put(text, to):
+		failed = true
+
+
+static func _text() -> String:
 	data.format = maxi(int(data.get("format", FORMAT)), FORMAT)
 	data.game = _game()
 	data.when = int(Time.get_unix_time_from_system())
-	DirAccess.make_dir_recursive_absolute(dir)
-	var text := JSON.stringify(data, "\t", true, true)
-	var f := FileAccess.open(dir + "journey.new", FileAccess.WRITE)
+	return JSON.stringify(data, "\t", true, true)
+
+
+static func _put(text: String, at: String) -> bool:
+	DirAccess.make_dir_recursive_absolute(at)
+	var f := FileAccess.open(at + "journey.new", FileAccess.WRITE)
 	if f == null:
 		return false
 	f.store_string(text)
 	f.flush()
 	f.close()
-	if FileAccess.get_file_as_string(dir + "journey.new") != text:
+	if FileAccess.get_file_as_string(at + "journey.new") != text:
 		return false # the disk is full
-	if FileAccess.file_exists(dir + FILE):
-		if FileAccess.file_exists(dir + LAST):
-			DirAccess.remove_absolute(dir + LAST)
-		DirAccess.rename_absolute(dir + FILE, dir + LAST)
-	if DirAccess.rename_absolute(dir + "journey.new", dir + FILE) == OK:
+	if FileAccess.file_exists(at + FILE):
+		if FileAccess.file_exists(at + LAST):
+			DirAccess.remove_absolute(at + LAST)
+		DirAccess.rename_absolute(at + FILE, at + LAST)
+	if DirAccess.rename_absolute(at + "journey.new", at + FILE) == OK:
 		return true
 	# another program (a virus scanner) holds the file: write straight into it
-	f = FileAccess.open(dir + FILE, FileAccess.WRITE)
+	f = FileAccess.open(at + FILE, FileAccess.WRITE)
 	if f == null:
 		return false
 	f.store_string(text)
 	f.close()
-	return FileAccess.get_file_as_string(dir + FILE) == text
+	return FileAccess.get_file_as_string(at + FILE) == text
 
 
 ## Only the automated checks use this.
 static func wipe() -> void:
+	SliceScribe.finish()
 	DirAccess.make_dir_recursive_absolute(dir)
 	for f in DirAccess.get_files_at(dir):
 		DirAccess.remove_absolute(dir + f)

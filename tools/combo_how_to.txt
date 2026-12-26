@@ -16,13 +16,16 @@ IF YOU HAVE HALF AN HOUR, LOOK AT THESE FIRST (all under Levels)
   * The Fall of Kumbhakarna: he is 11 metres tall.
   * The Lamps of Ayodhya, and Home to Kishkindha.
 
-NEW SINCE COMBO TEST 3
-  * The frame rate: half the thinking per picture, no jerks when people or
-    bosses appear for the first time.
-  * Garuda and the serpents (Levels 33 and 34), made anew.
-  * A sea that rises and breaks on the beach; new cliffs, dawns and birds.
-  * Ten masks for the Ten-Faced Guard, true shapes for Shuka.
-  * Every order now says why.
+NEW SINCE COMBO TEST 4
+  * The double jump: the game no longer writes files or changes the sharpness
+    of the picture while you play. If anything still stops, tell us where.
+  * Level 36: Kumbhakarna rises behind the wall of Lanka, and the host runs.
+  * Level 37: vanaras take the ropes and hold him by his ankles.
+  * Level 39: the false Sita lies on a real bier, and nobody stands there twice.
+  * Level 45: a street in Ayodhya. With every lamp more windows shine.
+  * All 46 levels were walked by a test player who only follows the signs, and
+    what led astray was mended.
+  * Things look like what they are called: pools, lances, seals, posts.
   * The full list is in CHANGELOG.md.
 
 IF IT STILL DROPS: play on. The game writes every slow moment into

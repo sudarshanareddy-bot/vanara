@@ -3,6 +3,21 @@
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
 
+## 0.35.0, "Combo Test 5", 26 December, morning
+- **Level 6**: the child in Angada's arms is a child, sits in his arms, and is called one.
+- **Level 35**: Nila stands there in his own red.
+- **Level 36**: Kumbhakarna rises behind the wall of Lanka and comes nearer; the host runs, and turns. At the end he bends down to Angada.
+- **Level 37**: three companies of vanaras take the ropes. They run with Angada to the giant's ground, and hold him by the ankles whenever he lies on his hand or is climbed. Kumbhakarna's brow lies on his face, his trousers have no holes.
+- **Level 39**: the bier stands on the ground, the heads are free.
+- **Level 45**: Ayodhya has a street: thirteen houses with balconies, marigold strings, citizens before their doors. A lamp before each door that Angada sees; with every lamp more windows shine. Rama sits on his throne.
+"when i double jump the game just stops for .5 seconds"
+- **Cause:** at the very first double jump the hint "Jump. Press it again in the air" counts as learned, and the game wrote that to the disk in the same picture. On a slow disk, or with a virus scanner looking on, the picture waited. All files (settings, journey, list of slow moments) are now written by a helper beside the game. Checked with a disk made half a second slow: the picture stood 506 thousandths of a second at the second jump before, now 21 at the longest.
+- **The same fault elsewhere:** the list of slow moments from Reddy's PC showed stops of 0.4 to 3.9 seconds where the graphics card met something new, such as the petals after the first freed camp. These are now prepared behind the loading page, the whole way through a level is looked at once there, and what was prepared is kept. Checked in level 1: nothing new is left to prepare in play.
+- The sharpness of the picture no longer changes during play, only behind the loading page.
+- Loading takes a little longer for this.
+Level 26
+- The bridge grows: while Angada guards the keystone, stone after stone flies over and settles at its far end.
+- The rounds below are part of this build too.
 ### The thing and its word (levels 14 to 46)
 - The dark pools of level 21 were golden pots, the threads of shadow and the lances were banners (Rama's own!), Maya's seals were clay jars, the golden leaves were plates, wedges and mooring posts lay flat on the ground. Each has its own shape now; pools freeze over, wedges and posts go deeper with every blow and stay.
 - The sleeping vanaras lie asleep until he wakes them. Frightened people no longer vanish when he reaches them: they look at him, then run off. The young raiders are rakshasas.
@@ -43,16 +58,11 @@ Newest first. One entry for each round of work. "My choice" marks what Claude de
 - **Words**: the opening says who Rama, Sita and the vanaras are; every order has its reason; the closing films tell their moment once.
 - Mended: in The Border the healer did not speak to one who stood right at the sign.
 - Mended: with an uprooted tree in his arms he could not lift anything, and nothing said why. Now he lets the tree fall and lifts it.
+
 ## Round 20, 25 December, 21:35
 Frame rate (after "frame rate drops")
 - **Nothing is prepared in the middle of a fight any more** (slice/warm.gd). A boss's body, enemies who come later, dust, sparks, marks on the ground, the gods' gifts and the sounds used to be fetched at the moment they first appeared, and the picture stood still. Now that happens while the level loads. Measured on Claude's machine without a graphics card: Narantaka's arrival 324 thousandths of a second, now 2; first day of the war 306, now 33; border level 219, now 16.
 - **Crouching near a camp stuttered** about ten times a second, because the field of view of every guard was worked out in one go. Now only the one you see, a few rays at a time: 8.4 thousandths, now 0.8.
-- **People outside the picture rest** until the camera comes near them. In the army's camp that halves the work (4.3 thousandths of a second a picture, now 2.1).
-- **Stones, spears and arrows are copied, not built anew** at every shot: 6 to 8 thousandths, now under 3.
-
-Mended
-- With two pits open, falling into one dragged Angada across the whole map to the other. Found by the robot that presses buttons at random.
-- Rakshasas who leap after Angada no longer land inside a wall.
 
 Bosses
 - **Ten new masks for the Ten-Faced Guard**, stern and cut in flat planes, each after the power it stole: smoke, liar, dead wood, bull, fire, earth, mountain, serpent, iron, and Vali with closed eyes. The one he fights with comes forward on to his face; the beaten ones hang dark and cracked. At the end the last face breaks, the body is gone, and masks and ring fall to the ground: nobody was behind them (my choice).
@@ -64,16 +74,33 @@ Bosses
 The sea (levels 16 to 28)
 - A sea that moves, with surf and wet sand; the Ocean opens it before Angada and closes it behind him; the Ocean's gift is a wave that rises and holds. Dolphins leap, turtles swim off. When the sea has closed, the words what to do come at once.
 
-- **The bridge to Lanka (levels 26 to 28)** was a wide paved square from which one hardly saw the sea. Now it is a road of stones, narrow between the piers and wider where there is fighting, with rough blocks along both sides, surf breaking on them, and the sea left and right. In level 28 it ends on the red sand of Lanka.
-- **Makara (level 28)** no longer stands on whole paving like a pillar. It breaks up through the bridge: slabs stand on end round its neck, and the sea boils in the hole.
-- **Boats Without Lamps (level 20)**: the boats lay on dry sand. Now they ride at anchor and rock with the waves. Varuna's water breaks the sea into plates of ice round them, and they lie fast in it. One can stand on the ice and in the boats.
-
 Smaller
 - Falling stones throw a shadow that grows darker and sharper, with pebbles first, instead of a glowing disc. Fallen arrows stand in the earth for a while.
 - Flames that somebody wears leave no tongues hanging in the air.
 - The dust of a heavy blow is one cloud, not separate balls.
 - When Angada falls, the words stand on a dark band, and the picture is dark while he is set back at the lamp.
 - The sign of a god's gift no longer covers the last petals of strength.
+- In the prayer scenes the whole figure of Angada is in the picture (not yet seen on film).
+
+## Round 21, 25 December, 22:40
+Frame rate (after "frame rate drops")
+- **People outside the picture rest** until the camera comes near them. In the army's camp that halves the work (4.3 thousandths of a second a picture, now 2.1).
+- **Stones, spears and arrows are copied, not built anew** at every shot: 6 to 8 thousandths, now under 3.
+
+Mended
+- With two pits open, falling into one dragged Angada across the whole map to the other. Found by the robot that presses buttons at random.
+- Rakshasas who leap after Angada no longer land inside a wall.
+- **No boss gives the same blow three times running.** If nothing else fits from where he stands, he changes his ground first. Diamond Tusk could strike the same spot six times.
+- **Level 34**: the rakshasas come only after the talk with Rama, who has just risen from death. Before, they fought round him while he spoke.
+- Ash and embers at a boss's end are half as big, and glow deep orange instead of cream.
+- Wet ground no longer turns white like snow when the sun stands low in the rain (Vikata's end, level 15).
+
+The sea (levels 16 to 28)
+- **The bridge to Lanka (levels 26 to 28)** was a wide paved square from which one hardly saw the sea. Now it is a road of stones, narrow between the piers and wider where there is fighting, with rough blocks along both sides, surf breaking on them, and the sea left and right. In level 28 it ends on the red sand of Lanka.
+- **Makara (level 28)** no longer stands on whole paving like a pillar. It breaks up through the bridge: slabs stand on end round its neck, and the sea boils in the hole.
+- **Boats Without Lamps (level 20)**: the boats lay on dry sand. Now they ride at anchor and rock with the waves. Varuna's water breaks the sea into plates of ice round them, and they lie fast in it. One can stand on the ice and in the boats.
+
+Smaller
 - In the prayer scenes the whole of Angada is seen in all three pictures, and no wall stands before the camera (filmed at Indra's stone).
 - Ash, splinters and leaves never grow huge before the camera; the ash at a boss's end is small flakes.
 - Vikata's smoke parts round Angada as he moves, so he is never lost in it. The burning wall of a boss's ground is clear on the side where the camera stands.
@@ -109,11 +136,6 @@ Smaller
 - Mended in the story: on the first day Nala has built fourteen yojanas, as Valmiki says (his words said one); Rama no longer calls a bear Nila; the hermit of Mahendra is called a hermit.
 - The button "Next: ..." shows the whole name of the next level.
 - Fixed: two marks of the last race lay in the river; a fallen rakshasa could spoil the check for a fight nearby.
-
-## Round 19, 25 December, 16:40
-- **The Sun's gift shows where it goes**: a warm fan of light runs out over the ground from Angada's feet, so you see how far it reaches (seen on film).
-- **With something in his arms he no longer climbs by himself.** Brushing a tree or a steep bank with a log used to make him climb it and drop the log. If you jump at the tree he still climbs, and drops it.
-- Looked at again: the fight at the cliff in water. Angada stood on a boulder at the water's edge and his blows still landed on the rakshasa below, so nothing was changed.
 
 ## Round 18, 25 December, 16:05
 What the studio review and my own films showed. Each line below was seen on film unless it says otherwise.

@@ -366,10 +366,10 @@ static func burst(parent: Node, pos: Vector3, kind: String, dir := Vector3.UP, p
 				"long": 0.8, "floor": low, "colours": [Color(0.34, 0.02, 0.02), Color(0.22, 0.01, 0.015), Color(0.45, 0.05, 0.03)]})
 		"ash":
 			# burnt flakes that climb with the heat, like paper from a fire: never lumps
-			b.throw("leaf", int(34 * power), pos, {"spread": 80.0, "speed": [0.5, 2.2 * many], "round": 0.5 * power, "high": 0.7 * power, "fall": -1.1, "drag": 1.7, "life": [0.9, 2.1], "size": [0.03, 0.085 * many], "spin": 1.6,
+			b.throw("leaf", int(34 * power), pos, {"spread": 80.0, "speed": [0.5, 2.2 * many], "round": 0.5 * power, "high": 0.7 * power, "fall": -1.1, "drag": 1.7, "life": [0.9, 2.1], "size": [0.025, 0.06], "spin": 1.6,
 				"colours": [Color(0.1, 0.09, 0.09), Color(0.2, 0.17, 0.15), Color(0.32, 0.27, 0.23), Color(0.55, 0.2, 0.06)]})
-			b.throw("glow", int(12 * power), pos, {"spread": 80.0, "speed": [1.0, 4.0 * power], "round": 0.3 * power, "high": 0.6 * power, "fall": -1.5, "drag": 1.8, "life": [0.5, 1.4], "size": [0.03, 0.07],
-				"colours": [Color(2.4, 0.9, 0.2), Color(1.8, 0.35, 0.08)]})
+			b.throw("glow", int(12 * power), pos, {"spread": 80.0, "speed": [1.0, 4.0 * power], "round": 0.3 * power, "high": 0.6 * power, "fall": -1.5, "drag": 1.8, "life": [0.5, 1.4], "size": [0.018, 0.04],
+				"colours": [Color(1.5, 0.42, 0.06), Color(1.1, 0.2, 0.03)]})
 		"smoke":
 			# a column that hides a man for a moment and then tears apart: many small wisps
 			b.throw("puff", int(64 * many), pos, {"spread": 28.0, "speed": [0.8, 3.4 * many], "round": 0.4 * many, "high": 1.0 * many, "out": [0.2, 1.3 * many], "ring": 0.2, "fall": -0.9, "drag": 2.2, "life": [0.4, 1.3], "size": [0.1, 0.27], "long": 2.1, "spin": 0.3,
@@ -380,8 +380,8 @@ static func burst(parent: Node, pos: Vector3, kind: String, dir := Vector3.UP, p
 			b.throw("glow", int(12 * power), pos, {"dir": dir, "spread": 75.0, "speed": [4.0 * power, 12.0 * power], "fall": 16.0, "drag": 3.0, "life": [0.16, 0.42], "size": [0.03, 0.06], "long": 1.2, "floor": low,
 				"colours": [Color(3.0, 2.1, 0.9), Color(2.6, 1.2, 0.3)]})
 		"embers":
-			b.throw("glow", int(20 * power), pos, {"spread": 80.0, "speed": [1.0, 4.0 * power], "round": 0.5 * power, "fall": -1.5, "drag": 1.4, "life": [0.6, 1.5], "size": [0.035, 0.08],
-				"colours": [Color(3.0, 1.5, 0.4), Color(2.2, 0.6, 0.12)]})
+			b.throw("glow", int(20 * power), pos, {"spread": 80.0, "speed": [1.0, 4.0 * power], "round": 0.5 * power, "fall": -1.5, "drag": 1.4, "life": [0.6, 1.5], "size": [0.018, 0.042],
+				"colours": [Color(1.7, 0.55, 0.08), Color(1.3, 0.28, 0.04)]})
 		"gold":
 			b.throw("glow", int(34 * power), pos, {"spread": 60.0, "speed": [1.0, 3.5 * power], "out": [2.5 * power, 6.0 * power], "ring": 0.35, "fall": 1.0, "drag": 2.4, "life": [0.5, 1.1], "size": [0.04, 0.1], "long": 0.7,
 				"colours": [Color(2.8, 2.0, 0.8), Color(2.4, 1.3, 0.35)]})

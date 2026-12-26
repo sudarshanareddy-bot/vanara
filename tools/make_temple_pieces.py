@@ -752,7 +752,7 @@ def town_house(s, kind):
     z = .5 + low
     s.box(0, -.1, z - .06, w + .5, d + 1.0, .24, bevel=.05)
     eaves(s, 0, -.1, w + .2, d + .7, z - .02, .3, 1)
-    s.solid(0, -.1, w / 2 + .3, d / 2 + .5, z - .06, z + .18)
+    s.solid(0, -.1, w / 2 + .3, d / 2 + .5, z - .06, z + 1.0)
     z += .18
     rail(s, -w / 2 - .05, w / 2 + .05, -d / 2 - .42, z)
     for sx in (-1, 1):

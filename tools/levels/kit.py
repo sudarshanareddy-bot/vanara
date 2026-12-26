@@ -324,10 +324,11 @@ class Level:
             u = ((b[0] - a[0]) / n, (b[1] - a[1]) / n)
             for side in (-1, 1):
                 q = (-u[1] * side, u[0] * side)
+                far = half + (5.0 if q[0] + q[1] < -0.5 else 0.0)  # the camera looks from -x -z: there they leave it room
                 t, kind = 1.0, (first + k + (side > 0)) % 3
                 while t < n - 1:
                     w = wide[kind]
-                    x, z = a[0] + u[0] * (t + w / 2) + q[0] * (half + deep), a[1] + u[1] * (t + w / 2) + q[1] * (half + deep)
+                    x, z = a[0] + u[0] * (t + w / 2) + q[0] * (far + deep), a[1] + u[1] * (t + w / 2) + q[1] * (far + deep)
                     # its corners stand clear of every way, station and house
                     spots = [(x + u[0] * dx + q[0] * dz, z + u[1] * dx + q[1] * dz) for dx in (-w / 2, 0, w / 2) for dz in (-deep, 0, deep)]
                     free = all(s.far(*c) > (-0.5 if c != spots[4] else 2.0) for c in spots) and all(math.hypot(x - h[0], z - h[1]) > h[2] + 2 for h in s.d["hills"])
@@ -343,14 +344,18 @@ class Level:
             left, right = [[d for d in doors if d[0] == k and d[1] == side] for side in (-1, 1)]
             for d in left[::max(1, garland - 1)]:
                 near = min(right, key=lambda e: abs(e[2] - d[2]), default=None)
-                if near and abs(near[2] - d[2]) < 9:
+                if near and abs(near[2] - d[2]) < 9 and math.hypot(near[3] - d[3], near[4] - d[4]) < 14:
                     s.d.setdefault("garlands", []).append([r1(d[3]), 4.3, r1(d[4]), r1(near[3]), 4.3, r1(near[4])])
-        crowd, m = list(people), 0
+        for a, b in zip(doors, doors[1:]):  # and along each row of houses
+            if a[:2] == b[:2] and b[2] - a[2] < 9:
+                s.d.setdefault("garlands", []).append([r1(a[3]), 3.9, r1(a[4]), r1(b[3]), 3.9, r1(b[4])])
+        crowd, m, out = list(people), 0, []
         for k, side, t, x, z in doors:  # they stand before their doors, and look at the street
             a, b = s.way[k], s.way[k + 1]
             n = math.hypot(b[0] - a[0], b[1] - a[1])
             u = ((b[0] - a[0]) / n, (b[1] - a[1]) / n)
             q = (-u[1] * side, u[0] * side)
+            out.append({"k": k, "front": [r1(x - q[0] * 2.1), r1(z - q[1] * 2.1)], "seen": q[0] + q[1] > 0})  # a spot before the door; seen: the camera sees its face
             for r in range(rows):
                 off = (r - (rows - 1) / 2) * 1.7 + (0.3 if m % 2 else -0.2)
                 px, pz = x + u[0] * off - q[0] * (0.7 + 0.35 * (m % 3)), z + u[1] * off - q[1] * (0.7 + 0.35 * (m % 3))
@@ -358,6 +363,7 @@ class Level:
                 m += 1
                 look, _, tint = look.partition(":")
                 s.d["folk"].append({"at": [r1(px), r1(pz)], "yaw": round(math.degrees(math.atan2(-q[0], -q[1]))) % 360, "look": look, **({"tint": tint} if tint else {}), "clip": "Idle", "when": when or []})
+        return out
 
     def _settle(s, mid, half):
         for i, kind, size in s.wanted:

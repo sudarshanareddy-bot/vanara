@@ -26,7 +26,7 @@ void fragment() {
 	vec3 n = normalize(wn);
 	vec3 c = texture(albedo_tex, UV).rgb;
 	c = mix(vec3(dot(c, vec3(0.3, 0.59, 0.11))) * vec3(1.06, 1.0, 0.92), c, 0.5) * tint; // sun-greyed granite
-	c = mix(c, tint * (0.40 + 0.10 * texture(patches, wp.xz * 0.11 + wp.y * 0.17).r), plain);
+	c = mix(c, tint * (0.27 + 0.08 * texture(patches, wp.xz * 0.11 + wp.y * 0.17).r), plain);
 	float gilt = COLOR.g * made;
 	c = mix(c, vec3(0.83, 0.55, 0.16) * (0.55 + 0.6 * dot(c, vec3(0.45))), gilt);
 	c *= mix(1.0, COLOR.r, made);
