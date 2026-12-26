@@ -85,9 +85,6 @@ def duel():
               realm="garden", sky=("evening", "clouds"), source="Valmiki, Kishkindha Kanda 14 to 22",
               intro="A roar shakes the gates of Kishkindha. It is Sugriva, and he is calling his brother out to fight.", goal="Reach your father")
     L.build("mandapa", 0, 2, -14, 0, 1.2)
-    L.build("hut", 1, -9, 2, 1.4, 0.95)
-    L.build("hut", 2, -14, 3, 1.5, 0.95)
-    L.build("hut", 2, 15, -6, -1.3, 0.9)
     L.build("gopuram", 3, 15, 4, -0.9, 0.85)
     L.build("balance_gate", 5, 0, 0, 0.6, 1.4)
     for q in [(2, -8, 9), (2, 9, 9), (4, -9, 3), (4, 9, -2)]:
@@ -134,28 +131,33 @@ def duel():
         "rama": {"look": "prince", "tint": "7f93a8", "at": [-0.7, 3.3], "face": [0, 0], "bow": True}, "lakshmana": {"look": "prince", "at": [-2.2, 3.9], "face": [0, 0], "bow": True},
     }, [
         shot(6.0, [4.6, 2.6, -4.4], [0, 0.6, 0.2], to=[3.6, 1.9, -3.6], fov=42, sky=["dusk", "clear"], says=("", "He lay as the banner of Indra lies when the festival is over. The light had not yet gone from his face."),
-             do={"vali": {"bend": 0.55}, "tara": {"kneel": 1, "bend": 0.3}, "angada": {"go": [-0.98, 0, -0.55], "over": 5.0, "clip": "Jog_Fwd", "ease": False}, "rama": {"eyes": "vali"}}, fx=[[0.4, "sound:bell", -9.0, 0.55]]),
+             do={"vali": {"bend": 0.55}, "tara": {"kneel": 1, "bend": 0.3}, "angada": {"go": [-0.98, 0, -0.55], "over": 5.0, "clip": "Jog_Fwd", "ease": False}, "rama": {"eyes": "vali", "hands": {"R": [-0.4, 0.86, 3.22]}}, "lakshmana": {"hands": {"R": [-1.93, 0.82, 4.0]}}}, fx=[[0.4, "sound:bell", -9.0, 0.55]]),
         shot(6.5, [2.1, 1.3, 1.0], [-0.1, 0.84, -0.8], to=[1.85, 1.2, 0.75], says=("King Vali", "I was fighting my brother, Rama, and you struck me from hiding. All the world calls you just. What wrong did I ever do to you?"),
              do={"angada": {"clip": "Idle", "kneel": 1, "face": [0, -0.55], "bend": 0.25}, "vali": {"eyes": "rama"}}, **vali),
         shot(7.5, [0.9, 1.0, 0.2], ["rama", 0, 1.55, 0], to=[0.7, 1.05, 0.5], fov=36, speaker="rama", says=("Rama", "You drove out your younger brother, and you took his wife, who should have been a daughter to you. For that, the law lays this penalty. And I had given him my word.")),
         shot(7.0, [1.9, 1.55, -0.1], [-0.12, 0.94, -0.92], to=[1.7, 1.5, -0.2], says=("King Vali", "It is so. I cannot answer you. Forgive the words I spoke in my pain. I do not grieve for myself. I grieve for Angada, my only son."), do={"vali": {"eyes": "angada"}}, **vali),
-        shot(5.5, [0.5, 1.2, 0.9], ["rama", 0, 1.6, 0], to=[0.35, 1.25, 1.2], fov=32, speaker="rama", says=("Rama", "He shall be to me and to Sugriva all that he was to you. Let your heart be at peace."), do={"rama": {"bend": 0.12}}),
+        shot(5.5, [0.5, 1.2, 0.9], ["rama", 0, 1.6, 0], to=[0.35, 1.25, 1.2], fov=32, speaker="rama", says=("Rama", "He shall be to me and to Sugriva all that he was to you. Let your heart be at peace."), do={"sugriva": {"go": [1.08, 0, -0.1], "over": 3.0, "clip": "Walk", "face": [0, -0.4]}, "rama": {"bend": 0.12}}),
         shot(7.0, [-2.6, 1.5, 1.9], [0.5, 0.98, -0.1], to=[-2.3, 1.4, 1.7], fov=46, speaker="vali", says=("King Vali", "Sugriva. It was not written that we two should share a kingdom and love each other as brothers. Do not hold my wrongs against me."),
-             do={"sugriva": {"go": [1.08, 0, -0.1], "over": 3.0, "clip": "Walk", "face": [0, -0.4]}, "vali": {"eyes": "sugriva"}, "rama": {"bend": 0.0}}),
+             do={"sugriva": {"clip": "Idle", "kneel": 1, "slowly": True, "face": [0, -0.5], "bend": 0.3}, "vali": {"eyes": "sugriva"}, "rama": {"bend": 0.0}}),
         shot(6.5, [-1.9, 1.3, 1.6], [0.4, 0.86, -0.4], to=[-1.7, 1.2, 1.4], fov=40, speaker="vali", says=("King Vali", "Take this golden garland. Indra gave it, and victory lives in it. Take it while I breathe, for when I die its glory goes."),
-             do={"sugriva": {"clip": "Idle", "kneel": 1, "slowly": True, "face": [0, -0.5], "bend": 0.35}}, fx=[[3.0, "sound:bell", -8.0, 1.3]]),
+             do={"sugriva": {"bend": 0.45}}, fx=[[3.0, "sound:bell", -8.0, 1.3]]),
         shot(5.5, [2.9, 1.5, -2.9], [0.1, 1.12, -0.2], to=[2.6, 1.45, -2.6], fov=46, speaker="vali", says=("King Vali", "And take my son, who is dearer to me than life. In courage he is your equal. Be a father to him.")),
         shot(5.0, [0.45, 1.4, 1.2], [-0.38, 0.86, -0.75], to=[0.35, 1.35, 1.0], says=("King Vali", "Angada. Come close, my child. Hear me while I can still speak."), do={"vali": {"eyes": "angada", "hands": {"R": [-0.52, 0.78, -0.55]}}, "angada": {"bend": 0.45, "hands": {"R": [-0.58, 0.74, -0.50], "L": [-0.56, 0.84, -0.62]}}}, **vali),
-        shot(8.0, [0.9, 1.15, -0.1], [-0.95, 0.98, -0.5], to=[0.7, 1.1, -0.15], fov=34, speaker="vali", says=("King Vali", "Know the time, and know the place, and do what they ask of you. Bear what is dear and what is bitter with the same heart.")),
+        shot(8.0, [0.25, 1.2, 1.15], [-0.85, 1.0, -0.5], to=[0.1, 1.15, 1.0], fov=36, speaker="vali", says=("King Vali", "Know the time, and know the place, and do what they ask of you. Bear what is dear and what is bitter with the same heart.")),
         shot(8.0, [0.42, 1.45, 0.45], [0, 0.57, -1.02], to=[0.36, 1.35, 0.25], fov=21, speaker="vali", says=("King Vali", "Obey Sugriva. Never stand with those who are his enemies. Love no one too much, and no one too little. Both are great faults. Hold to the middle.")),
-        shot(5.0, [0.75, 1.1, -0.1], [-0.95, 1.05, -0.5], to=[0.6, 1.05, -0.15], fov=36, says=("Angada", "Father. I am here. I am here, Father."), do={"vali": {"bend": 0.0, "eyes": None, "hands": {}}, "angada": {"bend": 0.6}}),
+        shot(5.0, [0.1, 0.95, 0.95], [-0.9, 1.05, -0.5], to=[0.0, 0.92, 0.8], fov=38, says=("Angada", "Father. I am here. I am here, Father."), do={"vali": {"bend": 0.0, "eyes": None, "hands": {}}, "angada": {"bend": 0.35, "eyes": "vali"}}),
         shot(8.0, [2.6, 1.3, -2.6], [-0.1, 0.5, -0.2], to=[4.8, 3.6, -5.4], till=[0, 0.7, 0.6], fov=42, says=("", "So the son of Indra went to his father's heaven. No one of all that host spoke a word."),
              do={"tara": {"bend": 0.6}, "sugriva": {"bend": 0.6}, "lakshmana": {"bend": 0.2}, "rama": {"bend": 0.2}}, fx=[[0.6, "sound:conch", -10.0, 0.7], [1.0, "petals"]]),
     ], area=c + [8], goal="Stay with your father", sky={"time": "evening", "weather": "clear"})
     L.card("fourwords", "Four Things", "Valmiki", "Kishkindha Kanda 22", "Dying, Vali gives Sugriva the golden garland of Indra and asks him to treat Angada as his own son. Then he turns to Angada. Look to time and place. Bear pleasure and pain. Obey Sugriva and do not side with those who are against him. Be neither too fond nor without affection: keep to the middle.\n\nEverything Angada does afterwards can be read as an answer to those words.", "kishkindha", [0.45, 0.5, 0.5])
     L.card("ramaanswer", "Was It Just?", "Valmiki", "Kishkindha Kanda 17 and 18", "Vali accuses Rama for almost a whole chapter: you hid, I had no quarrel with you, what will good people say? Rama answers that a younger brother's wife is like a daughter, and that Vali broke that law.\n\nVali accepts the answer. Readers have argued about it for two thousand years, and the poem lets both of them speak.", "search", [0.5, 0.5, 0.6])
     L.ending("The King Is Dead", "The son of Indra has gone to his father's heaven. His hand is still in yours.", quiet=True)
-    L.temples((2, "lamp_tower"), (2, "tank"), (3, "tower_b"), (4, "court_wall"), (1, "lion_seated"), (6, "tower_a"))
+    for dx, dz, turn in [(-13, 1, 1.57), (13, 1, -1.57), (-9.5, 11.5, 2.5), (9.5, 11.5, -2.5)]:
+        L.build("court_wall", 4, dx, dz, turn, 1.0)
+    L.temples((2, "lamp_tower"), (1, "lion_seated"), (6, "tower_a"))
+    L.street(0, 4, garland=0, squares=True)
+    L.city()
+    L.d["land_look"], L.d["town"] = {"paved": 1.0, "grass": 0.35, "slab": [0.52, 0.44, 0.34]}, False   # a city among the rocks
     return L
 
 
