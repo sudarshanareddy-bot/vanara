@@ -335,10 +335,10 @@ class Level:
                 way.append([r1(x + u[0] * e + q[0] * 0.6 * size), r1(z + u[1] * e + q[1] * 0.6 * size), m])
         return way
 
-    def street(s, i, j, half=5.4, gap=0.5, garland=2, rows=0, people=(), when=None, first=0, style=""):
+    def street(s, i, j, half=5.4, gap=0.5, garland=2, rows=0, people=(), when=None, first=0, style="", squares=False):
         """Houses on both sides of the way from station i to j, their porches on the street,
         garlands from balcony to balcony, people in rows before them. Call it last.
-        style="lanka": Ravana's dark houses, fire baskets on iron feet instead of garlands."""
+        style="lanka": Ravana's dark houses, fire baskets on iron feet instead of garlands. squares: houses round every square too."""
         deep, wide = 3.3, [6.9, 5.7, 8.1]
         doors = []
         for k in range(i, j):
@@ -363,7 +363,7 @@ class Level:
                         kind = (kind + 1) % 3
                     else:
                         t += 0.5
-        if style == "lanka":
+        if style == "lanka" or squares:
             for w in s.way[i:j + 1]:  # and round every square, their faces to it
                 for m in range(48 if w[2] else 0):
                     g = math.tau * m / 48
@@ -373,8 +373,9 @@ class Level:
                     x, z, h = w[0] + q[0] * r, w[1] + q[1] * r, wide[kind] / 2
                     spots = [(x + u[0] * dx + q[0] * dz, z + u[1] * dx + q[1] * dz) for dx in (-h, 0, h) for dz in (-deep, 0, deep)]
                     if all(s.far(*c) > (-0.8 if c != spots[4] else 2.0) for c in spots) and all(math.hypot(x - o[0], z - o[1]) > o[2] + h - 0.3 for o in s.keep):
-                        s.d["buildings"].append(["lanka_house_" + "abc"[kind], r1(x), r1(z), round(math.atan2(-q[0], -q[1]), 2), 1.0])
+                        s.d["buildings"].append([(style + "_" if style else "") + "house_" + "abc"[kind], r1(x), r1(z), round(math.atan2(-q[0], -q[1]), 2), 1.0])
                         s.keep.append([r1(x), r1(z), h])
+        if style == "lanka":
             s.sprawl = [w for w in s.way[i:j + 1] if w[2]]
             for n, d in enumerate(doors[::2]):
                 a, b = s.way[d[0]], s.way[d[0] + 1]
@@ -387,13 +388,13 @@ class Level:
                     x, z = w[0] + math.sin(g) * w[2] * 0.95, w[1] + math.cos(g) * w[2] * 0.95
                     if all(math.hypot(x - o[0], z - o[1]) > o[2] + 0.4 for o in s.keep):
                         s.d.setdefault("litter", []).append(["fire_basket", r1(x), r1(z), 0])
-        for k in range(i, j) if style == "" else ():  # from balcony to balcony
+        for k in range(i, j) if style == "" and garland else ():  # from balcony to balcony
             left, right = [[d for d in doors if d[0] == k and d[1] == side] for side in (-1, 1)]
             for d in left[::max(1, garland - 1)]:
                 near = min(right, key=lambda e: abs(e[2] - d[2]), default=None)
                 if near and abs(near[2] - d[2]) < 9 and math.hypot(near[3] - d[3], near[4] - d[4]) < 14:
                     s.d.setdefault("garlands", []).append([r1(d[3]), 4.3, r1(d[4]), r1(near[3]), 4.3, r1(near[4])])
-        for a, b in zip(doors, doors[1:]) if style == "" else ():  # and along each row of houses
+        for a, b in zip(doors, doors[1:]) if style == "" and garland else ():  # and along each row of houses
             if a[:2] == b[:2] and b[2] - a[2] < 9:
                 s.d.setdefault("garlands", []).append([r1(a[3]), 3.9, r1(a[4]), r1(b[3]), 3.9, r1(b[4])])
         crowd, m, out = list(people), 0, []
