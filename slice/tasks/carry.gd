@@ -26,7 +26,7 @@ var _life := 1.0
 
 
 func first() -> Dictionary:
-	return {"goal": "Bring them together", "items": [], "to": [], "what": "sack", "name": "", "makes": "", "in_order": false, "pace": 0.75, "each": [], "fades": 0.0, "more": false, "raised": 0.0, "rests": "", "lost": "It has gone out. Fetch it again"}
+	return {"goal": "Bring them together", "items": [], "to": [], "what": "sack", "name": "", "makes": "", "in_order": false, "pace": 0.75, "each": [], "fades": 0.0, "more": false, "raised": 0.0, "rests": "", "faces": [], "lost": "It has gone out. Fetch it again"}
 
 
 func build() -> void:
@@ -57,6 +57,36 @@ func build() -> void:
 	_show()
 
 
+var _shrine: SliceBuildings
+
+
+## Four stones are its floor; with the last of them the little temple stands
+## again, its door towards `faces`.
+func _raise_shrine() -> void:
+	var mid := Vector2.ZERO
+	for t in d.to:
+		mid += Vector2(t[0], t[1]) / d.to.size()
+	for f in _full:
+		f.visible = false
+	_shrine = SliceBuildings.new()
+	add_child(_shrine)
+	var to := Vector2(d.faces[0], d.faces[1]) - mid if d.faces.size() > 1 else Vector2(0, 1)
+	var turn := atan2(to.x, to.y)
+	_shrine._raise(lv, "shrine_carved", mid, turn, 1.0)
+	var lamp := SliceProps.make("diya", true)
+	_shrine.add_child(lamp)
+	var door := mid + Vector2(sin(turn), cos(turn)) * 1.45
+	lamp.position = Vector3(door.x, lv.height_at(mid.x, mid.y) + 0.92, door.y)
+	var h := lv.hero
+	if h and lv.mode == "play" and Vector2(h.position.x, h.position.z).distance_to(mid) < 3.5: # nobody stands within its walls
+		var out := (Vector2(h.position.x, h.position.z) - mid).normalized()
+		if out.length() < 0.5:
+			out = to.normalized()
+		var at := mid + out * 3.5
+		h.position = Vector3(at.x, lv.height_at(at.x, at.y), at.y)
+	SliceFx.burst(lv, Vector3(mid.x, lv.height_at(mid.x, mid.y) + 1.0, mid.y), "dust", Vector3.UP, 3.0)
+
+
 func _word() -> String:
 	return d.name if d.name != "" else d.what
 
@@ -72,6 +102,9 @@ func start() -> void:
 	if _bier:
 		_bier.queue_free()
 		_bier = null
+	if _shrine:
+		_shrine.queue_free()
+		_shrine = null
 	_things.clear()
 	if not done:
 		_lay()
@@ -196,11 +229,13 @@ func _stand(i: int) -> void:
 	_full.append(n)
 	n.position = at
 	match d.makes:
-		"steps":
+		"steps", "shrine":
 			var tall: float = d.to[i][2] if d.to[i].size() > 2 else 0.8
 			n.add_child(lv.gifts._slab(Vector3(2.1, tall + 0.8, 2.1), Color(0.8, 0.74, 0.66)))
 			n.position.y = maxf(at.y, SliceCountry.WATER - 0.4 if at.y < SliceCountry.WATER else at.y) + tall * 0.5 - 0.4
 			lv.world.add_box(Vector2(at.x, at.z), Vector2(1.05, 1.05), 0.0, n.position.y - tall, n.position.y + (tall + 0.8) * 0.5)
+			if d.makes == "shrine" and k + 1 == d.items.size():
+				_raise_shrine()
 		"pyre":
 			var log_ := SliceProps.make(d.what)
 			n.add_child(log_)
@@ -245,7 +280,9 @@ func _stand(i: int) -> void:
 		_:
 			var m := SliceProps.make(d.what)
 			n.add_child(m)
-			if d.to.size() == 1:
+			if d.rests == "sledge": # side by side
+				m.position = Vector3((k - (d.items.size() - 1) * 0.5) * 1.22, 0.34, 0)
+			elif d.to.size() == 1:
 				var a := k * 2.4
 				m.position = Vector3(cos(a), 0, sin(a)) * 0.38 * sqrt(float(k)) + Vector3(0, 0.12 * (k / 5), 0)
 				m.rotation.y = a

@@ -43,7 +43,7 @@
 			"id": "ropes",
 			"title": "Bind the Bridge",
 			"kicker": "CHAPTER FOUR",
-			"goal": "Drive the mooring posts",
+			"goal": "Drive in the mooring posts",
 			"area": [2, 20, 6],
 			"entry": [2, 20],
 			"after": "t_turning",

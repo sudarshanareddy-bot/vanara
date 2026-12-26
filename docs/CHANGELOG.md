@@ -8,6 +8,9 @@ Newest first. One entry for each round of work. "My choice" marks what Claude de
 - The sleeping vanaras lie asleep until he wakes them. Frightened people no longer vanish when he reaches them: they look at him, then run off. The young raiders are rakshasas.
 - Texts: great stones are carried, the child is taken down the mountain, "Sampati" instead of "Sampati's rock". Level 19 asks for 3 logs and 2 jars (was 4 and 3).
 - No lesson while his hands are full.
+- The Foot of Angada (level 31) and the leap that follows it: the line that names the button was hidden with the rest of the signs, so nobody was told to hold it. It is shown now, also after every slip.
+- Level 26: a sledge that fills with the stones; with the fourth stone a small temple stands again and its lamp burns.
+- Beside a thing the step asks for, no clay pot or log offers itself to be lifted. No "0 left" before a fight begins.
 
 ## The walk in pictures, levels 1 to 13 (25 December, to be merged into the next build)
 - Lessons ("Jump", "Throw it") no longer appear on the black picture after a level is won, and never tell him to throw what a step asks him to carry.

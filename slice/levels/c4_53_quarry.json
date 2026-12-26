@@ -87,6 +87,7 @@
 			"done": {"title": "The sledge is full", "lore": "Three bears of Jambavan's people put their shoulders to it."},
 			"items": [[12, 20], [9, 31], [-1, 31]],
 			"to": [[4, 37, 0]],
+			"rests": "sledge",
 			"what": "block",
 			"name": "Building stone",
 			"pace": 0.55,
@@ -160,13 +161,14 @@
 			"to": [[-5.4, 69.4, 0.6], [-2.6, 69.4, 0.6], [-5.4, 71.8, 0.6], [-2.6, 71.8, 0.6]],
 			"what": "block",
 			"name": "Shrine stone",
-			"makes": "steps",
+			"makes": "shrine",
+			"faces": [1, 67],
+			"clear": [[-4, 70.6, 5]],
 			"pace": 0.6,
 			"each": [
 				["nala", "Here, my prince. My father turned the grain towards the east."],
 				["nala", "This one lies beneath. It carries all the others, and no one ever sees it."]
-			],
-			"clear": [[-4, 66, 8]]
+			]
 		},
 		{
 			"type": "gift",
@@ -218,7 +220,7 @@
 		["tower_c", 15.8, -2.8, -1.4, 1.0],
 		["court_wall_broken", 4.0, 51.0, 3.14, 1.0],
 		["rock_peak", -24.5, 64.2, 2.62, 1.0],
-		["carved_base", -11.5, 79.0, 2.62, 1.0],
+		["carved_base", -4.0, 82.0, 3.14, 1.0],
 		["shrine_carved", 8.8, 63.7, -1.4, 1.0]
 	],
 	"hills": [
@@ -235,15 +237,14 @@
 		[27.6, 42.9, 6.6, 5.0],
 		[28.0, 43.7, 3.4, 3.8],
 		[29.1, 18.1, 6.5, 5.9],
-		[28.6, 17.5, 3.4, 4.4],
-		[-3.6, 92.6, 7.5, 4.5]
+		[28.6, 17.5, 3.4, 4.4]
 	],
 	"animals": [
-		{"kind": "blackbuck", "at": [14.2, 47.4]},
-		{"kind": "macaque", "at": [-10.1, 9.3]},
-		{"kind": "blackbuck", "at": [-4.3, 19.7]},
-		{"kind": "blackbuck", "at": [26.7, 35.2]},
-		{"kind": "macaque", "at": [14.8, 55.8]},
+		{"kind": "blackbuck", "at": [-17.4, 85.0]},
+		{"kind": "macaque", "at": [18.7, 50.9]},
+		{"kind": "blackbuck", "at": [-7.5, 22.3]},
+		{"kind": "blackbuck", "at": [-25.7, 46.4]},
+		{"kind": "macaque", "at": [24.8, 26.3]},
 		{"kind": "kite", "at": [14, 16], "up": -1},
 		{"kind": "myna", "at": [-14, 46], "up": -1},
 		{"kind": "kite", "at": [12, 78], "up": -1}

@@ -208,6 +208,16 @@ static func parts(kind: String) -> Array:
 				out.append(["rod", [0.07, 0.0, 0.34], [x + tip.x, 1.2 + tip.y, 0.1 * sin(i * 3.0) + tip.z], Color(0.55, 0.56, 0.6), [16.0 + 5.0 * cos(i * 1.7), 0, lean]])
 			out.append(["rod", [0.06, 0.06, 2.3], [0, 0.55, 0], DARK, [0, 0, 90]])
 			return out
+		"sledge": # two long runners turned up in front, planks across, a rope to pull it
+			var out := []
+			for z in [-0.5, 0.5]:
+				out.append(["box", [4.0, 0.16, 0.13], [0, 0.1, z], DARK.lightened(0.08), []])
+				out.append(["box", [0.7, 0.14, 0.12], [2.24, 0.24, z], DARK.lightened(0.08), [0, 0, 32]])
+			for i in 7:
+				out.append(["box", [0.44, 0.09, 1.25], [-1.62 + i * 0.54, 0.24, 0.03 * sin(i * 4.0)], WOOD.lightened(0.05 * (i % 3)), [0, 2.0 * sin(i * 2.7), 0]])
+			out.append(["rod", [0.03, 0.03, 1.15], [2.5, 0.42, 0], CLOTH, [90, 0, 0]])
+			out.append(["rod", [0.03, 0.03, 1.5], [3.2, 0.24, 0.25], CLOTH, [0, -20, 76]])
+			return out
 		"meal": # bread in a cloth, and a jar of water
 			return [["ball", [0.24, 0.4], [-0.2, 0.22, 0], CLAY, []], ["ring", [0.13, 0.03], [-0.2, 0.43, 0], CLAY.darkened(0.2), []], ["rod", [0.26, 0.3, 0.1], [0.28, 0.06, 0], CLOTH, []], ["ball", [0.15, 0.13], [0.22, 0.16, 0.06], Color(0.72, 0.48, 0.24), []], ["ball", [0.15, 0.13], [0.38, 0.15, -0.06], Color(0.66, 0.42, 0.2), []], ["ball", [0.14, 0.12], [0.3, 0.25, 0], Color(0.76, 0.52, 0.28), []]]
 		"plate":
