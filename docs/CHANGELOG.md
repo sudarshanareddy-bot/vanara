@@ -3,7 +3,6 @@
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
 
-<<<<<<< HEAD
 ## 0.35.0, "Combo Test 5", 26 December, morning
 - **Level 6**: the child in Angada's arms is a child, sits in his arms, and is called one.
 - **Level 35**: Nila stands there in his own red.
@@ -11,6 +10,13 @@ Newest first. One entry for each round of work. "My choice" marks what Claude de
 - **Level 37**: three companies of vanaras take the ropes. They run with Angada to the giant's ground, and hold him by the ankles whenever he lies on his hand or is climbed. Kumbhakarna's brow lies on his face, his trousers have no holes.
 - **Level 39**: the bier stands on the ground, the heads are free.
 - **Level 45**: Ayodhya has a street: thirteen houses with balconies, marigold strings, citizens before their doors. A lamp before each door that Angada sees; with every lamp more windows shine. Rama sits on his throne.
+"when i double jump the game just stops for .5 seconds"
+- **Cause:** at the very first double jump the hint "Jump. Press it again in the air" counts as learned, and the game wrote that to the disk in the same picture. On a slow disk, or with a virus scanner looking on, the picture waited. All files (settings, journey, list of slow moments) are now written by a helper beside the game. Checked with a disk made half a second slow: the picture stood 506 thousandths of a second at the second jump before, now 21 at the longest.
+- **The same fault elsewhere:** the list of slow moments from Reddy's PC showed stops of 0.4 to 3.9 seconds where the graphics card met something new, such as the petals after the first freed camp. These are now prepared behind the loading page, the whole way through a level is looked at once there, and what was prepared is kept. Checked in level 1: nothing new is left to prepare in play.
+- The sharpness of the picture no longer changes during play, only behind the loading page.
+- Loading takes a little longer for this.
+Level 26
+- The bridge grows: while Angada guards the keystone, stone after stone flies over and settles at its far end.
 - The rounds below are part of this build too.
 ### The thing and its word (levels 14 to 46)
 - The dark pools of level 21 were golden pots, the threads of shadow and the lances were banners (Rama's own!), Maya's seals were clay jars, the golden leaves were plates, wedges and mooring posts lay flat on the ground. Each has its own shape now; pools freeze over, wedges and posts go deeper with every blow and stay.
@@ -29,19 +35,6 @@ Newest first. One entry for each round of work. "My choice" marks what Claude de
 - An objective sign at the edge of the picture keeps clear of spoken words. "0 left" is gone. A child in the flood no longer asks for what is already done.
 - Names in large letters are written properly: "The Asura of the Dead Forest", not "Of The".
 
-=======
-## Round 22, 26 December, 06:40
-"when i double jump the game just stops for .5 seconds"
-- **Cause:** at the very first double jump the hint "Jump. Press it again in the air" counts as learned, and the game wrote that to the disk in the same picture. On a slow disk, or with a virus scanner looking on, the picture waited. All files (settings, journey, list of slow moments) are now written by a helper beside the game. Checked with a disk made half a second slow: the picture stood 506 thousandths of a second at the second jump before, now 21 at the longest.
-- **The same fault elsewhere:** the list of slow moments from Reddy's PC showed stops of 0.4 to 3.9 seconds where the graphics card met something new, such as the petals after the first freed camp. These are now prepared behind the loading page, the whole way through a level is looked at once there, and what was prepared is kept. Checked in level 1: nothing new is left to prepare in play.
-- The sharpness of the picture no longer changes during play, only behind the loading page.
-- Loading takes a little longer for this.
-
-Level 26
-- The bridge grows: while Angada guards the keystone, stone after stone flies over and settles at its far end.
-
-## Round 21, 25 December, 22:40
->>>>>>> 97cb6d9204bcd48987080fea5ffefc5f1637eb08
 ## A newcomer walks the whole game (25 December, to be merged into the next build)
 - All 46 levels played by a test player who knows nothing and only follows the signs (`part=first level=<id>`; without a window it writes down what the screen asks, in about a minute a level). What it stumbled over is mended:
   - Beside a cage, drum, post, banner or altar the button is named, and a blow turns to the thing even if the mouse points elsewhere. A thing far from the middle of its step counts at once (the trapped animals of Mahendra did not).
@@ -53,33 +46,6 @@ Level 26
   - After a fall the goal names the boss he has met. In a camp the nearest rakshasa has a sign when none is near.
   - The healer speaks before the signs lead to his plants; in the first level the sign leads to the captive scouts right after the promise to free them.
 
-<<<<<<< HEAD
-=======
-Frame rate (after "frame rate drops")
-- **People outside the picture rest** until the camera comes near them. In the army's camp that halves the work (4.3 thousandths of a second a picture, now 2.1).
-- **Stones, spears and arrows are copied, not built anew** at every shot: 6 to 8 thousandths, now under 3.
-
-Mended
-- With two pits open, falling into one dragged Angada across the whole map to the other. Found by the robot that presses buttons at random.
-- Rakshasas who leap after Angada no longer land inside a wall.
-- **No boss gives the same blow three times running.** If nothing else fits from where he stands, he changes his ground first. Diamond Tusk could strike the same spot six times.
-- **Level 34**: the rakshasas come only after the talk with Rama, who has just risen from death. Before, they fought round him while he spoke.
-- Ash and embers at a boss's end are half as big, and glow deep orange instead of cream.
-- Wet ground no longer turns white like snow when the sun stands low in the rain (Vikata's end, level 15).
-
-The sea (levels 16 to 28)
-- **The bridge to Lanka (levels 26 to 28)** was a wide paved square from which one hardly saw the sea. Now it is a road of stones, narrow between the piers and wider where there is fighting, with rough blocks along both sides, surf breaking on them, and the sea left and right. In level 28 it ends on the red sand of Lanka.
-- **Makara (level 28)** no longer stands on whole paving like a pillar. It breaks up through the bridge: slabs stand on end round its neck, and the sea boils in the hole.
-- **Boats Without Lamps (level 20)**: the boats lay on dry sand. Now they ride at anchor and rock with the waves. Varuna's water breaks the sea into plates of ice round them, and they lie fast in it. One can stand on the ice and in the boats.
-
-Smaller
-- In the prayer scenes the whole of Angada is seen in all three pictures, and no wall stands before the camera (filmed at Indra's stone).
-- Ash, splinters and leaves never grow huge before the camera; the ash at a boss's end is small flakes.
-- Vikata's smoke parts round Angada as he moves, so he is never lost in it. The burning wall of a boss's ground is clear on the side where the camera stands.
-- Leaves close to the camera fold away, so a crown no longer covers half the picture. Thick branches stay.
-- Companions keep two steps away from Angada, also in a fight.
-
->>>>>>> 97cb6d9204bcd48987080fea5ffefc5f1637eb08
 ## 0.34.0, "Combo Test 4", 25 December, evening
 - **Frame rate.** Measured without a graphics card, the thinking time per picture is about half of Combo Test 3 (opening level 8.9 to 4.7 ms, The Border 8.4 to 3.1 ms). Rakshasas and animals far away and out of the picture rest; walls are looked up by place; the signs are drawn anew every other picture.
 - **No more jerks at an entrance.** Everybody and everything a level needs (people, bosses, weapons, masks, gifts, sounds) is prepared behind the loading page. In The Border the longest pause fell from 240 to 26 ms, at the first day of the war from 306 to 33 ms.
@@ -116,7 +82,6 @@ Smaller
 - The sign of a god's gift no longer covers the last petals of strength.
 - In the prayer scenes the whole figure of Angada is in the picture (not yet seen on film).
 
-<<<<<<< HEAD
 ## Round 21, 25 December, 22:40
 Frame rate (after "frame rate drops")
 - **People outside the picture rest** until the camera comes near them. In the army's camp that halves the work (4.3 thousandths of a second a picture, now 2.1).
@@ -142,8 +107,6 @@ Smaller
 - Leaves close to the camera fold away, so a crown no longer covers half the picture. Thick branches stay.
 - Companions keep two steps away from Angada, also in a fight.
 
-=======
->>>>>>> 97cb6d9204bcd48987080fea5ffefc5f1637eb08
 ## Round 19, 25 December, 16:40
 - **The Sun's gift shows where it goes**: a warm fan of light runs out over the ground from Angada's feet, so you see how far it reaches (seen on film).
 - **With something in his arms he no longer climbs by himself.** Brushing a tree or a steep bank with a log used to make him climb it and drop the log. If you jump at the tree he still climbs, and drops it.
