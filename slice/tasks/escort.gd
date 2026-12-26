@@ -59,6 +59,11 @@ func start() -> void:
 	ward.fell.connect(_lost)
 
 
+## Under way, with somebody to look after.
+func on() -> bool:
+	return _going and not done and is_instance_valid(who)
+
+
 ## The one who is seen speaking: his twin of the story until he sets out.
 func _voice() -> Node3D:
 	return who if is_instance_valid(who) and who.visible else null
@@ -155,7 +160,7 @@ func tick(dt: float) -> bool:
 			lv.hud.say(d.name, d.thanks, 5.0, _voice())
 		_finish()
 		return false
-	lv.hud.objective("%s    %s %d%%" % [d.goal, d.name, ceili(100.0 * ward.hp / ward.max_hp)])
+	lv.hud.objective(d.goal)
 	return true
 
 

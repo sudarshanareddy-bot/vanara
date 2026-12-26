@@ -409,7 +409,7 @@ func _lineup() -> void:
 		print("cost: triangles %d with them, %d without; draw calls %d and %d" % [tris[0], tris[2], tris[1], tris[3]])
 
 
-## foe=scout|archer|grunt|bruiser|spy|brute: he fights, Angada stands still.
+## foe=scout|archer|grunt|bruiser|spy|brute: he fights, Angada stands still. "struck": at the end he is slain.
 func _foes() -> void:
 	for a in OS.get_cmdline_user_args():
 		if not a.begins_with("foe="):
@@ -427,10 +427,17 @@ func _foes() -> void:
 			var was := ""
 			foe = d
 			far_off = 9.0 if far else 6.5 if k == "brute" else 5.0
-			for i in 24 * 5:
+			for i in 24 * 7:
+				if not is_instance_valid(d):
+					break
 				if d.state != was:
 					was = d.state
 					print("%s frame %d: %s %s, distance %.1f, hero %d" % [k, n, was, d.move_name, d.position.distance_to(h.position), h.hp])
+				if "struck" in OS.get_cmdline_user_args(): # two light blows and the last one
+					if i in [84, 98]:
+						d.take_hit(6.0, h.position, 0.8)
+					elif i == 114:
+						d.take_hit(999.0, h.position, 1.6)
 				await _frame(Vector3.ZERO)
 
 
@@ -624,3 +631,26 @@ func _pray() -> void:
 			await _press("s_interact", 24 * 4)
 			await _wait(4.0)
 			return
+
+
+## His companions at their work, one after the other: every blow, then the call. Add "near".
+func _friends() -> void:
+	for who in ["hanuman", "jambavan", "chapala"]:
+		await _spot(Vector3(0, 0, 3))
+		h.max_hp = 9000.0
+		h.hp = 9000.0
+		lv.allies.clear()
+		var a := lv.allies._new(who, Vector3(2.6, 0, 6.2))
+		a._set_state("with")
+		foe = _foe(Vector3(3.0, 0, 8.4), 4000.0)
+		foe.hate(a.ward, 99.0)
+		watch = Vector3(2.8, 1.1, 7.2)
+		look_at_side = Vector3(1.0, 0.3, -0.25).normalized() # from the side, past Angada
+		h.position = Vector3(-1.5, 0, 7.5)
+		h.mover.pos = h.position
+		await _wait(0.2)
+		print("friends: ", who, " from step ", step)
+		await _wait(5.0)
+		a.called(foe)
+		await _wait(2.2)
+	lv.allies.clear()

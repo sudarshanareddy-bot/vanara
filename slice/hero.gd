@@ -28,6 +28,7 @@ var holding := false
 var target = null ## the SliceDemon he is striking at; may have died and gone
 var lunge := Vector3.ZERO ## speed of the step into a blow
 var weapon := "gada"
+var _wary_till := 0.0 ## keeps his weapon up a moment longer than the fight
 var arsenal: SliceArsenal
 var spears: int = SliceMoves.SPEARS
 var spear_back := 0.0
@@ -652,7 +653,7 @@ func _animate(move: Vector3, dt: float) -> void:
 					if move.length() > 0.6:
 						level.noise(global_position, SliceSenses.STEP)
 			else:
-				play_clip("Crouch_Idle" if crouching or mover.floor_kind in ["limb", "perch"] else ("Polearm_Idle" if weapon in ["spear", "tree", "hammer"] and level.loose.held == null else "idle"), 0.2)
+				play_clip("Crouch_Idle" if crouching or mover.floor_kind in ["limb", "perch"] else _stand(), 0.2)
 		"air":
 			if move.length() > 0.1:
 				turn_towards(move, dt, 9.0)
@@ -910,6 +911,20 @@ func _end_attack() -> void:
 		anim.speed_scale = 1.0
 	if model:
 		model.rotation.y = 0.0
+
+
+## How he stands still: at ease, or with his weapon up while somebody is at him.
+func _stand() -> String:
+	if level.loose.held:
+		return "idle"
+	if level._in_a_fight():
+		_wary_till = level._clock + 1.5
+	if level._clock < _wary_till:
+		if weapon == "spear":
+			return "Spear_Ready"
+		if weapon in ["gada", "club", "fists"]:
+			return "Gada_Ready"
+	return "Polearm_Idle" if weapon in ["spear", "tree", "hammer"] else "idle"
 
 
 func arsenal_trail(on: bool, limb := false) -> void:

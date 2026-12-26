@@ -931,7 +931,7 @@ func _ward_bar(w: SliceWard, now: float) -> void:
 	var hurt := clampf(1.0 - (now - w.last_hit) / 0.6, 0.0, 1.0)
 	var p := w.global_position + Vector3(0, -0.25, 0)
 	var s := _on_screen(p) + Vector2(0, 14)
-	var room := Rect2(Vector2.ZERO, draw_layer.size).grow_individual(-110, -150, -330, -190)
+	var room := Rect2(Vector2.ZERO, draw_layer.size).grow_individual(-350, -150, -330, -190)
 	if level.cam.is_position_behind(p) or not Rect2(Vector2.ZERO, draw_layer.size).grow(-20).has_point(s):
 		if now - w.last_hit > 2.5:
 			return
@@ -1446,7 +1446,7 @@ func _draw_world_ui() -> void:
 			_mark(_on_screen(a.position + Vector3(0, 1.9, 0)), "!", SliceUi.GREEN, 1.0)
 	var now := Time.get_ticks_msec() / 1000.0
 	for m in level.missions:
-		if m is SliceDefend and m.on() and not m.done:
+		if m is SliceDefend and m.on() and not m.done or m is SliceEscort and m.on() and m.ward.hp < m.ward.max_hp:
 			_ward_bar(m.ward, now)
 	for d in level.demons:
 		if not is_instance_valid(d) or d.dead or d.kind == "brute" or d.state == "dormant" or not d.visible:

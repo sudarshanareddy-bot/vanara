@@ -9,6 +9,21 @@ Newest first. One entry for each round of work. "My choice" marks what Claude de
 ## For the build after Combo Test 7 (26 December)
 - **The houses of Kishkindha, Ayodhya and Lanka are built again.** They were flat colour with gold knobs, like toys. Now: limewashed walls worn by rain, a foot of red earth with a white rice-paste border, carved timber sills, doors and brackets, dressed stone pillars, tiled terraces with a railing all round, ribbed gold domes, and windows at the back too. In Lanka the same houses are black stone and gold.
 - A card that tells how the last step ended no longer appears after the next step has begun.
+## Round 35, 26 December: friends give Angada room
+
+The last round: Reddy ended the refining at 13:42.
+- **Friends no longer crowd round Angada.** Each looks for a foe of his own, and stands where he hides neither Angada nor the foe.
+- **Nobody stands with his legs in a carrying stone** any more, Angada included.
+- **Rakshasas' weapons leave a dull red streak** in the air, so that a quick blow can be followed. Tested for faults, but not yet seen on film.
+
+## Round 34, 26 December: the friends fight like warriors
+
+Seen from close by, one friend after the other.
+- **A fighting stance.** Between two blows Hanuman, Jambavan and Chapala stood like dolls with their arms hanging. Now their knees are bent, the weapon is up and they breathe. Angada does the same while somebody is at him, and lowers his weapon a moment after the fight.
+- **Jambavan uses his staff.** He clawed and boxed as if his hands were empty. Now he sweeps, lifts, thrusts and strikes down with it.
+- **Their blows can be seen.** Each leaves a streak (Hanuman's is orange), a flash where it lands, and dust where it meets the ground. Always a little less than Angada's own.
+- **More room.** They step farther out of Angada's place in a fight.
+- **The one you walk with** has a bar of strength at his feet as soon as he is hurt, instead of a small percentage in the goal.
 
 ## 0.37.0, "Combo Test 7", 26 December
 - Everything below down to Combo Test 6: rounds 26 to 33 of the fights, new buildings and places, and the end titles.

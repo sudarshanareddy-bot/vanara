@@ -30,6 +30,7 @@ class Thing:
 	var struck: Array = [] ## whom it has hit on this throw
 	var who: SliceDemon ## the body it is
 	var seen_by: Array = [] ## who has found this body
+	var bulk := Vector2(-1, 0) ## half as wide, and how high; measured when it is first asked for
 
 
 var lv: SliceLevel
@@ -123,6 +124,24 @@ func place_of(th: Thing) -> Vector3:
 	if th.kind == "body":
 		return th.who.position if is_instance_valid(th.who) else Vector3.INF
 	return th.node.global_position - Vector3(0, float(th.d.r) * 0.92, 0)
+
+
+## Stones and logs that lie in the way: [where, half as wide, how high]. What is small is stepped over.
+func in_the_way() -> Array:
+	var out := []
+	for th in all:
+		if th.state != "lies" or th.kind == "body" or not is_instance_valid(th.node):
+			continue
+		if th.bulk.x < 0.0:
+			var box := AABB()
+			var back := th.node.global_transform.affine_inverse()
+			for m: MeshInstance3D in th.node.find_children("*", "MeshInstance3D", true, false) + ([th.node] if th.node is MeshInstance3D else []):
+				var b: AABB = back * m.global_transform * m.get_aabb()
+				box = b if box.size == Vector3.ZERO else box.merge(b)
+			th.bulk = Vector2(minf(box.size.x, box.size.z) * 0.5, box.size.y) # a long log is passed at its ends
+		if th.bulk.x > 0.25 and th.bulk.y > 0.45:
+			out.append([place_of(th), th.bulk.x, th.bulk.y])
+	return out
 
 
 # ------------------------------------------------------------------ bodies

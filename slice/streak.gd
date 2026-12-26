@@ -14,6 +14,7 @@ var to := 1.0
 var _of: Node3D
 var _rows: Array = [] ## [how the weapon lay, age]
 var _im := ImmediateMesh.new()
+var _drawn := false
 
 static var _mat: ShaderMaterial
 
@@ -68,6 +69,12 @@ func _ready() -> void:
 
 
 func _process(dt: float) -> void:
+	if not on and _rows.is_empty(): # most of the time
+		if _drawn:
+			_drawn = false
+			_im.clear_surfaces()
+		return
+	_drawn = true
 	for r in _rows:
 		r[1] += dt
 	while not _rows.is_empty() and _rows[0][1] > FADE:

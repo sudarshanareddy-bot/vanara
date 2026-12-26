@@ -86,6 +86,7 @@ var gear: Array[ShaderMaterial] = [] ## what he wears and holds: his eyes glow t
 var arrow: MeshInstance3D ## on the string while he draws
 var lift := 0.0 ## metres he is off the ground in a leap (bosses)
 var arms := {} ## side -> the weapon in that hand
+var _streak: SliceStreak ## what it leaves in the air: a dull red, never to be taken for Angada's gold
 var prey: SliceWard ## what he has come to break; Angada only when he stands in the way
 var flee_to := Vector3.ZERO ## where he runs to in the state "flee" (tasks/chase.gd)
 var aloft := 0.0 ## metres above the ground he flies (a bird: tasks/chase.gd)
@@ -906,8 +907,22 @@ func _finish(dt: float, before: Vector3) -> void:
 		if melee():
 			level.audio.play_at("growl%d" % (randi() % 2), global_position, -10.0, randf_range(0.85, 1.15) * (0.7 if heavy() else 1.25 if kind == "scout" else 1.0))
 	tick_common(dt)
+	_trace()
 	if state != "emerge":
 		model.position.y = lift
+
+
+## A quick blow can be followed by the eye: his weapon draws its way for a moment.
+func _trace() -> void:
+	if group == "boss" or not melee() or not is_instance_valid(arms.get("R")): # bosses have their own
+		return
+	var now := move_name != "throw" and (state == "windup" and st_t > _windup() - 0.16 or state == "strike" and st_t < 0.1)
+	if _streak == null:
+		if not now:
+			return
+		_streak = SliceStreak.along(arms.R)
+		_streak.colour = Color(1.0, 0.34, 0.2)
+	_streak.on = now and visible and not dead
 
 
 func _stand_on_world(dt: float, before: Vector3) -> void:

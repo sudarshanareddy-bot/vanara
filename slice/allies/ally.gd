@@ -8,12 +8,12 @@ extends SliceVanara
 
 ## title, body (vanara.gd LOOKS), tall: metres, holds: weapon, far: true shoots instead of striking,
 ## hp, dmg: share of the blow's own strength, reach, every: seconds between blows, speed,
-## blows: lines of SliceMoves.M or of BLOWS, idle and run: clips,
+## blows: lines of SliceMoves.M, ready: how he stands between them, idle and run: clips,
 ## call: what he does when Angada calls (func _call_<name>), again: seconds until he can do it again,
 ## feat: that deed in a few words, says: short lines, one is picked.
 const KINDS := {
 	"chapala": {"title": "Chapala", "look": "chapala", "tall": 1.62, "holds": "spear", "hp": 90.0, "dmg": 0.6, "reach": 2.6, "every": 1.9, "speed": 5.9,
-		"blows": ["s1", "s2", "s1", "s3"], "idle": "Polearm_Idle", "run": "Polearm_Run", "call": "spring", "again": 12.0, "feat": "leaps in with her spear",
+		"blows": ["s1", "s2", "s1", "s3"], "ready": "Spear_Ready", "idle": "Polearm_Idle", "run": "Polearm_Run", "call": "spring", "again": 12.0, "feat": "leaps in with her spear",
 		"says": {"join": ["My spear goes with you, prince."], "wait": ["I will wait here."], "come": ["Coming!"], "call": ["Mine!", "From above!"],
 			"down": ["My leg! Go on, I will manage."], "up": ["Thank you. I am all right.", "Back on my feet!"], "behind": ["Behind you!", "Angada, your back!"],
 			"hush": ["One is quieter than two. I will keep watch here."], "smoke": ["The smoke shuts me out! Hold on, Angada!"], "won": ["They will not come back here."]}},
@@ -23,22 +23,18 @@ const KINDS := {
 			"down": ["Ow! I am hit!"], "up": ["That was nothing.", "Do not tell my sister."], "behind": ["Prince, behind you!", "Look out!"],
 			"hush": ["I will be quiet as a leaf. Over here."], "smoke": ["I cannot see you! Angada!"], "won": ["Did you see that throw?"]}},
 	"hanuman": {"title": "Hanuman", "look": "hanuman", "tall": 1.95, "holds": "gada", "hp": 260.0, "dmg": 1.1, "reach": 2.6, "every": 1.9, "speed": 6.4,
-		"blows": ["g1", "g2", "g3", "g4"], "idle": "Idle", "run": "Jog_Fwd", "call": "mountain", "again": 18.0, "feat": "comes down like a mountain",
+		"blows": ["g1", "g2", "g3", "g4"], "ready": "Gada_Ready", "idle": "Idle", "run": "Jog_Fwd", "call": "mountain", "again": 18.0, "feat": "comes down like a mountain",
 		"says": {"join": ["Where you go, I go."], "wait": ["I will be here."], "come": ["At your side."], "call": ["Jai Shri Ram!"],
 			"down": ["A moment to breathe, no more."], "up": ["I thank you, son of Vali."], "behind": ["Behind you, Angada!"],
 			"hush": ["Go softly. I will wait."], "smoke": ["This smoke cannot hold for ever. Stand firm!"], "won": ["It is done."]}},
 	"jambavan": {"title": "Jambavan", "look": "jambavan", "tall": 2.05, "holds": "", "hp": 300.0, "dmg": 1.0, "reach": 2.3, "every": 2.4, "speed": 5.4,
-		"blows": ["claw", "hook", "maul"], "idle": "Idle", "run": "Jog_Fwd", "call": "roar", "again": 16.0, "feat": "roars and draws them to him",
+		"blows": ["s2", "g_launch", "s1", "g4"], "ready": "Spear_Ready", "idle": "Idle", "run": "Jog_Fwd", "call": "roar", "again": 16.0, "feat": "roars and draws them to him",
 		"says": {"join": ["These old bones still have a fight in them."], "wait": ["Good. I will sit a while."], "come": ["I am coming, child."], "call": ["Come and try an old bear!"],
 			"down": ["I was faster when the world was young."], "up": ["Kind of you, child."], "behind": ["Mind your back, child!"],
 			"hush": ["A bear does not tiptoe. Go on."], "smoke": ["Patience, Angada. Watch him."], "won": ["Well fought."]}},
 }
-## Blows that Angada does not have. As in SliceMoves.M.
-const BLOWS := {
-	"claw": {"clip": "Zombie_Scratch", "from": 0.2, "hit": 0.57, "to": 1.0, "snap": 1.2, "dmg": 15.0, "power": 1.0, "sound": "swing0"},
-	"hook": {"clip": "Melee_Hook", "from": 0.0, "hit": 0.25, "to": 0.47, "snap": 0.75, "dmg": 16.0, "power": 1.6, "sound": "swing1"},
-	"maul": {"clip": "Overhead_Slam", "from": 0.2, "hit": 0.75, "to": 1.4, "snap": 1.2, "dmg": 26.0, "power": 1.8, "effect": "down", "sound": "swing2"},
-}
+const SHINES := {"hanuman": Color(1.35, 0.62, 0.2), "jambavan": Color(0.82, 0.86, 0.7)} ## the colour of his streak, so that it is not taken for Angada's
+const SLAMS := ["g4"] ## these end on the ground
 const REST := 11.0 ## seconds on one knee before he gets up by himself
 const TETHER := 17.0 ## never fights farther from Angada than this
 
@@ -56,6 +52,7 @@ var post := Vector3.ZERO
 var ordered := false ## foe was chosen by Angada
 var _cd := 0.0
 var _blow := {}
+var _slam := false
 var _hit := false
 var _next := 0
 var _way := PackedVector3Array()
@@ -68,6 +65,10 @@ var _leap_cd := 0.0
 var _left := 0 ## stones still to come of a volley
 var _side := 1.0
 var _aside := false ## making room for Angada
+var _place := Vector3.ZERO ## where he means to stand against his foe
+var _place_t := 0.0
+var _ill := false ## he stands in somebody's way
+var _streak: SliceStreak ## what his weapon leaves in the air
 
 
 func begin(level_: SliceLevel, who_: String, at: Vector3) -> void:
@@ -105,6 +106,9 @@ func _arm() -> void:
 			w = PolyArms.make({"chapala": "spear", "hanuman": "gada", "jambavan": "sapling"}[who])
 	if w:
 		SliceRakshasa.hold(skel, w, "R", 1.0 if PolyGame.on else k.tall / 1.8)
+		if not k.get("far", false):
+			_streak = SliceStreak.along(w)
+			_streak.colour = SHINES.get(who, _streak.colour)
 
 
 func ready_to_call() -> bool:
@@ -116,6 +120,8 @@ func up() -> bool:
 
 
 func _set_state(s: String) -> void:
+	if _streak:
+		_streak.on = false
 	state = s
 	st_t = 0.0
 	_moved = Vector3.INF
@@ -382,16 +388,19 @@ func _fight(dt: float) -> void:
 	if absf(rise) > 2.2 or far > 9.0:
 		if _leap_cd <= 0.0 and (absf(rise) > 2.2 or far > 12.0) and bound_to(foe.position):
 			return
-	# not where Angada stands: he goes round the foe to the other side
-	var from_him := (position - lv.hero.position) * Vector3(1, 0, 1)
-	if from_him.length() < (1.7 if _cd > 0.15 else 1.1) and absf(rise) < 1.7:
-		var round_ := to.normalized().cross(Vector3.UP)
-		if round_.dot(from_him) < 0.0:
-			round_ = -round_
-		_walk(position + round_ * 2.0 + from_him.normalized(), k.speed * 0.7, dt)
+	# to a place where he is in nobody's way
+	_place_t -= dt
+	if _place_t <= 0.0:
+		_place_t = 0.35
+		_ill = band.ill_placed(self, foe, position) > (0.9 if _ill else 1.5)
+		if _ill or far > k.reach + foe.radius - 0.5:
+			_place = band.place_at(self, foe)
+	if _ill and absf(rise) < 1.7 and far < 6.0 and (_place - position).length() > 0.35:
+		var by := _round_him(_place)
+		_walk(by, k.speed * 0.75, dt)
 		return
 	if far > k.reach + foe.radius - 0.5:
-		_walk(foe.position, k.speed * (1.0 if _cd < 0.6 or far > 4.5 else 0.45), dt)
+		_walk(_place if far < 6.0 else foe.position, k.speed * (1.0 if _cd < 0.6 or far > 4.5 else 0.45), dt)
 		return
 	_face(to, dt, 10.0)
 	if _cd <= 0.0 and absf(rise) < 1.7:
@@ -401,7 +410,17 @@ func _fight(dt: float) -> void:
 		position = Vector3(p.x, position.y, p.z)
 		play_clip("Walk", 0.2, -1.0)
 	else:
-		play_clip(k.idle, 0.2)
+		play_clip(k.get("ready", k.idle), 0.2)
+
+
+## The way to a place on the other side of the foe goes round him.
+func _round_him(p: Vector3) -> Vector3:
+	var a := (position - foe.position) * Vector3(1, 0, 1)
+	var b := (p - foe.position) * Vector3(1, 0, 1)
+	var turn := a.signed_angle_to(b, Vector3.UP)
+	if absf(turn) < 0.7:
+		return p
+	return foe.position + a.normalized().rotated(Vector3.UP, 0.6 * signf(turn)) * maxf(b.length(), foe.radius + 1.0)
 
 
 func _shoot_from_afar(to: Vector3, far: float, dt: float) -> void:
@@ -424,7 +443,7 @@ func _shoot_from_afar(to: Vector3, far: float, dt: float) -> void:
 
 
 func _line(id: String) -> Dictionary:
-	return BLOWS[id] if BLOWS.has(id) else SliceMoves.M[id]
+	return SliceMoves.M[id]
 
 
 func _strike(id := "") -> void:
@@ -432,6 +451,7 @@ func _strike(id := "") -> void:
 		id = k.blows[_next % k.blows.size()]
 		_next += 1
 	_blow = _line(id)
+	_slam = id in SLAMS
 	_hit = false
 	_set_state("blow")
 	var sp: float = _blow.snap * 0.8
@@ -444,7 +464,10 @@ func _tick_blow(dt: float) -> void:
 	var sp: float = _blow.snap * 0.8
 	if band.fair(foe):
 		_face((foe.position - position) * Vector3(1, 0, 1), dt, 8.0)
-	if not _hit and st_t >= (_blow.hit - _blow.from) / sp:
+	var till: float = (_blow.hit - _blow.from) / sp - st_t # seconds until it lands
+	if _streak:
+		_streak.on = till < 0.16 and till > -0.12
+	if not _hit and till <= 0.0:
 		_hit = true
 		if band.fair(foe):
 			if k.get("far", false):
@@ -454,7 +477,10 @@ func _tick_blow(dt: float) -> void:
 				var gap := (foe.position - position) * Vector3(1, 0, 1)
 				if gap.length() < k.reach + foe.radius + 0.5 and absf(foe.position.y - position.y) < 2.2:
 					# no more than one of his blows in a row may throw them: Angada must reach them, too
-					band.hurt(self, foe, _blow.dmg * k.dmg, minf(_blow.power, 1.2), "")
+					band.hurt(self, foe, _blow.dmg * k.dmg, minf(_blow.power, 1.2), "", 1.5 if _slam else 1.0)
+				if _slam: # the ground answers, but not so loudly as to Angada
+					var on := position + forward() * 1.3
+					lv._dust_skirt(Vector3(on.x, position.y, on.z), 0.35)
 	if st_t >= (_blow.to - _blow.from) / sp:
 		stop_action()
 		if _left > 0:

@@ -188,6 +188,24 @@ func _slay() -> void:
 			f.take_hit(99999.0, h.position)
 
 
+## With the word "fair" he fights them with the real buttons (for looks and balance).
+func _fair(some: Array) -> bool:
+	if not "fair" in OS.get_cmdline_user_args():
+		return false
+	var foe: SliceDemon = null
+	for f in some:
+		if is_instance_valid(f) and not f.dead and (foe == null or f.position.distance_to(h.position) < foe.position.distance_to(h.position)):
+			foe = f
+	h.hp = maxf(h.hp, 30.0)
+	if foe == null:
+		return false
+	_steer(foe.position)
+	if foe.position.distance_to(h.position) < 2.4:
+		await _press("s_attack")
+	await t._frames(2)
+	return true
+
+
 func _slay_all(some: Array) -> void:
 	for f in some:
 		if is_instance_valid(f) and not f.dead:
@@ -274,6 +292,8 @@ func _do(m: SliceTask) -> void:
 		"fight", "sneak":
 			await _go(m._at(m.d.entry))
 			while not m.done and lv.elapsed < limit:
+				if await _fair(m.foes()):
+					continue
 				_slay_all(m.foes())
 				await t._frames(5)
 				if m is SliceMission and not m.goals().is_empty():
@@ -308,6 +328,8 @@ func _do(m: SliceTask) -> void:
 			var leg_at := lv.elapsed
 			var leg := -1
 			while not m.done and lv.elapsed < limit:
+				if await _fair(m._all):
+					continue
 				_slay_all(m._all)
 				if m._leg != leg:
 					leg = m._leg
@@ -326,17 +348,7 @@ func _do(m: SliceTask) -> void:
 			while not m.done and lv.elapsed < limit:
 				if not m.on():
 					await _press("s_interact")
-				if "fair" in OS.get_cmdline_user_args(): # he fights for it with the real buttons (looks and balance)
-					var foe: SliceDemon = null
-					for f in m._all:
-						if is_instance_valid(f) and not f.dead and (foe == null or f.position.distance_to(h.position) < foe.position.distance_to(h.position)):
-							foe = f
-					h.hp = maxf(h.hp, 30.0)
-					if foe:
-						_steer(foe.position)
-						if foe.position.distance_to(h.position) < 2.4:
-							await _press("s_attack")
-					await t._frames(2)
+				if await _fair(m._all):
 					continue
 				_slay_all(m._all)
 				await t._frames(8)
