@@ -413,7 +413,7 @@ func _waves(dt: float) -> void:
 func _next_wave() -> void:
 	_wave_t = d.wave_every
 	for p in d.reinforce[_wave]:
-		var one := lv._spawn(p[0], Vector3(p[1], 0, p[2]), id)
+		var one := lv._spawn(SlicePlan.rakshasa(p[0]), Vector3(p[1], 0, p[2]), id)
 		one.known = lv.hero.position
 		_called.append(one)
 	_wave += 1

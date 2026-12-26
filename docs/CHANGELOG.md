@@ -3,6 +3,11 @@
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
 
+## Round 24, 26 December, 07:50 (for the next build)
+- A robot that presses buttons without any plan played all 46 levels, 45 seconds each. What it found:
+- **The alarm drum of the fishermen's camp and of the outer ring at Nikumbhila brought nobody**: their second wave was written down wrongly in the level files, and the game dropped it. Those rakshasas come now.
+- A scout leapt through the steps of a shrine. Whoever leaps goes over what stands in the way now.
+
 ## Round 23, 26 December, 07:35 (after Combo Test 5, for the next build)
 - **Stops in play, all 46 levels**: a robot played every level and wrote down each thing the graphics card met for the first time in the middle of play. There were up to 11 a level (the flame of a lamp, iron on the ground, the marks on a giant, the smoke of the false friends, the tree in a boss's hand). They are prepared behind the loading page now.
 - The tree and the stone a boss lifts look the same in his hand as in the air: they changed their look when he threw them.

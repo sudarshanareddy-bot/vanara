@@ -107,7 +107,7 @@
 				{"at": [-17, 46], "yaw": 60, "says": "For three days they have beaten us to the oars.", "tint": "b89878", "who": "Fisherman"},
 				{"at": [-12, 50], "yaw": 190, "says": "They have seen us! The drum!", "tint": "d8b898", "who": "Fisherman"}
 			],
-			"reinforce": [["scout", -4, 61], ["warrior", -1, 59]],
+			"reinforce": [[["scout", -4, 61], ["warrior", -1, 59]]],
 			"clear": [[0, 30, 8]]
 		},
 		{

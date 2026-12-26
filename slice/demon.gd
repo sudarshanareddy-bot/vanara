@@ -487,7 +487,13 @@ func nudge(v: Vector3) -> void:
 
 ## Rakshasas spring up and down cliffs after him.
 func _start_leap(to: Vector3) -> void:
-	_leap = [position, to, 0.55 + position.distance_to(to) * 0.035]
+	var arc := 1.4 + absf(to.y - position.y) * 0.35
+	for i in range(1, 10): # high enough to clear the steps and roofs on the way
+		var k := i / 10.0
+		var on := position.lerp(to, k)
+		var over: float = level.world.floor_at(Vector3(on.x, maxf(position.y, to.y), on.z), 4.0, false).y
+		arc = maxf(arc, minf((over + 0.25 - on.y) / sin(k * PI), 6.0))
+	_leap = [position, to, 0.55 + position.distance_to(to) * 0.035, arc]
 	leap_cd = randf_range(3.0, 4.5)
 	stuck_t = 0.0
 	_set_state("leap")
@@ -657,7 +663,7 @@ func tick(dt: float) -> void:
 			var a: Vector3 = _leap[0]
 			var b: Vector3 = _leap[1]
 			position = a.lerp(b, k)
-			position.y += sin(k * PI) * (1.4 + absf(b.y - a.y) * 0.35)
+			position.y += sin(k * PI) * float(_leap[3])
 			position.y = maxf(position.y, level.height_at(position.x, position.z) + 0.35 * sin(k * PI)) # over the brow of a hill, not through it
 			turn_towards(b - a, dt, 12.0)
 			play_clip("Leap_Fly")

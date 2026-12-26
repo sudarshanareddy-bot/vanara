@@ -80,7 +80,7 @@
 					"who": "Prisoner"
 				}
 			],
-			"reinforce": [["scout", 12, 46], ["warrior", 15, 46]],
+			"reinforce": [[["scout", 12, 46], ["warrior", 15, 46]]],
 			"clear": [[-12, 16, 6]]
 		},
 		{
