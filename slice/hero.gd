@@ -867,6 +867,11 @@ func _begin_move(id: String, keep_aim := false) -> void:
 		var near := _pick_target(aim, minf(reach + mv.get("lunge", 0.0), 3.6), 180.0)
 		if near and (_stick().length() < 0.3 or vel.dot(near.position - position) > 0.0):
 			target = near
+	if target == null and finishing.is_empty() and mv.get("shape", "") != "shot":
+		for m in level.missions: # a cage, a drum, a post to be driven in: he means that
+			var at: Vector3 = m.to_strike(self) if m is SliceMarks else Vector3.INF
+			if at != Vector3.INF and Vector2(at.x - position.x, at.z - position.z).length() > 0.2:
+				aim = ((at - position) * Vector3(1, 0, 1)).normalized()
 	lunge = Vector3.ZERO
 	var windup: float = maxf((mv.hit - mv.from) / mv.wind, 0.05)
 	if target:

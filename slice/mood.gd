@@ -309,6 +309,14 @@ func _flutter_mat() -> Material:
 
 ## A breath of petals thrown up where the last of them fell.
 func _burst(s: Dictionary) -> void:
+	var p := breath()
+	add_child(p)
+	p.global_position = Vector3(s.at.x, lv.height_at(s.at.x, s.at.y), s.at.y)
+	p.emitting = true
+	get_tree().create_timer(12.0).timeout.connect(p.queue_free)
+
+
+func breath() -> GPUParticles3D:
 	var pm: ParticleProcessMaterial = petals.process_material.duplicate()
 	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_RING
 	pm.emission_ring_axis = Vector3.UP
@@ -327,7 +335,4 @@ func _burst(s: Dictionary) -> void:
 	p.one_shot = true
 	p.explosiveness = 0.55
 	p.visibility_aabb = AABB(Vector3(-20, -3, -20), Vector3(40, 16, 40))
-	add_child(p)
-	p.global_position = Vector3(s.at.x, lv.height_at(s.at.x, s.at.y), s.at.y)
-	p.emitting = true
-	get_tree().create_timer(12.0).timeout.connect(p.queue_free)
+	return p

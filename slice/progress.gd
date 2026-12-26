@@ -210,7 +210,14 @@ func save(show := false) -> void:
 func _write(show: bool) -> void:
 	if not keeps:
 		return
-	if not SliceSave.write():
+	var good := true
+	if SliceSave.checked: # the checks read the file at once
+		good = SliceSave.write()
+	else:
+		good = not SliceSave.failed # how the last one went
+		SliceSave.failed = false
+		SliceSave.write_later()
+	if not good:
 		lv.hud.toast("Your progress could not be saved. Is the disk full?")
 	elif show:
 		lv.hud.saved()

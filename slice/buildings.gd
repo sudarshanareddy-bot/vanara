@@ -50,7 +50,13 @@ const SCANS := {
 	"mandapa": GRANITE, "mandapa_ruin": GRANITE_OLD, "hill_shrine": GRANITE, "lamp_tower": GRANITE, "lamp_shrine": GRANITE_OLD, "well": GRANITE_OLD,
 	"balance_gate": GRANITE, "steps": GRANITE_OLD, "tank": GRANITE, "court_wall": GRANITE, "court_wall_broken": GRANITE_OLD, "cave": GRANITE_OLD,
 	"lanka_wall": LANKA, "lanka_gate": LANKA, "lanka_tower": LANKA, "lanka_hall": LANKA,
+	# Ayodhya: lime plaster, rose and ochre washes
+	"house_a": {"made": 1.0, "own_colour": true, "wall": ROCK, "bumps": ROCK_BUMPS, "tint": Color(1.75, 1.6, 1.3), "age": 0.02, "plain": 0.85},
+	"house_b": {"made": 1.0, "own_colour": true, "wall": ROCK, "bumps": ROCK_BUMPS, "tint": Color(1.7, 1.12, 0.86), "age": 0.02, "plain": 0.85},
+	"house_c": {"made": 1.0, "own_colour": true, "wall": ROCK, "bumps": ROCK_BUMPS, "tint": Color(1.75, 1.36, 0.78), "age": 0.02, "plain": 0.85},
 }
+
+var homes: Array[MeshInstance3D] = [] ## houses whose windows can be lit
 
 static var _mats := {}
 
@@ -119,6 +125,8 @@ func _raise(lv: SliceLevel, kind: String, at: Vector2, turn: float, size: float)
 func _dress(lv: SliceLevel, n: Node3D, kind: String) -> void:
 	for m: MeshInstance3D in SliceActor._all(n, "MeshInstance3D", []):
 		m.visibility_range_end = 110.0
+		if kind.begins_with("house_"):
+			homes.append(m)
 		for i in m.mesh.get_surface_count():
 			m.set_surface_override_material(i, _stone(lv, m.mesh.surface_get_material(i), KINDS.get(kind, SCANS.get(kind, {}))))
 
@@ -141,5 +149,6 @@ func _stone(lv: SliceLevel, src: BaseMaterial3D, spec: Dictionary) -> ShaderMate
 	m.set_shader_parameter("tint", spec.get("tint", Color.WHITE) * (Color.WHITE if "own_colour" in spec else SliceRealm.col(realm.stone)))
 	m.set_shader_parameter("age", spec.get("age", 1.0) * realm.moss)
 	m.set_shader_parameter("made", spec.get("made", 0.0))
+	m.set_shader_parameter("plain", spec.get("plain", 0.0))
 	_mats[key] = m
 	return m

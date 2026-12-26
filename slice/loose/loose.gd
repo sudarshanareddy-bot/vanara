@@ -112,6 +112,8 @@ func _rest(th: Thing, at: Vector3) -> void:
 			th.who.fly = Vector3.ZERO
 		return
 	th.node.visible = true
+	if th.node is SliceKid:
+		th.node.carried(false)
 	th.node.global_position = at + Vector3(0, float(th.d.r) * 0.92, 0)
 	th.node.rotation = Vector3(0, th.turn, 0)
 	th.node.scale = Vector3.ONE
@@ -172,7 +174,13 @@ func near(h: SliceHero) -> Thing:
 		return null
 	var best: Thing = null
 	var least := REACH
+	var later := [] # what a step that has not come yet will ask for
+	for m in lv.missions:
+		if m is SliceCarry and m.waits():
+			later.append_array(m._things)
 	for th: Thing in all:
+		if th in later:
+			continue
 		if th.state != "lies" or th.t < 0.0 or th.kind == "body" and (not is_instance_valid(th.who) or th.who.lies <= 0.6):
 			continue
 		var to := place_of(th) - h.position
@@ -180,6 +188,8 @@ func near(h: SliceHero) -> Thing:
 			continue
 		to.y = 0
 		var far := to.length() - (0.2 if th.kind != "body" else 0.7) # a body is meant before a stone beside it
+		if th.kind == "cargo": # what the step asks for is meant before a log beside it
+			far -= 0.6
 		if far > 0.5 and h.forward().dot(to.normalized()) < 0.0:
 			far += 0.5
 		if far < least:
@@ -204,6 +214,8 @@ func lift(h: SliceHero, th: Thing) -> void:
 	h.stop_action()
 	held = th
 	th.state = "held"
+	if th.node is SliceKid:
+		th.node.carried(true)
 	th.struck = []
 	_lift_t = 0.0
 	_throw_t = -1.0

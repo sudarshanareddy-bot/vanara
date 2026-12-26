@@ -101,7 +101,7 @@ func goals() -> Array:
 	if done or waits():
 		return []
 	if not entered:
-		return [_at(d.entry)]
+		return [_at(d.area)] # to the healer himself, who then says what he needs
 	if _ground_up:
 		var left := range(_men.size()).filter(func(i): return not i in _well)
 		left.sort_custom(func(a, b): return _men[a].position.distance_squared_to(lv.hero.position) < _men[b].position.distance_squared_to(lv.hero.position))

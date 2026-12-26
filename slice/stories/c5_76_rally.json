@@ -20,12 +20,12 @@
 			}
 		]
 	},
-	"cast": {"nala": [{"when": [], "at": [1.6, 1.6], "yaw": 225}]},
+	"cast": {"nala": [{"when": ["done:rises"], "at": [1.6, 1.6], "yaw": 225}]},
 	"talks": [
 		{
 			"id": "run",
 			"who": "nala",
-			"when": ["!said:run"],
+			"when": ["done:rises", "!said:run"],
 			"lines": [
 				["nala", "He is taller than the walls, my prince! No one can fight that! We must save ourselves!"],
 				["angada", "Where will you go, Nala?"],

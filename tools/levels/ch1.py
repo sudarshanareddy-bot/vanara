@@ -63,7 +63,7 @@ def border():
         "rama": {"look": "prince", "tint": "7f93a8", "at": [2.0, 7.6], "face": [0, -5.5], "bow": True}, "lakshmana": {"look": "prince", "at": [3.5, 7.4], "face": [0, -5.5], "bow": True},
     }, [
         shot(5.0, ["angada", -0.95, 1.95, -2.3], ["sugriva", 0, 1.2, 0], to=["angada", -0.8, 1.85, -1.9], fov=36, sky=["sunrise", "clear"], says=("Angada", "That is my uncle. He stands as my father stands."), do={"sugriva": {"eyes": "angada"}}, fx=[[0.3, "sound:bell", -10.0, 0.8]]),
-        shot(4.5, ["sugriva", 1.1, 1.55, 3.3], ["sugriva", -0.25, 1.35, 0], to=["sugriva", 0.95, 1.55, 2.9], says=("Sugriva", "You there, upon the rock! Whose son are you?"), **them),
+        shot(4.5, ["sugriva", 1.1, 1.55, 3.3], ["sugriva", -0.25, 1.35, 0], to=["sugriva", 0.95, 1.55, 2.9], says=("Sugriva", "You there, on the hill! Whose son are you?"), **them),
         shot(4.5, ["angada", 0.9, 1.5, 2.2], ["angada", 0, 1.54, 0], to=["angada", 0.75, 1.5, 1.9], says=("Angada", "I am Angada. I am the son of Vali."), do={"angada": {"eyes": "sugriva"}}, **him),
         shot(5.5, ["sugriva", 0.9, 1.55, 2.5], ["sugriva", 0, 1.52, 0], to=["sugriva", 0.7, 1.55, 2.1], says=("Sugriva", "Angada. I carried you on these shoulders before you could walk."), do={"sugriva": {"bend": 0.12, "clip": "Idle_Talking"}}, **them),
         shot(5.5, ["sugriva", 0.7, 1.55, 2.1], ["sugriva", 0, 1.52, 0], to=["sugriva", 0.6, 1.55, 1.85], says=("Sugriva", "Go home, child. I beg you, be inside the walls before evening."), cut=False, **them),
@@ -246,7 +246,7 @@ def monsoon():
     L.tide(-0.4, 24, when=["done:storm"])
     L.escort("flood1", "The River Rises", 2, 4, "Lead the elder to the old gate", "elder", waves=[(0.7, 4, "scout warrior")], sky={"time": "day", "weather": "monsoon"},
              intro="The river has burst its banks.", asks="The water has broken through! To the high ground, my prince! I will follow you.", thanks="I am safe. But my grandchildren are still below! Save them!", done=("The elder is on dry stone", "The path by which you came is under the river."))
-    L.step("carry", "flood2", "The Children", 3, "Carry the children to the old gate", items=[L.at(3, -4, 2), L.at(3, 3, 4), L.at(3, 1, -4)], to=[L.at(4, 5, 2) + [0]], what="child", name="A child in a blanket", pace=0.8, raised=0.75,
+    L.step("carry", "flood2", "The Children", 3, "Carry the children to the old gate", items=[L.at(3, -4, 2), L.at(3, 3, 4), L.at(3, 1, -4)], to=[L.at(4, 5, 2) + [0]], what="child", name="Child", pace=0.8, raised=0.75,
            each=[["child", "My grandfather said that the prince would come. I was not afraid."], ["child", "Is the river angry with us?"], ["child", "Take my brother first. He is smaller."]], done=("Every child is safe", "You count them once, and then once more. No one is missing."))
     L.step("reach", "roof", "Alone in the Rain", 4, "Climb the old gate", up=5.5, area=L.at(4, 12, -4) + [7], entry=L.at(4, 5, 0),
            done=("Nothing is left but water and sky", "There is no one here to see a prince weep. The sky has been weeping for days."))

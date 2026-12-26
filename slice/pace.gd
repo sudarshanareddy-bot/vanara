@@ -78,29 +78,31 @@ func _process(_dt: float) -> void:
 		_run.tells = _tells(lv, fresh)
 
 
-## When the graphics card alone needs longer than a sixtieth of a second for a
-## while, the land is drawn a little coarser (never under four fifths, signs and
-## words stay sharp), and finer again as soon as there is room.
-var _card := 0.0
-var _wait := 4.0
-func _ease(secs: float) -> void:
+## How long the graphics card needs for a picture, over a while. If that is too long, the
+## land is drawn a little coarser (never under four fifths, signs and words stay sharp), and
+## finer again when there is room. Only behind the loading page: a change in the middle of
+## play makes the card lay out all its pictures anew.
+static var card := 0.0
+static var sharp := 1.0
+func _ease(_secs: float) -> void:
 	if main._testing or SliceLevel.quality < 1:
 		return
-	var vp := get_viewport()
-	_card = lerpf(_card, RenderingServer.viewport_get_measured_render_time_gpu(vp.get_viewport_rid()), 0.04)
-	_wait -= secs
-	if _wait > 0.0 or _card <= 0.0:
+	var ms := RenderingServer.viewport_get_measured_render_time_gpu(get_viewport().get_viewport_rid())
+	if ms > 0.0 and ms < 60.0:
+		card = lerpf(card, ms, 0.002) if card > 0.0 else ms
+
+
+static func settle(level: SliceLevel) -> void:
+	if SliceLevel.quality < 1 or card <= 0.0:
 		return
-	var now := vp.scaling_3d_scale
-	var to := now
-	if _card > 15.0:
-		to = maxf(0.8, now - 0.1)
-	elif _card < 9.5:
-		to = minf(1.0, now + 0.1)
-	if absf(to - now) > 0.01:
-		vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR if to > 0.99 else Viewport.SCALING_3D_MODE_FSR
-		vp.scaling_3d_scale = to
-		_wait = 6.0
+	if card > 15.0:
+		sharp = maxf(0.8, sharp - 0.1)
+	elif card < 9.5:
+		sharp = minf(1.0, sharp + 0.1)
+	card = 0.0
+	var vp := level.get_viewport()
+	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR if sharp > 0.99 else Viewport.SCALING_3D_MODE_FSR
+	vp.scaling_3d_scale = sharp
 
 
 ## What the machine and the game were busy with in the picture just gone.
@@ -146,7 +148,13 @@ func _write(line: String) -> void:
 		return
 	if _path == "":
 		_path = _open()
-	var f := FileAccess.open(_path, FileAccess.READ_WRITE)
+	_n += 1
+	SliceScribe.later("slow %d" % _n, _add.bind(_path, line))
+
+
+var _n := 0
+static func _add(path: String, line: String) -> void:
+	var f := FileAccess.open(path, FileAccess.READ_WRITE)
 	if f:
 		f.seek_end()
 		f.store_line(line)

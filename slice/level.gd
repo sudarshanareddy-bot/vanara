@@ -65,6 +65,7 @@ var arena: SliceArena ## Vikata's ground: the wall of smoke, pillars, the flood
 var cam_pitch := CAM_PITCH
 var boss: SliceDemon
 var boss_started := false
+var boss_met := false ## he has fought him before, and fell
 var thickets := 0 ## patches of tall fern the rule for camps has grown
 var using_pad := false
 var mark := SliceEye.new(self) ## the foe he keeps his eye on, with a pad
@@ -2384,6 +2385,8 @@ func _goal() -> String:
 	for m in missions:
 		if m.d.main and not m.done and not m.waits():
 			return m.d.goal
+	if boss_met and not plan.boss.is_empty(): # he knows by now who waits there
+		return plan.boss.goal
 	return plan.d.goal + ("    Camps broken  %d / %d" % [camps_broken.size(), plan.camps.size()] if not plan.camps.is_empty() else "")
 
 
@@ -2448,6 +2451,7 @@ func _start_boss() -> void:
 		return
 	stage = "boss"
 	boss_started = true
+	boss_met = true
 	if plan.boss.lamp != "":
 		checkpoint = progress.lamp(plan.boss.lamp).at
 	var book := SliceBoss.read(plan.boss.file)
@@ -3451,13 +3455,20 @@ func _tick_orbs(_dt: float) -> void:
 
 
 func spawn_bolt(from: Vector3, to: Vector3, dmg: float) -> void:
+	var b := bolt_look((to - from).normalized())
+	add_child(b)
+	b.global_position = from
+	bolts.append({"node": b, "dir": (to - from).normalized(), "life": 3.0, "dmg": dmg, "speed": 9.0, "drop": 0.0, "fx": "violet"})
+
+
+static func bolt_look(way: Vector3) -> Node3D:
 	var b := Node3D.new()
 	var m := life_flame() # a tongue of cold violet fire, its point trailing behind
 	var mat: StandardMaterial3D = m.material_override
 	mat.vertex_color_use_as_albedo = false
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.albedo_color = Color(1.1, 0.62, 1.5)
-	m.quaternion = Quaternion(Vector3.UP, -(to - from).normalized())
+	m.quaternion = Quaternion(Vector3.UP, -way)
 	m.scale = Vector3(1.3, 1.9, 1.3)
 	b.add_child(m)
 	var l := OmniLight3D.new()
@@ -3474,9 +3485,7 @@ func spawn_bolt(from: Vector3, to: Vector3, dmg: float) -> void:
 	var trail := SliceFx.particles(30, 0.5, 0.4, SliceFx.billboard_mat(SliceFx.smoke_tex(), true), pm)
 	trail.local_coords = false
 	b.add_child(trail)
-	add_child(b)
-	b.global_position = from
-	bolts.append({"node": b, "dir": (to - from).normalized(), "life": 3.0, "dmg": dmg, "speed": 9.0, "drop": 0.0, "fx": "violet"})
+	return b
 
 
 ## A rock hurled in an arc at someone up a tree.

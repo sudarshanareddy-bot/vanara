@@ -22,7 +22,7 @@ func _stand(x: float, z: float) -> void:
 func run(tests: Node, level: SliceLevel) -> void:
 	t = tests
 	lv = level
-	t.main._begin("start")
+	await t.main._begin("start")
 	lv.hero.input_enabled = false
 	for d in lv.demons: # they may not come for him while he is moved about
 		d.set_process(false)

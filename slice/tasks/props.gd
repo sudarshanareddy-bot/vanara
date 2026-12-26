@@ -174,6 +174,8 @@ static func parts(kind: String) -> Array:
 
 
 static func make(kind: String, glow := false) -> Node3D:
+	if kind == "child" and PolyGame.on:
+		return SliceKid.new()
 	var root := Node3D.new()
 	if kind in ["banner", "black_banner"]:
 		root.add_child(SliceBanner.make("rama" if kind == "banner" else "lanka"))

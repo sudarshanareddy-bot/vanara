@@ -3,7 +3,28 @@
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
 
+## Round 22, 26 December, 06:40
+"when i double jump the game just stops for .5 seconds"
+- **Cause:** at the very first double jump the hint "Jump. Press it again in the air" counts as learned, and the game wrote that to the disk in the same picture. On a slow disk, or with a virus scanner looking on, the picture waited. All files (settings, journey, list of slow moments) are now written by a helper beside the game. Checked with a disk made half a second slow: the picture stood 506 thousandths of a second at the second jump before, now 21 at the longest.
+- **The same fault elsewhere:** the list of slow moments from Reddy's PC showed stops of 0.4 to 3.9 seconds where the graphics card met something new, such as the petals after the first freed camp. These are now prepared behind the loading page, the whole way through a level is looked at once there, and what was prepared is kept. Checked in level 1: nothing new is left to prepare in play.
+- The sharpness of the picture no longer changes during play, only behind the loading page.
+- Loading takes a little longer for this.
+
+Level 26
+- The bridge grows: while Angada guards the keystone, stone after stone flies over and settles at its far end.
+
 ## Round 21, 25 December, 22:40
+## A newcomer walks the whole game (25 December, to be merged into the next build)
+- All 46 levels played by a test player who knows nothing and only follows the signs (`part=first level=<id>`; without a window it writes down what the screen asks, in about a minute a level). What it stumbled over is mended:
+  - Beside a cage, drum, post, banner or altar the button is named, and a blow turns to the thing even if the mouse points elsewhere. A thing far from the middle of its step counts at once (the trapped animals of Mahendra did not).
+  - The sign no longer goes back to the start of a step before the last leaf, basket or honey pot is found.
+  - What the step asks for comes before a log beside it, and things of a later step cannot be taken yet.
+  - What he sets down before its place counts, also when it rolls a step short of it (the contest stones at home did not).
+  - Riddles: the hint no longer hides the button; the rakshasas a wrong choice calls have signs.
+  - Whoever is guarded calls when he is struck, and the sign turns to him.
+  - After a fall the goal names the boss he has met. In a camp the nearest rakshasa has a sign when none is near.
+  - The healer speaks before the signs lead to his plants; in the first level the sign leads to the captive scouts right after the promise to free them.
+
 Frame rate (after "frame rate drops")
 - **People outside the picture rest** until the camera comes near them. In the army's camp that halves the work (4.3 thousandths of a second a picture, now 2.1).
 - **Stones, spears and arrows are copied, not built anew** at every shot: 6 to 8 thousandths, now under 3.
