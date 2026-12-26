@@ -9,6 +9,7 @@ const TINY := 0.0008
 var lv: SliceLevel
 var _kinds := {}
 var _looks := {}
+var _alike := {} ## who stands there under another's look: {name: look}
 var _drawn := 0
 
 
@@ -38,6 +39,8 @@ func _gather(q: Variant) -> void:
 						_kind(w)
 			elif k == "look" and v is String:
 				_looks[v] = q.get("tint", "ffffff")
+				if q.get("who", "") is String and q.get("who", "") != "":
+					_alike[q.who] = v
 			elif k == "cast" and v is Dictionary:
 				for id in v:
 					if not v[id].has("look") and id != "angada":
@@ -71,6 +74,16 @@ func _make() -> void:
 			add_child(v)
 			v.setup(look, Color(_looks[look]))
 			n = v
+		elif look in ["arrow", "lamp", "armlet", "peak"]:
+			var stage := SliceScene.new()
+			add_child(stage.call("_" + look))
+			stage.free()
+	for who in _alike:
+		if SliceVanara.LOOKS.has(_alike[who]):
+			var v := SliceVanara.new()
+			v.set_meta("who", who)
+			add_child(v)
+			v.setup(_alike[who], Color(_looks[_alike[who]]))
 	scale = Vector3.ONE * TINY
 
 

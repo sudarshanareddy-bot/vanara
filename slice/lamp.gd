@@ -132,6 +132,18 @@ void fragment() {
 """
 
 
+static var _burns: Shader
+
+## What a wick's flame is painted with: one for all of them, so that it is prepared only once.
+static func burning() -> ShaderMaterial:
+	if _burns == null:
+		_burns = Shader.new()
+		_burns.code = FLAME
+	var mat := ShaderMaterial.new()
+	mat.shader = _burns
+	return mat
+
+
 ## A wick's flame: a drop of orange with a yellow heart, that leans and trembles.
 func _small_flame(on := flame, size := 1.0) -> void:
 	var m := MeshInstance3D.new()
@@ -139,11 +151,7 @@ func _small_flame(on := flame, size := 1.0) -> void:
 	q.size = Vector2(0.3, 0.48) * size
 	q.center_offset = Vector3(0, 0.2 * size, 0)
 	m.mesh = q
-	var sh := Shader.new()
-	sh.code = FLAME
-	var mat := ShaderMaterial.new()
-	mat.shader = sh
-	m.material_override = mat
+	m.material_override = burning()
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	m.extra_cull_margin = 1.0
 	on.add_child(m)

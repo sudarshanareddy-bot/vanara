@@ -591,6 +591,8 @@ var _load: Node3D
 
 func _take_up(what: String) -> void:
 	_load = _heavy(what, float(move.radius))
+	for m: Node in _load.find_children("*", "MeshInstance3D", true, false):
+		m.set_meta("dressed", true) # in his hand it looks as it does in flight: a real tree, a real stone
 	add_child(_load)
 	_load.top_level = true
 	_load.set_meta("size", _load.scale.x * (1.0 if what == "timber" else clampf(tall() / 5.0, 0.7, 2.0)))

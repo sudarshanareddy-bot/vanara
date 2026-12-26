@@ -57,10 +57,14 @@ func _lay() -> void:
 					for m in SliceActor._all(n, "MeshInstance3D"):
 						m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				"smoke":
-					var s := SliceFx.particles(14, 1.6, 0.5, SliceFx.billboard_mat(SliceFx.smoke_tex(), false, Color(0.1, 0.06, 0.12, 0.5)), _wisps())
+					var s := smoke()
 					s.position.y = 0.15
 					n.add_child(s)
 		_figs.append({"node": n, "real": i == pick, "at": at})
+
+
+static func smoke() -> GPUParticles3D:
+	return SliceFx.particles(14, 1.6, 0.5, SliceFx.billboard_mat(SliceFx.smoke_tex(), false, Color(0.1, 0.06, 0.12, 0.5)), _wisps())
 
 
 static func _wisps() -> ParticleProcessMaterial:

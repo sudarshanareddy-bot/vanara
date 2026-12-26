@@ -238,9 +238,12 @@ func _orig_tex() -> Texture2D:
 	return null
 
 
+static var _flesh: Shader
+
 static func _flesh_mat(base: Color, glow: Color, energy: float, metal := 0.1, tex: Texture2D = null) -> ShaderMaterial:
-	var sh := Shader.new()
-	sh.code = """
+	if _flesh == null: # one for all of them, prepared once
+		_flesh = Shader.new()
+		_flesh.code = """
 shader_type spatial;
 uniform vec4 base : source_color;
 uniform vec4 glow : source_color;
@@ -273,7 +276,7 @@ void fragment() {
 }
 """
 	var m := ShaderMaterial.new()
-	m.shader = sh
+	m.shader = _flesh
 	m.set_shader_parameter("base", base)
 	m.set_shader_parameter("glow", glow)
 	m.set_shader_parameter("energy", energy)
@@ -380,6 +383,12 @@ func _hood() -> void:
 
 
 func _smoke_aura(col: Color, size: float) -> Node3D:
+	var p := smoke_ring(col, size)
+	add_child(p)
+	return p
+
+
+static func smoke_ring(col: Color, size: float) -> GPUParticles3D:
 	var pm := ParticleProcessMaterial.new()
 	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_RING
 	pm.emission_ring_axis = Vector3.UP
@@ -396,7 +405,6 @@ func _smoke_aura(col: Color, size: float) -> Node3D:
 	pm.scale_curve = SliceFx.curve_tex([Vector2(0, 0.5), Vector2(1, 1.2)])
 	pm.color_ramp = SliceFx.ramp([Color(col, 0), col, Color(col, 0)], [0, 0.3, 1])
 	var p := SliceFx.particles(int(18 * size), 2.0, 1.0 * size, SliceFx.billboard_mat(SliceFx.smoke_tex(), false), pm)
-	add_child(p)
 	return p
 
 

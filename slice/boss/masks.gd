@@ -44,6 +44,7 @@ func _init() -> void:
 	ring.material_override = gold
 	ring.position = Vector3(0, 0.1, -0.13)
 	ring.name = "Ring"
+	ring.set_meta("dressed", true) # already cut in flat planes (poly_game.gd)
 	add_child(ring)
 	for i in KINDS.size():
 		var m := MeshInstance3D.new()
@@ -51,6 +52,7 @@ func _init() -> void:
 		var s := ShaderMaterial.new()
 		s.shader = load("res://slice/boss/mask.gdshader")
 		m.material_override = s
+		m.set_meta("dressed", true)
 		var a := (i - 4.5) * 0.39
 		m.position = Vector3(sin(a) * 0.66, 0.1 + cos(a) * 0.58, -0.08)
 		m.basis = Basis(Vector3.BACK, -a * 0.62) * Basis(Vector3.RIGHT, -0.12) * Basis.from_scale(Vector3.ONE * FAN)

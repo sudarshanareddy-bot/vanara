@@ -3,6 +3,13 @@
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
 
+## Round 23, 26 December, 07:35 (after Combo Test 5, for the next build)
+- **Stops in play, all 46 levels**: a robot played every level and wrote down each thing the graphics card met for the first time in the middle of play. There were up to 11 a level (the flame of a lamp, iron on the ground, the marks on a giant, the smoke of the false friends, the tree in a boss's hand). They are prepared behind the loading page now.
+- The tree and the stone a boss lifts look the same in his hand as in the air: they changed their look when he threw them.
+- **Dust on scorched ground** is pale brown like the ground, not black.
+- **Level 26**: the keystone stands nearer the end of the bridge, so the growing bridge is in the picture while Angada fights.
+- The check of the heavy blow failed by chance when the plain blow was a lucky one. Mended in the check.
+
 ## 0.35.0, "Combo Test 5", 26 December, morning
 - **Level 6**: the child in Angada's arms is a child, sits in his arms, and is called one.
 - **Level 35**: Nila stands there in his own red.
