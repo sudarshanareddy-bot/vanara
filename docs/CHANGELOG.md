@@ -3,6 +3,14 @@
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
 
+## Round 25, 26 December, 07: the studio's open points, water and fire
+- The monsoon flood (level 6) looks like brown water: threads of froth in the current, the clouds in it, a rim of scum on the bank. Puddles mirror the sky and shiver in the rain (all wet levels).
+- Friends who wrestle with Angada (levels 22 and 46) run at him over a soft shadow; the embers on the ground are for foes only.
+- "Angada falls" stands above him, so he is seen sinking to his knees; no other title stands beside it.
+- Golden sparks and the sparks of a fire are gold and orange, not white flakes.
+- What is offered at a god's stone is set down before it, not inside it (the bowl in level 3, the child in level 6).
+- The walking robot holds a button for seconds, not pictures: at 60 pictures a second it let go too early and reported a fault that was none.
+
 ## Round 24, 26 December, 07:50 (for the next build)
 - A robot that presses buttons without any plan played all 46 levels, 45 seconds each. What it found:
 - **The alarm drum of the fishermen's camp and of the outer ring at Nikumbhila brought nobody**: their second wave was written down wrongly in the level files, and the game dropped it. Those rakshasas come now.

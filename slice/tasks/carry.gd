@@ -39,6 +39,7 @@ func build() -> void:
 		d.items.resize(d.to.size())
 	if d.makes == "sea":
 		d.to = d.to.map(func(t): return _shallows(t, 0.35))
+	d.to = d.to.map(_before_the_stone)
 	if d.raised > 0.0: # each waits on a stone, out of the water
 		for t in d.items:
 			var s := lv.gifts._slab(Vector3(1.15, d.raised + 0.6, 1.15), Color(0.72, 0.7, 0.66))
@@ -56,6 +57,17 @@ func build() -> void:
 			add_child(bed)
 			bed.position = _at(t)
 	_show()
+
+
+## Where a god's stone stands on that very place, the thing is set down before it, not inside it.
+func _before_the_stone(t: Array) -> Array:
+	for g: Dictionary in lv.plan.d.tasks:
+		if g.type == "gift":
+			var stone := Vector2(g.area[0], g.area[1])
+			if stone.distance_to(Vector2(t[0], t[1])) < 1.5:
+				var p := stone + (Vector2(d.items[0][0], d.items[0][1]) - stone).normalized() * 1.7
+				return [p.x, p.y] + t.slice(2)
+	return t
 
 
 var _shrine: SliceBuildings

@@ -306,7 +306,7 @@ static func sparks(scale := 1.0) -> GPUParticles3D:
 	pm.angular_velocity_min = -200.0
 	pm.angular_velocity_max = 200.0
 	pm.color_ramp = ramp([Color(1, 0.8, 0.4, 1), Color(1, 0.3, 0.05, 1), Color(0.5, 0.05, 0, 0)], [0, 0.5, 1])
-	var p := particles(int(14 * scale) + 4, 2.5, 0.075, billboard_mat(flake_tex(), true, Color(3, 2, 1)), pm)
+	var p := particles(int(14 * scale) + 4, 2.5, 0.055, billboard_mat(flake_tex(), true, Color(1.8, 1.15, 0.7)), pm)
 	return p
 
 
@@ -383,8 +383,8 @@ static func burst(parent: Node, pos: Vector3, kind: String, dir := Vector3.UP, p
 			b.throw("glow", int(20 * power), pos, {"spread": 80.0, "speed": [1.0, 4.0 * power], "round": 0.5 * power, "fall": -1.5, "drag": 1.4, "life": [0.6, 1.5], "size": [0.018, 0.042],
 				"colours": [Color(1.7, 0.55, 0.08), Color(1.3, 0.28, 0.04)]})
 		"gold":
-			b.throw("glow", int(34 * power), pos, {"spread": 60.0, "speed": [1.0, 3.5 * power], "out": [2.5 * power, 6.0 * power], "ring": 0.35, "fall": 1.0, "drag": 2.4, "life": [0.5, 1.1], "size": [0.04, 0.1], "long": 0.7,
-				"colours": [Color(2.8, 2.0, 0.8), Color(2.4, 1.3, 0.35)]})
+			b.throw("glow", int(34 * power), pos, {"spread": 60.0, "speed": [1.0, 3.5 * power], "out": [2.5 * power, 6.0 * power], "ring": 0.35, "fall": 1.0, "drag": 2.4, "life": [0.5, 1.1], "size": [0.03, 0.075], "long": 0.7,
+				"colours": [Color(1.9, 1.05, 0.26), Color(1.5, 0.66, 0.12)]})
 		"dust":
 			var earth := earth_at(parent, pos)
 			b.throw("puff", int(20 * many), pos, {"spread": 60.0, "speed": [0.4, 1.4 * many], "out": [1.6 * power, 4.6 * power], "ring": 0.3 * power, "fall": -0.35, "drag": 3.6, "life": [0.35, 0.95], "size": [0.1 * many, 0.3 * many], "spin": 0.4,

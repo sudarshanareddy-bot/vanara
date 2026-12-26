@@ -385,7 +385,9 @@ func _do(m: SliceTask) -> void:
 					await t._frames(70)
 				else:
 					Input.action_press("s_interact")
-					await t._frames(80)
+					var from: float = lv.elapsed
+					while lv.elapsed - from < 2.6: # seconds, whatever the picture rate: grinding takes 2.2
+						await t._frames(1)
 					Input.action_release("s_interact")
 					await t._frames(4)
 		"span":
