@@ -418,22 +418,40 @@ var _story_line: Control
 ## A step of the level, a place or a deed: a small card at the top of the picture,
 ## clear of Angada and of whoever he is fighting. The big one is for a level and its lord.
 ## One at a time: what was done is read before the name of what comes next.
-## tells: the step whose end it tells of.
-func note(kicker: String, title: String, body: String, hold_for := 3.0, tells := "") -> void:
+## tells: the step whose end it tells of, or whose beginning if it `opens` it.
+func note(kicker: String, title: String, body: String, hold_for := 3.0, tells := "", opens := false) -> void:
 	if not _in_scene and not top_free():
-		_wait_note([kicker, title, body, hold_for, tells])
+		_wait_note([kicker, title, body, hold_for, tells, opens])
 		return
 	story(kicker, title, body, hold_for, false, true)
-	_note_now = [kicker, title, body, hold_for, tells]
+	_note_now = [kicker, title, body, hold_for, tells, opens]
 	_note_t = 0.0
 
 
 ## The next step has begun: a card that still waits to say how the last one ended,
 ## and where to go now, is no longer true.
 func next_step() -> void:
-	_notes = _notes.filter(func(n): return n[4] == "")
-	if not _note_now.is_empty() and _note_now[4] != "":
+	_notes = _notes.filter(func(n): return n[4] == "" or n[5])
+	if not _note_now.is_empty() and _note_now[4] != "" and not _note_now[5]:
 		_note_t = maxf(_note_t, 1.8) # and one that is up does not come again
+
+
+## A step is over: the card that opened it has nothing more to say. It is dropped
+## if it still waits, and taken away if it is up.
+func step_over(id: String) -> void:
+	_notes = _notes.filter(func(n): return n[4] != id or not n[5])
+	if _note_now.is_empty() or _note_now[4] != id or not _note_now[5]:
+		return
+	_note_t = maxf(_note_t, 1.8)
+	if _in_scene: # it was to come after the scene
+		if _later.has("story") and _later.story[1] == _note_now[1]:
+			_later.erase("story")
+			_note_now = []
+		return
+	if _story_tw != null and _story_tw.is_running():
+		_story_tw.kill()
+		_story_tw = create_tween()
+		_story_tw.tween_property(story_box, "modulate:a", 0.0, 0.3)
 
 
 var _notes: Array = []
@@ -456,20 +474,28 @@ func top_free() -> bool:
 
 var _note_now: Array = [] ## the small card that is up
 var _note_t := 0.0 ## for how long
+var _again: Array = [] ## the one that was interrupted
 var _say_next: Array = [] ## words that wait until the title of the level is gone
 
 
-## A small card gives way at once. Hardly read, it comes again afterwards.
+## A small card gives way at once. Hardly read, it comes again afterwards, but
+## never into a fight.
 func _clear_note() -> void:
 	if _note_now.is_empty() or story_box.modulate.a < 0.02 and not (_story_tw != null and _story_tw.is_running()):
 		return
-	if _note_t < 1.8:
+	if _note_t < 1.8 and not _chased():
+		_again = _note_now
 		_notes.push_front(_note_now)
 		_notes_t = 0.0
 	_note_now = []
 	if _story_tw:
 		_story_tw.kill()
 	story_box.modulate.a = 0.0
+
+
+## Somebody who knows where he is, is after him.
+func _chased() -> bool:
+	return level != null and level.demons.any(func(d): return is_instance_valid(d) and not d.dead and not d.seized and d.visible and d.state != "dormant" and not d.look.has("friend") and not d.unaware() and d.lost < 1.4 and d.position.distance_to(level.hero.position) < 34.0)
 
 
 ## The large title of a level or its boss is on the screen.
@@ -488,6 +514,9 @@ func _tick_top(real: float) -> void:
 	_notes_t += real
 	if _notes_t > OLD_NEWS:
 		_notes.clear()
+	if not _again.is_empty() and _chased():
+		_notes = _notes.filter(func(n): return not is_same(n, _again))
+		_again = []
 	var title_up := _title_up()
 	var warned := _toast_now and _toast_tw != null and _toast_tw.is_running()
 	if not _say_next.is_empty() and not title_up and not warned:

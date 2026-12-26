@@ -58,7 +58,6 @@ func _focus() -> String:
 func _words() -> void:
 	SliceKeys.pad = false
 	t._check(SliceUi.plain("Hold [s_interact]  Untie") == "Hold E  Untie", "hints name the key")
-	_old_news()
 	t._check(SliceHud._titled("THE FALL OF KUMBHAKARNA") == "The Fall of Kumbhakarna" and SliceHud._titled("VIKATA, THE SMOKE CAPTAIN") == "Vikata, The Smoke Captain", "titles are written as in a book")
 	SliceKeys.pad = true
 	t._check(SliceUi.plain("Hold [s_interact]  Untie") == "Hold Y  Untie", "and the pad button on a pad")
@@ -101,6 +100,7 @@ func _title_and_play() -> void:
 	await t._frames(12)
 	t._check(lv.mode == "play" and main.menu.page == "", "Play starts the game")
 	t._check(h.mover.grounded() and not h.attacking(), "the press that chose Play does nothing in the game")
+	_old_news()
 
 
 func _pause_pages() -> void:
@@ -323,9 +323,35 @@ func _places() -> void:
 func _old_news() -> void:
 	var hud: SliceHud = main.hud
 	var was := [hud._notes, hud._note_now]
-	hud._notes = [["", "The oil is safe", "", 5.0, "thief"], ["New medicine", "Salve", "", 5.0, ""]]
+	hud._notes = [["", "The oil is safe", "", 5.0, "thief", false], ["New medicine", "Salve", "", 5.0, "", false]]
 	hud._note_now = []
 	hud.next_step()
 	t._check(hud._notes.size() == 1 and hud._notes[0][1] == "Salve", "old news is dropped when the next step begins, other cards stay")
+	hud._notes = [["", "The Oil Thief", "", 3.0, "thief", true], ["", "The harvest lamp", "", 3.0, "lamp", true]]
+	hud.step_over("thief")
+	t._check(hud._notes.size() == 1 and hud._notes[0][4] == "lamp", "the card that opened a step is dropped when that step is over")
+	var up := ["", "The Oil Thief", "", 3.0, "thief", true]
+	hud._again = up
+	hud._notes = [up, ["", "The harvest lamp", "", 3.0, "lamp", true]]
+	var foe: SliceDemon = null
+	for d in main.level.demons:
+		if not d.dead and not d.look.has("friend"):
+			foe = d
+			break
+	t._check(foe != null, "there is a rakshasa to try it with")
+	if foe:
+		var had := [foe.state, foe.position, foe.lost, foe.visible]
+		foe.visible = true
+		foe.state = "chase"
+		foe.lost = 0.0
+		foe.position = main.level.hero.position + Vector3(4, 0, 0)
+		t._check(hud._chased(), "somebody is after him")
+		hud._tick_top(0.0)
+		t._check(not hud._notes.has(up), "a card that was interrupted does not come back into a fight")
+		foe.state = had[0]
+		foe.position = had[1]
+		foe.lost = had[2]
+		foe.visible = had[3]
+	hud._again = []
 	hud._notes = was[0]
 	hud._note_now = was[1]

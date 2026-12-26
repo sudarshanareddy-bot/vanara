@@ -188,7 +188,7 @@ func _enter() -> void:
 	lv.hud.next_step()
 	lv.checkpoint = _at(d.entry)
 	if d.title != "" and d.intro != "": # without a tale of its own, its goal at the right is enough
-		lv.hud.note("", d.title, d.intro, 3.0)
+		lv.hud.note("", d.title, d.intro, 3.0, id, true)
 	lv.progress.want()
 
 
@@ -196,6 +196,7 @@ func _finish() -> void:
 	if done:
 		return
 	done = true
+	lv.hud.step_over(id)
 	lv.devotion.deed("help", id)
 	lv.checkpoint = lv.world.collide(_at(d.get("ends", d.entry)), 0.5).p
 	lv.scouts_freed = lv.scouts_freed or d.weakens_boss

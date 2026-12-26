@@ -154,7 +154,7 @@ func tick(dt: float) -> bool:
 			entered = true
 			_gone = _empty_posts()
 			lv.checkpoint = _ground(d.entry[0], d.entry[1])
-			lv.hud.note(d.kicker, d.title, d.intro, 4.0)
+			lv.hud.note(d.kicker, d.title, d.intro, 4.0, id, true)
 		return false
 	_runner_t -= dt
 	if seen:
@@ -267,6 +267,7 @@ func _way_out(from: Vector3) -> Vector3:
 
 func _finish() -> void:
 	done = true
+	lv.hud.step_over(id)
 	lv.devotion.deed("help", id)
 	lv.scouts_freed = lv.scouts_freed or d.weakens_boss
 	lv.progress.want()
