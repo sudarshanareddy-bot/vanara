@@ -311,7 +311,10 @@ func _begin(place := "start") -> void:
 	menu.close()
 	hud.fade.color.a = 1.0
 	SlicePace.settle(level)
+	if not _testing or "loading" in OS.get_cmdline_user_args():
+		menu.wait_for(level.plan.title) # a dark screen would look as if the game had stopped
 	await SliceWarm.run(level)
+	menu.close()
 	level.progress.keeps = not SliceDesk.trying
 	level.start_play(place)
 	if SliceDesk.trying and SliceDesk.from != Vector3.INF:
