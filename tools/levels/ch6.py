@@ -1,4 +1,5 @@
 """Chapter 6, Home: what kind of man he is when nobody needs him to fight."""
+import math
 from kit import level, shot, Level, KISHKINDHA, RISHYAMUKHA
 
 
@@ -179,6 +180,10 @@ def homecoming():
         ("jambavan", "And from her. And from Sugriva, and from Rama. That is what it is to be a king. Go now. In the grove of lamps someone is waiting for you."),
     ], place=False, title="What Jambavan Saw", calls="Son of Vali. Sit with me once more.")
     L.stand("old_shuka", 4, 2, 3)
+    for a in range(5):  # the young trees that he has planted, row by row
+        for b in range(5):
+            x, z = -10 + a * 4.6 + 0.5 * (b % 2), -9 + b * 4.4 + 0.4 * (a % 2)
+            if math.hypot(x - 2, z - 3) > 3.4 and abs(x) > 2.4: L.d["trees"].append([["k_mango", "k_peepal", "k_neem"][(a + 2 * b) % 3]] + L.at(4, x, z) + [1.7 + 0.22 * ((a * 3 + b * 5) % 5)])
     L.talk("saplings", "old_shuka", 4, [
         ("old_shuka", "One tree for every one that burned. I have planted them all."),
         ("angada", "This was the grove of lamps."),
