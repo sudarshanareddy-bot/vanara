@@ -54,6 +54,14 @@ func _people() -> void:
 	if not lv.plan.boss.is_empty():
 		var book := SliceBoss.read(lv.plan.boss.file)
 		var own: Dictionary = SliceRakshasa.KINDS["bruiser"].merged(book.get("look", {}), true)
+		if book.get("route", "") == "beast":
+			var b := SliceBeast.new()
+			b.visible = false
+			lv.add_child(b)
+			b.process_mode = Node.PROCESS_MODE_DISABLED
+			lv.set_meta("beast", b)
+		elif book.has("route"):
+			own.route = book.route
 		looks.append(own)
 		for s: Dictionary in book.stages:
 			if s.has("wears"):
@@ -79,6 +87,8 @@ func _people() -> void:
 			if side[1] != "":
 				a.meshes.append(PolyDemon.give(a.skel, side[1], side[0]))
 		_kept[id] = a.meshes.map(func(m: MeshInstance3D) -> Mesh: return m.mesh)
+		if look.has("route"): # his skin, as a ground to climb on
+			SliceHide.of(a.skel)
 
 
 func _keep(id: String, n: Node3D) -> void:
@@ -94,6 +104,11 @@ func _effects() -> void:
 	for k: String in SliceBits.HOLDS:
 		if k != "print":
 			bits.throw(k, 1, at, {"speed": [0.0, 0.0], "fall": 0.0, "life": [0.1, 0.1], "size": [0.002, 0.002]})
+	for shot in ["stone", "spear", "arrow"]:
+		add_child(SliceLevel._flier(shot, SliceLevel._hero_flier.bind(shot)))
+	add_child(SliceLevel._flier("their_stone", SliceLevel._stone_flier))
+	add_child(SliceLevel._flier("their_arrow", SliceLevel._arrow_flier))
+	SliceFx.crack(self, at, 0.01)
 	add_child(SliceFx.fire(0.5))
 	add_child(SliceFx.sparks(1.0))
 	add_child(SliceFx.daze(1.8))

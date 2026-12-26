@@ -109,6 +109,46 @@ def ocean(put):
     ])
 
 
+def giant_rises(put):
+    """Yuddha Kanda 65 and 66: he is seen behind the wall, and the whole host runs."""
+    runners = {"r%d" % i: {"look": "runner", "tint": t, "at": [x, z], "face": [x, -60], "clip": "Jog_Fwd"} for i, (x, z, t) in enumerate([
+        (-3.4, 74, "ffffff"), (1.6, 78, "e0c8a8"), (4.4, 71, "c8c0b8"), (-0.6, 83, "ffffff"), (-6.0, 80, "e0c8a8"), (6.6, 82, "c8c0b8"), (2.8, 88, "ffffff"), (-2.6, 89, "e0c8a8")])}
+    ahead = {w: {"from": [c["at"][0] * 0.7 - 7 + (89 - c["at"][1]) * 0.1, 0, c["at"][1]], "go": [c["at"][0] * 0.5 - 2.5, 0, c["at"][1] - 27], "over": 5.4, "ease": False, "rate": 1.4} for w, c in runners.items()}
+    past = {w: {"from": [max(-5.2, min(5.2, c["at"][0])) + (1.1 if c["at"][0] > 0 else -1.1), 0, c["at"][1] - 62], "go": [max(-5.2, min(5.2, c["at"][0])) + (1.1 if c["at"][0] > 0 else -1.1), 0, c["at"][1] - 92], "over": 5.5, "ease": False, "rate": 1.4, "face": [c["at"][0], -90]} for w, c in runners.items()}
+    put({
+        "kumbhakarna": {"at": [-14, 122], "face": [6, 60], "clip": "Walk"},
+        "angada": {"at": [0, 0], "face": [0, 60], "clip": "Idle"},
+        **runners,
+    }, [
+        shot(6.0, [-3.4, 1.3, 47], [-11.2, 6.3, 94], to=[-3.4, 1.3, 48], fov=21, sky=["morning", "mist"], do={"kumbhakarna": {"go": [-14, 0, 108], "over": 6.0, "ease": False, "clip": "Walk", "rate": 0.27}, **ahead},
+             fx=[[0.1, "sound:drone", -2.0, 0.6], [0.9, "quake", [-14, 0, 97], 0.5], [2.8, "quake", [-14, 0, 97], 0.7], [4.7, "quake", [-14, 0, 97], 0.9]], says=("", "Beyond the wall of Lanka stood what the host had taken for a hill. Then it took a step.")),
+        shot(5.0, [-5.0, 1.8, 73], [-13.4, 8.3, 97], to=[-5.4, 1.8, 74], fov=27, do={"kumbhakarna": {"from": [-14, 0, 101], "go": [-14, 0, 96.6], "over": 3.2, "clip": "Walk", "rate": 0.3, "bend": 0.2, "eyes": [0, 1, 50], "hands": {"L": [-16.8, 5.3, 94.4], "R": [-11.2, 5.3, 94.4]}}, **{w: {"show": False} for w in runners}},
+             fx=[[1.0, "quake", [-13, 0, 95], 0.9], [2.9, "quake", [-13, 0, 95], 1.1], [3.4, "sound:roar", 2.0, 0.45]]),
+        shot(5.4, [1.5, 1.5, -3.4], [-0.4, 2.1, 9], to=[1.2, 1.55, -2.9], fov=46, do={"kumbhakarna": {"clip": "Idle", "rate": 0.5, "hands": {}}, "angada": {"clip": "Idle", "eyes": [0, 6, 60]}, **{w: {**past[w], "show": True} for w in runners}},
+             fx=[[0.3, "dust", [-3, 0.2, 14], 1.6], [1.2, "dust", [3, 0.2, 12], 1.6], [2.2, "quake", [0, 0, 60], 0.5]], says=("A runner", "He is awake! Kumbhakarna is awake! Run!")),
+    ])
+
+
+def giant_bends(put):
+    """Yuddha Kanda 66 and 67: they stand, and he looks at the one who turned them."""
+    host = {"h%d" % i: {"look": "runner", "tint": t, "at": [x, z], "face": [0, 14], "clip": c} for i, (x, z, t, c) in enumerate([
+        (-2.6, -4.4, "ffffff", "Idle"), (2.4, -4.8, "e0c8a8", "Idle"), (-4.6, -5.6, "c8c0b8", "Idle"), (4.8, -5.4, "ffffff", "Idle"), (0.6, -6.4, "e0c8a8", "Idle"), (-1.6, -7.4, "c8c0b8", "Idle"), (3.4, -7.8, "ffffff", "Idle")])}
+    up = {w: {"eyes": [0, 9, 13]} for w in host}
+    put({
+        "kumbhakarna": {"at": [0, 25], "face": [0, 0], "clip": "Walk"},
+        "angada": {"at": [0, 0], "face": [0, 14], "clip": "Idle"},
+        "jambavan": {"at": [-1.9, -2.6], "face": [0, 14]}, "nala": {"at": [2.0, -2.9], "face": [0, 14]},
+        **host,
+    }, [
+        shot(5.2, [-3.0, 1.2, -9.6], [0, 4.4, 10], to=[-2.6, 1.2, -9.0], fov=56, do={"kumbhakarna": {"go": [0, 0, 11.5], "over": 5.0, "ease": False, "clip": "Walk", "rate": 0.33, "eyes": [0, 1, 0]}, "angada": {"eyes": [0, 9, 13]}, "jambavan": {"eyes": [0, 9, 13]}, "nala": {"eyes": [0, 9, 13]}, **up},
+             fx=[[0.1, "sound:drone", -2.0, 0.6], [0.8, "quake", [1, 0, 20], 0.8], [2.4, "quake", [-1, 0, 16], 1.0], [4.0, "quake", [1, 0, 13], 1.2]], says=("", "Over the wall of Lanka he came, as others step over a ditch. This time nobody ran.")),
+        shot(5.4, [3.6, 0.9, -2.6], [0, 6.6, 9.5], to=[3.2, 0.9, -2.2], till=[0, 5.6, 9.0], fov=58, do={"kumbhakarna": {"clip": "Idle", "rate": 0.5, "bend": 0.55, "eyes": [0, 1.7, 0]}},
+             fx=[[0.4, "sound:heartbeat"], [1.6, "sound:heartbeat"], [2.8, "sound:heartbeat"]], says=("Kumbhakarna", "So there is one who does not run. Whose son are you, little one?"), speaker="kumbhakarna"),
+        shot(5.6, ["angada", -0.9, 1.55, 1.9], ["angada", 0, 1.62, 0], to=["angada", -0.7, 1.55, 1.6], fov=36, speaker="angada", do={"angada": {"eyes": [0, 8, 9]}}, says=("Angada", "Vali's. And behind me stand all the others.")),
+        shot(5.0, [-9.0, 1.4, 1.5], [0, 4.4, 6], to=[-9.6, 1.6, 0.8], fov=58, do={"kumbhakarna": {"bend": 0.0, "rate": 0.5}, "angada": {"eyes": [0, 9, 10]}}, fx=[[0.6, "sound:conch", -6.0, 0.8], [2.6, "quake", [0, 0, 12], 0.6]]),
+    ])
+
+
 def giant_falls(put):
     """Yuddha Kanda 67: Rama ends it, and nobody cheers."""
     put({

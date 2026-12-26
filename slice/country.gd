@@ -23,6 +23,7 @@ var walls := 0.0 ## a cave: rock this high all round instead of hills
 var river := PackedVector2Array() ## its middle line, far past both ends of the land
 var places: Array = [] ## {name, kind, at, r, h, ...}
 var steep_hills := 1.0 ## 0 flat country, 1 as at Hampi
+var road: Array = [] ## a road of stones across the sea, instead of a land
 var _bend := 0.0 ## up to here the river runs straight
 var _x := 0.0
 var _edge := FastNoiseLite.new()
@@ -37,6 +38,7 @@ func _init(of: SlicePlan) -> void:
 	walls = plan.realm.walls
 	WATER = plan.realm.level
 	drag = Vector3.ZERO
+	road = plan.d.get("land", {}).get("road", [])
 	BED = plan.realm.bed
 	_edge.seed = 9
 	_edge.frequency = 0.09
@@ -59,8 +61,22 @@ func _init(of: SlicePlan) -> void:
 		river.append(Vector2(_x, _bend) + q)
 
 
+## How far a point lies past the side of the road that crosses the sea ("road" of the
+## land: [x, z, half as wide as it is there]).
+func _off_road(p: Vector2) -> float:
+	var out := INF
+	for i in road.size() - 1:
+		var a := Vector2(road[i][0], road[i][1])
+		var ab := Vector2(road[i + 1][0], road[i + 1][1]) - a
+		var k := clampf((p - a).dot(ab) / maxf(ab.length_squared(), 0.01), 0.0, 1.0)
+		out = minf(out, p.distance_to(a + ab * k) - lerpf(road[i][2], road[i + 1][2], smoothstep(0.0, 1.0, k)))
+	return out
+
+
 ## Metres past the edge of the land; negative on it.
 func rim(x: float, z: float) -> float:
+	if not road.is_empty():
+		return _off_road(Vector2(x, z)) + _edge.get_noise_2d(x * 2.4, z * 2.4) * 1.2
 	var corner := minf(30.0, minf(plan.half.x, plan.half.y))
 	var q := (Vector2(x, z) - plan.middle).abs() - plan.half + Vector2(corner, corner)
 	return q.max(Vector2.ZERO).length() + minf(maxf(q.x, q.y), 0.0) - corner + _edge.get_noise_2d(x * 0.6, z * 0.6) * 5.0
@@ -112,6 +128,8 @@ func rise(x: float, z: float, e: float, s: float) -> float:
 
 ## The river's bed cut into ground of height y.
 func cut(y: float, s: float) -> float:
+	if not road.is_empty(): # laid stones: a step down to a shelf that the waves wash over
+		return y if s <= -0.4 else lerpf(lerpf(y, WATER + 0.45, smoothstep(-0.4, 0.9, s)), BED, smoothstep(2.6, 6.0, s))
 	if water == "sea": # a beach
 		return y if s <= -16.0 else lerpf(y, BED, smoothstep(-16.0, 4.0, s))
 	return y if s <= -1.0 else lerpf(y, BED, smoothstep(-1.0, 3.0, s))
@@ -146,6 +164,8 @@ func beyond(x: float, z: float) -> bool:
 ## The thorn forest behind the hills: the deeper he pushes in, the less way he
 ## makes, until he stands still. Coming out is always easy.
 func held(from: Vector3, to: Vector3) -> Vector3:
+	if not road.is_empty() and to.z < from.z and to.z < road[1][1]: # the way back over the bridge is not the way
+		return Vector3(to.x, to.y, from.z + (to.z - from.z) * clampf((to.z - road[1][1]) / 3.0 + 1.0, 0.0, 1.0))
 	if (Vector2(to.x, to.z) - plan.middle).abs().max(plan.half + Vector2(20, 20)) == plan.half + Vector2(20, 20):
 		return to
 	var e := rim(to.x, to.z)

@@ -102,7 +102,7 @@ class Level:
     def _floor(s, w):
         """The ground of a clearing. In a town it is a paved square. In the wild it
         is a meadow with the way through it and a few bare, trodden places, no two alike."""
-        if s.d.get("paved") or s.d["realm"] in ("lanka", "bridge", "cave"):
+        if s.d.get("paved") or s.d["realm"] in ("lanka", "bridge", "causeway", "cave"):
             s.d["trail"].append([w[0], w[1], w[0], w[1], r1(max(3.4, w[2] * 0.72))])
             return
         rng = random.Random("%s %s %s" % (s.id, w[0], w[1]))
@@ -312,6 +312,52 @@ class Level:
         face it: temples((2, "tank"), (4, "hill_shrine", 1.2)). They like to stand
         up the screen from it, where they hide nothing."""
         s.wanted += [(q + (1.0,))[:3] for q in kinds]
+
+    def street(s, i, j, half=5.4, gap=0.5, garland=2, rows=0, people=(), when=None, first=0):
+        """Houses on both sides of the way from station i to j, their porches on the street,
+        garlands from balcony to balcony, people in rows before them. Call it last."""
+        deep, wide = 3.3, [6.9, 5.7, 8.1]
+        doors = []
+        for k in range(i, j):
+            a, b = s.way[k], s.way[k + 1]
+            n = math.hypot(b[0] - a[0], b[1] - a[1])
+            u = ((b[0] - a[0]) / n, (b[1] - a[1]) / n)
+            for side in (-1, 1):
+                q = (-u[1] * side, u[0] * side)
+                t, kind = 1.0, (first + k + (side > 0)) % 3
+                while t < n - 1:
+                    w = wide[kind]
+                    x, z = a[0] + u[0] * (t + w / 2) + q[0] * (half + deep), a[1] + u[1] * (t + w / 2) + q[1] * (half + deep)
+                    # its corners stand clear of every way, station and house
+                    spots = [(x + u[0] * dx + q[0] * dz, z + u[1] * dx + q[1] * dz) for dx in (-w / 2, 0, w / 2) for dz in (-deep, 0, deep)]
+                    free = all(s.far(*c) > (-0.5 if c != spots[4] else 2.0) for c in spots) and all(math.hypot(x - h[0], z - h[1]) > h[2] + 2 for h in s.d["hills"])
+                    if free:
+                        s.d["buildings"].append(["house_" + "abc"[kind], r1(x), r1(z), round(math.atan2(-q[0], -q[1]), 2), 1.0])
+                        s.keep.append([r1(x), r1(z), min(w, 2 * deep) / 2])
+                        doors.append((k, side, t + w / 2, x - q[0] * deep, z - q[1] * deep))
+                        t += w + gap
+                        kind = (kind + 1) % 3
+                    else:
+                        t += 0.5
+        for k in range(i, j):  # from balcony to balcony
+            left, right = [[d for d in doors if d[0] == k and d[1] == side] for side in (-1, 1)]
+            for d in left[::max(1, garland - 1)]:
+                near = min(right, key=lambda e: abs(e[2] - d[2]), default=None)
+                if near and abs(near[2] - d[2]) < 9:
+                    s.d.setdefault("garlands", []).append([r1(d[3]), 4.3, r1(d[4]), r1(near[3]), 4.3, r1(near[4])])
+        crowd, m = list(people), 0
+        for k, side, t, x, z in doors:  # they stand before their doors, and look at the street
+            a, b = s.way[k], s.way[k + 1]
+            n = math.hypot(b[0] - a[0], b[1] - a[1])
+            u = ((b[0] - a[0]) / n, (b[1] - a[1]) / n)
+            q = (-u[1] * side, u[0] * side)
+            for r in range(rows):
+                off = (r - (rows - 1) / 2) * 1.7 + (0.3 if m % 2 else -0.2)
+                px, pz = x + u[0] * off - q[0] * (0.7 + 0.35 * (m % 3)), z + u[1] * off - q[1] * (0.7 + 0.35 * (m % 3))
+                look = crowd[m % len(crowd)]
+                m += 1
+                look, _, tint = look.partition(":")
+                s.d["folk"].append({"at": [r1(px), r1(pz)], "yaw": round(math.degrees(math.atan2(-q[0], -q[1]))) % 360, "look": look, **({"tint": tint} if tint else {}), "clip": "Idle", "when": when or []})
 
     def _settle(s, mid, half):
         for i, kind, size in s.wanted:

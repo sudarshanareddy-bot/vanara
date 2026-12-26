@@ -347,12 +347,96 @@ func find(part: String, p: Vector3, lo: float, hi: float) -> Vector2:
 	return Vector2(best, atan2(way.dot(top), way.dot(side)))
 
 
+## Where he came up: the paving is broken open, slabs stand on end, and the sea boils round
+## his neck. They burst up with him.
+const BOIL := """
+shader_type spatial;
+render_mode cull_disabled;
+uniform sampler2D foam : repeat_enable, filter_linear_mipmap;
+varying vec2 at;
+void vertex() {
+	at = VERTEX.xz;
+	VERTEX.y += (0.09 * sin(at.x * 2.3 + TIME * 3.1) + 0.08 * sin(at.y * 2.9 - TIME * 2.6)) * smoothstep(4.4, 3.0, length(at));
+}
+void fragment() {
+	float r = length(at);
+	float turn = atan(at.y, at.x) + TIME * 0.35;
+	vec2 q = vec2(turn * 1.6, r * 0.6 - TIME * 0.45); // it wells up at his neck and runs outwards
+	float a = texture(foam, q * vec2(0.5, 0.4)).r;
+	float b = texture(foam, q * vec2(1.1, 0.7) + 0.4).r;
+	float net = 1.0 - smoothstep(0.02, 0.1, abs(a - b));
+	float white = clamp(max(net * 0.8, smoothstep(0.5, 0.68, a * 0.5 + b * 0.5)) + smoothstep(2.7, 2.05, r) * 0.8, 0.0, 1.0);
+	ALBEDO = mix(vec3(0.02, 0.11, 0.13), vec3(0.78, 0.86, 0.86), white);
+	ROUGHNESS = mix(0.12, 0.8, white);
+	SPECULAR = 0.5;
+}
+"""
+var _breach: Node3D
+var _burst := 0.0
+
+
+func _break_open(dt: float) -> void:
+	var boss := get_parent() as SliceBoss
+	if _breach == null:
+		_breach = Node3D.new()
+		_breach.top_level = true
+		add_child(_breach)
+		_breach.global_position.y = boss.level.height_at(boss.position.x, boss.position.z)
+		var water := MeshInstance3D.new()
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for i in 32: # a flat ring, so that nothing shows through his neck
+			for k in 4:
+				var pts := []
+				for c in [[0, 0], [0, 1], [1, 0], [1, 0], [0, 1], [1, 1]]:
+					pts.append(Vector3.RIGHT.rotated(Vector3.UP, TAU * (i + c[0]) / 32.0) * (0.2 + (k + c[1]) * 1.0))
+				for q: Vector3 in pts:
+					st.set_normal(Vector3.UP)
+					st.add_vertex(q)
+		water.mesh = st.commit()
+		var m := ShaderMaterial.new()
+		m.shader = Shader.new()
+		m.shader.code = BOIL
+		m.set_shader_parameter("foam", SliceArena._smoke())
+		water.material_override = m
+		water.set_meta("dressed", true)
+		water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		water.position.y = 0.14
+		_breach.add_child(water)
+		var stone := SliceCauseway.stone(boss.level)
+		stone.set_shader_parameter("tide", -0.35 + _breach.global_position.y)
+		var block := SliceCauseway._block()
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 58
+		for i in 26:
+			var b := MeshInstance3D.new()
+			b.mesh = block
+			b.material_override = stone
+			b.set_meta("dressed", true) # stone of the bridge, not part of his body
+			var inner := i < 15
+			var a := TAU * (i / 15.0 if inner else (i - 15) / 11.0) + rng.randf_range(-0.14, 0.14)
+			var r := rng.randf_range(3.55, 3.95) if inner else rng.randf_range(4.6, 5.1)
+			var size := Vector3(rng.randf_range(1.3, 2.0), rng.randf_range(0.4, 0.55), rng.randf_range(1.1, 1.6)) if inner else Vector3(rng.randf_range(0.8, 1.5), 0.4, rng.randf_range(0.7, 1.2))
+			var out := Vector3(sin(a), 0, cos(a))
+			# pushed up from below: the edge towards him stands high
+			var lean := rng.randf_range(0.35, 0.8) if inner else rng.randf_range(0.06, 0.2)
+			b.transform = Transform3D(Basis(out.cross(Vector3.UP).normalized(), -lean) * Basis(Vector3.UP, a + rng.randf_range(-0.25, 0.25)) * Basis.from_scale(size), out * r + Vector3(0, 0.12 if inner else -0.08, 0))
+			_breach.add_child(b)
+	_breach.global_position = Vector3(boss.position.x, _breach.global_position.y, boss.position.z)
+	var was := _burst
+	_burst = move_toward(_burst, 1.0 if position.y > -9.0 else 0.0, dt * 4.0)
+	_breach.visible = _burst > 0.0
+	if _burst != was:
+		_breach.scale = Vector3(1, maxf(0.02, _burst), 1)
+
+
 func tick(dt: float, state: String, st_t: float, wind: float) -> void:
 	_t += dt
+	_break_open(dt)
 	down = move_toward(down, _want, dt * (4.5 if _want > down else 1.1))
 	var root := get_parent() as Node3D
 	var f := Vector3(sin(root.rotation.y), 0, cos(root.rotation.y))
-	var base := Vector3(root.position.x, SliceCountry.WATER - 3.0 + position.y, root.position.z)
+	var base := Vector3(root.position.x, -4.9 + position.y, root.position.z)
 	var rear := clampf(st_t / wind, 0, 1) if state == "palm" else 0.0
 	var top := base + Vector3(0, 11.5 + rear * 2.0 + sin(_t * 0.9) * 0.5, 0) + f * (2.0 - rear * 2.5) + f.cross(Vector3.UP) * sin(_t * 0.6) * 1.2
 	var nose := top + f * 3.2 + Vector3(0, -1.0 + sin(_t * 1.3) * 0.2, 0)

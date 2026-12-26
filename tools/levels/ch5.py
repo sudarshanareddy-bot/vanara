@@ -8,11 +8,11 @@ ARMY = "runner:c0a070 jambavan:c8a080 chapala:e8703c runner:f0d890 runner:b8a0c8
 FIELD = dict(realm="field")
 
 
-def gate(L, i, dz=17):
+def gate(L, i, dz=17, size=1.0):
     """The southern gate of Lanka behind station i."""
-    L.build("lanka_gate", i, 0, dz, 3.14 if dz > 0 else 0.0, 1.0)
-    for x in (-13.6, 13.6, 23.4, -23.4):
-        L.build("lanka_wall", i, x, dz, 3.14 if dz > 0 else 0.0, 1.0)
+    L.build("lanka_gate", i, 0, dz, 3.14 if dz > 0 else 0.0, size)
+    for x in (-13.6, 13.6, 23.4, -23.4) if size == 1.0 else [q * side for q in (13.6, 23.4, 33.2, 43.0, 52.8) for side in (-1, 1)]:
+        L.build("lanka_wall", i, round(x * size, 1), dz, 3.14 if dz > 0 else 0.0, size)
 
 
 @level
@@ -193,12 +193,12 @@ def wings():
              fx=[[0.1, "sound:wind", 2.0, 0.9], [0.8, "leaves", [0, 1.2, 1], 2.4], [1.8, "dust", [-3, 0.3, 3], 2.4], [2.6, "leaves", [1, 1.5, -2], 2.4], [3.2, "sound:conch", -10.0, 0.8]], says=("Vibhishana", "The wind! Look to the sun!")),
         shot(3.4, [-0.9, 0.9, -6.6], [0.4, 7.5, 12], to=[-0.8, 0.9, -6.0], till=[0, 2.6, 2.4], fov=54, do={**lying, "garuda": {"clip": "flap", "go": [0, 0.02, 2.4], "over": 2.9}, **near_},
              fx=[[2.2, "dust", [0, 0.2, 2.9], 3.0], [2.5, "sound:slam", -6.0, 0.6], [2.7, "dust", [1.5, 0.2, 2.0], 2.4], [2.8, "leaves", [0, 1, 1.5], 2.0]]),
-        shot(4.0, [0.2, 0.75, -5.4], [0, 1.0, 0.5], to=[0.2, 0.7, -4.9], till=[0, 1.9, 2.0], fov=52, do={**lying, "garuda": {"clip": "spread"}, "snakes": {"show": False}, "snakes2": {"show": False}, **near_,
+        shot(4.0, [0.2, 0.75, -6.0], [0, 1.65, 0.5], to=[0.2, 0.7, -5.5], till=[0, 2.1, 2.0], fov=54, do={**lying, "garuda": {"clip": "spread"}, "snakes": {"show": False}, "snakes2": {"show": False}, **near_,
                  "one": {"show": True, "go": [-15, 0, -2.6], "over": 7.0, "ease": False}, "two": {"show": True, "go": [15, 0, -4.0], "over": 7.0, "ease": False}, "three": {"show": True, "go": [2.6, 0, -15], "over": 6.5, "ease": False}, "four": {"show": True, "go": [-5, 0, -14], "over": 7.0, "ease": False}},
              fx=[[0.1, "sound:ignite", -8.0, 0.6]], says=("", "The serpents that had bound the sons of Dasharatha saw him, and fled.")),
         shot(5.0, [3.1, 1.15, -1.4], [0, 0.75, 0.1], to=[2.8, 1.05, -1.6], fov=42, do={**lying, "garuda": {"clip": "bow"}, "one": {"show": False}, "two": {"show": False}, "three": {"show": False}, "four": {"show": False}},
              fx=[[1.0, "sound:bell", -6.0, 0.8], [1.2, "gold", [-0.95, 0.35, -0.3], 0.8], [1.9, "gold", [0.95, 0.35, -0.3], 0.8], [2.0, "sound:bell", -6.0, 1.0]], says=("", "He bent over them and touched their faces, and every wound was closed.")),
-        shot(4.6, [-2.8, 1.3, -5.4], [0, 1.2, -1.2], to=[-2.5, 1.4, -5.0], till=[0, 1.7, 0], fov=46, do={**him, "rama": {"fallen": 0, "hands": {}}, "lakshmana": {"fallen": 0, "hands": {}}, "vibhishana": {"eyes": [0, 1.7, -2]}, "angada": {"eyes": [0, 1.7, -2]}}, fx=[[2.6, "petals"]]),
+        shot(4.6, [-3.0, 1.3, -6.1], [0, 1.6, -0.8], to=[-2.7, 1.4, -5.6], till=[0, 1.9, 0], fov=48, do={**him, "rama": {"fallen": 0, "hands": {}}, "lakshmana": {"fallen": 0, "hands": {}}, "vibhishana": {"eyes": [0, 1.7, -2]}, "angada": {"eyes": [0, 1.7, -2]}}, fx=[[2.6, "petals"]]),
         shot(5.0, [-2.2, 1.75, 0.7], ["rama", 0, 1.72, 0], to=[-2.0, 1.75, 0.45], fov=34, speaker="rama", do={"rama": {"face": [0, 3], "eyes": [0, 4.0, 2.4]}, "lakshmana": {"face": [0, 3], "eyes": [0, 4.0, 2.4]}}, says=("Rama", "Who are you, shining one, who comes with the strength of the wind and with a father's hands?")),
         shot(6.6, [1.9, 2.0, -1.6], ["garuda", 0, 1.62, 0.5], to=[1.6, 2.1, -1.2], fov=40, do=him, says=("Garuda", "I am your friend, Rama. I am your own breath, that walks outside you. When the war is won, you will understand.")),
         shot(6.4, [-3.9, 1.95, -4.7], ["garuda", 0, 1.35, 0.3], to=[-3.7, 1.95, -4.4], fov=42, do={"garuda": {"clip": "spread", "face": "angada"}, "angada": {"face": "garuda", "eyes": [0, 3.6, 2.4]}}, says=("Garuda", "And you, who climbed a cliff in the night for my little ones. Spread your wings. The sky is not yet clean.")),
@@ -257,7 +257,7 @@ def vajra():
         ("angada", "He wore a woman's face once, in a hermit's house. There is a debt here older than this war."),
     ], calls="My prince. Nila came to the watch at dawn. It was not Nila.")
     L.ally("chapala")
-    L.step("alike", "nilas", "Three Faces of Nila", 1, "Find the real Nila", look="chapala", tint="e8703c", verb="Put a hand on his shoulder", right="My prince! Strike him, not me! I am Nila!", wrong="Come closer, my prince. Closer.",
+    L.step("alike", "nilas", "Three Faces of Nila", 1, "Find the real Nila", look="chapala", tint="e8703c", who="nila", verb="Put a hand on his shoulder", right="My prince! Strike him, not me! I am Nila!", wrong="Come closer, my prince. Closer.",
            rounds=[{"at": [L.at(1, -3, 2), L.at(1, 0, 4), L.at(1, 3, 2)], "sign": "shadow", "foes": [["warrior"] + L.at(1, -4, 4), ["scout"] + L.at(1, 4, 4)]}, {"at": [L.at(1, -4, 1), L.at(1, -1.5, 4), L.at(1, 1.5, 4), L.at(1, 4, 1)], "sign": "smoke", "foes": [["brute"] + L.at(1, 0, -4), ["warrior"] + L.at(1, -5, 4)]}], intro="Three men stand at the post, and all of them are Nila. But a borrowed face is made of smoke.", done=("This is Nila", "\"One more moment,\" he says, \"and I would have doubted it myself.\""))
     L.step("line", "gateline", "The Line at the Gate", 2, "Break the enemy line", **{"from": L.at(1, 0, 4), "to": L.at(3, 0, -12)}, wide=12, kinds=["warrior", "scout", "warrior", "archer", "brute"], most=4, need=11, done=("Their line breaks open", "At the end of it stands a chariot, and on it someone is smiling. His teeth flash like lightning."))
     L.boss("vajradamshtra", 3, "Defeat Vajradamshtra", lamp="rocks", ring=14.5)
@@ -273,9 +273,12 @@ def vajra():
 @level
 def giant_walks():
     L = Level("c5_76_rally", 76, 5, "Kumbhakarna Awakes", [(0, 0, 9), (12, 20, 8), (0, 38, 9), (-14, 54, 8), (0, 72, 10)], realm="field", sky=("morning", "clouds"),
-              source="Valmiki, Yuddha Kanda 60 and 66", intro="Kumbhakarna has stepped over the wall of Lanka. He is as tall as a mountain, and the whole host is fleeing from him.", goal="Stop the retreat")
+              source="Valmiki, Yuddha Kanda 60 and 66", intro="Behind the wall of Lanka Kumbhakarna has risen, as tall as a mountain, and the whole host is fleeing from him.", goal="Stop the retreat")
     L.film("opening", ("ravana", [0.5, 0.5, 0.6], [0.5, 0.45, 0.9], "Valmiki, Yuddha Kanda 60", "Ravana had a brother who slept for six months at a time. They woke him with drums and conches, and drove a thousand elephants over his body. At last his eyes opened, like two suns."))
-    gate(L, 4, 22)
+    gate(L, 4, 22, 0.46)
+    L.d["looms"] = {"who": "kumbhakarna", "face": [0, 0], "at": [[[], [-14, 120]], [["done:rally1"], [-14, 111]], [["done:cover"], [-14, 104]], [["done:rally2"], [-14, 98.6]]]}
+    L.d["rout"] = {"n": 7, "way": [0, -1], "when": ["done:t_run", "!entered:wall"], "turned": ["done:rally2"]}
+    moments.giant_rises(lambda cast, shots, **k: L.scene("rises", "The Mountain That Walks", 0, cast, shots, **k))
     L.lamp("rear", "The Rear of the Army", 0, 6, 1)
     L.lamp("mid", "The Trampled Field", 2, 6, -4)
     L.hazard("rocks", 2, 16, 1.8, 13, when=["done:t_run", "!done:wall"])
@@ -294,6 +297,7 @@ def giant_walks():
     L.step("line", "wall", "The Host Returns", 4, "Drive them back to the wall", **{"from": L.at(3, 0, 2), "to": L.at(4, 0, 8)}, wide=14, kinds=["warrior", "warrior", "archer", "scout", "brute"], most=5, need=13, begin=0.4, cries=["For our children!", "Stand! Stand with Angada!", "Victory to Rama!"], done=("The ground shakes", "It is not the host. The host has fallen silent. All of them are looking up."))
     L.ending("They Stood", "Before them the giant bends down, to see who it is that does not flee from him.")
     L.film("ending", ("kishkindha", [0.5, 0.5, 0.5], [0.5, 0.45, 0.9], "Valmiki, Yuddha Kanda 67", "The giant struck down Sugriva and bore him off towards Lanka in triumph. But Sugriva woke. He tore the giant's ears and nose with claws and teeth, broke from his grip, and sprang back into the sky to Rama. Kumbhakarna turned round, red with blood."))
+    moments.giant_bends(lambda cast, shots, **k: L.epilogue(4, cast, shots, **k))
     L.temples((1, "hero_stone", 1.2), (2, "tower_c"), (4, "lion_guard", 1.2))
     return L
 

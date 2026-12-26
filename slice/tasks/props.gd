@@ -161,7 +161,7 @@ static func parts(kind: String) -> Array:
 			return out
 		"boat": # a long black raiding boat: high stem and stern, benches, oars shipped
 			return [["hull", [4.6, 1.3, 0.75], [0, 0.0, 0], DARK.lerp(WOOD, 0.45), [0, 0, 4]], ["box", [1.05, 0.06, 0.26], [0, 0.5, -0.8], WOOD, []], ["box", [1.15, 0.06, 0.26], [0, 0.48, 0.1], WOOD, []], ["box", [1.0, 0.06, 0.26], [0, 0.5, 1.0], WOOD, []],
-				["rod", [0.03, 0.03, 2.9], [0.28, 0.6, 0.1], WOOD.lightened(0.1), [90, 6, 0]], ["rod", [0.03, 0.03, 2.9], [-0.3, 0.6, 0.0], WOOD.lightened(0.1), [90, -5, 0]], ["ball", [0.14, 0.3], [0, 1.5, 2.36], RED, []]]
+				["rod", [0.03, 0.03, 2.9], [0.28, 0.6, 0.1], WOOD.lightened(0.1), [90, 6, 0]], ["rod", [0.03, 0.03, 2.9], [-0.3, 0.6, 0.0], WOOD.lightened(0.1), [90, -5, 0]]]
 		"wreck":
 			return [["box", [1.6, 0.18, 0.5], [0, 0.2, 0], WOOD, [0, 20, 12]], ["box", [1.2, 0.14, 0.4], [0.3, 0.42, 0.2], DARK, [10, -30, -8]], ["rod", [0.06, 0.06, 1.6], [-0.3, 0.6, 0], DARK, [0, 0, 55]]]
 		"plate":
@@ -174,6 +174,8 @@ static func parts(kind: String) -> Array:
 
 
 static func make(kind: String, glow := false) -> Node3D:
+	if kind == "child" and PolyGame.on:
+		return SliceKid.new()
 	var root := Node3D.new()
 	if kind in ["banner", "black_banner"]:
 		root.add_child(SliceBanner.make("rama" if kind == "banner" else "lanka"))

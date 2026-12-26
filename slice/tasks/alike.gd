@@ -6,6 +6,7 @@ extends SliceTask
 ## looks for is the only one who will not look at him. Surya's beam and Indra's light
 ## burn the false ones away. Greeting a false one wakes rakshasas.
 ## rounds: [{"at": [[x, z], ...], "sign": "shadow", "foes": [[kind, x, z], ...]}]
+## who: the one of the book of characters they all look like.
 ## look: runner, chapala, hanuman, jambavan, or a name from props.gd (plate, chest).
 
 var round_ := 0
@@ -41,6 +42,7 @@ func _lay() -> void:
 		var at := _at(r.at[i])
 		if d.look in SliceVanara.LOOKS:
 			var v := SliceVanara.new()
+			v.set_meta("who", d.get("who", ""))
 			add_child(v)
 			v.setup(d.look, Color(d.tint))
 			n = v

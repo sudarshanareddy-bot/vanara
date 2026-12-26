@@ -10,7 +10,7 @@
 	"source": "Valmiki, Yuddha Kanda 22",
 	"goal": "Lay the first piers",
 	"seed": 154,
-	"realm": "bridge",
+	"realm": "causeway",
 	"start": [0, 0],
 	"trail": [
 		[0, 0, 0, 0, 5.8],
@@ -164,7 +164,23 @@
 		}
 	],
 	"gift": "vishvakarma",
-	"land": {"middle": [0, 38.0], "half": [17, 60.0]},
+	"land": {
+		"middle": [0, 38.0],
+		"half": [17, 60.0],
+		"road": [
+			[0, -100, 5.5],
+			[0, -13, 5.5],
+			[0, 0, 8.6],
+			[0.0, 10.0, 4.6],
+			[0, 20, 6.6],
+			[1.5, 29.0, 4.6],
+			[3, 38, 8.6],
+			[0.0, 47.0, 4.6],
+			[-3, 56, 7.6],
+			[-1.5, 66.0, 4.6],
+			[0, 76, 10.2]
+		]
+	},
 	"ending": {
 		"title": "THE FIRST DAY",
 		"text": "\"Fourteen yojanas,\" says Nala, and wipes his eyes. \"Eighty-six are left. Bring me the next mountain.\"",

@@ -1,14 +1,20 @@
 """Chapter 4, The Bridge: an army builds a road across the sea in five days."""
-from kit import level, Level, MAHENDRA, LANKA
+from kit import level, Level, MAHENDRA, LANKA, r1
 import moments
 
 PIER = [(0, 0, 8), (0, 20, 6), (3, 38, 8), (-3, 56, 7), (0, 76, 9)]
 
 
-def span(L, wide=17, more=22):
-    """The bridge: a long, narrow road of stones with the sea on every side."""
+def span(L, wide=17, more=22, ends=None, last=1.2):
+    """The bridge: a road of stones, narrow between the piers, wider where there is fighting,
+    with the sea on both sides. ends: what lies at its far end, [[x, z, half as wide], ...]."""
     zs = [w[1] for w in L.way]
-    L.d["land"] = {"middle": [0, (min(zs) + max(zs)) / 2], "half": [wide, (max(zs) - min(zs)) / 2 + more]}
+    road = [[0, zs[0] - 100, 5.5], [0, zs[0] - 13, 5.5]]
+    for a, b in zip(L.way, L.way[1:] + [None]):
+        road.append([a[0], a[1], a[2] + (0.6 if b else last)])
+        if b:
+            road.append([r1((a[0] + b[0]) / 2), r1((a[1] + b[1]) / 2), 4.6])
+    L.d["land"] = {"middle": [0, (min(zs) + max(zs)) / 2], "half": [wide, (max(zs) - min(zs)) / 2 + more], "road": road + (ends or [])}
     L.d["scatter_hills"] = False
 
 
@@ -156,7 +162,7 @@ def quarry():
 
 @level
 def plan():
-    L = Level("c4_54_plan", 54, 4, "The First Stone", PIER, realm="bridge", sky=("day", "clear"), source="Valmiki, Yuddha Kanda 22", gift="vishvakarma",
+    L = Level("c4_54_plan", 54, 4, "The First Stone", PIER, realm="causeway", sky=("day", "clear"), source="Valmiki, Yuddha Kanda 22", gift="vishvakarma",
               intro="Nala has drawn a line in the sand. At one end of it stands the army of Rama. At the other end is Sita.", goal="Lay the first piers")
     span(L)
     L.lamp("shore", "Where the Bridge Begins", 0, 5, 1)
@@ -227,9 +233,9 @@ def squirrel():
 
 @level
 def whirlpool():
-    L = Level("c4_58_whirlpool", 58, 4, "The Mouth of the Sea", [(0, 0, 7), (2, 20, 6), (-2, 38, 7), (2, 54, 6), (0, 78, 14)], realm="bridge", sky=("evening", "clouds"), source="Side story", gift="ocean",
+    L = Level("c4_58_whirlpool", 58, 4, "The Mouth of the Sea", [(0, 0, 7), (2, 20, 6), (-2, 38, 7), (2, 54, 6), (0, 78, 14)], realm="causeway", sky=("evening", "clouds"), source="Side story", gift="ocean",
               intro="On the third day the sea opens like a mouth, and begins to swallow the bridge.", goal="Reach the broken span")
-    span(L, 19, 26)
+    span(L, 24, 26, last=4.0)
     L.film("opening", ("search", [0.6, 0.5, 0.5], [0.5, 0.45, 0.9], "Valmiki, Yuddha Kanda 22", "On the second day they built twenty yojanas. A storm broke the work, and they bound it together again with their own hands. On the third day the water before them began to turn."))
     L.lamp("span", "The Third Day's Span", 0, 5, 1)
     L.lamp("edge", "The Edge of the Whirl", 3, 4.5, -2)
@@ -252,9 +258,9 @@ def whirlpool():
 
 @level
 def shore():
-    L = Level("c4_60_shore", 60, 4, "The Far Shore", [(0, 0, 7), (2, 24, 6), (-2, 48, 7), (2, 72, 7), (0, 96, 10), (4, 118, 9)], realm="bridge", sky=("dusk", "mist"), source="Valmiki, Yuddha Kanda 22 and 24, and a side story", gift="ocean",
+    L = Level("c4_60_shore", 60, 4, "The Far Shore", [(0, 0, 7), (2, 24, 6), (-2, 48, 7), (2, 72, 7), (0, 96, 10), (4, 118, 9)], realm="causeway", sky=("dusk", "mist"), source="Valmiki, Yuddha Kanda 22 and 24, and a side story", gift="ocean",
               intro="On the fifth day the last stones are laid, in mist. Then the mist lifts.", goal="Be the first to set foot on Lanka")
-    span(L, 21, 24)
+    span(L, 60, 24, ends=[[4, 124, 40], [4, 260, 160]])
     L.d["sky"] = {"time": "morning", "weather": "mist", "changes": []}
     L.d["landfall"] = 86.0  # here the bridge ends and the red sand of Lanka begins
     L.lamp("fog", "The Fifth Day", 0, 5, 1)

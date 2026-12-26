@@ -699,7 +699,7 @@ func tick(dt: float) -> void:
 				stuck_t += dt
 			var stands: bool = m.state == "ground" and m.floor_kind in ["land", "box"]
 			if kind != "brute" and leap_cd <= 0.0 and stands and stuck_t > 0.7 and dist < 13.0 and absf(above) < 11.0 and level.world.grad(position.x, position.z).length() < 1.0:
-				var land := hero.position - to_hero.normalized() * 1.3
+				var land: Vector3 = level.world.collide(hero.position - to_hero.normalized() * 1.3, radius).p # never into a wall
 				land.y = level.world.floor_at(land + Vector3(0, 0.6, 0), 0.0, false).y
 				if absf(land.y - hero.position.y) < 0.8:
 					_start_leap(land)

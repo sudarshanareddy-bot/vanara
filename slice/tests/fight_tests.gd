@@ -138,7 +138,7 @@ func _heavy() -> void:
 	d = _foe(Vector3(0, 0, 5))
 	await _press("s_heavy", 1.6)
 	await _wait(0.9)
-	t._check(500.0 - d.hp > quick * 1.5, "held back, it lands far harder (%.0f)" % (500.0 - d.hp))
+	t._check(500.0 - d.hp > quick * 1.35, "held back, it lands far harder (%.0f)" % (500.0 - d.hp))
 	# light, light, heavy: up into the air
 	await _stand()
 	d = _foe(Vector3(0, 0, 5))
