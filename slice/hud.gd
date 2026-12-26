@@ -1247,6 +1247,7 @@ func _draw_stealth() -> void:
 			var way := to.normalized()
 			SliceChart._arrow(draw_layer, me + way * wide_, way, 11.0 + 5.0 * d.aware, col)
 	var show: bool = h.takedown.is_empty() and h.crouching or most > 0.05 or sought
+	show = show and level.quarry() == null # he hunts now, he does not hide
 	_eye = move_toward(_eye, 1.0 if show else 0.0, 0.08)
 	if _eye > 0.0:
 		var word := "In the open"
@@ -1272,7 +1273,7 @@ func _draw_stealth() -> void:
 			open = maxf(open, 0.6 + most * 0.4)
 			word = "Noticed" if most >= SliceSenses.SUSPECT else word
 		elif sought:
-			word += "  ·  they are searching"
+			word = word if h.hidden() else "They are searching"
 		col.a = _eye
 		var c := Vector2(draw_layer.size.x * 0.5, draw_layer.size.y - 52.0)
 		var wide := font_body.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, 23).x

@@ -306,11 +306,11 @@ def spy():
     # over the houses by the way to the yard, down across the street, over two more, and back along the road
     path = [[2, 40]] + L.roofs((0, 47), (-1, 64), "cac", -1) + [[3, 72.5], [11, 77]] + L.roofs((17, 84.5), (13.5, 93), "ca", -1) + [[6, 98]] + L.road(6, 3)[1:]
     L.step("chase", "roofs", "The Chase", 2, "Catch the spy", at=L.at(2), kind="scout", who="The false servant", pace=5.0, blows=3, sky={"time": "night", "weather": "monsoon"},
-           path=path, ambush=[[7, "warrior"] + L.at(4, 7, 5), [len(path) - 9, "scout"] + L.at(6, -6, 0)],
+           path=path, ambush=[[len(path) - 9, "scout"] + L.at(6, -6, 0)],
            says="You have your father's eyes, prince. He did not see me either.", away="He is gone. But he must come back to the potters' yard for what he hid there",
            done=("Lightning", "The lightning shows his shadow on the wall. It has wings."))
-    L.fight("trap", "Ambush in the Yard", 4, "warrior sorcerer scout warrior", "Defeat the rakshasas", done=("They were waiting for him", "He meant to carry the secrets of Kishkindha to Lanka this very night."))
-    L.fight("cornered", "Under the North Wall", 6, "scout warrior archer warrior brute", "Follow the spy to the north wall", done=("There is no way out", "He turns, and is not afraid. He looks at you with something like sorrow."))
+    L.fight("trap", "Ambush in the Yard", 4, "warrior sorcerer scout warrior", "Defeat the rakshasas", late=True, done=("They were waiting for him", "He meant to carry the secrets of Kishkindha to Lanka this very night."))
+    L.fight("cornered", "Under the North Wall", 6, "scout warrior archer warrior brute", "Follow the spy to the north wall", late=True, done=("There is no way out", "He turns, and is not afraid. He looks at you with something like sorrow."))
     L.stand("shuka", 6, 0, 5)
     L.scene("name", "A Name", 6, {
         "angada": {"at": [0, 0.4], "face": [0, 4]}, "shuka": {"look": "runner", "at": [0, 3.6], "face": [0, 0]}, "chapala": {"at": [-2.0, -1.2], "face": [0, 4]}, "bird": {"look": "parrot", "at": [0, 1.3, 3.6], "face": [6, 14], "hidden": True, "clip": "flap"},

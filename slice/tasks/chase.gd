@@ -21,6 +21,7 @@ var _bird: SliceVanara
 var _air := 0.0 ## his way through the air: up, and now and then down
 var _seen := 0 ## blows that counted
 var _smart := 0.0 ## a blow still smarts: he is quick and high
+var _wait := 0.0 ## he has stood at a roof's edge this long, looking back
 var _spring := 0.0 ## until he can leap again
 var _helpers: Array = []
 
@@ -104,6 +105,12 @@ func tick(dt: float) -> bool:
 	if runner.state == "leap":
 		return true
 	if Vector2(to.x, to.z).length() < 1.1 and (d.bird or absf(to.y) < 1.5):
+		# before each leap he looks back: whoever follows does not lose him from sight
+		runner.looks_back = _wait < 7.0 and far > 9.0 and _leg + 1 < d.path.size() and (_roof(_leg) > 0 or _roof(_leg + 1) == 1)
+		if runner.looks_back:
+			_wait += dt
+			return true
+		_wait = 0.0
 		_leg += 1
 		if _leg >= d.path.size():
 			_escape()
@@ -116,7 +123,11 @@ func tick(dt: float) -> bool:
 		runner._set_state("flee")
 	if d.bird:
 		_fly(dt)
-	elif runner.state == "flee" and _spring <= 0.0 and absf(runner.flee_to.y - runner.position.y) > 1.5 and (_roof(_leg) > 0 or runner.position.y > lv.height_at(runner.position.x, runner.position.z) + 1.5):
+	elif d.path.any(func(p): return p.size() > 2):
+		_count(dt)
+		if _smart > 0.0:
+			runner.speed = d.pace * 1.35
+	if not d.bird and runner.state == "flee" and _spring <= 0.0 and absf(runner.flee_to.y - runner.position.y) > 1.5 and (_roof(_leg) > 0 or runner.position.y > lv.height_at(runner.position.x, runner.position.z) + 1.5):
 		_leap()
 	if runner.hits_taken >= int(d.blows):
 		runner.die((runner.position - h.position).normalized())
@@ -132,8 +143,10 @@ func _flee() -> void:
 	runner.hits_taken = 0
 	_air = 0.0
 	_seen = 0
-	_smart = 0.0
+	_smart = 0.0 if d.bird else 2.2 # he has a start on Angada
 	runner.quarry = true
+	runner.looks_back = false
+	_wait = 0.0
 	runner.max_hp = 9999.0 # only the number of blows counts
 	runner.hp = 9999.0
 	runner.flee_to = _spot(0)
@@ -144,19 +157,25 @@ func _flee() -> void:
 		lv.hud.say(d.who, d.says, 3.0, runner)
 
 
+## One blow at a time: after it he tears himself loose and is quicker for a while.
+func _count(dt: float) -> bool:
+	_smart = maxf(0.0, _smart - dt)
+	var fresh := runner.hits_taken > _seen and _smart <= 0.0
+	if fresh:
+		_seen += 1
+		_smart = 1.7
+	runner.hits_taken = _seen
+	return fresh
+
+
 const HIGH := 3.1
 const SWOOP := 4.6 ## seconds from one swoop to the next
 
 func _fly(dt: float) -> void:
 	_air += dt
-	_smart = maxf(0.0, _smart - dt)
-	if runner.hits_taken > _seen:
-		if _smart <= 0.0:
-			_seen += 1
-			_smart = 1.7
-			_air = 0.0
-			SliceFx.burst(lv, runner.position + Vector3(0, 0.6, 0), "leaves", Vector3.UP, 0.8) # green feathers
-		runner.hits_taken = _seen
+	if _count(dt):
+		_air = 0.0
+		SliceFx.burst(lv, runner.position + Vector3(0, 0.6, 0), "leaves", Vector3.UP, 0.8) # green feathers
 	if _smart < 1.3 and runner.state != "flee": # he tumbles, he does not lie there like a man
 		runner.stop_action()
 		runner._set_state("flee")
