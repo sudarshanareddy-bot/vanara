@@ -36,7 +36,7 @@
 	},
 	"indrajit2": {
 		"_": "Nikumbhila: the banyan, and the plan of his fire altar on the ground.",
-		"wall": "rite", "pillar": "trunk", "at": [[-6.4, 6.4, 0.3, 0.95], [6.4, -6.4, 1.4, 0.95], [6.4, 6.4, 2.3, 0.9], [-6.4, -6.4, 0.9, 0.95]],
+		"wall": "rite", "pillar": "banyan", "at": [[-6.4, 6.4, 0.3, 0.95], [6.4, -6.4, 1.4, 0.95], [6.4, 6.4, 2.3, 0.9], [-6.4, -6.4, 0.9, 0.95]],
 		"floor": ["altar", [0.2, 0.02, 0.014], 0.75], "light": [1.0, 0.72, 0.55, 2.2], "round": [["banyan", 8, 8.5], ["black_standard", 4, 6.5]]
 	},
 	"mahaparshva": {

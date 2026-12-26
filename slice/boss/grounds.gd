@@ -35,6 +35,12 @@ static func _stuff(what: String) -> Material:
 			m.albedo_texture = load("res://slice/assets/env/granite/rock_boulder_dry_diff_1k.jpg")
 			m.albedo_color = Color(0.46, 0.37, 0.32)
 			m.uv1_scale = Vector3(2.2, 0.22, 2.2)
+		"bark":
+			m.albedo_texture = load("res://slice/assets/env/dead_tree_trunk/textures/dead_tree_trunk_diff_1k.jpg")
+			m.albedo_color = Color(1.0, 0.88, 0.8)
+			m.uv1_scale = Vector3(0.8, 0.45, 0.8)
+			m.vertex_color_use_as_albedo = true # dark in the furrows
+			m.roughness = 0.95
 		"stone", "wet", "black", "crystal":
 			m.albedo_texture = load("res://slice/assets/env/granite/rock_boulder_dry_diff_1k.jpg")
 			m.uv1_scale = Vector3.ONE * 0.5
@@ -117,6 +123,99 @@ static func turned(shape: Array, sides: int, rough: float, seed_: int, lean := V
 	st.generate_normals()
 	st.index()
 	return st.commit()
+
+
+## The trunk of a banyan: strands that came down as air roots and have grown together, with
+## deep furrows between them. shape as in turned(); each strand winds a little on its way up
+## and spreads into a root at the foot.
+static func _strands(shape: Array, many: int, seed_: int) -> ArrayMesh:
+	var r := RandomNumberGenerator.new()
+	r.seed = seed_
+	var strands := []
+	for i in many:
+		strands.append([TAU * i / many + r.randf_range(-0.25, 0.25), r.randf_range(0.28, 0.5), r.randf_range(-0.16, 0.16), r.randf_range(0.0, TAU), r.randf_range(0.86, 1.1)])
+	const SIDES := 56
+	const ROWS := 18
+	var from: float = shape[0][0]
+	var tall: float = shape[-1][0]
+	var pts := PackedVector3Array()
+	var shade := PackedColorArray()
+	for j in ROWS + 1:
+		var y := lerpf(from, tall, float(j) / ROWS)
+		var w: float = shape[-1][1]
+		for q in shape.size() - 1:
+			if y <= shape[q + 1][0]:
+				w = lerpf(shape[q][1], shape[q + 1][1], (y - shape[q][0]) / (shape[q + 1][0] - shape[q][0]))
+				break
+		var foot := 1.0 - smoothstep(-0.2, 1.3, y)
+		for i in SIDES:
+			var a := TAU * i / SIDES
+			var out := 0.0
+			for s in strands:
+				var d: float = angle_difference(s[0] + s[2] * y + sin(y * 1.1 + s[3]) * 0.12, a) / (s[1] * (1.0 - 0.35 * foot))
+				if absf(d) < 1.0:
+					out = maxf(out, sqrt(1.0 - d * d) * s[4])
+			var deep := 0.66 - 0.28 * foot
+			pts.append(Vector3(cos(a), 0, sin(a)) * w * (deep + (1.06 - deep) * out) + Vector3(0, y, 0))
+			shade.append(Color.WHITE * lerpf(0.34, 1.0, smoothstep(0.15, 0.8, out)))
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_smooth_group(0)
+	for j in ROWS:
+		for i in SIDES:
+			var n := (i + 1) % SIDES
+			for v: int in [j * SIDES + i, j * SIDES + n, (j + 1) * SIDES + n, j * SIDES + i, (j + 1) * SIDES + n, (j + 1) * SIDES + i]:
+				st.set_color(shade[v])
+				st.add_vertex(pts[v])
+	for i in SIDES: # over the top the strands close into a knuckle of wood
+		for v: Vector3 in [Vector3(0, tall + 0.12, 0), pts[ROWS * SIDES + i], pts[ROWS * SIDES + (i + 1) % SIDES]]:
+			st.set_color(Color(0.8, 0.8, 0.8))
+			st.add_vertex(v)
+	st.generate_normals()
+	st.index()
+	return st.commit()
+
+
+## A bough that bends, with leaves on it and roots hanging down; way: where it grows to.
+static func _bough(n: Node3D, p: Vector3, way: Vector3, reach: float, lift: Array, thick: float, r: RandomNumberGenerator) -> void:
+	for k in lift.size():
+		var q: Vector3 = p + way.rotated(Vector3.UP, r.randf_range(-0.5, 0.5)) * reach + Vector3(0, reach * lift[k] * r.randf_range(0.6, 1.4), 0)
+		_rod(n, p, q, thick, thick * 0.74, "bark")
+		thick *= 0.74
+		p = q
+		if k == 0:
+			continue
+		var clump := MeshInstance3D.new()
+		clump.mesh = _clump(r.randi() % 3)
+		clump.material_override = _clump_mat()
+		clump.position = p + Vector3(0, 0.3, 0)
+		clump.rotation.y = r.randf() * TAU
+		clump.scale = Vector3(1.0, 0.8, 1.0) * r.randf_range(0.85, 1.35)
+		n.add_child(clump)
+		for hang in 2:
+			var from := p + Vector3(r.randf_range(-0.5, 0.5), 0, r.randf_range(-0.5, 0.5))
+			_rod(n, from - Vector3(r.randf_range(-0.2, 0.2), from.y * r.randf_range(0.25, 0.75), 0), from, 0.012, 0.03, "bark")
+
+
+## All the rods of a tree in one mesh: a hundred roots would be a hundred things to draw.
+static func _join(n: Node3D) -> void:
+	var st := SurfaceTool.new()
+	for c in n.get_children():
+		if c is MeshInstance3D and c.mesh is CylinderMesh:
+			st.append_from(c.mesh, 0, c.transform)
+			n.remove_child(c)
+			c.free()
+	_put(n, st.commit(), "bark")
+
+
+## An air root that has reached the earth and become a stem: from a bough down to the ground, bent.
+static func _stem(n: Node3D, top: Vector3, foot: Vector3, thick: float, r: RandomNumberGenerator) -> void:
+	var p := foot - Vector3(0, 0.6, 0)
+	for k in 5:
+		var t := (k + 1) / 5.0
+		var q := foot.lerp(top, t) + (Vector3(r.randf_range(-0.09, 0.09), 0, r.randf_range(-0.09, 0.09)) if k < 4 else Vector3.ZERO)
+		_rod(n, p, q, thick * (1.5 - 0.6 * (t - 0.2) if k == 0 else 1.0), thick * (1.0 - 0.1 * k), "bark")
+		p = q
 
 
 static func _put(into: Node3D, mesh: Mesh, stuff: String, at := Vector3.ZERO, turn := Vector3.ZERO) -> MeshInstance3D:
@@ -245,6 +344,19 @@ static func pillar(kind: String, k: float, seed_: int) -> Node3D:
 				var a := TAU * i / 9.0
 				var rim := Vector3(cos(a) * 0.54, 4.0 * k, sin(a) * 0.54)
 				_rod(n, rim, rim + Vector3(r.randf_range(-0.12, 0.12), r.randf_range(0.05, 0.55), r.randf_range(-0.12, 0.12)), 0.16, 0.03, "char")
+		"banyan": # still living: strands grown together, boughs from its shoulders, roots that became stems
+			_put(n, _strands([[-1.0, 1.5], [0.05, 1.12], [0.55 * k, 0.78], [1.4 * k, 0.64], [2.6 * k, 0.6], [3.4 * k, 0.64], [4.05 * k, 0.72]], 9, seed_), "bark")
+			var r := RandomNumberGenerator.new()
+			r.seed = seed_
+			for i in 6:
+				var a := TAU * i / 6.0 + r.randf_range(-0.3, 0.3)
+				var way := Vector3(cos(a), 0, sin(a))
+				_bough(n, Vector3(0, k * r.randf_range(3.35, 3.85), 0) + way * 0.42, way, 0.95, [0.75, 0.55, 0.25, 0.0], 0.27, r)
+			for i in 4:
+				var a := TAU * i / 4.0 + r.randf_range(-0.4, 0.4)
+				var way := Vector3(cos(a), 0, sin(a))
+				_stem(n, way * 0.75 + Vector3(0, k * 3.7, 0), way * r.randf_range(0.95, 1.1), r.randf_range(0.07, 0.12), r)
+			_join(n)
 		"gold": # Maya's hall: sixteen-sided, with a lotus at its head
 			_put(n, turned([[-1.0, 0.95], [0.34 * k, 0.95], [0.42 * k, 0.82], [0.43 * k, 0.6], [3.3 * k, 0.56], [3.34 * k, 0.64], [3.46 * k, 0.64], [3.5 * k, 0.55], [3.85 * k, 0.78], [4.1 * k, 0.7]], 16, 0.0, 1, Vector2.ZERO, true), "gold")
 			for y in [0.7, 1.9, 3.1]:
@@ -289,28 +401,14 @@ static func _tall(kind: String, tall: float, r: RandomNumberGenerator) -> Node3D
 					var side := way.rotated(Vector3.UP, 0.7 if j else -0.7)
 					_rod(n, to, to + (side + Vector3(0, 0.35, 0)).normalized() * tall * 0.13, 0.045, 0.012, "char")
 		"banyan": # its boughs let down roots, and the roots become trunks
-			_put(n, turned([[-1.0, 1.4], [0.5, 1.0], [tall * 0.3, 0.72], [tall * 0.55, 0.6], [tall * 0.62, 0.3]], 11, 0.16, r.randi()), "char")
+			_put(n, _strands([[-1.0, 1.7], [0.2, 1.25], [1.2, 0.9], [tall * 0.35, 0.78], [tall * 0.55, 0.62], [tall * 0.64, 0.24]], 10, r.randi()), "bark")
 			for i in 8:
 				var a := TAU * i / 8.0 + r.randf_range(-0.3, 0.3)
 				var way := Vector3(cos(a), 0.0, sin(a))
-				var p := Vector3(0, tall * r.randf_range(0.34, 0.58), 0) + way * 0.3
-				var thick := 0.3
-				for k in 4: # a bough in four bends: up, out, and a little down again
-					var q := p + way.rotated(Vector3.UP, r.randf_range(-0.5, 0.5)) * tall * 0.15 + Vector3(0, tall * [0.13, 0.08, 0.02, -0.03][k] * r.randf_range(0.6, 1.4), 0)
-					_rod(n, p, q, thick, thick * 0.74, "char")
-					thick *= 0.74
-					p = q
-					if k > 0:
-						var clump := MeshInstance3D.new()
-						clump.mesh = _clump(r.randi() % 3)
-						clump.material_override = _clump_mat()
-						clump.position = p + Vector3(0, 0.3, 0)
-						clump.rotation.y = r.randf() * TAU
-						clump.scale = Vector3(1.0, 0.8, 1.0) * r.randf_range(0.85, 1.35)
-						n.add_child(clump)
-						for hang in 2:
-							var from := p + Vector3(r.randf_range(-0.5, 0.5), 0, r.randf_range(-0.5, 0.5))
-							_rod(n, from - Vector3(r.randf_range(-0.2, 0.2), from.y * r.randf_range(0.25, 0.75), 0), from, 0.012, 0.03, "char")
+				_bough(n, Vector3(0, tall * r.randf_range(0.34, 0.58), 0) + way * 0.3, way, tall * 0.15, [0.87, 0.53, 0.13, -0.2], 0.3, r)
+				if i % 2 == 0:
+					_stem(n, way * tall * 0.13 + Vector3(0, tall * 0.55, 0), way * r.randf_range(1.2, 1.7), r.randf_range(0.09, 0.16), r)
+			_join(n)
 		"standard", "black_standard": # a war standard: pole, cross-bar, long pennon, trident
 			_rod(n, Vector3(0, -1, 0), Vector3(0, tall, 0), 0.1, 0.07, "wood")
 			_rod(n, Vector3(-0.75, tall - 0.5, 0), Vector3(0.75, tall - 0.5, 0), 0.045, 0.045, "gold")

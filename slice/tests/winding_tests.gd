@@ -32,7 +32,7 @@ func _gallery(lv: SliceLevel) -> void:
 			n.name = what
 			lv.add_child(n)
 	var r := RandomNumberGenerator.new()
-	for k in ["trunk", "gold", "lanka", "stack", "crystal"]:
+	for k in ["trunk", "banyan", "gold", "lanka", "stack", "crystal"]:
 		put.call("pillar_" + k, SliceGrounds.pillar(k, 1.0, 3))
 	for k in ["dead_tree", "banyan", "standard", "black_standard", "spears", "teeth", "sea_rock", "gold_column"]:
 		put.call("tall_" + k, SliceGrounds._tall(k, 7.0, r))
