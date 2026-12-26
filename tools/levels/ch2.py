@@ -49,7 +49,7 @@ def cursed():
 def great_asura():
     L = Level("c2_20_asura", 20, 2, "The Sleeping Asura", [(0, 0, 7), (-10, 18, 6), (4, 34, 8), (12, 52, 6), (0, 78, 13)],
               realm="cursed", sky=("evening", "clouds"), source="Valmiki, Kishkindha Kanda 48", gift="agni",
-              intro="An asura sleeps among the dead trees. Neither gods nor men have dared to wake it.", goal="Find out what sleeps here")
+              intro="Among the dead trees sleeps an asura, one of the giants who once made war on the gods. No one has dared to wake it.", goal="Find out what sleeps here")
     L.lamp("camp", "The Dead Camp", 0, 5, 2)
     L.lamp("before", "Among the Uprooted Trees", 3, 5, -3)
     L.d["fallen"] += [L.at(2, -6, 4), L.at(3, -5, 3), L.at(1, 5, 2)]

@@ -134,7 +134,7 @@
 			"after": "hill",
 			"main": true,
 			"done": {"title": "The pyre is built", "lore": "His son built one side of it, and his brother the other."},
-			"items": [[-18, 60], [-14, 63], [-10, 55], [-17, 53]],
+			"items": [[-18, 60], [-14, 63], [-10, 55]],
 			"to": [[-6, 99, 0]],
 			"what": "sandalwood",
 			"name": "Sandalwood",
