@@ -437,11 +437,25 @@ func _take_hold(hit: Dictionary, stick: Vector3, at := Vector3.INF) -> bool:
 	_n = hit.n
 	if b.y1 - pos.y < 1.25:
 		var top := Vector3(pos.x, b.y1, pos.z) - _n * 0.75
-		if world.over_head(top, 1.7, b):
-			return false
+		var above := world.over_head(top, 1.7, b)
+		if above:
+			return _past_the_foot(above, stick)
 		_haul(top)
 		return true
 	_start_climb("wall", stick)
+	return true
+
+
+## A tower's foot is too narrow to stand on, the wall goes on above it: he
+## reaches over the moulding and takes hold of that wall.
+func _past_the_foot(wall: SliceWorld.Box, stick: Vector3) -> bool:
+	if wall.y1 - pos.y < 1.25 or wall.y0 - pos.y > 1.6:
+		return false
+	var q := wall.local(pos).abs() - wall.h
+	if maxf(q.x, q.y) > HOLD + 0.6 or not _round_the_eave(wall):
+		return false
+	_start_climb("wall", stick)
+	_eave = true
 	return true
 
 

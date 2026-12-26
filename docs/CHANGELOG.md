@@ -3,6 +3,11 @@
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
 
+## Round 29, 26 December, 11:50 (for the build after Combo Test 6)
+- The Ocean's Hold looks like sea: the wave that lifts the enemies was so covered in foam that it read as a white dome; now deep blue-green water with foam only on the crest and the edge.
+- Vayu's gust filmed again in a fight: it throws the whole group back, nothing changed.
+- Angada can climb the three new temple towers. Their foot is too narrow to stand on, and he slid along it instead of taking hold; now he reaches over it.
+
 ## Round 28, 26 December, 11:35 (for the build after Combo Test 6)
 - The ground slam of a club bearer is announced by the same charcoal and embers as a boss's, as wide as the shock runs, instead of a neon pink hoop.
 - When Angada is hit only the edges of the picture redden; before, the whole fight turned pink at every blow.
