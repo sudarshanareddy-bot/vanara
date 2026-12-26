@@ -11,7 +11,7 @@ Newest first. One entry for each round of work. "My choice" marks what Claude de
 - A card that tells how the last step ended no longer appears after the next step has begun.
 ## 26 December, evening: points of the review (for the next build)
 - **The First Stone (level 26):** a stone set down in the sea plunges, comes up again and rocks on the waves before it lies still.
-- **On the bridge** a wave no longer runs across the paving.
+- **On the bridge and on Lanka's shore** no foam lies on dry land any more, neither on the paving nor on the sand far from the water. On a beach the waves still run up.
 
 ## Round 35, 26 December: friends give Angada room
 

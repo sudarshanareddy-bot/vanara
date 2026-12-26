@@ -134,7 +134,7 @@ func _bank_mesh() -> ArrayMesh:
 	return out
 
 
-## How high the ground is, and how far each place in the water is from land.
+## How high the ground is, and how far each place in the water is from land (less than 0: how far inland).
 func _map() -> ImageTexture:
 	var w := lv.world
 	var nx := w.wide + 1
@@ -142,6 +142,22 @@ func _map() -> ImageTexture:
 	_off.resize(nx * nz)
 	for k in nx * nz:
 		_off[k] = 60.0 if w.heights[k] < SliceCountry.WATER else 0.0
+	_sweep(_off, nx, nz)
+	var inland := PackedFloat32Array() # and how far each place on land is from the water
+	inland.resize(nx * nz)
+	for k in nx * nz:
+		inland[k] = 60.0 if _off[k] == 0.0 else 0.0
+	_sweep(inland, nx, nz)
+	var data := PackedFloat32Array()
+	data.resize(nx * nz * 2)
+	for k in nx * nz:
+		data[k * 2] = w.heights[k]
+		data[k * 2 + 1] = _off[k] - inland[k]
+	return ImageTexture.create_from_image(Image.create_from_data(nx, nz, false, Image.FORMAT_RGF, data.to_byte_array()))
+
+
+## Fills in how far it is from each place to the nearest one that holds 0.
+static func _sweep(far: PackedFloat32Array, nx: int, nz: int) -> void:
 	for back in [false, true]: # one sweep each way finds the nearest land
 		for jj in nz:
 			var j: int = nz - 1 - jj if back else jj
@@ -150,26 +166,20 @@ func _map() -> ImageTexture:
 			for ii in nx:
 				var i: int = nx - 1 - ii if back else ii
 				var k := j * nx + i
-				var d := _off[k]
+				var d := far[k]
 				if d == 0.0:
 					continue
 				if near:
-					d = minf(d, _off[k + s] + 1.0)
+					d = minf(d, far[k + s] + 1.0)
 					if i > 0:
-						d = minf(d, _off[k + s - 1] + 1.414)
+						d = minf(d, far[k + s - 1] + 1.414)
 					if i < nx - 1:
-						d = minf(d, _off[k + s + 1] + 1.414)
+						d = minf(d, far[k + s + 1] + 1.414)
 				if back and i < nx - 1:
-					d = minf(d, _off[k + 1] + 1.0)
+					d = minf(d, far[k + 1] + 1.0)
 				elif not back and i > 0:
-					d = minf(d, _off[k - 1] + 1.0)
-				_off[k] = d
-	var data := PackedFloat32Array()
-	data.resize(nx * nz * 2)
-	for k in nx * nz:
-		data[k * 2] = w.heights[k]
-		data[k * 2 + 1] = _off[k]
-	return ImageTexture.create_from_image(Image.create_from_data(nx, nz, false, Image.FORMAT_RGF, data.to_byte_array()))
+					d = minf(d, far[k - 1] + 1.0)
+				far[k] = d
 
 
 ## Metres to dry land; 0 on it.
