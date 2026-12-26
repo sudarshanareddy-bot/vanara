@@ -170,12 +170,29 @@ func fair(d: Variant) -> bool:
 		and not d.state in ["dormant", "emerge", "blink", "stunned", "held", "pinned", "launched", "down", "yields", "leap", "lies", "carried"]
 
 
+## The one Angada is busy with: whom he aims at, or whoever stands before him.
+func busy_with() -> SliceDemon:
+	var h := lv.hero
+	if is_instance_valid(h.target) and not h.target.dead:
+		return h.target
+	var best: SliceDemon = null
+	var least := 3.4
+	for d in lv.demons:
+		if is_instance_valid(d) and not d.dead and d.visible and not d.unaware():
+			var far: float = d.position.distance_to(h.position) - d.radius
+			if far < least:
+				least = far
+				best = d
+	return best
+
+
 ## Whom should he fight? Whoever strikes at him first, then the nearest, but
-## not the one Angada is busy with if there is another.
+## not the one Angada is busy with, nor another friend's, if there is one left.
 func pick(a: SliceAlly, reach: float, but: SliceDemon = null) -> SliceDemon:
 	var h := lv.hero
 	var best: SliceDemon = null
 	var least := INF
+	var his := busy_with()
 	for d in lv.demons:
 		if not fair(d) or d == but:
 			continue
@@ -188,11 +205,11 @@ func pick(a: SliceAlly, reach: float, but: SliceDemon = null) -> SliceDemon:
 			cost -= 6.0
 		if d == a.foe:
 			cost -= 2.0
-		if is_instance_valid(h.target) and h.target == d:
-			cost += 7.0
+		if d == his:
+			cost += 30.0
 		for o in band:
 			if o != a and o.foe == d:
-				cost += 3.0
+				cost += 9.0
 		if d.kind == "archer" or d.kind == "spy": # they trouble him from afar
 			cost -= 2.5
 		if cost < least:
@@ -209,6 +226,39 @@ func shut_out(_a: SliceAlly) -> bool:
 		if m.d.type == "sneak" and not m.done and m.area_dist(lv.hero.position) < 3.0:
 			return true
 	return false
+
+
+## How badly he stands at p against d: 0 is well. Nobody stands between Angada and his
+## foe, before the camera, or in another friend's place.
+func ill_placed(a: SliceAlly, d: SliceDemon, p: Vector3) -> float:
+	var h := lv.hero
+	var bad := 0.0
+	bad += 2.0 * maxf(0.0, 2.1 - Vector2(p.x - h.position.x, p.z - h.position.z).length())
+	for o in band:
+		if o != a and o.state != "down":
+			bad += 1.5 * maxf(0.0, 1.9 - Vector2(p.x - o.position.x, p.z - o.position.z).length())
+	var eye := lv.cam.global_position
+	for who: Node3D in [d, h]: # does he hide one of them?
+		var line := Vector2(eye.x - who.position.x, eye.z - who.position.z).normalized()
+		var at := Vector2(p.x - who.position.x, p.z - who.position.z)
+		var along := at.dot(line)
+		if along > 0.0 and along < 3.5:
+			bad += 1.6 * maxf(0.0, 1.15 - absf(at.cross(line)))
+	return bad
+
+
+## The best place round d for him to strike from, not far from where he is.
+func place_at(a: SliceAlly, d: SliceDemon) -> Vector3:
+	var out: float = a.k.reach + d.radius - 0.75
+	var best := a.position
+	var least := INF
+	for i in 12:
+		var p := d.position + Vector3(out, 0, 0).rotated(Vector3.UP, i * TAU / 12.0)
+		var bad := ill_placed(a, d, p) * 3.0 + 0.5 * p.distance_to(a.position)
+		if bad < least and a._stand_there(p) != Vector3.INF:
+			least = bad
+			best = p
+	return best
 
 
 # ------------------------------------------------------------------ blows

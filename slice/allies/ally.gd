@@ -65,6 +65,9 @@ var _leap_cd := 0.0
 var _left := 0 ## stones still to come of a volley
 var _side := 1.0
 var _aside := false ## making room for Angada
+var _place := Vector3.ZERO ## where he means to stand against his foe
+var _place_t := 0.0
+var _ill := false ## he stands in somebody's way
 var _streak: SliceStreak ## what his weapon leaves in the air
 
 
@@ -385,16 +388,19 @@ func _fight(dt: float) -> void:
 	if absf(rise) > 2.2 or far > 9.0:
 		if _leap_cd <= 0.0 and (absf(rise) > 2.2 or far > 12.0) and bound_to(foe.position):
 			return
-	# not where Angada stands: he goes round the foe to the other side
-	var from_him := (position - lv.hero.position) * Vector3(1, 0, 1)
-	if from_him.length() < (1.8 if _cd > 0.15 else 1.35) and absf(rise) < 1.7:
-		var round_ := to.normalized().cross(Vector3.UP)
-		if round_.dot(from_him) < 0.0:
-			round_ = -round_
-		_walk(position + round_ * 2.0 + from_him.normalized(), k.speed * 0.7, dt)
+	# to a place where he is in nobody's way
+	_place_t -= dt
+	if _place_t <= 0.0:
+		_place_t = 0.35
+		_ill = band.ill_placed(self, foe, position) > (0.9 if _ill else 1.5)
+		if _ill or far > k.reach + foe.radius - 0.5:
+			_place = band.place_at(self, foe)
+	if _ill and absf(rise) < 1.7 and far < 6.0 and (_place - position).length() > 0.35:
+		var by := _round_him(_place)
+		_walk(by, k.speed * 0.75, dt)
 		return
 	if far > k.reach + foe.radius - 0.5:
-		_walk(foe.position, k.speed * (1.0 if _cd < 0.6 or far > 4.5 else 0.45), dt)
+		_walk(_place if far < 6.0 else foe.position, k.speed * (1.0 if _cd < 0.6 or far > 4.5 else 0.45), dt)
 		return
 	_face(to, dt, 10.0)
 	if _cd <= 0.0 and absf(rise) < 1.7:
@@ -405,6 +411,16 @@ func _fight(dt: float) -> void:
 		play_clip("Walk", 0.2, -1.0)
 	else:
 		play_clip(k.get("ready", k.idle), 0.2)
+
+
+## The way to a place on the other side of the foe goes round him.
+func _round_him(p: Vector3) -> Vector3:
+	var a := (position - foe.position) * Vector3(1, 0, 1)
+	var b := (p - foe.position) * Vector3(1, 0, 1)
+	var turn := a.signed_angle_to(b, Vector3.UP)
+	if absf(turn) < 0.7:
+		return p
+	return foe.position + a.normalized().rotated(Vector3.UP, 0.6 * signf(turn)) * maxf(b.length(), foe.radius + 1.0)
 
 
 func _shoot_from_afar(to: Vector3, far: float, dt: float) -> void:

@@ -3814,6 +3814,20 @@ func _separate() -> void:
 					var sum := maxf(ka + kb, 0.001)
 					a.nudge(push * -ka / sum)
 					b.nudge(push * kb / sum)
+	for stone in loose.in_the_way(): # nobody stands with his legs in a block
+		for a: SliceActor in all:
+			var dv: Vector3 = a.position - stone[0]
+			if dv.y > stone[2] - 0.25 or dv.y < -1.5:
+				continue
+			dv.y = 0.0
+			var near: float = stone[1] + (0.22 if a == hero else 0.35)
+			var dist := dv.length()
+			if dist < near and dist > 0.0001:
+				var push := (dv / dist * (near - dist)).limit_length(0.12)
+				if a != hero:
+					a.nudge(push)
+				elif hero.mover.state == "ground":
+					hero.mover.shove(push)
 	for p in story.standing() + events.standing(): # those who stand about keep their place; the others go round them
 		for a: SliceActor in all:
 			var dv: Vector3 = a.position - p.position
