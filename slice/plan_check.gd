@@ -168,7 +168,8 @@ func _task(m: SliceTask, seen: Dictionary) -> void:
 			if d.path.size() < 3:
 				_tell(true, "%s needs a longer way to run: at least three points" % what, d.at)
 			for p in d.path:
-				_reach("The runner's way", p)
+				if p.size() < 3: # a roof is reached by a leap
+					_reach("The runner's way", p)
 		"escort":
 			_reach(str(d.name), d.at)
 			if d.path.is_empty():

@@ -317,6 +317,24 @@ class Level:
         up the screen from it, where they hide nothing."""
         s.wanted += [(q + (1.0,))[:3] for q in kinds]
 
+    def roofs(s, first, last, kinds="cac", side=1, size=0.85):
+        """A row of houses from the middle of the first to the middle of the last, a leap apart,
+        their porches to the left of the way (side=1) or to the right (-1). Returns the points of
+        a chase over their roofs (see slice/tasks/chase.gd)."""
+        n = math.hypot(last[0] - first[0], last[1] - first[1])
+        u = ((last[0] - first[0]) / n, (last[1] - first[1]) / n)
+        q = (u[1] * side, -u[0] * side)
+        way = []
+        for i, k in enumerate(kinds):
+            t = n * i / (len(kinds) - 1)
+            x, z = first[0] + u[0] * t, first[1] + u[1] * t
+            s.d["buildings"].append(["house_" + k, r1(x), r1(z), round(math.atan2(q[0], q[1]), 2), size])
+            s.keep.append([r1(x), r1(z), 4.6 * size])
+            run = {"a": 2.0, "c": 2.6}[k] * size  # b has a room on its roof
+            for m, e in ((1, -run), (2, run)):
+                way.append([r1(x + u[0] * e + q[0] * 0.6 * size), r1(z + u[1] * e + q[1] * 0.6 * size), m])
+        return way
+
     def street(s, i, j, half=5.4, gap=0.5, garland=2, rows=0, people=(), when=None, first=0, style=""):
         """Houses on both sides of the way from station i to j, their porches on the street,
         garlands from balcony to balcony, people in rows before them. Call it last.

@@ -5,6 +5,8 @@ extends SliceTask
 ## Angada (5.6 m/s) gains on him, and he slows for whoever falls far behind. Each
 ## blow that lands makes him stumble; `blows` of them end it. If he gets away
 ## he can be found again where the chase began.
+## A path point with a third number lies on a roof: 1, he leaps there from the
+## point before; 2, he runs on along the same roof. Blown off it, he springs up again.
 ## bird: he has taken the shape of a green bird and flies at the height of a man.
 ## ambush: [[number of the path point, kind, x, z], ...]: those who bar the way.
 
@@ -13,6 +15,7 @@ var _on := false
 var _leg := 0
 var _back := 0.0 ## until he is seen again
 var _sprung: Array = []
+var _spring := 0.0 ## until he can leap again
 var _helpers: Array = []
 
 
@@ -88,14 +91,23 @@ func tick(dt: float) -> bool:
 	# he looks back: fair to the slow, exciting for the quick
 	runner.speed = d.pace * clampf(remap(far, 5.0, 16.0, 1.03, 0.72), 0.72, 1.03)
 	var to: Vector3 = runner.flee_to - runner.position
-	if Vector2(to.x, to.z).length() < 1.1:
+	_spring -= dt
+	runner.flee_straight = _roof(_leg) == 2
+	if runner.state == "leap":
+		return true
+	if Vector2(to.x, to.z).length() < 1.1 and absf(to.y) < 1.5:
 		_leg += 1
 		if _leg >= d.path.size():
 			_escape()
 			return true
-		runner.flee_to = _at(d.path[_leg])
+		runner.flee_to = _spot(_leg)
+		if _roof(_leg) == 1 or _roof(_leg) == 0 and _roof(_leg - 1) > 0:
+			_leap()
+			return true
 	if runner.state in ["chase", "guard", "return", "search", "suspect"]: # back on his feet
 		runner._set_state("flee")
+	if runner.state == "flee" and _spring <= 0.0 and absf(runner.flee_to.y - runner.position.y) > 1.5 and (_roof(_leg) > 0 or runner.position.y > lv.height_at(runner.position.x, runner.position.z) + 1.5):
+		_leap()
 	if runner.hits_taken >= int(d.blows):
 		runner.die((runner.position - h.position).normalized())
 	lv.hud.objective(d.goal) # how far he is stands beside it already
@@ -108,14 +120,31 @@ func _flee() -> void:
 	_on = true
 	_leg = 0
 	runner.hits_taken = 0
+	runner.quarry = true
 	runner.max_hp = 9999.0 # only the number of blows counts
 	runner.hp = 9999.0
-	runner.flee_to = _at(d.path[0])
+	runner.flee_to = _spot(0)
 	runner.stop_action()
 	runner._set_state("flee")
 	lv.audio.play_at("spotted", runner.position + Vector3(0, 1.5, 0), 0.0)
 	if d.says != "":
 		lv.hud.say(d.who, d.says, 3.0, runner)
+
+
+func _roof(i: int) -> int:
+	return int(d.path[i][2]) if d.path[i].size() > 2 else 0
+
+
+func _spot(i: int) -> Vector3:
+	var p := _at(d.path[i])
+	if _roof(i) > 0:
+		p.y = lv.world.floor_at(p + Vector3(0, 40, 0), 0.0, false).y
+	return p
+
+
+func _leap() -> void:
+	_spring = 2.5 # whoever knocked him off a roof has that long to strike again
+	runner._start_leap(runner.flee_to)
 
 
 func _escape() -> void:

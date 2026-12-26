@@ -91,16 +91,18 @@ func pray() -> void:
 
 
 ## Rock and walls stand near many of these stones: the picture is taken from the other
-## side, or from nearer, until nothing stands between the lens and him.
+## side, from higher or from nearer, until nothing stands between the lens and him, his
+## knees included: a rise of the ground must not fill the lower half of the picture.
 func _free(shot: Dictionary, at: Vector3, turn: float) -> void:
 	var look := Vector3(shot.till[0], shot.till[1], shot.till[2])
-	for near in [1.0, 0.75, 0.55]:
+	for way in [[1.0, 0.0], [1.0, 0.8], [0.75, 0.0], [0.75, 0.8], [1.0, 1.7], [0.55, 0.0], [0.55, 0.8]]:
+		var near: float = way[0]
 		for side in [1.0, -1.0]:
 			var ok := true
 			var ends := []
 			for k in ["from", "to"]:
 				var p := Vector3(shot[k][0] * side, shot[k][1], shot[k][2])
-				p = look + (p - look) * near
+				p = look + (p - look) * near + Vector3(0, way[1], 0)
 				ends.append([p.x, p.y, p.z])
 				var eye := at + p.rotated(Vector3.UP, turn)
 				var goal := at + look.rotated(Vector3.UP, turn)
@@ -109,6 +111,9 @@ func _free(shot: Dictionary, at: Vector3, turn: float) -> void:
 					for o in [Vector3.ZERO, Vector3(0.45, 0, 0), Vector3(-0.45, 0, 0), Vector3(0, 0, 0.45), Vector3(0, 0, -0.45)] if i == 0 else [Vector3.ZERO]:
 						if q.distance_to(at + Vector3(0, q.y - at.y, 0)) > 1.1 and (lv.world.in_stone(q + o) or lv.height_at(q.x + o.x, q.z + o.z) > q.y - 0.1):
 							ok = false
+					q = eye.lerp(at + Vector3(0, 0.25, 1.9).rotated(Vector3.UP, turn), i / 13.0)
+					if i > 0 and lv.height_at(q.x, q.z) > q.y:
+						ok = false
 			if ok:
 				shot["from"] = ends[0]
 				shot["to"] = ends[1]

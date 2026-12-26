@@ -3,6 +3,11 @@
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
 
+## Round 30, 26 December, 12:15 (for the build after Combo Test 6)
+- **The chase after the spy (level 7) really goes over the roofs.** It was a run along a garden path. Now he springs onto a house, runs from roof to roof in the rain, down across the street, up over two more houses and back along the road. Angada can follow over the roofs or run below and cut him off. The camera leans towards the spy, and Angada's friends leave the catch to him. My choice: five houses, three blows to bring him down.
+- Level 6: in Indra's prayer the camera no longer stands behind a slope of grass, and the shallow edge of the flood is mud, not pale marble.
+- Level 1: a tree trunk could stand on a guard's path and hold him fast. No trunk is set on a guard's path now.
+
 ## Round 29, 26 December, 11:50 (for the build after Combo Test 6)
 - The Ocean's Hold looks like sea: the wave that lifts the enemies was so covered in foam that it read as a white dome; now deep blue-green water with foam only on the crest and the edge.
 - Vayu's gust filmed again in a fight: it throws the whole group back, nothing changed.

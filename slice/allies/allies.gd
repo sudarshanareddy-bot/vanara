@@ -166,7 +166,7 @@ func guard_near(p: Vector3, far: float) -> bool:
 ## May they strike at this one? Not at those who know nothing yet, nor at one
 ## who lies, sways or is held: that one is Angada's.
 func fair(d: Variant) -> bool:
-	return is_instance_valid(d) and not d.dead and d.visible and d in lv.demons and d.group != "boss" and not d.seized and not d.unaware() \
+	return is_instance_valid(d) and not d.dead and d.visible and d in lv.demons and d.group != "boss" and not d.seized and not d.unaware() and not d.quarry \
 		and not d.state in ["dormant", "emerge", "blink", "stunned", "held", "pinned", "launched", "down", "yields", "leap", "lies", "carried"]
 
 
