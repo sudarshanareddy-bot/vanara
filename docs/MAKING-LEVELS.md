@@ -60,7 +60,9 @@ bosses other than Vikata.
 
 ## Part 2. What makes a level good
 
-Learned from building the first two. Worth reading before the first click.
+Learned from building the first two. Worth reading before the first click. The full
+rules, with numbers and where they come from: [DESIGN_RULES.md](DESIGN_RULES.md); how the
+46 levels follow one another: [PACING.md](PACING.md).
 
 - **One idea a level.** The Mango Groves is "one evening in the orchards". Say it
   in one sentence first; every step serves it.
