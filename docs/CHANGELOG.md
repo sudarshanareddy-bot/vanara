@@ -14,6 +14,10 @@ Newest first. One entry for each round of work. "My choice" marks what Claude de
 ## For the build after Combo Test 7 (26 December)
 - **The houses of Kishkindha, Ayodhya and Lanka are built again.** They were flat colour with gold knobs, like toys. Now: limewashed walls worn by rain, a foot of red earth with a white rice-paste border, carved timber sills, doors and brackets, dressed stone pillars, tiled terraces with a railing all round, ribbed gold domes, and windows at the back too. In Lanka the same houses are black stone and gold.
 - A card that tells how the last step ended no longer appears after the next step has begun.
+## 26 December, evening: points of the review (for the next build)
+- **The First Stone (level 26):** a stone set down in the sea plunges, comes up again and rocks on the waves before it lies still.
+- **On the bridge** a wave no longer runs across the paving.
+
 ## Round 35, 26 December: friends give Angada room
 
 The last round: Reddy ended the refining at 13:42.

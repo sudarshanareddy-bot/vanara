@@ -51,6 +51,7 @@ func _init(level: SliceLevel) -> void:
 		q.set_shader_parameter("land_at", Vector2(w.x0, w.z0))
 		q.set_shader_parameter("land_size", Vector2(w.wide, w.deep))
 		q.set_shader_parameter("swell", float(lv.plan.d.get("swell", 1.0)))
+		q.set_shader_parameter("walled", 1.0 if lv.plan.d.get("land", {}).has("road") and lv.plan.d.realm == "causeway" else 0.0)
 
 
 func _mat(file: String, foam: Texture2D) -> ShaderMaterial:

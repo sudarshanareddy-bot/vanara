@@ -6,6 +6,7 @@ uniform sampler2D ripple : hint_normal, repeat_enable, filter_linear_mipmap_anis
 uniform sampler2D foam : repeat_enable, filter_linear_mipmap;
 uniform sampler2D depth_tex : hint_depth_texture, filter_nearest;
 global uniform vec3 hero_chest;
+uniform float walled = 0.0; // 1: the shore is a wall of blocks; no wave runs up over it
 uniform float under_him = 0.0;
 uniform vec3 deep_col = vec3(0.01, 0.055, 0.085);
 uniform vec3 shallow_col = vec3(0.05, 0.2, 0.2);
@@ -14,6 +15,7 @@ varying float up; // how far the wave lifts the water here
 
 float lift(vec2 p, float far) {
 	float off = max(ground_at(p).g, 0.0);
+	if (walled > 0.0) far *= smoothstep(0.0, 1.0, off);
 	float th = phase(p, off);
 	vec2 q = on_lane(p);
 	float calm = lane_m.w > 0.0 ? mix(1.0, smoothstep(3.0, 6.0, abs(q.y)), smoothstep(-6.0, -2.0, q.x - lane_m.x) * smoothstep(6.0, 2.0, q.x - lane_m.y)) : 1.0;
