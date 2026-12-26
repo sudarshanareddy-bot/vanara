@@ -5,15 +5,15 @@ import moments
 PIER = [(0, 0, 8), (0, 20, 6), (3, 38, 8), (-3, 56, 7), (0, 76, 9)]
 
 
-def span(L, wide=17, more=22, ends=None, last=1.2):
+def span(L, wide=17, more=22, ends=None, last=1.2, side=0.6, narrow=4.6):
     """The bridge: a road of stones, narrow between the piers, wider where there is fighting,
     with the sea on both sides. ends: what lies at its far end, [[x, z, half as wide], ...]."""
     zs = [w[1] for w in L.way]
     road = [[0, zs[0] - 100, 5.5], [0, zs[0] - 13, 5.5]]
     for a, b in zip(L.way, L.way[1:] + [None]):
-        road.append([a[0], a[1], a[2] + (0.6 if b else last)])
+        road.append([a[0], a[1], a[2] + (side if b else last)])
         if b:
-            road.append([r1((a[0] + b[0]) / 2), r1((a[1] + b[1]) / 2), 4.6])
+            road.append([r1((a[0] + b[0]) / 2), r1((a[1] + b[1]) / 2), narrow])
     L.d["land"] = {"middle": [0, (min(zs) + max(zs)) / 2], "half": [wide, (max(zs) - min(zs)) / 2 + more], "road": road + (ends or [])}
     L.d["scatter_hills"] = False
 
@@ -162,14 +162,14 @@ def quarry():
 
 @level
 def plan():
-    L = Level("c4_54_plan", 54, 4, "The First Stone", PIER, realm="causeway", sky=("day", "clear"), source="Valmiki, Yuddha Kanda 22", gift="vishvakarma",
+    L = Level("c4_54_plan", 54, 4, "The First Stone", [(0, 0, 6.5), (0, 20, 5), (2, 38, 6.5), (2, 60, 6), (0, 78, 8)], realm="causeway", sky=("day", "clear"), source="Valmiki, Yuddha Kanda 22", gift="vishvakarma",
               intro="Nala has drawn a line in the sand. At one end of it stands the army of Rama. At the other end is Sita.", goal="Lay the first piers")
-    span(L)
-    L.d["land"]["grows"] = {"from": [0, 86.4], "to": 97, "half": 4.8, "while": "keystone"}   # behind the last fight the host goes on building
-    L.d["land"]["gap"] = [11.5, 17.8]   # here it ends, until the first three stones lie in the sea
+    span(L, side=-0.2, narrow=3.4)   # a road in the sea, so narrow that one sees the waves on both sides
+    L.d["land"]["grows"] = {"from": [0, 87.4], "to": 98, "half": 4.8, "while": "keystone"}   # behind the last fight the host goes on building
+    L.d["land"]["gap"] = [[10.5, 16.8], [46, 54]]   # here it ends, until his stones lie in the sea
     L.lamp("shore", "Where the Bridge Begins", 0, 5, 1)
     L.lamp("second", "The Second Pier", 3, 4.5, -3)
-    L.folk(0, "runner:c0a070 jambavan:c8a080 chapala:e8703c runner:b8a0c8", 6.6, turn=150, arc=200)
+    L.folk(0, "runner:c0a070 jambavan:c8a080 chapala:e8703c runner:b8a0c8", 5.0, turn=150, arc=200)
     L.talk("leaf", "nala", 0, [
         ("nala", "Each stone leans upon the one before it, my lord. The order is everything. One, and two, and three. If one fails, all of them fall."),
         ("rama", "And if all of them stand?"),
@@ -178,12 +178,13 @@ def plan():
     ], calls="My prince. The first stone should be laid by your hand.", others=[("rama", -2.6, 2.6)])
     L.leave("rama", "nala")
     L.card("floating", "Stones That Float", "Later tradition", "The Ocean's promise, and Rama's name", "In Valmiki the bridge holds because the Ocean promised to bear it, and because Nala is a master of his craft. Later tradition tells it with more tenderness: the stones floated because Rama's name was written on every one of them.\n\nPeople still write the name on bricks and stones today. Both stories are about the same thing. A stone alone sinks.", "search", [0.5, 0.5, 0.7])
-    L.step("carry", "pier1", "The First Pier", 1, "Place the stones in Nala's order", items=[L.at(0, -4, 4), L.at(0, 4, 4), L.at(0, 0, 6)], to=[[0, 10.9], [0, 13.0], [0, 15.1]], site=[0, 11.5, 17.8, 5.4], what="block", name="Pier stone", makes="span", in_order=True, pace=0.65,
+    L.step("carry", "pier1", "The First Pier", 1, "Place the stones in Nala's order", items=[L.at(0, -4, 4), L.at(0, 4, 4), L.at(0, 0, 6)], to=[[0, 9.9], [0, 12.0], [0, 14.1]], site=[0, 10.5, 16.8, 3.8], what="block", name="Pier stone", makes="span", in_order=True, pace=0.65,
            each=[["nala", "The first. Let it lie deep."], ["nala", "The second. The sea is holding it."], ["nala", "The third. Now, my prince!"]], done=("The pier stands", "Nala writes the name of Rama upon the first stone, and the sea does not wash it away."))
     L.fight("divers", "Out of the Sea", 2, "scout warrior scout archer warrior", "Defeat the rakshasas on the pier", done=("The sea takes them back", "They carried chisels in their belts. They came to kill the bridge."))
-    L.step("carry", "pier2", "The Second Pier", 2, "Build the stone stair and climb it", items=[L.at(1, -3, 5), L.at(1, 3, 5), L.at(2, 4, -4), L.at(2, -4, -4)], to=[L.at(2, -3, 1) + [0.9], L.at(2, -1, 3) + [1.7], L.at(2, 1, 3) + [2.5], L.at(2, 3, 1) + [3.2]], what="block", name="Tall stone", makes="steps", in_order=True, pace=0.65, intro="The second pier is taller than the first. Set its stones as a stair, and climb.", done=("A stair of stone", "From its top you can see the way that is still to go. There is no end to it."))
+    L.step("carry", "pier2", "The Second Pier", 2, "Carry the bridge farther into the sea", items=[L.at(2, -3, -3), L.at(2, 3, -4), L.at(2, -3, 1), L.at(2, 3, 1)], to=[[2, 45.4], [2, 47.4], [2, 49.4], [2, 51.4]], site=[2, 46, 54, 4.0], what="block", name="Pier stone", makes="span", in_order=True, pace=0.7, intro="Here the bridge ends again, and the sea is deeper. Every stone you lay carries you one step farther out.",
+           each=[["nala", "Good. The host has seen it. They are bringing more."], ["nala", "It floats, my prince. The Ocean keeps his promise."], ["nala", "One more, and we can step across."], ["nala", "It holds!"]], done=("The bridge goes on", "Behind you the shore has grown small. There is no end to the sea before you."))
     L.step("marks", "wedges", "The Keystone", 3, "Drive the wedges home", what="wedge", by="blow", blows=2, marks=[L.at(3, -3, 0), L.at(3, 3, 1), L.at(3, 0, 3)], guards=L.foes(3, "scout archer", 5), intro="Wedges must hold the stones apart until the last one is lowered between them.", done=("The wedges are home", "A hair would not pass between the stones."))
-    L.step("defend", "keystone", "The Bridge Is Tested", 4, "Protect the keystone until it settles", at=L.at(4, 0, 5), what="stone", name="The keystone", hp=340, every=20, begin="Lower the keystone", waves=[L.wave(4, "scout scout warrior", 8, 180, 180), L.wave(4, "archer brute scout warrior", 8, 150, 240), L.wave(4, "brute warrior warrior sorcerer", 8, 180, 200)], lost="It slips. Lower it again",
+    L.step("defend", "keystone", "The Bridge Is Tested", 4, "Protect the keystone until it settles", at=L.at(4, 0, 5), what="stone", name="The keystone", hp=340, every=20, begin="Lower the keystone", waves=[L.wave(4, "scout scout warrior", 6, 180, 180), L.wave(4, "archer brute scout warrior", 6, 150, 240), L.wave(4, "brute warrior warrior sorcerer", 6, 180, 200)], lost="It slips. Lower it again",
            intro="This stone carries all the others. Until it has settled, one blow could bring down the pier.", done=("The bridge rings", "From shore to shore the whole host hears it, and falls silent."))
     L.ending("The First Day", "\"Fourteen yojanas,\" says Nala, and wipes his eyes. \"Eighty-six are left. Bring me the next mountain.\"")
     L.film("ending", ("search", [0.5, 0.45, 0.5], [0.5, 0.45, 0.9], "Valmiki, Yuddha Kanda 22", "On the first day they built fourteen yojanas. Serpents of the sea rose up beside the bridge, with bronze collars round their necks and rakshasas on their backs. The vanaras broke the collars, and the serpents bowed their heads and bore the stones."))

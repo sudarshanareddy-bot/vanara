@@ -23,7 +23,7 @@ func _init(level: SliceLevel) -> void:
 			x += STEP
 			var p := Vector2(x + rng.randf_range(-0.4, 0.4), z + rng.randf_range(-0.4, 0.4))
 			var s := w.country.wet(p.x, p.y)
-			if s < 0.1 or s > 4.4 or p.y > level.plan.d.get("landfall", 9999.0) or s > 2.8 and (rng.randf() < 0.55 or w.country.gap and p.y > w.country.gap[0] and p.y < w.country.gap[1]):
+			if s < 0.1 or s > 4.4 or p.y > level.plan.d.get("landfall", 9999.0) or s > 2.8 and (rng.randf() < 0.55 or w.country.broken(p.y)):
 				continue
 			var size := Vector3(rng.randf_range(1.7, 2.9), rng.randf_range(1.8, 2.8), rng.randf_range(1.5, 2.3))
 			var top := w.height(p.x, p.y) + rng.randf_range(-0.1, 0.22) if s < 2.8 else SliceWorld.WATER + rng.randf_range(-0.3, 0.6)
