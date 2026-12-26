@@ -88,6 +88,8 @@ var lift := 0.0 ## metres he is off the ground in a leap (bosses)
 var arms := {} ## side -> the weapon in that hand
 var prey: SliceWard ## what he has come to break; Angada only when he stands in the way
 var flee_to := Vector3.ZERO ## where he runs to in the state "flee" (tasks/chase.gd)
+var flee_straight := false ## along a roof: no way round is sought
+var quarry := false ## he is being hunted down: Angada's alone, his friends leave him to him
 var _hate_t := 0.0 ## seconds he still goes for the companion who struck him (allies/)
 var _vexed := 0.0 ## seconds he minds Angada more than his prey
 var _claw_t := -1.0 ## a blow at the prey is on its way
@@ -680,7 +682,7 @@ func tick(dt: float) -> void:
 			if st_t > 0.8:
 				_set_state("chase")
 		"flee":
-			var by := _towards(flee_to)
+			var by := ((flee_to - position) * Vector3(1, 0, 1)).normalized() if flee_straight else _towards(flee_to)
 			turn_towards(by, dt, 9.0)
 			position += by * speed * dt
 			play_clip("run", 0.2, speed / 4.0)

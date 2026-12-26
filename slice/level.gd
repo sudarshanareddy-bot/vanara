@@ -941,7 +941,7 @@ func _grow_over(kind: String, spot: Vector3, camp: Vector3) -> void:
 					var yaw := turn * TAU / 24.0
 					var trunk := spot - Basis(Vector3.UP, yaw) * Vector3(m.x, 0, m.z)
 					var rise := height_at(trunk.x, trunk.z) + m.y - height_at(spot.x, spot.z)
-					if rise < 3.55 or rise > 4.25 or not _room_for_tree(trunk.x, trunk.z, 3.0) or _in_ruin(trunk.x, trunk.z):
+					if rise < 3.55 or rise > 4.25 or not _room_for_tree(trunk.x, trunk.z, 3.0) or _in_ruin(trunk.x, trunk.z) or _on_a_beat(trunk):
 						continue
 					# the camera ducks in from (-1, 0, -1): keep the trunk out of its way
 					if (trunk - spot).normalized().dot(Vector3(0.7071, 0, 0.7071)) < -0.2:
@@ -958,6 +958,21 @@ func _grow_over(kind: String, spot: Vector3, camp: Vector3) -> void:
 	var trunk: Vector3 = best.trunk
 	_grow(kind, Vector3(trunk.x, height_at(trunk.x, trunk.z), trunk.z), best.tall, best.yaw)
 	over_beat.append(best.bough)
+
+
+## Does a guard walk here? A trunk in his way would hold him fast.
+func _on_a_beat(p: Vector3) -> bool:
+	for m in missions:
+		if not m.d.get("guards") is Array:
+			continue
+		for g in m.d.guards:
+			var beat: Array = g.get("beat", []) if g is Dictionary else []
+			for i in beat.size():
+				var a := Vector2(beat[i][0], beat[i][1])
+				var b := Vector2(beat[(i + 1) % beat.size()][0], beat[(i + 1) % beat.size()][1])
+				if Geometry2D.get_closest_point_to_segment(Vector2(p.x, p.z), a, b).distance_to(Vector2(p.x, p.z)) < 1.3:
+					return true
+	return false
 
 
 ## No bough between the ducking camera and him, when the tree is turned by yaw.
@@ -1804,16 +1819,16 @@ void fragment() {
 		float a = texture(foam, run + bend).r;
 		float b = texture(foam, run * 2.6 - bend * 1.4 + 0.37).r;
 		float threads = smoothstep(0.972, 0.998, 1.0 - abs(a - 0.5)) * smoothstep(0.50, 0.68, b);
-		float lap = 0.09 + 0.05 * sin(TIME * 1.3 + wp.x * 0.7 + wp.z * 0.5) + (f - 0.5) * 0.3;
-		float scum = (1.0 - smoothstep(lap, lap + 0.14, metres)) * smoothstep(0.30, 0.55, b);
-		float froth = clamp(threads * 0.55 + scum * 0.6, 0.0, 0.7);
+		float lap = 0.05 + 0.03 * sin(TIME * 1.3 + wp.x * 0.7 + wp.z * 0.5) + (f - 0.5) * 0.16;
+		float scum = (1.0 - smoothstep(lap, lap + 0.07, metres)) * smoothstep(0.30, 0.55, b);
+		float froth = clamp(threads * 0.55 + scum * 0.42, 0.0, 0.7);
 		float swell = smoothstep(0.30, 0.70, a * 0.7 + b * 0.3);
 		// the bright gaps of the clouds, broken by the waves
 		vec3 to_eye = normalize(CAMERA_POSITION_WORLD - wp);
 		vec2 up = (wp.xz * 0.35 - to_eye.xz / max(to_eye.y, 0.2) * 0.9 + (n1.xy + n2.xy - 1.0) * 2.6) * 0.10;
 		float gap = smoothstep(0.45, 0.68, texture(foam, up).r);
-		ALBEDO = mix(mix(deep_col * 0.7, shallow_col * 0.95, swell), vec3(0.40, 0.33, 0.24), froth);
-		EMISSION = vec3(0.13, 0.125, 0.11) * gap * gap * (0.16 + 0.84 * pow(1.0 - to_eye.y, 1.6)) * (1.0 - froth) * (1.0 - 0.85 * weather.w);
+		ALBEDO = mix(mix(deep_col * 0.7, shallow_col * 0.95, swell), mix(vec3(0.40, 0.33, 0.24), vec3(0.23, 0.165, 0.10), scum), froth); // where it stands a hand deep over the grass it is mud, not marble
+		EMISSION = vec3(0.13, 0.125, 0.11) * gap * gap * (0.16 + 0.84 * pow(1.0 - to_eye.y, 1.6)) * (1.0 - froth) * smoothstep(0.05, 0.5, metres) * (1.0 - 0.85 * weather.w);
 		NORMAL_MAP_DEPTH = 0.9;
 		ROUGHNESS = mix(0.12, 0.7, froth);
 		SPECULAR = 0.5;
@@ -2091,6 +2106,11 @@ var _survey_to := Vector3.ZERO
 ## Before a camp the eye steps back and leans toward it, so that he sees the guards
 ## before they can see him. Once one of them is on to him it is the usual picture.
 func _look_ahead(dt: float) -> Vector3:
+	for d in demons: # whoever he hunts stays in the picture
+		if is_instance_valid(d) and d.quarry and not d.dead and mode == "play" and _shot_k <= 0.0:
+			_survey = move_toward(_survey, 1.0, dt * 1.2)
+			_survey_to = _survey_to.lerp(((d.position - hero.position) * Vector3(0.45, 0, 0.45)).limit_length(3.8), clampf(dt * 2.5, 0, 1))
+			return _survey_to * smoothstep(0.0, 1.0, _survey)
 	var sum := Vector3.ZERO
 	var n := 0
 	if mode == "play" and not arena.up() and not hero.crouching and hero.mover.grounded() and _shot_k <= 0.0:

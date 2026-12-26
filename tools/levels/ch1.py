@@ -288,7 +288,7 @@ def spy():
     L.build("hut", 2, 13, 3, -1.5, 0.95)
     L.build("hut", 4, -11, -3, 1.3, 0.95)
     L.build("hut", 5, 11, 3, -1.2, 0.95)
-    for q in [(2, -7, 6), (4, 8, 6), (6, -9, -6), (6, 10, -4)]:
+    for q in [(2, -7, 6), (4, 8, 6), (6, -9, -6), (6, -10, 6)]:
         L.build("pillar_carved", *q, 0.4, 0.9)
     L.lamp("kitchen", "The Kitchen Door", 0, 6, 2)
     L.lamp("yard", "The Potters' Yard", 3, 5, -4)
@@ -303,8 +303,10 @@ def spy():
         {"at": [L.at(1, -3, 2), L.at(1, 2, 4), L.at(1, 3, -2)], "sign": "shy", "foes": [["scout"] + L.at(1, -5, 0)]}],
         look="runner", tint="c8b090", verb="Question him", right="You have no scent, stranger. Show me your true face.", wrong="My prince? I have served your house since I was a child!",
         intro="Three servants stand at the door. One of them does not meet your eyes.", done=("He flees", "No servant ever ran like this."))
+    # over the houses by the way to the yard, down across the street, over two more, and back along the road
+    path = [[2, 40]] + L.roofs((0, 47), (-1, 64), "cac", -1) + [[3, 72.5], [11, 77]] + L.roofs((17, 84.5), (13.5, 93), "ca", -1) + [[6, 98]] + L.road(6, 3)[1:]
     L.step("chase", "roofs", "The Chase", 2, "Catch the spy", at=L.at(2), kind="scout", who="The false servant", pace=5.0, blows=3, sky={"time": "night", "weather": "monsoon"},
-           path=L.road(2, 6)[1:] + L.road(6, 3), ambush=[[4, "warrior"] + L.at(4, 4, 4), [9, "scout"] + L.at(6, -6, 0)],
+           path=path, ambush=[[7, "warrior"] + L.at(4, 7, 5), [len(path) - 9, "scout"] + L.at(6, -6, 0)],
            says="You have your father's eyes, prince. He did not see me either.", away="He is gone. But he must come back to the potters' yard for what he hid there",
            done=("Lightning", "The lightning shows his shadow on the wall. It has wings."))
     L.fight("trap", "Ambush in the Yard", 4, "warrior sorcerer scout warrior", "Defeat the rakshasas", done=("They were waiting for him", "He meant to carry the secrets of Kishkindha to Lanka this very night."))
