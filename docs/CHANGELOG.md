@@ -3,6 +3,12 @@
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
 
+## For the build after Combo Test 6 (26 December, 11:30)
+- **Three temple towers of our own** instead of the red gate tower, the melted old gate and the bare block tower: a gate tower with a barrel roof and five pots, an old temple whose crown has fallen, a slim tower with an eight-sided dome. Carved granite in the southern way (pilasters, niches, rows of small shrines), can be climbed as before. They stand in 20 levels. The slim one, in black stone and gold, also replaces the pink palace tower in Lanka.
+- **Ravana's court**: roofs of Lanka as far as one can see, no more crags behind the curtains. After his leap Angada no longer hangs in the air: he shakes the four off, comes down on the palace roof and stands there before the golden dome, as Valmiki tells it.
+- **Battle lines** in the war of Lanka: no tree and no bush between the camera and the fighters; flames burn on charred beams.
+- No clay pots on wild mountains and battlefields; nobody stands in ferns during a scene.
+
 ## Round 26, 26 December, 08:40 (for the build after Combo Test 6)
 - Two new blows for every boss who swings a weapon: a cut from below (Boss_Rise) and a long, narrow lunge (Boss_Lunge). When he repeats a swing, it opens with one of them. In the first third of nearly every boss fight he had only one or two blows to choose from up close.
 - The spear bearer and the big club bearer knew one blow each, now three; the swordsman has a fourth. Nobody strikes the same blow twice running if he knows another.

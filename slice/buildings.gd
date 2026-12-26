@@ -38,7 +38,7 @@ const SCANS := {
 	"pillar_yali": {"age": 0.4, "tint": Color(1.3, 1.25, 1.15)}, "doorway": {"age": 0.6, "tint": Color(0.95, 0.9, 0.84)},
 	"hero_stone": {"age": 0.5}, "terrace_ruin": {"age": 0.7}, "stone_temple": {"age": 0.6},
 	# these belong to Lanka
-	"naga": {"age": 0.1}, "lion_guard": {"age": 0.3}, "palace_tower": {"age": 0.1, "tint": Color(1.2, 1.1, 0.95)}, "lanka_temple": {"age": 0.2, "tint": Color(1.15, 1.02, 1.0)},
+	"naga": {"age": 0.1}, "lion_guard": {"age": 0.3}, "palace_tower": LANKA, "lanka_temple": {"age": 0.2, "tint": Color(1.15, 1.02, 1.0)},
 	# built by tools/make_temple_pieces.py: Kishkindha's granite, then Lanka's dark stone and gold
 	"pillar": GRANITE_OLD, "pillar_carved": GRANITE, "wall": GRANITE_OLD, "shrine_carved": GRANITE, "carved_base": GRANITE_OLD, "elephant_stone": GRANITE_OLD, "lion_seated": GRANITE,
 	"mandapa": GRANITE, "mandapa_ruin": GRANITE_OLD, "hill_shrine": GRANITE, "gopuram": GRANITE, "gopuram_old": GRANITE_OLD, "tower_b": GRANITE, "lamp_tower": GRANITE, "lamp_shrine": GRANITE_OLD, "well": GRANITE_OLD,
@@ -63,7 +63,7 @@ static var _blocks := {}
 
 
 ## The levels know the towers by their old names; the pieces come from tools/make_temple_pieces.py.
-const DRAWN := {"gopuram": "gate_tower", "gopuram_old": "old_temple", "tower_b": "slim_tower"}
+const DRAWN := {"gopuram": "gate_tower", "gopuram_old": "old_temple", "tower_b": "slim_tower", "palace_tower": "slim_tower"}
 
 
 ## Two peoples may build after one plan.

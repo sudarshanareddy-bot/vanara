@@ -155,6 +155,11 @@ static func parts(kind: String) -> Array:
 				var a := TAU * i / 7.0
 				out.append(["rod", [0.075, 0.055, 0.95], [cos(a) * 0.27, 0.36, sin(a) * 0.27], [WOOD, DARK, WOOD.darkened(0.2)][i % 3], [33, rad_to_deg(atan2(-cos(a), -sin(a))), 0]])
 			return out
+		"embers": # what is left of a siege engine: charred beams across each other on scorched ground
+			var beams := [["rod", [0.85, 0.6, 0.04], [0, 0.02, 0], Color(0.06, 0.05, 0.045), []]]
+			for q in [[0.0, 0.1, 0.05, 12, 1.7], [0.1, 0.22, -0.1, 71, 1.5], [-0.15, 0.3, 0.1, 128, 1.3], [0.5, 0.1, 0.35, 40, 0.8], [-0.55, 0.08, -0.3, 95, 0.7]]:
+				beams.append(["box", [q[4], 0.13, 0.15], [q[0], q[1], q[2]], Color(0.09, 0.065, 0.05), [0, q[3], 5]])
+			return beams
 		"brazier":
 			return [["rod", [0.3, 0.12, 0.3], [0, 0.15, 0], IRON, []], ["rod", [0.06, 0.06, 0.7], [0, 0.5, 0], IRON, []], ["rod", [0.16, 0.42, 0.3], [0, 0.95, 0], BRASS.darkened(0.3), []]]
 		"fire_basket": # on three iron feet at the corners of Lanka's streets

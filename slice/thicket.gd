@@ -44,7 +44,7 @@ static func round_all(level: SliceLevel) -> int:
 		at = Vector2(c.at[0], c.at[1])
 	at = Vector2(level.plan.start.x, level.plan.start.z)
 	for m in level.missions:
-		if m.d.get("guards") is Array and not m.d.guards.is_empty():
+		if m.d.get("guards") is Array and not m.d.guards.is_empty() and level.off_the_line(m.d.entry[0], m.d.entry[1]) > 0.0:
 			n += _round(level, m.d.guards, m.d.get("fires", []), at)
 		if m.d.get("main", false):
 			at = Vector2(m.d.entry[0], m.d.entry[1])
@@ -250,6 +250,8 @@ func _guards(at: Vector2) -> float:
 
 
 func _fits(at: Vector2, r: float) -> bool:
+	if lv.missions.any(func(m) -> bool: return m.d.type == "scene" and m.keeps_clear(at.x, at.y)):
+		return false # the people of a scene stand free
 	if _guards(at) < r + 0.6 or lv.world.country.wet(at.x, at.y) > -1.5 or lv.world.stony_at(at.x, at.y):
 		return false
 	if lv.world.pond_at(at.x, at.y) > -1.0 or lv.world.rim(at.x, at.y) > 2.0:

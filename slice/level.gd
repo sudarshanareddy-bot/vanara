@@ -1030,9 +1030,21 @@ func _must_be_seen() -> void:
 			add.call(m.d.entry)
 
 
+## How far beyond the ground of the nearest battle line; there nobody creeps, and nothing may cover the fighters.
+func off_the_line(x: float, z: float) -> float:
+	var least := INF
+	for m in missions:
+		if m.d.type == "line":
+			var p := Vector2(x, z)
+			least = minf(least, p.distance_to(Geometry2D.get_closest_point_to_segment(p, Vector2(m.d.from[0], m.d.from[1]), Vector2(m.d.to[0], m.d.to[1]))) - float(m.d.get("wide", 12)) * 0.5)
+	return least
+
+
 ## The camera looks from the south-west (-x, -z). What is tall and stands between
 ## it and one of them would cover him.
 func _hides_somebody(x: float, z: float, crown := 1.0) -> bool:
+	if off_the_line(x + 3.5, z + 3.5) < 3.0 + crown:
+		return true
 	for s in _seen_spots:
 		var v := Vector2(x, z) - s
 		if absf(v.x) > 12.0 or absf(v.y) > 12.0:

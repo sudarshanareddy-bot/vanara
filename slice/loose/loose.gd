@@ -556,6 +556,9 @@ func _blown(th: Thing, out: Vector3, power: float) -> void:
 		SliceFx.burst(lv, th.node.global_position, "chips", -out + Vector3.UP, 0.5)
 
 
+const WILD := ["cliffs", "cursed", "cave", "field"] ## where nobody lives
+
+
 ## Nothing in the level's file lies about? Then the land has its own: pots where
 ## people live or camp, stones and logs along the way, now and then a boulder.
 func _strew() -> void:
@@ -584,6 +587,8 @@ func _strew() -> void:
 			wants = ["pot", "pot"]
 		elif lv.plan.d.town: # no logs and boulders in a street
 			wants = ["pot", "pot", "pot", "firepot"] if s[3] == "fight" else ["pot", "pot"]
+		if lv.plan.realm.id in WILD: # nobody has carried a pot up here
+			wants = wants.filter(func(k: String) -> bool: return k != "firepot").map(func(k: String) -> String: return "stone" if k == "pot" else k)
 		var corner := rng.randf() * TAU
 		for kind: String in wants:
 			for tries in 12:
