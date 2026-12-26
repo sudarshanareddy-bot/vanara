@@ -17,6 +17,7 @@ extends SliceTask
 ##            places are moved to the nearest shallow water)
 ## fades: a flame that lives only so many seconds once it is lifted; more: when
 ##   true all of them come from the first of `items`, as many as there are places.
+## each: what is said as each is laid down, [who, words] or [who, words, who answers, words].
 ## rests: a thing that stands ready at the places from the beginning (a nest).
 ## in_order: the places are open one after the other.
 
@@ -264,7 +265,13 @@ func _put(t: Variant, i: int) -> void:
 	lv.audio.tone("bell", -8.0, 0.9 + placed * 0.06)
 	SliceFx.burst(lv, _at(d.to[i]) + Vector3(0, 0.6, 0), "gold", Vector3.UP, 0.8)
 	if placed - 1 < d.each.size():
-		lv.hud.say(d.each[placed - 1][0], d.each[placed - 1][1], 5.0)
+		var l: Array = d.each[placed - 1]
+		lv.hud.say(l[0], l[1], 5.0)
+		if l.size() > 3: # and what the other answers
+			var n := placed
+			get_tree().create_timer(5.2, false).timeout.connect(func():
+				if placed == n and not done and lv.mode == "play":
+					lv.hud.say(l[2], l[3], 5.0))
 	lv.progress.want()
 	_show()
 
