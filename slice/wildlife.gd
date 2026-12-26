@@ -33,8 +33,8 @@ const FLEE_AT := 3.8
 const WALK_SPEED := 0.9
 const RUN_SPEED := 5.5
 const FLY_SPEED := 4.6
-const CIRCLE_R := 4.6
-const CIRCLE_H := 3.7
+const CIRCLE_R := 11.0
+const CIRCLE_H := 6.0
 
 static var _mats := {}
 static var _taken: Array = [] ## boughs that have their monkey
@@ -679,7 +679,8 @@ func _move(to: Vector3, speed: float, dt: float, rate: float) -> bool:
 
 # ------------------------------------------------------------------ kite
 func _orbit_point() -> Vector3:
-	return home + Vector3(cos(_orbit) * CIRCLE_R, CIRCLE_H + sin(_orbit * 2.0) * 0.5, sin(_orbit) * CIRCLE_R)
+	var high := CIRCLE_H if level.mode == "play" else 19.0 # out of the picture while people talk
+	return home + Vector3(cos(_orbit) * CIRCLE_R, high + sin(_orbit * 2.0) * 0.5, sin(_orbit) * CIRCLE_R)
 
 
 func _tick_kite(dt: float) -> void:

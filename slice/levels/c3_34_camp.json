@@ -133,6 +133,7 @@
 			"by": "blow",
 			"blows": 2,
 			"marks": [[4, 63], [8, 63], [6, 60], [9, 59]],
+			"stays_as": ["-", "-", "spring", "-"],
 			"intro": "Hands long ago set a rim of stones here. Beneath them the sand is wet.",
 			"clear": [[6, 60, 8]]
 		},

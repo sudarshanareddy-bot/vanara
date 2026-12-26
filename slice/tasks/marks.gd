@@ -31,13 +31,13 @@ var _held_in := {} ## the animals in each cage
 var _fast: Array = [] ## boats held in the ice
 var _friend: SliceVanara
 var _off := {} ## people he has reached: when, and the way they will run
-const AFTER := {"pool": "pool_ice", "wedge": "", "post": "", "cage": "cage_open", "pen": "pen_open"} ## what stays there when it is done: another thing, or itself
+const AFTER := {"honeycomb": "honeycomb", "pool": "pool_ice", "wedge": "", "post": "", "cage": "cage_open", "pen": "pen_open"} ## what stays there when it is done: another thing, or itself
 var _wall: SliceWorld.Box ## round one who lies on a bier
 
 
 func first() -> Dictionary:
 	return {"goal": "Touch every garland", "marks": [], "secs": 0.0, "what": "garland", "begin": "Start the run", "late": "Too slow. Try again from the bell",
-		"hold": 0.0, "verb": "Take it", "by": "", "blows": 1, "rival": {}, "each": [], "people": "runner", "stays": 0.0, "leaves": "", "guards_first": false, "until": [], "inside": []}
+		"hold": 0.0, "verb": "Take it", "by": "", "blows": 1, "rival": {}, "each": [], "people": "runner", "stays": 0.0, "leaves": "", "guards_first": false, "until": [], "inside": [], "stays_as": []}
 
 
 func build() -> void:
@@ -111,7 +111,7 @@ func _place_all() -> void:
 			continue
 		if i in _off:
 			continue
-		if i in got and AFTER.has(d.what):
+		if i in got and _after(i) != "-":
 			_leave(i)
 			continue
 		if d.what == "boat": # it stays where it lies, frozen in or not
@@ -120,6 +120,8 @@ func _place_all() -> void:
 				_freeze(i)
 			continue
 		var on := not done and not i in got and not (lv.mode == "play" and waits() and _wall == null) # she lies there from the beginning
+		if d.what == "honeycomb": # a bough grows where it grows
+			on = true
 		if done and not d.until.is_empty(): # what lay there does not vanish before the film that follows
 			on = not lv.story.holds(d.until)
 		_nodes[i].visible = on and (d.secs <= 0.0 or (left > 0.0 and i <= got.size() + 1))
@@ -450,13 +452,19 @@ func _go_off() -> void:
 			v.play_clip("Jog_Fwd", 0.2, 1.5)
 
 
+## What stays at a mark that is done: another thing, "" the thing itself, "-" nothing.
+## A level may say so for each of its marks: "stays_as": ["-", "spring"].
+func _after(i: int) -> String:
+	return d.stays_as[i] if i < d.stays_as.size() else AFTER.get(d.what, "-")
+
+
 ## What he has done stays to be seen: the pool under ice, the wedge driven home.
 func _leave(i: int) -> void:
 	if _nodes[i].has_meta("left"):
 		return
 	var at := _at(d.marks[i])
-	if AFTER[d.what] != "":
-		var n := SliceProps.make(AFTER[d.what])
+	if _after(i) != "":
+		var n := SliceProps.make(_after(i))
 		add_child(n)
 		_nodes[i].queue_free()
 		_nodes[i] = n

@@ -37,7 +37,22 @@ static func parts(kind: String) -> Array:
 		"jar", "water":
 			return [["ball", [0.28, 0.46], [0, 0.24, 0], CLAY if kind == "jar" else BRASS, []], ["rod", [0.12, 0.17, 0.16], [0, 0.5, 0], CLAY if kind == "jar" else BRASS, []], ["ring", [0.16, 0.03], [0, 0.58, 0], (CLAY if kind == "jar" else BRASS).lightened(0.15), []]]
 		"honey":
-			return [["ball", [0.3, 0.46], [0, 0.24, 0], Color(0.92, 0.6, 0.12), []], ["ring", [0.24, 0.03], [0, 0.34, 0], WOOD, []], ["ball", [0.14, 0.2], [0, 0.46, 0], Color(0.98, 0.74, 0.25), []]]
+			return [["ball", [0.28, 0.46], [0, 0.24, 0], CLAY, []], ["rod", [0.15, 0.19, 0.12], [0, 0.48, 0], CLAY, []], ["ring", [0.21, 0.03], [0, 0.545, 0], CLAY.lightened(0.15), []], ["ball", [0.175, 0.07], [0, 0.545, 0], Color(0.80, 0.44, 0.05), []], ["rod", [0.012, 0.022, 0.2], [0.21, 0.47, 0.03], Color(0.80, 0.44, 0.05), [0, 0, 14]]]
+		"honeycomb": # hangs from a bough, dark and golden, bees' work of a summer; under it a pot to fill
+			var bark := Color(0.20, 0.135, 0.085)
+			var wax := Color(0.42, 0.25, 0.035)
+			var out := [["rod", [0.045, 0.10, 2.7], [1.05, 2.28, 0.85], bark, [0, -45, -86]], # a bough of the tree the level puts behind it, up the picture
+				["ball", [0.21, 0.34], [0.72, 0.17, 0], CLAY, []], ["ring", [0.14, 0.028], [0.72, 0.335, 0], CLAY.lightened(0.15), []], ["ball", [0.115, 0.05], [0.72, 0.325, 0], Color(0.62, 0.30, 0.03), []]]
+			for i in 5: # three broad combs side by side, drawn down to a drop
+				out.append(["ball", [[0.13, 0.17, 0.19, 0.16, 0.11][i], [0.42, 0.66, 0.78, 0.60, 0.36][i]], [0.12 + i * 0.105, [2.02, 1.90, 1.84, 1.92, 2.02][i], [0.02, -0.03, 0.03, -0.02, 0.01][i]], [wax, Color(0.55, 0.35, 0.05), Color(0.70, 0.47, 0.08)][i % 3], []])
+			out.append(["rod", [0.008, 0.012, 1.1], [0.36, 0.95, 0.03], Color(0.95, 0.58, 0.08), [0, 0, 5]])
+			return out
+		"spring": # sweet water in the old rim, risen to the brim
+			var out := [["well", [1.14], [0, 0.10, 0], Color.WHITE, []]]
+			for i in 10:
+				var a := TAU * i / 10.0 + 0.2 * sin(i * 3.0)
+				out.append(["rock", [0.27 + 0.08 * sin(i * 2.3), i % 5], [cos(a) * 1.25, 0.05, sin(a) * 1.25], STONE, [0, i * 50.0, 0]])
+			return out
 		"chest":
 			return [["box", [0.8, 0.42, 0.5], [0, 0.21, 0], WOOD, []], ["rod", [0.25, 0.25, 0.8], [0, 0.42, 0], WOOD.lightened(0.08), [0, 0, 90]], ["box", [0.06, 0.62, 0.54], [-0.26, 0.33, 0], BRASS, []], ["box", [0.06, 0.62, 0.54], [0.26, 0.33, 0], BRASS, []], ["ball", [0.07], [0, 0.4, 0.27], BRASS, []]]
 		"block":
@@ -336,6 +351,10 @@ static func make(kind: String, glow := false) -> Node3D:
 				m.mesh = b
 			"hull": # long, wide, deep
 				m.mesh = _hull(s[0], s[1], s[2])
+			"well": # water that rises from the ground
+				var w := PlaneMesh.new()
+				w.size = Vector2.ONE * float(s[0]) * 2.0
+				m.mesh = w
 			"rod":
 				var c := CylinderMesh.new()
 				c.bottom_radius = s[0]
@@ -350,7 +369,7 @@ static func make(kind: String, glow := false) -> Node3D:
 				t.rings = 18
 				t.ring_segments = 6
 				m.mesh = t
-		m.material_override = _mat(p[3])
+		m.material_override = _mat(p[3]) if p[0] != "well" else _well()
 		m.position = Vector3(p[2][0], p[2][1], p[2][2])
 		if p[0] == "rock":
 			m.rotation_degrees = Vector3(0, p[4][1] if not p[4].is_empty() else 0.0, 0)
@@ -420,6 +439,41 @@ static func _hull(long: float, wide: float, deep: float) -> ArrayMesh:
 					st.add_index(x)
 	st.generate_normals()
 	return st.commit()
+
+
+static var _water: ShaderMaterial
+
+
+## Clear water in a small round: it wells up a little beside the middle and runs out in rings.
+static func _well() -> ShaderMaterial:
+	if _water == null:
+		var sh := Shader.new()
+		sh.code = """
+shader_type spatial;
+render_mode cull_disabled;
+uniform sampler2D noise_tex : repeat_enable;
+float swell(vec2 p) {
+	float r = length(p - vec2(0.12, -0.07));
+	return sin(r * 26.0 - TIME * 4.2 + texture(noise_tex, p * 0.5).r * 5.0) * exp(-r * 3.4);
+}
+void fragment() {
+	vec2 p = UV * 2.0 - 1.0;
+	float r = length(p);
+	if (r > 0.99) discard;
+	float n = texture(noise_tex, p * 0.35 + vec2(TIME * 0.03, -TIME * 0.02)).r;
+	float h = swell(p);
+	vec2 slope = vec2(swell(p + vec2(0.02, 0.0)) - h, swell(p + vec2(0.0, 0.02)) - h);
+	float bed = smoothstep(1.0, 0.45, r + (n - 0.5) * 0.3);
+	ALBEDO = mix(vec3(0.20, 0.17, 0.10), vec3(0.018, 0.085, 0.085), bed) + vec3(0.16, 0.22, 0.23) * smoothstep(0.02, 0.16, slope.x + slope.y) + vec3(0.10, 0.14, 0.15) * smoothstep(0.52, 0.72, n);
+	NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(-slope.x, 0.0, -slope.y, 0.0)).xyz * 2.5);
+	ROUGHNESS = 0.08;
+	SPECULAR = 0.5;
+}
+"""
+		_water = ShaderMaterial.new()
+		_water.shader = sh
+		_water.set_shader_parameter("noise_tex", SliceRakshasa.noise())
+	return _water
 
 
 static func _mat(c: Color) -> StandardMaterial3D:

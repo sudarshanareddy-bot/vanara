@@ -131,7 +131,7 @@ func _come() -> void:
 	_t = _wait
 	_mark = SliceMark.new()
 	lv.add_child(_mark)
-	_mark.lay(lv, "ring", _spot, 0.0, {"far": 2.0})
+	_mark.lay(lv, "ring", _spot, 0.0, {"far": 2.0, "shade": _man is SliceVanara}) # among friends only dust trembles, no fire
 	if w.size() > 2 and w[2] != "":
 		lv.hud.say(w[0], w[2], 2.6)
 
