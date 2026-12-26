@@ -24,6 +24,7 @@ var river := PackedVector2Array() ## its middle line, far past both ends of the 
 var places: Array = [] ## {name, kind, at, r, h, ...}
 var steep_hills := 1.0 ## 0 flat country, 1 as at Hampi
 var road: Array = [] ## a road of stones across the sea, instead of a land
+var gap: Array = [] ## [z, z]: here the road is still broken off ("gap" of the land; carry.gd closes it)
 var _bend := 0.0 ## up to here the river runs straight
 var _x := 0.0
 var _edge := FastNoiseLite.new()
@@ -39,6 +40,7 @@ func _init(of: SlicePlan) -> void:
 	WATER = plan.realm.level
 	drag = Vector3.ZERO
 	road = plan.d.get("land", {}).get("road", [])
+	gap = plan.d.get("land", {}).get("gap", [])
 	BED = plan.realm.bed
 	_edge.seed = 9
 	_edge.frequency = 0.09
@@ -70,6 +72,8 @@ func _off_road(p: Vector2) -> float:
 		var ab := Vector2(road[i + 1][0], road[i + 1][1]) - a
 		var k := clampf((p - a).dot(ab) / maxf(ab.length_squared(), 0.01), 0.0, 1.0)
 		out = minf(out, p.distance_to(a + ab * k) - lerpf(road[i][2], road[i + 1][2], smoothstep(0.0, 1.0, k)))
+	if not gap.is_empty():
+		out = maxf(out, 2.4 * ((gap[1] - gap[0]) * 0.5 - absf(p.y - (gap[0] + gap[1]) * 0.5)))
 	return out
 
 

@@ -23,7 +23,7 @@ func _init(level: SliceLevel) -> void:
 			x += STEP
 			var p := Vector2(x + rng.randf_range(-0.4, 0.4), z + rng.randf_range(-0.4, 0.4))
 			var s := w.country.wet(p.x, p.y)
-			if s < 0.1 or s > 4.4 or p.y > level.plan.d.get("landfall", 9999.0) or s > 2.8 and rng.randf() < 0.55:
+			if s < 0.1 or s > 4.4 or p.y > level.plan.d.get("landfall", 9999.0) or s > 2.8 and (rng.randf() < 0.55 or w.country.gap and p.y > w.country.gap[0] and p.y < w.country.gap[1]):
 				continue
 			var size := Vector3(rng.randf_range(1.7, 2.9), rng.randf_range(1.8, 2.8), rng.randf_range(1.5, 2.3))
 			var top := w.height(p.x, p.y) + rng.randf_range(-0.1, 0.22) if s < 2.8 else SliceWorld.WATER + rng.randf_range(-0.3, 0.6)
@@ -127,6 +127,53 @@ class End:
 		if lies % ACROSS == 0: # a whole row: it carries
 			var z: float = _g.from[1] + (lies / ACROSS - 1) * STEP
 			lv.world.add_box(Vector2(_g.from[0], z), Vector2(_g.half + 0.8, STEP * 0.5 + 0.05), 0.0, SliceWorld.WATER - 3.0, lv.world.height(_g.from[0], _g.from[1] - 3.0))
+
+
+## One row of stones across the road, laid in the sea ("span" of carry.gd): his own in the
+## middle, and the host throws the rest beside it.
+class Row:
+	extends MultiMeshInstance3D
+
+	var lv: SliceLevel
+	var _homes: Array[Transform3D] = []
+	var _t := 0.0
+	var _down := 0
+
+	func _init(level: SliceLevel, x: float, z: float, long: float, half: float, top: float, still: bool) -> void:
+		lv = level
+		_t = 99.0 if still else 0.0
+		var rng := RandomNumberGenerator.new()
+		rng.seed = int(z * 10.0)
+		var many := maxi(3, roundi(half / 1.1))
+		for i in many:
+			var off := (float(i + 1) / 2 if i % 2 else -float(i) / 2) * 2.0 * half / many
+			var size := Vector3(2.0 * half / many + rng.randf_range(0.05, 0.3), 2.8, long + rng.randf_range(0.05, 0.35))
+			var turn := Basis.from_euler(Vector3(rng.randf_range(-0.03, 0.03), rng.randf_range(-0.09, 0.09), rng.randf_range(-0.03, 0.03)))
+			_homes.append(Transform3D(turn * Basis.from_scale(size), Vector3(x + off, top - size.y * 0.5 + rng.randf_range(-0.03, 0.05), z)))
+		material_override = SliceCauseway.stone(level)
+		multimesh = MultiMesh.new()
+		multimesh.transform_format = MultiMesh.TRANSFORM_3D
+		multimesh.mesh = SliceCauseway._block()
+		multimesh.instance_count = many
+		custom_aabb = AABB(Vector3(x - 14.0, -8, z - 8.0), Vector3(28, 26, 16))
+		_process(0.0)
+
+	func _process(dt: float) -> void:
+		_t += dt
+		for i in _homes.size():
+			var home := _homes[i]
+			var k := clampf((_t - (0.0 if i == 0 else 0.25 + 0.16 * i)) / (0.3 if i == 0 else 0.8), 0.0, 1.0)
+			var from := home.origin + (Vector3(0, 1.2, 0) if i == 0 else Vector3(signf(home.origin.x - _homes[0].origin.x) * 4.5, 3.6, 0.5)) # low and from the sides, never past the camera
+			var p := from.lerp(home.origin, k)
+			p.y = lerpf(from.y, home.origin.y, k * k)
+			multimesh.set_instance_transform(i, Transform3D((home.basis if i == 0 else home.basis.rotated(Vector3.RIGHT, (k - 1.0) * 2.0)) if k > 0.0 else Basis.from_scale(Vector3.ONE * 0.001), p))
+			if k >= 1.0 and i >= _down:
+				_down = i + 1
+				if _t < 50.0:
+					SliceFx.splash(lv, Vector3(home.origin.x, SliceWorld.WATER, home.origin.z + 0.6), 2.2)
+					lv.audio.play_at("slam", home.origin, -7.0, randf_range(0.8, 1.05))
+		if _down >= _homes.size():
+			set_process(false)
 
 
 ## A block of 1 m with its edges knocked off.

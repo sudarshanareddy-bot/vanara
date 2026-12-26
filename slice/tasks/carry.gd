@@ -7,6 +7,8 @@ extends SliceTask
 ##   "pyre"   a pyre grows out of them
 ##   "bier"   the pyre of a king, who is laid on it when it stands (no fire yet)
 ##   "stack"  they lie one on the other at the first of the places
+##   "span"   the sea closes over them: `site` [x, z, z, half as wide] is the gap in the road (the
+##            same as "gap" of the land), and each stone makes the road one row longer
 ##   "steps"  each becomes a stone block one can stand on, `height` tall
 ##   "float"  they are set on the water of the pond beside them and drift away
 ##   "company" those who wait there take them (a rope: see haulers.gd)
@@ -71,6 +73,30 @@ func _before_the_stone(t: Array) -> Array:
 	return t
 
 
+## The road, one row longer: from now on it carries whoever walks there.
+func _bridge(k: int, still: bool) -> void:
+	var s: Array = d.site
+	var w := lv.world
+	var long: float = (s[2] - s[1]) / d.items.size()
+	var from: float = s[1] + long * k
+	var top := w.height(s[0], s[1] - 2.0)
+	if _sea_floor.is_empty():
+		_sea_floor = w.heights.duplicate()
+	var row := SliceCauseway.Row.new(lv, s[0], from + long * 0.5, long, s[3], top, still)
+	add_child(row)
+	_rows.append(row)
+	for z in range(floori(from - 1.0), ceili(from + long) + (1 if k + 1 == d.items.size() else 0)):
+		for x in range(floori(s[0] - s[3]), ceili(s[0] + s[3]) + 1):
+			var at := (z - int(w.z0)) * (w.wide + 1) + x - int(w.x0)
+			w.heights[at] = maxf(w.heights[at], top)
+	if k + 1 == d.items.size():
+		w.country.gap = []
+	for i in _slots.size():
+		_slots[i].position.y = maxf(_slots[i].position.y, top + 0.05)
+
+
+var _rows: Array = []
+var _sea_floor := PackedFloat32Array() ## the ground as it was before the first stone
 var _shrine: SliceBuildings
 
 
@@ -122,6 +148,13 @@ func start() -> void:
 	if _shrine:
 		_shrine.queue_free()
 		_shrine = null
+	for r in _rows:
+		r.queue_free()
+	_rows.clear()
+	if not _sea_floor.is_empty():
+		lv.world.heights = _sea_floor
+		lv.world.country.gap = lv.plan.d.land.gap
+		_sea_floor = PackedFloat32Array()
 	_things.clear()
 	if not done:
 		_lay()
@@ -226,7 +259,7 @@ func _put(t: Variant, i: int) -> void:
 	_things.erase(t)
 	lv.loose.all.erase(t)
 	t.node.queue_free()
-	_stand(i)
+	_stand(i, false)
 	placed += 1
 	lv.audio.tone("bell", -8.0, 0.9 + placed * 0.06)
 	SliceFx.burst(lv, _at(d.to[i]) + Vector3(0, 0.6, 0), "gold", Vector3.UP, 0.8)
@@ -237,7 +270,7 @@ func _put(t: Variant, i: int) -> void:
 
 
 ## How a thing stands once it is in its place.
-func _stand(i: int) -> void:
+func _stand(i: int, still := true) -> void:
 	var n := Node3D.new()
 	n.set_meta("slot", i)
 	add_child(n)
@@ -248,6 +281,9 @@ func _stand(i: int) -> void:
 	match d.makes:
 		"shrine": # with each stone it grows: foot, walls, roof, tower
 			_raise_shrine(clampi(4 * (k + 1) / d.items.size(), 1, 4))
+		"span":
+			_bridge(k, still)
+			n.position = at
 		"steps":
 			var tall: float = d.to[i][2] if d.to[i].size() > 2 else 0.8
 			n.add_child(lv.gifts._slab(Vector3(2.1, tall + 0.8, 2.1), Color(0.8, 0.74, 0.66)))
