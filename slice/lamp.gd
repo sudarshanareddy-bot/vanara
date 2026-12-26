@@ -167,7 +167,7 @@ func shelters(h: SliceHero) -> bool:
 func _build() -> void:
 	var stone := StandardMaterial3D.new()
 	stone.albedo_texture = lv._tex("rocky_trail/rocky_trail_diff_1k.jpg")
-	stone.albedo_color = Color(1.15, 1.02, 0.86)
+	stone.albedo_color = Color(0.74, 0.65, 0.53)
 	stone.uv1_triplanar = true
 	stone.uv1_scale = Vector3(0.7, 0.7, 0.7)
 	stone.roughness = 0.92
