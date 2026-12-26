@@ -8,7 +8,7 @@ Newest first. One entry for each round of work. "My choice" marks what Claude de
 The last round: Reddy ended the refining at 13:42.
 - **Friends no longer crowd round Angada.** Each looks for a foe of his own, and stands where he hides neither Angada nor the foe.
 - **Nobody stands with his legs in a carrying stone** any more, Angada included.
-- **Rakshasas' weapons leave a dull red streak** in the air, so that a quick blow can be followed. Tested for faults, but not yet seen on film.
+- **Rakshasas' weapons leave a dull red streak** in the air, so that a quick blow can be followed. Watched in motion; the club's streak, first only a scrap, now runs its whole way.
 
 ## Round 34, 26 December: the friends fight like warriors
 
