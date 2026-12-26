@@ -62,8 +62,8 @@ uniform float low = 0.0;
 void fragment() {
 	vec3 c = texture(screen, SCREEN_UV).rgb;
 	vec2 q = SCREEN_UV - 0.5;
-	// only pain reddens the edges; in peace the picture is left alone
-	float edge = smoothstep(0.15, 0.62, length(q * vec2(1.0, 1.3)));
+	// only pain reddens the edges, never the middle where the fight is; in peace the picture is left alone
+	float edge = smoothstep(0.36, 0.74, length(q * vec2(1.0, 1.3)));
 	c = mix(c, vec3(0.42, 0.02, 0.0), edge * (hurt * 0.8 + low * (0.3 + 0.12 * sin(TIME * 6.0))));
 	COLOR = vec4(c, 1.0);
 }

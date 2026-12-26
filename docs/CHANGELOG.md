@@ -3,6 +3,11 @@
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
 
+## Round 28, 26 December, 11:35 (for the build after Combo Test 6)
+- The ground slam of a club bearer is announced by the same charcoal and embers as a boss's, as wide as the shock runs, instead of a neon pink hoop.
+- When Angada is hit only the edges of the picture redden; before, the whole fight turned pink at every blow.
+- A robot pressing buttons at random played 45 levels, 40 seconds each: no script error; one place left where Angada is wedged for a moment behind a statue (level 15).
+
 ## Round 27, 26 December, 11:10 (for the build after Combo Test 6)
 - Rakshasas no longer strike while Angada is in the middle of a finishing move or a takedown, when nothing can touch him: their blows passed through him like air. They prowl and strike the moment he is done. In a filmed camp fight four of them did not hurt him once in seven seconds; now their blows land.
 - The unarmed ghoul has a second blow.
