@@ -89,6 +89,7 @@
 			"main": true,
 			"done": {"title": "They rise", "lore": "A thousand wings beat at once, and the wind that lifts them turns and comes back to you."},
 			"what": "cage",
+			"inside": ["myna", 2],
 			"by": "blow",
 			"blows": 2,
 			"marks": [[-18, 48], [-11, 51], [-9, 44], [-16, 41]],

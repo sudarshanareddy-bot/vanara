@@ -360,7 +360,7 @@ def armies():
     L.fight("snarers", "The Snare Wood", 2, "scout scout archer warrior", "Defeat the hunters", done=("Lime on the branches, nets between the trees", "These hunters took no meat. They wanted silence."))
     L.trap("snare", 1, 0, 0, turn=0)
     L.trap("pit", 3, -5, -4, open=True)
-    L.step("marks", "cages", "The Cages", 3, "Free the messenger birds", what="cage", by="blow", blows=2, marks=[L.at(3, -4, 2), L.at(3, 3, 5), L.at(3, 5, -2), L.at(3, -2, -5)], guards=L.foes(3, "warrior brute scout archer", 6),
+    L.step("marks", "cages", "The Cages", 3, "Free the messenger birds", what="cage", inside=["myna", 2], by="blow", blows=2, marks=[L.at(3, -4, 2), L.at(3, 3, 5), L.at(3, 5, -2), L.at(3, -2, -5)], guards=L.foes(3, "warrior brute scout archer", 6),
            clear=[L.at(3) + [9.5]], intro="Forty cages. On the foot of every bird, a king's message that never arrived.", done=("They rise", "A thousand wings beat at once, and the wind that lifts them turns and comes back to you."))
     L.step("gift", "wind", "The Wind", 3, "Step into the wind", area=L.at(3, 0, 4) + [5], gives="vayu", says="You have opened my roads, son of Vali. Now they are open to you. I am the breath of all that lives. Ride upon me.",
            done=("Vayu's wind", "The lord of breath. In the air he carries you. On the ground he clears your way."))

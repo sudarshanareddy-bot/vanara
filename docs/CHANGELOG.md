@@ -17,6 +17,10 @@ Newest first. One entry for each round of work. "My choice" marks what Claude de
 - Loading takes a little longer for this.
 - **Level 26**: the bridge grows: while Angada guards the keystone, stone after stone flies over and settles at its far end.
 - The rounds below are part of this build too.
+### Real animals in the cages (26 December, for the build after Combo Test 5)
+- Level 18, "Free the caged deer": a spotted deer stands in each cage, watches Angada and runs off when the cage breaks. Level 8: two mynas in each cage, they fly up. Before, two coloured balls lay in them.
+- Cages are open above, stand as the ground slopes, stop Angada while they are whole, and lie broken afterwards.
+
 ### Every opening, and two walks that were too long (26 December, for the build after Combo Test 5)
 - Level 12 says what an asura is: one of the giants who once made war on the gods.
 - Level 5: three loads of sandalwood instead of four. Level 45: the second jar of sacred water stands on the way, not behind the houses.

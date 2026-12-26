@@ -13,6 +13,8 @@ extends SliceTask
 ## people: the look of those who run about or sleep (vanara.gd LOOKS); they do not
 ## vanish when he has reached them: they stand before him for `stays` seconds and
 ## then run off, away from him.
+## inside: [kind of animal (wildlife.gd), how many]: they sit in each cage and
+## run or fly off when it breaks. what: "cage" for birds, "pen" for deer.
 ## marks: [x, z, metres above the ground (left out: 0)]. what: "garland" (a ring
 ## of marigolds to go through) or "mango" (a basket of fruit to pick up).
 
@@ -24,16 +26,18 @@ var got: Array = [] ## numbers of the marks he has touched
 var _nodes: Array[Node3D] = []
 var _post: Node3D
 var _hits := {}
+var _bars := {} ## what stops him at each cage while it is whole
+var _held_in := {} ## the animals in each cage
 var _fast: Array = [] ## boats held in the ice
 var _friend: SliceVanara
 var _off := {} ## people he has reached: when, and the way they will run
-const AFTER := {"pool": "pool_ice", "wedge": "", "post": ""} ## what stays there when it is done: another thing, or itself
+const AFTER := {"pool": "pool_ice", "wedge": "", "post": "", "cage": "cage_open", "pen": "pen_open"} ## what stays there when it is done: another thing, or itself
 var _wall: SliceWorld.Box ## round one who lies on a bier
 
 
 func first() -> Dictionary:
 	return {"goal": "Touch every garland", "marks": [], "secs": 0.0, "what": "garland", "begin": "Start the run", "late": "Too slow. Try again from the bell",
-		"hold": 0.0, "verb": "Take it", "by": "", "blows": 1, "rival": {}, "each": [], "people": "runner", "stays": 0.0, "leaves": "", "guards_first": false, "until": []}
+		"hold": 0.0, "verb": "Take it", "by": "", "blows": 1, "rival": {}, "each": [], "people": "runner", "stays": 0.0, "leaves": "", "guards_first": false, "until": [], "inside": []}
 
 
 func build() -> void:
@@ -64,9 +68,28 @@ func build() -> void:
 			for v in n.get_children():
 				_lies(v)
 		_nodes.append(n)
+		if d.what in ["cage", "pen"]:
+			_lean(n)
+			var half := 0.45 if d.what == "cage" else 0.8
+			_bars[_nodes.size() - 1] = lv.world.add_box(Vector2(n.position.x, n.position.z), Vector2(half, half), 0.0, n.position.y - 0.5, n.position.y - 0.5)
+		if not d.inside.is_empty():
+			_held_in[_nodes.size() - 1] = range(int(d.inside[1])).map(func(k): return _captive(n, k))
 	if d.secs > 0.0:
 		_post = _bell(_at(d.entry))
 	_show()
+
+
+## It stands as the ground slopes, else the high side of its floor is buried.
+func _lean(n: Node3D) -> void:
+	var g := lv.world.grad(n.position.x, n.position.z)
+	n.quaternion = Quaternion(Vector3.UP, Vector3(-g.x, 1.0, -g.y).normalized())
+
+
+func _captive(cage: Node3D, k: int) -> SliceWildlife:
+	var a: SliceWildlife = lv._animal({"kind": d.inside[0], "at": [cage.position.x, cage.position.z]})
+	var side := Vector3(0.24, 0.1, 0).rotated(Vector3.UP, 2.4 * k + cage.position.x) if int(d.inside[1]) > 1 else Vector3(0, 0.1, 0)
+	a.shut_in(cage, side)
+	return a
 
 
 func start() -> void:
@@ -77,6 +100,12 @@ func start() -> void:
 
 
 func _show() -> void:
+	_place_all()
+	for i in _bars:
+		_bars[i].y1 = _bars[i].y0 + (1.95 if _nodes[i].visible and not i in got and not done else 0.0)
+
+
+func _place_all() -> void:
 	for i in _nodes.size():
 		if not is_instance_valid(_nodes[i]) or _nodes[i] is SliceDolphin and _nodes[i].free:
 			continue
@@ -250,6 +279,8 @@ func _take(i: int) -> void:
 	got.append(i)
 	if _nodes[i] is SliceDolphin:
 		_nodes[i].go()
+	for a in _held_in.get(i, []):
+		a.let_out()
 	if _peopled():
 		_off[i] = {"at": lv.elapsed + float(d.stays), "dir": _way_off(_nodes[i].position)}
 	SliceFx.burst(lv, _nodes[i].position + Vector3(0, 1.1, 0), "gold", Vector3.UP, 0.7)
@@ -433,6 +464,8 @@ func _leave(i: int) -> void:
 		at.y -= 0.55
 	_nodes[i].set_meta("left", true)
 	_nodes[i].position = at
+	if d.what in ["cage", "pen"]:
+		_lean(_nodes[i])
 	_nodes[i].visible = true
 
 

@@ -32,7 +32,7 @@ def mahendra():
     L.escort("hermits", "The Hermits", 2, 0, "Guide the hermit down the mountain", "hermit", hp=150, pace=3.0, waves=[(0.4, 1, "scout warrior scout")],
              intro="The hermits have prayed on this mountain all their lives. They will not leave it without help.", asks="Is this the end of the age, my son?", thanks="Then it is not the end. It is the servant of Rama. Tell him that our prayers go with him.", danger="Rakshasas! They would stop the messenger!",
              done=("The hermits are safe", "At the foot of the mountain they sit down again, and take up their prayer for Hanuman."))
-    L.step("marks", "deer", "Those Who Cannot Flee", 4, "Free the trapped animals", what="cage", by="blow", blows=1, marks=[L.at(3, -3, 2), L.at(3, 3, 3), L.at(4, -4, 3), L.at(4, 4, 2)], guards=L.foes(3, "warrior scout archer", 5),
+    L.step("marks", "deer", "Those Who Cannot Flee", 4, "Free the caged deer", what="pen", inside=["chital", 1], by="blow", blows=1, marks=[L.at(3, -3, 2), L.at(3, 3, 3), L.at(4, -4, 3), L.at(4, 4, 2)], guards=L.foes(3, "warrior scout archer", 5),
            intro="Hunters left their cages on this mountain, and fled.", done=("They run free", "They stream down past you, into the shelter of the trees."))
     L.escort("child", "The Child on the Mountain", 5, 3, "Take the child down the mountain", "child", rides=False, hp=130, pace=3.4, waves=[(0.35, 4, "scout scout warrior")],
              asks="I climbed up to see him. He is going to save the queen.", thanks="I saw him! He was praying, and the whole mountain shook!", danger="Rakshasas! Hold me tight, prince!", done=("The mountain is empty", "Only one still stands upon it."))

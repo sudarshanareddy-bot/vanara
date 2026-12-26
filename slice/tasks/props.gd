@@ -8,6 +8,7 @@ extends RefCounted
 ## [radius below, radius above, height], ring [radius, thickness].
 
 const WOOD := Color(0.36, 0.22, 0.11)
+const STRAW := Color(0.46, 0.36, 0.18)
 const DARK := Color(0.2, 0.12, 0.07)
 const BRASS := Color(0.86, 0.6, 0.2)
 const STONE := Color(0.62, 0.58, 0.52)
@@ -93,10 +94,25 @@ static func parts(kind: String) -> Array:
 				var x := -1.08 + i * 0.05
 				out.append(["ball", [0.034, 0.055], [x, 0.24 - 0.09 * absf(sin(x * 3.6)), -0.515], [Color(0.95, 0.5, 0.06), Color(0.88, 0.36, 0.05)][i % 2], []])
 			return out
-		"cage":
-			var out := [["rod", [0.62, 0.62, 0.08], [0, 0.05, 0], DARK, []], ["ring", [0.6, 0.05], [0, 0.7, 0], DARK, []], ["rod", [0.62, 0.04, 0.36], [0, 1.45, 0], DARK, []], ["ball", [0.13, 0.24], [0.1, 0.32, 0], Color(0.15, 0.4, 0.75), []], ["ball", [0.12, 0.22], [-0.2, 0.3, 0.1], Color(0.8, 0.35, 0.1), []]]
-			for i in 10:
-				out.append(["rod", [0.025, 0.025, 1.25], [cos(TAU * i / 10) * 0.58, 0.65, sin(TAU * i / 10) * 0.58], WOOD, []])
+		"cage", "pen": # for birds, for deer; who sits in it is a real animal (marks.gd: inside), seen from above through the open bars
+			var r := 0.62 if kind == "cage" else 1.05
+			var out := [["rod", [r - 0.05, r - 0.05, 0.05], [0, 0.03, 0], STRAW, []]]
+			for y in [0.06, 0.75, 1.42]:
+				out.append(["ring", [r - 0.02, 0.05], [0, y, 0], DARK, []])
+			var bars := 10 if kind == "cage" else 14
+			for i in bars:
+				out.append(["rod", [0.025, 0.025, 1.4], [cos(TAU * i / bars) * (r - 0.04), 0.72, sin(TAU * i / bars) * (r - 0.04)], WOOD, []])
+			for i in 3:
+				out.append(["rod", [0.025, 0.025, r * 2.0], [0, 1.43, 0], WOOD, [90, 60.0 * i, 0]])
+			return out
+		"cage_open", "pen_open": # broken: straw, stumps in the lowest hoop, the other hoops and the bars lying about
+			var r := 0.62 if kind == "cage_open" else 1.05
+			var out := [["rod", [r - 0.05, r - 0.05, 0.05], [0, 0.03, 0], STRAW, []], ["ring", [r - 0.02, 0.05], [0, 0.06, 0], DARK, []], ["ring", [r - 0.02, 0.05], [-r * 1.3, 0.3, 0.3], DARK, [0, 0, 28]]]
+			for i in 7:
+				var a := TAU * i / 7.0
+				out.append(["rod", [0.025, 0.012, 0.3 + 0.12 * (i % 3)], [cos(a) * (r - 0.04), 0.2, sin(a) * (r - 0.04)], WOOD, []])
+			for i in 6:
+				out.append(["rod", [0.025, 0.025, 1.1], [r * 0.7 + 0.13 * i, 0.09, -0.5 + 0.2 * i], WOOD, [90, 31.0 * i, 0]])
 			return out
 		"thorns":
 			var out := []
