@@ -593,12 +593,22 @@ void fragment() {
 	}
 	// rain: the earth darkens, then water stands in the hollows of the trail
 	float rough = 0.92;
+	vec3 sky_in = vec3(0.0);
 	if (weather.y > 0.01) {
 		float hollow = texture(mask, wp.xz * 0.085 + 0.13).r + (texture(mask, wp.xz * 0.4).r - 0.5) * 0.12;
 		float pool = smoothstep(0.555, 0.64, hollow) * smoothstep(0.75, 1.0, path) * smoothstep(0.975, 0.995, wn.y) * smoothstep(0.35, 0.95, weather.y) * (1.0 - 0.8 * burn);
 		a = soaked(a, weather.y * mix(0.45, 1.1, path));
-		a = mix(a * (1.0 - 0.45 * smoothstep(0.0, 0.3, pool)), vec3(0.12, 0.15, 0.155) * (1.0 - 0.6 * weather.w), pool * pool * 0.62); // the bright sky in it
-		METALLIC = pool * 0.55;
+		a *= 1.0 - 0.45 * smoothstep(0.0, 0.3, pool);
+		if (pool > 0.02) {
+			// what stands above it is seen in it, shivering, and slides as the eye moves: bright gaps in the clouds, dark leaves
+			vec3 to_eye = normalize(CAMERA_POSITION_WORLD - wp);
+			vec2 shiver = (texture(mask, wp.xz * 0.9 + TIME * vec2(0.11, 0.07)).rg - 0.5) * 0.10 * weather.x;
+			vec2 up = (wp.xz * 0.35 - to_eye.xz / max(to_eye.y, 0.2) * 0.9 + shiver * 3.0) * 0.13;
+			float gap = smoothstep(0.40, 0.66, texture(mask, up).r + (texture(mask, up * 3.7).r - 0.5) * 0.3);
+			float glaze = 0.35 + 0.65 * pow(1.0 - to_eye.y, 2.0);
+			sky_in = mix(vec3(0.010, 0.018, 0.014), vec3(0.30, 0.35, 0.36), gap) * glaze * pool * (1.0 - 0.85 * weather.w);
+			a = mix(a, vec3(0.035, 0.022, 0.014), pool * pool * 0.85); // brown rainwater
+		}
 		n = mix(n, vec3(0.5, 0.5, 1.0), pool * 0.97);
 		rough = mix(mix(0.92, 0.62, weather.y * max(path, slope)), 0.07, pool);
 		SPECULAR = mix(mix(0.5, 0.1, weather.y), 0.5, pool); // against a low sun wet earth gleams, it does not turn to snow
@@ -608,7 +618,7 @@ void fragment() {
 	rough = mix(rough, 0.38, washed);
 	n = mix(n, vec3(0.5, 0.5, 1.0), washed * 0.6);
 	ALBEDO = a;
-	EMISSION = (a * 0.8 + vec3(0.05, 0.07, 0.012)) * wave(wp.xz) * 0.5; // the land breathes in, it is not painted
+	EMISSION = (a * 0.8 + vec3(0.05, 0.07, 0.012)) * wave(wp.xz) * 0.5 + sky_in; // the land breathes in, it is not painted
 	NORMAL_MAP = n;
 	ROUGHNESS = rough;
 }
@@ -1736,6 +1746,7 @@ render_mode cull_disabled;
 uniform sampler2D ripple : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D foam : repeat_enable, filter_linear_mipmap;
 uniform sampler2D depth_tex : hint_depth_texture, filter_nearest;
+global uniform vec4 weather;
 global uniform vec3 hero_chest;
 uniform float under_him = 0.0; // how deep the water is where he swims, metres
 uniform vec3 deep_col = vec3(0.008, 0.036, 0.030);
@@ -1764,6 +1775,28 @@ void fragment() {
 	NORMAL_MAP_DEPTH = 0.55;
 	ROUGHNESS = 0.16 + white * 0.5;
 	SPECULAR = 0.35;
+	if (silt > 0.5) {
+		// a torrent is known by its threads of froth, its dark troughs and the scum it pushes up the banks
+		float metres = deep * 5.0;
+		vec2 run = vec2(wp.x * 0.13, wp.z * 0.045) - flow * vec2(0.2, 0.6);
+		vec2 bend = (n1.xy - 0.5) * 0.10;
+		float a = texture(foam, run + bend).r;
+		float b = texture(foam, run * 2.6 - bend * 1.4 + 0.37).r;
+		float threads = smoothstep(0.972, 0.998, 1.0 - abs(a - 0.5)) * smoothstep(0.50, 0.68, b);
+		float lap = 0.09 + 0.05 * sin(TIME * 1.3 + wp.x * 0.7 + wp.z * 0.5) + (f - 0.5) * 0.3;
+		float scum = (1.0 - smoothstep(lap, lap + 0.14, metres)) * smoothstep(0.30, 0.55, b);
+		float froth = clamp(threads * 0.55 + scum * 0.6, 0.0, 0.7);
+		float swell = smoothstep(0.30, 0.70, a * 0.7 + b * 0.3);
+		// the bright gaps of the clouds, broken by the waves
+		vec3 to_eye = normalize(CAMERA_POSITION_WORLD - wp);
+		vec2 up = (wp.xz * 0.35 - to_eye.xz / max(to_eye.y, 0.2) * 0.9 + (n1.xy + n2.xy - 1.0) * 2.6) * 0.10;
+		float gap = smoothstep(0.45, 0.68, texture(foam, up).r);
+		ALBEDO = mix(mix(deep_col * 0.7, shallow_col * 0.95, swell), vec3(0.40, 0.33, 0.24), froth);
+		EMISSION = vec3(0.17, 0.18, 0.17) * gap * (0.35 + 0.65 * pow(1.0 - to_eye.y, 2.0)) * (1.0 - froth) * (1.0 - 0.85 * weather.w);
+		NORMAL_MAP_DEPTH = 0.9;
+		ROUGHNESS = mix(0.12, 0.7, froth);
+		SPECULAR = 0.5;
+	}
 	ALPHA = mix(mix(0.55, 0.84 * smoothstep(0.0, 0.035, deep), silt), 0.97, deep);
 }
 """

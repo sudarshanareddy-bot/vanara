@@ -75,7 +75,7 @@ func tick(dt: float) -> bool:
 	h.turn_towards(_man.position - h.position, dt, 6.0)
 	_picture(dt)
 	var k := clampf(1.0 - _t / _wait, 0.0, 1.0)
-	_mark.fill(k)
+	_mark.fill(k * 0.6 if _man is SliceVanara else k)
 	var run := smoothstep(0.45, 1.0, k)
 	var to := _spot + (_from - _spot).normalized() * 1.1
 	_man.position = _from.lerp(to, run)
@@ -131,7 +131,7 @@ func _come() -> void:
 	_t = _wait
 	_mark = SliceMark.new()
 	lv.add_child(_mark)
-	_mark.lay(lv, "ring", _spot, 0.0, {"far": 2.0})
+	_mark.lay(lv, "ring", _spot, 0.0, {"far": 2.0, "shade": _man is SliceVanara}) # among friends only a shadow and stirred dust, no embers
 	if w.size() > 2 and w[2] != "":
 		lv.hud.say(w[0], w[2], 2.6)
 
