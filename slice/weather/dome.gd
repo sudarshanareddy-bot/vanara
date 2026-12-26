@@ -76,4 +76,4 @@ func show_sky(now: Dictionary) -> void:
 		_mat.set_shader_parameter("cloud", now.cloud)
 		_mat.set_shader_parameter("east", Vector3(now.east.r, now.east.g, now.east.b))
 		_mat.set_shader_parameter("east_way", Basis(Vector3.UP, deg_to_rad(now.from)) * Vector3.BACK)
-		_mat.set_shader_parameter("stars", now.night * (1.0 - now.cloud))
+		_mat.set_shader_parameter("stars", now.stars * (1.0 - now.cloud))
