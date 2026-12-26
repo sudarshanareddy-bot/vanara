@@ -141,7 +141,7 @@ def firstday():
     ], calls="My prince! They are opening the gate!", others=[("laghu", -2.2, 2.2)])
     L.leave("nila", "laghu")
     L.step("line", "push", "The Southern Line", 1, "Push the enemy line back to the gate", **{"from": L.at(0, 0, 6), "to": L.at(2, 0, 2)}, wide=13, kinds=["warrior", "warrior", "scout", "archer"], most=4, need=12, done=("They give ground", "For a thousand years no enemy has driven the host of Lanka back towards its own walls."))
-    L.remedy("healer", "Sushena on the Field", 1, "Help the healer", makes="balm", dx=-5, dz=0, hurt=((-7.5, 3, 60), (-4, 4.5, 170), (-8, -3, 40), (-3.5, -4, 330)), plants=(("k_banyan", -14, 10, 9.0), ("k_banana", -11, -9, 2.6)),
+    L.remedy("healer", "Sushena on the Field", 1, "Help the healer", makes="balm", dx=-5, dz=0, hurt=((-7.5, 3, 60), (-4, 4.5, 170), (-8, -3, 40), (-3.5, -4, 330)), plants=(("k_banyan", -21, 10, 9.0), ("k_banana", -16, -9, 2.6)),
              says="Look at them, child. Four, and it is not yet noon. I need the milk of the banyan, and a broad leaf to spread it on.",
              learns="The sap closes what iron has opened. Keep some with you: it heals slowly, but it goes on healing while you fight.",
              thanks="They will stand in the line again before evening. Now go and make fewer of them for me.", intro="Sushena, the physician of the host, kneels between the fallen.", done=("Four more shields in the line", "He closes his satchel, and is already looking for the next one."))
