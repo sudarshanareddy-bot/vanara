@@ -186,7 +186,7 @@ def guardian():
     ], calls="Son of Vali. Before you go, there is something you must know.")
     L.step("marks", "seals", "Maya's Seals", 1, "Break the four seals on the door", what="jar", by="blow", blows=1, marks=[L.at(1, -3, 1), L.at(1, 3, 1), L.at(1, -1, 4), L.at(1, 2, -3)], guards=L.foes(1, "warrior scout", 5), intro="Four seals hold the door shut. In each of them a voice of Maya is still speaking.", done=("The seals are broken", "The last of Maya's voices falls silent."))
     L.fight("court", "The Hollow Court", 2, "warrior warrior archer brute archer", "Defeat the hollow court beside your twin", done=("The hollow court has fallen", "The echo runs through every empty hall of the palace."))
-    L.step("carry", "boulders", "The Sealed Way", 3, "Push the stones away from the door", items=[L.at(3, -3, 2), L.at(3, 3, 1)], to=[L.at(2, -5, 5) + [0], L.at(2, 5, 5) + [0]], what="stone", name="Great stone", pace=0.55, done=("The door is clear", "These stones were set here by asuras. You have moved them alone."))
+    L.step("carry", "boulders", "The Sealed Way", 3, "Carry the great stones away from the door", items=[L.at(3, -3, 2), L.at(3, 3, 1)], to=[L.at(2, -5, 5) + [0], L.at(2, 5, 5) + [0]], what="stone", name="Great stone", pace=0.55, done=("The door is clear", "These stones were set here by asuras. You have moved them alone."))
     L.boss("guardian", 4, "Defeat the Golden Guardian", lamp="door", ring=14.5, burnt=0)
     L.card("mayadeath", "The Thunderbolt", "Valmiki", "Kishkindha Kanda 51", "Svayamprabha tells the vanaras why the golden palace stands empty. Maya loved the nymph Hema, who belonged to the court of Indra. Indra came with his thunderbolt and killed him. Brahma then gave the forest, the palace and all its gold to Hema.\n\nThe statue that waited for Indra's grandson is an invention of this game.", "council", [0.5, 0.3, 0.5], when=["stage:won"])
     L.ending("The Twin Bows", "The one made of light bows to him, and is gone. Angada lifts the great golden head above his own and hurls it from the hall. He has his father's strength now.")
@@ -230,7 +230,7 @@ def sampati():
     L.escort("down", "The Last Farewell", 4, 6, "Help Sampati down to the sea", "sampati", hp=170, pace=1.3, waves=[(0.25, 5, "warrior scout scout"), (0.65, 6, "warrior archer brute")],
              intro="Ravana's raiders have seen the brother of Jatayu. They mean to finish what their king began.", asks="Slowly, prince. It is many years since I left this rock.", thanks="Water, for Jatayu. Go in peace, my brother. You flew higher than I did, in the end.", danger="Servants of Ravana! Would you kill two brothers of one house?",
              sky={"time": "dusk", "weather": "clear"}, done=("He pours out the water", "He speaks his brother's name to the sea. No one moves until it is done."))
-    L.step("defend", "stand_up", "The Host Rises", 6, "Protect Sampati", at=L.at(6, 0, 2), what="stone", name="Sampati's rock", hp=300, every=20, begin="Call the others to their feet",
+    L.step("defend", "stand_up", "The Host Rises", 6, "Protect Sampati", at=L.at(6, 0, 2), what="stone", name="Sampati", hp=300, every=20, begin="Call the others to their feet",
            waves=[L.wave(6, "warrior scout archer", 11, 30), L.wave(6, "brute scout warrior scout", 11, 80), L.wave(6, "warrior warrior brute archer archer", 11, 10)], lost="They have reached the rock. Drive them back",
            done=("The dying have risen", "An hour ago they were waiting for death. They look at one another, and at Angada."))
     L.stand("sampati", 6, 2, 3)

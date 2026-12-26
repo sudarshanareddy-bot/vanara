@@ -130,7 +130,7 @@
 			"done": {"title": "The dying have risen", "lore": "An hour ago they were waiting for death. They look at one another, and at Angada."},
 			"at": [-14, 62],
 			"what": "stone",
-			"name": "Sampati's rock",
+			"name": "Sampati",
 			"hp": 300,
 			"every": 20,
 			"begin": "Call the others to their feet",

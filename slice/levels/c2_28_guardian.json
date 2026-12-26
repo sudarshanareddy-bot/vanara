@@ -95,7 +95,7 @@
 			"id": "boulders",
 			"title": "The Sealed Way",
 			"kicker": "CHAPTER TWO",
-			"goal": "Push the stones away from the door",
+			"goal": "Carry the great stones away from the door",
 			"area": [-12, 50, 6],
 			"entry": [-12, 50],
 			"after": "court",

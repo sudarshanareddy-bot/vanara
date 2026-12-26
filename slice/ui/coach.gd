@@ -174,7 +174,7 @@ func _near(h: SliceHero, lv: SliceLevel, far: float, roused: bool) -> int:
 
 func _useful(id: String, h: SliceHero, lv: SliceLevel) -> bool:
 	var fight := _near(h, lv, 9.0, true)
-	var calm := fight == 0
+	var calm := fight == 0 and lv.loose.held == null # with full hands he can try nothing of it
 	if h.caught != null: # the sign at the foot tells him how to get free, and nothing else matters now
 		return false
 	match id:
