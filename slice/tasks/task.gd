@@ -185,6 +185,7 @@ func tick(_dt: float) -> bool:
 ## He comes to it for the first time: its name on the screen.
 func _enter() -> void:
 	entered = true
+	lv.hud.next_step()
 	lv.checkpoint = _at(d.entry)
 	if d.title != "" and d.intro != "": # without a tale of its own, its goal at the right is enough
 		lv.hud.note("", d.title, d.intro, 3.0)
@@ -204,7 +205,7 @@ func _finish() -> void:
 		lv.progress.gift(d.gift)
 	lv.progress.want()
 	if d.done.get("title", "") != "":
-		get_tree().create_timer(0.5).timeout.connect(func(): lv.hud.note("", d.done.title, d.done.get("lore", ""), 5.0))
+		get_tree().create_timer(0.5).timeout.connect(func(): lv.hud.note("", d.done.title, d.done.get("lore", ""), 5.0, id))
 
 
 ## Holding E over something for `secs`. True in the moment it is done.

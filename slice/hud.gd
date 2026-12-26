@@ -418,13 +418,22 @@ var _story_line: Control
 ## A step of the level, a place or a deed: a small card at the top of the picture,
 ## clear of Angada and of whoever he is fighting. The big one is for a level and its lord.
 ## One at a time: what was done is read before the name of what comes next.
-func note(kicker: String, title: String, body: String, hold_for := 3.0) -> void:
+## tells: the step whose end it tells of.
+func note(kicker: String, title: String, body: String, hold_for := 3.0, tells := "") -> void:
 	if not _in_scene and not top_free():
-		_wait_note([kicker, title, body, hold_for])
+		_wait_note([kicker, title, body, hold_for, tells])
 		return
 	story(kicker, title, body, hold_for, false, true)
-	_note_now = [kicker, title, body, hold_for]
+	_note_now = [kicker, title, body, hold_for, tells]
 	_note_t = 0.0
+
+
+## The next step has begun: a card that still waits to say how the last one ended,
+## and where to go now, is no longer true.
+func next_step() -> void:
+	_notes = _notes.filter(func(n): return n[4] == "")
+	if not _note_now.is_empty() and _note_now[4] != "":
+		_note_t = maxf(_note_t, 1.8) # and one that is up does not come again
 
 
 var _notes: Array = []

@@ -68,5 +68,6 @@ One line a level, so that no two in a row feel alike. Kept with [DESIGN_RULES.md
 Mend this first when the level's turn comes. The number in brackets is the point in the review's FIX-LIST.md
 (branch claude/project-thread-3g4cg6, with ideas for each place in LEVEL-PLAN.md).
 
-4 the city at the duel (30), 13 the cave (37), 18 the mountain (59), 19 the camp by the sea (62, 63), 21 the pools (71),
-26 the bridge in the sea (64), 30 outside the court (73), 31 the streets of Lanka (76), 32 the first battlefield (81).
+13 the cave (37), 18 the mountain (59), 19 the camp by the sea (62, 63), 21 the pools (71),
+26 the bridge in the sea (64, partly).
+Built since by the build thread, look again when their turn comes: 4 the city, 30 and 31 the streets of Lanka, 32 the wall.

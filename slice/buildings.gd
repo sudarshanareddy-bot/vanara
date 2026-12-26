@@ -46,13 +46,13 @@ const SCANS := {
 	"balance_gate": GRANITE, "steps": GRANITE_OLD, "tank": GRANITE, "court_wall": GRANITE, "court_wall_broken": GRANITE_OLD, "cave": GRANITE_OLD, "dripstone": DRIP, "cave_column": DRIP,
 	"lanka_wall": LANKA, "lanka_gate": LANKA, "lanka_tower": LANKA, "lanka_hall": LANKA,
 	# Ayodhya: lime plaster, rose and ochre washes
-	"house_a": {"made": 1.0, "own_colour": true, "wall": ROCK, "bumps": ROCK_BUMPS, "tint": Color(1.75, 1.6, 1.3), "age": 0.02, "plain": 0.85},
-	"house_b": {"made": 1.0, "own_colour": true, "wall": ROCK, "bumps": ROCK_BUMPS, "tint": Color(1.7, 1.12, 0.86), "age": 0.02, "plain": 0.85},
-	"house_c": {"made": 1.0, "own_colour": true, "wall": ROCK, "bumps": ROCK_BUMPS, "tint": Color(1.75, 1.36, 0.78), "age": 0.02, "plain": 0.85},
+	"house_a": {"made": 1.0, "own_colour": true, "wall": ROCK, "bumps": ROCK_BUMPS, "tint": Color(1.75, 1.64, 1.38), "age": 0.12, "plain": 0.85, "house": 1.0, "leaf": 0.0, "trim": Color(1.22, 1.08, 0.90)},
+	"house_b": {"made": 1.0, "own_colour": true, "wall": ROCK, "bumps": ROCK_BUMPS, "tint": Color(1.62, 1.22, 0.92), "age": 0.12, "plain": 0.85, "house": 1.0, "leaf": 0.0, "trim": Color(1.12, 0.80, 0.60)},
+	"house_c": {"made": 1.0, "own_colour": true, "wall": ROCK, "bumps": ROCK_BUMPS, "tint": Color(1.72, 1.42, 0.92), "age": 0.12, "plain": 0.85, "house": 1.0, "leaf": 0.0, "trim": Color(1.22, 1.00, 0.72)},
 	# the same houses in Ravana's city: black stone and gold, lamps behind every pane at night
-	"lanka_house_a": {"made": 1.0, "own_colour": true, "wall": ROCK, "bumps": ROCK_BUMPS, "tint": Color(0.70, 0.52, 0.50), "age": 0.06, "plain": 0.25},
-	"lanka_house_b": {"made": 1.0, "own_colour": true, "wall": ROCK, "bumps": ROCK_BUMPS, "tint": Color(0.52, 0.47, 0.58), "age": 0.06, "plain": 0.25},
-	"lanka_house_c": {"made": 1.0, "own_colour": true, "wall": ROCK, "bumps": ROCK_BUMPS, "tint": Color(0.66, 0.38, 0.33), "age": 0.06, "plain": 0.25},
+	"lanka_house_a": {"made": 1.0, "own_colour": true, "wall": ROCK, "bumps": ROCK_BUMPS, "tint": Color(0.70, 0.52, 0.50), "age": 0.06, "plain": 0.25, "house": 1.0, "leaf": 1.0, "trim": Color(0.62, 0.50, 0.47)},
+	"lanka_house_b": {"made": 1.0, "own_colour": true, "wall": ROCK, "bumps": ROCK_BUMPS, "tint": Color(0.52, 0.47, 0.58), "age": 0.06, "plain": 0.25, "house": 1.0, "leaf": 1.0, "trim": Color(0.50, 0.45, 0.52)},
+	"lanka_house_c": {"made": 1.0, "own_colour": true, "wall": ROCK, "bumps": ROCK_BUMPS, "tint": Color(0.66, 0.38, 0.33), "age": 0.06, "plain": 0.25, "house": 1.0, "leaf": 1.0, "trim": Color(0.60, 0.42, 0.38)},
 }
 
 var homes: Array[MeshInstance3D] = [] ## houses whose windows can be lit
@@ -153,5 +153,8 @@ func _stone(lv: SliceLevel, src: BaseMaterial3D, spec: Dictionary) -> ShaderMate
 	m.set_shader_parameter("made", spec.get("made", 0.0))
 	m.set_shader_parameter("painted", spec.get("painted", 0.0))
 	m.set_shader_parameter("plain", spec.get("plain", 0.0))
+	m.set_shader_parameter("house", spec.get("house", 0.0))
+	m.set_shader_parameter("leaf", spec.get("leaf", 1.0))
+	m.set_shader_parameter("trim", spec.get("trim", Color.WHITE))
 	_mats[key] = m
 	return m
