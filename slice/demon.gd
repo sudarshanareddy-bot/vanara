@@ -735,7 +735,7 @@ func tick(dt: float) -> void:
 			else:
 				turn_towards(to_hero, dt, 8.0)
 				# grunts who must wait their turn prowl round him, spread out
-				var waits: bool = melee() and (cd > 0.35 or level.attackers() >= level.at_once(group))
+				var waits: bool = melee() and (cd > 0.35 or level.attackers() >= level.at_once(group) or _in_vain(hero))
 				var want := 3.1 if waits else reach * 0.85
 				var by := _towards(hero.position) if dist > 2.5 else to_hero.normalized()
 				if by.dot(to_hero.normalized()) < 0.9:
@@ -759,6 +759,8 @@ func tick(dt: float) -> void:
 					# never more than two (three where the alarm is up), so that a crowd can be read
 					if melee() and level.attackers() >= level.at_once(group):
 						cd = randf_range(0.2, 0.5)
+					elif melee() and _in_vain(hero):
+						pass # the moment Angada is done, he strikes
 					else:
 						_choose_attack(dist)
 				elif kind == "brute" and cd <= 0.0 and dist < 9.0 and randf() < dt * 0.9:
@@ -979,6 +981,12 @@ func _windup() -> float:
 		"spy":
 			return 0.6
 	return 0.62 # long enough to see it coming and roll
+
+
+## A blow begun now would land while nothing can touch Angada: in the middle of a
+## finishing move or a takedown. It would pass through him like air, so he waits for it.
+func _in_vain(hero: SliceHero) -> bool:
+	return not hero.takedown.is_empty() or hero.invuln > _windup()
 
 
 func _choose_attack(dist: float) -> void:

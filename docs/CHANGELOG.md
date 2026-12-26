@@ -3,6 +3,10 @@
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
 
+## Round 27, 26 December, 11:10 (for the build after Combo Test 6)
+- Rakshasas no longer strike while Angada is in the middle of a finishing move or a takedown, when nothing can touch him: their blows passed through him like air. They prowl and strike the moment he is done. In a filmed camp fight four of them did not hurt him once in seven seconds; now their blows land.
+- The unarmed ghoul has a second blow.
+
 ## Round 26, 26 December, 08:40 (for the build after Combo Test 6)
 - Two new blows for every boss who swings a weapon: a cut from below (Boss_Rise) and a long, narrow lunge (Boss_Lunge). When he repeats a swing, it opens with one of them. In the first third of nearly every boss fight he had only one or two blows to choose from up close.
 - The spear bearer and the big club bearer knew one blow each, now three; the swordsman has a fourth. Nobody strikes the same blow twice running if he knows another.
