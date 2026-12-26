@@ -62,3 +62,11 @@ One line a level, so that no two in a row feel alike. Kept with [DESIGN_RULES.md
 3. **Levels 6 to 8 feel alike in strength.** Level 7 can be the tense, silent one.
 4. **Level 1 teaches about a dozen things; stealth, throwing, traps and lookouts then nearly vanish.** The column "Bring back" spreads them.
 5. **The end is right:** the hardest fight is 42, then the story comes home in peace.
+
+## Levels whose place is still missing (studio review, 26 December)
+
+Mend this first when the level's turn comes. The number in brackets is the point in the review's FIX-LIST.md
+(branch claude/project-thread-3g4cg6, with ideas for each place in LEVEL-PLAN.md).
+
+4 the city at the duel (30), 13 the cave (37), 18 the mountain (59), 19 the camp by the sea (62, 63), 21 the pools (71),
+26 the bridge in the sea (64), 30 outside the court (73), 31 the streets of Lanka (76), 32 the first battlefield (81).

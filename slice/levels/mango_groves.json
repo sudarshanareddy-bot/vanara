@@ -101,7 +101,7 @@
 				{"kind": "warrior", "at": [28, 51], "beat": [[24.5, 53.5], [30.5, 52]]},
 				{"kind": "scout", "at": [30.5, 48.5]}
 			],
-			"beaten": "The name of Rama can be read on this stone again",
+			"beaten": "The watch is gone. The stone with Rama's name stands free",
 			"returns": [{"kind": "chital", "at": [26, 50]}, {"kind": "peacock", "at": [24, 47]}, {"kind": "myna", "at": [27, 49], "up": -1}]
 		}
 	],
