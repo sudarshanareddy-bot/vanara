@@ -3,7 +3,7 @@
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
 
-## Round 25, 26 December, 07: the studio's open points, water and fire
+## Round 25, 26 December, 08:12 (for the next build)
 - The monsoon flood (level 6) looks like brown water: threads of froth in the current, the clouds in it, a rim of scum on the bank. Puddles mirror the sky and shiver in the rain (all wet levels).
 - Friends who wrestle with Angada (levels 22 and 46) run at him over a soft shadow; the embers on the ground are for foes only.
 - "Angada falls" stands above him, so he is seen sinking to his knees; no other title stands beside it.
