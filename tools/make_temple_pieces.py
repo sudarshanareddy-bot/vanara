@@ -27,6 +27,7 @@ class Stone:
     def __init__(self, seed=1):
         self.v, self.f, self.gold, self.soft, self.blocks = [], [], [], [], []
         self.dark, self.glow = {}, set()  # faces of wood in the shade (how dark), and panes with a lamp behind them
+        self.paint = {}  # faces with a colour of their own (mud, lime, straw), instead of stone
         self.r = random.Random(seed)
 
     def add(self, vs, fs, gold=0.0, soft=False, at=None):
@@ -1257,6 +1258,175 @@ PIECES = {
 }
 
 
+def village_hut(s, high=0.0):
+    """A hut of the forest villages: walls of mud washed with lime, a band of red earth round
+    their foot with painted teeth on it, posts that carry the eaves, straw in three layers."""
+    LIME, RED, MUD, WOOD, ROPE = (.60, .53, .42), (.34, .075, .03), (.27, .13, .065), (.10, .05, .026), (.30, .19, .08)
+
+    def paint(c, vary=.05):
+        for i in range(paint.done, len(s.f)):
+            k = 1 + s.r.uniform(-vary, vary)
+            s.paint[i] = tuple(q * k for q in c)
+        paint.done = len(s.f)
+    paint.done = 0
+    N, R, top = 14, 2.3, 2.15 + high
+    turn = math.pi / N  # a wall looks to the front, not a corner
+    s.turned(0, 0, [(2.95, -1), (2.95, .16), (2.82, .24)], N, phase=turn)
+    paint(MUD)
+    s.turned(0, 0, [(R + .03, .24), (R + .03, .78)], N, phase=turn)
+    paint(RED)
+    s.turned(0, 0, [(R, .76), (R - .03, top)], N, phase=turn)
+    paint(LIME)
+    flat = R * math.cos(math.pi / N)
+
+    def on_wall(i, x, z, out=.035):  # a point on the i-th face of the wall
+        a = turn + math.tau * (i + .5) / N
+        return ((flat + out) * math.cos(a) - x * math.sin(a), (flat + out) * math.sin(a) + x * math.cos(a), z)
+    door = min(range(N), key=lambda i: math.sin(turn + math.tau * (i + .5) / N))
+    for i in range(N):
+        if i == door:
+            continue
+        for k in range(4):  # red teeth over the band, and a line of dots over them
+            x = (k - 1.5) * .245
+            s.add([on_wall(i, x - .10, .80), on_wall(i, x + .10, .80), on_wall(i, x, 1.0)], [(0, 1, 2)])
+            s.add([on_wall(i, x + .1225 + dx, 1.12 + dz) for dx, dz in ((-.03, 0), (0, -.03), (.03, 0), (0, .03))], [(0, 1, 2, 3)])
+        paint(RED)
+    for i in (door + 4, door - 4, door + 8):  # small windows with a cross of wood
+        s.add([on_wall(i % N, x, z, .04) for x, z in ((-.27, 1.28), (.27, 1.28), (.27, 1.8), (-.27, 1.8))], [(0, 1, 2, 3)])
+        paint((.018, .012, .010))
+        for x0, z0, x1, z1 in ((-.31, 1.23, .31, 1.29), (-.31, 1.79, .31, 1.85), (-.32, 1.23, -.26, 1.85), (.26, 1.23, .32, 1.85), (-.03, 1.25, .03, 1.82)):
+            q = [on_wall(i % N, x, z, o) for o in (.0, .09) for x, z in ((x0, z0), (x1, z0), (x1, z1), (x0, z1))]
+            s.add(q, [(4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)])
+        paint(WOOD)
+    s.box(0, -flat - .02, .24, .92, .10, 1.72)  # the door, half open into the dark
+    paint((.016, .011, .009))
+    s.box(-.27, -flat - .10, .26, .40, .06, 1.62)
+    for sx in (-1, 1):
+        s.box(sx * .53, -flat - .06, .20, .14, .2, 1.86)
+    s.box(0, -flat - .06, 1.94, 1.3, .22, .15)
+    paint(WOOD, .15)
+    s.box(0, -flat - .62, -1, 1.5, .7, 1.14)
+    paint(MUD)
+    for k in range(8):  # posts under the eaves
+        a = math.tau * (k + .5) / 8 - math.pi / 2
+        x, y = 2.72 * math.cos(a), 2.72 * math.sin(a)
+        s.turned(x, y, [(.085, .1), (.07, 1.0), (.08, 2.0 + high)], 6)
+    paint(WOOD, .2)
+    for k in range(20):  # rafters that look out under the straw
+        a = math.tau * k / 20 + .1
+        m = Matrix.Rotation(a, 4, "Z") @ Matrix.Translation((2.55, 0, 2.12 + high)) @ Matrix.Rotation(math.radians(38), 4, "Y")
+        s.box(0, 0, 0, 1.5, .09, .09, at=m, bevel=.01)
+    paint(WOOD, .2)
+
+    def straw(r0, z0, r1, z1, n, long):
+        """One layer: narrow bundles side by side, each a little longer or shorter than the next."""
+        for i in range(n):
+            a, b = math.tau * i / n, math.tau * (i + 1) / n
+            c = (a + b) / 2
+            out, down = s.r.uniform(-.05, .09), s.r.uniform(0, long)
+            hill = s.r.uniform(.03, .08)
+            slope = (z1 - z0) / (r0 - r1)
+            lo = lambda t, r, up: (r * math.cos(t), r * math.sin(t), z0 + (r0 - r) * slope + up)
+            foot = r0 + out + down
+            vs = [lo(a, r1, 0), lo(c, r1, hill * .5), lo(b, r1, 0),
+                  lo(a - .008, r0 * .98, 0), lo(c, r0, hill), lo(b + .008, r0 * .98, 0),
+                  lo(a + .01, foot - .06, -.05), lo(c, foot, hill * .4), lo(b - .01, foot - .04, -.05)]
+            under = lo(c, foot - .22, -.20)
+            s.add(vs + [under], [(3, 4, 1, 0), (4, 5, 2, 1), (6, 7, 4, 3), (7, 8, 5, 4), (9, 7, 6), (9, 8, 7), (9, 6, 3), (9, 5, 8)])
+            tone = s.r.choice([(.30, .195, .070), (.235, .150, .054), (.37, .245, .092), (.185, .112, .040), (.275, .175, .062), (.33, .21, .072)])
+            for q in range(paint.done, len(s.f)):
+                s.paint[q] = tone
+            paint.done = len(s.f)
+    # dark within, so that nobody looks through between the bundles
+    s.turned(0, 0, [(3.0, 1.98 + high), (2.2, 2.62 + high), (1.1, 3.75 + high), (.1, 4.9 + high)], 16)
+    paint((.12, .075, .03))
+    straw(3.12, 2.05 + high, 1.85, 3.14 + high, 78, .24)
+    straw(2.18, 3.0 + high, 1.05, 4.05 + high, 58, .20)
+    straw(1.32, 3.95 + high, .12, 5.2 + high, 36, .17)
+    s.turned(0, 0, [(.30, 4.92 + high), (.36, 5.02 + high), (.28, 5.12 + high)], 8)
+    paint(ROPE)
+    s.turned(0, 0, [(.24, 5.08 + high), (.17, 5.3 + high), (.30, 5.62 + high), (.05, 5.5 + high)], 9)
+    paint((.40, .27, .10), .2)
+    for b in ([0, 0, 2.85, 2.85, -2, 2.2], [0, 0, 2.3, 2.3, 2.2, 3.2], [0, 0, 1.5, 1.5, 3.2, 4.3], [0, 0, .7, .7, 4.3, 5.3]):
+        s.blocks.append(b)
+
+
+def demon_temple(s):
+    """The great temple of Lanka, where Indrajit makes his offerings: a broad foot with stairs,
+    four towers on its corners, a steep black tower between them, a trident over all."""
+    plinth(s, 0, 0, 18.6, 18.6, 1.3, 1)
+    s.slabs(0, 0, [(17.8, 17.8, 1.0), (17.8, 17.8, 2.3)])
+    bay_wall(s, 17.8, 17.8, 1.3, 1.0)
+    s.slabs(0, 0, [(18.3, 18.3, 2.3), (18.5, 18.5, 2.4), (18.5, 18.5, 2.57)], 0)
+    s.solid(0, 0, 9.37, 9.31, -2, 2.57)
+    for turn in range(4):  # stairs, with a fire bowl on each cheek
+        m = Matrix.Rotation(math.pi / 2 * turn, 4, "Z")
+        for k in range(7):
+            s.box(0, -9.35 - k * .36, -1.0, 3.4, .42, 1.0 + 2.57 - (k + 1) * .33, at=m)
+        for q in (-1, 1):
+            s.box(q * 2.05, -10.2, -1.0, .7, 2.2, 3.0, at=m)
+            s.turned(q * 2.05, -10.6, [(.2, 1.95), (.16, 2.3), (.5, 2.6), (.56, 2.8), (.4, 2.75)], 10, 1, at=m)
+        s.box(0, -9.1, 2.3, 3.8, .5, .34, 1, at=m)
+    for k in range(6):
+        q, up = 9.35 + k * .36 + .02, 2.57 - (k + 1) * .33
+        for x, y, hx, hy in ((0, -q, 1.7, .2), (0, q, 1.7, .2), (q, 0, .2, 1.7), (-q, 0, .2, 1.7)):
+            s.solid(x, y, hx, hy, -2, up)
+    for sx in (-1, 1):
+        for sy in (-1, 1):  # towers on the corners
+            x, y = sx * 7.6, sy * 7.6
+            s.slabs(x, y, [(2.5, 2.5, 2.5), (2.5, 2.5, 4.3)])
+            eaves(s, x, y, 2.5, 2.5, 4.3, .35, 1)
+            s.slabs(x, y, [(2.0, 2.0, 4.3), (2.0, 2.0, 5.5)])
+            eaves(s, x, y, 2.0, 2.0, 5.5, .3, 1)
+            kuta(s, x, y, 5.6, .78, 2.0, 1)
+            s.solid(x, y, 1.2, 1.2, 2.57, 5.6)
+    w = 12.3
+    s.slabs(0, 0, [(w, w, 2.4), (w, w, 5.0)])
+    bay_wall(s, w, w, 2.57, 2.1)
+    eaves(s, 0, 0, w, w, 4.85, .6, 1)
+    s.slabs(0, 0, [(w + .2, w + .2, 4.95), (w + .2, w + .2, 5.15)])
+    s.solid(0, 0, 6.23, 6.23, 2.57, 5.15)
+    for turn in range(4):  # a door of darkness on every side, under a horned arch
+        m = Matrix.Rotation(math.pi / 2 * turn, 4, "Z")
+        a = len(s.f)
+        s.box(0, -w / 2 - .12, 2.57, 1.7, .2, 2.0, at=m)
+        for i in range(a, len(s.f)):
+            s.dark[i] = .12
+        for q in (-1, 1):
+            pillar(s, *(m @ Vector((q * 1.2, -w / 2 - .5, 0)))[:2], 2.57, 2.1, .2, 1)
+        s.box(0, -w / 2 - .4, 4.6, 3.2, .9, .28, 1, at=m)
+        for q in (-1, 1):
+            for k in range(4):
+                h = m @ Matrix.Translation((q * (.55 + k * .24), -w / 2 - .5, 4.88 + k * .3 + k * k * .05)) @ Matrix.Rotation(q * (.75 - k * .22), 4, "Y")
+                s.box(0, 0, 0, .34 - k * .07, .24 - k * .04, .5, 1, at=h)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            kuta(s, sx * 5.4, sy * 5.4, 5.15, .7, 2.1, 1)
+    z = 5.15
+    for low, high, size in ((5.15, 7.72, 10.2), (7.72, 10.3, 9.1), (10.3, 12.87, 7.8), (12.87, 15.45, 6.4), (15.45, 18.02, 4.9)):
+        h = high - low
+        s.slabs(0, 0, [(size, size, low - .2), (size - .3, size - .3, high)])
+        if low < 12:
+            bay_wall(s, size - .1, size - .1, low, h * .66)
+        eaves(s, 0, 0, size - .1, size - .1, low + h * .74, .45, 1)
+        s.slabs(0, 0, [(size + .1, size + .1, low + h * .82), (size + .1, size + .1, high)])
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                kuta(s, sx * (size / 2 - .45), sy * (size / 2 - .45), high, .5, 1.5, 1)
+        s.solid(0, 0, size / 2, size / 2, low, high)
+    s.turned(0, 0, [(1.5, 17.9), (1.5, 18.6), (2.2, 18.9), (2.3, 19.4), (2.0, 20.2), (1.2, 21.0), (.3, 21.4)], 8, 1, False, math.pi / 8)
+    s.solid(0, 0, 1.95, 1.95, 18.02, 20.6)
+    s.solid(0, 0, .5, .5, 20.6, 23.17)
+    s.turned(0, 0, [(.16, 21.2), (.12, 24.2), (.02, 24.9)], 8, 1)  # the trident
+    s.box(0, 0, 22.7, 1.7, .16, .18, 1)
+    for q in (-1, 1):
+        s.turned(q * .8, 0, [(.10, 22.7), (.09, 23.7), (.02, 24.4)], 8, 1)
+
+
+PIECES["demon_temple"] = (demon_temple, 13)
+PIECES["village_hut"] = (village_hut, 7)
+
+
 def finish(name, s, dest):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     me = bpy.data.meshes.new(name)
@@ -1291,6 +1461,9 @@ def finish(name, s, dest):
                         hit += 1 - q[3] / 3.0 * .8
                 seen[key] = 1 - .72 * hit / len(rays)
             k = seen[key] * (.62 + .38 * min(1, max(0, (c.z + .4) / 1.2)))
+            if s.paint:
+                col[li].color = (*[k * q for q in s.paint.get(f.index, (.5, .5, .5))], 1)
+                continue
             col[li].color = (k * s.dark.get(f.index, 1), s.gold[f.index], 1.0 if f.index in s.glow else 0.0, 1)
     me.materials.append(bpy.data.materials.new("stone"))
     json.dump([[round(float(v), 2) for v in b] for b in s.blocks], open("%s/%s.blocks.json" % (dest, name), "w"))

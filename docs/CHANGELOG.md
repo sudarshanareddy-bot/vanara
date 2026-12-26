@@ -26,6 +26,10 @@ Newest first. One entry for each round of work. "My choice" marks what Claude de
 - **Ravana's court**: roofs of Lanka as far as one can see, no more crags behind the curtains. After his leap Angada no longer hangs in the air: he shakes the four off, comes down on the palace roof and stands there before the golden dome, as Valmiki tells it.
 - **Battle lines** in the war of Lanka: no tree and no bush between the camera and the fighters; flames burn on charred beams.
 - **The Lightless Cave** is dark now: bare rock, dripstone in 47 places, still pools, and the light he carries matters. Before, it was a blue field.
+- **New huts** in every village: whitewashed mud walls with a red painted band, posts, layered straw. **New great temple of Lanka** in dark stone and gold. Five more scanned buildings that looked coarse are replaced by carved ones; Lanka's ruins are weathered stone, no longer bright orange.
+- **Beaches:** goat's foot creeper with pink flowers, shells, ripples in the sand.
+- **Rock walls** at the edge of the land look like rock in every level, no longer like a pleated curtain.
+- **Waiting for Hanuman (level 19):** five fetching walks instead of eight.
 - **Kishkindha is a city (Brother Against Brother):** paved streets, houses with porches, squares and a city wall among the rocks. Before, it was a meadow with four pillars.
 - **Vali's last words:** Sugriva walks to his brother and kneels; Angada is seen from the side as he bends over his father; Rama's hand no longer rests on his hip.
 - **The First Stone (level 26):** the bridge really ends in the sea. Each stone he lays makes it one row longer, while the host throws the stones beside his. Before, the bridge was finished already and his stones lay on top of it.

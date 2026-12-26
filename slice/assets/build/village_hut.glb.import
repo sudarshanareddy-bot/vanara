@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://b2qb0upvuy655"
-path="res://.godot/imported/tower_a.glb-165297d0d0c9833bdd415401fb474d03.scn"
+uid="uid://cnnht8inledkq"
+path="res://.godot/imported/village_hut.glb-292315d26ea51174fe4ca5f3a5744996.scn"
 
 [deps]
 
-source_file="res://slice/assets/build/tower_a.glb"
-dest_files=["res://.godot/imported/tower_a.glb-165297d0d0c9833bdd415401fb474d03.scn"]
+source_file="res://slice/assets/build/village_hut.glb"
+dest_files=["res://.godot/imported/village_hut.glb-292315d26ea51174fe4ca5f3a5744996.scn"]
 
 [params]
 

@@ -30,7 +30,6 @@ All from [Sketchfab](https://sketchfab.com), [CC BY 4.0](https://creativecommons
 | [Free 3DScan 9th Century Pillar](https://sketchfab.com/3d-models/free-3dscan-9th-century-pillar-f16d9708a3d84c0d8c36376dc176a9af) | Akhanda Setu | fallen temple pillars |
 | [Broken Elephant Statue at Hampi](https://sketchfab.com/3d-models/broken-elephant-statue-at-hampi-b62673759c7c4abdb0bbe20b97355a7e) | renderman47 | stone elephants |
 | [Nandi Bull DMA](https://sketchfab.com/3d-models/nandi-bull-dma-294bbedb343144f2bf59497a8db049fd) | pressefr | Nandi by the shrine |
-| [Hut with Thatched Pointed Roof](https://sketchfab.com/3d-models/hut-with-thatched-pointed-roof-f1bfdb0889564acd837bc95e8472c70b) | rhcreations | vanara huts at the start |
 | [Big banyan tree 3d model free](https://sketchfab.com/3d-models/big-banyan-tree-3d-model-free-730023dc312a45668e0734bf6c66c265) | iGauravRajput | banyan trees |
 | [Chinese Banyan (Ficus Microcarpa)](https://sketchfab.com/3d-models/chinese-banyan-ficus-microcarpa-2a0dbcdf8f5d48f5ad79987c7a8170ce) | Valery.Li | old banyans with hanging roots |
 | [Mango Tree](https://sketchfab.com/3d-models/mango-tree-4b186052228d43d8b3fbb63213677de8) | stealth86 | mango trees |
@@ -65,9 +64,7 @@ From [Sketchfab](https://sketchfab.com), lightened by tools/prepare_ruins.py. Li
 | [Gapura Candi Bali](https://sketchfab.com/3d-models/f0dca21a51a149c7b93e8f4e1ed18c37) | alterego.visual | split gateway | CC BY 4.0 |
 | [Stone Chariot in Hampi](https://sketchfab.com/3d-models/cb01a9df8996485692d238c64a2509df) | kordeshrushti | stone chariot, hampi | CC BY 4.0 |
 | [Narasimha Statue Hampi](https://sketchfab.com/3d-models/93626639ff5f4e6a80ae1aa710c5c89c) | pradeep_t_v | narasimha, hampi | CC BY 4.0 |
-| [Indian Temples](https://sketchfab.com/3d-models/12b72dbe488f4800a080d352c724247f) | yanix | temple tower a, temple tower c | CC BY 4.0 |
 | [Rock Mountain with cave (realistic version)](https://sketchfab.com/3d-models/184293c4ef6f49daa06ea2654a40b6ed) | Jungle Jim | rocky hill | CC BY 4.0 |
-| [Photogrammetry of mahabalipuram temple wall](https://sketchfab.com/3d-models/801e36b73d6b49078d8914cb3cb0b73d) | Harex-Studio | carved wall, mahabalipuram | CC BY-NC 4.0, **replace before any commercial release** |
 | [Pillar Ashapura](https://sketchfab.com/3d-models/41150d016382430387d23a3209133464) | yatharth13091997 | carved pillar | CC BY 4.0 |
 | [Candi Apit](https://sketchfab.com/3d-models/be4a9fe23f5a483e8e79093565ea4155) | dekahobby | tall stone temple | CC BY 4.0 |
 | [Ruin Ancient Temple - Khmer Architecture A 05](https://sketchfab.com/3d-models/26378463180d4dc1848dc0d758850d66) | Mega 3D | ruined terrace | CC BY 4.0 |
@@ -78,10 +75,8 @@ From [Sketchfab](https://sketchfab.com), lightened by tools/prepare_ruins.py. Li
 | [Hero stone -Nanjundapuram](https://sketchfab.com/3d-models/cc805406bef44657be8b13c5979e7c8b) | ganeshhari37 | hero stone | CC BY 4.0 |
 | [Lion : gate's protector](https://sketchfab.com/3d-models/1b768e42b7644f9a85f3c484516d15b1) | Nicolas Parizeau | lion guard | CC BY 4.0 |
 | [Naga, Haw Pha Bang Temple, Laos](https://sketchfab.com/3d-models/3305c09f1957408d8424c307bc051e00) | Agisense | serpent rail | CC BY 4.0 |
-| [Ancient Rajmahal (royal palace)](https://sketchfab.com/3d-models/abb617d43d73404a9c5b32dd6f671c51) | Pradip8698 | palace tower | CC BY 4.0 |
-| [Candi Prambanan low poly](https://sketchfab.com/3d-models/cdd1b1ad94044be58d5fff6ae2485b37) | imanboer | great temple | CC BY 4.0 |
 
-Made for Vanara by tools/make_temple_pieces.py, our own work, on the Poly Haven rock texture (CC0): mandapa, mandapa_ruin, hill_shrine, lamp_tower, gate_tower, old_temple, slim_tower, dripstone, cave_column, shrine_1, shrine_2, shrine_3, well, balance_gate, steps, tank, court_wall, court_wall_broken, cave, lanka_wall, lanka_gate, lanka_tower, lanka_hall.
+Made for Vanara by tools/make_temple_pieces.py, our own work, on the Poly Haven rock texture (CC0): mandapa, mandapa_ruin, hill_shrine, lamp_tower, gate_tower, old_temple, slim_tower, dripstone, cave_column, village_hut, demon_temple, shrine_1, shrine_2, shrine_3, well, balance_gate, steps, tank, court_wall, court_wall_broken, cave, lanka_wall, lanka_gate, lanka_tower, lanka_hall.
 
 ## Old paintings in the cutscenes and on the lore leaves (v0.17.0)
 
