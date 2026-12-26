@@ -3,6 +3,11 @@
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
 
+## The last review points, levels 5 and 19 (26 December, for the next build)
+- **Level 5, Farewell to Vali** (point 33): two walks with sandalwood instead of three (four at first). At the first Sugriva asks to help and Angada answers; at the second Sugriva answers him. That answer was written before but never heard, because there was one log too few for it. A trodden path leads from the wood to the river, and no tree trunk stands before the camera on it any more. The line about four days on his shoulders is gone.
+- **Level 19, Waiting for Hanuman** (point 63): measured again. Five fetching walks, about 240 metres, instead of ten and about 730 before nightfall (made in b62b41a).
+- A carrying step can hold an answer: `each=[[who, words, who answers, words]]`.
+
 ## Level by level: old news (26 December, own branch, for the build after Combo Test 7)
 - When the next step has begun, a waiting card that tells how the last one ended is dropped. In level 2 "Take it back to Dadhimukha" came while he already walked beside Angada. All levels (review point 117).
 

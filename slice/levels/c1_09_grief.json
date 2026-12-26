@@ -41,7 +41,9 @@
 		[-6, 98, -6, 98, 2.6],
 		[-6.4, 93.6, -8.1, 92.3, 2.1],
 		[-8.2, 100.3, -7.3, 101.2, 1.4],
-		[-3.8, 100.4, -1.5, 100.2, 2.3]
+		[-3.8, 100.4, -1.5, 100.2, 2.3],
+		[-14, 61, -11, 80, 2.4],
+		[-11, 80, -6, 97, 2.4]
 	],
 	"sky": {
 		"time": "morning",
@@ -134,7 +136,7 @@
 			"after": "hill",
 			"main": true,
 			"done": {"title": "The pyre is built", "lore": "His son built one side of it, and his brother the other."},
-			"items": [[-18, 60], [-14, 63], [-10, 55]],
+			"items": [[-14, 63], [-10, 55]],
 			"to": [[-6, 99, 0]],
 			"what": "sandalwood",
 			"name": "Sandalwood",
@@ -142,9 +144,7 @@
 			"turn": 20,
 			"pace": 0.62,
 			"each": [
-				["sugriva", "Let me carry this with you, Angada. I ask it as his brother."],
-				["sugriva", "When I was wounded he carried me home on his shoulders for four days. He did not once put me down."],
-				["angada", "You wished for his death."],
+				["sugriva", "Let me carry this with you, Angada. I ask it as his brother.", "angada", "You wished for his death."],
 				["sugriva", "I wished for it, and it was given to me. Now I would give the kingdom, and my life, to hear him roar at my gate."]
 			],
 			"clear": [[-14, 58, 9]]
@@ -224,9 +224,9 @@
 		["elephant_stone", 14, 82, -2.0, 0.9],
 		["steps", 12.2, 108.5, -2.09, 1.2],
 		["lamp_tower", -6.0, 113.0, 3.14, 1.0],
-		["hero_stone", -14.0, 71.0, 3.14, 1.2],
+		["hero_stone", -1.2, 60.3, -1.75, 1.2],
 		["shrine_carved", 28.0, 25.6, -0.87, 1.0],
-		["tower_a", 4.0, 61.0, 3.14, 1.0],
+		["tower_a", 5.9, 58.8, -2.97, 1.0],
 		["well", 10.8, 91.2, -2.79, 1.0]
 	],
 	"hills": [
