@@ -1725,6 +1725,8 @@ func _build_water() -> void:
 		world.sea = sea
 		if plan.d.get("land", {}).has("road"):
 			add_child(SliceCauseway.new(self))
+			if plan.d.land.has("grows"):
+				add_child(SliceCauseway.End.new(self, plan.d.land.grows))
 		return
 	var sh := Shader.new()
 	sh.code = """

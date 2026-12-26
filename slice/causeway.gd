@@ -50,6 +50,85 @@ static func stone(level: SliceLevel) -> ShaderMaterial:
 	return m
 
 
+# ------------------------------------------------------------------ it grows
+## "grows" in the land of a level: {"from": [x, z], "to": z, "half": m, "while": id}. While that
+## step is being played the host goes on building: stone after stone flies over and settles at
+## the end of the road, row by row, and whoever walks there is carried.
+class End:
+	extends MultiMeshInstance3D
+
+	const FLIGHT := 0.95
+	const ACROSS := 5
+	var lv: SliceLevel
+	var at: Array[Transform3D] = []
+	var lies := 0
+	var _fall: Array = [] ## [number, seconds, where it was thrown from]
+	var _next := 1.0
+	var _thrown := 0
+	var _g: Dictionary
+
+	func _init(level: SliceLevel, g: Dictionary) -> void:
+		lv = level
+		_g = g
+		name = "BridgeEnd"
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 5
+		var top: float = level.world.height(g.from[0], g.from[1] - 3.0)
+		var z: float = g.from[1]
+		while z < g.to:
+			var row: Array[Transform3D] = []
+			for i in ACROSS:
+				var x: float = g.from[0] + (float(i) / (ACROSS - 1) * 2.0 - 1.0) * g.half + rng.randf_range(-0.25, 0.25)
+				var size := Vector3(2.0 * g.half / (ACROSS - 1) + rng.randf_range(0.1, 0.4), 2.6, STEP + rng.randf_range(0.2, 0.5))
+				var turn := Basis.from_euler(Vector3(rng.randf_range(-0.04, 0.04), rng.randf_range(-0.12, 0.12), rng.randf_range(-0.04, 0.04)))
+				row.insert(rng.randi() % (row.size() + 1), Transform3D(turn * Basis.from_scale(size), Vector3(x, top - size.y * 0.5 + rng.randf_range(-0.05, 0.05), z + rng.randf_range(-0.15, 0.15))))
+			at.append_array(row)
+			z += STEP
+		material_override = SliceCauseway.stone(level)
+		multimesh = MultiMesh.new()
+		multimesh.transform_format = MultiMesh.TRANSFORM_3D
+		multimesh.mesh = SliceCauseway._block()
+		multimesh.instance_count = at.size()
+		multimesh.visible_instance_count = 0
+		cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF # a shadow on the bridge would mean danger
+		custom_aabb = AABB(Vector3(g.from[0] - 14.0, -6, g.from[1] - 16.0), Vector3(28, 30, g.to - g.from[1] + 20.0))
+
+	func _process(dt: float) -> void:
+		if lv.mode == "title":
+			return
+		if _thrown < at.size():
+			var pace := 0.0
+			for m in lv.missions:
+				if m.d.id == _g["while"]:
+					pace = 4.0 if m.done else 1.0 if not m.waits() and m.get("_wave") >= 0 else 0.0
+			_next -= dt * pace
+			if _next <= 0.0:
+				_next = randf_range(1.1, 2.2)
+				var to := at[_thrown].origin
+				_fall.append([_thrown, 0.0, to + Vector3((-1.0 if randf() < 0.5 else 1.0) * randf_range(9, 13), 12.0, -2.0)])
+				_thrown += 1
+				multimesh.visible_instance_count = _thrown
+		for f in _fall.duplicate():
+			f[1] = f[1] + dt / FLIGHT
+			var k: float = minf(f[1], 1.0)
+			var home := at[f[0]]
+			var p: Vector3 = (f[2] as Vector3).lerp(home.origin, k)
+			p.y = lerpf((f[2] as Vector3).y, home.origin.y, k * k)
+			multimesh.set_instance_transform(f[0], Transform3D(home.basis.rotated(Vector3.BACK, (1.0 - k) * 2.2), p))
+			if k >= 1.0:
+				_fall.erase(f)
+				_settle(home.origin)
+
+	func _settle(p: Vector3) -> void:
+		lies += 1
+		SliceFx.splash(lv, Vector3(p.x, SliceWorld.WATER, p.z + 0.8), 2.2)
+		SliceFx.burst(lv, p + Vector3(0, 1.4, 0), "dust", Vector3.UP, 0.7)
+		lv.audio.play_at("slam", p, -9.0, randf_range(0.8, 1.1))
+		if lies % ACROSS == 0: # a whole row: it carries
+			var z: float = _g.from[1] + (lies / ACROSS - 1) * STEP
+			lv.world.add_box(Vector2(_g.from[0], z), Vector2(_g.half + 0.8, STEP * 0.5 + 0.05), 0.0, SliceWorld.WATER - 3.0, lv.world.height(_g.from[0], _g.from[1] - 3.0))
+
+
 ## A block of 1 m with its edges knocked off.
 static func _block() -> ArrayMesh:
 	var st := SurfaceTool.new()

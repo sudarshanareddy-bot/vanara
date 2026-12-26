@@ -165,6 +165,7 @@ def plan():
     L = Level("c4_54_plan", 54, 4, "The First Stone", PIER, realm="causeway", sky=("day", "clear"), source="Valmiki, Yuddha Kanda 22", gift="vishvakarma",
               intro="Nala has drawn a line in the sand. At one end of it stands the army of Rama. At the other end is Sita.", goal="Lay the first piers")
     span(L)
+    L.d["land"]["grows"] = {"from": [0, 86.4], "to": 97, "half": 4.8, "while": "keystone"}   # behind the last fight the host goes on building
     L.lamp("shore", "Where the Bridge Begins", 0, 5, 1)
     L.lamp("second", "The Second Pier", 3, 4.5, -3)
     L.folk(0, "runner:c0a070 jambavan:c8a080 chapala:e8703c runner:b8a0c8", 6.6, turn=150, arc=200)
