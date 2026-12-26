@@ -178,8 +178,11 @@ func near(h: SliceHero) -> Thing:
 	for m in lv.missions:
 		if m is SliceCarry and m.waits():
 			later.append_array(m._things)
+	var wanted := all.any(func(t): return t.kind == "cargo" and not t in later and t.state == "lies" and place_of(t).distance_to(h.position) < 3.2)
 	for th: Thing in all:
 		if th in later:
+			continue
+		if wanted and not th.kind in ["cargo", "body"]: # beside what the step asks for, no pot offers itself
 			continue
 		if th.state != "lies" or th.t < 0.0 or th.kind == "body" and (not is_instance_valid(th.who) or th.who.lies <= 0.6):
 			continue
