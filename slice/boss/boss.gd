@@ -327,7 +327,29 @@ func _hit_hero(amount: float, from: Vector3, push := 0.0, way := Vector3.ZERO) -
 # ------------------------------------------------------------------ swing: a chain of blows
 func _go_swing() -> void:
 	blow_i = 0
-	_draw_back(move.blows[0])
+	_chain = _otherwise(move.blows) if move_id == _swung else move.blows
+	_swung = "" if move_id == _swung else move_id
+	_draw_back(_chain[0])
+
+
+var _chain: Array = [] ## the blows of this swing, in the order he strikes them now
+var _swung := "" ## the swing he struck as it is written the last time
+
+## The same swing again is not the same picture again: he opens it from below or with
+## a lunge. Each blow keeps its time and its weight, only a lunge is long and narrow.
+func _otherwise(as_written: Array) -> Array:
+	if not as_written.all(func(b): return b.clip in ["Boss_Cleave", "Boss_Back", "Boss_Hew"]):
+		return as_written
+	var out := as_written.duplicate(true)
+	if randf() < 0.5:
+		out[0].clip = "Boss_Rise" # ends high on his left: the way back follows as it is written
+	else:
+		out[0].clip = "Boss_Lunge"
+		out[0].range += 1.0
+		out[0].wide = 1.7
+		if out.size() > 1 and out[1].clip == "Boss_Back": # out of the lunge it comes from the right
+			out[1].clip = "Boss_Cleave"
+	return out
 
 
 func _draw_back(b: Dictionary) -> void:
@@ -339,7 +361,10 @@ func _draw_back(b: Dictionary) -> void:
 	_set_state("windup")
 	_attack_clip(b.clip)
 	_clear_marks()
-	_mark("fan", position, facing, {"far": b.range, "arc": b.arc})
+	if b.has("wide"):
+		_mark("lane", position, facing, {"far": b.range, "wide": b.wide})
+	else:
+		_mark("fan", position, facing, {"far": b.range, "arc": b.arc})
 	level.audio.play_at("growl%d" % (randi() % 2), position, -6.0, 0.62)
 
 
@@ -359,7 +384,8 @@ func _swing_lands(to: Vector3, dist: float) -> void:
 	_clear_marks()
 	var off := rad_to_deg(forward().angle_to(to)) if dist > 0.1 else 0.0
 	var above: float = absf(level.hero.position.y - position.y)
-	if dist < blow.range + 0.25 and off < blow.arc * 0.5 and above < 1.5:
+	var before: bool = absf(sin(deg_to_rad(off))) * dist < blow.wide * 0.5 + 0.2 and off < 90.0 if blow.has("wide") else off < blow.arc * 0.5
+	if dist < blow.range + 0.25 and before and above < 1.5:
 		_hit_hero(blow.dmg, position, 10.0 if blow.clip == "Boss_Hew" else 0.0)
 	_set_state("strike")
 
@@ -373,8 +399,8 @@ func _on_strike(_dt: float, _to: Vector3, _dist: float) -> void:
 
 func _after_blow() -> void:
 	blow_i += 1
-	if blow_i < move.blows.size():
-		_draw_back(move.blows[blow_i])
+	if blow_i < _chain.size():
+		_draw_back(_chain[blow_i])
 	else:
 		_over(move.get("tired", 0.8))
 

@@ -3,6 +3,11 @@
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
 
+## Round 26, 26 December, 08:40 (for the build after Combo Test 6)
+- Two new blows for every boss who swings a weapon: a cut from below (Boss_Rise) and a long, narrow lunge (Boss_Lunge). When he repeats a swing, it opens with one of them. In the first third of nearly every boss fight he had only one or two blows to choose from up close.
+- The spear bearer and the big club bearer knew one blow each, now three; the swordsman has a fourth. Nobody strikes the same blow twice running if he knows another.
+- The flood, seen steeply from above, is brown first; the sky in it is only a thin glint.
+
 ## Round 25, 26 December, 08:12 (for the next build)
 - The monsoon flood (level 6) looks like brown water: threads of froth in the current, the clouds in it, a rim of scum on the bank. Puddles mirror the sky and shiver in the rain (all wet levels).
 - Friends who wrestle with Angada (levels 22 and 46) run at him over a soft shadow; the embers on the ground are for foes only.

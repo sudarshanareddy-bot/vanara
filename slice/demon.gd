@@ -832,7 +832,7 @@ func _harries(dt: float, dist: float, above: float) -> bool:
 		if cd <= 0.0:
 			_claw_t = 0.0
 			move_name = "claw"
-			_attack_clip(look.blows[randi() % look.blows.size()] if not look.is_empty() else "Zombie_Scratch")
+			_attack_clip(_another_blow() if not look.is_empty() else "Zombie_Scratch")
 	return true
 
 
@@ -985,11 +985,20 @@ func _choose_attack(dist: float) -> void:
 	move_name = "sweep_r" if heavy() else "claw"
 	_set_state("windup")
 	if not look.is_empty():
-		_attack_clip(look.blows[randi() % look.blows.size()])
+		_attack_clip(_another_blow())
 	else:
 		_attack_clip("Sword_Attack" if kind == "brute" else ("Zombie_Scratch" if randf() < 0.6 else "Punch_Cross"))
 	if heavy():
 		level.audio.play_at("growl0", global_position, -2.0, 0.6)
+
+
+var _last_blow := ""
+
+## One of his blows, never the one he has just struck, if he knows another.
+func _another_blow() -> String:
+	var known: Array = look.blows.filter(func(b): return b != _last_blow)
+	_last_blow = known.pick_random() if not known.is_empty() else look.blows[0]
+	return _last_blow
 
 
 func _start_slam() -> void:

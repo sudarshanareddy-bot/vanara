@@ -1792,7 +1792,7 @@ void fragment() {
 		vec2 up = (wp.xz * 0.35 - to_eye.xz / max(to_eye.y, 0.2) * 0.9 + (n1.xy + n2.xy - 1.0) * 2.6) * 0.10;
 		float gap = smoothstep(0.45, 0.68, texture(foam, up).r);
 		ALBEDO = mix(mix(deep_col * 0.7, shallow_col * 0.95, swell), vec3(0.40, 0.33, 0.24), froth);
-		EMISSION = vec3(0.17, 0.18, 0.17) * gap * (0.35 + 0.65 * pow(1.0 - to_eye.y, 2.0)) * (1.0 - froth) * (1.0 - 0.85 * weather.w);
+		EMISSION = vec3(0.13, 0.125, 0.11) * gap * gap * (0.16 + 0.84 * pow(1.0 - to_eye.y, 1.6)) * (1.0 - froth) * (1.0 - 0.85 * weather.w);
 		NORMAL_MAP_DEPTH = 0.9;
 		ROUGHNESS = mix(0.12, 0.7, froth);
 		SPECULAR = 0.5;
