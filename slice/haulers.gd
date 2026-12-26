@@ -196,7 +196,7 @@ func _draw(i: int, foe: Node) -> void:
 		var p := end - ahead * k * 0.4
 		p.y = maxf(lv.height_at(p.x, p.z) + 0.05, end.y - 0.16 * k * k)
 		pts.append(p)
-	_tube(b.rope.mesh, pts, 0.075 if foe else 0.045) # what holds a mountain is as thick as an arm
+	_tube(b.rope.mesh, pts, 0.105 if foe else 0.05) # what holds a mountain is as thick as an arm
 
 
 func _tube(im: ImmediateMesh, pts: PackedVector3Array, r: float) -> void:
