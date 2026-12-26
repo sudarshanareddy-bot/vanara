@@ -222,7 +222,7 @@ def wings():
         L.d["folk"].append({"at": q, "yaw": 180, "look": look, "tint": tint, "clip": "Idle", "when": ["!done:last"]})
     L.step("flight", "last", "The Last Serpent", 4, "Drive the last serpent out of the sky", rings=[L.at(4, -6, -8) + [8], c + [14], L.at(3, -4, -12) + [18], b + [16], L.at(2, 8, -6) + [12], a + [15], L.at(1, -8, -10) + [10], L.at(0, 0, 6) + [7]], guide="garuda", foe={"name": "The last serpent", "body": "serpent", "blows": 3, "says": ["My wings! He has torn my wings!", "The bane of serpents! Flee!"]}, begin="Follow it", bolts=3.0,
            done=("The sky is clear", "Not one of the serpents of Indrajit is left alive."))
-    L.fight("landing", "The Dead Rise", 0, "warrior warrior brute scout archer", "Defeat the rakshasas on the field", done=("They believed that Rama was dead", "In Lanka the drums of victory have fallen silent. Ravana has heard the vanaras shouting for joy."))
+    L.fight("landing", "The Dead Rise", 0, "warrior warrior brute scout archer", "Defeat the rakshasas on the field", late=True, done=("They believed that Rama was dead", "In Lanka the drums of victory have fallen silent. Ravana has heard the vanaras shouting for joy."))
     L.epilogue(0, {
         "garuda": {"look": "garuda", "at": [0, 3.0], "face": "angada", "clip": "Idle"}, "angada": {"at": [0, -1.6], "face": "garuda"},
         "rama": {"at": [-2.3, -1.9], "face": "garuda"}, "lakshmana": {"at": [-3.5, -2.6], "face": "garuda"}, "sugriva": {"at": [2.4, -2.2], "face": "garuda"}, "vibhishana": {"at": [3.7, -2.8], "face": "garuda"},
