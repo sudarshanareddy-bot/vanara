@@ -177,7 +177,7 @@ static func _strands(shape: Array, many: int, seed_: int) -> ArrayMesh:
 
 
 ## A bough that bends, with leaves on it and roots hanging down; way: where it grows to.
-static func _bough(n: Node3D, p: Vector3, way: Vector3, reach: float, lift: Array, thick: float, r: RandomNumberGenerator) -> void:
+static func _bough(n: Node3D, p: Vector3, way: Vector3, reach: float, lift: Array, thick: float, r: RandomNumberGenerator, roots := 2) -> void:
 	for k in lift.size():
 		var q: Vector3 = p + way.rotated(Vector3.UP, r.randf_range(-0.5, 0.5)) * reach + Vector3(0, reach * lift[k] * r.randf_range(0.6, 1.4), 0)
 		_rod(n, p, q, thick, thick * 0.74, "bark")
@@ -192,7 +192,7 @@ static func _bough(n: Node3D, p: Vector3, way: Vector3, reach: float, lift: Arra
 		clump.rotation.y = r.randf() * TAU
 		clump.scale = Vector3(1.0, 0.8, 1.0) * r.randf_range(0.85, 1.35)
 		n.add_child(clump)
-		for hang in 2:
+		for hang in roots:
 			var from := p + Vector3(r.randf_range(-0.5, 0.5), 0, r.randf_range(-0.5, 0.5))
 			_rod(n, from - Vector3(r.randf_range(-0.2, 0.2), from.y * r.randf_range(0.25, 0.75), 0), from, 0.012, 0.03, "bark")
 
@@ -351,7 +351,7 @@ static func pillar(kind: String, k: float, seed_: int) -> Node3D:
 			for i in 6:
 				var a := TAU * i / 6.0 + r.randf_range(-0.3, 0.3)
 				var way := Vector3(cos(a), 0, sin(a))
-				_bough(n, Vector3(0, k * r.randf_range(3.35, 3.85), 0) + way * 0.42, way, 0.95, [0.75, 0.55, 0.25, 0.0], 0.27, r)
+				_bough(n, Vector3(0, k * r.randf_range(3.35, 3.85), 0) + way * 0.42, way, 0.5, [1.9, 1.5, 0.9, 0.3], 0.24, r, 0) # steep, so that they hide nothing of the fight from above
 			for i in 4:
 				var a := TAU * i / 4.0 + r.randf_range(-0.4, 0.4)
 				var way := Vector3(cos(a), 0, sin(a))
