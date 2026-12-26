@@ -104,6 +104,7 @@ def coronation():
     L.d["folk"] += [{"at": L.at(4, 0, 9.45), "yaw": 180, "up": 1.17, "look": "prince", "who": "rama_king", "clip": "Sitting_Idle", "when": here},
                     {"at": L.at(4, -3.0, 8.6), "yaw": 180, "up": 0.32, "look": "lady", "who": "sita", "when": here},
                     {"at": L.at(4, 3.0, 8.6), "yaw": 180, "up": 0.32, "look": "prince", "who": "lakshmana", "when": here}]
+    L.d["folk"] += [{**f, "when": ["done:gift"]} for f in L.d["folk"][-3:]]  # and after it
     L.stand("sugriva", 4, -4.6, 1.5)
     L.stand("tara", 4, 4.6, 1.5)
     L.talk("armlets", "sugriva", 4, [

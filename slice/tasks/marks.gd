@@ -28,7 +28,7 @@ var _wall: SliceWorld.Box ## round one who lies on a bier
 
 func first() -> Dictionary:
 	return {"goal": "Touch every garland", "marks": [], "secs": 0.0, "what": "garland", "begin": "Start the run", "late": "Too slow. Try again from the bell",
-		"hold": 0.0, "verb": "Take it", "by": "", "blows": 1, "rival": {}, "each": [], "leaves": "", "guards_first": false}
+		"hold": 0.0, "verb": "Take it", "by": "", "blows": 1, "rival": {}, "each": [], "leaves": "", "guards_first": false, "until": []}
 
 
 func build() -> void:
@@ -78,6 +78,8 @@ func _show() -> void:
 				_freeze(i)
 			continue
 		var on := not done and not i in got and not (lv.mode == "play" and waits() and _wall == null) # she lies there from the beginning
+		if done and not d.until.is_empty(): # what lay there does not vanish before the film that follows
+			on = not lv.story.holds(d.until)
 		_nodes[i].visible = on and (d.secs <= 0.0 or (left > 0.0 and i <= got.size() + 1))
 		if d.secs > 0.0 and _nodes[i].visible: # the next one shines, the one after it only shows the way
 			_nodes[i].scale = Vector3.ONE * (1.0 if i == got.size() else 0.55)
@@ -102,6 +104,8 @@ func goals() -> Array:
 ## The sea carries the boats up and down until it stands still round them.
 func _process(_dt: float) -> void:
 	_unbar()
+	if done and not d.until.is_empty() and _nodes[0].visible and lv.story.holds(d.until):
+		_show()
 	if d.get("what", "") != "boat" or lv.sea == null:
 		return
 	for i in _nodes.size():

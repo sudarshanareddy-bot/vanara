@@ -149,6 +149,7 @@
 			"main": true,
 			"what": "shroud",
 			"by": "surya",
+			"until": ["done:maya"],
 			"marks": [[-0.5, 68.2, 0, 34]],
 			"intro": "The host stands round her, and no one speaks. Only Surya's light can show what she is.",
 			"clear": [[-2, 66, 9]]

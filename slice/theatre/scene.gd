@@ -72,6 +72,11 @@ func play(level: SliceLevel, what: Dictionary) -> void:
 			for v in m.get_children():
 				if v is SliceVanara:
 					_hide(v)
+		elif m is SliceEscort: # whom he led here has his own place in the film
+			_hide(m.who)
+		elif m is SliceMarks and not m.d.until.is_empty():
+			for n in m._nodes:
+				_hide(n)
 	for p in lv.arena.pillars if lv.arena else []:
 		_hide(p.node)
 	_curtain()
