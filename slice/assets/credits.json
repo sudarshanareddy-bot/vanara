@@ -86,16 +86,9 @@
       "commercial_ok": true
     },
     {
-      "path": "slice/assets/build/hall.glb, gopuram.glb",
-      "use": "temple hall and gate tower",
+      "path": "slice/assets/build/hall.glb",
+      "use": "temple hall",
       "source": "\"South Indian Temple - Modular Kit\" by rSquare, https://sketchfab.com/3d-models/25f0176668004faa98ec351e04e58920",
-      "licence": "CC BY 4.0 (attribution required; simplified and re-coloured for Vanara)",
-      "commercial_ok": true
-    },
-    {
-      "path": "slice/assets/build/gopuram_old.*",
-      "use": "carved temple tower west of the first camp",
-      "source": "\"Ancient Hindu temple tower, gopuram\" by abhi_soni14, https://sketchfab.com/3d-models/ancient-hindu-temple-tower-gopuram-1449065e882445b188f08ca033d25218",
       "licence": "CC BY 4.0 (attribution required; simplified and re-coloured for Vanara)",
       "commercial_ok": true
     },
@@ -317,8 +310,8 @@
       "commercial_ok": true
     },
     {
-      "path": "slice/assets/build/tower_a.glb, slice/assets/build/tower_b.glb, slice/assets/build/tower_c.glb",
-      "use": "temple tower a, temple tower b, temple tower c (lightened by tools/prepare_ruins.py)",
+      "path": "slice/assets/build/tower_a.glb, slice/assets/build/tower_c.glb",
+      "use": "temple tower a, temple tower c (lightened by tools/prepare_ruins.py)",
       "source": "\"Indian Temples\" by yanix, https://sketchfab.com/3d-models/12b72dbe488f4800a080d352c724247f",
       "licence": "CC BY 4.0 (attribution required)",
       "commercial_ok": true

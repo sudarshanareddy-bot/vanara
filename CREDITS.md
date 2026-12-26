@@ -24,8 +24,7 @@ All from [Sketchfab](https://sketchfab.com), [CC BY 4.0](https://creativecommons
 
 | Model | Maker | Used for |
 |---|---|---|
-| [South Indian Temple - Modular Kit](https://sketchfab.com/3d-models/25f0176668004faa98ec351e04e58920) | rSquare | temple hall and gate tower |
-| [Ancient Hindu temple tower, gopuram](https://sketchfab.com/3d-models/ancient-hindu-temple-tower-gopuram-1449065e882445b188f08ca033d25218) | abhi_soni14 | carved temple tower west of the first camp |
+| [South Indian Temple - Modular Kit](https://sketchfab.com/3d-models/25f0176668004faa98ec351e04e58920) | rSquare | temple hall |
 | [Temple arch-3DView](https://sketchfab.com/3d-models/temple-arch-3dview-a724b52dd9004fc892c59b1b5f5ec1eb) | Er.B.Nijithkumar | gate to Vikata (stone texture added) |
 | [Free - 3D Scan of 9th Century Temple Outer Wall](https://sketchfab.com/3d-models/free-3d-scan-of-9th-century-temple-outer-wall-7ad2f66af45544deaa9465b678bc9f56) | Akhanda Setu | ruined temple walls |
 | [Free 3DScan 9th Century Pillar](https://sketchfab.com/3d-models/free-3dscan-9th-century-pillar-f16d9708a3d84c0d8c36376dc176a9af) | Akhanda Setu | fallen temple pillars |
@@ -66,7 +65,7 @@ From [Sketchfab](https://sketchfab.com), lightened by tools/prepare_ruins.py. Li
 | [Gapura Candi Bali](https://sketchfab.com/3d-models/f0dca21a51a149c7b93e8f4e1ed18c37) | alterego.visual | split gateway | CC BY 4.0 |
 | [Stone Chariot in Hampi](https://sketchfab.com/3d-models/cb01a9df8996485692d238c64a2509df) | kordeshrushti | stone chariot, hampi | CC BY 4.0 |
 | [Narasimha Statue Hampi](https://sketchfab.com/3d-models/93626639ff5f4e6a80ae1aa710c5c89c) | pradeep_t_v | narasimha, hampi | CC BY 4.0 |
-| [Indian Temples](https://sketchfab.com/3d-models/12b72dbe488f4800a080d352c724247f) | yanix | temple tower a, temple tower b, temple tower c | CC BY 4.0 |
+| [Indian Temples](https://sketchfab.com/3d-models/12b72dbe488f4800a080d352c724247f) | yanix | temple tower a, temple tower c | CC BY 4.0 |
 | [Rock Mountain with cave (realistic version)](https://sketchfab.com/3d-models/184293c4ef6f49daa06ea2654a40b6ed) | Jungle Jim | rocky hill | CC BY 4.0 |
 | [Photogrammetry of mahabalipuram temple wall](https://sketchfab.com/3d-models/801e36b73d6b49078d8914cb3cb0b73d) | Harex-Studio | carved wall, mahabalipuram | CC BY-NC 4.0, **replace before any commercial release** |
 | [Pillar Ashapura](https://sketchfab.com/3d-models/41150d016382430387d23a3209133464) | yatharth13091997 | carved pillar | CC BY 4.0 |
@@ -82,7 +81,7 @@ From [Sketchfab](https://sketchfab.com), lightened by tools/prepare_ruins.py. Li
 | [Ancient Rajmahal (royal palace)](https://sketchfab.com/3d-models/abb617d43d73404a9c5b32dd6f671c51) | Pradip8698 | palace tower | CC BY 4.0 |
 | [Candi Prambanan low poly](https://sketchfab.com/3d-models/cdd1b1ad94044be58d5fff6ae2485b37) | imanboer | great temple | CC BY 4.0 |
 
-Made for Vanara by tools/make_temple_pieces.py, our own work, on the Poly Haven rock texture (CC0): mandapa, mandapa_ruin, hill_shrine, lamp_tower, well, balance_gate, steps, tank, court_wall, court_wall_broken, cave, lanka_wall, lanka_gate, lanka_tower, lanka_hall.
+Made for Vanara by tools/make_temple_pieces.py, our own work, on the Poly Haven rock texture (CC0): mandapa, mandapa_ruin, hill_shrine, lamp_tower, gate_tower, old_temple, slim_tower, well, balance_gate, steps, tank, court_wall, court_wall_broken, cave, lanka_wall, lanka_gate, lanka_tower, lanka_hall.
 
 ## Old paintings in the cutscenes and on the lore leaves (v0.17.0)
 
