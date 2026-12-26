@@ -130,7 +130,7 @@ The other open points go to the thread "Refine every level in order", level by l
 | 111 | A | Kumbhakarna Awakes (level 36), the opening film | Behind the wall two Kumbhakarnas stand in each other: two heads one above the other. He should be terrible here and looks like a mistake. | One giant. | Looks | closed on 7c9d62b (one giant) | round-4/36-two-giants |
 | 112 | C | Level 39, the escort of Vibhishana | Rakshasas fight in the mourning crowd round the bier, and Angada runs on the spot against the crowd (the robot for about 20 seconds). | The mourners step aside, and the enemy comes from the field, not into the circle. | Looks | sent | - |
 | 113 | B | The Gates of Lanka Open (level 32), first battle | A burnt tree stands between camera and fight: trunk and branches cover up to a third of the picture, Angada is only an orange shape behind it. | No tall trunk on the battle ground, or the camera goes round it (trees never dissolve). | Looks | sent | round-4/32-tree-and-flames |
-| 114 | C | Page after level 31 | The large title of the page is the single word "No". It reads like a mistake or a refusal, not like the end of the escape. | A title that tells what was won, such as the answer of Ravana in a full sentence. | Words | sent | - |
+| 114 | C | Page after level 31 | The large title of the page is the single word "No". It reads like a mistake or a refusal, not like the end of the escape. | A title that tells what was won, such as the answer of Ravana in a full sentence. | Words | reported 892b34f (now One Against Lanka), not yet seen in play | - |
 
 ## Seen only small, look again after the build
 
