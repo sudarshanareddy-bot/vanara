@@ -3,6 +3,11 @@
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
 
+## Round 33, 26 December, 13:05 (for the build after Combo Test 6)
+- What Angada defends (harvest lamp, banner, hearth, keystone) shows a bar at its foot. It flares when it is struck, and calls from the edge of the picture when he is too far away to see it.
+- The bar over a hunted enemy loses a third with each blow that counts; before, it stayed full. "He is gone" disappears when the chase begins again, and the spy gets out of breath once the roofs are behind him.
+- The hint "Jump" no longer shows while Angada flies. "Hunted" is no longer written over the sign of the god's gift.
+
 ## Round 32, 26 December, 12:45 (for the build after Combo Test 6)
 - The roof chase, second pass: the spy looks back at each roof's edge until Angada is near, the camera shows both, no guards stand along the way (the ambush comes after the chase), and no hint about hiding appears while Angada hunts. A blow makes the spy stumble, then he tears himself loose; before, a quick player could end the chase before the first roof.
 

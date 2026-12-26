@@ -326,6 +326,18 @@ func _do(m: SliceTask) -> void:
 			while not m.done and lv.elapsed < limit:
 				if not m.on():
 					await _press("s_interact")
+				if "fair" in OS.get_cmdline_user_args(): # he fights for it with the real buttons (looks and balance)
+					var foe: SliceDemon = null
+					for f in m._all:
+						if is_instance_valid(f) and not f.dead and (foe == null or f.position.distance_to(h.position) < foe.position.distance_to(h.position)):
+							foe = f
+					h.hp = maxf(h.hp, 30.0)
+					if foe:
+						_steer(foe.position)
+						if foe.position.distance_to(h.position) < 2.4:
+							await _press("s_attack")
+					await t._frames(2)
+					continue
 				_slay_all(m._all)
 				await t._frames(8)
 		"carry":

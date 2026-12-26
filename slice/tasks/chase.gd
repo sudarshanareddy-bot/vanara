@@ -127,8 +127,11 @@ func tick(dt: float) -> bool:
 		_count(dt)
 		if _smart > 0.0:
 			runner.speed = d.pace * 1.35
+		elif not d.path.slice(_leg).any(func(p): return p.size() > 2): # the roofs are behind him, and he is out of breath
+			runner.speed *= 0.84
 	if not d.bird and runner.state == "flee" and _spring <= 0.0 and absf(runner.flee_to.y - runner.position.y) > 1.5 and (_roof(_leg) > 0 or runner.position.y > lv.height_at(runner.position.x, runner.position.z) + 1.5):
 		_leap()
+	runner.hp = runner.max_hp * maxf(1.0 - float(runner.hits_taken) / float(d.blows), 0.02) # the bar over him counts the blows
 	if runner.hits_taken >= int(d.blows):
 		runner.die((runner.position - h.position).normalized())
 	lv.hud.objective(d.goal) # how far he is stands beside it already
@@ -136,6 +139,7 @@ func tick(dt: float) -> bool:
 
 
 func _flee() -> void:
+	lv.hud.untoast(d.away)
 	if not entered:
 		_enter()
 	_on = true

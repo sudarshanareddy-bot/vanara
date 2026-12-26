@@ -205,7 +205,7 @@ func _useful(id: String, h: SliceHero, lv: SliceLevel) -> bool:
 		"spare": return lv.devotion.spared.any(func(s): return not s.gone and is_instance_valid(s.e) and s.e.position.distance_to(h.position) < 7.0)
 		"slam": return h.in_crown() and h.mover.state != "hang" and fight > 0
 		"move": return _walked < 3.0
-		"jump": return calm and learned.has("move")
+		"jump": return calm and not h.flying and learned.has("move")
 		"climb": return calm and learned.has("jump") and h.mover.state == "ground" and not h.crouching
 		"crouch": return calm and h.mover.grounded() and _near(h, lv, 17.0, false) > 0
 		"call": return calm and h.hidden() and _near(h, lv, 16.0, false) > 0
