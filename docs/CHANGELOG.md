@@ -3,6 +3,15 @@
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
 
+## Round 34, 26 December: the friends fight like warriors
+
+Seen from close by, one friend after the other.
+- **A fighting stance.** Between two blows Hanuman, Jambavan and Chapala stood like dolls with their arms hanging. Now their knees are bent, the weapon is up and they breathe. Angada does the same while somebody is at him, and lowers his weapon a moment after the fight.
+- **Jambavan uses his staff.** He clawed and boxed as if his hands were empty. Now he sweeps, lifts, thrusts and strikes down with it.
+- **Their blows can be seen.** Each leaves a streak (Hanuman's is orange), a flash where it lands, and dust where it meets the ground. Always a little less than Angada's own.
+- **More room.** They step farther out of Angada's place in a fight.
+- **The one you walk with** has a bar of strength at his feet as soon as he is hurt, instead of a small percentage in the goal.
+
 ## Round 33, 26 December, 13:05 (for the build after Combo Test 6)
 - What Angada defends (harvest lamp, banner, hearth, keystone) shows a bar at its foot. It flares when it is struck, and calls from the edge of the picture when he is too far away to see it.
 - The bar over a hunted enemy loses a third with each blow that counts; before, it stayed full. "He is gone" disappears when the chase begins again, and the spy gets out of breath once the roofs are behind him.

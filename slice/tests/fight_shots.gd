@@ -624,3 +624,26 @@ func _pray() -> void:
 			await _press("s_interact", 24 * 4)
 			await _wait(4.0)
 			return
+
+
+## His companions at their work, one after the other: every blow, then the call. Add "near".
+func _friends() -> void:
+	for who in ["hanuman", "jambavan", "chapala"]:
+		await _spot(Vector3(0, 0, 3))
+		h.max_hp = 9000.0
+		h.hp = 9000.0
+		lv.allies.clear()
+		var a := lv.allies._new(who, Vector3(2.6, 0, 6.2))
+		a._set_state("with")
+		foe = _foe(Vector3(3.0, 0, 8.4), 4000.0)
+		foe.hate(a.ward, 99.0)
+		watch = Vector3(2.8, 1.1, 7.2)
+		look_at_side = Vector3(1.0, 0.3, -0.25).normalized() # from the side, past Angada
+		h.position = Vector3(-1.5, 0, 7.5)
+		h.mover.pos = h.position
+		await _wait(0.2)
+		print("friends: ", who, " from step ", step)
+		await _wait(5.0)
+		a.called(foe)
+		await _wait(2.2)
+	lv.allies.clear()

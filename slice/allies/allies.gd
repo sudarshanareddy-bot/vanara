@@ -212,7 +212,7 @@ func shut_out(_a: SliceAlly) -> bool:
 
 
 # ------------------------------------------------------------------ blows
-func hurt(a: SliceAlly, d: SliceDemon, amount: float, power: float, effect: String) -> void:
+func hurt(a: SliceAlly, d: SliceDemon, amount: float, power: float, effect: String, weight := 1.0) -> void:
 	var at := d.global_position + Vector3(0, minf(d.tall() * 0.62, 1.5), 0)
 	var before := d.hp
 	if fury > 0.0:
@@ -221,7 +221,10 @@ func hurt(a: SliceAlly, d: SliceDemon, amount: float, power: float, effect: Stri
 	var away := (d.global_position - a.position) * Vector3(1, 0, 1)
 	SliceFx.burst(lv, at, "ichor", (away.normalized() + Vector3.UP * 0.5).normalized(), 0.8)
 	if before - d.hp > 0.5:
-		lv.audio.play_at("hit%d" % (randi() % 3), d.global_position, -7.0, 1.15)
+		# seen as a blow, yet always a little less than Angada's own
+		SliceBits.of(lv).star(at + (lv.cam.global_position - at).normalized() * 0.35, 0.42 * weight)
+		SliceFx.burst(lv, at, "sparks", Vector3.UP, 0.6 * weight)
+		lv.audio.play_at("hit%d" % (randi() % 3), d.global_position, -7.0 + 3.0 * (weight - 1.0), 1.15 - 0.3 * (weight - 1.0))
 
 
 ## Rally cry: his Wave puts heart into whoever fights beside him.
