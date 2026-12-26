@@ -1048,6 +1048,9 @@ func off_the_line(x: float, z: float) -> float:
 func _hides_somebody(x: float, z: float, crown := 1.0) -> bool:
 	if off_the_line(x + 3.5, z + 3.5) < 3.0 + crown:
 		return true
+	for t in plan.d.traps: # no trunk grows through a trap
+		if Vector2(x - t.at[0], z - t.at[1]).length() < 1.3:
+			return true
 	for s in _seen_spots:
 		var v := Vector2(x, z) - s
 		if absf(v.x) > 12.0 or absf(v.y) > 12.0:

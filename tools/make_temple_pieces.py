@@ -1135,7 +1135,7 @@ def great_vault(s, w, d, z, h, y=0.0):
 def gate_tower(s):
     """Gopuram: the way into a temple town, under five storeys and a barrel roof."""
     y, w, d = .54, 7.7, 4.2
-    s.solid(0, y, 5.5, 4.5, -2, -.1)  # the ground that is levelled for it
+    s.solid(0, y, 5.0, 4.2, -2, -.1)  # the ground that is levelled for it
     for sx in (-1, 1):  # two piers with the way between them
         x = sx * 2.5
         plinth(s, x, y, 2.5, d, .95)
