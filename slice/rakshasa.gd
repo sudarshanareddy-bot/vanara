@@ -39,7 +39,7 @@ const KINDS := {
 	"ghoul": {"poly": "r_ghoul", "body": "scout", "right": "", "left": "", "tall": 1.72, "melee": true,
 		"tints": [Color(0.55, 0.62, 0.55), Color(0.62, 0.55, 0.6)],
 		"idle": "Zombie_Idle", "walk": "Walk", "run": "Jog_Fwd", "hp": 34.0, "speed": 3.6, "dmg": 8.0, "reach": 1.7, "radius": 0.42,
-		"blows": ["Zombie_Scratch"], "windup": 0.6},
+		"blows": ["Zombie_Scratch", "Melee_Hook"], "windup": 0.6},
 	"brute": {"body": "vikata", "right": "parashu", "left": "", "tall": 3.7, "heavy": true,
 		"tints": [Color(1, 1, 1)],
 		"idle": "Idle", "run": "Walk", "hp": 700.0, "speed": 3.2, "dmg": 22.0, "reach": 3.5, "radius": 1.1,

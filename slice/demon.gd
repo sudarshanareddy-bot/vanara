@@ -18,7 +18,7 @@ var reach := 1.8
 var cd := 0.0
 var move_name := "claw"
 var target_pos := Vector3.ZERO
-var telegraph: MeshInstance3D
+var telegraph: SliceMark ## where his ground slam will land
 var eyes_mat: StandardMaterial3D
 var eye_light: OmniLight3D
 var enraged := false
@@ -735,7 +735,7 @@ func tick(dt: float) -> void:
 			else:
 				turn_towards(to_hero, dt, 8.0)
 				# grunts who must wait their turn prowl round him, spread out
-				var waits: bool = melee() and (cd > 0.35 or level.attackers() >= level.at_once(group))
+				var waits: bool = melee() and (cd > 0.35 or level.attackers() >= level.at_once(group) or _in_vain(hero))
 				var want := 3.1 if waits else reach * 0.85
 				var by := _towards(hero.position) if dist > 2.5 else to_hero.normalized()
 				if by.dot(to_hero.normalized()) < 0.9:
@@ -759,6 +759,8 @@ func tick(dt: float) -> void:
 					# never more than two (three where the alarm is up), so that a crowd can be read
 					if melee() and level.attackers() >= level.at_once(group):
 						cd = randf_range(0.2, 0.5)
+					elif melee() and _in_vain(hero):
+						pass # the moment Angada is done, he strikes
 					else:
 						_choose_attack(dist)
 				elif kind == "brute" and cd <= 0.0 and dist < 9.0 and randf() < dt * 0.9:
@@ -772,7 +774,7 @@ func tick(dt: float) -> void:
 				_nock(hero)
 			if telegraph:
 				var k := clampf(st_t / _windup(), 0, 1)
-				telegraph.material_override.set_shader_parameter("fill", k)
+				telegraph.fill(k)
 			if st_t >= _windup():
 				_strike(to_hero, dist)
 		"strike":
@@ -981,6 +983,12 @@ func _windup() -> float:
 	return 0.62 # long enough to see it coming and roll
 
 
+## A blow begun now would land while nothing can touch Angada: in the middle of a
+## finishing move or a takedown. It would pass through him like air, so he waits for it.
+func _in_vain(hero: SliceHero) -> bool:
+	return not hero.takedown.is_empty() or hero.invuln > _windup()
+
+
 func _choose_attack(dist: float) -> void:
 	if heavy() and randf() < 0.35:
 		_start_slam()
@@ -1009,14 +1017,9 @@ func _start_slam() -> void:
 	target_pos = level.hero.global_position
 	_set_state("windup")
 	_attack_clip("Sword_Regular_C" if kind == "brute" else "Overhead_Slam")
-	telegraph = MeshInstance3D.new()
-	var q := PlaneMesh.new()
-	q.size = Vector2(9.0, 9.0) if kind == "brute" else Vector2(5.4, 5.4)
-	telegraph.mesh = q
-	telegraph.material_override = SliceFx.ring_mat(Color(1.0, 0.12, 0.04), 0.1)
-	telegraph.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	telegraph = SliceMark.new() # the same charcoal and embers as under a boss, as wide as the shock runs
 	level.add_child(telegraph)
-	telegraph.global_position = target_pos + Vector3(0, 0.08, 0)
+	telegraph.lay(level, "ring", target_pos, 0.0, {"far": 4.6 if kind == "brute" else 2.8})
 	level.audio.play_at("roar", global_position, -6.0 if kind == "brute" else -10.0, 1.3)
 
 
@@ -1062,7 +1065,7 @@ func _strike(to_hero: Vector3, dist: float) -> void:
 		return
 	if move_name == "slam":
 		if telegraph:
-			telegraph.queue_free()
+			telegraph.fade()
 			telegraph = null
 		var wide := 1.0 if kind == "brute" else 0.6
 		level.ground_impact(target_pos, 2.2 * wide)
