@@ -192,7 +192,7 @@
 			"done": {"title": "Four stand, and then twelve", "lore": "Each one who turns shames another into turning."},
 			"what": "scared",
 			"stays": 4.5,
-			"marks": [[8, 22], [16, 21], [12, 25], [5, 34]],
+			"marks": [[8, 22], [16, 21], [12, 25], [1, 34]],
 			"each": [
 				["Runner", "He is as large as a mountain!"],
 				["Old bear", "I have lived long enough, prince. I will turn, if you will."],
@@ -263,7 +263,16 @@
 			"need": 13,
 			"begin": 0.4,
 			"cries": ["For our children!", "Stand! Stand with Angada!", "Victory to Rama!"],
-			"clear": [[0, 72, 11]]
+			"clear": [
+				[0, 72, 11],
+				[-14.0, 56.0, 4.5],
+				[-11.7, 60.0, 4.5],
+				[-9.3, 64.0, 4.5],
+				[-7.0, 68.0, 4.5],
+				[-4.7, 72.0, 4.5],
+				[-2.3, 76.0, 4.5],
+				[0.0, 80.0, 4.5]
+			]
 		}
 	],
 	"lamps": [
@@ -284,7 +293,7 @@
 		["lanka_wall", 24.3, 94, 3.14, 0.46],
 		["hero_stone", 14.1, 31.8, -2.97, 1.2],
 		["tower_c", 9.0, 53.6, -2.62, 1.0],
-		["lion_guard", 5.1, 86.1, -2.79, 1.2]
+		["lion_guard", 7.5, 85.0, -2.62, 1.2]
 	],
 	"hills": [
 		[-22.3, 79.5, 7.5, 6.2],
