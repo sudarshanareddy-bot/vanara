@@ -13,6 +13,7 @@ var _drawn := 0
 
 
 static func of(level: SliceLevel) -> void:
+	SliceWarm._held.clear() # the last level's
 	var r := SliceRehearsal.new()
 	r.lv = level
 	r.name = "Rehearsal"
@@ -79,4 +80,5 @@ func _process(_dt: float) -> void:
 	global_transform = Transform3D(Basis().scaled(Vector3.ONE * TINY), lv.cam.global_position - lv.cam.global_basis.z * 1.5)
 	_drawn += 1
 	if _drawn > 8:
+		SliceWarm.hold(self)
 		queue_free()

@@ -52,6 +52,7 @@ func _ready() -> void:
 		get_tree().change_scene_to_file.call_deferred("res://scenes/main.tscn")
 		return
 	_testing = Array(args).any(func(a): return a.begins_with("--slice-"))
+	SliceSave.checked = _testing
 	add_to_group("keeps_settings")
 	if not _testing:
 		_load_settings()
@@ -309,6 +310,7 @@ func open_level(id: String, place := "") -> void:
 func _begin(place := "start") -> void:
 	menu.close()
 	hud.fade.color.a = 1.0
+	SlicePace.settle(level)
 	await SliceWarm.run(level)
 	level.progress.keeps = not SliceDesk.trying
 	level.start_play(place)
@@ -413,6 +415,7 @@ func change(key: String, v: Variant) -> void:
 
 # ------------------------------------------------------------------ settings
 func _load_settings() -> void:
+	SliceScribe.finish()
 	var c := ConfigFile.new()
 	if c.load(SETTINGS) != OK:
 		return
@@ -430,7 +433,17 @@ func save_settings() -> void:
 		c.set_value("s", k, settings[k])
 	c.set_value("keys", "custom", SliceKeys.custom)
 	c.set_value("coach", "learned", SliceCoach.learned)
-	c.save(SETTINGS)
+	SliceScribe.later("settings", _put.bind(c.encode_to_text())) # in the middle of play: a disk may be slow
+
+
+static func _put(text: String) -> void:
+	var f := FileAccess.open(SETTINGS, FileAccess.WRITE)
+	if f:
+		f.store_string(text)
+
+
+func _exit_tree() -> void:
+	SliceScribe.finish()
 
 
 func _apply_settings() -> void:
