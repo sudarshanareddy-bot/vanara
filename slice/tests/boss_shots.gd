@@ -337,6 +337,18 @@ func _giant_ready(stage := 0) -> SliceGiant:
 	return lv.boss as SliceGiant
 
 
+## The companies of level 37 while he lies down: they run in and pull his ankles tight.
+##   --slice-boss level=c5_78_kumbha scene=ropes every=12 quick
+func _ropes() -> void:
+	var g := await _giant_ready()
+	var c: Vector3 = lv.plan.boss_at
+	h.mover.pos = Vector3(c.x - 5.0, lv.height_at(c.x - 5.0, c.z - 5.0), c.z - 5.0)
+	g.cd = 99.0
+	await _wait(0.5)
+	g._set_state("rest")
+	await _wait(3.4)
+
+
 func _grab() -> void:
 	var g := await _giant_ready()
 	for part: String in g._hide().parts: # how big he is
