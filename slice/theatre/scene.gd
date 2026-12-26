@@ -43,6 +43,8 @@ func play(level: SliceLevel, what: Dictionary) -> void:
 	lv = level
 	d = what
 	on = true
+	lv.played = self
+	lv.call_off()
 	_mid = lv.ground([d.at[0], d.at[1]])
 	_turn = Basis(Vector3.UP, deg_to_rad(float(d.get("turn", 0.0))))
 	var h := lv.hero
@@ -66,6 +68,9 @@ func play(level: SliceLevel, what: Dictionary) -> void:
 		if is_instance_valid(x) and x.process_mode != Node.PROCESS_MODE_DISABLED: # nobody strikes him while the story speaks
 			x.process_mode = Node.PROCESS_MODE_DISABLED
 			_still.append(x)
+	for n in lv.get_children():
+		if n is SliceMark:
+			_hide(n)
 	_hide(lv.duel)
 	for m in lv.missions: # the host of a line that has just reached the wall is not in this picture
 		if m is SliceBattleLine:
@@ -862,6 +867,7 @@ func _clear() -> void:
 	h.rotation.x = 0.0
 	h.mounted = false
 	h.input_enabled = true
+	h.invuln = maxf(h.invuln, 1.5) # whoever stood by gives him time to look round
 	h._hands_free(false)
 	if h.shadow:
 		h.shadow.visible = true
