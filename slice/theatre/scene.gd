@@ -67,6 +67,11 @@ func play(level: SliceLevel, what: Dictionary) -> void:
 			x.process_mode = Node.PROCESS_MODE_DISABLED
 			_still.append(x)
 	_hide(lv.duel)
+	for m in lv.missions: # the host of a line that has just reached the wall is not in this picture
+		if m is SliceBattleLine:
+			for v in m.get_children():
+				if v is SliceVanara:
+					_hide(v)
 	for p in lv.arena.pillars if lv.arena else []:
 		_hide(p.node)
 	_curtain()
