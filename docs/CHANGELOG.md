@@ -25,6 +25,12 @@ Newest first. One entry for each round of work. "My choice" marks what Claude de
 - Loading takes a little longer for this.
 - **Level 26**: the bridge grows: while Angada guards the keystone, stone after stone flies over and settles at its far end.
 - The rounds below are part of this build too.
+### All 46 levels in pictures (26 December, for the build after Combo Test 5)
+- Battle lines (levels 33, 35, 36, 41, 42): no tree and no hill stands on the way of the banner. In level 41 it hung inside a dead tree. The bare number is now "Ground won 42%".
+- Level 45: two walks with the sacred water instead of three (each about 45 metres). Level 46: a race garland hung inside a lamp stand; level 36: frightened vanaras stood in one.
+- Level 31 ends in the air above the roofs of Lanka. After the great leap he stood back in the hall beside Ravana for seven seconds.
+- Texts: "Defeat the serpents near the nest" (there were no rocks), "Drive the rakshasas back to the wall", "Catch Shuka in the sky", "Drive in the mooring posts", "Bring the wounded soldier to safety".
+
 ### The thing and its word (levels 14 to 46)
 - The dark pools of level 21 were golden pots, the threads of shadow and the lances were banners (Rama's own!), Maya's seals were clay jars, the golden leaves were plates, wedges and mooring posts lay flat on the ground. Each has its own shape now; pools freeze over, wedges and posts go deeper with every blow and stay.
 - The sleeping vanaras lie asleep until he wakes them. Frightened people no longer vanish when he reaches them: they look at him, then run off. The young raiders are rakshasas.

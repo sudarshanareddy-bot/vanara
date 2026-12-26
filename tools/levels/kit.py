@@ -187,6 +187,10 @@ class Level:
             t["entry"] = [t["area"][0], r1(t["area"][1] - 2.4)]
         if "clear" not in t and type != "chase":
             t["clear"] = [[w[0], w[1], max(8.0, w[2] + 1) if type in ("fight", "defend", "line", "stand") else w[2] or 5.0]]
+        if type == "line":  # the banner goes straight ahead: no tree stands on its way
+            (ax, az), (bx, bz) = t["from"][:2], t["to"][:2]
+            n = max(1, round(math.hypot(bx - ax, bz - az) / 5))
+            t["clear"] += [[r1(ax + (bx - ax) * m / n), r1(az + (bz - az) * m / n), 4.5] for m in range(n + 1)]
         s.d["tasks"].append(t)
         return t
 

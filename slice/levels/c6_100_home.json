@@ -97,7 +97,7 @@
 			"secs": 40,
 			"begin": "Race",
 			"rival": {"name": "Nila", "look": "chapala", "tint": "e8703c"},
-			"marks": [[6, 39], [-1, 41], [-11, 44], [-16, 50], [-19, 44], [2, 33]],
+			"marks": [[6, 39], [-1, 41], [-13.5, 42], [-16, 50], [-19, 44], [2, 33]],
 			"late": "Nila was faster. Run again?",
 			"clear": [[2, 36, 9]]
 		},

@@ -137,7 +137,7 @@ func tick(dt: float) -> bool:
 		_send_away(_foes)
 		_foes.clear()
 		_next_t = 4.0
-	lv.hud.objective("%s    %d%%" % [d.goal, int(100.0 * clampf((front - 0.02) / 0.98, 0, 1))])
+	lv.hud.objective("%s    Ground won %d%%" % [d.goal, int(100.0 * clampf((front - 0.02) / 0.98, 0, 1))])
 	return true
 
 

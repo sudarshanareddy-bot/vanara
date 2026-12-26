@@ -51,7 +51,7 @@
 			"id": "chase",
 			"title": "Through the Clouds",
 			"kicker": "CHAPTER SIX",
-			"goal": "Chase Shuka through the sky",
+			"goal": "Catch Shuka in the sky",
 			"area": [0, 0, 9],
 			"entry": [0, 0],
 			"after": "t_reins",

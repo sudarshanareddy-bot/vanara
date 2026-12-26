@@ -126,6 +126,15 @@ static func parts(kind: String) -> Array:
 			return out
 		"brazier":
 			return [["rod", [0.3, 0.12, 0.3], [0, 0.15, 0], IRON, []], ["rod", [0.06, 0.06, 0.7], [0, 0.5, 0], IRON, []], ["rod", [0.16, 0.42, 0.3], [0, 0.95, 0], BRASS.darkened(0.3), []]]
+		"black_altar": # of a rite against the gods: black stone, iron horns at the corners, a trough of coals, blood-red powder down its sides
+			var black := Color(0.035, 0.032, 0.036)
+			var out := [["box", [1.6, 0.26, 1.6], [0, 0.13, 0], black, []], ["box", [1.26, 0.22, 1.26], [0, 0.37, 0], black.lightened(0.05), [0, 6, 0]], ["box", [0.86, 0.62, 0.86], [0, 0.78, 0], black, []], ["box", [1.12, 0.14, 1.12], [0, 1.14, 0], black.lightened(0.04), []],
+				["rod", [0.40, 0.30, 0.12], [0, 1.25, 0], IRON, []], ["ring", [0.40, 0.045], [0, 1.31, 0], IRON, []], ["fire", [0.30], [0, 1.30, 0], RED, []]]
+			for i in 4:
+				var a := TAU * i / 4.0 + PI / 4
+				out.append(["rod", [0.012, 0.075, 0.52], [cos(a) * 0.74, 1.42, sin(a) * 0.74], IRON, [rad_to_deg(sin(a)) * 0.35, 0, -rad_to_deg(cos(a)) * 0.35]])
+				out.append(["box", [0.30, 0.44, 0.02], [cos(a + PI / 4) * 0.435, 0.82, sin(a + PI / 4) * 0.435], Color(0.36, 0.02, 0.02), [0, 90 - rad_to_deg(a + PI / 4), 0]])
+			return out
 		"altar":
 			return [["box", [1.5, 0.3, 1.5], [0, 0.15, 0], STONE, []], ["box", [1.15, 0.3, 1.15], [0, 0.43, 0], STONE.lightened(0.05), []], ["box", [0.8, 0.5, 0.8], [0, 0.8, 0], STONE, []], ["rod", [0.46, 0.3, 0.16], [0, 1.12, 0], BRASS.darkened(0.25), []], ["ring", [0.43, 0.035], [0, 1.2, 0], BRASS, []], ["rod", [0.41, 0.41, 0.02], [0, 1.195, 0], Color(0.06, 0.05, 0.045), []]] # a bowl with old ash in it, not a mirror for every fire near it
 		"herb":
