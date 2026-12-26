@@ -916,7 +916,8 @@ func _finish(dt: float, before: Vector3) -> void:
 func _trace() -> void:
 	if group == "boss" or not melee() or not is_instance_valid(arms.get("R")): # bosses have their own
 		return
-	var now := move_name != "throw" and (state == "windup" and st_t > _windup() - 0.16 or state == "strike" and st_t < 0.1)
+	var now := move_name != "throw" and (state == "windup" and st_t > _windup() - (0.27 if move_name == "slam" else 0.16) \
+		or state in ["strike", "recover"] and st_t < 0.1 and (state == "strike" or tired))
 	if _streak == null:
 		if not now:
 			return

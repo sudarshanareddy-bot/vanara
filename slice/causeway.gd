@@ -23,7 +23,7 @@ func _init(level: SliceLevel) -> void:
 			x += STEP
 			var p := Vector2(x + rng.randf_range(-0.4, 0.4), z + rng.randf_range(-0.4, 0.4))
 			var s := w.country.wet(p.x, p.y)
-			if s < 0.1 or s > 4.4 or p.y > level.plan.d.get("landfall", 9999.0) or s > 2.8 and (rng.randf() < 0.55 or w.country.gap and p.y > w.country.gap[0] and p.y < w.country.gap[1]):
+			if s < 0.1 or s > 4.4 or p.y > level.plan.d.get("landfall", 9999.0) or s > 2.8 and (rng.randf() < 0.55 or w.country.broken(p.y)):
 				continue
 			var size := Vector3(rng.randf_range(1.7, 2.9), rng.randf_range(1.8, 2.8), rng.randf_range(1.5, 2.3))
 			var top := w.height(p.x, p.y) + rng.randf_range(-0.1, 0.22) if s < 2.8 else SliceWorld.WATER + rng.randf_range(-0.3, 0.6)
@@ -130,7 +130,8 @@ class End:
 
 
 ## One row of stones across the road, laid in the sea ("span" of carry.gd): his own in the
-## middle, and the host throws the rest beside it.
+## middle, and the host throws the rest beside it. Each goes under, comes up again and
+## rocks on the waves until it lies still: the sea has promised to carry them.
 class Row:
 	extends MultiMeshInstance3D
 
@@ -138,6 +139,9 @@ class Row:
 	var _homes: Array[Transform3D] = []
 	var _t := 0.0
 	var _down := 0
+	var _since: Array[float] = [] ## when each of them met the water
+	var _rings: Array[int] = []
+	const ROCKS := 4.2 ## seconds until it lies still
 
 	func _init(level: SliceLevel, x: float, z: float, long: float, half: float, top: float, still: bool) -> void:
 		lv = level
@@ -167,12 +171,24 @@ class Row:
 			var p := from.lerp(home.origin, k)
 			p.y = lerpf(from.y, home.origin.y, k * k)
 			multimesh.set_instance_transform(i, Transform3D((home.basis if i == 0 else home.basis.rotated(Vector3.RIGHT, (k - 1.0) * 2.0)) if k > 0.0 else Basis.from_scale(Vector3.ONE * 0.001), p))
+			if k >= 1.0 and i < _since.size():
+				var t := _t - _since[i]
+				if t < ROCKS:
+					var swing := exp(-1.1 * t) * smoothstep(ROCKS, ROCKS - 0.8, t)
+					p.y -= 0.85 * swing * sin(4.6 * t) # under, up, and under again
+					var lean := Vector3(0.10 * sin(3.7 * t), 0.0, 0.14 * sin(4.1 * t + i)) * swing
+					multimesh.set_instance_transform(i, Transform3D(Basis.from_euler(lean) * home.basis, p))
+					if _rings[i] < 3 and t > 0.34 + 0.75 * _rings[i]: # each time it comes up
+						_rings[i] += 1
+						SliceBits.of(lv).ripple(Vector3(home.origin.x, SliceWorld.WATER + 0.05, home.origin.z), 3.4 - 0.6 * _rings[i])
 			if k >= 1.0 and i >= _down:
 				_down = i + 1
+				_since.append(_t if _t < 50.0 else -99.0)
+				_rings.append(0)
 				if _t < 50.0:
 					SliceFx.splash(lv, Vector3(home.origin.x, SliceWorld.WATER, home.origin.z + 0.6), 2.2)
 					lv.audio.play_at("slam", home.origin, -7.0, randf_range(0.8, 1.05))
-		if _down >= _homes.size():
+		if _down >= _homes.size() and _t - _since[-1] > ROCKS:
 			set_process(false)
 
 

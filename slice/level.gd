@@ -614,10 +614,12 @@ void fragment() {
 	vec3 sky_in = vec3(0.0);
 	if (weather.y > 0.01) {
 		float hollow = texture(mask, wp.xz * 0.085 + 0.13).r + (texture(mask, wp.xz * 0.4).r - 0.5) * 0.12;
+		// on laid stone the water is a thin clear skin in broad shallow sheets, with the slabs seen through it
+		hollow = mix(hollow, texture(mask, wp.xz * 0.075 + 0.13).r + (texture(mask, wp.xz * 0.19).r - 0.5) * 0.20, tiled);
 		float lies = smoothstep(0.75, 1.0, path) * smoothstep(0.975, 0.995, wn.y) * smoothstep(0.35, 0.95, weather.y) * (1.0 - 0.8 * burn);
-		float pool = smoothstep(0.585, 0.66, hollow) * lies;
+		float pool = smoothstep(0.585 - 0.055 * tiled, 0.66 - 0.01 * tiled, hollow) * lies;
 		a = soaked(a, weather.y * mix(0.45, 1.1, path));
-		a *= 1.0 - 0.45 * smoothstep(0.0, 0.3, pool);
+		a *= 1.0 - mix(0.45, 0.22, tiled) * smoothstep(0.0, 0.3, pool);
 		if (pool > 0.02) {
 			// what stands above it is seen in it, shivering, and slides as the eye moves: bright gaps in the clouds, dark leaves
 			vec3 to_eye = normalize(CAMERA_POSITION_WORLD - wp);
@@ -625,8 +627,8 @@ void fragment() {
 			vec2 up = (wp.xz * 0.35 - to_eye.xz / max(to_eye.y, 0.2) * 0.9 + shiver * 3.0) * 0.13;
 			float gap = smoothstep(0.40, 0.66, texture(mask, up).r + (texture(mask, up * 3.7).r - 0.5) * 0.3);
 			float glaze = 0.35 + 0.65 * pow(1.0 - to_eye.y, 2.0);
-			sky_in = mix(vec3(0.010, 0.018, 0.014), vec3(0.30, 0.35, 0.36), gap) * glaze * pool * (1.0 - 0.85 * weather.w);
-			a = mix(a, vec3(0.035, 0.022, 0.014), pool * pool * 0.85); // brown rainwater
+			sky_in = mix(mix(vec3(0.010, 0.018, 0.014), vec3(0.10, 0.135, 0.145), tiled), mix(vec3(0.30, 0.35, 0.36), vec3(0.34, 0.40, 0.42), tiled), gap) * glaze * pool * (1.0 + 1.1 * tiled) * (1.0 - 0.85 * weather.w);
+			a = mix(a, vec3(0.035, 0.022, 0.014), pool * pool * mix(0.85, 0.12, tiled)); // brown rainwater
 		}
 		n = mix(n, vec3(0.5, 0.5, 1.0), pool * 0.97);
 		rough = mix(mix(0.92, 0.62, weather.y * max(path, slope)), 0.07, pool);

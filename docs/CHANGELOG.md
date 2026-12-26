@@ -17,12 +17,18 @@ Newest first. One entry for each round of work. "My choice" marks what Claude de
 ## For the build after Combo Test 7 (26 December)
 - **The houses of Kishkindha, Ayodhya and Lanka are built again.** They were flat colour with gold knobs, like toys. Now: limewashed walls worn by rain, a foot of red earth with a white rice-paste border, carved timber sills, doors and brackets, dressed stone pillars, tiled terraces with a railing all round, ribbed gold domes, and windows at the back too. In Lanka the same houses are black stone and gold.
 - A card that tells how the last step ended no longer appears after the next step has begun.
+- **The First Stone (level 26):** the bridge is a narrow road with waves on both sides, and it is broken off twice. Every stone of the first and of the second pier goes into the sea and makes the road one row longer. My choice: the stone stair of the second pier gives way to this.
+- **Rain on paving (level 7):** a clear skin of water that mirrors the sky, no more black blotches.
+## 26 December, evening: points of the review (for the next build)
+- **The First Stone (level 26):** a stone set down in the sea plunges, comes up again and rocks on the waves before it lies still.
+- **On the bridge and on Lanka's shore** no foam lies on dry land any more, neither on the paving nor on the sand far from the water. On a beach the waves still run up.
+
 ## Round 35, 26 December: friends give Angada room
 
 The last round: Reddy ended the refining at 13:42.
 - **Friends no longer crowd round Angada.** Each looks for a foe of his own, and stands where he hides neither Angada nor the foe.
 - **Nobody stands with his legs in a carrying stone** any more, Angada included.
-- **Rakshasas' weapons leave a dull red streak** in the air, so that a quick blow can be followed. Tested for faults, but not yet seen on film.
+- **Rakshasas' weapons leave a dull red streak** in the air, so that a quick blow can be followed. Watched in motion; the club's streak, first only a scrap, now runs its whole way.
 
 ## Round 34, 26 December: the friends fight like warriors
 

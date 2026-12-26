@@ -91,7 +91,7 @@ func _bridge(k: int, still: bool) -> void:
 			var at := (z - int(w.z0)) * (w.wide + 1) + x - int(w.x0)
 			w.heights[at] = maxf(w.heights[at], top)
 	if k + 1 == d.items.size():
-		w.country.gap = []
+		w.country.gap = w.country.gap.filter(func(g): return g[0] != s[1])
 	for i in _slots.size():
 		_slots[i].position.y = maxf(_slots[i].position.y, top + 0.05)
 
@@ -154,7 +154,7 @@ func start() -> void:
 	_rows.clear()
 	if not _sea_floor.is_empty():
 		lv.world.heights = _sea_floor
-		lv.world.country.gap = lv.plan.d.land.gap
+		lv.world.country.gap = lv.world.country.gap.filter(func(g): return g[0] != d.site[1]) + [[d.site[1], d.site[2]]]
 		_sea_floor = PackedFloat32Array()
 	_things.clear()
 	if not done:
