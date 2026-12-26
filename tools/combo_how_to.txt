@@ -16,18 +16,17 @@ IF YOU HAVE HALF AN HOUR, LOOK AT THESE FIRST (all under Levels)
   * The Fall of Kumbhakarna: he is 11 metres tall.
   * The Lamps of Ayodhya, and Home to Kishkindha.
 
-NEW SINCE COMBO TEST 6
-  * Level 7: the spy runs over the roofs, and you hunt him there.
-  * Level 4: Kishkindha is a city, with paved streets, houses and a city wall.
-  * Level 23: the green bird flies. Leap up at him, or wait until he swoops.
-  * Level 25: the shrine grows with every stone. Level 26: the bridge ends in
-    the sea, and each stone you lay makes it longer.
-  * The Lightless Cave is dark, and the light you carry matters.
-  * New huts, carved towers and a great temple of Lanka in place of the coarse
-    ones. Beaches with creepers and shells. Better rock walls.
-  * Bosses have two more blows. Rakshasas no longer strike through Angada
-    while he finishes one of them.
-  * What you defend and whom you hunt show a bar.
+NEW SINCE COMBO TEST 7
+  * The studio's list of 117 points is worked through.
+  * All houses are built again: limewashed walls, carved timber, tiled
+    terraces. In Lanka the same houses are black stone and gold.
+  * Level 26: the bridge is a narrow road in the waves, and every stone you
+    lay makes it longer.
+  * Level 40: Indrajit's grove is made of living banyans.
+  * Level 13: the cave has a roof of rock. Level 7: rain lies on the paving
+    like water. Levels 5 and 19: far less fetching and carrying.
+  * Friends no longer crowd round Angada in a fight, and nobody strikes him
+    while he prays.
   * The full list is in CHANGELOG.md.
 
 IF IT STILL DROPS: play on. The game writes every slow moment into

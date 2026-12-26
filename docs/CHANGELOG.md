@@ -3,6 +3,9 @@
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
 
+## 0.38.0, "Combo Test 8", 26 December
+The studio's list of 117 points, worked through. It contains everything below down to 0.37.0.
+
 ## Level 13, The Lightless Cave: a roof of rock (26 December, for the next build)
 - **No stars under the earth** (review point 37). In the prayer to the Ashvins a night sky stood over low hills. Now there is rock overhead, with stones hanging from it, and high walls all round. It shows only where the camera looks up or level (prayers, talks, scenes); from above it is never in the way, and nothing collides with it. The gods' golden light still comes down. Code: slice/vault.gd; "stars" in slice/weather/skies.json.
 
