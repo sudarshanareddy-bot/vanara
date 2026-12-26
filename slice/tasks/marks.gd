@@ -9,7 +9,10 @@ extends SliceTask
 ##     (gifts/gifts.json) that must reach it.
 ## rival: {"name", "look", "tint"}: a friend runs the same way in just `secs`.
 ## what: "garland", "mango", "scared" (vanaras running about),
-## "dolphin" (caught in a net, moved to the nearest shallow water; use hold), or a name from props.gd.
+## "sleepers" (vanaras lying asleep), "dolphin" (caught in a net, moved to the nearest shallow water; use hold), or a name from props.gd.
+## people: the look of those who run about or sleep (vanara.gd LOOKS); they do not
+## vanish when he has reached them: they stand before him for `stays` seconds and
+## then run off, away from him.
 ## marks: [x, z, metres above the ground (left out: 0)]. what: "garland" (a ring
 ## of marigolds to go through) or "mango" (a basket of fruit to pick up).
 
@@ -23,12 +26,14 @@ var _post: Node3D
 var _hits := {}
 var _fast: Array = [] ## boats held in the ice
 var _friend: SliceVanara
+var _off := {} ## people he has reached: when, and the way they will run
+const AFTER := {"pool": "pool_ice", "wedge": "", "post": ""} ## what stays there when it is done: another thing, or itself
 var _wall: SliceWorld.Box ## round one who lies on a bier
 
 
 func first() -> Dictionary:
 	return {"goal": "Touch every garland", "marks": [], "secs": 0.0, "what": "garland", "begin": "Start the run", "late": "Too slow. Try again from the bell",
-		"hold": 0.0, "verb": "Take it", "by": "", "blows": 1, "rival": {}, "each": [], "leaves": "", "guards_first": false}
+		"hold": 0.0, "verb": "Take it", "by": "", "blows": 1, "rival": {}, "each": [], "people": "runner", "stays": 0.0, "leaves": "", "guards_first": false, "until": []}
 
 
 func build() -> void:
@@ -41,7 +46,7 @@ func build() -> void:
 	if d.what == "boat" and lv.sea: # they ride at anchor, a few steps out
 		d.marks = d.marks.map(func(m): return _shallows(m, 1.5, []))
 	for m in d.marks:
-		var n := _mango() if d.what == "mango" else _garland() if d.what == "garland" else _scared() if d.what == "scared" else SliceDolphin.new(lv) if d.what == "dolphin" else SliceProps.make(d.what, d.by == "")
+		var n := _mango() if d.what == "mango" else _garland() if d.what == "garland" else _scared() if _peopled() else SliceDolphin.new(lv) if d.what == "dolphin" else SliceProps.make(d.what, d.by == "")
 		add_child(n)
 		n.position = _at(m) + Vector3(0, m[2] if m.size() > 2 else 0.0, 0)
 		if m.size() > 3:
@@ -55,6 +60,9 @@ func build() -> void:
 			var out: Vector3 = lv.sea.out(n.position.x, n.position.z)
 			n.rotation.y = atan2(-out.x, -out.z) + 0.5 * sin(m[1]) # the stem to the land
 			lv.world.add_box(Vector2(n.position.x, n.position.z), Vector2(0.6, 1.9), n.rotation.y, SliceWorld.WATER - 0.8, SliceWorld.WATER + 0.45)
+		if d.what == "sleepers":
+			for v in n.get_children():
+				_lies(v)
 		_nodes.append(n)
 	if d.secs > 0.0:
 		_post = _bell(_at(d.entry))
@@ -72,12 +80,19 @@ func _show() -> void:
 	for i in _nodes.size():
 		if not is_instance_valid(_nodes[i]) or _nodes[i] is SliceDolphin and _nodes[i].free:
 			continue
+		if i in _off:
+			continue
+		if i in got and AFTER.has(d.what):
+			_leave(i)
+			continue
 		if d.what == "boat": # it stays where it lies, frozen in or not
 			_nodes[i].visible = true
 			if i in got:
 				_freeze(i)
 			continue
 		var on := not done and not i in got and not (lv.mode == "play" and waits() and _wall == null) # she lies there from the beginning
+		if done and not d.until.is_empty(): # what lay there does not vanish before the film that follows
+			on = not lv.story.holds(d.until)
 		_nodes[i].visible = on and (d.secs <= 0.0 or (left > 0.0 and i <= got.size() + 1))
 		if d.secs > 0.0 and _nodes[i].visible: # the next one shines, the one after it only shows the way
 			_nodes[i].scale = Vector3.ONE * (1.0 if i == got.size() else 0.55)
@@ -102,6 +117,10 @@ func goals() -> Array:
 ## The sea carries the boats up and down until it stands still round them.
 func _process(_dt: float) -> void:
 	_unbar()
+	if done and not d.until.is_empty() and _nodes[0].visible and lv.story.holds(d.until):
+		_show()
+	if not _off.is_empty():
+		_go_off()
 	if d.get("what", "") != "boat" or lv.sea == null:
 		return
 	for i in _nodes.size():
@@ -231,6 +250,8 @@ func _take(i: int) -> void:
 	got.append(i)
 	if _nodes[i] is SliceDolphin:
 		_nodes[i].go()
+	if _peopled():
+		_off[i] = {"at": lv.elapsed + float(d.stays), "dir": _way_off(_nodes[i].position)}
 	SliceFx.burst(lv, _nodes[i].position + Vector3(0, 1.1, 0), "gold", Vector3.UP, 0.7)
 	lv.audio.tone("bell", -9.0, 1.0 + got.size() * 0.06)
 	_show()
@@ -251,6 +272,8 @@ func struck(h: SliceHero, c: Dictionary) -> void:
 		if to.length() > float(c.get("range", 2.0)) + 0.8 or absf(_nodes[i].position.y - h.position.y) > 2.5 or to.length() > 1.2 and rad_to_deg(h.forward().angle_to(to)) > 70.0:
 			continue
 		_hits[i] = _hits.get(i, 0) + (2 if c.dmg >= 22.0 else 1)
+		if d.what in ["wedge", "post"]: # every blow drives it deeper
+			_nodes[i].position.y -= 0.55 / maxf(d.blows, 1.0) * (2.0 if c.dmg >= 22.0 and _hits[i] <= int(d.blows) else 1.0)
 		lv.spark(_nodes[i].position + Vector3(0, 0.9, 0), 1.2)
 		SliceFx.burst(lv, _nodes[i].position + Vector3(0, 0.8, 0), "dust", Vector3.UP, 0.8)
 		lv.audio.play_at("hit0", _nodes[i].position, -2.0, 0.6)
@@ -308,16 +331,19 @@ func _scared() -> Node3D:
 	var n := Node3D.new()
 	for i in 3:
 		var v := SliceVanara.new()
-		v.set_meta("who", PolyGame.of_crowd("runner", "", i))
+		v.set_meta("who", PolyGame.of_crowd(d.people, "", i))
 		n.add_child(v)
-		v.setup("runner", [Color("ffffff"), Color("e0c8a8"), Color("c8c0b8")][i])
-		v.position = Vector3(cos(i * 2.1), 0, sin(i * 2.1)) * 2.2
+		v.setup(d.people, [Color("ffffff"), Color("e0c8a8"), Color("c8c0b8")][i])
+		v.position = Vector3(cos(i * 2.1), 0, sin(i * 2.1)) * (2.2 if d.what == "scared" else 1.5)
+		v.rotation.y = i * 2.1 + 0.6
 	return n
 
 
 func _panic(_dt: float) -> void:
 	for i in _nodes.size():
 		var n := _nodes[i]
+		if i in _off:
+			continue
 		for j in n.get_child_count():
 			var v := n.get_child(j) as SliceVanara
 			if v == null:
@@ -328,6 +354,86 @@ func _panic(_dt: float) -> void:
 			v.position = Vector3(p.x, lv.height_at(g.x, g.z) - n.position.y, p.z)
 			v.rotation.y = atan2(-sin(a), cos(a * 1.3))
 			v.play_clip("Jog_Fwd", 0.2, 1.5)
+
+
+## Only once he is in the world: before that nothing moves his limbs.
+func _lies(v: SliceVanara) -> void:
+	v.play_action("Death_A", 1.0, 0.0)
+	v.anim.seek(v.anim.current_animation_length - 0.02, true)
+	v.anim.pause()
+	v.action_left = 1e9
+	if v.eyes:
+		v.eyes.active = false
+
+
+func _peopled() -> bool:
+	return d.what in ["scared", "sleepers"]
+
+
+## The way they run: away from him, over the most even ground.
+func _way_off(at: Vector3) -> Vector3:
+	var away := (at - lv.hero.position) * Vector3(1, 0, 1)
+	away = away.normalized() if away.length() > 0.1 else Vector3.BACK
+	var best := away
+	var least := INF
+	for k in 8:
+		var dir := away.rotated(Vector3.UP, TAU * k / 8.0)
+		var bad := 1.0 - dir.dot(away)
+		var before := lv.height_at(at.x, at.z)
+		for step in range(2, 21, 2):
+			var y := lv.height_at(at.x + dir.x * step, at.z + dir.z * step)
+			bad += maxf(0.0, absf(y - before) - 0.7) * 3.0 + (5.0 if y < SliceCountry.WATER else 0.0)
+			before = y
+		if bad < least:
+			least = bad
+			best = dir
+	return best
+
+
+## They stop and look at him, then they run, and are gone when they are far enough.
+func _go_off() -> void:
+	for i in _off:
+		var n := _nodes[i]
+		if not n.visible:
+			continue
+		var gone: float = lv.elapsed - _off[i].at
+		var dir: Vector3 = _off[i].dir
+		if gone > 4.0:
+			n.visible = false
+			continue
+		for v in n.get_children():
+			if not v is SliceVanara:
+				continue
+			if v.action_left > 1e8: # he has been asleep
+				v.action_left = 0.0
+				if v.eyes:
+					v.eyes.active = true
+			if gone < 0.0:
+				var to: Vector3 = lv.hero.position - n.position - v.position
+				v.rotation.y = lerp_angle(v.rotation.y, atan2(to.x, to.z), 0.15)
+				v.play_clip("Idle", 0.25)
+				continue
+			v.position += dir * 5.5 * get_process_delta_time()
+			v.position.y = lv.height_at(n.position.x + v.position.x, n.position.z + v.position.z) - n.position.y
+			v.rotation.y = lerp_angle(v.rotation.y, atan2(dir.x, dir.z), 0.2)
+			v.play_clip("Jog_Fwd", 0.2, 1.5)
+
+
+## What he has done stays to be seen: the pool under ice, the wedge driven home.
+func _leave(i: int) -> void:
+	if _nodes[i].has_meta("left"):
+		return
+	var at := _at(d.marks[i])
+	if AFTER[d.what] != "":
+		var n := SliceProps.make(AFTER[d.what])
+		add_child(n)
+		_nodes[i].queue_free()
+		_nodes[i] = n
+	else:
+		at.y -= 0.55
+	_nodes[i].set_meta("left", true)
+	_nodes[i].position = at
+	_nodes[i].visible = true
 
 
 func begin_run() -> void:

@@ -30,7 +30,7 @@ def raiders():
     L.ally("chapala")
     L.card("boon", "Indra's Gift", "Valmiki", "Yuddha Kanda 120", "After the victory Indra offers Rama a wish. Rama asks for the vanaras and bears who died for him: let them stand up again, whole and without wounds, and let there be roots, fruit and clear rivers wherever they live, even out of season.\n\nIndra says that it is a great thing to ask. And then they rise, astonished, like people who have slept.", "grove", [0.5, 0.45, 0.7])
     L.fight("captain1", "The First Captain", 1, "warrior scout warrior archer", "Defeat the captain on the road", done=("The captain flees", "Let him go. He has no king to fight for any more."))
-    L.step("marks", "scared", "The Young Raiders", 2, "Speak with the frightened raiders", what="scared", marks=[L.at(2, -4, 2), L.at(2, 4, 3), L.at(2, 0, 5)], each=[["Young raider", "Kill me quickly, prince. I will not beg."], ["Young raider", "Is it true? Vibhishana is king, and there is no more war?"], ["Laghu", "The war is over. No one will hurt you. Go home to your mothers."]], done=("Three more who will live", "The best victory is the one in which no one falls. His father never told him that. He knows it now."))
+    L.step("marks", "scared", "The Young Raiders", 2, "Speak with the frightened raiders", what="scared", people="rakshasa", stays=5.0, marks=[L.at(2, -4, 2), L.at(2, 4, 3), L.at(2, 0, 5)], each=[["Young raider", "Kill me quickly, prince. I will not beg."], ["Young raider", "Is it true? Vibhishana is king, and there is no more war?"], ["Laghu", "The war is over. No one will hurt you. Go home to your mothers."]], done=("Three more who will live", "The best victory is the one in which no one falls. His father never told him that. He knows it now."))
     L.fight("captain2", "The Last Captain", 3, "brute brute sorcerer archer warrior", "Defeat the last captain", done=("It is finished", "You wait for the next enemy to come out of the trees. None comes. The war is over."))
     L.step("carry", "treasure", "The Stolen Treasures", 4, "Gather the stolen treasures", items=[L.at(3, -3, 3), L.at(3, 3, 3), L.at(4, -4, -3), L.at(4, 4, -3)], to=[L.at(4, -2, 3) + [0], L.at(4, 0, 4) + [0], L.at(4, 2, 3) + [0], L.at(4, 4, 2) + [0]], what="chest", name="A stolen chest", pace=0.7,
            each=[["laghu", "It bears the seal of Kubera, Ravana's own brother. Ravana robbed his own house first."], ["chapala", "These were a bride's. She was taken on her wedding day."], ["laghu", "Cups and lamps. Somebody's home."]], done=("All of it is returned", "All but one clay cup. A green bird has taken it, and flown out over the sea."))
@@ -104,6 +104,7 @@ def coronation():
     L.d["folk"] += [{"at": L.at(4, 0, 9.45), "yaw": 180, "up": 1.17, "look": "prince", "who": "rama_king", "clip": "Sitting_Idle", "when": here},
                     {"at": L.at(4, -3.0, 8.6), "yaw": 180, "up": 0.32, "look": "lady", "who": "sita", "when": here},
                     {"at": L.at(4, 3.0, 8.6), "yaw": 180, "up": 0.32, "look": "prince", "who": "lakshmana", "when": here}]
+    L.d["folk"] += [{**f, "when": ["done:gift"]} for f in L.d["folk"][-3:]]  # and after it
     L.stand("sugriva", 4, -4.6, 1.5)
     L.stand("tara", 4, 4.6, 1.5)
     L.talk("armlets", "sugriva", 4, [

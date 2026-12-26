@@ -45,7 +45,7 @@ func tick(dt: float) -> bool:
 			_men.append(m)
 			for w in m.skel.find_children("Weapon*", "", true, false):
 				w.visible = false
-		lv.hud.scene(true)
+		lv.hud.scene(true, true)
 	_t += dt
 	lv.hud.objective(d.goal)
 	var l := SliceLimbs.on(h.skel)

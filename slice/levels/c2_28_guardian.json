@@ -62,7 +62,7 @@
 			"after": "t_indra",
 			"main": true,
 			"done": {"title": "The seals are broken", "lore": "The last of Maya's voices falls silent."},
-			"what": "jar",
+			"what": "seal",
 			"by": "blow",
 			"blows": 1,
 			"marks": [[7, 19], [13, 19], [9, 22], [12, 15]],

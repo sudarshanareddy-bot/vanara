@@ -90,7 +90,7 @@ func begin() -> void:
 	lv.audio.tone("bell", -8.0, 0.5)
 	lv.ground_impact(_spot + _ahead * 0.45, 1.1)
 	lv.kick(0.5)
-	lv.hud.scene(true)
+	lv.hud.scene(true, true)
 	_go("silence")
 
 
@@ -225,7 +225,7 @@ func _pulls() -> Array:
 func _gather(dt: float) -> void:
 	for m in _men:
 		_kneeling(m, -0.55 * smoothstep(0.0, 0.8, _t / float(_pulls()[_heave][0])), dt)
-	if _round == 0:
+	if _round == 0 or _slips > 0:
 		lv.tip = "Hold [s_interact] when they pull. Breathe when they rest"
 	if _t >= float(_pulls()[_heave][0]):
 		if float(_pulls()[_heave][1]) > 0.0:
@@ -240,6 +240,8 @@ func _gather(dt: float) -> void:
 func _pull(dt: float) -> void:
 	for m in _men:
 		_kneeling(m, 1.0, dt)
+	if _round == 0 or _slips > 0:
+		lv.tip = "Hold [s_interact]"
 	var held := Input.is_action_pressed("s_interact") and _spent <= 0.0
 	lv.kick(0.025 if held else 0.06)
 	if not held:

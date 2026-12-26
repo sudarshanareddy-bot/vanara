@@ -238,9 +238,11 @@ func set_play_visible(v: bool) -> void:
 
 ## A great moment has the picture to itself: only words, tips and the circle stay.
 ## Cards and notes that come in the middle of it wait until it is over.
-func scene(on: bool) -> void:
-	for n in [board, front, coach]:
+## asks: he has something to do in it, so the line that names the button stays.
+func scene(on: bool, asks := false) -> void:
+	for n in [board, coach]:
 		n.visible = not on
+	front.visible = not on or asks
 	if on:
 		if _story_tw:
 			_story_tw.kill()

@@ -110,7 +110,7 @@
 			"after": "pier2",
 			"main": true,
 			"done": {"title": "The wedges are home", "lore": "A hair would not pass between the stones."},
-			"what": "timber",
+			"what": "wedge",
 			"by": "blow",
 			"blows": 2,
 			"marks": [[-6, 56], [0, 57], [-3, 59]],
@@ -179,7 +179,8 @@
 			[-3, 56, 7.6],
 			[-1.5, 66.0, 4.6],
 			[0, 76, 10.2]
-		]
+		],
+		"grows": {"from": [0, 86.4], "to": 97, "half": 4.8, "while": "keystone"}
 	},
 	"ending": {
 		"title": "THE FIRST DAY",

@@ -31,6 +31,6 @@ func tick(_dt: float) -> bool:
 		_finish()
 		return false
 	if near < 14.0:
-		lv.hud.objective("%s    %d left" % [d.goal, left])
+		lv.hud.objective("%s    %d left" % [d.goal, left] if left > 0 else d.goal)
 		return true
 	return false
