@@ -7,7 +7,9 @@ extends SliceTask
 ## he can be found again where the chase began.
 ## A path point with a third number lies on a roof: 1, he leaps there from the
 ## point before; 2, he runs on along the same roof. Blown off it, he springs up again.
-## bird: he has taken the shape of a green bird and flies at the height of a man.
+## bird: he has taken the shape of a green bird. He flies out of reach from the ground,
+## so Angada leaps at him, and now and then he swoops low. A blow makes him tumble,
+## then he shoots up again: no two blows of one combo count.
 ## ambush: [[number of the path point, kind, x, z], ...]: those who bar the way.
 
 var runner: SliceDemon
@@ -15,6 +17,10 @@ var _on := false
 var _leg := 0
 var _back := 0.0 ## until he is seen again
 var _sprung: Array = []
+var _bird: SliceVanara
+var _air := 0.0 ## his way through the air: up, and now and then down
+var _seen := 0 ## blows that counted
+var _smart := 0.0 ## a blow still smarts: he is quick and high
 var _spring := 0.0 ## until he can leap again
 var _helpers: Array = []
 
@@ -46,10 +52,12 @@ func _feathers() -> void:
 		m.visible = false
 	for m in SliceActor._all(runner, "MeshInstance3D"):
 		m.visible = false
+	runner.aloft = 1.2
 	var b := SliceVanara.new()
+	_bird = b
 	runner.add_child(b)
 	b.setup("parrot")
-	b.position.y = 1.0
+	b.position.y = 0.6
 	b.play_clip("flap")
 
 
@@ -95,7 +103,7 @@ func tick(dt: float) -> bool:
 	runner.flee_straight = _roof(_leg) == 2
 	if runner.state == "leap":
 		return true
-	if Vector2(to.x, to.z).length() < 1.1 and absf(to.y) < 1.5:
+	if Vector2(to.x, to.z).length() < 1.1 and (d.bird or absf(to.y) < 1.5):
 		_leg += 1
 		if _leg >= d.path.size():
 			_escape()
@@ -106,7 +114,9 @@ func tick(dt: float) -> bool:
 			return true
 	if runner.state in ["chase", "guard", "return", "search", "suspect"]: # back on his feet
 		runner._set_state("flee")
-	if runner.state == "flee" and _spring <= 0.0 and absf(runner.flee_to.y - runner.position.y) > 1.5 and (_roof(_leg) > 0 or runner.position.y > lv.height_at(runner.position.x, runner.position.z) + 1.5):
+	if d.bird:
+		_fly(dt)
+	elif runner.state == "flee" and _spring <= 0.0 and absf(runner.flee_to.y - runner.position.y) > 1.5 and (_roof(_leg) > 0 or runner.position.y > lv.height_at(runner.position.x, runner.position.z) + 1.5):
 		_leap()
 	if runner.hits_taken >= int(d.blows):
 		runner.die((runner.position - h.position).normalized())
@@ -120,6 +130,9 @@ func _flee() -> void:
 	_on = true
 	_leg = 0
 	runner.hits_taken = 0
+	_air = 0.0
+	_seen = 0
+	_smart = 0.0
 	runner.quarry = true
 	runner.max_hp = 9999.0 # only the number of blows counts
 	runner.hp = 9999.0
@@ -129,6 +142,30 @@ func _flee() -> void:
 	lv.audio.play_at("spotted", runner.position + Vector3(0, 1.5, 0), 0.0)
 	if d.says != "":
 		lv.hud.say(d.who, d.says, 3.0, runner)
+
+
+const HIGH := 3.1
+const SWOOP := 4.6 ## seconds from one swoop to the next
+
+func _fly(dt: float) -> void:
+	_air += dt
+	_smart = maxf(0.0, _smart - dt)
+	if runner.hits_taken > _seen:
+		if _smart <= 0.0:
+			_seen += 1
+			_smart = 1.7
+			_air = 0.0
+			SliceFx.burst(lv, runner.position + Vector3(0, 0.6, 0), "leaves", Vector3.UP, 0.8) # green feathers
+		runner.hits_taken = _seen
+	if _smart < 1.3 and runner.state != "flee": # he tumbles, he does not lie there like a man
+		runner.stop_action()
+		runner._set_state("flee")
+	var low := _smart <= 0.0 and fmod(_air, SWOOP) > SWOOP - 1.3
+	runner.aloft = 0.7 if low else HIGH + 0.25 * sin(_air * 2.1)
+	runner.speed = d.pace * 1.25 if _smart > 0.0 else runner.speed * (0.5 if low else 0.86) # he hangs in the wind to count the ranks
+	if is_instance_valid(_bird):
+		var rises := runner.position.y < lv.height_at(runner.position.x, runner.position.z) + runner.aloft - 0.3
+		_bird.play_clip("fly" if low else "flap", 0.2, 1.5 if rises else 1.0)
 
 
 func _roof(i: int) -> int:

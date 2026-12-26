@@ -88,6 +88,7 @@ var lift := 0.0 ## metres he is off the ground in a leap (bosses)
 var arms := {} ## side -> the weapon in that hand
 var prey: SliceWard ## what he has come to break; Angada only when he stands in the way
 var flee_to := Vector3.ZERO ## where he runs to in the state "flee" (tasks/chase.gd)
+var aloft := 0.0 ## metres above the ground he flies (a bird: tasks/chase.gd)
 var flee_straight := false ## along a roof: no way round is sought
 var quarry := false ## he is being hunted down: Angada's alone, his friends leave him to him
 var _hate_t := 0.0 ## seconds he still goes for the companion who struck him (allies/)
@@ -915,7 +916,10 @@ func _stand_on_world(dt: float, before: Vector3) -> void:
 		stuck_t = maxf(0.0, stuck_t - dt * 2.0)
 	var p: Vector3 = step.p
 	var y: float = w.floor_at(Vector3(p.x, before.y, p.z), 0.6, false).y
-	if before.y - y > 0.5:
+	if aloft > 0.0 and state in ["flee", "guard", "chase"]:
+		fall = 0.0
+		position = Vector3(p.x, move_toward(before.y, y + aloft, dt * (6.5 if before.y < y + aloft else 5.0)), p.z)
+	elif before.y - y > 0.5:
 		fall += 30.0 * dt
 		y = maxf(y, before.y - fall * dt)
 		position = Vector3(p.x, y, p.z)

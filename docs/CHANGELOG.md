@@ -3,6 +3,9 @@
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
 
+## Round 31, 26 December, 12:25 (for the build after Combo Test 6)
+- **The green bird of level 23 flies.** Shuka fluttered at knee height and fell to three blows in three seconds. Now he hovers above Angada's reach, as in Valmiki, where the vanaras leap up to seize him: Angada has to leap at him, or wait for the moment when he swoops low. Each blow makes him tumble in a burst of green feathers, then he shoots up again. The goal says so: "Leap up and bring the green bird down".
+
 ## Round 30, 26 December, 12:15 (for the build after Combo Test 6)
 - **The chase after the spy (level 7) really goes over the roofs.** It was a run along a garden path. Now he springs onto a house, runs from roof to roof in the rain, down across the street, up over two more houses and back along the road. Angada can follow over the roofs or run below and cut him off. The camera leans towards the spy, and Angada's friends leave the catch to him. My choice: five houses, three blows to bring him down.
 - Level 6: in Indra's prayer the camera no longer stands behind a slope of grass, and the shallow edge of the flood is mud, not pale marble.

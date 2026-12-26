@@ -42,7 +42,7 @@ def message():
     ], calls="Angada! Come and hear what Ravana dares to send me!")
     L.leave("sugriva")
     L.card("envoy", "No Envoy, but a Spy", "Valmiki", "Yuddha Kanda 20 and 24", "Ravana sends Shuka in the shape of a bird to win Sugriva over. The vanaras leap up, pull him from the sky and beat him. He cries out that an envoy may not be killed, and Rama has them stop.\n\nLater it is Angada who says that this is no envoy: he has been counting the army. So he stays tied up until the bridge is finished, and then Rama lets him go.", "shuka", [0.5, 0.5, 0.6])
-    L.step("chase", "bird", "A Green Bird", 1, "Bring the green bird down", at=L.at(1), kind="scout", bird=True, who="Shuka", pace=5.2, blows=3, path=L.road(1, 4)[1:] + L.road(4, 0), says="I am an envoy! It is a sin to strike an envoy!",
+    L.step("chase", "bird", "A Green Bird", 1, "Leap up and bring the green bird down", at=L.at(1), kind="scout", bird=True, who="Shuka", pace=5.2, blows=3, path=L.road(1, 4)[1:] + L.road(4, 0), says="I am an envoy! It is a sin to strike an envoy!",
            away="He circles, and comes back to count the ranks again", done=("The bird falls", "Where it struck the earth, a man is kneeling. You know his face."))
     L.stand("shuka", 2, 0, 3)
     L.step("defend", "crowd", "The Law of Envoys", 2, "Protect Shuka", at=L.at(2, 0, 3), what="hut", name="Shuka", hp=300, every=20, begin="Stand in front of him",

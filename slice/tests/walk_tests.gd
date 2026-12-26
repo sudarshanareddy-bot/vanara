@@ -288,7 +288,13 @@ func _do(m: SliceTask) -> void:
 			while not m.done and lv.elapsed < limit:
 				if is_instance_valid(m.runner) and not m.runner.dead:
 					_steer(m.runner.position)
-					if m.runner.position.distance_to(h.position) < 2.6 and m._on:
+					if m.d.bird and lv.elapsed < limit - 60.0: # he flies: the robot leaps at him, as a player does
+						if m._on and (m.runner.position - h.position).slide(Vector3.UP).length() < 2.4:
+							if m.runner.position.y - h.position.y > 1.6 and h.mover.state == "ground":
+								await _press("s_jump")
+								await t._frames(7)
+							await _press("s_attack")
+					elif m.runner.position.distance_to(h.position) < 2.6 and m._on:
 						m.runner.take_hit(20.0, h.position)
 						await t._frames(20)
 				_slay_all(m._helpers)
