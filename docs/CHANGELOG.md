@@ -3,6 +3,9 @@
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
 
+## Level 13, The Lightless Cave: a roof of rock (26 December, for the next build)
+- **No stars under the earth** (review point 37). In the prayer to the Ashvins a night sky stood over low hills. Now there is rock overhead, with stones hanging from it, and high walls all round. It shows only where the camera looks up or level (prayers, talks, scenes); from above it is never in the way, and nothing collides with it. The gods' golden light still comes down. Code: slice/vault.gd; "stars" in slice/weather/skies.json.
+
 ## The last review points, levels 5 and 19 (26 December, for the next build)
 - **Level 5, Farewell to Vali** (point 33): two walks with sandalwood instead of three (four at first). At the first Sugriva asks to help and Angada answers; at the second Sugriva answers him. That answer was written before but never heard, because there was one log too few for it. A trodden path leads from the wood to the river, and no tree trunk stands before the camera on it any more. The line about four days on his shoulders is gone.
 - **Level 19, Waiting for Hanuman** (point 63): measured again. Five fetching walks, about 240 metres, instead of ten and about 730 before nightfall (made in b62b41a).

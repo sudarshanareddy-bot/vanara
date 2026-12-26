@@ -78,7 +78,7 @@ static func sky(time_: String, weather_: String) -> Dictionary:
 		"sky": t.sky * w.sky, "own": lerpf(t.own, maxf(t.own, 0.35), w.soft), "shade": shade.lerp(even, w.soft * 0.6), "back": t.back * lerpf(1.0, 0.8, w.soft),
 		"fog": fog.lerp(dull, w.soft), "fog_thick": t.fog_thick + w.haze, "mist": t.mist + w.mist, "mist_col": _col(t.mist_col).lerp(pale, w.soft),
 		"colour": t.colour + w.colour, "contrast": t.contrast,
-		"night": t.night, "dark": t.sight, "sight": w.sight, "hear": w.hear,
+		"night": t.night, "stars": t.get("stars", t.night), "dark": t.sight, "sight": w.sight, "hear": w.hear,
 		"east": _col(t.get("east", [0.0, 0.0, 0.0])) * (1.0 - 0.5 * w.soft), # where the sun comes up, before it is there
 		"rain": w.rain, "wet": w.wet, "wind": w.wind, "low_mist": w.low_mist, "storm": w.storm,
 		"petals": t.petals * w.petals, "pollen": t.pollen * w.petals, "fireflies": t.fireflies * w.fireflies, "halo": t.halo,

@@ -813,6 +813,10 @@ func _dress() -> void:
 		var far := SliceFar.new()
 		add_child(far)
 		far.build(self)
+	if not draft and realm.id == "cave":
+		var vault := SliceVault.new()
+		add_child(vault)
+		vault.build(self)
 	randomize()
 
 
