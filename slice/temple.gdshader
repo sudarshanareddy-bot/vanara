@@ -43,7 +43,7 @@ void fragment() {
 	// no stone is whiter than stone: in a golden evening the carving stays, and red stone is earth, not neon
 	float top = max(c.r, max(c.g, c.b));
 	float over = max(top - 0.22, 0.0);
-	vec3 calm = mix(vec3(dot(c, vec3(0.3, 0.59, 0.11))), c, 0.80) * (0.22 + over / (1.0 + over * 3.0)) / max(top, 0.22);
+	vec3 calm = mix(vec3(dot(c, vec3(0.3, 0.59, 0.11))), c, 0.72) * (0.22 + over / (1.0 + over * 3.0)) / max(top, 0.22);
 	c = mix(calm, c, gilt);
 	ALBEDO = soaked(c, weather.y);
 	NORMAL_MAP = texture(normal_tex, UV).rgb;
