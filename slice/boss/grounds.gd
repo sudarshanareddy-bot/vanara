@@ -197,6 +197,38 @@ static func _bough(n: Node3D, p: Vector3, way: Vector3, reach: float, lift: Arra
 			_rod(n, from - Vector3(r.randf_range(-0.2, 0.2), from.y * r.randf_range(0.25, 0.75), 0), from, 0.012, 0.03, "bark")
 
 
+## A bough of a tree that stands in a ring: a short limb, drawn out to a point, stays for good; what grows
+## on from it goes aside with its leaves when it hangs between the eye and the ground of the fight.
+static func _limb(n: Node3D, p: Vector3, way: Vector3, r: RandomNumberGenerator) -> void:
+	var b := Node3D.new()
+	_bough(b, p, way, 0.5, [1.9, 1.5, 0.9, 0.3], 0.24, r, 0)
+	var st := SurfaceTool.new()
+	var mid := Vector3.ZERO
+	var long := r.randf_range(0.45, 1.0) # no two alike, or they look like the spikes of a crown
+	for c in b.get_children():
+		b.remove_child(c)
+		if c is MeshInstance3D and c.mesh is CylinderMesh:
+			if mid == Vector3.ZERO:
+				var up: Vector3 = c.transform.basis.y.normalized()
+				var top: Vector3 = c.position + up * c.mesh.height * 0.5
+				mid = top + Vector3(0, 0.5, 0)
+				var half: Vector3 = p + up * c.mesh.height * long * 0.7
+				var turn: Vector3 = (up + way * r.randf_range(0.5, 1.1)).normalized()
+				_rod(n, p - up * 0.25, half, 0.25, 0.15, "bark")
+				_rod(n, half - turn * 0.03, half + turn * long * 0.45, 0.145, 0.07, "bark")
+				_rod(n, half + turn * long * 0.44, half + turn * long * 0.6 + up * long * 0.25, 0.068, 0.004, "bark")
+			st.append_from(c.mesh, 0, Transform3D(Basis.IDENTITY, -mid) * c.transform)
+			c.free()
+		else:
+			n.add_child(c)
+	b.free()
+	var m := MeshInstance3D.new()
+	m.mesh = st.commit()
+	m.material_override = _clump_mat(true)
+	m.position = mid
+	n.add_child(m)
+
+
 ## All the rods of a tree in one mesh: a hundred roots would be a hundred things to draw.
 static func _join(n: Node3D) -> void:
 	var st := SurfaceTool.new()
@@ -260,11 +292,13 @@ static func _clump(kind: int) -> ArrayMesh:
 
 
 ## It folds aside, whole, when it hangs between the eye and the ground of the fight.
-static func _clump_mat() -> ShaderMaterial:
-	if not _clumps.has("mat"):
+static func _clump_mat(wood := false) -> ShaderMaterial:
+	var name := "wood" if wood else "mat"
+	if not _clumps.has(name):
 		var m := ShaderMaterial.new()
-		m.shader = SliceArena._made("""shader_type spatial;
+		var code := """shader_type spatial;
 render_mode cull_disabled, specular_disabled;
+uniform sampler2D bark : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 global uniform vec3 hero_chest;
 global uniform vec4 fight_ring;
 void vertex() {
@@ -289,9 +323,13 @@ void fragment() {
 	BACKLIGHT = COLOR.rgb * 0.5;
 	if (!FRONT_FACING) NORMAL = -NORMAL;
 }
-""")
-		_clumps["mat"] = m
-	return _clumps["mat"]
+"""
+		if wood:
+			code = code.replace("ALBEDO = COLOR.rgb;", "ALBEDO = texture(bark, UV * vec2(1.0, 0.6)).rgb * vec3(1.0, 0.88, 0.8);").replace("BACKLIGHT = COLOR.rgb * 0.5;", "")
+			m.set_shader_parameter("bark", load("res://slice/assets/env/dead_tree_trunk/textures/dead_tree_trunk_diff_1k.jpg"))
+		m.shader = SliceArena._made(code)
+		_clumps[name] = m
+	return _clumps[name]
 
 
 static func _rod(into: Node3D, from: Vector3, to: Vector3, a: float, b: float, stuff: String) -> void:
@@ -345,13 +383,13 @@ static func pillar(kind: String, k: float, seed_: int) -> Node3D:
 				var rim := Vector3(cos(a) * 0.54, 4.0 * k, sin(a) * 0.54)
 				_rod(n, rim, rim + Vector3(r.randf_range(-0.12, 0.12), r.randf_range(0.05, 0.55), r.randf_range(-0.12, 0.12)), 0.16, 0.03, "char")
 		"banyan": # still living: strands grown together, boughs from its shoulders, roots that became stems
-			_put(n, _strands([[-1.0, 1.5], [0.05, 1.12], [0.55 * k, 0.78], [1.4 * k, 0.64], [2.6 * k, 0.6], [3.4 * k, 0.64], [4.05 * k, 0.72]], 9, seed_), "bark")
+			_put(n, _strands([[-1.0, 1.5], [0.05, 1.12], [0.55 * k, 0.78], [1.4 * k, 0.64], [2.6 * k, 0.6], [3.4 * k, 0.66], [3.85 * k, 0.66], [4.1 * k, 0.46], [4.22 * k, 0.12]], 9, seed_), "bark")
 			var r := RandomNumberGenerator.new()
 			r.seed = seed_
 			for i in 6:
 				var a := TAU * i / 6.0 + r.randf_range(-0.3, 0.3)
 				var way := Vector3(cos(a), 0, sin(a))
-				_bough(n, Vector3(0, k * r.randf_range(3.35, 3.85), 0) + way * 0.42, way, 0.5, [1.9, 1.5, 0.9, 0.3], 0.24, r, 0) # steep, so that they hide nothing of the fight from above
+				_limb(n, Vector3(0, k * r.randf_range(3.35, 3.85), 0) + way * 0.42, way, r)
 			for i in 4:
 				var a := TAU * i / 4.0 + r.randf_range(-0.4, 0.4)
 				var way := Vector3(cos(a), 0, sin(a))
