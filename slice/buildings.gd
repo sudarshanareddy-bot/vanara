@@ -54,6 +54,10 @@ const SCANS := {
 	"house_a": {"made": 1.0, "own_colour": true, "wall": ROCK, "bumps": ROCK_BUMPS, "tint": Color(1.75, 1.6, 1.3), "age": 0.02, "plain": 0.85},
 	"house_b": {"made": 1.0, "own_colour": true, "wall": ROCK, "bumps": ROCK_BUMPS, "tint": Color(1.7, 1.12, 0.86), "age": 0.02, "plain": 0.85},
 	"house_c": {"made": 1.0, "own_colour": true, "wall": ROCK, "bumps": ROCK_BUMPS, "tint": Color(1.75, 1.36, 0.78), "age": 0.02, "plain": 0.85},
+	# the same houses in Ravana's city: black stone and gold, lamps behind every pane at night
+	"lanka_house_a": {"made": 1.0, "own_colour": true, "wall": ROCK, "bumps": ROCK_BUMPS, "tint": Color(0.70, 0.52, 0.50), "age": 0.06, "plain": 0.25},
+	"lanka_house_b": {"made": 1.0, "own_colour": true, "wall": ROCK, "bumps": ROCK_BUMPS, "tint": Color(0.52, 0.47, 0.58), "age": 0.06, "plain": 0.25},
+	"lanka_house_c": {"made": 1.0, "own_colour": true, "wall": ROCK, "bumps": ROCK_BUMPS, "tint": Color(0.66, 0.38, 0.33), "age": 0.06, "plain": 0.25},
 }
 
 var homes: Array[MeshInstance3D] = [] ## houses whose windows can be lit
@@ -64,11 +68,16 @@ static var _mats := {}
 static var _blocks := {}
 
 
+## Two peoples may build after one plan.
+static func _model(kind: String) -> String:
+	return kind.replace("lanka_house", "house")
+
+
 static func blocks(kind: String) -> Array:
 	if kind in KINDS:
 		return KINDS[kind].blocks
 	if not _blocks.has(kind):
-		_blocks[kind] = (load(DIR + kind + ".blocks.json") as JSON).data
+		_blocks[kind] = (load(DIR + _model(kind) + ".blocks.json") as JSON).data
 	return _blocks[kind]
 
 
@@ -103,7 +112,7 @@ func build(lv: SliceLevel) -> void:
 
 func _raise(lv: SliceLevel, kind: String, at: Vector2, turn: float, size: float) -> void:
 	var y := lv.height_at(at.x, at.y)
-	var n := (load(DIR + kind + ".glb") as PackedScene).instantiate() as Node3D
+	var n := (load(DIR + _model(kind) + ".glb") as PackedScene).instantiate() as Node3D
 	n.position = Vector3(at.x, y, at.y)
 	n.rotation.y = turn
 	n.scale = Vector3.ONE * size
@@ -127,13 +136,15 @@ func _dress(lv: SliceLevel, n: Node3D, kind: String) -> void:
 		m.visibility_range_end = 110.0
 		if kind.begins_with("house_"):
 			homes.append(m)
+		elif kind.begins_with("lanka_house_") and lv.plan.d.sky.get("time", "day") in ["night", "dusk"]:
+			m.set_instance_shader_parameter("lit", 0.55 + 0.45 * absf(sin(n.position.x * 7.0 + n.position.z * 3.0)))
 		for i in m.mesh.get_surface_count():
 			m.set_surface_override_material(i, _stone(lv, m.mesh.surface_get_material(i), KINDS.get(kind, SCANS.get(kind, {}))))
 
 
 func _stone(lv: SliceLevel, src: BaseMaterial3D, spec: Dictionary) -> ShaderMaterial:
 	var realm := lv.plan.realm
-	var key: String = "%d%s" % [src.get_instance_id(), realm.id]
+	var key: String = "%d%s%s" % [src.get_instance_id(), realm.id, spec.get("tint", Color.WHITE)]
 	if _mats.has(key):
 		return _mats[key]
 	var m := ShaderMaterial.new()

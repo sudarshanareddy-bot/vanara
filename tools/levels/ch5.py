@@ -31,7 +31,6 @@ def court():
     L.fight("prince", "A Son of Ravana", 2, "brute", "Defeat the prince who bars your way", done=("The way is open", "He laid hands on an envoy. No one else in the street asks Angada his business."))
     L.folk(1, "rakshasa general rakshasa rakshasa", 5.6, turn=20, arc=300)
     L.d["halls"] = [{"at": L.at(3), "deep": 12.5, "wide": 8.6, "cloth": "7a0c10", "stone": "5a332a"}]
-    L.d["land_look"] = {"paved": 2.0, "grass": 0.0, "slab": [0.36, 0.2, 0.15]}
     L.d["trail"].append([0, 50, 0, 76, 12])
     L.keep.append([0, 62, 17])
     L.stand("ravana", 3, 0, 9.55, face=L.at(3), sits=0.98)
@@ -70,6 +69,8 @@ def court():
            ("angada", [0.5, 0.4, 0.6], [0.45, 0.35, 0.5], "Valmiki, Yuddha Kanda 41", "\"I am Angada!\" he cried, and all of Lanka heard him. The last offer of peace had been made, and it had been refused. Now there would be war."))
     L.ending("The Last Offer", "It had been made, and refused. Now there would be war.")
     L.temples((1, "palace_tower"), (1, "lion_guard"), (2, "lanka_tower"), (2, "guardian", 1.3), (3, "lanka_tower"), (0, "naga"))
+    L.city()
+    L.street(0, 3, half=5.7, style="lanka", rows=1, people="rakshasa general rakshasa rakshasa".split())
     return L
 
 
@@ -102,6 +103,8 @@ def roof():
     ], place=False, title="What Ravana Offered", calls="Angada! My son! Are you wounded?")
     L.ending("No", "At dawn the gates of Lanka will open.")
     L.temples((1, "palace_tower"), (2, "naga"), (3, "lanka_temple", 0.8), (4, "palace_tower"), (0, "lion_guard"))
+    L.city()
+    L.street(0, 5, half=5.7, style="lanka")
     return L
 
 

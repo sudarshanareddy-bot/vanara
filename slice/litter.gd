@@ -19,5 +19,16 @@ static func build(l: Node3D) -> void:
 			for m in n.get_children():
 				if m is GeometryInstance3D:
 					m.visibility_range_end = 60.0
+			if q[0] == "fire_basket": # the street is lit by it
+				var glow := OmniLight3D.new()
+				glow.light_color = Color(1.0, 0.50, 0.18)
+				glow.light_energy = 2.6
+				glow.omni_range = 7.5
+				glow.omni_attenuation = 1.3
+				glow.distance_fade_enabled = true
+				glow.distance_fade_begin = 26.0
+				glow.distance_fade_length = 8.0
+				glow.position.y = 2.1
+				n.add_child(glow)
 		l.add_child(n)
 		n.position = Vector3(q[1], l.height_at(q[1], q[2]), q[2])

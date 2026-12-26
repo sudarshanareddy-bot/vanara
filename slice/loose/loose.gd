@@ -582,6 +582,8 @@ func _strew() -> void:
 		var wants: Array = {"talk": ["pot", "pot", "pot", "stone"], "lamp": ["pot", "pot"], "fight": ["pot", "pot", "stone", "stone", "log", "boulder", "firepot"]}.get(s[3], ["pot", "stone", "stone", "log"])
 		if lv.plan.d.windows != "": # a street that has been swept for a king
 			wants = ["pot", "pot"]
+		elif lv.plan.d.town: # no logs and boulders in a street
+			wants = ["pot", "pot", "pot", "firepot"] if s[3] == "fight" else ["pot", "pot"]
 		var corner := rng.randf() * TAU
 		for kind: String in wants:
 			for tries in 12:
