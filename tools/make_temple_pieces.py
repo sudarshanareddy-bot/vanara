@@ -1022,7 +1022,202 @@ def stone_lion(s):
     s.solid(0, -.25, .3, .35, 2.2, 2.85)
 
 
+def bay_wall(s, w, d, z, h, y=0.0, gap=0.0):
+    """Walls of a great tower: pilasters with brackets in pairs, and between them niches
+    with a lotus under a small roof. gap: the way through in the middle of the long sides."""
+
+    def bar(x, y, z, bw, bd, bh, m):
+        s.slabs(x, y, [(bw, bd, z), (bw, bd, z + bh)], at=m)
+    for along, across, turn in ((w, d, 0), (d, w, 1)):
+        n = max(3, int(along / 1.5)) | 1
+        for side in (-1, 1):
+            m = Matrix.Translation((0, y, 0)) @ Matrix.Rotation(math.pi / 2 * turn + (math.pi if side > 0 else 0), 4, "Z") @ Matrix.Translation((0, -across / 2, 0))
+            for i in range(n):
+                t = (i + .5) / n * along - along / 2
+                b = along / n
+                if gap and not turn and abs(t) < gap + .3:
+                    continue
+                for q in (-.4, .4):
+                    bar(t + q * b, -.06, z, .3, .26, .24, m)
+                    bar(t + q * b, -.05, z + .24, .2, .2, h * .74, m)
+                    s.slabs(t + q * b, -.05, [(.2, .2, z + h * .8), (.42, .34, z + h * .87), (.6, .3, z + h * .93), (.6, .3, z + h)], at=m)
+                if i % 2 == (n // 2) % 2 and h > 1.6:
+                    e = min(.62, b * .3)
+                    bar(t, -.06, z + .1, e * 2.1, .4, .16, m)
+                    for q in (-1, 1):
+                        bar(t + q * e * .8, -.08, z + .24, .15, .26, h * .52, m)
+                    bar(t, -.06, z + .24 + h * .52, e * 2.2, .42, .14, m)
+                    shala_at = m @ Matrix.Translation((t, -.04, z + .38 + h * .52))
+                    s.slabs(0, 0, [(e * 1.9, .4, 0), (e * 1.7, .36, h * .07), (e * .9, .3, h * .15), (e * .2, .2, h * .18)], at=shala_at)
+                    r = min(e * .55, h * .15)
+                    o = m @ Matrix.Translation((t, -.02, z + .24 + h * .27)) @ Matrix.Rotation(math.pi / 2, 4, "X")
+                    s.turned(0, 0, [(r, 0), (r, .07), (r * .7, .11)], 12, at=o)
+                    for k in range(6):
+                        a = o @ Matrix.Rotation(math.tau * k / 6, 4, "Z") @ Matrix.Translation((r * .62, 0, .1))
+                        s.turned(0, 0, [(r * .36, 0), (r * .16, .07)], 5, sy=.7, at=a)
+
+
+def garland(s, w, d, z, h, y=0.0, lost=0.0):
+    """Hara: the row of small shrines round the foot of the next storey, square ones on
+    the corners, barrel-roofed ones between. lost: how many of them time has taken."""
+    r = min(.62, .1 + min(w, d) * .075)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            if s.r.random() >= lost:
+                kuta(s, sx * (w / 2 - r), y + sy * (d / 2 - r), z, r, h, 0, 0)
+    for along, across, turn in ((w, d, 0), (d, w, 1)):
+        room = along - r * 4.4
+        n = max(1, int(room / (r * 3.6))) | 1
+        for i in range(n):
+            t = (i + .5) / n * room - room / 2
+            for side in (-1, 1):
+                if s.r.random() < lost:
+                    continue
+                o = side * (across / 2 - r * .8)
+                px, py = (t, y + o) if not turn else (o, y + t)
+                if i % 2 == (n // 2) % 2:
+                    shala(s, px, py, z, room / n * (.86 if i == n // 2 else .72), r * .8, h * (1.02 if i == n // 2 else .9), turn)
+                else:
+                    kuta(s, px, py, z, r * .66, h * .8, 0, 0)
+
+
+def rising(s, w, d, z, tiers, y=0.0, lost=0.0):
+    """Storeys on storeys, each smaller. tiers: (height, width and depth of the next)."""
+    for k, (h, nw, nd) in enumerate(tiers):
+        s.slabs(0, y, [(w, d, z - .3), (w, d, z + h)])
+        bay_wall(s, w, d, z, h * .62, y)
+        eaves(s, 0, y, w, d, z + h * .66, min(.4, h * .2))
+        s.slabs(0, y, [(w + .25, d + .25, z + h * .72), (w + .25, d + .25, z + h * .8)])
+        s.solid(0, y, w / 2 + .1, d / 2 + .1, z, z + h * .8)
+        if k < len(tiers) - 1:
+            garland(s, w + .1, d + .1, z + h * .8, h * .52, y, lost)
+        z += h * .8
+        w, d = nw, nd
+    return z, w, d
+
+
+def great_vault(s, w, d, z, h, y=0.0):
+    """The long barrel roof that ends a gate tower, a horned arch at each end, a row of pots."""
+    s.slabs(0, y, [(w, d, z - .2), (w, d, z + h * .24)])
+    bay_wall(s, w, d, z, h * .22, y)
+    s.slabs(0, y, [(w + .1, d + .1, z + h * .24), (w + .7, d + .7, z + h * .26), (w + .6, d + .6, z + h * .32), (w, d, z + h * .36)])
+    m = Matrix.Translation((0, y, z + h * .36)) @ Matrix.Rotation(math.pi / 2, 4, "Z") @ Matrix.Rotation(math.pi / 2, 4, "X")
+    prof = [(-1.0, 0), (-1.12, .22), (-1.08, .46), (-.84, .72), (-.48, .9), (0, 1.0), (.48, .9), (.84, .72), (1.08, .46), (1.12, .22), (1.0, 0)]
+    a, up = d * .5, h * .5
+
+    def loft(x0, x1, k):
+        vs = [(p * a * k, q * up * k, x) for x in (x0, x1) for p, q in prof]
+        n = len(prof)
+        fs = [(i, i + 1, n + i + 1, n + i) for i in range(n - 1)] + [tuple(reversed(range(n))), tuple(range(n, n * 2))]
+        s.add(vs, fs, 0, False, m)
+    loft(-w * .47, w * .47, 1.0)
+    for i in range(7):  # ribs over the roof
+        x = (i / 6 - .5) * w * .8
+        loft(x - .07, x + .07, 1.04)
+    for side in (-1, 1):  # the arch at the end, and the lion face over it
+        x = side * w * .48
+        loft(x - .12, x + .12, 1.14)
+        e = Matrix.Translation((side * (w * .48 + .1), y, z + h * .36 + up * .42)) @ Matrix.Rotation(math.pi / 2 * side, 4, "Y")
+        s.turned(0, 0, [(a * .62, 0), (a * .62, .1), (a * .46, .12), (a * .46, .05)], 18, at=e)
+        s.turned(0, 0, [(a * .3, 0), (a * .26, .14), (a * .1, .2)], 12, at=e)
+    s.solid(0, y, w / 2, d / 2 + .1, z, z + h * .36 + up * .6)
+    for i in range(5):
+        kalasha(s, (i / 4 - .5) * w * .72, y, z + h * .36 + up * .99, .62)
+
+
+def gate_tower(s):
+    """Gopuram: the way into a temple town, under five storeys and a barrel roof."""
+    y, w, d = .54, 7.7, 4.2
+    s.solid(0, y, w / 2 + .3, d / 2 + .3, -2, .02)
+    for sx in (-1, 1):  # two piers with the way between them
+        x = sx * 2.5
+        plinth(s, x, y, 2.5, d, .95)
+        s.solid(x, y, 1.42, d / 2 + .15, -2, .95)
+        s.box(x, y, .9, 2.7, d, 3.1, bevel=.02)
+        s.solid(x, y, 1.35, d / 2, .95, 3.4)
+        for q in (-1, 1):  # door posts, and a river goddess's place beside them
+            pillar(s, sx * 1.18, y + q * (d / 2 + .02), .1, 3.2, .16)
+    bay_wall(s, w, d, .95, 2.9, y, gap=1.3)
+    s.box(0, y, 3.25, 2.9, d + .1, .75, bevel=.03)
+    for q in (-1, 1):
+        s.box(0, y + q * (d / 2 + .1), 3.3, 2.7, .16, .3)
+        o = Matrix.Translation((0, y + q * (d / 2 + .1), 3.78)) @ Matrix.Rotation(math.pi / 2 * -q, 4, "X")
+        s.turned(0, 0, [(.24, -.02), (.24, .1), (.14, .16)], 12, at=o)
+    s.solid(0, y, w / 2, d / 2, 3.2, 4.2)
+    eaves(s, 0, y, w, d, 4.0, .5)
+    s.slabs(0, y, [(w + .3, d + .3, 4.1), (w + .3, d + .3, 4.35)])
+    s.solid(0, y, w / 2 + .15, d / 2 + .15, 4.0, 4.35)
+    garland(s, w + .2, d + .2, 4.35, 1.05, y)
+    z, w, d = rising(s, 6.5, 3.3, 4.35, [(2.2, 5.6, 2.75), (2.0, 4.8, 2.3), (1.8, 4.1, 1.95), (1.6, 3.6, 1.7)], y)
+    great_vault(s, w, d, z, 2.9, y)
+
+
+def old_temple(s):
+    """A great temple tower that the forest has had for a thousand years: whole at the foot,
+    gaps in its rows of small shrines, and its crown fallen."""
+    plinth(s, 0, 0, 13.6, 12.6, 1.5)
+    s.solid(0, 0, 7.0, 6.5, -2, 1.5)
+    s.slabs(0, 0, [(13.0, 12.0, 1.2), (13.0, 12.0, 4.0)])
+    bay_wall(s, 13.0, 12.0, 1.5, 2.3)
+    eaves(s, 0, 0, 13.0, 12.0, 3.95, .5)
+    s.slabs(0, 0, [(13.3, 12.3, 4.05), (13.3, 12.3, 4.3)])
+    s.solid(0, 0, 6.65, 6.15, 1.5, 4.3)
+    garland(s, 13.1, 12.1, 4.3, 1.5, 0, .2)
+    for turn in range(4):  # a door that is only carved, and three steps before it
+        m = Matrix.Rotation(math.pi / 2 * turn, 4, "Z")
+        o = 6.0 if turn % 2 == 0 else 6.5
+        s.box(0, -o - .1, 1.45, 2.6, .5, .2, at=m)
+        for q in (-1, 1):
+            s.box(q * 1.05, -o - .12, 1.6, .34, .5, 2.0, at=m)
+        s.box(0, -o - .14, 3.5, 2.7, .56, .3, at=m)
+        s.box(0, -o - .02, 1.6, 1.5, .16, 1.9, at=m)
+    z, w, d = rising(s, 11.2, 10.3, 4.3, [(3.4, 9.6, 8.8), (3.1, 8.1, 7.4), (2.8, 6.9, 6.2), (2.5, 6.0, 5.4)], 0, .28)
+    top = {}
+    for k in range(4):  # what is left of the crown
+        q = 0
+        for i in range(6):
+            for j in range(5):
+                x, y = (i - 2.5) * w / 6.2, (j - 2) * d / 5.2
+                if (i + j * .6) * .55 + s.r.uniform(-.4, .7) > k * 1.15:
+                    s.box(x, y, z + k * .55 - .05, w / 6.3, d / 5.3, .58, rough=.05, bevel=.06)
+                    top[(i, j)] = z + (k + 1) * .55
+                    q += 1
+        if not q:
+            break
+    for (i, j), t in top.items():
+        s.solid((i - 2.5) * w / 6.2, (j - 2) * d / 5.2, w / 12.4, d / 10.4, z, t)
+
+
+def slim_tower(s):
+    """Vimana: the tower over a god's room, square and steep, an eight-sided dome on top."""
+    plinth(s, 0, 0, 6.6, 6.4, 1.2)
+    s.solid(0, 0, 3.45, 3.35, -2, 1.2)
+    s.slabs(0, 0, [(6.1, 5.9, .9), (6.1, 5.9, 4.2)])
+    bay_wall(s, 6.1, 5.9, 1.2, 2.7)
+    for turn in range(4):
+        m = Matrix.Rotation(math.pi / 2 * turn, 4, "Z")
+        o = 2.95 if turn % 2 == 0 else 3.05
+        for q in (-1, 1):
+            s.box(q * .62, -o - .2, 1.2, .24, .5, 2.2, at=m)
+        s.box(0, -o - .2, 3.35, 1.7, .56, .24, at=m)
+        s.slabs(0, -o - .16, [(1.6, .5, 3.59), (1.3, .44, 3.75), (.4, .36, 4.0)], at=m)
+        lotus = m @ Matrix.Translation((0, -o - .02, 2.3)) @ Matrix.Rotation(math.pi / 2, 4, "X")
+        s.turned(0, 0, [(.4, -.02), (.4, .1), (.28, .15)], 16, at=lotus)
+    eaves(s, 0, 0, 6.1, 5.9, 4.1, .5)
+    s.slabs(0, 0, [(6.4, 6.2, 4.2), (6.4, 6.2, 4.45)])
+    s.solid(0, 0, 3.2, 3.1, 1.2, 4.45)
+    garland(s, 6.3, 6.1, 4.45, 1.25)
+    z, w, d = rising(s, 5.2, 5.0, 4.45, [(2.5, 4.6, 4.4), (2.3, 4.0, 3.85), (2.1, 3.45, 3.35), (1.9, 2.9, 2.85), (1.7, 2.4, 2.4)])
+    s.turned(0, 0, [(.95, z - .1), (.95, z + .55), (1.6, z + .75), (1.68, z + 1.05), (1.5, z + 1.6), (1.0, z + 2.15), (.3, z + 2.45)], 8, 0, False, math.pi / 8)
+    for k in range(4):  # an arch on each side of the dome
+        m = Matrix.Rotation(math.pi / 2 * k, 4, "Z") @ Matrix.Translation((0, -1.35, z + 1.15)) @ Matrix.Rotation(math.pi / 2, 4, "X")
+        s.turned(0, 0, [(.52, -.2), (.52, .22), (.36, .28), (.36, .16)], 12, at=m)
+    s.solid(0, 0, 1.15, 1.15, z, z + 1.9)
+    kalasha(s, 0, 0, z + 2.38, 1.0)
+
+
 PIECES = {
+    "gate_tower": (gate_tower, 1), "old_temple": (old_temple, 6), "slim_tower": (slim_tower, 1),
     "lion_seated": (stone_lion, 1), "elephant_stone": (stone_elephant, 1),
     "pillar": (lone_pillar, 2), "pillar_carved": (lion_pillar, 1), "wall": (temple_wall, 5), "shrine_carved": (tower_shrine, 1), "carved_base": (carved_base, 4),
     "mandapa": (lambda s: hall(s, False), 3), "mandapa_ruin": (lambda s: hall(s, True), 8), "hill_shrine": (hill_shrine, 1),

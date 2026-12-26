@@ -7,11 +7,6 @@ const DIR := "res://slice/assets/build/"
 
 ## Solid blocks: [x, z, half width, half depth, bottom, top] in the model's own metres.
 const KINDS := {
-	"gopuram": {"tint": Color(0.95, 0.97, 0.97), "flat": Vector2(6.0, 5.0), "blocks": [
-		[-2.4, -0.54, 1.66, 2.36, -2, 3.0], [2.47, -0.54, 1.57, 2.36, -2, 3.0], [0, -0.54, 4.04, 2.3, 3.0, 5.0],
-		[0, -0.54, 3.7, 2.18, 5.0, 6.3], [0, -0.55, 3.4, 1.84, 6.3, 7.8], [0, -0.56, 3.06, 1.52, 7.8, 9.3],
-		[0, -0.55, 2.63, 1.18, 9.3, 10.8], [0, -0.55, 2.2, 0.88, 10.8, 12.3], [-0.02, -0.54, 1.82, 0.52, 12.3, 13.6],
-	]},
 	"hall": {"tint": Color(0.95, 0.97, 0.97), "flat": Vector2(14.0, 7.5), "blocks": [
 		[0, -0.1, 11.9, 5.5, -2, 0.5],
 		[-9.7, -4.33, 0.45, 0.45, 0.5, 3.92], [-2.9, -4.33, 0.45, 0.45, 0.5, 3.92], [4.3, -4.33, 0.45, 0.45, 0.5, 3.92], [9.7, -4.33, 0.45, 0.45, 0.5, 3.92],
@@ -33,13 +28,12 @@ const LANKA := {"made": 1.0, "own_colour": true, "wall": ROCK, "bumps": ROCK_BUM
 ## Scans and models whose blocks were measured by tools/prepare_props.py and
 ## stand beside the model as <kind>.blocks.json. age: how much moss has grown.
 const SCANS := {
-	"gopuram_old": {"tint": Color(0.86, 0.84, 0.78), "age": 0.8},
 	"arch": {"tint": Color(0.95, 0.9, 0.82), "age": 0.65, "wall": "rabdentse_ruins_wall/rabdentse_ruins_wall_diff_1k.jpg"},
 	"nandi": {"age": 0.25}, "hut": {"age": 0.0, "tint": Color(0.8, 0.76, 0.68)},
 	# scans and models lightened by tools/prepare_ruins.py
 	"royal_platform": {"age": 0.5}, "temple_red": {"age": 0.6, "tint": Color(1.05, 0.95, 0.86)},
 	"round_ruin": {"age": 0.6}, "guardian": {"age": 0.45, "tint": Color(0.8, 0.78, 0.74)}, "split_gate": {"age": 0.6, "tint": Color(0.85, 0.8, 0.76)},
-	"stone_chariot": {"age": 0.35}, "narasimha": {"age": 0.45, "tint": Color(0.92, 0.86, 0.78)}, "tower_a": SANDSTONE, "tower_b": SANDSTONE, "tower_c": SANDSTONE,
+	"stone_chariot": {"age": 0.35}, "narasimha": {"age": 0.45, "tint": Color(0.92, 0.86, 0.78)}, "tower_a": SANDSTONE, "tower_c": SANDSTONE,
 	"rock_peak": {"age": 0.45, "tint": Color(1.5, 1.4, 1.25)}, "relief_wall": {"age": 0.6},
 	"pillar_yali": {"age": 0.4, "tint": Color(1.3, 1.25, 1.15)}, "doorway": {"age": 0.6, "tint": Color(0.95, 0.9, 0.84)},
 	"hero_stone": {"age": 0.5}, "terrace_ruin": {"age": 0.7}, "stone_temple": {"age": 0.6},
@@ -47,7 +41,7 @@ const SCANS := {
 	"naga": {"age": 0.1}, "lion_guard": {"age": 0.3}, "palace_tower": {"age": 0.1, "tint": Color(1.2, 1.1, 0.95)}, "lanka_temple": {"age": 0.2, "tint": Color(1.15, 1.02, 1.0)},
 	# built by tools/make_temple_pieces.py: Kishkindha's granite, then Lanka's dark stone and gold
 	"pillar": GRANITE_OLD, "pillar_carved": GRANITE, "wall": GRANITE_OLD, "shrine_carved": GRANITE, "carved_base": GRANITE_OLD, "elephant_stone": GRANITE_OLD, "lion_seated": GRANITE,
-	"mandapa": GRANITE, "mandapa_ruin": GRANITE_OLD, "hill_shrine": GRANITE, "lamp_tower": GRANITE, "lamp_shrine": GRANITE_OLD, "well": GRANITE_OLD,
+	"mandapa": GRANITE, "mandapa_ruin": GRANITE_OLD, "hill_shrine": GRANITE, "gopuram": GRANITE, "gopuram_old": GRANITE_OLD, "tower_b": GRANITE, "lamp_tower": GRANITE, "lamp_shrine": GRANITE_OLD, "well": GRANITE_OLD,
 	"balance_gate": GRANITE, "steps": GRANITE_OLD, "tank": GRANITE, "court_wall": GRANITE, "court_wall_broken": GRANITE_OLD, "cave": GRANITE_OLD,
 	"lanka_wall": LANKA, "lanka_gate": LANKA, "lanka_tower": LANKA, "lanka_hall": LANKA,
 	# Ayodhya: lime plaster, rose and ochre washes
@@ -68,9 +62,13 @@ static var _mats := {}
 static var _blocks := {}
 
 
+## The levels know the towers by their old names; the pieces come from tools/make_temple_pieces.py.
+const DRAWN := {"gopuram": "gate_tower", "gopuram_old": "old_temple", "tower_b": "slim_tower"}
+
+
 ## Two peoples may build after one plan.
 static func _model(kind: String) -> String:
-	return kind.replace("lanka_house", "house")
+	return DRAWN.get(kind, kind.replace("lanka_house", "house"))
 
 
 static func blocks(kind: String) -> Array:

@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://djw5vvtgvtf1a"
-path="res://.godot/imported/gopuram.glb-e42340619cf363ea2707665e8d049efa.scn"
+uid="uid://b3uqdmv07vqja"
+path="res://.godot/imported/old_temple.glb-82d272ad1c075cb08d75e8ae6c96f758.scn"
 
 [deps]
 
-source_file="res://slice/assets/build/gopuram.glb"
-dest_files=["res://.godot/imported/gopuram.glb-e42340619cf363ea2707665e8d049efa.scn"]
+source_file="res://slice/assets/build/old_temple.glb"
+dest_files=["res://.godot/imported/old_temple.glb-82d272ad1c075cb08d75e8ae6c96f758.scn"]
 
 [params]
 
