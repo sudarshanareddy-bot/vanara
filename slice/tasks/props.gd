@@ -139,6 +139,11 @@ static func parts(kind: String) -> Array:
 				out.append(["ball", [0.085, 0.16], [sin(a) * 0.17, cos(a) * 0.17, 0], BRASS, [0, 0, -rad_to_deg(a)]])
 				out.append(["ball", [0.032], [sin(a + 0.39) * 0.24, cos(a + 0.39) * 0.24, 0], Color(0.95, 0.93, 0.88), []])
 			return out
+		"rope": # a coil of ship's rope
+			var out := []
+			for i in 4:
+				out.append(["ring", [0.33 + 0.03 * (i % 2), 0.035], [0.01 * (i % 3), 0.035 + i * 0.055, 0.012 * (i % 2)], Color(0.60, 0.47, 0.28).darkened(0.06 * (i % 2)), [2.0 * (i % 3), i * 50, 0]])
+			return out
 		"snare":
 			return [["ring", [0.5, 0.04], [0, 0.05, 0], CLOTH, []], ["rod", [0.05, 0.04, 1.4], [0.55, 0.6, 0], WOOD, [0, 0, 25]]]
 		"diya":

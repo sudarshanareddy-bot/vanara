@@ -841,6 +841,8 @@ func _clear() -> void:
 		if is_instance_valid(n):
 			n.visible = true
 	_hidden.clear()
+	if lv.events:
+		lv.events.hush(false)
 	for x in _still:
 		if is_instance_valid(x):
 			x.process_mode = Node.PROCESS_MODE_INHERIT

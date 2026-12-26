@@ -60,8 +60,9 @@
 			"main": true,
 			"done": {"title": "Three ropes, and sixty hands on each", "lore": "No one speaks. They are looking at you."},
 			"items": [[4, 22], [12, 23], [0, 6]],
-			"to": [[-4, 40, 0]],
-			"what": "snare",
+			"to": [[-11, 34, 0], [3.2, 39.5, 0], [-11, 44, 0]],
+			"makes": "company",
+			"what": "rope",
 			"name": "Ship's rope",
 			"pace": 0.75,
 			"each": [["nala", "With these we bound the bridge together in the storm. They will hold him for one breath."]],
@@ -135,6 +136,13 @@
 			"what": "He told Ravana that this war was wrong. Then he put on his armour and came to die in it, for his brother's sake."
 		}
 	],
+	"haulers": {
+		"n": 4,
+		"step": "ropes",
+		"stands": [[-11, 34], [3.2, 39.5], [-11, 44]],
+		"goes": ["done:body"],
+		"holds": [[16.5, 68], [8.5, 82.5], [-17.4, 69.5]]
+	},
 	"boss": {"file": "kumbhakarna", "at": [0, 68], "ring": 16.0, "burnt": 15.0, "lamp": "step", "goal": "Bring Kumbhakarna to his knees"},
 	"ending": {
 		"title": "THE FALL OF KUMBHAKARNA",

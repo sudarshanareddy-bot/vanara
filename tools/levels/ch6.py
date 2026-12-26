@@ -95,9 +95,9 @@ def coronation():
         ("angada", "What is still wanting?"),
         ("chapala", "The water of the four seas and of five hundred rivers. Hanuman and Jambavan have brought it in golden jars. It was asked that you should carry it, my prince."),
     ], calls="My prince! Is this not a wonder?")
-    L.step("carry", "water", "Five Hundred Rivers", 1, "Carry the sacred water through the crowd", items=[L.at(1, -4, 2), L.at(1, 4, 2), L.at(1, 0, 4)], to=[L.at(4, 0, 3) + [0]], what="jar", name="A jar of sacred water", pace=0.7, each=[["Priest", "The water of the Ganga. The blessing of heaven on you, prince."], ["Priest", "The water of the eastern sea. The road is open for you."]],
+    L.step("carry", "water", "Five Hundred Rivers", 1, "Carry the sacred water through the crowd", items=[L.at(1, -4, 2), L.at(1, 4, 2), L.at(1, 0, 4)], to=[L.at(4, 0, 3) + [0]], what="jar", name="A jar of sacred water", pace=0.7, sky={"time": "dusk", "weather": "clear"}, each=[["Priest", "The water of the Ganga. The blessing of heaven on you, prince."], ["Priest", "The water of the eastern sea. The road is open for you."]],
            done=("Not one drop is lost", "The people bow as the water passes, and then as the son of Vali passes."))
-    L.step("marks", "lamps", "Lamps for the Road", 2, "Light the lamps along the street", what="diya", hold=0.6, verb="Light the lamp", marks=[L.at(2, -5, 2), L.at(2, 5, 2), L.at(2, 0, 6), L.at(3, 4, -2), L.at(3, -3, 3)], sky={"time": "night", "weather": "clear"}, done=("The street is shining", "A lamp burns in every window of Ayodhya. For fourteen years there was none."))
+    L.step("marks", "lamps", "Lamps for the Road", 2, "Light the lamps along the street", what="diya", hold=0.6, verb="Light the lamp", marks=[L.at(2, -0.2, 5), L.at(2, -4.8, -1.6), L.at(2, -7.5, 10.3), L.at(2, -12.1, 3.7), L.at(3, 1.7, 7.9)], sky={"time": "night", "weather": "clear"}, done=("The street is shining", "A lamp burns in every window of Ayodhya. For fourteen years there was none."))
     L.step("alike", "laghu_find", "In the Kitchens", 3, "Find Laghu in the kitchens", look="runner", verb="Put a hand on his shoulder", right="My prince! They asked me to tell them how we found her. I told them all of it.", wrong="My lord? I am only the cook.", rounds=[{"at": [L.at(3, -3, 2), L.at(3, 0, 4), L.at(3, 3, 2), L.at(3, 4, -1)], "sign": "eyes", "foes": []}], intro="The king is about to be crowned, and one who deserves to see it is still among the cooks.", done=("Found", "They have written his name in the book of the house, beside the names of the great."))
     L.d["windows"] = "lamps"
     here = ["!entered:gift"]  # the king sits there before a word is said
@@ -135,7 +135,9 @@ def coronation():
     ], goal="Go to Rama")
     L.card("armlets", "Angada's Angadas", "Valmiki", "Yuddha Kanda 128", "Rama is crowned with water brought from the four seas and five hundred rivers. Then he gives gifts. Sugriva receives a golden garland, shining like the rays of the sun, and Angada a pair of armlets, set with cat's-eyes and jewels like moonbeams.\n\nThe Sanskrit word for an armlet worn on the upper arm is angada. Sita gives her own pearls to Hanuman.", "council", [0.5, 0.5, 0.55])
     L.ending("His Own Name", "Tara turns the golden armlet to the light, and reads her son's name in it. \"Your father sees this,\" she says.")
-    L.street(0, 4, rows=2, people="prince:f0d8c0 lady:f0d8c0 lady prince:d8b898 lady:e8c8a8 prince:fff0e0 lady:f0d8c0 prince".split())
+    doors = L.street(0, 4, rows=2, people="prince:f0d8c0 lady:f0d8c0 lady prince:d8b898 lady:e8c8a8 prince:fff0e0 lady:f0d8c0 prince".split())
+    shine = [d["front"] for d in reversed(doors) if d["seen"]]  # a lamp before each door that he sees, from the throne back to the gate
+    next(t for t in L.d["tasks"] if t["id"] == "lamps")["marks"] = shine[:6]
     L.temples((2, "tank"), (4, "lion_seated", 1.3), (0, "tower_a"))
     return L
 

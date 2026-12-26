@@ -8,6 +8,7 @@ extends SliceTask
 ##   "bier"   the pyre of a king, who is laid on it when it stands (no fire yet)
 ##   "steps"  each becomes a stone block one can stand on, `height` tall
 ##   "float"  they are set on the water of the pond beside them and drift away
+##   "company" those who wait there take them (a rope: see haulers.gd)
 ##   "fire"   a great fire is lit
 ##   "sea"    they are living things: set down in the surf, they swim away (the
 ##            places are moved to the nearest shallow water)
@@ -201,6 +202,8 @@ func _stand(i: int) -> void:
 			n.add_child(lv.gifts._slab(Vector3(2.1, tall + 0.8, 2.1), Color(0.8, 0.74, 0.66)))
 			n.position.y = maxf(at.y, SliceCountry.WATER - 0.4 if at.y < SliceCountry.WATER else at.y) + tall * 0.5 - 0.4
 			lv.world.add_box(Vector2(at.x, at.z), Vector2(1.05, 1.05), 0.0, n.position.y - tall, n.position.y + (tall + 0.8) * 0.5)
+		"company":
+			pass
 		"pyre":
 			var log_ := SliceProps.make(d.what)
 			n.add_child(log_)
