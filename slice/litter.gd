@@ -12,7 +12,11 @@ static func build(l: Node3D) -> void:
 			continue # nothing for him to wade through
 		var n: Node3D
 		if q[0] == "fire":
-			n = SliceFx.fire(0.55, false)
+			n = SliceProps.make("embers") # it burns on something: broken beams, still glowing
+			n.rotation.y = deg_to_rad(q[3])
+			var flame := SliceFx.fire(0.6, false)
+			flame.position.y = 0.1
+			n.add_child(flame)
 		else:
 			n = SliceProps.make(q[0])
 			n.rotation.y = deg_to_rad(q[3])

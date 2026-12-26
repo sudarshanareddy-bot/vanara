@@ -5,6 +5,7 @@ extends SliceTask
 ## (Valmiki, Yuddha Kanda 41). One press; it cannot fail.
 
 const HEIGHT := 9.5
+const SHED := 2.0 ## seconds after the leap when the last of them has fallen
 
 var _on := false
 var _t := 0.0
@@ -17,6 +18,9 @@ func first() -> Dictionary:
 	return {"goal": "Let them take hold of you", "kinds": ["warrior", "warrior", "brute", "warrior"], "hint": "Leap, with all of them"}
 
 
+const LAND := 3.1 ## seconds after the leap when he stands on the roof
+var _roof := Vector3.INF ## where he comes down: the front edge of the palace roof
+var _out := Vector3.ZERO ## from there he looks out over the court
 var _above := false ## the level is over, and he is still in the air
 
 
@@ -36,6 +40,7 @@ func tick(dt: float) -> bool:
 		_t = 0.0
 		_up = -1.0
 		_spot = h.position
+		_find_roof()
 		h.mounted = true
 		h.crouching = false
 		h._end_attack()
@@ -58,7 +63,10 @@ func tick(dt: float) -> bool:
 		_up += dt
 		lift = HEIGHT * (1.0 - pow(1.0 - clampf((_up - 0.25) / 1.1, 0.0, 1.0), 2.0))
 	h.position = _spot + Vector3(0, lift, 0)
-	h.play_clip("Idle" if lift <= 0.0 else "Leap_Fly", 0.2)
+	if _up > SHED and _roof != Vector3.INF:
+		_to_roof(h, dt)
+	else:
+		h.play_clip("Idle" if lift <= 0.0 else "Leap_Fly", 0.2)
 	l.sink = 0.28 * smoothstep(0.0, 0.22, _up) if lift <= 0.0 and _up >= 0.0 else 0.0
 	for i in _men.size():
 		var m := _men[i]
@@ -68,7 +76,7 @@ func tick(dt: float) -> bool:
 		if _up > 1.35: # he shakes them off, one after another
 			var drop := maxf(0.0, _up - 1.35 - 0.12 * i)
 			at += way * drop * 3.0
-			at.y = maxf(at.y, h.position.y - 0.7 - 11.0 * drop * drop)
+			at.y = maxf(at.y, _spot.y + lift - 0.7 - 11.0 * drop * drop)
 		elif lift > 0.0:
 			at.y = maxf(at.y, h.position.y - 0.62 - 0.12 * i)
 		m.position = at
@@ -99,7 +107,7 @@ func tick(dt: float) -> bool:
 			SliceFx.burst(lv, h.position + Vector3(randf_range(-1.5, 1.5), 1.0, randf_range(-1.5, 1.5)), "stones", Vector3.UP, 1.6)
 		lv.kick(1.0)
 	_picture(h, dt)
-	if _up > 3.4:
+	if _up > (3.4 if _roof == Vector3.INF else LAND + 1.6):
 		if lv.closes_with(self):
 			_stay()
 		else:
@@ -107,6 +115,31 @@ func tick(dt: float) -> bool:
 		_finish()
 		return false
 	return true
+
+
+## "He stood upon the roof of the palace": the hall behind the throne, if the level has one.
+func _find_roof() -> void:
+	_roof = Vector3.INF
+	for b in lv.plan.d.buildings:
+		var at := Vector2(b[1], b[2])
+		if b[0] == "lanka_hall" and at.distance_to(Vector2(_spot.x, _spot.z)) < 40.0:
+			var size: float = b[4]
+			var edge := at + Vector2(0.0, 3.0).rotated(-b[3]) * size
+			_roof = Vector3(edge.x, lv.height_at(at.x, at.y) + 6.2 * size, edge.y)
+			_out = Vector3(edge.x - at.x, 0, edge.y - at.y).normalized()
+
+
+func _to_roof(h: SliceHero, dt: float) -> void:
+	var k := clampf((_up - SHED) / (LAND - SHED), 0.0, 1.0)
+	h.position = (_spot + Vector3(0, HEIGHT, 0)).lerp(_roof, k) + Vector3(0, sin(k * PI) * 3.2, 0)
+	var way := _roof - _spot if k < 0.8 else _out # he turns to the court before his feet touch
+	h.facing = lerp_angle(h.facing, atan2(way.x, way.z), minf(1.0, dt * (7.0 if k < 0.8 else 14.0)))
+	h.rotation.y = h.facing
+	h.play_clip("Leap_Fly" if k < 1.0 else "Idle", 0.2)
+	if k >= 1.0 and _up - dt < LAND:
+		lv.audio.play_at("slam", _roof, 0.0, 1.1)
+		SliceFx.burst(lv, _roof, "stones", Vector3.UP, 0.7)
+		lv.kick(0.4)
 
 
 ## The level ends with this leap: he does not stand in the hall again. The eye
@@ -130,8 +163,11 @@ func _process(dt: float) -> void:
 		_above = false
 		return
 	_up += dt
-	lv.hero.position = _spot + Vector3(0, HEIGHT, 0)
-	lv.hero.play_clip("Leap_Fly", 0.2)
+	if _roof != Vector3.INF:
+		_to_roof(lv.hero, dt)
+	else:
+		lv.hero.position = _spot + Vector3(0, HEIGHT, 0)
+		lv.hero.play_clip("Leap_Fly", 0.2)
 	_picture(lv.hero, dt)
 
 
@@ -144,6 +180,11 @@ func _picture(h: SliceHero, dt: float) -> void:
 	var side := f.cross(Vector3.UP)
 	if side.dot(Vector3(-1, 0, -1)) < 0.0:
 		side = -side
+	if _up > SHED + 0.45 and _roof != Vector3.INF: # on the edge of the roof, the golden dome behind him
+		var beside := _out.cross(Vector3.UP)
+		var off := _up - SHED - 0.45
+		lv.frame_shot(_roof + _out * (7.4 - minf(off, 6.0) * 0.25) + beside * 3.0 + Vector3(0, 1.0 - minf(off, 6.0) * 0.08, 0), h.position + Vector3(0, 1.35, 0), 42.0, 1.0 if off - dt <= 0.0 else clampf(dt * 8.0, 0, 1), 9.0)
+		return
 	if _up > 0.95: # above the roof, with the hall and its king far below
 		var top := _spot + Vector3(0, HEIGHT, 0)
 		lv.frame_shot(top + f * 5.0 + side * (2.6 - (_up - 0.95) * 0.5) + Vector3(0, 2.6, 0), h.position + Vector3(0, 0.7, 0), 46.0, 1.0 if _up - dt <= 0.95 else clampf(dt * 8.0, 0, 1), 9.0)

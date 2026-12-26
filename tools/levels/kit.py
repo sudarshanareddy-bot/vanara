@@ -84,7 +84,7 @@ class Level:
         s.kick = CHAPTER[chapter]
         s.wide = wide
         s.keep = []  # [x, z, r]: nothing is scattered here
-        s.wanted = []
+        s.wanted, s.sprawl = [], []
         s.meadows = []  # clearings in the wild: open ground, though no path covers it
         a = None
         for w in s.way:
@@ -357,6 +357,7 @@ class Level:
                     if all(s.far(*c) > (-0.8 if c != spots[4] else 2.0) for c in spots) and all(math.hypot(x - o[0], z - o[1]) > o[2] + h - 0.3 for o in s.keep):
                         s.d["buildings"].append(["lanka_house_" + "abc"[kind], r1(x), r1(z), round(math.atan2(-q[0], -q[1]), 2), 1.0])
                         s.keep.append([r1(x), r1(z), h])
+            s.sprawl = [w for w in s.way[i:j + 1] if w[2]]
             for n, d in enumerate(doors[::2]):
                 a, b = s.way[d[0]], s.way[d[0] + 1]
                 n = math.hypot(b[0] - a[0], b[1] - a[1])
@@ -400,6 +401,22 @@ class Level:
         s.d["scatter_hills"] = False
         s.d["town"] = True
         s.d["land_look"] = {"paved": 2.0, "grass": 0.0, "slab": [0.36, 0.2, 0.15]}
+
+    def _roofs(s, around):
+        """Behind the streets of Lanka roof after roof, as far as the hills: seen when somebody
+        leaps over the city."""
+        if not around:
+            return
+        for gz in range(int(min(w[1] for w in around)) - 40, int(max(w[1] for w in around)) + 50, 8):
+            for gx in range(int(min(w[0] for w in around)) - 44, int(max(w[0] for w in around)) + 46, 9):
+                m = (gx * 7 + gz * 13) % 97
+                x, z, kind = gx + m % 5 * 0.5 - 1, gz + m % 7 * 0.4 - 1, m % 3
+                if s.far(x, z) > 7 and min(math.hypot(x - w[0], z - w[1]) - w[2] for w in around) < 36 \
+                        and all(math.hypot(x - o[0], z - o[1]) > o[2] + 3.7 for o in s.keep):
+                    w = min(around, key=lambda w: math.hypot(x - w[0], z - w[1]))
+                    turn = round(math.atan2(w[0] - x, w[1] - z) / (math.pi / 2)) * math.pi / 2 + (m % 9 - 4) * 0.04
+                    s.d["buildings"].append(["lanka_house_" + "abc"[kind], r1(x), r1(z), round(turn, 2), 1.0])
+                    s.keep.append([r1(x), r1(z), [6.9, 5.7, 8.1][kind] / 2])
 
     def _settle(s, mid, half):
         for i, kind, size in s.wanted:
@@ -520,6 +537,9 @@ class Level:
         half, mid = d["land"]["half"], d["land"]["middle"]
         walled = d["realm"] in ("cave", "golden")
         s._settle(mid, half)
+        s._roofs(s.sprawl)
+        if d.get("town"):
+            d["country"] = {**d.get("country", {}), "hills": 0.1}  # streets, not crags, behind the last house
         if d.pop("scatter_hills", True):
             n = 0
             for _ in range(260):

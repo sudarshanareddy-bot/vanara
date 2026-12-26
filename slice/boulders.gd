@@ -57,7 +57,7 @@ static func lay(w: SliceWorld) -> void:
 			var size := rng.randf()
 			var e := w.rim(p.x, p.y)
 			var much := drift.get_noise_2d(p.x, p.y)
-			if e > 1.0 and luck < 0.32 + much * 1.1:
+			if e > (26.0 if w.plan.d.town else 1.0) and luck < 0.32 + much * 1.1:
 				_pile(w, rng, p.x, p.y, 1.3 + size * size * 3.6, keep)
 			elif e < -3.0 and not w.plan.d.town and luck < 0.045 + much * 0.12:
 				_pile(w, rng, p.x, p.y, 0.8 + size * 1.0, keep)

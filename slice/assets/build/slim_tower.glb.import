@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://cdkn3ct7v07pl"
-path="res://.godot/imported/gopuram_old.glb-7f8aaabeefc6670c65d0748ae6b957fe.scn"
+uid="uid://b07nh7dl1uwej"
+path="res://.godot/imported/slim_tower.glb-8a8239676434f79995499d6d9ad344a8.scn"
 
 [deps]
 
-source_file="res://slice/assets/build/gopuram_old.glb"
-dest_files=["res://.godot/imported/gopuram_old.glb-7f8aaabeefc6670c65d0748ae6b957fe.scn"]
+source_file="res://slice/assets/build/slim_tower.glb"
+dest_files=["res://.godot/imported/slim_tower.glb-8a8239676434f79995499d6d9ad344a8.scn"]
 
 [params]
 

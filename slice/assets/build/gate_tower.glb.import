@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://dogkm85ghtv3o"
-path="res://.godot/imported/tower_b.glb-f140d5acf87ccaab30cd7d6ecbcb7814.scn"
+uid="uid://niqbsr7cwuyf"
+path="res://.godot/imported/gate_tower.glb-9bd90a92aec2dcdf74b0063400542b34.scn"
 
 [deps]
 
-source_file="res://slice/assets/build/tower_b.glb"
-dest_files=["res://.godot/imported/tower_b.glb-f140d5acf87ccaab30cd7d6ecbcb7814.scn"]
+source_file="res://slice/assets/build/gate_tower.glb"
+dest_files=["res://.godot/imported/gate_tower.glb-9bd90a92aec2dcdf74b0063400542b34.scn"]
 
 [params]
 

@@ -11,11 +11,19 @@ Newest first. One entry for each round of work. "My choice" marks what Claude de
 ## Round 27, 26 December, 11:10 (for the build after Combo Test 6)
 - Rakshasas no longer strike while Angada is in the middle of a finishing move or a takedown, when nothing can touch him: their blows passed through him like air. They prowl and strike the moment he is done. In a filmed camp fight four of them did not hurt him once in seven seconds; now their blows land.
 - The unarmed ghoul has a second blow.
+## For the build after Combo Test 6 (26 December, 11:30)
+- **Three temple towers of our own** instead of the red gate tower, the melted old gate and the bare block tower: a gate tower with a barrel roof and five pots, an old temple whose crown has fallen, a slim tower with an eight-sided dome. Carved granite in the southern way (pilasters, niches, rows of small shrines), can be climbed as before. They stand in 20 levels. The slim one, in black stone and gold, also replaces the pink palace tower in Lanka.
+- **Ravana's court**: roofs of Lanka as far as one can see, no more crags behind the curtains. After his leap Angada no longer hangs in the air: he shakes the four off, comes down on the palace roof and stands there before the golden dome, as Valmiki tells it.
+- **Battle lines** in the war of Lanka: no tree and no bush between the camera and the fighters; flames burn on charred beams.
+- No clay pots on wild mountains and battlefields; nobody stands in ferns during a scene.
 
 ## Round 26, 26 December, 08:40 (for the build after Combo Test 6)
 - Two new blows for every boss who swings a weapon: a cut from below (Boss_Rise) and a long, narrow lunge (Boss_Lunge). When he repeats a swing, it opens with one of them. In the first third of nearly every boss fight he had only one or two blows to choose from up close.
 - The spear bearer and the big club bearer knew one blow each, now three; the swordsman has a fourth. Nobody strikes the same blow twice running if he knows another.
 - The flood, seen steeply from above, is brown first; the sky in it is only a thin glint.
+
+## End titles (26 December, for the next build)
+- Level 31 ended with the single word "No", which read like a mistake: now "One Against Lanka". Level 13: "A Golden Light" instead of "Gold".
 
 ## 0.36.0, "Combo Test 6", 26 December
 - **Levels 30 and 31, Lanka is a city**: streets and squares between dark houses with gold bands and lamps in their windows, fire baskets at the corners, stone underfoot everywhere. Before, there were grass, ferns and logs. The colours are my choice.
