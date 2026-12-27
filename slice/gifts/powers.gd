@@ -98,7 +98,9 @@ func buttons(h: SliceHero, dt: float) -> void:
 
 func choose_aim() -> void:
 	aim.start(now())
-	aim.colour(col())
+	var c := col()
+	c.s = minf(1.0, c.s * 1.5 + 0.12) # strong enough to be seen on sand by day
+	aim.colour(c)
 	_press = -1.0
 	lv.audio.play("click", -4.0)
 	if now() == "vishvakarma":
@@ -239,7 +241,7 @@ func tick(dt: float) -> void:
 		aim.reach(REACH[now()])
 		aim.lines([])
 		call("_show_" + now(), h)
-		aim.touch(aim.prey, col().lightened(0.1))
+		aim.touch(aim.prey, Color(1.0, 0.62, 0.12))
 		aim.show_pointer()
 
 
@@ -259,6 +261,8 @@ func _light_path(h: SliceHero) -> Array:
 		var to := _free_way(from, way, far)
 		out.append(to)
 		if hit.is_empty() or to.distance_to(from) < far - 0.3:
+			break
+		if hit.way == Vector3.ZERO: # it has found what it was meant for
 			break
 		last = hit.who
 		way = hit.way
@@ -307,12 +311,12 @@ func _cast_surya(h: SliceHero) -> bool:
 	SliceGlory.ray(lv, _path, 1.15)
 	SliceBits.of(lv).star(_path[0] + aim.dir * 0.5, 1.3, Color(3.0, 2.2, 0.9), 0.2)
 	SliceGlory.dawn_burst(lv, aim.spot, SUN_R)
-	var s := SliceGlory.sun(lv, end + Vector3(0, 1.0, 0), 4.4, 0.0, 15.0)
-	_suns.append({"n": s, "t": 9.0, "age": 0.0, "power": 5.2, "at": end + Vector3(0, 1.0, 0)})
+	var s := SliceGlory.sun(lv, end + Vector3(0, 1.0, 0), 5.2, 0.0, 22.0)
+	_suns.append({"n": s, "t": 12.0, "age": 0.0, "power": 9.0, "at": end + Vector3(0, 1.0, 0)})
 	if _suns.size() > 3:
 		_suns[0].t = minf(_suns[0].t, 0.5)
 	if _globe.is_empty():
-		_globe = SliceGlory.sun(lv, h.position + Vector3(0, 2.4, 0), 1.15, 0.0, 13.0)
+		_globe = SliceGlory.sun(lv, h.position + Vector3(0, 2.4, 0), 1.5, 0.0, 15.0)
 	_globe_t = 30.0
 	lv.audio.play_at("ward", h.position, 1.0, 1.5)
 	lv.audio.play_at("bell", end, -4.0, 0.7)
@@ -368,7 +372,7 @@ func _tick_suns(dt: float) -> void:
 	_globe.node.position = _globe.node.position.lerp(to, 1.0 - exp(-7.0 * dt))
 	var k := clampf(_globe_t, 0.0, 1.0)
 	_globe.disc.material_override.set_shader_parameter("k", k)
-	_globe.light.light_energy = 3.6 * k * _night_share()
+	_globe.light.light_energy = 5.0 * k * _night_share()
 	if _globe_t <= 0.0:
 		_globe.node.queue_free()
 		_globe = {}
@@ -536,7 +540,7 @@ func _show_agni(h: SliceHero) -> void:
 func _cast_agni(h: SliceHero) -> bool:
 	var from := _hand(h)
 	var to := aim.spot + Vector3(0, 0.3, 0)
-	_balls.append({"fx": SliceGlory.fireball(lv, from, 0.36), "from": from, "to": to, "t": 0.0, "secs": maxf(from.distance_to(to) / 21.0, 0.18)})
+	_balls.append({"fx": SliceGlory.fireball(lv, from, 0.46), "from": from, "to": to, "t": 0.0, "secs": maxf(from.distance_to(to) / 21.0, 0.18)})
 	SliceBits.of(lv).throw("glow", 24, from, {"dir": aim.dir, "spread": 40.0, "speed": [2.0, 8.0], "fall": -1.0, "drag": 3.0, "life": [0.2, 0.5], "size": [0.05, 0.14], "long": 1.3, "colours": [Color(3.0, 1.6, 0.4), Color(2.8, 0.8, 0.1)]})
 	lv.audio.play_at("bolt", from, 0.0, 0.55)
 	lv.audio.play_at("swing2", from, 0.0, 0.6)
@@ -820,10 +824,10 @@ func _cast_varuna(h: SliceHero) -> bool:
 	for i in 34: # it stands up in spikes along its rim, pointing outwards
 		var a := TAU * (i + randf() * 0.7) / 34.0
 		var way := Vector3(sin(a), 0, cos(a))
-		var p := at + way * ICE_R * randf_range(0.84, 1.03)
+		var p := at + way * ICE_R * (randf_range(0.86, 1.03) if i % 4 else randf_range(0.35, 0.8))
 		p.y = lv.world.floor_at(p + Vector3(0, 0.8, 0), 0.3, false).y
 		if p.y > SliceCountry.WATER - 0.05 and absf(p.y - at.y) < 2.0:
-			spots_.append([p, randf_range(0.35, 1.05), 0.22 + randf() * 0.12, way * randf_range(0.2, 0.6)])
+			spots_.append([p, 0.22 + 0.85 * randf() * randf(), 0.22 + randf() * 0.12, way * randf_range(0.2, 0.6)])
 	SliceGodFx.frost(lv, spots_, 5.0)
 	const STEP := 1.65
 	for j in range(-3, 4): # the same circle on water: plates he can walk on
@@ -1115,7 +1119,7 @@ func _crumble(m: Dictionary) -> void:
 
 # ------------------------------------------------------------------ the Ocean: the tide
 func by_sea(p: Vector3) -> bool:
-	return lv.sea != null and lv.world.country.wet(p.x, p.z) > -20.0
+	return lv.sea != null and lv.world.country.wet(p.x, p.z) > -30.0
 
 
 func _surge() -> SliceSurge:

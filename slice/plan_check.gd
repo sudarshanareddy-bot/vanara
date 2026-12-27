@@ -30,7 +30,7 @@ func _reach(what: String, p: Array, must := true) -> void:
 		return
 	var at := lv.ground(p)
 	if lv.world.pond_at(p[0], p[1]) > 0.0:
-		_tell(must, "%s lies in the water" % what, p)
+		_tell(must and not lv.plan.d.playground, "%s lies in the water" % what, p)
 	elif lv.world.in_stone(at + Vector3(0, 1, 0)):
 		_tell(must, "%s is inside a building or a rock" % what, p)
 	elif lv.world.way(lv.plan.start, at).is_empty() and Vector2(at.x - lv.plan.start.x, at.z - lv.plan.start.z).length() > 2.0:

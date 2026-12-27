@@ -49,9 +49,9 @@ void fragment() {
 	}
 	float grain = texture(noise_tex, UV * 0.31 + vec2(TIME * 0.02)).r;
 	float lit = clamp(rim + inner * 0.7 + petal * 0.55 + arrow * 0.6, 0.0, 1.0);
-	float soft = inside * (0.13 + 0.10 * grain + 0.14 * wave);
+	float soft = inside * (0.16 + 0.10 * grain + 0.18 * wave);
 	vec3 tone = mix(col.rgb, vec3(0.42, 0.42, 0.44), bad);
-	ALBEDO = mix(tone * 0.9, mix(tone, vec3(1.0), 0.45) * 1.5, lit);
+	ALBEDO = mix(tone * 0.75, tone * 1.25 + vec3(0.12), lit);
 	ALPHA = clamp(lit * 0.95 + soft, 0.0, 1.0) * shown * mix(1.0, 0.7, bad);
 }
 """
@@ -65,7 +65,7 @@ uniform float strong = 1.0;
 void fragment() {
 	float side = 1.0 - abs(UV.y * 2.0 - 1.0);
 	float on = dash > 0.0 ? smoothstep(0.42, 0.5, fract(UV.x / dash - TIME * 1.6)) : 1.0;
-	ALBEDO = mix(col.rgb, vec3(1.0), 0.4 * side) * 1.4;
+	ALBEDO = mix(col.rgb, vec3(1.0), 0.2 * side) * 1.25;
 	ALPHA = smoothstep(0.0, 0.5, side) * on * strong * col.a;
 }
 """
@@ -323,10 +323,10 @@ void fragment() {
 	vec2 p = UV * 2.0 - 1.0;
 	float r = length(p);
 	float a = atan(p.x, p.y) + TIME * 0.8;
-	float ring = smoothstep(0.05, 0.02, abs(r - 0.86));
-	float claw = smoothstep(0.30, 0.18, abs(fract(a / 1.5708) - 0.5)) * smoothstep(0.52, 0.60, r) * smoothstep(0.84, 0.76, r); // four marks that close round him
-	ALBEDO = mix(col.rgb, vec3(1.0), 0.35) * 1.5;
-	ALPHA = clamp(ring + claw * 0.9 + smoothstep(0.9, 0.3, r) * 0.16, 0.0, 1.0);
+	float ring = smoothstep(0.045, 0.015, abs(r - 0.88)) * 0.9;
+	float claw = smoothstep(0.16, 0.08, abs(fract(a / 1.5708) - 0.5)) * smoothstep(0.60, 0.68, r) * smoothstep(0.86, 0.80, r); // four marks that close round him
+	ALBEDO = col.rgb * 1.35;
+	ALPHA = clamp(ring + claw * 0.9 + smoothstep(0.2, 0.9, r) * smoothstep(0.95, 0.88, r) * 0.22, 0.0, 1.0);
 }
 """
 

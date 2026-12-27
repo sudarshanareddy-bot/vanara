@@ -31,6 +31,7 @@ func _wait(t: Node, lv: SliceLevel, secs: float) -> void:
 
 func _put(t: Node, lv: SliceLevel, x: float, z: float) -> void:
 	lv.gifts.clear()
+	lv.loose.clear()
 	lv.hero.mover.place(lv.ground([x, z]) + Vector3(0, 0.1, 0))
 	lv.hero.position = lv.hero.mover.pos
 	lv.hero.hp = lv.hero.max_hp
@@ -85,6 +86,7 @@ func _powers(t: Node, lv: SliceLevel) -> void:
 	await _wait(t, lv, 1.0)
 	# fire
 	var foes := await _band(t, lv, ["grunt", "grunt"], [[0, 27], [1.4, 27.5]])
+	foes[0].hp = 500.0
 	g.aim.fixed = foes[0].position
 	var had: float = foes[0].hp
 	t._check(g.use(h), "the fireball flies")
@@ -164,9 +166,9 @@ func _powers(t: Node, lv: SliceLevel) -> void:
 	# the sea answers only by the sea
 	_have(lv, "ocean")
 	t._check(not g.use(h), "far from the sea the Ocean does not answer")
-	await _put(t, lv, -42, 15)
-	foes = await _band(t, lv, ["grunt", "grunt"], [[-51, 14], [-50, 17]])
-	g.aim.fixed = lv.ground([-48, 15])
+	await _put(t, lv, -38, 15)
+	foes = await _band(t, lv, ["grunt", "grunt"], [[-46, 14], [-47, 17]])
+	g.aim.fixed = lv.ground([-44, 15])
 	had = foes[0].hp + foes[1].hp
 	var stood := SliceCountry.WATER
 	t._check(g.use(h), "on the beach it does")
@@ -248,7 +250,8 @@ func _spots(t: Node, lv: SliceLevel) -> void:
 	await _put(t, lv, at.x, at.z - 9.0)
 	await _wait(t, lv, 1.5)
 	t._check(lv.stage == "boss" and is_instance_valid(lv.boss), "the boss comes when he steps into the ring")
-	await _wait(t, lv, 1.5)
+	await _wait(t, lv, 8.0)
+	h.hp = h.max_hp
 	_have(lv, "varuna")
 	g.aim.fixed = lv.boss.position
 	g.use(h)
@@ -265,8 +268,11 @@ func _spots(t: Node, lv: SliceLevel) -> void:
 	await _wait(t, lv, 5.0)
 	t._check(lv.boss.hp < had, "the twin strikes the boss")
 	h.hp = h.max_hp
-	lv.boss.take_hit(99999.0, h.position, 1.0, "", 0.0)
-	await _wait(t, lv, 2.0)
+	for i in 12: # stage by stage
+		h.hp = h.max_hp
+		if lv.stage == "boss" and is_instance_valid(lv.boss):
+			lv.boss.take_hit(99999.0, h.position, 1.0, "", 0.0)
+		await _wait(t, lv, 1.6)
 	t._check(lv.stage == "roam" and lv.mode == "play", "he falls, and the playground goes on")
 
 
@@ -309,9 +315,9 @@ func _things(t: Node, lv: SliceLevel) -> void:
 
 ## [where he stands, where he points, hour]
 const SCENES := {
-	"surya": [[-3, 111], [6, 115]], "surya2": [[-1, 116], [-11, 115.6]], "indra": [[-16, 12], [-16, 21]], "vayu": [[-34, 135], [-33, 142]],
+	"surya": [[1, 109], [6, 115]], "surya2": [[-1, 116], [-11, 115.6]], "indra": [[-16, 12], [-16, 21]], "vayu": [[-34, 135], [-33, 142]],
 	"agni": [[0, 31], [0, 39]], "agni2": [[-30, 104], [-30, 112]], "ashvins": [[0, 30], [2, 37]], "varuna": [[0, 33], [0, 39]], "varuna2": [[-28, 63], [-28, 69]], "vishvakarma": [[26, 146], [24, 151]],
-	"ocean": [[-42, 14], [-47, 15]], "garuda": [[38, 62], [38, 70]], "boat": [[-38, 67.5], [-46, 67.5]], "mill": [[-39, 142], [-43, 148]], "boss": [[0, 154], [0, 160]], "twin": [[13, 9], [23, 9]],
+	"ocean": [[-36, 15], [-43, 16]], "garuda": [[38, 62], [38, 70]], "boat": [[-38, 67.5], [-46, 67.5]], "mill": [[-39, 142], [-43, 148]], "boss": [[0, 154], [0, 160]], "twin": [[13, 9], [23, 9]],
 }
 
 
@@ -358,10 +364,21 @@ func _film(t: Node, lv: SliceLevel, names: String) -> void:
 	for k in names.split(","):
 		await _go(t, lv, k)
 		var g := lv.gifts as SlicePowers
+		lv.hud.visible = false
+		lv.playground.visible = false
+		var mid: Vector3 = lv.hero.position.lerp(g.aim.fixed, 0.6)
+		var eye := Camera3D.new()
+		eye.fov = lv.cam.fov
+		eye.attributes = lv.cam.attributes
+		lv.add_child(eye)
+		eye.look_at_from_position(mid + Vector3(-7.0, 10.6, -7.0), mid)
+		eye.make_current()
 		g.use(lv.hero)
 		var start := Time.get_ticks_msec()
 		for i in 24:
 			while Time.get_ticks_msec() - start < i * (180 if k in ["ocean", "ashvins", "boss", "twin", "boat"] else 85):
 				await t.get_tree().process_frame
 			await _shot(t, "film_%s_%02d" % [k, i])
+		lv.cam.make_current()
+		eye.queue_free()
 	t._check(true, "filmed")

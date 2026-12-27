@@ -16,7 +16,7 @@ varying vec3 wp;
 void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 void fragment() {
 	float n = texture(noise, wp.xy * 0.22 + wp.z * 0.13).r;
-	float shimmer = smoothstep(0.80, 1.0, sin(wp.y * 2.2 + n * 9.0 - TIME * 1.1)) * 0.22; // whoever looks closely sees that it is not stone
+	float shimmer = smoothstep(0.80, 1.0, sin(wp.y * 2.2 + n * 9.0 - TIME * 1.1)) * 0.07; // whoever looks closely sees that it is not stone
 	vec3 c = texture(rock, vec2(wp.x + wp.z, wp.y) * 0.32).rgb * 0.62;
 	ALBEDO = c;
 	ROUGHNESS = 0.95;
@@ -180,7 +180,7 @@ func _light_things() -> void:
 	gem.rings = 2
 	var glass := _solid(Color(0.24, 0.14, 0.08), 0.2, 0.15, 0.05)
 	var g := _part(pillar, gem, glass, Vector3(0, 1.5, 0))
-	var l := SliceGlory.shine(pillar, Vector3(0, 2.0, 0), Color(1.0, 0.75, 0.36), 0.0, 14.0, true)
+	var l := SliceGlory.shine(pillar, Vector3(0, 2.0, 0), Color(1.0, 0.75, 0.36), 0.0, 20.0, true)
 	stone = {"at": t, "gem": g, "mat": glass, "light": l, "lit": 0.0}
 
 
@@ -204,6 +204,10 @@ func mirror_on(from: Vector3, way: Vector3, far: float, but: Object = null) -> D
 			continue
 		if (to - way * along).length() < 0.85:
 			out = {"far": along, "way": Vector3(sin(m.yaw), 0, cos(m.yaw)), "who": m.node}
+	var s: Vector3 = (stone.at - from) * Vector3(1, 0, 1)
+	var on := s.dot(way)
+	if on > 0.6 and on < minf(far + 0.8, out.get("far", INF)) and (s - way * on).length() < 0.7:
+		out = {"far": on, "way": Vector3.ZERO, "who": stone.gem}
 	return out
 
 
@@ -475,7 +479,7 @@ func _tick_light(dt: float) -> void:
 	stone.mat.albedo_color = Color(0.24, 0.14, 0.08).lerp(Color(1.0, 0.72, 0.30), k)
 	stone.mat.emission = Color(1.0, 0.66, 0.25)
 	stone.mat.emission_energy_multiplier = 0.03 + 3.2 * k
-	stone.light.light_energy = 4.5 * k
+	stone.light.light_energy = 8.0 * k
 
 
 func _tick_wind(dt: float) -> void:

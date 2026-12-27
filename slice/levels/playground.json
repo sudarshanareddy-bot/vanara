@@ -12,7 +12,7 @@
 	"seed": 77,
 	"realm": "shore",
 	"land_look": {"thin": 0.3, "dread": 0.15, "low_a": [0.17, 0.24, 0.08], "low_b": [0.32, 0.37, 0.13]},
-	"courts": [[1, 78, 12, 14], [38, 119, 15, 15], [0, 119, 12, 11, 0], [-34, 147, 13, 13, 0], [26, 152, 9, 9, 0], [18, 12, 8, 8, 0]],
+	"courts": [[1, 78, 12, 14], [38, 119, 15, 15], [0, 119, 12, 11, 0], [-34, 145, 13, 16, 0], [-16, 19, 10, 10, 0], [-42, 16, 10, 9, 0], [26, 152, 9, 9, 0], [18, 12, 8, 8, 0]],
 	"land": {"middle": [0, 88], "half": [60, 104]},
 	"spots": {
 		"mirrors": [[6, 115, -61.6], [-6, 121.5, 0]], "sunstone": [5, 121.5], "veil": [-11, 115.6, 80, 5], "spring": [3.5, 112],
@@ -83,7 +83,7 @@
 		{"id": "hall", "at": [1, 78], "burnt": 0, "yields": 0, "guards": [{"kind": "warrior", "at": [-3, 74]}, {"kind": "warrior", "at": [5, 76]}, {"kind": "warrior", "at": [1, 80]}, {"kind": "sorcerer", "at": [-4, 82]}, {"kind": "sorcerer", "at": [6, 82]}, {"kind": "brute", "at": [1, 76]}, {"kind": "sparrer", "at": [-5, 79]}]},
 		{"id": "scorched", "at": [-30, 112], "burnt": 0, "yields": 0, "guards": [{"kind": "ghoul", "at": [-33, 110]}, {"kind": "ghoul", "at": [-27, 114]}, {"kind": "ghoul", "at": [-30, 117]}, {"kind": "ghoul", "at": [-35, 115]}, {"kind": "warrior", "at": [-25, 110]}, {"kind": "brute", "at": [-31, 113]}, {"kind": "sorcerer", "at": [-28, 119]}]},
 		{"id": "pool", "at": [-16, 21], "burnt": 0, "yields": 0, "guards": [{"kind": "warrior", "at": [-18, 19.5]}, {"kind": "warrior", "at": [-13.5, 20.5]}, {"kind": "scout", "at": [-16, 23.5]}, {"kind": "scout", "at": [-15.5, 18.5]}]},
-		{"id": "tide", "at": [-51, 16], "burnt": 0, "yields": 0, "guards": [{"kind": "warrior", "at": [-52, 12]}, {"kind": "warrior", "at": [-53, 16]}, {"kind": "warrior", "at": [-51, 20]}, {"kind": "scout", "at": [-49, 14]}, {"kind": "archer", "at": [-48, 18]}, {"kind": "brute", "at": [-50, 17]}]},
+		{"id": "tide", "at": [-46, 16], "burnt": 0, "yields": 0, "guards": [{"kind": "warrior", "at": [-47, 13]}, {"kind": "warrior", "at": [-48, 16]}, {"kind": "warrior", "at": [-47, 19]}, {"kind": "scout", "at": [-45, 14]}, {"kind": "archer", "at": [-44, 18]}, {"kind": "brute", "at": [-46, 16.5]}]},
 		{"id": "wind", "at": [-34, 146], "burnt": 0, "yields": 0, "guards": [{"kind": "archer", "at": [-37, 147]}, {"kind": "archer", "at": [-31, 147]}, {"kind": "warrior", "at": [-35, 145]}, {"kind": "warrior", "at": [-32, 144]}, {"kind": "brute", "at": [-34, 149]}]},
 		{"id": "cavern", "at": [0, 118], "burnt": 0, "yields": 0, "guards": [{"kind": "ghoul", "at": [-4, 117]}, {"kind": "ghoul", "at": [3, 121]}, {"kind": "ghoul", "at": [-3, 122]}, {"kind": "brute", "at": [-1, 120]}]},
 		{"id": "city", "at": [38, 119], "burnt": 0, "yields": 0, "guards": [{"kind": "warrior", "at": [35, 118]}, {"kind": "warrior", "at": [41, 117]}, {"kind": "warrior", "at": [38, 123]}, {"kind": "archer", "at": [34, 125]}, {"kind": "archer", "at": [43, 122]}, {"kind": "scout", "at": [38, 114]}, {"kind": "brute", "at": [40, 121]}, {"kind": "sorcerer", "at": [37, 126]}]}

@@ -54,7 +54,7 @@ void fragment() {
 	float glow = pow(f, 2.0) * 0.16;
 	float head = smoothstep(t * 60.0, t * 60.0 - 2.5, m); // it shoots out
 	float pulse = 0.85 + 0.15 * sin(m * 2.2 - TIME * 26.0);
-	ALBEDO = mix(col.rgb, vec3(1.0, 0.96, 0.84), core * 0.85) * (1.0 + core * 1.5);
+	ALBEDO = mix(col.rgb, vec3(1.0, 0.90, 0.62), core * 0.8) * (1.0 + core * 1.1);
 	ALPHA = clamp(core * 0.9 + sleeve * 0.62 + glow, 0.0, 1.0) * pulse * head * mix(0.4, 1.0, smoothstep(0.1, 0.6, side)) * k * col.a;
 }
 """
@@ -120,15 +120,15 @@ void fragment() {
 	float on = smoothstep(0.0, 0.22, r * grown - d + ragged);
 	float crack = 1.0 - smoothstep(0.004, 0.03, abs(a - b));
 	float star = pow(abs(sin(atan(p.x, p.y) * 5.0 + a * 3.0)), 18.0) * smoothstep(0.1, 0.6, d / r);
-	float frost = smoothstep(0.40, 0.66, texture(noise, p * 0.6).r);
+	float frost = smoothstep(0.50, 0.80, texture(noise, p * 0.6).r);
 	float edge = on * smoothstep(0.75, 0.0, r * grown - d + ragged);
-	vec3 c = mix(vec3(0.20, 0.46, 0.58), vec3(0.72, 0.88, 0.94), clamp(frost * 0.7 + edge, 0.0, 1.0));
+	vec3 c = mix(vec3(0.05, 0.27, 0.40), vec3(0.55, 0.78, 0.88), clamp(frost * 0.7 + edge * 0.8, 0.0, 1.0));
 	c = mix(c, vec3(0.90, 0.98, 1.0), max(crack, star) * 0.8);
 	ALBEDO = c;
 	ROUGHNESS = mix(0.10, 0.6, max(frost, crack));
 	SPECULAR = 0.8;
 	EMISSION = vec3(0.16, 0.42, 0.55) * (edge * 0.8 * (1.0 - gone) + 0.10);
-	ALPHA = on * (0.66 + 0.3 * max(frost, crack)) * (1.0 - gone);
+	ALPHA = on * (0.72 + 0.26 * max(frost, crack)) * (1.0 - gone);
 }
 """
 
@@ -346,8 +346,8 @@ static func bolt(lv: SliceLevel, at: Vector3, c: Color) -> void:
 		var go := func() -> void:
 			if not is_instance_valid(lv):
 				return
-			SliceGodFx.stroke(lv, from + Vector3(randf_range(-1, 1), 0, randf_range(-1, 1)), at, [0.62, 0.34, 0.5][i], c, [0.34, 0.2, 0.46][i], [6, 3, 5][i])
-			SliceGodFx.stroke(lv, from, at, [1.5, 0.8, 1.2][i], Color(c.darkened(0.45), 0.5), 0.2, 0) # the air glows round it
+			SliceGodFx.stroke(lv, from + Vector3(randf_range(-1, 1), 0, randf_range(-1, 1)), at, [0.42, 0.24, 0.36][i], c, [0.34, 0.2, 0.46][i], [6, 3, 5][i])
+			SliceGodFx.stroke(lv, from, at, [0.95, 0.5, 0.8][i], Color(0.12, 0.30, 0.95, 0.35), 0.16, 0) # the air glows round it
 			var l := shine(lv, at + Vector3(0, 3.0, 0), Color(0.72, 0.84, 1.0), [13.0, 6.0, 10.0][i], 20.0)
 			var tw := l.create_tween()
 			tw.tween_property(l, "light_energy", 0.0, 0.16 if i < 2 else 0.5)

@@ -29,7 +29,7 @@ const SPOT := {
 	"ashvins": [18, 9, "Two plates open the gate, and somebody must stand on each"],
 	"varuna": [-28, 58, "Freeze the water to cross it, or a band on the other shore"],
 	"vishvakarma": [26, 146, "Garlands hang out of reach"],
-	"ocean": [-43, 14, "A band on the beach, close to the water"],
+	"ocean": [-35, 16, "A band on the beach, close to the water"],
 	"garuda": [38, 60, "Garlands in the gorge"],
 }
 
@@ -242,6 +242,7 @@ func _draw_row() -> void:
 	if lv.hud._title_up(): # the name of the place has the word
 		return
 	var t := "1 to 9: choose a power.   [s_gift]  Aim, then click.   [code:k:%d]  Where to try it.   [code:k:%d]  The boss" % [KEY_T, KEY_Y]
+	_row.draw_rect(Rect2(_row.size.x * 0.5 - 395, 84, 790, 60), Color(SliceUi.SHADE, 0.55), true)
 	SliceUi.draw_line(_row, Vector2(_row.size.x * 0.5 - 370, 106), t, f, 19, Color(SliceUi.IVORY, 0.85), 5)
 	var u := "[code:k:%d]  Day or night.   [code:k:%d]  Start afresh.   Right mouse button puts a power away" % [KEY_N, KEY_BACKSPACE]
 	SliceUi.draw_line(_row, Vector2(_row.size.x * 0.5 - 330, 134), u, f, 17, Color(SliceUi.IVORY, 0.7), 5)
