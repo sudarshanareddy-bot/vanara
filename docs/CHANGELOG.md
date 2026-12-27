@@ -3,6 +3,23 @@
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
 
+## 0.40.0, "Powers Playground 2", 27 December
+**The nine powers made new, in the playground only.** The story levels still have the older ones, until these are judged.
+- **X shows, a click does.** The ground shows the area, rings mark whom it will meet, a line shows how far it reaches, and the mouse pointer becomes the god's sign (grey when it cannot be done there). Right button or X puts it away. Garuda's wings need no click. One power at a time.
+- **Surya**: a ray and a burst of sunlight that light the dark, blind, clear a false wall and a foul spring, and go from mirror to mirror. No damage.
+- **Indra**: a bolt where he points; it leaps between the wet, and one stroke into shallow water fells all who stand in it unseen.
+- **Vayu**: a gale that clears smoke, turns a windmill, fills a sail and carries foes and arrows off. No more jump.
+- **Agni**: a ball of fire that bursts and sets foes alight. Hold the click and the weapon burns.
+- **The Ashvins**: the twin fights, foes and the boss go for him, X changes places, a star is always over whom you lead, and a ring round it shows his 20 seconds.
+- **Varuna**: the same circle on land and water. Who is frozen stays where he stands. The boss is held by his feet.
+- **Vishvakarma**: point, mouse wheel for the height (three heights), four stones, the oldest falls. A stone under his feet lifts him; point at your own stone to take it back.
+- **The Ocean**: only by the sea. The tide draws back, then comes in over the beach.
+- **Kubera** is gone from the playground.
+- Places to try them: a dark cave, a pool with guards, smoke with a windmill and a gate, a boat, two plates with a gate, garlands out of reach, a band on the beach, and one boss (Mahaparshva).
+- My choices: T goes to the place for the chosen power, Y to the boss, N day or night; the numbers for damage, reach and time.
+- For levels: `spots` (mirrors, veil, spring, sunstone, smoke, mill, gate, boat, plates, door), the hour `dark`. Checks: `part=playground half=powers | spots | things | look | film`.
+
+
 ## 0.39.0, "Powers Playground", 27 December
 - **A playground for the powers of the gods** (title screen, Powers playground). All ten powers at once, no waiting, and what lasts does not run out. 1 to 0 choose, X uses, Backspace starts everything afresh. Nine kinds of ground: meadow, forest, beach, sea inlet, gorge, stone hall, burnt ground, cave, city. Beaten enemies and used things come back after six seconds. The powers and their effects are as they were in Combo Test 8.
 - My choices: Angada is healed when he is badly hurt; nothing done there is saved to the journey.

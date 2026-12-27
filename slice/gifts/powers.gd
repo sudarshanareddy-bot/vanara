@@ -1157,8 +1157,10 @@ func _plan_ocean(h: SliceHero) -> void:
 	_band = {"from": Vector3(from.x, SliceCountry.WATER, from.z), "way": -out, "far": far}
 	var side := out.cross(Vector3.UP)
 	aim.prey = lv.demons.filter(func(d):
+		if not _alive(d):
+			return false
 		var to: Vector3 = d.position - from
-		return _alive(d) and to.dot(-out) > -2.0 and to.dot(-out) < far + d.radius and absf(to.dot(side)) < TIDE_WIDE * 0.5 + d.radius)
+		return to.dot(-out) > -2.0 and to.dot(-out) < far + d.radius and absf(to.dot(side)) < TIDE_WIDE * 0.5 + d.radius)
 
 var _band := {}
 
@@ -1210,6 +1212,7 @@ func _tick_tide(dt: float) -> void:
 		if q.node == null:
 			q.node = SliceGlory.roller(lv, TIDE_WIDE * 1.15)
 			q.node.rotation.y = atan2(way.x, way.z)
+			q.wash_on = SliceGlory.wash(lv, q.from, way, TIDE_WIDE * 1.1, q.far)
 			lv.audio.play_at("slam", q.from, 0.0, 0.5)
 		var ends: float = q.far + 1.0
 		var slows := 1.0 - 0.75 * smoothstep(ends - 5.0, ends, q.at)
@@ -1220,6 +1223,9 @@ func _tick_tide(dt: float) -> void:
 		q.node.global_position = q.node.global_position.lerp(p, 0.6) if q.t > DRAWN + 0.05 else p
 		q.node.global_position = Vector3(p.x, q.node.global_position.y, p.z)
 		SliceGodFx.sea_level(q.node, left, q.t - DRAWN + 0.25)
+		var wm := (q.wash_on as MeshInstance3D).material_override as ShaderMaterial
+		wm.set_shader_parameter("front", minf(q.at, ends) + 0.6)
+		wm.set_shader_parameter("wet", minf(q.at, ends) + 0.4)
 		q.wash -= dt
 		if q.wash <= 0.0 and left > -0.2:
 			q.wash = 0.05
@@ -1232,7 +1238,7 @@ func _tick_tide(dt: float) -> void:
 			if not q.hit.has(d):
 				q.hit[d] = true
 				ail(d, "wet", 9.0)
-				_blow(d, 32.0, d.position - way, 2.4, "" if d is SliceBoss else "down", 40.0)
+				_blow(d, 42.0, d.position - way, 2.4, "" if d is SliceBoss else "down", 40.0)
 				lv.audio.play_at("slam", d.position, -5.0, 1.0)
 			if not d is SliceBoss and q.at < ends: # it carries him up the beach
 				d._slide = way * RUNS * slows * (0.45 if d.heavy() else 0.8)
@@ -1274,4 +1280,12 @@ func _end_tide() -> void:
 	_water(_tide.water)
 	if is_instance_valid(_tide.node):
 		_tide.node.queue_free()
+	if is_instance_valid(_tide.get("wash_on")): # it runs back down the sand
+		var n: MeshInstance3D = _tide.wash_on
+		var m := n.material_override as ShaderMaterial
+		var top: float = _tide.far + 1.6
+		var tw := n.create_tween()
+		tw.tween_method(func(v: float) -> void: m.set_shader_parameter("front", v), top, -3.0, 1.9).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		tw.tween_method(func(v: float) -> void: m.set_shader_parameter("wet", v), top, -6.0, 3.0)
+		tw.tween_callback(n.queue_free)
 	_tide = {}

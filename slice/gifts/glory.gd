@@ -432,3 +432,58 @@ static func roller(lv: SliceLevel, wide: float) -> MeshInstance3D:
 	was.set_meta("dressed", true)
 	was.custom_aabb = AABB(Vector3(-wide, -2, -9), Vector3(wide * 2, 8, 18))
 	return was
+
+
+const WASH := """
+shader_type spatial;
+render_mode blend_mix, depth_draw_never, shadows_disabled, cull_disabled;
+uniform sampler2D noise : repeat_enable, filter_linear_mipmap;
+uniform float front = 0.0;
+uniform float wet = 0.0;
+uniform float wide = 11.0;
+void fragment() {
+	vec2 p = UV; // metres across, metres up the beach
+	float a = texture(noise, p * vec2(0.09, 0.05) + vec2(TIME * 0.02, -TIME * 0.10)).r;
+	float b = texture(noise, p.yx * 0.16 + vec2(TIME * 0.05, 0.4)).r;
+	float ragged = (a - 0.5) * 2.4 + (b - 0.5) * 1.0;
+	float side = smoothstep(0.0, 1.6, wide * 0.5 - abs(p.x) + ragged * 0.7);
+	float on = smoothstep(0.0, 0.25, front - p.y + ragged) * side;
+	float lace = 1.0 - smoothstep(0.02, 0.11, abs(a - b));
+	float edge = smoothstep(1.5, 0.0, front - p.y + ragged);
+	float foam = clamp(max(lace * 0.75, edge), 0.0, 1.0);
+	float damp = smoothstep(0.0, 1.2, wet - p.y + ragged) * side * 0.42; // what it leaves: dark sand
+	ALBEDO = mix(vec3(0.10, 0.07, 0.05), mix(vec3(0.10, 0.42, 0.48), vec3(0.92, 0.98, 0.98), foam), on);
+	ROUGHNESS = mix(0.35, 0.12 + foam * 0.5, on);
+	ALPHA = max(damp, on * mix(0.72, 0.97, foam));
+}
+"""
+static var _wash: Shader
+
+## The water that follows the wave up the beach, lies on the sand, and runs back.
+static func wash(lv: SliceLevel, from: Vector3, way: Vector3, wide: float, far: float) -> MeshInstance3D:
+	if _wash == null:
+		_wash = Shader.new()
+		_wash.code = WASH
+	var side := way.cross(Vector3.UP)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var nx := int(wide * 1.2 / 0.5)
+	var nz := int((far + 6.0) / 0.5)
+	for j in nz + 1:
+		for i in nx + 1:
+			var x := (float(i) / nx - 0.5) * wide * 1.2
+			var z := float(j) / nz * (far + 6.0) - 4.0
+			var p := from + side * x + way * z
+			st.set_uv(Vector2(x, z))
+			st.set_normal(Vector3.UP)
+			st.add_vertex(Vector3(p.x, maxf(lv.height_at(p.x, p.z), from.y) + 0.07, p.z))
+	for j in nz:
+		for i in nx:
+			var k := j * (nx + 1) + i
+			for v in [k, k + nx + 1, k + 1, k + 1, k + nx + 1, k + nx + 2]:
+				st.add_index(v)
+	var m := ShaderMaterial.new()
+	m.shader = _wash
+	m.set_shader_parameter("noise", SliceArena._smoke())
+	m.set_shader_parameter("wide", wide)
+	return put(lv, st.commit(), m)

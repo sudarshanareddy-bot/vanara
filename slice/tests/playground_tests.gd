@@ -1,7 +1,7 @@
 extends RefCounted
 ## The powers playground (level=playground part=playground): does X show and a click do, does each
 ## of the nine powers do what it says, and do the bands and the used things come back?
-##   half=powers | half=spots | half=things | half=look (pictures) | half=film one=surya (many pictures of one power)
+##   half=powers | half=spots | half=things | half=look (pictures) | half=mouse (real keys and a real mouse, with a screen) | half=film one=surya (many pictures of one power)
 
 func run(t: Node, lv: SliceLevel) -> void:
 	var g := lv.gifts as SlicePowers
@@ -10,7 +10,9 @@ func run(t: Node, lv: SliceLevel) -> void:
 	t._check(not lv.progress.going, "the playground keeps nothing of the journey")
 	Engine.time_scale = 2.0
 	var args := " ".join(OS.get_cmdline_user_args())
-	if "half=look" in args:
+	if "half=mouse" in args:
+		await _mouse(t, lv)
+	elif "half=look" in args:
 		await _look(t, lv)
 	elif "half=film" in args:
 		await _film(t, lv, args.get_slice("one=", 1).get_slice(" ", 0))
@@ -316,7 +318,7 @@ func _things(t: Node, lv: SliceLevel) -> void:
 ## [where he stands, where he points, hour]
 const SCENES := {
 	"surya": [[1, 109], [6, 115]], "surya2": [[-1, 116], [-11, 115.6]], "indra": [[-16, 12], [-16, 21]], "vayu": [[-34, 135], [-33, 142]],
-	"agni": [[0, 31], [0, 39]], "agni2": [[-30, 104], [-30, 112]], "ashvins": [[0, 30], [2, 37]], "varuna": [[0, 33], [0, 39]], "varuna2": [[-28, 63], [-28, 69]], "vishvakarma": [[26, 146], [24, 151]],
+	"agni": [[0, 31], [0, 39]], "agni2": [[-30, 104], [-30, 112]], "ashvins": [[0, 30], [2, 37]], "varuna": [[0, 33], [0, 39]], "varuna2": [[-37, 60], [-38, 67]], "vishvakarma": [[26, 146], [24, 151]],
 	"ocean": [[-36, 15], [-43, 16]], "garuda": [[38, 62], [38, 70]], "boat": [[-38, 67.5], [-46, 67.5]], "mill": [[-39, 142], [-43, 148]], "boss": [[0, 154], [0, 160]], "twin": [[13, 9], [23, 9]],
 }
 
@@ -376,9 +378,62 @@ func _film(t: Node, lv: SliceLevel, names: String) -> void:
 		g.use(lv.hero)
 		var start := Time.get_ticks_msec()
 		for i in 24:
-			while Time.get_ticks_msec() - start < i * (180 if k in ["ocean", "ashvins", "boss", "twin", "boat"] else 85):
+			while Time.get_ticks_msec() - start < i * (190 if k == "ocean" else 180 if k in ["ashvins", "boss", "twin", "boat"] else 85):
 				await t.get_tree().process_frame
 			await _shot(t, "film_%s_%02d" % [k, i])
 		lv.cam.make_current()
 		eye.queue_free()
 	t._check(true, "filmed")
+
+
+func _real(t: Node, ev: InputEvent, down: bool) -> void:
+	ev.pressed = down
+	Input.parse_input_event(ev)
+	await t._frames(3)
+
+
+## With a screen: real keys and a real mouse, as at the table.
+func _mouse(t: Node, lv: SliceLevel) -> void:
+	Engine.time_scale = 1.0
+	var g := lv.gifts as SlicePowers
+	DirAccess.make_dir_recursive_absolute("res://shots/playground")
+	t.get_window().size = Vector2i(1280, 720)
+	await _put(t, lv, 0, 22)
+	lv.snap_camera()
+	await _band(t, lv, ["brute"], [[-3, 28]])
+	var foe: SliceDemon = lv.demons[0]
+	for k in [[KEY_4, "agni"], [KEY_6, "varuna"], [KEY_2, "indra"], [KEY_7, "vishvakarma"], [KEY_1, "surya"]]:
+		var key := InputEventKey.new()
+		key.physical_keycode = k[0]
+		key.keycode = k[0]
+		await _real(t, key, true)
+		await _real(t, key.duplicate(), false)
+		t._check(g.now() == k[1], "the number chooses " + k[1])
+		var x := InputEventKey.new()
+		x.physical_keycode = KEY_X
+		x.keycode = KEY_X
+		await _real(t, x, true)
+		await _real(t, x.duplicate(), false)
+		var at := lv.cam.unproject_position(foe.position if k[1] != "vishvakarma" else lv.ground([-2, 24]))
+		t.get_viewport().warp_mouse(at)
+		var move := InputEventMouseMotion.new()
+		move.position = at
+		move.global_position = at
+		Input.parse_input_event(move)
+		await t.get_tree().create_timer(0.3).timeout
+		var want: Vector3 = lv.cam.project_position(at, 1.0)
+		t._check(g.aim.on and lv.cam.unproject_position(g.aim.spot).distance_to(at) < 60.0, "%s: the area lies under the mouse (%s, %s)" % [k[1], lv.cam.unproject_position(g.aim.spot).round(), at.round()])
+		t._check(want != Vector3.ZERO and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE, "the pointer is to be seen")
+		await _shot(t, "mouse_" + k[1])
+		var click := InputEventMouseButton.new()
+		click.button_index = MOUSE_BUTTON_LEFT
+		click.position = at
+		click.global_position = at
+		await _real(t, click, true)
+		await _real(t, click.duplicate(), false)
+		t._check(not g.aim.on, k[1] + ": the click does it")
+		t._check(not lv.hero.attacking(), "and is no blow")
+		await t.get_tree().create_timer(1.2).timeout
+		lv.hero.hp = lv.hero.max_hp
+		if is_instance_valid(foe):
+			foe.hp = foe.max_hp

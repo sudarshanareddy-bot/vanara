@@ -198,6 +198,8 @@ func _effects() -> void:
 
 # ------------------------------------------------------------------ the gifts of the gods
 func _gods() -> void:
+	if lv.gifts is SlicePowers:
+		_new_gods()
 	var quad := QuadMesh.new()
 	for k in ["gust", "front", "frost"]:
 		_show(quad, SliceGodFx._mat(k, Color(0, 0, 0, 0)))
@@ -210,6 +212,23 @@ func _gods() -> void:
 	_show(_bare(), SliceStealthView.fan_mat())
 	var sea := SliceGodFx.sea(lv, Vector3.ZERO, 0.01, Vector3.ONE)
 	sea.reparent(self, false)
+
+
+func _new_gods() -> void:
+	var quad := QuadMesh.new()
+	for k in ["sun", "ray", "pool"]:
+		_show(quad, SliceGlory.mat(k, Color(0, 0, 0, 0)))
+	for k in ["ball", "sheet"]:
+		_show(SliceGlory.ball_mesh(), SliceGlory.mat(k))
+	var aim := (lv.gifts as SlicePowers).aim
+	for n in [aim._area, aim._reach]:
+		_show(_bare(), n.material_override)
+	var tail := SliceGlory.tail(0.1, 4)
+	add_child(tail)
+	var wave := SliceGlory.roller(lv, 1.0)
+	wave.reparent(self, false)
+	var lies := SliceGlory.wash(lv, lv.hero.position, Vector3.FORWARD, 2.0, 2.0) # draws nothing yet: no water has come
+	get_tree().create_timer(2.0).timeout.connect(lies.queue_free)
 
 
 ## One triangle that knows no more than where it lies in the picture.
