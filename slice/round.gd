@@ -2,7 +2,7 @@ class_name SliceRound
 extends Node
 ## One full round of the level builder that a finished build does by itself, with mouse and key events, as a
 ## person would: to see that the build works and that a level is still there after the game was closed.
-##   "Vanara ... .exe" -- round=make out=C:/tmp     then     -- round=again out=C:/tmp
+##   "Vanara ... .exe" -- round=make out=C:/tmp     then     -- round=again out=C:/tmp     (and round=playground: the start, the cave)
 ## It writes into the real "My levels": a level called "Round check". Delete that afterwards. What it saw: <out>/round_<leg>.txt
 
 const NAME := "Round check"
@@ -34,6 +34,8 @@ func _ready() -> void:
 			2: await _build()
 			3: await _play()
 			_: await _hand()
+	elif o.round == "playground":
+		await _playground()
 	elif _leg == 1:
 		await _again()
 	else:
@@ -253,4 +255,22 @@ func _still() -> void:
 		await _wait(1.5)
 		_say("name %s, %d strokes, %d camp guards, boss %s, notebook %s" % [ed.d.name, ed.d.get("shape", []).size(), ed.d.get("camps", []).reduce(func(n, c): return n + c.guards.size(), 0), ed.d.has("boss"), ed.d.get("notebook", {})])
 		await _shot("there")
+	get_tree().quit()
+
+
+func _playground() -> void:
+	if main.level.plan.id != "playground":
+		await _press("Powers playground")
+		await _wait(4.0)
+		if not is_inside_tree():
+			return
+	var lv: SliceLevel = main.level
+	await _wait(3.0)
+	_say("playground: level %s, mode %s, graphics %d" % [lv.plan.id, lv.mode, SliceLevel.quality])
+	await _shot("start")
+	for q in [[25, -4, "cave_mouth"], [42, 8, "cave_inside"], [2, 2, "out_again"]]:
+		lv.hero.mover.place(Vector3(q[0], lv.height_at(q[0], q[1]) + 0.2, q[1]))
+		await _wait(5.0)
+		await _shot(q[2])
+		_say("%s: inside %s, sky %s, %d pictures a second" % [q[2], lv.find_children("*", "SliceCaveMouth", true, false).any(func(c): return c.inside), lv.weather.time if "time" in lv.weather else "", Engine.get_frames_per_second()])
 	get_tree().quit()
