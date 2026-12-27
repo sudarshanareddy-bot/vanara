@@ -118,6 +118,16 @@ func clear() -> void:
 	_fire_fx = null
 
 
+## Does he aim a power just now, so that the mouse is not for blows? (powers.gd)
+func aiming() -> bool:
+	return false
+
+
+## A blow meant for him fell on what an enemy took for him.
+func lure_hit(_dmg: float) -> void:
+	pass
+
+
 # ------------------------------------------------------------------ the button
 func buttons(h: SliceHero, dt: float) -> void:
 	if have.is_empty():

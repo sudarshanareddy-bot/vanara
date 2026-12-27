@@ -445,15 +445,17 @@ func _buttons(move: Vector3, dt: float) -> void:
 		bird_call()
 	if Input.is_action_just_pressed("s_hang"):
 		tail_hang(move)
-	if Input.is_action_just_pressed("s_attack") or (Input.is_action_pressed("s_attack") and mover.grounded() and not attacking()):
+	var aims: bool = level.gifts.aiming() # the mouse belongs to a god's power now
+	if not aims and (Input.is_action_just_pressed("s_attack") or (Input.is_action_pressed("s_attack") and mover.grounded() and not attacking())):
 		start_attack()
-	if Input.is_action_just_pressed("s_heavy"):
+	if not aims and Input.is_action_just_pressed("s_heavy"):
 		start_attack(true)
 	for i in SliceMoves.ORDER.size():
 		if Input.is_action_just_pressed("s_weapon%d" % (i + 1)):
 			equip(SliceMoves.ORDER[i])
-	_next_button(dt)
-	if Input.is_action_just_pressed("s_prev"):
+	if not aims:
+		_next_button(dt)
+	if not aims and Input.is_action_just_pressed("s_prev"):
 		_cycle(-1)
 	level.gifts.buttons(self, dt)
 	if SliceKeys.just("s_shield"):

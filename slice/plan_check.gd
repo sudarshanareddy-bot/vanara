@@ -30,7 +30,7 @@ func _reach(what: String, p: Array, must := true) -> void:
 		return
 	var at := lv.ground(p)
 	if lv.world.pond_at(p[0], p[1]) > 0.0:
-		_tell(must, "%s lies in the water" % what, p)
+		_tell(must and not lv.plan.d.playground, "%s lies in the water" % what, p)
 	elif lv.world.in_stone(at + Vector3(0, 1, 0)):
 		_tell(must, "%s is inside a building or a rock" % what, p)
 	elif lv.world.way(lv.plan.start, at).is_empty() and Vector2(at.x - lv.plan.start.x, at.z - lv.plan.start.z).length() > 2.0:
@@ -85,7 +85,7 @@ func _all() -> void:
 			_tell(true, "%s stands in two places. Take one away" % name_, at)
 		here[l.who] = true
 		_reach(name_, at)
-	if plan.boss.is_empty() and not lv.missions.any(func(m): return m.d.main):
+	if plan.boss.is_empty() and not plan.d.playground and not lv.missions.any(func(m): return m.d.main):
 		_tell(true, "Nothing ends this level: mark a step as \"must be done\", or give it a boss")
 	if not plan.boss.is_empty():
 		_reach("The boss", plan.boss.at)

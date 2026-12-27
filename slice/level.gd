@@ -112,7 +112,7 @@ func _ready() -> void:
 	audio = SliceAudio.new()
 	add_child(audio)
 	bag = SliceBag.new(self)
-	gifts = SliceGifts.new()
+	gifts = SlicePowers.new() if plan.d.playground else SliceGifts.new()
 	add_child(gifts)
 	gifts.setup(self)
 	devotion = SliceDevotion.new()
@@ -225,6 +225,10 @@ func _ready() -> void:
 				m.gifted(what, from, dir, reach))
 	objectives.setup(self)
 	finds.setup(self)
+	if plan.d.playground:
+		playground = SlicePlayground.new()
+		add_child(playground)
+		playground.setup(self)
 	SliceRehearsal.of(self)
 
 
@@ -532,6 +536,8 @@ uniform vec3 slab : source_color = vec3(0.5, 0.45, 0.37);
 uniform float sand = -99.0; // ground lower than this is beach
 uniform float tide = -9999.0; // how high the sea stands: the sand is wet as far as the waves run
 uniform float landfall = 9999.0; // south of this the bridge has reached the land: red sand
+uniform vec4 courts[4]; // squares laid with slabs, whatever the rest is: middle x, z, half x, z
+uniform int court_count = 0;
 varying vec3 wp;
 varying vec3 wn;
 varying vec3 pc;
@@ -563,9 +569,15 @@ void fragment() {
 		n = mix(n, vec3(0.5 + 0.11 * cos(wave_at), 0.5 + 0.06 * cos(wave_at), 0.99), seen * 0.8);
 	}
 	float tiled = 0.0;
-	if (paved > 0.5) {
+	float court = 0.0;
+	for (int i = 0; i < court_count; i++) {
+		vec2 in_it = courts[i].zw - abs(wp.xz - courts[i].xy) + (m - 0.5) * 1.6;
+		court = max(court, smoothstep(-0.2, 0.25, min(in_it.x, in_it.y)));
+	}
+	if (paved > 0.5 || court > 0.0) {
 		// hewn slabs, laid in rows, each a little different; the big ones of the bridge are rough
-		tiled = paved > 1.5 ? 1.0 - smoothstep(-0.35, 0.35, (wp.z - landfall) * 0.35 + (m - 0.5) * 5.0 + (texture(mask, wp.xz * 0.12).r - 0.5) * 2.0) : smoothstep(0.35, 0.6, path);
+		tiled = paved > 1.5 ? 1.0 - smoothstep(-0.35, 0.35, (wp.z - landfall) * 0.35 + (m - 0.5) * 5.0 + (texture(mask, wp.xz * 0.12).r - 0.5) * 2.0) : paved > 0.5 ? smoothstep(0.35, 0.6, path) : 0.0;
+		tiled = max(tiled, court);
 		if (paved > 1.5 && tiled < 1.0) { // wind-blown, in low ripples, darker where it lies thin on the stone
 			float ripple = sin(wp.z * 5.2 + texture(mask, wp.xz * 0.06).r * 22.0);
 			a = vec3(0.33, 0.125, 0.065) * mix(0.72, 1.12, smoothstep(0.25, 0.75, texture(mask, wp.xz * 0.09).r)) * (0.94 + 0.07 * ripple) * mix(0.6, 1.0, smoothstep(0.7, 0.0, tiled));
@@ -664,6 +676,10 @@ void fragment() {
 	if plan.realm.water in ["sea", "isle"]:
 		mat.set_shader_parameter("tide", float(plan.realm.level))
 	mat.set_shader_parameter("landfall", float(plan.d.get("landfall", 9999.0)))
+	if not plan.d.courts.is_empty(): # [middle x, z, half x, z, 0: bare earth, no slabs]
+		var laid: Array = plan.d.courts.filter(func(c): return c.size() < 5 or c[4] > 0)
+		mat.set_shader_parameter("court_count", mini(laid.size(), 4))
+		mat.set_shader_parameter("courts", laid.slice(0, 4).map(func(c): return Vector4(c[0], c[1], c[2], c[3])))
 	mat.set_shader_parameter("slab", SliceRealm.col(plan.d.get("slab", r.slab)))
 	SliceBoulders.dress(mat)
 	var nt := NoiseTexture2D.new()
@@ -729,7 +745,7 @@ func _dress() -> void:
 			var s := world.country.wet(px, pz)
 			if s > 4.5 and s < 13.0 and r < 0.1 and not plan.realm.water in ["sea", "isle"]: # no lotus grows in salt water
 				_mm_add("k_lotus", Vector3(px, SliceWorld.WATER + 0.03, pz), 0.9 + size * 0.7, yaw, true)
-			if s > -1.5 or world.stony_at(px, pz):
+			if s > -1.5 or world.stony_at(px, pz) or in_court(px, pz):
 				continue
 			if realm.thin > 0.0 and SliceRealm.luck(px, pz) < realm.thin or realm.walls > 0.0 and e > -1.0:
 				continue
@@ -847,7 +863,13 @@ func prays_at(x: float, z: float) -> bool:
 ## A place to hide: a clump of chest-high leaves, as they grow in the wild: a few
 ## heads run together along the way, tall in the middle and low at the skirt, with
 ## red ixora on one side. Red flowers in tall leaves always mean "crouch here".
+func in_court(x: float, z: float) -> bool:
+	return plan.d.courts.any(func(c): return absf(x - c[0]) < c[2] and absf(z - c[1]) < c[3])
+
+
 func grow_hide(x: float, z: float, r: float, way := Vector2.ZERO) -> void:
+	if in_court(x, z):
+		return
 	if not plan.d.channels.is_empty() and height_at(x, z) < SliceWorld.WATER + 0.2:
 		return
 	if prays_at(x, z):
@@ -2537,7 +2559,7 @@ func _tick_stage(dt: float) -> void:
 		if not more.is_empty() and not g in _reinforced and n <= int(more.when_left):
 			reinforce(g)
 			hud.toast(more.get("says", "More rakshasas come"))
-		elif n == 0:
+		elif n == 0 and playground == null:
 			camps_broken.append(g)
 			progress.want()
 			hud.toast(plan.camps[g].beaten)
@@ -2691,6 +2713,8 @@ func boss_summon(b: SliceDemon) -> void:
 
 
 func _on_boss_dead() -> void:
+	if playground:
+		return playground.boss_fell()
 	progress.won()
 	stage = "won"
 	arena.drop()
@@ -2742,6 +2766,7 @@ func _level_done() -> void:
 		_epilogue()
 
 
+var playground: SlicePlayground ## set only on the powers playground
 var duel: SliceDuel
 
 

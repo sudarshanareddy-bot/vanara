@@ -91,7 +91,7 @@ func tick(dt: float) -> void:
 	strain = maxf(0.0, strain - 5.0 * dt)
 	var before := position
 	var h: SliceHero = level.hero
-	var to: Vector3 = (h.position - position) * Vector3(1, 0, 1)
+	var to: Vector3 = (whom() - position) * Vector3(1, 0, 1)
 	var high: bool = h.position.y - position.y > 1.7 and h.mover.state != "air"
 	aloft_t = aloft_t + dt if high else maxf(0.0, aloft_t - dt * 3.0)
 	_every_frame(dt)
@@ -187,7 +187,7 @@ func _on_chase(dt: float, to: Vector3, dist: float) -> void:
 			play_clip("walk", 0.2, -0.9)
 			return
 	if dist > 3.4:
-		var by := _towards(level.hero.position) if dist > 4.0 else to.normalized()
+		var by := _towards(whom()) if dist > 4.0 else to.normalized()
 		position += by * speed * quick * dt
 		play_clip("walk", 0.2, 1.25 * quick)
 	else:
@@ -383,10 +383,13 @@ func _swing_lands(to: Vector3, dist: float) -> void:
 	level.audio.play_at("swing2", position, 0.0, 0.7)
 	_clear_marks()
 	var off := rad_to_deg(forward().angle_to(to)) if dist > 0.1 else 0.0
-	var above: float = absf(level.hero.position.y - position.y)
+	var above: float = absf(whom().y - position.y)
 	var before: bool = absf(sin(deg_to_rad(off))) * dist < blow.wide * 0.5 + 0.2 and off < 90.0 if blow.has("wide") else off < blow.arc * 0.5
 	if dist < blow.range + 0.25 and before and above < 1.5:
-		_hit_hero(blow.dmg, position, 10.0 if blow.clip == "Boss_Hew" else 0.0)
+		if is_instance_valid(lured):
+			level.gifts.lure_hit(blow.dmg)
+		else:
+			_hit_hero(blow.dmg, position, 10.0 if blow.clip == "Boss_Hew" else 0.0)
 	_set_state("strike")
 
 
@@ -411,7 +414,7 @@ func _go_slam() -> void:
 	_glint = false
 	var h: SliceHero = level.hero
 	# where Angada is going, within the reach of his axe
-	var at: Vector3 = h.position + Vector3(h.vel.x, 0, h.vel.z) * 0.25
+	var at: Vector3 = whom() + Vector3(h.vel.x, 0, h.vel.z) * (0.0 if is_instance_valid(lured) else 0.25)
 	var off: Vector3 = (at - position) * Vector3(1, 0, 1)
 	target_pos = position + off.limit_length(7.0)
 	target_pos.y = level.world.floor_at(target_pos + Vector3(0, 0.5, 0), 0.0, false).y
@@ -473,7 +476,7 @@ func _on_shove(dt: float, to: Vector3, dist: float) -> void:
 	if _warn(dt, to, 2.0):
 		_clear_marks()
 		level.ground_impact(position, 1.4)
-		if dist < SHOVE.radius and level.hero.position.y - position.y < 1.4:
+		if dist < SHOVE.radius and not is_instance_valid(lured) and level.hero.position.y - position.y < 1.4:
 			_hit_hero(SHOVE.dmg, position, 13.0)
 		_over(0.35)
 
