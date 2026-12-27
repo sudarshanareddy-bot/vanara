@@ -312,7 +312,9 @@ func _build_environment() -> void:
 	sun.light_energy = 2.1
 	sun.rotation_degrees = Vector3(-50, 145, 0)
 	sun.shadow_enabled = true
-	sun.directional_shadow_max_distance = [30.0, 45.0, 60.0][quality]
+	sun.directional_shadow_max_distance = [26.0, 45.0, 60.0][quality]
+	if quality < 1:
+		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	sun.light_volumetric_fog_energy = 0.6
 	add_child(sun)
 	# rakshasa smoke hangs only over the corrupted clearings
@@ -331,7 +333,9 @@ func _build_environment() -> void:
 		add_child(fv)
 
 
-## Graphics preset: effects and render scale change at once; plant density on next start.
+## Graphics: Low for weak machines, Medium the game as it is meant, High with finer edges, shade and
+## more plants. All of it changes at once but for the number of plants, which is settled when a level is built.
+## Who fights and what must be found looks the same on each: only the land, light and air grow plainer.
 func apply_quality(q: int) -> void:
 	quality = q
 	env.ssao_enabled = q >= 2
@@ -343,7 +347,8 @@ func apply_quality(q: int) -> void:
 	var vp := get_viewport()
 	if vp:
 		vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if q < 1 else Viewport.SCALING_3D_MODE_BILINEAR
-		vp.scaling_3d_scale = [0.7, 1.0, 1.0][q]
+		vp.scaling_3d_scale = [0.6, 1.0, 1.0][q]
+		vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if q < 1 else Viewport.SCREEN_SPACE_AA_DISABLED
 		vp.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][q]
 	if meadow:
 		meadow.set_quality(q)
@@ -351,7 +356,12 @@ func apply_quality(q: int) -> void:
 		AngadaLook.set_fur(hero.model, q)
 	var sun := get_node_or_null("Sun") as DirectionalLight3D
 	if sun:
-		sun.directional_shadow_max_distance = [30.0, 45.0, 60.0][q]
+		sun.directional_shadow_max_distance = [26.0, 45.0, 60.0][q]
+		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if q < 1 else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+	for m in get_children():
+		if m.has_meta("shades"):
+			m.visibility_range_end = float(m.get_meta("far")) * [0.7, 1.0, 1.0][q]
+			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if q >= int(m.get_meta("shades")) else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 ## How scorched the ground is by rakshasas, 0 to 1. Everything else is lush jungle.
@@ -1533,11 +1543,12 @@ func _mm_build() -> void:
 					mmi.multimesh = mm
 					mmi.name = "MM_" + name
 					mmi.set_meta("plant", name)
-					mmi.visibility_range_end = 70.0 if tree else 42.0
+					mmi.set_meta("far", 70.0 if tree else 42.0)
+					mmi.set_meta("shades", 1 if tree else 2 if name == "rock_moss_set_01" else 9) # from which setting on it throws a shadow
+					mmi.visibility_range_end = float(mmi.get_meta("far")) * [0.7, 1.0, 1.0][quality]
 					mmi.visibility_range_end_margin = 6.0
 					mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
-					var shadows: bool = (tree and quality >= 1) or (name == "rock_moss_set_01" and quality >= 2)
-					if not shadows:
+					if quality < int(mmi.get_meta("shades")):
 						mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 					add_child(mmi)
 
@@ -2735,7 +2746,7 @@ func _on_boss_dead() -> void:
 		if is_instance_valid(last_blow) and not last_blow.is_queued_for_deletion():
 			last_blow.over.connect(_epilogue)
 		else:
-			get_tree().create_timer(5.0).timeout.connect(_epilogue)
+			get_tree().create_timer(5.0, false).timeout.connect(_epilogue)
 
 
 var last_blow: SliceLastBlow
@@ -2774,7 +2785,7 @@ var duel: SliceDuel
 
 func _end_card() -> void:
 	hud.story("", plan.d.ending.get("title", plan.title), plan.d.ending.get("text", ""))
-	get_tree().create_timer(7.0, true, false, true).timeout.connect(func():
+	get_tree().create_timer(7.0, false, false, true).timeout.connect(func(): # not while the title is up
 		mode = "done"
 		finished.emit({"time": elapsed, "kills": hero.kills, "deaths": hero.deaths}))
 

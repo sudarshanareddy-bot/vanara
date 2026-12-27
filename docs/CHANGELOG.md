@@ -2,6 +2,18 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
+## Not built yet: moves and screens, 27 December
+**Fighting movements and small faults, for every character at once.** Branch `claude/moves-and-screens`.
+- **Bows** (`slice/poly/poly_archer.gd`): the arrow lies on the string, the hand draws it to the jaw, he stands side-on and aims at his target, and the arrow leaves along that line. Rama's and Lakshmana's files may be `bow_royal.glb` and `arrow_royal.glb`; until they are there the other bow is used.
+- **Legs walk** while he shoots or strikes and moves (`slice/stride.gd`).
+- **Arms, clubs, axes and staffs stay out of the body** in blows, measured from each body (`slice/clear.gd`). Of 420 blows 85 still touch for a moment, mostly the giants.
+- **Esc, main menu**: the title comes at once over the paused land. Before, the whole level was built again behind the picture.
+- **Title and loading picture** with the new bodies: `slice/ui/art/home.jpg`, any 16:9 picture may take its place, the left third quiet. `tries=x,z,yaw_...` in `slice/tests/group_shot.gd` shows several places at once.
+- Rain rings stay where they fell; the flame stays in its bowl; rock has no gaps between patches of land; carried things stay before the belly or above the crown, by their own size; stiff arms after medicine let go; whoever looks at somebody lifts his head; Hanuman's hands are before his face when he kneels.
+- **Graphics: Low, Medium, High** (Settings, Display). They were there under the name "Quality"; Low is now far lighter: drawn at 0.6 of the size and sharpened, no mist or glow, shorter shadows, less grass and leaves, nearer. Changes at once, only the number of plants waits for the next level. Medium is unchanged. Measure with `slice/tests/speed_shot.gd`.
+- My choice: Jambavan stands without his staff in the title picture, it hid Rama's bow.
+- To repeat: `slice/tests/strike_row.tscn`, `slice/tests/clear_sweep.tscn`, `--slice-model scene=carrying,bowwalk,slingwalk,spearwalk,bowstill,leaving`.
+
 ## 0.41.0, "New Characters 1", 27 December
 **Every character made new by the other project, in the whole game.** 68 bodies and 10 weapons as files; Angada, his friends, the townspeople, the rakshasas, Ravana and Kumbhakarna.
 - **They all stand in the playground**, in six rows at their true height with their names. P goes there, O makes them stand, run or strike, I looks at the nearest one from close by. They do no harm.

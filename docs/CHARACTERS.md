@@ -45,7 +45,7 @@ blow, fall, weapon and scene goes on as before. To go back: take the file out ag
 The same way: `slice/characters/weapons/<name>.glb` takes the place of the weapon built in code
 (`slice/poly/poly_arms.gd`), in every hand that carries it; without the file nothing changes.
 Names: `mace` (Angada's), `gada`, `khadga`, `spear`, `trident`, `parashu`, `club`, `staff`, `shield`,
-`sapling`, `sling`, `arrow`, `bow`, `kodanda`, `unstrung`. Real size in metres, the middle of the fist at the
+`sapling`, `sling`, `arrow`, `bow`, `kodanda`, `unstrung`, `bow_royal` and `arrow_royal` (Rama and Lakshmana). Real size in metres, the middle of the fist at the
 origin, the shaft along +Y, the edge along +X. `bow` is also used for `kodanda` and `unstrung` when they have no
 file; the code puts in the string. The arrow points up in its file and is turned in the fist and in flight.
 

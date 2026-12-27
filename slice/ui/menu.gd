@@ -596,8 +596,8 @@ func _settings_page(box: VBoxContainer, i: int) -> void:
 			box.add_child(reset)
 		2:
 			put.call("choice", "Display", "fullscreen", ["Windowed", "Full screen"])
-			put.call("choice", "Quality", "quality", ["Low, fastest", "Medium", "High"])
-			box.add_child(SliceRow.make("note", "The density of the plants changes the next time you start the game."))
+			put.call("choice", "Graphics", "quality", ["Low, fastest", "Medium", "High"])
+			box.add_child(SliceRow.make("note", "Low is for weaker computers. The number of plants changes when the next level opens, the rest at once."))
 			put.call("choice", "Show frames per second", "fps", ["No", "Yes"])
 		3:
 			put.call("slider", "Master volume", "master")

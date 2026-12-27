@@ -117,6 +117,7 @@ func build(lv: SliceLevel, mask: Texture2D) -> void:
 func set_quality(q: int) -> void:
 	for t in _tiles:
 		t.multimesh.visible_instance_count = int(t.multimesh.instance_count * THICK[q])
+		t.visibility_range_end = float(t.get_meta("far")) * [0.65, 1.0, 1.0][q]
 
 
 func _shuffle(a: Array, rng: RandomNumberGenerator) -> void:
@@ -155,6 +156,7 @@ func _tile(clump: Mesh, spots: Array[Transform3D], o: Vector3, hues := PackedCol
 	mi.position = o
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.visibility_range_end = far
+	mi.set_meta("far", far)
 	add_child(mi)
 	_tiles.append(mi)
 

@@ -71,6 +71,9 @@ func _ready() -> void:
 	SliceHero.new_look = not "--old-angada" in args
 	SliceRakshasa.old = "--old-enemies" in args
 	SliceLevel.quality = int(settings.quality)
+	for a in args: # a check may ask for a grade of its own
+		if a.begins_with("grade="):
+			SliceLevel.quality = clampi(int(a.substr(6)), 0, 2)
 	PolyGame.on = PolyGame.wanted()
 	level = SliceLevel.new()
 	level.plan = SliceDesk.plan() if SliceDesk.on else SlicePlan.open(_which_level(args))
@@ -184,6 +187,9 @@ func _ready() -> void:
 		return
 	if "--slice-fight" in args:
 		add_child(load("res://slice/tests/fight_shots.gd").new())
+		return
+	if "--slice-speed" in args:
+		add_child(load("res://slice/tests/speed_shot.gd").new())
 		return
 	if "--slice-group" in args:
 		add_child(load("res://slice/tests/group_shot.gd").new())
@@ -371,7 +377,10 @@ func leave() -> void:
 		_played = true
 		paused = false
 		level.mode = "title"
-		hud.set_play_visible(false)
+		hud.visible = false # with whatever stood on it, words or the death of the hero; every way back builds it anew
+		level.story.box.visible = false
+		level.audio.set_combat(false)
+		level.audio.combat_level = 0.0
 		menu.title()
 		get_tree().paused = true # the land behind it stands still and makes no sound
 		_pointer()
