@@ -1,57 +1,277 @@
 extends RefCounted
-## The powers playground (level=playground part=playground): are all ten gifts there, may each
-## be used at once again, does what lasts go on, and do the bands and the used things come back?
+## The powers playground (level=playground part=playground): does X show and a click do, does each
+## of the nine powers do what it says, and do the bands and the used things come back?
+##   half=powers | half=spots | half=things | half=look (pictures) | half=film one=surya (many pictures of one power)
 
 func run(t: Node, lv: SliceLevel) -> void:
-	var g := lv.gifts
-	var h := lv.hero
+	var g := lv.gifts as SlicePowers
 	await t._frames(3)
-	t._check(g.have.size() == 10, "all ten gifts are his")
+	t._check(g != null and g.have.size() == 9 and not "kubera" in g.have, "nine powers are his, and Kubera's is gone")
 	t._check(not lv.progress.going, "the playground keeps nothing of the journey")
-	Engine.time_scale = 4.0
-	if "half=look" in OS.get_cmdline_user_args():
+	Engine.time_scale = 2.0
+	var args := " ".join(OS.get_cmdline_user_args())
+	if "half=look" in args:
 		await _look(t, lv)
-	elif "half=things" in OS.get_cmdline_user_args():
+	elif "half=film" in args:
+		await _film(t, lv, args.get_slice("one=", 1).get_slice(" ", 0))
+	elif "half=things" in args:
 		await _things(t, lv)
+	elif "half=spots" in args:
+		await _spots(t, lv)
 	else:
 		await _powers(t, lv)
 	Engine.time_scale = 1.0
 
 
-func _powers(t: Node, lv: SliceLevel) -> void:
-	var g := lv.gifts
-	var h := lv.hero
-	for id in SlicePlayground.ORDER:
-		lv.playground.choose(SlicePlayground.ORDER.find(id))
-		t._check(g.now() == id, "the number chooses " + id)
-		h.mover.place(lv.ground([0, 20]) + Vector3(0, 0.2, 0))
-		h.position = h.mover.pos
-		await t._frames(4)
-		var both := g.use(h)
-		await t._frames(3)
-		both = g.use(h) and both
-		t._check(both, id + " answers twice in a row")
-		await t._frames(10)
-	g.clear()
-	g.burns = 9.0
-	g.at = SlicePlayground.ORDER.find("vishvakarma")
-	g.use(h)
-	g.at = SlicePlayground.ORDER.find("ashvins")
-	g.use(h)
-	var until := lv.elapsed + 32.0
+func _wait(t: Node, lv: SliceLevel, secs: float) -> void:
+	var until := lv.elapsed + secs
 	while lv.elapsed < until:
-		await t._frames(5)
-	t._check(g.burns > 8.0, "the weapon still burns after 30 seconds")
-	t._check(is_instance_valid(g.twin) and g.twin != null, "the twin still stands after 30 seconds")
-	t._check(g._made.any(func(m): return not m.ice), "the stone still stands after 30 seconds")
-	lv.playground.afresh()
+		await t._frames(1)
+
+
+func _put(t: Node, lv: SliceLevel, x: float, z: float) -> void:
+	lv.gifts.clear()
+	lv.hero.mover.place(lv.ground([x, z]) + Vector3(0, 0.1, 0))
+	lv.hero.position = lv.hero.mover.pos
+	lv.hero.hp = lv.hero.max_hp
+	await t._frames(4)
+
+
+func _have(lv: SliceLevel, id: String) -> void:
+	lv.gifts.at = SlicePlayground.ORDER.find(id)
+
+
+## Nobody but those he wants: everyone else is taken away. They come where he says.
+func _band(t: Node, lv: SliceLevel, kinds: Array, at: Array) -> Array:
+	for d in lv.demons.duplicate():
+		if is_instance_valid(d):
+			lv.demons.erase(d)
+			d.queue_free()
+	var out := []
+	for i in kinds.size():
+		var d: SliceDemon = lv._spawn(kinds[i], lv.ground(at[i]), "test")
+		d.wake()
+		out.append(d)
+	await _wait(t, lv, 1.0)
+	for i in out.size():
+		out[i].position = lv.ground(at[i])
+	return out
+
+
+func _press(t: Node, what: String, frames := 2) -> void:
+	Input.action_press(what)
+	await t._frames(frames)
+	Input.action_release(what)
 	await t._frames(3)
-	t._check(g.burns == 0.0 and g.twin == null and g._made.is_empty(), "starting afresh puts every power out")
+
+
+func _powers(t: Node, lv: SliceLevel) -> void:
+	var g := lv.gifts as SlicePowers
+	var h := lv.hero
+	lv.playground.set_process(false) # nobody comes back while this is looked at
+	lv.checkpoint = lv.ground([0, 20])
+	await _put(t, lv, 0, 20)
+	# X shows, a click does, and the click is no blow
+	_have(lv, "agni")
+	g.aim.fixed = lv.ground([0, 27])
+	await _press(t, "s_gift")
+	t._check(g.aim.on and g._balls.is_empty(), "X shows where the power will land, and does nothing yet")
+	await _press(t, "s_attack")
+	t._check(not g.aim.on and g._balls.size() == 1, "a click lets it go")
+	t._check(not h.attacking(), "and that click is no blow")
+	await _press(t, "s_gift")
+	await _press(t, "s_heavy")
+	t._check(not g.aim.on and not h.attacking(), "the right button puts it away, and is no blow")
+	await _wait(t, lv, 1.0)
+	# fire
+	var foes := await _band(t, lv, ["grunt", "grunt"], [[0, 27], [1.4, 27.5]])
+	g.aim.fixed = foes[0].position
+	var had: float = foes[0].hp
+	t._check(g.use(h), "the fireball flies")
+	await _wait(t, lv, 1.2)
+	t._check(foes[0].hp < had and g.has(foes[0], "fire"), "it hurts whom it hits, and he burns")
+	g._kindle(h)
+	t._check(g.burns > 10.0, "a held click sets the weapon alight")
+	# light
+	await _put(t, lv, 0, 20)
+	foes = await _band(t, lv, ["grunt", "brute"], [[0, 27], [2, 28]])
+	_have(lv, "surya")
+	g.aim.fixed = foes[0].position
+	had = foes[0].hp + foes[1].hp
+	g.use(h)
+	await _wait(t, lv, 0.4)
+	t._check(foes.all(func(d): return d.state == "dazed"), "sunlight blinds, the heavy ones too")
+	t._check(is_equal_approx(had, foes[0].hp + foes[1].hp), "and hurts nobody")
+	# ice
+	await _put(t, lv, 0, 20)
+	foes = await _band(t, lv, ["grunt", "brute", "grunt"], [[0, 26], [2, 27], [9, 34]])
+	_have(lv, "varuna")
+	g.aim.fixed = foes[0].position
+	g.use(h)
+	await _wait(t, lv, 0.3)
+	var was: Array = foes.map(func(d): return d.position)
+	await _wait(t, lv, 2.5)
+	t._check(foes[0].position.distance_to(was[0]) < 0.05 and foes[1].position.distance_to(was[1]) < 0.05, "who is frozen stays where he stands")
+	t._check(foes[2].position.distance_to(was[2]) > 0.3, "who stood outside the circle goes on")
+	had = foes[0].hp
+	g._blow(foes[0], 5.0, h.position)
+	t._check(foes[0].hp < had and g.has(foes[0], "ice"), "he can be struck in the ice")
+	await _wait(t, lv, 4.5)
+	t._check(not g.has(foes[0], "ice") and not foes[0].seized and foes[0].anim.speed_scale > 0.0, "and it lets him go")
+	# stone
+	await _put(t, lv, 0, 20)
+	_have(lv, "vishvakarma")
+	for i in 3:
+		g.height = i
+		g.aim.fixed = lv.ground([-3 + i * 3, 25])
+		g.use(h)
+		await _wait(t, lv, 0.8)
+		t._check(absf(g.stones().back().box.y1 - lv.ground([-3 + i * 3, 25]).y - SlicePowers.HEIGHTS[i]) < 0.05, "the stone is %.1f metres high" % SlicePowers.HEIGHTS[i])
+	g.aim.fixed = h.position
+	g.height = 2
+	g.use(h)
+	await _wait(t, lv, 0.8)
+	t._check(h.position.y > lv.ground([0, 20]).y + 3.3, "a stone under his feet lifts him")
+	g.aim.fixed = lv.ground([5, 21])
+	g.use(h)
+	await _wait(t, lv, 1.6)
+	t._check(g.stones().size() == SlicePowers.STONES, "of five stones the oldest falls")
+	# the twin
+	await _put(t, lv, 0, 20)
+	foes = await _band(t, lv, ["grunt", "grunt"], [[6, 27], [7, 26]])
+	_have(lv, "ashvins")
+	g.aim.fixed = lv.ground([5, 24])
+	had = foes[0].hp + foes[1].hp
+	g.use(h)
+	await _wait(t, lv, 5.0)
+	t._check(foes.any(func(d): return is_instance_valid(d) and d.lured == g.twin), "they go for the twin")
+	t._check(foes.any(func(d): return not is_instance_valid(d)) or foes[0].hp + foes[1].hp < had, "and he strikes them")
+	t._check(g._own.visible, "the star stands over Angada's head")
+	var there: Vector3 = g.twin.position
+	g.use(h)
+	t._check(h.position.distance_to(there) < 1.0, "X again: they change places")
+	await _wait(t, lv, 18.0)
+	t._check(g.twin == null and foes.all(func(d): return not is_instance_valid(d) or d.lured == null), "his time runs out")
+	# wind
+	await _put(t, lv, 0, 20)
+	foes = await _band(t, lv, ["grunt"], [[0, 25]])
+	_have(lv, "vayu")
+	g.aim.fixed = foes[0].position
+	var from: Vector3 = foes[0].position
+	g.use(h)
+	await _wait(t, lv, 0.8)
+	t._check(foes[0].position.distance_to(from) > 1.5, "the wind carries him off")
+	# the sea answers only by the sea
+	_have(lv, "ocean")
+	t._check(not g.use(h), "far from the sea the Ocean does not answer")
+	await _put(t, lv, -42, 15)
+	foes = await _band(t, lv, ["grunt", "grunt"], [[-51, 14], [-50, 17]])
+	g.aim.fixed = lv.ground([-48, 15])
+	had = foes[0].hp + foes[1].hp
+	var stood := SliceCountry.WATER
+	t._check(g.use(h), "on the beach it does")
+	await _wait(t, lv, 1.0)
+	t._check(SliceCountry.WATER < stood - 0.5, "the sea draws back")
+	await _wait(t, lv, 5.0)
+	t._check(foes.any(func(d): return not is_instance_valid(d) or d.dead) or foes[0].hp + foes[1].hp < had, "and comes in over them")
+	t._check(is_equal_approx(SliceCountry.WATER, stood), "then it lies as before")
+	# wings, at once
+	await _put(t, lv, 0, 20)
+	_have(lv, "garuda")
+	await _press(t, "s_gift")
+	t._check(g.wings > 0.0 and not g.aim.on, "the wings need no click")
+
+
+func _spots(t: Node, lv: SliceLevel) -> void:
+	var g := lv.gifts as SlicePowers
+	var h := lv.hero
+	var s := lv.playground.spots
+	# lightning in the pool
+	await _put(t, lv, -16, 12)
+	_have(lv, "indra")
+	var pool: Array = lv.demons.filter(func(d): return d.group == "pool")
+	t._check(pool.size() == 4 and pool.all(func(d): return d.unaware()), "four guards stand in the pool and know nothing")
+	g.aim.fixed = lv.ground([-16, 21])
+	g.use(h)
+	await t._frames(3)
+	t._check(pool.all(func(d): return not is_instance_valid(d) or d.dead), "one stroke into the water, and all of them fall")
+	# the cave
+	await _put(t, lv, 1, 113)
+	await _wait(t, lv, 2.0)
+	t._check(lv.weather.time == "dark", "the cave is dark")
+	_have(lv, "surya")
+	s.mirrors[1].yaw = PI / 2
+	g.aim.fixed = lv.ground([6, 115])
+	g.use(h)
+	t._check(g._path.size() == 4, "the light goes over both mirrors")
+	t._check(s.stone.lit > 0.0, "and wakes the sun stone")
+	await _put(t, lv, -5, 116)
+	g.aim.fixed = lv.ground([-11, 115.6])
+	g.use(h)
+	await _wait(t, lv, 1.5)
+	t._check(s.veil.box == null, "the false wall goes in the light")
+	await _put(t, lv, 0, 110)
+	g.aim.fixed = lv.ground([3.5, 112])
+	g.use(h)
+	await _wait(t, lv, 1.5)
+	t._check(s.spring.clean > 0.9, "the black spring runs clear")
+	# wind
+	await _put(t, lv, -34, 136)
+	_have(lv, "vayu")
+	g.aim.fixed = lv.ground([-34, 142])
+	g.use(h)
+	await _wait(t, lv, 1.5)
+	t._check(s.smoke.filter(func(q): return q.k < 0.1).size() > 25, "the wind clears the smoke")
+	await _put(t, lv, -41, 144)
+	g.aim.fixed = lv.ground([-44, 149])
+	g.use(h)
+	await _wait(t, lv, 2.5)
+	t._check(s.mill.up > 0.9, "the windmill turns and opens the gate")
+	h.mover.place(s.boat.node.position + Vector3(0, 0.5, 0))
+	h.position = h.mover.pos
+	await t._frames(6)
+	g.aim.fixed = h.position + Vector3(-6, 0, 0)
+	g.use(h)
+	await _wait(t, lv, 2.0)
+	t._check(s.boat.k > 0.2 and s.aboard(h.position), "the boat runs before the wind and takes him with it")
+	# two plates
+	await _put(t, lv, 18, 9)
+	_have(lv, "ashvins")
+	g.aim.fixed = lv.ground([23, 9])
+	g.use(h)
+	h.mover.place(lv.ground([13, 9]))
+	h.position = h.mover.pos
+	await _wait(t, lv, 3.0)
+	t._check(s.door.up > 0.9, "he on one plate and the twin on the other: the gate opens")
+	# the boss
+	var at := lv.plan.boss_at
+	await _put(t, lv, at.x, at.z - 9.0)
+	await _wait(t, lv, 1.5)
+	t._check(lv.stage == "boss" and is_instance_valid(lv.boss), "the boss comes when he steps into the ring")
+	await _wait(t, lv, 1.5)
+	_have(lv, "varuna")
+	g.aim.fixed = lv.boss.position
+	g.use(h)
+	await t._frames(2)
+	var stood: Vector3 = lv.boss.position
+	await _wait(t, lv, 2.0)
+	t._check(Vector2(lv.boss.position.x - stood.x, lv.boss.position.z - stood.z).length() < 0.05, "ice holds the boss by his feet")
+	g.clear()
+	_have(lv, "ashvins")
+	g.aim.fixed = lv.boss.position + Vector3(2.5, 0, 0)
+	var had: float = lv.boss.hp
+	g.use(h)
+	h.hp = h.max_hp
+	await _wait(t, lv, 5.0)
+	t._check(lv.boss.hp < had, "the twin strikes the boss")
+	h.hp = h.max_hp
+	lv.boss.take_hit(99999.0, h.position, 1.0, "", 0.0)
+	await _wait(t, lv, 2.0)
+	t._check(lv.stage == "roam" and lv.mode == "play", "he falls, and the playground goes on")
 
 
 func _things(t: Node, lv: SliceLevel) -> void:
 	var h := lv.hero
-	var until := 0.0
 	for camp in lv.plan.camps:
 		t._check(lv._group_left(camp) == lv.plan.camps[camp].guards.size(), camp + ": the whole band is there")
 	for d in lv.demons.duplicate():
@@ -59,22 +279,23 @@ func _things(t: Node, lv: SliceLevel) -> void:
 			d.take_hit(9999.0, h.position, 1.0, "", 0.0)
 	await t._frames(3)
 	t._check(lv._group_left("meadow") == 0, "the band in the meadow is beaten")
-	until = lv.elapsed + 8.0
-	while lv.elapsed < until:
-		await t._frames(5)
+	await _wait(t, lv, 8.0)
 	t._check(lv._group_left("meadow") == 9, "it comes back")
 	for one in [["pg_thorns", "agni"], ["pg_banners", "surya"], ["pg_pools", "varuna"], ["pg_altars", "surya"]]:
 		var m: SliceMarks = lv._mission(one[0])
 		m.entered = true
 		for q in m.d.marks:
-			var p: Vector3 = lv.ground(q)
-			m.gifted(one[1], p - Vector3(0, 0, 1.5), Vector3.BACK, 4.0)
+			(lv.gifts as SlicePowers)._felt(one[1], lv.ground(q), 1.0)
+		t._check(m.got.size() == m.d.marks.size() or m.done, one[0] + " answers to " + one[1])
 		m._finish()
-		until = lv.elapsed + 8.0
-		while lv.elapsed < until:
-			await t._frames(5)
+		await _wait(t, lv, 8.0)
 		var now: SliceMarks = lv._mission(one[0])
 		t._check(now != m and not now.done and now.got.is_empty(), one[0] + " is whole again")
+	for id in SlicePlayground.SPOT: # and can he be sent to each place?
+		_have(lv, id)
+		lv.playground.go_to(SlicePlayground.SPOT[id])
+		await t._frames(6)
+		t._check(h.mover.state == "ground" and h.position.y > SliceCountry.WATER, id + ": he stands at the place to try it")
 	# can he walk from land to land? the ways must not be too steep
 	for s in lv.plan.trail:
 		var a: Vector2 = s[0]
@@ -85,25 +306,62 @@ func _things(t: Node, lv: SliceLevel) -> void:
 				t._check(false, "the way is too steep at %.0f, %.0f" % [p.x, p.y])
 				break
 
-## With a screen: every land with a power at work in it (shots/playground).
+
+## [where he stands, where he points, hour]
+const SCENES := {
+	"surya": [[-3, 111], [6, 115]], "surya2": [[-1, 116], [-11, 115.6]], "indra": [[-16, 12], [-16, 21]], "vayu": [[-34, 135], [-33, 142]],
+	"agni": [[0, 31], [0, 39]], "agni2": [[-30, 104], [-30, 112]], "ashvins": [[0, 30], [2, 37]], "varuna": [[0, 33], [0, 39]], "varuna2": [[-28, 63], [-28, 69]], "vishvakarma": [[26, 146], [24, 151]],
+	"ocean": [[-42, 14], [-47, 15]], "garuda": [[38, 62], [38, 70]], "boat": [[-38, 67.5], [-46, 67.5]], "mill": [[-39, 142], [-43, 148]], "boss": [[0, 154], [0, 160]], "twin": [[13, 9], [23, 9]],
+}
+
+
+func _shot(t: Node, name_: String) -> void:
+	await RenderingServer.frame_post_draw
+	t.get_viewport().get_texture().get_image().save_jpg("res://shots/playground/%s.jpg" % name_, 0.9)
+
+
+## With a screen: the preview of each power (shots/playground).
 func _look(t: Node, lv: SliceLevel) -> void:
 	Engine.time_scale = 1.0
 	DirAccess.make_dir_recursive_absolute("res://shots/playground")
 	t.get_window().size = Vector2i(1280, 720)
-	var spots := [["meadow", 0, 36, "indra"], ["forest", 38, 32, "agni"], ["beach", -38, 34, "ocean"], ["inlet", -28, 63, "varuna"], ["gorge", 38, 70, "vayu"],
-		["hall", 1, 74, "surya"], ["scorched", -30, 110, "kubera"], ["cave", 0, 116, "ashvins"], ["city", 38, 116, "vishvakarma"], ["start", 0, 4, "garuda"]]
-	for s in spots:
-		lv.gifts.clear()
-		lv.hero.mover.place(lv.ground([s[1], s[2]]) + Vector3(0, 0.2, 0))
-		lv.hero.position = lv.hero.mover.pos
-		lv.snap_camera()
-		for i in 50:
-			await t.get_tree().process_frame
-		lv.gifts.at = SlicePlayground.ORDER.find(s[3])
-		lv.gifts.use(lv.hero)
-		await t.get_tree().create_timer(0.35).timeout
-		await RenderingServer.frame_post_draw
-		t.get_viewport().get_texture().get_image().save_jpg("res://shots/playground/%s.jpg" % s[0], 0.9)
-		print("%s: %d frames a second" % [s[0], Engine.get_frames_per_second()])
+	for k in ["surya", "indra", "vayu", "agni", "ashvins", "varuna", "vishvakarma", "ocean"]:
+		await _go(t, lv, k)
+		(lv.gifts as SlicePowers).choose_aim()
+		await t.get_tree().create_timer(0.8).timeout
+		await _shot(t, "aim_" + k)
+		print("%s: %d frames a second" % [k, Engine.get_frames_per_second()])
 	t._check(true, "pictures taken")
 
+
+func _go(t: Node, lv: SliceLevel, k: String) -> void:
+	var s: Array = SCENES[k]
+	var id: String = {"surya2": "surya", "agni2": "agni", "varuna2": "varuna", "boat": "vayu", "mill": "vayu", "boss": "ashvins", "twin": "ashvins"}.get(k, k)
+	await _put(t, lv, s[0][0], s[0][1])
+	if k == "boat":
+		lv.hero.mover.place(lv.playground.spots.boat.node.position + Vector3(0, 0.5, 0))
+	_have(lv, id)
+	(lv.gifts as SlicePowers).aim.fixed = lv.ground(s[1])
+	if k == "surya":
+		lv.playground.spots.mirrors[1].yaw = PI / 2
+	lv.snap_camera()
+	for i in 70:
+		lv.hero.hp = lv.hero.max_hp
+		await t.get_tree().process_frame
+
+
+## Many pictures of one power as it happens: film_<name>_00.jpg and on, 12 a second.
+func _film(t: Node, lv: SliceLevel, names: String) -> void:
+	Engine.time_scale = 1.0
+	DirAccess.make_dir_recursive_absolute("res://shots/playground")
+	t.get_window().size = Vector2i(960, 540)
+	for k in names.split(","):
+		await _go(t, lv, k)
+		var g := lv.gifts as SlicePowers
+		g.use(lv.hero)
+		var start := Time.get_ticks_msec()
+		for i in 24:
+			while Time.get_ticks_msec() - start < i * (180 if k in ["ocean", "ashvins", "boss", "twin", "boat"] else 85):
+				await t.get_tree().process_frame
+			await _shot(t, "film_%s_%02d" % [k, i])
+	t._check(true, "filmed")

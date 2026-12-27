@@ -112,7 +112,7 @@ func _ready() -> void:
 	audio = SliceAudio.new()
 	add_child(audio)
 	bag = SliceBag.new(self)
-	gifts = SliceGifts.new()
+	gifts = SlicePowers.new() if plan.d.playground else SliceGifts.new()
 	add_child(gifts)
 	gifts.setup(self)
 	devotion = SliceDevotion.new()
@@ -2713,6 +2713,8 @@ func boss_summon(b: SliceDemon) -> void:
 
 
 func _on_boss_dead() -> void:
+	if playground:
+		return playground.boss_fell()
 	progress.won()
 	stage = "won"
 	arena.drop()

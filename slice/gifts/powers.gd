@@ -1,0 +1,1273 @@
+class_name SlicePowers
+extends SliceGifts
+## The gods' powers made new. X shows where a power will land and whom it will
+## touch, a click lets it go, X again or the right button puts it away. Garuda's
+## wings need no aiming. One power at a time.
+## So far only the powers playground uses this; the story levels keep the gifts
+## as they were (gifts.gd) until each is made new with them.
+##
+## Of each power there are three parts: _plan_x says where, whom, and whether it
+## can be done; _show_x draws that; _cast_x does it.
+
+const REACH := {"surya": 17.0, "indra": 15.0, "vayu": 10.0, "agni": 16.0, "ashvins": 12.0, "varuna": 12.0, "vishvakarma": 11.0, "ocean": 16.0}
+const HEIGHTS := [1.2, 2.4, 3.6] ## of a raised stone, in metres
+const STONES := 4
+const SUN_R := 4.5
+const FIRE_R := 2.8
+const ICE_R := 4.0
+const WIND_ARC := 80.0
+const TWIN_SECS := 20.0
+const BLIND := 4.0
+const TIDE_WIDE := 11.0
+
+var aim: SliceAim
+var spots: SlicePlaygroundSpots ## mirrors, veils, sails and the like that answer to a power
+var height := 1 ## which of the three heights the next stone has
+var why := "" ## why it cannot be done here
+var _click := false ## the button that let it go is still down
+var _press := -1.0 ## Agni: how long the click has been held
+var _path: Array = [] ## the way the light will go
+var _links: Array = [] ## whom the lightning leaps to
+var _suns: Array = [] ## {n, t, r}
+var _globe := {} ## the small sun he carries
+var _globe_t := 0.0
+var _balls: Array = [] ## fire in the air
+var _frozen := {} ## foe -> {t, at, fx, part}
+var _ghost: Node3D
+var _own: SliceTwinStar
+var _twin_goal := Vector3.INF
+var _twin_foe: SliceDemon
+var _twin_cd := 0.0
+var _twin_hits: Array = [] ## {t, who}
+var _twin_look := 0.0
+var _spared := {} ## foe -> seconds during which he minds Angada, not the twin
+var _tide := {}
+var _boss_rest := {} ## power -> seconds until a boss can be opened by it again
+var _spread := 0.0
+
+
+func setup(level: SliceLevel) -> void:
+	super.setup(level)
+	aim = SliceAim.new()
+	add_child(aim)
+	aim.setup(level)
+
+
+func clear() -> void:
+	super.clear()
+	if aim:
+		aim.stop()
+	_hide_ghost()
+	for s in _suns:
+		s.n.node.queue_free()
+	_suns.clear()
+	if not _globe.is_empty():
+		_globe.node.queue_free()
+		_globe = {}
+	_globe_t = 0.0
+	for b in _balls:
+		b.fx.node.queue_free()
+	_balls.clear()
+	for d in _frozen.keys():
+		_thaw(d)
+	_frozen.clear()
+	_end_tide()
+	_boss_rest.clear()
+
+
+# ------------------------------------------------------------------ the button and the mouse
+func aiming() -> bool:
+	return aim.on or _click
+
+
+func buttons(h: SliceHero, dt: float) -> void:
+	if have.is_empty():
+		return
+	if aim.on:
+		_aim_buttons(h, dt)
+		return
+	if not Input.is_action_just_pressed("s_gift"):
+		return
+	if now() == "garuda" or now() == "ashvins" and is_instance_valid(twin):
+		use(h) # at once: up into the air, or change places
+	elif silent:
+		lv.hud.toast("The gods are silent")
+	else:
+		choose_aim()
+
+
+func choose_aim() -> void:
+	aim.start(now())
+	aim.colour(col())
+	_press = -1.0
+	lv.audio.play("click", -4.0)
+	if now() == "vishvakarma":
+		lv.tip = "Mouse wheel: how high"
+
+
+func stop_aim() -> void:
+	aim.stop()
+	_hide_ghost()
+	_press = -1.0
+
+
+func _aim_buttons(h: SliceHero, dt: float) -> void:
+	if Input.is_action_just_pressed("s_gift") or Input.is_action_just_pressed("s_heavy"):
+		_click = true
+		lv.audio.play("click", -12.0)
+		return stop_aim()
+	if now() == "vishvakarma":
+		if Input.is_action_just_pressed("s_prev"):
+			height = mini(height + 1, HEIGHTS.size() - 1)
+			lv.audio.play("click", -10.0)
+		elif Input.is_action_just_pressed("s_next"):
+			height = maxi(height - 1, 0)
+			lv.audio.play("click", -10.0)
+	if now() == "agni": # a click throws, a held click sets the mace alight
+		if Input.is_action_just_pressed("s_attack"):
+			_press = 0.0
+		elif _press >= 0.0:
+			if not Input.is_action_pressed("s_attack"):
+				_let_go(h)
+			else:
+				_press += dt / maxf(Engine.time_scale, 0.01)
+				if _press > 0.35:
+					_click = true
+					stop_aim()
+					_kindle(h)
+		return
+	if Input.is_action_just_pressed("s_attack"):
+		_let_go(h)
+
+
+func _let_go(h: SliceHero) -> void:
+	_click = true
+	_press = -1.0
+	_plan(h)
+	if not aim.ok:
+		lv.audio.play("click", -16.0)
+		lv.hud.toast(why)
+		return
+	_cast(h)
+	stop_aim()
+
+
+## Without aiming first: where the mouse points this moment. False: it cannot be done there.
+func use(h: SliceHero) -> bool:
+	var id := now()
+	if id == "" or h.dead or silent:
+		return false
+	if id == "garuda":
+		return super.use(h)
+	if id == "ashvins" and is_instance_valid(twin):
+		_change_places(h)
+		return true
+	aim.id = id
+	_plan(h)
+	if not aim.ok:
+		lv.hud.toast(why)
+		return false
+	_cast(h)
+	return true
+
+
+func _plan(h: SliceHero) -> void:
+	aim.ok = true
+	why = ""
+	aim.prey = []
+	call("_plan_" + now(), h)
+
+
+func _cast(h: SliceHero) -> void:
+	var id := now()
+	h.crouch(false)
+	if h.mover.grounded() and not h.attacking():
+		h.facing = atan2(aim.dir.x, aim.dir.z)
+		h.play_action("Spell_Simple_Shoot", 1.7, 0.08)
+	SliceGodFx.sign_of(h, id, col(id))
+	var prey := aim.prey.duplicate()
+	var loud: bool = call("_cast_" + id, h)
+	for d in prey: # a boss who has something of his own to say about it
+		if is_instance_valid(d) and not d.dead and d.has_method("on_gift"):
+			var to: Vector3 = (d.position - h.position) * Vector3(1, 0, 1)
+			d.on_gift(id, h.position, to.normalized(), to.length() + 1.0)
+	if loud:
+		lv.noise(h.position, SliceSenses.FIGHT)
+
+
+## Everything within r of a place feels it.
+func _felt(id: String, at: Vector3, r: float) -> void:
+	used.emit(id, at, Vector3.ZERO, r)
+
+
+func _alive(d: Variant) -> bool:
+	return is_instance_valid(d) and not d.dead and d.visible and not d.state in ["dormant", "emerge", "blink"]
+
+
+func _round(at: Vector3, r: float, high := 4.0) -> Array:
+	return lv.demons.filter(func(d): return _alive(d) and absf(d.position.y - at.y) < high and Vector2(d.position.x - at.x, d.position.z - at.z).length() < r + d.radius * 0.6)
+
+
+# ------------------------------------------------------------------ every frame
+func tick(dt: float) -> void:
+	var h := lv.hero
+	if _click and not Input.is_action_pressed("s_attack") and not Input.is_action_pressed("s_heavy"):
+		_click = false
+	for m in _made: # stone stays until it is one too many
+		if not m.ice and not m.has("doom"):
+			m.t = 99.0
+	var t := twin # his own mind is below
+	twin = null
+	super.tick(dt)
+	twin = t
+	_tick_stones(dt)
+	_tick_suns(dt)
+	_tick_balls(dt)
+	_tick_ice(dt)
+	_tick_twin(dt)
+	_tick_tide(dt)
+	_tick_fire(dt)
+	for k in _boss_rest:
+		_boss_rest[k] -= dt
+	lv.weather.gust = move_toward(lv.weather.gust, 0.0, dt * 1.3)
+	_tick_star(h)
+	if aim.on:
+		if h.dead or lv.mode != "play" or lv.in_scene() or now() != aim.id:
+			stop_aim()
+			return
+		_plan(h)
+		aim.reach(REACH[now()])
+		aim.lines([])
+		call("_show_" + now(), h)
+		aim.touch(aim.prey, col().lightened(0.1))
+		aim.show_pointer()
+
+
+# ------------------------------------------------------------------ Surya: light
+## The way of the light: from his hand to the place, or on from mirror to mirror.
+func _light_path(h: SliceHero) -> Array:
+	var from := h.position + Vector3(0, 1.35, 0)
+	var out := [from]
+	var way := aim.dir
+	var left: float = maxf((aim.spot - h.position).length(), 1.5)
+	var last: Object = null
+	for turn in 6:
+		var hit := {}
+		if spots:
+			hit = spots.mirror_on(from, way, left if turn == 0 else 22.0, last)
+		var far: float = hit.get("far", left if turn == 0 else 22.0)
+		var to := _free_way(from, way, far)
+		out.append(to)
+		if hit.is_empty() or to.distance_to(from) < far - 0.3:
+			break
+		last = hit.who
+		way = hit.way
+		from = to
+	return out
+
+
+## Light goes straight on until stone, wood or earth is in its way. It follows the land.
+func _free_way(from: Vector3, way: Vector3, far: float) -> Vector3:
+	var p := from
+	var n := int(far / 0.25)
+	for i in n:
+		var q := from + way * ((i + 1) * 0.25)
+		var ground := lv.height_at(q.x, q.z)
+		q.y = maxf(move_toward(p.y, ground + 1.35, 0.2), ground + 0.5)
+		if lv.world.solid(q) or ground > p.y + 0.3 or spots and spots.veiled(q):
+			return p
+		p = q
+	return p
+
+
+func _plan_surya(h: SliceHero) -> void:
+	aim.point(REACH.surya, 2.0)
+	_path = _light_path(h)
+	aim.spot = aim.on_top(_path.back())
+	var who := _round(aim.spot, SUN_R)
+	for i in _path.size() - 1:
+		for d in lv.demons:
+			if _alive(d) and not d in who:
+				var a := Vector2(_path[i].x, _path[i].z)
+				var b := Vector2(_path[i + 1].x, _path[i + 1].z)
+				var p := Vector2(d.position.x, d.position.z)
+				if p.distance_to(Geometry2D.get_closest_point_to_segment(p, a, b)) < 1.1 + d.radius and absf(d.position.y + 1.0 - _path[i].y) < 2.5:
+					who.append(d)
+	aim.prey = who
+
+
+func _show_surya(_h: SliceHero) -> void:
+	aim.area("ring", aim.spot, {"far": SUN_R})
+	aim.lines([_path], 0.2)
+
+
+func _cast_surya(h: SliceHero) -> bool:
+	_plan_surya(h)
+	var end: Vector3 = _path.back()
+	SliceGlory.ray(lv, _path, 1.15)
+	SliceBits.of(lv).star(_path[0] + aim.dir * 0.5, 1.3, Color(3.0, 2.2, 0.9), 0.2)
+	SliceGlory.dawn_burst(lv, aim.spot, SUN_R)
+	var s := SliceGlory.sun(lv, end + Vector3(0, 1.0, 0), 4.4, 0.0, 15.0)
+	_suns.append({"n": s, "t": 9.0, "age": 0.0, "power": 5.2, "at": end + Vector3(0, 1.0, 0)})
+	if _suns.size() > 3:
+		_suns[0].t = minf(_suns[0].t, 0.5)
+	if _globe.is_empty():
+		_globe = SliceGlory.sun(lv, h.position + Vector3(0, 2.4, 0), 1.15, 0.0, 13.0)
+	_globe_t = 30.0
+	lv.audio.play_at("ward", h.position, 1.0, 1.5)
+	lv.audio.play_at("bell", end, -4.0, 0.7)
+	lv.kick(0.12)
+	for d in aim.prey:
+		_blind(d, BLIND)
+	for i in _path.size() - 1:
+		var long: float = _path[i].distance_to(_path[i + 1])
+		for j in ceili(long / 2.0) + 1:
+			_felt("surya", _path[i].move_toward(_path[i + 1], j * 2.0), 0.4)
+	_felt("surya", aim.spot, SUN_R - 1.0)
+	if spots:
+		spots.lit(_path, aim.spot, SUN_R)
+	return true
+
+
+## Light in the eyes: it hurts nobody, but he sees nothing for a while.
+func _blind(d: SliceDemon, secs: float) -> void:
+	SliceBits.of(lv).star(d.position + Vector3(0, d.tall() * 0.85, 0), 0.9, Color(3.0, 2.2, 1.0), 0.2)
+	if d is SliceBoss:
+		if _boss_rest.get("surya", 0.0) <= 0.0 and not d.state in ["exposed", "under"]:
+			_boss_rest.surya = 14.0
+			d.open_up(2.2, "sun")
+		return
+	d.lured = null
+	d.stop_action()
+	d._leave_ground_marks()
+	d._daze_for = secs * (0.6 if d.heavy() else 1.0)
+	d._set_state("dazed")
+	if d.stars == null:
+		d.stars = SliceFx.daze(d.tall())
+		d.add_child(d.stars)
+
+
+func _tick_suns(dt: float) -> void:
+	for s in _suns.duplicate():
+		s.t -= dt
+		s.age += dt
+		var k: float = smoothstep(0.0, 0.35, s.age) * smoothstep(0.0, 1.0, s.t)
+		var burst: float = 1.0 + 0.7 * exp(-s.age * 3.0)
+		s.n.node.position = s.at + Vector3(0, minf(s.age * 0.5, 0.8) + 0.08 * sin(s.age * 1.7), 0)
+		s.n.node.scale = Vector3.ONE * maxf(k * burst, 0.01)
+		s.n.disc.material_override.set_shader_parameter("k", k)
+		s.n.light.light_energy = s.power * k * burst * _night_share()
+		if s.t <= 0.0:
+			_suns.erase(s)
+			s.n.node.queue_free()
+	if _globe.is_empty():
+		return
+	_globe_t -= dt
+	var h := lv.hero
+	var to := h.position + Vector3(0, 2.35 + 0.07 * sin(lv.elapsed * 2.0), 0) - h.forward() * 0.45 + h.forward().cross(Vector3.UP) * 0.55
+	_globe.node.position = _globe.node.position.lerp(to, 1.0 - exp(-7.0 * dt))
+	var k := clampf(_globe_t, 0.0, 1.0)
+	_globe.disc.material_override.set_shader_parameter("k", k)
+	_globe.light.light_energy = 3.6 * k * _night_share()
+	if _globe_t <= 0.0:
+		_globe.node.queue_free()
+		_globe = {}
+
+
+## By day a small sun is only a small sun; in the dark it is everything.
+func _night_share() -> float:
+	return lerpf(0.4, 1.0, clampf(lv.weather.now.get("night", 0.0), 0.0, 1.0))
+
+
+# ------------------------------------------------------------------ Indra: lightning
+func _in_water(p: Vector3) -> bool:
+	return lv.world.pond_at(p.x, p.z) > 0.0 or lv.world.water_over(p) > 0.05
+
+
+func _plan_indra(h: SliceHero) -> void:
+	aim.point(REACH.indra, 1.5)
+	var near: SliceDemon = null
+	for d in _round(aim.spot, 2.4):
+		if d.position.distance_to(h.position) < REACH.indra + 1.0 and (near == null or d.position.distance_to(aim.spot) < near.position.distance_to(aim.spot)):
+			near = d
+	if near: # he need not point to the finger's breadth
+		aim.spot = near.position
+	var who := _round(aim.spot, 2.2)
+	_links = []
+	if _in_water(aim.spot): # the whole pool is struck
+		for d in _round(aim.spot, 10.0):
+			if not d in who and _in_water(d.position):
+				who.append(d)
+				_links.append([aim.spot, d.position])
+	var done := who.duplicate()
+	var last := who.duplicate()
+	for i in 3: # and it leaps on, from one to the next
+		var next := []
+		for d in last:
+			for o in lv.demons:
+				if _alive(o) and not o in done and o.position.distance_to(d.position) < 6.5 and (_wet(d) or _wet(o)):
+					done.append(o)
+					next.append(o)
+					_links.append([d.position, o.position])
+		last = next
+	aim.prey = done
+
+
+func _wet(d: SliceDemon) -> bool:
+	return has(d, "wet") or _in_water(d.position)
+
+
+func _show_indra(_h: SliceHero) -> void:
+	aim.area("ring", aim.spot, {"far": 2.2})
+	aim.lines(_links.map(func(l): return [l[0] + Vector3(0, 0.9, 0), (l[0] + l[1]) * 0.5 + Vector3(0, 1.7, 0), l[1] + Vector3(0, 0.9, 0)]), 0.13)
+
+
+func _cast_indra(h: SliceHero) -> bool:
+	_plan_indra(h)
+	var c := col("indra")
+	var spot := aim.spot
+	var pool := _in_water(spot)
+	SliceGlory.bolt(lv, spot, c)
+	if pool:
+		var y := spot.y if lv.world.water_over(spot) <= 0.0 else SliceCountry.WATER
+		SliceGlory.live_water(lv, spot, 5.0, maxf(y, lv.height_at(spot.x, spot.z) + 0.2), c, 1.3)
+	lv.ground_impact(spot, 1.6)
+	SliceFx.stain(lv, spot, 1.6, true)
+	lv.audio.play_at("slam", spot, 3.0, 1.35)
+	lv.audio.play_at("bolt", spot, 2.0, 0.6)
+	lv.kick(0.35)
+	for l in _links:
+		SliceGodFx.stroke(lv, l[0] + Vector3(0, 1.1, 0), l[1] + Vector3(0, 1.1, 0), 0.26, c, 0.5, 2)
+		SliceGodFx.stroke(lv, l[0] + Vector3(0, 0.9, 0), l[1] + Vector3(0, 1.2, 0), 0.12, c, 0.65, 1)
+	var quiet := []
+	var who := aim.prey.duplicate()
+	for d in who:
+		if pool and d.unaware() and _in_water(d.position) and not d.heavy() and not d is SliceBoss:
+			quiet.append(d)
+	for d in quiet: # they fall where they stand, and nobody hears more than thunder
+		d.hp = 0.0
+		d.die(Vector3.ZERO, "limp")
+		lv.loose.body(d)
+	for d in who:
+		if _alive(d):
+			SliceGlory.crackle(lv, d.position + Vector3(0, 0.6, 0), 1.2, 3, c)
+			_blow(d, 56.0 if _wet(d) else 38.0, d.position + Vector3(0.1, 0, 0.1), 1.6, "daze", 34.0)
+	_felt("indra", spot, 2.2)
+	if not quiet.is_empty():
+		lv.hud.toast("Silent takedown" if quiet.size() == 1 else "%d fall without a sound" % quiet.size())
+	return quiet.is_empty()
+
+
+# ------------------------------------------------------------------ Vayu: wind
+func _plan_vayu(h: SliceHero) -> void:
+	aim.point(REACH.vayu, 1.0)
+	aim.prey = _before(h, aim.dir, REACH.vayu, WIND_ARC)
+
+
+func _show_vayu(h: SliceHero) -> void:
+	aim.area("fan", h.position, {"far": REACH.vayu, "arc": WIND_ARC}, aim.dir)
+
+
+func _cast_vayu(h: SliceHero) -> bool:
+	var dir := aim.dir
+	var c := Color(col("vayu"), 0.95)
+	lv.audio.play_at("swing2", h.position, 3.0, 0.42)
+	lv.audio.play_at("swing2", h.position, 1.0, 0.7)
+	for i in 3: # one gust after another
+		var go := func() -> void:
+			if is_instance_valid(lv):
+				SliceGodFx.gust(lv, h.position + dir * 0.4, dir, REACH.vayu * [1.0, 0.9, 1.0][i], WIND_ARC, Color(c, [0.95, 0.6, 0.7][i]), 0.75)
+		if i == 0:
+			go.call()
+		else:
+			lv.get_tree().create_timer(0.16 * i).timeout.connect(go)
+	var b := SliceBits.of(lv)
+	for i in 4:
+		var p := h.position + dir * (1.5 + i * 2.0)
+		p.y = lv.height_at(p.x, p.z) + 0.2
+		b.throw("leaf", 16, p, {"dir": dir + Vector3.UP * 0.25, "spread": 24.0, "speed": [7.0, 17.0], "round": 0.6 + i * 0.9, "high": 1.6, "fall": 1.5, "drag": 1.1, "life": [0.8, 1.9], "size": [0.10, 0.22], "spin": 2.4, "delay": 0.06 * i, "colours": [Color(0.42, 0.6, 0.18), Color(0.8, 0.62, 0.2), Color(0.55, 0.42, 0.16)]})
+		b.throw("puff", 7, p, {"dir": dir, "spread": 22.0, "speed": [6.0, 13.0], "round": 0.5 + i * 0.8, "fall": -0.2, "drag": 2.0, "life": [0.5, 1.1], "size": [0.2, 0.5], "delay": 0.05 * i, "colours": [Color(0.82, 0.80, 0.72), Color(0.72, 0.68, 0.58)]})
+	lv.weather.gust = 3.2
+	for i in 5: # the grass goes over before it
+		lv.get_tree().create_timer(0.07 * i).timeout.connect(func() -> void:
+			if is_instance_valid(lv):
+				for side in [-0.45, 0.0, 0.45]:
+					lv.brush.touch(h.position + dir.rotated(Vector3.UP, side) * (1.5 + i * 1.7), dir * 12.0, 0.9 + i * 0.22))
+	lv.kick(0.18)
+	lv.loose.blast(h.position + dir * 5.0, 5.5, 26.0)
+	for q in lv.bolts: # arrows are blown aside
+		var to: Vector3 = (q.node.global_position - h.position) * Vector3(1, 0, 1)
+		if to.length() < REACH.vayu + 2.0 and to.normalized().dot(dir) > 0.6:
+			q.dir = (dir + Vector3.UP * 0.5).normalized()
+			q.dmg = 0.0
+			q.life = minf(q.life, 0.7)
+	for d in aim.prey:
+		_blow(d, 8.0, h.position, 3.2, "down", 30.0)
+		if not d is SliceBoss:
+			d._slide += dir * (7.0 if d.heavy() else 13.0)
+	used.emit("vayu", h.position, dir, REACH.vayu)
+	if spots:
+		spots.blown(h.position, dir, REACH.vayu, WIND_ARC)
+	return true
+
+
+# ------------------------------------------------------------------ Agni: fire
+func _arc(from: Vector3, to: Vector3, k: float) -> Vector3:
+	return from.lerp(to, k) + Vector3(0, sin(k * PI) * (0.5 + from.distance_to(to) * 0.10), 0)
+
+
+func _hand(h: SliceHero) -> Vector3:
+	return h.position + Vector3(0, 1.5, 0) + aim.dir * 0.7
+
+
+func _plan_agni(_h: SliceHero) -> void:
+	aim.point(REACH.agni, 2.0)
+	aim.prey = _round(aim.spot, FIRE_R)
+
+
+func _show_agni(h: SliceHero) -> void:
+	aim.area("ring", aim.spot, {"far": FIRE_R})
+	var way := []
+	for i in 17:
+		way.append(_arc(_hand(h), aim.spot + Vector3(0, 0.3, 0), i / 16.0))
+	aim.lines([way], 0.14)
+
+
+func _cast_agni(h: SliceHero) -> bool:
+	var from := _hand(h)
+	var to := aim.spot + Vector3(0, 0.3, 0)
+	_balls.append({"fx": SliceGlory.fireball(lv, from, 0.36), "from": from, "to": to, "t": 0.0, "secs": maxf(from.distance_to(to) / 21.0, 0.18)})
+	SliceBits.of(lv).throw("glow", 24, from, {"dir": aim.dir, "spread": 40.0, "speed": [2.0, 8.0], "fall": -1.0, "drag": 3.0, "life": [0.2, 0.5], "size": [0.05, 0.14], "long": 1.3, "colours": [Color(3.0, 1.6, 0.4), Color(2.8, 0.8, 0.1)]})
+	lv.audio.play_at("bolt", from, 0.0, 0.55)
+	lv.audio.play_at("swing2", from, 0.0, 0.6)
+	return true
+
+
+func _tick_balls(dt: float) -> void:
+	for b in _balls.duplicate():
+		b.t += dt
+		var k := clampf(b.t / b.secs, 0.0, 1.0)
+		var p := _arc(b.from, b.to, k)
+		b.fx.node.global_position = p
+		b.fx.ball.rotation += Vector3(3.0, 5.0, 0.0) * dt
+		var met: bool = lv.demons.any(func(d): return _alive(d) and p.y < d.position.y + d.tall() and p.y > d.position.y - 0.3 and Vector2(p.x - d.position.x, p.z - d.position.z).length() < d.radius + 0.4)
+		if met or k >= 1.0 or b.t > 0.08 and lv.world.solid(p):
+			_balls.erase(b)
+			b.fx.node.queue_free()
+			_burst(lv.world.floor_at(p + Vector3(0, 0.3, 0), 0.0, false).y, p)
+
+
+func _burst(y: float, p: Vector3) -> void:
+	var at := Vector3(p.x, maxf(y, SliceCountry.WATER) if p.y - y < 2.5 else p.y - 0.5, p.z)
+	SliceGlory.blaze(lv, at, FIRE_R)
+	lv.audio.play_at("slam", at, 3.0, 0.75)
+	lv.audio.play_at("bolt", at, -2.0, 0.4)
+	lv.ground_impact(at, 1.2)
+	lv.kick(0.35)
+	for d in _round(at, FIRE_R):
+		_blow(d, 34.0, at, 2.0, "down" if not d.heavy() else "", 26.0)
+		ail(d, "fire", 6.0)
+	if not _in_water(at):
+		lv.loose.burn(at, 1.5, 3.5)
+	lv.loose.blast(at, FIRE_R, 13.0)
+	_felt("agni", at, FIRE_R)
+	if spots:
+		spots.burnt(at, FIRE_R)
+	lv.noise(at, SliceSenses.FIGHT)
+
+
+## The held click: his weapon takes fire, and whom it strikes burns.
+func _kindle(h: SliceHero) -> void:
+	burns = 14.0
+	h.play_action("Spell_Simple_Shoot", 1.3, 0.08)
+	SliceGodFx.sign_of(h, "agni", col("agni"))
+	lv.audio.play_at("ward", h.position, 0.0, 0.7)
+	lv.audio.play_at("bolt", h.position, -4.0, 0.5)
+	if is_instance_valid(_fire_fx):
+		_fire_fx.queue_free()
+	_fire_fx = Node3D.new()
+	lv.add_child(_fire_fx)
+	_fire_fx.add_child(SliceGlory.tail(0.62, 60, 0.42))
+	SliceGlory.shine(_fire_fx, h.arsenal.hot_end(), Color(1.0, 0.52, 0.18), 3.0, 7.0)
+	SliceGlory.put(_fire_fx, SliceGlory.quad(1.5), SliceGlory._glow(Color(1.0, 0.42, 0.10, 0.6)))
+	var b := SliceBits.of(lv)
+	b.wave(h.position, 2.6, Color(2.2, 0.6, 0.08), 0.4, true, 0.8)
+	b.throw("glow", 40, h.arsenal.hot_end(), {"spread": 180.0, "speed": [1.5, 6.0], "fall": -1.5, "drag": 2.6, "life": [0.3, 0.8], "size": [0.05, 0.14], "long": 1.2, "colours": [Color(3.0, 1.6, 0.4), Color(2.8, 0.8, 0.1)]})
+	lv.hud.toast("Your weapon burns")
+
+
+## Fire goes from one who burns to those who stand too near.
+func _tick_fire(dt: float) -> void:
+	_spread += dt
+	if _spread < 0.7:
+		return
+	_spread = 0.0
+	for a in _ails.duplicate():
+		if a.what == "fire" and _alive(a.who):
+			for d in _round(a.who.position, 1.5):
+				if d != a.who and not has(d, "fire") and randf() < 0.45:
+					ail(d, "fire", 4.0)
+
+
+# ------------------------------------------------------------------ the Ashvins: the twin
+func _plan_ashvins(h: SliceHero) -> void:
+	aim.point(REACH.ashvins, 1.2)
+	var p: Vector3 = lv.world.collide(aim.spot, 0.5).p
+	aim.spot = Vector3(p.x, aim.spot.y, p.z)
+	if absf(aim.spot.y - h.position.y) > 6.0 or lv.world.water_over(lv.ground([aim.spot.x, aim.spot.z])) > 1.0:
+		aim.ok = false
+		why = "He cannot stand there"
+	aim.prey = _round(aim.spot, 9.0)
+
+
+func _show_ashvins(_h: SliceHero) -> void:
+	aim.area("ring", aim.spot, {"far": 1.1})
+	aim.lines([[_h.position + Vector3(0, 0.9, 0), aim.spot + Vector3(0, 0.9, 0)]], 0.12)
+
+
+func _cast_ashvins(h: SliceHero) -> bool:
+	_use_ashvins(h, aim.dir)
+	_twin_t = TWIN_SECS
+	_twin_goal = aim.spot
+	_twin_foe = null
+	_twin_look = 0.35
+	_spared.clear()
+	return false # he comes without a sound: the twin is what they notice
+
+
+func _change_places(h: SliceHero) -> void:
+	var there := twin.position
+	for p in [there, h.position]:
+		SliceBits.of(lv).star(p + Vector3(0, 1.2, 0), 1.8, Color(2.8, 2.0, 0.9), 0.2)
+		SliceBits.of(lv).throw("glow", 40, p + Vector3(0, 1, 0), {"spread": 180.0, "speed": [1.0, 5.0], "round": 0.4, "high": 0.8, "fall": -0.6, "drag": 2.2, "life": [0.4, 1.0], "size": [0.03, 0.08], "colours": [Color(3.0, 2.2, 0.8), Color(3.0, 2.8, 2.0)]})
+	SliceGodFx.stroke(lv, h.position + Vector3(0, 1.1, 0), there + Vector3(0, 1.1, 0), 0.2, col("ashvins"), 0.4, 0)
+	twin.position = h.position
+	(twin as SliceVanara).facing = h.facing
+	_twin_goal = Vector3.INF
+	h.position = lv.world.collide(there, 0.5).p
+	h.mover.place(h.position)
+	lv.audio.play_at("ward", h.position, -2.0, 1.6)
+
+
+func _drop_twin() -> void:
+	super._drop_twin()
+	if lv:
+		for d in lv.demons:
+			if is_instance_valid(d) and d.lured:
+				d.lured = null
+	_twin_hits.clear()
+	_twin_foe = null
+
+
+## A blow that was meant for Angada: it costs the twin some of his time.
+func lure_hit(dmg: float) -> void:
+	if not is_instance_valid(twin):
+		return
+	_twin_t -= dmg * 0.07
+	SliceBits.of(lv).throw("glow", 16, twin.position + Vector3(0, 1.1, 0), {"spread": 180.0, "speed": [2.0, 6.0], "fall": 6.0, "drag": 2.0, "life": [0.3, 0.7], "size": [0.03, 0.07], "colours": [Color(3.0, 2.2, 0.8)]})
+	lv.audio.play_at("hit1", twin.position, -4.0, 1.5)
+	if (twin as SliceVanara).action == "":
+		(twin as SliceVanara).play_action("Hit_Chest", 1.4, 0.05)
+
+
+## Whoever Angada himself strikes turns on him for a while.
+func struck(_h: SliceHero, _c: Dictionary) -> void:
+	pass
+
+
+func share(d: SliceDemon, c: Dictionary) -> float:
+	if is_instance_valid(twin) and not c.get("gift", false):
+		_spared[d] = 3.0
+		d.lured = null
+	return super.share(d, c)
+
+
+func _tick_twin(dt: float) -> void:
+	if not is_instance_valid(twin):
+		twin = null
+		return
+	var v := twin as SliceVanara
+	_twin_t -= dt
+	if _twin_t <= 0.0:
+		_drop_twin()
+		return
+	for q in lv.bolts:
+		if q.dmg > 0.0 and q.node.global_position.distance_to(v.position + Vector3(0, 1.0, 0)) < 0.9:
+			q.life = 0.0
+			lure_hit(q.dmg)
+	for d in _spared.keys():
+		_spared[d] -= dt
+		if _spared[d] <= 0.0 or not is_instance_valid(d):
+			_spared.erase(d)
+	_twin_look -= dt
+	if _twin_look <= 0.0:
+		_twin_look = 0.4
+		_draw_eyes(v)
+	for d in lv.demons: # they think they see Angada
+		if is_instance_valid(d) and d.lured == v:
+			d.lost = 0.0
+			d.aware = 1.0
+			d.known = v.position
+	# his blows land a moment after they begin
+	for q in _twin_hits.duplicate():
+		q.t -= dt
+		if q.t <= 0.0:
+			_twin_hits.erase(q)
+			if _alive(q.who) and q.who.position.distance_to(v.position) < 2.6 + q.who.radius:
+				_blow(q.who, 17.0, v.position, 1.0, "", 9.0)
+				SliceBits.of(lv).star(q.who.position + Vector3(0, 1.1, 0), 0.7, Color(3.0, 2.1, 0.8), 0.12)
+				lv.audio.play_at("hit0", q.who.position, -3.0, 1.1)
+	_twin_cd -= dt
+	var before := v.position
+	var speed := 0.0
+	var way := Vector3.ZERO
+	if _twin_goal != Vector3.INF: # first to the place he was sent to
+		way = (_twin_goal - v.position) * Vector3(1, 0, 1)
+		if way.length() < 0.35:
+			_twin_goal = Vector3.INF
+		speed = 6.5
+	elif _alive(_twin_foe):
+		way = (_twin_foe.position - v.position) * Vector3(1, 0, 1)
+		var near := _twin_foe.radius + 1.25
+		if way.length() > near + 0.35:
+			speed = 5.4
+		elif _twin_cd <= 0.0 and v.action == "":
+			_twin_cd = 0.85
+			v.play_action(["Sword_Regular_A", "Sword_Regular_B", "Sword_Attack"][randi() % 3], 1.45, 0.05)
+			_twin_hits.append({"t": 0.28, "who": _twin_foe})
+			lv.audio.play_at("swing0", v.position, -8.0, 1.1)
+	if way.length() > 0.05:
+		v.turn_towards(way, dt, 14.0)
+	if speed > 0.0 and way.length() > 0.05 and _twin_goal.y != -INF:
+		if v.action != "" and _twin_goal == Vector3.INF:
+			speed = 0.0
+		var p: Vector3 = lv.world.walk(before, before + way.normalized() * minf(speed * dt, way.length()), 0.45).p
+		v.position = Vector3(p.x, before.y, p.z)
+		if (v.position - before).length() < speed * dt * 0.15 and speed > 0.0 and _twin_goal != Vector3.INF:
+			_twin_stuck += dt
+			if _twin_stuck > 0.8:
+				_twin_goal = Vector3.INF
+				_twin_stuck = 0.0
+		else:
+			_twin_stuck = 0.0
+	var y: float = lv.world.floor_at(v.position + Vector3(0, 0.1, 0), 0.6, false).y
+	v.position.y = move_toward(v.position.y, maxf(y, SliceCountry.WATER - 0.9), dt * (9.0 if y < v.position.y else 14.0))
+	if v.action == "":
+		var went := (v.position - before).length() / maxf(dt, 0.0001)
+		v.play_clip("Run" if went > 1.0 else "Idle", 0.15, clampf(went / 5.0, 0.6, 1.5) if went > 1.0 else 1.0)
+	v.tick_common(dt)
+
+var _twin_stuck := 0.0
+
+
+## Who sees him, comes for him; and he picks whom to strike.
+func _draw_eyes(v: SliceVanara) -> void:
+	var h := lv.hero
+	_twin_foe = null
+	for d in lv.demons:
+		if not _alive(d) or d.look.has("friend"):
+			continue
+		var far: float = d.position.distance_to(v.position)
+		var sees: bool = far < 13.0 and lv.world.sees(d.eye(), v.position + Vector3(0, 1.2, 0))
+		if sees and not _spared.has(d) and _twin_goal == Vector3.INF:
+			if d.unaware():
+				d.known = v.position
+				d.rouse(false)
+			if d is SliceBoss or not d.unaware():
+				# a boss looks from one to the other
+				d.lured = v if not d is SliceBoss or fmod(lv.elapsed, 11.0) < 7.0 else null
+		elif far > 17.0 or _spared.has(d):
+			d.lured = null
+		if far < 9.0 and not d.unaware() and absf(d.position.y - v.position.y) < 1.6 and (_twin_foe == null or far < _twin_foe.position.distance_to(v.position)):
+			_twin_foe = d
+	if _twin_foe and _twin_foe.position.distance_to(h.position) < 0.5:
+		_twin_foe = null
+
+
+## The star over the head of the one who is Angada just now, and how long the other stays.
+func _tick_star(h: SliceHero) -> void:
+	var on: bool = now() == "ashvins" or is_instance_valid(twin)
+	if on and _own == null:
+		_own = SliceTwinStar.new()
+		add_child(_own)
+	if _own:
+		_own.visible = on and not h.dead and h.visible
+		_own.global_position = h.position + Vector3(0, 2.45, 0)
+		_own.left(clampf(_twin_t / TWIN_SECS, 0.0, 1.0) if is_instance_valid(twin) else -1.0)
+
+
+# ------------------------------------------------------------------ Varuna: ice
+func _plan_varuna(_h: SliceHero) -> void:
+	aim.point(REACH.varuna, 0.0)
+	aim.prey = _round(aim.spot, ICE_R)
+
+
+func _show_varuna(_h: SliceHero) -> void:
+	aim.area("ring", aim.spot, {"far": ICE_R})
+
+
+func _cast_varuna(h: SliceHero) -> bool:
+	var at := aim.spot
+	var b := SliceBits.of(lv)
+	lv.audio.play_at("ward", at, 1.0, 1.8)
+	lv.audio.play_at("hit1", at, -3.0, 1.9)
+	b.star(at + Vector3(0, 0.6, 0), 2.6, Color(1.4, 2.4, 3.0), 0.2)
+	b.wave(at + Vector3(0, 0.12, 0), ICE_R * 1.1, Color(0.9, 1.7, 2.2), 0.5, true, 0.9)
+	b.throw("puff", 44, at + Vector3(0, 0.3, 0), {"spread": 88.0, "speed": [2.0, 9.0], "out": [2.0, 7.0], "round": 0.6, "fall": -0.1, "drag": 2.6, "life": [0.6, 1.4], "size": [0.16, 0.42], "colours": [Color(0.86, 0.96, 1.0), Color(0.7, 0.88, 0.98)]})
+	b.throw("glow", 50, at + Vector3(0, 0.4, 0), {"spread": 180.0, "speed": [0.4, 2.5], "round": ICE_R * 0.8, "high": 1.5, "fall": 0.5, "drag": 1.0, "life": [1.0, 2.6], "size": [0.02, 0.05], "colours": [Color(1.8, 2.6, 3.0)]})
+	SliceGlory.sheet(lv, at, aim._drape(at, ICE_R + 0.8), ICE_R, 5.5)
+	var spots_ := []
+	for i in 34: # it stands up in spikes along its rim, pointing outwards
+		var a := TAU * (i + randf() * 0.7) / 34.0
+		var way := Vector3(sin(a), 0, cos(a))
+		var p := at + way * ICE_R * randf_range(0.84, 1.03)
+		p.y = lv.world.floor_at(p + Vector3(0, 0.8, 0), 0.3, false).y
+		if p.y > SliceCountry.WATER - 0.05 and absf(p.y - at.y) < 2.0:
+			spots_.append([p, randf_range(0.35, 1.05), 0.22 + randf() * 0.12, way * randf_range(0.2, 0.6)])
+	SliceGodFx.frost(lv, spots_, 5.0)
+	const STEP := 1.65
+	for j in range(-3, 4): # the same circle on water: plates he can walk on
+		for i in range(-3, 4):
+			var p := at + Vector3((i + 0.5 * (absi(j) % 2)) * STEP, 0, j * STEP * 0.87)
+			if Vector2(p.x - at.x, p.z - at.z).length() < ICE_R and lv.height_at(p.x, p.z) < SliceCountry.WATER - 0.2:
+				_floe(p, randf() * TAU)
+	for d in aim.prey:
+		if has(d, "fire"):
+			_cure(d, "fire")
+		ail(d, "ice", 6.0)
+		if _alive(d) and not d is SliceBoss:
+			d.hp = maxf(1.0, d.hp - 6.0)
+	_felt("varuna", at, ICE_R)
+	return true
+
+
+func has(d: SliceDemon, what: String) -> bool:
+	return _frozen.has(d) if what == "ice" else super.has(d, what)
+
+
+func ail(d: SliceDemon, what: String, secs: float) -> void:
+	if what != "ice":
+		return super.ail(d, what, secs)
+	if d.dead or _frozen.has(d):
+		return
+	var part: bool = d is SliceBoss # of a boss only the feet are caught
+	if part and _boss_rest.get("ice", 0.0) > 0.0:
+		return
+	var tall: float = 1.1 if part else d.tall() * 1.04
+	if part:
+		_boss_rest.ice = 9.0
+		d.strain += 30.0
+		secs = 4.0
+	elif d.heavy():
+		secs *= 0.65
+	if not part:
+		d.stop_action()
+		d._leave_ground_marks()
+		d.seized = true
+		d._slide = Vector3.ZERO
+	_frozen[d] = {"t": secs, "at": d.position, "part": part, "fx": SliceGodFx.shell(d, maxf(d.radius * (1.5 if part else 1.25), 0.6), tall)}
+
+
+func _cure(d: SliceDemon, what: String) -> void:
+	if what == "ice":
+		_thaw(d)
+	else:
+		super._cure(d, what)
+
+
+func _thaw(d: Variant) -> void:
+	if not _frozen.has(d):
+		return
+	var f: Dictionary = _frozen[d]
+	_frozen.erase(d)
+	if is_instance_valid(f.fx):
+		f.fx.queue_free()
+	if not is_instance_valid(d):
+		return
+	d.anim.speed_scale = 1.0
+	if f.part or d.dead:
+		return
+	d.seized = false
+	if d.unaware(): # he does not forget who did this
+		d.rouse()
+	d._set_state("chase")
+	d.cd = randf_range(0.6, 1.2)
+	SliceBits.of(lv).throw("shard", 16, d.position + Vector3(0, 0.6, 0), {"spread": 70.0, "speed": [1.0, 4.0], "round": 0.5, "high": 1.0, "fall": 13.0, "life": [0.5, 0.9], "size": [0.08, 0.2], "spin": 2.0, "floor": d.position.y + 0.03, "colours": [Color(0.7, 0.92, 1.0), Color(0.5, 0.78, 0.95)]})
+
+
+func _tick_ice(dt: float) -> void:
+	for d in _frozen.keys():
+		if not is_instance_valid(d) or d.dead:
+			_thaw(d)
+			continue
+		var f: Dictionary = _frozen[d]
+		f.t -= dt
+		d.position = Vector3(f.at.x, d.position.y if f.part else f.at.y, f.at.z) # nobody moves him, and he moves nothing
+		if not f.part:
+			d.anim.speed_scale = 0.0
+			d.fly = Vector3.ZERO
+			d._slide = Vector3.ZERO
+			d.seized = true
+		if f.t < 0.9 and is_instance_valid(f.fx): # it creaks before it breaks
+			f.fx.position = Vector3(sin(f.t * 70.0), 0, cos(f.t * 61.0)) * 0.035
+		if f.t <= 0.0:
+			_thaw(d)
+
+
+# ------------------------------------------------------------------ Vishvakarma: stone
+const SIDE := 1.9
+
+func stones() -> Array:
+	return _made.filter(func(m): return not m.ice)
+
+
+func _plan_vishvakarma(h: SliceHero) -> void:
+	aim.point(REACH.vishvakarma, 0.0)
+	var p := aim.spot
+	for m in stones(): # pointing at one of his own: a click takes it away
+		if Vector2(p.x, p.z).distance_to(m.box.c) < SIDE * 0.62:
+			aim.spot = Vector3(m.box.c.x, m.box.y1, m.box.c.y)
+			_take_back = m
+			return
+	_take_back = {}
+	var land := lv.height_at(p.x, p.z)
+	var on := aim.on_top(p).y
+	aim.spot.y = maxf(land, SliceCountry.WATER)
+	if on > aim.spot.y + 0.8:
+		aim.ok = false
+		why = "Something stands there"
+	elif absf(aim.spot.y - h.position.y) > 7.0:
+		aim.ok = false
+		why = "Too far up or down"
+
+var _take_back := {}
+
+
+func _show_vishvakarma(_h: SliceHero) -> void:
+	aim.area("ring", aim.spot if _take_back.is_empty() else Vector3(aim.spot.x, lv.height_at(aim.spot.x, aim.spot.z), aim.spot.z), {"far": 1.5})
+	if _ghost == null:
+		_ghost = _block(1.0, true)
+		lv.add_child(_ghost)
+	_ghost.visible = _take_back.is_empty()
+	var high: float = HEIGHTS[height]
+	_ghost.global_position = aim.spot
+	_ghost.rotation.y = atan2(aim.dir.x, aim.dir.z)
+	_ghost.scale = _ghost.scale.lerp(Vector3(1, high, 1), 0.35)
+	(_ghost.get_child(0) as MeshInstance3D).material_override.set_shader_parameter("col", col() if aim.ok else Color(0.5, 0.5, 0.52))
+	lv.tip = "Click: take it back" if not _take_back.is_empty() else "Mouse wheel: %s   (%d of %d stones)" % [["low", "middle", "high"][height], mini(stones().size(), STONES), STONES]
+
+
+func _hide_ghost() -> void:
+	if is_instance_valid(_ghost):
+		_ghost.queue_free()
+	_ghost = null
+
+
+const GHOST := """
+shader_type spatial;
+render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled;
+uniform vec4 col : source_color = vec4(1.0);
+void fragment() {
+	vec2 e = min(UV2, 1.0 - UV2);
+	float edge = smoothstep(0.05, 0.02, min(e.x, e.y));
+	float run = smoothstep(0.8, 1.0, fract(UV2.y * 3.0 - TIME * 0.8));
+	ALBEDO = mix(col.rgb, vec3(1.0), 0.3 * edge) * 1.3;
+	ALPHA = clamp(edge * 0.95 + 0.20 + run * 0.18, 0.0, 1.0);
+}
+"""
+
+static var _ghost_shader: Shader
+
+
+## A cut block with a plinth and a bronze-bound cap, as an architect would leave it. Its foot lies at 0.
+func _block(high: float, ghost := false) -> Node3D:
+	var n := Node3D.new()
+	if ghost:
+		if _ghost_shader == null:
+			_ghost_shader = Shader.new()
+			_ghost_shader.code = GHOST
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var s := SIDE * 0.5
+		var c := [Vector3(-s, 0, -s), Vector3(s, 0, -s), Vector3(s, 0, s), Vector3(-s, 0, s)]
+		var up := Vector3(0, high, 0)
+		for i in 4:
+			var a: Vector3 = c[i]
+			var b: Vector3 = c[(i + 1) % 4]
+			for q in [[a, 0, 0], [b, 1, 0], [b + up, 1, 1], [a, 0, 0], [b + up, 1, 1], [a + up, 0, 1]]:
+				st.set_uv2(Vector2(q[1], q[2]))
+				st.add_vertex(q[0])
+		for q in [[0, 0, 0], [1, 1, 0], [2, 1, 1], [0, 0, 0], [2, 1, 1], [3, 0, 1]]:
+			st.set_uv2(Vector2(q[1], q[2]))
+			st.add_vertex(c[q[0]] + up)
+		var m := ShaderMaterial.new()
+		m.shader = _ghost_shader
+		SliceGlory.put(n, st.commit(), m)
+		return n
+	var deep := 0.8
+	var body := _slab(Vector3(SIDE - 0.14, high + deep - 0.2, SIDE - 0.14), Color(0.92, 0.84, 0.72))
+	body.position.y = (high - deep - 0.2) * 0.5
+	n.add_child(body)
+	var cap := _slab(Vector3(SIDE, 0.2, SIDE), Color(1.0, 0.95, 0.84))
+	cap.position.y = high - 0.1
+	n.add_child(cap)
+	var gold := StandardMaterial3D.new()
+	gold.albedo_color = Color(0.86, 0.60, 0.22)
+	gold.metallic = 0.75
+	gold.roughness = 0.35
+	gold.emission_enabled = true
+	gold.emission = Color(1.0, 0.66, 0.24)
+	gold.emission_energy_multiplier = 2.2
+	n.set_meta("gold", gold)
+	for y in [high - 0.27, 0.28]:
+		var ring := _slab(Vector3(SIDE - 0.06, 0.09, SIDE - 0.06), Color.WHITE)
+		ring.material_override = gold
+		ring.position.y = y
+		n.add_child(ring)
+	for i in 4: # his sign on each side
+		var q := MeshInstance3D.new()
+		q.mesh = SliceGlory.quad(0.8)
+		var m := StandardMaterial3D.new()
+		m.albedo_texture = load("res://slice/ui/icons/gods/vishvakarma.svg")
+		m.albedo_color = Color(0.95, 0.66, 0.26)
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+		m.alpha_scissor_threshold = 0.4
+		m.emission_enabled = true
+		m.emission = Color(1.0, 0.6, 0.2) * 0.35
+		q.material_override = m
+		q.set_meta("dressed", true)
+		q.rotation.y = TAU * i / 4.0
+		q.position = Vector3(0, high * 0.5, 0) + Vector3(sin(q.rotation.y), 0, cos(q.rotation.y)) * (SIDE * 0.5 - 0.06)
+		n.add_child(q)
+	return n
+
+
+func _cast_vishvakarma(h: SliceHero) -> bool:
+	if not _take_back.is_empty():
+		_crumble(_take_back)
+		return true
+	var p := aim.spot
+	var high: float = HEIGHTS[height]
+	var land := lv.height_at(p.x, p.z)
+	if p.y - land > 0.1: # it stands on the bed of the water
+		high += p.y - land
+		p.y = land
+	var all := stones().filter(func(m): return not m.has("doom"))
+	if all.size() >= STONES:
+		all[0].doom = 0.9
+		all[0].t = 5.0
+	var n := _block(high)
+	lv.add_child(n)
+	var yaw := atan2(aim.dir.x, aim.dir.z)
+	n.position = p - Vector3(0, high, 0)
+	n.rotation.y = yaw
+	var b := lv.world.add_box(Vector2(p.x, p.z), Vector2.ONE * SIDE * 0.5, yaw, p.y - 0.6, p.y + 0.02)
+	_made.append({"box": b, "node": n, "t": 99.0, "ice": false, "low": p.y, "high": high, "age": 0.0})
+	var bits := SliceBits.of(lv)
+	bits.wave(p + Vector3(0, 0.1, 0), 2.6, Color(1.6, 1.1, 0.45), 0.4, true, 0.8)
+	bits.throw("shard", 30, p + Vector3(0, 0.1, 0), {"spread": 60.0, "speed": [2.0, 6.5], "out": [1.0, 3.0], "round": 1.1, "fall": 15.0, "life": [0.5, 1.1], "size": [0.07, 0.24], "spin": 2.0, "floor": p.y + 0.03, "colours": [Color(0.46, 0.38, 0.28), Color(0.3, 0.24, 0.18)]})
+	bits.throw("puff", 26, p + Vector3(0, 0.2, 0), {"spread": 80.0, "speed": [1.0, 4.0], "out": [1.0, 3.0], "round": 1.1, "fall": -0.2, "drag": 2.0, "life": [0.7, 1.5], "size": [0.25, 0.6], "colours": [Color(0.62, 0.54, 0.42), Color(0.5, 0.42, 0.32)]})
+	lv.audio.play_at("slam", p, 0.0, 0.7)
+	lv.kick(0.3)
+	for d in _round(p, 1.2, 1.6):
+		_blow(d, 22.0, p + (h.position - p) * 0.1, 3.0, "launch", 30.0)
+	_felt("vishvakarma", p, 1.5)
+	return true
+
+
+func _tick_stones(dt: float) -> void:
+	var h := lv.hero
+	for m in stones():
+		if not is_instance_valid(m.node):
+			continue
+		m.age += dt
+		if m.age < 0.7:
+			var k := clampf(m.age / 0.38, 0.0, 1.0)
+			var up: float = 1.0 - pow(1.0 - k, 2.6)
+			var top: float = m.low + m.high * up
+			var q: Vector2 = m.box.local(h.position).abs()
+			if q.x < SIDE * 0.5 + 0.25 and q.y < SIDE * 0.5 + 0.25 and h.mover.state != "climb" and h.position.y < top + 0.05 and h.position.y > m.low - 0.6: # it lifts him
+				h.mover.pos.y = top
+				h.position.y = top
+				h.mover.vel.y = maxf(h.mover.vel.y, 0.0)
+			m.box.y1 = top
+			m.node.position.y = m.low - m.high * (1.0 - up)
+			(m.node.get_meta("gold") as StandardMaterial3D).emission_energy_multiplier = lerpf(2.2, 0.35, clampf(m.age / 0.7, 0, 1))
+		if m.has("doom"): # it shakes before it falls
+			m.doom -= dt
+			m.node.rotation.z = sin(m.age * 55.0) * 0.012
+			if randf() < dt * 20.0:
+				SliceBits.of(lv).throw("shard", 2, m.node.position + Vector3(0, m.high * 0.7, 0), {"spread": 90.0, "speed": [0.5, 2.0], "round": 0.9, "fall": 13.0, "life": [0.6, 0.9], "size": [0.05, 0.14], "colours": [Color(0.5, 0.42, 0.32)]})
+			if m.doom <= 0.0:
+				_crumble(m)
+
+
+func _crumble(m: Dictionary) -> void:
+	if not m in _made:
+		return
+	var at := Vector3(m.box.c.x, m.low, m.box.c.y)
+	var b := SliceBits.of(lv)
+	b.throw("shard", 60, at + Vector3(0, 0.1, 0), {"spread": 70.0, "speed": [0.5, 3.5], "round": 0.9, "high": m.high, "fall": 15.0, "drag": 0.3, "life": [0.8, 1.5], "size": [0.12, 0.42], "spin": 1.6, "floor": m.low + 0.05, "colours": [Color(0.72, 0.64, 0.52), Color(0.56, 0.48, 0.38), Color(0.85, 0.78, 0.66)]})
+	b.throw("puff", 30, at + Vector3(0, 0.3, 0), {"spread": 80.0, "speed": [0.6, 2.5], "round": 1.0, "high": m.high * 0.7, "fall": -0.1, "drag": 1.8, "life": [0.8, 1.7], "size": [0.3, 0.7], "colours": [Color(0.66, 0.58, 0.46)]})
+	lv.audio.play_at("slam", at, -4.0, 0.9)
+	_unmake(m)
+
+
+# ------------------------------------------------------------------ the Ocean: the tide
+func by_sea(p: Vector3) -> bool:
+	return lv.sea != null and lv.world.country.wet(p.x, p.z) > -20.0
+
+
+func _surge() -> SliceSurge:
+	for m in lv.missions:
+		if m is SliceSurge and not m.done and lv.hero.position.distance_to(Vector3(m.d.at[0], lv.hero.position.y, m.d.at[1])) < 16.0 and m.parts(lv.hero.position, aim.dir):
+			return m
+	return null
+
+
+func _plan_ocean(h: SliceHero) -> void:
+	aim.point(REACH.ocean, 1.0)
+	_band = {}
+	if _surge():
+		return
+	if not by_sea(h.position):
+		aim.ok = false
+		why = "Only by the sea: the Ocean must hear you"
+		return
+	var c := lv.world.country
+	var p := aim.spot
+	const E := 2.0
+	var out := Vector3(c.wet(p.x + E, p.z) - c.wet(p.x - E, p.z), 0, c.wet(p.x, p.z + E) - c.wet(p.x, p.z - E))
+	out = out.normalized() if out.length() > 0.01 else Vector3.LEFT
+	var shore := p
+	for i in 60: # from the place he points to, down to the water
+		if lv.height_at(shore.x, shore.z) < SliceCountry.WATER - 0.1:
+			break
+		shore += out * 0.5
+	if lv.height_at(shore.x, shore.z) >= SliceCountry.WATER - 0.1:
+		aim.ok = false
+		why = "The tide does not come so far"
+		return
+	var from := shore + out * 3.5
+	var far := clampf((p - from).length() + 3.0, 9.0, 26.0) if (p - from).dot(out) < 0.0 else 9.0
+	_band = {"from": Vector3(from.x, SliceCountry.WATER, from.z), "way": -out, "far": far}
+	var side := out.cross(Vector3.UP)
+	aim.prey = lv.demons.filter(func(d):
+		var to: Vector3 = d.position - from
+		return _alive(d) and to.dot(-out) > -2.0 and to.dot(-out) < far + d.radius and absf(to.dot(side)) < TIDE_WIDE * 0.5 + d.radius)
+
+var _band := {}
+
+
+func _show_ocean(h: SliceHero) -> void:
+	if not _band.is_empty():
+		aim.area("lane", _band.from, {"far": _band.far, "wide": TIDE_WIDE}, _band.way)
+	elif aim.ok:
+		aim.area("lane", h.position, {"far": 14.0, "wide": 3.4}, aim.dir)
+	else:
+		aim.area("ring", aim.spot, {"far": 2.0})
+
+
+func _cast_ocean(h: SliceHero) -> bool:
+	lv.audio.play_at("ward", h.position, 1.0, 0.6)
+	if _band.is_empty():
+		used.emit("ocean", h.position, aim.dir, 9.0)
+		return true
+	_end_tide()
+	_tide = _band.duplicate()
+	_tide.merge({"t": 0.0, "at": -9.0, "hit": {}, "node": null, "water": SliceCountry.WATER, "wash": 0.0})
+	lv.audio.play_at("swing2", _tide.from, 2.0, 0.3)
+	return true
+
+
+const DRAWN := 1.1 ## seconds in which the sea draws back
+const RUNS := 12.5 ## metres a second the wave runs
+
+## First the water goes out and drags at their feet, then it comes back, higher
+## than before, runs up the beach over them, and takes them with it as it sinks.
+func _tick_tide(dt: float) -> void:
+	if _tide.is_empty():
+		return
+	var q := _tide
+	var way: Vector3 = q.way
+	var side := way.cross(Vector3.UP)
+	q.t += dt
+	var b := SliceBits.of(lv)
+	const FOAM := [Color(0.86, 0.95, 0.95), Color(0.60, 0.82, 0.84)]
+	var low := 0.0
+	if q.t < DRAWN:
+		low = smoothstep(0.0, DRAWN, q.t)
+		for d in _in_band(q, -4.0, q.far * 0.6):
+			if not d is SliceBoss:
+				d._slide = d._slide.lerp(-way * 5.0, dt * 6.0) # the undertow
+				d.slowed = maxf(d.slowed, 0.3)
+	else:
+		low = 1.0 - smoothstep(DRAWN, DRAWN + 0.7, q.t)
+		if q.node == null:
+			q.node = SliceGlory.roller(lv, TIDE_WIDE * 1.15)
+			q.node.rotation.y = atan2(way.x, way.z)
+			lv.audio.play_at("slam", q.from, 0.0, 0.5)
+		var ends: float = q.far + 1.0
+		var slows := 1.0 - 0.75 * smoothstep(ends - 5.0, ends, q.at)
+		q.at += RUNS * slows * dt
+		var left: float = clampf((ends - q.at) / 3.0, -0.8, 1.0) if q.at < ends else -(q.at - ends) * 0.8
+		var p: Vector3 = q.from + way * minf(q.at, ends)
+		p.y = maxf(lv.height_at(p.x, p.z), q.water) - 0.15
+		q.node.global_position = q.node.global_position.lerp(p, 0.6) if q.t > DRAWN + 0.05 else p
+		q.node.global_position = Vector3(p.x, q.node.global_position.y, p.z)
+		SliceGodFx.sea_level(q.node, left, q.t - DRAWN + 0.25)
+		q.wash -= dt
+		if q.wash <= 0.0 and left > -0.2:
+			q.wash = 0.05
+			lv.kick(0.10)
+			for i in 3:
+				var at := p + side * randf_range(-0.5, 0.5) * TIDE_WIDE
+				b.throw("drop", 9, at + Vector3(0, 1.8, 0), {"dir": way + Vector3.UP, "spread": 34.0, "speed": [2.5, 7.5], "round": 0.7, "fall": 13.0, "life": [0.5, 1.1], "size": [0.05, 0.14], "long": 0.8, "colours": FOAM})
+				b.throw("puff", 2, at + way * 1.6 + Vector3(0, 0.3, 0), {"dir": way, "spread": 40.0, "speed": [1.0, 4.0], "round": 0.6, "fall": 1.0, "drag": 1.5, "life": [0.5, 1.0], "size": [0.25, 0.6], "colours": [Color(0.86, 0.95, 0.95)]})
+		for d in _in_band(q, q.at - 3.0, q.at + 1.6):
+			if not q.hit.has(d):
+				q.hit[d] = true
+				ail(d, "wet", 9.0)
+				_blow(d, 32.0, d.position - way, 2.4, "" if d is SliceBoss else "down", 40.0)
+				lv.audio.play_at("slam", d.position, -5.0, 1.0)
+			if not d is SliceBoss and q.at < ends: # it carries him up the beach
+				d._slide = way * RUNS * slows * (0.45 if d.heavy() else 0.8)
+		for r in lv.bolts:
+			var to: Vector3 = r.node.global_position - q.from
+			if absf(to.dot(way) - q.at) < 2.0 and absf(to.dot(side)) < TIDE_WIDE * 0.5 and to.y < 3.0:
+				r.life = 0.0
+		var h := lv.hero
+		var me := h.position - (q.from as Vector3)
+		if absf(me.dot(way) - q.at) < 1.6 and absf(me.dot(side)) < TIDE_WIDE * 0.5 and h.position.y < p.y + 2.0:
+			h.mover.shove(way * 5.0 * dt) # it knows him, and only pushes
+		if q.at > ends + 1.0: # and it sinks back, with whoever it holds
+			for d in q.hit:
+				if _alive(d) and not d is SliceBoss and not d.heavy():
+					d._slide = -way * 9.0
+			_felt("ocean", q.from + way * q.far * 0.5, q.far * 0.5 + 1.0)
+			return _end_tide()
+	_water(q.water - 0.95 * low + 0.35 * smoothstep(DRAWN + 0.3, DRAWN + 1.0, q.t) * (1.0 - smoothstep(DRAWN + 1.4, DRAWN + 2.4, q.t)))
+
+
+func _in_band(q: Dictionary, a: float, z: float) -> Array:
+	var side: Vector3 = (q.way as Vector3).cross(Vector3.UP)
+	return lv.demons.filter(func(d):
+		if not _alive(d) or _frozen.has(d):
+			return false
+		var to: Vector3 = d.position - q.from
+		return to.dot(q.way) > a and to.dot(q.way) < z and absf(to.dot(side)) < TIDE_WIDE * 0.5 + d.radius)
+
+
+func _water(y: float) -> void:
+	SliceCountry.WATER = y
+	if lv.sea:
+		lv.sea.position.y = y
+
+
+func _end_tide() -> void:
+	if _tide.is_empty():
+		return
+	_water(_tide.water)
+	if is_instance_valid(_tide.node):
+		_tide.node.queue_free()
+	_tide = {}

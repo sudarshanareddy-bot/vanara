@@ -40,6 +40,7 @@ var _look_t := 0.0
 var _air: SliceRain
 var _dome: SliceDome
 var _halo := -1.0
+var gust := 0.0 ## a wind that a god sends, on top of the weather's own
 
 
 # ------------------------------------------------------------------ the book
@@ -267,7 +268,7 @@ func _light_on(p: Vector3) -> float:
 
 
 func _send() -> void:
-	RenderingServer.global_shader_parameter_set("weather", Vector4(now.rain, wet, now.wind, now.night))
+	RenderingServer.global_shader_parameter_set("weather", Vector4(now.rain, wet, now.wind + gust, now.night))
 	if lv.plan.realm.dry > 0.0 or lv.plan.d.town: # no fireflies in a dead land or a street
 		var bare := now.duplicate()
 		bare.fireflies = 0.0

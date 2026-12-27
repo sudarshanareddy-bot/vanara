@@ -60,6 +60,7 @@ const LEASH := 34.0
 var lies := 0.0 ## seconds a silently slain one lies before he burns away
 var carried := false ## Angada has him over his head
 var slowed := 0.0 ## seconds his feet are hurt
+var lured: Node3D ## something else he takes for Angada: the Ashvins' twin (gifts/powers.gd)
 var _daze_for := 0.0
 var _found_body := false ## he looks for whoever did it
 var _eats := 0.0
@@ -218,6 +219,11 @@ func _new_look() -> void:
 
 
 ## Fights hand to hand, taking turns with the others.
+## Where the one stands whom he means to strike.
+func whom() -> Vector3:
+	return lured.global_position if is_instance_valid(lured) else level.hero.global_position
+
+
 func melee() -> bool:
 	return look.get("melee", false) if not look.is_empty() else kind == "grunt"
 
@@ -553,7 +559,7 @@ func tick(dt: float) -> void:
 	if position.y < SliceWorld.WATER - 1.2 and group != "boss":
 		return _drown()
 	var hero: SliceHero = level.hero
-	var to_hero := hero.global_position - global_position
+	var to_hero := whom() - global_position
 	var above := to_hero.y
 	to_hero.y = 0
 	var dist := to_hero.length()
@@ -1041,7 +1047,7 @@ func _another_blow() -> String:
 
 func _start_slam() -> void:
 	move_name = "slam"
-	target_pos = level.hero.global_position
+	target_pos = whom()
 	_set_state("windup")
 	_attack_clip("Sword_Regular_C" if kind == "brute" else "Overhead_Slam")
 	telegraph = SliceMark.new() # the same charcoal and embers as under a boss, as wide as the shock runs
@@ -1059,16 +1065,16 @@ func _nock(hero: SliceHero) -> void:
 	var to := skel.global_transform * skel.get_bone_global_pose(skel.find_bone("DEF-hand.L")).origin
 	arrow.global_transform = Transform3D(Basis(Quaternion(Vector3.UP, (to - from).normalized())), from)
 	if st_t < _windup() - 0.22:
-		target_pos = hero.global_position + Vector3(0, 0.95, 0)
+		target_pos = whom() + Vector3(0, 0.95, 0)
 
 
 func _strike(to_hero: Vector3, dist: float) -> void:
 	_set_state("strike")
-	var above := absf(level.hero.global_position.y - global_position.y)
+	var above := absf(whom().y - global_position.y)
 	if move_name == "throw":
 		move_name = "claw"
 		cd = randf_range(2.2, 3.6)
-		level.throw_stone(global_position + Vector3(0, 1.7, 0) + forward() * 0.4, level.hero.global_position + Vector3(0, 0.9, 0), dmg * 0.7)
+		level.throw_stone(global_position + Vector3(0, 1.7, 0) + forward() * 0.4, whom() + Vector3(0, 0.9, 0), dmg * 0.7)
 		level.audio.play_at("swing1", global_position, -6.0, 0.9)
 		return
 	cd = randf_range(0.9, 1.6) * (0.75 if enraged else 1.0) / level.fury_of(group)
@@ -1086,7 +1092,7 @@ func _strike(to_hero: Vector3, dist: float) -> void:
 		cd = randf_range(1.5, 2.4)
 		return
 	if kind == "spy":
-		level.spawn_bolt(global_position + Vector3(0, 1.4, 0) + forward() * 0.5, level.hero.global_position + Vector3(0, 1.0, 0), dmg)
+		level.spawn_bolt(global_position + Vector3(0, 1.4, 0) + forward() * 0.5, whom() + Vector3(0, 1.0, 0), dmg)
 		level.audio.play_at("bolt", global_position, -4.0)
 		cd = randf_range(1.8, 2.6)
 		return
@@ -1114,10 +1120,16 @@ func _strike(to_hero: Vector3, dist: float) -> void:
 	var hero: SliceHero = level.hero
 	var ang := rad_to_deg(forward().angle_to(to_hero.normalized())) if dist > 0.01 else 0.0
 	if dist < reach + 0.4 and ang < 80.0 and above < (3.2 if kind == "brute" else 2.3 if heavy() else 1.8):
+		if is_instance_valid(lured):
+			level.gifts.lure_hit(dmg)
+			return
 		hero.take_hit(dmg * (1.25 if enraged else 1.0) * level.fury_of(group), global_position)
 
 
 func hero_hit(amount: float) -> void:
+	if is_instance_valid(lured):
+		level.gifts.lure_hit(amount)
+		return
 	level.hero.take_hit(amount, global_position)
 
 
