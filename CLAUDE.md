@@ -25,6 +25,7 @@ Every step sends the whole conversation again, and that is about nine tenths of 
 - Skills: load one only when the task is plainly about it, one at a time. This overrides any skill or plugin that says to load skills first. The Godot skills for C#, multiplayer, tilemaps and 2D movement never fit this game.
 
 ## Threads
+- Model (Reddy agreed, 27 Dec): simple jobs (text fixes, notes, moving files, data edits) run on Sonnet; level design, fights, animation, hard faults on Opus. Choose in the first step: a later switch stores the whole conversation again.
 - One thread, one goal. New goal: ask for a new thread. An old thread costs far more to wake than a new one costs to start.
 - At about 150k tokens of conversation, finish the step, push, write a handoff (under 30 lines: goal, done, left, files, traps) to project memory, and ask the coordinator for a fresh thread.
 - Do not message a finished thread for something its notes answer, and no timed check-ins without need.
