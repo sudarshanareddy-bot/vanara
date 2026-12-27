@@ -24,8 +24,8 @@ const FILES := "res://slice/characters/weapons/" ## <name>.glb takes the place o
 
 
 static func make(what: String) -> MeshInstance3D:
-	if not _kept.has(what) and ResourceLoader.exists(FILES + what + ".glb"):
-		var made := _from_file(FILES + what + ".glb")
+	if not _kept.has(what):
+		var made := _made_of(what)
 		if made:
 			_kept[what] = made
 	if not _kept.has(what):
@@ -41,14 +41,47 @@ static func make(what: String) -> MeshInstance3D:
 	return o
 
 
+## His file for this weapon, laid as the game holds it. The princes' bows are the same bow.
+static func _made_of(what: String) -> ArrayMesh:
+	var bow := what in ["bow", "kodanda", "unstrung"]
+	var file := FILES + ("bow" if bow and not ResourceLoader.exists(FILES + what + ".glb") else what) + ".glb"
+	if not ResourceLoader.exists(file):
+		return null
+	if what == "arrow": # in the file it stands on its feathers, in a fist its point looks down
+		return _from_file(file, Transform3D(Basis(Vector3.BACK, PI), Vector3(0, 0.26, 0)))
+	if not bow:
+		return _from_file(file)
+	var out := _from_file(file, Transform3D(Basis(Vector3.UP, -PI / 2))) # in the file its ends look to -X, in the hand towards him
+	if what == "kodanda" and out:
+		var tip := bow_tip()
+		var b := PolyArms.new()
+		b._rod([tip * Vector3(1, -1, 1), tip], [0.0028, 0.0028], Color(0.92, 0.88, 0.76), false, 4)
+		var string := b._mesh()
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, string.surface_get_arrays(0))
+		out.surface_set_material(out.get_surface_count() - 1, string.surface_get_material(0))
+	return out
+
+
+## Where the string is tied, above the grip (below it the same).
+static func bow_tip() -> Vector3:
+	return Vector3(0, 0.785, -0.088) if ResourceLoader.exists(FILES + "bow.glb") else Vector3(0, 0.70, -0.208)
+
+
+## The arrow that flies: feathers at 0, its point along +Y. Null if there is no file.
+static func flying_arrow() -> ArrayMesh:
+	if not _kept.has("flying"):
+		_kept["flying"] = _from_file(FILES + "arrow.glb") if ResourceLoader.exists(FILES + "arrow.glb") else null
+	return _kept["flying"]
+
+
 ## An artist's weapon as one mesh, every part where the file has it. Null if the file is empty.
-static func _from_file(file: String) -> ArrayMesh:
+static func _from_file(file: String, laid := Transform3D()) -> ArrayMesh:
 	var scene := (load(file) as PackedScene).instantiate()
 	var out := ArrayMesh.new()
 	for m: MeshInstance3D in SliceActor._all(scene, "MeshInstance3D"):
 		for i in (m.mesh.get_surface_count() if m.mesh else 0):
 			var st := SurfaceTool.new()
-			st.append_from(m.mesh, i, SliceCharacters._in_scene(m, scene))
+			st.append_from(m.mesh, i, laid * SliceCharacters._in_scene(m, scene))
 			st.commit(out)
 			out.surface_set_material(out.get_surface_count() - 1, m.get_active_material(i))
 	scene.free()

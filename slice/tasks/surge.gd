@@ -117,7 +117,7 @@ func tick(dt: float) -> bool:
 	elif lv.sea and lv.sea.dry(h.position.x, h.position.z) and h.position.y < SliceWorld.WATER:
 		_spray(h, dt)
 	if lv.sea and lv.sea.gap(1.0) < 0.5 and (h.mover.grounded() or h.mover.state == "swim"):
-		lv.tip = "[s_gift]  The Ocean opens the water before you" if lv.gifts.ready_share() >= 1.0 else "The sea has closed. In a moment the Ocean will hear you again"
+		lv.tip = "[s_gift]  Saagara opens the water before you" if lv.gifts.ready_share() >= 1.0 else "The sea has closed. In a moment Saagara will hear you again"
 	return true
 
 

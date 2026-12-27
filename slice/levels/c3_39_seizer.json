@@ -102,7 +102,7 @@
 			"id": "pools",
 			"title": "Her Pools",
 			"kicker": "CHAPTER THREE",
-			"goal": "Freeze her pools with Varuna's water",
+			"goal": "Freeze her pools with Varuna's rain",
 			"area": [-8, 50, 7],
 			"entry": [-8, 50],
 			"after": "shade2",

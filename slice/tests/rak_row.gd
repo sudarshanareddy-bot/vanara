@@ -5,10 +5,14 @@ extends Node3D
 ## Names are files of slice/poly/cast; name:weapon,name:weapon+left gives them something to hold.
 
 
+var _wide := 0
+
+
 func _ready() -> void:
 	var o := {"who": "", "out": "/tmp/row.png", "clip": "Idle", "at": "0.4", "turn": "0", "dist": "7", "high": "1.0", "gap": "1.6", "fov": "32"}
 	for a in OS.get_cmdline_user_args():
 		o[a.get_slice("=", 0)] = a.get_slice("=", 1)
+	_wide = int(o.get("wide", "0"))
 	var list: PackedStringArray = o.who.split(",")
 	for i in list.size():
 		var who := list[i].get_slice("*", 0).get_slice(":", 0)
@@ -141,7 +145,10 @@ func _save(to: String) -> void:
 	for k in 4:
 		await get_tree().process_frame
 	await RenderingServer.frame_post_draw
-	get_viewport().get_texture().get_image().save_png(to)
+	var im := get_viewport().get_texture().get_image() # wide=1100: a small picture is enough to judge by
+	if _wide > 0 and im.get_width() > _wide:
+		im.resize(_wide, im.get_height() * _wide / im.get_width(), Image.INTERPOLATE_LANCZOS)
+	im.save_png(to)
 
 
 func _near(cam: Camera3D, bone: String, from: float, up: float, dist: float) -> void:

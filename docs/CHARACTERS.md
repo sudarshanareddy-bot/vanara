@@ -46,7 +46,8 @@ The same way: `slice/characters/weapons/<name>.glb` takes the place of the weapo
 (`slice/poly/poly_arms.gd`), in every hand that carries it; without the file nothing changes.
 Names: `mace` (Angada's), `gada`, `khadga`, `spear`, `trident`, `parashu`, `club`, `staff`, `shield`,
 `sapling`, `sling`, `arrow`, `bow`, `kodanda`, `unstrung`. Real size in metres, the middle of the fist at the
-origin, the shaft along +Y, the edge along +X. Bows have not been tried as files yet.
+origin, the shaft along +Y, the edge along +X. `bow` is also used for `kodanda` and `unstrung` when they have no
+file; the code puts in the string. The arrow points up in its file and is turned in the fist and in flight.
 
 To see a new Angada in the real game, every movement from close by:
 `godot --fixed-fps 24 -- --blocky old-world --slice-model scene=running,air,roll,climb,swim,hanging,sitting,mace,heavy,spear,sling,close,bends out=/tmp`

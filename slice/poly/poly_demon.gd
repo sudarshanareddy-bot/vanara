@@ -72,4 +72,10 @@ static func paint(m: MeshInstance3D) -> void:
 			if was.normal_enabled:
 				mat.set_shader_parameter("bump_tex", was.normal_texture)
 				mat.set_shader_parameter("bump", was.normal_scale)
+			if was.metallic_texture:
+				mat.set_shader_parameter("parts", 1.0)
+				mat.set_shader_parameter("metal_tex", was.metallic_texture)
+			if was.emission_enabled and was.emission_texture:
+				mat.set_shader_parameter("ember", was.emission_energy_multiplier)
+				mat.set_shader_parameter("ember_tex", was.emission_texture)
 		m.set_surface_override_material(s, mat)

@@ -623,11 +623,27 @@ func _use_garuda(h: SliceHero, _dir: Vector3) -> float:
 	h.mover.lift = 0.6
 	h.poison = 0.0
 	if not is_instance_valid(_wing_fx):
-		_wing_fx = wing_pair(col("garuda"))
-		h.add_child(_wing_fx)
+		_wing_fx = wear_wings(h, col("garuda"))
 	SliceFx.burst(lv, h.position + Vector3(0, 1, 0), "gold", Vector3.UP, 1.4)
 	lv.audio.play_at("swing2", h.position, 2.0, 0.45)
 	return 0.0
+
+
+## The wings on his back: they grow out of his shoulder blades and go with his chest, whatever he does.
+static func wear_wings(h: SliceHero, c: Color) -> Node3D:
+	var n := wing_pair(c)
+	var sk := h.skel
+	var bone := sk.find_bone("DEF-spine.003")
+	var on := BoneAttachment3D.new()
+	on.name = "Wings"
+	on.bone_name = "DEF-spine.003"
+	sk.add_child(on)
+	var rest := sk.get_bone_global_rest(bone)
+	var arms := (sk.get_bone_global_rest(sk.find_bone("DEF-upper_arm.L")).origin + sk.get_bone_global_rest(sk.find_bone("DEF-upper_arm.R")).origin) * 0.5
+	n.transform = rest.affine_inverse() * Transform3D(Basis(), Vector3(0, arms.y - 0.06, rest.origin.z - 0.135)) # a finger deep in his back
+	on.add_child(n)
+	n.tree_exited.connect(on.queue_free)
+	return n
 
 
 ## Two broad wings of light, also used by the step "flight".

@@ -115,7 +115,7 @@
 			"id": "freeze",
 			"title": "Close the Bay",
 			"kicker": "CHAPTER THREE",
-			"goal": "Freeze the boats with Varuna's water",
+			"goal": "Freeze the boats with Varuna's rain",
 			"area": [-4, 59, 7],
 			"entry": [-4, 59],
 			"after": "oars",

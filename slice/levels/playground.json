@@ -12,8 +12,8 @@
 	"seed": 77,
 	"realm": "shore",
 	"land_look": {"thin": 0.3, "dread": 0.15, "low_a": [0.17, 0.24, 0.08], "low_b": [0.32, 0.37, 0.13]},
-	"courts": [[1, 78, 12, 14], [38, 119, 15, 15], [0, 119, 12, 11, 0], [-34, 145, 13, 16, 0], [-16, 19, 10, 10, 0], [-42, 16, 10, 9, 0], [26, 152, 9, 9, 0], [18, 12, 8, 8, 0]],
-	"land": {"middle": [0, 88], "half": [60, 104]},
+	"courts": [[1, 78, 12, 14], [38, 119, 15, 15], [0, 119, 12, 11, 0], [-34, 145, 13, 16, 0], [-16, 19, 10, 10, 0], [-42, 16, 10, 9, 0], [26, 152, 9, 9, 0], [18, 12, 8, 8, 0], [0, -31, 33, 24]],
+	"land": {"middle": [0, 64], "half": [60, 128]},
 	"spots": {
 		"mirrors": [[6, 115, -61.6], [-6, 121.5, 0]], "sunstone": [5, 121.5], "veil": [-11, 115.6, 80, 5], "spring": [3.5, 112],
 		"smoke": [-34, 141, 8, 3], "mill": [-44, 149, 215], "gate": [-34, 153, 0, 4], "boat": [-38, 67.5, -57, 67.5],
@@ -23,7 +23,7 @@
 	"boss": {"file": "mahaparshva", "at": [0, 163], "ring": 14.6, "burnt": 15.0, "goal": "Defeat Mahaparshva"},
 	"start": [0, 2],
 	"trail": [
-		[0, 2, 0, 2, 6], [0, 2, 0, 38, 3], [0, 38, 0, 38, 5],
+		[0, 2, 0, -12, 3], [-20, -44, 20, -44, 12], [-20, -24, 20, -24, 14], [0, 2, 0, 2, 6], [0, 2, 0, 38, 3], [0, 38, 0, 38, 5],
 		[0, 38, 38, 34, 2.6], [38, 34, 38, 34, 6],
 		[0, 38, -38, 36, 2.6], [-38, 36, -38, 36, 8],
 		[-38, 36, -28, 56, 2.6], [-28, 56, -28, 60, 4], [-28, 86, -28, 90, 4], [-28, 90, -30, 112, 3], [-30, 112, -30, 112, 8],
@@ -93,7 +93,7 @@
 		{"type": "marks", "id": "pg_wood", "title": "Dead wood", "goal": "Burn the dead wood with Agni's fire", "area": [-30, 111, 7], "entry": [-29, 109], "what": "timber", "by": "agni", "marks": [[-34, 107], [-26, 106], [-24, 113]]},
 		{"type": "marks", "id": "pg_banners", "title": "Black banners", "goal": "Burn the black banners with Surya's sunlight", "area": [0, 37, 10], "entry": [0, 34], "what": "black_banner", "by": "surya", "marks": [[-7, 30], [7, 41], [-7, 48]]},
 		{"type": "marks", "id": "pg_altars", "title": "Black altars", "goal": "Break the black altars with Surya's sunlight", "area": [0, 117, 7], "entry": [-2, 115], "what": "black_altar", "by": "surya", "marks": [[-6, 120], [4, 113]]},
-		{"type": "marks", "id": "pg_pools", "title": "Pools", "goal": "Freeze the pools with Varuna's water", "area": [-36, 36, 8], "entry": [-35, 35], "what": "pool", "by": "varuna", "marks": [[-32, 40], [-34, 31], [-40, 37]]},
+		{"type": "marks", "id": "pg_pools", "title": "Pools", "goal": "Freeze the pools with Varuna's rain", "area": [-36, 36, 8], "entry": [-35, 35], "what": "pool", "by": "varuna", "marks": [[-32, 40], [-34, 31], [-40, 37]]},
 		{"type": "marks", "id": "pg_high", "title": "Garlands in the gorge", "goal": "Reach the garlands: wings or raised stone", "area": [38, 76, 12], "entry": [38, 60], "what": "garland", "marks": [[38, 68, 3], [38, 76, 5], [38, 84, 7]]},
 		{"type": "marks", "id": "pg_sky", "title": "Garlands out of reach", "goal": "Reach the garlands: raise stones to climb on", "area": [26, 152, 9], "entry": [26, 147], "what": "garland", "marks": [[22, 152, 7.5], [27, 155, 8.2], [31, 151, 9]]},
 		{"type": "surge", "id": "pg_inlet", "title": "The inlet", "goal": "Cross the water: open it, freeze it or fly", "area": [-28, 58, 7], "entry": [-28, 58], "at": [-28, 61], "yaw": 0, "arms": [[12, 4]], "near": 16}

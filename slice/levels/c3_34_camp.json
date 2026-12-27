@@ -147,9 +147,9 @@
 			"entry": [6, 62.6],
 			"after": "stones",
 			"main": true,
-			"done": {"title": "Varuna's water", "lore": "Varuna, lord of the waters, was the father of Sushena. Sushena was the father of Tara."},
+			"done": {"title": "Varuna's rain", "lore": "Varuna, lord of the rain, was the father of Sushena. Sushena was the father of Tara."},
 			"gives": "varuna",
-			"says": "You dug with your own hands, and gave to everyone before you drank. So a king does. I am Varuna. The waters know you now.",
+			"says": "You dug with your own hands, and gave to everyone before you drank. So a king does. I am Varuna. The rain knows you now.",
 			"clear": [[6, 60, 8]]
 		},
 		{

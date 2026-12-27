@@ -393,7 +393,7 @@
 			"where": "Bala Kanda 17",
 			"picture": "council",
 			"view": [0.4, 0.5, 0.5],
-			"text": "The gods sent sons among the vanaras. Varuna, lord of waters, was the father of Sushena, the healer. Sushena's daughter was Tara, Angada's mother.\n\nSo Angada has Indra for a grandfather on one side and Varuna for a great-grandfather on the other."
+			"text": "The gods sent sons among the vanaras. Varuna, lord of rain, was the father of Sushena, the healer. Sushena's daughter was Tara, Angada's mother.\n\nSo Angada has Indra for a grandfather on one side and Varuna for a great-grandfather on the other."
 		},
 		"simhika": {
 			"title": "She Who Catches Shadows",
@@ -428,12 +428,12 @@
 			"text": "Shuka, the story goes, was a forest sage. The rakshasa Vajradamshtra hated him. When the sage Agastya came to eat, the rakshasa took on a false shape and had meat put into the food. Agastya cursed his host to become a rakshasa, and then, learning the truth, set an end to it: when he had seen Rama and spoken well of him to Ravana, he would be free."
 		},
 		"ocean": {
-			"title": "The Ocean Speaks",
+			"title": "Saagara, the Ocean, Speaks",
 			"tag": "Valmiki",
 			"where": "Yuddha Kanda 21 and 22",
 			"picture": "council",
 			"view": [0.4, 0.5, 0.6],
-			"text": "For three nights Rama waits on a bed of grass. Then he strings his bow, and the sea begins to smoke and boil. The Ocean himself rises, dark as a beryl, wearing red garlands and jewels. It is my nature, he says, to be deep and not to be crossed.\n\nHe tells Rama about Nala, son of Vishvakarma, who has his father's gift, and promises to bear what Nala builds. Nala says modestly that it is all true, but that nobody had asked him."
+			"text": "For three nights Rama waits on a bed of grass. Then he strings his bow, and the sea begins to smoke and boil. Saagara, the Ocean himself, rises, dark as a beryl, wearing red garlands and jewels. It is my nature, he says, to be deep and not to be crossed.\n\nHe tells Rama about Nala, son of Vishvakarma, who has his father's gift, and promises to bear what Nala builds. Nala says modestly that it is all true, but that nobody had asked him."
 		},
 		"quarrying": {
 			"title": "Trees and Mountain Tops",
@@ -454,10 +454,10 @@
 		"floating": {
 			"title": "Stones That Float",
 			"tag": "Later tradition",
-			"where": "The Ocean's promise, and Rama's name",
+			"where": "Saagara's promise, and Rama's name",
 			"picture": "search",
 			"view": [0.5, 0.5, 0.7],
-			"text": "In Valmiki the bridge holds because the Ocean promised to bear it, and because Nala is a master of his craft. Later tradition tells it with more tenderness: the stones floated because Rama's name was written on every one of them.\n\nPeople still write the name on bricks and stones today. Both stories are about the same thing. A stone alone sinks."
+			"text": "In Valmiki the bridge holds because Saagara, the Ocean, promised to bear it, and because Nala is a master of his craft. Later tradition tells it with more tenderness: the stones floated because Rama's name was written on every one of them.\n\nPeople still write the name on bricks and stones today. Both stories are about the same thing. A stone alone sinks."
 		},
 		"squirrel": {
 			"title": "The Squirrel's Stripes",

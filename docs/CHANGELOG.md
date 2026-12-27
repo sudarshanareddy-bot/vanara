@@ -2,6 +2,17 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
+## 0.41.0, "New Characters 1", 27 December
+**Every character made new by the other project, in the whole game.** 68 bodies and 10 weapons as files; Angada, his friends, the townspeople, the rakshasas, Ravana and Kumbhakarna.
+- **They all stand in the playground**, in six rows at their true height with their names. P goes there, O makes them stand, run or strike, I looks at the nearest one from close by. They do no harm.
+- **Surya**: the sun is gone after a moment. Only in the dark, with nobody where it lands, a smaller light stays 40 seconds.
+- **Saagara's wave** strikes every foe in the water, also those thrown down, the heavy and the frozen, and carries them along. Before, whoever was already in the air was passed over.
+- **Garuda's wings** sit on his back and move with it.
+- **Varuna is the god of rain, Saagara is the ocean**, wherever it can be read. Varuna's power is still ice, until Reddy decides.
+- Not played through again with the new bodies: the story levels, the fight with Kumbhakarna, the riders, the talks.
+- My choices: the 40 seconds, the order in the rows; the names on the ground.
+- For the artist: shine, metal and glowing eyes are read from the picture in the file; a bow file is turned by the code (`docs/CHARACTERS.md`). Checks: `half=wave | sun | wings | gallery`.
+
 
 ## 0.40.0, "Powers Playground 2", 27 December
 **The nine powers made new, in the playground only.** The story levels still have the older ones, until these are judged.

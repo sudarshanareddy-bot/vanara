@@ -16,9 +16,9 @@ const DOES := {
 	"vayu": "A gale: smoke, sails, arrows and foes go with it",
 	"agni": "Click: a ball of fire. Hold the click: your weapon burns",
 	"ashvins": "A twin who fights and draws their eyes. Press again to change places",
-	"varuna": "All within the circle freeze where they stand. Water bears you",
+	"varuna": "A freezing rain: all in the circle stand still in ice. Water bears you",
 	"vishvakarma": "Raise a stone where you point. Mouse wheel: how high. Four at most",
-	"ocean": "By the sea: the tide draws back, and comes in over them",
+	"ocean": "Saagara is the ocean. By the sea: the tide draws back, and comes in over them",
 	"garuda": "Wings, at once",
 }
 const SPOT := {
@@ -36,6 +36,7 @@ const SPOT := {
 var lv: SliceLevel
 var _row: Control
 var spots: SlicePlaygroundSpots
+var gallery: SlicePlaygroundGallery ## everybody of the game, to be looked at
 var night := false
 var _dark := false
 var _boss_t := 0.0 ## seconds until the boss may be woken again
@@ -56,6 +57,10 @@ func setup(level: SliceLevel) -> void:
 	lv.add_child(spots)
 	spots.setup(lv)
 	(lv.gifts as SlicePowers).spots = spots
+	if PolyGame.on:
+		gallery = SlicePlaygroundGallery.new()
+		lv.add_child(gallery)
+		gallery.setup(lv)
 
 
 func _unhandled_key_input(ev: InputEvent) -> void:
@@ -71,6 +76,15 @@ func _unhandled_key_input(ev: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	elif key == KEY_Y:
 		go_to([lv.plan.boss_at.x, lv.plan.boss_at.z - lv.plan.ring - 5.0, "Mahaparshva waits in the ring"])
+		get_viewport().set_input_as_handled()
+	elif key == KEY_P and gallery:
+		go_to(SlicePlaygroundGallery.ENTRY)
+		get_viewport().set_input_as_handled()
+	elif key == KEY_O and gallery and gallery.visible:
+		gallery.next()
+		get_viewport().set_input_as_handled()
+	elif key == KEY_I and gallery and gallery.visible:
+		gallery.look_closer(not gallery.closer)
 		get_viewport().set_input_as_handled()
 	elif key == KEY_N:
 		night = not night
@@ -92,6 +106,8 @@ func go_to(q: Array) -> void:
 	if lv.hero.dead or lv.in_scene():
 		return
 	_leave_boss()
+	if gallery:
+		gallery.look_closer(false)
 	(lv.gifts as SlicePowers).stop_aim()
 	lv.hero.mover.place(lv.ground(q) + Vector3(0, 0.2, 0))
 	lv.hero.position = lv.hero.mover.pos
@@ -242,7 +258,10 @@ func _draw_row() -> void:
 	if lv.hud._title_up(): # the name of the place has the word
 		return
 	var t := "1 to 9: choose a power.   [s_gift]  Aim, then click.   [code:k:%d]  Where to try it.   [code:k:%d]  The boss" % [KEY_T, KEY_Y]
-	_row.draw_rect(Rect2(_row.size.x * 0.5 - 395, 84, 790, 60), Color(SliceUi.SHADE, 0.55), true)
+	_row.draw_rect(Rect2(_row.size.x * 0.5 - 395, 84, 790, 86), Color(SliceUi.SHADE, 0.55), true)
 	SliceUi.draw_line(_row, Vector2(_row.size.x * 0.5 - 370, 106), t, f, 19, Color(SliceUi.IVORY, 0.85), 5)
 	var u := "[code:k:%d]  Day or night.   [code:k:%d]  Start afresh.   Right mouse button puts a power away" % [KEY_N, KEY_BACKSPACE]
 	SliceUi.draw_line(_row, Vector2(_row.size.x * 0.5 - 330, 134), u, f, 17, Color(SliceUi.IVORY, 0.7), 5)
+	if gallery:
+		var w := "[code:k:%d]  Gallery of every character. There:  [code:k:%d]  Look closer.   [code:k:%d]  Stand, run, strike" % [KEY_P, KEY_I, KEY_O]
+		SliceUi.draw_line(_row, Vector2(_row.size.x * 0.5 - 330, 160), w, f, 17, Color(SliceUi.IVORY, 0.85), 5)

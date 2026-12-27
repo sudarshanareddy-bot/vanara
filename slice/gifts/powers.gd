@@ -19,6 +19,8 @@ const WIND_ARC := 80.0
 const TWIN_SECS := 20.0
 const BLIND := 4.0
 const TIDE_WIDE := 11.0
+const TIDE_HALF := TIDE_WIDE * 0.575 ## how far to each side the water is seen, and takes hold
+const SUN_STAYS := 40.0 ## seconds a sun lights a dark place; anywhere else it is gone after the flash
 
 var aim: SliceAim
 var spots: SlicePlaygroundSpots ## mirrors, veils, sails and the like that answer to a power
@@ -312,12 +314,14 @@ func _cast_surya(h: SliceHero) -> bool:
 	SliceBits.of(lv).star(_path[0] + aim.dir * 0.5, 1.3, Color(3.0, 2.2, 0.9), 0.2)
 	SliceGlory.dawn_burst(lv, aim.spot, SUN_R)
 	var s := SliceGlory.sun(lv, end + Vector3(0, 1.0, 0), 5.2, 0.0, 22.0)
-	_suns.append({"n": s, "t": 12.0, "age": 0.0, "power": 9.0, "at": end + Vector3(0, 1.0, 0)})
+	var stays := in_dark() and _round(aim.spot, SUN_R).is_empty() # sent at somebody it only blinds him
+	_suns.append({"n": s, "t": SUN_STAYS if stays else 1.4, "age": 0.0, "power": 12.0 if stays else 9.0, "at": end + Vector3(0, 1.0, 0), "stays": stays})
 	if _suns.size() > 3:
 		_suns[0].t = minf(_suns[0].t, 0.5)
-	if _globe.is_empty():
-		_globe = SliceGlory.sun(lv, h.position + Vector3(0, 2.4, 0), 1.5, 0.0, 15.0)
-	_globe_t = 30.0
+	if in_dark():
+		if _globe.is_empty():
+			_globe = SliceGlory.sun(lv, h.position + Vector3(0, 2.4, 0), 1.1, 0.0, 15.0)
+		_globe_t = SUN_STAYS
 	lv.audio.play_at("ward", h.position, 1.0, 1.5)
 	lv.audio.play_at("bell", end, -4.0, 0.7)
 	lv.kick(0.12)
@@ -331,6 +335,11 @@ func _cast_surya(h: SliceHero) -> bool:
 	if spots:
 		spots.lit(_path, aim.spot, SUN_R)
 	return true
+
+
+## Is it dark where he is: night, or a cave?
+func in_dark() -> bool:
+	return lv.plan.realm.id == "cave" or float(lv.weather.now.get("night", 0.0)) > 0.4
 
 
 ## Light in the eyes: it hurts nobody, but he sees nothing for a while.
@@ -357,8 +366,9 @@ func _tick_suns(dt: float) -> void:
 		s.age += dt
 		var k: float = smoothstep(0.0, 0.35, s.age) * smoothstep(0.0, 1.0, s.t)
 		var burst: float = 1.0 + 0.7 * exp(-s.age * 3.0)
+		var small: float = lerpf(1.0, 0.42, smoothstep(0.6, 2.0, s.age)) if s.stays else 1.0 # what stays is a lamp, not a blaze
 		s.n.node.position = s.at + Vector3(0, minf(s.age * 0.5, 0.8) + 0.08 * sin(s.age * 1.7), 0)
-		s.n.node.scale = Vector3.ONE * maxf(k * burst, 0.01)
+		s.n.node.scale = Vector3.ONE * maxf(k * burst * small, 0.01)
 		s.n.disc.material_override.set_shader_parameter("k", k)
 		s.n.light.light_energy = s.power * k * burst * _night_share()
 		if s.t <= 0.0:
@@ -367,6 +377,8 @@ func _tick_suns(dt: float) -> void:
 	if _globe.is_empty():
 		return
 	_globe_t -= dt
+	if not in_dark(): # out in the open again it goes out
+		_globe_t = minf(_globe_t, 1.0)
 	var h := lv.hero
 	var to := h.position + Vector3(0, 2.35 + 0.07 * sin(lv.elapsed * 2.0), 0) - h.forward() * 0.45 + h.forward().cross(Vector3.UP) * 0.55
 	_globe.node.position = _globe.node.position.lerp(to, 1.0 - exp(-7.0 * dt))
@@ -1136,7 +1148,7 @@ func _plan_ocean(h: SliceHero) -> void:
 		return
 	if not by_sea(h.position):
 		aim.ok = false
-		why = "Only by the sea: the Ocean must hear you"
+		why = "Only by the sea: Saagara must hear you"
 		return
 	var c := lv.world.country
 	var p := aim.spot
@@ -1160,14 +1172,14 @@ func _plan_ocean(h: SliceHero) -> void:
 		if not _alive(d):
 			return false
 		var to: Vector3 = d.position - from
-		return to.dot(-out) > -2.0 and to.dot(-out) < far + d.radius and absf(to.dot(side)) < TIDE_WIDE * 0.5 + d.radius)
+		return to.dot(-out) > -2.0 and to.dot(-out) < far + d.radius and absf(to.dot(side)) < TIDE_HALF + d.radius)
 
 var _band := {}
 
 
 func _show_ocean(h: SliceHero) -> void:
 	if not _band.is_empty():
-		aim.area("lane", _band.from, {"far": _band.far, "wide": TIDE_WIDE}, _band.way)
+		aim.area("lane", _band.from, {"far": _band.far, "wide": TIDE_HALF * 2.0}, _band.way)
 	elif aim.ok:
 		aim.area("lane", h.position, {"far": 14.0, "wide": 3.4}, aim.dir)
 	else:
@@ -1234,21 +1246,22 @@ func _tick_tide(dt: float) -> void:
 				var at := p + side * randf_range(-0.5, 0.5) * TIDE_WIDE
 				b.throw("drop", 9, at + Vector3(0, 1.8, 0), {"dir": way + Vector3.UP, "spread": 34.0, "speed": [2.5, 7.5], "round": 0.7, "fall": 13.0, "life": [0.5, 1.1], "size": [0.05, 0.14], "long": 0.8, "colours": FOAM})
 				b.throw("puff", 2, at + way * 1.6 + Vector3(0, 0.3, 0), {"dir": way, "spread": 40.0, "speed": [1.0, 4.0], "round": 0.6, "fall": 1.0, "drag": 1.5, "life": [0.5, 1.0], "size": [0.25, 0.6], "colours": [Color(0.86, 0.95, 0.95)]})
-		for d in _in_band(q, q.at - 3.0, q.at + 1.6):
+		for d in _in_band(q, -6.0, q.at + 1.9): # all the water there is, not only its crest: nobody slips behind it
 			if not q.hit.has(d):
 				q.hit[d] = true
+				_thaw(d)
 				ail(d, "wet", 9.0)
 				_blow(d, 42.0, d.position - way, 2.4, "" if d is SliceBoss else "down", 40.0)
 				lv.audio.play_at("slam", d.position, -5.0, 1.0)
-			if not d is SliceBoss and q.at < ends: # it carries him up the beach
-				d._slide = way * RUNS * slows * (0.45 if d.heavy() else 0.8)
+			if _alive(d) and not d is SliceBoss and q.at < ends:
+				_carry(d, way, minf(q.at, ends) + 0.7 - (d.position - q.from).dot(way), RUNS * slows, dt)
 		for r in lv.bolts:
 			var to: Vector3 = r.node.global_position - q.from
-			if absf(to.dot(way) - q.at) < 2.0 and absf(to.dot(side)) < TIDE_WIDE * 0.5 and to.y < 3.0:
+			if absf(to.dot(way) - q.at) < 2.0 and absf(to.dot(side)) < TIDE_HALF and to.y < 3.0:
 				r.life = 0.0
 		var h := lv.hero
 		var me := h.position - (q.from as Vector3)
-		if absf(me.dot(way) - q.at) < 1.6 and absf(me.dot(side)) < TIDE_WIDE * 0.5 and h.position.y < p.y + 2.0:
+		if absf(me.dot(way) - q.at) < 1.6 and absf(me.dot(side)) < TIDE_HALF and h.position.y < p.y + 2.0:
 			h.mover.shove(way * 5.0 * dt) # it knows him, and only pushes
 		if q.at > ends + 1.0: # and it sinks back, with whoever it holds
 			for d in q.hit:
@@ -1259,13 +1272,26 @@ func _tick_tide(dt: float) -> void:
 	_water(q.water - 0.95 * low + 0.35 * smoothstep(DRAWN + 0.3, DRAWN + 1.0, q.t) * (1.0 - smoothstep(DRAWN + 1.4, DRAWN + 2.4, q.t)))
 
 
+## The crest takes him along, whatever he was doing: he is moved with it, never left for it to run through.
+func _carry(d: SliceDemon, way: Vector3, behind: float, speed: float, dt: float) -> void:
+	if behind <= 0.0:
+		return
+	var to := d.position + way * minf(behind, maxf(speed * 2.0, 8.0) * dt)
+	var p: Vector3 = lv.world.walk(d.position, to, d.radius).p # rocks and walls stay solid
+	p.y = maxf(d.position.y, lv.world.floor_at(Vector3(p.x, d.position.y, p.z), 0.8, false).y)
+	d.position = p
+	d._slide = Vector3.ZERO
+	if d.state == "launched":
+		d.fly = Vector3(way.x * speed, minf(d.fly.y, 3.0), way.z * speed)
+
+
 func _in_band(q: Dictionary, a: float, z: float) -> Array:
 	var side: Vector3 = (q.way as Vector3).cross(Vector3.UP)
 	return lv.demons.filter(func(d):
-		if not _alive(d) or _frozen.has(d):
+		if not _alive(d) or d.position.y > q.water + 6.0:
 			return false
 		var to: Vector3 = d.position - q.from
-		return to.dot(q.way) > a and to.dot(q.way) < z and absf(to.dot(side)) < TIDE_WIDE * 0.5 + d.radius)
+		return to.dot(q.way) > a and to.dot(q.way) < z and absf(to.dot(side)) < TIDE_HALF + d.radius)
 
 
 func _water(y: float) -> void:

@@ -288,6 +288,12 @@ static func grip(look: Dictionary) -> float:
 
 
 static func weapon(what: String) -> MeshInstance3D:
+	if what == "arrow" and PolyGame.on and PolyArms.flying_arrow():
+		var a := MeshInstance3D.new()
+		a.name = what
+		a.mesh = PolyArms.flying_arrow()
+		a.set_meta("dressed", true)
+		return a
 	if _weapons.is_empty():
 		var w: Node = (load(DIR + "weapons.glb") as PackedScene).instantiate()
 		for m in SliceActor._all(w, "MeshInstance3D"):

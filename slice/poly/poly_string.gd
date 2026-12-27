@@ -1,9 +1,9 @@
 class_name PolyString
 extends Node3D
 ## The string of a prince's bow. It is straight at rest and goes back to his fingers
-## while he draws. It hangs on the bow, tips at TIP above and below the grip.
+## while he draws. It hangs on the bow, tied at tip above and below the grip.
 
-const TIP := Vector3(0, 0.70, -0.208)
+var tip := PolyArms.bow_tip()
 
 var skel: Skeleton3D
 var anim: AnimationPlayer
@@ -35,16 +35,16 @@ static func on(bow: Node3D, skel_: Skeleton3D, anim_: AnimationPlayer) -> void:
 
 
 func _process(_dt: float) -> void:
-	var mid := Vector3(0, 0, TIP.z)
+	var mid := Vector3(0, 0, tip.z)
 	if anim and _hand >= 0 and anim.current_animation == "Bow_Draw":
 		var t := anim.current_animation_position
 		if t > 0.35 and t < 1.08:
 			var p := to_local(skel.global_transform * skel.get_bone_global_pose(_hand).origin)
-			if p.z < TIP.z and p.z > -1.1 and absf(p.y) < 0.5:
+			if p.z < tip.z and p.z > -1.1 and absf(p.y) < 0.5:
 				mid = p
 	for i in 2:
-		var tip := Vector3(TIP.x, TIP.y * (1.0 if i else -1.0), TIP.z)
-		var d := mid - tip
+		var end := Vector3(tip.x, tip.y * (1.0 if i else -1.0), tip.z)
+		var d := mid - end
 		var y := d.normalized()
 		var x := y.cross(Vector3.RIGHT).normalized()
-		_half[i].transform = Transform3D(Basis(x, d, x.cross(y)), (tip + mid) * 0.5)
+		_half[i].transform = Transform3D(Basis(x, d, x.cross(y)), (end + mid) * 0.5)

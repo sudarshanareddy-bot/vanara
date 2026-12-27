@@ -55,8 +55,11 @@ static func name_of(file: String) -> String:
 	return file.get_file().get_basename().trim_suffix("_empty")
 
 
+static var old := "old-bodies" in OS.get_cmdline_user_args() ## the bodies before the artist came, to compare
+
+
 static func has_model(name: String) -> bool:
-	return not name.ends_with("_bare") and ResourceLoader.exists(DIR + name + ".glb")
+	return not old and not name.ends_with("_bare") and ResourceLoader.exists(DIR + name + ".glb")
 
 
 ## Dresses the game's bones in the artist's model.
