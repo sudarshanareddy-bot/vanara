@@ -49,10 +49,12 @@ static func build(d: SliceActor, look: Dictionary) -> void:
 
 
 static func give(skel: Skeleton3D, what: String, side: String) -> MeshInstance3D:
-	var o: MeshInstance3D = PolyArms.make(what) if what in ARMS else SliceRakshasa.weapon(what)
+	var o: MeshInstance3D = PolyArms.make("unstrung" if what == "bow" else what) if what in ARMS else SliceRakshasa.weapon(what)
 	SliceRakshasa.hold(skel, o, side, 1.0, what in ["bow", "shield"])
 	if what in ARMS:
 		paint(o)
+	if what == "bow":
+		PolyString.on(o, skel, skel.get_meta("player") if skel.has_meta("player") else null)
 	return o
 
 

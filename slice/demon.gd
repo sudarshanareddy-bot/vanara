@@ -200,10 +200,14 @@ func _new_look() -> void:
 			move_name = "cast"
 			aura = _smoke_aura(Color(0.25, 0.08, 0.35, 0.6), 0.6)
 		"archer":
-			arrow = SliceRakshasa.weapon("arrow")
-			arrow.top_level = true
-			arrow.visible = false
-			add_child(arrow)
+			skel.set_meta("player", anim)
+			if PolyArcher.of(skel): # he lays it on the string himself
+				arrow = PolyArcher.of(skel).arrow
+			else:
+				arrow = SliceRakshasa.weapon("arrow")
+				arrow.top_level = true
+				arrow.visible = false
+				add_child(arrow)
 		"brute":
 			move_name = "sweep_r"
 			title = "VIKATA, THE SMOKE CAPTAIN"
@@ -1058,6 +1062,11 @@ func _start_slam() -> void:
 
 ## The arrow lies from his drawing hand to the bow, and its tip glints.
 func _nock(hero: SliceHero) -> void:
+	if PolyArcher.of(skel):
+		if st_t < _windup() - 0.22:
+			target_pos = whom() + Vector3(0, 0.95, 0)
+		skel.set_meta("aim_at", target_pos)
+		return
 	arrow.visible = move_name == "cast" and st_t > 0.3 * _windup()
 	if not arrow.visible:
 		return
@@ -1087,6 +1096,9 @@ func _strike(to_hero: Vector3, dist: float) -> void:
 	if kind == "archer":
 		arrow.visible = false
 		var out := global_position + Vector3(0, 1.45, 0) + forward() * 0.6
+		var archer := PolyArcher.of(skel)
+		if archer and archer.busy > 0.5: # from the string, along the line he aimed
+			out = archer.from + archer.way * 0.3
 		level.loose_arrow(out, target_pos, dmg)
 		level.audio.play_at("swing1", global_position, -4.0, 1.7)
 		cd = randf_range(1.5, 2.4)

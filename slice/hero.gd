@@ -42,6 +42,7 @@ var _power_t := -1.0 ## how long the button of the Wave is held on a gamepad
 var gather := {} ## the tree he is shaking, cutting or praying under (craft/grove.gd)
 var arrows := SliceMoves.QUIVER
 var arrow_back := 0.0
+var stride: SliceStride ## his legs while his arms shoot
 var flourish := 0.0 ## he lifts what he has just made
 var focus := 0.0 ## how long he has just dodged at the last moment
 var caught = null ## the snare he hangs in (traps/snare.gd)
@@ -103,6 +104,8 @@ func setup(lv: Node3D) -> void:
 		tread = SliceTread.new()
 		tread.setup(level, skel)
 		SliceBowClip.add(anim.get_animation_library(""), skel)
+		stride = SliceStride.give(skel, anim.get_animation("Jog_Fwd"), 3.6)
+		arsenal.archer = PolyArcher.give(skel, arsenal.models.bow, anim, func(to: Vector3) -> void: SliceGoods.pull(arsenal.models.bow, to), SliceGoods.bow_tip())
 		mace_mat = arsenal.glow
 		_add_halo()
 		halo.light_color = Color(1.0, 0.9, 0.78)
@@ -414,6 +417,13 @@ func tick(dt: float) -> void:
 		want = _going
 	if attacking():
 		_tick_attack(dt)
+	if weapon == "bow" and attacking() and not hit_done:
+		skel.set_meta("aim_at", _shot_at())
+	elif skel.has_meta("aim_at") and not attacking():
+		skel.remove_meta("aim_at")
+	if stride: # whoever shoots or throws while he goes somewhere, walks there
+		var free: bool = mover.grounded() and dodge_t <= 0.0 and land_lock <= 0.0 and move.length() > 0.1 and finishing.is_empty()
+		stride.walk(dt, want, free and (mv.get("shape", "") == "shot" if attacking() else action != "" and not action in ["Leap_Land", "Land_Hero", "Leap_Up", "Tumble"]))
 	mover.tick(dt, want, move, screen, dodge_t > 0.0 or attacking() or land_lock > 0.0 or not uproot.is_empty() or not gather.is_empty(), Input.is_action_pressed("s_jump"))
 	for e in mover.events:
 		_show(e[0], e[1])
@@ -717,7 +727,6 @@ func _pose(dt: float) -> void:
 	if tread:
 		tread.tick(dt, mover.pos, vel, mover.grounded(), mover.state == "swim")
 	if arsenal:
-		arsenal.nock((anim.current_animation_position - 0.35) / 0.6 if weapon == "bow" and flourish > 0.0 else (ct - 0.35) / 0.6 if weapon == "bow" and attacking() and not hit_done and move_id in ["b1", "b2"] else -1.0)
 		arsenal.tick(dt)
 	var air := mover.state == "air"
 	shadow.visible = air and visible
@@ -1076,9 +1085,14 @@ func _shoot(c: Dictionary) -> void:
 		arrow_back = 0.0
 	var from := arsenal.fist() if arsenal else global_position + Vector3(0, 1.4, 0)
 	if arsenal and c.shot == "arrow":
-		from = arsenal.left_fist()
+		from = arsenal.archer.from + arsenal.archer.way * 0.45 if arsenal.archer.busy > 0.5 else arsenal.left_fist()
 	elif arsenal and c.shot != "spear":
 		from += forward() * 0.3
+	level.hero_shot(from, _shot_at(), c)
+
+
+## What a shot of his flies at.
+func _shot_at() -> Vector3:
 	var to: Vector3
 	if is_instance_valid(target) and not target.dead:
 		to = target.global_position + Vector3(0, target.tall() * (0.85 if charge > 0.8 else 0.62), 0)
@@ -1089,7 +1103,7 @@ func _shoot(c: Dictionary) -> void:
 			flat = aim * 11.0
 		to = global_position + flat
 		to.y = level.world.floor_at(Vector3(to.x, global_position.y + 1.0, to.z), 0.5, false).y + 0.5
-	level.hero_shot(from, to, c)
+	return to
 
 
 # ------------------------------------------------------------------ weapons

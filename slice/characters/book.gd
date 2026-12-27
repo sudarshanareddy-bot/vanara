@@ -76,6 +76,7 @@ static func put(skel: Skeleton3D, name: String, hands := []) -> MeshInstance3D:
 			skel.set_bone_pose_position(i, rest.origin)
 	skel.motion_scale = m.stride
 	skel.set_meta("held", m.held)
+	skel.set_meta("who", name)
 	PolyFingers.fit(skel, {"fingers": m.fingers, "bends": m.bends}, hands)
 	var skin := Skin.new()
 	for b in m.binds:

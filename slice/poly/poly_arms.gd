@@ -23,6 +23,11 @@ var _k := 0
 const FILES := "res://slice/characters/weapons/" ## <name>.glb takes the place of the weapon built here (docs/CHARACTERS.md)
 
 
+## Rama and Lakshmana have a bow and arrows of their own, if there is a file for them.
+static func royal(who: String) -> bool:
+	return who.trim_suffix("_empty").trim_suffix("_bare") in ["rama", "rama_king", "lakshmana", "prince"]
+
+
 static func make(what: String) -> MeshInstance3D:
 	if not _kept.has(what):
 		var made := _made_of(what)
@@ -43,11 +48,11 @@ static func make(what: String) -> MeshInstance3D:
 
 ## His file for this weapon, laid as the game holds it. The princes' bows are the same bow.
 static func _made_of(what: String) -> ArrayMesh:
-	var bow := what in ["bow", "kodanda", "unstrung"]
+	var bow := what in ["bow", "kodanda", "unstrung", "bow_royal"]
 	var file := FILES + ("bow" if bow and not ResourceLoader.exists(FILES + what + ".glb") else what) + ".glb"
 	if not ResourceLoader.exists(file):
 		return null
-	if what == "arrow": # in the file it stands on its feathers, in a fist its point looks down
+	if what in ["arrow", "arrow_royal"]: # in the file it stands on its feathers, in a fist its point looks down
 		return _from_file(file, Transform3D(Basis(Vector3.BACK, PI), Vector3(0, 0.26, 0)))
 	if not bow:
 		return _from_file(file)
@@ -68,10 +73,11 @@ static func bow_tip() -> Vector3:
 
 
 ## The arrow that flies: feathers at 0, its point along +Y. Null if there is no file.
-static func flying_arrow() -> ArrayMesh:
-	if not _kept.has("flying"):
-		_kept["flying"] = _from_file(FILES + "arrow.glb") if ResourceLoader.exists(FILES + "arrow.glb") else null
-	return _kept["flying"]
+static func flying_arrow(file := "arrow") -> ArrayMesh:
+	var key := "flying_" + file
+	if not _kept.has(key):
+		_kept[key] = _from_file(FILES + file + ".glb") if ResourceLoader.exists(FILES + file + ".glb") else null
+	return _kept[key]
 
 
 ## An artist's weapon as one mesh, every part where the file has it. Null if the file is empty.

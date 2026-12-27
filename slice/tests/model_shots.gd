@@ -250,3 +250,42 @@ func _grip() -> void:
 	for i in 3:
 		await _press("s_attack", 2)
 		await _wait(0.26)
+
+
+## Shoots while he walks: the feet must step and the arrow lie on the string. The foe stands ahead of him, then beside him.
+func _slingwalk() -> void:
+	await _walkshoot("sling")
+
+
+func _spearwalk() -> void:
+	await _walkshoot("spear", "s_heavy")
+
+
+func _bowwalk() -> void:
+	await _walkshoot("bow")
+
+
+func _bowstill() -> void:
+	await _spot()
+	h.equip("bow")
+	angles = [-60.0, 40.0]
+	_foe(h.position + Vector3(5.5, 0, 6))
+	await _wait(0.3)
+	await _press("s_attack", 2)
+	await _wait(0.8)
+	await _press("s_heavy", 24)
+	await _wait(0.5)
+
+
+func _walkshoot(what: String, button := "s_attack") -> void:
+	await _spot()
+	h.equip(what)
+	angles = [-70.0, -70.0]
+	_foe(h.position + Vector3(0, 0, 11))
+	await _wait(0.2)
+	for way in [Vector3(0, 0, 1), Vector3(1, 0, 0.1), Vector3(0, 0, -1)]:
+		var from := h.position
+		var k := n
+		await _press(button, 14, way)
+		await _hold(way, 0.4)
+		print("went %.2f m in %d pictures, legs %.2f" % [h.position.distance_to(from), n - k, h.stride.much])

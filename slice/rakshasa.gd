@@ -309,7 +309,10 @@ static func weapon(what: String) -> MeshInstance3D:
 ## Closes a fist round the weapon. side: "R" or "L".
 static func give(skel: Skeleton3D, what: String, side: String, size := 1.0) -> MeshInstance3D:
 	if PolyGame.on and what in PolyDemon.ARMS: # the thin limbs of the old bow are lost in facets
-		var p := PolyArms.make("unstrung" if what == "bow" else what)
+		var kind := "unstrung" if what == "bow" else what
+		if what == "bow" and PolyArms.royal(String(skel.get_meta("who", ""))) and ResourceLoader.exists(PolyArms.FILES + "bow_royal.glb"):
+			kind = "bow_royal"
+		var p := PolyArms.make(kind)
 		hold(skel, p, side, size, what in ["bow", "shield"])
 		if what == "bow":
 			PolyString.on(p, skel, skel.get_meta("player") if skel.has_meta("player") else null)

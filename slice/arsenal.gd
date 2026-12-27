@@ -12,7 +12,7 @@ var hand: Node3D ## the bone his right fist follows
 var grip := Transform3D()
 var back: Node3D
 var left: Node3D ## and his left one, for the bow
-var arrow: Node3D ## on the string
+var archer: PolyArcher ## lays the arrow on the string, and aims
 var models := {} ## name -> Node3D
 var held := "gada"
 var glow: StandardMaterial3D ## the gada's gold, which shines with Bhakti
@@ -54,10 +54,6 @@ func setup(skel: Skeleton3D) -> void:
 	models.bow.set_meta("mount", left)
 	for n in ["club", "hammer", "bow"]:
 		(models[n].get_meta("mount", hand) as Node3D).add_child(models[n])
-	arrow = SliceGoods.arrow()
-	arrow.top_level = true
-	arrow.visible = false
-	add_child(arrow)
 	_foot = sk.find_bone("DEF-foot.L") # every kick is his left
 	_hip = sk.find_bone("DEF-thigh.L")
 	_shoulder = sk.find_bone("DEF-upper_arm.R")
@@ -194,27 +190,6 @@ static func _left_mount(skel: Skeleton3D) -> Node3D:
 
 func left_fist() -> Vector3:
 	return left.global_position
-
-
-## The arrow on the string while he draws, 0 to 1; below 0 there is none.
-func nock(k: float) -> void:
-	var b: Node3D = models.bow
-	arrow.visible = k >= 0.0 and b.visible
-	if not b.visible:
-		return
-	if k < 0.0 or b.get_parent() != left:
-		SliceGoods.pull(b, Vector3.INF)
-		arrow.visible = false
-		return
-	var from := fist()
-	var to := left_fist()
-	var at: Vector3 = b.global_transform.affine_inverse() * from
-	if Vector2(at.x, at.y).length() > 0.3: # his hand is still on its way to the string
-		SliceGoods.pull(b, Vector3.INF)
-		arrow.visible = false
-		return
-	SliceGoods.pull(b, at)
-	arrow.global_transform = Transform3D(Basis(Quaternion(Vector3.UP, (to - from).normalized())), from)
 
 
 func fist() -> Vector3:

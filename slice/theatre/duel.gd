@@ -56,6 +56,7 @@ func _process(dt: float) -> void:
 		_c[i].global_basis = Basis.looking_at(-to.normalized(), Vector3.UP)
 		var foe := _who[1 - i].global_position - _who[i].global_position
 		_who[i].global_rotation = Vector3(0, atan2(foe.x, foe.z), 0)
+		_who[i].skel.set_meta("aim_at", _who[1 - i].global_position + Vector3(0, 1.5, 0))
 	if lv.hero.position.distance_to(_mid) > 45.0:
 		return
 	_shot -= dt

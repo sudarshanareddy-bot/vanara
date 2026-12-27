@@ -638,10 +638,17 @@ func _acts(id: String, f: Node3D, n: Dictionary, k: float, dt: float) -> void:
 		if f is SliceVanara and f.eyes:
 			var e: Variant = n.get("eyes")
 			f.eyes.at = _where(e if e is Array else [e, 0.0, 1.6, 0.0]) if e != null else Vector3.INF
+			if e != null: # and what he shoots at
+				f.skel.set_meta("aim_at", f.eyes.at)
 			f.eyes.speaks = d.shots[_i].has("says") and d.shots[_i].get("speaker", "") == id
 	elif n.get("draw", -1) is String: # an arrow on somebody's string
 		var who: SliceActor = figs[n.draw]
 		var sk := who.skel
+		var archer := PolyArcher.of(sk)
+		if archer and archer.busy > 0.0: # it lies where his own arrow would lie
+			archer.other = true
+			f.global_transform = Transform3D(Basis.looking_at(-archer.way, Vector3.UP if absf(archer.way.y) < 0.99 else Vector3.RIGHT), archer.from)
+			return
 		var r := sk.global_transform * sk.get_bone_global_pose(sk.find_bone("DEF-hand.R")).origin
 		var b := sk.global_transform * sk.get_bone_global_pose(sk.find_bone("DEF-hand.L")).origin
 		if r.distance_to(b) > 0.1:
