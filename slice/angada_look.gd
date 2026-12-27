@@ -198,6 +198,9 @@ func _process_modification_with_delta(_delta: float) -> void:
 		var wave := sin(clock * (1.5 + 3.0 * _lift) - i * 0.55)
 		_bend(sk, n, Vector3.UP, wave * (0.035 + 0.05 * _lift) * (0.4 + k) - _swing * 0.12)
 		_bend(sk, n, Vector3.RIGHT, _lift * (0.42 if i == 0 else (0.10 if i < 5 else -0.05)) + cos(clock * 1.1 - i * 0.5) * 0.02)
+	_reach_new -= 1
+	if _reach_new <= 0 and _reach_w > 0.0:
+		_reach_w = move_toward(_reach_w, 0.0, _delta * 5.0)
 	if _reach_w > 0.01:
 		for s in [".L", ".R"]:
 			_reach_hand(sk, s)
@@ -339,12 +342,15 @@ func tail_hold(b: Dictionary, dt: float) -> void:
 	_hook_w = move_toward(_hook_w, 0.0 if b.is_empty() else 1.0, dt * (9.0 if b.is_empty() else 5.0))
 
 
+## Has to be said again at every step: whoever forgets to let go does not leave him with stiff arms.
 func reach_to(p: Vector3, w: float, wide := 0.12) -> void:
+	_reach_new = 4
 	_reach_wide = wide
 	_reach = p
 	_reach_w = w
 
 
+var _reach_new := 0
 var _lag := Vector3.ZERO ## where his arms and his loose leg are, behind the swing (metres)
 var _lag_v := Vector3.ZERO
 var _was := Vector3.ZERO

@@ -11,6 +11,8 @@ const REACH := 1.7
 const LIES := 45.0 ## seconds a silently slain rakshasa lies before he burns away
 const GRAVITY := 20.0
 const DOTS := 16
+const BELLY := 0.24 ## how far before his spine a held thing begins
+const CROWN := 1.97 ## how high the under side of a thing is that he carries overhead
 
 static var book: Dictionary = {}
 
@@ -31,6 +33,7 @@ class Thing:
 	var who: SliceDemon ## the body it is
 	var seen_by: Array = [] ## who has found this body
 	var bulk := Vector2(-1, 0) ## half as wide, and how high; measured when it is first asked for
+	var box := AABB() ## its true size round its own middle, as it lies in his hands; measured when he lifts it
 
 
 var lv: SliceLevel
@@ -82,8 +85,8 @@ func lay(kind: String, at: Vector3) -> Thing:
 
 
 ## What lives, or is holy, or would spill, is held in his arms and set down. It is never thrown.
-const GENTLE := {"flame": [1.02, 0.5, 0.05], "child": [1.0, 0.36, 0.13], "chick": [1.12, 0.36, 0.1], "turtle": [0.92, 0.62, 0.34], "jar": [0.98, 0.42, 0.2], "water": [0.98, 0.42, 0.2],
-	"honey": [0.98, 0.42, 0.2], "diya": [1.12, 0.42, 0.09], "herb": [1.08, 0.4, 0.09], "sandalwood": [0.98, 0.42, 0.3]} ## how high, how far before him, half as wide
+const GENTLE := {"flame": [1.02, 0.5, 0.05], "child": [1.0, 0.42, 0.13], "chick": [1.12, 0.36, 0.1], "turtle": [0.92, 0.62, 0.34], "jar": [0.98, 0.42, 0.25], "water": [0.98, 0.42, 0.25],
+	"honey": [0.98, 0.42, 0.25], "diya": [1.12, 0.42, 0.09], "herb": [1.08, 0.4, 0.09], "sandalwood": [0.98, 0.42, 0.3]} ## how high, how far before him, half as wide
 
 
 ## Something a step wants carried (tasks/carry.gd): it is never lost, and does little harm when thrown.
@@ -133,15 +136,20 @@ func in_the_way() -> Array:
 		if th.state != "lies" or th.kind == "body" or not is_instance_valid(th.node):
 			continue
 		if th.bulk.x < 0.0:
-			var box := AABB()
-			var back := th.node.global_transform.affine_inverse()
-			for m: MeshInstance3D in th.node.find_children("*", "MeshInstance3D", true, false) + ([th.node] if th.node is MeshInstance3D else []):
-				var b: AABB = back * m.global_transform * m.get_aabb()
-				box = b if box.size == Vector3.ZERO else box.merge(b)
+			var box := _box(th.node)
 			th.bulk = Vector2(minf(box.size.x, box.size.z) * 0.5, box.size.y) # a long log is passed at its ends
 		if th.bulk.x > 0.25 and th.bulk.y > 0.45:
 			out.append([place_of(th), th.bulk.x, th.bulk.y])
 	return out
+
+
+func _box(node: Node3D) -> AABB:
+	var box := AABB()
+	var back := node.global_transform.affine_inverse()
+	for m: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false) + ([node] if node is MeshInstance3D else []):
+		var b: AABB = back * m.global_transform * m.get_aabb()
+		box = b if box.size == Vector3.ZERO else box.merge(b)
+	return box
 
 
 # ------------------------------------------------------------------ bodies
@@ -247,6 +255,8 @@ func lift(h: SliceHero, th: Thing) -> void:
 		h.facing = atan2(to.x, to.z)
 	if th.kind == "body":
 		th.who.carried = true
+	elif not th.node is SliceKid:
+		th.box = _box(th.node)
 	h._hands_free(true)
 	lv.audio.play_at("step", h.position, -8.0, 0.7)
 	if th.kind in ["boulder", "log"]:
@@ -416,10 +426,13 @@ func _arc(a: Vector3, b: Vector3, speed: float) -> Vector3:
 	return flat / t + Vector3.UP * ((b.y - a.y) / t + 0.5 * GRAVITY * t)
 
 
+## Where the thing's own middle is while he carries it: whatever its size, its near side is
+## before his belly, or its under side above his crown, and never within him.
 func _over_head(h: SliceHero) -> Vector3:
 	if held.d.has("arms"):
-		return h.position + Vector3(0, float(held.d.arms[0]) - (0.4 if h.crouching else 0.0), 0) + h.forward() * float(held.d.arms[1])
-	return h.position + Vector3(0, 1.72 + float(held.d.r) * (1.0 if held.kind != "body" else 1.4) - (0.62 if h.crouching else 0.0), 0) + h.forward() * 0.1
+		return h.position + Vector3(0, float(held.d.arms[0]) - (0.4 if h.crouching else 0.0), 0) + h.forward() * maxf(float(held.d.arms[1]), BELLY - held.box.position.z)
+	var up := 1.72 + float(held.d.r) * 1.4 if held.kind == "body" else maxf(1.72 + float(held.d.r), CROWN - held.box.position.y)
+	return h.position + Vector3(0, up - (0.62 if h.crouching else 0.0), 0) + h.forward() * 0.1
 
 
 func _throw() -> void:
@@ -663,7 +676,11 @@ func _tick_held(dt: float) -> void:
 		h.model.position.y = -0.28 * sin(clampf(_lift_t * 1.15, 0, 1) * PI) if h.mover.grounded() else 0.0
 		return
 	var wide: float = {"boulder": 0.42, "log": 0.5, "body": 0.38}.get(held.kind, 0.22)
-	h.look.reach_to(at - Vector3(0, float(held.d.r) * 0.55, 0), smoothstep(0.0, 0.3, _lift_t), wide)
+	var grip := at - Vector3(0, float(held.d.r) * 0.55, 0)
+	if held.box.size.x > 0.0: # his palms are under its two sides
+		grip.y = at.y + held.box.position.y + minf(0.08, held.box.size.y * 0.25)
+		wide = clampf(minf(held.box.size.x, held.box.size.z) * 0.42, 0.12, 0.42) if held.kind == "cargo" else wide
+	h.look.reach_to(grip, smoothstep(0.0, 0.3, _lift_t), wide)
 	h.model.position.y = -0.28 * sin(clampf(_lift_t * 1.15, 0, 1) * PI) if h.mover.grounded() else 0.0
 	_show_aim(_lift_t >= 1.0 and _throw_t < 0.0)
 

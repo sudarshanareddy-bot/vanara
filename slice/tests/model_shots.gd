@@ -289,3 +289,55 @@ func _walkshoot(what: String, button := "s_attack") -> void:
 		await _press(button, 14, way)
 		await _hold(way, 0.4)
 		print("went %.2f m in %d pictures, legs %.2f" % [h.position.distance_to(from), n - k, h.stride.much])
+
+
+## Every kind of thing he carries, from the side and from in front, standing and running.
+func _carrying() -> void:
+	angles = [90.0, 25.0]
+	for w: String in ["jar", "child", "flame", "herb", "sandalwood", "stone", "thorns", "timber", "sack", "garland"]:
+		await _spot()
+		h.facing = 0.0
+		var th := lv.loose.cargo(w, w, h.position + Vector3(0, 0, 0.9), 0.75)
+		lv.loose.lift(h, th)
+		for i in 14:
+			lv.cam.fov = 45.0
+			await get_tree().process_frame
+		n = 0
+		every = 5
+		await _wait(0.3)
+		await _hold(Vector3(0, 0, 1), 0.45)
+		print("carries ", w, " box ", th.box)
+		lv.loose.held = null
+		lv.loose.all.erase(th)
+		th.node.queue_free()
+
+
+## The first talk of the level: do they look each other in the face?
+func _talking() -> void:
+	angles = [80.0, 80.0]
+	await _spot()
+	var talk: Dictionary = lv.story.d.talks[0]
+	lv.story._start(talk)
+	every = 12
+	await _wait(5.0)
+
+
+## Esc, main menu, and on again: how long each takes. The second time round the level has been opened from the title.
+static var _left := 0
+
+
+func _leaving() -> void:
+	var main := get_parent()
+	if _left > 0:
+		print("TIME level again after %d ms, paused %s, mode %s" % [Time.get_ticks_msec() - _left, get_tree().paused, lv.mode])
+	var t0 := Time.get_ticks_msec()
+	main.leave()
+	await RenderingServer.frame_post_draw
+	print("TIME menu on screen after %d ms, paused %s" % [Time.get_ticks_msec() - t0, get_tree().paused])
+	get_viewport().get_texture().get_image().save_jpg("%s/leaving.jpg" % to, 0.85)
+	await get_tree().create_timer(0.7, true).timeout
+	if _left > 0:
+		return get_tree().quit()
+	_left = Time.get_ticks_msec()
+	main.begin_from("continue")
+	await get_tree().create_timer(60.0, true).timeout

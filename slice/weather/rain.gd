@@ -60,7 +60,9 @@ void vertex() {
 	float beat = TIME * 2.6 + INSTANCE_CUSTOM.x * 7.0;
 	age = fract(beat);
 	vec4 r = luck(float(INSTANCE_ID), mod(floor(beat), 211.0));
-	vec2 at = hero_chest.xz + (r.xy - 0.5) * 24.0;
+	// a place of the world: the field of them goes with him, each ring stays where its drop struck
+	vec2 at = r.xy * 24.0;
+	at = hero_chest.xz + mod(at - hero_chest.xz + 12.0, 24.0) - 12.0;
 	float size = mix(0.02, 0.085, sqrt(age)) * mix(0.7, 1.3, r.z);
 	float y = ground(at);
 	// it lies on the slope

@@ -634,7 +634,10 @@ func _acts(id: String, f: Node3D, n: Dictionary, k: float, dt: float) -> void:
 		l.bend = move_toward(l.bend, float(n.get("bend", 0.0)), dt * 0.8)
 		l.look_up = move_toward(l.look_up, float(n.get("raise", 0.0)), dt)
 		for side in n.get("hands", {}):
-			l.aim("hand." + side, _where(n.hands[side]), 1.0)
+			var to := _where(n.hands[side])
+			if n.get("kneel", 0) > 0: # one who kneels folds his hands before his face at most, never over his head
+				to.y = minf(to.y, _bone(id, "DEF-head").y + 0.04 * f.global_basis.y.length())
+			l.aim("hand." + side, to, 1.0)
 		if f is SliceVanara and f.eyes:
 			var e: Variant = n.get("eyes")
 			f.eyes.at = _where(e if e is Array else [e, 0.0, 1.6, 0.0]) if e != null else Vector3.INF

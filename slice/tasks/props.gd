@@ -335,6 +335,10 @@ static func make(kind: String, glow := false) -> Node3D:
 		if p[0] == "fire":
 			var f := SliceFx.fire(p[1][0], true)
 			f.position = Vector3(p[2][0], p[2][1], p[2][2])
+			if kind in ["flame", "diya", "lamp", "torch"]: # it is carried: no tongues of fire hang in the air behind it
+				for q in f.get_children():
+					if q is GPUParticles3D:
+						q.local_coords = true
 			root.add_child(f)
 			continue
 		var m := MeshInstance3D.new()

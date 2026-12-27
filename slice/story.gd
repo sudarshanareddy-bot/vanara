@@ -464,7 +464,7 @@ func _next() -> void:
 			var other := fig_of(l[0]) if who != l[0] else _heeds(who)
 			if other == null:
 				other = lv.hero
-			f.eyes.at = other.position + Vector3(0, 1.5, 0)
+			f.eyes.at = _head(other)
 			var sits := _sits(who)
 			f.play_clip(("Sitting_Talking" if sits else "Idle_Talking") if who == l[0] and String(l[1]).length() > 34 else ("Sitting_Idle" if sits else "Idle"), 0.35)
 	if _hero_eyes:
@@ -535,7 +535,7 @@ func _talking(dt: float) -> void:
 	if _hero_eyes:
 		var who: String = talk.lines[at_line][0] if _pick < 0 else "angada"
 		var other := fig_of(who if who != "angada" else _partner())
-		_hero_eyes.at = (other.position if other else h.position) + Vector3(0, 1.42, 0)
+		_hero_eyes.at = _head(other if other else h)
 	_aim()
 	if _pick >= 0:
 		var opts: Array = talk.lines[at_line][1]

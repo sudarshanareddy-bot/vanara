@@ -272,8 +272,8 @@
 				"says": ["", "He laid it against his forehead, and bowed at the feet of Rama."],
 				"fov": 40,
 				"do": {
-					"hanuman": {"kneel": 1, "slowly": 1, "bend": 0.35, "hands": {"R": ["hanuman", -0.05, 1.36, 0.3], "L": ["hanuman", 0.07, 1.36, 0.3]}},
-					"ring": {"go": ["hanuman", 0.01, 1.44, 0.3], "over": 1.6},
+					"hanuman": {"kneel": 1, "slowly": 1, "bend": 0.35, "hands": {"R": ["hanuman", -0.05, 1.05, 0.34], "L": ["hanuman", 0.07, 1.05, 0.34]}},
+					"ring": {"go": ["hanuman", 0.01, 1.13, 0.34], "over": 1.6},
 					"rama": {"hands": {}, "eyes": "hanuman"}
 				},
 				"fx": [[2.2, "sound:conch", -10.0, 0.9]]

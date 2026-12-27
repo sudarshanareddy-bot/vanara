@@ -40,6 +40,7 @@ var hud: SliceHud
 var menu: SliceMenu
 var film: SliceFilm
 var paused := false
+var _played := false ## this land has been played in: whoever goes on gets a new one
 var settings := {"master": 0.9, "music": 0.75, "effects": 0.9, "fullscreen": false, "shake": true, "flashes": true, "quality": 1, "fps": false,
 	"hints": true, "buttons": true, "text": 0, "hold_crouch": false, "vibration": true, "dead_zone": 1}
 var notes: SliceNotes ## the note key, F8
@@ -273,8 +274,8 @@ func show_title() -> void:
 func begin_from(place: String, id := "") -> void:
 	if place == "continue":
 		id = level.progress.run().level
-	if id != "" and id != level.plan.id:
-		open_level(id, place)
+	if _played or id != "" and id != level.plan.id:
+		open_level(id if id != "" else level.plan.id, place)
 		return
 	menu.close()
 	hud.fade.color.a = 1.0
@@ -296,6 +297,7 @@ func edit(id: String, only_play := false) -> void:
 	menu.wait_for("The level editor" if not only_play else SlicePlan.open(id).title)
 	for i in 3:
 		await get_tree().process_frame
+	get_tree().paused = false
 	get_tree().reload_current_scene()
 
 
@@ -364,8 +366,20 @@ func leave() -> void:
 	SliceDesk.trying = false # tried out from the editor: back to it
 	if SliceDesk.only_play:
 		SliceDesk.close()
-	get_tree().paused = false
 	Engine.time_scale = 1.0
+	if PolyGame.on and not SliceDesk.on: # the title covers the land: it need not be built again to be hidden
+		_played = true
+		paused = false
+		level.mode = "title"
+		hud.set_play_visible(false)
+		menu.title()
+		get_tree().paused = true # the land behind it stands still and makes no sound
+		_pointer()
+		return
+	menu.wait_for("Main menu" if not SliceDesk.on else "The level editor")
+	for i in 3: # the page must be seen before the work begins
+		await get_tree().process_frame
+	get_tree().paused = false
 	get_tree().reload_current_scene()
 
 

@@ -499,8 +499,10 @@ func _crag_at(hs: PackedFloat32Array, row: int, gi: int, gj: int, u: float, v: f
 	var smooth: Vector3 = (flat.call(gi, gj) as Vector3).lerp(flat.call(gi + 1, gj), u).lerp((flat.call(gi, gj + 1) as Vector3).lerp(flat.call(gi + 1, gj + 1), u), v)
 	if free <= 0.0:
 		return [p, 0.0, smooth]
-	var gx := lerpf(h10 - h00, h11 - h01, v)
-	var gz := lerpf(h01 - h00, h11 - h10, u)
+	# the slope as it is at the corners: the squares on both sides of an edge must push it the same way,
+	# or the rock tears open where one patch of land ends and the next begins
+	var gx := -smooth.x / maxf(smooth.y, 0.02)
+	var gz := -smooth.z / maxf(smooth.y, 0.02)
 	var out := Vector3(-gx, 0.7, -gz).normalized()
 	var split := world.split.get_noise_3d(p.x, p.y * 1.7, p.z) # one number for each block
 	var fine := world.split.get_noise_3d(p.x * 2.6 + 90.0, p.y * 3.4, p.z * 2.6)
