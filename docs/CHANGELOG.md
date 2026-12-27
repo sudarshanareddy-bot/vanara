@@ -2,7 +2,7 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
-## Not built yet: moves and screens, 27 December
+## 0.42.0, "Level Builder 1", 27 December: moves, screens, light, cave
 **Fighting movements and small faults, for every character at once.** Branch `claude/moves-and-screens`.
 - **Bows** (`slice/poly/poly_archer.gd`): the arrow lies on the string, the hand draws it to the jaw, he stands side-on and aims at his target, and the arrow leaves along that line. Rama's and Lakshmana's files may be `bow_royal.glb` and `arrow_royal.glb`; until they are there the other bow is used.
 - **Legs walk** while he shoots or strikes and moves (`slice/stride.gd`).
@@ -19,7 +19,11 @@ Newest first. One entry for each round of work. "My choice" marks what Claude de
 - My choice: Jambavan stands without his staff in the title picture, it hid Rama's bow.
 - To repeat: `slice/tests/strike_row.tscn`, `slice/tests/clear_sweep.tscn`, `--slice-model scene=carrying,bowwalk,slingwalk,spearwalk,bowstill,leaving`.
 
-## Not built yet: the level builder, 27 December
+- The finished build can go round by itself: `"Vanara Level Builder 1.exe" -- round=make|again|playground out=C:/tmp` (`slice/round.gd`); it leaves "Round check" in My levels, delete it afterwards.
+- Known: the program may end with an error (0xc0000005) while it closes, after everything is saved. Earlier builds have such entries in Windows' log too. Not looked into.
+- Not measured: the speed of Low, Medium and High; the graphics card was busy.
+
+## 0.42.0, "Level Builder 1", 27 December: the level builder
 **The level editor became a level builder**, on the main menu. How to use it: `docs/MAKING-LEVELS.md`, part 1.
 - New: shaping the ground, rivers and gorges, a view that turns, friends, notes, how far guards notice, editing boss battles, all nine powers while playing, a notebook, saving by itself, "Ready for Claude", cave entrances, copy and delete.
 - The land answers about four times faster after a change (4 to 5 seconds before, about 1 now).
