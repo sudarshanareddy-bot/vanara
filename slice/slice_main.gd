@@ -107,6 +107,8 @@ func _ready() -> void:
 	_apply_settings()
 	hud.set_play_visible(false)
 	level.finished.connect(_on_finished)
+	if SliceRound.wanted():
+		add_child(SliceRound.new())
 	if "--slice-tests" in args:
 		add_child(load("res://slice/tests/slice_tests.gd").new())
 		return

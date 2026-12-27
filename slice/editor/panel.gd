@@ -627,8 +627,8 @@ func name_it(another := false, then := Callable()) -> void:
 		ed._end_path()
 		ed._flush()
 		ed.d.name = called
+		SliceDesk.remember(ed.d) # the file is called after it
 		if another:
-			SliceDesk.remember(ed.d)
 			if SliceDesk.save_as(called):
 				say("Saved as %s. The other one is as it was saved last" % called)
 			ed.d = SliceDesk.now()
