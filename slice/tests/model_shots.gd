@@ -235,3 +235,18 @@ func _reel() -> void:
 	await _wait(0.4)
 	await _press("s_heavy", 22)
 	await _wait(1.3)
+
+
+## His left fist in the two-handed blows.
+func _grip() -> void:
+	await _spot()
+	at_bone = "DEF-hand.L"
+	dist = 1.3
+	angles = [40.0, 150.0, 215.0]
+	await _press("s_heavy", 26)
+	await _wait(0.6)
+	h.equip("spear")
+	await _wait(0.4)
+	for i in 3:
+		await _press("s_attack", 2)
+		await _wait(0.26)
