@@ -34,6 +34,9 @@ static var _spare := PackedByteArray() ## the level as it was last changed, once
 ## the same ones and they can be read without it. On a computer without that folder: in the player's Documents.
 static func settle() -> void:
 	var to := home([OS.get_executable_path().get_base_dir(), ProjectSettings.globalize_path("res://")])
+	for a: String in OS.get_cmdline_user_args(): # levels=<folder>: for trying things out without touching the real ones
+		if a.begins_with("levels="):
+			to = a.trim_prefix("levels=").trim_suffix("/") + "/"
 	if to == "" or DirAccess.make_dir_recursive_absolute(to) != OK:
 		return
 	var was := "user://levels/"
@@ -268,6 +271,8 @@ static func save() -> bool:
 ## Saves without being asked, when something has changed. An older copy is laid aside every five minutes.
 static func keep() -> bool:
 	if not changed() or id == "" and steps.size() == 1:
+		if id != "": # undone again: what lies on the disk is right
+			_forget()
 		return true
 	if id == "":
 		_forget()

@@ -2,7 +2,11 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
-## Not in a build yet: plants, roads, rivers and surroundings in the level builder
+## 0.43.0, "Level Builder 2", 27 December: plants, roads, rivers, surroundings, and safe saving
+**A level of Reddy's was lost on 27 December**: its file in "My levels" held only its own name. The text of the level in memory had been damaged and was saved unchecked (inferred from the times of the files; the damage itself was not caught in the act).
+- Every save is now checked: the text must be a whole level, it is read back from the disk, and only then takes the place of the old file. A damaged text in memory is replaced by a second copy that is kept beside it.
+- From the first save on there are two copies on the disk; an older one is laid aside at the first change of every session and every five minutes.
+- A damaged file opens as its newest whole copy, and the builder says so. When a save fails it says that the level was NOT saved, and what was not saved is kept for the next time.
 **Reddy: "For the vegetation make an option to draw it procedurally".** Branch `claude/level-builder`.
 - **Paint plants**, on the left: deep jungle, light forest, riverside, mango grove, open grass, and a brush that clears. How wide and how thick, the whole land at once, or all of it grown differently. The level keeps the strokes, and the same plants grow from them each time (`slice/plants.gd`).
 - They keep off water, steep ground, paths, the start and whatever was placed, and grow anew when the ground is shaped.

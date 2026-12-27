@@ -3,7 +3,9 @@ extends Node
 ## One full round of the level builder that a finished build does by itself, with mouse and key events, as a
 ## person would: to see that the build works and that a level is still there after the game was closed.
 ##   "Vanara ... .exe" -- round=make out=C:/tmp     then     -- round=again out=C:/tmp     (and round=playground: the start, the cave)
-## It writes into the real "My levels": a level called "Round check". Delete that afterwards. What it saw: <out>/round_<leg>.txt
+## round=open level=<id>: opens a level and says what is in it. round=wear: edits, plays and goes back many times (times=20)
+## and watches whether the level in memory stays whole. With levels=<folder> all of it stays out of the real "My levels".
+## Otherwise it writes there: a level called "Round check". Delete that afterwards. What it saw: <out>/round_<leg>.txt
 
 const NAME := "Round check"
 static var _leg := 0
@@ -34,6 +36,10 @@ func _ready() -> void:
 			2: await _build()
 			3: await _play()
 			_: await _hand()
+	elif o.round == "wear":
+		await _wear()
+	elif o.round == "open" and _leg == 1:
+		main.edit(o.level)
 	elif o.round == "playground":
 		await _playground()
 	elif _leg == 1:
@@ -147,6 +153,88 @@ func _place(group: String, thing: String, at: Vector2) -> void:
 		await _key(KEY_ESCAPE)
 
 
+## Drawn over the land: held down along the points, or one click for each and Enter at the end.
+func _draw_line(group: String, thing: String, way: Array, held := false) -> void:
+	var ed := _ed()
+	if not ed.panel._groups[group][1].visible:
+		await _press(group)
+	await _press(thing)
+	ed.focus = way[1]
+	await _wait(0.9)
+	if held:
+		_move(ed._on_board(way[0]))
+		_mouse(ed._on_board(way[0]), true)
+		for p: Vector2 in way:
+			_move(ed._on_board(p), true)
+			await _wait(0.1)
+		_mouse(ed._on_board(way[-1]), false)
+	else:
+		for p: Vector2 in way:
+			await _click(ed._on_board(p))
+		await _key(KEY_ENTER)
+	await _wait(1.6)
+	if ed.tool != "":
+		await _key(KEY_ESCAPE)
+	await _press(group)
+
+
+static var _sums := {} ## the text of each step of the level as it was when first seen
+static var _hurt := 0
+
+## Goes round and round as somebody does who builds: change, take back, play, fight a little, come back.
+func _wear() -> void:
+	if _leg == 1:
+		_say("levels are kept in %s" % SlicePlan.dir)
+		main.edit("mango_groves")
+		return
+	var ed := _ed()
+	if ed == null: # playing
+		await _wait(3.0)
+		_look()
+		await _key(KEY_F5)
+		return
+	var d := ed.d
+	d.trees.append(["k_mango", randf_range(-20, 20), randf_range(0, 40), 8])
+	ed.refresh()
+	ed.touched()
+	await _saved()
+	_look()
+	if SliceDesk.undo():
+		ed.d = SliceDesk.now()
+		ed.refresh()
+		ed.touched()
+	await _saved()
+	_look()
+	if _leg == 2:
+		ed.save()
+	if _leg / 2 >= int(o.get("times", "20")):
+		_say("%d times round, %d texts looked at, %d damaged" % [_leg / 2, _sums.size(), _hurt])
+		get_tree().quit()
+		return
+	ed.play(true)
+
+
+## Until the builder has saved by itself, as it does two seconds after the last change.
+func _saved() -> void:
+	for i in 40:
+		await _wait(0.25)
+		if not SliceDesk.changed():
+			return
+	_say("NOT SAVED within ten seconds, round %d" % _leg)
+
+
+func _look() -> void:
+	for text in SliceDesk.steps + ([SliceDesk.saved] if SliceDesk.saved != "" else []):
+		if not SliceDesk.whole(text):
+			_hurt += 1
+			_say("DAMAGED in round %d: %s" % [_leg, text.left(80)])
+		_sums[text.hash()] = true
+	var path := SlicePlan.dir + SliceDesk.id + ".json"
+	if SliceDesk.id != "" and not SliceDesk.whole(FileAccess.get_file_as_string(path)):
+		_hurt += 1
+		_say("DAMAGED on the disk in round %d" % _leg)
+
+
 func _title() -> void:
 	await _shot("title")
 	_say("version %s, levels are kept in %s" % [ProjectSettings.get_setting("application/config/version"), SlicePlan.dir])
@@ -181,6 +269,17 @@ func _build() -> void:
 	await _wait(3.0)
 	_say("raised ground: %d strokes, %.1f m, then %.1f m" % [ed.d.get("shape", []).size(), was, ed.lv.world.height(9.5, 9.5)])
 	await _key(KEY_ESCAPE)
+	await _press("Shape the ground") # shut again: it has a "River" of its own
+	await _draw_line("Paint plants", "Deep jungle", [Vector2(-14, 18), Vector2(-14, 24), Vector2(-10, 28)], true)
+	await _draw_line("Roads and rivers", "River", [Vector2(-16, 9), Vector2(0, 10), Vector2(16, 8)])
+	await _draw_line("Roads and rivers", "Stone road", [Vector2(8, 0), Vector2(9, 12), Vector2(6, 22)])
+	await _press("Surroundings")
+	await _wait(0.5)
+	await _press("Monsoon morning")
+	await _wait(1.5)
+	await _shot("surroundings")
+	await _press("Close")
+	_say("plants %d, lines %s, weather %s" % [ed.d.plants.size(), ed.d.lines.map(func(l): return "%s of %d points" % [l.do, l.way.size()]), ed.d.sky])
 	await _place("Rakshasas", "Archer", Vector2(-7, 14))
 	await _place("Rakshasas", "Warrior", Vector2(-4, 16))
 	await _place("Friends", "Rama", Vector2(4, 3))
