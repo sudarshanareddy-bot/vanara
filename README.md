@@ -1,5 +1,7 @@
 # Vanara
 
+**Want to help build it? Read [CONTRIBUTING.md](CONTRIBUTING.md).** The game is now 3D and lives in `slice/`; much of the text below describes the first 2D version.
+
 A 2D top-down action-adventure for PC. You play **Angada**, the young prince of
 Kishkindha, through the Ramayana: from the Vanara kingdom, through the search
 for Sita and the building of Rama Setu, to the war of Lanka and home again.
