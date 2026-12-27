@@ -254,7 +254,8 @@ func scene(on: bool, asks := false) -> void:
 			_later.toast = [_toast_line]
 		_toast.modulate.a = 0.0
 	words_low(on)
-	_saved.visible = not on
+	if _saved: # not before it has shown for the first time
+		_saved.visible = not on
 
 
 var _in_scene := false
@@ -925,7 +926,7 @@ func _draw_weapon(h: SliceHero, at: Vector2) -> void:
 		var c := Vector2(x, at.y + 30)
 		board.draw_circle(c, 36.0 * small, Color(SliceUi.SHADE, 0.84), true, -1.0, true)
 		SliceUi.draw_icon(board, w, c, 64.0 * small, Color.WHITE)
-		if show_buttons and not SliceKeys.pad and level.playground == null: # there the numbers choose powers
+		if show_buttons and not SliceKeys.pad and level.playground == null and not level.trial: # there the numbers choose powers
 			SliceUi.draw_glyph(board, "s_weapon%d" % (i + 1), c + Vector2(-26, -30) * small, 18 if small == 1.0 else 15)
 		x -= 82.0 * small
 	if show_buttons:

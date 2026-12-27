@@ -68,6 +68,56 @@ func _ready() -> void:
 		ed.panel.checks()
 		await _shot("checks")
 		ed.panel.close_page()
+	if _wants("shape"):
+		SliceDesk.fresh()
+		ed.d = SliceDesk.now()
+		SliceThings.add(ed.d, "foe:warrior", Vector2(-6, 12))
+		SliceThings.add(ed.d, "foe:archer", Vector2(8, 16))
+		SliceThings.add(ed.d, "friend:rama", Vector2(-3, 5))
+		SliceThings.add(ed.d, "jot", Vector2(2, 9))
+		ed.d.jots[0].says = "A bridge that breaks behind him"
+		ed.d.shape = [{"do": "river", "wide": 4, "high": 1.8, "way": [[-38, 24], [0, 26], [38, 24]]}, {"do": "cliff", "wide": 7, "high": 6, "way": [[-30, 12], [-22, 4]]}, {"do": "gorge", "wide": 4, "high": 7, "way": [[20, -4], [22, 12]]}]
+		ed.done("camps/0/guards/0")
+		var ms := Time.get_ticks_msec()
+		ed.build()
+		print("built in ", Time.get_ticks_msec() - ms, " ms")
+		ed.focus = Vector2(0, 12)
+		ed._want_far = 52.0
+		ed.panel.open_group("Shape the ground")
+		await _shot("shape")
+		SliceDesk.card = false
+		ed.focus = Vector2(-1, 8)
+		ed._want_far = 17.0
+		ed.panel.open_group("Rakshasas")
+		await _shot("near")
+		SliceThings.add(ed.d, "boss", Vector2(0, 40))
+		ed.done("boss")
+		ed.focus = Vector2(0, 40)
+		SliceDesk.card = false
+		SliceBossPage.tab = "phase1"
+		ed.panel.show_thing()
+		await _shot("boss")
+	if _wants("notebook"):
+		ed.d.notebook = {"idea": "Angada sails up a jungle river with Vayu's wind while rakshasas hunt him from the banks.", "feeling": "Free at first, then hunted, then proud."}
+		SliceNotebook.show(ed.panel)
+		await _shot("notebook")
+		ed.panel.close_page()
+	if _wants("cave"): # a cliff with a way into it
+		ed.d = SliceDesk.full({"name": "My cave", "land": {"middle": [0, 26], "half": [40, 46]}, "start": [0, 0], "trail": [[0, -2, 0, 20, 4], [0, 20, 0, 20, 7]],
+			"shape": [{"do": "cliff", "wide": 9, "high": 9, "way": [[-24, 40], [-12, 38], [0, 40], [12, 38], [24, 40]]}], "buildings": [["cave", 0, 31, PI, 1.0]], "jots": [{"at": [6, 18], "says": "Bats fly out when he comes near"}]})
+		ed.done("")
+		ed.build()
+		ed.focus = Vector2(0, 26)
+		ed._want_far = 42.0
+		ed.panel.open_group("Caves")
+		await _shot("cave")
+		ed.panel.name_it()
+		await _shot("name")
+		ed.panel.close_page()
+		SliceDesk.by_itself = true
+		await ed.hand_over()
+		await _shot("handed")
+		ed.panel.close_page()
 	if _wants("help"):
 		ed.panel.help()
 		await _shot("help")

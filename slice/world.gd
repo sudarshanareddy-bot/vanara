@@ -127,6 +127,7 @@ func _init(of: SlicePlan) -> void:
 			heights[j * (wide + 1) + i] = _shape(x0 + i, z0 + j)
 	for c in plan.d.channels:
 		_channel(c)
+	SliceShape.lay(self)
 	for f in feet:
 		_level_off(f)
 	for p in plan.ponds:
@@ -162,6 +163,10 @@ func steep_square(i: int, j: int) -> bool:
 	if _steep.is_empty():
 		_find_steep()
 	return _steep[j * wide + i] > 0
+
+
+func forget_steep() -> void:
+	_steep = PackedByteArray()
 
 
 func _find_steep() -> void:

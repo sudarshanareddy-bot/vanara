@@ -19,7 +19,7 @@ const FIRST := {
 	"lamps": [], "stones": [], "allies": [], "camps": [], "tasks": [], "boss": {}, "ending": {}, "animals": [], "story": "", "places": [],
 	"country": {}, "town": false, "boulders": [], "lookouts": [],
 	"tides": [], "silt": false, "hazards": [], "folk": [], "looms": {}, "rout": {}, "haulers": {}, "garlands": [], "courts": [], "playground": false, "spots": {}, "windows": "", "realm": "jungle", "gift": "", "powers": [], "film": "", "epilogue": {}, "duel": [],
-	"traps": [], "loose": [], "journey": [], "sky": {"time": "day", "weather": "clear", "changes": []},
+	"traps": [], "loose": [], "journey": [], "shape": [], "jots": [], "notebook": {}, "sky": {"time": "day", "weather": "clear", "changes": []},
 }
 const GROVES := [{"trees": [["k_mango", 0.3], ["k_banyan", 0.2], ["k_peepal", 0.2], ["island_tree", 0.3]]}]
 const CAMP := {"id": "", "at": [0, 0], "burnt": 12.0, "guards": [], "yields": 2, "returns": [], "beaten": "Camp broken"}
@@ -157,6 +157,17 @@ func take(from: Dictionary) -> void:
 			up += t[1]
 			summed.append([t[0], up / all])
 		groves.append({"below": g.get("below", INF), "trees": summed})
+
+
+## The numbers of this level's boss: those of his file, and over them what was changed for this level.
+func boss_book() -> Dictionary:
+	var book := SliceBoss.read(boss.file)
+	return book if boss.get("own", {}).is_empty() else book.duplicate(true).merged(boss.own, true)
+
+
+## Has nobody dug below the water? Then nothing needs to ask whether a place is drowned.
+func dry() -> bool:
+	return d.channels.is_empty() and d.shape.is_empty() and not d.has("land_look")
 
 
 ## Nobody to fight or to hide from in the whole level: a funeral, a coronation, a homecoming.

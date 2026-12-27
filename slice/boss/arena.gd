@@ -29,11 +29,12 @@ var entrance: SliceEntrance ## a film of his own, if he has one
 func build(lv: Node3D, p: Dictionary, at: Vector3, r: float) -> void:
 	level = lv
 	plan = p.arena
-	var own := SliceGrounds.of(level.plan.boss.file)
+	var place: String = level.plan.boss.get("ground", "")
+	var own := SliceGrounds.of(place if place != "" else level.plan.boss.file)
 	look = own.get("wall", p.get("wall", "embers"))
 	centre = Vector3(at.x, lv.height_at(at.x, at.z), at.z)
 	ring_r = r
-	for q in own.get("at", plan.pillars):
+	for q in own.get("at", plan.pillars).slice(0, int(level.plan.boss.get("pillars", 99))):
 		_raise_pillar([q[0] + at.x, q[1] + at.z] + q.slice(2), own.get("pillar", "drum")) # the file counts from the middle of his ground
 	SliceGrounds.dress(self, own, level, centre, ring_r)
 

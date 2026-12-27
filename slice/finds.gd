@@ -49,7 +49,7 @@ func things() -> Array:
 		out.append({"id": "done:" + m.id, "kind": lv.objectives.kind_of(m), "at": m._at(m.d.entry), "name": m.d.title if m.d.title != "" else m.d.goal, "done": m.done,
 			"tells": str(m.d.done.get("lore", "Done.")) if m.done else m.d.intro if m.d.intro != "" else m.d.goal, "main": m.d.main})
 	if not lv.plan.boss.is_empty():
-		var b: Dictionary = SliceBoss.read(lv.plan.boss.file)
+		var b: Dictionary = lv.plan.boss_book()
 		out.append({"id": "stage:won", "kind": "boss", "at": lv.ground([lv.plan.boss_at.x, lv.plan.boss_at.z]), "name": b.name, "tells": b.intro, "done": lv.stage == "won"})
 	for l in lv.lookouts.list:
 		out.append({"id": "look:" + l.id, "kind": "look", "at": l.pos, "name": l.name if l.seen else "A lookout", "tells": l.says if l.seen else "A high place with a flag on it. Climb up and look.", "done": l.seen})

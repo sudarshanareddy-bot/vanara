@@ -69,7 +69,7 @@ static func lay(w: SliceWorld) -> void:
 static func taken(plan: SlicePlan) -> Array[Vector3]:
 	var out: Array[Vector3] = []
 	for k in plan.d:
-		if not k in ["land", "trail", "hills", "ponds", "groves", "boulders", "country", "sky", "tasks", "burnt", "ruins"]:
+		if not k in ["land", "trail", "hills", "ponds", "groves", "boulders", "country", "sky", "tasks", "burnt", "ruins", "shape", "jots", "notebook", "land_look"]:
 			_gather(plan.d[k], out)
 	for r in plan.d.ruins:
 		out.append(Vector3(r.at[0], r.at[1], 7.0))

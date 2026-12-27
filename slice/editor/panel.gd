@@ -42,7 +42,9 @@ func _ready() -> void:
 	_news.set_anchors_and_offsets_preset(PRESET_TOP_WIDE)
 	_news.offset_top = 74
 	_news.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	open_group("Land")
+	open_group("Shape the ground")
+	_make_card()
+	show_card(SliceDesk.card)
 
 
 static func _box(col: Color, round := 6, pad := 10.0) -> StyleBoxFlat:
@@ -105,23 +107,18 @@ func _top() -> void:
 	row.add_theme_constant_override("separation", 8)
 	bar.add_child(row)
 	row.add_child(_button("Leave", ask_to_leave))
+	row.add_child(_button("Undo", func(): ed.undo(), "Ctrl Z"))
+	_undo = row.get_child(-1)
+	row.add_child(_button("Do again", func(): ed.undo(false), "Ctrl Y"))
+	_redo = row.get_child(-1)
 	_title = SliceUi.label(row, "", SliceUi.title_font(), 25, SliceUi.GOLD)
 	_title.size_flags_horizontal = SIZE_EXPAND_FILL
 	_title.clip_text = true
-	_undo = _button("Undo", func(): ed.undo(), "Ctrl Z")
-	_redo = _button("Do again", func(): ed.undo(false), "Ctrl Y")
-	row.add_child(_undo)
-	row.add_child(_redo)
-	row.add_child(_button("Level", func(): ed.choose(null), "Name, size, trees and ending"))
-	var full := _button("Whole jungle", func(): pass, "Show the wild plants too. Slower")
-	full.toggle_mode = true
-	full.toggled.connect(func(yes): ed.grow(yes))
-	row.add_child(full)
-	row.add_child(_button("Check", checks, "Says what will not work"))
-	row.add_child(_button("History", history, "Older copies"))
+	row.add_child(_button("Name, sky, water", func(): ed.choose(null), "What is true of the whole level: its name, size, water, light and trees"))
+	row.add_child(_button("Notebook", func(): SliceNotebook.show(self), "Your ideas for this level, in words"))
 	row.add_child(_button("Help", help))
-	row.add_child(_button("Save", func(): ed.save(), "Ctrl S"))
-	row.add_child(_button("Play from here", func(): ed.play(true), "F6: begins in the middle of the picture"))
+	row.add_child(_more())
+	row.add_child(_button("Ready for Claude", hand_over, "Puts the level, its notes and its notebook where Claude finds them"))
 	var go := _button("  Play  ", func(): ed.play(), "F5")
 	go.add_theme_stylebox_override("normal", _box(SliceUi.GOLD))
 	go.add_theme_stylebox_override("hover", _box(SliceUi.LEAF_LIT))
@@ -130,8 +127,47 @@ func _top() -> void:
 	row.add_child(go)
 
 
+## What is needed now and then.
+func _more() -> MenuButton:
+	var m := MenuButton.new()
+	m.text = "More"
+	m.flat = false
+	m.focus_mode = FOCUS_NONE
+	var list := m.get_popup()
+	var acts := [["Play from here   (F6)", func(): ed.play(true)], ["Check for mistakes", checks], ["Straight view   (Home)", func(): ed.straight()], ["Show the wild plants too, slower", func(): ed.grow(not ed.grown)],
+		["Keep a copy now   (Ctrl S)", func(): ed.ask_save()], ["Older copies", history], ["Save as another level", name_it.bind(true)]]
+	for a in acts:
+		list.add_item(a[0])
+	list.set_item_as_checkable(3, true)
+	list.about_to_popup.connect(func(): list.set_item_checked(3, ed.grown))
+	list.index_pressed.connect(func(i): acts[i][1].call())
+	return m
+
+
+## The level goes to Claude. It needs a name of its own first.
+func hand_over() -> void:
+	if SliceDesk.id == "":
+		return name_it(false, ed.hand_over)
+	ed.hand_over()
+
+
+func handed(to: String) -> void:
+	if to == "":
+		return say("It could not be written. Is the disk full?")
+	var says := "Work on my level \"%s\"" % ed.d.name
+	var list := _page("handed", "Ready for Claude")
+	_words(list, "The level, your notes, the notebook and two pictures are in one folder now. Next time you talk to Claude, say:")
+	_words(list, says, SliceUi.LEAF_LIT)
+	_words(list, "If you change the level afterwards, press Ready for Claude again.")
+	var foot: Control = list.get_meta("foot")
+	foot.add_child(_button("  Copy the sentence  ", func():
+		DisplayServer.clipboard_set(says)
+		say("Copied. Paste it with Ctrl V")))
+	foot.add_child(_button("  Open the folder  ", func(): OS.shell_open(ProjectSettings.globalize_path(to))))
+
+
 func show_state() -> void:
-	_title.text = "  %s%s" % [ed.d.name, "   (not saved)" if SliceDesk.changed() else ""]
+	_title.text = "  %s   %s" % [ed.d.name, "" if SliceDesk.changed() and SliceDesk.by_itself else "(not saved)" if SliceDesk.changed() else "(saved)" if SliceDesk.id != "" else ""]
 	_undo.disabled = SliceDesk.at == 0
 	_redo.disabled = SliceDesk.at >= SliceDesk.steps.size() - 1
 
@@ -139,11 +175,19 @@ func show_state() -> void:
 # ------------------------------------------------------------------ what can be placed
 func _left() -> void:
 	var box := PanelContainer.new()
-	SliceUi.pin(box, PRESET_TOP_LEFT, Vector2(10, 66), Vector2(LEFT, 10))
+	box.set_anchors_preset(PRESET_LEFT_WIDE)
+	box.offset_left = 10
+	box.offset_right = LEFT + 10
+	box.offset_top = 66
+	box.offset_bottom = -14
 	add_child(box)
+	var roll := ScrollContainer.new()
+	roll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	box.add_child(roll)
 	var col := VBoxContainer.new()
+	col.size_flags_horizontal = SIZE_EXPAND_FILL
 	col.add_theme_constant_override("separation", 4)
-	box.add_child(col)
+	roll.add_child(col)
 	for g in SliceThings.TOOLS:
 		var head := _button(g[0], open_group.bind(g[0]))
 		head.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -225,11 +269,15 @@ func show_thing() -> void:
 	show_place()
 	for p in t.props:
 		_prop(p, t.builds)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 6)
+	if t.key == "boss":
+		SliceBossPage.fill(self, t.item)
+	var row := HFlowContainer.new()
 	_side.add_child(row)
 	if not t.turn.is_empty():
 		row.add_child(_button("Turn", func(): ed.turn(15.0), "R"))
+	if t.props.any(func(p): return p.type == "num" and p.says in ["Size", "How tall", "How wide"]):
+		row.add_child(_button("Bigger", func(): ed.resize(1.0), "+, or Shift and the wheel"))
+		row.add_child(_button("Smaller", func(): ed.resize(-1.0), "-, or Shift and the wheel"))
 	if t.list != null:
 		row.add_child(_button("Another", ed.twice, "Ctrl D"))
 		row.add_child(_button("Take away", ed.remove, "Delete"))
@@ -278,6 +326,7 @@ func _level_page() -> void:
 	_prop(SliceThings.num("How wide", d.land.half, 0, 24, 90, 1, " m each way"))
 	_prop(SliceThings.num("How long", d.land.half, 1, 24, 110, 1, " m each way"))
 	_prop(SliceThings.num("Its middle, along the way", d.land.middle, 1, -40, 120, 1))
+	_land_part(d)
 	_side.add_child(_button("Grow another jungle", func():
 		d.seed = randi() % 9000 + 1
 		ed.done("")
@@ -298,6 +347,25 @@ func _level_page() -> void:
 			d.groves[0].trees = mix.keys().filter(func(k): return mix[k] > 0.0).map(func(k): return [k, mix[k]])
 			if d.groves[0].trees.is_empty():
 				d.groves[0].trees = [["k_mango", 1.0]]}, true)
+
+
+## What kind of land it is, and how high the water stands in it.
+func _land_part(d: Dictionary) -> void:
+	var kinds := SliceRealm.names().filter(func(k): return not k in ["bridge", "causeway", "isle"]).map(func(k): return [k, SliceRealm.of(k).name])
+	var land := SliceThings.pick("What kind of land", d, "realm", kinds)
+	land.then = func():
+		d.erase("land_look")
+		var own: Array = SliceRealm.of(d.realm).groves
+		d.groves = (own if not own.is_empty() else SlicePlan.GROVES).duplicate(true)
+	_prop(land)
+	var r := SliceRealm.of(d.realm)
+	if r.water == "none":
+		return
+	var now := {"v": float(d.get("land_look", {}).get("level", r.level))}
+	var water := SliceThings.num("How high the water stands", now, "v", -10.0, -0.5, 0.25, " m")
+	water.then = func(): d.land_look = {"level": now.v, "bed": now.v - 4.5}
+	_prop(water)
+	_small("0 is level with the paths. Rivers you draw are dug down to it.")
 
 
 ## The hour, the weather, and when they change. The editor itself works by
@@ -480,15 +548,18 @@ func _process(dt: float) -> void:
 	_news_t -= dt
 	if _news_t < 1.0:
 		_news.modulate.a = maxf(_news_t, 0.0)
+	_card.visible = SliceDesk.card and page == ""
 	var t := ""
 	if ed.tool == "path":
 		t = "Click: the path goes on to here      Esc: it ends"
+	elif ed.tool.begins_with("shape:"):
+		t = "Hold the left button and draw      Again: more of it      Right click or Esc: put the tool away"
 	elif ed.tool != "":
 		t = "Click: place it      Shift click: one more      Right click or Esc: put the tool away"
 	elif ed.chosen:
-		t = "Drag: move" + ("      R: turn" if not ed.chosen.turn.is_empty() else "") + "      Ctrl D: another      Delete: take away      Esc: let go"
+		t = "Drag: move" + ("      R: turn" if not ed.chosen.turn.is_empty() else "") + "      + and -: bigger, smaller      Ctrl D: another      Delete: take away      Esc: let go"
 	else:
-		t = "Click a sign to choose it      Right drag or W A S D: look round      Wheel: nearer, farther"
+		t = "Click a sign to choose it      Right drag or W A S D: move      Middle drag, Q or E: turn      Wheel: nearer, farther"
 	_hint.text = t
 
 
@@ -508,8 +579,70 @@ func wait(t: String) -> void:
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 
 
+# ------------------------------------------------------------------ the help card
+const CARD := ["Move:  hold the right button and drag, or W A S D", "Turn:  hold the wheel and drag, or Q and E", "Nearer, farther:  roll the wheel",
+	"Place:  choose on the left, then click on the land", "Change:  click a thing. Its settings are on the right", "Mistake:  Ctrl Z", "Play:  F5, and F5 again to come back", "Saving:  by itself. Ideas go in the Notebook"]
+var _card: PanelContainer
+
+
+func _make_card() -> void:
+	_card = PanelContainer.new()
+	add_child(_card)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 1)
+	_card.add_child(col)
+	for t in CARD:
+		SliceUi.label(col, t, SliceUi.body_font(), 18, SliceUi.IVORY)
+	col.add_child(_button("Hide this  (H)", func(): show_card(false)))
+	_card.anchor_left = 0.0
+	_card.anchor_top = 1.0
+	_card.anchor_bottom = 1.0
+	_card.offset_left = LEFT + 26
+	_card.offset_top = -294
+	_card.offset_bottom = -52
+	_card.grow_vertical = GROW_DIRECTION_BEGIN
+
+
+func show_card(yes: bool) -> void:
+	SliceDesk.card = yes
+	_card.visible = yes
+
+
+## A name for the level, before it is saved for the first time or goes on as another one.
+func name_it(another := false, then := Callable()) -> void:
+	var list := _page("name", "Save as another level" if another else "What is it called?")
+	if not another:
+		_words(list, "From now on it is saved by itself. The name can be changed later.")
+	var e := LineEdit.new()
+	e.text = ed.d.name if not another else "%s, second try" % ed.d.name
+	list.add_child(e)
+	e.select_all()
+	e.grab_focus()
+	var go := func():
+		var called := e.text.strip_edges()
+		if called == "":
+			return
+		e.release_focus()
+		close_page()
+		ed._end_path()
+		ed._flush()
+		ed.d.name = called
+		if another:
+			SliceDesk.remember(ed.d)
+			if SliceDesk.save_as(called):
+				say("Saved as %s. The other one is as it was saved last" % called)
+			ed.d = SliceDesk.now()
+			ed.refresh()
+		elif ed.save() and then.is_valid():
+			then.call()
+			return
+		show_thing()
+	e.text_submitted.connect(func(_t): go.call())
+	list.get_meta("foot").add_child(_button("  Save  ", go))
+
+
 # ------------------------------------------------------------------ pages over the land
-func _page(name_: String, title: String) -> VBoxContainer:
+func _page(name_: String, title: String, wide := 720.0) -> VBoxContainer:
 	close_page()
 	page = name_
 	_over = ColorRect.new()
@@ -519,8 +652,8 @@ func _page(name_: String, title: String) -> VBoxContainer:
 	var box := PanelContainer.new()
 	box.anchor_left = 0.5
 	box.anchor_right = 0.5
-	box.offset_left = -360
-	box.offset_right = 360
+	box.offset_left = -wide / 2.0
+	box.offset_right = wide / 2.0
 	box.offset_top = 110
 	box.custom_minimum_size.y = 200
 	_over.add_child(box)
@@ -530,7 +663,7 @@ func _page(name_: String, title: String) -> VBoxContainer:
 	SliceUi.label(col, title, SliceUi.title_font(), 32, SliceUi.GOLD)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.custom_minimum_size = Vector2(690, clampf(size.y - 340.0, 300.0, 620.0))
+	scroll.custom_minimum_size = Vector2(wide - 30.0, clampf(size.y - 340.0, 300.0, 620.0))
 	col.add_child(scroll)
 	var list := VBoxContainer.new()
 	list.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -587,7 +720,7 @@ func history() -> void:
 	var list := _page("history", "Older copies")
 	var all := SliceDesk.past()
 	if all.is_empty():
-		_words(list, "There are none yet. Each time you save, the copy before it is kept here.")
+		_words(list, "There are none yet. One is kept every few minutes while you work, and one each time you press Ctrl S.")
 	for f: String in all:
 		list.add_child(_button(f.trim_suffix(".json").left(16).replace("-", ".") .insert(10, "  "), func():
 			close_page()
@@ -602,6 +735,11 @@ func history() -> void:
 
 
 func ask_to_leave() -> void:
+	if SliceDesk.by_itself and SliceDesk.steps.size() + int(SliceDesk.id != "") > 1:
+		ed._end_path()
+		ed._flush()
+		if SliceDesk.save():
+			return ed.leave()
 	if not SliceDesk.changed() or SliceDesk.id == "" and SliceDesk.steps.size() == 1:
 		return ed.leave()
 	var list := _page("leave", "Leave the editor?")
@@ -609,17 +747,22 @@ func ask_to_leave() -> void:
 	var foot: Control = list.get_meta("foot")
 	foot.add_child(_button("  Leave without saving  ", ed.leave))
 	foot.add_child(_button("  Save and leave  ", func():
-		if ed.save():
+		if SliceDesk.id == "":
+			name_it(false, ed.leave)
+		elif ed.save():
 			ed.leave()))
 
 
 func help() -> void:
 	var list := _page("help", "How to make a level")
-	for t in ["1.  Draw the way: Land, then Path, and click from place to place. Add clearings where people should meet or fight.",
-		"2.  Shape the land round it with hills and ponds, and stand a few big trees and temples where the eye should go. The jungle between them grows by itself.",
-		"3.  Put down camps, and steps from the Story list. Each step works as it is placed: choose it to change its words, its order and its parts. Gold arrows show what comes after what.",
+	for t in ["1.  Shape the ground: choose Raise, Gorge, River or another, hold the left button and draw. Then draw the way: Land, then Path, and click from place to place. Add clearings where people should meet or fight.",
+		"2.  Add hills and ponds, and stand a few big trees and temples where the eye should go. The jungle between them grows by itself.",
+		"3.  Put down rakshasas. The orange edge shows how far each of them notices you; choose one to change it, to turn him or to let him walk a round. A boss battle has pages of its own on the right. Then add friends, and steps from the Story list. Each step works as it is placed: choose it to change its words, its order and its parts. Gold arrows show what comes after what.",
 		"4.  Place a lamp shrine before anything hard. He wakes there after a fall.",
-		"5.  Press Check, then Play. While playing, Esc and \"Back to the editor\" bring you here again.",
-		"Nothing can be broken: every change can be undone, and each save keeps the copy before it."]:
+		"5.  Write a note on the map for whatever the builder cannot do, and your ideas in the Notebook. A few words are enough.",
+		"6.  Press Play, or F5. While playing, 1 to 9 choose a god's power, F6 hides or shows what the rakshasas notice, F7 begins the boss battle again, and F5 brings you back here.",
+		"7.  When Claude should work on it, press Ready for Claude, and tell Claude: work on my level, and its name.",
+		"Levels save by themselves, as files in the folder My levels. A new version of the game finds them there.",
+		"Nothing can be broken: every change can be undone, and older copies are kept under More."]:
 		_words(list, t)
-	_words(list, "Keys:  W A S D or right drag look round   ·   wheel nearer and farther   ·   F to what is chosen   ·   R turn   ·   Ctrl D another   ·   Delete take away   ·   Ctrl Z undo   ·   Ctrl Y do again   ·   Ctrl S save   ·   F5 play   ·   F6 play from here   ·   Shift while dragging: whole metres", SliceUi.GOLD)
+	_words(list, "Keys:  W A S D or right drag move   ·   middle drag, Q or E turn   ·   Home straight view   ·   wheel nearer and farther   ·   F to what is chosen   ·   R turn   ·   + and - bigger, smaller   ·   Ctrl D another   ·   Delete take away   ·   Ctrl Z undo   ·   Ctrl Y do again   ·   Ctrl S keep a copy   ·   F5 play   ·   F6 play from here   ·   Shift while dragging: whole metres", SliceUi.GOLD)

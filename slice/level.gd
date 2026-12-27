@@ -17,6 +17,7 @@ const CAM_DIST := 12.1 ## 15% farther back than before v0.24
 
 var plan: SlicePlan ## the level's file; set before this enters the tree
 var draft := false ## the editor's quick view: no wild plants, nobody plays
+var trial := false ## a level of one's own is being played: all powers, and a way back to building
 var missions: Array[SliceTask] = [] ## the tasks of its file
 var view: SliceStealthView
 var pond: SlicePond
@@ -103,6 +104,14 @@ func _ready() -> void:
 	if plan == null:
 		plan = SlicePlan.open("prologue")
 	checkpoint = plan.start
+	if draft: # the level builder builds the land again and again: trees once made ready are kept
+		var kind := str(plan.realm)
+		if not _ready_trees.has(kind):
+			_ready_trees[kind] = [{}, {}, {}, {}]
+		_clear = _ready_trees[kind][0]
+		_scenes = _ready_trees[kind][1]
+		_woods = _ready_trees[kind][2]
+		_dead_wood = _ready_trees[kind][3]
 	world = SliceWorld.new(plan)
 	if not _globals_made:
 		_globals_made = true
@@ -113,7 +122,7 @@ func _ready() -> void:
 	audio = SliceAudio.new()
 	add_child(audio)
 	bag = SliceBag.new(self)
-	gifts = SlicePowers.new() if plan.d.playground else SliceGifts.new()
+	gifts = SlicePowers.new() if plan.d.playground or trial else SliceGifts.new()
 	add_child(gifts)
 	gifts.setup(self)
 	devotion = SliceDevotion.new()
@@ -140,7 +149,7 @@ func _ready() -> void:
 	arena = SliceArena.new()
 	add_child(arena)
 	if not plan.boss.is_empty():
-		arena.build(self, SliceBoss.read(plan.boss.file), plan.boss_at, plan.ring)
+		arena.build(self, plan.boss_book(), plan.boss_at, plan.ring)
 	for f in plan.d.tasks:
 		var m := SliceTask.open(f)
 		missions.append(m)
@@ -150,7 +159,7 @@ func _ready() -> void:
 	_dress()
 	meadow = SliceMeadow.new()
 	add_child(meadow)
-	if plan.realm.grass > 0.0:
+	if plan.realm.grass > 0.0 and not draft:
 		meadow.build(self, ground_mask)
 	var flutter := SliceFlutter.new()
 	add_child(flutter)
@@ -230,10 +239,18 @@ func _ready() -> void:
 		playground = SlicePlayground.new()
 		add_child(playground)
 		playground.setup(self)
+	elif trial:
+		own_trial = SliceEditorTrial.new()
+		add_child(own_trial)
+		own_trial.setup(self)
 	SliceRehearsal.of(self)
 
 
 # ------------------------------------------------------------------ world shape
+static func _tree_turn(t: Array, luck: float) -> float:
+	return float(t[4]) if t.size() > 4 else luck
+
+
 func shape_dist(p: Vector2) -> float:
 	return plan.trail_dist(p)
 
@@ -392,7 +409,62 @@ func _build_ground() -> void:
 		i0 += TILE
 
 
+static var _ready_trees := {} ## a kind of land -> its trees, for the level builder
+
+## The level builder builds the land again after every change: the pieces of ground that are as they were are kept.
+static var _tiles := {} ## Vector2i: where it lies -> [what it was made from, mesh]
+var tiles := {} ## Vector2i -> the piece of ground lying there
+
+func _tile_made_from(i0: int, j0: int, w: int, h: int) -> int:
+	var row := world.wide + 1
+	var a := maxi(i0 - 3, 0)
+	var b := mini(i0 + w + 4, row)
+	var here := Rect2(world.x0 + i0, world.z0 + j0, w, h)
+	var rows := [world.x0, world.z0, w, h, world.dug]
+	for s in plan.trail: # only paths and scorched ground that reach it colour it
+		if here.grow(s[2] + 2.0).intersects(Rect2(s[0], Vector2.ZERO).expand(s[1]).grow(0.01)):
+			rows.append(s)
+	for v: Vector3 in plan.burnt:
+		if here.grow(v.z).has_point(Vector2(v.x, v.y)):
+			rows.append(v)
+	for j in range(maxi(j0 - 3, 0), mini(j0 + h + 4, world.deep + 1)):
+		rows.append(world.land.slice(j * row + a, j * row + b))
+	return hash(rows)
+
+
+## The ground was shaped by hand: lays this stroke on the land that is there and draws the pieces anew that it
+## has touched. What stands on them moves when the whole land is built again.
+func reshape(stroke: Dictionary) -> void:
+	var a := Vector2(INF, INF)
+	var b := -a
+	for q in stroke.way:
+		a = a.min(Vector2(q[0], q[1]))
+		b = b.max(Vector2(q[0], q[1]))
+	var more := Vector2.ONE * (float(stroke.wide) + 8.0)
+	a -= more
+	b += more
+	var stony := world.heights # with the boulders that lie on the land
+	world.heights = world.land
+	SliceShape._stroke(world, stroke)
+	world.land = world.heights
+	world.heights = stony
+	SliceShape._stroke(world, stroke)
+	world.forget_steep()
+	for t: Vector2i in tiles.keys():
+		var r := Rect2(world.x0 + t.x, world.z0 + t.y, 32, 32)
+		if r.intersects(Rect2(a, b - a)):
+			var was: MeshInstance3D = tiles[t]
+			_ground_tile(t.x, t.y, mini(32, world.wide - t.x), mini(32, world.deep - t.y), was.material_override)
+			was.queue_free()
+
+
 func _ground_tile(i0: int, j0: int, w: int, h: int, mat: Material) -> void:
+	var from := 0
+	var place := Vector2i(world.x0 + i0, world.z0 + j0)
+	if draft:
+		from = _tile_made_from(i0, j0, w, h)
+		if _tiles.has(place) and _tiles[place][0] == from:
+			return _lay_tile(i0, j0, _tiles[place][1], mat)
 	var n := (w + 1) * (h + 1)
 	var pos := PackedVector3Array()
 	var nor := PackedVector3Array()
@@ -444,10 +516,17 @@ func _ground_tile(i0: int, j0: int, w: int, h: int, mat: Material) -> void:
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	if not crag.is_empty():
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _crags(crag, i0, j0, w, col))
+	if draft:
+		_tiles[place] = [from, mesh]
+	_lay_tile(i0, j0, mesh, mat)
+
+
+func _lay_tile(i0: int, j0: int, mesh: ArrayMesh, mat: Material) -> void:
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh
 	mi.material_override = mat
 	add_child(mi)
+	tiles[Vector2i(i0, j0)] = mi
 
 
 ## Cliffs and steep flanks: each square metre in nine, pushed out and in as
@@ -736,7 +815,7 @@ func _dress() -> void:
 	for m in missions:
 		m.plant(self)
 	for t in plan.d.trees:
-		_grow(t[0], Vector3(t[1], height_at(t[1], t[2]), t[2]), t[3], rng.randf() * TAU)
+		_grow(t[0], Vector3(t[1], height_at(t[1], t[2]), t[2]), t[3], _tree_turn(t, rng.randf() * TAU))
 	for h in plan.d.hides:
 		grow_hide(h[0], h[1], h[2])
 	for r in plan.d.rocks:
@@ -884,7 +963,7 @@ func in_court(x: float, z: float) -> bool:
 func grow_hide(x: float, z: float, r: float, way := Vector2.ZERO) -> void:
 	if in_court(x, z):
 		return
-	if not plan.d.channels.is_empty() and height_at(x, z) < SliceWorld.WATER + 0.2:
+	if not plan.dry() and height_at(x, z) < SliceWorld.WATER + 0.2:
 		return
 	if prays_at(x, z):
 		return
@@ -1159,7 +1238,7 @@ func _room_for_tree(x: float, z: float, gap := 4.5) -> bool:
 
 ## A living tree he can climb: the model, and its wood in the solid world.
 func _grow(kind: String, pos: Vector3, tall: float, yaw: float, room := 4.5) -> void:
-	if not plan.d.channels.is_empty() and pos.y < SliceWorld.WATER + 0.2: # an arm of the sea has come here
+	if not plan.dry() and pos.y < SliceWorld.WATER + 0.2: # an arm of the sea has come here
 		return
 	_tree_spots.append(Vector3(pos.x, pos.z, room))
 	tree_kinds.append([kind, pos.x, pos.z])
@@ -2051,6 +2130,8 @@ func _guard(q: Dictionary, g: String) -> void:
 	var d := _spawn(SlicePlan.rakshasa(q.kind), SlicePlan.v3(q.at), g, false)
 	d.looks = q.get("looks", []).map(func(a): return deg_to_rad(a))
 	d.stand_guard()
+	if q.has("sees"): # the level says how far this one notices
+		d.senses = SliceSenses.seeing(d.kind, q.sees)
 	d.beat = q.get("beat", []).map(func(p): return SlicePlan.v3(p))
 
 
@@ -2586,8 +2667,8 @@ func _tick_stage(dt: float) -> void:
 		"roam":
 			if not busy:
 				hud.objective(_goal())
-			if not plan.boss.is_empty():
-				if Vector2(hp.x - plan.boss_at.x, hp.z - plan.boss_at.z).length() < plan.boss.wake and hero.mover.state != "swim" and _main_done():
+			if not plan.boss.is_empty() and not (own_trial and own_trial.beaten):
+				if Vector2(hp.x - plan.boss_at.x, hp.z - plan.boss_at.z).length() < plan.boss.wake and hero.mover.state != "swim" and (trial or _main_done()):
 					_start_boss()
 			elif _main_done() and missions.any(func(m): return m.d.main) and story.talk.is_empty():
 				_level_done()
@@ -2628,6 +2709,8 @@ func reinforce(g: String, wake_now := true) -> void:
 	_reinforced.append(g)
 	for q in plan.camps[g].more.guards:
 		var d := _spawn(SlicePlan.rakshasa(q.kind), SlicePlan.v3(q.at), g, wake_now)
+		if q.has("sees"):
+			d.senses = SliceSenses.seeing(d.kind, q.sees)
 		if not wake_now:
 			d.stand_guard()
 
@@ -2676,11 +2759,11 @@ func _start_boss() -> void:
 	boss_met = true
 	if plan.boss.lamp != "":
 		checkpoint = progress.lamp(plan.boss.lamp).at
-	var book := SliceBoss.read(plan.boss.file)
+	var book := plan.boss_book()
 	var v: SliceBoss = load("res://slice/boss/%s.gd" % book.get("script", "lord")).new()
 	v.dress_as(book)
 	boss = _spawn("brute", plan.boss_at + Vector3(0, 0, 4), "boss", false, v)
-	v.prepare(SliceBoss.read(plan.boss.file), arena, arena.reached)
+	v.prepare(plan.boss_book(), arena, arena.reached)
 	boss.died.connect(func(_b): _on_boss_dead())
 	var first: bool = not arena.told.has("intro") and arena.reached == 0
 	arena.told["intro"] = true
@@ -2725,15 +2808,18 @@ func _tick_boss(dt: float) -> void:
 
 func boss_summon(b: SliceDemon) -> void:
 	# every camp he broke on the way leaves Vikata one fighter short
-	for i in maxi(3 - camps_broken.size() - (1 if scouts_freed else 0), 0):
-		var a := TAU * i / 3.0 + randf()
-		_spawn("grunt", plan.boss_at + Vector3(cos(a), 0, sin(a)) * 11.0, "boss")
-	hud.toast(plan.boss.calls if camps_broken.size() + (1 if scouts_freed else 0) < 3 else plan.boss.calls_none)
+	var many: int = maxi(3 - camps_broken.size() - (1 if scouts_freed else 0), 0) if not plan.boss.has("helpers") else int(plan.boss.helpers)
+	for i in many:
+		var a := TAU * i / many + randf()
+		_spawn(SlicePlan.rakshasa(plan.boss.get("helper", "warrior")), plan.boss_at + Vector3(cos(a), 0, sin(a)) * 11.0, "boss")
+	hud.toast(plan.boss.calls if many > 0 else plan.boss.calls_none)
 
 
 func _on_boss_dead() -> void:
 	if playground:
 		return playground.boss_fell()
+	if own_trial and not _main_done(): # the way goes on behind him
+		return own_trial.boss_fell()
 	progress.won()
 	stage = "won"
 	arena.drop()
@@ -2785,6 +2871,7 @@ func _level_done() -> void:
 		_epilogue()
 
 
+var own_trial: SliceEditorTrial ## set only while a level of one's own is played
 var playground: SlicePlayground ## set only on the powers playground
 var duel: SliceDuel
 
@@ -3018,7 +3105,7 @@ func witnesses(d: SliceDemon) -> Array[SliceDemon]:
 	for o in demons:
 		if not is_instance_valid(o) or o == d or o.dead or o.seized or not o.unaware():
 			continue
-		var k: Dictionary = SliceSenses.KINDS[o.kind]
+		var k: Dictionary = SliceSenses.of(o)
 		var to: Vector3 = d.position - o.position
 		if to.length() < minf(k.far * weather.seen, 12.0) and absf(angle_difference(o.facing, atan2(to.x, to.z))) < deg_to_rad(k.arc * 0.5) and world.sees(o.eye(), d.position + Vector3(0, 1.0, 0)):
 			out.append(o)
@@ -3353,7 +3440,7 @@ func _plant_palms() -> void:
 	var all: Array = plan.d.palms + plan.d.great
 	for i in all.size():
 		var at := ground(all[i])
-		if not plan.d.channels.is_empty() and at.y < SliceWorld.WATER + 0.4:
+		if not plan.dry() and at.y < SliceWorld.WATER + 0.4:
 			continue
 		var great: bool = i >= plan.d.palms.size()
 		var n := young_palm(GREAT if great else YOUNG, true)

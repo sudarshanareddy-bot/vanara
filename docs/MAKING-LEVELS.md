@@ -14,47 +14,70 @@ and a level of the game can be opened in the editor (as a copy).
 
 ---
 
-## Part 1. In the editor
+## Part 1. In the level builder
 
-1. **A new level** gives a small piece of land with one path. Or pick one of the
+Main menu, **Level builder**. A short card on the screen says how to move and place; H hides and shows it.
+
+1. **A new level** asks for a name and gives a small piece of land with a start and a finish. Or pick one of the
    game's levels: you change a copy, the game keeps its own.
-2. **Left**: things to place. Click one, then click on the land. Small things
-   (trees, animals, rakshasas) stay in your hand until you right-click.
-3. **Click a sign on the land** to choose it. Drag to move it. On the **right**
-   is everything that can be changed about it.
-4. **Story steps** work as soon as they are placed. A new one comes after the
-   one before; thin gold arrows show the order. Under "Comes after" and
-   "Earlier / Later" that can be changed.
-5. **Check** says in plain words what will not work ("The lamp lies in the
-   water"). Click a line and the picture goes there.
-6. **Play** (F5) plays it from the start, **Play from here** (F6) from the
-   middle of the picture. Esc, then **Back to the editor**. Trying a level never
-   touches your real journey.
-7. **Save** (Ctrl S). The copy before it is kept under **History** (the last 60).
-   If the game stops while you work, the next time brings your change back.
+2. **Left**: things to place. Click one, then click on the land. Small things stay in your hand until you right-click.
+   **Shape the ground**: hold the left button and draw. Raise, Lower, Flatten, Cliff, Gorge, River.
+   **Caves**: an entrance with a room inside. Draw a cliff behind it and it stands in the rock.
+   (A whole level under the earth: "Name, sky, water", kind of land, Cave.)
+3. **Click a sign on the land** to choose it, drag to move it. On the **right** is everything that can be changed.
+4. **Rakshasas**: the orange edge shows how far each notices you. Change it, turn him, or let him walk a round.
+5. **Boss battle** (under Rakshasas): who he is, health, damage, speed, warning time; for each phase when it begins, how
+   often he does what, his rests, helpers, and "I want him to..."; what the place looks like. "Fight now" (F7) goes
+   straight to him. "Back to his normal numbers" undoes it. The game's own bosses never change.
+6. **Note on the map**: whatever the builder cannot do. **Notebook** (at the top): your ideas in words, a few questions
+   on each page, all of them optional, and pages of your own.
+7. **Play** (F5), and F5 again to come back. While playing: 1 to 9 choose a god's power, F6 hides or shows what the
+   rakshasas notice and think, F7 begins the boss again, N hides the notes. Your real journey is never touched.
+8. **Ready for Claude**: puts everything in one folder. Then tell Claude: work on my level, and its name.
+
+**Levels save by themselves.** Ctrl S keeps a copy to go back to; one is also kept every five minutes (More, Older
+copies; the last 60). They are files in `C:\Home Projects\Vanara\My levels\`, so every new version of the game finds
+them. On a computer without that folder: `Documents\Vanara levels\`.
 
 | Key | Does |
 |---|---|
-| W A S D, or drag with the right button | look round |
+| Drag with the right button, or W A S D | move the view |
+| Drag with the wheel pressed, or Q and E | turn the view (Home: straight again) |
 | Wheel | nearer, farther |
 | F | go to what is chosen |
 | R, Shift R | turn it |
+| + and - | bigger, smaller |
 | Ctrl D | another one like it |
 | Delete | take it away |
 | Ctrl Z, Ctrl Y | undo, do again |
 | Shift while dragging | whole metres |
 | Esc | put the tool away, let go, leave |
 
-Your levels are in `%APPDATA%\Godot\app_userdata\Vanara\levels\` (History, then
-"Open the folder"). To put one into the game itself, send Claude the file and
-say which chapter it belongs to.
+Not in the builder: people who talk, films, scripted events, new boss moves. Kumbhakarna and Makara are missing from
+the bosses: they are beaten only by what stands in their own levels.
 
-**The sky**: click on empty land, then on the right "The sky": hour, weather, and
-when they change. "See it" shows the land in that light.
+### A level from the builder (for Claude)
 
-What the editor cannot do yet: people who talk, films and leaves of lore (they
-are in the story file, part 3), a mission's drum and its reinforcements, and
-bosses other than Vikata.
+"Work on my level X": look in `C:\Home Projects\Vanara\My levels\Ready for Claude\<id>\`. The id is `my_` and the name
+in small letters with `_`.
+
+| File | What it is |
+|---|---|
+| `summary.md` | Read this first: notes with their places and what is near, boss changes and wishes, everything placed, what the check says |
+| `notebook.md` | The notebook, and which questions were not answered. "You decide" means decide, and say what you chose |
+| `from above.png` | Up is along (+z), left is across (+x), a line every 10 m |
+| `as it looks.png` | The view the person had |
+| `level.json` | The level as it was handed over, in the format of part 3 |
+
+- Never write into `My levels`: the person may still be changing the level there. Copy `level.json` to
+  `slice/levels/<id>.json` without the `my_`, and work on that.
+- The folder is made anew each time the button is pressed; older copies are in `My levels\history\<id>\`.
+- Keys only the builder writes: `shape` (strokes: `do`, `wide`, `high`, `way`; drawn in order, `slice/shape.gd`), `jots`
+  (notes: `at`, `says`), `notebook` (`idea`, `feeling`, ... and `pages`; the questions are in `slice/editor/notebook.gd`),
+  `sees` on a guard (metres), `land_look` (`level`, `bed`: water), and in `boss`: `own` (his changed hp, speed, stages,
+  moves), `begins`, `helpers`, `helper`, `ground`, `pillars`, `wishes` (phase counted from 0: words). All but
+  `jots`, `notebook` and `wishes` work in the game as they are.
+- Checks: `--slice-tests part=builder` and `part=builder who=vikata,guards` (a boss, or the guards); `part=editor`.
 
 ---
 

@@ -19,6 +19,13 @@ Newest first. One entry for each round of work. "My choice" marks what Claude de
 - My choice: Jambavan stands without his staff in the title picture, it hid Rama's bow.
 - To repeat: `slice/tests/strike_row.tscn`, `slice/tests/clear_sweep.tscn`, `--slice-model scene=carrying,bowwalk,slingwalk,spearwalk,bowstill,leaving`.
 
+## Not built yet: the level builder, 27 December
+**The level editor became a level builder**, on the main menu. How to use it: `docs/MAKING-LEVELS.md`, part 1.
+- New: shaping the ground, rivers and gorges, a view that turns, friends, notes, how far guards notice, editing boss battles, all nine powers while playing, a notebook, saving by itself, "Ready for Claude", cave entrances, copy and delete.
+- The land answers about four times faster after a change (4 to 5 seconds before, about 1 now).
+- My choices: levels live in `My levels` beside the builds; notes and what guards notice are shown while playing until switched off; F5 goes back at once; a deleted level is only laid aside in `history/deleted`; Kumbhakarna and Makara are left out.
+- Looked at in Ashfall: its brushes raise the ground a little at a time under the mouse. Ours are strokes that can be chosen and changed afterwards; its way of redrawing only the touched ground was taken over as an idea. Cogwright's level builder places ready-made ground pieces and has no brushes, so nothing was taken from it.
+
 ## 0.41.0, "New Characters 1", 27 December
 **Every character made new by the other project, in the whole game.** 68 bodies and 10 weapons as files; Angada, his friends, the townspeople, the rakshasas, Ravana and Kumbhakarna.
 - **They all stand in the playground**, in six rows at their true height with their names. P goes there, O makes them stand, run or strike, I looks at the nearest one from close by. They do no harm.
