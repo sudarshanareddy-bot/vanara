@@ -75,7 +75,7 @@ static func open(name_: String) -> void:
 		d.erase("about")
 	_lay(name_ if p.mine else "", d)
 	if p.trouble != "":
-		news = p.trouble + ". An older copy may be under History"
+		news = p.trouble + ". An older copy may be under More, Older copies"
 	var lost := _unsaved(id)
 	if p.mine and FileAccess.file_exists(lost):
 		var text := FileAccess.get_file_as_string(lost)

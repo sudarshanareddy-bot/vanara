@@ -357,7 +357,9 @@ func _end_stroke() -> void:
 	_flush()
 	var key := SliceThings.add(d, tool, way[0])
 	d.shape.back().way = way.map(func(q): return [snappedf(q.x, 0.1), snappedf(q.y, 0.1)])
+	lv.reshape(d.shape.back())
 	done(key)
+	_dirty = 2.0 # the ground is there already; the rest of the land waits until he has finished drawing
 
 
 ## Bigger or smaller: the first thing about it that is a size.
@@ -516,7 +518,7 @@ func save() -> bool:
 	_flush()
 	var ok := SliceDesk.save()
 	_quiet = 0.0
-	panel.say("Saved. Older copies are under History" if ok else "It could not be saved. Is the disk full?")
+	panel.say("Saved. Older copies are under More" if ok else "It could not be saved. Is the disk full?")
 	panel.show_state()
 	return ok
 

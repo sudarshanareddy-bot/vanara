@@ -165,6 +165,10 @@ func steep_square(i: int, j: int) -> bool:
 	return _steep[j * wide + i] > 0
 
 
+func forget_steep() -> void:
+	_steep = PackedByteArray()
+
+
 func _find_steep() -> void:
 	_steep.resize(wide * deep)
 	for j in deep:

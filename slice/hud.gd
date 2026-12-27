@@ -254,7 +254,8 @@ func scene(on: bool, asks := false) -> void:
 			_later.toast = [_toast_line]
 		_toast.modulate.a = 0.0
 	words_low(on)
-	_saved.visible = not on
+	if _saved: # not before it has shown for the first time
+		_saved.visible = not on
 
 
 var _in_scene := false

@@ -4,10 +4,11 @@ extends RefCounted
 ## phase, who helps him and what the place round him looks like. The numbers are those of his own file
 ## (slice/boss/<name>.json); what is changed is kept with the level ("own" in its "boss"), never in that file.
 
-## Those who can be fought anywhere. The others need the sea, a rider's road or a giant's ropes.
+## Those who can be fought anywhere. Kumbhakarna (climbed and tied with ropes) and Makara (a beast of the river) are
+## beaten only by what stands in their own levels.
 const WHO := [["vikata", "Vikata, the Smoke Captain"], ["vikata2", "Vikata come back, thicker smoke"], ["vikarala", "Vikarala, Breaker of Gates"], ["asura", "The Asura of the Dead Forest"], ["guardian", "The Golden Guardian"],
 	["seizer", "The Shadow Seizer"], ["indrajit", "Indrajit"], ["indrajit2", "Indrajit, Unseen"], ["vajradamshtra", "Vajradamshtra"], ["narantaka", "Narantaka"], ["mahaparshva", "Mahaparshva"], ["tenfaced", "The Ten-Faced Guard"],
-	["shuka", "Shuka of the Borrowed Forms"], ["kumbhakarna", "Kumbhakarna"], ["makara", "Makara of the Deep"]]
+	["shuka", "Shuka of the Borrowed Forms"]]
 const PLACES := [["", "His own"], ["vikata", "Ruins"], ["asura", "Dead forest"], ["guardian", "Gold"], ["seizer", "Sea rocks"], ["indrajit", "Storm"], ["vajradamshtra", "Diamonds"], ["narantaka", "Dust"], ["indrajit2", "Black altar"], ["mahaparshva", "Gate of Lanka"], ["tenfaced", "Battlefield"], ["shuka", "The curse"]]
 const HELPERS := [["warrior", "Warriors"], ["scout", "Scouts"], ["archer", "Archers"], ["brute", "Brutes"], ["ghoul", "Ghouls"]]
 ## what each kind of attack looks like, in a few words
@@ -50,7 +51,7 @@ static func fill(p: SliceEditorPanel, b: Dictionary) -> void:
 	var book := _now(b)
 	if tab.begins_with("phase") and int(tab.trim_prefix("phase")) >= book.stages.size():
 		tab = "fight"
-	var who := SliceThings.pick("Who", b, "file", WHO)
+	var who := SliceThings.pick("Who", b, "file", WHO + ([] if WHO.any(func(w): return w[0] == b.file) else [[b.file, name_of(b.file)]]))
 	who.then = func():
 		b.erase("own")
 		tab = "fight"

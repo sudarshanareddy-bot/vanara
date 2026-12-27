@@ -68,6 +68,30 @@ func _ready() -> void:
 		ed.panel.checks()
 		await _shot("checks")
 		ed.panel.close_page()
+	if _wants("shape"):
+		SliceDesk.fresh()
+		ed.d = SliceDesk.now()
+		SliceThings.add(ed.d, "foe:warrior", Vector2(-6, 12))
+		SliceThings.add(ed.d, "foe:archer", Vector2(8, 16))
+		SliceThings.add(ed.d, "friend:rama", Vector2(-3, 5))
+		SliceThings.add(ed.d, "jot", Vector2(2, 9))
+		ed.d.jots[0].says = "A bridge that breaks behind him"
+		ed.d.shape = [{"do": "river", "wide": 4, "high": 1.8, "way": [[-38, 24], [0, 26], [38, 24]]}, {"do": "cliff", "wide": 7, "high": 6, "way": [[-30, 12], [-22, 4]]}, {"do": "gorge", "wide": 4, "high": 7, "way": [[20, -4], [22, 12]]}]
+		ed.done("camps/0/guards/0")
+		var ms := Time.get_ticks_msec()
+		ed.build()
+		print("built in ", Time.get_ticks_msec() - ms, " ms")
+		ed.focus = Vector2(0, 12)
+		ed._want_far = 52.0
+		ed.panel.open_group("Shape the ground")
+		await _shot("shape")
+		SliceThings.add(ed.d, "boss", Vector2(0, 40))
+		ed.done("boss")
+		ed.focus = Vector2(0, 40)
+		SliceDesk.card = false
+		SliceBossPage.tab = "phase1"
+		ed.panel.show_thing()
+		await _shot("boss")
 	if _wants("notebook"):
 		ed.d.notebook = {"idea": "Angada sails up a jungle river with Vayu's wind while rakshasas hunt him from the banks.", "feeling": "Free at first, then hunted, then proud."}
 		SliceNotebook.show(ed.panel)

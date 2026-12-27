@@ -103,6 +103,13 @@ func _ready() -> void:
 	if plan == null:
 		plan = SlicePlan.open("prologue")
 	checkpoint = plan.start
+	if draft: # the level builder builds the land again and again: trees once made ready are kept
+		var kind := str(plan.realm)
+		if not _ready_trees.has(kind):
+			_ready_trees[kind] = [{}, {}, {}]
+		_clear = _ready_trees[kind][0]
+		_scenes = _ready_trees[kind][1]
+		_woods = _ready_trees[kind][2]
 	world = SliceWorld.new(plan)
 	if not _globals_made:
 		_globals_made = true
@@ -150,7 +157,7 @@ func _ready() -> void:
 	_dress()
 	meadow = SliceMeadow.new()
 	add_child(meadow)
-	if plan.realm.grass > 0.0:
+	if plan.realm.grass > 0.0 and not draft:
 		meadow.build(self, ground_mask)
 	var flutter := SliceFlutter.new()
 	add_child(flutter)
@@ -389,7 +396,62 @@ func _build_ground() -> void:
 		i0 += TILE
 
 
+static var _ready_trees := {} ## a kind of land -> its trees, for the level builder
+
+## The level builder builds the land again after every change: the pieces of ground that are as they were are kept.
+static var _tiles := {} ## Vector2i: where it lies -> [what it was made from, mesh]
+var tiles := {} ## Vector2i -> the piece of ground lying there
+
+func _tile_made_from(i0: int, j0: int, w: int, h: int) -> int:
+	var row := world.wide + 1
+	var a := maxi(i0 - 3, 0)
+	var b := mini(i0 + w + 4, row)
+	var here := Rect2(world.x0 + i0, world.z0 + j0, w, h)
+	var rows := [world.x0, world.z0, w, h, world.dug]
+	for s in plan.trail: # only paths and scorched ground that reach it colour it
+		if here.grow(s[2] + 2.0).intersects(Rect2(s[0], Vector2.ZERO).expand(s[1]).grow(0.01)):
+			rows.append(s)
+	for v: Vector3 in plan.burnt:
+		if here.grow(v.z).has_point(Vector2(v.x, v.y)):
+			rows.append(v)
+	for j in range(maxi(j0 - 3, 0), mini(j0 + h + 4, world.deep + 1)):
+		rows.append(world.land.slice(j * row + a, j * row + b))
+	return hash(rows)
+
+
+## The ground was shaped by hand: lays this stroke on the land that is there and draws the pieces anew that it
+## has touched. What stands on them moves when the whole land is built again.
+func reshape(stroke: Dictionary) -> void:
+	var a := Vector2(INF, INF)
+	var b := -a
+	for q in stroke.way:
+		a = a.min(Vector2(q[0], q[1]))
+		b = b.max(Vector2(q[0], q[1]))
+	var more := Vector2.ONE * (float(stroke.wide) + 8.0)
+	a -= more
+	b += more
+	var stony := world.heights # with the boulders that lie on the land
+	world.heights = world.land
+	SliceShape._stroke(world, stroke)
+	world.land = world.heights
+	world.heights = stony
+	SliceShape._stroke(world, stroke)
+	world.forget_steep()
+	for t: Vector2i in tiles.keys():
+		var r := Rect2(world.x0 + t.x, world.z0 + t.y, 32, 32)
+		if r.intersects(Rect2(a, b - a)):
+			var was: MeshInstance3D = tiles[t]
+			_ground_tile(t.x, t.y, mini(32, world.wide - t.x), mini(32, world.deep - t.y), was.material_override)
+			was.queue_free()
+
+
 func _ground_tile(i0: int, j0: int, w: int, h: int, mat: Material) -> void:
+	var from := 0
+	var place := Vector2i(world.x0 + i0, world.z0 + j0)
+	if draft:
+		from = _tile_made_from(i0, j0, w, h)
+		if _tiles.has(place) and _tiles[place][0] == from:
+			return _lay_tile(i0, j0, _tiles[place][1], mat)
 	var n := (w + 1) * (h + 1)
 	var pos := PackedVector3Array()
 	var nor := PackedVector3Array()
@@ -441,10 +503,17 @@ func _ground_tile(i0: int, j0: int, w: int, h: int, mat: Material) -> void:
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	if not crag.is_empty():
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _crags(crag, i0, j0, w, col))
+	if draft:
+		_tiles[place] = [from, mesh]
+	_lay_tile(i0, j0, mesh, mat)
+
+
+func _lay_tile(i0: int, j0: int, mesh: ArrayMesh, mat: Material) -> void:
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh
 	mi.material_override = mat
 	add_child(mi)
+	tiles[Vector2i(i0, j0)] = mi
 
 
 ## Cliffs and steep flanks: each square metre in nine, pushed out and in as
@@ -2045,6 +2114,8 @@ func _guard(q: Dictionary, g: String) -> void:
 	var d := _spawn(SlicePlan.rakshasa(q.kind), SlicePlan.v3(q.at), g, false)
 	d.looks = q.get("looks", []).map(func(a): return deg_to_rad(a))
 	d.stand_guard()
+	if q.has("sees"): # the level says how far this one notices
+		d.senses = SliceSenses.seeing(d.kind, q.sees)
 	d.beat = q.get("beat", []).map(func(p): return SlicePlan.v3(p))
 
 
@@ -2618,6 +2689,8 @@ func reinforce(g: String, wake_now := true) -> void:
 	_reinforced.append(g)
 	for q in plan.camps[g].more.guards:
 		var d := _spawn(SlicePlan.rakshasa(q.kind), SlicePlan.v3(q.at), g, wake_now)
+		if q.has("sees"):
+			d.senses = SliceSenses.seeing(d.kind, q.sees)
 		if not wake_now:
 			d.stand_guard()
 
