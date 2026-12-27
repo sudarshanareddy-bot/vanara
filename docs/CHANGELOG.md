@@ -11,6 +11,11 @@ Newest first. One entry for each round of work. "My choice" marks what Claude de
 - **Title and loading picture** with the new bodies: `slice/ui/art/home.jpg`, any 16:9 picture may take its place, the left third quiet. `tries=x,z,yaw_...` in `slice/tests/group_shot.gd` shows several places at once.
 - Rain rings stay where they fell; the flame stays in its bowl; rock has no gaps between patches of land; carried things stay before the belly or above the crown, by their own size; stiff arms after medicine let go; whoever looks at somebody lifts his head; Hanuman's hands are before his face when he kneels.
 - **Graphics: Low, Medium, High** (Settings, Display). They were there under the name "Quality"; Low is now far lighter: drawn at 0.6 of the size and sharpened, no mist or glow, shorter shadows, less grass and leaves, nearer. Changes at once, only the number of plants waits for the next level. Medium is unchanged. Measure with `slice/tests/speed_shot.gd`.
+- **Light** (`slice/weather/weather.gd`, `skies.json`, all levels): more from the sun, less from the sky, cool shade, softer shadow edges; fires count for more in caves (`FlickerLight.deep`).
+- **A cave near the start of the playground** (`slice/cave_mouth.gd`, "cave" and "signs" under "spots" in the level's file): the hill melts away as he steps in, the camera sinks before the mouth (`level.mouth_view`). The old dark camp has a sign too.
+- **29 characters and the royal bow and arrow** from "for the game - next". Not taken: angada (and its two lighter ones), khadga, parashu.
+- "Finish her" where the boss is a woman; companions run as fast as he does; people walk away after a talk (`story.gd`, `_go_off`), only scouts still leap.
+- Known: Rama's and Lakshmana's quiver hangs a little off the back; r_sorcerer's sash stands off when he runs. Told the model project.
 - My choice: Jambavan stands without his staff in the title picture, it hid Rama's bow.
 - To repeat: `slice/tests/strike_row.tscn`, `slice/tests/clear_sweep.tscn`, `--slice-model scene=carrying,bowwalk,slingwalk,spearwalk,bowstill,leaving`.
 

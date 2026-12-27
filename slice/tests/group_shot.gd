@@ -6,9 +6,9 @@ extends Node
 const HANDS := {"hanuman": ["flat", "grip"], "sita": ["open", "grip"], "jambavan": ["open", "grip"], "sugriva": ["open", "grip"]}
 ## file, weapon(s), metres, across, back, turned to the middle
 const WHO := [
-	["rama_empty", ["arrow", "kodanda"], 2.05, 0.0, 0.35, 0.0],
+	["rama_empty", ["arrow_royal", "bow_royal"], 2.05, 0.0, 0.35, 0.0],
 	["sita", ["lotus"], 1.73, 1.08, 0.12, -0.22],
-	["lakshmana_empty", ["arrow", "kodanda"], 1.92, -1.22, 0.0, 0.20],
+	["lakshmana_empty", ["arrow_royal", "bow_royal"], 1.92, -1.22, 0.0, 0.20],
 	["hanuman", ["gada"], 2.0, 2.95, 0.35, -0.40],
 	["angada", ["mace"], 1.86, -2.85, 0.45, 0.42],
 	["sugriva", ["gada"], 1.95, -2.10, -0.85, 0.28],
@@ -51,7 +51,7 @@ func _ready() -> void:
 		var sk: Skeleton3D = SliceActor._find(f, "Skeleton3D")
 		for k in w[1].size():
 			var arm: Node3D = PolyArms.make(w[1][k])
-			SliceRakshasa.hold(sk, arm, "R" if k == 0 else "L", 1.0, w[1][k] in ["bow", "kodanda", "shield"])
+			SliceRakshasa.hold(sk, arm, "R" if k == 0 else "L", 1.0, w[1][k] in ["bow", "bow_royal", "kodanda", "shield"])
 		PolyStance.take(sk, String(w[0]).trim_suffix("_empty"))
 		for m in SliceActor._all(f, "MeshInstance3D"):
 			m.set_meta("dressed", true)
