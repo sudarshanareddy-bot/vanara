@@ -3,7 +3,7 @@ extends Node3D
 ##   godot res://slice/tests/strike_row.tscn -- --blocky old-world who=r_archer::bow*2.0,jambavan:sapling clip=Bow_Draw at=0.3,0.9,1.1 turn=20,-70 out=C:/tmp/x.png [wide=300] [dist=1.0] [aim=10,2,30]
 ## who: name:right:left*metres. clip: one for all, or one each. Walks to each moment in small steps, so
 ## that everything which follows the clip (arms kept out of the body, the arrow on the string) has settled.
-## as=1: they only measure: how deep arms and weapon lie in the body, by SliceClear, worst moment of the clip.
+## off=1: without SliceClear. It prints how deep arms and weapon lay in the body at the worst moment.
 
 var o := {"who": "r_warrior:khadga", "clip": "Overhead_Slam", "at": "0.2,0.5,0.8", "turn": "20,-70", "wide": "300", "dist": "1.0", "out": ""}
 
@@ -13,6 +13,7 @@ func _ready() -> void:
 		if "=" in a:
 			o[a.get_slice("=", 0)] = a.get_slice("=", 1)
 	PolyGame.on = true
+	SliceClear.off = o.has("off")
 	_scenery()
 	var list: PackedStringArray = o.who.split(",")
 	var clips: PackedStringArray = o.clip.split(",")
@@ -46,6 +47,10 @@ func _ready() -> void:
 			anim.stop()
 			anim.play(clip)
 			var now := 0.0
+			var clear := (f.get_meta("skel") as Skeleton3D).get_node_or_null("Clear") as SliceClear
+			var deep := [0.0, 0.0]
+			if clear:
+				clear.set_meta("check", true)
 			for k in ats.size():
 				var end := float(ats[k])
 				while now < end - 0.001:
@@ -53,6 +58,8 @@ func _ready() -> void:
 					anim.advance(dt)
 					now += dt
 					await get_tree().process_frame
+					if clear:
+						deep = [maxf(deep[0], clear.worst.arm), maxf(deep[1], clear.worst.shaft)]
 				var d := tall * 2.6 * float(o.dist)
 				cam.look_at_from_position(Vector3(0, tall * 0.75, d), Vector3(0, tall * 0.55, 0))
 				await get_tree().process_frame
@@ -68,6 +75,8 @@ func _ready() -> void:
 				if ar and o.has("aim"):
 					print("aim %s %.2f s: %.1f degrees beside the target" % [q[0], now, ar.off])
 			row += 1
+			if t == 0:
+				print("deep %-14s %-12s arm %.0f cm, weapon %.0f cm" % [q[0], clip, deep[0] * 100.0 * tall / 1.86, deep[1] * 100.0 * tall / 1.86])
 		f.queue_free()
 	if sheet:
 		sheet.save_png(o.out)
