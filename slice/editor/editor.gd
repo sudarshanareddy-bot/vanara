@@ -32,6 +32,9 @@ var _pan := false
 var _grab := Vector2.ZERO
 var _grab_y := 0.0 ## it is dragged at this height, so that no hill makes it jump
 var _down_at := Vector2.ZERO
+var sky_page := false ## the page about the surroundings is open, and the land is seen in its own light
+var _sky_seen := false
+var _drawing := -1 ## the road or river whose points are being set
 var _chain := false ## a path is being drawn on
 var turned := 0.0 ## radians from the way the game itself looks
 var tilt := PITCH ## degrees
@@ -132,6 +135,10 @@ func refresh(key := "") -> void:
 
 func choose(t: SliceThings.Thing) -> void:
 	chosen = t
+	if t:
+		sky_page = false
+	if _sky_seen != (sky_page or SliceDesk.brush.sky):
+		show_sky()
 	panel.show_thing()
 	board.queue_redraw()
 
@@ -150,6 +157,26 @@ func undo(back := true) -> void:
 func _flush() -> void:
 	if _dirty >= 0.0:
 		SliceDesk.remember(d)
+
+
+## The page about the whole level: its surroundings, or its name and size.
+func look_at_sky(yes: bool) -> void:
+	take("")
+	sky_page = yes
+	choose(null)
+
+
+## The builder works by daylight. The level's own sky is seen while the page about it is open, or for as long as wished.
+func show_sky() -> void:
+	var on: bool = sky_page or SliceDesk.brush.sky
+	lv.weather.wish = d.sky.get("own", {}) if on else {}
+	lv.weather.show_now(d.sky.time if on else "day", d.sky.weather if on else "clear")
+	lv.weather.process_mode = Node.PROCESS_MODE_ALWAYS if on else Node.PROCESS_MODE_INHERIT # the rain falls
+	lv.mood.process_mode = lv.weather.process_mode # and the mist drifts
+	lv.env.fog_enabled = on
+	lv.env.volumetric_fog_enabled = on and SliceLevel.quality >= 1
+	RenderingServer.global_shader_parameter_set("hero_chest", Vector3(0, -1000, 0))
+	_sky_seen = on
 
 
 ## Builds the land from the file as it is now.
@@ -175,6 +202,7 @@ func build() -> void:
 	was.hide()
 	was.queue_free()
 	_settle()
+	show_sky()
 	figures.show_all(d, lv.world)
 	board.queue_redraw()
 
@@ -201,6 +229,12 @@ func _process(dt: float) -> void:
 	far = lerpf(far, _want_far, clampf(dt * 10.0, 0, 1))
 	focus = focus.clamp(lv.plan.middle - lv.plan.half, lv.plan.middle + lv.plan.half)
 	_look()
+	if _sky_seen:
+		var near := minf(1.0, 20.0 / far) # as much haze as he sees while playing, though the eye is farther away here
+		lv.env.fog_density = lv.weather.now.fog_thick * near
+		lv.env.volumetric_fog_density = lv.weather.now.mist * near
+		RenderingServer.global_shader_parameter_set("hero_chest", Vector3(focus.x, lv.world.height(focus.x, focus.y) + 1.0, focus.y)) # the rain falls round it
+		lv.mood.round_about(Vector3(focus.x, lv.world.height(focus.x, focus.y), focus.y))
 	if _dirty >= 0.0 and not _drag and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		_dirty -= dt
 		if _dirty < 0.0:
@@ -333,14 +367,22 @@ func _button(ev: InputEventMouseButton) -> void:
 				_end_stroke()
 				return
 			panel.let_go()
-			if tool.begins_with("shape:"):
+			if tool.begins_with("shape:") or tool.begins_with("plants:"):
 				_stroke = [land_under(ev.position)]
 				return
 			if tool != "":
 				place(land_under(ev.position), ev.shift_pressed)
 				return
 			var t := thing_at(ev.position)
-			choose(t)
+			if t and "/plus/" in t.key: # it becomes a point of the line, and hangs on the mouse
+				var k := int(t.key.get_slice("/", 1))
+				var i := int(t.key.get_slice("/", 3))
+				var way: Array = d.lines[k].way
+				way.insert(i + 1, [t.arr[0], t.arr[1], (way[i][2] + way[i + 1][2]) * 0.5])
+				done("lines/%d/%d" % [k, i + 1])
+				t = chosen
+			else:
+				choose(t)
 			if t:
 				_drag = true
 				_down_at = ev.position
@@ -356,6 +398,10 @@ func _end_stroke() -> void:
 	_stroke = []
 	_flush()
 	var key := SliceThings.add(d, tool, way[0])
+	if tool.begins_with("plants:"):
+		d.plants.back().way = way.map(func(q): return [snappedf(q.x, 0.1), snappedf(q.y, 0.1)])
+		done("") # the brush stays in the hand, and its settings on the right
+		return
 	d.shape.back().way = way.map(func(q): return [snappedf(q.x, 0.1), snappedf(q.y, 0.1)])
 	lv.reshape(d.shape.back())
 	done(key)
@@ -364,6 +410,10 @@ func _end_stroke() -> void:
 
 ## Bigger or smaller: the first thing about it that is a size.
 func resize(by: float) -> void:
+	if tool.begins_with("plants:"):
+		SliceDesk.brush.wide = clampf(SliceDesk.brush.wide + by, 2.0, 24.0)
+		panel.show_thing()
+		return
 	if chosen == null:
 		return
 	for p in chosen.props:
@@ -378,6 +428,15 @@ func resize(by: float) -> void:
 	panel.say("The size of this cannot be changed")
 
 
+## One kind of plants over the whole land, in place of all that was painted.
+func fill(mix: String) -> void:
+	_flush()
+	d.plants.clear()
+	SliceThings.add(d, "plants:" + mix, lv.plan.middle)
+	d.plants.back().all = true
+	done("")
+
+
 ## Back to where the game itself looks from.
 func straight() -> void:
 	turned = 0.0
@@ -387,8 +446,13 @@ func straight() -> void:
 func take(what: String) -> void:
 	_stroke = []
 	_end_path()
+	var brush := tool.begins_with("plants:") or what.begins_with("plants:")
 	tool = what
 	under = null
+	if what != "":
+		sky_page = false
+	if brush or _sky_seen and what != "":
+		choose(null)
 	panel.show_tools()
 
 
@@ -399,6 +463,16 @@ func place(at: Vector2, again := false) -> void:
 		panel.say("That is outside the land. Its size can be changed under Level")
 		return
 	_flush()
+	if tool.begins_with("line:"):
+		if _drawing < 0 or _drawing >= d.lines.size():
+			var key := SliceThings.add(d, tool, at)
+			_drawing = d.lines.size() - 1
+			return done(key, false)
+		var way: Array = d.lines[_drawing].way
+		if Vector2(way[-1][0], way[-1][1]).distance_to(at) < 0.7: # a double click ends it
+			return take("")
+		way.append([snappedf(at.x, 0.1), snappedf(at.y, 0.1), 100.0])
+		return done("lines/%d/%d" % [_drawing, way.size() - 1])
 	if tool == "path":
 		for q: Array in d.trail: # a path that ends near another joins it
 			for e in [0, 2]:
@@ -421,6 +495,12 @@ func place(at: Vector2, again := false) -> void:
 
 ## A path that was only begun is taken away again.
 func _end_path() -> void:
+	if _drawing >= 0:
+		var k := _drawing
+		_drawing = -1
+		if k < d.lines.size() and d.lines[k].way.size() < 2:
+			d.lines.remove_at(k)
+			done("", false)
 	if _chain:
 		_chain = false
 		var s: Array = d.trail.back()
@@ -672,6 +752,8 @@ func _draw() -> void:
 		var after: String = steps[id].item.after
 		if steps.has(after):
 			_line(steps[after].at(), steps[id].at(), Color(SliceUi.GOLD, 0.35), true, 2.0)
+	for k in d.lines.size():
+		_draw_line(k)
 	if chosen:
 		_draw_ways()
 	for t: SliceThings.Thing in things:
@@ -688,17 +770,42 @@ func _draw() -> void:
 				_ring(_stroke[i], wide, SliceUi.LEAF_LIT, 1.5)
 			if i > 0:
 				_line(_stroke[i - 1], _stroke[i], SliceUi.LEAF_LIT)
-	elif tool.begins_with("shape:") and not panel.over():
+	elif (tool.begins_with("shape:") or tool.begins_with("plants:")) and not panel.over():
 		_ring(land_under(board.get_local_mouse_position()), _brush(), SliceUi.LEAF_LIT)
 	elif tool != "" and not panel.over():
 		var at := land_under(board.get_local_mouse_position())
+		if _drawing >= 0 and _drawing < d.lines.size(): # as it would run if he clicked here
+			var s: Dictionary = d.lines[_drawing]
+			_draw_curve({"way": s.way + [[at.x, at.y, 100.0]], "wide": s.wide}, SliceUi.LEAF_LIT)
 		if _chain:
 			_line(Vector2(d.trail.back()[0], d.trail.back()[1]), at, SliceUi.LEAF_LIT)
-		_ring(at, {"clearing": 8.0, "hill": 7.0, "pond": 5.0, "burnt": 9.0, "camp": 12.0, "path": 3.8, "hide": 1.7}.get(tool.get_slice(":", 0), 1.2), SliceUi.LEAF_LIT)
+		_ring(at, {"clearing": 8.0, "hill": 7.0, "pond": 5.0, "burnt": 9.0, "camp": 12.0, "path": 3.8, "hide": 1.7, "line": 2.0}.get(tool.get_slice(":", 0), 1.2), SliceUi.LEAF_LIT)
+
+
+## The two banks of a road or river: faint, clear when it is chosen.
+func _draw_line(k: int) -> void:
+	var on := k == _drawing or chosen != null and chosen.key.begins_with("lines/%d/" % k)
+	if k != _drawing:
+		_draw_curve(d.lines[k], Color(SliceThings.COLOURS.water if d.lines[k].do == "river" else SliceThings.COLOURS.land, 0.95 if on else 0.35))
+
+
+func _draw_curve(s: Dictionary, col: Color) -> void:
+	var pts := SliceLines.curve(s)
+	var last := []
+	for i in pts.size():
+		var here := Vector2(pts[i].x, pts[i].y)
+		var next := pts[mini(i + 1, pts.size() - 1)] - pts[maxi(i - 1, 0)]
+		var side := Vector2(-next.y, next.x).normalized() * pts[i].z
+		if not last.is_empty() and _seen(here):
+			_line(last[0], here + side, col)
+			_line(last[1], here - side, col)
+		last = [here + side, here - side] if _seen(here) else []
 
 
 ## As wide as the next stroke will be: like the last one of its kind.
 func _brush() -> float:
+	if tool.begins_with("plants:"):
+		return SliceDesk.brush.wide
 	var kind := tool.get_slice(":", 1)
 	var wide: float = SliceShape.KINDS[kind].wide
 	for s in d.shape:
@@ -749,6 +856,11 @@ func _token(t: SliceThings.Thing) -> void:
 		_ring(t.at(), t.ring, col)
 	elif t.ring > 0.0 and t.look in ["land", "foe", "story"] and not t.small:
 		_ring(t.at(), t.ring, Color(col, 0.3), 1.2)
+	if "/plus/" in t.key:
+		board.draw_circle(p, r + 2.0, Color(0, 0, 0, 0.7), true, -1, true)
+		for v: Vector2 in [Vector2(r, 0), Vector2(0, r)]:
+			board.draw_line(p - v, p + v, SliceUi.LEAF_LIT, 3.0, true)
+		return
 	board.draw_circle(p, r + 3.0, SliceUi.LEAF_LIT if on else Color(0, 0, 0, 0.6), true, -1, true)
 	match t.look:
 		"foe": board.draw_colored_polygon(PackedVector2Array([p + Vector2(0, -r), p + Vector2(r, 0), p + Vector2(0, r), p + Vector2(-r, 0)]), col)
@@ -799,7 +911,7 @@ func _draw_ways() -> void:
 		for p in way:
 			_line(Vector2(from[0], from[1]), Vector2(p[0], p[1]), SliceUi.GOLD, true)
 			from = p
-	if chosen.key.begins_with("shape/"):
+	if chosen.key.begins_with("shape/") or chosen.key.begins_with("plants/") and not chosen.item.get("all", false):
 		var drawn: Array = chosen.item.way
 		for i in range(0, drawn.size(), 3):
 			_ring(Vector2(drawn[i][0], drawn[i][1]), chosen.item.wide, SliceUi.LEAF_LIT, 1.5)

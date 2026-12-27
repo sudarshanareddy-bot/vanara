@@ -9,8 +9,15 @@ Main menu, "Level builder". Mouse and keyboard.
 ON THE SCREEN
   Left ..... things to place: click one, then click on the land.
              Shape the ground: hold the left button and draw
+             Roads and rivers: click point after point, double click at the
+             end. Drag a point later, and the road or river follows; a small
+             + between two points makes a new one
+             Paint plants: hold the left button and draw, and a mix of trees,
+             bushes and flowers grows there. On the right: how wide, how thick,
+             the whole land at once
   Right .... what can be changed about the chosen thing
-  Top ...... undo, notebook, help, more, Ready for Claude, play
+  Top ...... undo, name and size, surroundings (hour, weather, mist, wind,
+             light, water, with ready-made ones), notebook, help, more, Ready for Claude, play
 
 KEYS
   Right button drag, or W A S D ... move the view

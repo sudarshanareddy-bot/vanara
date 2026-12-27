@@ -128,6 +128,7 @@ func _init(of: SlicePlan) -> void:
 	for c in plan.d.channels:
 		_channel(c)
 	SliceShape.lay(self)
+	SliceLines.lay(self)
 	for f in feet:
 		_level_off(f)
 	for p in plan.ponds:
@@ -234,7 +235,7 @@ func _shape(x: float, z: float) -> float:
 	if e > 12.0: # no path comes here
 		y += roll * 3.0
 	else:
-		var d: float = plan.trail_dist(Vector2(x, z))
+		var d: float = plan.path_dist(Vector2(x, z))
 		y += roll * 3.0 * smoothstep(1.0, 14.0, d)
 		if d > 6.5 and s < -8.0:
 			y += _shelf(x, z, d)

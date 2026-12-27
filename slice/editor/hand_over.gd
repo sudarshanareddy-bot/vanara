@@ -4,7 +4,7 @@ extends RefCounted
 ## <My levels>/Ready for Claude/<name of the file>/. What lies in it: docs/MAKING-LEVELS.md, "A level from the builder".
 
 const FOLDER := "Ready for Claude/"
-const PARTS := [["shape", "The ground, as it was shaped"], ["trail", "Paths and clearings"], ["hills", "Hills"], ["ponds", "Ponds"], ["burnt", "Scorched ground"], ["boulders", "Great boulders"], ["rocks", "Mossy rocks"], ["buildings", "Buildings and caves"],
+const PARTS := [["shape", "The ground, as it was shaped"], ["trail", "Paths and clearings"], ["lines", "Roads and rivers along points (the points in order)"], ["plants", "Plants, as they were painted (elsewhere the jungle grows by itself)"], ["hills", "Hills"], ["ponds", "Ponds"], ["burnt", "Scorched ground"], ["boulders", "Great boulders"], ["rocks", "Mossy rocks"], ["buildings", "Buildings and caves"],
 	["ruins", "Ruined houses"], ["lamps", "Lamp shrines"], ["stones", "Name stones"], ["allies", "Companions"], ["folk", "Friends"], ["camps", "Camps and rakshasas"], ["traps", "Traps"], ["loose", "Things to throw"], ["animals", "Animals"], ["tasks", "Steps of the level, in order"],
 	["hides", "Hiding ferns"], ["burning", "Burning trees"], ["stakes", "War banners"], ["fallen", "Fallen vanaras"]]
 
@@ -60,6 +60,7 @@ static func summary(ed: SliceEditor, pictures: Dictionary) -> String:
 	if pictures.is_empty():
 		out += "There are no pictures: they could not be taken.\n"
 	out += "\n- Land: %s, %.0f by %.0f m, middle %s\n- Start %s\n- Light: %s, %s\n" % [d.realm, d.land.half[0] * 2.0, d.land.half[1] * 2.0, _at(Vector2(d.land.middle[0], d.land.middle[1])), _at(Vector2(d.start[0], d.start[1])), d.sky.time, d.sky.weather]
+	out += SliceSurround.in_words(d)
 	for q in [["intro", "Told at the beginning"], ["goal", "What the player should do"]]:
 		if d[q[0]] != "":
 			out += "- %s: %s\n" % [q[1], d[q[0]]]
@@ -73,7 +74,7 @@ static func summary(ed: SliceEditor, pictures: Dictionary) -> String:
 	for part in PARTS:
 		var some := ""
 		for t: SliceThings.Thing in ed.things:
-			if t.key.get_slice("/", 0) == part[0] and (not t.small or part[0] == "trail"):
+			if t.key.get_slice("/", 0) == part[0] and (not t.small or part[0] == "trail" or part[0] == "lines" and not "/plus/" in t.key):
 				some += "- %s %s%s\n" % [t.says, _at(t.at()), _settings(t)]
 		if some != "":
 			out += "\n## %s\n\n%s" % [part[1], some]

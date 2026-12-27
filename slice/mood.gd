@@ -169,6 +169,11 @@ func _tick_air(dt: float) -> void:
 	air = lerpf(air, want, 1.0 - exp(-dt * (0.9 if want > air else 0.6)))
 	joy = move_toward(joy, 0.0, dt / 9.0)
 	show_air(air, joy)
+	round_about(h)
+
+
+## What floats in the air round this place. The level builder calls it for the middle of its picture.
+func round_about(h: Vector3) -> void:
 	for p: GPUParticles3D in [petals, motes, mist]:
 		p.global_position = Vector3(h.x, h.y, h.z)
 	var sky := lv.weather.now

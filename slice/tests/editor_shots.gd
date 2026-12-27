@@ -97,6 +97,73 @@ func _ready() -> void:
 		SliceBossPage.tab = "phase1"
 		ed.panel.show_thing()
 		await _shot("boss")
+	if _wants("plants"):
+		SliceDesk.fresh()
+		SliceDesk.card = false
+		ed.d = SliceDesk.now()
+		ed.d.shape = [{"do": "river", "wide": 4, "high": 1.8, "way": [[-38, 24], [0, 26], [38, 24]]}]
+		for q in [["jungle", [[-26, 2], [-20, 14]]], ["river", [[-36, 33], [-10, 35]]], ["mango", [[20, 4], [28, 14]]], ["open", [[14, 40], [30, 46]]], ["light", [[-20, 48], [0, 54]]]]:
+			SliceThings.add(ed.d, "plants:" + q[0], Vector2.ZERO)
+			ed.d.plants.back().way = q[1]
+			ed.d.plants.back().seed = 7
+			ed.d.plants.back().wide = 9.0
+		ed.done("")
+		ed.build()
+		ed.take("plants:mango")
+		ed.panel.open_group("Paint plants")
+		ed.focus = Vector2(0, 26)
+		ed._want_far = 95.0
+		await _shot("plants")
+		ed.focus = Vector2(20, 8)
+		ed._want_far = 30.0
+		await _shot("plants_near")
+		ed.take("plants:jungle")
+		ed.fill("jungle")
+		for i in 2:
+			var ms := Time.get_ticks_msec()
+			ed.build()
+			print("filled land built in ", Time.get_ticks_msec() - ms, " ms")
+		ed.focus = Vector2(0, 26)
+		ed._want_far = 95.0
+		await _shot("plants_all")
+		ed.take("")
+	if _wants("lines"):
+		SliceDesk.fresh()
+		SliceDesk.card = false
+		ed.d = SliceDesk.now()
+		ed.d.trail = []
+		ed.d.lines = [{"do": "river", "wide": 9.0, "deep": 1.8, "way": [[-40, 14, 100], [-14, 24, 100], [6, 14, 100], [40, 26, 160]]},
+			{"do": "stone", "wide": 5.0, "way": [[0, -6, 100], [-8, 12, 100], [2, 34, 100], [22, 44, 100]]}, {"do": "path", "wide": 4.0, "way": [[2, 34, 100], [-14, 40, 100], [-26, 56, 100]]}]
+		ed.d.plants = [{"mix": "light", "all": true, "wide": 7.0, "thick": 100.0, "seed": 3, "way": [[0, 0]]}]
+		ed.done("")
+		ed.build()
+		ed.panel.open_group("Roads and rivers")
+		ed.focus = Vector2(0, 24)
+		ed._want_far = 85.0
+		ed.choose(ed.things.filter(func(q): return q.key == "lines/0/2")[0])
+		await _shot("lines")
+		ed.choose(ed.things.filter(func(q): return q.key == "lines/1/1")[0])
+		ed.focus = Vector2(-6, 18)
+		ed._want_far = 26.0
+		await _shot("lines_near")
+	if _wants("surround"):
+		SliceDesk.fresh()
+		SliceDesk.card = false
+		ed.d = SliceDesk.now()
+		ed.d.plants = [{"mix": "light", "all": true, "wide": 7.0, "thick": 100.0, "seed": 3, "way": [[0, 0]]}]
+		ed.focus = Vector2(0, 14)
+		ed._want_far = 34.0
+		for q in SliceSurround.READY:
+			SliceSurround.take(ed.d, q)
+			ed.done("")
+			ed.build()
+			ed.look_at_sky(true)
+			for i in 90:
+				await get_tree().process_frame
+			await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_jpg("res://shots/editor/sky_%s.jpg" % q[0].to_snake_case(), 0.92)
+		SliceSurround.take(ed.d, SliceSurround.READY[0])
+		ed.look_at_sky(false)
 	if _wants("notebook"):
 		ed.d.notebook = {"idea": "Angada sails up a jungle river with Vayu's wind while rakshasas hunt him from the banks.", "feeling": "Free at first, then hunted, then proud."}
 		SliceNotebook.show(ed.panel)

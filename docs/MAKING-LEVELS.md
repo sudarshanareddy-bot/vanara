@@ -23,7 +23,7 @@ Main menu, **Level builder**. A short card on the screen says how to move and pl
 2. **Left**: things to place. Click one, then click on the land. Small things stay in your hand until you right-click.
    **Shape the ground**: hold the left button and draw. Raise, Lower, Flatten, Cliff, Gorge, River.
    **Caves**: an entrance with a room inside. Draw a cliff behind it and it stands in the rock.
-   (A whole level under the earth: "Name, sky, water", kind of land, Cave.)
+   (A whole level under the earth: "Surroundings", kind of land, Cave.)
 3. **Click a sign on the land** to choose it, drag to move it. On the **right** is everything that can be changed.
 4. **Rakshasas**: the orange edge shows how far each notices you. Change it, turn him, or let him walk a round.
 5. **Boss battle** (under Rakshasas): who he is, health, damage, speed, warning time; for each phase when it begins, how
@@ -74,7 +74,12 @@ in small letters with `_`.
 - The folder is made anew each time the button is pressed; older copies are in `My levels\history\<id>\`.
 - Keys only the builder writes: `shape` (strokes: `do`, `wide`, `high`, `way`; drawn in order, `slice/shape.gd`), `jots`
   (notes: `at`, `says`), `notebook` (`idea`, `feeling`, ... and `pages`; the questions are in `slice/editor/notebook.gd`),
-  `sees` on a guard (metres), `land_look` (`level`, `bed`: water), and in `boss`: `own` (his changed hp, speed, stages,
+  `lines` (roads and rivers along points: `do` path, stone or river, `wide` from side to side, `deep`, `way`: x, z,
+  percent of the width at that point; `slice/lines.gd`; a road counts as a path and crosses a river by a ford),
+  `own` in `sky` (what the level changes in every sky: `strength`, `mist`, `wind`, `light`, `warm`, `colour`, `wither`;
+  `slice/surround.gd`; `wither` also writes the look of the land into `land_look`), `plants` (strokes of the plant brush: `mix`, `wide`, `thick` in percent, `seed`, `way`, or `all` for the whole land; a
+  later one lies on top; `clear` means bare; the mixes are in `slice/plants.gd`; where nothing is painted the jungle
+  grows by itself), `sees` on a guard (metres), `land_look` (`level`, `bed`: water), and in `boss`: `own` (his changed hp, speed, stages,
   moves), `begins`, `helpers`, `helper`, `ground`, `pillars`, `wishes` (phase counted from 0: words). All but
   `jots`, `notebook` and `wishes` work in the game as they are.
 - Checks: `--slice-tests part=builder` and `part=builder who=vikata,guards` (a boss, or the guards); `part=editor`.

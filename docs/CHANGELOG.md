@@ -2,6 +2,20 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
+## Not in a build yet: plants, roads, rivers and surroundings in the level builder
+**Reddy: "For the vegetation make an option to draw it procedurally".** Branch `claude/level-builder`.
+- **Paint plants**, on the left: deep jungle, light forest, riverside, mango grove, open grass, and a brush that clears. How wide and how thick, the whole land at once, or all of it grown differently. The level keeps the strokes, and the same plants grow from them each time (`slice/plants.gd`).
+- They keep off water, steep ground, paths, the start and whatever was placed, and grow anew when the ground is shaped.
+- My choice: where nothing is painted the jungle grows by itself, as before. "Plants" is now called "Single plants".
+**Reddy: "for roads and rivers add splines".**
+- **Roads and rivers**, on the left (`slice/lines.gd`): click points, and a smooth curve runs through them. Earth road, stone road, river. Points can be dragged, added and taken away; width for all of it and at each point; depth of a river.
+- A road evens out the ground under it and never gets too steep to walk, also up a cliff. **My choice: where it meets a river it crosses by a ford**, shallow enough to wade. There are no bridges yet. The great river and the sea it does not cross.
+- My choice: the old tool "Path" is gone from the list, since "Earth road" does more. Older levels keep their paths, and rivers drawn by hand.
+**Reddy: "add environment settings that I can set per level".**
+- **Surroundings**, at the top (`slice/surround.gd`): eight ready-made ones, hour, weather and how strong it is, mist, wind, light (strength, colder or warmer), colours, withered land, height of the water, kind of land. Seen in the land while the page is open. "Name, sky, water" is now "Name, size".
+- What the game cannot do yet: snow, hail, sandstorm, a wind with a direction, moon phases, another skyline apart from the kind of land.
+- Mended: trees could not find their place in a level with a rolling log trap.
+
 ## 0.42.0, "Level Builder 1", 27 December: moves, screens, light, cave
 **Fighting movements and small faults, for every character at once.** Branch `claude/moves-and-screens`.
 - **Bows** (`slice/poly/poly_archer.gd`): the arrow lies on the string, the hand draws it to the jaw, he stands side-on and aims at his target, and the arrow leaves along that line. Rama's and Lakshmana's files may be `bow_royal.glb` and `arrow_royal.glb`; until they are there the other bow is used.

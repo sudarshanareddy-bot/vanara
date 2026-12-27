@@ -19,7 +19,7 @@ const FIRST := {
 	"lamps": [], "stones": [], "allies": [], "camps": [], "tasks": [], "boss": {}, "ending": {}, "animals": [], "story": "", "places": [],
 	"country": {}, "town": false, "boulders": [], "lookouts": [],
 	"tides": [], "silt": false, "hazards": [], "folk": [], "looms": {}, "rout": {}, "haulers": {}, "garlands": [], "courts": [], "playground": false, "spots": {}, "windows": "", "realm": "jungle", "gift": "", "powers": [], "film": "", "epilogue": {}, "duel": [],
-	"traps": [], "loose": [], "journey": [], "shape": [], "jots": [], "notebook": {}, "sky": {"time": "day", "weather": "clear", "changes": []},
+	"traps": [], "loose": [], "journey": [], "shape": [], "jots": [], "plants": [], "lines": [], "notebook": {}, "sky": {"time": "day", "weather": "clear", "changes": [], "own": {}},
 }
 const GROVES := [{"trees": [["k_mango", 0.3], ["k_banyan", 0.2], ["k_peepal", 0.2], ["island_tree", 0.3]]}]
 const CAMP := {"id": "", "at": [0, 0], "burnt": 12.0, "guards": [], "yields": 2, "returns": [], "beaten": "Camp broken"}
@@ -38,6 +38,8 @@ var title := ""
 var middle := Vector2.ZERO
 var half := Vector2.ZERO
 var start := Vector3.ZERO
+var roads: Array = [] ## the roads drawn along points (lines.gd)
+var paving: Array = [] ## those of them that are laid with stone
 var trail: Array = [] ## [from, to, radius]: it shapes the land and the planting; nobody is held to it
 var ponds: Array = [] ## Vector4: x, z, how wide, how deep
 var burnt: Array = [] ## Vector3: x, z, radius of the ground rakshasas have scorched
@@ -128,6 +130,8 @@ func take(from: Dictionary) -> void:
 	half = Vector2(d.land.half[0], d.land.half[1])
 	start = v3(d.start)
 	trail = d.trail.map(func(s): return [Vector2(s[0], s[1]), Vector2(s[2], s[3]), float(s[4])])
+	roads = SliceLines.fields(d.lines, ["path", "stone"])
+	paving = SliceLines.fields(d.lines, ["stone"])
 	if trail.is_empty(): # somewhere to stand
 		trail = [[Vector2(start.x, start.z), Vector2(start.x, start.z), 5.0]]
 	ponds = d.ponds.map(func(p): return Vector4(p[0], p[1], p[2], p[3]))
@@ -167,7 +171,7 @@ func boss_book() -> Dictionary:
 
 ## Has nobody dug below the water? Then nothing needs to ask whether a place is drowned.
 func dry() -> bool:
-	return d.channels.is_empty() and d.shape.is_empty() and not d.has("land_look")
+	return d.channels.is_empty() and d.shape.is_empty() and not d.lines.any(func(s): return s.do == "river") and not d.has("land_look")
 
 
 ## Nobody to fight or to hide from in the whole level: a funeral, a coronation, a homecoming.
@@ -203,8 +207,24 @@ func places() -> Array:
 	return d.places if not d.places.is_empty() else [{"id": "start", "name": "The start", "what": d.intro}]
 
 
+## Metres to the edge of a stone road, negative on it.
+func stone_dist(p: Vector2) -> float:
+	var best := INF
+	for f in paving:
+		best = minf(best, SliceLines.gap_at(f, p))
+	return best
+
+
 ## Signed distance to the trail and its clearings: negative on them.
 func trail_dist(p: Vector2) -> float:
+	var best := INF
+	for f in roads:
+		best = minf(best, SliceLines.gap_at(f, p))
+	return minf(best, path_dist(p))
+
+
+## The same without the roads drawn along points: those lie on the land and do not shape it from afar.
+func path_dist(p: Vector2) -> float:
 	var best := INF
 	for s in trail:
 		var a: Vector2 = s[0]

@@ -114,7 +114,8 @@ func _top() -> void:
 	_title = SliceUi.label(row, "", SliceUi.title_font(), 25, SliceUi.GOLD)
 	_title.size_flags_horizontal = SIZE_EXPAND_FILL
 	_title.clip_text = true
-	row.add_child(_button("Name, sky, water", func(): ed.choose(null), "What is true of the whole level: its name, size, water, light and trees"))
+	row.add_child(_button("Name, size", func(): ed.look_at_sky(false), "What is true of the whole level: its name, what is told, how large it is, its wild trees"))
+	row.add_child(_button("Surroundings", func(): ed.look_at_sky(true), "Hour, weather, mist, wind, light, water, and what kind of land it is"))
 	row.add_child(_button("Notebook", func(): SliceNotebook.show(self), "Your ideas for this level, in words"))
 	row.add_child(_button("Help", help))
 	row.add_child(_more())
@@ -260,6 +261,10 @@ func show_thing() -> void:
 	var page := t.key if t else "" # stay where one was reading
 	_scroll.set_deferred("scroll_vertical", _scroll.scroll_vertical if page == _page_shown else 0)
 	_page_shown = page
+	if t == null and ed.tool.begins_with("plants:"):
+		return _plant_brush()
+	if t == null and ed.sky_page:
+		return _surroundings()
 	if t == null:
 		return _level_page()
 	_head(t.says)
@@ -289,6 +294,27 @@ func show_thing() -> void:
 					return))
 	if t.key.begins_with("tasks/") and t.key.count("/") == 1:
 		_order(t)
+
+
+## The brush that paints plants: shown while it is in the hand.
+func _plant_brush() -> void:
+	var mix := ed.tool.get_slice(":", 1)
+	_head("Clear plants away" if mix == "clear" else "Paint: " + SlicePlants.MIXES[mix].says)
+	_small("Hold the left button and draw. It keeps off water, cliffs, paths and whatever you placed.")
+	for p in [SliceThings.num("How wide", SliceDesk.brush, "wide", 2.0, 24.0, 0.5, " m")] + ([] if mix == "clear" else [SliceThings.num("How thick", SliceDesk.brush, "thick", 20.0, 200.0, 5.0, " %")]):
+		p.asks = true
+		_prop(p)
+	_side.add_child(_button("Clear the whole land" if mix == "clear" else "Fill the whole land", func(): ed.fill(mix)))
+	if not ed.d.plants.is_empty():
+		_side.add_child(_button("Grow all of it differently", func():
+			for s in ed.d.plants:
+				s.seed = randi() % 9000 + 1
+			ed.done("")))
+		_side.add_child(_button("Forget all that was painted", func():
+			ed.d.plants.clear()
+			ed.done("")
+			say("The jungle grows by itself again. Undo brings your painting back")))
+	_small("Where you paint nothing, the jungle grows by itself when you play. More, then \"Show the wild plants too\", shows it here.")
 
 
 func show_place() -> void:
@@ -326,12 +352,10 @@ func _level_page() -> void:
 	_prop(SliceThings.num("How wide", d.land.half, 0, 24, 90, 1, " m each way"))
 	_prop(SliceThings.num("How long", d.land.half, 1, 24, 110, 1, " m each way"))
 	_prop(SliceThings.num("Its middle, along the way", d.land.middle, 1, -40, 120, 1))
-	_land_part(d)
 	_side.add_child(_button("Grow another jungle", func():
 		d.seed = randi() % 9000 + 1
 		ed.done("")
-		say("The wild plants stand differently now. Look at them with \"Whole jungle\"")))
-	_sky_part(d)
+		say("The wild plants stand differently now. Look at them with More, \"Show the wild plants too\"")))
 	_head("Its wild trees")
 	if d.groves.size() > 1:
 		_small("This level has %d belts of jungle, one after the other along the way." % d.groves.size())
@@ -349,12 +373,52 @@ func _level_page() -> void:
 				d.groves[0].trees = [["k_mango", 1.0]]}, true)
 
 
+## Everything round about: seen in the land while this page is open.
+func _surroundings() -> void:
+	var d := ed.d
+	_head("Surroundings")
+	_small("You see them in the land while this page is open. When you go on building it is daylight again.")
+	var keep := SliceThings.tick("Keep this light while I build", SliceDesk.brush, "sky")
+	keep.asks = true
+	keep.then = func(): ed.show_sky()
+	_prop(keep)
+	_small("Ready-made")
+	var row := HFlowContainer.new()
+	_side.add_child(row)
+	for q in SliceSurround.READY:
+		row.add_child(_button(q[0], func():
+			SliceSurround.take(d, q)
+			ed.done("")
+			ed.show_sky()))
+	_side.add_child(_button("Back to normal", func():
+		SliceSurround.take(d, ["", "day", "clear", {}])
+		ed.done("")
+		ed.show_sky()))
+	_sky_part(d)
+	_head("Fine tuning")
+	var now := {}
+	for q in SliceSurround.SLIDERS:
+		now[q[0]] = float(d.sky.get("own", {}).get(q[0], q[2]))
+	for q in SliceSurround.SLIDERS:
+		var p := SliceThings.num(q[1], now, q[0], q[3], q[4], 0.05)
+		p.then = func():
+			d.sky.own = SliceSurround.lean(now)
+			if q[0] == "wither":
+				SliceSurround.wither(d)
+			else:
+				ed.show_sky()
+		_prop(p, q[0] == "wither")
+	_land_part(d)
+	_small("Hills, sea or forest round about come with the kind of land.")
+
+
 ## What kind of land it is, and how high the water stands in it.
 func _land_part(d: Dictionary) -> void:
 	var kinds := SliceRealm.names().filter(func(k): return not k in ["bridge", "causeway", "isle"]).map(func(k): return [k, SliceRealm.of(k).name])
 	var land := SliceThings.pick("What kind of land", d, "realm", kinds)
 	land.then = func():
 		d.erase("land_look")
+		SliceSurround.wither(d)
 		var own: Array = SliceRealm.of(d.realm).groves
 		d.groves = (own if not own.is_empty() else SlicePlan.GROVES).duplicate(true)
 	_prop(land)
@@ -363,7 +427,10 @@ func _land_part(d: Dictionary) -> void:
 		return
 	var now := {"v": float(d.get("land_look", {}).get("level", r.level))}
 	var water := SliceThings.num("How high the water stands", now, "v", -10.0, -0.5, 0.25, " m")
-	water.then = func(): d.land_look = {"level": now.v, "bed": now.v - 4.5}
+	water.then = func():
+		if not d.has("land_look"):
+			d.land_look = {}
+		d.land_look.merge({"level": now.v, "bed": now.v - 4.5}, true)
 	_prop(water)
 	_small("0 is level with the paths. Rivers you draw are dug down to it.")
 
@@ -374,9 +441,10 @@ func _sky_part(d: Dictionary) -> void:
 	_head("The sky")
 	var hours := _of_book("times")
 	var kinds := _of_book("weathers")
-	_prop(SliceThings.pick("Hour at the beginning", d.sky, "time", hours), false)
-	_prop(SliceThings.pick("Weather at the beginning", d.sky, "weather", kinds), false)
-	_look_button(d.sky.time, d.sky.weather)
+	for q in [["Hour at the beginning", "time", hours], ["Weather at the beginning", "weather", kinds]]:
+		var p := SliceThings.pick(q[0], d.sky, q[1], q[2])
+		p.then = func(): ed.show_sky()
+		_prop(p, false)
 	var same := [["", "As before"]]
 	var time: String = d.sky.time
 	var weather: String = d.sky.weather
@@ -453,6 +521,8 @@ func _prop(p: Dictionary, builds := true) -> void:
 		of[p.at] = v
 		if p.has("then"):
 			p.then.call()
+		if p.has("asks"): # a tool is being set, the level is as it was
+			return
 		if p.type != "text" and ed.chosen: # its ring may have grown
 			for t in SliceThings.things(ed.d):
 				if t.key == ed.chosen.key:
@@ -552,6 +622,10 @@ func _process(dt: float) -> void:
 	var t := ""
 	if ed.tool == "path":
 		t = "Click: the path goes on to here      Esc: it ends"
+	elif ed.tool.begins_with("line:"):
+		t = "Click point after point: the curve runs through them      Double click, right click or Esc: it is finished      Ctrl Z: the last point away"
+	elif ed.tool.begins_with("plants:"):
+		t = "Hold the left button and paint      + and -: a wider or a smaller brush      Right click or Esc: put the brush away"
 	elif ed.tool.begins_with("shape:"):
 		t = "Hold the left button and draw      Again: more of it      Right click or Esc: put the tool away"
 	elif ed.tool != "":

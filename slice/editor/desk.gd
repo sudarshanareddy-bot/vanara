@@ -23,6 +23,7 @@ static var tilt := 58.0
 static var card := true ## the short help is shown
 static var fight := false ## the trial begins with the boss
 static var news := "" ## to tell when the window opens
+static var brush := {"wide": 7.0, "thick": 100.0, "sky": false} ## the plant brush, as it was set last, and whether the level's own light is shown while building
 static var by_itself := true ## the level is saved without being asked
 static var _laid_at := 0 ## when an older copy was kept last, in seconds
 

@@ -42,7 +42,7 @@ func _all() -> void:
 	var d := plan.d
 	if plan.trouble != "":
 		return _tell(true, plan.trouble)
-	if d.trail.is_empty():
+	if d.trail.is_empty() and lv.plan.roads.is_empty():
 		_tell(false, "There is no trail yet. Paths and clearings keep the jungle open where people walk and fight")
 	_reach("The start", d.start)
 	for l in d.lamps:

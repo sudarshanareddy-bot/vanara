@@ -8,9 +8,11 @@ extends RefCounted
 const TOOLS := [
 	["Start, finish, notes", [["start", "Start here"], ["finish", "Finish here"], ["jot", "Note on the map"], ["lamp", "Lamp shrine"]]],
 	["Shape the ground", [["shape:raise", "Raise"], ["shape:lower", "Lower"], ["shape:flat", "Flatten"], ["shape:cliff", "Cliff"], ["shape:gorge", "Gorge"], ["shape:river", "River"]]],
-	["Land", [["path", "Path"], ["clearing", "Clearing"], ["hill", "Hill"], ["pond", "Pond"], ["boulder", "Great boulder"], ["rock", "Mossy rocks"], ["burnt", "Scorched ground"]]],
+	["Roads and rivers", [["line:path", "Earth road"], ["line:stone", "Stone road"], ["line:river", "River"]]],
+	["Land", [["clearing", "Clearing"], ["hill", "Hill"], ["pond", "Pond"], ["boulder", "Great boulder"], ["rock", "Mossy rocks"], ["burnt", "Scorched ground"]]],
 	["Caves", [["building:cave", "Cave entrance"], ["building:cave_column", "Cave column"], ["building:dripstone", "Dripstone"], ["building:rock_peak", "Rocky hill"]]],
-	["Plants", [["tree:k_mango", "Mango tree"], ["tree:k_banyan", "Banyan"], ["tree:k_banyan_old", "Old banyan"], ["tree:k_peepal", "Peepal"], ["tree:k_bamboo", "Bamboo"],
+	["Paint plants", [["plants:jungle", "Deep jungle"], ["plants:light", "Light forest"], ["plants:river", "Riverside"], ["plants:mango", "Mango grove"], ["plants:open", "Open grass"], ["plants:clear", "Clear plants away"]]],
+	["Single plants", [["tree:k_mango", "Mango tree"], ["tree:k_banyan", "Banyan"], ["tree:k_banyan_old", "Old banyan"], ["tree:k_peepal", "Peepal"], ["tree:k_bamboo", "Bamboo"],
 		["tree:island_tree", "Rain tree"], ["tree:k_arecanut1", "Areca palm"], ["palm", "Young palm"], ["great", "Great palm"], ["hide", "Hiding ferns"], ["burning", "Burning tree"]]],
 	["Buildings", [["building:hall", "Temple hall"], ["building:gopuram", "Temple tower"], ["building:gopuram_old", "Old tower"], ["building:arch", "Stone gate"], ["building:hut", "Hut"],
 		["building:wall", "Broken wall"], ["building:pillar", "Pillar"], ["building:nandi", "Nandi"], ["building:elephant_stone", "Stone elephant"], ["stake", "War banner"], ["fallen", "Fallen vanara"]]],
@@ -130,7 +132,48 @@ static func things(d: Dictionary) -> Array:
 			props.append(num("How deep the water is" if s.do == "river" else "How deep" if s.do in ["lower", "gorge"] else "How high", s, "high", 0.5, 4.0 if s.do == "river" else 16.0, 0.25, " m"))
 		var t := _make(out, "shape/%d" % k, SliceShape.KINDS[s.do].says, "water" if s.do == "river" else "land", s.way[s.way.size() / 2], 0, d.shape, s, props)
 		t.along = _places(s.way).filter(func(q): return not is_same(q[0], t.arr))
-		t.tip = {"flat": "As high as the place where you began to draw", "river": "It is dug down to the water. How high the water stands is set under Level", "cliff": "Angada climbs it. Rakshasas must walk round", "gorge": "Dig deeper than the water stands, and there is a river in it"}.get(s.do, "")
+		t.tip = {"flat": "As high as the place where you began to draw", "river": "It is dug down to the water. How high the water stands is set under Surroundings", "cliff": "Angada climbs it. Rakshasas must walk round", "gorge": "Dig deeper than the water stands, and there is a river in it"}.get(s.do, "")
+	for k in d.lines.size():
+		var s: Dictionary = d.lines[k]
+		var kind: String = SliceLines.KINDS[s.do].says
+		for i in s.way.size():
+			var q: Array = s.way[i]
+			if q.size() < 3:
+				q.append(100.0)
+			var props := [num("How wide, all of it", s, "wide", 2.0, 30.0, 0.5, " m"), num("Width just here", q, 2, 30.0, 300.0, 5.0, " %")]
+			if s.do == "river":
+				props.append(num("How deep the water is", s, "deep", 0.5, 4.0, 0.25, " m"))
+			else:
+				props.append(pick("What it is made of", s, "do", [["path", "Earth"], ["stone", "Stone"]]))
+			props += [more("One more point after this", "point"), more("Take all of it away", "no_line")]
+			var t := _make(out, "lines/%d/%d" % [k, i], kind, "water" if s.do == "river" else "land", q, 0, s.way, q, props)
+			t.small = true
+			t.tip = "Drag the points. A small + between two of them makes a new one. Delete takes one point away." + (" How high the water stands is set under Surroundings" if s.do == "river" else " Where it meets a river it goes through by a ford")
+		var on := SliceLines.curve(s)
+		for i in s.way.size() - 1: # a + halfway: dragging it makes a point
+			var mid := (Vector2(s.way[i][0], s.way[i][1]) + Vector2(s.way[i + 1][0], s.way[i + 1][1])) * 0.5
+			var best := mid
+			var least := INF
+			for q in on:
+				if Vector2(q.x, q.y).distance_to(mid) < least:
+					least = Vector2(q.x, q.y).distance_to(mid)
+					best = Vector2(q.x, q.y)
+			var t := _make(out, "lines/%d/plus/%d" % [k, i], "New point", "water" if s.do == "river" else "land", _p(best), 0, null, null)
+			t.small = true
+			t.owner = "lines/%d/" % k
+	for k in d.plants.size():
+		var s: Dictionary = d.plants[k]
+		var name_: String = SlicePlants.MIXES[s.mix].says
+		var all: bool = s.get("all", false)
+		var props := [pick("What grows here", s, "mix", SlicePlants.MIXES.keys().map(func(m): return [m, SlicePlants.MIXES[m].says]))]
+		if not all:
+			props.append(num("How wide", s, "wide", 2.0, 24.0, 0.5, " m"))
+		if s.mix != "clear":
+			props.append(num("How thick", s, "thick", 20.0, 200.0, 5.0, " %"))
+			props.append(more("Grow it differently", "again"))
+		var t := _make(out, "plants/%d" % k, name_ + (", the whole land" if all else ""), "plant", s.way[s.way.size() / 2], 0, d.plants, s, props)
+		t.along = _places(s.way).filter(func(q): return not is_same(q[0], t.arr))
+		t.tip = "Keeps off water, cliffs, paths and whatever you placed"
 	for k in d.jots.size():
 		var j: Dictionary = d.jots[k]
 		var t := _make(out, "jots/%d" % k, j.says if j.says != "" else "Note", "note", j.at, 0, d.jots, j, [text("What should be here, or happen here", j, "says", true)])
@@ -436,6 +479,18 @@ static func add(d: Dictionary, tool: String, at: Vector2, near := "") -> String:
 		"burnt": return _put(d, "burnt", here + [9.0])
 		"tree": return _put(d, "trees", [kind] + here + [{"k_banyan": 12.0, "k_banyan_old": 13.0, "k_peepal": 10.5, "k_bamboo": 8.0}.get(kind, 9.0), snappedf(randf() * TAU, 0.01)])
 		"palm": return _put(d, "palms", here)
+		"line":
+			var s := {"do": kind, "wide": SliceLines.KINDS[kind].wide, "way": [here + [100.0]]}
+			if kind == "river":
+				s.deep = SliceLines.KINDS.river.deep
+			for o in d.lines:
+				if o.do == kind:
+					s.wide = o.wide
+					if kind == "river":
+						s.deep = o.deep
+			return _put(d, "lines", s) + "/0"
+		"plants":
+			return _put(d, "plants", {"mix": tool.get_slice(":", 1), "wide": SliceDesk.brush.wide, "thick": SliceDesk.brush.thick, "seed": randi() % 9000 + 1, "way": [_p(at)]})
 		"shape": # as wide and as high as the last one of its kind
 			var s := {"do": kind, "wide": SliceShape.KINDS[kind].wide, "high": SliceShape.KINDS[kind].high, "way": [here]}
 			for o in d.shape:
@@ -570,6 +625,19 @@ static func add_to(d: Dictionary, t: Thing, what: String) -> String:
 	var s: Dictionary = t.item if t.item is Dictionary else {}
 	var at := t.at()
 	match what:
+		"point":
+			var k := int(t.key.get_slice("/", 1))
+			var way: Array = d.lines[k].way
+			var i := int(t.key.get_slice("/", 2))
+			var to := Vector2(way[i + 1][0], way[i + 1][1]) if i + 1 < way.size() else t.at() * 2.0 - Vector2(way[i - 1][0], way[i - 1][1]) if i > 0 else t.at() + Vector2(0, 12)
+			way.insert(i + 1, _p((t.at() + to) * 0.5) + [t.arr[2]])
+			return "lines/%d/%d" % [k, i + 1]
+		"no_line":
+			d.lines.remove_at(int(t.key.get_slice("/", 1)))
+			return ""
+		"again":
+			s.seed = randi() % 9000 + 1
+			return t.key
 		"guard":
 			var a := at + Vector2.from_angle(s.guards.size() * 2.4) * 4.0
 			s.guards.append({"kind": "warrior", "at": _p(a)})
@@ -629,6 +697,8 @@ static func remove(d: Dictionary, t: Thing) -> bool:
 	for k in t.list.size():
 		if is_same(t.list[k], t.item):
 			t.list.remove_at(k)
+			if t.key.begins_with("lines/") and t.list.size() < 2: # one point is no line
+				d.lines.remove_at(int(t.key.get_slice("/", 1)))
 			if t.item is Dictionary and t.item.has("id"): # nobody waits for it any more
 				for s in d.tasks:
 					if s.after == t.item.id:
@@ -648,6 +718,8 @@ static func remove(d: Dictionary, t: Thing) -> bool:
 static func twice(d: Dictionary, t: Thing) -> String:
 	if t.list == null or t.item == null:
 		return ""
+	if t.key.begins_with("lines/"):
+		return add_to(d, t, "point")
 	t.list.append(t.item.duplicate(true))
 	var key := t.key.get_base_dir() + "/%d" % (t.list.size() - 1)
 	if t.key.begins_with("trail/"):

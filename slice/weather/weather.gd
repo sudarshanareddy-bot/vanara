@@ -96,6 +96,7 @@ static func _mix(a: Dictionary, b: Dictionary, k: float) -> Dictionary:
 # ------------------------------------------------------------------ building
 func setup(level: SliceLevel) -> void:
 	lv = level
+	wish = lv.plan.d.sky.get("own", {})
 	_sun = lv.get_node("Sun")
 	_bolt = DirectionalLight3D.new()
 	_bolt.light_color = Color(0.78, 0.86, 1.0)
@@ -145,7 +146,7 @@ func _own(s: Dictionary) -> Dictionary:
 func show_now(time_: String, weather_: String) -> void:
 	time = time_
 	weather = weather_
-	_to = _own(sky(time, weather))
+	_to = _sky_here(time, weather)
 	_from = _to
 	_k = 1.0
 	now = _to
@@ -156,6 +157,17 @@ func show_now(time_: String, weather_: String) -> void:
 		lv.mood.show_air(lv.mood.air, lv.mood.joy)
 	else:
 		SliceMood.light(lv.env, _sun, now, 0.0, 0.0)
+
+
+var wish := {} ## what this level changes in every sky (its file's "sky", "own"): see surround.gd
+
+
+## One hour under one weather in this level.
+func _sky_here(time_: String, weather_: String) -> Dictionary:
+	var s := sky(time_, weather_)
+	if wish.is_empty():
+		return _own(s)
+	return SliceSurround.change(_own(_mix(sky(time_, "clear"), s, float(wish.get("strength", 1.0)))), wish)
 
 
 var hold := [] ## [time, weather, seconds]: a scene has its own sky (theatre/scene.gd)
@@ -173,7 +185,7 @@ func become(time_: String, weather_: String) -> void:
 	time = time_
 	weather = weather_
 	_from = now
-	_to = _own(sky(time, weather))
+	_to = _sky_here(time, weather)
 	_k = 0.0
 
 

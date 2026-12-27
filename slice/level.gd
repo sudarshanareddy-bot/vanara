@@ -159,7 +159,7 @@ func _ready() -> void:
 	_dress()
 	meadow = SliceMeadow.new()
 	add_child(meadow)
-	if plan.realm.grass > 0.0 and not draft:
+	if plan.realm.grass > 0.0 and (not draft or not plan.d.plants.is_empty()):
 		meadow.build(self, ground_mask)
 	var flutter := SliceFlutter.new()
 	add_child(flutter)
@@ -424,6 +424,9 @@ func _tile_made_from(i0: int, j0: int, w: int, h: int) -> int:
 	for s in plan.trail: # only paths and scorched ground that reach it colour it
 		if here.grow(s[2] + 2.0).intersects(Rect2(s[0], Vector2.ZERO).expand(s[1]).grow(0.01)):
 			rows.append(s)
+	for f in plan.roads + plan.paving:
+		if here.grow(2.0).intersects(SliceLines.bounds(f)):
+			rows.append(hash([f.x, f.z, f.gap]))
 	for v: Vector3 in plan.burnt:
 		if here.grow(v.z).has_point(Vector2(v.x, v.y)):
 			rows.append(v)
@@ -491,7 +494,7 @@ func _ground_tile(i0: int, j0: int, w: int, h: int, mat: Material) -> void:
 			nor[k] = Vector3(-dx, 2.0, -dz).normalized()
 			tan[k * 4] = 1.0
 			tan[k * 4 + 3] = 1.0
-			uv[k] = Vector2(1.0 if world.in_pit(x, z) else 0.0, 0.0) # dug earth
+			uv[k] = Vector2(1.0 if world.in_pit(x, z) else 0.0, 0.0 if plan.paving.is_empty() else 1.0 - smoothstep(-0.7, 0.7, plan.stone_dist(Vector2(x, z)))) # dug earth, a stone road
 			var sd := shape_dist(Vector2(x, z))
 			col[k] = Color(1.0 - smoothstep(-1.5, 1.2, sd), corruption_at(x, z), smoothstep(-3.3, -1.0, sd))
 	var idx := PackedInt32Array()
@@ -635,9 +638,10 @@ varying vec3 wp;
 varying vec3 wn;
 varying vec3 pc;
 varying float sick;
+varying float laid; // a road of stone
 varying float dug; // the walls of a pit are earth
 varying float crag; // split granite: rock whichever way its faces look
-void vertex() { wp = VERTEX; wn = NORMAL; pc = COLOR.rgb; crag = 1.0 - COLOR.a; dug = UV.x; sick = blight(wp.xz); }
+void vertex() { wp = VERTEX; wn = NORMAL; pc = COLOR.rgb; crag = 1.0 - COLOR.a; dug = UV.x; laid = UV.y; sick = blight(wp.xz); }
 void fragment() {
 	vec2 uv = wp.xz * 0.22;
 	float m = texture(mask, wp.xz * 0.03).r;
@@ -667,6 +671,7 @@ void fragment() {
 		vec2 in_it = courts[i].zw - abs(wp.xz - courts[i].xy) + (m - 0.5) * 1.6;
 		court = max(court, smoothstep(-0.2, 0.25, min(in_it.x, in_it.y)));
 	}
+	court = max(court, smoothstep(0.42, 0.58, laid + (m - 0.5) * 0.35));
 	if (paved > 0.5 || court > 0.0) {
 		// hewn slabs, laid in rows, each a little different; the big ones of the bridge are rough
 		tiled = paved > 1.5 ? 1.0 - smoothstep(-0.35, 0.35, (wp.z - landfall) * 0.35 + (m - 0.5) * 5.0 + (texture(mask, wp.xz * 0.12).r - 0.5) * 2.0) : paved > 0.5 ? smoothstep(0.35, 0.6, path) : 0.0;
@@ -802,6 +807,9 @@ func _place(name: String, pos: Vector3, scale_v: float, yaw: float, tilt := 0.0)
 	return n
 
 
+var plants: SlicePlants ## what was painted in the level builder
+
+
 func _dress() -> void:
 	## Lush tropical jungle, scattered with MultiMeshes so thousands of plants stay cheap.
 	## Rakshasa clearings (plan.burnt) get dead, burning trees instead. Every tree
@@ -820,6 +828,8 @@ func _dress() -> void:
 		grow_hide(h[0], h[1], h[2])
 	for r in plan.d.rocks:
 		_mm_add(r[0], ground([r[1], r[2]]) - Vector3(0, 0.08, 0), r[3], r[4], true)
+	plants = SlicePlants.new(self)
+	plants.grow()
 	var realm := plan.realm
 	var past := Vector2.ONE * (SliceWorld.PAST - 4.0)
 	var from := plan.middle - plan.half - past
@@ -834,6 +844,8 @@ func _dress() -> void:
 			var yaw := rng.randf() * TAU
 			var size := rng.randf()
 			x += 1.5
+			if plants.mix_at(px, pz) != "": # painted in the level builder: that grows there and nothing else
+				continue
 			var e := world.rim(px, pz)
 			var s := world.country.wet(px, pz)
 			if s > 4.5 and s < 13.0 and r < 0.1 and not plan.realm.water in ["sea", "isle"]: # no lotus grows in salt water
@@ -1209,7 +1221,10 @@ func _hides_somebody(x: float, z: float, crown := 1.0) -> bool:
 	if off_the_line(x + 3.5, z + 3.5) < 3.0 + crown:
 		return true
 	for t in plan.d.traps: # no trunk grows through a trap
-		if Vector2(x - t.at[0], z - t.at[1]).length() < 1.3:
+		var a: Array = t.get("at", t.get("from", [INF, INF])) # a rolling log has a way instead of a place
+		if Vector2(x - a[0], z - a[1]).length() < 1.3:
+			return true
+		if not t.has("at") and SliceShape.gap([t.from, t.to], Vector2(x, z)) < 1.8:
 			return true
 	for s in _seen_spots:
 		var v := Vector2(x, z) - s

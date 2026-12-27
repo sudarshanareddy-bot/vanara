@@ -41,6 +41,17 @@ func _lay(file: String) -> void:
 	if file == "guards":
 		return _lay_guards(d)
 	d.tasks = [SliceThings.finish([0, 62])]
+	if file.begins_with("sky"): # sky3: the fourth of the ready-made surroundings, as it is while playing
+		SliceSurround.take(d, SliceSurround.READY[int(file.trim_prefix("sky"))])
+		SliceDesk.remember(d)
+		SliceDesk.trying = true
+		return
+	if file.begins_with("plants"): # plants0: nothing painted; plants100, plants200: jungle over the whole land, so thick
+		if file != "plants0":
+			d.plants = [{"mix": "jungle", "all": true, "wide": 7.0, "thick": float(file.trim_prefix("plants")), "seed": 3, "way": [[0, 0]]}]
+		SliceDesk.remember(d)
+		SliceDesk.trying = true
+		return
 	SliceThings.add(d, "boss", Vector2(0, 28))
 	d.boss.file = file
 	d.boss.helpers = 2
@@ -60,6 +71,11 @@ func _lay_guards(d: Dictionary) -> void:
 	g[1].merge({"sees": 26.0, "looks": [180]}, true)
 	SliceThings.add(d, "friend:rama", Vector2(-3, 7))
 	SliceThings.add(d, "jot", Vector2(2, 9))
+	d.lines = [{"do": "stone", "wide": 5.0, "way": [[2, 4, 100], [-3, 12, 100], [4, 20, 100], [2, 40, 100]]}]
+	for q in [["plants:jungle", [[-24, 30], [-10, 34]]], ["plants:clear", [[24, 34], [12, 40]]]]:
+		SliceThings.add(d, q[0], Vector2.ZERO)
+		d.plants.back().way = q[1]
+	d.plants[0].seed = 5
 	d.jots[0].says = "A bridge that breaks behind him"
 	d.shape = [{"do": "river", "wide": 4, "high": 1.8, "way": [[-38, 24], [0, 26], [38, 24]]}, {"do": "cliff", "wide": 7, "high": 6, "way": [[-30, 12], [-22, 4]]}, {"do": "gorge", "wide": 4, "high": 7, "way": [[20, -4], [22, 12]]}]
 	SliceDesk.remember(d)
@@ -74,6 +90,9 @@ func _guards(lv: SliceLevel) -> void:
 	var b: SliceDemon = lv.demons[1] if a == lv.demons[0] else lv.demons[0]
 	t._check(is_equal_approx(SliceSenses.of(a).far, 5.0) and is_equal_approx(SliceSenses.of(b).far, 26.0), "each rakshasa notices as far as he was told (%s %s, %s)" % [SliceSenses.of(a).far, SliceSenses.of(b).far, lv.plan.d.camps])
 	t._check(lv.world.height(0, 26) < SliceWorld.WATER and lv.world.height(-26, 8) > lv.world.height(-26, -14) + 3.0 and lv.world.height(21, 4) < lv.world.height(12, 4) - 4.0, "river, cliff and gorge are in the land")
+	t._check(lv.plants.mix_at(-17, 32) == "jungle" and lv.tree_kinds.any(func(q): return Vector2(q[1], q[2]).distance_to(Vector2(-17, 32)) < 9.0), "painted plants are there while playing")
+	t._check(not lv.tree_kinds.any(func(q): return Vector2(q[1], q[2]).distance_to(Vector2(18, 37)) < 5.0), "and the cleared place is bare")
+	t._check(lv.plan.stone_dist(Vector2(-3, 12)) < -2.0 and lv.world.height(3.7, 25.5) > SliceWorld.WATER - 0.7, "the stone road is there and goes through the river by a ford")
 	t._check(lv.gifts.have.size() == 9, "every power is there")
 	for i in 9:
 		lv.own_trial.choose(i)
@@ -94,6 +113,28 @@ func _guards(lv: SliceLevel) -> void:
 	t._check(lv.own_trial._signs.size() == 2 and lv.own_trial._signs[b].text == "Hunting", "and the sign over his head says so")
 
 
+## How heavy the painted plants are to draw. Start it in a window with --disable-vsync.
+func _speed(lv: SliceLevel, who: String) -> void:
+	await main._begin()
+	lv.hero.position = Vector3(4, lv.height_at(4, 20) + 0.2, 20)
+	await t._frames(90)
+	t._check(lv.tree_kinds.size() > 0, "%s: %d trees, %d hiding places" % [who, lv.tree_kinds.size(), lv.thickets])
+	if DisplayServer.get_name() == "headless":
+		return
+	await _picture(who)
+	var rid := main.get_viewport().get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(rid, true)
+	await t._frames(10)
+	var from := Time.get_ticks_usec()
+	var n := 0
+	var card := 0.0
+	while Time.get_ticks_usec() - from < 4e6:
+		await main.get_tree().process_frame
+		n += 1
+		card += RenderingServer.viewport_get_measured_render_time_gpu(rid)
+	print("    SPEED %s: %.0f pictures a second, card %.2f ms, %d draw calls, %.2f M triangles" % [who, n / 4.0, card / n, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1e6])
+
+
 func _picture(what: String) -> void:
 	if DisplayServer.get_name() == "headless":
 		return
@@ -103,6 +144,16 @@ func _picture(what: String) -> void:
 
 
 func _boss(lv: SliceLevel, who: String) -> void:
+	if who.begins_with("sky"):
+		await main._begin()
+		await t._frames(150)
+		var want: Array = SliceSurround.READY[int(who.trim_prefix("sky"))]
+		t._check(lv.weather.time == want[1] and lv.weather.weather == want[2] and lv.weather.wish == want[3], "%s is there while playing" % want[0])
+		await _picture(who)
+		return
+	if who.begins_with("plants"):
+		await _speed(lv, who)
+		return
 	if who == "guards":
 		await _guards(lv)
 		return
@@ -187,6 +238,8 @@ func _desk() -> void:
 	ed.build()
 	ed.build()
 	t._check(ed.d.burning.size() == 1 and ed.lv._tree_spots.size() > 0, "a burning tree stands through every new building")
+	await _plants(ed)
+	_lines(ed)
 	# another name: the file follows
 	ed.d.name = "Ash Harbour"
 	await ed.hand_over()
@@ -233,6 +286,82 @@ func _desk() -> void:
 	t._check(twin != "" and SlicePlan.open(twin).title == "Ash Harbour, copy" and SliceDesk.discard(twin) and not SlicePlan.exists(twin), "it can be copied, and the copy taken away")
 	SliceDesk.by_itself = false
 	_wipe(DIR)
+
+
+## Roads and rivers along points: the bed, the ford, the slope, the plants, and an older drawn river beside them.
+func _lines(ed: SliceEditor) -> void:
+	var before := SliceDesk.write(ed.d)
+	ed.d.shape.append({"do": "river", "wide": 4, "high": 1.8, "way": [[-30, 56], [30, 56]]})
+	ed.d.shape.append({"do": "cliff", "wide": 7, "high": 5, "way": [[24, 46], [24, 40]]})
+	ed.d.lines = [{"do": "river", "wide": 8.0, "deep": 2.0, "way": [[-34, 22, 100], [0, 18, 100], [34, 24, 200]]},
+		{"do": "stone", "wide": 5.0, "way": [[-6, 4, 100], [-4, 30, 100], [4, 44, 100], [36, 43, 100]]}]
+	ed.d.plants = [{"mix": "jungle", "all": true, "wide": 7.0, "thick": 150.0, "seed": 3, "way": [[0, 0]]}]
+	var ms := Time.get_ticks_msec()
+	ed.build()
+	print("    a road and a river are built in %d ms" % (Time.get_ticks_msec() - ms))
+	var w := ed.lv.world
+	t._check(w.height(14, 18.6) < SliceWorld.WATER - 1.0 and w.height(20, 56) < SliceWorld.WATER - 1.0, "the river has its bed, and one drawn by hand still has its own (%.1f %.1f %.1f)" % [w.height(14, 18.6), w.height(20, 56), SliceWorld.WATER])
+	var f := SliceLines.field(ed.d.lines[1])
+	var steep := 0.0
+	var deepest := INF
+	for i in range(1, f.pts.size()):
+		var a := Vector2(f.pts[i - 1].x, f.pts[i - 1].y)
+		var b := Vector2(f.pts[i].x, f.pts[i].y)
+		steep = maxf(steep, absf(w.height(a.x, a.y) - w.height(b.x, b.y)) / a.distance_to(b))
+		deepest = minf(deepest, w.height(b.x, b.y))
+	t._check(steep < 0.75, "a road can be walked everywhere, also up a cliff (steepest %.2f)" % steep)
+	t._check(deepest > SliceWorld.WATER - 0.7, "and crosses the river by a ford (%.2f under the water)" % (SliceWorld.WATER - deepest))
+	t._check(ed.lv.tree_kinds.all(func(q): return ed.lv.plan.trail_dist(Vector2(q[1], q[2])) > 0.0 and SliceLines.gap_at(SliceLines.field(ed.d.lines[0]), Vector2(q[1], q[2])) > 0.0), "no tree stands on the road or in the river")
+	ed.refresh()
+	t._check("Stone road" in SliceHandOver.summary(ed, {}) and "River" in SliceHandOver.summary(ed, {}), "both are in the summary for Claude")
+	ed.d.shape.resize(ed.d.shape.size() - 2)
+	ed.d.lines = []
+	ed.d.plants = []
+	t._check(SliceDesk.write(ed.d) == before, "and nothing is left behind")
+	ed.done("")
+	ed.build()
+
+
+## Painted plants: they stay where they are, keep off what matters, and another stroke changes only its own place.
+func _plants(ed: SliceEditor) -> void:
+	var grew := func() -> Array:
+		ed.build()
+		return ed.lv.tree_kinds.map(func(q): return "%s %.2f %.2f" % q)
+	var was: Array = grew.call()
+	ed.take("plants:jungle")
+	t._check(ed.panel._side.get_child_count() > 6, "the brush has its settings")
+	ed._stroke = [Vector2(14, 34), Vector2(24, 38)]
+	ed._end_stroke()
+	t._check(ed.tool == "plants:jungle" and ed.d.plants.size() == 1, "a stroke is painted and the brush stays in the hand")
+	ed.d.plants[0].seed = 7 # the hand draws a new one each time
+	var one: Array = grew.call()
+	t._check(one.size() > was.size() + 2 and one == grew.call(), "trees grow there, the same ones each time (%d)" % (one.size() - was.size()))
+	ed.take("plants:mango")
+	ed._stroke = [Vector2(-14, 50), Vector2(10, 52)]
+	ed._end_stroke()
+	var two: Array = grew.call()
+	t._check(two.size() > one.size() and one.all(func(q): return q in two), "painting elsewhere moves none of them")
+	ed.fill("jungle")
+	var ms := Time.get_ticks_msec()
+	var all: Array = grew.call()
+	print("    the whole land grown over is built in %d ms, %d trees" % [Time.get_ticks_msec() - ms, all.size()])
+	var bad := []
+	for q in ed.lv.tree_kinds.slice(was.size()):
+		var p := Vector2(q[1], q[2])
+		if ed.lv.shape_dist(p) < 0.3 or ed.lv.world.grad(p.x, p.y).length() > 0.9 or ed.lv.world.height(p.x, p.y) < SliceWorld.WATER or p.length() < 3.0 or p.distance_to(Vector2(ed.d.jots[0].at[0], ed.d.jots[0].at[1])) < 0.0:
+			bad.append(q)
+	t._check(all.size() > 25 and bad.is_empty(), "the whole land is filled, but no path, slope, water or start %s" % str(bad))
+	ed.d.plants[0].seed += 1
+	t._check(grew.call() != all, "it can be grown differently")
+	ed.take("plants:clear")
+	ed._stroke = [Vector2(14, 34), Vector2(24, 38)]
+	ed._end_stroke()
+	grew.call()
+	t._check(not ed.lv.tree_kinds.slice(was.size()).any(func(q): return Vector2(q[1], q[2]).distance_to(Vector2(19, 36)) < 4.0), "what is cleared stays clear")
+	ed.take("")
+	ed.d.plants.clear()
+	ed.done("")
+	t._check(grew.call() == was, "and without paint the land is as before")
 
 
 func _wipe(dir: String) -> void:
