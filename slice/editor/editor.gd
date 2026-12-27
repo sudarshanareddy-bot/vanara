@@ -214,7 +214,7 @@ func _process(dt: float) -> void:
 	if _quiet > 2.0 and SliceDesk.by_itself and SliceDesk.changed():
 		_quiet = 0.0
 		if not SliceDesk.keep():
-			panel.say("It could not be saved. Is the disk full?")
+			panel.say("NOT saved. The level on the disk is as it was before. Is the disk full, or another program using the file?")
 		panel.show_state()
 	var busy := panel.typing()
 	if not busy:
@@ -598,7 +598,7 @@ func save() -> bool:
 	_flush()
 	var ok := SliceDesk.save()
 	_quiet = 0.0
-	panel.say("Saved. Older copies are under More" if ok else "It could not be saved. Is the disk full?")
+	panel.say("Saved. Older copies are under More" if ok else "NOT saved. The level on the disk is as it was before. Is the disk full, or another program using the file?")
 	panel.show_state()
 	return ok
 

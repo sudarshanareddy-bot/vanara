@@ -16,7 +16,8 @@ static func path_of(id: String) -> String:
 ## Writes the folder anew. `pictures`: file name -> Image. Returns where it is, "" when the disk refuses.
 static func write(ed: SliceEditor, pictures: Dictionary) -> String:
 	var to := path_of(SliceDesk.id)
-	var ok := SliceDesk._put(to + "level.json", SliceDesk.write(ed.d)) and SliceDesk._put(to + "notebook.md", SliceNotebook.as_text(ed.d)) \
+	var text := SliceDesk.write(ed.d)
+	var ok := SliceDesk.whole(text) and SliceDesk._put(to + "level.json", text) and SliceDesk._put(to + "notebook.md", SliceNotebook.as_text(ed.d)) \
 		and SliceDesk._put(to + "summary.md", summary(ed, pictures))
 	for f: String in pictures:
 		ok = pictures[f].save_png(to + f) == OK and ok
