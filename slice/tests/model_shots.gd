@@ -326,6 +326,32 @@ func _talking() -> void:
 	await _wait(5.0)
 
 
+## Whoever stands by for the first talk has said it and goes: does he walk off?
+func _goes() -> void:
+	angles = [80.0]
+	await _spot()
+	await _wait(3.0)
+	for who in lv.story._cast:
+		var c: Dictionary = lv.story._cast[who]
+		if is_instance_valid(c.fig) and not c.fig is SliceAlly:
+			print("GOES ", who, " from ", c.fig.position)
+			lv.story.d.cast[who] = [{"when": ["said:nobody"], "at": [0, 0], "yaw": 0}]
+			c.spot = 0
+			break
+	for i in 14:
+		await _wait(0.6)
+		if lv.story._going.is_empty():
+			break
+		var g: Dictionary = lv.story._going[0]
+		print("GOES %.1f s at %s, plays %s, seen %s" % [g.t, g.fig.position, g.fig.anim.current_animation, lv.cam.is_position_in_frustum(g.fig.global_position + Vector3(0, 1, 0))])
+		if i in [1, 4]:
+			lv.cam.current = true
+			await RenderingServer.frame_post_draw
+			await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_jpg("%s/goes_%d.jpg" % [to, i], 0.85)
+	print("GOES left to go: ", lv.story._going.size())
+
+
 ## Esc, main menu, and on again: how long each takes. The second time round the level has been opened from the title.
 static var _left := 0
 

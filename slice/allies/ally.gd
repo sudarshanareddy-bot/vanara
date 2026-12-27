@@ -230,6 +230,8 @@ func _follow(dt: float, h: SliceHero) -> void:
 	var walking := state == "with" and _moved != Vector3.INF
 	if far > near + (0.0 if walking else 1.3):
 		var pace: float = k.speed * (1.0 if far < 4.8 else 1.12 if far < 8.0 else 1.25)
+		# whatever lets him run faster (light arms, honey, a gift) must not leave them behind
+		pace = clampf(h.vel.length() * (1.0 if far < 4.8 else 1.12 if far < 8.0 else 1.3), pace, 11.0)
 		if h.vel.length() < 3.0 and far < 6.0:
 			pace = 2.6
 		if low:

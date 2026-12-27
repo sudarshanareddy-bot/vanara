@@ -13,7 +13,7 @@ func run(t: Node, lv: SliceLevel) -> void:
 		h.position = h.mover.pos
 	# the book
 	for time in w.book.times:
-		if time == "cave": # dark on purpose: he carries his own light
+		if time in ["cave", "dark"]: # dark on purpose: he carries his own light
 			continue
 		for kind in w.book.weathers:
 			var s := SliceWeather.sky(time, kind)

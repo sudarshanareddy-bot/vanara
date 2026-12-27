@@ -46,7 +46,8 @@ void fragment() {
 	float brim = smoothstep(0.62, 0.95, 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0));
 	// seen from the height of the game camera a warm light runs along the outline; close by, in talks and scenes, it is gone
 	float afar = smoothstep(7.0, 12.0, -VERTEX.z);
-	EMISSION = c * edge * 0.3 + vec3(0.62, 0.50, 0.36) * edge * 0.55 * afar + vec3(1.0, 0.20, 0.03) * flare * (brim * 1.5 + 0.015);
+	EMISSION = c * (edge * 0.3 + 0.07 * clamp(dot(NORMAL, VIEW), 0.0, 1.0)) + // a breath of light from the eye, so that faces are read in the shade
+		 vec3(0.62, 0.50, 0.36) * edge * 0.55 * afar + vec3(1.0, 0.20, 0.03) * flare * (brim * 1.5 + 0.015);
 	ROUGHNESS = rough;
 	METALLIC = metal;
 	if (parts > 0.0) {

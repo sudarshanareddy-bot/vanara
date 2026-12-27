@@ -89,6 +89,7 @@ var _duck_view := Vector3(16, 0, 7) ## see _clear_view
 var _duck_for := Vector3.INF ## the bough it was chosen for
 var _duck_turn := 0.0
 var _duck_pitch := 16.0
+var mouth_view := 0.0 ## 1: he stands before the mouth of a cave, and the camera sinks so that all of it is seen (cave_mouth.gd)
 var _room := 1.0 ## how wide the leaves fold open round him
 var brush := SliceBrush.new() ## which plants somebody has touched
 var woke_at := Vector3.INF ## where he came to himself after a fall; nobody looks there until he stirs
@@ -293,7 +294,7 @@ func _build_environment() -> void:
 	env.volumetric_fog_enabled = true
 	env.volumetric_fog_density = 0.006
 	env.volumetric_fog_albedo = Color(0.85, 0.9, 0.95)
-	env.volumetric_fog_anisotropy = 0.5
+	env.volumetric_fog_anisotropy = 0.35
 	env.volumetric_fog_length = 80.0
 	env.volumetric_fog_ambient_inject = 0.25
 	env.fog_enabled = true
@@ -315,7 +316,8 @@ func _build_environment() -> void:
 	sun.directional_shadow_max_distance = [26.0, 45.0, 60.0][quality]
 	if quality < 1:
 		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-	sun.light_volumetric_fog_energy = 0.6
+	sun.light_volumetric_fog_energy = 0.9 # beams between the leaves
+	sun.shadow_blur = 1.6
 	add_child(sun)
 	# rakshasa smoke hangs only over the corrupted clearings
 	for c in plan.burnt:
@@ -2445,8 +2447,12 @@ func _tick_camera(dt: float) -> void:
 		_duck_turn = lerpf(_duck_turn, _duck_view.y, clampf(dt * 5.0, 0, 1))
 		_cam_pos = _cam_focus + Vector3(-0.7071 * cos(p), 0, -0.7071 * cos(p)).rotated(Vector3.UP, _duck_turn * low) * far + Vector3(0, far * sin(p), 0)
 	_kick = _kick.lerp(Vector3.ZERO, clampf(dt * 14.0, 0, 1))
+	if mouth_view > 0.0:
+		var mp := deg_to_rad(lerpf(cam_pitch, 20.0, mouth_view))
+		var mf := cam_dist + 2.0 * mouth_view
+		_cam_pos = _cam_focus + Vector3(-0.7071 * cos(mp), 0, -0.7071 * cos(mp)) * mf + Vector3(0, mf * sin(mp), 0)
 	cam.global_position = _cam_pos + _kick
-	cam.look_at(_cam_focus + _kick + Vector3(0, 1.0 + wide * SliceLookouts.LIFT, 0))
+	cam.look_at(_cam_focus + _kick + Vector3(0, 1.0 + wide * SliceLookouts.LIFT + mouth_view * 1.6, 0))
 	# the leaves open wider where he stands on a bough or hangs from it
 	var aloft: bool = hero.mover.floor_kind in ["limb", "perch"] and hero.mover.grounded()
 	_room = lerpf(_room, 2.0 if ducks else (1.45 if aloft else (1.7 if hero.crouching else 1.5 if _in_a_fight() else 1.0)), clampf(dt * 5.0, 0, 1))
@@ -2589,7 +2595,7 @@ func _tick_stage(dt: float) -> void:
 			if boss and is_instance_valid(boss) and not boss.dead:
 				hud.objective(plan.boss.goal)
 				if boss.state == "stunned":
-					hud.prompt("[s_interact]  Finish him")
+					hud.prompt("[s_interact]  Finish %s" % ("her" if boss is SliceBoss and boss.plan.get("she", false) else "him"))
 				hud.boss_bar(boss.title, boss.hp / boss.max_hp, boss.enraged)
 	objectives.tick(dt)
 	finds.tick(dt)

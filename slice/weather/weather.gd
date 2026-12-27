@@ -124,7 +124,13 @@ func _own(s: Dictionary) -> Dictionary:
 	s.fog *= air
 	s.shade *= air
 	if PolyGame.on: # plain planes of colour drink the light: less amber and less haze, so that every hue stays itself
-		var white: float = 0.45 * (1.0 - s.night)
+		var white: float = 0.15 * (1.0 - s.night)
+		# more from the sun and less from the sky: light and shade part, and the land gets depth. Shade is cool, never black
+		var open: float = (1.0 - s.night) * (1.0 - s.rain * 0.7)
+		s.power *= 1.0 + 0.7 * open
+		s.sky *= 1.0 - 0.3 * open
+		s.shade = s.shade.lerp(Color(0.56, 0.70, 1.0), 0.35 * open)
+		s.own = lerpf(s.own, maxf(s.own, 0.35), open)
 		s.sun = s.sun.lerp(Color(1.0, 0.93, 0.84), white)
 		s.fog = s.fog.lerp(Color(0.80, 0.84, 0.90), white)
 		s.mist_col = s.mist_col.lerp(Color(0.92, 0.94, 0.97), white)
@@ -268,6 +274,7 @@ func _light_on(p: Vector3) -> float:
 
 
 func _send() -> void:
+	FlickerLight.deep = clampf((now.halo - 2.0) / 3.0, 0.0, 1.0) if now.night > 0.8 else 0.0
 	RenderingServer.global_shader_parameter_set("weather", Vector4(now.rain, wet, now.wind + gust, now.night))
 	if lv.plan.realm.dry > 0.0 or lv.plan.d.town: # no fireflies in a dead land or a street
 		var bare := now.duplicate()

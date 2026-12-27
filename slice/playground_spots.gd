@@ -58,6 +58,7 @@ var smoke: Array = [] ## {at, node, off, back}
 var mill := {} ## {at, wheel, spin, gate, box, up}
 var boat := {} ## {node, box, pos, a, b, v, idle}
 var plates: Array = [] ## {at, node, low}
+var cave: SliceCaveMouth ## the hollow hill near the start
 var door := {} ## {node, box, up, held}
 
 
@@ -67,6 +68,12 @@ func setup(level: SliceLevel) -> void:
 	_light_things()
 	_wind_things()
 	_twin_things()
+	if where.has("cave"):
+		cave = SliceCaveMouth.new()
+		add_child(cave)
+		cave.build(lv, where.cave)
+		for q in where.signs: # [x, z, words, x and z it points to]
+			SliceCaveMouth.sign_to(self, lv, [q[0], q[1]], [q[3], q[4]], q[2])
 
 
 func _paint(code: String) -> ShaderMaterial:

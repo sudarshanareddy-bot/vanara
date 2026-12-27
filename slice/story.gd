@@ -116,6 +116,7 @@ func _hear(id: String) -> void:
 # ------------------------------------------------------------------ every frame, before the level looks at its lamps
 func tick(dt: float) -> void:
 	var real := dt / maxf(Engine.time_scale, 0.01)
+	_go_off(dt)
 	if not talk.is_empty():
 		return _talking(real)
 	if lv.hud._in_scene: # nobody comes, goes or calls while a great moment is played: he may be playing in it
@@ -295,11 +296,14 @@ func _people() -> void:
 					c.spot = want
 					c.called = false
 					continue
-				var up := _tree_by(fig.position)
 				fig.eyes.at = Vector3.INF
-				fig.leap(up, 0.5, 1.2, func():
-					lv.rustle(up, 1.2)
-					fig.queue_free())
+				if who.contains("scout") or fig.scale.x > 1.5: # scouts are up in the trees at once
+					var up := _tree_by(fig.position)
+					fig.leap(up, 0.5, 1.2, func():
+						lv.rustle(up, 1.2)
+						fig.queue_free())
+				else:
+					_going.append({"fig": fig, "way": _way_off(fig.position), "t": 0.0})
 			c.fig = null
 			c.spot = want
 			c.called = false
@@ -332,6 +336,56 @@ func _people() -> void:
 				var yaw := atan2(to.x, to.z) if far < 5.0 else deg_to_rad(s.yaw)
 				fig.rotation.y = lerp_angle(fig.rotation.y, yaw, clampf(get_process_delta_time() * 4.0, 0, 1))
 				fig.play_clip("Idle", 0.3)
+
+
+var _going: Array = [] ## who has said what he had to say and walks off: {fig, way, t}
+
+
+## The way on which he can walk longest: away from Angada, round what stands there.
+func _way_off(from: Vector3) -> Vector3:
+	var away := (from - lv.hero.position) * Vector3(1, 0, 1)
+	away = away.normalized() if away.length() > 0.2 else Vector3.BACK
+	var best := away
+	var most := -1.0
+	for a in [0.0, 0.5, -0.5, 1.0, -1.0, 1.5, -1.5]:
+		var dir := away.rotated(Vector3.UP, a)
+		var free := 0.0
+		for k in range(1, 13):
+			var p := from + dir * float(k)
+			p.y = lv.height_at(p.x, p.z)
+			var blocked := (lv.world.collide(p, 0.4).p as Vector3).distance_to(p) > 0.3
+			var steep := absf(p.y - lv.height_at(p.x - dir.x, p.z - dir.z)) > 0.8
+			if blocked or steep or lv.world.pond_at(p.x, p.z) > -0.3 or lv.world.water_over(p) > 0.05:
+				break
+			free = k
+		if free > most + 1.5:
+			most = free
+			best = dir
+	return best
+
+
+func _go_off(dt: float) -> void:
+	for g in _going.duplicate():
+		var fig: SliceVanara = g.fig if is_instance_valid(g.fig) else null
+		if fig == null:
+			_going.erase(g)
+			continue
+		g.t += dt
+		var seen := lv.cam.is_position_in_frustum(fig.global_position + Vector3(0, 1, 0))
+		if fig.position.distance_to(lv.hero.position) > 26.0 or g.t > 1.5 and not seen or g.t > 16.0:
+			_going.erase(g)
+			if seen: # nowhere left to walk: up into the leaves, as before
+				var up := _tree_by(fig.position)
+				fig.leap(up, 0.5, 1.2, fig.queue_free)
+			else:
+				fig.queue_free()
+			continue
+		var step: Vector3 = g.way * dt * 1.6
+		var p: Vector3 = lv.world.collide(fig.position + step, 0.4).p
+		p.y = lv.height_at(p.x, p.z)
+		fig.position = p
+		fig.rotation.y = lerp_angle(fig.rotation.y, atan2(step.x, step.z), clampf(dt * 5.0, 0, 1))
+		fig.play_clip("Walk_Formal", 0.3)
 
 
 func _enter(who: String, at: Vector3, s: Dictionary) -> SliceVanara:

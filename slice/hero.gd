@@ -1169,7 +1169,7 @@ func _near_things() -> void:
 		return
 	var prey: SliceDemon = _stunned()
 	if prey:
-		level.tip = "[s_interact]  Finish him"
+		level.tip = "[s_interact]  Finish %s" % ("her" if prey is SliceBoss and prey.plan.get("she", false) else "him")
 	elif level.allies.fallen_by(position):
 		level.tip = "[s_interact]  Help %s up" % level.allies.fallen_by(position).title
 	elif level.world.country.in_thorns(position):

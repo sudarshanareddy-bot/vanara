@@ -176,7 +176,8 @@ func _sky() -> void:
 	var p := lv.hero.position
 	var far := Vector2(p.x, p.z - 118.0).length()
 	_dark = far < (14.5 if _dark else 12.0)
-	lv.weather.hold = ["dark" if _dark else "night" if night else "day", "clear", 1.4]
+	var under := spots.cave != null and spots.cave.inside
+	lv.weather.hold = ["dark" if _dark else "cave" if under else "night" if night else "day", "clear", 1.4]
 
 
 func _boss(dt: float) -> void:
