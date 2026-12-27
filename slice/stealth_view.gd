@@ -16,6 +16,7 @@ var _fans := {} ## demon -> {node, mat, t, show}
 var _ghost: MeshInstance3D
 var _ghost_mat: ShaderMaterial
 var _turn := 0
+var everybody := false ## the level builder: the sight of every guard, all the time
 
 const FAN := """
 shader_type spatial;
@@ -73,6 +74,7 @@ func tick(dt: float) -> void:
 			continue
 		var far := d.position.distance_to(h.position)
 		var on: bool = d.unaware() and far < NEAR and (h.crouching or h.mover.state == "hang" or h.mover.floor_kind in ["limb", "perch"] and h.mover.grounded() or d.aware > 0.05 or d.state == "search") and h.takedown.is_empty() and not d.seized
+		on = on or everybody and d.unaware() and far < NEAR * 2.0
 		if d.state in ["chase", "search"] and d.lost > 0.6 and far < 30.0:
 			last = d.known
 		if not on and not _fans.has(d):
@@ -89,9 +91,9 @@ func tick(dt: float) -> void:
 		if d.state == "search":
 			tint = DOUBT
 		f.mat.set_shader_parameter("tint", tint)
-		f.weight = move_toward(f.weight, 1.0 if d == first else 0.0, dt * 2.5)
+		f.weight = move_toward(f.weight, 1.0 if d == first or everybody else 0.0, dt * 2.5)
 		f.mat.set_shader_parameter("aware", 0.6 if d.state == "search" else clampf(d.aware, 0.0, 1.0))
-		f.mat.set_shader_parameter("show", f.show * f.weight * (1.0 - 0.65 * smoothstep(11.0, 20.0, far) * (1.0 - d.aware)))
+		f.mat.set_shader_parameter("show", f.show * f.weight * (1.0 if everybody else 1.0 - 0.65 * smoothstep(11.0, 20.0, far) * (1.0 - d.aware)))
 		f.node.visible = f.show * f.weight > 0.01
 		if f.t <= 0.0 and f.node.visible: # only what can be seen is measured out
 			var new: bool = (f.node.mesh as ArrayMesh).get_surface_count() == 0
@@ -142,7 +144,7 @@ func _new_fan() -> Dictionary:
 ## for the whole of it; when the last ray is there, it is laid down in one piece.
 ## Returns true when that has happened.
 func _draw_fan(d: SliceDemon, f: Dictionary, rays: int) -> bool:
-	var k: Dictionary = SliceSenses.KINDS[d.kind]
+	var k: Dictionary = SliceSenses.of(d)
 	var clear := lv.weather.seen # as far as he would see Angada where Angada is now
 	var w := lv.world
 	if not f.has("work") or f.work.is_empty():

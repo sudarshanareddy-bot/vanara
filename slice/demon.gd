@@ -67,6 +67,7 @@ var _eats := 0.0
 
 # ---- what he knows (the numbers are in senses.gd)
 var aware := 0.0 ## 0 has noticed nothing, 1 has recognised Angada
+var senses := {} ## his own, when the level gives him sharper or duller ones than his kind has
 var known := Vector3.ZERO ## where he last saw or heard something
 var lost := 0.0 ## seconds since he last saw Angada, once he hunts him
 var wary := 0.0 ## seconds he stays watchful after a search
@@ -1196,7 +1197,7 @@ func _notices(dist: float, above: float, hunting: bool) -> float:
 		return 0.0
 	if not hunting and state != "search" and (level.sheltered() or level.hushed(self)):
 		return 0.0 # he has just woken in the light of a lamp, or somebody is still to be heard
-	var k: Dictionary = SliceSenses.KINDS[kind]
+	var k: Dictionary = SliceSenses.of(self)
 	if h.hidden():
 		return 1.6 if absf(above) < 2.0 and dist < (SliceSenses.PROBE if state in ["search", "suspect"] or hunting else 0.8) else 0.0
 	var far: float = k.far

@@ -145,7 +145,7 @@ func _every_tool() -> void:
 	var n := 0
 	for g in SliceThings.TOOLS:
 		for q in g[1]:
-			if q[0] == "path":
+			if q[0] in ["path", "finish"]:
 				continue
 			var before := SliceDesk.write(ed.d)
 			var at := Vector2(-20 + (n * 13) % 40, 8 + (n * 7) % 44)
@@ -178,7 +178,7 @@ func _every_tool() -> void:
 	n = 0
 	for g in SliceThings.TOOLS:
 		for q in g[1]:
-			if q[0] != "path":
+			if not q[0] in ["path", "finish"]:
 				SliceThings.add(ed.d, q[0], Vector2(-24 + (n * 11) % 48, 4 + (n * 17) % 60))
 				n += 1
 	ed.done("")

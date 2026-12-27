@@ -42,7 +42,9 @@ func _ready() -> void:
 	_news.set_anchors_and_offsets_preset(PRESET_TOP_WIDE)
 	_news.offset_top = 74
 	_news.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	open_group("Land")
+	open_group("Shape the ground")
+	_make_card()
+	show_card(SliceDesk.card)
 
 
 static func _box(col: Color, round := 6, pad := 10.0) -> StyleBoxFlat:
@@ -112,7 +114,8 @@ func _top() -> void:
 	_redo = _button("Do again", func(): ed.undo(false), "Ctrl Y")
 	row.add_child(_undo)
 	row.add_child(_redo)
-	row.add_child(_button("Level", func(): ed.choose(null), "Name, size, trees and ending"))
+	row.add_child(_button("Level", func(): ed.choose(null), "Name, size, water, sky and trees"))
+	row.add_child(_button("Straight view", func(): ed.straight(), "Home: looks the way the game looks"))
 	var full := _button("Whole jungle", func(): pass, "Show the wild plants too. Slower")
 	full.toggle_mode = true
 	full.toggled.connect(func(yes): ed.grow(yes))
@@ -120,7 +123,8 @@ func _top() -> void:
 	row.add_child(_button("Check", checks, "Says what will not work"))
 	row.add_child(_button("History", history, "Older copies"))
 	row.add_child(_button("Help", help))
-	row.add_child(_button("Save", func(): ed.save(), "Ctrl S"))
+	row.add_child(_button("Save", func(): ed.ask_save(), "Ctrl S"))
+	row.add_child(_button("Save as", name_it.bind(true), "Goes on as another level with a name of its own"))
 	row.add_child(_button("Play from here", func(): ed.play(true), "F6: begins in the middle of the picture"))
 	var go := _button("  Play  ", func(): ed.play(), "F5")
 	go.add_theme_stylebox_override("normal", _box(SliceUi.GOLD))
@@ -225,11 +229,16 @@ func show_thing() -> void:
 	show_place()
 	for p in t.props:
 		_prop(p, t.builds)
+	if t.key == "boss":
+		SliceBossPage.fill(self, t.item)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
 	_side.add_child(row)
 	if not t.turn.is_empty():
 		row.add_child(_button("Turn", func(): ed.turn(15.0), "R"))
+	if t.props.any(func(p): return p.type == "num" and p.says in ["Size", "How tall", "How wide"]):
+		row.add_child(_button("Bigger", func(): ed.resize(1.0), "+, or Shift and the wheel"))
+		row.add_child(_button("Smaller", func(): ed.resize(-1.0), "-, or Shift and the wheel"))
 	if t.list != null:
 		row.add_child(_button("Another", ed.twice, "Ctrl D"))
 		row.add_child(_button("Take away", ed.remove, "Delete"))
@@ -278,6 +287,7 @@ func _level_page() -> void:
 	_prop(SliceThings.num("How wide", d.land.half, 0, 24, 90, 1, " m each way"))
 	_prop(SliceThings.num("How long", d.land.half, 1, 24, 110, 1, " m each way"))
 	_prop(SliceThings.num("Its middle, along the way", d.land.middle, 1, -40, 120, 1))
+	_land_part(d)
 	_side.add_child(_button("Grow another jungle", func():
 		d.seed = randi() % 9000 + 1
 		ed.done("")
@@ -298,6 +308,25 @@ func _level_page() -> void:
 			d.groves[0].trees = mix.keys().filter(func(k): return mix[k] > 0.0).map(func(k): return [k, mix[k]])
 			if d.groves[0].trees.is_empty():
 				d.groves[0].trees = [["k_mango", 1.0]]}, true)
+
+
+## What kind of land it is, and how high the water stands in it.
+func _land_part(d: Dictionary) -> void:
+	var kinds := SliceRealm.names().filter(func(k): return not k in ["bridge", "causeway", "isle"]).map(func(k): return [k, SliceRealm.of(k).name])
+	var land := SliceThings.pick("What kind of land", d, "realm", kinds)
+	land.then = func():
+		d.erase("land_look")
+		var own: Array = SliceRealm.of(d.realm).groves
+		d.groves = (own if not own.is_empty() else SlicePlan.GROVES).duplicate(true)
+	_prop(land)
+	var r := SliceRealm.of(d.realm)
+	if r.water == "none":
+		return
+	var now := {"v": float(d.get("land_look", {}).get("level", r.level))}
+	var water := SliceThings.num("How high the water stands", now, "v", -10.0, -0.5, 0.25, " m")
+	water.then = func(): d.land_look = {"level": now.v, "bed": now.v - 4.5}
+	_prop(water)
+	_small("0 is level with the paths. Rivers you draw are dug down to it.")
 
 
 ## The hour, the weather, and when they change. The editor itself works by
@@ -480,15 +509,18 @@ func _process(dt: float) -> void:
 	_news_t -= dt
 	if _news_t < 1.0:
 		_news.modulate.a = maxf(_news_t, 0.0)
+	_card.visible = SliceDesk.card and page == ""
 	var t := ""
 	if ed.tool == "path":
 		t = "Click: the path goes on to here      Esc: it ends"
+	elif ed.tool.begins_with("shape:"):
+		t = "Hold the left button and draw      Again: more of it      Right click or Esc: put the tool away"
 	elif ed.tool != "":
 		t = "Click: place it      Shift click: one more      Right click or Esc: put the tool away"
 	elif ed.chosen:
-		t = "Drag: move" + ("      R: turn" if not ed.chosen.turn.is_empty() else "") + "      Ctrl D: another      Delete: take away      Esc: let go"
+		t = "Drag: move" + ("      R: turn" if not ed.chosen.turn.is_empty() else "") + "      + and -: bigger, smaller      Ctrl D: another      Delete: take away      Esc: let go"
 	else:
-		t = "Click a sign to choose it      Right drag or W A S D: look round      Wheel: nearer, farther"
+		t = "Click a sign to choose it      Right drag or W A S D: move      Middle drag, Q or E: turn      Wheel: nearer, farther"
 	_hint.text = t
 
 
@@ -506,6 +538,66 @@ func wait(t: String) -> void:
 	l.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+
+
+# ------------------------------------------------------------------ the help card
+const CARD := ["Move:  hold the right button and drag, or W A S D", "Turn:  hold the wheel and drag, or Q and E", "Nearer, farther:  roll the wheel",
+	"Place:  choose on the left, then click on the land", "Change:  click a thing. Its settings are on the right", "Mistake:  Ctrl Z", "Play:  F5, and F5 again to come back"]
+var _card: PanelContainer
+
+
+func _make_card() -> void:
+	_card = PanelContainer.new()
+	add_child(_card)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 1)
+	_card.add_child(col)
+	for t in CARD:
+		SliceUi.label(col, t, SliceUi.body_font(), 18, SliceUi.IVORY)
+	col.add_child(_button("Hide this  (H)", func(): show_card(false)))
+	_card.anchor_left = 0.0
+	_card.anchor_top = 1.0
+	_card.anchor_bottom = 1.0
+	_card.offset_left = LEFT + 26
+	_card.offset_top = -270
+	_card.offset_bottom = -52
+	_card.grow_vertical = GROW_DIRECTION_BEGIN
+
+
+func show_card(yes: bool) -> void:
+	SliceDesk.card = yes
+	_card.visible = yes
+
+
+## A name for the level, before it is saved for the first time or goes on as another one.
+func name_it(another := false, then := Callable()) -> void:
+	var list := _page("name", "Save as another level" if another else "What is it called?")
+	var e := LineEdit.new()
+	e.text = ed.d.name if not another else "%s, second try" % ed.d.name
+	list.add_child(e)
+	e.select_all()
+	e.grab_focus()
+	var go := func():
+		var called := e.text.strip_edges()
+		if called == "":
+			return
+		e.release_focus()
+		close_page()
+		ed._end_path()
+		ed._flush()
+		ed.d.name = called
+		if another:
+			SliceDesk.remember(ed.d)
+			if SliceDesk.save_as(called):
+				say("Saved as %s. The other one is as it was saved last" % called)
+			ed.d = SliceDesk.now()
+			ed.refresh()
+		elif ed.save() and then.is_valid():
+			then.call()
+			return
+		show_thing()
+	e.text_submitted.connect(func(_t): go.call())
+	list.get_meta("foot").add_child(_button("  Save  ", go))
 
 
 # ------------------------------------------------------------------ pages over the land
@@ -609,17 +701,21 @@ func ask_to_leave() -> void:
 	var foot: Control = list.get_meta("foot")
 	foot.add_child(_button("  Leave without saving  ", ed.leave))
 	foot.add_child(_button("  Save and leave  ", func():
-		if ed.save():
+		if SliceDesk.id == "":
+			name_it(false, ed.leave)
+		elif ed.save():
 			ed.leave()))
 
 
 func help() -> void:
 	var list := _page("help", "How to make a level")
-	for t in ["1.  Draw the way: Land, then Path, and click from place to place. Add clearings where people should meet or fight.",
-		"2.  Shape the land round it with hills and ponds, and stand a few big trees and temples where the eye should go. The jungle between them grows by itself.",
-		"3.  Put down camps, and steps from the Story list. Each step works as it is placed: choose it to change its words, its order and its parts. Gold arrows show what comes after what.",
+	for t in ["1.  Shape the ground: choose Raise, Gorge, River or another, hold the left button and draw. Then draw the way: Land, then Path, and click from place to place. Add clearings where people should meet or fight.",
+		"2.  Add hills and ponds, and stand a few big trees and temples where the eye should go. The jungle between them grows by itself.",
+		"3.  Put down rakshasas. The orange edge shows how far each of them notices you; choose one to change it, to turn him or to let him walk a round. A boss battle has pages of its own on the right. Then add friends, and steps from the Story list. Each step works as it is placed: choose it to change its words, its order and its parts. Gold arrows show what comes after what.",
 		"4.  Place a lamp shrine before anything hard. He wakes there after a fall.",
-		"5.  Press Check, then Play. While playing, Esc and \"Back to the editor\" bring you here again.",
+		"5.  Write a note on the map for whatever the builder cannot do.",
+		"6.  Press Play, or F5. While playing, 1 to 9 choose a god's power, F6 hides or shows what the rakshasas notice, F7 begins the boss battle again, and F5 brings you back here.",
+		"Your levels are files in the folder Vanara levels, in your Documents. A new version of the game finds them there.",
 		"Nothing can be broken: every change can be undone, and each save keeps the copy before it."]:
 		_words(list, t)
-	_words(list, "Keys:  W A S D or right drag look round   ·   wheel nearer and farther   ·   F to what is chosen   ·   R turn   ·   Ctrl D another   ·   Delete take away   ·   Ctrl Z undo   ·   Ctrl Y do again   ·   Ctrl S save   ·   F5 play   ·   F6 play from here   ·   Shift while dragging: whole metres", SliceUi.GOLD)
+	_words(list, "Keys:  W A S D or right drag move   ·   middle drag, Q or E turn   ·   Home straight view   ·   wheel nearer and farther   ·   F to what is chosen   ·   R turn   ·   + and - bigger, smaller   ·   Ctrl D another   ·   Delete take away   ·   Ctrl Z undo   ·   Ctrl Y do again   ·   Ctrl S save   ·   F5 play   ·   F6 play from here   ·   Shift while dragging: whole metres", SliceUi.GOLD)

@@ -127,6 +127,7 @@ func _init(of: SlicePlan) -> void:
 			heights[j * (wide + 1) + i] = _shape(x0 + i, z0 + j)
 	for c in plan.d.channels:
 		_channel(c)
+	SliceShape.lay(self)
 	for f in feet:
 		_level_off(f)
 	for p in plan.ponds:

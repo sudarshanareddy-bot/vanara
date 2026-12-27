@@ -18,7 +18,29 @@ static var steps: Array[String] = []
 static var at := 0
 static var view := [0.0, 0.0, 34.0] ## where the editor's camera was: x, z, how far
 static var chosen := ""
+static var turned := 0.0 ## how far the view is turned from the game's own, and how steeply it looks down
+static var tilt := 58.0
+static var card := true ## the short help is shown
+static var fight := false ## the trial begins with the boss
 static var news := "" ## to tell when the window opens
+
+
+## Levels live in the player's Documents, so that every build of the game finds the same ones and they can be
+## read without it. Those an earlier build kept to itself are brought over once.
+static func settle() -> void:
+	var docs := OS.get_system_dir(OS.SYSTEM_DIR_DOCUMENTS)
+	if docs == "":
+		return
+	var to := docs.path_join("Vanara levels") + "/"
+	if DirAccess.make_dir_recursive_absolute(to) != OK:
+		return
+	var was := "user://levels/"
+	if DirAccess.dir_exists_absolute(was):
+		for f in DirAccess.get_files_at(was):
+			if f.ends_with(".json") and not FileAccess.file_exists(to + f):
+				DirAccess.copy_absolute(was + f, to + f)
+		DirAccess.rename_absolute("user://levels", "user://levels_moved_to_documents")
+	SlicePlan.dir = to
 
 
 # ------------------------------------------------------------------ opening
@@ -26,7 +48,7 @@ static var news := "" ## to tell when the window opens
 static func fresh() -> void:
 	_lay("", {
 		"name": "My level", "chapter": -1, "seed": randi() % 9000 + 1, "land": {"middle": [0, 26], "half": [40, 46]}, "start": [0, 0],
-		"trail": [[0, -2, 0, 20, 4], [0, 28, 0, 28, 8]], "hills": [[18, 10, 7, 4.5], [-20, 34, 8, 5.5]],
+		"trail": [[0, -2, 0, 20, 4], [0, 28, 0, 28, 8]], "tasks": [SliceThings.finish([0, 32])], "hills": [[18, 10, 7, 4.5], [-20, 34, 8, 5.5]],
 		"trees": [["k_mango", -7, 14, 9], ["k_banyan", 13, 32, 12]],
 	})
 	news = "A new level. Choose something on the left, then click on the land"
@@ -62,6 +84,8 @@ static func _lay(name_: String, d: Dictionary) -> void:
 	steps = [write(full(d))]
 	saved = steps[0] if id != "" else ""
 	at = 0
+	turned = 0.0
+	tilt = 58.0
 	view = [float(d.start[0]), float(d.start[1]) + 12.0, 34.0] if d.has("start") else [0.0, 12.0, 34.0]
 
 
@@ -186,6 +210,31 @@ static func save() -> bool:
 	_forget()
 	return true
 
+
+## The level on the desk goes on as another one, with a name of its own.
+static func save_as(name_: String) -> bool:
+	_forget()
+	id = ""
+	var d := now()
+	d.name = name_
+	remember(d)
+	return save()
+
+
+## Another level just like it. Returns its id, "" when the disk refuses.
+static func copy(name_: String) -> String:
+	var d := full(SlicePlan.open(name_).d)
+	d.name = "%s, copy" % d.name
+	var to := _new_id(d.name)
+	return to if _put(SlicePlan.dir + to + ".json", write(d)) else ""
+
+
+## Takes a level off the list. Its file is only laid aside, in history/deleted.
+static func discard(name_: String) -> bool:
+	var stamp := Time.get_datetime_string_from_system(false).replace(":", "-").replace("T", " ")
+	var to := SlicePlan.dir + "history/deleted/"
+	DirAccess.make_dir_recursive_absolute(to)
+	return DirAccess.rename_absolute(SlicePlan.dir + name_ + ".json", to + name_ + " " + stamp + ".json") == OK
 
 ## Older copies, the newest first.
 static func past() -> Array:

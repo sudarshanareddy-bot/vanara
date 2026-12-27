@@ -171,7 +171,7 @@ func _watch_bodies() -> void:
 			var far := Vector2(to.x, to.z).length()
 			if far > (1.2 if hid else 9.0):
 				continue
-			if far > 1.6 and absf(angle_difference(o.facing, atan2(to.x, to.z))) > deg_to_rad(SliceSenses.KINDS[o.kind].arc * 0.5):
+			if far > 1.6 and absf(angle_difference(o.facing, atan2(to.x, to.z))) > deg_to_rad(SliceSenses.of(o).arc * 0.5):
 				continue
 			if not hid and not lv.world.sees(o.eye(), p + Vector3(0, 0.35, 0)):
 				continue

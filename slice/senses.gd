@@ -38,3 +38,14 @@ const EYE := 1.6
 ## Seconds until someone seen at this distance is recognised.
 static func time_to_know(dist: float, far: float) -> float:
 	return lerpf(0.55, 2.5, clampf((dist - 2.0) / maxf(far - 2.0, 0.1), 0, 1))
+
+
+## What this one notices: as his kind does, unless the level gave him senses of his own.
+static func of(who: Variant) -> Dictionary:
+	return who.senses if not who.senses.is_empty() else KINDS[who.kind]
+
+
+## The senses of a kind that sees this far.
+static func seeing(kind: String, far: float) -> Dictionary:
+	var k: Dictionary = KINDS[kind]
+	return k.merged({"far": far, "low": k.low * far / k.far, "feel": minf(k.feel, far)}, true)

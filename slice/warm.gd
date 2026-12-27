@@ -114,7 +114,7 @@ func _people() -> void:
 		if said.contains("\"%s\"" % k) or SliceRakshasa.BEFORE.values().has(k):
 			looks.append(SliceRakshasa.KINDS[k])
 	if not lv.plan.boss.is_empty():
-		var book := SliceBoss.read(lv.plan.boss.file)
+		var book := lv.plan.boss_book()
 		var own: Dictionary = SliceRakshasa.KINDS["bruiser"].merged(book.get("look", {}), true)
 		if book.get("route", "") == "beast":
 			var b := SliceBeast.new()
@@ -258,7 +258,7 @@ func _things() -> void:
 		add_child(SliceAlike.smoke())
 	if lv.plan.boss.is_empty():
 		return
-	var book := SliceBoss.read(lv.plan.boss.file)
+	var book := lv.plan.boss_book()
 	if book.has("route"): # where he can be held and struck
 		for code: String in [SliceGiant.WOUND, SliceGiant.HOLD]:
 			for mesh: Mesh in [SphereMesh.new(), _bare(true)]:

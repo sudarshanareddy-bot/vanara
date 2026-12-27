@@ -57,6 +57,7 @@ func _ready() -> void:
 	add_to_group("keeps_settings")
 	if not _testing:
 		_load_settings()
+		SliceDesk.settle()
 	setup_input()
 	if _testing: # checks never touch the player's own journey
 		var part := "".join(Array(args).filter(func(a): return a.begins_with("part="))).trim_prefix("part=")
@@ -74,6 +75,7 @@ func _ready() -> void:
 	level = SliceLevel.new()
 	level.plan = SliceDesk.plan() if SliceDesk.on else SlicePlan.open(_which_level(args))
 	level.draft = SliceDesk.on and not SliceDesk.trying
+	level.trial = SliceDesk.on and SliceDesk.trying
 	level.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(level)
 	if PolyGame.on:
@@ -323,6 +325,9 @@ func _begin(place := "start") -> void:
 	level.start_play(place)
 	if SliceDesk.trying and SliceDesk.from != Vector3.INF:
 		level.stand_at(SliceDesk.from)
+	if SliceDesk.trying and SliceDesk.fight:
+		SliceDesk.fight = false
+		level.own_trial.fight()
 	hud.set_play_visible(true)
 	hud.fade_to(0.0, 1.6)
 	_pointer()

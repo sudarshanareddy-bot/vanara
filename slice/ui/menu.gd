@@ -303,8 +303,9 @@ func title() -> void:
 	_column(items + [
 		["Levels", journey, "", false, "Choose a level to play."],
 		["Powers playground", main.begin_from.bind("start", "playground"), "", false, "Every power of the gods, no waiting, and enemies on nine kinds of ground."],
+		["Level builder", levels.bind(title), "", false, "Build levels and boss battles of your own, and play them."],
 		["Settings", settings.bind(title), "", false, "Buttons, picture, sound and text size."],
-		["More", more.bind(title), "", false, "How to play, the stories, the level editor, credits."],
+		["More", more.bind(title), "", false, "How to play, the stories, credits."],
 		["Quit", func(): get_tree().quit(), "", false, "Leave the game. Your progress is saved."],
 	], Vector2(100, (330 if not on else 318) * k), 380.0)
 	if on:
@@ -350,7 +351,6 @@ func more(back: Callable) -> void:
 	]
 	if back == title:
 		list += [
-			["Level editor", levels.bind(home), "", false, "Build a level of your own, with mouse and keyboard."],
 			["Credits", credits.bind(home), "", false, "Who made this game."],
 		]
 	else:
@@ -710,7 +710,7 @@ func leaf(id: String) -> void:
 func pause() -> void:
 	_open("pause", main.toggle_pause, 0.35)
 	_heading("Paused", "", 96)
-	var last := ["Main menu", "Your progress is saved."] if not SliceDesk.trying else ["Main menu", ""] if SliceDesk.only_play else ["Back to the editor", ""]
+	var last := ["Main menu", "Your progress is saved."] if not SliceDesk.trying else ["Main menu", ""] if SliceDesk.only_play else ["Back to building", ""]
 	_column([
 		["Resume", main.toggle_pause, "", false, "Back to the game."],
 		["Map", chart.bind(pause), SliceKeys.words("s_map"), false, "Where you are and where to go."],
@@ -770,7 +770,7 @@ func finished(stats: Dictionary) -> void:
 		box.add_child(row)
 	var next := SliceCampaign.after(main.level.plan.id) if not SliceDesk.trying else ""
 	var on: Array = [["Next: " + SliceCampaign.title(next), main.begin_from.bind("start", next)]] if next != "" else []
-	_column(on + [["Main menu" if not SliceDesk.trying else "Main menu" if SliceDesk.only_play else "Back to the editor", main.leave], ["Credits", credits.bind(finished.bind(stats))]], Vector2(100, 200), 600.0)
+	_column(on + [["Main menu" if not SliceDesk.trying else "Main menu" if SliceDesk.only_play else "Back to building", main.leave], ["Credits", credits.bind(finished.bind(stats))]], Vector2(100, 200), 600.0)
 	# he may still be jumping about: that must not choose anything
 	var first := _first
 	get_tree().create_timer(0.9).timeout.connect(func():
@@ -779,9 +779,12 @@ func finished(stats: Dictionary) -> void:
 
 
 # ------------------------------------------------------------------ the level editor's list
+var _doomed := "" ## the level that goes when it is asked for once more
+
+
 func levels(back: Callable) -> void:
 	_open("levels", back)
-	_heading("Level editor", "Make levels of your own, with mouse and keyboard")
+	_heading("Level builder", "Make levels of your own, with mouse and keyboard")
 	_column([["A new level", main.edit.bind("")], ["Back", back]], Vector2(100, 200), 380.0)
 	var box := _sheet(540.0, 150.0, 90.0)
 	var own := []
@@ -800,6 +803,20 @@ func levels(back: Callable) -> void:
 			var play := SliceRow.make("go", "      Play it")
 			play.on_press = main.edit.bind(p.id, true)
 			box.add_child(play)
+			var again := SliceRow.make("go", "      Copy it")
+			again.on_press = func():
+				SliceDesk.copy(p.id)
+				levels(back)
+			box.add_child(again)
+		var gone := SliceRow.make("go", "      Delete it", null, [], "" if _doomed != p.id else "Press again to delete it")
+		gone.on_press = func():
+			if _doomed == p.id:
+				SliceDesk.discard(p.id)
+				_doomed = ""
+			else:
+				_doomed = p.id
+			levels(back)
+		box.add_child(gone)
 	box.add_child(SliceRow.make("head", "The game's levels"))
 	for p: SlicePlan in games:
 		var r := SliceRow.make("go", p.title, null, [], "Edit a copy. The original stays as it is")
