@@ -16,6 +16,7 @@ static func wear(hero: SliceHero) -> MeshInstance3D:
 	for m in SliceActor._all(hero.model, "MeshInstance3D"):
 		if m.name == "ShadowBody":
 			m.visible = false
+	var made := PolyGame.on and SliceCharacters.has_model("angada") # an artist's Angada has his own bright colours
 	var out := body(hero.skel, "res://slice/poly/cast/angada_empty.json" if PolyGame.on else DATA)
 	# behind a trunk or a pillar he glows through, as the first Angada did
 	var glow := ShaderMaterial.new()
@@ -25,7 +26,7 @@ static func wear(hero: SliceHero) -> MeshInstance3D:
 		m.next_pass = glow
 		if m is StandardMaterial3D: # an edge of light all round him: he is found at a glance among rakshasas in red and gold
 			m.rim_enabled = true
-			m.rim = 0.7
+			m.rim = 0.25 if made else 0.7
 			m.rim_tint = 0.35
 		out.set_surface_override_material(i, m)
 	_mace(hero)
@@ -34,7 +35,7 @@ static func wear(hero: SliceHero) -> MeshInstance3D:
 		var lamp := OmniLight3D.new()
 		lamp.light_cull_mask = HIS_OWN
 		lamp.light_color = Color(1.0, 0.90, 0.70)
-		lamp.light_energy = 1.5
+		lamp.light_energy = 0.4 if made else 1.5 # made for the first body's dark fur; light skin would go white
 		lamp.light_specular = 0.6
 		lamp.omni_range = 4.5
 		lamp.position = Vector3(0, 3.3, 0)

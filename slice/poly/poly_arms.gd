@@ -20,7 +20,14 @@ var _c := [PackedColorArray(), PackedColorArray()]
 var _k := 0
 
 
+const FILES := "res://slice/characters/weapons/" ## <name>.glb takes the place of the weapon built here (docs/CHARACTERS.md)
+
+
 static func make(what: String) -> MeshInstance3D:
+	if not _kept.has(what) and ResourceLoader.exists(FILES + what + ".glb"):
+		var made := _from_file(FILES + what + ".glb")
+		if made:
+			_kept[what] = made
 	if not _kept.has(what):
 		var b := PolyArms.new()
 		b.call("_" + what)
@@ -32,6 +39,20 @@ static func make(what: String) -> MeshInstance3D:
 	o.mesh = _kept[what]
 	o.set_meta("dressed", true)
 	return o
+
+
+## An artist's weapon as one mesh, every part where the file has it. Null if the file is empty.
+static func _from_file(file: String) -> ArrayMesh:
+	var scene := (load(file) as PackedScene).instantiate()
+	var out := ArrayMesh.new()
+	for m: MeshInstance3D in SliceActor._all(scene, "MeshInstance3D"):
+		for i in (m.mesh.get_surface_count() if m.mesh else 0):
+			var st := SurfaceTool.new()
+			st.append_from(m.mesh, i, SliceCharacters._in_scene(m, scene))
+			st.commit(out)
+			out.surface_set_material(out.get_surface_count() - 1, m.get_active_material(i))
+	scene.free()
+	return out if out.get_surface_count() > 0 else null
 
 
 func _turned(t: Basis) -> void:

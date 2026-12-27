@@ -1,0 +1,237 @@
+extends "res://slice/tests/fight_shots.gd"
+## A new body for Angada seen from close by in the real game, through the real buttons: a sheet of pictures per
+## movement, in turn from half in front and half behind.
+##   godot --rendering-driver vulkan --fixed-fps 24 -- --blocky old-world --slice-model scene=running,air,roll,mace [out=/tmp] [cell=320] [every=4] [film]
+## "film": single pictures instead of sheets, for a clip. "game": seen by the camera of the game. "far=6": how far the camera stands.
+
+var cells: Array[Image] = []
+var cell := 320
+var every := 4
+var to := "/tmp"
+var dist := 3.3
+var angles := [35.0, 215.0]
+var film := false
+var _one := ""
+var at_bone := "" ## what the camera looks at; "": his hips
+
+
+func _ready() -> void:
+	var o := {}
+	for a in OS.get_cmdline_user_args():
+		if "=" in a:
+			o[a.get_slice("=", 0)] = a.get_slice("=", 1)
+	cell = int(o.get("cell", 320))
+	every = int(o.get("every", 4))
+	to = o.get("out", "/tmp")
+	film = "film" in OS.get_cmdline_user_args()
+	var main := get_parent()
+	await main._begin()
+	main.hud.hide()
+	main.hud.fade.color.a = 0.0
+	get_window().mode = Window.MODE_WINDOWED
+	get_window().size = Vector2i(cell * 16 / 9, cell) if film else Vector2i(cell, cell)
+	lv = main.level
+	h = lv.hero
+	lv.using_pad = true
+	for one in String(o.get("scene", "running")).split(","):
+		_one = one
+		n = 0
+		cells.clear()
+		angles = [35.0, 215.0]
+		at_bone = ""
+		dist = float(o.get("far", 3.3))
+		h.equip("gada")
+		_alone()
+		print("filming ", one, " after ", Time.get_ticks_msec() / 1000, " s")
+		await call("_" + one)
+		if not film:
+			_sheet()
+		print("moves done: ", one, " ", n)
+	get_tree().quit()
+
+
+func _alone() -> void: # nobody else in the picture
+	for v in lv.find_children("*", "Node3D", true, false):
+		if v is SliceVanara:
+			v.visible = false
+
+
+func _process(_dt: float) -> void:
+	if not lv or "game" in OS.get_cmdline_user_args(): # the game's own camera
+		return
+	var a: float = h.facing + deg_to_rad(angles[(n / every) % angles.size()])
+	var mid := h.skel.global_transform * h.skel.get_bone_global_pose(h.skel.find_bone("DEF-hips")).origin
+	if at_bone != "":
+		mid = h.skel.global_transform * h.skel.get_bone_global_pose(h.skel.find_bone(at_bone)).origin
+	lv.cam.look_at_from_position(mid + Vector3(sin(a), 0.22, cos(a)) * dist, mid)
+	lv.cam.fov = 45.0
+
+
+func _frame(d: Vector3) -> void:
+	if n % 12 == 0:
+		_alone()
+	lv.using_pad = true
+	var r := d.dot(Vector3(-1, 0, 1).normalized())
+	var f := d.dot(Vector3(1, 0, 1).normalized())
+	for p in [["s_right", r], ["s_left", -r], ["s_up", f], ["s_down", -f]]:
+		if p[1] > 0.05:
+			Input.action_press(p[0], p[1])
+		else:
+			Input.action_release(p[0])
+	await get_tree().process_frame
+	if film or n % every == 0:
+		await RenderingServer.frame_post_draw
+		var im := get_viewport().get_texture().get_image()
+		if film:
+			DirAccess.make_dir_recursive_absolute(to + "/" + _one)
+			im.save_jpg("%s/%s/%04d.jpg" % [to, _one, n], 0.93)
+		else:
+			im.convert(Image.FORMAT_RGB8)
+			cells.append(im)
+	if Input.is_action_pressed("s_jump") and h.mover.vel.y < 4.0 and n % 2 == 0:
+		Input.action_release("s_jump")
+	n += 1
+	if n % 20 == 0:
+		print("  ", n, " ", Time.get_ticks_msec() / 1000, " s, ", h.mover.state, " ", h.anim.current_animation)
+
+
+func _sheet() -> void:
+	var s := cells[0].get_size()
+	var cols := 6
+	var out := Image.create(cols * s.x, ceili(cells.size() / float(cols)) * s.y, false, Image.FORMAT_RGB8)
+	for i in cells.size():
+		out.blit_rect(cells[i], Rect2i(Vector2i.ZERO, s), Vector2i(i % cols * s.x, i / cols * s.y))
+	out.save_jpg("%s/%s.jpg" % [to, _one], 0.88)
+
+
+func _running() -> void:
+	await _spot()
+	await _wait(0.5)
+	await _hold(Vector3(0.6, 0, 1), 1.5)
+
+
+func _air() -> void:
+	await _spot()
+	await _hold(Vector3(0, 0, 1), 0.3)
+	await _leap(Vector3(0, 0, 1))
+	await _hold(Vector3(0, 0, 1), 0.4)
+	await _leap(Vector3(0, 0, 1))
+	await _hold(Vector3(0, 0, 1), 1.3)
+
+
+func _roll() -> void:
+	await _spot()
+	await _hold(Vector3(0, 0, 1), 0.2)
+	await _press("s_dodge", 2, Vector3(0, 0, 1))
+	await _wait(1.0)
+
+
+func _climb() -> void:
+	angles = [140.0, 215.0]
+	var l := _tree_near(Vector3(3.6, 0, 8.0))
+	await _at(l.a + Vector3(-1.5, 0.2, -1.5))
+	await _run_to(l.a, 0.8)
+	await _hold(l.a - h.position, 1.2)
+
+
+func _swim() -> void:
+	angles = [50.0, 230.0]
+	var best := Vector3.INF # the nearest deep water
+	for x in range(-140, 141, 4):
+		for z in range(-60, 161, 4):
+			var p := Vector3(x, 0, z)
+			if lv.world.height(x, z) < SliceWorld.WATER - 1.8 and p.length() < best.length():
+				best = p
+	print("water at ", best)
+	h.mover.pos = Vector3(best.x, SliceWorld.WATER, best.z)
+	h.mover._go("swim")
+	await _at(h.mover.pos)
+	await _wait(0.8)
+	await _hold(Vector3(-1, 0, 0), 1.6)
+
+
+func _hanging() -> void:
+	_clear()
+	_on_bough(Vector3(18, 0, 50))
+	await _wait(0.3)
+	await _press("s_hang", 2)
+	await _wait(1.4)
+
+
+func _mace() -> void:
+	angles = [35.0]
+	await _gada()
+
+
+func _sitting() -> void:
+	await _spot()
+	h._hands_free(true)
+	for i in 40:
+		PolyStance.sit(h.skel, 0.3)
+		await _frame(Vector3.ZERO)
+
+
+## His face, his fist round the weapon and his feet, standing.
+func _close() -> void:
+	await _spot()
+	await _wait(0.6)
+	for b in [["DEF-head", 0.9], ["DEF-hand.R", 0.8], ["DEF-hand.L", 0.8], ["DEF-toe.L", 1.0]]:
+		at_bone = b[0]
+		dist = b[1]
+		angles = [20.0, 290.0 if b[0] == "DEF-hand.R" else 80.0]
+		await _wait(every * 2.0 / 24.0)
+
+
+## Beside two others, half from the front.  who=rama,r_warrior
+func _beside() -> void:
+	await _spot()
+	dist = 5.0
+	angles = [0.0]
+	var side := h.forward().cross(Vector3.UP).normalized()
+	var who := ["rama", "r_warrior"]
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("who="):
+			who = Array(a.substr(4).split(","))
+	for i in who.size():
+		var f := PolyAngada.figure(who[i])
+		lv.add_child(f)
+		f.position = h.position + side * (-1.3 + 2.6 * i) - h.forward() * 0.2
+		f.rotation.y = h.facing
+	await _wait(0.7)
+
+
+## The bends from very near: the shoulder in a blow from above, the hip and knee crouching.
+func _bends() -> void:
+	await _spot()
+	at_bone = "DEF-upper_arm.R"
+	dist = 1.5
+	angles = [-30.0, 215.0]
+	await _press("s_heavy", 26)
+	await _wait(0.5)
+	at_bone = "DEF-shin.R"
+	angles = [20.0, 250.0]
+	Input.action_press("s_crouch")
+	await _wait(0.6)
+	Input.action_release("s_crouch")
+
+
+## A little of everything in one go, to show to people (with "film").
+func _reel() -> void:
+	await _spot(Vector3(0, 0, -4))
+	angles = [40.0]
+	dist = 3.6
+	await _wait(0.8)
+	await _hold(Vector3(0.15, 0, 1), 0.9)
+	await _leap(Vector3(0.15, 0, 1))
+	await _hold(Vector3(0.15, 0, 1), 0.4)
+	await _leap(Vector3(0.15, 0, 1))
+	await _hold(Vector3(0.15, 0, 1), 1.0)
+	await _press("s_dodge", 2, Vector3(0.15, 0, 1))
+	await _wait(0.8)
+	_foe(h.position + h.forward() * 2.0)
+	for i in 4:
+		await _press("s_attack", 2)
+		await _wait(0.26)
+	await _wait(0.4)
+	await _press("s_heavy", 22)
+	await _wait(1.3)

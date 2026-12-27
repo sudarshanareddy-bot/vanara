@@ -1,6 +1,7 @@
 extends Node3D
 ## The rakshasas in flat planes, side by side in evening light, with the weapons they carry.
 ##   godot --rendering-driver vulkan res://slice/tests/rak_row.tscn -- who=r_warrior,r_scout [clip=Idle] [at=0.4] [turn=20] [dist=7] [high=1.0] [size=1.0] out=/tmp/x.png
+## sway=1.2: cloth and tail swing, and the picture is taken after so many seconds.
 ## Names are files of slice/poly/cast; name:weapon,name:weapon+left gives them something to hold.
 
 
@@ -32,6 +33,8 @@ func _ready() -> void:
 		var c := clips[mini(i, clips.size() - 1)]
 		ap.play(c.get_slice(":", 0))
 		ap.seek(float(c.get_slice(":", 1)) if ":" in c else float(o.at), true)
+		if o.has("sway"): # clothes and tail swing as they do in the game
+			PolySway.give(sk)
 		if o.has("stand"): # in his own bearing
 			PolyStance.take(sk, o.stand if o.stand != "1" else who.trim_suffix("_empty").trim_suffix("_bare"))
 	var ground := MeshInstance3D.new()
@@ -120,6 +123,8 @@ func _ready() -> void:
 	cam.look_at_from_position(Vector3(0, float(o.high) + float(o.get("rise", "0.35")), float(o.dist)), Vector3(0, float(o.high), 0))
 	if o.has("near"): # close to one bone of the first: near=DEF-hand.R from=degrees
 		await _near(cam, o.near, float(o.get("from", "0")), float(o.get("up", "0.25")), float(o.dist))
+	if o.has("sway"):
+		await get_tree().create_timer(float(o.sway)).timeout
 	await _save(o.out)
 	if o.has("faces"): # and the face from the front and from the side: faces=a.png,b.png
 		cam.fov = 20.0

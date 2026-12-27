@@ -14,6 +14,7 @@ extends Node
 ##   --slice-crude  find models that show a cruder mesh of themselves close by
 ##   --slice-moves   film running, climbing, leaping and striking
 ##   --slice-fight   film the weapons, finishers and the tail hang
+##   --slice-model   a new body for Angada from close by, every movement
 ##   --slice-bhakti  film name stones, mercy, the shield, the great tree and the Bhakti page
 ##   --slice-craft   film the trees, the crafted weapons and the satchel
 ##   --slice-traps   film lifting, throwing and every trap
@@ -176,6 +177,9 @@ func _ready() -> void:
 		return
 	if "--slice-boss" in args:
 		add_child(load("res://slice/tests/boss_shots.gd").new())
+		return
+	if "--slice-model" in args:
+		add_child(load("res://slice/tests/model_shots.gd").new())
 		return
 	if "--slice-fight" in args:
 		add_child(load("res://slice/tests/fight_shots.gd").new())

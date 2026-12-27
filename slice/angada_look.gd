@@ -158,9 +158,16 @@ func _process_modification_with_delta(_delta: float) -> void:
 		_hang_loose(sk)
 	var l := _pitch(sk, ".L")
 	var r := _pitch(sk, ".R")
+	var hips := sk.find_bone("DEF-hips") # lying flat, as when he swims, his cloth lies along his legs and does not stand up
+	var level_ := sk.get_bone_global_pose(hips).basis * sk.get_bone_global_rest(hips).basis.inverse()
+	var lies := (1.0 - smoothstep(0.35, 0.7, level_.orthonormalized().y.y)) * (1.0 - minf(_hook_w, 1.0))
+	if lies > 0.0:
+		var turned := atan2(level_.y.z, level_.y.y)
+		l = lerpf(l, wrapf(l + turned, -PI, PI), lies)
+		r = lerpf(r, wrapf(r + turned, -PI, PI), lies)
 	# cloth: pushed by whichever leg is in the way, springs back when it leaves
 	var want_f := maxf(maxf(l, r), 0.0) * 0.8
-	var want_b := minf(minf(l, r), 0.0) * 0.8 - 0.3 * speed
+	var want_b := minf(minf(l, r), 0.0) * 0.8 - 0.3 * speed * (1.0 - lies)
 	if _hook_w > 0.0: # head down the cloth falls the other way
 		want_f = lerpf(want_f, 2.1 + _lag_at.y, _hook_w)
 		want_b = lerpf(want_b, -0.5, _hook_w)

@@ -40,6 +40,18 @@ blow, fall, weapon and scene goes on as before. To go back: take the file out ag
    game:** `godot res://slice/tests/rak_row.tscn -- who=<name>:gada,<name>:khadga,<name>:bow clip=Idle,Jog_Fwd:0.3,Overhead_Slam:0.35 turn=0,90,180 out=/tmp/look.png`
 5. Play a fight and a talk with him: `godot -- --blocky old-world level=c1_06_border`.
 
+## Weapons
+
+The same way: `slice/characters/weapons/<name>.glb` takes the place of the weapon built in code
+(`slice/poly/poly_arms.gd`), in every hand that carries it; without the file nothing changes.
+Names: `mace` (Angada's), `gada`, `khadga`, `spear`, `trident`, `parashu`, `club`, `staff`, `shield`,
+`sapling`, `sling`, `arrow`, `bow`, `kodanda`, `unstrung`. Real size in metres, the middle of the fist at the
+origin, the shaft along +Y, the edge along +X. Bows have not been tried as files yet.
+
+To see a new Angada in the real game, every movement from close by:
+`godot --fixed-fps 24 -- --blocky old-world --slice-model scene=running,air,roll,climb,swim,hanging,sitting,mace,heavy,spear,sling,close,bends out=/tmp`
+(a sheet of pictures each). For the others `rak_row.tscn` with `sway=1.2`, or their clothes hang stiff.
+
 ## The card
 
 | Key | Meaning |
