@@ -6,16 +6,18 @@ extends RefCounted
 ## something new, add it to TOOLS, to things() and to add().
 
 const TOOLS := [
+	["Start, finish, notes", [["start", "Start here"], ["finish", "Finish here"], ["jot", "Note on the map"], ["lamp", "Lamp shrine"]]],
 	["Shape the ground", [["shape:raise", "Raise"], ["shape:lower", "Lower"], ["shape:flat", "Flatten"], ["shape:cliff", "Cliff"], ["shape:gorge", "Gorge"], ["shape:river", "River"]]],
 	["Land", [["path", "Path"], ["clearing", "Clearing"], ["hill", "Hill"], ["pond", "Pond"], ["boulder", "Great boulder"], ["rock", "Mossy rocks"], ["burnt", "Scorched ground"]]],
+	["Caves", [["building:cave", "Cave entrance"], ["building:cave_column", "Cave column"], ["building:dripstone", "Dripstone"], ["building:rock_peak", "Rocky hill"]]],
 	["Plants", [["tree:k_mango", "Mango tree"], ["tree:k_banyan", "Banyan"], ["tree:k_banyan_old", "Old banyan"], ["tree:k_peepal", "Peepal"], ["tree:k_bamboo", "Bamboo"],
 		["tree:island_tree", "Rain tree"], ["tree:k_arecanut1", "Areca palm"], ["palm", "Young palm"], ["great", "Great palm"], ["hide", "Hiding ferns"], ["burning", "Burning tree"]]],
 	["Buildings", [["building:hall", "Temple hall"], ["building:gopuram", "Temple tower"], ["building:gopuram_old", "Old tower"], ["building:arch", "Stone gate"], ["building:hut", "Hut"],
 		["building:wall", "Broken wall"], ["building:pillar", "Pillar"], ["building:nandi", "Nandi"], ["building:elephant_stone", "Stone elephant"], ["stake", "War banner"], ["fallen", "Fallen vanara"]]],
 	["Temples", [["building:mandapa", "Pillared hall"], ["building:mandapa_ruin", "Ruined hall"], ["building:hill_shrine", "Hill shrine"], ["building:lamp_tower", "Lamp tower"], ["building:well", "Well"], ["building:balance_gate", "Tall gate"],
-		["building:steps", "River steps"], ["building:tank", "Temple tank"], ["building:court_wall", "Temple wall"], ["building:court_wall_broken", "Broken wall"], ["building:cave", "Cave shrine"], ["building:shrine_carved", "Carved shrine"],
+		["building:steps", "River steps"], ["building:tank", "Temple tank"], ["building:court_wall", "Temple wall"], ["building:court_wall_broken", "Broken wall"], ["building:shrine_carved", "Carved shrine"],
 		["building:royal_platform", "Royal platform"], ["building:temple_red", "Red stone temple"], ["building:stone_chariot", "Stone chariot"], ["building:narasimha", "Narasimha"], ["building:tower_a", "Temple tower a"], ["building:tower_b", "Temple tower b"],
-		["building:tower_c", "Temple tower c"], ["building:rock_peak", "Rocky hill"], ["building:relief_wall", "Carved wall"], ["building:pillar_carved", "Carved pillar"], ["building:stone_temple", "Tall stone temple"], ["building:terrace_ruin", "Ruined terrace"],
+		["building:tower_c", "Temple tower c"], ["building:relief_wall", "Carved wall"], ["building:pillar_carved", "Carved pillar"], ["building:stone_temple", "Tall stone temple"], ["building:terrace_ruin", "Ruined terrace"],
 		["building:doorway", "Carved doorway"], ["building:carved_base", "Carved temple base"], ["building:pillar_yali", "Lion-beast pillar"], ["building:lion_seated", "Seated lion"], ["building:hero_stone", "Hero stone"]]],
 	["Lanka", [["building:round_ruin", "Round ruin"], ["building:guardian", "Gate guardian"], ["building:split_gate", "Split gateway"], ["building:lanka_wall", "City wall"], ["building:lanka_gate", "City gate"], ["building:lanka_tower", "Seven-storey palace"],
 		["building:lanka_hall", "Pillared hall"], ["building:lion_guard", "Lion guard"], ["building:naga", "Serpent rail"], ["building:palace_tower", "Palace tower"], ["building:lanka_temple", "Great temple"]]],
@@ -28,7 +30,7 @@ const TOOLS := [
 		["friend:citizen1", "Man"], ["friend:woman1", "Woman"]]],
 	["Animals", [["animal:chital", "Spotted deer"], ["animal:blackbuck", "Blackbuck"], ["animal:peacock", "Peacock"], ["animal:macaque", "Monkey"], ["animal:elephant", "Elephant"],
 		["animal:dhole", "Wild dog"], ["animal:myna", "Myna"], ["animal:kite", "Kite"]]],
-	["Story", [["start", "Start here"], ["finish", "Finish here"], ["jot", "Note to yourself"], ["lamp", "Lamp shrine"], ["stone", "Name stone"], ["step:reach", "Go somewhere"], ["step:fight", "Clear a place"], ["step:gather", "Gather things"], ["step:run", "Timed run"],
+	["Story", [["stone", "Name stone"], ["step:reach", "Go somewhere"], ["step:fight", "Clear a place"], ["step:gather", "Gather things"], ["step:run", "Timed run"],
 		["step:chase", "Chase"], ["step:escort", "Escort"], ["step:defend", "Defend"], ["step:sneak", "Free captives"]]],
 ]
 const FOES := [["warrior", "Warrior"], ["scout", "Scout"], ["archer", "Archer"], ["brute", "Brute"], ["sorcerer", "Sorcerer"], ["ghoul", "Ghoul"]]

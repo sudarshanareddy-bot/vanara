@@ -38,6 +38,8 @@ var tilt := PITCH ## degrees
 var _spin := false ## the middle button turns the view
 var _stroke: Array = [] ## the ground is being shaped: where the mouse went
 var figures: SliceEditorFigures
+var posing := false ## a picture from straight above is being taken
+var _quiet := 0.0 ## seconds since the last change
 
 
 func _ready() -> void:
@@ -80,6 +82,8 @@ func _ready() -> void:
 	if SliceDesk.news != "":
 		panel.say(SliceDesk.news)
 		SliceDesk.news = ""
+	if SliceDesk.by_itself and SliceDesk.id == "" and SliceDesk.steps.size() == 1:
+		panel.name_it()
 
 
 ## The new land is there: look at it with this camera, and far.
@@ -99,6 +103,7 @@ func _settle() -> void:
 func touched(builds := true) -> void:
 	_rebuild = _rebuild or builds
 	_dirty = WAIT
+	_quiet = 0.0
 	board.queue_redraw()
 
 
@@ -107,6 +112,7 @@ func done(key := "", builds := true) -> void:
 	if builds:
 		_rebuild = true
 		_dirty = WAIT
+	_quiet = 0.0
 	SliceDesk.remember(d)
 	refresh(key)
 	figures.show_all(d, lv.world)
@@ -174,6 +180,14 @@ func build() -> void:
 
 
 func _process(dt: float) -> void:
+	if posing:
+		return
+	_quiet += dt
+	if _quiet > 2.0 and SliceDesk.by_itself and SliceDesk.changed():
+		_quiet = 0.0
+		if not SliceDesk.keep():
+			panel.say("It could not be saved. Is the disk full?")
+		panel.show_state()
 	var busy := panel.typing()
 	if not busy:
 		var go := Vector2.ZERO # up the screen is +x +z
@@ -501,6 +515,7 @@ func save() -> bool:
 	_end_path()
 	_flush()
 	var ok := SliceDesk.save()
+	_quiet = 0.0
 	panel.say("Saved. Older copies are under History" if ok else "It could not be saved. Is the disk full?")
 	panel.show_state()
 	return ok
@@ -518,6 +533,8 @@ func play(here := false) -> void:
 
 
 func _go_play(here := false) -> void:
+	if SliceDesk.by_itself:
+		SliceDesk.keep()
 	SliceDesk.view = [focus.x, focus.y, _want_far]
 	SliceDesk.turned = turned
 	SliceDesk.tilt = tilt
@@ -552,6 +569,65 @@ func leave() -> void:
 	get_tree().reload_current_scene()
 
 
+## Puts the level, its notes, its notebook and two pictures where Claude finds them.
+func hand_over() -> void:
+	if not save():
+		return
+	if _rebuild:
+		build()
+	var pictures := {}
+	var was := [chosen, far, tool]
+	chosen = null
+	under = null
+	tool = ""
+	if DisplayServer.get_name() != "headless":
+		panel.hide()
+		board.hide()
+		for i in 3:
+			await get_tree().process_frame
+		pictures["as it looks.png"] = await _picture()
+		board.show()
+		posing = true
+		far = 60.0
+		var half: Vector2 = lv.plan.half
+		var wide: Vector2 = get_viewport().get_visible_rect().size
+		cam.projection = Camera3D.PROJECTION_ORTHOGONAL
+		cam.size = maxf(half.y * 2.0, half.x * 2.0 * wide.y / wide.x) * 1.08
+		var up := Vector3(lv.plan.middle.x, 100.0, lv.plan.middle.y)
+		cam.look_at_from_position(up, up + Vector3.DOWN, Vector3(0, 0, 1))
+		board.queue_redraw()
+		pictures["from above.png"] = await _picture()
+		cam.projection = Camera3D.PROJECTION_PERSPECTIVE
+		posing = false
+		panel.show()
+	far = was[1]
+	var to := SliceHandOver.write(self, pictures)
+	choose(was[0])
+	take(was[2])
+	panel.handed(to)
+
+
+func _picture() -> Image:
+	for i in 2:
+		await RenderingServer.frame_post_draw
+	return get_viewport().get_texture().get_image()
+
+
+## Lines every ten metres, for whoever builds from the picture.
+func _draw_grid() -> void:
+	var a: Vector2 = lv.plan.middle - lv.plan.half
+	var b: Vector2 = lv.plan.middle + lv.plan.half
+	var f := SliceUi.body_font()
+	for x in range(ceili(a.x / 10.0) * 10, floori(b.x) + 1, 10):
+		var top := cam.unproject_position(Vector3(x, 0, b.y))
+		board.draw_line(top, cam.unproject_position(Vector3(x, 0, a.y)), Color(1, 1, 1, 0.22), 1.0)
+		board.draw_string(f, top + Vector2(-12, 14), str(x), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color.WHITE)
+	for z in range(ceili(a.y / 10.0) * 10, floori(b.y) + 1, 10):
+		var left := cam.unproject_position(Vector3(b.x, 0, z))
+		board.draw_line(left, cam.unproject_position(Vector3(a.x, 0, z)), Color(1, 1, 1, 0.22), 1.0)
+		board.draw_string(f, left + Vector2(-34, 5), str(z), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color.WHITE)
+
+
 # ------------------------------------------------------------------ signs over the land
 func _ring(at: Vector2, r: float, col: Color, wide := 2.0) -> void:
 	var pts := PackedVector2Array()
@@ -583,6 +659,8 @@ func _line(a: Vector2, b: Vector2, col: Color, arrow := false, wide := 3.0) -> v
 func _draw() -> void:
 	if things.is_empty() or lv == null or not is_instance_valid(lv):
 		return
+	if posing:
+		_draw_grid()
 	var steps := {}
 	for t: SliceThings.Thing in things:
 		if t.key.begins_with("tasks/") and t.item is Dictionary and t.item.has("type"):
@@ -696,7 +774,7 @@ func _token(t: SliceThings.Thing) -> void:
 		number = str(int(t.key.get_slice("/", 1)) + 1)
 		var f := SliceUi.title_font()
 		board.draw_string(f, p + Vector2(-5, 6), number, HORIZONTAL_ALIGNMENT_CENTER, 10, 17, SliceUi.INK)
-	if on or t == under or (t.look == "story" and not t.small and far < 90.0):
+	if on or t == under or posing and t.look in ["foe", "stone"] and not t.small and not t.key.begins_with("rocks/") or (t.look == "story" and not t.small and far < 90.0):
 		var f := SliceUi.body_font()
 		board.draw_string_outline(f, p + Vector2(r + 8, 6), t.says, HORIZONTAL_ALIGNMENT_LEFT, -1, 19, 7, Color(0, 0, 0, 0.75))
 		board.draw_string(f, p + Vector2(r + 8, 6), t.says, HORIZONTAL_ALIGNMENT_LEFT, -1, 19, SliceUi.LEAF_LIT)

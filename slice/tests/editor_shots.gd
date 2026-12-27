@@ -68,6 +68,27 @@ func _ready() -> void:
 		ed.panel.checks()
 		await _shot("checks")
 		ed.panel.close_page()
+	if _wants("notebook"):
+		ed.d.notebook = {"idea": "Angada sails up a jungle river with Vayu's wind while rakshasas hunt him from the banks.", "feeling": "Free at first, then hunted, then proud."}
+		SliceNotebook.show(ed.panel)
+		await _shot("notebook")
+		ed.panel.close_page()
+	if _wants("cave"): # a cliff with a way into it
+		ed.d = SliceDesk.full({"name": "My cave", "land": {"middle": [0, 26], "half": [40, 46]}, "start": [0, 0], "trail": [[0, -2, 0, 20, 4], [0, 20, 0, 20, 7]],
+			"shape": [{"do": "cliff", "wide": 9, "high": 9, "way": [[-24, 40], [-12, 38], [0, 40], [12, 38], [24, 40]]}], "buildings": [["cave", 0, 31, PI, 1.0]], "jots": [{"at": [6, 18], "says": "Bats fly out when he comes near"}]})
+		ed.done("")
+		ed.build()
+		ed.focus = Vector2(0, 26)
+		ed._want_far = 42.0
+		ed.panel.open_group("Caves")
+		await _shot("cave")
+		ed.panel.name_it()
+		await _shot("name")
+		ed.panel.close_page()
+		SliceDesk.by_itself = true
+		await ed.hand_over()
+		await _shot("handed")
+		ed.panel.close_page()
 	if _wants("help"):
 		ed.panel.help()
 		await _shot("help")

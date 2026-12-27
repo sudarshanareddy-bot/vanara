@@ -58,6 +58,7 @@ func _ready() -> void:
 	if not _testing:
 		_load_settings()
 		SliceDesk.settle()
+	SliceDesk.by_itself = not _testing
 	setup_input()
 	if _testing: # checks never touch the player's own journey
 		var part := "".join(Array(args).filter(func(a): return a.begins_with("part="))).trim_prefix("part=")
@@ -251,6 +252,8 @@ func _input(ev: InputEvent) -> void:
 
 
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and SliceDesk.on and SliceDesk.by_itself:
+		SliceDesk.close()
 	if what == NOTIFICATION_WM_CLOSE_REQUEST and level and level.progress:
 		level.progress.save()
 	# he switches to another window in the middle of a fight

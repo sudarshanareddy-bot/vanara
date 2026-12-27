@@ -23,24 +23,35 @@ static var tilt := 58.0
 static var card := true ## the short help is shown
 static var fight := false ## the trial begins with the boss
 static var news := "" ## to tell when the window opens
+static var by_itself := true ## the level is saved without being asked
+static var _laid_at := 0 ## when an older copy was kept last, in seconds
 
 
-## Levels live in the player's Documents, so that every build of the game finds the same ones and they can be
-## read without it. Those an earlier build kept to itself are brought over once.
+## Levels live in "My levels", in the folder that holds the game's builds and its code, so that every build finds
+## the same ones and they can be read without it. On a computer without that folder: in the player's Documents.
 static func settle() -> void:
-	var docs := OS.get_system_dir(OS.SYSTEM_DIR_DOCUMENTS)
-	if docs == "":
-		return
-	var to := docs.path_join("Vanara levels") + "/"
-	if DirAccess.make_dir_recursive_absolute(to) != OK:
+	var to := home([OS.get_executable_path().get_base_dir(), ProjectSettings.globalize_path("res://")])
+	if to == "" or DirAccess.make_dir_recursive_absolute(to) != OK:
 		return
 	var was := "user://levels/"
-	if DirAccess.dir_exists_absolute(was):
+	if DirAccess.dir_exists_absolute(was) and not FileAccess.file_exists(to + "history/brought_over.txt"): # once: from builds before this one
 		for f in DirAccess.get_files_at(was):
 			if f.ends_with(".json") and not FileAccess.file_exists(to + f):
 				DirAccess.copy_absolute(was + f, to + f)
-		DirAccess.rename_absolute("user://levels", "user://levels_moved_to_documents")
+		_put(to + "history/brought_over.txt", "The levels of earlier builds were copied here.\n")
 	SlicePlan.dir = to
+
+
+## Where "My levels" belongs, seen from these folders.
+static func home(from_: Array) -> String:
+	for p: String in from_:
+		p = p.replace("\\", "/").trim_suffix("/")
+		while p != "" and p != p.get_base_dir():
+			if DirAccess.dir_exists_absolute(p + "/My levels") or DirAccess.dir_exists_absolute(p + "/game code"):
+				return p + "/My levels/"
+			p = p.get_base_dir()
+	var docs := OS.get_system_dir(OS.SYSTEM_DIR_DOCUMENTS)
+	return "" if docs == "" else docs.path_join("Vanara levels") + "/"
 
 
 # ------------------------------------------------------------------ opening
@@ -90,6 +101,8 @@ static func _lay(name_: String, d: Dictionary) -> void:
 
 
 static func close() -> void:
+	if by_itself and on and not steps.is_empty():
+		keep()
 	if id != "" or steps.size() > 1:
 		_forget()
 	on = false
@@ -192,18 +205,64 @@ static func _forget() -> void:
 		DirAccess.remove_absolute(_unsaved(id))
 
 
-## Saves the level, and keeps the copy it replaces. False when the disk refuses.
+## Saves the level, and keeps the copy it replaces. Its file is called what the level is called.
+## False when the disk refuses.
 static func save() -> bool:
 	if id == "":
 		_forget()
 		id = _new_id(now().name)
+	else:
+		_rename()
+	_lay_aside()
+	return _write()
+
+
+## Saves without being asked, when something has changed. An older copy is laid aside every five minutes.
+static func keep() -> bool:
+	if not changed() or id == "" and steps.size() == 1:
+		return true
+	if id == "":
+		_forget()
+		id = _new_id(now().name)
+	elif Time.get_ticks_msec() / 1000 - _laid_at > 300:
+		_lay_aside()
+	return _write()
+
+
+static func _lay_aside() -> void:
 	var path := SlicePlan.dir + id + ".json"
-	if FileAccess.file_exists(path):
-		var stamp := Time.get_datetime_string_from_system(false).replace(":", "-").replace("T", " ")
-		_put(_past(id) + stamp + ".json", FileAccess.get_file_as_string(path))
-		var all := past()
-		for old in all.slice(KEEP):
-			DirAccess.remove_absolute(_past(id) + old)
+	if not FileAccess.file_exists(path):
+		return
+	var text := FileAccess.get_file_as_string(path)
+	var all := past()
+	if not all.is_empty() and FileAccess.get_file_as_string(_past(id) + all[0]) == text:
+		return
+	_laid_at = Time.get_ticks_msec() / 1000
+	_put(_past(id) + _stamp() + ".json", text)
+	for old in all.slice(KEEP - 1):
+		DirAccess.remove_absolute(_past(id) + old)
+
+
+static func _stamp() -> String:
+	return Time.get_datetime_string_from_system(false).replace(":", "-").replace("T", " ")
+
+
+## The level was given another name: its file, its older copies and what was handed over follow.
+static func _rename() -> void:
+	var want := _stem(now().name)
+	if id == want or id.begins_with(want + "_") and id.trim_prefix(want + "_").is_valid_int():
+		return
+	var to := _new_id(now().name)
+	_forget()
+	for q in [[SlicePlan.dir + id + ".json", SlicePlan.dir + to + ".json"], [_past(id).trim_suffix("/"), _past(to).trim_suffix("/")],
+			[SliceHandOver.path_of(id).trim_suffix("/"), SliceHandOver.path_of(to).trim_suffix("/")]]:
+		if FileAccess.file_exists(q[0]) or DirAccess.dir_exists_absolute(q[0]):
+			DirAccess.rename_absolute(q[0], q[1])
+	id = to
+
+
+static func _write() -> bool:
+	var path := SlicePlan.dir + id + ".json"
 	if not _put(path, steps[at]):
 		return false
 	saved = steps[at]
@@ -231,7 +290,7 @@ static func copy(name_: String) -> String:
 
 ## Takes a level off the list. Its file is only laid aside, in history/deleted.
 static func discard(name_: String) -> bool:
-	var stamp := Time.get_datetime_string_from_system(false).replace(":", "-").replace("T", " ")
+	var stamp := _stamp()
 	var to := SlicePlan.dir + "history/deleted/"
 	DirAccess.make_dir_recursive_absolute(to)
 	return DirAccess.rename_absolute(SlicePlan.dir + name_ + ".json", to + name_ + " " + stamp + ".json") == OK
@@ -251,13 +310,18 @@ static func bring_back(file: String) -> bool:
 	return d is Dictionary and remember(full(d))
 
 
-static func _new_id(name_: String) -> String:
+static func _stem(name_: String) -> String:
 	var stem := ""
 	for c in name_.to_lower():
 		stem += c if c in "abcdefghijklmnopqrstuvwxyz0123456789" else "_"
 	stem = "my_" + stem.trim_prefix("my ").trim_prefix("my_").replace("__", "_").trim_suffix("_").left(30)
 	if stem in ["my_", "my_new"]:
 		stem = "my_level"
+	return stem
+
+
+static func _new_id(name_: String) -> String:
+	var stem := _stem(name_)
 	var out := stem
 	var n := 2
 	while SlicePlan.exists(out):

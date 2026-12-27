@@ -107,25 +107,18 @@ func _top() -> void:
 	row.add_theme_constant_override("separation", 8)
 	bar.add_child(row)
 	row.add_child(_button("Leave", ask_to_leave))
+	row.add_child(_button("Undo", func(): ed.undo(), "Ctrl Z"))
+	_undo = row.get_child(-1)
+	row.add_child(_button("Do again", func(): ed.undo(false), "Ctrl Y"))
+	_redo = row.get_child(-1)
 	_title = SliceUi.label(row, "", SliceUi.title_font(), 25, SliceUi.GOLD)
 	_title.size_flags_horizontal = SIZE_EXPAND_FILL
 	_title.clip_text = true
-	_undo = _button("Undo", func(): ed.undo(), "Ctrl Z")
-	_redo = _button("Do again", func(): ed.undo(false), "Ctrl Y")
-	row.add_child(_undo)
-	row.add_child(_redo)
 	row.add_child(_button("Level", func(): ed.choose(null), "Name, size, water, sky and trees"))
-	row.add_child(_button("Straight view", func(): ed.straight(), "Home: looks the way the game looks"))
-	var full := _button("Whole jungle", func(): pass, "Show the wild plants too. Slower")
-	full.toggle_mode = true
-	full.toggled.connect(func(yes): ed.grow(yes))
-	row.add_child(full)
-	row.add_child(_button("Check", checks, "Says what will not work"))
-	row.add_child(_button("History", history, "Older copies"))
+	row.add_child(_button("Notebook", func(): SliceNotebook.show(self), "Your ideas for this level, in words"))
 	row.add_child(_button("Help", help))
-	row.add_child(_button("Save", func(): ed.ask_save(), "Ctrl S"))
-	row.add_child(_button("Save as", name_it.bind(true), "Goes on as another level with a name of its own"))
-	row.add_child(_button("Play from here", func(): ed.play(true), "F6: begins in the middle of the picture"))
+	row.add_child(_more())
+	row.add_child(_button("Ready for Claude", hand_over, "Puts the level, its notes and its notebook where Claude finds them"))
 	var go := _button("  Play  ", func(): ed.play(), "F5")
 	go.add_theme_stylebox_override("normal", _box(SliceUi.GOLD))
 	go.add_theme_stylebox_override("hover", _box(SliceUi.LEAF_LIT))
@@ -134,8 +127,47 @@ func _top() -> void:
 	row.add_child(go)
 
 
+## What is needed now and then.
+func _more() -> MenuButton:
+	var m := MenuButton.new()
+	m.text = "More"
+	m.flat = false
+	m.focus_mode = FOCUS_NONE
+	var list := m.get_popup()
+	var acts := [["Play from here   (F6)", func(): ed.play(true)], ["Check for mistakes", checks], ["Straight view   (Home)", func(): ed.straight()], ["Show the wild plants too, slower", func(): ed.grow(not ed.grown)],
+		["Keep a copy now   (Ctrl S)", func(): ed.ask_save()], ["Older copies", history], ["Save as another level", name_it.bind(true)]]
+	for a in acts:
+		list.add_item(a[0])
+	list.set_item_as_checkable(3, true)
+	list.about_to_popup.connect(func(): list.set_item_checked(3, ed.grown))
+	list.index_pressed.connect(func(i): acts[i][1].call())
+	return m
+
+
+## The level goes to Claude. It needs a name of its own first.
+func hand_over() -> void:
+	if SliceDesk.id == "":
+		return name_it(false, ed.hand_over)
+	ed.hand_over()
+
+
+func handed(to: String) -> void:
+	if to == "":
+		return say("It could not be written. Is the disk full?")
+	var says := "Work on my level \"%s\"" % ed.d.name
+	var list := _page("handed", "Ready for Claude")
+	_words(list, "The level, your notes, the notebook and two pictures are in one folder now. Next time you talk to Claude, say:")
+	_words(list, says, SliceUi.LEAF_LIT)
+	_words(list, "If you change the level afterwards, press Ready for Claude again.")
+	var foot: Control = list.get_meta("foot")
+	foot.add_child(_button("  Copy the sentence  ", func():
+		DisplayServer.clipboard_set(says)
+		say("Copied. Paste it with Ctrl V")))
+	foot.add_child(_button("  Open the folder  ", func(): OS.shell_open(ProjectSettings.globalize_path(to))))
+
+
 func show_state() -> void:
-	_title.text = "  %s%s" % [ed.d.name, "   (not saved)" if SliceDesk.changed() else ""]
+	_title.text = "  %s   %s" % [ed.d.name, "" if SliceDesk.changed() and SliceDesk.by_itself else "(not saved)" if SliceDesk.changed() else "(saved)" if SliceDesk.id != "" else ""]
 	_undo.disabled = SliceDesk.at == 0
 	_redo.disabled = SliceDesk.at >= SliceDesk.steps.size() - 1
 
@@ -143,11 +175,19 @@ func show_state() -> void:
 # ------------------------------------------------------------------ what can be placed
 func _left() -> void:
 	var box := PanelContainer.new()
-	SliceUi.pin(box, PRESET_TOP_LEFT, Vector2(10, 66), Vector2(LEFT, 10))
+	box.set_anchors_preset(PRESET_LEFT_WIDE)
+	box.offset_left = 10
+	box.offset_right = LEFT + 10
+	box.offset_top = 66
+	box.offset_bottom = -14
 	add_child(box)
+	var roll := ScrollContainer.new()
+	roll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	box.add_child(roll)
 	var col := VBoxContainer.new()
+	col.size_flags_horizontal = SIZE_EXPAND_FILL
 	col.add_theme_constant_override("separation", 4)
-	box.add_child(col)
+	roll.add_child(col)
 	for g in SliceThings.TOOLS:
 		var head := _button(g[0], open_group.bind(g[0]))
 		head.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -231,8 +271,7 @@ func show_thing() -> void:
 		_prop(p, t.builds)
 	if t.key == "boss":
 		SliceBossPage.fill(self, t.item)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 6)
+	var row := HFlowContainer.new()
 	_side.add_child(row)
 	if not t.turn.is_empty():
 		row.add_child(_button("Turn", func(): ed.turn(15.0), "R"))
@@ -572,6 +611,8 @@ func show_card(yes: bool) -> void:
 ## A name for the level, before it is saved for the first time or goes on as another one.
 func name_it(another := false, then := Callable()) -> void:
 	var list := _page("name", "Save as another level" if another else "What is it called?")
+	if not another:
+		_words(list, "From now on it is saved by itself. The name can be changed later.")
 	var e := LineEdit.new()
 	e.text = ed.d.name if not another else "%s, second try" % ed.d.name
 	list.add_child(e)
@@ -601,7 +642,7 @@ func name_it(another := false, then := Callable()) -> void:
 
 
 # ------------------------------------------------------------------ pages over the land
-func _page(name_: String, title: String) -> VBoxContainer:
+func _page(name_: String, title: String, wide := 720.0) -> VBoxContainer:
 	close_page()
 	page = name_
 	_over = ColorRect.new()
@@ -611,8 +652,8 @@ func _page(name_: String, title: String) -> VBoxContainer:
 	var box := PanelContainer.new()
 	box.anchor_left = 0.5
 	box.anchor_right = 0.5
-	box.offset_left = -360
-	box.offset_right = 360
+	box.offset_left = -wide / 2.0
+	box.offset_right = wide / 2.0
 	box.offset_top = 110
 	box.custom_minimum_size.y = 200
 	_over.add_child(box)
@@ -622,7 +663,7 @@ func _page(name_: String, title: String) -> VBoxContainer:
 	SliceUi.label(col, title, SliceUi.title_font(), 32, SliceUi.GOLD)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.custom_minimum_size = Vector2(690, clampf(size.y - 340.0, 300.0, 620.0))
+	scroll.custom_minimum_size = Vector2(wide - 30.0, clampf(size.y - 340.0, 300.0, 620.0))
 	col.add_child(scroll)
 	var list := VBoxContainer.new()
 	list.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -679,7 +720,7 @@ func history() -> void:
 	var list := _page("history", "Older copies")
 	var all := SliceDesk.past()
 	if all.is_empty():
-		_words(list, "There are none yet. Each time you save, the copy before it is kept here.")
+		_words(list, "There are none yet. One is kept every few minutes while you work, and one each time you press Ctrl S.")
 	for f: String in all:
 		list.add_child(_button(f.trim_suffix(".json").left(16).replace("-", ".") .insert(10, "  "), func():
 			close_page()
@@ -694,6 +735,11 @@ func history() -> void:
 
 
 func ask_to_leave() -> void:
+	if SliceDesk.by_itself and SliceDesk.steps.size() + int(SliceDesk.id != "") > 1:
+		ed._end_path()
+		ed._flush()
+		if SliceDesk.save():
+			return ed.leave()
 	if not SliceDesk.changed() or SliceDesk.id == "" and SliceDesk.steps.size() == 1:
 		return ed.leave()
 	var list := _page("leave", "Leave the editor?")
@@ -713,9 +759,10 @@ func help() -> void:
 		"2.  Add hills and ponds, and stand a few big trees and temples where the eye should go. The jungle between them grows by itself.",
 		"3.  Put down rakshasas. The orange edge shows how far each of them notices you; choose one to change it, to turn him or to let him walk a round. A boss battle has pages of its own on the right. Then add friends, and steps from the Story list. Each step works as it is placed: choose it to change its words, its order and its parts. Gold arrows show what comes after what.",
 		"4.  Place a lamp shrine before anything hard. He wakes there after a fall.",
-		"5.  Write a note on the map for whatever the builder cannot do.",
+		"5.  Write a note on the map for whatever the builder cannot do, and your ideas in the Notebook. A few words are enough.",
 		"6.  Press Play, or F5. While playing, 1 to 9 choose a god's power, F6 hides or shows what the rakshasas notice, F7 begins the boss battle again, and F5 brings you back here.",
-		"Your levels are files in the folder Vanara levels, in your Documents. A new version of the game finds them there.",
-		"Nothing can be broken: every change can be undone, and each save keeps the copy before it."]:
+		"7.  When Claude should work on it, press Ready for Claude, and tell Claude: work on my level, and its name.",
+		"Levels save by themselves, as files in the folder My levels. A new version of the game finds them there.",
+		"Nothing can be broken: every change can be undone, and older copies are kept under More."]:
 		_words(list, t)
-	_words(list, "Keys:  W A S D or right drag move   ·   middle drag, Q or E turn   ·   Home straight view   ·   wheel nearer and farther   ·   F to what is chosen   ·   R turn   ·   + and - bigger, smaller   ·   Ctrl D another   ·   Delete take away   ·   Ctrl Z undo   ·   Ctrl Y do again   ·   Ctrl S save   ·   F5 play   ·   F6 play from here   ·   Shift while dragging: whole metres", SliceUi.GOLD)
+	_words(list, "Keys:  W A S D or right drag move   ·   middle drag, Q or E turn   ·   Home straight view   ·   wheel nearer and farther   ·   F to what is chosen   ·   R turn   ·   + and - bigger, smaller   ·   Ctrl D another   ·   Delete take away   ·   Ctrl Z undo   ·   Ctrl Y do again   ·   Ctrl S keep a copy   ·   F5 play   ·   F6 play from here   ·   Shift while dragging: whole metres", SliceUi.GOLD)
