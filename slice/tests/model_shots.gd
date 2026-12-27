@@ -11,6 +11,7 @@ var to := "/tmp"
 var dist := 3.3
 var angles := [35.0, 215.0]
 var film := false
+var other: Node3D ## whom the camera looks at, if not the hero
 var _one := ""
 var at_bone := "" ## what the camera looks at; "": his hips
 
@@ -63,6 +64,9 @@ func _process(_dt: float) -> void:
 	var mid := h.skel.global_transform * h.skel.get_bone_global_pose(h.skel.find_bone("DEF-hips")).origin
 	if at_bone != "":
 		mid = h.skel.global_transform * h.skel.get_bone_global_pose(h.skel.find_bone(at_bone)).origin
+	if is_instance_valid(other): # somebody else is looked at
+		a = other.global_rotation.y + deg_to_rad(angles[(n / every) % angles.size()])
+		mid = other.global_position + Vector3(0, 1.1, 0)
 	lv.cam.look_at_from_position(mid + Vector3(sin(a), 0.22, cos(a)) * dist, mid)
 	lv.cam.fov = 45.0
 
@@ -341,3 +345,77 @@ func _leaving() -> void:
 	_left = Time.get_ticks_msec()
 	main.begin_from("continue")
 	await get_tree().create_timer(60.0, true).timeout
+
+
+## A real rakshasa with a bow shoots at him, by his own will, near and far.
+func _archers() -> void:
+	await _spot(Vector3(0, 0, 3.0))
+	h.max_hp = 4000.0
+	h.hp = 4000.0
+	var d := lv._spawn("archer", Vector3(2.0, 0, 11.0), "film", false)
+	d.visible = true
+	d.state = "chase"
+	d.cd = 0.1
+	other = d
+	dist = 4.2
+	angles = [60.0, 60.0]
+	every = 4
+	var hp := h.hp
+	await _wait(5.0)
+	print("archer: hero lost %.0f in 5 s" % (hp - h.hp))
+	other = null
+
+
+## He grinds the medicine, lays it on, and stands up: where are his arms afterwards?
+func _medicine() -> void:
+	var m := lv._mission("healer") as SliceRemedy
+	for k in lv.missions:
+		if k == m:
+			break
+		k.done = true
+		k.entered = true
+	for g in ["neem", "leaf", "banana_leaf"] + m._recipe().needs.keys():
+		lv.bag.d.goods[g] = 9
+	var at := m._at(m.d.area)
+	h.mover.place(at + Vector3(0, 0.1, -1.3))
+	h.position = h.mover.pos
+	h.facing = 0.0
+	dist = 3.0
+	angles = [60.0, 60.0]
+	every = 9
+	await _wait(0.6)
+	Input.action_press("s_interact")
+	await _wait(3.2)
+	Input.action_release("s_interact")
+	print("ground up: ", m._ground_up)
+	await _wait(1.6)
+	print("arms reach %.2f, action '%s'" % [h.look._reach_w, h.action])
+
+
+## Angada carries the flame to his father's pyre.
+func _funeral() -> void:
+	var m := lv._mission("fire")
+	for k in lv.missions:
+		if k == m:
+			break
+		k.recall({"done": true, "entered": true})
+	h.mover.place(lv.ground([0.6, 92.8]) + Vector3(0, 0.1, 0))
+	h.position = h.mover.pos
+	h.facing = 0.3
+	dist = 5.5
+	angles = [55.0, 55.0]
+	every = 14
+	await _wait(1.0)
+	for i in 3: # the shrine beside it is lit first
+		if lv.loose.held == null:
+			await _press("s_interact")
+			await _wait(1.0)
+	for i in 90:
+		var to := (lv.ground([-6, 99]) - h.position) * Vector3(1, 0, 1)
+		if to.length() < 2.0:
+			break
+		await _frame(to.normalized())
+	print("holds ", lv.loose.held.d.name if lv.loose.held else "nothing", ", ", (lv.ground([-6, 99]) - h.position).length(), " m left")
+	await _press("s_interact")
+	await _wait(4.0)
+	print("fire done: ", m.done)
