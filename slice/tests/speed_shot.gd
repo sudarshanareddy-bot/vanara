@@ -14,6 +14,7 @@ func _ready() -> void:
 	main.films = false
 	await main._begin()
 	main.hud.fade.color.a = 0.0
+	main.hud.visible = false
 	var lv: SliceLevel = main.level
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	Engine.max_fps = 0
