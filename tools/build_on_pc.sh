@@ -19,6 +19,10 @@ n=$(stat -c %s "$tmp/game.pck"); pad=$(((8 - (start + n + 12) % 8) % 8))
 mkdir -p "$2"
 { head -c "$start" "$from"; cat "$tmp/game.pck"; head -c "$pad" /dev/zero; num $((n + pad)) 8; printf GDPC; } > "$out"
 at=$(head -c 4096 "$out" | grep -abo 'pck' | head -1 | cut -d: -f1) # the header must know the new size
-num $((n + pad + 12)) 4 | dd of="$out" bs=1 seek=$((at + 16)) conv=notrunc status=none
+for try in 1 2 3 4 5 6; do # the virus scanner may still hold the new file
+	num $((n + pad + 12)) 4 | dd of="$out" bs=1 seek=$((at + 16)) conv=notrunc status=none 2> /dev/null && break
+	[ $try = 6 ] && { echo "could not finish $out"; exit 1; }
+	sleep 5
+done
 rm -r "$tmp"
 ls -la "$out"
