@@ -302,6 +302,7 @@ func title() -> void:
 		items.append(["Test level", anew.bind("start", "blocky_kishkindha") if on else main.begin_from.bind("start", "blocky_kishkindha"), "", false, "Angada and the four armies: every new thing in one place."])
 	_column(items + [
 		["Levels", journey, "", false, "Choose a level to play."],
+		["Powers playground", main.begin_from.bind("start", "playground"), "", false, "Every power of the gods, no waiting, and enemies on nine kinds of ground."],
 		["Settings", settings.bind(title), "", false, "Buttons, picture, sound and text size."],
 		["More", more.bind(title), "", false, "How to play, the stories, the level editor, credits."],
 		["Quit", func(): get_tree().quit(), "", false, "Leave the game. Your progress is saved."],

@@ -1,0 +1,89 @@
+{
+	"about": "The powers playground: every god's gift at once, with no wait, on nine kinds of ground. Not part of the journey (no number). slice/playground.gd keeps its rules.",
+	"format": 1,
+	"id": "playground",
+	"name": "The Playground of Powers",
+	"kicker": "PLAYTEST",
+	"intro": "Every god lends you a hand. Nothing you do here changes your journey.",
+	"goal": "Try the powers of the gods",
+	"chapter": -1,
+	"source": "Side story",
+	"playground": true,
+	"seed": 77,
+	"realm": "shore",
+	"land_look": {"thin": 0.3, "dread": 0.15, "low_a": [0.17, 0.24, 0.08], "low_b": [0.32, 0.37, 0.13]},
+	"courts": [[1, 78, 12, 14], [38, 119, 15, 15], [0, 119, 12, 11, 0]],
+	"land": {"middle": [0, 66], "half": [60, 82]},
+	"start": [0, 2],
+	"trail": [
+		[0, 2, 0, 2, 6], [0, 2, 0, 38, 3], [0, 38, 0, 38, 5],
+		[0, 38, 38, 34, 2.6], [38, 34, 38, 34, 6],
+		[0, 38, -38, 36, 2.6], [-38, 36, -38, 36, 8],
+		[-38, 36, -28, 56, 2.6], [-28, 56, -28, 60, 4], [-28, 86, -28, 90, 4], [-28, 90, -30, 112, 3], [-30, 112, -30, 112, 8],
+		[0, 38, 0, 66, 3], [1, 78, 1, 78, 9],
+		[-6, 78, -11, 98, 2.6], [-11, 98, 0, 118, 2.6], [0, 118, 0, 118, 9.5],
+		[-30, 112, 0, 118, 2.6], [0, 118, 38, 119, 2.6], [38, 119, 38, 119, 10],
+		[38, 34, 38, 56, 2.6], [38, 56, 38, 94, 4], [38, 94, 38, 119, 3]
+	],
+	"rises": [
+		[44, 70, 78, 2, 40], [0, 0, 30, 1.6, 14], [-26, 112, 26, 1.4, 14],
+		[38, 76, 30, 5, 19],
+		[38, 64, 8.5, -2, 3], [38, 68, 8.5, -2, 3], [38, 72, 8.5, -2, 3], [38, 76, 8.5, -2, 3], [38, 80, 8.5, -2, 3], [38, 84, 8.5, -2, 3], [38, 88, 8.5, -2, 3]
+	],
+	"channels": [[-28, 73, 0, 4, -44, 7]],
+	"hills": [
+		[13, 126, 5.5, 8], [6, 133, 6, 9], [-4, 134, 6, 9], [-13, 130, 5, 7],
+		[52, 60, 5, 6], [53, 82, 5, 7], [20, 52, 5, 5], [-16, 16, 5, 4.5], [22, 12, 6, 5.5]
+	],
+	"groves": [
+		{"below": 58, "trees": [["k_mango", 0.35], ["k_banyan", 0.25], ["k_peepal", 0.25], ["island_tree", 0.15]]},
+		{"trees": [["island_tree", 0.4], ["k_peepal", 0.3], ["k_arecanut1", 0.3]]}
+	],
+	"trees": [
+		["k_mango", 29, 27, 9], ["k_banyan", 47, 29, 11], ["k_peepal", 46, 41, 11], ["k_mango", 30, 42, 9], ["k_mango", 39, 45, 9], ["k_peepal", 38, 22, 10], ["k_banyan", 53, 36, 11], ["k_mango", 24, 34, 8]
+	],
+	"palms": [[-31, 26], [-29, 44], [-45, 26], [-43, 47], [-34, 22], [-26, 33]],
+	"meadows": [[0, 36, 16, 0.2], [0, 6, 11, 0.4]],
+	"burnt": [[-30, 112, 13]],
+	"burning": [[-40, 118], [-24, 122], [-38, 104], [-20, 108]],
+	"buildings": [
+		["cave", 5, 126, 3.6, 1.0],
+		["cave_column", -8, 124, 0.4, 0.9], ["dripstone", 8, 119, 1.0, 1.0], ["dripstone", -9, 116, 2.4, 0.9], ["dripstone", 1, 110, 4.0, 0.7], ["cave_column", 10, 116, 2.0, 0.8], ["dripstone", -11, 121, 0.7, 1.1],
+		["lanka_house_a", 48, 114, -1.6, 1.0], ["lanka_house_b", 49, 123, -1.6, 1.0], ["lanka_house_c", 40, 131, 3.14, 1.0], ["lanka_house_b", 31, 131, 3.14, 1.0], ["lanka_house_a", 27, 111, 0.8, 1.0], ["lanka_hall", 44, 104, -0.5, 0.8]
+	],
+	"halls": [{"at": [1, 78], "deep": 12, "wide": 9, "cloth": "7a0c10", "stone": "6a5a4c"}],
+	"loose": [
+		["pot", 4, 44], ["pot", 5, 45], ["pot", 5.5, 43.6], ["stone", -5, 42], ["stone", -6, 43], ["log", -5, 33], ["boulder", 6, 32],
+		["pot", -34, 41], ["log", -41, 41], ["stone", -43, 34],
+		["log", 34, 38], ["stone", 42, 38], ["firepot", -33, 117], ["firepot", -27, 107],
+		["pot", 6, 72], ["pot", 7, 73], ["pot", 6.4, 74.4], ["boulder", -3, 113], ["stone", 3, 122],
+		["pot", 34, 114], ["pot", 33, 115], ["firepot", 43, 124], ["stone", 38, 70], ["boulder", 39, 82]
+	],
+	"lamps": [
+		{"id": "pg_start", "name": "The First Lamp", "at": [-4, 5], "wake": [-2.5, 4]},
+		{"id": "pg_mid", "name": "The Hall Lamp", "at": [-7, 66], "wake": [-5, 64.5]},
+		{"id": "pg_city", "name": "The City Lamp", "at": [27, 121], "wake": [29, 120]}
+	],
+	"camps": [
+		{"id": "meadow", "at": [0, 38], "burnt": 0, "yields": 0, "guards": [{"kind": "warrior", "at": [-5, 39]}, {"kind": "warrior", "at": [5, 38]}, {"kind": "warrior", "at": [0, 44]}, {"kind": "scout", "at": [-3, 47]}, {"kind": "scout", "at": [8, 44]}, {"kind": "archer", "at": [3, 49]}, {"kind": "brute", "at": [-8, 44]}, {"kind": "warrior", "at": [9, 33]}, {"kind": "warrior", "at": [-10, 34]}]},
+		{"id": "forest", "at": [38, 34], "burnt": 0, "yields": 0, "guards": [{"kind": "ghoul", "at": [36, 38]}, {"kind": "ghoul", "at": [42, 36]}, {"kind": "scout", "at": [40, 30]}, {"kind": "scout", "at": [34, 31]}, {"kind": "archer", "at": [43, 40]}, {"kind": "sorcerer", "at": [38, 41]}, {"kind": "warrior", "at": [44, 32]}]},
+		{"id": "beach", "at": [-38, 36], "burnt": 0, "yields": 0, "guards": [{"kind": "warrior", "at": [-40, 32]}, {"kind": "warrior", "at": [-42, 38]}, {"kind": "scout", "at": [-36, 41]}, {"kind": "scout", "at": [-33, 35]}, {"kind": "archer", "at": [-39, 43]}, {"kind": "archer", "at": [-44, 34]}, {"kind": "brute", "at": [-38, 38]}]},
+		{"id": "inlet", "at": [-28, 90], "burnt": 0, "yields": 0, "guards": [{"kind": "warrior", "at": [-30, 90]}, {"kind": "warrior", "at": [-25, 91]}, {"kind": "archer", "at": [-28, 93]}, {"kind": "scout", "at": [-29, 96]}]},
+		{"id": "gorge", "at": [38, 76], "burnt": 0, "yields": 0, "guards": [{"kind": "warrior", "at": [37, 70]}, {"kind": "warrior", "at": [39, 74]}, {"kind": "scout", "at": [38, 78]}, {"kind": "scout", "at": [37, 82]}, {"kind": "brute", "at": [39, 85]}, {"kind": "archer", "at": [38, 90]}]},
+		{"id": "hall", "at": [1, 78], "burnt": 0, "yields": 0, "guards": [{"kind": "warrior", "at": [-3, 74]}, {"kind": "warrior", "at": [5, 76]}, {"kind": "warrior", "at": [1, 80]}, {"kind": "sorcerer", "at": [-4, 82]}, {"kind": "sorcerer", "at": [6, 82]}, {"kind": "brute", "at": [1, 76]}, {"kind": "sparrer", "at": [-5, 79]}]},
+		{"id": "scorched", "at": [-30, 112], "burnt": 0, "yields": 0, "guards": [{"kind": "ghoul", "at": [-33, 110]}, {"kind": "ghoul", "at": [-27, 114]}, {"kind": "ghoul", "at": [-30, 117]}, {"kind": "ghoul", "at": [-35, 115]}, {"kind": "warrior", "at": [-25, 110]}, {"kind": "brute", "at": [-31, 113]}, {"kind": "sorcerer", "at": [-28, 119]}]},
+		{"id": "cavern", "at": [0, 118], "burnt": 0, "yields": 0, "guards": [{"kind": "ghoul", "at": [-4, 117]}, {"kind": "ghoul", "at": [3, 121]}, {"kind": "ghoul", "at": [-3, 122]}, {"kind": "ghoul", "at": [5, 116]}, {"kind": "sorcerer", "at": [-4, 125]}, {"kind": "brute", "at": [-1, 120]}]},
+		{"id": "city", "at": [38, 119], "burnt": 0, "yields": 0, "guards": [{"kind": "warrior", "at": [35, 118]}, {"kind": "warrior", "at": [41, 117]}, {"kind": "warrior", "at": [38, 123]}, {"kind": "archer", "at": [34, 125]}, {"kind": "archer", "at": [43, 122]}, {"kind": "scout", "at": [38, 114]}, {"kind": "brute", "at": [40, 121]}, {"kind": "sorcerer", "at": [37, 126]}]}
+	],
+	"tasks": [
+		{"type": "marks", "id": "pg_thorns", "title": "Thorns", "goal": "Burn the thorns with Agni's fire", "area": [38, 33, 7], "entry": [36, 34], "what": "thorns", "by": "agni", "marks": [[35, 29], [41, 28], [44, 36]]},
+		{"type": "marks", "id": "pg_wood", "title": "Dead wood", "goal": "Burn the dead wood with Agni's fire", "area": [-30, 111, 7], "entry": [-29, 109], "what": "timber", "by": "agni", "marks": [[-34, 107], [-26, 106], [-24, 113]]},
+		{"type": "marks", "id": "pg_banners", "title": "Black banners", "goal": "Burn the black banners with Surya's sunlight", "area": [0, 37, 10], "entry": [0, 34], "what": "black_banner", "by": "surya", "marks": [[-7, 30], [7, 41], [-7, 48]]},
+		{"type": "marks", "id": "pg_altars", "title": "Black altars", "goal": "Break the black altars with Surya's sunlight", "area": [0, 117, 7], "entry": [-2, 115], "what": "black_altar", "by": "surya", "marks": [[-6, 120], [4, 113]]},
+		{"type": "marks", "id": "pg_pools", "title": "Pools", "goal": "Freeze the pools with Varuna's water", "area": [-36, 36, 8], "entry": [-35, 35], "what": "pool", "by": "varuna", "marks": [[-32, 40], [-34, 31], [-40, 37]]},
+		{"type": "marks", "id": "pg_high", "title": "Garlands in the gorge", "goal": "Reach the garlands: wings, wind or raised stone", "area": [38, 76, 12], "entry": [38, 60], "what": "garland", "marks": [[38, 68, 3], [38, 76, 5], [38, 84, 7]]},
+		{"type": "surge", "id": "pg_inlet", "title": "The inlet", "goal": "Cross the water: open it, freeze it or fly", "area": [-28, 58, 7], "entry": [-28, 58], "at": [-28, 61], "yaw": 0, "arms": [[12, 4]], "near": 16}
+	],
+	"sky": {"time": "day", "weather": "clear", "changes": []},
+	"places": [{"id": "start", "name": "The start", "what": "Every power of the gods, and nine kinds of ground."}]
+}

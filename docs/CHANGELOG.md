@@ -3,6 +3,12 @@
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
 
+## 0.39.0, "Powers Playground", 27 December
+- **A playground for the powers of the gods** (title screen, Powers playground). All ten powers at once, no waiting, and what lasts does not run out. 1 to 0 choose, X uses, Backspace starts everything afresh. Nine kinds of ground: meadow, forest, beach, sea inlet, gorge, stone hall, burnt ground, cave, city. Beaten enemies and used things come back after six seconds. The powers and their effects are as they were in Combo Test 8.
+- My choices: Angada is healed when he is badly hurt; nothing done there is saved to the journey.
+- For levels: `playground`, `courts` (stone floors or bare earth without plants), and `near` for the step `surge`.
+
+
 ## 0.38.0, "Combo Test 8", 26 December
 The studio's list of 117 points, worked through. It contains everything below down to 0.37.0.
 

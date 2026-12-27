@@ -7,6 +7,7 @@ extends SliceTask
 ##   arms: [[metres along the way, half as wide as its bed], ...]; the level's
 ##   "channels" (made by kit.py) dig them into the land.
 ##   ends_at: metres; without it a little past the last arm.
+##   near: metres to either side of the way within which it counts; 0: everywhere.
 
 const STAY := 5.0 ## seconds it stays open where he stood
 const BANK := 7.0 ## metres of slope down to the bed
@@ -19,7 +20,7 @@ var _pull := 0.0
 
 
 func first() -> Dictionary:
-	return {"goal": "Go through the sea", "at": [0, 0], "yaw": 0.0, "arms": [[11.0, 4.0]], "ends_at": 0.0}
+	return {"goal": "Go through the sea", "at": [0, 0], "yaw": 0.0, "arms": [[11.0, 4.0]], "ends_at": 0.0, "near": 0.0}
 
 
 func _along(m: float, aside := 0.0) -> Vector3:
@@ -91,6 +92,8 @@ func tick(dt: float) -> bool:
 	if done or waits():
 		return false
 	var h := lv.hero
+	if d.near > 0.0 and absf(_aside(h.position)) > d.near: # he is about something else, far to the side
+		return false
 	var m := _metre(h.position)
 	if not entered:
 		if h.position.distance_to(_along(0.0)) > 8.0 and m < 0.0:
