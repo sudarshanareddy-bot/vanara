@@ -484,6 +484,7 @@ static func _put(text: String) -> void:
 
 func _exit_tree() -> void:
 	SliceScribe.finish()
+	SliceLevel.forget_fliers()
 
 
 func _apply_settings() -> void:

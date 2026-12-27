@@ -3277,6 +3277,15 @@ static func _flier(what: String, build: Callable) -> Node3D:
 	return (_flying[what] as Node3D).duplicate()
 
 
+## The originals stand in no scene, so nobody else frees them. Left over when the game closed, they broke
+## Windows' memory and the program ended with an error (0xc0000374), in every build until 27 December.
+static func forget_fliers() -> void:
+	for n in _flying.values():
+		if is_instance_valid(n):
+			n.free()
+	_flying.clear()
+
+
 ## What Angada throws or shoots, with its trail.
 static func _hero_flier(shot: String) -> Node3D:
 	var node := Node3D.new()

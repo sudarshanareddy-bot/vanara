@@ -38,6 +38,8 @@ func _ready() -> void:
 			_: await _hand()
 	elif o.round == "wear":
 		await _wear()
+	elif o.round == "shut":
+		await _shut()
 	elif o.round == "open" and _leg == 1:
 		main.edit(o.level)
 	elif o.round == "playground":
@@ -58,6 +60,8 @@ func _say(s: String) -> void:
 
 func _wait(s: float) -> void:
 	await get_tree().create_timer(s, true, false, true).timeout
+	for i in 3: # while land is being laid a picture can take a second, and a click is only seen in the next one
+		await get_tree().process_frame
 
 
 func _shot(what: String) -> void:
@@ -175,7 +179,8 @@ func _draw_line(group: String, thing: String, way: Array, held := false) -> void
 	await _wait(1.6)
 	if ed.tool != "":
 		await _key(KEY_ESCAPE)
-	await _press(group)
+	if ed.panel._groups[group][1].visible:
+		await _press(group)
 
 
 static var _sums := {} ## the text of each step of the level as it was when first seen
@@ -249,6 +254,11 @@ func _build() -> void:
 	if ed == null:
 		return _say("FAIL the builder did not open")
 	await _shot("name")
+	for c: LineEdit in get_tree().root.find_children("*", "LineEdit", true, false):
+		if c.is_visible_in_tree() and c.has_focus():
+			await _click(c.get_global_rect().get_center())
+			c.select_all()
+			break
 	await _type(NAME)
 	await _press("Save")
 	await _wait(1.0)
@@ -269,7 +279,6 @@ func _build() -> void:
 	await _wait(3.0)
 	_say("raised ground: %d strokes, %.1f m, then %.1f m" % [ed.d.get("shape", []).size(), was, ed.lv.world.height(9.5, 9.5)])
 	await _key(KEY_ESCAPE)
-	await _press("Shape the ground") # shut again: it has a "River" of its own
 	await _draw_line("Paint plants", "Deep jungle", [Vector2(-14, 18), Vector2(-14, 24), Vector2(-10, 28)], true)
 	await _draw_line("Roads and rivers", "River", [Vector2(-16, 9), Vector2(0, 10), Vector2(16, 8)])
 	await _draw_line("Roads and rivers", "Stone road", [Vector2(8, 0), Vector2(9, 12), Vector2(6, 22)])
@@ -278,7 +287,6 @@ func _build() -> void:
 	await _press("Monsoon morning")
 	await _wait(1.5)
 	await _shot("surroundings")
-	await _press("Close")
 	_say("plants %d, lines %s, weather %s" % [ed.d.plants.size(), ed.d.lines.map(func(l): return "%s of %d points" % [l.do, l.way.size()]), ed.d.sky])
 	await _place("Rakshasas", "Archer", Vector2(-7, 14))
 	await _place("Rakshasas", "Warrior", Vector2(-4, 16))
@@ -354,6 +362,21 @@ func _still() -> void:
 		await _wait(1.5)
 		_say("name %s, %d strokes, %d camp guards, boss %s, notebook %s" % [ed.d.name, ed.d.get("shape", []).size(), ed.d.get("camps", []).reduce(func(n, c): return n + c.guards.size(), 0), ed.d.has("boss"), ed.d.get("notebook", {})])
 		await _shot("there")
+	get_tree().quit()
+
+
+## round=shut [how=title]: plays for a few seconds and closes (how=title: without playing). The program must end without an error.
+func _shut() -> void:
+	var how: String = o.get("how", "plain")
+	if how != "title":
+		if main.level.plan.id != "playground":
+			await _press("Powers playground")
+			await _wait(4.0)
+			if not is_inside_tree():
+				return
+		await _wait(float(o.get("secs", "4")))
+	_say("closing, %s" % how)
+	Node.print_orphan_nodes() # says something only in the development version
 	get_tree().quit()
 
 
