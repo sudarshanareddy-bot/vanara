@@ -1,36 +1,37 @@
-VANARA - THE LEVEL EDITOR
-=========================
+VANARA - THE LEVEL BUILDER
+==========================
 
-Title screen, "Level editor". Mouse and keyboard.
+Main menu, "Level builder". Mouse and keyboard.
 
-  A new level ........ a small piece of land with one path
+  A new level ........ a small piece of land with a start and a finish
   The game's levels .. you change a copy, the game keeps its own
 
 ON THE SCREEN
-  Left ..... things to place: click one, then click on the land
+  Left ..... things to place: click one, then click on the land.
+             Shape the ground: hold the left button and draw
   Right .... what can be changed about the chosen thing
-             (nothing chosen: the level's name, size, trees, ending)
-  Top ...... undo, check, history, save, play
+  Top ...... undo, notebook, help, more, Ready for Claude, play
 
-THE LAND
-  W A S D, or right button drag ... look round
+KEYS
+  Right button drag, or W A S D ... move the view
+  Wheel pressed and drag, or Q E .. turn the view
   Mouse wheel ..................... nearer, farther
   Click a sign .................... choose it; drag it to move it
-  R ............................... turn it
+  R, + and - ...................... turn it, bigger, smaller
   Ctrl D / Delete ................. another one / take it away
   Ctrl Z / Ctrl Y ................. undo / do again
-  Ctrl S .......................... save
-  F5 / F6 ......................... play / play from here
+  F5 .............................. play, and F5 again to come back
+  H ............................... hide or show the help card
 
-STEPS (under "Story")
-  Go somewhere, Clear a place, Gather things, Timed run, Chase, Escort,
-  Defend, Free captives. Each works as it is placed. Choose it to change its
-  words, its order and its parts. Drag its number and all of it moves.
+WHILE PLAYING
+  1 to 9 choose a god's power, X aims, a click uses it.
+  F6 what the rakshasas notice   F7 the boss again   N your notes
 
-GOOD TO KNOW
-  Check tells you in plain words what will not work.
-  While playing: Esc, "Back to the editor".
-  Every save keeps the copy before it (History, the last 60).
-  Trying a level never touches your real journey.
+SAVING
+  Levels save by themselves, in the folder "My levels" beside the game's
+  folders. Ctrl S keeps a copy to go back to (More, Older copies).
+
+WHEN CLAUDE SHOULD WORK ON IT
+  Press "Ready for Claude", then tell Claude: work on my level, and its name.
 
 More, with advice on what makes a level good: docs/MAKING-LEVELS.md

@@ -121,6 +121,11 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 ## slice/editor
 - `desk.gd` 8: What lies on the level editor's desk: the level being made, every change made to it (so that all of them can ...
 - `editor.gd` 19: The level editor's window on the land: its camera, what is under the pointer, choosing, placing and dragging.
+- `boss_page.gd` 12: The boss battle on the right of the level builder: who he is, how strong and how quick, what he does in each phase.
+- `figures.gd` 3: The people of a level while it is being built.
+- `hand_over.gd` 9: "Ready for Claude": puts all there is to know about a level into one folder.
+- `notebook.gd` 6: The notebook of a level: titled pages with questions, and pages of one's own.
+- `trial.gd` 7: While a level of one's own is played: all powers, notes, what guards notice, the boss again, back to building.
 - `panel.gd` 23: The buttons and pages of the level editor: things to place on the left, what can be changed about the chosen ...
 - `things.gd` 31: What the level editor can place, and how each thing is written in a level's file (plan.gd): where its place ...
 
@@ -206,6 +211,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `crude.gd` 5: Finds every model that shows a cruder mesh of itself while the player stands near it: each is drawn as the ...
 - `devotion_shots.gd` 4: Films devotion: name stones, mercy, the shield, the great tree, the pages.
 - `devotion_tests.gd` 12: Checks Bhakti through the real buttons: deeds, steps, blessings, powers, name stones, mercy, the shield, the ...
+- `builder_tests.gd` 10: The level builder: saving, naming, notebook, handing over, guards, every boss (part=builder).
 - `editor_shots.gd` 3: Pictures of the level editor at work, in shots/editor.
 - `editor_tests.gd` 10: The level editor, worked with mouse and keys the way a person does (part=editor).
 - `fight_shots.gd` 21: Films every weapon and the tail hang through the real buttons.

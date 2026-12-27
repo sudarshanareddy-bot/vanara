@@ -181,6 +181,12 @@ func _desk() -> void:
 	for i in SliceShape.KINDS.size():
 		ed.undo()
 	t._check(ed.d.shape.is_empty() and ed.d.jots.size() == 1, "and each is undone by itself")
+	# burning trees are made once and kept
+	ed.take("burning")
+	ed.place(Vector2(8, 20))
+	ed.build()
+	ed.build()
+	t._check(ed.d.burning.size() == 1 and ed.lv._tree_spots.size() > 0, "a burning tree stands through every new building")
 	# another name: the file follows
 	ed.d.name = "Ash Harbour"
 	await ed.hand_over()

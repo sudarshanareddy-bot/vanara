@@ -176,29 +176,27 @@ func _process(_dt: float) -> void:
 		g.wings = 4.0
 
 
+## Down the left side, where neither the boss's health nor what the game says is in the way.
 func _draw_row() -> void:
-	const STEP := 58.0
 	var f := SliceUi.body_font()
-	var x := _row.size.x * 0.5 - STEP * 4.0
+	var says := [[KEY_F5, "Back to building" if not SliceDesk.only_play else "Main menu"]]
+	if not lv.plan.boss.is_empty():
+		says.append([KEY_F7, "Fight the boss again"])
+	if not lv.demons.is_empty() or not lv.plan.camps.is_empty():
+		says.append([KEY_F6, "What they notice"])
+	if not _notes.is_empty():
+		says.append([KEY_N, "Your notes"])
+	var y := 30.0
+	for s in says:
+		SliceUi.draw_line(_row, Vector2(16, y), "[code:k:%d]  %s" % s, f, 18, Color(SliceUi.IVORY, 0.9), 5)
+		y += 29.0
+	y += 24.0
 	for i in SlicePlayground.ORDER.size():
 		var id: String = SlicePlayground.ORDER[i]
-		var at := Vector2(x + STEP * i, 40)
+		var at := Vector2(38, y + 47.0 * i)
 		var on: bool = lv.gifts.now() == id
 		var c := SliceRealm.col(SliceGifts.book()[id].col)
-		_row.draw_circle(at, 25.0, Color(SliceUi.SHADE, 0.84), true, -1.0, true)
-		_row.draw_texture_rect(lv.hud._god_sign(id), Rect2(at - Vector2(17, 17), Vector2(34, 34)), false, Color(c.lightened(0.25), 1.0 if on else 0.6))
-		_row.draw_arc(at, 25.0, 0, TAU, 40, c if on else Color(SliceUi.IVORY, 0.25), 4.0 if on else 1.5, true)
-		var n := str(i + 1)
-		SliceUi.draw_line(_row, at + Vector2(-f.get_string_size(n, HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x * 0.5, 38), n, f, 19, SliceUi.IVORY if on else Color(SliceUi.IVORY, 0.75), 5)
-	if lv.hud._title_up(): # the name of the place has the word
-		return
-	var t := "1 to 9: choose a power.   [s_gift]  Aim, then click.   [code:k:%d]  %s" % [KEY_F5, "Back to building" if not SliceDesk.only_play else "Main menu"]
-	if not lv.demons.is_empty() or not lv.plan.camps.is_empty():
-		t += ".   [code:k:%d]  What they notice" % KEY_F6
-	if not lv.plan.boss.is_empty():
-		t += ".   [code:k:%d]  Fight the boss again" % KEY_F7
-	if not _notes.is_empty():
-		t += ".   [code:k:%d]  Notes" % KEY_N
-	var w := SliceUi.line_width(t, f, 19)
-	_row.draw_rect(Rect2((_row.size.x - w) * 0.5 - 20, 84, w + 40, 34), Color(SliceUi.SHADE, 0.55), true)
-	SliceUi.draw_line(_row, Vector2((_row.size.x - w) * 0.5, 107), t, f, 19, Color(SliceUi.IVORY, 0.85), 5)
+		_row.draw_circle(at, 21.0, Color(SliceUi.SHADE, 0.84), true, -1.0, true)
+		_row.draw_texture_rect(lv.hud._god_sign(id), Rect2(at - Vector2(15, 15), Vector2(30, 30)), false, Color(c.lightened(0.25), 1.0 if on else 0.6))
+		_row.draw_arc(at, 21.0, 0, TAU, 40, c if on else Color(SliceUi.IVORY, 0.25), 4.0 if on else 1.5, true)
+		SliceUi.draw_line(_row, at + Vector2(28, 0), str(i + 1) + ("   [s_gift]  Aim, then click" if on else ""), f, 18, SliceUi.IVORY if on else Color(SliceUi.IVORY, 0.75), 5)

@@ -106,10 +106,11 @@ func _ready() -> void:
 	if draft: # the level builder builds the land again and again: trees once made ready are kept
 		var kind := str(plan.realm)
 		if not _ready_trees.has(kind):
-			_ready_trees[kind] = [{}, {}, {}]
+			_ready_trees[kind] = [{}, {}, {}, {}]
 		_clear = _ready_trees[kind][0]
 		_scenes = _ready_trees[kind][1]
 		_woods = _ready_trees[kind][2]
+		_dead_wood = _ready_trees[kind][3]
 	world = SliceWorld.new(plan)
 	if not _globals_made:
 		_globals_made = true

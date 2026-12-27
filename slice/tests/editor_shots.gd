@@ -85,6 +85,11 @@ func _ready() -> void:
 		ed._want_far = 52.0
 		ed.panel.open_group("Shape the ground")
 		await _shot("shape")
+		SliceDesk.card = false
+		ed.focus = Vector2(-1, 8)
+		ed._want_far = 17.0
+		ed.panel.open_group("Rakshasas")
+		await _shot("near")
 		SliceThings.add(ed.d, "boss", Vector2(0, 40))
 		ed.done("boss")
 		ed.focus = Vector2(0, 40)

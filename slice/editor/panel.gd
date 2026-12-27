@@ -114,7 +114,7 @@ func _top() -> void:
 	_title = SliceUi.label(row, "", SliceUi.title_font(), 25, SliceUi.GOLD)
 	_title.size_flags_horizontal = SIZE_EXPAND_FILL
 	_title.clip_text = true
-	row.add_child(_button("Level", func(): ed.choose(null), "Name, size, water, sky and trees"))
+	row.add_child(_button("Name, sky, water", func(): ed.choose(null), "What is true of the whole level: its name, size, water, light and trees"))
 	row.add_child(_button("Notebook", func(): SliceNotebook.show(self), "Your ideas for this level, in words"))
 	row.add_child(_button("Help", help))
 	row.add_child(_more())
@@ -581,7 +581,7 @@ func wait(t: String) -> void:
 
 # ------------------------------------------------------------------ the help card
 const CARD := ["Move:  hold the right button and drag, or W A S D", "Turn:  hold the wheel and drag, or Q and E", "Nearer, farther:  roll the wheel",
-	"Place:  choose on the left, then click on the land", "Change:  click a thing. Its settings are on the right", "Mistake:  Ctrl Z", "Play:  F5, and F5 again to come back"]
+	"Place:  choose on the left, then click on the land", "Change:  click a thing. Its settings are on the right", "Mistake:  Ctrl Z", "Play:  F5, and F5 again to come back", "Saving:  by itself. Ideas go in the Notebook"]
 var _card: PanelContainer
 
 
@@ -598,7 +598,7 @@ func _make_card() -> void:
 	_card.anchor_top = 1.0
 	_card.anchor_bottom = 1.0
 	_card.offset_left = LEFT + 26
-	_card.offset_top = -270
+	_card.offset_top = -294
 	_card.offset_bottom = -52
 	_card.grow_vertical = GROW_DIRECTION_BEGIN
 
