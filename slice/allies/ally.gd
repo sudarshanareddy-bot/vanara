@@ -103,6 +103,8 @@ func _arm() -> void:
 				m.visible = false
 			w.get_child(0).add_child(PolyArms.make("sling"))
 		elif who in ["chapala", "hanuman", "jambavan"]:
+			if w: # the one it takes the place of
+				w.free()
 			w = PolyArms.make({"chapala": "spear", "hanuman": "gada", "jambavan": "sapling"}[who])
 	if w:
 		SliceRakshasa.hold(skel, w, "R", 1.0 if PolyGame.on else k.tall / 1.8)

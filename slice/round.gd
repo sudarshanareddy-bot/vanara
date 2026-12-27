@@ -11,6 +11,7 @@ const NAME := "Round check"
 static var _leg := 0
 static var _said: PackedStringArray = []
 
+signal never
 var main: Node
 var o := {"round": "make", "out": "user://"}
 
@@ -61,7 +62,10 @@ func _say(s: String) -> void:
 func _wait(s: float) -> void:
 	await get_tree().create_timer(s, true, false, true).timeout
 	for i in 3: # while land is being laid a picture can take a second, and a click is only seen in the next one
-		await get_tree().process_frame
+		if is_inside_tree():
+			await get_tree().process_frame
+	if not is_inside_tree(): # another scene has come, with a round of its own: this one is over
+		await never
 
 
 func _shot(what: String) -> void:
@@ -345,6 +349,7 @@ func _hand() -> void:
 		_say("handed over: %s: %s" % [d, ", ".join(DirAccess.get_files_at(to + d))])
 	await _wait(2.0)
 	_say("closed by itself")
+	Node.print_orphan_nodes()
 	get_tree().quit()
 
 
