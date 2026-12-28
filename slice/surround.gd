@@ -55,6 +55,29 @@ static func change(s: Dictionary, own: Dictionary) -> Dictionary:
 	return s
 
 
+const SEA := {"water": "sea", "level": -1.9, "bed": -7.0, "deep": [0.01, 0.055, 0.085], "shallow": [0.05, 0.2, 0.2]}
+
+
+## Gives the level a sea: beach, cliff, isle (all round), or none. The kind of land stays as it is.
+static func sea(d: Dictionary, kind: String) -> void:
+	var look: Dictionary = d.get("land_look", {})
+	var side: String = look.get("side", "-x")
+	for k in SEA.keys() + ["sand", "cliff", "side"]:
+		look.erase(k)
+	if kind != "none":
+		look.merge(SEA.duplicate(true), true)
+		look.water = "isle" if kind == "isle" else "sea"
+		look.bed = -8.0 if kind == "isle" else -7.0
+		look.cliff = kind == "cliff"
+		look.sand = -99.0 if kind == "cliff" else 0.35
+		look.side = side
+	elif SliceRealm.of(d.realm).water in ["sea", "isle"]: # this kind of land has one of its own
+		look.merge({"water": "river", "level": -8.0, "bed": -12.5, "sand": -99.0}, true)
+	d.land_look = look
+	if look.is_empty():
+		d.erase("land_look")
+
+
 ## Writes how withered the land is into the level's "land_look".
 static func wither(d: Dictionary) -> void:
 	var v: float = d.sky.get("own", {}).get("wither", 0.0)

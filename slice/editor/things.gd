@@ -11,21 +11,23 @@ const TOOLS := [
 	["Shape and smooth", [["shape:raise", "Raise"], ["shape:lower", "Lower"], ["shape:flat", "Flatten"], ["shape:smooth", "Smooth"], ["shape:cliff", "Cliff"], ["shape:gorge", "Gorge"], ["hill", "Hill"], ["burnt", "Scorched ground"]]],
 	["Roads", [["line:path", "Earth road"], ["line:stone", "Stone road"], ["clearing", "Clearing"]]],
 	["Rivers and ponds", [["line:river", "River, point by point"], ["shape:river", "River, drawn by hand"], ["pond", "Pond"]]],
+	["Sea", [["sea:beach", "Sea with a beach"], ["sea:cliff", "Sea below cliffs"], ["sea:isle", "Sea all round"], ["sea:none", "No sea"], ["stack", "Rock in the sea"], ["tide", "The water rises or falls"]]],
 	["Rocks", [["boulder", "Great boulder"], ["rock", "Mossy rocks"], ["building:rock_peak", "Rocky hill"]]],
 	["Caves", [["piece:cave", "Cave to walk into"], ["building:cave", "Cave entrance"], ["building:cave_column", "Cave column"], ["building:dripstone", "Dripstone"]]],
 	["Paint plants", [["plants:jungle", "Deep jungle"], ["plants:light", "Light forest"], ["plants:river", "Riverside"], ["plants:mango", "Mango grove"], ["plants:open", "Open grass"], ["plants:clear", "Clear plants away"]]],
 	["Single plants", [["tree:k_mango", "Mango tree"], ["tree:k_banyan", "Banyan"], ["tree:k_banyan_old", "Old banyan"], ["tree:k_peepal", "Peepal"], ["tree:k_bamboo", "Bamboo"],
-		["tree:island_tree", "Rain tree"], ["tree:k_arecanut1", "Areca palm"], ["palm", "Young palm"], ["great", "Great palm"], ["hide", "Hiding ferns"], ["burning", "Burning tree"]]],
-	["Village", [["building:hut", "Hut"], ["building:house_a", "House, small"], ["building:house_b", "House, long"], ["building:house_c", "House, tall"], ["building:well", "Well"]]],
+		["tree:island_tree", "Rain tree"], ["tree:k_arecanut1", "Areca palm"], ["tree:k_neem", "Neem"], ["tree:k_banana", "Banana plant"], ["meadow", "Flower meadow"], ["palm", "Young palm"], ["great", "Great palm"], ["hide", "Hiding ferns"], ["burning", "Burning tree"]]],
+	["Village", [["building:hut", "Hut"], ["building:house_a", "House, small"], ["building:house_b", "House, long"], ["building:house_c", "House, tall"], ["building:well", "Well"], ["garland", "Garland across a street"], ["lookout", "Lookout with a flag"], ["court", "Paved court"]]],
+	["Goods", [["prop:sack", "Sacks"], ["prop:jar", "Jar"], ["prop:timber", "Timber"], ["prop:rope", "Coil of rope"], ["prop:sledge", "Sledge"], ["prop:meal", "A meal in a cloth"], ["prop:post", "Mooring post"], ["prop:diya", "Small lamp"], ["prop:altar", "Altar"], ["prop:nest", "Nest"], ["prop:block", "Cut stone"]]],
 	["Ruins and walls", [["building:gopuram_old", "Old tower"], ["building:arch", "Stone gate"], ["building:wall", "Broken wall"], ["building:pillar", "Pillar"], ["building:mandapa_ruin", "Ruined hall"], ["building:terrace_ruin", "Ruined terrace"], ["building:court_wall_broken", "Broken temple wall"]]],
-	["Battle remains", [["stake", "War banner"], ["fallen", "Fallen vanara"]]],
+	["Battle remains", [["stake", "War banner"], ["fallen", "Fallen vanara"], ["prop:banner", "Rama's banner"], ["prop:black_banner", "Black banner of Lanka"], ["prop:arrows", "Spent arrows"], ["prop:chariot", "Broken chariot"], ["prop:wreck", "Wreck"], ["prop:siege_ladder", "Siege ladder"], ["prop:siege_ladder_broken", "Broken siege ladder"], ["prop:lances", "Planted lances"], ["prop:embers", "Burnt siege engine"], ["prop:boat", "Raiding boat"], ["prop:drum", "War drum"], ["prop:black_altar", "Black altar"], ["prop:thorns", "Thorns"]]],
 	["Temples", [["building:hall", "Temple hall"], ["building:gopuram", "Temple tower"], ["building:nandi", "Nandi"], ["building:elephant_stone", "Stone elephant"], ["building:mandapa", "Pillared hall"], ["building:hill_shrine", "Hill shrine"], ["building:lamp_tower", "Lamp tower"], ["building:balance_gate", "Tall gate"],
 		["building:steps", "River steps"], ["building:tank", "Temple tank"], ["building:court_wall", "Temple wall"], ["building:shrine_carved", "Carved shrine"],
 		["building:royal_platform", "Royal platform"], ["building:temple_red", "Red stone temple"], ["building:stone_chariot", "Stone chariot"], ["building:narasimha", "Narasimha"], ["building:tower_a", "Temple tower a"], ["building:tower_b", "Temple tower b"],
 		["building:tower_c", "Temple tower c"], ["building:relief_wall", "Carved wall"], ["building:pillar_carved", "Carved pillar"], ["building:stone_temple", "Tall stone temple"],
 		["building:doorway", "Carved doorway"], ["building:carved_base", "Carved temple base"], ["building:pillar_yali", "Lion-beast pillar"], ["building:lion_seated", "Seated lion"], ["building:hero_stone", "Hero stone"]]],
 	["Lanka", [["building:round_ruin", "Round ruin"], ["building:guardian", "Gate guardian"], ["building:split_gate", "Split gateway"], ["building:lanka_wall", "City wall"], ["building:lanka_gate", "City gate"], ["building:lanka_tower", "Seven-storey palace"],
-		["building:lanka_hall", "Pillared hall"], ["building:lion_guard", "Lion guard"], ["building:naga", "Serpent rail"], ["building:palace_tower", "Palace tower"], ["building:lanka_temple", "Great temple"]]],
+		["building:lanka_house_a", "Lanka house, small"], ["building:lanka_house_b", "Lanka house, long"], ["building:lanka_house_c", "Lanka house, tall"], ["building:lanka_hall", "Pillared hall"], ["building:lion_guard", "Lion guard"], ["building:naga", "Serpent rail"], ["building:palace_tower", "Palace tower"], ["building:lanka_temple", "Great temple"]]],
 	["Puzzle pieces", [["piece:plate", "Stone plate to stand on"], ["piece:lever", "Lever"], ["piece:mirror", "Mirror"], ["piece:sunstone", "Sun stone"], ["piece:pillar", "Bronze pillar for lightning"], ["piece:mill", "Windmill"],
 		["piece:gate", "Gate"], ["piece:door", "Stone door"], ["piece:veil", "False wall"], ["piece:spring", "Black spring"], ["piece:smoke", "Bank of smoke"], ["piece:block", "Stone block"], ["piece:sign", "Signpost"], ["piece:dark", "Dark place"]]],
 	["Camera areas", [["view:side", "From the side, 2D"], ["view:above", "From above"], ["view:behind", "Low behind him"]]],
@@ -35,7 +37,7 @@ const TOOLS := [
 	["Camps", [["camp", "New camp"]]],
 	["Rakshasas", [["foe:warrior", "Warrior"], ["foe:scout", "Scout"], ["foe:archer", "Archer"], ["foe:brute", "Brute"], ["foe:sorcerer", "Sorcerer"], ["foe:ghoul", "Ghoul"]]],
 	["Bosses", [["boss", "Boss battle"]]],
-	["Traps", [["trap:pit", "Pit"], ["trap:snare", "Net snare"], ["trap:log", "Rolling log"], ["trap:darts", "Dart face"], ["trap:fire", "Fire line"], ["trap:rocks", "Hanging rocks"]]],
+	["Traps", [["trap:pit", "Pit"], ["trap:snare", "Net snare"], ["trap:log", "Rolling log"], ["trap:darts", "Dart face"], ["trap:fire", "Fire line"], ["trap:rocks", "Hanging rocks"], ["hazard:rocks", "Rocks fall here"], ["hazard:lightning", "Lightning strikes here"], ["hazard:arrows", "Arrows rain here"], ["hazard:fire", "Fire falls here"]]],
 	["Things to throw", [["loose:stone", "Stone"], ["loose:boulder", "Boulder"], ["loose:log", "Log"], ["loose:pot", "Clay pot"], ["loose:firepot", "Fire pot"]]],
 	["Companions", [["ally:chapala", "Chapala, spear"], ["ally:laghu", "Laghu, sling"], ["ally:hanuman", "Hanuman, mace"], ["ally:jambavan", "Jambavan, claws"]]],
 	["People", [["friend:rama", "Rama"], ["friend:lakshmana", "Lakshmana"], ["friend:sita", "Sita"], ["friend:sugriva", "Sugriva"], ["friend:tara", "Tara"], ["friend:vibhishana", "Vibhishana"], ["friend:nala", "Nala"], ["friend:nila", "Nila"],
@@ -50,9 +52,9 @@ const TOOLS := [
 ]
 ## How the list on the left is laid out: branches, and what each opens into (names from TOOLS).
 const TREE := [
-	["Land", ["Shape and smooth", "Roads", "Rivers and ponds", "Rocks", "Caves"]],
+	["Land", ["Shape and smooth", "Roads", "Rivers and ponds", "Sea", "Rocks", "Caves"]],
 	["Nature", ["Paint plants", "Single plants", "Animals"]],
-	["Buildings", ["Village", "Temples", "Ruins and walls", "Lanka", "Fires", "Boats"]],
+	["Buildings", ["Village", "Goods", "Temples", "Ruins and walls", "Lanka", "Fires", "Boats"]],
 	["Enemies", ["Camps", "Rakshasas", "Bosses", "Traps", "Battle remains"]],
 	["Friends", ["Companions", "People"]],
 	["Goals and puzzles", ["Start and finish", "Story steps", "Puzzle pieces", "Camera areas", "Chests", "Things to throw", "Notes"]],
@@ -363,6 +365,35 @@ static func things(d: Dictionary) -> Array:
 		t.turn = [b, 3]
 	for k in d.ruins.size():
 		_make(out, "ruins/%d" % k, "Ruined house", "stone", d.ruins[k].at, 0, d.ruins, d.ruins[k]).turn = [d.ruins[k], "turn"]
+	for k in d.props.size():
+		var b: Array = d.props[k]
+		_make(out, "props/%d" % k, _name("prop", b[0]), "stone", b, 1, d.props, b, [pick("Kind", b, 0, _options("prop")), num("Size", b, 4, 0.4, 3.0, 0.1)]).turn = [b, 3]
+	_rows(out, d, "stacks", "Rock in the sea", "stone", 0, func(b): return [num("How wide", b, 2, 1.0, 8.0, 0.5, " m"), num("How high above the water", b, 3, 0.5, 12.0, 0.5, " m")])
+	_rows(out, d, "meadows", "Flower meadow", "plant", 0, func(b): return [num("How wide", b, 2, 3.0, 24.0)], 2)
+	_rows(out, d, "courts", "Paved court", "stone", 0, func(b): return [num("Half its width", b, 2, 2.0, 30.0, 0.5, " m"), num("Half its length", b, 3, 2.0, 30.0, 0.5, " m")], 2)
+	for k in d.garlands.size():
+		if d.garlands[k] is Dictionary: # those of the game's own levels are only numbers
+			var g: Dictionary = d.garlands[k]
+			var t := _make(out, "garlands/%d" % k, "Garland", "plant", g.at, 0, d.garlands, g, [num("How high up", g, "up", 2.0, 14.0, 0.2, " m")])
+			t.along = [[g.to, 0]]
+			var e := _make(out, "garlands/%d/to" % k, "Its other end", "plant", g.to, 0, null, null)
+			e.small = true
+			e.owner = t.key
+	for k in d.lookouts.size():
+		var l: Dictionary = d.lookouts[k]
+		_make(out, "lookouts/%d" % k, "Lookout", "story", l.at, 0, d.lookouts, l, [text("Name", l, "name"), text("What Angada sees", l, "says", true)]).tip = "The view opens wide when he stands here. Best on top of a hill"
+	for k in d.tides.size():
+		var w: Dictionary = d.tides[k]
+		if w.has("at"):
+			var t := _make(out, "tides/%d" % k, "The water rises or falls", "water", w.at, 0, d.tides, w, [_when(d, w, "It happens once"), num("How high the water stands then", w, "level", -10.0, 3.0, 0.1, " m"), num("Seconds until it is there", w, "secs", 1.0, 60.0, 1.0)])
+			t.tip = "For the whole level. 0 is level with the paths. The place of this sign does not matter. If several hold, the last one counts"
+			t.builds = false
+	for k in d.hazards.size():
+		var h: Dictionary = d.hazards[k]
+		var t := _make(out, "hazards/%d" % k, _name("hazard", h.kind), "foe", h.area, 0, d.hazards, h, [_when(d, h, "It begins once"), num("How wide", h.area, 2, 3.0, 30.0, 0.5, " m"), num("Seconds between two", h, "every", 0.4, 8.0, 0.1), num("Damage", h, "dmg", 2.0, 60.0, 1.0)])
+		t.ring = h.area[2]
+		t.builds = false
+		t.tip = "A ring on the ground warns of each one"
 	_rows(out, d, "stakes", "War banner", "burnt", 0)
 	_rows(out, d, "fallen", "Fallen vanara", "burnt", 0)
 	for k in d.animals.size():
@@ -395,6 +426,20 @@ static func things(d: Dictionary) -> Array:
 	for k in d.tasks.size():
 		_step(out, d, k)
 	return out
+
+
+## When something happens: from the beginning, or once a step, a camp or a puzzle piece is done.
+static func _when(d: Dictionary, of: Dictionary, says: String) -> Dictionary:
+	var all := [["At all times", ""]]
+	for k in d.camps.size():
+		all.append(["Camp %d is beaten" % (k + 1), "camp:" + d.camps[k].id])
+	for s in d.tasks:
+		if s is Dictionary:
+			all.append([step_name(s) + " is done", "done:" + s.id])
+	for k in d.pieces.size():
+		if d.pieces[k].kind in SlicePieces.SIGNS:
+			all.append(["%s %d is on" % [_piece_name(d.pieces[k]), k + 1], "piece:" + d.pieces[k].id])
+	return choice(says, all, func(v): of.when = [v] if v != "" else [], func(): return of.when[0] if of.when else "")
 
 
 ## A plain list of [x, z, ...].
@@ -802,7 +847,7 @@ static func add(d: Dictionary, tool: String, at: Vector2, near := "") -> String:
 		"hill": return _put(d, "hills", here + [7.0, 5.0])
 		"pond": return _put(d, "ponds", here + [5.0, 0.6])
 		"burnt": return _put(d, "burnt", here + [9.0])
-		"tree": return _put(d, "trees", [kind] + here + [{"k_banyan": 12.0, "k_banyan_old": 13.0, "k_peepal": 10.5, "k_bamboo": 8.0}.get(kind, 9.0), snappedf(randf() * TAU, 0.01)])
+		"tree": return _put(d, "trees", [kind] + here + [{"k_banyan": 12.0, "k_banyan_old": 13.0, "k_peepal": 10.5, "k_bamboo": 8.0, "k_banana": 3.2}.get(kind, 9.0), snappedf(randf() * TAU, 0.01)])
 		"palm": return _put(d, "palms", here)
 		"line":
 			var s := {"do": kind, "wide": SliceLines.KINDS[kind].wide, "way": [here + [100.0]]}
@@ -842,6 +887,14 @@ static func add(d: Dictionary, tool: String, at: Vector2, near := "") -> String:
 		"hide": return _put(d, "hides", here + [1.7])
 		"burning": return _put(d, "burning", here)
 		"building": return _put(d, "buildings", [kind] + here + [0.0, 0.9])
+		"prop": return _put(d, "props", [kind] + here + [0.0, 1.0])
+		"stack": return _put(d, "stacks", here + [2.5, 3.0])
+		"meadow": return _put(d, "meadows", here + [8.0])
+		"court": return _put(d, "courts", here + [8.0, 8.0])
+		"garland": return _put(d, "garlands", {"at": here, "to": _p(at, 7, 0), "up": 4.2})
+		"lookout": return _put(d, "lookouts", {"id": "view%d" % (randi() % 90000), "name": "The lookout", "at": here, "says": "", "shows": []})
+		"tide": return _put(d, "tides", {"at": here, "when": [], "level": -1.0, "secs": 12.0})
+		"hazard": return _put(d, "hazards", {"kind": kind, "when": [], "area": here + [8.0], "every": 2.0, "dmg": 12})
 		"stake": return _put(d, "stakes", here)
 		"fallen": return _put(d, "fallen", here)
 		"animal":

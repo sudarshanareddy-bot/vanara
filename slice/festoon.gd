@@ -22,7 +22,8 @@ func setup(level: SliceLevel) -> void:
 func _strings(lines: Array) -> void:
 	var flowers: Array[Transform3D] = []
 	var leaves: Array[Transform3D] = []
-	for g in lines:
+	for one in lines:
+		var g: Array = [one.at[0], one.up, one.at[1], one.to[0], one.up, one.to[1]] if one is Dictionary else one # from the level builder: {at, to, up}
 		var a := Vector3(g[0], lv.height_at(g[0], g[2]) + g[1], g[2])
 		var b := Vector3(g[3], lv.height_at(g[3], g[5]) + g[4], g[5])
 		var n := maxi(4, int(a.distance_to(b) / EVERY))

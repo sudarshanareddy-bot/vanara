@@ -6,7 +6,7 @@ extends RefCounted
 const FOLDER := "Ready for Claude/"
 const PARTS := [["shape", "The ground, as it was shaped"], ["trail", "Paths and clearings"], ["lines", "Roads and rivers along points (the points in order)"], ["plants", "Plants, as they were painted (elsewhere the jungle grows by itself)"], ["hills", "Hills"], ["ponds", "Ponds"], ["burnt", "Scorched ground"], ["boulders", "Great boulders"], ["rocks", "Mossy rocks"], ["buildings", "Buildings and caves"],
 	["ruins", "Ruined houses"], ["lamps", "Lamp shrines"], ["stones", "Name stones"], ["allies", "Companions"], ["folk", "Friends"], ["camps", "Camps and rakshasas"], ["traps", "Traps"], ["loose", "Things to throw"], ["animals", "Animals"], ["tasks", "Steps of the level, in order"],
-	["hides", "Hiding ferns"], ["burning", "Burning trees"], ["stakes", "War banners"], ["fallen", "Fallen vanaras"], ["pieces", "Puzzle pieces, chests, fires, boats (\"opens\": what each one opens)"], ["views", "Camera areas"]]
+	["hides", "Hiding ferns"], ["burning", "Burning trees"], ["stakes", "War banners"], ["fallen", "Fallen vanaras"], ["pieces", "Puzzle pieces, chests, fires, boats (\"opens\": what each one opens)"], ["views", "Camera areas"], ["stacks", "Rocks in the sea"], ["courts", "Paved courts"], ["meadows", "Flower meadows"], ["props", "Goods and battle remains"], ["garlands", "Garlands"], ["lookouts", "Lookouts"], ["tides", "Where the water rises or falls"], ["hazards", "Falling rocks, lightning, arrows"]]
 
 
 static func path_of(id: String) -> String:

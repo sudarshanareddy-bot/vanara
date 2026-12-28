@@ -93,6 +93,7 @@ func _fact(w: String) -> bool:
 		"said": return name_ in said
 		"camp": return name_ in lv.camps_broken
 		"stage": return lv.stage == name_
+		"piece": return lv.pieces != null and lv.pieces.is_on(name_)
 		"lamp": return lv.lamps.any(func(l): return l.id == name_ and l.lit)
 		"entered": return lv.missions.any(func(m): return m.id == name_ and m.entered)
 		"done": return lv.missions.any(func(m): return m.id == name_ and m.done)

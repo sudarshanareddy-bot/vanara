@@ -644,9 +644,16 @@ func _land_part(d: Dictionary) -> void:
 		var own: Array = SliceRealm.of(d.realm).groves
 		d.groves = (own if not own.is_empty() else SlicePlan.GROVES).duplicate(true)
 	_prop(land)
-	var r := SliceRealm.of(d.realm)
+	var r := SliceRealm.of(d.realm).duplicate(true)
+	r.merge(d.get("land_look", {}), true)
+	var seas := func(k: String) -> void: SliceSurround.sea(d, k)
+	_prop(SliceThings.choice("Sea", [["None", "none"], ["With a beach", "beach"], ["Below cliffs", "cliff"], ["All round", "isle"]], seas, func(): return "none" if not r.water in ["sea", "isle"] else "isle" if r.water == "isle" else "cliff" if r.cliff else "beach"))
 	if r.water == "none":
 		return
+	if r.water == "sea":
+		if not d.has("land_look"):
+			d.land_look = {}
+		_prop(SliceThings.choice("Where the sea lies", [["Right on the map", "-x"], ["Left on the map", "x"], ["Up on the map", "z"], ["Down on the map", "-z"]], func(v): d.land_look.side = v, func(): return d.land_look.get("side", "-x")))
 	var now := {"v": float(d.get("land_look", {}).get("level", r.level))}
 	var water := SliceThings.num("How high the water stands", now, "v", -10.0, -0.5, 0.25, " m")
 	water.then = func():

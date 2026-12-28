@@ -165,7 +165,7 @@ func _every_tool() -> void:
 	var n := 0
 	for g in SliceThings.TOOLS:
 		for q in g[1]:
-			if q[0] in ["path", "finish"] or q[0].begins_with("line:"):
+			if q[0] in ["path", "finish"] or q[0].begins_with("line:") or q[0].begins_with("sea:"):
 				continue
 			var before := SliceDesk.write(ed.d)
 			var at := Vector2(-20 + (n * 13) % 40, 8 + (n * 7) % 44)

@@ -5,7 +5,7 @@ extends Node3D
 
 ## The parts of a level's file that are made of land, stone or plants. People stand there at once (figures.gd).
 const LISTS := ["shape", "lines", "plants", "boulders", "trail", "hills", "ponds", "burnt", "trees", "boughs", "palms", "great", "stones", "hides",
-	"burning", "rocks", "buildings", "ruins", "stakes", "fallen", "animals", "traps", "loose", "lamps", "camps", "tasks", "pieces"]
+	"burning", "rocks", "buildings", "ruins", "stakes", "fallen", "animals", "traps", "loose", "lamps", "camps", "tasks", "pieces", "stacks", "courts", "meadows", "props", "garlands", "lookouts"]
 const SINGLE := ["land", "realm", "land_look", "seed", "groves"]
 ## Words and people in these: the land need not be made again for them.
 const QUIET := ["guards", "beaten", "more", "returns", "title", "intro", "goal", "done", "after", "main", "name", "says", "asks", "thanks", "cry", "opens", "stay", "needs", "holds", "step"]

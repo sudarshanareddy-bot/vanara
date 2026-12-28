@@ -706,6 +706,12 @@ func straight() -> void:
 
 
 func take(what: String) -> void:
+	if what.begins_with("sea:"): # there is nothing to put down: the land gets it
+		SliceSurround.sea(d, what.get_slice(":", 1))
+		take("")
+		done("")
+		main.hud.toast("Press Generate to see the sea. Its side and how high it stands are set under Surroundings" if what != "sea:none" else "Press Generate, and the sea is gone")
+		return
 	_stroke = []
 	_end_path()
 	var brush := tool.begins_with("plants:") or what.begins_with("plants:")

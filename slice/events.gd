@@ -24,6 +24,7 @@ var _sea: Node3D
 var _tide_i := -2 ## which tide runs, since when, and how high the water stood then
 var _tide_t := 0.0
 var _tide_from := 0.0
+var _tide_back := 12.0
 var _flotsam: Array = []
 var rout: SliceRout
 var haulers: SliceHaulers
@@ -128,10 +129,11 @@ func _tide(dt: float) -> void:
 		if lv.story.holds(ts[i].when):
 			now = i
 	if now != _tide_i or dt <= 0.0:
+		_tide_back = float(ts[_tide_i].get("secs", 12.0)) if _tide_i >= 0 else 12.0
 		_tide_i = now
 		_tide_t = 0.0
 		_tide_from = SliceCountry.WATER
-	var t: Dictionary = ts[now] if now >= 0 else {"level": lv.plan.realm.level}
+	var t: Dictionary = ts[now] if now >= 0 else {"level": lv.plan.realm.level, "secs": _tide_back} # it goes back as fast as it came
 	var secs := float(t.get("secs", 12.0))
 	_tide_t = secs if dt <= 0.0 else _tide_t + dt
 	var y := lerpf(_tide_from, t.level, smoothstep(0.0, secs, _tide_t))

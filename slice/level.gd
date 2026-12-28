@@ -837,6 +837,9 @@ func _dress() -> void:
 	for m in missions:
 		m.plant(self)
 	for t in plan.d.trees:
+		if t[0] == "k_banana": # it has no wood to climb
+			_mm_add(t[0], Vector3(t[1], height_at(t[1], t[2]), t[2]), t[3], _tree_turn(t, 0.0))
+			continue
 		_grow(t[0], Vector3(t[1], height_at(t[1], t[2]), t[2]), t[3], _tree_turn(t, rng.randf() * TAU))
 	for h in plan.d.hides:
 		grow_hide(h[0], h[1], h[2])
@@ -1839,6 +1842,15 @@ func _build_story_props() -> void:
 	# Rakshasa stakes with tattered banners
 	for p in plan.d.stakes:
 		war_stake(ground(p))
+	for p in plan.d.props: # [a name from tasks/props.gd, x, z, turn in degrees, size]
+		var n := SliceProps.make(p[0])
+		add_child(n)
+		n.position = ground([p[1], p[2]])
+		n.rotation.y = deg_to_rad(p[3])
+		n.scale = Vector3.ONE * p[4]
+		var half: Array = {"chariot": [0.9, 1.1, 1.3], "wreck": [1.2, 1.6, 1.0], "boat": [0.7, 2.2, 0.8], "drum": [0.6, 0.6, 1.2], "sledge": [0.6, 1.1, 0.5]}.get(p[0], [])
+		if half:
+			world.add_box(Vector2(p[1], p[2]), Vector2(half[0], half[1]) * p[4], n.rotation.y, n.position.y - 0.4, n.position.y + half[2] * p[4])
 
 
 func war_stake(at: Vector3) -> void:
