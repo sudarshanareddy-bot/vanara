@@ -229,26 +229,11 @@ func _open(n: int, at := "") -> void:
 	choose(at)
 
 
-## The left leaf: the place, a painting, and what the Ramayana tells of it.
+## The left leaf: the place, and what the Ramayana tells of it.
 func _tell(c: Dictionary, n: int) -> void:
 	_empty(_lore)
 	menu._writing(_lore, c.name, 33, SliceUi.RED).add_theme_font_override("font", SliceUi.title_font())
 	menu._writing(_lore, c.place, 19, SliceUi.INK_SOFT)
-	var tex: Texture2D = load(SliceFilm.file(c.painting))
-	var view: Array = []
-	for card in SliceStory.read("cards").cards.values():
-		if card.picture == c.painting and view.is_empty():
-			view = card.view
-	var pic := Control.new()
-	pic.custom_minimum_size.y = 122
-	pic.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	pic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-	pic.draw.connect(func():
-		var r := Rect2(Vector2(2, 2), pic.size - Vector2(4, 4))
-		pic.draw_texture_rect_region(tex, r, SliceFilm.view(tex, view, view, 0.0, r.size))
-		pic.draw_rect(r, SliceUi.INK, false, 2.0))
-	_lore.add_child(pic)
 	menu._writing(_lore, c.tale, 20)
 	for l in c.lore:
 		var head := Control.new()

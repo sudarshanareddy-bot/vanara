@@ -14,7 +14,6 @@ const ALL := [
 	{"name": "The Burning Grove", "place": "Kishkindha, today Hampi on the Tungabhadra", "at": [76.4935, 15.3565], "wide": 2.4, "sign": "lotus",
 		"tale": "Ravana has carried Sita away. His spy hunts everyone who saw it, and the hunt leads into Kishkindha, the kingdom of the vanaras.",
 		"sure": "Valmiki names Kishkindha. Tradition finds it at Hampi, and shows the forbidden hill there too, Matanga hill.",
-		"painting": "kishkindha",
 		"lore": [
 			["Valmiki", "Kishkindha Kanda 6", "Carried through the sky, Sita sees five vanaras on a hill here. She lets her jewels fall among them, wrapped in golden silk."],
 			["Valmiki", "Kishkindha Kanda 11", "Vali flings a dead demon a whole league, and its blood falls on Matanga's hermitage. Since the sage's curse he may not set foot on that hill, so his brother Sugriva is safe there."],
@@ -26,7 +25,6 @@ const ALL := [
 	{"name": "The Two Brothers", "place": "The ash mound of Nimbapuram, Hampi", "at": [76.485, 15.3405], "wide": 2.4, "god": "ashvins", "gift": "the Ashvins, the divine twins", "shrine": ["the Sister Stones", 76.4775, 15.3385],
 		"tale": "Rama comes to the vanaras for help. It costs Angada his father.",
 		"sure": "Tradition says that Vali's body was burned here. The Sister Stones are our choice for the twin gods.",
-		"painting": "search",
 		"lore": [
 			["Valmiki", "Kishkindha Kanda 15", "Angada's scouts bring word that two princes of Ayodhya have come. His mother Tara begs Vali to make peace. He does not listen."],
 			["Valmiki", "Kishkindha Kanda 17 and 18", "Rama shoots Vali from hiding. Dying, Vali asks if that was just, and Rama answers him. Readers have argued about it for two thousand years."]],
@@ -37,7 +35,6 @@ const ALL := [
 	{"name": "The Long Rain", "place": "Malyavanta hill, Hampi", "at": [76.4905, 15.3283], "wide": 2.4, "god": "indra", "gift": "Indra, lord of storms",
 		"tale": "For four months of rain no army can march. Rama waits on his hill, and the river rises.",
 		"sure": "Tradition says that Rama waited out the rains on this hill.",
-		"painting": "search",
 		"lore": [
 			["Valmiki", "Kishkindha Kanda 27 and 28", "Rama and Lakshmana live in a cave on Prasravana hill for the four months of rain. Rama describes it: clouds like stairs to the sun, frogs like drums."],
 			["Later tradition", "Hampi, to this day", "People show the place on Malyavanta hill, where a temple of Rama stands."]],
@@ -48,7 +45,6 @@ const ALL := [
 	{"name": "The Gathering Host", "place": "Anjanadri hill, Anegundi", "at": [76.4755, 15.3527], "wide": 2.4, "god": "vayu", "gift": "Vayu, the Wind",
 		"tale": "Vanaras come from every mountain. Four armies will search the four quarters of the world, and Angada leads the one that goes south.",
 		"sure": "Local tradition: here Hanuman was born, the son of the Wind.",
-		"painting": "council",
 		"lore": [
 			["Valmiki", "Kishkindha Kanda 37 and 39", "Vanaras come from the whole earth, gold, white, dark as eye-black and red as the morning. Jambavan brings his bears."],
 			["Valmiki", "Kishkindha Kanda 44", "Rama gives Hanuman a ring with his own name on it, as a sign for Sita. Angada leads the party that goes south."],
@@ -60,7 +56,6 @@ const ALL := [
 	{"name": "The Dead Forest", "place": "Hogenakkal falls on the Kaveri", "at": [77.78, 12.12], "wide": 3.0, "god": "varuna", "gift": "Varuna, lord of the waters",
 		"tale": "A sage's curse has killed a whole forest. The search party goes through it without water, and one month is all they have.",
 		"sure": "Valmiki names the Kaveri on the road south. The falls are our choice; his dead forest lies nearer the Vindhya hills.",
-		"painting": "search",
 		"lore": [
 			["Valmiki", "Kishkindha Kanda 48", "The searchers cross a land where trees have neither leaves nor fruit. The sage Kandu lost his ten year old son there, and in his anger he cursed the forest."],
 			["Side story", "An invention of this game", "In Valmiki nobody lifts the curse. Here Angada brings the water back."]],
@@ -71,7 +66,6 @@ const ALL := [
 	{"name": "The Golden Cave", "place": "Krishnapuram, at the foot of the southern hills", "at": [77.55, 9.2], "wide": 2.6, "god": "surya", "gift": "Surya, the Sun", "shrine": ["Suryanar temple, near Kumbakonam", 79.4778, 11.0297],
 		"tale": "A cave without light, and a golden palace inside it. Whoever goes in does not find the way out alone.",
 		"sure": "Local tradition shows the cave here. In Valmiki it lies near the Vindhya hills. The house of the Sun is our invention.",
-		"painting": "hanuman",
 		"lore": [
 			["Valmiki", "Kishkindha Kanda 50", "Birds come out of a dark cave, dripping wet. The thirsty vanaras go in, holding on to one another, for a whole league."],
 			["Valmiki", "Kishkindha Kanda 51 and 52", "Inside lies a golden palace. Svayamprabha, \"she who shines by herself\", feeds them and leads them out with their eyes covered."]],
@@ -82,7 +76,6 @@ const ALL := [
 	{"name": "The Edge of the Sea", "place": "Mahendra mountain and Kanyakumari", "at": [77.6, 8.35], "wide": 2.6, "god": "agni", "gift": "Agni, the Fire", "shrine": ["Arunachala, the hill of fire", 79.07, 12.23],
 		"tale": "The land ends here. Hanuman leaps for Lanka, and Angada must keep the others alive until he returns.",
 		"sure": "Valmiki names Mahendra as the mountain of the leap. The fires on the shore are our invention.",
-		"painting": "hanuman",
 		"lore": [
 			["Valmiki", "Kishkindha Kanda 53 to 63", "The month is over and Sita is not found. Angada sits down on the shore to fast until death. Then Sampati, the old vulture, tells them where she is, and his burned wings grow again."],
 			["Valmiki", "Sundara Kanda 1", "Hanuman presses down on Mount Mahendra. Water bursts from the rock, the trees drop all their flowers, and he leaps for Lanka."]],
@@ -94,7 +87,6 @@ const ALL := [
 	{"name": "The Bridge to Lanka", "place": "Rameswaram and Dhanushkodi", "at": [79.5, 9.145], "wide": 1.5, "god": "ocean", "gift": "Saagara, the Ocean", "shrine": ["Thiruppullani", 78.82, 9.28],
 		"tale": "A hundred yojanas of sea lie between Rama and Sita. The vanaras build a road across it.",
 		"sure": "Valmiki tells of the bridge. Its line of shoals is still there today.",
-		"painting": "council",
 		"lore": [
 			["Valmiki", "Yuddha Kanda 21 and 22", "Three nights Rama waits for the sea to let him pass. When he strings his bow, Saagara, the Ocean, rises and promises to bear a bridge."],
 			["Valmiki", "Yuddha Kanda 22", "Nala builds it in five days, a hundred yojanas long. Angada carries Lakshmana across."],
@@ -107,7 +99,6 @@ const ALL := [
 	{"name": "The Siege of Lanka", "place": "Sigiriya, the lion rock", "at": [80.76, 7.96], "look": [80.6, 7.95], "wide": 2.6, "god": "garuda", "gift": "Garuda, king of the birds", "shrine": ["Nainativu, the serpent island", 79.77, 9.62],
 		"tale": "Angada carries one last offer of peace to Ravana. Then the gates open.",
 		"sure": "Valmiki names Lanka. That Ravana sat on this rock is a story of our own time.",
-		"painting": "angada",
 		"lore": [
 			["Valmiki", "Yuddha Kanda 41", "Angada goes over the wall alone with Rama's last message: give back Sita, or fight. Ravana orders his men to seize him."],
 			["Later tradition", "Ramcharitmanas, Lanka Kanda", "He sets down his foot in Ravana's court, and no champion can move it."],
@@ -120,7 +111,6 @@ const ALL := [
 	{"name": "The Last Battle", "place": "Ritigala hill and the field before Lanka", "at": [80.65, 8.11], "look": [80.95, 7.95], "wide": 2.6, "god": "vishvakarma", "gift": "Vishvakarma, builder of the gods. In the last battle all nine",
 		"tale": "Ravana wakes his brother Kumbhakarna, and the earth shakes under his feet. When he has fallen, only Indrajit and Ravana are left.",
 		"sure": "Later tradition: this hill is a piece of the mountain of herbs that Hanuman carried.",
-		"painting": "ravana",
 		"lore": [
 			["Valmiki", "Yuddha Kanda 66", "The vanaras run from the giant. Angada stops them: have you forgotten who you are? In the end they stand."],
 			["Valmiki", "Yuddha Kanda 107 and 108", "Rama's arrow goes through Ravana's heart. \"Enmity ends with death,\" he says, and lets Vibhishana mourn his brother."]],
@@ -132,7 +122,6 @@ const ALL := [
 	{"name": "The Way Home", "place": "Ayodhya, and home to Kishkindha", "at": [82.2, 26.8], "wide": 4.0, "sign": "diya",
 		"tale": "The war is over. Now everyone must be brought home: Rama to Ayodhya, and Angada to Kishkindha.",
 		"sure": "Valmiki tells of the flight home, over the bridge and Kishkindha to Ayodhya.",
-		"painting": "angada",
 		"lore": [
 			["Valmiki", "Yuddha Kanda 128", "Rama is crowned in Ayodhya. He gives Angada a pair of armlets, set with cat's-eyes and jewels like moonbeams."],
 			["Valmiki", "Uttara Kanda 108", "Years later Sugriva makes Angada king of Kishkindha."]],
