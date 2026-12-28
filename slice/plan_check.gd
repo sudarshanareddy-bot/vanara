@@ -169,6 +169,14 @@ func _guard(what: String, g: Dictionary) -> void:
 		_reach(what, p)
 
 
+## Does he have this god's power in the level?
+func _power(what: String, god: String, at: Array) -> void:
+	var g: Variant = lv.plan.d.gift
+	var lent := lv.missions.any(func(m): return m.d.type == "gift" and m.d.gives == god)
+	if g is String and g != "" and g != god and not lent:
+		_tell(true, "%s needs %s, and this level gives him %s" % [what, SliceGifts.title(god), SliceGifts.title(g)], at)
+
+
 func _task(m: SliceTask, seen: Dictionary) -> void:
 	var d := m.d
 	var what := "The step \"%s\"" % (d.title if d.title != "" else m.id)
@@ -180,10 +188,41 @@ func _task(m: SliceTask, seen: Dictionary) -> void:
 	for g in d.guards:
 		_guard("A guard of " + what.substr(0, 1).to_lower() + what.substr(1), g)
 	match d.type:
+		"carry":
+			for p in d.items:
+				_reach("Something to lift in " + what.to_lower(), p)
+			for p in d.to:
+				_reach("A place in " + what.to_lower(), p)
+			if d.items.size() < d.to.size() and not d.more:
+				_tell(true, "%s has fewer things than places" % what, d.entry)
+		"alike":
+			for r in d.rounds:
+				for p in r.at:
+					_reach("Somebody in " + what.to_lower(), p)
+		"line":
+			_reach("One end of " + what.to_lower(), d.from)
+			_reach("The other end of " + what.to_lower(), d.to)
+		"remedy":
+			for p in d.hurt:
+				_reach("A wounded one in " + what.to_lower(), p)
+		"surge":
+			if lv.sea == null:
+				_tell(true, "%s needs the sea: choose a sea under Land, Sea" % what, d.at)
+			_power(what, "ocean", d.at)
+		"span":
+			if d.gaps.any(func(g): return g > 7.0):
+				_power(what, d.god, d.at)
+		"flight":
+			if d.rings.size() < 2:
+				_tell(true, "%s needs at least two rings" % what, d.entry)
 		"fight":
 			if d.guards.is_empty():
 				_tell(true, "%s has nobody to fight" % what, d.entry)
 		"marks":
+			if d.by != "" and d.by != "blow":
+				_power(what, d.by, d.entry)
+			if d.what in ["dolphin", "boat"] and lv.sea == null:
+				_tell(true, "%s needs the sea: choose a sea under Land, Sea" % what, d.entry)
 			if d.marks.is_empty():
 				_tell(true, "%s has nothing to touch" % what, d.entry)
 			for p in d.marks:

@@ -809,12 +809,12 @@ func _prop(p: Dictionary, builds := true) -> void:
 				var e := TextEdit.new()
 				e.custom_minimum_size.y = 92
 				e.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
-				e.text = str(of.get(p.at, ""))
+				e.text = str(of[p.at] if of is Array else of.get(p.at, ""))
 				e.text_changed.connect(func(): give.call(e.text))
 				_side.add_child(e)
 			else:
 				var e := LineEdit.new()
-				e.text = str(of.get(p.at, ""))
+				e.text = str(of[p.at] if of is Array else of.get(p.at, ""))
 				e.text_changed.connect(func(v): give.call(v))
 				e.text_submitted.connect(func(_v): e.release_focus())
 				_side.add_child(e)

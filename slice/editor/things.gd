@@ -44,7 +44,9 @@ const TOOLS := [
 	["Animals", [["animal:chital", "Spotted deer"], ["animal:blackbuck", "Blackbuck"], ["animal:peacock", "Peacock"], ["animal:macaque", "Monkey"], ["animal:elephant", "Elephant"],
 		["animal:dhole", "Wild dog"], ["animal:myna", "Myna"], ["animal:kite", "Kite"]]],
 	["Story steps", [["stone", "Name stone"], ["step:reach", "Go somewhere"], ["step:fight", "Clear a place"], ["step:gather", "Gather things"], ["step:run", "Timed run"],
-		["step:chase", "Chase"], ["step:escort", "Escort"], ["step:defend", "Defend"], ["step:sneak", "Free captives"], ["step:solve", "Solve a puzzle"]]],
+		["step:chase", "Chase"], ["step:escort", "Escort"], ["step:defend", "Defend"], ["step:sneak", "Free captives"], ["step:solve", "Solve a puzzle"],
+		["step:talk", "Talk to somebody"], ["step:carry", "Carry things"], ["step:strike", "Strike, or use a power"], ["step:alike", "Find the real one"], ["step:line", "Battle line"], ["step:stand", "Hold your ground"],
+		["step:remedy", "Mend with herbs"], ["step:gift", "A god's gift"], ["step:span", "Cross the broken bridge"], ["step:surge", "Part the sea"], ["step:flight", "Fly with Garuda"]]],
 ]
 ## How the list on the left is laid out: branches, and what each opens into (names from TOOLS).
 const TREE := [
@@ -56,7 +58,13 @@ const TREE := [
 	["Goals and puzzles", ["Start and finish", "Story steps", "Puzzle pieces", "Camera areas", "Chests", "Things to throw", "Notes"]],
 ]
 const FOES := [["warrior", "Warrior"], ["scout", "Scout"], ["archer", "Archer"], ["brute", "Brute"], ["sorcerer", "Sorcerer"], ["ghoul", "Ghoul"]]
-const STEP_NAMES := {"reach": "Go somewhere", "fight": "Clear a place", "marks": "Gather or run", "chase": "Chase", "escort": "Escort", "defend": "Defend", "sneak": "Free captives", "solve": "Solve a puzzle"}
+const STEP_NAMES := {"reach": "Go somewhere", "fight": "Clear a place", "marks": "Gather or run", "chase": "Chase", "escort": "Escort", "defend": "Defend", "sneak": "Free captives", "solve": "Solve a puzzle",
+	"talk": "Talk to somebody", "carry": "Carry things", "alike": "Find the real one", "line": "Battle line", "stand": "Hold your ground", "remedy": "Mend with herbs", "gift": "A god's gift", "span": "Cross the broken bridge", "surge": "Part the sea", "flight": "Fly with Garuda"}
+const LIFTED := [["sack", "Sacks"], ["jar", "Jars"], ["water", "Water jars"], ["honey", "Honey"], ["flower", "Flowers"], ["sandalwood", "Sandalwood"], ["timber", "Timber"], ["block", "Stone blocks"], ["weight", "Golden weights"], ["rope", "Coils of rope"], ["jewel", "Jewels"], ["nest", "Nests"], ["chick", "Eagle chicks"], ["turtle", "Turtles"], ["diya", "Small lamps"], ["flame", "Flames"]]
+const TOUCHED := [["garland", "Garlands"], ["mango", "Mango baskets"], ["flower", "Flowers"], ["herb", "Herbs"], ["honeycomb", "Honeycombs"], ["scared", "Frightened vanaras"], ["sleepers", "Sleeping vanaras"], ["dolphin", "Dolphins in nets"], ["cage", "Cages"], ["pen", "Animal pens"],
+	["post", "Mooring posts"], ["wedge", "Wedges"], ["timber", "Timber"], ["chain", "Chains"], ["thorns", "Thorns"], ["thread", "Cords of shadow"], ["seal", "Golden seals"], ["black_altar", "Black altars"], ["drum", "War drums"], ["pool", "Black pools"], ["boat", "Raiding boats"], ["siege_ladder", "Siege ladders"], ["diya", "Small lamps"], ["brazier", "Fire bowls"], ["campfire", "Cold campfires"]]
+## Places of a step that are only points: list in the file -> [what one is called, where its x stands, colour]
+const STEP_POINTS := {"items": ["Thing to lift", 0, "story"], "to": ["Where it belongs", 0, "piece"], "rings": ["Ring in the air", 0, "piece"], "hurt": ["Somebody wounded", 0, "story"], "plants": ["Herb to gather", 1, "plant"]}
 const COLOURS := {"land": Color("c9a26a"), "water": Color("63c7e8"), "plant": Color("7ddc6b"), "stone": Color("d9d2c4"), "foe": Color("ff5a40"), "animal": Color("ffd98a"), "story": Color("ffc24a"), "burnt": Color("b06a50"), "note": Color("fff4dc"), "piece": Color("ff9ad0"), "view": Color("b9a4ff")}
 
 
@@ -605,12 +613,17 @@ static func link(a: Thing, b: Thing) -> String:
 ## Every place a step names, so that all of it moves together.
 static func places_of(s: Dictionary) -> Array:
 	var out := []
-	for k in ["area", "entry", "at", "drum", "ends"]:
-		if s.get(k) is Array and s[k].size() >= 2:
+	for k in ["area", "entry", "at", "drum", "ends", "from", "to"]:
+		if s.get(k) is Array and s[k].size() >= 2 and not s[k][0] is Array:
 			out.append([s[k], 0])
-	for k in ["clear", "hides", "fires", "stakes", "marks", "path"]:
+	for k in ["clear", "hides", "fires", "stakes", "marks", "path", "items", "rings", "hurt"]:
 		out.append_array(_places(s.get(k, [])))
-	for k in ["trees", "rocks", "boughs"]:
+	if s.type == "carry":
+		out.append_array(_places(s.to))
+	for r in s.get("rounds", []):
+		out.append_array(_places(r.at))
+		out.append_array(_places(r.get("foes", []), 1))
+	for k in ["trees", "rocks", "boughs", "plants"]:
 		out.append_array(_places(s.get(k, []), 1))
 	for b in s.get("boughs", []):
 		out.append([b, 3])
@@ -626,6 +639,17 @@ static func places_of(s: Dictionary) -> Array:
 
 static func step_name(s: Dictionary) -> String:
 	return s.title if s.title != "" else STEP_NAMES.get(s.type, "Step")
+
+
+static func _gods() -> Array:
+	return SliceGifts.book().keys().filter(func(g): return g != "about").map(func(g): return [g, SliceGifts.title(g)])
+
+
+static func _called(list: Array, id: String) -> String:
+	for q in list:
+		if q[0] == id:
+			return q[1]
+	return id.replace("_", " ").capitalize()
 
 
 static func _step(out: Array, d: Dictionary, k: int) -> void:
@@ -646,7 +670,8 @@ static func _step(out: Array, d: Dictionary, k: int) -> void:
 		"fight":
 			props += [more("Add a rakshasa", "guard")]
 		"marks":
-			props += [num("Seconds (0: no hurry)", s, "secs", 0.0, 180.0, 1.0), pick("What to touch", s, "what", [["garland", "Garlands"], ["mango", "Mango baskets"]]), more("Add one more", "mark")]
+			props += [num("Seconds (0: no hurry)", s, "secs", 0.0, 180.0, 1.0), pick("What it is", s, "what", TOUCHED),
+				pick("How", s, "by", [["", "Touch it"], ["blow", "Strike it"]] + _gods()), num("Blows for each", s, "blows", 1.0, 8.0, 1.0), num("Seconds of holding E (0: a touch)", s, "hold", 0.0, 5.0, 0.5), more("Add one more", "mark")]
 		"chase":
 			props += [pick("Who runs", s, "kind", FOES), num("Blows to bring him down", s, "blows", 1.0, 8.0, 1.0), num("How fast he is", s, "pace", 3.5, 5.4, 0.1), text("He shouts", s, "says"), more("Add a point to his way", "path"), more("Somebody bars the way", "ambush")]
 		"escort":
@@ -655,10 +680,49 @@ static func _step(out: Array, d: Dictionary, k: int) -> void:
 			props += [text("Name of the thing", s, "name"), pick("What it is", s, "what", [["lamp", "A tall lamp"], ["stone", "A holy stone"], ["hut", "Something already there"]]), num("How much it can take", s, "hp", 80.0, 900.0, 20.0), num("Seconds between waves", s, "every", 8.0, 90.0, 1.0), more("Add a wave", "wave")]
 		"solve":
 			props += [_needs(s)]
+		"talk":
+			var who: Array = [["angada", "Angada"]]
+			for w in SliceStory.read("people"):
+				if w != "about" and w != "angada":
+					who.append([w, SliceStory.read("people")[w].name])
+			for i in s.lines.size():
+				props += [pick("%d. Who speaks" % (i + 1), s.lines[i], 0, who), text("What is said", s.lines[i], 1, true)]
+			props += [more("One more line", "say"), more("Take the last line away", "unsay")]
+		"carry":
+			props += [pick("What is carried", s, "what", LIFTED), pick("What becomes of it", s, "makes", [["", "It stays where it was laid"], ["steps", "Stones to climb on"], ["stack", "They lie one on the other"], ["pyre", "A pyre"], ["fire", "A great fire"], ["float", "It drifts away on the pond"], ["sea", "It swims away in the sea"]]),
+				tick("One place after the other", s, "in_order"), num("How fast he walks with it", s, "pace", 0.4, 1.0, 0.05), num("Seconds until a flame dies (0: never)", s, "fades", 0.0, 90.0, 1.0), more("One more thing and its place", "load")]
+		"alike":
+			props += [pick("Who they look like", s, "look", [["runner", "Young vanara"], ["chapala", "Chapala"], ["hanuman", "Hanuman"], ["jambavan", "Jambavan"], ["chest", "Chests"]]), text("What E says", s, "verb"), text("Told when he is right", s, "right"), text("Told when he is wrong", s, "wrong")]
+			for i in s.rounds.size():
+				props += [pick("Round %d: how the false ones show" % (i + 1), s.rounds[i], "sign", [["shadow", "They throw no shadow"], ["smoke", "Smoke at their feet"], ["eyes", "They never look at him"], ["shy", "Only the right one looks away"]]), more("One more in round %d" % (i + 1), "figure:%d" % i)]
+			props.append(more("One more round", "round"))
+		"line":
+			props += [num("How many must fall", s, "need", 4.0, 40.0, 1.0), num("How many at a time", s, "most", 1.0, 8.0, 1.0), num("How wide", s, "wide", 6.0, 24.0, 1.0, " m"), more("Add a rakshasa", "guard")]
+		"stand":
+			props += [num("How many tries he must withstand", s, "tries", 1.0, 12.0, 1.0), num("How quick they are", s, "quick", 0.5, 2.0, 0.1)]
+			for i in s.who.size():
+				props += [text("%d. Name" % (i + 1), s.who[i], 0), pick("Who he is", s.who[i], 1, [["runner", "Vanara"]] + FOES.filter(func(q): return SlicePlan.RAKSHASAS.has(q[0]))), text("What he says", s.who[i], 2)]
+			props.append(more("One more who tries", "rival"))
+		"remedy":
+			props += [text("The healer's name", s, "name"), text("Says at first", s, "says", true), text("Says when it is ground", s, "learns", true), text("Says at the end", s, "thanks", true), more("One more wounded", "wounded")]
+		"gift":
+			props += [pick("Which god", s, "gives", _gods()), text("What Angada says", s, "says", true)]
+		"span":
+			for i in s.decks.size():
+				props.append(num("Part %d that still stands" % (i + 1), s.decks, i, 3.0, 14.0, 0.5, " m"))
+				if i < s.gaps.size():
+					props.append(num("Gap %d (more than 7 needs Vayu)" % (i + 1), s.gaps, i, 3.0, 9.0, 0.2, " m"))
+			props += [num("How high", s, "high", 1.5, 8.0, 0.2, " m"), num("How wide", s, "wide", 2.5, 7.0, 0.1, " m"), more("One more gap", "gap")]
+		"surge":
+			for i in s.arms.size():
+				props += [num("Water %d: how far along the way" % (i + 1), s.arms[i], 0, 11.0, 80.0, 1.0, " m"), num("Water %d: half its width" % (i + 1), s.arms[i], 1, 2.0, 8.0, 0.5, " m")]
+			props.append(more("One more arm of the sea", "arm"))
+		"flight":
+			props += [num("Seconds between arrows from below (0: none)", s, "bolts", 0.0, 12.0, 0.5), pick("Garuda", s, "guide", [["garuda", "Flies ahead"], ["", "Only his wings"]]), more("One more ring", "ring")]
 		"sneak":
 			props += [more("Add a guard", "guard"), more("Add a captive", "captive"), more("Add hiding ferns", "hide"), num("Seconds until a guard calls for help", s, "cry", 0.5, 6.0, 0.1)]
 	end.append(more("Opens…", "opens"))
-	var t := _make(out, key, step_name(s), "story", s.entry if s.type != "defend" else s.at, 0, d.tasks, s, props + end)
+	var t := _make(out, key, step_name(s), "story", s.at if s.type in ["defend", "span", "surge"] else s.entry, 0, d.tasks, s, props + end)
 	t.along = places_of(s).filter(func(p): return not (is_same(p[0], t.arr) and p[1] == t.i))
 	t.ring = s.area[2]
 	t.tip = "Drag it to move the whole step"
@@ -670,9 +734,27 @@ static func _step(out: Array, d: Dictionary, k: int) -> void:
 		return q
 	for i in s.get("marks", []).size():
 		var m: Array = s.marks[i]
-		part.call("marks/%d" % i, "%s %d" % ["Garland" if s.what == "garland" else "Basket", i + 1], m, 0, s.marks, "story", [num("How high up", m, 2, 0.0, 14.0, 0.5, " m")]).builds = true
+		part.call("marks/%d" % i, "%s %d" % [{"garland": "Garland", "mango": "Basket"}.get(s.what, _called(TOUCHED, s.what)), i + 1], m, 0, s.marks, "story", [num("How high up", m, 2, 0.0, 14.0, 0.5, " m")]).builds = true
 	for i in s.get("path", []).size():
 		part.call("path/%d" % i, "Point %d of the way" % (i + 1), s.path[i], 0, s.path)
+	for name_ in STEP_POINTS:
+		if s.get(name_) is Array and not s[name_].is_empty() and s[name_][0] is Array:
+			for i in s[name_].size():
+				var p: Array = s[name_][i]
+				var more_ := []
+				if name_ == "rings" or name_ == "to":
+					more_.append(num("How high up", p, 2, 0.0 if name_ == "to" else 2.0, 30.0, 0.5, " m"))
+				part.call("%s/%d" % [name_, i], "%s %d" % [STEP_POINTS[name_][0], i + 1], p, STEP_POINTS[name_][1], s[name_] if name_ != "plants" else null, STEP_POINTS[name_][2], more_).builds = true
+	for r in s.get("rounds", []).size():
+		for i in s.rounds[r].at.size():
+			part.call("rounds/%d/%d" % [r, i], "Round %d" % (r + 1), s.rounds[r].at[i], 0, s.rounds[r].at if s.rounds[r].at.size() > 2 else null)
+	if s.type == "line":
+		part.call("from", "Where his side stands", s.from, 0, null)
+		part.call("to", "Where theirs stands", s.to, 0, null, "foe")
+	if s.type in ["span", "surge"]:
+		t.turn = [s, "yaw"]
+		t.along += [[s.entry, 0]] if not t.along.any(func(p): return is_same(p[0], s.entry)) else []
+		t.tip = "The arrow is the way he goes. Drag it to move all of it"
 	if s.type in ["chase", "escort"]:
 		part.call("at", "Where he waits", s.at, 0, null).small = false
 	for i in s.get("ambush", []).size():
@@ -865,6 +947,29 @@ static func _new_step(d: Dictionary, kind: String, at: Vector2) -> String:
 		"sneak":
 			s.merge({"title": "Quietly now", "goal": "Free the captives", "entry": _p(at, 0, -12), "area": _p(at) + [11.0], "clear": [_p(at) + [6.0]], "captives": [{"at": _p(at, 0, 2), "yaw": 180, "name": "Vanara", "says": "You came! I knew somebody would."}],
 				"guards": [{"kind": "warrior", "beat": [_p(at, -5, -3), _p(at, 5, -3)]}, {"kind": "scout", "beat": [_p(at, 6, 4), _p(at, -5, 6)]}], "hides": [_p(at, -7, -5) + [1.7], _p(at, 7, -5) + [1.7], _p(at, -7, 5) + [1.7], _p(at, 4, 8) + [1.7]]}, true)
+		"talk":
+			s.merge({"title": "A word", "goal": "Listen", "area": _p(at) + [3.0], "lines": [["soldier", "Prince, the road ahead is watched."], ["angada", "Then we go round it."]]}, true)
+		"carry":
+			s.merge({"title": "Bring them together", "goal": "Bring them together", "what": "sack", "area": _p(at) + [12.0], "items": [_p(at, -8, 3), _p(at, 8, 4), _p(at, 0, 10)], "to": [_p(at, -1.5, 0) + [0.0], _p(at, 0, 1.5) + [0.0], _p(at, 1.5, 0) + [0.0]]}, true)
+		"strike":
+			s.merge({"type": "marks", "what": "post", "by": "blow", "blows": 2, "title": "Break them", "goal": "Break the posts", "marks": [_p(at, -5, 4), _p(at, 5, 4), _p(at, 0, 9)]}, true)
+		"alike":
+			s.merge({"title": "The true face", "goal": "Find the real one", "rounds": [{"at": [_p(at, -3, 4), _p(at, 0, 5), _p(at, 3, 4)], "sign": "shadow", "foes": [["scout"] + _p(at, 0, 12)]}]}, true)
+		"line":
+			s.merge({"title": "The line", "goal": "Push the enemy line back", "area": _p(at) + [14.0], "from": _p(at, 0, -4), "to": _p(at, 0, 30)}, true)
+		"stand":
+			s.merge({"title": "Hold your ground", "goal": "Stand firm", "tries": 4, "area": _p(at) + [3.0], "clear": [_p(at) + [8.0]], "who": [["Rakshasa", "warrior", "Out of the way!"], ["Rakshasa", "brute", "I will lift you like a leaf."]]}, true)
+		"remedy":
+			s.merge({"title": "The healer", "goal": "Help the healer", "area": _p(at, 0, 2) + [5.0], "makes": "salve", "hurt": [_p(at, -4, 3) + [90.0], _p(at, 4, 3) + [270.0]], "plants": [["k_neem"] + _p(at, -12, 8) + [8.0], ["k_banana"] + _p(at, 11, 8) + [3.0]],
+				"says": "Bring me neem and a banana leaf, quickly.", "learns": "Neem to clean the wound, the leaf to keep it cool.", "thanks": "They will walk again."}, true)
+		"gift":
+			s.merge({"title": "The place of prayer", "goal": "Pray", "gives": d.gift if d.get("gift", "") else "vayu", "area": _p(at, 0, 2) + [4.0]}, true)
+		"span":
+			s.merge({"title": "The broken bridge", "goal": "Cross the broken bridge", "at": _p(at), "yaw": 0.0, "decks": [5.0, 5.0], "gaps": [7.6]}, true)
+		"surge":
+			s.merge({"title": "Where the sea stands", "goal": "Go through the sea", "at": _p(at), "yaw": 0.0, "arms": [[12.0, 4.0]], "digs": true}, true)
+		"flight":
+			s.merge({"title": "On Garuda's wings", "goal": "Fly through the rings", "guide": "garuda", "area": _p(at) + [4.0], "clear": [_p(at) + [6.0]], "rings": [_p(at, 0, 12) + [8.0], _p(at, 8, 24) + [11.0], _p(at, 18, 30) + [12.0], _p(at, 26, 22) + [9.0]]}, true)
 	for m in s.get("marks", []):
 		m.append(0.0) # on the ground
 	var made := SliceTask.open(s)
@@ -880,6 +985,10 @@ static func _new_step(d: Dictionary, kind: String, at: Vector2) -> String:
 static func add_to(d: Dictionary, t: Thing, what: String) -> String:
 	var s: Dictionary = t.item if t.item is Dictionary else {}
 	var at := t.at()
+	if what.begins_with("figure:"):
+		var r := int(what.get_slice(":", 1))
+		s.rounds[r].at.append(_p(Vector2(s.rounds[r].at.back()[0], s.rounds[r].at.back()[1]), 2.6))
+		return "%s/rounds/%d/%d" % [t.key, r, s.rounds[r].at.size() - 1]
 	match what:
 		"point":
 			var k := int(t.key.get_slice("/", 1))
@@ -933,6 +1042,34 @@ static func add_to(d: Dictionary, t: Thing, what: String) -> String:
 		"again":
 			t.list.append([t.arr[0]] + _p(at, 2.0, 1.0))
 			return t.key.get_base_dir() + "/%d" % (t.list.size() - 1)
+		"say":
+			s.lines.append(["angada", "..."])
+		"unsay":
+			if s.lines.size() > 1:
+				s.lines.pop_back()
+		"load":
+			s.items.append(_p(at, -6.0 + s.items.size() * 2.0, 7.0))
+			s.to.append(_p(at, s.to.size() * 1.5 - 3.0, -1.5) + [0.0])
+			return "%s/items/%d" % [t.key, s.items.size() - 1]
+		"round":
+			s.rounds.append({"at": [_p(at, -3, 8), _p(at, 0, 9), _p(at, 3, 8)], "sign": "smoke", "foes": [["scout"] + _p(at, 0, 15)]})
+			return "%s/rounds/%d/0" % [t.key, s.rounds.size() - 1]
+		"rival":
+			s.who.append(["Rakshasa", "warrior", ""])
+		"wounded":
+			s.hurt.append(_p(at, s.hurt.size() * 2.0 - 4.0, 6.0) + [0.0])
+			return "%s/hurt/%d" % [t.key, s.hurt.size() - 1]
+		"gap":
+			s.gaps.append(7.6)
+			s.decks.append(5.0)
+		"arm":
+			s.arms.append([s.arms.back()[0] + s.arms.back()[1] + 14.0, 4.0])
+		"ring":
+			var a: Array = s.rings.back()
+			var b: Array = s.rings[-2] if s.rings.size() > 1 else [a[0], a[1] - 12.0]
+			var on := (Vector2(a[0], a[1]) - Vector2(b[0], b[1])).normalized() * 12.0
+			s.rings.append(_p(Vector2(a[0], a[1]) + on) + [a[2]])
+			return "%s/rings/%d" % [t.key, s.rings.size() - 1]
 		"captive":
 			s.captives.append({"at": _p(at, s.captives.size() * 3.0 - 3.0, 14.0), "yaw": 180, "name": "Vanara", "says": "Thank you!"})
 			return "%s/captives/%d" % [t.key, s.captives.size() - 1]

@@ -127,6 +127,11 @@ func _init(of: SlicePlan) -> void:
 			heights[j * (wide + 1) + i] = _shape(x0 + i, z0 + j)
 	for c in plan.d.channels:
 		_channel(c)
+	for t in plan.d.tasks:
+		if t is Dictionary and t.get("digs", false): # a step "surge" from the level builder brings its own water
+			for a in t.arms:
+				var on: Vector2 = Vector2(t.at[0], t.at[1]) + Vector2(sin(deg_to_rad(t.yaw)), cos(deg_to_rad(t.yaw))) * a[0]
+				_channel([on.x, on.y, t.yaw, a[1]])
 	SliceShape.lay(self)
 	SliceLines.lay(self)
 	SliceShape.soften(self)
