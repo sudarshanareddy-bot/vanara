@@ -10,6 +10,8 @@ var lv: SliceLevel
 func run(from: Node, level: SliceLevel) -> void:
 	t = from
 	main = from.main
+	if "look" in OS.get_cmdline_user_args():
+		RenderingServer.render_loop_enabled = false
 	SlicePlan.dir = "user://pieces_levels_%d/" % OS.get_process_id()
 	if not _playing:
 		_wipe(SlicePlan.dir)
@@ -108,6 +110,18 @@ func _to(x: float, z: float) -> void:
 	lv.hero.mover.place(lv.ground([x, z]))
 	lv.hero.position = lv.hero.mover.pos
 	await t._frames(8)
+
+
+## With the word "look" (and a picture card, not --headless) what he sees now is kept in shots/look.
+func _see(what: String) -> void:
+	if not "look" in OS.get_cmdline_user_args():
+		return
+	DirAccess.make_dir_recursive_absolute("res://shots/look")
+	RenderingServer.render_loop_enabled = true # nothing is drawn between two pictures: a computer without a card is slow
+	for i in 3:
+		await RenderingServer.frame_post_draw
+	RenderingServer.render_loop_enabled = false
+	t.get_viewport().get_texture().get_image().save_jpg("res://shots/look/%s.jpg" % what, 0.9)
 
 
 func _kind(kind: String, k := 0) -> Dictionary:
