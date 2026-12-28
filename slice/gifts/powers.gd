@@ -1040,7 +1040,7 @@ func _surge() -> SliceSurge:
 func _plan_ocean(h: SliceHero) -> void:
 	aim.point(REACH.ocean, 1.0)
 	_band = {}
-	if _surge():
+	if _surge() or not _bay().is_empty():
 		return
 	if not by_sea(h.position):
 		aim.ok = false
@@ -1073,6 +1073,11 @@ func _plan_ocean(h: SliceHero) -> void:
 var _band := {}
 
 
+## The bay whose water he would move here (bay.gd).
+func _bay() -> Dictionary:
+	return lv.pieces.tide.here(lv.hero.position) if lv.pieces else {}
+
+
 func _show_ocean(h: SliceHero) -> void:
 	if not _band.is_empty():
 		aim.area("lane", _band.from, {"far": _band.far, "wide": TIDE_HALF * 2.0}, _band.way)
@@ -1084,6 +1089,10 @@ func _show_ocean(h: SliceHero) -> void:
 
 func _cast_ocean(h: SliceHero) -> bool:
 	lv.audio.play_at("ward", h.position, 1.0, 0.6)
+	if _band.is_empty() and _surge() == null:
+		lv.pieces.tide.call_(_bay())
+		wait["ocean"] = 2.6
+		return true
 	if _band.is_empty():
 		used.emit("ocean", h.position, aim.dir, 9.0)
 		return true

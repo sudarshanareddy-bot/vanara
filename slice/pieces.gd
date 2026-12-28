@@ -72,10 +72,12 @@ const FIRST := {
 	"chest": {"holds": {"hardwood": 2, "rope": 2, "iron": 1}},
 	"sign": {"says": "The way"},
 	"dark": {"wide": 10.0},
+	"bay": {"far": 36.0, "wide": 40.0, "low": -5.5, "secs": 20.0},
+	"beast": {"size": 1.0, "rings": 2, "blows": 2},
 	"cave": {"wide": 13.5, "high": 9.5, "door": 6.0, "tall": 5.0, "walls": true},
 }
 const ALL := {"id": "", "kind": "", "at": [0, 0], "yaw": 180.0, "opens": [], "needs": "all"}
-const SIGNS := ["plate", "lever", "sunstone", "pillar", "mill", "fire", "spring", "basin", "bed"] ## these can open others
+const SIGNS := ["plate", "lever", "sunstone", "pillar", "mill", "fire", "spring", "basin", "bed", "bay", "beast"] ## these can open others
 const OPENED := ["gate", "door", "fire", "spring", "chest", "basin", "bed", "root"] ## these can be opened by others
 const PILLAR_R := 2.8 ## so near lightning must strike a bronze pillar
 
@@ -83,6 +85,7 @@ const PILLAR_R := 2.8 ## so near lightning must strike a bronze pillar
 var lv: SliceLevel
 var list: Array = [] ## of dictionaries: d (as in the file), id, kind, at, yaw, on, and what its kind needs
 var cave: SliceCaveMouth ## the first cave
+var tide: SliceBay ## the Ocean moves the water of a whole bay (bay.gd)
 var ghost := false ## only shapes to be looked at: nothing here is solid
 var _named := {}
 var _from := {} ## name -> names of those that open it
@@ -91,6 +94,7 @@ var _roused := {}
 
 func setup(level: SliceLevel) -> void:
 	lv = level
+	tide = SliceBay.new(self)
 	for q in lv.plan.d.pieces:
 		_add(q)
 	for x: Dictionary in lv.plan.d.pieces + lv.plan.d.camps + lv.missions.map(func(m): return m.d):
@@ -496,6 +500,14 @@ func _make_root(p: Dictionary, n: Node3D, d: Dictionary) -> void:
 
 
 ## A gate of beams between two posts, that sinks into the ground.
+func _make_bay(_p: Dictionary, _n: Node3D, _d: Dictionary) -> void:
+	pass
+
+
+func _make_beast(p: Dictionary, n: Node3D, _d: Dictionary) -> void:
+	SliceBay.make(self, p, n)
+
+
 func _make_gate(p: Dictionary, frame: Node3D, d: Dictionary) -> void:
 	var gate := _posts(p, frame, d)
 	var wide: float = d.wide
@@ -809,6 +821,8 @@ func _process(dt: float) -> void:
 	for p in list:
 		if has_method("_tick_" + p.kind):
 			call("_tick_" + p.kind, p, dt)
+	if not all("bay").is_empty():
+		tide.tick(dt)
 	for id in _from:
 		if lv.plan.camps.has(id) and not _roused.has(id) and asked(id):
 			_roused[id] = true

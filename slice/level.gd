@@ -3056,6 +3056,8 @@ func hero_strike(h: SliceHero, c: Dictionary) -> void:
 	gifts.struck(h, c)
 	traps.struck(h, c)
 	devotion.struck(h, c)
+	if pieces:
+		pieces.tide.struck(h, c)
 	for m in missions:
 		if not m.done and not m.waits():
 			m.struck(h, c)

@@ -28,7 +28,7 @@ const TOOLS := [
 		["building:doorway", "Carved doorway"], ["building:carved_base", "Carved temple base"], ["building:pillar_yali", "Lion-beast pillar"], ["building:lion_seated", "Seated lion"], ["building:hero_stone", "Hero stone"]]],
 	["Lanka", [["building:round_ruin", "Round ruin"], ["building:guardian", "Gate guardian"], ["building:split_gate", "Split gateway"], ["building:lanka_wall", "City wall"], ["building:lanka_gate", "City gate"], ["building:lanka_tower", "Seven-storey palace"],
 		["building:lanka_house_a", "Lanka house, small"], ["building:lanka_house_b", "Lanka house, long"], ["building:lanka_house_c", "Lanka house, tall"], ["building:lanka_hall", "Pillared hall"], ["building:lion_guard", "Lion guard"], ["building:naga", "Serpent rail"], ["building:palace_tower", "Palace tower"], ["building:lanka_temple", "Great temple"]]],
-	["Puzzle pieces", [["piece:plate", "Stone plate to stand on"], ["piece:lever", "Lever"], ["piece:mirror", "Mirror"], ["piece:sunstone", "Sun stone"], ["piece:pillar", "Bronze pillar for lightning"], ["piece:mill", "Windmill"], ["piece:basin", "Dry basin"], ["piece:bed", "Dry stream"], ["piece:root", "Dry root"],
+	["Puzzle pieces", [["piece:plate", "Stone plate to stand on"], ["piece:lever", "Lever"], ["piece:mirror", "Mirror"], ["piece:sunstone", "Sun stone"], ["piece:pillar", "Bronze pillar for lightning"], ["piece:mill", "Windmill"], ["piece:basin", "Dry basin"], ["piece:bed", "Dry stream"], ["piece:root", "Dry root"], ["piece:bay", "Bay the sea can leave"], ["piece:beast", "Chained sea beast"],
 		["piece:gate", "Gate"], ["piece:door", "Stone door"], ["piece:veil", "False wall"], ["piece:spring", "Black spring"], ["piece:smoke", "Bank of smoke"], ["piece:block", "Stone block"], ["piece:sign", "Signpost"], ["piece:dark", "Dark place"]]],
 	["Camera areas", [["view:side", "From the side, 2D"], ["view:above", "From above"], ["view:behind", "Low behind him"]]],
 	["Chests", [["piece:chest", "Chest"]]],
@@ -566,6 +566,7 @@ static func _new_piece(d: Dictionary, kind: String, look: String, at: Vector2) -
 
 const PIECE_TIPS := {
 	"plate": "Angada, or his twin, stands on it. Use Opens to choose what it opens", "lever": "He pulls it with E. Use Opens to choose what it opens", "mirror": "Turn it with the ring: the arrow is where the light leaves it. He turns it with E",
+	"bay": "Saagara empties it, and brings the sea back as a wave. Place it at the middle of the shore, the arrow pointing from the sea to the land", "beast": "Place it on the sea floor inside a bay. Its rings are broken while the sea is away, and the wave sets it free",
 	"sunstone": "Surya's light wakes it, straight or over mirrors", "basin": "Varuna's rain fills it. Full, it runs over and fills or opens what it leads to", "bed": "Dry until it rains there, or until a basin leads to it. Then it is a stream to its other end", "root": "Dry until it rains there. Then it grows to its other end, and he can walk up it", "pillar": "Indra's lightning charges it. Through water one stroke reaches every pillar that stands in the same water", "mill": "Vayu's wind turns it",
 	"gate": "It sinks into the ground when what leads to it is done", "door": "It sinks into the ground when what leads to it is done", "veil": "Surya's light shows that it is not there", "spring": "Surya's light clears it. If something leads to it, a stone lid lies on it until that is done",
 	"smoke": "Vayu's wind blows it away", "block": "To climb and stand on. Raise it, and it hangs over the ground", "sign": "It points where the arrow does", "dark": "Night inside this ring, so that Surya's light is needed", "boat": "Put it on water. Vayu's wind drives it to its other end",
@@ -587,6 +588,8 @@ static func _piece(out: Array, d: Dictionary, k: int) -> void:
 		"veil", "gate", "door": props.append(num("How wide", p, "wide", 2.0, 14.0, 0.5, " m"))
 		"smoke": props += [num("How wide, each way", p, "wide", 2.0, 14.0, 0.5, " m"), num("How deep, each way", p, "deep", 1.0, 14.0, 0.5, " m")]
 		"block": props += [num("How wide", p, "wide", 0.5, 40.0, 0.5, " m"), num("How deep", p, "deep", 0.5, 40.0, 0.5, " m"), num("How high", p, "high", 0.2, 14.0, 0.1, " m"), num("Raised above the ground", p, "up", 0.0, 20.0, 0.1, " m"), tick("A roof: not drawn while he is under it", p, "roof")]
+		"bay": props += [num("How far out", p, "far", 15.0, 60.0, 1.0, " m"), num("How wide", p, "wide", 15.0, 70.0, 1.0, " m"), num("How deep the sea sinks", p, "low", -9.0, -3.0, 0.1, " m"), num("How long it stays away", p, "secs", 8.0, 60.0, 1.0, " s")]
+		"beast": props += [num("How large", p, "size", 0.6, 2.5, 0.1), num("Rings", p, "rings", 1, 6, 1), num("Blows for each ring", p, "blows", 1, 8, 1)]
 		"dark": props.append(num("How wide", p, "wide", 3.0, 40.0, 0.5, " m"))
 		"cave": props += [num("How wide", p, "wide", 8.0, 24.0, 0.5, " m"), num("How high", p, "high", 6.0, 16.0, 0.5, " m"), num("Width of its mouth", p, "door", 3.0, 9.0, 0.5, " m")]
 		"bed": props.append(num("How wide", p, "wide", 1.0, 10.0, 0.5, " m"))

@@ -94,7 +94,7 @@ const ALL := [
 		"levels": [
 			{"name": "Rama and the Ocean", "parts": ["c4_50_message", "c4_52_anger"], "at": [79.22, 9.3]},
 			{"name": "The Smallest Builder", "parts": ["c4_53_quarry", "c4_54_plan", "c4_56_squirrel"], "at": [79.42, 9.17]},
-			{"name": "The Chained Sea Beasts", "parts": ["c4_58_whirlpool"], "at": [79.58, 9.12]},
+			{"name": "The Chained Sea Beasts", "parts": ["c4_57_sea_beasts", "c4_58_whirlpool"], "at": [79.58, 9.12]},
 			{"name": "The Far Shore", "parts": ["c4_60_shore"], "at": [79.8, 9.07]}]},
 	{"name": "The Siege of Lanka", "place": "Sigiriya, the lion rock", "at": [80.76, 7.96], "look": [80.6, 7.95], "wide": 2.6, "god": "garuda", "gift": "Garuda, king of the birds", "shrine": ["Nainativu, the serpent island", 79.77, 9.62],
 		"tale": "Angada carries one last offer of peace to Ravana. Then the gates open.",
