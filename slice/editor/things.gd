@@ -28,7 +28,7 @@ const TOOLS := [
 		["building:doorway", "Carved doorway"], ["building:carved_base", "Carved temple base"], ["building:pillar_yali", "Lion-beast pillar"], ["building:lion_seated", "Seated lion"], ["building:hero_stone", "Hero stone"]]],
 	["Lanka", [["building:round_ruin", "Round ruin"], ["building:guardian", "Gate guardian"], ["building:split_gate", "Split gateway"], ["building:lanka_wall", "City wall"], ["building:lanka_gate", "City gate"], ["building:lanka_tower", "Seven-storey palace"],
 		["building:lanka_house_a", "Lanka house, small"], ["building:lanka_house_b", "Lanka house, long"], ["building:lanka_house_c", "Lanka house, tall"], ["building:lanka_hall", "Pillared hall"], ["building:lion_guard", "Lion guard"], ["building:naga", "Serpent rail"], ["building:palace_tower", "Palace tower"], ["building:lanka_temple", "Great temple"]]],
-	["Puzzle pieces", [["piece:plate", "Stone plate to stand on"], ["piece:lever", "Lever"], ["piece:mirror", "Mirror"], ["piece:sunstone", "Sun stone"], ["piece:pillar", "Bronze pillar for lightning"], ["piece:mill", "Windmill"],
+	["Puzzle pieces", [["piece:plate", "Stone plate to stand on"], ["piece:lever", "Lever"], ["piece:mirror", "Mirror"], ["piece:sunstone", "Sun stone"], ["piece:pillar", "Bronze pillar for lightning"], ["piece:mill", "Windmill"], ["piece:basin", "Dry basin"], ["piece:bed", "Dry stream"], ["piece:root", "Dry root"],
 		["piece:gate", "Gate"], ["piece:door", "Stone door"], ["piece:veil", "False wall"], ["piece:spring", "Black spring"], ["piece:smoke", "Bank of smoke"], ["piece:block", "Stone block"], ["piece:sign", "Signpost"], ["piece:dark", "Dark place"]]],
 	["Camera areas", [["view:side", "From the side, 2D"], ["view:above", "From above"], ["view:behind", "Low behind him"]]],
 	["Chests", [["piece:chest", "Chest"]]],
@@ -64,7 +64,7 @@ const STEP_NAMES := {"reach": "Go somewhere", "fight": "Clear a place", "marks":
 	"talk": "Talk to somebody", "carry": "Carry things", "alike": "Find the real one", "line": "Battle line", "stand": "Hold your ground", "remedy": "Mend with herbs", "gift": "A god's gift", "span": "Cross the broken bridge", "surge": "Part the sea", "flight": "Fly with Garuda"}
 const LIFTED := [["sack", "Sacks"], ["jar", "Jars"], ["water", "Water jars"], ["honey", "Honey"], ["flower", "Flowers"], ["sandalwood", "Sandalwood"], ["timber", "Timber"], ["block", "Stone blocks"], ["weight", "Golden weights"], ["rope", "Coils of rope"], ["jewel", "Jewels"], ["nest", "Nests"], ["chick", "Eagle chicks"], ["turtle", "Turtles"], ["diya", "Small lamps"], ["flame", "Flames"]]
 const TOUCHED := [["garland", "Garlands"], ["mango", "Mango baskets"], ["flower", "Flowers"], ["herb", "Herbs"], ["honeycomb", "Honeycombs"], ["scared", "Frightened vanaras"], ["sleepers", "Sleeping vanaras"], ["dolphin", "Dolphins in nets"], ["cage", "Cages"], ["pen", "Animal pens"],
-	["post", "Mooring posts"], ["wedge", "Wedges"], ["timber", "Timber"], ["chain", "Chains"], ["thorns", "Thorns"], ["thread", "Cords of shadow"], ["seal", "Golden seals"], ["black_altar", "Black altars"], ["drum", "War drums"], ["pool", "Black pools"], ["boat", "Raiding boats"], ["siege_ladder", "Siege ladders"], ["diya", "Small lamps"], ["brazier", "Fire bowls"], ["campfire", "Cold campfires"]]
+	["post", "Mooring posts"], ["wedge", "Wedges"], ["timber", "Timber"], ["chain", "Chains"], ["thorns", "Thorns"], ["thread", "Cords of shadow"], ["seal", "Golden seals"], ["black_altar", "Black altars"], ["drum", "War drums"], ["pool", "Black pools"], ["dry_spring", "Dry springs"], ["pit", "Pits"], ["boat", "Raiding boats"], ["siege_ladder", "Siege ladders"], ["diya", "Small lamps"], ["brazier", "Fire bowls"], ["campfire", "Cold campfires"]]
 ## Places of a step that are only points: list in the file -> [what one is called, where its x stands, colour]
 const STEP_POINTS := {"items": ["Thing to lift", 0, "story"], "to": ["Where it belongs", 0, "piece"], "rings": ["Ring in the air", 0, "piece"], "hurt": ["Somebody wounded", 0, "story"], "plants": ["Herb to gather", 1, "plant"]}
 const COLOURS := {"land": Color("c9a26a"), "water": Color("63c7e8"), "plant": Color("7ddc6b"), "stone": Color("d9d2c4"), "foe": Color("ff5a40"), "animal": Color("ffd98a"), "story": Color("ffc24a"), "burnt": Color("b06a50"), "note": Color("fff4dc"), "piece": Color("ff9ad0"), "view": Color("b9a4ff")}
@@ -556,8 +556,8 @@ static func _new_piece(d: Dictionary, kind: String, look: String, at: Vector2) -
 		p.opens = []
 	if kind in SlicePieces.OPENED:
 		p.needs = "all"
-	if kind == "boat":
-		p.to = _p(at, 0, 20)
+	if kind in ["boat", "bed", "root"]:
+		p.to = _p(at, 0, 20 if kind == "boat" else 9)
 	if look != "":
 		p.look = look
 		p.lit = true
@@ -566,7 +566,7 @@ static func _new_piece(d: Dictionary, kind: String, look: String, at: Vector2) -
 
 const PIECE_TIPS := {
 	"plate": "Angada, or his twin, stands on it. Use Opens to choose what it opens", "lever": "He pulls it with E. Use Opens to choose what it opens", "mirror": "Turn it with the ring: the arrow is where the light leaves it. He turns it with E",
-	"sunstone": "Surya's light wakes it, straight or over mirrors", "pillar": "Indra's lightning charges it. Through water one stroke reaches every pillar that stands in the same water", "mill": "Vayu's wind turns it",
+	"sunstone": "Surya's light wakes it, straight or over mirrors", "basin": "Varuna's rain fills it. Full, it runs over and fills or opens what it leads to", "bed": "Dry until it rains there, or until a basin leads to it. Then it is a stream to its other end", "root": "Dry until it rains there. Then it grows to its other end, and he can walk up it", "pillar": "Indra's lightning charges it. Through water one stroke reaches every pillar that stands in the same water", "mill": "Vayu's wind turns it",
 	"gate": "It sinks into the ground when what leads to it is done", "door": "It sinks into the ground when what leads to it is done", "veil": "Surya's light shows that it is not there", "spring": "Surya's light clears it. If something leads to it, a stone lid lies on it until that is done",
 	"smoke": "Vayu's wind blows it away", "block": "To climb and stand on. Raise it, and it hangs over the ground", "sign": "It points where the arrow does", "dark": "Night inside this ring, so that Surya's light is needed", "boat": "Put it on water. Vayu's wind drives it to its other end",
 	"chest": "Without a link it opens at once. From a camp, use Opens: then it opens when the camp is beaten", "fire": "Agni's fire lights it when it is out. Burning, it can open something", "cave": "Its hill melts away when he walks in. It stands best on flat ground",
@@ -589,6 +589,8 @@ static func _piece(out: Array, d: Dictionary, k: int) -> void:
 		"block": props += [num("How wide", p, "wide", 0.5, 40.0, 0.5, " m"), num("How deep", p, "deep", 0.5, 40.0, 0.5, " m"), num("How high", p, "high", 0.2, 14.0, 0.1, " m"), num("Raised above the ground", p, "up", 0.0, 20.0, 0.1, " m")]
 		"dark": props.append(num("How wide", p, "wide", 3.0, 40.0, 0.5, " m"))
 		"cave": props += [num("How wide", p, "wide", 8.0, 24.0, 0.5, " m"), num("How high", p, "high", 6.0, 16.0, 0.5, " m"), num("Width of its mouth", p, "door", 3.0, 9.0, 0.5, " m")]
+		"bed": props.append(num("How wide", p, "wide", 1.0, 10.0, 0.5, " m"))
+		"root": props.append(num("How high its other end is", p, "high", 0.0, 14.0, 0.5, " m"))
 		"sign": props.append(text("What it says", p, "says"))
 		"chest":
 			var book: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SliceBag.FILE)).goods if _goods.is_empty() else _goods
@@ -604,13 +606,13 @@ static func _piece(out: Array, d: Dictionary, k: int) -> void:
 		props.append(pick(says, p, "stay", [[0.0, "Until he pulls it again"]] + STAYS.slice(1) if p.kind == "lever" else STAYS))
 	var t := _make(out, "pieces/%d" % k, _piece_name(p), "piece", p.at, 0, d.pieces, p, props)
 	t.tip = PIECE_TIPS[p.kind]
-	if not p.kind in ["plate", "sunstone", "pillar", "spring", "dark", "boat", "fire"]:
+	if not p.kind in ["plate", "sunstone", "pillar", "spring", "dark", "boat", "fire", "basin", "bed", "root"]:
 		t.turn = [p, "yaw"]
 	if p.kind in ["dark", "smoke", "cave"]:
 		t.ring = p.wide
-	if p.kind == "boat":
+	if p.kind in ["boat", "bed", "root"]:
 		t.along = [[p.to, 0]]
-		var q := _make(out, "pieces/%d/to" % k, "Where it sails to", "piece", p.to, 0, null, null)
+		var q := _make(out, "pieces/%d/to" % k, "Where it sails to" if p.kind == "boat" else "Its other end", "piece", p.to, 0, null, null)
 		q.small = true
 		q.owner = t.key
 

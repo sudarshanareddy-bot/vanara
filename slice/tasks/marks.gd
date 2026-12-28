@@ -28,10 +28,10 @@ var _post: Node3D
 var _hits := {}
 var _bars := {} ## what stops him at each cage while it is whole
 var _held_in := {} ## the animals in each cage
-var _fast: Array = [] ## boats held in the ice
+var _fast: Array = [] ## boats that burn
 var _friend: SliceVanara
 var _off := {} ## people he has reached: when, and the way they will run
-const AFTER := {"honeycomb": "honeycomb", "pool": "pool_ice", "wedge": "", "post": "", "cage": "cage_open", "pen": "pen_open"} ## what stays there when it is done: another thing, or itself
+const AFTER := {"honeycomb": "honeycomb", "pool": "pool_burnt", "dry_spring": "spring", "pit": "pit_full", "wedge": "", "post": "", "cage": "cage_open", "pen": "pen_open"} ## what stays there when it is done: another thing, or itself
 var _wall: SliceWorld.Box ## round one who lies on a bier
 
 
@@ -114,10 +114,10 @@ func _place_all() -> void:
 		if i in got and _after(i) != "-":
 			_leave(i)
 			continue
-		if d.what == "boat": # it stays where it lies, frozen in or not
+		if d.what == "boat": # it stays where it lies, burning or not
 			_nodes[i].visible = true
 			if i in got:
-				_freeze(i)
+				_burn(i)
 			continue
 		var on := not done and not i in got and not (lv.mode == "play" and waits() and _wall == null) # she lies there from the beginning
 		if d.what == "honeycomb": # a bough grows where it grows
@@ -145,7 +145,7 @@ func goals() -> Array:
 	return open_.slice(0, 2) # the nearest; all at once would only be a crowd of arrows
 
 
-## The sea carries the boats up and down until it stands still round them.
+## The sea carries the boats up and down.
 func _process(_dt: float) -> void:
 	_unbar()
 	if done and not d.until.is_empty() and _nodes[0].visible and lv.story.holds(d.until):
@@ -156,7 +156,7 @@ func _process(_dt: float) -> void:
 		return
 	for i in _nodes.size():
 		var n := _nodes[i]
-		if not _nodes[i].visible or i in _fast or lv.hero and n.position.distance_squared_to(lv.hero.position) > 3600.0:
+		if not _nodes[i].visible or lv.hero and n.position.distance_squared_to(lv.hero.position) > 3600.0:
 			continue
 		var f := Vector3(sin(n.rotation.y), 0, cos(n.rotation.y)) * 1.8
 		var fore: float = lv.sea.lift(n.position.x + f.x, n.position.z + f.z)
@@ -166,28 +166,15 @@ func _process(_dt: float) -> void:
 		n.rotation.z = 0.05 * sin(lv.sea.t * 1.3 + i * 2.0)
 
 
-func _freeze(i: int) -> void:
+func _burn(i: int) -> void:
 	if i in _fast:
 		return
 	_fast.append(i)
-	var n := _nodes[i]
-	var ice := Node3D.new()
-	add_child(ice)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 37 + i
-	for ring in 3:
-		for k in 9 + ring * 4:
-			var a := TAU * k / (9 + ring * 4) + rng.randf_range(-0.15, 0.15)
-			var far := 1.3 + ring * 1.15
-			var at := n.position + (Vector3(cos(a) * (0.35 + far), 0, sin(a) * (1.7 + far))).rotated(Vector3.UP, n.rotation.y)
-			if lv.height_at(at.x, at.z) > SliceWorld.WATER + 0.1:
-				continue
-			var p := SliceGifts.floe(rng, 1.7)
-			ice.add_child(p)
-			p.position = Vector3(at.x, SliceWorld.WATER + 0.04 + rng.randf_range(-0.03, 0.07), at.z)
-			lv.world.add_box(Vector2(at.x, at.z), Vector2(0.75, 0.75), 0.0, SliceWorld.WATER - 0.6, SliceWorld.WATER + 0.15)
-	n.position.y = SliceWorld.WATER + 0.12
-	n.rotation.z = 0.09 * (1 if i % 2 else -1)
+	for z in [-1.1, 0.2, 1.4]:
+		var f := SliceFx.fire(0.9 if z == 0.2 else 0.6, z == 0.2)
+		_nodes[i].add_child(f)
+		f.position = Vector3(0, 0.45, z)
+	lv.audio.play_at("ward", _nodes[i].position, 2.0, 0.6)
 
 
 func tick(dt: float) -> bool:
@@ -251,7 +238,7 @@ func to_strike(h: SliceHero) -> Vector3:
 func _tell(h: SliceHero) -> void:
 	for i in _nodes.size():
 		var at := _nodes[i].position
-		if i in got or absf(at.y - h.position.y) > 2.5 or Vector2(at.x - h.position.x, at.z - h.position.z).length() > (2.6 if _by_blow() else 5.0):
+		if i in got or absf(at.y - h.position.y) > 2.5 or Vector2(at.x - h.position.x, at.z - h.position.z).length() > (8.0 if d.what == "boat" else 2.6 if _by_blow() else 5.0):
 			continue
 		if lv.demons.any(func(g): return is_instance_valid(g) and not g.dead and not g.unaware() and g.position.distance_to(h.position) < 7.0):
 			return
@@ -319,6 +306,8 @@ func struck(h: SliceHero, c: Dictionary) -> void:
 func gifted(what: String, from: Vector3, dir: Vector3, reach: float) -> void:
 	if d.by != what or not entered:
 		return
+	if d.what == "boat": # fire leaps to a boat from the shore
+		reach = maxf(reach, 8.0)
 	for i in _nodes.size():
 		var to := (_nodes[i].position - from) * Vector3(1, 0, 1)
 		if not i in got and to.length() < reach + 1.0 and (to.length() < 2.5 or dir.length() < 0.1 or to.normalized().dot(dir) > 0.6):
@@ -458,7 +447,7 @@ func _after(i: int) -> String:
 	return d.stays_as[i] if i < d.stays_as.size() else AFTER.get(d.what, "-")
 
 
-## What he has done stays to be seen: the pool under ice, the wedge driven home.
+## What he has done stays to be seen: the spring that runs again, the wedge driven home.
 func _leave(i: int) -> void:
 	if _nodes[i].has_meta("left"):
 		return

@@ -102,14 +102,14 @@
 			"id": "pools",
 			"title": "Her Pools",
 			"kicker": "CHAPTER THREE",
-			"goal": "Freeze her pools with Varuna's rain",
+			"goal": "Burn her pools away with Agni's fire",
 			"area": [-8, 50, 7],
 			"entry": [-8, 50],
 			"after": "shade2",
 			"main": true,
 			"done": {"title": "She has felt it", "lore": "All at once the sea draws back from the shore."},
 			"what": "pool",
-			"by": "varuna",
+			"by": "agni",
 			"marks": [[-11, 52], [-5, 52], [-8, 48]],
 			"guards": [{"kind": "ghoul", "at": [-5.0, 55.2]}, {"kind": "ghoul", "at": [-5.0, 44.8]}, {"kind": "sorcerer", "at": [-14.0, 50.0]}],
 			"intro": "She reaches the shore through these dark pools. Close them, and she must come herself.",
@@ -179,30 +179,20 @@
 			"what": "The watch upon the shore has fallen silent. They stand like stones, and their shadows run down into the sea."
 		}
 	],
-	"gift": "varuna",
+	"gift": "agni",
 	"boss": {"file": "seizer", "at": [0, 76], "ring": 14.5, "burnt": 0, "lamp": "tide", "goal": "Defeat the Shadow Seizer"},
 	"ending": {
 		"title": "THE SHADOWS RETURN",
-		"text": "One by one the shadows come home across the sand. The way over the sea is open for Hanuman. That night the spring falls silent, and Varuna's gift returns to him.",
+		"text": "One by one the shadows come home across the sand. The way over the sea is open for Hanuman. That night the watch fire burns low, and Agni's gift returns to him.",
 		"page": "The Shadows Return",
 		"kicker": "The Stolen Shadows",
-		"says": "One by one the shadows come home across the sand. The way over the sea is open for Hanuman. That night the spring falls silent, and Varuna's gift returns to him."
+		"says": "One by one the shadows come home across the sand. The way over the sea is open for Hanuman. That night the watch fire burns low, and Agni's gift returns to him."
 	},
 	"meadows": [[0, 0, 8], [-10, 16, 6], [4, 34, 8], [-8, 50, 7], [0, 76, 13]],
 	"land": {"middle": [-3.0, 38.0], "half": [34, 62.0]},
 	"country": {
 		"hills": 1,
-		"places": [
-			{
-				"name": "Mahendra",
-				"kind": "hill",
-				"at": [230, 260],
-				"r": 130,
-				"h": 110,
-				"note": "The hill from which Hanuman leapt",
-				"map": [-0.4, -0.5]
-			}
-		]
+		"places": [{"name": "Mahendra", "kind": "hill", "at": [230, 260], "r": 130, "h": 110, "note": "The hill from which Hanuman leapt", "map": [-0.4, -0.5]}]
 	},
 	"story": "c3_39_seizer"
 }

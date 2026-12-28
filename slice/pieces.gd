@@ -2,7 +2,7 @@ class_name SlicePieces
 extends Node3D
 ## Puzzle pieces that stand anywhere in a level, as many as one likes ("pieces" in its file): stone plates, levers,
 ## mirrors and sun stones, false walls, black springs, smoke, windmills, gates, doors, blocks, boats, fires, bronze
-## pillars, chests, signs, dark places and caves. A piece, a camp or a story step can open others by their names
+## pillars, dry basins, dry river beds, roots that grow, chests, signs, dark places and caves. A piece, a camp or a story step can open others by their names
 ## ("opens"): a plate opens a gate, three sun stones open the lid over a spring, a beaten camp opens a chest.
 ##   {"kind", "id", "at": [x, z], "yaw": degrees, "opens": [names], "stay": seconds it holds on (-1: for good),
 ##    "needs": "all" or "one" of those that open it, and what else FIRST names for its kind}
@@ -61,6 +61,9 @@ const FIRST := {
 	"fire": {"look": "campfire", "lit": false, "stay": -1.0},
 	"veil": {"wide": 5.0, "stay": -1.0},
 	"spring": {"stay": -1.0},
+	"basin": {"stay": -1.0},
+	"bed": {"to": [], "wide": 3.0, "stay": -1.0},
+	"root": {"to": [], "high": 4.0, "stay": -1.0},
 	"smoke": {"wide": 6.0, "deep": 3.0, "stay": 25.0},
 	"gate": {"wide": 4.0, "stay": 0.0},
 	"door": {"wide": 3.0, "stay": 0.0},
@@ -72,8 +75,8 @@ const FIRST := {
 	"cave": {"wide": 13.5, "high": 9.5, "door": 6.0, "tall": 5.0, "walls": true},
 }
 const ALL := {"id": "", "kind": "", "at": [0, 0], "yaw": 180.0, "opens": [], "needs": "all"}
-const SIGNS := ["plate", "lever", "sunstone", "pillar", "mill", "fire", "spring"] ## these can open others
-const OPENED := ["gate", "door", "fire", "spring", "chest"] ## these can be opened by others
+const SIGNS := ["plate", "lever", "sunstone", "pillar", "mill", "fire", "spring", "basin", "bed"] ## these can open others
+const OPENED := ["gate", "door", "fire", "spring", "chest", "basin", "bed", "root"] ## these can be opened by others
 const PILLAR_R := 2.8 ## so near lightning must strike a bronze pillar
 
 
@@ -398,6 +401,100 @@ func _make_mill(p: Dictionary, tower: Node3D, _d: Dictionary) -> void:
 	p.spin = 0.0
 
 
+## A stone bowl that Varuna's rain fills. When it runs over it fills or opens what it leads to.
+func _make_basin(p: Dictionary, n: Node3D, _d: Dictionary) -> void:
+	_part(n, _rod(1.5, 0.75, 1.75, 12), _solid(ROCK), Vector3(0, 0.3, 0))
+	_part(n, _rod(1.5, 0.05, 1.5, 12), _solid(Color(0.30, 0.22, 0.15)), Vector3(0, 0.67, 0))
+	for i in 12:
+		var a := TAU * i / 12.0
+		_part(n, _box(0.95, 0.34, 0.3), _solid(ROCK.darkened(0.12 * (i % 2))), Vector3(cos(a) * 1.72, 0.76, sin(a) * 1.72), Vector3(0, PI / 2 - a, 0))
+	p.mat = SliceDownpour.water()
+	p.node = _part(n, _rod(1.55, 0.04, 1.55, 20), p.mat, Vector3(0, 0.68, 0))
+	p.node.visible = false
+	p.merge({"full": 0.0, "goes": false, "wet": 0.0})
+	_solid_box(p, Vector2(1.6, 1.6), -0.5, 0.7)
+
+
+## The bed of a dead stream from `at` to `to`: cracked mud, and water when it rains there or a basin runs over into it.
+func _make_bed(p: Dictionary, n: Node3D, d: Dictionary) -> void:
+	n.rotation.y = 0.0
+	var to := _far_end(p)
+	p.end = to
+	_part(n, _strip(p, to, d.wide, 0.06), _paint(SliceDownpour.DRY)).set_meta("dressed", true)
+	p.mat = SliceDownpour.water()
+	p.node = _part(n, _strip(p, to, d.wide * 0.86, 0.13), p.mat)
+	p.node.set_meta("dressed", true)
+	p.mat.set_shader_parameter("long", maxf(to.length(), 1.0))
+	p.merge({"full": 0.0, "goes": false, "wet": 0.0})
+
+
+## Where its other end lies, seen from the piece.
+func _far_end(p: Dictionary) -> Vector3:
+	var to: Array = p.d.to
+	if to.size() < 2:
+		return Vector3(0, 0, 8)
+	return lv.ground(to) - lv.ground(p.d.at)
+
+
+## A band along the ground from the piece to `to`.
+func _strip(p: Dictionary, to: Vector3, wide: float, over: float) -> ArrayMesh:
+	var from := lv.ground(p.d.at)
+	var flat := Vector3(to.x, 0, to.z)
+	var side := flat.normalized().cross(Vector3.UP)
+	var n := maxi(2, int(flat.length() / 0.8))
+	var st := PackedVector3Array()
+	var uv := PackedVector2Array()
+	var ix := PackedInt32Array()
+	for i in n + 1:
+		var k := float(i) / n
+		for j in 7:
+			var s := (j / 6.0 - 0.5) * wide * (1.0 + 0.16 * sin(k * flat.length() * 0.9))
+			var q := flat * k + side * s
+			st.append(Vector3(q.x, lv.height_at(from.x + q.x, from.z + q.z) - from.y + over, q.z))
+			uv.append(Vector2(j / 6.0, k * flat.length()))
+			if i < n and j < 6:
+				var v := i * 7 + j
+				ix.append_array([v, v + 1, v + 7, v + 1, v + 8, v + 7])
+	return SliceAim._mesh(st, uv, ix)
+
+
+## A dry root. In the rain it grows from here to `to`, `high` metres up at that end: a way up, or across.
+func _make_root(p: Dictionary, n: Node3D, d: Dictionary) -> void:
+	n.rotation.y = 0.0
+	var end := _far_end(p)
+	end.y += d.high
+	var from := Vector3(0, 0.1, 0)
+	var steps := maxi(3, int(end.length() / 0.7))
+	var bark := _solid(Color(0.26, 0.17, 0.10), 0.0, 0.95)
+	var green := _solid(Color(0.20, 0.42, 0.12), 0.0, 0.8)
+	var lie := func(k: float) -> Vector3: return from.lerp(end, k) + Vector3.UP * 0.35 * sin(k * PI) * minf(1.0, end.length() / 8.0)
+	_part(n, _rod(0.5, 0.7, 0.12, 7), bark, Vector3(0, 0.25, 0)) # the stump that waits
+	p.bits = []
+	p.steps = []
+	var yaw := atan2(end.x, end.z)
+	var side := Vector3(cos(yaw), 0, -sin(yaw))
+	for i in steps:
+		var a: Vector3 = lie.call(float(i) / steps)
+		var b: Vector3 = lie.call(float(i + 1) / steps)
+		var bit := Node3D.new()
+		n.add_child(bit)
+		bit.position = (a + b) * 0.5
+		bit.basis = Basis.looking_at((b - a).normalized(), Vector3.UP if absf((b - a).normalized().y) < 0.95 else side)
+		for s in 3: # three strands wound round each other
+			var turn := i * 0.8 + TAU * s / 3.0
+			_part(bit, _rod(0.27 - 0.08 * float(i) / steps, a.distance_to(b) * 1.25, -1.0, 6), bark, Vector3(cos(turn) * 0.34, sin(turn) * 0.12 - 0.12, 0), Vector3(PI / 2, 0, 0))
+		for s in [-1.0, 1.0]:
+			var l := _part(bit, SliceDownpour.tuft(), green, Vector3(s * 0.5, 0.0, 0), Vector3(0, i * 1.3, -s * 0.8))
+			l.scale = Vector3.ONE * (0.4 + 0.15 * sin(i * 2.3))
+		bit.scale = Vector3.ONE * 0.02
+		bit.visible = ghost
+		if ghost:
+			bit.scale = Vector3.ONE
+		p.bits.append(bit)
+		p.steps.append([(a + b) * 0.5, a.distance_to(b)])
+	p.merge({"grown": 0.0, "goes": false, "boxes": [], "turn": yaw})
+
+
 ## A gate of beams between two posts, that sinks into the ground.
 func _make_gate(p: Dictionary, frame: Node3D, d: Dictionary) -> void:
 	var gate := _posts(p, frame, d)
@@ -612,6 +709,16 @@ func lit(path: Array, at: Vector3, r: float) -> void:
 					p.lit = maxf(p.d.stay, 1.0) if p.d.stay >= 0.0 else INF
 
 
+## Varuna's rain fell here: basins fill, dead streams run, roots grow.
+func rained(at: Vector3, r: float) -> void:
+	for p in list:
+		var here: Vector3 = p.at
+		if p.kind == "bed":
+			here = Geometry3D.get_closest_point_to_segment(Vector3(at.x, p.at.y, at.z), p.at, p.at + Vector3(p.end.x, 0, p.end.z))
+		if p.kind in ["basin", "bed", "root"] and Vector2(here.x - at.x, here.z - at.z).length() < r + 0.6 and absf(here.y - at.y) < 5.0:
+			p.goes = true
+
+
 ## Agni's fire.
 func burnt(at: Vector3, r: float) -> void:
 	for p in all("fire"):
@@ -810,6 +917,68 @@ func _tick_spring(spring: Dictionary, dt: float) -> void:
 			SliceBits.of(lv).throw("puff", 2, spring.at + Vector3(0, 0.35, 0), {"spread": 30.0, "speed": [0.2, 0.7], "round": 0.8, "fall": -0.5, "drag": 0.8, "life": [1.0, 2.2], "size": [0.2, 0.5], "colours": [Color(0.20, 0.08, 0.26), Color(0.10, 0.05, 0.13)]})
 		else:
 			SliceBits.of(lv).throw("glow", 4, spring.at + Vector3(0, 0.35, 0), {"spread": 30.0, "speed": [0.3, 1.2], "round": 1.0, "fall": -0.5, "life": [0.8, 1.8], "size": [0.02, 0.05], "colours": [Color(1.4, 2.6, 2.6)]})
+
+
+## Water rises while it is rained on or something runs into it, and stays as long as the file says.
+func _fill(p: Dictionary, dt: float, secs: float) -> void:
+	if p.asked:
+		p.goes = true
+	if p.goes:
+		if p.full == 0.0:
+			lv.audio.play_at("ignite", p.at, -3.0, 0.6)
+		p.full = minf(1.0, p.full + dt / secs)
+		if p.full >= 1.0:
+			p.goes = false
+			p.held = p.d.stay if p.d.stay >= 0.0 else INF
+	elif p.full > 0.0:
+		p.held -= dt
+		if p.held <= 0.0:
+			p.full = maxf(0.0, p.full - dt * 0.4)
+	p.on = p.full > 0.97
+	p.node.visible = p.full > 0.02
+
+
+func _tick_basin(p: Dictionary, dt: float) -> void:
+	_fill(p, dt, 2.6)
+	p.node.position.y = 0.66 + 0.24 * p.full
+	p.mat.set_shader_parameter("full", 1.0)
+
+
+func _tick_bed(p: Dictionary, dt: float) -> void:
+	_fill(p, dt, maxf(p.end.length() / 6.0, 1.0))
+	p.mat.set_shader_parameter("full", p.full)
+
+
+func _tick_root(p: Dictionary, dt: float) -> void:
+	if p.asked:
+		p.goes = true
+	if p.goes and p.grown < 1.0:
+		if p.grown == 0.0:
+			lv.audio.play_at("slam", p.at, -8.0, 1.5)
+		p.grown = minf(1.0, p.grown + dt / 2.2)
+		if p.grown >= 1.0:
+			p.goes = false
+			p.held = p.d.stay if p.d.stay >= 0.0 else INF
+	elif p.grown > 0.0 and not p.goes:
+		p.held -= dt
+		if p.held <= 0.0:
+			p.grown = maxf(0.0, p.grown - dt * 0.4)
+	else:
+		p.goes = false
+	p.on = p.grown >= 1.0
+	var n: int = p.bits.size()
+	for i in n:
+		var k := clampf(p.grown * (n + 3) / 3.0 - i / 3.0, 0.0, 1.0)
+		p.bits[i].visible = k > 0.0
+		p.bits[i].scale = Vector3.ONE * maxf(0.02, k)
+	if p.on and p.boxes.is_empty(): # now it bears him
+		for s in p.steps:
+			var c: Vector3 = p.at + s[0]
+			p.boxes.append(lv.world.add_box(Vector2(c.x, c.z), Vector2(0.62, s[1] * 0.5 + 0.12), p.turn, c.y - 0.35, c.y + 0.12))
+	elif p.grown < 0.9 and not p.boxes.is_empty():
+		for b in p.boxes:
+			lv.world.boxes.erase(b)
+		p.boxes = []
 
 
 func _tick_sunstone(stone: Dictionary, dt: float) -> void:

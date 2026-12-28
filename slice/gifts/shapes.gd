@@ -2,7 +2,7 @@ class_name SliceGodFx
 extends RefCounted
 ## What the gifts of the gods look like. Each has one plain shape that says what it
 ## does and how far it reaches: wind is a rolling front that carries leaves, the
-## ocean a standing pillar of water, frost a field of crystals, lightning a jagged
+## ocean a standing pillar of water, lightning a jagged
 ## stroke, sunlight a shaft. All are single meshes moved in their shader.
 
 static var _shaders := {}
@@ -55,29 +55,6 @@ void fragment() {
 }
 """
 
-const FROST := """
-shader_type spatial;
-render_mode cull_back, diffuse_lambert;
-uniform vec4 col : source_color = vec4(0.62, 0.88, 1.0, 1.0);
-uniform float t = 0.0;
-uniform float stays = 2.6;
-varying float tip;
-void vertex() {
-	float s = clamp((t - INSTANCE_CUSTOM.x) / 0.16, 0.0, 1.0);
-	float grow = s * (1.0 + 0.35 * sin(s * 3.14159));
-	grow *= 1.0 - smoothstep(stays, stays + 0.35, t - INSTANCE_CUSTOM.x * 0.5);
-	tip = VERTEX.y;
-	VERTEX *= vec3(mix(0.5, 1.0, s), 1.0, mix(0.5, 1.0, s)) * grow;
-}
-void fragment() {
-	float rim = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.0);
-	ALBEDO = mix(col.rgb * 0.62, vec3(0.94, 1.0, 1.0), tip * 0.7 + rim * 0.4);
-	EMISSION = col.rgb * (0.10 + 0.25 * rim);
-	ROUGHNESS = 0.18;
-	SPECULAR = 0.7;
-}
-"""
-
 const STROKE := """
 void fragment() {
 	float side = abs(UV.y * 2.0 - 1.0);
@@ -109,8 +86,8 @@ static func _mat(kind: String, col: Color, blend := "blend_mix") -> ShaderMateri
 	var id := kind + blend # one kind may be laid on in two ways
 	if not _shaders.has(id):
 		var s := Shader.new()
-		var body: String = {"beam": BEAM, "gust": GUST, "front": FRONT, "frost": FROST, "stroke": STROKE, "sign": SIGN, "shaft": SHAFT, "dawn": DAWN, "glow": GLOW}[kind]
-		s.code = body if kind == "frost" else HEAD % blend + body
+		var body: String = {"beam": BEAM, "gust": GUST, "front": FRONT, "stroke": STROKE, "sign": SIGN, "shaft": SHAFT, "dawn": DAWN, "glow": GLOW}[kind]
+		s.code = HEAD % blend + body
 		_shaders[id] = s
 	var m := ShaderMaterial.new()
 	m.shader = _shaders[id]
@@ -301,82 +278,6 @@ static func sea_level(n: MeshInstance3D, left: float, t: float) -> void:
 	var m := n.material_override as ShaderMaterial
 	m.set_shader_parameter("left", left)
 	m.set_shader_parameter("t", t)
-
-
-## Spikes of ice out of the ground. spots: [[where, how high, seconds until it comes, which way it leans]]
-static func frost(lv: SliceLevel, spots: Array, stays := 2.6) -> void:
-	if spots.is_empty():
-		return
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.use_custom_data = true
-	mm.mesh = _spike()
-	mm.instance_count = spots.size()
-	for i in spots.size():
-		var s: Array = spots[i]
-		var up: Vector3 = (Vector3.UP + (s[3] as Vector3)).normalized()
-		var x := up.cross(Vector3.FORWARD).normalized()
-		var b := Basis(x, up, x.cross(up)).rotated(up, randf() * TAU)
-		mm.set_instance_transform(i, Transform3D(b.scaled_local(Vector3(s[1] * 0.27, s[1], s[1] * 0.27)), s[0]))
-		mm.set_instance_custom_data(i, Color(s[2], 0, 0))
-	var n := MultiMeshInstance3D.new()
-	n.multimesh = mm
-	var m := _mat("frost", Color(0.62, 0.88, 1.0))
-	m.set_shader_parameter("stays", stays)
-	n.material_override = m
-	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	lv.add_child(n)
-	var tw := n.create_tween()
-	tw.tween_method(func(v: float) -> void: m.set_shader_parameter("t", v), 0.0, stays + 1.0, stays + 1.0)
-	tw.tween_callback(n.queue_free)
-
-
-## Six-sided and broad at the foot, with a cut point: one metre high. The sides
-## go round clockwise as seen from outside, else one looks into an empty shell.
-static func _spike() -> ArrayMesh:
-	if not _meshes.has("spike"):
-		var st := SurfaceTool.new()
-		st.begin(Mesh.PRIMITIVE_TRIANGLES)
-		st.set_smooth_group(-1)
-		var p := func(i: int, r: float, y: float) -> Vector3: return Vector3(cos(TAU * i / 6.0) * r, y, sin(TAU * i / 6.0) * r)
-		var tip := Vector3(0.12, 1.0, 0.05)
-		for i in 6:
-			for v in [p.call(i, 1.05, -0.3), p.call(i + 1, 0.8, 0.62), p.call(i, 0.8, 0.62), p.call(i, 1.05, -0.3), p.call(i + 1, 1.05, -0.3), p.call(i + 1, 0.8, 0.62), p.call(i, 0.8, 0.62), p.call(i + 1, 0.8, 0.62), tip]:
-				st.add_vertex(v)
-		st.generate_normals()
-		_meshes.spike = st.commit()
-	return _meshes.spike
-
-
-## Ice round somebody: a cluster that closes over him, not a box.
-static func shell(on: Node3D, r: float, high: float) -> Node3D:
-	var n := Node3D.new()
-	on.add_child(n)
-	var m := StandardMaterial3D.new()
-	m.albedo_color = Color(0.66, 0.9, 1.0, 0.5)
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.roughness = 0.08
-	m.rim_enabled = true
-	m.rim = 1.0
-	m.emission_enabled = true
-	m.emission = Color(0.12, 0.3, 0.4)
-	for i in 8:
-		var s := MeshInstance3D.new()
-		s.mesh = _spike()
-		s.material_override = m
-		s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		n.add_child(s)
-		var a := TAU * i / 8.0 + randf() * 0.3
-		var tall := high * (1.02 if i % 2 == 0 else 0.66) * randf_range(0.9, 1.05)
-		var lean := Vector3(-cos(a), 0, -sin(a)) * 0.10
-		s.position = Vector3(cos(a), 0, sin(a)) * r * (0.62 if i % 2 == 0 else 0.92)
-		var up := (Vector3.UP + lean).normalized()
-		var x := up.cross(Vector3.FORWARD).normalized()
-		s.basis = Basis(x, up, x.cross(up)).scaled_local(Vector3(r * 0.52, tall, r * 0.52))
-		s.scale *= 0.05
-		var tw := s.create_tween()
-		tw.tween_property(s, "scale", s.scale * 20.0, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).set_delay(0.02 * i)
-	return n
 
 
 ## Lightning from a to b: one jagged stroke with a white heart and thin side strokes.

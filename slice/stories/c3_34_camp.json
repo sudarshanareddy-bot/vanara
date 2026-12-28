@@ -29,5 +29,5 @@
 			"calls": "Sit down, child. You cannot walk to Lanka on this sand."
 		}
 	],
-	"earned": [{"card": "waiting", "when": ["said:wait"]}, {"card": "varuna", "when": ["done:varuna"]}]
+	"earned": [{"card": "waiting", "when": ["said:wait"]}]
 }

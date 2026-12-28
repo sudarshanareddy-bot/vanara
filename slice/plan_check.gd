@@ -96,7 +96,7 @@ func _all() -> void:
 
 ## Pieces that open each other, and the powers they need.
 func _pieces(d: Dictionary) -> void:
-	const BY := {"sunstone": "surya", "veil": "surya", "spring": "surya", "mill": "vayu", "smoke": "vayu", "boat": "vayu", "pillar": "indra"}
+	const BY := {"sunstone": "surya", "veil": "surya", "spring": "surya", "mill": "vayu", "smoke": "vayu", "boat": "vayu", "pillar": "indra", "basin": "varuna", "bed": "varuna", "root": "varuna"}
 	var opened := {}
 	var names := {}
 	for x in d.pieces + d.camps + d.tasks:

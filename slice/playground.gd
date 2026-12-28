@@ -2,13 +2,13 @@ class_name SlicePlayground
 extends CanvasLayer
 ## The rules of the powers playground ("playground": true in a level's file):
 ## nine gods' powers at once, one chosen at a time, no wait between them, the
-## fallen come back, and what a power has burnt or frozen is whole again after a
+## fallen come back, and what a power has burnt or filled is whole again after a
 ## while. The powers are the ones made new (gifts/powers.gd); the story levels
 ## still have the older gifts.
 
 const ORDER := ["surya", "indra", "vayu", "agni", "ashvins", "varuna", "vishvakarma", "ocean", "garuda"]
 const BACK := 6.0 ## seconds until a beaten band, or a thing that was used, is there again
-const FLOES := 96 ## so many plates of ice at once
+const FLOES := 96 ## so many lotus leaves at once
 ## where each power has something to work on: [x, z, what waits there]
 const DOES := {
 	"surya": "Light in the dark. It blinds, clears illusions and what is foul",
@@ -16,7 +16,7 @@ const DOES := {
 	"vayu": "A gale: smoke, sails, arrows and foes go with it",
 	"agni": "Click: a ball of fire. Hold the click: your weapon burns",
 	"ashvins": "A twin who fights and draws their eyes. Press again to change places",
-	"varuna": "A freezing rain: all in the circle stand still in ice. Water bears you",
+	"varuna": "Rain where you point. Mud holds foes, leaves on water bear you, roots grow",
 	"vishvakarma": "Raise a stone where you point. Mouse wheel: how high. Four at most",
 	"ocean": "Saagara is the ocean. By the sea: the tide draws back, and comes in over them",
 	"garuda": "Wings, at once",
@@ -27,7 +27,7 @@ const SPOT := {
 	"vayu": [-34, 134, "Smoke, a windmill that opens a gate. By the inlet a boat has a sail"],
 	"agni": [38, 27, "Thorns and barrels. Hold the click to set your weapon alight"],
 	"ashvins": [18, 9, "Two plates open the gate, and somebody must stand on each"],
-	"varuna": [-28, 58, "Freeze the water to cross it, or a band on the other shore"],
+	"varuna": [-28, 58, "Rain on the water: lotus leaves open, and you can cross"],
 	"vishvakarma": [26, 146, "Garlands hang out of reach"],
 	"ocean": [-35, 16, "A band on the beach, close to the water"],
 	"garuda": [38, 60, "Garlands in the gorge"],

@@ -14,7 +14,6 @@ const HEIGHTS := [1.2, 2.4, 3.6] ## of a raised stone, in metres
 const STONES := 4
 const SUN_R := 4.5
 const FIRE_R := 2.8
-const ICE_R := 4.0
 const WIND_ARC := 80.0
 const TWIN_SECS := 20.0
 const BLIND := 4.0
@@ -34,7 +33,6 @@ var _suns: Array = [] ## {n, t, r}
 var _globe := {} ## the small sun he carries
 var _globe_t := 0.0
 var _balls: Array = [] ## fire in the air
-var _frozen := {} ## foe -> {t, at, fx, part}
 var _ghost: Node3D
 var _own: SliceTwinStar
 var _twin_goal := Vector3.INF
@@ -70,9 +68,6 @@ func clear() -> void:
 	for b in _balls:
 		b.fx.node.queue_free()
 	_balls.clear()
-	for d in _frozen.keys():
-		_thaw(d)
-	_frozen.clear()
 	_end_tide()
 	_boss_rest.clear()
 
@@ -220,7 +215,7 @@ func tick(dt: float) -> void:
 	if _click and not Input.is_action_pressed("s_attack") and not Input.is_action_pressed("s_heavy"):
 		_click = false
 	for m in _made: # stone stays until it is one too many
-		if not m.ice and not m.has("doom"):
+		if not m.leaf and not m.has("doom"):
 			m.t = 99.0
 	var t := twin # his own mind is below
 	twin = null
@@ -229,7 +224,6 @@ func tick(dt: float) -> void:
 	_tick_stones(dt)
 	_tick_suns(dt)
 	_tick_balls(dt)
-	_tick_ice(dt)
 	_tick_twin(dt)
 	_tick_tide(dt)
 	_tick_fire(dt)
@@ -816,129 +810,27 @@ func _tick_star(h: SliceHero) -> void:
 		_own.left(clampf(_twin_t / TWIN_SECS, 0.0, 1.0) if is_instance_valid(twin) else -1.0)
 
 
-# ------------------------------------------------------------------ Varuna: ice
+# ------------------------------------------------------------------ Varuna: rain
 func _plan_varuna(_h: SliceHero) -> void:
 	aim.point(REACH.varuna, 0.0)
-	aim.prey = _round(aim.spot, ICE_R)
+	aim.prey = _round(aim.spot, RAIN_R)
 
 
 func _show_varuna(_h: SliceHero) -> void:
-	aim.area("ring", aim.spot, {"far": ICE_R})
+	aim.area("ring", aim.spot, {"far": RAIN_R})
 
 
-func _cast_varuna(h: SliceHero) -> bool:
-	var at := aim.spot
-	var b := SliceBits.of(lv)
-	lv.audio.play_at("ward", at, 1.0, 1.8)
-	lv.audio.play_at("hit1", at, -3.0, 1.9)
-	b.star(at + Vector3(0, 0.6, 0), 2.6, Color(1.4, 2.4, 3.0), 0.2)
-	b.wave(at + Vector3(0, 0.12, 0), ICE_R * 1.1, Color(0.9, 1.7, 2.2), 0.5, true, 0.9)
-	b.throw("puff", 44, at + Vector3(0, 0.3, 0), {"spread": 88.0, "speed": [2.0, 9.0], "out": [2.0, 7.0], "round": 0.6, "fall": -0.1, "drag": 2.6, "life": [0.6, 1.4], "size": [0.16, 0.42], "colours": [Color(0.86, 0.96, 1.0), Color(0.7, 0.88, 0.98)]})
-	b.throw("glow", 50, at + Vector3(0, 0.4, 0), {"spread": 180.0, "speed": [0.4, 2.5], "round": ICE_R * 0.8, "high": 1.5, "fall": 0.5, "drag": 1.0, "life": [1.0, 2.6], "size": [0.02, 0.05], "colours": [Color(1.8, 2.6, 3.0)]})
-	SliceGlory.sheet(lv, at, aim._drape(at, ICE_R + 0.8), ICE_R, 5.5)
-	var spots_ := []
-	for i in 34: # it stands up in spikes along its rim, pointing outwards
-		var a := TAU * (i + randf() * 0.7) / 34.0
-		var way := Vector3(sin(a), 0, cos(a))
-		var p := at + way * ICE_R * (randf_range(0.86, 1.03) if i % 4 else randf_range(0.35, 0.8))
-		p.y = lv.world.floor_at(p + Vector3(0, 0.8, 0), 0.3, false).y
-		if p.y > SliceCountry.WATER - 0.05 and absf(p.y - at.y) < 2.0:
-			spots_.append([p, 0.22 + 0.85 * randf() * randf(), 0.22 + randf() * 0.12, way * randf_range(0.2, 0.6)])
-	SliceGodFx.frost(lv, spots_, 5.0)
-	const STEP := 1.65
-	for j in range(-3, 4): # the same circle on water: plates he can walk on
-		for i in range(-3, 4):
-			var p := at + Vector3((i + 0.5 * (absi(j) % 2)) * STEP, 0, j * STEP * 0.87)
-			if Vector2(p.x - at.x, p.z - at.z).length() < ICE_R and lv.height_at(p.x, p.z) < SliceCountry.WATER - 0.2:
-				_floe(p, randf() * TAU)
-	for d in aim.prey:
-		if has(d, "fire"):
-			_cure(d, "fire")
-		ail(d, "ice", 6.0)
-		if _alive(d) and not d is SliceBoss:
-			d.hp = maxf(1.0, d.hp - 6.0)
-	_felt("varuna", at, ICE_R)
+func _cast_varuna(_h: SliceHero) -> bool:
+	rain_on(aim.spot)
+	_felt("varuna", aim.spot, RAIN_R)
 	return true
-
-
-func has(d: SliceDemon, what: String) -> bool:
-	return _frozen.has(d) if what == "ice" else super.has(d, what)
-
-
-func ail(d: SliceDemon, what: String, secs: float) -> void:
-	if what != "ice":
-		return super.ail(d, what, secs)
-	if d.dead or _frozen.has(d):
-		return
-	var part: bool = d is SliceBoss # of a boss only the feet are caught
-	if part and _boss_rest.get("ice", 0.0) > 0.0:
-		return
-	var tall: float = 1.1 if part else d.tall() * 1.04
-	if part:
-		_boss_rest.ice = 9.0
-		d.strain += 30.0
-		secs = 4.0
-	elif d.heavy():
-		secs *= 0.65
-	if not part:
-		d.stop_action()
-		d._leave_ground_marks()
-		d.seized = true
-		d._slide = Vector3.ZERO
-	_frozen[d] = {"t": secs, "at": d.position, "part": part, "fx": SliceGodFx.shell(d, maxf(d.radius * (1.5 if part else 1.25), 0.6), tall)}
-
-
-func _cure(d: SliceDemon, what: String) -> void:
-	if what == "ice":
-		_thaw(d)
-	else:
-		super._cure(d, what)
-
-
-func _thaw(d: Variant) -> void:
-	if not _frozen.has(d):
-		return
-	var f: Dictionary = _frozen[d]
-	_frozen.erase(d)
-	if is_instance_valid(f.fx):
-		f.fx.queue_free()
-	if not is_instance_valid(d):
-		return
-	d.anim.speed_scale = 1.0
-	if f.part or d.dead:
-		return
-	d.seized = false
-	if d.unaware(): # he does not forget who did this
-		d.rouse()
-	d._set_state("chase")
-	d.cd = randf_range(0.6, 1.2)
-	SliceBits.of(lv).throw("shard", 16, d.position + Vector3(0, 0.6, 0), {"spread": 70.0, "speed": [1.0, 4.0], "round": 0.5, "high": 1.0, "fall": 13.0, "life": [0.5, 0.9], "size": [0.08, 0.2], "spin": 2.0, "floor": d.position.y + 0.03, "colours": [Color(0.7, 0.92, 1.0), Color(0.5, 0.78, 0.95)]})
-
-
-func _tick_ice(dt: float) -> void:
-	for d in _frozen.keys():
-		if not is_instance_valid(d) or d.dead:
-			_thaw(d)
-			continue
-		var f: Dictionary = _frozen[d]
-		f.t -= dt
-		d.position = Vector3(f.at.x, d.position.y if f.part else f.at.y, f.at.z) # nobody moves him, and he moves nothing
-		if not f.part:
-			d.anim.speed_scale = 0.0
-			d.fly = Vector3.ZERO
-			d._slide = Vector3.ZERO
-			d.seized = true
-		if f.t < 0.9 and is_instance_valid(f.fx): # it creaks before it breaks
-			f.fx.position = Vector3(sin(f.t * 70.0), 0, cos(f.t * 61.0)) * 0.035
-		if f.t <= 0.0:
-			_thaw(d)
 
 
 # ------------------------------------------------------------------ Vishvakarma: stone
 const SIDE := 1.9
 
 func stones() -> Array:
-	return _made.filter(func(m): return not m.ice)
+	return _made.filter(func(m): return not m.leaf)
 
 
 func _plan_vishvakarma(h: SliceHero) -> void:
@@ -1082,7 +974,7 @@ func _cast_vishvakarma(h: SliceHero) -> bool:
 	n.position = p - Vector3(0, high, 0)
 	n.rotation.y = yaw
 	var b := lv.world.add_box(Vector2(p.x, p.z), Vector2.ONE * SIDE * 0.5, yaw, p.y - 0.6, p.y + 0.02)
-	_made.append({"box": b, "node": n, "t": 99.0, "ice": false, "low": p.y, "high": high, "age": 0.0})
+	_made.append({"box": b, "node": n, "t": 99.0, "leaf": false, "low": p.y, "high": high, "age": 0.0})
 	var bits := SliceBits.of(lv)
 	bits.wave(p + Vector3(0, 0.1, 0), 2.6, Color(1.6, 1.1, 0.45), 0.4, true, 0.8)
 	bits.throw("shard", 30, p + Vector3(0, 0.1, 0), {"spread": 60.0, "speed": [2.0, 6.5], "out": [1.0, 3.0], "round": 1.1, "fall": 15.0, "life": [0.5, 1.1], "size": [0.07, 0.24], "spin": 2.0, "floor": p.y + 0.03, "colours": [Color(0.46, 0.38, 0.28), Color(0.3, 0.24, 0.18)]})
@@ -1253,7 +1145,7 @@ func _tick_tide(dt: float) -> void:
 		for d in _in_band(q, -6.0, q.at + 1.9): # all the water there is, not only its crest: nobody slips behind it
 			if not q.hit.has(d):
 				q.hit[d] = true
-				_thaw(d)
+				_free(d)
 				ail(d, "wet", 9.0)
 				_blow(d, 42.0, d.position - way, 2.4, "" if d is SliceBoss else "down", 40.0)
 				lv.audio.play_at("slam", d.position, -5.0, 1.0)

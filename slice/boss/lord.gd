@@ -9,7 +9,7 @@ extends SliceVikata
 ##   smoky   true: he is smoke most of the time, like Vikata
 ##   adorn   what he wears besides: crystals, heads, crown, gold, horse, wings
 ##   guard   while it holds, only `share` of a blow reaches him. by: what breaks it
-##           for `secs` seconds: names of gifts, "fire", "wet", "ice", "heavy" (blows of
+##           for `secs` seconds: names of gifts, "fire", "wet", "mud", "heavy" (blows of
 ##           two hands), "dive", "fist" (kicks), "stone" (what he throws).
 ##           says: once it breaks. hint: after a few blows in vain
 ##   end     "" he falls; "hollow" his face breaks and nobody was behind it; "smoke" he laughs and is gone; "mercy" he gives himself up
@@ -261,7 +261,7 @@ func _every_frame(dt: float) -> void:
 	broken = maxf(0.0, broken - dt)
 	if not guard.is_empty():
 		_show_shell(broken <= 0.0)
-		for a in ["fire", "wet", "ice"]:
+		for a in ["fire", "wet", "mud"]:
 			if a in guard.by and broken <= 0.0 and level.gifts.has(self, a):
 				break_guard()
 	var w := get_node_or_null("Wings") as Node3D

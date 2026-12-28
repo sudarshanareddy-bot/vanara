@@ -138,21 +138,6 @@
 			"clear": [[6, 60, 8]]
 		},
 		{
-			"type": "gift",
-			"id": "varuna",
-			"title": "The Lord of Waters",
-			"kicker": "CHAPTER THREE",
-			"goal": "Pray at the spring",
-			"area": [6, 65, 5],
-			"entry": [6, 62.6],
-			"after": "stones",
-			"main": true,
-			"done": {"title": "Varuna's rain", "lore": "Varuna, lord of the rain, was the father of Sushena. Sushena was the father of Tara."},
-			"gives": "varuna",
-			"says": "You dug with your own hands, and gave to everyone before you drank. So a king does. I am Varuna. The rain knows you now.",
-			"clear": [[6, 60, 8]]
-		},
-		{
 			"type": "carry",
 			"id": "jars",
 			"title": "Water for the Host",
@@ -160,7 +145,7 @@
 			"goal": "Carry water to the camp",
 			"area": [-7, 80, 9],
 			"entry": [-7, 80],
-			"after": "varuna",
+			"after": "stones",
 			"main": true,
 			"done": {"title": "Everyone has drunk", "lore": "Angada drinks last. A leader drinks last. Jambavan sees it, and is silent."},
 			"items": [[3, 65]],
@@ -171,6 +156,21 @@
 			"clear": [[-7, 80, 9]]
 		},
 		{
+			"type": "gift",
+			"id": "agni",
+			"title": "The Fire That Waits",
+			"kicker": "CHAPTER THREE",
+			"goal": "Pray at the watch fire",
+			"area": [-1, 8, 5],
+			"entry": [-1, 5.6],
+			"after": "jars",
+			"main": true,
+			"done": {"title": "Agni's fire", "lore": "Agni, god of fire, carries every prayer to the gods. Nila, who builds beside you, is his son."},
+			"gives": "agni",
+			"says": "You built for them, you dug for them, and you drank last. So a king does. I am Agni. I sit at every hearth, and I stay awake with those who wait. Keep me burning, and he will find you.",
+			"clear": [[-1, 8, 5]]
+		},
+		{
 			"type": "defend",
 			"id": "night",
 			"title": "The First Night",
@@ -178,7 +178,7 @@
 			"goal": "Protect the camp fire until dawn",
 			"area": [-6, 0, 9],
 			"entry": [-6, 0],
-			"after": "jars",
+			"after": "agni",
 			"main": true,
 			"done": {"title": "Morning", "lore": "The sun rises, and no one is lost. Jambavan bows his white head to the prince."},
 			"at": [-6, 2],
@@ -263,17 +263,7 @@
 	"meadows": [[-6, 0, 9], [10, 14, 7], [0, 34, 8], [-9, 46, 7], [6, 60, 8], [-7, 80, 9]],
 	"country": {
 		"hills": 1,
-		"places": [
-			{
-				"name": "Mahendra",
-				"kind": "hill",
-				"at": [230, 260],
-				"r": 130,
-				"h": 110,
-				"note": "The hill from which Hanuman leapt",
-				"map": [-0.4, -0.5]
-			}
-		]
+		"places": [{"name": "Mahendra", "kind": "hill", "at": [230, 260], "r": 130, "h": 110, "note": "The hill from which Hanuman leapt", "map": [-0.4, -0.5]}]
 	},
 	"story": "c3_34_camp"
 }

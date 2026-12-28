@@ -56,13 +56,13 @@
    "guard": {
     "share": 0.3,
     "by": [
-     "varuna",
-     "ice",
+     "agni",
+     "fire",
      "heavy"
     ],
     "secs": 8,
-    "says": "Her own sea holds her fast! Strike!",
-    "hint": "The sea closes over every wound. Freeze it"
+    "says": "The shadows burn off her! Strike!",
+    "hint": "Shadows close over every wound. Burn them away"
    }
   },
   {
@@ -84,13 +84,13 @@
    "guard": {
     "share": 0.25,
     "by": [
-     "varuna",
-     "ice",
+     "agni",
+     "fire",
      "heavy"
     ],
     "secs": 7,
-    "says": "The ice holds her! Strike!",
-    "hint": "The sea heals her. Freeze it"
+    "says": "The light holds her! Strike!",
+    "hint": "The shadows heal her. Bring the fire back"
    }
   }
  ],

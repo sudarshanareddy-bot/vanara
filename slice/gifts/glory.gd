@@ -2,7 +2,7 @@ class_name SliceGlory
 extends RefCounted
 ## What the gods' powers look like since they were made new (powers.gd): the
 ## small sun and its beam, the fireball and how it bursts, lightning that
-## flickers and runs over water, a sheet of ice, the wave that the tide sends.
+## flickers and runs over water, the wave that the tide sends.
 ## Shapes that were good already are still in shapes.gd (SliceGodFx).
 
 static var _shaders := {}
@@ -103,48 +103,17 @@ void fragment() {
 }
 """
 
-## A sheet of ice that runs out over the ground from its middle.
-const SHEET := """
-shader_type spatial;
-render_mode blend_mix, depth_draw_never, shadows_disabled, cull_disabled;
-uniform sampler2D noise : repeat_enable, filter_linear_mipmap;
-uniform float r = 4.0;
-uniform float grown = 0.0;
-uniform float gone = 0.0;
-void fragment() {
-	vec2 p = UV;
-	float d = length(p);
-	float a = texture(noise, p * 0.13).r;
-	float b = texture(noise, p.yx * 0.21 + 0.3).r;
-	float ragged = (a - 0.5) * 1.6 + (b - 0.5) * 0.7;
-	float on = smoothstep(0.0, 0.22, r * grown - d + ragged);
-	float crack = 1.0 - smoothstep(0.004, 0.03, abs(a - b));
-	float star = pow(abs(sin(atan(p.x, p.y) * 5.0 + a * 3.0)), 18.0) * smoothstep(0.1, 0.6, d / r);
-	float frost = smoothstep(0.50, 0.80, texture(noise, p * 0.6).r);
-	float edge = on * smoothstep(0.75, 0.0, r * grown - d + ragged);
-	vec3 c = mix(vec3(0.05, 0.27, 0.40), vec3(0.55, 0.78, 0.88), clamp(frost * 0.7 + edge * 0.8, 0.0, 1.0));
-	c = mix(c, vec3(0.90, 0.98, 1.0), max(crack, star) * 0.8);
-	ALBEDO = c;
-	ROUGHNESS = mix(0.10, 0.6, max(frost, crack));
-	SPECULAR = 0.8;
-	EMISSION = vec3(0.16, 0.42, 0.55) * (edge * 0.8 * (1.0 - gone) + 0.10);
-	ALPHA = on * (0.72 + 0.26 * max(frost, crack)) * (1.0 - gone);
-}
-"""
-
-
 static func mat(kind: String, col := Color.WHITE) -> ShaderMaterial:
 	if not _shaders.has(kind):
 		var s := Shader.new()
 		match kind:
 			"ball": s.code = BALL
-			"sheet": s.code = SHEET
 			_: s.code = LIGHT + {"sun": SUN, "ray": RAY, "pool": POOL}[kind]
 		_shaders[kind] = s
 	var m := ShaderMaterial.new()
 	m.shader = _shaders[kind]
 	m.set_shader_parameter("noise", SliceArena._smoke())
-	if not kind in ["ball", "sheet"]:
+	if kind != "ball":
 		m.set_shader_parameter("col", col)
 	return m
 
@@ -393,20 +362,6 @@ static func live_water(lv: SliceLevel, at: Vector3, r: float, y: float, c: Color
 					SliceGodFx.stroke(lv, a, b, 0.09, c, 0.22, 2)
 			if i % 4 == 0:
 				SliceBits.of(lv).throw("drop", 6, Vector3(at.x, y, at.z), {"spread": 25.0, "speed": [1.5, 4.0], "round": r * 0.8, "fall": 11.0, "life": [0.3, 0.7], "size": [0.03, 0.08], "colours": [Color(0.8, 0.95, 1.0)]}))
-
-
-# ------------------------------------------------------------------ Varuna
-## Ice over the ground, r metres wide, for so long.
-static func sheet(lv: SliceLevel, at: Vector3, mesh: ArrayMesh, r: float, stays: float) -> void:
-	var m := mat("sheet")
-	m.set_shader_parameter("r", r)
-	var n := put(lv, mesh, m)
-	n.global_position = Vector3(at.x, 0, at.z)
-	var tw := n.create_tween()
-	tw.tween_method(func(v: float) -> void: m.set_shader_parameter("grown", v), 0.0, 1.0, 0.45).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
-	tw.tween_interval(stays)
-	tw.tween_method(func(v: float) -> void: m.set_shader_parameter("gone", v), 0.0, 1.0, 0.9)
-	tw.tween_callback(n.queue_free)
 
 
 # ------------------------------------------------------------------ the Ocean

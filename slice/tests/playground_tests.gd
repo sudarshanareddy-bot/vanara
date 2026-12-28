@@ -114,7 +114,7 @@ func _powers(t: Node, lv: SliceLevel) -> void:
 	await _wait(t, lv, 0.4)
 	t._check(foes.all(func(d): return d.state == "dazed"), "sunlight blinds, the heavy ones too")
 	t._check(is_equal_approx(had, foes[0].hp + foes[1].hp), "and hurts nobody")
-	# ice
+	# rain
 	await _put(t, lv, 0, 20)
 	foes = await _band(t, lv, ["grunt", "brute", "grunt"], [[0, 26], [2, 27], [9, 34]])
 	_have(lv, "varuna")
@@ -123,13 +123,30 @@ func _powers(t: Node, lv: SliceLevel) -> void:
 	await _wait(t, lv, 0.3)
 	var was: Array = foes.map(func(d): return d.position)
 	await _wait(t, lv, 2.5)
-	t._check(foes[0].position.distance_to(was[0]) < 0.05 and foes[1].position.distance_to(was[1]) < 0.05, "who is frozen stays where he stands")
+	t._check(foes[0].position.distance_to(was[0]) < 0.05 and foes[1].position.distance_to(was[1]) < 0.05, "who is in the mud stays where he stands")
 	t._check(foes[2].position.distance_to(was[2]) > 0.3, "who stood outside the circle goes on")
 	had = foes[0].hp
 	g._blow(foes[0], 5.0, h.position)
-	t._check(foes[0].hp < had and g.has(foes[0], "ice"), "he can be struck in the ice")
+	t._check(foes[0].hp < had and g.has(foes[0], "mud"), "he can be struck in the mud")
 	await _wait(t, lv, 4.5)
-	t._check(not g.has(foes[0], "ice") and not foes[0].seized and foes[0].anim.speed_scale > 0.0, "and it lets him go")
+	t._check(not g.has(foes[0], "mud") and not foes[0].seized and foes[0].anim.speed_scale > 0.0, "and it lets him go")
+	await _put(t, lv, -40, 34)
+	_have(lv, "varuna")
+	var root: Dictionary = lv.pieces.of("pg_root")
+	t._check(not lv.pieces.of("pg_basin").on and root.boxes.is_empty(), "basin, stream and root are dry")
+	g.aim.fixed = lv.pieces.of("pg_basin").at
+	g.use(h)
+	await _wait(t, lv, 8.0)
+	t._check(lv.pieces.of("pg_basin").on and lv.pieces.of("pg_bed").on, "rain fills the basin, and it runs over into the stream")
+	t._check(root.on and not root.boxes.is_empty(), "the stream wakes the root")
+	h.mover.place(root.at + root.steps[-1][0] + Vector3(0, 0.6, 0))
+	await _wait(t, lv, 0.5)
+	t._check(h.position.y > root.at.y + 2.4, "and it bears him")
+	await _put(t, lv, -28, 62)
+	g.aim.fixed = lv.ground([-28, 72])
+	g.wait.clear()
+	g.use(h)
+	t._check(g._made.filter(func(m): return m.leaf).size() > 6, "on water leaves open that bear him")
 	# stone
 	await _put(t, lv, 0, 20)
 	_have(lv, "vishvakarma")
@@ -270,7 +287,7 @@ func _spots(t: Node, lv: SliceLevel) -> void:
 	await t._frames(2)
 	var stood: Vector3 = lv.boss.position
 	await _wait(t, lv, 2.0)
-	t._check(Vector2(lv.boss.position.x - stood.x, lv.boss.position.z - stood.z).length() < 0.05, "ice holds the boss by his feet")
+	t._check(Vector2(lv.boss.position.x - stood.x, lv.boss.position.z - stood.z).length() < 0.05, "mud holds the boss by his feet")
 	g.clear()
 	_have(lv, "ashvins")
 	g.aim.fixed = lv.boss.position + Vector3(2.5, 0, 0)
@@ -328,7 +345,7 @@ func _things(t: Node, lv: SliceLevel) -> void:
 ## [where he stands, where he points, hour]
 const SCENES := {
 	"surya": [[1, 109], [6, 115]], "surya2": [[-1, 116], [-11, 115.6]], "indra": [[-16, 12], [-16, 21]], "vayu": [[-34, 135], [-33, 142]],
-	"agni": [[0, 31], [0, 39]], "agni2": [[-30, 104], [-30, 112]], "ashvins": [[0, 30], [2, 37]], "varuna": [[0, 33], [0, 39]], "varuna2": [[-37, 60], [-38, 67]], "vishvakarma": [[26, 146], [24, 151]],
+	"agni": [[0, 31], [0, 39]], "agni2": [[-30, 104], [-30, 112]], "ashvins": [[0, 30], [2, 37]], "varuna": [[0, 33], [0, 39]], "varuna3": [[-40, 34], [-44, 34]], "varuna2": [[-37, 60], [-38, 67]], "vishvakarma": [[26, 146], [24, 151]],
 	"ocean": [[-36, 15], [-43, 16]], "garuda": [[38, 62], [38, 70]], "boat": [[-38, 67.5], [-46, 67.5]], "mill": [[-39, 142], [-43, 148]], "boss": [[0, 154], [0, 160]], "twin": [[13, 9], [23, 9]],
 }
 
@@ -557,7 +574,7 @@ func _look(t: Node, lv: SliceLevel) -> void:
 
 func _go(t: Node, lv: SliceLevel, k: String) -> void:
 	var s: Array = SCENES[k]
-	var id: String = {"surya2": "surya", "agni2": "agni", "varuna2": "varuna", "boat": "vayu", "mill": "vayu", "boss": "ashvins", "twin": "ashvins"}.get(k, k)
+	var id: String = {"surya2": "surya", "agni2": "agni", "varuna2": "varuna", "varuna3": "varuna", "boat": "vayu", "mill": "vayu", "boss": "ashvins", "twin": "ashvins"}.get(k, k)
 	await _put(t, lv, s[0][0], s[0][1])
 	if k == "boat":
 		lv.hero.mover.place(lv.pieces.of("pg_boat").node.position + Vector3(0, 0.5, 0))
@@ -590,8 +607,10 @@ func _film(t: Node, lv: SliceLevel, names: String) -> void:
 		eye.make_current()
 		g.use(lv.hero)
 		var start := Time.get_ticks_msec()
-		for i in 24:
-			while Time.get_ticks_msec() - start < i * (190 if k == "ocean" else 180 if k in ["ashvins", "boss", "twin", "boat"] else 85):
+		for i in 9 if "slow" in OS.get_cmdline_user_args() else 24:
+			if "slow" in OS.get_cmdline_user_args(): # without a graphics card, with --fixed-fps 12: nine pictures, 0.8 s apart
+				await t._frames(10)
+			while not "slow" in OS.get_cmdline_user_args() and Time.get_ticks_msec() - start < i * (190 if k == "ocean" else 180 if k in ["ashvins", "boss", "twin", "boat"] else 85):
 				await t.get_tree().process_frame
 			await _shot(t, "film_%s_%02d" % [k, i])
 		lv.cam.make_current()

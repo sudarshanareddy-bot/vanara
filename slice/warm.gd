@@ -201,8 +201,13 @@ func _gods() -> void:
 	if lv.gifts is SlicePowers:
 		_new_gods()
 	var quad := QuadMesh.new()
-	for k in ["gust", "front", "frost"]:
+	for k in ["gust", "front"]:
 		_show(quad, SliceGodFx._mat(k, Color(0, 0, 0, 0)))
+	for code in [SliceDownpour.FALL, SliceDownpour.MUD]:
+		var m := SliceDownpour.mat(code)
+		m.set_shader_parameter("gone", 1.0)
+		_show(quad, m)
+	_show(SliceDownpour.tuft(), SliceDownpour.mat(SliceDownpour.SPROUT))
 	for k in ["beam", "sign", "stroke", "shaft", "dawn", "glow"]:
 		_show(quad, SliceGodFx._mat(k, Color(0, 0, 0, 0), "blend_add"))
 	_show(SliceGodFx._front(60.0), SliceGodFx._mat("front", Color(0, 0, 0, 0))) # these lie on shapes of their own
@@ -218,8 +223,7 @@ func _new_gods() -> void:
 	var quad := QuadMesh.new()
 	for k in ["sun", "ray", "pool"]:
 		_show(quad, SliceGlory.mat(k, Color(0, 0, 0, 0)))
-	for k in ["ball", "sheet"]:
-		_show(SliceGlory.ball_mesh(), SliceGlory.mat(k))
+	_show(SliceGlory.ball_mesh(), SliceGlory.mat("ball"))
 	var aim := (lv.gifts as SlicePowers).aim
 	for n in [aim._area, aim._reach]:
 		_show(_bare(), n.material_override)

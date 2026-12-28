@@ -55,13 +55,13 @@
    "guard": {
     "share": 0.3,
     "by": [
-     "agni",
-     "fire",
+     "varuna",
+     "mud",
      "heavy"
     ],
     "secs": 8,
-    "says": "The dead bark burns! Strike!",
-    "hint": "Dead bark covers him, and no blow can reach him. Burn it"
+    "says": "He sinks to his knees in the mud! Strike!",
+    "hint": "Dead bark covers him, and no blow can reach him. Make the ground under him soft"
    }
   },
   {
@@ -83,13 +83,13 @@
    "guard": {
     "share": 0.25,
     "by": [
-     "agni",
-     "fire",
+     "varuna",
+     "mud",
      "heavy"
     ],
     "secs": 8,
-    "says": "The dead bark burns! Strike!",
-    "hint": "Burn the bark off him again"
+    "says": "The mud holds him! Strike!",
+    "hint": "Let the rain fall on him again"
    }
   }
  ],

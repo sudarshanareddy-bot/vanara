@@ -5,7 +5,7 @@ extends Node3D
 ## name or a list of names) or lets him earn it (the step "gift").
 ##
 ## The powers also meet each other and his blows: water makes lightning leap,
-## fire spreads in the wind, ice breaks under a heavy blow. Those states are
+## fire spreads in the wind, mud holds foes for a heavy blow. Those states are
 ## kept here too (ail).
 ##
 ## A step or a boss that cares for a power listens to `used`, or has a function
@@ -26,7 +26,7 @@ var wings := 0.0 ## seconds he still has wings (Garuda)
 var twin: Node3D
 var _twin_t := 0.0
 var _ails: Array = [] ## {who, what, t, tick, fx}
-var _made: Array = [] ## {box, node, t}: ice and raised stone
+var _made: Array = [] ## {box, node, t}: lotus leaves and raised stone
 var _held: Array = [] ## {who, t, y, at, off}: hanging in the sea
 var _wing_fx: Node3D
 var _fire_fx: Node3D
@@ -111,6 +111,10 @@ func clear() -> void:
 		if is_instance_valid(a.fx):
 			a.fx.queue_free()
 	_ails.clear()
+	for d in _mired.keys():
+		_free(d)
+	_muds.clear()
+	_boss_mud = 0.0
 	for n in [_wing_fx, _fire_fx]:
 		if is_instance_valid(n):
 			n.queue_free()
@@ -167,10 +171,14 @@ func use(h: SliceHero) -> bool:
 		h.play_action("Spell_Simple_Shoot", 1.7, 0.08)
 	SliceGodFx.sign_of(h, id, col(id))
 	var reach: float = call("_use_" + id, h, dir)
-	used.emit(id, h.position, dir, reach)
+	var from := h.position
+	if id == "varuna": # it happens where the cloud bursts, on every side of it
+		from = _rain_at
+		dir = Vector3.ZERO
+	used.emit(id, from, dir, reach)
 	for d in lv.demons.duplicate():
 		if is_instance_valid(d) and not d.dead and d.has_method("on_gift"):
-			d.on_gift(id, h.position, dir, reach)
+			d.on_gift(id, from, dir, reach)
 	lv.noise(h.position, SliceSenses.FIGHT)
 	return true
 
@@ -411,94 +419,118 @@ func struck(h: SliceHero, c: Dictionary) -> void:
 			_blow(best, float(c.dmg) * 0.5, twin.position, 1.0) # from both sides at once
 
 
+const RAIN_R := 4.0 ## metres round the place where the cloud bursts
+const MUD_SECS := 9.0 ## so long the ground stays soft
+var _rain_at := Vector3.ZERO
+var _muds: Array = [] ## soft ground: {at, t, had: who has been stuck in it}
+var _mired := {} ## foe -> {t, at, fx}
+var _boss_mud := 0.0 ## seconds until a boss can be held again
+
+
 func _use_varuna(h: SliceHero, dir: Vector3) -> float:
-	const LONG := 7.5
-	lv.audio.play_at("ward", h.position, 1.0, 1.8)
-	for d in _before(h, dir, LONG, 80.0):
-		if has(d, "fire"):
+	var to := (lv.aim_point() - h.position) * Vector3(1, 0, 1)
+	var spot := h.position + dir * clampf(to.length(), 3.0, 9.0)
+	spot.y = maxf(lv.height_at(spot.x, spot.z), SliceCountry.WATER)
+	rain_on(spot)
+	return RAIN_R
+
+
+## The cloud bursts here: mud under foes, leaves on water, and all that grows or fills.
+func rain_on(at: Vector3) -> void:
+	_rain_at = at
+	lv.audio.play_at("ward", at, 0.0, 0.8)
+	lv.audio.play_at("ignite", at, 0.0, 0.55)
+	SliceDownpour.burst(lv, at, RAIN_R, MUD_SECS)
+	_muds.append({"at": at, "t": MUD_SECS, "had": []})
+	const STEP := 1.65
+	for j in range(-3, 4): # on water: leaves he can walk on
+		for i in range(-3, 4):
+			var p := at + Vector3((i + 0.5 * (absi(j) % 2)) * STEP, 0, j * STEP * 0.87)
+			if Vector2(p.x - at.x, p.z - at.z).length() < RAIN_R and lv.height_at(p.x, p.z) < SliceCountry.WATER - 0.2:
+				_float_leaf(p, randf() * TAU)
+	for d in lv.demons.duplicate():
+		if _soaks(d, at):
 			_cure(d, "fire")
-		ail(d, "ice", 3.2 if not d.heavy() else 1.8)
-		_blow(d, 8.0, h.position, 0.2)
-	var spots := []
-	for i in 7: # frost runs out over the ground and stands up in spikes, higher the farther it goes
-		for j in 4:
-			var out := (i + 0.8 + randf() * 0.6) / 7.0
-			var side := deg_to_rad(72.0) * ((j + randf()) / 4.0 - 0.5)
-			var way := dir.rotated(Vector3.UP, side)
-			var p := h.position + way * (1.0 + (LONG - 1.0) * out)
-			p.y = lv.world.floor_at(p + Vector3(0, 0.8, 0), 0.3, false).y
-			if p.y < SliceCountry.WATER - 0.05 or absf(p.y - h.position.y) > 2.0:
-				continue
-			spots.append([p, randf_range(0.35, 0.75) + 0.75 * out, 0.30 * out, way * randf_range(0.25, 0.6) + Vector3(randf_range(-0.2, 0.2), 0, randf_range(-0.2, 0.2))])
-	SliceGodFx.frost(lv, spots, 2.2)
-	SliceBits.of(lv).throw("puff", 26, h.position + dir * 1.2 + Vector3(0, 0.2, 0), {"dir": dir, "spread": 32.0, "speed": [3.0, 13.0], "round": 0.4, "fall": -0.1, "drag": 2.8, "life": [0.5, 1.1], "size": [0.12, 0.34], "colours": [Color(0.86, 0.96, 1.0), Color(0.7, 0.88, 0.98)]})
-	# water before him turns to ice he can walk on
-	for i in range(1, 9):
-		for side in [-0.6, 0.6]:
-			var p: Vector3 = h.position + dir * (i * 1.5) + dir.cross(Vector3.UP) * side
-			if lv.height_at(p.x, p.z) < SliceCountry.WATER - 0.2:
-				_floe(p, atan2(dir.x, dir.z))
-	return LONG
+			ail(d, "wet", 8.0)
+			ail(d, "mud", 6.0)
+			_muds[-1].had.append(d)
+			if not d is SliceBoss:
+				d.hp = maxf(1.0, d.hp - 6.0)
+	if lv.pieces:
+		lv.pieces.rained(at, RAIN_R)
 
 
-func _floe(p: Vector3, turn: float) -> void:
+func _soaks(d: Variant, at: Vector3) -> bool:
+	return is_instance_valid(d) and not d.dead and d.visible and not d.state in ["dormant", "emerge"] and absf(d.position.y - at.y) < 4.0 \
+		and Vector2(d.position.x - at.x, d.position.z - at.z).length() < RAIN_R + d.radius * 0.6
+
+
+func _float_leaf(p: Vector3, turn: float) -> void:
 	var y := SliceCountry.WATER
-	var rng := RandomNumberGenerator.new()
-	var n := floe(rng, 2.1)
+	if _made.any(func(m): return m.leaf and Vector2(m.node.position.x - p.x, m.node.position.z - p.z).length() < 0.9):
+		return
+	var n := SliceDownpour.leaf(RandomNumberGenerator.new(), 2.1)
 	lv.add_child(n)
 	n.position = Vector3(p.x, y - 0.02, p.z)
+	n.rotation.y = turn
+	n.scale = Vector3.ONE * 0.05
+	n.create_tween().tween_property(n, "scale", Vector3.ONE, 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).set_delay(randf() * 0.3)
 	var b := lv.world.add_box(Vector2(p.x, p.z), Vector2(0.78, 0.88), turn, y - 0.6, y + 0.14)
-	_made.append({"box": b, "node": n, "t": 14.0, "ice": true})
+	_made.append({"box": b, "node": n, "t": 18.0, "leaf": true})
 
 
-const ICE := """
-shader_type spatial;
-uniform sampler2D noise : repeat_enable, filter_linear_mipmap;
-varying vec3 wp;
-void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
-void fragment() {
-	float a = texture(noise, wp.xz * 0.11).r;
-	float b = texture(noise, wp.zx * 0.19 + 0.3).r;
-	float crack = 1.0 - smoothstep(0.004, 0.022, abs(a - b));
-	float frost = smoothstep(0.42, 0.66, texture(noise, wp.xz * 0.5).r);
-	vec3 c = mix(vec3(0.16, 0.36, 0.46), vec3(0.62, 0.76, 0.82), frost * 0.75);
-	ALBEDO = mix(c, vec3(0.8, 0.9, 0.94), crack * 0.8);
-	ROUGHNESS = mix(0.16, 0.7, max(frost, crack));
-	SPECULAR = 0.6;
-}
-"""
-
-static var _ice: ShaderMaterial
+## His feet are stuck. He can still strike at whoever comes near.
+func _mire(d: SliceDemon, secs: float) -> void:
+	if d.dead or d.aloft > 0.5 or _mired.has(d):
+		return
+	if d is SliceBoss:
+		if _boss_mud > 0.0:
+			return
+		_boss_mud = 9.0
+		d.strain += 30.0
+		secs = 4.0
+	elif d.heavy():
+		secs *= 0.65
+	if not d is SliceBoss and d.unaware(): # he does not forget who did this
+		d.rouse()
+	_mired[d] = {"t": secs, "at": d.position, "fx": SliceDownpour.clod(d, maxf(d.radius * 1.3, 0.55))}
 
 
-## A plate of ice as wide as `wide`, no two broken alike.
-static func floe(rng: RandomNumberGenerator, wide: float) -> MeshInstance3D:
-	if _ice == null:
-		_ice = ShaderMaterial.new()
-		_ice.shader = Shader.new()
-		_ice.shader.code = ICE
-		_ice.set_shader_parameter("noise", SliceArena._smoke())
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var n := rng.randi_range(5, 7)
-	var rim: Array[Vector3] = []
-	for i in n:
-		var a := TAU * (i + rng.randf_range(-0.28, 0.28)) / n
-		rim.append(Vector3(cos(a), 0, sin(a)) * wide * 0.5 * rng.randf_range(0.82, 1.12))
-	for i in n:
-		var p := rim[i]
-		var q := rim[(i + 1) % n]
-		var side := (q - p).cross(Vector3.DOWN).normalized()
-		for v: Array in [[Vector3(0, 0.12, 0), Vector3.UP], [p + Vector3(0, 0.1, 0), Vector3.UP], [q + Vector3(0, 0.1, 0), Vector3.UP],
-				[p + Vector3(0, 0.1, 0), side], [p * 1.06 - Vector3(0, 0.25, 0), side], [q + Vector3(0, 0.1, 0), side],
-				[q + Vector3(0, 0.1, 0), side], [p * 1.06 - Vector3(0, 0.25, 0), side], [q * 1.06 - Vector3(0, 0.25, 0), side]]:
-			st.set_normal(v[1])
-			st.add_vertex(v[0])
-	var m := MeshInstance3D.new()
-	m.mesh = st.commit()
-	m.material_override = _ice
-	m.set_meta("dressed", true)
-	return m
+func _free(d: Variant) -> void:
+	if not _mired.has(d):
+		return
+	var f: Dictionary = _mired[d]
+	_mired.erase(d)
+	if is_instance_valid(f.fx):
+		f.fx.queue_free()
+	if is_instance_valid(d) and not d is SliceBoss:
+		d.anim.speed_scale = 1.0
+
+
+func _tick_mud(dt: float) -> void:
+	_boss_mud -= dt
+	for m in _muds.duplicate():
+		m.t -= dt
+		if m.t <= 0.0:
+			_muds.erase(m)
+			continue
+		for d in lv.demons: # who comes after them sinks in too, once
+			if m.t < MUD_SECS - 1.0 and _soaks(d, m.at) and not d in m.had and not d is SliceBoss:
+				m.had.append(d)
+				ail(d, "mud", 3.0)
+	for d in _mired.keys():
+		if not is_instance_valid(d) or d.dead or d.seized:
+			_free(d)
+			continue
+		var f: Dictionary = _mired[d]
+		f.t -= dt
+		d.position = Vector3(f.at.x, d.position.y, f.at.z)
+		if not d is SliceBoss:
+			d.fly = Vector3.ZERO
+			d._slide = Vector3.ZERO
+			d.anim.speed_scale = 0.55
+		if f.t <= 0.0:
+			_free(d)
 
 
 func _slab(size: Vector3, c: Color, rough := 0.9) -> MeshInstance3D:
@@ -533,8 +565,8 @@ func _use_vishvakarma(h: SliceHero, dir: Vector3) -> float:
 	n.rotation.y = atan2(dir.x, dir.z)
 	n.create_tween().tween_property(n, "position:y", top - tall * 0.5, 0.16).set_trans(Tween.TRANS_BACK)
 	var b := lv.world.add_box(Vector2(p.x, p.z), Vector2(0.85, 0.85), n.rotation.y, floor_y - 0.4, top)
-	_made.append({"box": b, "node": n, "t": 26.0, "ice": false})
-	var stones := _made.filter(func(m): return not m.ice)
+	_made.append({"box": b, "node": n, "t": 26.0, "leaf": false})
+	var stones := _made.filter(func(m): return not m.leaf)
 	if stones.size() > 6:
 		_unmake(stones[0])
 	SliceFx.burst(lv, Vector3(p.x, floor_y, p.z), "dust", Vector3.UP, 1.5)
@@ -550,7 +582,7 @@ func _unmake(m: Dictionary) -> void:
 	_made.erase(m)
 	lv.world.boxes.erase(m.box)
 	if is_instance_valid(m.node):
-		SliceFx.burst(lv, m.node.position, "water" if m.ice else "dust", Vector3.UP, 0.6)
+		SliceFx.burst(lv, m.node.position, "water" if m.leaf else "dust", Vector3.UP, 0.6)
 		m.node.queue_free()
 
 
@@ -732,13 +764,15 @@ func _use_kubera(h: SliceHero, dir: Vector3) -> float:
 
 # ------------------------------------------------------------------ states of a foe
 func has(d: SliceDemon, what: String) -> bool:
-	return _ails.any(func(a): return a.who == d and a.what == what)
+	return _mired.has(d) if what == "mud" else _ails.any(func(a): return a.who == d and a.what == what)
 
 
-## fire: burns for so long; wet: lightning finds him; ice: he stands still.
+## fire: burns for so long; wet: lightning finds him; mud: his feet are held.
 func ail(d: SliceDemon, what: String, secs: float) -> void:
 	if d.dead:
 		return
+	if what == "mud":
+		return _mire(d, secs)
 	for a in _ails:
 		if a.who == d and a.what == what:
 			a.t = maxf(a.t, secs)
@@ -750,16 +784,12 @@ func ail(d: SliceDemon, what: String, secs: float) -> void:
 				_cure(d, "wet")
 				return
 			fx = SliceFx.carried_fire(d, Vector3(0, d.tall() * 0.45, 0))
-		"ice":
-			fx = SliceGodFx.shell(d, maxf(d.radius * 1.25, 0.6), d.tall() * 1.02)
-			if d is SliceBoss:
-				d.strain += 30.0
-			else:
-				d.daze(secs)
 	_ails.append({"who": d, "what": what, "t": secs, "tick": 0.4, "fx": fx})
 
 
 func _cure(d: SliceDemon, what: String) -> void:
+	if what == "mud":
+		return _free(d)
 	for a in _ails.duplicate():
 		if a.who == d and a.what == what:
 			_ails.erase(a)
@@ -771,11 +801,11 @@ func _cure(d: SliceDemon, what: String) -> void:
 func share(d: SliceDemon, c: Dictionary) -> float:
 	if c.get("gift", false):
 		return 1.0
-	if has(d, "ice") and c.dmg >= 20.0:
-		_cure(d, "ice")
-		SliceBits.of(lv).throw("shard", 46, d.position + Vector3(0, 0.3, 0), {"spread": 75.0, "speed": [2.5, 8.0], "out": [1.0, 4.0], "round": 0.6, "high": d.tall() * 0.8, "fall": 14.0, "drag": 0.5, "life": [0.6, 1.2], "size": [0.10, 0.34], "spin": 2.4, "floor": d.position.y + 0.03, "colours": [Color(0.7, 0.92, 1.0), Color(0.9, 1.0, 1.0), Color(0.5, 0.78, 0.95)]})
-		lv.audio.play_at("hit1", d.position, 2.0, 1.7)
-		lv.hud.toast("Shattered!")
+	if has(d, "mud") and c.dmg >= 20.0:
+		_cure(d, "mud")
+		SliceBits.of(lv).throw("shard", 40, d.position + Vector3(0, 0.3, 0), {"spread": 75.0, "speed": [2.5, 7.0], "out": [1.0, 4.0], "round": 0.6, "high": 0.6, "fall": 14.0, "drag": 0.5, "life": [0.5, 1.0], "size": [0.06, 0.2], "spin": 2.4, "floor": d.position.y + 0.03, "colours": [Color(0.17, 0.10, 0.055), Color(0.25, 0.16, 0.09), Color(0.36, 0.42, 0.44)]})
+		lv.audio.play_at("hit1", d.position, 2.0, 0.7)
+		lv.hud.toast("Caught in the mud!")
 		for o in lv.demons.duplicate():
 			if is_instance_valid(o) and o != d and not o.dead and o.position.distance_to(d.position) < 3.2:
 				_blow(o, 16.0, d.position, 1.6)
@@ -812,9 +842,10 @@ func tick(dt: float) -> void:
 		for d in lv.demons:
 			if is_instance_valid(d) and not d.dead and d.position.distance_to(lv.hero.position) < 25.0:
 				ail(d, "wet", 1.0)
+	_tick_mud(dt)
 	for m in _made.duplicate():
 		m.t -= dt
-		if m.t <= 0.0 or m.ice and SliceCountry.WATER > m.box.y1 + 0.4:
+		if m.t <= 0.0 or m.leaf and SliceCountry.WATER > m.box.y1 + 0.4:
 			_unmake(m)
 	for q in _held.duplicate():
 		q.t -= dt

@@ -73,19 +73,20 @@
 		{
 			"type": "marks",
 			"id": "deadwood",
-			"title": "His Bed of Trees",
+			"title": "Where the Trees Stood",
 			"kicker": "CHAPTER TWO",
-			"goal": "Burn through the fallen trees",
+			"goal": "Fill the pits with Varuna's rain",
 			"area": [4, 34, 8],
 			"entry": [4, 34],
 			"after": "servants",
 			"main": true,
-			"done": {"title": "The bed is burning", "lore": "The sleeper opens his eyes."},
-			"what": "timber",
-			"by": "agni",
+			"done": {"title": "The pits are full", "lore": "Water runs under the sleeper's back. He opens his eyes."},
+			"what": "pit",
+			"by": "varuna",
 			"marks": [[2, 37], [7, 38], [5, 33]],
 			"guards": [{"kind": "ghoul", "at": [7.0, 39.2]}, {"kind": "ghoul", "at": [7.0, 28.8]}, {"kind": "brute", "at": [-2.0, 34.0]}],
-			"clear": [[4.0, 34.0, 9]]
+			"clear": [[4.0, 34.0, 9]],
+			"intro": "He tore the great trees out by the roots to make his bed. Soft, wet ground is the one thing a giant fears."
 		},
 		{
 			"type": "reach",
@@ -133,7 +134,7 @@
 			"what": "Among the dead trees sleeps an asura, one of the giants who once made war on the gods. No one has dared to wake it."
 		}
 	],
-	"gift": "agni",
+	"gift": "varuna",
 	"boss": {"file": "asura", "at": [0, 78], "ring": 14.5, "burnt": 15.0, "lamp": "before", "goal": "Defeat the great asura"},
 	"ending": {
 		"title": "IT WAS NOT RAVANA",
@@ -146,17 +147,7 @@
 	"land": {"middle": [1.0, 39.0], "half": [37.0, 63.0]},
 	"country": {
 		"hills": 1,
-		"places": [
-			{
-				"name": "The Vindhya hills",
-				"kind": "hill",
-				"at": [270, 330],
-				"r": 180,
-				"h": 130,
-				"note": "Beyond them, the unknown south",
-				"map": [-0.2, -0.6]
-			}
-		]
+		"places": [{"name": "The Vindhya hills", "kind": "hill", "at": [270, 330], "r": 180, "h": 130, "note": "Beyond them, the unknown south", "map": [-0.2, -0.6]}]
 	},
 	"story": "c2_20_asura"
 }

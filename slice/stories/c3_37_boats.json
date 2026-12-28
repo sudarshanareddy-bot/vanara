@@ -18,7 +18,7 @@
 			}
 		]
 	},
-	"cast": {"chapala": [{"when": [], "at": [1.6, 1.6], "yaw": 225}], "shuka": [{"when": ["done:captain", "!said:ice"], "at": [-13, 80], "yaw": 180}]},
+	"cast": {"chapala": [{"when": [], "at": [1.6, 1.6], "yaw": 225}], "shuka": [{"when": ["done:captain", "!said:shore"], "at": [-13, 80], "yaw": 180}]},
 	"talks": [
 		{
 			"id": "count",
@@ -33,11 +33,11 @@
 			"calls": "Down, my prince. Look at the water."
 		},
 		{
-			"id": "ice",
+			"id": "shore",
 			"who": "shuka",
-			"when": ["done:captain", "!said:ice"],
+			"when": ["done:captain", "!said:shore"],
 			"lines": [
-				["shuka", "So the sea itself obeys you. My king will not believe it."],
+				["shuka", "So fire itself obeys you. My king will not believe it."],
 				["angada", "Call your guards, Shuka."],
 				["shuka", "I ought to."],
 				["angada", "Why do you not call?"],
