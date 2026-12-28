@@ -2,6 +2,15 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
+## 0.46.0, "Chapter Map 1", 28 December: eleven chapters on a map of old India and Lanka
+Reddy: "10 chapters ... or 1st chapter no power ups and 9 with power ups and last where angada returns home"; "make the chapter select screen a map of india + lanka".
+- `slice/chapters.gd`: the eleven chapters, their real places, gods, and which level belongs where. It wins over "chapter" in a level's file; "CHAPTER ONE" above a level is mended when the level is opened (`SliceChapters.mark`). A level written as words is still to come: put its id there when it is made. Level ids are as before, so old saves go on.
+- `slice/ui/india.gd`: the map; it glides between four pictures (India, the south, Hampi, the bridge). `slice/ui/level_page.gd`: the leaf beside it.
+- `tools/india_map/paint.py` paints the pictures from real data (Natural Earth, AWS terrain tiles, ESA WorldCover; CREDITS.md).
+- Pictures of the page in a minute: `slice/tests/chapter_shots.gd`.
+- My choices: no borders of today; the stones of the bridge are pale until chapter 8 is finished; each chapter says how sure its place is.
+- Not done: the nine power levels ("still to come"), and the gifts inside today's levels still come in the old order.
+
 ## 0.45.0, "Level Builder 4", 28 December: puzzles, cameras, the sea, eleven more story steps
 - `slice/pieces.gd` (was `playground_spots.gd`): the playground's pieces stand anywhere, many times, and open each other; new: lever, bronze pillar, fires, stone door, block, chest, dark place, lid on a spring. The playground uses them too.
 - `slice/views.gd`: camera areas (2D from the side, from above, low behind him). `tasks/solve.gd`: a step that waits for a puzzle.

@@ -96,3 +96,13 @@ From two museums' open collections. The Smithsonian's are [CC0](https://creative
 | slice/assets/story/angada.jpg | Manaku of Guler, about 1725 | The Monkey Leader Angada Steals Ravana's Crown from His Fortress, The Metropolitan Museum of Art, 19.24.2, Rogers Fund, 1919 |
 
 Chapala and the vanara scouts were modelled for this game with tools/rakshasa/vanaras.py, on the CC0 MakeHuman body.
+
+## The map of old India and Lanka (v0.46.0)
+
+Painted for Vanara by tools/india_map/paint.py, our own work, from these measured data:
+
+| Data | Used for | Licence |
+|---|---|---|
+| [Natural Earth](https://www.naturalearthdata.com/) 1:10m | coasts and rivers | public domain |
+| [Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/) (SRTM, GMTED2010, ETOPO1 and others) | heights | open; sources: https://github.com/tilezen/joerd/blob/master/docs/attribution.md |
+| [ESA WorldCover 10 m 2021 v200](https://esa-worldcover.org/) (c) ESA WorldCover project, contains modified Copernicus Sentinel data (2021) processed by the ESA WorldCover consortium | water, woods and fields round Hampi and the bridge | CC BY 4.0 |

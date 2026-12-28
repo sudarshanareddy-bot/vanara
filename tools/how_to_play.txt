@@ -20,8 +20,9 @@ NEW IN THIS VERSION
   * Nothing tall hides the people you must find.
 
 ALSO IN THE GAME
-  * 46 levels: the prologue, the practice level and the 44 levels of the main
-    story, in six chapters, with 14 bosses.
+  * 46 levels: the first level, the practice level and the 44 levels of the main
+    story, in eleven chapters, with 14 bosses. Levels opens a map of old India
+    and Lanka: Q and E change the chapter, or click its sign.
   * GIFTS OF THE GODS (X, or D-pad right on a controller): a god lends Angada one power for a few
     levels. Press X to use it. With more than one gift, hold X for the next.
   * FEEDBACK (F8): stops the game, keeps a picture and the place, and lets you

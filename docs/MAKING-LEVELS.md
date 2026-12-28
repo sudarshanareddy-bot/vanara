@@ -141,7 +141,7 @@ Everything may be left out except `name`; what it is then stands in `FIRST` in
 |---|---|---|
 | `name`, `kicker`, `intro` | the title, the small line over it, the first words | text |
 | `goal` | what the player reads when nothing else is asked of them | text |
-| `chapter` | 0 the prologue, 1 to 6; -1: only in the editor's list | number |
+| `chapter` | 1 to 11, set by `slice/chapters.gd` (the list there wins over the file); -1: only in the editor's list | number |
 | `source` | Valmiki, Later tradition or Side story | text |
 | `land` | middle and half size. The river runs along the `-x` side; everywhere else granite hills rise, with a thorn forest behind them | `{"middle":[x,z],"half":[w,l]}` |
 | `country` | what lies beyond, seen from high ground and painted on the map (below) | `{"hills":1,"places":[...]}` |

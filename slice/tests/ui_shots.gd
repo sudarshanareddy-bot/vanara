@@ -57,11 +57,11 @@ func _still(secs: float) -> void:
 		await get_tree().process_frame
 
 
-func _page(call_: Callable, what: String) -> void:
+func _page(call_: Callable, what: String, secs := 0.6) -> void:
 	lv.mode = "title"
 	get_parent().hud.set_play_visible(false)
 	call_.call()
-	await _still(0.6)
+	await _still(secs)
 	await _snap(what)
 	get_parent().menu.close()
 	lv.mode = "play"
@@ -90,8 +90,13 @@ func _moves() -> void:
 
 
 func _journey() -> void:
-	await _page(func(): _menu().journey(0), "journey")
-	await _page(func(): _menu().journey(2), "journey2")
+	for a in OS.get_cmdline_user_args(): # chapter=5,8 has only those
+		if a.begins_with("chapter="):
+			for n in a.trim_prefix("chapter=").split(","):
+				await _page(func(): _menu().journey(int(n)), "journey" + n, 3.0)
+			return
+	await _page(func(): _menu().journey(), "journey", 3.0)
+	await _page(func(): _menu().journey(5), "journey5", 3.0)
 
 
 func _credits() -> void:

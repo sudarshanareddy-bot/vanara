@@ -4,15 +4,6 @@ extends CanvasLayer
 ## the page after the last fight. main (slice_main.gd) keeps the settings and
 ## starts or stops the game; this only shows pages and asks it to.
 
-const CHAPTERS := [ ## its place, its name, what happens in it
-	["Prologue", "The Grove of Lamps", "Ravana has carried Sita away. His spy hunts everyone who saw it, and the hunt leads into Kishkindha, the kingdom of the vanaras."],
-	["Chapter 1", "The Kingdom of Kishkindha", "Rama comes to the vanaras for help. It costs Angada his father, and it gives him a place in the search for Sita."],
-	["Chapter 2", "The Search for Sita", "Angada leads his band into the unknown south. They have one month to find her."],
-	["Chapter 3", "The Edge of the Sea", "Hanuman leaps for Lanka. Angada must keep the others alive until he returns."],
-	["Chapter 4", "The Bridge to Lanka", "A hundred yojanas of sea lie between Rama and Sita. The vanaras will build a road across it."],
-	["Chapter 5", "The War of Lanka", "Angada carries one last offer of peace to Ravana. Then the gates open."],
-	["Chapter 6", "The Road Home", "The war is won. What it broke must be mended, and everyone must be brought home."],
-]
 const MOVES := [
 	["Move", [
 		["[move]", "Walk and run"],
@@ -361,7 +352,7 @@ func more(back: Callable) -> void:
 
 # ------------------------------------------------------------------ the levels (level_page.gd)
 func journey(at := -1) -> void:
-	_open("journey", title, 0.35)
+	_open("journey", title)
 	SliceLevelPage.new().build(self, at)
 
 
@@ -389,7 +380,7 @@ func anew(place: String, level := "") -> void:
 	var on := SlicePlan.open(pr.run().level)
 	var to := SlicePlan.open(level if level != "" else "prologue")
 	var new_game := page == "title"
-	var back: Callable = title if new_game else journey.bind(maxi(0, int(to.d.chapter)))
+	var back: Callable = title if new_game else journey.bind(maxi(1, int(to.d.chapter)))
 	_open("anew", back, 0.35)
 	_heading("Start a new game?" if new_game else "Start this level over?" if to.id == on.id else "Play another level?", "", 96)
 	var box := _sheet(100.0, 190.0, 620.0, 300.0)
