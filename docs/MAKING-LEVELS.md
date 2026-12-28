@@ -274,6 +274,14 @@ usual values: `FIRST` in `slice/pieces.gd`.
   side = 2D, still, he keeps to the line through `at`; above = like a map; behind = low, moves along. `cut`: all before the area is cut away, like a room cut open.
 - In code: `lv.pieces.of(id)`, `.is_on(id)`, `.asked(id)`; `lv.views.right()` and `.ahead()` say what the keys mean. Check: `tools/check.sh pieces`.
 
+### The sea, moving water, dangers, goods
+- Sea in any kind of land: `land_look` with `water` sea or isle, `level`, `bed`, `sand` 0.35 (beach) or `cliff` true, `side` "-x", "x", "z", "-z"
+  (`SliceSurround.sea()`). `stacks` `[x,z, radius, metres above the water]`: rocks in it.
+- `tides` `{"when": [facts], "level", "secs"}` and `hazards` `{"kind": rocks|lightning|arrows|fire, "when", "area", "every", "dmg"}`. A fact `piece:<id>` is true
+  while that puzzle piece is on, besides those at the end of `slice/story.gd` `_fact()`.
+- `props` `[name from tasks/props.gd, x,z, turn in degrees, size]`; `garlands` also `{"at", "to", "up"}`; `courts` (paved, the first 4 show); `meadows`.
+- Step `surge` with `"digs": true` digs its own arms of the sea across the whole land. Check: `tools/check.sh sea editor`.
+
 ### Steps (`tasks`)
 
 All have `type`, `id`, `title`, `kicker`, `intro`, `goal`, `area` `[x,z,radius]`,
