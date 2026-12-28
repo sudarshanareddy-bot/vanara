@@ -2,11 +2,14 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
-## Unfinished, "Level Builder 4", since 28 December: puzzles and cameras
+## 0.45.0, "Level Builder 4", 28 December: puzzles, cameras, the sea, eleven more story steps
 - `slice/pieces.gd` (was `playground_spots.gd`): the playground's pieces stand anywhere, many times, and open each other; new: lever, bronze pillar, fires, stone door, block, chest, dark place, lid on a spring. The playground uses them too.
 - `slice/views.gd`: camera areas (2D from the side, from above, low behind him). `tasks/solve.gd`: a step that waits for a puzzle.
 - Builder: Puzzle pieces, Camera areas, Chests, Fires, Boats; "Opens…" links two things; "Look through it"; one god's power for a level.
 - My choices: light stops at walls and at 4 m of height; a chest without a link opens at once; a stone lid lies on a spring that waits for something.
+- Eleven more story steps, the sea on any side, water that rises and falls, goods, battle remains, Lanka houses, dangers.
+- Mended while the steps were played through: a step's herbs could land outside the map; Vayu's wind did not carry him over a broken bridge in a trial (in the air over a bridge the button now works at once, without aiming); a picture from above shows all of its area.
+- Next build: a boat along a bent river, water channels, fire roots, tunnels.
 - Pieces are not kept in a saved journey yet (a level from the builder is always played as a trial).
 
 ## 0.44.0, "Level Builder 3", 28 December: easy to work with

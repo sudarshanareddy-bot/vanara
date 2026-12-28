@@ -19,9 +19,13 @@ func _lay_all() -> void:
 	if "surge" in some:
 		ed.take("sea:beach")
 		ed.d.land_look.side = "x"
+	var x := 0.0 if some.size() < 5 else -26.0
 	for kind in some:
-		_new("step:" + kind, 0, z)
+		_new("step:" + kind, x, z)
 		z += LONG.get(kind, 30.0)
+		if z > 125.0: # the land has no room for more in one row
+			z = 18.0
+			x += 52.0
 	ed.done("")
 	ed.generate()
 	await t._frames(3)

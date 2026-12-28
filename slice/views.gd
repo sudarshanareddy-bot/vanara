@@ -103,7 +103,7 @@ func _keys(dt: float) -> void:
 ## Where the camera stands for this area. `on`: where he is; it matters only when the picture follows him.
 static func picture(level: SliceLevel, v: Dictionary, on := Vector3.INF) -> Dictionary:
 	var a := deg_to_rad(clampf(v.tilt, 0.0, 88.0))
-	var shows: float = v.shows if v.shows > 0.0 else v.half[0] * 2.0
+	var shows: float = v.shows if v.shows > 0.0 else maxf(v.half[0], v.half[1] * sin(a) * 16.0 / 9.0) * 2.0 # all of it, from side to side and from top to bottom
 	var far := shows / WIDE
 	var mid := level.ground(v.at) if not v.follow or on == Vector3.INF else on
 	mid.y += v.high
