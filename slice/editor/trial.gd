@@ -156,6 +156,8 @@ func _unhandled_key_input(ev: InputEvent) -> void:
 
 func choose(i: int) -> void:
 	var id: String = SlicePlayground.ORDER[i]
+	if lv.plan.d.gift is String and lv.plan.d.gift in SlicePlayground.ORDER and id != lv.plan.d.gift:
+		return
 	lv.gifts.at = lv.gifts.have.find(id)
 	lv.audio.play("click", -6.0)
 	lv.hud.toast(SliceGifts.title(id) + ".  " + SlicePlayground.DOES[id])
@@ -171,6 +173,9 @@ func _process(_dt: float) -> void:
 	if g.have != SlicePlayground.ORDER:
 		g.have = SlicePlayground.ORDER.duplicate()
 		g.at = clampi(g.at, 0, g.have.size() - 1)
+	var only: String = str(lv.plan.d.gift) if lv.plan.d.gift is String else ""
+	if only in g.have: # this level is made for one god's power
+		g.at = g.have.find(only)
 	g.wait.clear()
 	if g.wings > 0.0 and g.wings < 4.0: # they still fold when he lands
 		g.wings = 4.0
@@ -193,6 +198,8 @@ func _draw_row() -> void:
 	y += 24.0
 	for i in SlicePlayground.ORDER.size():
 		var id: String = SlicePlayground.ORDER[i]
+		if lv.plan.d.gift is String and lv.plan.d.gift in SlicePlayground.ORDER and id != lv.plan.d.gift:
+			continue
 		var at := Vector2(38, y + 47.0 * i)
 		var on: bool = lv.gifts.now() == id
 		var c := SliceRealm.col(SliceGifts.book()[id].col)

@@ -2,6 +2,13 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
+## Unfinished, "Level Builder 4", since 28 December: puzzles and cameras
+- `slice/pieces.gd` (was `playground_spots.gd`): the playground's pieces stand anywhere, many times, and open each other; new: lever, bronze pillar, fires, stone door, block, chest, dark place, lid on a spring. The playground uses them too.
+- `slice/views.gd`: camera areas (2D from the side, from above, low behind him). `tasks/solve.gd`: a step that waits for a puzzle.
+- Builder: Puzzle pieces, Camera areas, Chests, Fires, Boats; "Opens…" links two things; "Look through it"; one god's power for a level.
+- My choices: light stops at walls and at 4 m of height; a chest without a link opens at once; a stone lid lies on a spring that waits for something.
+- Pieces are not kept in a saved journey yet (a level from the builder is always played as a trial).
+
 ## 0.44.0, "Level Builder 3", 28 December: easy to work with
 Design doc: https://claude.ai/artifact/32F4YrbdXRnvkTezirvTtH (first of three builds; next: everything to place, then tunnels).
 - The land is made only on Generate (G) or Play; until then changes show as shapes and strokes (`editor/waiting.gd`).

@@ -441,7 +441,7 @@ func _make_block(p: Dictionary, n: Node3D, d: Dictionary) -> void:
 	stone.roughness = 0.95
 	var low: float = d.up - (0.6 if d.up <= 0.0 else 0.0) # one on the ground goes a little into it
 	_part(n, _box(d.wide, d.up + d.high - low, d.deep), stone, Vector3(0, (d.up + d.high + low) * 0.5, 0))
-	_part(n, _box(d.wide + 0.14, 0.14, d.deep + 0.14), _solid(ROCK.lightened(0.12)), Vector3(0, d.up + d.high - 0.06, 0))
+	_part(n, _box(d.wide + 0.14, 0.14, d.deep + 0.14), _solid(ROCK.darkened(0.22), 0.0, 1.0), Vector3(0, d.up + d.high - 0.06, 0))
 	p.box = _solid_box(p, Vector2(d.wide, d.deep) * 0.5, low, d.up + d.high)
 
 

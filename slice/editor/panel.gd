@@ -561,6 +561,8 @@ func _level_page() -> void:
 	_prop(SliceThings.text("Small line above the name", d, "kicker"), false)
 	_prop(SliceThings.text("Told at the beginning", d, "intro", true), false)
 	_prop(SliceThings.text("What the player should do", d, "goal"), false)
+	if d.gift is String:
+		_prop(SliceThings.pick("The god who helps here", d, "gift", [["", "All nine, to try them"]] + SlicePlayground.ORDER.map(func(g): return [g, SliceGifts.title(g)])), false)
 	_prop(SliceThings.text("Last page: title", d.ending, "page"), false)
 	_prop(SliceThings.text("Last page: words", d.ending, "says", true), false)
 	_head("The land")
@@ -818,6 +820,12 @@ func _prop(p: Dictionary, builds := true) -> void:
 				_side.add_child(e)
 		"more":
 			_side.add_child(_button(p.says, func():
+				if p.what == "peek":
+					ed.look_through(ed.chosen.item)
+					return
+				if p.what == "opens":
+					ed.begin_link()
+					return
 				var key := SliceThings.add_to(ed.d, ed.chosen, p.what)
 				ed.done(key, builds)))
 

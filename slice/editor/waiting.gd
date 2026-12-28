@@ -5,10 +5,10 @@ extends Node3D
 
 ## The parts of a level's file that are made of land, stone or plants. People stand there at once (figures.gd).
 const LISTS := ["shape", "lines", "plants", "boulders", "trail", "hills", "ponds", "burnt", "trees", "boughs", "palms", "great", "stones", "hides",
-	"burning", "rocks", "buildings", "ruins", "stakes", "fallen", "animals", "traps", "loose", "lamps", "camps", "tasks"]
+	"burning", "rocks", "buildings", "ruins", "stakes", "fallen", "animals", "traps", "loose", "lamps", "camps", "tasks", "pieces"]
 const SINGLE := ["land", "realm", "land_look", "seed", "groves"]
 ## Words and people in these: the land need not be made again for them.
-const QUIET := ["guards", "beaten", "more", "returns", "title", "intro", "goal", "done", "after", "main", "name", "says", "asks", "thanks", "cry"]
+const QUIET := ["guards", "beaten", "more", "returns", "title", "intro", "goal", "done", "after", "main", "name", "says", "asks", "thanks", "cry", "opens", "stay", "needs", "holds", "step"]
 const MOST := 60 ## see-through shapes at once
 
 var count := 0
@@ -128,6 +128,13 @@ func show_shapes(ed: SliceEditor, held: Array = []) -> void:
 			"hills":
 				kind = "ball"
 				size = 1.0
+			"pieces":
+				if t.key.count("/") > 1:
+					continue
+				var as_is: Dictionary = t.item.duplicate(true)
+				for k in ["at", "to", "id", "opens", "stay", "needs", "holds", "step", "yaw", "says"]:
+					as_is.erase(k)
+				kind = "x:" + JSON.stringify(as_is)
 		if kind == "":
 			continue
 		var k: int = used.get(kind, 0)
@@ -156,6 +163,14 @@ func _shape(lv: SliceLevel, kind: String) -> Node3D:
 		ball.radius = 1.0
 		ball.height = 2.0
 		_part(n, ball, Transform3D())
+	elif kind.begins_with("x:"):
+		var q: Dictionary = JSON.parse_string(kind.substr(2))
+		q.at = [0, 0]
+		var s := SlicePieces.shape(lv, q)
+		n.add_child(s)
+		for m: MeshInstance3D in SliceActor._all(s, "MeshInstance3D", []):
+			m.material_override = _glass
+			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	elif kind.begins_with("b:"):
 		var house := (load(SliceBuildings.DIR + SliceBuildings._model(kind.substr(2)) + ".glb") as PackedScene).instantiate() as Node3D
 		n.add_child(house)

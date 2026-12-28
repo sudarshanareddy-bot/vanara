@@ -117,6 +117,63 @@ static func picture(level: SliceLevel, v: Dictionary, on := Vector3.INF) -> Dict
 	return {"eye": Transform3D(Basis(), eye).looking_at(mid, Vector3.UP if a < 1.5 else way), "near": near, "mid": mid}
 
 
+## Where a picture from the side cuts the land open, one sees earth and not the water under it.
+static func earth(level: SliceLevel, v: Dictionary) -> MeshInstance3D:
+	var n := MeshInstance3D.new()
+	if not v.cut or v.tilt > 30.0:
+		return n
+	var p := picture(level, v)
+	var way := ahead_of(v)
+	var eye: Transform3D = p.eye
+	var look := -eye.basis.z
+	var side := right_of(v)
+	var half: float = maxf(v.half[0], v.shows * 0.5) * 1.3 + (4.0 if not v.follow else 20.0)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
+	st.set_normal(-way)
+	var mid := Vector3(v.at[0], 0, v.at[1])
+	var at := maxf(-half, -300.0)
+	while at <= half:
+		var q := mid + side * at
+		q.y = level.height_at(q.x, q.z)
+		for i in 3: # where the cut meets the ground here
+			var gap: float = (p.near - (q - eye.origin).dot(look)) / look.dot(way)
+			q += way * gap
+			q.y = level.height_at(q.x, q.z)
+		q += way * 0.12
+		st.add_vertex(q)
+		st.add_vertex(Vector3(q.x, q.y - 30.0, q.z))
+		at += 0.5
+	n.mesh = st.commit()
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = level._tex("mossy_rock/mossy_rock_diff_1k.jpg")
+	m.albedo_color = Color(0.36, 0.25, 0.18)
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.uv1_triplanar = true
+	m.uv1_world_triplanar = true
+	m.uv1_scale = Vector3.ONE * 0.22
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.roughness = 1.0
+	m.metallic_specular = 0.0
+	n.material_override = m
+	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	n.set_meta("dressed", true)
+	return n
+
+
+var _earth := {} ## area number -> its cut earth
+
+
+func _show_earth() -> void:
+	for i in list.size():
+		var on: bool = _k > 0.8 and is_same(list[i], _shown) and _near > 0.5
+		if on and not _earth.has(i):
+			_earth[i] = earth(lv, list[i])
+			lv.add_child(_earth[i])
+		if _earth.has(i):
+			_earth[i].visible = on
+
+
 ## Called at the end of the usual camera's work: takes the picture over, or gives it back.
 func lean(cam: Camera3D, dt: float) -> void:
 	if list.is_empty():
@@ -140,6 +197,7 @@ func lean(cam: Camera3D, dt: float) -> void:
 		return
 	var was := _k
 	_k = move_toward(_k, 0.0 if now.is_empty() else 1.0, real / maxf(float(_shown.secs), 0.05))
+	_show_earth()
 	if _k <= 0.0:
 		_shown = {}
 		cam.fov = 40.0

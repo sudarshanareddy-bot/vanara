@@ -5,9 +5,9 @@ extends RefCounted
 
 const ONE := {"shape": "ground", "lines": "road or river", "plants": "painted plants", "jots": "note", "boulders": "boulder", "folk": "friend", "trail": "path or clearing", "hills": "hill", "ponds": "pond",
 	"burnt": "scorched ground", "trees": "tree", "palms": "palm", "great": "great palm", "stones": "name stone", "allies": "companion", "hides": "hiding ferns", "burning": "burning tree", "rocks": "mossy rocks",
-	"buildings": "building", "ruins": "ruined house", "stakes": "war banner", "fallen": "fallen vanara", "animals": "animal", "traps": "trap", "loose": "thing to throw", "lamps": "lamp shrine", "camps": "camp", "tasks": "story step", "boughs": "tree"}
+	"buildings": "building", "ruins": "ruined house", "stakes": "war banner", "fallen": "fallen vanara", "animals": "animal", "traps": "trap", "loose": "thing to throw", "lamps": "lamp shrine", "camps": "camp", "tasks": "story step", "boughs": "tree", "pieces": "puzzle piece", "views": "camera area"}
 const REST := {"name": "Another name", "land": "The size of the land", "sky": "The surroundings", "realm": "The kind of land", "land_look": "The kind of land", "notebook": "The notebook", "boss": "The boss battle", "might": "How hard the rakshasas are",
-	"start": "Moved the start", "groves": "The wild trees", "seed": "Another jungle", "goal": "The level's words", "intro": "The level's words", "kicker": "The level's words", "ending": "The level's words"}
+	"start": "Moved the start", "groves": "The wild trees", "seed": "Another jungle", "goal": "The level's words", "intro": "The level's words", "kicker": "The level's words", "ending": "The level's words", "gift": "The god's power"}
 const DONE := {"raise": "raised ground", "lower": "lowered ground", "flat": "flattened ground", "smooth": "smoothed ground", "cliff": "cliff", "gorge": "gorge", "river": "river", "path": "earth road", "stone": "stone road"}
 
 
@@ -80,7 +80,7 @@ static func _many(k: String, list: Array) -> String:
 		for x in list:
 			var kind: Variant = x[0] if x is Array and x[0] is String else x.get("kind", x.get("who", "")) if x is Dictionary else ""
 			kinds[str(kind)] = true
-		var group: String = {"trees": "tree", "buildings": "building", "animals": "animal", "traps": "trap", "loose": "loose", "folk": "friend", "allies": "ally", "guards": "foe"}.get(k, "")
+		var group: String = {"trees": "tree", "buildings": "building", "animals": "animal", "traps": "trap", "loose": "loose", "folk": "friend", "allies": "ally", "guards": "foe", "pieces": "piece"}.get(k, "")
 		if kinds.size() == 1 and group != "" and kinds.keys()[0] != "":
 			word = SliceThings._name(group, kinds.keys()[0])
 	return word if list.size() == 1 else "%d x %s" % [list.size(), word]

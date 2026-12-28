@@ -12,7 +12,7 @@ const TOOLS := [
 	["Roads", [["line:path", "Earth road"], ["line:stone", "Stone road"], ["clearing", "Clearing"]]],
 	["Rivers and ponds", [["line:river", "River, point by point"], ["shape:river", "River, drawn by hand"], ["pond", "Pond"]]],
 	["Rocks", [["boulder", "Great boulder"], ["rock", "Mossy rocks"], ["building:rock_peak", "Rocky hill"]]],
-	["Caves", [["building:cave", "Cave entrance"], ["building:cave_column", "Cave column"], ["building:dripstone", "Dripstone"]]],
+	["Caves", [["piece:cave", "Cave to walk into"], ["building:cave", "Cave entrance"], ["building:cave_column", "Cave column"], ["building:dripstone", "Dripstone"]]],
 	["Paint plants", [["plants:jungle", "Deep jungle"], ["plants:light", "Light forest"], ["plants:river", "Riverside"], ["plants:mango", "Mango grove"], ["plants:open", "Open grass"], ["plants:clear", "Clear plants away"]]],
 	["Single plants", [["tree:k_mango", "Mango tree"], ["tree:k_banyan", "Banyan"], ["tree:k_banyan_old", "Old banyan"], ["tree:k_peepal", "Peepal"], ["tree:k_bamboo", "Bamboo"],
 		["tree:island_tree", "Rain tree"], ["tree:k_arecanut1", "Areca palm"], ["palm", "Young palm"], ["great", "Great palm"], ["hide", "Hiding ferns"], ["burning", "Burning tree"]]],
@@ -26,6 +26,12 @@ const TOOLS := [
 		["building:doorway", "Carved doorway"], ["building:carved_base", "Carved temple base"], ["building:pillar_yali", "Lion-beast pillar"], ["building:lion_seated", "Seated lion"], ["building:hero_stone", "Hero stone"]]],
 	["Lanka", [["building:round_ruin", "Round ruin"], ["building:guardian", "Gate guardian"], ["building:split_gate", "Split gateway"], ["building:lanka_wall", "City wall"], ["building:lanka_gate", "City gate"], ["building:lanka_tower", "Seven-storey palace"],
 		["building:lanka_hall", "Pillared hall"], ["building:lion_guard", "Lion guard"], ["building:naga", "Serpent rail"], ["building:palace_tower", "Palace tower"], ["building:lanka_temple", "Great temple"]]],
+	["Puzzle pieces", [["piece:plate", "Stone plate to stand on"], ["piece:lever", "Lever"], ["piece:mirror", "Mirror"], ["piece:sunstone", "Sun stone"], ["piece:pillar", "Bronze pillar for lightning"], ["piece:mill", "Windmill"],
+		["piece:gate", "Gate"], ["piece:door", "Stone door"], ["piece:veil", "False wall"], ["piece:spring", "Black spring"], ["piece:smoke", "Bank of smoke"], ["piece:block", "Stone block"], ["piece:sign", "Signpost"], ["piece:dark", "Dark place"]]],
+	["Camera areas", [["view:side", "From the side, 2D"], ["view:above", "From above"], ["view:behind", "Low behind him"]]],
+	["Chests", [["piece:chest", "Chest"]]],
+	["Fires", [["piece:fire:campfire", "Campfire"], ["piece:fire:torch", "Torch"], ["piece:fire:basket", "Fire basket"]]],
+	["Boats", [["piece:boat", "Boat with a sail"]]],
 	["Camps", [["camp", "New camp"]]],
 	["Rakshasas", [["foe:warrior", "Warrior"], ["foe:scout", "Scout"], ["foe:archer", "Archer"], ["foe:brute", "Brute"], ["foe:sorcerer", "Sorcerer"], ["foe:ghoul", "Ghoul"]]],
 	["Bosses", [["boss", "Boss battle"]]],
@@ -38,20 +44,20 @@ const TOOLS := [
 	["Animals", [["animal:chital", "Spotted deer"], ["animal:blackbuck", "Blackbuck"], ["animal:peacock", "Peacock"], ["animal:macaque", "Monkey"], ["animal:elephant", "Elephant"],
 		["animal:dhole", "Wild dog"], ["animal:myna", "Myna"], ["animal:kite", "Kite"]]],
 	["Story steps", [["stone", "Name stone"], ["step:reach", "Go somewhere"], ["step:fight", "Clear a place"], ["step:gather", "Gather things"], ["step:run", "Timed run"],
-		["step:chase", "Chase"], ["step:escort", "Escort"], ["step:defend", "Defend"], ["step:sneak", "Free captives"]]],
+		["step:chase", "Chase"], ["step:escort", "Escort"], ["step:defend", "Defend"], ["step:sneak", "Free captives"], ["step:solve", "Solve a puzzle"]]],
 ]
 ## How the list on the left is laid out: branches, and what each opens into (names from TOOLS).
 const TREE := [
 	["Land", ["Shape and smooth", "Roads", "Rivers and ponds", "Rocks", "Caves"]],
 	["Nature", ["Paint plants", "Single plants", "Animals"]],
-	["Buildings", ["Village", "Temples", "Ruins and walls", "Lanka"]],
+	["Buildings", ["Village", "Temples", "Ruins and walls", "Lanka", "Fires", "Boats"]],
 	["Enemies", ["Camps", "Rakshasas", "Bosses", "Traps", "Battle remains"]],
 	["Friends", ["Companions", "People"]],
-	["Goals and puzzles", ["Start and finish", "Story steps", "Things to throw", "Notes"]],
+	["Goals and puzzles", ["Start and finish", "Story steps", "Puzzle pieces", "Camera areas", "Chests", "Things to throw", "Notes"]],
 ]
 const FOES := [["warrior", "Warrior"], ["scout", "Scout"], ["archer", "Archer"], ["brute", "Brute"], ["sorcerer", "Sorcerer"], ["ghoul", "Ghoul"]]
-const STEP_NAMES := {"reach": "Go somewhere", "fight": "Clear a place", "marks": "Gather or run", "chase": "Chase", "escort": "Escort", "defend": "Defend", "sneak": "Free captives"}
-const COLOURS := {"land": Color("c9a26a"), "water": Color("63c7e8"), "plant": Color("7ddc6b"), "stone": Color("d9d2c4"), "foe": Color("ff5a40"), "animal": Color("ffd98a"), "story": Color("ffc24a"), "burnt": Color("b06a50"), "note": Color("fff4dc")}
+const STEP_NAMES := {"reach": "Go somewhere", "fight": "Clear a place", "marks": "Gather or run", "chase": "Chase", "escort": "Escort", "defend": "Defend", "sneak": "Free captives", "solve": "Solve a puzzle"}
+const COLOURS := {"land": Color("c9a26a"), "water": Color("63c7e8"), "plant": Color("7ddc6b"), "stone": Color("d9d2c4"), "foe": Color("ff5a40"), "animal": Color("ffd98a"), "story": Color("ffc24a"), "burnt": Color("b06a50"), "note": Color("fff4dc"), "piece": Color("ff9ad0"), "view": Color("b9a4ff")}
 
 
 ## One thing that can be picked up. `arr[i]` and `arr[i + 1]` are its x and z.
@@ -194,7 +200,7 @@ static func kind_of(t: Thing) -> String:
 		return "foe:" + t.says
 	if t.key.count("/") > 1 or root == "tasks":
 		return ""
-	return root + ":" + t.says if root in ["trees", "buildings", "animals", "traps", "loose", "folk", "allies", "plants", "shape"] else root
+	return root + ":" + t.says if root in ["pieces", "views", "trees", "buildings", "animals", "traps", "loose", "folk", "allies", "plants", "shape"] else root
 
 
 ## A button: `what` is handed to add_to().
@@ -368,6 +374,10 @@ static func things(d: Dictionary) -> Array:
 		w.small = true
 		w.owner = t.key
 		w.builds = false
+	for k in d.pieces.size():
+		_piece(out, d, k)
+	for k in d.views.size():
+		_view(out, d, k)
 	for k in d.camps.size():
 		_camp(out, d, k)
 	if not d.boss.is_empty():
@@ -467,12 +477,128 @@ static func _guard_places(list: Array) -> Array:
 
 static func _camp(out: Array, d: Dictionary, k: int) -> void:
 	var c: Dictionary = d.camps[k]
-	var t := _make(out, "camps/%d" % k, "Camp", "foe", c.at, 0, d.camps, c, [num("Scorched ground", c, "burnt", 0.0, 20.0), text("Told when it is beaten", c, "beaten"), more("Add a rakshasa", "guard")])
+	var t := _make(out, "camps/%d" % k, "Camp", "foe", c.at, 0, d.camps, c, [num("Scorched ground", c, "burnt", 0.0, 20.0), text("Told when it is beaten", c, "beaten"), more("Add a rakshasa", "guard"), more("Opens…", "opens")])
 	t.along = _guard_places(c.guards) + _guard_places(c.returns) + (_guard_places(c.more.guards) if c.has("more") else [])
 	t.ring = maxf(c.burnt, 3.0)
 	t.tip = "Drag it to move the whole camp. How hard its rakshasas are is set here for all of them"
 	t.props.append_array(together(c.guards.map(might)))
 	_guards(out, c.guards, t.key + "/guards", t.key)
+
+
+# ------------------------------------------------------------------ puzzle pieces and camera areas
+const STAYS := [[0.0, "Only as long as it is done"], [5.0, "5 seconds more"], [10.0, "10 seconds more"], [25.0, "25 seconds more"], [60.0, "One minute more"], [-1.0, "For good"]]
+
+static func _needs(of: Dictionary) -> Dictionary:
+	return choice("What opens it", [["All that lead to it", "all"], ["One is enough", "one"]], func(v): of.needs = v, func(): return of.get("needs", "all"))
+
+
+static func _piece_name(p: Dictionary) -> String:
+	return _name("piece", p.kind + (":" + p.look if p.kind == "fire" else ""))
+
+
+static func _new_piece(d: Dictionary, kind: String, look: String, at: Vector2) -> Dictionary:
+	var p := {"kind": kind, "id": _free_id(d, "piece"), "at": _p(at), "yaw": 180.0}
+	p.merge(SlicePieces.FIRST[kind].duplicate(true))
+	if kind in SlicePieces.SIGNS:
+		p.opens = []
+	if kind in SlicePieces.OPENED:
+		p.needs = "all"
+	if kind == "boat":
+		p.to = _p(at, 0, 20)
+	if look != "":
+		p.look = look
+		p.lit = true
+	return p
+
+
+const PIECE_TIPS := {
+	"plate": "Angada, or his twin, stands on it. Use Opens to choose what it opens", "lever": "He pulls it with E. Use Opens to choose what it opens", "mirror": "Turn it with the ring: the arrow is where the light leaves it. He turns it with E",
+	"sunstone": "Surya's light wakes it, straight or over mirrors", "pillar": "Indra's lightning charges it. Through water one stroke reaches every pillar that stands in the same water", "mill": "Vayu's wind turns it",
+	"gate": "It sinks into the ground when what leads to it is done", "door": "It sinks into the ground when what leads to it is done", "veil": "Surya's light shows that it is not there", "spring": "Surya's light clears it. If something leads to it, a stone lid lies on it until that is done",
+	"smoke": "Vayu's wind blows it away", "block": "To climb and stand on. Raise it, and it hangs over the ground", "sign": "It points where the arrow does", "dark": "Night inside this ring, so that Surya's light is needed", "boat": "Put it on water. Vayu's wind drives it to its other end",
+	"chest": "Without a link it opens at once. From a camp, use Opens: then it opens when the camp is beaten", "fire": "Agni's fire lights it when it is out. Burning, it can open something", "cave": "Its hill melts away when he walks in. It stands best on flat ground",
+}
+
+static func _piece(out: Array, d: Dictionary, k: int) -> void:
+	var p: Dictionary = d.pieces[k]
+	if not SlicePieces.FIRST.has(p.kind):
+		return
+	p.merge(SlicePieces.FIRST[p.kind].duplicate(true)) # an older file says nothing of what is new
+	p.merge(SlicePieces.ALL.duplicate(true))
+	var props := []
+	if p.kind in SlicePieces.SIGNS:
+		props.append(more("Opens…", "opens"))
+	match p.kind:
+		"mirror": props.append(pick("Each turn", p, "step", [[15.0, "15 degrees"], [30.0, "30 degrees"], [45.0, "45 degrees"], [90.0, "90 degrees"]]))
+		"fire": props += [pick("Kind", p, "look", [["campfire", "Campfire"], ["torch", "Torch"], ["basket", "Fire basket"]]), tick("It burns from the beginning", p, "lit")]
+		"veil", "gate", "door": props.append(num("How wide", p, "wide", 2.0, 14.0, 0.5, " m"))
+		"smoke": props += [num("How wide, each way", p, "wide", 2.0, 14.0, 0.5, " m"), num("How deep, each way", p, "deep", 1.0, 14.0, 0.5, " m")]
+		"block": props += [num("How wide", p, "wide", 0.5, 40.0, 0.5, " m"), num("How deep", p, "deep", 0.5, 40.0, 0.5, " m"), num("How high", p, "high", 0.2, 14.0, 0.1, " m"), num("Raised above the ground", p, "up", 0.0, 20.0, 0.1, " m")]
+		"dark": props.append(num("How wide", p, "wide", 3.0, 40.0, 0.5, " m"))
+		"cave": props += [num("How wide", p, "wide", 8.0, 24.0, 0.5, " m"), num("How high", p, "high", 6.0, 16.0, 0.5, " m"), num("Width of its mouth", p, "door", 3.0, 9.0, 0.5, " m")]
+		"sign": props.append(text("What it says", p, "says"))
+		"chest":
+			var book: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SliceBag.FILE)).goods if _goods.is_empty() else _goods
+			_goods = book
+			for g in book:
+				if not p.holds.has(g):
+					p.holds[g] = 0
+				props.append(num(book[g].name, p.holds, g, 0, 12, 1))
+	if p.kind in SlicePieces.OPENED:
+		props.append(_needs(p))
+	if p.has("stay"):
+		var says: String = {"gate": "How long it stays open", "door": "How long it stays open", "smoke": "How long the smoke stays away", "veil": "How long the wall is gone"}.get(p.kind, "How long it stays on")
+		props.append(pick(says, p, "stay", [[0.0, "Until he pulls it again"]] + STAYS.slice(1) if p.kind == "lever" else STAYS))
+	var t := _make(out, "pieces/%d" % k, _piece_name(p), "piece", p.at, 0, d.pieces, p, props)
+	t.tip = PIECE_TIPS[p.kind]
+	if not p.kind in ["plate", "sunstone", "pillar", "spring", "dark", "boat", "fire"]:
+		t.turn = [p, "yaw"]
+	if p.kind in ["dark", "smoke", "cave"]:
+		t.ring = p.wide
+	if p.kind == "boat":
+		t.along = [[p.to, 0]]
+		var q := _make(out, "pieces/%d/to" % k, "Where it sails to", "piece", p.to, 0, null, null)
+		q.small = true
+		q.owner = t.key
+
+
+static var _goods := {}
+
+
+static func _view(out: Array, d: Dictionary, k: int) -> void:
+	var v: Dictionary = d.views[k]
+	v.merge(SliceViews.FIRST.duplicate(true))
+	var looks := []
+	for l in SliceViews.LOOKS:
+		looks.append([SliceViews.LOOKS[l].says, l])
+	var take := func(l: String) -> void:
+		v.merge(SliceViews.LOOKS[l], true)
+		v.erase("says")
+		v.look = l
+	var props := [more("Look through it", "peek"), choice("The picture", looks, take, func(): return v.look),
+		num("How wide, each way", v.half, 0, 3.0, 40.0, 0.5, " m"), num("How deep, each way", v.half, 1, 1.0, 40.0, 0.5, " m"),
+		num("How much it shows (0: all of it)", v, "shows", 0.0, 80.0, 1.0, " m"), num("How steep it looks down", v, "tilt", 0.0, 88.0, 1.0, " °"), num("How high it looks", v, "high", -5.0, 25.0, 0.5, " m"),
+		tick("Angada keeps to one line (2D)", v, "line"), tick("It moves along with him", v, "follow"), tick("Cut away what stands before it", v, "cut"), num("Seconds until it is there", v, "secs", 0.0, 4.0, 0.1)]
+	var t := _make(out, "views/%d" % k, "Camera: " + String(SliceViews.LOOKS[v.look].says), "view", v.at, 0, d.views, v, props)
+	t.turn = [v, "yaw"]
+	t.builds = false
+	t.tip = "While he is inside, the player sees this picture. The arrow is where the camera looks. The keys follow the picture"
+
+
+## Ties two things together, or takes the tie away: `a` opens `b`. Says why not, or "".
+static func link(a: Thing, b: Thing) -> String:
+	if not b.item is Dictionary or not b.item.has("id") or b.small or a.item == b.item:
+		return "Click the thing it should open"
+	var fits: bool = b.key.begins_with("pieces/") and b.item.kind in SlicePieces.OPENED or b.key.count("/") == 1 and (b.key.begins_with("camps/") or b.key.begins_with("tasks/") and b.item.type == "solve")
+	if not fits:
+		return "That cannot be opened. Gates, doors, fires, springs, chests, camps and puzzle steps can"
+	if not a.item.has("opens"):
+		a.item.opens = []
+	if b.item.id in a.item.opens:
+		a.item.opens.erase(b.item.id)
+	else:
+		a.item.opens.append(b.item.id)
+	return ""
 
 
 # ------------------------------------------------------------------ steps
@@ -527,8 +653,11 @@ static func _step(out: Array, d: Dictionary, k: int) -> void:
 			props += [text("Name", s, "name"), pick("Body", s, "look", [["runner", "Young vanara"], ["chapala", "Chapala"]]), text("Says at first", s, "asks", true), text("Says at the end", s, "thanks", true), num("Health", s, "hp", 40.0, 400.0, 10.0), more("Add a point to the way", "path"), more("Rakshasas wait at the last point", "ambush")]
 		"defend":
 			props += [text("Name of the thing", s, "name"), pick("What it is", s, "what", [["lamp", "A tall lamp"], ["stone", "A holy stone"], ["hut", "Something already there"]]), num("How much it can take", s, "hp", 80.0, 900.0, 20.0), num("Seconds between waves", s, "every", 8.0, 90.0, 1.0), more("Add a wave", "wave")]
+		"solve":
+			props += [_needs(s)]
 		"sneak":
 			props += [more("Add a guard", "guard"), more("Add a captive", "captive"), more("Add hiding ferns", "hide"), num("Seconds until a guard calls for help", s, "cry", 0.5, 6.0, 0.1)]
+	end.append(more("Opens…", "opens"))
 	var t := _make(out, key, step_name(s), "story", s.entry if s.type != "defend" else s.at, 0, d.tasks, s, props + end)
 	t.along = places_of(s).filter(func(p): return not (is_same(p[0], t.arr) and p[1] == t.i))
 	t.ring = s.area[2]
@@ -569,7 +698,7 @@ static func _step(out: Array, d: Dictionary, k: int) -> void:
 
 # ------------------------------------------------------------------ new things
 static func _free_id(d: Dictionary, stem: String) -> String:
-	var have: Array = (d.camps + d.lamps + d.stones + d.tasks).map(func(x): return x.id)
+	var have: Array = (d.camps + d.lamps + d.stones + d.tasks + d.pieces).map(func(x): return x.id)
 	var n := 1
 	while "%s%d" % [stem, n] in have:
 		n += 1
@@ -657,6 +786,17 @@ static func add(d: Dictionary, tool: String, at: Vector2, near := "") -> String:
 				"snare":
 					r.turn = 0.0
 			return _put(d, "traps", r)
+		"piece": return _put(d, "pieces", _new_piece(d, kind, tool.get_slice(":", 2) if tool.count(":") > 1 else "", at))
+		"view":
+			var v := SliceViews.FIRST.duplicate(true)
+			v.merge(SliceViews.LOOKS[kind], true)
+			v.erase("says")
+			v.merge({"look": kind, "at": here}, true)
+			if kind == "above":
+				v.half = [12.0, 7.0]
+			elif kind == "behind":
+				v.half = [8.0, 12.0]
+			return _put(d, "views", v)
 		"start":
 			d.start = here
 			return "start"
@@ -708,6 +848,8 @@ static func _new_step(d: Dictionary, kind: String, at: Vector2) -> String:
 	match kind:
 		"reach":
 			s.merge({"title": "The way there", "goal": "Find the way there", "area": _p(at) + [4.0]}, true)
+		"solve":
+			s.merge({"title": "The riddle", "goal": "Find out how it works"}, true)
 		"fight":
 			s.merge({"title": "Clear the place", "goal": "Drive the rakshasas out", "guards": [{"kind": "warrior", "at": _p(at, -3, 2)}, {"kind": "warrior", "at": _p(at, 3, 2)}, {"kind": "scout", "at": _p(at, 0, 5)}]}, true)
 		"gather":
@@ -817,6 +959,9 @@ static func remove(d: Dictionary, t: Thing) -> bool:
 						d.lines.remove_at(i)
 						break
 			if t.item is Dictionary and t.item.has("id"): # nobody waits for it any more
+				for s in d.tasks + d.camps + d.pieces:
+					if s.has("opens"):
+						s.opens.erase(t.item.id)
 				for s in d.tasks:
 					if s.after == t.item.id:
 						s.after = t.item.get("after", "")
@@ -842,7 +987,7 @@ static func twice(d: Dictionary, t: Thing) -> String:
 	if t.key.begins_with("trail/"):
 		key = "trail/%d" % (t.list.size() - 1) + ("/" + t.key.get_slice("/", 2) if t.key.get_slice_count("/") > 2 else "")
 	if t.item is Dictionary and t.item.has("id"):
-		t.list.back().id = _free_id(d, {"camps": "camp", "lamps": "lamp", "stones": "stone"}.get(t.key.get_slice("/", 0), "step"))
+		t.list.back().id = _free_id(d, {"camps": "camp", "lamps": "lamp", "stones": "stone", "pieces": "piece"}.get(t.key.get_slice("/", 0), "step"))
 	for x in things(d):
 		if x.key == key:
 			if t.key.begins_with("trail/"):

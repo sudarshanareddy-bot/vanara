@@ -68,6 +68,41 @@ func _ready() -> void:
 		ed.panel.checks()
 		await _shot("checks")
 		ed.panel.close_page()
+	if _wants("four"): # Level Builder 4: puzzle pieces with their links, camera areas, the look through one
+		SliceDesk.fresh()
+		ed.d = SliceDesk.now()
+		var own := {}
+		for q in [["plate", -9, 14], ["plate", 2, 14], ["lever", 9, 14], ["mirror", -13, 26], ["sunstone", 12, 27], ["spring", 5, 27], ["pillar", -6, 29], ["mill", 16, 36], ["gate", -4, 19], ["door", 6, 20], ["veil", -12, 34], ["smoke", 2, 38],
+			["block", -8, 47], ["block", -1, 47], ["block", 6, 47], ["chest", 12, 20], ["sign", -14, 14], ["fire:campfire", 13, 14], ["fire:torch", -16, 20], ["fire:basket", 16, 22]]:
+			var k := SliceThings.add(ed.d, "piece:" + q[0], Vector2(q[1], q[2]))
+			own[q[0] + str(q[1])] = ed.d.pieces[int(k.get_slice("/", 1))]
+		own["plate-9"].opens = [own["gate-4"].id]
+		own["plate2"].opens = [own["gate-4"].id]
+		own["lever9"].opens = [own["door6"].id, own["chest12"].id]
+		own["sunstone12"].opens = [own["spring5"].id]
+		own["block-1"].up = 1.6
+		own["block6"].high = 3.2
+		SliceThings.add(ed.d, "foe:warrior", Vector2(6, 44))
+		SliceThings.add(ed.d, "view:side", Vector2(0, 47))
+		ed.d.views[0].yaw = 0.0
+		ed.d.trail.append([0, 10, 0, 50, 18.0])
+		ed.done("")
+		ed.build()
+		ed.focus = Vector2(0, 26)
+		ed._want_far = 58.0
+		ed.panel.close_page()
+		ed.panel.unfold("Puzzle pieces")
+		for x in ed.things:
+			if x.key == "pieces/2":
+				ed.choose(x)
+		await _shot("four_pieces")
+		ed.choose(null)
+		ed.focus = Vector2(0, 22)
+		ed._want_far = 30.0
+		await _shot("four_near")
+		ed.look_through(ed.d.views[0])
+		await _shot("four_side")
+		ed.look_through({})
 	if _wants("three"): # Level Builder 3: nothing chosen, many chosen with the menu, what waits, the history
 		SliceDesk.fresh()
 		ed.d = SliceDesk.now()

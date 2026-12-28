@@ -53,6 +53,11 @@ var posing := false ## a picture from straight above is being taken
 var _quiet := 0.0 ## seconds since the last change
 
 
+var _cut: MeshInstance3D
+var peek := {} ## the camera area whose picture is looked at
+var _linking: SliceThings.Thing ## waits for the thing it should open
+
+
 func _ready() -> void:
 	main = get_parent()
 	main.hud.set_play_visible(false)
@@ -361,6 +366,12 @@ func _across(v: Vector2) -> Vector2:
 
 
 func _look() -> void:
+	if not peek.is_empty():
+		var p := SliceViews.picture(lv, peek)
+		cam.global_transform = p.eye
+		cam.fov = SliceViews.FOV
+		cam.near = p.near
+		return
 	var p := deg_to_rad(lerpf(tilt, maxf(tilt, 78.0), clampf((far - 40.0) / 80.0, 0, 1)))
 	var at := Vector3(focus.x, lv.world.height(focus.x, focus.y), focus.y)
 	at.y = clampf(at.y, 0.0, 3.0)
@@ -426,6 +437,10 @@ func _shown(t: SliceThings.Thing) -> bool:
 
 # ------------------------------------------------------------------ mouse and keys
 func _unhandled_input(ev: InputEvent) -> void:
+	if not peek.is_empty():
+		if (ev is InputEventMouseButton or ev is InputEventKey) and ev.pressed:
+			look_through({})
+		return
 	if panel.page != "":
 		if ev is InputEventKey and ev.pressed and ev.keycode == KEY_ESCAPE:
 			panel.close_page()
@@ -481,7 +496,39 @@ func _button(ev: InputEventMouseButton) -> void:
 				_release(ev)
 
 
+## The land as the player will see it in this camera area. Any key or click ends it.
+func look_through(v: Dictionary) -> void:
+	peek = v
+	if is_instance_valid(_cut):
+		_cut.queue_free()
+	if v.is_empty():
+		cam.fov = 40.0
+		cam.near = 0.5
+	else:
+		_cut = SliceViews.earth(lv, v)
+		lv.add_child(_cut)
+		panel.say("This is what the player sees. Any key goes back")
+
+
+## "Opens…" was pressed: the next thing that is clicked is tied to the chosen one.
+func begin_link() -> void:
+	_linking = chosen
+	panel.say("Click what it should open. Click the same thing again to take the link away. Escape ends it")
+
+
+func _tie(t: SliceThings.Thing) -> void:
+	var from := _linking
+	_linking = null
+	var why := SliceThings.link(from, t) if t else "Nothing was linked"
+	if why != "":
+		return panel.say(why)
+	panel.say("%s: linked with %s" % [from.says, t.says] if t.item.id in from.item.opens else "The link is gone")
+	done(from.key, false)
+
+
 func _press_left(ev: InputEventMouseButton) -> void:
+	if _linking:
+		return _tie(thing_at(ev.position))
 	var many := ev.ctrl_pressed or ev.meta_pressed
 	panel.let_go()
 	_down_at = ev.position
@@ -736,7 +783,10 @@ func _key(ev: InputEventKey) -> void:
 		return
 	match ev.keycode:
 		KEY_ESCAPE:
-			if tool != "":
+			if _linking:
+				_linking = null
+				panel.say("")
+			elif tool != "":
 				take("")
 			elif grips.mode != "":
 				grips.back()
@@ -858,6 +908,7 @@ func _leave_view() -> void:
 func check() -> Array:
 	if waiting.count > 0:
 		build()
+	lv.plan.d = d.duplicate(true) # words, links and orders change without the land being made again
 	return SlicePlanCheck.of(lv)
 
 
@@ -967,6 +1018,8 @@ func _line(a: Vector2, b: Vector2, col: Color, arrow := false, wide := 3.0) -> v
 func _draw() -> void:
 	if things.is_empty() or lv == null or not is_instance_valid(lv):
 		return
+	if not peek.is_empty():
+		return
 	if posing:
 		_draw_grid()
 	else:
@@ -983,6 +1036,7 @@ func _draw() -> void:
 			_line(steps[after].at(), steps[id].at(), Color(SliceUi.GOLD, 0.35), true, 2.0)
 	for k in d.lines.size():
 		_draw_line(k)
+	_draw_links()
 	if chosen:
 		_draw_ways()
 	for t: SliceThings.Thing in things:
@@ -1157,6 +1211,35 @@ func _token(t: SliceThings.Thing) -> void:
 		var f := SliceUi.body_font()
 		board.draw_string_outline(f, p + Vector2(r + 8, 6), t.says, HORIZONTAL_ALIGNMENT_LEFT, -1, 19, 7, Color(0, 0, 0, 0.75))
 		board.draw_string(f, p + Vector2(r + 8, 6), t.says, HORIZONTAL_ALIGNMENT_LEFT, -1, 19, SliceUi.LEAF_LIT)
+
+
+## What opens what, and the areas with a camera of their own.
+func _draw_links() -> void:
+	var by := {}
+	for t: SliceThings.Thing in things:
+		if t.item is Dictionary and t.item.has("id") and not t.small and t.key.get_slice("/", 0) in ["pieces", "camps", "tasks"]:
+			by[t.item.id] = t
+	for id in by:
+		for to in by[id].item.get("opens", []):
+			if by.has(to):
+				_line(by[id].at(), by[to].at(), Color(SliceThings.COLOURS.piece, 1.0 if by[id] in picked or by[to] in picked else 0.55), true, 3.0)
+	if _linking:
+		_line(_linking.at(), land_under(board.get_local_mouse_position()), SliceUi.LEAF_LIT, true)
+	for t: SliceThings.Thing in things:
+		if not t.key.begins_with("views/"):
+			continue
+		var on := t in picked
+		var col := Color(SliceThings.COLOURS.view, 1.0 if on else 0.5)
+		var r3 := SliceViews.right_of(t.item) * float(t.item.half[0])
+		var a3 := SliceViews.ahead_of(t.item) * float(t.item.half[1])
+		var r := Vector2(r3.x, r3.z)
+		var a := Vector2(a3.x, a3.z)
+		var c := [t.at() - r - a, t.at() + r - a, t.at() + r + a, t.at() - r + a]
+		for i in 4:
+			_line(c[i], c[(i + 1) % 4], col, false, 3.0 if on else 1.5)
+		if t.item.line:
+			_line(t.at() - r, t.at() + r, Color(col, col.a * 0.6), false, 1.5)
+		_line(t.at() - a * 1.5, t.at(), col, true, 2.0)
 
 
 ## Paths and rounds that belong to what is chosen.

@@ -262,6 +262,18 @@ key beside `kind`. Good traps: show one openly before you hide one; leave a way
 round; put one where guards walk, so that a player who looks can use it; give him
 stones nearby. Never one where he wakes, or in the middle of a talk.
 
+### Puzzle pieces (`pieces`) and camera areas (`views`)
+`{"kind": "plate", "id": "piece1", "at": [x, z], "yaw": 180, "opens": ["piece2"], "stay": 0}`. Kinds and what each has besides, with the
+usual values: `FIRST` in `slice/pieces.gd`.
+- They set something off: plate, lever, sunstone (Surya), pillar (Indra, also through water), mill (Vayu), fire (Agni), spring. A camp or any
+  step can have `opens` too. They can be opened: gate, door, fire, spring (then a lid lies on it), chest, a camp (it is roused), a step of type `solve`.
+- `needs`: "all" (usual) or "one" of what leads to it. `stay`: seconds it holds on, -1 for good. Gates and doors have their own `stay`.
+- Only looks or ground: mirror (`yaw`: where the light leaves, `step`), veil, smoke, block (`wide deep high up`: also hanging), boat (`to`), sign, dark, cave.
+- Chest: `holds` {material: how many}. `gift` of the level: a god's name, and in the trial he has only that power ("" = all nine).
+- `views`: `{"look": "side", "at", "half": [across, deep], "yaw": where the camera looks, "shows", "tilt", "high", "line", "follow", "cut", "secs"}`; `slice/views.gd`.
+  side = 2D, still, he keeps to the line through `at`; above = like a map; behind = low, moves along. `cut`: all before the area is cut away, like a room cut open.
+- In code: `lv.pieces.of(id)`, `.is_on(id)`, `.asked(id)`; `lv.views.right()` and `.ahead()` say what the keys mean. Check: `tools/check.sh pieces`.
+
 ### Steps (`tasks`)
 
 All have `type`, `id`, `title`, `kicker`, `intro`, `goal`, `area` `[x,z,radius]`,

@@ -85,12 +85,47 @@ func _all() -> void:
 			_tell(true, "%s stands in two places. Take one away" % name_, at)
 		here[l.who] = true
 		_reach(name_, at)
+	_pieces(d)
 	if plan.boss.is_empty() and not plan.d.playground and not lv.missions.any(func(m): return m.d.main):
 		_tell(true, "Nothing ends this level: mark a step as \"must be done\", or give it a boss")
 	if not plan.boss.is_empty():
 		_reach("The boss", plan.boss.at)
 	if d.lamps.is_empty() and lv.missions.size() + d.camps.size() > 2:
 		_tell(false, "There is no lamp shrine. After a fall he goes back to the start or the last step")
+
+
+## Pieces that open each other, and the powers they need.
+func _pieces(d: Dictionary) -> void:
+	const BY := {"sunstone": "surya", "veil": "surya", "spring": "surya", "mill": "vayu", "smoke": "vayu", "boat": "vayu", "pillar": "indra"}
+	var opened := {}
+	var names := {}
+	for x in d.pieces + d.camps + d.tasks:
+		if x is Dictionary:
+			names[x.get("id", "")] = true
+			for to in x.get("opens", []):
+				opened[to] = true
+	for to in opened:
+		if not names.has(to):
+			_tell(true, "Something opens \"%s\", and there is no such thing" % to)
+	for p in d.pieces:
+		var says := SliceThings._piece_name(p)
+		if not _on_land(p.at):
+			_tell(true, "%s lies outside the land" % says, p.at)
+		if p.kind in ["gate", "door"] and not opened.has(p.id):
+			_tell(false, "Nothing opens this: %s. Choose a plate, a lever or a camp, press Opens, and click it" % says, p.at)
+		if p.kind in ["plate", "lever", "sunstone", "pillar", "mill"] and p.get("opens", []).is_empty():
+			_tell(false, "This opens nothing: %s" % says, p.at)
+		if d.gift is String and d.gift != "" and BY.has(p.kind) and BY[p.kind] != d.gift:
+			_tell(true, "%s needs %s, and this level gives him %s" % [says, SliceGifts.title(BY[p.kind]), SliceGifts.title(d.gift)], p.at)
+		if p.kind == "fire" and not p.lit and not opened.has(p.id) and d.gift is String and d.gift != "" and d.gift != "agni" and not p.get("opens", []).is_empty():
+			_tell(true, "%s must be lit with Agni's fire, and this level gives him %s" % [says, SliceGifts.title(d.gift)], p.at)
+		if p.kind == "boat":
+			for q in [p.at, p.to]:
+				if lv.height_at(q[0], q[1]) > SliceCountry.WATER - 0.3:
+					_tell(true, "The boat does not lie in water at one of its ends", q)
+	for s in d.tasks:
+		if s is Dictionary and s.type == "solve" and not opened.has(s.id):
+			_tell(true, "Nothing leads to the step \"%s\", so it can never be done. Choose a piece, press Opens, and click the step" % s.get("title", ""), s.entry)
 
 
 func _sky(s: Dictionary, seen: Dictionary) -> void:
