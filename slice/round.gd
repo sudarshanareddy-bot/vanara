@@ -292,7 +292,7 @@ func _build() -> void:
 	_say("raised ground: %d strokes, %.1f m, then %.1f m" % [ed.d.get("shape", []).size(), was, ed.lv.world.height(9.5, 9.5)])
 	await _key(KEY_ESCAPE)
 	await _draw_line("Paint plants", "Deep jungle", [Vector2(-14, 18), Vector2(-14, 24), Vector2(-10, 28)], true)
-	await _draw_line("Rivers and ponds", "River", [Vector2(-16, 9), Vector2(0, 10), Vector2(16, 8)])
+	await _draw_line("Rivers and ponds", "River, point by point", [Vector2(-16, 9), Vector2(0, 10), Vector2(16, 8)])
 	await _draw_line("Roads", "Stone road", [Vector2(8, 0), Vector2(9, 12), Vector2(6, 22)])
 	await _press("Surroundings")
 	await _wait(0.5)
