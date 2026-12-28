@@ -42,7 +42,7 @@ var film: SliceFilm
 var paused := false
 var _played := false ## this land has been played in: whoever goes on gets a new one
 var settings := {"master": 0.9, "music": 0.75, "effects": 0.9, "fullscreen": false, "shake": true, "flashes": true, "quality": 1, "fps": false,
-	"hints": true, "buttons": true, "text": 0, "hold_crouch": false, "vibration": true, "dead_zone": 1}
+	"hints": true, "buttons": true, "text": 0, "hold_crouch": false, "vibration": true, "dead_zone": 1, "camera": 0.5}
 var notes: SliceNotes ## the note key, F8
 var films := false ## a check wants to see the films
 var _testing := false ## filmed or checked by a script: keeps nothing, never pauses by itself
@@ -73,6 +73,7 @@ func _ready() -> void:
 	SliceHero.new_look = not "--old-angada" in args
 	SliceRakshasa.old = "--old-enemies" in args
 	SliceLevel.quality = int(settings.quality)
+	SliceLevel.set_own_dist(settings.camera) # before the land is made: it says how far plants are drawn
 	for a in args: # a check may ask for a grade of its own
 		if a.begins_with("grade="):
 			SliceLevel.quality = clampi(int(a.substr(6)), 0, 2)
@@ -454,6 +455,8 @@ func change(key: String, v: Variant) -> void:
 		SliceKeys.buzz(0.6, 0.6, 0.25) # so that he feels what he chose
 	if key == "quality":
 		level.apply_quality(int(v))
+	if key == "camera":
+		level.show_own_dist()
 	save_settings()
 
 
@@ -500,6 +503,7 @@ func _apply_settings() -> void:
 	SliceWeather.flashes = settings.flashes
 	SliceHero.hold_crouch = settings.hold_crouch
 	SliceKeys.vibrates = settings.vibration
+	SliceLevel.set_own_dist(settings.camera)
 	var zone: float = [0.12, 0.2, 0.32][int(settings.dead_zone)]
 	if not is_equal_approx(zone, SliceKeys.dead_zone):
 		SliceKeys.dead_zone = zone

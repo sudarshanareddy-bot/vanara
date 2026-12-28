@@ -592,6 +592,8 @@ func _settings_page(box: VBoxContainer, i: int) -> void:
 			put.call("choice", "Display", "fullscreen", ["Windowed", "Full screen"])
 			put.call("choice", "Graphics", "quality", ["Low, fastest", "Medium", "High"])
 			box.add_child(SliceRow.make("note", "Low is for weaker computers. The number of plants changes when the next level opens, the rest at once."))
+			put.call("slider", "Camera distance", "camera")
+			box.add_child(SliceRow.make("note", "50 is the usual distance. Lower is closer to Angada, higher shows more of the land."))
 			put.call("choice", "Show frames per second", "fps", ["No", "Yes"])
 		3:
 			put.call("slider", "Master volume", "master")

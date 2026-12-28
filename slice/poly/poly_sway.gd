@@ -63,7 +63,7 @@ func _chain(sk: Skeleton3D, bone: String) -> Array:
 
 func _process(_dt: float) -> void:
 	var cam := get_viewport().get_camera_3d()
-	active = _seen.is_on_screen() and cam != null and cam.global_position.distance_squared_to(_seen.global_position) < NEAR * NEAR
+	active = _seen.is_on_screen() and cam != null and cam.global_position.distance_squared_to(_seen.global_position) < pow(NEAR * maxf(SliceLevel.own_dist, 1.0), 2.0)
 	if not active:
 		_was = Vector3.INF
 

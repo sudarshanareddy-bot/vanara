@@ -36,7 +36,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `hero.gd` 61: Angada.
 - `hud.gd` 63: What stands on the screen while he plays: health as a row of saffron petals, Bhakti as a lotus, the weapon in ...
 - `lamp.gd` 8: A diya on a small stone shrine by the trail.
-- `level.gd` 162: Builds a level from its file (plan.gd): ground, cliffs, trees, ruins, river, fires, light.
+- `level.gd` 164: Builds a level from its file (plan.gd): ground, cliffs, trees, ruins, river, fires, light.
 - `limbs.gd` 9: Puts hands and feet exactly where they belong, whatever clip is playing: a grip on a giant's shoulder, two ...
 - `lines.gd` 7: Roads and rivers laid along a few points in the level builder ("lines" in a level's file): {"do": path | ...
 - `litter.gd` 1: What a battle leaves lying about: broken chariots, standards, arrows in the ground, small fires.
@@ -284,6 +284,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `wildlife_sheet.gd` 4: Contact sheet of how every animal moves, to eyeball it: a row is one way of moving, from left to right ...
 - `wildlife_shots.gd` 2: Review shots of the jungle animals in the real level (shots/slice/wl_*.png).
 - `winding_tests.gd` 5: Looks for shapes that are inside out: Godot leaves out the back of a face, so a shape wound the wrong way ...
+- `zoom_tests.gd` 3: The player's own camera distance (part=zoom): near, usual and far at the same angle, he stays in the picture, ...
 
 ## slice/theatre
 - `chariot.gd` 6: A war chariot with two horses: Ravana's black one, and the golden one that Indra sent down for Rama with its ...
@@ -330,5 +331,5 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 
 ## slice/weather
 - `dome.gd` 3: The sky above the trees for every hour and weather but a plain clear day, which has its photograph.
-- `rain.gd` 7: What falls and floats in the air: rain, the small rings where drops strike, and fireflies.
+- `rain.gd` 8: What falls and floats in the air: rain, the small rings where drops strike, and fireflies.
 - `weather.gd` 11: The sky over a level: the hour of the day and the weather, and how one turns into the next while he plays.

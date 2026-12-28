@@ -196,6 +196,8 @@ func show_air(k: float, glad := 0.0) -> void:
 	if lv.views: # a camera area far away from him looks through less of it
 		lv.env.fog_density *= lv.views.air
 		lv.env.volumetric_fog_density *= lv.views.air
+	lv.env.fog_density /= maxf(SliceLevel.own_dist, 1.0) # and so does a player who likes to stand far back
+	lv.env.volumetric_fog_density /= maxf(SliceLevel.own_dist, 1.0)
 
 
 ## The light of this sky, under this much dread.

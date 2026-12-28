@@ -124,7 +124,7 @@ func build(lv: SliceLevel, mask: Texture2D) -> void:
 func set_quality(q: int) -> void:
 	for t in _tiles:
 		t.multimesh.visible_instance_count = int(t.multimesh.instance_count * THICK[q])
-		t.visibility_range_end = float(t.get_meta("far")) * [0.65, 1.0, 1.0][q]
+		t.visibility_range_end = float(t.get_meta("far")) * SliceLevel.reach(0.65, q)
 
 
 func _shuffle(a: Array, rng: RandomNumberGenerator) -> void:

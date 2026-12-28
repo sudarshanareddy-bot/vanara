@@ -13,6 +13,10 @@ const CAM_PITCH := 49.0
 const CAM_BOSS := 42.0
 const CAM_SURVEY := 44.0 ## before a camp that has not noticed him
 const CAM_DIST := 12.1 ## 15% farther back than before v0.24
+## The player's own camera distance (Settings, Picture): 1 = the usual one. The angle stays the same.
+const CAM_NEAR := 0.7
+const CAM_FAR := 1.5
+static var own_dist := 1.0
 
 
 var plan: SlicePlan ## the level's file; set before this enters the tree
@@ -344,7 +348,7 @@ func _build_environment() -> void:
 	sun.light_energy = 2.1
 	sun.rotation_degrees = Vector3(-50, 145, 0)
 	sun.shadow_enabled = true
-	sun.directional_shadow_max_distance = [26.0, 45.0, 60.0][quality]
+	sun.directional_shadow_max_distance = [26.0, 45.0, 60.0][quality] * maxf(own_dist, 1.0)
 	if quality < 1:
 		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	sun.light_volumetric_fog_energy = 0.9 # beams between the leaves
@@ -389,11 +393,11 @@ func apply_quality(q: int) -> void:
 		AngadaLook.set_fur(hero.model, q)
 	var sun := get_node_or_null("Sun") as DirectionalLight3D
 	if sun:
-		sun.directional_shadow_max_distance = [26.0, 45.0, 60.0][q]
+		sun.directional_shadow_max_distance = [26.0, 45.0, 60.0][q] * maxf(own_dist, 1.0)
 		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if q < 1 else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 	for m in get_children():
 		if m.has_meta("shades"):
-			m.visibility_range_end = float(m.get_meta("far")) * [0.7, 1.0, 1.0][q]
+			m.visibility_range_end = float(m.get_meta("far")) * reach(0.7, q)
 			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if q >= int(m.get_meta("shades")) else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
@@ -1658,7 +1662,7 @@ func _mm_build() -> void:
 					mmi.set_meta("plant", name)
 					mmi.set_meta("far", 70.0 if tree else 42.0)
 					mmi.set_meta("shades", 1 if tree else 2 if name == "rock_moss_set_01" else 9) # from which setting on it throws a shadow
-					mmi.visibility_range_end = float(mmi.get_meta("far")) * [0.7, 1.0, 1.0][quality]
+					mmi.visibility_range_end = float(mmi.get_meta("far")) * reach(0.7, quality)
 					mmi.visibility_range_end_margin = 6.0
 					mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 					if quality < int(mmi.get_meta("shades")):
@@ -2471,7 +2475,7 @@ func _look_under(focus: Vector3, foe: Vector3) -> void:
 	var least := INF
 	for o: Vector2 in [Vector2.ZERO, Vector2(40, 11.5), Vector2(33, 10.0), Vector2(26, 9.0), Vector2(20, 8.5)]:
 		var a := deg_to_rad(o.x if o.x > 0.0 else _lowest())
-		var far := o.y if o.y > 0.0 else CAM_DIST
+		var far := minf(o.y, usual_dist()) if o.y > 0.0 else usual_dist()
 		var eye := focus + Vector3(-0.7071 * cos(a), sin(a), -0.7071 * cos(a)) * far
 		var cost := 0.0 if o == _beneath else 0.6 # rather stay than swing to and fro
 		cost += 0.0 if o.x == 0.0 else 0.8 + (40.0 - o.x) * 0.03
@@ -2551,7 +2555,7 @@ func _tick_camera(dt: float) -> void:
 		# leans in for a finisher or a silent kill
 		cam_dist = lerpf(cam_dist, 10.5 if stage in ["boss", "won"] else 7.2, clampf(dt / maxf(Engine.time_scale, 0.1) * 6.0, 0, 1))
 	else:
-		cam_dist = lerpf(cam_dist, _beneath.y if _beneath.y > 0.0 else CAM_DIST + (1.5 if hero.flying else 0.0) + arena.back() + (3.0 if off and hero.mover.state != "hang" else (2.5 if hero.crouching else 4.9 * smoothstep(0.0, 1.0, _survey))), clampf(dt * (1.6 if cam_dist > CAM_DIST - 0.5 else 4.0), 0, 1))
+		cam_dist = lerpf(cam_dist, minf(_beneath.y, usual_dist()) if _beneath.y > 0.0 else usual_dist() + ((1.5 if hero.flying else 0.0) + arena.back() + (3.0 if off and hero.mover.state != "hang" else (2.5 if hero.crouching else 4.9 * smoothstep(0.0, 1.0, _survey)))) / maxf(own_dist, 1.0), clampf(dt * (1.6 if cam_dist > usual_dist() - 0.5 else 4.0), 0, 1))
 	focus += mark.peek(dt) + _look_ahead(dt)
 	var follow := Vector3(6, 6.0 + absf(hero.mover.vel.y) * 0.4, 6) * dt
 	_cam_focus = Vector3(lerpf(_cam_focus.x, focus.x, minf(follow.x, 1)), lerpf(_cam_focus.y, focus.y, minf(follow.y, 1)), lerpf(_cam_focus.z, focus.z, minf(follow.z, 1)))
@@ -2644,7 +2648,35 @@ func _lean_shot(dt: float) -> void:
 	RenderingServer.global_shader_parameter_set("hero_room", 1.9)
 
 
+## How far the camera stands in ordinary play. In a boss fight never quite as near as he may like it: he must see the blow coming.
+func usual_dist() -> float:
+	return CAM_DIST * (maxf(own_dist, 0.85) if arena.up() else own_dist)
+
+
+## Share of their full distance at which plants are still drawn: less on Low, but never so little
+## that they vanish inside the picture of someone who looks from far away.
+static func reach(low: float, q: int) -> float:
+	return minf(low * maxf(own_dist, 1.0), 1.0) if q < 1 else 1.0
+
+
+## The slider in the settings, 0 to 1; its middle is the usual distance.
+static func set_own_dist(v: float) -> void:
+	own_dist = lerpf(CAM_NEAR, 1.0, v * 2.0) if v < 0.5 else lerpf(1.0, CAM_FAR, v * 2.0 - 1.0)
+
+
+## He moves the slider while the land stands still behind the menu: show it at once.
+func show_own_dist() -> void:
+	apply_quality(quality)
+	if mode != "play" or _shot_k > 0.0 or _duck > 0.0 or lookouts.wide > 0.0 or not views.now.is_empty():
+		return
+	cam_dist = usual_dist()
+	_cam_pos = _cam_target(_cam_focus)
+	cam.global_position = _cam_pos
+	cam.look_at(_cam_focus + Vector3(0, 1.0, 0))
+
+
 func snap_camera() -> void:
+	cam_dist = usual_dist()
 	lookouts.wide = 0.0
 	_cam_focus = hero.global_position
 	cam_pitch = _clear_pitch(_cam_focus)

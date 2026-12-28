@@ -2,6 +2,13 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
+## 0.49.0, "Camera Distance", 29 December: the player chooses how close the camera stands
+Reddy: "the camera angle remains the same, just how close or far the camera is should be changeable in the settings".
+- Settings, Picture: a slider "Camera distance"; 50 is the usual one. It is kept, and the land behind the pause menu shows it at once.
+- `slice/level.gd` `own_dist`, `usual_dist()`: 0.7 to 1.5 times the usual 12.1 m. Farther back, shadows, rain, haze and (on Low) plants reach farther too, so that nothing appears at the edge of the picture.
+- My choices: the range; in a boss fight never nearer than 0.85, so that the blow is seen coming; camera areas (2D, from above, behind) and lookouts stay as they are. Not on the mouse wheel: that changes weapons.
+- Check: `part=zoom`; with a screen and "look" it takes pictures and measures speed.
+
 ## 0.48.0, "Varuna's Rain", 28 December: rain, and no ice anywhere
 Reddy: "no ice i was skeptical about it from the beginning".
 - `slice/gifts/downpour.gd`: how the rain looks: cloud, drops, mud, grass and flowers that come up and stay, lotus leaves, water. `gifts.gd rain_on`: what it does: mud holds the feet of foes (they can still strike; a heavy blow lands 1.9 times), whoever walks in later sinks in once, leaves on water bear him for 18 s, fire goes out. The same in the story levels and in the playground.
