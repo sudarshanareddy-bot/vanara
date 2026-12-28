@@ -2,6 +2,15 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
+## 0.48.0, "Varuna's Rain", 28 December: rain, and no ice anywhere
+Reddy: "no ice i was skeptical about it from the beginning".
+- `slice/gifts/downpour.gd`: how the rain looks: cloud, drops, mud, grass and flowers that come up and stay, lotus leaves, water. `gifts.gd rain_on`: what it does: mud holds the feet of foes (they can still strike; a heavy blow lands 1.9 times), whoever walks in later sinks in once, leaves on water bear him for 18 s, fire goes out. The same in the story levels and in the playground.
+- `slice/pieces.gd`: dry basin (runs over into what it leads to), dry stream, dry root (grows into a way up). All three are in the level builder under "Puzzle pieces", and in the playground at the dry springs.
+- The Sage's Curse: a buried well, Varuna's prayer, three dry springs. The Sleeping Asura: pits he tore, filled with rain; mud opens his guard. The Stolen Shadows: Agni comes at the watch fire; the boats and her pools burn; fire opens the Shadow Seizer.
+- Varuna's face in the last fight: rain puts his fire out. Indrajit's Last Rite still gives Surya.
+- My choices: the words of these steps; the sage's well is our invention.
+- Known, and older than this: the robot cannot free the fishermen unseen (`walk:c3_37_boats`, step "oars"), and the playground's boss needs more than the robot's twelve blows (`half=spots`).
+
 ## 0.47.0, "Chapter Map 2", 28 December: one living map, 35 named levels, no numbers
 Reddy: "more rustic, historic, ornate"; "i should be able to hold the zoom level at any place"; "undiscovered chapters are under cloud cover"; "zoom in much closer too"; "i dont want any artifact or game to be with random level numbers".
 - `slice/ui/india.gd`: one map without steps, from all of India down to a level's own place; dragged, zoomed, stays where it is left. `india_view.gd`: its pictures (a whole one and sixteen near pieces for each land) and what lives on it. `india_frame.gd`: the stone frame that fills with gold.
