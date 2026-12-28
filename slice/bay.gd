@@ -72,7 +72,7 @@ func call_(p: Dictionary) -> void:
 	_high = SliceCountry.WATER
 	_wall = SliceGlory.roller(lv, p.d.wide * 1.25)
 	_wall.rotation.y = p.yaw
-	_wall.scale = Vector3(1, 1.7, 1.2)
+	_wall.scale = Vector3(1, 2.1, 1.3)
 	lv.audio.play_at("swing2", p.at, 3.0, 0.3)
 	lv.audio.play_at("slam", p.at, -2.0, 0.4)
 	lv.kick(0.25)
