@@ -30,8 +30,11 @@ func run(tests: Node, level: SliceLevel) -> void:
 	var o := lv.objectives
 	t._check(_ids() == ["said:meet"], "first: talk to Chapala, and nothing else %s" % [_ids()])
 	await _signs(t)
-	var counts := SliceCampaign.all().map(func(l): return l.count)
-	t._check(counts == range(1, counts.size() + 1), "the levels are counted 1, 2, 3 with no gap")
+	var names := []
+	for c in SliceChapters.ALL:
+		names.append_array(c.levels.map(func(l): return l.name))
+	t._check(names.size() == 35 and SliceChapters.ALL.size() == 11, "35 levels in 11 chapters (%d in %d)" % [names.size(), SliceChapters.ALL.size()])
+	t._check(names.all(func(n): return names.count(n) == 1), "and no name comes twice")
 	t._check(o.list[0].kind == "talk" and o.list[0].at.size() == 1, "one green mark")
 	lv.story.said.append("meet")
 	await t._frames(3)

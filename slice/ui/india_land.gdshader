@@ -5,6 +5,8 @@ uniform sampler2D noise : repeat_enable, filter_linear_mipmap;
 uniform vec4 ground; // the picture: where it begins and how large it is, in degrees
 uniform float unit = 1.0; // degrees to one step of the pattern
 uniform float clock = 0.0;
+uniform float here = 1.0; // how far this picture has come up over the one below
+uniform float rim = 0.0; // how broad its soft edge is
 uniform vec4 way[11]; // the road to a chapter: from, to
 uniform vec4 state[11]; // how far the chapter reaches, open 0-1, freed 0-1, unused
 
@@ -18,13 +20,13 @@ void fragment() {
 	vec2 geo = ground.xy + UV * ground.zw;
 	vec2 u = geo / unit;
 	vec3 soft = textureLod(TEXTURE, UV, 3.0).rgb;
-	float sea = smoothstep(0.03, 0.13, soft.b - soft.r);
+	float sea = smoothstep(0.07, 0.17, soft.b - soft.r);
 	float n1 = texture(noise, u * 0.55 + vec2(clock * 0.012, clock * 0.007)).r;
 	float n2 = texture(noise, u * 0.61 - vec2(clock * 0.010, clock * 0.013)).r;
-	vec2 push = (vec2(n1, n2) - 0.5) * 0.11 * unit / ground.zw * sea;
+	vec2 push = (vec2(n1, n2) - 0.5) * 0.035 * unit / ground.zw * sea;
 	vec3 c = texture(TEXTURE, UV + push).rgb;
 	float net = (1.0 - abs(n1 * 2.0 - 1.0)) * (1.0 - abs(n2 * 2.0 - 1.0));
-	c += vec3(0.55, 0.72, 0.68) * smoothstep(0.86, 0.985, net) * sea * 0.34;
+	c += vec3(0.55, 0.72, 0.68) * smoothstep(0.86, 0.985, net) * sea * 0.22;
 	c *= 1.0 - sea * 0.16 * smoothstep(0.5, 0.2, n1);
 
 	float grain = texture(noise, u * 0.9).r - 0.5;
@@ -38,11 +40,16 @@ void fragment() {
 		}
 	}
 	float g = dot(c, vec3(0.3, 0.55, 0.15));
-	vec3 ash = mix(vec3(g), c, 0.22) * vec3(0.72, 0.58, 0.60);
+	vec3 ash = mix(vec3(g), c, 0.25) * vec3(0.92, 0.72, 0.72);
 	float crack = 1.0 - abs(texture(noise, u * 1.7).r * 2.0 - 1.0);
 	ash += vec3(0.75, 0.20, 0.03) * smoothstep(0.93, 1.0, crack) * (0.45 + 0.3 * sin(clock * 1.3 + u.x * 4.0));
 	c = mix(c, ash, sick * (0.86 - 0.5 * sea));
 	c = mix(c, mix(vec3(g), c, 1.32) * vec3(1.03, 1.10, 0.98), well * (1.0 - sea));
 	c *= 1.0 - 0.26 * cloud(u + vec2(-0.22, -0.32));
-	COLOR = vec4(c, COLOR.a);
+	float a = here;
+	if (rim > 0.0) {
+		vec2 e = min(UV, 1.0 - UV) * vec2(1.0, 0.62);
+		a *= smoothstep(0.0, rim, min(e.x, e.y) + grain * rim * 0.5);
+	}
+	COLOR = vec4(c, COLOR.a * a);
 }

@@ -289,7 +289,7 @@ func title() -> void:
 	if on:
 		items = [["Continue", main.begin_from.bind("continue"), "", false, ""], ["New game", anew.bind("start", "prologue"), "", false, "Start the story from its first level."]]
 	elif SliceCampaign.begun():
-		items = [["Continue", main.begin_from.bind("start", now), "", false, _numbered(now, SliceCampaign.title(now))]]
+		items = [["Continue", main.begin_from.bind("start", now), "", false, _named(now, SliceCampaign.title(now))]]
 	else:
 		items = [["Play", main.begin_from.bind("start", "prologue"), "", false, "The story begins in a burning grove."]]
 	if PolyGame.on and not PolyGame.old_land(): # the whole journey needs no level to try things in
@@ -360,14 +360,14 @@ func journey(at := -1) -> void:
 
 
 ## Where he is: the level, the last lamp, how long he has played.
-## "Level 7: Four Months of Rain"
-func _numbered(id: String, title_: String) -> String:
-	return "%s: %s" % [SliceCampaign.called(id), title_] if SliceCampaign.count(id) > 0 else title_
+## "Chapter 3: Four Months of Rain"
+func _named(id: String, title_: String) -> String:
+	return "%s: %s" % [SliceChapters.called(SliceChapters.of(id)), title_] if SliceCampaign.has(id) else title_
 
 
 func _stands() -> String:
 	var r := SliceSave.fit(main.level.progress.run(), SliceProgress.RUN)
-	return "%s\n%s   ·   %s played" % [_numbered(r.level, SlicePlan.open(r.level).title), r.place, clock(r.time)]
+	return "%s\n%s   ·   %s played" % [_named(r.level, SlicePlan.open(r.level).title), r.place, clock(r.time)]
 
 
 static func clock(secs: float) -> String:
@@ -443,7 +443,7 @@ func moves(back: Callable) -> void:
 func chart(back: Callable) -> void:
 	_open("map", back, 0.55)
 	main.hud.set_play_visible(false)
-	_heading("Map", _numbered(main.level.plan.id, main.level.plan.title), 34.0)
+	_heading("Map", _named(main.level.plan.id, main.level.plan.title), 34.0)
 	var side := Control.new()
 	side.set_anchors_preset(Control.PRESET_LEFT_WIDE)
 	side.offset_left = 102

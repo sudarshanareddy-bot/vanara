@@ -1,52 +1,38 @@
 class_name SliceCampaign
-## The order of the journey. Every level of the game has a "number" in its file:
-## its place in the plan of a hundred levels, which has gaps, and which nobody who
-## plays may ever see. What the player sees is "count": 1, 2, 3 and so on in the
-## order of play. It is worked out here, so it stays right when a level joins.
-## After one comes the next that is built, so a level can be added at any time.
+## The order of the journey, as slice/chapters.gd has it: chapter after chapter, level after
+## level, and inside a level its files one after the other. What is not made yet is passed
+## over, so a level can be added at any time. No number is ever shown to the player.
 
 static var _all: Array = []
 
 
-## [{id, number, count, chapter, name}], in the order they are played.
+## [{id, chapter, level, part, name}], in the order they are played.
 static func all() -> Array:
 	if _all.is_empty():
-		for id in SlicePlan.list():
-			if id.begins_with("my_"):
-				continue
-			var d: Dictionary = SlicePlan.open(id).d
-			if d.number > 0:
-				_all.append({"id": id, "number": int(d.number), "chapter": int(d.chapter), "name": d.name})
-		_all.sort_custom(func(a, b): return a.number < b.number)
-		for i in _all.size():
-			_all[i].count = i + 1
+		for i in SliceChapters.ALL.size():
+			var levels: Array = SliceChapters.ALL[i].levels
+			for j in levels.size():
+				for k in levels[j].parts.size():
+					_all.append({"id": levels[j].parts[k], "chapter": i + 1, "level": j, "part": k, "name": levels[j].name})
 	return _all
 
 
 ## The level after this one: "" after the last.
 static func after(id: String) -> String:
-	var n := 0
-	for l in all():
-		if l.id == id:
-			n = l.number
-	if n > 0:
-		for l in all():
-			if l.number > n:
-				return l.id
+	for i in all().size() - 1:
+		if all()[i].id == id:
+			return all()[i + 1].id
 	return ""
 
 
-## Which level this is, counted from 1 in the order of play. 0: not one of the journey.
-static func count(id: String) -> int:
-	for l in all():
-		if l.id == id:
-			return l.count
-	return 0
+## The file that goes on with the same level, "" when it ends here.
+static func goes_on(id: String) -> String:
+	var next := after(id)
+	return next if next != "" and SliceChapters.goes_on(id, next) else ""
 
 
-## "Level 7", or "" for a level outside the journey.
-static func called(id: String) -> String:
-	return "Level %d" % count(id) if count(id) > 0 else ""
+static func has(id: String) -> bool:
+	return SliceChapters.of(id) > 0
 
 
 static func title(id: String) -> String:

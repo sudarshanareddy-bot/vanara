@@ -4,18 +4,19 @@ extends RefCounted
 ## be dragged and brought nearer. A chapter that is picked opens two leaves: on the
 ## left what the Ramayana tells of the place, on the right its levels and the one
 ## chosen: its place in the story, what he has done there, and one large button.
+## A level is known by its name; several files may be played one after the other under it.
 ## Moving the map, or a click beside the signs, puts the leaves away. That button says what will happen: Play, Continue or Play
 ## again. Starting over is offered only in the level he is in the middle of.
 ## The chapters themselves are in slice/chapters.gd.
 
-const LEAF := 474.0 ## how wide a leaf is
-const RIM := 24.0
+const LEAF := 452.0 ## how wide a leaf is
+const RIM := 74.0 ## inside the stone frame
 const SEEN := {"reached": 1, "freed": []} ## how the map looked the last time (save part "map")
 
 var menu: SliceMenu
 var map: SliceIndia
 var chapter := -1 ## from 1
-var chosen := "" ## the level the leaf tells about
+var chosen := "" ## the level the leaf tells about, by its name
 var _tabs: Array[Tab] = []
 var _about: VBoxContainer
 var _list: VBoxContainer
@@ -43,8 +44,9 @@ func build(menu_: SliceMenu, at := -1) -> void:
 	map = SliceIndia.new()
 	map.reached = stands
 	for i in SliceChapters.ALL.size():
-		var made := _levels(i + 1).filter(func(l): return not l.has("soon"))
+		var made := _levels(i + 1).filter(func(l): return not l.parts.is_empty())
 		map.done[i] = float(made.filter(_done).size()) / maxi(1, made.size())
+		map.states.append(_levels(i + 1).map(_state))
 		if _finished(i + 1):
 			map.full[i + 1] = true
 	var seen := SliceSave.part("map", SEEN)
@@ -55,9 +57,9 @@ func build(menu_: SliceMenu, at := -1) -> void:
 		SliceSave.write_later()
 	root.add_child(map)
 	root.move_child(map, 1) # over the land, under the words at the foot
-	map.picked.connect(func(n: int):
+	map.picked.connect(func(n: int, i: int):
 		_show(true)
-		_open(n))
+		_open(n, "" if i < 0 else _levels(n)[i].name))
 	map.roamed.connect(func(): _show(false))
 	map.bare.connect(func(): _show(not _shown))
 	var shade := Control.new()
@@ -70,12 +72,16 @@ func build(menu_: SliceMenu, at := -1) -> void:
 			shade.draw_polygon(PackedVector2Array([Vector2(0, q[0]), Vector2(shade.size.x, q[0]), Vector2(shade.size.x, q[1]), Vector2(0, q[1])]), PackedColorArray([q[2], q[2], q[3], q[3]])))
 	root.add_child(shade)
 	root.move_child(shade, 2)
+	var frame := SliceIndiaFrame.new()
+	frame.share = float(map.done.reduce(func(a, b): return a + b, 0.0)) / map.done.size()
+	root.add_child(frame)
+	root.move_child(frame, 3)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
 	row.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	row.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	row.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	row.offset_bottom = -22.0
+	row.offset_bottom = -70.0
 	root.add_child(row)
 	for n in range(1, SliceChapters.ALL.size() + 1):
 		var t := Tab.new()
@@ -89,7 +95,7 @@ func build(menu_: SliceMenu, at := -1) -> void:
 		_tabs.append(t)
 	menu._tabs = _tabs
 	var wide := root.get_viewport_rect().size.x
-	_lore = menu._sheet(RIM, RIM, wide - RIM - LEAF, 74.0)
+	_lore = menu._sheet(RIM, RIM, wide - RIM - LEAF, RIM)
 	_lore.add_theme_constant_override("separation", 2)
 	_leaves.append(root.get_child(-1))
 	var box := menu._sheet(wide - RIM - LEAF, RIM, RIM, RIM)
@@ -103,7 +109,7 @@ func build(menu_: SliceMenu, at := -1) -> void:
 	_about = box.get_child(0)
 	_list = box.get_child(1)
 	_tale = box.get_child(2)
-	_open(at, here)
+	_open(at, _name_of(here))
 	_place_leaves(0.0) # they come in when the map has come down
 	_slide = root.create_tween()
 	_slide.tween_method(_place_leaves, 0.0, 1.0, 0.5).set_delay(1.1).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
@@ -152,27 +158,44 @@ func _here() -> String:
 	return SliceCampaign.now()
 
 
-## The levels of a chapter as the list shows them; those not made yet have "soon".
 func _levels(n: int) -> Array:
-	var out := []
-	for id in SliceChapters.ALL[n - 1].levels:
-		var made := SliceCampaign.all().filter(func(l): return l.id == id)
-		out.append(made[0] if made.size() > 0 else {"id": id, "name": id, "count": 0, "soon": true})
-	return out
+	return SliceChapters.ALL[n - 1].levels
+
+
+## The name of the level a file belongs to.
+func _name_of(id: String) -> String:
+	var at := SliceChapters.find(id)
+	return _levels(at.x)[at.y].name if at.x > 0 else ""
 
 
 func _done(l: Dictionary) -> bool:
-	return not l.has("soon") and _pr.level_record(l.id).done > 0
+	return not l.parts.is_empty() and l.parts.all(func(id): return _pr.level_record(id).done > 0)
+
+
+func _state(l: Dictionary) -> String:
+	return "soon" if l.parts.is_empty() else "here" if l.parts.any(_going) else "done" if _done(l) else "next" if _here() in l.parts else ""
 
 
 ## All that can be played of it is done.
 func _finished(n: int) -> bool:
-	return _levels(n).filter(func(l): return not l.has("soon")).all(_done)
+	return _levels(n).filter(func(l): return not l.parts.is_empty()).all(_done)
+
+
+## The file the large button opens: where he is, where the story stands, what is not done yet, or its beginning.
+func _part(l: Dictionary) -> String:
+	for id in l.parts:
+		if _going(id):
+			return id
+	if not _done(l):
+		for id in l.parts:
+			if _pr.level_record(id).done == 0:
+				return id
+	return l.parts[0]
 
 
 func _open(n: int, at := "") -> void:
 	var mine := _levels(n)
-	if n == chapter and at == "":
+	if n == chapter and (at == "" or at == chosen):
 		return _row(chosen).grab_focus.call_deferred()
 	chapter = n
 	menu._tab = n - 1
@@ -181,27 +204,27 @@ func _open(n: int, at := "") -> void:
 		_tabs[k].queue_redraw()
 	map.show_chapter(n)
 	var c: Dictionary = SliceChapters.ALL[n - 1]
-	var made := mine.filter(func(l): return not l.has("soon"))
+	var made := mine.filter(func(l): return not l.parts.is_empty())
 	_tell(c, n)
 	_empty(_about)
-	menu._writing(_about, "%s   ·   %d of %d levels finished" % [SliceChapters.called(n), made.filter(_done).size(), made.size()], 19, SliceUi.INK_SOFT)
+	menu._writing(_about, SliceChapters.called(n) + ("   ·   all of it finished" if _finished(n) else ""), 19, SliceUi.INK_SOFT)
 	if c.has("gift"):
-		var where: String = ", at " + c.shrine[0].replace("The hill", "the hill") if c.has("shrine") else ""
+		var where: String = ", at " + c.shrine[0] if c.has("shrine") else ""
 		menu._writing(_about, "The gift of " + c.gift + where if c.has("god") else c.gift, 21, SliceUi.RED)
 	_close_lines(_about)
 	_empty(_list)
-	var here := _here()
 	for l in mine:
 		var r := Row.new()
-		r.id = l.id
-		r.words = l.name
-		r.count = str(l.count) if l.count > 0 else ""
-		r.state = "soon" if l.has("soon") else "here" if _going(l.id) else "done" if _done(l) else "next" if l.id == here else ""
+		r.id = l.name
+		r.state = _state(l)
 		r.page = self
-		r.custom_minimum_size.y = 40 if mine.size() < 6 else 32 if mine.size() < 8 else 28 # all of them are seen at once
+		r.custom_minimum_size.y = 40
 		_list.add_child(r)
 	if at == "" or _row(at) == null:
-		at = here if _row(here) else made[0].id
+		at = made[0].name
+		for l in made:
+			if _state(l) in ["here", "next"]:
+				at = l.name
 	_row(at).grab_focus.call_deferred()
 	choose(at)
 
@@ -269,24 +292,33 @@ func _going(id: String) -> bool:
 
 
 ## What the large button of a level does.
-func start(id: String) -> void:
-	if SliceCampaign.count(id) == 0:
+func start(name_: String) -> void:
+	var l := _level(name_)
+	if l.parts.is_empty():
 		return # not made yet
+	var id := _part(l)
 	if _going(id):
 		menu.main.begin_from("continue")
 	else:
 		menu.anew("start", id)
 
 
-func choose(id: String) -> void:
-	chosen = id
+func _level(name_: String) -> Dictionary:
+	return _levels(chapter).filter(func(l): return l.name == name_)[0]
+
+
+func choose(name_: String) -> void:
+	chosen = name_
 	for r in _list.get_children():
 		r.queue_redraw()
 	_empty(_tale)
-	if SliceCampaign.count(id) == 0:
-		menu._writing(_tale, id, 32, SliceUi.RED).add_theme_font_override("font", SliceUi.title_font())
+	var l := _level(name_)
+	map.level = _levels(chapter).find(l)
+	if l.parts.is_empty():
+		menu._writing(_tale, name_, 32, SliceUi.RED).add_theme_font_override("font", SliceUi.title_font())
 		menu._writing(_tale, "Still to come", 22)
 		return
+	var id := _part(l)
 	var p := SlicePlan.open(id)
 	var rec := _pr.level_record(id)
 	var going := _going(id)
@@ -299,23 +331,23 @@ func choose(id: String) -> void:
 		var run := SliceSave.fit(_pr.run(), SliceProgress.RUN)
 		said.append("You are at: %s   ·   %s played" % [run.place, SliceMenu.clock(run.time)])
 	if rec.done > 0:
-		said.append("Finished" + ("   ·   best time %s" % SliceMenu.clock(rec.best) if rec.best > 0.0 else ""))
+		said.append("Finished" + ("   ·   best time %s" % SliceMenu.clock(rec.best) if rec.best > 0.0 and l.parts.size() == 1 else ""))
 	if said.is_empty():
-		said.append("The story comes here next" if id == _here() else "Not played yet")
-	top.text = "%s of %d   ·   %s" % [SliceCampaign.called(id), SliceCampaign.all().size(), said[0]]
+		said.append("The story comes here next" if id == _here() else "Begun" if l.parts.any(func(x): return _pr.level_record(x).done > 0) else "Not played yet")
+	top.text = said[0]
 	if said.size() > 1:
 		menu._writing(_tale, said[1], 19)
 	_close_lines(_tale)
 	var room := Control.new()
 	room.custom_minimum_size = Vector2(330, SliceLeafButton.TALL + 10.0)
 	_tale.add_child(room)
-	var b := SliceLeafButton.make("Continue" if going else "Play again" if rec.done > 0 else "Play", 320.0, start.bind(id))
+	var b := SliceLeafButton.make("Continue" if going else "Play again" if rec.done > 0 else "Play", 320.0, start.bind(name_))
 	b.always = true
 	b.focus_neighbor_left = NodePath("")
 	room.add_child(b)
-	var row := _row(id)
+	var row := _row(name_)
 	if going:
-		_quiet("Start this level over", func(): menu.anew("start", id))
+		_quiet("Start this level over", func(): menu.anew("start", l.parts[0]))
 	for q in p.places().slice(1): # a level with more than one way in: only lamps he has lit
 		if q.get("lamp", "") in rec.lamps and rec.done > 0 and not going:
 			_quiet("Start at %s" % q.name, func(): menu.anew(q.id, id))
@@ -391,9 +423,7 @@ class Tab extends Control:
 ## One level in the list. Keys and pad choose it by going there; the mouse by a
 ## click, so that the way to the large button does not change what is chosen.
 class Row extends Control:
-	var id := ""
-	var words := ""
-	var count := "" ## its number in the order of play
+	var id := "" ## its name
 	var state := "" ## done, here, next, soon (not made yet) or nothing
 	var page: SliceLevelPage
 	var _over := false
@@ -433,8 +463,7 @@ class Row extends Control:
 			"here", "next": SliceUi._tri(self, at, Vector2.RIGHT, 9.0, SliceUi.RED)
 			_: draw_arc(at, 6.0, 0, TAU, 24, Color(SliceUi.INK, 0.4), 1.6, true)
 		var f := SliceUi.title_font()
-		SliceUi.draw_line(self, Vector2(62 - SliceUi.line_width(count, f, 25), y), count, f, 25, SliceUi.RED if on else SliceUi.INK_SOFT)
 		var col := SliceUi.RED if on else SliceUi.INK_SOFT if state == "soon" else SliceUi.INK
-		SliceUi.draw_line(self, Vector2(74, y), words, f, 23, col)
+		SliceUi.draw_line(self, Vector2(48, y), id, f, 23, col)
 		if state == "soon":
 			SliceUi.draw_line(self, Vector2(size.x - 12 - SliceUi.line_width("to come", SliceUi.body_font(), 17), y), "to come", SliceUi.body_font(), 17, SliceUi.INK_SOFT)

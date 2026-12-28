@@ -428,6 +428,10 @@ func _on_finished(stats: Dictionary) -> void:
 	level.hero.input_enabled = false
 	hud.set_play_visible(false)
 	await _show("ending")
+	var on := SliceCampaign.goes_on(level.plan.id) if not SliceDesk.trying and not _testing else ""
+	if on != "": # the same level goes on in another place
+		begin_from("start", on)
+		return
 	menu.finished(stats)
 	_pointer()
 
