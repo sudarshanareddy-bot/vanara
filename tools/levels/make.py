@@ -4,7 +4,8 @@ import glob, importlib, json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kit
 
-KEEP = []  # levels that are now worked on by hand
+# changed by hand since: writing them again would bring back the old order of the gods' gifts
+KEEP = ["c1_06_border", "c1_08_duel", "c1_16_directions", "c2_25_cave", "c2_26_golden", "c2_28_guardian", "c4_53_quarry", "c4_54_plan", "c5_71_vajra", "c5_76_rally", "c5_78_kumbha", "c5_79_narantaka", "c5_85_falsesita", "c5_87_mahaparshva", "c5_90_final", "c6_94_raiders", "c6_95_laststand"]
 
 
 def main():

@@ -85,7 +85,7 @@
 			"main": true,
 			"done": {"title": "Surya's sunlight", "lore": "Once it showed him a brother who was weeping. Today it must show him a lie."},
 			"gives": "surya",
-			"says": "On Rishyamukha I gave you light to see your uncle by. You have used it well. Take it again, Angada. No lie can stand in it.",
+			"says": "In the dark cave I gave you light to lead your people by. You have used it well. Take it again, Angada. No lie can stand in it.",
 			"clear": [[2, 36, 8]]
 		},
 		{

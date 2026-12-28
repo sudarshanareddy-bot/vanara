@@ -9,6 +9,7 @@
 	"chapter": 2,
 	"source": "Valmiki, Kishkindha Kanda 50 and 51, and a side story",
 	"goal": "Find out who lives in the palace",
+	"gift": "surya",
 	"seed": 126,
 	"realm": "golden",
 	"start": [0, 0],
@@ -218,7 +219,6 @@
 			"what": "Trees of gold, lakes of gold, a palace without a king. Maya, builder of the asuras, made all of it. Nothing here is what it seems."
 		}
 	],
-	"gift": "ashvins",
 	"ending": {
 		"title": "THE KEEPER OF THE HOUSE",
 		"text": "She feeds them all, and asks for nothing. But when they wish to leave, her face grows dark. No one leaves Maya's cave alive.",

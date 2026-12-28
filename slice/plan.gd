@@ -81,6 +81,7 @@ static func open(name_: String) -> SlicePlan:
 	p.take(got if got is Dictionary else {})
 	p.id = name_
 	SliceChapters.mark(p.d, name_)
+	p.title = p.d.name
 	return p
 
 

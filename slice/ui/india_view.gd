@@ -74,8 +74,22 @@ func _init(map_: SliceIndia) -> void:
 		v.file = "res://slice/assets/ui/maps/%s.jpg" % p
 		v.ground = ground(p)
 		v.far = PICTURES[p][3]
+		v.whole = v.ground
 		_pics[p] = v
 		add_child(v)
+	for p in PICTURES: # and sixteen finer pieces of each, for the nearest zoom
+		if not ResourceLoader.exists("res://slice/assets/ui/maps/near_%s_0.jpg" % p):
+			continue
+		for k in 16:
+			var v := Pic.new()
+			var g := ground(p)
+			v.file = "res://slice/assets/ui/maps/near_%s_%d.jpg" % [p, k]
+			v.ground = Rect2(g.position + g.size * Vector2(k % 4, k / 4) * 0.25, g.size * 0.25)
+			v.whole = g
+			v.far = g.size.x * 0.55
+			v.blur = 4.0
+			_pics["%s_%d" % [p, k]] = v
+			add_child(v)
 	_air.shader = load("res://slice/ui/india_sky.gdshader")
 	_air.set_shader_parameter("north_rim", SliceIndia.deg(14.3))
 	_air.set_shader_parameter("noise", noise())
@@ -141,7 +155,7 @@ func _process(_dt: float) -> void:
 	_air.set_shader_parameter("rain", Vector4(r.x, r.y, 0.22, (1.0 - 0.45 * map.freed[2]) * map.open[2]))
 	var c: Array = SliceChapters.ALL[maxi(map.chapter, 1) - 1].at
 	var q := SliceIndia.geo(c[0], c[1])
-	_air.set_shader_parameter("calm", Vector3(q.x, q.y, w * 0.20))
+	_air.set_shader_parameter("calm", Vector3(q.x, q.y, w * 0.30))
 	_air.set_shader_parameter("fires", Vector4(80.75, SliceIndia.deg(7.8), 0.9, 1.0 - map.freed[9]))
 	_life.queue_redraw()
 	_glow.queue_redraw()
@@ -379,6 +393,9 @@ func draw_eyes(ci: Control) -> void:
 class Pic extends Control:
 	var file := ""
 	var ground := Rect2()
+	var whole := Rect2()
+	var blur := 3.0
+	var _unused := 0.0
 	var far := 0.0 ## seen when no more than so many degrees are across the screen
 	var _tex: Texture2D
 	var _asked := false
@@ -406,12 +423,19 @@ class Pic extends Control:
 			ResourceLoader.load_threaded_request(file) # large: read in the background
 		if _asked and _tex == null and ResourceLoader.load_threaded_get_status(file) == ResourceLoader.THREAD_LOAD_LOADED:
 			_tex = ResourceLoader.load_threaded_get(file)
+		_unused = _unused + get_process_delta_time() if not seen else 0.0
+		if _tex and _unused > 4.0 and blur > 3.0: # the finer pieces are many: only those near are kept
+			_tex = null
+			_asked = false
+			_in = 0.0
 		visible = seen and _tex != null or far > 900.0
 		if not visible:
 			return
 		_in = minf(1.0, _in + get_process_delta_time() * 2.5) if _tex else 0.0
 		_at = Rect2((ground.position - cam.position) / cam.size * screen, ground.size / cam.size * screen)
 		_mat.set_shader_parameter("ground", Vector4(ground.position.x, ground.position.y, ground.size.x, ground.size.y))
+		_mat.set_shader_parameter("whole", Vector4(whole.position.x, whole.position.y, whole.size.x, whole.size.y))
+		_mat.set_shader_parameter("blur", blur)
 		_mat.set_shader_parameter("unit", cam.size.x * 0.10)
 		_mat.set_shader_parameter("clock", clock)
 		_mat.set_shader_parameter("way", way)

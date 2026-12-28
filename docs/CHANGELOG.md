@@ -2,6 +2,16 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
+## 0.47.0, "Chapter Map 2", 28 December: one living map, 35 named levels, no numbers
+Reddy: "more rustic, historic, ornate"; "i should be able to hold the zoom level at any place"; "undiscovered chapters are under cloud cover"; "zoom in much closer too"; "i dont want any artifact or game to be with random level numbers".
+- `slice/ui/india.gd`: one map without steps, from all of India down to a level's own place; dragged, zoomed, stays where it is left. `india_view.gd`: its pictures (a whole one and sixteen near pieces for each land) and what lives on it. `india_frame.gd`: the stone frame that fills with gold.
+- The land is photographed from the game's own trees, rocks and temples: `tools/india_map/ground.py` (real data), `land3d.gd`, `render_all.sh` (on a PC with a graphics card).
+- `slice/chapters.gd`: 11 chapters, 35 levels, each with a name, its files ("parts") and its place. Files under one name are played one after the other, without the end page between them. `campaign.gd` takes its order from there; "number" in a file no longer orders anything. Old journeys go on where they stood.
+- The House of the Sun is in chapter 6 (`c2_27_house_of_the_sun`), a copy.
+- Gifts: Ashvins in Brother Against Brother, Surya from The Lightless Cave on, Saagara in The Smallest Builder, Garuda up to The Stealer of Faces, Vishvakarma in chapter 10, all nine in Rama and Ravana. The Forbidden Hill works without a gift.
+- STILL THE OLD GIFT, because their tasks need it: The Sage's Curse and The Sleeping Asura (Agni), The Stolen Shadows (Varuna's ice), Indrajit's Last Rite (Surya).
+- `tools/levels`: the changed levels are in KEEP; write no level again from there without looking at the difference first.
+
 ## 0.46.0, "Chapter Map 1", 28 December: eleven chapters on a map of old India and Lanka
 Reddy: "10 chapters ... or 1st chapter no power ups and 9 with power ups and last where angada returns home"; "make the chapter select screen a map of india + lanka".
 - `slice/chapters.gd`: the eleven chapters, their real places, gods, and which level belongs where. It wins over "chapter" in a level's file; "CHAPTER ONE" above a level is mended when the level is opened (`SliceChapters.mark`). A level written as words is still to come: put its id there when it is made. Level ids are as before, so old saves go on.

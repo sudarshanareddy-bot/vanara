@@ -9,6 +9,7 @@
 	"chapter": 6,
 	"source": "Later tradition, the Adhyatma Ramayana, and a side story",
 	"goal": "Follow Shuka",
+	"gift": ["ashvins", "indra", "vayu", "varuna", "surya", "agni", "ocean", "garuda", "vishvakarma", "kubera"],
 	"seed": 195,
 	"realm": "isle",
 	"start": [0, 0],
@@ -117,7 +118,6 @@
 	],
 	"camps": [],
 	"places": [{"id": "start", "name": "The start", "what": "The curse is breaking. A rakshasa could forget what he had done. A man must remember all of it."}],
-	"gift": "kubera",
 	"boss": {"file": "shuka", "at": [0, 78], "ring": 15.0, "burnt": 15.0, "lamp": "last", "goal": "Hold Shuka back"},
 	"ending": {
 		"title": "THE CURSE IS ENDED",

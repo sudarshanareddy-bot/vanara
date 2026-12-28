@@ -9,6 +9,7 @@
 	"chapter": 4,
 	"source": "Valmiki, Yuddha Kanda 22",
 	"goal": "Lay the first piers",
+	"gift": "",
 	"seed": 154,
 	"realm": "causeway",
 	"start": [0, 0],
@@ -171,7 +172,6 @@
 			"what": "Nala has drawn a line in the sand. At one end of it stands the army of Rama. At the other end is Sita."
 		}
 	],
-	"gift": "vishvakarma",
 	"land": {
 		"middle": [0, 39.0],
 		"half": [17, 61.0],

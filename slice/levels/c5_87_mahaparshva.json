@@ -9,6 +9,7 @@
 	"chapter": 5,
 	"source": "Valmiki, Yuddha Kanda 98, and a side story",
 	"goal": "Win the southern gate",
+	"gift": ["ashvins", "indra", "vayu", "varuna", "surya", "agni", "ocean", "garuda", "vishvakarma"],
 	"seed": 187,
 	"realm": "field",
 	"start": [0, 0],

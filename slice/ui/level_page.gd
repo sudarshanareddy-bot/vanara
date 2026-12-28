@@ -81,7 +81,7 @@ func build(menu_: SliceMenu, at := -1) -> void:
 	row.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	row.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	row.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	row.offset_bottom = -70.0
+	row.offset_bottom = -72.0
 	root.add_child(row)
 	for n in range(1, SliceChapters.ALL.size() + 1):
 		var t := Tab.new()
@@ -409,6 +409,8 @@ class Tab extends Control:
 ## click, so that the way to the large button does not change what is chosen.
 class Row extends Control:
 	var id := "" ## its name
+	var words: String:
+		get: return id
 	var state := "" ## done, here, next, soon (not made yet) or nothing
 	var page: SliceLevelPage
 	var _over := false

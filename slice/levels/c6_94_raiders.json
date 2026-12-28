@@ -9,6 +9,7 @@
 	"chapter": 6,
 	"source": "Side story, and Valmiki, Uttara Kanda 15",
 	"goal": "Recover the stolen treasures",
+	"gift": ["ashvins", "indra", "vayu", "varuna", "surya", "agni", "ocean", "garuda", "vishvakarma"],
 	"seed": 194,
 	"realm": "hills",
 	"start": [0, 0],

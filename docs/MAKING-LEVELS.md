@@ -104,7 +104,7 @@ in small letters with `_`.
 
 Learned from building the first two. Worth reading before the first click. The full
 rules, with numbers and where they come from: [DESIGN_RULES.md](DESIGN_RULES.md); how the
-46 levels follow one another: [PACING.md](PACING.md).
+levels follow one another: [PACING.md](PACING.md).
 
 - **One idea a level.** The Mango Groves is "one evening in the orchards". Say it
   in one sentence first; every step serves it.
@@ -357,7 +357,7 @@ Never change the names (ids) in that file: saved journeys use them.
 
 ## The levels of the main story (`tools/levels`)
 
-The 44 levels of the main path are written by short Python recipes, one file per chapter
+The levels of the main path were written by short Python recipes, one file per chapter
 (`ch1.py` ... `ch6.py`), with `kit.py` for everything they share and `bosses.py` for the
 numbers of every boss. `python3 tools/levels/make.py [c5_ ...]` writes them to
 `slice/levels` and `slice/stories`. A level changed by hand must be listed in `KEEP` in

@@ -3,6 +3,8 @@
 shader_type canvas_item;
 uniform sampler2D noise : repeat_enable, filter_linear_mipmap;
 uniform vec4 ground; // the picture: where it begins and how large it is, in degrees
+uniform vec4 whole; // the land it is a piece of: its rim is soft, the seams between pieces are not
+uniform float blur = 3.0;
 uniform float unit = 1.0; // degrees to one step of the pattern
 uniform float clock = 0.0;
 uniform float here = 1.0; // how far this picture has come up over the one below
@@ -19,7 +21,7 @@ float cloud(vec2 u) {
 void fragment() {
 	vec2 geo = ground.xy + UV * ground.zw;
 	vec2 u = geo / unit;
-	vec3 soft = textureLod(TEXTURE, UV, 3.0).rgb;
+	vec3 soft = textureLod(TEXTURE, UV, blur).rgb;
 	float sea = smoothstep(0.07, 0.17, soft.b - soft.r);
 	float n1 = texture(noise, u * 0.55 + vec2(clock * 0.012, clock * 0.007)).r;
 	float n2 = texture(noise, u * 0.61 - vec2(clock * 0.010, clock * 0.013)).r;
@@ -48,7 +50,8 @@ void fragment() {
 	c *= 1.0 - 0.26 * cloud(u + vec2(-0.22, -0.32));
 	float a = here;
 	if (rim > 0.0) {
-		vec2 e = min(UV, 1.0 - UV) * vec2(1.0, 0.62);
+		vec2 q = (geo - whole.xy) / whole.zw;
+		vec2 e = min(q, 1.0 - q) * vec2(1.0, 0.62);
 		a *= smoothstep(0.0, rim, min(e.x, e.y) + grain * rim * 0.5);
 	}
 	COLOR = vec4(c, COLOR.a * a);

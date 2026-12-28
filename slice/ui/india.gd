@@ -14,7 +14,7 @@ signal bare ## a place without a sign was clicked
 const CITY := Rect2(76.43, 0, 0.15, 0) ## degrees, the real place (its south is 15.296)
 const CITY_WIDE := 2.3
 const CITY_AT := Vector2(76.47, 15.34)
-const NEAREST := 1.15 ## degrees seen when it is as near as it goes
+const NEAREST := 0.42 ## degrees seen when it is as near as it goes
 const FARTHEST := 46.0
 const LEFT := 0.5 ## where a chapter's place comes to stand: between the two leaves
 const PAPER := Color(1.0, 0.95, 0.80)
@@ -38,8 +38,8 @@ const NAMES := [["Himavat", 81.5, 30.0, 27, false, 12, 16, 99], ["Ganga", 85.6, 
 	["Godavari", 77.7, 18.5, 16, true, 10, 5, 40], ["Lanka", 80.75, 6.6, 30, false, 0, 2.6, 99], ["Ayodhya", 82.2, 26.45, 22, false, 0, 2, 99], ["The Southern Ocean", 72.6, 8.6, 25, true, 0, 5, 99],
 	["Kaveri", 78.75, 11.35, 20, true, 0, 2, 16], ["Mahendra", 77.18, 8.50, 19, false, 0, 1.5, 12], ["Tamraparni", 77.95, 8.80, 17, true, 0, 1.5, 9], ["The Southern Ocean", 78.45, 7.35, 26, true, 0, 2.5, 12], ["Arunachala", 79.07, 12.42, 17, false, 0, 1.5, 9],
 	["Kishkindha", 76.47, 16.12, 26, false, 0, 4.2, 40], ["Tungabhadra, the river Pampa", 76.4475, 15.3370, 19, true, 4, 0, 4.4], ["Kishkindha", 76.4935, 15.3690, 28, false, 0, 0, 4.4], ["Pampa lake", 76.4475, 15.3600, 18, true, 0, 0, 4.4],
-	["Matanga hill", 76.4665, 15.3285, 17, false, 0, 0, 3.4], ["Anjanadri", 76.4700, 15.3500, 17, false, 0, 0, 3.4], ["Malyavanta", 76.4880, 15.3225, 17, false, 0, 0, 3.4],
-	["Rameswaram", 79.29, 9.36, 20, false, 0, 0, 5], ["Dhanushkodi", 79.36, 9.13, 18, false, 0, 0, 3], ["The Bridge of Rama", 79.57, 9.00, 22, true, 14, 0, 6]]
+	 ["Anjanadri", 76.4700, 15.3500, 17, false, 0, 0, 3.4], ["Malyavanta", 76.4880, 15.3225, 17, false, 0, 0, 3.4],
+	["Rameswaram", 79.29, 9.36, 20, false, 0, 0, 5], ["The Bridge of Rama", 79.57, 9.00, 22, true, 14, 0, 6]]
 ## From afar the places lie close: their signs stand apart, each on a thread.
 const APART := {5: Vector2(64, -22), 6: Vector2(-66, -6), 7: Vector2(-44, 38), 8: Vector2(66, -38), 9: Vector2(66, 36), 10: Vector2(84, -14)}
 
