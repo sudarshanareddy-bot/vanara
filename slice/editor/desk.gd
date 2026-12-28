@@ -6,7 +6,7 @@ extends RefCounted
 ## nothing. Nothing in here draws anything.
 
 const KEEP := 60 ## older copies of a level that are kept
-const STEPS := 150 ## changes that can be undone
+const STEPS := 300 ## changes that can be undone
 
 static var on := false ## the editor is open (or its level is being tried out)
 static var trying := false ## the level is being played
@@ -20,7 +20,11 @@ static var view := [0.0, 0.0, 34.0] ## where the editor's camera was: x, z, how 
 static var chosen := ""
 static var turned := 0.0 ## how far the view is turned from the game's own, and how steeply it looks down
 static var tilt := 58.0
-static var card := true ## the short help is shown
+static var card := false ## the short help is shown
+static var wide := {} ## how wide each brush for the ground was set last
+static var recent: Array = [] ## what was placed last, the newest first
+static var open_groups := {"Land": true} ## what is open in the list on the left
+static var saved_at := "" ## the time of day of the last save
 static var fight := false ## the trial begins with the boss
 static var news := "" ## to tell when the window opens
 static var brush := {"wide": 7.0, "thick": 100.0, "sky": false} ## the plant brush, as it was set last, and whether the level's own light is shown while building
@@ -93,12 +97,15 @@ static func open(name_: String) -> void:
 		news = "The file of this level was damaged. This is the newest whole copy" if good != "" else "The file of this level is damaged and there is no older copy. Its file is left as it is, and this is a new, empty level"
 	elif p.trouble != "":
 		news = p.trouble + ". An older copy may be under More, Older copies"
+	if p.mine and not broken:
+		_recall()
 	var lost := _unsaved(id)
 	if p.mine and FileAccess.file_exists(lost):
 		var text := FileAccess.get_file_as_string(lost)
-		if whole(text) and text != saved and text != steps[0]:
+		if whole(text) and text != saved and text != steps[at]:
+			steps.resize(at + 1)
 			steps.append(text)
-			at = 1
+			at = steps.size() - 1
 			_spare = text.to_utf8_buffer()
 			news = "Brought back what was not saved last time. Undo takes it away again"
 
@@ -119,10 +126,79 @@ static func _lay(name_: String, d: Dictionary) -> void:
 	view = [float(d.start[0]), float(d.start[1]) + 12.0, 34.0] if d.has("start") else [0.0, 12.0, 34.0]
 
 
+# ------------------------------------------------------------------ undo that lasts
+const HEAVY := 8000000 ## letters of old states kept on disk; what is older goes first
+
+
+static func _steps_file(name_: String) -> String:
+	return SlicePlan.dir + "history/" + name_ + ".undo"
+
+
+## Everything that can be undone and done again is kept beside the level, and from where it was looked at.
+static func keep_steps() -> void:
+	if id == "" or not by_itself or not on or steps.is_empty() or changed():
+		return
+	_steps_kept = Time.get_ticks_msec()
+	var from_ := 0
+	var sum := 0
+	for i in range(steps.size() - 1, -1, -1):
+		sum += steps[i].length()
+		if sum > HEAVY and i < at:
+			from_ = i + 1
+			break
+	var f := FileAccess.open_compressed(_steps_file(id) + ".part", FileAccess.WRITE, FileAccess.COMPRESSION_ZSTD)
+	if f:
+		f.store_var({"at": at - from_, "steps": Array(steps.slice(from_)), "view": view, "turned": turned, "tilt": tilt})
+		f.close()
+		DirAccess.rename_absolute(_steps_file(id) + ".part", _steps_file(id))
+
+
+## The other way round. The file of the level counts: when somebody else has changed it, that is one step more.
+static func _recall() -> void:
+	if not by_itself or not FileAccess.file_exists(_steps_file(id)):
+		return
+	var f := FileAccess.open_compressed(_steps_file(id), FileAccess.READ, FileAccess.COMPRESSION_ZSTD)
+	var got: Variant = f.get_var() if f else null
+	if not got is Dictionary or not got.get("steps") is Array or got.steps.is_empty():
+		return
+	var old: Array[String] = []
+	for t in got.steps:
+		if not t is String or not t.begins_with("{"):
+			return
+		old.append(t)
+	var now_ := steps[0]
+	at = clampi(int(got.get("at", 0)), 0, old.size() - 1)
+	steps = old
+	if steps[at] != now_:
+		steps.resize(at + 1)
+		steps.append(now_)
+		at += 1
+	view = got.get("view", view)
+	turned = got.get("turned", turned)
+	tilt = got.get("tilt", tilt)
+
+
+static var _steps_kept := 0
+
+
+## Straight to one of the states in the history.
+static func go_to(k: int) -> void:
+	at = clampi(k, 0, steps.size() - 1)
+	mend()
+	_spare = steps[at].to_utf8_buffer()
+
+
+static func used(tool: String) -> void:
+	recent.erase(tool)
+	recent.push_front(tool)
+	recent = recent.slice(0, 8)
+
+
 static func close() -> void:
 	var ok := true
 	if by_itself and on and not steps.is_empty():
 		ok = keep()
+		keep_steps()
 	if ok and (id != "" or steps.size() > 1): # what could not be saved stays for the next time
 		_forget()
 	on = false
@@ -277,7 +353,15 @@ static func keep() -> bool:
 	if id == "":
 		_forget()
 		id = _new_id(now().name)
-	elif _laid_for != id or Time.get_ticks_msec() / 1000 - _laid_at > 300:
+	elif Time.get_ticks_msec() - _steps_kept > 60000 and not steps.is_empty():
+		var fine := _keep_one()
+		keep_steps()
+		return fine
+	return _keep_one()
+
+
+static func _keep_one() -> bool:
+	if _laid_for != id or Time.get_ticks_msec() / 1000 - _laid_at > 300:
 		_lay_aside()
 	return _write()
 
@@ -311,7 +395,7 @@ static func _rename() -> void:
 	var to := _new_id(now().name)
 	_forget()
 	for q in [[SlicePlan.dir + id + ".json", SlicePlan.dir + to + ".json"], [_past(id).trim_suffix("/"), _past(to).trim_suffix("/")],
-			[SliceHandOver.path_of(id).trim_suffix("/"), SliceHandOver.path_of(to).trim_suffix("/")]]:
+			[_steps_file(id), _steps_file(to)], [SliceHandOver.path_of(id).trim_suffix("/"), SliceHandOver.path_of(to).trim_suffix("/")]]:
 		if FileAccess.file_exists(q[0]) or DirAccess.dir_exists_absolute(q[0]):
 			DirAccess.rename_absolute(q[0], q[1])
 	id = to
@@ -322,6 +406,7 @@ static func _write() -> bool:
 	if not mend() or not _put(path, steps[at]):
 		return false
 	saved = steps[at]
+	saved_at = Time.get_time_string_from_system().left(5)
 	if past().is_empty(): # from the first save on there are two of it
 		_lay_aside()
 	_forget()
@@ -366,6 +451,8 @@ static func newest(name_: String) -> String:
 static func discard(name_: String) -> bool:
 	var stamp := _stamp()
 	var to := SlicePlan.dir + "history/deleted/"
+	if FileAccess.file_exists(_steps_file(name_)): # another level of this name must not begin with its past
+		DirAccess.remove_absolute(_steps_file(name_))
 	DirAccess.make_dir_recursive_absolute(to)
 	return DirAccess.rename_absolute(SlicePlan.dir + name_ + ".json", to + name_ + " " + stamp + ".json") == OK
 

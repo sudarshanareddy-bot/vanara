@@ -2,6 +2,15 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
+## 0.44.0, "Level Builder 3", 28 December: easy to work with
+Design doc: https://claude.ai/artifact/32F4YrbdXRnvkTezirvTtH (first of three builds; next: everything to place, then tunnels).
+- The land is made only on Generate (G) or Play; until then changes show as shapes and strokes (`editor/waiting.gd`).
+- Many at once: Ctrl click, box, right-click menu, batch settings (`SliceThings.together`). Handles: `editor/grips.gd`.
+- Tree with 6 branches, search, used last; right side closed until needed; controls behind "?".
+- Smooth brush (`shape.gd soften`). Visible edge, land grows by itself. Strength of rakshasas (`level.gd fit`).
+- Undo kept on disk (`desk.gd keep_steps`), history in words (`editor/history.gd`). Guards of story steps now heed "sees".
+- Tests: part=hands. Not tried on Windows by a person yet.
+
 ## 0.43.0, "Level Builder 2", 27 December: plants, roads, rivers, surroundings, and safe saving
 **A level of Reddy's was lost on 27 December**: its file in "My levels" held only its own name. The text of the level in memory had been damaged and was saved unchecked (inferred from the times of the files; the damage itself was not caught in the act).
 - Every save is now checked: the text must be a whole level, it is read back from the disk, and only then takes the place of the old file. A damaged text in memory is replaced by a second copy that is kept beside it.

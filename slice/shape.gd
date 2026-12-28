@@ -1,8 +1,9 @@
 class_name SliceShape
 extends RefCounted
 ## Ground shaped by hand in the level builder ("shape" in a level's file): each entry is one stroke of the
-## mouse, {"do": raise | cliff | lower | flat | gorge | river, "wide", "high", "way": [[x, z], ...]}.
-## They are laid on the land in the order they were drawn, so a later one changes an earlier one.
+## mouse, {"do": raise | cliff | lower | flat | gorge | river | smooth, "wide", "high", "way": [[x, z], ...]}.
+## They are laid on the land in the order they were drawn, so a later one changes an earlier one. "smooth" comes after
+## all of them and after the roads and rivers: it blends whatever lies there. Its "high" is how strongly, up to 1.
 
 const KINDS := {
 	"raise": {"says": "Raised ground", "wide": 9.0, "high": 3.0},
@@ -11,14 +12,44 @@ const KINDS := {
 	"flat": {"says": "Flat ground", "wide": 8.0, "high": 0.0},
 	"gorge": {"says": "Gorge", "wide": 4.5, "high": 7.0},
 	"river": {"says": "River", "wide": 4.0, "high": 1.8},
+	"smooth": {"says": "Smoothed ground", "wide": 6.0, "high": 0.8},
 }
 const BANK := 3.0 ## metres a river's bank slopes
 
 
 static func lay(w: SliceWorld) -> void:
 	for s: Dictionary in w.plan.d.shape:
-		if KINDS.has(s.get("do", "")) and not s.get("way", []).is_empty():
+		if KINDS.has(s.get("do", "")) and s.do != "smooth" and not s.get("way", []).is_empty():
 			_stroke(w, s)
+
+
+static func soften(w: SliceWorld) -> void:
+	for s: Dictionary in w.plan.d.shape:
+		if s.get("do", "") == "smooth" and not s.get("way", []).is_empty():
+			for i in 3:
+				_blend(w, s)
+
+
+## Every point goes towards the middle height of the ground three metres round it.
+static func _blend(w: SliceWorld, s: Dictionary) -> void:
+	var was := w.heights.duplicate()
+	var row := w.wide + 1
+	var a := Vector2(INF, INF)
+	var b := -a
+	for q in s.way:
+		a = a.min(Vector2(q[0], q[1]))
+		b = b.max(Vector2(q[0], q[1]))
+	var wide: float = s.wide
+	for j in range(maxi(floori(a.y - wide) - w.z0, 3), mini(ceili(b.y + wide) - w.z0, w.deep - 3) + 1):
+		for i in range(maxi(floori(a.x - wide) - w.x0, 3), mini(ceili(b.x + wide) - w.x0, w.wide - 3) + 1):
+			var much: float = s.high * (1.0 - smoothstep(wide * 0.6, wide, gap(s.way, Vector2(w.x0 + i, w.z0 + j))))
+			if much <= 0.0:
+				continue
+			var sum := 0.0
+			for y in range(-3, 4, 1):
+				for x in range(-3, 4, 1):
+					sum += was[(j + y) * row + i + x]
+			w.heights[j * row + i] = lerpf(was[j * row + i], sum / 49.0, clampf(much, 0.0, 1.0))
 
 
 ## Metres from a point to the line that was drawn.

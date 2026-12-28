@@ -150,6 +150,9 @@ func _ed() -> SliceEditor:
 
 func _place(group: String, thing: String, at: Vector2) -> void:
 	var ed := _ed()
+	for b in SliceThings.TREE:
+		if group in b[1] and not ed.panel._groups[b[0]][1].visible:
+			await _press(b[0])
 	if not ed.panel._groups[group][1].visible:
 		await _press(group)
 	await _press(thing)
@@ -164,6 +167,9 @@ func _place(group: String, thing: String, at: Vector2) -> void:
 ## Drawn over the land: held down along the points, or one click for each and Enter at the end.
 func _draw_line(group: String, thing: String, way: Array, held := false) -> void:
 	var ed := _ed()
+	for b in SliceThings.TREE:
+		if group in b[1] and not ed.panel._groups[b[0]][1].visible:
+			await _press(b[0])
 	if not ed.panel._groups[group][1].visible:
 		await _press(group)
 	await _press(thing)
@@ -266,8 +272,8 @@ func _build() -> void:
 	await _type(NAME)
 	await _press("Save")
 	await _wait(1.0)
-	if not ed.panel._groups["Shape the ground"][1].visible:
-		await _press("Shape the ground")
+	if not ed.panel._groups["Shape and smooth"][1].visible:
+		await _press("Shape and smooth")
 	await _press("Raise")
 	ed.focus = Vector2(10, 10)
 	await _wait(1.0)
@@ -280,12 +286,14 @@ func _build() -> void:
 		_move(a.lerp(b, i / 13.0), true)
 		await _wait(0.05)
 	_mouse(b, false)
+	await _wait(1.0)
+	await _press("Generate (1 change)")
 	await _wait(3.0)
 	_say("raised ground: %d strokes, %.1f m, then %.1f m" % [ed.d.get("shape", []).size(), was, ed.lv.world.height(9.5, 9.5)])
 	await _key(KEY_ESCAPE)
 	await _draw_line("Paint plants", "Deep jungle", [Vector2(-14, 18), Vector2(-14, 24), Vector2(-10, 28)], true)
-	await _draw_line("Roads and rivers", "River", [Vector2(-16, 9), Vector2(0, 10), Vector2(16, 8)])
-	await _draw_line("Roads and rivers", "Stone road", [Vector2(8, 0), Vector2(9, 12), Vector2(6, 22)])
+	await _draw_line("Rivers and ponds", "River", [Vector2(-16, 9), Vector2(0, 10), Vector2(16, 8)])
+	await _draw_line("Roads", "Stone road", [Vector2(8, 0), Vector2(9, 12), Vector2(6, 22)])
 	await _press("Surroundings")
 	await _wait(0.5)
 	await _press("Monsoon morning")
@@ -294,10 +302,10 @@ func _build() -> void:
 	_say("plants %d, lines %s, weather %s" % [ed.d.plants.size(), ed.d.lines.map(func(l): return "%s of %d points" % [l.do, l.way.size()]), ed.d.sky])
 	await _place("Rakshasas", "Archer", Vector2(-7, 14))
 	await _place("Rakshasas", "Warrior", Vector2(-4, 16))
-	await _place("Friends", "Rama", Vector2(4, 3))
+	await _place("People", "Rama", Vector2(4, 3))
 	await _place("Companions", "Hanuman, mace", Vector2(-4, 3))
 	await _place("Caves", "Cave entrance", Vector2(-12, 5))
-	await _place("Rakshasas", "Boss battle", Vector2(0, 28))
+	await _place("Bosses", "Boss battle", Vector2(0, 28))
 	await _press("Notebook")
 	await _wait(0.4)
 	for c: Control in get_tree().root.find_children("*", "TextEdit", true, false):

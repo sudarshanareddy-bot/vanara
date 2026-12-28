@@ -2145,8 +2145,7 @@ func _guard(q: Dictionary, g: String) -> void:
 	var d := _spawn(SlicePlan.rakshasa(q.kind), SlicePlan.v3(q.at), g, false)
 	d.looks = q.get("looks", []).map(func(a): return deg_to_rad(a))
 	d.stand_guard()
-	if q.has("sees"): # the level says how far this one notices
-		d.senses = SliceSenses.seeing(d.kind, q.sees)
+	fit(d, q)
 	d.beat = q.get("beat", []).map(func(p): return SlicePlan.v3(p))
 
 
@@ -2724,10 +2723,20 @@ func reinforce(g: String, wake_now := true) -> void:
 	_reinforced.append(g)
 	for q in plan.camps[g].more.guards:
 		var d := _spawn(SlicePlan.rakshasa(q.kind), SlicePlan.v3(q.at), g, wake_now)
-		if q.has("sees"):
-			d.senses = SliceSenses.seeing(d.kind, q.sees)
+		fit(d, q)
 		if not wake_now:
 			d.stand_guard()
+
+
+## What a level's file says of one rakshasa: how far he notices, and how many times the usual
+## his health, his blows and his speed are ("sees", "health", "damage", "speed").
+func fit(d: SliceDemon, q: Dictionary) -> void:
+	if q.has("sees"):
+		d.senses = SliceSenses.seeing(d.kind, q.sees)
+	d.max_hp *= float(q.get("health", 1.0))
+	d.hp = d.max_hp
+	d.dmg *= float(q.get("damage", 1.0))
+	d.speed *= float(q.get("speed", 1.0))
 
 
 func _spawn(kind: String, p: Vector3, g: String, wake_now := true, who: SliceDemon = null) -> SliceDemon:
@@ -2741,6 +2750,8 @@ func _spawn(kind: String, p: Vector3, g: String, wake_now := true, who: SliceDem
 	var to_hero := hero.global_position - d.position
 	d.facing = atan2(to_hero.x, to_hero.z)
 	d.setup(self, kind)
+	if g != "boss" and not plan.d.might.is_empty(): # all of this level's, also those who come in waves
+		fit(d, plan.d.might)
 	d.group = g
 	if g != "boss":
 		d.set_meta("post", "%s@%.1f,%.1f" % [g, p.x, p.z]) # how a save knows him

@@ -45,16 +45,16 @@ func _ready() -> void:
 	if _wants("land"):
 		_pick("hills/2")
 		ed._want_far = 45.0
-		ed.panel.open_group("Plants")
+		ed.panel.unfold("Single plants")
 		await _shot("land")
 	if _wants("step"):
 		_pick("tasks/1")
 		ed.focus = Vector2(-2, 36)
 		ed._want_far = 60.0
-		ed.panel.open_group("Story")
+		ed.panel.unfold("Story steps")
 		await _shot("step")
 	if _wants("place"):
-		ed.panel.open_group("Buildings")
+		ed.panel.unfold("Village")
 		ed._want_far = 34.0
 		ed.focus = Vector2(0, 80)
 		ed.choose(null)
@@ -68,6 +68,47 @@ func _ready() -> void:
 		ed.panel.checks()
 		await _shot("checks")
 		ed.panel.close_page()
+	if _wants("three"): # Level Builder 3: nothing chosen, many chosen with the menu, what waits, the history
+		SliceDesk.fresh()
+		ed.d = SliceDesk.now()
+		for x in [-8, -4, 0, 4]:
+			SliceThings.add(ed.d, "foe:warrior" if x != 4 else "foe:archer", Vector2(x, 16 + absi(x) * 0.5))
+			SliceDesk.remember(ed.d)
+		SliceThings.add(ed.d, "building:hut", Vector2(12, 24))
+		ed.done("")
+		ed.build()
+		ed.focus = Vector2(0, 14)
+		ed._want_far = 60.0
+		await _shot("three_calm")
+		ed.choose(ed.things.filter(func(q): return q.key == "camps/0/guards/0")[0])
+		ed.pick(ed.alike(ed.chosen, "camp").map(func(q): return q.key))
+		ed.panel.unfold("Rakshasas")
+		ed._want_far = 32.0
+		await _shot("three_many")
+		ed.panel.menu_for(ed.chosen, ed._on_board(ed.chosen.at()))
+		await _shot("three_menu")
+		ed.panel._menu.hide()
+		for q in [["shape:raise", [[-16, 8], [-10, 10]]], ["shape:smooth", [[-18, 18], [-10, 20]]]]:
+			SliceThings.add(ed.d, q[0], Vector2.ZERO)
+			ed.d.shape.back().way = q[1]
+			SliceDesk.remember(ed.d)
+		ed.d.lines = [{"do": "stone", "wide": 5.0, "way": [[2, 0, 100], [6, 10, 100], [14, 14, 100]]}]
+		SliceDesk.remember(ed.d)
+		SliceThings.add(ed.d, "building:house_a", Vector2(14, 6))
+		ed.done("buildings/1")
+		SliceDesk.card = true
+		ed._want_far = 45.0
+		await _shot("three_waits")
+		SliceDesk.card = false
+		ed.let_go()
+		ed.focus = Vector2(0, 40)
+		ed._want_far = 150.0
+		await _shot("three_edge")
+		ed.panel.history()
+		await _shot("three_history")
+		ed.panel.close_page()
+		ed.look_at_sky(false)
+		await _shot("three_level")
 	if _wants("shape"):
 		SliceDesk.fresh()
 		ed.d = SliceDesk.now()
@@ -83,12 +124,12 @@ func _ready() -> void:
 		print("built in ", Time.get_ticks_msec() - ms, " ms")
 		ed.focus = Vector2(0, 12)
 		ed._want_far = 52.0
-		ed.panel.open_group("Shape the ground")
+		ed.panel.unfold("Shape and smooth")
 		await _shot("shape")
 		SliceDesk.card = false
 		ed.focus = Vector2(-1, 8)
 		ed._want_far = 17.0
-		ed.panel.open_group("Rakshasas")
+		ed.panel.unfold("Rakshasas")
 		await _shot("near")
 		SliceThings.add(ed.d, "boss", Vector2(0, 40))
 		ed.done("boss")
@@ -110,7 +151,7 @@ func _ready() -> void:
 		ed.done("")
 		ed.build()
 		ed.take("plants:mango")
-		ed.panel.open_group("Paint plants")
+		ed.panel.unfold("Paint plants")
 		ed.focus = Vector2(0, 26)
 		ed._want_far = 95.0
 		await _shot("plants")
@@ -137,7 +178,7 @@ func _ready() -> void:
 		ed.d.plants = [{"mix": "light", "all": true, "wide": 7.0, "thick": 100.0, "seed": 3, "way": [[0, 0]]}]
 		ed.done("")
 		ed.build()
-		ed.panel.open_group("Roads and rivers")
+		ed.panel.unfold("Roads")
 		ed.focus = Vector2(0, 24)
 		ed._want_far = 85.0
 		ed.choose(ed.things.filter(func(q): return q.key == "lines/0/2")[0])
@@ -176,7 +217,7 @@ func _ready() -> void:
 		ed.build()
 		ed.focus = Vector2(0, 26)
 		ed._want_far = 42.0
-		ed.panel.open_group("Caves")
+		ed.panel.unfold("Caves")
 		await _shot("cave")
 		ed.panel.name_it()
 		await _shot("name")

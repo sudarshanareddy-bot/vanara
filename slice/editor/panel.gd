@@ -1,20 +1,27 @@
 class_name SliceEditorPanel
 extends Control
-## The buttons and pages of the level editor: things to place on the left, what
-## can be changed about the chosen one on the right, the level's own business
-## along the top, and one line at the foot that says what the mouse does now.
+## The buttons and pages of the level editor: a tree of things to place on the left, what can be changed about what is
+## chosen on the right (closed while nothing is), the level's own business along the top. The controls are behind the
+## small "?" at the foot; one line beside it says how the tool in the hand is used.
 
-const LEFT := 236.0
+const LEFT := 262.0
 const RIGHT := 348.0
 const TREES := [["k_mango", "Mango"], ["k_banyan", "Banyan"], ["k_banyan_old", "Old banyan"], ["k_peepal", "Peepal"], ["k_bamboo", "Bamboo"], ["island_tree", "Rain tree"], ["k_arecanut1", "Areca palm"]]
 
 var ed: SliceEditor
 var page := "" ## what lies over the land: checks, history, leave, help
-var _title: Label
+var _title: Button
 var _undo: Button
 var _redo: Button
-var _tools := {} ## tool -> button
-var _groups := {} ## group -> [button, its tools]
+var _tools := {} ## tool -> its buttons
+var _groups := {} ## group or branch -> [button, what it opens into]
+var _tree: Control
+var _found: VBoxContainer ## what the search has found
+var _search: LineEdit
+var _saved: Label
+var _make: Button ## "Generate"
+var _menu: PopupMenu
+var _does: Array = [] ## what each line of the menu does
 var _side: VBoxContainer
 var _scroll: ScrollContainer
 var _place: Label
@@ -37,12 +44,11 @@ func _ready() -> void:
 	_left()
 	_right()
 	_hint = SliceUi.label(self, "", SliceUi.body_font(), 19, SliceUi.IVORY, 7)
-	SliceUi.pin(_hint, PRESET_BOTTOM_LEFT, Vector2(LEFT + 30, -40), Vector2(900, 30))
+	SliceUi.pin(_hint, PRESET_BOTTOM_LEFT, Vector2(LEFT + 78, -46), Vector2(900, 30))
 	_news = SliceUi.label(self, "", SliceUi.body_font(), 23, SliceUi.LEAF_LIT, 9)
 	_news.set_anchors_and_offsets_preset(PRESET_TOP_WIDE)
 	_news.offset_top = 74
 	_news.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	open_group("Shape the ground")
 	_make_card()
 	show_card(SliceDesk.card)
 
@@ -107,25 +113,45 @@ func _top() -> void:
 	row.add_theme_constant_override("separation", 8)
 	bar.add_child(row)
 	row.add_child(_button("Leave", ask_to_leave))
-	row.add_child(_button("Undo", func(): ed.undo(), "Ctrl Z"))
-	_undo = row.get_child(-1)
-	row.add_child(_button("Do again", func(): ed.undo(false), "Ctrl Y"))
-	_redo = row.get_child(-1)
-	_title = SliceUi.label(row, "", SliceUi.title_font(), 25, SliceUi.GOLD)
-	_title.size_flags_horizontal = SIZE_EXPAND_FILL
-	_title.clip_text = true
-	row.add_child(_button("Name, size", func(): ed.look_at_sky(false), "What is true of the whole level: its name, what is told, how large it is, its wild trees"))
-	row.add_child(_button("Surroundings", func(): ed.look_at_sky(true), "Hour, weather, mist, wind, light, water, and what kind of land it is"))
+	_undo = _button("Undo", func(): ed.undo(), "Ctrl Z")
+	row.add_child(_undo)
+	_redo = _button("Do again", func(): ed.undo(false), "Ctrl Y")
+	row.add_child(_redo)
+	_title = _button("", func():
+		if ed.level_page:
+			ed.let_go()
+		else:
+			ed.look_at_sky(false), "The level's name, its words, the size of its land and how hard its rakshasas are")
+	_title.add_theme_font_override("font", SliceUi.title_font())
+	_title.add_theme_font_size_override("font_size", 23)
+	_title.add_theme_color_override("font_color", SliceUi.GOLD)
+	_title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_title.custom_minimum_size.x = 130
+	row.add_child(_title)
+	_saved = SliceUi.label(row, "", SliceUi.body_font(), 17, Color(SliceUi.IVORY, 0.7))
+	_saved.size_flags_horizontal = SIZE_EXPAND_FILL
+	_saved.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_saved.clip_text = true
+	row.add_child(_button("Surroundings", func():
+		if ed.sky_page:
+			ed.let_go()
+		else:
+			ed.look_at_sky(true), "Hour, weather, mist, wind, light, water, and what kind of land it is"))
 	row.add_child(_button("Notebook", func(): SliceNotebook.show(self), "Your ideas for this level, in words"))
-	row.add_child(_button("Help", help))
 	row.add_child(_more())
 	row.add_child(_button("Ready for Claude", hand_over, "Puts the level, its notes and its notebook where Claude finds them"))
-	var go := _button("  Play  ", func(): ed.play(), "F5")
+	_make = _golden("Generate", func(): ed.generate(), "Makes the land with everything you have changed (G)")
+	row.add_child(_make)
+	row.add_child(_golden("  Play  ", func(): ed.play(), "F5"))
+
+
+func _golden(says: String, press: Callable, tip: String) -> Button:
+	var go := _button(says, press, tip)
 	go.add_theme_stylebox_override("normal", _box(SliceUi.GOLD))
 	go.add_theme_stylebox_override("hover", _box(SliceUi.LEAF_LIT))
 	go.add_theme_color_override("font_color", SliceUi.INK)
 	go.add_theme_color_override("font_hover_color", SliceUi.INK)
-	row.add_child(go)
+	return go
 
 
 ## What is needed now and then.
@@ -136,7 +162,7 @@ func _more() -> MenuButton:
 	m.focus_mode = FOCUS_NONE
 	var list := m.get_popup()
 	var acts := [["Play from here   (F6)", func(): ed.play(true)], ["Check for mistakes", checks], ["Straight view   (Home)", func(): ed.straight()], ["Show the wild plants too, slower", func(): ed.grow(not ed.grown)],
-		["Keep a copy now   (Ctrl S)", func(): ed.ask_save()], ["Older copies", history], ["Save as another level", name_it.bind(true)]]
+		["Keep a copy now   (Ctrl S)", func(): ed.ask_save()], ["History", history], ["Save as another level", name_it.bind(true)], ["How to make a level", help]]
 	for a in acts:
 		list.add_item(a[0])
 	list.set_item_as_checkable(3, true)
@@ -168,9 +194,13 @@ func handed(to: String) -> void:
 
 
 func show_state() -> void:
-	_title.text = "  %s   %s" % [ed.d.name, "" if SliceDesk.changed() and SliceDesk.by_itself else "(not saved)" if SliceDesk.changed() else "(saved)" if SliceDesk.id != "" else ""]
+	_title.text = "%s" % ed.d.name
+	_saved.text = "Not saved yet" if SliceDesk.changed() and not SliceDesk.by_itself or SliceDesk.id == "" else "Saving" if SliceDesk.changed() else ("Saved %s" % SliceDesk.saved_at).strip_edges()
 	_undo.disabled = SliceDesk.at == 0
 	_redo.disabled = SliceDesk.at >= SliceDesk.steps.size() - 1
+	var n := ed.waiting.count
+	_make.text = "Generate" if n == 0 else "Generate (1 change)" if n == 1 else "Generate (%d changes)" % n
+	_make.disabled = n == 0
 
 
 # ------------------------------------------------------------------ what can be placed
@@ -182,42 +212,200 @@ func _left() -> void:
 	box.offset_top = 66
 	box.offset_bottom = -14
 	add_child(box)
+	var all := VBoxContainer.new()
+	all.add_theme_constant_override("separation", 6)
+	box.add_child(all)
+	_search = LineEdit.new()
+	_search.placeholder_text = "Search"
+	_search.clear_button_enabled = true
+	_search.text_changed.connect(_look_for)
+	_search.text_submitted.connect(func(_t):
+		_search.release_focus()
+		for b in _found.get_children():
+			if b is Button and not b.is_queued_for_deletion():
+				b.pressed.emit()
+				return)
+	all.add_child(_search)
 	var roll := ScrollContainer.new()
 	roll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	box.add_child(roll)
+	roll.size_flags_vertical = SIZE_EXPAND_FILL
+	all.add_child(roll)
+	var both := VBoxContainer.new()
+	both.size_flags_horizontal = SIZE_EXPAND_FILL
+	roll.add_child(both)
+	_found = _column(both)
+	_tree = _column(both)
+	_groups["Used last"] = _branch(_tree, "Used last", 0)
+	var lists := {}
+	for g in SliceThings.TOOLS:
+		lists[g[0]] = g[1]
+	for b in SliceThings.TREE:
+		var top := _branch(_tree, b[0], 0)
+		_groups[b[0]] = top
+		for name_ in b[1]:
+			var low := _branch(top[1], name_, 1)
+			_groups[name_] = low
+			for t in lists[name_]:
+				low[1].add_child(_tool(t[0], t[1], 2))
+	_show_open()
+	show_recent()
+
+
+func _column(to: Control) -> VBoxContainer:
 	var col := VBoxContainer.new()
 	col.size_flags_horizontal = SIZE_EXPAND_FILL
-	col.add_theme_constant_override("separation", 4)
-	roll.add_child(col)
-	for g in SliceThings.TOOLS:
-		var head := _button(g[0], open_group.bind(g[0]))
-		head.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		head.add_theme_font_override("font", SliceUi.title_font())
-		head.add_theme_font_size_override("font_size", 21)
-		head.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
-		head.add_theme_color_override("font_color", SliceUi.GOLD)
-		col.add_child(head)
-		var some := VBoxContainer.new()
-		some.add_theme_constant_override("separation", 3)
-		some.hide()
-		col.add_child(some)
-		for t in g[1]:
-			var b := _button("   " + t[1], func(): ed.take("" if ed.tool == t[0] else t[0]))
-			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-			b.toggle_mode = true
-			some.add_child(b)
-			_tools[t[0]] = b
-		_groups[g[0]] = [head, some]
+	col.add_theme_constant_override("separation", 2)
+	to.add_child(col)
+	return col
+
+
+## A line that opens and closes, and what it opens into.
+func _branch(to: Control, name_: String, deep: int) -> Array:
+	var head := _button(name_, open_group.bind(name_))
+	head.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	head.add_theme_font_override("font", SliceUi.title_font() if deep == 0 else SliceUi.body_font())
+	head.add_theme_font_size_override("font_size", 22 if deep == 0 else 19)
+	head.add_theme_color_override("font_color", SliceUi.GOLD if deep == 0 else SliceUi.IVORY)
+	for state in ["normal", "hover"]:
+		var look := _box(Color(1, 1, 1, 0.0 if state == "normal" else 0.12))
+		look.content_margin_left = 28.0 + deep * 16.0
+		head.add_theme_stylebox_override(state, look)
+	head.draw.connect(func(): # a small arrow: to the right closed, downwards open
+		var c := Vector2(14.0 + deep * 16.0, head.size.y * 0.5)
+		var col := SliceUi.GOLD if deep == 0 else Color(SliceUi.IVORY, 0.7)
+		if SliceDesk.open_groups.has(name_):
+			head.draw_colored_polygon(PackedVector2Array([c + Vector2(-5, -3), c + Vector2(5, -3), c + Vector2(0, 5)]), col)
+		else:
+			head.draw_colored_polygon(PackedVector2Array([c + Vector2(-3, -5), c + Vector2(5, 0), c + Vector2(-3, 5)]), col))
+	to.add_child(head)
+	return [head, _column(to)]
+
+
+func _tool(what: String, says: String, deep: int) -> Button:
+	var b := _button(says, func():
+		ed.take("" if ed.tool == what else what)
+		let_go())
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.toggle_mode = true
+	b.button_pressed = ed != null and ed.tool == what
+	for state in ["normal", "hover", "pressed", "hover_pressed"]:
+		var look := _box({"normal": Color(1, 1, 1, 0.05), "hover": Color(1, 1, 1, 0.16)}.get(state, SliceUi.GOLD))
+		look.content_margin_left = 12.0 + deep * 16.0
+		b.add_theme_stylebox_override(state, look)
+	if not _tools.has(what):
+		_tools[what] = []
+	_tools[what].append(b)
+	return b
+
+
+## Opens a list wherever it lies in the tree.
+func unfold(name_: String) -> void:
+	SliceDesk.open_groups[name_] = true
+	for b in SliceThings.TREE:
+		if name_ in b[1]:
+			SliceDesk.open_groups[b[0]] = true
+	_show_open()
 
 
 func open_group(name_: String) -> void:
+	if SliceDesk.open_groups.has(name_):
+		SliceDesk.open_groups.erase(name_)
+	else:
+		SliceDesk.open_groups[name_] = true
+	_show_open()
+
+
+func _show_open() -> void:
 	for g in _groups:
-		_groups[g][1].visible = g == name_ and not _groups[g][1].visible
+		_groups[g][1].visible = SliceDesk.open_groups.has(g)
+		_groups[g][0].queue_redraw()
+
+
+func _empty(col: Control) -> void:
+	for b in col.get_children():
+		for t in _tools:
+			_tools[t].erase(b)
+		b.queue_free()
+
+
+func show_recent() -> void:
+	var col: Control = _groups["Used last"][1]
+	_empty(col)
+	_groups["Used last"][0].visible = not SliceDesk.recent.is_empty()
+	for t in SliceDesk.recent:
+		col.add_child(_tool(t, _called(t), 1))
+
+
+func _called(tool: String) -> String:
+	for g in SliceThings.TOOLS:
+		for t in g[1]:
+			if t[0] == tool:
+				return t[1]
+	return tool
+
+
+func _look_for(words: String) -> void:
+	words = words.strip_edges().to_lower()
+	_empty(_found)
+	_tree.visible = words == ""
+	if words == "":
+		return
+	var n := 0
+	for g in SliceThings.TOOLS:
+		for t in g[1]:
+			if words in t[1].to_lower() or words in g[0].to_lower():
+				_found.add_child(_tool(t[0], t[1], 0))
+				n += 1
+	if n == 0:
+		var l := SliceUi.label(_found, "Nothing is called that. Try a shorter word", SliceUi.body_font(), 17, SliceUi.IVORY)
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 
 func show_tools() -> void:
+	show_recent()
 	for t in _tools:
-		_tools[t].set_pressed_no_signal(t == ed.tool)
+		for b in _tools[t]:
+			b.set_pressed_no_signal(t == ed.tool)
+
+
+# ------------------------------------------------------------------ the menu of the right button
+func menu_for(t: SliceThings.Thing, at: Vector2) -> void:
+	if _menu == null:
+		_menu = PopupMenu.new()
+		_menu.add_theme_font_size_override("font_size", 19)
+		_menu.add_theme_stylebox_override("panel", _box(Color(SliceUi.SHADE, 0.97), 8, 14))
+		_menu.add_theme_stylebox_override("hover", _box(Color(1, 1, 1, 0.16)))
+		_menu.add_theme_color_override("font_color", SliceUi.IVORY)
+		_menu.index_pressed.connect(func(i):
+			if i < _does.size() and _does[i].is_valid():
+				_does[i].call())
+		add_child(_menu)
+	_menu.clear()
+	_does = []
+	var guard := "/guards/" in t.key
+	var ways := [["camp", "All of this kind in this camp"], ["map", "All of this kind on the map"], ["whole", "The whole camp"]] if guard else [["whole", "The whole camp"], ["map", "All camps"]] if t.key.begins_with("camps/") \
+		else [["near", "All of this kind nearby"], ["map", "All of this kind on the map"]]
+	for w in ways:
+		var list := ed.alike(t, w[0])
+		if list.size() > 1:
+			_line_of("%s  (%d)" % [w[1], list.size()], func():
+				ed.choose(t)
+				ed.pick(list.map(func(q): return q.key)))
+	if not _does.is_empty():
+		_menu.add_separator()
+		_does.append(Callable())
+	_line_of("Another like it    Ctrl D", ed.twice)
+	_line_of("Look at it closely    F", func():
+		ed.find()
+		ed._want_far = 18.0)
+	_line_of("Take away    Delete", ed.remove)
+	_menu.reset_size()
+	_menu.popup(Rect2i(Vector2i(get_viewport().get_screen_transform() * at) if not get_viewport().gui_embed_subwindows else Vector2i(at), Vector2i.ZERO))
+
+
+func _line_of(says: String, does: Callable) -> void:
+	_menu.add_item(says)
+	_does.append(does)
 
 
 # ------------------------------------------------------------------ what can be changed
@@ -261,12 +449,18 @@ func show_thing() -> void:
 	var page := t.key if t else "" # stay where one was reading
 	_scroll.set_deferred("scroll_vertical", _scroll.scroll_vertical if page == _page_shown else 0)
 	_page_shown = page
-	if t == null and ed.tool.begins_with("plants:"):
+	var brush := ed.tool.begins_with("plants:")
+	_side_box.visible = t != null or brush or ed.sky_page or ed.level_page
+	if t == null and brush:
 		return _plant_brush()
 	if t == null and ed.sky_page:
 		return _surroundings()
 	if t == null:
-		return _level_page()
+		if ed.level_page:
+			_level_page()
+		return
+	if ed.picked.size() > 1:
+		return _many()
 	_head(t.says)
 	if t.tip != "":
 		_small(t.tip)
@@ -276,16 +470,7 @@ func show_thing() -> void:
 		_prop(p, t.builds)
 	if t.key == "boss":
 		SliceBossPage.fill(self, t.item)
-	var row := HFlowContainer.new()
-	_side.add_child(row)
-	if not t.turn.is_empty():
-		row.add_child(_button("Turn", func(): ed.turn(15.0), "R"))
-	if t.props.any(func(p): return p.type == "num" and p.says in ["Size", "How tall", "How wide"]):
-		row.add_child(_button("Bigger", func(): ed.resize(1.0), "+, or Shift and the wheel"))
-		row.add_child(_button("Smaller", func(): ed.resize(-1.0), "-, or Shift and the wheel"))
-	if t.list != null:
-		row.add_child(_button("Another", ed.twice, "Ctrl D"))
-		row.add_child(_button("Take away", ed.remove, "Delete"))
+	_foot()
 	if t.owner != "":
 		_side.add_child(_button("Back to what it belongs to", func():
 			for o in ed.things:
@@ -294,6 +479,36 @@ func show_thing() -> void:
 					return))
 	if t.key.begins_with("tasks/") and t.key.count("/") == 1:
 		_order(t)
+
+
+func _foot() -> void:
+	var row := HFlowContainer.new()
+	_side.add_child(row)
+	if ed.grips.can_turn():
+		row.add_child(_button("Turn", func(): ed.turn(15.0), "R"))
+	if ed.grips.can_size():
+		row.add_child(_button("Bigger", func(): ed.resize(1.0), "+, or Shift and the wheel"))
+		row.add_child(_button("Smaller", func(): ed.resize(-1.0), "-, or Shift and the wheel"))
+	if ed.picked.any(func(t): return t.list != null):
+		row.add_child(_button("Another" if ed.picked.size() == 1 else "Copy all", ed.twice, "Ctrl D"))
+		row.add_child(_button("Take away", ed.remove, "Delete"))
+
+
+## Many things at once: what they have in common is set for all of them.
+func _many() -> void:
+	var kinds := {}
+	for t in ed.picked:
+		kinds[t.says] = kinds.get(t.says, 0) + 1
+	if kinds.size() == 1:
+		_head("%s: %d of them" % [kinds.keys()[0], ed.picked.size()])
+	else:
+		_head("%d things" % ed.picked.size())
+		_small(", ".join(kinds.keys().slice(0, 8).map(func(k): return "%d %s" % [kinds[k], k])) + (" and more" if kinds.size() > 8 else ""))
+	var props := SliceThings.together(ed.picked.map(func(t): return t.props))
+	_small("What you set here is set for all of them." if not props.is_empty() else "These have no setting in common. They can be moved, turned, copied and taken away together.")
+	for p in props:
+		_prop(p)
+	_foot()
 
 
 ## The brush that paints plants: shown while it is in the hand.
@@ -314,7 +529,7 @@ func _plant_brush() -> void:
 			ed.d.plants.clear()
 			ed.done("")
 			say("The jungle grows by itself again. Undo brings your painting back")))
-	_small("Where you paint nothing, the jungle grows by itself when you play. More, then \"Show the wild plants too\", shows it here.")
+	_small("Where you paint nothing, the jungle grows by itself when you play. More, then \"Show the wild plants too\", shows it here. Paint shows as coloured strokes until you press Generate.")
 
 
 func show_place() -> void:
@@ -349,6 +564,7 @@ func _level_page() -> void:
 	_prop(SliceThings.text("Last page: title", d.ending, "page"), false)
 	_prop(SliceThings.text("Last page: words", d.ending, "says", true), false)
 	_head("The land")
+	_small("The line on the ground is its edge. It moves by itself when you put something past it.")
 	_prop(SliceThings.num("How wide", d.land.half, 0, 24, 90, 1, " m each way"))
 	_prop(SliceThings.num("How long", d.land.half, 1, 24, 110, 1, " m each way"))
 	_prop(SliceThings.num("Its middle, along the way", d.land.middle, 1, -40, 120, 1))
@@ -356,6 +572,10 @@ func _level_page() -> void:
 		d.seed = randi() % 9000 + 1
 		ed.done("")
 		say("The wild plants stand differently now. Look at them with More, \"Show the wild plants too\"")))
+	_head("Its rakshasas")
+	_small("For all of this level at once, on top of what is set for each of them. Bosses have pages of their own.")
+	for p in SliceThings.might(d.might):
+		_prop(p, false)
 	_head("Its wild trees")
 	if d.groves.size() > 1:
 		_small("This level has %d belts of jungle, one after the other along the way." % d.groves.size())
@@ -518,9 +738,8 @@ func _look_button(time: String, weather: String) -> void:
 func _prop(p: Dictionary, builds := true) -> void:
 	var of: Variant = p.get("of")
 	var give := func(v: Variant) -> void:
-		of[p.at] = v
-		if p.has("then"):
-			p.then.call()
+		for q in p.get("with", [p]):
+			SliceThings.give(q, v)
 		if p.has("asks"): # a tool is being set, the level is as it was
 			return
 		if p.type != "text" and ed.chosen: # its ring may have grown
@@ -529,6 +748,18 @@ func _prop(p: Dictionary, builds := true) -> void:
 					ed.chosen.ring = t.ring
 		ed.touched(builds and p.type != "text")
 	match p.type:
+		"choice":
+			_small(p.says)
+			var row := HFlowContainer.new()
+			_side.add_child(row)
+			var on: Array = p.get("with", [p]).map(func(q): return q.now.call())
+			for q in p.options:
+				var b := _button(q[0], func():
+					give.call(q[1])
+					ed.done_all())
+				b.toggle_mode = true
+				b.set_pressed_no_signal(on.all(func(o): return o == q[0]))
+				row.add_child(b)
 		"num":
 			var now := float(of.get(p.at, 0.0) if of is Dictionary else of[p.at])
 			var row := HBoxContainer.new()
@@ -560,7 +791,7 @@ func _prop(p: Dictionary, builds := true) -> void:
 					o.select(o.item_count - 1)
 			o.item_selected.connect(func(k):
 				give.call(p.options[k][0])
-				ed.done(ed.chosen.key if ed.chosen else "", builds))
+				ed.done_all())
 			_side.add_child(o)
 		"tick":
 			var c := CheckButton.new()
@@ -620,20 +851,14 @@ func _process(dt: float) -> void:
 		_news.modulate.a = maxf(_news_t, 0.0)
 	_card.visible = SliceDesk.card and page == ""
 	var t := ""
-	if ed.tool == "path":
-		t = "Click: the path goes on to here      Esc: it ends"
-	elif ed.tool.begins_with("line:"):
-		t = "Click point after point: the curve runs through them      Double click, right click or Esc: it is finished      Ctrl Z: the last point away"
-	elif ed.tool.begins_with("plants:"):
-		t = "Hold the left button and paint      + and -: a wider or a smaller brush      Right click or Esc: put the brush away"
-	elif ed.tool.begins_with("shape:"):
-		t = "Hold the left button and draw      Again: more of it      Right click or Esc: put the tool away"
+	if ed.tool == "path" or ed.tool.begins_with("line:"):
+		t = "Click point after point. A double click ends it"
+	elif ed.tool.begins_with("plants:") or ed.tool.begins_with("shape:"):
+		t = "Hold the left button and draw. + and - change the brush. A right click puts it away"
 	elif ed.tool != "":
-		t = "Click: place it      Shift click: one more      Right click or Esc: put the tool away"
-	elif ed.chosen:
-		t = "Drag: move" + ("      R: turn" if not ed.chosen.turn.is_empty() else "") + "      + and -: bigger, smaller      Ctrl D: another      Delete: take away      Esc: let go"
-	else:
-		t = "Click a sign to choose it      Right drag or W A S D: move      Middle drag, Q or E: turn      Wheel: nearer, farther"
+		t = "Click the land to put it there. A right click puts it away"
+	elif ed.grips.mode != "" and ed.grips.moved:
+		t = "Shift: steps of 15 degrees. Esc: as it was" if ed.grips.mode == "turn" else "Esc: as it was" if ed.grips.mode == "size" else "Shift: whole metres. Esc: as it was"
 	_hint.text = t
 
 
@@ -654,26 +879,37 @@ func wait(t: String) -> void:
 
 
 # ------------------------------------------------------------------ the help card
-const CARD := ["Move:  hold the right button and drag, or W A S D", "Turn:  hold the wheel and drag, or Q and E", "Nearer, farther:  roll the wheel",
-	"Place:  choose on the left, then click on the land", "Change:  click a thing. Its settings are on the right", "Mistake:  Ctrl Z", "Play:  F5, and F5 again to come back", "Saving:  by itself. Ideas go in the Notebook"]
+const CARD := [["Move the view", "right button and drag, or W A S D"], ["Turn the view", "wheel button and drag, or Q and E"], ["Nearer, farther", "roll the wheel"], ["Straight view", "Home"],
+	["Choose many", "Ctrl and click, or drag a box"], ["All of a kind", "right click on one of them"], ["Turn, size", "R,   + and -"], ["Another, take away", "Ctrl D,   Delete"],
+	["Undo, do again", "Ctrl Z,   Ctrl Y"], ["Generate, play", "G,   F5"], ["Play from here", "F6"]]
 var _card: PanelContainer
 
 
 func _make_card() -> void:
+	var ask := _button(" ? ", func(): show_card(not SliceDesk.card), "The controls (H)")
+	ask.add_theme_stylebox_override("normal", _box(Color(SliceUi.SHADE, 0.9), 20))
+	ask.anchor_top = 1.0
+	ask.anchor_bottom = 1.0
+	ask.offset_left = LEFT + 24
+	ask.offset_right = LEFT + 64
+	ask.offset_top = -54
+	ask.offset_bottom = -14
+	add_child(ask)
 	_card = PanelContainer.new()
 	add_child(_card)
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 1)
-	_card.add_child(col)
-	for t in CARD:
-		SliceUi.label(col, t, SliceUi.body_font(), 18, SliceUi.IVORY)
-	col.add_child(_button("Hide this  (H)", func(): show_card(false)))
-	_card.anchor_left = 0.0
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 18)
+	grid.add_theme_constant_override("v_separation", 1)
+	_card.add_child(grid)
+	for q in CARD:
+		SliceUi.label(grid, q[0], SliceUi.body_font(), 18, SliceUi.GOLD)
+		SliceUi.label(grid, q[1], SliceUi.body_font(), 18, SliceUi.IVORY)
 	_card.anchor_top = 1.0
 	_card.anchor_bottom = 1.0
-	_card.offset_left = LEFT + 26
-	_card.offset_top = -294
-	_card.offset_bottom = -52
+	_card.offset_left = LEFT + 24
+	_card.offset_top = -64
+	_card.offset_bottom = -64
 	_card.grow_vertical = GROW_DIRECTION_BEGIN
 
 
@@ -790,8 +1026,36 @@ func checks(playing := false) -> void:
 			ed._go_play()))
 
 
+## Every change in words, the newest on top; a click goes back to how it was then. Older copies lie on a page of their own.
 func history() -> void:
-	var list := _page("history", "Older copies")
+	ed._end_path()
+	ed._flush()
+	var list := _page("history", "History")
+	_words(list, "Click a line, and the level is as it was after that change. Nothing is lost: you can come back the same way.")
+	var from_ := maxi(SliceDesk.steps.size() - 80, 1)
+	var before: Variant = JSON.parse_string(SliceDesk.steps[from_ - 1])
+	var lines := [[from_ - 1, "The beginning" if from_ == 1 else "Before that"]]
+	for k in range(from_, SliceDesk.steps.size()):
+		var now: Variant = JSON.parse_string(SliceDesk.steps[k])
+		lines.append([k, SliceEditorHistory.tell(before, now) if before is Dictionary and now is Dictionary else "A change"])
+		before = now
+	lines.reverse()
+	for q in lines:
+		var b := _button(q[1] + ("      (now)" if q[0] == SliceDesk.at else ""), func():
+			close_page()
+			SliceDesk.go_to(q[0])
+			ed.arrived())
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		if q[0] == SliceDesk.at:
+			b.add_theme_color_override("font_color", SliceUi.GOLD)
+		elif q[0] > SliceDesk.at:
+			b.add_theme_color_override("font_color", Color(SliceUi.IVORY, 0.5))
+		list.add_child(b)
+	list.get_meta("foot").add_child(_button("  Older copies  ", copies))
+
+
+func copies() -> void:
+	var list := _page("copies", "Older copies")
 	var all := SliceDesk.past()
 	if all.is_empty():
 		_words(list, "There are none yet. One is kept every few minutes while you work, and one each time you press Ctrl S.")
@@ -800,9 +1064,7 @@ func history() -> void:
 			close_page()
 			ed._flush()
 			if SliceDesk.bring_back(f):
-				ed.d = SliceDesk.now()
-				ed.refresh()
-				ed.touched()
+				ed.arrived()
 				say("Brought back. Undo returns to what you had"),
 			"Bring this one back"))
 	list.get_meta("foot").add_child(_button("  Open the folder  ", func(): OS.shell_open(ProjectSettings.globalize_path(SlicePlan.dir))))
@@ -829,14 +1091,14 @@ func ask_to_leave() -> void:
 
 func help() -> void:
 	var list := _page("help", "How to make a level")
-	for t in ["1.  Shape the ground: choose Raise, Gorge, River or another, hold the left button and draw. Then draw the way: Land, then Path, and click from place to place. Add clearings where people should meet or fight.",
-		"2.  Add hills and ponds, and stand a few big trees and temples where the eye should go. The jungle between them grows by itself.",
-		"3.  Put down rakshasas. The orange edge shows how far each of them notices you; choose one to change it, to turn him or to let him walk a round. A boss battle has pages of its own on the right. Then add friends, and steps from the Story list. Each step works as it is placed: choose it to change its words, its order and its parts. Gold arrows show what comes after what.",
-		"4.  Place a lamp shrine before anything hard. He wakes there after a fall.",
-		"5.  Write a note on the map for whatever the builder cannot do, and your ideas in the Notebook. A few words are enough.",
-		"6.  Press Play, or F5. While playing, 1 to 9 choose a god's power, F6 hides or shows what the rakshasas notice, F7 begins the boss battle again, and F5 brings you back here.",
-		"7.  When Claude should work on it, press Ready for Claude, and tell Claude: work on my level, and its name.",
-		"Levels save by themselves, as files in the folder My levels. A new version of the game finds them there.",
-		"Nothing can be broken: every change can be undone, and older copies are kept under More."]:
+	for t in ["1.  Open Land on the left. Raise and lower the ground, draw a river and a road, and go over hard edges with Smooth. What you draw waits as coloured strokes.",
+		"2.  Press Generate (or G). Everything that waited is made at once. Do it as often or as seldom as you like; Play does it by itself.",
+		"3.  Stand a few big trees and temples where the eye should go. The jungle between them grows by itself.",
+		"4.  Under Enemies, put down a camp or single rakshasas. The orange edge shows how far each of them notices you. Click one to make him easy or hard, to turn him, or to let him walk a round. A right click chooses all of his kind.",
+		"5.  Under Goals and puzzles are the finish, the lamp shrines (he wakes there after a fall) and the story steps. Gold arrows show what comes after what.",
+		"6.  Several things at once: hold Ctrl and click, or drag a box over the land. Arrows move them, the ring turns them, the green knob makes them bigger.",
+		"7.  Write a note on the map for whatever the builder cannot do, and your ideas in the Notebook.",
+		"8.  Play, or F5. While playing, 1 to 9 choose a god's power, F6 hides or shows what the rakshasas notice, F7 begins the boss battle again, and F5 brings you back.",
+		"9.  When Claude should work on it, press Ready for Claude, and tell Claude: work on my level, and its name.",
+		"The level saves by itself. Every change can be undone, also tomorrow: More, History."]:
 		_words(list, t)
-	_words(list, "Keys:  W A S D or right drag move   ·   middle drag, Q or E turn   ·   Home straight view   ·   wheel nearer and farther   ·   F to what is chosen   ·   R turn   ·   + and - bigger, smaller   ·   Ctrl D another   ·   Delete take away   ·   Ctrl Z undo   ·   Ctrl Y do again   ·   Ctrl S keep a copy   ·   F5 play   ·   F6 play from here   ·   Shift while dragging: whole metres", SliceUi.GOLD)

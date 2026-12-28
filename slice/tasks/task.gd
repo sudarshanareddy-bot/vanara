@@ -155,6 +155,7 @@ func _guard(g: Dictionary) -> SliceDemon:
 		who = SliceDemon.new()
 		who.own_look = g.look
 	var one := lv._spawn(SlicePlan.rakshasa(g.kind), Vector3(at[0], 0, at[1]), id, false, who)
+	lv.fit(one, g)
 	one.looks = g.get("looks", []).map(func(a): return deg_to_rad(a))
 	one.stand_guard()
 	one.beat = path.map(func(p): return Vector3(p[0], 0, p[1]))

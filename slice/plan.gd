@@ -19,7 +19,7 @@ const FIRST := {
 	"lamps": [], "stones": [], "allies": [], "camps": [], "tasks": [], "boss": {}, "ending": {}, "animals": [], "story": "", "places": [],
 	"country": {}, "town": false, "boulders": [], "lookouts": [],
 	"tides": [], "silt": false, "hazards": [], "folk": [], "looms": {}, "rout": {}, "haulers": {}, "garlands": [], "courts": [], "playground": false, "spots": {}, "windows": "", "realm": "jungle", "gift": "", "powers": [], "film": "", "epilogue": {}, "duel": [],
-	"traps": [], "loose": [], "journey": [], "shape": [], "jots": [], "plants": [], "lines": [], "notebook": {}, "sky": {"time": "day", "weather": "clear", "changes": [], "own": {}},
+	"traps": [], "loose": [], "journey": [], "shape": [], "jots": [], "plants": [], "lines": [], "might": {}, "notebook": {}, "sky": {"time": "day", "weather": "clear", "changes": [], "own": {}},
 }
 const GROVES := [{"trees": [["k_mango", 0.3], ["k_banyan", 0.2], ["k_peepal", 0.2], ["island_tree", 0.3]]}]
 const CAMP := {"id": "", "at": [0, 0], "burnt": 12.0, "guards": [], "yields": 2, "returns": [], "beaten": "Camp broken"}

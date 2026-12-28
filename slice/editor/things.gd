@@ -6,34 +6,48 @@ extends RefCounted
 ## something new, add it to TOOLS, to things() and to add().
 
 const TOOLS := [
-	["Start, finish, notes", [["start", "Start here"], ["finish", "Finish here"], ["jot", "Note on the map"], ["lamp", "Lamp shrine"]]],
-	["Shape the ground", [["shape:raise", "Raise"], ["shape:lower", "Lower"], ["shape:flat", "Flatten"], ["shape:cliff", "Cliff"], ["shape:gorge", "Gorge"], ["shape:river", "River"]]],
-	["Roads and rivers", [["line:path", "Earth road"], ["line:stone", "Stone road"], ["line:river", "River"]]],
-	["Land", [["clearing", "Clearing"], ["hill", "Hill"], ["pond", "Pond"], ["boulder", "Great boulder"], ["rock", "Mossy rocks"], ["burnt", "Scorched ground"]]],
-	["Caves", [["building:cave", "Cave entrance"], ["building:cave_column", "Cave column"], ["building:dripstone", "Dripstone"], ["building:rock_peak", "Rocky hill"]]],
+	["Start and finish", [["start", "Start here"], ["finish", "Finish here"], ["lamp", "Lamp shrine"]]],
+	["Notes", [["jot", "Note on the map"]]],
+	["Shape and smooth", [["shape:raise", "Raise"], ["shape:lower", "Lower"], ["shape:flat", "Flatten"], ["shape:smooth", "Smooth"], ["shape:cliff", "Cliff"], ["shape:gorge", "Gorge"], ["hill", "Hill"], ["burnt", "Scorched ground"]]],
+	["Roads", [["line:path", "Earth road"], ["line:stone", "Stone road"], ["clearing", "Clearing"]]],
+	["Rivers and ponds", [["line:river", "River, point by point"], ["shape:river", "River, drawn by hand"], ["pond", "Pond"]]],
+	["Rocks", [["boulder", "Great boulder"], ["rock", "Mossy rocks"], ["building:rock_peak", "Rocky hill"]]],
+	["Caves", [["building:cave", "Cave entrance"], ["building:cave_column", "Cave column"], ["building:dripstone", "Dripstone"]]],
 	["Paint plants", [["plants:jungle", "Deep jungle"], ["plants:light", "Light forest"], ["plants:river", "Riverside"], ["plants:mango", "Mango grove"], ["plants:open", "Open grass"], ["plants:clear", "Clear plants away"]]],
 	["Single plants", [["tree:k_mango", "Mango tree"], ["tree:k_banyan", "Banyan"], ["tree:k_banyan_old", "Old banyan"], ["tree:k_peepal", "Peepal"], ["tree:k_bamboo", "Bamboo"],
 		["tree:island_tree", "Rain tree"], ["tree:k_arecanut1", "Areca palm"], ["palm", "Young palm"], ["great", "Great palm"], ["hide", "Hiding ferns"], ["burning", "Burning tree"]]],
-	["Buildings", [["building:hall", "Temple hall"], ["building:gopuram", "Temple tower"], ["building:gopuram_old", "Old tower"], ["building:arch", "Stone gate"], ["building:hut", "Hut"],
-		["building:wall", "Broken wall"], ["building:pillar", "Pillar"], ["building:nandi", "Nandi"], ["building:elephant_stone", "Stone elephant"], ["stake", "War banner"], ["fallen", "Fallen vanara"]]],
-	["Temples", [["building:mandapa", "Pillared hall"], ["building:mandapa_ruin", "Ruined hall"], ["building:hill_shrine", "Hill shrine"], ["building:lamp_tower", "Lamp tower"], ["building:well", "Well"], ["building:balance_gate", "Tall gate"],
-		["building:steps", "River steps"], ["building:tank", "Temple tank"], ["building:court_wall", "Temple wall"], ["building:court_wall_broken", "Broken wall"], ["building:shrine_carved", "Carved shrine"],
+	["Village", [["building:hut", "Hut"], ["building:house_a", "House, small"], ["building:house_b", "House, long"], ["building:house_c", "House, tall"], ["building:well", "Well"]]],
+	["Ruins and walls", [["building:gopuram_old", "Old tower"], ["building:arch", "Stone gate"], ["building:wall", "Broken wall"], ["building:pillar", "Pillar"], ["building:mandapa_ruin", "Ruined hall"], ["building:terrace_ruin", "Ruined terrace"], ["building:court_wall_broken", "Broken temple wall"]]],
+	["Battle remains", [["stake", "War banner"], ["fallen", "Fallen vanara"]]],
+	["Temples", [["building:hall", "Temple hall"], ["building:gopuram", "Temple tower"], ["building:nandi", "Nandi"], ["building:elephant_stone", "Stone elephant"], ["building:mandapa", "Pillared hall"], ["building:hill_shrine", "Hill shrine"], ["building:lamp_tower", "Lamp tower"], ["building:balance_gate", "Tall gate"],
+		["building:steps", "River steps"], ["building:tank", "Temple tank"], ["building:court_wall", "Temple wall"], ["building:shrine_carved", "Carved shrine"],
 		["building:royal_platform", "Royal platform"], ["building:temple_red", "Red stone temple"], ["building:stone_chariot", "Stone chariot"], ["building:narasimha", "Narasimha"], ["building:tower_a", "Temple tower a"], ["building:tower_b", "Temple tower b"],
-		["building:tower_c", "Temple tower c"], ["building:relief_wall", "Carved wall"], ["building:pillar_carved", "Carved pillar"], ["building:stone_temple", "Tall stone temple"], ["building:terrace_ruin", "Ruined terrace"],
+		["building:tower_c", "Temple tower c"], ["building:relief_wall", "Carved wall"], ["building:pillar_carved", "Carved pillar"], ["building:stone_temple", "Tall stone temple"],
 		["building:doorway", "Carved doorway"], ["building:carved_base", "Carved temple base"], ["building:pillar_yali", "Lion-beast pillar"], ["building:lion_seated", "Seated lion"], ["building:hero_stone", "Hero stone"]]],
 	["Lanka", [["building:round_ruin", "Round ruin"], ["building:guardian", "Gate guardian"], ["building:split_gate", "Split gateway"], ["building:lanka_wall", "City wall"], ["building:lanka_gate", "City gate"], ["building:lanka_tower", "Seven-storey palace"],
 		["building:lanka_hall", "Pillared hall"], ["building:lion_guard", "Lion guard"], ["building:naga", "Serpent rail"], ["building:palace_tower", "Palace tower"], ["building:lanka_temple", "Great temple"]]],
-	["Rakshasas", [["camp", "New camp"], ["foe:warrior", "Warrior"], ["foe:scout", "Scout"], ["foe:archer", "Archer"], ["foe:brute", "Brute"], ["foe:sorcerer", "Sorcerer"], ["foe:ghoul", "Ghoul"], ["boss", "Boss battle"]]],
+	["Camps", [["camp", "New camp"]]],
+	["Rakshasas", [["foe:warrior", "Warrior"], ["foe:scout", "Scout"], ["foe:archer", "Archer"], ["foe:brute", "Brute"], ["foe:sorcerer", "Sorcerer"], ["foe:ghoul", "Ghoul"]]],
+	["Bosses", [["boss", "Boss battle"]]],
 	["Traps", [["trap:pit", "Pit"], ["trap:snare", "Net snare"], ["trap:log", "Rolling log"], ["trap:darts", "Dart face"], ["trap:fire", "Fire line"], ["trap:rocks", "Hanging rocks"]]],
-	["To throw", [["loose:stone", "Stone"], ["loose:boulder", "Boulder"], ["loose:log", "Log"], ["loose:pot", "Clay pot"], ["loose:firepot", "Fire pot"]]],
+	["Things to throw", [["loose:stone", "Stone"], ["loose:boulder", "Boulder"], ["loose:log", "Log"], ["loose:pot", "Clay pot"], ["loose:firepot", "Fire pot"]]],
 	["Companions", [["ally:chapala", "Chapala, spear"], ["ally:laghu", "Laghu, sling"], ["ally:hanuman", "Hanuman, mace"], ["ally:jambavan", "Jambavan, claws"]]],
-	["Friends", [["friend:rama", "Rama"], ["friend:lakshmana", "Lakshmana"], ["friend:sita", "Sita"], ["friend:sugriva", "Sugriva"], ["friend:tara", "Tara"], ["friend:vibhishana", "Vibhishana"], ["friend:nala", "Nala"], ["friend:nila", "Nila"],
+	["People", [["friend:rama", "Rama"], ["friend:lakshmana", "Lakshmana"], ["friend:sita", "Sita"], ["friend:sugriva", "Sugriva"], ["friend:tara", "Tara"], ["friend:vibhishana", "Vibhishana"], ["friend:nala", "Nala"], ["friend:nila", "Nila"],
 		["friend:sushena", "Sushena, healer"], ["friend:soldier", "Vanara soldier"], ["friend:scout", "Vanara scout"], ["friend:elder", "Elder"], ["friend:mother", "Mother"], ["friend:child", "Child"], ["friend:hermit", "Hermit"],
 		["friend:citizen1", "Man"], ["friend:woman1", "Woman"]]],
 	["Animals", [["animal:chital", "Spotted deer"], ["animal:blackbuck", "Blackbuck"], ["animal:peacock", "Peacock"], ["animal:macaque", "Monkey"], ["animal:elephant", "Elephant"],
 		["animal:dhole", "Wild dog"], ["animal:myna", "Myna"], ["animal:kite", "Kite"]]],
-	["Story", [["stone", "Name stone"], ["step:reach", "Go somewhere"], ["step:fight", "Clear a place"], ["step:gather", "Gather things"], ["step:run", "Timed run"],
+	["Story steps", [["stone", "Name stone"], ["step:reach", "Go somewhere"], ["step:fight", "Clear a place"], ["step:gather", "Gather things"], ["step:run", "Timed run"],
 		["step:chase", "Chase"], ["step:escort", "Escort"], ["step:defend", "Defend"], ["step:sneak", "Free captives"]]],
+]
+## How the list on the left is laid out: branches, and what each opens into (names from TOOLS).
+const TREE := [
+	["Land", ["Shape and smooth", "Roads", "Rivers and ponds", "Rocks", "Caves"]],
+	["Nature", ["Paint plants", "Single plants", "Animals"]],
+	["Buildings", ["Village", "Temples", "Ruins and walls", "Lanka"]],
+	["Enemies", ["Camps", "Rakshasas", "Bosses", "Traps", "Battle remains"]],
+	["Friends", ["Companions", "People"]],
+	["Goals and puzzles", ["Start and finish", "Story steps", "Things to throw", "Notes"]],
 ]
 const FOES := [["warrior", "Warrior"], ["scout", "Scout"], ["archer", "Archer"], ["brute", "Brute"], ["sorcerer", "Sorcerer"], ["ghoul", "Ghoul"]]
 const STEP_NAMES := {"reach": "Go somewhere", "fight": "Clear a place", "marks": "Gather or run", "chase": "Chase", "escort": "Escort", "defend": "Defend", "sneak": "Free captives"}
@@ -83,6 +97,104 @@ static func text(says: String, of: Variant, at: Variant, long := false) -> Dicti
 
 static func tick(says: String, of: Variant, at: Variant) -> Dictionary:
 	return {"type": "tick", "says": says, "of": of, "at": at}
+
+
+## A row of buttons, one of them on: options are [name, value]. take(value) does it, now() says which is on.
+static func choice(says: String, options: Array, take: Callable, now: Callable) -> Dictionary:
+	return {"type": "choice", "says": says, "options": options, "take": take, "now": now}
+
+
+## Writes a setting's new value where it belongs.
+static func give(p: Dictionary, v: Variant) -> void:
+	if p.type == "choice":
+		p.take.call(v)
+	else:
+		p.of[p.at] = v
+	if p.has("then"):
+		p.then.call()
+
+
+## The settings that all of these lists of settings have, each of them changing all at once ("with").
+static func together(lists: Array) -> Array:
+	var out := []
+	for p in lists[0] if lists else []:
+		if p.type in ["text", "more"]:
+			continue
+		var same := [p]
+		for l in lists.slice(1):
+			for q in l:
+				if q.type == p.type and q.says == p.says and q.get("options") == p.get("options"):
+					same.append(q)
+					break
+		if same.size() == lists.size():
+			var one: Dictionary = p.duplicate()
+			one.erase("then")
+			one["with"] = same
+			out.append(one)
+	return out
+
+
+# ------------------------------------------------------------------ how strong a rakshasa is
+const MIGHT := [["Easy", {"health": 0.6, "damage": 0.6, "speed": 0.9}], ["Normal", {}], ["Hard", {"health": 1.6, "damage": 1.5, "speed": 1.1}], ["Very hard", {"health": 2.5, "damage": 2.0, "speed": 1.2}]]
+const MIGHTS := [["Health", "health", 10.0, 500.0], ["Damage", "damage", 10.0, 400.0], ["Speed", "speed", 50.0, 160.0]]
+
+
+## `g` holds "health", "damage" and "speed" as so many times what is usual; left out: 1.
+static func might(g: Dictionary) -> Array:
+	var out := [choice("How hard", MIGHT,
+		func(v: Dictionary) -> void:
+			for q in MIGHTS:
+				if v.has(q[1]):
+					g[q[1]] = v[q[1]]
+				else:
+					g.erase(q[1]),
+		func() -> String:
+			for m in MIGHT:
+				if MIGHTS.all(func(q): return is_equal_approx(float(g.get(q[1], 1.0)), float(m[1].get(q[1], 1.0)))):
+					return m[0]
+			return "")]
+	for q in MIGHTS:
+		var now := {"v": roundf(float(g.get(q[1], 1.0)) * 100.0)}
+		var p := num(q[0], now, "v", q[2], q[3], 5.0, " %")
+		p.then = func():
+			if is_equal_approx(now.v, 100.0):
+				g.erase(q[1])
+			else:
+				g[q[1]] = snappedf(now.v / 100.0, 0.01)
+		out.append(p)
+	return out
+
+
+## What is usual for his kind, in words.
+static func usual(g: Dictionary) -> String:
+	var k: Dictionary = SliceRakshasa.KINDS.get(SlicePlan.rakshasa(g.kind), {})
+	if k.is_empty():
+		return ""
+	var kind := SlicePlan.rakshasa(g.kind)
+	return "Now %d health, a blow takes %d" % [roundi(k.hp * SliceMoves.strength(kind, "health") * g.get("health", 1.0)), roundi(k.dmg * SliceMoves.strength(kind, "damage") * g.get("damage", 1.0))]
+
+
+# ------------------------------------------------------------------ many at once
+## Every place that moves with these things, each of them once: [array, index].
+static func places_in(list: Array) -> Array:
+	var out := []
+	for t: Thing in list:
+		for q in [[t.arr, t.i]] + t.along:
+			if not out.any(func(o): return o[1] == q[1] and is_same(o[0], q[0])):
+				out.append(q)
+	return out
+
+
+## Things with the same answer are of one kind. "": it is one of its own.
+static func kind_of(t: Thing) -> String:
+	var root := t.key.get_slice("/", 0)
+	if t.small or root in ["start", "boss", "lines"]:
+		return ""
+	if "/guards/" in t.key:
+		return "foe:" + t.says
+	if t.key.count("/") > 1 or root == "tasks":
+		return ""
+	return root + ":" + t.says if root in ["trees", "buildings", "animals", "traps", "loose", "folk", "allies", "plants", "shape"] else root
 
 
 ## A button: `what` is handed to add_to().
@@ -308,9 +420,10 @@ static func _guards(out: Array, list: Array, key: String, owner: String) -> void
 		for f in FOES:
 			if SlicePlan.rakshasa(f[0]) == SlicePlan.rakshasa(g.kind):
 				says = f[1]
-		var t := _make(out, "%s/%d" % [key, k], says, "foe", beat[0] if beat else g.at, 0, list, g, [pick("Kind", g, "kind", FOES), _sight(g)] + ([more("Add a point to his round", "beat"), more("Let him stand still", "stay")] if beat else [more("Let him walk a round", "beat")]))
+		var t := _make(out, "%s/%d" % [key, k], says, "foe", beat[0] if beat else g.at, 0, list, g, [pick("Kind", g, "kind", FOES)] + might(g) + [_sight(g)] + ([more("Add a point to his round", "beat"), more("Let him stand still", "stay")] if beat else [more("Let him walk a round", "beat")]))
 		t.owner = owner
 		t.builds = false
+		t.tip = usual(g)
 		if not beat:
 			t.turn = [g, "looks"]
 		for b in range(1, beat.size()):
@@ -357,7 +470,8 @@ static func _camp(out: Array, d: Dictionary, k: int) -> void:
 	var t := _make(out, "camps/%d" % k, "Camp", "foe", c.at, 0, d.camps, c, [num("Scorched ground", c, "burnt", 0.0, 20.0), text("Told when it is beaten", c, "beaten"), more("Add a rakshasa", "guard")])
 	t.along = _guard_places(c.guards) + _guard_places(c.returns) + (_guard_places(c.more.guards) if c.has("more") else [])
 	t.ring = maxf(c.burnt, 3.0)
-	t.tip = "Drag it to move the whole camp"
+	t.tip = "Drag it to move the whole camp. How hard its rakshasas are is set here for all of them"
+	t.props.append_array(together(c.guards.map(might)))
 	_guards(out, c.guards, t.key + "/guards", t.key)
 
 
@@ -698,7 +812,10 @@ static func remove(d: Dictionary, t: Thing) -> bool:
 		if is_same(t.list[k], t.item):
 			t.list.remove_at(k)
 			if t.key.begins_with("lines/") and t.list.size() < 2: # one point is no line
-				d.lines.remove_at(int(t.key.get_slice("/", 1)))
+				for i in d.lines.size():
+					if is_same(d.lines[i].way, t.list):
+						d.lines.remove_at(i)
+						break
 			if t.item is Dictionary and t.item.has("id"): # nobody waits for it any more
 				for s in d.tasks:
 					if s.after == t.item.id:

@@ -16,42 +16,56 @@ and a level of the game can be opened in the editor (as a copy).
 
 ## Part 1. In the level builder
 
-Main menu, **Level builder**. A short card on the screen says how to move and place; H hides and shows it.
+Main menu, **Level builder**. The small "?" at the foot opens and closes the controls (also H).
 
 1. **A new level** asks for a name and gives a small piece of land with a start and a finish. Or pick one of the
    game's levels: you change a copy, the game keeps its own.
-2. **Left**: things to place. Click one, then click on the land. Small things stay in your hand until you right-click.
-   **Shape the ground**: hold the left button and draw. Raise, Lower, Flatten, Cliff, Gorge, River.
-   **Caves**: an entrance with a room inside. Draw a cliff behind it and it stands in the rock.
-   (A whole level under the earth: "Surroundings", kind of land, Cave.)
-3. **Click a sign on the land** to choose it, drag to move it. On the **right** is everything that can be changed.
-4. **Rakshasas**: the orange edge shows how far each notices you. Change it, turn him, or let him walk a round.
-5. **Boss battle** (under Rakshasas): who he is, health, damage, speed, warning time; for each phase when it begins, how
+2. **Left**: a tree with six branches (Land, Nature, Buildings, Enemies, Friends, Goals and puzzles), a search, and what
+   you used last. Click a thing, then click on the land. Small things stay in your hand until you right-click.
+   Land, Shape and smooth: hold the left button and draw. **Smooth** takes the edge off anything: banks, roadsides, cliffs.
+3. **Generate** (G): changes to the land wait as see-through shapes and coloured strokes until you press it. The button
+   says how many wait. Play and Ready for Claude generate first.
+4. **Click a sign on the land** to choose it. Arrows and the middle square move it, the ring turns it, the green knob
+   makes it bigger. The **right** side opens only while something is chosen. Click the level's name for its own page.
+5. **Many at once**: Ctrl and click, or drag a box over the land. A right click offers all of this kind (in this camp,
+   nearby, on the map) and the whole camp; a double click takes all of the kind close by. What you set on the right is
+   set for all of them.
+6. **Rakshasas**: Easy, Normal, Hard, Very hard, or health, damage, speed and how far he notices you, for one, many, a
+   whole camp, or the whole level (on the level's page). Turn him, or let him walk a round.
+7. **Boss battle** (Enemies, Bosses): who he is, health, damage, speed, warning time; for each phase when it begins, how
    often he does what, his rests, helpers, and "I want him to..."; what the place looks like. "Fight now" (F7) goes
    straight to him. "Back to his normal numbers" undoes it. The game's own bosses never change.
-6. **Note on the map**: whatever the builder cannot do. **Notebook** (at the top): your ideas in words, a few questions
+8. **The land's edge** is the light line. Put something past it and the land grows, up to 180 by 220 metres.
+9. **Note on the map**: whatever the builder cannot do. **Notebook** (at the top): your ideas in words, a few questions
    on each page, all of them optional, and pages of your own.
-7. **Play** (F5), and F5 again to come back. While playing: 1 to 9 choose a god's power, F6 hides or shows what the
+10. **Play** (F5), and F5 again to come back. While playing: 1 to 9 choose a god's power, F6 hides or shows what the
    rakshasas notice and think, F7 begins the boss again, N hides the notes. Your real journey is never touched.
-8. **Ready for Claude**: puts everything in one folder. Then tell Claude: work on my level, and its name.
+11. **Ready for Claude**: puts everything in one folder. Then tell Claude: work on my level, and its name.
 
-**Levels save by themselves.** Ctrl S keeps a copy to go back to; one is also kept every five minutes (More, Older
-copies; the last 60). They are files in `C:\Home Projects\Vanara\My levels\`, so every new version of the game finds
-them. On a computer without that folder: `Documents\Vanara levels\`.
+**Levels save by themselves**, finished or not; the top bar says when. Undo still works after closing the game (300
+changes). More, **History** lists every change in words: click a line to go back to it. Ctrl S keeps a copy to go back
+to; one is also kept every five minutes (History, Older copies; the last 60). Levels are files in
+`C:\Home Projects\Vanara\My levels\`, so every new version of the game finds them. On a computer without that folder:
+`Documents\Vanara levels\`.
 
 | Key | Does |
 |---|---|
 | Drag with the right button, or W A S D | move the view |
 | Drag with the wheel pressed, or Q and E | turn the view (Home: straight again) |
 | Wheel | nearer, farther |
+| Ctrl and click, or drag a box | choose many |
 | F | go to what is chosen |
+| G | generate |
 | R, Shift R | turn it |
 | + and - | bigger, smaller |
 | Ctrl D | another one like it |
 | Delete | take it away |
 | Ctrl Z, Ctrl Y | undo, do again |
-| Shift while dragging | whole metres |
+| Shift while dragging | whole metres, 15 degrees |
 | Esc | put the tool away, let go, leave |
+
+For Claude: `might` (level) and `health`, `damage`, `speed` on a guard are times the normal; `smooth` is a kind of
+stroke in `shape`; `history/<id>.undo` holds the undo steps. Tests: `tools/check.sh hands editor builder`.
 
 Not in the builder: people who talk, films, scripted events, new boss moves. Kumbhakarna and Makara are missing from
 the bosses: they are beaten only by what stands in their own levels.

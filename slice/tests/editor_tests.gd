@@ -87,11 +87,11 @@ func _press(k: Key, ctrl := false) -> void:
 	await t._frames(1)
 
 
+## The land is only made when it is asked for: G.
 func _rest() -> void:
-	for i in 200:
-		if ed._dirty < 0.0:
-			break
-		await t._frames(1)
+	ed._end_path()
+	await _press(KEY_G)
+	await t._frames(2)
 
 
 func _mouse_work() -> void:

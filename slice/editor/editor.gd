@@ -4,17 +4,25 @@ extends Node
 ## pointer, choosing, placing and dragging. The buttons and pages round it are
 ## in panel.gd, the kinds of things in things.gd, undo and files in desk.gd.
 ## The land it shows is the game's own (SliceLevel), built as a draft: without
-## the wild jungle, so that a change shows within a moment.
+## the wild jungle. It is made again only when asked ("Generate"): until then signs, lines and see-through shapes
+## (waiting.gd) show what was changed. The handles on what is chosen are in grips.gd.
 
 const PICK := 24.0 ## how near the pointer must be, in dots
 const PITCH := 58.0
 const STROKE := 1.5 ## metres between two points of a stroke
-const WAIT := 0.45 ## seconds of rest before the land is built again
+const WAIT := 0.45 ## seconds of rest before a change is remembered
+const LARGEST := Vector2(90, 110) ## half of the largest land
 
 var main: Node
 var d := {} ## the level's file, being changed
 var things: Array = []
-var chosen: SliceThings.Thing
+var chosen: SliceThings.Thing: ## what the page on the right is about
+	set(t):
+		chosen = t
+		picked = [t] if t else []
+var picked: Array = [] ## all that is chosen, "chosen" among them
+var waiting: SliceEditorWaiting
+var grips: SliceGrips
 var under: SliceThings.Thing ## the pointer is over it
 var tool := "" ## what the next click places; "" to choose
 var grown := false ## the whole jungle is shown
@@ -26,13 +34,13 @@ var focus := Vector2.ZERO
 var far := 34.0
 var _want_far := 34.0
 var _dirty := -1.0 ## seconds until the change is remembered
-var _rebuild := false
-var _drag := false
+var _box := false ## a box is drawn over the land, to choose what is in it
+var _alone := false ## a click on one of many: let go without a move, only that one stays chosen
 var _pan := false
-var _grab := Vector2.ZERO
 var _grab_y := 0.0 ## it is dragged at this height, so that no hill makes it jump
 var _down_at := Vector2.ZERO
 var sky_page := false ## the page about the surroundings is open, and the land is seen in its own light
+var level_page := false ## the page about the level itself is open
 var _sky_seen := false
 var _drawing := -1 ## the road or river whose points are being set
 var _chain := false ## a path is being drawn on
@@ -61,6 +69,10 @@ func _ready() -> void:
 	tilt = SliceDesk.tilt
 	figures = SliceEditorFigures.new()
 	add_child(figures)
+	waiting = SliceEditorWaiting.new()
+	add_child(waiting)
+	waiting.made(d)
+	grips = SliceGrips.new(self)
 	cam = Camera3D.new()
 	cam.fov = 40.0
 	cam.near = 0.5
@@ -102,23 +114,34 @@ func _settle() -> void:
 
 
 # ------------------------------------------------------------------ changes
-## Something was changed. It is remembered, and built, once the hand rests.
-func touched(builds := true) -> void:
-	_rebuild = _rebuild or builds
+## Something was changed. It is remembered once the hand rests. The land waits for "Generate".
+func touched(_builds := true) -> void:
 	_dirty = WAIT
 	_quiet = 0.0
 	board.queue_redraw()
 
 
 ## Remembers a change at once, and shows the things as they are now.
-func done(key := "", builds := true) -> void:
-	if builds:
-		_rebuild = true
-		_dirty = WAIT
+func done(key := "", _builds := true) -> void:
 	_quiet = 0.0
+	_dirty = -1.0
 	SliceDesk.remember(d)
 	refresh(key)
+	_look_again()
+
+
+## The same, and all that was chosen stays chosen.
+func done_all() -> void:
+	var keys := picked.map(func(t): return t.key)
+	done(chosen.key if chosen else "")
+	pick(keys)
+
+
+func _look_again() -> void:
+	waiting.look(d)
+	waiting.show_shapes(self)
 	figures.show_all(d, lv.world)
+	panel.show_state()
 
 
 func refresh(key := "") -> void:
@@ -137,10 +160,70 @@ func choose(t: SliceThings.Thing) -> void:
 	chosen = t
 	if t:
 		sky_page = false
+		level_page = false
 	if _sky_seen != (sky_page or SliceDesk.brush.sky):
 		show_sky()
 	panel.show_thing()
 	board.queue_redraw()
+
+
+## Chooses all things with these keys.
+func pick(keys: Array) -> void:
+	if keys.size() < 2:
+		return
+	var have := {}
+	for k in keys:
+		have[k] = true
+	picked = things.filter(func(t): return have.has(t.key))
+	panel.show_thing()
+	board.queue_redraw()
+
+
+## Nothing is chosen, and no page is open.
+func let_go() -> void:
+	sky_page = false
+	level_page = false
+	choose(null)
+
+
+## In or out of what is chosen.
+func _toggle(t: SliceThings.Thing) -> void:
+	var list := picked.duplicate()
+	if t in list:
+		list.erase(t)
+	else:
+		list.append(t)
+	choose(list.back() if list else null)
+	picked = list
+	panel.show_thing()
+
+
+## Everything like this one: in "camp" (its own), "near" (20 m) or "map". "whole": the camp with all that belongs to it.
+func alike(t: SliceThings.Thing, where: String) -> Array:
+	if where == "whole":
+		var home := t.owner if t.owner != "" else t.key
+		return things.filter(func(q): return q.key == home or q.owner == home and not q.small)
+	var kind := SliceThings.kind_of(t)
+	if kind == "":
+		return [t]
+	return things.filter(func(q): return SliceThings.kind_of(q) == kind and (where == "map" or where == "camp" and q.owner == t.owner or where == "near" and q.at().distance_to(t.at()) < 20.0))
+
+
+func _pick_box(a: Vector2, b: Vector2, more: bool) -> void:
+	var r := Rect2(a, Vector2.ZERO).expand(b)
+	var list := things.filter(func(t): return _shown(t) and not t.small and _seen(t.at()) and r.has_point(_on_board(t.at())))
+	var solid := list.filter(func(t): return not t.key.get_slice("/", 0) in ["shape", "plants"]) # painted ground only when there is nothing else
+	if not solid.is_empty():
+		list = solid
+	if more:
+		for t in picked:
+			if not t in list:
+				list.append(t)
+	if list.is_empty():
+		return let_go()
+	choose(list.back())
+	picked = list
+	panel.show_thing()
 
 
 func undo(back := true) -> void:
@@ -148,21 +231,33 @@ func undo(back := true) -> void:
 	if not (SliceDesk.undo() if back else SliceDesk.redo()):
 		panel.say("Nothing to undo" if back else "Nothing to do again")
 		return
+	arrived()
+
+
+## Another state of the level lies on the desk.
+func arrived() -> void:
 	d = SliceDesk.now()
+	var keys := picked.map(func(t): return t.key)
 	refresh(chosen.key if chosen else "")
-	_rebuild = true
-	_dirty = WAIT
+	pick(keys)
+	_look_again()
+	_quiet = 0.0
+	if sky_page or SliceDesk.brush.sky:
+		show_sky()
 
 
 func _flush() -> void:
 	if _dirty >= 0.0:
+		_dirty = -1.0
 		SliceDesk.remember(d)
+		_look_again()
 
 
 ## The page about the whole level: its surroundings, or its name and size.
 func look_at_sky(yes: bool) -> void:
 	take("")
 	sky_page = yes
+	level_page = not yes
 	choose(null)
 
 
@@ -181,7 +276,6 @@ func show_sky() -> void:
 
 ## Builds the land from the file as it is now.
 func build() -> void:
-	_rebuild = false
 	var was := lv
 	var fresh := SliceLevel.new()
 	fresh.plan = SlicePlan.new()
@@ -203,8 +297,24 @@ func build() -> void:
 	was.queue_free()
 	_settle()
 	show_sky()
+	waiting.made(d)
+	waiting.show_shapes(self)
 	figures.show_all(d, lv.world)
+	panel.show_state()
 	board.queue_redraw()
+
+
+## Makes the land as it is planned now: everything that waited appears together.
+func generate() -> void:
+	_end_path()
+	_flush()
+	if waiting.count == 0:
+		return panel.say("Nothing is waiting: the land is as you planned it")
+	panel.wait("The land is being made")
+	for i in 2:
+		await get_tree().process_frame
+	build()
+	panel.wait("")
 
 
 func _process(dt: float) -> void:
@@ -227,7 +337,9 @@ func _process(dt: float) -> void:
 			focus += _across(go.normalized()) * far * dt * 0.9
 		turned += (float(Input.is_key_pressed(KEY_E)) - float(Input.is_key_pressed(KEY_Q))) * dt * 1.6
 	far = lerpf(far, _want_far, clampf(dt * 10.0, 0, 1))
-	focus = focus.clamp(lv.plan.middle - lv.plan.half, lv.plan.middle + lv.plan.half)
+	var mid := Vector2(d.land.middle[0], d.land.middle[1])
+	var half := Vector2(d.land.half[0], d.land.half[1]) + Vector2(20, 20)
+	focus = focus.clamp(mid - half, mid + half)
 	_look()
 	if _sky_seen:
 		var near := minf(1.0, 20.0 / far) # as much haze as he sees while playing, though the eye is farther away here
@@ -235,15 +347,11 @@ func _process(dt: float) -> void:
 		lv.env.volumetric_fog_density = lv.weather.now.mist * near
 		RenderingServer.global_shader_parameter_set("hero_chest", Vector3(focus.x, lv.world.height(focus.x, focus.y) + 1.0, focus.y)) # the rain falls round it
 		lv.mood.round_about(Vector3(focus.x, lv.world.height(focus.x, focus.y), focus.y))
-	if _dirty >= 0.0 and not _drag and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+	if _dirty >= 0.0 and grips.mode == "" and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		_dirty -= dt
 		if _dirty < 0.0:
-			SliceDesk.remember(d)
-			panel.show_state()
-			if _rebuild:
-				build()
-			else:
-				figures.show_all(d, lv.world)
+			_dirty = 0.0
+			_flush()
 	board.queue_redraw()
 
 
@@ -334,24 +442,23 @@ func _unhandled_input(ev: InputEvent) -> void:
 				_stroke.append(to)
 		elif _pan:
 			focus -= _across(Vector2(ev.relative.x, -ev.relative.y / sin(deg_to_rad(tilt)))) * far * 0.00082
-		elif _drag and chosen:
-			if ev.position.distance_to(_down_at) > 5.0 or _dirty >= 0.0:
-				var to := _level_with(ev.position) + _grab
-				if ev.shift_pressed:
-					to = to.round()
-				chosen.move(to)
-				touched(chosen.builds)
+		elif grips.mode != "":
+			grips.drag(ev.position, ev.shift_pressed)
+			if grips.moved:
+				touched()
+				waiting.show_shapes(self, picked)
 				panel.show_place()
 		else:
-			under = thing_at(ev.position) if tool == "" else null
+			grips.over = grips.at(ev.position)
+			under = thing_at(ev.position) if tool == "" and grips.over in ["", "move"] else null
 	elif ev is InputEventKey and ev.pressed and not panel.typing():
 		_key(ev)
 
 
 func _button(ev: InputEventMouseButton) -> void:
 	match ev.button_index:
-		MOUSE_BUTTON_WHEEL_UP when ev.shift_pressed and chosen: resize(1.0)
-		MOUSE_BUTTON_WHEEL_DOWN when ev.shift_pressed and chosen: resize(-1.0)
+		MOUSE_BUTTON_WHEEL_UP when ev.shift_pressed and (chosen or tool != ""): resize(1.0)
+		MOUSE_BUTTON_WHEEL_DOWN when ev.shift_pressed and (chosen or tool != ""): resize(-1.0)
 		MOUSE_BUTTON_WHEEL_UP: _want_far = maxf(_want_far * 0.88, 10.0)
 		MOUSE_BUTTON_WHEEL_DOWN: _want_far = minf(_want_far * 1.14, 170.0)
 		MOUSE_BUTTON_MIDDLE: _spin = ev.pressed
@@ -359,35 +466,146 @@ func _button(ev: InputEventMouseButton) -> void:
 			_pan = ev.pressed
 			if ev.pressed:
 				_down_at = ev.position
-			elif ev.position.distance_to(_down_at) < 5.0: # a click, not a pull: let go of the tool
-				take("")
+			elif ev.position.distance_to(_down_at) < 5.0: # a click, not a pull
+				var t := thing_at(ev.position) if tool == "" else null
+				if t:
+					if not t in picked:
+						choose(t)
+					panel.menu_for(t, ev.position)
+				else:
+					take("")
 		MOUSE_BUTTON_LEFT:
-			if not ev.pressed:
-				_drag = false
-				_end_stroke()
-				return
-			panel.let_go()
-			if tool.begins_with("shape:") or tool.begins_with("plants:"):
-				_stroke = [land_under(ev.position)]
-				return
-			if tool != "":
-				place(land_under(ev.position), ev.shift_pressed)
-				return
-			var t := thing_at(ev.position)
-			if t and "/plus/" in t.key: # it becomes a point of the line, and hangs on the mouse
-				var k := int(t.key.get_slice("/", 1))
-				var i := int(t.key.get_slice("/", 3))
-				var way: Array = d.lines[k].way
-				way.insert(i + 1, [t.arr[0], t.arr[1], (way[i][2] + way[i + 1][2]) * 0.5])
-				done("lines/%d/%d" % [k, i + 1])
-				t = chosen
+			if ev.pressed:
+				_press_left(ev)
 			else:
-				choose(t)
-			if t:
-				_drag = true
-				_down_at = ev.position
-				_grab_y = lv.world.height(t.at().x, t.at().y)
-				_grab = t.at() - _level_with(ev.position)
+				_release(ev)
+
+
+func _press_left(ev: InputEventMouseButton) -> void:
+	var many := ev.ctrl_pressed or ev.meta_pressed
+	panel.let_go()
+	_down_at = ev.position
+	_alone = false
+	if tool.begins_with("shape:") or tool.begins_with("plants:"):
+		_stroke = [land_under(ev.position)]
+		return
+	if tool != "":
+		return place(land_under(ev.position), ev.shift_pressed)
+	var how := grips.at(ev.position)
+	if how != "" and not many and not ev.double_click:
+		return grips.begin(how, ev.position)
+	var t := thing_at(ev.position)
+	if t == null:
+		_box = true
+		return
+	if "/plus/" in t.key: # it becomes a point of the line, and hangs on the mouse
+		var k := int(t.key.get_slice("/", 1))
+		var i := int(t.key.get_slice("/", 3))
+		var way: Array = d.lines[k].way
+		way.insert(i + 1, [t.arr[0], t.arr[1], (way[i][2] + way[i + 1][2]) * 0.5])
+		done("lines/%d/%d" % [k, i + 1])
+	elif many:
+		return _toggle(t)
+	elif ev.double_click:
+		var list := alike(t, "camp" if "/guards/" in t.key else "near")
+		choose(t)
+		return pick(list.map(func(q): return q.key))
+	elif t in picked and picked.size() > 1:
+		_alone = true
+		under = t
+	else:
+		choose(t)
+	if chosen:
+		grips.begin("move", ev.position)
+
+
+func _release(ev: InputEventMouseButton) -> void:
+	if _box:
+		_box = false
+		var many := ev.ctrl_pressed or ev.meta_pressed
+		if ev.position.distance_to(_down_at) > 5.0:
+			_pick_box(_down_at, ev.position, many)
+		elif not many:
+			let_go()
+		return
+	if grips.mode != "":
+		grips.mode = ""
+		if grips.moved:
+			grips.moved = false
+			if picked.all(func(t): return t.small or make_room(t.at())):
+				done_all()
+			else:
+				grips.back()
+				_flush()
+				_look_again()
+				_too_far()
+		elif _alone and under:
+			choose(under)
+		return
+	_end_stroke()
+
+
+# ------------------------------------------------------------------ the edge of the land
+## Metres past the edge; below 0 inside. The corners are round, as in country.gd.
+func past_edge(p: Vector2) -> float:
+	if not lv.world.country.road.is_empty(): # a road through the sea is as wide as it is
+		return lv.world.rim(p.x, p.y)
+	var half := Vector2(d.land.half[0], d.land.half[1])
+	var corner := minf(30.0, minf(half.x, half.y))
+	var q := (p - Vector2(d.land.middle[0], d.land.middle[1])).abs() - half + Vector2(corner, corner)
+	return q.max(Vector2.ZERO).length() + minf(maxf(q.x, q.y), 0.0) - corner
+
+
+## The land grows towards this place until it lies well inside. False when the land is as large as it can be.
+func make_room(p: Vector2) -> bool:
+	if past_edge(p) < 0.0:
+		return true
+	if not lv.world.country.road.is_empty():
+		return false
+	var was: Dictionary = d.land.duplicate(true)
+	while past_edge(p) > -6.0:
+		var off := p - Vector2(d.land.middle[0], d.land.middle[1])
+		var over := off.abs() - Vector2(d.land.half[0], d.land.half[1])
+		var i := 0 if over.x > over.y else 1
+		if d.land.half[i] + 1.0 > LARGEST[i]:
+			i = 1 - i
+		if d.land.half[i] + 1.0 > LARGEST[i] or over[i] < -40.0:
+			d.land = was
+			return false
+		d.land.half[i] += 1.0
+		d.land.middle[i] += signf(off[i])
+	panel.say("The land has grown to make room")
+	return true
+
+
+func _too_far() -> void:
+	if lv.world.country.road.is_empty():
+		panel.say("The land cannot grow any further: it is as large as a level can be, %d by %d metres" % [LARGEST.x * 2, LARGEST.y * 2])
+	else:
+		panel.say("There is only sea out there. In this kind of land things stand on the road")
+
+
+## The edge, as a line on the ground.
+func _draw_edge() -> void:
+	if not lv.world.country.road.is_empty():
+		return
+	var mid := Vector2(d.land.middle[0], d.land.middle[1])
+	var half := Vector2(d.land.half[0], d.land.half[1])
+	var corner := minf(30.0, minf(half.x, half.y))
+	var pts := []
+	for k in 4:
+		var c: Vector2 = mid + (half - Vector2(corner, corner)) * [Vector2(1, 1), Vector2(-1, 1), Vector2(-1, -1), Vector2(1, -1)][k]
+		for i in 7:
+			pts.append(c + Vector2.from_angle(TAU * (k + i / 6.0) / 4.0) * corner)
+	for i in pts.size():
+		var a: Vector2 = pts[i]
+		var b: Vector2 = pts[(i + 1) % pts.size()]
+		var n := maxi(ceili(a.distance_to(b) / 12.0), 1)
+		for j in n:
+			var from := a.lerp(b, float(j) / n)
+			if from.distance_to(focus) < far * 2.5:
+				_line(from, a.lerp(b, float(j + 1) / n), Color(0, 0, 0, 0.45), false, 7.0)
+				_line(from, a.lerp(b, float(j + 1) / n), Color(SliceUi.IVORY, 0.9), false, 3.0)
 
 
 ## The hand lets go: what was drawn is laid on the land.
@@ -403,9 +621,7 @@ func _end_stroke() -> void:
 		done("") # the brush stays in the hand, and its settings on the right
 		return
 	d.shape.back().way = way.map(func(q): return [snappedf(q.x, 0.1), snappedf(q.y, 0.1)])
-	lv.reshape(d.shape.back())
 	done(key)
-	_dirty = 2.0 # the ground is there already; the rest of the land waits until he has finished drawing
 
 
 ## Bigger or smaller: the first thing about it that is a size.
@@ -414,18 +630,17 @@ func resize(by: float) -> void:
 		SliceDesk.brush.wide = clampf(SliceDesk.brush.wide + by, 2.0, 24.0)
 		panel.show_thing()
 		return
-	if chosen == null:
+	if tool.begins_with("shape:"):
+		SliceDesk.wide[tool] = clampf(_brush() + by * 0.5, 2.0, 24.0)
 		return
-	for p in chosen.props:
-		if p.type == "num" and (p.says == "Size" or p.says.begins_with("How wide") or p.says == "How tall"):
-			var now := float(p.of[p.at])
-			p.of[p.at] = snappedf(clampf(now + by * maxf(now * 0.1, p.step), minf(p.lo, now), maxf(p.hi, now)), 0.001)
-			if chosen.ring > 0.0:
-				chosen.ring = p.of[p.at]
-			touched(chosen.builds)
-			panel.show_thing()
-			return
-	panel.say("The size of this cannot be changed")
+	if not grips.can_size():
+		if chosen:
+			panel.say("The size of this cannot be changed")
+		return
+	grips.size_by(by)
+	touched()
+	waiting.show_shapes(self, picked)
+	panel.show_thing()
 
 
 ## One kind of plants over the whole land, in place of all that was painted.
@@ -447,10 +662,13 @@ func take(what: String) -> void:
 	_stroke = []
 	_end_path()
 	var brush := tool.begins_with("plants:") or what.begins_with("plants:")
+	if what != "":
+		SliceDesk.used(what)
 	tool = what
 	under = null
 	if what != "":
 		sky_page = false
+		level_page = false
 	if brush or _sky_seen and what != "":
 		choose(null)
 	panel.show_tools()
@@ -459,10 +677,9 @@ func take(what: String) -> void:
 ## Puts the tool's thing down here. A path goes on from click to click; with
 ## Shift the same thing can be placed again and again.
 func place(at: Vector2, again := false) -> void:
-	if lv.world.rim(at.x, at.y) > 0.0 and tool != "hill":
-		panel.say("That is outside the land. Its size can be changed under Level")
-		return
 	_flush()
+	if tool != "hill" and not make_room(at):
+		return _too_far()
 	if tool.begins_with("line:"):
 		if _drawing < 0 or _drawing >= d.lines.size():
 			var key := SliceThings.add(d, tool, at)
@@ -521,8 +738,13 @@ func _key(ev: InputEventKey) -> void:
 		KEY_ESCAPE:
 			if tool != "":
 				take("")
-			elif chosen:
-				choose(null)
+			elif grips.mode != "":
+				grips.back()
+				grips.mode = ""
+				_flush()
+				_look_again()
+			elif chosen or sky_page or level_page:
+				let_go()
 			else:
 				panel.ask_to_leave()
 		KEY_DELETE, KEY_BACKSPACE: remove()
@@ -531,6 +753,7 @@ func _key(ev: InputEventKey) -> void:
 		KEY_HOME: straight()
 		KEY_PLUS, KEY_EQUAL, KEY_KP_ADD: resize(1.0)
 		KEY_MINUS, KEY_KP_SUBTRACT: resize(-1.0)
+		KEY_G: generate()
 		KEY_H: panel.show_card(not SliceDesk.card)
 		KEY_F7: fight()
 		KEY_F5: play()
@@ -538,40 +761,31 @@ func _key(ev: InputEventKey) -> void:
 
 
 func remove() -> void:
-	if chosen == null:
-		return
-	var builds := chosen.builds or chosen.key.count("/") == 1
-	if SliceThings.remove(d, chosen):
-		done("", builds)
-	else:
+	var n := 0
+	for t in picked:
+		n += int(SliceThings.remove(d, t))
+	if n > 0:
+		done("")
+	elif chosen:
 		panel.say("This cannot be taken away; drag it to where it should be")
 
 
 func twice() -> void:
-	if chosen:
-		var key := SliceThings.twice(d, chosen)
-		if key != "":
-			done(key)
+	var keys := picked.map(func(t): return SliceThings.twice(d, t)).filter(func(k): return k != "")
+	if not keys.is_empty():
+		done(keys.back())
+		pick(keys)
 
 
 func turn(by: float) -> void:
-	if chosen == null or chosen.turn.is_empty():
-		return
-	var of: Variant = chosen.turn[0]
-	if chosen.turn[1] is int:
-		while of.size() <= chosen.turn[1]: # an older file says nothing of it
-			of.append(0.0)
-	match chosen.turn[1]:
-		"looks":
-			var looks: Array = of.get("looks", [])
-			of.looks = [fposmod((looks[0] if looks else 0.0) + by, 360.0)]
-		"yaw": of.yaw = fposmod(of.yaw + by, 360.0)
-		_: of[chosen.turn[1]] = snappedf(wrapf(of[chosen.turn[1]] + deg_to_rad(by), -PI, PI), 0.001)
-	touched(chosen.builds)
+	if grips.can_turn():
+		grips.turn_by(by)
+		touched()
+		waiting.show_shapes(self, picked)
 
 
 func find() -> void:
-	focus = chosen.at() if chosen else Vector2(d.start[0], d.start[1])
+	focus = grips.middle() if chosen else Vector2(d.start[0], d.start[1])
 
 
 # ------------------------------------------------------------------ the whole of it
@@ -586,7 +800,7 @@ func ask_save() -> void:
 ## Straight to the boss battle.
 func fight() -> void:
 	if d.boss.is_empty():
-		return panel.say("There is no boss yet. Rakshasas, then Boss battle, puts one down")
+		return panel.say("There is no boss yet. On the left: Enemies, Bosses")
 	SliceDesk.fight = true
 	_end_path()
 	_flush()
@@ -596,9 +810,10 @@ func fight() -> void:
 func save() -> bool:
 	_end_path()
 	_flush()
+	SliceDesk.remember(d)
 	var ok := SliceDesk.save()
 	_quiet = 0.0
-	panel.say("Saved. Older copies are under More" if ok else "NOT saved. The level on the disk is as it was before. Is the disk full, or another program using the file?")
+	panel.say("Saved, and a copy is kept. All of them are under More, History" if ok else "NOT saved. The level on the disk is as it was before. Is the disk full, or another program using the file?")
 	panel.show_state()
 	return ok
 
@@ -607,7 +822,12 @@ func save() -> bool:
 func play(here := false) -> void:
 	_end_path()
 	_flush()
+	if waiting.count > 0:
+		panel.wait("The land is being made")
+		for i in 2:
+			await get_tree().process_frame
 	var bad := check().filter(func(q): return q.bad)
+	panel.wait("")
 	if not bad.is_empty() and not here:
 		panel.checks(true)
 		return
@@ -617,9 +837,8 @@ func play(here := false) -> void:
 func _go_play(here := false) -> void:
 	if SliceDesk.by_itself:
 		SliceDesk.keep()
-	SliceDesk.view = [focus.x, focus.y, _want_far]
-	SliceDesk.turned = turned
-	SliceDesk.tilt = tilt
+	_leave_view()
+	SliceDesk.keep_steps()
 	SliceDesk.chosen = chosen.key if chosen else ""
 	SliceDesk.from = Vector3(focus.x, 0, focus.y) if here else Vector3.INF
 	SliceDesk.trying = true
@@ -629,9 +848,15 @@ func _go_play(here := false) -> void:
 	get_tree().reload_current_scene()
 
 
+func _leave_view() -> void:
+	SliceDesk.view = [focus.x, focus.y, _want_far]
+	SliceDesk.turned = turned
+	SliceDesk.tilt = tilt
+
+
 ## What a careful friend would say about it.
 func check() -> Array:
-	if _rebuild:
+	if waiting.count > 0:
 		build()
 	return SlicePlanCheck.of(lv)
 
@@ -647,6 +872,7 @@ func grow(yes: bool) -> void:
 
 
 func leave() -> void:
+	_leave_view()
 	SliceDesk.close()
 	get_tree().reload_current_scene()
 
@@ -655,7 +881,7 @@ func leave() -> void:
 func hand_over() -> void:
 	if not save():
 		return
-	if _rebuild:
+	if waiting.count > 0:
 		build()
 	var pictures := {}
 	var was := [chosen, far, tool]
@@ -743,6 +969,9 @@ func _draw() -> void:
 		return
 	if posing:
 		_draw_grid()
+	else:
+		_draw_edge()
+		_draw_waiting()
 	var steps := {}
 	for t: SliceThings.Thing in things:
 		if t.key.begins_with("tasks/") and t.item is Dictionary and t.item.has("type"):
@@ -757,12 +986,18 @@ func _draw() -> void:
 	if chosen:
 		_draw_ways()
 	for t: SliceThings.Thing in things:
-		if t.look == "foe" and t.item is Dictionary and t.item.has("kind") and "guards/" in t.key and not t.small and (t == chosen or far < 70.0):
+		if t.look == "foe" and t.item is Dictionary and t.item.has("kind") and "guards/" in t.key and not t.small and (t in picked or far < 70.0):
 			_sight(t)
 	for pass_ in 2: # what is chosen lies on top
 		for t: SliceThings.Thing in things:
-			if (t == chosen or t == under) == (pass_ == 1) and _shown(t) and _seen(t.at()):
+			if (t in picked or t == under) == (pass_ == 1) and _shown(t) and _seen(t.at()):
 				_token(t)
+	grips.draw()
+	if _box:
+		var r := Rect2(_down_at, Vector2.ZERO).expand(board.get_local_mouse_position())
+		if r.size.length() > 5.0:
+			board.draw_rect(r, Color(SliceUi.GOLD, 0.12))
+			board.draw_rect(r, SliceUi.GOLD, false, 2.0)
 	if not _stroke.is_empty():
 		var wide := _brush()
 		for i in _stroke.size():
@@ -782,11 +1017,47 @@ func _draw() -> void:
 		_ring(at, {"clearing": 8.0, "hill": 7.0, "pond": 5.0, "burnt": 9.0, "camp": 12.0, "path": 3.8, "hide": 1.7, "line": 2.0}.get(tool.get_slice(":", 0), 1.2), SliceUi.LEAF_LIT)
 
 
+## What waits for "Generate": painted ground as coloured strokes, a cross where something will be gone.
+func _draw_waiting() -> void:
+	for name_ in ["plants", "shape"]:
+		for k in d[name_].size():
+			var s: Dictionary = d[name_][k]
+			if waiting.fresh.has("%s/%d" % [name_, k]) and not s.get("all", false):
+				var col: Color = SliceThings.COLOURS.plant if name_ == "plants" else STROKES[s.do]
+				if s.get("mix", "") == "clear":
+					col = SliceThings.COLOURS.burnt
+				_draw_stroke(s.way, s.wide, Color(col, 0.42))
+	for p: Vector2 in waiting.gone:
+		if _seen(p):
+			var q := _on_board(p)
+			for v: Vector2 in [Vector2(7, 7), Vector2(7, -7)]:
+				board.draw_line(q - v, q + v, Color(0, 0, 0, 0.5), 5.0, true)
+				board.draw_line(q - v, q + v, Color(1, 0.75, 0.65, 0.9), 2.5, true)
+
+
+const STROKES := {"raise": Color("ffcf6b"), "lower": Color("7a5bc7"), "flat": Color("fff4dc"), "smooth": Color("ff9ed2"), "cliff": Color("e0813c"), "gorge": Color("4a3a8c"), "river": Color("3fb4e6")}
+
+
+func _draw_stroke(way: Array, wide: float, col: Color) -> void:
+	var pts := PackedVector2Array()
+	for q in way:
+		var p := Vector2(q[0], q[1])
+		if not _seen(p):
+			return
+		pts.append(_on_board(p, 0.1))
+	var m := Vector2(way[0][0], way[0][1])
+	var dots := pts[0].distance_to(_on_board(m + _across(Vector2(wide, 0)), 0.1))
+	if pts.size() < 2 or pts[0].distance_to(pts[-1]) < 2.0:
+		board.draw_circle(pts[0], dots, col, true, -1, true)
+	else:
+		board.draw_polyline(pts, col, dots * 2.0, true)
+
+
 ## The two banks of a road or river: faint, clear when it is chosen.
 func _draw_line(k: int) -> void:
 	var on := k == _drawing or chosen != null and chosen.key.begins_with("lines/%d/" % k)
 	if k != _drawing:
-		_draw_curve(d.lines[k], Color(SliceThings.COLOURS.water if d.lines[k].do == "river" else SliceThings.COLOURS.land, 0.95 if on else 0.35))
+		_draw_curve(d.lines[k], Color(SliceThings.COLOURS.water if d.lines[k].do == "river" else SliceThings.COLOURS.land, 0.95 if on or waiting.fresh.has("lines/%d" % k) else 0.35))
 
 
 func _draw_curve(s: Dictionary, col: Color) -> void:
@@ -807,6 +1078,8 @@ func _brush() -> float:
 	if tool.begins_with("plants:"):
 		return SliceDesk.brush.wide
 	var kind := tool.get_slice(":", 1)
+	if SliceDesk.wide.has(tool):
+		return SliceDesk.wide[tool]
 	var wide: float = SliceShape.KINDS[kind].wide
 	for s in d.shape:
 		if s.do == kind:
@@ -825,7 +1098,7 @@ func _sight(t: SliceThings.Thing) -> void:
 	else:
 		way = deg_to_rad(float(g.looks[0]) if g.get("looks", []) else 180.0)
 	var half := deg_to_rad(minf(k.arc, 359.0) * 0.5)
-	var col := Color(1.0, 0.5, 0.15, 0.95 if t == chosen else 0.4)
+	var col := Color(1.0, 0.5, 0.15, 0.95 if t in picked else 0.4)
 	for r: float in [k.far, k.low]:
 		var pts := PackedVector2Array()
 		if r == k.far:
@@ -838,16 +1111,16 @@ func _sight(t: SliceThings.Thing) -> void:
 			pts.append(_on_board(p, 0.2))
 		if r == k.far:
 			pts.append(pts[0])
-			if t == chosen and Geometry2D.triangulate_polygon(pts.slice(0, -1)).size() > 0:
+			if t in picked and Geometry2D.triangulate_polygon(pts.slice(0, -1)).size() > 0:
 				board.draw_colored_polygon(pts.slice(0, -1), Color(col, 0.10))
-		board.draw_polyline(pts, col if r == k.far else Color(col, col.a * 0.5), 2.0 if t == chosen else 1.2, true)
+		board.draw_polyline(pts, col if r == k.far else Color(col, col.a * 0.5), 2.0 if t in picked else 1.2, true)
 
 
 func _token(t: SliceThings.Thing) -> void:
 	var p := _on_board(t.at())
 	if not board.get_rect().grow(20).has_point(p):
 		return
-	var on := t == chosen
+	var on := t in picked
 	var col: Color = SliceThings.COLOURS[t.look]
 	var r := (7.0 if t.small else 11.0) + (3.0 if on else 1.5 if t == under else 0.0)
 	if t.look == "plant" and not on and far > 60.0:
@@ -873,22 +1146,14 @@ func _token(t: SliceThings.Thing) -> void:
 		"animal": board.draw_colored_polygon(PackedVector2Array([p + Vector2(0, -r), p + Vector2(r * 0.9, r * 0.6), p + Vector2(-r * 0.9, r * 0.6)]), col)
 		_: board.draw_circle(p, r, col, true, -1, true)
 	if not t.turn.is_empty() and on:
-		var a: float = {"looks": 0.0}.get(t.turn[1], 0.0)
-		if t.turn[1] is int: # a row of numbers: its own place in it, never compared with a word
-			a = t.turn[0][t.turn[1]] if t.turn[0].size() > t.turn[1] else 0.0
-		elif t.turn[1] == "looks":
-			a = deg_to_rad(t.turn[0].looks[0] if t.turn[0].get("looks", []) else 180.0)
-		elif t.turn[1] == "yaw":
-			a = deg_to_rad(t.turn[0].yaw)
-		else:
-			a = t.turn[0][t.turn[1]]
+		var a := SliceGrips.turn_of(t)
 		_line(t.at(), t.at() + Vector2(sin(a), cos(a)) * 4.0, SliceUi.LEAF_LIT, true, 2.0)
 	var number := ""
 	if t.key.begins_with("tasks/") and t.key.count("/") == 1:
 		number = str(int(t.key.get_slice("/", 1)) + 1)
 		var f := SliceUi.title_font()
 		board.draw_string(f, p + Vector2(-5, 6), number, HORIZONTAL_ALIGNMENT_CENTER, 10, 17, SliceUi.INK)
-	if on or t == under or posing and t.look in ["foe", "stone"] and not t.small and not t.key.begins_with("rocks/") or (t.look == "story" and not t.small and far < 90.0):
+	if on and picked.size() < 9 or t == under or posing and t.look in ["foe", "stone"] and not t.small and not t.key.begins_with("rocks/") or (t.look == "story" and not t.small and far < 90.0):
 		var f := SliceUi.body_font()
 		board.draw_string_outline(f, p + Vector2(r + 8, 6), t.says, HORIZONTAL_ALIGNMENT_LEFT, -1, 19, 7, Color(0, 0, 0, 0.75))
 		board.draw_string(f, p + Vector2(r + 8, 6), t.says, HORIZONTAL_ALIGNMENT_LEFT, -1, 19, SliceUi.LEAF_LIT)

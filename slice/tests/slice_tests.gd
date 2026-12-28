@@ -70,6 +70,9 @@ func _ready() -> void:
 	if "part=save" in only:
 		await load("res://slice/tests/save_tests.gd").new().run(self, lv)
 		return _done()
+	if "part=hands" in only:
+		await load("res://slice/tests/hands_tests.gd").new().run(self, lv)
+		return
 	if "part=builder" in only:
 		await load("res://slice/tests/builder_tests.gd").new().run(self, lv)
 		return
