@@ -16,7 +16,8 @@ func run(from: Node, level: SliceLevel) -> void:
 	if "level=c2_27_house_of_the_sun" in OS.get_cmdline_user_args(): # from the map too the light must reach the pieces
 		h = lv.hero
 		g = lv.gifts as SlicePowers
-		await t._frames(5)
+		await t.main._begin()
+		await t._frames(20)
 		t._check(g != null and g.now() == "surya" and not lv.pieces.is_on("pool1"), "the pool is black, and the light can be aimed")
 		await _at(0.5, 6.5)
 		await _send(3.5, 9.5)
