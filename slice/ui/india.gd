@@ -178,7 +178,7 @@ func _process(dt: float) -> void:
 	time += dt
 	_wait -= dt
 	for i in 11:
-		var o := 1.0 if i < reached else 0.85 if i + 1 == chapter and not _roaming else 0.0 # the clouds part a little over a chapter that is looked at
+		var o := 1.0 if i < reached else 0.85 if i + 1 == chapter else 0.0 # the clouds part a little over a chapter that is looked at
 		open[i] = move_toward(open[i], o, dt * (0.8 if i >= reached or _wait < 0.0 else 0.0))
 		if _wait < 0.0:
 			freed[i] = move_toward(freed[i], done[i], dt * 0.45)

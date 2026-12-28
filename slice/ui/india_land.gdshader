@@ -46,7 +46,7 @@ void fragment() {
 	float crack = 1.0 - abs(texture(noise, u * 1.7).r * 2.0 - 1.0);
 	ash += vec3(0.75, 0.20, 0.03) * smoothstep(0.93, 1.0, crack) * (0.45 + 0.3 * sin(clock * 1.3 + u.x * 4.0));
 	c = mix(c, ash, sick * (0.86 - 0.5 * sea));
-	c = mix(c, mix(vec3(g), c, 1.32) * vec3(1.03, 1.10, 0.98), well * (1.0 - sea));
+	c = mix(c, c * vec3(1.0, 1.04, 1.0), well * (1.0 - sea));
 	c *= 1.0 - 0.26 * cloud(u + vec2(-0.22, -0.32));
 	float a = here;
 	if (rim > 0.0) {

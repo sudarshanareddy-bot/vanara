@@ -3,7 +3,7 @@ extends SceneTree
 ##   godot --fixed-fps 24 --resolution 1600x900 -s slice/tests/chapter_shots.gd -- chapter=1,5,8 [done=12] [glide]
 ## done: so many levels are finished; glide: the way there, frame by frame. Saves shots/moves/chapters/.
 ## film=<seconds>: every frame of the first chapter, then the others, at 24 a second; bare: without the leaves;
-## before=<levels>: the page was last seen with so many finished, so the land changes; hold=<frames> before a picture.
+## near=<times>: zoomed in on its first level. before=<levels>: the page was last seen with so many finished, so the land changes; hold=<frames> before a picture.
 
 
 class Stage extends Node:
@@ -30,6 +30,7 @@ func _run() -> void:
 	var film := 0.0
 	var before := -1
 	var hold := 96
+	var near := 0.0
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("chapter="):
 			chapters = Array(a.trim_prefix("chapter=").split(","))
@@ -39,6 +40,8 @@ func _run() -> void:
 			film = float(a.trim_prefix("film="))
 		if a.begins_with("before="):
 			before = int(a.trim_prefix("before="))
+		if a.begins_with("near="): # brought nearer so many times, over the first level of the chapter
+			near = float(a.trim_prefix("near="))
 		if a.begins_with("hold="):
 			hold = int(a.trim_prefix("hold="))
 		glide = glide or a == "glide"
@@ -81,6 +84,12 @@ func _run() -> void:
 			await process_frame
 			if glide and i % 5 == 0:
 				await _snap("%s%s_%02d.png" % [to, n, i])
+		if near > 0.0:
+			var map: Control = menu._root.get_child(1)
+			var l: Array = load("res://slice/chapters.gd").ALL[int(n) - 1].levels[0].at
+			map.zoom_at(near, map.spot(l[0], l[1]))
+			for i in 40:
+				await process_frame
 		await _snap("%s%s.png" % [to, n])
 	quit()
 
