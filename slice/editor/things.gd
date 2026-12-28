@@ -586,7 +586,7 @@ static func _piece(out: Array, d: Dictionary, k: int) -> void:
 		"fire": props += [pick("Kind", p, "look", [["campfire", "Campfire"], ["torch", "Torch"], ["basket", "Fire basket"]]), tick("It burns from the beginning", p, "lit")]
 		"veil", "gate", "door": props.append(num("How wide", p, "wide", 2.0, 14.0, 0.5, " m"))
 		"smoke": props += [num("How wide, each way", p, "wide", 2.0, 14.0, 0.5, " m"), num("How deep, each way", p, "deep", 1.0, 14.0, 0.5, " m")]
-		"block": props += [num("How wide", p, "wide", 0.5, 40.0, 0.5, " m"), num("How deep", p, "deep", 0.5, 40.0, 0.5, " m"), num("How high", p, "high", 0.2, 14.0, 0.1, " m"), num("Raised above the ground", p, "up", 0.0, 20.0, 0.1, " m")]
+		"block": props += [num("How wide", p, "wide", 0.5, 40.0, 0.5, " m"), num("How deep", p, "deep", 0.5, 40.0, 0.5, " m"), num("How high", p, "high", 0.2, 14.0, 0.1, " m"), num("Raised above the ground", p, "up", 0.0, 20.0, 0.1, " m"), tick("A roof: not drawn while he is under it", p, "roof")]
 		"dark": props.append(num("How wide", p, "wide", 3.0, 40.0, 0.5, " m"))
 		"cave": props += [num("How wide", p, "wide", 8.0, 24.0, 0.5, " m"), num("How high", p, "high", 6.0, 16.0, 0.5, " m"), num("Width of its mouth", p, "door", 3.0, 9.0, 0.5, " m")]
 		"bed": props.append(num("How wide", p, "wide", 1.0, 10.0, 0.5, " m"))

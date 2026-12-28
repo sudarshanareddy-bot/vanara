@@ -163,7 +163,6 @@ func _look() -> void:
 	t.get_window().size = Vector2i(960, 540)
 	for q in [["1", 0, 38], ["2", 0, 55], ["3", -5, 82], ["4", 0, 110], ["5", 0, 142], ["6", 0, 160]]:
 		await _at(q[1], q[2])
-		for i in 60:
-			await t.get_tree().process_frame
+		await t.get_tree().create_timer(2.5).timeout # until the picture has changed
 		t.get_viewport().get_texture().get_image().save_jpg("res://shots/look/doors_%s.jpg" % q[0], 0.9)
 	t._check(true, "pictures taken")

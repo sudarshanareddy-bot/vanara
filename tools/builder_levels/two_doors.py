@@ -17,6 +17,11 @@ def box(x0, z0, x1, z1, y0, y1):
     pieces.append({"kind": "block", "id": "", "at": [r((x0 + x1) / 2), r((z0 + z1) / 2)], "yaw": 0, "wide": r(x1 - x0), "deep": r(z1 - z0), "high": r(y1 - y0), "up": r(y0)})
 
 
+def roof(x0, z0, x1, z1, y):
+    box(x0, z0, x1, z1, y, y + 0.5)
+    pieces[-1]["roof"] = True
+
+
 def piece(kind, id_, x, z, **more): pieces.append({"kind": kind, "id": id_, "at": [x, z], **more})
 
 
@@ -50,7 +55,7 @@ W = 3.7 # a doorway: a door of 3 m between its two posts
 wall(-10.8, 30, 10.8, 30.8, holes=[(0, 4)])
 wall(-10.8, 30.8, -10, 48); wall(10, 30.8, 10.8, 48)
 wall(-12.8, 48, 10.8, 48.8, 12, holes=[(0, W)])
-box(-10.8, 30, 10.8, 48, ROOF, ROOF + 0.5)
+roof(-10.8, 30, 10.8, 48, ROOF)
 piece("plate", "p1", -6, 39, opens=["d1"], stay=0)
 piece("door", "d1", 0, 48.4, yaw=0, wide=3, stay=0.6)
 torch((-9, 32), (9, 32), (-9, 46.5), (9, 46.5))
@@ -59,7 +64,7 @@ above(0, 39.4, 14, 8.2, 38)
 wall(-4.4, 48.8, -3.6, 76, 12)
 wall(4, 48.8, 4.8, 76, 12, holes=[(54, W)])
 wall(-4.4, 76, 4.8, 76.8, 12)
-box(-4.4, 48.8, 4.8, 76, 12, 12.6)
+roof(-4.4, 48.8, 4.8, 76, 12)
 box(-3.6, 60, 4, 61, 0, 6.2)
 box(-2.4, 57.6, 2.6, 59.2, 2.4, 2.8); box(-2.4, 61.8, 2.6, 63.4, 2.8, 3.2)
 piece("lever", "l2", 0, 73.5, opens=["d2"], stay=4)
@@ -68,7 +73,7 @@ torch((3.2, 50), (3.2, 58), (3.2, 65), (3.2, 72))
 views.append({"look": "side", "at": [0, 62.4], "half": [14, 2.2], "yaw": 90, "shows": 31, "tilt": 6, "high": 5.4, "line": False, "follow": False, "cut": True, "secs": 1.2})
 # the passage behind it
 wall(9.4, 48.8, 10.2, 78); wall(4.8, 48.8, 9.4, 49.6)
-box(4.8, 48.8, 10.2, 78, ROOF, ROOF + 0.5)
+roof(4.8, 48.8, 10.2, 78, ROOF)
 torch((8.6, 58), (8.6, 70))
 above(7, 63.4, 3.6, 14.4, 56)
 # ------------------------------------------------ 3. two halves: what one opens, the other passes
@@ -78,7 +83,7 @@ wall(-10, 85.6, 10, 86.4, holes=[(-5, W), (5, W)])
 wall(-10, 95.6, 10, 96.4, holes=[(-5, W)])
 wall(-0.4, 86.4, 0.4, 95.6)
 wall(-10.8, 104, 10.8, 104.8, holes=[(0, 4)])
-box(-10.8, 78, 10.8, 104.8, ROOF, ROOF + 0.5)
+roof(-10.8, 78, 10.8, 104.8, ROOF)
 for id_, x, z in (("dl1", -5, 86), ("dr1", 5, 86), ("dl2", -5, 96)):
     piece("door", id_, x, z, yaw=0, wide=3, stay=0.8, needs="one")
 piece("plate", "v0", 1, 82, opens=["dl1"], stay=0)
@@ -97,7 +102,7 @@ torch((-11, 107), (11, 107), (-4, 128.6), (4, 128.6))
 # ------------------------------------------------ 5. the great door: two fires, two plates each
 wall(-13.8, 130.8, -13, 154); wall(13, 130.8, 13.8, 154)
 wall(-13.8, 154, 13.8, 154.8, holes=[(0, 6.7)])
-box(-13.8, 130, 13.8, 154.8, ROOF, ROOF + 0.5)
+roof(-13.8, 130, 13.8, 154.8, ROOF)
 piece("plate", "a1", -10.5, 136.5, opens=["f1"], stay=0)
 piece("plate", "a2", 10.5, 136.5, opens=["f1"], stay=0)
 piece("plate", "b1", -9, 147, opens=["f2"], stay=0)

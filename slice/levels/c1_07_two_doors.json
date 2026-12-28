@@ -200,7 +200,8 @@
    "wide": 21.64,
    "deep": 18.04,
    "high": 0.5,
-   "up": 7.4
+   "up": 7.4,
+   "roof": true
   },
   {
    "kind": "plate",
@@ -353,8 +354,9 @@
    "yaw": 0,
    "wide": 9.24,
    "deep": 27.24,
-   "high": 0.6,
-   "up": 12.0
+   "high": 0.5,
+   "up": 12.0,
+   "roof": true
   },
   {
    "kind": "block",
@@ -495,7 +497,8 @@
    "wide": 5.44,
    "deep": 29.24,
    "high": 0.5,
-   "up": 7.4
+   "up": 7.4,
+   "roof": true
   },
   {
    "kind": "fire",
@@ -814,7 +817,8 @@
    "wide": 21.64,
    "deep": 26.84,
    "high": 0.5,
-   "up": 7.4
+   "up": 7.4,
+   "roof": true
   },
   {
    "kind": "door",
@@ -1216,7 +1220,8 @@
    "wide": 27.64,
    "deep": 24.84,
    "high": 0.5,
-   "up": 7.4
+   "up": 7.4,
+   "roof": true
   },
   {
    "kind": "plate",

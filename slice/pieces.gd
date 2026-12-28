@@ -67,7 +67,7 @@ const FIRST := {
 	"smoke": {"wide": 6.0, "deep": 3.0, "stay": 25.0},
 	"gate": {"wide": 4.0, "stay": 0.0},
 	"door": {"wide": 3.0, "stay": 0.0},
-	"block": {"wide": 4.0, "deep": 4.0, "high": 1.0, "up": 0.0},
+	"block": {"wide": 4.0, "deep": 4.0, "high": 1.0, "up": 0.0, "roof": false},
 	"boat": {"to": []},
 	"chest": {"holds": {"hardwood": 2, "rope": 2, "iron": 1}},
 	"sign": {"says": "The way"},
@@ -537,8 +537,8 @@ func _make_block(p: Dictionary, n: Node3D, d: Dictionary) -> void:
 	stone.uv1_scale = Vector3.ONE * 0.4
 	stone.roughness = 0.95
 	var low: float = d.up - (0.6 if d.up <= 0.0 else 0.0) # one on the ground goes a little into it
-	_part(n, _box(d.wide, d.up + d.high - low, d.deep), stone, Vector3(0, (d.up + d.high + low) * 0.5, 0))
-	_part(n, _box(d.wide + 0.14, 0.14, d.deep + 0.14), _solid(ROCK.darkened(0.22), 0.0, 1.0), Vector3(0, d.up + d.high - 0.06, 0))
+	p.parts = [_part(n, _box(d.wide, d.up + d.high - low, d.deep), stone, Vector3(0, (d.up + d.high + low) * 0.5, 0)),
+		_part(n, _box(d.wide + 0.14, 0.14, d.deep + 0.14), _solid(ROCK.darkened(0.22), 0.0, 1.0), Vector3(0, d.up + d.high - 0.06, 0))]
 	p.box = _solid_box(p, Vector2(d.wide, d.deep) * 0.5, low, d.up + d.high)
 
 
@@ -829,6 +829,16 @@ func _hold(p: Dictionary, by: bool, dt: float) -> void:
 
 func _near(p: Dictionary, far := 2.0) -> bool:
 	return lv.hero.input_enabled and lv.hero.position.distance_to(p.at) < far
+
+
+## A roof is not drawn while he is under it or close beside it; it still gives shade and stops him.
+func _tick_block(p: Dictionary, _dt: float) -> void:
+	if not p.d.roof:
+		return
+	var off: Vector3 = (lv.hero.position - p.at).rotated(Vector3.UP, -p.yaw)
+	var away: bool = lv.hero.position.y < p.at.y + p.d.up and absf(off.x) < p.d.wide * 0.5 + 14.0 and absf(off.z) < p.d.deep * 0.5 + 14.0
+	for m in p.parts:
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if away else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 
 
 func _tick_plate(p: Dictionary, dt: float) -> void:

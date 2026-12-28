@@ -358,7 +358,7 @@ static func clod(on: Node3D, r: float) -> Node3D:
 		for j in rings.size() - 1:
 			for i in N:
 				var k := (i + 1) % N
-				var c := Color(0.23, 0.145, 0.08).lerp(Color(0.34, 0.23, 0.135), rng.randf())
+				var c := Color(0.27, 0.175, 0.10).lerp(Color(0.37, 0.25, 0.15), rng.randf())
 				for v: Vector3 in [pts[j][i], pts[j][k], pts[j + 1][i], pts[j][k], pts[j + 1][k], pts[j + 1][i]]:
 					st.set_color(c)
 					st.add_vertex(v)
@@ -366,8 +366,9 @@ static func clod(on: Node3D, r: float) -> Node3D:
 		_meshes.clod = st.commit()
 		var m := StandardMaterial3D.new()
 		m.vertex_color_use_as_albedo = true
+		m.vertex_color_is_srgb = true
 		m.cull_mode = BaseMaterial3D.CULL_DISABLED
-		m.roughness = 0.75
+		m.roughness = 0.6
 		_meshes.clod_mat = m
 	var s := MeshInstance3D.new()
 	s.mesh = _meshes.clod
