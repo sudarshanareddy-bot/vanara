@@ -26,8 +26,8 @@ One line for each file that is played, under the name of its level (several file
 | 7 | Hanuman's Leap | The Wingless Vulture | Cliff above the sea | evening | ## 2 | Sampati | Lookout as the reward of the climb | draft |
 | 7 | Hanuman's Leap | A Hundred Yojanas | Shore, morning | morning | # 1 | Leaps over the surf | Leaping; no fight | draft |
 | 7 | Hanuman's Leap | Hanuman's Leap | Mount Mahendra | morning | ## 2 | Hanuman's leap | Climb with a view that opens | draft |
-| 7 | The Stolen Shadows | Waiting for Hanuman | Camp on the shore | day | ### 3 | Water gift of Varuna, night watch | His own traps laid before the attack | draft |
-| 7 | The Stolen Shadows | Boats Without Lamps | Landing place by night | night | ### 3 | Freezing boats | Hiding, the best place for it since Fire in the Sacred Grove | draft |
+| 7 | The Stolen Shadows | Waiting for Hanuman | Camp on the shore | day | ### 3 | Fire gift of Agni, night watch | His own traps laid before the attack | draft |
+| 7 | The Stolen Shadows | Boats Without Lamps | Landing place by night | night | ### 3 | Burning boats | Hiding, the best place for it since Fire in the Sacred Grove | draft |
 | 7 | The Stolen Shadows | The Stolen Shadows | Black pools | evening | #### 4 | Shadow Seizer boss | Look where you step (traps) | draft |
 | 7 | The Honey Grove | The Honey Grove | Honey grove | morning | - 0 | Friendly pushing match | Climbing for the combs | draft |
 | 8 | Rama and the Ocean | Ravana's Messenger | Camp by the sea | day | ### 3 | Shuka as a bird | Chase from The First Lamp of Harvest, over trees | draft |

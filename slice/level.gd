@@ -124,7 +124,7 @@ func _ready() -> void:
 	audio = SliceAudio.new()
 	add_child(audio)
 	bag = SliceBag.new(self)
-	gifts = SlicePowers.new() if plan.d.playground or trial else SliceGifts.new()
+	gifts = SlicePowers.new() if plan.d.playground or trial or not plan.d.pieces.is_empty() else SliceGifts.new() # puzzle pieces answer to an aimed power only
 	add_child(gifts)
 	gifts.setup(self)
 	devotion = SliceDevotion.new()

@@ -8,6 +8,8 @@ Reddy: "no ice i was skeptical about it from the beginning".
 - `slice/pieces.gd`: dry basin (runs over into what it leads to), dry stream, dry root (grows into a way up). All three are in the level builder under "Puzzle pieces", and in the playground at the dry springs.
 - The Sage's Curse: a buried well, Varuna's prayer, three dry springs. The Sleeping Asura: pits he tore, filled with rain; mud opens his guard. The Stolen Shadows: Agni comes at the watch fire; the boats and her pools burn; fire opens the Shadow Seizer.
 - Varuna's face in the last fight: rain puts his fire out. Indrajit's Last Rite still gives Surya.
+- NEW LEVEL, The Hall of Two Doors (chapter 2, the Ashvins): one plate and one door; a shaft only Angada can climb; two halves; a court of guards; the great door with two fires. Written by `tools/builder_levels/two_doors.py`, as a chapter level and as a level builder file; solved by `slice/tests/doors_tests.gd`. Left out of the design: the split picture (one picture from above shows both halves), living statues (brutes stand there).
+- Mended: in a story level with puzzle pieces the power could not be aimed and did not reach them, so The House of the Sun could not be solved from the map in 0.47.0. Now the aimed powers are used there.
 - My choices: the words of these steps; the sage's well is our invention.
 - Known, and older than this: the robot cannot free the fishermen unseen (`walk:c3_37_boats`, step "oars"), and the playground's boss needs more than the robot's twelve blows (`half=spots`).
 

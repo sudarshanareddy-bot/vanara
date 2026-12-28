@@ -336,31 +336,45 @@ static func leaf(rng: RandomNumberGenerator, wide: float) -> MeshInstance3D:
 	return m
 
 
-## Mud that has closed round somebody's feet and shins.
+## Mud that has closed round somebody's feet and shins: a low ragged heap that lies on the ground.
 static func clod(on: Node3D, r: float) -> Node3D:
 	var n := Node3D.new()
 	on.add_child(n)
 	if not _meshes.has("clod"):
-		var s := SphereMesh.new()
-		s.radius = 1.0
-		s.height = 1.0
-		s.radial_segments = 9
-		s.rings = 4
-		_meshes.clod = s
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 5
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		st.set_smooth_group(-1)
+		const N := 13
+		var rings := [[1.0, -0.06], [0.74, 0.10], [0.46, 0.27], [0.2, 0.30], [0.0, 0.26]]
+		var pts := []
+		for q in rings:
+			var row := []
+			for i in N:
+				var a := TAU * i / N
+				row.append(Vector3(cos(a), 0, sin(a)) * q[0] * rng.randf_range(0.78, 1.2) + Vector3.UP * (q[1] * rng.randf_range(0.7, 1.3)))
+			pts.append(row)
+		for j in rings.size() - 1:
+			for i in N:
+				var k := (i + 1) % N
+				var c := Color(0.23, 0.145, 0.08).lerp(Color(0.34, 0.23, 0.135), rng.randf())
+				for v: Vector3 in [pts[j][i], pts[j][k], pts[j + 1][i], pts[j][k], pts[j + 1][k], pts[j + 1][i]]:
+					st.set_color(c)
+					st.add_vertex(v)
+		st.generate_normals()
+		_meshes.clod = st.commit()
 		var m := StandardMaterial3D.new()
-		m.albedo_color = Color(0.15, 0.092, 0.05)
-		m.roughness = 0.28
+		m.vertex_color_use_as_albedo = true
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		m.roughness = 0.75
 		_meshes.clod_mat = m
-	for i in 6:
-		var s := MeshInstance3D.new()
-		s.mesh = _meshes.clod
-		s.material_override = _meshes.clod_mat
-		s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		n.add_child(s)
-		var a := TAU * i / 5.0
-		s.position = Vector3(cos(a), 0, sin(a)) * r * 0.55 if i < 5 else Vector3.ZERO
-		s.rotation.y = a
-		var full := Vector3(r * 0.55, randf_range(0.45, 0.7), r * 0.5)
-		s.scale = full * 0.05
-		s.create_tween().tween_property(s, "scale", full, 0.35).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK).set_delay(0.03 * i)
+	var s := MeshInstance3D.new()
+	s.mesh = _meshes.clod
+	s.material_override = _meshes.clod_mat
+	n.add_child(s)
+	s.rotation.y = randf() * TAU
+	var full := Vector3(r * 1.35, minf(r * 1.5, 1.5), r * 1.35)
+	s.scale = full * 0.05
+	s.create_tween().tween_property(s, "scale", full, 0.35).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
 	return n

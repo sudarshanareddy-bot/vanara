@@ -144,7 +144,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 
 ## slice/gifts
 - `aim.gd` 13: What he sees while he aims a god's power: the ground it will cover, everyone it will touch, how far he may ...
-- `downpour.gd` 14: Varuna's rain: a cloud gathers over one place and bursts.
+- `downpour.gd` 15: Varuna's rain: a cloud gathers over one place and bursts.
 - `gifts.gd` 34: The gifts of the gods.
 - `glory.gd` 20: What the gods' powers look like since they were made new (powers.gd): the small sun and its beam, the ...
 - `powers.gd` 45: The gods' powers made new.
@@ -230,6 +230,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `crude.gd` 5: Finds every model that shows a cruder mesh of itself while the player stands near it: each is drawn as the ...
 - `devotion_shots.gd` 4: Films devotion: name stones, mercy, the shield, the great tree, the pages.
 - `devotion_tests.gd` 12: Checks Bhakti through the real buttons: deeds, steps, blessings, powers, name stones, mercy, the shield, the ...
+- `doors_tests.gd` 6: Plays The Hall of Two Doors as a person would think it through: sends the twin, pulls, climbs over, changes ...
 - `editor_shots.gd` 11: Pictures of the level editor at work, in shots/editor.
 - `editor_tests.gd` 14: The level editor, worked with mouse and keys the way a person does (part=editor).
 - `fight_shots.gd` 21: Films every weapon and the tail hang through the real buttons.
