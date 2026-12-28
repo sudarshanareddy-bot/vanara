@@ -18,7 +18,11 @@ const LOOKS := {
 const EDGE := 1.0 ## so far past its edge an area still holds him: nobody flickers on the line
 const ROOF := 5.0 ## what is higher than this above the ground is cut away in a picture from above
 
+const ROOM := 3.0 ## metres of picture beyond the area, above and below: he is seen whole at its edge
+const USUAL := 15.0 ## so far away the usual camera stands: haze is meant for that distance
+
 var lv: SliceLevel
+var air := 1.0 ## share of the haze that is left (mood.gd): from far away one would see little else
 var list: Array = []
 var now := {} ## the area he is in
 var turn := 0.0 ## how far the keys are turned from the usual picture, in radians
@@ -103,7 +107,7 @@ func _keys(dt: float) -> void:
 ## Where the camera stands for this area. `on`: where he is; it matters only when the picture follows him.
 static func picture(level: SliceLevel, v: Dictionary, on := Vector3.INF) -> Dictionary:
 	var a := deg_to_rad(clampf(v.tilt, 0.0, 88.0))
-	var shows: float = v.shows if v.shows > 0.0 else maxf(v.half[0], v.half[1] * sin(a) * 16.0 / 9.0) * 2.0 # all of it, from side to side and from top to bottom
+	var shows: float = v.shows if v.shows > 0.0 else maxf(v.half[0], (v.half[1] + ROOM) * sin(a) * 16.0 / 9.0) * 2.0 # all of it, from side to side and from top to bottom
 	var far := shows / WIDE
 	var mid := level.ground(v.at) if not v.follow or on == Vector3.INF else on
 	mid.y += v.high
@@ -200,10 +204,12 @@ func lean(cam: Camera3D, dt: float) -> void:
 	_show_earth()
 	if _k <= 0.0:
 		_shown = {}
+		air = 1.0
 		cam.fov = 40.0
 		cam.near = 0.5
 		return
 	var k := smoothstep(0.0, 1.0, _k)
+	air = lerpf(1.0, clampf(USUAL / maxf(_eye.origin.distance_to(lv.hero.global_position), 1.0), 0.2, 1.0), k)
 	cam.global_transform = cam.global_transform.interpolate_with(_eye, k)
 	cam.global_position += lv._kick * k * 0.5
 	cam.fov = lerpf(40.0, FOV, k)
@@ -214,6 +220,7 @@ func lean(cam: Camera3D, dt: float) -> void:
 ## At once, without a flight: after a fall, or when he is put somewhere.
 func snap() -> void:
 	now = {}
+	air = 1.0
 	_k = 0.0
 	turn = 0.0
 	_want = 0.0

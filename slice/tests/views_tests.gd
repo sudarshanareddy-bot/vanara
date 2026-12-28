@@ -46,7 +46,7 @@ func _play() -> void:
 		await _to(v.at[0], v.at[1])
 		await _secs(2.6)
 		t._check(is_same(lv.views.now, v), look + ": the area holds the picture")
-		var up := await _walk("s_up")
+		var up := await _walk("s_up", 0.4)
 		if look == "side":
 			t._check(up.length() < 0.7, "side: up does not lead off the line: %s" % up)
 		else:
@@ -57,6 +57,15 @@ func _play() -> void:
 		t._check(at.x > 0.08 and at.x < 0.92 and at.y > 0.08 and at.y < 0.95 and not lv.cam.is_position_behind(lv.hero.global_position), "%s: he is in the picture: %s" % [look, at])
 		t._check(lv.cam.global_position.y > lv.height_at(lv.cam.global_position.x, lv.cam.global_position.z) + 1.0, look + ": the camera is not in the earth")
 		await _see("view_" + look)
+		if look == "above": # at its upper edge he is still seen whole
+			var edge := SliceViews.ahead_of(v) * (float(v.half[1]) + 0.8)
+			await _to(v.at[0] + edge.x, v.at[1] + edge.z)
+			await _secs(0.5)
+			var size := lv.get_viewport().get_visible_rect().size
+			var head := lv.cam.unproject_position(lv.hero.global_position + Vector3(0, 2.0, 0)) / size
+			t._check(is_same(lv.views.now, v) and head.y > 0.02, "above: at the edge of the area he is seen whole: %s" % head)
+		if look == "side":
+			t._check(lv.views.air < 0.7, "side: the haze is thinned for the far camera: %.2f" % lv.views.air)
 	# wings between the sides of a 2D picture
 	var side: Dictionary = lv.views.list.filter(func(q): return q.look == "side")[0]
 	lv.gifts.at = lv.gifts.have.find("garuda")

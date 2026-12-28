@@ -193,6 +193,9 @@ func round_about(h: Vector3) -> void:
 ## Light and haze between calm (0) and dread (1); `glad` lifts it for a while.
 func show_air(k: float, glad := 0.0) -> void:
 	light(lv.env, _sun, lv.weather.now, k * float(lv.plan.realm.dread), glad)
+	if lv.views: # a camera area far away from him looks through less of it
+		lv.env.fog_density *= lv.views.air
+		lv.env.volumetric_fog_density *= lv.views.air
 
 
 ## The light of this sky, under this much dread.
