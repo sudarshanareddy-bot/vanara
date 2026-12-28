@@ -17,6 +17,8 @@ const CAM_DIST := 12.1 ## 15% farther back than before v0.24
 
 var plan: SlicePlan ## the level's file; set before this enters the tree
 var draft := false ## the editor's quick view: no wild plants, nobody plays
+var views: SliceViews ## camera areas
+var pieces: SlicePieces ## puzzle pieces, when the level has any
 var trial := false ## a level of one's own is being played: all powers, and a way back to building
 var missions: Array[SliceTask] = [] ## the tasks of its file
 var view: SliceStealthView
@@ -219,6 +221,9 @@ func _ready() -> void:
 	add_child(weather)
 	weather.setup(self)
 	mood.setup(self)
+	views = SliceViews.new()
+	add_child(views)
+	views.setup(self)
 	lookouts = SliceLookouts.new()
 	add_child(lookouts)
 	lookouts.setup(self)
@@ -243,6 +248,12 @@ func _ready() -> void:
 		own_trial = SliceEditorTrial.new()
 		add_child(own_trial)
 		own_trial.setup(self)
+	if pieces == null and not plan.d.pieces.is_empty():
+		pieces = SlicePieces.new()
+		add_child(pieces)
+		pieces.setup(self)
+		if gifts is SlicePowers:
+			(gifts as SlicePowers).spots = pieces
 	SliceRehearsal.of(self)
 
 
@@ -270,13 +281,16 @@ func aim_point() -> Vector3:
 		if mark.on():
 			return mark.foe.global_position
 		if rs.length() > 0.3:
-			var right := Vector3(-1, 0, 1).normalized()
-			var fwd := Vector3(1, 0, 1).normalized()
+			var right := views.right()
+			var fwd := views.ahead()
 			return hero.global_position + (right * rs.x - fwd * rs.y) * 3.0
 		return hero.global_position + hero.forward() * 3.0
 	var mp := get_viewport().get_mouse_position()
 	var o := cam.project_ray_origin(mp)
 	var d := cam.project_ray_normal(mp)
+	var on_wall := views.pointed(o, d)
+	if on_wall != Vector3.INF:
+		return on_wall
 	var plane := Plane(Vector3.UP, hero.global_position.y + 1.0)
 	var hit: Variant = plane.intersects_ray(o, d)
 	if hit == null:
@@ -2556,6 +2570,7 @@ func _tick_camera(dt: float) -> void:
 	if low > 0.0: # and behind him too, so that no sprig hangs between him and the guard
 		chest += (chest - _cam_pos).normalized() * 1.1 * low
 	RenderingServer.global_shader_parameter_set("hero_chest", chest)
+	views.lean(cam, dt)
 	story.lean(cam)
 	_lean_shot(dt)
 
@@ -2623,6 +2638,7 @@ func snap_camera() -> void:
 	_cam_focus = hero.global_position
 	cam_pitch = _clear_pitch(_cam_focus)
 	_cam_pos = _cam_target(_cam_focus)
+	views.snap()
 
 
 func kick(amount: float) -> void:

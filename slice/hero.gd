@@ -338,7 +338,10 @@ func tick(dt: float) -> void:
 	_sneak(dt)
 	var screen := _stick()
 	# camera looks along +X+Z diagonal (yaw 45 degrees)
-	var move := (Vector3(-1, 0, 1).normalized() * screen.x + Vector3(1, 0, 1).normalized() * screen.y).limit_length(1.0)
+	var move: Vector3 = level.views.way(screen)
+	mover.across = level.views.right()
+	if level.views.on_line() and mover.on_climb() and absf(mover._n.dot(mover.across)) > 0.7: # up the end of a wall, not round it
+		screen.x = 0.0
 	level.tip = ""
 	if arrows < SliceMoves.QUIVER:
 		arrow_back += dt * (1.0 if weapon == "bow" and attacking() else 2.0)
@@ -859,7 +862,7 @@ func _begin_move(id: String, keep_aim := false) -> void:
 			pass # the one he has marked
 		elif level.using_pad and _stick().length() > 0.3:
 			var st := _stick()
-			a = Vector3(-1, 0, 1).normalized() * st.x + Vector3(1, 0, 1).normalized() * st.y
+			a = level.views.right() * st.x + level.views.ahead() * st.y
 		elif level.using_pad and Input.get_vector("s_aim_left", "s_aim_right", "s_aim_up", "s_aim_down").length() < 0.3: # no mouse to go by: whoever stands nearest, or straight on
 			a = forward()
 			var near := _pick_target(a, mv.get("range", 2.0) + mv.get("lunge", 0.0), 180.0)

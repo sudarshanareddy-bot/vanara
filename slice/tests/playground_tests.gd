@@ -198,6 +198,8 @@ func _spots(t: Node, lv: SliceLevel) -> void:
 	var g := lv.gifts as SlicePowers
 	var h := lv.hero
 	var s := lv.playground.spots
+	var smoke: Dictionary = s.of("pg_smoke")
+	var boat: Dictionary = s.of("pg_boat")
 	# lightning in the pool
 	await _put(t, lv, -16, 12)
 	_have(lv, "indra")
@@ -212,40 +214,40 @@ func _spots(t: Node, lv: SliceLevel) -> void:
 	await _wait(t, lv, 2.0)
 	t._check(lv.weather.time == "dark", "the cave is dark")
 	_have(lv, "surya")
-	s.mirrors[1].yaw = PI / 2
+	s.of("pg_mirror2").yaw = PI / 2
 	g.aim.fixed = lv.ground([6, 115])
 	g.use(h)
 	t._check(g._path.size() == 4, "the light goes over both mirrors")
-	t._check(s.stone.lit > 0.0, "and wakes the sun stone")
+	t._check(s.of("pg_sun").lit > 0.0, "and wakes the sun stone")
 	await _put(t, lv, -5, 116)
 	g.aim.fixed = lv.ground([-11, 115.6])
 	g.use(h)
 	await _wait(t, lv, 1.5)
-	t._check(s.veil.box == null, "the false wall goes in the light")
+	t._check(s.of("pg_veil").box == null, "the false wall goes in the light")
 	await _put(t, lv, 0, 110)
 	g.aim.fixed = lv.ground([3.5, 112])
 	g.use(h)
 	await _wait(t, lv, 1.5)
-	t._check(s.spring.clean > 0.9, "the black spring runs clear")
+	t._check(s.of("pg_spring").clean > 0.9, "the black spring runs clear")
 	# wind
 	await _put(t, lv, -34, 136)
 	_have(lv, "vayu")
 	g.aim.fixed = lv.ground([-34, 142])
 	g.use(h)
 	await _wait(t, lv, 1.5)
-	t._check(s.smoke.filter(func(q): return q.k < 0.1).size() > 25, "the wind clears the smoke")
+	t._check(smoke.puffs.filter(func(q): return q.k < 0.1).size() > 25, "the wind clears the smoke")
 	await _put(t, lv, -41, 144)
 	g.aim.fixed = lv.ground([-44, 149])
 	g.use(h)
 	await _wait(t, lv, 2.5)
-	t._check(s.mill.up > 0.9, "the windmill turns and opens the gate")
-	h.mover.place(s.boat.node.position + Vector3(0, 0.5, 0))
+	t._check(s.of("pg_gate").up > 0.9, "the windmill turns and opens the gate")
+	h.mover.place(boat.node.position + Vector3(0, 0.5, 0))
 	h.position = h.mover.pos
 	await t._frames(6)
 	g.aim.fixed = h.position + Vector3(-6, 0, 0)
 	g.use(h)
 	await _wait(t, lv, 2.0)
-	t._check(s.boat.k > 0.2 and s.aboard(h.position), "the boat runs before the wind and takes him with it")
+	t._check(boat.k > 0.2 and s.aboard(boat, h.position), "the boat runs before the wind and takes him with it")
 	# two plates
 	await _put(t, lv, 18, 9)
 	_have(lv, "ashvins")
@@ -254,7 +256,7 @@ func _spots(t: Node, lv: SliceLevel) -> void:
 	h.mover.place(lv.ground([13, 9]))
 	h.position = h.mover.pos
 	await _wait(t, lv, 3.0)
-	t._check(s.door.up > 0.9, "he on one plate and the twin on the other: the gate opens")
+	t._check(s.of("pg_door").up > 0.9, "he on one plate and the twin on the other: the gate opens")
 	# the boss
 	var at := lv.plan.boss_at
 	await _put(t, lv, at.x, at.z - 9.0)
@@ -558,11 +560,11 @@ func _go(t: Node, lv: SliceLevel, k: String) -> void:
 	var id: String = {"surya2": "surya", "agni2": "agni", "varuna2": "varuna", "boat": "vayu", "mill": "vayu", "boss": "ashvins", "twin": "ashvins"}.get(k, k)
 	await _put(t, lv, s[0][0], s[0][1])
 	if k == "boat":
-		lv.hero.mover.place(lv.playground.spots.boat.node.position + Vector3(0, 0.5, 0))
+		lv.hero.mover.place(lv.pieces.of("pg_boat").node.position + Vector3(0, 0.5, 0))
 	_have(lv, id)
 	(lv.gifts as SlicePowers).aim.fixed = lv.ground(s[1])
 	if k == "surya":
-		lv.playground.spots.mirrors[1].yaw = PI / 2
+		lv.playground.spots.of("pg_mirror2").yaw = PI / 2
 	lv.snap_camera()
 	for i in 70:
 		lv.hero.hp = lv.hero.max_hp

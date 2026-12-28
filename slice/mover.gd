@@ -23,6 +23,7 @@ var world: SliceWorld
 var state := "ground" ## ground, air, limb, wall, cliff, hoist, swim
 var pos := Vector3.ZERO
 var vel := Vector3.ZERO
+var across := Vector3(-0.70710678, 0, 0.70710678) ## to the right on the screen; a camera area turns it (views.gd)
 var up := Vector3.UP ## which way his body points
 var face := Vector3.BACK ## which way his chest points
 var floor_kind := "land"
@@ -495,8 +496,7 @@ func _climb_input(h: float, stick: Vector3, screen: Vector2) -> Vector2:
 ## Sideways along a surface, as the player sees it on the screen.
 func _side(n: Vector3) -> Vector3:
 	var s := Vector3.UP.cross(n).normalized()
-	var right := Vector3(-1, 0, 1).normalized()
-	return s if s.dot(right) >= 0.0 else -s
+	return s if s.dot(across) >= 0.0 else -s
 
 
 ## Where the climb goes on: thick branches first, then the way the player leans.

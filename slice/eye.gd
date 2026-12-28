@@ -85,7 +85,7 @@ func peek(dt: float) -> Vector3:
 	var want := Vector3.ZERO
 	if lv.using_pad and lv.mode == "play" and lv.hero.input_enabled and not lv.wheel_open:
 		var rs := Input.get_vector("s_aim_left", "s_aim_right", "s_aim_up", "s_aim_down")
-		var way := Vector3(-1, 0, 1).normalized() * rs.x - Vector3(1, 0, 1).normalized() * rs.y
+		var way := lv.views.right() * rs.x - lv.views.ahead() * rs.y
 		if foe:
 			if rs.length() > 0.6 and _rest:
 				_rest = false

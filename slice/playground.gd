@@ -35,7 +35,7 @@ const SPOT := {
 
 var lv: SliceLevel
 var _row: Control
-var spots: SlicePlaygroundSpots
+var spots: SlicePieces
 var gallery: SlicePlaygroundGallery ## everybody of the game, to be looked at
 var night := false
 var _dark := false
@@ -53,7 +53,8 @@ func setup(level: SliceLevel) -> void:
 	_row.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_row.draw.connect(_draw_row)
 	add_child(_row)
-	spots = SlicePlaygroundSpots.new()
+	spots = SlicePieces.new()
+	lv.pieces = spots
 	lv.add_child(spots)
 	spots.setup(lv)
 	(lv.gifts as SlicePowers).spots = spots

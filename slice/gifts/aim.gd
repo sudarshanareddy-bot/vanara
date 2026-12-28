@@ -159,6 +159,9 @@ func ground_point() -> Vector3:
 	var mp := lv.get_viewport().get_mouse_position()
 	var o := lv.cam.project_ray_origin(mp)
 	var d := lv.cam.project_ray_normal(mp)
+	var on_wall := lv.views.pointed(o, d)
+	if on_wall != Vector3.INF: # seen from the side: the ground under the pointer
+		return Vector3(on_wall.x, maxf(lv.world.floor_at(on_wall + Vector3(0, 0.5, 0), 0.5, false).y, SliceCountry.WATER), on_wall.z)
 	if d.y > -0.05:
 		return on_top(h.position + h.forward() * 7.0)
 	var y := h.position.y

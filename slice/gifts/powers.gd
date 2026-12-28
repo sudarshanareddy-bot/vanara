@@ -23,7 +23,7 @@ const TIDE_HALF := TIDE_WIDE * 0.575 ## how far to each side the water is seen, 
 const SUN_STAYS := 40.0 ## seconds a sun lights a dark place; anywhere else it is gone after the flash
 
 var aim: SliceAim
-var spots: SlicePlaygroundSpots ## mirrors, veils, sails and the like that answer to a power
+var spots: SlicePieces ## mirrors, veils, sails and the like that answer to a power
 var height := 1 ## which of the three heights the next stone has
 var why := "" ## why it cannot be done here
 var _click := false ## the button that let it go is still down
@@ -469,6 +469,8 @@ func _cast_indra(h: SliceHero) -> bool:
 			SliceGlory.crackle(lv, d.position + Vector3(0, 0.6, 0), 1.2, 3, c)
 			_blow(d, 56.0 if _wet(d) else 38.0, d.position + Vector3(0.1, 0, 0.1), 1.6, "daze", 34.0)
 	_felt("indra", spot, 2.2)
+	if spots:
+		spots.struck(spot, pool)
 	if not quiet.is_empty():
 		lv.hud.toast("Silent takedown" if quiet.size() == 1 else "%d fall without a sound" % quiet.size())
 	return quiet.is_empty()
