@@ -1,13 +1,16 @@
 class_name SliceLevelPage
 extends RefCounted
-## The page "Levels" of the menu: a map of old India and Lanka (india.gd) that
-## glides to the chapter open. The leaf on the right tells of the chapter, its
-## levels and the one chosen: its place in the story, what he has done there, and
-## one large button. That button says what will happen: Play, Continue or Play
+## The page "Levels" of the menu: a map of old India and Lanka (india.gd) that can
+## be dragged and brought nearer. A chapter that is picked opens two leaves: on the
+## left what the Ramayana tells of the place, on the right its levels and the one
+## chosen: its place in the story, what he has done there, and one large button.
+## Moving the map, or a click beside the signs, puts the leaves away. That button says what will happen: Play, Continue or Play
 ## again. Starting over is offered only in the level he is in the middle of.
 ## The chapters themselves are in slice/chapters.gd.
 
-const LEAF := 640.0 ## how wide the leaf is, with its margin
+const LEAF := 474.0 ## how wide a leaf is
+const RIM := 24.0
+const SEEN := {"reached": 1, "freed": []} ## how the map looked the last time (save part "map")
 
 var menu: SliceMenu
 var map: SliceIndia
@@ -17,9 +20,11 @@ var _tabs: Array[Tab] = []
 var _about: VBoxContainer
 var _list: VBoxContainer
 var _tale: VBoxContainer
-var _kicker: Label
-var _title: Label
-var _place: Label
+var _lore: VBoxContainer
+var _leaves: Array[Control] = []
+var _shown := true ## the leaves are open
+var _slide: Tween
+var _k := 0.0
 var _pr: SliceProgress
 
 
@@ -38,45 +43,57 @@ func build(menu_: SliceMenu, at := -1) -> void:
 	map = SliceIndia.new()
 	map.reached = stands
 	for i in SliceChapters.ALL.size():
+		var made := _levels(i + 1).filter(func(l): return not l.has("soon"))
+		map.done[i] = float(made.filter(_done).size()) / maxi(1, made.size())
 		if _finished(i + 1):
 			map.full[i + 1] = true
+	var seen := SliceSave.part("map", SEEN)
+	map.remember(mini(int(seen.reached), stands), seen.freed)
+	if int(seen.reached) != stands or seen.freed != Array(map.done):
+		seen.reached = stands
+		seen.freed = Array(map.done)
+		SliceSave.write_later()
 	root.add_child(map)
 	root.move_child(map, 1) # over the land, under the words at the foot
-	map.picked.connect(func(n: int): _open(n))
+	map.picked.connect(func(n: int):
+		_show(true)
+		_open(n))
+	map.roamed.connect(func(): _show(false))
+	map.bare.connect(func(): _show(not _shown))
 	var shade := Control.new()
 	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	shade.draw.connect(func():
 		var c := Color(SliceUi.SHADE, 0.78)
 		var n := Color(SliceUi.SHADE, 0.0)
-		for q in [[0.0, 190.0, c, n], [shade.size.y - 170.0, shade.size.y, n, c]]:
+		for q in [[shade.size.y - 150.0, shade.size.y, n, c]]:
 			shade.draw_polygon(PackedVector2Array([Vector2(0, q[0]), Vector2(shade.size.x, q[0]), Vector2(shade.size.x, q[1]), Vector2(0, q[1])]), PackedColorArray([q[2], q[2], q[3], q[3]])))
 	root.add_child(shade)
 	root.move_child(shade, 2)
-	_kicker = SliceUi.label(root, "", SliceUi.body_font(), 22, SliceUi.GOLD, 5)
-	_kicker.position = Vector2(102, 26)
-	_title = SliceUi.label(root, "", SliceUi.title_font(), 46, SliceUi.IVORY, 7)
-	_title.position = Vector2(100, 44)
-	_place = SliceUi.label(root, "", SliceUi.body_font(), 23, SliceUi.IVORY, 6)
-	_place.position = Vector2(102, 110)
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
-	row.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	row.add_theme_constant_override("separation", 6)
+	row.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	row.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	row.offset_left = 100.0
-	row.offset_bottom = -74.0
+	row.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	row.offset_bottom = -22.0
 	root.add_child(row)
 	for n in range(1, SliceChapters.ALL.size() + 1):
 		var t := Tab.new()
 		t.words = str(n)
-		t.custom_minimum_size = Vector2(50, 46)
+		t.custom_minimum_size = Vector2(46, 44)
 		t.full = map.full.has(n)
 		row.add_child(t)
-		t.focus_entered.connect(func(): _open(n))
+		t.focus_entered.connect(func():
+			_show(true)
+			_open(n))
 		_tabs.append(t)
 	menu._tabs = _tabs
 	var wide := root.get_viewport_rect().size.x
-	var box := menu._sheet(wide - LEAF, 24.0, 50.0, 24.0)
+	_lore = menu._sheet(RIM, RIM, wide - RIM - LEAF, 74.0)
+	_lore.add_theme_constant_override("separation", 2)
+	_leaves.append(root.get_child(-1))
+	var box := menu._sheet(wide - RIM - LEAF, RIM, RIM, RIM)
+	_leaves.append(root.get_child(-1))
 	box.add_theme_constant_override("separation", 10)
 	for k in 3:
 		var part := VBoxContainer.new()
@@ -87,6 +104,45 @@ func build(menu_: SliceMenu, at := -1) -> void:
 	_list = box.get_child(1)
 	_tale = box.get_child(2)
 	_open(at, here)
+	_place_leaves(0.0) # they come in when the map has come down
+	_slide = root.create_tween()
+	_slide.tween_method(_place_leaves, 0.0, 1.0, 0.5).set_delay(1.1).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	var ear := Ear.new()
+	ear.page = self
+	root.add_child(ear)
+
+
+## k: 0 beside the screen, 1 open.
+func _place_leaves(k: float) -> void:
+	_k = k
+	for i in _leaves.size():
+		var off := (1.0 - k) * (LEAF + RIM + 20.0) * (-1.0 if i == 0 else 1.0)
+		var wide: float = menu._root.size.x if menu._root.size.x > 10.0 else menu._root.get_viewport_rect().size.x
+		_leaves[i].position.x = (RIM if i == 0 else wide - RIM - LEAF) + off
+		_leaves[i].modulate.a = k
+
+
+func _show(yes: bool) -> void:
+	if yes == _shown:
+		return
+	_shown = yes
+	map.free = not yes
+	if _slide:
+		_slide.kill()
+	_slide = menu._root.create_tween()
+	for l in _leaves:
+		l.visible = true
+	_slide.tween_method(_place_leaves, _k, 1.0 if yes else 0.0, 0.3).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	if yes:
+		if _row(chosen):
+			_row(chosen).grab_focus.call_deferred()
+	else:
+		var on := menu.get_viewport().gui_get_focus_owner()
+		if on:
+			on.release_focus()
+		_slide.tween_callback(func():
+			for l in _leaves:
+				l.visible = false)
 
 
 ## The level he is in, or else the one the story comes to next.
@@ -126,15 +182,12 @@ func _open(n: int, at := "") -> void:
 	map.show_chapter(n)
 	var c: Dictionary = SliceChapters.ALL[n - 1]
 	var made := mine.filter(func(l): return not l.has("soon"))
-	_kicker.text = "%s   ·   %d of %d levels finished" % [SliceChapters.called(n), made.filter(_done).size(), made.size()]
-	_title.text = c.name
-	_place.text = c.place
+	_tell(c, n)
 	_empty(_about)
-	menu._writing(_about, c.tale, 23)
+	menu._writing(_about, "%s   ·   %d of %d levels finished" % [SliceChapters.called(n), made.filter(_done).size(), made.size()], 19, SliceUi.INK_SOFT)
 	if c.has("gift"):
 		var where: String = ", at " + c.shrine[0].replace("The hill", "the hill") if c.has("shrine") else ""
 		menu._writing(_about, "The gift of " + c.gift + where if c.has("god") else c.gift, 21, SliceUi.RED)
-	menu._writing(_about, c.sure, 17, SliceUi.INK_SOFT)
 	_close_lines(_about)
 	_empty(_list)
 	var here := _here()
@@ -151,6 +204,43 @@ func _open(n: int, at := "") -> void:
 		at = here if _row(here) else made[0].id
 	_row(at).grab_focus.call_deferred()
 	choose(at)
+
+
+## The left leaf: the place, a painting, and what the Ramayana tells of it.
+func _tell(c: Dictionary, n: int) -> void:
+	_empty(_lore)
+	menu._writing(_lore, c.name, 33, SliceUi.RED).add_theme_font_override("font", SliceUi.title_font())
+	menu._writing(_lore, c.place, 19, SliceUi.INK_SOFT)
+	var tex: Texture2D = load(SliceFilm.file(c.painting))
+	var view: Array = []
+	for card in SliceStory.read("cards").cards.values():
+		if card.picture == c.painting and view.is_empty():
+			view = card.view
+	var pic := Control.new()
+	pic.custom_minimum_size.y = 122
+	pic.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	pic.draw.connect(func():
+		var r := Rect2(Vector2(2, 2), pic.size - Vector2(4, 4))
+		pic.draw_texture_rect_region(tex, r, SliceFilm.view(tex, view, view, 0.0, r.size))
+		pic.draw_rect(r, SliceUi.INK, false, 2.0))
+	_lore.add_child(pic)
+	menu._writing(_lore, c.tale, 20)
+	for l in c.lore:
+		var head := Control.new()
+		head.custom_minimum_size.y = 30
+		head.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		head.draw.connect(func():
+			var f := SliceUi.body_font()
+			var w := f.get_string_size(l[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x + 18.0
+			head.draw_style_box(SliceUi.box(SliceLoreLeaf.TAG[l[0]], 5), Rect2(0, 4, w, 25))
+			SliceUi.draw_line(head, Vector2(9, 17), l[0], f, 17, SliceUi.LEAF_LIT)
+			SliceUi.draw_line(head, Vector2(w + 10, 17), l[1], f, 17, SliceUi.INK_SOFT))
+		_lore.add_child(head)
+		menu._writing(_lore, l[2], 19)
+	menu._writing(_lore, "The place: " + c.sure, 17, SliceUi.INK_SOFT)
+	_close_lines(_lore)
 
 
 ## Mukta stands tall: its lines are set closer, so that a chapter fits on the leaf.
@@ -217,7 +307,7 @@ func choose(id: String) -> void:
 		menu._writing(_tale, said[1], 19)
 	_close_lines(_tale)
 	var room := Control.new()
-	room.custom_minimum_size = Vector2(360, SliceLeafButton.TALL + 10.0)
+	room.custom_minimum_size = Vector2(330, SliceLeafButton.TALL + 10.0)
 	_tale.add_child(room)
 	var b := SliceLeafButton.make("Continue" if going else "Play again" if rec.done > 0 else "Play", 320.0, start.bind(id))
 	b.always = true
@@ -243,6 +333,16 @@ func _quiet(t: String, what: Callable) -> void:
 
 
 # ------------------------------------------------------------------ its parts
+## With the leaves away nothing has the focus: Enter (A) picks the sign in the middle.
+class Ear extends Node:
+	var page: SliceLevelPage
+
+	func _unhandled_input(ev: InputEvent) -> void:
+		if not page._shown and SliceKeys.hit(ev, "ui_accept"):
+			get_viewport().set_input_as_handled()
+			page.map.pick()
+
+
 ## A plain word that can be pressed, for what is seldom wanted.
 class Quiet extends Button:
 	var words := ""
@@ -333,8 +433,8 @@ class Row extends Control:
 			"here", "next": SliceUi._tri(self, at, Vector2.RIGHT, 9.0, SliceUi.RED)
 			_: draw_arc(at, 6.0, 0, TAU, 24, Color(SliceUi.INK, 0.4), 1.6, true)
 		var f := SliceUi.title_font()
-		SliceUi.draw_line(self, Vector2(74 - SliceUi.line_width(count, f, 25), y), count, f, 25, SliceUi.RED if on else SliceUi.INK_SOFT)
+		SliceUi.draw_line(self, Vector2(62 - SliceUi.line_width(count, f, 25), y), count, f, 25, SliceUi.RED if on else SliceUi.INK_SOFT)
 		var col := SliceUi.RED if on else SliceUi.INK_SOFT if state == "soon" else SliceUi.INK
-		SliceUi.draw_line(self, Vector2(88, y), words, f, 24, col)
+		SliceUi.draw_line(self, Vector2(74, y), words, f, 23, col)
 		if state == "soon":
-			SliceUi.draw_line(self, Vector2(size.x - 12 - SliceUi.line_width("still to come", SliceUi.body_font(), 17), y), "still to come", SliceUi.body_font(), 17, SliceUi.INK_SOFT)
+			SliceUi.draw_line(self, Vector2(size.x - 12 - SliceUi.line_width("to come", SliceUi.body_font(), 17), y), "to come", SliceUi.body_font(), 17, SliceUi.INK_SOFT)

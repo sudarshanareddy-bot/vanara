@@ -115,7 +115,7 @@ func _open(name_: String, back: Callable, shade := 0.0) -> void:
 	_root.add_child(veil)
 	var foot := Control.new()
 	foot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	SliceUi.pin(foot, Control.PRESET_BOTTOM_LEFT, Vector2(100, -58), Vector2(900, 40))
+	SliceUi.pin(foot, Control.PRESET_BOTTOM_LEFT, Vector2(28 if name_ == "journey" else 100, -58), Vector2(900, 40))
 	foot.draw.connect(func():
 		var t := "" if page in ["moves", "credits", "map", "wait"] else "[code:%s]  Choose      " % ("b:0" if SliceKeys.pad else "k:%d" % KEY_ENTER)
 		if _back.is_valid():
@@ -124,7 +124,10 @@ func _open(name_: String, back: Callable, shade := 0.0) -> void:
 			t += "      Drag to move, wheel to zoom" if not SliceKeys.pad else "      Sticks move, triggers zoom"
 		if _tabs.size() > 1:
 			var pair := ["b:9", "b:10"] if SliceKeys.pad else ["k:%d" % KEY_Q, "k:%d" % KEY_E]
-			t += "      [code:%s] [code:%s]  %s" % [pair[0], pair[1], "Change chapter" if page == "journey" else "Change page"]
+			t += "      [code:%s] [code:%s]  %s" % [pair[0], pair[1], "Chapter" if page == "journey" else "Change page"]
+		if page == "journey" and foot.get_viewport_rect().size.x > 0.0:
+			var how := "Right stick moves the map, triggers zoom" if SliceKeys.pad else "Drag the map, wheel to zoom"
+			SliceUi.draw_line(foot, Vector2(foot.get_viewport_rect().size.x * 0.5 - 28.0 - SliceUi.line_width(how, SliceUi.body_font(), 19) * 0.5, -36), how, SliceUi.body_font(), 19, SliceUi.IVORY, 5)
 		SliceUi.draw_line(foot, Vector2(0, 20), t, SliceUi.body_font(), 21, SliceUi.IVORY, 5))
 	foot.add_to_group("shows_buttons")
 	_root.add_child(foot)
