@@ -1,8 +1,8 @@
 VANARA @VERSION@ - THE WHOLE MAIN STORY, from the burning grove to the homecoming
 
-1. Double-click "Put Vanara together.bat" once. It makes Vanara.exe from the
-   @PARTS@ part files.
-2. Double-click Vanara.exe. Choose Play, or Continue once you have a
+1. Only if there are part files here: double-click "Put Vanara together.bat"
+   once. It makes Vanara.exe from the @PARTS@ part files.
+2. Double-click the game (.exe). Choose Play, or Continue once you have a
    game under way. When a level ends, the next one is offered. Levels lets you
    begin any level of the game at once, without playing the ones before it.
 

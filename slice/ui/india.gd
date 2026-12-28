@@ -27,16 +27,16 @@ const HOME := [[82.2, 26.8], [83.2, 23.2], [81.8, 19.0], [79.2, 16.2], [76.47, 1
 const BRIDGE := [Vector2(79.44, 9.165), Vector2(79.695, 9.09)]
 ## Names from the Ramayana: words, longitude, latitude, size, over water, turned (degrees).
 const NAMES := {
-	"india": [["Himavat", 81.5, 30.0, 25, false, 12], ["Ganga", 85.6, 24.75, 17, true, 0], ["Yamuna", 77.0, 27.4, 15, true, 35], ["Sarayu", 82.9, 27.75, 15, true, 0],
+	"india": [["Himavat", 81.5, 30.0, 25, false, 12], ["Ganga", 85.6, 24.75, 17, true, 0], ["Yamuna", 77.0, 27.4, 15, true, 35], ["Sarayu", 85.2, 28.0, 15, true, 0],
 		["Chitrakuta", 80.2, 24.6, 15, false, 0], ["Vindhya hills", 76.3, 22.75, 17, false, -4], ["Dandaka forest", 80.9, 20.4, 21, false, 0], ["Panchavati", 73.9, 20.4, 15, false, 0],
-		["Godavari", 77.7, 18.5, 15, true, 10], ["Lanka", 81.2, 4.7, 21, false, 0], ["Ayodhya", 84.1, 26.75, 21, false, 0], ["Kishkindha", 73.1, 14.6, 19, false, 0],
+		["Godavari", 77.7, 18.5, 15, true, 10], ["Lanka", 81.2, 4.7, 21, false, 0], ["Ayodhya", 85.6, 26.55, 21, false, 0], ["Kishkindha", 73.1, 14.6, 19, false, 0],
 		["The Southern Ocean", 69.0, 9.5, 24, true, 0]],
-	"south": [["Kaveri", 78.55, 11.0, 19, true, 0], ["Mahendra", 76.7, 8.55, 19, false, 0], ["Lanka", 80.75, 7.0, 32, false, 0],
-		["Tamraparni", 78.45, 8.45, 16, true, 0], ["The Southern Ocean", 78.6, 6.5, 26, true, 0], ["Kanyakumari", 78.55, 7.85, 16, false, 0]],
+	"south": [["Kaveri", 78.55, 11.0, 19, true, 0], ["Mahendra", 76.7, 8.55, 19, false, 0], ["Lanka", 80.75, 7.35, 32, false, 0],
+		["Tamraparni", 78.45, 8.45, 16, true, 0], ["The Southern Ocean", 78.55, 7.25, 26, true, 0], ["Kanyakumari", 78.55, 7.85, 16, false, 0]],
 	"kishkindha": [["Tungabhadra, the river Pampa", 76.4505, 15.3432, 20, true, 0], ["Kishkindha", 76.4935, 15.3655, 24, false, 0], ["Pampa lake", 76.4475, 15.3585, 18, true, 0]],
 	"bridge": [["Rameswaram", 79.29, 9.335, 21, false, 0], ["Dhanushkodi", 79.36, 9.13, 19, false, 0], ["Mannar", 79.86, 8.93, 19, false, 0], ["Lanka", 80.25, 9.0, 34, false, 0], ["The Bridge of Rama", 79.57, 9.02, 22, true, 14]]}
 ## On the map of all India the places lie close: their signs stand apart, each on a thread.
-const APART := {4: Vector2(-46, -30), 5: Vector2(58, -20), 6: Vector2(-62, -6), 7: Vector2(-40, 34), 8: Vector2(62, -34), 9: Vector2(66, 26), 10: Vector2(76, -4), 11: Vector2(0, -8)}
+const APART := {4: Vector2(-46, -30), 5: Vector2(58, -20), 6: Vector2(-62, -6), 7: Vector2(-40, 34), 8: Vector2(62, -34), 9: Vector2(60, 34), 10: Vector2(78, -14), 11: Vector2(22, 14)}
 
 var chapter := 0
 var reached := 1 ## the chapter where the story stands
@@ -338,7 +338,7 @@ func _sign(n: int) -> void:
 	if n in full:
 		SliceChart.sign_(_ink, at + Vector2(0, -r - 1), 7.0, "lamp")
 	if n == _over and not on or _now == "kishkindha":
-		_words(at + Vector2(0, r + 20), c.name if n != 4 or _now == "kishkindha" else "The four chapters of Kishkindha", 18, SliceUi.RED if on else SliceUi.INK, Color(PAPER, 0.95), 7)
+		_words(at + Vector2(0, -r - 28 if n == 4 and _now == "kishkindha" else r + 20), c.name if n != 4 or _now == "kishkindha" else "The four chapters of Kishkindha", 18, SliceUi.RED if on else SliceUi.INK, Color(PAPER, 0.95), 7)
 
 
 ## One picture, and the part of it that is seen.
