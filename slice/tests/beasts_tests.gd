@@ -1,7 +1,7 @@
 extends "res://slice/tests/doors_tests.gd"
 ## Plays The Chained Sea Beasts (puzzle pieces "bay" and "beast", slice/bay.gd) as a person would: empties the bay,
 ## runs out, strikes the rings, climbs a rock, calls the wave.
-##   tools/check.sh beasts      ("look" with a screen: pictures of each bay)
+##   tools/check.sh beasts:c4_57_sea_beasts      (EXTRA="leg=3" plays only one of the four bays; "look" with a screen: pictures of each bay)
 
 const LEVEL := "c4_57_sea_beasts"
 var tide: SliceBay
@@ -33,6 +33,23 @@ func run(from: Node, level: SliceLevel) -> void:
 			t._check(q.y > -5.6 and q.y < -2.8, "  its ring stands at %.1f" % q.y)
 	for b in lv.plan.d.stacks:
 		t._check(lv.height_at(b[0], b[1]) > -2.4, "the rock at %.0f, %.0f stands high: %.1f" % [b[0], b[1], lv.height_at(b[0], b[1])])
+	var only := 0
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("leg="):
+			only = int(a.substr(4))
+	const BEFORE := [[], ["look", "first"], ["wave"], ["bay"]]
+	for i in 4:
+		if only in [0, i + 1]:
+			await call("_leg%d" % (i + 1))
+		elif i + 1 < only:
+			for m in lv.missions:
+				if m.id in BEFORE[i + 1]:
+					m._finish()
+			await _secs(0.3)
+	t._done()
+
+
+func _leg1() -> void:
 	# 1
 	await _at(-6, 46)
 	await _call()
@@ -52,6 +69,9 @@ func run(from: Node, level: SliceLevel) -> void:
 	t._check(h.hp >= had, "and does not touch him on the rock")
 	t._check(absf(SliceCountry.WATER + 1.9) < 0.1 and tide.out.is_empty(), "the sea stands as before: %.1f" % SliceCountry.WATER)
 	await _secs(4.0)
+
+
+func _leg2() -> void:
 	# 2
 	await _at(-1, 82)
 	await _secs(1.0)
@@ -74,6 +94,9 @@ func run(from: Node, level: SliceLevel) -> void:
 			d.die(Vector3.ZERO)
 	await _secs(2.0)
 	t._check(lv.is_done("wave"), "the beach is won")
+
+
+func _leg3() -> void:
 	# 3: both in one tide or in two; here caught by the wave between them
 	await _secs(2.0)
 	await _at(-8, 140)
@@ -82,7 +105,7 @@ func run(from: Node, level: SliceLevel) -> void:
 	h.hp = 100.0
 	await _walk(-40, 146)
 	h.hp = 100.0
-	had = h.hp
+	var had := h.hp
 	_raw = true
 	await _call()
 	await _secs(6.0)
@@ -90,13 +113,16 @@ func run(from: Node, level: SliceLevel) -> void:
 	t._check(h.hp < had, "whoever stands on the sea floor is thrown over by the wave: %.0f" % h.hp)
 	t._check(lv.pieces.is_on("b2") and not lv.pieces.is_on("b3") and not lv.is_done("bay"), "one is free, the other waits")
 	await _secs(3.0)
-	await _at(-8, 145)
+	await _at(-8, 153) # past the rock in the middle
 	await _call()
-	secs = await _break(lv.pieces.of("b3"))
+	var secs := await _break(lv.pieces.of("b3"))
 	await _at(-35, 145)
 	await _call()
 	await _secs(6.0)
-	t._check(lv.is_done("bay"), "then the other (%.0f s left)" % secs)
+	t._check(lv.is_done("bay"), "then the other (%.0f s left, %d rings broken)" % [secs, lv.pieces.of("b3").broken])
+
+
+func _leg4() -> void:
 	# 4
 	await _secs(2.0)
 	await _at(0, 178)
@@ -105,7 +131,7 @@ func run(from: Node, level: SliceLevel) -> void:
 		if is_instance_valid(d) and not d.dead:
 			d.die(Vector3.ZERO)
 	await _secs(2.0)
-	t._check(lv.is_done("keepers"), "the last guard is beaten")
+	t._check(lv.is_done("keepers"), "the last guard is beaten: %s" % str(lv.demons.filter(func(d): return not d.dead).map(func(d): return d.position)))
 	var b4: Dictionary = lv.pieces.of("b4")
 	var tides := 0
 	while not b4.on and tides < 5:
@@ -117,9 +143,8 @@ func run(from: Node, level: SliceLevel) -> void:
 			await _at(-28, 184)
 			await _call()
 		await _secs(9.0)
-	t._check(b4.on and tides in [2, 3], "the largest is free after %d tides" % tides)
+	t._check(b4.on and tides in [2, 3], "the largest is free after %d tides, %d rings broken" % [tides, b4.broken])
 	t._check(lv.is_done("great"), "and the step is done")
-	t._done()
 
 
 var _raw := false ## his wounds are left as they are
@@ -127,8 +152,9 @@ var _raw := false ## his wounds are left as they are
 
 func _secs(s: float) -> void:
 	if not _raw:
-		return await super._secs(s)
-	await t._frames(int(s * 60.0))
+		await super._secs(s)
+	else:
+		await t._frames(int(s * 60.0))
 
 
 func _call() -> void:
@@ -152,6 +178,8 @@ func _break(p: Dictionary) -> float:
 			h.facing = atan2(spot.x - h.position.x, spot.z - h.position.z)
 			await _secs(0.45) # one light blow
 			tide.struck(h, SliceMoves.M.values()[0])
+		if not r.off:
+			print("  not broken: ring at %s, he stands at %s, wanted %s, %d hits" % [spot, h.position, by, r.hits])
 		if tide.coming:
 			return 0.0
 	return tide.left()
@@ -162,7 +190,10 @@ func _round(p: Dictionary, to: Vector3) -> void:
 	var a: Vector3 = (h.position - p.at as Vector3).rotated(Vector3.UP, -p.yaw)
 	var b: Vector3 = (to - p.at as Vector3).rotated(Vector3.UP, -p.yaw)
 	var s: float = p.d.size
-	if a.x * b.x < 0.0 and absf(a.z) < 5.0 * s:
+	if absf(a.x) < 2.9 * s and absf(a.z) > 3.4 * s: # before its nose: first to the side he wants
+		var q: Vector3 = p.at + Vector3(b.x, 0, signf(a.z) * maxf(absf(a.z), 5.2 * s)).rotated(Vector3.UP, p.yaw)
+		await _walk(q.x, q.z)
+	elif a.x * b.x < 0.0 and absf(a.z) < 5.0 * s:
 		var end := 5.2 * s if a.z + b.z > 0.0 else -5.2 * s
 		for x in [a.x, b.x]:
 			var q: Vector3 = p.at + Vector3(x, 0, end).rotated(Vector3.UP, p.yaw)

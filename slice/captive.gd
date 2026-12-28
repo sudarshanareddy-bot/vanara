@@ -11,6 +11,7 @@ var lv: SliceLevel
 var size := 1.0
 var free := false
 var gone := false
+var still := false ## only a shape in the level builder
 var out := Vector3.LEFT ## which way the open sea lies
 var _t := randf() * 9.0
 var _age := 0.0
@@ -72,7 +73,7 @@ func go(way: Vector3) -> void:
 
 
 func _process(dt: float) -> void:
-	if gone or lv.hero == null or lv.mode != "play" or not free and global_position.distance_to(lv.hero.position) > 90.0:
+	if gone or still or not is_instance_valid(lv.hero) or lv.mode != "play" or not free and global_position.distance_to(lv.hero.position) > 90.0:
 		return
 	_t += dt
 	if not free:

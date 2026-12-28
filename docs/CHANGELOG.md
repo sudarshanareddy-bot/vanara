@@ -2,6 +2,13 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
+## 0.50.0, "Sea Beasts", 29 December: The Chained Sea Beasts
+- NEW LEVEL, The Chained Sea Beasts (chapter 8, the Ocean), played before the fight with the Makara, which now grows out of it. Four bays: the first beast seen from the side; rakshasas who follow onto the sea floor and are taken by the wave; two beasts on two heights, from above; the largest, four rings in two tides, low behind him.
+- `slice/bay.gd`: Saagara empties a whole bay. Pressed once, the sea draws back and stands as a wall at its mouth; pressed again, or when the time is over, it comes in as one wave. Broken rings stay broken. New builder pieces: "Bay the sea can leave" and "Chained sea beast".
+- `slice/captive.gd`: the beast, a timingila, the great fish of the old books. No picture of it was approved by Reddy yet.
+- My choices: four beasts, not three as in the plan, because choosing which comes first needs two in one bay; whoever is caught by the wave loses some health and is not killed; the chains are our invention.
+- Written by `tools/builder_levels/sea_beasts.py`. Check: `tools/check.sh beasts:c4_57_sea_beasts`.
+
 ## 0.49.0, "Camera Distance", 29 December: the player chooses how close the camera stands
 Reddy: "the camera angle remains the same, just how close or far the camera is should be changeable in the settings".
 - Settings, Picture: a slider "Camera distance"; 50 is the usual one. It is kept, and the land behind the pause menu shows it at once.

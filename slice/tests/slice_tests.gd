@@ -85,6 +85,9 @@ func _ready() -> void:
 	if "part=doors" in only: # with levels=<a folder with a copy of the level>
 		await load("res://slice/tests/doors_tests.gd").new().run(self, lv)
 		return
+	if "part=beasts" in only:
+		await load("res://slice/tests/beasts_tests.gd").new().run(self, lv)
+		return
 	if "part=zoom" in only:
 		await load("res://slice/tests/zoom_tests.gd").new().run(self, lv)
 		return

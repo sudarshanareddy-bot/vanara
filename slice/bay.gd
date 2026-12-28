@@ -184,7 +184,7 @@ static func make(all_: SlicePieces, p: Dictionary, n: Node3D) -> void:
 	var fish := SliceCaptive.new(all_.lv, s)
 	fish.position = Vector3(0, 0.78 * s, 0)
 	n.add_child(fish)
-	fish.set_process(not all_.ghost)
+	fish.still = all_.ghost
 	p.merge({"fish": fish, "rings": [], "broken": 0, "says": 0.0})
 	var iron := all_._solid(Color(0.13, 0.11, 0.10), 0.8, 0.45)
 	var link := TorusMesh.new()

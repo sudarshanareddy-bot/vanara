@@ -149,7 +149,7 @@ func _fade() -> void:
 
 ## In a straight line at his running pace; what is in the way stops him.
 func _walk(x: float, z: float) -> void:
-	for i in 300:
+	for i in 600:
 		var way := (Vector3(x, 0, z) - h.position) * Vector3(1, 0, 1)
 		if way.length() < 0.25:
 			return

@@ -109,7 +109,7 @@ func _pieces(d: Dictionary) -> void:
 			_tell(true, "Something opens \"%s\", and there is no such thing" % to)
 	for p in d.pieces:
 		var says := SliceThings._piece_name(p)
-		if not _on_land(p.at):
+		if p.kind != "beast" and not _on_land(p.at):
 			_tell(true, "%s lies outside the land" % says, p.at)
 		if p.kind in ["gate", "door"] and not opened.has(p.id):
 			_tell(false, "Nothing opens this: %s. Choose a plate, a lever or a camp, press Opens, and click it" % says, p.at)
@@ -119,6 +119,8 @@ func _pieces(d: Dictionary) -> void:
 			_tell(true, "%s needs %s, and this level gives him %s" % [says, SliceGifts.title(BY[p.kind]), SliceGifts.title(d.gift)], p.at)
 		if p.kind == "fire" and not p.lit and not opened.has(p.id) and d.gift is String and d.gift != "" and d.gift != "agni" and not p.get("opens", []).is_empty():
 			_tell(true, "%s must be lit with Agni's fire, and this level gives him %s" % [says, SliceGifts.title(d.gift)], p.at)
+		if p.kind == "beast" and not d.pieces.any(func(q): return q.kind == "bay" and Vector2(p.at[0] - q.at[0], p.at[1] - q.at[1]).length() < maxf(q.far, q.wide)):
+			_tell(true, "The chained beast lies in no bay, so the sea never leaves it. Place a bay on the shore before it", p.at)
 		if p.kind == "boat":
 			for q in [p.at, p.to]:
 				if lv.height_at(q[0], q[1]) > SliceCountry.WATER - 0.3:
