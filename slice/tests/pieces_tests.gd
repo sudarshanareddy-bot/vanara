@@ -10,7 +10,7 @@ var lv: SliceLevel
 func run(from: Node, level: SliceLevel) -> void:
 	t = from
 	main = from.main
-	SlicePlan.dir = "user://pieces_levels/"
+	SlicePlan.dir = "user://pieces_levels_%d/" % OS.get_process_id()
 	if not _playing:
 		_wipe(SlicePlan.dir)
 		SliceDesk.by_itself = true

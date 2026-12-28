@@ -126,6 +126,13 @@ func _press(a: String, long := 3) -> void:
 	await t._frames(3)
 
 
+## With the powers of a level of one's own the button only begins the aiming, and a blow lets it go.
+func _gift() -> void:
+	await _press("s_gift", 2)
+	if lv.gifts is SlicePowers and lv.gifts.aim.on:
+		await _press("s_attack", 2)
+
+
 func _steer(p: Vector3) -> void:
 	var v := (p - h.position) * Vector3(1, 0, 1)
 	var right := v.normalized().dot(Vector3(-1, 0, 1).normalized())
@@ -449,11 +456,11 @@ func _do(m: SliceTask) -> void:
 			await _go(m._at(m.d.entry), 1.5)
 			while not m.done and lv.elapsed < limit:
 				var open: float = lv.sea.gap(4.0)
-				if h.mover.grounded() and open < 1.0 and not m.arm(m._metre(h.position) + 1.0).is_empty() and lv.gifts.wait.get("ocean", 0.0) <= 0.0:
+				if h.mover.grounded() and open < 1.0 and (lv.sea.lane.is_empty() or lv.sea.lane.age > 1.0) and not m.arm(m._metre(h.position) + 0.1).is_empty() and lv.gifts.wait.get("ocean", 0.0) <= 0.0:
 					lv.using_pad = true
 					h.facing = atan2(m._ahead.x, m._ahead.z)
-					await _press("s_gift")
-				if open > 1.0 or m.arm(m._metre(h.position) + 1.0).is_empty():
+					await _gift()
+				if open > 1.0 or m.arm(m._metre(h.position) + 0.1).is_empty():
 					var on: Vector3 = m._along(m._metre(h.position) + 4.0, 0.0 if lv.sea.lane.is_empty() else m._aside(Vector3(lv.sea.lane.at.x, 0, lv.sea.lane.at.y)))
 					_steer(on)
 				else:
@@ -508,7 +515,7 @@ func _span(m: SliceSpan) -> void:
 				await t._frames(1)
 				if h.mover.vel.y < -2.0:
 					break
-			await _press("s_gift", 2)
+			await _gift()
 			while not h.mover.grounded():
 				await t._frames(1)
 			if h.position.y < m._top - 1.0:
@@ -585,7 +592,7 @@ func _marks(m: SliceTask, limit: float) -> void:
 					if i in m.got:
 						break
 					h.facing = atan2(n.position.x - h.position.x, n.position.z - h.position.z)
-					await _press("s_gift", 2)
+					await _gift()
 					await t._frames(15)
 			elif m.d.hold > 0.0:
 				Input.action_press("s_interact")

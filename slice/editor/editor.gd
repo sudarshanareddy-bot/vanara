@@ -761,6 +761,13 @@ func place(at: Vector2, again := false) -> void:
 	if not again and not easy: # such things are placed many at a time
 		take("")
 	done(got)
+	if tool.begins_with("step:") or got.begins_with("tasks/"): # all that belongs to a step has room too
+		var room: Dictionary = d.land.duplicate(true)
+		for q in things:
+			if q.key.begins_with(got + "/"):
+				make_room(q.at())
+		if room != d.land:
+			done(got)
 
 
 ## A path that was only begun is taken away again.

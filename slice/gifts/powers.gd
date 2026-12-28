@@ -92,6 +92,8 @@ func buttons(h: SliceHero, dt: float) -> void:
 		return
 	if now() == "garuda" or now() == "ashvins" and is_instance_valid(twin):
 		use(h) # at once: up into the air, or change places
+	elif now() == "vayu" and not silent and h.mover.state == "air" and lv.missions.any(func(m): return m is SliceSpan and m.above(h.position)):
+		super.use(h) # over a broken bridge there is no time to aim: the wind carries him
 	elif silent:
 		lv.hud.toast("The gods are silent")
 	else:
