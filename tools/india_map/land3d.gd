@@ -68,9 +68,18 @@ func _initialize() -> void:
 	_run.call_deferred()
 
 
+## Beyond its edge the land goes on as its own mirror image. The outermost dots are left out too:
+## the drawn ground has a false beach there. Gives 0 to 1.
+func folded(a: float, whole: float) -> float:
+	const RIM := 36.0
+	a = RIM + absf(a - RIM)
+	a = whole - RIM - absf(whole - RIM - a)
+	return clampf(a / whole, 0.0, 1.0)
+
+
 func height(x: float, y: float) -> float:
-	var u: float = clampf(x / land.wide, 0.0, 1.0) * (land.cols - 1)
-	var v: float = clampf(y / land.tall, 0.0, 1.0) * (land.rows - 1)
+	var u: float = folded(x, land.wide) * (land.cols - 1)
+	var v: float = folded(y, land.tall) * (land.rows - 1)
 	var i := mini(int(u), int(land.cols) - 2)
 	var j := mini(int(v), int(land.rows) - 2)
 	var w := int(land.cols)
@@ -98,13 +107,15 @@ func _run() -> void:
 	view.positional_shadow_atlas_size = 0
 	var whole := Vector2i(int(o.size.get_slice("x", 0)), int(o.size.get_slice("x", 1)))
 	var parts := Vector2i(ceili(whole.x / float(o.piece.get_slice("x", 0))), ceili(whole.y / float(o.piece.get_slice("x", 1)))) # piece by piece: a slow machine can do it too
-	view.size = Vector2i(ceili(float(whole.x) / parts.x), ceili(float(whole.y) / parts.y))
+	var part := Vector2i(ceili(float(whole.x) / parts.x), ceili(float(whole.y) / parts.y))
+	const BORDER := 32 ## taken round every piece and cut off again: the shading is wrong at the rim
+	view.size = part + Vector2i(BORDER, BORDER) * 2
 	root.add_child(view)
 	RenderingServer.directional_shadow_atlas_set_size(4096, true)
 	RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_HIGH)
 	_light(view)
 	_ground(view, from)
-	_things(view, seen.grow(120.0))
+	_things(view, seen.grow(300.0))
 	var cam := Camera3D.new()
 	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
 	cam.far = 400.0
@@ -115,7 +126,7 @@ func _run() -> void:
 	cam.size = view.size.y * dots * DOT
 	for j in parts.y:
 		for i in parts.x:
-			var c: Vector2 = seen.position + (Vector2(i, j) + Vector2(0.5, 0.5)) * Vector2(view.size) * dots
+			var c: Vector2 = seen.position + (Vector2(i, j) + Vector2(0.5, 0.5)) * Vector2(part) * dots
 			var mid := Vector3(c.x * DOT, 0.0, c.y * DOT / cos(LEAN))
 			cam.look_at_from_position(mid + Vector3(0, cos(LEAN), sin(LEAN)) * 160.0, mid, Vector3(0, 0, -1))
 			for k in 2:
@@ -123,7 +134,7 @@ func _run() -> void:
 			await RenderingServer.frame_post_draw
 			var im := view.get_texture().get_image()
 			im.convert(Image.FORMAT_RGB8)
-			picture.blit_rect(im, Rect2i(Vector2i.ZERO, view.size), Vector2i(i, j) * view.size)
+			picture.blit_rect(im, Rect2i(Vector2i(BORDER, BORDER), part), Vector2i(i, j) * part)
 		print("row ", j + 1, " of ", parts.y)
 	var n := int(o.tiles) ## cut into n x n pieces beside the whole one, for when it is seen from very near
 	for k in n * n:
@@ -164,7 +175,7 @@ func _light(view: Node) -> void:
 
 
 func _ground(view: Node, from: String) -> void:
-	const SKIRT := 14 ## rows beyond the edge, so that no sky shows under high ground
+	const SKIRT := 80 ## rows beyond the edge, so that no sky shows under high ground
 	var cols := int(land.cols) + SKIRT * 2
 	var rows := int(land.rows) + SKIRT * 2
 	var st := SurfaceTool.new()
@@ -172,7 +183,7 @@ func _ground(view: Node, from: String) -> void:
 	for j in rows:
 		for i in cols:
 			var at := Vector2(float(i - SKIRT) / (int(land.cols) - 1), float(j - SKIRT) / (int(land.rows) - 1))
-			st.set_uv(at.clamp(Vector2.ZERO, Vector2.ONE))
+			st.set_uv(Vector2(folded(land.wide * at.x, land.wide), folded(land.tall * at.y, land.tall)))
 			st.add_vertex(place(land.wide * at.x, land.tall * at.y))
 	for j in rows - 1:
 		for i in cols - 1:
@@ -200,7 +211,11 @@ func _ground(view: Node, from: String) -> void:
 
 func _things(view: Node, seen: Rect2) -> void:
 	var sorts := {}
-	for t in land.things:
+	var all: Array = land.things.duplicate()
+	for t in land.things: # high ground at the lower edge shows what lies beyond it
+		if t[2] > land.tall - 300.0 and (t[0].begins_with("k_") or t[0].begins_with("boulder")):
+			all.append([t[0], t[1], 2.0 * land.tall - t[2], t[3], t[4]])
+	for t in all:
 		if seen.has_point(Vector2(t[1], t[2])):
 			sorts.get_or_add("%s %d %d" % [t[0], int(t[1] / 320.0), int(t[2] / 320.0)], []).append(t) # in patches, so that only what is seen is drawn
 	var stone := ShaderMaterial.new()
