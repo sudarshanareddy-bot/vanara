@@ -9,6 +9,7 @@ Newest first. One entry for each round of work. "My choice" marks what Claude de
 - A basin that does not stay full shows cracks, more the faster it leaks, and one sees the water sink. Streams fall before a cliff, not through it.
 - My choices: no water wheels (a full basin does their work); Jambavan, Hanuman, Laghu and Chapala are the thirsty party; the great basin needs four clouds during three waves; nobody dies of thirst, there is no clock.
 - On the map, Rameswaram, The Bridge of Rama, Mahendra and Lanka are hidden until the story comes there.
+- After the build "Falling Water 1" (not in it): finer cracks and wet spots on leaking basins; streams keep a little farther from the rock at a cliff's edge. Still open: hard corners where dry streams meet, a cut line in the foam where two streams join.
 - Check: `EXTRA=leg=2 tools/check.sh falling:c2_195_falling_water` (4 legs).
 
 ## 0.50.0, "Sea Beasts 2", 29 December: The Chained Sea Beasts

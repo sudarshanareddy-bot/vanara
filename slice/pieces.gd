@@ -420,8 +420,8 @@ func _make_basin(p: Dictionary, n: Node3D, _d: Dictionary) -> void:
 		var n_cracks := clampi(roundi(24.0 / maxf(_d.stay, 1.0)), 1, 5)
 		for i in n_cracks:
 			var a := -PI / 2 + (i - (n_cracks - 1) * 0.5) * 0.5
-			_part(n, _box(0.13, 0.95, 0.12), _solid(Color(0.03, 0.025, 0.02)), Vector3(cos(a) * 1.86, 0.45, sin(a) * 1.86), Vector3(0, PI / 2 - a, 0.18 - 0.36 * (i % 2)))
-			_part(n, _rod(0.5, 0.03, 0.5, 8), _solid(Color(0.09, 0.07, 0.05), 0.0, 0.3), Vector3(cos(a) * 2.3, 0.05, sin(a) * 2.3))
+			_part(n, _box(0.05, 0.62, 0.06), _solid(Color(0.10, 0.08, 0.06)), Vector3(cos(a) * 1.83, 0.55, sin(a) * 1.83), Vector3(0, PI / 2 - a, 0.18 - 0.36 * (i % 2)))
+			_part(n, _rod(0.34, 0.02, 0.38, 14), _solid(Color(0.17, 0.12, 0.09), 0.0, 0.55), Vector3(cos(a) * 2.1, 0.03, sin(a) * 2.1))
 	_solid_box(p, Vector2(1.6, 1.6), -0.5, 0.7)
 
 
@@ -462,7 +462,7 @@ func _strip(p: Dictionary, to: Vector3, wide: float, over: float) -> ArrayMesh:
 			var q := flat * k + side * s
 			var y := lv.height_at(from.x + q.x, from.z + q.z)
 			var top := y
-			for near in [flat.normalized() * 0.6, flat.normalized() * -0.6, side * 0.5, side * -0.5]: # down a cliff it falls before the rock, not through it
+			for near in [flat.normalized() * 0.6, flat.normalized() * -0.6, flat.normalized() * 1.0, flat.normalized() * -1.0, side * 0.5, side * -0.5]: # down a cliff it falls before the rock, not through it
 				top = maxf(top, lv.height_at(from.x + q.x + near.x, from.z + q.z + near.z))
 			st.append(Vector3(q.x, (top if top - y > 0.35 else y) - from.y + over, q.z))
 			uv.append(Vector2(j / 6.0, k * flat.length()))

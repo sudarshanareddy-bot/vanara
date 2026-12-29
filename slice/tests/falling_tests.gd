@@ -110,7 +110,7 @@ func _above() -> void:
 		await _secs(0.5)
 		secs += 0.5
 	t._check(lv.is_done("river"), "the river reaches the search party after %.0f s" % secs)
-	t._check(["c1", "c2", "c3", "x1", "x3", "b1", "b2", "b4", "w4", "w3"].all(lv.pieces.is_on), "and the whole fall runs")
+	t._check(["c1", "c2", "c3", "x1", "x3", "b1", "b2", "w1", "w2", "b4", "w4", "w3"].all(lv.pieces.is_on), "and the whole fall runs")
 	# the talk, and the end
 	await _at(1, 3.5)
 	secs = 0.0
