@@ -592,7 +592,8 @@ static func _piece(out: Array, d: Dictionary, k: int) -> void:
 		"beast": props += [num("How large", p, "size", 0.6, 2.5, 0.1), num("Rings", p, "rings", 1, 6, 1), num("Blows for each ring", p, "blows", 1, 8, 1)]
 		"dark": props.append(num("How wide", p, "wide", 3.0, 40.0, 0.5, " m"))
 		"cave": props += [num("How wide", p, "wide", 8.0, 24.0, 0.5, " m"), num("How high", p, "high", 6.0, 16.0, 0.5, " m"), num("Width of its mouth", p, "door", 3.0, 9.0, 0.5, " m")]
-		"bed": props.append(num("How wide", p, "wide", 1.0, 10.0, 0.5, " m"))
+		"basin": props += [num("Clouds it takes to fill", p, "pours", 1, 8, 1), tick("Rain alone is lost here", p, "thirsty")]
+		"bed": props += [num("How wide", p, "wide", 1.0, 10.0, 0.5, " m"), num("How fast the water runs", p, "pace", 1.0, 12.0, 0.5, " m/s"), tick("Rain alone is lost here", p, "thirsty")]
 		"root": props.append(num("How high its other end is", p, "high", 0.0, 14.0, 0.5, " m"))
 		"sign": props.append(text("What it says", p, "says"))
 		"chest":

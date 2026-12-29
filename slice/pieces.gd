@@ -61,8 +61,8 @@ const FIRST := {
 	"fire": {"look": "campfire", "lit": false, "stay": -1.0},
 	"veil": {"wide": 5.0, "stay": -1.0},
 	"spring": {"stay": -1.0},
-	"basin": {"stay": -1.0},
-	"bed": {"to": [], "wide": 3.0, "stay": -1.0},
+	"basin": {"stay": -1.0, "pours": 1, "thirsty": false}, ## pours: clouds it takes. thirsty: rain alone is lost, only running water fills it
+	"bed": {"to": [], "wide": 3.0, "stay": -1.0, "pace": 6.0, "thirsty": false}, ## pace: metres a second the water runs
 	"root": {"to": [], "high": 4.0, "stay": -1.0},
 	"smoke": {"wide": 6.0, "deep": 3.0, "stay": 25.0},
 	"gate": {"wide": 4.0, "stay": 0.0},
@@ -415,7 +415,13 @@ func _make_basin(p: Dictionary, n: Node3D, _d: Dictionary) -> void:
 	p.mat = SliceDownpour.water()
 	p.node = _part(n, _rod(1.55, 0.04, 1.55, 20), p.mat, Vector3(0, 0.68, 0))
 	p.node.visible = false
-	p.merge({"full": 0.0, "goes": false, "wet": 0.0})
+	p.merge({"full": 0.0, "goes": false, "wet": 0.0, "cap": 0.0})
+	if _d.stay >= 0.0: # cracked: the sooner it is empty, the more cracks, and each has a dark wet foot
+		var n_cracks := clampi(roundi(24.0 / maxf(_d.stay, 1.0)), 1, 5)
+		for i in n_cracks:
+			var a := -PI / 2 + (i - (n_cracks - 1) * 0.5) * 0.5
+			_part(n, _box(0.13, 0.95, 0.12), _solid(Color(0.03, 0.025, 0.02)), Vector3(cos(a) * 1.86, 0.45, sin(a) * 1.86), Vector3(0, PI / 2 - a, 0.18 - 0.36 * (i % 2)))
+			_part(n, _rod(0.5, 0.03, 0.5, 8), _solid(Color(0.09, 0.07, 0.05), 0.0, 0.3), Vector3(cos(a) * 2.3, 0.05, sin(a) * 2.3))
 	_solid_box(p, Vector2(1.6, 1.6), -0.5, 0.7)
 
 
@@ -723,12 +729,22 @@ func lit(path: Array, at: Vector3, r: float) -> void:
 
 ## Varuna's rain fell here: basins fill, dead streams run, roots grow.
 func rained(at: Vector3, r: float) -> void:
+	var lost := false
+	var kept := false
 	for p in list:
 		var here: Vector3 = p.at
 		if p.kind == "bed":
 			here = Geometry3D.get_closest_point_to_segment(Vector3(at.x, p.at.y, at.z), p.at, p.at + Vector3(p.end.x, 0, p.end.z))
 		if p.kind in ["basin", "bed", "root"] and Vector2(here.x - at.x, here.z - at.z).length() < r + 0.6 and absf(here.y - at.y) < 5.0:
+			if p.d.get("thirsty", false):
+				lost = lost or not p.on
+				continue
+			kept = true
+			if p.kind == "basin":
+				p.cap = minf(1.0, p.cap + 1.0 / maxf(p.d.pours, 1.0))
 			p.goes = true
+	if lost and not kept:
+		lv.hud.toast("The cursed ground drinks the rain. Only running water gets through", true)
 
 
 ## Agni's fire.
@@ -947,29 +963,35 @@ func _tick_spring(spring: Dictionary, dt: float) -> void:
 func _fill(p: Dictionary, dt: float, secs: float) -> void:
 	if p.asked:
 		p.goes = true
+		if p.has("cap"):
+			p.cap = 1.0
+	var cap: float = p.get("cap", 1.0)
 	if p.goes:
 		if p.full == 0.0:
 			lv.audio.play_at("ignite", p.at, -3.0, 0.6)
-		p.full = minf(1.0, p.full + dt / secs)
-		if p.full >= 1.0:
+		p.full = maxf(p.full, minf(cap, p.full + dt / secs))
+		if p.full >= cap - 0.001:
 			p.goes = false
 			p.held = p.d.stay if p.d.stay >= 0.0 else INF
 	elif p.full > 0.0:
 		p.held -= dt
 		if p.held <= 0.0:
 			p.full = maxf(0.0, p.full - dt * 0.4)
+			if p.full <= 0.0 and p.has("cap"):
+				p.cap = 0.0
 	p.on = p.full > 0.97
 	p.node.visible = p.full > 0.02
 
 
 func _tick_basin(p: Dictionary, dt: float) -> void:
 	_fill(p, dt, 2.6)
-	p.node.position.y = 0.66 + 0.24 * p.full
+	var left: float = clampf(p.held / p.d.stay, 0.0, 1.0) if p.d.stay > 0.0 and not p.goes and p.full >= 0.97 else 1.0
+	p.node.position.y = 0.66 + 0.24 * p.full * (0.25 + 0.75 * left) # one sees it leak
 	p.mat.set_shader_parameter("full", 1.0)
 
 
 func _tick_bed(p: Dictionary, dt: float) -> void:
-	_fill(p, dt, maxf(p.end.length() / 6.0, 1.0))
+	_fill(p, dt, maxf(p.end.length() / maxf(p.d.pace, 0.5), 1.0))
 	p.mat.set_shader_parameter("full", p.full)
 
 

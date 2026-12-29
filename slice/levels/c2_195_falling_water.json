@@ -1,0 +1,1499 @@
+{
+ "format": 1,
+ "name": "The Falling Water",
+ "kicker": "VARUNA, LORD OF THE RAIN",
+ "intro": "The search party is dying of thirst in a forest that swallows every drop of rain. Above them stands a cliff where a river once came down.",
+ "goal": "Bring the water down to the search party",
+ "chapter": 5,
+ "source": "Side story: the dry forest is in Valmiki (Kishkindha Kanda 48), the waterfall is our invention",
+ "gift": "varuna",
+ "realm": "cursed",
+ "seed": 63,
+ "land": {
+  "middle": [
+   0,
+   58
+  ],
+  "half": [
+   34,
+   80
+  ]
+ },
+ "start": [
+  0,
+  -5
+ ],
+ "trail": [
+  [
+   0,
+   -6,
+   0,
+   30,
+   9
+  ],
+  [
+   0,
+   30,
+   0,
+   52,
+   11
+  ],
+  [
+   0,
+   52,
+   0,
+   100,
+   19
+  ],
+  [
+   0,
+   100,
+   0,
+   122,
+   15
+  ]
+ ],
+ "sky": {
+  "time": "day",
+  "weather": "clouds",
+  "changes": []
+ },
+ "shape": [
+  {
+   "do": "flat",
+   "wide": 24.0,
+   "high": 0.0,
+   "way": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     140
+    ]
+   ]
+  },
+  {
+   "do": "cliff",
+   "wide": 13.0,
+   "high": 3.5,
+   "way": [
+    [
+     -44,
+     44.5
+    ],
+    [
+     44,
+     44.5
+    ],
+    [
+     44,
+     55.5
+    ],
+    [
+     -44,
+     55.5
+    ],
+    [
+     -44,
+     66.5
+    ],
+    [
+     44,
+     66.5
+    ],
+    [
+     44,
+     77.5
+    ],
+    [
+     -44,
+     77.5
+    ],
+    [
+     -44,
+     88.5
+    ],
+    [
+     44,
+     88.5
+    ],
+    [
+     44,
+     99.5
+    ],
+    [
+     -44,
+     99.5
+    ],
+    [
+     -44,
+     110.5
+    ],
+    [
+     44,
+     110.5
+    ],
+    [
+     44,
+     121.5
+    ],
+    [
+     -44,
+     121.5
+    ],
+    [
+     -44,
+     132.5
+    ],
+    [
+     44,
+     132.5
+    ],
+    [
+     44,
+     143.5
+    ],
+    [
+     -44,
+     143.5
+    ],
+    [
+     -44,
+     154.5
+    ],
+    [
+     44,
+     154.5
+    ]
+   ]
+  },
+  {
+   "do": "cliff",
+   "wide": 13.0,
+   "high": 4.0,
+   "way": [
+    [
+     -44,
+     68.5
+    ],
+    [
+     44,
+     68.5
+    ],
+    [
+     44,
+     79.5
+    ],
+    [
+     -44,
+     79.5
+    ],
+    [
+     -44,
+     90.5
+    ],
+    [
+     44,
+     90.5
+    ],
+    [
+     44,
+     101.5
+    ],
+    [
+     -44,
+     101.5
+    ],
+    [
+     -44,
+     112.5
+    ],
+    [
+     44,
+     112.5
+    ],
+    [
+     44,
+     123.5
+    ],
+    [
+     -44,
+     123.5
+    ],
+    [
+     -44,
+     134.5
+    ],
+    [
+     44,
+     134.5
+    ],
+    [
+     44,
+     145.5
+    ],
+    [
+     -44,
+     145.5
+    ],
+    [
+     -44,
+     156.5
+    ],
+    [
+     44,
+     156.5
+    ]
+   ]
+  },
+  {
+   "do": "cliff",
+   "wide": 13.0,
+   "high": 4.0,
+   "way": [
+    [
+     -44,
+     75.5
+    ],
+    [
+     44,
+     75.5
+    ],
+    [
+     44,
+     86.5
+    ],
+    [
+     -44,
+     86.5
+    ],
+    [
+     -44,
+     97.5
+    ],
+    [
+     44,
+     97.5
+    ],
+    [
+     44,
+     108.5
+    ],
+    [
+     -44,
+     108.5
+    ],
+    [
+     -44,
+     119.5
+    ],
+    [
+     44,
+     119.5
+    ],
+    [
+     44,
+     130.5
+    ],
+    [
+     -44,
+     130.5
+    ],
+    [
+     -44,
+     141.5
+    ],
+    [
+     44,
+     141.5
+    ],
+    [
+     44,
+     152.5
+    ],
+    [
+     -44,
+     152.5
+    ],
+    [
+     -44,
+     163.5
+    ],
+    [
+     44,
+     163.5
+    ]
+   ]
+  },
+  {
+   "do": "cliff",
+   "wide": 13.0,
+   "high": 3.5,
+   "way": [
+    [
+     -44,
+     82.5
+    ],
+    [
+     44,
+     82.5
+    ],
+    [
+     44,
+     93.5
+    ],
+    [
+     -44,
+     93.5
+    ],
+    [
+     -44,
+     104.5
+    ],
+    [
+     44,
+     104.5
+    ],
+    [
+     44,
+     115.5
+    ],
+    [
+     -44,
+     115.5
+    ],
+    [
+     -44,
+     126.5
+    ],
+    [
+     44,
+     126.5
+    ],
+    [
+     44,
+     137.5
+    ],
+    [
+     -44,
+     137.5
+    ],
+    [
+     -44,
+     148.5
+    ],
+    [
+     44,
+     148.5
+    ],
+    [
+     44,
+     159.5
+    ],
+    [
+     -44,
+     159.5
+    ]
+   ]
+  },
+  {
+   "do": "cliff",
+   "wide": 13.0,
+   "high": 4.5,
+   "way": [
+    [
+     -44,
+     102.5
+    ],
+    [
+     44,
+     102.5
+    ],
+    [
+     44,
+     113.5
+    ],
+    [
+     -44,
+     113.5
+    ],
+    [
+     -44,
+     124.5
+    ],
+    [
+     44,
+     124.5
+    ],
+    [
+     44,
+     135.5
+    ],
+    [
+     -44,
+     135.5
+    ],
+    [
+     -44,
+     146.5
+    ],
+    [
+     44,
+     146.5
+    ],
+    [
+     44,
+     157.5
+    ],
+    [
+     -44,
+     157.5
+    ]
+   ]
+  },
+  {
+   "do": "cliff",
+   "wide": 13.0,
+   "high": 4.0,
+   "way": [
+    [
+     -44,
+     110.5
+    ],
+    [
+     44,
+     110.5
+    ],
+    [
+     44,
+     121.5
+    ],
+    [
+     -44,
+     121.5
+    ],
+    [
+     -44,
+     132.5
+    ],
+    [
+     44,
+     132.5
+    ],
+    [
+     44,
+     143.5
+    ],
+    [
+     -44,
+     143.5
+    ],
+    [
+     -44,
+     154.5
+    ],
+    [
+     44,
+     154.5
+    ]
+   ]
+  }
+ ],
+ "pieces": [
+  {
+   "kind": "root",
+   "id": "root1",
+   "at": [
+    5,
+    27
+   ],
+   "yaw": 0,
+   "opens": [
+    "root"
+   ],
+   "to": [
+    5,
+    34.5
+   ],
+   "high": 0.3
+  },
+  {
+   "kind": "basin",
+   "id": "b1",
+   "at": [
+    -9,
+    66.5
+   ],
+   "yaw": 0,
+   "opens": [
+    "b3",
+    "w1"
+   ],
+   "stay": 15
+  },
+  {
+   "kind": "basin",
+   "id": "b2",
+   "at": [
+    9,
+    66.5
+   ],
+   "yaw": 0,
+   "opens": [
+    "b3",
+    "w2"
+   ],
+   "stay": 15
+  },
+  {
+   "kind": "bed",
+   "id": "w1",
+   "at": [
+    -9,
+    64.8
+   ],
+   "yaw": 0,
+   "opens": [],
+   "to": [
+    -1.4,
+    60.2
+   ],
+   "wide": 1.8,
+   "thirsty": true,
+   "stay": 0
+  },
+  {
+   "kind": "bed",
+   "id": "w2",
+   "at": [
+    9,
+    64.8
+   ],
+   "yaw": 0,
+   "opens": [],
+   "to": [
+    1.4,
+    60.2
+   ],
+   "wide": 1.8,
+   "thirsty": true,
+   "stay": 0
+  },
+  {
+   "kind": "basin",
+   "id": "b3",
+   "at": [
+    0,
+    59.8
+   ],
+   "yaw": 0,
+   "opens": [
+    "first",
+    "w3",
+    "v1",
+    "v2"
+   ],
+   "thirsty": true
+  },
+  {
+   "kind": "bed",
+   "id": "w3",
+   "at": [
+    0,
+    58
+   ],
+   "yaw": 0,
+   "opens": [],
+   "to": [
+    0,
+    50
+   ],
+   "wide": 2.6,
+   "thirsty": true
+  },
+  {
+   "kind": "root",
+   "id": "v1",
+   "at": [
+    -6,
+    53
+   ],
+   "yaw": 0,
+   "opens": [],
+   "to": [
+    -6,
+    58.4
+   ],
+   "high": 0.3
+  },
+  {
+   "kind": "root",
+   "id": "v2",
+   "at": [
+    6,
+    53
+   ],
+   "yaw": 0,
+   "opens": [],
+   "to": [
+    6,
+    58.4
+   ],
+   "high": 0.3
+  },
+  {
+   "kind": "basin",
+   "id": "c1",
+   "at": [
+    -10,
+    94.4
+   ],
+   "yaw": 0,
+   "opens": [
+    "b4",
+    "x1"
+   ],
+   "stay": 9.5
+  },
+  {
+   "kind": "basin",
+   "id": "c2",
+   "at": [
+    0,
+    94.4
+   ],
+   "yaw": 0,
+   "opens": [
+    "b4",
+    "x2"
+   ],
+   "stay": 20
+  },
+  {
+   "kind": "basin",
+   "id": "c3",
+   "at": [
+    10,
+    94.4
+   ],
+   "yaw": 0,
+   "opens": [
+    "b4",
+    "x3"
+   ],
+   "stay": 4.5
+  },
+  {
+   "kind": "bed",
+   "id": "x1",
+   "at": [
+    -10,
+    92.6
+   ],
+   "yaw": 0,
+   "opens": [],
+   "to": [
+    -1.6,
+    84.2
+   ],
+   "wide": 1.8,
+   "thirsty": true,
+   "stay": 0
+  },
+  {
+   "kind": "bed",
+   "id": "x2",
+   "at": [
+    0,
+    92.6
+   ],
+   "yaw": 0,
+   "opens": [],
+   "to": [
+    0,
+    84.6
+   ],
+   "wide": 2.0,
+   "thirsty": true,
+   "stay": 0
+  },
+  {
+   "kind": "bed",
+   "id": "x3",
+   "at": [
+    10,
+    92.6
+   ],
+   "yaw": 0,
+   "opens": [],
+   "to": [
+    1.6,
+    84.2
+   ],
+   "wide": 1.8,
+   "thirsty": true,
+   "stay": 0
+  },
+  {
+   "kind": "basin",
+   "id": "b4",
+   "at": [
+    0,
+    82.8
+   ],
+   "yaw": 0,
+   "opens": [
+    "three",
+    "w4"
+   ],
+   "thirsty": true
+  },
+  {
+   "kind": "bed",
+   "id": "w4",
+   "at": [
+    0,
+    81
+   ],
+   "yaw": 0,
+   "opens": [],
+   "to": [
+    0,
+    61.6
+   ],
+   "wide": 2.6,
+   "thirsty": true
+  },
+  {
+   "kind": "basin",
+   "id": "great",
+   "at": [
+    0,
+    109
+   ],
+   "yaw": 0,
+   "opens": [
+    "fill",
+    "r1",
+    "r2",
+    "r3"
+   ],
+   "pours": 4
+  },
+  {
+   "kind": "bed",
+   "id": "r1",
+   "at": [
+    0,
+    107
+   ],
+   "yaw": 0,
+   "opens": [
+    "c2",
+    "q1"
+   ],
+   "to": [
+    0,
+    96.2
+   ],
+   "wide": 3.4,
+   "thirsty": true
+  },
+  {
+   "kind": "bed",
+   "id": "r2",
+   "at": [
+    -1.5,
+    106
+   ],
+   "yaw": 0,
+   "opens": [
+    "c1"
+   ],
+   "to": [
+    -10,
+    96.2
+   ],
+   "wide": 2.2,
+   "thirsty": true
+  },
+  {
+   "kind": "bed",
+   "id": "r3",
+   "at": [
+    1.5,
+    106
+   ],
+   "yaw": 0,
+   "opens": [
+    "c3"
+   ],
+   "to": [
+    10,
+    96.2
+   ],
+   "wide": 2.2,
+   "thirsty": true
+  },
+  {
+   "kind": "bed",
+   "id": "q1",
+   "at": [
+    0,
+    50
+   ],
+   "yaw": 0,
+   "opens": [
+    "q2"
+   ],
+   "to": [
+    0,
+    29
+   ],
+   "wide": 4.6,
+   "thirsty": true,
+   "pace": 2.6
+  },
+  {
+   "kind": "bed",
+   "id": "q2",
+   "at": [
+    0,
+    29
+   ],
+   "yaw": 0,
+   "opens": [
+    "q3"
+   ],
+   "to": [
+    0,
+    17
+   ],
+   "wide": 4.6,
+   "thirsty": true,
+   "pace": 2.6
+  },
+  {
+   "kind": "bed",
+   "id": "q3",
+   "at": [
+    0,
+    17
+   ],
+   "yaw": 0,
+   "opens": [
+    "river"
+   ],
+   "to": [
+    2.5,
+    7
+   ],
+   "wide": 4.6,
+   "thirsty": true,
+   "pace": 2.6
+  }
+ ],
+ "views": [
+  {
+   "look": "side",
+   "at": [
+    0,
+    60
+   ],
+   "half": [
+    19,
+    9.5
+   ],
+   "yaw": 0,
+   "shows": 40,
+   "tilt": 16,
+   "high": 2,
+   "line": false,
+   "follow": false,
+   "cut": false,
+   "secs": 1.4
+  },
+  {
+   "look": "side",
+   "at": [
+    0,
+    91
+   ],
+   "half": [
+    19,
+    11
+   ],
+   "yaw": 0,
+   "shows": 42,
+   "tilt": 20,
+   "high": 1,
+   "line": false,
+   "follow": false,
+   "cut": false,
+   "secs": 1.4
+  },
+  {
+   "look": "behind",
+   "at": [
+    0,
+    28
+   ],
+   "half": [
+    12,
+    23
+   ],
+   "yaw": 180,
+   "shows": 20,
+   "tilt": 20,
+   "high": 2.4,
+   "line": false,
+   "follow": true,
+   "cut": false,
+   "secs": 1.6,
+   "when": [
+    "piece:r1",
+    "!done:river"
+   ]
+  }
+ ],
+ "lamps": [
+  {
+   "id": "fw_bed",
+   "name": "The Dead River",
+   "at": [
+    8,
+    17
+   ],
+   "wake": [
+    5.9,
+    17
+   ]
+  },
+  {
+   "id": "fw_foot",
+   "name": "The Foot of the Fall",
+   "at": [
+    9,
+    47
+   ],
+   "wake": [
+    6.9,
+    47
+   ]
+  },
+  {
+   "id": "fw_pool",
+   "name": "The Fouled Pool",
+   "at": [
+    12,
+    74
+   ],
+   "wake": [
+    9.9,
+    74
+   ]
+  },
+  {
+   "id": "fw_top",
+   "name": "The Head of the Fall",
+   "at": [
+    9,
+    102
+   ],
+   "wake": [
+    6.9,
+    102
+   ]
+  }
+ ],
+ "folk": [
+  {
+   "who": "jambavan",
+   "at": [
+    3.4,
+    4.8
+   ],
+   "yaw": 220,
+   "look": "runner",
+   "clip": "Idle_Hurt",
+   "when": [
+    "!done:river"
+   ]
+  },
+  {
+   "who": "jambavan",
+   "at": [
+    3.4,
+    4.8
+   ],
+   "yaw": 220,
+   "look": "runner",
+   "when": [
+    "done:river"
+   ]
+  },
+  {
+   "who": "hanuman",
+   "at": [
+    -1.6,
+    5.0
+   ],
+   "yaw": 160,
+   "look": "runner"
+  },
+  {
+   "who": "laghu",
+   "at": [
+    6.0,
+    2.6
+   ],
+   "yaw": 260,
+   "look": "runner",
+   "clip": "Idle_Hurt",
+   "when": [
+    "!done:river"
+   ]
+  },
+  {
+   "who": "laghu",
+   "at": [
+    6.0,
+    2.6
+   ],
+   "yaw": 260,
+   "look": "runner",
+   "when": [
+    "done:river"
+   ]
+  },
+  {
+   "who": "chapala",
+   "at": [
+    5.6,
+    6.6
+   ],
+   "yaw": 230,
+   "look": "runner",
+   "clip": "Idle_Hurt",
+   "when": [
+    "!done:river"
+   ]
+  },
+  {
+   "who": "chapala",
+   "at": [
+    5.6,
+    6.6
+   ],
+   "yaw": 230,
+   "look": "runner",
+   "when": [
+    "done:river"
+   ]
+  }
+ ],
+ "tasks": [
+  {
+   "type": "talk",
+   "id": "word",
+   "title": "Thirst",
+   "kicker": "THE FALLING WATER",
+   "goal": "Speak with Jambavan",
+   "area": [
+    1,
+    3.5,
+    4.5
+   ],
+   "entry": [
+    1,
+    3.5
+   ],
+   "main": true,
+   "lines": [
+    [
+     "jambavan",
+     "Leave me here, prince. I am old, and I have been thirsty before. See to the young ones.",
+     5
+    ],
+    [
+     "angada",
+     "Nobody is left behind. Varuna will send rain.",
+     4
+    ],
+    [
+     "hanuman",
+     "He did. It fell all around us, and the ground drank it before we could bend down. The sage's curse is still in this earth.",
+     7
+    ],
+    [
+     "angada",
+     "Earth drinks. Stone does not. There was a waterfall on that cliff once.",
+     5
+    ],
+    [
+     "hanuman",
+     "Then its stone basins are still there. I will stay with those who cannot walk.",
+     5
+    ]
+   ]
+  },
+  {
+   "type": "solve",
+   "id": "root",
+   "title": "The dead river",
+   "kicker": "THE FALLING WATER",
+   "goal": "Let it rain on the dead root",
+   "area": [
+    4,
+    26,
+    8
+   ],
+   "entry": [
+    0,
+    20
+   ],
+   "main": true,
+   "after": "word",
+   "intro": "The curse lies on the ground. What still has a root may yet drink.",
+   "done": {
+    "title": "It was only asleep",
+    "lore": "Now even the weak can get up here."
+   }
+  },
+  {
+   "type": "solve",
+   "id": "first",
+   "title": "Two streams into one",
+   "kicker": "THE FALLING WATER",
+   "goal": "Fill the lower basin of the fall",
+   "area": [
+    0,
+    60,
+    15
+   ],
+   "entry": [
+    0,
+    48
+   ],
+   "main": true,
+   "after": "root",
+   "intro": "Rain fills the two upper basins. Their stone is cracked, so neither waits long for the other.",
+   "done": {
+    "title": "It runs",
+    "lore": "Where the water passes, green comes after it."
+   }
+  },
+  {
+   "type": "fight",
+   "id": "foul",
+   "title": "Those who foul the pool",
+   "kicker": "THE FALLING WATER",
+   "goal": "Drive the rakshasas from the pool",
+   "area": [
+    0,
+    77,
+    10
+   ],
+   "entry": [
+    0,
+    72.5
+   ],
+   "main": true,
+   "after": "first",
+   "late": true,
+   "intro": "Heavy feet sink deep. Rain on them, and strike hard while the mud holds them.",
+   "guards": [
+    {
+     "kind": "brute",
+     "at": [
+      -4,
+      79
+     ],
+     "health": 1.3
+    },
+    {
+     "kind": "brute",
+     "at": [
+      4,
+      79
+     ],
+     "health": 1.3
+    },
+    {
+     "kind": "warrior",
+     "at": [
+      0,
+      77
+     ]
+    },
+    {
+     "kind": "warrior",
+     "at": [
+      -7,
+      76
+     ]
+    },
+    {
+     "kind": "archer",
+     "at": [
+      8,
+      82
+     ]
+    }
+   ],
+   "clear": [
+    [
+     0,
+     77,
+     11
+    ]
+   ],
+   "done": {
+    "title": "The pool is free",
+    "lore": "They had thrown the bones of their meals into it."
+   }
+  },
+  {
+   "type": "solve",
+   "id": "three",
+   "title": "Three basins, one cloud",
+   "kicker": "THE FALLING WATER",
+   "goal": "Fill all three basins at the same time",
+   "area": [
+    0,
+    92,
+    15
+   ],
+   "entry": [
+    0,
+    87
+   ],
+   "main": true,
+   "after": "foul",
+   "intro": "All three are cracked, and not equally. Look which one leaks fastest.",
+   "done": {
+    "title": "In the right order",
+    "lore": "The slowest first, the hasty one last."
+   }
+  },
+  {
+   "type": "defend",
+   "id": "hold",
+   "title": "The great basin",
+   "kicker": "THE FALLING WATER",
+   "goal": "Hold the great basin, and fill it",
+   "area": [
+    0,
+    109,
+    11
+   ],
+   "entry": [
+    0,
+    102
+   ],
+   "main": true,
+   "after": "three",
+   "at": [
+    0,
+    109
+   ],
+   "what": "hut",
+   "name": "The basin",
+   "hp": 300,
+   "every": 30,
+   "begin": "Call Varuna to the great basin",
+   "lost": "They have broken the rim. Mend it, and begin again when you are ready",
+   "intro": "Four clouds will fill it. The rakshasas will not stand by and watch.",
+   "waves": [
+    [
+     [
+      "scout",
+      -12,
+      116
+     ],
+     [
+      "scout",
+      12,
+      116
+     ],
+     [
+      "warrior",
+      0,
+      121
+     ]
+    ],
+    [
+     [
+      "warrior",
+      -12,
+      112
+     ],
+     [
+      "warrior",
+      12,
+      112
+     ],
+     [
+      "archer",
+      0,
+      122
+     ]
+    ],
+    [
+     [
+      "brute",
+      0,
+      121
+     ],
+     [
+      "scout",
+      -13,
+      108
+     ],
+     [
+      "scout",
+      13,
+      108
+     ],
+     [
+      "warrior",
+      6,
+      120
+     ]
+    ]
+   ],
+   "opens": [
+    "r1",
+    "r2",
+    "r3"
+   ],
+   "clear": [
+    [
+     0,
+     110,
+     13
+    ]
+   ]
+  },
+  {
+   "type": "solve",
+   "id": "fill",
+   "title": "To the brim",
+   "kicker": "THE FALLING WATER",
+   "goal": "Fill the great basin with rain",
+   "area": [
+    0,
+    109,
+    11
+   ],
+   "entry": [
+    0,
+    104
+   ],
+   "main": true,
+   "after": "hold"
+  },
+  {
+   "type": "solve",
+   "id": "river",
+   "title": "The river comes home",
+   "kicker": "THE FALLING WATER",
+   "goal": "Follow the water down to the search party",
+   "area": [
+    2,
+    9,
+    9
+   ],
+   "entry": [
+    0,
+    104
+   ],
+   "main": true,
+   "after": "fill",
+   "intro": "Over stone, from basin to basin, faster than the ground can drink.",
+   "done": {
+    "title": "The river comes home",
+    "lore": "The first water in this valley since the sage's grief."
+   }
+  },
+  {
+   "type": "talk",
+   "id": "drink",
+   "title": "They drink",
+   "kicker": "THE FALLING WATER",
+   "goal": "Speak with Jambavan",
+   "area": [
+    1,
+    3.5,
+    5.5
+   ],
+   "entry": [
+    1,
+    3.5
+   ],
+   "main": true,
+   "after": "river",
+   "lines": [
+    [
+     "jambavan",
+     "I have drunk from the Ganga at her spring, prince. She did not taste like this.",
+     5
+    ],
+    [
+     "hanuman",
+     "Listen. Under the water. Do you hear it?",
+     4
+    ],
+    [
+     "angada",
+     "Something breathes.",
+     3
+    ],
+    [
+     "jambavan",
+     "Something large, and it sleeps. Let us drink quietly.",
+     5
+    ]
+   ]
+  }
+ ],
+ "camps": [],
+ "buildings": [
+  [
+   "pillar_carved",
+   -7,
+   24,
+   0.4,
+   0.8
+  ],
+  [
+   "hero_stone",
+   -9,
+   48,
+   3.14,
+   1.1
+  ],
+  [
+   "court_wall_broken",
+   0,
+   126,
+   3.14,
+   1.0
+  ],
+  [
+   "round_ruin",
+   -14,
+   40,
+   1.0,
+   0.8
+  ]
+ ],
+ "ending": {
+  "page": "The Falling Water",
+  "kicker": "The Falling Water",
+  "says": "From step to step the river comes down the cliff, as it did before the sage's grief. All night they hear it, and beneath it, slow and deep, the breath of something asleep."
+ },
+ "number": 195
+}
