@@ -59,7 +59,8 @@ void fragment() {
 	}
 	float g = dot(c, vec3(0.3, 0.55, 0.15));
 	vec3 ash = mix(vec3(g), c, 0.25) * vec3(0.92, 0.72, 0.72);
-	ash += vec3(0.75, 0.20, 0.03) * mix(crack(u), crack(v), between) * (0.45 + 0.3 * sin(clock * 1.3 + geo.x * 9.0));
+	// glowing cracks: never on water, nor on the coarse picture of all India
+	ash += vec3(0.75, 0.20, 0.03) * step(1e-4, rim) * (1.0 - smoothstep(0.0, 0.04, soft.b - soft.r)) * mix(crack(u), crack(v), between) * (0.45 + 0.3 * sin(clock * 1.3 + geo.x * 9.0));
 	c = mix(c, ash, sick * (0.86 - 0.5 * sea));
 	c = mix(c, c * vec3(1.0, 1.04, 1.0), well * (1.0 - sea));
 	c *= 1.0 - 0.26 * mix(cloud(u + vec2(-0.22, -0.32)), cloud(v + vec2(-0.22, -0.32)), between);
