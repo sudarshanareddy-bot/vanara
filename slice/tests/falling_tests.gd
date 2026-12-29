@@ -1,7 +1,8 @@
 extends "res://slice/tests/doors_tests.gd"
 ## Plays The Falling Water as a person would: rains on the basins in the right order and in wrong ones, holds the
 ## great basin, and sees whether the river gets down to the search party.
-##   tools/check.sh falling:c2_195_falling_water      ("look" with a screen: pictures of each part)
+##   tools/check.sh falling:c2_195_falling_water      (EXTRA="leg=2" plays one part: 1 up to the pool, 2 and 3 the wrong
+##   orders, 4 the right one and the end; "look" with a screen: pictures of each part)
 
 const LEVEL := "c2_195_falling_water"
 
@@ -31,6 +32,38 @@ func run(from: Node, level: SliceLevel) -> void:
 	for p in lv.pieces.all("basin"):
 		var ys := range(8).map(func(i): return lv.height_at(p.at.x + cos(TAU * i / 8.0) * 1.7, p.at.z + sin(TAU * i / 8.0) * 1.7))
 		t._check(ys.max() - ys.min() < 0.9, "%s stands level (%.2f)" % [p.id, ys.max() - ys.min()])
+	var leg := 0
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("leg="):
+			leg = int(a.substr(4))
+	if leg in [0, 1]:
+		await _below()
+	else:
+		for m in lv.missions:
+			if m.id in ["root", "first"]:
+				m._finish()
+		lv.pieces.of("b3").cap = 1.0
+		lv.pieces.of("b3").goes = true
+		await _secs(3.0)
+	if leg != 1:
+		await _beat("foul")
+	# only one order works, even as fast as the power allows
+	var wrong := [["c2", "c3", "c1"], ["c1", "c3", "c2"], ["c1", "c2", "c3"], ["c3", "c1", "c2"], ["c3", "c2", "c1"]]
+	for i in wrong.size():
+		if leg == 0 or leg == 2 and i < 2 or leg == 3 and i >= 2:
+			await _pour(wrong[i])
+			t._check(not lv.is_done("three"), "the wrong order fails: %s" % str(wrong[i]))
+			await _secs(22.0)
+	if leg in [0, 3]:
+		await _pour(["c2", "c1", "c3"], 0.1, 0.0)
+		t._check(not lv.is_done("three"), "clicking all three at once fails")
+		await _secs(22.0)
+	if leg in [0, 4]:
+		await _above()
+	t._done()
+
+
+func _below() -> void:
 	# rain on the party itself is lost
 	await _at(0, 10)
 	await _send(1, 10)
@@ -47,17 +80,13 @@ func run(from: Node, level: SliceLevel) -> void:
 	await _secs(20.0)
 	t._check(not lv.pieces.is_on("b1") and not lv.is_done("first"), "one basin alone runs dry again")
 	await _send(-9, 66.5)
-	await _wait_gift()
+	await _secs(3.0)
 	await _send_now(9, 66.5)
-	await _secs(6.0)
+	await _secs(9.0)
 	t._check(lv.is_done("first") and lv.pieces.is_on("v1"), "both together fill the lower one, and vines grow")
-	# 3
-	await _beat("foul")
-	# 4: only one order works, even as fast as the power allows
-	for order in [["c1", "c2", "c3"], ["c2", "c3", "c1"], ["c1", "c3", "c2"], ["c3", "c1", "c2"], ["c3", "c2", "c1"]]:
-		await _pour(order)
-		t._check(not lv.is_done("three"), "the wrong order fails: %s" % str(order))
-		await _secs(22.0)
+
+
+func _above() -> void:
 	await _pour(["c2", "c1", "c3"], 2.0)
 	t._check(lv.is_done("three") and lv.pieces.is_on("b4"), "the right one works, with two seconds to think each time")
 	# 5
@@ -69,7 +98,8 @@ func run(from: Node, level: SliceLevel) -> void:
 	for i in 4:
 		t._check(not lv.pieces.is_on("great"), "%d clouds are not enough" % i)
 		await _send(0, 109)
-		await _secs(3.5)
+		await _send(0, 109) # clicking faster does not help
+		await _secs(3.0)
 	t._check(lv.pieces.is_on("great") and not lv.pieces.is_on("r1"), "four are, but the river waits until the basin is safe")
 	await _beat("hold")
 	await _secs(1.0)
@@ -88,14 +118,6 @@ func run(from: Node, level: SliceLevel) -> void:
 		await _secs(0.5)
 		secs += 0.5
 	t._check(lv.is_done("drink"), "they drink")
-	t._done()
-
-
-func _wait_gift() -> void:
-	for i in 900:
-		if g.ready_share() >= 1.0:
-			return
-		await _secs(1.0 / 60.0)
 
 
 func _send_now(x: float, z: float) -> void:
@@ -103,14 +125,13 @@ func _send_now(x: float, z: float) -> void:
 	t._check(g.use(h), "the power reaches %.0f, %.0f" % [x, z])
 
 
-func _pour(order: Array, think := 0.0) -> void:
+func _pour(order: Array, think := 0.05, fill := 3.6) -> void:
 	await _at(0, 91.8)
 	for id in order:
-		await _wait_gift()
-		await _secs(think)
 		var p: Dictionary = lv.pieces.of(id)
 		await _send_now(p.at.x, p.at.z)
-	await _secs(4.5)
+		await _secs(fill + think)
+	await _secs(4.0)
 
 
 ## Every foe of a step falls as soon as he comes.
@@ -119,7 +140,7 @@ func _beat(id: String) -> void:
 	while not lv.is_done(id) and secs < 120.0:
 		for d in lv.demons.duplicate():
 			if is_instance_valid(d) and not d.dead and not d.state in ["dormant", "emerge"] and Vector2(d.position.x - h.position.x, d.position.z - h.position.z).length() < 40.0:
-				d.hurt(9999.0, h.position)
+				d.take_hit(9999.0, h.position)
 		if id == "foul":
 			await _at(0, 74)
 		await _secs(0.5)
@@ -129,9 +150,13 @@ func _beat(id: String) -> void:
 
 func _look() -> void:
 	DirAccess.make_dir_recursive_absolute("res://shots/look")
-	t.get_window().size = Vector2i(960, 540)
+	t.get_window().size = Vector2i(640, 360)
 	h.input_enabled = false
 	for q in [["1", 2, 20, []], ["2", 0, 53, ["b1", "b2"]], ["3", 0, 88, ["c1", "c2"]], ["4", 0, 104, []], ["5", 0, 40, ["great"]]]:
+		var asked := Array(OS.get_cmdline_user_args()).filter(func(x): return x.begins_with("shot="))
+		if not asked.is_empty() and asked[0] != "shot=" + q[0]:
+			continue
+		RenderingServer.render_loop_enabled = false # only the last frames are drawn; needs --fixed-fps
 		await _at(q[1], q[2])
 		for id in q[3]:
 			lv.pieces.of(id).cap = 1.0
@@ -140,6 +165,8 @@ func _look() -> void:
 			for m in lv.missions:
 				if m.id in ["root", "first", "foul", "three", "hold", "fill"]:
 					m._finish()
-		await t._frames(130)
+		await t._frames(150)
+		RenderingServer.render_loop_enabled = true
+		await t._frames(5)
 		t.get_viewport().get_texture().get_image().save_jpg("res://shots/look/falling_%s.jpg" % q[0], 0.9)
 	t._check(true, "pictures taken")

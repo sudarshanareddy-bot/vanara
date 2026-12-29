@@ -61,7 +61,7 @@ const FIRST := {
 	"fire": {"look": "campfire", "lit": false, "stay": -1.0},
 	"veil": {"wide": 5.0, "stay": -1.0},
 	"spring": {"stay": -1.0},
-	"basin": {"stay": -1.0, "pours": 1, "thirsty": false}, ## pours: clouds it takes. thirsty: rain alone is lost, only running water fills it
+	"basin": {"stay": -1.0, "pours": 1, "secs": 2.6, "thirsty": false}, ## pours: clouds it takes, secs: how long each rains into it. thirsty: rain alone is lost, only running water fills it
 	"bed": {"to": [], "wide": 3.0, "stay": -1.0, "pace": 6.0, "thirsty": false}, ## pace: metres a second the water runs
 	"root": {"to": [], "high": 4.0, "stay": -1.0},
 	"smoke": {"wide": 6.0, "deep": 3.0, "stay": 25.0},
@@ -731,6 +731,11 @@ func lit(path: Array, at: Vector3, r: float) -> void:
 func rained(at: Vector3, r: float) -> void:
 	var lost := false
 	var kept := false
+	for p in list: # only one cloud at a time: a new one ends the last, and what was half full stays so, or leaks
+		if p.kind == "basin" and p.goes and not p.asked and (p.d.stay >= 0.0 or p.d.pours > 1) and Vector2(p.at.x - at.x, p.at.z - at.z).length() >= r + 0.6:
+			p.goes = false
+			p.cap = p.full
+			p.held = INF if p.d.stay < 0.0 else 0.0
 	for p in list:
 		var here: Vector3 = p.at
 		if p.kind == "bed":
@@ -740,7 +745,7 @@ func rained(at: Vector3, r: float) -> void:
 				lost = lost or not p.on
 				continue
 			kept = true
-			if p.kind == "basin":
+			if p.kind == "basin" and not (p.goes and p.cap > p.full): # more clouds at once do not fill it faster
 				p.cap = minf(1.0, p.cap + 1.0 / maxf(p.d.pours, 1.0))
 			p.goes = true
 	if lost and not kept:
@@ -984,7 +989,7 @@ func _fill(p: Dictionary, dt: float, secs: float) -> void:
 
 
 func _tick_basin(p: Dictionary, dt: float) -> void:
-	_fill(p, dt, 2.6)
+	_fill(p, dt, p.d.secs * maxf(p.d.pours, 1.0))
 	var left: float = clampf(p.held / p.d.stay, 0.0, 1.0) if p.d.stay > 0.0 and not p.goes and p.full >= 0.97 else 1.0
 	p.node.position.y = 0.66 + 0.24 * p.full * (0.25 + 0.75 * left) # one sees it leak
 	p.mat.set_shader_parameter("full", 1.0)

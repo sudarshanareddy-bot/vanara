@@ -43,10 +43,12 @@ bed("w3", 0, 58, 0, 50, wide=2.6)
 piece("root", "v1", -6, 53, to=[-6, 58.4], high=0.3)
 piece("root", "v2", 6, 53, to=[6, 58.4], high=0.3)
 views.append({"look": "side", "at": [0, 60], "half": [19, 9.5], "yaw": 0, "shows": 40, "tilt": 16, "high": 2, "line": False, "follow": False, "cut": False, "secs": 1.4})
+# (powers have no waiting time: what makes the order count is that a new cloud ends the last. As second, c3 is empty
+# before the third is full; as first, c1 is; so c2, c1, c3, with 3.4 s to spare for aiming)
 # ------------------------------------------------ 4. three cracked basins: the one that leaks fastest comes last
-piece("basin", "c1", -10, 94.4, ["b4", "x1"], stay=9.5)
-piece("basin", "c2", 0, 94.4, ["b4", "x2"], stay=20)
-piece("basin", "c3", 10, 94.4, ["b4", "x3"], stay=4.5)
+piece("basin", "c1", -10, 94.4, ["b4", "x1"], secs=3.6, stay=7.0)
+piece("basin", "c2", 0, 94.4, ["b4", "x2"], secs=3.6, stay=20)
+piece("basin", "c3", 10, 94.4, ["b4", "x3"], secs=3.6, stay=3.0)
 bed("x1", -10, 92.6, -1.6, 84.2, wide=1.8, stay=0)
 bed("x2", 0, 92.6, 0, 84.6, wide=2.0, stay=0)
 bed("x3", 10, 92.6, 1.6, 84.2, wide=1.8, stay=0)
@@ -88,7 +90,7 @@ step("fight", "foul", "Those who foul the pool", "Drive the rakshasas from the p
      guards=[{"kind": "brute", "at": [-4, 79], "health": 1.3}, {"kind": "brute", "at": [4, 79], "health": 1.3}, {"kind": "warrior", "at": [0, 77]}, {"kind": "warrior", "at": [-7, 76]}, {"kind": "archer", "at": [8, 82]}],
      clear=[[0, 77, 11]], done={"title": "The pool is free", "lore": "They had thrown the bones of their meals into it."})
 step("solve", "three", "Three basins, one cloud", "Fill all three basins at the same time", [0, 92, 15], "foul", entry=[0, 87],
-     intro="All three are cracked, and not equally. Look which one leaks fastest.", done={"title": "In the right order", "lore": "The slowest first, the hasty one last."})
+     intro="Only one cloud at a time will come. All three basins are cracked, and not equally: look which one leaks fastest.", done={"title": "In the right order", "lore": "The slowest first, the hasty one last."})
 step("defend", "hold", "The great basin", "Hold the great basin, and fill it", [0, 109, 11], "three", entry=[0, 102],
      at=[0, 109], what="hut", name="The basin", hp=300, every=30, begin="Call Varuna to the great basin", lost="They have broken the rim. Mend it, and begin again when you are ready",
      intro="Four clouds will fill it. The rakshasas will not stand by and watch.",

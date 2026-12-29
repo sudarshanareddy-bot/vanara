@@ -655,7 +655,8 @@
     "b4",
     "x1"
    ],
-   "stay": 9.5
+   "secs": 3.6,
+   "stay": 7.0
   },
   {
    "kind": "basin",
@@ -669,6 +670,7 @@
     "b4",
     "x2"
    ],
+   "secs": 3.6,
    "stay": 20
   },
   {
@@ -683,7 +685,8 @@
     "b4",
     "x3"
    ],
-   "stay": 4.5
+   "secs": 3.6,
+   "stay": 3.0
   },
   {
    "kind": "bed",
@@ -1272,7 +1275,7 @@
    ],
    "main": true,
    "after": "foul",
-   "intro": "All three are cracked, and not equally. Look which one leaks fastest.",
+   "intro": "Only one cloud at a time will come. All three basins are cracked, and not equally: look which one leaks fastest.",
    "done": {
     "title": "In the right order",
     "lore": "The slowest first, the hasty one last."
