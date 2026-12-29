@@ -2,6 +2,15 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
+## 0.51.0, "Falling Water 1", 29 December: The Falling Water
+- NEW LEVEL, The Falling Water (chapter 5, Varuna's rain), between The Sage's Curse and The Sleeping Asura. A dead waterfall in six steps; Angada mends the way of the water from below, and at the end the whole river comes down to the search party. Written by `tools/builder_levels/falling_water.py`.
+- He can climb everything, so every task asks for the water, never for him. Rain on the search party itself is lost: the cursed ground drinks it (`thirsty` on a basin or bed; the game says so).
+- Aimed powers have no waiting time. So that an order can matter: only one cloud at a time. A new cloud ends the last one on basins that leak or need several clouds (`pieces.gd rained`). New keys: basin `pours`, `secs`, `thirsty`; bed `pace`, `thirsty`; a camera area may have `when` (facts). `pours`, `pace` and `thirsty` are in the level builder.
+- A basin that does not stay full shows cracks, more the faster it leaks, and one sees the water sink. Streams fall before a cliff, not through it.
+- My choices: no water wheels (a full basin does their work); Jambavan, Hanuman, Laghu and Chapala are the thirsty party; the great basin needs four clouds during three waves; nobody dies of thirst, there is no clock.
+- On the map, Rameswaram, The Bridge of Rama, Mahendra and Lanka are hidden until the story comes there.
+- Check: `EXTRA=leg=2 tools/check.sh falling:c2_195_falling_water` (4 legs).
+
 ## 0.50.0, "Sea Beasts 2", 29 December: The Chained Sea Beasts
 - NEW LEVEL, The Chained Sea Beasts (chapter 8, the Ocean), played before the fight with the Makara, which now grows out of it. Four bays: the first beast seen from the side; rakshasas who follow onto the sea floor and are taken by the wave; two beasts on two heights, from above; the largest, four rings in two tides, low behind him.
 - `slice/bay.gd`: Saagara empties a whole bay. Pressed once, the sea draws back and stands as a wall at its mouth; pressed again, or when the time is over, it comes in as one wave. Broken rings stay broken. New builder pieces: "Bay the sea can leave" and "Chained sea beast".

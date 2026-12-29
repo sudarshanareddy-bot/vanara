@@ -451,7 +451,7 @@ func _strip(p: Dictionary, to: Vector3, wide: float, over: float) -> ArrayMesh:
 	var from := lv.ground(p.d.at)
 	var flat := Vector3(to.x, 0, to.z)
 	var side := flat.normalized().cross(Vector3.UP)
-	var n := maxi(2, int(flat.length() / 0.8))
+	var n := maxi(2, int(flat.length() / 0.4))
 	var st := PackedVector3Array()
 	var uv := PackedVector2Array()
 	var ix := PackedInt32Array()
@@ -460,7 +460,11 @@ func _strip(p: Dictionary, to: Vector3, wide: float, over: float) -> ArrayMesh:
 		for j in 7:
 			var s := (j / 6.0 - 0.5) * wide * (1.0 + 0.16 * sin(k * flat.length() * 0.9))
 			var q := flat * k + side * s
-			st.append(Vector3(q.x, lv.height_at(from.x + q.x, from.z + q.z) - from.y + over, q.z))
+			var y := lv.height_at(from.x + q.x, from.z + q.z)
+			var top := y
+			for near in [flat.normalized() * 0.6, flat.normalized() * -0.6, side * 0.5, side * -0.5]: # down a cliff it falls before the rock, not through it
+				top = maxf(top, lv.height_at(from.x + q.x + near.x, from.z + q.z + near.z))
+			st.append(Vector3(q.x, (top if top - y > 0.35 else y) - from.y + over, q.z))
 			uv.append(Vector2(j / 6.0, k * flat.length()))
 			if i < n and j < 6:
 				var v := i * 7 + j

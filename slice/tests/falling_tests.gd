@@ -110,7 +110,7 @@ func _above() -> void:
 		await _secs(0.5)
 		secs += 0.5
 	t._check(lv.is_done("river"), "the river reaches the search party after %.0f s" % secs)
-	t._check(["c1", "c2", "c3", "x1", "x3", "b4", "w4", "w3"].all(lv.pieces.is_on), "and the whole fall runs")
+	t._check(["c1", "c2", "c3", "x1", "x3", "b1", "b2", "b4", "w4", "w3"].all(lv.pieces.is_on), "and the whole fall runs")
 	# the talk, and the end
 	await _at(1, 3.5)
 	secs = 0.0
@@ -152,7 +152,7 @@ func _look() -> void:
 	DirAccess.make_dir_recursive_absolute("res://shots/look")
 	t.get_window().size = Vector2i(640, 360)
 	h.input_enabled = false
-	for q in [["1", 2, 20, []], ["2", 0, 53, ["b1", "b2"]], ["3", 0, 88, ["c1", "c2"]], ["4", 0, 104, []], ["5", 0, 40, ["great"]]]:
+	for q in [["1", 2, 20, []], ["2", 0, 53, ["b1", "b2"]], ["3", 0, 88, ["c1", "c2"]], ["4", 0, 104, []], ["5", 0, 53, ["great"]], ["6", 0, 84, ["great"]], ["7", 0, 30, ["great"]]]:
 		var asked := Array(OS.get_cmdline_user_args()).filter(func(x): return x.begins_with("shot="))
 		if not asked.is_empty() and asked[0] != "shot=" + q[0]:
 			continue
@@ -161,11 +161,14 @@ func _look() -> void:
 		for id in q[3]:
 			lv.pieces.of(id).cap = 1.0
 			lv.pieces.of(id).goes = true
-		if q[0] == "5":
+			lv.pieces.of(id).full = 0.95
+		if q[0] in ["5", "6", "7"]:
+			lv.pieces.of("b3").cap = 1.0
+			lv.pieces.of("b3").goes = true
 			for m in lv.missions:
 				if m.id in ["root", "first", "foul", "three", "hold", "fill"]:
 					m._finish()
-		await t._frames(150)
+		await t._frames(420 if q[0] == "2" else 780) # until the title has gone and the water runs
 		RenderingServer.render_loop_enabled = true
 		await t._frames(5)
 		t.get_viewport().get_texture().get_image().save_jpg("res://shots/look/falling_%s.jpg" % q[0], 0.9)

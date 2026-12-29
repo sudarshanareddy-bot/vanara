@@ -750,7 +750,9 @@
 			"yaw": 0,
 			"opens": [
 				"three",
-				"w4"
+				"w4",
+				"w5",
+				"w6"
 			],
 			"thirsty": true
 		},
@@ -768,6 +770,42 @@
 				61.6
 			],
 			"wide": 2.6,
+			"thirsty": true
+		},
+		{
+			"kind": "bed",
+			"id": "w5",
+			"at": [
+				-1.4,
+				81.4
+			],
+			"yaw": 0,
+			"opens": [
+				"b1"
+			],
+			"to": [
+				-9,
+				68.3
+			],
+			"wide": 1.8,
+			"thirsty": true
+		},
+		{
+			"kind": "bed",
+			"id": "w6",
+			"at": [
+				1.4,
+				81.4
+			],
+			"yaw": 0,
+			"opens": [
+				"b2"
+			],
+			"to": [
+				9,
+				68.3
+			],
+			"wide": 1.8,
 			"thirsty": true
 		},
 		{
