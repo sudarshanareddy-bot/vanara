@@ -40,6 +40,8 @@ const NAMES := [["Himavat", 81.5, 30.0, 27, false, 12, 16, 99], ["Ganga", 85.6, 
 	["Kishkindha", 76.47, 16.12, 26, false, 0, 4.2, 40], ["Tungabhadra, the river Pampa", 76.4475, 15.3370, 19, true, 4, 0, 4.4], ["Kishkindha", 76.4935, 15.3690, 28, false, 0, 0, 4.4], ["Pampa lake", 76.4475, 15.3600, 18, true, 0, 0, 4.4],
 	 ["Anjanadri", 76.4534, 15.3683, 17, false, 0, 0, 3.4], ["Malyavanta", 76.53, 15.3148, 17, false, 0, 0, 3.4],
 	["Rameswaram", 79.29, 9.36, 20, false, 0, 0, 5], ["The Bridge of Rama", 79.57, 9.00, 22, true, 14, 0, 6]]
+## Names that would tell what a chapter is about, until the story comes there.
+const TELLS := {"Mahendra": 7, "Rameswaram": 8, "The Bridge of Rama": 8, "Lanka": 9}
 ## From afar the places lie close: their signs stand apart, each on a thread.
 const APART := {1: Vector2(48, -58), 2: Vector2(-92, -8), 3: Vector2(-44, 50), 4: Vector2(-36, -74), 5: Vector2(64, -22), 6: Vector2(-66, -6), 7: Vector2(-44, 38), 8: Vector2(66, -38), 9: Vector2(66, 36), 10: Vector2(84, -14)}
 
@@ -402,6 +404,8 @@ func _words(at: Vector2, t: String, px: int, col: Color, rim: Color, thick := 6)
 
 
 func _name(n: Array) -> void:
+	if not SliceChapters.known(TELLS.get(n[0], 1), reached):
+		return
 	var w := cam.size.x
 	var a := _near(n[7] * 0.8, n[7]) * (1.0 - _near(n[6] * 0.85, n[6]) if n[6] > 0 else 1.0)
 	var p := spot(n[1], n[2])
