@@ -3,7 +3,7 @@ extends SceneTree
 ##   godot --fixed-fps 24 --resolution 1600x900 -s slice/tests/chapter_shots.gd -- chapter=1,5,8 [done=12] [glide]
 ## done: so many levels are finished; glide: the way there, frame by frame. Saves shots/moves/chapters/.
 ## film=<seconds>: every frame of the first chapter, then the others, at 24 a second; bare: without the leaves;
-## near=<times>: zoomed in on its first level. before=<levels>: the page was last seen with so many finished, so the land changes; hold=<frames> before a picture.
+## steps: six pictures while it is zoomed. near=<times>: zoomed in on its first level. before=<levels>: the page was last seen with so many finished, so the land changes; hold=<frames> before a picture.
 
 
 class Stage extends Node:
@@ -91,6 +91,14 @@ func _run() -> void:
 			for i in 40:
 				await process_frame
 		await _snap("%s%s.png" % [to, n])
+		if "steps" in OS.get_cmdline_user_args(): # six pictures, each 2 % nearer than the one before: does anything race over the land?
+			var map: SliceIndia = menu._root.get_child(1)
+			map.set_process(false)
+			map._ink.visible = false
+			for i in 6:
+				map.cam = Rect2(map.cam.position + map.cam.size * 0.01, map.cam.size * 0.98)
+				await process_frame
+				await _snap("%szoom_%s_%d.png" % [to, n, i])
 	quit()
 
 

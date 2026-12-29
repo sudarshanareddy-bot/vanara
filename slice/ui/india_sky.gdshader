@@ -15,13 +15,6 @@ uniform vec4 rain; // where, how far, how strong
 uniform vec3 calm; // the open chapter, where white clouds keep away: where, how far
 uniform vec4 fires; // a red glow behind the dark: where, how far, how strong
 
-float fbm(vec2 p, vec2 wind) {
-	float a = texture(noise, p * 0.11 + wind).r;
-	float b = texture(noise, p * 0.31 + wind * 1.8).r;
-	float c = texture(noise, p * 0.83 + wind * 2.6).r;
-	return a * 0.58 + b * 0.28 + c * 0.14;
-}
-
 float hash(float n) {
 	return fract(sin(n * 127.1) * 43758.55);
 }
@@ -31,10 +24,11 @@ float beside(vec2 p, vec2 a, vec2 b) {
 	return distance(p, a + d * clamp(dot(p - a, d) / max(dot(d, d), 1e-9), 0.0, 1.0));
 }
 
-// Smooth at every zoom: two sizes melt into each other.
+// Smooth at every zoom: two sizes melt into each other. Both lie still on the land: a pattern that
+// grew with the zoom would race over it like static, for this land lies far from the zero of the chart.
 float cloud(vec2 geo, float k, vec2 wind) {
 	float a = texture(noise, geo / unit * k + wind).r;
-	float b = texture(noise, geo / unit * 0.5 * k + wind * 0.5 + 0.37).r;
+	float b = texture(noise, geo / unit * 0.5 * k + wind).r;
 	return mix(a, b, between);
 }
 
@@ -45,14 +39,13 @@ vec4 over(vec4 under, vec3 c, float a) {
 
 void fragment() {
 	vec2 geo = cam.xy + UV * cam.zw;
-	vec2 u = geo / (unit * (1.0 + between));
 	vec4 sky = vec4(0.0);
 
 	// rain: a grey veil and slanting threads
-	float r = 1.0 - smoothstep(0.45, 1.05, distance(geo, rain.xy) / rain.z + (texture(noise, u * 0.4).r - 0.5) * 0.6);
+	float r = 1.0 - smoothstep(0.45, 1.05, distance(geo, rain.xy) / rain.z + (cloud(geo, 0.4, vec2(0.0)) - 0.5) * 0.6);
 	r *= rain.w;
 	if (r > 0.0) {
-		float veil = fbm(u * 1.5, vec2(clock * 0.012, 0.0));
+		float veil = cloud(geo, 0.165, vec2(clock * 0.012, 0.0)) * 0.58 + cloud(geo, 0.465, vec2(clock * 0.0216, 0.0)) * 0.28 + cloud(geo, 1.245, vec2(clock * 0.031, 0.0)) * 0.14;
 		sky = over(sky, mix(vec3(0.22, 0.27, 0.34), vec3(0.50, 0.55, 0.60), veil), r * (0.30 + 0.45 * smoothstep(0.42, 0.62, veil)));
 		float blink = fract(clock * 0.17);
 		sky.rgb += vec3(0.55, 0.6, 0.75) * exp(-blink * 22.0) * r;

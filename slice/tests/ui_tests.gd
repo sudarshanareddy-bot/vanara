@@ -93,7 +93,7 @@ func _title_and_play() -> void:
 	var one: Array = SliceChapters.ALL[1].levels
 	t._check(_focus() == one[1].name, "E turns to the next chapter, to the first level that is made (%s)" % _focus())
 	await _key(KEY_UP)
-	t._check(main.menu.page == "journey" and _focus() == one[0].name, "above it a level that is still to come (%s)" % _focus())
+	t._check(main.menu.page == "journey" and _focus() in [one[0].name, SliceChapters.HIDDEN], "above it a level that is still to come (%s)" % _focus())
 	await _key(KEY_ENTER)
 	await t._frames(4)
 	t._check(main.menu.page == "journey", "which cannot be started")

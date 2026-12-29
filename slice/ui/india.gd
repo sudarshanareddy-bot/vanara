@@ -20,10 +20,10 @@ const LEFT := 0.5 ## where a chapter's place comes to stand: between the two lea
 const PAPER := Color(1.0, 0.95, 0.80)
 const WATER := Color(0.80, 0.93, 0.92)
 const ROAD := {
-	2: [[76.4935, 15.3565], [76.4790, 15.3520], [76.4665, 15.3335], [76.4760, 15.3330], [76.4850, 15.3405]],
-	3: [[76.4850, 15.3405], [76.4915, 15.3370], [76.4905, 15.3283]],
-	4: [[76.4905, 15.3283], [76.488, 15.337], [76.483, 15.349], [76.4755, 15.3527]],
-	5: [[76.4755, 15.3527], [76.4400, 15.3400], [76.60, 14.4], [77.3, 13.3], [77.78, 12.12]],
+	2: [[76.4972, 15.359], [76.4902, 15.3487], [76.4816, 15.3435], [76.4698, 15.3337], [76.4675, 15.3269]],
+	3: [[76.4675, 15.3269], [76.4839, 15.3246], [76.5034, 15.3269], [76.5222, 15.3284]],
+	4: [[76.5222, 15.3284], [76.5034, 15.3389], [76.4847, 15.3487], [76.4675, 15.3495], [76.4511, 15.351]],
+	5: [[76.4511, 15.351], [76.4339, 15.3276], [76.60, 14.4], [77.3, 13.3], [77.78, 12.12]],
 	6: [[77.78, 12.12], [78.35, 11.65], [79.0, 11.2], [79.48, 11.03], [78.8, 10.3], [78.0, 9.8], [77.55, 9.20]],
 	7: [[77.55, 9.20], [77.45, 8.80], [77.60, 8.35]],
 	8: [[77.60, 8.35], [77.62, 8.10], [78.05, 8.75], [78.82, 9.28], [79.20, 9.28], [79.33, 9.245], [79.50, 9.145]],
@@ -38,16 +38,17 @@ const NAMES := [["Himavat", 81.5, 30.0, 27, false, 12, 16, 99], ["Ganga", 85.6, 
 	["Godavari", 77.7, 18.5, 16, true, 10, 5, 40], ["Lanka", 80.75, 6.6, 30, false, 0, 2.6, 99], ["Ayodhya", 82.2, 26.45, 22, false, 0, 2, 99], ["The Southern Ocean", 72.6, 8.6, 25, true, 0, 5, 99],
 	["Kaveri", 78.75, 11.35, 20, true, 0, 2, 16], ["Mahendra", 77.18, 8.50, 19, false, 0, 1.5, 12], ["Tamraparni", 77.95, 8.80, 17, true, 0, 1.5, 9], ["The Southern Ocean", 78.45, 7.35, 26, true, 0, 2.5, 12], ["Arunachala", 79.07, 12.42, 17, false, 0, 1.5, 9],
 	["Kishkindha", 76.47, 16.12, 26, false, 0, 4.2, 40], ["Tungabhadra, the river Pampa", 76.4475, 15.3370, 19, true, 4, 0, 4.4], ["Kishkindha", 76.4935, 15.3690, 28, false, 0, 0, 4.4], ["Pampa lake", 76.4475, 15.3600, 18, true, 0, 0, 4.4],
-	 ["Anjanadri", 76.4700, 15.3500, 17, false, 0, 0, 3.4], ["Malyavanta", 76.4880, 15.3225, 17, false, 0, 0, 3.4],
+	 ["Anjanadri", 76.4534, 15.3683, 17, false, 0, 0, 3.4], ["Malyavanta", 76.53, 15.3148, 17, false, 0, 0, 3.4],
 	["Rameswaram", 79.29, 9.36, 20, false, 0, 0, 5], ["The Bridge of Rama", 79.57, 9.00, 22, true, 14, 0, 6]]
 ## From afar the places lie close: their signs stand apart, each on a thread.
-const APART := {5: Vector2(64, -22), 6: Vector2(-66, -6), 7: Vector2(-44, 38), 8: Vector2(66, -38), 9: Vector2(66, 36), 10: Vector2(84, -14)}
+const APART := {1: Vector2(48, -58), 2: Vector2(-92, -8), 3: Vector2(-44, 50), 4: Vector2(-36, -74), 5: Vector2(64, -22), 6: Vector2(-66, -6), 7: Vector2(-44, 38), 8: Vector2(66, -38), 9: Vector2(66, 36), 10: Vector2(84, -14)}
 
 var chapter := 0
 var level := -1 ## the one chosen on the leaf
 var reached := 1 ## the chapter where the story stands
 var full := {} ## chapters that are finished
 var states := [] ## for each chapter the state of each level: "done", "here", "next", "soon" or ""
+var told := [] ## for each chapter: may the name of each level be read?
 var done: Array[float] = [] ## how much of each chapter is finished, 0 to 1
 var time := 0.0
 var open: Array[float] = [] ## how far the dark clouds have parted, now
@@ -94,7 +95,7 @@ func _init() -> void:
 ## How the land was when the player last saw it; from there it changes before their eyes.
 func remember(reached_: int, freed_: Array) -> void:
 	for i in 11:
-		open[i] = 1.0 if i < reached_ else 0.0
+		open[i] = 1.0 if SliceChapters.known(i + 1, reached_) else 0.0
 		freed[i] = minf(float(freed_[i]) if i < freed_.size() else 0.0, done[i])
 
 
@@ -178,8 +179,8 @@ func _process(dt: float) -> void:
 	time += dt
 	_wait -= dt
 	for i in 11:
-		var o := 1.0 if i < reached else 0.85 if i + 1 == chapter else 0.0 # the clouds part a little over a chapter that is looked at
-		open[i] = move_toward(open[i], o, dt * (0.8 if i >= reached or _wait < 0.0 else 0.0))
+		var o := 1.0 if SliceChapters.known(i + 1, reached) else 0.85 if i + 1 == chapter else 0.0 # the clouds part a little over a chapter that is looked at
+		open[i] = move_toward(open[i], o, dt * (0.8 if not SliceChapters.known(i + 1, reached) or _wait < 0.0 else 0.0))
 		if _wait < 0.0:
 			freed[i] = move_toward(freed[i], done[i], dt * 0.45)
 	_by_hand(dt)
@@ -328,9 +329,9 @@ func _draw_ink() -> void:
 		return
 	land.draw_eyes(_ink)
 	for n in ROAD:
-		if n <= reached or n == chapter: # the dark hides the rest
+		if SliceChapters.known(n, reached): # the dark hides the rest
 			_road(ROAD[n], n <= reached, n == chapter)
-	if chapter == 11:
+	if chapter == 11 and reached >= 11:
 		_road(FLIGHT, true, true)
 		_road(HOME, true, true)
 	for n in NAMES:
@@ -341,6 +342,9 @@ func _draw_ink() -> void:
 		if near < 0.98:
 			_sign(n, 1.0 - near)
 	if near > 0.02:
+		for n in range(1, SliceChapters.SEEN + 1): # which part of Kishkindha is whose
+			var c: Dictionary = SliceChapters.ALL[n - 1]
+			_words(spot(c.at[0], c.at[1]), "%d   %s" % [n, c.name], 27, Color(SliceUi.GOLD if n == chapter else PAPER, near), Color(0.10, 0.05, 0.02, 0.8 * near), 8)
 		for n in range(1, 12):
 			for i in SliceChapters.ALL[n - 1].levels.size():
 				if n != chapter or i != level:
@@ -427,9 +431,6 @@ func _sign(n: int, a: float) -> void:
 	var on := n == chapter
 	var foot := spot(c.at[0], c.at[1])
 	var far := 1.0 - _near(7.0, 16.0)
-	if n < 4 and far > 0.5: # from afar the four chapters of the city share one seal
-		return
-	on = on or n == 4 and chapter < 4 and far > 0.5
 	var at: Vector2 = foot + (APART.get(n, Vector2.ZERO) as Vector2) * far
 	var r := lerpf(27.0, 21.0, far) + (5.0 if on else 3.0 if _over == Vector2i(n, -1) else 0.0)
 	if not Rect2(Vector2.ZERO, size).grow(50.0).has_point(at):
@@ -439,19 +440,19 @@ func _sign(n: int, a: float) -> void:
 		_ink.draw_line(foot, at, Color(SliceUi.GOLD, a), 1.8, true)
 		_ink.draw_circle(foot, 4.0, Color(SliceUi.GOLD, a), true, -1.0, true)
 	_signs.append([n, -1, at, r])
-	var known := n <= reached or on or n == 4 and reached < 4
-	if n == reached or n == 4 and reached < 4 and far > 0.5: # the story stands here
+	var known := SliceChapters.known(n, reached)
+	if n == reached: # the story stands here
 		_halo(at, r, a)
 	_seal(at, r, 0 if known else 1, a)
 	var col := Color(SliceUi.GOLD if known else Color(0.72, 0.68, 0.62), a)
-	if n == 4 and far > 0.5:
-		SliceUi.draw_line(_ink, at - Vector2(SliceUi.line_width("1-4", SliceUi.title_font(), 18) * 0.5, -1), "1-4", SliceUi.title_font(), 18, col)
+	if not known:
+		SliceUi.draw_line(_ink, at - Vector2(SliceUi.line_width("?", SliceUi.title_font(), 24) * 0.5, -1), "?", SliceUi.title_font(), 24, col)
 	else:
 		SliceUi.draw_icon(_ink, "gods/" + c.god if c.has("god") else c.sign, at, r * 1.02, col if c.has("god") else Color(1, 1, 1, a))
 	if n in full:
 		SliceChart.sign_(_ink, at + Vector2(0, -r * 1.3), 8.0, "lamp")
-	if on or _over == Vector2i(n, -1) or far < 0.5:
-		_words(at + Vector2(0, r * 1.45 + 14.0), c.name if n != 4 or far < 0.5 else "Kishkindha, chapters 1 to 4", 21 if on else 19, Color(SliceUi.GOLD if on else PAPER, a), Color(0.10, 0.05, 0.02, 0.8 * a), 7)
+	if on or _over == Vector2i(n, -1) or known and far < 0.5:
+		_words(at + Vector2(0, r * 1.45 + 14.0), c.name if known else SliceChapters.HIDDEN, 21 if on else 19, Color(SliceUi.GOLD if on else PAPER, a), Color(0.10, 0.05, 0.02, 0.8 * a), 7)
 
 
 ## A level at its own place. Its name is read when it is near, chosen or pointed at.
@@ -463,7 +464,7 @@ func _level(n: int, i: int, a: float) -> void:
 	var on := n == chapter and i == level
 	var over := _over == Vector2i(n, i)
 	var state: String = states[n - 1][i] if states.size() >= n else ""
-	var known := n <= reached or n == chapter
+	var known: bool = told.size() >= n and told[n - 1][i]
 	if not known:
 		a *= 0.75
 	var r := 17.0 + (5.0 if on else 3.0 if over else 0.0)
@@ -477,5 +478,5 @@ func _level(n: int, i: int, a: float) -> void:
 		"done": SliceChart.sign_(_ink, at, 7.5, "lamp")
 		"here", "next": SliceUi._tri(_ink, at + Vector2(1, 0), Vector2.RIGHT, 9.0, gold)
 		_: _ink.draw_circle(at, 3.6, gold if on else Color(0.72, 0.68, 0.62, a), true, -1.0, true)
-	if known or over:
-		_words(at + Vector2(0, r * 1.5 + 12.0), l.name, 20 if on else 18, Color(SliceUi.GOLD if on else PAPER, a), Color(0.10, 0.05, 0.02, 0.8 * a), 7)
+	if known or over or on:
+		_words(at + Vector2(0, r * 1.5 + 12.0), l.name if known else SliceChapters.HIDDEN, 20 if on else 18, Color(SliceUi.GOLD if on else PAPER, a), Color(0.10, 0.05, 0.02, 0.8 * a), 7)

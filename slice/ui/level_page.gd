@@ -47,6 +47,7 @@ func build(menu_: SliceMenu, at := -1) -> void:
 		var made := _levels(i + 1).filter(func(l): return not l.parts.is_empty())
 		map.done[i] = float(made.filter(_done).size()) / maxi(1, made.size())
 		map.states.append(_levels(i + 1).map(_state))
+		map.told.append(_levels(i + 1).map(_told))
 		if _finished(i + 1):
 			map.full[i + 1] = true
 	var seen := SliceSave.part("map", SEEN)
@@ -176,6 +177,18 @@ func _state(l: Dictionary) -> String:
 	return "soon" if l.parts.is_empty() else "here" if l.parts.any(_going) else "done" if _done(l) else "next" if _here() in l.parts else ""
 
 
+## Has the story come to this level, or has he been in it? Until then its name is kept from him.
+func _told(l: Dictionary) -> bool:
+	if l.parts.any(func(id): return _pr.level_record(id).done > 0) or l.parts.any(_going):
+		return true
+	var here := SliceChapters.find(_here())
+	for n in range(1, here.x + 1):
+		var k := _levels(n).find(l)
+		if k >= 0:
+			return n < here.x or k <= here.y
+	return false
+
+
 ## All that can be played of it is done.
 func _finished(n: int) -> bool:
 	return _levels(n).filter(func(l): return not l.parts.is_empty()).all(_done)
@@ -208,7 +221,7 @@ func _open(n: int, at := "") -> void:
 	_tell(c, n)
 	_empty(_about)
 	menu._writing(_about, SliceChapters.called(n) + ("   ·   all of it finished" if _finished(n) else ""), 19, SliceUi.INK_SOFT)
-	if c.has("gift"):
+	if c.has("gift") and n <= map.reached:
 		var where: String = ", at " + c.shrine[0] if c.has("shrine") else ""
 		menu._writing(_about, "The gift of " + c.gift + where if c.has("god") else c.gift, 21, SliceUi.RED)
 	_close_lines(_about)
@@ -216,6 +229,7 @@ func _open(n: int, at := "") -> void:
 	for l in mine:
 		var r := Row.new()
 		r.id = l.name
+		r.words = l.name if _told(l) else SliceChapters.HIDDEN
 		r.state = _state(l)
 		r.page = self
 		r.custom_minimum_size.y = 40
@@ -232,7 +246,10 @@ func _open(n: int, at := "") -> void:
 ## The left leaf: the place, and what the Ramayana tells of it.
 func _tell(c: Dictionary, n: int) -> void:
 	_empty(_lore)
-	menu._writing(_lore, c.name, 33, SliceUi.RED).add_theme_font_override("font", SliceUi.title_font())
+	menu._writing(_lore, c.name if SliceChapters.known(n, map.reached) else SliceChapters.HIDDEN, 33, SliceUi.RED).add_theme_font_override("font", SliceUi.title_font())
+	if n > map.reached: # what the books tell would give the story away
+		menu._writing(_lore, "The story has not come here yet.", 20)
+		return _close_lines(_lore)
 	menu._writing(_lore, c.place, 19, SliceUi.INK_SOFT)
 	menu._writing(_lore, c.tale, 20)
 	for l in c.lore:
@@ -300,7 +317,7 @@ func choose(name_: String) -> void:
 	var l := _level(name_)
 	map.level = _levels(chapter).find(l)
 	if l.parts.is_empty():
-		menu._writing(_tale, name_, 32, SliceUi.RED).add_theme_font_override("font", SliceUi.title_font())
+		menu._writing(_tale, name_ if _told(l) else SliceChapters.HIDDEN, 32, SliceUi.RED).add_theme_font_override("font", SliceUi.title_font())
 		menu._writing(_tale, "Still to come", 22)
 		return
 	var id := _part(l)
@@ -308,9 +325,11 @@ func choose(name_: String) -> void:
 	var rec := _pr.level_record(id)
 	var going := _going(id)
 	var top := menu._writing(_tale, "", 19, SliceUi.INK_SOFT)
-	menu._writing(_tale, p.title, 32, SliceUi.RED).add_theme_font_override("font", SliceUi.title_font())
-	menu._writing(_tale, p.d.intro, 21)
-	menu._writing(_tale, "From the Ramayana: " + p.d.source if p.d.source.begins_with("Valmiki") else "A story of our own, set in the Ramayana" if p.d.source.to_lower().begins_with("side story") else p.d.source, 17, SliceUi.INK_SOFT)
+	var told := _told(l)
+	menu._writing(_tale, p.title if told else SliceChapters.HIDDEN, 32, SliceUi.RED).add_theme_font_override("font", SliceUi.title_font())
+	if told:
+		menu._writing(_tale, p.d.intro, 21)
+		menu._writing(_tale, "From the Ramayana: " + p.d.source if p.d.source.begins_with("Valmiki") else "A story of our own, set in the Ramayana" if p.d.source.to_lower().begins_with("side story") else p.d.source, 17, SliceUi.INK_SOFT)
 	var said := PackedStringArray()
 	if going:
 		var run := SliceSave.fit(_pr.run(), SliceProgress.RUN)
@@ -409,8 +428,7 @@ class Tab extends Control:
 ## click, so that the way to the large button does not change what is chosen.
 class Row extends Control:
 	var id := "" ## its name
-	var words: String:
-		get: return id
+	var words := "" ## what is read of it
 	var state := "" ## done, here, next, soon (not made yet) or nothing
 	var page: SliceLevelPage
 	var _over := false
@@ -451,6 +469,6 @@ class Row extends Control:
 			_: draw_arc(at, 6.0, 0, TAU, 24, Color(SliceUi.INK, 0.4), 1.6, true)
 		var f := SliceUi.title_font()
 		var col := SliceUi.RED if on else SliceUi.INK_SOFT if state == "soon" else SliceUi.INK
-		SliceUi.draw_line(self, Vector2(48, y), id, f, 23, col)
+		SliceUi.draw_line(self, Vector2(48, y), words, f, 23, col)
 		if state == "soon":
 			SliceUi.draw_line(self, Vector2(size.x - 12 - SliceUi.line_width("to come", SliceUi.body_font(), 17), y), "to come", SliceUi.body_font(), 17, SliceUi.INK_SOFT)

@@ -10,12 +10,8 @@ const PICTURES := {"india": [54.0, 112.0, 0.0, 999.0], "south": [70.2, 89.2, 5.2
 	"bridge": [78.95, 80.6, 8.70, 6.5], "ayodhya": [80.2, 84.2, 25.6, 11.0], "kishkindha": [0, 0, 0, 8.5]}
 const FIGURES := "res://slice/assets/ui/maps/figures.png" ## tools/india_map/figures.gd
 const CELL := 160.0
-## Where rakshasas walk while a chapter is not freed: which kind, longitude, latitude.
-const WALKERS := {1: [[0, 76.5010, 15.3515], [1, 76.4830, 15.3575], [2, 76.5070, 15.3590]], 2: [[0, 76.4770, 15.3440], [2, 76.4905, 15.3385]], 3: [[1, 76.5010, 15.3310], [0, 76.4930, 15.3215]],
-	4: [[2, 76.4640, 15.3560], [0, 76.4720, 15.3615]], 5: [[2, 77.05, 12.35], [0, 78.55, 12.10], [1, 77.95, 11.75]], 6: [[0, 77.62, 9.50], [1, 77.98, 9.22]], 7: [[2, 77.70, 8.62], [1, 77.52, 8.38]],
-	8: [[0, 79.92, 9.00]], 9: [[0, 80.48, 8.02], [2, 80.42, 7.62], [1, 80.62, 8.30]], 10: [[2, 81.02, 8.42], [0, 81.10, 7.80], [1, 80.95, 7.30]]}
 const FIRES := {1: [[76.5040, 15.3560], [76.4900, 15.3510], [76.5010, 15.3625], [76.5075, 15.3545], [76.4965, 15.3500]], 9: [[80.55, 7.86], [80.95, 8.12], [80.42, 8.16], [80.90, 7.72], [80.75, 7.42], [80.30, 7.94]], 8: [[80.12, 8.93]]}
-const EYES := {2: [[76.4830, 15.3390]], 3: [[76.4960, 15.3300]], 4: [[76.4690, 15.3570]], 5: [[78.1, 12.5], [77.2, 11.8], [78.6, 11.7]], 6: [[77.6, 9.7], [77.9, 9.3]], 7: [[77.6, 8.5]], 8: [[79.2, 9.5], [79.6, 9.2]], 9: [[80.4, 8.2], [80.6, 7.7]], 10: [[81.1, 8.3], [81.0, 7.6]], 11: [[82.0, 26.6]]}
+const EYES := {2: [[76.4655, 15.3254]], 3: [[76.5277, 15.3301]], 4: [[76.4446, 15.3553]], 5: [[78.1, 12.5], [77.2, 11.8], [78.6, 11.7]], 6: [[77.6, 9.7], [77.9, 9.3]], 7: [[77.6, 8.5]], 8: [[79.2, 9.5], [79.6, 9.2]], 9: [[80.4, 8.2], [80.6, 7.7]], 10: [[81.1, 8.3], [81.0, 7.6]], 11: [[82.0, 26.6]]}
 const BRIDGE := [Vector2(79.44, 9.165), Vector2(79.695, 9.09)]
 const CAVE := [77.55, 9.30]
 const FALLS := [77.80, 12.14]
@@ -190,10 +186,6 @@ func _draw_life() -> void:
 			if k > float(i) / FIRES[n].size() and _small > 0.05:
 				_fire(put(FIRES[n][i][0], FIRES[n][i][1]), _px * 0.17, i * 1.7)
 	if _small > 0.05:
-		for n: int in WALKERS:
-			for i in WALKERS[n].size():
-				if _held(n) > float(i) / WALKERS[n].size():
-					_walker(WALKERS[n][i], n * 3.1 + i * 2.3)
 		for i in 11: # birds come back over free land
 			if map.freed[i] > 0.6:
 				var a: Array = SliceChapters.ALL[i].at
@@ -202,20 +194,6 @@ func _draw_life() -> void:
 		_birds(put(79.25, 8.95), 22)
 		_birds(put(76.4600, 15.3420), 23)
 		_wind()
-
-
-func _walker(w: Array, seed_: float) -> void:
-	var t := map.time * 0.22 + seed_
-	var p := put(w[1], w[2]) + Vector2(sin(t) * 0.34, sin(t * 0.63 + seed_) * 0.07) * _px
-	if not _seen(p):
-		return
-	var pace := cos(t)
-	var frame := int(map.time * [7.0, 8.0, 6.0][w[0]] * clampf(absf(pace) * 1.6, 0.25, 1.0) + seed_) % 8
-	var s: float = _px * [0.40, 0.38, 0.50][w[0]]
-	_puff(_life, p, s * 0.26, Color(0, 0, 0, 0.42))
-	_life.draw_set_transform(p, 0.0, Vector2(signf(pace) if pace != 0.0 else 1.0, 1.0))
-	_figure(Rect2(frame * CELL, w[0] * CELL, CELL, CELL), Rect2(-s * 0.5, -s * 0.90, s, s))
-	_life.draw_set_transform(Vector2.ZERO)
 
 
 ## With an ink line round it, like the rest of the painting.
@@ -436,7 +414,9 @@ class Pic extends Control:
 		_mat.set_shader_parameter("ground", Vector4(ground.position.x, ground.position.y, ground.size.x, ground.size.y))
 		_mat.set_shader_parameter("whole", Vector4(whole.position.x, whole.position.y, whole.size.x, whole.size.y))
 		_mat.set_shader_parameter("blur", blur)
-		_mat.set_shader_parameter("unit", cam.size.x * 0.10)
+		var step := log(cam.size.x * 0.10) / log(2.0) # two sizes at once: a pattern that grew with the zoom would race over the land
+		_mat.set_shader_parameter("unit", pow(2.0, floorf(step)))
+		_mat.set_shader_parameter("between", step - floorf(step))
 		_mat.set_shader_parameter("clock", clock)
 		_mat.set_shader_parameter("way", way)
 		_mat.set_shader_parameter("state", state)

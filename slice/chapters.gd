@@ -11,7 +11,7 @@ const WORDS := ["", "ONE", "TWO", "THREE", "FOUR", "FIVE", "SIX", "SEVEN", "EIGH
 ## lore: what the Ramayana tells of the place, how far it can be trusted (SliceLoreLeaf.TAG) and where it stands; taken from the checked cards in stories/cards.json.
 ## at: longitude and latitude. look: what stands in the middle instead. wide: how many degrees are seen.
 const ALL := [
-	{"name": "The Burning Grove", "place": "Kishkindha, today Hampi on the Tungabhadra", "at": [76.4935, 15.3565], "wide": 2.4, "sign": "lotus",
+	{"name": "The Burning Grove", "place": "Kishkindha, today Hampi on the Tungabhadra", "at": [76.4972, 15.359], "wide": 2.0, "sign": "lotus",
 		"tale": "Ravana has carried Sita away. His spy hunts everyone who saw it, and the hunt leads into Kishkindha, the kingdom of the vanaras.",
 		"sure": "Valmiki names Kishkindha. Tradition finds it at Hampi, and shows the forbidden hill there too, Matanga hill.",
 		"lore": [
@@ -19,30 +19,30 @@ const ALL := [
 			["Valmiki", "Kishkindha Kanda 11", "Vali flings a dead demon a whole league, and its blood falls on Matanga's hermitage. Since the sage's curse he may not set foot on that hill, so his brother Sugriva is safe there."],
 			["Side story", "An invention of this game", "Shuka the spy sets fire to the sacred grove."]],
 		"levels": [
-			{"name": "Fire in the Sacred Grove", "parts": ["prologue"], "at": [76.5035, 15.354]},
-			{"name": "The First Lamp of Harvest", "parts": ["mango_groves"], "at": [76.499, 15.364]},
-			{"name": "The Forbidden Hill", "parts": ["c1_06_border"], "at": [76.4665, 15.3335]}]},
-	{"name": "The Two Brothers", "place": "The ash mound of Nimbapuram, Hampi", "at": [76.485, 15.3405], "wide": 2.4, "god": "ashvins", "gift": "the Ashvins, the divine twins", "shrine": ["the Sister Stones", 76.4775, 15.3385],
+			{"name": "Fire in the Sacred Grove", "parts": ["prologue"], "at": [76.5081, 15.3525]},
+			{"name": "The First Lamp of Harvest", "parts": ["mango_groves"], "at": [76.5089, 15.368]},
+			{"name": "The Forbidden Hill", "parts": ["c1_06_border"], "at": [76.5175, 15.345]}]},
+	{"name": "The Two Brothers", "place": "The ash mound of Nimbapuram, Hampi", "at": [76.4675, 15.3269], "wide": 2.0, "god": "ashvins", "gift": "the Ashvins, the divine twins", "shrine": ["the Sister Stones", 76.4775, 15.3385],
 		"tale": "Rama comes to the vanaras for help. It costs Angada his father.",
 		"sure": "Tradition says that Vali's body was burned here. The Sister Stones are our choice for the twin gods.",
 		"lore": [
 			["Valmiki", "Kishkindha Kanda 15", "Angada's scouts bring word that two princes of Ayodhya have come. His mother Tara begs Vali to make peace. He does not listen."],
 			["Valmiki", "Kishkindha Kanda 17 and 18", "Rama shoots Vali from hiding. Dying, Vali asks if that was just, and Rama answers him. Readers have argued about it for two thousand years."]],
 		"levels": [
-			{"name": "The Hall of Two Doors", "parts": ["c1_07_two_doors"], "at": [76.4775, 15.3385]},
-			{"name": "Brother Against Brother", "parts": ["c1_08_duel"], "at": [76.4925, 15.3455]},
-			{"name": "Farewell to Vali", "parts": ["c1_09_grief"], "at": [76.4885, 15.3345]}]},
-	{"name": "The Long Rain", "place": "Malyavanta hill, Hampi", "at": [76.4905, 15.3283], "wide": 2.4, "god": "indra", "gift": "Indra, lord of storms",
+			{"name": "The Hall of Two Doors", "parts": ["c1_07_two_doors"], "at": [76.4613, 15.3379]},
+			{"name": "Brother Against Brother", "parts": ["c1_08_duel"], "at": [76.4808, 15.3322]},
+			{"name": "Farewell to Vali", "parts": ["c1_09_grief"], "at": [76.4769, 15.3171]}]},
+	{"name": "The Long Rain", "place": "Malyavanta hill, Hampi", "at": [76.5222, 15.3284], "wide": 2.0, "god": "indra", "gift": "Indra, lord of storms",
 		"tale": "For four months of rain no army can march. Rama waits on his hill, and the river rises.",
 		"sure": "Tradition says that Rama waited out the rains on this hill.",
 		"lore": [
 			["Valmiki", "Kishkindha Kanda 27 and 28", "Rama and Lakshmana live in a cave on Prasravana hill for the four months of rain. Rama describes it: clouds like stairs to the sun, frogs like drums."],
 			["Later tradition", "Hampi, to this day", "People show the place on Malyavanta hill, where a temple of Rama stands."]],
 		"levels": [
-			{"name": "Four Months of Rain", "parts": ["c1_11_monsoon"], "at": [76.496, 15.327]},
-			{"name": "The Drowned Fort", "parts": [], "at": [76.508, 15.331]},
-			{"name": "A Stranger in the Palace", "parts": ["c1_12_spy"], "at": [76.4975, 15.32]}]},
-	{"name": "The Gathering Host", "place": "Anjanadri hill, Anegundi", "at": [76.4755, 15.3527], "wide": 2.4, "god": "vayu", "gift": "Vayu, the Wind",
+			{"name": "Four Months of Rain", "parts": ["c1_11_monsoon"], "at": [76.5136, 15.3148]},
+			{"name": "The Drowned Fort", "parts": [], "at": [76.5047, 15.3213]},
+			{"name": "A Stranger in the Palace", "parts": ["c1_12_spy"], "at": [76.5378, 15.3344]}]},
+	{"name": "The Gathering Host", "place": "Anjanadri hill, Anegundi", "at": [76.4511, 15.351], "wide": 2.0, "god": "vayu", "gift": "Vayu, the Wind",
 		"tale": "Vanaras come from every mountain. Four armies will search the four quarters of the world, and Angada leads the one that goes south.",
 		"sure": "Local tradition: here Hanuman was born, the son of the Wind.",
 		"lore": [
@@ -50,9 +50,9 @@ const ALL := [
 			["Valmiki", "Kishkindha Kanda 44", "Rama gives Hanuman a ring with his own name on it, as a sign for Sita. Angada leads the party that goes south."],
 			["Later tradition", "Anegundi, to this day", "On this hill, people say, Anjana gave birth to Hanuman."]],
 		"levels": [
-			{"name": "The March of the Bears", "parts": ["c1_14_armies"], "at": [76.468, 15.36]},
-			{"name": "The River of Sails", "parts": [], "at": [76.459, 15.344]},
-			{"name": "The Smoke Captain", "parts": ["c1_15_valley", "c1_16_directions"], "at": [76.478, 15.356]}]},
+			{"name": "The March of the Bears", "parts": ["c1_14_armies"], "at": [76.4448, 15.3605]},
+			{"name": "The River of Sails", "parts": [], "at": [76.4394, 15.3409]},
+			{"name": "The Smoke Captain", "parts": ["c1_15_valley", "c1_16_directions"], "at": [76.4667, 15.3611]}]},
 	{"name": "The Dead Forest", "place": "Hogenakkal falls on the Kaveri", "at": [77.78, 12.12], "wide": 3.0, "god": "varuna", "gift": "Varuna, lord of the waters",
 		"tale": "A sage's curse has killed a whole forest. The search party goes through it without water, and one month is all they have.",
 		"sure": "Valmiki names the Kaveri on the road south. The falls are our choice; his dead forest lies nearer the Vindhya hills.",
@@ -152,6 +152,14 @@ static func goes_on(id: String, next: String) -> bool:
 	var a := find(id)
 	var b := find(next)
 	return a.x > 0 and a.x == b.x and a.y == b.y and b.z == a.z + 1
+
+
+## Chapters 1 to 4 are known from the start; the others keep their names until the story comes there (Reddy, 29 Dec).
+const SEEN := 4
+const HIDDEN := "Not discovered yet"
+
+static func known(n: int, reached: int) -> bool:
+	return n <= maxi(SEEN, reached)
 
 
 static func called(n: int) -> String:
