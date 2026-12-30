@@ -328,6 +328,8 @@ What only one level needs goes into its own file `slice/extras/<name>.gd`, which
 Order of calls: `first()` (defaults), `shape(world)` (change the ground), `plant()` and `keeps_clear(x, z)` (before the jungle grows), `begin()` (build), `tick(dt)`, `gifted(what, from, dir, reach)` (a god's power was used), `struck(hero, move)`, `again()` (he woke at a lamp), `memory()` and `recall()` (the save).
 `finish()` says its part is done: what it `opens` hears of it (gates, doors, a step `solve` with that id), and `"extra:<id>"` is a fact for any `when`. Examples: slice/extras/stone_feet.gd.
 
+The Sage's Curse (tools/levels/rework/sages_curse.py) brought: `canyon` (a maze of beds between shale walls, from a list of ways; the signs water left), `river_stairs` (locks that rain fills: doors shut, leaves rise and lift him and `riders`, trunks drift), `dry_well`, `cistern`, `toy_boat`, `last_sip`, `dead_giant`, `dead_ring`. `SliceRiverStairs.dry("granite", lv)`: carved stone without moss, for dead land.
+
 ### Puzzle pieces (`pieces`) and camera areas (`views`)
 `{"kind": "plate", "id": "piece1", "at": [x, z], "yaw": 180, "opens": ["piece2"], "stay": 0}`. Kinds and what each has besides, with the
 usual values: `FIRST` in `slice/pieces.gd`.

@@ -93,7 +93,7 @@ func begin() -> void:
 		if q.get("drift", false):
 			_drift(q.way, wood)
 	_lay(soft, _pebble(), ROUND_COLOURS)
-	_lay(wood, _stick(), [Color(0.60, 0.56, 0.50), Color(0.50, 0.46, 0.41), Color(0.68, 0.64, 0.56)])
+	_lay(wood, _stick(), [Color(0.46, 0.44, 0.41), Color(0.36, 0.34, 0.32), Color(0.55, 0.53, 0.49)])
 	_lay(hard, _shard(), [Color(0.33, 0.28, 0.25), Color(0.42, 0.35, 0.30), Color(0.27, 0.24, 0.23)])
 
 
@@ -229,7 +229,7 @@ func _drift(way: Array, out: Array[Transform3D]) -> void:
 				if k > 11.0 or absf(lv.height_at(p.x + side.x * 0.4, p.y + side.y * 0.4) - y) > 0.5:
 					continue
 				var long := _rng.randf_range(0.25, 0.95)
-				var bas := Basis.from_euler(Vector3(_rng.randfn(0.0, 0.10), atan2(on.x, on.y) + _rng.randfn(0.0, 0.45), 0)).scaled_local(Vector3(0.035, 0.035, long * 0.5) * (1.0 + _rng.randf() * 0.7))
+				var bas := Basis.from_euler(Vector3(_rng.randfn(0.0, 0.10), atan2(on.x, on.y) + _rng.randfn(0.0, 0.45), 0)).scaled_local(Vector3(0.022, 0.022, long * 0.5) * (1.0 + _rng.randf() * 0.7))
 				out.append(Transform3D(bas, Vector3(p.x, y + 0.04 + _rng.randf() * 0.08, p.y)))
 
 

@@ -54,7 +54,7 @@ level = {
         {"do": "dead_ring", "id": "ring", "at": P(67, -24), "r": 6.6},
         {"do": "toy_boat", "id": "boat", "at": P(54, 20)},
         {"do": "last_sip", "id": "shoot", "at": P(92, 1.6)},
-        {"do": "cistern", "id": "tank", "at": P(107, 1), "half": 2.8, "yaw": 45, "when": ["done:thieves"]},
+        {"do": "cistern", "id": "tank", "at": P(108, 5.5), "half": 2.8, "yaw": 45, "when": ["done:thieves"]},
         {"do": "dry_well", "id": "well", "at": well, "when": ["said:bow"], "talk": "ask", "opens": ["stones"], "title": "The rain",
          "says": "It falls where you lay it, and dry things remember that they were alive."}],
     "views": [
@@ -75,7 +75,7 @@ level = {
         {"type": "talk", "id": "knots_step", "title": "Twenty Knots", "goal": "Speak with Laghu", "area": P(4) + [5], "say": "knots", "main": True},
         {"type": "reach", "id": "river", "title": "The Dead River", "goal": "Find where the river once ran", "area": P(95) + [5], "entry": P(30), "after": "knots_step", "main": True},
         {"type": "fight", "id": "thieves", "title": "The Last Water", "goal": "Drive them from the cistern", "area": P(105) + [11], "after": "river", "main": True, "guards": [
-            {"kind": "warrior", "at": P(110, -5)}, {"kind": "warrior", "at": P(111, 5)}, {"kind": "scout", "at": P(106, -7)}]},
+            {"kind": "warrior", "at": P(108, -3)}, {"kind": "warrior", "at": P(113, 0.5)}, {"kind": "scout", "at": P(106, -7)}]},
         {"type": "fight", "id": "breakers", "title": "The Last Water", "goal": "Drive them from the cistern", "area": P(105) + [11], "after": "thieves", "late": True, "main": True, "guards": [
             {"kind": "brute", "at": P(114, 0)}, {"kind": "archer", "at": P(116, -3)}]},
         {"type": "talk", "id": "bow_step", "title": "The Boy's Hut", "goal": "Look into the hut", "area": P(129, -5) + [6], "say": "bow", "after": "breakers", "main": True},

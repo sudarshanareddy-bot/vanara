@@ -542,8 +542,8 @@ func _tick_boat() -> void:
 		_boat.visible = false
 	if l.level > 0.3:
 		_boat.visible = true
-		_boat.position = Vector3(d.at[0] + 2.9, l.water.position.y + 0.04, l.mid.z - 2.5 + 0.12 * sin(lv.elapsed * 0.7))
-		_boat.rotation = Vector3(0.05 * sin(lv.elapsed * 1.9), 0.7 + 0.2 * sin(lv.elapsed * 0.5), 0.06 * sin(lv.elapsed * 1.4))
+		_boat.position = Vector3(d.at[0] + 1.15, l.water.position.y + 0.04, l.mid.z - 2.72 + 0.12 * sin(lv.elapsed * 0.7))
+		_boat.rotation = Vector3(0.05 * sin(lv.elapsed * 1.9), 1.5 + 0.12 * sin(lv.elapsed * 0.5), 0.06 * sin(lv.elapsed * 1.4))
 	elif _boat.visible:
 		_boat.position.y = l.top + 0.02
 

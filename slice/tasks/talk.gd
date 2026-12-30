@@ -20,7 +20,8 @@ func goals() -> Array:
 		if t.id == d.say:
 			var c: Dictionary = lv.story._cast.get(t.who, {})
 			if is_instance_valid(c.get("fig")):
-				return [c.fig.position]
+				# a companion runs along beside Angada: point to the place where he will tell it
+				return [lv.story.place_of(t.who) if c.fig is SliceAlly and lv.story.place_of(t.who) != Vector3.INF else c.fig.position]
 	return [_at(d.area)]
 
 
