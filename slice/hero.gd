@@ -908,6 +908,7 @@ func _tick_tail(dt: float) -> void:
 		_last_facing = facing
 		if mover.state == "hang":
 			look.drag(mover.vel, basis, dt)
+		look.perched = move_toward(look.perched, 1.0 if mover.perch else 0.0, dt * 4.0)
 		look.tail_hold(mover.bough if mover.state == "hang" else {}, dt)
 		look.step(dt)
 		return
@@ -1766,7 +1767,8 @@ func _begin_takedown(q: Dictionary) -> void:
 		play_clip("Crouch_Idle", 0.15)
 		level.close_up(1.4)
 		return
-	level.close_up(2.0)
+	if not q.drop: # on the way down the camera stays back, or it flies through the crown with him
+		level.close_up(2.0)
 	if q.drop:
 		if mover.state == "hang" or mover.on_climb():
 			mover.let_go(0.0)

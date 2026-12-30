@@ -247,6 +247,80 @@ func _drop() -> void:
 	await _wait(2.0)
 
 
+## A few pictures from close by, all round him, the leaves away: on his seat, hanging by the
+## tail, in the drop and as it lands. arg tree=k_mango
+func _seat() -> void:
+	var want := "k_mango"
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("tree="):
+			want = a.substr(5)
+	var p: SliceWorld.Perch = lv.world.perches.filter(func(q): return q.kind == want)[0]
+	step = 9999
+	await _at(p.top)
+	h.mover.place(p.top)
+	h.mover._sit(p)
+	h.facing = 0.6
+	await _wait(1.5)
+	for i in 5:
+		await _round("seat%d" % i, TAU * i / 5.0 + 0.4, 2.6)
+	await _tap("s_hang")
+	await _wait(1.6)
+	for i in 3:
+		await _round("hang%d" % i, TAU * i / 3.0, 3.4)
+	h.mover.place(p.top)
+	h.mover._sit(p)
+	await _wait(0.8)
+	var way := Vector3(sin(h.facing), 0, cos(h.facing))
+	var at := p.foot + way * 3.4
+	at.y = lv.world.height(at.x, at.z)
+	var d := lv._spawn("grunt", at, "t", false)
+	d.stand_guard()
+	await _wait(0.2)
+	h._begin_takedown({"d": d, "drop": true})
+	for i in 12:
+		await _wait(0.05 if i < 9 else 0.15)
+		await _round("drop%02d" % i, h.facing + 1.9, 4.2)
+	h.mover.place(p.top)
+	h.mover._sit(p)
+	h.takedown = {}
+	h.invuln = 0.0
+	await _wait(0.8)
+	h.take_hit(20.0, h.position + way * 5.0)
+	for i in 5:
+		await _wait(0.09)
+		await _round("thrown%d" % i, h.facing + 1.4, 4.0)
+
+
+func _round(name_: String, a: float, far: float) -> void:
+	var mid := h.position + Vector3(0, 0.75, 0)
+	var cam := Camera3D.new()
+	lv.add_child(cam)
+	cam.look_at_from_position(mid + Vector3(sin(a) * far, far * 0.28, cos(a) * far), mid)
+	cam.fov = 50.0
+	var leaves := []
+	for m in lv.get_children():
+		if m is MultiMeshInstance3D and m.visible and str(m.get_meta("plant", "")) != "":
+			for s in m.multimesh.mesh.get_surface_count():
+				var mat = m.multimesh.mesh.surface_get_material(s)
+				if mat is ShaderMaterial and float(mat.get_shader_parameter("cut")) > 0.0:
+					leaves.append([mat, mat.get_shader_parameter("cut")])
+					mat.set_shader_parameter("cut", 2.0)
+	lv.process_mode = Node.PROCESS_MODE_DISABLED
+	cam.make_current()
+	RenderingServer.render_loop_enabled = true
+	get_viewport().disable_3d = false
+	await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_jpg("res://shots/moves/%s/%s.jpg" % [folder, name_], 0.92)
+	RenderingServer.render_loop_enabled = false
+	get_viewport().disable_3d = true
+	for l in leaves:
+		l[0].set_shader_parameter("cut", l[1])
+	lv.process_mode = Node.PROCESS_MODE_PAUSABLE
+	cam.queue_free()
+	lv.cam.make_current()
+
+
 func _ambush() -> void:
 	# from the tree beside the first camp, down onto the rakshasas
 	var l := _tree_near(Vector3(-8.5, 0, 18.0))

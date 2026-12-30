@@ -18,6 +18,7 @@ var clock := 0.0
 var world: SliceWorld ## the trees his hands and feet must rest on, not sink into
 var _off := Vector3.ZERO
 var gripping := false ## climbing: hands and feet reach for the bark
+var perched := 0.0 ## 1: he squats on a branch (hero.gd)
 var _hook := {} ## the branch his tail is wound round, when he hangs
 var _hook_w := 0.0
 var _reach := Vector3.ZERO ## what both hands reach for
@@ -168,6 +169,8 @@ func _process_modification_with_delta(_delta: float) -> void:
 	# cloth: pushed by whichever leg is in the way, springs back when it leaves
 	var want_f := maxf(maxf(l, r), 0.0) * 0.8
 	var want_b := minf(minf(l, r), 0.0) * 0.8 - 0.3 * speed * (1.0 - lies)
+	if perched > 0.0: # bent low on a branch: it falls behind his heels and does not stand out like a board
+		want_b += clampf(atan2(level_.y.z, level_.y.y), 0.0, 1.2) * 0.95 * perched
 	if _hook_w > 0.0: # head down the cloth falls the other way
 		want_f = lerpf(want_f, 2.1 + _lag_at.y, _hook_w)
 		want_b = lerpf(want_b, -2.2 + _lag_at.y, _hook_w)
