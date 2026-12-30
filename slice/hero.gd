@@ -790,6 +790,12 @@ func _animate(move: Vector3, dt: float) -> void:
 				if crouching:
 					play_clip("Crouch_Fwd", 0.2, 1.7 * move.length())
 					return
+				var gone := Vector2(mover.pos.x - _stood.x, mover.pos.z - _stood.y).length()
+				_stood = Vector2(mover.pos.x, mover.pos.z)
+				_held_up = _held_up + dt if gone < 0.12 * vel.length() * dt else 0.0
+				if _held_up > 0.18: # a wall before him: he does not run on the spot
+					play_clip(_stand(), 0.2)
+					return
 				var pace: float = SPEED / 3.6 * move.length() * SliceMoves.KIT[weapon].speed
 				if tread and tread.depth > 0.4 and level.loose.held == null:
 					play_clip("Wade", 0.22, clampf(vel.length() / 1.7, 0.7, 1.9))
@@ -1103,6 +1109,10 @@ func _end_attack() -> void:
 		anim.speed_scale = 1.0
 	if model:
 		model.rotation.y = 0.0
+
+
+var _stood := Vector2.ZERO ## where he was a frame ago
+var _held_up := 0.0 ## seconds he has pushed against something that does not give way
 
 
 ## How he stands still: at ease, or with his weapon up while somebody is at him.
