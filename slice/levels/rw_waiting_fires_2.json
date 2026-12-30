@@ -1606,6 +1606,14 @@
       -9,
       0
      ]
+    },
+    "blade": {
+     "look": "thing:blade",
+     "at": [
+      0.2,
+      0.0,
+      -3.5
+     ]
     }
    },
    "shots": [
@@ -2272,6 +2280,65 @@
      ],
      "speaker": "hanuman",
      "secs": 6.0
+    },
+    {
+     "from": [
+      -2.2,
+      1.0,
+      -6.2
+     ],
+     "at": [
+      0.3,
+      1.0,
+      -3.1
+     ],
+     "fov": 36,
+     "cues": [
+      [
+       5.2,
+       "sita",
+       {
+        "eyes": "hanuman",
+        "clip": "Idle"
+       }
+      ]
+     ],
+     "says": [
+      "Hanuman",
+      "But a boy saw you, my lady. He was sitting high in a tree when you threw down your jewels. He told us."
+     ],
+     "speaker": "hanuman",
+     "secs": 6.8
+    },
+    {
+     "from": [
+      -0.8,
+      1.4,
+      -4.3
+     ],
+     "at": [
+      0.6,
+      1.38,
+      -2.85
+     ],
+     "fov": 27,
+     "do": {
+      "sita": {
+       "eyes": "hanuman",
+       "clip": "Idle"
+      }
+     },
+     "to": [
+      -0.7,
+      1.4,
+      -4.2
+     ],
+     "says": [
+      "Sita",
+      "I remember him. I looked at him, and I thought: he will tell somebody. Thank him for me."
+     ],
+     "speaker": "sita",
+     "secs": 7.0
     }
    ],
    "main": true,
@@ -2323,6 +2390,14 @@
       0,
       -9,
       0
+     ]
+    },
+    "blade": {
+     "look": "thing:blade",
+     "at": [
+      0.2,
+      0.0,
+      -3.5
      ]
     }
    },
@@ -2918,18 +2993,14 @@
         0,
         -2.7
        ],
-       "clip": "Knees",
+       "clip": "Grass",
        "face": [
         0.1,
         0,
         -3.6
        ],
        "blend": 0,
-       "eyes": [
-        0.2,
-        0,
-        -3.4
-       ]
+       "eyes": null
       }
      },
      "says": [
@@ -2997,16 +3068,21 @@
     },
     {
      "from": [
-      0.9,
-      0.2,
-      -4.0
+      0.75,
+      0.42,
+      -4.1
      ],
      "at": [
       0.2,
-      0.25,
-      -3.3
+      0.05,
+      -3.45
      ],
-     "fov": 36,
+     "fov": 34,
+     "to": [
+      0.65,
+      0.36,
+      -4.0
+     ],
      "secs": 3.4
     },
     {

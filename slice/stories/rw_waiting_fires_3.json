@@ -1,0 +1,14 @@
+{
+ "cast": {},
+ "talks": [],
+ "barks": [
+  {
+   "id": "lead",
+   "who": "hanuman",
+   "when": [
+    "done:cool"
+   ],
+   "says": "You wanted to show them my tail. Then let them see it."
+  }
+ ]
+}

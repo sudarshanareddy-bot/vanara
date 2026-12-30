@@ -81,8 +81,10 @@ ring = [
     sh([-2.4, 1.0, -6.4], [0.3, 1.0, -3.1], "Hanuman: When he sees a flower that you would like, he turns round to show it to you.", fov=38),
     sh([-0.8, 1.4, -4.3], [0.6, 1.38, -2.85], "Sita: That is good to hear, and it hurts. Why has he not come?", to=[-0.7, 1.4, -4.2], fov=27, do={"sita": {"eyes": "hanuman"}}),
     sh([0.2, 0.8, -3.7], [-1.0, 0.55, -5.0], "Hanuman: He does not know where you are. Nobody knew, until this morning.", fov=33, secs=6.0),
+    sh([-2.2, 1.0, -6.2], [0.3, 1.0, -3.1], "Hanuman: But a boy saw you, my lady. He was sitting high in a tree when you threw down your jewels. He told us.", fov=36, secs=6.8, cues=[[5.2, "sita", {"eyes": "hanuman", "clip": "Idle"}]]),
+    sh([-0.8, 1.4, -4.3], [0.6, 1.38, -2.85], "Sita: I remember him. I looked at him, and I thought: he will tell somebody. Thank him for me.", to=[-0.7, 1.4, -4.2], fov=27, secs=7.0, do={"sita": {"eyes": "hanuman", "clip": "Idle"}}),
 ]
-the_ring = scene("ring", "The Ring", "Climb down to her", [0, 0], {"sita": {"look": "lady", "at": [0.8, -2.0], "face": [-0.8, 0, -5]}, "hanuman": {**HAN, "at": [-0.9, -3.4], "face": "sita"}, "ring": {"look": "thing:ring", "at": [0, -9, 0]}},
+the_ring = scene("ring", "The Ring", "Climb down to her", [0, 0], {"sita": {"look": "lady", "at": [0.8, -2.0], "face": [-0.8, 0, -5]}, "hanuman": {**HAN, "at": [-0.9, -3.4], "face": "sita"}, "ring": {"look": "thing:ring", "at": [0, -9, 0]}, "blade": {"look": "thing:blade", "at": [0.2, 0.0, -3.5]}},
                  ring, "ashoka_grove:first_light", after="tales", r=14)
 
 # ------------------------------------------------------------------ she stays
@@ -109,13 +111,13 @@ stays = [
        do={"sita": {"clip": "Give_Low_Out", "face": "hanuman"}, "jewel": {"in_hands": ["sita", "both", 0, 0.03, 0]}, "hanuman": place("hanuman", -0.1, -3.85, "sita", clip="Take")["hanuman"]}),
     sh([1.5, 0.95, -4.7], [-0.05, 0.65, -3.8], "Hanuman: The crow, my lady?", fov=32, do={"jewel": {"in_hands": ["hanuman", "both", 0, 0.02, 0]}, "hanuman": {"clip": "Hold"}, "sita": {"clip": "Give_Low_Back"}}),
     sh([-1.0, 1.4, -4.5], [0.6, 1.35, -2.85], "Sita: He will know. We were in the forest. He had fallen asleep, and a crow hurt me.", fov=30, do={"sita": {"clip": "Talk_1"}}),
-    sh([-1.8, 0.85, -4.2], [0.4, 0.6, -3.0], "Sita: He woke up, and he threw a blade of grass after it.", fov=34, do={"hanuman": place("hanuman", -0.9, -4.9, "sita", clip="Idle")["hanuman"], "jewel": {"in_hands": None, "from": [0, -9, 0]}, "sita": {**place("sita", 0.75, -2.7, [0.1, 0, -3.6], clip="Knees")["sita"], "eyes": [0.2, 0, -3.4]}}),
+    sh([-1.8, 0.85, -4.2], [0.4, 0.6, -3.0], "Sita: He woke up, and he threw a blade of grass after it.", fov=34, do={"hanuman": place("hanuman", -0.9, -4.9, "sita", clip="Idle")["hanuman"], "jewel": {"in_hands": None, "from": [0, -9, 0]}, "sita": {**place("sita", 0.75, -2.7, [0.1, 0, -3.6], clip="Grass")["sita"], "eyes": None}}),
     sh([-0.6, 0.45, -4.1], [0.35, 0.35, -3.0], "Sita: The crow flew round the whole world, and that blade of grass was always behind it.", fov=34, secs=6.4),
     sh([-1.0, 1.4, -4.5], [0.6, 1.35, -2.85], "Sita: Ask him where his blade of grass is now.", to=[-0.9, 1.4, -4.4], fov=28, do={"sita": {**place("sita", 0.6, -2.85, "hanuman", clip="Idle")["sita"], "eyes": "hanuman"}}),
-    sh([0.9, 0.2, -4.0], [0.2, 0.25, -3.3], fov=36, secs=3.4),
+    sh([0.75, 0.42, -4.1], [0.2, 0.05, -3.45], to=[0.65, 0.36, -4.0], fov=34, secs=3.4),
     sh([-3.8, 1.6, -7.4], [0.1, 0.9, -3.4], "Hanuman: It is on its way.", to=[-4.6, 2.4, -8.8], fov=40, secs=6.5, do={"hanuman": {"clip": "Bow_Head_Stay", "eyes": None}}),
 ]
-she_stays = scene("stays", "She Stays", "Stay with her", [0, 0], {"sita": {"look": "lady", "at": [0.6, -2.85], "face": "hanuman"}, "hanuman": {**HAN, "at": [-0.7, -4.7], "face": "sita"}, "jewel": {"look": "prop:chudamani", "size": 0.14, "at": [0, -9, 0]}},
+she_stays = scene("stays", "She Stays", "Stay with her", [0, 0], {"sita": {"look": "lady", "at": [0.6, -2.85], "face": "hanuman"}, "hanuman": {**HAN, "at": [-0.7, -4.7], "face": "sita"}, "jewel": {"look": "prop:chudamani", "size": 0.14, "at": [0, -9, 0]}, "blade": {"look": "thing:blade", "at": [0.2, 0.0, -3.5]}},
                   stays, "ashoka_grove:morning", after="ring", r=14)
 
 # ------------------------------------------------------------------ the land: a few roofs, the wall, the garden

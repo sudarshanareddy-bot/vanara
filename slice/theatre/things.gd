@@ -4,7 +4,7 @@ extends RefCounted
 ##   golden_bundle (Sita's scarf with the knot tied)   plate (Sugriva's, covered; plate_open: rice on it; lid)   campfire   seat_log
 ##   golden_cloth (the same, open, with her jewels on it)   garland (Vali's, as it lies on his chest; garland_slim: on Sugriva's)
 ##   garland_held (over two hands)   shaft (Rama's arrow, stuck fast; its end looks to +z)   seal (Shuka's)   leaning_rock   hiding_rock   bones (Dundubhi)   sala (one of the seven)   watch_tree
-##   ring (Rama's, with his name cut in the seal)   oil_jug (small, of clay, held at its belly; pours towards -z)   splinter (a burning stick of pine, held at its lower end)
+##   clay_lamp (without its flame) and flame ("lies": it bows down)   blade (one blade of grass, lying)   tail_fire (the burning end of Hanuman's tail)   ring (Rama's, with his name cut in the seal)   oil_jug (small, of clay, held at its belly; pours towards -z)   splinter (a burning stick of pine, held at its lower end)
 ## In a scene's cast: {"look": "thing:garland"}.
 
 const GOLD := Color(0.95, 0.66, 0.20)
@@ -29,6 +29,18 @@ static func make(kind: String) -> Node3D:
 		"watch_tree": _watch_tree(n)
 		"oil_jug": _oil_jug(n)
 		"ring": _ring(n)
+		"blade": _blade(n)
+		"clay_lamp":
+			SliceArsenal._lathe(n, [[0.0, 0.0], [0.045, 0.002], [0.085, 0.03], [0.095, 0.055], [0.086, 0.055], [0.05, 0.022], [0.0, 0.018]], _mat(Color(0.5, 0.2, 0.09)), 20)
+		"flame":
+			n.add_child(SliceFx.fire(0.12, false))
+			var l := OmniLight3D.new()
+			l.light_color = Color(1.0, 0.62, 0.3)
+			l.light_energy = 1.3
+			l.omni_range = 4.0
+			l.position.y = 0.3
+			n.add_child(l)
+		"tail_fire": n.add_child(SliceFx.fire(0.55, true))
 		"splinter": _splinter(n)
 		"plate": _plate(n, true)
 		"plate_open": _plate(n, false)
@@ -372,3 +384,21 @@ static func _ring(n: Node3D) -> void:
 		l.position = Vector3((i - 2) * 0.0024, 0.0271, 0.0)
 		n.add_child(l)
 	n.scale = Vector3.ONE * 1.5
+
+
+static func _blade(n: Node3D) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
+	for i in 9:
+		var k := i / 8.0
+		var w := 0.007 * (1.0 - k * k)
+		var p := Vector3(sin(k * 1.1) * 0.05, 0.012 + sin(k * PI) * 0.022, k * 0.24)
+		for s in [-1.0, 1.0]:
+			st.set_normal(Vector3.UP)
+			st.add_vertex(p + Vector3(w * s, 0, 0))
+	var m := MeshInstance3D.new()
+	m.mesh = st.commit()
+	var mat := _mat(Color(0.36, 0.62, 0.12), 0.6)
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.material_override = mat
+	n.add_child(m)
