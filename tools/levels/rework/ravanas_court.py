@@ -150,7 +150,7 @@ low = {"ravana": {"look": "ravana", "at": [0, 5.6], "face": "angada"}}
 A = {"angada": {"at": [0, 2.6], "face": [0, 20]}}
 scene("friend", "The Friend of His Father", HALL, {**throne, **men, "angada": {"at": [0, -9], "face": [0, 20]}}, [
     sh([0.0, 1.5, -15.5], [0, 5.4, 12], None, to=[0, 1.7, -12.5], fov=62, secs=6.5, do={"angada": {"from": [0, 0, -9.5], "go": [0, 0, -1.6], "over": 6.5, "steps": True, "clip": "Walk", "soft": [0, 0]}}),
-    sh([4.8, 1.3, 4.0], [-1.0, 1.5, 2.2], "Ravana: They send me monkeys now. What do they call you?", to=[4.4, 1.3, 3.6], fov=46, speaker="ravana", heads=["angada"], do={"angada": {"from": [0, 0, 0], "go": [0, 0, 2.6], "over": 2.2, "steps": True, "clip": "Walk", "soft": [0, 0.4], "then": "Idle", "eyes": "ravana"}}, cues=[[0.1, "sound", "laugh"]][:0]),
+    sh([4.8, 1.3, 4.0], [-1.0, 1.5, 2.2], "Ravana: Another monkey. What do they call you?", to=[4.4, 1.3, 3.6], fov=46, speaker="ravana", heads=["angada"], do={"angada": {"from": [0, 0, 0], "go": [0, 0, 2.6], "over": 2.2, "steps": True, "clip": "Walk", "soft": [0, 0.4], "then": "Idle", "eyes": "ravana"}}, cues=[[0.1, "sound", "laugh"]][:0]),
     sh([1.1, 1.45, 5.0], [-0.05, 1.45, 2.6], "Angada: Angada. I'm Vali's son.", fov=34),
     sh([-3.4, 2.0, 5.2], [0.1, 2.5, 11], None, to=[-3.2, 1.8, 3.4], fov=48, secs=8.0, heads=["ravana"], do={"ravana": {"from": [0, 2.0, 14.6], "go": [0, 0.0, 5.6], "over": 7.4, "steps": True, "clip": "Walk_Formal", "then": "Idle", "blend": 0}, "angada": {"eyes": "ravana"}}),
     sh([-1.7, 1.75, 1.5], [0.15, 2.0, 5.6], "Ravana: You have his shoulders. Did he ever tell you how we met?", fov=38, do={"ravana": {"eyes": "angada", "from": [0, 0, 5.6], "clip": "Idle"}}),
