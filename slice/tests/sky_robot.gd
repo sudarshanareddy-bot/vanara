@@ -15,6 +15,12 @@ func play(walker, towers: SliceSkyTowers, m: SliceTask) -> bool:
 	x = towers
 	lv = x.lv
 	h = lv.hero
+	for a in OS.get_cmdline_user_args(): # from=t4: the towers before it are given to him
+		if a.begins_with("from=") and m.id < a.substr(5):
+			x._done({"t1": "first_tower", "t2": "bigger_ones", "t3": "smallest"}[m.id], true)
+			x.wings._put(x.tops["high"])
+			await w.t._frames(20)
+			return true
 	for i in 240:
 		if h.position.y > 19.0:
 			break
@@ -256,4 +262,7 @@ func _pic(name: String) -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("sky=") and not Array(a.substr(4).split(",")).any(func(q): return name.begins_with(q)):
 			return
+	RenderingServer.render_loop_enabled = true
+	await w.t._frames(3)
 	await w._shoot(name)
+	RenderingServer.render_loop_enabled = not "sky=" in " ".join(OS.get_cmdline_user_args())
