@@ -89,6 +89,7 @@ static func put(skel: Skeleton3D, name: String, hands := []) -> MeshInstance3D:
 	skel.add_child(out)
 	out.skeleton = NodePath("..")
 	out.extra_cull_margin = 1.0
+	SliceFace.give(skel, out)
 	if name != "angada" and name != "kumbhakarna": # the one has his own moves, the other is climbed
 		SliceClear.give(skel, name)
 	return out
@@ -235,6 +236,14 @@ static func _fit(skel: Skeleton3D, name: String) -> Dictionary:
 		name_at[i] = name_at[q] if q >= 0 else "DEF-hips"
 	var mesh := ArrayMesh.new()
 	var binds := []
+	var shapes := [] # of his face: blink, open, brows
+	for m: MeshInstance3D in SliceActor._all(scene, "MeshInstance3D"):
+		for i in m.mesh.get_blend_shape_count() if m.mesh is ArrayMesh else 0:
+			if not m.mesh.get_blend_shape_name(i) in shapes:
+				shapes.append(m.mesh.get_blend_shape_name(i))
+				mesh.blend_shape_mode = m.mesh.blend_shape_mode
+	for n in shapes:
+		mesh.add_blend_shape(n)
 	for m: MeshInstance3D in SliceActor._all(scene, "MeshInstance3D"):
 		if m.mesh == null:
 			continue
@@ -273,12 +282,33 @@ static func _fit(skel: Skeleton3D, name: String) -> Dictionary:
 				a[Mesh.ARRAY_BONES] = ix
 				if ix.size() == count * 8:
 					flags = Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS
-			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, flags)
+			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, _shaped(m.mesh, k, a, shapes, mesh.blend_shape_mode), {}, flags)
 			var mat := m.get_active_material(k)
 			mesh.surface_set_material(mesh.get_surface_count() - 1, mat if mat else StandardMaterial3D.new())
 	out.binds = binds
 	out.mesh = mesh
 	scene.free()
+	return out
+
+
+## One part of the model in every shape of the face; what has none of them stays as it is.
+static func _shaped(m: Mesh, k: int, a: Array, shapes: Array, mode: int) -> Array[Array]:
+	var out: Array[Array] = []
+	var theirs: Array = m.surface_get_blend_shape_arrays(k) if not shapes.is_empty() else []
+	for n in shapes:
+		var b := []
+		b.resize(Mesh.ARRAY_MAX if theirs.is_empty() else theirs[0].size())
+		var i := -1
+		for j in m.get_blend_shape_count() if m is ArrayMesh else 0:
+			if m.get_blend_shape_name(j) == n:
+				i = j
+		for c in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_TANGENT]:
+			if a[c] == null:
+				continue
+			b[c] = theirs[i][c] if i >= 0 else a[c].duplicate()
+			if i < 0 and mode == Mesh.BLEND_SHAPE_MODE_RELATIVE:
+				b[c].fill(0.0 if c == Mesh.ARRAY_TANGENT else Vector3.ZERO)
+		out.append(b)
 	return out
 
 

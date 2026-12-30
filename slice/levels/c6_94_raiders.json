@@ -146,18 +146,16 @@
 			"clear": [[-2, 66, 8]]
 		},
 		{
-			"type": "gift",
+			"type": "talk",
 			"id": "kubera",
 			"title": "The Lord of Treasures",
 			"kicker": "CHAPTER SIX",
-			"goal": "Give thanks",
+			"goal": "Listen to the lord of treasures",
 			"area": [12, 83, 5],
-			"entry": [12, 80.6],
 			"after": "treasure",
 			"main": true,
 			"done": {"title": "Kubera's chariot", "lore": "It is made of flowers and gold, and it waits for you like a living thing."},
-			"gives": "kubera",
-			"says": "All this my brother took from me, and you give it back without asking for a reward. I am Kubera. Take my chariot, Pushpaka, for this one evening. It goes where your heart goes.",
+			"lines": [["Kubera", "All this my brother took from me, and you give it back without asking for a reward. I am Kubera.", 6.0], ["Kubera", "Take my chariot, Pushpaka, for this one evening. It goes where your heart goes.", 6.0]],
 			"clear": [[12, 80, 9]]
 		}
 	],

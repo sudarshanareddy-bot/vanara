@@ -178,5 +178,20 @@
  ],
  "land_look": {
   "water": "none"
- }
+ },
+ "limits": [
+  {
+   "at": [
+    0,
+    76
+   ],
+   "wide": 7,
+   "off": [
+    "double",
+    "dash",
+    "trees"
+   ],
+   "why": "The rock is wet and smooth here"
+  }
+ ]
 }

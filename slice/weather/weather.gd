@@ -15,6 +15,7 @@ extends Node3D
 
 const BOOK := "res://slice/weather/skies.json"
 const TURN := 16.0 ## seconds one sky takes to become the next
+const EDGE := 1 << 13 ## the layer of those whom the moon picks out at night
 const DRY := 45.0 ## and how long the ground stays wet after rain
 
 static var book := {}
@@ -27,6 +28,7 @@ var now := {} ## the sky as it is this moment: numbers and colours, see _mix()
 var seen := 1.0 ## how far rakshasas see Angada where he stands, 1 = as by day
 var bright := 0.0 ## how much firelight falls on him
 var wet := 0.0
+var _edge: DirectionalLight3D
 var _from := {}
 var _to := {}
 var _k := 1.0
@@ -104,6 +106,14 @@ func setup(level: SliceLevel) -> void:
 	_bolt.visible = false
 	_bolt.light_volumetric_fog_energy = 0.3
 	add_child(_bolt)
+	_edge = DirectionalLight3D.new() # moonlight on the edges of rakshasas, and on nothing else: they are found in the dark, and it stays dark
+	_edge.light_cull_mask = EDGE
+	_edge.light_color = Color(0.62, 0.78, 1.0)
+	_edge.light_specular = 0.8
+	_edge.light_volumetric_fog_energy = 0.0
+	_edge.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
+	_edge.visible = false
+	add_child(_edge)
 	_dome = SliceDome.new()
 	add_child(_dome)
 	_air = SliceRain.new()
@@ -285,7 +295,18 @@ func _light_on(p: Vector3) -> float:
 	return minf(sum, 1.0)
 
 
+## Everything he wears and holds, once.
+static func moonlit(body: Node) -> void:
+	for m in SliceActor._all(body, "MeshInstance3D"):
+		m.layers |= EDGE
+
+
 func _send() -> void:
+	var much := smoothstep(0.35, 1.0, now.night)
+	_edge.visible = much > 0.0
+	if _edge.visible: # from beyond them, high, and a little from the side
+		_edge.light_energy = 2.6 * much
+		_edge.global_rotation = Vector3(deg_to_rad(-38.0), lv.cam.global_rotation.y + PI - 0.5, 0.0)
 	FlickerLight.deep = clampf((now.halo - 2.0) / 3.0, 0.0, 1.0) if now.night > 0.8 else 0.0
 	RenderingServer.global_shader_parameter_set("weather", Vector4(now.rain, wet, now.wind + gust, now.night))
 	if lv.plan.realm.dry > 0.0 or lv.plan.d.town: # no fireflies in a dead land or a street

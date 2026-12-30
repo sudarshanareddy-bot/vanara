@@ -75,11 +75,11 @@ func show_line(who: String, what: String, last: bool) -> void:
 
 
 ## Several things he could say; the one he looks at stands in front.
-func choose(options: Array, at: int) -> void:
+func choose(options: Array, at: int, who: String) -> void:
 	var t := ""
 	for i in options.size():
 		t += ("\u2022  " if i == at else "     ") + options[i] + ("\n" if i < options.size() - 1 else "")
-	show_line("Angada", t, true)
+	show_line(who, t, true)
 	write_all()
 
 
