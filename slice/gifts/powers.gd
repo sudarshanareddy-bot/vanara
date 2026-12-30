@@ -380,9 +380,8 @@ func _cast_surya(h: SliceHero) -> bool:
 	_plan_surya(h)
 	var end: Vector3 = _path.back()
 	SliceGlory.ray(lv, _path, 1.15)
-	SliceBits.of(lv).star(_path[0] + aim.dir * 0.5, 1.3, Color(3.0, 2.2, 0.9), 0.2)
 	SliceGlory.dawn_burst(lv, aim.spot, SUN_R)
-	var s := SliceGlory.sun(lv, end + Vector3(0, 1.0, 0), 5.2, 0.0, 22.0)
+	var s := SliceGlory.sun(lv, end + Vector3(0, 1.0, 0), 3.4, 0.0, 22.0)
 	var stays := in_dark() and _round(aim.spot, SUN_R).is_empty() # sent at somebody it only blinds him
 	_suns.append({"n": s, "t": SUN_STAYS if stays else 1.4, "age": 0.0, "power": 12.0 if stays else 9.0, "at": end + Vector3(0, 1.0, 0), "stays": stays})
 	if _suns.size() > 3:
@@ -557,23 +556,9 @@ func _show_vayu(h: SliceHero) -> void:
 
 func _cast_vayu(h: SliceHero) -> bool:
 	var dir := aim.dir
-	var c := Color(col("vayu"), 0.95)
 	lv.audio.play_at("swing2", h.position, 3.0, 0.42)
 	lv.audio.play_at("swing2", h.position, 1.0, 0.7)
-	for i in 3: # one gust after another
-		var go := func() -> void:
-			if is_instance_valid(lv):
-				SliceGodFx.gust(lv, h.position + dir * 0.4, dir, REACH.vayu * [1.0, 0.9, 1.0][i], WIND_ARC, Color(c, [0.95, 0.6, 0.7][i]), 0.75)
-		if i == 0:
-			go.call()
-		else:
-			lv.get_tree().create_timer(0.16 * i).timeout.connect(go)
-	var b := SliceBits.of(lv)
-	for i in 4:
-		var p := h.position + dir * (1.5 + i * 2.0)
-		p.y = lv.height_at(p.x, p.z) + 0.2
-		b.throw("leaf", 16, p, {"dir": dir + Vector3.UP * 0.25, "spread": 24.0, "speed": [7.0, 17.0], "round": 0.6 + i * 0.9, "high": 1.6, "fall": 1.5, "drag": 1.1, "life": [0.8, 1.9], "size": [0.10, 0.22], "spin": 2.4, "delay": 0.06 * i, "colours": [Color(0.42, 0.6, 0.18), Color(0.8, 0.62, 0.2), Color(0.55, 0.42, 0.16)]})
-		b.throw("puff", 7, p, {"dir": dir, "spread": 22.0, "speed": [6.0, 13.0], "round": 0.5 + i * 0.8, "fall": -0.2, "drag": 2.0, "life": [0.5, 1.1], "size": [0.2, 0.5], "delay": 0.05 * i, "colours": [Color(0.82, 0.80, 0.72), Color(0.72, 0.68, 0.58)]})
+	SliceWonder.gust(lv, h.position + dir * 0.4, dir, REACH.vayu, WIND_ARC, 1.0 + 0.15 * (grown("vayu") - 1))
 	lv.weather.gust = 3.2
 	for i in 5: # the grass goes over before it
 		lv.get_tree().create_timer(0.07 * i).timeout.connect(func() -> void:
@@ -624,7 +609,7 @@ func _cast_agni(h: SliceHero) -> bool:
 	var from := _hand(h)
 	var to := aim.spot + Vector3(0, 0.3, 0)
 	_balls.append({"fx": SliceGlory.fireball(lv, from, 0.46), "from": from, "to": to, "t": 0.0, "secs": maxf(from.distance_to(to) / 21.0, 0.18)})
-	SliceBits.of(lv).throw("glow", 24, from, {"dir": aim.dir, "spread": 40.0, "speed": [2.0, 8.0], "fall": -1.0, "drag": 3.0, "life": [0.2, 0.5], "size": [0.05, 0.14], "long": 1.3, "colours": [Color(3.0, 1.6, 0.4), Color(2.8, 0.8, 0.1)]})
+	SliceBits.of(lv).throw("flame", 10, from, {"dir": aim.dir, "spread": 40.0, "speed": [1.0, 4.0], "fall": -1.0, "drag": 3.0, "life": [0.2, 0.4], "size": [0.2, 0.4], "colours": [SliceWonder.FIRE]})
 	lv.audio.play_at("bolt", from, 0.0, 0.55)
 	lv.audio.play_at("swing2", from, 0.0, 0.6)
 	return true
@@ -636,7 +621,6 @@ func _tick_balls(dt: float) -> void:
 		var k := clampf(b.t / b.secs, 0.0, 1.0)
 		var p := _arc(b.from, b.to, k)
 		b.fx.node.global_position = p
-		b.fx.ball.rotation += Vector3(3.0, 5.0, 0.0) * dt
 		var met: bool = lv.demons.any(func(d): return _alive(d) and p.y < d.position.y + d.tall() and p.y > d.position.y - 0.3 and Vector2(p.x - d.position.x, p.z - d.position.z).length() < d.radius + 0.4)
 		if met or k >= 1.0 or b.t > 0.08 and lv.world.solid(p):
 			_balls.erase(b)
@@ -725,10 +709,7 @@ func _cast_ashvins(h: SliceHero) -> bool:
 
 func _change_places(h: SliceHero) -> void:
 	var there := twin.position
-	for p in [there, h.position]:
-		SliceBits.of(lv).star(p + Vector3(0, 1.2, 0), 1.8, Color(2.8, 2.0, 0.9), 0.2)
-		SliceBits.of(lv).throw("glow", 40, p + Vector3(0, 1, 0), {"spread": 180.0, "speed": [1.0, 5.0], "round": 0.4, "high": 0.8, "fall": -0.6, "drag": 2.2, "life": [0.4, 1.0], "size": [0.03, 0.08], "colours": [Color(3.0, 2.2, 0.8), Color(3.0, 2.8, 2.0)]})
-	SliceGodFx.stroke(lv, h.position + Vector3(0, 1.1, 0), there + Vector3(0, 1.1, 0), 0.2, col("ashvins"), 0.4, 0)
+	SliceWonder.change_places(lv, h.position, there)
 	twin.position = h.position
 	(twin as SliceVanara).facing = h.facing
 	_twin_goal = Vector3.INF
@@ -965,7 +946,7 @@ void fragment() {
 static var _ghost_shader: Shader
 
 
-## A cut block with a plinth and a bronze-bound cap, as an architect would leave it. Its foot lies at 0.
+## The stone (wonder.gd), or the ghost of one while he aims. Its foot lies at 0.
 func _block(high: float, ghost := false) -> Node3D:
 	var n := Node3D.new()
 	if ghost:
@@ -990,42 +971,7 @@ func _block(high: float, ghost := false) -> Node3D:
 		m.shader = _ghost_shader
 		SliceGlory.put(n, st.commit(), m)
 		return n
-	var deep := 0.8
-	var body := _slab(Vector3(SIDE - 0.14, high + deep - 0.2, SIDE - 0.14), Color(0.92, 0.84, 0.72))
-	body.position.y = (high - deep - 0.2) * 0.5
-	n.add_child(body)
-	var cap := _slab(Vector3(SIDE, 0.2, SIDE), Color(1.0, 0.95, 0.84))
-	cap.position.y = high - 0.1
-	n.add_child(cap)
-	var gold := StandardMaterial3D.new()
-	gold.albedo_color = Color(0.86, 0.60, 0.22)
-	gold.metallic = 0.75
-	gold.roughness = 0.35
-	gold.emission_enabled = true
-	gold.emission = Color(1.0, 0.66, 0.24)
-	gold.emission_energy_multiplier = 2.2
-	n.set_meta("gold", gold)
-	for y in [high - 0.27, 0.28]:
-		var ring := _slab(Vector3(SIDE - 0.06, 0.09, SIDE - 0.06), Color.WHITE)
-		ring.material_override = gold
-		ring.position.y = y
-		n.add_child(ring)
-	for i in 4: # his sign on each side
-		var q := MeshInstance3D.new()
-		q.mesh = SliceGlory.quad(0.8)
-		var m := StandardMaterial3D.new()
-		m.albedo_texture = load("res://slice/ui/icons/gods/vishvakarma.svg")
-		m.albedo_color = Color(0.95, 0.66, 0.26)
-		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-		m.alpha_scissor_threshold = 0.4
-		m.emission_enabled = true
-		m.emission = Color(1.0, 0.6, 0.2) * 0.35
-		q.material_override = m
-		q.set_meta("dressed", true)
-		q.rotation.y = TAU * i / 4.0
-		q.position = Vector3(0, high * 0.5, 0) + Vector3(sin(q.rotation.y), 0, cos(q.rotation.y)) * (SIDE * 0.5 - 0.06)
-		n.add_child(q)
-	return n
+	return SliceWonder.stone_block(lv, high, SIDE, SIDE)
 
 
 func _cast_vishvakarma(h: SliceHero) -> bool:
@@ -1049,10 +995,7 @@ func _cast_vishvakarma(h: SliceHero) -> bool:
 	n.rotation.y = yaw
 	var b := lv.world.add_box(Vector2(p.x, p.z), Vector2.ONE * SIDE * 0.5, yaw, p.y - 0.6, p.y + 0.02)
 	_made.append({"box": b, "node": n, "t": 99.0, "leaf": false, "low": p.y, "high": high, "age": 0.0})
-	var bits := SliceBits.of(lv)
-	bits.wave(p + Vector3(0, 0.1, 0), 2.6, Color(1.6, 1.1, 0.45), 0.4, true, 0.8)
-	bits.throw("shard", 30, p + Vector3(0, 0.1, 0), {"spread": 60.0, "speed": [2.0, 6.5], "out": [1.0, 3.0], "round": 1.1, "fall": 15.0, "life": [0.5, 1.1], "size": [0.07, 0.24], "spin": 2.0, "floor": p.y + 0.03, "colours": [Color(0.46, 0.38, 0.28), Color(0.3, 0.24, 0.18)]})
-	bits.throw("puff", 26, p + Vector3(0, 0.2, 0), {"spread": 80.0, "speed": [1.0, 4.0], "out": [1.0, 3.0], "round": 1.1, "fall": -0.2, "drag": 2.0, "life": [0.7, 1.5], "size": [0.25, 0.6], "colours": [Color(0.62, 0.54, 0.42), Color(0.5, 0.42, 0.32)]})
+	SliceWonder.stone_rises(lv, p, SIDE, SIDE, yaw)
 	lv.audio.play_at("slam", p, 0.0, 0.7)
 	lv.kick(0.3)
 	for d in _round(p, 1.2, 1.6):
@@ -1067,7 +1010,7 @@ func _tick_stones(dt: float) -> void:
 		if not is_instance_valid(m.node):
 			continue
 		m.age += dt
-		if m.age < 0.7:
+		if m.age < 0.75:
 			var k := clampf(m.age / 0.38, 0.0, 1.0)
 			var up: float = 1.0 - pow(1.0 - k, 2.6)
 			var top: float = m.low + m.high * up
@@ -1078,7 +1021,7 @@ func _tick_stones(dt: float) -> void:
 				h.mover.vel.y = maxf(h.mover.vel.y, 0.0)
 			m.box.y1 = top
 			m.node.position.y = m.low - m.high * (1.0 - up)
-			(m.node.get_meta("gold") as StandardMaterial3D).emission_energy_multiplier = lerpf(2.2, 0.35, clampf(m.age / 0.7, 0, 1))
+			SliceWonder.set_glow(m.node, 1.0 - smoothstep(0.3, 0.7, m.age))
 		if m.has("doom"): # it shakes before it falls
 			m.doom -= dt
 			m.node.rotation.z = sin(m.age * 55.0) * 0.012
@@ -1092,9 +1035,7 @@ func _crumble(m: Dictionary) -> void:
 	if not m in _made:
 		return
 	var at := Vector3(m.box.c.x, m.low, m.box.c.y)
-	var b := SliceBits.of(lv)
-	b.throw("shard", 60, at + Vector3(0, 0.1, 0), {"spread": 70.0, "speed": [0.5, 3.5], "round": 0.9, "high": m.high, "fall": 15.0, "drag": 0.3, "life": [0.8, 1.5], "size": [0.12, 0.42], "spin": 1.6, "floor": m.low + 0.05, "colours": [Color(0.72, 0.64, 0.52), Color(0.56, 0.48, 0.38), Color(0.85, 0.78, 0.66)]})
-	b.throw("puff", 30, at + Vector3(0, 0.3, 0), {"spread": 80.0, "speed": [0.6, 2.5], "round": 1.0, "high": m.high * 0.7, "fall": -0.1, "drag": 1.8, "life": [0.8, 1.7], "size": [0.3, 0.7], "colours": [Color(0.66, 0.58, 0.46)]})
+	SliceWonder.stone_falls(lv, at, SIDE, m.high)
 	lv.audio.play_at("slam", at, -4.0, 0.9)
 	_unmake(m)
 
