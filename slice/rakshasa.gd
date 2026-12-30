@@ -32,7 +32,7 @@ const KINDS := {
 		"idle": "Spell_Simple_Idle", "walk": "Spell_Simple_Idle", "run": "Spell_Simple_Idle", "hp": 30.0, "speed": 4.6, "dmg": 8.0, "reach": 11.0, "radius": 0.45, "wards": true,
 		"blows": ["Spell_Simple_Shoot"], "windup": 0.6},
 	## The special ones: slice/ranks.gd says what they do and what answers them.
-	"shield": {"body": "warrior", "right": "khadga", "left": "shield", "tall": 1.95, "melee": true, "shields": true,
+	"shield": {"ways": "r_shield", "body": "warrior", "right": "khadga", "left": "shield", "tall": 1.95, "melee": true, "shields": true,
 		"tints": [Color(0.78, 0.7, 0.6), Color(0.7, 0.72, 0.78)],
 		"idle": "Sword_Idle", "run": "Jog_Fwd", "hp": 80.0, "speed": 3.5, "dmg": 11.0, "reach": 2.0, "radius": 0.55,
 		"blows": ["Sword_Regular_A", "Boss_Rise"], "windup": 0.7},
@@ -40,7 +40,7 @@ const KINDS := {
 		"tints": [Color(1, 1, 1)],
 		"idle": "Sword_Idle", "run": "Jog_Fwd", "hp": 165.0, "speed": 3.9, "dmg": 12.0, "reach": 2.3, "radius": 0.6,
 		"blows": ["Boss_Cleave", "Sword_Regular_B", "Boss_Hew", "Boss_Rise"], "windup": 0.62},
-	"stalker": {"body": "scout", "right": "khadga", "left": "", "tall": 1.74, "melee": true, "leaps": true,
+	"stalker": {"ways": "r_stalker", "body": "scout", "right": "khadga", "left": "", "tall": 1.74, "melee": true, "leaps": true,
 		"tints": [Color(0.46, 0.4, 0.56)],
 		"idle": "Sword_Idle", "run": "Jog_Fwd", "hp": 44.0, "speed": 5.4, "dmg": 9.0, "reach": 1.8, "radius": 0.42,
 		"blows": ["Zombie_Scratch", "Sword_Regular_A"], "windup": 0.55},

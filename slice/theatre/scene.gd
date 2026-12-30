@@ -5,7 +5,7 @@ extends Node3D
 ## picture. In a level's file ("epilogue", or a step of type "scene"):
 ##   at, turn     the middle [x, z] and which way its own +z points (degrees)
 ##   cast         id -> {look, at [x, z] or [x, up, z], face [x, z] or an id, tint, clip,
-##                 twin: true (Angada's double of gold), rides: id of a chariot, bow: true, size}
+##                 twin: true (Angada's double of gold), rides: id of a chariot, bow: true, size, who: whose body he has, if not that of his own id}
 ##                looks: those of vanara.gd; "chariot:indra"; "prop:drum"; "thing:garland" (slice/theatre/things.gd); "arrow", "lamp", "armlet"; "angada" is he himself
 ##   shots        one after another: {secs, from, to, at, till, fov, says [who, words], do {id: ...}, fx [...], sky, slow, dark, cut}
 ##                places: [x, up, z] from the middle, or [id, x, up, z] in somebody's own directions
@@ -19,9 +19,10 @@ extends Node3D
 ##   cues         [[seconds, id, {as in "do"}], [seconds, "says", who, words], [seconds, "doors", 0..1, secs for the whole way]]: later in the same picture
 ##   set          a room of its own for the whole scene, not the land: "kings_hall" (slice/theatre/kings_hall.gd)
 ##                a hand's place may also be on somebody's bone: ["vali", "DEF-forearm.L", x, up, z], or {at, skin, along, grab, pole} (limbs.gd), in his own directions
-##                hands also by name: "bless:<id>" (his right hand on that one's head), "shoulder:<id>", "hug:<id>" (arms round the shoulders), "hug_low:<id>" (round the waist), "arm:<id>" (a hand on his arm)
-##                in_hands: [id, "both" | "L" | "R", x, up, z, turn]   a prop is held in his hands and goes where they go; null: he lets go where it is
+##                hands also by name: "bless:<id>" (his right hand on that one's head), "shoulder:<id>", "hug:<id>" (arms round the shoulders), "hug_low:<id>" (round the waist), "arm:<id>" (a hand on his arm), "shoulders:<id>" (both), "fasten:<id>" and "fasten_r:<id>" (an armlet, on his left or right arm), "neck:<id>" (both, a garland), "hand:<id>" (his right hand takes that one's left)
+##                in_hands: [id, "both" | "L" | "R", x, up, z, turn, tip]   a prop is held in his hands and goes where they go; null: he lets go where it is
 ##                worn: [id, bone, x, up, z, turn, tip]   a thing that sits on somebody (a garland, an arrow); null: no more
+##                fist: [id, "R"]   a small thing his fingers are closed round, as round a weapon
 ##                in the cast, holds: "mace" (any weapon of slice/poly/poly_arms.gd in the right hand; "armed": false puts it away), unarmed: true (his bow is not in his hand yet)
 ##                in_arms: id    he is carried across that one's two arms (clips Bear, Bear_Walk)      armed: true or false, he has his bow in the hand or puts it away
 ##                a clip with a way in (slice/anim/shared.gd) goes on by itself: Kneel_Down > Kneel
@@ -167,7 +168,7 @@ func _enter(id: String, c: Dictionary) -> void:
 	if fig is SliceVanara:
 		var size := float(c.get("size", 1.0))
 		if PolyGame.on: # everyone his own body; the little ones are children, not small men
-			var who := "rama_king" if id == "rama" and c.get("crown", false) else id
+			var who: String = c.get("who", "rama_king" if id == "rama" and c.get("crown", false) else id)
 			if size < 0.75 and look in ["runner", "chapala"]:
 				who = "child"
 				size /= 0.62
@@ -415,6 +416,12 @@ func _grips(kind: String, who: String) -> Dictionary:
 	match kind:
 		"bless": return {"R": {"at": [who, "DEF-head", 0.0, 0.20, 0.0], "skin": [0, 1, -0.15], "along": [0.1, -0.1, 1], "pole": [-1, -0.2, 0], "grab": 0.25}}
 		"shoulder": return {"R": {"at": [who, "DEF-upper_arm.L", 0.0, 0.09, 0.02], "skin": [0, 1, 0], "along": [0.1, 0, 1], "pole": [-0.6, -1, 0], "grab": 0.35}}
+		"shoulders": return {"R": {"at": [who, "DEF-upper_arm.L", 0.0, 0.09, 0.02], "skin": [0, 1, 0], "along": [0.1, 0, 1], "pole": [-0.8, -1, 0], "grab": 0.35}, "L": {"at": [who, "DEF-upper_arm.R", 0.0, 0.09, 0.02], "skin": [0, 1, 0], "along": [-0.1, 0, 1], "pole": [0.8, -1, 0], "grab": 0.35}}
+		"fasten", "fasten_r": # round his left upper arm, or his right one: one hand on each side of it
+			var b := "DEF-upper_arm." + ("L" if kind == "fasten" else "R")
+			return {"R": {"at": [who, b, -0.075, -0.13, 0.0], "skin": [-1, 0, 0], "along": [0.1, 0.2, 1], "pole": [-1, -0.7, 0], "grab": 0.5}, "L": {"at": [who, b, 0.075, -0.13, 0.0], "skin": [1, 0, 0], "along": [-0.1, 0.2, 1], "pole": [1, -0.7, 0], "grab": 0.5}}
+		"neck": return {"R": {"at": [who, "DEF-spine.003", -0.16, 0.20, -0.02], "skin": [-0.6, 0.8, 0], "along": [0.1, -0.1, 1], "pole": [-1, -0.4, 0], "grab": 0.3}, "L": {"at": [who, "DEF-spine.003", 0.16, 0.20, -0.02], "skin": [0.6, 0.8, 0], "along": [-0.1, -0.1, 1], "pole": [1, -0.4, 0], "grab": 0.3}}
+		"hand": return {"R": {"at": [who, "DEF-hand.L", 0.0, -0.05, 0.0], "skin": [0, 0, 1], "along": [0.3, -0.9, 0.3], "pole": [-0.8, -0.2, -0.6], "grab": 0.5}}
 		"arm": return {"R": {"at": [who, "DEF-upper_arm.L", 0.06, -0.14, 0.0], "skin": [-0.9, 0.1, -0.3], "along": [0.1, 0.1, 1], "pole": [-0.6, -1, 0], "grab": 0.6}}
 		"hug": return {"R": {"at": [who, "DEF-spine.003", -0.07, -0.04, -0.17], "skin": [0, 0.1, 1], "along": [1, 0.35, 0], "pole": [-1, -0.6, 0], "grab": 0.25}, "L": {"at": [who, "DEF-spine.003", 0.05, 0.13, -0.16], "skin": [0, 0.2, 1], "along": [-1, 0.1, 0], "pole": [1, 0.2, 0], "grab": 0.25}}
 		"hug_low": return {"R": {"at": [who, "DEF-spine.001", -0.06, 0.02, -0.17], "skin": [0, 0, 1], "along": [1, 0.15, 0], "pole": [-1, -0.3, 0], "grab": 0.25}, "L": {"at": [who, "DEF-spine.001", 0.06, 0.08, -0.17], "skin": [0, 0, 1], "along": [-1, 0.15, 0], "pole": [1, -0.3, 0], "grab": 0.25}}
@@ -436,7 +443,7 @@ func _carried(f: Node3D, n: Dictionary, dt: float) -> void:
 	var b := Basis(Vector3.UP, who.global_rotation.y)
 	if h.size() > 4:
 		at += b * Vector3(h[2], h[3], h[4]) * up
-	var to := Transform3D((b * Basis(Vector3.UP, deg_to_rad(float(h[5]) if h.size() > 5 else 0.0))).scaled(f.scale), at)
+	var to := Transform3D((b * Basis(Vector3.UP, deg_to_rad(float(h[5]) if h.size() > 5 else 0.0)) * Basis(Vector3.RIGHT, deg_to_rad(float(h[6]) if h.size() > 6 else 0.0))).scaled(f.scale), at)
 	n.came[1] += dt
 	var k_ := smoothstep(0.0, float(n.get("within", 0.35)), n.came[1])
 	f.global_transform = to if k_ >= 1.0 else Transform3D(to.basis, (n.came[0] as Transform3D).origin.lerp(to.origin, k_))
@@ -579,7 +586,7 @@ func _next() -> void:
 		if n.has("on"):
 			_now[id].on = n.on
 			_now[id].size = n.get("size", 1.0)
-		for k_ in ["in_hands", "in_arms", "worn", "came", "within"]:
+		for k_ in ["in_hands", "in_arms", "worn", "fist", "came", "within"]:
 			if n.has(k_):
 				_now[id][k_] = n[k_]
 	for id in s.get("do", {}):
@@ -735,6 +742,24 @@ func _cues(s: Dictionary) -> void:
 			_now[c[1]].since = _t
 
 
+## What somebody goes on with once `clip` has run to its end; "" as long as it has not. However few
+## pictures a second there are: the end itself may fall between two of them.
+func _follows(f: SliceActor, clip: String, goes: bool) -> String:
+	if String(f._clip).trim_prefix("Arms_") != clip or not f.anim.has_animation(f._clip):
+		return ""
+	var a := f.anim.get_animation(f._clip)
+	if a.loop_mode != Animation.LOOP_NONE or (f.anim.is_playing() and f.anim.current_animation_position < a.length - 0.02):
+		return ""
+	if a.has_meta("then"):
+		return String(a.get_meta("then"))
+	if goes or clip.contains("Talk") or clip.contains("Hear"): # he may say more in the same way
+		return ""
+	for way in ["Knees_Sunk", "Knees", "Kneel", "Feet", "Sit", "Bench", "Wounded"]: # a gesture is made once
+		if clip.begins_with(way + "_") and f.anim.has_animation(way):
+			return way
+	return "Idle"
+
+
 ## How far along somebody is who gathers speed, walks and stops again.
 static func _strode(t: float, secs: float, soft: Array) -> float:
 	var a := maxf(float(soft[0]), 0.001)
@@ -841,8 +866,14 @@ func _acts(id: String, f: Node3D, n: Dictionary, k: float, dt: float) -> void:
 		if not free and not n.has("falls") and not room:
 			at.y = lv.world.floor_at(Vector3(at.x, _mid.y + 3.0, at.z), 0.0, false).y
 		n.speed = Vector2(at.x - f.global_position.x, at.z - f.global_position.z).length() / maxf(dt, 0.001) if gone < secs else 0.0
+		if n.get("steps", false):
+			n.way = Vector3(to.x - n.start.x, 0, to.z - n.start.z)
 		f.global_position = at
-	if n.has("face"):
+	if f is SliceActor and n.get("steps", false) and float(n.get("speed", 0.0)) > 0.12 and (n.way as Vector3).length() > 0.05 and absf(wrapf(atan2(n.way.x, n.way.z) - f.global_rotation.y, -PI, PI)) < 1.75: # nobody walks sideways: he turns to the other one when he is there
+		f.global_rotation.y = lerp_angle(f.global_rotation.y, atan2(n.way.x, n.way.z), clampf(dt * maxf(6.0, float(n.get("turns", 6.0))), 0, 1))
+		if f is SliceVanara:
+			f.facing = f.rotation.y
+	elif n.has("face"):
 		_look(f, n.face, clampf(dt * float(n.get("turns", 5.0)), 0, 1))
 	if n.has("grow"): # he takes his true size
 		if not n.has("small"):
@@ -883,11 +914,19 @@ func _acts(id: String, f: Node3D, n: Dictionary, k: float, dt: float) -> void:
 				elif n.has("then") and _t > float(n.get("since", 0.0)) + 0.3:
 					clip = n.then
 					rate = 1.0
-			f.play_clip(clip, float(n.get("blend", 0.3)), rate)
-			var a_: Animation = f.anim.get_animation(f.anim.current_animation) if f.anim.current_animation != "" else null
-			if a_ and a_.has_meta("then") and f.anim.current_animation_position >= a_.length - 0.02 and String(f.anim.current_animation).trim_prefix("Arms_") == clip:
-				n.clip = String(a_.get_meta("then"))
+			var after := _follows(f, clip, n.has("go"))
+			if after != "": # not once more from the start: he would get up only to kneel down again
+				clip = after
+				n.clip = after
 				n.blend = 0.35
+			f.play_clip(clip, float(n.get("blend", 0.3)), rate)
+		var feet: SliceSteps = SliceSteps.on_feet(f.skel) if f is SliceVanara else null
+		if feet: # who stands or kneels lifts his feet to turn
+			var c_: String = n.clip
+			feet.hold = not (n.get("steps", false) and float(n.get("speed", 0.0)) > 0.1) and not (n.has("go") and not n.get("steps", false)) and not n.has("in_arms") and n.get("kneel", 0) == 0 and float(n.get("fallen", 0.0)) < 0.5 and not n.has("lies") and (n.get("pose", []) as Array).is_empty() \
+				and not ["Sit", "Bench", "Leap", "Climb", "Carried", "Jog", "Walk", "Charge", "Fall", "Swim", "Wounded", "Dance", "Drum", "Veena"].any(func(w): return c_.begins_with(w) and not (n.get("steps", false) and n.has("then")))
+			if _t < 0.06:
+				feet.forget()
 		var l := SliceLimbs.on(f.skel)
 		if n.get("kneel", 0) > 0:
 			n.down = move_toward(n.get("down", 0.0 if n.has("slowly") else 1.0), 1.0, dt * 1.4)
@@ -956,6 +995,14 @@ func _acts(id: String, f: Node3D, n: Dictionary, k: float, dt: float) -> void:
 		var b_ := (at_.global_basis.orthonormalized() * sk_.get_bone_global_rest(i_).basis.orthonormalized().inverse()).orthonormalized()
 		var up_ := sk_.global_basis.y.length()
 		f.global_transform = Transform3D((b_ * Basis.from_euler(Vector3(deg_to_rad(float(w_[6]) if w_.size() > 6 else 0.0), deg_to_rad(float(w_[5]) if w_.size() > 5 else 0.0), 0))).scaled(Vector3.ONE * float(d.cast[id].get("size", 1.0))), at_.global_position + b_ * Vector3(w_[2], w_[3], w_[4]) * up_)
+	if n.get("fist") != null: # his fingers are closed round it, as round a weapon: [id, "R"]
+		var fs: Skeleton3D = figs[n.fist[0]].skel
+		if not fs.has_meta("fist" + n.fist[1]):
+			var mark := Node3D.new()
+			SliceRakshasa.hold(fs, mark, n.fist[1], 1.0)
+			fs.set_meta("fist" + n.fist[1], mark)
+		var g_: Transform3D = (fs.get_meta("fist" + n.fist[1]) as Node3D).global_transform
+		f.global_transform = Transform3D(g_.basis.orthonormalized().scaled(Vector3.ONE * float(d.cast[id].get("size", 1.0))), g_.origin)
 	if n.has("on"): # worn: so far down the upper arm, 0 the shoulder, 1 the elbow
 		var o: Array = n.on
 		var top := _bone(o[0], "DEF-upper_arm." + o[1])
@@ -1006,10 +1053,24 @@ func _effect(f: Array) -> void:
 		"petals":
 			_rain_of_flowers()
 		_:
-			if f[1].begins_with("sound:"):
+			if f[1].begins_with("god:"): # a god's gift comes, grows or goes home (gift_light.gd): [secs, "god:come", place, 1, "vayu"]
+				_god(f, at)
+			elif f[1].begins_with("sound:"):
 				lv.audio.tone(f[1].get_slice(":", 1), f[2] if f.size() > 2 and not f[2] is Array else -4.0, f[3] if f.size() > 3 else 1.0)
 			else:
 				SliceFx.burst(self, at, f[1], Vector3.UP, much)
+
+
+## place for "god:home" is where the gift goes to; it leaves from his mace.
+func _god(f: Array, at: Vector3) -> void:
+	var left: float = d.shots[_i].secs - f[0]
+	match String(f[1]).get_slice(":", 1):
+		"grow":
+			SliceGiftLight.grow(lv, f[4])
+		"home":
+			SliceGiftLight.home(lv, f[4], lv.hero.arsenal.hot_end(), at, minf(left, 4.0))
+		_:
+			SliceGiftLight.come(lv, f[4], at, maxf(left, 2.5))
 
 
 ## A light that swells and goes.

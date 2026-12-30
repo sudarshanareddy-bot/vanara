@@ -789,7 +789,13 @@ func scene(from: Node, level: SliceLevel) -> void:
 		await _one_scene(what, "", each, first_, draw)
 	for f: String in files:
 		var path := f if f.begins_with("res://") else "res://slice/stories/scenes/%s.json" % f
-		await _one_scene(JSON.parse_string(FileAccess.get_file_as_string(path)), path.get_file().get_basename(), each, first_, draw)
+		var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+		for a in OS.get_cmdline_user_args(): # at=x,z[,turn]: another spot of this level than the scene's own
+			if a.begins_with("at="):
+				var p := a.substr(3).split_floats(",")
+				data.at = [p[0], p[1]]
+				data.turn = p[2] if p.size() > 2 else float(data.get("turn", 0.0))
+		await _one_scene(data, path.get_file().get_basename(), each, first_, draw)
 
 
 ## Of the level only its light is left, and a floor: what matters is the people.
@@ -820,6 +826,7 @@ func _one_scene(what: Dictionary, name_: String, each: int, first_: int, draw: b
 	print("SCENE begins at picture ", Engine.get_process_frames())
 	var due := {}
 	var tries := 0
+	var watch := SliceSceneWatch.new(s, name_) if "watch" in OS.get_cmdline_user_args() else null # what looks wrong only while they move
 	RenderingServer.render_loop_enabled = not draw # between two pictures nothing is drawn: that is most of the time
 	var last_ := 999 # last=<n>: no further than this picture; drawn: sparks and dust too, which need every frame drawn
 	for a in OS.get_cmdline_user_args():
@@ -830,6 +837,8 @@ func _one_scene(what: Dictionary, name_: String, each: int, first_: int, draw: b
 		if "drawn" in OS.get_cmdline_user_args():
 			RenderingServer.render_loop_enabled = draw and s._i >= first_
 		await t.get_tree().process_frame
+		if watch and not ended[0] and is_instance_valid(s) and s._ending < 0.0:
+			watch.see()
 		if ended[0] or not is_instance_valid(s) or s._ending >= 0.0 or not draw or s._i < first_:
 			continue
 		var secs: float = what.shots[s._i].secs
@@ -853,6 +862,8 @@ func _one_scene(what: Dictionary, name_: String, each: int, first_: int, draw: b
 				_small(true)
 				RenderingServer.render_loop_enabled = false
 	RenderingServer.render_loop_enabled = true
+	if watch:
+		watch.tell()
 	if not ended[0] and s._i > last_:
 		s.stop()
 	t._check(ended[0], "%s: the scene comes to its end" % lv.plan.id)
