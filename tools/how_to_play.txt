@@ -59,11 +59,13 @@ page; each remembers your own changes.
                               shake, cut or pray at a tree,
                               chant at a name stone, let an enemy go
   Hang by the tail . C / press the left stick   on a branch, or while jumping under one.
-                              Move to swing, Space to fling off, C to climb up
+                              Move to swing, Space to fling off, C back up into the tree
   Lock on to a foe . press the right stick (controller only), again to let go;
                      a flick of it takes the next one
   Jump ............. Space / A   (again in the air for a double jump)
-  Climb ............ run or jump at any tree, cliff or ruin
+  Trees ............ run at a tree and jump once: he is at its top.
+                     Jump again to leap on to the marked tree
+  Climb ............ run or jump at any cliff or ruin
   Parry ............ Z or the side mouse button / LB   (when his weapon flashes)
   Dodge ............ Shift / B   (at the last moment, time slows)
   Diving slam ...... left click while in the air
@@ -142,8 +144,8 @@ THINGS TO TRY
     yours for good. Four more things make your weapons better.
   * MEDICINE: a mango is a quick bite, banyan balm heals slowly while you
     fight, coconut water gives you quick feet. Hold F to choose.
-  * Shoot or kick coconuts down onto a rakshasa's head. Climb bamboo
-    and jump off: it flings you.
+  * Shoot or kick coconuts down onto a rakshasa's head. Leap onto a
+    bamboo and off again: it flings you.
   * THE FIRST LAMP OF HARVEST: Levels, Chapter 1. A short level:
     gather, chase a thief, walk old Dadhimukha home, defend the harvest lamp.
     Beside the first hut hangs a bell: ring it for a race through garlands.
@@ -180,8 +182,8 @@ THINGS TO TRY
     round him.
   * Two guards of the first camp, one of the second and two of the Eight
     Watchers walk under a branch.
-    Climb that tree unseen, stand on the branch, press C to hang, wait until
-    he is below you and press E. Nobody else wakes.
+    Leap into that tree unseen and wait. When he is right underneath, he is
+    marked with a red lotus: press E or attack. C hangs you by the tail first. Nobody else wakes.
 
   * THE LIVING LAND: the jungle fades and mist creeps in where rakshasas
     are, and pales round those who hunt you. Beat every one of them in a camp

@@ -2,6 +2,14 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
+## Not in a build yet, 30 December: trees and takedowns made simple (branch `claude/project-thread-5bfrj3`)
+Reddy: no climbing of trees, only jumping on, from tree to tree, and hanging for takedowns; the takedown is offered only when an enemy is underneath.
+- NO TREE IS CLIMBED. The dead stems and banyans in two boss rings were still climbed as walls: now one jump puts him on top (`Box.seat`, Perch kind "stump"). A leap at a trunk no longer gets round `"limits": ["trees"]`, nor works with a load in his arms.
+- UNDERNEATH (`hero.gd` UNDER): 2.7 m aside from a bough, up to 4 m under a wide crown (before: 6 m). Only then the red lotus, his shape through the leaves (`prey_outline.gdshader`), a window in the crown, and the words, which name both buttons.
+- THE DROP: the camera goes down under the leaves with him (`level.gd` _drop_spot) and there is less dust.
+- [Hang] from a perch takes the bough on the side of the nearest guard who has not seen him.
+- Checks: `trunks:<level id>` (runs and leaps at up to 60 trees), `drops:mango_groves`. Film: `--slice-moves scene=hunt level=playground fps=60 every=9`.
+
 ## 0.53.0 "First Feel 2", 30 December: Angada's arms, and controls to try out
 Reddy, in the first minute of First Feel 1: "the animations are broken ... angadas arms are messed up".
 - WHAT IT WAS: the tool that makes our movements (`slice/anim/forge.gd`) put the fist where a pose asked and let the elbow go anywhere. In a run the chest leans, so "elbow back" became "elbow up": at ear height, folded shut. Nearly everybody ran so (257 faults in 50 characters).

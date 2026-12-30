@@ -27,11 +27,11 @@ LIST OF MOVES           H                       -
 PAUSE, SETTINGS         Esc                     Start
 
 TREES
-  Jump toward a tree with a branch he can stand on. One jump and he is up.
+  Run at a tree and jump. One jump and he is up; trunks are not climbed.
   Jump again to leap on to the next tree.
   C (or press the left stick) lets him hang by his tail.
-  Over a guard who has not seen you, look for the red lotus above him and
-  press attack: he drops on him. Press jump right after to get back up.
+  When a guard who has not seen you is right underneath, a red lotus marks
+  him: press E (controller Y) or attack, and he drops on him. Press jump right after to get back up.
   Hard blows and archers can knock him out of the tree.
 
 THE PLAYGROUND ("Powers playground" in the main menu)

@@ -14,7 +14,10 @@ var _light: ShaderMaterial
 var _k := 0.0
 var _prey: MeshInstance3D ## the same lotus, red as a hibiscus, round the feet of a guard he can drop on
 var _prey_k := 0.0
-var _prey_at := Vector3.ZERO
+var _prey_at := Vector3.INF
+var _prey_on := false
+var _seen: SliceDemon ## he whose shape shows through the leaves
+static var _shape: ShaderMaterial
 var _t := 0.0
 var _held := 0.0 ## seconds the marked tree still stays marked when the stick rests
 var _tree: SliceWorld.Perch ## the one that moves
@@ -48,9 +51,14 @@ func up() -> bool:
 	return lv.hero.mover.perch != null or lv.hero.mover.state == "vault"
 
 
+## Where the guard stands on whom he could drop now, or INF.
+func prey_at() -> Vector3:
+	return _prey_at if _prey_on else Vector3.INF
+
+
 ## How far the camera steps back, so that the next trees are in the picture.
 func back() -> float:
-	return 2.0
+	return 5.0 if _prey_on else 2.0 # and the guard underneath
 
 
 func leave(m: SliceMover) -> void:
@@ -81,7 +89,10 @@ func tick(dt: float) -> void:
 	while left > 0.0:
 		var h := minf(left, 1.0 / 90.0)
 		left -= h
-		var rest := Vector3(0, -0.16, 0) if m.perch and m.perch == _tree else Vector3.ZERO
+		if _tree and _tree.kind == "stump": # a dead stem does not give
+			_speed = Vector3.ZERO
+			_give = Vector3.ZERO
+		var rest := Vector3(0, -0.16, 0) if m.perch and m.perch == _tree and _tree.kind != "stump" else Vector3.ZERO
 		_speed += ((rest - _give) * STIFF - _speed * DAMP) * h
 		_give += _speed * h
 	_give = _give.limit_length(0.8)
@@ -98,11 +109,35 @@ func tick(dt: float) -> void:
 	_show(m, dt)
 
 
+static func shape() -> ShaderMaterial:
+	if _shape == null:
+		_shape = ShaderMaterial.new()
+		_shape.shader = preload("res://slice/prey_outline.gdshader")
+	return _shape
+
+
+## The guard underneath is seen through the crown.
+func _point_out(d: SliceDemon) -> void:
+	if d == _seen:
+		return
+	if is_instance_valid(_seen):
+		for q in _seen.meshes:
+			if is_instance_valid(q) and q.material_overlay == shape():
+				q.material_overlay = null
+	_seen = d
+	if d:
+		for q in d.meshes:
+			if is_instance_valid(q):
+				q.material_overlay = shape()
+
+
 func _show(m: SliceMover, dt: float) -> void:
 	var h := lv.hero
 	var free: bool = lv.mode == "play" and not h.dead and h.input_enabled and not lv.in_scene() and not h.attacking()
 	var prey: Dictionary = h._silent_prey() if free and h.takedown.is_empty() and (m.perch or m.state == "hang") else {}
-	if not prey.is_empty():
+	_prey_on = not prey.is_empty()
+	_point_out(prey.d if _prey_on else null)
+	if _prey_on:
 		_prey_at = prey.d.position
 	_prey_k = move_toward(_prey_k, 0.0 if prey.is_empty() else 1.0, dt * 7.0)
 	_prey.visible = _prey_k > 0.01

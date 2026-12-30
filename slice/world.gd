@@ -76,6 +76,7 @@ class Box:
 	var yaw: float
 	var y0: float
 	var y1: float
+	var seat: Perch ## the stem of a tree: it is never climbed, one jump brings him up here
 
 	func local(p: Vector3) -> Vector2:
 		return (Vector2(p.x, p.z) - c).rotated(yaw)

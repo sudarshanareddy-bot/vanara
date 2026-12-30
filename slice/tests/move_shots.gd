@@ -222,7 +222,7 @@ func _drop() -> void:
 	for one in [camp[0], camp[3]]:
 		var p: SliceWorld.Perch = tree.call(one.position)
 		var way: Vector3 = (one.position - p.foot) * Vector3(1, 0, 1)
-		one.position = p.foot + way.normalized() * 3.4
+		one.position = p.foot + way.normalized() * 2.5
 		one.position.y = lv.world.height(one.position.x, one.position.z)
 		one.stand_guard()
 		await _at(p.foot - way.normalized() * 3.6)
@@ -245,6 +245,71 @@ func _drop() -> void:
 	h.invuln = 0.0
 	h.take_hit(20.0, h.position + Vector3(6, 0, 0))
 	await _wait(2.0)
+
+
+## level=playground, one whole hunt as the player sees it: up in one jump, down on a guard, up again,
+## on to the next tree, hanging by the tail, and the silent takedown of the guard underneath.
+func _hunt() -> void:
+	h.invuln = 0.0
+	var a: SliceWorld.Perch = null
+	var b: SliceWorld.Perch = null
+	for p: SliceWorld.Perch in lv.world.near_perches(Vector3(38, 6, 34), 24.0):
+		h.mover.place(p.top)
+		h.mover._sit(p)
+		if a or p.kind == "dead" or h.mover.find_bough().is_empty():
+			continue
+		for k in 16:
+			var q := h.mover.perch_ahead(Vector3(cos(k * TAU / 16), 0, sin(k * TAU / 16)))
+			if q and q.kind != "dead":
+				h.mover.place(q.top)
+				h.mover._sit(q)
+				if not h.mover.find_bough().is_empty():
+					a = p
+					b = q
+					break
+				h.mover.place(p.top)
+				h.mover._sit(p)
+	print("hunt: ", a.kind if a else "none", " to ", b.kind if b else "none")
+	for d in lv.demons:
+		d.queue_free()
+	lv.demons.clear()
+	var way := ((b.foot - a.foot) * Vector3(1, 0, 1)).normalized()
+	var one := _guard(a.foot + way * 2.5)
+	await _at(a.foot - way * 3.6)
+	await _hold(way, 0.2)
+	await _leap(way)
+	await _until_perched()
+	await _wait(1.0)
+	print("hunt: over him: ", lv.tip)
+	await _tap("s_attack")
+	await _wait(1.0)
+	print("hunt: ", "down he goes" if one.dead else "MISSED")
+	await _leap(Vector3.ZERO)
+	await _until_perched()
+	await _wait(0.3)
+	print("hunt: nobody there: ", lv.tip)
+	await _hold(way, 0.2)
+	await _leap(way)
+	await _until_perched()
+	await _wait(0.4)
+	await _tap("s_hang")
+	await _wait(0.9)
+	print("hunt: ", h.mover.state, ": ", lv.tip)
+	var at: Vector3 = h.mover.bough.p if h.mover.bough else h.position
+	var two := _guard(at + Vector3(0.3, 0, 0.2))
+	await _wait(0.6)
+	print("hunt: over the second: ", lv.tip)
+	await _tap("s_interact")
+	await _wait(1.6)
+	print("hunt: ", "down he goes" if two.dead else "MISSED", ", ", h.mover.state)
+
+
+func _guard(at: Vector3) -> SliceDemon:
+	at.y = lv.world.height(at.x, at.z)
+	var d := lv._spawn("grunt", at, "t", false)
+	d.looks = [0.0]
+	d.stand_guard()
+	return d
 
 
 ## A few pictures from close by, all round him, the leaves away: on his seat, hanging by the
