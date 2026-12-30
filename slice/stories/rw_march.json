@@ -1,0 +1,69 @@
+{
+ "about": "The March of the Bears",
+ "cast": {
+  "chapala": [
+   {
+    "when": [],
+    "at": [
+     1.5,
+     3.5
+    ],
+    "yaw": 200
+   }
+  ],
+  "laghu": [
+   {
+    "when": [],
+    "at": [
+     -1.6,
+     3.4
+    ],
+    "yaw": 160
+   }
+  ]
+ },
+ "talks": [
+  {
+   "id": "silent",
+   "who": "chapala",
+   "when": [
+    "!said:silent"
+   ],
+   "calls": "Angada! The count is wrong.",
+   "lines": [
+    [
+     "chapala",
+     "The red ones from the snow mountains are here, and the black ones from the west. They've started an argument about who gets to camp by the river."
+    ],
+    [
+     "angada",
+     "And the bears?"
+    ],
+    [
+     "chapala",
+     "No bears. We sent forty birds to the southern mountains, and not one has come back. Listen."
+    ],
+    [
+     "laghu",
+     "I can't hear anything."
+    ],
+    [
+     "chapala",
+     "That's what I mean. When did you ever stand in a forest and not hear a bird?"
+    ],
+    [
+     "angada",
+     "I'll go."
+    ],
+    [
+     "chapala",
+     "You've been up for two nights, Angada. There are other people who can go."
+    ],
+    [
+     "angada",
+     "I'll go."
+    ]
+   ]
+  }
+ ]
+}

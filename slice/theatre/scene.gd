@@ -4,6 +4,8 @@ extends Node3D
 ## Brahma, the gift of Rama, the lamps on the river. Any key goes to the next
 ## picture. In a level's file ("epilogue", or a step of type "scene"):
 ##   at, turn, up the middle [x, z], which way its own +z points (degrees), metres of floor over the ground (a hall)
+##   clears       how far from the middle the bears of extras/bears.gd are not seen while it plays (5 m)
+##   at, turn     the middle [x, z] and which way its own +z points (degrees)
 ##   cast         id -> {look, at [x, z] or [x, up, z], face [x, z] or an id, tint, clip,
 ##                 rides: id of a chariot, bow: true, size, who: whose body he has, if not that of his own id}
 ##                looks: those of vanara.gd; "chariot:indra"; "prop:drum"; "thing:garland" (slice/theatre/things.gd); "arrow", "lamp", "armlet"; "angada" is he himself
@@ -17,7 +19,7 @@ extends Node3D
 ##                 mood: 0..1, his brows, for a face that can move (slice/anim/face.gd); in the shot, "speaker": whose mouth says it
 ##                 blend: secs into the clip (a cut: 0)
 ##   cues         [[seconds, id, {as in "do"}], [seconds, "says", who, words], [seconds, "doors", 0..1, secs for the whole way]]: later in the same picture
-##   set          a room of its own for the whole scene, not the land: "kings_hall" (slice/theatre/kings_hall.gd), or "ashoka_grove:<hour>", Sita's garden (slice/theatre/ashoka_grove.gd)
+##   set          a room of its own for the whole scene, not the land: "kings_hall" or "kings_hall:night" (slice/theatre/kings_hall.gd), or "ashoka_grove:<hour>", Sita's garden (slice/theatre/ashoka_grove.gd)
 ##                a hand's place may also be on somebody's bone: ["vali", "DEF-forearm.L", x, up, z], or {at, skin, along, grab, pole} (limbs.gd), in his own directions
 ##                hands also by name: "bless:<id>" (his right hand on that one's head), "shoulder:<id>", "hug:<id>" (arms round the shoulders), "hug_low:<id>" (round the waist), "arm:<id>" (a hand on his arm), "shoulders:<id>" (both), "fasten:<id>" and "fasten_r:<id>" (an armlet, on his left or right arm), "neck:<id>" (both, a garland), "hand:<id>" (his right hand takes that one's left)
 ##                in_hands: [id, "both" | "L" | "R", x, up, z, turn, tip]   a prop is held in his hands and goes where they go; null: he lets go where it is
@@ -87,6 +89,10 @@ func play(level: SliceLevel, what: Dictionary) -> void:
 	for n in lv.get_children():
 		if n is SliceMark:
 			_hide(n)
+	for x in lv.extras: # friends who walk with him (extras/bears.gd) stand back where the scene is played
+		for w in x.walkers if "walkers" in x else []:
+			if w.v.position.distance_to(_mid) < float(d.get("clears", 5.0)):
+				_hide(w.v)
 	_hide(lv.duel)
 	for m in lv.missions: # the host of a line that has just reached the wall is not in this picture
 		if m is SliceBattleLine:
@@ -123,6 +129,7 @@ func _build_room(what: String) -> void:
 	if garden:
 		room.build_set(lv, what.get_slice(":", 1))
 	else:
+		room.night = what.ends_with(":night")
 		room.build()
 	room.global_transform = Transform3D(_turn, _mid)
 	lv.cam.environment = room.env
@@ -479,7 +486,19 @@ func _place(f: Node3D, at: Vector3) -> void:
 	f.global_position = at
 
 
-func _look(f: Node3D, what: Variant, k: float) -> void:
+## A body turns like one that has weight: it gathers way, turns at a steady pace and comes to rest softly.
+func _turned(f: Node3D, to: float, turns: float, dt: float) -> float:
+	if turns > 30.0: # at once
+		return to
+	var left := wrapf(to - f.global_rotation.y, -PI, PI)
+	var most := minf(absf(left) * turns, turns * 0.85)
+	var was: Vector2 = f.get_meta("turning", Vector2(0.0, -9.0)) # how fast, and when
+	var fast := minf(most, (was.x if absf(_t - was.y) < dt * 2.5 else 0.0) + turns * 5.0 * dt)
+	f.set_meta("turning", Vector2(fast, _t))
+	return f.global_rotation.y + signf(left) * minf(absf(left), fast * dt)
+
+
+func _look(f: Node3D, what: Variant, turns: float, dt := 0.0) -> void:
 	var at: Vector3
 	if what is String:
 		if not figs.has(what):
@@ -490,7 +509,7 @@ func _look(f: Node3D, what: Variant, k: float) -> void:
 	var to := at - f.global_position
 	if Vector2(to.x, to.z).length() < 0.05:
 		return
-	var yaw := lerp_angle(f.global_rotation.y, atan2(to.x, to.z), k)
+	var yaw := _turned(f, atan2(to.x, to.z), turns, dt) if dt > 0.0 else atan2(to.x, to.z)
 	if f is SliceHero:
 		f.facing = yaw
 	f.global_rotation.y = yaw
@@ -576,6 +595,8 @@ func _next() -> void:
 		var n: Dictionary = _now[id]
 		if n.has("go"):
 			_settle(id, n)
+			if n.get("steps", false) and n.has("then"): # he has arrived: his feet do not walk on
+				n.clip = n.then
 		_now[id] = {"clip": n.clip, "sink": n.get("sink", 0.0), "bend": n.get("bend", 0.0), "eyes": n.get("eyes", null), "draw": n.get("draw", -1.0), "hands": n.get("hands", {}), "kneel": n.get("kneel", 0), "mood": n.get("mood", 0.0), "fallen": n.get("fallen", 0.0), "pose": n.get("pose", [])}
 		if n.has("on"):
 			_now[id].on = n.on
@@ -780,11 +801,11 @@ func _acts(id: String, f: Node3D, n: Dictionary, k: float, dt: float) -> void:
 			n.way = Vector3(to.x - n.start.x, 0, to.z - n.start.z)
 		f.global_position = at
 	if f is SliceActor and n.get("steps", false) and float(n.get("speed", 0.0)) > 0.12 and (n.way as Vector3).length() > 0.05 and absf(wrapf(atan2(n.way.x, n.way.z) - f.global_rotation.y, -PI, PI)) < 1.75: # nobody walks sideways: he turns to the other one when he is there
-		f.global_rotation.y = lerp_angle(f.global_rotation.y, atan2(n.way.x, n.way.z), clampf(dt * maxf(6.0, float(n.get("turns", 6.0))), 0, 1))
+		f.global_rotation.y = _turned(f, atan2(n.way.x, n.way.z), maxf(6.0, float(n.get("turns", 6.0))), dt)
 		if f is SliceVanara:
 			f.facing = f.rotation.y
 	elif n.has("face"):
-		_look(f, n.face, clampf(dt * float(n.get("turns", 5.0)), 0, 1))
+		_look(f, n.face, float(n.get("turns", 5.0)), dt)
 	if n.has("grow"): # he takes his true size
 		if not n.has("small"):
 			n.small = f.scale.x
@@ -870,6 +891,7 @@ func _acts(id: String, f: Node3D, n: Dictionary, k: float, dt: float) -> void:
 			SliceFace.of(f.skel).mood = float(n.get("mood", 0.0))
 		if f is SliceVanara: # she lies in his arms ("clip" of the one who is carried: Borne)
 			f.bears = figs.get(n.get("bears", ""))
+			SliceFace.of(f.skel).shut = String(n.clip).ends_with("_Sleep")
 		if f is SliceVanara and f.eyes:
 			var e: Variant = n.get("eyes")
 			f.eyes.at = (_where(e) if e is Array else _bone(e, "DEF-head") + Vector3.UP * 0.02 if figs[e] is SliceActor else (figs[e] as Node3D).global_position) if e != null else Vector3.INF

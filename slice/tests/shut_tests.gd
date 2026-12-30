@@ -43,6 +43,9 @@ static func run(t, level: SliceLevel) -> void:
 		t._check(not me._there(shut, q.at), "%s: cannot be passed by" % q.get("id", str(q.at)))
 	if t.fails > 0:
 		me._way(gates + level.plan.d.keeps.map(func(q): return {"id": q.get("id", ""), "d": {"keeps": q.at}}))
+	for x in level.extras: # a power that the level itself gives him on the way
+		if POWERS.has(x.d.get("power", "")):
+			me.gift = POWERS[x.d.power]
 	me._read([], false)
 	var open := me._flood()
 	for g in gates:
@@ -115,6 +118,10 @@ func _read(gates: Array, shut: bool) -> void:
 			if far > SliceCountry.HILLS + 7.0 or w.country.wet(w.x0 + x, w.z0 + z) > 26.0:
 				continue
 			tops[Vector2i(w.x0 + x, w.z0 + z)] = maxf(w.height(w.x0 + x, w.z0 + z), SliceWorld.WATER - 1.0)
+	var pits: Array = lv.extras.filter(func(x): return x.has_method("swallows")) # who falls in there stands on its edge again
+	for c: Vector2i in tops.keys() if not pits.is_empty() else []:
+		if pits.any(func(x): return x.swallows(Vector3(c.x, tops[c], c.y))):
+			tops.erase(c)
 	var of_gates: Array = lv.pieces.list.filter(func(p): return p.kind in ["gate", "door"]).map(func(p): return p.box) if lv.pieces else []
 	for b: SliceWorld.Box in w.boxes:
 		if b in of_gates and not shut:
