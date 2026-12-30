@@ -25,7 +25,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `causeway.gd` 10: The stones the vanaras threw into the sea: rough hewn blocks along both sides of the bridge, the outer ones ...
 - `cave_mouth.gd` 10: A cave to walk into: a hill of rock with a great dark mouth, torches beside it, and a hollow inside.
 - `chapters.gd` 15: The eleven chapters of the journey and their 35 levels, in order: name, tale, the god whose gift belongs to ...
-- `clear.gd` 18: Keeps arms and weapons out of the body while somebody strikes.
+- `clear.gd` 19: Keeps arms and weapons out of the body while somebody strikes.
 - `country.gd` 9: The country a level lies in: Kishkindha, inland.
 - `demon.gd` 68: Rakshasas of the slice: "grunt" (warrior with a khadga), "scout" (darts in with a spear), "bruiser" ...
 - `difficulty.gd` 1: Easy, normal, hard: chosen in Settings, changeable at any moment, also in the middle of a fight.
@@ -124,7 +124,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `brood.gd` 22: The rakshasas' movements, built from a few measures of each kind: how he stands, how he waits for a blow, how ...
 - `face.gd` 3: Lets a face live: it blinks, the mouth moves with the words, the brows with the mood.
 - `festive.gd` 17: What people do on a festive evening and at a table; made like slice/anim/shared.gd, from each one's own way ...
-- `forge.gd` 30: Blows made for this game, pose by pose.
+- `forge.gd` 33: Blows made for this game, pose by pose.
 - `gait.gd` 5: Makes a walk or a run out of a person's own measures: how long his step is, how he rolls, leans and swings ...
 - `gestures.gd` 25: What people do with their hands and heads while they talk, listen or only stand there.
 - `giving.gd` 21: Things done with both hands in the great scenes: an armlet is fastened, a garland goes from neck to neck, a ...
@@ -255,7 +255,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `small_sun.gd` 5: Surya's first step: a small sun he carries, or leaves behind, never both.
 - `stage_things.gd` 1: Things from the story's scenes (slice/theatre/things.gd) that also lie there in play; a scene brings its own, ...
 - `stepwell.gd` 10: A stepwell seen from the side: six floors down into the hill.
-- `stone_feet.gd` 2: Matanga's curse on Vali's son: on earth and bare rock stone creeps up his feet.
+- `stone_feet.gd` 4: Matanga's curse on Vali's son: on earth and bare rock stone creeps up his legs and makes them heavy.
 - `stone_gap.gd` 1: A gap in the test level: over it a raised stone stands level with its two banks, beside the last one, never ...
 - `stone_lotus.gd` 6: A lotus of stone on a tall stem.
 - `temple_door.gd` 3: A great double door of carved stone in a frame of pillars.
@@ -357,7 +357,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `boss_player.gd` 18: Robot players who fight Vikata with the real buttons only, to see whether he is fair.
 - `boss_shots.gd` 19: Films Vikata, one power at a time, or lets a robot player fight him.
 - `boss_tests.gd` 11: Checks for the boss kit and Vikata: part=boss, or side by side with half=1 and half=2.
-- `brood_film.gd` 4: Films rakshasas on a plain floor, each with his weapon: one row of pictures per movement.
+- `brood_film.gd` 5: Films rakshasas on a plain floor, each with his weapon: one row of pictures per movement.
 - `builder_tests.gd` 18: Checks of the level builder's own parts: saving by itself, the name of the file, the notebook, what is handed ...
 - `careless_tests.gd` 6: A careless person with a pad: goes up to everybody, breaks talks off, opens the satchel in the middle of a ...
 - `cast_film.gd` 7: Films people side by side on a plain floor: standing, listening, talking, walking, running, fighting.
@@ -436,6 +436,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `tale_tests.gd` 9: Checks of the story kit: files hold together, people come and go, talks can be had, left and interrupted, ...
 - `task_shots.gd` 8: Films The Mango Groves being played, task by task, through the real buttons.
 - `task_tests.gd` 8: The kinds of tasks, played through on The Mango Groves (part=tasks) in the order of its file.
+- `thrown_tests.gd` 3: part=thrown level=<id>: somebody careless plays: runs along the way on foot, strays off it, stops, jumps ...
 - `trap_shots.gd` 5: Films lifting, carrying, throwing and every trap, through the real buttons.
 - `trap_tests.gd` 18: Checks lifting, carrying, throwing, bodies, and every trap, through the real buttons.
 - `treewatch_tests.gd` 4: Checks how a camp behaves towards somebody in the trees (slice/treewatch.gd): part=treewatch.

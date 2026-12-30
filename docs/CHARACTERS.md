@@ -112,6 +112,9 @@ Hands belong above the chest in a talk: the text covers everything below.
 - Clips for one moment: `Notice`, `Lookout_Idle`, `Ward_Hold`, `Shield_Jolt`, `Bow_Ride`, `Bow_Loose`, `Mirror_Still`, `Ground_Reach`, `Tear_Tree`, `In_Mud`, `Stamp_L`, `Stamp_R`. Without one of his own he does the common one (`own_or` in `slice/demon.gd`).
 - Make and measure: `tools/brood.sh [names]` (feet, weapon, arms, jumps; `/tmp/brood.log`). `tools/brood_check.gd -- <name> live` measures what the game shows after `slice/clear.gd`; what counts is that this one is clean.
 - Look: `slice/tests/brood_film.tscn` on a plain floor (`who= do=Idle:3,Walk:3 out= fps=`), then `tools/sheet.sh`; in a fight `--slice-fight scene=foes foe=brute struck near quick every=4`, `scene=ranks who=captain`, `--slice-boss scene=moves boss=x level=<id> only=club far=2.4 turn=60`.
+- **Wrists, back, neck**: `"joints": true` in `LIFE` gives a body limits there (`SliceForge.JOINTS`) and a calmer `slice/clear.gd`. Measure: `godot --headless --fixed-fps 60 -s res://tools/joints_check.gd -- who=r_mahaparshva`. So far Mahaparshva and Vikata (also the Tree-Feller's body); the other bosses need it, then a look at a film strip.
+- A broad body does not hold a weapon in both hands before its belly: the arms are pressed into it. One hand, the other open at his side (`SliceBrood.broad`, `axe_lunge`).
+- Compare with an older version: `brood_film.tscn -- ... clips=/tmp/old.res` (that .res from git), `old` for the common clips.
 - What a fallen one held drops from his hand: `slice/let_go.gd`.
 - `r_mother` (chapter 11) wears the vanara mother's body until a rakshasa woman exists: then change `BODY` and make the clips again.
 

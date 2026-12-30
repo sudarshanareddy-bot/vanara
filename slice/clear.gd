@@ -22,6 +22,8 @@ var _m := {}
 var _player: AnimationPlayer
 var _ease := {} ## what is smoothed from picture to picture
 var _much := 0.0
+var _own := false ## his clips have limits for his joints (SliceForge.JOINTS)
+var _quick := 40.0 ## how fast it follows what it finds
 var _clip := ""
 var _rings: Array = []
 var _wall := Transform3D() ## the row of heads, if he has one, and the way back
@@ -32,6 +34,9 @@ static func give(sk: Skeleton3D, who_: String) -> SliceClear:
 	var m := SliceClear.new()
 	m.name = "Clear"
 	m.who = who_
+	if SliceManners.life(who_).get("joints", false): # his clips are made clear of his body already: what is left must not make his hands tremble
+		m._quick = 11.0
+		m._own = true
 	sk.add_child(m)
 	return m
 
@@ -173,7 +178,7 @@ func _playing() -> String:
 
 
 func _smooth(key: String, to: Vector3, dt: float) -> Vector3:
-	var v: Vector3 = (_ease.get(key, Vector3.ZERO) as Vector3).lerp(to, clampf(dt * 40.0, 0.0, 1.0))
+	var v: Vector3 = (_ease.get(key, Vector3.ZERO) as Vector3).lerp(to, clampf(dt * _quick, 0.0, 1.0))
 	_ease[key] = v
 	return v
 
@@ -288,7 +293,7 @@ func _arm(sk: Skeleton3D, s: String, thick: float, dt: float, free := true) -> v
 						ways.append([0.0, w * step * 0.45])
 				for w in ways:
 					var v := [now[0] + w[0], now[1] + w[1]]
-					if absf(v[0]) > 2.2 or (v[1] as Vector3).length() > 0.42:
+					if absf(v[0]) > (0.8 if _own else 2.2) or (v[1] as Vector3).length() > 0.42:
 						continue
 					var x: float = worth.call(v)
 					if x < best:
@@ -393,12 +398,13 @@ func _shaft(sk: Skeleton3D, s: String, held: Array, dt: float) -> void:
 
 ## The left hand goes with the shaft if the blow had it there.
 func _second(sk: Skeleton3D, held: Array, at: float, near: float, dt: float) -> bool:
-	if near > 0.24:
+	var far := 0.12 if _own else 0.24 # a free hand that only passes the shaft does not snatch at it
+	if near > far:
 		return false
 	var x: Transform3D = sk.get_bone_global_pose(sk.find_bone("DEF-hand.R")) * ((held[0] as Node3D).get_meta("base", (held[0] as Node3D).transform) as Transform3D)
 	var hand := sk.get_bone_global_pose(sk.find_bone("DEF-hand.L"))
 	var fist := _fist(sk, hand)
-	var to := hand.origin + (x.origin + x.basis.y.normalized() * at - fist) * (1.0 - smoothstep(0.16, 0.24, near)) * _much
+	var to := hand.origin + (x.origin + x.basis.y.normalized() * at - fist) * (1.0 - smoothstep(far - 0.08, far, near)) * _much
 	_reach(sk, CHAINS["hand.L"], hand.origin + _smooth("second", to - hand.origin, dt), 1.0, Vector3.ZERO, false, Vector3.UP)
 	sk.set_bone_global_pose(sk.find_bone("DEF-hand.L"), Transform3D(hand.basis, sk.get_bone_global_pose(sk.find_bone("DEF-hand.L")).origin))
 	return true
