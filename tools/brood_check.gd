@@ -9,14 +9,14 @@ func _init() -> void:
 	await process_frame # before that no clip moves anybody
 	PolyGame.on = true
 	var arms: Dictionary = (load("res://slice/tests/brood_film.gd") as GDScript).get_script_constant_map().ARMS
-	var who: Array = SliceManners.all().filter(func(w): return w.begins_with("r_"))
+	var who: Array = SliceManners.all().filter(func(w): return w.begins_with("r_") or w in ["kumbhakarna", "ravana"])
 	for a in OS.get_cmdline_user_args():
 		who = Array(a.split(","))
 	var faults := 0
 	for w in who:
 		var a := SliceActor.new()
 		root.add_child(a)
-		PolyDemon.build(a, {"poly": w, "tall": PolyDemon.MAN})
+		PolyDemon.build(a, {"poly": w if w.begins_with("r_") else w + "_empty", "tall": PolyDemon.MAN})
 		for i in 2:
 			if arms.get(w, ["", ""])[i] != "":
 				PolyDemon.give(a.skel, arms[w][i], ["R", "L"][i])

@@ -8,14 +8,15 @@ func _init() -> void:
 	SliceManners.off = true
 	var who: Array = SliceManners.all()
 	for a in OS.get_cmdline_user_args():
-		who = Array(a.split(",")) if a != "rakshasas" else who.filter(func(w): return w.begins_with("r_") or w == "kumbhakarna")
+		who = Array(a.split(",")) if a != "rakshasas" else who.filter(func(w): return w.begins_with("r_") or w in ["kumbhakarna", "ravana"])
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(SliceManners.DIR))
 	for w in who:
 		var v: SliceActor
-		if w.begins_with("r_"): # a rakshasa: a body without a card of his own among the people
+		var foe: bool = w.begins_with("r_") or w in ["kumbhakarna", "ravana"]
+		if foe: # a rakshasa: a body without a card of his own among the people
 			v = SliceActor.new()
 			root.add_child(v)
-			PolyDemon.build(v, {"poly": w, "tall": PolyDemon.MAN})
+			PolyDemon.build(v, {"poly": w if w.begins_with("r_") else w + "_empty", "tall": PolyDemon.MAN})
 		else:
 			v = SliceVanara.new()
 			v.set_meta("who", w)
@@ -30,7 +31,7 @@ func _init() -> void:
 		forge.setup(v.skel, hips, fists)
 		forge.measure()
 		forge.fps = 30.0
-		if w.begins_with("r_"): # weapon and arms stay out of the body
+		if foe: # weapon and arms stay out of the body
 			forge.clear = SliceClear.new()
 			forge.clear._m = SliceClear.measure(v.skel, w)
 			var arms: Array = (load("res://slice/tests/brood_film.gd") as GDScript).get_script_constant_map().ARMS.get(w, ["", ""])
