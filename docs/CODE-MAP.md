@@ -56,7 +56,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `mission.gd` 15: The task "sneak": guards and their beats, hiding places, captives, a war drum.
 - `mood.gd` 14: The jungle is calm and bright, and sickens where rakshasas are: leaves and grass turn ashen, mist creeps in, ...
 - `mountain.gd` 4: Mountains as a kind of land: "mounts" and "climbs" in a level's file.
-- `mover.gd` 35: How Angada gets about: running, jumping, climbing anything, swimming.
+- `mover.gd` 36: How Angada gets about: running, jumping, climbing anything, swimming.
 - `moveset.gd` 15: Every blow Angada knows.
 - `notes.gd` 12: The note key (F8): stops the game, keeps a picture of what was on the screen and lets the player say in a few ...
 - `objectives.gd` 6: What there is to do just now, for everything that shows it: the list on the screen, the marks in the world, ...
@@ -295,7 +295,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `mood_shots.gd` 4: Films the land sickening and healing, from the game camera (shots/mood/).
 - `mood_tests.gd` 4: Checks that the land sickens and heals as it should.
 - `mountain_tests.gd` 2: Checks of slice/mountain.gd and slice/extra.gd, without a picture: part=mountain level=<a level with climbs>.
-- `move_shots.gd` 20: Films Angada running, climbing, leaping and striking through the real buttons, seen by the game camera.
+- `move_shots.gd` 22: Films Angada running, climbing, leaping and striking through the real buttons, seen by the game camera.
 - `move_tests.gd` 11: Can he really go anywhere? Runs Angada's movement on its own, thousands of steps a second: every tree, every ...
 - `note_shots.gd` 2: Checks the note key and films its page: -- --slice-notes [shots] [level=<id>] Saves shots/slice/note.jpg
 - `pad_tests.gd` 13: Plays with an Xbox controller: real button, trigger and stick events, one for every move, in every situation ...
