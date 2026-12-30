@@ -80,7 +80,7 @@ drinks_last = write("fw_drinks_last", "Chapter 5, The Falling Water: A leader dr
 # ---------------------------------------------------------------- the first full basin; its water stands at -0.15
 A = [-0.42, 0, -2.45]
 L = [0.42, 0, -2.45]
-SAT = [1.25, 0, -2.75]
+SAT = [1.25, -0.2, -2.75]
 IN = [1.25, 0.1, -2.75]
 wall = [0.5, 1.15, -6.6]
 push = lambda t: [t, "angada", {"clip": "Push_Soft", "blend": 0.12}]
@@ -129,10 +129,10 @@ stand_still = write("fw_stand_still", "Chapter 5, The Falling Water: Stand still
         shot(3.4, [-1.0, 1.25, -1.3], [0.45, 0.88, -2.45], to=[-0.9, 1.2, -1.45], fov=32, who="Laghu", says="I'm standing! Did you see that?", do={
             "angada": {"clip": "Idle", "face": "laghu", "blend": 0.0}, "laghu": {"from": [0.55, 0, -2.45], "face": "angada", "clip": "Cheer", "blend": 0.0}},
              fx=[[0.7, "splash", [0.6, -0.1, -2.45], 0.4]]),
-        shot(6.0, [1.35, 1.05, -1.15], [-0.38, 1.22, -2.42], to=[1.25, 1.07, -1.25], fov=32, who="Angada", says="I saw it. My father used to say that if somebody can move you, you've already lost.", do={
+        shot(6.0, [1.35, 0.95, -1.15], [-0.38, 0.92, -2.42], to=[1.25, 0.97, -1.25], fov=32, who="Angada", says="I saw it. My father used to say that if somebody can move you, you've already lost.", do={
             "angada": {"from": A, "face": "laghu", "clip": "Hall_Wait", "blend": 0.0}, "laghu": {"from": [0.62, 0, -2.45], "clip": "Idle", "blend": 0.0}}),
         shot(2.4, [-1.05, 1.3, -1.45], [0.58, 0.88, -2.45], fov=28, who="Laghu", says="Always?", do={"laghu": {"clip": "Talk_Ask", "blend": 0.0}}),
-        shot(6.4, [1.05, 1.08, -1.15], [-0.38, 1.24, -2.42], to=[0.8, 1.1, -1.35], fov=30, who="Angada", do={
+        shot(6.4, [1.05, 0.98, -1.15], [-0.38, 0.94, -2.42], to=[0.8, 1.0, -1.35], fov=30, who="Angada", do={
             "angada": {"clip": "Closes", "blend": 0.0}, "laghu": {"clip": "Idle", "blend": 0.0}}, cues=[[3.4, "says", "Angada", "That's what he used to say."]]),
         shot(4.4, [3.2, 1.75, 1.9], [-0.1, 0.8, -2.0], to=[3.5, 1.9, 2.3], fov=38, who="Angada", says="Come on, we've got two more basins to fill.", do={
             "angada": {"from": A, "face": [-0.9, 5.0], "go": [-1.0, 0, 0.6], "over": 3.2, "wait": 0.9, "steps": True, "clip": "Walk", "then": "Idle", "blend": 0.0},
@@ -141,7 +141,7 @@ stand_still = write("fw_stand_still", "Chapter 5, The Falling Water: Stand still
 # ---------------------------------------------------------------- the pool at the foot, everything green, evening
 LIFT, BACK = 0.12, 1.25
 they_drink = write("fw_they_drink", "Chapter 5, The Falling Water: They drink", {
-    "at": [0, 32.0], "turn": 0,
+    "at": [0, 36.4], "turn": 0,
     "cast": {
         "angada": {"look": "runner", "at": [-0.4, 0.6], "face": [0, 5]},
         "laghu": {"look": "runner", "at": [2.2, -4.0], "face": [0, 5]},
@@ -149,29 +149,29 @@ they_drink = write("fw_they_drink", "Chapter 5, The Falling Water: They drink", 
         "hanuman": {"look": "hanuman", "at": [1.2, -5.0], "face": [0, 5]},
         "jambavan": {"look": "jambavan", "at": [-1.0, -6.0], "face": [0, 5]}},
     "shots": [
-        shot(5.2, [4.2, 1.3, 1.2], [-0.2, 0.9, 2.6], to=[3.9, 1.3, 0.8], fov=44, do={
+        shot(5.2, [4.2, 1.3, 1.2], [-0.2, 0.55, 2.6], to=[3.9, 1.3, 0.8], fov=44, do={
             "laghu": {"from": [1.6, 0, -3.4], "go": [0.9, 0, 3.7], "over": 2.0, "steps": True, "soft": [0, 0.4], "clip": "Jog_Fwd", "then": "Splash_About", "blend": 0.0, "face": [0.9, 9]},
             "chapala": {"from": [-2.4, 0, -4.4], "go": [-1.5, 0, 3.3], "over": 2.7, "steps": True, "soft": [0, 0.4], "clip": "Jog_Fwd", "then": "Drink", "blend": 0.0, "face": [-1.2, 9]},
             "hanuman": {"from": [2.4, 0, -4.4], "go": [2.1, 0, 3.3], "over": 3.4, "steps": True, "soft": [0, 0.5], "clip": "Jog_Fwd", "then": "Drink", "blend": 0.0, "face": [1.8, 9]},
-            "jambavan": {"from": [-0.6, 0, -2.6], "go": [-0.2, 0, 3.0], "over": 5.0, "steps": True, "soft": [0, 0.5], "clip": "Walk", "then": "Idle", "blend": 0.0, "face": [0, 9]},
+            "jambavan": {"from": [-0.6, 0, -2.6], "go": [-1.3, 0, 4.0], "over": 5.0, "steps": True, "soft": [0, 0.5], "clip": "Walk", "then": "Idle", "blend": 0.0, "face": [0, 9]},
             "angada": {"from": [-3.4, 0, -0.6], "face": [0, 4], "clip": "Idle", "blend": 0.0}},
              fx=[[1.35, "splash", [1.1, -0.1, 2.0], 0.9], [1.7, "splash", [1.0, -0.1, 3.0], 1.2], [2.3, "splash", [-1.6, -0.1, 2.3], 0.8], [2.9, "splash", [2.1, -0.1, 2.6], 0.9], [3.4, "splash", [0.9, 0.0, 3.6], 0.7]]),
-        shot(5.8, [1.5, 0.75, 0.3], [-0.15, 0.52, 3.35], to=[1.3, 0.72, 0.6], fov=36, who="Jambavan", do={
-            "jambavan": {"from": [-0.2, 0, 3.6], "face": [0.4, -2], "clip": "Sit_Down", "blend": 0.0}, "laghu": {"from": [1.9, 0, 4.4], "face": [0.4, 3.0], "clip": "Splash_About", "blend": 0.0},
-            "chapala": {"from": [-2.2, 0, 3.5], "face": [-0.4, 3], "clip": "Drink"}, "hanuman": {"from": [2.8, 0, 3.0], "clip": "Idle"}},
-             cues=[[2.6, "says", "Jambavan", "I take back everything I've said about this place."]], fx=[[1.0, "splash", [-0.2, -0.1, 3.5], 1.1]]),
-        shot(3.6, [-0.7, 1.45, 0.05], [-2.0, 1.3, 2.0], fov=32, who="Chapala", says="You can have some now, you know.", do={
-            "chapala": {"from": [-2.0, 0, 2.5], "face": "angada", "clip": "Talk_2", "blend": 0.0}, "angada": {"from": [-1.15, 0, 1.15], "face": "chapala", "clip": "Idle", "blend": 0.0}, "jambavan": {"clip": "Sit", "blend": 0.0}}),
-        shot(5.8, [0.9, 0.85, 0.9], [-0.95, 0.95, 2.1], to=[0.75, 0.85, 1.0], fov=36, do={
-            "angada": {"from": [-0.95, 0, 2.1], "face": [0.5, 3.6], "clip": "Drink", "blend": 0.0}, "chapala": {"from": [-2.5, 0, 3.0], "face": "angada", "clip": "Idle", "blend": 0.0}},
+        shot(5.8, [1.5, 0.75, 0.3], [-1.15, 0.3, 4.4], to=[1.3, 0.72, 0.6], fov=36, who="Jambavan", do={
+            "jambavan": {"from": [-1.3, 0, 4.7], "face": [0.6, 0.5], "clip": "Sit_Down", "blend": 0.0}, "laghu": {"from": [1.9, 0, 4.4], "face": [0.4, 3.0], "clip": "Splash_About", "blend": 0.0},
+            "chapala": {"from": [-2.7, 0, 3.2], "face": [-0.4, 3], "clip": "Drink"}, "hanuman": {"from": [2.8, 0, 3.0], "clip": "Idle"}},
+             cues=[[2.6, "says", "Jambavan", "I take back everything I've said about this place."]], fx=[[1.2, "splash", [-1.2, -0.1, 4.5], 1.1]]),
+        shot(3.6, [1.0, 1.0, -0.3], [-2.0, 0.95, 1.75], fov=34, who="Chapala", says="You can have some now, you know.", do={
+            "chapala": {"from": [-2.0, 0, 2.5], "face": "angada", "clip": "Talk_2", "blend": 0.0}, "angada": {"from": [-1.8, 0, 0.85], "face": "chapala", "clip": "Idle", "blend": 0.0}, "jambavan": {"clip": "Sit", "blend": 0.0}}),
+        shot(5.8, [0.9, 0.5, 0.9], [-0.95, 0.38, 2.1], to=[0.75, 0.5, 1.0], fov=36, do={
+            "angada": {"from": [-0.95, 0, 2.1], "face": [0.5, 3.6], "clip": "Drink", "blend": 0.0}, "chapala": {"from": [-2.3, 0, 4.4], "face": "angada", "clip": "Idle", "blend": 0.0}},
              fx=[[1.15, "rings", [-0.65, -0.17, 2.5], 0.7], [2.2, "rings", [-0.6, -0.17, 2.6], 0.5]]),
-        shot(4.6, [0.4, 1.4, 0.6], [2.0, 1.5, 3.0], to=[0.55, 1.4, 0.8], fov=34, do={
+        shot(4.6, [0.4, 0.75, 0.6], [2.0, 0.72, 3.0], to=[0.55, 0.75, 0.8], fov=34, do={
             "hanuman": {"from": [2.0, 0, 3.0], "face": [0.4, 0.8], "clip": "Hush", "blend": 0.0}, "laghu": {"from": [1.0, 0, 4.2], "face": "hanuman", "clip": "Idle", "blend": 0.0}, "angada": {"face": "hanuman", "clip": "Idle", "blend": 0.0}}),
         shot(5.0, [1.9, 0.55, 1.1], [0.2, -0.15, 3.4], to=[1.7, 0.5, 1.4], fov=36, do={
             "hanuman": {"from": [2.7, 0, 3.4], "clip": "Idle"}, "laghu": {"from": [0.9, 0, 4.5], "face": [0.4, 3.0], "clip": "Idle", "blend": 0.0}},
              fx=[[0.5, "rings", [0.4, -0.16, 3.2], 2.6], [0.5, "quake", [0.4, 0, 3.2], 0.03], [2.4, "rings", [0.4, -0.16, 3.2], 2.6], [2.4, "quake", [0.4, 0, 3.2], 0.03], [4.3, "rings", [0.4, -0.16, 3.2], 2.6]]),
-        shot(3.2, [-0.6, 1.2, 1.6], [0.9, 0.85, 3.6], fov=32, who="Laghu", says="What is that?", do={
+        shot(3.2, [0.1, 0.6, 1.3], [0.9, 0.15, 3.6], fov=32, who="Laghu", says="What is that?", do={
             "laghu": {"from": [0.9, 0, 3.6], "face": [0.0, 2.0], "clip": "Talk_Ask", "blend": 0.0}, "angada": {"from": [-1.7, 0, 2.2], "face": "hanuman"}}, fx=[[1.6, "rings", [0.4, -0.16, 3.2], 2.6]]),
-        shot(6.0, [0.35, 1.25, 0.9], [2.0, 1.52, 3.0], to=[0.6, 1.3, 1.25], fov=32, who="Hanuman", do={
+        shot(6.0, [0.35, 0.7, 0.9], [2.0, 0.75, 3.0], to=[0.6, 0.72, 1.25], fov=32, who="Hanuman", do={
             "hanuman": {"from": [2.0, 0, 3.0], "face": [0.2, 0.9], "clip": "Hush", "blend": 0.0, "pose": ["Hush", 2.0, 8.0]}}, cues=[[2.0, "says", "Hanuman", "Something is breathing."]],
              fx=[[0.2, "rings", [0.4, -0.16, 3.2], 2.6], [2.1, "rings", [0.4, -0.16, 3.2], 2.6], [4.0, "rings", [0.4, -0.16, 3.2], 2.6]])]})

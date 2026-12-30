@@ -232,7 +232,7 @@ func _green() -> void:
 		var a := randf() * TAU
 		var p := global_position + Vector3(cos(a), 0, sin(a)) * _r * sqrt(randf()) * 1.05
 		p.y = lv.height_at(p.x, p.z)
-		if p.y > SliceCountry.WATER + 0.05 and absf(p.y - global_position.y) < 2.0 and lv.world.pond_at(p.x, p.z) < 0.0:
+		if p.y > SliceCountry.WATER + 0.05 and absf(p.y - global_position.y) < 2.0 and lv.world.pond_at(p.x, p.z) < 0.0 and not lv.extras.any(func(q): return q.no_grass(p.x, p.z)):
 			spots.append(p)
 	if spots.is_empty():
 		return

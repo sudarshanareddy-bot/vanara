@@ -15,6 +15,7 @@ static func of(who: String, stand: Dictionary) -> Dictionary:
 		"laghu": return _laghu(stand)
 		"chapala": return _chapala(stand)
 		"hanuman": return _hanuman(stand)
+		"jambavan": return _jambavan(stand)
 	return {}
 
 
@@ -125,3 +126,14 @@ static func _hanuman(stand: Dictionary) -> Dictionary:
 	# one hand goes up, flat: quiet. Then his head turns, and he listens to the ground
 	return {"Hush": {"at": [[0.0, stand], [0.55, _o(stand, {"rh": [-0.34, 0.12, 0.34], "ra": [0.0, 1.0, 0.1, 0.1, -0.1, 1.0, 1], "op": [0.95, 0.4], "re": [-0.8, -0.8, 0.0], "look": [0, 2]})], [2.2, _o(stand, {"rh": [-0.34, 0.12, 0.34], "ra": [0.0, 1.0, 0.1, 0.1, -0.1, 1.0, 1], "op": [0.95, 0.4], "re": [-0.8, -0.8, 0.0], "look": [-22, 12], "cr": [-6, 5, 0]})],
 		[8.0, _o(stand, {"rh": [-0.34, 0.09, 0.34], "ra": [0.0, 1.0, 0.1, 0.1, -0.1, 1.0, 1], "op": [0.9, 0.4], "re": [-0.8, -0.8, 0.0], "look": [-26, 17], "cr": [-7, 7, 0]})]]}}
+
+
+## He lets himself down with his staff before him, both hands on it at last, and his head sinks: like a rock in the river.
+static func _jambavan(stand: Dictionary) -> Dictionary:
+	var seat := _o(stand, {"hip": [0.0, -0.80, -0.08], "hr": [0, -2, 0], "cr": [0, 8, 0], "look": [0, 6], "lt": [1.0], "rt": [1.0], "lf": [-0.07, 0.24, 0, 0.075, 0], "rf": [0.10, 0.36, 0, 0.075, 0],
+		"lk": [1.0, 0.12, 0.30], "rk": [-1.0, 0.12, 0.30], "lh": [0.34, -0.42, 0.34], "op": [0, 0.6]})
+	var half := _o(stand, {"hip": [0.0, -0.36, -0.10], "hr": [0, 16, 0], "cr": [0, 14, 0], "look": [0, 18], "lh": [0.38, -0.44, 0.22]})
+	var c := {}
+	c["Sit_Down"] = {"then": "Sit", "at": [[0.0, stand], [0.9, half], [1.5, _o(seat, {"hip": [0.0, -0.68, -0.08], "hr": [0, 8, 0], "cr": [0, 14, 0], "look": [0, 16]})], [2.1, _o(seat, {"look": [0, -10], "cr": [0, -2, 0]})], [3.2, seat]]}
+	c["Sit"] = {"loop": 8.0, "at": [[0.0, seat], [3.0, _o(seat, {"look": [6, 10]})], [5.6, _o(seat, {"look": [-4, 12], "cr": [0, 10, 0]})]]}
+	return c

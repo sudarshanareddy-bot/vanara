@@ -12,6 +12,7 @@ extends RefCounted
 ##   is <gd>         a check: an expression that must be true; it knows lv, h, w and x (the extras by id)
 ##   do <gd>         the same, for what it does             nohud          pictures without the signs on the screen
 ##   press s_interact any button by its name
+##   near x,z,r      what plants and stones are drawn there, by the numbers
 ##   beat            every rakshasa there falls
 ##   done id         a step is passed over                  talk           whoever speaks is hurried through
 ## Drawing is off except round a picture; needs --fixed-fps, and must change if a picture needs particles that ran long.
@@ -110,6 +111,16 @@ func _do(o: String) -> void:
 			Input.action_release("s_attack")
 			await t._frames(3)
 			g.aim.fixed = Vector3.INF
+		"near": # near x,z,r: what is drawn there in many copies, by mesh and height
+			var c := _nums(rest)
+			var seen := {}
+			for mi: MultiMeshInstance3D in lv.find_children("*", "MultiMeshInstance3D", true, false):
+				for i in mi.multimesh.instance_count:
+					var spot_: Vector3 = (mi.global_transform * mi.multimesh.get_instance_transform(i)).origin
+					if Vector2(spot_.x - c[0], spot_.z - c[1]).length() < c[2]:
+						var key := "%s in %s" % [mi.multimesh.mesh.resource_name if mi.multimesh.mesh.resource_name != "" else str(mi.multimesh.mesh.get_aabb().size), mi.get_parent().name]
+						seen[key] = seen.get(key, 0) + 1
+			print("  near: ", seen)
 		"press": # an action by its name, for a moment
 			Input.action_press(rest)
 			await t._frames(4)
