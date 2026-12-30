@@ -1488,6 +1488,7 @@
       "blend": 0,
       "show": true,
       "eyes": null,
+      "hands": {},
       "face": "rama"
      },
      "rama": {
@@ -1500,6 +1501,7 @@
       "blend": 0,
       "show": true,
       "eyes": "sugriva",
+      "hands": {},
       "face": "sugriva",
       "armed": true
      },
@@ -1516,6 +1518,7 @@
       "blend": 0,
       "show": true,
       "eyes": null,
+      "hands": {},
       "face": "sugriva",
       "armed": true
      },
@@ -1529,6 +1532,7 @@
       "blend": 0,
       "show": true,
       "eyes": null,
+      "hands": {},
       "face": "rama"
      },
      "angada": {
@@ -1541,6 +1545,7 @@
       "blend": 0,
       "show": true,
       "eyes": null,
+      "hands": {},
       "face": [
        0,
        0,

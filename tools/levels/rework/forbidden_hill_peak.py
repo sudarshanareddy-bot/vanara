@@ -38,7 +38,7 @@ def _joined():
             first["do"][who] = {"show": True, **first["do"].get(who, {})}
         elif who not in ("hide",):
             at = c["at"]
-            now = {"from": [at[0], 0, at[1]], "clip": c.get("clip", "Idle"), "blend": 0, "show": True, "eyes": None}
+            now = {"from": [at[0], 0, at[1]], "clip": c.get("clip", "Idle"), "blend": 0, "show": True, "eyes": None, "hands": {}}
             if "face" in c:
                 now["face"] = c["face"] if isinstance(c["face"], str) else [c["face"][0], 0, c["face"][1]]
             if c.get("bow"):
