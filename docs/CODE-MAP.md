@@ -25,7 +25,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `causeway.gd` 10: The stones the vanaras threw into the sea: rough hewn blocks along both sides of the bridge, the outer ones ...
 - `cave_mouth.gd` 10: A cave to walk into: a hill of rock with a great dark mouth, torches beside it, and a hollow inside.
 - `chapters.gd` 15: The eleven chapters of the journey and their 35 levels, in order: name, tale, the god whose gift belongs to ...
-- `clear.gd` 16: Keeps arms and weapons out of the body while somebody strikes.
+- `clear.gd` 18: Keeps arms and weapons out of the body while somebody strikes.
 - `country.gd` 9: The country a level lies in: Kishkindha, inland.
 - `demon.gd` 68: Rakshasas of the slice: "grunt" (warrior with a khadga), "scout" (darts in with a spear), "bruiser" ...
 - `difficulty.gd` 1: Easy, normal, hard: chosen in Settings, changeable at any moment, also in the middle of a fight.
@@ -154,7 +154,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `r_general.gd` 5: The captain: a tall old soldier who has seen many of his own run and lets none run today.
 - `r_ghoul.gd` 5: The ghoul: a body that something else moves.
 - `r_guardian.gd` 3: Hema's Golden Guardian: not alive, but made, and made well.
-- `r_indrajit.gd` 3: Indrajit, who has bound the king of the gods: a prince who has never had to try.
+- `r_indrajit.gd` 4: Indrajit, who has bound the king of the gods: a prince who has never had to try.
 - `r_mahaparshva.gd` 2: Mahaparshva, the last general: forty years of war in one body.
 - `r_mother.gd` 2: The old rakshasa mother of chapter 11: her back is bent, her hands are never empty, and she does not look up ...
 - `r_narantaka.gd` 2: Narantaka, the lancer: a rider also on foot.

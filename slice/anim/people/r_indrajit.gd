@@ -20,6 +20,17 @@ static func clips() -> Dictionary:
 		"side": {"pace": 1.9, "round": 0.60, "lift": 0.05, "bob": 0.018},
 		"swings": {"turn": 0.85, "high": 0.06, "step": 0.40, "sink": -0.06, "snap": 0.13, "follow": 0.12, "stay": 0.26, "lead": 0.04, "at": 0.44, "off": {"coil": back, "hit": back, "end": {"lh": [0.54, 0.06, -0.10]}, "back": back, "up": {"lh": [0.50, -0.04, 0.02]}}},
 		"kneel": {"cr": [6, 14, -4], "look": [0, 18]}})
+	# the bow stays out of the great blow: one hand strikes, the bow arm swings back against it
+	var bow := {0.24: [0.46, -0.20, 0.10], 0.56: [0.48, 0.00, 0.02], 0.86: [0.50, 0.04, 0.04], 0.98: [0.50, 0.0, 0.0], 1.10: [0.50, -0.06, -0.16], 1.32: [0.48, -0.10, -0.10]}
+	for n in ["Boss_Slam", "Boss_Stuck"]:
+		c[n] = B.own(n, ready, func(ch: String, v: Array, _t: float) -> Array: return [0.0, 0.3] if ch == "on" else v)
+		for m: Array in c[n].at:
+			if n == "Boss_Slam" and bow.has(m[0]):
+				m[1].lh = bow[m[0]]
+				m[1].le = [0.7, -0.5, -0.5]
+			elif n == "Boss_Stuck" and m[1].has("lh") and m[0] < 2.0:
+				m[1].lh = bow[1.32]
+				m[1].le = [0.7, -0.5, -0.5]
 	# on the chariot: side on, the bow at his man, the right hand on the string
 	var draw := B.over(stand, {"free": [1.0], "hip": [0.0, -0.12, 0.0], "hr": [-50, 2, 0], "cr": [-24, 0, 0], "look": [0, 0], "op": [0.3, 0.0],
 		"lh": [0.72, 0.03, 0.17], "la": [0.96, 0.0, 0.27, -0.27, 0.0, 0.96, 1.0], "le": [0.2, -0.9, 0.0], "rh": [0.12, 0.05, 0.22], "re": [-0.96, 0.05, -0.27],
