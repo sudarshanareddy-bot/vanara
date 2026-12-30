@@ -951,7 +951,7 @@ func _trace() -> void:
 		if not now:
 			return
 		_streak = SliceStreak.along(arms.R)
-		_streak.colour = Color(1.0, 0.34, 0.2)
+		_streak.colour = SliceStreak.DANGER
 	_streak.on = now and visible and not dead
 
 

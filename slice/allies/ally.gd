@@ -23,7 +23,7 @@ const KINDS := {
 			"down": ["Ow! I am hit!"], "up": ["That was nothing.", "Do not tell my sister."], "behind": ["Prince, behind you!", "Look out!"],
 			"hush": ["I will be quiet as a leaf. Over here."], "smoke": ["I cannot see you! Angada!"], "won": ["Did you see that throw?"]}},
 	"hanuman": {"title": "Hanuman", "look": "hanuman", "tall": 1.95, "holds": "gada", "hp": 260.0, "dmg": 1.1, "reach": 2.6, "every": 1.9, "speed": 6.4,
-		"blows": ["g1", "g2", "g3", "g4"], "ready": "Gada_Ready", "idle": "Idle", "run": "Jog_Fwd", "call": "mountain", "again": 18.0, "feat": "comes down like a mountain",
+		"blows": ["g1", "g2", "p3", "g4"], "ready": "Gada_Ready", "idle": "Idle", "run": "Jog_Fwd", "call": "mountain", "again": 18.0, "feat": "comes down like a mountain",
 		"says": {"join": ["Where you go, I go."], "wait": ["I will be here."], "come": ["At your side."], "call": ["Jai Shri Ram!"],
 			"down": ["A moment to breathe, no more."], "up": ["I thank you, son of Vali."], "behind": ["Behind you, Angada!"],
 			"hush": ["Go softly. I will wait."], "smoke": ["This smoke cannot hold for ever. Stand firm!"], "won": ["It is done."]}},
