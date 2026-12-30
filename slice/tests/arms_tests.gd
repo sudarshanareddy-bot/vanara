@@ -35,7 +35,7 @@ func run(from: Node, level: SliceLevel) -> void:
 	await _press("s_parry", 0.8)
 	await _wait(0.6)
 	h.skel.skeleton_updated.disconnect(_measure)
-	t._check(_bad.size() >= 8 and _bad.has("Bound_Run"), "he ran, leapt, rolled, struck and parried (%s)" % ", ".join(PackedStringArray(_bad.keys())))
+	t._check(_bad.size() >= 8 and _bad.has("Jog_Fwd"), "he ran, leapt, rolled, struck and parried (%s)" % ", ".join(PackedStringArray(_bad.keys())))
 	_off.sort()
 	t._check(not _off.is_empty() and _off[_off.size() / 2] < 0.06, "both hands lift the mace for the heavy blow (left fist %s m from the shaft)" % [_off.slice(0, 60, 6)])
 	for c in _bad:

@@ -54,6 +54,10 @@ var _ankle := Vector3(0, 0.089, -0.15) ## and the ankle, from the ball
 ## "upright": over the shoulder as the world sees it, however far he leans (else as his chest sees it).
 const ARMS := {"fold": 140.0, "wing": 10.0, "upright": false}
 const ARMS_GOING := {"fold": 112.0, "wing": -22.0, "upright": true}
+## In the air the free hand reaches out: folded further, his gold guard lies against the armlet and the
+## arm looks broken off (seen in First Feel 2).
+const AIR := ["Leap_Up", "Leap_Fly", "Leap_Fall", "Air_Leap", "Vault_Up", "Vault_Across"]
+const AIR_FOLD := 70.0
 const GOING := ["Bound_Run", "Jog_Fwd", "Walk", "Walk_Formal", "Sprint", "Crouch_Fwd", "Polearm_Run", "Wade", "Arms_Run", "Arms_Walk", "Side_L", "Side_R"]
 
 var arms := ARMS
@@ -261,7 +265,7 @@ func make(moments: Array, loop := 0.0, ground := 0.04, steps_ := false) -> Anima
 func limit(clip: String, cuffed := false) -> void:
 	arms = (ARMS_GOING if clip in GOING else ARMS).duplicate()
 	if cuffed:
-		arms.fold = minf(arms.fold, 104.0)
+		arms.fold = minf(arms.fold, AIR_FOLD if clip in AIR else 104.0)
 
 
 static func _step(v: Dictionary, moments: Array, t: float, loop: float) -> void:

@@ -799,7 +799,7 @@ func _animate(move: Vector3, dt: float) -> void:
 				elif weapon in ["spear", "tree", "hammer"]:
 					play_clip("Polearm_Run", 0.15, pace * 0.9)
 				else:
-					play_clip("Bound_Run", 0.12, move.length() * SliceMoves.KIT[weapon].speed)
+					play_clip("run", 0.15, pace)
 				_step_t -= dt
 				if _step_t <= 0.0:
 					_step_t = 0.3
