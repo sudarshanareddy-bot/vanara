@@ -53,9 +53,9 @@ func begin() -> void:
 	n.custom_aabb = AABB(Vector3(d.x - 30, _top - 12, d.from - 10), Vector3(60, 30, d.to - d.from + 20))
 	n.set_meta("dressed", true)
 	add_child(n)
-	for r in int(d.ready):
+	for r in mini(int(d.ready), _rows):
 		_land(r)
-	_next = int(d.ready)
+	_next = mini(int(d.ready), _rows)
 
 
 func _land(r: int) -> void:
