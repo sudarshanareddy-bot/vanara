@@ -66,6 +66,13 @@ def r1(v):
     return round(v, 1)
 
 
+def off_line(p, a, b):
+    """How far p lies from the line a to b (x, z)."""
+    dx, dz = b[0] - a[0], b[1] - a[1]
+    t = max(0, min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / ((dx * dx + dz * dz) or 1)))
+    return math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dz)
+
+
 class Level:
     def __init__(s, id, number, chapter, name, way, intro="", goal="", source="Side story", realm="jungle", sky=("day", "clear"), wide=3.2, **more):
         """way: stations (x, z, radius of the clearing); a radius of 0 is only a bend of the path."""
@@ -596,6 +603,8 @@ class Level:
                 a, r = r2.uniform(0, math.tau), r2.uniform(3.5, (w[2] or 4) + 7)
                 x, z = w[0] + math.sin(a) * r, w[1] + math.cos(a) * r
                 kind = bag[(len(litter) - placed) % len(bag)]
+                if any(off_line((x, z), m["at"], m.get("to", m["at"])) < m["wide"] + 1.5 for m in d.get("mounts", [])): # nothing sticks out of a rock face
+                    continue
                 if s.far(x, z) < (-99 if kind == "arrows" else -1.5) or any(math.hypot(x - q[1], z - q[2]) < 4.5 for q in litter):
                     continue
                 if any(math.hypot(x - h[0], z - h[1]) < h[2] + 1 for h in d["hills"]) or any(math.hypot(x - k[0], z - k[1]) < k[2] + 0.8 for k in s.keep):

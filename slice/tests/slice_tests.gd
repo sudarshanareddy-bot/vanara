@@ -204,6 +204,7 @@ func _ready() -> void:
 		await load("res://slice/tests/walk_tests.gd").new().newcomer(self, lv)
 		return _done()
 	if "part=scene" in only: # with level=<id>, take=<step>: a great moment by itself
+		RenderingServer.render_loop_enabled = "movie" in OS.get_cmdline_user_args() # warming up is not worth a drawn frame here
 		await main._begin()
 		await _frames(5)
 		await load("res://slice/tests/walk_tests.gd").new().scene(self, lv)

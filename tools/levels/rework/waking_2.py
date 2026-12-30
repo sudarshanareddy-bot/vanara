@@ -4,6 +4,7 @@ from base import *
 
 L = Level("waking_2", 10, "The Waking Giant", [(0, 0, 8), (3, 28, 8), (0, 52, 7), (0, 92, 0)], number=78, realm="field", sky=("day", "clouds"),
           source="Valmiki's Ramayana, Yuddha Kanda 67", intro="He is coming over the plain, slowly, and three hundred hands are tying ropes.", goal="Bring Kumbhakarna to his knees", wide=4.0)
+L.d["land_look"] = {"earth": [0.95, 1.4, 1.65], "grass": 0.62, "thin": 0.45, "dead": 0.15, "stone": [0.98, 0.95, 0.9], "moss": 0.3, "low_a": [0.13, 0.19, 0.06], "low_b": [0.27, 0.30, 0.11], "dread": 0.1}  # trodden meadow, not burnt land
 L.d["land"] = {"middle": [0, 54], "half": [50, 84]}
 for s in (-1, 1):  # broken ground on both sides, open to the plain
     L.mount((s * 34, -24), 16, 11 + s, to=(s * 27, 34), flat=6, step=5)

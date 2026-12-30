@@ -36,3 +36,14 @@ static func build(l: Node3D) -> void:
 				n.add_child(glow)
 		l.add_child(n)
 		n.position = Vector3(q[1], l.height_at(q[1], q[2]), q[2])
+		if not "banner" in str(q[0]): # it lies on the slope as the land does; only standards stand upright
+			lean(n, l)
+
+
+## Tilts a thing to the land under it.
+static func lean(n: Node3D, l: Node3D, far := 1.0) -> void:
+	var p := n.position
+	var up := Vector3(l.height_at(p.x - far, p.z) - l.height_at(p.x + far, p.z), 2.0 * far, l.height_at(p.x, p.z - far) - l.height_at(p.x, p.z + far)).normalized()
+	var axis := Vector3.UP.cross(up)
+	if axis.length() > 0.01:
+		n.basis = Basis(axis.normalized(), Vector3.UP.angle_to(up)) * n.basis

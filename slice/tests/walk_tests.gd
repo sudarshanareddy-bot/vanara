@@ -824,10 +824,13 @@ func _one_scene(what: Dictionary, name_: String, each: int, first_: int, draw: b
 	var due := {}
 	var tries := 0
 	RenderingServer.render_loop_enabled = not draw # between two pictures nothing is drawn: that is most of the time
+	var named := ""
 	var last_ := 999 # last=<n>: no further than this picture; drawn: sparks and dust too, which need every frame drawn
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("last="):
 			last_ = int(a.substr(5))
+		if a.begins_with("take="): # two scenes of one level may be filmed at the same time
+			named = "_" + a.substr(5)
 	while not ended[0] and tries < 60 * 240 and s._i <= last_:
 		tries += 1
 		if "drawn" in OS.get_cmdline_user_args():
@@ -852,7 +855,7 @@ func _one_scene(what: Dictionary, name_: String, each: int, first_: int, draw: b
 				RenderingServer.render_loop_enabled = true
 				for i in 3:
 					await RenderingServer.frame_post_draw
-				t.get_viewport().get_texture().get_image().save_jpg("res://shots/scene/%s_%s.jpg" % [name_ if name_ != "" else String(lv.plan.id), key], 0.88)
+				t.get_viewport().get_texture().get_image().save_jpg("res://shots/scene/%s_%s.jpg" % [name_ if name_ != "" else String(lv.plan.id) + named, key], 0.88)
 				_small(true)
 				RenderingServer.render_loop_enabled = false
 	RenderingServer.render_loop_enabled = true

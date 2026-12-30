@@ -4,6 +4,7 @@ from base import *
 
 L = Level("waking_1", 10, "The Waking Giant", [(0, 0, 8), (0, 34, 0), (0, 58, 7), (0, 84, 0), (0, 114, 11), (0, 152, 0), (0, 180, 9), (0, 196, 9)], number=76, realm="field", sky=("evening", "clouds"),
           source="Valmiki's Ramayana, Yuddha Kanda 59 to 66", intro="Ravana has come out to fight in person. By evening he has nothing left in his hands.", goal="Bring the army to a halt", wide=4.0)
+L.d["land_look"] = {"earth": [0.95, 1.4, 1.65], "grass": 0.62, "thin": 0.45, "dead": 0.15, "stone": [0.98, 0.95, 0.9], "moss": 0.3, "low_a": [0.13, 0.19, 0.06], "low_b": [0.27, 0.30, 0.11], "dread": 0.1}  # trodden meadow, not burnt land
 L.d["land"] = {"middle": [0, 102], "half": [48, 138]}
 # ------------------------------------------------ the ridge: rock on both sides, narrow, wide, wider. mount: 14 m from its middle to its foot
 RIM = [(-24, 21), (26, 21), (30, 17), (40, 17), (50, 26), (72, 27), (78, 26), (92, 26), (102, 32), (126, 33), (138, 34), (164, 34), (176, 38), (236, 38)]
@@ -74,7 +75,7 @@ L.scene("truth", "The Truth This Time", 0, {
     shot(3.6, [-1.2, 1.6, 2.4], [0.7, 1.45, 0.5], says=["Nala", "Let me go! Over the bridge! Home!"], fov=34, speaker="nala", do={"nala": {"face": [0, -20], "clip": "Idle"}, "angada": {"face": "nala"}}),
     shot(5.4, [2.5, 1.6, 1.6], [0.1, 1.5, 0.1], says=["Angada", "You built that bridge to bring Sita home. Do you want to run back over it without her?"], fov=34, speaker="angada", do={"angada": {"hands": {}}, "nala": {"face": "angada"}}),
     shot(5.0, [-2.6, 1.5, -2.4], [0.6, 1.4, 0.5], [-2.4, 1.5, -2.2], fov=40, do={"nala": {"face": [0, 60], "turns": 1.4, "bend": 0.12}, "angada": {"eyes": "nala"}}),
-], goal="Look towards Lanka", sky={"time": "first_light", "weather": "clouds"})
+], goal="Look towards Lanka", sky={"time": "day", "weather": "clouds"})
 L.d["sky"]["changes"][-1]["after"] = "home"
 
 # ------------------------------------------------ the line, three times
@@ -97,7 +98,7 @@ L.scene("stays", "The One Who Stays", 5, {
 L.gone("laghu", "never")
 L.extra("hold_line", "hill", (0, 153), wide=40.0, when=["done:hunted"], opens=["s_hill"], pace=6.0, run=10.0, n=20, bears=3, alone=6.0, rocks=[[-3.4, 3.4, ["done:stays"]]], says=SAYS, crowd=18,
         hint="Here nobody runs near the rocks. The line has to begin somewhere in the middle")
-L.step("solve", "s_hill", "Laghu's Hill", 5, "Close the line, from Laghu's hill to both sides", area=[0, 153, 21], entry=[0, 142], done=("The whole ridge stands", "From one side to the other they are looking at Laghu."), sky={"time": "morning", "weather": "clouds"})
+L.step("solve", "s_hill", "Laghu's Hill", 5, "Close the line, from Laghu's hill to both sides", area=[0, 153, 21], entry=[0, 142], done=("The whole ridge stands", "From one side to the other they are looking at Laghu."), sky={"time": "day", "weather": "clouds"})
 L.step("line", "wall", "The Army Turns Round", 6, "Drive the rakshasas back to the wall", **{"from": [0, 166], "to": [0, 200], "wide": 16, "kinds": ["warrior", "warrior", "archer", "scout", "brute"], "most": 5, "need": 12, "begin": 0.35, "cries": ["For Sita!", "Stand! Stand with Angada!", "Victory to Rama!"]},
        done=("The ground shakes", "The army has gone silent. All of them are looking up."))
 # ------------------------------------------------ Lanka
