@@ -73,3 +73,15 @@ tail, a warrior a thin long-armed one with pictures for colours, a third had Mix
 names, a hundred times the size and its back to us. All three walked, fought, held their
 weapons and fell in the game without a line of code. Import and check take under a minute;
 looking at him properly takes ten more. The work is in `slice/characters/book.gd`.
+
+## How each one moves
+
+Everybody shares one set of clips. Who has a set of his own is in `slice/anim/manners.gd`: how he
+stands, what he does now and then, how he speaks with his hands and listens, his walk, run and blows.
+A clip there with a common name ("Idle", "Walk") takes that one's place for him everywhere.
+
+1. Write the moments (channels: `slice/anim/forge.gd`; walks and runs from a few measures: `slice/anim/gait.gd`), add him to `all()`, `of()` and `life()`.
+2. `godot --headless -s res://tools/forge_manners.gd -- <name>` makes the clips on his own body. **Again after his model changes.**
+3. Look: `slice/tests/cast_film.tscn` (its first lines say how; `old` shows the common clips). A talk in a real level: `--slice-story scene=heard`.
+
+Hands belong above the chest in a talk: the text covers everything below.
