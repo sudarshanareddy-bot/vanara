@@ -2208,6 +2208,11 @@ func back_to_light() -> void:
 	snap_camera()
 
 
+## A day of mourning: no enemies, no weapons, no hurry.
+func solemn() -> bool:
+	return plan.peace() and plan.d.ending.get("quiet", false)
+
+
 ## Does the use button already mean something else here? Whatever wrote a hint
 ## that is neither his own nor a trap's comes first.
 func busy_hands(p: Vector3) -> bool:
@@ -2847,6 +2852,7 @@ func _spawn(kind: String, p: Vector3, g: String, wake_now := true, who: SliceDem
 		progress.placed[d.get_meta("post")] = true
 	demons.append(d)
 	d.visible = false
+	SliceWeather.moonlit(d)
 	if wake_now:
 		get_tree().create_timer(randf_range(0.0, 0.7)).timeout.connect(func():
 			if is_instance_valid(d):
