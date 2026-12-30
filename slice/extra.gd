@@ -50,6 +50,21 @@ func gifted(_what: String, _from: Vector3, _dir: Vector3, _reach: float) -> void
 	pass
 
 
+## Raised stones (Vishvakarma). How high a stone's foot lies over a gap that belongs to this, or -INF: nothing special.
+func stone_level(_p: Vector3) -> float:
+	return -INF
+
+
+## Where a stone (or a wall) must stand if he points here: {"at": Vector3, "yaw": radians, "no": why it cannot be}, or {}.
+func stone_spot(_p: Vector3, _wall: bool) -> Dictionary:
+	return {}
+
+
+## Does somebody of this stand on that stone (an entry of powers.gd stones())? Then it does not go.
+func stands_on(_m: Dictionary) -> bool:
+	return false
+
+
 ## A blow of his has landed: c is the move (moveset.gd), as for steps.
 func struck(_h: SliceHero, _c: Dictionary) -> void:
 	pass
