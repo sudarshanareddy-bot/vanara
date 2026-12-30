@@ -5,6 +5,7 @@ extends SliceExtra
 ##   {"kind": "shrine", "id", "at", "yaw": where its door looks, "held": [plates], "holds": "wheel" | "gong" | "nothing", "stay", "ledge": metres its wheel stands higher}
 ##   {"kind": "wheel", "id", "at", "yaw", "held": [plates or shrines whose door it is], "secs": how long it holds that door open; 0: turned once}
 ##   {"kind": "gong", "id", "at", "yaw", "with": id of the other one}
+##   {"kind": "stand", "id", "at", "yaw", "wide", "high"}: a carved base; what stands on it has "up"
 ##   {"kind": "door", "id", "at", "yaw", "bars": [ids of what frees each bar]}
 ## `on` is its part done; a plate is on while somebody stands on it.
 
@@ -28,6 +29,7 @@ var _was := false
 var _push := 0.0
 var _said := 0.0
 var _swing := 0.0
+var _key_was := false
 var _shut_in := 0.0 ## seconds he has stood in a closed shrine
 
 
@@ -36,13 +38,13 @@ func first() -> Dictionary:
 
 
 func keeps_clear(x: float, z: float) -> bool:
-	var r := {"plate": 2.6, "shrine": 4.6, "wheel": 2.4, "gong": 3.4, "door": 9.0}[d.kind] as float
+	var r := {"plate": 2.6, "shrine": 4.6, "wheel": 2.4, "gong": 3.4, "stand": 4.6, "door": 9.0}[d.kind] as float
 	return Vector2(x - d.at[0], z - d.at[1]).length() < r
 
 
 ## Their floor is level.
 func shape(w: SliceWorld) -> void:
-	var r := {"plate": 1.6, "shrine": 3.6, "wheel": 1.2, "gong": 2.2, "door": 5.0}[d.kind] as float
+	var r := {"plate": 1.6, "shrine": 3.6, "wheel": 1.2, "gong": 2.2, "stand": 3.4, "door": 5.0}[d.kind] as float
 	var row := w.wide + 1
 	var i0 := int(d.at[0]) - w.x0
 	var j0 := int(d.at[1]) - w.z0
@@ -73,6 +75,7 @@ func _solid(x: float, z: float, hx: float, hz: float, y0: float, y1: float) -> O
 func begin() -> void:
 	yaw = deg_to_rad(d.yaw)
 	rotation.y = yaw
+	position.y += float(d.get("up", 0.0)) # on a gallery (extra twin_gallery)
 	call("_begin_" + d.kind)
 
 
@@ -118,6 +121,11 @@ func pressed() -> bool:
 
 func _tick_plate(dt: float) -> void:
 	var by_ := pressed()
+	if is_instance_valid(lv.gifts.twin) and stands_on(lv.gifts.twin.position) and lv.gifts.get("_twin_goal") == Vector3.INF: # he has come to where he was sent
+		lv.gifts.set("_twin_t", maxf(float(lv.gifts.get("_twin_t")), 9.0)) # he does not grow tired of waiting
+		lv.gifts.set("_twin_foe", null) # and lets nobody draw him away
+		if Vector2(lv.gifts.twin.position.x - position.x, lv.gifts.twin.position.z - position.z).length() > 0.4:
+			lv.gifts.set("_twin_goal", position)
 	if by_ and not _was:
 		lv.audio.play_at("click", position, 3.0, 0.55)
 		SliceBits.of(lv).wave(position + Vector3(0, 0.15, 0), 2.6, Color(2.2, 1.5, 0.6), 0.5, true)
@@ -143,8 +151,8 @@ func _begin_shrine() -> void:
 		m.pillar(Vector3(s * (w * 0.5 - 0.35), 0, p * 0.5 - 0.1), TALL, 0.21)
 		m.pillar(Vector3(s * (w * 0.5 - 0.35), 0, -p * 0.5 + 0.1), TALL, 0.21)
 		# the twins, one on each side of the door: two suns
-		m.at = Transform3D(Basis(Vector3.RIGHT, PI / 2), Vector3(s * (w * 0.5 - 0.35), TALL + 0.62, p * 0.5 + 0.5))
-		m.lotus("gold", Vector3.ZERO, 0.34, 10)
+		m.at = Transform3D(Basis(Vector3.RIGHT, PI / 2), Vector3(s * (w * 0.5 - 0.35), TALL + 0.22, p * 0.5 + 0.16))
+		m.lotus("gold", Vector3.ZERO, 0.26, 10)
 		m.at = Transform3D()
 	# above the eave the roof is a lattice of bronze: from above one looks in
 	for side in [[Vector3(0, TALL, p * 0.5 - 0.1), Vector3(w + 0.3, 0.42, 0.55)], [Vector3(0, TALL, -p * 0.5 + 0.1), Vector3(w + 0.3, 0.42, 0.55)],
@@ -244,10 +252,13 @@ func _begin_wheel() -> void:
 func _tick_wheel(dt: float) -> void:
 	var h := lv.hero
 	var near := h.input_enabled and h.position.distance_to(position) < 1.9
+	var key := Input.is_action_pressed("s_interact") # its own memory of the key: a moment of slowed time must not swallow a press
+	var pressed_now := key and not _key_was
+	_key_was = key
 	var busy_ := held > 0.0 or on and float(d.secs) <= 0.0
 	if near and not busy_:
 		lv.tip = "[s_interact]  Turn the wheel"
-		if Input.is_action_just_pressed("s_interact"):
+		if pressed_now:
 			h.facing = atan2(position.x - h.position.x, position.z - h.position.z)
 			h.play_action("Interact", 1.3, 0.1) if h.anim.has_animation("Interact") else null
 			lv.audio.play_at("slam", position, -2.0, 0.5)
@@ -332,6 +343,32 @@ func _tick_gong(dt: float) -> void:
 	_light.light_energy = 2.4 * _swing + (0.8 if on else 0.0)
 
 
+# ------------------------------------------------------------------ a carved base
+func _begin_stand() -> void:
+	var m := SliceMason.new()
+	var w: float = d.wide
+	var h: float = d.high
+	m.box("deep", Vector3(0, -0.6, 0), Vector3(w + 0.6, 1.1, w + 0.6))
+	m.box("stone", Vector3(0, 0.5, 0), Vector3(w - 0.3, h - 0.9, w - 0.3))
+	m.box("pale", Vector3(0, h - 0.42, 0), Vector3(w + 0.2, 0.2, w + 0.2))
+	m.box("stone", Vector3(0, h - 0.22, 0), Vector3(w, 0.22, w))
+	for side in 4:
+		var turn := Basis(Vector3.UP, side * PI / 2)
+		m.at = Transform3D(turn, turn * Vector3(0, 0.5, w * 0.5 - 0.14))
+		m.box("shade", Vector3.ZERO + Vector3(0, 0.3, 0), Vector3(1.5, h - 1.6, 0.04))
+		for x in [-1.0, 1.0]:
+			m.pillar(Vector3(x * (w * 0.5 - 0.35), 0, 0.05), h - 0.92, 0.16, "pale")
+		m.at = Transform3D(turn * Basis(Vector3.RIGHT, PI / 2), turn * Vector3(0, h * 0.5, w * 0.5 - 0.1))
+		m.lotus("gold", Vector3.ZERO, 0.62, 12, "bronze")
+	m.at = Transform3D()
+	m.put(self)
+	_solid(0, 0, w * 0.5, w * 0.5, -1.0, h)
+
+
+func _tick_stand(_dt: float) -> void:
+	pass
+
+
 # ------------------------------------------------------------------ the great door
 func _begin_door() -> void:
 	var m := SliceMason.new()
@@ -381,7 +418,7 @@ func _begin_door() -> void:
 	for i in d.bars.size():
 		var b := Node3D.new()
 		add_child(b)
-		b.position = Vector3(0, 1.75 + i * 1.8, 0.35)
+		b.position = Vector3(0, 1.6 + i * _step(), 0.35)
 		m.box("bronze", Vector3(0, -0.17, 0), Vector3(w + 1.2, 0.34, 0.3))
 		for k in 7:
 			m.turned("gold", Vector3((w + 0.6) * (k / 6.0 - 0.5), -0.1, 0.16), [[0.13, 0], [0.16, 0.1], [0.13, 0.2]], 10)
@@ -417,6 +454,11 @@ func show_bar(i: int) -> void:
 	_look_bar = i
 
 
+## From one bar to the next.
+func _step() -> float:
+	return 3.9 / maxf(d.bars.size() - 1.0, 1.0)
+
+
 func free_() -> bool:
 	return d.bars.all(func(n): return lv.is_done(n))
 
@@ -436,7 +478,7 @@ func _tick_door(dt: float) -> void:
 		if open and b.off < 1.0 and (_look < 2.2 or i != _look_bar):
 			if b.off == 0.0:
 				lv.audio.play_at("slam", position, 2.0, 0.45)
-				SliceFx.burst(lv, out(Vector3(0, 1.75 + i * 1.8, 0.9)), "dust", Vector3.UP, 1.2)
+				SliceFx.burst(lv, out(Vector3(0, 1.6 + i * _step(), 0.9)), "dust", Vector3.UP, 1.2)
 			b.off = move_toward(b.off, 1.0, dt * 0.8)
 			b.n.position.x = (float(d.wide) + 1.3) * smoothstep(0.0, 1.0, b.off)
 	if on:

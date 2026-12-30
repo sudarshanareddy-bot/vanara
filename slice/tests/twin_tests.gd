@@ -96,13 +96,18 @@ func _send(p: Vector3) -> void:
 	var to := p - h.position
 	t._check(to.length() <= SlicePowers.REACH.ashvins + 0.6, "the place he is sent to lies within reach (%.1f m)" % to.length())
 	lv.gifts.aim.ok = true
+	lv.gifts.aim.fixed = p
 	lv.gifts.aim.dir = to.normalized()
 	lv.gifts.aim.spot = p
 	lv.gifts._cast(h)
+	if lv.gifts._twin_goal.distance_to(p) > 0.7:
+		print("    aimed at %s, goes to %s" % [p, lv.gifts._twin_goal])
 	for i in 60:
 		await t._frames(3)
 		if _flat(lv.gifts.twin.position, p) < 0.6:
 			break
+	lv.gifts.aim.fixed = Vector3.INF
+	print("    sent to %s, stands at %s, goal %s foe %s, he %s" % [p, lv.gifts.twin.position, lv.gifts._twin_goal, lv.gifts._twin_foe, h.position])
 
 
 func _change() -> void:
@@ -114,7 +119,11 @@ func _change() -> void:
 func _turn(id: String) -> void:
 	var x := _x(id)
 	await _go(x.out(Vector3(0, 0, 1.3)), 0.5)
+	if h.position.distance_to(x.position) > 1.9:
+		print("    before the wheel %s at %s; twin %s" % [id, h.position, lv.gifts.twin.position if is_instance_valid(lv.gifts.twin) else "gone"])
 	await _press("s_interact")
+	if not x.on:
+		print("    the wheel %s stands still: he at %.2f m, input %s, tip %s, stage %s, story %s, pressed %s" % [id, h.position.distance_to(x.position), h.input_enabled, lv.tip, lv.stage, lv.in_scene(), Input.is_action_pressed("s_interact")])
 	await t._frames(3)
 
 
@@ -149,8 +158,9 @@ func run(from: Node, level: SliceLevel) -> void:
 	if court == "":
 		for id in ["t_closed", "watch", "altar"]:
 			await _do(_m(id))
+		Input.action_release("s_interact")
 		t._check("ashvins" in lv.gifts.have, "the altar lends him the twin")
-	for c in [["1", "waiting", _first], ["2", "changing", _second], ["3", "moment", _third], ["4", "guards", _last]]:
+	for c in [["1", "waiting", _first], ["g", "galleries", _galleries], ["2", "changing", _second], ["3", "moment", _third], ["4", "guards", _last]]:
 		if court == c[0]:
 			await _ahead(c[1])
 			await _put(_m(c[1])._at(_m(c[1]).d.entry) if c[0] != "4" else Vector3(0, 0, 100))
@@ -186,6 +196,48 @@ func _first() -> void:
 	t._check(lv.gifts.grown("ashvins") == 2, "the twin has learned to change places")
 
 
+## Along the galleries: over the fallen drums he jumps.
+func _along(x: SliceExtra, u: float, storey: int) -> void:
+	for i in 500:
+		var now: float = 20.0 - (h.position - x.position).rotated(Vector3.UP, -x.yaw).x
+		if absf(now - u) < 0.35 and absf(h.position.y - x.position.y - [4.2, 8.2][storey]) < 0.6:
+			break
+		_steer(x.out(x.at_(u, 0)))
+		if h.mover.state == "ground" and now > 13.2 and now < 18.6 and absf(u - now) > 1.0 and (storey == 1 or now < 16.2 or u < now):
+			await _press("s_jump", 14)
+		await t._frames(2)
+	_stop()
+	await t._frames(10)
+	t._check(absf(20.0 - (h.position - x.position).rotated(Vector3.UP, -x.yaw).x - u) < 1.2, "he comes to %.0f m on storey %d (is at %s)" % [u, storey, h.position - x.position])
+
+
+func _galleries() -> void:
+	var g := _x("gallery")
+	await _line(g.out(g.at_(-1.0)), 0.6)
+	for i in 200:
+		if h.position.y > g.position.y + 4.0:
+			break
+		_steer(g.out(g.at_(8.0)))
+		await t._frames(2)
+	_stop()
+	t._check(h.position.y > g.position.y + 4.0, "up the stair")
+	t._check(lv.views.now.get("look") == "stage", "the picture turns to the side")
+	await t._frames(120)
+	print("    camera %s looks %s, he is at %s, views %s" % [lv.cam.global_position, -lv.cam.global_basis.z, h.position, lv.views.now])
+	await _send(_x("pl1").position)
+	await t._frames(40)
+	await _along(g, 24.5, 1)
+	await _change()
+	t._check(_x("pu1").on, "the twin stands above, Angada below")
+	await _along(g, 27.0, 0)
+	await _change()
+	t._check(_x("pl2").on, "and changed again")
+	await _along(g, 32.3, 1)
+	await _press("s_interact")
+	await t._frames(5)
+	t._check(_x("gw").on and _m("galleries").done, "the wheel at the end is turned")
+
+
 func _second() -> void:
 	# running is too slow
 	await _go(_x("bt1").out(Vector3(0, 0, 1.3)), 0.5)
@@ -207,9 +259,20 @@ func _second() -> void:
 	await _turn("bw1")
 	t._check(_x("bw1").on, "he waits there, they change, the wheel is turned")
 	await t._frames(200)
+	var c := _x("cart")
+	await _go(c.handle(0), 0.5)
+	Input.action_press("s_interact")
+	await t._frames(60)
+	Input.action_release("s_interact")
+	t._check(c.gone == 0.0, "one alone does not move the cart")
+	await _send(c.handle(1))
+	Input.action_press("s_interact")
+	await t._frames(300)
+	Input.action_release("s_interact")
+	t._check(c.on, "two push it to its end (%.1f of %.1f m)" % [c.gone, c.long])
 	await _go(_x("bs2").out(Vector3(0, 0, 4.5)), 0.6)
 	await _send(_x("bs2").out(Vector3(0, 0, 3.4)))
-	await _put(_x("bt2").out(Vector3(0, 0, 1.3))) # up on the ledge: climbing is tested elsewhere
+	await _climb_ledge()
 	await _turn("bt2")
 	await _change()
 	await _go(_x("bs2").out(Vector3(0, 0, 1.0)), 0.6)
@@ -224,13 +287,33 @@ func _second() -> void:
 	t._check(lv.gifts.grown("ashvins") == 3, "the twin strikes when he strikes")
 
 
+## With the twin before the shrine he cannot push the cart as well: it is moved first.
+func _climb_ledge() -> void:
+	var c := _x("cart")
+	await _go(Vector3(c.position.x, 0, c.position.z) + c.way * (c.long + 0.0) + Vector3(-0.7, 0, -0.7) * 4.0, 0.6)
+	for i in 160: # onto the cart, and from it onto the ledge
+		var to: Vector3 = c.position + c.way * c.long if h.position.y < c.position.y + 2.3 else _x("bs3").out(Vector3(0, 0, 3.6))
+		if h.position.y > c.position.y + 4.5 and _flat(h.position, to) < 0.8:
+			break
+		_steer(to)
+		if h.mover.state == "ground" and h.position.y < c.position.y + 4.5 and _flat(h.position, to) < (3.6 if h.position.y < c.position.y + 2.3 else 99.0):
+			await _press("s_jump", 14)
+		await t._frames(2)
+	_stop()
+	t._check(h.position.y > c.position.y + 4.5, "over the cart up on the ledge (at %s)" % h.position)
+
+
 func _third() -> void:
 	await _go(_x("g1").out(Vector3(0, 0, 1.4)), 0.5)
 	await _press("s_attack")
 	await t._frames(60)
 	t._check(not _x("g1").on, "one gong alone is not enough")
-	await _send(_x("g2").out(Vector3(0, 0, 1.4))) if _flat(h.position, _x("g2").position) < 12.0 else await _via(_x("g2").out(Vector3(0, 0, 1.4)), _x("g1").out(Vector3(0, 0, 1.4)))
-	await _strike("g1")
+	await _go(lv.pieces.of("lift").at, 0.4)
+	await _send(_x("cp").position)
+	await t._frames(170)
+	t._check(h.position.y > _x("cb").position.y + 3.9, "the pillar carries him up while the twin stands on the plate")
+	await _line(_x("g2").out(Vector3(0, 0, 1.5)), 0.5)
+	await _strike("g2")
 	t._check(_x("g1").on and _x("g2").on, "both sound in the same moment")
 	await _via(_x("cs").out(Vector3(0, 0, 3.4)), _x("ct").out(Vector3(0, 0, 1.3)))
 	await _turn("ct")

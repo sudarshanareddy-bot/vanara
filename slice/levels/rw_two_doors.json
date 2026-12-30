@@ -42,7 +42,9 @@
 		[-20, 84, -38, 84, 2.2],
 		[38, 40, 38, 40, 13],
 		[40, 88, 40, 88, 13],
-		[-38, 84, -38, 84, 13]
+		[-38, 84, -38, 84, 13],
+		[0, 34, -19, 33, 2.2],
+		[-19, 75, 0, 78, 2.2]
 	],
 	"sky": {"time": "morning", "weather": "clear", "changes": []},
 	"tasks": [
@@ -69,6 +71,7 @@
 			"after": "t_closed",
 			"main": true,
 			"guards": [{"kind": "warrior", "at": [2.1, 27.6]}, {"kind": "scout", "at": [2.1, 20.4]}, {"kind": "scout", "at": [-4.2, 24.0]}],
+			"late": true,
 			"clear": [[0, 24, 8.0]]
 		},
 		{
@@ -100,17 +103,31 @@
 		},
 		{
 			"type": "solve",
+			"id": "galleries",
+			"title": "The Galleries of the Twins",
+			"kicker": "CHAPTER TWO",
+			"goal": "Pass through both galleries and turn the wheel at their end",
+			"area": [-19, 54, 21],
+			"entry": [-19, 33],
+			"after": "waiting",
+			"main": true,
+			"done": {"title": "The second bar is free", "lore": "One opened the way, the other went. Then the other way round."},
+			"clear": [[-16, 54, 8]],
+			"intro": "One above, one below. Neither gets through without the other."
+		},
+		{
+			"type": "solve",
 			"id": "changing",
 			"title": "The Court of Changing",
 			"kicker": "CHAPTER TWO",
 			"goal": "Turn both great wheels in the second court",
 			"area": [40, 88, 16],
 			"entry": [36.46, 78.81],
-			"after": "waiting",
+			"after": "galleries",
 			"main": true,
-			"done": {"title": "The second bar is free", "lore": "There, and back again, in one breath."},
+			"done": {"title": "The third bar is free", "lore": "There, and back again, in one breath."},
 			"clear": [[40, 88, 15]],
-			"intro": "Some doors do not stay open long enough for one who runs. Be there already."
+			"intro": "Some doors do not stay open long enough for one who runs. Be there already. And what is too heavy for one, two can push."
 		},
 		{
 			"type": "solve",
@@ -122,7 +139,7 @@
 			"entry": [-44.36, 77.64],
 			"after": "changing",
 			"main": true,
-			"done": {"title": "The third bar is free", "lore": "Two strokes, and only one sound."},
+			"done": {"title": "The last bar is free", "lore": "Two strokes, and only one sound."},
 			"clear": [[-38, 84, 15]],
 			"intro": "Now he strikes when you strike."
 		},
@@ -185,7 +202,7 @@
 		["lion_seated", 5.5, 32, 3.14, 1.0],
 		["pillar_yali", -7, 100, 0, 1.0],
 		["pillar_yali", 7, 100, 0, 1.0],
-		["mandapa", -14, 24, 1.57, 0.9]
+		["mandapa", 14, 22, -1.57, 0.9]
 	],
 	"animals": [
 		{"kind": "blackbuck", "at": [17.6, 29.7]},
@@ -195,7 +212,7 @@
 		{"kind": "chital", "at": [24.6, 67.1]},
 		{"kind": "blackbuck", "at": [10.1, 58.8]},
 		{"kind": "blackbuck", "at": [15.9, 107.7]},
-		{"kind": "macaque", "at": [-16.9, 76.9]},
+		{"kind": "macaque", "at": [11.1, 58.7]},
 		{"kind": "kite", "at": [0, 24], "up": -1},
 		{"kind": "myna", "at": [0, 80], "up": -1},
 		{"kind": "kite", "at": [0, 124], "up": -1}
@@ -213,7 +230,9 @@
 		{"way": [[0, 40, 1.4, 4], [20, 40, 1.6, 4], [38, 40, 1.8, 17]], "bank": 2.5},
 		{"way": [[0, 88, 3.4, 4], [20, 88, 3.6, 4], [40, 88, 3.8, 18]], "bank": 2.5},
 		{"way": [[0, 84, 3.2, 4], [-20, 84, 4.0, 4], [-38, 84, 4.4, 17]], "bank": 2.5},
-		{"way": [[26.56, 94.36, 8.6, 6.2]], "bank": 1.2}
+		{"way": [[26.56, 94.36, 8.6, 6.2]], "bank": 1.2},
+		{"way": [[0, 34, 1.2, 4], [-19, 33, 1.6, 4]], "bank": 2.5},
+		{"way": [[-19, 75, 1.8, 4], [0, 78, 3.0, 4]], "bank": 2.5}
 	],
 	"views": [
 		{
@@ -263,9 +282,23 @@
 			"tilt": 57,
 			"shows": 41,
 			"secs": 1.4
+		},
+		{
+			"look": "stage",
+			"at": [-19, 54],
+			"half": [21, 3],
+			"yaw": -90,
+			"shows": 26,
+			"tall": 14,
+			"high": 2.0,
+			"off": ["climb"],
+			"why": "The carved stone is polished smooth"
 		}
 	],
 	"extras": [
+		{"do": "twin_court", "id": "courtA", "at": [38, 40], "wall": [-17, 17], "sides": [[-1, -6, 12], [1, 0, 12]]},
+		{"do": "twin_court", "id": "courtB", "at": [40, 88], "wall": [-17, 17], "sides": [[-1, -6, 12]]},
+		{"do": "twin_court", "id": "courtC", "at": [-38, 84], "wall": [-5, 17], "sides": [[1, -8, 12], [-1, -8, 6]]},
 		{"do": "twin_works", "id": "a1", "at": [46.5, 28.7], "kind": "plate", "yaw": 225},
 		{"do": "twin_works", "id": "as1", "at": [47.9, 37.2], "kind": "shrine", "yaw": 225, "held": ["a1"]},
 		{"do": "twin_works", "id": "aw1", "at": [48.4, 37.7], "kind": "wheel", "yaw": 225, "opens": ["waiting"]},
@@ -274,6 +307,23 @@
 		{"do": "twin_works", "id": "a3", "at": [38.7, 45.0], "kind": "plate", "yaw": 225},
 		{"do": "twin_works", "id": "as3", "at": [30.9, 51.3], "kind": "shrine", "yaw": 225, "held": ["a3"]},
 		{"do": "twin_works", "id": "aw2", "at": [31.4, 51.8], "kind": "wheel", "yaw": 225, "opens": ["waiting"]},
+		{
+			"do": "twin_gallery",
+			"id": "gallery",
+			"at": [-19, 54],
+			"yaw": 90,
+			"gates": [
+				{"u": 21, "storey": 1, "held": ["pl1", "gw"], "vein": [[10, 4.35, 10, 7.0], [10, 7.0, 21, 7.0], [21, 7.0, 21, 11.5]]},
+				{"u": 21, "storey": 0, "held": ["pu1", "gw"], "vein": [[24.5, 8.3, 24.5, 11.0], [24.5, 11.0, 21.6, 11.0], [21.6, 11.0, 21.6, 4.4]]},
+				{"u": 29.5, "storey": 1, "held": ["pl2", "gw"], "vein": [[27, 4.35, 27, 7.0], [27, 7.0, 29.5, 7.0], [29.5, 7.0, 29.5, 11.5]]},
+				{"u": 36, "storey": 1, "held": ["gw"], "vein": [[33, 9.8, 36, 9.8]]}
+			]
+		},
+		{"do": "twin_works", "id": "pl1", "at": [-19, 44], "kind": "plate", "yaw": 90, "up": 4.2},
+		{"do": "twin_works", "id": "pu1", "at": [-19, 58.5], "kind": "plate", "yaw": 90, "up": 8.2},
+		{"do": "twin_works", "id": "pl2", "at": [-19, 61], "kind": "plate", "yaw": 90, "up": 4.2},
+		{"do": "twin_works", "id": "gw", "at": [-19, 67], "kind": "wheel", "yaw": 90, "up": 8.2, "opens": ["galleries"]},
+		{"do": "twin_cart", "id": "cart", "at": [37.2, 83.0], "to": [32.93, 87.29], "high": 2.6},
 		{"do": "twin_works", "id": "bt1", "at": [54.1, 79.5], "kind": "wheel", "yaw": 225, "secs": 3.0},
 		{"do": "twin_works", "id": "bs1", "at": [40.0, 99.3], "kind": "shrine", "yaw": 225, "held": ["bt1"]},
 		{"do": "twin_works", "id": "bw1", "at": [40.5, 99.8], "kind": "wheel", "yaw": 225, "opens": ["changing"]},
@@ -283,12 +333,22 @@
 		{"do": "twin_works", "id": "bs3", "at": [28.7, 93.7], "kind": "shrine", "yaw": 225, "held": ["bu"]},
 		{"do": "twin_works", "id": "bw2", "at": [29.2, 94.2], "kind": "wheel", "yaw": 225, "opens": ["changing"]},
 		{"do": "twin_works", "id": "g1", "at": [-26.7, 82.6], "kind": "gong", "yaw": 225, "with": "g2", "opens": ["moment"]},
-		{"do": "twin_works", "id": "g2", "at": [-36.6, 92.5], "kind": "gong", "yaw": 225, "with": "g1", "opens": ["moment"]},
+		{"do": "twin_works", "id": "cp", "at": [-30.6, 82.9], "kind": "plate", "yaw": 225},
+		{"do": "twin_works", "id": "cb", "at": [-36.9, 92.8], "kind": "stand", "yaw": 225, "wide": 4.6, "high": 4.4},
+		{"do": "twin_works", "id": "g2", "at": [-36.5, 93.3], "kind": "gong", "yaw": 225, "up": 4.4, "with": "g1", "opens": ["moment"]},
 		{"do": "twin_works", "id": "ct", "at": [-30.9, 71.3], "kind": "wheel", "yaw": 225, "secs": 3.0},
 		{"do": "twin_works", "id": "g3", "at": [-33.3, 73.7], "kind": "gong", "yaw": 225, "with": "g4", "opens": ["moment"]},
 		{"do": "twin_works", "id": "cs", "at": [-46.5, 91.1], "kind": "shrine", "yaw": 225, "held": ["ct"]},
 		{"do": "twin_works", "id": "g4", "at": [-45.9, 91.6], "kind": "gong", "yaw": 225, "with": "g3", "opens": ["moment"]},
-		{"do": "twin_works", "id": "great", "at": [0, 129], "kind": "door", "yaw": 180, "bars": ["waiting", "changing", "moment"], "opens": ["door"]},
+		{
+			"do": "twin_works",
+			"id": "great",
+			"at": [0, 129],
+			"kind": "door",
+			"yaw": 180,
+			"bars": ["waiting", "galleries", "changing", "moment"],
+			"opens": ["door"]
+		},
 		{
 			"do": "twin_grows",
 			"id": "grows",
@@ -304,8 +364,24 @@
 			]
 		}
 	],
+	"pieces": [
+		{
+			"kind": "lift",
+			"id": "lift",
+			"at": [-34.2, 90.1],
+			"yaw": 45,
+			"wide": 2.6,
+			"deep": 2.6,
+			"high": 4.1,
+			"secs": 2.2,
+			"stay": 1.0,
+			"when": ["extra:cp"]
+		}
+	],
 	"land": {"middle": [0, 74], "half": [74, 96]},
 	"land_look": {"paved": 1.0, "grass": 0.75},
+	"limits": [{"at": [-19, 54], "half": [21, 6], "yaw": 90, "off": ["climb"], "why": "The carved stone is polished smooth"}],
+	"keeps": [{"id": "galleries", "at": [-19, 67]}],
 	"ending": {
 		"title": "THE DOOR MADE FOR TWO",
 		"text": "It opens as lightly as a leaf, when two people push.",
