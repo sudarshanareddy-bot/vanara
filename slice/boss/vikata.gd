@@ -112,8 +112,7 @@ func _share(_from: Vector3, power: float, effect: String, wear: float) -> float:
 
 
 func _puff(size: float) -> void:
-	SliceFx.burst(level, position + Vector3(0, 1.4, 0), "smoke", Vector3.UP, size)
-	SliceFx.burst(level, position + Vector3(0, 0.6, 0), "embers", Vector3.UP, size * 0.5)
+	SliceDread.veil(level, position, tall(), SliceStreak.of_boss(plan), size)
 
 
 func open_up(secs: float, why: String) -> void:

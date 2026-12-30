@@ -138,32 +138,92 @@ class Fall:
 	var _mats: Array[ShaderMaterial] = []
 	var _spray: Array[GPUParticles3D] = []
 	var _foot: MeshInstance3D
-	var _long := 1.0
-	var _shut := 0.0 ## after it is turned off the last of it falls
 
 	func _init(lip: Vector3, way: Vector3, high: float, wide: float) -> void:
 		position = lip
-		way = Vector3(way.x, 0, way.z).normalized()
-		for q in 2: # the body of it, and a thinner curtain in front
-			var pts := PackedVector3Array()
-			for i in 5: # it comes over the rock
-				pts.append(way * (-1.3 + i * 0.3) + Vector3(0, 0.10 + 0.02 * (4 - i), 0))
-			var leaves := 1.0 + 0.55 * q
-			var n := maxi(10, int(high / 0.45))
-			for i in range(1, n + 1):
-				var down := high * i / n
-				pts.append(way * (-0.1 + leaves * 0.45 * sqrt(down / 4.9) * 1.55) + Vector3(0, 0.10 - down, 0))
-			var m := SliceWater.mat("stream.gdshader", "spring")
-			var long := SliceWater.length(pts)
-			_long = maxf(_long, long)
-			m.set_shader_parameter("long", long)
-			m.set_shader_parameter("veil", float(q))
-			m.render_priority = q
-			SliceWater._show(self, SliceWater.stream(pts, wide * (1.0 - 0.18 * q), -0.10, 12), m)
+		rotation.y = atan2(way.x, way.z) # from here on it falls towards its own +z
+		var reach := 0.85 * sqrt(high / 4.9)
+		# the body, what tears loose in front of it, and two thin threads that find their own way down the rock
+		for q: Array in [[0.0, wide, 1.0, 0.0, 0.0], [0.0, wide * 0.94, 1.45, 1.0, 0.37], [wide * 0.60, wide * 0.16, 0.45, 0.0, 0.61], [-wide * 0.66, wide * 0.09, 0.35, 0.0, 0.83]]:
+			var m := SliceWater.mat("fall.gdshader", "spring")
+			var n := SliceWater._show(self, _sheet(q[1], high, reach * q[2], q[3], m), m, Vector3(q[0], 0, 0))
+			n.custom_aabb = AABB(Vector3(-wide, -high - 1.0, -2.0), Vector3(wide * 2.0, high + 2.0, 5.0))
+			m.set_shader_parameter("seed", q[4])
+			m.set_shader_parameter("shred", q[3])
+			m.set_shader_parameter("tears", clampf(high * 0.55, 1.6, 4.5) * (0.5 if q[1] < wide * 0.5 else 1.0))
+			m.render_priority = int(q[3]) + 1
 			_mats.append(m)
-		var foot := way * (0.45 * sqrt(high / 4.9) * 1.7) - Vector3(0, high - 0.06, 0)
+		var foot := Vector3(0, 0.06 - high, reach * 0.95)
+		var flat := PlaneMesh.new()
+		flat.size = Vector2(wide + 5.0, 5.0 + high * 0.12)
+		flat.subdivide_width = 24
+		flat.subdivide_depth = 18
+		var b := SliceWater.mat("boil.gdshader", "spring")
+		b.set_shader_parameter("half", Vector2(wide * 0.42, 1.0 + high * 0.05))
+		_foot = SliceWater._show(self, flat, b, foot)
+		_mats.append(b)
 		_spray.append(_cloud(foot, wide, high, false))
 		_spray.append(_cloud(foot, wide, high, true))
+		var wet := Decal.new() # the rock beside it is dark and shines
+		wet.texture_albedo = load("res://slice/assets/env/water/wet.png")
+		wet.texture_orm = load("res://slice/assets/env/water/wet_orm.png")
+		wet.size = Vector3(wide * 1.25 + 2.4, 5.0, high * 1.06)
+		wet.position = Vector3(0, -high * 0.5, -0.6)
+		wet.rotation.x = PI / 2
+		wet.albedo_mix = 0.72
+		wet.upper_fade = 0.02
+		wet.lower_fade = 0.02
+		wet.distance_fade_enabled = true
+		wet.distance_fade_begin = 60.0
+		add_child(wet)
+
+	## One hanging sheet: runs over the rock, bends over the lip, leaves the wall, bulges in the middle.
+	func _sheet(wide: float, high: float, reach: float, loose: float, m: ShaderMaterial) -> ArrayMesh:
+		const LIP := 0.8
+		var line: Array[Vector3] = [] # z, y, dropped
+		for i in 6:
+			line.append(Vector3(-LIP + LIP * i / 6.0, -0.06 + 0.15 * i / 5.0, 0.0))
+		var n := maxi(12, int(high / 0.28))
+		for i in range(0, n + 1):
+			var down := high * pow(float(i) / n, 1.25)
+			line.append(Vector3(reach * sqrt(down / high) + 0.04 + loose * 0.05, 0.10 - down, down))
+		var cols := maxi(5, int(wide / 0.16))
+		var v := PackedVector3Array()
+		var no := PackedVector3Array()
+		var uv := PackedVector2Array()
+		var uv2 := PackedVector2Array()
+		var idx := PackedInt32Array()
+		var along := 0.0
+		for i in line.size():
+			if i > 0:
+				along += Vector2(line[i].x, line[i].y).distance_to(Vector2(line[i - 1].x, line[i - 1].y))
+			var a := line[maxi(0, i - 1)]
+			var b := line[mini(line.size() - 1, i + 1)]
+			var out := Vector3(0, b.x - a.x, a.y - b.y).normalized()
+			var k := smoothstep(0.0, 1.0, line[i].z / minf(high, 3.0))
+			for j in cols + 1:
+				var u := float(j) / cols
+				var c := u * 2.0 - 1.0
+				var bulge := (1.0 - c * c) * minf(wide * 0.16, 0.45) * k - 0.10 * (1.0 - k) * c * c
+				v.append(Vector3(c * wide * 0.5 * (1.0 - 0.10 * k), line[i].y, line[i].x + bulge * k) + out * (bulge * (1.0 - k)))
+				no.append((out + Vector3(c * 0.8 * k, 0, 0)).normalized())
+				uv.append(Vector2(u, along))
+				uv2.append(Vector2(wide, line[i].z))
+				if i > 0 and j > 0:
+					var e := v.size() - 1
+					idx.append_array([e, e - 1, e - cols - 2, e, e - cols - 2, e - cols - 1])
+		m.set_shader_parameter("long", along)
+		m.set_shader_parameter("lip", LIP)
+		var arr := []
+		arr.resize(Mesh.ARRAY_MAX)
+		arr[Mesh.ARRAY_VERTEX] = v
+		arr[Mesh.ARRAY_NORMAL] = no
+		arr[Mesh.ARRAY_TEX_UV] = uv
+		arr[Mesh.ARRAY_TEX_UV2] = uv2
+		arr[Mesh.ARRAY_INDEX] = idx
+		var out_ := ArrayMesh.new()
+		out_.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+		return out_
 
 	## Mist that drifts, or drops that leap.
 	func _cloud(at: Vector3, wide: float, high: float, drops: bool) -> GPUParticles3D:
@@ -182,27 +242,29 @@ class Fall:
 		var fade := GradientTexture1D.new()
 		fade.gradient = Gradient.new()
 		fade.gradient.offsets = PackedFloat32Array([0.0, 0.18, 1.0])
-		var a := 0.75 if drops else 0.30
+		var a := 0.6 if drops else 0.17
 		fade.gradient.colors = PackedColorArray([Color(1, 1, 1, 0), Color(1, 1, 1, a), Color(1, 1, 1, 0)])
 		pm.color_ramp = fade
 		if not drops:
+			pm.angle_min = -180.0
+			pm.angle_max = 180.0
 			var grow := CurveTexture.new()
 			grow.curve = Curve.new()
 			grow.curve.add_point(Vector2(0, 0.35))
 			grow.curve.add_point(Vector2(1, 1.0))
 			pm.scale_curve = grow
 		p.process_material = pm
-		p.amount = int((26 if drops else 9) * wide * hard) + 6
+		p.amount = int((44 if drops else 8) * wide * hard) + 6
 		p.lifetime = 0.85 if drops else 2.6
 		p.preprocess = p.lifetime
 		var quad := QuadMesh.new()
-		quad.size = Vector2.ONE * ((0.055 if drops else 1.9) * hard)
+		quad.size = Vector2.ONE * ((0.034 if drops else 2.1) * hard)
 		var m := StandardMaterial3D.new()
 		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 		m.vertex_color_use_as_albedo = true
 		m.albedo_color = Color(0.84, 0.90, 0.92)
-		m.albedo_texture = SliceWater._puff()
+		m.albedo_texture = SliceWater._puff() if drops else load("res://slice/assets/env/water/puff.png")
 		m.roughness = 1.0
 		m.disable_receive_shadows = true
 		if not drops:
@@ -219,9 +281,6 @@ class Fall:
 		return p
 
 	func _ready() -> void:
-		var way := Vector3(_spray[0].position.x, 0, _spray[0].position.z)
-		for p in _spray:
-			p.rotation.y = atan2(way.x, way.z)
 		_set_run(run)
 
 	func _set_run(v: float) -> void:

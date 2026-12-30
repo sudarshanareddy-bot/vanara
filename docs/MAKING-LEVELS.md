@@ -268,6 +268,11 @@ stones nearby. Never one where he wakes, or in the middle of a talk.
 The land asks for the power, the power grows in three steps through the chapter (same button, larger effect), each step opens a new way to solve things, and the biggest puzzle and the boss need all three. The player should think "of course, that fits". One god's power at a time. The steps for every chapter: /mnt/project-files/rework/the-split.md.
 In the file: `"grown": {"vayu": 2}`; in code `lv.gifts.grown("vayu")` tells the step and `lv.gifts.grow("vayu", 3)` raises it. What a step does beyond the usual power lives in the level's extras (`gifted(...)`).
 
+Things that move, two or three kinds for each power, met alone, then together, then in the main puzzle: /mnt/project-files/rework/movable-things.md (Reddy, 30 December).
+
+### Things worth finding off the road (extra `find`)
+`{"do": "find", "id": "swing", "at": [x, z], "what": "swing" | "mace" | a prop, "tip": "Touch the swing", "says": his words, "tells": a quiet line, "smoke": true, "up": metres over the plain, "gives": {"petals": 1}}`. No arrow points to it: put something odd where he sees it from a treetop. What it gives stays with him for good (petals, dive, mend ...: `value()` in slice/devotion/devotion.gd). One or two a level, each says something about him or his people.
+
 ### Mountains (`mounts`, `climbs`)
 `mounts`: `{"at": [x, z], "to": [x, z] (a ridge; leave out for a single peak), "wide": metres from the middle to the foot, "high": up to about 60, "flat": radius of the top, "step": height of one terrace (0 = a smooth slope), "rough"}`.
 `climbs`: ways cut into it, `{"way": [[x, z, height, half width], ...], "bank": 2.5}`. On a climb the ground has exactly the height written there, counted from the plain. Beside it the mountain is what it is: a cliff above him, a drop below.
@@ -342,6 +347,33 @@ usual values: `FIRST` in `slice/pieces.gd`.
 - `views`: `{"look": "side", "at", "half": [across, deep], "yaw": where the camera looks, "shows", "tilt", "high", "line", "follow", "cut", "secs", "when": facts}`; `slice/views.gd`.
   side = 2D, still, he keeps to the line through `at`; above = like a map; behind = low, moves along. `cut`: all before the area is cut away, like a room cut open.
 - In code: `lv.pieces.of(id)`, `.is_on(id)`, `.asked(id)`; `lv.views.right()` and `.ahead()` say what the keys mean. Check: `tools/check.sh pieces`.
+
+### Ornate buildings (`slice/ornate*.gd`)
+Never a plain block. `"buildings": [[kind, x, z, turn, size, {options}]]`; the front looks to -z at turn 0. Options for all: `stone` (sandstone, pale, granite, red, lanka = white marble and gold, marble, dark, cave, bronze, wood), `up` (metres above the ground), `y` (exact height), `solid` false (looks only: you set the boxes).
+
+| kind | options (usual value) | what it is |
+|---|---|---|
+| `pillared_hall` | bays [3, 2] of 4 m, high 5, floors 1, roof, open (no front pillars) | hall of carved pillars |
+| `tower_front` | wide 18, door 6, floors 6, gaps | gate tower to climb from the front: ledges 3 m apart on one line (z = 0), a gap left and right in turn, figures under parasols between; the top at 24 m |
+| `stepwell` | wide 26, deep 6, floors 6, shaft 6, missing [[floor, -1 or 1]], spouts [[floor, side]], crown | cut open towards -z; y = 0 is the basin, 3.2 m a floor. Dig the hole yourself |
+| `rock_front` | wide 16, high 10, door [4, 5] | temple front against a cliff; the way in is 3 m deep |
+| `carved_wall`, `rail`, `stair` | long 4 / long 4 / wide 4, high 2 | walls, balustrades, steps up towards +z |
+| `town_house` | wide 8, deep 8, floors 2, high 3.4, seed 1..n | house with hanging balconies, lattices, parapet |
+| `palace_front` | wide 34, deep 9, floors 3 | the king's house |
+| `ghat` | long 8, steps 10, rise 0.28, run 0.62 | river steps down towards -z from y = 0, no seam side by side |
+| `river_pavilion` | wide 3.6, high 3 | small domed roof on pillars |
+| `statue` | high 3, who guardian, guardian2, maiden, maiden2, vanara, king | figure under a parasol he can stand on |
+| `pillar_tall`, `lotus_open`, `lotus_bud` | high 5 / wide 2 | |
+
+- In code: `SliceOrnate.cut(kind, options)` gives the carver: `.mesh()`, `.solids`, `.lamps` (places for small lamps), `.perches`, `.mouths` (where a spout spits). Material: `SliceOrnate.stone(stone, lv)`.
+- The figures of a building are nodes of their own in the group `stone_figure`, metas `top` and `cracked`, so that a level can let the cracked ones fall.
+- New shapes: SliceCarver (`ring` a moulding round a rectangle, `turned` a pillar, `strip`, `face`, `put` turns any mesh to stone) with the carved bands figures, elephants, geese, vine, kudu, petals, diamonds, jali, beads, dentils. Look at them alone: `slice/tests/look_studio.tscn -- show=tower`.
+
+### Falls, pools, bowls (`slice/water.gd`)
+- `SliceWater.fall(lip, way, high, wide)`: a node; `lip` on the very edge of the cliff, `run` 0 to 1 turns it on and off. It brings spray, a boil at its foot and wet rock.
+- `SliceWater.pool(wide)`: a level sheet the ground cuts; move it up and down. `SliceWater.bowl(wide, rock_material, seed)`: a rock bowl with `level` 0 to 1.
+- `SliceWater.stream(points, wide)` with `mat("stream.gdshader", "spring")` (set `long` and `full`): a brook along points; `over_land(lv, from, to)` finds them.
+- Living and dead rock: `rock_alive` on any granite material or the ground: 0 dead grey shale, 1 as usual, 2 wet and mossy; `rock_life` (x, z, radius) makes it live inside a circle only.
 
 ### The sea, moving water, dangers, goods
 - Sea in any kind of land: `land_look` with `water` sea or isle, `level`, `bed`, `sand` 0.35 (beach) or `cliff` true, `side` "-x", "x", "z", "-z"
