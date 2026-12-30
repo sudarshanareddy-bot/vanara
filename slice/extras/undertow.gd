@@ -5,6 +5,7 @@ extends SliceExtra
 var _safe := Vector3.INF
 var _in := 0.0
 var _hold := 0.0
+var _lost := 0.0
 var _last := Vector3.INF
 
 
@@ -28,6 +29,9 @@ func tick(dt: float) -> void:
 	else:
 		_hold = 0.0
 	var swims := m.state == "swim" or deep > 1.6
+	_lost = _lost + dt if swims and _safe == Vector3.INF else 0.0
+	if _lost > 3.0: # set down in the water, and never on dry land since: back to the last lamp
+		_safe = lv.checkpoint
 	if not swims or _safe == Vector3.INF or Vector2(h.position.x - _safe.x, h.position.z - _safe.z).length() < float(d.far):
 		_in = 0.0
 		return
