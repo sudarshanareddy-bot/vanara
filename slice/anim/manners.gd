@@ -131,6 +131,7 @@ static func of(who: String) -> Dictionary:
 	for n in feast:
 		if STICKS.has(who):
 			feast[n]["bare"] = true
+	feast.merge(SliceFestive.small(who, stand, {"staff": who == "jambavan"}.merged(temper, true)))
 	var gives := SliceGiving.of(who, stand if not STICKS.has(who) else _empty(who, stand), all_do, temper)
 	return all_do.merged(feast, true).merged(gives, true).merged(own, true)
 
