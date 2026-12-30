@@ -158,6 +158,7 @@ func run(from: Node, level: SliceLevel) -> void:
 	if court == "":
 		for id in ["t_closed", "watch", "altar"]:
 			await _do(_m(id))
+		Input.action_release("s_interact")
 		t._check("ashvins" in lv.gifts.have, "the altar lends him the twin")
 	for c in [["1", "waiting", _first], ["g", "galleries", _galleries], ["2", "changing", _second], ["3", "moment", _third], ["4", "guards", _last]]:
 		if court == c[0]:
