@@ -6,7 +6,7 @@ extends SliceExtra
 
 const UP := 3.33
 const OUT := 1.75 ## how far a ledge stands out
-const HOLDS := 1.1 ## a cracked one
+const HOLDS := 1.4 ## a cracked one
 const BACK := 5.0
 
 var floors := 6
@@ -18,14 +18,13 @@ var _blocks: Array = [] ## {node, t, x, from}
 
 
 func first() -> Dictionary:
-	return {"wide": 22.0, "floors": 6, "ledges": [], "throws": 0.0, "stone": "sandstone", "deep": 9.0}
+	return {"wide": 22.0, "floors": 6, "ledges": [], "throws": 0.0, "stone": "sandstone", "deep": 9.0, "low": 0.0} # low: height of its floor above the plain
 
 
 func shape(w: SliceWorld) -> void:
 	var c := Vector2(d.at[0], d.at[1])
 	floors = int(d.floors)
-	_base = w.height(c.x, c.y - 4.0)
-	d.low = _base
+	_base = float(d.low)
 	var half := float(d.wide) * 0.5
 	for z in range(int(c.y) - 7, int(c.y + float(d.deep)) + 1):
 		for x in range(int(c.x - half) - 1, int(c.x + half) + 2):
@@ -101,6 +100,7 @@ func _cracks(n: Node3D, w: float) -> void:
 		m.position = Vector3(lerpf(-w * 0.8, w * 0.8, i / 4.0), -0.24, -OUT - 0.02)
 		m.rotation.z = 0.7 * sin(i * 2.4)
 		n.add_child(m)
+		m.set_meta("hangs", true)
 		var top := m.duplicate() as MeshInstance3D
 		top.rotation = Vector3(PI * 0.5, 0.6 * sin(i * 1.7), 0)
 		top.position = Vector3(m.position.x, 0.01, -OUT * 0.5)

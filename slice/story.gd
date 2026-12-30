@@ -382,7 +382,10 @@ func _go_off(dt: float) -> void:
 			_going.erase(g)
 			continue
 		g.t += dt
-		var seen := lv.cam.is_position_in_frustum(fig.global_position + Vector3(0, 1, 0))
+		var seen := false # head, hips, feet, and the shadow in front of them
+		for y in [0.0, 1.0, 2.1]:
+			for x in [Vector3.ZERO, -g.way * 1.5]:
+				seen = seen or lv.cam.is_position_in_frustum(fig.global_position + x + Vector3(0, y, 0))
 		if fig.position.distance_to(lv.hero.position) > 26.0 or g.t > 1.5 and not seen or g.t > 16.0:
 			_going.erase(g)
 			if seen: # nowhere left to walk: up into the leaves, as before

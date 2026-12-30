@@ -1,0 +1,10 @@
+{"about": "Chapter 4, 'The wind goes too': the same field later; Angada on Sugriva's rock, looking down the south road (+z); four hosts march off with banners (the level's).", "at": [0, 0], "turn": 0, "cast": {"rock": {"look": "thing:high_rock", "at": [0.0, -0.2], "face": [0.0, 49.8]}, "angada": {"look": "runner", "at": [0, 0.9, 0.1], "face": [0.0, 9.0]}},
+"shots": [
+{"secs": 5.4, "from": [1.6, 3.3, -4.2], "to": [1.5, 3.2, -3.8], "at": [0.0, 2.3, 4.0], "fov": 48, "speaker": "vayu", "cues": [[1.2, "says", "Vayu", "Four roads, and I am needed on all of them."]], "fx": [[0.4, "leaves", [0, 2.0, 0.6], 0.6]]},
+{"secs": 6.4, "from": [1.7, 2.65, 2.0], "to": [1.7, 2.65, 2.0], "at": [0.0, 2.45, 0.2], "fov": 38, "do": {"angada": {"clip": "Open_Hand"}}, "fx": [[2.9, "god:home", [2, 14, 40], 1, "vayu"], [3.0, "leaves", [-0.2, 2.3, 0.7], 0.8]]},
+{"secs": 4.6, "from": [-0.8, 2.3, -1.9], "to": [-0.75, 2.3, -1.8], "at": [0.2, 2.9, 2.0], "fov": 44, "speaker": "vayu", "says": ["Vayu", "You see. That is how it is done."], "do": {"angada": {"clip": "Idle"}}},
+{"secs": 3.8, "from": [0.75, 2.9, 1.95], "to": [0.75, 2.9, 1.95], "at": [0.0, 2.82, 0.1], "fov": 34, "speaker": "angada", "says": ["Angada", "Thank you. For all of it."], "do": {"angada": {"clip": "Talk_2"}}},
+{"secs": 8.0, "from": [-0.8, 2.3, -1.9], "to": [-0.75, 2.3, -1.8], "at": [0.2, 2.9, 2.0], "fov": 44, "speaker": "vayu", "says": ["Vayu", "Do something for me. My son will look after every one of you down there. It will not occur to anybody to look after him."], "do": {"angada": {"clip": "Idle"}}},
+{"secs": 4.0, "from": [0.75, 2.9, 1.95], "to": [0.75, 2.9, 1.95], "at": [0.0, 2.82, 0.1], "fov": 34, "speaker": "angada", "says": ["Angada", "I'll think of it."], "do": {"angada": {"clip": "Talk_1"}}},
+{"secs": 4.6, "from": [0.8, 3.0, -2.4], "to": [0.8, 3.0, -2.4], "at": [0.0, 2.4, 6.0], "fov": 46, "do": {"angada": {"clip": "Idle"}}, "fx": [[0.8, "dust", [3, 0.1, 22], 2.5], [1.8, "dust", [3.5, 0.1, 27], 2.5], [2.8, "dust", [4, 0.1, 32], 2.5]]}
+]}

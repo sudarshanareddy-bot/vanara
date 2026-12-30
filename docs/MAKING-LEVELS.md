@@ -268,6 +268,11 @@ stones nearby. Never one where he wakes, or in the middle of a talk.
 The land asks for the power, the power grows in three steps through the chapter (same button, larger effect), each step opens a new way to solve things, and the biggest puzzle and the boss need all three. The player should think "of course, that fits". One god's power at a time. The steps for every chapter: /mnt/project-files/rework/the-split.md.
 In the file: `"grown": {"vayu": 2}`; in code `lv.gifts.grown("vayu")` tells the step and `lv.gifts.grow("vayu", 3)` raises it. What a step does beyond the usual power lives in the level's extras (`gifted(...)`).
 
+Things that move, two or three kinds for each power, met alone, then together, then in the main puzzle: /mnt/project-files/rework/movable-things.md (Reddy, 30 December).
+
+### Things worth finding off the road (extra `find`)
+`{"do": "find", "id": "swing", "at": [x, z], "what": "swing" | "mace" | a prop, "tip": "Touch the swing", "says": his words, "tells": a quiet line, "smoke": true, "up": metres over the plain, "gives": {"petals": 1}}`. No arrow points to it: put something odd where he sees it from a treetop. What it gives stays with him for good (petals, dive, mend ...: `value()` in slice/devotion/devotion.gd). One or two a level, each says something about him or his people.
+
 ### Mountains (`mounts`, `climbs`)
 `mounts`: `{"at": [x, z], "to": [x, z] (a ridge; leave out for a single peak), "wide": metres from the middle to the foot, "high": up to about 60, "flat": radius of the top, "step": height of one terrace (0 = a smooth slope), "rough"}`.
 `climbs`: ways cut into it, `{"way": [[x, z, height, half width], ...], "bank": 2.5}`. On a climb the ground has exactly the height written there, counted from the plain. Beside it the mountain is what it is: a cliff above him, a drop below.
@@ -333,6 +338,11 @@ Order of calls: `first()` (defaults), `shape(world)` (change the ground), `plant
 The Sage's Curse (tools/levels/rework/sages_curse.py) brought: `canyon` (a maze of beds between shale walls, from a list of ways; the signs water left), `river_stairs` (locks that rain fills: doors shut, leaves rise and lift him and `riders`, trunks drift), `dry_well`, `cistern`, `toy_boat`, `last_sip`, `dead_giant`, `dead_ring`. `SliceRiverStairs.dry("granite", lv)`: carved stone without moss, for dead land.
 
 The Falling Water (tools/levels/rework/falling_water.py) brought: `living_wall` (bowls, lips, vines that wake; `bare` keeps plants off ground where a scene is played), `water_wheel` (falling or running water turns it; it winds a lift, with `landing` a fixed bridge at its upper stop, or a river gate, and roots can lift a `block` out of it), `river_home` (`weirs` hold the river until a gate is up, trunks from the dams swim, can be ridden and knock rakshasas over; every pool he reaches is where he goes on after a fall), `fish_stone` (a find that lives again later). Plants and tufts grow nowhere an extra says `no_grass`; an extra lists in `held` what rests on wood, not on the ground. Scenes know the `fx` "splash" and "rings"; a place `[x, y, z]` with y other than 0 is measured from the middle of the scene, with 0 he stands on the ground.
+
+### Sita's ashoka grove (one place, used in chapters 3, 7, 8, 9 and 10)
+- In a scene: `"set": "ashoka_grove:<hour>"`, hour day, evening, night, first_light or morning. It is a room of its own with its own sky, so it can be shown from the middle of any level. Places are metres from the foot of the great simshapa tree.
+- In a level he walks through: `"extras": [{"do": "ashoka_grove", "id": "grove", "at": [x, z], "turn": 0, "lamps": 1, "room": 37}]` in realm `garden`; 72 m square, real trees to sit in, walls and gate. `lv.extras` ... `.grove.lit = 0..1` dims the lamps.
+- Where things are (`PLACES` in `slice/theatre/ashoka_grove.gd`): Sita's seat `[1.5, 0, -1.9]`, the bark to lean on `[0.55, 0, -1.25]`, whoever speaks with her `[0, 0, -5]`, gate `[0, 0, -31]`, lotus tank `[14, 0, 3]`, pavilion `[0, 0, 23]`. Everything within 6 m of the tree is free. Good cameras: from `[-3, 1.5, -6]` to Sita; the first sight of the place from `[2, 2.6, -19]` to `[0, 3.2, 0]`.
 
 ### Puzzle pieces (`pieces`) and camera areas (`views`)
 `{"kind": "plate", "id": "piece1", "at": [x, z], "yaw": 180, "opens": ["piece2"], "stay": 0}`. Kinds and what each has besides, with the
