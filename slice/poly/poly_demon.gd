@@ -36,7 +36,10 @@ static func build(d: SliceActor, look: Dictionary) -> void:
 		m.set_meta("dressed", true)
 	d.meshes.clear()
 	d.anim.remove_animation_library("")
-	d.anim.add_animation_library("", clips(d.skel))
+	var own := SliceManners.library(SliceCharacters.name_of(file_of(look)), clips(d.skel))
+	d.anim.add_animation_library("", own if own else clips(d.skel))
+	if d is SliceDemon:
+		d.manner = SliceCharacters.name_of(file_of(look)) if own else ""
 	var body := PolyAngada.body(d.skel, file_of(look))
 	body.set_meta("dressed", true)
 	paint(body)

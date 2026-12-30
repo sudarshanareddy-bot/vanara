@@ -8,13 +8,19 @@ func _init() -> void:
 	SliceManners.off = true
 	var who: Array = SliceManners.all()
 	for a in OS.get_cmdline_user_args():
-		who = Array(a.split(","))
+		who = Array(a.split(",")) if a != "rakshasas" else who.filter(func(w): return w.begins_with("r_") or w == "kumbhakarna")
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(SliceManners.DIR))
 	for w in who:
-		var v := SliceVanara.new()
-		v.set_meta("who", w)
-		root.add_child(v)
-		v.setup(w if SliceVanara.LOOKS.has(w) else "runner")
+		var v: SliceActor
+		if w.begins_with("r_"): # a rakshasa: a body without a card of his own among the people
+			v = SliceActor.new()
+			root.add_child(v)
+			PolyDemon.build(v, {"poly": w, "tall": PolyDemon.MAN})
+		else:
+			v = SliceVanara.new()
+			v.set_meta("who", w)
+			root.add_child(v)
+			v.setup(w if SliceVanara.LOOKS.has(w) else "runner")
 		var fists: Animation = v.anim.get_animation("Sword_Idle")
 		var hips := ""
 		for t in fists.get_track_count():
@@ -43,6 +49,8 @@ func _init() -> void:
 			a.loop_mode = Animation.LOOP_LINEAR if loop > 0.0 else Animation.LOOP_NONE
 			if c.has("pace"):
 				a.set_meta("pace", c.pace)
+			if c.has("hit"):
+				a.set_meta("hit", c.hit)
 			done[c.at] = a
 			lib.add_animation(n, a)
 		print(w, ": ", lib.get_animation_list().size(), " clips, saved ", ResourceSaver.save(lib, SliceManners.DIR + w + ".res", ResourceSaver.FLAG_COMPRESS))
@@ -53,7 +61,7 @@ func _init() -> void:
 ## Breath and sway must come round with a loop.
 func _fitting(l: Dictionary, loop: float) -> Dictionary:
 	var out := l.duplicate()
-	if loop > 0.0:
+	if loop > 0.0 and not l.is_empty():
 		for k in ["breath", "sway"]:
 			out[k] = loop / maxf(1.0, roundf(loop / float(l[k])))
 	return out
