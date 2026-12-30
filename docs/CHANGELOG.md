@@ -2,6 +2,15 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
+## Not in a build yet, 30 December: effects (branch `claude/project-thread-thobwz`)
+Reddy, 30 Dec: "pay attention to effects animations (not just for angada) throughout the game". How and with what calls: `docs/EFFECTS.md`; film any of them with `part=fx`.
+- POWERS of the nine gods drawn new in three steps each (`gifts/wonder.gd`): one style, no hoops, no white blots.
+- GIFTS come, grow and go home each in the god's own way (`gifts/gift_light.gd`), no fanfare. NINE LINES stay in the mace (`gifts/mace_lines.gd`).
+- BOSSES (`boss/dread.gd`, `boss/shadow_hand.gd`): the shock ring is torn earth, not an orange hoop; fire lanes, pull, storm, the shadow that is drawn away, false ones, helpers called: each boss in his own colour. The warning on the ground stays charcoal and ember for everybody.
+- SORCERERS: the spell gathers in the hands, flies as a knot of cold fire (`boss/hex_bolt.gd`), breaks on what it meets.
+- WORLD: leaves, chips, stones, ash, embers can be seen from the play camera; a blow shows which way it went; who falls into water throws up a crown.
+- Not checked: speed on Reddy's card (no graphics card in the cloud).
+
 ## Not in a build yet, 30 December: old mistakes mended (branch `claude/project-thread-308zk7`)
 Reddy, 30 Dec: clipping and floating are to be looked after everywhere in the game; in "protect" tasks the others must not stand and watch; the funeral and Hanuman's kneeling must be dignified.
 - FEET (`drawn.gd`, `anim/soles.gd`): everybody's soles stand on what is really drawn: stairs, roofs, boulders, slopes; the hips sink with the lower foot. Only the picture changes, never where he stands for the game.
