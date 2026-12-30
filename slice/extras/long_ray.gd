@@ -138,7 +138,7 @@ func _hand(q: Dictionary) -> void:
 	n.rotation.y = deg_to_rad(float(q.yaw)) + PI
 	var lamp := _cut(n, "bronze_hands", {"high": HIGH / 0.812}, "bronze")
 	var p := n.global_position
-	_mine[lv.world.add_box(Vector2(p.x, p.z), Vector2(0.72, 0.72), n.rotation.y, p.y - 1.0, p.y + 2.6)] = true
+	_mine[lv.world.add_box(Vector2(p.x, p.z), Vector2(0.72, 0.72), n.rotation.y, p.y - 1.0, p.y + 9.0)] = true
 	var way := dir_of(float(q.yaw))
 	hands.append({"d": q, "id": q.id, "at": p + Vector3(0, HIGH, 0) + way * -lamp.z, "foot": p, "way": way, "node": n, "lit": 0.0})
 
@@ -179,7 +179,7 @@ func _mirror(q: Dictionary) -> void:
 	m.face = sheen
 	head.quaternion = _facing(m)
 	var p := n.global_position
-	m.box = lv.world.add_box(Vector2(p.x, p.z), Vector2(0.78, 0.78), 0.0 if m.rail.is_empty() else n.rotation.y, p.y - 1.0, p.y + 2.9)
+	m.box = lv.world.add_box(Vector2(p.x, p.z), Vector2(0.78, 0.78), 0.0 if m.rail.is_empty() else n.rotation.y, p.y - 1.0, p.y + 9.0) # nobody stands on it to leap over something
 	_mine[m.box] = true
 	mirrors.append(m)
 
@@ -260,7 +260,7 @@ func _wheel(q: Dictionary) -> void:
 			Carved.panel(n, Vector3(0.45, n.global_position.y - p.y + r + 0.9, 0.45), post + Vector3(0, (n.global_position.y - p.y + r) * 0.5 - 0.2, 0), _stone("vine"))
 		Carved.panel(n, Vector3(r * 2.4 + 1.3, 0.4, 0.6), Vector3(0, r * 1.2 + 0.25, 0), _stone("frieze"))
 		Carved.panel(n, Vector3(r * 2.4 + 1.1, 0.7, 0.8), Vector3(0, p.y - n.global_position.y + 0.05, 0), _stone("frieze"))
-		_mine[lv.world.add_box(Vector2(p.x, p.z), Vector2(r * 1.2 + 0.5, 0.4), n.rotation.y, p.y - 1.0, n.global_position.y + r + 1.0)] = true
+		_mine[lv.world.add_box(Vector2(p.x, p.z), Vector2(r * 1.2 + 0.5, 0.4), n.rotation.y, p.y - 1.0, n.global_position.y + r + 6.0)] = true
 	wheels.append({"d": q, "id": q.id, "disc": disc, "mat": gold, "at": n.global_position + dir_of(float(q.yaw)) * 0.1, "way": dir_of(float(q.yaw)), "r": r, "lit": 0.0, "k": 0.0, "tick": 0.0})
 
 

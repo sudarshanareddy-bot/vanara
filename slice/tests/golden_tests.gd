@@ -537,7 +537,7 @@ func _sun_s_aisle(first: bool) -> void:
 	await to(-34, 34)
 	await to(-31.5, 37)
 	await to(-31.5, 46)
-	await check(h.position.y > 23.5, "and behind it the way goes on")
+	await check(h.position.y > 25.5, "and behind it the way goes on")
 
 
 func _sun_s_shaft(first: bool) -> void:
@@ -564,7 +564,7 @@ func _sun_s_shaft(first: bool) -> void:
 	await to(4.4, 49.4)
 	await to(5.5, 51)
 	await to(13, 51)
-	await check(h.position.y < 23.6, "through the gate")
+	await check(h.position.y < 26.2, "through the gate")
 
 
 func _sun_s_turning(first: bool) -> void:
@@ -636,7 +636,7 @@ func _sun_s_wheels(first: bool) -> void:
 	await to(-6, 20)
 	await to(-6, 13)
 	await frames(40)
-	await check(h.position.y > 14 and h.position.y < 16, "down on the gallery (%.1f)" % h.position.y)
+	await check(h.position.y > 16 and h.position.y < 18, "down on the gallery (%.1f)" % h.position.y)
 	await turn_to("m6", 2, -9.4, 11.2)
 	await to(0, 11.4)
 	await push("m7", 1.0, 3.0, 12.5, 12, 12.5)

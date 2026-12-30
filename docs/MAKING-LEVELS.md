@@ -335,6 +335,13 @@ What only one level needs goes into its own file `slice/extras/<name>.gd`, which
 Order of calls: `first()` (defaults), `shape(world)` (change the ground), `plant()` and `keeps_clear(x, z)` (before the jungle grows), `begin()` (build), `tick(dt)`, `gifted(what, from, dir, reach)` (a god's power was used), `struck(hero, move)`, `again()` (he woke at a lamp), `memory()` and `recall()` (the save).
 `finish()` says its part is done: what it `opens` hears of it (gates, doors, a step `solve` with that id), and `"extra:<id>"` is a fact for any `when`. Examples: slice/extras/stone_feet.gd.
 
+### The long ray, mirrors on wheels, false walls (`long_ray`, chapter 6)
+- `slice/extras/long_ray.gd`, with `small_sun` in the same level. Its head lists every key: bronze `hands` he lays the sun into, `mirrors` (on a foot, or with `rail` and `stops`: he pushes them by walking against them, E turns them), sun `wheels` (`stay` seconds, `opens` a flag), false `walls`, black `pools`. The light's way is worked out from what stands there: land and solid boxes stop it, so check each ray with `do=still` (prints its corners as u, v, height).
+- A light that comes along u or v turns by a quarter on a mirror whose normal is 0, 90, 180 or 270. Slanting ones: `{"from": [x, z, y], "to": [x, z, y]}`. The ray runs 1.85 m above the floor.
+- Rows of lotuses with `"strong": true` open in the ray only; else he simply carries the small sun across.
+- `dark_ones` has `walkers` (a round, a plate his stone body holds down, mirrors he turns away); `shades`: rakshasas who can be struck only where light falls; `bench`; `great_hall`: Laghu at his mirror, called from above.
+- Try: `tools/golden/par.sh rw_c2_26_sun "from=s_court upto=s_aisle"`; pictures `tools/golden/pic.sh rw_c2_26_sun still "at=u,v;u,v" h=<hand number> m=<mirror>:<turn>:<place> flags=...` (4 GB each: two at a time at most).
+
 ### Sita's ashoka grove (one place, used in chapters 3, 7, 8, 9 and 10)
 - In a scene: `"set": "ashoka_grove:<hour>"`, hour day, evening, night, first_light or morning. It is a room of its own with its own sky, so it can be shown from the middle of any level. Places are metres from the foot of the great simshapa tree.
 - In a level he walks through: `"extras": [{"do": "ashoka_grove", "id": "grove", "at": [x, z], "turn": 0, "lamps": 1, "room": 37}]` in realm `garden`; 72 m square, real trees to sit in, walls and gate. `lv.extras` ... `.grove.lit = 0..1` dims the lamps.
