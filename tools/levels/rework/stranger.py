@@ -36,9 +36,9 @@ def hall(x, z, bays, y=Y, **k):
 for s in (-1, 1):
     for i in range(6):
         wall(s * W, -20 + i * 15.6, 15.6, True)
-wall(-21.0, -28, 26.0); wall(21.0, -28, 26.0)
-d["buildings"].append(["tower_front", 0, -26.5, 0, 1, {"wide": 16, "door": 5, "floors": 3, "stone": "pale", "y": Y}])
-wall(-19.0, 58, 30.0); wall(19.0, 58, 30.0)
+wall(-20.9, -22, 26.2, high=9.0); wall(20.9, -22, 26.2, high=9.0) # they meet the tower behind its ledges: its front is outside
+d["buildings"].append(["tower_front", 0, -26.5, 0, 1, {"wide": 16, "door": 6.8, "floors": 2, "stone": "pale", "y": Y}])
+wall(-20.0, 58, 34.0, high=12.4); wall(20.0, 58, 34.0, high=12.4)
 for s in (-1, 1):
     wall(s * 17.6, 189.5, 15.5, True, 8.6, "granite"); wall(s * 17.6, 205, 15.5, True, 8.6, "granite"); wall(s * 17.6, 220.5, 15.5, True, 8.6, "granite")
     wall(s * 9.0, 228, 18.0, False, 8.6, "granite")
@@ -46,13 +46,12 @@ for s in (-1, 1):
 # ------------------------------------------------ the garden: kitchen, music pavilion, pottery
 hall(17, 6, [2, 2], open=True)
 d["buildings"] += [["river_pavilion", -20, 13, 0, 1.25, {"stone": "pale", "y": Y}], ["pillared_hall", -13, 44, 0, 1, {"bays": [1, 1], "high": 3.6, "stone": "wood", "y": Y, "open": True}],
-                   ["town_house", 28, 34, -1.57, 1, {"seed": 3, "y": Y}], ["town_house", 28, 24, -1.57, 1, {"seed": 5, "y": Y}], ["palace_front", 0, 66, 0, 0.01, {"y": Y}]]
-d["buildings"].pop()
+                   ["river_pavilion", 20, -10, 0, 1.1, {"stone": "pale", "y": Y}]]
 d["ponds"] = [[8, 27, 4.2, 1.3]]
 PATHS = {"cook": [[13, 9], [12, 17], [16, 25], [18, 33], [20, 40]], "singer": [[-16, 16], [-10, 22], [-15, 30], [-24, 34], [-29, 38]], "potter": [[-8, 40], [-3, 34], [0, 42], [6, 48], [13, 51]]}
-trees = [("k_mango", 8, 14, 9), ("k_peepal", 17.5, 18, 9.5), ("k_mango", 11, 34, 9), ("k_mango", 23, 29, 9), ("k_peepal", 14, 43, 9.5), ("k_mango", 24, 45, 8.5),
-         ("k_mango", -13, 8, 9), ("k_peepal", -15, 22.5, 9.5), ("k_mango", -8, 29, 9), ("k_mango", -21, 29, 9), ("k_peepal", -28, 28, 9), ("k_mango", -22, 40, 9),
-         ("k_mango", -5, 19, 9), ("k_mango", 3, 35, 8.5), ("k_mango", -4, 47, 7.5), ("k_mango", 5, 5, 9)]
+trees = [("k_mango", 8, 14, 9), ("k_peepal", 17.5, 18, 9.5), ("k_mango", 11, 34, 9), ("k_mango", 23, 29, 9), ("k_peepal", 14, 42, 9), ("k_mango", 24, 39, 8.5),
+         ("k_mango", -13, 8, 9), ("k_peepal", -15, 22.5, 9.5), ("k_mango", -8, 29, 9), ("k_mango", -21, 29, 9), ("k_mango", -22, 40, 9),
+         ("k_mango", -5, 19, 9), ("k_mango", 3, 35, 8.5), ("k_mango", 5, 5, 9)]
 d["trees"] = [list(t) for t in trees]
 d["plants"] = [{"mix": "clear", "all": True}]
 d["hides"] = [[8, 20, 2.0], [-18, 34, 2.0], [8, 41, 2.0]]
@@ -65,14 +64,18 @@ hall(-13.5, 111, [1, 3])
 hall(3, 145, [1, 6])
 d["buildings"] += [["palace_front", 27, 104, 1.5708, 1, {"y": Y}], ["palace_front", 27, 144, 1.5708, 1, {"y": Y}], ["river_pavilion", -9.5, 78, 0, 1, {"stone": "pale", "y": R}],
                    ["river_pavilion", 9.5, 78, 0, 1, {"stone": "pale", "y": R}], ["statue", -11.5, 164, 0, 1, {"stone": "pale", "y": R, "who": "vanara"}], ["statue", 11.5, 164, 0, 1, {"stone": "pale", "y": R, "who": "vanara"}]]
-wall(-8.6, 181.2, 11.0, False, 5.4, "pale", R); wall(8.6, 181.2, 11.0, False, 5.4, "pale", R)
+for s in (-1, 1):
+    wall(s * 8.7, 181.2, 11.2, False, 5.4, "pale", R); wall(s * 16.2, 181.2, 3.8, False, 12.3)
 
 # ------------------------------------------------ gates: the stairs, the bell yard
 d["pieces"] = [{"kind": "gate", "id": "stairs", "at": [0, 58], "yaw": 180, "stay": -1, "tall": 7, "when": ["extra:guests"], "keeps": [0, 66]},
-               {"kind": "gate", "id": "bells", "at": [0, 181.2], "yaw": 180, "stay": -1, "tall": 5.2, "when": ["done:over_the_wall"], "keeps": [0, 188]}]
-d["limits"] = [{"at": [0, 57], "half": [36, 5], "off": ["climb"], "why": "The palace walls are polished smooth, and wet"},
-               {"at": [0, 184], "half": [20, 9], "off": ["climb"], "why": "The palace walls are polished smooth, and wet"},
-               {"at": [YARD[0], YARD[1] + 2], "half": [20, 18], "off": ["climb"], "why": "The north wall is polished smooth, and wet"}]
+               {"kind": "gate", "id": "bells", "at": [0, 181.2], "yaw": 180, "stay": -1, "tall": 5.2, "when": ["done:over_the_wall"], "keeps": [0, 188]},
+               {"kind": "gate", "id": "front", "at": [0, -19.0], "yaw": 180, "stay": -1, "tall": 7, "wide": 5.4, "when": ["done:boss"], "keeps": [0, -40]}]
+d["limits"] = [{"at": [0, -27], "half": [38, 11], "off": ["climb"], "why": "The gate tower is polished smooth, and wet"},
+               *[{"at": [s * W, 15], "half": [3.4, 46], "off": ["climb"], "why": "The palace walls are polished smooth, and wet"} for s in (-1, 1)],
+               {"at": [0, 57], "half": [36, 5], "off": ["climb"], "why": "The palace walls are polished smooth, and wet"},
+               {"at": [0, 186], "half": [24, 11], "off": ["climb"], "why": "The palace walls are polished smooth, and wet"},
+               {"at": [YARD[0], YARD[1] + 2], "half": [24, 20], "off": ["climb"], "why": "The north wall is polished smooth, and wet"}]
 d["views"] = [{"look": "behind", "at": [3, 145], "half": [3.4, 12.5], "yaw": 0, "shows": 17, "tilt": 15, "climb": True},
               {"look": "behind", "at": [-28.5, 37], "half": [4.0, 5.0], "yaw": 270, "shows": 22, "tilt": 12, "climb": True}]
 
@@ -100,7 +103,7 @@ d["extras"] = [
          {"id": "potter", "who": "hillman2", "name": "Potter", "at": [-11.0, 41.6], "face": 200, "clip": "Idle", "way": PATHS["potter"], "there": "Idle", "looks": [40, 90], "shows": "The potter stands in the rain and looks up at the hill where Rama's fire is burning",
           "says": [["Potter", "I only came yesterday, sir. Over the north bridge, like everybody else.", 5.0]],
           "named": [["Angada", "The north bridge has been gone for a month. How did you get here yesterday?", 4.6], ["Potter", "I flew.", 1.8]]}]},
-    {"do": "fort_water", "id": "pool", "at": [0, 0], "opens": [], "runs": [], "basins": [{"id": "yard_pool", "at": [YARD[0] + 4.5, YARD[1] + 7.5], "half": [4.2, 3.2], "y": Y - 0.5, "high": 0.42, "low": 0.42}]},
+    {"do": "fort_water", "id": "pool", "at": [0, 0], "opens": [], "runs": [], "basins": [{"id": "yard_pool", "at": [YARD[0] + 4.5, YARD[1] + 7.5], "half": [4.5, 3.5], "brim": 0.95, "y": Y - 0.5, "high": 0.42, "low": 0.42}]},
     {"do": "lamp_cart", "id": "yard_lamp", "way": [[-12.5, YARD[1] - 6.5], [9.5, YARD[1] - 6.5]], "stops": [], "start": 4.0, "y": Y},
     {"do": "roof_chase", "id": "chase", "who": "hillman2", "from": ["extra:guests"], "opens": ["roofs"], "holds": {"15": ["done:over_the_wall"]},
      "way": [[0, 62], [0, 73], [-2, 80.6], [-2, 88.6, 1], [-8, 102], [-13.5, 106.2, 1], [-13.5, 116.6], [-4.2, 121, 1], [0, 126.6], [3, 133.6, 1], [3, 144], [3, 156.8], [3, 162.4, 1], [2, 172], [0, 176], [6, 179], [6, 181.2, 1], [3, 192, 1], [0, 200], [-1, 221]],

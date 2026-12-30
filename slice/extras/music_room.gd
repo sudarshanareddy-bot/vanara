@@ -6,6 +6,7 @@ extends SliceExtra
 const H := 2.7 ## half its width
 const TALL := 4.0
 
+var held: Array = [] ## its walls and roof, set into the roof below: they do not hang in the air
 var _near := Node3D.new() ## the walls and the roof between him and the picture
 var _cloth: MeshInstance3D
 var _string := 0
@@ -23,6 +24,7 @@ func begin() -> void:
 	var far := Node3D.new()
 	add_child(far)
 	var q := func(x: float, z: float) -> Vector2: return c + Vector2(x, z)
+	var first_box := lv.world.boxes.size()
 	SliceBronze.wall(lv, far, q.call(-H, H), q.call(H, H), y, y + TALL, 0.5)
 	SliceBronze.wall(lv, far, q.call(H, -H), q.call(H, H - 0.25), y, y + TALL, 0.5)
 	SliceBronze.wall(lv, far, q.call(-H, -H), q.call(H - 0.25, -H), y, y + 0.9, 0.5, false) # below the eye: it stays
@@ -37,6 +39,7 @@ func begin() -> void:
 	_mesh(roof.commit(), SliceBronze.stone(lv), _near)
 	var box := lv.world.add_box(c, Vector2(H + 0.7, H + 0.7), 0.0, y + TALL + 0.55, y + TALL + 1.18)
 	box.y0 = y + TALL + 0.55
+	held = lv.world.boxes.slice(first_box)
 	var wood := SurfaceTool.new() # the door, carved and shut, a bronze bar before it; a low seat, the instrument on it
 	wood.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for s in [-1.0, 1.0]:

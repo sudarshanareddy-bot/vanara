@@ -966,11 +966,11 @@
 		["carved_wall", 34, 26.799999999999997, 1.5708, 1, {"long": 15.6, "high": 7.4, "stone": "pale", "y": 0.6}],
 		["carved_wall", 34, 42.4, 1.5708, 1, {"long": 15.6, "high": 7.4, "stone": "pale", "y": 0.6}],
 		["carved_wall", 34, 58.0, 1.5708, 1, {"long": 15.6, "high": 7.4, "stone": "pale", "y": 0.6}],
-		["carved_wall", -21.0, -28, 0, 1, {"long": 26.0, "high": 7.4, "stone": "pale", "y": 0.6}],
-		["carved_wall", 21.0, -28, 0, 1, {"long": 26.0, "high": 7.4, "stone": "pale", "y": 0.6}],
-		["tower_front", 0, -26.5, 0, 1, {"wide": 16, "door": 5, "floors": 3, "stone": "pale", "y": 0.6}],
-		["carved_wall", -19.0, 58, 0, 1, {"long": 30.0, "high": 7.4, "stone": "pale", "y": 0.6}],
-		["carved_wall", 19.0, 58, 0, 1, {"long": 30.0, "high": 7.4, "stone": "pale", "y": 0.6}],
+		["carved_wall", -20.9, -22, 0, 1, {"long": 26.2, "high": 9.0, "stone": "pale", "y": 0.6}],
+		["carved_wall", 20.9, -22, 0, 1, {"long": 26.2, "high": 9.0, "stone": "pale", "y": 0.6}],
+		["tower_front", 0, -26.5, 0, 1, {"wide": 16, "door": 6.8, "floors": 2, "stone": "pale", "y": 0.6}],
+		["carved_wall", -20.0, 58, 0, 1, {"long": 34.0, "high": 12.4, "stone": "pale", "y": 0.6}],
+		["carved_wall", 20.0, 58, 0, 1, {"long": 34.0, "high": 12.4, "stone": "pale", "y": 0.6}],
 		["carved_wall", -17.6, 189.5, 1.5708, 1, {"long": 15.5, "high": 8.6, "stone": "granite", "y": 0.6}],
 		["carved_wall", -17.6, 205, 1.5708, 1, {"long": 15.5, "high": 8.6, "stone": "granite", "y": 0.6}],
 		["carved_wall", -17.6, 220.5, 1.5708, 1, {"long": 15.5, "high": 8.6, "stone": "granite", "y": 0.6}],
@@ -982,8 +982,7 @@
 		["pillared_hall", 17, 6, 0, 1, {"bays": [2, 2], "high": 5.0, "stone": "pale", "y": 0.6, "open": true}],
 		["river_pavilion", -20, 13, 0, 1.25, {"stone": "pale", "y": 0.6}],
 		["pillared_hall", -13, 44, 0, 1, {"bays": [1, 1], "high": 3.6, "stone": "wood", "y": 0.6, "open": true}],
-		["town_house", 28, 34, -1.57, 1, {"seed": 3, "y": 0.6}],
-		["town_house", 28, 24, -1.57, 1, {"seed": 5, "y": 0.6}],
+		["river_pavilion", 20, -10, 0, 1.1, {"stone": "pale", "y": 0.6}],
 		["pillared_hall", 0, 96, 0, 1, {"bays": [5, 4], "high": 5.0, "stone": "pale", "y": 0.6}],
 		["pillared_hall", 3, 119, 0, 1, {"bays": [4, 4], "high": 5.0, "stone": "pale", "y": 0.6}],
 		["pillared_hall", -13.5, 111, 0, 1, {"bays": [1, 3], "high": 5.0, "stone": "pale", "y": 0.6}],
@@ -994,8 +993,10 @@
 		["river_pavilion", 9.5, 78, 0, 1, {"stone": "pale", "y": 7.489999999999999}],
 		["statue", -11.5, 164, 0, 1, {"stone": "pale", "y": 7.489999999999999, "who": "vanara"}],
 		["statue", 11.5, 164, 0, 1, {"stone": "pale", "y": 7.489999999999999, "who": "vanara"}],
-		["carved_wall", -8.6, 181.2, 0, 1, {"long": 11.0, "high": 5.4, "stone": "pale", "y": 7.489999999999999}],
-		["carved_wall", 8.6, 181.2, 0, 1, {"long": 11.0, "high": 5.4, "stone": "pale", "y": 7.489999999999999}]
+		["carved_wall", -8.7, 181.2, 0, 1, {"long": 11.2, "high": 5.4, "stone": "pale", "y": 7.489999999999999}],
+		["carved_wall", -16.2, 181.2, 0, 1, {"long": 3.8, "high": 12.3, "stone": "pale", "y": 0.6}],
+		["carved_wall", 8.7, 181.2, 0, 1, {"long": 11.2, "high": 5.4, "stone": "pale", "y": 7.489999999999999}],
+		["carved_wall", 16.2, 181.2, 0, 1, {"long": 3.8, "high": 12.3, "stone": "pale", "y": 0.6}]
 	],
 	"palms": [[7.0, 45.4], [-13.7, 85.4], [-6.8, 20.0], [-8.0, 58.6], [13.3, 158.4], [-7.3, -8.1], [8.8, 17.9], [-3.6, 37.7]],
 	"trees": [
@@ -1003,17 +1004,15 @@
 		["k_peepal", 17.5, 18, 9.5],
 		["k_mango", 11, 34, 9],
 		["k_mango", 23, 29, 9],
-		["k_peepal", 14, 43, 9.5],
-		["k_mango", 24, 45, 8.5],
+		["k_peepal", 14, 42, 9],
+		["k_mango", 24, 39, 8.5],
 		["k_mango", -13, 8, 9],
 		["k_peepal", -15, 22.5, 9.5],
 		["k_mango", -8, 29, 9],
 		["k_mango", -21, 29, 9],
-		["k_peepal", -28, 28, 9],
 		["k_mango", -22, 40, 9],
 		["k_mango", -5, 19, 9],
 		["k_mango", 3, 35, 8.5],
-		["k_mango", -4, 47, 7.5],
 		["k_mango", 5, 5, 9]
 	],
 	"animals": [
@@ -1078,12 +1077,16 @@
 	],
 	"pieces": [
 		{"kind": "gate", "id": "stairs", "at": [0, 58], "yaw": 180, "stay": -1, "tall": 7, "when": ["extra:guests"], "keeps": [0, 66]},
-		{"kind": "gate", "id": "bells", "at": [0, 181.2], "yaw": 180, "stay": -1, "tall": 5.2, "when": ["done:over_the_wall"], "keeps": [0, 188]}
+		{"kind": "gate", "id": "bells", "at": [0, 181.2], "yaw": 180, "stay": -1, "tall": 5.2, "when": ["done:over_the_wall"], "keeps": [0, 188]},
+		{"kind": "gate", "id": "front", "at": [0, -19.0], "yaw": 180, "stay": -1, "tall": 7, "wide": 5.4, "when": ["done:boss"], "keeps": [0, -40]}
 	],
 	"limits": [
+		{"at": [0, -27], "half": [38, 11], "off": ["climb"], "why": "The gate tower is polished smooth, and wet"},
+		{"at": [-34, 15], "half": [3.4, 46], "off": ["climb"], "why": "The palace walls are polished smooth, and wet"},
+		{"at": [34, 15], "half": [3.4, 46], "off": ["climb"], "why": "The palace walls are polished smooth, and wet"},
 		{"at": [0, 57], "half": [36, 5], "off": ["climb"], "why": "The palace walls are polished smooth, and wet"},
-		{"at": [0, 184], "half": [20, 9], "off": ["climb"], "why": "The palace walls are polished smooth, and wet"},
-		{"at": [0, 213], "half": [20, 18], "off": ["climb"], "why": "The north wall is polished smooth, and wet"}
+		{"at": [0, 186], "half": [24, 11], "off": ["climb"], "why": "The palace walls are polished smooth, and wet"},
+		{"at": [0, 213], "half": [24, 20], "off": ["climb"], "why": "The north wall is polished smooth, and wet"}
 	],
 	"views": [
 		{"look": "behind", "at": [3, 145], "half": [3.4, 12.5], "yaw": 0, "shows": 17, "tilt": 15, "climb": true},
@@ -1202,7 +1205,7 @@
 			"at": [0, 0],
 			"opens": [],
 			"runs": [],
-			"basins": [{"id": "yard_pool", "at": [4.5, 218.5], "half": [4.2, 3.2], "y": 0.09999999999999998, "high": 0.42, "low": 0.42}]
+			"basins": [{"id": "yard_pool", "at": [4.5, 218.5], "half": [4.5, 3.5], "brim": 0.95, "y": 0.09999999999999998, "high": 0.42, "low": 0.42}]
 		},
 		{"do": "lamp_cart", "id": "yard_lamp", "way": [[-12.5, 204.5], [9.5, 204.5]], "stops": [], "start": 4.0, "y": 0.6},
 		{

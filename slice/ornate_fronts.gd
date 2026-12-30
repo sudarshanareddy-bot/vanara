@@ -366,6 +366,8 @@ static func statue(c: SliceCarver, o: Dictionary, g: float) -> void:
 	c.slab(Vector3(0, foot, 0), 0.75, 0.75)
 	c.solid(0, 0, 0.75, 0.75, -0.5, foot)
 	canopied(c, Vector3(0, foot, 0), o.who, h - foot, g)
+	for s in [-1.0, 1.0]: # the posts
+		c.solid(s * 0.40, 0.12, 0.05, 0.05, foot, h - 0.3)
 	c.solid(0, 0, 0.45, 0.45, h - 0.3, h)
 	c.perches.append([Vector3(0, h, 0), "", false])
 

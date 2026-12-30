@@ -70,7 +70,10 @@ func _put(mesh: Mesh, material: Material, at := Vector3.ZERO, on: Node3D = null)
 
 ## Lightning has struck at this spot: does it take it?
 func takes(spot: Vector3, near := 2.3) -> bool:
-	if fallen or SliceArts._flat_far(spot, global_position) > near or lv.gifts.roof_over(global_position + Vector3(0, 0.6, 0)):
+	if fallen or SliceArts._flat_far(spot, global_position) > near:
+		return false
+	var over: SliceWorld.Box = lv.gifts.roof_over(global_position + Vector3(0, 0.6, 0)) if lv.gifts is SlicePowers else null
+	if over != null and over != box:
 		return false
 	kindle()
 	return true
