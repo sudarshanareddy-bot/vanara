@@ -54,7 +54,7 @@ func begin() -> void:
 		var p := _spot(d.way[i % n])
 		var arm := (_spot(d.way[(i + 1) % n]) - _spot(d.way[(i + n - 1) % n])) / 6.0
 		_course.add_point(p, -arm, arm)
-	_view = {"look": "behind", "at": [lv.plan.middle.x, lv.plan.middle.y], "half": [600.0, 600.0], "yaw": 0.0, "shows": 25.0, "tilt": 12.0, "high": 1.0, "line": false, "cut": false, "follow": true, "secs": 1.6, "climb": true, "when": []}
+	_view = {"look": "behind", "at": [lv.plan.middle.x, lv.plan.middle.y], "half": [600.0, 600.0], "yaw": 0.0, "shows": 23.0, "tilt": 9.0, "high": 1.2, "line": false, "cut": false, "follow": true, "secs": 1.6, "climb": true, "when": []}
 
 
 func _spot(p: Array) -> Vector3:
@@ -427,6 +427,8 @@ func _place(dt: float) -> void:
 	h.mover.pos = h.position
 	h.mover.vel = hf.basis * Vector3(_v.x, _v.y, PACE + _vg)
 	h.mover.state = "fly"
+	h.mover.perch = null # no treetop catches him
+	h.mover.bound_for = null
 	h.facing = lerp_angle(h.facing, atan2(hf.basis.z.x, hf.basis.z.z), clampf(dt * 5.0, 0, 1))
 	if h.bird:
 		h.bird.weary = lerpf(1.25, 0.5, 1.0 - _power())
@@ -455,6 +457,11 @@ func _end() -> void:
 	h.mover.vel = Vector3.ZERO
 	h.mover._go("air")
 	finish()
+
+
+## The sign on the screen goes with the chariot, and later with Ravana.
+func sign_at() -> Vector3:
+	return _king.global_position + Vector3(0, 2.6, 0) if is_instance_valid(_king) and _king.is_inside_tree() else lv.hero.position + Vector3(0, 3, 0)
 
 
 func _clean() -> void:

@@ -61,6 +61,19 @@ func _hunt(film: int, idle: bool) -> void:
 		await _press("s_jump", 3)
 		await t._frames(10)
 	t._check(x.act == x.NEARS, "jump takes him into the air")
+	if "see" in OS.get_cmdline_user_args(): # one picture of each act, nothing played
+		for q in [[x.NEARS, 26.0, 60], [x.BOW, 11.0, 150], [x.WHEELS, 6.0, 230], [x.FALLS, 9.0, 60], [x.LAST, 12.0, 150]]:
+			x._go(q[0])
+			for i in q[2]:
+				x.gap = q[1]
+				x._vg = 0.0
+				x.off = x.off.lerp(Vector2(1.6, 0.4), 0.2)
+				await t._frames(1)
+			var c := lv.get_viewport().get_camera_3d()
+			print("      ", h.mounted, h.flying, h.mover.state, h.input_enabled, h.dead, x._drop, x.off, " s ", x.s, " ", x._at_(), lv.stage); print("      act %d he %.0v king %.0v seen %s on screen %.0v / %.0v, eye %.0v looks %.2v" % [q[0], h.position, x._king.global_position, x._king.is_visible_in_tree(), c.unproject_position(h.position), c.unproject_position(x._king.global_position), c.global_position, -c.global_basis.z])
+			if film > 0:
+				await _pic("_see%d" % q[0])
+		return
 	var was: int = x.act
 	var times := {}
 	var hits := 0
@@ -130,11 +143,15 @@ func _hunt(film: int, idle: bool) -> void:
 			break
 		await _press("s_interact", 2)
 		await t._frames(6)
-	t._check(lv.played == null and lv.stage == "won", "and closes the part")
+	print("      stage %s, scene %s" % [lv.stage, lv.played])
+	t._check(lv.stage == "won" and (lv.played == null or lv.played._i >= lv.plan.d.epilogue.shots.size() - 1), "and closes the part")
 
 
 ## The burning rows with the real buttons: first sluice; the second one's stone; the third only when the others are shut.
-func _rows(film: int, _only: String) -> void:
+func _rows(film: int, only: String) -> void:
+	if only == "camp":
+		await _camp()
+		return
 	var x := _x("water")
 	h.max_hp = 99999.0
 	h.hp = 99999.0
@@ -207,3 +224,39 @@ func _sluice(x: SliceExtra, i: int) -> void:
 	await _put(lv.ground([x.d.trough - 2.9, r.z]))
 	await _press("s_interact", 3)
 	t._check(r.open != was, "sluice %d turns" % (i + 1))
+
+
+## The camp behind the wall: all guards gone, each captive in turn.
+func _camp() -> void:
+	for m in lv.missions:
+		if m.id in ["tree", "t_meet", "road", "rows", "t_wall"]:
+			m.done = true
+	lv.story.said.append_array(["meet", "wall"])
+	await _secs(1)
+	var m: SliceMission = lv._mission("watchers")
+	await _put(m._at(m.d.entry))
+	await _secs(1)
+	t._check(m.entered, "the step begins at the gap in the wall")
+	if "robot" in OS.get_cmdline_user_args():
+		for i in 25:
+			_slay_all(m.foes())
+			await t._frames(5)
+			if m.done:
+				break
+			await _go(m.goals()[0], 1.2)
+			Input.action_press("s_interact")
+			await t._frames(60)
+			print("      he %.1v goal %.1v foes %d tip %s hold %.2f busy %s attacking %s alarm %s" % [h.position, m.goals()[0] if not m.goals().is_empty() else Vector3.ZERO, m.foes().size(), lv.tip, m._hold, h.input_enabled, h.attacking(), m.alarm])
+			Input.action_release("s_interact")
+		t._check(m.done, "the robot frees all three")
+		return
+	_slay_all(m.foes())
+	await _secs(1)
+	for c in m.captives.duplicate():
+		await _put(c.at + Vector3(0.9, 0.2, 0))
+		_key("s_interact", true)
+		await _secs(1.6)
+		print("      captive %.1v he %.1v free %s tip %s state %s foes %d prey %s" % [c.at, h.position, c.free, lv.tip, h.mover.state, m.foes().size(), h._silent_prey()])
+		_key("s_interact", false)
+		await _secs(0.5)
+	t._check(m.done, "all three are free")

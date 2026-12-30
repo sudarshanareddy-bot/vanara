@@ -38,7 +38,7 @@
    },
    {
     "when": [
-     "camp:gate",
+     "done:gate",
      "!said:gate"
     ],
     "at": [
@@ -154,7 +154,7 @@
    "id": "gate",
    "who": "chapala",
    "when": [
-    "camp:gate",
+    "done:gate",
     "!said:gate"
    ],
    "lines": [

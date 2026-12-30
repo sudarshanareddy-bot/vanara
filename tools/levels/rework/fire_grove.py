@@ -47,8 +47,6 @@ d = {
         {"do": "water_rows", "id": "water", "rows": ROWS, "trough": 25, "ends": [53, 87], "far": -16, "rise": 4.2, "pond": [39, 70, 8.5], "grove": "row_trees", "opens": ["rows"]},
         {"do": "fawn", "id": "fawn", "at": [17, 99], "yaw": 115, "doe": [8, 101.5], "says": "There you are. She's waiting for you."}],
     "allies": [{"who": "chapala", "when": ["done:back"]}],
-    "camps": [
-        {"id": "gate", "at": [0, 157], "burnt": 11, "guards": [{"kind": "warrior", "at": [-4, 153]}, {"kind": "scout", "at": [5, 155]}, {"kind": "brute", "at": [0, 162], "looks": [180, 220]}, {"kind": "archer", "at": [6, 164]}, {"kind": "warrior", "at": [-6, 161], "beat": [[-7, 158], [-3, 164]]}], "beaten": "The way to the gate is open"}],
     "tasks": [
         staged("boy_in_the_tree", "tree", "The Boy in the Tree", [-20, 9], 0, [0, -4, 9], goal="Watch"),
         {"type": "talk", "id": "t_meet", "title": "Chapala", "goal": "Talk to Chapala", "area": [0, 1, 7], "entry": [0, -3], "main": True, "say": "meet", "after": "tree"},
@@ -77,6 +75,8 @@ d = {
             "reinforce": [[["warrior", *c(12, 11)], ["warrior", *c(-13, -9)]], [["scout", *c(12, 11)], ["warrior", *c(-13, -9)]]], "wave_every": 16, "patrol_after": 7,
             "done": {"title": "The Scouts Are Free", "lore": ""}},
         staged("boys_are_back", "back", "The Boys Are Back", [-19, 104], -90, [-19, 104, 5.5], goal="Go back to Chapala", after="watchers"),
+        {"type": "fight", "id": "gate", "title": "The Camp before the Gate", "goal": "Clear the way to the gate", "area": [0, 157, 12], "entry": [2, 143], "main": True, "after": "back", "guards": [
+            {"kind": "warrior", "at": [-4, 153]}, {"kind": "scout", "at": [5, 155]}, {"kind": "brute", "at": [0, 162], "looks": [180, 220]}, {"kind": "archer", "at": [6, 164]}, {"kind": "warrior", "at": [-6, 161], "beat": [[-7, 158], [-3, 164]]}]},
         {"type": "talk", "id": "t_gate", "title": "Before the Gate", "goal": "Talk to Chapala at the old gate", "area": [0, 170, 6], "entry": [0, 166], "main": True, "say": "gate", "after": "gate"},
         {"type": "talk", "id": "t_seal", "title": "The Seal", "goal": "Look at what he left behind", "area": [0, 194, 9], "entry": [0, 190], "main": True, "say": "seal", "after": "boss"}],
     "boss": {"file": "vikata", "at": [0, 194], "burnt": 16, "ring": 14.6, "wake": 12, "lamp": "smoke", "goal": "Defeat Vikata", "when": ["said:gate"], "calls": "Vikata calls his warriors", "calls_none": "Vikata calls, and nobody comes"},
@@ -86,7 +86,7 @@ d = {
 d["journey"] = [
     {"do": "done:tree", "goal": "Watch"}, {"do": "said:meet", "goal": "Talk to Chapala", "at": [1.6, 2]}, {"do": "done:road", "goal": "Drive the rakshasas off the road"},
     {"do": "done:rows", "goal": "Lead the water to the burning trees"}, {"do": "lamp:shrine", "goal": "Light the lamp at the old shrine"}, {"do": "said:wall", "goal": "Look for Chapala in the west", "at": [-28, 112]},
-    {"do": "done:watchers", "goal": "Free the three scouts, unseen"}, {"do": "done:back", "goal": "Go back to Chapala"}, {"do": "camp:gate", "goal": "Clear the way to the gate"},
+    {"do": "done:watchers", "goal": "Free the three scouts, unseen"}, {"do": "done:back", "goal": "Go back to Chapala"}, {"do": "done:gate", "goal": "Clear the way to the gate"},
     {"do": "said:gate", "goal": "Talk to Chapala", "at": [-2.4, 169]}, {"do": "camp:boss", "goal": "Defeat Vikata"}, {"do": "said:seal", "goal": "Look at what he left behind", "at": [0, 194]}]
 
 
@@ -100,7 +100,7 @@ story = {
         {"when": ["done:tree", "!said:meet"], "at": [1.6, 2.4], "yaw": 205, "there": True},
         {"when": ["done:rows", "!done:watchers"], "at": [-28.5, 112], "yaw": 60},
         {"when": ["done:watchers", "!done:back"], "at": [-18.4, 103], "yaw": 290},
-        {"when": ["camp:gate", "!said:gate"], "at": [-2.4, 169.5], "yaw": 190},
+        {"when": ["done:gate", "!said:gate"], "at": [-2.4, 169.5], "yaw": 190},
         {"when": ["camp:boss", "!said:seal"], "at": [-2.6, 190], "yaw": 40}],
         "laghu": [{"when": ["done:watchers", "!done:back"], "at": [-24, 109], "yaw": 160}]},
     "talks": [
@@ -120,7 +120,7 @@ story = {
             chapala: I know you can. But if they see you coming, they'll kill the boys first.
             angada: Then I won't let them see me. Stay here.
             chapala: If I hear Laghu scream, I'm coming in.""")},
-        {"id": "gate", "who": "chapala", "when": ["camp:gate", "!said:gate"], "lines": lines("""
+        {"id": "gate", "who": "chapala", "when": ["done:gate", "!said:gate"], "lines": lines("""
             chapala: The one who leads them is behind this gate. His name is Vikata. I threw my spear at him, and it went through him as if he were smoke.
             angada: Then how do I hurt him?
             chapala: Wait until he swings his axe. He has to be solid for that. Hit him then.""")},

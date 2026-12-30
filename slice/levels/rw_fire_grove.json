@@ -623,68 +623,6 @@
    ]
   }
  ],
- "camps": [
-  {
-   "id": "gate",
-   "at": [
-    0,
-    157
-   ],
-   "burnt": 11,
-   "guards": [
-    {
-     "kind": "warrior",
-     "at": [
-      -4,
-      153
-     ]
-    },
-    {
-     "kind": "scout",
-     "at": [
-      5,
-      155
-     ]
-    },
-    {
-     "kind": "brute",
-     "at": [
-      0,
-      162
-     ],
-     "looks": [
-      180,
-      220
-     ]
-    },
-    {
-     "kind": "archer",
-     "at": [
-      6,
-      164
-     ]
-    },
-    {
-     "kind": "warrior",
-     "at": [
-      -6,
-      161
-     ],
-     "beat": [
-      [
-       -7,
-       158
-      ],
-      [
-       -3,
-       164
-      ]
-     ]
-    }
-   ],
-   "beaten": "The way to the gate is open"
-  }
- ],
  "tasks": [
   {
    "type": "scene",
@@ -2035,6 +1973,74 @@
    "after": "watchers"
   },
   {
+   "type": "fight",
+   "id": "gate",
+   "title": "The Camp before the Gate",
+   "goal": "Clear the way to the gate",
+   "area": [
+    0,
+    157,
+    12
+   ],
+   "entry": [
+    2,
+    143
+   ],
+   "main": true,
+   "after": "back",
+   "guards": [
+    {
+     "kind": "warrior",
+     "at": [
+      -4,
+      153
+     ]
+    },
+    {
+     "kind": "scout",
+     "at": [
+      5,
+      155
+     ]
+    },
+    {
+     "kind": "brute",
+     "at": [
+      0,
+      162
+     ],
+     "looks": [
+      180,
+      220
+     ]
+    },
+    {
+     "kind": "archer",
+     "at": [
+      6,
+      164
+     ]
+    },
+    {
+     "kind": "warrior",
+     "at": [
+      -6,
+      161
+     ],
+     "beat": [
+      [
+       -7,
+       158
+      ],
+      [
+       -3,
+       164
+      ]
+     ]
+    }
+   ]
+  },
+  {
    "type": "talk",
    "id": "t_gate",
    "title": "Before the Gate",
@@ -2156,7 +2162,7 @@
    "goal": "Go back to Chapala"
   },
   {
-   "do": "camp:gate",
+   "do": "done:gate",
    "goal": "Clear the way to the gate"
   },
   {
