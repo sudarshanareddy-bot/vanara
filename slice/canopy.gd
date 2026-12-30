@@ -37,7 +37,7 @@ func setup(level: SliceLevel) -> void:
 	add_child(_mark)
 	_prey = _mark.duplicate()
 	_prey.material_override = _light.duplicate()
-	_prey.material_override.set_shader_parameter("tint", Color(1.0, 0.42, 0.30))
+	_prey.material_override.set_shader_parameter("light", Color(1.0, 0.42, 0.30))
 	add_child(_prey)
 	RenderingServer.global_shader_parameter_set("crown_at", Vector4())
 	RenderingServer.global_shader_parameter_set("crown_give", Vector4())
