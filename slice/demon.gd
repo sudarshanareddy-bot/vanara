@@ -41,6 +41,8 @@ var beat: Array = [] ## two places a guard walks between
 var stars: Node3D ## round his head while he is dazed
 var glanced := false ## the last blow only caught him on its way to another
 var seized := false ## held by Angada: he moves the body now
+var at_mercy := false ## a clean parry: he may be finished at once
+var _glinted := false ## his weapon has flashed before this blow
 var tired := false ## his club is stuck: a longer moment to hit him
 var poise := 0.0 ## Vikata's balance: heavy blows wear it down
 var fly := Vector3.ZERO ## speed while a blow carries him through the air
@@ -790,6 +792,9 @@ func tick(dt: float) -> void:
 				turn_towards(to_hero, dt, 4.0 if heavy() else 9.0)
 			play_clip("idle", 0.15)
 			_flare(clampf(st_t / _windup(), 0, 1))
+			if not _glinted and st_t >= _windup() - SliceParry.lead() and parries():
+				_glinted = true
+				SliceParry.glint(self)
 			if arrow:
 				_nock(hero)
 			if telegraph:
@@ -809,6 +814,13 @@ func tick(dt: float) -> void:
 				tired = false
 				stop_action()
 				_set_state("chase")
+		"opened": # his blow was turned aside: he reels, and sinks on one knee
+			_flare(0.0)
+			if st_t > (2.3 if at_mercy else 1.7):
+				at_mercy = false
+				stop_action()
+				_set_state("chase")
+				cd = randf_range(0.5, 1.0)
 		"exposed":
 			play_clip("Dizzy", 0.15)
 			if st_t > (2.6 if _broken else 1.8):
@@ -1136,7 +1148,29 @@ func _strike(to_hero: Vector3, dist: float) -> void:
 		if is_instance_valid(lured):
 			level.gifts.lure_hit(dmg)
 			return
-		hero.take_hit(dmg * (1.25 if enraged else 1.0) * level.fury_of(group), global_position)
+		if parries() and hero.parry.meets(self):
+			return
+		var had := hero.hp
+		if hero.take_hit(dmg * (1.25 if enraged else 1.0) * level.fury_of(group), global_position) and parries():
+			hero.parry.struck_by(self, had - hero.hp)
+
+
+## Can the blow he is drawing back for be parried? A slam, a stone or a spell cannot.
+func parries() -> bool:
+	return melee() and not move_name in ["slam", "throw", "kick"] and group != "boss"
+
+
+## Angada has turned his blow aside.
+func turned_aside(clean: bool, from: Vector3) -> void:
+	_leave_ground_marks()
+	at_mercy = clean and not heavy() and not look.has("friend")
+	_set_state("opened")
+	cd = 1.0
+	var away := (global_position - from) * Vector3(1, 0, 1)
+	if away.length() > 0.01:
+		facing = atan2(-away.x, -away.z)
+		_slide = away.normalized() * (2.0 if heavy() else 8.0)
+	play_action("Boss_Reel", 1.3 if at_mercy else 1.7, 0.03)
 
 
 func hero_hit(amount: float) -> void:
@@ -1166,6 +1200,7 @@ func blink() -> void:
 
 func _set_state(s: String) -> void:
 	state = s
+	_glinted = false
 	st_t = 0.0
 	_been_at = Vector3.INF
 	_been_t = 0.0
@@ -1668,7 +1703,7 @@ func take_hit(amount: float, from: Vector3, power := 1.0, effect := "", wear := 
 		amount *= 1.5 # caught unawares
 		known = from
 		rouse()
-	if state == "exposed":
+	if state in ["exposed", "opened"]:
 		amount *= 1.7
 	elif state in ["pinned", "launched", "down"]:
 		amount *= 1.25

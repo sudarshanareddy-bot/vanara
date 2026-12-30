@@ -63,6 +63,7 @@ be changed under Settings, Controls.
                      of the right stick takes the next one
   Jump ............. Space / A   (again in the air for a double jump)
   Climb ............ run or jump at any tree, cliff or ruin
+  Parry ............ Z or the side mouse button / LB   (when his weapon flashes)
   Dodge ............ Shift / B   (at the last moment, time slows)
   Diving slam ...... left click while in the air
   Crouch ........... Ctrl / press the left stick

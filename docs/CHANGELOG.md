@@ -2,6 +2,16 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
+## Not in a build yet, 30 December: the parry, and difficulty
+Reddy: a parry with the satisfaction of Sekiro's but easy to time, chained attacks, and a difficulty setting.
+- PARRY (`slice/parry.gd`): Z or the side mouse button, LB on the controller. A rakshasa's weapon flashes white; any press from the flash until the blow lands turns it aside. Pressed close to the blow it is a clean one: he sinks on one knee and can be finished at once with [Interact]. After any parry the next light blow hits 1.7 times as hard and carries the combo on; the heavy one throws him into the air.
+- Forgiving: a press a tenth of a second too late still counts; held, the button blocks three quarters of a blow. A slam (ring on the ground), thrown stones, arrows and spells cannot be parried, only blocked or dodged.
+- CHAINS: once a foe is dead, in the air or on the ground, the next blow reaches 2.6 m further, to the next foe. A finisher asked for in the middle of a blow comes right after it; before, the press was lost.
+- DIFFICULTY (`slice/difficulty.gd`): Settings, Help and comfort: Easy, Normal, Hard; time to parry, how hard they hit, how much they endure.
+- `parry.met(foe, clean)` is a signal a level can listen to. The camera no longer jumps when it leans in at a blow.
+- Not yet: bosses, arrows sent back, two thrusts in a row, a sound of its own.
+- Check: `tools/check.sh fight`. Film: `--slice-fight scene=chain|parry`.
+
 ## 0.51.0, "Falling Water 1", 29 December: The Falling Water
 - NEW LEVEL, The Falling Water (chapter 5, Varuna's rain), between The Sage's Curse and The Sleeping Asura. A dead waterfall in six steps; Angada mends the way of the water from below, and at the end the whole river comes down to the search party. Written by `tools/builder_levels/falling_water.py`.
 - He can climb everything, so every task asks for the water, never for him. Rain on the search party itself is lost: the cursed ground drinks it (`thirsty` on a basin or bed; the game says so).

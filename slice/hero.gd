@@ -77,6 +77,7 @@ static var new_look := true
 var look: AngadaLook
 var _last_facing := 0.0
 var mover: SliceMover
+var parry := SliceParry.new(self) ## turns a blow aside (parry.gd)
 var _dive_streak := 0.0 ## how long the streak of a leaping strike still hangs in the air once he is down
 var land_lock := 0.0 ## a heavy landing roots him for a moment
 var shadow: MeshInstance3D ## shows where he will come down
@@ -303,6 +304,7 @@ func tick(dt: float) -> void:
 		return
 	invuln = maxf(0.0, invuln - dt)
 	focus = maxf(0.0, focus - dt)
+	parry.tick(dt)
 	dodge_cd = maxf(0.0, dodge_cd - dt)
 	power_cd = maxf(0.0, power_cd - dt)
 	land_lock = maxf(0.0, land_lock - dt)
@@ -403,6 +405,8 @@ func tick(dt: float) -> void:
 		want = lunge + move * SPEED * (0.3 if mv.get("shape", "") == "shot" else 0.08)
 	elif land_lock > 0.0:
 		want = Vector3.ZERO
+	elif parry.waiting():
+		want *= 0.25
 	var deep: float = level.world.water_over(mover.pos) if mover.state == "ground" else 0.0
 	if deep > 0.12: # the water holds his legs back, the more the deeper it is
 		want *= lerpf(1.0, 0.42, smoothstep(0.12, 0.85, deep))
@@ -446,6 +450,12 @@ func _buttons(move: Vector3, dt: float) -> void:
 	SliceKeys.idle["s_trap"] = level.bag.traps().is_empty()
 	if level.loose.buttons(self, move):
 		return
+	if _finish_wish > 0.0:
+		_finish_wish -= dt
+		if not (attacking() and not hit_done) and _stunned():
+			_finish_wish = 0.0
+			_begin_finish(_stunned())
+			return
 	if Input.is_action_just_pressed("s_jump"):
 		jump(move)
 	if Input.is_action_just_pressed("s_interact") and _act():
@@ -459,6 +469,8 @@ func _buttons(move: Vector3, dt: float) -> void:
 	if Input.is_action_just_pressed("s_hang"):
 		tail_hang(move)
 	var aims: bool = level.gifts.aiming() # the mouse belongs to a god's power now
+	if Input.is_action_just_pressed("s_parry"):
+		parry.press()
 	if not aims and (Input.is_action_just_pressed("s_attack") or (Input.is_action_pressed("s_attack") and mover.grounded() and not attacking())):
 		start_attack()
 	if not aims and Input.is_action_just_pressed("s_heavy"):
@@ -478,6 +490,7 @@ func _buttons(move: Vector3, dt: float) -> void:
 		dodge(move if move.length() > 0.1 else forward())
 
 
+var _finish_wish := 0.0 ## a finisher asked for in the middle of a blow
 var _said := "" ## the hint he gave himself last
 
 
@@ -762,7 +775,7 @@ func _tick_tail(dt: float) -> void:
 
 ## Light or heavy. In the air it is a dive; hanging or perched, the sling still works.
 func start_attack(heavy := false) -> void:
-	if level.loose.held:
+	if level.loose.held or parry.keeps(heavy):
 		return
 	if dead or land_lock > 0.0 or not finishing.is_empty():
 		return
@@ -814,6 +827,9 @@ func start_attack(heavy := false) -> void:
 		_begin_move(SliceMoves.KIT[weapon].dash, true)
 		return
 	combo_i = 0
+	if parry.answer(heavy) != "":
+		_begin_move(parry.answer(heavy))
+		return
 	_begin_move(SliceMoves.KIT[weapon].heavy if heavy else SliceMoves.KIT[weapon].light[0])
 
 
@@ -872,6 +888,9 @@ func _begin_move(id: String, keep_aim := false) -> void:
 		if a.length() > 0.2:
 			aim = a.normalized()
 	var reach: float = mv.get("range", 2.0)
+	if finishing.is_empty() and mv.get("lunge", 0.0) > 0.0 and parry.stride(target) > 0.0: # on to the next one
+		mv = mv.duplicate()
+		mv.lunge += parry.stride(target)
 	if finishing.is_empty() and level.mark.on(): # only the one he has marked
 		var gap: float = level.mark.foe.position.distance_to(position) - level.mark.foe.radius
 		target = level.mark.foe if gap < reach + mv.get("lunge", 0.0) + 0.6 else null
@@ -1055,7 +1074,7 @@ func _land_blow() -> void:
 		level.devotion.hurl(self, c)
 		return
 	level.bag.better(c, weapon)
-	c.dmg *= strong * (1.5 if focus > 0.0 else 1.0)
+	c.dmg *= strong * (1.5 if focus > 0.0 else 1.0) * parry.bite()
 	c.charge = charge
 	if c.shape == "shot":
 		_shoot(c)
@@ -1201,6 +1220,7 @@ func _near_things() -> void:
 ## True when E was used up here.
 func _act() -> bool:
 	if attacking() and not hit_done:
+		_finish_wish = 0.45 # once this blow has landed
 		return false
 	var prey: SliceDemon = _stunned()
 	if prey:
@@ -1292,7 +1312,7 @@ func _stunned() -> SliceDemon:
 		return null
 	var best: SliceDemon = null
 	for d in level.demons:
-		if is_instance_valid(d) and not d.dead and d.state == "stunned" and d.position.distance_to(position) < 3.6 + d.radius:
+		if is_instance_valid(d) and not d.dead and (d.state == "stunned" or d.state == "opened" and d.at_mercy) and d.position.distance_to(position) < 3.6 + d.radius:
 			if best == null or d.position.distance_to(position) < best.position.distance_to(position):
 				best = d
 	return best
@@ -1609,6 +1629,7 @@ func dodge(dir: Vector3) -> void:
 	if dodge_cd > 0.0 or not mover.grounded():
 		return
 	_end_attack()
+	parry.drop()
 	uproot = {}
 	level.grove.stop(self)
 	land_lock = 0.0
@@ -1685,6 +1706,11 @@ func take_hit(dmg: float, from: Vector3, magic := false) -> bool:
 	var firm: bool = level.devotion.has("stance") and mover.grounded() and velocity_flat() < 0.6
 	if firm:
 		dmg *= 0.65
+	dmg *= SliceDifficulty.of("hurts")
+	if parry.softens() < 1.0: # behind his weapon
+		hp -= minf(dmg * parry.softens(), hp - 1.0)
+		parry.blocks(from)
+		return true
 	hp -= dmg
 	if hp <= 0.0 and not _rose and level.devotion.has("sanjeevani"):
 		_rise_again()
