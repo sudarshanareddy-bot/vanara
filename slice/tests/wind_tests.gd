@@ -33,11 +33,15 @@ func run(from: Node, level: SliceLevel) -> void:
 			_every = int(a.substr(6))
 		if a.begins_with("only="):
 			only = a.substr(5)
-	for part: String in ["gust", "lift", "logs", "steady", "whirl"]:
+	for part: String in _parts():
 		if only == "" or part in only.split(","):
 			_for = part
 			_n = 0
 			await call("_" + part)
+
+
+func _parts() -> Array:
+	return ["gust", "lift", "logs", "steady", "whirl"]
 
 
 func wait(secs: float) -> void:
@@ -148,6 +152,7 @@ func _logs() -> void:
 		lv.stand_at(Vector3(3, 0, 18))
 	await blow(Vector3(0, 0, 26))
 	t._check(await until(func(): return a.on, 6.0), "from behind it falls across (lean %.2f of %.2f)" % [a._lean, a._bent])
+	lv.stand_at(Vector3(4, 0, 27)) # they follow only somebody who stays near
 	t._check(await until(func(): return bears.all_at() >= 3, 75.0), "all of them come over the trunk (%s)" % [bears.walkers.map(func(q): return [q.leg, q.v.position.round()])])
 	lv.stand_at(Vector3(3, 0, 45))
 	await wait(1.0)
@@ -157,6 +162,7 @@ func _logs() -> void:
 	var some := bears.walkers.filter(func(q): return q.leg >= 4).size()
 	t._check(some >= 2 and some < 7, "one gust brings a few over (%d)" % some)
 	t._check(not b.on or b.load > 0, "then it rises")
+	lv.stand_at(Vector3(3, 0, 45))
 	for i in 6:
 		if bears.all_at() >= 5:
 			break

@@ -42,7 +42,7 @@ func tick(dt: float) -> void:
 		return
 	_breath -= dt
 	_round += dt
-	var near := h.position.distance_to(at) < d.r + (3.0 if _i >= 0 else 0.0)
+	var near: bool = h.position.distance_to(at) < d.r + (3.0 if _i >= 0 else 0.0)
 	_leaves(h.position if _i >= 0 else at, dt)
 	if not near or not h.mover.grounded() and _i < 0:
 		return

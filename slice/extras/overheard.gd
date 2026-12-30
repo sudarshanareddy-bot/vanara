@@ -24,7 +24,7 @@ func begin() -> void:
 func tick(dt: float) -> void:
 	_t -= dt
 	var h := lv.hero
-	var fight := lv.demons.any(func(e): return is_instance_valid(e) and not e.dead and not e.unaware() and e.state != "dormant" and e.position.distance_to(h.position) < 16.0)
+	var fight: bool = lv.demons.any(func(e): return is_instance_valid(e) and not e.dead and not e.unaware() and e.state != "dormant" and e.position.distance_to(h.position) < 16.0)
 	if fight:
 		return
 	if _t <= 0.0 and not _queue.is_empty():
