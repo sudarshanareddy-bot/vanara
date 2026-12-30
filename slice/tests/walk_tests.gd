@@ -135,8 +135,9 @@ func _gift() -> void:
 
 func _steer(p: Vector3) -> void:
 	var v := (p - h.position) * Vector3(1, 0, 1)
-	var right := v.normalized().dot(Vector3(-1, 0, 1).normalized())
-	var up := v.normalized().dot(Vector3(1, 0, 1).normalized())
+	var dir := v.normalized() # in the meaning the keys have at this moment (camera areas turn them)
+	var right := dir.dot(lv.views.right())
+	var up := dir.dot(lv.views.ahead())
 	_stop()
 	if v.length() > 0.3:
 		Input.action_press("s_right" if right > 0 else "s_left", absf(right))

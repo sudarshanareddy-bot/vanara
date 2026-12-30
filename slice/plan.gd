@@ -13,7 +13,7 @@ const FORMAT := 1
 const FIRST := {
 	"format": 1, "id": "", "name": "A new level", "kicker": "", "intro": "", "chapter": -1, "number": 0, "source": "", "goal": "Find the way",
 	"seed": 1, "land": {"middle": [0, 40], "half": [46, 60]}, "start": [0, 0],
-	"trail": [], "hills": [], "rises": [], "stacks": [], "channels": [], "ponds": [], "burnt": [], "meadows": [], "groves": [],
+	"trail": [], "hills": [], "rises": [], "mounts": [], "climbs": [], "slick": [], "limits": [], "keeps": [], "extras": [], "grown": {}, "stacks": [], "channels": [], "ponds": [], "burnt": [], "meadows": [], "groves": [],
 	"trees": [], "boughs": [], "hides": [], "rocks": [], "burning": [], "palms": [], "great": [],
 	"buildings": [], "ruins": [], "fallen": [], "stakes": [],
 	"lamps": [], "stones": [], "allies": [], "camps": [], "tasks": [], "boss": {}, "ending": {}, "animals": [], "story": "", "places": [],
@@ -27,7 +27,7 @@ const BOSS := {"file": "vikata", "at": [0, 0], "burnt": 17.0, "ring": 14.6, "wak
 	"calls": "He calls his warband", "calls_none": "He calls, and nobody comes", "returns": []}
 
 ## Rakshasas by the names people use, and what the code calls them.
-const RAKSHASAS := {"warrior": "grunt", "scout": "scout", "archer": "archer", "brute": "bruiser", "sorcerer": "spy", "ghoul": "ghoul", "sparrer": "sparrer"}
+const RAKSHASAS := {"warrior": "grunt", "scout": "scout", "archer": "archer", "brute": "bruiser", "sorcerer": "spy", "ghoul": "ghoul", "sparrer": "sparrer", "shield": "shield", "captain": "captain", "stalker": "stalker"}
 
 static var dir := "user://levels/" ## where the editor keeps levels
 
@@ -48,6 +48,7 @@ var boss := {} ## empty when nobody waits at the end
 var boss_at := Vector3.ZERO
 var ring := 0.0
 var groves: Array = [] ## {below, trees: [[kind, chance summed up]]}
+var extras: Array = [] ## the mechanics only this level has (extra.gd), once level.gd has made them
 var realm := {} ## what kind of land it is (realm.gd)
 var trouble := "" ## why it could not be read, in plain words
 

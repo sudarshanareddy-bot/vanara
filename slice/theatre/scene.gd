@@ -422,6 +422,15 @@ func _carried(f: Node3D, n: Dictionary, dt: float) -> void:
 	var k_ := smoothstep(0.0, float(n.get("within", 0.35)), n.came[1])
 	f.global_transform = to if k_ >= 1.0 else Transform3D(to.basis, (n.came[0] as Transform3D).origin.lerp(to.origin, k_))
 
+## Does he kneel with both hands before himself? Then he holds them joined.
+func _folds(id: String, n: Dictionary) -> bool:
+	if n.get("kneel", 0) <= 0 or n.get("hands", {}).size() < 2:
+		return false
+	for side in n.hands:
+		if not n.hands[side] is Array or n.hands[side][0] is not String or n.hands[side][0] != id:
+			return false
+	return true
+
 
 ## Where a joint is once every hand and foot has been put in its place.
 func _bone(id: String, bone: String) -> Vector3:
@@ -791,7 +800,8 @@ func _acts(id: String, f: Node3D, n: Dictionary, k: float, dt: float) -> void:
 			_kneels(f, smoothstep(0.0, 1.0, n.down))
 		else:
 			l.sink = move_toward(l.sink, float(n.get("sink", 0.0)), dt * 0.8)
-		l.bend = move_toward(l.bend, float(n.get("bend", 0.0)), dt * 0.8)
+		var folded := _folds(id, n)
+		l.bend = move_toward(l.bend, minf(float(n.get("bend", 0.0)), 0.2 if folded else 9.0), dt * 0.8)
 		l.look_up = move_toward(l.look_up, float(n.get("raise", 0.0)), dt)
 		if n.get("hands") is String:
 			n.hands = _grips(String(n.hands).get_slice(":", 0), String(n.hands).get_slice(":", 1))
@@ -802,6 +812,12 @@ func _acts(id: String, f: Node3D, n: Dictionary, k: float, dt: float) -> void:
 				var dir := func(what: String) -> Vector3:
 					return own * Vector3(o[what][0], o[what][1], o[what][2]) if o.has(what) else Vector3.ZERO
 				l.aim("hand." + side, _where(o.at), float(o.get("firm", 1.0)), dir.call("pole"), dir.call("skin"), dir.call("along"), float(o.get("grab", 0.5)))
+				continue
+			if folded: # palm to palm before his face, the elbows low, so that everybody sees what he means
+				var own := Basis(Vector3.UP, f.global_rotation.y)
+				var out := Vector3(1.0 if side == "L" else -1.0, 0, 0)
+				var palm := _bone(id, "DEF-head") + own * (out * 0.012 + Vector3(0, -0.03, 0.25)) * f.global_basis.y.length()
+				l.aim("hand." + side, palm, 1.0, own * (out * 0.8 + Vector3.DOWN), own * out, own * Vector3(0, 1.0, 0.25), 0.05)
 				continue
 			var to := _where(n.hands[side])
 			if n.get("kneel", 0) > 0: # one who kneels folds his hands before his face at most, never over his head

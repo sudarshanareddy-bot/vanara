@@ -29,6 +29,11 @@ var action := "" ## one-shot clip currently playing (attack, hit, roll, death)
 var action_left := 0.0
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_READY:
+		add_to_group("bodies") # SliceDrawn sets their soles on the ground
+
+
 func load_model(path: String, scale_v: float) -> void:
 	model = (load(path) as PackedScene).instantiate()
 	if path == AnimLib.BASE:
@@ -121,7 +126,7 @@ func tick_common(dt: float) -> void:
 		if action_left <= 0.0 and not dead:
 			action = ""
 	if _flash > 0.0:
-		_flash = maxf(0.0, _flash - dt * 9.0)
+		_flash = maxf(0.0, _flash - dt * 7.0)
 		flash_mat.set_shader_parameter("amount", _flash)
 		if _flash <= 0.0:
 			_lit(false)

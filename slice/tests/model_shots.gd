@@ -9,6 +9,7 @@ var cell := 320
 var every := 4
 var to := "/tmp"
 var dist := 3.3
+var pitch := 0.22
 var angles := [35.0, 215.0]
 var film := false
 var other: Node3D ## whom the camera looks at, if not the hero
@@ -67,7 +68,7 @@ func _process(_dt: float) -> void:
 	if is_instance_valid(other): # somebody else is looked at
 		a = other.global_rotation.y + deg_to_rad(angles[(n / every) % angles.size()])
 		mid = other.global_position + Vector3(0, 1.1, 0)
-	lv.cam.look_at_from_position(mid + Vector3(sin(a), 0.22, cos(a)) * dist, mid)
+	lv.cam.look_at_from_position(mid + Vector3(sin(a), pitch, cos(a)) * dist, mid)
 	lv.cam.fov = 45.0
 
 
@@ -82,6 +83,8 @@ func _frame(d: Vector3) -> void:
 			Input.action_press(p[0], p[1])
 		else:
 			Input.action_release(p[0])
+	var shown := film or n % every == 0 or "drawn" in OS.get_cmdline_user_args() # "drawn": every frame, for particles
+	RenderingServer.render_loop_enabled = shown
 	await get_tree().process_frame
 	if film or n % every == 0:
 		await RenderingServer.frame_post_draw
@@ -314,6 +317,36 @@ func _carrying() -> void:
 		lv.loose.held = null
 		lv.loose.all.erase(th)
 		th.node.queue_free()
+
+
+## The mace on his back while his hands are full: does it lie against him, standing, running, crouching?
+func _back() -> void:
+	angles = [150.0, 215.0, 90.0]
+	dist = 2.4
+	every = 6
+	await _spot()
+	lv.loose.lift(h, lv.loose.cargo("jar", "jar", h.position + Vector3(0, 0, 0.9), 0.75))
+	await _hold(Vector3.ZERO, 0.9)
+	await _hold(Vector3(0, 0, 1), 1.0)
+
+
+## spots=x_y_z/x_y_z: he stands there, first as the solid shapes have him, then
+## with his soles set on what is drawn, then he walks on.
+func _soles() -> void:
+	angles = [100.0]
+	pitch = 0.75
+	every = 9
+	await _spot()
+	for q in "".join(Array(OS.get_cmdline_user_args()).filter(func(a): return a.begins_with("spots="))).substr(6).split("/"):
+		var v := q.split_floats("_")
+		h.position = Vector3(v[0], v[1] + 0.05, v[2])
+		h.mover.pos = h.position
+		var soles := h.skel.get_node("Soles") as SliceSoles
+		for on in [false, true]:
+			soles.active = on
+			await _hold(Vector3.ZERO, 0.7)
+		print("SOLES %s at %s: %s, tipped %s" % [q, h.position, soles._off, soles._tip])
+		await _hold(Vector3(0, 0, 1), 0.5)
 
 
 ## The first talk of the level: do they look each other in the face?

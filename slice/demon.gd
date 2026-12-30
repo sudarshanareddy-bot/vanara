@@ -42,7 +42,19 @@ var stars: Node3D ## round his head while he is dazed
 var glanced := false ## the last blow only caught him on its way to another
 var seized := false ## held by Angada: he moves the body now
 static var doubles := 0.3 ## how often a warrior strikes twice in a row
-var _again := false ## his second blow is still to come
+var _again := false ## another blow of his is still to come
+var _more := 0 ## and how many after it
+var shield_left := 0 ## what the special kinds need: ranks.gd
+var pouncing := false
+var lookout := false ## he watches the treetops: treewatch.gd
+var may_look := true
+var strolls := true ## he may go off alone for a moment
+var stroll := {}
+var ward_cd := 1.5
+var ward_on: SliceDemon ## the one this sorcerer protects
+var warded_by: SliceDemon
+var ward_line: MeshInstance3D
+var ward_veil: MeshInstance3D
 var at_mercy := false ## a clean parry: he may be finished at once
 var _glinted := false ## his weapon has flashed before this blow
 var tired := false ## his club is stuck: a longer moment to hit him
@@ -195,6 +207,7 @@ func _new_look() -> void:
 			var mat := m.get_surface_override_material(s) as ShaderMaterial
 			if mat and (flat or mat.shader.resource_path.ends_with("gear.gdshader")):
 				gear.append(mat)
+	shield_left = SliceRanks.SHIELD_HOLDS if look.has("shields") else 0
 	max_hp = look.hp * SliceMoves.strength(kind, "health")
 	speed = look.speed + (randf() * 0.4 if melee() else 0.0)
 	dmg = look.dmg * SliceMoves.strength(kind, "damage")
@@ -643,7 +656,11 @@ func tick(dt: float) -> void:
 			if st_t > 3.5:
 				_set_state("chase")
 		"guard":
-			if not beat.is_empty():
+			if not stroll.is_empty():
+				SliceTreeWatch.strolling(self, dt)
+			elif lookout and beat.is_empty():
+				level.treewatch.watch_trees(self, dt)
+			elif not beat.is_empty():
 				_walk_beat(dt)
 			else:
 				play_clip("idle")
@@ -691,8 +708,11 @@ func tick(dt: float) -> void:
 				position = b
 				fall = 0.0
 				stop_action()
-				SliceFx.burst(level, position + Vector3(0, 0.1, 0), "dust", Vector3.UP, 0.8)
-				_set_state("chase")
+				if pouncing:
+					SliceRanks.lands(self)
+				else:
+					SliceFx.burst(level, position + Vector3(0, 0.1, 0), "dust", Vector3.UP, 0.8)
+					_set_state("chase")
 		"emerge":
 			model.position.y = lerpf(-2.0, 0.0, clampf(st_t / 0.8, 0, 1))
 			play_clip("idle")
@@ -779,9 +799,11 @@ func tick(dt: float) -> void:
 					play_clip("walk", 0.2, -1.0)
 				else:
 					play_clip("idle", 0.2)
-				if cd <= 0.0 and dist < reach + 0.2:
+				if SliceRanks.may_pounce(self, dist):
+					SliceRanks.crouch(self)
+				elif cd <= 0.0 and dist < reach + 0.2:
 					# never more than two (three where the alarm is up), so that a crowd can be read
-					if melee() and level.attackers() >= level.at_once(group):
+					if melee() and (level.attackers() >= level.at_once(group) or level.just_began(self)):
 						cd = randf_range(0.2, 0.5)
 					elif melee() and _in_vain(hero):
 						pass # the moment Angada is done, he strikes
@@ -806,7 +828,8 @@ func tick(dt: float) -> void:
 				_strike(to_hero, dist)
 		"strike":
 			if _again and st_t > 0.3: # the second one follows at once, with a warning of its own
-				_again = false
+				_again = _more > 0
+				_more -= 1
 				_set_state("windup")
 				_attack_clip(_another_blow())
 			elif st_t > 0.45:
@@ -878,15 +901,15 @@ func _harries(dt: float, dist: float, above: float) -> bool:
 
 ## A blow from one of Angada's companions. It hurts, and may turn him on them.
 ## They leave the last blow to Angada: the first that would kill only dazes.
-func ally_hit(by: SliceWard, amount: float, from: Vector3, power := 1.0, effect := "") -> void:
+func ally_hit(by: SliceWard, amount: float, from: Vector3, power := 1.0, effect := "", ends := false) -> void:
 	if dead or state in ["dormant", "emerge", "blink"]:
 		return
-	if amount >= hp and not _was_stunned and not kind in ["brute", "spy"]:
+	if amount >= hp and not ends and not _was_stunned and not kind in ["brute", "spy"]:
 		amount = maxf(hp - 1.0, 0.0)
 	var vexed := _vexed
 	take_hit(amount, from, power, effect, 3.0)
 	_vexed = vexed # it was not Angada
-	if randf() < 0.6:
+	if by and randf() < 0.6:
 		hate(by, randf_range(4.0, 7.0))
 
 
@@ -951,7 +974,7 @@ func _trace() -> void:
 		if not now:
 			return
 		_streak = SliceStreak.along(arms.R)
-		_streak.colour = Color(1.0, 0.34, 0.2)
+		_streak.colour = SliceStreak.DANGER
 	_streak.on = now and visible and not dead
 
 
@@ -989,6 +1012,7 @@ func _came_down(speed: float) -> void:
 
 
 func _spy_move(to_hero: Vector3, dist: float, dt: float) -> void:
+	SliceRanks.ward(self, dt)
 	turn_towards(to_hero, dt, 8.0)
 	var want := 0.0
 	var near := 6.0 if kind == "spy" else 7.5
@@ -1049,8 +1073,9 @@ func _choose_attack(dist: float) -> void:
 	if heavy() and randf() < 0.35:
 		_start_slam()
 		return
+	_more = int(look.get("combo", 1)) - 2
 	move_name = "sweep_r" if heavy() else "claw"
-	_again = kind == "grunt" and not look.is_empty() and randf() < doubles
+	_again = kind == "grunt" and not look.is_empty() and randf() < doubles or _more >= 0
 	_set_state("windup")
 	if not look.is_empty():
 		_attack_clip(_another_blow())
@@ -1107,7 +1132,11 @@ func _strike(to_hero: Vector3, dist: float) -> void:
 		SliceParry.glint(self)
 		level.audio.play_at("swing1", global_position, -6.0, 0.9)
 		return
-	cd = randf_range(0.9, 1.6) * (0.75 if enraged else 1.0) / level.fury_of(group)
+	cd = randf_range(0.9, 1.6) * (0.75 if enraged else 1.0) * SliceRanks.pause(self) / level.fury_of(group)
+	if move_name == "pounce":
+		_start_leap(target_pos)
+		pouncing = true
+		return
 	if move_name == "kick":
 		move_name = "cast"
 		cd = randf_range(0.6, 1.0)
@@ -1166,7 +1195,7 @@ func _strike(to_hero: Vector3, dist: float) -> void:
 
 ## Can the blow he is drawing back for be parried? A slam, a stone or a spell cannot.
 func parries() -> bool:
-	return melee() and not move_name in ["slam", "throw", "kick"] and group != "boss"
+	return melee() and not move_name in ["slam", "throw", "kick", "pounce"] and group != "boss"
 
 
 ## Angada has turned his blow aside.
@@ -1236,6 +1265,8 @@ func blink() -> void:
 
 func _set_state(s: String) -> void:
 	state = s
+	if s != "guard":
+		stroll = {}
 	_glinted = false
 	st_t = 0.0
 	_been_at = Vector3.INF
@@ -1287,9 +1318,7 @@ func _notices(dist: float, above: float, hunting: bool) -> float:
 	var slow := 1.0
 	if h.in_crown():
 		# among the leaves of a tree: they seldom look up until they hunt him
-		if not hunting and state != "search" or above < 1.0:
-			return 0.0
-		far = 11.0 if hunting else 6.0
+		return SliceTreeWatch.notices(self, dist, above, hunting)
 	elif above > 2.2:
 		far *= 0.55
 	if h.crouching:
@@ -1695,7 +1724,7 @@ func _react(effect: String, push: Vector3, power: float) -> void:
 			_set_state("recover")
 			play_action("Hit_Chest", 1.0, 0.06)
 		return
-	if state in ["windup", "strike"] and (glanced or effect == "" and power < 1.5 and level.braced(group)):
+	if state in ["windup", "strike"] and (glanced or effect == "" and power < 1.5 and (level.braced(group) or SliceRanks.steady(self))):
 		return # his own blow is on its way, a graze does not stop it
 	_leave_ground_marks()
 	if arrow:
@@ -1743,6 +1772,12 @@ func take_hit(amount: float, from: Vector3, power := 1.0, effect := "", wear := 
 		amount *= 1.7
 	elif state in ["pinned", "launched", "down"]:
 		amount *= 1.25
+	if group != "boss" and SliceRanks.shielded(self, from, power, effect, wear):
+		_vexed = 4.0
+		return
+	amount *= SliceRanks.through(self)
+	if ward_on:
+		SliceRanks.drop_ward(self)
 	hp -= amount
 	hits_taken += 1
 	_vexed = 4.0
@@ -1829,6 +1864,11 @@ func die(push: Vector3, how := "") -> void:
 	var was_up := state == "launched" or state == "down"
 	dead = true
 	seized = false
+	pouncing = false
+	if ward_on:
+		SliceRanks.drop_ward(self)
+	if kind == "captain":
+		SliceRanks.captain_fell(self)
 	if arrow:
 		arrow.visible = false
 	_drop_spear()

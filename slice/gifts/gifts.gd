@@ -35,6 +35,7 @@ var pad: SlicePadAim ## the spot he moves with the right stick, and what a quick
 var _pad_t := -1.0 ## how long the button has been held without aiming yet
 var _after := false ## the attack button that sent it is still down: it must not strike too
 var _sight: SliceAim ## shows that spot, for the powers of this file (powers.gd has its own)
+var _grown := {} ## name -> step it has reached in this level
 var silent := false ## the gods do not answer
 
 
@@ -97,6 +98,16 @@ func col(id := now()) -> Color:
 
 
 ## 0 just used, 1 ready.
+## How far this power has grown, 1 to 3: "grown": {"vayu": 2} in the level's file, or what a step has raised it to (grow).
+func grown(id: String) -> int:
+	return clampi(int(_grown.get(id, lv.plan.d.grown.get(id, 1))), 1, 3)
+
+
+## It grows within a level. Whoever calls this calls it again when a save is read (an extra's recall).
+func grow(id: String, step: int) -> void:
+	_grown[id] = maxi(step, grown(id))
+
+
 func ready_share() -> float:
 	var id := now()
 	return 1.0 - clampf(wait.get(id, 0.0) / float(book()[id].again), 0.0, 1.0) if id != "" else 0.0
@@ -139,7 +150,7 @@ func aiming() -> bool:
 # ------------------------------------------------------------------ with a gamepad
 const TAP := 0.2 ## a press shorter than this is a quick one
 ## How far each power of this file reaches when it is aimed at a place. Those not named need no aiming.
-const SPAN := {"surya": 17.0, "indra": 14.0, "vayu": 9.0, "varuna": 9.0, "vishvakarma": 8.0, "ocean": 9.0, "kubera": 9.0}
+const SPAN := {"surya": 17.0, "indra": 14.0, "vayu": 9.0, "varuna": 9.0, "vishvakarma": 8.0, "ocean": 9.0}
 
 
 ## How far the power he holds now can be aimed, or 0 when it works at once.
@@ -269,7 +280,6 @@ func _tick_sight() -> void:
 	match now():
 		"surya": _sight.area("fan", h.position, {"far": far, "arc": 26.0}, _sight.dir)
 		"vayu": _sight.area("fan", h.position, {"far": far, "arc": 90.0}, _sight.dir)
-		"kubera": _sight.area("lane", h.position, {"far": far, "wide": 2.0}, _sight.dir)
 		"indra": _sight.area("ring", _sight.spot, {"far": 3.0})
 		"varuna": _sight.area("ring", _sight.spot, {"far": RAIN_R})
 		"ocean": _sight.area("ring", _sight.spot, {"far": SEA_R})
@@ -433,22 +443,7 @@ func _shock(d: SliceDemon, done: Array, more: int) -> void:
 ## A stroke of lightning out of the sky.
 func bolt(spot: Vector3) -> void:
 	spot.y = lv.height_at(spot.x, spot.z)
-	var c := col("indra")
-	SliceGodFx.stroke(lv, spot + Vector3(randf_range(-3, 3), 22, randf_range(-3, 3)), spot, 0.55, c, 0.5, 5)
-	for i in 5: # and it runs out over the ground
-		var out := Vector3(sin(TAU * i / 5.0 + randf()), 0, cos(TAU * i / 5.0 + randf())) * randf_range(1.6, 3.0)
-		SliceGodFx.stroke(lv, spot + Vector3(0, 0.15, 0), spot + out + Vector3(0, 0.1, 0), 0.13, c, 0.38, 0)
-	SliceBits.of(lv).star(spot + Vector3(0, 0.4, 0), 3.2, Color(2.2, 2.8, 3.4), 0.2)
-	SliceBits.of(lv).throw("glow", 40, spot + Vector3(0, 0.2, 0), {"spread": 80.0, "speed": [4.0, 13.0], "fall": 16.0, "drag": 1.6, "life": [0.25, 0.7], "size": [0.04, 0.09], "long": 1.2, "floor": spot.y, "colours": [Color(1.6, 2.2, 3.2), Color(3.0, 3.0, 3.2)]})
-	var l := OmniLight3D.new()
-	l.light_color = c
-	l.light_energy = 9.0
-	l.omni_range = 16.0
-	lv.add_child(l)
-	l.position = spot + Vector3(0, 2.5, 0)
-	var tw := l.create_tween()
-	tw.tween_property(l, "light_energy", 0.0, 0.4)
-	tw.tween_callback(l.queue_free)
+	SliceWonder.bolt(lv, spot)
 	lv.ground_impact(spot, 1.6)
 	SliceFx.stain(lv, spot, 1.6, true)
 	lv.audio.play_at("slam", spot, 3.0, 1.35)
@@ -481,10 +476,7 @@ func _use_agni(h: SliceHero, _dir: Vector3) -> float:
 	if not is_instance_valid(_fire_fx):
 		_fire_fx = SliceFx.fire(0.13)
 		h.add_child(_fire_fx)
-	SliceBits.of(lv).wave(h.position, 3.4, Color(1.7, 0.42, 0.05), 0.45, true, 0.8)
-	for i in 10:
-		var d := Vector3(sin(TAU * i / 10.0), 0, cos(TAU * i / 10.0))
-		SliceBits.of(lv).throw("glow", 6, h.position + d * 0.7, {"dir": d + Vector3.UP * 0.7, "spread": 16.0, "speed": [3.5, 7.5], "round": 0.2, "fall": -1.0, "drag": 2.8, "life": [0.3, 0.7], "size": [0.09, 0.2], "long": 1.2, "colours": [Color(3.0, 1.5, 0.35), Color(2.6, 0.7, 0.1)]})
+	SliceBits.of(lv).throw("flame", 30, h.position + Vector3(0, 0.1, 0), {"spread": 20.0, "speed": [0.4, 1.6], "ring": 0.7, "out": [3.0, 6.0], "fall": -1.0, "drag": 2.6, "life": [0.3, 0.6], "size": [0.25, 0.45], "colours": [SliceWonder.FIRE]})
 	for d in _before(h, h.forward(), 3.2, 360.0):
 		ail(d, "fire", 4.0)
 		_blow(d, 10.0, h.position, 1.6)
@@ -498,8 +490,7 @@ func _use_ashvins(h: SliceHero, _dir: Vector3) -> float:
 		twin.position = h.position
 		h.position = lv.world.collide(there, 0.5).p
 		h.mover.place(h.position)
-		SliceFx.burst(lv, there + Vector3(0, 1, 0), "gold", Vector3.UP, 1.0)
-		SliceFx.burst(lv, twin.position + Vector3(0, 1, 0), "gold", Vector3.UP, 1.0)
+		SliceWonder.change_places(lv, twin.position, there)
 		wait.ashvins = 0.8
 		return 0.0
 	var v := SliceVanara.new()
@@ -895,21 +886,6 @@ static func flap(w: Node3D, t: float, much := 0.35) -> void:
 	if is_instance_valid(w):
 		for side in [["L", 1.0], ["R", -1.0]]:
 			(w.get_node(side[0]) as Node3D).rotation.z = side[1] * (sin(t * 5.0) * much - 0.12)
-
-
-func _use_kubera(h: SliceHero, dir: Vector3) -> float:
-	h.dodge_t = 0.0
-	h.dodge(dir)
-	h.dodge_t = 0.7
-	h.invuln = maxf(h.invuln, 0.8)
-	lv.bag.swift = maxf(lv.bag.swift, 5.0)
-	_streak(h.position + Vector3(0, 0.9, 0), h.position + dir * 9.0 + Vector3(0, 0.9, 0), 1.3, col("kubera"), 0.6)
-	for i in 7: # and gold rains where he has gone
-		SliceBits.of(lv).throw("shard", 9, h.position + dir * i * 1.35 + Vector3(0, 1.0, 0), {"spread": 40.0, "speed": [2.0, 5.5], "round": 0.5, "fall": 13.0, "drag": 0.3, "life": [0.9, 1.6], "size": [0.09, 0.16], "spin": 3.0, "delay": 0.05 * i, "floor": h.position.y + 0.03, "colours": [Color(1.7, 1.2, 0.3), Color(1.3, 0.8, 0.16)]})
-	for d in _before(h, dir, 9.0, 50.0):
-		_blow(d, 24.0, h.position, 1.2, "daze", 26.0)
-	lv.audio.play_at("bell", h.position, 0.0, 0.8)
-	return 9.0
 
 
 # ------------------------------------------------------------------ states of a foe
