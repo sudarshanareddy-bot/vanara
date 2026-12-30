@@ -8,8 +8,10 @@ const MOVES := [
 	["Move", [
 		["[move]", "Walk and run"],
 		["[s_jump]", "Jump; again in the air for a double jump"],
+		["[s_parry]", "Parry when his weapon flashes, then strike. Hold: block"],
 		["[s_dodge]", "Dodge: nothing can hit you. Climbing: let go"],
-		["[move]", "Walk into a tree, cliff or ruin to climb it"],
+		["[s_jump]", "Run at a tree: leap to its top, then on to the marked tree"],
+		["[move]", "Walk into a cliff or ruin to climb it"],
 		["[s_hang]", "Hang by your tail; swing, then jump to fly off"],
 	]],
 	["Fight", [
@@ -21,13 +23,14 @@ const MOVES := [
 		["[s_interact]", "Finish a dazed enemy; tear out a young palm"],
 		["[s_power]", "Bhakti Wave, for four petals of the lotus"],
 		["[s_shield]", "Rama Nama shield, from Bhakti 2"],
+		["[s_gift]", "A god's power. Controller: hold it to aim, tap it for the nearest target"],
+		["[s_lock]", "Controller: keep your eye on one enemy"],
 		["[s_ally]", "Companions: attack. No enemy near: wait, or follow"],
 		["[s_interact]", "Help up a companion who is down"],
 		["[s_interact]", "Let an enemy go who has given up"],
 	]],
 	["Weapons", [
-		["[s_wheel]", "Hold: choose. Tap: back to the last one"],
-		["[wheel]", "Next weapon"],
+		["[s_wheel]", "Hold: choose. Tap: another weapon"],
 		["[s_heavy]", "Spear: throw it. Walk over it to pick it up"],
 		["[s_heavy]", "Sling: hold for a far, hard shot"],
 	]],
@@ -558,6 +561,9 @@ func _settings_page(box: VBoxContainer, i: int) -> void:
 		return r
 	match i:
 		0:
+			box.add_child(SliceRow.make("head", "How hard it is"))
+			put.call("choice", "Difficulty", "difficulty", SliceDifficulty.KINDS.map(func(k): return k.name))
+			box.add_child(SliceRow.make("note", "How hard enemies hit, how much they endure, and how much time you have to parry. Change it whenever you like."))
 			box.add_child(SliceRow.make("head", "Help while you play"))
 			put.call("choice", "Teach me the moves as I play", "hints", ["No", "Yes"])
 			put.call("choice", "Button hints on screen", "buttons", ["Hidden", "Shown"])
@@ -601,7 +607,7 @@ func _settings_page(box: VBoxContainer, i: int) -> void:
 			put.call("slider", "Effects", "effects")
 		4:
 			box.add_child(SlicePadPage.new())
-			put.call("choice", "Vibration on hits", "vibration", ["Off", "On"])
+			put.call("choice", "Vibration", "vibration", ["Off", "Gentle", "Normal", "Strong"])
 			put.call("choice", "Stick dead zone", "dead_zone", ["Small", "Normal", "Large"])
 			box.add_child(SliceRow.make("note", "Change any button under Buttons. A drifting stick needs a larger dead zone."))
 
@@ -714,13 +720,33 @@ func pause() -> void:
 		["Bhakti", bhakti.bind(pause), "", false, "Your good deeds and blessings."],
 		["Settings", settings.bind(pause), "", false, "Buttons, picture, sound and text size."],
 		["More", more.bind(pause), "", false, "How to play, the stories, feedback."],
-		["Return to the last lamp", main.last_light, "", false, "Go back to the last lamp you lit."],
+		["Try things here", ground, "", false, "The boss, day or night, start afresh, the gallery."] if main.level.playground else ["Return to the last lamp", main.last_light, "", false, "Go back to the last lamp you lit."],
 		[last[0], main.leave, "", false, last[1]],
 	], Vector2(100, 196), 440.0)
 	var o: Array = main.level.objectives.list
 	if not o.is_empty(): # what he was doing, for whoever comes back after a while
 		var now := SliceUi.label(_root, "Now:  " + SliceUi.plain(o[0].goal), SliceUi.title_font(), 30, SliceUi.GOLD, 6)
 		now.position = Vector2(104, 158)
+	_go()
+
+
+## What the keys T, Y, N, P and Backspace do in the playground, for whoever holds a gamepad.
+func ground() -> void:
+	_open("ground", pause, 0.35)
+	_heading("Powers playground")
+	var pg: SlicePlayground = main.level.playground
+	var go := func(what: Callable) -> Callable: return func():
+		main.toggle_pause()
+		what.call()
+	var items := [
+		["Where to try this power", go.call(func(): pg.go_to(SlicePlayground.SPOT[pg.lv.gifts.now()])), "", false, "Takes you to a place made for the power you hold."],
+		["The boss", go.call(pg.to_boss), "", false, "Mahaparshva waits in the ring."],
+		["Day or night", go.call(pg.turn_night), "", false, ""],
+		["Start afresh", go.call(pg.afresh), "", false, "Everything as it was."],
+	]
+	if pg.gallery:
+		items.append(["Gallery of every character", go.call(func(): pg.go_to(SlicePlaygroundGallery.ENTRY)), "", false, ""])
+	_column(items, Vector2(100, 196), 440.0)
 	_go()
 
 

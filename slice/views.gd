@@ -15,7 +15,10 @@ const LOOKS := {
 	"above": {"says": "From above, like a map", "tilt": 76.0, "high": 0.0, "line": false, "follow": false, "cut": true, "shows": 0.0},
 	"behind": {"says": "Low behind him", "tilt": 18.0, "high": 2.0, "line": false, "follow": true, "cut": false, "shows": 16.0},
 }
-const EDGE := 1.0 ## so far past its edge an area still holds him: nobody flickers on the line
+const EDGE := 1.0 ## so far past its edge an area still holds him,
+const DEEP := 1.5 ## and so far inside he must be before it takes him: on the border itself nothing changes
+const SURE := 1.5 ## seconds a change stands before the opposite one may follow, unless he is well past (WELL)
+const WELL := 3.0
 const ROOF := 5.0 ## what is higher than this above the ground is cut away in a picture from above
 
 const ROOM := 3.0 ## metres of picture beyond the area, above and below: he is seen whole at its edge
@@ -28,12 +31,13 @@ var now := {} ## the area he is in
 var turn := 0.0 ## how far the keys are turned from the usual picture, in radians
 var _k := 0.0
 var _shown := {} ## the area whose picture is on the screen, also while it fades
-var _eye := Transform3D()
+var _orb := [] ## the picture as it flies: what it looks at, yaw, pitch, how far away
+var _fresh := 9.0 ## seconds since the last change
+var _drift := 0.0 ## which way along the line he came in
 var _near := 0.5
 var _mid := Vector3.INF
 var _want := 0.0
 var _pressed := Vector2.ZERO
-var _since := 0.0
 
 
 func setup(level: SliceLevel) -> void:
@@ -75,19 +79,37 @@ func way(stick: Vector2) -> Vector3:
 		return (right() * stick.x + ahead() * stick.y).limit_length(1.0)
 	var off := (lv.hero.position - Vector3(now.at[0], 0, now.at[1])).dot(ahead_of(now))
 	var back := clampf(-off * 0.8, -0.8, 0.8) if absf(off) > 0.12 and (stick.length() > 0.1 or absf(off) > 0.5) else 0.0
-	return (right_of(now) * (stick.x if turn == _want else (right() * stick.x).dot(right_of(now))) + ahead_of(now) * back).limit_length(1.0)
+	var on := stick.x
+	if turn != _want: # the key he came in with still leads on, the way it led him here
+		on = (right() * stick.x + ahead() * stick.y).dot(right_of(now))
+		if stick.length() > 0.1:
+			on = (signf(on) if absf(on) > 0.3 else _drift) * stick.length()
+	return (right_of(now) * on + ahead_of(now) * back).limit_length(1.0)
 
 
 func _pick() -> Dictionary:
 	if lv.arena.up() or lv.in_scene():
 		return {}
 	var p := lv.hero.position
-	if not now.is_empty() and inside(now, p, EDGE):
+	if not now.is_empty() and inside(now, p, EDGE if _fresh > SURE else WELL):
 		return now
 	for v in list:
-		if inside(v, p) and (v.when.is_empty() or lv.story.holds(v.when)):
+		if not v.when.is_empty() and not lv.story.holds(v.when):
+			continue
+		if not now.is_empty(): # out of one and into the one beside it: straight over, not by way of the usual picture
+			if inside(v, p, EDGE):
+				return v
+		elif _within(v, p, DEEP if _fresh > SURE else WELL):
 			return v
 	return {}
+
+
+## Is he well inside, or in the middle of an area too narrow for that?
+static func _within(v: Dictionary, p: Vector3, by: float) -> bool:
+	var off := Vector3(p.x - v.at[0], 0, p.z - v.at[1])
+	var a := float(v.half[0])
+	var b := float(v.half[1])
+	return absf(off.dot(right_of(v))) < a - minf(by, a * 0.35) and absf(off.dot(ahead_of(v))) < b - minf(by, b * 0.35)
 
 
 ## The keys change their meaning when he lets go of them or pushes another way, never under his thumb.
@@ -95,12 +117,10 @@ func _keys(dt: float) -> void:
 	var aim := wrapf(deg_to_rad(float(now.yaw)) - PI / 4.0, -PI, PI) if not now.is_empty() else 0.0
 	if aim != _want:
 		_want = aim
-		_since = 0.0
 		_pressed = lv.hero._stick()
-	_since += dt
 	if turn != _want:
 		var s := lv.hero._stick()
-		if s.length() < 0.2 or _pressed.length() < 0.2 or absf(s.angle_to(_pressed)) > 0.7 or _since > 2.5:
+		if s.length() < 0.2 or _pressed.length() < 0.2 or absf(s.angle_to(_pressed)) > 0.7:
 			turn = _want
 
 
@@ -178,12 +198,37 @@ func _show_earth() -> void:
 			_earth[i].visible = on
 
 
+## A picture as what it looks at, yaw, pitch and distance. Blended so, he never leaves the picture while it flies.
+static func _orbit(eye: Transform3D, at: Vector3, yaw := INF) -> Array:
+	var way := -eye.basis.z
+	var flat := Vector2(way.x, way.z)
+	return [at, atan2(way.x, way.z) if flat.length() > 0.2 or yaw == INF else yaw, asin(clampf(-way.y, -1.0, 1.0)), eye.origin.distance_to(at)]
+
+
+static func _between(a: Array, b: Array, k: float) -> Array:
+	return [(a[0] as Vector3).lerp(b[0], k), lerp_angle(a[1], b[1], k), lerpf(a[2], b[2], k), lerpf(a[3], b[3], k)]
+
+
+static func _stand(o: Array) -> Transform3D:
+	var flat := Vector3(sin(o[1]), 0, cos(o[1]))
+	var way: Vector3 = flat * cos(o[2]) + Vector3.DOWN * sin(o[2])
+	var over: Vector3 = flat * sin(o[2]) + Vector3.UP * cos(o[2])
+	return Transform3D(Basis(way.cross(over), over, -way), o[0] - way * o[3])
+
+
 ## Called at the end of the usual camera's work: takes the picture over, or gives it back.
 func lean(cam: Camera3D, dt: float) -> void:
 	if list.is_empty():
 		return
 	var real := dt / maxf(Engine.time_scale, 0.1)
-	now = _pick()
+	_fresh += real
+	var to := _pick()
+	if to.is_empty() != now.is_empty() or not is_same(to, now):
+		_fresh = 0.0
+		if not to.is_empty():
+			var along := lv.hero.vel.dot(right_of(to))
+			_drift = signf(along) if absf(along) > 0.5 else signf((Vector3(to.at[0], 0, to.at[1]) - lv.hero.position).dot(right_of(to)))
+	now = to
 	_keys(real)
 	if not now.is_empty():
 		var fresh := _k <= 0.0
@@ -195,11 +240,11 @@ func lean(cam: Camera3D, dt: float) -> void:
 			_mid = on if _mid == Vector3.INF else _mid.lerp(on, clampf(real * 5.0, 0.0, 1.0))
 			on = _mid
 		var p := picture(lv, now, on)
-		_eye = p.eye if fresh or now.follow and _k >= 1.0 else _eye.interpolate_with(p.eye, 1.0 - exp(-real * 5.0 / maxf(now.secs, 0.1)))
+		var want := _orbit(p.eye, p.mid, deg_to_rad(float(now.yaw)))
+		_orb = want if fresh or now.follow and _k >= 1.0 else _between(_orb, want, 1.0 - exp(-real * 5.0 / maxf(now.secs, 0.1)))
 		_near = p.near
 	elif _k <= 0.0:
 		return
-	var was := _k
 	_k = move_toward(_k, 0.0 if now.is_empty() else 1.0, real / maxf(float(_shown.secs), 0.05))
 	_show_earth()
 	if _k <= 0.0:
@@ -209,17 +254,19 @@ func lean(cam: Camera3D, dt: float) -> void:
 		cam.near = 0.5
 		return
 	var k := smoothstep(0.0, 1.0, _k)
-	air = lerpf(1.0, clampf(USUAL / maxf(_eye.origin.distance_to(lv.hero.global_position), 1.0), 0.2, 1.0), k)
-	cam.global_transform = cam.global_transform.interpolate_with(_eye, k)
+	air = lerpf(1.0, clampf(USUAL / maxf(_stand(_orb).origin.distance_to(lv.hero.global_position), 1.0), 0.2, 1.0), k)
+	var usual := _orbit(cam.global_transform, cam.global_position - cam.global_basis.z * cam.global_position.distance_to(lv._cam_focus + Vector3.UP))
+	cam.global_transform = _stand(_between(usual, _orb, k))
 	cam.global_position += lv._kick * k * 0.5
 	cam.fov = lerpf(40.0, FOV, k)
-	cam.near = lerpf(0.5, _near, smoothstep(0.8, 1.0, _k)) if _k >= was else 0.5
+	cam.near = lerpf(0.5, _near, smoothstep(0.8, 1.0, _k)) # both ways: a cut-away wall must not flash back
 	RenderingServer.global_shader_parameter_set("hero_room", 1.9)
 
 
 ## At once, without a flight: after a fall, or when he is put somewhere.
 func snap() -> void:
 	now = {}
+	_fresh = 9.0
 	air = 1.0
 	_k = 0.0
 	turn = 0.0
@@ -234,7 +281,8 @@ func snap() -> void:
 		_k = 0.999
 		_shown = now
 		_mid = lv.hero.global_position
-		_eye = picture(lv, now, _mid).eye
+		var p := picture(lv, now, _mid)
+		_orb = _orbit(p.eye, p.mid, deg_to_rad(float(now.yaw)))
 		_keys(0.0)
 		turn = _want
 

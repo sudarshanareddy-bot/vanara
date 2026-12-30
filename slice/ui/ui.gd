@@ -142,6 +142,8 @@ static var _split := {}
 
 ## "Hold [s_interact] Untie" -> ["Hold ", "[s_interact]", " Untie"]
 static func parts(t: String) -> Array:
+	if SliceKeys.held("s_bag"):
+		t = t.replace("[s_bag]", "hold [s_bag]")
 	if _split.has(t):
 		return _split[t]
 	var out := []

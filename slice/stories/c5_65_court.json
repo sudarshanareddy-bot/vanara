@@ -6,7 +6,7 @@
 				"picture": "council",
 				"from": [0.5, 0.5, 0.6],
 				"to": [0.5, 0.45, 0.9],
-				"tag": "Valmiki, Yuddha Kanda 41",
+				"tag": "Valmiki's Ramayana, Yuddha Kanda 41",
 				"says": "The vanaras stood at the four gates of Lanka. But Rama remembered the duty of a king: before war, one last offer of peace. \"Go, son of Vali,\" he said. \"Leap their walls, stand before Ravana, and give him my words without fear.\""
 			}
 		],
@@ -15,14 +15,14 @@
 				"picture": "angada",
 				"from": [0.5, 0.5, 0.9],
 				"to": [0.5, 0.4, 0.6],
-				"tag": "Valmiki, Yuddha Kanda 41",
+				"tag": "Valmiki's Ramayana, Yuddha Kanda 41",
 				"says": "He rose with four rakshasas hanging from his arms, and shook them off, and they fell before their king. Then he stood upon the roof of Ravana's palace, with all Lanka below him."
 			},
 			{
 				"picture": "angada",
 				"from": [0.5, 0.4, 0.6],
 				"to": [0.45, 0.35, 0.5],
-				"tag": "Valmiki, Yuddha Kanda 41",
+				"tag": "Valmiki's Ramayana, Yuddha Kanda 41",
 				"says": "\"I am Angada!\" he cried, and all of Lanka heard him. The last offer of peace had been made, and it had been refused. Now there would be war."
 			}
 		]

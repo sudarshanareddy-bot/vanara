@@ -42,7 +42,7 @@ var film: SliceFilm
 var paused := false
 var _played := false ## this land has been played in: whoever goes on gets a new one
 var settings := {"master": 0.9, "music": 0.75, "effects": 0.9, "fullscreen": false, "shake": true, "flashes": true, "quality": 1, "fps": false,
-	"hints": true, "buttons": true, "text": 0, "hold_crouch": false, "vibration": true, "dead_zone": 1, "camera": 0.5}
+	"hints": true, "buttons": true, "text": 0, "hold_crouch": false, "vibration": 2, "dead_zone": 1, "difficulty": 1, "camera": 0.5}
 var notes: SliceNotes ## the note key, F8
 var films := false ## a check wants to see the films
 var _testing := false ## filmed or checked by a script: keeps nothing, never pauses by itself
@@ -254,11 +254,33 @@ func _input(ev: InputEvent) -> void:
 			toggle_pause(true)
 			get_viewport().set_input_as_handled()
 		elif SliceKeys.hit(ev, "s_map"):
-			toggle_pause(false, false, true)
+			if SliceKeys.held("s_bag"): # tapped the map, held the satchel
+				_map_t = 0.0
+			else:
+				toggle_pause(false, false, true)
 			get_viewport().set_input_as_handled()
 		elif SliceKeys.hit(ev, "s_bag") and not level.hero.dead:
 			toggle_pause(false, true)
 			get_viewport().set_input_as_handled()
+
+
+var _map_t := -1.0 ## how long the button of map and satchel has been held
+
+
+func _process(_dt: float) -> void:
+	SliceKeys.beat()
+	if _map_t < 0.0:
+		return
+	if level.mode != "play" or paused:
+		_map_t = -1.0
+		return
+	_map_t += get_process_delta_time() / maxf(Engine.time_scale, 0.01)
+	if not Input.is_action_pressed("s_map"):
+		_map_t = -1.0
+		toggle_pause(false, false, true)
+	elif _map_t > SliceKeys.LONG and not level.hero.dead:
+		_map_t = -1.0
+		toggle_pause(false, true)
 
 
 func _notification(what: int) -> void:
@@ -451,8 +473,9 @@ func _pointer() -> void:
 func change(key: String, v: Variant) -> void:
 	settings[key] = v
 	_apply_settings()
-	if key == "vibration" and v:
-		SliceKeys.buzz(0.6, 0.6, 0.25) # so that he feels what he chose
+	if key == "vibration":
+		SliceKeys.still()
+		SliceKeys.feel("choice") # so that he feels what he chose
 	if key == "quality":
 		level.apply_quality(int(v))
 	if key == "camera":
@@ -502,7 +525,10 @@ func _apply_settings() -> void:
 	SliceCoach.enabled = settings.hints
 	SliceWeather.flashes = settings.flashes
 	SliceHero.hold_crouch = settings.hold_crouch
-	SliceKeys.vibrates = settings.vibration
+	SliceDifficulty.level = clampi(int(settings.difficulty), 0, 2)
+	if settings.vibration is bool: # kept by an older version: on or off
+		settings.vibration = 2 if settings.vibration else 0
+	SliceKeys.strength = [0.0, 0.45, 0.75, 1.0][int(settings.vibration)]
 	SliceLevel.set_own_dist(settings.camera)
 	var zone: float = [0.12, 0.2, 0.32][int(settings.dead_zone)]
 	if not is_equal_approx(zone, SliceKeys.dead_zone):

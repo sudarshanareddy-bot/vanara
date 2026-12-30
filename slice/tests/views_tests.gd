@@ -77,6 +77,70 @@ func _play() -> void:
 	t._check(lv.hero.position.y > lv.height_at(lv.hero.position.x, lv.hero.position.z) + 1.0, "he flies in 2D: %.1f m up" % (lv.hero.position.y - lv.height_at(lv.hero.position.x, lv.hero.position.z)))
 	t._check(absf((lv.hero.position - Vector3(side.at[0], 0, side.at[1])).dot(SliceViews.ahead_of(side))) < 0.8, "and stays on the line: %s" % gone)
 	await _see("view_wings")
+	await _border()
+
+
+## Back and forth over the edge of an area, standing on it, and in along each key: the picture
+## changes once for each real crossing, never jumps, never loses him, and he is never held up.
+func _border() -> void:
+	for look in ["above", "side"]:
+		var v: Dictionary = lv.views.list.filter(func(q): return q.look == look)[0]
+		var out: Vector3 = SliceViews.right_of(v)
+		var mid := Vector3(v.at[0], 0, v.at[1])
+		var edge: Vector3 = mid - out * float(v.half[0])
+		await _to(edge.x - out.x * 5.0, edge.z - out.z * 5.0)
+		await _secs(2.0)
+		var changes := 0
+		var was: Dictionary = lv.views.now
+		var worst := 0.0
+		var lost := 0
+		var cam := lv.cam.global_transform
+		for i in 240: # to and fro within a metre of the line
+			lv.hero.position = edge + out * sin(i * 0.13) * 0.9 + Vector3(0, lv.height_at(edge.x, edge.z) + 0.02, 0)
+			await t._frames(1)
+			if not is_same(lv.views.now, was) and not (lv.views.now.is_empty() and was.is_empty()):
+				changes += 1
+				was = lv.views.now
+			if i > 3:
+				worst = maxf(worst, rad_to_deg(cam.basis.get_rotation_quaternion().angle_to(lv.cam.global_transform.basis.get_rotation_quaternion())))
+			cam = lv.cam.global_transform
+			var at := _on_screen()
+			if at.x < 0.02 or at.x > 0.98 or at.y < 0.02 or at.y > 0.98:
+				lost += 1
+		t._check(changes == 0, "%s: dancing on its border changes nothing (%d changes)" % [look, changes])
+		await _to(edge.x - out.x * 3.0, edge.z - out.z * 3.0)
+		await _secs(2.0)
+		# in with the keys, held all the way
+		var s := Vector2(out.dot(lv.views.right()), out.dot(lv.views.ahead()))
+		for q in [["s_right", s.x], ["s_left", -s.x], ["s_up", s.y], ["s_down", -s.y]]:
+			if q[1] > 0.05:
+				Input.action_press(q[0], q[1])
+		changes = 0
+		var stuck := 0
+		var from := lv.hero.position
+		cam = lv.cam.global_transform
+		was = lv.views.now
+		for i in 110:
+			await t._frames(1)
+			if not is_same(lv.views.now, was) and not (lv.views.now.is_empty() and was.is_empty()):
+				changes += 1
+				was = lv.views.now
+			if (lv.hero.position - from).dot(out) < 0.01 and i > 10:
+				stuck += 1
+			from = lv.hero.position
+			worst = maxf(worst, rad_to_deg(cam.basis.get_rotation_quaternion().angle_to(lv.cam.global_transform.basis.get_rotation_quaternion())))
+			cam = lv.cam.global_transform
+			var at := _on_screen()
+			if at.x < 0.02 or at.x > 0.98 or at.y < 0.02 or at.y > 0.98:
+				lost += 1
+		for q in ["s_right", "s_left", "s_up", "s_down"]:
+			Input.action_release(q)
+		t._check(changes == 1 and stuck < 3, "%s: walking in changes the picture once and does not hold him up (%d changes, %d frames stuck)" % [look, changes, stuck])
+		t._check(worst < 4.0 and lost == 0, "%s: the picture turns gently (%.1f degrees in a frame at most) and keeps him in it (%d frames lost)" % [look, worst, lost])
+		t._check(lv.hero.mover.tied, look + ": no free climbing in there")
+		await _to(edge.x - out.x * 6.0, edge.z - out.z * 6.0)
+		await _secs(0.5)
+		t._check(not lv.hero.mover.tied, look + ": and outside he climbs again")
 
 
 func _tap(a: String) -> void:

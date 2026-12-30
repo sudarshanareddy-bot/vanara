@@ -17,23 +17,25 @@ const ACTIONS := [
 	["s_dodge", "Dodge, or let go", "k:4194325", "b:1", true],
 	["s_attack", "Light attack", "m:1", "b:10", true],
 	["s_heavy", "Heavy attack", "m:2", "a:5+", true],
+	["s_parry", "Parry, or hold to block", "k:90", "b:9", true],
 	["s_interact", "Interact, finish, take down", "k:69", "b:3", true],
-	["s_hang", "Hang by the tail, or lock on to an enemy", "k:67", "a:4+", true],
+	["s_hang", "Hang by the tail", "k:67", "b:7", true],
+	["s_lock", "Lock on to an enemy", "", "b:8", true],
 	["s_power", "Bhakti Wave", "k:81", "b:11", true],
 	["s_shield", "Rama Nama shield", "k:82", "b:13", true],
 	["s_ally", "Call companions", "k:71", "b:12", true],
-	["s_gift", "Use the god's gift", "k:88", "b:14", true],
+	["s_gift", "Use or aim the god's gift", "k:88", "a:4+", true],
 	["s_heal", "Medicine", "k:70", "b:2", true],
 	["s_crouch", "Crouch", "k:4194326", "b:7", true],
 	["s_call", "Koel call", "k:86", "b:12", true],
-	["s_wheel", "Next weapon, or the wheel", "k:4194306", "b:9", true],
+	["s_wheel", "Next weapon, or the wheel", "k:4194306", "b:14", true],
 	["s_weapon1", "Gada", "k:49", "", true],
 	["s_weapon2", "Spear", "k:50", "", true],
 	["s_weapon3", "Sling", "k:51", "", true],
 	["s_weapon4", "Fourth weapon", "k:52", "", true],
 	["s_weapon5", "Fifth weapon", "k:53", "", true],
 	["s_weapon6", "Sixth weapon", "k:54", "", true],
-	["s_bag", "Satchel", "k:66", "b:8", true],
+	["s_bag", "Satchel", "k:66", "b:4", true],
 	["s_trap", "Set a trap", "k:84", "b:13", true],
 	["s_next", "Next weapon", "m:5", "", false],
 	["s_prev", "Previous weapon", "m:4", "", false],
@@ -44,18 +46,27 @@ const ACTIONS := [
 	["s_aim_right", "", "", "a:2+", false],
 	["s_aim_up", "", "", "a:3-", false],
 	["s_aim_down", "", "", "a:3+", false],
+	["s_pick_up", "", "", "b:11", false], # these four only while he aims a god's power
+	["s_pick_down", "", "", "b:12", false],
+	["s_pick_left", "", "", "b:13", false],
+	["s_pick_right", "", "", "b:14", false],
 ]
 ## A pad has fewer buttons than he has moves. These two work only while he
 ## crouches, and there they take the place of the move that shares their button.
 const LOW := {"s_call": "s_ally", "s_trap": "s_shield"}
+## On a tree the button that crouches hangs him by the tail. The one that opens the map opens the satchel when held.
+const TREE := {"s_hang": "s_crouch"}
+const HELD := {"s_bag": "s_map"}
+const LONG := 0.3 ## seconds after which a press of such a button counts as held
 const ALWAYS := {"s_up": KEY_UP, "s_down": KEY_DOWN, "s_left": KEY_LEFT, "s_right": KEY_RIGHT} ## the arrow keys always move him too
 
 static var pad := false ## is he played with a gamepad just now?
 static var style := "xbox" ## xbox or ps: how the pad's buttons look
 static var low := false ## is he crouching? (set by the hero)
+static var aloft := false ## on a tree, hanging or in the air? (set by the hero)
 static var idle := {} ## a crouched move there is nothing to do with just now: its button keeps the standing one
 static var dead_zone := 0.2 ## how far a stick must lean before it counts
-static var vibrates := true
+static var strength := 0.75 ## of all that the hands feel; 0: nothing
 static var custom := {} ## "s_jump/kb" -> binding, only what the player changed
 
 
@@ -81,13 +92,16 @@ static func setup() -> void:
 	for a in ACTIONS:
 		if InputMap.has_action(a[0]):
 			InputMap.erase_action(a[0])
-		InputMap.add_action(a[0], 0.2 if not a[0].begins_with("s_aim") and not a[0] in ["s_up", "s_down", "s_left", "s_right"] else dead_zone)
+		var stick: bool = a[0].begins_with("s_aim") or a[0] in ["s_up", "s_down", "s_left", "s_right"]
+		InputMap.add_action(a[0], dead_zone if stick else 0.35) # a finger resting on a trigger presses nothing
 		for on_pad in [false, true]:
 			var e := to_event(bound(a[0], on_pad))
 			if e:
 				InputMap.action_add_event(a[0], e)
 		if ALWAYS.has(a[0]):
 			InputMap.action_add_event(a[0], to_event("k:%d" % ALWAYS[a[0]]))
+	if not custom.has("s_parry/kb"): # the thumb button of a mouse that has one
+		InputMap.action_add_event("s_parry", to_event("m:8"))
 	# Godot's own menus know the D-pad but not A and B
 	for q in [["ui_accept", "b:0"], ["ui_cancel", "b:1"]]:
 		var e := to_event(q[1])
@@ -151,8 +165,8 @@ static func rebind(action: String, code: String, on_pad: bool) -> String:
 		return "no"
 	var moved := ""
 	for a in ACTIONS:
-		if on_pad and (LOW.get(action, "") == a[0] or LOW.get(a[0], "") == action):
-			continue # one standing, one crouched: they may share
+		if on_pad and may_share(action, a[0]):
+			continue # one standing, one crouched (and so on): they may share
 		if a[0] != action and bound(a[0], on_pad) == code:
 			if not a[4] or old == "": # it would be left with nothing
 				return "no"
@@ -176,6 +190,11 @@ static func hit(ev: InputEvent, action: String, again := false) -> bool:
 	return ev.is_action_pressed(action, again)
 
 
+## May these two stand on one pad button, because they are never wanted at the same moment?
+static func may_share(a: String, b: String) -> bool:
+	return a.begins_with("s_pick") or b.begins_with("s_pick") or [LOW, TREE, HELD].any(func(q): return q.get(a, "") == b or q.get(b, "") == a)
+
+
 ## Do two moves share a pad button, one standing and one crouched?
 static func shares(action: String) -> bool:
 	if LOW.has(action):
@@ -188,6 +207,8 @@ static func shares(action: String) -> bool:
 static func just(action: String) -> bool:
 	if not Input.is_action_just_pressed(action):
 		return false
+	if pad and action in ["s_hang", "s_crouch"] and bound("s_hang", true) == bound("s_crouch", true):
+		return aloft == (action == "s_hang")
 	if not pad or not shares(action):
 		return true
 	if LOW.has(action):
@@ -195,24 +216,91 @@ static func just(action: String) -> bool:
 	return not low or idle.get(LOW.find_key(action), false)
 
 
-## A short shiver in the hands: `soft` the quick light motor, `deep` the slow heavy one.
-static func buzz(soft: float, deep: float, secs: float) -> void:
-	if not (pad and vibrates):
+## Is this the held half of a button of the pad that does something else when tapped?
+static func held(action: String) -> bool:
+	return pad and HELD.has(action) and bound(action, true) != "" and bound(action, true) == bound(HELD[action], true)
+
+
+# ------------------------------------------------------------------ what the hands feel
+## Every shiver of the gamepad, by name: how much it matters, then beats of
+## [the quick light motor, the slow heavy one, seconds]. Short, each unlike the
+## others, and never a hum: a beat of nothing between two makes them crisp.
+const FEEL := {
+	"light": [1, [0.35, 0.0, 0.05]],
+	"heavy": [3, [0.55, 0.75, 0.13]],
+	"finish": [4, [0.7, 1.0, 0.10], [0.0, 0.0, 0.04], [0.0, 0.6, 0.12]],
+	"ready": [2, [0.45, 0.0, 0.04], [0.0, 0.0, 0.05], [0.45, 0.0, 0.04]], ## the heavy blow is charged
+	"hurt": [5, [0.2, 0.9, 0.2]],
+	"parry": [9, [1.0, 1.0, 0.05], [0.0, 0.0, 0.04], [1.0, 0.15, 0.09], [0.3, 0.0, 0.08]], ## the clash, then the ring of metal
+	"tree": [1, [0.0, 0.35, 0.06], [0.0, 0.0, 0.05], [0.15, 0.15, 0.07]], ## the branch gives and springs back
+	"ground": [2, [0.1, 0.6, 0.11]],
+	"quake": [6, [0.4, 1.0, 0.16], [0.1, 0.4, 0.14]], ## a boss strikes the ground, something great falls
+	"surya": [7, [0.15, 0.0, 0.08], [0.4, 0.0, 0.08], [0.8, 0.1, 0.10]], ## a light that swells
+	"indra": [7, [1.0, 1.0, 0.04], [0.0, 0.0, 0.06], [1.0, 0.5, 0.04], [0.0, 0.0, 0.03], [0.6, 0.0, 0.05]], ## a crack and its echo
+	"vayu": [7, [0.5, 0.0, 0.12], [0.3, 0.0, 0.12], [0.15, 0.0, 0.12]], ## a gust that dies away
+	"agni": [7, [0.3, 0.5, 0.08], [0.6, 0.2, 0.10], [0.25, 0.0, 0.10]],
+	"ashvins": [7, [0.0, 0.6, 0.07], [0.0, 0.0, 0.09], [0.0, 0.6, 0.07]], ## two hearts
+	"varuna": [7, [0.3, 0.0, 0.03], [0.0, 0.0, 0.05], [0.3, 0.0, 0.03], [0.0, 0.0, 0.05], [0.3, 0.0, 0.03], [0.0, 0.0, 0.05], [0.3, 0.0, 0.03]], ## drops
+	"vishvakarma": [7, [0.1, 0.5, 0.14], [0.4, 1.0, 0.07]], ## stone rises and stops
+	"garuda": [7, [0.1, 0.55, 0.10], [0.0, 0.0, 0.10], [0.1, 0.55, 0.10]], ## two beats of wings
+	"ocean": [7, [0.0, 0.3, 0.12], [0.1, 0.6, 0.12], [0.2, 1.0, 0.16]], ## the wave comes
+	"wave": [7, [0.5, 0.6, 0.10], [0.25, 0.2, 0.12]], ## the Bhakti Wave
+	"choice": [9, [0.55, 0.55, 0.12], [0.0, 0.0, 0.06], [0.9, 0.9, 0.12]], ## what the setting feels like
+}
+const TIRED := 0.9 ## so many seconds of shivers within a short while, and only what matters is felt
+
+static var device := 0 ## the gamepad he holds
+static var felt: Array[String] = [] ## the last ones, for the checks
+static var _beats: Array = []
+static var _beat_end := 0
+static var _weight := 0
+static var _worn := 0.0 ## seconds felt of late, slowly forgotten
+static var _worn_at := 0
+
+
+## A stronger one breaks off a weaker one, never the other way round.
+static func feel(what: String, k := 1.0) -> void:
+	if not pad or strength <= 0.0:
 		return
-	for d in Input.get_connected_joypads():
-		var was := Input.get_joy_vibration_strength(d)
-		if was.y > deep and Input.get_joy_vibration_duration(d) > 0.0 and _buzz_until > Time.get_ticks_msec(): # a small blow does not cut a great one short
-			continue
-		Input.start_joy_vibration(d, clampf(soft, 0, 1), clampf(deep, 0, 1), secs)
-	_buzz_until = Time.get_ticks_msec() + int(secs * 1000.0)
+	var f: Array = FEEL[what]
+	var now := Time.get_ticks_msec()
+	_worn = maxf(0.0, _worn - (now - _worn_at) * 0.0005)
+	_worn_at = now
+	if (now < _beat_end or not _beats.is_empty()) and f[0] < _weight or _worn > TIRED and f[0] < 5:
+		return
+	_weight = f[0]
+	_beats = f.slice(1).map(func(b): return [b[0] * k * strength, b[1] * k * strength, b[2]])
+	for b in _beats:
+		_worn += b[2] if b[0] + b[1] > 0.0 else 0.0
+	felt.append(what)
+	if felt.size() > 40:
+		felt.pop_front()
+	_beat_end = now
+	beat()
 
 
-static var _buzz_until := 0
+## Every frame, also while the game stands still (slice_main.gd): on to the next beat.
+static func beat() -> void:
+	if _beats.is_empty() or Time.get_ticks_msec() < _beat_end:
+		return
+	var b: Array = _beats.pop_front()
+	_beat_end = Time.get_ticks_msec() + int(b[2] * 1000.0)
+	if b[0] + b[1] > 0.0:
+		Input.start_joy_vibration(device, clampf(b[0], 0, 1), clampf(b[1], 0, 1), b[2])
+	else:
+		Input.stop_joy_vibration(device)
 
 
 static func still() -> void:
+	_beats.clear()
+	_beat_end = 0
+	_weight = 0
 	for d in Input.get_connected_joypads():
 		Input.stop_joy_vibration(d)
+
+
+static var _nudged := 0.0
+static var _nudged_at := 0
 
 
 ## Which device was touched last? True when that changed.
@@ -220,10 +308,18 @@ static func notice(ev: InputEvent) -> bool:
 	var was := pad
 	if ev is InputEventJoypadButton or (ev is InputEventJoypadMotion and absf(ev.axis_value) > 0.4):
 		pad = true
+		device = ev.device
+		_nudged = 0.0
 		var n := Input.get_joy_name(ev.device).to_lower()
 		style = "ps" if n.contains("ps3") or n.contains("ps4") or n.contains("ps5") or n.contains("sony") or n.contains("dualshock") or n.contains("dualsense") or n.contains("playstation") else "xbox"
-	elif ev is InputEventMouseButton or ev is InputEventKey or (ev is InputEventMouseMotion and ev.relative.length() > 2.0):
+	elif ev is InputEventMouseButton or ev is InputEventKey:
 		pad = false
+	elif ev is InputEventMouseMotion and pad: # a knock against the desk is no hand on the mouse
+		if Time.get_ticks_msec() - _nudged_at > 400:
+			_nudged = 0.0
+			_nudged_at = Time.get_ticks_msec()
+		_nudged += ev.screen_relative.length()
+		pad = _nudged < 60.0
 	return was != pad
 
 
@@ -253,6 +349,8 @@ static func words(action: String, on_pad := pad) -> String:
 		return ""
 	if on_pad and LOW.has(action) and shares(action):
 		return "crouched, " + button_words(c)
+	if on_pad and HELD.has(action) and c == bound(HELD[action], true):
+		return "hold " + button_words(c)
 	return button_words(c)
 
 
