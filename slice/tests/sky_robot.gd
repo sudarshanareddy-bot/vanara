@@ -120,7 +120,7 @@ func fly(to: String, dive := false) -> void:
 	for i in 2400:
 		await w.t._frames(1)
 		if i == 45 or i == 130:
-			await w._shoot("fly_%s_%d" % [to, i])
+			await _pic("fly_%s_%d" % [to, i])
 		if i < 120 and x.wings.spread and Vector2(h.position.x, h.position.z).distance_to(g) < 14.0: # first out from beside the great tower
 			var out := wrapf(atan2(h.position.x - g.x, h.position.z - g.y) - x.wings.heading, -PI, PI)
 			_stick(Vector2(-clampf(out * 2.0, -1, 1), 0))
@@ -149,7 +149,7 @@ func fly(to: String, dive := false) -> void:
 				break
 			if not dive:
 				await w._press("s_jump")
-				for k in 120:
+				for k in 420:
 					if h.mover.grounded():
 						break
 					h.mover.fall_from = h.mover.pos.y
@@ -178,7 +178,7 @@ func _knock(p: Vector3) -> void:
 		await w.t._frames(1)
 	w._stop()
 	h.facing = atan2(p.x - h.position.x, p.z - h.position.z)
-	await w._shoot("knock")
+	await _pic("knock")
 	await w._press("s_attack")
 	await w.t._frames(50)
 
@@ -220,7 +220,7 @@ func _ride(v: String, high: float) -> void:
 		if h.position.y > high:
 			break
 		if i == 70:
-			await w._shoot("ride_" + v)
+			await _pic("ride_" + v)
 		await w.t._frames(1)
 	w.t._check(h.position.y > high, "the warm air of %s carries him to %.0f m (now %.0f)" % [v, high, h.position.y])
 
@@ -237,11 +237,11 @@ func _dive(nth: int) -> void:
 		await w.t._frames(1)
 	_stick(Vector2.ZERO)
 	var from := h.position.y
-	await w._shoot("above_%d" % nth)
+	await _pic("above_%d" % nth)
 	await w._press("s_dodge")
 	for i in 200:
 		if i == 22:
-			await w._shoot("dive_%d" % nth)
+			await _pic("dive_%d" % nth)
 		if x._great.hits >= nth or not x.wings.folded:
 			break
 		c = x.crown()
@@ -249,3 +249,11 @@ func _dive(nth: int) -> void:
 		await w.t._frames(1)
 	_stick(Vector2.ZERO)
 	w.t._check(x._great.hits == nth, "dive %d strikes its head (from %.0f m, head at %.0f)" % [nth, from, c.y])
+
+
+## A picture; with sky=ride,above only those whose names begin so (each one costs five seconds).
+func _pic(name: String) -> void:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("sky=") and not Array(a.substr(4).split(",")).any(func(q): return name.begins_with(q)):
+			return
+	await w._shoot(name)

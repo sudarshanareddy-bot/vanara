@@ -34,5 +34,7 @@ def whiten(L):
 
 
 def done(L):
+    L.d["chapter"] = 9
+    L.d["kicker"] = "CHAPTER NINE"
     L.write()
     print(L.id, len(L.d["tasks"]), "steps,", len(L.d.get("extras", [])), "extras")

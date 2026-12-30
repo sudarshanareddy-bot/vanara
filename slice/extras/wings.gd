@@ -261,7 +261,12 @@ func _struck_down() -> void:
 
 
 ## From outside: the dive has met something in the air (a head). He is thrown up again, wings open.
-func bounce(up := 9.0) -> void:
+## from: the middle of what he struck; he flies off away from it, never against its wall.
+func bounce(up := 9.0, from := Vector3.INF) -> void:
+	if from != Vector3.INF:
+		var out := (lv.hero.position - from) * Vector3(1, 0, 1)
+		if out.length() > 0.3:
+			heading = atan2(out.x, out.z)
 	_unfold(lv.hero.mover)
 	_rise = up
 	lv.hitstop(0.16)

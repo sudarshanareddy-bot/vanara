@@ -3,14 +3,14 @@
 	"format": 1,
 	"id": "rw_serpent_towers",
 	"name": "The Serpent Towers",
-	"kicker": "CHAPTER FIVE",
+	"kicker": "CHAPTER NINE",
 	"intro": "Two nights they have lain bound. Then a wind comes from the sea.",
 	"number": 69,
-	"chapter": 5,
+	"chapter": 9,
 	"source": "Valmiki's Ramayana, Yuddha Kanda 50, and a side story",
 	"goal": "Stay with Rama and Lakshmana",
 	"seed": 169,
-	"realm": "field",
+	"realm": "jungle",
 	"start": [0, -12],
 	"trail": [
 		[0, 0, 0, 0, 3.2],
@@ -29,7 +29,7 @@
 			"type": "scene",
 			"id": "arrive",
 			"title": "Out of the Sun",
-			"kicker": "CHAPTER FIVE",
+			"kicker": "CHAPTER NINE",
 			"goal": "Go to Rama and Lakshmana",
 			"area": [0.0, 0.0, 9],
 			"entry": [0, 0],
@@ -193,16 +193,62 @@
 					"do": {"garuda": {"clip": "Idle"}}
 				},
 				{
+					"secs": 3.2,
+					"from": [1.9, 1.9, -1.4],
+					"at": ["garuda", 0, 1.3, 0.3],
+					"to": [2.3, 1.8, -2.0],
+					"fov": 46,
+					"do": {"garuda": {"clip": "bow"}},
+					"fx": [[0.6, "dust", [0, 0.2, 2.2], 1.4]]
+				},
+				{
+					"secs": 5.4,
+					"from": [-1.6, 1.65, -5.6],
+					"to": [-1.75, 1.65, -5.4],
+					"at": [-3.5, 1.45, -2.6],
+					"fov": 38,
+					"do": {
+						"garuda": {"clip": "bow"},
+						"jambavan": {"at": [-4.3, -2.3], "go": [-4.3, 0, -2.3], "over": 0.05, "face": [0, 0], "eyes": [0, 1.7, -2]},
+						"sugriva": {"show": false},
+						"angada": {"eyes": [0, 2.0, 1.5]}
+					},
+					"says": ["Angada", "My mother told me that Garuda bows to nobody but Vishnu. The god who watches over the whole world."]
+				},
+				{
+					"secs": 2.4,
+					"from": [-1.6, 1.65, -5.6],
+					"to": [-1.75, 1.65, -5.4],
+					"at": [-3.5, 1.45, -2.6],
+					"fov": 38,
+					"do": {"jambavan": {"eyes": [-3.0, 1.5, -3.2]}, "angada": {"eyes": [-4.3, 1.7, -2.3]}},
+					"says": ["Jambavan", "That's right."]
+				},
+				{
+					"secs": 1.8,
+					"from": [-1.6, 1.65, -5.6],
+					"to": [-1.75, 1.65, -5.4],
+					"at": [-3.5, 1.45, -2.6],
+					"fov": 38,
+					"do": {"angada": {"eyes": [0, 1.7, -2]}},
+					"says": ["Angada", "But then who..."]
+				},
+				{
+					"secs": 4.0,
+					"from": [-4.6, 1.9, -3.4],
+					"to": [-4.4, 1.9, -3.3],
+					"at": ["rama", 0, 1.5, 0],
+					"fov": 40,
+					"do": {"jambavan": {"eyes": [-0.95, 1.7, -2]}, "rama": {"face": [0, 3]}}
+				},
+				{
 					"secs": 6.4,
 					"from": [-3.9, 1.95, -4.7],
 					"at": ["garuda", 0, 1.35, 0.3],
 					"to": [-3.7, 1.95, -4.4],
-					"says": [
-						"Garuda",
-						"The old one who fought for her in the forest was my brother's son. And you, son of Vali, sat with his brother and gave him water. Come here."
-					],
 					"fov": 42,
-					"do": {"garuda": {"clip": "spread", "face": "angada"}, "angada": {"face": "garuda", "eyes": [0, 3.6, 2.4]}}
+					"says": ["Garuda", "Jatayu was my brother's son, and Rama lit his fire. For two nights you have let nobody come near Rama. Come here."],
+					"do": {"garuda": {"clip": "Idle", "face": "angada"}, "angada": {"face": "garuda", "eyes": [0, 3.6, 2.4]}, "sugriva": {"show": true}}
 				}
 			],
 			"turn": 205,
@@ -221,7 +267,7 @@
 			"main": true,
 			"done": {"title": "Garuda's wings", "lore": "One feather, as long as an arm. It becomes light, and lies on his back."},
 			"gives": "garuda",
-			"says": "The serpents come from up there. Children of my people are up there too. I can carry you, or you can fly.",
+			"says": "The serpents come from up there. Children of my people are held there too. You will need wings.",
 			"clear": [[0, 0, 10]]
 		},
 		{
@@ -291,6 +337,14 @@
 		}
 	],
 	"lamps": [{"id": "field", "name": "Where the Brothers Lay", "at": [6, -5], "wake": [4.0, -4.8]}],
+	"palms": [[-14.0, -21.9], [11.8, -23.8], [5.8, -29.8], [6.5, -13.6], [-9.1, -11.2], [11.6, 0.0]],
+	"animals": [
+		{"kind": "peacock", "at": [-20.3, -23.5]},
+		{"kind": "macaque", "at": [-9.0, -36.8]},
+		{"kind": "macaque", "at": [-5.6, 18.4]},
+		{"kind": "chital", "at": [13.5, -11.7]},
+		{"kind": "kite", "at": [-2, -22], "up": -1}
+	],
 	"camps": [],
 	"folk": [
 		{"at": [1.7, 1.4], "yaw": 25, "look": "prince", "tint": "7f93a8", "lies": true, "bound": true, "when": ["!entered:arrive"]},
@@ -302,6 +356,7 @@
 	"places": [{"id": "start", "name": "The start", "what": "Two nights they have lain bound. Then a wind comes from the sea."}],
 	"land": {"middle": [60, 50], "half": [130, 110]},
 	"country": {"hills": 0.1, "places": []},
+	"plants": [{"mix": "light", "all": true}],
 	"extras": [
 		{"do": "flag", "id": "first_tower", "at": [46, 104], "opens": ["t1"], "up": 33.0},
 		{"do": "flag", "id": "bigger_ones", "at": [70, 86], "opens": ["t2"], "up": 29.0},
@@ -370,17 +425,5 @@
 		"says": "In Lanka the drums of victory have fallen silent."
 	},
 	"meadows": [[0, 0, 10], [-2, -22, 9]],
-	"litter": [
-		["arrows", -5.9, -15.3, 85],
-		["arrows", -17.2, -26.0, 252],
-		["chariot", -7.5, -5.2, 202],
-		["black_banner", -11.5, -0.1, 150],
-		["arrows", 6.4, -0.4, 108],
-		["wreck", -11.1, -30.8, 326],
-		["fire", 8.0, 7.9, 67],
-		["banner", 6.9, -11.5, 83],
-		["arrows", 0.4, -25.6, 78],
-		["arrows", 6.7, -30.8, 126]
-	],
 	"story": "rw_serpent_towers"
 }

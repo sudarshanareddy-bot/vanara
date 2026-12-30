@@ -61,6 +61,7 @@ var _great := {}
 var _told := {}
 var _sat := 0.0
 var _sea: Array = []
+var _far: Array = []
 var _going := {}
 var _wait := 0.0
 var _bitten := false
@@ -81,6 +82,7 @@ func begin() -> void:
 			wings = x
 	wings.dived.connect(_dived)
 	_clouds()
+	_far = lv.get_children().filter(func(n): return n is SliceFar)
 	for t in d.tops:
 		_top(t)
 	for q in d.holes:
@@ -580,7 +582,7 @@ func _tick_great(dt: float) -> void:
 		lv.tip = "[s_dodge]  Fold your wings"
 	if wings.folded and g.hurt <= 0.0 and h.position.y < c.y + 3.5 and h.position.y > c.y - 5.0 and Vector2(h.position.x - c.x, h.position.z - c.z).length() < 4.2:
 		if wings.height_fallen() < 12.0:
-			wings.bounce(7.0)
+			wings.bounce(7.0, _great.at)
 			g.hurt = 1.0
 			lv.hud.toast("Too low. Fall from higher up!", true)
 			return
@@ -600,13 +602,13 @@ func _strike_great(quiet := false) -> void:
 	SliceBits.of(lv).star(crown(), 4.0)
 	lv.audio.tone("roar", 0.0, 0.7)
 	if g.hits < 3:
-		wings.bounce(12.0)
+		wings.bounce(16.0, _great.at)
 		_lay_tail()
 		lv.hud.toast(["", "Its tail lies over the warm air. Find another shaft", "One shaft is left, under stone"][g.hits], true)
 		lv.progress.want()
 	else:
 		g.over = true
-		wings.bounce(15.0)
+		wings.bounce(16.0, _great.at)
 		_fall_of_it()
 
 
@@ -739,8 +741,11 @@ func _carry(dt: float) -> void:
 
 func tick(dt: float) -> void:
 	_carry(dt)
+	var above := lv.cam.global_position.y > float(d.clouds) + 3.0
 	for m in _sea:
-		m.visible = lv.cam.global_position.y > float(d.clouds) + 3.0
+		m.visible = above
+	for f in _far: # the country round about lies under the clouds
+		f.visible = not above
 	if not _great.is_empty() and lv.gifts.grown("garuda") < 3 and not d.great.get("from", []).is_empty() and lv.story.holds(d.great.from):
 		lv.gifts.grow("garuda", 3)
 		lv.hud.say("Garuda", "The great one looks for your wings. Rise above it. Then fold them.", 7.0)

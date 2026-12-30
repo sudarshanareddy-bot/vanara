@@ -2,11 +2,12 @@
 Plan: /mnt/project-files/rework/plans-ch9.md, words: script/new/chapter-9.md."""
 from lib import *
 
-L = Level("rw_serpent_towers", 69, 5, "The Serpent Towers", [(0, 0, 10), (-2, -22, 9)], realm="field", sky=("morning", "clear"),
+L = Level("rw_serpent_towers", 69, 5, "The Serpent Towers", [(0, 0, 10), (-2, -22, 9)], realm="jungle", sky=("morning", "clear"),
           source="Valmiki's Ramayana, Yuddha Kanda 50, and a side story", intro="Two nights they have lain bound. Then a wind comes from the sea.", goal="Stay with Rama and Lakshmana")
 L.d["land"] = {"middle": [60, 50], "half": [130, 110]}
 L.d["scatter_hills"] = False
 L.d["country"] = {"hills": 0.1, "places": []}  # above the clouds nothing but sky
+L.d["plants"] = [{"mix": "light", "all": True}]  # nothing that is taller than the clouds are high
 L.d["start"] = [0, -12]
 L.lamp("field", "Where the Brothers Lay", 0, 6, -5)
 
@@ -20,7 +21,7 @@ L.card("garuda", "The Friend from the Sky", "", "", "", "", [0, 0, 0])
 L.cards.clear()  # the leaf is in stories/cards.json already
 
 L.step("gift", "garuda", "The Feather", 0, "Look to the sky", area=[0, -4, 5], gives="garuda",
-       says="The serpents come from up there. Children of my people are up there too. I can carry you, or you can fly.",
+       says="The serpents come from up there. Children of my people are held there too. You will need wings.",
        done=("Garuda's wings", "One feather, as long as an arm. It becomes light, and lies on his back."))
 
 TOPS = [("a", 0, 60, 8.0, 40), ("b", 20, 88, 7.5, 36), ("c", 46, 104, 9.0, 32),
