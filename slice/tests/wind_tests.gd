@@ -1,0 +1,157 @@
+extends RefCounted
+## Checks of chapter 4's own mechanics on the bare field: part=own file=wind_tests level=rw_test_wind [film]
+## With "film" (and a display) it saves pictures to shots/wind/ instead of only checking.
+
+var t: Node
+var lv: SliceLevel
+var h: SliceHero
+var w: SliceWind
+var _film := false
+var _n := -1 ## number of the next picture, -1: none yet
+var _at := 0
+var _every := 15
+var _for := ""
+
+
+func run(from: Node, level: SliceLevel) -> void:
+	t = from
+	lv = level
+	h = lv.hero
+	w = SliceWind.of(lv)
+	_film = "film" in OS.get_cmdline_user_args()
+	h.max_hp = 9999.0
+	h.hp = 9999.0
+	if _film:
+		DirAccess.make_dir_recursive_absolute("res://shots/wind")
+	if _film:
+		RenderingServer.render_loop_enabled = false
+		t.main.hud.visible = "hud" in OS.get_cmdline_user_args()
+		await wait(8.0)
+	var only := ""
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("every="):
+			_every = int(a.substr(6))
+		if a.begins_with("only="):
+			only = a.substr(5)
+	for part: String in ["gust", "lift", "steady", "whirl"]:
+		if only == "" or part in only.split(","):
+			_for = part
+			_n = 0
+			await call("_" + part)
+
+
+func wait(secs: float) -> void:
+	for i in maxi(1, int(secs * 60.0)):
+		_at += 1
+		if _film and _n >= 0:
+			# without a graphics card drawing is slow: only the last frames before a picture are drawn (needs --fixed-fps)
+			RenderingServer.render_loop_enabled = _at % _every >= _every - 3 or _at % _every == 0
+		await t._frames(1)
+		if _film and _n >= 0 and _at % _every == 0:
+			await RenderingServer.frame_post_draw
+			t.get_viewport().get_texture().get_image().save_jpg("res://shots/wind/%s_%03d.jpg" % [_for, _n], 0.85)
+			_n += 1
+
+
+func press(a: String, down := true) -> void:
+	if down:
+		Input.action_press(a)
+	else:
+		Input.action_release(a)
+
+
+func point(p: Vector3) -> void:
+	(lv.gifts as SlicePowers).aim.fixed = p
+
+
+## The way a hand does it: the power button, then the strike button for so long.
+func blow(p: Vector3, secs := 0.08) -> void:
+	point(p)
+	press("s_gift")
+	await wait(0.05)
+	press("s_gift", false)
+	await wait(0.1)
+	press("s_attack")
+	await wait(secs)
+	press("s_attack", false)
+	await wait(0.05)
+
+
+func _gust() -> void:
+	lv.stand_at(Vector3(0, 0, 4))
+	await wait(0.3)
+	await blow(Vector3(0, 0, 12))
+	t._check(w.steady == 0.0, "step 1: a press is only a gust")
+	await blow(Vector3(0, 0, 12), 1.2)
+	t._check(w.steady == 0.0 and w.whirls.is_empty(), "step 1: holding the button is no more than a gust")
+	await wait(0.6)
+
+
+func _lift() -> void:
+	lv.stand_at(Vector3(0, 0, 4))
+	await wait(0.3)
+	point(Vector3.INF)
+	var from := h.position
+	var far := 0.0
+	var high := 0.0
+	press("s_jump")
+	for i in 240:
+		if i == 28:
+			press("s_jump", false)
+		if i == 32:
+			press("s_jump")
+		if i == 62:
+			press("s_gift")
+		if i == 65:
+			press("s_gift", false)
+		h.mover.vel.x = 0.0
+		h.mover.vel.z = SliceMover.AIR_SPEED
+		await wait(1.0 / 60.0)
+		high = maxf(high, h.position.y - from.y)
+		far = h.position.z - from.z
+		if i > 10 and h.mover.grounded():
+			break
+	press("s_jump", false)
+	t._check(far > 13.0, "the wind carries him over 13 m (%.1f m far, %.1f high)" % [far, high])
+
+
+func _steady() -> void:
+	lv.gifts.grow("vayu", 2)
+	lv.stand_at(Vector3(0, 0, 4))
+	await wait(0.3)
+	var foe: SliceDemon = lv._spawn("grunt", Vector3(0, 0, 10), "")
+	point(Vector3(0, 0, 14))
+	press("s_gift")
+	await wait(0.05)
+	press("s_gift", false)
+	await wait(0.4)
+	press("s_attack")
+	await wait(1.5)
+	t._check(w.steady > 0.9 and w.at(Vector3(0, 0, 14)).z > 0.9, "step 2: held, it blows on (%.1f, %s, %s from %s)" % [w.steady, w.at(Vector3(0, 0, 14)), w.dir, w.from])
+	t._check(w.at(Vector3(0, 0, -4)).length() == 0.0, "not behind him")
+	point(Vector3(8, 0, 8))
+	await wait(1.2)
+	t._check(w.dir.x > 0.6, "and turns to where he points")
+	press("s_attack", false)
+	await wait(0.8)
+	t._check(w.steady < 0.05 and w.whirls.is_empty() and not lv.gifts.aiming(), "let go, it is over")
+	t._check(foe == null or not foe.dead, "nobody was needed for this")
+
+
+func _whirl() -> void:
+	lv.gifts.grow("vayu", 3)
+	lv.stand_at(Vector3(0, 0, 4))
+	await wait(0.3)
+	await blow(Vector3(0, 0, 10), 0.08)
+	await wait(0.5)
+	t._check(w.whirls.is_empty(), "step 3: a short press is still a gust")
+	await blow(Vector3(0, 0, 10), 1.0)
+	await wait(0.2)
+	t._check(w.whirls.size() == 1 and w.whirls[0].at.distance_to(Vector3(0, w.whirls[0].at.y, 10)) < 1.0, "it stays where he let go (%s)" % [w.whirls.map(func(q): return q.at)])
+	await wait(3.0)
+	await blow(Vector3(5, 0, 8), 0.8)
+	await blow(Vector3(-5, 0, 8), 0.8)
+	await wait(1.6)
+	t._check(w.whirls.size() == 2, "never more than two (%d)" % w.whirls.size())
+	await wait(11.0 if not _film else 1.0)
+	t._check(_film or w.whirls.is_empty(), "and they die away")
