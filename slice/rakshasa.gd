@@ -356,7 +356,7 @@ static func hold(skel: Skeleton3D, o: Node3D, side: String, size := 1.0, bow := 
 	var up := Vector3.BACK
 	var b := Basis(along, up, along.cross(up))
 	if bow:
-		b = Basis(up.cross(along), up, along)
+		b = Basis(up.cross(along), up, along) * Basis(Vector3.UP, skel.get_meta("bow_turn", 0.0))
 	o.transform = hand.affine_inverse() * Transform3D(b.scaled(Vector3.ONE * size), at)
 
 

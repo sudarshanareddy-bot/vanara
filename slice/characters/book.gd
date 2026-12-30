@@ -76,6 +76,8 @@ static func put(skel: Skeleton3D, name: String, hands := []) -> MeshInstance3D:
 			skel.set_bone_pose_position(i, rest.origin)
 	skel.motion_scale = m.stride
 	skel.set_meta("held", m.held)
+	if m.bow_turn != 0.0: # his hand is made for a bow turned a little, so that the string passes the wrist
+		skel.set_meta("bow_turn", m.bow_turn)
 	skel.set_meta("who", name)
 	PolyFingers.fit(skel, {"fingers": m.fingers, "bends": m.bends}, hands)
 	var skin := Skin.new()
@@ -206,7 +208,7 @@ static func _fit(skel: Skeleton3D, name: String) -> Dictionary:
 	var hips: Vector3 = ours_at.call("DEF-hips")
 	var stride: float = (place["DEF-hips"].y + foot) / hips.y
 	var move := Vector3(-place["DEF-hips"].x, foot, hips.z * stride - place["DEF-hips"].z)
-	var out := {"places": {}, "stride": stride, "fingers": {}, "bends": {}, "binds": [], "held": {}}
+	var out := {"places": {}, "stride": stride, "fingers": {}, "bends": {}, "binds": [], "held": {}, "bow_turn": deg_to_rad(c.get("bow_turn", 0.0))}
 	for n in place:
 		if n != "root":
 			place[n] += move

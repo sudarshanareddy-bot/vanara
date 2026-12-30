@@ -1,5 +1,7 @@
 {
 	"tall": 1.92,
 	"body": "lakshmana_empty",
-	"bearing": "lakshmana"
+	"bearing": "lakshmana",
+	"held": {"L": [0.0094, -0.0696, 0.0517], "R": [-0.0094, -0.0696, 0.0517]},
+	"bow_turn": -40
 }
