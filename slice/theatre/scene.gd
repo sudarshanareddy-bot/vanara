@@ -17,7 +17,7 @@ extends Node3D
 ##                 mood: 0..1, his brows, for a face that can move (slice/anim/face.gd); in the shot, "speaker": whose mouth says it
 ##                 blend: secs into the clip (a cut: 0)
 ##   asks         [button, words], in a shot: it waits until he presses that button ("Sit down")
-##   floor        height of one even floor for all (a dam, a bridge); without it everybody stands on the land under him
+##   even         height of one even floor for all (a dam, a bridge); without it everybody stands on the land under him
 ##   back         [x, z], for the whole scene: where he stands when it is over (it was played somewhere else)
 ##   cues         [[seconds, id, {as in "do"}], [seconds, "says", who, words], [seconds, "doors", 0..1, secs for the whole way]]: later in the same picture
 ##   set          a room of its own for the whole scene, not the land: "kings_hall" (slice/theatre/kings_hall.gd), or "ashoka_grove:<hour>", Sita's garden (slice/theatre/ashoka_grove.gd)
@@ -57,7 +57,7 @@ var _cam: Array = []
 var _far := 0.0
 var _bolt: SliceWonderStay
 var _alone := OS.get_cmdline_user_args().has("watch") ## a test looks on: no one is there to press a button
-var _even := false ## "floor" was given: heights count from there, not from the land under each foot
+var _even := false ## "even" was given: heights count from there, not from the land under each foot
 var room: Node3D ## the set, if it is not played on the land
 
 
@@ -68,8 +68,8 @@ func play(level: SliceLevel, what: Dictionary) -> void:
 	lv.played = self
 	lv.call_off()
 	_mid = lv.ground([d.at[0], d.at[1]])
-	if d.get("floor") != null: # one even floor for all, whatever the land does under it
-		_mid.y = float(d.floor)
+	if d.get("even") != null: # one even floor for all, whatever the land does under it
+		_mid.y = float(d.even)
 		_even = true
 	_turn = Basis(Vector3.UP, deg_to_rad(float(d.get("turn", 0.0))))
 	var h := lv.hero

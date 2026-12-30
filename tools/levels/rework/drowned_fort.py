@@ -134,7 +134,7 @@ d["tasks"][-1]["at"] = [6, 139]
 cast, shots = S.dam(0.0)
 L.scene("the_dam", "The dam", 7, cast, shots, goal="Go down to the old dam", area=[6, 139, 30], entry=[6, 134], back=[14, -27])
 d["tasks"][-1]["at"] = [24, -21]
-d["tasks"][-1]["floor"] = 1.6  # the top of the dam
+d["tasks"][-1]["even"] = 1.6  # the top of the dam
 d["camps"] = [{"id": "poolside", "at": [0, 60], "guards": [{"kind": k, "at": p} for k, p in (("warrior", [-7, 60]), ("scout", [4, 65]), ("warrior", [7, 58]), ("warrior", [-3, 65]))]},
               {"id": "yard", "at": [0, 122], "guards": [{"kind": k, "at": p} for k, p in (("brute", [4, 124]), ("warrior", [-6, 124]), ("archer", [9, 118]))]}]
 L.ending("The Drowned Fort", "")
