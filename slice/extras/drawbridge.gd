@@ -96,7 +96,7 @@ func tick(dt: float) -> void:
 	if on_it and k < 0.93 and _was >= 0.93: # it lifts him off gently, towards the nearer side
 		var ahead := Vector3(sin(rotation.y), 0, cos(rotation.y))
 		var far := (h.position - _a).dot(ahead) > _a.distance_to(_b) * 0.5
-		h.mover.let_go() if h.mover.on_climb() else h.mover.shove(ahead * (5.5 if far else -5.5))
+		h.mover.slip(ahead * (6.5 if far else -6.5) + Vector3.UP * 3.0)
 	if k >= 1.0 and _was < 1.0:
 		lv.kick(0.2)
 		lv.audio.play_at("slam", _b, -2.0, 0.8)

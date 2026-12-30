@@ -33,7 +33,7 @@ func run(from: Node, level: SliceLevel) -> void:
 			_every = int(a.substr(6))
 		if a.begins_with("only="):
 			only = a.substr(5)
-	for part: String in ["gust", "lift", "steady", "whirl"]:
+	for part: String in ["gust", "lift", "logs", "steady", "whirl"]:
 		if only == "" or part in only.split(","):
 			_for = part
 			_n = 0
@@ -113,6 +113,65 @@ func _lift() -> void:
 			break
 	press("s_jump", false)
 	t._check(far > 13.0, "the wind carries him over 13 m (%.1f m far, %.1f high)" % [far, high])
+
+
+func extra(id: String) -> SliceExtra:
+	for x in lv.extras:
+		if x.id == id:
+			return x
+	return null
+
+
+func until(ok: Callable, secs: float) -> bool:
+	for i in int(secs * 10.0):
+		if ok.call():
+			return true
+		await wait(0.1)
+	return ok.call()
+
+
+func _logs() -> void:
+	var a := extra("log_a")
+	var b := extra("bridge_b")
+	var c := extra("log_c")
+	var bears: SliceBears = extra("bears")
+	lv.stand_at(Vector3(3, 0, 27) - Vector3(0, 0, 6))
+	await wait(2.0)
+	t._check(bears.reached() == 1, "the bears stop before the gap (%d)" % bears.reached())
+	lv.stand_at(Vector3(0, 0, 18))
+	await wait(0.2)
+	await blow(Vector3(9, 0, 18))
+	await wait(2.5)
+	t._check(not a.on, "a wind from the side leaves the pine standing")
+	if _film:
+		lv.stand_at(Vector3(3, 0, 18))
+	await blow(Vector3(0, 0, 26))
+	t._check(await until(func(): return a.on, 6.0), "from behind it falls across (lean %.2f of %.2f)" % [a._lean, a._bent])
+	t._check(await until(func(): return bears.all_at() >= 3, 45.0), "all of them come over the trunk (%s)" % [bears.walkers.map(func(q): return [q.leg, q.v.position.round()])])
+	lv.stand_at(Vector3(3, 0, 45))
+	await wait(1.0)
+	await blow(Vector3(6, 0, 50))
+	t._check(await until(func(): return b.on, 4.0), "the wheel lets the bridge down (turn %.2f, k %.2f)" % [extra("wheel_b").turn, b.k])
+	await wait(9.0)
+	var some := bears.walkers.filter(func(q): return q.leg >= 4).size()
+	t._check(some >= 2 and some < 7, "one gust brings a few over (%d)" % some)
+	t._check(not b.on or b.load > 0, "then it rises")
+	for i in 4:
+		await blow(Vector3(6, 0, 50))
+		await wait(7.0)
+	t._check(await until(func(): return bears.all_at() >= 5, 25.0), "a few more, and all are over (%s)" % [bears.walkers.map(func(q): return q.leg)])
+	lv.stand_at(Vector3(3, 0, 76))
+	await wait(0.5)
+	await blow(Vector3(7, 0, 80))
+	await wait(9.0)
+	t._check(not c.on, "raised and not turned, the trunk sinks again (up %.2f turn %.2f)" % [c._up, c._turn])
+	await wait(4.0)
+	await blow(Vector3(7, 0, 80))
+	await wait(1.0)
+	await blow(Vector3(0, 0, 88))
+	t._check(await until(func(): return c.on, 6.0), "raised and blown round, it lies across (up %.2f turn %.2f)" % [c._up, c._turn])
+	t._check(await until(func(): return bears.on, 40.0), "the bears are at the end of their way (%s)" % [bears.walkers.map(func(q): return q.leg)])
+	lv.stand_at(Vector3(0, 0, 80))
 
 
 func _steady() -> void:

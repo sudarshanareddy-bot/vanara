@@ -53,7 +53,7 @@ func begin() -> void:
 ## Its own weight in the way of a wind: how hard it blows on it, along and across.
 func _wind(p: Vector3) -> Vector3:
 	var w := SliceWind.of(lv)
-	return w.at(p, 1.6) if w else Vector3.ZERO
+	return w.at(p, 1.6 if d.how == "tip" else 4.0) if w else Vector3.ZERO
 
 
 func _solid(a: Vector3, b: Vector3) -> void:
@@ -123,14 +123,14 @@ func _tick_tip(dt: float) -> void:
 		if _lean > deg_to_rad(15.0): # past this nothing holds it
 			_state = "falls"
 			lv.audio.play_at("slam", _a, 0.0, 1.5)
-			SliceBits.of(lv).throw("chip", 16, _a + Vector3(0, 0.8, 0), {"spread": 70.0, "speed": [2.0, 5.0], "life": [0.6, 1.0], "size": [0.06, 0.16], "colours": [Color(0.8, 0.62, 0.4)]}) if SliceBits.of(lv)._pool.has("chip") else null
+			SliceBits.of(lv).throw("shard", 16, _a + Vector3(0, 0.8, 0), {"spread": 70.0, "speed": [2.0, 5.0], "life": [0.6, 1.0], "size": [0.05, 0.14], "colours": [Color(0.8, 0.62, 0.4)]})
 	elif _state == "falls":
 		_fall += sin(minf(_lean, PI / 2)) * 2.7 * dt
 		_lean += _fall * dt
 		var h := lv.hero
 		var rel := h.position - _a # nobody is crushed: it throws him aside
 		if _lean > _bent - 0.5 and absf(rel.dot(_dir.cross(Vector3.UP))) < 1.2 and rel.dot(_dir) > 0.8 and rel.dot(_dir) < _long and absf(rel.y) < 2.0:
-			h.mover.shove(_dir.cross(Vector3.UP) * 6.0)
+			h.mover.shove(_dir.cross(Vector3.UP) * 6.0 * dt)
 		if _lean >= _bent:
 			_lean = _bent
 			_bounce += 1
