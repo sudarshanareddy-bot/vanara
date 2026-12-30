@@ -4,6 +4,7 @@ Newest first. One entry for each round of work. "My choice" marks what Claude de
 
 ## 0.54.0 "First Feel 3", 30 December: everything from Reddy's second play
 - RUN: the hand-made run `Bound_Run` is out again, Angada runs with `Jog_Fwd` as in v0.51 (`hero.gd`). JUMP: arms nearly straight in the air (`forge.gd` AIR, AIR_FOLD).
+- **The remade characters of 30 December are in**: 69 bodies (clean jewellery that follows one bone, folded shoulder cloths, firm elbows, the bear in Jambavan's style) and both new bows, whose string now runs 17.5 cm behind the grip. Rama, Lakshmana and Rama as king keep the bodies of First Feel 3. Bharata, Trijata, the old rakshasa mother and a human child have bodies and cards (joined from 8t5gml). Everybody's movements were made again.
 - THE FORBIDDEN HILL: reworked, and nothing throws him back (`stone_feet.gd`; check `thrown:<level id>`). While somebody speaks the curse waits, and the strip of moves is hidden (`limits.gd`).
 - Joined: trees and takedowns (5bfrj3 e8422811), the hill (sjblej 8856c375), Mahaparshva and the Tree-Feller (vo1vp1 cd6872e3). Their own entries follow.
 
