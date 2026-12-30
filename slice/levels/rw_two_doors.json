@@ -71,6 +71,7 @@
 			"after": "t_closed",
 			"main": true,
 			"guards": [{"kind": "warrior", "at": [2.1, 27.6]}, {"kind": "scout", "at": [2.1, 20.4]}, {"kind": "scout", "at": [-4.2, 24.0]}],
+			"late": true,
 			"clear": [[0, 24, 8.0]]
 		},
 		{
@@ -295,6 +296,9 @@
 		}
 	],
 	"extras": [
+		{"do": "twin_court", "id": "courtA", "at": [38, 40], "wall": [-17, 17], "sides": [[-1, -6, 12], [1, 0, 12]]},
+		{"do": "twin_court", "id": "courtB", "at": [40, 88], "wall": [-17, 17], "sides": [[-1, -6, 12]]},
+		{"do": "twin_court", "id": "courtC", "at": [-38, 84], "wall": [-5, 17], "sides": [[1, -8, 12], [-1, -8, 6]]},
 		{"do": "twin_works", "id": "a1", "at": [46.5, 28.7], "kind": "plate", "yaw": 225},
 		{"do": "twin_works", "id": "as1", "at": [47.9, 37.2], "kind": "shrine", "yaw": 225, "held": ["a1"]},
 		{"do": "twin_works", "id": "aw1", "at": [48.4, 37.7], "kind": "wheel", "yaw": 225, "opens": ["waiting"]},

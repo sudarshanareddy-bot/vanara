@@ -96,13 +96,18 @@ func _send(p: Vector3) -> void:
 	var to := p - h.position
 	t._check(to.length() <= SlicePowers.REACH.ashvins + 0.6, "the place he is sent to lies within reach (%.1f m)" % to.length())
 	lv.gifts.aim.ok = true
+	lv.gifts.aim.fixed = p
 	lv.gifts.aim.dir = to.normalized()
 	lv.gifts.aim.spot = p
 	lv.gifts._cast(h)
+	if lv.gifts._twin_goal.distance_to(p) > 0.7:
+		print("    aimed at %s, goes to %s" % [p, lv.gifts._twin_goal])
 	for i in 60:
 		await t._frames(3)
 		if _flat(lv.gifts.twin.position, p) < 0.6:
 			break
+	lv.gifts.aim.fixed = Vector3.INF
+	print("    sent to %s, stands at %s, goal %s foe %s, he %s" % [p, lv.gifts.twin.position, lv.gifts._twin_goal, lv.gifts._twin_foe, h.position])
 
 
 func _change() -> void:
@@ -114,7 +119,11 @@ func _change() -> void:
 func _turn(id: String) -> void:
 	var x := _x(id)
 	await _go(x.out(Vector3(0, 0, 1.3)), 0.5)
+	if h.position.distance_to(x.position) > 1.9:
+		print("    before the wheel %s at %s; twin %s" % [id, h.position, lv.gifts.twin.position if is_instance_valid(lv.gifts.twin) else "gone"])
 	await _press("s_interact")
+	if not x.on:
+		print("    the wheel %s stands still: he at %.2f m, input %s, tip %s, stage %s, story %s, pressed %s" % [id, h.position.distance_to(x.position), h.input_enabled, lv.tip, lv.stage, lv.in_scene(), Input.is_action_pressed("s_interact")])
 	await t._frames(3)
 
 

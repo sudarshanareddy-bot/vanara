@@ -99,6 +99,13 @@ func begin() -> void:
 	_block(m, "stone", 4.6, 5.3, HIGH, ROOF)
 	_block(m, "stone", DEAD, DEAD + 0.8, LOW, HIGH - 0.45)
 	_block(m, "deep", DEAD + 0.8, 39.0, LOW, HIGH - 0.45)
+	for u in [33.4, 36.8]: # the blind end below carries the twins, larger than life
+		m.box("stone", at_(u, LOW + 0.25, FRONT + 0.02), Vector3(2.6, 2.95, 0.06))
+		var was := m.at
+		for s in [-0.6, 0.6]:
+			m.at = Transform3D(Basis.from_scale(Vector3.ONE * 1.25), at_(u + s, LOW + 0.3, FRONT + 0.3))
+			_youth(m, Vector3.ZERO)
+		m.at = was
 	# fallen drums of a pillar: the way from below to above
 	_solid(14.9, 16.2, LOW, LOW + 1.45, -0.9, 0.9)
 	m.turned("pale", at_(15.55, LOW), [[0.86, 0], [0.92, 0.12], [0.84, 0.3], [0.84, 1.15], [0.92, 1.33], [0.86, 1.45], [0, 1.45]], 16, 0.0, 0.05)

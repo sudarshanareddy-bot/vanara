@@ -28,6 +28,7 @@ var _was := false
 var _push := 0.0
 var _said := 0.0
 var _swing := 0.0
+var _key_was := false
 var _shut_in := 0.0 ## seconds he has stood in a closed shrine
 
 
@@ -119,8 +120,11 @@ func pressed() -> bool:
 
 func _tick_plate(dt: float) -> void:
 	var by_ := pressed()
-	if is_instance_valid(lv.gifts.twin) and stands_on(lv.gifts.twin.position):
+	if is_instance_valid(lv.gifts.twin) and stands_on(lv.gifts.twin.position) and lv.gifts.get("_twin_goal") == Vector3.INF: # he has come to where he was sent
 		lv.gifts.set("_twin_t", maxf(float(lv.gifts.get("_twin_t")), 9.0)) # he does not grow tired of waiting
+		lv.gifts.set("_twin_foe", null) # and lets nobody draw him away
+		if Vector2(lv.gifts.twin.position.x - position.x, lv.gifts.twin.position.z - position.z).length() > 0.4:
+			lv.gifts.set("_twin_goal", position)
 	if by_ and not _was:
 		lv.audio.play_at("click", position, 3.0, 0.55)
 		SliceBits.of(lv).wave(position + Vector3(0, 0.15, 0), 2.6, Color(2.2, 1.5, 0.6), 0.5, true)
@@ -146,8 +150,8 @@ func _begin_shrine() -> void:
 		m.pillar(Vector3(s * (w * 0.5 - 0.35), 0, p * 0.5 - 0.1), TALL, 0.21)
 		m.pillar(Vector3(s * (w * 0.5 - 0.35), 0, -p * 0.5 + 0.1), TALL, 0.21)
 		# the twins, one on each side of the door: two suns
-		m.at = Transform3D(Basis(Vector3.RIGHT, PI / 2), Vector3(s * (w * 0.5 - 0.35), TALL + 0.62, p * 0.5 + 0.5))
-		m.lotus("gold", Vector3.ZERO, 0.34, 10)
+		m.at = Transform3D(Basis(Vector3.RIGHT, PI / 2), Vector3(s * (w * 0.5 - 0.35), TALL + 0.22, p * 0.5 + 0.16))
+		m.lotus("gold", Vector3.ZERO, 0.26, 10)
 		m.at = Transform3D()
 	# above the eave the roof is a lattice of bronze: from above one looks in
 	for side in [[Vector3(0, TALL, p * 0.5 - 0.1), Vector3(w + 0.3, 0.42, 0.55)], [Vector3(0, TALL, -p * 0.5 + 0.1), Vector3(w + 0.3, 0.42, 0.55)],
@@ -247,10 +251,13 @@ func _begin_wheel() -> void:
 func _tick_wheel(dt: float) -> void:
 	var h := lv.hero
 	var near := h.input_enabled and h.position.distance_to(position) < 1.9
+	var key := Input.is_action_pressed("s_interact") # its own memory of the key: a moment of slowed time must not swallow a press
+	var pressed_now := key and not _key_was
+	_key_was = key
 	var busy_ := held > 0.0 or on and float(d.secs) <= 0.0
 	if near and not busy_:
 		lv.tip = "[s_interact]  Turn the wheel"
-		if Input.is_action_just_pressed("s_interact"):
+		if pressed_now:
 			h.facing = atan2(position.x - h.position.x, position.z - h.position.z)
 			h.play_action("Interact", 1.3, 0.1) if h.anim.has_animation("Interact") else null
 			lv.audio.play_at("slam", position, -2.0, 0.5)

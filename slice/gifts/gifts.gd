@@ -508,7 +508,9 @@ func _use_ashvins(h: SliceHero, _dir: Vector3) -> float:
 		SliceRakshasa.hold(v.skel, mace, "R")
 		mace.material_overlay = _gilt()
 	var beside := h.forward().cross(Vector3.UP) * (1.0 if randf() < 0.5 else -1.0)
-	var to: Vector3 = lv.world.collide(h.position + beside * 1.9, 0.5).p
+	var to := h.position
+	for i in 8: # a step at a time, so that he never comes out behind a wall
+		to = lv.world.walk(to, to + beside * 0.24, 0.5).p
 	if absf(to.y - h.position.y) < 0.8:
 		v.create_tween().tween_property(v, "position", to, 0.35).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_twin_t = 24.0
