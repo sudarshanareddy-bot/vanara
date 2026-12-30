@@ -1,0 +1,812 @@
+{
+	"about": "Written by tools/levels/rework/smallest_builder.py; change it there.",
+	"format": 1,
+	"id": "rw_smallest_builder",
+	"name": "The Smallest Builder",
+	"kicker": "CHAPTER EIGHT",
+	"intro": "Nala is to build a bridge across the sea. A hundred leagues, and the first stone is not laid yet.",
+	"number": 26,
+	"chapter": 8,
+	"source": "Valmiki's Ramayana, Yuddha Kanda 22, and later tradition",
+	"goal": "Help Nala build the bridge",
+	"seed": 126,
+	"realm": "shore",
+	"start": [0, -34],
+	"trail": [
+		[0, -34, 0, -34, 3.0],
+		[-2.9, -35.1, -4.2, -34.3, 1.5],
+		[1.1, -30.6, 2.5, -30.5, 1.5],
+		[0, -34, 0, -6, 3.2],
+		[0, -6, 0, -6, 3.1],
+		[-1.1, -3.5, 0.0, -2.6, 1.4],
+		[3.5, -8.3, 1.9, -9.5, 2.0],
+		[-1.9, -9.7, -3.6, -10.2, 1.8],
+		[0, -6, 0, 24, 3.2],
+		[0, 24, 0, 50, 3.2],
+		[0, 50, 0, 50, 2.5],
+		[2.7, 50.9, 3.3, 49.2, 1.8],
+		[-0.6, 47.0, -2.7, 46.5, 2.2],
+		[0, -46, 0, -34, 3.2],
+		[0, -34, 0, -6, 3.2],
+		[0, -6, 0, 24, 3.2],
+		[0, 24, 0, 44, 3.2],
+		[0, -6, 12, -2, 4.0],
+		[12, -2, 17, 4, 4.0],
+		[11, -1, 13, 10, 2.6],
+		[13, 10, 14, 24, 2.6],
+		[14, 24, 15, 40, 2.6],
+		[15, 40, 16, 54, 2.6]
+	],
+	"sky": {
+		"time": "morning",
+		"weather": "clear",
+		"changes": [
+			{"after": "first_stone", "time": "day", "weather": "clear"},
+			{"after": "first_days", "time": "evening", "weather": "clear"},
+			{"after": "edge", "time": "dusk", "weather": "clear"},
+			{"after": "raid2", "time": "morning", "weather": "clear"},
+			{"after": "torn", "time": "day", "weather": "clear"},
+			{"after": "road", "time": "evening", "weather": "clear"}
+		]
+	},
+	"tasks": [
+		{
+			"type": "talk",
+			"id": "t_quarry",
+			"title": "The quarry",
+			"kicker": "CHAPTER EIGHT",
+			"goal": "Speak with Nala",
+			"area": [0, -6, 8],
+			"entry": [0, -6],
+			"main": true,
+			"say": "quarry",
+			"clear": [[0, -6, 8]]
+		},
+		{
+			"type": "solve",
+			"id": "heart",
+			"title": "The Heart of the Rock",
+			"kicker": "CHAPTER EIGHT",
+			"goal": "Strike the rock where Nala has marked it",
+			"area": [11, -1, 8],
+			"entry": [7, -3],
+			"after": "t_quarry",
+			"main": true,
+			"done": {"title": "The rock breaks", "lore": "Four good stones roll down to the sea."},
+			"intro": "Heavy blows on the white ring.",
+			"clear": [[0, -6, 8]]
+		},
+		{
+			"type": "talk",
+			"id": "t_shrine",
+			"title": "The old shrine",
+			"kicker": "CHAPTER EIGHT",
+			"goal": "Speak with Nala by the old shrine",
+			"area": [0, -6, 8],
+			"entry": [0, -6],
+			"after": "heart",
+			"main": true,
+			"say": "shrine",
+			"clear": [[0, -6, 8]]
+		},
+		{
+			"type": "solve",
+			"id": "shrine_up",
+			"title": "The Old Shrine",
+			"kicker": "CHAPTER EIGHT",
+			"goal": "Put the shrine up again",
+			"area": [18, 3.5, 7],
+			"entry": [14, 2],
+			"after": "t_shrine",
+			"main": true,
+			"done": {"title": "The shrine stands again", "lore": "It has cost them half a day."},
+			"clear": [[0, -6, 8]]
+		},
+		{
+			"type": "scene",
+			"id": "first_stone",
+			"title": "The First Stone",
+			"kicker": "CHAPTER EIGHT",
+			"goal": "Go down to the beach",
+			"area": [0, 54, 8],
+			"entry": [0, 50],
+			"after": "shrine_up",
+			"main": true,
+			"at": [3.4, 60],
+			"floor": true,
+			"cast": {
+				"nala": {"look": "runner", "tint": "c8b088", "at": [-2.6, 2.4], "face": "rama", "clip": "Idle"},
+				"rama": {"look": "prince", "tint": "9db2c8", "at": [-4.3, 1.5], "face": "nala", "unarmed": true},
+				"angada": {"at": [0.2, -0.9], "face": [0, 9], "clip": "Idle"},
+				"stone": {"look": "thing:name_stone", "at": [0, 1.7]},
+				"bear": {"look": "jambavan", "tint": "c8a080", "at": [-7.6, -1.6], "face": [0, 4]},
+				"nila": {"look": "chapala", "tint": "e8703c", "at": [-6.4, -2.6], "face": [0, 4]},
+				"jambavan": {"look": "jambavan", "at": [4.2, -1.4], "face": [0, 4]},
+				"v0": {"look": "runner", "tint": "b89060", "at": [-10.0, -4.4], "face": [0, 5]},
+				"v1": {"look": "runner", "tint": "c8a878", "at": [-6.3999999999999995, -5.5], "face": [0, 5]},
+				"v2": {"look": "runner", "tint": "a87850", "at": [-4.2, -6.6000000000000005], "face": [0, 5]},
+				"v3": {"look": "runner", "tint": "d0b890", "at": [-0.6000000000000008, -4.4], "face": [0, 5]},
+				"v4": {"look": "runner", "tint": "b89060", "at": [1.5999999999999996, -5.5], "face": [0, 5]},
+				"v5": {"look": "runner", "tint": "c8a878", "at": [5.2, -6.6000000000000005], "face": [0, 5]},
+				"v6": {"look": "runner", "tint": "a87850", "at": [7.399999999999999, -4.4], "face": [0, 5]},
+				"v7": {"look": "runner", "tint": "d0b890", "at": [11.0, -5.5], "face": [0, 5]}
+			},
+			"shots": [
+				{
+					"secs": 5.2,
+					"from": [-7.6, 1.9, 6.4],
+					"at": [-2.4, 1.2, 1.2],
+					"to": [-7.1, 1.85, 6.0],
+					"says": ["Nala", "I've written your name on it. I hope you don't mind."],
+					"fov": 42,
+					"speaker": "nala",
+					"do": {"nala": {"clip": "Talk_1", "eyes": "rama"}, "rama": {"eyes": "nala"}}
+				},
+				{
+					"secs": 3.6,
+					"from": [-2.35, 1.66, 3.7],
+					"at": [-4.3, 1.58, 1.5],
+					"to": [-2.4, 1.66, 3.6],
+					"says": ["Rama", "Why my name?"],
+					"fov": 34,
+					"speaker": "rama",
+					"do": {"rama": {"clip": "Hear_1", "eyes": "nala"}}
+				},
+				{
+					"secs": 5.6,
+					"from": [-4.7, 1.62, 0.2],
+					"at": [-2.6, 1.42, 2.4],
+					"to": [-4.6, 1.62, 0.3],
+					"says": ["Nala", "My hand was shaking. When I write it, it stops."],
+					"fov": 34,
+					"speaker": "nala",
+					"do": {"nala": {"clip": "Talk_2", "eyes": [-2.4, 0.8, 3.0]}},
+					"cues": [[3.2, "nala", {"eyes": "rama"}]]
+				},
+				{
+					"secs": 4.4,
+					"from": [5.2, 1.9, 5.8],
+					"at": [0, 0.9, 2.2],
+					"to": [5.4, 1.9, 6.6],
+					"till": [0, 0.7, 4.2],
+					"fov": 46,
+					"do": {
+						"angada": {
+							"from": [0, 0, -0.55],
+							"face": [0, 0, 30],
+							"clip": "Walk",
+							"steps": true,
+							"go": [0, 0, 1.9],
+							"over": 4.0,
+							"soft": [0.8, 0.5],
+							"bend": 0.35,
+							"blend": 0,
+							"hands": {"L": ["stone", 0.32, 1.25, -1.56], "R": ["stone", -0.32, 1.25, -1.56]}
+						},
+						"stone": {"go": [0, 0.01, 4.4], "over": 4.0},
+						"nala": {"face": [0, 0, 6], "clip": "Idle", "eyes": "stone"},
+						"rama": {"face": [0, 0, 6], "clip": "Idle", "eyes": "stone"}
+					}
+				},
+				{
+					"secs": 3.4,
+					"from": [3.9, 0.9, 9.6],
+					"at": [0.1, 0.1, 5.6],
+					"to": [4.0, 0.9, 9.8],
+					"fov": 46,
+					"do": {
+						"stone": {"from": [0, 0, 4.4], "go": [0, -5.0, 7.0], "over": 1.7, "falls": true},
+						"angada": {"hands": {}, "bend": 0.0, "clip": "Idle", "blend": 0.4}
+					},
+					"fx": [[0.75, "sound:splash"]]
+				},
+				{
+					"secs": 3.8,
+					"from": [-1.0, 1.55, 6.2],
+					"at": [-3.4, 1.25, 1.4],
+					"to": [-1.2, 1.55, 5.9],
+					"fov": 40,
+					"do": {"nala": {"clip": "Bow_Head", "eyes": null}, "stone": {"show": false}, "rama": {"eyes": [0, -1, 8]}}
+				},
+				{
+					"secs": 5.4,
+					"from": [3.6, 0.6, 12.6],
+					"at": [0, -0.4, 7.4],
+					"to": [3.1, 0.6, 12.0],
+					"fov": 44,
+					"do": {
+						"stone": {"show": true, "from": [0, -5.0, 7.4], "go": [0, -2.0, 7.4], "over": 4.2},
+						"angada": {"eyes": [0, 0, 7.4]},
+						"nala": {"clip": "Idle", "eyes": [0, 0, 7.4]}
+					}
+				},
+				{
+					"secs": 6.4,
+					"from": [4.6, 1.7, 9.8],
+					"at": [0, 0.9, 6.0],
+					"to": [4.2, 1.6, 10.6],
+					"till": [0, 0.8, 7.4],
+					"fov": 44,
+					"do": {
+						"nala": {
+							"from": [0, 0, 3.4],
+							"face": [0, 0, 30],
+							"clip": "Walk",
+							"steps": true,
+							"go": [0, 0, 7.4],
+							"over": 4.2,
+							"soft": [0.6, 0.5],
+							"then": "Idle",
+							"blend": 0
+						},
+						"angada": {"from": [-1.9, 0, 3.4], "face": "nala", "eyes": "nala"}
+					},
+					"cues": [
+						[4.8, "nala", {"from": [0, 0, 7.4], "go": [0, 0.45, 7.4], "over": 0.28}],
+						[5.1, "nala", {"from": [0, 0.45, 7.4], "go": [0, 0.001, 7.4], "over": 0.24, "falls": true}]
+					]
+				},
+				{
+					"secs": 5.0,
+					"from": [1.3, 1.9, 12.4],
+					"at": [-0.8, 1.1, 1.0],
+					"to": [1.6, 2.3, 13.4],
+					"fov": 50,
+					"do": {
+						"nala": {"face": [-3, 0, -9], "clip": "Cheer", "blend": 0.2},
+						"v0": {"clip": "Cheer", "blend": 0.0},
+						"v1": {"clip": "Cheer", "blend": 0.15},
+						"v2": {"clip": "Cheer", "blend": 0.3},
+						"v3": {"clip": "Cheer", "blend": 0.0},
+						"v4": {"clip": "Cheer", "blend": 0.15},
+						"v5": {"clip": "Cheer", "blend": 0.3},
+						"v6": {"clip": "Cheer", "blend": 0.0},
+						"v7": {"clip": "Cheer", "blend": 0.15},
+						"nila": {"clip": "Cheer"},
+						"bear": {"clip": "Cheer"},
+						"angada": {"face": [0, 0, 7], "clip": "Idle", "eyes": "nala"},
+						"rama": {"eyes": "nala"}
+					}
+				}
+			],
+			"clear": [[0, 50, 9]]
+		},
+		{
+			"type": "solve",
+			"id": "first_days",
+			"title": "Every Stone Needs Its Neighbours",
+			"kicker": "CHAPTER EIGHT",
+			"goal": "Push the stones into the gap with waves",
+			"area": [0, 69, 22],
+			"entry": [0, 62],
+			"after": "first_stone",
+			"main": true,
+			"done": {"title": "The first stretch holds", "lore": "Nobody has built this far out into the sea before."},
+			"clear": [[0, 62, 12]],
+			"intro": "The strokes on a stone count the neighbours it needs beside it: the bank, a rock, or a stone that already lies still."
+		},
+		{
+			"type": "solve",
+			"id": "slow",
+			"title": "The Evening",
+			"kicker": "CHAPTER EIGHT",
+			"goal": "Walk out along the bridge with Laghu",
+			"area": [0, 60, 7],
+			"entry": [0, 58],
+			"after": "first_days",
+			"main": true,
+			"clear": []
+		},
+		{
+			"type": "scene",
+			"id": "edge",
+			"title": "The Evening",
+			"kicker": "CHAPTER EIGHT",
+			"goal": "Walk out along the bridge with Laghu",
+			"area": [-11, 97, 12],
+			"entry": [0, 87],
+			"after": "slow",
+			"main": true,
+			"at": [-11.9, 101.0],
+			"floor": true,
+			"clear": [],
+			"cast": {
+				"laghu": {"look": "runner", "at": [0.55, 0.0], "face": [0.55, 9], "clip": "Bench"},
+				"angada": {"at": [-0.55, 0.0], "face": [-0.55, 9], "clip": "Bench"}
+			},
+			"shots": [
+				{
+					"secs": 6.4,
+					"from": [2.7, 1.0, 2.9],
+					"at": [0.1, 0.55, 0.1],
+					"to": [2.4, 1.0, 2.8],
+					"says": ["Laghu", "I'm not angry every day any more. Only some days."],
+					"fov": 38,
+					"speaker": "laghu",
+					"do": {"laghu": {"eyes": [2, 0, 9]}, "angada": {"eyes": [-1, 0, 12]}},
+					"cues": [[4.4, "angada", {"eyes": "laghu"}]]
+				},
+				{
+					"secs": 6.0,
+					"from": [0.6, 1.5, -3.6],
+					"at": [0, 0.9, 6],
+					"to": [0.5, 1.9, -4.4],
+					"fov": 46,
+					"do": {"laghu": {"eyes": [1, 1, 40]}, "angada": {"eyes": [-1, 1, 40]}}
+				}
+			]
+		},
+		{
+			"type": "fight",
+			"id": "raid",
+			"title": "The Raid at Dusk",
+			"kicker": "CHAPTER EIGHT",
+			"goal": "Defend the bridge",
+			"area": [0, 87, 13],
+			"entry": [0, 87],
+			"after": "edge",
+			"main": true,
+			"guards": [
+				{"kind": "warrior", "at": [9, 90]},
+				{"kind": "scout", "at": [14, 85]},
+				{"kind": "scout", "at": [-13, 91]},
+				{"kind": "archer", "at": [17, 91]}
+			],
+			"late": true,
+			"clear": [],
+			"intro": "They have come out of the sea to break what was built."
+		},
+		{
+			"type": "fight",
+			"id": "raid2",
+			"title": "The Big One Breaks the Bridge",
+			"kicker": "CHAPTER EIGHT",
+			"goal": "Drive them back into the sea",
+			"area": [0, 87, 13],
+			"entry": [0, 87],
+			"after": "raid",
+			"main": true,
+			"done": {"title": "The raid is over", "lore": "But six stones have been torn out of the bridge."},
+			"guards": [
+				{"kind": "brute", "at": [2, 95]},
+				{"kind": "captain", "at": [-9, 94]},
+				{"kind": "warrior", "at": [10, 93]},
+				{"kind": "archer", "at": [-17, 90]}
+			],
+			"late": true,
+			"clear": []
+		},
+		{
+			"type": "solve",
+			"id": "torn",
+			"title": "What Was Broken",
+			"kicker": "CHAPTER EIGHT",
+			"goal": "Lay the broken stretch again",
+			"area": [0, 106, 22],
+			"entry": [0, 97],
+			"after": "raid2",
+			"main": true,
+			"done": {"title": "The bridge is whole again", "lore": "It took them one morning."},
+			"clear": [],
+			"intro": "A raft stops a stone, but it holds nothing up. A heavy blow knocks a wrong stone loose."
+		},
+		{
+			"type": "solve",
+			"id": "last_gap",
+			"title": "The Last Gap",
+			"kicker": "CHAPTER EIGHT",
+			"goal": "Close the last gap",
+			"area": [0, 134, 22],
+			"entry": [0, 124],
+			"after": "torn",
+			"main": true,
+			"done": {"title": "One stone is loose", "lore": "It fits, but it will not lie still."},
+			"clear": []
+		},
+		{
+			"type": "scene",
+			"id": "squirrel",
+			"title": "The Smallest One",
+			"kicker": "CHAPTER EIGHT",
+			"goal": "Look at the loose stone",
+			"area": [0, 127, 12],
+			"entry": [0, 121],
+			"after": "last_gap",
+			"main": true,
+			"at": [-3.4, 131.4],
+			"floor": true,
+			"clear": [],
+			"cast": {
+				"rama": {"look": "prince", "tint": "9db2c8", "at": [2.9, -0.7], "face": [0, 1.6], "unarmed": true},
+				"bear": {"look": "jambavan", "tint": "c8a080", "at": [1.5, 1.9], "face": [-9, 1.7]},
+				"angada": {"at": [3.9, 1.5], "face": [0, 1.6], "clip": "Load"},
+				"jambavan": {"look": "jambavan", "at": [5.0, 0.9], "face": [0, 1.6]},
+				"rock": {"look": "thing:load_rock", "at": [3.9, 1.9, 1.5]},
+				"sq": {"look": "thing:squirrel", "at": [0.5, 0, -7.2], "size": 1.25}
+			},
+			"shots": [
+				{
+					"secs": 4.4,
+					"from": [2.2, 0.5, -8.3],
+					"at": [0.4, 0.1, -6.6],
+					"to": [2.0, 0.45, -8.0],
+					"fov": 36,
+					"do": {"sq": {"clip": "Shake"}},
+					"cues": [[1.8, "sq", {"go": [0.2, 0, -3.2], "over": 2.4, "face": [0, 0, 9], "ease": false}]]
+				},
+				{
+					"secs": 4.6,
+					"from": [-1.9, 0.55, 0.0],
+					"at": [0.05, 0.08, 1.4],
+					"to": [-1.7, 0.5, 0.1],
+					"fov": 34,
+					"do": {"sq": {"from": [0.1, 0, -1.6], "go": [0.0, 0, 1.35], "over": 1.7, "face": [0, 0, 9], "ease": false}},
+					"cues": [[2.1, "sq", {"clip": "Shake"}]],
+					"fx": [[2.2, "sand", [0.0, 0.02, 1.72], 0.4]]
+				},
+				{
+					"secs": 4.2,
+					"from": [-3.2, 0.5, 2.9],
+					"at": [0.6, 1.0, 1.5],
+					"to": [-3.1, 0.5, 2.8],
+					"says": ["Bear", "Out of the way, little one! We're carrying mountains here!"],
+					"fov": 48,
+					"speaker": "bear",
+					"do": {"bear": {"clip": "Talk_Loud", "eyes": "sq"}, "sq": {"from": [0, 0, 1.35], "face": [3, 0, 1.6], "clip": "Idle"}}
+				},
+				{
+					"secs": 3.6,
+					"from": [1.0, 1.65, 1.6],
+					"at": [2.9, 1.6, -0.7],
+					"to": [1.1, 1.65, 1.4],
+					"says": ["Rama", "Wait."],
+					"fov": 34,
+					"speaker": "rama",
+					"do": {"rama": {"clip": "Stay", "eyes": "bear"}}
+				},
+				{
+					"secs": 5.0,
+					"from": [-2.6, 0.7, 3.4],
+					"at": [0.9, 0.95, 0.9],
+					"to": [-2.4, 0.7, 3.3],
+					"says": ["Rama", "Look at what it is doing."],
+					"fov": 48,
+					"speaker": "rama",
+					"do": {"rama": {"clip": "Idle", "eyes": "sq"}, "bear": {"clip": "Hear_1", "eyes": "sq"}, "sq": {"face": [0, 0, 9]}},
+					"cues": [[1.6, "sq", {"clip": "Shake"}], [3.2, "sq", {"face": [0, 0, -9], "go": [0.3, 0, -3.4], "over": 1.9, "ease": false}]],
+					"fx": [[1.7, "sand", [0.0, 0.02, 1.72], 0.4]]
+				},
+				{
+					"secs": 3.6,
+					"from": [-0.4, 1.7, 0.4],
+					"at": [1.6, 1.62, 1.9],
+					"to": [-0.3, 1.7, 0.5],
+					"says": ["Bear", "That's only a bit of sand, my lord."],
+					"fov": 36,
+					"speaker": "bear",
+					"do": {"bear": {"clip": "Talk_1", "face": "rama", "eyes": "rama"}, "sq": {"show": false}}
+				},
+				{
+					"secs": 7.0,
+					"from": [0.9, 1.6, 1.0],
+					"at": [2.8, 1.58, -0.7],
+					"to": [1.1, 1.6, 0.8],
+					"says": ["Rama", "Yes. It has carried as much as it can."],
+					"fov": 32,
+					"speaker": "rama",
+					"do": {"rama": {"clip": "Idle", "eyes": "bear"}},
+					"cues": [[3.6, "says", "Rama", "You and I have not done more than that."]]
+				},
+				{
+					"secs": 6.0,
+					"from": [-1.9, 0.75, 1.9],
+					"at": [0.6, 0.65, 0.3],
+					"to": [-1.6, 0.7, 1.7],
+					"fov": 38,
+					"do": {
+						"rama": {"from": [1.35, 0, 0.1], "face": [-2, 0, 0.5], "clip": "Kneel_Down", "blend": 0, "eyes": "sq"},
+						"sq": {"show": true, "from": [-0.6, 0, -2.4], "go": [0.15, 0, 0.35], "over": 2.0, "wait": 1.2, "face": "rama", "ease": false},
+						"bear": {"from": [2.6, 0, 1.9], "face": "sq"}
+					},
+					"cues": [[2.6, "rama", {"clip": "Small_Friend"}]]
+				},
+				{
+					"secs": 6.4,
+					"from": [-0.9, 0.75, 1.5],
+					"at": [0.75, 0.55, 0.25],
+					"to": [-0.75, 0.7, 1.3],
+					"fov": 30,
+					"do": {"rama": {"clip": "Small_Stroke", "blend": 0.5}, "sq": {"clip": "Low"}},
+					"cues": [[2.2, "sq", {"clip": "Stripes"}]]
+				},
+				{
+					"secs": 5.6,
+					"from": [0.0, 0.95, 1.5],
+					"at": [1.25, 1.05, 0.1],
+					"to": [0.05, 0.95, 1.4],
+					"says": ["Rama", "Thank you, my little friend."],
+					"fov": 36,
+					"speaker": "rama",
+					"do": {"rama": {"clip": "Small_Friend", "blend": 0.5, "eyes": "sq"}, "sq": {"clip": "Idle"}}
+				}
+			]
+		},
+		{
+			"type": "talk",
+			"id": "t_sand",
+			"title": "Laghu's basket",
+			"kicker": "CHAPTER EIGHT",
+			"goal": "Speak with Laghu at the loose stone",
+			"area": [-3.4, 126.4, 5],
+			"entry": [0, 121],
+			"after": "squirrel",
+			"main": true,
+			"say": "sand",
+			"clear": []
+		},
+		{
+			"type": "talk",
+			"id": "t_rain",
+			"title": "Jambavan",
+			"kicker": "CHAPTER EIGHT",
+			"goal": "Speak with Jambavan",
+			"area": [5.4, 124.4, 4],
+			"entry": [0, 121],
+			"after": "t_sand",
+			"main": true,
+			"say": "rain",
+			"clear": []
+		},
+		{
+			"type": "solve",
+			"id": "road",
+			"title": "Five Days",
+			"kicker": "CHAPTER EIGHT",
+			"goal": "Run south, the bridge grows before you",
+			"area": [0, 226, 86],
+			"entry": [0, 145],
+			"after": "t_rain",
+			"main": true,
+			"done": {"title": "A hundred leagues in five days", "lore": "Far ahead lies Lanka."},
+			"clear": []
+		}
+	],
+	"lamps": [
+		{"id": "hill", "name": "The Quarry", "at": [4, -36], "wake": [2.0, -35.8]},
+		{"id": "beach", "name": "The Beach", "at": [-9, 44], "wake": [-7.0, 44.2]},
+		{"id": "shoal", "name": "The First Sandbank", "at": [-16, 92], "wake": [-14.0, 92.2]},
+		{"id": "second", "name": "The Second Sandbank", "at": [-13, 124], "wake": [-11.0, 124.2]}
+	],
+	"palms": [
+		[-11.0, -0.1],
+		[-7.7, 11.1],
+		[2.1, 121.8],
+		[8.5, -15.0],
+		[9.6, 27.7],
+		[-13.6, 86.6],
+		[4.4, 29.0],
+		[8.6, -42.0],
+		[10.6, 32.1],
+		[-9.1, -28.2],
+		[5.1, 74.3],
+		[5.3, 130.3],
+		[-4.5, 91.0],
+		[8.6, -27.5],
+		[-9.3, -33.1],
+		[-11.6, 116.7]
+	],
+	"animals": [
+		{"kind": "macaque", "at": [-6.2, -25.6]},
+		{"kind": "peacock", "at": [25.3, 29.4]},
+		{"kind": "chital", "at": [4.3, 102.2]},
+		{"kind": "macaque", "at": [-6.7, 24.6]},
+		{"kind": "macaque", "at": [-0.4, 135.3]},
+		{"kind": "peacock", "at": [-13.0, 38.0]},
+		{"kind": "chital", "at": [8.4, 132.2]},
+		{"kind": "kite", "at": [0, -6], "up": -1},
+		{"kind": "myna", "at": [0, 50], "up": -1},
+		{"kind": "kite", "at": [0, 121], "up": -1}
+	],
+	"camps": [],
+	"places": [
+		{
+			"id": "start",
+			"name": "The start",
+			"what": "Nala is to build a bridge across the sea. A hundred leagues, and the first stone is not laid yet."
+		}
+	],
+	"gift": "ocean",
+	"grown": {"ocean": 1},
+	"mix": false,
+	"mounts": [
+		{"at": [40, -10], "wide": 46, "high": 22, "flat": 8, "step": 5.5, "to": [40, 16], "slick": true},
+		{"at": [-42, -30], "wide": 40, "high": 15, "flat": 6, "step": 6, "to": [-44, 20]}
+	],
+	"climbs": [
+		{"way": [[0, -46, 7.6, 9], [0, -34, 7.4, 7], [0, -6, 7.0, 10], [0, 24, 4.0, 6], [0, 44, 1.2, 9]], "bank": 2.5},
+		{"way": [[0, -6, 7.0, 6], [12, -2, 7.2, 8], [17, 4, 7.2, 7]], "bank": 2.0},
+		{"way": [[11, -1, 7.0, 3.2], [13, 10, 5.6, 3.2], [14, 24, 3.6, 3.2], [15, 40, 1.4, 3.2], [16, 54, 0.2, 3.2]], "bank": 2.0}
+	],
+	"views": [
+		{"look": "above", "at": [0, 69.1], "half": [17, 8.1], "yaw": 0, "line": false, "cut": false, "high": 0, "shows": 36, "tilt": 56, "secs": 1.4},
+		{
+			"look": "above",
+			"at": [0, 106.8],
+			"half": [17, 9.8],
+			"yaw": 0,
+			"line": false,
+			"cut": false,
+			"high": 0,
+			"shows": 36,
+			"tilt": 56,
+			"secs": 1.4
+		},
+		{
+			"look": "above",
+			"at": [0, 134.8],
+			"half": [17, 9.8],
+			"yaw": 0,
+			"line": false,
+			"cut": false,
+			"high": 0,
+			"shows": 36,
+			"tilt": 56,
+			"secs": 1.4
+		},
+		{
+			"look": "behind",
+			"at": [0, 226],
+			"half": [9, 77],
+			"yaw": 0,
+			"line": false,
+			"cut": false,
+			"tilt": 13,
+			"high": 1.6,
+			"follow": true,
+			"shows": 17
+		}
+	],
+	"extras": [
+		{"do": "shoals", "id": "banks", "at": [0, 0], "list": [[0, 87, 25, 14.5, 1.0], [0, 121, 22, 9.5, 1.0], [0, 147, 17, 6.5, 0.9]]},
+		{
+			"do": "ocean",
+			"id": "sea",
+			"at": [0, 0],
+			"floats": [
+				{"id": "w1", "kind": "wreck", "at": [-30, 104], "yaw": 30, "size": [3.4, 2.8, 9.0]},
+				{"id": "sh1", "kind": "shell", "at": [27, 71], "yaw": 60}
+			]
+		},
+		{
+			"do": "stones",
+			"id": "first_days",
+			"at": [0, 64],
+			"map": ["SSSSSSSSS", "1.1BBN21.", "...#BB.##", "SSSSSSSSS"],
+			"when": ["done:first_stone"],
+			"opens": ["first_days"]
+		},
+		{
+			"do": "stones",
+			"id": "torn",
+			"at": [0, 100],
+			"map": ["SSSSSSSSS", ".23B#B.R.", "..1##B11.", ".2.BBB#.#", "SSSSSSSSS"],
+			"built": true,
+			"breaks": ["entered:raid2"],
+			"when": ["done:raid2"],
+			"opens": ["torn"]
+		},
+		{
+			"do": "stones",
+			"id": "last_gap",
+			"at": [0, 128],
+			"map": ["SSSSSSSSS", "#.#BBB11.", "42.BBB#1.", "2..#BB13.", "SSSSSSSSS"],
+			"when": ["done:torn"],
+			"still": ["said:sand"],
+			"opens": ["last_gap"]
+		},
+		{
+			"do": "long_road",
+			"id": "road",
+			"at": [0, 0],
+			"from": 150.5,
+			"to": 302,
+			"x": 0,
+			"half": 5.0,
+			"when": ["said:rain"],
+			"opens": ["road"],
+			"days": [
+				"The first day: fourteen leagues",
+				"The second day: twenty leagues",
+				"The third day: twenty-one leagues",
+				"The fourth day: twenty-two leagues",
+				"The fifth day: twenty-three leagues"
+			]
+		},
+		{
+			"do": "quarry",
+			"id": "heart_x",
+			"at": [11, -1],
+			"way": [[11, -1], [13, 10], [14, 24], [15, 40], [16, 54], [16, 70]],
+			"ready": ["said:quarry"],
+			"opens": ["heart"]
+		},
+		{
+			"do": "quarry",
+			"id": "shrine_x",
+			"at": [18.5, 3.5],
+			"part": "shrine",
+			"shrine": [18.5, 3.5, 58],
+			"mend": ["said:shrine"],
+			"opens": ["shrine_up"]
+		},
+		{
+			"do": "slow_walk",
+			"id": "walk",
+			"at": [0, 0],
+			"way": [[0, 58], [0, 76], [-5, 88], [-11.5, 98.6]],
+			"when": ["done:first_days"],
+			"opens": ["slow"],
+			"lines": [
+				["laghu", "You needn't wait for me."],
+				["angada", "I'm not in a hurry."],
+				["laghu", "You're always in a hurry."],
+				["laghu", "Chapala says you carry my basket back to the front of the line at night, so that it's my turn sooner."],
+				["angada", "Chapala talks too much."],
+				["laghu", "It hurts less when it's warm."],
+				["angada", "That's good."]
+			]
+		},
+		{
+			"do": "names",
+			"id": "names",
+			"at": [14.5, 116.5],
+			"yaw": 205,
+			"says": "You said you'd have brought her home in a day. It's taken us a bit longer.",
+			"gives": {"petals": 1}
+		},
+		{
+			"do": "find",
+			"id": "store",
+			"at": [-19, 83],
+			"what": "nest",
+			"tip": "Look",
+			"near": 2.2,
+			"says": "Nuts, and one little stone. Somebody has scratched Rama's name on it.",
+			"tells": "He leaves the squirrel its store",
+			"gives": {"petals": 1}
+		}
+	],
+	"land": {"middle": [0, 125], "half": [46, 185]},
+	"land_look": {"water": "sea", "side": "z", "back": 237},
+	"ending": {
+		"title": "EVERYBODY COUNTS",
+		"text": "A hundred leagues of stone, and a little sand.",
+		"page": "Everybody Counts",
+		"kicker": "The Smallest Builder",
+		"says": "A hundred leagues of stone, and a little sand."
+	},
+	"meadows": [[0, -34, 6], [0, -6, 8], [0, 50, 9]],
+	"country": {
+		"hills": 1,
+		"places": [
+			{
+				"name": "Lanka",
+				"kind": "city",
+				"at": [250, 230],
+				"r": 110,
+				"h": 70,
+				"note": "Ravana's city on the three-peaked hill",
+				"builds": [
+					["lanka_tower", -22, -34, -0.8, 2.2],
+					["lanka_temple", 16, -52, -0.7, 2.0],
+					["palace_tower", -50, -10, -0.9, 2.0],
+					["palace_tower", -4, -20, -0.8, 1.7],
+					["lanka_gate", 36, -28, -0.8, 1.8],
+					["lanka_tower", -44, -44, -0.8, 1.7]
+				],
+				"map": [-0.4, -0.5]
+			}
+		]
+	},
+	"story": "rw_smallest_builder"
+}

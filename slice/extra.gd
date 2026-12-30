@@ -76,6 +76,11 @@ func finish() -> void:
 		lv.progress.want()
 
 
+## For the checks: everything lies as it does once this is solved (a bridge that is laid).
+func solved() -> void:
+	pass
+
+
 ## Where the sign over the goal hovers while something still waits for this.
 func sign_at() -> Vector3:
 	return global_position

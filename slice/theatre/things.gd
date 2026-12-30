@@ -25,6 +25,9 @@ static func make(kind: String) -> Node3D:
 		"bones": _bones(n)
 		"sala": _sala(n)
 		"watch_tree": _watch_tree(n)
+		"squirrel": return SliceSquirrel.new()
+		"name_stone": n.add_child(_name_stone())
+		"load_rock": _rocks(n, [[0.0, -0.32, 0.0, 0.46, 0.72, 0.40]], 5)
 	return n
 
 
@@ -262,3 +265,29 @@ static func _watch_tree(n: Node3D) -> void:
 			o = [Vector3(0.5, 5.7, 4.2), Vector3(-0.4, 5.9, 3.9), Vector3(-2.0, 5.4, -2.2), Vector3(2.0, 6.2, -2.4)][i]
 		var w := rng.randf_range(0.8, 1.4) * (0.6 if i < 4 else 1.0)
 		_body(n, [[o + Vector3(0, -w * 0.45, 0), w * 0.5, w * 0.5], [o, w, w], [o + Vector3(0, w * 0.5, 0), w * 0.75, w * 0.75], [o + Vector3(0, w * 0.8, 0), w * 0.2, w * 0.2]], 7, 0.18, i, _mat(Color(0.24, 0.42, 0.13).lightened(rng.randf() * 0.12), 0.9))
+
+
+## A stone of the bridge with the name of Rama on it: on top and on the side that people look at (-x).
+static func _name_stone() -> Node3D:
+	var n := Node3D.new()
+	var m := MeshInstance3D.new()
+	m.mesh = SliceCauseway._block()
+	m.material_override = SliceStones.skin if SliceStones.skin else _mat(Color(0.5, 0.47, 0.42))
+	m.scale = Vector3(3.12, 2.0, 3.12)
+	m.position.y = 1.0
+	m.set_meta("dressed", true)
+	n.add_child(m)
+	for q in [[Vector3(0, 2.012, 0.2), Vector3(-PI / 2, PI, 0), 0.0062], [Vector3(-1.572, 1.05, 0), Vector3(0, -PI / 2, 0), 0.0050]]:
+		var l := Label3D.new()
+		l.text = "राम"
+		l.font = load("res://slice/assets/fonts/Eczar.ttf")
+		l.font_size = 150
+		l.pixel_size = q[2]
+		l.outline_size = 0
+		l.modulate = Color(0.80, 0.16, 0.05)
+		l.shaded = true
+		l.alpha_cut = Label3D.ALPHA_CUT_DISCARD
+		l.position = q[0]
+		l.rotation = q[1]
+		n.add_child(l)
+	return n

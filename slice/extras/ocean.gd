@@ -29,6 +29,9 @@ const NAMES := {"wave": "Wave", "road": "Open the sea", "shut": "Let the sea clo
 
 var floats: Array[Dictionary] = [] ## {id, kind, node, box, size, at: Vector3 (its middle at the water line), yaw, on: carried by, fixed}
 var heavies: Array[Dictionary] = [] ## {at: Callable -> Vector3, r}: what lies too deep for a wave; pointing at it means a pillar
+var guides: Array = [] ## extras that say where a wave may push what: steer(hero, dir), show_plan(), push(hero) (stones.gd)
+var guide: SliceExtra ## the one that has something to say this time
+var aiming := 0 ## above 0 while he aims a wave
 var mode := "wave"
 var pick := "" ## what the wheel has chosen; "" lets the place decide
 var wave := {}
@@ -180,6 +183,16 @@ func own_plan(h: SliceHero) -> bool:
 		pick = ""
 	pw.aim.point(ROAD_FAR, 0.0)
 	var a := pw.aim
+	guide = null
+	for g in guides:
+		var says: Dictionary = g.steer(h, a.dir) if pick in ["", "wave"] else {}
+		if not says.is_empty():
+			mode = "wave"
+			guide = g
+			a.ok = says.ok
+			pw.why = says.why
+			a.prey = []
+			return true
 	mode = pick if pick != "" and not (pick == "shut" and road.is_empty()) and not (pick == "road" and not road.is_empty()) else _guess(a, h)
 	match mode:
 		"lift":
@@ -214,6 +227,12 @@ func _guess(a: SliceAim, h: SliceHero) -> String:
 
 func own_show(h: SliceHero) -> void:
 	var a := (lv.gifts as SlicePowers).aim
+	aiming = 3
+	if guide:
+		var q: Dictionary = guide._plan
+		a.area("lane", h.position, {"far": 5.0, "wide": WAVE_HALF * 2.0}, Vector3(q.way.x, 0, q.way.y) if q.has("way") else a.dir)
+		guide.show_plan()
+		return
 	match mode:
 		"lift":
 			a.area("ring", a.spot, {"far": LIFT_R})
@@ -233,6 +252,10 @@ func own_cast(h: SliceHero) -> bool:
 	var pw := lv.gifts as SlicePowers
 	_said = ""
 	pw.wait["ocean"] = 1.2
+	if guide:
+		guide.push(h)
+		pw.used.emit("ocean", h.position, pw.aim.dir, WAVE_FAR)
+		return true
 	match mode:
 		"lift": raise(pw.aim.spot)
 		"road": open(_road_from(h, pw.aim.dir), pw.aim.dir)
@@ -554,6 +577,7 @@ func _end_pillar() -> void:
 # ------------------------------------------------------------------ every frame
 func tick(dt: float) -> void:
 	_t += dt
+	aiming -= 1
 	_tick_wave(dt)
 	_tick_road(dt)
 	_tick_pillar(dt)

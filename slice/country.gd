@@ -109,7 +109,7 @@ func wet(x: float, z: float) -> float:
 				"x": past = x - plan.middle.x - plan.half.x
 				"z": past = z - plan.middle.y - plan.half.y
 				"-z": past = plan.middle.y - plan.half.y - z
-			return past + _edge.get_noise_2d(x * 0.6, z * 0.6) * 5.0
+			return past + float(plan.realm.get("back", 0.0)) + _edge.get_noise_2d(x * 0.6, z * 0.6) * 5.0 # "back": the shore lies so many metres inside the land (what lies beyond are islands)
 	var off := absf(x - _x)
 	if z > _bend - 30.0:
 		var p := Vector2(x, z)
