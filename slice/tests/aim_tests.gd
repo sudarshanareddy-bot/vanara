@@ -264,7 +264,7 @@ func _shots() -> void:
 		await _lean(LT, 1.0)
 		await t._frames(14)
 		lv.gifts.pad.off = q[3]
-		await t._frames(24)
+		await t._frames(90)
 		await RenderingServer.frame_post_draw
 		t.get_viewport().get_texture().get_image().save_png("res://shots/aim/%s.png" % q[0])
 		print("snap ", q[0])
