@@ -157,13 +157,16 @@ func _still(what: String) -> void:
 	print("snap ", what)
 
 
-## He sits down and meditates, the Om over his head; then he gets up. scene=om by day, scene=omnight at night.
-func _om(night := false, off := Vector3(-3.0, 0, -2.0), stone := 0) -> void:
+## He sits down and meditates, the Om over his head; then he gets up. scene=om by day, scene=omnight at night;
+## in a cave: scene=om level=rw_c2_25_cave (there he sits by the third lamp, in the lightless hall).
+func _om(sky := "day") -> void:
 	_have(26)
-	await _spot(lv.world.collide(dv.stones[stone].position + off, 0.5).p)
-	if night:
-		lv.weather.hold = ["night", "clear", 999.0]
-		lv.weather.show_now("night", "clear")
+	var at: Vector3 = lv.lamps[2].at if dv.stones.is_empty() else dv.stones[0].position + Vector3(-3.0, 0, -2.0)
+	if dv.stones.is_empty():
+		sky = "lightless"
+	await _spot(lv.world.collide(at, 0.5).p)
+	lv.weather.hold = [sky, "clear", 999.0]
+	lv.weather.show_now(sky, "clear")
 	h.facing = PI * 0.4
 	h.hp = 45.0
 	h.bhakti = 5.0
@@ -177,4 +180,4 @@ func _om(night := false, off := Vector3(-3.0, 0, -2.0), stone := 0) -> void:
 
 
 func _omnight() -> void:
-	await _om(true)
+	await _om("dark") # the game's own "night" is a bright moonlit one

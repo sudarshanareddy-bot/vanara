@@ -9,6 +9,7 @@ Reddy: focus builds by meditation and heals him; "just an animated icon over his
 - BUTTON: a short press is medicine as before. Held 0.55 s without pointing: meditation. Held and pointed (stick or mouse): the medicine wheel as before (`ui/wheel.gd` holds(), long_hold()). My choice: he need not keep holding; stick, jump, dodge, a blow or the button again ends it.
 - LAMPS (`lamp.gd`): resting at a diya seats him before it; health and focus fill in about three seconds, the journey is saved, the Om sound is heard as wired before. The first lighting still heals at once.
 - RAMA IS NOT YET HIS GOD before chapter 8: `SliceDevotion.rama_known`, `plain()`, `lore_of()`. Before it: no name on the standing stones ("Sit in silence"), no letters in the shield ("Shield of stillness"), no name under "fallen", and the lore lines about praying his name are hidden.
+- After the coordinator's look: bolder strokes; the light is a sixth by day and full at night and in caves (sky value "night"); the camera comes nearer and lower while he sits (`level.om_view`); his weapon lies farther from his knee (`arsenal.gd` lay_down). The model has no eyelids: his head is lowered. The Bhakti step "The Name" reads "Stillness" before chapter 8; lore notes that name Rama open from chapter 2.
 - Checks: `tools/check.sh bhakti save fight`. Films: `--slice-bhakti scene=om,omnight quick`.
 
 ## 0.54.0 "First Feel 3", 30 December: everything from Reddy's second play

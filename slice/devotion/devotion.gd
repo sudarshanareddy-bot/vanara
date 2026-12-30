@@ -25,12 +25,16 @@ const SILENT := {
 }
 
 static var rama_known := false ## set when a level is built
+static var chapter := 0
+const HEARD := 2 ## the chapter in which Rama comes into the story (The Two Brothers)
 
 
 ## A text for the screen: before chapter 8 without Rama's name.
 static func plain(text: String) -> String:
 	if rama_known:
 		return text
+	if text == "The Name": # the second step of Bhakti
+		return "Stillness"
 	for k in SILENT:
 		text = text.replace(k, SILENT[k])
 	return text
@@ -38,7 +42,9 @@ static func plain(text: String) -> String:
 
 ## A line of lore: the ones about praying Rama's name wait until he knows him.
 static func lore_of(text: String) -> String:
-	return "" if not rama_known and ("Rama's name" in text or "name of Rama" in text) else text
+	if not rama_known and ("Rama's name" in text or "name of Rama" in text):
+		return ""
+	return "" if chapter < HEARD and "Rama" in text else text # a note about him opens once the story has brought word of him
 
 const SHAPE := {"points": 0, "level": 0, "deeds": [], "powers": [], "broken": 0, "found": {}}
 const FAR := 2.7 ## how near he must stand to let somebody go
@@ -84,7 +90,8 @@ func setup(level: SliceLevel) -> void:
 	calm = SliceMeditation.new()
 	add_child(calm)
 	calm.setup(lv)
-	rama_known = SliceChapters.of(lv.plan.id) >= KNOWN
+	chapter = SliceChapters.of(lv.plan.id)
+	rama_known = chapter >= KNOWN
 	_sum_up()
 
 

@@ -135,7 +135,7 @@ func _draw_strip() -> void:
 		SliceUi.draw_icon(_strip, "diya", c, 52.0, Color.WHITE if on else Color(0.5, 0.6, 0.58, 0.42))
 	var line: String
 	if dv.d.level < levels.size():
-		line = "Devotion %d. %d more to %s" % [dv.d.points, int(levels[dv.d.level].need) - dv.d.points, levels[dv.d.level].name]
+		line = "Devotion %d. %d more to %s" % [dv.d.points, int(levels[dv.d.level].need) - dv.d.points, SliceDevotion.plain(levels[dv.d.level].name)]
 	else:
 		line = "Devotion %d. All seven lamps burn" % dv.d.points
 	var w := SliceUi.line_width(line, SliceUi.body_font(), 21)

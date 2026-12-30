@@ -15,9 +15,9 @@ d = ImageDraw.Draw(im)
 box = d.textbbox((0, 0), "\u0950", font=font)
 d.text(((BIG - box[2] - box[0]) / 2, (BIG - box[3] - box[1]) / 2), "\u0950", font=font, fill=255)
 mask = np.asarray(im, np.float32) / 255.0
-mask = nd.gaussian_filter((nd.distance_transform_edt(mask < 0.5) < 13).astype(np.float32), 2)  # heavier strokes: it is read from the play camera, far away
+mask = nd.gaussian_filter((nd.distance_transform_edt(mask < 0.5) < 25).astype(np.float32), 2)  # heavier strokes: it is read from the play camera, far away
 inside = nd.distance_transform_edt(mask > 0.5)
-h = np.clip(inside / 56.0, 0, 1)  # a bevel that rises from the edge
+h = np.clip(inside / 62.0, 0, 1)  # a bevel that rises from the edge
 h = np.sin(h * np.pi / 2) ** 0.8
 h = nd.gaussian_filter(h, 5)
 # fine chisel marks along the ridge
@@ -34,7 +34,7 @@ deep, gold, pale = np.array([0.42, 0.20, 0.03]), np.array([1.0, 0.70, 0.16]), np
 k = (lit[..., None] - 0.25) / 0.75
 rgb = np.where(k < 0.5, deep + (gold - deep) * np.clip(k * 2, 0, 1), gold + (pale - gold) * np.clip(k * 2 - 1, 0, 1) * 0.55)
 rgb = np.clip(rgb + spec[..., None] * pale * 0.8, 0, 1)
-rim = np.clip(inside / 15.0, 0, 1)[..., None] ** 1.5  # the dark rim that keeps it readable against a bright sky
+rim = np.clip(inside / 20.0, 0, 1)[..., None] ** 1.5  # the dark rim that keeps it readable against a bright sky
 rgb = rgb * (0.16 + 0.84 * rim)
 out = np.dstack([rgb, nd.gaussian_filter(mask, 1.2)])
 Image.fromarray((out * 255).astype(np.uint8), "RGBA").resize((S, S), Image.LANCZOS).save("slice/assets/om/om.png")

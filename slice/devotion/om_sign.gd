@@ -6,7 +6,8 @@ extends Node3D
 ## seen mirrored; it is never laid on the ground. Drawn by tools/make_om.py.
 
 const SIZE := 1.1 ## metres across the whole picture; the letter itself fills about two thirds of it
-const BRIGHT := 3.2
+const BRIGHT := 3.4
+const DAY := 0.16 ## how much of the light is left under the sun
 const SHADER := """
 shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled, depth_draw_never;
@@ -71,8 +72,8 @@ func _ready() -> void:
 	visible = false
 
 
-## Every frame. on: he sits; full: 0 to 1, how full the lotus is; over: the crown of his head.
-func tick(dt: float, on: bool, full: float, over: Vector3) -> void:
+## Every frame. dark: 0 in full daylight, 1 at night or in a cave; by day the light is only a breath, or it would bleach the grass. on: he sits; full: 0 to 1, how full the lotus is; over: the crown of his head.
+func tick(dt: float, on: bool, full: float, over: Vector3, dark := 1.0) -> void:
 	shown = move_toward(shown, 1.0 if on else 0.0, dt / (0.9 if on else 0.6))
 	visible = shown > 0.0
 	if not visible:
@@ -82,4 +83,4 @@ func tick(dt: float, on: bool, full: float, over: Vector3) -> void:
 		global_position = over + Vector3(0, 0.04 + SIZE * 0.30 + sin(_t * 0.9) * 0.018, 0)
 	mat.set_shader_parameter("show", shown)
 	mat.set_shader_parameter("full", full)
-	light.light_energy = shown * BRIGHT * (1.1 + 2.6 * full) * (0.9 + 0.1 * sin(_t * 1.5))
+	light.light_energy = shown * BRIGHT * lerpf(DAY, 1.0, dark) * (1.1 + 2.6 * full) * (0.9 + 0.1 * sin(_t * 1.5))

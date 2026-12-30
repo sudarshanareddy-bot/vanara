@@ -85,6 +85,7 @@ var wheel_open := false ## he is choosing a weapon: time nearly stops
 var shake_enabled := true
 var elapsed := 0.0
 var cam_dist := CAM_DIST
+var om_view := 0.0 ## 1: he sits in meditation, the camera has come nearer and lower (devotion/meditation.gd)
 var _kick := Vector3.ZERO
 var _cam_pos := Vector3.ZERO
 var _cam_focus := Vector3.ZERO
@@ -2211,9 +2212,11 @@ func _look_ahead(dt: float) -> Vector3:
 
 
 func _cam_target(focus: Vector3) -> Vector3:
-	var p := deg_to_rad(cam_pitch)
-	var back := Vector3(-1, 0, -1).normalized() * cam_dist * cos(p)
-	return focus + back + Vector3(0, cam_dist * sin(p), 0)
+	var near := smoothstep(0.0, 1.0, om_view)
+	var p := deg_to_rad(cam_pitch) - 0.2 * near
+	var far := cam_dist * lerpf(1.0, 0.62, near)
+	var back := Vector3(-1, 0, -1).normalized() * far * cos(p)
+	return focus + back + Vector3(0, far * sin(p), 0)
 
 
 ## Is the way from the camera to him clear of rock at this angle?

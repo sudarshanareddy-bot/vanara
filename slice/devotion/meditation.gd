@@ -124,4 +124,7 @@ func tick(dt: float) -> void:
 		var b := h.skel.find_bone("DEF-head")
 		if b >= 0:
 			crown = h.skel.global_transform * h.skel.get_bone_global_pose(b).origin + Vector3(0, 0.2, 0)
-	sign.tick(dt, on, h.bhakti / h.max_bhakti, crown)
+	var dark: float = clampf(float(lv.weather.now.get("night", 0.0)) * 1.6, 0.0, 1.0) # caves have a sky of their own, "cave" or "lightless"
+	sign.tick(dt, on, h.bhakti / h.max_bhakti, crown, dark)
+	# the camera comes nearer and lower, slowly; and is back at once when he rises or is hit
+	lv.om_view = move_toward(lv.om_view, 1.0 if on else 0.0, dt * (0.3 if on else 3.5))

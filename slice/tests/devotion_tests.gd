@@ -94,7 +94,7 @@ func _meditation() -> void:
 	t._check(h.hp > 65.0 and h.bhakti > 20.0, "in quiet the lotus fills and his health returns (%d, %d)" % [h.hp, h.bhakti])
 	var high: float = md.sign.global_position.y - h.global_position.y
 	t._check(md.sign.visible and md.sign.shown > 0.9 and high > 1.0 and high < 2.3, "the Om floats over his head (%.2f m up)" % high)
-	t._check(md.sign.light.light_energy > 1.0, "and gives light (%.1f)" % md.sign.light.light_energy)
+	t._check(md.sign.light.light_energy > 0.3 and md.sign.light.light_energy < 2.0, "and gives a little light by day (%.1f)" % md.sign.light.light_energy)
 	var dim := md.sign.light.light_energy
 	h.bhakti = h.max_bhakti
 	await _wait(0.1)
