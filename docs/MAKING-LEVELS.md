@@ -554,6 +554,8 @@ end the play just before it, and hand the lore card over with
 
 ### What the Ashvins' twin can work (chapter 2; example tools/levels/rework/two_doors.py)
 - extra `twin_works` (plate, shrine, wheel, gong, stand, great door), `twin_gallery` (two storeys for a side view), `twin_cart` (needs two to push), `twin_court` (carved walls round a court), `twin_grows` (his three steps). `SliceMason` (slice/extras/mason.gd) makes carved stone for any of them: box, turned, pillar, eave, tower, screen, lotus.
+- One court at a time (Reddy got lost in a later court, 30 December): extra `twin_bars` `{"at": the gate, "runs": [[x0, z0, x1, z1]], "when": facts, "why": one plain sentence}` stands bronze bars round what is not yet his turn; they sink for good and the picture shows the gate. Nobody climbs, jumps or sends the twin through. Robot: `tools/one_test.sh twin rw_two_doors court=b`.
+- The screen says what the button does while the twin stands (powers.gd `label()`). `twin_grows` `"hints"`: for somebody who gets no further in a place, one plain hint after a minute, a clearer one 45 s later. A shrine draws a line of gold in the floor to each plate or wheel that holds its door; it glows while that holds. The twin does not tire while he waits in an unsolved court.
 - A camera area "above" or "behind" needs `"line": false`, or he can only walk to the left and right in it; base.py `view` writes it.
 - Robot with the real power: `tools/one_test.sh twin rw_two_doors court=1` (1, g, 2, 3, 4, or nothing for all). Pictures: `WAIT=75 tools/look_quick.sh <folder> <level> "x,z;x,z,height" usual,low 640x360`, then `tools/sheet.py`. A stage picture must begin at one of its ends.
 

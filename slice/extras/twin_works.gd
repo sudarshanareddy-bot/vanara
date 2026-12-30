@@ -31,6 +31,8 @@ var _said := 0.0
 var _swing := 0.0
 var _key_was := false
 var _shut_in := 0.0 ## seconds he has stood in a closed shrine
+var _veins: Array = [] ## shrine: [what holds its door, the glowing line to it]
+var _ever := false ## plate: has anybody stood on it yet?
 
 
 func first() -> Dictionary:
@@ -134,7 +136,8 @@ func _tick_plate(dt: float) -> void:
 	on = by_ or held > 0.0
 	down = move_toward(down, 1.0 if on else 0.0, dt * 6.0)
 	_move.position.y = 0.14 - 0.12 * down
-	_light.light_energy = 2.2 * down
+	_ever = _ever or by_
+	_light.light_energy = 2.2 * down if _ever else 0.9 + 0.7 * sin(Time.get_ticks_msec() * 0.004) # a plate nobody has tried yet calls
 
 
 # ------------------------------------------------------------------ the shrine behind bars
@@ -186,6 +189,24 @@ func _begin_shrine() -> void:
 	_solid(0, 0, w * 0.5, p * 0.5, TALL + 0.1, TALL + 0.62) # nobody gets in through the lattice
 	_box = _solid(0, p * 0.5 - 0.1, w * 0.5 - 0.7, 0.14, -1.0, TALL)
 	_light = _lamp(Vector3(0, 2.3, 0), 1.0, 5.0)
+	# a vein of gold in the floor from each plate or wheel that holds this door: one sees what belongs to what
+	for n in d.held:
+		var x := by(n)
+		if x == null or absf(float(x.d.get("up", 0.0)) - float(d.get("up", 0.0))) > 0.5:
+			continue
+		var from := (Vector3(x.d.at[0] - d.at[0], 0, x.d.at[1] - d.at[1])).rotated(Vector3.UP, -yaw)
+		var to := Vector3(0, 0, p * 0.5 + 0.5)
+		if from.distance_to(to) < 2.5:
+			continue
+		from += (to - from).normalized() * 1.5
+		var live := Node3D.new()
+		add_child(live)
+		m.bar("glow", from + Vector3(0, 0.035, 0), to + Vector3(0, 0.035, 0), 0.085, 4)
+		m.put(live)
+		live.visible = false
+		m.bar("gold", from + Vector3(0, 0.02, 0), to + Vector3(0, 0.02, 0), 0.075, 4)
+		m.put(self)
+		_veins.append([x, live])
 
 
 func open_() -> bool:
@@ -218,6 +239,8 @@ func _tick_shrine(dt: float) -> void:
 	if want != _was:
 		_was = want
 		lv.audio.play_at("slam", position, -6.0, 0.9 if want else 0.65)
+	for v in _veins:
+		v[1].visible = v[0].on
 	down = move_toward(down, 1.0 if want else 0.0, dt * (3.4 if want else 2.6))
 	_move.position.y = -(TALL - 0.2) * down
 	_box.y1 = position.y + TALL - (TALL + 0.6) * down

@@ -1026,6 +1026,10 @@ func _draw_gift(at: Vector2) -> void:
 	board.draw_arc(at, 34.0, -PI / 2, -PI / 2 + TAU * minf(k, 0.999), 48, c, 4.0, true)
 	if show_buttons:
 		SliceUi.draw_glyph(board, "s_gift", at + Vector2(28, 28), 19)
+	var does: String = g.label() if g.has_method("label") else "" # what the button does this moment, if that is not what its name says
+	if does != "":
+		SliceUi.draw_line(board, at + Vector2(44, -4), does, font_body, 23, Color(SliceUi.GOLD.lightened(0.3), 1.0 - clampf(_eye * 2.0, 0.0, 1.0)), 5)
+		return
 	SliceUi.draw_line(board, at + Vector2(44, -4), SliceGifts.title(g.now()), font_body, 19, Color(SliceUi.IVORY, (0.55 + 0.45 * k) * (1.0 - clampf(_eye * 2.0, 0.0, 1.0))), 5) # the word of the eye stands there too
 
 
