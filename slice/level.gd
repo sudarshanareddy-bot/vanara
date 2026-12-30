@@ -1301,6 +1301,9 @@ func _room_for_tree(x: float, z: float, gap := 4.5) -> bool:
 
 
 ## A living tree he can climb: the model, and its wood in the solid world.
+var barren := false ## while true, what is planted bears no fruit (ashokas have the mango's leaves)
+
+
 func _grow(kind: String, pos: Vector3, tall: float, yaw: float, room := 4.5) -> void:
 	if not plan.dry() and pos.y < SliceWorld.WATER + 0.2: # an arm of the sea has come here
 		return
@@ -1321,7 +1324,7 @@ func _grow(kind: String, pos: Vector3, tall: float, yaw: float, room := 4.5) -> 
 	_mm_add(kind, at, tall, yaw)
 	var stand := Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * sc), at) * (e.off as Transform3D)
 	world.add_tree(wood, stand, sc, _wood_of(kind, e), _crown_of(kind, e))
-	if grove.wants(kind): # its fruit hangs from the outer, higher limbs
+	if grove.wants(kind) and not barren: # its fruit hangs from the outer, higher limbs
 		var crown := []
 		for p in wood:
 			var q := stand * Vector3(p[0], p[1], p[2])
