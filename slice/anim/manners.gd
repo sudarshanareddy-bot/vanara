@@ -69,6 +69,11 @@ const BLOWS := {
 }
 
 
+## The body his movements are made on (BODY in his file, or the one with his name).
+static func body_of(who: String) -> String:
+	return file_of(who).get_script_constant_map().get("BODY", who) if file_of(who) else who
+
+
 static func all() -> Array:
 	var out := ["hanuman", "jambavan", "vali", "angada"]
 	for f in DirAccess.get_files_at(PEOPLE) if DirAccess.dir_exists_absolute(PEOPLE) else PackedStringArray():

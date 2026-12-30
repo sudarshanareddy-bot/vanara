@@ -6,7 +6,7 @@ extends Node3D
 
 const ARMS := {"r_warrior": ["khadga", ""], "r_scout": ["spear", ""], "r_brute": ["club", ""], "r_archer": ["", "bow"], "r_sorcerer": ["staff", ""], "r_vikata": ["parashu", ""],
 	"r_vikarala": ["club", ""], "r_asura": ["club", ""], "r_guardian": ["khadga", ""], "r_indrajit": ["khadga", "bow"], "r_vajra": ["khadga", ""], "r_narantaka": ["spear", ""],
-	"r_mahaparshva": ["parashu", ""], "r_shuka": ["staff", ""], "r_ten": ["khadga", ""], "r_general": ["gada", ""]}
+	"r_mahaparshva": ["parashu", ""], "r_shuka": ["staff", ""], "r_ten": ["khadga", ""], "r_general": ["parashu", ""], "r_shield": ["khadga", "shield"], "r_stalker": ["khadga", ""]}
 const GOES := {"Side_L": Vector3(1, 0, 0), "Side_R": Vector3(-1, 0, 0), "Back_Off": Vector3(0, 0, -1)}
 
 
@@ -29,7 +29,7 @@ func _ready() -> void:
 	for w in o.who.split(","):
 		var a := SliceActor.new()
 		add_child(a)
-		PolyDemon.build(a, {"poly": w if w != "kumbhakarna" and w != "ravana" else w + "_empty", "tall": PolyDemon.MAN})
+		PolyDemon.build(a, {"poly": SliceManners.body_of(w) if w != "kumbhakarna" and w != "ravana" else w + "_empty", "ways": w, "tall": PolyDemon.MAN})
 		var arms: Array = ARMS.get(w, ["", ""])
 		for i in 2:
 			if arms[i] != "":

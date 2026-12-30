@@ -16,13 +16,13 @@ func _init() -> void:
 	for w in who:
 		var a := SliceActor.new()
 		root.add_child(a)
-		PolyDemon.build(a, {"poly": w if w.begins_with("r_") else w + "_empty", "tall": PolyDemon.MAN})
+		PolyDemon.build(a, {"poly": SliceManners.body_of(w) if w.begins_with("r_") else w + "_empty", "ways": w, "tall": PolyDemon.MAN})
 		for i in 2:
 			if arms.get(w, ["", ""])[i] != "":
 				PolyDemon.give(a.skel, arms[w][i], ["R", "L"][i])
 		var sk := a.skel
 		var c := SliceClear.new()
-		c._m = SliceClear.measure(sk, w)
+		c._m = SliceClear.measure(sk, SliceManners.body_of(w))
 		var own: AnimationLibrary = load(SliceManners.DIR + w + ".res")
 		var sole := {}
 		for b in ["DEF-toe.L", "DEF-toe.R"]:

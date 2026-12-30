@@ -16,7 +16,7 @@ func _init() -> void:
 		if foe: # a rakshasa: a body without a card of his own among the people
 			v = SliceActor.new()
 			root.add_child(v)
-			PolyDemon.build(v, {"poly": w if w.begins_with("r_") else w + "_empty", "tall": PolyDemon.MAN})
+			PolyDemon.build(v, {"poly": SliceManners.body_of(w) if w.begins_with("r_") else w + "_empty", "ways": w, "tall": PolyDemon.MAN})
 		else:
 			v = SliceVanara.new()
 			v.set_meta("who", w)
@@ -33,7 +33,7 @@ func _init() -> void:
 		forge.fps = 30.0
 		if foe: # weapon and arms stay out of the body
 			forge.clear = SliceClear.new()
-			forge.clear._m = SliceClear.measure(v.skel, w)
+			forge.clear._m = SliceClear.measure(v.skel, SliceManners.body_of(w))
 			var arms: Array = (load("res://slice/tests/brood_film.gd") as GDScript).get_script_constant_map().ARMS.get(w, ["", ""])
 			if arms[0] != "":
 				PolyDemon.give(v.skel, arms[0], "R")
