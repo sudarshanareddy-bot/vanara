@@ -110,7 +110,7 @@ func play(level: SliceLevel, what: Dictionary) -> void:
 	_curtain()
 	if lv.events:
 		lv.events.settle()
-	if not d.cast.values().any(func(c): return c.get("look", "") in ["player", lv.hero.me.who]): # his double plays him, or he is not there at all
+	if not d.cast.keys().any(func(id): return d.cast[id].get("look", id) in ["player", lv.hero.me.who]): # his double plays him, or he is not there at all
 		_hide(lv.hero)
 	for id in d.cast:
 		_enter(id, d.cast[id])

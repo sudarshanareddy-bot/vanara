@@ -764,6 +764,11 @@ func scene(from: Node, level: SliceLevel) -> void:
 			if m.id == take:
 				m.entered = true
 				break
+		var later := false
+		for m in lv.missions: # a scene that follows in the same room must not begin over this one
+			if later and m is SliceSceneStep:
+				m.d.area = [1.0e6, 1.0e6, 1.0]
+			later = later or m.id == take
 	else:
 		for m in lv.missions: # the end of the level: everything is done
 			m.done = true
