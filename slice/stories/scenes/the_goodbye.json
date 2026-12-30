@@ -51,6 +51,6 @@
 			"cues": [[4.6, "angada", {"clip": "Feet_Up", "eyes": "tara"}], [5.4, "says", "Tara", "Live long, Angada."], [5.4, "tara", {"clip": "Sit_Hear"}]]},
 		{"secs": 8.0, "from": [4.6, 2.0, 5.8], "to": [5.4, 2.4, 6.9], "at": [-0.6, 0.95, 0.4], "fov": 38,
 			"do": {"rama": {"show": true, "armed": false, "from": [-4.4, 0, 2.6], "face": [-1.6, 0, 1.0], "go": [-1.85, 0, 1.0], "over": 3.2, "steps": true, "soft": [0.2, 0.7], "clip": "Walk", "then": "Idle", "blend": 0}, "lakshmana": {"show": true, "from": [-5.0, 0, 1.6], "face": "vali", "clip": "Bow_Head_Stay"}, "tara": {"clip": "Sit_Low_Stay"}, "angada": {"clip": "Knees_Low"}, "sugriva": {"from": [2.6, 0, 1.4], "face": "vali", "clip": "Bow_Head_Stay"}},
-			"cues": [[3.3, "rama", {"clip": "Mourn", "face": "tara", "turns": 2}]]}
+			"cues": [[3.9, "rama", {"clip": "Mourn", "face": "tara", "turns": 2}]]}
 	]
 }

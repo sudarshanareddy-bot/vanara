@@ -486,7 +486,19 @@ func _place(f: Node3D, at: Vector3) -> void:
 	f.global_position = at
 
 
-func _look(f: Node3D, what: Variant, k: float) -> void:
+## A body turns like one that has weight: it gathers way, turns at a steady pace and comes to rest softly.
+func _turned(f: Node3D, to: float, turns: float, dt: float) -> float:
+	if turns > 30.0: # at once
+		return to
+	var left := wrapf(to - f.global_rotation.y, -PI, PI)
+	var most := minf(absf(left) * turns, turns * 0.85)
+	var was: Vector2 = f.get_meta("turning", Vector2(0.0, -9.0)) # how fast, and when
+	var fast := minf(most, (was.x if absf(_t - was.y) < dt * 2.5 else 0.0) + turns * 5.0 * dt)
+	f.set_meta("turning", Vector2(fast, _t))
+	return f.global_rotation.y + signf(left) * minf(absf(left), fast * dt)
+
+
+func _look(f: Node3D, what: Variant, turns: float, dt := 0.0) -> void:
 	var at: Vector3
 	if what is String:
 		if not figs.has(what):
@@ -497,7 +509,7 @@ func _look(f: Node3D, what: Variant, k: float) -> void:
 	var to := at - f.global_position
 	if Vector2(to.x, to.z).length() < 0.05:
 		return
-	var yaw := lerp_angle(f.global_rotation.y, atan2(to.x, to.z), k)
+	var yaw := _turned(f, atan2(to.x, to.z), turns, dt) if dt > 0.0 else atan2(to.x, to.z)
 	if f is SliceHero:
 		f.facing = yaw
 	f.global_rotation.y = yaw
@@ -789,11 +801,11 @@ func _acts(id: String, f: Node3D, n: Dictionary, k: float, dt: float) -> void:
 			n.way = Vector3(to.x - n.start.x, 0, to.z - n.start.z)
 		f.global_position = at
 	if f is SliceActor and n.get("steps", false) and float(n.get("speed", 0.0)) > 0.12 and (n.way as Vector3).length() > 0.05 and absf(wrapf(atan2(n.way.x, n.way.z) - f.global_rotation.y, -PI, PI)) < 1.75: # nobody walks sideways: he turns to the other one when he is there
-		f.global_rotation.y = lerp_angle(f.global_rotation.y, atan2(n.way.x, n.way.z), clampf(dt * maxf(6.0, float(n.get("turns", 6.0))), 0, 1))
+		f.global_rotation.y = _turned(f, atan2(n.way.x, n.way.z), maxf(6.0, float(n.get("turns", 6.0))), dt)
 		if f is SliceVanara:
 			f.facing = f.rotation.y
 	elif n.has("face"):
-		_look(f, n.face, clampf(dt * float(n.get("turns", 5.0)), 0, 1))
+		_look(f, n.face, float(n.get("turns", 5.0)), dt)
 	if n.has("grow"): # he takes his true size
 		if not n.has("small"):
 			n.small = f.scale.x
