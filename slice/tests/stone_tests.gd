@@ -14,6 +14,9 @@ func run(tests: Node, level: SliceLevel) -> void:
 	lv = level
 	g = lv.gifts
 	shots = "shots" in OS.get_cmdline_user_args()
+	if shots:
+		t.get_viewport().disable_3d = false
+		RenderingServer.render_loop_enabled = false # only the last frames before a picture are drawn: needs --fixed-fps
 	SliceKeys.pad = false
 	if lv.mode != "play":
 		lv.start_play()
@@ -115,6 +118,29 @@ func run(tests: Node, level: SliceLevel) -> void:
 	await _hold(Vector3(0, 0, 11), 0.5)
 	await t._frames(80)
 	t._check(g.stones_used() <= 5 and g.stones().back().wall, "a wall takes as many as it needs (%d)" % g.stones_used())
+	# with a pad: the power's button held, the blow's button held on top of it
+	g.clear()
+	await t._frames(80)
+	SliceKeys.pad = true
+	Input.action_press("s_gift")
+	await t._frames(50)
+	t._check(g.pad.on, "pad: he aims")
+	Input.action_press("s_attack")
+	await t._frames(30)
+	t._check(g.walling, "pad: held on, it becomes a wall")
+	Input.action_release("s_attack")
+	await t._frames(40)
+	Input.action_release("s_gift")
+	await t._frames(20)
+	t._check(g.stones().size() == 1 and g.stones()[0].wall and not g.pad.on, "pad: let go, one wall stands (%d)" % g.stones().size())
+	lv.hero.facing += PI # away from it: pointed at again, it would be taken back
+	lv.hero.mover.face = -lv.hero.mover.face
+	Input.action_press("s_gift")
+	await t._frames(50)
+	Input.action_release("s_gift")
+	await t._frames(60)
+	t._check(g.stones().size() == 2 and not g.stones()[1].wall, "pad: without it, a stone (%d)" % g.stones().size())
+	SliceKeys.pad = false
 
 
 class Keeper extends SliceExtra:
@@ -171,6 +197,10 @@ func _hold(at: Vector3, secs: float, tag := "") -> void:
 func _shot(tag: String) -> void:
 	if not shots:
 		return
-	await t._frames(20)
+	await t._frames(8)
+	RenderingServer.render_loop_enabled = true
+	await t._frames(4)
 	await RenderingServer.frame_post_draw
 	t.get_viewport().get_texture().get_image().save_jpg("res://shots/stone/%s.jpg" % tag)
+	RenderingServer.render_loop_enabled = false
+	await t._frames(1)
