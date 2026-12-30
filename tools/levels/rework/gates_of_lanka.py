@@ -14,7 +14,7 @@ L.d["scatter_hills"] = False
 L.d["country"] = {"hills": 0.4, "places": []}
 L.d["town"] = True
 L.d["mix"] = False
-L.d["land_look"] = {"grass": 0.8, "low_a": [0.10, 0.17, 0.05], "low_b": [0.20, 0.30, 0.09], "earth": [0.86, 0.88, 0.66], "slab": [0.66, 0.61, 0.52]}  # the green plain before the city
+L.d["land_look"] = {"paved": 0.0, "grass": 0.8, "low_a": [0.10, 0.17, 0.05], "low_b": [0.20, 0.30, 0.09], "earth": [0.86, 0.88, 0.66], "slab": [0.66, 0.61, 0.52]}  # the green plain before the city
 L.d["mounts"] = [{"at": [-12, -68], "to": [12, -68], "wide": 26, "high": 13, "flat": 11, "step": 0, "rough": 0.5}]
 L.d["climbs"] = [{"way": [[0, -58, 13, 3], [0, -50, 8, 3.2], [0, -42, 3, 3.4], [0, -34, 0, 4]], "bank": 2.5}]
 L.d["start"] = [0, -70]
@@ -43,7 +43,7 @@ L.keep += [[x, 28, 14] for x in (-38, 13, 43)] + [[0, z, 14] for z in range(-34,
 
 # ------------------------------------------------------------------ before it begins
 staged_step("ch9_before", "before", "Before It Begins", (0, -66), "Go to Rama")
-LAGHU = [-6.0, 0, -61.0]
+LAGHU = [-9.0, 0, -62.0]
 L.d["folk"] += [{"at": [LAGHU[0], LAGHU[2]], "yaw": 0, "look": "chapala", "who": "laghu", "clip": "Idle", "when": ["done:before"]}]
 L.lamp("ridge", "The Ridge", 0, 6.5, -2)
 L.lamp("camp", "The Southern Camp", 1, 6, 4)
@@ -87,8 +87,8 @@ staged_step("ch9_nowhere", "nowhere", "Out of Nowhere", RING, "Run to Rama", aft
 
 # ------------------------------------------------------------------ the night
 rx, rz = RING
-L.d["folk"] += [{"at": [rx - 0.95, rz - 0.8], "yaw": 0, "look": "prince", "who": "rama", "lies": True, "bound": True, "when": ["done:chariot", "!entered:wakes"]},
-                {"at": [rx + 0.95, rz - 0.8], "yaw": 0, "look": "prince", "who": "lakshmana", "lies": True, "bound": True, "when": ["done:chariot"]}]
+L.d["folk"] += [{"at": [rx - 0.95, rz - 0.95], "yaw": 180, "look": "prince", "who": "rama", "bed": 0.03, "bound": True, "when": ["done:chariot", "!entered:wakes"]},
+                {"at": [rx + 0.95, rz - 0.95], "yaw": 180, "look": "prince", "who": "lakshmana", "bed": 0.03, "bound": True, "when": ["done:chariot"]}]
 for n, r in ((9, 6.2), (13, 8.4)):
     for i in range(n):
         a = 2 * math.pi * (i + (r > 7) * 0.5) / n
@@ -97,7 +97,7 @@ rounds = []
 for n, (id, title, goal, af, q) in enumerate([
     ("watch1", "The First Hours", "Keep the fires burning, and let no serpent through", "nowhere", {"secs": 50, "serpents": 6.5, "burn": 34, "low": 1}),
     ("watch2", "The Darkest Hour", "Feed the fires. They are coming from more than one side", "watch1", {"secs": 62, "serpents": 5.5, "burn": 30, "low": 2, "foes": [[10, "scout", 60], [11, "warrior", 80], [34, "scout", 240], [35, "shield", 260]]}),
-    ("watch3", "Out of the Dark", "Laughter, and arrows from nowhere. Hold until morning", "flying", {"secs": 70, "serpents": 5.0, "burn": 27, "low": 2, "arrows": 5.0, "foes": [[8, "stalker", 120], [22, "warrior", 300], [23, "captain", 320], [46, "stalker", 30], [47, "scout", 200]]})]):
+    ("watch3", "Out of the Dark", "Laughter, and arrows from nowhere. Hold until morning", "flying", {"secs": 64, "serpents": 5.6, "burn": 30, "low": 2, "arrows": 6.0, "foes": [[8, "stalker", 120], [22, "warrior", 300], [23, "captain", 320], [46, "stalker", 30], [47, "scout", 200]]})]):
     flag(L, "f_" + id, [id], at=RING, up=3)
     rounds.append({"flag": "f_" + id, "after": ["done:" + af], **q})
     L.step("solve", id, title, 0, goal, area=[rx, rz, 18], entry=[rx, rz - 11], clear=[], after=af)

@@ -143,6 +143,12 @@ func tick(dt: float) -> void:
 		_herb = true
 		lv.hero.hp = minf(lv.hero.max_hp, lv.hero.hp + lv.hero.max_hp * 0.45)
 		lv.hud.toast("The healer's herb. She sent it out to you through the wall", true)
+	if _t > q.secs + 4.0: # it is growing light: whoever still keeps away from him goes
+		for m in _men:
+			if is_instance_valid(m) and not m.dead and m.position.distance_to(lv.hero.position) > 11.0:
+				SliceFx.burst(lv, m.position + Vector3(0, 1.0, 0), "smoke", Vector3.UP, 1.0)
+				lv.demons.erase(m)
+				m.queue_free()
 	if _t > q.secs and snakes.is_empty() and not _men.any(func(m): return is_instance_valid(m) and not m.dead):
 		_flag(q.flag).finish()
 		for f in fires:
@@ -310,4 +316,6 @@ func robot(w: Object, m: SliceTask) -> bool:
 			w._slay()
 		await w.t._frames(2)
 	w._stop()
+	if not _flag(d.rounds[i].flag).on:
+		print("    night: %.0f s, %d through, %d serpents, he is dead: %s, left: %s" % [_t, _through, snakes.size(), h.dead, _men.filter(func(x): return is_instance_valid(x) and not x.dead).map(func(x): return [x.kind, x.position])])
 	return true

@@ -384,6 +384,8 @@ func tick(dt: float) -> void:
 		if bright and cur.blind <= 0.0:
 			_say("white", "Laghu lifts the white cloth: they are blinded!")
 		cur.blind = 0.6 if bright else cur.blind - dt
+	_white.visible = not forts.is_empty() and lv.story.holds(d.bastions[0].after)
+	_red.visible = _white.visible
 	_raise(_white, bright, dt)
 	_raise(_red, _down > 0.0 or lv.demons.any(func(m): return is_instance_valid(m) and not m.dead and m.group == "sally"), dt)
 	for f in forts.values():

@@ -270,6 +270,12 @@ func _people() -> void:
 				n.play_clip("Idle", 0.0)
 				n.rotation.x = -PI / 2
 				n.eyes.active = false
+				if f.d.get("bound", false): # the serpents lie round him, not on his bones: he is laid out flat
+					var b := SliceSerpent.bonds(1.6)
+					add_child(b)
+					b.rotation.y = n.rotation.y
+					b.position = lv.ground(at) + Vector3(0, float(f.d.bed), 0) + Vector3(0, 0, -1.05).rotated(Vector3.UP, n.rotation.y)
+					n.tree_exiting.connect(b.queue_free)
 			elif f.d.get("lies", false):
 				n.play_action("Death_A", 1.0, 0.0)
 				n.anim.seek(n.anim.current_animation_length - 0.02, true)
