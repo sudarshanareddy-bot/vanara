@@ -755,9 +755,10 @@ func scene(from: Node, level: SliceLevel) -> void:
 			m.entered = true
 			if m is SliceSceneStep and is_instance_valid(m._scene): # it had begun by itself
 				m._scene.stop()
-	for a in OS.get_cmdline_user_args(): # or a scene that belongs to no level yet: file=res://slice/stories/scenes/kings_hall.json
+	var files := [] # or scenes that belong to no level yet: file=res://slice/stories/scenes/the_reason.json,the_goodbye  "bare": only the people, on a plain floor (quick)
+	for a in OS.get_cmdline_user_args():
 		if a.begins_with("file="):
-			what = JSON.parse_string(FileAccess.get_file_as_string(a.substr(5)))
+			files = Array(a.substr(5).split(","))
 	lv.events._people()
 	lv.stage = "won" # and nothing follows
 	for g in lv.demons:
@@ -770,14 +771,44 @@ func scene(from: Node, level: SliceLevel) -> void:
 	for m in lv.missions: # it had begun by itself: only one is played
 		if m is SliceSceneStep and is_instance_valid(m._scene):
 			m._scene.stop()
+	if "bare" in OS.get_cmdline_user_args():
+		_bare()
+	if files.is_empty():
+		await _one_scene(what, "", each, first_, draw)
+	for f: String in files:
+		var path := f if f.begins_with("res://") else "res://slice/stories/scenes/%s.json" % f
+		await _one_scene(JSON.parse_string(FileAccess.get_file_as_string(path)), path.get_file().get_basename(), each, first_, draw)
+
+
+## Of the level only its light is left, and a floor: what matters is the people.
+func _bare() -> void:
+	for n in lv.get_children():
+		if n is Node3D and n != h and not n is Light3D and not n is Camera3D:
+			n.visible = false
+	var floor_ := MeshInstance3D.new()
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(80, 80)
+	floor_.mesh = plane
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.33, 0.36, 0.20)
+	floor_.material_override = m
+	floor_.set_meta("dressed", true)
+	lv.add_child(floor_)
+	floor_.name = "Bare"
+
+
+func _one_scene(what: Dictionary, name_: String, each: int, first_: int, draw: bool) -> void:
 	var s := SliceScene.new()
 	lv.add_child(s)
 	var ended := [false]
 	s.over.connect(func() -> void: ended[0] = true)
+	if lv.has_node("Bare"): # flat, wherever that is
+		lv.get_node("Bare").position = lv.ground(what.at) + Vector3(0, 0.0, 0)
 	s.play(lv, what)
 	print("SCENE begins at picture ", Engine.get_process_frames())
 	var due := {}
 	var tries := 0
+	RenderingServer.render_loop_enabled = not draw # between two pictures nothing is drawn: that is most of the time
 	while not ended[0] and tries < 60 * 240:
 		tries += 1
 		await t.get_tree().process_frame
@@ -797,10 +828,13 @@ func scene(from: Node, level: SliceLevel) -> void:
 			if not due.has(key) and s._t >= secs * (q + 0.5) / each:
 				due[key] = true
 				_small(false)
-				for i in 2:
+				RenderingServer.render_loop_enabled = true
+				for i in 3:
 					await RenderingServer.frame_post_draw
-				t.get_viewport().get_texture().get_image().save_jpg("res://shots/scene/%s_%s.jpg" % [lv.plan.id, key], 0.88)
+				t.get_viewport().get_texture().get_image().save_jpg("res://shots/scene/%s_%s.jpg" % [name_ if name_ != "" else String(lv.plan.id), key], 0.88)
 				_small(true)
+				RenderingServer.render_loop_enabled = false
+	RenderingServer.render_loop_enabled = true
 	t._check(ended[0], "%s: the scene comes to its end" % lv.plan.id)
 	t._check(h.input_enabled and not h.mounted and h.visible, "%s: and he is on his own feet again" % lv.plan.id)
 
