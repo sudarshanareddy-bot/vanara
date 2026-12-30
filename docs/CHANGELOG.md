@@ -2,7 +2,12 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
-## Not in a build yet, 30 December: trees and takedowns made simple (branch `claude/project-thread-5bfrj3`)
+## 0.54.0 "First Feel 3", 30 December: everything from Reddy's second play
+- RUN: the hand-made run `Bound_Run` is out again, Angada runs with `Jog_Fwd` as in v0.51 (`hero.gd`). JUMP: arms nearly straight in the air (`forge.gd` AIR, AIR_FOLD).
+- THE FORBIDDEN HILL: reworked, and nothing throws him back (`stone_feet.gd`; check `thrown:<level id>`). While somebody speaks the curse waits, and the strip of moves is hidden (`limits.gd`).
+- Joined: trees and takedowns (5bfrj3 e8422811), the hill (sjblej 8856c375), Mahaparshva and the Tree-Feller (vo1vp1 cd6872e3). Their own entries follow.
+
+## In 0.54.0: trees and takedowns made simple (branch `claude/project-thread-5bfrj3`)
 Reddy: no climbing of trees, only jumping on, from tree to tree, and hanging for takedowns; the takedown is offered only when an enemy is underneath.
 - NO TREE IS CLIMBED. The dead stems and banyans in two boss rings were still climbed as walls: now one jump puts him on top (`Box.seat`, Perch kind "stump"). A leap at a trunk no longer gets round `"limits": ["trees"]`, nor works with a load in his arms.
 - UNDERNEATH (`hero.gd` UNDER): 2.7 m aside from a bough, up to 4 m under a wide crown (before: 6 m). Only then the red lotus, his shape through the leaves (`prey_outline.gdshader`), a window in the crown, and the words, which name both buttons.
