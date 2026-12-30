@@ -33,7 +33,7 @@
   "weather": "mist",
   "changes": [
    {
-    "after": "cutters",
+    "after": "meet",
     "time": "first_light",
     "weather": "mist"
    },
@@ -3268,7 +3268,7 @@
     32,
     20
    ],
-   "after": "ambush",
+   "after": "meet",
    "main": true,
    "kind": "scout",
    "at": [

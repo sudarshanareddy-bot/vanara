@@ -128,7 +128,7 @@ func tick(dt: float) -> void:
 	_quiet -= real
 	if lv.hero.dead:
 		return
-	var calm := lv._live_demons() == 0 and lv.stage != "boss"
+	var calm := not _danger() and lv.stage != "boss"
 	for e in d.earned:
 		if not e.card in found() and holds(e.when):
 			earn(e.card)
@@ -588,10 +588,15 @@ func _stop() -> void:
 			f.eyes.speaks = false
 
 
+## Somebody who only runs away ends no talk.
+func _danger() -> bool:
+	return lv.demons.any(func(d): return is_instance_valid(d) and not d.dead and not d.state in ["dormant", "guard", "return", "suspect", "flee"])
+
+
 func _talking(dt: float) -> void:
 	var h := lv.hero
 	# somebody attacks: he has his hands free at once, and can talk again later
-	if h.dead or h.hp < _hp or lv._live_demons() > 0 or fig_of(talk.who) == null:
+	if h.dead or h.hp < _hp or _danger() or fig_of(talk.who) == null:
 		return _stop()
 	_k = move_toward(_k, 1.0, dt * 1.6)
 	_line_t += dt

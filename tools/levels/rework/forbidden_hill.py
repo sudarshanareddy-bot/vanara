@@ -49,7 +49,7 @@ d = {
     "source": "Valmiki's Ramayana, Kishkindha Kanda 6, 11 and 12, and a side story", "goal": "Climb the hill",
     "seed": 106, "mix": False, "realm": "hills", "land_look": {"water": "none"}, "start": [0, -4],
     "land": {"middle": [40, 134], "half": [72, 154]},
-    "sky": {"time": "before_dawn", "weather": "mist", "changes": [{"after": "cutters", "time": "first_light", "weather": "mist"}, {"after": "pass", "time": "sunrise", "weather": "clear"}]},
+    "sky": {"time": "before_dawn", "weather": "mist", "changes": [{"after": "meet", "time": "first_light", "weather": "mist"}, {"after": "pass", "time": "sunrise", "weather": "clear"}]},
     "trail": trail(LOW, MID, TOP),
     "country": {"hills": 1.0},
     "mounts": [{**m, "slick": True, "until": OFF} for m in (
@@ -98,7 +98,7 @@ d = {
         {"type": "fight", "id": "ambush", "title": "The Foot of the Hill", "goal": "Fight off the torch-bearers", "area": [2, 2, 14], "main": True, "awake": 4.5, "guards": [
             {"kind": "warrior", "at": [5, 12]}, {"kind": "scout", "at": [-2, 13]}, {"kind": "warrior", "at": [8, 15]}]},
         {"type": "talk", "id": "meet", "title": "The Border Stone", "goal": "Talk to Queen Tara", "say": "border", "after": "ambush", "area": [2.4, 1.2, 4], "main": True},
-        {"type": "chase", "id": "torch", "title": "One of Those Who Burned the Grove", "goal": "Catch him from the trees", "area": [20, 32, 20], "after": "ambush", "main": True, "kind": "scout", "at": [10, 19],
+        {"type": "chase", "id": "torch", "title": "One of Those Who Burned the Grove", "goal": "Catch him from the trees", "area": [20, 32, 20], "after": "meet", "main": True, "kind": "scout", "at": [10, 19],
             "path": ROUND, "rests": [1, 3, 4, 5], "rest": 7.0, "pace": 4.7, "blows": 4, "says": ""},
         {"type": "fight", "id": "cutters", "title": "The Woodcutters", "goal": "Drive the woodcutters out", "area": [35, 61, 15], "after": "torch", "main": True, "guards": [
             {"kind": "warrior", "at": [28.3, 54.4], "looks": [0, 90]}, {"kind": "scout", "at": [39.5, 54.5], "looks": [90, 180]}, {"kind": "warrior", "at": [35, 60], "lookout": True},
