@@ -50,7 +50,10 @@ func begin() -> void:
 	for r: Dictionary in d.roofs:
 		tops[r.get("id", "r%d" % tops.size())] = Vector3(r.at[0], r.top, r.at[1])
 		match r.get("kind", "house"):
-			"house": _house(r)
+			"house":
+				_house(r)
+				for g: Array in r.get("garden", []):
+					_garden(r, g)
 			"ledge": _ledge(r)
 			"dish": _dish(r)
 	for q: Array in d.windows:
@@ -188,6 +191,77 @@ func _house(r: Dictionary) -> void:
 				lv.world.add_box(Vector2(r.at[0] + x * (hx - 0.6), r.at[1] + z * (hz - 0.6)), Vector2(0.55, 0.55), 0.0, top - 0.1, top + 1.5)
 	_put(c, self).position = Vector3(r.at[0], 0, r.at[1])
 	lv.world.add_box(Vector2(r.at[0], r.at[1]), Vector2(hx + 0.25, hz + 0.25), 0.0, minf(low, ground - 1.0) if low <= 0.0 else low, top)
+
+
+## What stands on a roof: ["inlay", x, z, half x, half z] a red floor, ["pavilion", x, z, wide], ["bed", x, z, half x, half z] flowers,
+## ["rail", x, z, long, yaw], ["toys", x, z, yaw] a child's army of clay vanaras before a toy fort. x, z from the roof's middle.
+func _garden(r: Dictionary, g: Array) -> void:
+	var at := Vector3(r.at[0] + g[1], r.top, r.at[1] + g[2])
+	var on_ := Vector2(at.x, at.z)
+	var c := SliceCarver.new()
+	match g[0]:
+		"inlay":
+			c.ring([[0.0, 0.0], [0.0, 0.05]], g[3], g[4])
+			c.slab(Vector3(0, 0.05, 0), g[3], g[4], true)
+			_put(c, self, "red").position = at
+			lv.world.add_box(on_, Vector2(g[3], g[4]), 0.0, r.top - 0.2, r.top + 0.05)
+		"pavilion":
+			var w: float = g[3]
+			c.ring([[0.0, 0.0], [0.0, 0.2, "petals"]], w * 0.5 + 0.3, w * 0.5 + 0.3)
+			c.slab(Vector3(0, 0.2, 0), w * 0.5 + 0.3, w * 0.5 + 0.3, true)
+			SliceOrnateTown.chhatri(c, Vector3(0, 0.2, 0), w, w * 1.5, 1.0)
+			_put(c, self).position = at
+			lv.world.add_box(on_, Vector2.ONE * (w * 0.5 + 0.3), 0.0, r.top - 0.2, r.top + 0.2)
+			for i in 4:
+				lv.world.add_box(on_ + Vector2(1 if i % 2 else -1, 1 if i > 1 else -1) * (w * 0.5 - 0.12), Vector2(0.2, 0.2), 0.0, r.top, r.top + w * 0.9)
+		"bed":
+			c.ring([[0.0, 0.0], [0.0, 0.4, "vine"], [0.06, 0.42], [0.06, 0.5]], g[3], g[4])
+			c.slab(Vector3(0, 0.5, 0), g[3] + 0.06, g[4] + 0.06)
+			_put(c, self).position = at
+			lv.world.add_box(on_, Vector2(g[3] + 0.06, g[4] + 0.06), 0.0, r.top - 0.2, r.top + 0.5)
+			var long: float = maxf(g[3], g[4]) * 2.0
+			var n := maxi(2, int(long / 0.75))
+			for i in n:
+				var m := MeshInstance3D.new()
+				m.mesh = PolyGreen.bush(i % 5, Color(0.16, 0.33, 0.15), Color(0.86, 0.34, 0.20) if i % 2 else Color(0.95, 0.80, 0.45))
+				m.material_override = PolyGreen.wind()
+				var k := ((i + 0.5) / n - 0.5) * (long - 0.3)
+				var box := m.mesh.get_aabb()
+				var size := (minf(g[3], g[4]) * 2.0 + 0.1) / maxf(box.size.x, 0.1)
+				m.scale = Vector3.ONE * size
+				m.position = at + Vector3(k if g[3] > g[4] else 0.0, 0.46 - box.position.y * size, 0.0 if g[3] > g[4] else k)
+				add_child(m)
+		"rail":
+			SliceOrnateTown.rail(c, {"long": g[3]}, 1.0)
+			var m := _put(c, self)
+			m.position = at
+			m.rotation.y = deg_to_rad(g[4])
+			lv.world.add_box(on_, Vector2(g[3] * 0.5, 0.16), deg_to_rad(g[4]), r.top - 0.2, r.top + 0.95)
+		"toys":
+			var all := Node3D.new()
+			add_child(all)
+			all.position = at
+			all.rotation.y = deg_to_rad(g[3])
+			var clay := SliceArsenal._mat(Color(0.62, 0.33, 0.19), 0.9)
+			for i in 3: # the fort they storm: two towers and a wall
+				c.ring([[0.0, 0.0], [0.0, 0.34 if i else 0.24], [0.03, 0.36 if i else 0.25]], 0.09 if i else 0.4, 0.09 if i else 0.04, Vector3([0.0, -0.42, 0.42][i], 0, 0.75))
+				c.slab(Vector3([0.0, -0.42, 0.42][i], 0.36 if i else 0.25, 0.75), 0.06 if i else 0.4, 0.06 if i else 0.04)
+			for i in 14:
+				var big := 1.5 if i == 0 else 1.0
+				var q := Vector3((i % 5 - 2) * 0.24 + (i / 5) * 0.06, 0, 0.35 - (i / 5) * 0.27) if i else Vector3(0.02, 0.25, 0.75)
+				_toy(c, q, 0.24 * big)
+			var m := MeshInstance3D.new()
+			m.mesh = c.mesh()
+			m.material_override = clay
+			all.add_child(m)
+
+
+## One vanara of baked clay, h tall: feet, belly, head, two arms up and a tail.
+func _toy(c: SliceCarver, foot: Vector3, h: float) -> void:
+	c.turned([[h * 0.20, 0.0], [h * 0.17, h * 0.08], [h * 0.12, h * 0.22], [h * 0.19, h * 0.40], [h * 0.15, h * 0.58], [h * 0.07, h * 0.64], [h * 0.14, h * 0.74], [h * 0.14, h * 0.86], [h * 0.02, h]], 8, foot)
+	c.turned([[h * 0.035, h * 0.02], [h * 0.05, h * 0.40], [h * 0.05, h * 0.62], [h * 0.01, h * 0.70]], 6, foot + Vector3(0, 0, -h * 0.24))
+	for s in [-1.0, 1.0]:
+		c.turned([[h * 0.05, h * 0.42], [h * 0.05, h * 0.84], [h * 0.01, h * 0.90]], 6, foot + Vector3(s * h * 0.23, 0, h * 0.03))
 
 
 func _ledge(r: Dictionary) -> void:

@@ -131,7 +131,7 @@ for n, (g, z, who, name, lines, scolds) in enumerate(GATES):
     gates.append({"id": g, "talk": "at_" + g, "who": who, "right": right[g], "at": [0, z - 2.2], "aside": [3.4, z - 1.6], "scolds": scolds})
 extra(L, "gatekeepers", "keepers", gates=gates, escort=6, **{"from": ["done:inside"], "until": ["done:friend"]})
 L.d["limits"] = [{"at": [0, 48], "half": [6.5, 50], "yaw": 0, "off": ["double", "dash", "climb", "trees"], "why": "You came as an envoy, between their guards. Walk", "when": ["done:over_wall"], "until": ["done:friend"]}]
-L.d["views"].append({"look": "behind", "at": [0, 52], "half": [6.5, 52], "yaw": 0, "tilt": 11, "high": 2.2, "shows": 15, "line": False, "cut": False, "follow": True})
+L.d["views"].append({"look": "behind", "at": [0, 52], "half": [6.5, 52], "yaw": 0, "tilt": 5, "high": 3.0, "shows": 17, "line": False, "cut": False, "follow": True})
 for i, (x, z) in enumerate([(-4.6, 21), (4.6, 23), (-4.7, 38), (4.5, 41), (-4.5, 47), (4.6, 51), (-4.6, 67), (4.5, 69), (-4.6, 76), (4.6, 79)]):
     L.d["folk"].append({"at": [x, z], "yaw": 90 if x < 0 else 270, "look": "rakshasa" if i % 3 else "general", "clip": "Idle", "when": ["!done:friend"]})
 
@@ -141,7 +141,7 @@ moves = [{"when": ["done:way3", "!done:friend"], "from": "city", "at": [0, 103],
          {"when": ["done:seize"], "from": "hall", "to": [0, 120, 13.2], "face": 0},
          {"when": ["done:court", "extra:bell_c"], "from": "city", "at": [104, 232], "to": [2, -66], "face": 0}]
 extra(L, "throne_hall", "garland", at=list(HALL), garland="done:gift", opens=["lay"], moves=moves)
-L.d["views"].append({"look": "behind", "at": [hx, hz], "half": [13, 23], "yaw": 0, "tilt": 9, "high": 2.6, "shows": 17, "line": False, "cut": False, "follow": True})
+L.d["views"].append({"look": "behind", "at": [hx, hz], "half": [13, 23], "yaw": 0, "tilt": 2.5, "high": 4.0, "shows": 23, "line": False, "cut": False, "follow": True})
 L.keep.append([hx, hz, 30])
 STEPS_UP = lambda n: [0, 0.25 * n, 9.4 + 0.55 * n - 0.2]
 throne = {"ravana": {"look": "ravana", "at": [0, 2.71, 17.0], "face": [0, 0], "clip": "Sitting_Idle"}}
@@ -171,10 +171,12 @@ scene("gift", "What Ravana Gives", HALL, {**A, **low, **men, "servant": {"look":
     sh([2.6, 1.5, 3.7], [0.0, 1.35, 3.4], None, to=[2.3, 1.45, 3.6], fov=36, secs=5.0, do={"garland": {"in_hands": ["ravana", "both"]}, "angada": {"from": [0, 0, 3.0], "hands": {"L": ["angada", 0.18, 1.08, 0.42], "R": ["angada", -0.18, 1.08, 0.42]}}}, cues=[[2.4, "garland", {"in_hands": ["angada", "both"], "within": 0.6}], [3.2, "ravana", {"hands": {}}]]),
 ], "Listen to the king", r=16)
 # he stands with it as long as he likes; Ravana waits beside the steps
-L.d["folk"] += [{"at": [hx + 4.4, hz + 7.0], "yaw": 215, "look": "ravana", "who": "ravana", "clip": "Idle", "when": ["done:gift", "!done:everything"]},
-                {"at": [hx + 6.0, hz + 9.0], "yaw": 215, "look": "indrajit", "who": "indrajit", "clip": "Idle", "when": ["done:gift", "!done:foot"]},
-                {"at": [hx - 4.6, hz + 7.6], "yaw": 150, "look": "general", "clip": "Idle", "when": ["done:gift", "!done:foot"]},
-                {"at": [hx + 2.6, hz + 8.4], "yaw": 200, "look": "ravana", "who": "ravana", "clip": "Idle", "when": ["done:everything", "!done:bends"]}]
+L.d["folk"] += [{"at": [hx + 4.4, hz + 7.0], "yaw": 215, "look": "ravana", "who": "ravana", "clip": "Idle", "when": ["done:gift", "!entered:everything"]},
+                {"at": [hx + 6.0, hz + 9.0], "yaw": 215, "look": "indrajit", "who": "indrajit", "clip": "Idle", "when": ["done:gift", "!entered:everything"]},
+                {"at": [hx + 6.0, hz + 9.0], "yaw": 215, "look": "indrajit", "who": "indrajit", "clip": "Idle", "when": ["done:everything", "!entered:bends"]},
+                {"at": [hx - 4.6, hz + 7.6], "yaw": 150, "look": "general", "clip": "Idle", "when": ["done:gift", "!entered:everything"]},
+                {"at": [hx - 4.6, hz + 7.6], "yaw": 150, "look": "general", "clip": "Idle", "when": ["done:everything", "!entered:bends"]},
+                {"at": [hx + 2.6, hz + 8.4], "yaw": 200, "look": "ravana", "who": "ravana", "clip": "Idle", "when": ["done:everything", "!entered:bends"]}]
 L.step("solve", "lay", "The Garland", 0, "It is yours, if you want it. The steps of the throne are before you", area=[hx, hz + 5, 14], entry=[hx, hz + 2], clear=[])
 onstep = {"garland": {"look": "thing:garland_held", "at": [0, 0.29, 9.65]}}
 scene("everything", "Everything", HALL, {"angada": {"at": [0, 7.6], "face": [1.9, 7.6]}, **men, **onstep, "ravana": {"look": "ravana", "at": [1.9, 7.6], "face": "angada"}}, [
@@ -209,15 +211,17 @@ scene("bends", "The King Bends Down", HALL, {"angada": {"at": [0, 3.0], "face": 
 L.step("seized", "seize", "Four Against One", 0, "Let them take hold of you", area=[hx, hz + 2.4, 8], entry=[hx, hz], clear=[], hint="Leap, with all four of them")
 
 # ------------------------------------------------------------------ the roofs
-roofs += [{"id": "terrace", "at": [0, 126.5], "half": [15, 13], "top": 13.2},
+roofs += [{"id": "terrace", "at": [0, 126.5], "half": [15, 13], "top": 13.2, "garden": [
+              ["inlay", 0, 0, 7.5, 11.0], ["inlay", 11.2, 0, 2.0, 11.0], ["inlay", -11.2, 0, 2.0, 11.0], ["pavilion", -11.2, 6.5, 3.4], ["pavilion", 11.2, -5.5, 3.4],
+              ["bed", 9.0, 3.0, 0.45, 3.2], ["bed", -8.8, -3.0, 0.45, 4.4], ["bed", 0, 11.6, 4.0, 0.45], ["bed", 5.5, -11.6, 3.0, 0.45], ["bed", -5.5, -11.6, 3.0, 0.45], ["toys", -5.2, -5.8, 20]]},
           {"id": "d1", "at": [19.4, 142.0], "top": 13.5, "kind": "dish", "sinks": 2.0}, {"id": "d2", "at": [24.8, 147.6], "top": 14.0, "kind": "dish", "sinks": 2.0}, {"id": "d3", "at": [30.6, 153.0], "top": 14.6, "kind": "dish", "sinks": 2.0},
-          {"id": "a", "at": [43.4, 162], "half": [7.4, 7], "top": 15.0},
+          {"id": "a", "at": [43.4, 162], "half": [7.4, 7], "top": 15.0, "garden": [["inlay", 0, 0, 5.6, 5.2], ["bed", 5.9, -2.5, 0.4, 1.6], ["bed", 0.6, 5.9, 1.8, 0.4]]},
           {"id": "side", "at": [56, 195.5], "half": [6, 24.5], "top": 28.0},
           {"id": "l1", "at": [48.3, 174.2], "half": [1.7, 2.2], "top": 16.0, "kind": "ledge"}, {"id": "l2", "at": [48.3, 181.8], "half": [1.7, 2.0], "top": 17.6, "kind": "ledge"},
           {"id": "l3", "at": [48.0, 188.8], "top": 18.6, "kind": "dish", "sinks": 3.0}, {"id": "l4", "at": [48.3, 196.0], "half": [1.7, 2.0], "top": 18.6, "kind": "ledge"},
           {"id": "l5", "at": [48.3, 203.6], "half": [1.7, 2.2], "top": 20.4, "kind": "ledge"}, {"id": "l6", "at": [48.0, 210.6], "top": 21.2, "kind": "dish", "sinks": 3.0},
           {"id": "l7", "at": [48.3, 217.0], "half": [1.7, 1.6], "top": 21.2, "kind": "ledge"},
-          {"id": "b", "at": [47, 228.6], "half": [9, 6.8], "top": 20.4}, {"id": "up", "at": [58.8, 231.4], "half": [1.7, 1.7], "top": 22.8}, {"id": "c", "at": [62.4, 240], "half": [4.8, 5], "top": 25.0}]
+          {"id": "b", "at": [47, 228.6], "half": [9, 6.8], "top": 20.4, "garden": [["inlay", 0, 0, 7.2, 5.0], ["bed", -7.9, 1.0, 0.4, 2.0], ["bed", 0, 5.9, 2.6, 0.4]]}, {"id": "up", "at": [58.8, 231.4], "half": [1.7, 1.7], "top": 22.8}, {"id": "c", "at": [62.4, 240], "half": [4.8, 5], "top": 25.0}]
 CX, CZ = 85, 232
 roofs += [{"id": "cw", "at": [70, CZ], "half": [1, 15], "top": 7.4}, {"id": "cn", "at": [CX, CZ + 15], "half": [16, 1], "top": 7.4}, {"id": "cs", "at": [CX, CZ - 15], "half": [16, 1], "top": 7.4},
           {"id": "ce1", "at": [100, CZ - 9.2], "half": [1.2, 5.8], "top": 9.0}, {"id": "ce2", "at": [100, CZ + 9.2], "half": [1.2, 5.8], "top": 9.0}]
@@ -241,9 +245,9 @@ scene("cry", "Remember That", (0, 122), {"angada": {"at": [0, 0], "face": [0, -2
 bell = lambda id, n, title, goal, at, **k: (extra(L, "alarm_bell", id, at=list(at), opens=["ring_" + id[-1]], **k), n and L.step("solve", "ring_" + id[-1], title, 0, goal, area=[at[0], at[1], 8], entry=list(at), clear=[]))
 bell("bell_a", 1, "The First Bell", "Three bells call the garrison out on your people. Silence the first", (43.4, 164.6), foot=15.0, lands=15.0, high=4.6, span=2.6, yaw=0, peg=[39.0, 160.4], when=["done:cry"])
 bell("bell_b", 1, "The Second Bell", "Along the palace wall to the second bell", (44.4, 230.4), foot=20.4, lands=20.4, high=4.6, span=2.6, yaw=0, peg=[50.6, 225.6], when=["done:cry"])
-L.d["views"] += [{"look": "behind", "at": [22, 143], "half": [24, 34], "yaw": 40, "tilt": 20, "high": 2.4, "shows": 19, "line": False, "cut": False, "follow": True, "when": ["done:seize"]},
+L.d["views"] += [{"look": "behind", "at": [22, 143], "half": [24, 34], "yaw": 40, "tilt": 14, "high": 2.8, "shows": 20, "line": False, "cut": False, "follow": True, "when": ["done:seize"]},
                  {"look": "stage", "at": [48.3, 196], "half": [24, 3], "yaw": 90, "shows": 21, "tall": 40, "why": "The wall is polished marble"},
-                 {"look": "behind", "at": [54, 232], "half": [16, 13], "yaw": 60, "tilt": 18, "high": 2.4, "shows": 19, "line": False, "cut": False, "follow": True}]
+                 {"look": "behind", "at": [54, 232], "half": [16, 13], "yaw": 60, "tilt": 14, "high": 2.8, "shows": 20, "line": False, "cut": False, "follow": True}]
 L.step("solve", "tower", "The Last Tower", 0, "Up to the last tower", area=[62.4, 240, 4], entry=[62.4, 240], clear=[])
 flag(L, "on_tower", ["tower"], at=(62.4, 240), up=26.5)
 L.d["extras"][-1]["near"] = [62.4, 25.0, 240, 4.0]
