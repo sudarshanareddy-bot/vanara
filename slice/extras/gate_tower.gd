@@ -10,6 +10,7 @@ const HOLDS := 1.1 ## a cracked one
 const BACK := 5.0
 
 var floors := 6
+var held: Array = [] ## solid ledges that hang from its wall
 var ledges: Array = [] ## {u, box, node, kind, t, y, w}
 var _base := 0.0
 var _next := 3.0
@@ -75,6 +76,7 @@ func begin() -> void:
 		if kind == "cracked":
 			_cracks(n, w)
 		var box := lv.world.add_box(at2 + Vector2(-u, -OUT * 0.5), Vector2(w, OUT * 0.5), 0.0, _base + y - 0.45, _base + y)
+		held.append(box)
 		ledges.append({"u": u, "w": w, "y": _base + y, "box": box, "node": n, "kind": kind, "t": -1.0})
 
 
@@ -104,6 +106,11 @@ func _cracks(n: Node3D, w: float) -> void:
 		top.position = Vector3(m.position.x, 0.01, -OUT * 0.5)
 		top.scale = Vector3(1, 2.6, 1)
 		n.add_child(top)
+
+
+## Where one can stand: for the search robot.
+func steps() -> Array:
+	return ledges.map(func(l): return Vector3(position.x - l.u, l.y, position.z - OUT * 0.5))
 
 
 func climbs() -> bool:
