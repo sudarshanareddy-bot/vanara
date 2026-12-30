@@ -76,7 +76,7 @@ d = {
         {"do": "grove", "id": "court_trees", "trees": court},
     ],
     "pieces": [{"kind": "gate", "id": "stockade", "at": [46.5, 82.8], "yaw": 34, "wide": 9, "tall": 7, "when": ["done:cutters"], "keeps": [53, 92]}],
-    "courts": [[46, 220, 11, 10]],
+    "courts": [[46, 226, 14, 15]],
     "buildings": [["pillar_tall", 4.2, 2.6, 0.5, 1.0, {"high": 3.2, "stone": "granite"}]],
     "views": [{"at": [1, 6], "half": [7, 9], "yaw": 20, "look": "behind", "shows": 16},
         {"at": [34, 258], "half": [10, 9], "yaw": 200, "look": "behind", "shows": 18},
