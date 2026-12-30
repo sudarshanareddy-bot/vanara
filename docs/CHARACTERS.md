@@ -112,6 +112,14 @@ scene, `mood` in a scene draws his brows. Nothing has to be set up; a model with
 - `hands` with `at: ["vali", "DEF-forearm.L", x, up, z]`, `skin`, `along`, `pole`: a hand on somebody's arm or shoulder.
 - See it: `-- --blocky old-world --slice-tests part=scene level=c1_08_duel take=words file=res://slice/stories/scenes/kings_hall.json each=3` (stills in `shots/scene`, 2 minutes); with `movie` and godot's `--write-movie <file.avi>` a film (14 minutes).
 
+- **Hands on somebody**, by name: `"hands": "bless:angada"` (his right hand on that head), `shoulder:`, `arm:`, `hug:` (round the shoulders), `hug_low:` (round the waist). `{}` lets go. Two who hug stand 0.6 m apart, clip `Hug` for both.
+- **Things** (`thing:<name>`, `slice/theatre/things.gd`): `in_hands: ["rama", "both", x, up, z]` carries it, `worn: ["vali", "DEF-spine.003", x, up, z, turn, tip]` puts it on a body, `in_arms` carries a person. A cue may hand it on or `show` it.
+- Sizes of cloth and garlands follow the body: measure the new chest when a model changes (`garland` is Vali's, `garland_slim` Sugriva's).
+- `heads: [ids]`: whose heads must be whole in the picture. `eyes`: a person, a place, or null; it follows a seated head too.
+- An arrow or anything that flies past its aim needs a `face` far beyond it, or it turns round at the end.
+- Try scenes on a bare floor, several in one run, nothing drawn between two pictures: `part=scene level=c1_08_duel take=words file=garland_1,garland_2 each=2 bare`; `shot=8 last=10` only those, `drawn` when sparks and dust matter.
+- **Chapters 1 and 2**, in order: boy_in_the_tree, boys_are_back, golden_bundle, the_arrow, gate_hall_1, gate_hall_2, the_reason, garland_1, garland_2, the_goodbye, morning, four_months. Each file's `about` says what ground it needs.
+
 What works without a moving face: people from behind or in profile, over a shoulder, dark against a bright door; one big movement
 to a line; a silence with the eyes on the floor; somebody who walks on while the other speaks. What does not: a long look at a
-closed mouth, hands close to the chest (they go into the armour), two people nearer than 0.95 m, somebody small behind somebody big.
+closed mouth, hands close to the chest (they go into the armour), two people nearer than 0.95 m who do not hold each other, somebody small behind somebody big.

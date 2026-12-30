@@ -327,7 +327,7 @@ func _tick_stones(dt: float) -> void:
 ## Does an arrow or a bolt strike one of them?
 func stops(p: Vector3, dmg: float) -> bool:
 	for a in band:
-		if a.up() and not a.leaping() and a.state != "post" and p.distance_to(a.position + Vector3(0, 1.0, 0)) < 0.65:
+		if a.up() and not a.ward.spared and not a.leaping() and a.state != "post" and p.distance_to(a.position + Vector3(0, 1.0, 0)) < 0.65:
 			a.ward.hit(dmg)
 			return true
 	return false
@@ -440,9 +440,9 @@ func _warn() -> void:
 		if is_instance_valid(d) and not d.dead and d.state == "windup" and d.melee() and d.group != "boss":
 			var to: Vector3 = (d.position - h.position) * Vector3(1, 0, 1)
 			if to.length() < 4.0 and to.normalized().dot(h.forward()) < -0.35:
-				for a in band:
+				for a in band.filter(func(o): return o.ward.spared) + band: # who only watches sees it first
 					if a.up() and not a.state in ["post", "apart"] and a.position.distance_to(h.position) < 14.0:
-						_back = 20.0
+						_back = 11.0 if a.ward.spared else 20.0
 						say(a, "behind")
 						return
 
