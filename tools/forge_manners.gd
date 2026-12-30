@@ -38,7 +38,7 @@ func _init() -> void:
 				continue
 			var loop: float = c.get("loop", 0.0)
 			forge.life = {} if c.has("pace") or c.has("hit") or c.get("still", false) else _fitting(SliceManners.life(w), loop)
-			forge.fps = 30.0 if c.has("hit") or c.has("pace") else 15.0
+			forge.fps = 30.0 if c.has("hit") or c.has("pace") or c.has("beat") else 15.0
 			var a := forge.make(c.at, loop)
 			for t in a.get_track_count(): # the game makes the way of the hips longer for a taller body; ours is measured already
 				if a.track_get_type(t) == Animation.TYPE_POSITION_3D:
@@ -53,6 +53,8 @@ func _init() -> void:
 				a.set_meta("pace", c.pace)
 			if c.has("bare"): # his stick lies on the ground meanwhile
 				a.set_meta("bare", true)
+			if c.has("prop"): # what he does it with (slice/vanara.gd)
+				a.set_meta("prop", c.prop)
 			if c.has("then"): # what he goes on with when this is over
 				a.set_meta("then", c.then)
 			done[c.at] = a
