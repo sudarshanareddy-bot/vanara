@@ -194,7 +194,7 @@ func _go_for(dt: float) -> void:
 	var far := to.length() - foe.radius
 	fig.eyes.at = foe.position + Vector3(0, minf(foe.tall() * 0.8, 1.7), 0)
 	if way in ["bow", "sling"]:
-		var sees := lv.world.sees(fig.position + Vector3(0, 1.4, 0), foe.position + Vector3(0, 1.2, 0))
+		var sees := lv.world.sees(fig.position + Vector3(0, fig.tall() * 0.8, 0), foe.position + Vector3(0, 1.2, 0))
 		if not sees and fig.position.distance_to(_home.origin) < LEASH:
 			return _walk(foe.position, 4.4, dt)
 		if far < 3.5 and way == "sling" and fig.position.distance_to(_home.origin) < LEASH: # out of reach first
@@ -261,7 +261,7 @@ func _strike_on(dt: float) -> void:
 
 
 func _shoot(at: SliceDemon) -> void:
-	var from := fig.position + Vector3(0, 1.45, 0) + Vector3(sin(fig.rotation.y), 0, cos(fig.rotation.y)) * 0.5
+	var from := fig.position + Vector3(0, fig.tall() * 0.83, 0) + Vector3(sin(fig.rotation.y), 0, cos(fig.rotation.y)) * 0.5
 	var to := at.position + Vector3(0, minf(at.tall() * 0.6, 1.6), 0)
 	var b := Node3D.new()
 	if way == "bow":

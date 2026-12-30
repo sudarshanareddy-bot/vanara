@@ -893,6 +893,8 @@ func _acts(id: String, f: Node3D, n: Dictionary, k: float, dt: float) -> void:
 		if SliceFace.of(f.skel):
 			SliceFace.of(f.skel).mood = float(n.get("mood", 0.0))
 			SliceFace.of(f.skel).shut = String(n.clip).ends_with("_Sleep")
+		if f is SliceVanara: # she lies in his arms ("clip" of the one who is carried: Borne)
+			f.bears = figs.get(n.get("bears", ""))
 		if f is SliceVanara and f.eyes:
 			var e: Variant = n.get("eyes")
 			f.eyes.at = (_where(e) if e is Array else _bone(e, "DEF-head") + Vector3.UP * 0.02 if figs[e] is SliceActor else (figs[e] as Node3D).global_position) if e != null else Vector3.INF
