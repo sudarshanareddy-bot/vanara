@@ -152,6 +152,8 @@ func ground_point() -> Vector3:
 	if fixed != Vector3.INF:
 		return fixed
 	var h := lv.hero
+	if lv.gifts.pad.pointing():
+		return lv.gifts.pad.ground(on_top)
 	if lv.using_pad or lv.cam == null:
 		var a := lv.aim_point() - h.position
 		a.y = 0.0
@@ -159,6 +161,9 @@ func ground_point() -> Vector3:
 	var mp := lv.get_viewport().get_mouse_position()
 	var o := lv.cam.project_ray_origin(mp)
 	var d := lv.cam.project_ray_normal(mp)
+	var on_wall := lv.views.pointed(o, d)
+	if on_wall != Vector3.INF: # seen from the side: the ground under the pointer
+		return Vector3(on_wall.x, maxf(lv.world.floor_at(on_wall + Vector3(0, 0.5, 0), 0.5, false).y, maxf(SliceCountry.WATER, gap(on_wall))), on_wall.z)
 	if d.y > -0.05:
 		return on_top(h.position + h.forward() * 7.0)
 	var y := h.position.y
@@ -172,7 +177,16 @@ func ground_point() -> Vector3:
 ## The top of whatever is there: land, stone or water.
 func on_top(p: Vector3) -> Vector3:
 	var y: float = lv.world.floor_at(Vector3(p.x, lv.hero.position.y + 1.0, p.z), 4.0, false).y
-	return Vector3(p.x, maxf(y, SliceCountry.WATER), p.z)
+	return Vector3(p.x, maxf(maxf(y, SliceCountry.WATER), gap(p)), p.z)
+
+
+## Over a gap of a broken road a stone is meant to stand level with the road (extra.gd stone_level).
+func gap(p: Vector3) -> float:
+	var y := -INF
+	if id == "vishvakarma":
+		for x in lv.extras:
+			y = maxf(y, x.stone_level(p))
+	return y
 
 
 ## Points anew: never farther than `far`, never nearer than `near`.

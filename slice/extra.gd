@@ -1,0 +1,136 @@
+class_name SliceExtra
+extends Node3D
+## A mechanic that only one level needs, in a file of its own: slice/extras/<name>.gd extends this one. The level's
+## file names it: "extras": [{"do": "<name>", "id": "...", "at": [x, z], ...}]. So nobody edits level.gd for one level.
+## An extra with an id can open pieces and "solve" steps like any puzzle piece: "opens": [names], then set on = true.
+
+var lv: SliceLevel
+var d := {} ## its lines in the level's file
+var id := ""
+var on := false ## has it done its part? Gates, doors and "solve" steps ask this
+
+
+## What the file may leave out.
+func first() -> Dictionary:
+	return {}
+
+
+## Before the land is finished: change w.heights here (index: (z - w.z0) * (w.wide + 1) + x - w.x0). lv has nothing yet.
+func shape(_w: SliceWorld) -> void:
+	pass
+
+
+## Before the jungle is scattered, so that it grows round this: lv._grow for trees, as in tasks/task.gd plant().
+func plant() -> void:
+	pass
+
+
+## Open ground: only grass and low plants grow here.
+func keeps_clear(_x: float, _z: float) -> bool:
+	return false
+
+
+## For the search robot (tests/shut_tests.gd): put what this opens to its open state, for good.
+func stands_open() -> void:
+	pass
+
+
+## May he stay here? If not, the extra itself must bring him back at once (halls.gd: the tops of the rock).
+func lets(_p: Vector3) -> bool:
+	return true
+
+
+## Can he climb here? 1: yes, whatever else says no (a vine on dead rock). -1: no, it breaks off in his hand. 0: as always.
+func rock_holds(_p: Vector3) -> int:
+	return 0
+
+
+## Everything is there, Angada too. Build it here; lv.world.add_box, add_limb and add_perch make it solid.
+func begin() -> void:
+	pass
+
+
+## What it gives him to do or to fear at this very moment ("race fire"), or "": for the time line (tools/check.sh pace:<level id>).
+func offers() -> String:
+	return ""
+
+
+## Every frame while the game runs; not while the story speaks.
+func tick(_dt: float) -> void:
+	pass
+
+
+## One of the gods' powers was used: its name, from where, which way, how far it reaches (as for steps, task.gd).
+func gifted(_what: String, _from: Vector3, _dir: Vector3, _reach: float) -> void:
+	pass
+
+
+## Raised stones (Vishvakarma). How high a stone's foot lies over a gap that belongs to this, or -INF: nothing special.
+func stone_level(_p: Vector3) -> float:
+	return -INF
+
+
+## Where a stone (or a wall) must stand if he points here: {"at": Vector3, "yaw": radians, "no": why it cannot be}, or {}.
+func stone_spot(_p: Vector3, _wall: bool) -> Dictionary:
+	return {}
+
+
+## Does somebody of this stand on that stone (an entry of powers.gd stones())? Then it does not go.
+func stands_on(_m: Dictionary) -> bool:
+	return false
+
+
+## A blow of his has landed: c is the move (moveset.gd), as for steps.
+func struck(_h: SliceHero, _c: Dictionary) -> void:
+	pass
+
+
+## Is the button for the god's power this extra's own just now? Then it answers the press here and says true.
+func own_power(_h: SliceHero, _dt: float) -> bool:
+	return false
+
+
+## The other mechanic of this level with that file name, or null.
+func other(what: String) -> SliceExtra:
+	for x: SliceExtra in lv.extras:
+		if x.d.do == what:
+			return x
+	return null
+
+
+## He fell and woke at a lamp: what is done stays done, the rest starts anew.
+func again() -> void:
+	pass
+
+
+## What is written into the save, and what comes back from it.
+func memory() -> Dictionary:
+	return {"on": on}
+
+
+func recall(m: Dictionary) -> void:
+	on = m.get("on", false)
+
+
+## Its part is done: gates and "solve" steps that it "opens" hear of it, and "extra:<id>" is true in any "when".
+func finish() -> void:
+	if not on:
+		on = true
+		lv.progress.want()
+
+
+## Where the sign over the goal hovers while something still waits for this.
+func sign_at() -> Vector3:
+	return global_position
+
+
+static func make(q: Dictionary) -> SliceExtra:
+	var path := "res://slice/extras/%s.gd" % q.get("do", "")
+	if not ResourceLoader.exists(path):
+		push_error("No extra called '%s' in slice/extras" % q.get("do", ""))
+		return null
+	var x: SliceExtra = load(path).new()
+	x.d = SlicePlan.filled(q, SlicePlan.filled(x.first(), {"id": "", "at": [0, 0], "opens": []}))
+	x.id = x.d.id
+	x.name = "Extra_%s_%s" % [q.do, x.id]
+	return x

@@ -5,9 +5,9 @@
 	"name": "The Forbidden Hill",
 	"kicker": "CHAPTER ONE",
 	"intro": "Before dawn, at the foot of the one hill that King Vali, conqueror of all others, can never enter.",
-	"number": 6,
+	"number": 0,
 	"chapter": 1,
-	"source": "Valmiki, Kishkindha Kanda 11, and a side story",
+	"source": "Valmiki's Ramayana, Kishkindha Kanda 11, and a side story",
 	"goal": "Climb Rishyamukha",
 	"seed": 106,
 	"realm": "hills",
@@ -47,7 +47,7 @@
 		"changes": [
 			{"after": "healer", "time": "first_light", "weather": "mist"},
 			{"after": "pilgrim", "time": "sunrise", "weather": "clear"},
-			{"after": "sun", "time": "sunrise", "weather": "clear"}
+			{"after": "water", "time": "sunrise", "weather": "clear"}
 		]
 	},
 	"tasks": [
@@ -135,7 +135,7 @@
 			"entry": [-6, 68],
 			"after": "pilgrim",
 			"main": true,
-			"done": {"title": "An offering", "lore": "Cupped hands, clear water, and the first light of the world falling through it."},
+			"done": {"title": "An offering", "lore": "The Sun is the father of Sugriva. This morning he shines on the son of Vali too."},
 			"items": [[-19, 53]],
 			"to": [[-6, 71, 0]],
 			"what": "water",
@@ -145,33 +145,18 @@
 			"clear": [[-6, 68, 8.5]]
 		},
 		{
-			"type": "gift",
-			"id": "sun",
-			"title": "The Rising Sun",
-			"kicker": "CHAPTER ONE",
-			"goal": "Offer the water to the sun",
-			"area": [-6, 71, 5],
-			"entry": [-6, 68.6],
-			"after": "water",
-			"main": true,
-			"done": {"title": "Surya's sunlight", "lore": "The Sun is the father of Sugriva. He has given his light to the son of Vali."},
-			"gives": "surya",
-			"says": "You were taught to hate Sugriva, who is my son. I do not ask you to love him. I give you light, son of Vali. See what is true.",
-			"clear": [[-6, 68, 8.5]]
-		},
-		{
 			"type": "marks",
 			"id": "watchers",
 			"title": "The Hidden Watchers",
 			"kicker": "CHAPTER ONE",
-			"goal": "Burn Shuka's banners with sunlight",
+			"goal": "Tear down Shuka's banners",
 			"area": [14.0, 80.0, 12],
 			"entry": [14, 80],
-			"after": "sun",
+			"after": "water",
 			"main": true,
-			"done": {"title": "The hill is free of Ravana's eyes", "lore": "Shuka's banners are ash, and Shuka knows that someone has found him."},
+			"done": {"title": "The hill is free of Ravana's eyes", "lore": "Shuka's banners are torn, and Shuka knows that someone has found him."},
 			"what": "black_banner",
-			"by": "surya",
+			"by": "blow",
 			"marks": [[10, 77], [19, 83], [11, 87]],
 			"guards": [
 				{"kind": "scout", "at": [17.2, 85.6]},
@@ -180,7 +165,7 @@
 				{"kind": "warrior", "at": [8.4, 83.2]}
 			],
 			"clear": [[14.0, 80.0, 9]],
-			"intro": "They stand in plain sight, wrapped in Shuka's sorcery. No darkness can stand in this light."
+			"intro": "They stand in plain sight, wrapped in Shuka's sorcery. No sorcery can stand against a mace."
 		},
 		{
 			"type": "fight",
@@ -341,8 +326,8 @@
 	],
 	"camps": [],
 	"folk": [
-		{"at": [19, 115], "yaw": 210, "look": "king", "tint": "f2d2a4", "clip": "Idle", "when": ["done:sun", "!entered:afar"]},
-		{"at": [22, 113], "yaw": 220, "look": "hanuman", "clip": "Idle", "when": ["done:sun", "!entered:afar"]}
+		{"at": [19, 115], "yaw": 210, "look": "king", "tint": "f2d2a4", "clip": "Idle", "when": ["done:water", "!entered:afar"]},
+		{"at": [22, 113], "yaw": 220, "look": "hanuman", "clip": "Idle", "when": ["done:water", "!entered:afar"]}
 	],
 	"places": [
 		{
@@ -385,10 +370,10 @@
 	},
 	"ending": {
 		"title": "THE SUN HAS RISEN",
-		"text": "Angada goes home with the light of the Sun in his hand, and with a question that he does not dare to ask his father.",
+		"text": "Angada goes home with the morning at his back, and with a question that he does not dare to ask his father.",
 		"page": "The Sun Has Risen",
 		"kicker": "The Forbidden Hill",
-		"says": "Angada goes home with the light of the Sun in his hand, and with a question that he does not dare to ask his father."
+		"says": "Angada goes home with the morning at his back, and with a question that he does not dare to ask his father."
 	},
 	"meadows": [[0, 0, 6], [4, 34, 8], [-14, 50, 6], [-6, 68, 8.5], [14, 80, 6], [10, 102, 9]],
 	"land": {"middle": [0.0, 51.0], "half": [40.0, 75.0]},

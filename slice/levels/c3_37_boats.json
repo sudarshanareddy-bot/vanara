@@ -97,13 +97,7 @@
 				{"name": "drummer", "kind": "warrior", "at": [-10, 45], "looks": [180, 260]}
 			],
 			"captives": [
-				{
-					"at": [-5, 30],
-					"yaw": 90,
-					"says": "The gods bless you, prince! My brother is chained by the wreck!",
-					"tint": "c8a888",
-					"who": "Fisherman"
-				},
+				{"at": [-5, 30], "yaw": 90, "says": "The gods bless you, prince! My brother is chained by the wreck!", "tint": "c8a888", "who": "Fisherman"},
 				{"at": [-17, 46], "yaw": 60, "says": "For three days they have beaten us to the oars.", "tint": "b89878", "who": "Fisherman"},
 				{"at": [-12, 50], "yaw": 190, "says": "They have seen us! The drum!", "tint": "d8b898", "who": "Fisherman"}
 			],
@@ -112,17 +106,17 @@
 		},
 		{
 			"type": "marks",
-			"id": "freeze",
-			"title": "Close the Bay",
+			"id": "burn",
+			"title": "The Bay in Flames",
 			"kicker": "CHAPTER THREE",
-			"goal": "Freeze the boats with Varuna's water",
+			"goal": "Burn the boats with Agni's fire",
 			"area": [-4, 59, 7],
 			"entry": [-4, 59],
 			"after": "oars",
 			"main": true,
-			"done": {"title": "The sea stands still", "lore": "Nine boats lie fast in a white bay. No news will reach Lanka tonight."},
+			"done": {"title": "The bay is as bright as day", "lore": "Fire runs from boat to boat. No news will reach Lanka tonight."},
 			"what": "boat",
-			"by": "varuna",
+			"by": "agni",
 			"marks": [[-20.5, 54], [-21, 61.5], [-21.5, 69], [-21, 77]],
 			"guards": [{"kind": "warrior", "at": [-1.0, 64.2]}, {"kind": "scout", "at": [-1.0, 53.8]}, {"kind": "archer", "at": [-10.0, 59.0]}],
 			"intro": "The rowers are free. Now no boat may return to Lanka with what it has seen.",
@@ -131,14 +125,14 @@
 		{
 			"type": "fight",
 			"id": "captain",
-			"title": "Battle on the Ice",
+			"title": "Battle by the Burning Boats",
 			"kicker": "CHAPTER THREE",
 			"goal": "Defeat the landing party",
 			"area": [-13, 75, 9],
 			"entry": [-13, 75],
-			"after": "freeze",
+			"after": "burn",
 			"main": true,
-			"done": {"title": "One is left", "lore": "He is sitting alone on the last boat, with his hands upon his knees. He makes no move to flee."},
+			"done": {"title": "One is left", "lore": "He is sitting alone on the sand, with his hands upon his knees. He makes no move to flee."},
 			"guards": [
 				{"kind": "warrior", "at": [-10.3, 79.7]},
 				{"kind": "warrior", "at": [-7.7, 73.9]},
@@ -150,15 +144,15 @@
 		},
 		{
 			"type": "talk",
-			"id": "t_ice",
-			"title": "On the Ice",
+			"id": "t_shore",
+			"title": "On the Shore",
 			"kicker": "CHAPTER THREE",
 			"goal": "Speak with Shuka",
 			"area": [-13, 75, 9],
 			"entry": [-13, 75],
 			"after": "captain",
 			"main": true,
-			"say": "ice",
+			"say": "shore",
 			"clear": [[-13, 75, 9]]
 		}
 	],
@@ -217,7 +211,7 @@
 	"camps": [],
 	"hides": [[-8, 17, 1.7], [5, 26, 1.7], [-5, 34, 1.7], [-8, 49, 1.8], [-18, 40, 1.6], [0, 37, 1.6], [0, 55, 1.7]],
 	"places": [{"id": "start", "name": "The start", "what": "Boats without lamps are coming in from the sea. Ravana knows that you are here."}],
-	"gift": "varuna",
+	"gift": "agni",
 	"land": {"middle": [-1.8, 37.5], "half": [27.8, 61.5]},
 	"stacks": [[-31, 30, 2.6, 1.8], [-34, 66, 3.0, 3.0], [-30, 90, 2.4, 1.0]],
 	"ending": {
@@ -230,17 +224,7 @@
 	"meadows": [[0, 0, 6], [-12, 14, 6], [0, 30, 8], [-13, 44, 8], [-4, 59, 7], [-13, 75, 9]],
 	"country": {
 		"hills": 1,
-		"places": [
-			{
-				"name": "Mahendra",
-				"kind": "hill",
-				"at": [230, 260],
-				"r": 130,
-				"h": 110,
-				"note": "The hill from which Hanuman leapt",
-				"map": [-0.4, -0.5]
-			}
-		]
+		"places": [{"name": "Mahendra", "kind": "hill", "at": [230, 260], "r": 130, "h": 110, "note": "The hill from which Hanuman leapt", "map": [-0.4, -0.5]}]
 	},
 	"story": "c3_37_boats"
 }

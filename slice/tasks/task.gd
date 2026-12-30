@@ -19,7 +19,7 @@ static func kinds() -> Dictionary:
 		"escort": SliceEscort, "defend": SliceDefend, "fight": SliceFight,
 		"gift": SliceGiftStep, "carry": SliceCarry, "talk": SliceTalkStep, "alike": SliceAlike,
 		"line": SliceBattleLine, "stand": SliceStand, "foot": SliceFoot, "seized": SliceSeized, "flight": SliceFlight,
-		"scene": SliceSceneStep, "span": SliceSpan, "surge": SliceSurge, "remedy": SliceRemedy,
+		"scene": SliceSceneStep, "solve": SliceSolve, "span": SliceSpan, "surge": SliceSurge, "remedy": SliceRemedy,
 	}
 
 var d := {}
@@ -155,6 +155,7 @@ func _guard(g: Dictionary) -> SliceDemon:
 		who = SliceDemon.new()
 		who.own_look = g.look
 	var one := lv._spawn(SlicePlan.rakshasa(g.kind), Vector3(at[0], 0, at[1]), id, false, who)
+	lv.fit(one, g)
 	one.looks = g.get("looks", []).map(func(a): return deg_to_rad(a))
 	one.stand_guard()
 	one.beat = path.map(func(p): return Vector3(p[0], 0, p[1]))
@@ -239,6 +240,11 @@ func foes() -> Array:
 ## He struck a blow (c: a line of SliceMoves.M), whether it hit anybody or not.
 func struck(_h: SliceHero, _c: Dictionary) -> void:
 	pass
+
+
+## Where a god's power would do something for this step, so that a quick press finds it.
+func gift_spots(_what: String) -> Array:
+	return []
 
 
 ## He used the gift of a god.

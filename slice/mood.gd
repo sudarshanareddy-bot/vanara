@@ -169,6 +169,11 @@ func _tick_air(dt: float) -> void:
 	air = lerpf(air, want, 1.0 - exp(-dt * (0.9 if want > air else 0.6)))
 	joy = move_toward(joy, 0.0, dt / 9.0)
 	show_air(air, joy)
+	round_about(h)
+
+
+## What floats in the air round this place. The level builder calls it for the middle of its picture.
+func round_about(h: Vector3) -> void:
 	for p: GPUParticles3D in [petals, motes, mist]:
 		p.global_position = Vector3(h.x, h.y, h.z)
 	var sky := lv.weather.now
@@ -188,6 +193,11 @@ func _tick_air(dt: float) -> void:
 ## Light and haze between calm (0) and dread (1); `glad` lifts it for a while.
 func show_air(k: float, glad := 0.0) -> void:
 	light(lv.env, _sun, lv.weather.now, k * float(lv.plan.realm.dread), glad)
+	if lv.views: # a camera area far away from him looks through less of it
+		lv.env.fog_density *= lv.views.air
+		lv.env.volumetric_fog_density *= lv.views.air
+	lv.env.fog_density /= maxf(SliceLevel.own_dist, 1.0) # and so does a player who likes to stand far back
+	lv.env.volumetric_fog_density /= maxf(SliceLevel.own_dist, 1.0)
 
 
 ## The light of this sky, under this much dread.

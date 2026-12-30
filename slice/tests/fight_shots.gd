@@ -104,6 +104,255 @@ func _gada() -> void:
 	await _wait(0.6)
 
 
+## Every blow of the gada, one after the other, against men who stand still.
+## at=<degrees round him>: where the near camera stands; blows=four,over,turn,rise,rush,dive
+func _mace() -> void:
+	var at := 90.0
+	var which := "four,over,turn,rise,rush,dive"
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("at="):
+			at = float(a.substr(3))
+		if a.begins_with("blows="):
+			which = a.substr(6)
+	for one in which.split(","):
+		await _spot(Vector3(0, 0, 3))
+		seed(3)
+		far_off = 5.2
+		var way := Vector3(sin(PI * 0.25), 0, cos(PI * 0.25))
+		look_at_side = (way.rotated(Vector3.UP, deg_to_rad(at)) + Vector3(0, 0.22, 0)).normalized()
+		foe = _foe(h.position + way * (5.0 if one in ["rush", "dive"] else 2.3), 900.0)
+		h.facing = PI * 0.25
+		await _wait(0.35)
+		print("frame %d: %s" % [n, one])
+		match one:
+			"four":
+				for i in 4:
+					await _press("s_attack", 2)
+					await _wait(0.27)
+				await _wait(0.9)
+			"over":
+				await _press("s_heavy", 2)
+				await _wait(1.4)
+			"turn", "rise":
+				for i in (1 if one == "turn" else 2):
+					await _press("s_attack", 2)
+					await _wait(0.2)
+				await _press("s_heavy", 2)
+				await _wait(1.2)
+			"rush":
+				await _press("s_dodge", 2)
+				await _wait(0.12)
+				await _press("s_attack", 2)
+				await _wait(1.1)
+			"dive":
+				await _press("s_jump", 2)
+				await _wait(0.3)
+				await _press("s_attack", 2)
+				await _wait(1.5)
+
+
+
+## The small ones: a dodge, a double jump, an arrow, the rally cry, Garuda's feather.
+func _extras() -> void:
+	await _spot()
+	await _wait(0.3)
+	var way := Vector3(1, 0, 0)
+	for d in [way, -way]:
+		print("frame %d: dodge" % n)
+		await _press("s_dodge", 2, d)
+		await _wait(0.9)
+	print("frame %d: jump" % n)
+	await _press("s_jump", 2)
+	await _wait(0.25)
+	await _press("s_jump", 2)
+	await _wait(1.0)
+	_foe(h.position + Vector3(4, 0, 4))
+	h.arrows = 9
+	h.equip("bow")
+	print("frame %d: arrow" % n)
+	await _press("s_attack", 2)
+	await _wait(0.5)
+	lv.hero_shot(h.position + Vector3(0, 1.4, 0), h.position + Vector3(6, 1.0, 6), SliceMoves.M.b2.merged({"charge": 1.0}))
+	await _wait(0.8)
+	print("frame %d: rally" % n)
+	h.equip("gada")
+	lv.allies.rally()
+	SliceBlaze.at(lv, h.position, 2.4, false) # also when nobody is with him here
+	await _wait(0.7)
+	print("frame %d: feather" % n)
+	h.feather()
+	await _wait(0.9)
+
+
+## One warrior strikes, Angada turns it aside and finishes him.
+func _parry() -> void:
+	await _spot()
+	look_at_side = Vector3(0.95, 0.22, -0.5).normalized()
+	far_off = 4.4
+	foe = _foe(Vector3(1.5, 0, 4.7), 90.0, false)
+	h.facing = PI * 0.25
+	await _robot(3.5)
+
+
+## What a parry does to an arrow, a scout, and a big one with somebody beside him.
+func _kinds() -> void:
+	SliceDemon.doubles = 0.0
+	for a in [["archer", Vector3(-0.6, 0, 11.5), 2.6], ["scout", Vector3(1.2, 0, 7.0), 2.4], ["bruiser", Vector3(0.6, 0, 6.4), 3.4]]:
+		await _spot()
+		seed(5)
+		var d := lv._spawn(a[0], a[1], "film", false)
+		d.visible = true
+		d.state = "chase"
+		d.cd = 0.1
+		if a[0] == "bruiser":
+			_foe(Vector3(-1.6, 0, 6.0), 58.0)
+		h.parry = SliceParry.new(h)
+		var pressed := 0
+		for i in int(a[2] * 24):
+			var due := is_instance_valid(d) and d.state == "windup" and d.parries() and d._windup() - d.st_t < 0.13
+			due = due or lv.bolts.any(func(q): return not q.has("back") and q.node.global_position.distance_to(h.position) < 6.0)
+			if due and pressed < i - 14:
+				pressed = i
+				print("%s frame %d: parry" % [a[0], n])
+				await _press("s_parry", 1)
+			else:
+				await _frame(Vector3.ZERO)
+		print("%s: parried %d, hp %d, he %s" % [a[0], h.parry.count, h.hp, d.state if is_instance_valid(d) else "gone"])
+
+
+## A camp under the trees: the lookout's beam, and Angada above them.
+func _watch() -> void:
+	await _spot()
+	var best: SliceWorld.Perch = null
+	for p: SliceWorld.Perch in lv.world.perches:
+		var high := p.top.y - p.foot.y
+		if high > 3.5 and high < 8.0 and p.gives() and p.foot.length() < 60.0 and (best == null or p.foot.length() < best.foot.length()):
+			best = p
+	h.mover.pos = best.top
+	h.mover.floor_kind = "perch"
+	h.mover.perch = best
+	h.position = best.top
+	for i in 3:
+		var q := best.foot + Vector3(-3.0 + i * 3.5, 0, 6.5 + i % 2)
+		q.y = lv.height_at(q.x, q.z)
+		var d := lv._spawn("grunt", q, "film", false)
+		d.home = q
+		d.stand_guard()
+		if i == 1:
+			lv.treewatch.lookout(d)
+			d.st_t = 4.0
+	for i in 24 * 6:
+		await _frame(Vector3.ZERO)
+
+
+## The special ones, each met with its own answer (slice/ranks.gd). who=shield,captain,stalker,ward
+func _ranks() -> void:
+	SliceDemon.doubles = 0.0
+	lv.set_meta("tier", 0.5)
+	var who := ["shield", "captain", "stalker", "ward"]
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("who="):
+			who = Array(a.substr(4).split(","))
+	for k in who:
+		folder = "rank_" + k
+		DirAccess.make_dir_recursive_absolute("res://shots/moves/" + folder)
+		await _spot()
+		n = 0
+		seed(5)
+		h.max_hp = 500.0
+		h.hp = 500.0
+		h.parry = SliceParry.new(h)
+		h.facing = 0.0
+		print("%s from frame %d" % [k, n])
+		var from := {"shield": Vector3(0.3, 0, 7), "captain": Vector3(0.3, 0, 8), "stalker": Vector3(0.6, 0, 9), "ward": Vector3(0.4, 0, 8)}
+		var d := lv._spawn("grunt" if k == "ward" else k, from[k], "film", false)
+		var more: Array[SliceDemon] = [d]
+		if k == "captain":
+			more.append(lv._spawn("grunt", Vector3(-3, 0, 9), "film", false))
+			more.append(lv._spawn("grunt", Vector3(3.4, 0, 9.5), "film", false))
+		elif k == "ward":
+			more.append(lv._spawn("spy", Vector3(-1.5, 0, 13), "film", false))
+		for m in more:
+			m.visible = true
+			m.state = "chase"
+			m.cd = 0.4 if m == d else 2.0
+		var pressed := -20
+		for i in int(24 * {"shield": 6.5, "captain": 9.0, "stalker": 4.5, "ward": 7.0}[k]):
+			var near: SliceDemon = null
+			var due := false
+			for m in lv.demons:
+				if is_instance_valid(m) and not m.dead:
+					due = due or m.state == "windup" and m.parries() and m._windup() - m.st_t < 0.13 and m.position.distance_to(h.position) < 3.5
+					if near == null or m.position.distance_to(h.position) < near.position.distance_to(h.position):
+						near = m
+			if near == null:
+				await _frame(Vector3.ZERO)
+				continue
+			var to := ((near.position - h.position) * Vector3(1, 0, 1)).normalized()
+			var by := near.position.distance_to(h.position)
+			if k == "stalker" and near.pouncing and near.st_t < 0.1:
+				await _press("s_dodge", 1, to.cross(Vector3.UP))
+			elif due and pressed < i - 12 and k != "shield":
+				pressed = i
+				await _press("s_parry", 1)
+			elif k == "shield" and i % 26 == 25 and by < 3.4:
+				await _press("s_attack" if i < 70 else "s_heavy", 1, to)
+			elif k != "shield" and i % 12 == 0 and by < 2.8 and near.state in ["opened", "recover", "dazed"]:
+				await _press("s_attack", 1, to)
+			elif k == "ward" and i % 12 == 0 and by < 2.8 and i < 110:
+				await _press("s_attack", 1, to)
+			else:
+				await _frame(Vector3.ZERO)
+
+
+## Four of them, and he goes from one to the next without a pause.
+func _chain() -> void:
+	await _spot()
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("seed="): # the same fight again
+			seed(int(a.substr(5)))
+	for p in [Vector3(0.9, 0, 5.2), Vector3(-2.4, 0, 5.4), Vector3(-3.4, 0, 2.2), Vector3(-1.6, 0, 8.4)]:
+		_foe(p, 90.0, false)
+	var secs := 11.0
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("secs="):
+			secs = float(a.substr(5))
+	await _robot(secs)
+
+
+## Plays as a good player would: parries what comes, answers, finishes, goes on.
+func _robot(secs: float) -> void:
+	var strikes := 0
+	for i in int(secs * 24):
+		var free := h.finishing.is_empty() or h.finished()
+		var near: SliceDemon = null
+		var due := false
+		for d in lv.demons:
+			if not is_instance_valid(d) or d.dead:
+				continue
+			due = due or d.state == "windup" and d.parries() and d._windup() - d.st_t < 0.13 and d.position.distance_to(h.position) < 3.2
+			if near == null or d.position.distance_to(h.position) < near.position.distance_to(h.position):
+				near = d
+		if near == null:
+			await _frame(Vector3.ZERO)
+			continue
+		var to := ((near.position - h.position) * Vector3(1, 0, 1)).normalized()
+		if free and due and not h.parry.waiting():
+			print("frame %d: parry" % n)
+			await _press("s_parry", 1)
+		elif h._stunned() and h.finishing.is_empty() and not h.parry.waiting() and (h._stunned().state == "stunned" or h.parry.count % 2 == 1):
+			print("frame %d: finish" % n)
+			await _press("s_interact", 1)
+			if "dbg" in OS.get_cmdline_user_args():
+				print("   after: fin ", h.finishing, " move ", h.move_id, " act ", h.action, " foe ", h._stunned(), " t ", h.parry.t, " in ", h.input_enabled, " scale ", Engine.time_scale, " gather ", h.gather, " tip ", lv.tip)
+		elif free and not h.parry.waiting() and (h.parry.counter > 0.0 or i > 34) and (not h.attacking() or h.finished()) and near.position.distance_to(h.position) < 6.0:
+			strikes += 1
+			print("frame %d: strike" % n)
+			await _press("s_heavy" if h.parry.counter > 0.0 and strikes % 2 == 0 else "s_attack", 1, to)
+		else:
+			await _frame(Vector3.ZERO)
+
+
 func _ash() -> void: # how the dead go
 	await _spot()
 	var d := _foe(Vector3(2.0, 0, 5.0), 10.0)
@@ -415,7 +664,10 @@ func _foes() -> void:
 		if not a.begins_with("foe="):
 			continue
 		for k in a.substr(4).split(","):
+			folder = "foe_" + k # each kind has his own folder, so that several can be filmed at once
+			DirAccess.make_dir_recursive_absolute("res://shots/moves/" + folder)
 			await _spot(Vector3(0, 0, 3.0))
+			n = 0
 			h.max_hp = 4000.0
 			h.hp = 4000.0
 			var far := k in ["archer", "spy"]

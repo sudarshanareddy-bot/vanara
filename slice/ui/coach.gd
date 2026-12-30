@@ -20,7 +20,8 @@ const LESSONS := [ ## the first useful one is shown
 	["slam", "Leap at them, then [s_attack]  in the air to slam"],
 	["move", "[move]  Walk"],
 	["jump", "[s_jump]  Jump. Press it again in the air"],
-	["climb", "Walk into a tree, cliff or ruin to climb it"],
+	["tree", "Run at a tree and [s_jump]  leap to its top. Then on to the marked one"],
+	["climb", "Walk into a cliff or ruin to climb it"],
 	["crouch", "[s_crouch]  Crouch among tall leaves to hide"],
 	["call", "[s_call]  Call like a koel: one guard comes to look"],
 	["gather", "[s_interact]  Shake the tree for fruit and herbs"],
@@ -127,7 +128,7 @@ func _process(dt: float) -> void:
 	_leaf_box.modulate.a = _k
 	if _k > 0.0:
 		var foot := size.y - 250.0
-		if hud.speaking(): # words are being said there: he hangs above them
+		if hud.speaking() and Rect2(6.0, foot, _leaf_box.size.x + 20.0, 56.0).grow(10.0).intersects(hud.say_box.get_rect()): # words are being said there: he hangs above them
 			foot = minf(foot, hud.say_box.position.y - 82.0)
 		_foot = foot if _k < 0.05 else lerpf(_foot, foot, 0.2)
 		_leaf_box.position = Vector2(lerpf(6.0, 26.0, ease(_k, 0.4)), _foot)
@@ -206,14 +207,15 @@ func _useful(id: String, h: SliceHero, lv: SliceLevel) -> bool:
 		"slam": return h.in_crown() and h.mover.state != "hang" and fight > 0
 		"move": return _walked < 3.0
 		"jump": return calm and not h.flying and learned.has("move")
-		"climb": return calm and learned.has("jump") and h.mover.state == "ground" and not h.crouching
+		"tree": return calm and learned.has("jump") and not h.crouching and h.mover.perch == null and h.mover.perch_ahead(h.forward()) != null
+		"climb": return calm and not (h.level.limits and "climb" in h.level.limits.off) and learned.has("jump") and h.mover.state == "ground" and not h.crouching
 		"crouch": return calm and h.mover.grounded() and _near(h, lv, 17.0, false) > 0
 		"call": return calm and h.hidden() and _near(h, lv, 16.0, false) > 0
 		"wheel": return calm and learned.has("heavy") and learned.has("climb")
 		"gather": return calm and h.gather.is_empty() and not lv.grove.near(h).is_empty()
 		"bag": return calm and not lv.bag.could().is_empty()
 		"cure": return calm and lv.bag.cures().size() > 1 and learned.has("bag")
-		"moves": return calm and learned.has("wheel")
+		"moves": return calm and learned.has("wheel") and SliceKeys.words("s_moves") != "" # on a gamepad: Pause, More
 	return false
 
 
@@ -236,6 +238,7 @@ func _done(id: String, h: SliceHero, lv: SliceLevel) -> bool:
 		"slam": return h.mover.plunging
 		"move": return _walked > 4.0
 		"jump": return h.mover.state == "air" and (h.mover.jumps_left <= 0 or shown == "jump" and _shown_t > 3.0)
+		"tree": return h.mover.perch != null
 		"climb": return h.mover.on_climb()
 		"crouch": return h.crouching
 		"call": return h.call_cd > 0.0

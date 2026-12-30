@@ -67,8 +67,8 @@ func _words() -> void:
 		for on_pad in [false, true]:
 			var c := SliceKeys.standard(a[0], on_pad)
 			var key := "%s%s" % [on_pad, c]
-			t._check(c == "" or not seen.has(key) or on_pad and (SliceKeys.LOW.has(a[0]) or SliceKeys.LOW.values().has(a[0])), "no button does two things (%s, %s)" % [a[0], c])
-			seen[key] = true
+			t._check(c == "" or not seen.has(key) or on_pad and SliceKeys.may_share(a[0], seen[key]), "no button does two things (%s, %s)" % [a[0], c])
+			seen[key] = a[0]
 
 
 func _title_and_play() -> void:
@@ -83,16 +83,24 @@ func _title_and_play() -> void:
 	await _key(KEY_ENTER)
 	await t._frames(8)
 	t._check(main.menu.page == "journey" and _focus() == SliceCampaign.title("prologue"), "Levels opens on the level that comes next (%s)" % _focus())
+	var files := SlicePlan.list().filter(func(f): return not f.begins_with("my_") and int(SlicePlan.open(f).d.number) > 0)
+	t._check(files.size() == SliceCampaign.all().size() and files.all(SliceCampaign.has), "every level's file has its place in one chapter (%d of %d)" % [SliceCampaign.all().size(), files.size()])
+	t._check(SliceCampaign.goes_on("c4_53_quarry") == "c4_54_plan" and SliceCampaign.goes_on("c4_56_squirrel") == "", "one name can have several files, played one after the other")
+	t._check(SlicePlan.open("c4_54_plan").title == "The Smallest Builder", "and they all bear its name")
+	t._check(SlicePlan.open("c5_65_court").d.kicker == "CHAPTER NINE", "and knows its chapter")
 	await _key(KEY_E)
 	await t._frames(3)
-	var one: Array = SliceCampaign.all().filter(func(l): return l.chapter == 1)
-	t._check(_focus() == one[0].name, "E turns to the next chapter (%s)" % _focus())
+	var one: Array = SliceChapters.ALL[1].levels
+	var told := func(k: int) -> Array: return [one[k].name, SliceChapters.HIDDEN] # its name is kept secret until the story comes there
+	t._check(_focus() in told.call(0), "E turns to the next chapter, to its first level (%s)" % _focus())
+	var leaks: Array = main.menu.find_children("*", "Label", true, false).filter(func(q): return q.is_visible_in_tree() and not q.is_queued_for_deletion() and (SliceChapters.ALL[2].name in q.text or one[1].name in q.text)).map(func(q): return q.text)
+	t._check(leaks.is_empty(), "nothing on the page gives away what is still to come %s" % [leaks])
 	await _key(KEY_DOWN)
-	t._check(_focus() == one[1].name, "down goes to its next level (%s)" % _focus())
+	t._check(_focus() in told.call(1), "down goes to the next (%s)" % _focus())
 	await _key(KEY_RIGHT)
 	t._check(_focus() == "Play", "right of a level never played is Play (%s)" % _focus())
 	await _key(KEY_LEFT)
-	t._check(_focus() == one[1].name, "and left goes back to it (%s)" % _focus())
+	t._check(_focus() in told.call(1), "and left goes back to it (%s)" % _focus())
 	await _key(KEY_ESCAPE)
 	await t._frames(8)
 	t._check(main.menu.page == "title", "Esc goes back")
@@ -171,6 +179,7 @@ func _rebind() -> void:
 	t._check(SliceKeys.rebind("s_weapon1", "b:0", true) == "no" and SliceKeys.words("s_jump", true) == "A", "no move is left without a pad button")
 	SliceKeys.reset()
 	t._check(SliceKeys.words("s_jump", false) == "Space", "all back as they were")
+	_layouts()
 	for i in 90:
 		await t._frames(1)
 	# through the page itself
@@ -188,11 +197,86 @@ func _rebind() -> void:
 		t._check(row.waiting, "it waits for a button")
 		for i in 40:
 			await t._frames(1)
+		await _key(KEY_G) # the companions have it: a second press swaps
+		await t._frames(20)
 		await _key(KEY_G)
 		t._check(SliceKeys.words("s_heal", false) == "G" and not row.waiting, "G is the salve now")
+		await _swap_asks(row)
 	SliceKeys.reset()
 	main.toggle_pause()
 	await t._frames(6)
+
+
+## Two moves on one button that may not share it: "" if there are none.
+func _clash(on_pad: bool) -> String:
+	for a in SliceKeys.ACTIONS:
+		var c := SliceKeys.bound(a[0], on_pad)
+		if c == "":
+			if SliceKeys.standard(a[0], on_pad) != "":
+				return a[0] + " has none"
+			continue
+		for b in SliceKeys.ACTIONS:
+			if a[0] < b[0] and SliceKeys.bound(b[0], on_pad) == c and not (on_pad and SliceKeys.may_share(a[0], b[0])):
+				return "%s and %s on %s" % [a[0], b[0], c]
+	return ""
+
+
+## Every layout is sound, and stays so whatever is put on whatever.
+func _layouts() -> void:
+	for on_pad in [false, true]:
+		var kind := "pad" if on_pad else "kb"
+		var codes := {"b:20": 1} if on_pad else {"k:%d" % KEY_P: 1, "m:8": 1}
+		for a in SliceKeys.ACTIONS:
+			codes[SliceKeys.standard(a[0], on_pad)] = 1
+		codes.erase("")
+		for n in SliceKeys.LAYOUTS[kind].size():
+			SliceKeys.choose(n, on_pad)
+			var bad := _clash(on_pad)
+			for a in SliceKeys.ACTIONS:
+				for c in codes:
+					if not a[4] or bad != "":
+						continue
+					SliceKeys.own.clear()
+					SliceKeys.rebind(a[0], c, on_pad)
+					bad = _clash(on_pad)
+					if bad != "":
+						bad += " after %s on %s" % [a[0], c]
+			t._check(bad == "", "layout %s: no two moves on one button, whatever is changed %s" % [SliceKeys.LAYOUTS[kind][n].name, bad])
+			SliceKeys.own.clear()
+	SliceKeys.reset()
+	SliceKeys.choose(1, true)
+	SliceKeys.rebind("s_jump", "b:1", true)
+	var kept: Dictionary = str_to_var(var_to_str(SliceKeys.to_keep()))
+	SliceKeys.choose(0, true)
+	t._check(SliceKeys.words("s_jump", true) == "A" and SliceKeys.words("s_attack", true) == "RB", "the standard layout is untouched")
+	SliceKeys.reset()
+	SliceKeys.take_back(kept)
+	t._check(SliceKeys.words("s_jump", true) == "B" and SliceKeys.words("s_attack", true) == "X", "the chosen layout and its changes are kept")
+	SliceKeys.take_back({}, {"s_jump/kb": "k:%d" % KEY_P})
+	t._check(SliceKeys.words("s_jump", false) == "P" and SliceKeys.slot.kb == 2 and SliceKeys.slot.pad == 0, "changes from an older version become his own layout")
+	SliceKeys.reset()
+
+
+## A button that is taken: the row says whose it is, a second press swaps them.
+func _swap_asks(row: SliceRow) -> void:
+	SliceKeys.reset()
+	await t._frames(20)
+	await _key(KEY_ENTER)
+	await t._frames(20)
+	await _key(KEY_UP)
+	t._check(row.waiting and row.warn.contains("arrow"), "an arrow key is refused, and it says why (%s)" % row.warn)
+	await _key(KEY_SPACE)
+	t._check(row.waiting and row.warn.begins_with("Jump has it") and SliceKeys.words("s_heal", false) == "F", "a button in use is not taken at once (%s)" % row.warn)
+	await _key(KEY_SPACE)
+	t._check(not row.waiting and SliceKeys.words("s_heal", false) == "Space" and SliceKeys.words("s_jump", false) == "F", "pressed again, the two change places")
+	row.part = 1
+	await t._frames(20)
+	await _key(KEY_ENTER)
+	await t._frames(20)
+	await _push(JOY_AXIS_TRIGGER_RIGHT, 1.0)
+	t._check(row.waiting and row.warn.begins_with("Heavy attack has it") and SliceKeys.words("s_heal", true) == "X", "one squeeze of a trigger asks (%s)" % row.warn)
+	await _push(JOY_AXIS_TRIGGER_RIGHT, 1.0)
+	t._check(not row.waiting and SliceKeys.words("s_heal", true) == "RT" and SliceKeys.words("s_heavy", true) == "X", "the second squeeze swaps")
 
 
 func _wheel() -> void:

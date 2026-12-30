@@ -1,8 +1,8 @@
 VANARA @VERSION@ - THE WHOLE MAIN STORY, from the burning grove to the homecoming
 
-1. Double-click "Put Vanara together.bat" once. It makes Vanara.exe from the
-   @PARTS@ part files.
-2. Double-click Vanara.exe. Choose Play, or Continue once you have a
+1. Only if there are part files here: double-click "Put Vanara together.bat"
+   once. It makes Vanara.exe from the @PARTS@ part files.
+2. Double-click the game (.exe). Choose Play, or Continue once you have a
    game under way. When a level ends, the next one is offered. Levels lets you
    begin any level of the game at once, without playing the ones before it.
 
@@ -20,9 +20,12 @@ NEW IN THIS VERSION
   * Nothing tall hides the people you must find.
 
 ALSO IN THE GAME
-  * 46 levels: the prologue, the practice level and the 44 levels of the main
-    story, in six chapters, with 14 bosses.
-  * GIFTS OF THE GODS (X, or D-pad right on a controller): a god lends Angada one power for a few
+  * 35 levels in eleven chapters. Five of them are still to come and are marked
+    so; the way goes on past them. Some levels have several parts, played one
+    after the other. Levels opens a map of old India and Lanka: drag it, turn
+    the wheel to go from the whole land down to a single place, click a sign.
+    Q and E change the chapter.
+  * GIFTS OF THE GODS (X, or LT on a controller): a god lends Angada one power for a few
     levels. Press X to use it. With more than one gift, hold X for the next.
   * FEEDBACK (F8): stops the game, keeps a picture and the place, and lets you
     say Good, Bad, Broken or Idea in two clicks. A line of words is optional.
@@ -41,25 +44,29 @@ game go on with the same journey.
 
 CONTROLS (keyboard + mouse, or a controller). The game teaches them as you
 play and lists them under Moves (H, or Start then Moves). Every button can
-be changed under Settings, Controls.
+be changed under Settings, Buttons. Ready-made layouts are at the top of that
+page; each remembers your own changes.
   Move ............. WASD / left stick
   Aim .............. mouse / right stick
   Light blow ....... left click / RB     keep clicking for a combo
   Heavy blow ....... right click / RT    hold to charge it
-  Change weapon .... 1 gada, 2 spear, 3 sling, or mouse wheel / tap LB
+  Change weapon .... 1 gada, 2 spear, 3 sling, or mouse wheel / tap D-pad right
                      (4, 5, 6: the weapons you make yourself)
-                     hold Tab / LB for the weapon wheel; tapping Tab swaps back
+                     hold Tab / D-pad right for the weapon wheel; tapping Tab swaps back
   Use .............. E / Y    finish a dazed enemy, silent takedown,
                               tear out a young palm, light the diya,
                               talk, pick up a story leaf,
                               shake, cut or pray at a tree,
                               chant at a name stone, let an enemy go
-  Hang by the tail . C / LT   on a branch, or while jumping under one.
-                              Move to swing, Space to fling off, C to climb up
-  Aim at one foe ... hold LT with no branch near (controller only); a flick
-                     of the right stick takes the next one
+  Hang by the tail . C / press the left stick   on a branch, or while jumping under one.
+                              Move to swing, Space to fling off, C back up into the tree
+  Lock on to a foe . press the right stick (controller only), again to let go;
+                     a flick of it takes the next one
   Jump ............. Space / A   (again in the air for a double jump)
-  Climb ............ run or jump at any tree, cliff or ruin
+  Trees ............ run at a tree and jump once: he is at its top.
+                     Jump again to leap on to the marked tree
+  Climb ............ run or jump at any cliff or ruin
+  Parry ............ Z or the side mouse button / LB   (when his weapon flashes)
   Dodge ............ Shift / B   (at the last moment, time slows)
   Diving slam ...... left click while in the air
   Crouch ........... Ctrl / press the left stick
@@ -67,13 +74,18 @@ be changed under Settings, Controls.
   Bhakti Wave ...... Q / D-pad up   (costs four petals of the lotus)
   Rama Nama shield . R / D-pad left   (from Bhakti 2; costs three petals)
   Medicine ......... F / X   hold it to choose which one
-  Satchel .......... B / press the right stick   make weapons and medicine
+  Satchel .......... B / hold View   make weapons and medicine
   Lift and throw ... E lifts a stone, log, pot or body, left click / RB
                      throws it, E again sets it down without a sound
   Set a trap ....... T / crouched, D-pad left   hold it to choose which one
   Call companions .. G / D-pad down   Chapala leaps in, Laghu throws
                      three quick stones; with nobody near: wait here, or come
-  Gift of a god .... X / D-pad right on a controller   hold it for the next gift
+  Gift of a god .... X / LT   hold X for the next gift. Controller: tap LT and
+                     it goes to the nearest foe or to what it is meant for; hold
+                     LT, move the spot with the right stick, let go to send it, B
+                     puts it away. With several gifts D-pad left and right change
+                     them while you hold LT.
+  Vibration ........ Settings, Xbox controller: off, gentle, normal, strong
   Map .............. M / View
   Feedback note .... F8
   Pause ............ Esc / Start
@@ -132,8 +144,8 @@ THINGS TO TRY
     yours for good. Four more things make your weapons better.
   * MEDICINE: a mango is a quick bite, banyan balm heals slowly while you
     fight, coconut water gives you quick feet. Hold F to choose.
-  * Shoot or kick coconuts down onto a rakshasa's head. Climb bamboo
-    and jump off: it flings you.
+  * Shoot or kick coconuts down onto a rakshasa's head. Leap onto a
+    bamboo and off again: it flings you.
   * THE FIRST LAMP OF HARVEST: Levels, Chapter 1. A short level:
     gather, chase a thief, walk old Dadhimukha home, defend the harvest lamp.
     Beside the first hut hangs a bell: ring it for a race through garlands.
@@ -170,8 +182,8 @@ THINGS TO TRY
     round him.
   * Two guards of the first camp, one of the second and two of the Eight
     Watchers walk under a branch.
-    Climb that tree unseen, stand on the branch, press C to hang, wait until
-    he is below you and press E. Nobody else wakes.
+    Leap into that tree unseen and wait. When he is right underneath, he is
+    marked with a red lotus: press E or attack. C hangs you by the tail first. Nobody else wakes.
 
   * THE LIVING LAND: the jungle fades and mist creeps in where rakshasas
     are, and pales round those who hunt you. Beat every one of them in a camp

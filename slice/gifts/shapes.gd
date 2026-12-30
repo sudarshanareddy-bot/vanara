@@ -2,7 +2,7 @@ class_name SliceGodFx
 extends RefCounted
 ## What the gifts of the gods look like. Each has one plain shape that says what it
 ## does and how far it reaches: wind is a rolling front that carries leaves, the
-## ocean a standing pillar of water, frost a field of crystals, lightning a jagged
+## ocean a standing pillar of water, lightning a jagged
 ## stroke, sunlight a shaft. All are single meshes moved in their shader.
 
 static var _shaders := {}
@@ -28,89 +28,13 @@ void fragment() {
 }
 """
 
-const GUST := """
-void fragment() {
-	float t = k * 1.9 - UV.x - COLOR.r * 0.35;
-	float a = smoothstep(0.0, 0.05, t) * (1.0 - smoothstep(0.22, 0.62, t));
-	float side = abs(UV.y * 2.0 - 1.0);
-	a *= smoothstep(1.0, 0.72, side) * smoothstep(0.0, 0.08, UV.x) * smoothstep(1.0, 0.85, UV.x);
-	ALBEDO = mix(col.rgb, vec3(1.0), 0.35 + 0.65 * smoothstep(0.55, 0.0, side));
-	ALPHA = a * col.a;
-}
-"""
-
-const FRONT := """
-void vertex() {
-	float e = 1.0 - pow(1.0 - k, 2.2);
-	VERTEX.xz *= 0.12 + 0.88 * e;
-	VERTEX.y *= (0.35 + 0.65 * sin(min(e * 3.6, 1.571))) * (1.0 - 0.6 * k);
-	VERTEX.xz *= 1.0 + 0.10 * VERTEX.y;                       // it leans forward like a breaking wave
-}
-void fragment() {
-	float rim = smoothstep(0.70, 0.98, UV.y);
-	float lines = smoothstep(0.45, 0.62, fract(UV.y * 4.0 - k * 2.0 + sin(UV.x * 17.0) * 0.35));
-	float ends = smoothstep(0.0, 0.12, UV.x) * smoothstep(1.0, 0.88, UV.x);
-	ALBEDO = mix(col.rgb, vec3(1.0), 0.3 + 0.7 * rim);
-	ALPHA = (rim * 0.95 + lines * 0.45 + 0.12) * ends * (1.0 - smoothstep(0.45, 1.0, k)) * col.a;
-}
-"""
-
-const FROST := """
-shader_type spatial;
-render_mode cull_back, diffuse_lambert;
-uniform vec4 col : source_color = vec4(0.62, 0.88, 1.0, 1.0);
-uniform float t = 0.0;
-uniform float stays = 2.6;
-varying float tip;
-void vertex() {
-	float s = clamp((t - INSTANCE_CUSTOM.x) / 0.16, 0.0, 1.0);
-	float grow = s * (1.0 + 0.35 * sin(s * 3.14159));
-	grow *= 1.0 - smoothstep(stays, stays + 0.35, t - INSTANCE_CUSTOM.x * 0.5);
-	tip = VERTEX.y;
-	VERTEX *= vec3(mix(0.5, 1.0, s), 1.0, mix(0.5, 1.0, s)) * grow;
-}
-void fragment() {
-	float rim = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.0);
-	ALBEDO = mix(col.rgb * 0.62, vec3(0.94, 1.0, 1.0), tip * 0.7 + rim * 0.4);
-	EMISSION = col.rgb * (0.10 + 0.25 * rim);
-	ROUGHNESS = 0.18;
-	SPECULAR = 0.7;
-}
-"""
-
-const STROKE := """
-void fragment() {
-	float side = abs(UV.y * 2.0 - 1.0);
-	float core = smoothstep(0.34, 0.16, side);
-	float flick = k < 0.18 || (k > 0.26 && k < 0.42) || k > 0.5 ? 1.0 : 0.25;
-	ALBEDO = mix(col.rgb, vec3(1.0), core) * (1.0 + 1.4 * core);
-	ALPHA = (core + pow(1.0 - side, 2.4) * 0.5) * flick * (1.0 - smoothstep(0.45, 1.0, k)) * col.a;
-}
-"""
-
-const SIGN := """
-uniform sampler2D pic : source_color, filter_linear_mipmap;
-void vertex() {
-	float s = 0.55 + 0.5 * (1.0 - pow(1.0 - min(k * 3.2, 1.0), 3.0)) + 0.12 * k;
-	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(INV_VIEW_MATRIX[0], INV_VIEW_MATRIX[1], INV_VIEW_MATRIX[2], MODEL_MATRIX[3]);
-	VERTEX *= s;
-}
-void fragment() {
-	float a = texture(pic, UV).a;
-	vec2 p = UV * 2.0 - 1.0;
-	float glow = smoothstep(1.0, 0.1, length(p)) * 0.22;
-	ALBEDO = mix(col.rgb, vec3(1.0), a * 0.25) * 1.2;
-	ALPHA = (a * (0.18 + 0.3 * smoothstep(0.95, 0.2, length(p))) + glow * 1.3) * smoothstep(0.0, 0.08, k) * (1.0 - smoothstep(0.5, 1.0, k)) * col.a;
-}
-"""
-
 
 static func _mat(kind: String, col: Color, blend := "blend_mix") -> ShaderMaterial:
 	var id := kind + blend # one kind may be laid on in two ways
 	if not _shaders.has(id):
 		var s := Shader.new()
-		var body: String = {"beam": BEAM, "gust": GUST, "front": FRONT, "frost": FROST, "stroke": STROKE, "sign": SIGN, "shaft": SHAFT, "dawn": DAWN, "glow": GLOW}[kind]
-		s.code = body if kind == "frost" else HEAD % blend + body
+		var body: String = {"beam": BEAM, "shaft": SHAFT, "dawn": DAWN, "glow": GLOW}[kind]
+		s.code = HEAD % blend + body
 		_shaders[id] = s
 	var m := ShaderMaterial.new()
 	m.shader = _shaders[id]
@@ -155,106 +79,19 @@ static func beam(on: Node3D, a: Vector3, b: Vector3, wide: float, c: Color, secs
 	_live(n, m, secs)
 
 
-## The god's own sign over his head for a moment. Whoever plays knows whose power it was.
-static func sign_of(h: Node3D, id: String, col: Color) -> void:
-	var q := QuadMesh.new()
-	q.size = Vector2(1.15, 1.15)
-	var m := _mat("sign", col, "blend_add")
-	m.set_shader_parameter("pic", load("res://slice/ui/icons/gods/%s.svg" % id))
-	var n := _put(h, q, m)
-	var cam := h.get_viewport().get_camera_3d()
-	var away := Vector3.ZERO
-	if cam:
-		away = ((h.global_position - cam.global_position) * Vector3(1, 0, 1)).normalized() * 0.4
-	n.top_level = true
-	n.global_position = h.global_position + Vector3(0, 3.15, 0) + away
-	n.extra_cull_margin = 3.0
-	_live(n, m, 0.85)
+## Whose power it was one sees by its colour: nothing hangs in the air over him.
+static func sign_of(h: Node3D, id: String, _col: Color) -> void:
+	SliceWonder.call_on(h, id)
 
 
 ## Wind: a front that rolls out over all it can reach (arc in degrees), and streams curling behind it.
-static func gust(lv: SliceLevel, at: Vector3, dir: Vector3, long: float, arc: float, col: Color, secs := 0.7) -> void:
-	var turn := Basis(Vector3.UP, atan2(dir.x, dir.z))
-	var m := _mat("front", col)
-	var n := _put(lv, _front(arc), m)
-	n.transform = Transform3D(turn.scaled(Vector3(long, 1.5, long)), at + Vector3(0, 0.05, 0))
-	n.extra_cull_margin = long
-	_live(n, m, secs)
-	m = _mat("gust", col)
-	n = _put(lv, _streams(), m)
-	n.transform = Transform3D(turn * Basis.from_scale(Vector3(long * tan(deg_to_rad(arc * 0.5)) * 0.95, 2.1, long)), at + Vector3(0, 0.95, 0))
-	n.extra_cull_margin = long
-	_live(n, m, secs * 1.35)
-	var b := SliceBits.of(lv)
-	for i in 5: # leaves ride on it as far as it goes
-		var d := dir.rotated(Vector3.UP, deg_to_rad(arc * 0.5) * (i - 2) * 0.42)
-		b.throw("leaf", 7, at + d * 0.9 + Vector3(0, 0.5, 0), {"dir": d + Vector3.UP * 0.16, "spread": 12.0, "speed": [long * 1.1, long * 2.6], "round": 0.5, "high": 0.9, "fall": 1.5, "drag": 1.7, "life": [0.7, 1.5], "size": [0.12, 0.24], "spin": 1.8, "delay": 0.12,
-			"floor": at.y + 0.03, "colours": [Color(0.42, 0.6, 0.18), Color(0.62, 0.66, 0.24), Color(0.8, 0.62, 0.2)]})
-		b.throw("puff", 5, at + d * 1.2 + Vector3(0, 0.12, 0), {"dir": d + Vector3.UP * 0.08, "spread": 10.0, "speed": [long * 0.7, long * 2.0], "round": 0.4, "fall": -0.2, "drag": 2.6, "life": [0.4, 0.8], "size": [0.12, 0.34], "spin": 0.5, "delay": 0.1, "colours": SliceFx.earth_at(lv, at)})
+static func gust(lv: SliceLevel, at: Vector3, dir: Vector3, long: float, arc: float, _col: Color, _secs := 0.7) -> void:
+	SliceWonder.gust(lv, at, dir, long, arc)
 
 
 ## The same streams, straight up under his feet.
-static func updraft(lv: SliceLevel, at: Vector3, high: float, col: Color) -> void:
-	for i in 3:
-		var m := _mat("gust", col)
-		var n := _put(lv, _streams(), m)
-		n.transform = Transform3D(Basis(Vector3.UP, TAU * i / 3.0) * Basis(Vector3.RIGHT, -PI / 2) * Basis.from_scale(Vector3(1.3, 1.6, high)), at)
-		n.extra_cull_margin = high
-		_live(n, m, 0.75)
-	SliceBits.of(lv).throw("leaf", 22, at, {"dir": Vector3.UP, "spread": 14.0, "speed": [high * 1.2, high * 2.4], "round": 1.0, "fall": 3.0, "drag": 1.4, "life": [0.7, 1.5], "size": [0.12, 0.22], "spin": 1.8, "colours": [Color(0.42, 0.6, 0.18), Color(0.8, 0.62, 0.2)]})
-
-
-static func _front(arc: float) -> ArrayMesh:
-	var key := "front%d" % int(arc)
-	if not _meshes.has(key):
-		var st := SurfaceTool.new()
-		st.begin(Mesh.PRIMITIVE_TRIANGLES)
-		const N := 28
-		for i in N:
-			var p := []
-			for q in [[i, 0.0], [i + 1, 0.0], [i + 1, 1.0], [i, 1.0]]:
-				var u: float = float(q[0]) / N
-				var a := deg_to_rad(arc) * (u - 0.5)
-				p.append([Vector3(sin(a), q[1], cos(a)), Vector2(u, q[1])])
-			for j in [0, 1, 2, 0, 2, 3]:
-				st.set_uv(p[j][1])
-				st.add_vertex(p[j][0])
-		_meshes[key] = st.commit()
-	return _meshes[key]
-
-
-static func _streams() -> ArrayMesh:
-	if not _meshes.has("streams"):
-		var rng := RandomNumberGenerator.new()
-		rng.seed = 4
-		var st := SurfaceTool.new()
-		st.begin(Mesh.PRIMITIVE_TRIANGLES)
-		const N := 26
-		for i in 13:
-			var side := lerpf(-0.8, 0.8, i / 12.0) + rng.randf_range(-0.06, 0.06)
-			var y := rng.randf_range(-0.28, 0.42)
-			var from := rng.randf_range(0.02, 0.2)
-			var to := rng.randf_range(0.7, 1.0)
-			var loop: bool = i % 3 == 1 # some turn over once, as wind is drawn in our paintings
-			var seed_ := rng.randf()
-			var was := []
-			for j in N + 1:
-				var u := float(j) / N
-				var z := lerpf(from, to, u)
-				var p := Vector3(side * (0.15 + 0.85 * z) + sin(u * 5.0 + i) * 0.03, y * (0.5 + 0.5 * u) + sin(u * 4.0 + i * 1.7) * 0.06, z)
-				if loop:
-					var a := smoothstep(0.42, 0.8, u) * TAU
-					p += Vector3(0, 0.17 * (1.0 - cos(a)), 0.12 * -sin(a))
-				var w := 0.030 * sin(PI * clampf(u * 0.96 + 0.02, 0, 1)) + 0.004
-				var row := [p + Vector3(0, w, 0), p - Vector3(0, w, 0), u]
-				if not was.is_empty():
-					for q in [[was, 0], [was, 1], [row, 1], [was, 0], [row, 1], [row, 0]]:
-						st.set_color(Color(seed_, 0, 0))
-						st.set_uv(Vector2(q[0][2], q[1]))
-						st.add_vertex(q[0][q[1]])
-				was = row
-		_meshes.streams = st.commit()
-	return _meshes.streams
+static func updraft(lv: SliceLevel, at: Vector3, high: float, _col: Color) -> void:
+	SliceWonder.lift(lv, at, high)
 
 
 const WAVE := preload("res://slice/gifts/wave.gdshader")
@@ -303,120 +140,9 @@ static func sea_level(n: MeshInstance3D, left: float, t: float) -> void:
 	m.set_shader_parameter("t", t)
 
 
-## Spikes of ice out of the ground. spots: [[where, how high, seconds until it comes, which way it leans]]
-static func frost(lv: SliceLevel, spots: Array, stays := 2.6) -> void:
-	if spots.is_empty():
-		return
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.use_custom_data = true
-	mm.mesh = _spike()
-	mm.instance_count = spots.size()
-	for i in spots.size():
-		var s: Array = spots[i]
-		var up: Vector3 = (Vector3.UP + (s[3] as Vector3)).normalized()
-		var x := up.cross(Vector3.FORWARD).normalized()
-		var b := Basis(x, up, x.cross(up)).rotated(up, randf() * TAU)
-		mm.set_instance_transform(i, Transform3D(b.scaled_local(Vector3(s[1] * 0.27, s[1], s[1] * 0.27)), s[0]))
-		mm.set_instance_custom_data(i, Color(s[2], 0, 0))
-	var n := MultiMeshInstance3D.new()
-	n.multimesh = mm
-	var m := _mat("frost", Color(0.62, 0.88, 1.0))
-	m.set_shader_parameter("stays", stays)
-	n.material_override = m
-	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	lv.add_child(n)
-	var tw := n.create_tween()
-	tw.tween_method(func(v: float) -> void: m.set_shader_parameter("t", v), 0.0, stays + 1.0, stays + 1.0)
-	tw.tween_callback(n.queue_free)
-
-
-## Six-sided and broad at the foot, with a cut point: one metre high. The sides
-## go round clockwise as seen from outside, else one looks into an empty shell.
-static func _spike() -> ArrayMesh:
-	if not _meshes.has("spike"):
-		var st := SurfaceTool.new()
-		st.begin(Mesh.PRIMITIVE_TRIANGLES)
-		st.set_smooth_group(-1)
-		var p := func(i: int, r: float, y: float) -> Vector3: return Vector3(cos(TAU * i / 6.0) * r, y, sin(TAU * i / 6.0) * r)
-		var tip := Vector3(0.12, 1.0, 0.05)
-		for i in 6:
-			for v in [p.call(i, 1.05, -0.3), p.call(i + 1, 0.8, 0.62), p.call(i, 0.8, 0.62), p.call(i, 1.05, -0.3), p.call(i + 1, 1.05, -0.3), p.call(i + 1, 0.8, 0.62), p.call(i, 0.8, 0.62), p.call(i + 1, 0.8, 0.62), tip]:
-				st.add_vertex(v)
-		st.generate_normals()
-		_meshes.spike = st.commit()
-	return _meshes.spike
-
-
-## Ice round somebody: a cluster that closes over him, not a box.
-static func shell(on: Node3D, r: float, high: float) -> Node3D:
-	var n := Node3D.new()
-	on.add_child(n)
-	var m := StandardMaterial3D.new()
-	m.albedo_color = Color(0.66, 0.9, 1.0, 0.5)
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.roughness = 0.08
-	m.rim_enabled = true
-	m.rim = 1.0
-	m.emission_enabled = true
-	m.emission = Color(0.12, 0.3, 0.4)
-	for i in 8:
-		var s := MeshInstance3D.new()
-		s.mesh = _spike()
-		s.material_override = m
-		s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		n.add_child(s)
-		var a := TAU * i / 8.0 + randf() * 0.3
-		var tall := high * (1.02 if i % 2 == 0 else 0.66) * randf_range(0.9, 1.05)
-		var lean := Vector3(-cos(a), 0, -sin(a)) * 0.10
-		s.position = Vector3(cos(a), 0, sin(a)) * r * (0.62 if i % 2 == 0 else 0.92)
-		var up := (Vector3.UP + lean).normalized()
-		var x := up.cross(Vector3.FORWARD).normalized()
-		s.basis = Basis(x, up, x.cross(up)).scaled_local(Vector3(r * 0.52, tall, r * 0.52))
-		s.scale *= 0.05
-		var tw := s.create_tween()
-		tw.tween_property(s, "scale", s.scale * 20.0, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).set_delay(0.02 * i)
-	return n
-
-
-## Lightning from a to b: one jagged stroke with a white heart and thin side strokes.
+## Lightning from a to b (bolt.gd).
 static func stroke(lv: Node3D, a: Vector3, b: Vector3, wide: float, col: Color, secs := 0.4, twigs := 3) -> void:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var cam := lv.get_viewport().get_camera_3d()
-	var eye := cam.global_position if cam else a + Vector3(0, 3, 10)
-	var long := a.distance_to(b)
-	var n := clampi(int(long / 1.5), 4, 14)
-	var path: Array[Vector3] = [a]
-	for i in range(1, n):
-		path.append(a.lerp(b, float(i) / n) + Vector3(randf_range(-1, 1), randf_range(-0.4, 0.4), randf_range(-1, 1)) * long * 0.045)
-	path.append(b)
-	_ribbon(st, path, wide, eye)
-	for i in twigs:
-		var at := randi_range(1, n - 2)
-		var p := path[at]
-		var d := (b - a).normalized() + Vector3(randf_range(-1, 1), randf_range(-0.2, 0.2), randf_range(-1, 1))
-		var twig: Array[Vector3] = [p]
-		for j in 3:
-			p += d.normalized() * long * 0.07 + Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)) * long * 0.02
-			twig.append(p)
-		_ribbon(st, twig, wide * 0.4, eye)
-	var m := _mat("stroke", col, "blend_add")
-	var node := _put(lv, st.commit(), m)
-	_live(node, m, secs)
-
-
-static func _ribbon(st: SurfaceTool, path: Array[Vector3], wide: float, eye: Vector3) -> void:
-	var was := []
-	for i in path.size():
-		var along := (path[mini(i + 1, path.size() - 1)] - path[maxi(i - 1, 0)]).normalized()
-		var side := along.cross(path[i] - eye).normalized() * wide * (1.0 if i < path.size() - 1 else 0.3)
-		var row := [path[i] + side, path[i] - side]
-		if i > 0:
-			for q in [[was, 0], [was, 1], [row, 1], [was, 0], [row, 1], [row, 0]]:
-				st.set_uv(Vector2(0, q[1]))
-				st.add_vertex(q[0][q[1]])
-		was = row
+	SliceBolt.strike(lv, a, b, wide * 0.55, secs, twigs, SliceWonder.BOLT if col.b > col.r else col * 1.4)
 
 
 ## Fire that runs along the ground in a line.

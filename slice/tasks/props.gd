@@ -241,14 +241,23 @@ static func parts(kind: String) -> Array:
 					var at := 0.45 + i * 0.62
 					out.append(["rod", [0.032, 0.032, 0.86], [0, at * cos(0.27), -1.35 + at * sin(0.27)], WOOD, [0, 0, 90 + (i * 37 % 7 - 3)]])
 			return out
-		"pool", "pool_ice": # black water in a rim of stones; and the same frozen over
-			var ice := kind == "pool_ice"
-			var out := [["rod", [1.3, 1.3, 0.16], [0, 0.02, 0], Color(0.72, 0.88, 0.95) if ice else Color(0.012, 0.02, 0.03), []]]
+		"pool", "pool_burnt", "dry_spring": # black water in a rim of stones; the same burnt out; one with cracked mud in it
+			var bare := kind != "pool"
+			var out := [["rod", [1.3, 1.3, 0.16], [0, 0.02, 0], Color(0.06, 0.05, 0.045) if kind == "pool_burnt" else Color(0.36, 0.27, 0.18) if bare else Color(0.012, 0.02, 0.03), []]]
 			for i in 11:
 				var a := TAU * i / 11.0 + 0.2 * sin(i * 3.0)
-				out.append(["rock", [0.24 + 0.09 * sin(i * 2.3), i % 5], [cos(a) * 1.38, 0.04, sin(a) * 1.38], STONE.darkened(0.45), [0, i * 50.0, 0]])
-				if ice and i % 2 == 0:
-					out.append(["box", [0.5, 0.05, 0.34], [cos(a) * 0.75, 0.13, sin(a) * 0.75], Color(0.86, 0.95, 1.0), [6.0 * sin(i), i * 37.0, 5.0 * cos(i)]])
+				out.append(["rock", [0.24 + 0.09 * sin(i * 2.3), i % 5], [cos(a) * 1.38, 0.04, sin(a) * 1.38], STONE.darkened(0.1 if kind == "dry_spring" else 0.45), [0, i * 50.0, 0]])
+				if bare and i % 2 == 0: # embers, or plates of dried mud
+					out.append(["box", [0.5, 0.05, 0.34], [cos(a) * 0.75, 0.13, sin(a) * 0.75], Color(0.62, 0.20, 0.05) if kind == "pool_burnt" and i % 4 == 0 else Color(0.13, 0.11, 0.10) if kind == "pool_burnt" else Color(0.45, 0.34, 0.23), [6.0 * sin(i), i * 37.0, 5.0 * cos(i)]])
+			return out
+		"pit", "pit_full": # where a great tree was torn out: earth thrown up, torn roots; dry, or full to the brim
+			var full := kind == "pit_full"
+			var out := [["rod", [1.9, 1.9, 0.12], [0, 0.04, 0], Color(0.10, 0.22, 0.24) if full else Color(0.05, 0.034, 0.022), []]]
+			for i in 13:
+				var a := TAU * i / 13.0
+				out.append(["rock", [0.40 + 0.12 * sin(i * 2.7), i % 5], [cos(a) * 1.95, 0.05, sin(a) * 1.95], Color(0.24, 0.16, 0.10), [0, i * 47.0, 0]])
+				if i % 3 == 0:
+					out.append(["rod", [0.03, 0.08, 1.1], [cos(a) * 1.6, 0.4, sin(a) * 1.6], WOOD, [38.0 * sin(a), 0, -38.0 * cos(a)]])
 			return out
 		"thread": # a stake of black wood, cords of shadow drawn tight from it to the ground
 			var out := [["rod", [0.1, 0.05, 1.7], [0, 0.85, 0], Color(0.03, 0.025, 0.035), [0, 0, 4]], ["ball", [0.12], [-0.05, 1.62, 0], Color(0.22, 0.05, 0.28), []]]
@@ -335,6 +344,10 @@ static func make(kind: String, glow := false) -> Node3D:
 		if p[0] == "fire":
 			var f := SliceFx.fire(p[1][0], true)
 			f.position = Vector3(p[2][0], p[2][1], p[2][2])
+			if kind in ["flame", "diya", "lamp", "torch"]: # it is carried: no tongues of fire hang in the air behind it
+				for q in f.get_children():
+					if q is GPUParticles3D:
+						q.local_coords = true
 			root.add_child(f)
 			continue
 		var m := MeshInstance3D.new()

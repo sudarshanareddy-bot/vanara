@@ -270,16 +270,18 @@ func _medicine() -> void:
 ## Leaping off bamboo throws him farther than off another tree.
 func _bamboo() -> void:
 	var speed := {}
-	for near in lv.world.limbs.values():
-		for l: SliceWorld.Limb in near:
-			var k := "bamboo" if str(l.tree.get("kind", "")) == "k_bamboo" else "other"
-			if speed.has(k) or not l.steep():
-				continue
-			h.revive(l.at(0.5) + Vector3(l.r(0.5) + 0.3, 0, 0))
-			h.mover._limb = l
-			h.mover._n = Vector3.RIGHT
-			h.mover.state = "limb"
-			h.jump(Vector3.RIGHT)
-			speed[k] = h.mover.vel.length()
+	for p: SliceWorld.Perch in lv.world.perches:
+		var k := "bamboo" if p.kind == "k_bamboo" else "other"
+		if speed.has(k):
+			continue
+		h.revive(p.top)
+		h.mover._sit(p)
+		h.mover.pos = p.top
+		for i in 16: # some way where no tree waits
+			var d := Vector3.RIGHT.rotated(Vector3.UP, i * TAU / 16)
+			if h.mover.perch_ahead(d) == null:
+				h.jump(d)
+				speed[k] = h.mover.vel.length()
+				break
 	t._check(speed.get("bamboo", 0.0) > speed.get("other", 99.0) * 1.2, "bamboo flings him: %s" % speed)
 	h.revive(Vector3(0, 0, 3))

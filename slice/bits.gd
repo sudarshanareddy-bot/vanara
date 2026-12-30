@@ -1,14 +1,15 @@
 class_name SliceBits
 extends Node3D
 ## Everything that flies, puffs, splashes or flashes, as small solid facets like
-## the people themselves: no smoke pictures, nothing see-through.
+## the people themselves; dust, smoke and flames are soft and torn (bits_cloud.gdshader).
 ## Each kind of piece is one MultiMesh of a fixed size. A piece is written once,
 ## when it is born; slice/bits.gdshader works out where it is from its age. So a
 ## hundred of them cost one draw call and no work per frame.
 ##   SliceBits.of(node).throw("puff", 12, at, {...})     see throw() for the keys
 
-const HOLDS := {"puff": 380, "shard": 260, "leaf": 160, "drop": 320, "glow": 640, "star": 24, "wave": 40, "ripple": 60, "halo": 24, "print": 60}
-const SHAPE := {"puff": 0, "shard": 1, "leaf": 2, "drop": 3, "glow": 3, "star": 4, "wave": 5, "ripple": 5, "halo": 5, "print": 6}
+const HOLDS := {"puff": 520, "billow": 140, "flame": 420, "shard": 260, "leaf": 160, "drop": 320, "glow": 640, "star": 24, "wave": 40, "ripple": 60, "halo": 24, "print": 60}
+const SHAPE := {"puff": 0, "billow": 1, "flame": 2, "shard": 1, "leaf": 2, "drop": 3, "glow": 3, "star": 4, "wave": 5, "ripple": 5, "halo": 5, "print": 6}
+const SOFT := ["puff", "billow", "flame"] ## billow: fire that ends as smoke; flame: a tongue. Their colours are that of the fire
 const SHINES := ["glow", "star", "halo"]
 
 static var _meshes := {}
@@ -50,8 +51,10 @@ func _init() -> void:
 		o.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		o.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 		var mat := ShaderMaterial.new()
-		mat.shader = _shader("rim" if k in ["halo", "wave"] else "shines" if k in SHINES else "stain" if k == "print" else "smoke" if k == "puff" else "water" if k == "ripple" else "")
-		mat.set_shader_parameter("shape", SHAPE[k])
+		mat.shader = preload("res://slice/bits_cloud.gdshader") if k in SOFT else _shader("rim" if k in ["halo", "wave"] else "shines" if k in SHINES else "stain" if k == "print" else "water" if k == "ripple" else "")
+		mat.set_shader_parameter("kind" if k in SOFT else "shape", SHAPE[k])
+		if k in SOFT:
+			mat.set_shader_parameter("noise", SliceArena._smoke())
 		o.material_override = mat
 		o.visible = false
 		add_child(o)
@@ -163,14 +166,8 @@ static func _shader(how: String) -> Shader:
 		match how:
 			"shines":
 				code = code.replace("specular_disabled", "unshaded")
-			"rim": # a front of light, bright on its crest and gone at both feet
-				code = code.replace("specular_disabled", "unshaded, depth_draw_never").replace("ALBEDO = tint;", "ALBEDO = tint; ALPHA = band * band * fade * 0.55;")
-			"smoke": # a soft cloud that always faces the eye: thick in its middle, ragged at its edge
-				code = code.replace("cull_disabled", "cull_disabled, depth_draw_never")
-				code = code.replace("p = m * p * size * big + way;", "vec2 flat_ = mat2(vec2(cos(a), sin(a)), vec2(-sin(a), cos(a))) * p.xy; cloud = vec3(p.xy * 2.0, luck); p = (vec3(VIEW_MATRIX[0].x, VIEW_MATRIX[1].x, VIEW_MATRIX[2].x) * flat_.x + vec3(VIEW_MATRIX[0].y, VIEW_MATRIX[1].y, VIEW_MATRIX[2].y) * flat_.y + vec3(VIEW_MATRIX[0].z, VIEW_MATRIX[1].z, VIEW_MATRIX[2].z) * 0.45) * size * big * 1.5 + way;")
-				code = code.replace("n = m * n;", "n = vec3(0.0, 1.0, 0.0);")
-				code = code.replace("varying vec3 tint;", "varying vec3 tint;\nvarying vec3 cloud;\nfloat lump(vec2 q) { return sin(q.x * 3.1 + sin(q.y * 2.3)) * sin(q.y * 3.7 + sin(q.x * 1.9)) * 0.5 + sin(q.x * 6.7 + q.y * 5.3) * 0.18; }")
-				code = code.replace("ALBEDO = tint;", "float far_ = length(cloud.xy) + lump(cloud.xy * 1.3 + cloud.z * 40.0) * 0.28; ALBEDO = tint; ALPHA = smoothstep(0.92, 0.12, far_) * fade * 0.6;")
+			"rim": # a front of light, bright on its crest; it tears as it runs out and is never a whole hoop
+				code = code.replace("specular_disabled", "unshaded, depth_draw_never").replace("ALBEDO = tint;", "float turn_ = atan(round_.z, round_.x); float bite = 0.5 + 0.5 * sin(turn_ * 5.0 + round_.y * 30.0) * sin(turn_ * 13.0 + 2.0 + round_.y * 50.0); vec3 pure = tint * min(1.0, 1.7 / max(tint.r, max(tint.g, tint.b))); ALBEDO = mix(pure * 0.45, pure, band); ALPHA = band * band * fade * 0.8 * smoothstep(old * 1.25 - 0.3, old * 1.25 + 0.12, bite);")
 			"water": # a swell, not a hoop
 				code = code.replace("specular_disabled", "depth_draw_never").replace("ALBEDO = tint;", "ALBEDO = tint; ALPHA = band * band * fade * 0.38;").replace("ROUGHNESS = 1.0", "ROUGHNESS = 0.15")
 			"stain":
@@ -183,13 +180,19 @@ static func _shader(how: String) -> Shader:
 static func _mesh(kind: String) -> ArrayMesh:
 	if _meshes.has(kind):
 		return _meshes[kind]
+	if kind in SOFT: # turned to the eye by the shader
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for q in [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]:
+			st.set_normal(Vector3.UP)
+			st.set_uv(Vector2(q[0], q[1]))
+			st.add_vertex(Vector3(q[0] - 0.5, q[1] - 0.5, 0))
+		_meshes[kind] = st.commit()
+		return _meshes[kind]
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 11
 	var tris: Array[Vector3] = []
 	match kind:
-		"puff": # turned to the eye by the shader
-			for q in [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]:
-				tris.append(Vector3(q[0], q[1], 0) * 0.5)
 		"shard": # a splinter of stone or wood
 			var v: Array[Vector3] = [Vector3(0, 0.62, 0.05), Vector3(0.3, -0.2, 0.22), Vector3(-0.34, -0.12, 0.16), Vector3(0.04, -0.3, -0.34), Vector3(0.1, -0.5, 0.0)]
 			for f in [[0, 1, 2], [0, 3, 1], [0, 2, 3], [4, 2, 1], [4, 1, 3], [4, 3, 2]]:

@@ -13,18 +13,18 @@ IF YOU HAVE HALF AN HOUR, LOOK AT THESE FIRST (all under Levels)
   * Fire in the Sacred Grove: the first level and its boss, Vikata.
   * Brother Against Brother, its end: Vali's last words.
   * Ravana's Court.
-  * The Fall of Kumbhakarna: he is 11 metres tall.
-  * The Lamps of Ayodhya, and Home to Kishkindha.
+  * The Waking Giant: Kumbhakarna is 11 metres tall.
+  * The Lamps of Ayodhya.
 
 NEW SINCE COMBO TEST 7
   * The studio's list of 117 points is worked through.
   * All houses are built again: limewashed walls, carved timber, tiled
     terraces. In Lanka the same houses are black stone and gold.
-  * Level 26: the bridge is a narrow road in the waves, and every stone you
+  * The Smallest Builder: the bridge is a narrow road in the waves, and every stone you
     lay makes it longer.
-  * Level 40: Indrajit's grove is made of living banyans.
-  * Level 13: the cave has a roof of rock. Level 7: rain lies on the paving
-    like water. Levels 5 and 19: far less fetching and carrying.
+  * Indrajit's Last Rite: Indrajit's grove is made of living banyans.
+  * The Lightless Cave: the cave has a roof of rock. A Stranger in the Palace: rain lies on the paving
+    like water. Farewell to Vali and The Stolen Shadows: far less fetching and carrying.
   * Friends no longer crowd round Angada in a fight, and nobody strikes him
     while he prays.
   * The full list is in CHANGELOG.md.
@@ -34,8 +34,11 @@ slow_moments.txt beside the game. Nothing is sent by itself. If it is bad,
 press Esc, Settings, Graphics, Low.
 
 ALSO IN THE GAME
-  * 46 levels: the prologue, the practice level and the 44 levels of the main
-    story, in six chapters, with 14 bosses.
+  * 35 levels in eleven chapters. Five of them are still to come and are marked
+    so; the way goes on past them. Some levels have several parts, played one
+    after the other. Levels opens a map of old India and Lanka: drag it, turn
+    the wheel to go from the whole land down to a single place, click a sign.
+    Q and E change the chapter.
   * GIFTS OF THE GODS (X, or D-pad right on a controller): a god lends Angada one power for a few
     levels. Press X to use it. With more than one gift, hold X for the next.
   * FEEDBACK (F8): stops the game, keeps a picture and the place, and lets you
@@ -69,11 +72,13 @@ be changed under Settings, Controls.
                               shake, cut or pray at a tree,
                               chant at a name stone, let an enemy go
   Hang by the tail . C / LT   on a branch, or while jumping under one.
-                              Move to swing, Space to fling off, C to climb up
+                              Move to swing, Space to fling off, C back up into the tree
   Aim at one foe ... hold LT with no branch near (controller only); a flick
                      of the right stick takes the next one
   Jump ............. Space / A   (again in the air for a double jump)
-  Climb ............ run or jump at any tree, cliff or ruin
+  Trees ............ run at a tree and jump once: he is at its top.
+                     Jump again to leap on to the marked tree
+  Climb ............ run or jump at any cliff or ruin
   Dodge ............ Shift / B   (at the last moment, time slows)
   Diving slam ...... left click while in the air
   Crouch ........... Ctrl / press the left stick
@@ -146,9 +151,9 @@ THINGS TO TRY
     yours for good. Four more things make your weapons better.
   * MEDICINE: a mango is a quick bite, banyan balm heals slowly while you
     fight, coconut water gives you quick feet. Hold F to choose.
-  * Shoot or kick coconuts down onto a rakshasa's head. Climb bamboo
-    and jump off: it flings you.
-  * THE MANGO GROVES: Levels, Chapter One. A short second level:
+  * Shoot or kick coconuts down onto a rakshasa's head. Leap onto a
+    bamboo and off again: it flings you.
+  * THE FIRST LAMP OF HARVEST: Levels, Chapter 1. A short level:
     gather, chase a thief, walk old Dadhimukha home, defend the harvest lamp.
     Beside the first hut hangs a bell: ring it for a race through garlands.
   * THE LEVEL EDITOR: title page, More, Make a level. Change a copy of a level
@@ -184,8 +189,8 @@ THINGS TO TRY
     round him.
   * Two guards of the first camp, one of the second and two of the Eight
     Watchers walk under a branch.
-    Climb that tree unseen, stand on the branch, press C to hang, wait until
-    he is below you and press E. Nobody else wakes.
+    Leap into that tree unseen and wait. When he is right underneath, he is
+    marked with a red lotus: press E or attack. C hangs you by the tail first. Nobody else wakes.
 
   * THE LIVING LAND: the jungle fades and mist creeps in where rakshasas
     are, and pales round those who hunt you. Beat every one of them in a camp

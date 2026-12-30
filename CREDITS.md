@@ -12,6 +12,7 @@ Every third-party asset is listed here and in `slice/assets/credits.json`.
 | Fox and eagle models with their animations (recoloured as dholes and brahminy kites) | jungle animals | [Mesh2Motion](https://app.mesh2motion.org/) | CC0 | yes |
 | Human animation pack (jump, climb, swim, pull-up, landings; since v0.10.0 also spear, staff, kicks, throws, hanging and falls), copied onto the skeletons | Angada and the rakshasas | [Mesh2Motion](https://app.mesh2motion.org/) | CC0 | yes |
 | Rabdentse ruins wall texture | climbable temple ruins | [Poly Haven](https://polyhaven.com) | CC0 | yes |
+| River pebbles, cracked mud, sandstone blocks, cracked sandstone, rock face 03, white marble, leaf-covered ground, dark wooden planks (textures) | water, ornate buildings, cliffs, bare earth | [Poly Haven](https://polyhaven.com) | CC0 | yes |
 | Angada's new look: model created with [Meshy](https://www.meshy.ai/), free plan, from Reddy's character sheet (rigged for Vanara) | Angada (the hero since v0.7.0) | Reddy | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (credit Meshy) | **REPLACE BEFORE COMMERCIAL RELEASE** (an artist will remake him) |
 | Angada's gada | his weapon with the new look | made for Vanara (`tools/make_gada.py`) | original | yes |
 | Eczar (Rosetta Type), Mukta (Ek Type) | fonts, both also made for Indian scripts | Google Fonts | SIL OFL 1.1 | yes |
@@ -105,3 +106,12 @@ All music is made from code in `tools/audio/`, without recordings. Two pieces fo
 |---|---|---|
 | Drums of battle | Echoes Of Battle Drums | StockTune, stocktune.com (AI-made, declared public domain by the site's terms) |
 | War | War Epic, atlasaudio, 647988 | link and licence still to be confirmed |
+## The map of old India and Lanka (v0.46.0)
+
+Painted for Vanara by tools/india_map/paint.py, our own work, from these measured data:
+
+| Data | Used for | Licence |
+|---|---|---|
+| [Natural Earth](https://www.naturalearthdata.com/) 1:10m | coasts and rivers | public domain |
+| [Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/) (SRTM, GMTED2010, ETOPO1 and others) | heights | open; sources: https://github.com/tilezen/joerd/blob/master/docs/attribution.md |
+| [ESA WorldCover 10 m 2021 v200](https://esa-worldcover.org/) (c) ESA WorldCover project, contains modified Copernicus Sentinel data (2021) processed by the ESA WorldCover consortium | water, woods and fields round Hampi and the bridge | CC BY 4.0 |

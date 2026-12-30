@@ -33,6 +33,29 @@ func _do(v: SliceVikata, id: String, secs: float) -> void:
 	await _wait(secs)
 
 
+## Vikata swings twice, Angada turns both aside and strikes while he stands open.
+func _parry() -> void:
+	seed(3)
+	var v := await _begin()
+	h.mover.pos = lv.world.in_ring(v.position + v.forward() * 3.0, 1.0)
+	h.facing = v.facing + PI
+	h.parry = SliceParry.new(h)
+	v.begin(_opt("move", "cleave"))
+	var asked := -1
+	for i in 24 * 7:
+		if v.state == "windup" and asked < v.blow_i and v.wind - v.st_t < 0.2:
+			asked = v.blow_i
+			print("frame %d: parry" % n)
+			await _press("s_parry", 1)
+		elif v.state == "exposed" and not h.attacking() and v.st_t < 1.9:
+			print("frame %d: strike" % n)
+			await _press("s_attack", 1, ((v.position - h.position) * Vector3(1, 0, 1)).normalized())
+		else:
+			await _frame(Vector3.ZERO)
+		if v.state == "chase":
+			break
+
+
 func _intro() -> void:
 	_clear()
 	await _at(Vector3(-3, 0, 107))
@@ -229,6 +252,8 @@ func _fair() -> void:
 			seeds = Array(a.substr(6).split("-")).map(func(q): return int(q))
 		if a.begins_with("stage="):
 			from_stage = int(a.substr(6))
+		if a.begins_with("difficulty="): # 0 easy, 1 normal, 2 hard
+			SliceDifficulty.level = int(a.substr(11))
 	var gate: Vector3 = lv.plan.boss_at + Vector3(0, 0, -7)
 	_clear()
 	for m in lv.missions: # what the level has given him by now
@@ -277,6 +302,9 @@ func _again(at := Vector3(-2, 0, 106)) -> void:
 	lv.boss = null
 	lv.boss_started = false
 	lv.stage = "roam"
+	lv.camps_broken.erase("boss")
+	for x in lv.extras:
+		x.again()
 	lv.mode = "play"
 	h.input_enabled = true
 	get_tree().paused = false

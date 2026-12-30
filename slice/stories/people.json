@@ -29,7 +29,7 @@
 	"sampati": {"name": "Sampati", "look": "vulture", "tint": "9a8f88"},
 	"svayamprabha": {"name": "Svayamprabha", "look": "lady", "tint": "fff0d0"},
 	"vibhishana": {"name": "Vibhishana", "look": "prince", "tint": "6a86a0", "poly": "vibhishana"},
-	"ocean": {"name": "The Ocean", "look": "prince", "tint": "6ac0d0"},
+	"ocean": {"name": "Saagara", "look": "prince", "tint": "6ac0d0"},
 	"queen_bees": {"name": "Keeper of the honey", "look": "runner", "tint": "e8c050"},
 	"messenger": {"name": "Vanara messenger", "look": "runner", "tint": "d0b890"},
 	"soldier": {"name": "Vanara soldier", "look": "runner", "tint": "b89060"},

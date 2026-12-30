@@ -93,6 +93,8 @@ func _fact(w: String) -> bool:
 		"said": return name_ in said
 		"camp": return name_ in lv.camps_broken
 		"stage": return lv.stage == name_
+		"piece": return lv.pieces != null and lv.pieces.is_on(name_)
+		"extra": return lv.extras.any(func(x): return x.id == name_ and x.on)
 		"lamp": return lv.lamps.any(func(l): return l.id == name_ and l.lit)
 		"entered": return lv.missions.any(func(m): return m.id == name_ and m.entered)
 		"done": return lv.missions.any(func(m): return m.id == name_ and m.done)
@@ -116,6 +118,7 @@ func _hear(id: String) -> void:
 # ------------------------------------------------------------------ every frame, before the level looks at its lamps
 func tick(dt: float) -> void:
 	var real := dt / maxf(Engine.time_scale, 0.01)
+	_go_off(dt)
 	if not talk.is_empty():
 		return _talking(real)
 	if lv.hud._in_scene: # nobody comes, goes or calls while a great moment is played: he may be playing in it
@@ -295,11 +298,14 @@ func _people() -> void:
 					c.spot = want
 					c.called = false
 					continue
-				var up := _tree_by(fig.position)
 				fig.eyes.at = Vector3.INF
-				fig.leap(up, 0.5, 1.2, func():
-					lv.rustle(up, 1.2)
-					fig.queue_free())
+				if who.contains("scout") or fig.scale.x > 1.5: # scouts are up in the trees at once
+					var up := _tree_by(fig.position)
+					fig.leap(up, 0.5, 1.2, func():
+						lv.rustle(up, 1.2)
+						fig.queue_free())
+				else:
+					_going.append({"fig": fig, "way": _way_off(fig.position), "t": 0.0})
 			c.fig = null
 			c.spot = want
 			c.called = false
@@ -317,6 +323,8 @@ func _people() -> void:
 		elif far > 45.0:
 			fig.queue_free()
 			c.fig = null
+		elif not s.has("sits") and not s.get("walks", false) and _helps(fig, who):
+			pass # rakshasas are near: he does not stand and watch
 		else:
 			fig.eyes.at = h.position + Vector3(0, 1.55, 0) if far < 9.0 else Vector3.INF
 			if s.get("walks", false) and fig.position.distance_to(at) > 0.15:
@@ -332,6 +340,64 @@ func _people() -> void:
 				var yaw := atan2(to.x, to.z) if far < 5.0 else deg_to_rad(s.yaw)
 				fig.rotation.y = lerp_angle(fig.rotation.y, yaw, clampf(get_process_delta_time() * 4.0, 0, 1))
 				fig.play_clip("Idle", 0.3)
+
+
+func _helps(fig: SliceVanara, who: String) -> bool:
+	var help := SliceHelper.of(fig, lv, who)
+	return help != null and help.tick(get_process_delta_time())
+
+
+var _going: Array = [] ## who has said what he had to say and walks off: {fig, way, t}
+
+
+## The way on which he can walk longest: away from Angada, round what stands there.
+func _way_off(from: Vector3) -> Vector3:
+	var away := (from - lv.hero.position) * Vector3(1, 0, 1)
+	away = away.normalized() if away.length() > 0.2 else Vector3.BACK
+	var best := away
+	var most := -1.0
+	for a in [0.0, 0.5, -0.5, 1.0, -1.0, 1.5, -1.5]:
+		var dir := away.rotated(Vector3.UP, a)
+		var free := 0.0
+		for k in range(1, 13):
+			var p := from + dir * float(k)
+			p.y = lv.height_at(p.x, p.z)
+			var blocked := (lv.world.collide(p, 0.4).p as Vector3).distance_to(p) > 0.3
+			var steep := absf(p.y - lv.height_at(p.x - dir.x, p.z - dir.z)) > 0.8
+			if blocked or steep or lv.world.pond_at(p.x, p.z) > -0.3 or lv.world.water_over(p) > 0.05:
+				break
+			free = k
+		if free > most + 1.5:
+			most = free
+			best = dir
+	return best
+
+
+func _go_off(dt: float) -> void:
+	for g in _going.duplicate():
+		var fig: SliceVanara = g.fig if is_instance_valid(g.fig) else null
+		if fig == null:
+			_going.erase(g)
+			continue
+		g.t += dt
+		var seen := false # head, hips, feet, and the shadow in front of them
+		for y in [0.0, 1.0, 2.1]:
+			for x in [Vector3.ZERO, -g.way * 1.5]:
+				seen = seen or lv.cam.is_position_in_frustum(fig.global_position + x + Vector3(0, y, 0))
+		if fig.position.distance_to(lv.hero.position) > 26.0 or g.t > 1.5 and not seen or g.t > 16.0:
+			_going.erase(g)
+			if seen: # nowhere left to walk: up into the leaves, as before
+				var up := _tree_by(fig.position)
+				fig.leap(up, 0.5, 1.2, fig.queue_free)
+			else:
+				fig.queue_free()
+			continue
+		var step: Vector3 = g.way * dt * 1.6
+		var p: Vector3 = lv.world.collide(fig.position + step, 0.4).p
+		p.y = lv.height_at(p.x, p.z)
+		fig.position = p
+		fig.rotation.y = lerp_angle(fig.rotation.y, atan2(step.x, step.z), clampf(dt * 5.0, 0, 1))
+		fig.play_clip("Walk_Formal", 0.3)
 
 
 func _enter(who: String, at: Vector3, s: Dictionary) -> SliceVanara:
@@ -416,13 +482,13 @@ func standing() -> Array:
 func _partner() -> String:
 	for i in range(mini(at_line, talk.lines.size() - 1), -1, -1):
 		var who: String = talk.lines[i][0]
-		if who != "angada" and fig_of(who) != null:
+		if who != lv.hero.me.who and fig_of(who) != null:
 			return who
 	return talk.who
 
 
 func fig_of(who: String) -> Node3D:
-	if who == "angada":
+	if who == lv.hero.me.who:
 		return lv.hero
 	var c: Dictionary = _cast.get(who, {})
 	return c.fig if not c.is_empty() and is_instance_valid(c.fig) else null
@@ -452,7 +518,7 @@ func _next() -> void:
 	if l[0] == "?": # his own words, to be chosen
 		_pick = 0
 		_line_t = 0.0
-		box.choose(l[1].map(func(o): return o[0]), 0)
+		box.choose(l[1].map(func(o): return o[0]), 0, lv.hero.me.name)
 		return
 	_line_t = 0.0
 	box.show_line(read("people")[l[0]].name, l[1], at_line == talk.lines.size() - 1)
@@ -464,12 +530,33 @@ func _next() -> void:
 			var other := fig_of(l[0]) if who != l[0] else _heeds(who)
 			if other == null:
 				other = lv.hero
-			f.eyes.at = other.position + Vector3(0, 1.5, 0)
+			f.eyes.at = _head(other)
 			var sits := _sits(who)
+			if f.manner != "" and not sits: # he speaks with his own hands, and listens in his own way
+				if who == l[0]:
+					_gesture(f, l[1])
+				elif randf() < 0.4 and not f.action.begins_with("Hear_"):
+					f.gesture("Hear")
+				f.play_clip("Idle", 0.35)
+				continue
 			f.play_clip(("Sitting_Talking" if sits else "Idle_Talking") if who == l[0] and String(l[1]).length() > 34 else ("Sitting_Idle" if sits else "Idle"), 0.35)
+	for who in _cast.keys() + [lv.hero.me.who]: # the mouth of whom has one that moves
+		var a := lv.hero as SliceActor if who == lv.hero.me.who else fig_of(who) as SliceActor
+		var face := SliceFace.of(a.skel) if a else null
+		if face and who == l[0]:
+			face.say(l[1])
+		elif face:
+			face.hush()
 	if _hero_eyes:
-		_hero_eyes.speaks = l[0] == "angada"
+		_hero_eyes.speaks = l[0] == lv.hero.me.who
 	_aim()
+
+
+## The movement that goes with these words: a question, a call, or one of his others.
+func _gesture(f: SliceVanara, words: String) -> void:
+	if words.length() < 14:
+		return
+	f.gesture("Talk", "Ask" if words.ends_with("?") else "Loud" if words.contains("!") else "")
 
 
 ## Heard to the end, or he had enough: either way it is said.
@@ -496,6 +583,8 @@ func _stop() -> void:
 		var f := fig_of(who) as SliceVanara
 		if f:
 			f.near(false)
+			if SliceFace.of(f.skel):
+				SliceFace.of(f.skel).hush()
 			f.eyes.speaks = false
 
 
@@ -532,23 +621,27 @@ func _talking(dt: float) -> void:
 		if _mark == Vector3.INF:
 			_next()
 		return
+	if _pick < 0 and _line_t < String(talk.lines[at_line][1]).length() * 0.045: # a long line takes more than one
+		var f := fig_of(talk.lines[at_line][0]) as SliceVanara
+		if f and f.manner != "" and f.action == "" and not _sits(talk.lines[at_line][0]):
+			_gesture(f, talk.lines[at_line][1])
 	if _hero_eyes:
-		var who: String = talk.lines[at_line][0] if _pick < 0 else "angada"
-		var other := fig_of(who if who != "angada" else _partner())
-		_hero_eyes.at = (other.position if other else h.position) + Vector3(0, 1.42, 0)
+		var who: String = talk.lines[at_line][0] if _pick < 0 else String(lv.hero.me.who)
+		var other := fig_of(who if who != lv.hero.me.who else _partner())
+		_hero_eyes.at = _head(other if other else h)
 	_aim()
 	if _pick >= 0:
 		var opts: Array = talk.lines[at_line][1]
 		var y := Input.get_axis("s_up", "s_down")
 		if absf(y) > 0.5 and not _moved:
 			_pick = posmod(_pick + (1 if y > 0.0 else -1), opts.size())
-			box.choose(opts.map(func(o): return o[0]), _pick)
+			box.choose(opts.map(func(o): return o[0]), _pick, lv.hero.me.name)
 			lv.audio.play("click", -16.0)
 		_moved = absf(y) > 0.5
 		if _line_t > 0.25 and (Input.is_action_just_pressed("s_interact") or Input.is_action_just_pressed("s_jump") or Input.is_action_just_pressed("ui_accept")):
 			var o: Array = opts[_pick]
 			talk = talk.duplicate(true)
-			var more: Array = [["angada", o[0]]]
+			var more: Array = [[lv.hero.me.who, o[0]]]
 			for k in range(1, o.size(), 2):
 				more.append([o[k], o[k + 1]])
 			talk.lines = talk.lines.slice(0, at_line) + more + talk.lines.slice(at_line + 1)

@@ -51,7 +51,7 @@ func run(tests: Node, lv: SliceLevel) -> void:
 					at_hit = v
 					where = rows[i][1]
 			print("BLOW %-9s %-16s hit %.2f  there: %5.1f m/s at (%.1f right, %.1f up, %.1f ahead)   fastest %.2f (%.1f m/s)   furthest ahead %.2f (%.1f m)" % [id, mv.clip, mv.hit, at_hit, -where.x, where.y, where.z, when, fast, far_at, far])
-	for id in ["g3", "p1", "p4", "p_round"]:
+	for id in ["p3", "p1", "p4", "p_round"]:
 		var mv: Dictionary = SliceMoves.M[id]
 		var sk := h.arsenal.sk
 		h.anim.play(mv.clip)

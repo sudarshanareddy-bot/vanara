@@ -18,6 +18,7 @@ var clock := 0.0
 var world: SliceWorld ## the trees his hands and feet must rest on, not sink into
 var _off := Vector3.ZERO
 var gripping := false ## climbing: hands and feet reach for the bark
+var perched := 0.0 ## 1: he squats on a branch (hero.gd)
 var _hook := {} ## the branch his tail is wound round, when he hangs
 var _hook_w := 0.0
 var _reach := Vector3.ZERO ## what both hands reach for
@@ -158,12 +159,21 @@ func _process_modification_with_delta(_delta: float) -> void:
 		_hang_loose(sk)
 	var l := _pitch(sk, ".L")
 	var r := _pitch(sk, ".R")
+	var hips := sk.find_bone("DEF-hips") # lying flat, as when he swims, his cloth lies along his legs and does not stand up
+	var level_ := sk.get_bone_global_pose(hips).basis * sk.get_bone_global_rest(hips).basis.inverse()
+	var lies := (1.0 - smoothstep(0.35, 0.7, level_.orthonormalized().y.y)) * (1.0 - minf(_hook_w, 1.0))
+	if lies > 0.0:
+		var turned := atan2(level_.y.z, level_.y.y)
+		l = lerpf(l, wrapf(l + turned, -PI, PI), lies)
+		r = lerpf(r, wrapf(r + turned, -PI, PI), lies)
 	# cloth: pushed by whichever leg is in the way, springs back when it leaves
 	var want_f := maxf(maxf(l, r), 0.0) * 0.8
-	var want_b := minf(minf(l, r), 0.0) * 0.8 - 0.3 * speed
+	var want_b := minf(minf(l, r), 0.0) * 0.8 - 0.3 * speed * (1.0 - lies)
+	if perched > 0.0: # bent low on a branch: it falls behind his heels and does not stand out like a board
+		want_b += clampf(atan2(level_.y.z, level_.y.y), 0.0, 1.2) * 0.95 * perched
 	if _hook_w > 0.0: # head down the cloth falls the other way
 		want_f = lerpf(want_f, 2.1 + _lag_at.y, _hook_w)
-		want_b = lerpf(want_b, -0.5, _hook_w)
+		want_b = lerpf(want_b, -2.2 + _lag_at.y, _hook_w)
 	var left := minf(_todo, 0.5)
 	_todo = 0.0
 	while left > 0.0:
@@ -191,6 +201,9 @@ func _process_modification_with_delta(_delta: float) -> void:
 		var wave := sin(clock * (1.5 + 3.0 * _lift) - i * 0.55)
 		_bend(sk, n, Vector3.UP, wave * (0.035 + 0.05 * _lift) * (0.4 + k) - _swing * 0.12)
 		_bend(sk, n, Vector3.RIGHT, _lift * (0.42 if i == 0 else (0.10 if i < 5 else -0.05)) + cos(clock * 1.1 - i * 0.5) * 0.02)
+	_reach_new -= 1
+	if _reach_new <= 0 and _reach_w > 0.0:
+		_reach_w = move_toward(_reach_w, 0.0, _delta * 5.0)
 	if _reach_w > 0.01:
 		for s in [".L", ".R"]:
 			_reach_hand(sk, s)
@@ -318,9 +331,11 @@ static func back_mount(sk: Skeleton3D) -> Node3D:
 	var spine := sk.get_bone_global_rest(sk.find_bone("DEF-spine.003"))
 	var hold := Node3D.new()
 	att.add_child(hold)
-	var up := Vector3(0.62, 0.78, 0.0).normalized()
-	var at := Vector3(-0.30, spine.origin.y - 0.38, spine.origin.z - 0.30)
-	hold.transform = spine.affine_inverse() * Transform3D(Basis(up.cross(Vector3.BACK).normalized(), up, Vector3.BACK).orthonormalized(), at)
+	# the shaft lies against the small of his back, the head just clears the shoulder blade
+	var up := Vector3(0.60, 0.78, -0.17).normalized()
+	var at := Vector3(-0.28, spine.origin.y - 0.44, spine.origin.z - 0.13)
+	var side := up.cross(Vector3.BACK).normalized()
+	hold.transform = spine.affine_inverse() * Transform3D(Basis(side, up, side.cross(up)), at)
 	return hold
 
 
@@ -332,12 +347,15 @@ func tail_hold(b: Dictionary, dt: float) -> void:
 	_hook_w = move_toward(_hook_w, 0.0 if b.is_empty() else 1.0, dt * (9.0 if b.is_empty() else 5.0))
 
 
+## Has to be said again at every step: whoever forgets to let go does not leave him with stiff arms.
 func reach_to(p: Vector3, w: float, wide := 0.12) -> void:
+	_reach_new = 4
 	_reach_wide = wide
 	_reach = p
 	_reach_w = w
 
 
+var _reach_new := 0
 var _lag := Vector3.ZERO ## where his arms and his loose leg are, behind the swing (metres)
 var _lag_v := Vector3.ZERO
 var _was := Vector3.ZERO

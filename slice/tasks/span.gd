@@ -180,6 +180,12 @@ func goals() -> Array:
 	return [_along((_parts[mini(_on + 1, _parts.size() - 1)][0] + _parts[mini(_on + 1, _parts.size() - 1)][1]) * 0.5)]
 
 
+## Is this over the bridge, or over one of its gaps?
+func above(p: Vector3) -> bool:
+	var m := _metre(p)
+	return m > 0.0 and m < long() and absf((p - _foot).dot(_side)) < d.wide * 0.5 + 3.0 and p.y > _top - 1.5
+
+
 func _metre(p: Vector3) -> float:
 	return (p - _foot).dot(_ahead)
 

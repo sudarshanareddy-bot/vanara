@@ -40,6 +40,11 @@ func run(from: Node, level: SliceLevel) -> void:
 	while turns < 60 and lv.stage == "roam":
 		turns += 1
 		var m := _next()
+		if m == null and lv.plan.boss.has("when") and not "boss" in lv.camps_broken: # a boss in the middle of the level
+			await _boss()
+			if not "boss" in lv.camps_broken:
+				break
+			continue
 		if m == null:
 			break
 		var began := lv.elapsed
@@ -54,7 +59,7 @@ func run(from: Node, level: SliceLevel) -> void:
 			m.entered = true
 			m._finish()
 		await t._frames(20)
-	if not lv.plan.boss.is_empty():
+	if not lv.plan.boss.is_empty() and not lv.plan.boss.has("when"):
 		await _boss()
 	for i in 900:
 		if lv.stage == "won":
@@ -126,10 +131,18 @@ func _press(a: String, long := 3) -> void:
 	await t._frames(3)
 
 
+## With the powers of a level of one's own the button only begins the aiming, and a blow lets it go.
+func _gift() -> void:
+	await _press("s_gift", 2)
+	if lv.gifts is SlicePowers and lv.gifts.aim.on:
+		await _press("s_attack", 2)
+
+
 func _steer(p: Vector3) -> void:
 	var v := (p - h.position) * Vector3(1, 0, 1)
-	var right := v.normalized().dot(Vector3(-1, 0, 1).normalized())
-	var up := v.normalized().dot(Vector3(1, 0, 1).normalized())
+	var dir := v.normalized() # in the meaning the keys have at this moment (camera areas turn them)
+	var right := dir.dot(lv.views.right())
+	var up := dir.dot(lv.views.ahead())
 	_stop()
 	if v.length() > 0.3:
 		Input.action_press("s_right" if right > 0 else "s_left", absf(right))
@@ -271,6 +284,13 @@ func _do(m: SliceTask) -> void:
 				h.mover.place(h.position)
 				h.mover.pos = h.position
 			await t._frames(20)
+		"solve": # puzzles have robots of their own (well, hill, twin, ...); here only: does the way go on once it is solved?
+			await _go(m._at(m.d.entry if m.d.entry != null else m.d.area), 2.0)
+			for x in lv.extras:
+				if m.id in x.d.opens and not x.on:
+					x.recall({"on": true})
+					x.on = true
+			await t._frames(30)
 		"talk":
 			if m.d.say != "":
 				var g := m.goals()
@@ -449,11 +469,11 @@ func _do(m: SliceTask) -> void:
 			await _go(m._at(m.d.entry), 1.5)
 			while not m.done and lv.elapsed < limit:
 				var open: float = lv.sea.gap(4.0)
-				if h.mover.grounded() and open < 1.0 and not m.arm(m._metre(h.position) + 1.0).is_empty() and lv.gifts.wait.get("ocean", 0.0) <= 0.0:
+				if h.mover.grounded() and open < 1.0 and (lv.sea.lane.is_empty() or lv.sea.lane.age > 1.0) and not m.arm(m._metre(h.position) + 0.1).is_empty() and lv.gifts.wait.get("ocean", 0.0) <= 0.0:
 					lv.using_pad = true
 					h.facing = atan2(m._ahead.x, m._ahead.z)
-					await _press("s_gift")
-				if open > 1.0 or m.arm(m._metre(h.position) + 1.0).is_empty():
+					await _gift()
+				if open > 1.0 or m.arm(m._metre(h.position) + 0.1).is_empty():
 					var on: Vector3 = m._along(m._metre(h.position) + 4.0, 0.0 if lv.sea.lane.is_empty() else m._aside(Vector3(lv.sea.lane.at.x, 0, lv.sea.lane.at.y)))
 					_steer(on)
 				else:
@@ -508,7 +528,7 @@ func _span(m: SliceSpan) -> void:
 				await t._frames(1)
 				if h.mover.vel.y < -2.0:
 					break
-			await _press("s_gift", 2)
+			await _gift()
 			while not h.mover.grounded():
 				await t._frames(1)
 			if h.position.y < m._top - 1.0:
@@ -585,7 +605,7 @@ func _marks(m: SliceTask, limit: float) -> void:
 					if i in m.got:
 						break
 					h.facing = atan2(n.position.x - h.position.x, n.position.z - h.position.z)
-					await _press("s_gift", 2)
+					await _gift()
 					await t._frames(15)
 			elif m.d.hold > 0.0:
 				Input.action_press("s_interact")
@@ -632,7 +652,7 @@ func _boss() -> void:
 	if lv.stage != "boss":
 		return
 	var b: SliceBoss = lv.boss
-	var limit := lv.elapsed + 540.0
+	var limit := lv.elapsed + (540.0 if not lv.plan.boss.has("when") else 260.0)
 	var seen := {}
 	var idle := 0.0 # how long he has only stood there or walked
 	var worst := 0.0
@@ -669,7 +689,7 @@ func _boss() -> void:
 		await t._frames(6)
 	_stop()
 	t._check(worst < 9.0, "%s: the boss never stands idle (%.1f s at most)" % [lv.plan.id, worst])
-	t._check(lv.stage == "won", "%s: he can be beaten (%.0f s, stage %d of %d, state %s, moves seen: %s)" % [lv.plan.id, lv.elapsed - limit + 540.0, b.stage + 1 if is_instance_valid(b) else 0,
+	t._check(lv.stage == "won" or "boss" in lv.camps_broken, "%s: he can be beaten (%.0f s, stage %d of %d, state %s, moves seen: %s)" % [lv.plan.id, lv.elapsed - limit + 540.0, b.stage + 1 if is_instance_valid(b) else 0,
 		b.plan.stages.size() if is_instance_valid(b) else 0, b.state if is_instance_valid(b) else "-", ", ".join(seen.keys())])
 
 
@@ -723,7 +743,7 @@ func scene(from: Node, level: SliceLevel) -> void:
 			each = int(a.substr(5))
 		elif a.begins_with("shot="):
 			first_ = int(a.substr(5))
-	var draw := DisplayServer.get_name() != "headless"
+	var draw := DisplayServer.get_name() != "headless" and not "movie" in OS.get_cmdline_user_args() # with godot --write-movie <file>: nothing but the film
 	if draw:
 		_small(true)
 	var what: Dictionary = lv.plan.d.epilogue
@@ -747,6 +767,10 @@ func scene(from: Node, level: SliceLevel) -> void:
 			m.entered = true
 			if m is SliceSceneStep and is_instance_valid(m._scene): # it had begun by itself
 				m._scene.stop()
+	var files := [] # or scenes that belong to no level yet: file=res://slice/stories/scenes/the_reason.json,the_goodbye  "bare": only the people, on a plain floor (quick)
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("file="):
+			files = Array(a.substr(5).split(","))
 	lv.events._people()
 	lv.stage = "won" # and nothing follows
 	for g in lv.demons:
@@ -759,16 +783,62 @@ func scene(from: Node, level: SliceLevel) -> void:
 	for m in lv.missions: # it had begun by itself: only one is played
 		if m is SliceSceneStep and is_instance_valid(m._scene):
 			m._scene.stop()
+	if "bare" in OS.get_cmdline_user_args():
+		_bare()
+	if files.is_empty():
+		await _one_scene(what, "", each, first_, draw)
+	for f: String in files:
+		var path := f if f.begins_with("res://") else "res://slice/stories/scenes/%s.json" % f
+		var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+		for a in OS.get_cmdline_user_args(): # at=x,z[,turn]: another spot of this level than the scene's own
+			if a.begins_with("at="):
+				var p := a.substr(3).split_floats(",")
+				data.at = [p[0], p[1]]
+				data.turn = p[2] if p.size() > 2 else float(data.get("turn", 0.0))
+		await _one_scene(data, path.get_file().get_basename(), each, first_, draw)
+
+
+## Of the level only its light is left, and a floor: what matters is the people.
+func _bare() -> void:
+	for n in lv.get_children():
+		if n is Node3D and n != h and not n is Light3D and not n is Camera3D:
+			n.visible = false
+	var floor_ := MeshInstance3D.new()
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(80, 80)
+	floor_.mesh = plane
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.33, 0.36, 0.20)
+	floor_.material_override = m
+	floor_.set_meta("dressed", true)
+	lv.add_child(floor_)
+	floor_.name = "Bare"
+
+
+func _one_scene(what: Dictionary, name_: String, each: int, first_: int, draw: bool) -> void:
 	var s := SliceScene.new()
 	lv.add_child(s)
 	var ended := [false]
 	s.over.connect(func() -> void: ended[0] = true)
+	if lv.has_node("Bare"): # flat, wherever that is
+		lv.get_node("Bare").position = lv.ground(what.at) + Vector3(0, 0.0, 0)
 	s.play(lv, what)
+	print("SCENE begins at picture ", Engine.get_process_frames())
 	var due := {}
 	var tries := 0
-	while not ended[0] and tries < 60 * 240:
+	var watch := SliceSceneWatch.new(s, name_) if "watch" in OS.get_cmdline_user_args() else null # what looks wrong only while they move
+	RenderingServer.render_loop_enabled = not draw # between two pictures nothing is drawn: that is most of the time
+	var last_ := 999 # last=<n>: no further than this picture; drawn: sparks and dust too, which need every frame drawn
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("last="):
+			last_ = int(a.substr(5))
+	while not ended[0] and tries < 60 * 240 and s._i <= last_:
 		tries += 1
+		if "drawn" in OS.get_cmdline_user_args():
+			RenderingServer.render_loop_enabled = draw and s._i >= first_
 		await t.get_tree().process_frame
+		if watch and not ended[0] and is_instance_valid(s) and s._ending < 0.0:
+			watch.see()
 		if ended[0] or not is_instance_valid(s) or s._ending >= 0.0 or not draw or s._i < first_:
 			continue
 		var secs: float = what.shots[s._i].secs
@@ -785,10 +855,17 @@ func scene(from: Node, level: SliceLevel) -> void:
 			if not due.has(key) and s._t >= secs * (q + 0.5) / each:
 				due[key] = true
 				_small(false)
-				for i in 2:
+				RenderingServer.render_loop_enabled = true
+				for i in 3:
 					await RenderingServer.frame_post_draw
-				t.get_viewport().get_texture().get_image().save_jpg("res://shots/scene/%s_%s.jpg" % [lv.plan.id, key], 0.88)
+				t.get_viewport().get_texture().get_image().save_jpg("res://shots/scene/%s_%s.jpg" % [name_ if name_ != "" else String(lv.plan.id), key], 0.88)
 				_small(true)
+				RenderingServer.render_loop_enabled = false
+	RenderingServer.render_loop_enabled = true
+	if watch:
+		watch.tell()
+	if not ended[0] and s._i > last_:
+		s.stop()
 	t._check(ended[0], "%s: the scene comes to its end" % lv.plan.id)
 	t._check(h.input_enabled and not h.mounted and h.visible, "%s: and he is on his own feet again" % lv.plan.id)
 

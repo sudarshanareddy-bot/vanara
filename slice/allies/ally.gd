@@ -9,6 +9,7 @@ extends SliceVanara
 ## title, body (vanara.gd LOOKS), tall: metres, holds: weapon, far: true shoots instead of striking,
 ## hp, dmg: share of the blow's own strength, reach, every: seconds between blows, speed,
 ## blows: lines of SliceMoves.M, ready: how he stands between them, idle and run: clips,
+## child: true keeps out of every fight, behind Angada, watches and warns; nobody strikes at him,
 ## call: what he does when Angada calls (func _call_<name>), again: seconds until he can do it again,
 ## feat: that deed in a few words, says: short lines, one is picked.
 const KINDS := {
@@ -17,13 +18,13 @@ const KINDS := {
 		"says": {"join": ["My spear goes with you, prince."], "wait": ["I will wait here."], "come": ["Coming!"], "call": ["Mine!", "From above!"],
 			"down": ["My leg! Go on, I will manage."], "up": ["Thank you. I am all right.", "Back on my feet!"], "behind": ["Behind you!", "Angada, your back!"],
 			"hush": ["One is quieter than two. I will keep watch here."], "smoke": ["The smoke shuts me out! Hold on, Angada!"], "won": ["They will not come back here."]}},
-	"laghu": {"title": "Laghu", "look": "runner", "tall": 1.55, "holds": "sling", "far": true, "hp": 65.0, "dmg": 0.6, "reach": 12.0, "every": 2.3, "speed": 6.1,
-		"blows": ["k1"], "idle": "Idle", "run": "Jog_Fwd", "call": "volley", "again": 10.0, "feat": "three quick stones",
+	"laghu": {"title": "Laghu", "look": "runner", "tall": 1.25, "holds": "sling", "far": true, "child": true, "hp": 65.0, "dmg": 0.45, "reach": 17.0, "every": 4.6, "speed": 6.1,
+		"blows": ["k1"], "ready": "Sword_Idle", "idle": "Idle", "run": "Jog_Fwd", "call": "volley", "again": 10.0, "feat": "three quick stones",
 		"says": {"join": ["I never miss. Almost never."], "wait": ["Here? All right."], "come": ["Right behind you!"], "call": ["Watch this!", "One, two, three!"],
 			"down": ["Ow! I am hit!"], "up": ["That was nothing.", "Do not tell my sister."], "behind": ["Prince, behind you!", "Look out!"],
 			"hush": ["I will be quiet as a leaf. Over here."], "smoke": ["I cannot see you! Angada!"], "won": ["Did you see that throw?"]}},
 	"hanuman": {"title": "Hanuman", "look": "hanuman", "tall": 1.95, "holds": "gada", "hp": 260.0, "dmg": 1.1, "reach": 2.6, "every": 1.9, "speed": 6.4,
-		"blows": ["g1", "g2", "g3", "g4"], "ready": "Gada_Ready", "idle": "Idle", "run": "Jog_Fwd", "call": "mountain", "again": 18.0, "feat": "comes down like a mountain",
+		"blows": ["g1", "g2", "p3", "g4"], "ready": "Gada_Ready", "idle": "Idle", "run": "Jog_Fwd", "call": "mountain", "again": 18.0, "feat": "comes down like a mountain",
 		"says": {"join": ["Where you go, I go."], "wait": ["I will be here."], "come": ["At your side."], "call": ["Jai Shri Ram!"],
 			"down": ["A moment to breathe, no more."], "up": ["I thank you, son of Vali."], "behind": ["Behind you, Angada!"],
 			"hush": ["Go softly. I will wait."], "smoke": ["This smoke cannot hold for ever. Stand firm!"], "won": ["It is done."]}},
@@ -76,12 +77,16 @@ func begin(level_: SliceLevel, who_: String, at: Vector3) -> void:
 	level = level_
 	who = who_
 	k = KINDS[who]
+	if SliceManners.called(who, k.look) == "laghu_lame": # he keeps up, but in a fight he can't dart about
+		k = k.merged({"speed": 3.7}, true)
 	title = k.title
+	set_meta("who", who) # his own body and his own way of moving, not those of anybody with the same look
 	setup(k.look, Color(SliceStory.read("people").get(who, {}).get("tint", "ffffff")))
 	radius = 0.62 if PolyGame.on else 0.42 # broader bodies
 	position = at
 	ward = SliceWard.new().setup(k.hp, 0.42)
 	ward.tells = false
+	ward.spared = k.get("child", false)
 	add_child(ward)
 	ward.struck.connect(_struck)
 	ward.fell.connect(_go_down)
@@ -103,8 +108,11 @@ func _arm() -> void:
 				m.visible = false
 			w.get_child(0).add_child(PolyArms.make("sling"))
 		elif who in ["chapala", "hanuman", "jambavan"]:
+			if w: # the one it takes the place of
+				w.free()
 			w = PolyArms.make({"chapala": "spear", "hanuman": "gada", "jambavan": "sapling"}[who])
 	if w:
+		armed = true
 		SliceRakshasa.hold(skel, w, "R", 1.0 if PolyGame.on else k.tall / 1.8)
 		if not k.get("far", false):
 			_streak = SliceStreak.along(w)
@@ -230,6 +238,8 @@ func _follow(dt: float, h: SliceHero) -> void:
 	var walking := state == "with" and _moved != Vector3.INF
 	if far > near + (0.0 if walking else 1.3):
 		var pace: float = k.speed * (1.0 if far < 4.8 else 1.12 if far < 8.0 else 1.25)
+		# whatever lets him run faster (light arms, honey, a gift) must not leave them behind
+		pace = clampf(h.vel.length() * (1.0 if far < 4.8 else 1.12 if far < 8.0 else 1.3), pace, 11.0)
 		if h.vel.length() < 3.0 and far < 6.0:
 			pace = 2.6
 		if low:
@@ -296,9 +306,9 @@ func _walk(to: Vector3, pace: float, dt: float, low := false) -> void:
 	if low:
 		play_clip("Crouch_Fwd", 0.2, clampf(went / 1.9, 0.5, 2.2))
 	elif pace < 3.1:
-		play_clip("Walk", 0.2, clampf(went / 1.6, 0.4, 1.8))
+		play_clip("Walk", 0.2, clampf(went / (1.6 if manner == "" else 1.4 * model.scale.x), 0.4, 2.0))
 	else:
-		play_clip(k.run, 0.18, clampf(went / 4.3, 0.5, 1.5))
+		play_clip(k.run, 0.18, clampf(went / 4.3, 0.5, 1.5) if manner == "" else clampf(went / (3.6 * model.scale.x), 0.5, 2.6))
 	# held up by something: over it
 	_moved_t += dt
 	if _moved == Vector3.INF:
@@ -423,8 +433,44 @@ func _round_him(p: Vector3) -> Vector3:
 	return foe.position + a.normalized().rotated(Vector3.UP, 0.6 * signf(turn)) * maxf(b.length(), foe.radius + 1.0)
 
 
+## A child in a fight: always behind Angada, well away from every blow. From there he looks on and now and then
+## lets a stone go.
+func _keep_back(to: Vector3, far: float, dt: float) -> void:
+	var h := lv.hero
+	var near := INF
+	var danger := Vector3.ZERO ## away from all who are close, the closest counting most
+	for d in lv.demons:
+		if is_instance_valid(d) and not d.dead and d.visible and not d.unaware():
+			var off: Vector3 = (position - d.position) * Vector3(1, 0, 1)
+			near = minf(near, off.length())
+			danger += off.normalized() / maxf(off.length(), 0.5)
+	var home := (h.position - position) * Vector3(1, 0, 1)
+	_place_t -= dt
+	if _place_t <= 0.0:
+		_place_t = 0.4
+		var behind := h.position - to_foe_from(h.position) * 6.0 + danger.normalized() * 1.5
+		var wrong := near < 6.5 or home.length() > 10.0 or to.normalized().dot(home.normalized()) < 0.0 and far < 9.0
+		_ill = wrong or _ill and (behind - position).length() > 1.5 and near < 9.0
+		if _ill:
+			_place = lv.world.collide(behind, 0.45).p
+	if _ill and ((_place - position) * Vector3(1, 0, 1)).length() > 0.6:
+		_walk(_round_him(_place) if far < 5.0 else _place, k.speed, dt)
+		return
+	_moved = Vector3.INF
+	_face(to, dt, 7.0)
+	play_clip(k.get("ready", k.idle) if manner != "" else k.idle, 0.25)
+	if _cd <= 0.0 and near > 5.0 and far < k.reach and lv.world.sees(position + Vector3(0, tall() * 0.85, 0), foe.position + Vector3(0, 1.2, 0)):
+		_strike()
+
+
+func to_foe_from(p: Vector3) -> Vector3:
+	return ((foe.position - p) * Vector3(1, 0, 1)).normalized()
+
+
 func _shoot_from_afar(to: Vector3, far: float, dt: float) -> void:
-	var sees := lv.world.sees(position + Vector3(0, 1.4, 0), foe.position + Vector3(0, 1.2, 0))
+	if ward.spared:
+		return _keep_back(to, far, dt)
+	var sees := lv.world.sees(position + Vector3(0, tall() * 0.85, 0), foe.position + Vector3(0, 1.2, 0))
 	if far > k.reach or not sees:
 		_walk(foe.position, k.speed, dt)
 	elif far < 5.0: # away from him, but never far from Angada
@@ -437,13 +483,13 @@ func _shoot_from_afar(to: Vector3, far: float, dt: float) -> void:
 			_strike()
 	else:
 		_face(to, dt, 9.0)
-		play_clip(k.idle, 0.2)
+		play_clip(k.get("ready", k.idle) if manner != "" else k.idle, 0.2)
 		if _cd <= 0.0:
 			_strike()
 
 
 func _line(id: String) -> Dictionary:
-	return SliceMoves.M[id]
+	return SliceMoves.M[id].merged(SliceManners.blow(manner, id), true)
 
 
 func _strike(id := "") -> void:

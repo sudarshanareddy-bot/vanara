@@ -39,7 +39,7 @@ Exceptions are allowed if the level file or the changelog says why.
 - **R2. Nobody shoots from outside the picture.** [Measured] Archers and sorcerers walk into view first (`in_picture`). An archer may be posted anywhere, but he is no danger until he is seen.
 - **R3. Lay roads along +z or +x.** [Measured] That is the diagonal of the screen, where he sees 13 m. A road toward the player (-x and -z together) shows 4 m: no enemy, pit or trap may be met on one.
 - **R4. No leading lines and no landmark high in the sky.** [Book, Measured] This camera sees ground. Guide with fire, smoke, light on the ground, movement, enemies, a path.
-- **R5. Dark guards never stand on dark or shadowed ash.** [Measured, open] In Level 1 they are hard to find beneath trees. Post them in sun or by a fire.
+- **R5. Dark guards never stand on dark or shadowed ash.** [Measured, open] In Fire in the Sacred Grove they are hard to find beneath trees. Post them in sun or by a fire.
 - **R6. No big crown over the place from which a camp is first seen.** [Measured, open]
 
 ## 3. Fights
@@ -56,7 +56,7 @@ Exceptions are allowed if the level file or the changelog says why.
 ## 4. Teaching and rhythm
 
 - **R15. Teach, test, twist, in different levels.** One new thing safely, then with a prompt under light pressure, then changed. [Book]
-- **R16. At most three new things a level.** [Try] Level 1 taught about a dozen and the levels after it hardly used them again.
+- **R16. At most three new things a level.** [Try] Fire in the Sacred Grove taught about a dozen and the levels after it hardly used them again.
 - **R17. A thing taught comes back within three levels,** or it is not worth teaching. [Try]
 - **R18. A trap is seen harmless before it is met hidden,** and never lies at the mouth of a fight. At most three kinds of trap a level. [Book for the first half]
 - **R19. Loud, quiet, loud.** Never three loud steps in a row unless he starts the third himself. [Book]
@@ -71,9 +71,9 @@ Exceptions are allowed if the level file or the changelog says why.
 - **R25. Walls do not hold a climber,** so what holds him is a task, an alarm or a person, never a fence. [Our reading of the book]
 - **R26. Hiding leaves always hide, other plants never pretend to.** Things between 0.5 and 1 m high look like cover and are not: avoid them near guards. [Book]
 - **R27. A place off the road is seen from the road** (fire, stone, bird) and gives one thing worth the walk. [Book, Try]
-- **R28. A lamp before anything hard,** at most 5 seconds from where he would fall. Level 1 has it right: 4 s from lamp to boss. [Measured]
+- **R28. A lamp before anything hard,** at most 5 seconds from where he would fall. Fire in the Sacred Grove has it right: 4 s from lamp to boss. [Measured]
 
-- **R29. What the words name is on the screen.** [Measured, studio review of all 46 levels] No city, sea, crowd or person is spoken of that he cannot see. Check it by walking the level, not only by the scene test.
+- **R29. What the words name is on the screen.** [Measured, studio review of all levels] No city, sea, crowd or person is spoken of that he cannot see. Check it by walking the level, not only by the scene test.
 
 ## Log: which level taught what
 

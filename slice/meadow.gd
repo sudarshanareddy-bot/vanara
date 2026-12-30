@@ -63,6 +63,11 @@ func build(lv: SliceLevel, mask: Texture2D) -> void:
 				var mx := x0 + cx * CELL + m % int(CELL)
 				var mz := z0 + cz * CELL + m / int(CELL)
 				var here := Vector2(mx + 0.5, mz + 0.5)
+				var sown := lv.plants.mix_at(here.x, here.y)
+				if sown == "clear" or lv.draft and sown == "":
+					continue
+				if not lv.plan.paving.is_empty() and lv.plan.stone_dist(here) < -0.2:
+					continue # nothing creeps in between the slabs
 				var d := lv.shape_dist(here)
 				var burn := lv.corruption_at(here.x, here.y)
 				var verge := d < -0.9 and burn < 0.2 # tufts that creep in over the trail
@@ -86,6 +91,8 @@ func build(lv: SliceLevel, mask: Texture2D) -> void:
 				var tall := lerpf(0.13, 0.27, edge) + lush * lush * 0.24 * edge
 				var f := drift.get_noise_2d(here.x, here.y) * 1.7 + (0.35 if scorched else 0.0)
 				var many := int(smoothstep(0.12, 0.65, f) * 3.4 * smoothstep(-0.4, 0.8, 1.0 if scorched else d) + rng.randf() * 0.9)
+				if sown == "open":
+					tall *= 1.45
 				if lv.plan.realm.dry > 0.0: # nothing flowers in a dead land
 					many = 0
 				var hue: Color = HUES[int((sort.get_noise_2d(here.x, here.y) * 0.9 + 0.5 + rng.randf() * 0.3) * HUES.size()) % HUES.size()]
@@ -117,6 +124,7 @@ func build(lv: SliceLevel, mask: Texture2D) -> void:
 func set_quality(q: int) -> void:
 	for t in _tiles:
 		t.multimesh.visible_instance_count = int(t.multimesh.instance_count * THICK[q])
+		t.visibility_range_end = float(t.get_meta("far")) * SliceLevel.reach(0.65, q)
 
 
 func _shuffle(a: Array, rng: RandomNumberGenerator) -> void:
@@ -155,6 +163,7 @@ func _tile(clump: Mesh, spots: Array[Transform3D], o: Vector3, hues := PackedCol
 	mi.position = o
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.visibility_range_end = far
+	mi.set_meta("far", far)
 	add_child(mi)
 	_tiles.append(mi)
 

@@ -2,6 +2,261 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
+## 0.54.0 "First Feel 3", 30 December: everything from Reddy's second play
+- RUN: the hand-made run `Bound_Run` is out again, Angada runs with `Jog_Fwd` as in v0.51 (`hero.gd`). JUMP: arms nearly straight in the air (`forge.gd` AIR, AIR_FOLD).
+- THE FORBIDDEN HILL: reworked, and nothing throws him back (`stone_feet.gd`; check `thrown:<level id>`). While somebody speaks the curse waits, and the strip of moves is hidden (`limits.gd`).
+- Joined: trees and takedowns (5bfrj3 e8422811), the hill (sjblej 8856c375), Mahaparshva and the Tree-Feller (vo1vp1 cd6872e3). Their own entries follow.
+
+## In 0.54.0: trees and takedowns made simple (branch `claude/project-thread-5bfrj3`)
+Reddy: no climbing of trees, only jumping on, from tree to tree, and hanging for takedowns; the takedown is offered only when an enemy is underneath.
+- NO TREE IS CLIMBED. The dead stems and banyans in two boss rings were still climbed as walls: now one jump puts him on top (`Box.seat`, Perch kind "stump"). A leap at a trunk no longer gets round `"limits": ["trees"]`, nor works with a load in his arms.
+- UNDERNEATH (`hero.gd` UNDER): 2.7 m aside from a bough, up to 4 m under a wide crown (before: 6 m). Only then the red lotus, his shape through the leaves (`prey_outline.gdshader`), a window in the crown, and the words, which name both buttons.
+- THE DROP: the camera goes down under the leaves with him (`level.gd` _drop_spot) and there is less dust.
+- [Hang] from a perch takes the bough on the side of the nearest guard who has not seen him.
+- Checks: `trunks:<level id>` (runs and leaps at up to 60 trees), `drops:mango_groves`. Film: `--slice-moves scene=hunt level=playground fps=60 every=9`.
+
+## 0.53.0 "First Feel 2", 30 December: Angada's arms, and controls to try out
+Reddy, in the first minute of First Feel 1: "the animations are broken ... angadas arms are messed up".
+- WHAT IT WAS: the tool that makes our movements (`slice/anim/forge.gd`) put the fist where a pose asked and let the elbow go anywhere. In a run the chest leans, so "elbow back" became "elbow up": at ear height, folded shut. Nearly everybody ran so (257 faults in 50 characters).
+- Now an elbow has limits (`SliceForge.ARMS`): how far it folds, how high it stands over the shoulder while the hand hangs; walking and running stricter. Angada's folds less, because his stiff gold guards swallowed the elbow. All movements made again; the run's hands swing lower.
+- Angada's arms and weapon are kept out of his body in blows, as everybody else's already were (`SliceClear`).
+- The heavy blow is lifted a little farther from the shoulder, so that both hands stay on the mace.
+- Checks: `tools/arms_check.gd` (every clip, also in a finished game), `tools/check.sh arms:playground` (in play).
+- With it: the layouts for keys and controller, below.
+
+## Part of 0.53.0: trying out controls (branch `claude/project-thread-f5swpd`)
+Reddy: "make the controls remappable ... i want to be able to test out controls". Changing buttons existed; new is what makes trying quick.
+- LAYOUTS, top of Settings, Buttons (the controller's also on its own page): keyboard Standard, Keys strike (J, K, L), My own; controller Standard, Face buttons strike, Triggers strike, My own. Each remembers what is changed in it. Data: `LAYOUTS` in `slice/ui/keys.gd`.
+- A button that is taken: the row says whose it is, pressing it again swaps the two; one that cannot be had says why. Moves that share a button (standing, crouched) move together when they must.
+- Right stick: speed when aiming a god's power, and up and down turned over.
+- With a controller in hand a row changes the controller's button at once, not the key.
+- Checks: `tools/check.sh ui pad aim:playground` (every button on every move in every layout).
+
+## Not in a build yet, 30 December: The Lightless Cave, new from scratch
+Reddy: "build it all"; no way round, nothing floats, the power is the puzzle.
+- One light, five people: carry the small sun, leave it, call it back. Stone lotuses open in it, creatures turn to stone in it and serve as stairs and weights, the others walk only where it shines. Level `rw_c2_25_cave`, recipe `tools/levels/rework/rw_c2_25_cave.py`, parts in `slice/extras/` (halls, small_sun, stone_lotus, dark_ones, party, temple_door, last_water, flag, ornaments, carved).
+- My choices: a fall costs 4 life and puts him back at the edge; the rock cannot be climbed here; seven ghouls in the long hall.
+- Checks: `tools/check.sh plan:rw_c2_25_cave shut:rw_c2_25_cave floating:rw_c2_25_cave`; a robot plays it: `tools/golden/par.sh rw_c2_25_cave "" "do=careless stage=0 seed=1"` (stages 0 to 4). Pictures: `tools/golden/tour.sh rw_c2_25_cave "u,v;u,v"`.
+
+## Not in a build yet, 30 December: effects (branch `claude/project-thread-thobwz`)
+Reddy, 30 Dec: "pay attention to effects animations (not just for angada) throughout the game". How and with what calls: `docs/EFFECTS.md`; film any of them with `part=fx`.
+- POWERS of the nine gods drawn new in three steps each (`gifts/wonder.gd`): one style, no hoops, no white blots.
+- GIFTS come, grow and go home each in the god's own way (`gifts/gift_light.gd`), no fanfare. NINE LINES stay in the mace (`gifts/mace_lines.gd`).
+- BOSSES (`boss/dread.gd`, `boss/shadow_hand.gd`): the shock ring is torn earth, not an orange hoop; fire lanes, pull, storm, the shadow that is drawn away, false ones, helpers called: each boss in his own colour. The warning on the ground stays charcoal and ember for everybody.
+- SORCERERS: the spell gathers in the hands, flies as a knot of cold fire (`boss/hex_bolt.gd`), breaks on what it meets.
+- WORLD: leaves, chips, stones, ash, embers can be seen from the play camera; a blow shows which way it went; who falls into water throws up a crown.
+- Not checked: speed on Reddy's card (no graphics card in the cloud).
+
+## Not in a build yet, 30 December: old mistakes mended (branch `claude/project-thread-308zk7`)
+Reddy, 30 Dec: clipping and floating are to be looked after everywhere in the game; in "protect" tasks the others must not stand and watch; the funeral and Hanuman's kneeling must be dignified.
+- FEET (`drawn.gd`, `anim/soles.gd`): everybody's soles stand on what is really drawn: stairs, roofs, boulders, slopes; the hips sink with the lower foot. Only the picture changes, never where he stands for the game.
+- CHECK `floating:<level id>` finds pieces in the air, buried things and people off the floor. `tools/fit_blocks.gd` fitted the solid shapes of the buildings to their models.
+- The camera never ends inside a hill (the "torn rock" was the hill seen from inside). He no longer runs on the spot against a wall.
+- FRIENDS (`allies/helper.gd`): people of the story, townsfolk and those he escorts fight if they can and step behind him if they cannot; Rama and Lakshmana shoot, and nobody strikes them. `"fights": false` on an escort turns it off.
+- HANUMAN kneels with his hands joined before his face. At a funeral (`level.solemn()`) Angada walks with the fire and carries no mace.
+- WORDS stand over the speaker's head while he is in the picture (`hud.gd _words_over`), else at the top.
+- NIGHT: moonlight along the edges of rakshasas (`weather.gd _edge`).
+- KUBERA'S gift is gone; his chariot stays in the story of the raiders.
+- AFTER A TALK people walk until head, feet and shadow are out of the picture (`story.gd _go_off`). Before, they were gone while the feet were still seen.
+- NO SPOILERS on the powers page: a gift the story has not brought yet reads "Not found yet", without name or lore (`ui/devotion_page.gd`); what is not in the game is not listed.
+- No tall dark band for one picture when somebody begins to speak (`hud.gd`).
+- `tools/check.sh` knows by itself which level ui, tasks, scene, beasts, doors, playground need; those all pass.
+- My choices: the distances at which friends fight, the edge light, the walk at the funeral.
+
+## 0.52.0 "First Feel 1", 30 December: an in-between build for Reddy
+Reddy, 07:43 UTC: "is there an intermediate build you can drop for me?" Everything joined so far; the place to play is the powers playground, the other levels are the old ones.
+- PERCH (`roost.gd`): every tree has a real bough with a fork in its crown; the balls of his feet and his left hand lie on the bark (measured on 12 kinds: 1 to 4 cm). New squat like a langur's. The somersault is gone: one stretched leap ("he's doing a loop de loop ... goofy").
+- DROP (`hero.gd` _silent_prey, `mover.gd` way_home): from a seat he reaches a guard up to 6 m to the side; a red lotus lies round the feet of the one he would take; big ones only reel for 2.4 s; for 4 s one jump brings him back up. A hard blow or an arrow throws him out of the tree (`thrown_off`).
+- PLAYGROUND: key G (or the pause menu): a camp under eight trees, with a lookout and a captain; shield bearer, stalker and captain in the meadow.
+- Joined: new Angada, Hanuman and Vali (e59f76b), arcs and effects (73c8460), enemies (09fc924), mountains, limits, carved buildings (706c54a), bosses (5a509dd), any hero (`played.gd`).
+- Checks: `tools/check.sh drops:mango_groves crowns:mango_groves playground:playground`.
+
+## 30 December: enemies and bosses with questions of their own
+Reddy: "build it all"; enemies a real challenge, more than two at once; every boss his own question; "use that tree hopping mechanic smartly in the game for enemy camp takeouts".
+- ENEMIES (`ranks.gd`, `docs/ENEMIES.md`): shield bearer, captain, stalker, a sorcerer's ward; all grow by chapter; 2 to 4 strike at once, never in the same moment; on Normal and Hard a light blow no longer stops a blow that is on its way.
+- CAMPS AND TREES (`treewatch.gd`): nobody looks up but a lookout with torch and beam; sitting still hides; landing rustles; one strolls off alone now and then; arrows throw him down.
+- BOSSES (`boss/arts.gd`, `docs/BOSSES.md`): eleven bosses lose the shared slam and get moves of their own. Vikata is unchanged.
+- My choices: all numbers; kinds are mixed into old levels by themselves unless a level says `"mix": false`.
+- Checks: `tools/check.sh ranks treewatch arts fight`. How hard: `godot --headless --fixed-fps 60 -- --slice-tests part=trial`. Films: `--slice-fight scene=ranks|watch`.
+## Not in a build yet, 30 December: a richer world
+Reddy: "suck low fidelity and unpleasing to look at visuals. everything need to change ... build it all".
+- WATER (`water.gd`, shaders river, stream, fall, boil, pool, dry_bed, sea): clear water with depth, foam lace, falls that tear and turn white.
+- ORNATE BUILDINGS (`carver.gd`, `ornate*.gd`, `ornate.gdshader`): gate tower, stepwell, halls, rock temple, houses, palace, river steps; all puzzle pieces and plain blocks are carved stone now. How to use: MAKING-LEVELS.md.
+- ROCK AND EARTH (`granite.gdshaderinc`, `ground.gdshader`, taken out of level.gd): cracks and shelves, uneven stains, pebbles, fallen leaves.
+- My choices: all colours and sizes; stone figures are our own people turned to stone (never Rama, Sita, Lakshmana or Hanuman).
+
+## Not in a build yet, 30 December: the mace, and an arc for every weapon
+Reddy: better attack animations for the mace, and the arc behind it as in the Hanuman trailer; effects for everybody, not only Angada.
+- THE SWINGS (`slice/anim/blows.gd`, Gada_*): deeper wind-up, hips first and the mace last, a follow-through that goes past its end and settles. The third blow is a full turn with the mace (it was a kick; my choice), the fourth he leaps into the air for, the charged one goes higher. A leaping strike has poses of its own (Gada_Dive, Gada_Crash). When each blow lands, its reach and damage are as before.
+- THE ARC (`gold_arc.gd`, drawn by `arsenal.gd`): pale heart, gold, dark rim; it tears into thin lines and is gone in about a quarter of a second. `glow` in moveset.gd says how great it is. Seen edge on, it turns a little towards the eye.
+- GREAT BLOWS (`blaze.gd`): a thin torn ring and five rising blades of light. A struck foe flashes for an instant, sparks fly the way of the weapon.
+- EVERYBODY (`streak.gd`): spear pale and narrow, palm green with leaves, hammer dusty, kicks small. Foes red, each boss his own colour (`BOSSES`), Hanuman orange.
+- Wisps of air at a dodge and a double jump; tapered tails on arrows and stones; a ring and a conch for the Rally Cry; Garuda's feather shows when it turns poison away; thinner smoke round Vikata. With much Bhakti the arc sheds gold.
+- Film: `--slice-fight scene=mace blows=four,over,turn,rise,rush,dive [near at=90] solo`, `scene=extras`. Check: `EXTRA="--blocky old-world" tools/check.sh fight allies`.
+
+## Not in a build yet, 30 December: trees, camera areas, his movement
+Reddy: jump straight onto a tree and from perch to perch like Monkey King; no flicker at a camera border; no climbing while the camera is switched; trees must not look goofy; animations need care.
+- TREES (`world.gd` Perch, `mover.gd` "vault", `canopy.gd`): one jump at a tree puts him on its top, the next jump on the marked tree (12 m). Climbing up trunks is gone; cliffs and ruins stay climbable. [Hang] hangs him by the tail under the crown and brings him back up, an attack dives, a dodge drops him.
+- The marker is a pale, see-through lotus. The crown bends under his weight, its leaves stay whole under him; none fill the screen when he swings back up.
+- CAMERA AREAS (`views.gd`): the border has a width, so standing on it changes nothing; the camera flies as one movement; keys keep their meaning until let go. Inside an area he climbs no walls; ledges and perches still work.
+- MOVEMENT (`anim/blows.gd`): new run with the mace, sling and bow, a stop with weight, a somersault for the second jump, he leans into bends.
+- "Valmiki's Ramayana" wherever the epic is meant.
+- My choices: distances (5 m from the ground, 12 m between trees), [Hang] for the tail.
+- Checks: `tools/check.sh moves1 moves2 views`. Films: `--slice-moves scene=perch|ways -- --blocky old-world`.
+- Fail the same way before this round, not mended: the robot cannot finish c1_12_spy, blocky_kishkindha, c2_27, c2_195 (its own check passes), c3_37 and c5_86, nor c5_85 without the polygon people.
+
+## 30 December: the parry, and difficulty
+Reddy: a parry with the satisfaction of Sekiro's but easy to time, chained attacks, and a difficulty setting.
+- PARRY (`slice/parry.gd`): Z or the side mouse button, LB on the controller. A rakshasa's weapon flashes white; any press from the flash until the blow lands turns it aside. Pressed close to the blow it is a clean one: he sinks on one knee and can be finished at once with [Interact]. After any parry the next light blow hits 1.7 times as hard and carries the combo on; the heavy one throws him into the air.
+- Forgiving: a press a tenth of a second too late still counts; held, the button blocks three quarters of a blow. A slam (ring on the ground) and spells cannot be parried, only blocked or dodged.
+- CHAINS: once a foe is dead, in the air or on the ground, the next blow reaches 2.6 m further, to the next foe. A finisher asked for in the middle of a blow comes right after it; before, the press was lost. He may parry or strike on as soon as the last blow of a finisher has landed.
+- DIFFICULTY (`slice/difficulty.gd`): Settings, Help and comfort: Easy, Normal, Hard; time to parry, how hard they hit, how much they endure.
+- `parry.met(foe, clean)` is a signal a level can listen to. The camera no longer jumps when it leans in at a blow.
+- EACH ENEMY ANSWERS DIFFERENTLY: a scout is thrown on his back; a warrior sometimes (3 in 10, `SliceDemon.doubles`) strikes twice, and opens after the second parry; a big one's weapon flies into whoever stands beside him; arrows and stones fly back at whoever sent them. A sorcerer's fire cannot be parried.
+- BOSSES: every swing flashes white and can be parried; turn aside all the blows of one swing and he stands open for 2.2 seconds. A red glint means: get out of the way. Giants (Kumbhakarna, the Makara) have no such blows.
+- Not yet: a sound of its own.
+- Check: `tools/check.sh fight boss`. Film: `--slice-fight scene=chain|parry|kinds`, `--slice-boss scene=parry`.
+
+## Controller and vibration, 30 December (on `claude/project-thread-oy39zt`, for the next build)
+- Reddy: the controller was "bad and broken", powers "janky, would lock to certain distances". Cause: with a pad the aim was a direction only, always 7 m away (3 m in story levels). Now `gifts/pad_aim.gd`: hold LT, the right stick moves a spot freely within reach, it stays; let go (or RB, RT) to send; B puts it away. A tap goes to the nearest foe or unfinished puzzle piece, what he faces first.
+- Layout: LT god's power, LB parry (its own button), D-pad right weapons, R3 lock on (a toggle), L3 crouch or tail hang on a tree, View map, held: satchel. Unchanged: Reddy's A, B, X, Y, RB, RT, L3, D-pad up, left, down. Buttons that share: `SliceKeys.may_share`.
+- With several gifts the pad could not change them where powers are aimed (playground, puzzle levels): D-pad left and right while LT is held; D-pad up and down set the height of a stone. The playground's keys T, Y, N, P are in its pause menu.
+- Mended: a knock of the mouse took the pad's signs away; pressing the right stick by accident opened the satchel; A that ended a talk also jumped; every small screen shake made the pad hum.
+- Vibration: `SliceKeys.feel(name)`, patterns in `SliceKeys.FEEL`; strength off, gentle, normal, strong. Only the "quake" follows `level.kick`, and only from 0.1 up.
+- My choices: release sends the power; the tail hang left LT; when a locked foe falls the next is taken.
+- Not checkable by machine: how vibration feels. Checks: `tools/check.sh pad aim:playground aim:prologue`.
+
+## 0.51.0, "Falling Water 1", 29 December: The Falling Water
+- NEW LEVEL, The Falling Water (chapter 5, Varuna's rain), between The Sage's Curse and The Sleeping Asura. A dead waterfall in six steps; Angada mends the way of the water from below, and at the end the whole river comes down to the search party. Written by `tools/builder_levels/falling_water.py`.
+- He can climb everything, so every task asks for the water, never for him. Rain on the search party itself is lost: the cursed ground drinks it (`thirsty` on a basin or bed; the game says so).
+- Aimed powers have no waiting time. So that an order can matter: only one cloud at a time. A new cloud ends the last one on basins that leak or need several clouds (`pieces.gd rained`). New keys: basin `pours`, `secs`, `thirsty`; bed `pace`, `thirsty`; a camera area may have `when` (facts). `pours`, `pace` and `thirsty` are in the level builder.
+- A basin that does not stay full shows cracks, more the faster it leaks, and one sees the water sink. Streams fall before a cliff, not through it.
+- My choices: no water wheels (a full basin does their work); Jambavan, Hanuman, Laghu and Chapala are the thirsty party; the great basin needs four clouds during three waves; nobody dies of thirst, there is no clock.
+- On the map, Rameswaram, The Bridge of Rama, Mahendra and Lanka are hidden until the story comes there.
+- After the build "Falling Water 1" (not in it): finer cracks and wet spots on leaking basins; streams keep a little farther from the rock at a cliff's edge. Still open: hard corners where dry streams meet, a cut line in the foam where two streams join.
+- Check: `EXTRA=leg=2 tools/check.sh falling:c2_195_falling_water` (4 legs).
+
+## 0.50.0, "Sea Beasts 2", 29 December: The Chained Sea Beasts
+- NEW LEVEL, The Chained Sea Beasts (chapter 8, the Ocean), played before the fight with the Makara, which now grows out of it. Four bays: the first beast seen from the side; rakshasas who follow onto the sea floor and are taken by the wave; two beasts on two heights, from above; the largest, four rings in two tides, low behind him.
+- `slice/bay.gd`: Saagara empties a whole bay. Pressed once, the sea draws back and stands as a wall at its mouth; pressed again, or when the time is over, it comes in as one wave. Broken rings stay broken. New builder pieces: "Bay the sea can leave" and "Chained sea beast".
+- `slice/captive.gd`: the beast, a timingila, the great fish of the old books. No picture of it was approved by Reddy yet.
+- THE MAP (Reddy, 29 Dec). No more static while zooming: the patterns of sea, ash and rain grew with the zoom, so they raced over the land; now two sizes lie still and melt into each other, and the glowing cracks of the ash no longer run over the sea (`india_land.gdshader`, `india_sky.gdshader`). Chapters 1 to 4 and their levels stand far apart over all of Kishkindha, each with a seal of its own from afar. Chapters 1 to 4 are free of cloud and named from the start; 5 to 11 are "?" and "Not discovered yet" until the story comes there; every level keeps its name, its text and its lore back until it is reached. The small rakshasas that walked on the map are gone (Reddy: "they look bad"). All can still be opened (`SliceChapters.known`, `level_page.gd _told`).
+- My choices: four beasts, not three as in the plan, because choosing which comes first needs two in one bay; whoever is caught by the wave loses some health and is not killed; the chains are our invention.
+- Written by `tools/builder_levels/sea_beasts.py`. Check: `tools/check.sh beasts:c4_57_sea_beasts`.
+
+## 0.49.0, "Camera Distance", 29 December: the player chooses how close the camera stands
+Reddy: "the camera angle remains the same, just how close or far the camera is should be changeable in the settings".
+- Settings, Picture: a slider "Camera distance"; 50 is the usual one. It is kept, and the land behind the pause menu shows it at once.
+- `slice/level.gd` `own_dist`, `usual_dist()`: 0.7 to 1.5 times the usual 12.1 m. Farther back, shadows, rain, haze and (on Low) plants reach farther too, so that nothing appears at the edge of the picture.
+- My choices: the range; in a boss fight never nearer than 0.85, so that the blow is seen coming; camera areas (2D, from above, behind) and lookouts stay as they are. Not on the mouse wheel: that changes weapons.
+- Check: `part=zoom`; with a screen and "look" it takes pictures and measures speed.
+
+## 0.48.0, "Varuna's Rain", 28 December: rain, and no ice anywhere
+Reddy: "no ice i was skeptical about it from the beginning".
+- `slice/gifts/downpour.gd`: how the rain looks: cloud, drops, mud, grass and flowers that come up and stay, lotus leaves, water. `gifts.gd rain_on`: what it does: mud holds the feet of foes (they can still strike; a heavy blow lands 1.9 times), whoever walks in later sinks in once, leaves on water bear him for 18 s, fire goes out. The same in the story levels and in the playground.
+- `slice/pieces.gd`: dry basin (runs over into what it leads to), dry stream, dry root (grows into a way up). All three are in the level builder under "Puzzle pieces", and in the playground at the dry springs.
+- The Sage's Curse: a buried well, Varuna's prayer, three dry springs. The Sleeping Asura: pits he tore, filled with rain; mud opens his guard. The Stolen Shadows: Agni comes at the watch fire; the boats and her pools burn; fire opens the Shadow Seizer.
+- Varuna's face in the last fight: rain puts his fire out. Indrajit's Last Rite still gives Surya.
+- NEW LEVEL, The Hall of Two Doors (chapter 2, the Ashvins): one plate and one door; a shaft only Angada can climb; two halves; a court of guards; the great door with two fires. Written by `tools/builder_levels/two_doors.py`, as a chapter level and as a level builder file; solved by `slice/tests/doors_tests.gd`. Left out of the design: the split picture (one picture from above shows both halves), living statues (brutes stand there).
+- Mended: in a story level with puzzle pieces the power could not be aimed and did not reach them, so The House of the Sun could not be solved from the map in 0.47.0. Now the aimed powers are used there.
+- My choices: the words of these steps; the sage's well is our invention.
+- Known, and older than this: the robot cannot free the fishermen unseen (`walk:c3_37_boats`, step "oars"), and the playground's boss needs more than the robot's twelve blows (`half=spots`).
+
+## 0.47.0, "Chapter Map 2", 28 December: one living map, 35 named levels, no numbers
+Reddy: "more rustic, historic, ornate"; "i should be able to hold the zoom level at any place"; "undiscovered chapters are under cloud cover"; "zoom in much closer too"; "i dont want any artifact or game to be with random level numbers".
+- `slice/ui/india.gd`: one map without steps, from all of India down to a level's own place; dragged, zoomed, stays where it is left. `india_view.gd`: its pictures (a whole one and sixteen near pieces for each land) and what lives on it. `india_frame.gd`: the stone frame that fills with gold.
+- The land is photographed from the game's own trees, rocks and temples: `tools/india_map/ground.py` (real data), `land3d.gd`, `render_all.sh` (on a PC with a graphics card).
+- `slice/chapters.gd`: 11 chapters, 35 levels, each with a name, its files ("parts") and its place. Files under one name are played one after the other, without the end page between them. `campaign.gd` takes its order from there; "number" in a file no longer orders anything. Old journeys go on where they stood.
+- The House of the Sun is in chapter 6 (`c2_27_house_of_the_sun`), a copy.
+- Gifts: Ashvins in Brother Against Brother, Surya from The Lightless Cave on, Saagara in The Smallest Builder, Garuda up to The Stealer of Faces, Vishvakarma in chapter 10, all nine in Rama and Ravana. The Forbidden Hill works without a gift.
+- STILL THE OLD GIFT, because their tasks need it: The Sage's Curse and The Sleeping Asura (Agni), The Stolen Shadows (Varuna's ice), Indrajit's Last Rite (Surya).
+- `tools/levels`: the changed levels are in KEEP; write no level again from there without looking at the difference first.
+
+## 0.46.0, "Chapter Map 1", 28 December: eleven chapters on a map of old India and Lanka
+Reddy: "10 chapters ... or 1st chapter no power ups and 9 with power ups and last where angada returns home"; "make the chapter select screen a map of india + lanka".
+- `slice/chapters.gd`: the eleven chapters, their real places, gods, and which level belongs where. It wins over "chapter" in a level's file; "CHAPTER ONE" above a level is mended when the level is opened (`SliceChapters.mark`). A level written as words is still to come: put its id there when it is made. Level ids are as before, so old saves go on.
+- `slice/ui/india.gd`: the map; it glides between four pictures (India, the south, Hampi, the bridge). `slice/ui/level_page.gd`: the leaf beside it.
+- `tools/india_map/paint.py` paints the pictures from real data (Natural Earth, AWS terrain tiles, ESA WorldCover; CREDITS.md).
+- Pictures of the page in a minute: `slice/tests/chapter_shots.gd`.
+- My choices: no borders of today; the stones of the bridge are pale until chapter 8 is finished; each chapter says how sure its place is.
+- Not done: the nine power levels ("still to come"), and the gifts inside today's levels still come in the old order.
+
+## 0.45.0, "Level Builder 4", 28 December: puzzles, cameras, the sea, eleven more story steps
+- `slice/pieces.gd` (was `playground_spots.gd`): the playground's pieces stand anywhere, many times, and open each other; new: lever, bronze pillar, fires, stone door, block, chest, dark place, lid on a spring. The playground uses them too.
+- `slice/views.gd`: camera areas (2D from the side, from above, low behind him). `tasks/solve.gd`: a step that waits for a puzzle.
+- Builder: Puzzle pieces, Camera areas, Chests, Fires, Boats; "Opens…" links two things; "Look through it"; one god's power for a level.
+- My choices: light stops at walls and at 4 m of height; a chest without a link opens at once; a stone lid lies on a spring that waits for something.
+- Eleven more story steps, the sea on any side, water that rises and falls, goods, battle remains, Lanka houses, dangers.
+- Mended while the steps were played through: a step's herbs could land outside the map; Vayu's wind did not carry him over a broken bridge in a trial (in the air over a bridge the button now works at once, without aiming); a picture from above shows all of its area.
+- Next build: a boat along a bent river, water channels, fire roots, tunnels.
+- Pieces are not kept in a saved journey yet (a level from the builder is always played as a trial).
+
+## 0.44.0, "Level Builder 3", 28 December: easy to work with
+Design doc: https://claude.ai/artifact/32F4YrbdXRnvkTezirvTtH (first of three builds; next: everything to place, then tunnels).
+- The land is made only on Generate (G) or Play; until then changes show as shapes and strokes (`editor/waiting.gd`).
+- Many at once: Ctrl click, box, right-click menu, batch settings (`SliceThings.together`). Handles: `editor/grips.gd`.
+- Tree with 6 branches, search, used last; right side closed until needed; controls behind "?".
+- Smooth brush (`shape.gd soften`). Visible edge, land grows by itself. Strength of rakshasas (`level.gd fit`).
+- Undo kept on disk (`desk.gd keep_steps`), history in words (`editor/history.gd`). Guards of story steps now heed "sees".
+- Tests: part=hands. Not tried on Windows by a person yet.
+
+## 0.43.0, "Level Builder 2", 27 December: plants, roads, rivers, surroundings, and safe saving
+**A level of Reddy's was lost on 27 December**: its file in "My levels" held only its own name. The text of the level in memory had been damaged and was saved unchecked (inferred from the times of the files; the damage itself was not caught in the act).
+- Every save is now checked: the text must be a whole level, it is read back from the disk, and only then takes the place of the old file. A damaged text in memory is replaced by a second copy that is kept beside it.
+- From the first save on there are two copies on the disk; an older one is laid aside at the first change of every session and every five minutes.
+- A damaged file opens as its newest whole copy, and the builder says so. When a save fails it says that the level was NOT saved, and what was not saved is kept for the next time.
+**Reddy: "For the vegetation make an option to draw it procedurally".** Branch `claude/level-builder`.
+- **Paint plants**, on the left: deep jungle, light forest, riverside, mango grove, open grass, and a brush that clears. How wide and how thick, the whole land at once, or all of it grown differently. The level keeps the strokes, and the same plants grow from them each time (`slice/plants.gd`).
+- They keep off water, steep ground, paths, the start and whatever was placed, and grow anew when the ground is shaped.
+- My choice: where nothing is painted the jungle grows by itself, as before. "Plants" is now called "Single plants".
+**Reddy: "for roads and rivers add splines".**
+- **Roads and rivers**, on the left (`slice/lines.gd`): click points, and a smooth curve runs through them. Earth road, stone road, river. Points can be dragged, added and taken away; width for all of it and at each point; depth of a river.
+- A road evens out the ground under it and never gets too steep to walk, also up a cliff. **My choice: where it meets a river it crosses by a ford**, shallow enough to wade. There are no bridges yet. The great river and the sea it does not cross.
+- My choice: the old tool "Path" is gone from the list, since "Earth road" does more. Older levels keep their paths, and rivers drawn by hand.
+**Reddy: "add environment settings that I can set per level".**
+- **Surroundings**, at the top (`slice/surround.gd`): eight ready-made ones, hour, weather and how strong it is, mist, wind, light (strength, colder or warmer), colours, withered land, height of the water, kind of land. Seen in the land while the page is open. "Name, sky, water" is now "Name, size".
+- What the game cannot do yet: snow, hail, sandstorm, a wind with a direction, moon phases, another skyline apart from the kind of land.
+- Mended: trees could not find their place in a level with a rolling log trap.
+
+## 0.42.0, "Level Builder 1", 27 December: moves, screens, light, cave
+**Fighting movements and small faults, for every character at once.** Branch `claude/moves-and-screens`.
+- **Bows** (`slice/poly/poly_archer.gd`): the arrow lies on the string, the hand draws it to the jaw, he stands side-on and aims at his target, and the arrow leaves along that line. Rama's and Lakshmana's files may be `bow_royal.glb` and `arrow_royal.glb`; until they are there the other bow is used.
+- **Legs walk** while he shoots or strikes and moves (`slice/stride.gd`).
+- **Arms, clubs, axes and staffs stay out of the body** in blows, measured from each body (`slice/clear.gd`). Of 420 blows 85 still touch for a moment, mostly the giants.
+- **Esc, main menu**: the title comes at once over the paused land. Before, the whole level was built again behind the picture.
+- **Title and loading picture** with the new bodies: `slice/ui/art/home.jpg`, any 16:9 picture may take its place, the left third quiet. `tries=x,z,yaw_...` in `slice/tests/group_shot.gd` shows several places at once.
+- Rain rings stay where they fell; the flame stays in its bowl; rock has no gaps between patches of land; carried things stay before the belly or above the crown, by their own size; stiff arms after medicine let go; whoever looks at somebody lifts his head; Hanuman's hands are before his face when he kneels.
+- **Graphics: Low, Medium, High** (Settings, Display). They were there under the name "Quality"; Low is now far lighter: drawn at 0.6 of the size and sharpened, no mist or glow, shorter shadows, less grass and leaves, nearer. Changes at once, only the number of plants waits for the next level. Medium is unchanged. Measure with `slice/tests/speed_shot.gd`.
+- **Light** (`slice/weather/weather.gd`, `skies.json`, all levels): more from the sun, less from the sky, cool shade, softer shadow edges; fires count for more in caves (`FlickerLight.deep`).
+- **A cave near the start of the playground** (`slice/cave_mouth.gd`, "cave" and "signs" under "spots" in the level's file): the hill melts away as he steps in, the camera sinks before the mouth (`level.mouth_view`). The old dark camp has a sign too.
+- **29 characters and the royal bow and arrow** from "for the game - next". Not taken: angada (and its two lighter ones), khadga, parashu.
+- "Finish her" where the boss is a woman; companions run as fast as he does; people walk away after a talk (`story.gd`, `_go_off`), only scouts still leap.
+- Known: Rama's and Lakshmana's quiver hangs a little off the back; r_sorcerer's sash stands off when he runs. Told the model project.
+- My choice: Jambavan stands without his staff in the title picture, it hid Rama's bow.
+- To repeat: `slice/tests/strike_row.tscn`, `slice/tests/clear_sweep.tscn`, `--slice-model scene=carrying,bowwalk,slingwalk,spearwalk,bowstill,leaving`.
+
+- The finished build can go round by itself: `"Vanara Level Builder 1.exe" -- round=make|again|playground out=C:/tmp` (`slice/round.gd`); it leaves "Round check" in My levels, delete it afterwards.
+- Known: the program may end with an error (0xc0000005) while it closes, after everything is saved. Earlier builds have such entries in Windows' log too. Not looked into.
+- Not measured: the speed of Low, Medium and High; the graphics card was busy.
+
+## 0.42.0, "Level Builder 1", 27 December: the level builder
+**The level editor became a level builder**, on the main menu. How to use it: `docs/MAKING-LEVELS.md`, part 1.
+- New: shaping the ground, rivers and gorges, a view that turns, friends, notes, how far guards notice, editing boss battles, all nine powers while playing, a notebook, saving by itself, "Ready for Claude", cave entrances, copy and delete.
+- The land answers about four times faster after a change (4 to 5 seconds before, about 1 now).
+- My choices: levels live in `My levels` beside the builds; notes and what guards notice are shown while playing until switched off; F5 goes back at once; a deleted level is only laid aside in `history/deleted`; Kumbhakarna and Makara are left out.
+- Looked at in Ashfall: its brushes raise the ground a little at a time under the mouse. Ours are strokes that can be chosen and changed afterwards; its way of redrawing only the touched ground was taken over as an idea. Cogwright's level builder places ready-made ground pieces and has no brushes, so nothing was taken from it.
+
+## 0.41.0, "New Characters 1", 27 December
+**Every character made new by the other project, in the whole game.** 68 bodies and 10 weapons as files; Angada, his friends, the townspeople, the rakshasas, Ravana and Kumbhakarna.
+- **They all stand in the playground**, in six rows at their true height with their names. P goes there, O makes them stand, run or strike, I looks at the nearest one from close by. They do no harm.
+- **Surya**: the sun is gone after a moment. Only in the dark, with nobody where it lands, a smaller light stays 40 seconds.
+- **Saagara's wave** strikes every foe in the water, also those thrown down, the heavy and the frozen, and carries them along. Before, whoever was already in the air was passed over.
+- **Garuda's wings** sit on his back and move with it.
+- **Varuna is the god of rain, Saagara is the ocean**, wherever it can be read. Varuna's power is still ice, until Reddy decides.
+- Not played through again with the new bodies: the story levels, the fight with Kumbhakarna, the riders, the talks.
+- My choices: the 40 seconds, the order in the rows; the names on the ground.
+- For the artist: shine, metal and glowing eyes are read from the picture in the file; a bow file is turned by the code (`docs/CHARACTERS.md`). Checks: `half=wave | sun | wings | gallery`.
+
 
 ## 0.40.0, "Powers Playground 2", 27 December
 **The nine powers made new, in the playground only.** The story levels still have the older ones, until these are judged.

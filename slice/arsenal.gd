@@ -12,18 +12,26 @@ var hand: Node3D ## the bone his right fist follows
 var grip := Transform3D()
 var back: Node3D
 var left: Node3D ## and his left one, for the bow
-var arrow: Node3D ## on the string
+var archer: PolyArcher ## lays the arrow on the string, and aims
 var models := {} ## name -> Node3D
 var held := "gada"
 var glow: StandardMaterial3D ## the gada's gold, which shines with Bhakti
 var trail_on := false
+var trail_glow := 1.0 ## how great the blow is: the gada's band grows with it
 var trail_limb := false ## the streak follows his foot, not the weapon
-var trail_colour := Color(1.5, 0.92, 0.3)
+var trail_colour := GOLD
+const GOLD := Color(1.45, 0.68, 0.08)
+## the colour of each weapon's band and how much light is in its heart
+const BANDS := {"gada": [GOLD, 1.0], "spear": [Color(1.15, 0.95, 0.62), 0.6], "tree": [Color(0.45, 0.85, 0.16), 0.3], "club": [Color(1.2, 0.58, 0.18), 0.5],
+	"hammer": [Color(0.92, 0.66, 0.42), 0.25], "sling": [Color(1.0, 0.9, 0.7), 0.3], "limb": [Color(1.0, 0.88, 0.7), 0.4], "fists": [Color(1.0, 0.88, 0.7), 0.4]}
 const CLEAR := {"gada": 1.0, "tree": 0.9, "club": 0.9, "hammer": 1.0, "spear": 0.9, "sling": 0.22, "bow": 0.0, "fists": 0.4} ## how much of the streak is seen
 const FADE := 0.13 ## seconds a streak lasts
 var whirl := 0.0 ## how fast the sling turns, 0..1
 var _spin := 0.0
-var _points: Array = [] ## [base, tip, age, shoulder]
+var _points: Array = [] ## [base, tip, age, shoulder, how far the tip has come]
+var _band := "" ## whose band is being drawn
+var _gold := false ## the band being drawn is the gada's
+var _way := Vector3.FORWARD ## which way the weapon last flew
 var _ribbon: MeshInstance3D
 var _mesh := ImmediateMesh.new()
 var _foot := -1
@@ -54,10 +62,6 @@ func setup(skel: Skeleton3D) -> void:
 	models.bow.set_meta("mount", left)
 	for n in ["club", "hammer", "bow"]:
 		(models[n].get_meta("mount", hand) as Node3D).add_child(models[n])
-	arrow = SliceGoods.arrow()
-	arrow.top_level = true
-	arrow.visible = false
-	add_child(arrow)
 	_foot = sk.find_bone("DEF-foot.L") # every kick is his left
 	_hip = sk.find_bone("DEF-thigh.L")
 	_shoulder = sk.find_bone("DEF-upper_arm.R")
@@ -66,7 +70,7 @@ func setup(skel: Skeleton3D) -> void:
 	_ribbon.top_level = true
 	_ribbon.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_ribbon.extra_cull_margin = 1000.0
-	_ribbon.material_override = SliceStreak.paint()
+	_ribbon.material_override = SliceGoldArc.paint()
 	add_child(_ribbon)
 	draw("gada")
 	sk.skeleton_updated.connect(_sample)
@@ -91,6 +95,13 @@ func free_hands(yes: bool) -> void:
 	if yes != _hands_free:
 		_hands_free = yes
 		_arrange()
+
+
+var laid_aside := false: ## he came without weapons
+	set(yes):
+		if yes != laid_aside:
+			laid_aside = yes
+			_arrange()
 
 
 var _laid: Node3D ## the weapon he laid beside him
@@ -126,6 +137,9 @@ func _arrange() -> void:
 	for n in models:
 		var m: Node3D = models[n]
 		if is_instance_valid(_laid):
+			m.visible = false
+			continue
+		if laid_aside:
 			m.visible = false
 			continue
 		var in_fist: bool = n == held and not _hands_free
@@ -196,35 +210,14 @@ func left_fist() -> Vector3:
 	return left.global_position
 
 
-## The arrow on the string while he draws, 0 to 1; below 0 there is none.
-func nock(k: float) -> void:
-	var b: Node3D = models.bow
-	arrow.visible = k >= 0.0 and b.visible
-	if not b.visible:
-		return
-	if k < 0.0 or b.get_parent() != left:
-		SliceGoods.pull(b, Vector3.INF)
-		arrow.visible = false
-		return
-	var from := fist()
-	var to := left_fist()
-	var at: Vector3 = b.global_transform.affine_inverse() * from
-	if Vector2(at.x, at.y).length() > 0.3: # his hand is still on its way to the string
-		SliceGoods.pull(b, Vector3.INF)
-		arrow.visible = false
-		return
-	SliceGoods.pull(b, at)
-	arrow.global_transform = Transform3D(Basis(Quaternion(Vector3.UP, (to - from).normalized())), from)
-
-
 func fist() -> Vector3:
 	return (hand.global_transform * grip).origin
 
 
 func tick(dt: float) -> void:
 	for p in _points:
-		p[2] += dt
-	while not _points.is_empty() and _points[0][2] > FADE:
+		p[2] += dt * (1.0 if trail_on else 1.35) # once the blow is over it hurries away
+	while not _points.is_empty() and _points[0][2] > _lasts():
 		_points.pop_front()
 	if _cord:
 		# the sling hangs from his fist, or whirls round it
@@ -246,6 +239,14 @@ func _sample() -> void:
 
 
 func _mark() -> void:
+	var what := "limb" if trail_limb else held
+	var gold := what == "gada"
+	if what != _band and BANDS.has(what):
+		_points.clear()
+		_band = what
+		_gold = gold
+		trail_colour = BANDS[what][0]
+		_ribbon.material_override = SliceGoldArc.paint(BANDS[what][1], trail_colour)
 	var a: Vector3
 	var b: Vector3
 	if trail_limb:
@@ -255,7 +256,7 @@ func _mark() -> void:
 	elif models.has(held):
 		var x: Transform3D = models[held].global_transform
 		var e: Array = EDGE[held]
-		a = x * Vector3(0, e[0], 0)
+		a = x * Vector3(0, e[0] if not gold else lerpf(0.34, 0.0, clampf(trail_glow - 0.6, 0.0, 1.0)), 0)
 		b = x * Vector3(0, e[1], 0)
 	elif held == "fists":
 		a = hand.global_position
@@ -264,7 +265,20 @@ func _mark() -> void:
 		return
 	if not _points.is_empty() and (_points[-1][1] as Vector3).distance_to(b) < 0.02:
 		return
-	_points.append([a, b, 0.0, (sk.global_transform * sk.get_bone_global_pose(_shoulder if not trail_limb else _hip)).origin])
+	var far := 0.0
+	if not _points.is_empty():
+		_way = b - (_points[-1][1] as Vector3)
+		far = _points[-1][4] + _way.length()
+	_points.append([a, b, 0.0, (sk.global_transform * sk.get_bone_global_pose(_shoulder if not trail_limb else _hip)).origin, far])
+
+
+func _lasts() -> float:
+	return FADE if not _gold else 0.15 + 0.07 * trail_glow
+
+
+## The way his weapon flies at this moment; sparks go with it.
+func way() -> Vector3:
+	return _way.normalized() if trail_on and _way.length() > 0.01 else Vector3.ZERO
 
 
 ## A thin crescent behind the edge: clear where the weapon is now, down to
@@ -273,26 +287,53 @@ func _mark() -> void:
 func _draw_ribbon() -> void:
 	_mesh.clear_surfaces()
 	var n := _points.size()
-	if n < 2:
+	if n < 2 or not is_inside_tree(): # his body was changed for another
 		return
 	_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
 	var much: float = 1.0 if trail_limb else CLEAR.get(held, 1.0)
 	var before: Array = []
+	var cam := get_viewport().get_camera_3d()
+	var lean := Vector3.ZERO
+	var eye := cam.global_position if cam else Vector3.ZERO
 	for i in n - 1:
-		for k in (9 if i == n - 2 else 8):
-			var f := k / 8.0
+		var steps := clampi(ceili((_points[i][1] as Vector3).distance_to(_points[i + 1][1]) / 0.07), 1, 8) # as many as the curve needs
+		for k in (steps + 1 if i == n - 2 else steps):
+			var f := float(k) / steps
 			var mid: Vector3 = (_points[i][3] as Vector3).lerp(_points[i + 1][3], f)
 			var tip := _round(_points[i][1], _points[i][3], _points[i + 1][1], _points[i + 1][3], f)
 			var base := _round(_points[i][0], _points[i][3], _points[i + 1][0], _points[i + 1][3], f)
-			var life := 1.0 - clampf(lerpf(_points[i][2], _points[i + 1][2], f) / FADE, 0.0, 1.0)
-			var row := [mid + tip, mid + tip.lerp(base, 0.2 + 0.75 * life), life * much]
+			var life := 1.0 - clampf(lerpf(_points[i][2], _points[i + 1][2], f) / _lasts(), 0.0, 1.0)
+			var row := [mid + tip, mid + tip.lerp(base, 0.4 + 0.6 * life if _gold else 0.2 + 0.75 * life), life * much, lerpf(_points[i][4], _points[i + 1][4], f)]
+			if _gold and not before.is_empty():
+				var plain: Vector3 = row[1] - row[0]
+				lean = lean.lerp(_towards(plain, row[0] - before[0], row[0], eye, before[1] - before[0]) - plain, 0.18) # little by little, or there is a step in it
+				row[1] = row[0] + plain + lean
 			if not before.is_empty():
 				for v in [[before, 1], [before, 0], [row, 0], [before, 1], [row, 0], [row, 1]]:
 					_mesh.surface_set_color(Color(trail_colour, v[0][2]))
-					_mesh.surface_set_uv(Vector2(1.0 - v[1], 0))
+					_mesh.surface_set_uv(Vector2(1.0 - v[1], v[0][3]))
 					_mesh.surface_add_vertex(v[0][v[1]])
 			before = row
 	_mesh.surface_end()
+
+
+## A band seen edge on would be a mere line (every blow straight ahead, from the play
+## camera): it turns its broad side a little towards the eye.
+static func _towards(across: Vector3, along: Vector3, at: Vector3, eye: Vector3, last: Vector3) -> Vector3:
+	var flat := across.cross(along)
+	var view := eye - at
+	if view.length() < 0.1:
+		return across
+	var shows := absf(flat.normalized().dot(view.normalized())) if flat.length() > 0.2 * across.length() * along.length() else 0.0
+	if shows > 0.35:
+		return across
+	var turned := along.cross(view)
+	if turned.length() < 0.00001:
+		return across
+	turned = turned.normalized() * across.length() * 0.75
+	if turned.dot(last) < 0.0: # never over to the other side: that would be a kink
+		turned = -turned
+	return across.lerp(turned, 1.0 - shows / 0.35)
 
 
 ## From a to b as an arm goes: round the shoulder, not straight across.

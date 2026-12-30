@@ -16,6 +16,7 @@ var options: Array = []
 var on_press := Callable()
 var part := 0 ## keys: 0 keyboard and mouse, 1 gamepad
 var waiting := false
+var warn := "" ## keys: said in place of the words while it waits, when the button pressed is taken
 var _drag := false
 var _lit := 0.0
 
@@ -136,7 +137,11 @@ func _draw() -> void:
 		SliceUi.draw_line(self, Vector2(18, 25), words, SliceUi.title_font(), 26, ink.lerp(SliceUi.RED, _lit))
 		SliceUi.draw_line(self, Vector2(18, 53), more, f, 20, SliceUi.INK_SOFT)
 	else:
-		SliceUi.draw_line(self, Vector2(18, y), words, f, 24 if kind != "keys" else 22, ink)
+		var say := warn if warn != "" else words
+		var big := 24 if kind != "keys" else 22
+		while kind == "keys" and big > 14 and SliceUi.line_width(say, f, big) > _mid() - 30.0:
+			big -= 1
+		SliceUi.draw_line(self, Vector2(18, y), say, f, big, SliceUi.RED if warn != "" else ink)
 	var x0 := _mid()
 	match kind:
 		"slider":

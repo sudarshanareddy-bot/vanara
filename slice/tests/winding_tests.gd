@@ -10,8 +10,7 @@ var _done := {}
 
 func run(tests: Node, lv: SliceLevel) -> void:
 	var h := lv.hero
-	SliceGodFx.frost(lv, [[h.position, 1.0, 0.0, Vector3.ZERO]])
-	SliceGodFx.shell(h, 1.0, 1.0)
+	SliceDownpour.clod(h, 1.0)
 	for k in ["club", "hammer", "bow"]:
 		if h.arsenal.has_method("draw") and SliceMoves.KIT.has(k):
 			h.arsenal.draw(k)
@@ -38,7 +37,7 @@ func _gallery(lv: SliceLevel) -> void:
 		put.call("tall_" + k, SliceGrounds._tall(k, 7.0, r))
 	for k in ["arrows", "wheel", "shield", "ribs", "shards", "kelp"]:
 		put.call("low_" + k, SliceGrounds._low(k, r))
-	for k in ["sandalwood", "pool", "pool_ice", "thread", "seal", "gold_leaf", "wedge", "sledge", "post", "lances", "meal", "flower", "sack", "jar", "water", "honey", "chest", "block", "weight", "timber", "flame", "turtle", "squirrel", "nest", "eyrie", "chick", "child", "cage", "thorns", "chain", "banner", "black_banner", "mortar", "brazier", "altar", "herb", "jewel", "chudamani", "snare", "diya", "drum", "chariot", "arrows", "boat", "wreck", "plate", "stone", "rock"]:
+	for k in ["sandalwood", "pool", "pool_burnt", "dry_spring", "pit", "pit_full", "thread", "seal", "gold_leaf", "wedge", "sledge", "post", "lances", "meal", "flower", "sack", "jar", "water", "honey", "chest", "block", "weight", "timber", "flame", "turtle", "squirrel", "nest", "eyrie", "chick", "child", "cage", "thorns", "chain", "banner", "black_banner", "mortar", "brazier", "altar", "herb", "jewel", "chudamani", "snare", "diya", "drum", "chariot", "arrows", "boat", "wreck", "plate", "stone", "rock"]:
 		put.call("prop_" + k, SliceProps.make(k))
 	for k in ["mango", "coconut", "banana", "bamboo", "softwood", "hardwood", "rope", "sap", "leaf", "neem", "lotus", "stone", "iron"]:
 		put.call("good_" + k, SliceGoods.make(k))

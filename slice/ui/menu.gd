@@ -4,21 +4,14 @@ extends CanvasLayer
 ## the page after the last fight. main (slice_main.gd) keeps the settings and
 ## starts or stops the game; this only shows pages and asks it to.
 
-const CHAPTERS := [ ## its place, its name, what happens in it
-	["Prologue", "The Grove of Lamps", "Ravana has carried Sita away. His spy hunts everyone who saw it, and the hunt leads into Kishkindha, the kingdom of the vanaras."],
-	["Chapter 1", "The Kingdom of Kishkindha", "Rama comes to the vanaras for help. It costs Angada his father, and it gives him a place in the search for Sita."],
-	["Chapter 2", "The Search for Sita", "Angada leads his band into the unknown south. They have one month to find her."],
-	["Chapter 3", "The Edge of the Sea", "Hanuman leaps for Lanka. Angada must keep the others alive until he returns."],
-	["Chapter 4", "The Bridge to Lanka", "A hundred yojanas of sea lie between Rama and Sita. The vanaras will build a road across it."],
-	["Chapter 5", "The War of Lanka", "Angada carries one last offer of peace to Ravana. Then the gates open."],
-	["Chapter 6", "The Road Home", "The war is won. What it broke must be mended, and everyone must be brought home."],
-]
 const MOVES := [
 	["Move", [
 		["[move]", "Walk and run"],
 		["[s_jump]", "Jump; again in the air for a double jump"],
+		["[s_parry]", "Parry when his weapon flashes, then strike. Hold: block"],
 		["[s_dodge]", "Dodge: nothing can hit you. Climbing: let go"],
-		["[move]", "Walk into a tree, cliff or ruin to climb it"],
+		["[s_jump]", "Run at a tree: leap to its top, then on to the marked tree"],
+		["[move]", "Walk into a cliff or ruin to climb it"],
 		["[s_hang]", "Hang by your tail; swing, then jump to fly off"],
 	]],
 	["Fight", [
@@ -30,13 +23,14 @@ const MOVES := [
 		["[s_interact]", "Finish a dazed enemy; tear out a young palm"],
 		["[s_power]", "Bhakti Wave, for four petals of the lotus"],
 		["[s_shield]", "Rama Nama shield, from Bhakti 2"],
+		["[s_gift]", "A god's power. Controller: hold it to aim, tap it for the nearest target"],
+		["[s_lock]", "Controller: keep your eye on one enemy"],
 		["[s_ally]", "Companions: attack. No enemy near: wait, or follow"],
 		["[s_interact]", "Help up a companion who is down"],
 		["[s_interact]", "Let an enemy go who has given up"],
 	]],
 	["Weapons", [
-		["[s_wheel]", "Hold: choose. Tap: back to the last one"],
-		["[wheel]", "Next weapon"],
+		["[s_wheel]", "Hold: choose. Tap: another weapon"],
 		["[s_heavy]", "Spear: throw it. Walk over it to pick it up"],
 		["[s_heavy]", "Sling: hold for a far, hard shot"],
 	]],
@@ -68,6 +62,8 @@ var _first: Control
 var _tab := 0
 var _tabs: Array = []
 var _waits: SliceRow
+var _asked := "" ## a button that is taken: pressed a second time, the two change places
+var _squeezed := "" ## a trigger or stick that has not been let go since it was taken for a press
 var _map_rest := 0.0 ## where the list of steps on the map page ends
 var _scroll: ScrollContainer
 var _quiet := 0.0
@@ -124,7 +120,7 @@ func _open(name_: String, back: Callable, shade := 0.0) -> void:
 	_root.add_child(veil)
 	var foot := Control.new()
 	foot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	SliceUi.pin(foot, Control.PRESET_BOTTOM_LEFT, Vector2(100, -58), Vector2(900, 40))
+	SliceUi.pin(foot, Control.PRESET_BOTTOM_LEFT, Vector2(88 if name_ == "journey" else 100, -54), Vector2(900, 40))
 	foot.draw.connect(func():
 		var t := "" if page in ["moves", "credits", "map", "wait"] else "[code:%s]  Choose      " % ("b:0" if SliceKeys.pad else "k:%d" % KEY_ENTER)
 		if _back.is_valid():
@@ -133,7 +129,10 @@ func _open(name_: String, back: Callable, shade := 0.0) -> void:
 			t += "      Drag to move, wheel to zoom" if not SliceKeys.pad else "      Sticks move, triggers zoom"
 		if _tabs.size() > 1:
 			var pair := ["b:9", "b:10"] if SliceKeys.pad else ["k:%d" % KEY_Q, "k:%d" % KEY_E]
-			t += "      [code:%s] [code:%s]  %s" % [pair[0], pair[1], "Change chapter" if page == "journey" else "Change page"]
+			t += "      [code:%s] [code:%s]  %s" % [pair[0], pair[1], "Chapter" if page == "journey" else "Change page"]
+		if page == "journey" and foot.get_viewport_rect().size.x > 0.0:
+			var how := "Right stick moves the map, triggers zoom" if SliceKeys.pad else "Drag the map, wheel to zoom"
+			SliceUi.draw_line(foot, Vector2(foot.get_viewport_rect().size.x * 0.5 - 88.0 - SliceUi.line_width(how, SliceUi.body_font(), 19) * 0.5, 20), how, SliceUi.body_font(), 19, SliceUi.IVORY, 5)
 		SliceUi.draw_line(foot, Vector2(0, 20), t, SliceUi.body_font(), 21, SliceUi.IVORY, 5))
 	foot.add_to_group("shows_buttons")
 	_root.add_child(foot)
@@ -295,7 +294,7 @@ func title() -> void:
 	if on:
 		items = [["Continue", main.begin_from.bind("continue"), "", false, ""], ["New game", anew.bind("start", "prologue"), "", false, "Start the story from its first level."]]
 	elif SliceCampaign.begun():
-		items = [["Continue", main.begin_from.bind("start", now), "", false, _numbered(now, SliceCampaign.title(now))]]
+		items = [["Continue", main.begin_from.bind("start", now), "", false, _named(now, SliceCampaign.title(now))]]
 	else:
 		items = [["Play", main.begin_from.bind("start", "prologue"), "", false, "The story begins in a burning grove."]]
 	if PolyGame.on and not PolyGame.old_land(): # the whole journey needs no level to try things in
@@ -303,8 +302,9 @@ func title() -> void:
 	_column(items + [
 		["Levels", journey, "", false, "Choose a level to play."],
 		["Powers playground", main.begin_from.bind("start", "playground"), "", false, "Every power of the gods, no waiting, and enemies on nine kinds of ground."],
+		["Level builder", levels.bind(title), "", false, "Build levels and boss battles of your own, and play them."],
 		["Settings", settings.bind(title), "", false, "Buttons, picture, sound and text size."],
-		["More", more.bind(title), "", false, "How to play, the stories, the level editor, credits."],
+		["More", more.bind(title), "", false, "How to play, the stories, credits."],
 		["Quit", func(): get_tree().quit(), "", false, "Leave the game. Your progress is saved."],
 	], Vector2(100, (330 if not on else 318) * k), 380.0)
 	if on:
@@ -350,7 +350,6 @@ func more(back: Callable) -> void:
 	]
 	if back == title:
 		list += [
-			["Level editor", levels.bind(home), "", false, "Build a level of your own, with mouse and keyboard."],
 			["Credits", credits.bind(home), "", false, "Who made this game."],
 		]
 	else:
@@ -361,19 +360,19 @@ func more(back: Callable) -> void:
 
 # ------------------------------------------------------------------ the levels (level_page.gd)
 func journey(at := -1) -> void:
-	_open("journey", title, 0.35)
+	_open("journey", title)
 	SliceLevelPage.new().build(self, at)
 
 
 ## Where he is: the level, the last lamp, how long he has played.
-## "Level 7: Four Months of Rain"
-func _numbered(id: String, title_: String) -> String:
-	return "%s: %s" % [SliceCampaign.called(id), title_] if SliceCampaign.count(id) > 0 else title_
+## "Chapter 3: Four Months of Rain"
+func _named(id: String, title_: String) -> String:
+	return "%s: %s" % [SliceChapters.called(SliceChapters.of(id)), title_] if SliceCampaign.has(id) else title_
 
 
 func _stands() -> String:
 	var r := SliceSave.fit(main.level.progress.run(), SliceProgress.RUN)
-	return "%s\n%s   ·   %s played" % [_numbered(r.level, SlicePlan.open(r.level).title), r.place, clock(r.time)]
+	return "%s\n%s   ·   %s played" % [_named(r.level, SlicePlan.open(r.level).title), r.place, clock(r.time)]
 
 
 static func clock(secs: float) -> String:
@@ -389,7 +388,7 @@ func anew(place: String, level := "") -> void:
 	var on := SlicePlan.open(pr.run().level)
 	var to := SlicePlan.open(level if level != "" else "prologue")
 	var new_game := page == "title"
-	var back: Callable = title if new_game else journey.bind(maxi(0, int(to.d.chapter)))
+	var back: Callable = title if new_game else journey.bind(maxi(1, int(to.d.chapter)))
 	_open("anew", back, 0.35)
 	_heading("Start a new game?" if new_game else "Start this level over?" if to.id == on.id else "Play another level?", "", 96)
 	var box := _sheet(100.0, 190.0, 620.0, 300.0)
@@ -449,7 +448,7 @@ func moves(back: Callable) -> void:
 func chart(back: Callable) -> void:
 	_open("map", back, 0.55)
 	main.hud.set_play_visible(false)
-	_heading("Map", _numbered(main.level.plan.id, main.level.plan.title), 34.0)
+	_heading("Map", _named(main.level.plan.id, main.level.plan.title), 34.0)
 	var side := Control.new()
 	side.set_anchors_preset(Control.PRESET_LEFT_WIDE)
 	side.offset_left = 102
@@ -564,6 +563,9 @@ func _settings_page(box: VBoxContainer, i: int) -> void:
 		return r
 	match i:
 		0:
+			box.add_child(SliceRow.make("head", "How hard it is"))
+			put.call("choice", "Difficulty", "difficulty", SliceDifficulty.KINDS.map(func(k): return k.name))
+			box.add_child(SliceRow.make("note", "How hard enemies hit, how much they endure, and how much time you have to parry. Change it whenever you like."))
 			box.add_child(SliceRow.make("head", "Help while you play"))
 			put.call("choice", "Teach me the moves as I play", "hints", ["No", "Yes"])
 			put.call("choice", "Button hints on screen", "buttons", ["Hidden", "Shown"])
@@ -580,50 +582,80 @@ func _settings_page(box: VBoxContainer, i: int) -> void:
 			put.call("choice", "Camera shake on heavy hits", "shake", ["Off", "On"])
 			put.call("choice", "Lightning flashes", "flashes", ["Off", "On"])
 		1:
-			box.add_child(SliceRow.make("note", "Choose a move, then press its new button. If another move has that button, the two change places."))
+			_layout_row(box, false)
+			_layout_row(box, true)
+			box.add_child(SliceRow.make("note", "Every layout remembers what you change in it, so you can go back and forth between them."))
+			box.add_child(SliceRow.make("head", "Change a button"))
+			box.add_child(SliceRow.make("note", "Choose a move, then press its new button. %s leaves it as it was." % ("Menu" if SliceKeys.pad else "Esc")))
 			for a in SliceKeys.ACTIONS:
 				if not a[4]:
 					continue
 				var r := SliceRow.make("keys", a[1], a[0])
+				r.part = 1 if SliceKeys.pad else 0
 				r.on_press = _wait_for.bind(r)
 				box.add_child(r)
-			var reset := SliceRow.make("go", "Restore the original buttons")
+			var reset := SliceRow.make("go", "Restore the original buttons of these two layouts")
 			reset.on_press = func():
-				SliceKeys.reset()
-				main.save_settings()
-				for r in box.get_children():
-					r.queue_redraw()
+				SliceKeys.restore()
+				_new_buttons(box)
 			box.add_child(reset)
 		2:
 			put.call("choice", "Display", "fullscreen", ["Windowed", "Full screen"])
-			put.call("choice", "Quality", "quality", ["Low, fastest", "Medium", "High"])
-			box.add_child(SliceRow.make("note", "The density of the plants changes the next time you start the game."))
+			put.call("choice", "Graphics", "quality", ["Low, fastest", "Medium", "High"])
+			box.add_child(SliceRow.make("note", "Low is for weaker computers. The number of plants changes when the next level opens, the rest at once."))
+			put.call("slider", "Camera distance", "camera")
+			box.add_child(SliceRow.make("note", "50 is the usual distance. Lower is closer to Angada, higher shows more of the land."))
 			put.call("choice", "Show frames per second", "fps", ["No", "Yes"])
 		3:
 			put.call("slider", "Master volume", "master")
 			put.call("slider", "Music", "music")
 			put.call("slider", "Effects", "effects")
 		4:
+			_layout_row(box, true)
 			box.add_child(SlicePadPage.new())
-			put.call("choice", "Vibration on hits", "vibration", ["Off", "On"])
+			put.call("choice", "Vibration", "vibration", ["Off", "Gentle", "Normal", "Strong"])
 			put.call("choice", "Stick dead zone", "dead_zone", ["Small", "Normal", "Large"])
+			put.call("slider", "Right stick speed when aiming", "aim_speed")
+			put.call("choice", "Right stick up and down", "aim_invert", ["Normal", "Turned over"])
 			box.add_child(SliceRow.make("note", "Change any button under Buttons. A drifting stick needs a larger dead zone."))
 
 
+## Choosing among the ready-made layouts (SliceKeys.LAYOUTS).
+func _layout_row(box: VBoxContainer, on_pad: bool) -> void:
+	var kind := "pad" if on_pad else "kb"
+	var r := SliceRow.make("choice", "Controller layout" if on_pad else "Keyboard and mouse layout", SliceKeys.slot[kind], SliceKeys.LAYOUTS[kind].map(func(l): return l.name))
+	r.changed.connect(func(n: int):
+		SliceKeys.choose(n, on_pad)
+		_new_buttons(box))
+	box.add_child(r)
+
+
+func _new_buttons(box: Control) -> void:
+	main.save_settings()
+	get_tree().call_group("shows_buttons", "queue_redraw")
+	for q in box.get_children():
+		q.queue_redraw()
+
+
 func _wait_for(r: SliceRow) -> void:
-	if r.part == 1 and r.value.begins_with("s_weapon") and SliceKeys.bound(r.value, true) == "":
-		pass # the pad uses the wheel, but may have a button too
 	_waits = r
+	_asked = ""
+	_squeezed = ""
 	r.waiting = true
 	r.add_to_group("menu_waits")
 	_quiet = 0.25
 
 
-## The next button pressed becomes the new one. Esc or Start leaves it as it was.
+## The next button pressed becomes the new one. If another move has it, the
+## row says which, and the same button once more makes the two change places. Esc or Start leaves it as it was.
 func _catch(ev: InputEvent) -> void:
 	if ev is InputEventMouseMotion:
 		return
 	get_viewport().set_input_as_handled()
+	if _squeezed != "" and ev is InputEventJoypadMotion and ev.axis == int(_squeezed.substr(2).left(-1)):
+		if absf(ev.axis_value) < 0.3:
+			_squeezed = ""
+		return
 	if _quiet > 0.0:
 		return
 	var out: bool = ev is InputEventKey and ev.pressed and ev.physical_keycode == KEY_ESCAPE or ev is InputEventJoypadButton and ev.pressed and ev.button_index == JOY_BUTTON_START
@@ -631,11 +663,20 @@ func _catch(ev: InputEvent) -> void:
 	if not out and code == "":
 		return
 	if code != "":
-		if SliceKeys.rebind(_waits.value, code, _waits.part == 1) == "no":
+		var p := SliceKeys.plan(_waits.value, code, _waits.part == 1)
+		if p.has("no") or not p.with.is_empty() and _asked != code:
+			_asked = "" if p.has("no") else code
+			_squeezed = code if code.begins_with("a:") else ""
+			_waits.warn = p.no + " Press another." if p.has("no") else "%s %s it. Press again to swap." % [" and ".join(p.with.map(SliceKeys.title)), "has" if p.with.size() == 1 else "have"]
+			_waits.queue_redraw()
+			tick_sound()
 			return
+		SliceKeys.rebind(_waits.value, code, _waits.part == 1)
 		main.save_settings()
+		get_tree().call_group("shows_buttons", "queue_redraw")
 		press_sound()
 	var r := _waits
+	r.warn = ""
 	r.waiting = false
 	r.remove_from_group("menu_waits")
 	for q in r.get_parent().get_children():
@@ -710,7 +751,7 @@ func leaf(id: String) -> void:
 func pause() -> void:
 	_open("pause", main.toggle_pause, 0.35)
 	_heading("Paused", "", 96)
-	var last := ["Main menu", "Your progress is saved."] if not SliceDesk.trying else ["Main menu", ""] if SliceDesk.only_play else ["Back to the editor", ""]
+	var last := ["Main menu", "Your progress is saved."] if not SliceDesk.trying else ["Main menu", ""] if SliceDesk.only_play else ["Back to building", ""]
 	_column([
 		["Resume", main.toggle_pause, "", false, "Back to the game."],
 		["Map", chart.bind(pause), SliceKeys.words("s_map"), false, "Where you are and where to go."],
@@ -718,13 +759,34 @@ func pause() -> void:
 		["Bhakti", bhakti.bind(pause), "", false, "Your good deeds and blessings."],
 		["Settings", settings.bind(pause), "", false, "Buttons, picture, sound and text size."],
 		["More", more.bind(pause), "", false, "How to play, the stories, feedback."],
-		["Return to the last lamp", main.last_light, "", false, "Go back to the last lamp you lit."],
+		["Try things here", ground, "", false, "The boss, day or night, start afresh, the gallery."] if main.level.playground else ["Return to the last lamp", main.last_light, "", false, "Go back to the last lamp you lit."],
 		[last[0], main.leave, "", false, last[1]],
 	], Vector2(100, 196), 440.0)
 	var o: Array = main.level.objectives.list
 	if not o.is_empty(): # what he was doing, for whoever comes back after a while
 		var now := SliceUi.label(_root, "Now:  " + SliceUi.plain(o[0].goal), SliceUi.title_font(), 30, SliceUi.GOLD, 6)
 		now.position = Vector2(104, 158)
+	_go()
+
+
+## What the keys T, Y, N, P and Backspace do in the playground, for whoever holds a gamepad.
+func ground() -> void:
+	_open("ground", pause, 0.35)
+	_heading("Powers playground")
+	var pg: SlicePlayground = main.level.playground
+	var go := func(what: Callable) -> Callable: return func():
+		main.toggle_pause()
+		what.call()
+	var items := [
+		["Where to try this power", go.call(func(): pg.go_to(SlicePlayground.SPOT[pg.lv.gifts.now()])), "", false, "Takes you to a place made for the power you hold."],
+		["The camp under the trees", go.call(func(): pg.go_to(SlicePlayground.GROVE)), "", false, "Leap from crown to crown and drop on the guards."],
+		["The boss", go.call(pg.to_boss), "", false, "Mahaparshva waits in the ring."],
+		["Day or night", go.call(pg.turn_night), "", false, ""],
+		["Start afresh", go.call(pg.afresh), "", false, "Everything as it was."],
+	]
+	if pg.gallery:
+		items.append(["Gallery of every character", go.call(func(): pg.go_to(SlicePlaygroundGallery.ENTRY)), "", false, ""])
+	_column(items, Vector2(100, 196), 440.0)
 	_go()
 
 
@@ -770,7 +832,7 @@ func finished(stats: Dictionary) -> void:
 		box.add_child(row)
 	var next := SliceCampaign.after(main.level.plan.id) if not SliceDesk.trying else ""
 	var on: Array = [["Next: " + SliceCampaign.title(next), main.begin_from.bind("start", next)]] if next != "" else []
-	_column(on + [["Main menu" if not SliceDesk.trying else "Main menu" if SliceDesk.only_play else "Back to the editor", main.leave], ["Credits", credits.bind(finished.bind(stats))]], Vector2(100, 200), 600.0)
+	_column(on + [["Main menu" if not SliceDesk.trying else "Main menu" if SliceDesk.only_play else "Back to building", main.leave], ["Credits", credits.bind(finished.bind(stats))]], Vector2(100, 200), 600.0)
 	# he may still be jumping about: that must not choose anything
 	var first := _first
 	get_tree().create_timer(0.9).timeout.connect(func():
@@ -779,9 +841,12 @@ func finished(stats: Dictionary) -> void:
 
 
 # ------------------------------------------------------------------ the level editor's list
+var _doomed := "" ## the level that goes when it is asked for once more
+
+
 func levels(back: Callable) -> void:
 	_open("levels", back)
-	_heading("Level editor", "Make levels of your own, with mouse and keyboard")
+	_heading("Level builder", "Make levels of your own, with mouse and keyboard")
 	_column([["A new level", main.edit.bind("")], ["Back", back]], Vector2(100, 200), 380.0)
 	var box := _sheet(540.0, 150.0, 90.0)
 	var own := []
@@ -800,6 +865,20 @@ func levels(back: Callable) -> void:
 			var play := SliceRow.make("go", "      Play it")
 			play.on_press = main.edit.bind(p.id, true)
 			box.add_child(play)
+			var again := SliceRow.make("go", "      Copy it")
+			again.on_press = func():
+				SliceDesk.copy(p.id)
+				levels(back)
+			box.add_child(again)
+		var gone := SliceRow.make("go", "      Delete it", null, [], "" if _doomed != p.id else "Press again to delete it")
+		gone.on_press = func():
+			if _doomed == p.id:
+				SliceDesk.discard(p.id)
+				_doomed = ""
+			else:
+				_doomed = p.id
+			levels(back)
+		box.add_child(gone)
 	box.add_child(SliceRow.make("head", "The game's levels"))
 	for p: SlicePlan in games:
 		var r := SliceRow.make("go", p.title, null, [], "Edit a copy. The original stays as it is")

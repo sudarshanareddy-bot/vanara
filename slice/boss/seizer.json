@@ -1,6 +1,6 @@
 {
- "about": "Simhika in Valmiki (Sundara Kanda 1): she seizes Hanuman by his shadow. Chhayagrahi means shadow seizer.",
- "script": "lord",
+ "about": "Simhika in Valmiki's Ramayana (Sundara Kanda 1): she seizes Hanuman by his shadow. Chhayagrahi means shadow seizer.",
+ "script": "arts",
  "name": "Chhayagrahi, the Shadow Seizer",
  "intro": "Whoever crosses her sea loses his shadow first, and then his life.",
  "hp": 3400,
@@ -32,9 +32,8 @@
    "opener": "seize",
    "moves": {
     "claw": 4,
-    "seize": 5,
-    "spout": 4,
-    "slam": 3
+    "seize": 6,
+    "spout": 4
    }
   },
   {
@@ -47,22 +46,21 @@
    "opener": "rain",
    "moves": {
     "claw": 3,
-    "seize": 5,
+    "seize": 6,
     "rain": 4,
-    "dive": 4,
-    "slam": 3
+    "dive": 4
    },
    "says": "The sea rises behind her",
    "guard": {
     "share": 0.3,
     "by": [
-     "varuna",
-     "ice",
+     "agni",
+     "fire",
      "heavy"
     ],
     "secs": 8,
-    "says": "Her own sea holds her fast! Strike!",
-    "hint": "The sea closes over every wound. Freeze it"
+    "says": "The shadows burn off her! Strike!",
+    "hint": "Shadows close over every wound. Let her reach for you with a fire between you both"
    }
   },
   {
@@ -84,13 +82,13 @@
    "guard": {
     "share": 0.25,
     "by": [
-     "varuna",
-     "ice",
+     "agni",
+     "fire",
      "heavy"
     ],
     "secs": 7,
-    "says": "The ice holds her! Strike!",
-    "hint": "The sea heals her. Freeze it"
+    "says": "The light holds her! Strike!",
+    "hint": "The shadows heal her. Bring the fire back"
    }
   }
  ],
@@ -146,28 +144,28 @@
    "tired": 1.3
   },
   "seize": {
-   "kind": "pull",
-   "near": 3.0,
+   "kind": "seize",
+   "near": 2.5,
    "far": 40.0,
-   "wind": 0.9,
+   "wind": 1.1,
    "last": 3.6,
    "force": 4.2,
    "dmg": 22,
-   "every": 13,
-   "open": 2.29,
-   "says": "She has your shadow! Hide it behind a pillar"
+   "every": 10,
+   "open": 2.82,
+   "says": "She reaches for your shadow! Keep a fire between you and her"
   },
   "seize2": {
-   "kind": "pull",
-   "near": 3.0,
+   "kind": "seize",
+   "near": 2.5,
    "far": 40.0,
-   "wind": 0.9,
+   "wind": 1.1,
    "last": 3.6,
    "force": 5.0,
    "dmg": 24,
-   "every": 11,
-   "open": 2.29,
-   "says": "She has your shadow! Hide it behind a pillar"
+   "every": 9,
+   "open": 2.82,
+   "says": "Your shadow! Put a fire between you and her"
   },
   "spout": {
    "kind": "lanes",
@@ -201,15 +199,6 @@
    "dmg": 16,
    "every": 8
   },
-  "slam": {
-   "kind": "slam",
-   "near": 0,
-   "far": 8.0,
-   "wind": 1.15,
-   "radius": 4.4,
-   "dmg": 31,
-   "open": 2.46
-  },
   "dive": {
    "kind": "step",
    "near": 3.0,
@@ -238,8 +227,7 @@
     "arc": 150,
     "range": 4.2,
     "dmg": 14
-   },
-   "then": "slam"
+   }
   }
  },
  "arena": {
@@ -272,6 +260,8 @@
   "smoke_height": 1.7
  },
  "wall": "spray",
+ "fires": 5,
+ "lit": 2,
  "last": "Then go... son of light... the way is open...",
  "she": true
 }

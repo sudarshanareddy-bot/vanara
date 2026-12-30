@@ -7,7 +7,7 @@
 	"intro": "A hundred yojanas of sea lie before them. The vanaras are tearing up mountains to fill it.",
 	"number": 53,
 	"chapter": 4,
-	"source": "Valmiki, Yuddha Kanda 22, and a side story",
+	"source": "Valmiki's Ramayana, Yuddha Kanda 22, and a side story",
 	"goal": "Bring stones for the bridge",
 	"seed": 153,
 	"realm": "quarry",
@@ -156,7 +156,7 @@
 			"entry": [-4, 66],
 			"after": "t_rubble",
 			"main": true,
-			"done": {"title": "The shrine stands", "lore": "There is a lamp in it again, for the first time in a hundred years."},
+			"done": {"title": "The shrine stands", "lore": "There is a lamp in it again, for the first time in a hundred years. Nala kneels before the house of his father."},
 			"items": [[-17, 49], [-9, 64], [9, 76], [15, 78]],
 			"to": [[-1.6, 67.6]],
 			"site": [-4, 70.6],
@@ -172,31 +172,16 @@
 			]
 		},
 		{
-			"type": "gift",
-			"id": "builder",
-			"title": "The Builder of the Gods",
-			"kicker": "CHAPTER FOUR",
-			"goal": "Pray at the mended shrine",
-			"area": [1, 67, 5],
-			"entry": [1, 64.6],
-			"after": "mend",
-			"main": true,
-			"done": {"title": "Vishvakarma's hand", "lore": "Where you point, the stone rises. Nala goes down upon his knees before his father's gift."},
-			"gives": "vishvakarma",
-			"says": "You were in haste, and no eye was watching, and you rebuilt my house. Hold out your hands, son of Vali. I made the palaces of the gods. Now the stone shall hear you.",
-			"clear": [[-4, 66, 8]]
-		},
-		{
 			"type": "fight",
 			"id": "test",
-			"title": "The Stone Obeys",
+			"title": "Raiders at the Quarry",
 			"kicker": "CHAPTER FOUR",
-			"goal": "Raise stone walls against the rakshasas",
+			"goal": "Defeat the raiders",
 			"area": [12, 78, 9],
 			"entry": [12, 78],
-			"after": "builder",
+			"after": "mend",
 			"main": true,
-			"done": {"title": "They break upon the stone", "lore": "The mountain itself is fighting for Rama."},
+			"done": {"title": "The quarry is safe", "lore": "The mountain itself is fighting for Rama."},
 			"guards": [
 				{"kind": "warrior", "at": [14.7, 82.7]},
 				{"kind": "brute", "at": [17.4, 78.0]},
@@ -205,7 +190,7 @@
 				{"kind": "brute", "at": [6.6, 78.0]},
 				{"kind": "scout", "at": [9.3, 82.7]}
 			],
-			"intro": "Raiders have come to break the bridge before it is begun. Hold up your hands, as the Builder told you.",
+			"intro": "Raiders have come to break the bridge before it is begun.",
 			"clear": [[12, 78, 10]]
 		}
 	],

@@ -6,7 +6,7 @@
 				"picture": "hanuman",
 				"from": [0.5, 0.5, 0.6],
 				"to": [0.5, 0.45, 0.9],
-				"tag": "Valmiki, Kishkindha Kanda 48",
+				"tag": "Valmiki's Ramayana, Kishkindha Kanda 48",
 				"says": "They searched the Vindhya mountains, cave by cave and ravine by ravine. Laghu tied a knot in a cord for every day that passed. Twenty knots, and no one had seen Sita."
 			}
 		]
@@ -14,7 +14,7 @@
 	"cast": {
 		"laghu": [{"when": ["!said:knots"], "at": [1.6, 1.6], "yaw": 225}],
 		"jambavan": [{"when": ["!said:knots"], "at": [-2.4, 2.2], "yaw": 133}],
-		"nila": [{"when": ["done:guard_fire", "!done:agni"], "at": [0, 69], "yaw": 256}]
+		"nila": [{"when": ["done:guard_well", "!done:varuna"], "at": [0, 69], "yaw": 256}]
 	},
 	"talks": [
 		{
@@ -36,7 +36,7 @@
 						[
 							"Can such a curse be lifted?",
 							"jambavan",
-							"Not by our hands. But one god enters every house, even a cursed one. Light the hearth, and he will come."
+							"Not by our hands. But the sage had a well, and Varuna, lord of the waters, hears whoever opens one. Clear it, and he will come."
 						]
 					]
 				]
@@ -44,5 +44,5 @@
 			"calls": "My prince, look at the trees. Even the birds have left this place."
 		}
 	],
-	"earned": [{"card": "kandu", "when": ["said:knots"]}]
+	"earned": [{"card": "kandu", "when": ["said:knots"]}, {"card": "varuna", "when": ["done:varuna"]}]
 }

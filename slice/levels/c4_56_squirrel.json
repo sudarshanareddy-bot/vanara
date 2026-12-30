@@ -149,14 +149,14 @@
 		{
 			"type": "gift",
 			"id": "hold",
-			"title": "The Ocean Gives Thanks",
+			"title": "Thanks to Saagara",
 			"kicker": "CHAPTER FOUR",
-			"goal": "Give thanks to the Ocean",
+			"goal": "Give thanks to Saagara, the Ocean",
 			"area": [2, 55, 5],
 			"entry": [2, 52.6],
 			"after": "t_stripes",
 			"main": true,
-			"done": {"title": "The Ocean's Hold", "lore": "One drop of the sea hangs above your palm, round and shining like a pearl."},
+			"done": {"title": "Saagara's ocean", "lore": "One drop of the sea hangs above your palm, round and shining like a pearl."},
 			"gives": "ocean",
 			"says": "You bear a great burden, son of Vali, and still you stooped to bear theirs. Take one drop of me. Whatever it touches I will hold up for you, as I hold up the bridge.",
 			"clear": [[2, 60, 9]]
@@ -181,14 +181,14 @@
 		{
 			"type": "fight",
 			"id": "try",
-			"title": "The Ocean's Grip",
+			"title": "Saagara's Grip",
 			"kicker": "CHAPTER FOUR",
-			"goal": "Defeat the raiders with the Ocean's Hold",
+			"goal": "Defeat the raiders with Saagara's ocean",
 			"area": [-2, 108, 9],
 			"entry": [-2, 108],
 			"after": "parting",
 			"main": true,
-			"done": {"title": "The sea holds them", "lore": "They hang helpless in the air. Then the Ocean lets them fall."},
+			"done": {"title": "The sea holds them", "lore": "They hang helpless in the air. Then Saagara lets them fall."},
 			"guards": [
 				{"kind": "warrior", "at": [0.7, 112.7]},
 				{"kind": "brute", "at": [3.4, 108.0]},
@@ -197,7 +197,7 @@
 				{"kind": "brute", "at": [-7.4, 108.0]},
 				{"kind": "archer", "at": [-4.7, 112.7]}
 			],
-			"intro": "Raiders have come in with the tide. The Ocean will hold them, if you ask it.",
+			"intro": "Raiders have come in with the tide. Saagara, the Ocean, will hold them if you ask him.",
 			"clear": [[-2, 108, 10]]
 		}
 	],

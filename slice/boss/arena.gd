@@ -29,11 +29,12 @@ var entrance: SliceEntrance ## a film of his own, if he has one
 func build(lv: Node3D, p: Dictionary, at: Vector3, r: float) -> void:
 	level = lv
 	plan = p.arena
-	var own := SliceGrounds.of(level.plan.boss.file)
+	var place: String = level.plan.boss.get("ground", "")
+	var own := SliceGrounds.of(place if place != "" else level.plan.boss.file)
 	look = own.get("wall", p.get("wall", "embers"))
 	centre = Vector3(at.x, lv.height_at(at.x, at.z), at.z)
 	ring_r = r
-	for q in own.get("at", plan.pillars):
+	for q in own.get("at", plan.pillars).slice(0, int(level.plan.boss.get("pillars", 99))):
 		_raise_pillar([q[0] + at.x, q[1] + at.z] + q.slice(2), own.get("pillar", "drum")) # the file counts from the middle of his ground
 	SliceGrounds.dress(self, own, level, centre, ring_r)
 
@@ -62,6 +63,15 @@ func _raise_pillar(q: Array, kind := "drum") -> void:
 		m.position.y = (y0 + y1) * 0.5
 		m.rotation.y = d[3]
 		node.add_child(m)
+	if kind in ["trunk", "banyan"]: # a tree is not climbed: he leaps on top of it
+		var seat := SliceWorld.Perch.new()
+		seat.top = Vector3(q[0], mine[1].y1, q[1])
+		seat.foot = node.position
+		seat.wide = 0.6
+		seat.kind = "stump"
+		level.world.add_perch(seat)
+		for b in mine:
+			b.seat = seat
 	pillars.append({"node": node, "boxes": mine, "at": node.position, "turn": node.rotation, "hurt": 0, "top": mine[-1].y1, "down": false})
 
 
@@ -96,6 +106,10 @@ func struck(box) -> void:
 			tw.tween_property(n, "quaternion", Quaternion(axis, 0.07) * Quaternion(n.basis.get_rotation_quaternion()), 0.12)
 			return
 		p.down = true
+		if p.boxes[0].seat:
+			p.boxes[0].seat.closed = true
+			if level.hero.mover.perch == p.boxes[0].seat:
+				level.hero.mover.leave_perch()
 		for b in p.boxes:
 			level.world.boxes.erase(b)
 		var h: SliceHero = level.hero
@@ -119,6 +133,8 @@ func _mend() -> void:
 		p.node.rotation = p.turn
 		if p.down:
 			p.down = false
+			if p.boxes[0].seat:
+				p.boxes[0].seat.closed = false
 			level.world.boxes.append_array(p.boxes)
 
 

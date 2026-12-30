@@ -42,7 +42,7 @@ func _all() -> void:
 	var d := plan.d
 	if plan.trouble != "":
 		return _tell(true, plan.trouble)
-	if d.trail.is_empty():
+	if d.trail.is_empty() and lv.plan.roads.is_empty():
 		_tell(false, "There is no trail yet. Paths and clearings keep the jungle open where people walk and fight")
 	_reach("The start", d.start)
 	for l in d.lamps:
@@ -85,12 +85,49 @@ func _all() -> void:
 			_tell(true, "%s stands in two places. Take one away" % name_, at)
 		here[l.who] = true
 		_reach(name_, at)
+	_pieces(d)
 	if plan.boss.is_empty() and not plan.d.playground and not lv.missions.any(func(m): return m.d.main):
 		_tell(true, "Nothing ends this level: mark a step as \"must be done\", or give it a boss")
 	if not plan.boss.is_empty():
 		_reach("The boss", plan.boss.at)
 	if d.lamps.is_empty() and lv.missions.size() + d.camps.size() > 2:
 		_tell(false, "There is no lamp shrine. After a fall he goes back to the start or the last step")
+
+
+## Pieces that open each other, and the powers they need.
+func _pieces(d: Dictionary) -> void:
+	const BY := {"sunstone": "surya", "veil": "surya", "spring": "surya", "mill": "vayu", "smoke": "vayu", "boat": "vayu", "pillar": "indra", "basin": "varuna", "bed": "varuna", "root": "varuna", "bay": "ocean", "beast": "ocean"}
+	var opened := {}
+	var names := {}
+	for x in d.pieces + d.camps + d.tasks + d.extras:
+		if x is Dictionary:
+			names[x.get("id", "")] = true
+			for to in x.get("opens", []):
+				opened[to] = true
+	for to in opened:
+		if not names.has(to):
+			_tell(true, "Something opens \"%s\", and there is no such thing" % to)
+	for p in d.pieces:
+		var says := SliceThings._piece_name(p)
+		if p.kind != "beast" and not _on_land(p.at):
+			_tell(true, "%s lies outside the land" % says, p.at)
+		if p.kind in ["gate", "door"] and not opened.has(p.id):
+			_tell(false, "Nothing opens this: %s. Choose a plate, a lever or a camp, press Opens, and click it" % says, p.at)
+		if p.kind in ["plate", "lever", "sunstone", "pillar", "mill"] and p.get("opens", []).is_empty():
+			_tell(false, "This opens nothing: %s" % says, p.at)
+		if d.gift is String and d.gift != "" and BY.has(p.kind) and BY[p.kind] != d.gift:
+			_tell(true, "%s needs %s, and this level gives him %s" % [says, SliceGifts.title(BY[p.kind]), SliceGifts.title(d.gift)], p.at)
+		if p.kind == "fire" and not p.lit and not opened.has(p.id) and d.gift is String and d.gift != "" and d.gift != "agni" and not p.get("opens", []).is_empty():
+			_tell(true, "%s must be lit with Agni's fire, and this level gives him %s" % [says, SliceGifts.title(d.gift)], p.at)
+		if p.kind == "beast" and not d.pieces.any(func(q): return q.kind == "bay" and Vector2(p.at[0] - q.at[0], p.at[1] - q.at[1]).length() < maxf(q.far, q.wide)):
+			_tell(true, "The chained beast lies in no bay, so the sea never leaves it. Place a bay on the shore before it", p.at)
+		if p.kind == "boat":
+			for q in [p.at, p.to]:
+				if lv.height_at(q[0], q[1]) > SliceCountry.WATER - 0.3:
+					_tell(true, "The boat does not lie in water at one of its ends", q)
+	for s in d.tasks:
+		if s is Dictionary and s.type == "solve" and not opened.has(s.id):
+			_tell(true, "Nothing leads to the step \"%s\", so it can never be done. Choose a piece, press Opens, and click the step" % s.get("title", ""), s.entry)
 
 
 func _sky(s: Dictionary, seen: Dictionary) -> void:
@@ -102,7 +139,7 @@ func _sky(s: Dictionary, seen: Dictionary) -> void:
 				_tell(true, "The sky asks for \"%s\", and there is no such %s" % [word, pair[2]])
 	for c in s.changes:
 		var id: String = c.get("after", "") if c.get("after", "") != "" else c.get("at", "")
-		if id == "" or id != "boss" and not seen.has(id):
+		if id == "" or id != "boss" and not seen.has(id) and not lv.plan.d.extras.any(func(x): return x.get("id", "") == id):
 			_tell(true, "A change of the sky waits for \"%s\", and there is no such thing" % id)
 
 
@@ -134,6 +171,14 @@ func _guard(what: String, g: Dictionary) -> void:
 		_reach(what, p)
 
 
+## Does he have this god's power in the level?
+func _power(what: String, god: String, at: Array) -> void:
+	var g: Variant = lv.plan.d.gift
+	var lent := lv.missions.any(func(m): return m.d.type == "gift" and m.d.gives == god)
+	if g is String and g != "" and g != god and not lent:
+		_tell(true, "%s needs %s, and this level gives him %s" % [what, SliceGifts.title(god), SliceGifts.title(g)], at)
+
+
 func _task(m: SliceTask, seen: Dictionary) -> void:
 	var d := m.d
 	var what := "The step \"%s\"" % (d.title if d.title != "" else m.id)
@@ -145,10 +190,43 @@ func _task(m: SliceTask, seen: Dictionary) -> void:
 	for g in d.guards:
 		_guard("A guard of " + what.substr(0, 1).to_lower() + what.substr(1), g)
 	match d.type:
+		"carry":
+			for p in d.items:
+				_reach("Something to lift in " + what.to_lower(), p)
+			for p in d.to:
+				_reach("A place in " + what.to_lower(), p)
+			if d.items.size() < d.to.size() and not d.more:
+				_tell(true, "%s has fewer things than places" % what, d.entry)
+		"alike":
+			for r in d.rounds:
+				for p in r.at:
+					_reach("Somebody in " + what.to_lower(), p)
+		"line":
+			_reach("One end of " + what.to_lower(), d.from)
+			_reach("The other end of " + what.to_lower(), d.to)
+		"remedy":
+			for p in d.hurt:
+				_reach("A wounded one in " + what.to_lower(), p)
+			for p in d.plants:
+				_reach("A herb of " + what.to_lower(), [p[1], p[2]])
+		"surge":
+			if lv.sea == null:
+				_tell(true, "%s needs the sea: choose a sea under Land, Sea" % what, d.at)
+			_power(what, "ocean", d.at)
+		"span":
+			if d.gaps.any(func(g): return g > 7.0):
+				_power(what, d.god, d.at)
+		"flight":
+			if d.rings.size() < 2:
+				_tell(true, "%s needs at least two rings" % what, d.entry)
 		"fight":
 			if d.guards.is_empty():
 				_tell(true, "%s has nobody to fight" % what, d.entry)
 		"marks":
+			if d.by != "" and d.by != "blow":
+				_power(what, d.by, d.entry)
+			if d.what in ["dolphin", "boat"] and lv.sea == null:
+				_tell(true, "%s needs the sea: choose a sea under Land, Sea" % what, d.entry)
 			if d.marks.is_empty():
 				_tell(true, "%s has nothing to touch" % what, d.entry)
 			for p in d.marks:

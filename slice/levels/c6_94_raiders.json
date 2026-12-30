@@ -7,8 +7,9 @@
 	"intro": "Ravana is dead, but some of his captains have fled into the hills with the treasures of a hundred cities.",
 	"number": 94,
 	"chapter": 6,
-	"source": "Side story, and Valmiki, Uttara Kanda 15",
+	"source": "Side story, and Valmiki's Ramayana, Uttara Kanda 15",
 	"goal": "Recover the stolen treasures",
+	"gift": ["ashvins", "indra", "vayu", "varuna", "surya", "agni", "ocean", "garuda", "vishvakarma"],
 	"seed": 194,
 	"realm": "hills",
 	"start": [0, 0],
@@ -145,18 +146,16 @@
 			"clear": [[-2, 66, 8]]
 		},
 		{
-			"type": "gift",
+			"type": "talk",
 			"id": "kubera",
 			"title": "The Lord of Treasures",
 			"kicker": "CHAPTER SIX",
-			"goal": "Give thanks",
+			"goal": "Listen to the lord of treasures",
 			"area": [12, 83, 5],
-			"entry": [12, 80.6],
 			"after": "treasure",
 			"main": true,
 			"done": {"title": "Kubera's chariot", "lore": "It is made of flowers and gold, and it waits for you like a living thing."},
-			"gives": "kubera",
-			"says": "All this my brother took from me, and you give it back without asking for a reward. I am Kubera. Take my chariot, Pushpaka, for this one evening. It goes where your heart goes.",
+			"lines": [["Kubera", "All this my brother took from me, and you give it back without asking for a reward. I am Kubera.", 6.0], ["Kubera", "Take my chariot, Pushpaka, for this one evening. It goes where your heart goes.", 6.0]],
 			"clear": [[12, 80, 9]]
 		}
 	],

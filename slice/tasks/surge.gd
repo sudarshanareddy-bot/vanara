@@ -5,7 +5,7 @@ extends SliceTask
 ## sides: he walks over the bed between two banks of water, until it closes.
 ##   at: [x, z], yaw: where the way begins and which way it runs (degrees).
 ##   arms: [[metres along the way, half as wide as its bed], ...]; the level's
-##   "channels" (made by kit.py) dig them into the land.
+##   "channels" (made by kit.py) dig them into the land; with digs: true it digs them itself.
 ##   ends_at: metres; without it a little past the last arm.
 ##   near: metres to either side of the way within which it counts; 0: everywhere.
 
@@ -20,7 +20,7 @@ var _pull := 0.0
 
 
 func first() -> Dictionary:
-	return {"goal": "Go through the sea", "at": [0, 0], "yaw": 0.0, "arms": [[11.0, 4.0]], "ends_at": 0.0, "near": 0.0}
+	return {"goal": "Go through the sea", "at": [0, 0], "yaw": 0.0, "arms": [[11.0, 4.0]], "ends_at": 0.0, "near": 0.0, "digs": false}
 
 
 func _along(m: float, aside := 0.0) -> Vector3:
@@ -117,7 +117,7 @@ func tick(dt: float) -> bool:
 	elif lv.sea and lv.sea.dry(h.position.x, h.position.z) and h.position.y < SliceWorld.WATER:
 		_spray(h, dt)
 	if lv.sea and lv.sea.gap(1.0) < 0.5 and (h.mover.grounded() or h.mover.state == "swim"):
-		lv.tip = "[s_gift]  The Ocean opens the water before you" if lv.gifts.ready_share() >= 1.0 else "The sea has closed. In a moment the Ocean will hear you again"
+		lv.tip = "[s_gift]  Saagara opens the water before you" if lv.gifts.ready_share() >= 1.0 else "The sea has closed. In a moment Saagara will hear you again"
 	return true
 
 

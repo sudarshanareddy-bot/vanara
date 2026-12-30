@@ -11,12 +11,16 @@ const HIS_OWN := 1 << 18 ## the light layer that only Angada is on
 
 
 static func wear(hero: SliceHero) -> MeshInstance3D:
+	if hero.bird: # he has another body altogether
+		return null
 	for m in hero.meshes:
 		m.visible = false
 	for m in SliceActor._all(hero.model, "MeshInstance3D"):
 		if m.name == "ShadowBody":
 			m.visible = false
-	var out := body(hero.skel, "res://slice/poly/cast/angada_empty.json" if PolyGame.on else DATA)
+	var card := SliceCharacters.of(hero.me.body)
+	var made := PolyGame.on and SliceCharacters.has_model(hero.me.body)
+	var out := body(hero.skel, "res://slice/poly/cast/%s.json" % card.body if PolyGame.on else DATA)
 	# behind a trunk or a pillar he glows through, as the first Angada did
 	var glow := ShaderMaterial.new()
 	glow.shader = load("res://slice/angada_outline.gdshader")
@@ -29,6 +33,8 @@ static func wear(hero: SliceHero) -> MeshInstance3D:
 			m.rim_tint = 0.35
 		out.set_surface_override_material(i, m)
 	_mace(hero)
+	if made:
+		PolySecondHand.give(hero)
 	if PolyGame.on: # his own warm light from above; it falls on nobody else and not on the ground
 		out.layers |= HIS_OWN
 		var lamp := OmniLight3D.new()
@@ -38,6 +44,7 @@ static func wear(hero: SliceHero) -> MeshInstance3D:
 		lamp.light_specular = 0.6
 		lamp.omni_range = 4.5
 		lamp.position = Vector3(0, 3.3, 0)
+		lamp.set_meta("his_light", true)
 		hero.add_child(lamp)
 	return out
 

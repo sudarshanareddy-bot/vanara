@@ -1,0 +1,2390 @@
+{
+	"about": "Made by tools/builder_levels/house_of_the_sun.py. Nine power levels, number 1.",
+	"format": 1,
+	"name": "The House of the Sun",
+	"kicker": "SURYA, GOD OF THE SUN",
+	"intro": "A stream runs black, and an old temple inside a hill has forgotten the light.",
+	"goal": "Bring the light back into the hill",
+	"chapter": -1,
+	"source": "Side story",
+	"gift": "surya",
+	"realm": "cave",
+	"land_look": {
+		"haze": 0.0
+	},
+	"seed": 41,
+	"land": {
+		"middle": [
+			0,
+			88
+		],
+		"half": [
+			24,
+			104
+		]
+	},
+	"start": [
+		0,
+		-3
+	],
+	"trail": [
+		[
+			0,
+			-4,
+			0,
+			24,
+			9
+		],
+		[
+			0,
+			24,
+			0,
+			34,
+			6
+		],
+		[
+			0,
+			34,
+			0,
+			58,
+			8
+		],
+		[
+			0,
+			58,
+			0,
+			84,
+			17
+		],
+		[
+			0,
+			84,
+			0,
+			110,
+			11
+		],
+		[
+			0,
+			110,
+			0,
+			136,
+			18
+		],
+		[
+			0,
+			137,
+			0,
+			156,
+			11
+		],
+		[
+			0,
+			156,
+			0,
+			190,
+			10
+		]
+	],
+	"shape": [
+		{
+			"do": "cliff",
+			"wide": 1.8,
+			"high": 4.0,
+			"way": [
+				[
+					-5.1,
+					84
+				],
+				[
+					-26,
+					84
+				]
+			]
+		},
+		{
+			"do": "cliff",
+			"wide": 1.8,
+			"high": 4.0,
+			"way": [
+				[
+					5.1,
+					84
+				],
+				[
+					26,
+					84
+				]
+			]
+		},
+		{
+			"do": "cliff",
+			"wide": 1.8,
+			"high": 4.0,
+			"way": [
+				[
+					-5.1,
+					137
+				],
+				[
+					-26,
+					137
+				]
+			]
+		},
+		{
+			"do": "cliff",
+			"wide": 1.8,
+			"high": 4.0,
+			"way": [
+				[
+					5.1,
+					137
+				],
+				[
+					26,
+					137
+				]
+			]
+		}
+	],
+	"sky": {
+		"time": "cave",
+		"weather": "clear",
+		"changes": [
+			{
+				"at": "stone1",
+				"time": "night"
+			},
+			{
+				"after": "stone1",
+				"time": "cave"
+			},
+			{
+				"at": "stones",
+				"time": "night"
+			},
+			{
+				"after": "stones",
+				"time": "first_light"
+			},
+			{
+				"after": "clear_water",
+				"time": "morning"
+			}
+		],
+		"own": {
+			"light": 1.45,
+			"warm": 0.3,
+			"mist": -0.2
+		}
+	},
+	"pieces": [
+		{
+			"kind": "spring",
+			"id": "pool1",
+			"at": [
+				3.5,
+				9.5
+			],
+			"opens": [
+				"first_light"
+			],
+			"stay": -1
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				6.0,
+				44.0
+			],
+			"yaw": 0,
+			"wide": 0.84,
+			"deep": 28.04,
+			"high": 13.0,
+			"up": 0.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				-4.0,
+				44.0
+			],
+			"yaw": 0,
+			"wide": 0.84,
+			"deep": 28.04,
+			"high": 13.0,
+			"up": 0.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				1.0,
+				44.0
+			],
+			"yaw": 0,
+			"wide": 10.84,
+			"deep": 28.04,
+			"high": 0.6,
+			"up": 13.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				-2.8,
+				30.5
+			],
+			"yaw": 0,
+			"wide": 1.64,
+			"deep": 1.04,
+			"high": 4.0,
+			"up": 0.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				3.8,
+				30.5
+			],
+			"yaw": 0,
+			"wide": 3.64,
+			"deep": 1.04,
+			"high": 4.0,
+			"up": 0.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				0.1,
+				30.5
+			],
+			"yaw": 0,
+			"wide": 5.04,
+			"deep": 1.04,
+			"high": 9.0,
+			"up": 4.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				-3.0,
+				30.5
+			],
+			"yaw": 0,
+			"wide": 1.24,
+			"deep": 1.04,
+			"high": 9.0,
+			"up": 4.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				4.1,
+				30.5
+			],
+			"yaw": 0,
+			"wide": 3.04,
+			"deep": 1.04,
+			"high": 9.0,
+			"up": 4.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				-2.8,
+				57.5
+			],
+			"yaw": 0,
+			"wide": 1.64,
+			"deep": 1.04,
+			"high": 4.0,
+			"up": 0.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				3.8,
+				57.5
+			],
+			"yaw": 0,
+			"wide": 3.64,
+			"deep": 1.04,
+			"high": 4.0,
+			"up": 0.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				0.1,
+				57.5
+			],
+			"yaw": 0,
+			"wide": 5.04,
+			"deep": 1.04,
+			"high": 9.0,
+			"up": 4.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				-3.0,
+				57.5
+			],
+			"yaw": 0,
+			"wide": 1.24,
+			"deep": 1.04,
+			"high": 9.0,
+			"up": 4.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				4.1,
+				57.5
+			],
+			"yaw": 0,
+			"wide": 3.04,
+			"deep": 1.04,
+			"high": 9.0,
+			"up": 4.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				0.1,
+				38.5
+			],
+			"yaw": 0,
+			"wide": 5.04,
+			"deep": 1.04,
+			"high": 5.6,
+			"up": 0.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				-3.0,
+				38.5
+			],
+			"yaw": 0,
+			"wide": 1.24,
+			"deep": 1.04,
+			"high": 5.6,
+			"up": 0.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				4.1,
+				38.5
+			],
+			"yaw": 0,
+			"wide": 3.04,
+			"deep": 1.04,
+			"high": 5.6,
+			"up": 0.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				0.1,
+				34.5
+			],
+			"yaw": 0,
+			"wide": 5.04,
+			"deep": 1.84,
+			"high": 0.4,
+			"up": 1.7
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				0.1,
+				36.3
+			],
+			"yaw": 0,
+			"wide": 5.04,
+			"deep": 1.44,
+			"high": 0.4,
+			"up": 3.7
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				0.1,
+				42.0
+			],
+			"yaw": 0,
+			"wide": 5.04,
+			"deep": 2.04,
+			"high": 0.4,
+			"up": 2.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				0.1,
+				45.3
+			],
+			"yaw": 0,
+			"wide": 5.04,
+			"deep": 1.84,
+			"high": 0.4,
+			"up": 4.1
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				0.1,
+				42.1
+			],
+			"yaw": 0,
+			"wide": 5.04,
+			"deep": 1.84,
+			"high": 0.4,
+			"up": 6.2
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				0.1,
+				47.0
+			],
+			"yaw": 0,
+			"wide": 5.04,
+			"deep": 4.04,
+			"high": 0.4,
+			"up": 8.2
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				0.1,
+				49.5
+			],
+			"yaw": 0,
+			"wide": 5.04,
+			"deep": 1.04,
+			"high": 9.9,
+			"up": 3.1
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				-3.0,
+				49.5
+			],
+			"yaw": 0,
+			"wide": 1.24,
+			"deep": 1.04,
+			"high": 9.9,
+			"up": 3.1
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				4.1,
+				49.5
+			],
+			"yaw": 0,
+			"wide": 3.04,
+			"deep": 1.04,
+			"high": 9.9,
+			"up": 3.1
+		},
+		{
+			"kind": "veil",
+			"id": "veil1",
+			"at": [
+				0.9,
+				49.5
+			],
+			"yaw": 0,
+			"wide": 8.4,
+			"stay": -1
+		},
+		{
+			"kind": "spring",
+			"id": "pool2",
+			"at": [
+				0,
+				53.6
+			],
+			"opens": [
+				"shaft"
+			],
+			"stay": -1
+		},
+		{
+			"kind": "fire",
+			"id": "",
+			"at": [
+				4.2,
+				32.2
+			],
+			"look": "torch",
+			"lit": true
+		},
+		{
+			"kind": "fire",
+			"id": "",
+			"at": [
+				4.2,
+				43.7
+			],
+			"look": "torch",
+			"lit": true
+		},
+		{
+			"kind": "fire",
+			"id": "",
+			"at": [
+				4.2,
+				55.9
+			],
+			"look": "torch",
+			"lit": true
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				-1.15,
+				66.0
+			],
+			"yaw": 0,
+			"wide": 12.54,
+			"deep": 0.44,
+			"high": 5.0,
+			"up": 0.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				7.15,
+				66.0
+			],
+			"yaw": 0,
+			"wide": 0.54,
+			"deep": 0.44,
+			"high": 5.0,
+			"up": 0.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				-7.2,
+				71.6
+			],
+			"yaw": 0,
+			"wide": 0.44,
+			"deep": 10.84,
+			"high": 5.0,
+			"up": 0.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				7.2,
+				67.4
+			],
+			"yaw": 0,
+			"wide": 0.44,
+			"deep": 2.44,
+			"high": 5.0,
+			"up": 0.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				1.0,
+				68.4
+			],
+			"yaw": 0,
+			"wide": 12.04,
+			"deep": 0.44,
+			"high": 5.0,
+			"up": 0.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				-4.8,
+				72.8
+			],
+			"yaw": 0,
+			"wide": 0.44,
+			"deep": 8.44,
+			"high": 5.0,
+			"up": 0.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				-6.0,
+				76.8
+			],
+			"yaw": 0,
+			"wide": 2.04,
+			"deep": 0.44,
+			"high": 5.0,
+			"up": 0.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				6.0,
+				66.0
+			],
+			"yaw": 0,
+			"wide": 1.84,
+			"deep": 0.44,
+			"high": 0.9,
+			"up": 0.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				6.0,
+				66.0
+			],
+			"yaw": 0,
+			"wide": 1.84,
+			"deep": 0.44,
+			"high": 3.3,
+			"up": 1.7
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				0.0,
+				66.0
+			],
+			"yaw": 0,
+			"wide": 14.84,
+			"deep": 0.44,
+			"high": 2.6,
+			"up": 5.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				-7.2,
+				71.6
+			],
+			"yaw": 0,
+			"wide": 0.44,
+			"deep": 10.84,
+			"high": 2.6,
+			"up": 5.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				7.2,
+				67.4
+			],
+			"yaw": 0,
+			"wide": 0.44,
+			"deep": 2.44,
+			"high": 2.6,
+			"up": 5.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				1.0,
+				68.4
+			],
+			"yaw": 0,
+			"wide": 12.04,
+			"deep": 0.44,
+			"high": 2.6,
+			"up": 5.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				-4.8,
+				72.8
+			],
+			"yaw": 0,
+			"wide": 0.44,
+			"deep": 8.44,
+			"high": 2.6,
+			"up": 5.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				-6.0,
+				76.8
+			],
+			"yaw": 0,
+			"wide": 2.04,
+			"deep": 0.44,
+			"high": 2.6,
+			"up": 5.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				0.0,
+				67.2
+			],
+			"yaw": 0,
+			"wide": 14.84,
+			"deep": 2.84,
+			"high": 0.5,
+			"up": 7.6
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				-6.0,
+				72.8
+			],
+			"yaw": 0,
+			"wide": 2.84,
+			"deep": 8.44,
+			"high": 0.5,
+			"up": 7.6
+		},
+		{
+			"kind": "mirror",
+			"id": "m1",
+			"at": [
+				6,
+				67.2
+			],
+			"yaw": 135,
+			"step": 45
+		},
+		{
+			"kind": "mirror",
+			"id": "m2",
+			"at": [
+				-6,
+				67.2
+			],
+			"yaw": 225,
+			"step": 45
+		},
+		{
+			"kind": "sunstone",
+			"id": "sun1",
+			"at": [
+				-6,
+				75.4
+			],
+			"opens": [
+				"spring",
+				"stone1",
+				"door1"
+			],
+			"stay": -1
+		},
+		{
+			"kind": "door",
+			"id": "door1",
+			"at": [
+				0,
+				84
+			],
+			"yaw": 0,
+			"wide": 4,
+			"stay": -1
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				-10.2,
+				120.5
+			],
+			"yaw": 0,
+			"wide": 0.44,
+			"deep": 9.84,
+			"high": 5.0,
+			"up": 0.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				-5.45,
+				115.8
+			],
+			"yaw": 0,
+			"wide": 9.14,
+			"deep": 0.44,
+			"high": 5.0,
+			"up": 0.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				5.65,
+				115.8
+			],
+			"yaw": 0,
+			"wide": 9.54,
+			"deep": 0.44,
+			"high": 5.0,
+			"up": 0.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				10.2,
+				121.2
+			],
+			"yaw": 0,
+			"wide": 0.44,
+			"deep": 10.44,
+			"high": 5.0,
+			"up": 0.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				0.0,
+				118.2
+			],
+			"yaw": 0,
+			"wide": 16.04,
+			"deep": 0.44,
+			"high": 5.0,
+			"up": 0.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				-7.8,
+				120.7
+			],
+			"yaw": 0,
+			"wide": 0.44,
+			"deep": 4.64,
+			"high": 5.0,
+			"up": 0.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				7.8,
+				122.4
+			],
+			"yaw": 0,
+			"wide": 0.44,
+			"deep": 8.04,
+			"high": 5.0,
+			"up": 0.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				-3.1,
+				122.8
+			],
+			"yaw": 0,
+			"wide": 9.04,
+			"deep": 0.44,
+			"high": 5.0,
+			"up": 0.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				1.2,
+				127.5
+			],
+			"yaw": 0,
+			"wide": 0.44,
+			"deep": 9.04,
+			"high": 5.0,
+			"up": 0.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				-5.5,
+				125.2
+			],
+			"yaw": 0,
+			"wide": 9.04,
+			"deep": 0.44,
+			"high": 5.0,
+			"up": 0.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				-1.2,
+				128.7
+			],
+			"yaw": 0,
+			"wide": 0.44,
+			"deep": 6.64,
+			"high": 5.0,
+			"up": 0.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				9.0,
+				126.2
+			],
+			"yaw": 0,
+			"wide": 2.04,
+			"deep": 0.44,
+			"high": 5.0,
+			"up": 0.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				0.0,
+				131.8
+			],
+			"yaw": 0,
+			"wide": 2.04,
+			"deep": 0.44,
+			"high": 5.0,
+			"up": 0.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				0.0,
+				115.8
+			],
+			"yaw": 0,
+			"wide": 1.84,
+			"deep": 0.44,
+			"high": 0.9,
+			"up": 0.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				0.0,
+				115.8
+			],
+			"yaw": 0,
+			"wide": 1.84,
+			"deep": 0.44,
+			"high": 3.3,
+			"up": 1.7
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				0.0,
+				115.8
+			],
+			"yaw": 0,
+			"wide": 20.84,
+			"deep": 0.44,
+			"high": 2.6,
+			"up": 5.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				-10.2,
+				120.7
+			],
+			"yaw": 0,
+			"wide": 0.44,
+			"deep": 9.44,
+			"high": 2.6,
+			"up": 5.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				10.2,
+				121.2
+			],
+			"yaw": 0,
+			"wide": 0.44,
+			"deep": 10.44,
+			"high": 2.6,
+			"up": 5.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				0.0,
+				118.2
+			],
+			"yaw": 0,
+			"wide": 16.04,
+			"deep": 0.44,
+			"high": 2.6,
+			"up": 5.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				-7.8,
+				120.7
+			],
+			"yaw": 0,
+			"wide": 0.44,
+			"deep": 4.64,
+			"high": 2.6,
+			"up": 5.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				7.8,
+				122.4
+			],
+			"yaw": 0,
+			"wide": 0.44,
+			"deep": 8.04,
+			"high": 2.6,
+			"up": 5.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				-3.1,
+				122.8
+			],
+			"yaw": 0,
+			"wide": 9.04,
+			"deep": 0.44,
+			"high": 2.6,
+			"up": 5.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				1.2,
+				127.5
+			],
+			"yaw": 0,
+			"wide": 0.44,
+			"deep": 9.04,
+			"high": 2.6,
+			"up": 5.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				-5.5,
+				125.2
+			],
+			"yaw": 0,
+			"wide": 9.04,
+			"deep": 0.44,
+			"high": 2.6,
+			"up": 5.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				-1.2,
+				128.7
+			],
+			"yaw": 0,
+			"wide": 0.44,
+			"deep": 6.64,
+			"high": 2.6,
+			"up": 5.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				9.0,
+				126.2
+			],
+			"yaw": 0,
+			"wide": 2.04,
+			"deep": 0.44,
+			"high": 2.6,
+			"up": 5.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				0.0,
+				131.8
+			],
+			"yaw": 0,
+			"wide": 2.04,
+			"deep": 0.44,
+			"high": 2.6,
+			"up": 5.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				0.0,
+				117.0
+			],
+			"yaw": 0,
+			"wide": 20.84,
+			"deep": 2.84,
+			"high": 0.5,
+			"up": 7.6
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				-9.0,
+				121.9
+			],
+			"yaw": 0,
+			"wide": 2.84,
+			"deep": 7.04,
+			"high": 0.5,
+			"up": 7.6
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				9.0,
+				122.4
+			],
+			"yaw": 0,
+			"wide": 2.84,
+			"deep": 8.04,
+			"high": 0.5,
+			"up": 7.6
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				-3.1,
+				124.0
+			],
+			"yaw": 0,
+			"wide": 9.04,
+			"deep": 2.84,
+			"high": 0.5,
+			"up": 7.6
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				0.0,
+				128.7
+			],
+			"yaw": 0,
+			"wide": 2.84,
+			"deep": 6.64,
+			"high": 0.5,
+			"up": 7.6
+		},
+		{
+			"kind": "mirror",
+			"id": "m3",
+			"at": [
+				0,
+				117
+			],
+			"yaw": 180,
+			"step": 45
+		},
+		{
+			"kind": "mirror",
+			"id": "m4",
+			"at": [
+				9,
+				117
+			],
+			"yaw": 225,
+			"step": 45
+		},
+		{
+			"kind": "mirror",
+			"id": "m5",
+			"at": [
+				-9,
+				117
+			],
+			"yaw": 180,
+			"step": 45
+		},
+		{
+			"kind": "mirror",
+			"id": "m6",
+			"at": [
+				-9,
+				124
+			],
+			"yaw": 315,
+			"step": 45
+		},
+		{
+			"kind": "mirror",
+			"id": "m7",
+			"at": [
+				0,
+				124
+			],
+			"yaw": 225,
+			"step": 45
+		},
+		{
+			"kind": "sunstone",
+			"id": "sun2",
+			"at": [
+				9,
+				125
+			],
+			"opens": [
+				"spring",
+				"stones",
+				"door2"
+			],
+			"stay": -1
+		},
+		{
+			"kind": "sunstone",
+			"id": "sun3",
+			"at": [
+				0,
+				130.6
+			],
+			"opens": [
+				"spring",
+				"stones",
+				"door2"
+			],
+			"stay": -1
+		},
+		{
+			"kind": "veil",
+			"id": "veil2",
+			"at": [
+				-4.5,
+				124
+			],
+			"yaw": 90,
+			"wide": 1.8,
+			"stay": -1
+		},
+		{
+			"kind": "door",
+			"id": "door2",
+			"at": [
+				0,
+				137
+			],
+			"yaw": 0,
+			"wide": 4,
+			"stay": -1
+		},
+		{
+			"kind": "spring",
+			"id": "spring",
+			"at": [
+				0,
+				173
+			],
+			"opens": [
+				"clear_water"
+			],
+			"stay": -1
+		},
+		{
+			"kind": "fire",
+			"id": "",
+			"at": [
+				-5.5,
+				7
+			],
+			"look": "torch",
+			"lit": true
+		},
+		{
+			"kind": "fire",
+			"id": "",
+			"at": [
+				6.5,
+				25
+			],
+			"look": "torch",
+			"lit": true
+		},
+		{
+			"kind": "fire",
+			"id": "",
+			"at": [
+				-6.5,
+				28.5
+			],
+			"look": "torch",
+			"lit": true
+		},
+		{
+			"kind": "fire",
+			"id": "",
+			"at": [
+				-13,
+				64
+			],
+			"look": "torch",
+			"lit": true
+		},
+		{
+			"kind": "fire",
+			"id": "",
+			"at": [
+				13,
+				64
+			],
+			"look": "torch",
+			"lit": true
+		},
+		{
+			"kind": "fire",
+			"id": "",
+			"at": [
+				13,
+				78
+			],
+			"look": "torch",
+			"lit": true
+		},
+		{
+			"kind": "fire",
+			"id": "",
+			"at": [
+				-12,
+				80
+			],
+			"look": "torch",
+			"lit": true
+		},
+		{
+			"kind": "fire",
+			"id": "",
+			"at": [
+				0,
+				72
+			],
+			"look": "torch",
+			"lit": true
+		},
+		{
+			"kind": "fire",
+			"id": "",
+			"at": [
+				-8,
+				93
+			],
+			"look": "torch",
+			"lit": true
+		},
+		{
+			"kind": "fire",
+			"id": "",
+			"at": [
+				8,
+				100
+			],
+			"look": "torch",
+			"lit": true
+		},
+		{
+			"kind": "fire",
+			"id": "",
+			"at": [
+				-14,
+				113
+			],
+			"look": "torch",
+			"lit": true
+		},
+		{
+			"kind": "fire",
+			"id": "",
+			"at": [
+				14,
+				113
+			],
+			"look": "torch",
+			"lit": true
+		},
+		{
+			"kind": "fire",
+			"id": "",
+			"at": [
+				13,
+				122
+			],
+			"look": "torch",
+			"lit": true
+		},
+		{
+			"kind": "fire",
+			"id": "",
+			"at": [
+				-13.5,
+				121
+			],
+			"look": "torch",
+			"lit": true
+		},
+		{
+			"kind": "fire",
+			"id": "",
+			"at": [
+				4.5,
+				121.5
+			],
+			"look": "torch",
+			"lit": true
+		},
+		{
+			"kind": "fire",
+			"id": "",
+			"at": [
+				-4.5,
+				120.4
+			],
+			"look": "torch",
+			"lit": true
+		},
+		{
+			"kind": "fire",
+			"id": "",
+			"at": [
+				6,
+				133.5
+			],
+			"look": "torch",
+			"lit": true
+		},
+		{
+			"kind": "fire",
+			"id": "",
+			"at": [
+				-7,
+				129
+			],
+			"look": "torch",
+			"lit": true
+		},
+		{
+			"kind": "fire",
+			"id": "",
+			"at": [
+				-8,
+				146
+			],
+			"look": "torch",
+			"lit": true
+		},
+		{
+			"kind": "fire",
+			"id": "",
+			"at": [
+				8,
+				151
+			],
+			"look": "torch",
+			"lit": true
+		},
+		{
+			"kind": "fire",
+			"id": "",
+			"at": [
+				3.5,
+				160
+			],
+			"look": "torch",
+			"lit": true
+		},
+		{
+			"kind": "fire",
+			"id": "",
+			"at": [
+				3.5,
+				186
+			],
+			"look": "torch",
+			"lit": true
+		}
+	],
+	"views": [
+		{
+			"look": "side",
+			"at": [
+				0,
+				44
+			],
+			"half": [
+				14.6,
+				2.2
+			],
+			"yaw": 90,
+			"shows": 31,
+			"tilt": 6,
+			"high": 5.4,
+			"line": true,
+			"follow": false,
+			"cut": true,
+			"secs": 1.2
+		},
+		{
+			"look": "above",
+			"at": [
+				0,
+				69.6
+			],
+			"half": [
+				17,
+				11.6
+			],
+			"yaw": 0,
+			"shows": 44,
+			"tilt": 87,
+			"high": 0,
+			"line": false,
+			"follow": false,
+			"cut": true,
+			"secs": 1.4
+		},
+		{
+			"look": "above",
+			"at": [
+				0,
+				121.8
+			],
+			"half": [
+				19,
+				12.6
+			],
+			"yaw": 0,
+			"shows": 47,
+			"tilt": 87,
+			"high": 0,
+			"line": false,
+			"follow": false,
+			"cut": true,
+			"secs": 1.4
+		},
+		{
+			"look": "side",
+			"at": [
+				0,
+				173
+			],
+			"half": [
+				15,
+				5
+			],
+			"yaw": 90,
+			"shows": 44,
+			"tilt": 10,
+			"high": 7,
+			"line": true,
+			"follow": false,
+			"cut": true,
+			"secs": 2.2
+		}
+	],
+	"lamps": [
+		{
+			"id": "hos_mouth",
+			"name": "The Mouth of the Hill",
+			"at": [
+				5.5,
+				1.5
+			],
+			"wake": [
+				3.4,
+				1.5
+			]
+		},
+		{
+			"id": "hos_hall",
+			"name": "The Hall of Mirrors",
+			"at": [
+				-10.5,
+				61.5
+			],
+			"wake": [
+				-8.4,
+				61.5
+			]
+		},
+		{
+			"id": "hos_great",
+			"name": "The Great Hall",
+			"at": [
+				6,
+				107
+			],
+			"wake": [
+				4,
+				107
+			]
+		},
+		{
+			"id": "hos_spring",
+			"name": "The Spring of the House",
+			"at": [
+				-6,
+				141.5
+			],
+			"wake": [
+				-4,
+				141.5
+			]
+		}
+	],
+	"folk": [
+		{
+			"who": "elder",
+			"at": [
+				-2.4,
+				2.2
+			],
+			"yaw": 200,
+			"look": "runner",
+			"tint": "d8d2c8"
+		}
+	],
+	"tasks": [
+		{
+			"type": "talk",
+			"id": "word",
+			"title": "The black stream",
+			"kicker": "THE HOUSE OF THE SUN",
+			"goal": "Speak with the elder",
+			"area": [
+				-1,
+				1.5,
+				4
+			],
+			"entry": [
+				-1,
+				1.5
+			],
+			"main": true,
+			"lines": [
+				[
+					"elder",
+					"Prince Angada. Our stream has run black for three days. The children can no longer drink.",
+					5
+				],
+				[
+					"elder",
+					"It rises in the House of the Sun, the old temple inside this hill. Rakshasas have turned its mirrors to the wall.",
+					6
+				],
+				[
+					"angada",
+					"Surya is the father of my uncle Sugriva. I will ask him for his light.",
+					5
+				],
+				[
+					"elder",
+					"Then trust it, Prince. A wall that his light goes through was never stone.",
+					5
+				]
+			]
+		},
+		{
+			"type": "solve",
+			"id": "first_light",
+			"title": "The first light",
+			"kicker": "THE HOUSE OF THE SUN",
+			"goal": "Send Surya's light onto the black pool",
+			"area": [
+				3.5,
+				9.5,
+				8
+			],
+			"entry": [
+				0.5,
+				6.5
+			],
+			"main": true,
+			"after": "word",
+			"done": {
+				"title": "The pool runs clear",
+				"lore": "But the spring that feeds it lies deep inside the hill."
+			}
+		},
+		{
+			"type": "fight",
+			"id": "mouth",
+			"title": "The watchers",
+			"kicker": "THE HOUSE OF THE SUN",
+			"goal": "Defeat the watchers of the hill",
+			"area": [
+				0,
+				21,
+				9
+			],
+			"entry": [
+				0,
+				17
+			],
+			"main": true,
+			"after": "first_light",
+			"guards": [
+				{
+					"kind": "scout",
+					"at": [
+						-3.5,
+						22
+					]
+				},
+				{
+					"kind": "scout",
+					"at": [
+						3.5,
+						23
+					]
+				},
+				{
+					"kind": "warrior",
+					"at": [
+						0,
+						26
+					]
+				},
+				{
+					"kind": "warrior",
+					"at": [
+						-5,
+						26
+					]
+				}
+			],
+			"clear": [
+				[
+					0,
+					21,
+					9
+				]
+			]
+		},
+		{
+			"type": "solve",
+			"id": "shaft",
+			"title": "The dark shaft",
+			"kicker": "THE HOUSE OF THE SUN",
+			"goal": "Find the black pool beyond the shaft",
+			"area": [
+				0,
+				44,
+				14
+			],
+			"entry": [
+				0,
+				33
+			],
+			"main": true,
+			"after": "mouth",
+			"intro": "The way ends at bare rock. Or seems to.",
+			"done": {
+				"title": "A wall that was never there",
+				"lore": "What is false cannot bear the light of the Sun."
+			}
+		},
+		{
+			"type": "solve",
+			"id": "stone1",
+			"title": "The hall of mirrors",
+			"kicker": "THE HOUSE OF THE SUN",
+			"goal": "Turn the mirrors and wake the sun stone",
+			"area": [
+				0,
+				70,
+				14
+			],
+			"entry": [
+				6,
+				62.6
+			],
+			"main": true,
+			"after": "shaft",
+			"intro": "A sun stone sleeps behind walls that only light can enter.",
+			"done": {
+				"title": "The first sun stone",
+				"lore": "Somewhere below, a great stone lid has moved a little."
+			}
+		},
+		{
+			"type": "fight",
+			"id": "shadows",
+			"title": "Those who hate the light",
+			"kicker": "THE HOUSE OF THE SUN",
+			"goal": "Defeat the ghouls",
+			"area": [
+				0,
+				97,
+				10
+			],
+			"entry": [
+				0,
+				90
+			],
+			"main": true,
+			"after": "stone1",
+			"intro": "They hunt in the dark. Light in their eyes leaves them helpless.",
+			"guards": [
+				{
+					"kind": "ghoul",
+					"at": [
+						-5,
+						97
+					]
+				},
+				{
+					"kind": "ghoul",
+					"at": [
+						5,
+						98
+					]
+				},
+				{
+					"kind": "ghoul",
+					"at": [
+						0,
+						102
+					]
+				},
+				{
+					"kind": "ghoul",
+					"at": [
+						-6.5,
+						103
+					]
+				},
+				{
+					"kind": "ghoul",
+					"at": [
+						6.5,
+						103
+					]
+				},
+				{
+					"kind": "warrior",
+					"at": [
+						-3,
+						105
+					]
+				},
+				{
+					"kind": "sorcerer",
+					"at": [
+						3,
+						105
+					]
+				}
+			],
+			"clear": [
+				[
+					0,
+					97,
+					10
+				]
+			]
+		},
+		{
+			"type": "solve",
+			"id": "stones",
+			"title": "The great hall",
+			"kicker": "THE HOUSE OF THE SUN",
+			"goal": "Wake both sun stones",
+			"area": [
+				0,
+				122,
+				15
+			],
+			"entry": [
+				0,
+				112.4
+			],
+			"main": true,
+			"after": "shadows",
+			"intro": "Five mirrors, one window, two sun stones.",
+			"done": {
+				"title": "Three stones burn",
+				"lore": "The lid over the spring slides away."
+			}
+		},
+		{
+			"type": "fight",
+			"id": "keeper",
+			"title": "The mirror breaker",
+			"kicker": "THE HOUSE OF THE SUN",
+			"goal": "Defeat the one who turned the mirrors",
+			"area": [
+				0,
+				149,
+				10
+			],
+			"entry": [
+				0,
+				142
+			],
+			"main": true,
+			"after": "stones",
+			"late": true,
+			"guards": [
+				{
+					"kind": "brute",
+					"at": [
+						0,
+						152
+					],
+					"health": 1.6
+				},
+				{
+					"kind": "archer",
+					"at": [
+						-7,
+						154
+					]
+				},
+				{
+					"kind": "scout",
+					"at": [
+						7,
+						153
+					]
+				},
+				{
+					"kind": "warrior",
+					"at": [
+						-4.5,
+						149
+					]
+				},
+				{
+					"kind": "warrior",
+					"at": [
+						4.5,
+						149
+					]
+				}
+			],
+			"clear": [
+				[
+					0,
+					149,
+					10
+				]
+			]
+		},
+		{
+			"type": "solve",
+			"id": "clear_water",
+			"title": "The spring",
+			"kicker": "THE HOUSE OF THE SUN",
+			"goal": "Bring the light to the spring",
+			"area": [
+				0,
+				173,
+				12
+			],
+			"entry": [
+				0,
+				166
+			],
+			"main": true,
+			"after": "keeper",
+			"done": {
+				"title": "The water runs clear",
+				"lore": "From the heart of the hill to the last house of the village."
+			}
+		}
+	],
+	"camps": [
+		{
+			"id": "shaft_dark",
+			"at": [
+				0,
+				44
+			],
+			"burnt": 0,
+			"guards": [
+				{
+					"kind": "ghoul",
+					"at": [
+						0,
+						42.2
+					]
+				},
+				{
+					"kind": "ghoul",
+					"at": [
+						0,
+						47
+					]
+				}
+			],
+			"beaten": "The shaft is quiet"
+		}
+	],
+	"ponds": [
+		[
+			8,
+			5.5,
+			2.2,
+			0.3
+		],
+		[
+			9,
+			12,
+			2.6,
+			0.3
+		],
+		[
+			8.2,
+			18.5,
+			2.4,
+			0.3
+		]
+	],
+	"buildings": [
+		[
+			"dripstone",
+			-11.028,
+			-7.396,
+			0.435,
+			0.814
+		],
+		[
+			"dripstone",
+			10.703,
+			-7.97,
+			0.225,
+			0.773
+		],
+		[
+			"cave_column",
+			-10.817,
+			-2.302,
+			4.961,
+			0.65
+		],
+		[
+			"cave_column",
+			12.696,
+			-0.209,
+			3.463,
+			0.759
+		],
+		[
+			"dripstone",
+			-10.663,
+			5.434,
+			1.738,
+			0.658
+		],
+		[
+			"cave_column",
+			11.58,
+			5.265,
+			1.084,
+			0.833
+		],
+		[
+			"dripstone",
+			-11.803,
+			10.191,
+			0.377,
+			0.624
+		],
+		[
+			"cave_column",
+			12.881,
+			9.71,
+			1.885,
+			0.834
+		],
+		[
+			"dripstone",
+			-11.549,
+			17.178,
+			4.194,
+			0.698
+		],
+		[
+			"dripstone",
+			12.338,
+			17.501,
+			4.377,
+			0.715
+		],
+		[
+			"dripstone",
+			-10.913,
+			21.672,
+			4.543,
+			0.661
+		],
+		[
+			"dripstone",
+			10.637,
+			22.673,
+			4.587,
+			0.829
+		],
+		[
+			"dripstone",
+			-11.598,
+			88.781,
+			3.566,
+			0.832
+		],
+		[
+			"dripstone",
+			13.44,
+			89.779,
+			2.845,
+			0.866
+		],
+		[
+			"cave_column",
+			-12.955,
+			94.589,
+			5.959,
+			0.929
+		],
+		[
+			"cave_column",
+			11.85,
+			94.675,
+			0.135,
+			0.785
+		],
+		[
+			"cave_column",
+			-10.91,
+			98.236,
+			4.609,
+			0.652
+		],
+		[
+			"cave_column",
+			11.868,
+			101.486,
+			0.483,
+			0.78
+		],
+		[
+			"dripstone",
+			-13.592,
+			107.277,
+			5.184,
+			0.711
+		],
+		[
+			"dripstone",
+			11.756,
+			107.537,
+			5.746,
+			0.66
+		],
+		[
+			"cave_column",
+			-11.312,
+			140.933,
+			2.91,
+			0.836
+		],
+		[
+			"cave_column",
+			10.514,
+			141.676,
+			2.216,
+			0.827
+		],
+		[
+			"dripstone",
+			-12.917,
+			148.062,
+			3.706,
+			0.87
+		],
+		[
+			"cave_column",
+			13.648,
+			149.12,
+			5.247,
+			0.919
+		],
+		[
+			"dripstone",
+			-11.896,
+			152.414,
+			3.806,
+			0.625
+		],
+		[
+			"cave_column",
+			11.231,
+			152.649,
+			2.04,
+			0.621
+		],
+		[
+			"pillar_carved",
+			-14.5,
+			60,
+			0.4,
+			0.95
+		],
+		[
+			"pillar_carved",
+			14.5,
+			60,
+			0.4,
+			0.95
+		],
+		[
+			"pillar_carved",
+			14.5,
+			80,
+			0.4,
+			0.95
+		],
+		[
+			"pillar_carved",
+			-14.5,
+			80,
+			0.4,
+			0.95
+		],
+		[
+			"pillar_carved",
+			-16,
+			114,
+			0.4,
+			0.95
+		],
+		[
+			"pillar_carved",
+			16,
+			114,
+			0.4,
+			0.95
+		],
+		[
+			"pillar_carved",
+			-16,
+			132,
+			0.4,
+			0.95
+		],
+		[
+			"pillar_carved",
+			16,
+			132,
+			0.4,
+			0.95
+		],
+		[
+			"temple_red",
+			17,
+			173,
+			-1.5708,
+			1.0
+		],
+		[
+			"lamp_tower",
+			9.5,
+			162,
+			0,
+			0.8
+		],
+		[
+			"lamp_tower",
+			9.5,
+			184,
+			0,
+			0.8
+		]
+	],
+	"ending": {
+		"page": "Clear Water",
+		"kicker": "The House of the Sun",
+		"says": "Light found its way where no hand could reach. In the village below, the children drink."
+	}
+}

@@ -7,6 +7,7 @@ extends Node
 var lv: SliceLevel
 var h: SliceHero
 var stills := false
+var fps := 24 ## "fps=60" together with --fixed-fps 60
 var step := 1 ## draw one frame in so many
 var n := 0
 var scene := "tree"
@@ -27,6 +28,8 @@ var _parts := {} ## deepest per state and bone
 
 
 func _ready() -> void:
+	RenderingServer.render_loop_enabled = false # only the pictures that are kept are drawn: needs --fixed-fps
+	get_viewport().disable_3d = true
 	var size := Vector2i(1280, 720)
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("scene="):
@@ -37,6 +40,8 @@ func _ready() -> void:
 		if a == "stills":
 			stills = true
 			step = 5
+		if a.begins_with("fps="):
+			fps = int(a.substr(4))
 		if a.begins_with("every="):
 			step = int(a.substr(6))
 		if a == "probe":
@@ -51,6 +56,8 @@ func _ready() -> void:
 	await main._begin()
 	main.hud.fade.color.a = 0.0
 	main.hud.story_box.visible = false
+	if "bare" in OS.get_cmdline_user_args():
+		main.hud.visible = false
 	lv = main.level
 	h = lv.hero
 	lv.using_pad = true
@@ -99,6 +106,286 @@ func _tree() -> void:
 	await _leap(Vector3(-0.6, 0, 1))
 	await _hold(Vector3(-0.6, 0, 1), 1.2)
 	await _wait(0.6)
+
+
+## Up into a tree in one jump, from top to top, down by the tail and up again, and off with a blow.
+func _perch() -> void:
+	var best: SliceWorld.Perch = null
+	var most := -1
+	for p: SliceWorld.Perch in lv.world.perches:
+		if p.kind in ["dead", "k_palm"] or p.kind.begins_with("k_areca") or absf(p.foot.z - 30.0) > 60.0:
+			continue
+		var many := lv.world.near_perches(p.top, 9.0).filter(func(q): return q.kind != "dead").size()
+		if many > most:
+			most = many
+			best = p
+	print("perch: ", best.kind, " ", best.foot, " with ", most, " near")
+	await _at(best.foot + Vector3(-3.6, 0, -3.6))
+	await _hold(best.foot - h.position, 0.25)
+	await _leap(best.foot - h.position)
+	await _until_perched()
+	await _wait(0.7)
+	var seen := [best]
+	for i in 3:
+		var to: SliceWorld.Perch = null
+		for k in 16: # some way where a tree waits
+			var d := Vector3(cos(k * TAU / 16), 0, sin(k * TAU / 16))
+			var q := h.mover.perch_ahead(d)
+			if q and not q in seen and (to == null or q.top.distance_to(h.position) > to.top.distance_to(h.position)):
+				to = q
+		if to == null:
+			break
+		print("perch: on to ", to.kind, " ", to.top.distance_to(h.position), " m")
+		seen.append(to)
+		await _hold(to.top - h.position, 0.35)
+		await _leap(to.top - h.position)
+		await _until_perched()
+		await _wait(0.35)
+	await _tap("s_hang")
+	await _wait(1.0)
+	await _tap("s_hang")
+	await _until_perched()
+	await _wait(0.5)
+	await _tap("s_attack")
+	await _wait(1.0)
+
+
+## His ordinary ways: a run through bends, stopping dead, turning on his heel, one jump and two, a roll.
+func _ways() -> void:
+	for d in lv.demons:
+		d.process_mode = Node.PROCESS_MODE_DISABLED
+		d.visible = false
+	await _at(lv.hero.position)
+	var clear := h.position
+	var best := -1.0
+	for i in 40: # the widest open ground near by
+		var q: Vector3 = h.position + Vector3((i % 7) * 4.0 - 12.0, 0, (i / 7) * 4.0)
+		q.y = lv.height_at(q.x, q.z)
+		var room := 9.0
+		for p: SliceWorld.Perch in lv.world.near_perches(q, 9.0):
+			room = minf(room, Vector2(p.foot.x - q.x, p.foot.z - q.z).length())
+		if lv.world.grad(q.x, q.z).length() > 0.3 or lv.world.pond_at(q.x, q.z) > -1.0:
+			room = 0.0
+		if room > best:
+			best = room
+			clear = q
+	await _at(clear)
+	await _wait(0.5)
+	for i in int(2.6 * fps): # an eight
+		var a := i / (2.6 * fps) * TAU * 2.0
+		await _frame(Vector3(cos(a), 0, sin(a) * (1.0 if a < TAU else -1.0)).normalized())
+	await _hold(Vector3(-1, 0, 1), 0.7)
+	await _wait(0.7)
+	await _hold(Vector3(1, 0, -1), 0.6)
+	await _hold(Vector3(-1, 0, 1), 0.6)
+	await _wait(0.4)
+	await _leap(Vector3(1, 0, -1))
+	await _hold(Vector3(1, 0, -1), 0.95)
+	await _leap(Vector3(-1, 0, 1))
+	await _hold(Vector3(-1, 0, 1), 0.33)
+	await _leap(Vector3(-1, 0, 1))
+	await _hold(Vector3(-1, 0, 1), 1.0)
+	await _wait(0.4)
+	await get_tree().process_frame
+	Input.action_press("s_dodge")
+	await _hold(Vector3(1, 0, -1), 0.1)
+	Input.action_release("s_dodge")
+	await _hold(Vector3(1, 0, -1), 0.7)
+	await _wait(0.8)
+
+
+func _until_perched() -> void:
+	for i in int(1.7 * fps):
+		await _frame(Vector3.ZERO)
+		if h.mover.perch:
+			return
+
+
+## level=playground: up into the trees over the camp, down on one guard, up again, on to the
+## next tree, down on the captain, then a blow that throws him out of his seat.
+func _drop() -> void:
+	h.invuln = 0.0
+	var trees := lv.world.near_perches(Vector3(38, 6, 34), 24.0).filter(func(q): return q.kind != "dead")
+	var tree := func(p: Vector3) -> SliceWorld.Perch:
+		var best: SliceWorld.Perch = null
+		for q in trees:
+			if best == null or Vector2(q.top.x - p.x, q.top.z - p.z).length() < Vector2(best.top.x - p.x, best.top.z - p.z).length():
+				best = q
+		return best
+	var camp := lv.demons.filter(func(d): return is_instance_valid(d) and d.group == "forest")
+	print("drop: ", trees.size(), " trees, ", camp.size(), " guards")
+	for d in camp: # two are enough to see how it looks
+		if camp.find(d) not in [0, 3]:
+			d.queue_free()
+			lv.demons.erase(d)
+	camp[3].process_mode = Node.PROCESS_MODE_DISABLED
+	for one in [camp[0], camp[3]]:
+		var p: SliceWorld.Perch = tree.call(one.position)
+		var way: Vector3 = (one.position - p.foot) * Vector3(1, 0, 1)
+		one.position = p.foot + way.normalized() * 2.5
+		one.position.y = lv.world.height(one.position.x, one.position.z)
+		one.stand_guard()
+		await _at(p.foot - way.normalized() * 3.6)
+		await _hold(way, 0.2)
+		await _leap(way)
+		await _until_perched()
+		await _wait(1.2)
+		one.process_mode = Node.PROCESS_MODE_INHERIT
+		one.aware = 0.0
+		one.stand_guard()
+		await _wait(0.3)
+		print("drop: prey ", h._silent_prey().size(), " tip ", lv.tip)
+		await _tap("s_interact")
+		await _wait(1.25)
+		print("drop: ", h.mover.state, " ", h.action, " home ", h.mover.home() != null, " far ", (h.position - p.foot).length(), " takedown ", h.takedown.size())
+		await _leap(Vector3.ZERO)
+		await _until_perched()
+		print("drop: ", one.state if is_instance_valid(one) else "gone", ", up again: ", h.mover.perch == p, " ", h.mover.state, " ", h.action)
+		await _wait(0.8)
+	h.invuln = 0.0
+	h.take_hit(20.0, h.position + Vector3(6, 0, 0))
+	await _wait(2.0)
+
+
+## level=playground, one whole hunt as the player sees it: up in one jump, down on a guard, up again,
+## on to the next tree, hanging by the tail, and the silent takedown of the guard underneath.
+func _hunt() -> void:
+	h.invuln = 0.0
+	var a: SliceWorld.Perch = null
+	var b: SliceWorld.Perch = null
+	for p: SliceWorld.Perch in lv.world.near_perches(Vector3(38, 6, 34), 24.0):
+		h.mover.place(p.top)
+		h.mover._sit(p)
+		if a or p.kind == "dead" or h.mover.find_bough().is_empty():
+			continue
+		for k in 16:
+			var q := h.mover.perch_ahead(Vector3(cos(k * TAU / 16), 0, sin(k * TAU / 16)))
+			if q and q.kind != "dead":
+				h.mover.place(q.top)
+				h.mover._sit(q)
+				if not h.mover.find_bough().is_empty():
+					a = p
+					b = q
+					break
+				h.mover.place(p.top)
+				h.mover._sit(p)
+	print("hunt: ", a.kind if a else "none", " to ", b.kind if b else "none")
+	for d in lv.demons:
+		d.queue_free()
+	lv.demons.clear()
+	var way := ((b.foot - a.foot) * Vector3(1, 0, 1)).normalized()
+	var one := _guard(a.foot + way * 2.5)
+	await _at(a.foot - way * 3.6)
+	await _hold(way, 0.2)
+	await _leap(way)
+	await _until_perched()
+	await _wait(1.0)
+	print("hunt: over him: ", lv.tip)
+	await _tap("s_attack")
+	await _wait(1.0)
+	print("hunt: ", "down he goes" if one.dead else "MISSED")
+	await _leap(Vector3.ZERO)
+	await _until_perched()
+	await _wait(0.3)
+	print("hunt: nobody there: ", lv.tip)
+	await _hold(way, 0.2)
+	await _leap(way)
+	await _until_perched()
+	await _wait(0.4)
+	await _tap("s_hang")
+	await _wait(0.9)
+	print("hunt: ", h.mover.state, ": ", lv.tip)
+	var at: Vector3 = h.mover.bough.p if h.mover.bough else h.position
+	var two := _guard(at + Vector3(0.3, 0, 0.2))
+	await _wait(0.6)
+	print("hunt: over the second: ", lv.tip)
+	await _tap("s_interact")
+	await _wait(1.6)
+	print("hunt: ", "down he goes" if two.dead else "MISSED", ", ", h.mover.state)
+
+
+func _guard(at: Vector3) -> SliceDemon:
+	at.y = lv.world.height(at.x, at.z)
+	var d := lv._spawn("grunt", at, "t", false)
+	d.looks = [0.0]
+	d.stand_guard()
+	return d
+
+
+## A few pictures from close by, all round him, the leaves away: on his seat, hanging by the
+## tail, in the drop and as it lands. arg tree=k_mango
+func _seat() -> void:
+	var want := "k_mango"
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("tree="):
+			want = a.substr(5)
+	var p: SliceWorld.Perch = lv.world.perches.filter(func(q): return q.kind == want)[0]
+	step = 9999
+	await _at(p.top)
+	h.mover.place(p.top)
+	h.mover._sit(p)
+	h.facing = 0.6
+	await _wait(1.5)
+	for i in 5:
+		await _round("seat%d" % i, TAU * i / 5.0 + 0.4, 2.6)
+	if "sit" in OS.get_cmdline_user_args():
+		return
+	await _tap("s_hang")
+	await _wait(1.6)
+	for i in 3:
+		await _round("hang%d" % i, TAU * i / 3.0, 3.4)
+	h.mover.place(p.top)
+	h.mover._sit(p)
+	await _wait(0.8)
+	var way := Vector3(sin(h.facing), 0, cos(h.facing))
+	var at := p.foot + way * 3.4
+	at.y = lv.world.height(at.x, at.z)
+	var d := lv._spawn("grunt", at, "t", false)
+	d.stand_guard()
+	await _wait(0.2)
+	h._begin_takedown({"d": d, "drop": true})
+	for i in 12:
+		await _wait(0.05 if i < 9 else 0.15)
+		await _round("drop%02d" % i, h.facing + 1.9, 4.2)
+	h.mover.place(p.top)
+	h.mover._sit(p)
+	h.takedown = {}
+	h.invuln = 0.0
+	await _wait(0.8)
+	h.take_hit(20.0, h.position + way * 5.0)
+	for i in 5:
+		await _wait(0.09)
+		await _round("thrown%d" % i, h.facing + 1.4, 4.0)
+
+
+func _round(name_: String, a: float, far: float) -> void:
+	var mid := h.position + Vector3(0, -1.0 if h.mover.state == "hang" else 0.75, 0)
+	var cam := Camera3D.new()
+	lv.add_child(cam)
+	cam.look_at_from_position(mid + Vector3(sin(a) * far, far * 0.28, cos(a) * far), mid)
+	cam.fov = 50.0
+	var leaves := []
+	for m in lv.get_children():
+		if m is MultiMeshInstance3D and m.visible and str(m.get_meta("plant", "")) != "":
+			for s in m.multimesh.mesh.get_surface_count():
+				var mat = m.multimesh.mesh.surface_get_material(s)
+				if mat is ShaderMaterial and float(mat.get_shader_parameter("cut")) > 0.0:
+					leaves.append([mat, mat.get_shader_parameter("cut")])
+					mat.set_shader_parameter("cut", 2.0)
+	lv.process_mode = Node.PROCESS_MODE_DISABLED
+	cam.make_current()
+	RenderingServer.render_loop_enabled = true
+	get_viewport().disable_3d = false
+	await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_jpg("res://shots/moves/%s/%s.jpg" % [folder, name_], 0.92)
+	RenderingServer.render_loop_enabled = false
+	get_viewport().disable_3d = true
+	for l in leaves:
+		l[0].set_shader_parameter("cut", l[1])
+	lv.process_mode = Node.PROCESS_MODE_PAUSABLE
+	cam.queue_free()
+	lv.cam.make_current()
 
 
 func _ambush() -> void:
@@ -185,7 +472,7 @@ func _tree_near(p: Vector3) -> SliceWorld.Limb:
 
 
 func _run_to(p: Vector3, secs: float) -> void:
-	for i in int(secs * 24):
+	for i in int(secs * fps):
 		var to := p - h.position
 		to.y = 0
 		if to.length() < 0.9:
@@ -196,7 +483,7 @@ func _run_to(p: Vector3, secs: float) -> void:
 func _hold(d: Vector3, secs: float, until := Callable()) -> void:
 	d.y = 0
 	d = d.normalized()
-	for i in int(secs * 24):
+	for i in int(secs * fps):
 		if until.is_valid() and until.call():
 			return
 		await _frame(d)
@@ -208,11 +495,13 @@ func _wait(secs: float) -> void:
 
 func _leap(d: Vector3) -> void:
 	d.y = 0
+	await get_tree().process_frame # after a drawn frame the press would come too late to be noticed
 	Input.action_press("s_jump")
 	await _frame(d.normalized())
 
 
 func _tap(a: String) -> void:
+	await get_tree().process_frame
 	Input.action_press(a)
 	await _frame(Vector3.ZERO)
 	Input.action_release(a)

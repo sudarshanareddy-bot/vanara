@@ -4,10 +4,10 @@
 	"id": "c4_52_anger",
 	"name": "Rama and the Ocean",
 	"kicker": "CHAPTER FOUR",
-	"intro": "For three days and three nights Rama has lain on the shore, fasting, and prayed to the Ocean to let him pass. The Ocean has not answered.",
+	"intro": "For three days and three nights Rama has lain on the shore, fasting, and prayed to Saagara, the Ocean, to let him pass. The Ocean has not answered.",
 	"number": 52,
 	"chapter": 4,
-	"source": "Valmiki, Yuddha Kanda 21 and 22",
+	"source": "Valmiki's Ramayana, Yuddha Kanda 21 and 22",
 	"goal": "Move the camp to high ground",
 	"seed": 152,
 	"realm": "shore",
@@ -206,7 +206,7 @@
 		{
 			"id": "start",
 			"name": "The start",
-			"what": "For three days and three nights Rama has lain on the shore, fasting, and prayed to the Ocean to let him pass. The Ocean has not answered."
+			"what": "For three days and three nights Rama has lain on the shore, fasting, and prayed to Saagara, the Ocean, to let him pass. The Ocean has not answered."
 		}
 	],
 	"land": {"middle": [7.5, 43.0], "half": [34.5, 67.0]},
@@ -278,7 +278,7 @@
 				"at": [0, 3.2, 7.5],
 				"to": [1.2, 1.5, 3.6],
 				"says": [
-					"The Ocean",
+					"Saagara",
 					"Earth, wind, fire, water, each must be what it was made to be, son of Raghu. I am deep, and cannot be crossed. That is my nature. But I will hold up what you build."
 				],
 				"fov": 40,
@@ -290,7 +290,7 @@
 				"from": ["nala", 0.9, 1.5, 1.6],
 				"at": ["nala", 0, 1.5, 0],
 				"to": ["nala", 0.7, 1.5, 1.4],
-				"says": ["The Ocean", "That one there is Nala, son of the builder of the gods. Let him lay the stones. None of them will sink."],
+				"says": ["Saagara", "That one there is Nala, son of the builder of the gods. Let him lay the stones. None of them will sink."],
 				"fov": 36,
 				"do": {"nala": {"eyes": "ocean"}, "ocean": {"hands": {}, "bend": 0.0}},
 				"speaker": "ocean"

@@ -1,0 +1,1903 @@
+{
+	"about": "Made by tools/builder_levels/two_doors.py. One of the nine power levels.",
+	"format": 1,
+	"name": "The Hall of Two Doors",
+	"kicker": "THE ASHVINS, THE TWIN GODS",
+	"intro": "Every door in this temple was made for two. Angada is alone.",
+	"goal": "Free Chapala and Laghu",
+	"chapter": -1,
+	"source": "Side story",
+	"gift": "ashvins",
+	"realm": "hills",
+	"seed": 52,
+	"land": {
+		"middle": [
+			0,
+			88
+		],
+		"half": [
+			30,
+			104
+		]
+	},
+	"start": [
+		0,
+		-3
+	],
+	"trail": [
+		[
+			0,
+			-4,
+			0,
+			28,
+			9
+		],
+		[
+			0,
+			28,
+			0,
+			104,
+			18
+		],
+		[
+			0,
+			104,
+			0,
+			156,
+			26
+		],
+		[
+			0,
+			156,
+			0,
+			176,
+			10
+		]
+	],
+	"sky": {
+		"time": "morning",
+		"weather": "clear",
+		"changes": []
+	},
+	"pieces": [
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				-6.4,
+				30.4
+			],
+			"yaw": 0,
+			"wide": 8.84,
+			"deep": 0.84,
+			"high": 7.4,
+			"up": 0.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				0.0,
+				30.4
+			],
+			"yaw": 0,
+			"wide": 4.04,
+			"deep": 0.24,
+			"high": 2.25,
+			"up": 2.75
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				0.0,
+				30.4
+			],
+			"yaw": 0,
+			"wide": 4.04,
+			"deep": 0.84,
+			"high": 2.4,
+			"up": 5.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				6.4,
+				30.4
+			],
+			"yaw": 0,
+			"wide": 8.84,
+			"deep": 0.84,
+			"high": 7.4,
+			"up": 0.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				-10.4,
+				39.4
+			],
+			"yaw": 0,
+			"wide": 0.84,
+			"deep": 17.24,
+			"high": 7.4,
+			"up": 0.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				10.4,
+				39.4
+			],
+			"yaw": 0,
+			"wide": 0.84,
+			"deep": 17.24,
+			"high": 7.4,
+			"up": 0.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				-7.325,
+				48.4
+			],
+			"yaw": 0,
+			"wide": 10.99,
+			"deep": 0.84,
+			"high": 12.0,
+			"up": 0.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				0.0,
+				48.4
+			],
+			"yaw": 0,
+			"wide": 3.74,
+			"deep": 0.24,
+			"high": 2.25,
+			"up": 2.75
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				0.0,
+				48.4
+			],
+			"yaw": 0,
+			"wide": 3.74,
+			"deep": 0.84,
+			"high": 7.0,
+			"up": 5.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				6.325,
+				48.4
+			],
+			"yaw": 0,
+			"wide": 8.99,
+			"deep": 0.84,
+			"high": 12.0,
+			"up": 0.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				0.0,
+				39.0
+			],
+			"yaw": 0,
+			"wide": 21.64,
+			"deep": 18.04,
+			"high": 0.5,
+			"up": 7.4,
+			"roof": true
+		},
+		{
+			"kind": "plate",
+			"id": "p1",
+			"at": [
+				-6,
+				39
+			],
+			"opens": [
+				"d1"
+			],
+			"stay": 0
+		},
+		{
+			"kind": "door",
+			"id": "d1",
+			"at": [
+				0,
+				48.4
+			],
+			"yaw": 0,
+			"wide": 3,
+			"stay": 0.6
+		},
+		{
+			"kind": "fire",
+			"id": "",
+			"at": [
+				-9,
+				32
+			],
+			"look": "torch",
+			"lit": true
+		},
+		{
+			"kind": "fire",
+			"id": "",
+			"at": [
+				9,
+				32
+			],
+			"look": "torch",
+			"lit": true
+		},
+		{
+			"kind": "fire",
+			"id": "",
+			"at": [
+				-9,
+				46.5
+			],
+			"look": "torch",
+			"lit": true
+		},
+		{
+			"kind": "fire",
+			"id": "",
+			"at": [
+				9,
+				46.5
+			],
+			"look": "torch",
+			"lit": true
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				-4.0,
+				62.4
+			],
+			"yaw": 0,
+			"wide": 0.84,
+			"deep": 27.24,
+			"high": 12.0,
+			"up": 0.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				4.4,
+				50.475
+			],
+			"yaw": 0,
+			"wide": 0.84,
+			"deep": 3.39,
+			"high": 12.0,
+			"up": 0.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				4.4,
+				54.0
+			],
+			"yaw": 0,
+			"wide": 0.24,
+			"deep": 3.74,
+			"high": 2.25,
+			"up": 2.75
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				4.4,
+				54.0
+			],
+			"yaw": 0,
+			"wide": 0.84,
+			"deep": 3.74,
+			"high": 7.0,
+			"up": 5.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				4.4,
+				65.925
+			],
+			"yaw": 0,
+			"wide": 0.84,
+			"deep": 20.19,
+			"high": 12.0,
+			"up": 0.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				0.2,
+				76.4
+			],
+			"yaw": 0,
+			"wide": 9.24,
+			"deep": 0.84,
+			"high": 12.0,
+			"up": 0.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				0.2,
+				62.4
+			],
+			"yaw": 0,
+			"wide": 9.24,
+			"deep": 27.24,
+			"high": 0.5,
+			"up": 12.0,
+			"roof": true
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				0.2,
+				60.5
+			],
+			"yaw": 0,
+			"wide": 7.64,
+			"deep": 1.04,
+			"high": 6.2,
+			"up": 0.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				0.1,
+				58.4
+			],
+			"yaw": 0,
+			"wide": 5.04,
+			"deep": 1.64,
+			"high": 0.4,
+			"up": 2.4
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				0.1,
+				62.6
+			],
+			"yaw": 0,
+			"wide": 5.04,
+			"deep": 1.64,
+			"high": 0.4,
+			"up": 2.8
+		},
+		{
+			"kind": "lever",
+			"id": "l2",
+			"at": [
+				0,
+				73.5
+			],
+			"opens": [
+				"d2"
+			],
+			"stay": 4
+		},
+		{
+			"kind": "door",
+			"id": "d2",
+			"at": [
+				4.4,
+				54
+			],
+			"yaw": 90,
+			"wide": 3,
+			"stay": 0
+		},
+		{
+			"kind": "fire",
+			"id": "",
+			"at": [
+				3.2,
+				50
+			],
+			"look": "torch",
+			"lit": true
+		},
+		{
+			"kind": "fire",
+			"id": "",
+			"at": [
+				3.2,
+				58
+			],
+			"look": "torch",
+			"lit": true
+		},
+		{
+			"kind": "fire",
+			"id": "",
+			"at": [
+				3.2,
+				65
+			],
+			"look": "torch",
+			"lit": true
+		},
+		{
+			"kind": "fire",
+			"id": "",
+			"at": [
+				3.2,
+				72
+			],
+			"look": "torch",
+			"lit": true
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				9.8,
+				63.4
+			],
+			"yaw": 0,
+			"wide": 0.84,
+			"deep": 29.24,
+			"high": 7.4,
+			"up": 0.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				7.1,
+				49.2
+			],
+			"yaw": 0,
+			"wide": 4.64,
+			"deep": 0.84,
+			"high": 7.4,
+			"up": 0.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				7.5,
+				63.4
+			],
+			"yaw": 0,
+			"wide": 5.44,
+			"deep": 29.24,
+			"high": 0.5,
+			"up": 7.4,
+			"roof": true
+		},
+		{
+			"kind": "fire",
+			"id": "",
+			"at": [
+				8.6,
+				58
+			],
+			"look": "torch",
+			"lit": true
+		},
+		{
+			"kind": "fire",
+			"id": "",
+			"at": [
+				8.6,
+				70
+			],
+			"look": "torch",
+			"lit": true
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				-2.9,
+				78.4
+			],
+			"yaw": 0,
+			"wide": 15.84,
+			"deep": 0.84,
+			"high": 7.4,
+			"up": 0.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				7.0,
+				78.4
+			],
+			"yaw": 0,
+			"wide": 4.04,
+			"deep": 0.24,
+			"high": 2.25,
+			"up": 2.75
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				7.0,
+				78.4
+			],
+			"yaw": 0,
+			"wide": 4.04,
+			"deep": 0.84,
+			"high": 2.4,
+			"up": 5.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				9.9,
+				78.4
+			],
+			"yaw": 0,
+			"wide": 1.84,
+			"deep": 0.84,
+			"high": 7.4,
+			"up": 0.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				-10.4,
+				91.4
+			],
+			"yaw": 0,
+			"wide": 0.84,
+			"deep": 25.24,
+			"high": 7.4,
+			"up": 0.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				10.4,
+				91.4
+			],
+			"yaw": 0,
+			"wide": 0.84,
+			"deep": 25.24,
+			"high": 7.4,
+			"up": 0.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				-8.425,
+				86.0
+			],
+			"yaw": 0,
+			"wide": 3.19,
+			"deep": 0.84,
+			"high": 7.4,
+			"up": 0.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				-5.0,
+				86.0
+			],
+			"yaw": 0,
+			"wide": 3.74,
+			"deep": 0.24,
+			"high": 2.25,
+			"up": 2.75
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				-5.0,
+				86.0
+			],
+			"yaw": 0,
+			"wide": 3.74,
+			"deep": 0.84,
+			"high": 2.4,
+			"up": 5.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				0.0,
+				86.0
+			],
+			"yaw": 0,
+			"wide": 6.34,
+			"deep": 0.84,
+			"high": 7.4,
+			"up": 0.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				5.0,
+				86.0
+			],
+			"yaw": 0,
+			"wide": 3.74,
+			"deep": 0.24,
+			"high": 2.25,
+			"up": 2.75
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				5.0,
+				86.0
+			],
+			"yaw": 0,
+			"wide": 3.74,
+			"deep": 0.84,
+			"high": 2.4,
+			"up": 5.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				8.425,
+				86.0
+			],
+			"yaw": 0,
+			"wide": 3.19,
+			"deep": 0.84,
+			"high": 7.4,
+			"up": 0.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				-8.425,
+				96.0
+			],
+			"yaw": 0,
+			"wide": 3.19,
+			"deep": 0.84,
+			"high": 7.4,
+			"up": 0.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				-5.0,
+				96.0
+			],
+			"yaw": 0,
+			"wide": 3.74,
+			"deep": 0.24,
+			"high": 2.25,
+			"up": 2.75
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				-5.0,
+				96.0
+			],
+			"yaw": 0,
+			"wide": 3.74,
+			"deep": 0.84,
+			"high": 2.4,
+			"up": 5.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				3.425,
+				96.0
+			],
+			"yaw": 0,
+			"wide": 13.19,
+			"deep": 0.84,
+			"high": 7.4,
+			"up": 0.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				0.0,
+				91.0
+			],
+			"yaw": 0,
+			"wide": 0.84,
+			"deep": 9.24,
+			"high": 7.4,
+			"up": 0.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				-6.4,
+				104.4
+			],
+			"yaw": 0,
+			"wide": 8.84,
+			"deep": 0.84,
+			"high": 7.4,
+			"up": 0.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				0.0,
+				104.4
+			],
+			"yaw": 0,
+			"wide": 4.04,
+			"deep": 0.24,
+			"high": 2.25,
+			"up": 2.75
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				0.0,
+				104.4
+			],
+			"yaw": 0,
+			"wide": 4.04,
+			"deep": 0.84,
+			"high": 2.4,
+			"up": 5.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				6.4,
+				104.4
+			],
+			"yaw": 0,
+			"wide": 8.84,
+			"deep": 0.84,
+			"high": 7.4,
+			"up": 0.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				0.0,
+				91.4
+			],
+			"yaw": 0,
+			"wide": 21.64,
+			"deep": 26.84,
+			"high": 0.5,
+			"up": 7.4,
+			"roof": true
+		},
+		{
+			"kind": "door",
+			"id": "dl1",
+			"at": [
+				-5,
+				86
+			],
+			"yaw": 0,
+			"wide": 3,
+			"stay": 0.8,
+			"needs": "one"
+		},
+		{
+			"kind": "door",
+			"id": "dr1",
+			"at": [
+				5,
+				86
+			],
+			"yaw": 0,
+			"wide": 3,
+			"stay": 0.8,
+			"needs": "one"
+		},
+		{
+			"kind": "door",
+			"id": "dl2",
+			"at": [
+				-5,
+				96
+			],
+			"yaw": 0,
+			"wide": 3,
+			"stay": 0.8,
+			"needs": "one"
+		},
+		{
+			"kind": "plate",
+			"id": "v0",
+			"at": [
+				1,
+				82
+			],
+			"opens": [
+				"dl1"
+			],
+			"stay": 0
+		},
+		{
+			"kind": "plate",
+			"id": "pl",
+			"at": [
+				-7,
+				91.5
+			],
+			"opens": [
+				"dr1"
+			],
+			"stay": 0
+		},
+		{
+			"kind": "plate",
+			"id": "pr",
+			"at": [
+				7,
+				91.5
+			],
+			"opens": [
+				"dl2"
+			],
+			"stay": 0
+		},
+		{
+			"kind": "lever",
+			"id": "ll",
+			"at": [
+				-1.6,
+				88
+			],
+			"opens": [
+				"dl1"
+			],
+			"stay": 5
+		},
+		{
+			"kind": "lever",
+			"id": "lr",
+			"at": [
+				1.6,
+				88
+			],
+			"opens": [
+				"dr1"
+			],
+			"stay": 5
+		},
+		{
+			"kind": "fire",
+			"id": "",
+			"at": [
+				-9,
+				80
+			],
+			"look": "torch",
+			"lit": true
+		},
+		{
+			"kind": "fire",
+			"id": "",
+			"at": [
+				9,
+				84.5
+			],
+			"look": "torch",
+			"lit": true
+		},
+		{
+			"kind": "fire",
+			"id": "",
+			"at": [
+				-9,
+				94.5
+			],
+			"look": "torch",
+			"lit": true
+		},
+		{
+			"kind": "fire",
+			"id": "",
+			"at": [
+				9,
+				94.5
+			],
+			"look": "torch",
+			"lit": true
+		},
+		{
+			"kind": "fire",
+			"id": "",
+			"at": [
+				-9,
+				102.5
+			],
+			"look": "torch",
+			"lit": true
+		},
+		{
+			"kind": "fire",
+			"id": "",
+			"at": [
+				9,
+				102.5
+			],
+			"look": "torch",
+			"lit": true
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				-13.4,
+				117.4
+			],
+			"yaw": 0,
+			"wide": 0.84,
+			"deep": 25.24,
+			"high": 6.0,
+			"up": 0.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				13.4,
+				117.4
+			],
+			"yaw": 0,
+			"wide": 0.84,
+			"deep": 25.24,
+			"high": 6.0,
+			"up": 0.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				-12.3,
+				104.4
+			],
+			"yaw": 0,
+			"wide": 3.04,
+			"deep": 0.84,
+			"high": 6.0,
+			"up": 0.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				12.3,
+				104.4
+			],
+			"yaw": 0,
+			"wide": 3.04,
+			"deep": 0.84,
+			"high": 6.0,
+			"up": 0.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				-7.825,
+				130.4
+			],
+			"yaw": 0,
+			"wide": 11.99,
+			"deep": 0.84,
+			"high": 7.4,
+			"up": 0.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				0.0,
+				130.4
+			],
+			"yaw": 0,
+			"wide": 3.74,
+			"deep": 0.24,
+			"high": 2.25,
+			"up": 2.75
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				0.0,
+				130.4
+			],
+			"yaw": 0,
+			"wide": 3.74,
+			"deep": 0.84,
+			"high": 2.4,
+			"up": 5.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				7.825,
+				130.4
+			],
+			"yaw": 0,
+			"wide": 11.99,
+			"deep": 0.84,
+			"high": 7.4,
+			"up": 0.0
+		},
+		{
+			"kind": "door",
+			"id": "d4",
+			"at": [
+				0,
+				130.4
+			],
+			"yaw": 0,
+			"wide": 3,
+			"stay": -1
+		},
+		{
+			"kind": "fire",
+			"id": "",
+			"at": [
+				-11,
+				107
+			],
+			"look": "torch",
+			"lit": true
+		},
+		{
+			"kind": "fire",
+			"id": "",
+			"at": [
+				11,
+				107
+			],
+			"look": "torch",
+			"lit": true
+		},
+		{
+			"kind": "fire",
+			"id": "",
+			"at": [
+				-4,
+				128.6
+			],
+			"look": "torch",
+			"lit": true
+		},
+		{
+			"kind": "fire",
+			"id": "",
+			"at": [
+				4,
+				128.6
+			],
+			"look": "torch",
+			"lit": true
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				-13.4,
+				142.4
+			],
+			"yaw": 0,
+			"wide": 0.84,
+			"deep": 23.24,
+			"high": 7.4,
+			"up": 0.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				13.4,
+				142.4
+			],
+			"yaw": 0,
+			"wide": 0.84,
+			"deep": 23.24,
+			"high": 7.4,
+			"up": 0.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				-8.575,
+				154.4
+			],
+			"yaw": 0,
+			"wide": 10.49,
+			"deep": 0.84,
+			"high": 7.4,
+			"up": 0.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				0.0,
+				154.4
+			],
+			"yaw": 0,
+			"wide": 6.74,
+			"deep": 0.24,
+			"high": 2.25,
+			"up": 2.75
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				0.0,
+				154.4
+			],
+			"yaw": 0,
+			"wide": 6.74,
+			"deep": 0.84,
+			"high": 2.4,
+			"up": 5.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				8.575,
+				154.4
+			],
+			"yaw": 0,
+			"wide": 10.49,
+			"deep": 0.84,
+			"high": 7.4,
+			"up": 0.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				0.0,
+				142.4
+			],
+			"yaw": 0,
+			"wide": 27.64,
+			"deep": 24.84,
+			"high": 0.5,
+			"up": 7.4,
+			"roof": true
+		},
+		{
+			"kind": "plate",
+			"id": "a1",
+			"at": [
+				-10.5,
+				136.5
+			],
+			"opens": [
+				"f1"
+			],
+			"stay": 0
+		},
+		{
+			"kind": "plate",
+			"id": "a2",
+			"at": [
+				10.5,
+				136.5
+			],
+			"opens": [
+				"f1"
+			],
+			"stay": 0
+		},
+		{
+			"kind": "plate",
+			"id": "b1",
+			"at": [
+				-9,
+				147
+			],
+			"opens": [
+				"f2"
+			],
+			"stay": 0
+		},
+		{
+			"kind": "plate",
+			"id": "b2",
+			"at": [
+				10.3,
+				147
+			],
+			"opens": [
+				"f2"
+			],
+			"stay": 0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				7.35,
+				147.0
+			],
+			"yaw": 0,
+			"wide": 0.74,
+			"deep": 8.84,
+			"high": 3.0,
+			"up": 0.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				10.35,
+				142.95
+			],
+			"yaw": 0,
+			"wide": 5.34,
+			"deep": 0.74,
+			"high": 3.0,
+			"up": 0.0
+		},
+		{
+			"kind": "block",
+			"id": "",
+			"at": [
+				10.35,
+				151.05
+			],
+			"yaw": 0,
+			"wide": 5.34,
+			"deep": 0.74,
+			"high": 3.0,
+			"up": 0.0
+		},
+		{
+			"kind": "fire",
+			"id": "f1",
+			"at": [
+				-5.2,
+				152
+			],
+			"look": "basket",
+			"lit": false,
+			"stay": -1,
+			"opens": [
+				"d5"
+			]
+		},
+		{
+			"kind": "fire",
+			"id": "f2",
+			"at": [
+				5.2,
+				152
+			],
+			"look": "basket",
+			"lit": false,
+			"stay": -1,
+			"opens": [
+				"d5"
+			]
+		},
+		{
+			"kind": "door",
+			"id": "d5",
+			"at": [
+				0,
+				154.4
+			],
+			"yaw": 0,
+			"wide": 6,
+			"stay": -1
+		},
+		{
+			"kind": "fire",
+			"id": "",
+			"at": [
+				-12,
+				132
+			],
+			"look": "torch",
+			"lit": true
+		},
+		{
+			"kind": "fire",
+			"id": "",
+			"at": [
+				12,
+				132
+			],
+			"look": "torch",
+			"lit": true
+		}
+	],
+	"views": [
+		{
+			"look": "above",
+			"at": [
+				0,
+				39.4
+			],
+			"half": [
+				14,
+				8.2
+			],
+			"yaw": 0,
+			"shows": 38,
+			"tilt": 84,
+			"high": 0,
+			"line": false,
+			"follow": false,
+			"cut": true,
+			"secs": 1.2
+		},
+		{
+			"look": "side",
+			"at": [
+				0,
+				62.4
+			],
+			"half": [
+				14,
+				2.2
+			],
+			"yaw": 90,
+			"shows": 31,
+			"tilt": 6,
+			"high": 5.4,
+			"line": false,
+			"follow": false,
+			"cut": true,
+			"secs": 1.2
+		},
+		{
+			"look": "above",
+			"at": [
+				7,
+				63.4
+			],
+			"half": [
+				3.6,
+				14.4
+			],
+			"yaw": 0,
+			"shows": 56,
+			"tilt": 84,
+			"high": 0,
+			"line": false,
+			"follow": false,
+			"cut": true,
+			"secs": 1.2
+		},
+		{
+			"look": "above",
+			"at": [
+				0,
+				91.4
+			],
+			"half": [
+				16,
+				12.6
+			],
+			"yaw": 0,
+			"shows": 50,
+			"tilt": 84,
+			"high": 0,
+			"line": false,
+			"follow": false,
+			"cut": true,
+			"secs": 1.2
+		},
+		{
+			"look": "above",
+			"at": [
+				0,
+				142.4
+			],
+			"half": [
+				18,
+				11.2
+			],
+			"yaw": 0,
+			"shows": 46,
+			"tilt": 84,
+			"high": 0,
+			"line": false,
+			"follow": false,
+			"cut": true,
+			"secs": 1.2
+		}
+	],
+	"lamps": [
+		{
+			"id": "td_gate",
+			"name": "The Temple Gate",
+			"at": [
+				5.5,
+				9
+			],
+			"wake": [
+				3.4,
+				9
+			]
+		},
+		{
+			"id": "td_shaft",
+			"name": "The Shaft",
+			"at": [
+				8.4,
+				75.4
+			],
+			"wake": [
+				8.4,
+				73.30000000000001
+			]
+		},
+		{
+			"id": "td_court",
+			"name": "The Court",
+			"at": [
+				-8,
+				106.8
+			],
+			"wake": [
+				-5.9,
+				106.8
+			]
+		},
+		{
+			"id": "td_great",
+			"name": "The Great Door",
+			"at": [
+				6,
+				133
+			],
+			"wake": [
+				3.9,
+				133
+			]
+		}
+	],
+	"folk": [
+		{
+			"who": "elder",
+			"at": [
+				-2.4,
+				2.2
+			],
+			"yaw": 200,
+			"look": "runner",
+			"tint": "d8d2c8"
+		},
+		{
+			"who": "chapala",
+			"at": [
+				-1.4,
+				166
+			],
+			"yaw": 180,
+			"look": "runner"
+		},
+		{
+			"who": "laghu",
+			"at": [
+				1.6,
+				166.4
+			],
+			"yaw": 180,
+			"look": "runner"
+		}
+	],
+	"tasks": [
+		{
+			"type": "talk",
+			"id": "word",
+			"title": "Two are missing",
+			"kicker": "THE HALL OF TWO DOORS",
+			"goal": "Speak with the old keeper",
+			"area": [
+				-1,
+				1.5,
+				4
+			],
+			"entry": [
+				-1,
+				1.5
+			],
+			"main": true,
+			"lines": [
+				[
+					"elder",
+					"Prince Angada! Your scouts Chapala and Laghu went into the temple at dawn. The great door closed behind them.",
+					6
+				],
+				[
+					"angada",
+					"Then open it again.",
+					3
+				],
+				[
+					"elder",
+					"It cannot be opened by one. This is the house of the Ashvins, the twin gods. Every door in it was made for two.",
+					6
+				],
+				[
+					"angada",
+					"I am alone.",
+					3
+				],
+				[
+					"elder",
+					"So they will send you a brother of light. Send him where a second must stand. Call him again, and you change places. He walks, but he does not climb, and he soon fades.",
+					8
+				]
+			]
+		},
+		{
+			"type": "fight",
+			"id": "watch",
+			"title": "Those who shut the door",
+			"kicker": "THE HALL OF TWO DOORS",
+			"goal": "Defeat the rakshasas before the temple",
+			"area": [
+				0,
+				19,
+				9
+			],
+			"entry": [
+				0,
+				14
+			],
+			"main": true,
+			"after": "word",
+			"guards": [
+				{
+					"kind": "scout",
+					"at": [
+						-3.5,
+						20
+					]
+				},
+				{
+					"kind": "scout",
+					"at": [
+						3.5,
+						20
+					]
+				},
+				{
+					"kind": "warrior",
+					"at": [
+						0,
+						24
+					]
+				}
+			],
+			"clear": [
+				[
+					0,
+					19,
+					9
+				]
+			]
+		},
+		{
+			"type": "reach",
+			"id": "one",
+			"title": "One plate, one door",
+			"kicker": "THE HALL OF TWO DOORS",
+			"goal": "Get through the first door",
+			"area": [
+				0,
+				52,
+				2.6
+			],
+			"entry": [
+				0,
+				33
+			],
+			"main": true,
+			"after": "watch",
+			"intro": "A plate that must be held down. A door far away from it.",
+			"done": {
+				"title": "He holds the door for you",
+				"lore": "The Ashvins were never seen apart."
+			}
+		},
+		{
+			"type": "reach",
+			"id": "two",
+			"title": "Where only one can climb",
+			"kicker": "THE HALL OF TWO DOORS",
+			"goal": "Find a way out of the shaft",
+			"area": [
+				7,
+				58,
+				3
+			],
+			"entry": [
+				0,
+				54
+			],
+			"main": true,
+			"after": "one",
+			"intro": "The lever lies behind the wall, and the door closes fast. Someone should wait beside it.",
+			"done": {
+				"title": "Two places at once",
+				"lore": "He waited at the door, and you were already there."
+			}
+		},
+		{
+			"type": "reach",
+			"id": "three",
+			"title": "Two halves",
+			"kicker": "THE HALL OF TWO DOORS",
+			"goal": "Cross the hall of two halves",
+			"area": [
+				0,
+				100.5,
+				3
+			],
+			"entry": [
+				7,
+				80.5
+			],
+			"main": true,
+			"after": "two",
+			"intro": "What one of you opens, the other passes.",
+			"done": {
+				"title": "Neither could have done it alone",
+				"lore": "The Ashvins are sons of the Sun, and healers of the gods."
+			}
+		},
+		{
+			"type": "fight",
+			"id": "guards",
+			"title": "The guards of the court",
+			"kicker": "THE HALL OF TWO DOORS",
+			"goal": "Defeat the guards",
+			"area": [
+				0,
+				118,
+				11
+			],
+			"entry": [
+				0,
+				110
+			],
+			"main": true,
+			"after": "three",
+			"opens": [
+				"d4"
+			],
+			"late": true,
+			"intro": "They strike at whoever stands nearest. Let that be your brother, and come from behind.",
+			"guards": [
+				{
+					"kind": "brute",
+					"at": [
+						-4,
+						121
+					],
+					"health": 1.3
+				},
+				{
+					"kind": "brute",
+					"at": [
+						4,
+						121
+					],
+					"health": 1.3
+				},
+				{
+					"kind": "archer",
+					"at": [
+						-9,
+						126
+					]
+				},
+				{
+					"kind": "archer",
+					"at": [
+						9,
+						126
+					]
+				},
+				{
+					"kind": "warrior",
+					"at": [
+						0,
+						124
+					]
+				}
+			],
+			"clear": [
+				[
+					0,
+					118,
+					11
+				]
+			]
+		},
+		{
+			"type": "reach",
+			"id": "door",
+			"title": "The great door",
+			"kicker": "THE HALL OF TWO DOORS",
+			"goal": "Light both fires and open the great door",
+			"area": [
+				0,
+				159,
+				3
+			],
+			"entry": [
+				0,
+				134
+			],
+			"main": true,
+			"after": "guards",
+			"intro": "Two plates for each fire, and both at once.",
+			"done": {
+				"title": "The door made for two",
+				"lore": "It opens as lightly as a leaf."
+			}
+		},
+		{
+			"type": "talk",
+			"id": "found",
+			"title": "Found",
+			"kicker": "THE HALL OF TWO DOORS",
+			"goal": "Speak with Chapala",
+			"area": [
+				0,
+				164,
+				5
+			],
+			"entry": [
+				0,
+				164
+			],
+			"main": true,
+			"after": "door",
+			"lines": [
+				[
+					"chapala",
+					"We heard two of you, my prince. Two steps, two voices. Who is with you?",
+					5
+				],
+				[
+					"angada",
+					"A brother. He has just gone.",
+					3
+				],
+				[
+					"laghu",
+					"He looked exactly like you!",
+					3
+				],
+				[
+					"angada",
+					"Then he looked tired. Come. We are going home.",
+					4
+				]
+			]
+		}
+	],
+	"camps": [],
+	"buildings": [
+		[
+			"pillar_carved",
+			-5,
+			28,
+			0.4,
+			1.0
+		],
+		[
+			"pillar_carved",
+			5,
+			28,
+			0.4,
+			1.0
+		],
+		[
+			"lamp_tower",
+			-9,
+			20,
+			0,
+			0.8
+		],
+		[
+			"lamp_tower",
+			9,
+			20,
+			0,
+			0.8
+		],
+		[
+			"pillar_carved",
+			-9,
+			116,
+			0.4,
+			0.9
+		],
+		[
+			"pillar_carved",
+			9,
+			116,
+			0.4,
+			0.9
+		],
+		[
+			"temple_red",
+			0,
+			184,
+			3.1416,
+			1.0
+		]
+	],
+	"ending": {
+		"page": "Never Apart",
+		"kicker": "The Hall of Two Doors",
+		"says": "The doors stand open behind them. On the threshold lie two sets of footprints, side by side, and both are Angada's."
+	}
+}

@@ -114,7 +114,7 @@ func _people() -> void:
 		if said.contains("\"%s\"" % k) or SliceRakshasa.BEFORE.values().has(k):
 			looks.append(SliceRakshasa.KINDS[k])
 	if not lv.plan.boss.is_empty():
-		var book := SliceBoss.read(lv.plan.boss.file)
+		var book := lv.plan.boss_book()
 		var own: Dictionary = SliceRakshasa.KINDS["bruiser"].merged(book.get("look", {}), true)
 		if book.get("route", "") == "beast":
 			var b := SliceBeast.new()
@@ -175,7 +175,7 @@ func _effects() -> void:
 	add_child(breath)
 	breath.emitting = true
 	add_child(SliceLevel.life_flame())
-	add_child(SliceLevel.bolt_look(Vector3.FORWARD))
+	add_child(SliceShadowHand.new())
 	if not lv.plan.boss.is_empty():
 		add_child(SliceVikata.smoke_trail())
 	add_child(SliceFx.fire(0.5))
@@ -185,7 +185,10 @@ func _effects() -> void:
 		SliceFx.blood_tex(i)
 	var quad := QuadMesh.new()
 	_show(quad, SliceFx.ring_mat(Color.BLACK))
+	_show(quad, SliceCanopy.shape())
 	_show(quad, SliceStreak.paint())
+	_show(quad, SliceGoldArc.paint())
+	_show(SliceBlaze.shape(), SliceBlaze.paint())
 	_show(quad, SliceStealthView.fan_mat())
 	_show(quad, SliceNameShield.dome_mat())
 	for shape in ["ring", "fan", "lane"]:
@@ -201,14 +204,21 @@ func _gods() -> void:
 	if lv.gifts is SlicePowers:
 		_new_gods()
 	var quad := QuadMesh.new()
-	for k in ["gust", "front", "frost"]:
-		_show(quad, SliceGodFx._mat(k, Color(0, 0, 0, 0)))
-	for k in ["beam", "sign", "stroke", "shaft", "dawn", "glow"]:
+	for code in [SliceDownpour.FALL, SliceDownpour.MUD]:
+		var m := SliceDownpour.mat(code)
+		m.set_shader_parameter("gone", 1.0)
+		_show(quad, m)
+	_show(SliceDownpour.tuft(), SliceDownpour.mat(SliceDownpour.SPROUT))
+	for k in ["beam", "shaft", "dawn", "glow"]:
 		_show(quad, SliceGodFx._mat(k, Color(0, 0, 0, 0), "blend_add"))
-	_show(SliceGodFx._front(60.0), SliceGodFx._mat("front", Color(0, 0, 0, 0))) # these lie on shapes of their own
-	_show(SliceGodFx._streams(), SliceGodFx._mat("gust", Color(0, 0, 0, 0)))
-	for k in ["dawn", "stroke"]:
-		_show(_bare(), SliceGodFx._mat(k, Color(0, 0, 0, 0), "blend_add"))
+	_show(_bare(), SliceGodFx._mat("dawn", Color(0, 0, 0, 0), "blend_add"))
+	SliceFlow.new().coil(0.3, 0.0, 0.3, 1.0, 1.0, 0.0, 0.1).lay(self, global_position, Color.BLACK, 0.0, {"much": 0.01}) # they lie on shapes of their own
+	SliceBolt.strike(self, global_position, global_position + Vector3(0.002, 0.002, 0), 0.0001, 2.0)
+	var block := SliceWonder.stone_block(lv, 1.2)
+	add_child(block)
+	_show(_bare(), SliceGround.paint())
+	_show(quad, SliceDownpour.mat(SliceRainCloud.CLOUD))
+	_show(quad, SliceDownpour.mat(SliceWaterPillar.CODE))
 	_show(_bare(), SliceStealthView.fan_mat())
 	var sea := SliceGodFx.sea(lv, Vector3.ZERO, 0.01, Vector3.ONE)
 	sea.reparent(self, false)
@@ -218,8 +228,6 @@ func _new_gods() -> void:
 	var quad := QuadMesh.new()
 	for k in ["sun", "ray", "pool"]:
 		_show(quad, SliceGlory.mat(k, Color(0, 0, 0, 0)))
-	for k in ["ball", "sheet"]:
-		_show(SliceGlory.ball_mesh(), SliceGlory.mat(k))
 	var aim := (lv.gifts as SlicePowers).aim
 	for n in [aim._area, aim._reach]:
 		_show(_bare(), n.material_override)
@@ -258,7 +266,7 @@ func _things() -> void:
 		add_child(SliceAlike.smoke())
 	if lv.plan.boss.is_empty():
 		return
-	var book := SliceBoss.read(lv.plan.boss.file)
+	var book := lv.plan.boss_book()
 	if book.has("route"): # where he can be held and struck
 		for code: String in [SliceGiant.WOUND, SliceGiant.HOLD]:
 			for mesh: Mesh in [SphereMesh.new(), _bare(true)]:

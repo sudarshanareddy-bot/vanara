@@ -87,11 +87,11 @@ func _press(k: Key, ctrl := false) -> void:
 	await t._frames(1)
 
 
+## The land is only made when it is asked for: G.
 func _rest() -> void:
-	for i in 200:
-		if ed._dirty < 0.0:
-			break
-		await t._frames(1)
+	ed._end_path()
+	await _press(KEY_G)
+	await t._frames(2)
 
 
 func _mouse_work() -> void:
@@ -128,6 +128,26 @@ func _mouse_work() -> void:
 	await _press(KEY_Y, true)
 	await _press(KEY_Y, true)
 	t._check(ed.d.hills.size() == hills + 1 and Vector2(ed.d.hills[-1][0], ed.d.hills[-1][1]).distance_to(Vector2(-14, 16)) < 1.5, "Ctrl Y does both again")
+	# a road and a river, click by click
+	ed.take("line:path")
+	for q in [Vector2(-12, 40), Vector2(0, 46), Vector2(12, 40)]:
+		await _click(_screen(q))
+	await _press(KEY_Z, true)
+	t._check(ed.d.lines.size() == 1 and ed.d.lines[0].way.size() == 2, "Ctrl Z takes the last point away")
+	await _click(_screen(Vector2(12, 40)))
+	await _press(KEY_ESCAPE)
+	await _rest()
+	t._check(ed.tool == "" and ed.d.lines[0].way.size() == 3 and ed.lv.shape_dist(Vector2(0, 45.5)) < 0.0 and ed.lv.shape_dist(Vector2(6, 45)) < 0.6, "three clicks and Esc make a road with a bend")
+	ed.choose(ed.things.filter(func(q): return q.key == "lines/0/1")[0])
+	var plus: SliceThings.Thing = ed.things.filter(func(q): return q.key == "lines/0/plus/0")[0]
+	await _click(_screen(plus.at()))
+	t._check(ed.d.lines[0].way.size() == 4 and ed.chosen and ed.chosen.key == "lines/0/1", "a + becomes a point")
+	await _press(KEY_DELETE)
+	t._check(ed.d.lines[0].way.size() == 3, "and Delete takes it away")
+	await _press(KEY_DELETE)
+	ed.d.lines.clear()
+	ed.done("")
+	await _rest()
 	# a path, click by click
 	var trail: int = ed.d.trail.size()
 	ed.take("path")
@@ -145,7 +165,7 @@ func _every_tool() -> void:
 	var n := 0
 	for g in SliceThings.TOOLS:
 		for q in g[1]:
-			if q[0] == "path":
+			if q[0] in ["path", "finish"] or q[0].begins_with("line:") or q[0].begins_with("sea:"):
 				continue
 			var before := SliceDesk.write(ed.d)
 			var at := Vector2(-20 + (n * 13) % 40, 8 + (n * 7) % 44)
@@ -178,7 +198,7 @@ func _every_tool() -> void:
 	n = 0
 	for g in SliceThings.TOOLS:
 		for q in g[1]:
-			if q[0] != "path":
+			if not q[0] in ["path", "finish"] and not q[0].begins_with("line:"):
 				SliceThings.add(ed.d, q[0], Vector2(-24 + (n * 11) % 48, 4 + (n * 17) % 60))
 				n += 1
 	ed.done("")
@@ -216,7 +236,7 @@ func _saving() -> void:
 	ed.d.name = "The Test, a Level!"
 	ed.touched(false)
 	t._check(ed.save() and SliceDesk.id == "my_the_test_a_level", "the first save gives it a name on disk (%s)" % SliceDesk.id)
-	t._check(not SliceDesk.changed() and SliceDesk.past().is_empty(), "nothing is left unsaved")
+	t._check(not SliceDesk.changed() and SliceDesk.past().size() == 1, "nothing is left unsaved, and from the first save on there is a second copy")
 	ed.d.trees.clear()
 	ed.touched()
 	t._check(ed.save() and SliceDesk.past().size() == 1, "a second save keeps the copy before it")
@@ -230,6 +250,57 @@ func _saving() -> void:
 	SliceDesk.open(id)
 	t._check(SliceDesk.steps.size() == 1 and SliceDesk.now().trees.is_empty(), "leaving without saving forgets it")
 	t._check(id in SlicePlan.list() and SlicePlan.open(id).mine, "the menu finds the level")
+	_damage(id)
+
+
+## What happened to a level on 27 December: its text in memory, and then its file, held nothing but its name.
+func _damage(id: String) -> void:
+	var path := SlicePlan.dir + id + ".json"
+	var put := func(text: String) -> void:
+		var f := FileAccess.open(path, FileAccess.WRITE)
+		f.store_string(text)
+		f.close()
+	var d := SliceDesk.now()
+	d.intro = "Still here"
+	SliceDesk.remember(d)
+	SliceDesk.steps[SliceDesk.at] = id
+	t._check(SliceDesk.changed() and SliceDesk.keep() and SlicePlan.open(id).d.intro == "Still here", "damaged text in memory is never saved: the second copy is")
+	SliceDesk.steps[SliceDesk.at] = id
+	SliceDesk._spare = PackedByteArray()
+	t._check(SliceDesk.keep() and SliceDesk.whole(FileAccess.get_file_as_string(path)), "with both damaged, the file is still a whole level")
+	var good := FileAccess.get_file_as_string(path)
+	SliceDesk._laid_at = -1000
+	SliceDesk._lay_aside()
+	var kept := SliceDesk.past().size()
+	var same := func(a: String, b: String) -> bool: # the order of the lines may differ
+		return SliceDesk.full(JSON.parse_string(a)).hash() == SliceDesk.full(JSON.parse_string(b)).hash() or JSON.stringify(SliceDesk.full(JSON.parse_string(a)), "", true) == JSON.stringify(SliceDesk.full(JSON.parse_string(b)), "", true)
+	SliceDesk.close()
+	put.call(id)
+	SliceDesk.open(id)
+	t._check(same.call(SliceDesk.steps[0], good) and SliceDesk.news != "", "a damaged file: the newest whole copy opens, and the builder says so")
+	t._check(FileAccess.get_file_as_string(path) == id, "and the file itself is left alone until something is saved")
+	t._check(SliceDesk.keep() and same.call(FileAccess.get_file_as_string(path), good) and SliceDesk.past().size() == kept, "saving mends it, and the damaged one pushes no good copy out")
+	put.call("")
+	SliceDesk.open(id)
+	t._check(same.call(SliceDesk.steps[0], good), "an empty file is met in the same way")
+	SliceDesk.keep()
+	var bad := 0
+	for l in SlicePlan.list(): # everything the builder writes must count as whole, or it could not be saved
+		if l != "my_torn" and not SliceDesk.whole(SliceDesk.write(SliceDesk.full(SlicePlan.open(l).d))):
+			bad += 1
+	t._check(bad == 0 and SliceDesk.whole(SliceDesk.write(SlicePlan.FIRST.merged({"name": "x"}, true))) and not SliceDesk.whole(id) and not SliceDesk.whole("{}"), "whole levels are told from remains (%d wrong)" % bad)
+	SliceDesk.close()
+	put.call(id)
+	var hist := SlicePlan.dir + "history/" + id
+	DirAccess.rename_absolute(hist, hist + " away")
+	SliceDesk.open(id)
+	t._check(SliceDesk.id == "" and SliceDesk.news != "" and SliceDesk.keep() and FileAccess.get_file_as_string(path) == id, "damaged and no older copy: a new level is begun, the damaged file stays")
+	DirAccess.rename_absolute(hist + " away", hist)
+	SliceDesk.close()
+	put.call(good)
+	SliceDesk.open(id)
+	SliceDesk.close()
+	SliceDesk.open(id)
 
 
 func _copies() -> void:
@@ -251,6 +322,17 @@ func _on_page(says: String) -> void:
 func _sky() -> void:
 	ed.choose(null)
 	var had: int = ed.d.sky.changes.size()
+	ed.look_at_sky(true)
+	_on_page("Monsoon storm")
+	t._check(ed.d.sky.weather == "monsoon" and ed.lv.weather.now.rain > 0.9, "a ready-made sky is seen at once")
+	_on_page("Scorched land")
+	await _rest()
+	t._check(ed.lv.plan.realm.dead > 0.7 and ed.lv.weather.now.sun.b < ed.lv.weather.now.sun.r * 0.8, "the withered land too")
+	var words := SliceHandOver.summary(ed, {})
+	t._check("Withered" in words and "dusk" in words, "and it is in the summary for Claude")
+	_on_page("Back to normal")
+	await _rest()
+	t._check(ed.d.sky.own.is_empty() and ed.lv.plan.realm.dead == 0.0 and ed.lv.weather.time == "day", "and back to normal")
 	_on_page("The sky changes")
 	t._check(ed.d.sky.changes.size() == had + 1 and ed.d.sky.changes.back().weather == "rain", "the sky can change along the way")
 	_on_page("See it")

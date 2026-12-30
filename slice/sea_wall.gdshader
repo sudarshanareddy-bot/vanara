@@ -3,7 +3,7 @@ shader_type spatial;
 // UV.x: along his way, 0 to 1; UV.y: from the bed up the face, over the crest, down to the sea behind; UV2.x: which side.
 render_mode cull_disabled;
 #include "res://slice/sea.gdshaderinc"
-uniform sampler2D foam : repeat_enable, filter_linear_mipmap;
+uniform sampler2D water_f : repeat_enable, filter_linear_mipmap;
 uniform vec3 deep_col = vec3(0.01, 0.055, 0.085);
 uniform vec3 shallow_col = vec3(0.05, 0.2, 0.2);
 uniform float water = -1.9;
@@ -47,16 +47,17 @@ void vertex() {
 
 void fragment() {
 	float m = on_lane(wp.xz).x;
-	float run = texture(foam, vec2(m * 0.22, wp.y * 0.10 - t * 0.10)).r; // it climbs the face without end
-	float fine = texture(foam, vec2(m * 0.9, wp.y * 0.28 - t * 0.33)).r;
-	vec3 c = mix(deep_col * 1.5, shallow_col * 1.35 + vec3(0.02, 0.12, 0.10), smoothstep(0.25, 1.0, face) * 0.85);
+	float run = texture(water_f, vec2(m * 0.22, wp.y * 0.10 - t * 0.10)).r; // it climbs the face without end
+	float fine = texture(water_f, vec2(m * 0.9, wp.y * 0.28 - t * 0.33)).r;
+	vec3 c = mix(deep_col * 1.5, shallow_col * 1.35 + vec3(0.0, 0.20, 0.17), smoothstep(0.25, 1.0, face) * 0.85);
 	c *= 0.72 + 0.7 * smoothstep(0.3, 0.7, run);
 	float crest = smoothstep(0.80, 0.97, face + (fine - 0.5) * 0.30) * (1.0 - smoothstep(0.05, 0.55, back + (fine - 0.5) * 0.4));
-	float foot = smoothstep(0.20, 0.02, face + (fine - 0.5) * 0.18);
+	float foot = (1.0 - smoothstep(0.02, 0.20, face + (fine - 0.5) * 0.18));
 	float thread = smoothstep(0.62, 0.80, fine) * 0.30;
 	float white = clamp(max(crest * 0.95, max(foot * 0.85, thread)), 0.0, 1.0) ;
 	ALBEDO = mix(c, vec3(0.62, 0.71, 0.70), white);
-	ROUGHNESS = 0.12 + 0.6 * white;
-	SPECULAR = mix(0.45, 0.12, smoothstep(0.0, 0.3, back)); // its back is the sea again, and no mirror
+	EMISSION = c * 0.30 * (1.0 - white) * smoothstep(0.1, 0.9, face); // the sun stands behind the water
+	ROUGHNESS = 0.40 + 0.4 * white;
+	SPECULAR = mix(0.16, 0.10, smoothstep(0.0, 0.3, back)); // its back is the sea again, and no mirror
 	ALPHA = mix(0.95, 0.0, smoothstep(0.12, 0.75, back)) * smoothstep(0.03, 0.3, gap(m));
 }

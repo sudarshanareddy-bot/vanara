@@ -36,7 +36,11 @@ static func build(d: SliceActor, look: Dictionary) -> void:
 		m.set_meta("dressed", true)
 	d.meshes.clear()
 	d.anim.remove_animation_library("")
-	d.anim.add_animation_library("", clips(d.skel))
+	var ways: String = look.get("ways", SliceCharacters.name_of(file_of(look))) # whose movements: his body's, or those of his trade
+	var own := SliceManners.library(ways, clips(d.skel))
+	d.anim.add_animation_library("", own if own else clips(d.skel))
+	if d is SliceDemon:
+		d.manner = ways if own else ""
 	var body := PolyAngada.body(d.skel, file_of(look))
 	body.set_meta("dressed", true)
 	paint(body)
@@ -49,10 +53,12 @@ static func build(d: SliceActor, look: Dictionary) -> void:
 
 
 static func give(skel: Skeleton3D, what: String, side: String) -> MeshInstance3D:
-	var o: MeshInstance3D = PolyArms.make(what) if what in ARMS else SliceRakshasa.weapon(what)
+	var o: MeshInstance3D = PolyArms.make("unstrung" if what == "bow" else what) if what in ARMS else SliceRakshasa.weapon(what)
 	SliceRakshasa.hold(skel, o, side, 1.0, what in ["bow", "shield"])
 	if what in ARMS:
 		paint(o)
+	if what == "bow":
+		PolyString.on(o, skel, skel.get_meta("player") if skel.has_meta("player") else null)
 	return o
 
 
@@ -72,4 +78,10 @@ static func paint(m: MeshInstance3D) -> void:
 			if was.normal_enabled:
 				mat.set_shader_parameter("bump_tex", was.normal_texture)
 				mat.set_shader_parameter("bump", was.normal_scale)
+			if was.metallic_texture:
+				mat.set_shader_parameter("parts", 1.0)
+				mat.set_shader_parameter("metal_tex", was.metallic_texture)
+			if was.emission_enabled and was.emission_texture:
+				mat.set_shader_parameter("ember", was.emission_energy_multiplier)
+				mat.set_shader_parameter("ember_tex", was.emission_texture)
 		m.set_surface_override_material(s, mat)

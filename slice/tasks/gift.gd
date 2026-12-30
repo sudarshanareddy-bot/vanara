@@ -72,10 +72,6 @@ func tick(dt: float) -> bool:
 
 ## The god answers: a short scene, the same for every gift, in the god's own colour
 ## and with the god's own sign. Any key goes on, as in every scene.
-const SIGNS := { # what the air is full of, and what is heard
-	"vayu": ["leaves", "swing0"], "indra": ["sparks", "slam"], "varuna": ["water", "ward"], "ocean": ["water", "ward"],
-	"agni": ["embers", "ignite"], "vishvakarma": ["stones", "slam"], "garuda": ["leaves", "swing0"],
-}
 
 var _scene: SliceScene
 var _way := 0.0 ## which side of the stone he prays on, radians
@@ -172,17 +168,10 @@ static func _shots() -> Array:
 func answer() -> Dictionary:
 	var g: Dictionary = SliceGifts.book()[d.gives]
 	var at := _at(d.area)
-	var c := SliceRealm.col(g.col)
 	var words: String = d.says if d.says != g.pray else "" # what the god says
-	var own: Array = SIGNS.get(d.gives, ["gold", "bell"])
-	var air := []
-	for i in 7: # it goes round him and closes in
-		var a := i * 1.9
-		var far := 2.0 - i * 0.22
-		air.append([0.5 + i * 0.3, own[0], [cos(a) * far, 0.4 + i * 0.25, 2.1 + sin(a) * far], 0.8])
 	var views := _shots()
 	var second := {"secs": maxf(3.4, 1.2 + words.length() * 0.055), "do": {"angada": {"kneel": 1, "bend": 0.0, "raise": 0.5}},
-		"fx": [[0.25, "shaft", [0, 0, 1.9], 2.0, c], [0.3, "sound:bell", -2.0, 0.8], [0.35, "sound:" + own[1], -8.0, 0.9]] + air}
+		"fx": [[0.3, "god:come", _hands(d.gives), 1.0, d.gives], [0.3, "sound:bell", -6.0, 0.8]]}
 	if words != "":
 		second.says = [g.god, words]
 	var there := {"angada": {"look": "angada", "at": [0, 2.1], "face": [0, 0], "clip": "Idle"}}
@@ -198,7 +187,7 @@ func answer() -> Dictionary:
 	var first_ := {"secs": 3.4, "says": ["Angada", g.pray],
 		"do": {"angada": {"kneel": 1, "slowly": true, "bend": 0.4}}}
 	var third := {"secs": 3.0, "do": {"angada": {"kneel": 0, "bend": 0.0, "clip": "Idle", "hands": {"L": ["angada", 0.13, 1.18, 0.42], "R": ["angada", -0.13, 1.18, 0.42]}}},
-		"fx": [[0.1, "lamp", [0, 1.24, 1.66], 0.45, c], [0.3, own[0], [0, 1.3, 1.66], 0.4], [0.4, "sound:bell", -5.0, 1.2]]}
+		"fx": [[0.2, "god:grow", [0, 1.3, 1.9], 1.0, d.gives], [0.4, "sound:bell", -9.0, 1.2]]}
 	first_.merge(views[0])
 	third.merge(views[2])
 	for shot: Dictionary in [first_, second, third]:
@@ -206,6 +195,11 @@ func answer() -> Dictionary:
 	return {"at": [at.x, at.z], "turn": rad_to_deg(turn),
 		"cast": there,
 		"shots": [first_, second, third]}
+
+
+## Where the sign shows itself: over his open hands, or on the ground before him.
+func _hands(id: String) -> Array:
+	return [0, 0.1, 1.2] if id in ["vishvakarma", "ocean"] else [0.05, 1.05, 1.5]
 
 
 func _given() -> void:

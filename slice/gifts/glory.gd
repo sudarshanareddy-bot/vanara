@@ -2,7 +2,7 @@ class_name SliceGlory
 extends RefCounted
 ## What the gods' powers look like since they were made new (powers.gd): the
 ## small sun and its beam, the fireball and how it bursts, lightning that
-## flickers and runs over water, a sheet of ice, the wave that the tide sends.
+## flickers and runs over water, the wave that the tide sends.
 ## Shapes that were good already are still in shapes.gd (SliceGodFx).
 
 static var _shaders := {}
@@ -10,11 +10,10 @@ static var _meshes := {}
 
 const LIGHT := "shader_type spatial;\nrender_mode unshaded, blend_add, cull_disabled, shadows_disabled, depth_draw_never;\nuniform vec4 col : source_color = vec4(1.0);\nuniform float k = 1.0;\nuniform sampler2D noise : repeat_enable, filter_linear_mipmap;\n"
 
-## A small sun: a white-hot heart, a boiling rim, and long rays that turn slowly.
+## A small sun: a pale heart, a boiling golden rim, and rays that turn slowly. Laid on, not
+## added, so that it is still a sun over bright sand.
 const SUN := """
-varying float seed;
 void vertex() {
-	seed = MODEL_MATRIX[3].x * 0.7;
 	float s = length(MODEL_MATRIX[0].xyz);
 	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(INV_VIEW_MATRIX[0] * s, INV_VIEW_MATRIX[1] * s, INV_VIEW_MATRIX[2] * s, MODEL_MATRIX[3]);
 }
@@ -23,19 +22,18 @@ void fragment() {
 	float r = length(p);
 	float a = atan(p.y, p.x);
 	float boil = texture(noise, vec2(a / 6.28318 * 2.0 + TIME * 0.03, r * 0.8 - TIME * 0.22)).r;
-	float boil2 = texture(noise, vec2(a / 6.28318 * 3.0 - TIME * 0.05, r * 0.5 - TIME * 0.35 + 0.4)).r;
-	float ball = smoothstep(0.215, 0.185, r + (boil - 0.5) * 0.03);
-	float corona = pow(max(0.0, 1.0 - max(r - 0.17, 0.0) / (0.20 + 0.36 * boil * boil2 * 2.2)), 2.4);
-	float ray = pow(abs(sin(a * 6.0 + TIME * 0.22)), 14.0) * 0.75 + pow(abs(sin(a * 11.0 - TIME * 0.31 + 1.0)), 24.0) * 0.6;
-	ray *= smoothstep(0.98, 0.2, r) * smoothstep(0.12, 0.26, r) * (0.55 + 0.45 * boil);
-	float halo = exp(-r * r * 5.5) * 0.34 * smoothstep(1.0, 0.75, r);
-	vec3 hot = mix(vec3(1.0, 0.42, 0.06), vec3(1.0, 0.93, 0.72), smoothstep(0.5, 0.0, r - 0.05));
-	ALBEDO = hot * (1.0 + 1.6 * ball) * mix(vec3(1.0), col.rgb, 0.35);
-	ALPHA = clamp(ball * (0.75 + 0.25 * boil) + corona * 0.85 + ray * 0.5 + halo, 0.0, 1.0) * k * col.a;
+	float ball = smoothstep(0.20, 0.17, r + (boil - 0.5) * 0.05);
+	float corona = smoothstep(0.42 + (boil - 0.5) * 0.34, 0.16, r);
+	float ray = pow(abs(sin(a * 6.0 + TIME * 0.22)), 10.0) * smoothstep(0.95, 0.25, r) + pow(abs(sin(a * 9.0 - TIME * 0.31 + 1.0)), 18.0) * smoothstep(0.7, 0.25, r) * 0.7;
+	ray *= smoothstep(0.35, 0.65, boil + 0.12);
+	float halo = pow(max(0.0, 1.0 - r), 2.0) * 0.42;
+	vec3 gold = vec3(1.55, 0.74, 0.14);
+	ALBEDO = mix(mix(gold * 0.75, gold, corona), vec3(1.75, 1.45, 0.88), ball);
+	ALPHA = clamp(ball + corona * 0.8 + ray * 0.5 + halo, 0.0, 1.0) * k * col.a;
 }
 """
 
-## Its beam: a hard bright thread, a sleeve of streaming fire-dust, a wide soft glow.
+## Its beam: morning light with dust in it. Soft at the rim, streaked, never a rod.
 const RAY := """
 uniform float long = 5.0;
 uniform float t = 0.0;
@@ -44,18 +42,19 @@ void vertex() { axis = normalize((MODELVIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).x
 void fragment() {
 	vec3 v = VIEW - axis * dot(VIEW, axis);
 	float side = length(v);
-	float f = abs(dot(normalize(NORMAL), normalize(v)));
+	float across = dot(normalize(NORMAL), normalize(v));
+	float f = abs(across);
 	float u = 1.0 - UV.y * 2.0;           // 0 where it starts
 	float m = u * long;
-	float n = texture(noise, vec2(UV.x * 2.0, m * 0.09 - TIME * 1.7)).r;
-	float n2 = texture(noise, vec2(UV.x * 5.0 + 0.3, m * 0.22 - TIME * 2.9)).r;
-	float core = smoothstep(0.90, 0.985, f);
-	float sleeve = pow(f, 3.0) * smoothstep(0.34, 0.68, n * 0.6 + n2 * 0.55);
-	float glow = pow(f, 2.0) * 0.16;
-	float head = smoothstep(t * 60.0, t * 60.0 - 2.5, m); // it shoots out
-	float pulse = 0.85 + 0.15 * sin(m * 2.2 - TIME * 26.0);
-	ALBEDO = mix(col.rgb, vec3(1.0, 0.90, 0.62), core * 0.8) * (1.0 + core * 1.1);
-	ALPHA = clamp(core * 0.9 + sleeve * 0.62 + glow, 0.0, 1.0) * pulse * head * mix(0.4, 1.0, smoothstep(0.1, 0.6, side)) * k * col.a;
+	float lane = UV.x * 6.0;
+	float n = texture(noise, vec2(lane * 0.35, m * 0.035 - TIME * 0.35)).r;
+	float dust = texture(noise, vec2(lane * 0.8 + 0.3, m * 0.16 - TIME * 0.8)).r;
+	float streak = smoothstep(0.38, 0.66, n);
+	float head = smoothstep(t * 40.0, t * 40.0 - 3.5, m); // it shoots out
+	float body = smoothstep(0.05, 0.85, f);
+	vec3 gold = vec3(1.45, 0.76, 0.20);
+	ALBEDO = mix(gold, vec3(1.6, 1.34, 0.82), body * body * (0.35 + 0.65 * streak));
+	ALPHA = clamp(body * (0.26 + 0.44 * streak) + body * smoothstep(0.62, 0.74, dust) * 0.4, 0.0, 0.85) * head * mix(0.4, 1.0, smoothstep(0.1, 0.6, side)) * k * col.a;
 }
 """
 
@@ -75,77 +74,17 @@ void fragment() {
 }
 """
 
-## The fireball: a ball of boiling fire, black crust over a white-hot heart.
-const BALL := """
-shader_type spatial;
-render_mode unshaded, blend_mix, cull_back, shadows_disabled;
-uniform sampler2D noise : repeat_enable, filter_linear_mipmap;
-uniform float age = 0.0;   // 0 whole, 1 burnt away
-uniform float cool = 0.0;  // 1: smoke
-varying vec3 local;
-void vertex() {
-	local = normalize(VERTEX);
-	float n = textureLod(noise, local.xy * 0.42 + vec2(TIME * 0.55, local.z * 0.4), 0.0).r;
-	VERTEX *= 0.78 + 0.52 * n;
-}
-void fragment() {
-	float n = texture(noise, local.xy * 0.55 + vec2(local.z * 0.5 - TIME * 0.7, TIME * 0.35)).r;
-	float m = texture(noise, local.yz * 1.1 + vec2(TIME * 0.9, local.x * 0.6)).r;
-	float rim = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
-	float hot = n * 0.8 + m * 0.55 - rim * 0.55 + 0.22 - cool * 0.85;
-	vec3 c = mix(vec3(0.045, 0.012, 0.008), vec3(0.75, 0.07, 0.008), smoothstep(0.08, 0.30, hot));
-	c = mix(c, vec3(1.7, 0.42, 0.03), smoothstep(0.28, 0.52, hot));
-	c = mix(c, vec3(2.6, 1.35, 0.30), smoothstep(0.50, 0.74, hot));
-	c = mix(c, vec3(3.0, 2.5, 1.5), smoothstep(0.78, 1.02, hot));
-	ALBEDO = c;
-	float hole = n * 0.6 + m * 0.4;
-	ALPHA = smoothstep(age * 1.25 - 0.16, age * 1.25, hole + 0.02) * (1.0 - smoothstep(0.86, 1.0, rim) * 0.6);
-}
-"""
-
-## A sheet of ice that runs out over the ground from its middle.
-const SHEET := """
-shader_type spatial;
-render_mode blend_mix, depth_draw_never, shadows_disabled, cull_disabled;
-uniform sampler2D noise : repeat_enable, filter_linear_mipmap;
-uniform float r = 4.0;
-uniform float grown = 0.0;
-uniform float gone = 0.0;
-void fragment() {
-	vec2 p = UV;
-	float d = length(p);
-	float a = texture(noise, p * 0.13).r;
-	float b = texture(noise, p.yx * 0.21 + 0.3).r;
-	float ragged = (a - 0.5) * 1.6 + (b - 0.5) * 0.7;
-	float on = smoothstep(0.0, 0.22, r * grown - d + ragged);
-	float crack = 1.0 - smoothstep(0.004, 0.03, abs(a - b));
-	float star = pow(abs(sin(atan(p.x, p.y) * 5.0 + a * 3.0)), 18.0) * smoothstep(0.1, 0.6, d / r);
-	float frost = smoothstep(0.50, 0.80, texture(noise, p * 0.6).r);
-	float edge = on * smoothstep(0.75, 0.0, r * grown - d + ragged);
-	vec3 c = mix(vec3(0.05, 0.27, 0.40), vec3(0.55, 0.78, 0.88), clamp(frost * 0.7 + edge * 0.8, 0.0, 1.0));
-	c = mix(c, vec3(0.90, 0.98, 1.0), max(crack, star) * 0.8);
-	ALBEDO = c;
-	ROUGHNESS = mix(0.10, 0.6, max(frost, crack));
-	SPECULAR = 0.8;
-	EMISSION = vec3(0.16, 0.42, 0.55) * (edge * 0.8 * (1.0 - gone) + 0.10);
-	ALPHA = on * (0.72 + 0.26 * max(frost, crack)) * (1.0 - gone);
-}
-"""
-
-
 static func mat(kind: String, col := Color.WHITE) -> ShaderMaterial:
 	if not _shaders.has(kind):
 		var s := Shader.new()
 		match kind:
-			"ball": s.code = BALL
-			"sheet": s.code = SHEET
-			_: s.code = LIGHT + {"sun": SUN, "ray": RAY, "pool": POOL}[kind]
+			"sun", "ray": s.code = LIGHT.replace("blend_add", "blend_mix") + {"sun": SUN, "ray": RAY}[kind]
+			_: s.code = LIGHT + POOL
 		_shaders[kind] = s
 	var m := ShaderMaterial.new()
 	m.shader = _shaders[kind]
 	m.set_shader_parameter("noise", SliceArena._smoke())
-	if not kind in ["ball", "sheet"]:
-		m.set_shader_parameter("col", col)
+	m.set_shader_parameter("col", col)
 	return m
 
 
@@ -201,7 +140,7 @@ static func ray(lv: SliceLevel, path: Array, secs: float) -> void:
 		var long := a.distance_to(b)
 		if long < 0.1:
 			continue
-		for wide in [0.95, 0.30]:
+		for wide in [1.5, 0.7]:
 			var s := CylinderMesh.new()
 			s.top_radius = wide * 0.5
 			s.bottom_radius = wide * (0.5 if i > 0 else 0.34)
@@ -210,7 +149,7 @@ static func ray(lv: SliceLevel, path: Array, secs: float) -> void:
 			s.rings = 1
 			s.cap_top = false
 			s.cap_bottom = false
-			var m := mat("ray", Color(1.0, 0.70, 0.24, 1.0 if wide < 0.5 else 0.8))
+			var m := mat("ray", Color(1.0, 0.70, 0.24, 0.9 if wide < 1.0 else 0.55))
 			m.set_shader_parameter("long", long)
 			var n := put(lv, s, m)
 			n.global_position = (a + b) * 0.5
@@ -226,8 +165,8 @@ static func ray(lv: SliceLevel, path: Array, secs: float) -> void:
 			var l := shine(lv, a.lerp(b, (j + 0.5) / ceilf(long / 5.0)) + Vector3(0, 0.3, 0), Color(1.0, 0.76, 0.40), 0.0, 6.5)
 			var lt := l.create_tween()
 			lt.tween_interval((gone + long * j / ceilf(long / 5.0)) / 60.0)
-			lt.tween_property(l, "light_energy", 3.4, 0.07)
-			lt.tween_property(l, "light_energy", 2.2, secs * 0.55)
+			lt.tween_property(l, "light_energy", 1.8, 0.07)
+			lt.tween_property(l, "light_energy", 1.3, secs * 0.55)
 			lt.tween_property(l, "light_energy", 0.0, secs * 0.4)
 			lt.tween_callback(l.queue_free)
 		var bits := SliceBits.of(lv)
@@ -236,26 +175,12 @@ static func ray(lv: SliceLevel, path: Array, secs: float) -> void:
 		gone += long
 
 
-## Where the light lands: it bursts, throws a ring over the ground, and motes rise.
+## Where the light lands.
 static func dawn_burst(lv: SliceLevel, at: Vector3, r: float) -> void:
-	var b := SliceBits.of(lv)
-	b.star(at + Vector3(0, 1.4, 0), 3.4, Color(3.0, 2.3, 1.1), 0.22)
-	b.wave(at + Vector3(0, 0.15, 0), r * 1.15, Color(2.4, 1.5, 0.5), 0.7, true, 1.3)
-	b.wave(at + Vector3(0, 0.15, 0), r * 0.7, Color(2.6, 1.9, 0.9), 0.5, true, 0.8)
-	b.throw("glow", 70, at + Vector3(0, 1.3, 0), {"spread": 180.0, "speed": [2.0, 9.0], "fall": -0.4, "drag": 3.0, "life": [0.6, 1.7], "size": [0.03, 0.09], "long": 1.4, "colours": [Color(3.0, 2.2, 0.8), Color(2.8, 1.4, 0.3), Color(3.0, 2.8, 2.0)]})
-	SliceGodFx.daylight(lv, at, r * 1.5, Color(1.0, 0.74, 0.36), 1.5)
+	SliceWonder.daybreak(lv, at, r)
 
 
 # ------------------------------------------------------------------ Agni
-static func ball_mesh() -> SphereMesh:
-	if not _meshes.has("ball"):
-		var s := SphereMesh.new()
-		s.radius = 1.0
-		s.height = 2.0
-		s.radial_segments = 40
-		s.rings = 20
-		_meshes.ball = s
-	return _meshes.ball
 
 
 ## Flames that stay behind whatever carries them.
@@ -285,18 +210,12 @@ static func tail(size: float, many := 46, life := 0.55) -> GPUParticles3D:
 	return p
 
 
-## {node, mat}: the ball itself with its tail and its light.
-static func fireball(on: Node3D, at: Vector3, r: float) -> Dictionary:
+## A handful of fire that flies: {node, fire}. Free the node and it is gone.
+static func fireball(on: SliceLevel, at: Vector3, r: float) -> Dictionary:
 	var n := Node3D.new()
 	on.add_child(n)
 	n.global_position = at
-	var m := mat("ball")
-	var o := put(n, ball_mesh(), m)
-	o.scale = Vector3.ONE * r
-	put(n, quad(r * 7.0), _glow(Color(1.0, 0.42, 0.10, 0.75)))
-	n.add_child(tail(r * 2.2))
-	shine(n, at, Color(1.0, 0.52, 0.18), 4.0, 9.0)
-	return {"node": n, "ball": o, "mat": m}
+	return {"node": n, "fire": SliceWonder.held_fire(on, n, Vector3.ZERO, r * 4.2)}
 
 
 static func _glow(c: Color) -> ShaderMaterial:
@@ -305,108 +224,25 @@ static func _glow(c: Color) -> ShaderMaterial:
 	return m
 
 
-## It bursts: a flash, a ball of fire that tears open and turns to smoke, a ring, embers.
+## It bursts.
 static func blaze(lv: SliceLevel, at: Vector3, r: float) -> void:
-	var b := SliceBits.of(lv)
-	b.star(at + Vector3(0, 0.7, 0), r * 1.5, Color(3.4, 2.2, 0.8), 0.16)
-	b.wave(at + Vector3(0, 0.1, 0), r * 1.7, Color(2.6, 0.9, 0.12), 0.42, true, 1.4)
-	for i in 5:
-		var off := Vector3(randf_range(-1, 1), randf_range(0.0, 0.8), randf_range(-1, 1)) * r * (0.0 if i == 0 else 0.42)
-		var m := mat("ball")
-		var n := put(lv, ball_mesh(), m)
-		n.global_position = at + Vector3(0, r * 0.35, 0) + off
-		n.rotation = Vector3(randf(), randf(), randf()) * TAU
-		var big := r * (0.62 if i == 0 else randf_range(0.28, 0.44))
-		n.scale = Vector3.ONE * big * 0.25
-		var secs := randf_range(0.5, 0.72)
-		var tw := n.create_tween().set_parallel()
-		tw.tween_property(n, "scale", Vector3.ONE * big, secs * 0.5).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
-		tw.tween_property(n, "position", n.position + off * 0.7 + Vector3(0, r * 0.55, 0), secs).set_ease(Tween.EASE_OUT)
-		tw.tween_method(func(v: float) -> void:
-			m.set_shader_parameter("age", smoothstep(0.25, 1.0, v))
-			m.set_shader_parameter("cool", smoothstep(0.15, 0.9, v)), 0.0, 1.0, secs)
-		tw.chain().tween_callback(n.queue_free)
-	b.throw("glow", 90, at + Vector3(0, 0.4, 0), {"dir": Vector3.UP, "spread": 78.0, "speed": [4.0, 14.0], "round": r * 0.3, "fall": 14.0, "drag": 1.4, "life": [0.5, 1.4], "size": [0.04, 0.11], "long": 1.6, "floor": at.y + 0.04, "colours": [Color(3.0, 1.6, 0.4), Color(2.8, 0.8, 0.1), Color(3.0, 2.4, 1.2)]})
-	b.throw("shard", 22, at + Vector3(0, 0.2, 0), {"spread": 65.0, "speed": [3.0, 9.0], "round": 0.6, "fall": 16.0, "drag": 0.5, "life": [0.7, 1.3], "size": [0.07, 0.2], "spin": 3.0, "floor": at.y + 0.04, "colours": [Color(0.10, 0.06, 0.05), Color(0.30, 0.09, 0.03)]})
-	b.throw("puff", 26, at + Vector3(0, 0.8, 0), {"spread": 55.0, "speed": [0.8, 2.8], "out": [0.5, 2.0], "round": r * 0.5, "fall": -1.3, "drag": 1.5, "life": [0.9, 2.0], "size": [0.35, 0.85], "delay": 0.25, "colours": [Color(0.13, 0.10, 0.09), Color(0.22, 0.14, 0.10), Color(0.34, 0.16, 0.08)]})
-	var l := shine(lv, at + Vector3(0, 1.2, 0), Color(1.0, 0.55, 0.2), 11.0, r * 4.5)
-	var tw := l.create_tween()
-	tw.tween_property(l, "light_energy", 3.0, 0.18)
-	tw.tween_property(l, "light_energy", 0.0, 0.7)
-	tw.tween_callback(l.queue_free)
-	SliceFx.stain(lv, at, r * 1.7, true)
+	SliceWonder.fireburst(lv, at, r)
 
 
 # ------------------------------------------------------------------ Indra
 ## A stroke out of the sky that strikes three times in one place, as lightning does.
-static func bolt(lv: SliceLevel, at: Vector3, c: Color) -> void:
-	var from := at + Vector3(randf_range(-4, 4), 24, randf_range(-4, 4))
-	for i in 3:
-		var late := [0.0, 0.09, 0.21][i] as float
-		var go := func() -> void:
-			if not is_instance_valid(lv):
-				return
-			SliceGodFx.stroke(lv, from + Vector3(randf_range(-1, 1), 0, randf_range(-1, 1)), at, [0.42, 0.24, 0.36][i], c, [0.34, 0.2, 0.46][i], [6, 3, 5][i])
-			SliceGodFx.stroke(lv, from, at, [0.95, 0.5, 0.8][i], Color(0.12, 0.30, 0.95, 0.35), 0.16, 0) # the air glows round it
-			var l := shine(lv, at + Vector3(0, 3.0, 0), Color(0.72, 0.84, 1.0), [13.0, 6.0, 10.0][i], 20.0)
-			var tw := l.create_tween()
-			tw.tween_property(l, "light_energy", 0.0, 0.16 if i < 2 else 0.5)
-			tw.tween_callback(l.queue_free)
-			crackle(lv, at, 3.0, 6 - i, c)
-		if late == 0.0:
-			go.call()
-		else:
-			lv.get_tree().create_timer(late).timeout.connect(go)
-	var b := SliceBits.of(lv)
-	b.star(at + Vector3(0, 0.5, 0), 3.8, Color(2.4, 3.0, 3.8), 0.2)
-	b.wave(at + Vector3(0, 0.12, 0), 4.2, Color(1.1, 1.6, 2.6), 0.4, true, 1.0)
-	b.throw("glow", 80, at + Vector3(0, 0.2, 0), {"spread": 82.0, "speed": [5.0, 16.0], "fall": 17.0, "drag": 1.5, "life": [0.3, 1.0], "size": [0.03, 0.08], "long": 1.8, "floor": at.y, "colours": [Color(1.6, 2.2, 3.4), Color(3.2, 3.2, 3.4)]})
+static func bolt(lv: SliceLevel, at: Vector3, _c: Color) -> void:
+	SliceWonder.bolt(lv, at)
 
 
 ## Small sparks that run out over the ground, or over water.
-static func crackle(lv: SliceLevel, at: Vector3, r: float, many: int, c: Color) -> void:
-	for i in many:
-		var a := TAU * (i + randf()) / many
-		var p := at + Vector3(0, 0.15, 0)
-		var way := Vector3(sin(a), 0, cos(a))
-		for j in 2:
-			var q := p + way.rotated(Vector3.UP, randf_range(-0.7, 0.7)) * r * randf_range(0.35, 0.6)
-			q.y = maxf(lv.height_at(q.x, q.z), minf(SliceCountry.WATER, at.y)) + 0.12
-			SliceGodFx.stroke(lv, p, q, 0.12 - 0.04 * j, c, randf_range(0.2, 0.42), 1)
-			p = q
+static func crackle(lv: SliceLevel, at: Vector3, r: float, many: int, _c: Color) -> void:
+	SliceWonder.crackle(lv, at, r, many)
 
 
 ## Water that lightning runs through: sparks dance over it for a while.
-static func live_water(lv: SliceLevel, at: Vector3, r: float, y: float, c: Color, secs: float) -> void:
-	var l := shine(lv, Vector3(at.x, y + 0.9, at.z), Color(0.5, 0.72, 1.0), 5.0, r * 2.2)
-	var tw := l.create_tween()
-	tw.tween_property(l, "light_energy", 0.0, secs)
-	tw.tween_callback(l.queue_free)
-	for i in int(secs / 0.06):
-		lv.get_tree().create_timer(i * 0.06).timeout.connect(func() -> void:
-			if not is_instance_valid(lv):
-				return
-			for j in 2:
-				var a := Vector3(at.x, y + 0.07, at.z) + Vector3(randf_range(-1, 1), 0, randf_range(-1, 1)) * r * 0.75
-				var b := a + Vector3(randf_range(-1, 1), 0, randf_range(-1, 1)) * r * 0.55
-				if lv.height_at(a.x, a.z) < y + 0.05 and lv.height_at(b.x, b.z) < y + 0.05:
-					SliceGodFx.stroke(lv, a, b, 0.09, c, 0.22, 2)
-			if i % 4 == 0:
-				SliceBits.of(lv).throw("drop", 6, Vector3(at.x, y, at.z), {"spread": 25.0, "speed": [1.5, 4.0], "round": r * 0.8, "fall": 11.0, "life": [0.3, 0.7], "size": [0.03, 0.08], "colours": [Color(0.8, 0.95, 1.0)]}))
-
-
-# ------------------------------------------------------------------ Varuna
-## Ice over the ground, r metres wide, for so long.
-static func sheet(lv: SliceLevel, at: Vector3, mesh: ArrayMesh, r: float, stays: float) -> void:
-	var m := mat("sheet")
-	m.set_shader_parameter("r", r)
-	var n := put(lv, mesh, m)
-	n.global_position = Vector3(at.x, 0, at.z)
-	var tw := n.create_tween()
-	tw.tween_method(func(v: float) -> void: m.set_shader_parameter("grown", v), 0.0, 1.0, 0.45).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
-	tw.tween_interval(stays)
-	tw.tween_method(func(v: float) -> void: m.set_shader_parameter("gone", v), 0.0, 1.0, 0.9)
-	tw.tween_callback(n.queue_free)
+static func live_water(lv: SliceLevel, at: Vector3, r: float, y: float, _c: Color, secs: float) -> void:
+	SliceWonder.live_water(lv, Vector3(at.x, y, at.z), r, secs)
 
 
 # ------------------------------------------------------------------ the Ocean

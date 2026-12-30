@@ -42,7 +42,7 @@ def rest():
 
 def angada():
     """Angada's theme. Raga Arabhi, one of the five weighty ragas, known for courage. Free opening, then Adi tala (8 beats)."""
-    b = 60 / 84; o = 21.5; m = Mix(o + 72 * b + 6); drone(m, o + 72 * b + 1)
+    b = 60 / 84; o = 21.5; p = 60 / 108; e = o + 64 * b + 32 * p; m = Mix(e + 8 * p + 7); drone(m, e + 8 * p + 2)
     for at, s in ((1.0, [(0, 1.5, .8), (2, .4, .6), (5, .5, .65), (7, 2.6, 0)]), (6.3, [(7, .4, .6), (9, 1.3, 0), (7, .5, 0), (5, .4, .6), (4, .3, 0), (2, 1.6, 0)]),
                   (11.2, [(5, .4, .6), (7, .4, .65), (9, .6, .75), (12, 2.4, 0)]), (15.2, [(14, .5, .85), (12, .4, 0), (11, .3, .6), (9, .8, 0), (7, .5, .65), (5, .4, 0), (4, .3, .6), (2, .7, 0), (0, 1.8, .8)])):
         play(m, line(s), at)
@@ -51,16 +51,22 @@ def angada():
     B = [(7, 1, .9), (9, .5, 0), (12, 1.5, .85), (14, 1, .8), (17, 1.5, .95), (16, .5, 0), (14, 2, 0), (12, 1, .8), (11, .5, 0), (9, .5, 0), (7, 1, .75), (5, .5, .65), (4, .5, 0), (2, 1, 0), (0, 3, .85)]
     play(m, line(A + B, 0, b), o)
     play(m, line(tanam(A + B), 0, b), o + 32 * b, 1); blow(m, line(A + B, 0, b), o + 32 * b)
+    # third time: he has found his courage, the tabla takes the pace
+    o3 = o + 64 * b; play(m, line(tanam(A + B), 0, p), o3, 1.1); play(m, line(A + B, 0, p), o3 + .01, .6, SA / 2, dark=.4); blow(m, line(A + B, 0, p), o3, 1.1)
+    m.add('conch', horn(SA * 2, 2.8, .95, .16, .5, .1, fall=.04), o3)
+    for h in range(8):
+        bols(m, 'tabla', ('Dha ti ti dha ge ti Dhin ti ta ke Dha ge ti ti dhin ta', 'Dha ti+ti dha ge Dhin ti ta ke Dha ti+ti dha ge Dhin dha ti+ti ta')[h % 2], o3 + h * 4 * p, p / 4, .9 + .03 * h)
+        for x, v in ((0, 1), (1.5, .6), (2.5, .7)): m.add('great', nagada(v, 1.2, 5), o3 + (h * 4 + x) * p)
     run = [(14, .5, .9), (12, .5, 0), (11, .25, .7), (9, .25, .7), (7, .5, .75), (5, .25, .7), (4, .25, .65)] + ([(5, .25, .75), (7, .25, .75), (9, .25, .8), (12, .75, .95), (None, .5, 0)] * 3)[:-1] + [(12, 1.6, 1), (0, 4, 0)]
-    play(m, line(run, 0, b), o + 64 * b, 1, tail=4); blow(m, line(run[:-1], 0, b), o + 64 * b, .8)
+    play(m, line(run, 0, p), e, 1.1, tail=4); blow(m, line(run[:-1], 0, p), e, 1)
     soft = 'Tham - - nam - - dhim - - - nam - tham - nam -'; full = ('Tham - nam nam dhim - nam tham - nam Chap - dhim nam tham nam', 'Tham - nam dhim - nam tham nam Chap - nam nam tham dhim nam+nam nam')
     for h in range(16):
         bols(m, 'drum', soft if h < 8 else full[h % 2], o + h * 4 * b, b / 4, .6 if h < 8 else .9)
         m.add('ting', manjira(.4), o + h * 4 * b, 1, .7)
-    q = o + 64 * b; bols(m, 'drum', 'Tham - nam nam Dhim - nam nam tham nam', q, b / 4)
-    for r in range(3): bols(m, 'drum', 'tham nam dhim Chap - -', q + (2.5 + r * 2) * b, b / 4, 1.05)
-    bols(m, 'drum', 'Tham+tham Chap+Tham', q + 8 * b, .001, 1)
-    return finish(m.render({'veena': (-17, .32), 'side': (-30, .5), 'flute': (-22, .5), 'drum': (-25, .22), 'ting': (-42, .8), 'tanpura': (-29, .4)}), f'{OUT}/angada.wav', fade=4)
+    q = e; bols(m, 'tabla', 'Dha ti ti ta Dhin ti ta ke dha ge', q, p / 4)
+    for r in range(3): bols(m, 'tabla', 'dha dha dhin Dha - -', q + (2.5 + r * 2) * p, p / 4, 1.15)
+    bols(m, 'tabla', 'Dha', q + 8 * p, 1, 1.3); m.add('great', nagada(1.1, 1.4, 6), q + 8 * p)
+    return finish(m.render({'veena': (-17, .3), 'side': (-30, .5), 'flute': (-18, .45), 'drum': (-23, .22), 'tabla': (-19, .15), 'great': (-20, .3), 'conch': (-24, .8), 'ting': (-42, .8), 'tanpura': (-29, .4)}), f'{OUT}/angada.wav', fade=4)
 
 def foot():
     """Nobody can lift Angada's foot. Raga Nattai, the raga of courage that opens a concert. A slow, free veena; then with every
@@ -165,6 +171,77 @@ def battle():
             m.add('flute', bansuri([(.05, (4 if st == 8 else 1.2) * q, s, .9, 0)], 1), x * q - .05, 1, .6) if st in (0, 4, 8) else None
     return finish(m.render({'veena': (-15.5, .1), 'tabla': (-14.5, .08), 'great': (-16, .14), 'dhol': (-22, .12), 'ting': (-32, .4), 'flute': (-18.5, .3), 'voices': (-25, .5), 'conch': (-21, .7)}), f'{OUT}/battle.wav', loop=True, drive=2.0, peak=.9)
 
-ALL = dict(battle=battle, rest=rest, angada=angada, foot=foot)
+def jungle():
+    """Kishkindha at peace. Raga Mohanam (0 2 4 7 9), Adi tala, 72 beats a minute. Flute and veena take turns, then play together. Loops."""
+    b = 60 / 72; n = 80 * b; m = Mix(n, True); drone(m, n, n / 18, n / 72); at = lambda c, x=0: (c * 8 + x) * b
+    f0 = [(4, 1.5, .85), (7, .5, 0), (9, 1, 0), (12, 3, 0), (9, 1, .8), (7, 1, 0)]; f1 = [(9, .5, .75), (7, .5, 0), (4, 2, 0), (2, 1, .7), (4, 1, 0)]
+    f4 = [(7, .5, .85), (9, .5, 0), (12, 1.5, 0), (14, .5, .85), (16, 3, 0), (14, 1, .85), (12, 1, 0)]; f5 = [(14, .5, .85), (12, .5, 0), (9, 1, 0), (7, .5, .75), (9, .5, 0), (12, 4, 0)]
+    v2 = [(0, .5, .8), (2, .5, .65), (4, 1.5, 0), (7, .5, .75), (9, 1, 0), (7, 3, 0)]; v3 = [(4, .5, .7), (2, .5, 0), (0, 1, 0), (-3, 1, .75), (0, .5, .65), (2, .5, 0), (0, 3, 0)]
+    v6 = [(x, .5, .8 if i % 2 == 0 else .55) for i, x in enumerate((12, 9, 7, 9, 7, 4, 2, 4, 2, 0, 2, 4, 7, 4, 2, 4))]; v7 = [(x, .5, .8 if i % 2 == 0 else .55) for i, x in enumerate((0, 2, 4, 7, 4, 7, 9, 12))] + [(9, 1, .8), (7, 3, 0)]
+    f9 = [(9, .5, .8), (7, .5, 0), (4, 1, 0), (2, 1, .75), (4, .5, 0), (2, .5, 0), (0, 3, 0)]
+    for c, x in ((0, f0), (1, f1), (4, f4), (5, f5), (8, f0), (9, f9)): blow(m, line(x, 0, b), at(c), 1, pan=.62)
+    for c, x in ((2, v2), (3, v3), (6, v6), (7, v7), (8, f0), (9, f9)): play(m, line(x, 0, b), at(c), 1, pan=.38)
+    for c in (1, 5): play(m, line([(0, .5, .5), (4, .5, .5), (7, 1.5, .6)], 5.5, b), at(c), .7, pan=.38)
+    for c in (0, 1, 3, 4, 5, 7, 9): m.add('side', side_strings(SA * 2, .4), at(c, 7), 1, .3)
+    for c in range(2, 10):
+        bols(m, 'drum', ('Tham - - nam - - dhim - - nam - - tham - nam -', 'Tham - nam - - nam dhim - - - nam - tham nam nam -')[c % 2], at(c), b / 2, .7 if c < 4 else .85)
+        m.add('ting', manjira(.4), at(c), 1, .7); m.add('ting', manjira(.3, closed=True), at(c, 4), 1, .7)
+    return finish(m.render({'flute': (-18, .5), 'veena': (-19, .3), 'side': (-30, .5), 'drum': (-27, .22), 'ting': (-42, .8), 'tanpura': (-29, .4)}), f'{OUT}/jungle.wav', loop=True)
+
+def beach():
+    """Calm sea. Raga Hamsadhwani (0 2 4 7 11), an easy eight-stroke tabla at 92 beats a minute; the santoor glitters like water. Loops."""
+    b = 60 / 92; n = 96 * b; m = Mix(n, True); drone(m, n, n / 17, n / 68); at = lambda c, x=0: (c * 8 + x) * b
+    g = [(0, 1, .85), (4, .5, .6), (7, 1, .75), (4, .5, 0), (2, 1, .7), (0, 1, .7), (-1, .5, .6), (0, 1, 0), (2, .5, .6), (4, 1, 0)]; g2 = [(0, 1, .85), (4, .5, .6), (7, 1, .75), (11, .5, 0), (12, 1.5, 0), (11, .5, .7), (7, 1, 0), (4, .5, .65), (2, .5, 0), (4, 1, 0)]
+    for c in range(12):
+        play(m, line(g2 if c % 4 == 3 else g, 0, b), at(c), 1 if c not in (6, 7) else .8, pan=.4); play(m, line([(0, 2.5, .8), (0, 1.5, .6), (-5, 2.5, .75), (-5, 1.5, .6)], 0, b), at(c), .6, SA / 2, dark=.3)
+        pat = (0, 4, 7, 11, 12, 11, 7, 4) if c % 2 == 0 else (0, 4, 7, 12, 14, 12, 11, 7)
+        for r in range(2 if c in (2, 3, 6, 7, 10, 11) else 1):
+            for k, x in enumerate(pat): m.add('santoor', santoor(hz(x, SA * 4), .45 + .3 * (k == 0)), at(c, (4 if r == 0 else 0) + k * .5 + (.08 if k % 2 else 0)) + J(), 1, .2 + .08 * k)
+        if c >= 2:
+            for h in (0, 4):
+                for i, t in enumerate(('Dha', 'ge', 'ta', 'ti', 'ta', 'ke', 'Dhin', 'ta')): bols(m, 'tabla', t, at(c, h + i * .5 + (.08 if i % 2 else 0)), b, .6 if c < 4 else .75)
+            m.add('ting', manjira(.4), at(c, 2), 1, .7); m.add('ting', manjira(.4, closed=True), at(c, 6), 1, .7)
+    fl = {4: [(12, 2, .85), (14, .5, 0), (16, 2.5, 0), (14, 1, .8), (12, 1, 0), (11, 1, 0)], 5: [(12, 1, .8), (11, .5, 0), (7, 3.5, 0), (4, .5, .75), (7, .5, 0), (11, 1, 0)],
+          6: [(12, 3, .85), (11, .5, .8), (7, .5, 0), (4, 1, 0), (2, 2, 0)], 7: [(4, .5, .75), (7, .5, 0), (11, .5, 0), (12, 4.5, 0)], 8: [(16, 1.5, .9), (19, .5, 0), (16, 1, 0), (14, 1, .85), (16, .5, 0), (14, .5, 0), (12, 2, 0)],
+          9: [(11, 1, .8), (12, .5, 0), (14, 3.5, 0), (12, 1, .8), (11, 1, 0)], 10: [(7, 1.5, .8), (11, .5, 0), (12, 2, 0), (11, .5, .8), (7, .5, 0), (4, 2, 0)], 11: [(2, .5, .7), (4, .5, 0), (2, 1, 0), (0, 4, 0)]}
+    for c, x in fl.items(): blow(m, line(x, 0, b), at(c), 1, pan=.64)
+    return finish(m.render({'veena': (-19, .25), 'flute': (-18, .5), 'santoor': (-26, .5), 'tabla': (-23.5, .15), 'ting': (-40, .7), 'tanpura': (-31, .4)}), f'{OUT}/beach.wav', loop=True)
+
+def rakshasa():
+    """The rakshasas are near. Raga Pantuvarali (0 1 4 6 7 8 11) in a limping seven, 3+2+2. Low veena, war horn, deep drums. Loops."""
+    u = .27; n = 28 * 7 * u; m = Mix(n, True); at = lambda c, x=0: (c * 7 + x) * u
+    fig = [[(0, 3, 1), (1, 2, .85), (0, 2, 0)], [(4, 3, .95), (1, 2, .8), (0, 2, 0)], [(-1, 3, .9), (0, 2, .8), (1, 2, 0)], [(0, 3, .95), (-4, 2, .8), (-1, 2, 0)]]
+    hi = [[(6, 3, 1), (7, 2, .85), (6, 2, 0)], [(4, 3, .95), (6, 1, .8), (4, 1, 0), (1, 2, 0)], [(0, 1, .9), (1, 1, .8), (4, 1, .8), (6, 1, .85), (7, 1, .85), (8, 2, .95)], [(7, 3, .95), (4, 2, .8), (1, 2, 0)]]
+    for c in range(28):
+        f = (hi if 12 <= c < 16 or c >= 20 else fig)[c % 4]
+        play(m, line(f, 0, u), at(c), 1, SA / 2, dark=1, shake=1.4, tail=.8); play(m, line(f, 0, u), at(c) + .008, .55, SA, dark=.6, shake=1.4, tail=.8)
+        full = c >= 8 and c not in (16, 17, 18, 19)
+        for x, v in ((0, 1), (3, .7), (5, .75)) if c >= 4 else ((0, .9),): m.add('great', nagada(v, 1.35, 5), at(c, x))
+        if full: bols(m, 'tabla', ('Dha ti ti Dhin ti ta ke', 'Dha ti+ti ge Dhin ti+ti Ta ke')[c % 2], at(c), u, .9)
+        if full and c % 4 == 3:
+            for i in range(8): m.add('great', nagada(.35 + .07 * i, .8, 3), at(c, 3 + i / 2))
+        if c >= 4: m.add('skin', chapu(.8), at(c, 3), 1, .62); m.add('skin', dhol(.7), at(c, 5), 1, .4)
+    for c, s, d in ((8, 0, 7), (10, 1, 5), (12, -1, 6), (14, 0, 9), (20, 7, 7), (22, 8, 6), (24, 6, 6), (26, 1, 4), (27, 0, 6)):
+        for det, pan in ((-.07, .3), (.07, .7)): m.add('horns', horn(hz(s + det), d * u, .95, .12, .3, .08, ((420, 180, 1.), (900, 400, .5)), fall=.02), at(c), 1, pan)
+    for c in (0, 4, 8, 12, 16, 20, 24):
+        for f, g in ((.5, 1), (hz(1, .5) if c % 8 == 4 else .75, .5)): m.add('voices', voices(SA * f, 28 * u + .5, 'm' if c < 8 or c == 16 else 'o', 6, .5, .8, g), at(c) - .1)
+    return finish(m.render({'veena': (-16, .25), 'great': (-16, .35), 'tabla': (-20, .12), 'skin': (-26, .3), 'horns': (-21, .6), 'voices': (-23, .7)}), f'{OUT}/rakshasa.wav', loop=True, drive=1.6)
+
+def ravana():
+    """Ravana alone with his veena. Raga Shubhapantuvarali (0 1 3 6 7 8 11), grave and proud. No beat; one far drum. He is a master, never a clown."""
+    m = Mix(66); drone(m, 58, 4, 1, SA / 2)
+    ph = [(1, [(0, 2.2, 1), (-1, .6, .7), (1, .5, 0), (0, 2.6, 0)]), (8, [(-5, .5, .75), (-4, .7, 0), (-1, 1.6, 0), (0, .5, .8), (1, 1.8, 0), (0, 1.6, 0)]), (16, [(0, .4, .8), (1, .4, .75), (3, 2.0, 0), (1, .5, .75), (0, 2, 0)]),
+          (22.5, [(3, .4, .8), (6, .6, 0), (7, 2.6, 0), (8, .6, .85), (7, .5, 0), (6, 1.6, 0), (3, .5, .75), (1, .7, 0), (0, 1.6, 0)])]
+    for t, s in ph: play(m, line(s), t, 1, SA / 2, dark=1, shake=1.3, tail=4); play(m, line(s), t + .012, .5, SA, dark=.7, shake=1.3, tail=3)
+    # tanam: pulses without a drum, climbing, then the long way down
+    pulse = [0, 0, 1, 0, 0, 3, 1, 0, 3, 3, 6, 3, 6, 6, 7, 6, 7, 7, 8, 7, 8, 11, 8, 7, 11, 11, 12, 11, 12, 12, 13, 12]; t = 32.5; seq = []
+    for i, x in enumerate(pulse): seq.append((x, .27 - .0025 * i, .95 if i % 4 == 0 else .65))
+    seq += [(15, 1.8, 1), (13, .6, 0), (12, 1.4, 0), (11, .3, .8), (8, .3, .75), (7, .9, .8), (6, .3, .75), (3, .3, .7), (1, 1.2, .8), (0, 5, 0)]
+    play(m, line(seq), t, 1, SA / 2, dark=.9, tail=4); play(m, line(seq), t + .01, .7, SA, dark=.4, tail=3)
+    for t in (1, 8, 16, 22.5, 40.1, 48.3): m.add('great', nagada(.8, 1.6, 6), t, .8); m.add('side', side_strings(SA, .5, 5), t + 5.4 if t < 40 else t + .1, 1, .6)
+    m.add('voices', voices(SA / 2, 14, 'm', 6, 4, 5), 30); m.add('voices', voices(SA / 2, 14, 'm', 6, 4, 6), 44)
+    return finish(m.render({'veena': (-16, .5), 'side': (-29, .6), 'great': (-27, .9), 'voices': (-29, .8), 'tanpura': (-30, .5)}), f'{OUT}/ravana.wav', fade=6)
+
+ALL = dict(jungle=jungle, beach=beach, rakshasa=rakshasa, ravana=ravana, battle=battle, rest=rest, angada=angada, foot=foot)
 if __name__ == '__main__':
     for k in sys.argv[2:] or ALL: ALL[k](); print(k, 'done')

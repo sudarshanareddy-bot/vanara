@@ -1,5 +1,5 @@
 class_name SliceGiant
-extends SliceLord
+extends SliceArts
 ## A giant, too big to fight from below: Kumbhakarna, or the sea beast Makara.
 ## Angada climbs him: by the legs, or by the hand that his blow leaves on the
 ## ground. A gold mark shows where; E near it, or a jump against him, is enough,
@@ -15,6 +15,13 @@ extends SliceLord
 ##   swat     how hard his other hand hits
 ## Moves: palm (a ring; then the way up is open; "twice": the other hand first),
 ## trample (steps that follow Angada), stomp, quake, volley, hurl, breath.
+##
+## What a level may use: the signals foot_comes and foot_fell; sink_in("knee" or "chest",
+## secs): the ground swallows him, his hand comes down to hold him up and can be struck
+## and climbed; hold_arm(secs): roots or ropes hold his arm down, the way up is open.
+
+signal foot_comes(at: Vector3, left: float) ## where the next step will land, and in how many seconds
+signal foot_fell(at: Vector3)
 
 const CLIMB := 2.1 ## metres a second
 const STRIDE := 0.62 ## metres that his body goes up with each pull
@@ -106,6 +113,7 @@ var _wound: MeshInstance3D
 var _palm_ring: MeshInstance3D
 var _steps := 0
 var beast: SliceBeast
+var _held := false ## his hand is down and can be struck
 
 
 func _new_look() -> void:
@@ -401,7 +409,40 @@ func _on_rest(_dt: float, _to: Vector3, _dist: float) -> void:
 		_rise()
 
 
+## See the heading. True: it took hold.
+func sink_in(how := "knee", secs := 5.0) -> bool:
+	return _pinned({"knee": 0.13, "chest": 0.4}.get(how, 0.13), secs)
+
+
+func hold_arm(secs := 6.0) -> bool:
+	return _pinned(0.0, secs)
+
+
+func _pinned(deep: float, secs: float) -> bool:
+	if rider or beast or dead or state in ["dormant", "emerge", "turn", "stunned", "held", "rest", "ridden"]:
+		return false
+	_clear_marks()
+	stop_action()
+	_steps = 0
+	_wary = 0.0
+	since = 0
+	var to: Vector3 = (level.hero.position - position) * Vector3(1, 0, 1)
+	to = to.normalized() if to.length() > 0.3 else forward()
+	facing = atan2(to.x, to.z)
+	target_pos = level.world.in_ring(position + to * tall() * 0.42, 1.0)
+	target_pos.y = level.height_at(target_pos.x, target_pos.z)
+	move = {"kind": "held", "rest": secs}
+	_deep = deep
+	_in_hole = deep > 0.0
+	_held = true
+	_set_state("rest")
+	level.ground_impact(target_pos, 2.0)
+	level.kick(0.6)
+	return true
+
+
 func _rise() -> void:
+	_held = false
 	anim.speed_scale = 1.0
 	stop_action()
 	if beast:
@@ -445,8 +486,9 @@ func _next_foot(w: float) -> void:
 	var to := (h.position + h.vel * Vector3(1, 0, 1) * 0.3 - position) * Vector3(1, 0, 1)
 	target_pos = level.world.in_ring(position + to.limit_length(7.5 * _big()), 1.0)
 	target_pos.y = level.world.floor_at(target_pos + Vector3(0, 1, 0), 0.0, false).y
-	_attack_clip("Boss_Stamp")
+	_attack_clip(own_or("Stamp_R" if _steps % 2 else "Stamp_L", "Boss_Stamp"))
 	_mark("ring", target_pos, 0.0, {"far": move.radius})
+	foot_comes.emit(target_pos, wind)
 
 
 func _on_trample(dt: float, _to: Vector3, _dist: float) -> void:
@@ -460,6 +502,9 @@ func _on_trample(dt: float, _to: Vector3, _dist: float) -> void:
 		var h: SliceHero = level.hero
 		if h.position.distance_to(target_pos) < move.radius:
 			_hit_hero(move.dmg, target_pos)
+		foot_fell.emit(target_pos)
+		if state != "trample": # what it met has caught him
+			return
 		_steps -= 1
 		if _steps > 0:
 			_next_foot(0.98)
@@ -1070,12 +1115,17 @@ func _off(thrown: bool) -> void:
 
 
 ## From below his hide is too thick.
-func _share(_from: Vector3, _power: float, _effect: String, _wear: float) -> float:
-	return 0.0
+func _share(from: Vector3, _power: float, _effect: String, _wear: float) -> float:
+	return 1.0 if _hand_struck(from) else 0.0
+
+
+func _hand_struck(from: Vector3) -> bool:
+	return _held and state == "rest" and _flat_far(from, target_pos) < 3.6
 
 
 func take_hit(amount: float, from: Vector3, power := 1.0, effect := "", wear := 5.0) -> void:
-	if state == "stunned":
+	if state == "stunned" or _hand_struck(from):
+		strain = 0.0
 		return super(amount, from, power, effect, wear)
 	_vain += 1
 	if _vain in [4, 15, 40]:
@@ -1087,6 +1137,7 @@ func on_gift(_what: String, _from: Vector3, _dir: Vector3, _reach: float) -> voi
 
 
 func _exit_tree() -> void:
+	super()
 	if is_instance_valid(level):
 		level.hud.point_at = Vector3.INF
 	if rider and is_instance_valid(level.hero):

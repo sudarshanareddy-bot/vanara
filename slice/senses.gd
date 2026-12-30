@@ -12,6 +12,9 @@ const KINDS := {
 	"bruiser": {"far": 10.0, "low": 4.5, "arc": 80.0, "feel": 2.2, "quick": 0.7},
 	"archer": {"far": 18.0, "low": 8.0, "arc": 80.0, "feel": 2.2, "quick": 1.1},
 	"spy": {"far": 16.0, "low": 8.0, "arc": 70.0, "feel": 2.8, "quick": 1.3},
+	"shield": {"far": 13.0, "low": 6.0, "arc": 100.0, "feel": 2.4, "quick": 1.0},
+	"captain": {"far": 16.0, "low": 7.5, "arc": 120.0, "feel": 3.0, "quick": 1.3},
+	"stalker": {"far": 16.0, "low": 7.5, "arc": 130.0, "feel": 3.0, "quick": 1.3},
 	"ghoul": {"far": 11.0, "low": 6.0, "arc": 200.0, "feel": 3.5, "quick": 0.8},
 	"sparrer": {"far": 20.0, "low": 20.0, "arc": 360.0, "feel": 9.0, "quick": 3.0},
 	"brute": {"far": 40.0, "low": 40.0, "arc": 360.0, "feel": 40.0, "quick": 9.0},
@@ -38,3 +41,14 @@ const EYE := 1.6
 ## Seconds until someone seen at this distance is recognised.
 static func time_to_know(dist: float, far: float) -> float:
 	return lerpf(0.55, 2.5, clampf((dist - 2.0) / maxf(far - 2.0, 0.1), 0, 1))
+
+
+## What this one notices: as his kind does, unless the level gave him senses of his own.
+static func of(who: Variant) -> Dictionary:
+	return who.senses if not who.senses.is_empty() else KINDS[who.kind]
+
+
+## The senses of a kind that sees this far.
+static func seeing(kind: String, far: float) -> Dictionary:
+	var k: Dictionary = KINDS[kind]
+	return k.merged({"far": far, "low": k.low * far / k.far, "feel": minf(k.feel, far)}, true)

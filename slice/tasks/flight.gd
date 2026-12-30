@@ -150,10 +150,8 @@ func tick(dt: float) -> bool:
 		return true
 	if h.mover.state != "fly":
 		h.mover._go("fly")
-	_wings.global_position = h.position + Vector3(0, 1.25, 0)
-	_wings.rotation.y = h.rotation.y
 	SliceGifts.flap(_wings, lv.elapsed, 0.6)
-	lv.tip = "[s_jump]  Climb      [s_crouch]  Sink" + ("      [s_attack]  Strike" if not d.foe.is_empty() else "")
+	lv.tip = "[s_jump]  Climb      %s  Sink" % ("[s_dodge]" if SliceKeys.pad else "[s_crouch]") + ("      [s_attack]  Strike" if not d.foe.is_empty() else "")
 	_shoot(dt)
 	if d.foe.is_empty():
 		if h.position.distance_to(_rings[at].position + Vector3(0, -1.0, 0)) < 3.2:
@@ -260,8 +258,8 @@ func begin() -> void:
 	h.flying = true
 	h.mover._go("fly")
 	h.mover.vel = Vector3(0, 9, 0)
-	_wings = SliceGifts.wing_pair(Color(d.tint))
-	lv.add_child(_wings)
+	if h.bird == null: # a bird has his own
+		_wings = SliceGifts.wear_wings(h, Color(d.tint))
 	lv.audio.tone("roar", -14.0, 2.0)
 	if not d.foe.is_empty():
 		var great: bool = d.foe.get("body", "") == "serpent"

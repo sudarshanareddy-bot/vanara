@@ -13,10 +13,20 @@ const CAM_PITCH := 49.0
 const CAM_BOSS := 42.0
 const CAM_SURVEY := 44.0 ## before a camp that has not noticed him
 const CAM_DIST := 12.1 ## 15% farther back than before v0.24
+## The player's own camera distance (Settings, Picture): 1 = the usual one. The angle stays the same.
+const CAM_NEAR := 0.7
+const CAM_FAR := 1.5
+static var own_dist := 1.0
 
 
 var plan: SlicePlan ## the level's file; set before this enters the tree
 var draft := false ## the editor's quick view: no wild plants, nobody plays
+var views: SliceViews ## camera areas
+var canopy: SliceCanopy ## treetops: which one he would reach, and how they give under him
+var limits: SliceLimits ## which moves he has where (limits.gd)
+var extras: Array[SliceExtra] = [] ## mechanics only this level has (extra.gd)
+var pieces: SlicePieces ## puzzle pieces, when the level has any
+var trial := false ## a level of one's own is being played: all powers, and a way back to building
 var missions: Array[SliceTask] = [] ## the tasks of its file
 var view: SliceStealthView
 var pond: SlicePond
@@ -89,6 +99,7 @@ var _duck_view := Vector3(16, 0, 7) ## see _clear_view
 var _duck_for := Vector3.INF ## the bough it was chosen for
 var _duck_turn := 0.0
 var _duck_pitch := 16.0
+var mouth_view := 0.0 ## 1: he stands before the mouth of a cave, and the camera sinks so that all of it is seen (cave_mouth.gd)
 var _room := 1.0 ## how wide the leaves fold open round him
 var brush := SliceBrush.new() ## which plants somebody has touched
 var woke_at := Vector3.INF ## where he came to himself after a fall; nobody looks there until he stirs
@@ -102,17 +113,34 @@ func _ready() -> void:
 	if plan == null:
 		plan = SlicePlan.open("prologue")
 	checkpoint = plan.start
+	SliceManners.lame = SliceChapters.of(plan.id) >= 6 # Laghu was hurt at the end of chapter 5
+	if draft: # the level builder builds the land again and again: trees once made ready are kept
+		var kind := str(plan.realm)
+		if not _ready_trees.has(kind):
+			_ready_trees[kind] = [{}, {}, {}, {}]
+		_clear = _ready_trees[kind][0]
+		_scenes = _ready_trees[kind][1]
+		_woods = _ready_trees[kind][2]
+		_dead_wood = _ready_trees[kind][3]
+	for q: Dictionary in plan.d.extras: # mechanics of this level alone
+		var x := SliceExtra.make(q)
+		if x:
+			x.lv = self
+			extras.append(x)
+	plan.extras = extras
 	world = SliceWorld.new(plan)
 	if not _globals_made:
 		_globals_made = true
 		RenderingServer.global_shader_parameter_add("hero_chest", RenderingServer.GLOBAL_VAR_TYPE_VEC3, Vector3(0, -1000, 0))
 		RenderingServer.global_shader_parameter_add("hero_room", RenderingServer.GLOBAL_VAR_TYPE_FLOAT, 1.0)
+		RenderingServer.global_shader_parameter_add("crown_at", RenderingServer.GLOBAL_VAR_TYPE_VEC4, Vector4())
+		RenderingServer.global_shader_parameter_add("crown_give", RenderingServer.GLOBAL_VAR_TYPE_VEC4, Vector4())
 	SliceMood.declare()
 	RenderingServer.global_shader_parameter_set("fight_ring", Vector4())
 	audio = SliceAudio.new()
 	add_child(audio)
 	bag = SliceBag.new(self)
-	gifts = SlicePowers.new() if plan.d.playground else SliceGifts.new()
+	gifts = SlicePowers.new() if plan.d.playground or trial or not (plan.d.pieces.is_empty() and plan.d.extras.is_empty()) else SliceGifts.new() # puzzle pieces answer to an aimed power only
 	add_child(gifts)
 	gifts.setup(self)
 	devotion = SliceDevotion.new()
@@ -139,7 +167,7 @@ func _ready() -> void:
 	arena = SliceArena.new()
 	add_child(arena)
 	if not plan.boss.is_empty():
-		arena.build(self, SliceBoss.read(plan.boss.file), plan.boss_at, plan.ring)
+		arena.build(self, plan.boss_book(), plan.boss_at, plan.ring)
 	for f in plan.d.tasks:
 		var m := SliceTask.open(f)
 		missions.append(m)
@@ -149,7 +177,7 @@ func _ready() -> void:
 	_dress()
 	meadow = SliceMeadow.new()
 	add_child(meadow)
-	if plan.realm.grass > 0.0:
+	if plan.realm.grass > 0.0 and (not draft or not plan.d.plants.is_empty()):
 		meadow.build(self, ground_mask)
 	var flutter := SliceFlutter.new()
 	add_child(flutter)
@@ -177,6 +205,7 @@ func _ready() -> void:
 	traps = SliceTraps.new()
 	add_child(traps)
 	traps.setup(self)
+	treewatch.setup(self)
 	loose = SliceLoose.new()
 	add_child(loose)
 	loose.setup(self)
@@ -209,6 +238,14 @@ func _ready() -> void:
 	add_child(weather)
 	weather.setup(self)
 	mood.setup(self)
+	canopy = SliceCanopy.new()
+	add_child(canopy)
+	canopy.setup(self)
+	views = SliceViews.new()
+	add_child(views)
+	views.setup(self)
+	limits = SliceLimits.new()
+	limits.setup(self)
 	lookouts = SliceLookouts.new()
 	add_child(lookouts)
 	lookouts.setup(self)
@@ -222,17 +259,37 @@ func _ready() -> void:
 	gifts.used.connect(func(what, from, dir, reach):
 		for m in missions:
 			if not m.done and not m.waits():
-				m.gifted(what, from, dir, reach))
+				m.gifted(what, from, dir, reach)
+		for x in extras:
+			x.gifted(what, from, dir, reach))
 	objectives.setup(self)
 	finds.setup(self)
 	if plan.d.playground:
 		playground = SlicePlayground.new()
 		add_child(playground)
 		playground.setup(self)
+	elif trial:
+		own_trial = SliceEditorTrial.new()
+		add_child(own_trial)
+		own_trial.setup(self)
+	if pieces == null and not (plan.d.pieces.is_empty() and plan.d.extras.is_empty()):
+		pieces = SlicePieces.new()
+		add_child(pieces)
+		pieces.setup(self)
+		if gifts is SlicePowers:
+			(gifts as SlicePowers).spots = pieces
+	for x in extras:
+		add_child(x)
+		x.position = ground(x.d.at) if x.d.at != [0, 0] else Vector3.ZERO # without a place of its own it counts in the land's metres
+		x.begin()
 	SliceRehearsal.of(self)
 
 
 # ------------------------------------------------------------------ world shape
+static func _tree_turn(t: Array, luck: float) -> float:
+	return float(t[4]) if t.size() > 4 else luck
+
+
 func shape_dist(p: Vector2) -> float:
 	return plan.trail_dist(p)
 
@@ -249,16 +306,21 @@ func ground(at: Array) -> Vector3:
 func aim_point() -> Vector3:
 	if using_pad or cam == null or not is_inside_tree():
 		var rs := Input.get_vector("s_aim_left", "s_aim_right", "s_aim_up", "s_aim_down")
+		if gifts.pad and gifts.pad.pointing():
+			return gifts.pad.at()
 		if mark.on():
 			return mark.foe.global_position
 		if rs.length() > 0.3:
-			var right := Vector3(-1, 0, 1).normalized()
-			var fwd := Vector3(1, 0, 1).normalized()
+			var right := views.right()
+			var fwd := views.ahead()
 			return hero.global_position + (right * rs.x - fwd * rs.y) * 3.0
 		return hero.global_position + hero.forward() * 3.0
 	var mp := get_viewport().get_mouse_position()
 	var o := cam.project_ray_origin(mp)
 	var d := cam.project_ray_normal(mp)
+	var on_wall := views.pointed(o, d)
+	if on_wall != Vector3.INF:
+		return on_wall
 	var plane := Plane(Vector3.UP, hero.global_position.y + 1.0)
 	var hit: Variant = plane.intersects_ray(o, d)
 	if hit == null:
@@ -293,7 +355,7 @@ func _build_environment() -> void:
 	env.volumetric_fog_enabled = true
 	env.volumetric_fog_density = 0.006
 	env.volumetric_fog_albedo = Color(0.85, 0.9, 0.95)
-	env.volumetric_fog_anisotropy = 0.5
+	env.volumetric_fog_anisotropy = 0.35
 	env.volumetric_fog_length = 80.0
 	env.volumetric_fog_ambient_inject = 0.25
 	env.fog_enabled = true
@@ -312,8 +374,11 @@ func _build_environment() -> void:
 	sun.light_energy = 2.1
 	sun.rotation_degrees = Vector3(-50, 145, 0)
 	sun.shadow_enabled = true
-	sun.directional_shadow_max_distance = [30.0, 45.0, 60.0][quality]
-	sun.light_volumetric_fog_energy = 0.6
+	sun.directional_shadow_max_distance = [26.0, 45.0, 60.0][quality] * maxf(own_dist, 1.0)
+	if quality < 1:
+		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	sun.light_volumetric_fog_energy = 0.9 # beams between the leaves
+	sun.shadow_blur = 1.6
 	add_child(sun)
 	# rakshasa smoke hangs only over the corrupted clearings
 	for c in plan.burnt:
@@ -331,7 +396,9 @@ func _build_environment() -> void:
 		add_child(fv)
 
 
-## Graphics preset: effects and render scale change at once; plant density on next start.
+## Graphics: Low for weak machines, Medium the game as it is meant, High with finer edges, shade and
+## more plants. All of it changes at once but for the number of plants, which is settled when a level is built.
+## Who fights and what must be found looks the same on each: only the land, light and air grow plainer.
 func apply_quality(q: int) -> void:
 	quality = q
 	env.ssao_enabled = q >= 2
@@ -343,7 +410,8 @@ func apply_quality(q: int) -> void:
 	var vp := get_viewport()
 	if vp:
 		vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if q < 1 else Viewport.SCALING_3D_MODE_BILINEAR
-		vp.scaling_3d_scale = [0.7, 1.0, 1.0][q]
+		vp.scaling_3d_scale = [0.6, 1.0, 1.0][q]
+		vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if q < 1 else Viewport.SCREEN_SPACE_AA_DISABLED
 		vp.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][q]
 	if meadow:
 		meadow.set_quality(q)
@@ -351,7 +419,12 @@ func apply_quality(q: int) -> void:
 		AngadaLook.set_fur(hero.model, q)
 	var sun := get_node_or_null("Sun") as DirectionalLight3D
 	if sun:
-		sun.directional_shadow_max_distance = [30.0, 45.0, 60.0][q]
+		sun.directional_shadow_max_distance = [26.0, 45.0, 60.0][q] * maxf(own_dist, 1.0)
+		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if q < 1 else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+	for m in get_children():
+		if m.has_meta("shades"):
+			m.visibility_range_end = float(m.get_meta("far")) * reach(0.7, q)
+			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if q >= int(m.get_meta("shades")) else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 ## How scorched the ground is by rakshasas, 0 to 1. Everything else is lush jungle.
@@ -380,7 +453,65 @@ func _build_ground() -> void:
 		i0 += TILE
 
 
+static var _ready_trees := {} ## a kind of land -> its trees, for the level builder
+
+## The level builder builds the land again after every change: the pieces of ground that are as they were are kept.
+static var _tiles := {} ## Vector2i: where it lies -> [what it was made from, mesh]
+var tiles := {} ## Vector2i -> the piece of ground lying there
+
+func _tile_made_from(i0: int, j0: int, w: int, h: int) -> int:
+	var row := world.wide + 1
+	var a := maxi(i0 - 3, 0)
+	var b := mini(i0 + w + 4, row)
+	var here := Rect2(world.x0 + i0, world.z0 + j0, w, h)
+	var rows := [world.x0, world.z0, w, h, world.dug]
+	for s in plan.trail: # only paths and scorched ground that reach it colour it
+		if here.grow(s[2] + 2.0).intersects(Rect2(s[0], Vector2.ZERO).expand(s[1]).grow(0.01)):
+			rows.append(s)
+	for f in plan.roads + plan.paving:
+		if here.grow(2.0).intersects(SliceLines.bounds(f)):
+			rows.append(hash([f.x, f.z, f.gap]))
+	for v: Vector3 in plan.burnt:
+		if here.grow(v.z).has_point(Vector2(v.x, v.y)):
+			rows.append(v)
+	for j in range(maxi(j0 - 3, 0), mini(j0 + h + 4, world.deep + 1)):
+		rows.append(world.land.slice(j * row + a, j * row + b))
+	return hash(rows)
+
+
+## The ground was shaped by hand: lays this stroke on the land that is there and draws the pieces anew that it
+## has touched. What stands on them moves when the whole land is built again.
+func reshape(stroke: Dictionary) -> void:
+	var a := Vector2(INF, INF)
+	var b := -a
+	for q in stroke.way:
+		a = a.min(Vector2(q[0], q[1]))
+		b = b.max(Vector2(q[0], q[1]))
+	var more := Vector2.ONE * (float(stroke.wide) + 8.0)
+	a -= more
+	b += more
+	var stony := world.heights # with the boulders that lie on the land
+	world.heights = world.land
+	SliceShape._stroke(world, stroke)
+	world.land = world.heights
+	world.heights = stony
+	SliceShape._stroke(world, stroke)
+	world.forget_steep()
+	for t: Vector2i in tiles.keys():
+		var r := Rect2(world.x0 + t.x, world.z0 + t.y, 32, 32)
+		if r.intersects(Rect2(a, b - a)):
+			var was: MeshInstance3D = tiles[t]
+			_ground_tile(t.x, t.y, mini(32, world.wide - t.x), mini(32, world.deep - t.y), was.material_override)
+			was.queue_free()
+
+
 func _ground_tile(i0: int, j0: int, w: int, h: int, mat: Material) -> void:
+	var from := 0
+	var place := Vector2i(world.x0 + i0, world.z0 + j0)
+	if draft:
+		from = _tile_made_from(i0, j0, w, h)
+		if _tiles.has(place) and _tiles[place][0] == from:
+			return _lay_tile(i0, j0, _tiles[place][1], mat)
 	var n := (w + 1) * (h + 1)
 	var pos := PackedVector3Array()
 	var nor := PackedVector3Array()
@@ -407,7 +538,7 @@ func _ground_tile(i0: int, j0: int, w: int, h: int, mat: Material) -> void:
 			nor[k] = Vector3(-dx, 2.0, -dz).normalized()
 			tan[k * 4] = 1.0
 			tan[k * 4 + 3] = 1.0
-			uv[k] = Vector2(1.0 if world.in_pit(x, z) else 0.0, 0.0) # dug earth
+			uv[k] = Vector2(1.0 if world.in_pit(x, z) else 0.0, 0.0 if plan.paving.is_empty() else 1.0 - smoothstep(-0.7, 0.7, plan.stone_dist(Vector2(x, z)))) # dug earth, a stone road
 			var sd := shape_dist(Vector2(x, z))
 			col[k] = Color(1.0 - smoothstep(-1.5, 1.2, sd), corruption_at(x, z), smoothstep(-3.3, -1.0, sd))
 	var idx := PackedInt32Array()
@@ -432,10 +563,17 @@ func _ground_tile(i0: int, j0: int, w: int, h: int, mat: Material) -> void:
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	if not crag.is_empty():
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _crags(crag, i0, j0, w, col))
+	if draft:
+		_tiles[place] = [from, mesh]
+	_lay_tile(i0, j0, mesh, mat)
+
+
+func _lay_tile(i0: int, j0: int, mesh: ArrayMesh, mat: Material) -> void:
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh
 	mi.material_override = mat
 	add_child(mi)
+	tiles[Vector2i(i0, j0)] = mi
 
 
 ## Cliffs and steep flanks: each square metre in nine, pushed out and in as
@@ -499,8 +637,10 @@ func _crag_at(hs: PackedFloat32Array, row: int, gi: int, gj: int, u: float, v: f
 	var smooth: Vector3 = (flat.call(gi, gj) as Vector3).lerp(flat.call(gi + 1, gj), u).lerp((flat.call(gi, gj + 1) as Vector3).lerp(flat.call(gi + 1, gj + 1), u), v)
 	if free <= 0.0:
 		return [p, 0.0, smooth]
-	var gx := lerpf(h10 - h00, h11 - h01, v)
-	var gz := lerpf(h01 - h00, h11 - h10, u)
+	# the slope as it is at the corners: the squares on both sides of an edge must push it the same way,
+	# or the rock tears open where one patch of land ends and the next begins
+	var gx := -smooth.x / maxf(smooth.y, 0.02)
+	var gz := -smooth.z / maxf(smooth.y, 0.02)
 	var out := Vector3(-gx, 0.7, -gz).normalized()
 	var split := world.split.get_noise_3d(p.x, p.y * 1.7, p.z) # one number for each block
 	var fine := world.split.get_noise_3d(p.x * 2.6 + 90.0, p.y * 3.4, p.z * 2.6)
@@ -514,151 +654,9 @@ func _crag_at(hs: PackedFloat32Array, row: int, gi: int, gj: int, u: float, v: f
 
 
 func _ground_material() -> ShaderMaterial:
-	var sh := Shader.new()
-	sh.code = """
-shader_type spatial;
-#include "res://slice/mood.gdshaderinc"
-uniform sampler2D ga : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
-uniform sampler2D gn : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
-uniform sampler2D pa : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
-uniform sampler2D pn : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
-uniform sampler2D ba : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
-uniform sampler2D bn : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
-uniform sampler2D mask : repeat_enable, filter_linear_mipmap;
-#include "res://slice/granite.gdshaderinc"
-uniform float bare = 0.0; // 1 under the earth: naked rock
-uniform vec3 low_a : source_color = vec3(0.15, 0.24, 0.07); // the same greens as grass.gdshader
-uniform vec3 low_b : source_color = vec3(0.29, 0.37, 0.11);
-uniform vec3 earth_tint = vec3(1.0);
-uniform vec3 sand_col : source_color = vec3(0.62, 0.5, 0.33);
-uniform float paved = 0.0; // 1: the paths are laid with slabs, 2: everything is
-uniform vec3 slab : source_color = vec3(0.5, 0.45, 0.37);
-uniform float sand = -99.0; // ground lower than this is beach
-uniform float tide = -9999.0; // how high the sea stands: the sand is wet as far as the waves run
-uniform float landfall = 9999.0; // south of this the bridge has reached the land: red sand
-uniform vec4 courts[4]; // squares laid with slabs, whatever the rest is: middle x, z, half x, z
-uniform int court_count = 0;
-varying vec3 wp;
-varying vec3 wn;
-varying vec3 pc;
-varying float sick;
-varying float dug; // the walls of a pit are earth
-varying float crag; // split granite: rock whichever way its faces look
-void vertex() { wp = VERTEX; wn = NORMAL; pc = COLOR.rgb; crag = 1.0 - COLOR.a; dug = UV.x; sick = blight(wp.xz); }
-void fragment() {
-	vec2 uv = wp.xz * 0.22;
-	float m = texture(mask, wp.xz * 0.03).r;
-	// lush grass outside, red laterite earth on the trail with grass creeping in
-	float regrown = pc.y * (1.0 - smoothstep(0.1, 0.7, sick)); // a camp that is no more
-	float path = smoothstep(0.3, 0.7, pc.x * (1.0 - regrown * 0.8) - pc.z * 0.62 * (1.0 - pc.y) - smoothstep(0.42, 0.72, texture(mask, wp.zx * 0.052 + 0.3).r) * 0.75 * (1.0 - 0.85 * pc.x * pc.x) * (1.0 - pc.y) + (m - 0.5) * 0.9 + (texture(mask, wp.xz * 0.21).r - 0.5) * 0.5);
-	// fine speckle turns to static at this height, so the photos only shade a painted colour
-	float g_lum = dot(texture(ga, uv, 1.2).rgb, vec3(0.33));
-	vec3 green = mix(low_a, low_b, smoothstep(0.3, 0.7, m)) * mix(0.5, 1.0, smoothstep(0.03, 0.3, g_lum)) * mix(1.0, g_lum * 2.6, bare);
-	vec3 pt = texture(pa, uv * 0.6, 1.0).rgb;
-	vec3 earth = mix(vec3(dot(pt, vec3(0.33))) * vec3(1.35, 0.72, 0.42), pt, 0.45) * mix(0.62, 0.95, smoothstep(0.3, 0.7, texture(mask, wp.xz * 0.075).r));
-	earth *= earth_tint;
-	vec3 a = mix(green, earth, path);
-	float beach = smoothstep(sand + 0.7, sand - 0.5, wp.y + (m - 0.5) * 1.6);
-	if (beach > 0.0) a = mix(a, sand_col * mix(0.8, 1.05, texture(mask, wp.xz * 0.3).r) * mix(0.62, 1.0, smoothstep(-2.1, -1.2, wp.y)), beach);
-	vec3 n = mix(texture(gn, uv).rgb, texture(pn, uv * 0.8).rgb, path);
-	if (beach > 0.0) { // the wind has drawn ripples in it, here clear, there trodden away
-		float bend = texture(mask, wp.xz * 0.035).r * 26.0 + texture(mask, wp.xz * 0.16).r * 5.0;
-		float wave_at = wp.x * 6.5 + wp.z * 3.6 + bend;
-		float seen = beach * smoothstep(0.40, 0.62, texture(mask, wp.xz * 0.045 + 0.7).r) * smoothstep(-1.2, -0.5, wp.y);
-		a *= 1.0 + 0.10 * seen * sin(wave_at);
-		n = mix(n, vec3(0.5 + 0.11 * cos(wave_at), 0.5 + 0.06 * cos(wave_at), 0.99), seen * 0.8);
-	}
-	float tiled = 0.0;
-	float court = 0.0;
-	for (int i = 0; i < court_count; i++) {
-		vec2 in_it = courts[i].zw - abs(wp.xz - courts[i].xy) + (m - 0.5) * 1.6;
-		court = max(court, smoothstep(-0.2, 0.25, min(in_it.x, in_it.y)));
-	}
-	if (paved > 0.5 || court > 0.0) {
-		// hewn slabs, laid in rows, each a little different; the big ones of the bridge are rough
-		tiled = paved > 1.5 ? 1.0 - smoothstep(-0.35, 0.35, (wp.z - landfall) * 0.35 + (m - 0.5) * 5.0 + (texture(mask, wp.xz * 0.12).r - 0.5) * 2.0) : paved > 0.5 ? smoothstep(0.35, 0.6, path) : 0.0;
-		tiled = max(tiled, court);
-		if (paved > 1.5 && tiled < 1.0) { // wind-blown, in low ripples, darker where it lies thin on the stone
-			float ripple = sin(wp.z * 5.2 + texture(mask, wp.xz * 0.06).r * 22.0);
-			a = vec3(0.33, 0.125, 0.065) * mix(0.72, 1.12, smoothstep(0.25, 0.75, texture(mask, wp.xz * 0.09).r)) * (0.94 + 0.07 * ripple) * mix(0.6, 1.0, smoothstep(0.7, 0.0, tiled));
-			n = vec3(0.5, 0.5 + 0.07 * cos(wp.z * 5.2 + texture(mask, wp.xz * 0.06).r * 22.0), 0.99);
-		}
-		vec2 size = paved > 1.5 ? vec2(2.7, 1.9) : vec2(1.5, 1.5);
-		vec2 q = wp.xz / size + (texture(mask, wp.xz * 0.11).rg - 0.5) * (paved > 1.5 ? 0.11 : 0.05);
-		q.x += 0.5 * mod(floor(q.y), 2.0);
-		vec2 id = floor(q);
-		vec2 f = fract(q);
-		float edge = min(min(f.x, 1.0 - f.x) * size.x, min(f.y, 1.0 - f.y) * size.y);
-		float one = fract(sin(dot(id, vec2(12.99, 78.23))) * 43758.5);
-		float joint = smoothstep(0.02, 0.09, edge);
-		float grain = dot(texture(stone_a, wp.xz * 0.35 + one * 3.1).rgb, vec3(0.33));
-		vec3 stone = slab * mix(0.72, 1.18, one) * mix(0.6, 1.45, grain) * mix(vec3(1.0), vec3(1.04, 0.98, 0.9), step(0.6, one));
-		stone = mix(slab * 0.16, stone * mix(0.75, 1.0, smoothstep(0.05, 0.3, edge)), joint);
-		a = mix(a, stone, tiled);
-		vec2 tilt = (vec2(fract(one * 7.0), fract(one * 13.0)) - 0.5) * 0.12;
-		n = mix(n, vec3(0.5 + tilt, 0.98), tiled * 0.8);
-	}
-	// scorched earth only in the rakshasa clearings
-	float burn = smoothstep(0.2, 0.7, pc.y * smoothstep(0.0, 0.6, sick) + (m - 0.5) * 0.6);
-	a = drained(a, sick * mix(0.65, 0.4, path), vec3(0.98, 0.90, 0.74));
-	// pale, even ash: the dark rakshasas must stand out on it, in the shade of a tree too
-	a = mix(a, mix(vec3(0.150, 0.128, 0.108) * mix(0.7, 1.25, m), texture(ba, uv * 0.7).rgb, 0.45), burn);
-	n = mix(n, texture(bn, uv * 0.7).rgb, burn);
-	// rock wherever it is steep, painted on from the side the face looks to
-	float slope = max(smoothstep(0.2, 0.42, 1.0 - wn.y + (m - 0.5) * 0.25), smoothstep(0.35, 0.65, crag + (m - 0.5) * 0.4));
-	if (dug > 0.01) { // red earth, darker the deeper, with a root or a stone in it
-		slope *= 1.0 - dug;
-		float side = dug * smoothstep(0.93, 0.72, wn.y);
-		vec2 wall = abs(wn.x) > abs(wn.z) ? wp.zy : wp.xy;
-		a = mix(a, earth_tint * vec3(0.20, 0.105, 0.055) * mix(0.55, 1.35, texture(mask, wall * 0.35).r) * mix(0.8, 1.15, dot(texture(pa, wall * 0.4).rgb, vec3(0.6))), side);
-		n = mix(n, texture(pn, wall * 0.4).rgb, side);
-	}
-	float moss = 0.0;
-	if (slope > 0.01) {
-		vec3 face = normalize(wn);
-		vec3 rock = drained(granite(wp, face, mask, moss), sick * 0.5, vec3(0.98, 0.95, 0.92));
-		// earth and roots gather in the seams at its foot and shoulder
-		rock *= mix(0.55, 1.0, smoothstep(0.15, 0.7, slope));
-		a = mix(a, rock, slope);
-		n = mix(n, granite_bumps(wp, face), slope);
-	}
-	// rain: the earth darkens, then water stands in the hollows of the trail
-	float rough = 0.92;
-	vec3 sky_in = vec3(0.0);
-	if (weather.y > 0.01) {
-		float hollow = texture(mask, wp.xz * 0.085 + 0.13).r + (texture(mask, wp.xz * 0.4).r - 0.5) * 0.12;
-		// on laid stone the water is a thin clear skin in broad shallow sheets, with the slabs seen through it
-		hollow = mix(hollow, texture(mask, wp.xz * 0.075 + 0.13).r + (texture(mask, wp.xz * 0.19).r - 0.5) * 0.20, tiled);
-		float lies = smoothstep(0.75, 1.0, path) * smoothstep(0.975, 0.995, wn.y) * smoothstep(0.35, 0.95, weather.y) * (1.0 - 0.8 * burn);
-		float pool = smoothstep(0.585 - 0.055 * tiled, 0.66 - 0.01 * tiled, hollow) * lies;
-		a = soaked(a, weather.y * mix(0.45, 1.1, path));
-		a *= 1.0 - mix(0.45, 0.22, tiled) * smoothstep(0.0, 0.3, pool);
-		if (pool > 0.02) {
-			// what stands above it is seen in it, shivering, and slides as the eye moves: bright gaps in the clouds, dark leaves
-			vec3 to_eye = normalize(CAMERA_POSITION_WORLD - wp);
-			vec2 shiver = (texture(mask, wp.xz * 0.9 + TIME * vec2(0.11, 0.07)).rg - 0.5) * 0.10 * weather.x;
-			vec2 up = (wp.xz * 0.35 - to_eye.xz / max(to_eye.y, 0.2) * 0.9 + shiver * 3.0) * 0.13;
-			float gap = smoothstep(0.40, 0.66, texture(mask, up).r + (texture(mask, up * 3.7).r - 0.5) * 0.3);
-			float glaze = 0.35 + 0.65 * pow(1.0 - to_eye.y, 2.0);
-			sky_in = mix(mix(vec3(0.010, 0.018, 0.014), vec3(0.10, 0.135, 0.145), tiled), mix(vec3(0.30, 0.35, 0.36), vec3(0.34, 0.40, 0.42), tiled), gap) * glaze * pool * (1.0 + 1.1 * tiled) * (1.0 - 0.85 * weather.w);
-			a = mix(a, vec3(0.035, 0.022, 0.014), pool * pool * mix(0.85, 0.12, tiled)); // brown rainwater
-		}
-		n = mix(n, vec3(0.5, 0.5, 1.0), pool * 0.97);
-		rough = mix(mix(0.92, 0.62, weather.y * max(path, slope)), 0.07, pool);
-		SPECULAR = mix(mix(0.5, 0.1, weather.y), 0.5, pool); // against a low sun wet earth gleams, it does not turn to snow
-	}
-	float washed = smoothstep(tide + 0.62, tide + 0.28, wp.y + (m - 0.5) * 0.25) * (1.0 - tiled);
-	a *= 1.0 - 0.42 * washed;
-	rough = mix(rough, 0.38, washed);
-	n = mix(n, vec3(0.5, 0.5, 1.0), washed * 0.6);
-	ALBEDO = a;
-	EMISSION = (a * 0.8 + vec3(0.05, 0.07, 0.012)) * wave(wp.xz) * 0.5 + sky_in; // the land breathes in, it is not painted
-	NORMAL_MAP = n;
-	ROUGHNESS = rough;
-}
-"""
 	var mat := ShaderMaterial.new()
-	mat.shader = sh
+	mat.shader = load("res://slice/ground.gdshader")
+	mat.set_shader_parameter("litter", _tex("leaves_forest_ground/leaves_forest_ground_diff_1k.jpg"))
 	var bare: bool = plan.realm.id == "cave" # nothing has ever grown there
 	mat.set_shader_parameter("bare", 1.0 if bare else 0.0)
 	mat.set_shader_parameter("ga", _tex(SliceBuildings.ROCK if bare else "leafy_grass/leafy_grass_diff_1k.jpg"))
@@ -709,6 +707,9 @@ func _place(name: String, pos: Vector3, scale_v: float, yaw: float, tilt := 0.0)
 	return n
 
 
+var plants: SlicePlants ## what was painted in the level builder
+
+
 func _dress() -> void:
 	## Lush tropical jungle, scattered with MultiMeshes so thousands of plants stay cheap.
 	## Rakshasa clearings (plan.burnt) get dead, burning trees instead. Every tree
@@ -719,14 +720,21 @@ func _dress() -> void:
 	var patch := FastNoiseLite.new() # what grows together: ferns here, broad leaves there
 	patch.seed = 9
 	patch.frequency = 0.045
+	for x in extras:
+		x.plant()
 	for m in missions:
 		m.plant(self)
 	for t in plan.d.trees:
-		_grow(t[0], Vector3(t[1], height_at(t[1], t[2]), t[2]), t[3], rng.randf() * TAU)
+		if t[0] == "k_banana": # it has no wood to climb
+			_mm_add(t[0], Vector3(t[1], height_at(t[1], t[2]), t[2]), t[3], _tree_turn(t, 0.0))
+			continue
+		_grow(t[0], Vector3(t[1], height_at(t[1], t[2]), t[2]), t[3], _tree_turn(t, rng.randf() * TAU))
 	for h in plan.d.hides:
 		grow_hide(h[0], h[1], h[2])
 	for r in plan.d.rocks:
 		_mm_add(r[0], ground([r[1], r[2]]) - Vector3(0, 0.08, 0), r[3], r[4], true)
+	plants = SlicePlants.new(self)
+	plants.grow()
 	var realm := plan.realm
 	var past := Vector2.ONE * (SliceWorld.PAST - 4.0)
 	var from := plan.middle - plan.half - past
@@ -741,6 +749,8 @@ func _dress() -> void:
 			var yaw := rng.randf() * TAU
 			var size := rng.randf()
 			x += 1.5
+			if plants.mix_at(px, pz) != "": # painted in the level builder: that grows there and nothing else
+				continue
 			var e := world.rim(px, pz)
 			var s := world.country.wet(px, pz)
 			if s > 4.5 and s < 13.0 and r < 0.1 and not plan.realm.water in ["sea", "isle"]: # no lotus grows in salt water
@@ -773,7 +783,7 @@ func _dress() -> void:
 				continue
 			var d := shape_dist(Vector2(px, pz))
 			var open_: bool = plan.d.meadows.any(func(m): return Vector2(px - m[0], pz - m[1]).length() < m[2])
-			if open_ or missions.any(func(m): return m.keeps_clear(px, pz)):
+			if open_ or missions.any(func(m): return m.keeps_clear(px, pz)) or extras.any(func(x_): return x_.keeps_clear(px, pz)) or SliceViews.before_stage(plan, px, pz) or SlicePieces.no_trees(plan, px, pz):
 				_meadow(pos, d, r, size, yaw, patch.get_noise_2d(px * 2.2, pz * 2.2) * 1.8, rng, corruption_at(px, pz) > 0.45)
 				continue
 			var cor := corruption_at(px, pz)
@@ -870,7 +880,7 @@ func in_court(x: float, z: float) -> bool:
 func grow_hide(x: float, z: float, r: float, way := Vector2.ZERO) -> void:
 	if in_court(x, z):
 		return
-	if not plan.d.channels.is_empty() and height_at(x, z) < SliceWorld.WATER + 0.2:
+	if not plan.dry() and height_at(x, z) < SliceWorld.WATER + 0.2:
 		return
 	if prays_at(x, z):
 		return
@@ -1116,7 +1126,10 @@ func _hides_somebody(x: float, z: float, crown := 1.0) -> bool:
 	if off_the_line(x + 3.5, z + 3.5) < 3.0 + crown:
 		return true
 	for t in plan.d.traps: # no trunk grows through a trap
-		if Vector2(x - t.at[0], z - t.at[1]).length() < 1.3:
+		var a: Array = t.get("at", t.get("from", [INF, INF])) # a rolling log has a way instead of a place
+		if Vector2(x - a[0], z - a[1]).length() < 1.3:
+			return true
+		if not t.has("at") and SliceShape.gap([t.from, t.to], Vector2(x, z)) < 1.8:
 			return true
 	for s in _seen_spots:
 		var v := Vector2(x, z) - s
@@ -1144,8 +1157,11 @@ func _room_for_tree(x: float, z: float, gap := 4.5) -> bool:
 
 
 ## A living tree he can climb: the model, and its wood in the solid world.
+var barren := false ## while true, what is planted bears no fruit (ashokas have the mango's leaves)
+
+
 func _grow(kind: String, pos: Vector3, tall: float, yaw: float, room := 4.5) -> void:
-	if not plan.d.channels.is_empty() and pos.y < SliceWorld.WATER + 0.2: # an arm of the sea has come here
+	if not plan.dry() and pos.y < SliceWorld.WATER + 0.2: # an arm of the sea has come here
 		return
 	_tree_spots.append(Vector3(pos.x, pos.z, room))
 	tree_kinds.append([kind, pos.x, pos.z])
@@ -1163,8 +1179,8 @@ func _grow(kind: String, pos: Vector3, tall: float, yaw: float, room := 4.5) -> 
 	var at := pos - side - Vector3(0, 0.2, 0)
 	_mm_add(kind, at, tall, yaw)
 	var stand := Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * sc), at) * (e.off as Transform3D)
-	world.add_tree(wood, stand, sc, _wood_of(kind, e))
-	if grove.wants(kind): # its fruit hangs from the outer, higher limbs
+	world.add_tree(wood, stand, sc, _wood_of(kind, e), _crown_of(kind, e))
+	if grove.wants(kind) and not barren: # its fruit hangs from the outer, higher limbs
 		var crown := []
 		for p in wood:
 			var q := stand * Vector3(p[0], p[1], p[2])
@@ -1192,6 +1208,24 @@ func _wood_of(kind: String, e: Dictionary) -> Dictionary:
 				_woods[kind] = SliceWorld.measure_bark(_wood(kind), part[0], (e.off as Transform3D).affine_inverse() * part[1], not kind in CAST)
 				_woods[kind].kind = kind
 	return _woods[kind]
+
+
+static var _crowns := {}
+
+
+## Where he sits on top of this kind of tree, in the space of its wood.
+func _crown_of(kind: String, e: Dictionary) -> Dictionary:
+	if not _crowns.has(kind):
+		var back := (e.off as Transform3D).affine_inverse()
+		var leaves: Array = e.parts.filter(func(p): return p[0].surface_get_material(0).resource_name.ends_with("leaves")).map(func(p): return [p[0], back * p[1]])
+		_crowns[kind] = SliceWorld.measure_crown(leaves, _wood(kind))
+		if not _crowns[kind].is_empty():
+			var trunk: Array = e.parts.filter(func(p): return not p[0].surface_get_material(0).resource_name.ends_with("leaves") and not p[0].surface_get_material(0).resource_name.ends_with("branches"))
+			if not trunk.is_empty():
+				_crowns[kind].merge(SliceRoost.make(kind, _wood(kind), _crowns[kind], float(e.h) / 9.0, trunk[0][0].surface_get_material(0)), true)
+	if _crowns[kind].has("mesh") and not e.has("seat"):
+		e.seat = [_crowns[kind].mesh, e.off]
+	return _crowns[kind]
 
 
 var _mm := {}
@@ -1518,7 +1552,7 @@ func _mm_build() -> void:
 				var list: Array = cells[k]
 				if tree and not draft: # farther off, a picture of it stands in its place
 					add_child(SliceFar.pictures(list.map(func(xf): return {"kind": "k_mango" if name == "k_neem" else name, "at": xf.origin, "tall": xf.basis.y.length() * e.h}), SliceFar.NEAR))
-				for part in e.parts:
+				for part in e.parts + ([e.seat] if e.has("seat") else []):
 					var mm := MultiMesh.new()
 					mm.transform_format = MultiMesh.TRANSFORM_3D
 					mm.mesh = _see_through(part[0], name, _limbs(e.parts)) if tree or name in TALL or name.begins_with("k_") or name in LITTLE else part[0]
@@ -1531,11 +1565,12 @@ func _mm_build() -> void:
 					mmi.multimesh = mm
 					mmi.name = "MM_" + name
 					mmi.set_meta("plant", name)
-					mmi.visibility_range_end = 70.0 if tree else 42.0
+					mmi.set_meta("far", 70.0 if tree else 42.0)
+					mmi.set_meta("shades", 1 if tree else 2 if name == "rock_moss_set_01" else 9) # from which setting on it throws a shadow
+					mmi.visibility_range_end = float(mmi.get_meta("far")) * reach(0.7, quality)
 					mmi.visibility_range_end_margin = 6.0
 					mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
-					var shadows: bool = (tree and quality >= 1) or (name == "rock_moss_set_01" and quality >= 2)
-					if not shadows:
+					if quality < int(mmi.get_meta("shades")):
 						mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 					add_child(mmi)
 
@@ -1716,6 +1751,15 @@ func _build_story_props() -> void:
 	# Rakshasa stakes with tattered banners
 	for p in plan.d.stakes:
 		war_stake(ground(p))
+	for p in plan.d.props: # [a name from tasks/props.gd, x, z, turn in degrees, size]
+		var n := SliceProps.make(p[0])
+		add_child(n)
+		n.position = ground([p[1], p[2]])
+		n.rotation.y = deg_to_rad(p[3])
+		n.scale = Vector3.ONE * p[4]
+		var half: Array = {"chariot": [0.9, 1.1, 1.3], "wreck": [1.2, 1.6, 1.0], "boat": [0.7, 2.2, 0.8], "drum": [0.6, 0.6, 1.2], "sledge": [0.6, 1.1, 0.5]}.get(p[0], [])
+		if half:
+			world.add_box(Vector2(p[1], p[2]), Vector2(half[0], half[1]) * p[4], n.rotation.y, n.position.y - 0.4, n.position.y + half[2] * p[4])
 
 
 func war_stake(at: Vector3) -> void:
@@ -1829,80 +1873,7 @@ func _build_water() -> void:
 			if plan.d.land.has("grows"):
 				add_child(SliceCauseway.End.new(self, plan.d.land.grows))
 		return
-	var sh := Shader.new()
-	sh.code = """
-shader_type spatial;
-render_mode cull_disabled;
-uniform sampler2D ripple : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
-uniform sampler2D foam : repeat_enable, filter_linear_mipmap;
-uniform sampler2D depth_tex : hint_depth_texture, filter_nearest;
-global uniform vec4 weather;
-global uniform vec3 hero_chest;
-uniform float under_him = 0.0; // how deep the water is where he swims, metres
-uniform vec3 deep_col = vec3(0.008, 0.036, 0.030);
-uniform vec3 shallow_col = vec3(0.045, 0.10, 0.055);
-uniform float silt = 0.0; // a river in flood: brown, and nobody sees the bottom
-varying vec3 wp;
-void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
-void fragment() {
-	vec2 flow = vec2(0.05, 0.16) * TIME * (1.0 + 1.6 * silt);
-	vec3 n1 = texture(ripple, wp.xz * 0.07 - flow * 0.35).rgb;
-	vec3 n2 = texture(ripple, wp.xz * 0.17 - flow * 0.8).rgb;
-	float raw = texture(depth_tex, SCREEN_UV).r;
-	vec4 vp = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, raw, 1.0);
-	float deep = clamp((VERTEX.z - vp.z / vp.w) / 5.0, 0.0, 1.0);
-	float f = texture(foam, wp.xz * 0.11 - flow * 0.6).r;
-	// long thin streaks where the current runs, froth only along the rocks
-	float streak = texture(foam, vec2(wp.x * 0.21, wp.z * 0.035) - flow * vec2(0.4, 0.5)).r;
-	// a swimmer is no shore: round him the water keeps the colour of its true depth
-	float known = max(deep, clamp(under_him / 4.2, 0.0, 1.0) * (1.0 - smoothstep(0.9, 2.8, distance(wp.xz, hero_chest.xz))));
-	float shore = 1.0 - smoothstep(0.0, 0.35, known);
-	float white = smoothstep(0.6, 0.95, f * 0.7 + shore * 0.55) * 0.55 + smoothstep(0.66, 0.9, streak) * smoothstep(0.45, 0.75, f) * 0.12;
-	white *= 1.0 - 0.8 * silt;
-	float eddies = mix(1.0, 0.82 + 0.42 * smoothstep(0.3, 0.75, streak) + 0.4 * (f - 0.5), silt);
-	NORMAL_MAP = mix(n1, n2, 0.5);
-	ALBEDO = mix(mix(shallow_col, deep_col, known) * eddies, mix(vec3(0.42, 0.50, 0.46), vec3(0.5, 0.36, 0.22), silt), white);
-	NORMAL_MAP_DEPTH = 0.55;
-	ROUGHNESS = 0.16 + white * 0.5;
-	SPECULAR = 0.35;
-	if (silt > 0.5) {
-		// a torrent is known by its threads of froth, its dark troughs and the scum it pushes up the banks
-		float metres = deep * 5.0;
-		vec2 run = vec2(wp.x * 0.13, wp.z * 0.045) - flow * vec2(0.2, 0.6);
-		vec2 bend = (n1.xy - 0.5) * 0.10;
-		float a = texture(foam, run + bend).r;
-		float b = texture(foam, run * 2.6 - bend * 1.4 + 0.37).r;
-		float threads = smoothstep(0.972, 0.998, 1.0 - abs(a - 0.5)) * smoothstep(0.50, 0.68, b);
-		float lap = 0.05 + 0.03 * sin(TIME * 1.3 + wp.x * 0.7 + wp.z * 0.5) + (f - 0.5) * 0.16;
-		float scum = (1.0 - smoothstep(lap, lap + 0.07, metres)) * smoothstep(0.30, 0.55, b);
-		float froth = clamp(threads * 0.55 + scum * 0.42, 0.0, 0.7);
-		float swell = smoothstep(0.30, 0.70, a * 0.7 + b * 0.3);
-		// the bright gaps of the clouds, broken by the waves
-		vec3 to_eye = normalize(CAMERA_POSITION_WORLD - wp);
-		vec2 up = (wp.xz * 0.35 - to_eye.xz / max(to_eye.y, 0.2) * 0.9 + (n1.xy + n2.xy - 1.0) * 2.6) * 0.10;
-		float gap = smoothstep(0.45, 0.68, texture(foam, up).r);
-		ALBEDO = mix(mix(deep_col * 0.7, shallow_col * 0.95, swell), mix(vec3(0.40, 0.33, 0.24), vec3(0.23, 0.165, 0.10), scum), froth); // where it stands a hand deep over the grass it is mud, not marble
-		EMISSION = vec3(0.13, 0.125, 0.11) * gap * gap * (0.16 + 0.84 * pow(1.0 - to_eye.y, 1.6)) * (1.0 - froth) * smoothstep(0.05, 0.5, metres) * (1.0 - 0.85 * weather.w);
-		NORMAL_MAP_DEPTH = 0.9;
-		ROUGHNESS = mix(0.12, 0.7, froth);
-		SPECULAR = 0.5;
-	}
-	ALPHA = mix(mix(0.55, 0.84 * smoothstep(0.0, 0.035, deep), silt), 0.97, deep);
-}
-"""
-	var m := ShaderMaterial.new()
-	m.shader = sh
-	for pair in [["ripple", true], ["foam", false]]:
-		var t := NoiseTexture2D.new()
-		t.noise = FastNoiseLite.new()
-		t.noise.frequency = 0.012
-		t.noise.fractal_octaves = 4
-		t.seamless = true
-		t.as_normal_map = pair[1]
-		t.bump_strength = 6.0
-		m.set_shader_parameter(pair[0], t)
-	m.set_shader_parameter("deep_col", Vector3(0.05, 0.027, 0.012) if plan.d.silt else SliceRealm.vec(plan.realm.deep))
-	m.set_shader_parameter("shallow_col", Vector3(0.078, 0.044, 0.02) if plan.d.silt else SliceRealm.vec(plan.realm.shallow))
+	var m := SliceWater.mat("river.gdshader", "flood" if plan.d.silt else "river")
 	m.set_shader_parameter("silt", 1.0 if plan.d.silt else 0.0)
 	var mi := MeshInstance3D.new()
 	mi.name = "Water"
@@ -2018,8 +1989,7 @@ func start_play(place := "start") -> void:
 	progress.begin(place)
 	finds.setup(self)
 	if not quiet:
-		var n := SliceCampaign.called(plan.id)
-		hud.story(SliceHud._titled(plan.d.kicker) + ("   ·   " + n if n != "" and plan.d.kicker != "" else n), plan.title, plan.d.intro)
+		hud.story(SliceHud._titled(plan.d.kicker), plan.title, plan.d.intro)
 	snap_camera()
 
 
@@ -2036,6 +2006,7 @@ func _guard(q: Dictionary, g: String) -> void:
 	var d := _spawn(SlicePlan.rakshasa(q.kind), SlicePlan.v3(q.at), g, false)
 	d.looks = q.get("looks", []).map(func(a): return deg_to_rad(a))
 	d.stand_guard()
+	fit(d, q)
 	d.beat = q.get("beat", []).map(func(p): return SlicePlan.v3(p))
 
 
@@ -2047,6 +2018,11 @@ func back_to_light() -> void:
 	_respawn_t = -1.0
 	_respawn()
 	snap_camera()
+
+
+## A day of mourning: no enemies, no weapons, no hurry.
+func solemn() -> bool:
+	return plan.peace() and plan.d.ending.get("quiet", false)
 
 
 ## Does the use button already mean something else here? Whatever wrote a hint
@@ -2061,10 +2037,13 @@ func _process(dt: float) -> void:
 		return
 	elapsed += dt
 	_clock += dt / maxf(Engine.time_scale, 0.01)
+	_pace_was = Engine.time_scale
 	_set_pace()
 	SlicePace.begin()
 	if hero:
 		hero.tick(dt)
+	views.hold(dt)
+	limits.tick(dt)
 	SlicePace.lap("Angada")
 	_turn = (_turn + 1) % 4
 	var nth := 0
@@ -2073,12 +2052,17 @@ func _process(dt: float) -> void:
 		if is_instance_valid(d):
 			nth += 1
 			_wakes(d, dt, nth % 4 == _turn)
+	if not rest:
+		treewatch.tick(dt)
 	SlicePace.lap("rakshasas")
 	if not rest:
 		allies.tick(dt)
 	SlicePace.lap("companions")
 	gifts.tick(dt)
 	SlicePace.lap("gifts")
+	if not rest:
+		for x in extras:
+			x.tick(dt)
 	events.tick(dt)
 	SlicePace.lap("events")
 	_separate()
@@ -2249,6 +2233,8 @@ func _pitch_clear(focus: Vector3, a: float, ruins := false) -> bool:
 
 ## Before a boss the eye sinks a little: he stands up against the smoke, as tall as he is.
 func _lowest() -> float:
+	if canopy.up() and not arena.up(): # over the treetops he sees where they lead
+		return 42.0
 	return CAM_BOSS if arena.up() and arena.giant() <= 0.0 else lerpf(CAM_PITCH, CAM_SURVEY, smoothstep(0.0, 1.0, _survey))
 
 
@@ -2336,7 +2322,7 @@ func _look_under(focus: Vector3, foe: Vector3) -> void:
 	var least := INF
 	for o: Vector2 in [Vector2.ZERO, Vector2(40, 11.5), Vector2(33, 10.0), Vector2(26, 9.0), Vector2(20, 8.5)]:
 		var a := deg_to_rad(o.x if o.x > 0.0 else _lowest())
-		var far := o.y if o.y > 0.0 else CAM_DIST
+		var far := minf(o.y, usual_dist()) if o.y > 0.0 else usual_dist()
 		var eye := focus + Vector3(-0.7071 * cos(a), sin(a), -0.7071 * cos(a)) * far
 		var cost := 0.0 if o == _beneath else 0.6 # rather stay than swing to and fro
 		cost += 0.0 if o.x == 0.0 else 0.8 + (40.0 - o.x) * 0.03
@@ -2372,12 +2358,17 @@ func _over_a_fight(dt: float, focus: Vector3) -> void:
 		_open = 0.0
 		return
 	var crown := foe != Vector3.INF and foe.distance_to(focus) < 9.0
+	var prey := Vector3.INF
+	if not crown and canopy.prey_at() != Vector3.INF: # a small window in the leaves, over the guard he could drop on
+		prey = canopy.prey_at()
+		_open_at = prey if _open <= 0.0 else _open_at.lerp(prey, clampf(dt * 8.0, 0, 1))
 	if crown and _open <= 0.0:
 		_open_at = focus
 	if crown:
 		_open_at = _open_at.lerp((focus + foe) * 0.5, clampf(dt * 3.0, 0, 1))
 	var was := _open
-	_open = move_toward(_open, 1.0 if crown else 0.0, dt * (1.6 if crown else 0.7))
+	var wide := 1.0 if crown else 0.22 if prey != Vector3.INF else 0.0
+	_open = move_toward(_open, wide, dt * (1.6 if wide > _open else 0.7))
 	if _open > 0.0 or was > 0.0:
 		RenderingServer.global_shader_parameter_set("fight_ring", Vector4(_open_at.x, _open_at.y, _open_at.z, _open * 1.2))
 
@@ -2385,8 +2376,26 @@ func _over_a_fight(dt: float, focus: Vector3) -> void:
 var _pitch_want := 0.0
 
 
+var _downward := 0.0 ## how far the picture leans towards the guard under his tree, 0 to 1
+var _fell_on := Vector3.INF ## where he drops, or has just dropped, on somebody out of a tree
+var _fell_t := 0.0
+
+
+## A point over the place where he comes down on somebody, for as long as the picture stays under the leaves there.
+func _drop_spot(dt: float) -> Vector3:
+	var k := hero.takedown
+	if k.get("drop", false) and k.get("home") and is_instance_valid(k.d):
+		if _fell_t <= 0.0:
+			_fell_on = k.at + Vector3(0, 4.6, 0)
+		_fell_t = 0.8
+	else:
+		_fell_t -= dt
+		if hero.mover.state == "vault" or _in_a_fight() or Vector2(hero.position.x - _fell_on.x, hero.position.z - _fell_on.z).length() > 3.0:
+			_fell_t = 0.0
+	return _fell_on if _fell_t > 0.0 else Vector3.INF
+
+
 func _tick_camera(dt: float) -> void:
-	water_mat.set_shader_parameter("under_him", maxf(0.0, SliceWorld.WATER - height_at(hero.position.x, hero.position.z)))
 	var focus := hero.global_position + arena.lean() # a boss is kept in the picture
 	# rises quickly when a cliff comes between them, settles back slowly
 	if _turn % 2 == 0 or _pitch_want == 0.0:
@@ -2400,23 +2409,34 @@ func _tick_camera(dt: float) -> void:
 		want = _beneath.x
 	cam_pitch = lerpf(cam_pitch, want, clampf(dt * ((40.0 if world.in_stone(cam.global_position) else 14.0) if want > cam_pitch else 3.0), 0, 1))
 	# under a bough near the ground the camera ducks beneath the leaves
-	var ducks: bool = hero.mover.state == "hang" and hero.mover.bough.p.y - height_at(focus.x, focus.z) < 6.0
-	_duck = move_toward(_duck, 1.0 if ducks else 0.0, dt / maxf(Engine.time_scale, 0.1) * 1.8)
+	# and it goes down with him when he drops on somebody: from above a crown hides them both
+	var over := _drop_spot(dt)
+	if hero.mover.state == "hang" and hero.mover.bough.p.y - height_at(focus.x, focus.z) < 6.0:
+		over = hero.mover.bough.p
+	var ducks := over != Vector3.INF
+	_duck = move_toward(_duck, 1.0 if ducks else 0.0, dt / maxf(Engine.time_scale, 0.1) * (3.0 if canopy.up() or not hero.takedown.is_empty() else 1.8))
 	var low := smoothstep(0.0, 1.0, _duck)
 	if ducks:
-		if _duck_for != hero.mover.bough.p:
-			_duck_for = hero.mover.bough.p
+		if _duck_for != over:
+			_duck_for = over
 			_duck_view = _clear_view(_duck_for)
+		if hero.mover.state != "hang": # on the two of them, not on the trunk
+			focus = Vector3(over.x, focus.y, over.z)
 		var floor_y := height_at(focus.x, focus.z)
-		focus.y = floor_y + (hero.mover.bough.p.y - floor_y) * 0.5 - 0.9
+		focus.y = floor_y + (over.y - floor_y) * 0.5 - 0.9
+	_downward = move_toward(_downward, 1.0 if hero.mover.perch and canopy.prey_at() != Vector3.INF else 0.0, dt * 2.0)
+	if _downward > 0.0 and canopy._prey_at != Vector3.INF: # both of them in the picture: him, and the guard underneath
+		focus = focus.lerp(canopy._prey_at, 0.55 * smoothstep(0.0, 1.0, _downward))
+	if hero.mover.state == "vault": # the picture rises ahead of him, out of the leaves
+		focus.y = lerpf(focus.y, hero.mover.bound_for.top.y, 0.75)
 	# step back a little when he is off the ground, to show where he can go
 	var high: float = focus.y - height_at(focus.x, focus.z)
 	var off: bool = hero.mover.on_climb() or high > 2.5
 	if _clock < _close_until:
 		# leans in for a finisher or a silent kill
-		cam_dist = lerpf(cam_dist, 10.5 if stage in ["boss", "won"] else 7.2, clampf(dt / maxf(Engine.time_scale, 0.1) * 6.0, 0, 1))
+		cam_dist = lerpf(cam_dist, 10.5 if stage in ["boss", "won"] else 7.2, clampf(dt / maxf(_pace_was, 0.03) * 6.0, 0, 1))
 	else:
-		cam_dist = lerpf(cam_dist, _beneath.y if _beneath.y > 0.0 else CAM_DIST + (1.5 if hero.flying else 0.0) + arena.back() + (3.0 if off and hero.mover.state != "hang" else (2.5 if hero.crouching else 4.9 * smoothstep(0.0, 1.0, _survey))), clampf(dt * (1.6 if cam_dist > CAM_DIST - 0.5 else 4.0), 0, 1))
+		cam_dist = lerpf(cam_dist, minf(_beneath.y, usual_dist()) if _beneath.y > 0.0 else usual_dist() + ((1.5 if hero.flying else 0.0) + arena.back() + (canopy.back() if canopy.up() else 3.0 if off and hero.mover.state != "hang" else (2.5 if hero.crouching else 4.9 * smoothstep(0.0, 1.0, _survey)))) / maxf(own_dist, 1.0), clampf(dt * (1.6 if cam_dist > usual_dist() - 0.5 else 4.0), 0, 1))
 	focus += mark.peek(dt) + _look_ahead(dt)
 	var follow := Vector3(6, 6.0 + absf(hero.mover.vel.y) * 0.4, 6) * dt
 	_cam_focus = Vector3(lerpf(_cam_focus.x, focus.x, minf(follow.x, 1)), lerpf(_cam_focus.y, focus.y, minf(follow.y, 1)), lerpf(_cam_focus.z, focus.z, minf(follow.z, 1)))
@@ -2432,8 +2452,15 @@ func _tick_camera(dt: float) -> void:
 		_duck_turn = lerpf(_duck_turn, _duck_view.y, clampf(dt * 5.0, 0, 1))
 		_cam_pos = _cam_focus + Vector3(-0.7071 * cos(p), 0, -0.7071 * cos(p)).rotated(Vector3.UP, _duck_turn * low) * far + Vector3(0, far * sin(p), 0)
 	_kick = _kick.lerp(Vector3.ZERO, clampf(dt * 14.0, 0, 1))
+	if mouth_view > 0.0:
+		var mp := deg_to_rad(lerpf(cam_pitch, 20.0, mouth_view))
+		var mf := cam_dist + 2.0 * mouth_view
+		_cam_pos = _cam_focus + Vector3(-0.7071 * cos(mp), 0, -0.7071 * cos(mp)) * mf + Vector3(0, mf * sin(mp), 0)
+	if mouth_view <= 0.0: # never inside a hill: there he sees torn slivers of rock and holes between them
+		for o in [Vector2.ZERO, Vector2(1, 1), Vector2(-1, -1)]:
+			_cam_pos.y = maxf(_cam_pos.y, height_at(_cam_pos.x + o.x, _cam_pos.z + o.y) + 1.2)
 	cam.global_position = _cam_pos + _kick
-	cam.look_at(_cam_focus + _kick + Vector3(0, 1.0 + wide * SliceLookouts.LIFT, 0))
+	cam.look_at(_cam_focus + _kick + Vector3(0, 1.0 + wide * SliceLookouts.LIFT + mouth_view * 1.6, 0))
 	# the leaves open wider where he stands on a bough or hangs from it
 	var aloft: bool = hero.mover.floor_kind in ["limb", "perch"] and hero.mover.grounded()
 	_room = lerpf(_room, 2.0 if ducks else (1.45 if aloft else (1.7 if hero.crouching else 1.5 if _in_a_fight() else 1.0)), clampf(dt * 5.0, 0, 1))
@@ -2442,6 +2469,8 @@ func _tick_camera(dt: float) -> void:
 	if low > 0.0: # and behind him too, so that no sprig hangs between him and the guard
 		chest += (chest - _cam_pos).normalized() * 1.1 * low
 	RenderingServer.global_shader_parameter_set("hero_chest", chest)
+	canopy.tick(dt)
+	views.lean(cam, dt)
 	story.lean(cam)
 	_lean_shot(dt)
 
@@ -2504,15 +2533,48 @@ func _lean_shot(dt: float) -> void:
 	RenderingServer.global_shader_parameter_set("hero_room", 1.9)
 
 
+## How far the camera stands in ordinary play. In a boss fight never quite as near as he may like it: he must see the blow coming.
+func usual_dist() -> float:
+	return CAM_DIST * (maxf(own_dist, 0.85) if arena.up() else own_dist)
+
+
+## Share of their full distance at which plants are still drawn: less on Low, but never so little
+## that they vanish inside the picture of someone who looks from far away.
+static func reach(low: float, q: int) -> float:
+	return minf(low * maxf(own_dist, 1.0), 1.0) if q < 1 else 1.0
+
+
+## The slider in the settings, 0 to 1; its middle is the usual distance.
+static func set_own_dist(v: float) -> void:
+	own_dist = lerpf(CAM_NEAR, 1.0, v * 2.0) if v < 0.5 else lerpf(1.0, CAM_FAR, v * 2.0 - 1.0)
+
+
+## He moves the slider while the land stands still behind the menu: show it at once.
+func show_own_dist() -> void:
+	apply_quality(quality)
+	if mode != "play" or _shot_k > 0.0 or _duck > 0.0 or lookouts.wide > 0.0 or not views.now.is_empty():
+		return
+	cam_dist = usual_dist()
+	_cam_pos = _cam_target(_cam_focus)
+	cam.global_position = _cam_pos
+	cam.look_at(_cam_focus + Vector3(0, 1.0, 0))
+
+
 func snap_camera() -> void:
+	cam_dist = usual_dist()
 	lookouts.wide = 0.0
 	_cam_focus = hero.global_position
 	cam_pitch = _clear_pitch(_cam_focus)
 	_cam_pos = _cam_target(_cam_focus)
+	views.snap()
 
 
-func kick(amount: float) -> void:
-	SliceKeys.buzz(minf(amount * 1.4, 0.7), minf(amount * 1.8, 0.9), clampf(0.08 + amount * 0.35, 0.08, 0.35))
+## The picture shakes, and the hands feel it: `feel` is a pattern of SliceKeys.FEEL, "" for none.
+func kick(amount: float, feel := "quake") -> void:
+	if feel == "quake" and amount >= 0.1: # the many small tremors are for the eye only
+		SliceKeys.feel("quake", clampf(amount * 1.6, 0.25, 1.0))
+	elif feel != "" and feel != "quake":
+		SliceKeys.feel(feel)
 	if not shake_enabled:
 		return
 	_kick += Vector3(randf_range(-1, 1), randf_range(-0.5, 0.5), randf_range(-1, 1)).normalized() * amount
@@ -2534,12 +2596,34 @@ func _group_left(g: String) -> int:
 	return n
 
 
+var _plays: Variant = null ## whom the player plays now, as the level wrote it
+
+
+## A step of the level may hand the player somebody else to play (played.gd).
+func _who_plays() -> void:
+	var now: Variant = SlicePlayed.now(self)
+	var fresh := _plays == null # just opened: he stands where he should already
+	if not fresh and (typeof(now) == typeof(_plays) and now == _plays or not story.talk.is_empty()):
+		return
+	_plays = now
+	if fresh or now is String or not now.has("at"):
+		hero.become(now)
+		return
+	hero.input_enabled = false
+	await hud.fade_to(1.0, 0.5).finished
+	hero.become(now)
+	stand_at(Vector3(now.at[0], 0, now.at[1]))
+	hud.fade_to(0.0, 0.8)
+	hero.input_enabled = true
+
+
 func _tick_stage(dt: float) -> void:
 	if hero.dead:
 		return
 	var hp := hero.global_position
 	var busy := false
 	objectives.busy = null
+	_who_plays()
 	for m in missions:
 		if not m.waits() and m.tick(dt):
 			busy = true
@@ -2567,8 +2651,8 @@ func _tick_stage(dt: float) -> void:
 		"roam":
 			if not busy:
 				hud.objective(_goal())
-			if not plan.boss.is_empty():
-				if Vector2(hp.x - plan.boss_at.x, hp.z - plan.boss_at.z).length() < plan.boss.wake and hero.mover.state != "swim" and _main_done():
+			if not plan.boss.is_empty() and not (own_trial and own_trial.beaten) and not "boss" in camps_broken:
+				if Vector2(hp.x - plan.boss_at.x, hp.z - plan.boss_at.z).length() < plan.boss.wake and hero.mover.state != "swim" and (trial or (story.holds(plan.boss.when) if plan.boss.has("when") else _main_done())):
 					_start_boss()
 			elif _main_done() and missions.any(func(m): return m.d.main) and story.talk.is_empty():
 				_level_done()
@@ -2576,7 +2660,7 @@ func _tick_stage(dt: float) -> void:
 			if boss and is_instance_valid(boss) and not boss.dead:
 				hud.objective(plan.boss.goal)
 				if boss.state == "stunned":
-					hud.prompt("[s_interact]  Finish him")
+					hud.prompt("[s_interact]  Finish %s" % ("her" if boss is SliceBoss and boss.plan.get("she", false) else "him"))
 				hud.boss_bar(boss.title, boss.hp / boss.max_hp, boss.enraged)
 	objectives.tick(dt)
 	finds.tick(dt)
@@ -2596,7 +2680,7 @@ func _goal() -> String:
 ## Is this task done, or this camp broken?
 func is_done(id: String) -> bool:
 	var m := _mission(id)
-	return m.done if m else id in camps_broken
+	return m.done if m else id in camps_broken or extras.any(func(x): return x.id == id and x.on)
 
 
 ## Everything that must be done before the end.
@@ -2609,8 +2693,26 @@ func reinforce(g: String, wake_now := true) -> void:
 	_reinforced.append(g)
 	for q in plan.camps[g].more.guards:
 		var d := _spawn(SlicePlan.rakshasa(q.kind), SlicePlan.v3(q.at), g, wake_now)
+		fit(d, q)
 		if not wake_now:
 			d.stand_guard()
+
+
+## What a level's file says of one rakshasa: how far he notices, and how many times the usual
+## his health, his blows and his speed are ("sees", "health", "damage", "speed").
+func fit(d: SliceDemon, q: Dictionary) -> void:
+	if q.has("sees"):
+		d.senses = SliceSenses.seeing(d.kind, q.sees)
+	if q.has("lookout"):
+		d.may_look = q.lookout
+		if q.lookout:
+			treewatch.lookout(d)
+	if q.has("strolls"):
+		d.strolls = q.strolls
+	d.max_hp *= float(q.get("health", 1.0))
+	d.hp = d.max_hp
+	d.dmg *= float(q.get("damage", 1.0))
+	d.speed *= float(q.get("speed", 1.0))
 
 
 func _spawn(kind: String, p: Vector3, g: String, wake_now := true, who: SliceDemon = null) -> SliceDemon:
@@ -2623,13 +2725,18 @@ func _spawn(kind: String, p: Vector3, g: String, wake_now := true, who: SliceDem
 	d.home = d.position
 	var to_hero := hero.global_position - d.position
 	d.facing = atan2(to_hero.x, to_hero.z)
-	d.setup(self, kind)
+	d.setup(self, SliceRanks.mixed(self, kind, p, g))
+	if g != "boss":
+		SliceRanks.strengthen(d)
+	if g != "boss" and not plan.d.might.is_empty(): # all of this level's, also those who come in waves
+		fit(d, plan.d.might)
 	d.group = g
 	if g != "boss":
 		d.set_meta("post", "%s@%.1f,%.1f" % [g, p.x, p.z]) # how a save knows him
 		progress.placed[d.get_meta("post")] = true
 	demons.append(d)
 	d.visible = false
+	SliceWeather.moonlit(d)
 	if wake_now:
 		get_tree().create_timer(randf_range(0.0, 0.7)).timeout.connect(func():
 			if is_instance_valid(d):
@@ -2657,11 +2764,11 @@ func _start_boss() -> void:
 	boss_met = true
 	if plan.boss.lamp != "":
 		checkpoint = progress.lamp(plan.boss.lamp).at
-	var book := SliceBoss.read(plan.boss.file)
+	var book := plan.boss_book()
 	var v: SliceBoss = load("res://slice/boss/%s.gd" % book.get("script", "lord")).new()
 	v.dress_as(book)
 	boss = _spawn("brute", plan.boss_at + Vector3(0, 0, 4), "boss", false, v)
-	v.prepare(SliceBoss.read(plan.boss.file), arena, arena.reached)
+	v.prepare(plan.boss_book(), arena, arena.reached)
 	boss.died.connect(func(_b): _on_boss_dead())
 	var first: bool = not arena.told.has("intro") and arena.reached == 0
 	arena.told["intro"] = true
@@ -2706,15 +2813,29 @@ func _tick_boss(dt: float) -> void:
 
 func boss_summon(b: SliceDemon) -> void:
 	# every camp he broke on the way leaves Vikata one fighter short
-	for i in maxi(3 - camps_broken.size() - (1 if scouts_freed else 0), 0):
-		var a := TAU * i / 3.0 + randf()
-		_spawn("grunt", plan.boss_at + Vector3(cos(a), 0, sin(a)) * 11.0, "boss")
-	hud.toast(plan.boss.calls if camps_broken.size() + (1 if scouts_freed else 0) < 3 else plan.boss.calls_none)
+	var many: int = maxi(3 - camps_broken.size() - (1 if scouts_freed else 0), 0) if not plan.boss.has("helpers") else int(plan.boss.helpers)
+	for i in many:
+		var a := TAU * i / many + randf()
+		_spawn(SlicePlan.rakshasa(plan.boss.get("helper", "warrior")), plan.boss_at + Vector3(cos(a), 0, sin(a)) * 11.0, "boss")
+	hud.toast(plan.boss.calls if many > 0 else plan.boss.calls_none)
 
 
 func _on_boss_dead() -> void:
 	if playground:
 		return playground.boss_fell()
+	if own_trial and not _main_done(): # the way goes on behind him
+		return own_trial.boss_fell()
+	if plan.boss.has("when") and not _main_done(): # a boss in the middle of a level: "camp:boss" is true from now on
+		camps_broken.append("boss")
+		stage = "roam"
+		arena.drop()
+		hud.boss_bar("", -1.0, false)
+		slow_motion(1.2, 0.25)
+		for d in demons:
+			if is_instance_valid(d) and not d.dead and d != boss and d.group == "boss":
+				d.die(Vector3.UP)
+		progress.want()
+		return
 	progress.won()
 	stage = "won"
 	arena.drop()
@@ -2733,7 +2854,7 @@ func _on_boss_dead() -> void:
 		if is_instance_valid(last_blow) and not last_blow.is_queued_for_deletion():
 			last_blow.over.connect(_epilogue)
 		else:
-			get_tree().create_timer(5.0).timeout.connect(_epilogue)
+			get_tree().create_timer(5.0, false).timeout.connect(_epilogue)
 
 
 var last_blow: SliceLastBlow
@@ -2752,7 +2873,7 @@ func _epilogue() -> void:
 
 ## Is this step the last thing to do here?
 func closes_with(m: SliceTask) -> bool:
-	return plan.boss.is_empty() and missions.all(func(q): return q == m or q.done or not q.d.main)
+	return (plan.boss.is_empty() or "boss" in camps_broken) and missions.all(func(q): return q == m or q.done or not q.d.main)
 
 
 ## The last task is done, in a level without a boss.
@@ -2766,13 +2887,15 @@ func _level_done() -> void:
 		_epilogue()
 
 
+var own_trial: SliceEditorTrial ## set only while a level of one's own is played
+var treewatch := SliceTreeWatch.new() ## who looks up into the trees
 var playground: SlicePlayground ## set only on the powers playground
 var duel: SliceDuel
 
 
 func _end_card() -> void:
 	hud.story("", plan.d.ending.get("title", plan.title), plan.d.ending.get("text", ""))
-	get_tree().create_timer(7.0, true, false, true).timeout.connect(func():
+	get_tree().create_timer(7.0, false, false, true).timeout.connect(func(): # not while the title is up
 		mode = "done"
 		finished.emit({"time": elapsed, "kills": hero.kills, "deaths": hero.deaths}))
 
@@ -2804,6 +2927,8 @@ func _respawn() -> void:
 	woke_at = hero.position
 	for m in missions:
 		m.reset()
+	for x in extras:
+		x.again()
 	hud.revive()
 	if stage == "boss" and boss and is_instance_valid(boss) and not boss.dead:
 		# Vikata settles again until Angada comes back for him
@@ -2865,18 +2990,24 @@ func hero_strike(h: SliceHero, c: Dictionary) -> void:
 	gifts.struck(h, c)
 	traps.struck(h, c)
 	devotion.struck(h, c)
+	if pieces:
+		pieces.tide.struck(h, c)
 	for m in missions:
 		if not m.done and not m.waits():
 			m.struck(h, c)
+	for x in extras:
+		x.struck(h, c)
 	if any:
 		noise(h.global_position, SliceSenses.FIGHT)
 		var big: bool = c.dmg >= 28.0
 		hitstop(0.19 if killed and hard else 0.15 if hard else 0.11 if killed else 0.075)
-		kick(0.42 if big else 0.32 if hard else 0.14)
+		kick(0.42 if big else 0.32 if hard else 0.14, "finish" if killed and hard else "heavy" if big or hard else "light")
 		if hard:
 			_shock(h, c, center)
 	if slam and h.mover.grounded(): # the ground feels it, whoever is there
 		SliceFx.crack(self, center, clampf(float(c.range) * 0.75, 1.6, 3.6))
+		if h.weapon in ["gada", "club", "hammer"]:
+			SliceBlaze.at(self, Vector3(center.x, h.global_position.y, center.z), clampf(float(c.range) * 0.32, 0.9, 1.6))
 		SliceFx.burst(self, center + Vector3(0, 0.1, 0), "dust", Vector3.UP, 1.1)
 		if not any:
 			kick(0.2)
@@ -2903,6 +3034,7 @@ func _hurt(d: SliceDemon, c: Dictionary, share: float, from: Vector3, at: Vector
 	share *= gifts.share(d, c)
 	if not c.get("gift", false):
 		share *= SliceMoves.suits(h.weapon, d.kind)
+	share /= SliceDifficulty.of("endure")
 	var raw: float = c.dmg * share * randf_range(0.9, 1.1) * (1.9 if crit else 1.0)
 	var before: float = d.hp
 	d.take_hit(raw, from, c.power, c.get("effect", ""), c.get("poise", 5.0))
@@ -2912,6 +3044,10 @@ func _hurt(d: SliceDemon, c: Dictionary, share: float, from: Vector3, at: Vector
 	var away := (d.global_position - from) * Vector3(1, 0, 1)
 	var heavy: bool = c.dmg >= 22.0
 	spark(at, 1.5 if heavy or crit else 0.9)
+	var fly: Vector3 = h.arsenal.way() if h.arsenal and not c.get("gift", false) and c.get("shape", "") != "shot" else Vector3.ZERO
+	if fly != Vector3.ZERO: # they go on the way the weapon went
+		SliceBits.of(self).throw("glow", 16 if heavy else 9, at, {"dir": (fly + away.normalized() * 0.5 + Vector3.UP * 0.15).normalized(), "spread": 24.0, "speed": [7.0, 17.0], "fall": 9.0, "drag": 3.5,
+			"life": [0.14, 0.34], "size": [0.03, 0.065], "long": 2.2, "floor": SliceFx.ground_under(self, at), "colours": [Color(3.0, 2.3, 1.1), Color(2.4, 1.2, 0.25)]})
 	SliceFx.burst(self, at, "dust" if d.look.has("friend") else "ichor", (away.normalized() + Vector3.UP * 0.5).normalized(), 1.4 if heavy else 1.0)
 	damage_number(d.global_position + Vector3(0, d.tall() * 0.86, 0), maxf(before - d.hp, 1.0), crit)
 	audio.play_at("hit%d" % (randi() % 3), d.global_position, 1.0 if crit or heavy else -2.0, 0.8 if heavy else 1.0)
@@ -2999,7 +3135,7 @@ func witnesses(d: SliceDemon) -> Array[SliceDemon]:
 	for o in demons:
 		if not is_instance_valid(o) or o == d or o.dead or o.seized or not o.unaware():
 			continue
-		var k: Dictionary = SliceSenses.KINDS[o.kind]
+		var k: Dictionary = SliceSenses.of(o)
 		var to: Vector3 = d.position - o.position
 		if to.length() < minf(k.far * weather.seen, 12.0) and absf(angle_difference(o.facing, atan2(to.x, to.z))) < deg_to_rad(k.arc * 0.5) and world.sees(o.eye(), d.position + Vector3(0, 1.0, 0)):
 			out.append(o)
@@ -3070,7 +3206,12 @@ func _mission(g: String) -> SliceTask:
 ## How many may strike at the same time.
 func at_once(g: String) -> int:
 	var m := _mission(g)
-	return m.at_once() if m else 2
+	return maxi(m.at_once() if m else 0, SliceRanks.at_once(self, g))
+
+
+## Another one has drawn back only a moment ago: his turn comes after.
+func just_began(who: SliceDemon) -> bool:
+	return demons.any(func(d): return is_instance_valid(d) and d != who and not d.dead and d.melee() and d.state == "windup" and d.st_t < SliceRanks.apart())
 
 
 ## Where the whole camp is up they brace themselves: light blows do not stop
@@ -3156,6 +3297,15 @@ static func _flier(what: String, build: Callable) -> Node3D:
 	return (_flying[what] as Node3D).duplicate()
 
 
+## The originals stand in no scene, so nobody else frees them. Left over when the game closed, they broke
+## Windows' memory and the program ended with an error (0xc0000374), in every build until 27 December.
+static func forget_fliers() -> void:
+	for n in _flying.values():
+		if is_instance_valid(n):
+			n.free()
+	_flying.clear()
+
+
 ## What Angada throws or shoots, with its trail.
 static func _hero_flier(shot: String) -> Node3D:
 	var node := Node3D.new()
@@ -3192,19 +3342,12 @@ func hero_shot(from: Vector3, to: Vector3, c: Dictionary) -> void:
 	var node := _flier(c.shot, _hero_flier.bind(c.shot))
 	var speed: float = 25.0 + 8.0 * c.charge if c.shot == "spear" else 40.0 + 10.0 * c.charge if c.shot == "arrow" else (27.0 + 9.0 * c.charge) * c.get("far", 1.0)
 	if c.shot == "arrow": # a streak behind it, or the eye would lose it
-		var streak := MeshInstance3D.new()
-		var long := PrismMesh.new()
-		long.size = Vector3(0.09, 1.5 + 1.4 * c.charge, 0.02)
-		streak.mesh = long
-		streak.material_override = SliceFx.billboard_mat(SliceFx.soft_dot(), true)
-		(streak.material_override as StandardMaterial3D).billboard_mode = BaseMaterial3D.BILLBOARD_DISABLED
-		(streak.material_override as StandardMaterial3D).albedo_texture = null
-		(streak.material_override as StandardMaterial3D).cull_mode = BaseMaterial3D.CULL_DISABLED
-		(streak.material_override as StandardMaterial3D).albedo_color = Color(1, 0.85, 0.5, 0.45 + 0.35 * c.charge)
-		streak.rotation.x = PI / 2 # flat to the sky, its tail behind
-		streak.position.z = long.size.y * 0.5
-		streak.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var streak := SliceStreak.tail(1.6 + 1.5 * c.charge, 0.05 + 0.02 * c.charge, Color(1.5, 1.1, 0.5, 0.75))
 		node.add_child(streak)
+	elif c.shot != "spear" and not node.has_node("Tail"):
+		var tail := SliceStreak.tail(1.1, 0.07, Color(1.0, 0.9, 0.7, 0.55))
+		tail.name = "Tail"
+		node.add_child(tail)
 	add_child(node)
 	node.global_position = from
 	var drop := 9.0 if c.shot != "arrow" else 5.0
@@ -3334,7 +3477,7 @@ func _plant_palms() -> void:
 	var all: Array = plan.d.palms + plan.d.great
 	for i in all.size():
 		var at := ground(all[i])
-		if not plan.d.channels.is_empty() and at.y < SliceWorld.WATER + 0.4:
+		if not plan.dry() and at.y < SliceWorld.WATER + 0.4:
 			continue
 		var great: bool = i >= plan.d.palms.size()
 		var n := young_palm(GREAT if great else YOUNG, true)
@@ -3431,10 +3574,12 @@ func rustle(at: Vector3, power := 1.0) -> void:
 
 # ------------------------------------------------------------------ time and camera
 var tip := "" ## what the hero can do here, shown at the foot of the screen
+var perch_hints := 8 ## and how he gets about in the trees
 var hang_hints := 6 ## how often the tail key is still explained
 var _clock := 0.0 ## seconds as the player feels them, slow motion or not
 var _slow_until := 0.0
 var _slow := 1.0
+var _pace_was := 1.0 ## the pace dt was measured at: a blow may change it in the middle of a frame
 var _close_until := 0.0
 
 
@@ -3520,27 +3665,12 @@ func ground_impact(pos: Vector3, power: float) -> void:
 func bhakti_wave(pos: Vector3) -> void:
 	audio.play("conch", -2.0, 0.0)
 	SliceFx.burst(self, pos + Vector3(0, 0.6, 0), "gold", Vector3.UP, 1.5)
-	var ring := MeshInstance3D.new()
-	var q := PlaneMesh.new()
-	q.size = Vector2(2, 2)
-	ring.mesh = q
-	var mat := SliceFx.ring_mat(Color(1.0, 0.7, 0.25))
-	ring.material_override = mat
-	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(ring)
-	ring.global_position = pos + Vector3(0, 0.15, 0)
-	var flash := OmniLight3D.new()
-	flash.light_color = Color(1.0, 0.75, 0.4)
-	flash.light_energy = 8.0
-	flash.omni_range = 14.0
-	add_child(flash)
-	flash.global_position = pos + Vector3(0, 2, 0)
-	var tw := create_tween()
-	tw.tween_property(ring, "scale", Vector3(7.5, 1, 7.5), 0.45).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
-	tw.parallel().tween_method(func(v): mat.set_shader_parameter("alpha", v), 1.0, 0.0, 0.6)
-	tw.parallel().tween_property(flash, "light_energy", 0.0, 0.7)
-	tw.tween_callback(ring.queue_free)
-	tw.tween_callback(flash.queue_free)
+	SliceGround.spread(self, pos, 7.5, Color(1.5, 1.0, 0.38), 0.5, 0.6, 0.12, true)
+	SliceWonder.light(self, pos + Vector3(0, 2, 0), Color(1.0, 0.75, 0.4), 8.0, 14.0, 0.8, 0.04)
+	var s := SliceFlow.new()
+	for i in 7: # and it rises round him
+		s.coil(1.7, 0.1, 0.9, 2.4, 0.7, TAU * i / 7.0, 0.06, 0.04 * i)
+	s.lay(self, pos, SliceWonder.SUN, 0.9, {"tail": 0.55, "dark": 0.55})
 	if devotion.has("rally"):
 		allies.rally()
 	var any := false
@@ -3663,37 +3793,12 @@ func _tick_orbs(_dt: float) -> void:
 
 
 func spawn_bolt(from: Vector3, to: Vector3, dmg: float) -> void:
-	var b := bolt_look((to - from).normalized())
+	var b := SliceHexBolt.new()
+	b.lv = self
 	add_child(b)
 	b.global_position = from
 	bolts.append({"node": b, "dir": (to - from).normalized(), "life": 3.0, "dmg": dmg, "speed": 9.0, "drop": 0.0, "fx": "violet"})
 
-
-static func bolt_look(way: Vector3) -> Node3D:
-	var b := Node3D.new()
-	var m := life_flame() # a tongue of cold violet fire, its point trailing behind
-	var mat: StandardMaterial3D = m.material_override
-	mat.vertex_color_use_as_albedo = false
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.albedo_color = Color(1.1, 0.62, 1.5)
-	m.quaternion = Quaternion(Vector3.UP, -way)
-	m.scale = Vector3(1.3, 1.9, 1.3)
-	b.add_child(m)
-	var l := OmniLight3D.new()
-	l.light_color = Color(0.6, 0.25, 1.0)
-	l.light_energy = 2.5
-	l.omni_range = 4.0
-	b.add_child(l)
-	var pm := ParticleProcessMaterial.new()
-	pm.spread = 180
-	pm.initial_velocity_min = 0.1
-	pm.initial_velocity_max = 0.5
-	pm.gravity = Vector3.ZERO
-	pm.color_ramp = SliceFx.ramp([Color(0.7, 0.3, 1, 0.8), Color(0.2, 0.05, 0.3, 0)], [0, 1])
-	var trail := SliceFx.particles(30, 0.5, 0.4, SliceFx.billboard_mat(SliceFx.smoke_tex(), true), pm)
-	trail.local_coords = false
-	b.add_child(trail)
-	return b
 
 
 ## A rock hurled in an arc at someone up a tree.
@@ -3761,7 +3866,7 @@ func loose_arrow(from: Vector3, to: Vector3, dmg: float) -> void:
 	var dir := (to - from).normalized()
 	dir.y += DROP * from.distance_to(to) / SPEED * 0.5
 	b.look_at(from + dir, Vector3.UP, true)
-	bolts.append({"node": b, "dir": dir, "life": 3.0, "dmg": dmg, "speed": SPEED, "drop": DROP, "fx": "dust"})
+	bolts.append({"node": b, "dir": dir, "life": 3.0, "dmg": dmg, "speed": SPEED, "drop": DROP, "fx": "dust", "arrow": true})
 
 
 func _tick_bolts(dt: float) -> void:
@@ -3775,12 +3880,24 @@ func _tick_bolts(dt: float) -> void:
 			bolts.erase(bd)
 			continue
 		var hit := false
-		if not hero.dead and b.global_position.distance_to(hero.global_position + Vector3(0, 1.0, 0)) < 0.8:
+		if bd.has("back"): # struck back by a parry: it is Angada's now
+			for d in demons:
+				if is_instance_valid(d) and not d.dead and d.visible and not d.look.has("friend") and b.global_position.distance_to(d.global_position + Vector3(0, d.tall() * 0.55, 0)) < 0.7 + d.radius:
+					spark(b.global_position, 1.0)
+					d.take_hit(bd.dmg * 3.0 / SliceDifficulty.of("endure"), hero.global_position, 1.6, "down", 8.0)
+					hit = true
+					break
+		elif not hero.dead and b.global_position.distance_to(hero.global_position + Vector3(0, 1.0, 0)) < 1.3 and hero.parry.returns(bd):
+			continue
+		elif not hero.dead and b.global_position.distance_to(hero.global_position + Vector3(0, 1.0, 0)) < 0.8:
+			var up: bool = hero.in_crown()
 			hit = hero.take_hit(bd.dmg, b.global_position, bd.fx == "violet")
+			if hit and up and bd.get("arrow", false) and hero.has_method("thrown_off"):
+				hero.call("thrown_off", b.global_position)
 			if hit or hero.invuln > 0.0:
 				hit = true
 		var gp := b.global_position
-		hit = hit or allies.stops(gp, bd.dmg)
+		hit = hit or not bd.has("back") and allies.stops(gp, bd.dmg)
 		var stops: bool = bd.life < 2.9 and world.solid(gp)
 		if not hit and stops and bd.fx == "dust": # it stays where it went in, and quivers
 			_stick(b, bd.dir)
@@ -3789,7 +3906,10 @@ func _tick_bolts(dt: float) -> void:
 			bolts.erase(bd)
 			continue
 		if hit or bd.life <= 0.0 or stops:
-			SliceFx.burst(self, gp, bd.fx, Vector3.UP, 0.6)
+			if b is SliceHexBolt:
+				SliceHexBolt.breaks(self, gp, b.tint)
+			else:
+				SliceFx.burst(self, gp, bd.fx, Vector3.UP, 0.6)
 			b.queue_free()
 			bolts.erase(bd)
 
@@ -3843,6 +3963,17 @@ func _yields(a: SliceActor) -> float:
 	if a is SliceDemon and (a as SliceDemon).group == "boss":
 		return 0.0
 	return clampf(pow(0.5 / maxf(a.radius, 0.1), 2.0), 0.3, 1.0)
+
+
+## Can he climb the bare rock here? -1: it breaks off in his hand, 1: he can even in a camera area, 0: as always.
+func rock_holds(p: Vector3) -> int:
+	var best := -1 if SliceMountain.crumbles(self, p) or pieces and pieces.smooth(p) else 0
+	for x in extras:
+		var says := x.rock_holds(p)
+		if says > 0:
+			return 1
+		best = mini(best, says)
+	return best
 
 
 func _separate() -> void:

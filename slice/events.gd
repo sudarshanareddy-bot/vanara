@@ -24,6 +24,7 @@ var _sea: Node3D
 var _tide_i := -2 ## which tide runs, since when, and how high the water stood then
 var _tide_t := 0.0
 var _tide_from := 0.0
+var _tide_back := 12.0
 var _flotsam: Array = []
 var rout: SliceRout
 var haulers: SliceHaulers
@@ -128,10 +129,11 @@ func _tide(dt: float) -> void:
 		if lv.story.holds(ts[i].when):
 			now = i
 	if now != _tide_i or dt <= 0.0:
+		_tide_back = float(ts[_tide_i].get("secs", 12.0)) if _tide_i >= 0 else 12.0
 		_tide_i = now
 		_tide_t = 0.0
 		_tide_from = SliceCountry.WATER
-	var t: Dictionary = ts[now] if now >= 0 else {"level": lv.plan.realm.level}
+	var t: Dictionary = ts[now] if now >= 0 else {"level": lv.plan.realm.level, "secs": _tide_back} # it goes back as fast as it came
 	var secs := float(t.get("secs", 12.0))
 	_tide_t = secs if dt <= 0.0 else _tide_t + dt
 	var y := lerpf(_tide_from, t.level, smoothstep(0.0, secs, _tide_t))
@@ -287,4 +289,10 @@ func _people() -> void:
 			for side in FOLDED:
 				SliceLimbs.on(n.skel).aim("hand." + side, n.global_transform * (FOLDED[side] as Vector3), 1.0)
 		elif n and not f.d.get("lies", false):
+			var help := SliceHelper.of(n, lv) if f.d.get("clip", "Idle").begins_with("Idle") and f.d.get("up", 0.0) == 0.0 else null
+			if help and help.tick(get_process_delta_time()):
+				continue
+			if help and n.action == "":
+				n.play_clip(f.d.get("clip", "Idle"), 0.3)
+				n.rotation.y = lerp_angle(n.rotation.y, deg_to_rad(f.d.get("yaw", 0.0)), clampf(get_process_delta_time() * 4.0, 0, 1))
 			n.eyes.at = p + Vector3(0, 1.5, 0) if n.position.distance_to(p) < 7.0 else Vector3.INF

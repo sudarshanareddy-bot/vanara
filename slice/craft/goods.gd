@@ -305,6 +305,11 @@ static func pull(b: Node3D, to: Vector3) -> void:
 		(b.get_node("String%d" % i) as Node3D).transform = Transform3D(Basis(Quaternion(Vector3.UP, way.normalized())) * Basis.from_scale(Vector3(1, way.length(), 1)), tip + way * 0.5)
 
 
+## Where the string is tied, above the grip.
+static func bow_tip() -> Vector3:
+	return Vector3(0, 0.655, -0.42 * 1.36 * 0.96 * 0.96 * 0.5)
+
+
 static func arrow() -> Node3D:
 	return SliceRakshasa.weapon("arrow")
 

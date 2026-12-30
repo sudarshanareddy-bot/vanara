@@ -29,8 +29,21 @@ const KINDS := {
 		"blows": ["Bow_Draw"], "windup": 1.05},
 	"spy": {"body": "sorcerer", "right": "staff", "left": "", "tall": 1.95,
 		"tints": [Color(1, 1, 1)],
-		"idle": "Spell_Simple_Idle", "walk": "Spell_Simple_Idle", "run": "Spell_Simple_Idle", "hp": 30.0, "speed": 4.6, "dmg": 8.0, "reach": 11.0, "radius": 0.45,
+		"idle": "Spell_Simple_Idle", "walk": "Spell_Simple_Idle", "run": "Spell_Simple_Idle", "hp": 30.0, "speed": 4.6, "dmg": 8.0, "reach": 11.0, "radius": 0.45, "wards": true,
 		"blows": ["Spell_Simple_Shoot"], "windup": 0.6},
+	## The special ones: slice/ranks.gd says what they do and what answers them.
+	"shield": {"ways": "r_shield", "body": "warrior", "right": "khadga", "left": "shield", "tall": 1.95, "melee": true, "shields": true,
+		"tints": [Color(0.78, 0.7, 0.6), Color(0.7, 0.72, 0.78)],
+		"idle": "Sword_Idle", "run": "Jog_Fwd", "hp": 80.0, "speed": 3.5, "dmg": 11.0, "reach": 2.0, "radius": 0.55,
+		"blows": ["Sword_Regular_A", "Boss_Rise"], "windup": 0.7},
+	"captain": {"poly": "r_general", "body": "warrior", "right": "parashu", "left": "", "tall": 2.3, "melee": true, "combo": 3,
+		"tints": [Color(1, 1, 1)],
+		"idle": "Sword_Idle", "run": "Jog_Fwd", "hp": 165.0, "speed": 3.9, "dmg": 12.0, "reach": 2.3, "radius": 0.6,
+		"blows": ["Boss_Cleave", "Sword_Regular_B", "Boss_Hew", "Boss_Rise"], "windup": 0.62},
+	"stalker": {"ways": "r_stalker", "body": "scout", "right": "khadga", "left": "", "tall": 1.74, "melee": true, "leaps": true,
+		"tints": [Color(0.46, 0.4, 0.56)],
+		"idle": "Sword_Idle", "run": "Jog_Fwd", "hp": 44.0, "speed": 5.4, "dmg": 9.0, "reach": 1.8, "radius": 0.42,
+		"blows": ["Zombie_Scratch", "Sword_Regular_A"], "windup": 0.55},
 	## Friends who spar with him (tasks/fight.gd): they yield, nobody is hurt.
 	"sparrer": {"poly": "worker1", "body": "runner", "right": "", "left": "", "tall": 1.7, "melee": true, "heavy": true, "friend": ["Enough! You are quick, prince", "Ha! Well struck"],
 		"tints": [Color("ffd2a0"), Color("c8d4e0"), Color("e0b888"), Color("ffffff")],
@@ -288,6 +301,12 @@ static func grip(look: Dictionary) -> float:
 
 
 static func weapon(what: String) -> MeshInstance3D:
+	if what == "arrow" and PolyGame.on and PolyArms.flying_arrow():
+		var a := MeshInstance3D.new()
+		a.name = what
+		a.mesh = PolyArms.flying_arrow()
+		a.set_meta("dressed", true)
+		return a
 	if _weapons.is_empty():
 		var w: Node = (load(DIR + "weapons.glb") as PackedScene).instantiate()
 		for m in SliceActor._all(w, "MeshInstance3D"):
@@ -303,7 +322,10 @@ static func weapon(what: String) -> MeshInstance3D:
 ## Closes a fist round the weapon. side: "R" or "L".
 static func give(skel: Skeleton3D, what: String, side: String, size := 1.0) -> MeshInstance3D:
 	if PolyGame.on and what in PolyDemon.ARMS: # the thin limbs of the old bow are lost in facets
-		var p := PolyArms.make("unstrung" if what == "bow" else what)
+		var kind := "unstrung" if what == "bow" else what
+		if what == "bow" and PolyArms.royal(String(skel.get_meta("who", ""))) and ResourceLoader.exists(PolyArms.FILES + "bow_royal.glb"):
+			kind = "bow_royal"
+		var p := PolyArms.make(kind)
 		hold(skel, p, side, size, what in ["bow", "shield"])
 		if what == "bow":
 			PolyString.on(p, skel, skel.get_meta("player") if skel.has_meta("player") else null)

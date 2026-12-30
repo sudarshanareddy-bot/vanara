@@ -12,6 +12,7 @@ const LAND := """
 uniform sampler2D land : filter_linear, repeat_disable; // heights of the land and the water
 uniform vec4 lies; // its corner, its size
 global uniform vec3 hero_chest;
+uniform float wider = 1.0; // a camera that stands farther back sees more land: the field of drops grows with it
 float ground(vec2 p) { return textureLod(land, (p - lies.xy + 0.5) / lies.zw, 0.0).r; }
 vec4 luck(float a, float b) { return fract(sin(vec4(a * 12.9 + b * 78.2, a * 39.3 + b * 11.1, a * 73.1 + b * 52.2, a * 93.9 + b * 67.3)) * vec4(43758.5, 22578.1, 19642.3, 31415.9)); }
 """
@@ -25,7 +26,7 @@ uniform vec4 tint : source_color = vec4(0.8, 0.88, 0.95, 0.3);
 uniform vec2 slant = vec2(0.1, 0.05);
 varying float fade;
 void vertex() {
-	const float WIDE = 30.0;
+	float WIDE = 30.0 * wider;
 	const float TALL = 17.0;
 	vec4 r = INSTANCE_CUSTOM;
 	float fast = mix(17.0, 23.0, r.w);
@@ -60,7 +61,10 @@ void vertex() {
 	float beat = TIME * 2.6 + INSTANCE_CUSTOM.x * 7.0;
 	age = fract(beat);
 	vec4 r = luck(float(INSTANCE_ID), mod(floor(beat), 211.0));
-	vec2 at = hero_chest.xz + (r.xy - 0.5) * 24.0;
+	// a place of the world: the field of them goes with him, each ring stays where its drop struck
+	float field = 24.0 * wider;
+	vec2 at = r.xy * field;
+	at = hero_chest.xz + mod(at - hero_chest.xz + field * 0.5, field) - field * 0.5;
 	float size = mix(0.02, 0.085, sqrt(age)) * mix(0.7, 1.3, r.z);
 	float y = ground(at);
 	// it lies on the slope
@@ -86,7 +90,7 @@ render_mode unshaded, blend_add, cull_disabled, shadows_disabled, depth_draw_nev
 uniform float much = 0.0;
 varying float lit;
 void vertex() {
-	const float WIDE = 34.0;
+	float WIDE = 34.0 * wider;
 	vec4 r = INSTANCE_CUSTOM;
 	float t = TIME * 0.35 + r.w * 40.0;
 	vec2 at = r.xy * WIDE + vec2(sin(t * 1.3) + 0.5 * sin(t * 2.9), cos(t) + 0.5 * sin(t * 2.3)) * 1.1;
@@ -168,6 +172,7 @@ func show_rain(now: Dictionary) -> void:
 	for pair in [["rain", now.rain], ["rings", now.rain], ["flies", now.fireflies]]:
 		_nodes[pair[0]].visible = pair[1] > 0.02
 		_mats[pair[0]].set_shader_parameter("much", pair[1])
+		_mats[pair[0]].set_shader_parameter("wider", maxf(SliceLevel.own_dist, 1.0))
 	if now.rain > 0.02:
 		var col := Color(0.82, 0.90, 0.97).lerp(Color(0.34, 0.44, 0.68), now.night)
 		col.a = 0.42

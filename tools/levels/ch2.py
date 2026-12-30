@@ -5,10 +5,10 @@ from kit import level, shot, Level, VINDHYA
 @level
 def cursed():
     L = Level("c2_19_cursed", 19, 2, "The Sage's Curse", [(0, 0, 7), (12, 18, 0), (4, 36, 9), (-14, 48, 7), (-4, 68, 8), (14, 80, 7), (6, 102, 9)],
-              realm="cursed", sky=("day", "clouds"), source="Valmiki, Kishkindha Kanda 48, and a side story",
+              realm="cursed", sky=("day", "clouds"), source="Valmiki's Ramayana, Kishkindha Kanda 48, and a side story",
               intro="No leaf, no fruit, no water. A sage lost his son in this forest, and in his grief he cursed it. Nothing has lived here since.", goal="Find a way through the dead forest")
     L.film("opening",
-           ("hanuman", [0.5, 0.5, 0.6], [0.5, 0.45, 0.9], "Valmiki, Kishkindha Kanda 48", "They searched the Vindhya mountains, cave by cave and ravine by ravine. Laghu tied a knot in a cord for every day that passed. Twenty knots, and no one had seen Sita."))
+           ("hanuman", [0.5, 0.5, 0.6], [0.5, 0.45, 0.9], "Valmiki's Ramayana, Kishkindha Kanda 48", "They searched the Vindhya mountains, cave by cave and ravine by ravine. Laghu tied a knot in a cord for every day that passed. Twenty knots, and no one had seen Sita."))
     for q in [(2, 9, 6), (4, -9, 4), (6, 8, -6)]:
         L.build("pillar_carved", *q, 0.6, 0.8)
     L.build("hut", 4, 10, 5, -1.3, 0.9)
@@ -23,7 +23,7 @@ def cursed():
         ("?", [["Then let us walk through it with respect.", "jambavan", "Well said. The dead are listening here."], ["Can such a curse be lifted?", "jambavan", "Not by our hands. But one god enters every house, even a cursed one. Light the hearth, and he will come."]]),
     ], calls="My prince, look at the trees. Even the birds have left this place.", others=[("jambavan", -2.4, 2.2)])
     L.leave("jambavan")
-    L.card("kandu", "Kandu's Curse", "Valmiki", "Kishkindha Kanda 48", "South of the Vindhya the searchers come to a land without water, where trees have neither leaves nor fruit, and no deer, elephant or bird can live. Valmiki tells why: the great sage Kandu lost his ten year old son in that forest, and in his anger he cursed it.\n\nNobody in the poem lifts the curse. The hearth in this level is ours.", "search", [0.3, 0.5, 0.6])
+    L.card("kandu", "Kandu's Curse", "Valmiki's Ramayana", "Kishkindha Kanda 48", "South of the Vindhya the searchers come to a land without water, where trees have neither leaves nor fruit, and no deer, elephant or bird can live. Valmiki tells why: the great sage Kandu lost his ten year old son in that forest, and in his anger he cursed it.\n\nNobody in the poem lifts the curse. The hearth in this level is ours.", "search", [0.3, 0.5, 0.6])
     L.ally("laghu")
     L.step("reach", "hut", "The Sage's Hut", 4, "Search the dead forest for shelter", done=("A hearth", "Clean stones, a broom, a child's bow beside the door. The ashes have been cold for many years. Around them, things without names are sleeping."))
     L.fight("sleepers", "What Wakes in the Ashes", 4, "ghoul ghoul ghoul ghoul", "Defeat the ghouls around the hearth", done=("They crawl back under the roots", "They fear this hearth, even when it is cold."))
@@ -48,7 +48,7 @@ def cursed():
 @level
 def great_asura():
     L = Level("c2_20_asura", 20, 2, "The Sleeping Asura", [(0, 0, 7), (-10, 18, 6), (4, 34, 8), (12, 52, 6), (0, 78, 13)],
-              realm="cursed", sky=("evening", "clouds"), source="Valmiki, Kishkindha Kanda 48", gift="agni",
+              realm="cursed", sky=("evening", "clouds"), source="Valmiki's Ramayana, Kishkindha Kanda 48", gift="agni",
               intro="Among the dead trees sleeps an asura, one of the giants who once made war on the gods. No one has dared to wake it.", goal="Find out what sleeps here")
     L.lamp("camp", "The Dead Camp", 0, 5, 2)
     L.lamp("before", "Among the Uprooted Trees", 3, 5, -3)
@@ -69,11 +69,11 @@ def great_asura():
     L.hazard("rocks", 3, 10, 1.8, 13, when=["done:deadwood", "!done:run"])
     L.step("reach", "run", "The Sleeper Wakes", 3, "Approach the asura", area=L.at(3, -1, 4) + [5], done=("He rises", "The dead trees break round his shoulders. He has seen you."))
     L.boss("asura", 4, "Defeat the great asura", lamp="before", ring=14.5)
-    L.card("asura", "The Wrong Enemy", "Valmiki", "Kishkindha Kanda 48", "In the dead forest the searchers meet a huge asura, as big as a mountain, who cries \"You are all lost!\" and comes at them with his fist raised. Angada takes him for Ravana and strikes him with the flat of his hand. Blood runs from the asura's mouth, and he falls like a hill.\n\nIt was not Ravana. The poem says that the vanaras searched the forest once more and then sat down under a tree, tired and without hope.", "ravana", [0.4, 0.4, 0.6], when=["stage:won"])
+    L.card("asura", "The Wrong Enemy", "Valmiki's Ramayana", "Kishkindha Kanda 48", "In the dead forest the searchers meet a huge asura, as big as a mountain, who cries \"You are all lost!\" and comes at them with his fist raised. Angada takes him for Ravana and strikes him with the flat of his hand. Blood runs from the asura's mouth, and he falls like a hill.\n\nIt was not Ravana. The poem says that the vanaras searched the forest once more and then sat down under a tree, tired and without hope.", "ravana", [0.4, 0.4, 0.6], when=["stage:won"])
     L.ending("It Was Not Ravana", "The asura is dead, and Sita is not here. No one speaks. Laghu ties another knot in the cord.")
     L.film("ending",
-           ("search", [0.4, 0.5, 0.6], [0.5, 0.5, 0.9], "Valmiki, Kishkindha Kanda 49 and 50", "They went on. The fire had left Angada's hands. They came to villages where no lamp was burning, and to rivers where no one dared to drink. At last there was no water at all."),
-           ("hanuman", [0.6, 0.3, 0.5], [0.5, 0.4, 0.8], "Valmiki, Kishkindha Kanda 50", "Then birds came out of a cleft in the hill. Hanuman watched them for a long time. Their wings were wet."))
+           ("search", [0.4, 0.5, 0.6], [0.5, 0.5, 0.9], "Valmiki's Ramayana, Kishkindha Kanda 49 and 50", "They went on. The fire had left Angada's hands. They came to villages where no lamp was burning, and to rivers where no one dared to drink. At last there was no water at all."),
+           ("hanuman", [0.6, 0.3, 0.5], [0.5, 0.4, 0.8], "Valmiki's Ramayana, Kishkindha Kanda 50", "Then birds came out of a cleft in the hill. Hanuman watched them for a long time. Their wings were wet."))
     L.temples((1, "hero_stone"), (2, "terrace_ruin"), (3, "tower_c"), (4, "temple_red"))
     return L
 
@@ -81,7 +81,7 @@ def great_asura():
 @level
 def cave():
     L = Level("c2_25_cave", 25, 2, "The Lightless Cave", [(0, 0, 6), (8, 16, 0), (0, 32, 7), (-14, 44, 6), (-6, 62, 8), (12, 72, 6), (6, 92, 8)],
-              realm="cave", sky=("cave", "clear"), source="Valmiki, Kishkindha Kanda 50, and a side story", wide=3.6,
+              realm="cave", sky=("cave", "clear"), source="Valmiki's Ramayana, Kishkindha Kanda 50, and a side story", wide=3.6,
               intro="They go down into the earth with their hands joined, so that no one is lost.", goal="Find water in the dark")
     for q in [(2, 7, 4), (2, -7, -2), (4, 8, -4), (4, -8, 3), (6, 7, 5)]:
         L.build("pillar_carved", *q, 0.4, 0.95)
@@ -96,7 +96,7 @@ def cave():
         ("angada", "Join hands. I will go first, and carry the light. If it dies, let no one move. I will come back for you."),
     ], calls="Here, my prince. The air that comes from this cave is cool.", others=[("laghu", -2, 2)])
     L.leave("laghu", "hanuman")
-    L.card("rikshabila", "The Bear's Hole", "Valmiki", "Kishkindha Kanda 50", "The thirsty searchers see swans, cranes and ducks come out of a cave, dripping wet and red with lotus dust. Hanuman says that there must be water inside. The cave is called Rikshabila, the bear's hole, and it is so dark that they walk holding on to one another for a whole league.", "hanuman", [0.5, 0.5, 0.7])
+    L.card("rikshabila", "The Bear's Hole", "Valmiki's Ramayana", "Kishkindha Kanda 50", "The thirsty searchers see swans, cranes and ducks come out of a cave, dripping wet and red with lotus dust. Hanuman says that there must be water inside. The cave is called Rikshabila, the bear's hole, and it is so dark that they walk holding on to one another for a whole league.", "hanuman", [0.5, 0.5, 0.7])
     L.step("carry", "light1", "The Only Light", 2, "Light the first brazier", items=[L.at(0, -2, 4)], to=[L.at(2, 0, 3) + [0]], what="flame", name="The light", makes="flames", fades=26.0, pace=0.95,
            done=("Light", "The first fire burns. Beyond it the darkness has no walls."))
     L.fight("eyes", "What the Dark Hides", 2, "ghoul ghoul ghoul", "Defeat the creatures of the cave", done=("They come when the fire sinks", "Then it must not sink."))
@@ -114,7 +114,7 @@ def cave():
            intro="Until the herb has done its work, the twins cannot be moved. And something is coming up out of the dark.", done=("Mainda opens his eyes", "\"My prince,\" he says. \"There is someone beside you, made of light.\""))
     L.step("gift", "twins", "The Riders of the Dawn", 4, "Give thanks", area=L.at(4, 0, 4.5) + [5], gives="ashvins", says="You would not leave our sons in the darkness. Then you shall not stand alone in it. Where you fight, one like you shall fight.",
            done=("The Ashvins' twin", "The Ashvins, physicians of the gods, are the fathers of Mainda and Dvivida."))
-    L.card("ashvins", "Two Pairs of Twins", "Valmiki", "Bala Kanda 17", "When the gods sent sons to help Rama, the Ashvins, twin gods who heal and ride before the dawn, became the fathers of Mainda and Dvivida. In the war these two fight side by side in almost every battle.\n\nThe rockfall, and the second Angada, are inventions of this game.", "council", [0.4, 0.5, 0.6])
+    L.card("ashvins", "Two Pairs of Twins", "Valmiki's Ramayana", "Bala Kanda 17", "When the gods sent sons to help Rama, the Ashvins, twin gods who heal and ride before the dawn, became the fathers of Mainda and Dvivida. In the war these two fight side by side in almost every battle.\n\nThe rockfall, and the second Angada, are inventions of this game.", "council", [0.4, 0.5, 0.6])
     L.stand("mainda", 5, 3, 3)
     L.stand("dvivida", 5, 4.6, 1.6)
     L.fight("last", "The Last of the Dark", 6, "ghoul ghoul brute ghoul ghoul", "Fight towards the light with your twin", done=("A glow", "Where the cave should end in stone, there is a golden light."))
@@ -126,7 +126,7 @@ def cave():
 @level
 def golden_grove():
     L = Level("c2_26_golden", 26, 2, "The Palace of Maya", [(0, 0, 7), (-10, 16, 6), (2, 34, 8), (16, 46, 7), (4, 64, 8), (-12, 78, 7), (0, 98, 9)],
-              realm="golden", sky=("day", "clear"), source="Valmiki, Kishkindha Kanda 50 and 51, and a side story", gift="ashvins", wide=3.4,
+              realm="golden", sky=("day", "clear"), source="Valmiki's Ramayana, Kishkindha Kanda 50 and 51, and a side story", gift="ashvins", wide=3.4,
               intro="Trees of gold, lakes of gold, a palace without a king. Maya, builder of the asuras, made all of it. Nothing here is what it seems.", goal="Find out who lives in the palace")
     L.d["ponds"] = [L.at(2, -11, 3) + [5, 0.7], L.at(5, 9, 6) + [5, 0.7]]
     L.build("mandapa", 6, 0, 17, 3.14, 1.2)
@@ -143,7 +143,7 @@ def golden_grove():
         ("laghu", "My prince. Someone here is wearing my face."),
     ], calls="Come here, child. Trust nothing that you see.", others=[("laghu", -2, 2)])
     L.leave("laghu", "jambavan")
-    L.card("maya", "Maya the Builder", "Valmiki", "Kishkindha Kanda 51", "Inside the cave the searchers find golden trees, lotus pools with golden fish, and palaces of gold and silver. They were made by Maya, the great architect of the asuras. When he fell in love with the nymph Hema, Indra struck him down with his thunderbolt, and the gods gave the place to her.", "kishkindha", [0.5, 0.4, 0.7])
+    L.card("maya", "Maya the Builder", "Valmiki's Ramayana", "Kishkindha Kanda 51", "Inside the cave the searchers find golden trees, lotus pools with golden fish, and palaces of gold and silver. They were made by Maya, the great architect of the asuras. When he fell in love with the nymph Hema, Indra struck him down with his thunderbolt, and the gods gave the place to her.", "kishkindha", [0.5, 0.4, 0.7])
     L.step("alike", "friends", "Three Faces of Laghu", 1, "Find the real Laghu", look="runner", verb="Take his hand", right="His hand is warm. This is Laghu", wrong="The hand is as cold as metal!",
            rounds=[{"at": [L.at(1, -3, 2), L.at(1, 0, 4), L.at(1, 3, 2)], "sign": "shadow", "foes": [["ghoul"] + L.at(1, -4, 4), ["ghoul"] + L.at(1, 4, 4)]},
                    {"at": [L.at(1, -4, 0), L.at(1, -2, 4), L.at(1, 2, 4), L.at(1, 4, 0)], "sign": "eyes", "foes": [["warrior"] + L.at(1, -4, 4), ["ghoul"] + L.at(1, 4, 4)]}],
@@ -164,7 +164,7 @@ def golden_grove():
         ("angada", "I have never spoken them before."),
         ("svayamprabha", "Then you have set down the first stone. Eat, son of Vali. Rest. No one will ask you to be strong in this house."),
     ], place=False, title="The Keeper of the House", calls="Come near, my children. There is food here, and water.")
-    L.card("svayamprabha", "Svayamprabha", "Valmiki", "Kishkindha Kanda 51 and 52", "Her name means \"she who shines by herself\". She is an ascetic dressed in deerskin, bright with the power of her long prayers. She feeds the starving vanaras and asks for their story.\n\nNobody who enters this cave can leave it alive by his own strength. She takes them out, with their eyes covered.", "search", [0.6, 0.5, 0.5])
+    L.card("svayamprabha", "Svayamprabha", "Valmiki's Ramayana", "Kishkindha Kanda 51 and 52", "Her name means \"she who shines by herself\". She is an ascetic dressed in deerskin, bright with the power of her long prayers. She feeds the starving vanaras and asks for their story.\n\nNobody who enters this cave can leave it alive by his own strength. She takes them out, with their eyes covered.", "search", [0.6, 0.5, 0.5])
     L.ending("The Keeper of the House", "She feeds them all, and asks for nothing. But when they wish to leave, her face grows dark. No one leaves Maya's cave alive.")
     L.temples((1, "doorway"), (2, "tank"), (3, "carved_base"), (4, "tower_a"), (5, "lion_seated", 1.2), (6, "stone_temple"))
     return L
@@ -173,7 +173,7 @@ def golden_grove():
 @level
 def guardian():
     L = Level("c2_28_guardian", 28, 2, "The Golden Guardian", [(0, 0, 8), (10, 18, 6), (-2, 34, 8), (-12, 50, 6), (0, 76, 13)],
-              realm="golden", sky=("evening", "clear"), source="Side story, around Valmiki, Kishkindha Kanda 51", gift="ashvins", wide=3.4,
+              realm="golden", sky=("evening", "clear"), source="Side story, around Valmiki's Ramayana, Kishkindha Kanda 51", gift="ashvins", wide=3.4,
               intro="As they go, the last statue turns its head. It is looking at Angada.", goal="Leave the golden palace")
     for q in [(0, -7, 4), (0, 7, 4), (2, 8, 2), (2, -8, 2), (3, -6, 3)]:
         L.build("pillar_carved", *q, 0.4, 0.95)
@@ -189,11 +189,11 @@ def guardian():
     L.fight("court", "The Hollow Court", 2, "warrior warrior archer brute archer", "Defeat the hollow court beside your twin", done=("The hollow court has fallen", "The echo runs through every empty hall of the palace."))
     L.step("carry", "boulders", "The Sealed Way", 3, "Carry the great stones away from the door", items=[L.at(3, -3, 2), L.at(3, 3, 1)], to=[L.at(2, -5, 5) + [0], L.at(2, 5, 5) + [0]], what="stone", name="Great stone", pace=0.55, done=("The door is clear", "These stones were set here by asuras. You have moved them alone."))
     L.boss("guardian", 4, "Defeat the Golden Guardian", lamp="door", ring=14.5, burnt=0)
-    L.card("mayadeath", "The Thunderbolt", "Valmiki", "Kishkindha Kanda 51", "Svayamprabha tells the vanaras why the golden palace stands empty. Maya loved the nymph Hema, who belonged to the court of Indra. Indra came with his thunderbolt and killed him. Brahma then gave the forest, the palace and all its gold to Hema.\n\nThe statue that waited for Indra's grandson is an invention of this game.", "council", [0.5, 0.3, 0.5], when=["stage:won"])
+    L.card("mayadeath", "The Thunderbolt", "Valmiki's Ramayana", "Kishkindha Kanda 51", "Svayamprabha tells the vanaras why the golden palace stands empty. Maya loved the nymph Hema, who belonged to the court of Indra. Indra came with his thunderbolt and killed him. Brahma then gave the forest, the palace and all its gold to Hema.\n\nThe statue that waited for Indra's grandson is an invention of this game.", "council", [0.5, 0.3, 0.5], when=["stage:won"])
     L.ending("The Twin Bows", "The one made of light bows to him, and is gone. Angada lifts the great golden head above his own and hurls it from the hall. He has his father's strength now.")
     L.film("ending",
-           ("search", [0.6, 0.4, 0.5], [0.5, 0.5, 0.9], "Valmiki, Kishkindha Kanda 52 and 53", "They closed their eyes, and by the power of her prayers Svayamprabha led them out of the earth. When they opened them they saw the southern ocean. And the trees were in flower. The month was long over."),
-           ("angada", [0.5, 0.45, 0.4], [0.5, 0.5, 0.8], "Valmiki, Kishkindha Kanda 53 to 55", "Angada sat down upon the shore. \"We have failed Rama,\" he said, \"and death waits for us at home. I will fast here until I die.\" He touched the earth for his mother. One by one, weeping, the others sat down round him."))
+           ("search", [0.6, 0.4, 0.5], [0.5, 0.5, 0.9], "Valmiki's Ramayana, Kishkindha Kanda 52 and 53", "They closed their eyes, and by the power of her prayers Svayamprabha led them out of the earth. When they opened them they saw the southern ocean. And the trees were in flower. The month was long over."),
+           ("angada", [0.5, 0.45, 0.4], [0.5, 0.5, 0.8], "Valmiki's Ramayana, Kishkindha Kanda 53 to 55", "Angada sat down upon the shore. \"We have failed Rama,\" he said, \"and death waits for us at home. I will fast here until I die.\" He touched the earth for his mother. One by one, weeping, the others sat down round him."))
     L.temples((0, "doorway"), (1, "lion_seated", 1.2), (2, "stone_temple"), (3, "carved_base"), (4, "tower_b"))
     return L
 
@@ -201,7 +201,7 @@ def guardian():
 @level
 def sampati():
     L = Level("c2_31_sampati", 31, 2, "The Wingless Vulture", [(0, 0, 8), (12, 16, 0), (18, 34, 7), (4, 48, 7), (10, 68, 9), (-6, 82, 7), (-14, 60, 8)],
-              realm="shore", sky=("evening", "clouds"), source="Valmiki, Kishkindha Kanda 56 to 63, and a side story",
+              realm="shore", sky=("evening", "clouds"), source="Valmiki's Ramayana, Kishkindha Kanda 56 to 63, and a side story",
               intro="They have sat down on the shore to die. From the cliff above, something very old is looking down at them.", goal="Speak with the king of the vultures")
     L.d["hills"] += [L.at(4, 3, 16) + [11, 7.5], L.at(4, 4, 18) + [6.5, 5]]
     L.keep.append(L.at(4, 3, 17) + [11])
@@ -217,7 +217,7 @@ def sampati():
         ("angada", "Tell my king that I obeyed him to the end. Comfort my mother. She has lived only for me. I shall not rise."),
         ("?", [["Jatayu was blessed. He died fighting for Sita.", "hanuman", "Be still. Someone cried out upon the cliff."], ["A vulture gave his life for Rama. I have given nothing.", "hanuman", "Be still. Someone cried out upon the cliff."]]),
     ], calls="My prince. For two days you have not spoken.")
-    L.card("fasting", "Angada Sits Down", "Valmiki", "Kishkindha Kanda 53 to 55", "When the month is over, it is Angada who loses hope. He says that Sugriva is cruel and has never forgiven him for being Vali's son. Hanuman argues with him, praises Sugriva and even tries to divide the others from him. Nothing moves him.\n\nThey all sit down on the darbha grass facing east, resolved to fast to death. It is Angada's darkest hour, and Valmiki does not hide it.", "angada", [0.5, 0.5, 0.6])
+    L.card("fasting", "Angada Sits Down", "Valmiki's Ramayana", "Kishkindha Kanda 53 to 55", "When the month is over, it is Angada who loses hope. He says that Sugriva is cruel and has never forgiven him for being Vali's son. Hanuman argues with him, praises Sugriva and even tries to divide the others from him. Nothing moves him.\n\nThey all sit down on the darbha grass facing east, resolved to fast to death. It is Angada's darkest hour, and Valmiki does not hide it.", "angada", [0.5, 0.5, 0.6])
     L.step("reach", "cliff_top", "The Voice on the Cliff", 4, "Climb the cliff to the voice", high=7.0, area=L.at(4, 3, 17) + [9], entry=L.at(4, 0, 5),
            done=("Sampati", "He is as old as the hills, and he has no wings. The sun has burned them away."))
     L.stand("sampati", 4, 1, 2)
@@ -240,7 +240,7 @@ def sampati():
         ("sampati", "A hundred yojanas of sea, as far as an ox cart goes in a hundred days. Beyond it, an island. A city of gold upon three peaks. A grove of ashoka trees."),
         ("sampati", "And there, among the rakshasa women, one in yellow silk, thin as the new moon. Her lips are moving. She is saying the name of Rama. She lives."),
     ], place=False, title="A Hundred Yojanas", others=[("laghu", -2, 2)], sky={"time": "morning", "weather": "clear"})
-    L.card("sampati", "Wings Near the Sun", "Valmiki", "Kishkindha Kanda 58 to 63", "Sampati and Jatayu once raced to the sun. Jatayu grew weak, and Sampati covered him with his own wings, which burned away. He fell on the Vindhya and lived there for ages without flying.\n\nA sage had promised him that his wings would grow again on the day he told Rama's messengers where Sita was. In the middle of his story, while the vanaras watch, red feathers begin to sprout.", "jatayu", [0.6, 0.5, 0.7], when=["stage:won"])
+    L.card("sampati", "Wings Near the Sun", "Valmiki's Ramayana", "Kishkindha Kanda 58 to 63", "Sampati and Jatayu once raced to the sun. Jatayu grew weak, and Sampati covered him with his own wings, which burned away. He fell on the Vindhya and lived there for ages without flying.\n\nA sage had promised him that his wings would grow again on the day he told Rama's messengers where Sita was. In the middle of his story, while the vanaras watch, red feathers begin to sprout.", "jatayu", [0.6, 0.5, 0.7], when=["stage:won"])
     # his wings grow again before their eyes; the sea lies at +z
     L.epilogue(6, {
         "sampati": {"look": "vulture", "at": [0, 0], "face": [-1.2, -4]},
@@ -270,7 +270,7 @@ def sampati():
 @level
 def leap():
     L = Level("c2_32_leap", 32, 2, "A Hundred Yojanas", [(6, 0, 9), (-8, 20, 7), (0, 40, 0), (-8, 62, 7), (4, 82, 0), (-5, 100, 9)],
-              realm="shore", sky=("morning", "clear"), source="Valmiki, Kishkindha Kanda 64 to 67",
+              realm="shore", sky=("morning", "clear"), source="Valmiki's Ramayana, Kishkindha Kanda 64 to 67",
               intro="The sea has no far shore. One after another the mightiest of the vanaras say how far they can leap, and none can leap so far.", goal="Learn who can cross the sea")
     L.coast(-19)
     low = [(-23.5, 25, 2.5, 0.9), (-30, 30, 2.4, 1.3), (-35, 36.5, 2.5, 1.1), (-30, 43, 2.3, 1.7), (-35.5, 49, 2.4, 1.4), (-29, 55, 2.6, 1.2)]
@@ -289,7 +289,7 @@ def leap():
         ("angada", "I can leap a hundred. I do not know if I would have the strength to return."),
         ("jambavan", "Show me, son of Vali."),
     ], calls="Come, all of you. Let each one speak truly of his strength.", others=[("nila", -2.4, 2.4), ("laghu", -3.6, 0.4)])
-    L.card("howfar", "How Far Can You Leap?", "Valmiki", "Kishkindha Kanda 65", "One after another the heroes name a number. Gaja ten yojanas, Gavaksha twenty, Gandhamadana fifty, Mainda sixty, Dvivida seventy, Sushena eighty. Old Jambavan says ninety.\n\nAngada says a hundred, and then, honestly: \"but whether I have the strength to come back, I do not know.\"", "council", [0.5, 0.5, 0.8])
+    L.card("howfar", "How Far Can You Leap?", "Valmiki's Ramayana", "Kishkindha Kanda 65", "One after another the heroes name a number. Gaja ten yojanas, Gavaksha twenty, Gandhamadana fifty, Mainda sixty, Dvivida seventy, Sushena eighty. Old Jambavan says ninety.\n\nAngada says a hundred, and then, honestly: \"but whether I have the strength to come back, I do not know.\"", "council", [0.5, 0.5, 0.8])
     L.step("marks", "leaps1", "The First Leaps", 1, "Leap from rock to rock across the surf", what="garland", secs=42, begin="Leap", entry=[-13.0, 22.5], marks=[list(q[:2]) for q in low] + [[-14.5, 60.5]],
            late="Too slow. The waves would have taken you. Try again", done=("Fifty yojanas, and more", "The whole host has risen to its feet to watch."))
     L.step("marks", "leaps2", "The Great Leaps", 3, "Leap across the high rocks", what="garland", secs=48, begin="Leap", entry=[-13.0, 65.0], marks=[list(q[:2]) for q in high] + [[-15.5, 100.5]],
@@ -307,9 +307,9 @@ def leap():
         ("angada", "Go, Hanuman. Until you come back we shall stand here on one foot, as those stand who pray. All our lives go with you."),
         ("hanuman", "I shall see Sita, my prince. I shall come back. My heart tells me so."),
     ], place=False, title="The Root of the Tree", calls="Enough, son of Vali. Come to me.")
-    L.card("root", "The Root of the Tree", "Valmiki", "Kishkindha Kanda 65 and 66", "Jambavan tells Angada that he could leap a thousand yojanas and come back, but that he is their lord, and a lord must be protected. \"You are the root of this work. While the root is sound, the fruit will come.\"\n\nThen he goes to Hanuman, who has been sitting apart in silence, and reminds him who he is. Hanuman begins to grow.", "hanuman", [0.5, 0.5, 0.6])
+    L.card("root", "The Root of the Tree", "Valmiki's Ramayana", "Kishkindha Kanda 65 and 66", "Jambavan tells Angada that he could leap a thousand yojanas and come back, but that he is their lord, and a lord must be protected. \"You are the root of this work. While the root is sound, the fruit will come.\"\n\nThen he goes to Hanuman, who has been sitting apart in silence, and reminds him who he is. Hanuman begins to grow.", "hanuman", [0.5, 0.5, 0.6])
     L.ending("Hanuman Rises", "Angada could have gone, and he steps aside. It is the hardest thing that he has ever done.", kicker="End of Chapter Two")
     L.film("ending",
-           ("hanuman", [0.5, 0.55, 0.45], [0.5, 0.45, 0.95], "Valmiki, Kishkindha Kanda 67", "The vanaras shouted for joy, and at the sound of it Hanuman grew, as a fire grows when the wind finds it. \"This shore will not bear my leap,\" he said. \"I shall climb Mahendra, where the peaks are strong.\""))
+           ("hanuman", [0.5, 0.55, 0.45], [0.5, 0.45, 0.95], "Valmiki's Ramayana, Kishkindha Kanda 67", "The vanaras shouted for joy, and at the sound of it Hanuman grew, as a fire grows when the wind finds it. \"This shore will not bear my leap,\" he said. \"I shall climb Mahendra, where the peaks are strong.\""))
     L.temples((0, "lamp_tower"), (3, "terrace_ruin"), (5, "hill_shrine"))
     return L

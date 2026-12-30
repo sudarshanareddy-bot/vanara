@@ -14,6 +14,7 @@ extends Node
 ##   --slice-crude  find models that show a cruder mesh of themselves close by
 ##   --slice-moves   film running, climbing, leaping and striking
 ##   --slice-fight   film the weapons, finishers and the tail hang
+##   --slice-model   a new body for Angada from close by, every movement
 ##   --slice-bhakti  film name stones, mercy, the shield, the great tree and the Bhakti page
 ##   --slice-craft   film the trees, the crafted weapons and the satchel
 ##   --slice-traps   film lifting, throwing and every trap
@@ -23,6 +24,7 @@ extends Node
 ##   --slice-story   save pictures of talks, films and leaves of lore
 ##   --slice-mood   film the land sickening near rakshasas, and healing
 ##   --slice-sky   save pictures of every hour and weather
+##   --slice-look   pictures of any level from any place (tests/look_shots.gd)
 ##   --slice-map   draw the level from above as a plan
 ##   --slice-print   write down where everything stands, to compare versions
 ##   --slice-stealth   film sneaking and the Eight Watchers
@@ -39,8 +41,9 @@ var hud: SliceHud
 var menu: SliceMenu
 var film: SliceFilm
 var paused := false
+var _played := false ## this land has been played in: whoever goes on gets a new one
 var settings := {"master": 0.9, "music": 0.75, "effects": 0.9, "fullscreen": false, "shake": true, "flashes": true, "quality": 1, "fps": false,
-	"hints": true, "buttons": true, "text": 0, "hold_crouch": false, "vibration": true, "dead_zone": 1}
+	"hints": true, "buttons": true, "text": 0, "hold_crouch": false, "vibration": 2, "dead_zone": 1, "aim_speed": 0.5, "aim_invert": false, "difficulty": 1, "camera": 0.5}
 var notes: SliceNotes ## the note key, F8
 var films := false ## a check wants to see the films
 var _testing := false ## filmed or checked by a script: keeps nothing, never pauses by itself
@@ -56,6 +59,8 @@ func _ready() -> void:
 	add_to_group("keeps_settings")
 	if not _testing:
 		_load_settings()
+		SliceDesk.settle()
+	SliceDesk.by_itself = not _testing
 	setup_input()
 	if _testing: # checks never touch the player's own journey
 		var part := "".join(Array(args).filter(func(a): return a.begins_with("part="))).trim_prefix("part=")
@@ -69,16 +74,22 @@ func _ready() -> void:
 	SliceHero.new_look = not "--old-angada" in args
 	SliceRakshasa.old = "--old-enemies" in args
 	SliceLevel.quality = int(settings.quality)
+	SliceLevel.set_own_dist(settings.camera) # before the land is made: it says how far plants are drawn
+	for a in args: # a check may ask for a grade of its own
+		if a.begins_with("grade="):
+			SliceLevel.quality = clampi(int(a.substr(6)), 0, 2)
 	PolyGame.on = PolyGame.wanted()
 	level = SliceLevel.new()
 	level.plan = SliceDesk.plan() if SliceDesk.on else SlicePlan.open(_which_level(args))
 	level.draft = SliceDesk.on and not SliceDesk.trying
+	level.trial = SliceDesk.on and SliceDesk.trying
 	level.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(level)
 	if PolyGame.on:
 		var poly := PolyGame.new()
 		add_child(poly)
 		poly.setup(level, not PolyGame.old_land())
+	SliceDrawn.of(level)
 	hud = SliceHud.new()
 	hud.level = level
 	add_child(hud)
@@ -99,6 +110,8 @@ func _ready() -> void:
 	_apply_settings()
 	hud.set_play_visible(false)
 	level.finished.connect(_on_finished)
+	if SliceRound.wanted():
+		add_child(SliceRound.new())
 	if "--slice-tests" in args:
 		add_child(load("res://slice/tests/slice_tests.gd").new())
 		return
@@ -177,8 +190,14 @@ func _ready() -> void:
 	if "--slice-boss" in args:
 		add_child(load("res://slice/tests/boss_shots.gd").new())
 		return
+	if "--slice-model" in args:
+		add_child(load("res://slice/tests/model_shots.gd").new())
+		return
 	if "--slice-fight" in args:
 		add_child(load("res://slice/tests/fight_shots.gd").new())
+		return
+	if "--slice-speed" in args:
+		add_child(load("res://slice/tests/speed_shot.gd").new())
 		return
 	if "--slice-group" in args:
 		add_child(load("res://slice/tests/group_shot.gd").new())
@@ -188,6 +207,9 @@ func _ready() -> void:
 		return
 	if "--slice-autoplay" in args:
 		add_child(load("res://slice/tests/autoplay.gd").new())
+		return
+	if "--slice-look" in args:
+		add_child(load("res://slice/tests/look_shots.gd").new())
 		return
 	if "--slice-shots" in args:
 		add_child(load("res://slice/tests/slice_shots.gd").new())
@@ -237,14 +259,38 @@ func _input(ev: InputEvent) -> void:
 			toggle_pause(true)
 			get_viewport().set_input_as_handled()
 		elif SliceKeys.hit(ev, "s_map"):
-			toggle_pause(false, false, true)
+			if SliceKeys.held("s_bag"): # tapped the map, held the satchel
+				_map_t = 0.0
+			else:
+				toggle_pause(false, false, true)
 			get_viewport().set_input_as_handled()
 		elif SliceKeys.hit(ev, "s_bag") and not level.hero.dead:
 			toggle_pause(false, true)
 			get_viewport().set_input_as_handled()
 
 
+var _map_t := -1.0 ## how long the button of map and satchel has been held
+
+
+func _process(_dt: float) -> void:
+	SliceKeys.beat()
+	if _map_t < 0.0:
+		return
+	if level.mode != "play" or paused:
+		_map_t = -1.0
+		return
+	_map_t += get_process_delta_time() / maxf(Engine.time_scale, 0.01)
+	if not Input.is_action_pressed("s_map"):
+		_map_t = -1.0
+		toggle_pause(false, false, true)
+	elif _map_t > SliceKeys.LONG and not level.hero.dead:
+		_map_t = -1.0
+		toggle_pause(false, true)
+
+
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and SliceDesk.on and SliceDesk.by_itself:
+		SliceDesk.close()
 	if what == NOTIFICATION_WM_CLOSE_REQUEST and level and level.progress:
 		level.progress.save()
 	# he switches to another window in the middle of a fight
@@ -269,8 +315,8 @@ func show_title() -> void:
 func begin_from(place: String, id := "") -> void:
 	if place == "continue":
 		id = level.progress.run().level
-	if id != "" and id != level.plan.id:
-		open_level(id, place)
+	if _played or id != "" and id != level.plan.id:
+		open_level(id if id != "" else level.plan.id, place)
 		return
 	menu.close()
 	hud.fade.color.a = 1.0
@@ -292,6 +338,7 @@ func edit(id: String, only_play := false) -> void:
 	menu.wait_for("The level editor" if not only_play else SlicePlan.open(id).title)
 	for i in 3:
 		await get_tree().process_frame
+	get_tree().paused = false
 	get_tree().reload_current_scene()
 
 
@@ -319,6 +366,9 @@ func _begin(place := "start") -> void:
 	level.start_play(place)
 	if SliceDesk.trying and SliceDesk.from != Vector3.INF:
 		level.stand_at(SliceDesk.from)
+	if SliceDesk.trying and SliceDesk.fight:
+		SliceDesk.fight = false
+		level.own_trial.fight()
 	hud.set_play_visible(true)
 	hud.fade_to(0.0, 1.6)
 	_pointer()
@@ -360,8 +410,23 @@ func leave() -> void:
 	SliceDesk.trying = false # tried out from the editor: back to it
 	if SliceDesk.only_play:
 		SliceDesk.close()
-	get_tree().paused = false
 	Engine.time_scale = 1.0
+	if PolyGame.on and not SliceDesk.on: # the title covers the land: it need not be built again to be hidden
+		_played = true
+		paused = false
+		level.mode = "title"
+		hud.visible = false # with whatever stood on it, words or the death of the hero; every way back builds it anew
+		level.story.box.visible = false
+		level.audio.set_combat(false)
+		level.audio.combat_level = 0.0
+		menu.title()
+		get_tree().paused = true # the land behind it stands still and makes no sound
+		_pointer()
+		return
+	menu.wait_for("Main menu" if not SliceDesk.on else "The level editor")
+	for i in 3: # the page must be seen before the work begins
+		await get_tree().process_frame
+	get_tree().paused = false
 	get_tree().reload_current_scene()
 
 
@@ -391,6 +456,10 @@ func _on_finished(stats: Dictionary) -> void:
 	level.hero.input_enabled = false
 	hud.set_play_visible(false)
 	await _show("ending")
+	var on := SliceCampaign.goes_on(level.plan.id) if not SliceDesk.trying and not _testing else ""
+	if on != "": # the same level goes on in another place
+		begin_from("start", on)
+		return
 	menu.finished(stats)
 	_pointer()
 
@@ -409,10 +478,13 @@ func _pointer() -> void:
 func change(key: String, v: Variant) -> void:
 	settings[key] = v
 	_apply_settings()
-	if key == "vibration" and v:
-		SliceKeys.buzz(0.6, 0.6, 0.25) # so that he feels what he chose
+	if key == "vibration":
+		SliceKeys.still()
+		SliceKeys.feel("choice") # so that he feels what he chose
 	if key == "quality":
 		level.apply_quality(int(v))
+	if key == "camera":
+		level.show_own_dist()
 	save_settings()
 
 
@@ -424,7 +496,7 @@ func _load_settings() -> void:
 		return
 	for k in settings:
 		settings[k] = c.get_value("s", k, settings[k])
-	SliceKeys.custom = c.get_value("keys", "custom", {})
+	SliceKeys.take_back(c.get_value("keys", "layouts", {}), c.get_value("keys", "custom", {}))
 	SliceCoach.learned = c.get_value("coach", "learned", {})
 
 
@@ -434,7 +506,7 @@ func save_settings() -> void:
 	var c := ConfigFile.new()
 	for k in settings:
 		c.set_value("s", k, settings[k])
-	c.set_value("keys", "custom", SliceKeys.custom)
+	c.set_value("keys", "layouts", SliceKeys.to_keep())
 	c.set_value("coach", "learned", SliceCoach.learned)
 	SliceScribe.later("settings", _put.bind(c.encode_to_text())) # in the middle of play: a disk may be slow
 
@@ -447,6 +519,7 @@ static func _put(text: String) -> void:
 
 func _exit_tree() -> void:
 	SliceScribe.finish()
+	SliceLevel.forget_fliers()
 
 
 func _apply_settings() -> void:
@@ -457,7 +530,13 @@ func _apply_settings() -> void:
 	SliceCoach.enabled = settings.hints
 	SliceWeather.flashes = settings.flashes
 	SliceHero.hold_crouch = settings.hold_crouch
-	SliceKeys.vibrates = settings.vibration
+	SliceDifficulty.level = clampi(int(settings.difficulty), 0, 2)
+	if settings.vibration is bool: # kept by an older version: on or off
+		settings.vibration = 2 if settings.vibration else 0
+	SliceKeys.strength = [0.0, 0.45, 0.75, 1.0][int(settings.vibration)]
+	SliceLevel.set_own_dist(settings.camera)
+	SliceKeys.aim_speed = pow(2.5, settings.aim_speed * 2.0 - 1.0) # 50 is as it always was; 0.4 to 2.5 times
+	SliceKeys.aim_up = -1.0 if settings.aim_invert else 1.0
 	var zone: float = [0.12, 0.2, 0.32][int(settings.dead_zone)]
 	if not is_equal_approx(zone, SliceKeys.dead_zone):
 		SliceKeys.dead_zone = zone

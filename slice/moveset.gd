@@ -9,18 +9,19 @@ extends RefCounted
 ##   lunge    how far he may step in to reach his target
 ##   effect   "" stagger, launch, down, pin
 ##   spin     [from, to, turns]: his body whirls between those moments
+##   glow     how wide and long the golden band behind the gada is, 1 for a good plain blow
 ##   hold     the moment at which a held button keeps him charging
 
 const M := {
 	# the gada: heavy, round blows that build to a slam
-	"g1": {"clip": "Gada_1", "from": 0.03, "hit": 0.24, "out": 0.38, "to": 0.82, "wind": 1.0, "snap": 1.0, "rest": 1.0, "shape": "arc", "range": 2.5, "arc": 150.0, "dmg": 17.0, "power": 1.0, "poise": 6.0, "lunge": 2.2, "sound": "swing0"},
-	"g2": {"clip": "Gada_2", "from": 0.0, "hit": 0.24, "out": 0.4, "to": 0.86, "wind": 1.0, "snap": 1.0, "rest": 1.0, "shape": "arc", "range": 2.5, "arc": 150.0, "dmg": 19.0, "power": 1.0, "poise": 6.0, "lunge": 1.8, "sound": "swing1"},
-	"g3": {"clip": "Gada_Kick", "from": 0.02, "hit": 0.28, "out": 0.52, "to": 0.92, "wind": 1.0, "snap": 1.0, "rest": 1.0, "shape": "arc", "range": 2.4, "arc": 170.0, "dmg": 18.0, "power": 2.0, "poise": 8.0, "lunge": 1.8, "sound": "swing1", "limb": true},
-	"g4": {"clip": "Gada_Slam", "from": 0.0, "hit": 0.4, "out": 0.64, "to": 1.15, "wind": 1.0, "snap": 1.0, "rest": 1.0, "shape": "slam", "range": 3.3, "dmg": 34.0, "power": 1.8, "poise": 16.0, "lunge": 2.0, "effect": "down", "sound": "swing2"},
-	"g_over": {"clip": "Gada_Over", "from": 0.0, "hold": 0.34, "hit": 0.66, "out": 0.9, "to": 1.45, "wind": 1.0, "snap": 1.0, "rest": 1.0, "shape": "slam", "range": 3.0, "dmg": 34.0, "power": 1.8, "poise": 24.0, "lunge": 2.6, "effect": "down", "sound": "swing2", "charge": 1.4},
-	"g_spin": {"clip": "Gada_Whirl", "from": 0.0, "hit": 0.42, "out": 0.74, "to": 1.15, "wind": 1.0, "snap": 1.0, "rest": 1.0, "shape": "ring", "range": 2.9, "dmg": 22.0, "power": 2.4, "poise": 14.0, "lunge": 1.2, "sound": "swing2", "spin": [0.24, 0.68, 1.0], "again": 0.58},
-	"g_launch": {"clip": "Gada_Rise", "from": 0.0, "hit": 0.34, "out": 0.56, "to": 1.0, "wind": 1.0, "snap": 1.0, "rest": 1.0, "shape": "arc", "range": 2.8, "arc": 130.0, "dmg": 20.0, "power": 0.5, "poise": 18.0, "lunge": 2.0, "effect": "launch", "sound": "swing2"},
-	"g_dash": {"clip": "Gada_Rush", "from": 0.0, "hit": 0.3, "out": 0.48, "to": 0.98, "wind": 1.0, "snap": 1.0, "rest": 1.0, "shape": "line", "range": 3.0, "width": 1.2, "dmg": 20.0, "power": 2.2, "poise": 10.0, "lunge": 4.5, "sound": "swing1"},
+	"g1": {"clip": "Gada_1", "from": 0.03, "hit": 0.24, "out": 0.38, "to": 0.82, "wind": 1.0, "snap": 1.0, "rest": 1.0, "shape": "arc", "range": 2.5, "arc": 150.0, "dmg": 17.0, "power": 1.0, "poise": 6.0, "lunge": 2.2, "glow": 0.8, "sound": "swing0"},
+	"g2": {"clip": "Gada_2", "from": 0.0, "hit": 0.24, "out": 0.4, "to": 0.86, "wind": 1.0, "snap": 1.0, "rest": 1.0, "shape": "arc", "range": 2.5, "arc": 150.0, "dmg": 19.0, "power": 1.0, "poise": 6.0, "lunge": 1.8, "glow": 0.85, "sound": "swing1"},
+	"g3": {"clip": "Gada_Round", "from": 0.0, "hit": 0.28, "out": 0.52, "to": 0.92, "wind": 1.0, "snap": 1.0, "rest": 1.0, "shape": "arc", "range": 2.4, "arc": 170.0, "dmg": 18.0, "power": 2.0, "poise": 8.0, "lunge": 1.8, "glow": 1.0, "sound": "swing1", "spin": [0.0, 0.31, 1.0]},
+	"g4": {"clip": "Gada_Last", "from": 0.0, "hit": 0.4, "out": 0.64, "to": 1.15, "wind": 1.0, "snap": 1.0, "rest": 1.0, "shape": "slam", "range": 3.3, "dmg": 34.0, "power": 1.8, "poise": 16.0, "lunge": 2.0, "effect": "down", "glow": 1.5, "sound": "swing2"},
+	"g_over": {"clip": "Gada_Over", "from": 0.0, "hold": 0.34, "hit": 0.66, "out": 0.9, "to": 1.45, "wind": 1.0, "snap": 1.0, "rest": 1.0, "shape": "slam", "range": 3.0, "dmg": 34.0, "power": 1.8, "poise": 24.0, "lunge": 2.6, "effect": "down", "glow": 1.6, "sound": "swing2", "charge": 1.4},
+	"g_spin": {"clip": "Gada_Whirl", "from": 0.0, "hit": 0.42, "out": 0.74, "to": 1.15, "wind": 1.0, "snap": 1.0, "rest": 1.0, "shape": "ring", "range": 2.9, "dmg": 22.0, "power": 2.4, "poise": 14.0, "lunge": 1.2, "glow": 1.1, "sound": "swing2", "spin": [0.10, 0.74, 2.0], "again": 0.58},
+	"g_launch": {"clip": "Gada_Rise", "from": 0.0, "hit": 0.34, "out": 0.56, "to": 1.0, "wind": 1.0, "snap": 1.0, "rest": 1.0, "shape": "arc", "range": 2.8, "arc": 130.0, "dmg": 20.0, "power": 0.5, "poise": 18.0, "lunge": 2.0, "effect": "launch", "glow": 1.2, "sound": "swing2"},
+	"g_dash": {"clip": "Gada_Rush", "from": 0.0, "hit": 0.3, "out": 0.48, "to": 0.98, "wind": 1.0, "snap": 1.0, "rest": 1.0, "shape": "line", "range": 3.0, "width": 1.2, "dmg": 20.0, "power": 2.2, "poise": 10.0, "lunge": 4.5, "glow": 1.0, "sound": "swing1"},
 	# the spear: long, narrow and quick; keeps them away
 	"s1": {"clip": "Spear_1", "from": 0.02, "hit": 0.22, "out": 0.36, "to": 0.78, "wind": 1.0, "snap": 1.0, "rest": 1.0, "shape": "line", "range": 3.7, "width": 0.75, "dmg": 14.0, "power": 0.7, "poise": 5.0, "lunge": 1.6, "sound": "swing0"},
 	"s2": {"clip": "Spear_2", "from": 0.0, "hit": 0.27, "out": 0.44, "to": 0.85, "wind": 1.0, "snap": 1.0, "rest": 1.0, "shape": "arc", "range": 3.2, "arc": 120.0, "dmg": 15.0, "power": 1.0, "poise": 5.0, "lunge": 1.4, "sound": "swing1"},
@@ -38,7 +39,7 @@ const M := {
 	"c4": {"clip": "Gada_1", "from": 0.05, "hit": 0.24, "out": 0.36, "to": 0.75, "wind": 1.35, "snap": 1.35, "rest": 1.35, "shape": "arc", "range": 2.4, "arc": 130.0, "dmg": 10.0, "power": 0.5, "poise": 4.0, "lunge": 1.8, "sound": "swing1", "bhakti": 1.5},
 	"c5": {"clip": "Gada_Slam", "from": 0.02, "hit": 0.4, "out": 0.6, "to": 1.1, "wind": 1.2, "snap": 1.2, "rest": 1.2, "shape": "arc", "range": 2.8, "arc": 120.0, "dmg": 20.0, "power": 1.8, "poise": 12.0, "lunge": 2.2, "effect": "down", "sound": "swing2", "bhakti": 3.0},
 	"c_rush": {"clip": "Gada_Rush", "from": 0.0, "hold": 0.13, "hit": 0.3, "out": 0.46, "to": 0.95, "wind": 1.1, "snap": 1.1, "rest": 1.1, "shape": "line", "range": 3.4, "width": 1.5, "dmg": 22.0, "power": 1.6, "poise": 12.0, "lunge": 5.5, "effect": "down", "sound": "swing2", "charge": 1.0, "bhakti": 2.0},
-	"c_whirl": {"clip": "Gada_Whirl", "from": 0.0, "hit": 0.42, "out": 0.72, "to": 1.1, "wind": 1.2, "snap": 1.2, "rest": 1.2, "shape": "ring", "range": 2.7, "dmg": 15.0, "power": 1.6, "poise": 8.0, "lunge": 1.0, "sound": "swing2", "spin": [0.24, 0.66, 1.0], "again": 0.56, "bhakti": 1.5},
+	"c_whirl": {"clip": "Gada_Whirl", "from": 0.0, "hit": 0.42, "out": 0.72, "to": 1.1, "wind": 1.2, "snap": 1.2, "rest": 1.2, "shape": "ring", "range": 2.7, "dmg": 15.0, "power": 1.6, "poise": 8.0, "lunge": 1.0, "sound": "swing2", "spin": [0.10, 0.74, 2.0], "again": 0.56, "bhakti": 1.5},
 	# the stone hammer: slow, and the ground feels every blow
 	"h1": {"clip": "Heavy_Sweep", "from": 0.0, "hit": 0.52, "out": 0.82, "to": 1.3, "wind": 1.0, "snap": 1.0, "rest": 1.0, "shape": "arc", "range": 3.1, "arc": 170.0, "dmg": 30.0, "power": 3.0, "poise": 20.0, "lunge": 2.0, "effect": "down", "sound": "swing2"},
 	"h3": {"clip": "Heavy_Back", "from": 0.0, "hit": 0.46, "out": 0.76, "to": 1.25, "wind": 1.0, "snap": 1.0, "rest": 1.0, "shape": "arc", "range": 3.1, "arc": 170.0, "dmg": 32.0, "power": 3.0, "poise": 20.0, "lunge": 1.8, "effect": "down", "sound": "swing2"},
@@ -62,8 +63,8 @@ const M := {
 	# to finish a stunned enemy: two moves run on, the last one kills
 	"f_kick": {"clip": "Gada_Kick", "from": 0.03, "hit": 0.28, "out": 0.5, "to": 0.6, "wind": 1.1, "snap": 1.1, "rest": 1.1, "sound": "swing0", "limb": true},
 	"f_round": {"clip": "Kick_Roundhouse", "from": 0.14, "hit": 0.44, "out": 0.56, "to": 0.7, "wind": 1.5, "snap": 1.4, "rest": 1.0, "sound": "swing1", "limb": true},
-	"f_over": {"clip": "Gada_Over", "from": 0.0, "hit": 0.66, "out": 0.98, "to": 1.3, "wind": 1.0, "snap": 1.0, "rest": 1.0, "sound": "swing2", "slam": true},
-	"f_golf": {"clip": "Gada_Rise", "from": 0.0, "hit": 0.34, "out": 0.62, "to": 1.05, "wind": 1.0, "snap": 1.0, "rest": 1.0, "sound": "swing2"},
+	"f_over": {"clip": "Gada_Over", "from": 0.0, "hit": 0.66, "out": 0.98, "to": 1.3, "wind": 1.0, "snap": 1.0, "rest": 1.0, "glow": 1.6, "sound": "swing2", "slam": true},
+	"f_golf": {"clip": "Gada_Rise", "from": 0.0, "hit": 0.34, "out": 0.62, "to": 1.05, "wind": 1.0, "snap": 1.0, "rest": 1.0, "glow": 1.3, "sound": "swing2"},
 	"f_stab": {"clip": "Spear_3", "from": 0.0, "hit": 0.32, "out": 0.54, "to": 0.62, "wind": 1.0, "snap": 1.0, "rest": 1.0, "sound": "swing1"},
 	"f_spin": {"clip": "Kick_Spin", "from": 0.12, "hit": 0.47, "out": 0.8, "to": 1.3, "wind": 1.4, "snap": 1.4, "rest": 1.0, "sound": "swing2", "limb": true},
 }

@@ -23,6 +23,28 @@ func _ready() -> void:
 		await _frames(5)
 		await load("res://slice/tests/fight_tests.gd").new().run(self, lv)
 		return _done()
+	if "part=arms" in only:
+		await main._begin()
+		await _frames(5)
+		await load("res://slice/tests/arms_tests.gd").new().run(self, lv)
+		return _done()
+	if "part=drops" in only:
+		await main._begin()
+		await load("res://slice/tests/drop_tests.gd").new().run(self, lv)
+		return _done()
+	if "part=trunks" in only:
+		await main._begin()
+		load("res://slice/tests/trunk_tests.gd").new().run(self, lv)
+		return _done()
+	if "part=crowns" in only:
+		await main._begin()
+		await load("res://slice/tests/crown_probe.gd").new().run(self, lv)
+		return _done()
+	if "part=played" in only:
+		await main._begin()
+		await _frames(5)
+		await load("res://slice/tests/played_tests.gd").new().run(self, lv)
+		return _done()
 	if "part=allies" in only:
 		await main._begin()
 		await _frames(5)
@@ -53,6 +75,16 @@ func _ready() -> void:
 		await _frames(5)
 		await load("res://slice/tests/mood_tests.gd").new().run(self, lv)
 		return _done()
+	if "part=fx" in only: # pictures of effects, best with level=test_fx
+		await main._begin()
+		await _frames(5)
+		await load("res://slice/tests/fx_film.gd").new().run(self, lv)
+		return _done()
+	if "part=aim" in only: # a gamepad and the powers of the gods; best with level=playground
+		await main._begin()
+		await _frames(5)
+		await load("res://slice/tests/aim_tests.gd").new().run(self, lv)
+		return _done()
 	if "part=playground" in only: # with level=playground
 		await main._begin()
 		await _frames(5)
@@ -69,6 +101,94 @@ func _ready() -> void:
 		return _done()
 	if "part=save" in only:
 		await load("res://slice/tests/save_tests.gd").new().run(self, lv)
+		return _done()
+	if "part=look" in only:
+		await load("res://slice/tests/look_tests.gd").new().run(self, lv)
+		return
+	if "part=views" in only:
+		await load("res://slice/tests/views_tests.gd").new().run(self, lv)
+		return
+	if "part=steps" in only:
+		await load("res://slice/tests/steps_tests.gd").new().run(self, lv)
+		return
+	if "part=sea" in only:
+		await load("res://slice/tests/sea_tests.gd").new().run(self, lv)
+		return
+	if "part=doors" in only: # with levels=<a folder with a copy of the level>
+		await load("res://slice/tests/doors_tests.gd").new().run(self, lv)
+		return
+	if "part=falling" in only:
+		await load("res://slice/tests/falling_tests.gd").new().run(self, lv)
+		return
+	if "part=ocean" in only: # Saagara's three steps, chapter 8
+		await load("res://slice/tests/ocean_tests.gd").new().run(self, lv)
+		return
+	if "part=beasts" in only:
+		await load("res://slice/tests/beasts_tests.gd").new().run(self, lv)
+		return
+	if "part=helpers" in only:
+		await load("res://slice/tests/helper_tests.gd").new().run(self, lv)
+		return _done()
+	if "part=stone" in only:
+		await main._begin()
+		await load("res://slice/tests/stone_tests.gd").new().run(self, lv)
+		return _done()
+	if "part=zoom" in only:
+		await load("res://slice/tests/zoom_tests.gd").new().run(self, lv)
+		return
+	if "part=parts" in only or "part=shut" in only or "part=well" in only or "part=hill" in only:
+		await main._begin()
+		if "part=shut" in only:
+			ShutTests.run(self, lv)
+		elif "part=well" in only:
+			await WellTests.run(self, lv)
+		elif "part=hill" in only:
+			await HillTests.run(self, lv)
+		else:
+			await PartsTests.run(self, lv)
+		_done()
+		return
+	if "part=thrown" in only:
+		await main._begin()
+		await ThrownTests.run(self, lv)
+		_done()
+		return
+	if "part=mountain" in only:
+		await main._begin()
+		await MountainTests.run(self, lv)
+		_done()
+		return
+	if "part=golden" in only: # chapter 6, the small sun: level=test_small_sun and the levels rw_c2_25 to rw_c2_27
+		await load("res://slice/tests/golden_tests.gd").new().run(self, lv)
+		return
+	if "part=fires" in only: # with level=test_fires
+		await main._begin()
+		await load("res://slice/tests/fires_tests.gd").new().run(self, lv)
+		return
+	if "part=twin" in only:
+		await main._begin()
+		await load("res://slice/tests/twin_tests.gd").new().run(self, main.level)
+		return _done()
+	if "part=pieces" in only:
+		await load("res://slice/tests/pieces_tests.gd").new().run(self, lv)
+		return
+	if "part=hands" in only:
+		await load("res://slice/tests/hands_tests.gd").new().run(self, lv)
+		return
+	if "part=builder" in only:
+		await load("res://slice/tests/builder_tests.gd").new().run(self, lv)
+		return
+	if "part=ranks" in only:
+		await load("res://slice/tests/ranks_tests.gd").new().run(self, lv)
+		return _done()
+	if "part=trial" in only:
+		await load("res://slice/tests/trial_tests.gd").new().run(self, lv)
+		return _done()
+	if "part=treewatch" in only:
+		await load("res://slice/tests/treewatch_tests.gd").new().run(self, lv)
+		return _done()
+	if "part=arts" in only:
+		await load("res://slice/tests/arts_tests.gd").new().run(self, lv)
 		return _done()
 	if "part=boss" in only:
 		await load("res://slice/tests/boss_tests.gd").new().run(self, lv)
@@ -114,6 +234,10 @@ func _ready() -> void:
 		await _frames(5)
 		await load("res://slice/tests/walk_tests.gd").new().run(self, lv)
 		return _done()
+	if "part=pace" in only: # with level=<id>: what happens, second by second
+		await main._begin()
+		await load("res://slice/tests/pace_tests.gd").new().run(self, lv)
+		return _done()
 	if "part=blows" in only: # with level=<id>: a monkey at the buttons, and is anything where nothing can be?
 		await main._begin()
 		await _frames(5)
@@ -128,6 +252,11 @@ func _ready() -> void:
 		await main._begin()
 		await _frames(5)
 		await load("res://slice/tests/winding_tests.gd").new().run(self, lv)
+		return _done()
+	if "part=floating" in only: # with level=<id>: does anything hang in the air or lie buried?
+		await main._begin()
+		await _frames(5)
+		await load("res://slice/tests/floating_tests.gd").new().run(self, lv)
 		return _done()
 	if "part=soak" in only: # with level=<id>: a monkey at the buttons, and is anything where nothing can be?
 		await main._begin()

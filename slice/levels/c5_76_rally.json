@@ -4,11 +4,12 @@
 	"id": "c5_76_rally",
 	"name": "Kumbhakarna Awakes",
 	"kicker": "CHAPTER FIVE",
-	"intro": "Behind the wall of Lanka Kumbhakarna has risen, as tall as a mountain, and the whole host is fleeing from him.",
+	"intro": "Behind the wall of Lanka Kumbhakarna has risen, as tall as a mountain, and the whole host is fleeing from him. Vishvakarma, builder of the gods, lends Angada his hand, and the stone will obey him.",
 	"number": 76,
 	"chapter": 5,
-	"source": "Valmiki, Yuddha Kanda 60 and 66",
+	"source": "Valmiki's Ramayana, Yuddha Kanda 60 and 66",
 	"goal": "Stop the retreat",
+	"gift": "vishvakarma",
 	"seed": 176,
 	"realm": "field",
 	"start": [0, 0],
@@ -317,7 +318,7 @@
 		{
 			"id": "start",
 			"name": "The start",
-			"what": "Behind the wall of Lanka Kumbhakarna has risen, as tall as a mountain, and the whole host is fleeing from him."
+			"what": "Behind the wall of Lanka Kumbhakarna has risen, as tall as a mountain, and the whole host is fleeing from him. Vishvakarma, builder of the gods, lends Angada his hand, and the stone will obey him."
 		}
 	],
 	"looms": {

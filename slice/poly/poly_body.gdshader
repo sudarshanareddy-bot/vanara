@@ -15,6 +15,10 @@ uniform sampler2D skin_tex : source_color, repeat_enable, filter_linear_mipmap_a
 uniform sampler2D bump_tex : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform vec4 own : source_color = vec4(1.0);
 uniform float bump = 0.0;
+uniform float parts = 0.0; // 1: a second picture says what is metal and how rough it is
+uniform sampler2D metal_tex : repeat_enable, filter_nearest;
+uniform float ember = 0.0; // his own glow (eyes, coals), from a third picture
+uniform sampler2D ember_tex : source_color, repeat_enable, filter_nearest;
 varying vec3 at;
 
 vec3 linear_of(vec3 c) {
@@ -42,9 +46,18 @@ void fragment() {
 	float brim = smoothstep(0.62, 0.95, 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0));
 	// seen from the height of the game camera a warm light runs along the outline; close by, in talks and scenes, it is gone
 	float afar = smoothstep(7.0, 12.0, -VERTEX.z);
-	EMISSION = c * edge * 0.3 + vec3(0.62, 0.50, 0.36) * edge * 0.55 * afar + vec3(1.0, 0.20, 0.03) * flare * (brim * 1.5 + 0.015);
+	EMISSION = c * (edge * 0.3 + 0.07 * clamp(dot(NORMAL, VIEW), 0.0, 1.0)) + // a breath of light from the eye, so that faces are read in the shade
+		 vec3(0.62, 0.50, 0.36) * edge * 0.55 * afar + vec3(1.0, 0.20, 0.03) * flare * (brim * 1.5 + 0.015);
 	ROUGHNESS = rough;
 	METALLIC = metal;
+	if (parts > 0.0) {
+		vec3 q = texture(metal_tex, UV).rgb;
+		ROUGHNESS = rough * q.g;
+		METALLIC = metal * q.b;
+	}
+	if (ember > 0.0) {
+		EMISSION += texture(ember_tex, UV).rgb * ember * (1.0 - dull * 0.5);
+	}
 	if (smoke > 0.0) { // planes of coal and chalk, gone at the outline
 		vec3 sky = (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz;
 		float lit = clamp(dot(NORMAL, normalize(sky + vec3(-0.45, 0.0, 0.5))) * 0.6 + 0.4, 0.0, 1.0);
@@ -57,7 +70,7 @@ void fragment() {
 		c = mix(c, vec3(0.012), smoke);
 		EMISSION = mix(EMISSION, coal * 0.75, smoke);
 		METALLIC *= 1.0 - smoke;
-		ROUGHNESS = mix(rough, 1.0, smoke);
+		ROUGHNESS = mix(ROUGHNESS, 1.0, smoke);
 	}
 	if (burn > 0.0) {
 		float eaten = burn * 1.35 - texture(noise_tex, at.xy * 1.1 + at.z * 0.7).r;

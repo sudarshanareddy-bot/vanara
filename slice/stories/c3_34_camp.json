@@ -6,7 +6,7 @@
 				"picture": "hanuman",
 				"from": [0.4, 0.5, 0.5],
 				"to": [0.5, 0.45, 0.9],
-				"tag": "Valmiki, Sundara Kanda 1 and 2",
+				"tag": "Valmiki's Ramayana, Sundara Kanda 1 and 2",
 				"says": "Far out, a demon seized Hanuman by his shadow, and he killed her and flew on. At evening he stood on the farther shore, and saw Lanka upon its mountain, golden, vast, and guarded on every side."
 			}
 		]
@@ -29,5 +29,5 @@
 			"calls": "Sit down, child. You cannot walk to Lanka on this sand."
 		}
 	],
-	"earned": [{"card": "waiting", "when": ["said:wait"]}, {"card": "varuna", "when": ["done:varuna"]}]
+	"earned": [{"card": "waiting", "when": ["said:wait"]}]
 }

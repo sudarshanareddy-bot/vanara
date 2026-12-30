@@ -103,7 +103,13 @@ func wet(x: float, z: float) -> float:
 	match water:
 		"none": return -60.0
 		"isle": return rim(x, z)
-		"sea": return _x + HALF_RIVER - x + _edge.get_noise_2d(x * 0.6, z * 0.6) * 5.0
+		"sea": # on the side the level names: -x (left on the map from above), x, z or -z
+			var past := _x + HALF_RIVER - x
+			match plan.realm.get("side", "-x"):
+				"x": past = x - plan.middle.x - plan.half.x
+				"z": past = z - plan.middle.y - plan.half.y
+				"-z": past = plan.middle.y - plan.half.y - z
+			return past + _edge.get_noise_2d(x * 0.6, z * 0.6) * 5.0
 	var off := absf(x - _x)
 	if z > _bend - 30.0:
 		var p := Vector2(x, z)
@@ -145,6 +151,8 @@ func rise(x: float, z: float, e: float, s: float) -> float:
 func cut(y: float, s: float) -> float:
 	if not road.is_empty(): # laid stones: a step down to a shelf that the waves wash over
 		return y if s <= -0.4 else lerpf(lerpf(y, WATER + 0.45, smoothstep(-0.4, 0.9, s)), BED, smoothstep(2.6, 6.0, s))
+	if water == "sea" and plan.realm.get("cliff", false): # the land breaks off
+		return y if s <= -1.5 else lerpf(y, BED, smoothstep(-1.5, 2.5, s))
 	if water == "sea": # a beach
 		return y if s <= -16.0 else lerpf(y, BED, smoothstep(-16.0, 4.0, s))
 	return y if s <= -1.0 else lerpf(y, BED, smoothstep(-1.0, 3.0, s))

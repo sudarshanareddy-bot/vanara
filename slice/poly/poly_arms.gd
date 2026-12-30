@@ -20,7 +20,19 @@ var _c := [PackedColorArray(), PackedColorArray()]
 var _k := 0
 
 
+const FILES := "res://slice/characters/weapons/" ## <name>.glb takes the place of the weapon built here (docs/CHARACTERS.md)
+
+
+## Rama and Lakshmana have a bow and arrows of their own, if there is a file for them.
+static func royal(who: String) -> bool:
+	return who.trim_suffix("_empty").trim_suffix("_bare") in ["rama", "rama_king", "lakshmana", "prince"]
+
+
 static func make(what: String) -> MeshInstance3D:
+	if not _kept.has(what):
+		var made := _made_of(what)
+		if made:
+			_kept[what] = made
 	if not _kept.has(what):
 		var b := PolyArms.new()
 		b.call("_" + what)
@@ -32,6 +44,54 @@ static func make(what: String) -> MeshInstance3D:
 	o.mesh = _kept[what]
 	o.set_meta("dressed", true)
 	return o
+
+
+## His file for this weapon, laid as the game holds it. The princes' bows are the same bow.
+static func _made_of(what: String) -> ArrayMesh:
+	var bow := what in ["bow", "kodanda", "unstrung", "bow_royal"]
+	var file := FILES + ("bow" if bow and not ResourceLoader.exists(FILES + what + ".glb") else what) + ".glb"
+	if not ResourceLoader.exists(file):
+		return null
+	if what in ["arrow", "arrow_royal"]: # in the file it stands on its feathers, in a fist its point looks down
+		return _from_file(file, Transform3D(Basis(Vector3.BACK, PI), Vector3(0, 0.26, 0)))
+	if not bow:
+		return _from_file(file)
+	var out := _from_file(file, Transform3D(Basis(Vector3.UP, -PI / 2))) # in the file its ends look to -X, in the hand towards him
+	if what == "kodanda" and out:
+		var tip := bow_tip()
+		var b := PolyArms.new()
+		b._rod([tip * Vector3(1, -1, 1), tip], [0.0028, 0.0028], Color(0.92, 0.88, 0.76), false, 4)
+		var string := b._mesh()
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, string.surface_get_arrays(0))
+		out.surface_set_material(out.get_surface_count() - 1, string.surface_get_material(0))
+	return out
+
+
+## Where the string is tied, above the grip (below it the same).
+static func bow_tip() -> Vector3:
+	return Vector3(0, 0.785, -0.088) if ResourceLoader.exists(FILES + "bow.glb") else Vector3(0, 0.70, -0.208)
+
+
+## The arrow that flies: feathers at 0, its point along +Y. Null if there is no file.
+static func flying_arrow(file := "arrow") -> ArrayMesh:
+	var key := "flying_" + file
+	if not _kept.has(key):
+		_kept[key] = _from_file(FILES + file + ".glb") if ResourceLoader.exists(FILES + file + ".glb") else null
+	return _kept[key]
+
+
+## An artist's weapon as one mesh, every part where the file has it. Null if the file is empty.
+static func _from_file(file: String, laid := Transform3D()) -> ArrayMesh:
+	var scene := (load(file) as PackedScene).instantiate()
+	var out := ArrayMesh.new()
+	for m: MeshInstance3D in SliceActor._all(scene, "MeshInstance3D"):
+		for i in (m.mesh.get_surface_count() if m.mesh else 0):
+			var st := SurfaceTool.new()
+			st.append_from(m.mesh, i, laid * SliceCharacters._in_scene(m, scene))
+			st.commit(out)
+			out.surface_set_material(out.get_surface_count() - 1, m.get_active_material(i))
+	scene.free()
+	return out if out.get_surface_count() > 0 else null
 
 
 func _turned(t: Basis) -> void:
@@ -319,6 +379,54 @@ func _mace() -> void:
 		_turn([[0.0, -0.022], [0.016, 0.0], [0.0, 0.022]], RED if j % 2 else Color(0.05, 0.32, 0.26), true, 5, 0.0, 1.0, e * 0.148 + Vector3(0, 0.552, 0))
 	_petals(0.700, 0.046, 0.038, 0.050, 8, GOLD2)
 	_turn([[0.040, 0.705], [0.054, 0.730], [0.030, 0.752], [0.036, 0.772], [0.020, 0.792], [0.0, 0.865]], GOLD, true, 8)
+
+
+## A walking stick: a peeled branch, a little crooked, its end worn by the road.
+func _cane() -> void:
+	var p := []
+	var w := []
+	for i in 9:
+		var t := i / 8.0
+		p.append(Vector3(sin(t * 7.0) * 0.010, lerpf(-0.88, 0.16, t), cos(t * 5.0) * 0.008))
+		w.append(lerpf(0.013, 0.019, t) + (0.004 if i in [3, 6] else 0.0))
+	_rod(p, w, Color(0.40, 0.25, 0.13), false, 6)
+
+
+## A bamboo flute, held across: its closed end is above the fist, at the mouth.
+func _flute() -> void:
+	var p := []
+	var w := []
+	for y in [-0.30, -0.295, -0.06, -0.05, 0.06, 0.07, 0.245, 0.255, 0.30]:
+		p.append(Vector3(0, y, 0))
+		w.append(0.0115 if y in [-0.295, -0.05, 0.06, 0.255] else 0.0100)
+	_rod(p, w, Color(0.80, 0.60, 0.30), false, 8)
+
+
+## A two-headed drum lying across the lap: red-brown wood, pale skins, a cord round either end.
+func _drum() -> void:
+	var p := []
+	var w := []
+	for q in [[-0.275, 0.085], [-0.27, 0.098], [-0.235, 0.105], [-0.08, 0.140], [0.0, 0.146], [0.08, 0.140], [0.235, 0.112], [0.27, 0.105], [0.275, 0.092]]:
+		p.append(Vector3(q[0], 0, 0))
+		w.append(q[1])
+	_rod(p, w, Color(0.45, 0.20, 0.11), false, 12)
+	for x in [-0.255, 0.255]:
+		var r := 0.108 if x < 0.0 else 0.115
+		_rod([Vector3(x - 0.012, 0, 0), Vector3(x + 0.012, 0, 0)], [r, r], Color(0.87, 0.70, 0.36), false, 12)
+	for x in [-0.279, 0.279]:
+		_rod([Vector3(x - 0.004, 0, 0), Vector3(x + 0.004, 0, 0)], [0.086, 0.086], Color(0.92, 0.86, 0.72), false, 12)
+		_rod([Vector3(x - 0.0055, 0, 0), Vector3(x + 0.0055, 0, 0)], [0.036, 0.036], Color(0.14, 0.10, 0.09), false, 10)
+
+
+## The gardener's stick: held low, nearly all of it above the fist, to point and to threaten with.
+func _goad() -> void:
+	var p := []
+	var w := []
+	for i in 9:
+		var t := i / 8.0
+		p.append(Vector3(sin(t * 6.0) * 0.012, lerpf(-0.20, 0.92, t), cos(t * 5.0) * 0.008))
+		w.append(lerpf(0.019, 0.011, t) + (0.004 if i in [2, 5] else 0.0))
+	_rod(p, w, Color(0.40, 0.25, 0.13), false, 6)
 
 
 ## The old bear's staff: a hill sapling with its burl left on, bound in gold, a moonstone in the fork.

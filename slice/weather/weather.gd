@@ -15,6 +15,7 @@ extends Node3D
 
 const BOOK := "res://slice/weather/skies.json"
 const TURN := 16.0 ## seconds one sky takes to become the next
+const EDGE := 1 << 13 ## the layer of those whom the moon picks out at night
 const DRY := 45.0 ## and how long the ground stays wet after rain
 
 static var book := {}
@@ -27,6 +28,7 @@ var now := {} ## the sky as it is this moment: numbers and colours, see _mix()
 var seen := 1.0 ## how far rakshasas see Angada where he stands, 1 = as by day
 var bright := 0.0 ## how much firelight falls on him
 var wet := 0.0
+var _edge: DirectionalLight3D
 var _from := {}
 var _to := {}
 var _k := 1.0
@@ -96,6 +98,7 @@ static func _mix(a: Dictionary, b: Dictionary, k: float) -> Dictionary:
 # ------------------------------------------------------------------ building
 func setup(level: SliceLevel) -> void:
 	lv = level
+	wish = lv.plan.d.sky.get("own", {})
 	_sun = lv.get_node("Sun")
 	_bolt = DirectionalLight3D.new()
 	_bolt.light_color = Color(0.78, 0.86, 1.0)
@@ -103,6 +106,14 @@ func setup(level: SliceLevel) -> void:
 	_bolt.visible = false
 	_bolt.light_volumetric_fog_energy = 0.3
 	add_child(_bolt)
+	_edge = DirectionalLight3D.new() # moonlight on the edges of rakshasas, and on nothing else: they are found in the dark, and it stays dark
+	_edge.light_cull_mask = EDGE
+	_edge.light_color = Color(0.62, 0.78, 1.0)
+	_edge.light_specular = 0.8
+	_edge.light_volumetric_fog_energy = 0.0
+	_edge.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
+	_edge.visible = false
+	add_child(_edge)
 	_dome = SliceDome.new()
 	add_child(_dome)
 	_air = SliceRain.new()
@@ -124,7 +135,13 @@ func _own(s: Dictionary) -> Dictionary:
 	s.fog *= air
 	s.shade *= air
 	if PolyGame.on: # plain planes of colour drink the light: less amber and less haze, so that every hue stays itself
-		var white: float = 0.45 * (1.0 - s.night)
+		var white: float = 0.15 * (1.0 - s.night)
+		# more from the sun and less from the sky: light and shade part, and the land gets depth. Shade is cool, never black
+		var open: float = (1.0 - s.night) * (1.0 - s.rain * 0.7)
+		s.power *= 1.0 + 0.7 * open
+		s.sky *= 1.0 - 0.3 * open
+		s.shade = s.shade.lerp(Color(0.56, 0.70, 1.0), 0.35 * open)
+		s.own = lerpf(s.own, maxf(s.own, 0.35), open)
 		s.sun = s.sun.lerp(Color(1.0, 0.93, 0.84), white)
 		s.fog = s.fog.lerp(Color(0.80, 0.84, 0.90), white)
 		s.mist_col = s.mist_col.lerp(Color(0.92, 0.94, 0.97), white)
@@ -139,7 +156,7 @@ func _own(s: Dictionary) -> Dictionary:
 func show_now(time_: String, weather_: String) -> void:
 	time = time_
 	weather = weather_
-	_to = _own(sky(time, weather))
+	_to = _sky_here(time, weather)
 	_from = _to
 	_k = 1.0
 	now = _to
@@ -150,6 +167,17 @@ func show_now(time_: String, weather_: String) -> void:
 		lv.mood.show_air(lv.mood.air, lv.mood.joy)
 	else:
 		SliceMood.light(lv.env, _sun, now, 0.0, 0.0)
+
+
+var wish := {} ## what this level changes in every sky (its file's "sky", "own"): see surround.gd
+
+
+## One hour under one weather in this level.
+func _sky_here(time_: String, weather_: String) -> Dictionary:
+	var s := sky(time_, weather_)
+	if wish.is_empty():
+		return _own(s)
+	return SliceSurround.change(_own(_mix(sky(time_, "clear"), s, float(wish.get("strength", 1.0)))), wish)
 
 
 var hold := [] ## [time, weather, seconds]: a scene has its own sky (theatre/scene.gd)
@@ -167,7 +195,7 @@ func become(time_: String, weather_: String) -> void:
 	time = time_
 	weather = weather_
 	_from = now
-	_to = _own(sky(time, weather))
+	_to = _sky_here(time, weather)
 	_k = 0.0
 
 
@@ -267,7 +295,19 @@ func _light_on(p: Vector3) -> float:
 	return minf(sum, 1.0)
 
 
+## Everything he wears and holds, once.
+static func moonlit(body: Node) -> void:
+	for m in SliceActor._all(body, "MeshInstance3D"):
+		m.layers |= EDGE
+
+
 func _send() -> void:
+	var much := smoothstep(0.35, 1.0, now.night)
+	_edge.visible = much > 0.0
+	if _edge.visible: # from beyond them, high, and a little from the side
+		_edge.light_energy = 2.6 * much
+		_edge.global_rotation = Vector3(deg_to_rad(-38.0), lv.cam.global_rotation.y + PI - 0.5, 0.0)
+	FlickerLight.deep = clampf((now.halo - 2.0) / 3.0, 0.0, 1.0) if now.night > 0.8 else 0.0
 	RenderingServer.global_shader_parameter_set("weather", Vector4(now.rain, wet, now.wind + gust, now.night))
 	if lv.plan.realm.dry > 0.0 or lv.plan.d.town: # no fireflies in a dead land or a street
 		var bare := now.duplicate()

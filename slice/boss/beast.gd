@@ -178,7 +178,7 @@ static func _hide(rows: Vector2, scaly: float) -> ShaderMaterial:
 
 ## A skin over cross-sections that follow each other along z: wide, higher than
 ## deep, and paler below.
-func _loft(on: Node3D, cuts: Array, top: Color, under: Color) -> void:
+static func _loft(on: Node3D, cuts: Array, top: Color, under: Color) -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	const N := 20
@@ -211,7 +211,7 @@ func _loft(on: Node3D, cuts: Array, top: Color, under: Color) -> void:
 	on.add_child(m)
 
 
-func _tube(on: Node3D, line: Array, thick: Array, col: Color, scaly := 0.35) -> void:
+static func _tube(on: Node3D, line: Array, thick: Array, col: Color, scaly := 0.35) -> void:
 	var curve := Curve3D.new()
 	for i in line.size():
 		var way: Vector3 = (line[mini(i + 1, line.size() - 1)] - line[maxi(i - 1, 0)]) / 6.0

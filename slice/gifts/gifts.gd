@@ -5,7 +5,7 @@ extends Node3D
 ## name or a list of names) or lets him earn it (the step "gift").
 ##
 ## The powers also meet each other and his blows: water makes lightning leap,
-## fire spreads in the wind, ice breaks under a heavy blow. Those states are
+## fire spreads in the wind, mud holds foes for a heavy blow. Those states are
 ## kept here too (ail).
 ##
 ## A step or a boss that cares for a power listens to `used`, or has a function
@@ -26,11 +26,17 @@ var wings := 0.0 ## seconds he still has wings (Garuda)
 var twin: Node3D
 var _twin_t := 0.0
 var _ails: Array = [] ## {who, what, t, tick, fx}
-var _made: Array = [] ## {box, node, t}: ice and raised stone
+var _made: Array = [] ## {box, node, t}: lotus leaves and raised stone
 var _held: Array = [] ## {who, t, y, at, off}: hanging in the sea
 var _wing_fx: Node3D
 var _fire_fx: Node3D
 var _hold_t := -1.0
+var pad: SlicePadAim ## the spot he moves with the right stick, and what a quick press goes to
+var _pad_t := -1.0 ## how long the button has been held without aiming yet
+var _after := false ## the attack button that sent it is still down: it must not strike too
+var _sight: SliceAim ## shows that spot, for the powers of this file (powers.gd has its own)
+var _age := 0.0 ## seconds this level has run: what a save brings back is not shown
+var _grown := {} ## name -> step it has reached in this level
 var silent := false ## the gods do not answer
 
 
@@ -46,6 +52,7 @@ static func title(id: String) -> String:
 
 func setup(level: SliceLevel) -> void:
 	lv = level
+	pad = SlicePadAim.new(level)
 
 
 ## A journey begins or goes on: what does he hold?
@@ -82,6 +89,8 @@ func lend(id: String) -> void:
 
 
 func now() -> String:
+	if lv.hero and not lv.hero.me.gifts:
+		return ""
 	return have[at] if at < have.size() else ""
 
 
@@ -90,12 +99,33 @@ func col(id := now()) -> Color:
 
 
 ## 0 just used, 1 ready.
+## How far this power has grown, 1 to 3: "grown": {"vayu": 2} in the level's file, or what a step has raised it to (grow).
+func grown(id: String) -> int:
+	return clampi(int(_grown.get(id, lv.plan.d.grown.get(id, 1))), 1, 3)
+
+
+## It grows within a level. Whoever calls this calls it again when a save is read (an extra's recall).
+func grow(id: String, step: int, seen := true) -> void:
+	if step > grown(id) and seen and _age > 1.0:
+		SliceGiftLight.grow(lv, id)
+	_grown[id] = maxi(step, grown(id))
+
+
+## It goes home to its god, and leaves its line in the mace. to: where he is (gift_light.gd).
+func go_home(id: String, to := Vector3.INF) -> void:
+	SliceGiftLight.home(lv, id, lv.hero.global_position + Vector3(0, 1.3, 0), to)
+	have.erase(id)
+	at = 0
+
+
 func ready_share() -> float:
 	var id := now()
 	return 1.0 - clampf(wait.get(id, 0.0) / float(book()[id].again), 0.0, 1.0) if id != "" else 0.0
 
 
 func clear() -> void:
+	if pad:
+		_pad_stop()
 	silent = false
 	burns = 0.0
 	wings = 0.0
@@ -111,6 +141,10 @@ func clear() -> void:
 		if is_instance_valid(a.fx):
 			a.fx.queue_free()
 	_ails.clear()
+	for d in _mired.keys():
+		_free(d)
+	_muds.clear()
+	_boss_mud = 0.0
 	for n in [_wing_fx, _fire_fx]:
 		if is_instance_valid(n):
 			n.queue_free()
@@ -120,7 +154,146 @@ func clear() -> void:
 
 ## Does he aim a power just now, so that the mouse is not for blows? (powers.gd)
 func aiming() -> bool:
-	return false
+	return pad.on or _after
+
+
+# ------------------------------------------------------------------ with a gamepad
+const TAP := 0.2 ## a press shorter than this is a quick one
+## How far each power of this file reaches when it is aimed at a place. Those not named need no aiming.
+const SPAN := {"surya": 17.0, "indra": 14.0, "vayu": 9.0, "varuna": 9.0, "vishvakarma": 8.0, "ocean": 9.0}
+
+
+## How far the power he holds now can be aimed, or 0 when it works at once.
+func span() -> float:
+	return SPAN.get(now(), 0.0)
+
+
+## May he begin to aim, or would the power fail anyway?
+func _ready_to(h: SliceHero) -> bool:
+	return not h.dead and not silent and wait.get(now(), 0.0) <= 0.0
+
+
+## Hold: the right stick moves the spot, letting go sends the power there (so does an attack).
+## A quick press sends it by itself to the nearest foe or to what it is meant for.
+## Dodge puts it away. With several gifts the D-pad changes them while the button is held.
+func _pad_buttons(h: SliceHero, dt: float) -> void:
+	var real := dt / maxf(Engine.time_scale, 0.01)
+	if pad.on:
+		pad.move(real)
+		if have.size() > 1:
+			var step := int(Input.is_action_just_pressed("s_pick_right")) - int(Input.is_action_just_pressed("s_pick_left"))
+			if step != 0:
+				_pad_change(step)
+		if Input.is_action_just_pressed("s_dodge"):
+			_pad_stop()
+			lv.audio.play("click", -12.0)
+		elif not Input.is_action_pressed("s_gift") or Input.is_action_just_pressed("s_attack") or Input.is_action_just_pressed("s_heavy"):
+			_after = Input.is_action_pressed("s_attack") or Input.is_action_pressed("s_heavy")
+			_pad_cast(h)
+		return
+	if Input.is_action_just_pressed("s_gift"):
+		if have.size() == 1 and span() <= 0.0 or have.size() == 1 and not _ready_to(h):
+			use(h) # nothing to aim, or it says itself why it cannot be
+			return
+		_pad_t = 0.0
+	if _pad_t < 0.0:
+		return
+	_pad_t += real
+	if not Input.is_action_pressed("s_gift"):
+		_pad_t = -1.0
+		_quick(h)
+	elif _pad_t > TAP or Input.get_vector("s_aim_left", "s_aim_right", "s_aim_up", "s_aim_down").length() > 0.35:
+		_pad_t = -1.0
+		_pad_start()
+
+
+func _pad_start() -> void:
+	pad.start(maxf(span(), 1.0), pad.best(now(), span()))
+	if span() > 0.0:
+		_show_aim()
+
+
+func _pad_change(step: int) -> void:
+	at = posmod(at + step, have.size())
+	lv.audio.play("click", -6.0)
+	lv.hud.toast(title(now()) + ".  " + (SlicePlayground.does(now()) if self is SlicePowers and SlicePlayground.DOES.has(now()) else str(book()[now()].does)))
+	_hide_aim()
+	pad.far = maxf(span(), 1.0)
+	pad.off = pad.off.limit_length(pad.far)
+	if span() > 0.0:
+		_show_aim()
+
+
+func _pad_stop() -> void:
+	pad.stop()
+	_pad_t = -1.0
+	_hide_aim()
+
+
+func _pad_cast(h: SliceHero) -> void:
+	pad.pinned = pad.at()
+	_send(h)
+	pad.pinned = SlicePadAim.NEVER
+	_pad_stop()
+
+
+func _quick(h: SliceHero) -> void:
+	if span() > 0.0:
+		pad.pinned = _quick_spot(h)
+	if _send(h) and span() > 0.0 and pad.what != "":
+		_mark_choice(pad.pinned)
+	pad.pinned = SlicePadAim.NEVER
+
+
+func _send(h: SliceHero) -> bool:
+	return use(h)
+
+
+func _quick_spot(h: SliceHero) -> Vector3:
+	var p := pad.best(now(), span())
+	return p if p != SlicePadAim.NEVER else h.position + h.forward() * minf(span() * 0.5, 5.0)
+
+
+## One short ring where the quick press went, so that he sees what was chosen.
+func _mark_choice(p: Vector3) -> void:
+	SliceBits.of(lv).wave(Vector3(p.x, maxf(p.y, SliceCountry.WATER) + 0.1, p.z), 1.6, Color(col(), 1.0) * 1.5, 0.45, true, 0.5)
+
+
+func _show_aim() -> void:
+	if _sight == null:
+		_sight = SliceAim.new()
+		lv.add_child(_sight)
+		_sight.setup(lv)
+	_sight.start(now())
+	var c := col()
+	c.s = minf(1.0, c.s * 1.5 + 0.12)
+	_sight.colour(c)
+
+
+func _hide_aim() -> void:
+	if _sight:
+		_sight.stop()
+
+
+func _tick_sight() -> void:
+	if not pad.on:
+		return
+	var h := lv.hero
+	if h.dead or lv.mode != "play" or lv.in_scene() or not h.input_enabled or not SliceKeys.pad:
+		_pad_stop()
+		return
+	if _sight == null or not _sight.on:
+		return
+	var far := span()
+	_sight.point(far, 0.5)
+	_sight.reach(far)
+	match now():
+		"surya": _sight.area("fan", h.position, {"far": far, "arc": 26.0}, _sight.dir)
+		"vayu": _sight.area("fan", h.position, {"far": far, "arc": 90.0}, _sight.dir)
+		"indra": _sight.area("ring", _sight.spot, {"far": 3.0})
+		"varuna": _sight.area("ring", _sight.spot, {"far": RAIN_R})
+		"ocean": _sight.area("ring", _sight.spot, {"far": SEA_R})
+		_: _sight.area("ring", _sight.spot, {"far": 1.2})
 
 
 ## A blow meant for him fell on what an enemy took for him.
@@ -130,7 +303,12 @@ func lure_hit(_dmg: float) -> void:
 
 # ------------------------------------------------------------------ the button
 func buttons(h: SliceHero, dt: float) -> void:
+	if lv.extras.any(func(x: SliceExtra) -> bool: return x.own_power(h, dt)):
+		return
 	if have.is_empty():
+		return
+	if SliceKeys.pad:
+		_pad_buttons(h, dt)
 		return
 	if Input.is_action_just_pressed("s_gift"):
 		_hold_t = 0.0
@@ -166,11 +344,16 @@ func use(h: SliceHero) -> bool:
 		h.facing = atan2(dir.x, dir.z)
 		h.play_action("Spell_Simple_Shoot", 1.7, 0.08)
 	SliceGodFx.sign_of(h, id, col(id))
+	SliceKeys.feel(id if SliceKeys.FEEL.has(id) else "wave")
 	var reach: float = call("_use_" + id, h, dir)
-	used.emit(id, h.position, dir, reach)
+	var from := h.position
+	if id == "varuna": # it happens where the cloud bursts, on every side of it
+		from = _rain_at
+		dir = Vector3.ZERO
+	used.emit(id, from, dir, reach)
 	for d in lv.demons.duplicate():
 		if is_instance_valid(d) and not d.dead and d.has_method("on_gift"):
-			d.on_gift(id, h.position, dir, reach)
+			d.on_gift(id, from, dir, reach)
 	lv.noise(h.position, SliceSenses.FIGHT)
 	return true
 
@@ -237,9 +420,6 @@ func _use_indra(h: SliceHero, dir: Vector3) -> float:
 	var to := lv.aim_point() - h.position
 	to.y = 0.0
 	var spot := h.position + (dir * clampf(to.length(), 2.0, 14.0))
-	var near := _before(h, dir, 15.0, 50.0)
-	if lv.using_pad and not near.is_empty():
-		spot = near[0].position
 	bolt(spot)
 	var first: Array = lv.demons.filter(func(d): return is_instance_valid(d) and not d.dead and d.position.distance_to(spot) < 3.0 + d.radius)
 	var done := []
@@ -275,22 +455,7 @@ func _shock(d: SliceDemon, done: Array, more: int) -> void:
 ## A stroke of lightning out of the sky.
 func bolt(spot: Vector3) -> void:
 	spot.y = lv.height_at(spot.x, spot.z)
-	var c := col("indra")
-	SliceGodFx.stroke(lv, spot + Vector3(randf_range(-3, 3), 22, randf_range(-3, 3)), spot, 0.55, c, 0.5, 5)
-	for i in 5: # and it runs out over the ground
-		var out := Vector3(sin(TAU * i / 5.0 + randf()), 0, cos(TAU * i / 5.0 + randf())) * randf_range(1.6, 3.0)
-		SliceGodFx.stroke(lv, spot + Vector3(0, 0.15, 0), spot + out + Vector3(0, 0.1, 0), 0.13, c, 0.38, 0)
-	SliceBits.of(lv).star(spot + Vector3(0, 0.4, 0), 3.2, Color(2.2, 2.8, 3.4), 0.2)
-	SliceBits.of(lv).throw("glow", 40, spot + Vector3(0, 0.2, 0), {"spread": 80.0, "speed": [4.0, 13.0], "fall": 16.0, "drag": 1.6, "life": [0.25, 0.7], "size": [0.04, 0.09], "long": 1.2, "floor": spot.y, "colours": [Color(1.6, 2.2, 3.2), Color(3.0, 3.0, 3.2)]})
-	var l := OmniLight3D.new()
-	l.light_color = c
-	l.light_energy = 9.0
-	l.omni_range = 16.0
-	lv.add_child(l)
-	l.position = spot + Vector3(0, 2.5, 0)
-	var tw := l.create_tween()
-	tw.tween_property(l, "light_energy", 0.0, 0.4)
-	tw.tween_callback(l.queue_free)
+	SliceWonder.bolt(lv, spot)
 	lv.ground_impact(spot, 1.6)
 	SliceFx.stain(lv, spot, 1.6, true)
 	lv.audio.play_at("slam", spot, 3.0, 1.35)
@@ -323,10 +488,7 @@ func _use_agni(h: SliceHero, _dir: Vector3) -> float:
 	if not is_instance_valid(_fire_fx):
 		_fire_fx = SliceFx.fire(0.13)
 		h.add_child(_fire_fx)
-	SliceBits.of(lv).wave(h.position, 3.4, Color(1.7, 0.42, 0.05), 0.45, true, 0.8)
-	for i in 10:
-		var d := Vector3(sin(TAU * i / 10.0), 0, cos(TAU * i / 10.0))
-		SliceBits.of(lv).throw("glow", 6, h.position + d * 0.7, {"dir": d + Vector3.UP * 0.7, "spread": 16.0, "speed": [3.5, 7.5], "round": 0.2, "fall": -1.0, "drag": 2.8, "life": [0.3, 0.7], "size": [0.09, 0.2], "long": 1.2, "colours": [Color(3.0, 1.5, 0.35), Color(2.6, 0.7, 0.1)]})
+	SliceBits.of(lv).throw("flame", 30, h.position + Vector3(0, 0.1, 0), {"spread": 20.0, "speed": [0.4, 1.6], "ring": 0.7, "out": [3.0, 6.0], "fall": -1.0, "drag": 2.6, "life": [0.3, 0.6], "size": [0.25, 0.45], "colours": [SliceWonder.FIRE]})
 	for d in _before(h, h.forward(), 3.2, 360.0):
 		ail(d, "fire", 4.0)
 		_blow(d, 10.0, h.position, 1.6)
@@ -340,8 +502,7 @@ func _use_ashvins(h: SliceHero, _dir: Vector3) -> float:
 		twin.position = h.position
 		h.position = lv.world.collide(there, 0.5).p
 		h.mover.place(h.position)
-		SliceFx.burst(lv, there + Vector3(0, 1, 0), "gold", Vector3.UP, 1.0)
-		SliceFx.burst(lv, twin.position + Vector3(0, 1, 0), "gold", Vector3.UP, 1.0)
+		SliceWonder.change_places(lv, twin.position, there)
 		wait.ashvins = 0.8
 		return 0.0
 	var v := SliceVanara.new()
@@ -359,7 +520,12 @@ func _use_ashvins(h: SliceHero, _dir: Vector3) -> float:
 		SliceRakshasa.hold(v.skel, mace, "R")
 		mace.material_overlay = _gilt()
 	var beside := h.forward().cross(Vector3.UP) * (1.0 if randf() < 0.5 else -1.0)
-	var to: Vector3 = lv.world.collide(h.position + beside * 1.9, 0.5).p
+	var to := h.position
+	for i in 8: # a step at a time, so that he never comes out behind a wall
+		var next: Vector3 = lv.world.walk(to, to + beside * 0.24, 0.5).p
+		if lv.views.on_line() or absf(lv.world.floor_at(next + Vector3(0, 0.1, 0), 0.6, false).y - h.position.y) > 0.8:
+			break # nor off the edge of what they stand on
+		to = next
 	if absf(to.y - h.position.y) < 0.8:
 		v.create_tween().tween_property(v, "position", to, 0.35).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_twin_t = 24.0
@@ -411,94 +577,118 @@ func struck(h: SliceHero, c: Dictionary) -> void:
 			_blow(best, float(c.dmg) * 0.5, twin.position, 1.0) # from both sides at once
 
 
+const RAIN_R := 4.0 ## metres round the place where the cloud bursts
+const MUD_SECS := 9.0 ## so long the ground stays soft
+var _rain_at := Vector3.ZERO
+var _muds: Array = [] ## soft ground: {at, t, had: who has been stuck in it}
+var _mired := {} ## foe -> {t, at, fx}
+var _boss_mud := 0.0 ## seconds until a boss can be held again
+
+
 func _use_varuna(h: SliceHero, dir: Vector3) -> float:
-	const LONG := 7.5
-	lv.audio.play_at("ward", h.position, 1.0, 1.8)
-	for d in _before(h, dir, LONG, 80.0):
-		if has(d, "fire"):
+	var to := (lv.aim_point() - h.position) * Vector3(1, 0, 1)
+	var spot := h.position + dir * clampf(to.length(), 0.5 if pad.pointing() else 3.0, 9.0)
+	spot.y = maxf(lv.height_at(spot.x, spot.z), SliceCountry.WATER)
+	rain_on(spot)
+	return RAIN_R
+
+
+## The cloud bursts here: mud under foes, leaves on water, and all that grows or fills.
+func rain_on(at: Vector3) -> void:
+	_rain_at = at
+	lv.audio.play_at("ward", at, 0.0, 0.8)
+	lv.audio.play_at("ignite", at, 0.0, 0.55)
+	SliceDownpour.burst(lv, at, RAIN_R, MUD_SECS)
+	_muds.append({"at": at, "t": MUD_SECS, "had": []})
+	const STEP := 1.65
+	for j in range(-3, 4): # on water: leaves he can walk on
+		for i in range(-3, 4):
+			var p := at + Vector3((i + 0.5 * (absi(j) % 2)) * STEP, 0, j * STEP * 0.87)
+			if Vector2(p.x - at.x, p.z - at.z).length() < RAIN_R and lv.height_at(p.x, p.z) < SliceCountry.WATER - 0.2:
+				_float_leaf(p, randf() * TAU)
+	for d in lv.demons.duplicate():
+		if _soaks(d, at):
 			_cure(d, "fire")
-		ail(d, "ice", 3.2 if not d.heavy() else 1.8)
-		_blow(d, 8.0, h.position, 0.2)
-	var spots := []
-	for i in 7: # frost runs out over the ground and stands up in spikes, higher the farther it goes
-		for j in 4:
-			var out := (i + 0.8 + randf() * 0.6) / 7.0
-			var side := deg_to_rad(72.0) * ((j + randf()) / 4.0 - 0.5)
-			var way := dir.rotated(Vector3.UP, side)
-			var p := h.position + way * (1.0 + (LONG - 1.0) * out)
-			p.y = lv.world.floor_at(p + Vector3(0, 0.8, 0), 0.3, false).y
-			if p.y < SliceCountry.WATER - 0.05 or absf(p.y - h.position.y) > 2.0:
-				continue
-			spots.append([p, randf_range(0.35, 0.75) + 0.75 * out, 0.30 * out, way * randf_range(0.25, 0.6) + Vector3(randf_range(-0.2, 0.2), 0, randf_range(-0.2, 0.2))])
-	SliceGodFx.frost(lv, spots, 2.2)
-	SliceBits.of(lv).throw("puff", 26, h.position + dir * 1.2 + Vector3(0, 0.2, 0), {"dir": dir, "spread": 32.0, "speed": [3.0, 13.0], "round": 0.4, "fall": -0.1, "drag": 2.8, "life": [0.5, 1.1], "size": [0.12, 0.34], "colours": [Color(0.86, 0.96, 1.0), Color(0.7, 0.88, 0.98)]})
-	# water before him turns to ice he can walk on
-	for i in range(1, 9):
-		for side in [-0.6, 0.6]:
-			var p: Vector3 = h.position + dir * (i * 1.5) + dir.cross(Vector3.UP) * side
-			if lv.height_at(p.x, p.z) < SliceCountry.WATER - 0.2:
-				_floe(p, atan2(dir.x, dir.z))
-	return LONG
+			ail(d, "wet", 8.0)
+			ail(d, "mud", 6.0)
+			_muds[-1].had.append(d)
+			if not d is SliceBoss:
+				d.hp = maxf(1.0, d.hp - 6.0)
+	if lv.pieces:
+		lv.pieces.rained(at, RAIN_R)
 
 
-func _floe(p: Vector3, turn: float) -> void:
+func _soaks(d: Variant, at: Vector3) -> bool:
+	return is_instance_valid(d) and not d.dead and d.visible and not d.state in ["dormant", "emerge"] and absf(d.position.y - at.y) < 4.0 \
+		and Vector2(d.position.x - at.x, d.position.z - at.z).length() < RAIN_R + d.radius * 0.6
+
+
+func _float_leaf(p: Vector3, turn: float) -> void:
 	var y := SliceCountry.WATER
-	var rng := RandomNumberGenerator.new()
-	var n := floe(rng, 2.1)
+	if _made.any(func(m): return m.leaf and Vector2(m.node.position.x - p.x, m.node.position.z - p.z).length() < 0.9):
+		return
+	var n := SliceDownpour.leaf(RandomNumberGenerator.new(), 2.1)
 	lv.add_child(n)
 	n.position = Vector3(p.x, y - 0.02, p.z)
+	n.rotation.y = turn
+	n.scale = Vector3.ONE * 0.05
+	n.create_tween().tween_property(n, "scale", Vector3.ONE, 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).set_delay(randf() * 0.3)
 	var b := lv.world.add_box(Vector2(p.x, p.z), Vector2(0.78, 0.88), turn, y - 0.6, y + 0.14)
-	_made.append({"box": b, "node": n, "t": 14.0, "ice": true})
+	_made.append({"box": b, "node": n, "t": 18.0, "leaf": true})
 
 
-const ICE := """
-shader_type spatial;
-uniform sampler2D noise : repeat_enable, filter_linear_mipmap;
-varying vec3 wp;
-void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
-void fragment() {
-	float a = texture(noise, wp.xz * 0.11).r;
-	float b = texture(noise, wp.zx * 0.19 + 0.3).r;
-	float crack = 1.0 - smoothstep(0.004, 0.022, abs(a - b));
-	float frost = smoothstep(0.42, 0.66, texture(noise, wp.xz * 0.5).r);
-	vec3 c = mix(vec3(0.16, 0.36, 0.46), vec3(0.62, 0.76, 0.82), frost * 0.75);
-	ALBEDO = mix(c, vec3(0.8, 0.9, 0.94), crack * 0.8);
-	ROUGHNESS = mix(0.16, 0.7, max(frost, crack));
-	SPECULAR = 0.6;
-}
-"""
-
-static var _ice: ShaderMaterial
+## His feet are stuck. He can still strike at whoever comes near.
+func _mire(d: SliceDemon, secs: float) -> void:
+	if d.dead or d.aloft > 0.5 or _mired.has(d):
+		return
+	if d is SliceBoss:
+		if _boss_mud > 0.0:
+			return
+		_boss_mud = 9.0
+		d.strain += 30.0
+		secs = 4.0
+	elif d.heavy():
+		secs *= 0.65
+	if not d is SliceBoss and d.unaware(): # he does not forget who did this
+		d.rouse()
+	_mired[d] = {"t": secs, "at": d.position, "fx": SliceDownpour.clod(d, maxf(d.radius * 1.3, 0.55))}
 
 
-## A plate of ice as wide as `wide`, no two broken alike.
-static func floe(rng: RandomNumberGenerator, wide: float) -> MeshInstance3D:
-	if _ice == null:
-		_ice = ShaderMaterial.new()
-		_ice.shader = Shader.new()
-		_ice.shader.code = ICE
-		_ice.set_shader_parameter("noise", SliceArena._smoke())
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var n := rng.randi_range(5, 7)
-	var rim: Array[Vector3] = []
-	for i in n:
-		var a := TAU * (i + rng.randf_range(-0.28, 0.28)) / n
-		rim.append(Vector3(cos(a), 0, sin(a)) * wide * 0.5 * rng.randf_range(0.82, 1.12))
-	for i in n:
-		var p := rim[i]
-		var q := rim[(i + 1) % n]
-		var side := (q - p).cross(Vector3.DOWN).normalized()
-		for v: Array in [[Vector3(0, 0.12, 0), Vector3.UP], [p + Vector3(0, 0.1, 0), Vector3.UP], [q + Vector3(0, 0.1, 0), Vector3.UP],
-				[p + Vector3(0, 0.1, 0), side], [p * 1.06 - Vector3(0, 0.25, 0), side], [q + Vector3(0, 0.1, 0), side],
-				[q + Vector3(0, 0.1, 0), side], [p * 1.06 - Vector3(0, 0.25, 0), side], [q * 1.06 - Vector3(0, 0.25, 0), side]]:
-			st.set_normal(v[1])
-			st.add_vertex(v[0])
-	var m := MeshInstance3D.new()
-	m.mesh = st.commit()
-	m.material_override = _ice
-	m.set_meta("dressed", true)
-	return m
+func _free(d: Variant) -> void:
+	if not _mired.has(d):
+		return
+	var f: Dictionary = _mired[d]
+	_mired.erase(d)
+	if is_instance_valid(f.fx):
+		f.fx.queue_free()
+	if is_instance_valid(d) and not d is SliceBoss:
+		d.anim.speed_scale = 1.0
+
+
+func _tick_mud(dt: float) -> void:
+	_boss_mud -= dt
+	for m in _muds.duplicate():
+		m.t -= dt
+		if m.t <= 0.0:
+			_muds.erase(m)
+			continue
+		for d in lv.demons: # who comes after them sinks in too, once
+			if m.t < MUD_SECS - 1.0 and _soaks(d, m.at) and not d in m.had and not d is SliceBoss:
+				m.had.append(d)
+				ail(d, "mud", 3.0)
+	for d in _mired.keys():
+		if not is_instance_valid(d) or d.dead or d.seized:
+			_free(d)
+			continue
+		var f: Dictionary = _mired[d]
+		f.t -= dt
+		d.position = Vector3(f.at.x, d.position.y, f.at.z)
+		if not d is SliceBoss:
+			d.fly = Vector3.ZERO
+			d._slide = Vector3.ZERO
+			d.anim.speed_scale = 0.55
+		if f.t <= 0.0:
+			_free(d)
 
 
 func _slab(size: Vector3, c: Color, rough := 0.9) -> MeshInstance3D:
@@ -520,7 +710,7 @@ func _slab(size: Vector3, c: Color, rough := 0.9) -> MeshInstance3D:
 
 
 func _use_vishvakarma(h: SliceHero, dir: Vector3) -> float:
-	var p := h.position + dir * 1.9
+	var p := h.position + dir * (1.9 if not pad.pointing() else clampf(((lv.aim_point() - h.position) * Vector3(1, 0, 1)).length(), 1.9, SPAN.vishvakarma))
 	var floor_y: float = lv.world.floor_at(p + Vector3(0, 1.6, 0), 0.0, false).y
 	var top := maxf(floor_y, h.position.y) + 1.25
 	if top - lv.height_at(p.x, p.z) > 6.5 or top - floor_y < 0.4:
@@ -533,8 +723,8 @@ func _use_vishvakarma(h: SliceHero, dir: Vector3) -> float:
 	n.rotation.y = atan2(dir.x, dir.z)
 	n.create_tween().tween_property(n, "position:y", top - tall * 0.5, 0.16).set_trans(Tween.TRANS_BACK)
 	var b := lv.world.add_box(Vector2(p.x, p.z), Vector2(0.85, 0.85), n.rotation.y, floor_y - 0.4, top)
-	_made.append({"box": b, "node": n, "t": 26.0, "ice": false})
-	var stones := _made.filter(func(m): return not m.ice)
+	_made.append({"box": b, "node": n, "t": 26.0, "leaf": false})
+	var stones := _made.filter(func(m): return not m.leaf)
 	if stones.size() > 6:
 		_unmake(stones[0])
 	SliceFx.burst(lv, Vector3(p.x, floor_y, p.z), "dust", Vector3.UP, 1.5)
@@ -549,8 +739,9 @@ func _use_vishvakarma(h: SliceHero, dir: Vector3) -> float:
 func _unmake(m: Dictionary) -> void:
 	_made.erase(m)
 	lv.world.boxes.erase(m.box)
+	lv.world.raised.erase(m.box)
 	if is_instance_valid(m.node):
-		SliceFx.burst(lv, m.node.position, "water" if m.ice else "dust", Vector3.UP, 0.6)
+		SliceFx.burst(lv, m.node.position, "water" if m.leaf else "dust", Vector3.UP, 0.6)
 		m.node.queue_free()
 
 
@@ -623,11 +814,27 @@ func _use_garuda(h: SliceHero, _dir: Vector3) -> float:
 	h.mover.lift = 0.6
 	h.poison = 0.0
 	if not is_instance_valid(_wing_fx):
-		_wing_fx = wing_pair(col("garuda"))
-		h.add_child(_wing_fx)
+		_wing_fx = wear_wings(h, col("garuda"))
 	SliceFx.burst(lv, h.position + Vector3(0, 1, 0), "gold", Vector3.UP, 1.4)
 	lv.audio.play_at("swing2", h.position, 2.0, 0.45)
 	return 0.0
+
+
+## The wings on his back: they grow out of his shoulder blades and go with his chest, whatever he does.
+static func wear_wings(h: SliceHero, c: Color) -> Node3D:
+	var n := wing_pair(c)
+	var sk := h.skel
+	var bone := sk.find_bone("DEF-spine.003")
+	var on := BoneAttachment3D.new()
+	on.name = "Wings"
+	on.bone_name = "DEF-spine.003"
+	sk.add_child(on)
+	var rest := sk.get_bone_global_rest(bone)
+	var arms := (sk.get_bone_global_rest(sk.find_bone("DEF-upper_arm.L")).origin + sk.get_bone_global_rest(sk.find_bone("DEF-upper_arm.R")).origin) * 0.5
+	n.transform = rest.affine_inverse() * Transform3D(Basis(), Vector3(0, arms.y - 0.06, rest.origin.z - 0.135)) # a finger deep in his back
+	on.add_child(n)
+	n.tree_exited.connect(on.queue_free)
+	return n
 
 
 ## Two broad wings of light, also used by the step "flight".
@@ -699,30 +906,17 @@ static func flap(w: Node3D, t: float, much := 0.35) -> void:
 			(w.get_node(side[0]) as Node3D).rotation.z = side[1] * (sin(t * 5.0) * much - 0.12)
 
 
-func _use_kubera(h: SliceHero, dir: Vector3) -> float:
-	h.dodge_t = 0.0
-	h.dodge(dir)
-	h.dodge_t = 0.7
-	h.invuln = maxf(h.invuln, 0.8)
-	lv.bag.swift = maxf(lv.bag.swift, 5.0)
-	_streak(h.position + Vector3(0, 0.9, 0), h.position + dir * 9.0 + Vector3(0, 0.9, 0), 1.3, col("kubera"), 0.6)
-	for i in 7: # and gold rains where he has gone
-		SliceBits.of(lv).throw("shard", 9, h.position + dir * i * 1.35 + Vector3(0, 1.0, 0), {"spread": 40.0, "speed": [2.0, 5.5], "round": 0.5, "fall": 13.0, "drag": 0.3, "life": [0.9, 1.6], "size": [0.09, 0.16], "spin": 3.0, "delay": 0.05 * i, "floor": h.position.y + 0.03, "colours": [Color(1.7, 1.2, 0.3), Color(1.3, 0.8, 0.16)]})
-	for d in _before(h, dir, 9.0, 50.0):
-		_blow(d, 24.0, h.position, 1.2, "daze", 26.0)
-	lv.audio.play_at("bell", h.position, 0.0, 0.8)
-	return 9.0
-
-
 # ------------------------------------------------------------------ states of a foe
 func has(d: SliceDemon, what: String) -> bool:
-	return _ails.any(func(a): return a.who == d and a.what == what)
+	return _mired.has(d) if what == "mud" else _ails.any(func(a): return a.who == d and a.what == what)
 
 
-## fire: burns for so long; wet: lightning finds him; ice: he stands still.
+## fire: burns for so long; wet: lightning finds him; mud: his feet are held.
 func ail(d: SliceDemon, what: String, secs: float) -> void:
 	if d.dead:
 		return
+	if what == "mud":
+		return _mire(d, secs)
 	for a in _ails:
 		if a.who == d and a.what == what:
 			a.t = maxf(a.t, secs)
@@ -734,16 +928,12 @@ func ail(d: SliceDemon, what: String, secs: float) -> void:
 				_cure(d, "wet")
 				return
 			fx = SliceFx.carried_fire(d, Vector3(0, d.tall() * 0.45, 0))
-		"ice":
-			fx = SliceGodFx.shell(d, maxf(d.radius * 1.25, 0.6), d.tall() * 1.02)
-			if d is SliceBoss:
-				d.strain += 30.0
-			else:
-				d.daze(secs)
 	_ails.append({"who": d, "what": what, "t": secs, "tick": 0.4, "fx": fx})
 
 
 func _cure(d: SliceDemon, what: String) -> void:
+	if what == "mud":
+		return _free(d)
 	for a in _ails.duplicate():
 		if a.who == d and a.what == what:
 			_ails.erase(a)
@@ -755,11 +945,11 @@ func _cure(d: SliceDemon, what: String) -> void:
 func share(d: SliceDemon, c: Dictionary) -> float:
 	if c.get("gift", false):
 		return 1.0
-	if has(d, "ice") and c.dmg >= 20.0:
-		_cure(d, "ice")
-		SliceBits.of(lv).throw("shard", 46, d.position + Vector3(0, 0.3, 0), {"spread": 75.0, "speed": [2.5, 8.0], "out": [1.0, 4.0], "round": 0.6, "high": d.tall() * 0.8, "fall": 14.0, "drag": 0.5, "life": [0.6, 1.2], "size": [0.10, 0.34], "spin": 2.4, "floor": d.position.y + 0.03, "colours": [Color(0.7, 0.92, 1.0), Color(0.9, 1.0, 1.0), Color(0.5, 0.78, 0.95)]})
-		lv.audio.play_at("hit1", d.position, 2.0, 1.7)
-		lv.hud.toast("Shattered!")
+	if has(d, "mud") and c.dmg >= 20.0:
+		_cure(d, "mud")
+		SliceBits.of(lv).throw("shard", 40, d.position + Vector3(0, 0.3, 0), {"spread": 75.0, "speed": [2.5, 7.0], "out": [1.0, 4.0], "round": 0.6, "high": 0.6, "fall": 14.0, "drag": 0.5, "life": [0.5, 1.0], "size": [0.06, 0.2], "spin": 2.4, "floor": d.position.y + 0.03, "colours": [Color(0.17, 0.10, 0.055), Color(0.25, 0.16, 0.09), Color(0.36, 0.42, 0.44)]})
+		lv.audio.play_at("hit1", d.position, 2.0, 0.7)
+		lv.hud.toast("Caught in the mud!")
 		for o in lv.demons.duplicate():
 			if is_instance_valid(o) and o != d and not o.dead and o.position.distance_to(d.position) < 3.2:
 				_blow(o, 16.0, d.position, 1.6)
@@ -772,7 +962,11 @@ func share(d: SliceDemon, c: Dictionary) -> float:
 
 # ------------------------------------------------------------------ every frame
 func tick(dt: float) -> void:
+	_age += dt
 	var real := dt / maxf(Engine.time_scale, 0.01)
+	_tick_sight()
+	if _after and not Input.is_action_pressed("s_attack") and not Input.is_action_pressed("s_heavy"):
+		_after = false
 	for k in wait:
 		wait[k] = maxf(0.0, wait[k] - real)
 	var raining: bool = lv.weather.now.get("rain", 0.0) > 0.4
@@ -796,9 +990,10 @@ func tick(dt: float) -> void:
 		for d in lv.demons:
 			if is_instance_valid(d) and not d.dead and d.position.distance_to(lv.hero.position) < 25.0:
 				ail(d, "wet", 1.0)
+	_tick_mud(dt)
 	for m in _made.duplicate():
 		m.t -= dt
-		if m.t <= 0.0 or m.ice and SliceCountry.WATER > m.box.y1 + 0.4:
+		if m.t <= 0.0 or m.leaf and SliceCountry.WATER > m.box.y1 + 0.4:
 			_unmake(m)
 	for q in _held.duplicate():
 		q.t -= dt

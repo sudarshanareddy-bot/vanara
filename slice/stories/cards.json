@@ -72,12 +72,13 @@
 		"shukafree",
 		"armlets",
 		"kingangada",
-		"sushena"
+		"sushena",
+		"chyavana"
 	],
 	"cards": {
 		"vanaras": {
 			"title": "The Vanaras",
-			"tag": "Valmiki",
+			"tag": "Valmiki's Ramayana",
 			"where": "Bala Kanda 17",
 			"picture": "council",
 			"view": [0.55, 0.188, 0.95],
@@ -85,7 +86,7 @@
 		},
 		"vali": {
 			"title": "Ravana Under His Arm",
-			"tag": "Valmiki",
+			"tag": "Valmiki's Ramayana",
 			"where": "Uttara Kanda 34",
 			"picture": "ravana",
 			"view": [0.4, 0.33, 0.8],
@@ -93,15 +94,15 @@
 		},
 		"scouts": {
 			"title": "Angada's Scouts",
-			"tag": "Valmiki",
+			"tag": "Valmiki's Ramayana",
 			"where": "Kishkindha Kanda 15",
 			"picture": "kishkindha",
 			"view": [0.86, 0.47, 0.34],
-			"text": "Angada's mother Tara was known for her wisdom. One day she told Vali: our son went into the forest, and his scouts told him that Rama and Lakshmana, two princes of Ayodhya, have come to Sugriva. She asked Vali to make peace.\n\nSo Angada and his scouts are in Valmiki. Chapala, Laghu and the fight for the grove are a side story, made up for this game."
+			"text": "Angada's mother Tara was known for her wisdom. One day she told Vali: our son went into the forest, and his scouts told him that Rama and Lakshmana, two princes of Ayodhya, have come to Sugriva. She asked Vali to make peace.\n\nSo Angada and his scouts are in Valmiki's Ramayana. Chapala, Laghu and the fight for the grove are a side story, made up for this game."
 		},
 		"jatayu": {
 			"title": "Jatayu",
-			"tag": "Valmiki",
+			"tag": "Valmiki's Ramayana",
 			"where": "Aranya Kanda 50 to 51 and 67 to 68",
 			"picture": "jatayu",
 			"view": [0.6, 0.642, 0.8],
@@ -109,7 +110,7 @@
 		},
 		"jewels": {
 			"title": "The Jewels on the Hill",
-			"tag": "Valmiki",
+			"tag": "Valmiki's Ramayana",
 			"where": "Aranya Kanda 54 and Kishkindha Kanda 6",
 			"picture": "ravana",
 			"view": [0.7, 0.245, 0.6],
@@ -117,7 +118,7 @@
 		},
 		"eight": {
 			"title": "The Eight Rakshasas",
-			"tag": "Valmiki",
+			"tag": "Valmiki's Ramayana",
 			"where": "Aranya Kanda 54",
 			"picture": "grove",
 			"view": [0.7, 0.63, 0.7],
@@ -133,7 +134,7 @@
 		},
 		"shuka": {
 			"title": "Shuka the Spy",
-			"tag": "Valmiki",
+			"tag": "Valmiki's Ramayana",
 			"where": "Yuddha Kanda 20 and 25",
 			"picture": "shuka",
 			"view": [0.72, 0.52, 0.5],
@@ -141,7 +142,7 @@
 		},
 		"dadhimukha": {
 			"title": "The Keeper of the Honey Grove",
-			"tag": "Valmiki",
+			"tag": "Valmiki's Ramayana",
 			"where": "Sundara Kanda 61 to 63",
 			"picture": "council",
 			"view": [0.4, 0.2, 0.6],
@@ -149,7 +150,7 @@
 		},
 		"angada": {
 			"title": "Angada in Lanka",
-			"tag": "Valmiki",
+			"tag": "Valmiki's Ramayana",
 			"where": "Yuddha Kanda 41",
 			"picture": "angada",
 			"view": [0.55, 0.163, 0.62],
@@ -157,7 +158,7 @@
 		},
 		"name": {
 			"title": "Shabari Waits for Rama",
-			"tag": "Valmiki",
+			"tag": "Valmiki's Ramayana",
 			"where": "Aranya Kanda 74",
 			"picture": "search",
 			"view": [0.5, 0.69, 0.98],
@@ -165,7 +166,7 @@
 		},
 		"mercy": {
 			"title": "Whom a Warrior Spares",
-			"tag": "Valmiki",
+			"tag": "Valmiki's Ramayana",
 			"where": "Yuddha Kanda 18 and 80",
 			"picture": "shuka",
 			"view": [0.66, 0.59, 0.72],
@@ -173,7 +174,7 @@
 		},
 		"trees": {
 			"title": "Armed with Trees",
-			"tag": "Valmiki",
+			"tag": "Valmiki's Ramayana",
 			"where": "Yuddha Kanda, the battles before Lanka",
 			"picture": "angada",
 			"view": [0.6, 0.14, 0.66],
@@ -181,7 +182,7 @@
 		},
 		"matanga": {
 			"title": "The Hill Vali Could Not Enter",
-			"tag": "Valmiki",
+			"tag": "Valmiki's Ramayana",
 			"where": "Kishkindha Kanda 11",
 			"picture": "council",
 			"view": [0.5, 0.5, 0.6],
@@ -189,7 +190,7 @@
 		},
 		"suryason": {
 			"title": "Son of the Sun",
-			"tag": "Valmiki",
+			"tag": "Valmiki's Ramayana",
 			"where": "Kishkindha Kanda and Uttara Kanda",
 			"picture": "hanuman",
 			"view": [0.4, 0.3, 0.6],
@@ -197,15 +198,15 @@
 		},
 		"tarawarns": {
 			"title": "Tara Knew",
-			"tag": "Valmiki",
+			"tag": "Valmiki's Ramayana",
 			"where": "Kishkindha Kanda 15",
 			"picture": "kishkindha",
 			"view": [0.5, 0.4, 0.6],
-			"text": "In Valmiki it is Tara who sees the danger. Angada's spies told him that Sugriva had made friends with two princes of Ayodhya, and he told his mother. She begs Vali to make peace.\n\nVali thanks her for her love, and goes. The poem calls her wise again and again; Vali's last words to Sugriva are to do whatever Tara says."
+			"text": "In Valmiki's Ramayana it is Tara who sees the danger. Angada's spies told him that Sugriva had made friends with two princes of Ayodhya, and he told his mother. She begs Vali to make peace.\n\nVali thanks her for her love, and goes. The poem calls her wise again and again; Vali's last words to Sugriva are to do whatever Tara says."
 		},
 		"fourwords": {
 			"title": "Four Things",
-			"tag": "Valmiki",
+			"tag": "Valmiki's Ramayana",
 			"where": "Kishkindha Kanda 22",
 			"picture": "kishkindha",
 			"view": [0.45, 0.5, 0.5],
@@ -213,7 +214,7 @@
 		},
 		"ramaanswer": {
 			"title": "Was It Just?",
-			"tag": "Valmiki",
+			"tag": "Valmiki's Ramayana",
 			"where": "Kishkindha Kanda 17 and 18",
 			"picture": "search",
 			"view": [0.5, 0.5, 0.6],
@@ -221,7 +222,7 @@
 		},
 		"pyre": {
 			"title": "The King's Pyre",
-			"tag": "Valmiki",
+			"tag": "Valmiki's Ramayana",
 			"where": "Kishkindha Kanda 25",
 			"picture": "kishkindha",
 			"view": [0.5, 0.5, 0.8],
@@ -229,7 +230,7 @@
 		},
 		"indravali": {
 			"title": "Indra's Grandson",
-			"tag": "Valmiki",
+			"tag": "Valmiki's Ramayana",
 			"where": "Kishkindha Kanda 11 and 22",
 			"picture": "council",
 			"view": [0.5, 0.35, 0.5],
@@ -237,7 +238,7 @@
 		},
 		"rains": {
 			"title": "Rama Waits Out the Rain",
-			"tag": "Valmiki",
+			"tag": "Valmiki's Ramayana",
 			"where": "Kishkindha Kanda 27 and 28",
 			"picture": "search",
 			"view": [0.4, 0.5, 0.6],
@@ -249,11 +250,11 @@
 			"where": "Adhyatma Ramayana, Yuddha Kanda",
 			"picture": "shuka",
 			"view": [0.72, 0.52, 0.5],
-			"text": "In Valmiki, Shuka is Ravana's messenger and spy. A later book, the Adhyatma Ramayana, tells what he was before: a gentle sage in the forest, a friend of the gods. A rakshasa tricked him, a curse fell on him, and he had to live as a rakshasa himself until he met Rama.\n\nThis game follows him along that road."
+			"text": "In Valmiki's Ramayana, Shuka is Ravana's messenger and spy. A later book, the Adhyatma Ramayana, tells what he was before: a gentle sage in the forest, a friend of the gods. A rakshasa tricked him, a curse fell on him, and he had to live as a rakshasa himself until he met Rama.\n\nThis game follows him along that road."
 		},
 		"tribes": {
 			"title": "An Army of Every Colour",
-			"tag": "Valmiki",
+			"tag": "Valmiki's Ramayana",
 			"where": "Kishkindha Kanda 37 and 39",
 			"picture": "council",
 			"view": [0.5, 0.55, 0.7],
@@ -261,7 +262,7 @@
 		},
 		"vayuson": {
 			"title": "Son of the Wind",
-			"tag": "Valmiki",
+			"tag": "Valmiki's Ramayana",
 			"where": "Kishkindha Kanda 66",
 			"picture": "hanuman",
 			"view": [0.5, 0.5, 0.6],
@@ -277,7 +278,7 @@
 		},
 		"ring": {
 			"title": "The Ring",
-			"tag": "Valmiki",
+			"tag": "Valmiki's Ramayana",
 			"where": "Kishkindha Kanda 44",
 			"picture": "hanuman",
 			"view": [0.45, 0.5, 0.5],
@@ -285,7 +286,7 @@
 		},
 		"kandu": {
 			"title": "Kandu's Curse",
-			"tag": "Valmiki",
+			"tag": "Valmiki's Ramayana",
 			"where": "Kishkindha Kanda 48",
 			"picture": "search",
 			"view": [0.3, 0.5, 0.6],
@@ -293,7 +294,7 @@
 		},
 		"asura": {
 			"title": "The Wrong Enemy",
-			"tag": "Valmiki",
+			"tag": "Valmiki's Ramayana",
 			"where": "Kishkindha Kanda 48",
 			"picture": "ravana",
 			"view": [0.4, 0.4, 0.6],
@@ -301,7 +302,7 @@
 		},
 		"rikshabila": {
 			"title": "The Bear's Hole",
-			"tag": "Valmiki",
+			"tag": "Valmiki's Ramayana",
 			"where": "Kishkindha Kanda 50",
 			"picture": "hanuman",
 			"view": [0.5, 0.5, 0.7],
@@ -309,7 +310,7 @@
 		},
 		"ashvins": {
 			"title": "Two Pairs of Twins",
-			"tag": "Valmiki",
+			"tag": "Valmiki's Ramayana",
 			"where": "Bala Kanda 17",
 			"picture": "council",
 			"view": [0.4, 0.5, 0.6],
@@ -317,7 +318,7 @@
 		},
 		"maya": {
 			"title": "Maya the Builder",
-			"tag": "Valmiki",
+			"tag": "Valmiki's Ramayana",
 			"where": "Kishkindha Kanda 51",
 			"picture": "kishkindha",
 			"view": [0.5, 0.4, 0.7],
@@ -325,7 +326,7 @@
 		},
 		"svayamprabha": {
 			"title": "Svayamprabha",
-			"tag": "Valmiki",
+			"tag": "Valmiki's Ramayana",
 			"where": "Kishkindha Kanda 51 and 52",
 			"picture": "search",
 			"view": [0.6, 0.5, 0.5],
@@ -333,7 +334,7 @@
 		},
 		"mayadeath": {
 			"title": "The Thunderbolt",
-			"tag": "Valmiki",
+			"tag": "Valmiki's Ramayana",
 			"where": "Kishkindha Kanda 51",
 			"picture": "council",
 			"view": [0.5, 0.3, 0.5],
@@ -341,7 +342,7 @@
 		},
 		"fasting": {
 			"title": "Angada Sits Down",
-			"tag": "Valmiki",
+			"tag": "Valmiki's Ramayana",
 			"where": "Kishkindha Kanda 53 to 55",
 			"picture": "angada",
 			"view": [0.5, 0.5, 0.6],
@@ -349,7 +350,7 @@
 		},
 		"sampati": {
 			"title": "Wings Near the Sun",
-			"tag": "Valmiki",
+			"tag": "Valmiki's Ramayana",
 			"where": "Kishkindha Kanda 58 to 63",
 			"picture": "jatayu",
 			"view": [0.6, 0.5, 0.7],
@@ -357,7 +358,7 @@
 		},
 		"howfar": {
 			"title": "How Far Can You Leap?",
-			"tag": "Valmiki",
+			"tag": "Valmiki's Ramayana",
 			"where": "Kishkindha Kanda 65",
 			"picture": "council",
 			"view": [0.5, 0.5, 0.8],
@@ -365,7 +366,7 @@
 		},
 		"root": {
 			"title": "The Root of the Tree",
-			"tag": "Valmiki",
+			"tag": "Valmiki's Ramayana",
 			"where": "Kishkindha Kanda 65 and 66",
 			"picture": "hanuman",
 			"view": [0.5, 0.5, 0.6],
@@ -373,15 +374,15 @@
 		},
 		"mahendra": {
 			"title": "The Mountain That Groaned",
-			"tag": "Valmiki",
+			"tag": "Valmiki's Ramayana",
 			"where": "Sundara Kanda 1",
 			"picture": "hanuman",
 			"view": [0.5, 0.5, 0.6],
-			"text": "Before his great leap Hanuman pressed down on Mount Mahendra with his feet. Water burst from the rock, the trees dropped all their flowers, and snakes came spitting fire out of their holes. The hermits and heavenly singers who lived there fled into the sky.\n\nThe rescue in this level is ours. In Valmiki the hermits are quite able to fly."
+			"text": "Before his great leap Hanuman pressed down on Mount Mahendra with his feet. Water burst from the rock, the trees dropped all their flowers, and snakes came spitting fire out of their holes. The hermits and heavenly singers who lived there fled into the sky.\n\nThe rescue in this level is ours. In Valmiki's Ramayana the hermits are quite able to fly."
 		},
 		"waiting": {
 			"title": "Vali's Last Advice",
-			"tag": "Valmiki",
+			"tag": "Valmiki's Ramayana",
 			"where": "Kishkindha Kanda 22",
 			"picture": "angada",
 			"view": [0.5, 0.45, 0.6],
@@ -389,15 +390,15 @@
 		},
 		"varuna": {
 			"title": "Tara's Grandfather",
-			"tag": "Valmiki",
+			"tag": "Valmiki's Ramayana",
 			"where": "Bala Kanda 17",
 			"picture": "council",
 			"view": [0.4, 0.5, 0.5],
-			"text": "The gods sent sons among the vanaras. Varuna, lord of waters, was the father of Sushena, the healer. Sushena's daughter was Tara, Angada's mother.\n\nSo Angada has Indra for a grandfather on one side and Varuna for a great-grandfather on the other."
+			"text": "The gods sent sons among the vanaras. Varuna, lord of rain, was the father of Sushena, the healer. Sushena's daughter was Tara, Angada's mother.\n\nSo Angada has Indra for a grandfather on one side and Varuna for a great-grandfather on the other."
 		},
 		"simhika": {
 			"title": "She Who Catches Shadows",
-			"tag": "Valmiki",
+			"tag": "Valmiki's Ramayana",
 			"where": "Sundara Kanda 1",
 			"picture": "hanuman",
 			"view": [0.6, 0.6, 0.5],
@@ -405,7 +406,7 @@
 		},
 		"madhuvana": {
 			"title": "The Honey Grove",
-			"tag": "Valmiki",
+			"tag": "Valmiki's Ramayana",
 			"where": "Sundara Kanda 61 to 63",
 			"picture": "grove",
 			"view": [0.5, 0.5, 0.7],
@@ -413,7 +414,7 @@
 		},
 		"envoy": {
 			"title": "No Envoy, but a Spy",
-			"tag": "Valmiki",
+			"tag": "Valmiki's Ramayana",
 			"where": "Yuddha Kanda 20 and 24",
 			"picture": "shuka",
 			"view": [0.5, 0.5, 0.6],
@@ -428,16 +429,16 @@
 			"text": "Shuka, the story goes, was a forest sage. The rakshasa Vajradamshtra hated him. When the sage Agastya came to eat, the rakshasa took on a false shape and had meat put into the food. Agastya cursed his host to become a rakshasa, and then, learning the truth, set an end to it: when he had seen Rama and spoken well of him to Ravana, he would be free."
 		},
 		"ocean": {
-			"title": "The Ocean Speaks",
-			"tag": "Valmiki",
+			"title": "Saagara, the Ocean, Speaks",
+			"tag": "Valmiki's Ramayana",
 			"where": "Yuddha Kanda 21 and 22",
 			"picture": "council",
 			"view": [0.4, 0.5, 0.6],
-			"text": "For three nights Rama waits on a bed of grass. Then he strings his bow, and the sea begins to smoke and boil. The Ocean himself rises, dark as a beryl, wearing red garlands and jewels. It is my nature, he says, to be deep and not to be crossed.\n\nHe tells Rama about Nala, son of Vishvakarma, who has his father's gift, and promises to bear what Nala builds. Nala says modestly that it is all true, but that nobody had asked him."
+			"text": "For three nights Rama waits on a bed of grass. Then he strings his bow, and the sea begins to smoke and boil. Saagara, the Ocean himself, rises, dark as a beryl, wearing red garlands and jewels. It is my nature, he says, to be deep and not to be crossed.\n\nHe tells Rama about Nala, son of Vishvakarma, who has his father's gift, and promises to bear what Nala builds. Nala says modestly that it is all true, but that nobody had asked him."
 		},
 		"quarrying": {
 			"title": "Trees and Mountain Tops",
-			"tag": "Valmiki",
+			"tag": "Valmiki's Ramayana",
 			"where": "Yuddha Kanda 22",
 			"picture": "kishkindha",
 			"view": [0.5, 0.5, 0.7],
@@ -445,7 +446,7 @@
 		},
 		"vishvakarma": {
 			"title": "The Builder of the Gods",
-			"tag": "Valmiki",
+			"tag": "Valmiki's Ramayana",
 			"where": "Yuddha Kanda 22 and Bala Kanda 17",
 			"picture": "council",
 			"view": [0.6, 0.5, 0.5],
@@ -454,10 +455,10 @@
 		"floating": {
 			"title": "Stones That Float",
 			"tag": "Later tradition",
-			"where": "The Ocean's promise, and Rama's name",
+			"where": "Saagara's promise, and Rama's name",
 			"picture": "search",
 			"view": [0.5, 0.5, 0.7],
-			"text": "In Valmiki the bridge holds because the Ocean promised to bear it, and because Nala is a master of his craft. Later tradition tells it with more tenderness: the stones floated because Rama's name was written on every one of them.\n\nPeople still write the name on bricks and stones today. Both stories are about the same thing. A stone alone sinks."
+			"text": "In Valmiki's Ramayana the bridge holds because Saagara, the Ocean, promised to bear it, and because Nala is a master of his craft. Later tradition tells it with more tenderness: the stones floated because Rama's name was written on every one of them.\n\nPeople still write the name on bricks and stones today. Both stories are about the same thing. A stone alone sinks."
 		},
 		"squirrel": {
 			"title": "The Squirrel's Stripes",
@@ -473,11 +474,11 @@
 			"where": "Indian art and temple carving",
 			"picture": "ravana",
 			"view": [0.5, 0.6, 0.5],
-			"text": "The makara is part crocodile, part elephant, part fish. Varuna rides one, and so does the river goddess Ganga. You can find it carved over the doors of temples all over India, with garlands pouring out of its mouth.\n\nThis makara, and its rescue, are ours. In Valmiki the Ocean keeps his promise and sends nobody against the bridge."
+			"text": "The makara is part crocodile, part elephant, part fish. Varuna rides one, and so does the river goddess Ganga. You can find it carved over the doors of temples all over India, with garlands pouring out of its mouth.\n\nThis makara, and its rescue, are ours. In Valmiki's Ramayana the Ocean keeps his promise and sends nobody against the bridge."
 		},
 		"fivedays": {
 			"title": "Five Days",
-			"tag": "Valmiki",
+			"tag": "Valmiki's Ramayana",
 			"where": "Yuddha Kanda 22",
 			"picture": "search",
 			"view": [0.5, 0.45, 0.8],
@@ -485,7 +486,7 @@
 		},
 		"message": {
 			"title": "The Last Envoy",
-			"tag": "Valmiki",
+			"tag": "Valmiki's Ramayana",
 			"where": "Yuddha Kanda 41",
 			"picture": "ravana",
 			"view": [0.45, 0.4, 0.5],
@@ -501,7 +502,7 @@
 		},
 		"peak": {
 			"title": "The Roof of the Palace",
-			"tag": "Valmiki",
+			"tag": "Valmiki's Ramayana",
 			"where": "Yuddha Kanda 41",
 			"picture": "angada",
 			"view": [0.5, 0.4, 0.5],
@@ -509,7 +510,7 @@
 		},
 		"firstnight": {
 			"title": "The Night Battle",
-			"tag": "Valmiki",
+			"tag": "Valmiki's Ramayana",
 			"where": "Yuddha Kanda 43 and 44",
 			"picture": "angada",
 			"view": [0.5, 0.5, 0.6],
@@ -517,7 +518,7 @@
 		},
 		"nagapasha": {
 			"title": "The Serpent Arrows",
-			"tag": "Valmiki",
+			"tag": "Valmiki's Ramayana",
 			"where": "Yuddha Kanda 44 to 46",
 			"picture": "search",
 			"view": [0.5, 0.6, 0.6],
@@ -525,7 +526,7 @@
 		},
 		"garuda": {
 			"title": "The Friend from the Sky",
-			"tag": "Valmiki",
+			"tag": "Valmiki's Ramayana",
 			"where": "Yuddha Kanda 50",
 			"picture": "jatayu",
 			"view": [0.5, 0.4, 0.7],
@@ -533,7 +534,7 @@
 		},
 		"vajra": {
 			"title": "The Diamond Teeth",
-			"tag": "Valmiki",
+			"tag": "Valmiki's Ramayana",
 			"where": "Yuddha Kanda 53 and 54",
 			"picture": "angada",
 			"view": [0.55, 0.5, 0.5],
@@ -541,7 +542,7 @@
 		},
 		"rally": {
 			"title": "\"Have You Forgotten Who You Are?\"",
-			"tag": "Valmiki",
+			"tag": "Valmiki's Ramayana",
 			"where": "Yuddha Kanda 66",
 			"picture": "council",
 			"view": [0.5, 0.5, 0.7],
@@ -549,7 +550,7 @@
 		},
 		"kumbha": {
 			"title": "The One Who Stayed",
-			"tag": "Valmiki",
+			"tag": "Valmiki's Ramayana",
 			"where": "Yuddha Kanda 63 and 67",
 			"picture": "ravana",
 			"view": [0.4, 0.5, 0.6],
@@ -557,7 +558,7 @@
 		},
 		"narantaka": {
 			"title": "Throw It at Me",
-			"tag": "Valmiki",
+			"tag": "Valmiki's Ramayana",
 			"where": "Yuddha Kanda 69",
 			"picture": "angada",
 			"view": [0.5, 0.45, 0.5],
@@ -565,7 +566,7 @@
 		},
 		"falsesita": {
 			"title": "The Death of Maya-Sita",
-			"tag": "Valmiki",
+			"tag": "Valmiki's Ramayana",
 			"where": "Yuddha Kanda 81 to 84",
 			"picture": "search",
 			"view": [0.5, 0.5, 0.6],
@@ -573,7 +574,7 @@
 		},
 		"indrajit": {
 			"title": "The Conqueror of Indra",
-			"tag": "Valmiki",
+			"tag": "Valmiki's Ramayana",
 			"where": "Yuddha Kanda 84 to 90",
 			"picture": "council",
 			"view": [0.5, 0.5, 0.6],
@@ -581,7 +582,7 @@
 		},
 		"mahaparshva": {
 			"title": "The Last Duel at the Gate",
-			"tag": "Valmiki",
+			"tag": "Valmiki's Ramayana",
 			"where": "Yuddha Kanda 98",
 			"picture": "angada",
 			"view": [0.5, 0.45, 0.5],
@@ -589,7 +590,7 @@
 		},
 		"hymn": {
 			"title": "The Heart of the Sun",
-			"tag": "Valmiki",
+			"tag": "Valmiki's Ramayana",
 			"where": "Yuddha Kanda 105",
 			"picture": "council",
 			"view": [0.5, 0.3, 0.6],
@@ -597,7 +598,7 @@
 		},
 		"ravanafalls": {
 			"title": "The Arrow That Came Back",
-			"tag": "Valmiki",
+			"tag": "Valmiki's Ramayana",
 			"where": "Yuddha Kanda 107 and 108",
 			"picture": "ravana",
 			"view": [0.45, 0.4, 0.5],
@@ -605,7 +606,7 @@
 		},
 		"boon": {
 			"title": "Indra's Gift",
-			"tag": "Valmiki",
+			"tag": "Valmiki's Ramayana",
 			"where": "Yuddha Kanda 120",
 			"picture": "grove",
 			"view": [0.5, 0.45, 0.7],
@@ -613,7 +614,7 @@
 		},
 		"pushpaka": {
 			"title": "The Flying Chariot",
-			"tag": "Valmiki",
+			"tag": "Valmiki's Ramayana",
 			"where": "Uttara Kanda 15",
 			"picture": "council",
 			"view": [0.5, 0.35, 0.5],
@@ -629,7 +630,7 @@
 		},
 		"armlets": {
 			"title": "Angada's Angadas",
-			"tag": "Valmiki",
+			"tag": "Valmiki's Ramayana",
 			"where": "Yuddha Kanda 128",
 			"picture": "council",
 			"view": [0.5, 0.5, 0.55],
@@ -637,7 +638,7 @@
 		},
 		"kingangada": {
 			"title": "What Came After",
-			"tag": "Valmiki",
+			"tag": "Valmiki's Ramayana",
 			"where": "Uttara Kanda 108",
 			"picture": "kishkindha",
 			"view": [0.5, 0.45, 0.8],
@@ -645,11 +646,19 @@
 		},
 		"sushena": {
 			"title": "The Physician of the Vanaras",
-			"tag": "Valmiki",
+			"tag": "Valmiki's Ramayana",
 			"where": "Yuddha Kanda 74 and 101",
 			"picture": "grove",
 			"view": [0.5, 0.5, 0.6],
 			"text": "Sushena, father of Queen Tara, is the healer of the vanara host. When Lakshmana lies as if dead on the field of Lanka, it is Sushena who feels that life has not left him, and who names the herbs that Hanuman must bring from the northern mountain.\n\nNeem, turmeric, honey and the sap of the banyan are still used in Ayurveda, India's old science of life."
+		},
+		"chyavana": {
+			"title": "The Old Man Made Young",
+			"tag": "Later tradition",
+			"where": "Rigveda 1.116 and Mahabharata, Vana Parva",
+			"picture": "kishkindha",
+			"view": [0.5, 0.5, 0.6],
+			"text": "The Ashvins are the healers of the gods, twins who ride out before the dawn. The oldest hymns of India thank them for making the old sage Chyavana young again.\n\nThe Mahabharata tells the story whole: his young wife Sukanya had to tell her husband from the twins, for when they rose from the lake all three looked the same."
 		}
 	}
 }

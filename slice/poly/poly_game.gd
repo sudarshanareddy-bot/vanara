@@ -105,13 +105,15 @@ static func embody(v: SliceVanara) -> bool:
 	v.skel = SliceActor._find(v.model, "Skeleton3D")
 	v.anim = AnimationPlayer.new()
 	v.model.add_child(v.anim)
-	v.anim.add_animation_library("", AngadaLook.clips(v.skel))
+	var own := v.take_manner(SliceManners.called(who, String(c["is"])))
 	var file: String = c.body
 	var body := PolyAngada.body(v.skel, "res://slice/poly/cast/%s.json" % file)
 	body.set_meta("dressed", true)
 	v.meshes.append(body)
-	if not v is SliceAlly: # who only stands and talks has a bearing of his own
+	if not v is SliceAlly and not own: # who only stands and talks has a bearing of his own
 		PolyStance.take(v.skel, String(c["is"]), v.anim)
+	if own and not v is SliceAlly and SliceManners.HOLDS.has(c["is"]):
+		SliceRakshasa.hold(v.skel, PolyArms.make(SliceManners.HOLDS[c["is"]]), "R", 1.0)
 	PolySway.give(v.skel)
 	v.eyes = SliceLookMod.new()
 	v.skel.add_child(v.eyes)

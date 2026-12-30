@@ -26,8 +26,132 @@ func run(tests: Node, level: SliceLevel) -> void:
 	await _seen_kill()
 	await _swing()
 	await _dodge_out()
+	await _parry()
+	await _parry_kinds()
 	await _on_a_head()
 	await _kinds()
+
+
+## A blow met in time is turned aside; the answer bites; held, the button blocks; each difficulty has its own room.
+func _parry() -> void:
+	SliceDemon.doubles = 0.0
+	for q in [[1, "clean", 0.15], [1, "met", 0.4], [1, "late", -0.06], [1, "tapped too early", 0.56], [1, "held", 0.56], [1, "none", -9.0], [0, "met", 0.6], [0, "none", -9.0], [2, "clean", 0.08], [2, "tapped too early", 0.4], [2, "none", -9.0]]:
+		SliceDifficulty.level = q[0]
+		var on: String = SliceDifficulty.KINDS[q[0]].name + ", " + q[1]
+		await _stand()
+		h.parry = SliceParry.new(h)
+		var d := _foe(Vector3(0, 0, 4.7))
+		h.facing = 0.0
+		d.cd = 0.0
+		var asked := false
+		var struck := -1.0
+		var least := h.hp ## a health petal of a slain one may mend him right after
+		for i in 240:
+			await t.get_tree().process_frame
+			least = minf(least, h.hp)
+			if struck >= 0.0:
+				struck += 1.0 / 60.0
+			elif d.state == "strike":
+				struck = 0.0
+			if not asked and (d.state == "windup" and d._windup() - d.st_t <= q[2] or q[2] < 0.0 and struck >= -q[2]):
+				asked = true
+				Input.action_press("s_parry")
+				h.parry.press()
+				if q[1] != "held":
+					Input.action_release("s_parry")
+			if d.state in ["opened", "recover"]:
+				break
+		Input.action_release("s_parry")
+		var lost := h.max_hp - (h.hp if q[1] == "late" else least)
+		var whole: float = d.dmg * SliceDifficulty.of("hurts")
+		match q[1]:
+			"clean", "met", "late":
+				t._check(d.state == "opened" and lost < 0.01, "%s: the blow is turned aside (%s, lost %.1f)" % [on, d.state, lost])
+				if q[1] != "late":
+					t._check(h.parry.clean == (q[1] == "clean") and (h._stunned() == d) == (q[1] == "clean"), "%s: only a clean one opens him to a finisher" % on)
+				var was := d.hp
+				await _press("s_attack")
+				await _wait(0.9)
+				t._check(was - d.hp > 19.0 * 1.4 / SliceDifficulty.of("endure"), "%s: the answer bites (%.0f)" % [on, was - d.hp])
+			"held":
+				t._check(d.state != "opened" and lost > 0.0 and lost < whole * 0.4, "%s: he blocks it (%.1f of %.1f)" % [on, lost, whole])
+				await _wait(0.6)
+				t._check(not h.parry.waiting() and h.anim.speed_scale > 0.0, "and his guard comes down when the button is let go")
+			_:
+				t._check(d.state != "opened" and absf(lost - whole) < 0.6, "%s: it hits him (%.1f of %.1f)" % [on, lost, whole])
+	SliceDifficulty.level = 1
+	# a slam cannot be parried
+	await _stand()
+	var s := _foe(Vector3(0, 0, 4.7))
+	s.move_name = "slam"
+	t._check(not s.parries(), "a slam gives no glint and cannot be parried")
+
+
+## Presses just before each blow of this one lands, until it has ended.
+func _meet_all(d: SliceDemon, secs := 4.0) -> void:
+	for i in int(secs * 60):
+		await t.get_tree().process_frame
+		if d.state == "windup" and d._windup() - d.st_t <= 0.12 and not h.parry.waiting():
+			h.parry.press()
+		if d.state in ["opened", "launched"] or d.state == "recover":
+			return
+
+
+## What a parry does to each kind.
+func _parry_kinds() -> void:
+	await _stand()
+	SliceDemon.doubles = 1.0
+	h.parry = SliceParry.new(h)
+	var d := _foe(Vector3(0, 0, 4.7))
+	d.cd = 0.0
+	await _meet_all(d)
+	t._check(d.state == "opened" and h.parry.count == 2, "a warrior strikes twice, and opens after the second parry (%s, %d)" % [d.state, h.parry.count])
+	SliceDemon.doubles = 0.0
+	for kind in ["scout", "bruiser"]:
+		await _stand()
+		h.parry = SliceParry.new(h)
+		var by := _foe(Vector3(1.4, 0, 5.4))
+		by.cd = 99.0
+		d = lv._spawn(kind, Vector3(0, 0, 5.0), "test", false)
+		d.visible = true
+		d.state = "chase"
+		d.cd = 0.0
+		for i in 8: # a big one may choose the slam, which cannot be parried
+			await _meet_all(d)
+			if d.state in ["opened", "launched"]:
+				break
+			h.hp = h.max_hp
+			await _wait(0.5)
+		t._check(d.state == ("launched" if kind == "scout" else "opened"), "a parried %s is %s" % [kind, d.state])
+		if kind == "bruiser":
+			t._check(by.hp < by.max_hp, "and his weapon flies into the one beside him")
+	await _stand()
+	d = _foe(Vector3(0, 0, 12.0))
+	d.cd = 99.0
+	d.state = "stunned"
+	for how in ["arrow", "stone", "fire"]:
+		h.parry = SliceParry.new(h)
+		h.hp = h.max_hp
+		var was := d.hp
+		var from := d.position + Vector3(0, 1.4, -0.8)
+		match how:
+			"arrow": lv.loose_arrow(from, h.position + Vector3(0, 0.95, 0), 11.0)
+			"stone": lv.throw_stone(from, h.position + Vector3(0, 0.95, 0), 11.0)
+			"fire": lv.spawn_bolt(from, h.position + Vector3(0, 0.95, 0), 11.0)
+		h.parry.press()
+		for i in 150:
+			await t.get_tree().process_frame
+			if d.state != "stunned" and d.hp < was:
+				break
+		if how == "fire":
+			t._check(h.parry.count == 0, "a sorcerer's fire cannot be parried")
+		else:
+			t._check(h.parry.count == 1 and h.hp == h.max_hp and d.hp < was, "a parried %s flies back and hits (%.0f)" % [how, was - d.hp])
+		await _wait(1.0)
+		d.position = Vector3(0, lv.height_at(0, 12), 12.0)
+		d.state = "stunned"
+		d.st_t = 0.0
+	SliceDemon.doubles = 0.3
 
 
 ## He comes down on somebody's head: he slides off beside him at once.
@@ -337,7 +461,7 @@ func _dodge_out() -> void:
 
 ## Every kind of rakshasa comes for him in his own way, and lands his blow.
 func _kinds() -> void:
-	for k in ["grunt", "scout", "bruiser", "archer", "spy"]:
+	for k in ["grunt", "scout", "bruiser", "archer", "spy", "captain", "stalker"]:
 		await _stand()
 		var d := _foe(Vector3(0, 0, 11), 500.0)
 		d.queue_free()

@@ -1,0 +1,3607 @@
+{
+ "format": 1,
+ "id": "rw_forbidden_hill",
+ "name": "The Forbidden Hill",
+ "kicker": "CHAPTER ONE",
+ "chapter": 1,
+ "number": 6,
+ "intro": "Before dawn, at the foot of the one hill where King Vali cannot go.",
+ "source": "Valmiki's Ramayana, Kishkindha Kanda 6, 11 and 12, and a side story",
+ "goal": "Climb the hill",
+ "seed": 106,
+ "mix": false,
+ "realm": "hills",
+ "land_look": {
+  "water": "none"
+ },
+ "start": [
+  0,
+  -4
+ ],
+ "land": {
+  "middle": [
+   40,
+   134
+  ],
+  "half": [
+   72,
+   154
+  ]
+ },
+ "sky": {
+  "time": "before_dawn",
+  "weather": "mist",
+  "changes": [
+   {
+    "after": "cutters",
+    "time": "first_light",
+    "weather": "mist"
+   },
+   {
+    "after": "pass",
+    "time": "sunrise",
+    "weather": "clear"
+   }
+  ]
+ },
+ "trail": [
+  [
+   0,
+   0,
+   4,
+   16,
+   1.8
+  ],
+  [
+   4,
+   16,
+   16,
+   36,
+   1.8
+  ],
+  [
+   16,
+   36,
+   34,
+   62,
+   1.8
+  ],
+  [
+   34,
+   62,
+   46,
+   82,
+   1.8
+  ],
+  [
+   46,
+   82,
+   53,
+   92,
+   1.8
+  ],
+  [
+   71,
+   114,
+   84,
+   128,
+   1.8
+  ],
+  [
+   84,
+   128,
+   83,
+   150,
+   1.8
+  ],
+  [
+   83,
+   150,
+   68,
+   168,
+   1.8
+  ],
+  [
+   68,
+   168,
+   54,
+   184,
+   1.8
+  ],
+  [
+   54,
+   184,
+   46,
+   197,
+   1.8
+  ],
+  [
+   46,
+   211,
+   46,
+   227,
+   1.8
+  ],
+  [
+   46,
+   227,
+   40,
+   248,
+   1.8
+  ],
+  [
+   40,
+   248,
+   34,
+   262,
+   1.8
+  ]
+ ],
+ "country": {
+  "hills": 1.0
+ },
+ "mounts": [
+  {
+   "at": [
+    34,
+    62
+   ],
+   "wide": 46,
+   "high": 12,
+   "flat": 18,
+   "step": 6,
+   "slick": true,
+   "until": [
+    "camp:boss"
+   ]
+  },
+  {
+   "at": [
+    46,
+    82
+   ],
+   "to": [
+    84,
+    132
+   ],
+   "wide": 44,
+   "high": 20,
+   "flat": 14,
+   "step": 7,
+   "slick": true,
+   "until": [
+    "camp:boss"
+   ]
+  },
+  {
+   "at": [
+    80,
+    152
+   ],
+   "to": [
+    50,
+    190
+   ],
+   "wide": 60,
+   "high": 40,
+   "flat": 10,
+   "step": 8,
+   "slick": true,
+   "until": [
+    "camp:boss"
+   ]
+  },
+  {
+   "at": [
+    44,
+    226
+   ],
+   "to": [
+    30,
+    262
+   ],
+   "wide": 64,
+   "high": 66,
+   "flat": 22,
+   "step": 9,
+   "slick": true,
+   "until": [
+    "camp:boss"
+   ]
+  },
+  {
+   "at": [
+    -26,
+    264
+   ],
+   "to": [
+    -24,
+    250
+   ],
+   "wide": 26,
+   "high": 92,
+   "flat": 4,
+   "step": 9,
+   "rough": 1.4,
+   "slick": true,
+   "until": [
+    "camp:boss"
+   ]
+  },
+  {
+   "at": [
+    95,
+    175
+   ],
+   "to": [
+    90,
+    215
+   ],
+   "wide": 40,
+   "high": 62,
+   "flat": 6,
+   "step": 9,
+   "rough": 1.4,
+   "slick": true,
+   "until": [
+    "camp:boss"
+   ]
+  },
+  {
+   "at": [
+    60,
+    73.5
+   ],
+   "to": [
+    130,
+    25
+   ],
+   "wide": 12,
+   "high": 40,
+   "flat": 6,
+   "step": 0,
+   "rough": 0.4,
+   "slick": true,
+   "until": [
+    "camp:boss"
+   ]
+  },
+  {
+   "at": [
+    34.5,
+    91.5
+   ],
+   "to": [
+    -52,
+    152
+   ],
+   "wide": 12,
+   "high": 40,
+   "flat": 6,
+   "step": 0,
+   "rough": 0.4,
+   "slick": true,
+   "until": [
+    "camp:boss"
+   ]
+  },
+  {
+   "at": [
+    36,
+    124
+   ],
+   "to": [
+    88,
+    80
+   ],
+   "wide": 15,
+   "high": -20,
+   "flat": 7,
+   "step": 0,
+   "slick": true,
+   "until": [
+    "camp:boss"
+   ]
+  }
+ ],
+ "climbs": [
+  {
+   "way": [
+    [
+     0,
+     0,
+     0.5,
+     6
+    ],
+    [
+     4,
+     16,
+     2,
+     8
+    ],
+    [
+     16,
+     36,
+     8,
+     11
+    ],
+    [
+     34,
+     62,
+     12,
+     15
+    ],
+    [
+     46,
+     82,
+     14,
+     5
+    ],
+    [
+     53,
+     92,
+     16,
+     6
+    ]
+   ],
+   "bank": 2.5
+  },
+  {
+   "way": [
+    [
+     71,
+     114,
+     20,
+     6
+    ],
+    [
+     84,
+     128,
+     22,
+     16
+    ],
+    [
+     83,
+     150,
+     27,
+     5.5
+    ],
+    [
+     68,
+     168,
+     36,
+     5.5
+    ],
+    [
+     54,
+     184,
+     44,
+     6
+    ],
+    [
+     46,
+     197,
+     46,
+     8
+    ]
+   ],
+   "bank": 2.5
+  },
+  {
+   "way": [
+    [
+     46,
+     211,
+     66,
+     11
+    ],
+    [
+     46,
+     227,
+     66,
+     18
+    ],
+    [
+     40,
+     248,
+     68,
+     6
+    ],
+    [
+     34,
+     262,
+     72,
+     12
+    ]
+   ],
+   "bank": 2.5
+  },
+  {
+   "way": [
+    [
+     34,
+     262,
+     72,
+     12
+    ],
+    [
+     18,
+     260.5,
+     72,
+     7
+    ],
+    [
+     -6,
+     260.5,
+     72,
+     7
+    ]
+   ],
+   "bank": 2.5
+  }
+ ],
+ "trees": [
+  [
+   "k_mango",
+   6,
+   11,
+   8.5
+  ],
+  [
+   "k_peepal",
+   1.5,
+   21,
+   9
+  ],
+  [
+   "k_mango",
+   17,
+   24,
+   9
+  ],
+  [
+   "k_mango",
+   18,
+   32,
+   9
+  ],
+  [
+   "k_banyan",
+   26,
+   25,
+   9.5
+  ],
+  [
+   "k_mango",
+   28,
+   35,
+   9
+  ],
+  [
+   "k_peepal",
+   39.5,
+   36,
+   9.5
+  ],
+  [
+   "k_mango",
+   36,
+   44,
+   9
+  ],
+  [
+   "k_mango",
+   27,
+   46,
+   9
+  ],
+  [
+   "k_mango",
+   21,
+   39,
+   8.5
+  ],
+  [
+   "k_peepal",
+   17,
+   48,
+   9
+  ],
+  [
+   "k_mango",
+   9,
+   44,
+   9
+  ],
+  [
+   "k_mango",
+   8,
+   35,
+   8.5
+  ],
+  [
+   "k_banyan",
+   4,
+   28,
+   9
+  ],
+  [
+   "k_mango",
+   18,
+   57,
+   8.5
+  ],
+  [
+   "k_peepal",
+   47,
+   67,
+   9
+  ],
+  [
+   "k_mango",
+   73.4,
+   111.8,
+   8.0
+  ],
+  [
+   "k_mango",
+   88.2,
+   143.1,
+   9.875
+  ]
+ ],
+ "epilogue": {
+  "at": [
+   34.0,
+   264.5
+  ],
+  "turn": 90,
+  "cast": {
+   "hide": {
+    "look": "thing:hiding_rock",
+    "at": [
+     0.4,
+     5.2
+    ]
+   },
+   "sugriva": {
+    "look": "king",
+    "at": [
+     -0.8,
+     0
+    ],
+    "face": [
+     4,
+     0
+    ]
+   },
+   "rama": {
+    "look": "prince",
+    "at": [
+     0.8,
+     0
+    ],
+    "face": [
+     -4,
+     0
+    ],
+    "bow": true,
+    "unarmed": true
+   },
+   "lakshmana": {
+    "look": "prince",
+    "at": [
+     2.2,
+     -1.1
+    ],
+    "face": "sugriva",
+    "bow": true
+   },
+   "hanuman": {
+    "look": "hanuman",
+    "at": [
+     -2.4,
+     -1.2
+    ],
+    "face": "rama"
+   },
+   "angada": {
+    "look": "runner",
+    "at": [
+     0.75,
+     6.35
+    ],
+    "face": [
+     0,
+     0
+    ],
+    "clip": "Low"
+   },
+   "bundle": {
+    "look": "thing:golden_bundle"
+   },
+   "cloth": {
+    "look": "thing:golden_cloth",
+    "hidden": true
+   },
+   "bones": {
+    "look": "thing:bones",
+    "at": [
+     -1.9,
+     -2.9
+    ],
+    "face": [
+     8,
+     -2.9
+    ],
+    "size": 0.9,
+    "hidden": true
+   },
+   "arrow": {
+    "look": "arrow",
+    "hidden": true
+   }
+  },
+  "shots": [
+   {
+    "secs": 4.6,
+    "from": [
+     1.7,
+     1.45,
+     8.3
+    ],
+    "to": [
+     1.6,
+     1.5,
+     7.9
+    ],
+    "at": [
+     0.0,
+     1.15,
+     1.0
+    ],
+    "fov": 36,
+    "do": {
+     "bundle": {
+      "in_hands": [
+       "sugriva",
+       "both",
+       0,
+       0.03,
+       0
+      ],
+      "within": 0.01
+     },
+     "sugriva": {
+      "clip": "Hold"
+     },
+     "rama": {
+      "clip": "Idle"
+     }
+    }
+   },
+   {
+    "secs": 5.2,
+    "from": [
+     1.6,
+     1.6,
+     1.75
+    ],
+    "to": [
+     1.45,
+     1.6,
+     1.6
+    ],
+    "at": [
+     -0.75,
+     1.42,
+     0.0
+    ],
+    "fov": 34,
+    "speaker": "sugriva",
+    "says": [
+     "Sugriva",
+     "Before you decide to help me, there's something you have to see."
+    ],
+    "do": {
+     "sugriva": {
+      "clip": "Hold",
+      "eyes": "rama"
+     },
+     "rama": {
+      "eyes": "sugriva"
+     }
+    }
+   },
+   {
+    "secs": 4.6,
+    "from": [
+     -2.3,
+     1.35,
+     2.2
+    ],
+    "to": [
+     -2.1,
+     1.35,
+     2.1
+    ],
+    "at": [
+     -0.35,
+     1.65,
+     0.0
+    ],
+    "fov": 40,
+    "speaker": "sugriva",
+    "says": [
+     "Sugriva",
+     "A few of us were sitting up here when Ravana flew over."
+    ],
+    "do": {
+     "sugriva": {
+      "clip": "Point_Up",
+      "eyes": null
+     },
+     "bundle": {
+      "in_hands": [
+       "sugriva",
+       "L",
+       0,
+       0.05,
+       0
+      ],
+      "within": 0.01
+     },
+     "rama": {
+      "clip": "Idle"
+     }
+    }
+   },
+   {
+    "secs": 6.0,
+    "from": [
+     0.1,
+     1.4,
+     3.1
+    ],
+    "to": [
+     0.1,
+     1.4,
+     2.8
+    ],
+    "at": [
+     0.02,
+     1.35,
+     0.0
+    ],
+    "fov": 40,
+    "speaker": "sugriva",
+    "says": [
+     "Sugriva",
+     "He had a woman with him, and she threw this down to us."
+    ],
+    "do": {
+     "sugriva": {
+      "from": [
+       -0.55,
+       0,
+       0
+      ],
+      "clip": "Hold",
+      "blend": 0,
+      "eyes": "rama"
+     },
+     "bundle": {
+      "in_hands": [
+       "sugriva",
+       "both",
+       0,
+       0.03,
+       0
+      ],
+      "within": 0.01
+     },
+     "rama": {
+      "from": [
+       0.55,
+       0,
+       0
+      ]
+     }
+    },
+    "cues": [
+     [
+      1.4,
+      "sugriva",
+      {
+       "clip": "Give_Out"
+      }
+     ],
+     [
+      2.4,
+      "rama",
+      {
+       "clip": "Take_Out",
+       "eyes": null
+      }
+     ],
+     [
+      3.9,
+      "bundle",
+      {
+       "in_hands": [
+        "rama",
+        "both",
+        0,
+        0.03,
+        0
+       ],
+       "within": 0.5
+      }
+     ],
+     [
+      4.5,
+      "sugriva",
+      {
+       "clip": "Give_Back"
+      }
+     ],
+     [
+      4.6,
+      "rama",
+      {
+       "clip": "Take_Home"
+      }
+     ]
+    ]
+   },
+   {
+    "secs": 6.4,
+    "from": [
+     -1.2,
+     1.6,
+     2.1
+    ],
+    "to": [
+     -1.05,
+     1.45,
+     1.95
+    ],
+    "at": [
+     0.55,
+     1.12,
+     0.05
+    ],
+    "fov": 42,
+    "heads": [
+     "rama"
+    ],
+    "do": {
+     "rama": {
+      "clip": "Hold",
+      "blend": 0
+     },
+     "sugriva": {
+      "from": [
+       -1.3,
+       0,
+       -0.4
+      ],
+      "clip": "Idle"
+     }
+    },
+    "cues": [
+     [
+      1.3,
+      "bundle",
+      {
+       "in_hands": null,
+       "show": false
+      }
+     ],
+     [
+      1.3,
+      "cloth",
+      {
+       "show": true,
+       "in_hands": [
+        "rama",
+        "both",
+        0,
+        0.01,
+        0
+       ],
+       "within": 0.01
+      }
+     ],
+     [
+      3.2,
+      "rama",
+      {
+       "clip": "Knees_Down"
+      }
+     ],
+     [
+      4.8,
+      "rama",
+      {
+       "clip": "Knees_Hold",
+       "blend": 0.8
+      }
+     ]
+    ]
+   },
+   {
+    "secs": 7.4,
+    "from": [
+     -1.05,
+     1.0,
+     1.55
+    ],
+    "to": [
+     -0.85,
+     1.0,
+     1.35
+    ],
+    "at": [
+     0.5,
+     0.88,
+     0.0
+    ],
+    "fov": 42,
+    "heads": [
+     "rama"
+    ],
+    "do": {
+     "rama": {
+      "clip": "Knees_Heart",
+      "blend": 0.5
+     },
+     "cloth": {
+      "in_hands": [
+       "rama",
+       "both",
+       0,
+       0.02,
+       0.01
+      ]
+     }
+    }
+   },
+   {
+    "secs": 5.6,
+    "from": [
+     0.35,
+     1.2,
+     2.5
+    ],
+    "to": [
+     0.4,
+     1.18,
+     2.35
+    ],
+    "at": [
+     0.98,
+     0.88,
+     -0.15
+    ],
+    "fov": 40,
+    "heads": [
+     "rama",
+     "lakshmana"
+    ],
+    "speaker": "rama",
+    "do": {
+     "lakshmana": {
+      "from": [
+       1.45,
+       0,
+       -0.35
+      ],
+      "face": [
+       0.45,
+       0,
+       0.0
+      ],
+      "clip": "Kneel",
+      "blend": 0,
+      "armed": false
+     }
+    },
+    "cues": [
+     [
+      0.6,
+      "rama",
+      {
+       "clip": "Knees_Hold",
+       "blend": 1.0
+      }
+     ],
+     [
+      1.3,
+      "says",
+      "Rama",
+      "Look, Lakshmana. These are Sita's."
+     ],
+     [
+      1.9,
+      "rama",
+      {
+       "face": "lakshmana",
+       "turns": 2.0
+      }
+     ]
+    ]
+   },
+   {
+    "secs": 6.2,
+    "from": [
+     0.55,
+     1.2,
+     1.55
+    ],
+    "to": [
+     0.6,
+     1.18,
+     1.42
+    ],
+    "at": [
+     1.35,
+     1.0,
+     -0.3
+    ],
+    "fov": 36,
+    "speaker": "lakshmana",
+    "says": [
+     "Lakshmana",
+     "I don't know the bracelets, and I don't know the earrings."
+    ],
+    "do": {
+     "lakshmana": {
+      "clip": "Kneel",
+      "face": "rama"
+     }
+    }
+   },
+   {
+    "secs": 6.0,
+    "from": [
+     2.7,
+     1.25,
+     1.1
+    ],
+    "to": [
+     2.55,
+     1.2,
+     1.05
+    ],
+    "at": [
+     0.95,
+     1.02,
+     -0.15
+    ],
+    "fov": 34,
+    "speaker": "lakshmana",
+    "says": [
+     "Lakshmana",
+     "But I know the anklets. I bowed at her feet every morning."
+    ],
+    "do": {
+     "lakshmana": {
+      "clip": "Kneel"
+     },
+     "rama": {
+      "clip": "Knees_Hold"
+     }
+    }
+   },
+   {
+    "secs": 6.8,
+    "from": [
+     -0.55,
+     1.05,
+     1.2
+    ],
+    "to": [
+     -0.45,
+     1.05,
+     1.1
+    ],
+    "at": [
+     0.6,
+     1.05,
+     0.0
+    ],
+    "fov": 32,
+    "speaker": "rama",
+    "says": [
+     "Rama",
+     "He was carrying her away, and she was thinking of how we could find her."
+    ],
+    "do": {
+     "rama": {
+      "face": [
+       -1.5,
+       0,
+       1.0
+      ],
+      "clip": "Knees_Hold",
+      "blend": 0
+     },
+     "lakshmana": {
+      "from": [
+       1.9,
+       0,
+       -0.9
+      ]
+     }
+    },
+    "cues": [
+     [
+      4.6,
+      "rama",
+      {
+       "clip": "Knees_Heart"
+      }
+     ]
+    ]
+   },
+   {
+    "secs": 5.4,
+    "from": [
+     -1.6,
+     1.5,
+     2.5
+    ],
+    "to": [
+     -1.5,
+     1.55,
+     2.4
+    ],
+    "at": [
+     0.35,
+     1.3,
+     0.0
+    ],
+    "fov": 38,
+    "speaker": "rama",
+    "do": {
+     "cloth": {
+      "in_hands": null,
+      "show": false
+     },
+     "bundle": {
+      "show": true,
+      "in_hands": [
+       "rama",
+       "L",
+       0,
+       0.04,
+       0
+      ],
+      "within": 0.01
+     },
+     "rama": {
+      "face": "sugriva",
+      "clip": "Knees_Up",
+      "blend": 0
+     },
+     "lakshmana": {
+      "from": [
+       2.0,
+       0,
+       -0.9
+      ],
+      "clip": "Idle",
+      "armed": true
+     }
+    },
+    "cues": [
+     [
+      3.0,
+      "says",
+      "Rama",
+      "Where did he take her?"
+     ],
+     [
+      3.0,
+      "rama",
+      {
+       "eyes": "sugriva"
+      }
+     ]
+    ]
+   },
+   {
+    "secs": 6.6,
+    "from": [
+     1.25,
+     1.65,
+     1.35
+    ],
+    "to": [
+     1.15,
+     1.65,
+     1.25
+    ],
+    "at": [
+     -1.25,
+     1.55,
+     -0.4
+    ],
+    "fov": 34,
+    "speaker": "sugriva",
+    "says": [
+     "Sugriva",
+     "South. That's all I know. But I'll find her for you, I swear it."
+    ],
+    "do": {
+     "sugriva": {
+      "face": "rama",
+      "clip": "Point_Back"
+     }
+    },
+    "cues": [
+     [
+      3.3,
+      "sugriva",
+      {
+       "clip": "Talk_2",
+       "blend": 0.5
+      }
+     ]
+    ]
+   },
+   {
+    "secs": 4.2,
+    "from": [
+     0.4,
+     1.6,
+     2.3
+    ],
+    "to": [
+     0.3,
+     1.6,
+     2.2
+    ],
+    "at": [
+     -1.1,
+     1.5,
+     -0.4
+    ],
+    "fov": 36,
+    "speaker": "sugriva",
+    "says": [
+     "Sugriva",
+     "Every one of my people will go and look for her."
+    ],
+    "do": {
+     "sugriva": {
+      "clip": "Talk_1",
+      "blend": 0.3
+     }
+    }
+   },
+   {
+    "secs": 5.8,
+    "from": [
+     -2.9,
+     1.75,
+     1.0
+    ],
+    "to": [
+     -2.75,
+     1.75,
+     0.8
+    ],
+    "at": [
+     -0.9,
+     1.6,
+     -0.6
+    ],
+    "fov": 36,
+    "speaker": "sugriva",
+    "do": {
+     "sugriva": {
+      "from": [
+       -1.3,
+       0,
+       -0.4
+      ],
+      "face": [
+       8,
+       0,
+       -2.5
+      ],
+      "clip": "Idle",
+      "blend": 0
+     },
+     "rama": {
+      "from": [
+       0.5,
+       0,
+       0.9
+      ],
+      "face": "sugriva",
+      "clip": "Idle"
+     }
+    },
+    "cues": [
+     [
+      1.3,
+      "says",
+      "Sugriva",
+      "Only I have no people, as long as my brother wants me dead."
+     ],
+     [
+      3.4,
+      "sugriva",
+      {
+       "clip": "Bow_Head"
+      }
+     ]
+    ]
+   },
+   {
+    "secs": 5.4,
+    "from": [
+     -1.55,
+     1.65,
+     1.2
+    ],
+    "to": [
+     -1.45,
+     1.65,
+     1.15
+    ],
+    "at": [
+     0.4,
+     1.62,
+     0.2
+    ],
+    "fov": 32,
+    "speaker": "rama",
+    "says": [
+     "Rama",
+     "He took your wife from you as well."
+    ],
+    "do": {
+     "rama": {
+      "from": [
+       0.35,
+       0,
+       0.2
+      ],
+      "face": "sugriva",
+      "clip": "Hear_2",
+      "eyes": "sugriva"
+     },
+     "sugriva": {
+      "face": "rama",
+      "clip": "Bow_Head_Stay"
+     }
+    },
+    "cues": [
+     [
+      3.4,
+      "says",
+      "Sugriva",
+      "Yes."
+     ]
+    ]
+   },
+   {
+    "secs": 6.2,
+    "from": [
+     -0.35,
+     1.5,
+     2.9
+    ],
+    "to": [
+     -0.4,
+     1.5,
+     2.6
+    ],
+    "at": [
+     -0.55,
+     1.45,
+     0.0
+    ],
+    "fov": 36,
+    "speaker": "rama",
+    "do": {
+     "rama": {
+      "from": [
+       0.6,
+       0,
+       0.1
+      ],
+      "face": "sugriva",
+      "go": [
+       -0.15,
+       0,
+       -0.18
+      ],
+      "over": 1.4,
+      "steps": true,
+      "soft": [
+       0.3,
+       0.5
+      ],
+      "clip": "Walk",
+      "then": "Idle",
+      "blend": 0
+     },
+     "sugriva": {
+      "from": [
+       -1.05,
+       0,
+       -0.3
+      ],
+      "face": "rama",
+      "clip": "Bow_Head_Stay"
+     }
+    },
+    "cues": [
+     [
+      1.4,
+      "rama",
+      {
+       "clip": "Shoulder",
+       "hands": "shoulder:sugriva"
+      }
+     ],
+     [
+      2.1,
+      "says",
+      "Rama",
+      "Then I will help you, and you will help me."
+     ],
+     [
+      2.4,
+      "sugriva",
+      {
+       "clip": "Idle",
+       "eyes": "rama",
+       "blend": 0.8
+      }
+     ]
+    ]
+   },
+   {
+    "secs": 5.0,
+    "from": [
+     -0.5,
+     1.15,
+     4.2
+    ],
+    "to": [
+     -0.35,
+     1.15,
+     4.35
+    ],
+    "at": [
+     0.75,
+     1.02,
+     6.3
+    ],
+    "fov": 34,
+    "heads": [
+     "angada"
+    ],
+    "do": {
+     "angada": {
+      "from": [
+       0.95,
+       0,
+       6.05
+      ],
+      "face": [
+       0,
+       0,
+       1
+      ],
+      "clip": "Low"
+     },
+     "hide": {
+      "from": [
+       1.5,
+       0,
+       5.3
+      ]
+     }
+    },
+    "cues": [
+     [
+      2.9,
+      "angada",
+      {
+       "clip": "Low"
+      }
+     ]
+    ]
+   },
+   {
+    "secs": 6.2,
+    "from": [
+     2.9,
+     1.75,
+     2.9
+    ],
+    "to": [
+     2.6,
+     1.7,
+     2.7
+    ],
+    "at": [
+     -0.9,
+     1.25,
+     -0.9
+    ],
+    "fov": 42,
+    "speaker": "sugriva",
+    "says": [
+     "Sugriva",
+     "My brother threw that body all the way here from the city. Could you do that?"
+    ],
+    "do": {
+     "sugriva": {
+      "from": [
+       -0.6,
+       0,
+       0.6
+      ],
+      "clip": "Point_Back",
+      "blend": 0,
+      "show": true,
+      "eyes": null,
+      "hands": {},
+      "face": "rama"
+     },
+     "rama": {
+      "from": [
+       1.2,
+       0,
+       0.2
+      ],
+      "clip": "Idle",
+      "blend": 0,
+      "show": true,
+      "eyes": "sugriva",
+      "hands": {},
+      "face": "sugriva",
+      "armed": true
+     },
+     "bones": {
+      "show": true
+     },
+     "lakshmana": {
+      "from": [
+       2.7,
+       0,
+       1.0
+      ],
+      "clip": "Idle",
+      "blend": 0,
+      "show": true,
+      "eyes": null,
+      "hands": {},
+      "face": "sugriva",
+      "armed": true
+     },
+     "hanuman": {
+      "from": [
+       -2.3,
+       0,
+       1.7
+      ],
+      "clip": "Idle",
+      "blend": 0,
+      "show": true,
+      "eyes": null,
+      "hands": {},
+      "face": "rama"
+     },
+     "angada": {
+      "from": [
+       0.75,
+       0,
+       6.35
+      ],
+      "clip": "Low",
+      "blend": 0,
+      "show": true,
+      "eyes": null,
+      "hands": {},
+      "face": [
+       0,
+       0,
+       0
+      ]
+     },
+     "hide": {
+      "show": true,
+      "from": [
+       0.4,
+       0,
+       5.2
+      ]
+     },
+     "bundle": {
+      "in_hands": null,
+      "show": false
+     },
+     "cloth": {
+      "in_hands": null,
+      "show": false
+     }
+    },
+    "cues": [
+     [
+      4.0,
+      "sugriva",
+      {
+       "clip": "Talk_Ask"
+      }
+     ]
+    ]
+   },
+   {
+    "secs": 5.4,
+    "from": [
+     2.9,
+     1.2,
+     0.9
+    ],
+    "to": [
+     2.7,
+     1.2,
+     0.8
+    ],
+    "at": [
+     0.0,
+     1.05,
+     -2.3
+    ],
+    "fov": 46,
+    "heads": [
+     "rama"
+    ],
+    "do": {
+     "rama": {
+      "from": [
+       1.05,
+       0,
+       -2.15
+      ],
+      "face": [
+       -4,
+       0,
+       -2.75
+      ],
+      "clip": "Toe",
+      "blend": 0,
+      "eyes": null
+     },
+     "sugriva": {
+      "from": [
+       -1.6,
+       0,
+       1.0
+      ],
+      "face": "bones",
+      "clip": "Idle"
+     },
+     "lakshmana": {
+      "from": [
+       2.9,
+       0,
+       -3.6
+      ],
+      "face": "rama"
+     }
+    },
+    "cues": [
+     [
+      2.0,
+      "bones",
+      {
+       "go": [
+        -70,
+        34,
+        -46
+       ],
+       "over": 1.9,
+       "ease": false
+      }
+     ]
+    ],
+    "fx": [
+     [
+      2.0,
+      "dust",
+      [
+       -0.6,
+       0.3,
+       -2.7
+      ],
+      1.6
+     ],
+     [
+      2.0,
+      "quake",
+      [
+       0,
+       0,
+       -2.7
+      ],
+      0.25
+     ]
+    ]
+   },
+   {
+    "secs": 3.4,
+    "from": [
+     1.3,
+     1.15,
+     -3.9
+    ],
+    "to": [
+     1.35,
+     1.15,
+     -3.8
+    ],
+    "at": [
+     -1.3,
+     1.65,
+     1.0
+    ],
+    "fov": 36,
+    "do": {
+     "bones": {
+      "show": false
+     },
+     "sugriva": {
+      "from": [
+       -1.4,
+       0,
+       0.6
+      ],
+      "face": [
+       -8,
+       0,
+       -6
+      ],
+      "clip": "Idle",
+      "eyes": [
+       -40,
+       22,
+       -30
+      ]
+     },
+     "hide": {
+      "show": false
+     },
+     "angada": {
+      "show": false
+     },
+     "hanuman": {
+      "from": [
+       -2.9,
+       0,
+       0.2
+      ],
+      "face": [
+       -9,
+       0,
+       -5
+      ],
+      "eyes": [
+       -40,
+       22,
+       -30
+      ]
+     },
+     "rama": {
+      "from": [
+       2.6,
+       0,
+       -2.6
+      ]
+     }
+    }
+   },
+   {
+    "secs": 6.0,
+    "from": [
+     1.3,
+     1.6,
+     2.2
+    ],
+    "to": [
+     1.15,
+     1.6,
+     2.1
+    ],
+    "at": [
+     -0.7,
+     1.5,
+     0.4
+    ],
+    "fov": 34,
+    "speaker": "sugriva",
+    "says": [
+     "Sugriva",
+     "It's only dry bones now. It was a lot heavier when he threw it."
+    ],
+    "do": {
+     "rama": {
+      "from": [
+       1.1,
+       0,
+       0.0
+      ],
+      "face": "sugriva",
+      "clip": "Idle",
+      "blend": 0,
+      "eyes": "sugriva"
+     },
+     "sugriva": {
+      "from": [
+       -0.7,
+       0,
+       0.5
+      ],
+      "face": "rama",
+      "clip": "Talk_1",
+      "eyes": null
+     }
+    }
+   },
+   {
+    "secs": 7.2,
+    "from": [
+     -1.7,
+     1.55,
+     2.2
+    ],
+    "to": [
+     -1.6,
+     1.55,
+     2.0
+    ],
+    "at": [
+     0.05,
+     1.5,
+     0.3
+    ],
+    "fov": 36,
+    "speaker": "sugriva",
+    "do": {
+     "sugriva": {
+      "clip": "Idle_3",
+      "blend": 0.4
+     }
+    },
+    "cues": [
+     [
+      1.4,
+      "says",
+      "Sugriva",
+      "I'm sorry. But if I go down there and you can't stop him, he'll kill me."
+     ],
+     [
+      4.2,
+      "sugriva",
+      {
+       "clip": "Bow_Head",
+       "blend": 0.6
+      }
+     ]
+    ]
+   },
+   {
+    "secs": 3.8,
+    "from": [
+     -0.9,
+     1.7,
+     1.5
+    ],
+    "to": [
+     -0.8,
+     1.7,
+     1.4
+    ],
+    "at": [
+     1.05,
+     1.68,
+     0.0
+    ],
+    "fov": 30,
+    "speaker": "rama",
+    "says": [
+     "Rama",
+     "What would you like me to do?"
+    ],
+    "do": {
+     "rama": {
+      "clip": "Talk_Ask",
+      "blend": 0.3
+     }
+    }
+   },
+   {
+    "secs": 7.0,
+    "from": [
+     -2.4,
+     1.85,
+     3.3
+    ],
+    "to": [
+     -2.2,
+     1.85,
+     3.0
+    ],
+    "at": [
+     1.6,
+     1.75,
+     -5.0
+    ],
+    "fov": 46,
+    "speaker": "sugriva",
+    "says": [
+     "Sugriva",
+     "You see those trees? My brother can shake every leaf off one of them."
+    ],
+    "do": {
+     "sugriva": {
+      "from": [
+       -0.9,
+       0,
+       0.6
+      ],
+      "face": [
+       4.4,
+       0,
+       -9
+      ],
+      "clip": "Point",
+      "blend": 0
+     },
+     "rama": {
+      "from": [
+       0.9,
+       0,
+       0.2
+      ],
+      "face": [
+       4.4,
+       0,
+       -9
+      ],
+      "clip": "Idle",
+      "eyes": null
+     },
+     "lakshmana": {
+      "from": [
+       2.7,
+       0,
+       1.2
+      ],
+      "face": [
+       4.4,
+       0,
+       -9
+      ]
+     }
+    },
+    "cues": [
+     [
+      4.6,
+      "says",
+      "Sugriva",
+      "Put an arrow through one."
+     ]
+    ]
+   },
+   {
+    "secs": 4.4,
+    "from": [
+     2.5,
+     1.55,
+     -1.7
+    ],
+    "to": [
+     2.7,
+     1.6,
+     -1.6
+    ],
+    "at": [
+     4.3,
+     1.55,
+     0.9
+    ],
+    "fov": 36,
+    "do": {
+     "rama": {
+      "from": [
+       4.5,
+       0,
+       1.2
+      ],
+      "face": [
+       4.5,
+       0,
+       -20
+      ],
+      "pose": [
+       "Bow_Draw",
+       0.0,
+       1.03
+      ],
+      "eyes": [
+       4.5,
+       1.65,
+       -40
+      ]
+     },
+     "sugriva": {
+      "from": [
+       2.0,
+       0,
+       3.2
+      ],
+      "face": [
+       4.5,
+       0,
+       -8
+      ],
+      "clip": "Idle"
+     },
+     "lakshmana": {
+      "from": [
+       6.9,
+       0,
+       0.4
+      ],
+      "face": [
+       4.5,
+       0,
+       -9
+      ]
+     },
+     "hanuman": {
+      "from": [
+       1.0,
+       0,
+       3.6
+      ],
+      "face": [
+       4.5,
+       0,
+       -8
+      ],
+      "eyes": null
+     }
+    }
+   },
+   {
+    "secs": 1.5,
+    "from": [
+     5.5,
+     1.85,
+     3.1
+    ],
+    "at": [
+     4.4,
+     1.6,
+     -9
+    ],
+    "fov": 44,
+    "slow": 0.6,
+    "do": {
+     "rama": {
+      "pose": [
+       "Bow_Draw",
+       1.04,
+       1.4
+      ]
+     },
+     "arrow": {
+      "show": true,
+      "from": [
+       4.45,
+       1.66,
+       0.2
+      ],
+      "face": [
+       4.5,
+       0,
+       -90
+      ],
+      "go": [
+       4.5,
+       1.66,
+       -46
+      ],
+      "over": 1.3,
+      "ease": false
+     }
+    },
+    "fx": [
+     [
+      0.25,
+      "chips",
+      [
+       4.5,
+       1.66,
+       -8.6
+      ],
+      1.0
+     ],
+     [
+      0.36,
+      "chips",
+      [
+       4.5,
+       1.66,
+       -12.6
+      ],
+      1.0
+     ],
+     [
+      0.47,
+      "chips",
+      [
+       4.5,
+       1.66,
+       -16.6
+      ],
+      1.0
+     ],
+     [
+      0.58,
+      "chips",
+      [
+       4.5,
+       1.66,
+       -20.6
+      ],
+      1.0
+     ]
+    ]
+   },
+   {
+    "secs": 2.6,
+    "from": [
+     9.0,
+     1.9,
+     -5.5
+    ],
+    "to": [
+     9.0,
+     1.9,
+     -46
+    ],
+    "at": [
+     4.5,
+     1.75,
+     -9.5
+    ],
+    "till": [
+     4.5,
+     1.75,
+     -52
+    ],
+    "ease": false,
+    "fov": 46,
+    "slow": 0.45,
+    "do": {
+     "rama": {
+      "clip": "Idle"
+     },
+     "arrow": {
+      "from": [
+       4.5,
+       1.66,
+       -8
+      ],
+      "face": [
+       4.5,
+       0,
+       -90
+      ],
+      "go": [
+       4.5,
+       1.66,
+       -50
+      ],
+      "over": 2.4,
+      "ease": false
+     }
+    },
+    "fx": [
+     [
+      0.28,
+      "chips",
+      [
+       4.5,
+       1.66,
+       -12.4
+      ],
+      1.5
+     ],
+     [
+      0.5,
+      "chips",
+      [
+       4.5,
+       1.66,
+       -16.4
+      ],
+      1.5
+     ],
+     [
+      0.73,
+      "chips",
+      [
+       4.5,
+       1.66,
+       -20.4
+      ],
+      1.5
+     ],
+     [
+      0.96,
+      "chips",
+      [
+       4.5,
+       1.66,
+       -24.4
+      ],
+      1.5
+     ],
+     [
+      1.19,
+      "chips",
+      [
+       4.5,
+       1.66,
+       -28.4
+      ],
+      1.5
+     ],
+     [
+      1.42,
+      "chips",
+      [
+       4.5,
+       1.66,
+       -32.4
+      ],
+      1.5
+     ],
+     [
+      2.1,
+      "quake",
+      [
+       4.5,
+       0,
+       -45
+      ],
+      0.5
+     ],
+     [
+      2.1,
+      "dust",
+      [
+       4.5,
+       3,
+       -44
+      ],
+      5.0
+     ]
+    ]
+   },
+   {
+    "secs": 4.4,
+    "from": [
+     2.7,
+     1.45,
+     -1.9
+    ],
+    "to": [
+     2.8,
+     1.45,
+     -1.7
+    ],
+    "at": [
+     4.4,
+     1.75,
+     1.2
+    ],
+    "fov": 38,
+    "do": {
+     "rama": {
+      "from": [
+       4.5,
+       0,
+       1.2
+      ],
+      "face": [
+       4.5,
+       0,
+       -20
+      ],
+      "clip": "Idle",
+      "blend": 0,
+      "eyes": null
+     },
+     "arrow": {
+      "show": true,
+      "from": [
+       4.0,
+       16,
+       -22
+      ],
+      "face": [
+       4.4,
+       0,
+       9
+      ],
+      "go": [
+       "rama",
+       -0.12,
+       1.66,
+       -0.2
+      ],
+      "over": 1.9,
+      "ease": false,
+      "wait": 0.5
+     }
+    },
+    "cues": [
+     [
+      2.4,
+      "arrow",
+      {
+       "show": false
+      }
+     ]
+    ],
+    "fx": [
+     [
+      2.4,
+      "sparks",
+      [
+       "rama",
+       -0.12,
+       1.75,
+       -0.2
+      ],
+      0.4
+     ]
+    ]
+   },
+   {
+    "secs": 6.0,
+    "from": [
+     4.0,
+     1.35,
+     5.3
+    ],
+    "to": [
+     3.8,
+     1.3,
+     5.0
+    ],
+    "at": [
+     2.9,
+     1.3,
+     1.6
+    ],
+    "fov": 42,
+    "do": {
+     "sugriva": {
+      "from": [
+       2.6,
+       0,
+       2.7
+      ],
+      "face": [
+       4.5,
+       0,
+       -9
+      ],
+      "clip": "Idle"
+     },
+     "rama": {
+      "clip": "Idle"
+     },
+     "arrow": {
+      "show": false
+     },
+     "hide": {
+      "show": false
+     },
+     "angada": {
+      "show": false
+     }
+    },
+    "cues": [
+     [
+      1.8,
+      "sugriva",
+      {
+       "face": "rama",
+       "turns": 3
+      }
+     ],
+     [
+      2.2,
+      "sugriva",
+      {
+       "clip": "Knees_Down"
+      }
+     ],
+     [
+      2.4,
+      "rama",
+      {
+       "face": "sugriva",
+       "turns": 1.6
+      }
+     ],
+     [
+      3.9,
+      "sugriva",
+      {
+       "clip": "Knees_Pray",
+       "blend": 0.7
+      }
+     ]
+    ]
+   },
+   {
+    "secs": 5.4,
+    "from": [
+     -0.4,
+     1.2,
+     4.0
+    ],
+    "to": [
+     -0.2,
+     1.2,
+     4.2
+    ],
+    "at": [
+     0.85,
+     1.05,
+     6.2
+    ],
+    "fov": 34,
+    "speaker": "angada",
+    "do": {
+     "hide": {
+      "show": true,
+      "from": [
+       1.5,
+       0,
+       5.3
+      ]
+     },
+     "angada": {
+      "show": true,
+      "from": [
+       0.95,
+       0,
+       6.05
+      ],
+      "face": [
+       1.0,
+       0,
+       0
+      ],
+      "clip": "Low",
+      "blend": 0
+     }
+    },
+    "cues": [
+     [
+      1.7,
+      "says",
+      "Angada",
+      "Father."
+     ],
+     [
+      2.9,
+      "angada",
+      {
+       "face": [
+        3.0,
+        0,
+        30
+       ],
+       "go": [
+        2.4,
+        0,
+        18
+       ],
+       "over": 2.4,
+       "steps": true,
+       "soft": [
+        0.4,
+        0
+       ],
+       "clip": "Jog_Fwd",
+       "turns": 7
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ "extras": [
+  {
+   "do": "grove",
+   "id": "sala",
+   "trees": [
+    [
+     "k_peepal",
+     25.0,
+     260.0,
+     11.0,
+     0
+    ],
+    [
+     "k_peepal",
+     21.0,
+     260.0,
+     10.2,
+     40
+    ],
+    [
+     "k_peepal",
+     17.0,
+     260.0,
+     11.4,
+     80
+    ],
+    [
+     "k_peepal",
+     13.0,
+     260.0,
+     10.6,
+     120
+    ],
+    [
+     "k_peepal",
+     9.0,
+     260.0,
+     11.2,
+     160
+    ],
+    [
+     "k_peepal",
+     5.0,
+     260.0,
+     10.4,
+     200
+    ],
+    [
+     "k_peepal",
+     1.0,
+     260.0,
+     11.6,
+     240
+    ]
+   ]
+  },
+  {
+   "do": "stage_things",
+   "id": "peak_things",
+   "things": [
+    [
+     "bones",
+     31.1,
+     266.4,
+     180,
+     0.9
+    ],
+    [
+     "hiding_rock",
+     39.2,
+     264.1,
+     90,
+     1,
+     1.6,
+     0.5,
+     1.2
+    ]
+   ]
+  },
+  {
+   "do": "stone_feet",
+   "id": "curse",
+   "until": [
+    "camp:boss"
+   ],
+   "free": [
+    [
+     1,
+     -4,
+     15
+    ]
+   ]
+  },
+  {
+   "do": "grove",
+   "id": "camp_trees",
+   "trees": [
+    [
+     "k_mango",
+     27,
+     56,
+     8.5
+    ],
+    [
+     "k_peepal",
+     35,
+     53,
+     10
+    ],
+    [
+     "k_mango",
+     43,
+     58,
+     8.5
+    ],
+    [
+     "k_mango",
+     30,
+     66,
+     8
+    ],
+    [
+     "k_peepal",
+     39,
+     68,
+     10
+    ],
+    [
+     "k_mango",
+     24,
+     63,
+     8
+    ]
+   ],
+   "axes": [
+    "cutters",
+    "axe_men"
+   ]
+  },
+  {
+   "do": "grove",
+   "id": "way_out",
+   "trees": [
+    [
+     "k_banyan",
+     60.5,
+     99.5,
+     17
+    ],
+    [
+     "k_peepal",
+     51,
+     96,
+     8.5
+    ]
+   ],
+   "when": [
+    "done:cutters"
+   ]
+  },
+  {
+   "do": "grove",
+   "id": "first_tree",
+   "trees": [
+    [
+     "k_peepal",
+     13.5,
+     15,
+     11
+    ]
+   ],
+   "drops": [
+    [
+     0,
+     5.5,
+     -1,
+     0.1
+    ]
+   ]
+  },
+  {
+   "do": "pilgrim_steps",
+   "id": "camp_steps",
+   "way": [
+    [
+     39.5,
+     71.5
+    ],
+    [
+     46.5,
+     82.8
+    ],
+    [
+     53.5,
+     92.5
+    ]
+   ]
+  },
+  {
+   "do": "bones",
+   "id": "bones",
+   "from": [
+    55,
+    94
+   ],
+   "to": [
+    70,
+    112
+   ],
+   "skull": [
+    66,
+    97
+   ],
+   "loose": [
+    2,
+    3,
+    4,
+    6,
+    7,
+    8,
+    10,
+    11
+   ]
+  },
+  {
+   "do": "stepwell",
+   "id": "well",
+   "at": [
+    84,
+    131
+   ],
+   "opens": [
+    "water"
+   ]
+  },
+  {
+   "do": "grove",
+   "id": "pass_trees",
+   "trees": [
+    [
+     "k_mango",
+     85.0,
+     151.7,
+     8.0
+    ],
+    [
+     "k_mango",
+     75.9,
+     154.5,
+     8.0
+    ],
+    [
+     "k_mango",
+     74.8,
+     164.0,
+     8.0
+    ],
+    [
+     "k_mango",
+     65.7,
+     166.7,
+     8.0
+    ],
+    [
+     "k_mango",
+     64.3,
+     176.2,
+     8.0
+    ]
+   ]
+  },
+  {
+   "do": "fire_climb",
+   "id": "fire",
+   "way": [
+    [
+     83,
+     150
+    ],
+    [
+     68,
+     168
+    ],
+    [
+     54,
+     184
+    ],
+    [
+     46,
+     197
+    ]
+   ],
+   "wide": 6,
+   "grove": "pass_trees",
+   "lighters": [
+    "pass"
+   ],
+   "spouts": [
+    [
+     66.2,
+     162.0
+    ],
+    [
+     61.2,
+     184.0
+    ]
+   ],
+   "says": "They have set the pass on fire"
+  },
+  {
+   "do": "gate_tower",
+   "id": "tower",
+   "at": [
+    46,
+    204
+   ],
+   "low": 46,
+   "throws": 4.2,
+   "ledges": [
+    [
+     -6,
+     1,
+     2.0,
+     ""
+    ],
+    [
+     0,
+     2,
+     1.7,
+     "cracked"
+    ],
+    [
+     6,
+     3,
+     2.0,
+     ""
+    ],
+    [
+     0.5,
+     4,
+     1.0,
+     "head"
+    ],
+    [
+     -5,
+     5,
+     1.6,
+     "cracked"
+    ],
+    [
+     -9.2,
+     5,
+     1.8,
+     ""
+    ],
+    [
+     3.4,
+     6,
+     6.6,
+     ""
+    ],
+    [
+     10.0,
+     4,
+     1.0,
+     ""
+    ]
+   ]
+  },
+  {
+   "do": "find",
+   "id": "swing",
+   "at": [
+    12.5,
+    33
+   ],
+   "yaw": 40,
+   "what": "swing",
+   "tip": "Touch the swing",
+   "near": 2.6,
+   "says": "People lived here. Where did they all go?",
+   "gives": {
+    "petals": 1
+   }
+  },
+  {
+   "do": "find",
+   "id": "small_mace",
+   "at": [
+    36,
+    203.1
+   ],
+   "up": 59.32,
+   "what": "mace",
+   "smoke": true,
+   "tip": "Pick it up",
+   "tells": "He puts it back exactly where it lay",
+   "gives": {
+    "dive": 0.25
+   }
+  },
+  {
+   "do": "altar",
+   "id": "altar",
+   "at": [
+    46,
+    216.5
+   ],
+   "roots": [
+    46,
+    227
+   ],
+   "far": 17,
+   "opens": [
+    "washed"
+   ],
+   "needs": [
+    "done:water"
+   ],
+   "says": "There. That's all I can do."
+  },
+  {
+   "do": "grove",
+   "id": "court_trees",
+   "trees": [
+    [
+     "k_banyan",
+     46,
+     229,
+     9.5
+    ],
+    [
+     "k_mango",
+     56.6,
+     233.4,
+     8.0
+    ],
+    [
+     "k_mango",
+     50.4,
+     239.6,
+     8.0
+    ],
+    [
+     "k_mango",
+     41.6,
+     239.6,
+     8.0
+    ],
+    [
+     "k_mango",
+     35.4,
+     233.4,
+     8.0
+    ],
+    [
+     "k_mango",
+     35.4,
+     224.6,
+     8.0
+    ],
+    [
+     "k_mango",
+     41.6,
+     218.4,
+     8.0
+    ],
+    [
+     "k_mango",
+     50.4,
+     218.4,
+     8.0
+    ],
+    [
+     "k_mango",
+     56.6,
+     224.6,
+     8.0
+    ]
+   ]
+  }
+ ],
+ "pieces": [
+  {
+   "kind": "gate",
+   "id": "stockade",
+   "at": [
+    46.5,
+    82.8
+   ],
+   "yaw": 34,
+   "wide": 9,
+   "tall": 7,
+   "when": [
+    "done:cutters"
+   ],
+   "keeps": [
+    53,
+    92
+   ]
+  }
+ ],
+ "courts": [
+  [
+   46,
+   226,
+   14,
+   15
+  ]
+ ],
+ "buildings": [
+  [
+   "pillar_tall",
+   4.2,
+   2.6,
+   0.5,
+   1.0,
+   {
+    "high": 3.2,
+    "stone": "granite"
+   }
+  ]
+ ],
+ "views": [
+  {
+   "at": [
+    1,
+    4
+   ],
+   "half": [
+    8,
+    12
+   ],
+   "yaw": 20,
+   "look": "behind",
+   "shows": 16
+  },
+  {
+   "at": [
+    34,
+    258
+   ],
+   "half": [
+    10,
+    9
+   ],
+   "yaw": 200,
+   "look": "behind",
+   "shows": 18
+  },
+  {
+   "at": [
+    84,
+    131
+   ],
+   "half": [
+    15,
+    3
+   ],
+   "yaw": 0,
+   "look": "stage",
+   "shows": 30,
+   "tall": 20,
+   "cut": true,
+   "ends": 6
+  },
+  {
+   "at": [
+    46,
+    203.1
+   ],
+   "half": [
+    13,
+    2.4
+   ],
+   "yaw": 0,
+   "look": "stage",
+   "shows": 26,
+   "tall": 25,
+   "ends": 13,
+   "between": [
+    40,
+    65.7
+   ]
+  }
+ ],
+ "boss": {
+  "takes": 150,
+  "file": "feller",
+  "at": [
+   46,
+   229
+  ],
+  "ring": 14.5,
+  "wake": 14,
+  "burnt": 0,
+  "lamp": "court",
+  "goal": "Defeat the Tree-Feller",
+  "helpers": 2,
+  "when": [
+   "extra:altar"
+  ],
+  "calls": "Two warriors come through the gate",
+  "calls_none": ""
+ },
+ "lamps": [
+  {
+   "id": "gate",
+   "name": "The Broken Stockade",
+   "at": [
+    50.5,
+    91
+   ],
+   "wake": [
+    52,
+    92
+   ]
+  },
+  {
+   "id": "foot",
+   "name": "The Border Stone",
+   "at": [
+    3,
+    -2
+   ],
+   "wake": [
+    1,
+    -3
+   ]
+  },
+  {
+   "id": "well",
+   "name": "The Stepwell",
+   "at": [
+    77,
+    121
+   ],
+   "wake": [
+    79,
+    120
+   ]
+  },
+  {
+   "id": "tower",
+   "name": "The Gate Tower",
+   "at": [
+    52,
+    198
+   ],
+   "wake": [
+    50,
+    197
+   ]
+  },
+  {
+   "id": "court",
+   "name": "The Altar",
+   "at": [
+    37,
+    214
+   ],
+   "wake": [
+    39,
+    213
+   ]
+  }
+ ],
+ "tasks": [
+  {
+   "type": "fight",
+   "id": "ambush",
+   "title": "The Foot of the Hill",
+   "goal": "Fight off the torch-bearers",
+   "area": [
+    2,
+    2,
+    14
+   ],
+   "main": true,
+   "awake": 4.5,
+   "guards": [
+    {
+     "kind": "warrior",
+     "at": [
+      5,
+      12
+     ]
+    },
+    {
+     "kind": "scout",
+     "at": [
+      -2,
+      13
+     ]
+    },
+    {
+     "kind": "warrior",
+     "at": [
+      8,
+      15
+     ]
+    }
+   ]
+  },
+  {
+   "type": "talk",
+   "id": "meet",
+   "title": "The Border Stone",
+   "goal": "Talk to Queen Tara",
+   "say": "border",
+   "after": "ambush",
+   "area": [
+    2.4,
+    1.2,
+    4
+   ],
+   "main": true
+  },
+  {
+   "type": "chase",
+   "id": "torch",
+   "title": "One of Those Who Burned the Grove",
+   "goal": "Catch him from the trees",
+   "area": [
+    20,
+    32,
+    20
+   ],
+   "after": "ambush",
+   "main": true,
+   "kind": "scout",
+   "at": [
+    10,
+    19
+   ],
+   "path": [
+    [
+     9,
+     21
+    ],
+    [
+     15.5,
+     30.2
+    ],
+    [
+     25,
+     31
+    ],
+    [
+     36.2,
+     41.2
+    ],
+    [
+     26.2,
+     44
+    ],
+    [
+     10.6,
+     42
+    ],
+    [
+     4.5,
+     33
+    ]
+   ],
+   "rests": [
+    1,
+    3,
+    4,
+    5
+   ],
+   "rest": 7.0,
+   "pace": 4.7,
+   "blows": 4,
+   "says": ""
+  },
+  {
+   "type": "fight",
+   "id": "cutters",
+   "title": "The Woodcutters",
+   "goal": "Drive the woodcutters out",
+   "area": [
+    35,
+    61,
+    15
+   ],
+   "after": "torch",
+   "main": true,
+   "guards": [
+    {
+     "kind": "warrior",
+     "at": [
+      28.3,
+      54.4
+     ],
+     "looks": [
+      0,
+      90
+     ]
+    },
+    {
+     "kind": "scout",
+     "at": [
+      39.5,
+      54.5
+     ],
+     "looks": [
+      90,
+      180
+     ]
+    },
+    {
+     "kind": "warrior",
+     "at": [
+      35,
+      60
+     ],
+     "lookout": true
+    },
+    {
+     "kind": "brute",
+     "at": [
+      30.6,
+      64.3
+     ],
+     "strolls": false
+    },
+    {
+     "kind": "warrior",
+     "at": [
+      27,
+      66
+     ],
+     "looks": [
+      270,
+      200
+     ]
+    },
+    {
+     "kind": "brute",
+     "at": [
+      41,
+      63.5
+     ],
+     "strolls": false
+    },
+    {
+     "kind": "scout",
+     "at": [
+      37.8,
+      66
+     ]
+    }
+   ]
+  },
+  {
+   "type": "fight",
+   "id": "axe_men",
+   "title": "The Axe Men",
+   "goal": "Fight off the axe men",
+   "area": [
+    38,
+    64,
+    24
+   ],
+   "after": "cutters",
+   "late": true,
+   "awake": true,
+   "main": true,
+   "guards": [
+    {
+     "kind": "brute",
+     "at": [
+      49,
+      86
+     ]
+    },
+    {
+     "kind": "warrior",
+     "at": [
+      51,
+      88
+     ]
+    },
+    {
+     "kind": "archer",
+     "at": [
+      53,
+      90
+     ]
+    },
+    {
+     "kind": "warrior",
+     "at": [
+      48.5,
+      88.5
+     ]
+    },
+    {
+     "kind": "brute",
+     "at": [
+      52,
+      91
+     ]
+    }
+   ]
+  },
+  {
+   "type": "reach",
+   "id": "crossing",
+   "title": "The Bones",
+   "goal": "Cross the gorge before the bones break",
+   "area": [
+    73,
+    117,
+    5
+   ],
+   "after": "axe_men",
+   "main": true,
+   "guards": [
+    {
+     "kind": "archer",
+     "at": [
+      76,
+      120
+     ]
+    },
+    {
+     "kind": "archer",
+     "at": [
+      71.5,
+      119
+     ]
+    },
+    {
+     "kind": "scout",
+     "at": [
+      74,
+      115
+     ]
+    }
+   ]
+  },
+  {
+   "type": "solve",
+   "id": "water",
+   "title": "The Stepwell",
+   "goal": "Bring the pot of water up from the well",
+   "area": [
+    84,
+    129,
+    9
+   ],
+   "entry": [
+    84,
+    126
+   ],
+   "after": "crossing",
+   "main": true,
+   "takes": 100
+  },
+  {
+   "type": "reach",
+   "id": "pass",
+   "title": "The Burning Pass",
+   "goal": "Up the pass, faster than the fire",
+   "area": [
+    47,
+    194,
+    6
+   ],
+   "after": "water",
+   "main": true,
+   "guards": [
+    {
+     "kind": "scout",
+     "at": [
+      76,
+      160
+     ]
+    },
+    {
+     "kind": "scout",
+     "at": [
+      73,
+      163
+     ]
+    },
+    {
+     "kind": "spy",
+     "at": [
+      69,
+      168
+     ]
+    },
+    {
+     "kind": "scout",
+     "at": [
+      63,
+      174
+     ]
+    },
+    {
+     "kind": "scout",
+     "at": [
+      60,
+      177
+     ]
+    },
+    {
+     "kind": "spy",
+     "at": [
+      54,
+      185
+     ]
+    }
+   ]
+  },
+  {
+   "type": "reach",
+   "id": "tower_top",
+   "title": "The Gate Tower",
+   "goal": "Climb the front of the gate",
+   "area": [
+    46,
+    209,
+    5
+   ],
+   "after": "pass",
+   "main": true
+  },
+  {
+   "type": "solve",
+   "id": "washed",
+   "title": "The Altar",
+   "goal": "Wash the altar",
+   "area": [
+    46,
+    216.5,
+    6
+   ],
+   "entry": [
+    46,
+    211
+   ],
+   "after": "tower_top",
+   "main": true,
+   "takes": 15
+  },
+  {
+   "type": "reach",
+   "id": "peak",
+   "title": "The Peak",
+   "goal": "Go to the peak",
+   "area": [
+    33,
+    260,
+    5
+   ],
+   "after": "boss",
+   "main": true
+  }
+ ],
+ "story": "rw_forbidden_hill"
+}

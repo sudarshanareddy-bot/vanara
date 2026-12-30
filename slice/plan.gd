@@ -13,13 +13,13 @@ const FORMAT := 1
 const FIRST := {
 	"format": 1, "id": "", "name": "A new level", "kicker": "", "intro": "", "chapter": -1, "number": 0, "source": "", "goal": "Find the way",
 	"seed": 1, "land": {"middle": [0, 40], "half": [46, 60]}, "start": [0, 0],
-	"trail": [], "hills": [], "rises": [], "stacks": [], "channels": [], "ponds": [], "burnt": [], "meadows": [], "groves": [],
+	"trail": [], "hills": [], "rises": [], "mounts": [], "climbs": [], "slick": [], "limits": [], "keeps": [], "extras": [], "grown": {}, "stone_heights": [], "stacks": [], "channels": [], "ponds": [], "burnt": [], "meadows": [], "groves": [],
 	"trees": [], "boughs": [], "hides": [], "rocks": [], "burning": [], "palms": [], "great": [],
 	"buildings": [], "ruins": [], "fallen": [], "stakes": [],
 	"lamps": [], "stones": [], "allies": [], "camps": [], "tasks": [], "boss": {}, "ending": {}, "animals": [], "story": "", "places": [],
 	"country": {}, "town": false, "boulders": [], "lookouts": [],
-	"tides": [], "silt": false, "hazards": [], "folk": [], "looms": {}, "rout": {}, "haulers": {}, "garlands": [], "courts": [], "playground": false, "spots": {}, "windows": "", "realm": "jungle", "gift": "", "powers": [], "film": "", "epilogue": {}, "duel": [],
-	"traps": [], "loose": [], "journey": [], "sky": {"time": "day", "weather": "clear", "changes": []},
+	"tides": [], "props": [], "silt": false, "hazards": [], "folk": [], "looms": {}, "rout": {}, "haulers": {}, "garlands": [], "courts": [], "playground": false, "player": "angada", "pieces": [], "views": [], "windows": "", "realm": "jungle", "gift": "", "powers": [], "film": "", "epilogue": {}, "duel": [],
+	"traps": [], "loose": [], "journey": [], "shape": [], "jots": [], "plants": [], "lines": [], "might": {}, "notebook": {}, "sky": {"time": "day", "weather": "clear", "changes": [], "own": {}},
 }
 const GROVES := [{"trees": [["k_mango", 0.3], ["k_banyan", 0.2], ["k_peepal", 0.2], ["island_tree", 0.3]]}]
 const CAMP := {"id": "", "at": [0, 0], "burnt": 12.0, "guards": [], "yields": 2, "returns": [], "beaten": "Camp broken"}
@@ -27,7 +27,7 @@ const BOSS := {"file": "vikata", "at": [0, 0], "burnt": 17.0, "ring": 14.6, "wak
 	"calls": "He calls his warband", "calls_none": "He calls, and nobody comes", "returns": []}
 
 ## Rakshasas by the names people use, and what the code calls them.
-const RAKSHASAS := {"warrior": "grunt", "scout": "scout", "archer": "archer", "brute": "bruiser", "sorcerer": "spy", "ghoul": "ghoul", "sparrer": "sparrer"}
+const RAKSHASAS := {"warrior": "grunt", "scout": "scout", "archer": "archer", "brute": "bruiser", "sorcerer": "spy", "ghoul": "ghoul", "sparrer": "sparrer", "shield": "shield", "captain": "captain", "stalker": "stalker"}
 
 static var dir := "user://levels/" ## where the editor keeps levels
 
@@ -38,6 +38,8 @@ var title := ""
 var middle := Vector2.ZERO
 var half := Vector2.ZERO
 var start := Vector3.ZERO
+var roads: Array = [] ## the roads drawn along points (lines.gd)
+var paving: Array = [] ## those of them that are laid with stone
 var trail: Array = [] ## [from, to, radius]: it shapes the land and the planting; nobody is held to it
 var ponds: Array = [] ## Vector4: x, z, how wide, how deep
 var burnt: Array = [] ## Vector3: x, z, radius of the ground rakshasas have scorched
@@ -46,6 +48,7 @@ var boss := {} ## empty when nobody waits at the end
 var boss_at := Vector3.ZERO
 var ring := 0.0
 var groves: Array = [] ## {below, trees: [[kind, chance summed up]]}
+var extras: Array = [] ## the mechanics only this level has (extra.gd), once level.gd has made them
 var realm := {} ## what kind of land it is (realm.gd)
 var trouble := "" ## why it could not be read, in plain words
 
@@ -78,6 +81,8 @@ static func open(name_: String) -> SlicePlan:
 	p.mine = name_.begins_with("my_")
 	p.take(got if got is Dictionary else {})
 	p.id = name_
+	SliceChapters.mark(p.d, name_)
+	p.title = p.d.name
 	return p
 
 
@@ -128,6 +133,8 @@ func take(from: Dictionary) -> void:
 	half = Vector2(d.land.half[0], d.land.half[1])
 	start = v3(d.start)
 	trail = d.trail.map(func(s): return [Vector2(s[0], s[1]), Vector2(s[2], s[3]), float(s[4])])
+	roads = SliceLines.fields(d.lines, ["path", "stone"])
+	paving = SliceLines.fields(d.lines, ["stone"])
 	if trail.is_empty(): # somewhere to stand
 		trail = [[Vector2(start.x, start.z), Vector2(start.x, start.z), 5.0]]
 	ponds = d.ponds.map(func(p): return Vector4(p[0], p[1], p[2], p[3]))
@@ -157,6 +164,17 @@ func take(from: Dictionary) -> void:
 			up += t[1]
 			summed.append([t[0], up / all])
 		groves.append({"below": g.get("below", INF), "trees": summed})
+
+
+## The numbers of this level's boss: those of his file, and over them what was changed for this level.
+func boss_book() -> Dictionary:
+	var book := SliceBoss.read(boss.file)
+	return book if boss.get("own", {}).is_empty() else book.duplicate(true).merged(boss.own, true)
+
+
+## Has nobody dug below the water? Then nothing needs to ask whether a place is drowned.
+func dry() -> bool:
+	return d.channels.is_empty() and d.shape.is_empty() and not d.lines.any(func(s): return s.do == "river") and not d.has("land_look")
 
 
 ## Nobody to fight or to hide from in the whole level: a funeral, a coronation, a homecoming.
@@ -192,8 +210,24 @@ func places() -> Array:
 	return d.places if not d.places.is_empty() else [{"id": "start", "name": "The start", "what": d.intro}]
 
 
+## Metres to the edge of a stone road, negative on it.
+func stone_dist(p: Vector2) -> float:
+	var best := INF
+	for f in paving:
+		best = minf(best, SliceLines.gap_at(f, p))
+	return best
+
+
 ## Signed distance to the trail and its clearings: negative on them.
 func trail_dist(p: Vector2) -> float:
+	var best := INF
+	for f in roads:
+		best = minf(best, SliceLines.gap_at(f, p))
+	return minf(best, path_dist(p))
+
+
+## The same without the roads drawn along points: those lie on the land and do not shape it from afar.
+func path_dist(p: Vector2) -> float:
 	var best := INF
 	for s in trail:
 		var a: Vector2 = s[0]
