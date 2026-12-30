@@ -139,7 +139,7 @@ func _sky(s: Dictionary, seen: Dictionary) -> void:
 				_tell(true, "The sky asks for \"%s\", and there is no such %s" % [word, pair[2]])
 	for c in s.changes:
 		var id: String = c.get("after", "") if c.get("after", "") != "" else c.get("at", "")
-		if id == "" or id != "boss" and not seen.has(id):
+		if id == "" or id != "boss" and not seen.has(id) and not lv.plan.d.extras.any(func(x): return x.get("id", "") == id):
 			_tell(true, "A change of the sky waits for \"%s\", and there is no such thing" % id)
 
 

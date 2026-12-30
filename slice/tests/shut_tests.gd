@@ -115,6 +115,9 @@ func _read(gates: Array, shut: bool) -> void:
 			if far > SliceCountry.HILLS + 7.0 or w.country.wet(w.x0 + x, w.z0 + z) > 26.0:
 				continue
 			tops[Vector2i(w.x0 + x, w.z0 + z)] = maxf(w.height(w.x0 + x, w.z0 + z), SliceWorld.WATER - 1.0)
+	if not shut:
+		for x in lv.extras:
+			x.stands_open()
 	var of_gates: Array = lv.pieces.list.filter(func(p): return p.kind in ["gate", "door"]).map(func(p): return p.box) if lv.pieces else []
 	for b: SliceWorld.Box in w.boxes:
 		if b in of_gates and not shut:
@@ -131,6 +134,8 @@ func _read(gates: Array, shut: bool) -> void:
 	var plain: bool = lv.plan.d.slick.is_empty() and lv.plan.d.mounts.all(func(m): return not m.get("slick", false)) and lv.extras.is_empty() and gates.is_empty()
 	if not plain:
 		for c in tops:
+			if lv.extras.any(func(x): return not x.lets(Vector3(c.x, tops[c], c.y))):
+				bald[c] = true
 			if lv.rock_holds(Vector3(c.x, tops[c], c.y)) < 0:
 				hard[c] = true
 				if tops[c] < w.height(c.x, c.y) + 0.1 and w.grad(c.x, c.y).length() > SliceWorld.STEEP:

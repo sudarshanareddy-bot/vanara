@@ -30,6 +30,16 @@ func keeps_clear(_x: float, _z: float) -> bool:
 	return false
 
 
+## For the search robot (tests/shut_tests.gd): put what this opens to its open state, for good.
+func stands_open() -> void:
+	pass
+
+
+## May he stay here? If not, the extra itself must bring him back at once (halls.gd: the tops of the rock).
+func lets(_p: Vector3) -> bool:
+	return true
+
+
 ## Can he climb here? 1: yes, whatever else says no (a vine on dead rock). -1: no, it breaks off in his hand. 0: as always.
 func rock_holds(_p: Vector3) -> int:
 	return 0
@@ -53,6 +63,19 @@ func gifted(_what: String, _from: Vector3, _dir: Vector3, _reach: float) -> void
 ## A blow of his has landed: c is the move (moveset.gd), as for steps.
 func struck(_h: SliceHero, _c: Dictionary) -> void:
 	pass
+
+
+## Is the button for the god's power this extra's own just now? Then it answers the press here and says true.
+func own_power(_h: SliceHero, _dt: float) -> bool:
+	return false
+
+
+## The other mechanic of this level with that file name, or null.
+func other(what: String) -> SliceExtra:
+	for x: SliceExtra in lv.extras:
+		if x.d.do == what:
+			return x
+	return null
 
 
 ## He fell and woke at a lamp: what is done stays done, the rest starts anew.
