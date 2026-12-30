@@ -521,10 +521,31 @@ func _next() -> void:
 				other = lv.hero
 			f.eyes.at = _head(other)
 			var sits := _sits(who)
+			if f.manner != "" and not sits: # he speaks with his own hands, and listens in his own way
+				if who == l[0]:
+					_gesture(f, l[1])
+				elif randf() < 0.4 and not f.action.begins_with("Hear_"):
+					f.gesture("Hear")
+				f.play_clip("Idle", 0.35)
+				continue
 			f.play_clip(("Sitting_Talking" if sits else "Idle_Talking") if who == l[0] and String(l[1]).length() > 34 else ("Sitting_Idle" if sits else "Idle"), 0.35)
+	for who in _cast.keys() + ["angada"]: # the mouth of whom has one that moves
+		var a := lv.hero as SliceActor if who == "angada" else fig_of(who) as SliceActor
+		var face := SliceFace.of(a.skel) if a else null
+		if face and who == l[0]:
+			face.say(l[1])
+		elif face:
+			face.hush()
 	if _hero_eyes:
 		_hero_eyes.speaks = l[0] == "angada"
 	_aim()
+
+
+## The movement that goes with these words: a question, a call, or one of his others.
+func _gesture(f: SliceVanara, words: String) -> void:
+	if words.length() < 14:
+		return
+	f.gesture("Talk", "Ask" if words.ends_with("?") else "Loud" if words.contains("!") else "")
 
 
 ## Heard to the end, or he had enough: either way it is said.
@@ -551,6 +572,8 @@ func _stop() -> void:
 		var f := fig_of(who) as SliceVanara
 		if f:
 			f.near(false)
+			if SliceFace.of(f.skel):
+				SliceFace.of(f.skel).hush()
 			f.eyes.speaks = false
 
 
@@ -587,6 +610,10 @@ func _talking(dt: float) -> void:
 		if _mark == Vector3.INF:
 			_next()
 		return
+	if _pick < 0 and _line_t < String(talk.lines[at_line][1]).length() * 0.045: # a long line takes more than one
+		var f := fig_of(talk.lines[at_line][0]) as SliceVanara
+		if f and f.manner != "" and f.action == "" and not _sits(talk.lines[at_line][0]):
+			_gesture(f, talk.lines[at_line][1])
 	if _hero_eyes:
 		var who: String = talk.lines[at_line][0] if _pick < 0 else "angada"
 		var other := fig_of(who if who != "angada" else _partner())
