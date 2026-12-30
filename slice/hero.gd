@@ -11,6 +11,7 @@ const SNEAK := 0.5 ## crouching, he goes at half that
 var crouching := false
 static var hold_crouch := false ## crouches only while the button is held (a setting)
 var hide_t := 0.0 ## how long he has been still enough in the leaves to be gone
+var still_t := 0.0 ## how long he has sat in a tree without moving: treewatch.gd
 var call_cd := 0.0
 var bhakti := 30.0
 var max_bhakti := 100.0
@@ -75,9 +76,14 @@ var deaths := 0
 ## Reddy's decided look (22 Dec 2026). Vanara.exe -- --old-angada shows the old body.
 static var new_look := true
 var look: AngadaLook
+var me := {} ## whom the player plays: name, size, weapons ... (played.gd)
+var bird: SliceBirdBody ## his body, when he is one of the great birds
 var _last_facing := 0.0
 var mover: SliceMover
 var parry := SliceParry.new(self) ## turns a blow aside (parry.gd)
+const MACES := ["gada", "club", "hammer"] ## a leaping strike with these has poses of its own
+var _wisps: Array[SliceStreak] = []
+var _wisp_t := 0.0
 var _dive_streak := 0.0 ## how long the streak of a leaping strike still hangs in the air once he is down
 var land_lock := 0.0 ## a heavy landing roots him for a moment
 var shadow: MeshInstance3D ## shows where he will come down
@@ -91,26 +97,11 @@ func setup(lv: Node3D) -> void:
 	mover.place(position)
 	_add_shadow()
 	anim_names = {"idle": "Idle", "walk": "Walk", "run": "Jog_Fwd"}
+	me = SlicePlayed.of(lv.plan.d.player)
+	max_hp = 100.0 * float(me.health)
 	if new_look:
-		load_model(AngadaLook.MODEL, 1.0)
-		anim.remove_animation_library("")
-		anim.add_animation_library("", AngadaLook.clips(skel))
-		AngadaLook.dress(model)
-		look = AngadaLook.new()
-		look.world = level.world
-		skel.add_child(look)
-		arsenal = SliceArsenal.new()
-		add_child(arsenal)
-		arsenal.setup(skel)
-		tread = SliceTread.new()
-		tread.setup(level, skel)
-		SliceBowClip.add(anim.get_animation_library(""), skel)
-		stride = SliceStride.give(skel, anim.get_animation("Jog_Fwd"), 3.6)
-		arsenal.archer = PolyArcher.give(skel, arsenal.models.bow, anim, func(to: Vector3) -> void: SliceGoods.pull(arsenal.models.bow, to), SliceGoods.bow_tip())
-		mace_mat = arsenal.glow
-		_add_halo()
-		halo.light_color = Color(1.0, 0.9, 0.78)
-		halo.light_energy = 0.4
+		_embody()
+		hp = max_hp
 		return
 	load_model(AnimLib.BASE, 1.0)
 	var armour := StandardMaterial3D.new()
@@ -132,6 +123,81 @@ func setup(lv: Node3D) -> void:
 	_add_halo()
 
 
+## His body with everything that hangs on it: weapons, tail, light.
+func _embody() -> void:
+	load_model(AngadaLook.MODEL, float(me.size))
+	anim.remove_animation_library("")
+	var clips := AngadaLook.clips(skel)
+	var own := SliceManners.library(me.who, clips) if me.own_moves else null
+	anim.add_animation_library("", own if own else clips)
+	AngadaLook.dress(model)
+	look = AngadaLook.new()
+	look.world = level.world
+	skel.add_child(look)
+	arsenal = SliceArsenal.new()
+	add_child(arsenal)
+	arsenal.setup(skel)
+	tread = SliceTread.new()
+	tread.setup(level, skel)
+	SliceBowClip.add(anim.get_animation_library(""), skel)
+	stride = SliceStride.give(skel, anim.get_animation("Jog_Fwd"), 3.6)
+	arsenal.archer = PolyArcher.give(skel, arsenal.models.bow, anim, func(to: Vector3) -> void: SliceGoods.pull(arsenal.models.bow, to), SliceGoods.bow_tip())
+	mace_mat = arsenal.glow
+	_add_halo()
+	halo.light_color = Color(1.0, 0.9, 0.78)
+	halo.light_energy = 0.4
+	weapon = weapons()[0]
+	if weapon != "gada":
+		arsenal.draw(weapon)
+	if not me.fights:
+		for n in [arsenal.hand, arsenal.back, arsenal.left]:
+			n.visible = false
+	if me.bird != "":
+		bird = SliceBirdBody.new()
+		add_child(bird)
+		bird.setup(self, me)
+
+
+## From now on the player is somebody else (slice/players.json): the same place, another body.
+func become(v: Variant) -> void:
+	var to := SlicePlayed.of(v)
+	if to == me or not new_look:
+		return
+	var part := hp / max_hp
+	_end_attack()
+	stop_action()
+	if weapon == "tree":
+		drop_palm()
+	uproot = {}
+	gather = {}
+	takedown = {}
+	crouch(false)
+	mover.let_go()
+	me = to
+	for n in [bird, arsenal, halo, model]:
+		if is_instance_valid(n):
+			remove_child(n)
+			n.queue_free()
+	for n in get_children():
+		if n.has_meta("his_light"):
+			n.queue_free()
+	bird = null
+	meshes.clear()
+	tail.clear()
+	max_hp = 100.0 * float(me.health)
+	hp = max_hp * part
+	_embody()
+	if PolyGame.on:
+		PolyAngada.wear(self)
+
+
+## What he may hold: all that Angada owns, or what players.json allows this one.
+func weapons() -> Array:
+	if not me.fights:
+		return ["fists"]
+	return me.weapons if not me.weapons.is_empty() else SliceMoves.ORDER
+
+
 func _add_halo() -> void:
 	halo = OmniLight3D.new()
 	halo.light_color = Color(1.0, 0.68, 0.38)
@@ -141,8 +207,6 @@ func _add_halo() -> void:
 	halo.position = Vector3(0, 4.0, -0.6)
 	halo.shadow_enabled = false
 	add_child(halo)
-	max_hp = 100.0
-	hp = max_hp
 
 
 static func _wear_tex() -> Texture2D:
@@ -272,6 +336,7 @@ func _hands_free(yes: bool) -> void:
 		return
 	if yes and weapon == "tree":
 		drop_palm()
+	arsenal.laid_aside = level.solemn()
 	arsenal.free_hands(yes)
 
 
@@ -313,6 +378,11 @@ func tick(dt: float) -> void:
 		if _dive_streak <= 0.0 and not attacking():
 			arsenal_trail(false)
 	call_cd = maxf(0.0, call_cd - dt)
+	if _wisp_t > 0.0:
+		_wisp_t -= dt
+		if _wisp_t <= 0.0:
+			for w in _wisps:
+				w.on = false
 	if poison > 0.0:
 		var sip := minf(poison, 3.0 * dt)
 		poison -= sip
@@ -404,7 +474,7 @@ func tick(dt: float) -> void:
 		if gather.is_empty() and (move.length() > 0.4 or attacking() or dodge_t > 0.0):
 			PolyStance.rise(skel)
 		move = Vector3.ZERO
-	var want: Vector3 = move * SPEED * (SliceMoves.KIT[weapon].speed as float) * (SNEAK if crouching else 1.0) * (1.18 if level.bag.swift > 0.0 else 1.0) * level.loose.pace()
+	var want: Vector3 = move * SPEED * float(me.speed) * (SliceMoves.KIT[weapon].speed as float) * (SNEAK if crouching else 1.0) * (1.18 if level.bag.swift > 0.0 else 1.0) * level.loose.pace()
 	if dodge_t > 0.0:
 		dodge_t -= dt
 		want = dodge_dir * (14.0 * maxf(dodge_t, 0.0) / 0.45 + 5.0)
@@ -488,14 +558,17 @@ func _buttons(move: Vector3, dt: float) -> void:
 		start_attack()
 	if not aims and Input.is_action_just_pressed("s_heavy"):
 		start_attack(true)
-	for i in SliceMoves.ORDER.size():
+	for i in weapons().size():
 		if Input.is_action_just_pressed("s_weapon%d" % (i + 1)):
-			equip(SliceMoves.ORDER[i])
+			equip(weapons()[i])
 	if not aims:
 		_next_button(dt)
 	if not aims and Input.is_action_just_pressed("s_prev"):
 		_cycle(-1)
-	level.gifts.buttons(self, dt)
+	if level.limits.has("power"):
+		level.gifts.buttons(self, dt)
+	elif Input.is_action_just_pressed("s_gift"):
+		level.limits.power()
 	if not aims and SliceKeys.just("s_shield"):
 		level.devotion.raise_shield()
 	if not aims:
@@ -622,6 +695,7 @@ func _show(what: String, v: float) -> void:
 			_flip(1.0)
 			level.audio.play_at("swing2", global_position, -8.0, 1.25)
 			SliceFx.burst(level, mover.pos + Vector3(0, 0.3, 0), "gold", Vector3.DOWN, 0.5)
+			_wisp(0.22)
 		"grab", "bound":
 			stop_action()
 			_end_attack()
@@ -673,9 +747,13 @@ func _show(what: String, v: float) -> void:
 				stop_action()
 		"slam":
 			anim.speed_scale = 1.0
-			play_action("Overhead_Slam", 1.5, 0.04)
-			anim.seek(0.86, true)
-			action_left = 0.5
+			if weapon in MACES:
+				play_action("Gada_Crash", 1.0, 0.02)
+				action_left = 0.62
+			else:
+				play_action("Overhead_Slam", 1.5, 0.04)
+				anim.seek(0.86, true)
+				action_left = 0.5
 			land_lock = 0.32
 			var power := clampf(0.9 + v * 0.09, 1.0, 2.0)
 			level.hero_strike(self, {"shape": "slam", "dive": true, "dmg": 24.0 + minf(v, 14.0) * 2.2, "range": 2.6 + power * 0.9, "power": 1.8, "poise": 20.0 + v * 2.0, "effect": "down"})
@@ -691,7 +769,9 @@ func _animate(move: Vector3, dt: float) -> void:
 	_hands_free(climb or level.loose.busy() or level.traps.setting() or action == "Fixing_Kneeling") # who kneels to work with his hands lays the club aside
 	if mover.plunging:
 		# hangs with the gada raised, and brings it down as he lands
-		if action == "Overhead_Slam" and anim.current_animation_position > 0.55:
+		if action == "Gada_Dive":
+			action_left = 9.0
+		elif action == "Overhead_Slam" and anim.current_animation_position > 0.55:
 			anim.seek(0.55, true)
 			action_left = 9.0
 		return
@@ -718,6 +798,8 @@ func _animate(move: Vector3, dt: float) -> void:
 				var pace: float = SPEED / 3.6 * move.length() * SliceMoves.KIT[weapon].speed
 				if tread and tread.depth > 0.4 and level.loose.held == null:
 					play_clip("Wade", 0.22, clampf(vel.length() / 1.7, 0.7, 1.9))
+				elif level.loose.held and level.solemn():
+					play_clip("walk", 0.3, clampf(vel.length() / 1.4, 0.7, 1.5))
 				elif level.loose.held:
 					play_clip("run", 0.15, pace * maxf(level.loose.pace(), 0.35))
 				elif weapon in ["spear", "tree", "hammer"]:
@@ -851,7 +933,7 @@ func _tick_tail(dt: float) -> void:
 
 ## Light or heavy. In the air it is a dive; hanging or perched, the sling still works.
 func start_attack(heavy := false) -> void:
-	if level.loose.held or parry.keeps(heavy):
+	if not me.fights or level.loose.held or parry.keeps(heavy):
 		return
 	if finished():
 		_end_attack()
@@ -892,7 +974,11 @@ func start_attack(heavy := false) -> void:
 			if to.length() > 0.2:
 				aim = to.normalized()
 				facing = atan2(aim.x, aim.z)
-			play_action("Overhead_Slam", 2.6, 0.06)
+			if weapon in MACES:
+				play_action("Gada_Dive", 1.0, 0.06)
+				arsenal.trail_glow = 1.8
+			else:
+				play_action("Overhead_Slam", 2.6, 0.06)
 			action_left = 9.0
 			arsenal_trail(true)
 			_dive_streak = 0.12
@@ -1093,7 +1179,10 @@ func _step_attack(h: float) -> void:
 	if holding:
 		lunge = Vector3.ZERO
 	if arsenal:
-		arsenal_trail(ct > mv.hit - 0.13 and ct < mv.hit + 0.16, mv.get("limb", false))
+		arsenal.trail_glow = mv.get("glow", 1.0) + charge * 0.3
+		arsenal_trail(ct > mv.hit - (0.13 if not mv.has("spin") else 0.2) and ct < mv.hit + 0.14, mv.get("limb", false))
+		if arsenal.trail_on and arsenal.way() != Vector3.ZERO:
+			_shed()
 		arsenal.whirl = 1.0 if weapon == "sling" and ct < mv.hit and move_id != "f_round" else 0.0
 	if mv.has("spin"):
 		var sp: Array = mv.spin
@@ -1146,6 +1235,18 @@ func _aim_on() -> void:
 		aim = ((target.position - position) * Vector3(1, 0, 1)).normalized()
 	if mover.state != "hang":
 		facing = lerp_angle(facing, atan2(aim.x, aim.z), 0.2)
+
+
+## What falls out of the band: gold when his devotion is great, leaves from the palm, dust from the hammer.
+func _shed() -> void:
+	var b := SliceBits.of(level)
+	var at := arsenal.tip()
+	if weapon == "gada" and bhakti >= max_bhakti * 0.75 and not mv.get("limb", false):
+		b.throw("glow", 1, at, {"dir": arsenal.way(), "spread": 40.0, "speed": [1.0, 4.0], "fall": 2.0, "drag": 2.5, "life": [0.25, 0.6], "size": [0.02, 0.045], "colours": [Color(2.6, 1.7, 0.5), Color(2.0, 1.0, 0.2)]})
+	elif weapon == "tree" and randf() < 0.5:
+		b.throw("leaf", 1, at, {"dir": arsenal.way(), "spread": 40.0, "speed": [1.0, 4.0], "fall": 2.5, "drag": 2.0, "life": [0.6, 1.2], "size": [0.12, 0.24], "colours": [Color(0.30, 0.47, 0.12), Color(0.46, 0.52, 0.16)]})
+	elif weapon == "hammer" and randf() < 0.4:
+		b.throw("puff", 1, at, {"dir": arsenal.way(), "spread": 40.0, "speed": [0.4, 1.4], "fall": -0.2, "drag": 3.0, "life": [0.3, 0.6], "size": [0.12, 0.24], "colours": [Color(0.55, 0.45, 0.34)]})
 
 
 func _land_blow() -> void:
@@ -1222,13 +1323,13 @@ func bare_hands(yes: bool) -> void:
 	if weapon == "tree":
 		drop_palm("fists")
 	else:
-		weapon = "fists" if yes else "gada"
+		weapon = "fists" if yes else String(weapons()[0])
 		arsenal.draw(weapon)
 
 
 func equip(what: String) -> void:
 	if weapon == "fists" and what != "fists" and not dead:
-		level.hud.toast("Angada fights this enemy with empty hands")
+		level.hud.toast("%s fights this enemy with empty hands" % me.name)
 		return
 	if what == weapon or dead or arsenal == null or not finishing.is_empty() or not takedown.is_empty():
 		return
@@ -1247,8 +1348,8 @@ func equip(what: String) -> void:
 
 
 func _cycle(by: int) -> void:
-	var i := SliceMoves.ORDER.find(weapon)
-	equip(SliceMoves.ORDER[posmod(i + by, SliceMoves.ORDER.size())] if i >= 0 else "gada")
+	var i := weapons().find(weapon)
+	equip(weapons()[posmod(i + by, weapons().size())] if i >= 0 else weapons()[0])
 
 
 func _get_spear() -> void:
@@ -1288,7 +1389,7 @@ func _near_things() -> void:
 		level.tip = level.devotion.offer(self)
 	elif level.loose.near(self):
 		level.tip = level.loose.say(level.loose.near(self))
-	elif mover.grounded() and weapon != "tree" and not level.palm_near(position).is_empty():
+	elif me.fights and mover.grounded() and weapon != "tree" and not level.palm_near(position).is_empty():
 		var p: Dictionary = level.palm_near(position)
 		level.tip = "[s_interact]  Tear out the palm" if not p.great else "[s_interact]  Uproot the great palm" if level.devotion.has("tree") else level.devotion.how("tree")
 	elif mover.state == "hang":
@@ -1333,7 +1434,7 @@ func _act() -> bool:
 		level.loose.lift(self, thing)
 		return true
 	if mover.grounded() and weapon != "tree":
-		var p: Dictionary = level.palm_near(position)
+		var p: Dictionary = level.palm_near(position) if me.fights else {}
 		if not p.is_empty() and (not p.great or level.devotion.has("tree")):
 			_end_attack()
 			uproot = {"palm": p, "t": 0.0}
@@ -1396,6 +1497,8 @@ func _tick_uproot(dt: float) -> void:
 
 ## A rakshasa too hurt to stand straight, close enough to finish.
 func _stunned() -> SliceDemon:
+	if not me.fights:
+		return null
 	if not mover.grounded():
 		return null
 	var best: SliceDemon = null
@@ -1614,6 +1717,8 @@ func _tick_grab(dt: float) -> void:
 
 ## Someone who has not seen him, right below or right beside him: {d, drop}.
 func _silent_prey() -> Dictionary:
+	if not me.fights:
+		return {}
 	var beside := _prey_beside()
 	if not beside.is_empty():
 		return beside
@@ -1726,7 +1831,7 @@ func dodge(dir: Vector3) -> void:
 		return
 	if not finishing.is_empty():
 		return
-	if dodge_cd > 0.0 or not mover.grounded():
+	if dodge_cd > 0.0 or not mover.grounded() or not level.limits.dash():
 		return
 	_end_attack()
 	parry.drop()
@@ -1741,7 +1846,17 @@ func dodge(dir: Vector3) -> void:
 	dodge_cd = 0.75 if level.bag.swift <= 0.0 else 0.5
 	invuln = 0.48
 	SliceFx.burst(level, global_position + Vector3(0, 0.1, 0), "dust", Vector3.UP, 0.6)
+	_wisp(0.3)
 	level.audio.play_at("swing1", global_position, -8.0, 0.7)
+
+
+## Wisps of air behind him for a moment.
+func _wisp(secs: float) -> void:
+	if _wisps.is_empty():
+		_wisps = SliceStreak.wisps(self)
+	_wisp_t = secs
+	for w in _wisps:
+		w.on = true
 
 
 func bhakti_wave() -> void:
@@ -1893,18 +2008,35 @@ func net_him(trap) -> void:
 
 func out_of_net(at: Vector3) -> void:
 	caught = null
+	var high := position.y - at.y
 	mover.place(at)
-	position = mover.pos
-	land_lock = 0.3
 	invuln = maxf(invuln, 1.0)
 	stop_action()
+	if high > 0.4: # he falls out of it, and lands by himself
+		mover.pos.y = at.y + high
+		mover.leave_perch()
+		mover.vel = Vector3.ZERO
+		mover.fall_from = mover.pos.y
+		position = mover.pos
+		return
+	position = mover.pos
+	land_lock = 0.3
 	play_action("Leap_Land", 1.2, 0.05)
+
+
+## Garuda's feather turns the poison away, and it is seen to.
+func feather() -> void:
+	SliceBits.of(level).throw("leaf", 12, position + Vector3(0, 1.0, 0), {"spread": 90.0, "speed": [0.8, 2.6], "round": 0.4, "high": 0.6, "fall": 1.2, "drag": 1.6, "life": [0.7, 1.4], "size": [0.12, 0.24], "spin": 0.7,
+		"colours": [Color(1.0, 0.74, 0.22), Color(0.86, 0.46, 0.12), Color(1.0, 0.9, 0.62)]})
+	_wisp(0.15)
+	level.audio.play_at("wind", position, -6.0, 1.5)
 
 
 ## A poisoned dart: slow, but a salve or the balm ends it.
 func sting(much: float) -> void:
 	if level.devotion.has("garuda"):
-		return # Garuda's feather
+		feather()
+		return
 	if poison <= 0.0:
 		level.hud.toast("Poison! Banyan balm or a salve stops it  [s_heal]")
 	poison = minf(poison + much, 30.0)

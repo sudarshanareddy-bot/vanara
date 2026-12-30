@@ -31,6 +31,13 @@ func run(from: Node, level: SliceLevel) -> void:
 	t._done()
 
 
+## Pictures are slow without a graphics card: film with --fixed-fps 20, then a second has 20 frames.
+func _secs(s: float) -> void:
+	for i in maxi(int(s * (20.0 if film else 60.0)), 1):
+		h.hp = h.max_hp
+		await t._frames(1)
+
+
 func snap(what: String, secs := 0.0) -> void:
 	await _secs(secs)
 	if film:
@@ -79,8 +86,8 @@ func _road(edge: float) -> void:
 		await _go(edge - x, 20)
 		await snap("road_%d" % x)
 	t._check(h.position.y < SliceCountry.WATER - 2.5 and h.mover.state == "ground", "he stands on the sea floor, %.1f under the water (%s)" % [SliceCountry.WATER - h.position.y, h.mover.state])
-	for i in 60: # against the wall
-		h.mover.pos.z += 0.09
+	for i in (20 if film else 60): # against the wall
+		h.mover.pos.z += 0.27 if film else 0.09
 		await _secs(0.017)
 	t._check(absf(h.position.z - 20.0) < SliceOcean.ROAD_HALF and h.mover.state == "ground", "the wall holds him: %.1f" % (h.position.z - 20.0))
 	oc.road.left = 4.0
@@ -122,5 +129,5 @@ func _go(x: float, z: float) -> void:
 		var way := (Vector3(x, 0, z) - h.position) * Vector3(1, 0, 1)
 		if way.length() < 0.3:
 			return
-		h.mover.pos += way.normalized() * minf(way.length(), 0.09)
+		h.mover.pos += way.normalized() * minf(way.length(), 0.27 if film else 0.09)
 		await _secs(0.017)

@@ -1,9 +1,9 @@
 {
  "about": "Killed by Angada in a sword duel, Yuddha Kanda 54.",
- "script": "lord",
+ "script": "arts",
  "name": "Vajradamshtra, Diamond Tusk",
  "intro": "He wore a dead woman's face, and cursed a holy man for sport. His teeth are diamonds, and his laughter is like falling stones.",
- "hp": 3800,
+ "hp": 3400,
  "speed": 3.6,
  "smoke_share": 0.35,
  "open_bonus": 1.35,
@@ -31,8 +31,8 @@
    "opener": "cut",
    "moves": {
     "cut": 4,
-    "slam": 4,
-    "shards": 3
+    "grow": 5,
+    "shards": 2
    }
   },
   {
@@ -45,10 +45,9 @@
    "opener": "rush",
    "moves": {
     "cut": 3,
-    "rush": 5,
-    "shards": 4,
-    "quake": 3,
-    "slam": 3
+    "rush": 4,
+    "shards": 3,
+    "grow": 5
    },
    "says": "The broken crystal grows again, and sharper"
   },
@@ -63,9 +62,8 @@
    "moves": {
     "cut3": 4,
     "rush": 4,
-    "shards9": 4,
-    "quake2": 4,
-    "slam": 3
+    "shards9": 3,
+    "grow8": 5
    },
    "says": "He tears the crystals out of his own flesh"
   }
@@ -121,14 +119,24 @@
    ],
    "tired": 1.4
   },
-  "slam": {
-   "kind": "slam",
-   "near": 0,
-   "far": 8.0,
-   "wind": 1.15,
-   "radius": 4.6,
-   "dmg": 34,
-   "open": 2.64
+  "grow": {
+   "kind": "spikes",
+   "near": 2.0,
+   "far": 20.0,
+   "wind": 0.9,
+   "count": 6,
+   "dmg": 23,
+   "every": 7
+  },
+  "grow8": {
+   "kind": "spikes",
+   "near": 2.0,
+   "far": 20.0,
+   "wind": 0.8,
+   "count": 8,
+   "dmg": 22,
+   "every": 7,
+   "open": 2.11
   },
   "shards": {
    "kind": "volley",
@@ -139,7 +147,8 @@
    "shots": 6,
    "radius": 1.5,
    "dmg": 16,
-   "every": 8
+   "every": 8,
+   "open": 1.76
   },
   "shards9": {
    "kind": "volley",
@@ -165,24 +174,6 @@
    "open": 2.82,
    "tired": 1.3,
    "every": 7
-  },
-  "quake": {
-   "kind": "quake",
-   "near": 0,
-   "far": 20.0,
-   "wind": 1.1,
-   "rings": 1,
-   "dmg": 18,
-   "every": 9
-  },
-  "quake2": {
-   "kind": "quake",
-   "near": 0,
-   "far": 20.0,
-   "wind": 1.1,
-   "rings": 2,
-   "dmg": 17,
-   "every": 9
   }
  },
  "arena": {
@@ -219,16 +210,15 @@
   "crown"
  ],
  "guard": {
-  "share": 0.12,
+  "share": 0.2,
   "by": [
-   "heavy",
    "dive",
    "stone"
   ],
-  "times": 3,
+  "times": 2,
   "secs": 9,
-  "says": "The crystal breaks! Strike!",
-  "hint": "Blades slide off him. Break the crystal with heavy blows, or from above, or with a boulder"
+  "says": "The diamond cracks! Strike!",
+  "hint": "No blow from the front can cut him. Come down on him from above"
  },
  "last": "The hermit... so it was he... who sent you..."
 }

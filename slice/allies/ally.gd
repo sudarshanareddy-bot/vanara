@@ -23,7 +23,7 @@ const KINDS := {
 			"down": ["Ow! I am hit!"], "up": ["That was nothing.", "Do not tell my sister."], "behind": ["Prince, behind you!", "Look out!"],
 			"hush": ["I will be quiet as a leaf. Over here."], "smoke": ["I cannot see you! Angada!"], "won": ["Did you see that throw?"]}},
 	"hanuman": {"title": "Hanuman", "look": "hanuman", "tall": 1.95, "holds": "gada", "hp": 260.0, "dmg": 1.1, "reach": 2.6, "every": 1.9, "speed": 6.4,
-		"blows": ["g1", "g2", "g3", "g4"], "ready": "Gada_Ready", "idle": "Idle", "run": "Jog_Fwd", "call": "mountain", "again": 18.0, "feat": "comes down like a mountain",
+		"blows": ["g1", "g2", "p3", "g4"], "ready": "Gada_Ready", "idle": "Idle", "run": "Jog_Fwd", "call": "mountain", "again": 18.0, "feat": "comes down like a mountain",
 		"says": {"join": ["Where you go, I go."], "wait": ["I will be here."], "come": ["At your side."], "call": ["Jai Shri Ram!"],
 			"down": ["A moment to breathe, no more."], "up": ["I thank you, son of Vali."], "behind": ["Behind you, Angada!"],
 			"hush": ["Go softly. I will wait."], "smoke": ["This smoke cannot hold for ever. Stand firm!"], "won": ["It is done."]}},
@@ -107,6 +107,7 @@ func _arm() -> void:
 				w.free()
 			w = PolyArms.make({"chapala": "spear", "hanuman": "gada", "jambavan": "sapling"}[who])
 	if w:
+		armed = true
 		SliceRakshasa.hold(skel, w, "R", 1.0 if PolyGame.on else k.tall / 1.8)
 		if not k.get("far", false):
 			_streak = SliceStreak.along(w)
@@ -300,9 +301,9 @@ func _walk(to: Vector3, pace: float, dt: float, low := false) -> void:
 	if low:
 		play_clip("Crouch_Fwd", 0.2, clampf(went / 1.9, 0.5, 2.2))
 	elif pace < 3.1:
-		play_clip("Walk", 0.2, clampf(went / 1.6, 0.4, 1.8))
+		play_clip("Walk", 0.2, clampf(went / (1.6 if manner == "" else 1.4 * model.scale.x), 0.4, 2.0))
 	else:
-		play_clip(k.run, 0.18, clampf(went / 4.3, 0.5, 1.5))
+		play_clip(k.run, 0.18, clampf(went / 4.3, 0.5, 1.5) if manner == "" else clampf(went / (3.6 * model.scale.x), 0.5, 2.6))
 	# held up by something: over it
 	_moved_t += dt
 	if _moved == Vector3.INF:
@@ -447,7 +448,7 @@ func _shoot_from_afar(to: Vector3, far: float, dt: float) -> void:
 
 
 func _line(id: String) -> Dictionary:
-	return SliceMoves.M[id]
+	return SliceMoves.M[id].merged(SliceManners.blow(manner, id), true)
 
 
 func _strike(id := "") -> void:
