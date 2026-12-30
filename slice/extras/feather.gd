@@ -18,6 +18,8 @@ func keeps_clear(x: float, z: float) -> bool:
 
 
 func begin() -> void:
+	top_level = true
+	global_position = Vector3.ZERO
 	n = Node3D.new()
 	add_child(n)
 	var p := lv.ground(d.at)

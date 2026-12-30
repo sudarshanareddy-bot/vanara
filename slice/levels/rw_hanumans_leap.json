@@ -98,16 +98,16 @@
 					"do": {"angada": {"clip": "Talk_Loud"}}
 				},
 				{
-					"from": ["hanuman", -0.8, 1.62, 2.0],
-					"to": ["hanuman", -0.72, 1.62, 1.82],
-					"at": ["hanuman", 0, 1.58, 0],
+					"from": ["hanuman", -0.8, 1.5, 2.0],
+					"to": ["hanuman", -0.72, 1.5, 1.82],
+					"at": ["hanuman", 0, 1.46, 0],
 					"fov": 34,
 					"speaker": "hanuman",
 					"says": ["Hanuman", "That is not true, Angada."],
 					"secs": 3.2
 				},
 				{
-					"from": ["hanuman", 0.62, 1.8, -1.3],
+					"from": ["hanuman", 0.62, 1.68, -1.3],
 					"at": ["angada", 0, 1.44, 0],
 					"fov": 36,
 					"speaker": "angada",
@@ -160,10 +160,9 @@
 					}
 				},
 				{
-					"from": ["hanuman", 0.8, 1.62, 2.2],
-					"to": ["hanuman", 0.72, 1.62, 2.02],
-					"at": ["hanuman", 0, 1.58, 0],
-					"fov": 34,
+					"from": ["nila", 0.62, 1.68, -1.5],
+					"at": ["hanuman", 0, 1.44, 0],
+					"fov": 36,
 					"speaker": "hanuman",
 					"says": ["Hanuman", "Nila, you have two small daughters at home."],
 					"secs": 4.1,
@@ -175,8 +174,8 @@
 					}
 				},
 				{
-					"from": ["hanuman", -0.62, 1.8, -1.3],
-					"at": ["mainda", 0, 1.44, 0],
+					"from": ["hanuman", -0.62, 1.68, -1.3],
+					"at": ["mainda", 0, 1.3, 0],
 					"fov": 36,
 					"speaker": "hanuman",
 					"says": ["Hanuman", "Mainda, your mother cannot see any more, and she knows your step."],
@@ -188,14 +187,14 @@
 					}
 				},
 				{
-					"from": ["nila", 0.8, 1.5, 1.9],
-					"to": ["nila", 0.72, 1.5, 1.72],
-					"at": ["nila", 0, 1.46, 0],
+					"from": ["nila", 0.8, 1.2, 2.1],
+					"to": ["nila", 0.72, 1.2, 1.9200000000000002],
+					"at": ["nila", 0, 1.16, 0],
 					"fov": 34,
 					"speaker": "hanuman",
 					"says": ["Hanuman", "How long could you sit in a cave and not think of them?"],
 					"secs": 5.8,
-					"do": {"nila": {"bend": 0.2, "face": [-1.4, -5]}}
+					"do": {"nila": {"bend": 0.12, "face": [-1.4, -5]}}
 				},
 				{
 					"from": [-4.4, 1.7, 2.6],
@@ -212,9 +211,9 @@
 					}
 				},
 				{
-					"from": ["hanuman", -0.8, 1.62, 1.9],
-					"to": ["hanuman", -0.72, 1.62, 1.72],
-					"at": ["hanuman", 0, 1.58, 0],
+					"from": ["hanuman", -0.8, 1.5, 1.9],
+					"to": ["hanuman", -0.72, 1.5, 1.72],
+					"at": ["hanuman", 0, 1.46, 0],
 					"fov": 34,
 					"speaker": "hanuman",
 					"says": ["Hanuman", "And then you would be alone in there, and afraid of every sound."],
@@ -236,7 +235,7 @@
 				},
 				{
 					"from": ["angada", -0.62, 1.68, -1.3],
-					"at": ["hanuman", 0, 1.56, 0],
+					"at": ["hanuman", 0, 1.44, 0],
 					"fov": 36,
 					"speaker": "hanuman",
 					"says": ["Hanuman", "You have seen Lakshmana draw his bow. He would open that hill as one opens a leaf."],
@@ -253,9 +252,9 @@
 					"do": {"hanuman": {"clip": "Idle"}}
 				},
 				{
-					"from": ["hanuman", 0.8, 1.62, 2.0],
-					"to": ["hanuman", 0.72, 1.62, 1.82],
-					"at": ["hanuman", 0, 1.58, 0],
+					"from": ["hanuman", 0.8, 1.5, 2.0],
+					"to": ["hanuman", 0.72, 1.5, 1.82],
+					"at": ["hanuman", 0, 1.46, 0],
 					"fov": 34,
 					"speaker": "hanuman",
 					"says": [
@@ -266,11 +265,11 @@
 					"do": {"hanuman": {"clip": "Talk_1"}}
 				},
 				{
-					"from": [-3.2, 1.6, -0.6],
-					"at": [0.8, 1.3, -0.7],
-					"to": [-2.9, 1.6, -0.6],
-					"till": [0.8, 1.3, -0.7],
-					"fov": 36,
+					"from": [-3.4, 1.6, -1.9],
+					"at": [0.3, 1.25, 0.0],
+					"to": [-3.1, 1.6, -1.8],
+					"till": [0.3, 1.25, 0.0],
+					"fov": 38,
 					"says": ["Hanuman", "Come home with me. I will stand next to you when you tell him."],
 					"secs": 6.1,
 					"speaker": "hanuman",
@@ -287,10 +286,10 @@
 					"do": {"angada": {"clip": "Idle", "bend": 0.12}}
 				},
 				{
-					"from": [1.6, 1.1, -3.2],
-					"at": [0, 0.8, 3.0],
-					"to": [1.3, 1.1, -2.8],
-					"till": [0, 0.8, 3.0],
+					"from": [-1.9, 1.3, -3.2],
+					"at": [0.1, 0.8, 2.0],
+					"to": [-1.7, 1.2, -2.9],
+					"till": [0.1, 0.8, 2.0],
 					"fov": 42,
 					"says": ["Angada", "I won't eat, and I won't drink. Tell my mother that I'm sorry."],
 					"secs": 5.8,
@@ -299,9 +298,9 @@
 					"cues": [[2.6, "angada", {"clip": "Sit"}]]
 				},
 				{
-					"from": ["hanuman", -0.8, 1.62, 1.9],
-					"to": ["hanuman", -0.72, 1.62, 1.72],
-					"at": ["hanuman", 0, 1.58, 0],
+					"from": ["hanuman", -0.8, 1.5, 1.9],
+					"to": ["hanuman", -0.72, 1.5, 1.72],
+					"at": ["hanuman", 0, 1.46, 0],
 					"fov": 34,
 					"secs": 3.4,
 					"do": {"hanuman": {"clip": "Idle", "bend": 0.12, "face": "angada"}}
@@ -315,7 +314,7 @@
 					"secs": 8.0,
 					"do": {
 						"hanuman": {"go": [2.4, 0, -3.6], "steps": true, "clip": "Walk", "then": "Sit", "over": 3.4, "bend": 0.0, "face": [0, 9]},
-						"jambavan": {"go": [1.7, 0, 0.3], "steps": true, "clip": "Walk", "then": "Sit", "over": 2.4, "face": [0, 9]},
+						"jambavan": {"go": [1.75, 0, 0.62], "steps": true, "clip": "Walk", "then": "Sit", "over": 2.4, "face": [0, 9]},
 						"mainda": {"face": [0, 9], "clip": "Sit_Down", "wait": 1.5},
 						"dvivida": {"face": [0, 9]},
 						"nila": {"face": [0, 9]},
@@ -351,7 +350,7 @@
 			"main": true,
 			"cast": {
 				"angada": {"at": [0, 0.6], "face": [0, 9], "clip": "Sit"},
-				"jambavan": {"look": "jambavan", "at": [1.45, 0.35], "face": [0.6, 9], "clip": "Sit"},
+				"jambavan": {"look": "jambavan", "at": [1.75, 0.62], "face": [0.6, 9], "clip": "Sit"},
 				"hanuman": {"look": "hanuman", "at": [3.8, -4.6], "face": [0, 9], "clip": "Sit"},
 				"nila": {"look": "chapala", "tint": "e8703c", "at": [-1.8, -3.4], "fallen": 1},
 				"mainda": {"look": "runner", "tint": "f0d890", "at": [0.4, -5.0], "fallen": 1},
@@ -370,11 +369,11 @@
 					"sky": ["night", "clear"]
 				},
 				{
-					"from": [-2.6, 0.9, 2.6],
-					"at": [0, 0.75, 0.6],
-					"to": [-2.4, 0.9, 2.3],
-					"till": [0, 0.75, 0.6],
-					"fov": 34,
+					"from": [-3.0, 1.1, 3.2],
+					"at": [0.75, 0.95, 0.6],
+					"to": [-2.7, 1.1, 2.9],
+					"till": [0.75, 0.95, 0.6],
+					"fov": 40,
 					"secs": 6.0,
 					"waits": "Tell him"
 				},
@@ -389,9 +388,9 @@
 					"do": {"angada": {"clip": "Sit_Talk"}}
 				},
 				{
-					"from": ["jambavan", 0.8, 0.9520000000000001, 2.1],
-					"to": ["jambavan", 0.72, 0.9520000000000001, 1.9200000000000002],
-					"at": ["jambavan", 0, 0.912, 0],
+					"from": ["jambavan", 0.8, 0.9072000000000001, 2.1],
+					"to": ["jambavan", 0.72, 0.9072000000000001, 1.9200000000000002],
+					"at": ["jambavan", 0, 0.8672000000000001, 0],
 					"fov": 34,
 					"speaker": "jambavan",
 					"says": ["Jambavan", "I'm old, and I'm sitting on a stone. Of course I'm awake."],
@@ -408,17 +407,18 @@
 					"do": {"angada": {"clip": "Sit_Low"}}
 				},
 				{
-					"from": ["jambavan", -0.8, 0.9520000000000001, 2.0],
-					"to": ["jambavan", -0.72, 0.9520000000000001, 1.82],
-					"at": ["jambavan", 0, 0.912, 0],
+					"from": ["jambavan", -0.8, 0.9072000000000001, 2.0],
+					"to": ["jambavan", -0.72, 0.9072000000000001, 1.82],
+					"at": ["jambavan", 0, 0.8672000000000001, 0],
 					"fov": 34,
 					"secs": 2.8,
 					"do": {"jambavan": {"face": "angada", "turns": 1.6}}
 				},
 				{
-					"from": ["jambavan", -0.62, 1.1320000000000001, -1.5],
-					"at": ["angada", 0, 0.78, 0],
-					"fov": 36,
+					"from": ["angada", 0.8, 0.8400000000000001, 2.0],
+					"to": ["angada", 0.72, 0.8400000000000001, 1.82],
+					"at": ["angada", 0, 0.8, 0],
+					"fov": 34,
 					"speaker": "angada",
 					"says": ["Angada", "I was on that hill. I saw Rama put one arrow through seven trees and through the mountain."],
 					"secs": 7.4,
@@ -435,9 +435,9 @@
 					"do": {"angada": {"clip": "Sit_Low"}}
 				},
 				{
-					"from": ["jambavan", -0.8, 0.9520000000000001, 2.0],
-					"to": ["jambavan", -0.72, 0.9520000000000001, 1.82],
-					"at": ["jambavan", 0, 0.912, 0],
+					"from": ["jambavan", -0.8, 0.9072000000000001, 2.0],
+					"to": ["jambavan", -0.72, 0.9072000000000001, 1.82],
+					"at": ["jambavan", 0, 0.8672000000000001, 0],
 					"fov": 34,
 					"speaker": "jambavan",
 					"says": ["Jambavan", "And the seven trees?"],
@@ -454,11 +454,11 @@
 					"do": {"angada": {"clip": "Sit_Low"}}
 				},
 				{
-					"from": [0.6, 1.0, 4.2],
-					"at": [0.6, 0.75, 0],
-					"to": [0.6, 1.0, 3.8],
-					"till": [0.6, 0.75, 0],
-					"fov": 34,
+					"from": [0.7, 1.1, 5.0],
+					"at": [0.85, 0.95, 0],
+					"to": [0.7, 1.1, 4.6],
+					"till": [0.85, 0.95, 0],
+					"fov": 40,
 					"says": ["Angada", "My mother asked me if there was anything I hadn't told him, and I said no. And I told Chapala I'd warned him."],
 					"secs": 9.1,
 					"speaker": "angada",
@@ -484,7 +484,7 @@
 					"secs": 6.8,
 					"do": {"angada": {"clip": "Sit_Low"}}
 				},
-				{"from": [-3.4, 1.0, 2.4], "at": [0.7, 0.75, 0.4], "to": [-3.0, 1.0, 2.6], "till": [0.7, 0.75, 0.4], "fov": 34, "secs": 5.0},
+				{"from": [-3.6, 1.1, 2.8], "at": [0.8, 1.0, 0.4], "to": [-3.2, 1.1, 3.0], "till": [0.8, 1.0, 0.4], "fov": 40, "secs": 5.0},
 				{
 					"from": ["angada", 0.8, 0.8400000000000001, 1.7],
 					"to": ["angada", 0.72, 0.8400000000000001, 1.52],
@@ -496,9 +496,9 @@
 					"do": {"angada": {"face": "jambavan", "clip": "Sit_Talk"}}
 				},
 				{
-					"from": ["jambavan", -0.8, 0.9520000000000001, 2.0],
-					"to": ["jambavan", -0.72, 0.9520000000000001, 1.82],
-					"at": ["jambavan", 0, 0.912, 0],
+					"from": ["jambavan", -0.8, 0.9072000000000001, 2.0],
+					"to": ["jambavan", -0.72, 0.9072000000000001, 1.82],
+					"at": ["jambavan", 0, 0.8672000000000001, 0],
 					"fov": 34,
 					"speaker": "jambavan",
 					"says": ["Jambavan", "I don't know. He was as stubborn as a mule. Perhaps he'd have gone all the same."],
@@ -506,16 +506,16 @@
 				},
 				{
 					"from": ["angada", 0.62, 1.02, -1.4],
-					"at": ["jambavan", 0, 0.8920000000000001, 0],
+					"at": ["jambavan", 0, 0.8472000000000002, 0],
 					"fov": 36,
 					"speaker": "jambavan",
 					"says": ["Jambavan", "You'll never know, Angada. That's the hard part, and I can't take it from you."],
 					"secs": 6.5
 				},
 				{
-					"from": ["jambavan", 0.8, 0.9520000000000001, 2.1],
-					"to": ["jambavan", 0.72, 0.9520000000000001, 1.9200000000000002],
-					"at": ["jambavan", 0, 0.912, 0],
+					"from": ["jambavan", 0.8, 0.9072000000000001, 2.1],
+					"to": ["jambavan", 0.72, 0.9072000000000001, 1.9200000000000002],
+					"at": ["jambavan", 0, 0.8672000000000001, 0],
 					"fov": 34,
 					"speaker": "jambavan",
 					"says": [
@@ -526,9 +526,9 @@
 					"do": {"jambavan": {"face": [1.0, 9], "turns": 1.5}, "angada": {"clip": "Sit_Hear"}}
 				},
 				{
-					"from": ["jambavan", -0.8, 0.9520000000000001, 1.9],
-					"to": ["jambavan", -0.72, 0.9520000000000001, 1.72],
-					"at": ["jambavan", 0, 0.912, 0],
+					"from": ["jambavan", -0.8, 0.9072000000000001, 1.9],
+					"to": ["jambavan", -0.72, 0.9072000000000001, 1.72],
+					"at": ["jambavan", 0, 0.8672000000000001, 0],
 					"fov": 34,
 					"speaker": "jambavan",
 					"says": ["Jambavan", "He looked at me, and I could see he wanted somebody to stop him. Do you know what I did? I told him a story."],
@@ -545,9 +545,9 @@
 					"speaker": "jambavan"
 				},
 				{
-					"from": ["jambavan", 0.8, 0.9520000000000001, 2.0],
-					"to": ["jambavan", 0.72, 0.9520000000000001, 1.82],
-					"at": ["jambavan", 0, 0.912, 0],
+					"from": ["jambavan", 0.8, 0.9072000000000001, 2.0],
+					"to": ["jambavan", 0.72, 0.9072000000000001, 1.82],
+					"at": ["jambavan", 0, 0.8672000000000001, 0],
 					"fov": 34,
 					"speaker": "jambavan",
 					"says": ["Jambavan", "I never told you how it ended. That day when your father lost."],
@@ -566,9 +566,9 @@
 					"do": {"angada": {"clip": "Sit_Talk"}}
 				},
 				{
-					"from": ["jambavan", -0.8, 0.9520000000000001, 2.1],
-					"to": ["jambavan", -0.72, 0.9520000000000001, 1.9200000000000002],
-					"at": ["jambavan", 0, 0.912, 0],
+					"from": ["jambavan", -0.8, 0.9072000000000001, 2.1],
+					"to": ["jambavan", -0.72, 0.9072000000000001, 1.9200000000000002],
+					"at": ["jambavan", 0, 0.8672000000000001, 0],
 					"fov": 34,
 					"speaker": "jambavan",
 					"says": ["Jambavan", "It's a short one. I was the man he was fighting. He had me up in the air, and the whole city was shouting."],
@@ -577,16 +577,16 @@
 				},
 				{
 					"from": ["angada", 0.62, 1.02, -1.4],
-					"at": ["jambavan", 0, 0.8920000000000001, 0],
+					"at": ["jambavan", 0, 0.8472000000000002, 0],
 					"fov": 36,
 					"speaker": "jambavan",
 					"says": ["Jambavan", "And then somewhere behind the crowd a small child fell off a wall and began to cry. It was you. You were three."],
 					"secs": 9.1
 				},
 				{
-					"from": ["jambavan", 0.8, 0.9520000000000001, 2.0],
-					"to": ["jambavan", 0.72, 0.9520000000000001, 1.82],
-					"at": ["jambavan", 0, 0.912, 0],
+					"from": ["jambavan", 0.8, 0.9072000000000001, 2.0],
+					"to": ["jambavan", 0.72, 0.9072000000000001, 1.82],
+					"at": ["jambavan", 0, 0.8672000000000001, 0],
 					"fov": 34,
 					"speaker": "jambavan",
 					"says": ["Jambavan", "He turned his head. That was all I needed. I put him flat on his back, in front of everybody."],
@@ -613,9 +613,9 @@
 					"secs": 3.2
 				},
 				{
-					"from": ["jambavan", -0.8, 0.9520000000000001, 2.0],
-					"to": ["jambavan", -0.72, 0.9520000000000001, 1.82],
-					"at": ["jambavan", 0, 0.912, 0],
+					"from": ["jambavan", -0.8, 0.9072000000000001, 2.0],
+					"to": ["jambavan", -0.72, 0.9072000000000001, 1.82],
+					"at": ["jambavan", 0, 0.8672000000000001, 0],
 					"fov": 34,
 					"speaker": "jambavan",
 					"says": [
@@ -625,19 +625,19 @@
 					"secs": 9.1
 				},
 				{
-					"from": [-2.8, 1.0, 2.9],
-					"at": [0.8, 0.8, 0.3],
-					"to": [-2.4, 1.0, 3.0],
-					"till": [0.8, 0.8, 0.3],
-					"fov": 34,
+					"from": [-3.0, 1.1, 3.3],
+					"at": [0.85, 1.0, 0.3],
+					"to": [-2.6, 1.1, 3.4],
+					"till": [0.85, 1.0, 0.3],
+					"fov": 40,
 					"says": ["Jambavan", "If somebody can move you, you've already lost. I think he was telling it to himself."],
 					"secs": 6.8,
 					"speaker": "jambavan"
 				},
 				{
-					"from": ["jambavan", 0.8, 0.9520000000000001, 2.0],
-					"to": ["jambavan", 0.72, 0.9520000000000001, 1.82],
-					"at": ["jambavan", 0, 0.912, 0],
+					"from": ["jambavan", 0.8, 0.9072000000000001, 2.0],
+					"to": ["jambavan", 0.72, 0.9072000000000001, 1.82],
+					"at": ["jambavan", 0, 0.8672000000000001, 0],
 					"fov": 34,
 					"speaker": "jambavan",
 					"says": ["Jambavan", "I beat Vali, you see. I'm the only one who ever did. I've never bragged about it, and you know what I'm like."],
@@ -680,7 +680,7 @@
 				"angada": {"at": [-5.0, 0.2], "face": "chapala"},
 				"chapala": {"look": "chapala", "at": [-6.3, 1.6], "face": [-6, 9], "clip": "Sit"},
 				"laghu": {"look": "runner", "at": [-7.4, 1.0], "face": [-6, 9], "clip": "Sit"},
-				"jambavan": {"look": "jambavan", "at": [1.6, 1.4], "face": "angada", "clip": "Sit"},
+				"jambavan": {"look": "jambavan", "at": [1.75, 0.62], "face": [0.6, 9], "clip": "Sit"},
 				"hanuman": {"look": "hanuman", "at": [0.6, -2.6], "face": "angada", "clip": "Sit"},
 				"nila": {"look": "chapala", "tint": "e8703c", "at": [-1.8, -2.8], "face": "angada", "clip": "Sit"},
 				"mainda": {"look": "runner", "tint": "f0d890", "at": [-0.6, -0.6], "face": "angada", "clip": "Sit"},
@@ -696,7 +696,8 @@
 					"says": ["Angada", "Chapala. You asked me on the mango hill whether I'd told my father about the seven trees."],
 					"secs": 7.1,
 					"speaker": "angada",
-					"sky": ["sunrise", "clear"]
+					"sky": ["sunrise", "clear"],
+					"on_land": true
 				},
 				{
 					"from": ["angada", 0.8, 1.5, 1.9],
@@ -727,9 +728,9 @@
 					"secs": 2.8
 				},
 				{
-					"from": ["angada", 0.62, 1.68, -1.2],
-					"at": ["chapala", 0, 0.78, 0],
-					"fov": 36,
+					"from": ["angada", 1.35, 1.75, -0.9],
+					"at": ["chapala", 0, 0.72, 0],
+					"fov": 40,
 					"speaker": "chapala",
 					"says": ["Chapala", "I've known you since you were four, and you walked away so fast. I thought you'd tell me when you could."],
 					"secs": 8.4,
@@ -744,7 +745,8 @@
 					"says": ["Angada", "I want all of you to hear it. I could have warned my father, and I didn't."],
 					"secs": 7.1,
 					"speaker": "angada",
-					"do": {"angada": {"face": [0, -1.4], "turns": 2.5, "clip": "Talk_1"}, "chapala": {"clip": "Sit"}}
+					"do": {"angada": {"face": [0, -1.4], "turns": 2.5, "clip": "Talk_1"}, "chapala": {"clip": "Sit"}},
+					"on_land": true
 				},
 				{
 					"from": ["angada", -0.8, 1.5, 2.0],
@@ -757,7 +759,7 @@
 					"do": {"angada": {"clip": "Idle"}}
 				},
 				{
-					"from": ["hanuman", 0.62, 1.0872000000000002, -1.6],
+					"from": ["hanuman", 0.62, 0.9299999999999999, -1.6],
 					"at": ["angada", 0, 1.44, 0],
 					"fov": 36,
 					"speaker": "angada",
@@ -769,9 +771,9 @@
 					"do": {"angada": {"face": "hanuman"}}
 				},
 				{
-					"from": ["hanuman", 0.8, 0.9072000000000001, 2.0],
-					"to": ["hanuman", 0.72, 0.9072000000000001, 1.82],
-					"at": ["hanuman", 0, 0.8672000000000001, 0],
+					"from": ["hanuman", 0.8, 0.75, 2.0],
+					"to": ["hanuman", 0.72, 0.75, 1.82],
+					"at": ["hanuman", 0, 0.71, 0],
 					"fov": 34,
 					"secs": 3.4,
 					"do": {"hanuman": {"clip": "Sit_Low"}}
@@ -786,7 +788,8 @@
 					"do": {
 						"angada": {"go": [-6.5, 0, 0.15], "steps": true, "clip": "Walk", "then": "Knees", "over": 2.6, "face": "laghu"},
 						"laghu": {"face": "angada"}
-					}
+					},
+					"on_land": true
 				},
 				{
 					"from": [-6.9, 1.25, 2.4],
@@ -795,7 +798,8 @@
 					"says": ["Angada", "I hurt you, Laghu. You came to help me, and I hurt you. You didn't do anything wrong. I'm sorry."],
 					"secs": 8.1,
 					"speaker": "angada",
-					"do": {"angada": {"clip": "Knees", "face": "laghu"}}
+					"do": {"angada": {"clip": "Knees", "face": "laghu"}},
+					"on_land": true
 				},
 				{
 					"from": ["laghu", 0.4, 0.95, -0.9],
@@ -806,16 +810,16 @@
 					"speaker": "angada"
 				},
 				{
-					"from": ["laghu", -0.8, 0.644, 1.6],
-					"to": ["laghu", -0.72, 0.644, 1.4200000000000002],
-					"at": ["laghu", 0, 0.604, 0],
+					"from": ["laghu", -0.8, 0.7952, 1.6],
+					"to": ["laghu", -0.72, 0.7952, 1.4200000000000002],
+					"at": ["laghu", 0, 0.7552, 0],
 					"fov": 34,
 					"secs": 4.6
 				},
 				{
-					"from": ["laghu", -0.8, 0.644, 1.5],
-					"to": ["laghu", -0.72, 0.644, 1.32],
-					"at": ["laghu", 0, 0.604, 0],
+					"from": ["laghu", -0.8, 0.7952, 1.5],
+					"to": ["laghu", -0.72, 0.7952, 1.32],
+					"at": ["laghu", 0, 0.7552, 0],
 					"fov": 34,
 					"speaker": "laghu",
 					"says": ["Laghu", "You can't. It hurts when I walk."],
@@ -830,9 +834,9 @@
 					"speaker": "angada"
 				},
 				{
-					"from": ["laghu", 0.8, 0.644, 1.6],
-					"to": ["laghu", 0.72, 0.644, 1.4200000000000002],
-					"at": ["laghu", 0, 0.604, 0],
+					"from": ["laghu", 0.8, 0.7952, 1.6],
+					"to": ["laghu", 0.72, 0.7952, 1.4200000000000002],
+					"at": ["laghu", 0, 0.7552, 0],
 					"fov": 34,
 					"speaker": "laghu",
 					"says": ["Laghu", "I'm still angry with you."],
@@ -856,7 +860,8 @@
 					"secs": 4.5,
 					"speaker": "laghu",
 					"do": {"laghu": {"clip": "Sit_Up", "face": "angada"}},
-					"cues": [[1.3, "laghu", {"clip": "Give"}]]
+					"cues": [[1.3, "laghu", {"clip": "Give"}]],
+					"on_land": true
 				},
 				{
 					"from": [-6.1, 1.15, 2.8],
@@ -865,7 +870,8 @@
 					"till": [-6.9, 0.9, 0.6],
 					"fov": 34,
 					"secs": 3.0,
-					"waits": "Take his hand"
+					"waits": "Take his hand",
+					"on_land": true
 				},
 				{
 					"from": [-5.2, 1.3, 3.4],
@@ -875,7 +881,8 @@
 					"fov": 40,
 					"secs": 4.6,
 					"do": {"angada": {"clip": "Knees_Up"}, "laghu": {"clip": "Give"}},
-					"cues": [[1.2, "angada", {"clip": "Idle"}], [1.8, "laghu", {"clip": "Idle"}]]
+					"cues": [[1.2, "angada", {"clip": "Idle"}], [1.8, "laghu", {"clip": "Idle"}]],
+					"on_land": true
 				}
 			],
 			"turn": 90,
@@ -911,7 +918,7 @@
 					"secs": 6.1,
 					"speaker": ""
 				},
-				{"from": [-6, 13, 18], "at": [-17.5, 22.0, 64], "to": [-7, 14, 24], "fov": 34, "secs": 3.6},
+				{"from": [-11, 22.0, 54], "at": [-18, 20.9, 65], "to": [-11.6, 22.0, 55.5], "fov": 30, "secs": 3.6},
 				{
 					"from": ["jambavan", -0.8, 1.7, 2.3],
 					"to": ["jambavan", -0.72, 1.7, 2.1199999999999997],
@@ -923,9 +930,9 @@
 					"do": {"jambavan": {"eyes": [-6, 10, 20]}, "laghu": {"eyes": [-6, 10, 20]}}
 				},
 				{
-					"from": ["laghu", 0.8, 1.15, 2.0],
-					"to": ["laghu", 0.72, 1.15, 1.82],
-					"at": ["laghu", 0, 1.1099999999999999, 0],
+					"from": ["laghu", 0.8, 1.42, 2.0],
+					"to": ["laghu", 0.72, 1.42, 1.82],
+					"at": ["laghu", 0, 1.38, 0],
 					"fov": 34,
 					"speaker": "laghu",
 					"says": ["Laghu", "Jatayu wouldn't have eaten us! Jatayu tried to help her!"],
@@ -933,9 +940,9 @@
 					"do": {"laghu": {"clip": "Talk_Loud"}}
 				},
 				{
-					"from": [-8, 16, 34],
-					"at": [-17.5, 22.4, 64],
-					"to": [-9, 17, 40],
+					"from": [-20.5, 22.4, 57],
+					"at": [-18, 21.0, 65],
+					"to": [-20.2, 22.4, 58.5],
 					"fov": 26,
 					"says": ["Sampati", "Who said that name? That's my little brother."],
 					"secs": 5.0,
@@ -957,8 +964,8 @@
 			"after": "voice",
 			"main": true,
 			"cast": {
-				"sampati": {"look": "vulture", "tint": "9a8f88", "size": 1.5, "at": [0, 0], "face": "angada", "pose": ["grow", 0.0, 0.0]},
-				"angada": {"at": [0.4, -3.0], "face": "sampati"}
+				"angada": {"at": [0.4, -3.0], "face": [0, 0]},
+				"sampati": {"look": "vulture", "tint": "9a8f88", "size": 1.5, "at": [0, 0], "face": "angada", "pose": ["grow", 0.0, 0.0]}
 			},
 			"shots": [
 				{
@@ -1109,9 +1116,9 @@
 					"do": {"sampati": {"pose": ["grow", 0.0, 0.02]}, "angada": {"bend": 0.0}}
 				},
 				{
-					"from": ["laghu", -0.8, 1.15, 1.9],
-					"to": ["laghu", -0.72, 1.15, 1.72],
-					"at": ["laghu", 0, 1.1099999999999999, 0],
+					"from": ["laghu", -0.8, 1.42, 1.9],
+					"to": ["laghu", -0.72, 1.42, 1.72],
+					"at": ["laghu", 0, 1.38, 0],
 					"fov": 34,
 					"speaker": "laghu",
 					"says": ["Laghu", "That was her!"],
@@ -1169,9 +1176,9 @@
 					"cues": [[1.6, "nila", {"clip": "Sit"}]]
 				},
 				{
-					"from": ["laghu", 0.8, 1.15, 1.8],
-					"to": ["laghu", 0.72, 1.15, 1.62],
-					"at": ["laghu", 0, 1.1099999999999999, 0],
+					"from": ["laghu", 0.8, 1.42, 1.8],
+					"to": ["laghu", 0.72, 1.42, 1.62],
+					"at": ["laghu", 0, 1.38, 0],
 					"fov": 34,
 					"speaker": "laghu",
 					"says": ["Laghu", "King of the birds. Your back."],
@@ -1246,7 +1253,7 @@
 			},
 			"shots": [
 				{
-					"from": ["jambavan", 1.4, 1.8, 2.8],
+					"from": ["jambavan", -1.3, 1.8, 2.9],
 					"at": ["jambavan", 0, 1.6, 0],
 					"fov": 38,
 					"says": ["Jambavan", "Who can jump that far? Tell the truth, please. It's a long way to swim."],
@@ -1264,9 +1271,9 @@
 					"secs": 2.8
 				},
 				{
-					"from": ["mainda", -0.8, 1.5, 2.0],
-					"to": ["mainda", -0.72, 1.5, 1.82],
-					"at": ["mainda", 0, 1.46, 0],
+					"from": ["mainda", -0.8, 1.36, 2.0],
+					"to": ["mainda", -0.72, 1.36, 1.82],
+					"at": ["mainda", 0, 1.32, 0],
 					"fov": 34,
 					"speaker": "mainda",
 					"says": ["Mainda", "Sixty."],
@@ -1282,11 +1289,11 @@
 					"secs": 2.6
 				},
 				{
-					"from": [-3.6, 1.6, -4.8],
-					"at": [0.4, 1.4, 0.4],
-					"to": [-3.2, 1.6, -4.4],
-					"till": [0.4, 1.4, 0.4],
-					"fov": 42,
+					"from": [2.8, 1.9, 3.2],
+					"at": [-0.5, 1.2, -1.5],
+					"to": [2.5, 1.9, 2.9],
+					"till": [-0.5, 1.2, -1.5],
+					"fov": 44,
 					"says": ["Jambavan", "When I was young I walked round the whole earth in a day. Today I could do ninety, and ninety isn't enough."],
 					"secs": 8.8,
 					"speaker": "jambavan",
@@ -1341,12 +1348,12 @@
 			},
 			"shots": [
 				{
-					"from": [-13.5, 4.4, 37.0],
-					"at": [-8.5, 3.2, 44.5],
-					"to": [-12.9, 4.0, 37.9],
-					"fov": 44,
+					"from": [-13.5, 6.4, 37.0],
+					"at": [-8.5, 5.0, 44.5],
+					"to": [-12.9, 6.1, 37.9],
+					"fov": 42,
 					"secs": 4.0,
-					"do": {"angada": {"go": [-8.2, 1.45, 44.5], "over": 0.01}}
+					"do": {"angada": {"go": [-8.2, 4.0, 44.5], "over": 0.01}}
 				},
 				{
 					"from": [6.4, 1.6, -3.2],
@@ -1356,40 +1363,40 @@
 					"do": {"hanuman": {"clip": "Idle", "face": [-8.5, 44.5]}}
 				},
 				{
-					"from": [3.5, 2.4, -5.5],
-					"at": [6, 3.5, 6],
-					"to": [3.0, 2.8, -6.0],
-					"till": [-8.5, 4.0, 44.5],
+					"from": [5.6, 1.9, -5.0],
+					"at": [8.0, 3.0, 5],
+					"to": [5.4, 2.0, -5.4],
+					"till": [-8.5, 6.0, 44.5],
 					"fov": 50,
 					"secs": 2.6,
-					"do": {"hanuman": {"clip": "Leap_Fly", "go": [-9.1, 1.45, 43.7], "over": 2.5}},
+					"do": {"hanuman": {"clip": "Leap_Fly", "go": [-9.1, 4.0, 43.7], "over": 2.5, "arc": 5.0}},
 					"fx": [[0.1, "dust", [8.5, 0.1, 1.2], 2.0], [0.1, "sound:wind", 0.0, 1.0]]
 				},
 				{
-					"from": [-4.9, 5.0, 39.3],
-					"at": [-8.5, 4.2, 44.5],
+					"from": [-5.1, 6.0, 39.9],
+					"at": [-8.5, 5.2, 44.5],
 					"fov": 40,
 					"secs": 2.6,
 					"do": {"hanuman": {"clip": "Give", "face": "angada"}, "angada": {"face": "hanuman"}}
 				},
 				{
 					"from": [-4.5, 2.2, -4.0],
-					"at": [-8.5, 4.0, 44.5],
+					"at": [-8.5, 4.6, 44.5],
 					"till": [0, 1.4, 2.0],
 					"fov": 48,
 					"secs": 2.8,
 					"do": {
-						"hanuman": {"clip": "Leap_Fly", "go": [1.4, 0.02, 2.4], "over": 2.5, "face": [0, -4]},
-						"angada": {"clip": "Leap_Fly", "go": [0.2, 0.02, 2.4], "over": 2.5, "face": [0, -4]}
+						"hanuman": {"clip": "Leap_Fly", "go": [1.4, 0.02, 2.4], "over": 2.5, "arc": 5.0, "face": [0, -4]},
+						"angada": {"clip": "Leap_Fly", "go": [0.2, 0.02, 2.4], "over": 2.5, "arc": 5.0, "face": [0, -4]}
 					},
 					"fx": [[2.5, "dust", [0.8, 0.1, 2.4], 1.6], [2.5, "sound:slam", -6.0, 1.0]]
 				},
 				{
-					"from": [2.4, 1.5, -3.6],
-					"at": [1.0, 1.3, 2.4],
-					"to": [2.0, 1.5, -3.2],
-					"till": [1.0, 1.3, 2.4],
-					"fov": 40,
+					"from": [4.4, 1.7, 5.4],
+					"at": [1.0, 1.2, 1.8],
+					"to": [4.0, 1.7, 5.0],
+					"till": [1.0, 1.2, 1.8],
+					"fov": 42,
 					"secs": 4.4,
 					"do": {
 						"angada": {"clip": "Idle", "face": "hanuman"},
@@ -1496,19 +1503,19 @@
 			},
 			"shots": [
 				{
-					"from": [4.4, 1.6, -3.4],
-					"at": [0.6, 0.9, 0.6],
-					"to": [4.0, 1.6, -3.0],
-					"till": [0.6, 0.9, 0.6],
-					"fov": 40,
+					"from": [-3.4, 1.5, -3.6],
+					"at": [0.7, 0.9, 0.2],
+					"to": [-3.1, 1.5, -3.3],
+					"till": [0.7, 0.9, 0.2],
+					"fov": 42,
 					"says": ["Jambavan", "Why are you sitting over here, and not saying anything?"],
 					"secs": 4.8,
 					"speaker": "jambavan"
 				},
 				{
-					"from": ["hanuman", -0.8, 0.9072000000000001, 1.9],
-					"to": ["hanuman", -0.72, 0.9072000000000001, 1.72],
-					"at": ["hanuman", 0, 0.8672000000000001, 0],
+					"from": ["hanuman", -0.8, 0.75, 1.7],
+					"to": ["hanuman", -0.72, 0.75, 1.52],
+					"at": ["hanuman", 0, 0.71, 0],
 					"fov": 34,
 					"speaker": "hanuman",
 					"says": ["Hanuman", "You asked who can do it. I did not want to stand in the way of those who can."],
@@ -1525,9 +1532,9 @@
 					"secs": 4.1
 				},
 				{
-					"from": ["hanuman", 0.8, 0.9072000000000001, 1.8],
-					"to": ["hanuman", 0.72, 0.9072000000000001, 1.62],
-					"at": ["hanuman", 0, 0.8672000000000001, 0],
+					"from": ["hanuman", -0.8, 0.75, 1.6],
+					"to": ["hanuman", -0.72, 0.75, 1.4200000000000002],
+					"at": ["hanuman", 0, 0.71, 0],
 					"fov": 34,
 					"speaker": "hanuman",
 					"says": ["Hanuman", "I did not look. He could not get back."],
@@ -1535,7 +1542,7 @@
 					"do": {"hanuman": {"face": "jambavan", "turns": 2.0}}
 				},
 				{
-					"from": ["hanuman", 0.62, 1.0872000000000002, -1.5],
+					"from": ["hanuman", 0.62, 0.9299999999999999, -1.5],
 					"at": ["jambavan", 0, 1.64, 0],
 					"fov": 36,
 					"speaker": "jambavan",
@@ -1547,9 +1554,9 @@
 					"do": {"jambavan": {"clip": "Talk_1"}}
 				},
 				{
-					"from": ["hanuman", -0.8, 0.9072000000000001, 1.7],
-					"to": ["hanuman", -0.72, 0.9072000000000001, 1.52],
-					"at": ["hanuman", 0, 0.8672000000000001, 0],
+					"from": ["hanuman", -0.8, 0.75, 1.7],
+					"to": ["hanuman", -0.72, 0.75, 1.52],
+					"at": ["hanuman", 0, 0.71, 0],
 					"fov": 34,
 					"speaker": "hanuman",
 					"says": ["Hanuman", "No."],
@@ -1569,9 +1576,9 @@
 					"secs": 9.1
 				},
 				{
-					"from": ["hanuman", 0.8, 0.9072000000000001, 1.6],
-					"to": ["hanuman", 0.72, 0.9072000000000001, 1.4200000000000002],
-					"at": ["hanuman", 0, 0.8672000000000001, 0],
+					"from": ["hanuman", 0.8, 0.75, 1.6],
+					"to": ["hanuman", 0.72, 0.75, 1.4200000000000002],
+					"at": ["hanuman", 0, 0.71, 0],
 					"fov": 34,
 					"secs": 3.4,
 					"do": {"hanuman": {"eyes": ["jambavan", 0, 1.7, 0]}}
@@ -1591,9 +1598,9 @@
 					"do": {"jambavan": {"clip": "Idle"}}
 				},
 				{
-					"from": ["hanuman", -0.8, 0.9072000000000001, 1.6],
-					"to": ["hanuman", -0.72, 0.9072000000000001, 1.4200000000000002],
-					"at": ["hanuman", 0, 0.8672000000000001, 0],
+					"from": ["hanuman", -0.8, 0.75, 1.6],
+					"to": ["hanuman", -0.72, 0.75, 1.4200000000000002],
+					"at": ["hanuman", 0, 0.71, 0],
 					"fov": 34,
 					"speaker": "hanuman",
 					"says": ["Hanuman", "Why did nobody tell me before?"],
@@ -1613,7 +1620,7 @@
 					"secs": 10.4
 				},
 				{
-					"from": ["hanuman", -0.62, 1.0872000000000002, -1.5],
+					"from": ["hanuman", -0.62, 0.9299999999999999, -1.5],
 					"at": ["jambavan", 0, 1.64, 0],
 					"fov": 36,
 					"speaker": "jambavan",
@@ -1706,11 +1713,11 @@
 			"entry": [14, 167],
 			"after": "off",
 			"main": true,
-			"cast": {"hanuman": {"look": "hanuman", "at": [0, 2.0], "face": "angada", "size": 5.0}, "angada": {"at": [-0.6, -5.2], "face": "hanuman"}},
+			"cast": {"angada": {"at": [-0.6, -5.2], "face": [0, 2]}, "hanuman": {"look": "hanuman", "at": [0, 2.0], "face": "angada", "size": 5.0}},
 			"shots": [
 				{
-					"from": [-3.6, 0.7, -9.5],
-					"at": [0, 4.4, 2],
+					"from": [-3.6, 0.7, -10.5],
+					"at": [0, 4.6, 2],
 					"to": [-3.0, 0.6, -8.8],
 					"fov": 58,
 					"secs": 4.4,
@@ -1957,6 +1964,7 @@
 			]
 		},
 		{"do": "undertow", "id": "sea", "at": [0, 0], "until": ["done:farewell"]},
+		{"do": "seat", "id": "stone", "at": [12.2, -1.8], "yaw": 90},
 		{
 			"do": "bird_on_ledge",
 			"id": "bird",

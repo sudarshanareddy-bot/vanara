@@ -5,6 +5,7 @@ extends SliceExtra
 var _safe := Vector3.INF
 var _in := 0.0
 var _hold := 0.0
+var _last := Vector3.INF
 
 
 func first() -> Dictionary:
@@ -16,6 +17,9 @@ func tick(dt: float) -> void:
 	var m: SliceMover = h.mover
 	if not d.until.is_empty() and lv.story.holds(d.until):
 		return
+	if _last != Vector3.INF and _last.distance_to(h.position) > 5.0: # a scene or a lamp has set him somewhere else: what was his dry place counts no more
+		_safe = Vector3.INF
+	_last = h.position
 	var deep := SliceCountry.WATER - h.position.y
 	if m.grounded() and deep < 0.1:
 		_hold += dt

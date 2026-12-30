@@ -189,9 +189,15 @@ func _ready() -> void:
 		await load("res://slice/tests/walk_tests.gd").new().newcomer(self, lv)
 		return _done()
 	if "part=scene" in only: # with level=<id>, take=<step>: a great moment by itself
+		RenderingServer.render_loop_enabled = "movie" in only # only what is kept is drawn (with --fixed-fps)
 		await main._begin()
 		await _frames(5)
-		await load("res://slice/tests/walk_tests.gd").new().scene(self, lv)
+		var takes := [""]
+		for a in only: # takes=night,morning: several, one after the other
+			if a.begins_with("takes="):
+				takes = Array(a.substr(6).split(","))
+		for one in takes:
+			await load("res://slice/tests/walk_tests.gd").new().scene(self, lv, one)
 		return _done()
 	if "part=talks" in only: # with level=<id>: a picture of every line that is spoken there
 		await main._begin()

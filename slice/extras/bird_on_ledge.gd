@@ -14,6 +14,8 @@ func keeps_clear(x: float, z: float) -> bool:
 
 
 func begin() -> void:
+	top_level = true
+	global_position = Vector3.ZERO
 	f = SliceVanara.new()
 	f.set_meta("who", d.who)
 	add_child(f)

@@ -71,6 +71,20 @@ static func library(who: String, common: AnimationLibrary) -> AnimationLibrary:
 	return out
 
 
+## The player walks and fights in the clips of the game; for a scene he gets what only his own manners have besides (sit, kneel, give, speak).
+static func lend(h: SliceHero) -> void:
+	if off or h.anim.has_meta("lent") or not ResourceLoader.exists(DIR + h.me.who + ".res"):
+		return
+	h.anim.set_meta("lent", true)
+	var all: AnimationLibrary = h.anim.get_animation_library("").duplicate()
+	var own: AnimationLibrary = load(DIR + h.me.who + ".res")
+	for n in own.get_animation_list():
+		if not all.has_animation(n):
+			all.add_animation(n, own.get_animation(n))
+	h.anim.remove_animation_library("")
+	h.anim.add_animation_library("", all)
+
+
 ## A blow of his own in place of the common one of that name ("" if he has none).
 static func blow(who: String, id: String) -> Dictionary:
 	if off:

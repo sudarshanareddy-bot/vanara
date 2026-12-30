@@ -131,6 +131,7 @@ func _enter(id: String, c: Dictionary) -> void:
 	var fig: Node3D
 	if look in ["player", lv.hero.me.who]:
 		fig = lv.hero
+		SliceManners.lend(lv.hero)
 	elif look.begins_with("chariot:"):
 		fig = SliceChariot.new(look.get_slice(":", 1))
 	elif look.begins_with("prop:"):
@@ -650,10 +651,19 @@ func _process(real: float) -> void:
 	var e := smoothstep(0.0, 1.0, k) if s.get("ease", true) else k
 	var from := _where(s.from).lerp(_where(s.get("to", s.from)), e)
 	var at := _where(s.at).lerp(_where(s.get("till", s.at)), e)
+	if s.get("on_land", false) and not room: # on a slope: heights are counted from the ground at which the picture looks
+		var lies := lv.height_at(at.x, at.z) - _mid.y
+		for q in [["from", "to"], ["at", "till"]]:
+			if not s.get(q[1], s[q[0]])[0] is String:
+				if q[0] == "from":
+					from.y += lies
+				else:
+					at.y += lies
 	if not room:
 		from.y = maxf(from.y, lv.height_at(from.x, from.z) + 0.25)
 	at = _whole(s, from, at, float(s.get("fov", 38.0)), was <= 0.0, dt)
 	lv.frame_shot(from, at, float(s.get("fov", 38.0)), 1.0, 99.0)
+	RenderingServer.global_shader_parameter_set.call_deferred("hero_chest", from + (at - from).limit_length(3.0)) # whoever stands behind somebody here is simply behind him: no glow through the others
 	_face_light(s, from, at, was <= 0.0, dt)
 	# darkness at the first picture and wherever it is asked for
 	var dark := 0.0

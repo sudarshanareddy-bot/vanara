@@ -60,7 +60,7 @@ func flood(from: Vector3) -> Dictionary:
 		var a := Vector3(c.x * STEP, seen[c], c.y * STEP)
 		for q in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(-1, -1), Vector2i(1, -1), Vector2i(-1, 1)]:
 			var n: Vector2i = c + q
-			if seen.has(n):
+			if seen.has(n) or n.x < -88 or n.x > 64 or n.y < -90 or n.y > 370: # the land, without the open sea
 				continue
 			var b := Vector3(n.x * STEP, a.y, n.y * STEP)
 			if not SliceMover.sure(lv.world, a, b):
