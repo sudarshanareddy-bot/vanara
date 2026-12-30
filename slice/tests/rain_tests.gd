@@ -76,6 +76,8 @@ func run(from: Node, level: SliceLevel) -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("order="):
 			order = a.substr(6)
+	if order == "trees":
+		return await trees()
 	var step := 0
 	for id_ in order.split(","):
 		var k: Dictionary = v.home(id_)
@@ -106,9 +108,17 @@ func run(from: Node, level: SliceLevel) -> void:
 				await go(a.x, a.y, 0.5, 0.8)
 				Input.action_release("s_jump")
 			print("    on the raft ", h.position, " raft ", k.raft.position)
-			await _secs(8.5)
+			for i in 9:
+				await _secs(1.0)
+				if OS.get_cmdline_user_args().has("talk"):
+					print("      ", h.position, " ", h.mover.state, " held ", lv.loose.held == k.thing, " raft ", k.raft.position, " k ", k.k, " hp ", h.hp)
 			t._check(k.get("ashore", false) or k.k > 0.98, "the raft brings them over, %.2f" % k.k)
 			if true:
+				if lv.loose.held == null: # it has slipped out of his arms on the raft
+					var c := lv.loose.place_of(k.thing)
+					await go(c.x, c.z, 3.0, 0.9)
+					await tap("s_interact")
+					await _secs(0.8)
 				await road([[53, 70], [54.6, 63]])
 		t._check(await go(58, 56, 9.0, 1.5), "up to the fire")
 		await _secs(0.4)
@@ -121,3 +131,44 @@ func run(from: Node, level: SliceLevel) -> void:
 		await _secs(5.0)
 		t._check(absf(SliceCountry.WATER - v.d.levels[step]) < 0.05, "the water has risen to %.1f" % SliceCountry.WATER)
 	t._check(v.on, "all three are up there")
+
+
+## The islands: the right tree, the wrong tree, and what happens to him who swims.
+func trees() -> void:
+	var v = ex("children")
+	v._set_stage(3)
+	SliceCountry.WATER = 4.4
+	lv.gifts.grant("indra")
+	await _secs(1.0)
+	lv.stand_at(lv.ground([67, 63]))
+	await _secs(0.4)
+	Input.action_press("s_jump")
+	await go(79, 75, 1.2)
+	Input.action_release("s_jump")
+	await go(79, 75, 7.0)
+	print("    swam to ", h.position, " ", h.mover.state)
+	t._check(Vector2(h.position.x - 80.4, h.position.z - 76.4).length() > 6.5, "nobody swims to the first island")
+	await _secs(5.0)
+	var out := [["t_a", [67.6, 63.6], [80, 76]], ["t_b1", [82.8, 78.4], [96, 91.6]]]
+	for q in out:
+		lv.stand_at(lv.ground(q[1]))
+		await _secs(0.4)
+		strike(ex(q[0]).position.x, ex(q[0]).position.z)
+		await _secs(4.5)
+		t._check(ex(q[0]).on, "%s falls" % q[0])
+		t._check(await go(q[2][0], q[2][1], 8.0, 1.0), "he runs across, height %.1f" % h.position.y)
+		if q[0] == "t_a":
+			strike(ex("t_b2").position.x, ex("t_b2").position.z)
+			await _secs(4.0)
+			t._check(ex("t_b2").on and not ex("t_b1").on, "the wrong one falls into the river and nothing else")
+	strike(ex("t_c1").position.x, ex("t_c1").position.z)
+	await _secs(3.0)
+	t._check(not ex("t_c2").on, "his own tree leans back")
+	lv.stand_at(lv.ground([99.5, 95.5]))
+	await _secs(0.4)
+	print("    to the far tree ", h.position.distance_to(ex("t_c2").position))
+	strike(ex("t_c2").position.x, ex("t_c2").position.z)
+	await _secs(4.5)
+	t._check(ex("t_c2").on, "struck across the water it falls to him")
+	t._check(await go(112, 108, 9.0, 1.0), "and he is over")
+	t._check(await road([[124, 120], [138, 129], [148, 140]]), "up to the cave")

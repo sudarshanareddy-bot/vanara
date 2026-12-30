@@ -259,11 +259,14 @@ func _tick_raft(k: Dictionary, dt: float) -> void:
 	var y := SliceCountry.WATER + 0.24
 	var q: Vector2 = k.box.local(h.position).abs()
 	var aboard: bool = q.x < 1.75 and q.y < 2.2 and absf(h.position.y - y) < 0.9 and h.mover.state in ["ground", "air"]
-	var carries: bool = aboard and lv.loose.held == k.thing
+	var kid: Vector3 = Vector3(0, -99, 0) if k.safe else lv.loose.place_of(k.thing)
+	var kq: Vector2 = k.box.local(kid).abs()
+	var kid_on: bool = not k.safe and k.thing.state == "lies" and kq.x < 1.9 and kq.y < 2.4 and absf(kid.y - y) < 0.7 # he has set it down on the raft
+	var carries: bool = aboard and (lv.loose.held == k.thing or kid_on)
 	var pace := 0.0
 	if carries and k.come >= 1.0:
 		pace = 2.6
-	elif not aboard and not k.safe and k.k > 0.0 and lv.loose.held != k.thing:
+	elif not aboard and not k.safe and k.k > 0.0 and lv.loose.held != k.thing and not kid_on:
 		pace = -4.0
 	var was: Vector2 = k.box.c
 	if pace > 0.0: # it runs aground where the land comes up to it
@@ -281,6 +284,8 @@ func _tick_raft(k: Dictionary, dt: float) -> void:
 	lv.world.moved(k.box)
 	k.raft.position = Vector3(at.x, y - 0.22 + 0.04 * sin(lv.elapsed * 1.7), at.y)
 	k.raft.rotation.z = 0.025 * sin(lv.elapsed * 1.3)
+	if kid_on:
+		k.thing.node.global_position += Vector3(at.x - was.x, 0, at.y - was.y)
 	if aboard:
 		h.mover.pos += Vector3(at.x - was.x, 0, at.y - was.y)
 		h.position += Vector3(at.x - was.x, 0, at.y - was.y)
