@@ -60,7 +60,7 @@ low += [[x, 50 + s * 5.2] for x in (-12, -17, -22) for s in (-1, 1)] + [[-28.6, 
 # ---- who is there. Evening: from the two sandals until he sits down by the river
 EVE, NIGHT, DAY = ["done:sandals", "!done:river"], ["done:sandals", "!done:river"], ["done:river"]
 people, chats, leads = [], [], []
-MEN, WOMEN = ["citizen1", "citizen2", "citizen3", "worker1"], ["woman1", "woman2", "woman3"]
+MEN, WOMEN = ["citizen1", "citizen2", "citizen3"], ["woman1", "woman2", "woman3"]
 
 
 def who(k):
@@ -76,11 +76,11 @@ for k in range(14):
     side = 1 if k % 2 else -1
     one(who(k), side * (4.6 + (k * 7 % 5) * 0.25), -48 - 2.6 * (k // 2), [0, -62], "Clap" if k % 3 else "Idle", ["!done:river"])
 for s in (-1, 1):
-    one("soldier", s * 4.0, -41.5, [0, -60], when=[])
+    one("citizen3" if s < 0 else "citizen1", s * 4.0, -41.5, [0, -60], when=[])
 # music in the gap between the houses; whoever likes may dance
 one("citizen3", -6.3, -2.4, [0, -1.6], "Drum")
 one("citizen1", -6.0, -0.9, [0, -1.6], "Flute")
-one("woman2", -5.0, -3.4, [0, -1.6], "Clap"); one("elder", -5.2, 0.3, [0, -1.6], "Clap")
+one("woman2", -5.0, -3.4, [0, -1.6], "Clap"); one("hermit", -5.2, 0.3, [0, -1.6], "Clap")
 one("woman2", -3.6, -2.6, [-6, -1.6], "Dance", does="dance"); one("citizen2", -3.4, -0.6, [-6, -1.6], "Dance"); one("child_human", -2.7, -1.6, [-6, -1.6], "Dance")
 one("woman1", 4.0, -1.0, [-6, -1.6], "Clap"); one("child_human", 3.6, -2.1, [-6, -1.6], "Clap")
 # something to eat
@@ -108,7 +108,7 @@ for k in range(9):
 chats.append({"at": [4.0, 54.0], "near": 7.5, "when": EVE, "lines": [["jambavan", "And there I was, high up in the air, and Vali turned his head.", 4.2], ["jambavan", "Nobody ever talks about that day, and I'm going to tell you why he did it.", 4.8]]})
 # Nila and the oven
 OVEN = [8.4, 41.4, 200]
-one("nila", 6.4, 41.9, OVEN[:2], "Idle"); one("worker2", 7.5, 43.0, OVEN[:2], "Talk")
+one("nila", 6.4, 41.9, OVEN[:2], "Idle"); one("citizen2", 7.5, 43.0, OVEN[:2], "Talk")
 chats.append({"at": [5.0, 43.0], "near": 6.0, "when": EVE, "lines": [["nila", "You're building it too high.", 3.0]]})
 # Rama and Sita stand at the top of the steps of the hall and look at the lamps
 one("rama", 18.6, 49.4, -90); one("sita", 18.6, 50.6, -90); one("lakshmana", 19.6, 47.2, -90)

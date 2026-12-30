@@ -1,6 +1,6 @@
 extends Node
 ## Automated checks for the slice. Run all of it, or in five parts side by
-## side: -- --slice-tests part=moves1 | part=moves2 | part=story | part=fight | part=stealth | part=ui | part=save | part=mood | part=sky | part=boss | part=tale | part=craft | part=bhakti | part=traps | part=tasks (with level=mango_groves). Plays the level by calling the
+## side: -- --slice-tests part=moves1 | part=moves2 | part=story | part=fight | part=stealth | part=ui | part=save | part=mood | part=sky | part=boss | part=tale | part=craft | part=bhakti | part=traps | part=city (with level=rw_home_4) | part=tasks (with level=mango_groves). Plays the level by calling the
 ## same functions the controls use, and checks every stage can be finished.
 
 var fails := 0
