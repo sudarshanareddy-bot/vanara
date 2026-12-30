@@ -204,18 +204,26 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 ## slice/extras
 - `altar.gd` 6: An altar stained long ago.
 - `bones.gd` 9: The skeleton of the buffalo demon Dundubhi, lying across a gorge as Vali's throw left it.
+- `canyon.gd` 10: A dry river canyon cut into high ground: arms that fork and join, walls of flaking shale that nobody can ...
+- `cistern.gd` 4: The last water of the dead forest, in a carved tank.
+- `dead_giant.gd` 5: The dead banyan at the end of the canyon, seen from the first step on: one great trunk, bare boughs that ...
+- `dead_ring.gd` 1: A ring of dead trees that all lean one way, as if they had listened to somebody.
+- `dry_well.gd` 6: The well of the boy's father, full of stones.
 - `fire_climb.gd` 8: A fire that climbs behind him.
 - `gate_tower.gd` 8: The front of a temple gate, climbed from ledge to ledge, seen from the side view.
 - `goes_up.gd` 2: Somebody of the story's cast climbs a living wall before Angada's eyes: "who", "wall" (id of the ...
 - `grove.gd` 6: Trees that can fall: each stands on its own, he sits in it, and an axe, a fire or a boss brings it down for ...
 - `grows.gd` 1: A god's power grows within a level: "power", "colour" [r, g, b], "god" (the name shown), "steps": [{"when": ...
+- `last_sip.gd` 3: "Nobody will thank him": a green shoot between two stones, and one mouthful left in his water skin.
 - `living_wall.gd` 18: The Falling Water: bowls worn into a dead cliff.
 - `mason.gd` 11: Cuts stone, bronze and wood into ornate Indian shapes for the extras of a level: carved pillars, cornices, ...
 - `pilgrim_steps.gd` 4: An old processional stair: worn slabs laid up a slope, each a little higher than the ground, with a carved ...
 - `river_home.gd` 14: The great task of The Falling Water: with Varuna's walking rain he leads a river down its dead bed to the ...
+- `river_stairs.gd` 24: The old river stair of The Sage's Curse: locks cut into broken ghats, one above the other, climbing along +z.
 - `stepwell.gd` 9: A stepwell seen from the side: six floors down into the hill.
 - `stone_feet.gd` 2: Matanga's curse on Vali's son: on earth and bare rock stone creeps up his feet.
 - `terraces.gd` 3: A valley cut into steps of rock that climb away from `at` in the direction `yaw`, between two cliffs.
+- `toy_boat.gd` 2: A small thing the boy left behind: a toy boat of bark, on the dry bed.
 - `twin_grows.gd` 1: The Ashvins' twin learns: "steps": [{"when": facts, "to": 2, "title", "says"}, ...].
 - `twin_works.gd` 20: What the Ashvins built for two: plates that hold a door, shrines behind bars with a wheel or a gong inside, ...
 - `vines.gd` 12: Climbing plants on a face of rock: dead, a net of grey wood; when water runs over them they swell, turn green ...
@@ -289,7 +297,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `span.gd` 11: The step "span": an old bridge of granite whose slabs have fallen.
 - `stand.gd` 6: The step "stand": Angada plants his foot and they try to move him.
 - `surge.gd` 5: The step "surge": an arm of the sea lies across the way, too strong to swim.
-- `talk.gd` 1: The step "talk": hear what somebody has to say.
+- `talk.gd` 2: The step "talk": hear what somebody has to say.
 - `task.gd` 10: Something to do in a level: one step of its file's "tasks".
 - `vanguard.gd` 1: A rakshasa who only stands in the picture: the far side of a battle line.
 - `ward.gd` 1: Something rakshasas want to break or somebody they want to hurt: a lamp to defend, a villager on the road.

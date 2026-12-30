@@ -2,6 +2,13 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
+## Not in a build yet, 30 December: chapter 5, The Sage's Curse
+- A dead canyon with three forks (stones, roots and drift show where the river ran), a cistern that breaks in the fight, the boy's well, Varuna's first gift, then the river stair: rain fills a lock, its doors shut, lotus leaves rise and carry. Trunks jam doors and drift out; cracked locks stay full only under water from above. Finds: a toy boat, a green shoot.
+- Recipe `tools/levels/rework/sages_curse.py`; parts in `slice/extras/`: canyon, river_stairs, dry_well, cistern, toy_boat, last_sip, dead_giant, dead_ring.
+- Shared mends: `ornate.gdshader` failed to compile together with the living land (two things called "alive"; now `mossy`); a talk with a companion points to where he tells it, not to him.
+- My choices: river locks with doors instead of leaves sliding over sills, all numbers.
+- Checks: `tools/check.sh plan:rw_sages_curse shut:rw_sages_curse floating:rw_sages_curse`.
+
 ## Not in a build yet, 30 December: chapter 5, The Falling Water
 Reddy: rain, vines as the way up and the puzzle stay, all else new.
 - Four dry faces, each a puzzle of where the water runs (`extras/living_wall.gd`, `vines.gd`, `terraces.gd`), then he leads the river home with a cloud that follows his hand (`extras/river_home.gd`, step 3 of Varuna in `powers.gd`). Green comes back wherever water is (`life.gd`), at the end the whole valley.

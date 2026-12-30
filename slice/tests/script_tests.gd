@@ -10,6 +10,7 @@ extends RefCounted
 ##   free x,y,z x,y,z  a camera of its own: from, at        usual          the game's camera again
 ##   is <gd>         a check: an expression that must be true; it knows lv, h, w and x (the extras by id)
 ##   do <gd>         the same, for what it does             nohud          pictures without the signs on the screen
+##   press s_interact any button by its name
 ##   beat            every rakshasa there falls
 ##   done id         a step is passed over                  talk           whoever speaks is hurried through
 ## Drawing is off except round a picture; needs --fixed-fps, and must change if a picture needs particles that ran long.
@@ -108,6 +109,11 @@ func _do(o: String) -> void:
 			Input.action_release("s_attack")
 			await t._frames(3)
 			g.aim.fixed = Vector3.INF
+		"press": # an action by its name, for a moment
+			Input.action_press(rest)
+			await t._frames(4)
+			Input.action_release(rest)
+			await t._frames(2)
 		"wait":
 			await _secs(float(rest))
 		"run":
@@ -165,7 +171,8 @@ func _do(o: String) -> void:
 		"beat": # all rakshasas who are there fall
 			for turn in 30:
 				for q in lv.demons.duplicate():
-					q.take_hit(9999.0, h.position, 1.0)
+					if is_instance_valid(q) and not q.dead:
+						q.take_hit(9999.0, h.position, 1.0)
 				await t._frames(10)
 				if lv._live_demons() == 0:
 					break
