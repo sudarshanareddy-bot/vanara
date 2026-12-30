@@ -11,13 +11,20 @@ func path(walker: Object, roofs: Object, ids: Array) -> void:
 	w = walker
 	lv = roofs.lv
 	h = lv.hero
-	for id in ids:
-		var ok := false
-		for i in 4: # he may miss: then he is back on the last roof
-			ok = await _to(roofs.tops[id], roofs, id)
-			if ok:
-				break
-		w.t._check(ok, "over the roofs to " + id + ("" if ok else " (he is at %s)" % h.position))
+	if ids[0] == "l1":
+		h.position = Vector3(43, 15.1, 162)
+		h.mover.place(h.position)
+	var i := 0
+	var tries := 0
+	while i < ids.size() and tries < 40:
+		tries += 1
+		if await _to(roofs.tops[ids[i]], roofs, ids[i]):
+			i += 1
+			continue
+		await w.t._frames(240) # he fell, or an arrow felled him: from the roof where he stands now
+		var at: String = roofs.roof_at(h.position)
+		i = ids.find(at) + 1 if at in ids else 0
+	w.t._check(i == ids.size(), "over the roofs to %s, %d ways, %d tries%s" % [ids[-1], ids.size(), tries, "" if i == ids.size() else " (stuck before %s at %s)" % [ids[i], h.position]])
 
 
 func _on(p: Vector3, y: float) -> bool:
