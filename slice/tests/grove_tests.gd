@@ -174,7 +174,8 @@ func _rows(film: int, only: String) -> void:
 			await t._frames(4)
 	t._check(x._grove != null and x.rows.all(func(r): return r.trees.size() == 4), "each row has its four trees")
 	t._check(x.rows.all(func(r): return r.trees.all(func(q): return q.tree.perch == null or q.tree.perch.closed)), "nobody can sit in a burning tree")
-	await _put(lv.ground([4, 49]))
+	await _put(lv.ground([1, 61]))
+	await _secs(3)
 	if film > 0:
 		await _pic("_rows_before")
 	await _sluice(x, 0)

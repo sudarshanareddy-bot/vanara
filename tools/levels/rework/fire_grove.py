@@ -35,7 +35,7 @@ d = {
     "trail": trail([[0, -4], [0, 26], [0, 46], [0, 92], [2, 106], [4, 134], [0, 156], [0, 176], [0, 194]], half=3.4)
         + trail([[2, 106], [-16, 106], [-31, 116]], half=2.4)
         + [[0, -2, 0, -2, 7], [0, 27, 0, 27, 11.5], [2, 106, 2, 106, 8], [-19, 104, -19, 104, 7], [*CAMP, *CAMP, 9], [0, 157, 0, 157, 11], [0, 194, 0, 194, 16.5], [-20, 9, -20, 9, 5.5], [-20, 9, -17, 34, 5]],
-    "burnt": [[0, 27, 10], [-2, 70, 26], [0, 157, 9]],
+    "burnt": [[0, 27, 10], [0, 157, 9]] + [[x, z, 8.5] for z in (57, 70, 83) for x in (-11, 1, 13)],
     "trees": crowns + road + [["k_banyan", 14, 137, 21], ["k_mango", -9.5, 24, 8.5], ["k_peepal", 8.5, 35, 9.5], ["k_peepal", -9, 150, 9.6], ["k_mango", 9.5, 160, 9], ["k_mango", -10, 163, 9]],
     "boughs": [],
     "buildings": [["gopuram_old", 15, 109, -1.2, 0.75], ["wall", -34, 126, 1.45, 0.62], ["wall", -36.5, 103, 1.75, 0.55], ["arch", 0, 175.5, 0.0, 1.5], ["elephant_stone", -5.5, 111.5, 0.9, 0.9], ["pillar_yali", 6.6, 173, 0, 1.0], ["pillar_yali", -6.6, 173, 0, 1.0]],
@@ -80,7 +80,8 @@ d = {
         {"type": "talk", "id": "t_gate", "title": "Before the Gate", "goal": "Talk to Chapala at the old gate", "area": [0, 170, 6], "entry": [0, 166], "main": True, "say": "gate", "after": "gate"},
         {"type": "talk", "id": "t_seal", "title": "The Seal", "goal": "Look at what he left behind", "area": [0, 194, 9], "entry": [0, 190], "main": True, "say": "seal", "after": "boss"}],
     "boss": {"file": "vikata", "at": [0, 194], "burnt": 16, "ring": 14.6, "wake": 12, "lamp": "smoke", "goal": "Defeat Vikata", "when": ["said:gate"], "calls": "Vikata calls his warriors", "calls_none": "Vikata calls, and nobody comes"},
-    "views": [{"at": [4, 134], "half": [8, 13], "yaw": 4, "look": "behind", "shows": 24, "tilt": 9, "high": 3.4, "line": False, "cut": False, "follow": True}],
+    "views": [{"at": [4, 70], "half": [26, 24], "yaw": 45, "look": "behind", "shows": 31, "tilt": 40, "high": 1, "line": False, "cut": False, "follow": True, "climb": True, "secs": 2.0},
+        {"at": [4, 134], "half": [8, 13], "yaw": 4, "look": "behind", "shows": 24, "tilt": 9, "high": 3.4, "line": False, "cut": False, "follow": True, "climb": True}],
     "ending": {"title": "VIKATA IS DEFEATED", "page": "The Grove Is Free", "kicker": "", "says": "Angada goes home to tell his mother."},
 }
 d["journey"] = [

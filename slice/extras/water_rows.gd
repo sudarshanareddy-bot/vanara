@@ -51,7 +51,7 @@ func shape(w: SliceWorld) -> void:
 func keeps_clear(x: float, z: float) -> bool:
 	if x > d.trough - 4.0 and x < d.pond[0] + d.pond[2] + 1.5 and z > d.ends[0] - 2.0 and z < d.ends[1] + 2.0:
 		return true
-	return x > d.far - 2.0 and x <= d.trough and d.rows.any(func(r): return absf(z - r.z) < 3.4)
+	return x > d.far - 2.0 and x <= d.trough and z > d.ends[0] - 2.0 and z < d.ends[1] + 2.0 # the rows are seen as a whole
 
 
 # ------------------------------------------------------------------ building
@@ -144,12 +144,12 @@ func _row(q: Dictionary) -> void:
 	if r.stone > 0.0:
 		r.rock = _rock(Vector3(x0 - r.stone, _lie(x0 - r.stone) - 0.4, z))
 	rows.append(r)
-	for i in int((x0 - x1 - 3.0) / 3.7): # dry leaves and roots burn along it, on this side and that
-		var x := x0 - 3.0 - i * 3.7
+	for i in int((x0 - x1 - 3.0) / 3.1): # dry leaves and roots burn along it, on this side and that
+		var x := x0 - 3.0 - i * 3.1 + 0.5 * sin(i * 4.7 + z)
 		var side := -1.0 if i % 2 else 1.0
 		if r.stone > 0.0 and absf(x0 - x - r.stone) < 3.4: # room to strike at the stone
 			continue
-		var f := SliceFx.fire(0.85 + 0.25 * sin(i * 2.1 + z), i % 4 == 1)
+		var f := SliceFx.fire(1.55 + 0.45 * sin(i * 2.1 + z), i % 4 == 1)
 		add_child(f)
 		f.position = Vector3(x, lv.height_at(x, z + side * 2.0), z + side * 2.0)
 		r.fires.append({"node": f, "s": x0 - x, "t": 0.0, "size": f.scale})
@@ -267,18 +267,58 @@ func _trees() -> void:
 		for o in rows:
 			if absf(o.z - q.at.z) < absf(r.z - q.at.z):
 				r = o
-		var f := SliceFx.fire(1.5, false)
+		var f := Node3D.new() # its whole crown burns, and smoke stands over it
 		q.node.add_child(f)
-		f.position.y = q.tall * 0.55
-		var g := SliceFx.fire(0.9, false)
+		f.position.y = q.tall * 0.52
+		for i in 3:
+			var a: float = TAU * i / 3.0 + q.at.x
+			var one := SliceFx.fire([2.6, 2.0, 1.7][i], false)
+			f.add_child(one)
+			one.position = Vector3(cos(a) * 0.17, 0.05 * i, sin(a) * 0.17) * q.tall
+		f.add_child(_smoke(q.tall))
+		var g := SliceFx.fire(1.3, false)
 		q.node.add_child(g)
-		g.position = Vector3(0.3, 0.4, 0.3)
+		g.position = Vector3(0.2, 0.2, -0.3)
 		if r.out:
 			f.visible = false
 			g.visible = false
 		elif q.perch:
 			q.perch.closed = true
 		r.trees.append({"tree": q, "node": f, "low": g, "s": d.trough - 1.5 - q.at.x, "t": 1.0 if r.out else 0.0})
+
+
+func _smoke(tall: float) -> CPUParticles3D:
+	var p := CPUParticles3D.new()
+	var quad := QuadMesh.new()
+	quad.size = Vector2(3.4, 3.4)
+	var soot := SliceFx.billboard_mat(SliceFx.smoke_tex(), false, Color(0.16, 0.13, 0.12, 0.55))
+	soot.billboard_keep_scale = true
+	quad.material = soot
+	p.mesh = quad
+	p.amount = 12
+	p.lifetime = 5.0
+	p.preprocess = 5.0
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	p.emission_sphere_radius = 1.2
+	p.direction = Vector3(0.35, 1, 0.2)
+	p.spread = 12.0
+	p.gravity = Vector3(0.25, 0.5, 0.1)
+	p.initial_velocity_min = 1.3
+	p.initial_velocity_max = 2.2
+	p.scale_amount_min = 0.7
+	p.scale_amount_max = 1.5
+	var big := Curve.new()
+	big.add_point(Vector2(0, 0.35))
+	big.add_point(Vector2(1, 1.6))
+	p.scale_amount_curve = big
+	var fade := Gradient.new()
+	fade.set_color(0, Color(1, 1, 1, 0))
+	fade.add_point(0.2, Color(1, 1, 1, 0.8))
+	fade.set_color(fade.get_point_count() - 1, Color(1, 1, 1, 0))
+	p.color_ramp = fade
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	p.position.y = tall * 0.3
+	return p
 
 
 func _water(r: Dictionary, dt: float, runs: bool) -> void:
