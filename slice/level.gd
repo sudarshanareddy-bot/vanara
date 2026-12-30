@@ -1371,22 +1371,71 @@ func _see_through(mesh: Mesh, name: String, wood: Mesh = null) -> Mesh:
 		sm.set_shader_parameter("dry", float(plan.realm.dry) if leafy else 0.0)
 		sm.set_shader_parameter("cut", 0.0 if not leafy else maxf(m.alpha_scissor_threshold, 0.3) if painted.is_empty() else 0.3)
 		sm.set_shader_parameter("folds", (2.0 if m.resource_name.ends_with("cast_branches") else 1.0) if tall and _folds(m) else 0.0)
-		sm.set_shader_parameter("bows", _reach(out) if leafy and not tall else 0.0)
+		sm.set_shader_parameter("bows", _reach(out) if leafy and not name in TREES else 0.0)
+		sm.set_shader_parameter("stiff", 0.4 if tall else 1.0) # a banana or a tall shrub gives a little, a fern a lot
 		sm.set_shader_parameter("keeps", 0.65 if name == "k_ixora" else 0.0) # its red still says "hide here"
 		out.surface_set_material(i, sm)
 	_clear[mesh] = out
 	return out
 
 
-## Everybody near him who goes through the plants stirs them.
+## Everybody near him who goes through the plants stirs them: he, rakshasas, companions, animals.
+## Only where a body is, and the way that body goes: never round anybody (the "fisheye lens" of v0.39).
+var _aloft := 0.0 ## how far he has fallen since he left the ground
 func _tick_brush(dt: float) -> void:
 	var at := hero.position
+	brush.plain = quality < 1
 	if at.y - height_at(at.x, at.z) < 0.9:
 		brush.touch(at, hero.vel, 0.34, 0.6 if hero.crouching else 1.0)
+		if _aloft > 1.2: # he came down on it: trodden flat under his feet, no more
+			brush.press(at, 0.45, clampf(_aloft * 0.25, 0.4, 0.9))
+		_aloft = 0.0
+	else:
+		_aloft = maxf(_aloft, 0.0) + maxf(-hero.vel.y, 0.0) * dt
 	for d in demons:
-		if is_instance_valid(d) and d.visible and d.position.distance_squared_to(at) < 40.0 and d.position.y - height_at(d.position.x, d.position.z) < 0.9:
+		if is_instance_valid(d) and d.visible and d.position.distance_squared_to(at) < 58.0 and d.position.y - height_at(d.position.x, d.position.z) < 0.9:
 			brush.touch(d.position, d.vel, d.radius * 0.75, 1.0)
+	for a in allies.bodies() if allies else []:
+		if a.position.distance_squared_to(at) < 58.0 and a.position.y - height_at(a.position.x, a.position.z) < 0.9:
+			brush.touch(a.position, a.position - a.get_meta("trod", a.position), 0.3, 0.8)
+		a.set_meta("trod", a.position)
+	for w in wildlife:
+		if is_instance_valid(w) and w.visible and w.position.distance_squared_to(at) < 58.0 and w.position.y - height_at(w.position.x, w.position.z) < 0.6:
+			brush.touch(w.position, w.vel, 0.3, 0.7)
 	brush.tick(dt, at)
+
+
+## A blow of his goes through whatever grows there: swept along with the stroke, flat under a blow on the ground,
+## and where there is green a few leaves are torn off.
+func _blow_in_plants(h: SliceHero, c: Dictionary) -> void:
+	var at := h.global_position
+	if at.y - height_at(at.x, at.z) > 1.2 or not c.shape in ["arc", "line", "slam", "ring"]:
+		return
+	var ahead := h.forward()
+	var reach := minf(float(c.get("range", 2.0)), 4.5)
+	var hard: bool = c.get("effect", "") != "" or float(c.get("dmg", 0.0)) >= 22.0
+	var mid := atan2(ahead.x, ahead.z)
+	var fly: Vector3 = h.arsenal.way() if h.arsenal else Vector3.ZERO
+	var turn := signf(fly.dot(Vector3(ahead.z, 0, -ahead.x)))
+	if turn == 0.0:
+		turn = 1.0
+	var where := at + ahead * minf(reach * 0.7, 1.6)
+	match c.shape:
+		"arc":
+			var half := deg_to_rad(float(c.get("arc", 120.0))) * 0.5
+			brush.sweep(at, mid - half * turn, mid + half * turn, reach, 1.0 if hard else 0.8)
+		"ring":
+			brush.sweep(at, mid, mid + TAU * turn, reach, 1.0)
+			where = at
+		"line":
+			for i in int(reach / 0.4) + 1:
+				brush.touch(at + ahead * (0.5 + i * 0.4), ahead * 8.0, maxf(float(c.get("width", 0.8)) * 0.5, 0.3), 1.0)
+		"slam":
+			where = at + ahead * 1.3
+			brush.press(where, minf(reach * 0.55, 2.2), 1.0, 0.4)
+	if SliceTread.ground(self, where) == "grass" or world.cover_at(where.x, where.z):
+		SliceBits.of(self).throw("leaf", 12 if hard else 4, where + Vector3(0, 0.35, 0), {"dir": (fly if fly != Vector3.ZERO else ahead) * 0.8 + Vector3.UP, "spread": 55.0, "speed": [1.2, 4.2 if hard else 2.6], "round": 0.5,
+			"fall": 5.0, "drag": 1.8, "life": [0.6, 1.3], "size": [0.09, 0.17], "spin": 3.0, "colours": [Color(0.36, 0.56, 0.14), Color(0.24, 0.42, 0.10), Color(0.5, 0.58, 0.2)]})
 
 
 ## How far a plant's leaves reach from its root.
@@ -3040,6 +3089,7 @@ func _respawn() -> void:
 func hero_strike(h: SliceHero, c: Dictionary) -> void:
 	var slam: bool = c.shape == "slam"
 	var ahead := h.forward()
+	_blow_in_plants(h, c)
 	var center := h.global_position + (ahead * 1.3 if slam else Vector3.ZERO)
 	var any := false
 	var killed := false
@@ -3781,6 +3831,7 @@ func on_demon_died(d: SliceDemon, push: Vector3) -> void:
 	hero.kills += 1
 	hero.bhakti = minf(hero.max_bhakti, hero.bhakti + 8.0)
 	var big := 2.4 if d.kind == "brute" else 1.5 if d.heavy() else 1.0
+	brush.press(d.global_position + push.normalized() * Vector3(0.5, 0, 0.5), 0.55 * big, 1.0, 3.0) # where he falls the plants lie flat
 	if not d.quiet and d.visible: # one who is spared or slips away does not bleed
 		SliceFx.burst(self, d.global_position + Vector3(0, 1.0 * big, 0), "ichor", (push.normalized() + Vector3.UP).normalized(), 1.4 * big)
 	if d.visible:

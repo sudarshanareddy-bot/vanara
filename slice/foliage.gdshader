@@ -19,6 +19,7 @@ uniform float folds = 0.0; // leaves and twigs: CUSTOM0 = middle of the leaf, a 
 uniform float stirs = 0.0; // leaves and twigs of tall plants: how much the wind moves them
 uniform float limb = 0.0; // wood of a tree: CUSTOM0 = the middle of the limb there, and how high above the foot
 uniform float shed = 0.0; // a felled tree: how many of its leaves are gone, 0 to 1
+uniform float stiff = 1.0; // how far it gives at a touch: 1 a fern, less for a banana stem
 uniform float bows = 0.0; // low leafy plants bend when they are brushed against: how far their leaves reach, metres
 global uniform vec3 hero_chest;
 global uniform float hero_room; // how wide they fold open
@@ -30,10 +31,12 @@ varying float sick;
 varying float glad;
 varying float deep;
 varying float gone; // 1: folded away
+varying float burnt; // fire went over it
 
 void vertex() {
 	deep = UV2.x;
 	gone = 0.0;
+	burnt = 0.0;
 	bool branch = folds > 1.5; // CUSTOM0.w is how far it is from the limb it grows on
 	if (folds > 0.5 || limb > 0.5) {
 		float own = branch || limb > 0.5 ? 0.4 : CUSTOM0.w;
@@ -111,7 +114,7 @@ void vertex() {
 		float luck = own_number(root.xz);
 		float wide = bows * length(MODEL_MATRIX[0].xyz) * 0.5;
 		vec3 lean = touched(root.xz, luck);
-		for (int i = 0; i < 4; i++) {
+		for (int i = 0; i < (brush_now.w > 0.5 ? 0 : 4); i++) {
 			vec2 side = vec2(float(i == 0) - float(i == 1), float(i == 2) - float(i == 3));
 			vec3 l = touched(root.xz + side * wide, luck);
 			l.xz = normalize(l.xz * 0.6 - side + vec2(0.001)); // away from the side he brushed
@@ -119,14 +122,29 @@ void vertex() {
 			if (abs(l.y) > abs(lean.y)) lean = l;
 		}
 		float rise = max(wp.y - root.y, 0.0);
-		float a = lean.y * mix(0.5, 0.85, luck) * smoothstep(0.0, 0.7, rise);
+		float a = lean.y * mix(0.5, 0.85, luck) * smoothstep(0.0, 0.7, rise) * stiff;
 		wp.xz += lean.xz * sin(a) * rise;
 		wp.y -= (1.0 - cos(a)) * rise;
-		// and the wind goes through it
-		float gust = gust_at(root.xz);
+		// something heavy lies on it: it is pressed down its own way, and rises slowly. Fire leaves it black and shrunk.
+		vec2 lasts = lasting(root.xz);
+		burnt = lasts.y;
 		float t = luck * 6.2832;
-		float breath = (0.05 + 0.13 * gust + 0.035 * sin(TIME * (2.2 + luck) + t)) * wind_force() * min(rise, 1.5);
-		wp.xz += (WIND_WAY * breath + vec2(sin(TIME * 3.1 + t + wp.z * 6.0), cos(TIME * 2.7 + t + wp.x * 6.0)) * (0.012 + 0.02 * gust) * min(rise * 2.0, 1.0));
+		float laid = max(lasts.x * mix(0.75, 0.35, step(0.001, stirs)), burnt * 0.3);
+		wp.xz += vec2(sin(t), cos(t)) * laid * 0.45 * rise;
+		wp.y -= laid * rise;
+		// rain weighs the leaves down, the more the farther they reach
+		wp.y -= weather.y * 0.16 * min(distance(wp.xz, root.xz), 1.0) * smoothstep(0.0, 0.5, rise);
+		if (stirs < 0.5) {
+			// and the wind goes through it
+			float gust = gust_at(root.xz);
+			float breath = (0.05 + 0.13 * gust + 0.035 * sin(TIME * (2.2 + luck) + t)) * wind_force() * min(rise, 1.5);
+			wp.xz += (WIND_WAY * breath + vec2(sin(TIME * 3.1 + t + wp.z * 6.0), cos(TIME * 2.7 + t + wp.x * 6.0)) * (0.012 + 0.02 * gust) * min(rise * 2.0, 1.0));
+			if (cut > 0.0) { // a bush takes the light as one round thing: bright on top and outside, dark at its heart
+				vec3 out_way = normalize(VERTEX - vec3(0.0, bows * 0.35, 0.0) + vec3(0.0, 0.3 * bows, 0.0));
+				NORMAL = normalize(mix(NORMAL, out_way, 0.7));
+				deep = clamp(length(VERTEX.xz) / max(bows, 0.05) * 0.6 + VERTEX.y / max(bows, 0.05) * 0.45, 0.0, 1.0);
+			}
+		}
 		moved = true;
 	}
 	if (moved) VERTEX = (inverse(MODEL_MATRIX) * vec4(wp, 1.0)).xyz;
@@ -143,6 +161,8 @@ void fragment() {
 	vec3 c = t.rgb * tint.rgb;
 	c = mix(c, vec3(0.86, 0.50, 0.24) * dot(t.rgb, vec3(0.42, 0.45, 0.13)) * 0.95, dry);
 	ALBEDO = cut > 0.0 ? drained(c, sick * 0.62, vec3(1.0, 0.88, 0.62)) * mix(1.0, 0.85, sick) : drained(c, sick * 0.4, vec3(1.0, 0.97, 0.94));
+	if (stirs <= 0.0 && bows > 0.0 && cut > 0.0) ALBEDO *= mix(0.5, 1.1, deep);
+	ALBEDO = mix(ALBEDO, vec3(0.03, 0.026, 0.022), burnt * 0.9);
 	if (stirs > 0.0 && cut > 0.0) {
 		if (!FRONT_FACING) NORMAL = -NORMAL; // a crown takes the light as one round thing, whichever way a leaf is turned
 		ALBEDO *= mix(0.42, 1.08, deep);

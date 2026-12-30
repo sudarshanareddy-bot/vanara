@@ -123,6 +123,8 @@ func _lies(t: Dictionary) -> void:
 	var flat := Vector2(b.x - a.x, b.z - a.z).length()
 	t.lean = PI * 0.5 - atan2(b.y - a.y, flat)
 	t.log = lv.world.add_limb(a, b, t.r, t.r * 0.6)
+	for i in int(long / 0.5) + 1: # what grew where it fell lies flat under it, the crown's place too
+		lv.brush.press(a.lerp(b, i * 0.5 / long), t.r + 0.3 + 1.2 * smoothstep(0.55, 1.0, i * 0.5 / long), 1.0, 600.0)
 	t.node.basis = Basis(Vector3.UP.cross(t.way).normalized(), t.lean)
 	_shed(t, 1.0)
 
