@@ -371,6 +371,76 @@
       "source": "\"Realtime Ranchers 3D Model Pack\" by Lyndon Daniels, https://opengameart.org/content/realtime-ranchers-3d-model-pack",
       "licence": "CC0 1.0",
       "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/env/ganges_river_pebbles/*",
+      "use": "beds of brooks",
+      "source": "Poly Haven, https://polyhaven.com/a/ganges_river_pebbles",
+      "licence": "CC0 1.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/env/mud_cracked_dry_03/*",
+      "use": "dry beds",
+      "source": "Poly Haven, https://polyhaven.com/a/mud_cracked_dry_03",
+      "licence": "CC0 1.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/env/large_sandstone_blocks_01/*",
+      "use": "ornate buildings",
+      "source": "Poly Haven, https://polyhaven.com/a/large_sandstone_blocks_01",
+      "licence": "CC0 1.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/env/sandstone_cracks/*",
+      "use": "ornate buildings",
+      "source": "Poly Haven, https://polyhaven.com/a/sandstone_cracks",
+      "licence": "CC0 1.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/env/rock_face_03/*",
+      "use": "cliffs",
+      "source": "Poly Haven, https://polyhaven.com/a/rock_face_03",
+      "licence": "CC0 1.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/env/marble_01/*",
+      "use": "white stone",
+      "source": "Poly Haven, https://polyhaven.com/a/marble_01",
+      "licence": "CC0 1.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/env/leaves_forest_ground/*",
+      "use": "fallen leaves on bare earth",
+      "source": "Poly Haven, https://polyhaven.com/a/leaves_forest_ground",
+      "licence": "CC0 1.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/env/dark_wooden_planks/*",
+      "use": "wood of puzzle pieces",
+      "source": "Poly Haven, https://polyhaven.com/a/dark_wooden_planks",
+      "licence": "CC0 1.0",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/env/carved/*",
+      "use": "carved bands and stone figures; tools/look/carve_sheet.py, statues.py",
+      "source": "made for Vanara",
+      "licence": "own work",
+      "commercial_ok": true
+    },
+    {
+      "path": "slice/assets/env/water/*",
+      "use": "waves, foam, spray, wet rock; tools/look/water_sheet.py",
+      "source": "made for Vanara",
+      "licence": "own work",
+      "commercial_ok": true
     }
   ]
 }

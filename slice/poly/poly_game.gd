@@ -105,9 +105,7 @@ static func embody(v: SliceVanara) -> bool:
 	v.skel = SliceActor._find(v.model, "Skeleton3D")
 	v.anim = AnimationPlayer.new()
 	v.model.add_child(v.anim)
-	var own := SliceManners.library(String(c["is"]), AngadaLook.clips(v.skel))
-	v.anim.add_animation_library("", own if own else AngadaLook.clips(v.skel))
-	v.manner = String(c["is"]) if own else ""
+	var own := v.take_manner(SliceManners.called(who, String(c["is"])))
 	var file: String = c.body
 	var body := PolyAngada.body(v.skel, "res://slice/poly/cast/%s.json" % file)
 	body.set_meta("dressed", true)

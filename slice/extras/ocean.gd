@@ -59,6 +59,8 @@ func water() -> float:
 
 
 func begin() -> void:
+	if lv.gifts is SlicePowers:
+		(lv.gifts as SlicePowers).ways["ocean"] = self
 	_froth() # made now, so that the first pillar does not stop the game
 	for q: Dictionary in d.floats:
 		add_float(q)
@@ -139,8 +141,12 @@ func _free_at(f: Dictionary, p: Vector3) -> bool:
 
 
 # ------------------------------------------------------------------ the button
-func takes_power(what: String) -> bool:
-	return what == "ocean" and step() > 0
+func own_span() -> float:
+	return [WAVE_FAR, ROAD_FAR, ROAD_FAR][clampi(step(), 1, 3) - 1]
+
+
+func own_spots() -> Array:
+	return []
 
 
 func near_sea(p: Vector3, dir := Vector3.ZERO, far := 3.5) -> bool:
@@ -153,7 +159,10 @@ func near_sea(p: Vector3, dir := Vector3.ZERO, far := 3.5) -> bool:
 	return false
 
 
-func plan_power(pw: SlicePowers, h: SliceHero) -> void:
+func own_plan(h: SliceHero) -> bool:
+	if step() < 1:
+		return false
+	var pw := lv.gifts as SlicePowers
 	var s := step()
 	if s > 1 and pw.aim.on:
 		var turn := int(Input.is_action_just_pressed("s_pick_up")) - int(Input.is_action_just_pressed("s_pick_down"))
@@ -179,6 +188,7 @@ func plan_power(pw: SlicePowers, h: SliceHero) -> void:
 			a.ok = near_sea(h.position, a.dir, WAVE_FAR * 0.6)
 			pw.why = "Only by the sea: Saagara must hear you"
 			a.prey = _in_lane(h.position, a.dir, WAVE_FAR)
+	return true
 
 
 func _guess(a: SliceAim, h: SliceHero) -> String:
@@ -196,8 +206,8 @@ func _guess(a: SliceAim, h: SliceHero) -> String:
 	return "wave"
 
 
-func show_power(pw: SlicePowers, h: SliceHero) -> void:
-	var a := pw.aim
+func own_show(h: SliceHero) -> void:
+	var a := (lv.gifts as SlicePowers).aim
 	match mode:
 		"lift":
 			a.area("ring", a.spot, {"far": LIFT_R})
@@ -213,7 +223,8 @@ func show_power(pw: SlicePowers, h: SliceHero) -> void:
 		lv.hud.toast(NAMES[mode])
 
 
-func cast_power(pw: SlicePowers, h: SliceHero) -> bool:
+func own_cast(h: SliceHero) -> bool:
+	var pw := lv.gifts as SlicePowers
 	_said = ""
 	pw.wait["ocean"] = 1.2
 	match mode:

@@ -91,5 +91,27 @@ def main():
     Image.fromarray(np.vstack([top, low])).resize((900, 900)).save("/tmp/water_see.png")
 
 
+def extras(out):
+    put = lambda a: (np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)
+    """puff.png: one torn little cloud of spray. wet.png, wet_orm.png: how a fall darkens and shines up the rock beside it."""
+    m = 256
+    y, x = np.mgrid[0:m, 0:m] / (m - 1) * 2 - 1
+    R2 = np.random.default_rng(4)
+    n = sum(gaussian_filter(R2.standard_normal((m, m)), s) * s ** 1.6 for s in (3, 7, 16, 34))
+    n = (n - n.min()) / (n.max() - n.min())
+    a = np.clip((1 - np.hypot(x, y)) * 1.5, 0, 1) ** 1.3 * np.clip((n - .28) * 2.2, 0, 1)
+    Image.fromarray(np.dstack([put(np.ones((m, m)))] * 3 + [put(a)])).save(os.path.join(out, "puff.png"))
+    runs = sum(gaussian_filter(R2.standard_normal((m, m)), (s * 9, s)) * s for s in (2.5, 6, 14))
+    runs = (runs - runs.mean()) / runs.std()
+    v = (y + 1) / 2
+    k = np.clip((1.02 - np.abs(x)) * 2.4 + runs * .28 - .25 + v * .25, 0, 1) * np.clip((1 - np.abs(y)) * 14, 0, 1)
+    k = gaussian_filter(k, .8)
+    Image.fromarray(np.dstack([put(np.full((m, m), c)) for c in (.055, .062, .058)] + [put(k * .9)])).save(os.path.join(out, "wet.png"))
+    Image.fromarray(np.dstack([put(np.full((m, m), 1.)), put(np.full((m, m), .16)), put(np.zeros((m, m))), put(k)])).save(os.path.join(out, "wet_orm.png"))
+
+
 if __name__ == "__main__":
-    main()
+    here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../slice/assets/env/water")
+    extras(here)
+    if "extras" not in __import__("sys").argv:
+        main()

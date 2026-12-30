@@ -302,6 +302,9 @@ func _again(at := Vector3(-2, 0, 106)) -> void:
 	lv.boss = null
 	lv.boss_started = false
 	lv.stage = "roam"
+	lv.camps_broken.erase("boss")
+	for x in lv.extras:
+		x.again()
 	lv.mode = "play"
 	h.input_enabled = true
 	get_tree().paused = false
