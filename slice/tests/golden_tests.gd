@@ -24,7 +24,8 @@ func run(from: Node, level: SliceLevel) -> void:
 		DirAccess.make_dir_recursive_absolute("res://shots/golden")
 		t.main.film.process_mode = Node.PROCESS_MODE_DISABLED
 		# between pictures nothing is drawn, only played (else a run takes minutes without a graphics card)
-		t.get_viewport().disable_3d = not o.has("film")
+		# (needs --fixed-fps; the pictures switch it on again)
+		RenderingServer.render_loop_enabled = o.has("film")
 	var id: String = "_" + str(lv.plan.d.id).trim_prefix("rw_").trim_prefix("test_")
 	if o.has("do"):
 		await call("_" + o.do)
@@ -45,10 +46,10 @@ func frames(n: int) -> void:
 
 func snap(what: String) -> void:
 	if o.has("shot"):
-		t.get_viewport().disable_3d = false
-		await frames(3)
+		RenderingServer.render_loop_enabled = true
+		await frames(int(o.get("warm", "8")))
 		await _save(what)
-		t.get_viewport().disable_3d = not o.has("film")
+		RenderingServer.render_loop_enabled = o.has("film")
 
 
 func _save(what: String) -> void:
@@ -156,6 +157,46 @@ func _small_sun() -> void:
 	await go(6, 9, 3.0) # off the edge
 	await frames(80)
 	await check(h.position.y > 5.5, "a careless step costs a moment (%s)" % h.position)
+
+
+## The long ray on its test ground.
+func _long_ray() -> void:
+	var sun = extra("small_sun")
+	var ray = extra("long_ray")
+	sun.give()
+	await to(5, 0.5)
+	await check(not await to(30, 0, 3.0), "the wall holds")
+	await to(-8.8, 3.2, 8.0, 0.3)
+	await press("s_gift")
+	await frames(30)
+	await check(ray.held == 0 and sun.how == "hands", "the sun lies in his hands")
+	await check(ray.reached.size() == 1, "the light falls on the back of the first mirror (%s)" % [ray.path])
+	await snap("r1")
+	await to(-7.6, 5)
+	await go(at(3, 5).x, at(3, 5).z, 7.0, 0.8)
+	await frames(60)
+	await snap("r2_push")
+	print("    place %.2f" % ray.mirrors[0].place)
+	await to(-1.5, 2.6)
+	await go(at(1.6, 5).x, at(1.6, 5).z, 0.6, 0.5)
+	await press("s_interact")
+	await press("s_interact", 40)
+	await frames(60)
+	print("    path %s now %d" % [ray.path.map(func(q): return [snappedf((q.z - q.x) * 0.7071, 0.1), snappedf((q.z + q.x) * 0.7071, 0.1), snappedf(q.y, 0.1)]), ray.mirrors[0].now])
+	await snap("r3")
+	ray.mirrors[0].place = 1.0
+	ray.recall({"mirrors": [["m1", 2, 1.0]]})
+	await frames(200)
+	print("    path %s" % [ray.path.map(func(q): return [snappedf((q.z - q.x) * 0.7071, 0.1), snappedf((q.z + q.x) * 0.7071, 0.1), snappedf(q.y, 0.1)])])
+	await check(ray.walls[0].gone, "the false wall comes apart")
+	await check(has("extra:f1"), "the wheel turns")
+	await to(12, -2)
+	await snap("r4")
+	await check(await to(30, 0), "over the flowers")
+	await snap("r5")
+	await press("s_gift")
+	await frames(120)
+	await check(ray.path.is_empty() and sun.how == "hand", "it comes when he calls")
 
 
 # ------------------------------------------------------------------ places written as in tools/levels/rework/kit6.py: u right, v up the picture
