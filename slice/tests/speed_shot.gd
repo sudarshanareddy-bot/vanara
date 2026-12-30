@@ -1,6 +1,7 @@
 extends Node
 ## How fast the game draws on one graphics setting, always from the same places, and what each thing costs.
 ##   godot -- --blocky old-world --slice-speed level=playground grade=0 [size=3440x1440] [parts] [out=/tmp] [at=x,z,yaw_x,z,yaw]
+## beside=hanuman_old,hanuman [many=1,6]: what a body costs when it stands beside Angada, once and six times.
 ## "parts": one thing after another is switched off, to see what it costs. No --fixed-fps, and no other game open.
 
 var o := {"size": "3440x1440", "out": "/tmp", "at": ""}
@@ -37,6 +38,8 @@ func _ready() -> void:
 		await get_tree().create_timer(2.0).timeout
 		await _measure("grade %d place %d" % [SliceLevel.quality, i], rid)
 		get_viewport().get_texture().get_image().save_jpg("%s/speed_%d_%d.jpg" % [o.out, SliceLevel.quality, i], 0.9)
+		if o.has("beside"):
+			await _beside(lv, rid, i)
 		if "parts" in OS.get_cmdline_user_args() and i == 0:
 			await _parts(lv, rid)
 	get_tree().quit()
@@ -55,6 +58,29 @@ func _measure(what: String, rid: RID, secs := 2.0) -> void:
 		card += RenderingServer.viewport_get_measured_render_time_gpu(rid)
 		cpu += RenderingServer.viewport_get_measured_render_time_cpu(rid)
 	print("SPEED %-28s %5.1f pictures a second, card %5.2f ms, cpu for drawing %5.2f ms, %d draw calls, %.2f M triangles" % [what, n * 1e6 / (Time.get_ticks_usec() - t0), card / n, cpu / n, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1e6])
+
+
+## Twice round, so that a slow moment of the computer does not speak for one body.
+func _beside(lv: SliceLevel, rid: RID, place: int) -> void:
+	for turn in 2:
+		await _measure("nobody", rid)
+		for who in o.beside.split(","):
+			for many in o.get("many", "1,6").split(","):
+				var them: Array[Node3D] = []
+				for k in int(many):
+					var f := PolyAngada.figure(who, "Idle", [], true)
+					lv.add_child(f)
+					var a := TAU * (k + 0.5) / 6.0
+					var at: Vector3 = lv.hero.position + Vector3(cos(a), 0, sin(a)) * 1.8
+					f.position = lv.ground([at.x, at.z])
+					them.append(f)
+				await get_tree().create_timer(0.5).timeout
+				await _measure("%s x%s" % [who, many], rid)
+				if turn == 0:
+					get_viewport().get_texture().get_image().save_jpg("%s/beside_%d_%s_%s.jpg" % [o.out, place, who, many], 0.9)
+				for f in them:
+					f.queue_free()
+				await get_tree().process_frame
 
 
 func _parts(lv: SliceLevel, rid: RID) -> void:

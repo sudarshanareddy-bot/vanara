@@ -308,7 +308,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `slice_shots.gd` 2: Saves review screenshots of the dark slice to shots/slice/.
 - `slice_tests.gd` 21: Automated checks for the slice.
 - `soak_tests.gd` 8: A monkey at the buttons: it runs, jumps, climbs, strikes, throws and dodges without any plan, in any level, ...
-- `speed_shot.gd` 4: How fast the game draws on one graphics setting, always from the same places, and what each thing costs.
+- `speed_shot.gd` 5: How fast the game draws on one graphics setting, always from the same places, and what each thing costs.
 - `stealth_player.gd` 12: A stand-in for a sensible first-time player of the Eight Watchers.
 - `stealth_shots.gd` 6: Films sneaking and the Eight Watchers, seen by the game's own camera.
 - `stealth_tests.gd` 12: Checks sneaking, hiding, the guards' senses and the Eight Watchers.
