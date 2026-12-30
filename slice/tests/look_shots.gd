@@ -18,9 +18,15 @@ func _ready() -> void:
 	main._begin()
 	main.film.process_mode = Node.PROCESS_MODE_DISABLED
 	var lv: SliceLevel = main.level
+	if o.has("heights"): # heights=x0,z0,x1,z1,step: how high the ground lies there, and nothing else (works headless)
+		var q := Array(o.heights.split(",")).map(func(v): return int(v))
+		for z in range(q[1], q[3] + 1, q[4]):
+			print("z %4d " % z, " ".join(PackedStringArray(range(q[0], q[2] + 1, q[4]).map(func(x): return "%5.1f" % lv.height_at(x, z)))))
+		get_tree().quit()
+		return
 	var own := Camera3D.new()
 	own.fov = 45.0
-	own.far = 900.0
+	own.far = 1300.0
 	add_child(own)
 	var n := 0
 	for spot in o.at.split(";"):

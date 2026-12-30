@@ -199,7 +199,7 @@ func _same_ground(moments: Array, loop: float) -> Array:
 ## loop: seconds, for a clip that goes round; then the last moment is not repeated.
 ## steps: a foot that stands elsewhere in the next moment is lifted on its way there, one after the other.
 ## ground: how deep the weapon may go into the ground.
-func make(moments: Array, loop := 0.0, steps_ := false, ground := 0.04) -> Animation:
+func make(moments: Array, loop := 0.0, ground := 0.04, steps_ := false) -> Animation:
 	var ch := _channels(_same_ground(moments, loop), loop)
 	var a := Animation.new()
 	a.length = loop if loop > 0.0 else moments[-1][0]

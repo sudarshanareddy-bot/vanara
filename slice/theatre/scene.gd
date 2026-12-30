@@ -17,7 +17,7 @@ extends Node3D
 ##                 mood: 0..1, his brows, for a face that can move (slice/anim/face.gd); in the shot, "speaker": whose mouth says it
 ##                 blend: secs into the clip (a cut: 0)
 ##   cues         [[seconds, id, {as in "do"}], [seconds, "says", who, words], [seconds, "doors", 0..1, secs for the whole way]]: later in the same picture
-##   set          a room of its own for the whole scene, not the land: "kings_hall" (slice/theatre/kings_hall.gd)
+##   set          a room of its own for the whole scene, not the land: "kings_hall" (slice/theatre/kings_hall.gd), or "ashoka_grove:<hour>", Sita's garden (slice/theatre/ashoka_grove.gd)
 ##                a hand's place may also be on somebody's bone: ["vali", "DEF-forearm.L", x, up, z], or {at, skin, along, grab, pole} (limbs.gd), in his own directions
 ##                hands also by name: "bless:<id>" (his right hand on that one's head), "shoulder:<id>", "hug:<id>" (arms round the shoulders), "hug_low:<id>" (round the waist), "arm:<id>" (a hand on his arm), "shoulders:<id>" (both), "fasten:<id>" and "fasten_r:<id>" (an armlet, on his left or right arm), "neck:<id>" (both, a garland), "hand:<id>" (his right hand takes that one's left)
 ##                in_hands: [id, "both" | "L" | "R", x, up, z, turn, tip]   a prop is held in his hands and goes where they go; null: he lets go where it is
@@ -52,7 +52,7 @@ var _spot := Vector3.ZERO
 var _petals: CPUParticles3D
 var _cam: Array = []
 var _far := 0.0
-var room: SliceKingsHall ## the set, if it is not played on the land
+var room: Node3D ## the set, if it is not played on the land
 
 
 func play(level: SliceLevel, what: Dictionary) -> void:
@@ -100,8 +100,8 @@ func play(level: SliceLevel, what: Dictionary) -> void:
 				_hide(n)
 	for p in lv.arena.pillars if lv.arena else []:
 		_hide(p.node)
-	if d.get("set", "") == "kings_hall":
-		_build_room()
+	if d.get("set", "") != "":
+		_build_room(d.set)
 	_curtain()
 	if lv.events:
 		lv.events.settle()
@@ -114,12 +114,16 @@ func play(level: SliceLevel, what: Dictionary) -> void:
 
 
 ## High above the land, with its own light: of the level only the people are left.
-func _build_room() -> void:
+func _build_room(what: String) -> void:
 	_mid.y += 160.0
-	room = SliceKingsHall.new()
+	var garden := what.begins_with("ashoka_grove")
+	room = SliceAshokaGrove.new() if garden else SliceKingsHall.new()
 	add_child(room)
 	_made.append(room)
-	room.build()
+	if garden:
+		room.build_set(lv, what.get_slice(":", 1))
+	else:
+		room.build()
 	room.global_transform = Transform3D(_turn, _mid)
 	lv.cam.environment = room.env
 	_far = lv.cam.far
@@ -392,6 +396,16 @@ func _kneels(f: SliceActor, k: float) -> void:
 	l.aim("hand.L", o + b * Vector3(0.13, thigh + 0.2, thigh * 0.72), 0.9, b * Vector3(1.0, 0.0, -0.3))
 
 
+## Does he kneel with both hands before himself? Then he holds them joined.
+func _folds(id: String, n: Dictionary) -> bool:
+	if n.get("kneel", 0) <= 0 or n.get("hands", {}).size() < 2:
+		return false
+	for side in n.hands:
+		if not n.hands[side] is Array or n.hands[side][0] is not String or n.hands[side][0] != id:
+			return false
+	return true
+
+
 ## Hands that meet somebody else, by name. In the directions of him who reaches out.
 func _grips(kind: String, who: String) -> Dictionary:
 	match kind:
@@ -428,15 +442,6 @@ func _carried(f: Node3D, n: Dictionary, dt: float) -> void:
 	n.came[1] += dt
 	var k_ := smoothstep(0.0, float(n.get("within", 0.35)), n.came[1])
 	f.global_transform = to if k_ >= 1.0 else Transform3D(to.basis, (n.came[0] as Transform3D).origin.lerp(to.origin, k_))
-
-## Does he kneel with both hands before himself? Then he holds them joined.
-func _folds(id: String, n: Dictionary) -> bool:
-	if n.get("kneel", 0) <= 0 or n.get("hands", {}).size() < 2:
-		return false
-	for side in n.hands:
-		if not n.hands[side] is Array or n.hands[side][0] is not String or n.hands[side][0] != id:
-			return false
-	return true
 
 
 ## Where a joint is once every hand and foot has been put in its place.
@@ -597,7 +602,7 @@ func _next() -> void:
 	if s.has("says"):
 		lv.hud.say(s.says[0], s.says[1], float(s.secs) + 0.2)
 		_mouth(s, s.says[1])
-	elif _i > 0 and d.shots[_i - 1].has("says"):
+	elif _i > 0 and (d.shots[_i - 1].has("says") or d.shots[_i - 1].get("cues", []).any(func(c): return c[1] == "says")):
 		lv.hud.say("", "", 0.0)
 	if s.has("sky"):
 		lv.weather.hold = [s.sky[0], s.sky[1], float(s.sky[2]) if s.sky.size() > 2 else 1.0]
