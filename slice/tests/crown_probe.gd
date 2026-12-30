@@ -35,6 +35,11 @@ func run(from: Node, lv: SliceLevel) -> void:
 		if kinds.has(p.kind):
 			continue
 		kinds[p.kind] = true
+		h.mover.place(p.top)
+		h.mover._sit(p)
+		var bough: Dictionary = h.mover.find_bough()
+		if not bough.is_empty():
+			print("HANG %s %.1f m below the seat, branch %.2f m thick, crowded %.2f" % [p.kind, p.top.y - bough.p.y, bough.r * 2.0, h.mover._crowded(bough.p, bough.r)])
 		for face in [0.0, 1.1, 2.6, 4.4]:
 			h.mover.place(p.top)
 			h.mover._sit(p)

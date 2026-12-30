@@ -1,6 +1,12 @@
 {
 	"plays": {
 		"healer": {"is": "sushena"},
+		"laghu_lame": {"is": "laghu"},
+		"young": {"is": "citizen1"},
+		"young_2": {"is": "citizen2"},
+		"woman": {"is": "woman1"},
+		"woman_2": {"is": "woman2"},
+		"guard": {"is": "soldier"},
 		"queen_bees": {"is": "honey"},
 		"indrajit": {"is": "r_indrajit"},
 		"general": {"is": "r_general"},

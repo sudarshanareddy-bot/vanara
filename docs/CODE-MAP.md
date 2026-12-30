@@ -8,7 +8,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `actor.gd` 4: Base for the hero and the rakshasas: a skinned model with clip playback, the procedural attack layer, hit ...
 - `angada_look.gd` 19: Angada's decided look (Reddy's character sheet, 22 Dec 2026): the Meshy model rigged by tools/rig_angada.py.
 - `anim_lib.gd` 10: Animation set for every character in the slice.
-- `arsenal.gd` 15: The weapons themselves: their models, which one is in his fist and which hang on his back, and the streak of ...
+- `arsenal.gd` 16: The weapons themselves: their models, which one is in his fist and which hang on his back, and the streak of ...
 - `audio.gd` 3: Sound for the dark slice: music bed that swaps to war drums in combat, ambience loops and a pool of one-shot ...
 - `banner.gd` 3: A war standard that flies in the wind: "rama" (saffron, with the sun of his house), "lanka" (black and red, a ...
 - `bay.gd` 10: The Ocean's power over a whole bay (puzzle pieces "bay" and "beast"; pieces.gd keeps them).
@@ -27,7 +27,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `chapters.gd` 15: The eleven chapters of the journey and their 35 levels, in order: name, tale, the god whose gift belongs to ...
 - `clear.gd` 16: Keeps arms and weapons out of the body while somebody strikes.
 - `country.gd` 9: The country a level lies in: Kishkindha, inland.
-- `demon.gd` 64: Rakshasas of the slice: "grunt" (warrior with a khadga), "scout" (darts in with a spear), "bruiser" ...
+- `demon.gd` 67: Rakshasas of the slice: "grunt" (warrior with a khadga), "scout" (darts in with a spear), "bruiser" ...
 - `difficulty.gd` 1: Easy, normal, hard: chosen in Settings, changeable at any moment, also in the middle of a fight.
 - `dolphin.gd` 6: A dolphin caught in a net at the water's edge.
 - `drawn.gd` 4: What is really drawn under somebody's feet.
@@ -43,9 +43,10 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `fx.gd` 24: Shared look-building helpers for the dark vertical slice: particle systems (fire, smoke, embers, ichor, ash), ...
 - `gold_arc.gd` 1: The paint of the band a swung weapon leaves: pale in its heart, its own colour around that, a dark rim (so ...
 - `haulers.gd` 8: Companies who wait for a rope, and then hold a giant with it.
-- `hero.gd` 73: Angada.
+- `hero.gd` 74: Angada.
 - `hud.gd` 65: What stands on the screen while he plays: health as a row of saffron petals, Bhakti as a lotus, the weapon in ...
 - `lamp.gd` 8: A diya on a small stone shrine by the trail.
+- `let_go.gd` 3: What a dying one held: it leaves his hand, turns in the air as a stick does, strikes the ground and lies ...
 - `level.gd` 166: Builds a level from its file (plan.gd): ground, cliffs, trees, ruins, river, fires, light.
 - `limbs.gd` 9: Puts hands and feet exactly where they belong, whatever clip is playing: a grip on a giant's shoulder, two ...
 - `limits.gd` 6: Which moves he has in a place, and the strip at the foot of the screen that shows them.
@@ -57,7 +58,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `mission.gd` 15: The task "sneak": guards and their beats, hiding places, captives, a war drum.
 - `mood.gd` 14: The jungle is calm and bright, and sickens where rakshasas are: leaves and grass turn ashen, mist creeps in, ...
 - `mountain.gd` 4: Mountains as a kind of land: "mounts" and "climbs" in a level's file.
-- `mover.gd` 35: How Angada gets about: running, jumping, climbing anything, swimming.
+- `mover.gd` 36: How Angada gets about: running, jumping, climbing anything, swimming.
 - `moveset.gd` 15: Every blow Angada knows.
 - `notes.gd` 12: The note key (F8): stops the game, keeps a picture of what was on the screen and lets the player say in a few ...
 - `objectives.gd` 6: What there is to do just now, for everything that shows it: the list on the screen, the marks in the world, ...
@@ -102,7 +103,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `tops.gd` 3: How high things are, so that the sign of an objective floats over the top of whatever stands there: over a ...
 - `tread.gd` 7: What the ground does under someone's feet: dust on the trail, torn blades in the grass, mud by the water, ...
 - `treewatch.gd` 9: A camp and somebody in the trees above it: who looks up, what they hear, who strolls off alone.
-- `vanara.gd` 17: One of Angada's people: a furred body made by tools/rakshasa/vanaras.py, a tail that moves by itself, eyes ...
+- `vanara.gd` 19: One of Angada's people: a furred body made by tools/rakshasa/vanaras.py, a tail that moves by itself, eyes ...
 - `vault.gd` 5: The roof of a cave: rock overhead that comes down behind the walls on every side, with stones hanging from it.
 - `views.gd` 15: Camera areas ("views" in a level's file): while Angada is inside one, the picture is the one chosen for it: ...
 - `warm.gd` 10: Before a level begins, everything that will first be needed in the middle of a fight is made once: the boss ...
@@ -112,21 +113,74 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 
 ## slice/allies
 - `allies.gd` 15: Angada's companions as a band: who is with him, whom they fight, what they do when he calls, what they say, ...
-- `ally.gd` 23: A companion of Angada: walks with him, bounds through the trees when he climbs or runs ahead, keeps low when ...
+- `ally.gd` 25: A companion of Angada: walks with him, bounds through the trees when he climbs or runs ahead, keeps low when ...
 - `helper.gd` 11: Somebody of the story, of the crowd or on the road with Angada who can fight: when rakshasas come near he ...
 
 ## slice/anim
 - `blows.gd` 84: The blows themselves, as moments for slice/anim/forge.gd (channels are explained there).
+- `brood.gd` 22: The rakshasas' movements, built from a few measures of each kind: how he stands, how he waits for a blow, how ...
 - `face.gd` 3: Lets a face live: it blinks, the mouth moves with the words, the brows with the mood.
-- `forge.gd` 18: Blows made for this game, pose by pose.
-- `gait.gd` 4: Makes a walk or a run out of a person's own measures: how long his step is, how he rolls, leans and swings ...
-- `manners.gd` 34: How each of them moves, so that one knows who it is from afar: his way to stand, walk, run, speak with his ...
+- `festive.gd` 14: What people do on a festive evening and at a table; made like slice/anim/shared.gd, from each one's own way ...
+- `forge.gd` 26: Blows made for this game, pose by pose.
+- `gait.gd` 5: Makes a walk or a run out of a person's own measures: how long his step is, how he rolls, leans and swings ...
+- `gestures.gd` 25: What people do with their hands and heads while they talk, listen or only stand there.
+- `manners.gd` 37: How each of them moves, so that one knows who it is from afar: his way to stand, walk, run, speak with his ...
+- `shared.gd` 27: The movements that many scenes of the story share, each made once and done by everybody in his own way: from ...
 - `soles.gd` 4: Sets both soles on what is drawn under them, whatever clip plays: one foot higher than the other on stairs, ...
 - `stagings.gd` 12: Movements made for one scene of the story, line by line, and how the people in it stand and walk.
+- `trunk.gd` 5: How deep somebody's chest and where his chin is, so that a hand that touches him really lies there and no ...
+
+## slice/anim/people
+- `bear.gd` 2: Jambavan's bears: heavy, patient, their weight always on its way from one side to the other.
+- `chapala.gd` 9: Chapala, first of Angada's friends: a scout.
+- `child.gd` 2: Children: they lean back to look at the grown-ups, twist on the spot, bounce, and run before they walk.
+- `dadhimukha.gd` 4: Dadhimukha, keeper of the king's honey: an old gardener with a short temper and a soft heart.
+- `dvivida.gd` 1: Dvivida: his twin's reflection.
+- `elder.gd` 3: The old people of the crowd: bent, slow, a stick; the free hand still has a lot to say.
+- `gandhamadana.gd` 2: Gandhamadana, big as his mountain and as quiet.
+- `guard.gd` 2: Soldiers of the city: feet apart, fists closed, eyes on the street.
+- `kumbhakarna.gd` 6: Kumbhakarna: a mountain that has just been woken.
+- `laghu.gd` 7: Laghu, a boy of about ten.
+- `laghu_lame.gd` 6: Laghu after Angada's blow: the right leg does not carry him, a stick in his left hand does.
+- `lakshmana.gd` 8: How Lakshmana moves.
+- `mainda.gd` 2: Mainda, one of the twins, sons of the Ashvins: young, handsome, never quite serious.
+- `nala.gd` 3: Nala, son of the gods' builder.
+- `nila.gd` 2: Nila, son of the fire god, captain of the vanguard: straight as a flame, his chin up, his hands on his hips.
+- `r_archer.gd` 4: The rakshasa archer: cold, straight and patient.
+- `r_asura.gd` 5: The Asura of the dead forest: old as a hill, and lonely.
+- `r_brute.gd` 8: The rakshasa brute: a hill of meat.
+- `r_general.gd` 5: The captain: a tall old soldier who has seen many of his own run and lets none run today.
+- `r_ghoul.gd` 5: The ghoul: a body that something else moves.
+- `r_guardian.gd` 3: Hema's Golden Guardian: not alive, but made, and made well.
+- `r_indrajit.gd` 3: Indrajit, who has bound the king of the gods: a prince who has never had to try.
+- `r_mahaparshva.gd` 2: Mahaparshva, the last general: forty years of war in one body.
+- `r_mother.gd` 2: The old rakshasa mother of chapter 11: her back is bent, her hands are never empty, and she does not look up ...
+- `r_narantaka.gd` 2: Narantaka, the lancer: a rider also on foot.
+- `r_scout.gd` 7: The rakshasa scout: thin, quick, never still.
+- `r_seizer.gd` 6: Chhayagrahi, who holds men by their shadows: she moves as things do under water.
+- `r_shield.gd` 5: The shield bearer: he lets others run.
+- `r_shuka.gd` 2: Shuka, whom the curse pulls apart: every movement begins as one thing and ends as another.
+- `r_sorcerer.gd` 5: The sorcerer: he does not walk, he comes nearer.
+- `r_stalker.gd` 7: The stalker: you see him when he is already in the air.
+- `r_ten.gd` 2: The Ten-Faced Guard: one body and ten wills.
+- `r_vajra.gd` 3: Vajradamshtra, Diamond Tusk: he fights to be looked at.
+- `r_vikarala.gd` 2: Vikarala, the Breaker of Gates: everything he does begins with the shoulder.
+- `r_vikata.gd` 2: Vikata, the Smoke Captain: a butcher who enjoys his work.
+- `r_warrior.gd` 7: The rakshasa warrior: a raider who has never lost.
+- `rama.gd` 10: How Rama moves.
+- `ravana.gd` 6: Ravana, king of Lanka: he has beaten gods and knows it.
+- `sita.gd` 9: How Sita moves.
+- `sugriva.gd` 9: How Sugriva moves.
+- `sushena.gd` 2: Sushena, the healer: old, gentle, exact.
+- `tara.gd` 7: How Tara moves.
+- `woman.gd` 2: The women of the towns: upright, as people are who carry jars on their heads; small steps in a long skirt, ...
+- `woman_2.gd` 1: The other half of the women in a crowd: woman.gd with left and right changed.
+- `young.gd` 2: The men of the towns and hills: at ease, a little curious.
+- `young_2.gd` 1: The other half of the men in a crowd: young.gd with left and right changed.
 
 ## slice/boss
 - `arena.gd` 20: The ground a boss is fought on: a wall of smoke that holds the fight in, pillars to climb (and for him to run ...
-- `arts.gd` 35: What a lord can do besides lord.gd: the moves that ask a question no other boss asks.
+- `arts.gd` 36: What a lord can do besides lord.gd: the moves that ask a question no other boss asks.
 - `beast.gd` 20: Makara, the beast of the deep: a crocodile's jaws, an elephant's trunk, a fish's scales.
 - `boss.gd` 26: The boss kit.
 - `entrance.gd` 7: How a boss comes on: a short film of his own, played on the spot.
@@ -201,7 +255,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `bake.gd` 1: Lays every polygon body down as a finished mesh, so that nobody's first entrance stops the game.
 - `poly_angada.gd` 9: Angada in flat planes (trials/blocky/tools/sculpt/angada.py, run with RIG=...), on the bones of the Angada ...
 - `poly_archer.gd` 11: Everybody who shoots with a bow.
-- `poly_arms.gd` 23: Weapons in flat planes, after those of Indian temples and dance: the melon-headed gada, the broad khadga, ...
+- `poly_arms.gd` 25: Weapons in flat planes, after those of Indian temples and dance: the melon-headed gada, the broad khadga, ...
 - `poly_cloth.gd` 10: Cloth that hangs, swings and settles: skirts, dhotis, veils and the cloth that falls from the belt.
 - `poly_demon.gd` 4: The rakshasas in flat planes: bodies made by trials/blocky/tools/sculpt/rakshasa.py on Angada's bones, ...
 - `poly_fingers.gd` 3: The fingers of a polygon body bend on their own joints.
@@ -252,7 +306,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 ## slice/tests
 - `aim_tests.gd` 10: A god's power with a gamepad: does the spot go anywhere within reach and stay there, and does a quick press ...
 - `ally_shots.gd` 3: Films the companions: standing, following, fighting, their calls, on one knee.
-- `ally_tests.gd` 10: Checks the companions: joining, following, leaping after him, keeping low, fighting, orders, falling and ...
+- `ally_tests.gd` 11: Checks the companions: joining, following, leaping after him, keeping low, fighting, orders, falling and ...
 - `angada_shots.gd` 5: Pictures of the new Angada in the real jungle level (shots/angada/*.png).
 - `angada_studio.gd` 2: Plain studio shots of Angada in clips, to check the rig without the jungle.
 - `arts_tests.gd` 11: Checks for the bosses' own moves (slice/boss/arts.gd): part=arts.
@@ -261,9 +315,10 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `bird_film.gd` 1: Films one myna in the real level, a picture every few frames, to judge how it takes off, flies, lands and ...
 - `blocky_film.gd` 8: Plays the level of Vanara Blocky Test by itself, through the real buttons, and films it with the camera of ...
 - `blow_probe.gd` 3: Where the weapon really is while each blow is under way: does the hit fall when the weapon goes through the ...
-- `boss_player.gd` 15: Robot players who fight Vikata with the real buttons only, to see whether he is fair.
-- `boss_shots.gd` 18: Films Vikata, one power at a time, or lets a robot player fight him.
+- `boss_player.gd` 18: Robot players who fight Vikata with the real buttons only, to see whether he is fair.
+- `boss_shots.gd` 19: Films Vikata, one power at a time, or lets a robot player fight him.
 - `boss_tests.gd` 11: Checks for the boss kit and Vikata: part=boss, or side by side with half=1 and half=2.
+- `brood_film.gd` 4: Films rakshasas on a plain floor, each with his weapon: one row of pictures per movement.
 - `builder_tests.gd` 18: Checks of the level builder's own parts: saving by itself, the name of the file, the notebook, what is handed ...
 - `careless_tests.gd` 6: A careless person with a pad: goes up to everybody, breaks talks off, opens the satchel in the middle of a ...
 - `cast_film.gd` 7: Films people side by side on a plain floor: standing, listening, talking, walking, running, fighting.
@@ -300,7 +355,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `mood_shots.gd` 4: Films the land sickening and healing, from the game camera (shots/mood/).
 - `mood_tests.gd` 4: Checks that the land sickens and heals as it should.
 - `mountain_tests.gd` 2: Checks of slice/mountain.gd and slice/extra.gd, without a picture: part=mountain level=<a level with climbs>.
-- `move_shots.gd` 20: Films Angada running, climbing, leaping and striking through the real buttons, seen by the game camera.
+- `move_shots.gd` 22: Films Angada running, climbing, leaping and striking through the real buttons, seen by the game camera.
 - `move_tests.gd` 11: Can he really go anywhere? Runs Angada's movement on its own, thousands of steps a second: every tree, every ...
 - `note_shots.gd` 2: Checks the note key and films its page: -- --slice-notes [shots] [level=<id>] Saves shots/slice/note.jpg
 - `pad_tests.gd` 13: Plays with an Xbox controller: real button, trigger and stick events, one for every move, in every situation ...
@@ -311,6 +366,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `playground_tests.gd` 27: The powers playground (level=playground part=playground): does X show and a click do, does each of the nine ...
 - `poly_cast.gd` 4: The people of the story in flat planes, side by side in evening light.
 - `poly_shots.gd` 16: The polygonal skin beside the game as it is: the same places, the same moment.
+- `pose_sheet.gd` 3: One picture of many moments of somebody's clips, each from the front and from the side: the quickest look at ...
 - `rak_row.gd` 8: The rakshasas in flat planes, side by side in evening light, with the weapons they carry.
 - `rakshasa_studio.gd` 5: Plain studio pictures of the rakshasas, to judge them without the jungle.
 - `ranks_tests.gd` 6: Checks for the special rakshasas and the growth through the game (slice/ranks.gd): part=ranks.
@@ -324,6 +380,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `slice_tests.gd` 22: Automated checks for the slice.
 - `soak_tests.gd` 8: A monkey at the buttons: it runs, jumps, climbs, strikes, throws and dodges without any plan, in any level, ...
 - `speed_shot.gd` 5: How fast the game draws on one graphics setting, always from the same places, and what each thing costs.
+- `stage.gd` 1: A plain chequered floor (half a metre a square) under an even sun, for looking at people.
 - `stealth_player.gd` 12: A stand-in for a sensible first-time player of the Eight Watchers.
 - `stealth_shots.gd` 6: Films sneaking and the Eight Watchers, seen by the game's own camera.
 - `stealth_tests.gd` 12: Checks sneaking, hiding, the guards' senses and the Eight Watchers.
