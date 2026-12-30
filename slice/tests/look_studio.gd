@@ -211,11 +211,11 @@ func _pieces() -> void:
 	for q in [[10.0, 0], [10.0, 6]]:
 		a = n.call(q[0], q[1])
 		for s in [-1.0, 1.0]:
-			P.put(a, "gate_post", "sandstone", null, Vector3(s * 2.35, 0, 0))
+			P.post(a, 2.8 if q[1] == 0 else 6.0, null, Vector3(s * 2.35, 0, 0))
 		if q[1] == 0:
-			P.leaf(a, 4.0, null)
+			P.leaf(a, 4.0, 2.8, null)
 		else:
-			P.great_stone(a, 4.0, null)
+			P.great_stone(a, 4.0, 6.0, null)
 	for q in [[-8, 10, 4.0, 4.0, 1.0, 0.0], [-2, 11, 5.0, 4.0, 3.2, 0.0], [4, 12, 3.0, 3.0, 0.4, 2.2], [-9, 17, 14.0, 2.0, 5.0, 0.0]]:
 		P.block(n.call(q[0], q[1]), {"wide": q[2], "deep": q[3], "high": q[4], "up": q[5]}, q[5] - (0.6 if q[5] == 0.0 else 0.0), null)
 	_man(Vector3(3.4, 0, -1.5))

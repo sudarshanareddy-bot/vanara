@@ -262,6 +262,43 @@ key beside `kind`. Good traps: show one openly before you hide one; leave a way
 round; put one where guards walk, so that a player who looks can use it; give him
 stones nearby. Never one where he wakes, or in the middle of a talk.
 
+### A chapter built around its god's power (first rule)
+The land asks for the power, the power grows in three steps through the chapter (same button, larger effect), each step opens a new way to solve things, and the biggest puzzle and the boss need all three. The player should think "of course, that fits". One god's power at a time. The steps for every chapter: /mnt/project-files/rework/the-split.md.
+In the file: `"grown": {"vayu": 2}`; in code `lv.gifts.grown("vayu")` tells the step and `lv.gifts.grow("vayu", 3)` raises it. What a step does beyond the usual power lives in the level's extras (`gifted(...)`).
+
+### Mountains (`mounts`, `climbs`)
+`mounts`: `{"at": [x, z], "to": [x, z] (a ridge; leave out for a single peak), "wide": metres from the middle to the foot, "high": up to about 60, "flat": radius of the top, "step": height of one terrace (0 = a smooth slope), "rough"}`.
+`climbs`: ways cut into it, `{"way": [[x, z, height, half width], ...], "bank": 2.5}`. On a climb the ground has exactly the height written there, counted from the plain. Beside it the mountain is what it is: a cliff above him, a drop below.
+- Draw the same way as `trail` too, so that the path is seen and nothing grows on it. Keep it flatter than 0.9 m up per metre; about 0.4 feels good.
+- He can climb any face he can reach. A step of 5 to 7 m is a cliff for rakshasas and a shortcut for him. If a shortcut must not exist, it needs a reason in the level (see "Gates").
+- A negative `high` digs: a gorge (with `to`) or a shaft, its bed `flat` wide. Dig into raised ground, below the water line it fills. Rivers cut through every mount; `"land_look": {"water": "none"}` for land without one.
+- The usual camera looks towards +x +z. A way that climbs in that direction shows the mountain; one that leads back down hides him behind the rock, and the camera then rises steeply. Let long ways lead up the picture.
+- From the usual camera nobody sees a mountain. Give the first sight of it a camera area with `"look": "behind"`.
+- Check: `tools/check.sh mountain:<level id>` (heights, slope, a way for rakshasas to the top). Pictures: `godot --rendering-driver vulkan -- --slice-look level=<id> "at=0,0;20,44" cam=usual,low,far` saves to shots/look. Example: slice/levels/test_mountain.json.
+
+### Gates and fights that cannot be passed by (`tall`, `when`, `slick`)
+- Gate and door: `"tall": 7` (a double jump rises 3.9 m; from 4 on it gives no hold and no tree grows near) and `"when": ["camp:bones"]`, facts that open it besides levers. `"keeps": [x, z]`: a place behind it, for the check.
+- `"slick": true` on a mount, or `"slick": [{"at", "to", "wide", "until": [facts]}]`: loose rock that breaks off in his hand. Ledges, trees and perches still hold. Show why (shale, polished stone, thorns). An extra can say it per place: `rock_holds(p)` -1 breaks, 1 holds in spite of all (a vine), 0 as always.
+- Close a way with land, not with invisible walls: a throat between two slick ridges that run on into the hills behind the land's edge.
+- `tools/check.sh shut:<level id>`: searches with run, double jump, climbing and perches what he reaches while all is shut, prints the way round if there is one, checks that every step can be reached when all is open, and lists what stands in the air. God's powers are not tried: think of those yourself.
+- `lift`: a pillar that rises (`wide deep high secs stay when`) with whoever stands on it; opened like a gate, or by his weight if nothing opens it.
+- Pieces with an `id` are kept in the save: levers, mirrors, water, gates.
+
+### The side view (`"look": "stage"`, use this one, never "side")
+`{"look": "stage", "at": [x, z], "half": [length / 2, 3], "yaw": the way the camera looks, "shows": 20, "tall": 8}`. He and all who fight there stand on one line. One comes in and out only at its two ends; crossing it does not turn the picture. The picture goes along with him. Nothing tall grows between it and the camera. No free climbing.
+- It needs a reason he can see: a ledge along a palace front, a gallery in a cliff, a bridge. Close both long sides with the building itself or a drop, so that the line is the only way there is. Its background is the finest thing in the level.
+- Everything in it is a thing of that world: ledges are carved cornices, steps are broken pillars. No plain blocks. Each gap below 7 m across, each step below 3.5 m up; what only a power solves is clearly more.
+- `"look": "wall"`: square to a cliff or a tall front and up it with him, no line, climbing allowed.
+- Example: slice/levels/test_parts.json; check: `tools/check.sh parts:test_parts`.
+
+### Nothing floats, nothing sinks in (Reddy, 30 December: "pay attention to detail, everywhere in the game")
+Nothing hangs above the ground or sinks into it, no pieces pass through each other, people stand on what they stand on and hold what they hold. Look at every place close up from the play camera before handing over: feet, hands, the foot of each wall on a slope, where roof meets pillar. On a slope carry foundations down (`up` negative on a block, or a plinth).
+
+### Mechanics of one level (`extras`)
+What only one level needs goes into its own file `slice/extras/<name>.gd`, which begins with `extends SliceExtra`; nobody edits level.gd for it. The level names it: `"extras": [{"do": "<name>", "id": "...", "at": [x, z], "opens": ["gate_1"], ...}]`, and all its lines are in `d`.
+Order of calls: `first()` (defaults), `shape(world)` (change the ground), `plant()` and `keeps_clear(x, z)` (before the jungle grows), `begin()` (build), `tick(dt)`, `gifted(what, from, dir, reach)` (a god's power was used), `struck(hero, move)`, `again()` (he woke at a lamp), `memory()` and `recall()` (the save).
+`finish()` says its part is done: what it `opens` hears of it (gates, doors, a step `solve` with that id), and `"extra:<id>"` is a fact for any `when`. Examples: slice/extras/stone_feet.gd.
+
 ### Puzzle pieces (`pieces`) and camera areas (`views`)
 `{"kind": "plate", "id": "piece1", "at": [x, z], "yaw": 180, "opens": ["piece2"], "stay": 0}`. Kinds and what each has besides, with the
 usual values: `FIRST` in `slice/pieces.gd`.

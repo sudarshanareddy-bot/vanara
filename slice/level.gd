@@ -23,6 +23,7 @@ var plan: SlicePlan ## the level's file; set before this enters the tree
 var draft := false ## the editor's quick view: no wild plants, nobody plays
 var views: SliceViews ## camera areas
 var canopy: SliceCanopy ## treetops: which one he would reach, and how they give under him
+var extras: Array[SliceExtra] = [] ## mechanics only this level has (extra.gd)
 var pieces: SlicePieces ## puzzle pieces, when the level has any
 var trial := false ## a level of one's own is being played: all powers, and a way back to building
 var missions: Array[SliceTask] = [] ## the tasks of its file
@@ -119,6 +120,12 @@ func _ready() -> void:
 		_scenes = _ready_trees[kind][1]
 		_woods = _ready_trees[kind][2]
 		_dead_wood = _ready_trees[kind][3]
+	for q: Dictionary in plan.d.extras: # mechanics of this level alone
+		var x := SliceExtra.make(q)
+		if x:
+			x.lv = self
+			extras.append(x)
+	plan.extras = extras
 	world = SliceWorld.new(plan)
 	if not _globals_made:
 		_globals_made = true
@@ -131,7 +138,7 @@ func _ready() -> void:
 	audio = SliceAudio.new()
 	add_child(audio)
 	bag = SliceBag.new(self)
-	gifts = SlicePowers.new() if plan.d.playground or trial or not plan.d.pieces.is_empty() else SliceGifts.new() # puzzle pieces answer to an aimed power only
+	gifts = SlicePowers.new() if plan.d.playground or trial or not (plan.d.pieces.is_empty() and plan.d.extras.is_empty()) else SliceGifts.new() # puzzle pieces answer to an aimed power only
 	add_child(gifts)
 	gifts.setup(self)
 	devotion = SliceDevotion.new()
@@ -247,7 +254,9 @@ func _ready() -> void:
 	gifts.used.connect(func(what, from, dir, reach):
 		for m in missions:
 			if not m.done and not m.waits():
-				m.gifted(what, from, dir, reach))
+				m.gifted(what, from, dir, reach)
+		for x in extras:
+			x.gifted(what, from, dir, reach))
 	objectives.setup(self)
 	finds.setup(self)
 	if plan.d.playground:
@@ -258,12 +267,16 @@ func _ready() -> void:
 		own_trial = SliceEditorTrial.new()
 		add_child(own_trial)
 		own_trial.setup(self)
-	if pieces == null and not plan.d.pieces.is_empty():
+	if pieces == null and not (plan.d.pieces.is_empty() and plan.d.extras.is_empty()):
 		pieces = SlicePieces.new()
 		add_child(pieces)
 		pieces.setup(self)
 		if gifts is SlicePowers:
 			(gifts as SlicePowers).spots = pieces
+	for x in extras:
+		add_child(x)
+		x.position = ground(x.d.at)
+		x.begin()
 	SliceRehearsal.of(self)
 
 
@@ -846,6 +859,8 @@ func _dress() -> void:
 	var patch := FastNoiseLite.new() # what grows together: ferns here, broad leaves there
 	patch.seed = 9
 	patch.frequency = 0.045
+	for x in extras:
+		x.plant()
 	for m in missions:
 		m.plant(self)
 	for t in plan.d.trees:
@@ -907,7 +922,7 @@ func _dress() -> void:
 				continue
 			var d := shape_dist(Vector2(px, pz))
 			var open_: bool = plan.d.meadows.any(func(m): return Vector2(px - m[0], pz - m[1]).length() < m[2])
-			if open_ or missions.any(func(m): return m.keeps_clear(px, pz)):
+			if open_ or missions.any(func(m): return m.keeps_clear(px, pz)) or extras.any(func(x_): return x_.keeps_clear(px, pz)) or SliceViews.before_stage(plan, px, pz) or SlicePieces.no_trees(plan, px, pz):
 				_meadow(pos, d, r, size, yaw, patch.get_noise_2d(px * 2.2, pz * 2.2) * 1.8, rng, corruption_at(px, pz) > 0.45)
 				continue
 			var cor := corruption_at(px, pz)
@@ -2152,6 +2167,7 @@ func _process(dt: float) -> void:
 	SlicePace.begin()
 	if hero:
 		hero.tick(dt)
+	views.hold(dt)
 	SlicePace.lap("Angada")
 	_turn = (_turn + 1) % 4
 	var nth := 0
@@ -2166,6 +2182,9 @@ func _process(dt: float) -> void:
 	SlicePace.lap("companions")
 	gifts.tick(dt)
 	SlicePace.lap("gifts")
+	if not rest:
+		for x in extras:
+			x.tick(dt)
 	events.tick(dt)
 	SlicePace.lap("events")
 	_separate()
@@ -2725,7 +2744,7 @@ func _goal() -> String:
 ## Is this task done, or this camp broken?
 func is_done(id: String) -> bool:
 	var m := _mission(id)
-	return m.done if m else id in camps_broken
+	return m.done if m else id in camps_broken or extras.any(func(x): return x.id == id and x.on)
 
 
 ## Everything that must be done before the end.
@@ -2951,6 +2970,8 @@ func _respawn() -> void:
 	woke_at = hero.position
 	for m in missions:
 		m.reset()
+	for x in extras:
+		x.again()
 	hud.revive()
 	if stage == "boss" and boss and is_instance_valid(boss) and not boss.dead:
 		# Vikata settles again until Angada comes back for him
@@ -3017,6 +3038,8 @@ func hero_strike(h: SliceHero, c: Dictionary) -> void:
 	for m in missions:
 		if not m.done and not m.waits():
 			m.struck(h, c)
+	for x in extras:
+		x.struck(h, c)
 	if any:
 		noise(h.global_position, SliceSenses.FIGHT)
 		var big: bool = c.dmg >= 28.0
@@ -4013,6 +4036,17 @@ func _yields(a: SliceActor) -> float:
 	if a is SliceDemon and (a as SliceDemon).group == "boss":
 		return 0.0
 	return clampf(pow(0.5 / maxf(a.radius, 0.1), 2.0), 0.3, 1.0)
+
+
+## Can he climb the bare rock here? -1: it breaks off in his hand, 1: he can even in a camera area, 0: as always.
+func rock_holds(p: Vector3) -> int:
+	var best := -1 if SliceMountain.crumbles(self, p) or pieces and pieces.smooth(p) else 0
+	for x in extras:
+		var says := x.rock_holds(p)
+		if says > 0:
+			return 1
+		best = mini(best, says)
+	return best
 
 
 func _separate() -> void:

@@ -118,10 +118,41 @@ func _bolt_pillar(c: SliceCarver) -> void: # an old temple flagstaff: rings of b
 	c.turned([[0.05, 3.12], [0.05, 3.80], [0.001, 4.05]], 6, Vector3.ZERO, 0.0, false)
 
 
-func _gate_post(c: SliceCarver) -> void:
-	c.ring([[0.16, -0.6], [0.16, 0.20], [0.12, 0.24], [0.02, 0.38, "petals"], [0.0, 0.42], [0.0, 1.42, "figures"], [0.06, 1.46], [0.06, 1.54, "beads"], [0.0, 1.58], [0.0, 2.05, "vine"], [-0.05, 2.10], [-0.05, 2.62], [0.05, 2.70, "diamonds"], [0.0, 2.74], [0.20, 3.00, "petals"], [0.20, 3.10], [0.28, 3.16], [0.24, 3.40, "kudu"], [0.10, 3.44]], 0.35, 0.40)
-	c.slab(Vector3(0, 3.44, 0), 0.45, 0.50)
-	SliceOrnate.kalasha(c, Vector3(0, 3.44, 0), 0.7, 0.0)
+## A gate post for a gate `tall` metres high: dancers at its foot, vines, and above that as many fields as it needs.
+static func post(on: Node3D, tall: float, lv: SliceLevel, at: Vector3) -> void:
+	var key := "post%.2f" % tall
+	if not _cut.has(key):
+		var c := SliceCarver.new()
+		var up := tall - 2.8
+		var line := [[0.16, -0.6], [0.16, 0.20], [0.12, 0.24], [0.02, 0.38, "petals"], [0.0, 0.42], [0.0, 1.42, "figures"], [0.06, 1.46], [0.06, 1.54, "beads"], [0.0, 1.58], [0.0, 2.05, "vine"]]
+		var y := 2.05
+		while y + 1.6 < 2.05 + up:
+			line += [[0.06, y + 0.04], [0.06, y + 0.12, "beads"], [0.0, y + 0.16], [0.0, y + 1.16, "figures" if int(y) % 2 == 0 else "vine"], [-0.05, y + 1.20], [-0.05, y + 1.58]]
+			y += 1.6
+		line += [[-0.05, 2.10 + up], [-0.05, 2.62 + up], [0.05, 2.70 + up, "diamonds"], [0.0, 2.74 + up], [0.20, 3.00 + up, "petals"], [0.20, 3.10 + up], [0.28, 3.16 + up], [0.24, 3.40 + up, "kudu"], [0.10, 3.44 + up]]
+		c.ring(line, 0.35, 0.40)
+		c.slab(Vector3(0, 3.44 + up, 0), 0.45, 0.50)
+		SliceOrnate.kalasha(c, Vector3(0, 3.44 + up, 0), 0.7, 0.0)
+		_cut[key] = c.mesh()
+	_hang(on, _cut[key], "sandstone", lv, at)
+
+
+## A pillar that comes out of the earth.
+static func lift(on: Node3D, d: Dictionary, lv: SliceLevel) -> void:
+	var key := "lift%.2f %.2f %.2f" % [d.wide, d.deep, d.high]
+	if not _cut.has(key):
+		var c := SliceCarver.new()
+		var line := [[0.0, -d.high - 1.0]]
+		var y: float = -d.high - 1.0
+		while y < -1.4:
+			var h := minf(1.0, -0.35 - y - 0.5)
+			line += [[0.0, y + h, ["figures", "vine", "elephants"][int(absf(y)) % 3] if h > 0.6 else ""], [0.05, y + h + 0.02], [0.05, y + h + 0.12, "beads"], [0.0, y + h + 0.14]]
+			y += h + 0.14
+		line += [[0.0, -0.32], [0.16, -0.10, "petals"], [0.16, 0.24, "vine"], [0.10, 0.30]]
+		c.ring(line, d.wide * 0.5, d.deep * 0.5)
+		c.slab(Vector3(0, 0.30, 0), d.wide * 0.5 + 0.1, d.deep * 0.5 + 0.1, true)
+		_cut[key] = c.mesh()
+	_hang(on, _cut[key], "sandstone", lv)
 
 
 func _basin(c: SliceCarver) -> void: # a lotus of stone, as wide as his arms reach: 1.96 m to its edge
@@ -138,16 +169,18 @@ func _basin(c: SliceCarver) -> void: # a lotus of stone, as wide as his arms rea
 
 
 ## A gate of heavy timber, studded and bound with bronze.
-static func leaf(on: Node3D, wide: float, lv: SliceLevel) -> void:
-	var key := "leaf%.2f" % wide
+static func leaf(on: Node3D, wide: float, tall: float, lv: SliceLevel) -> void:
+	var key := "leaf%.2f %.2f" % [wide, tall]
 	if not _cut.has(key):
 		var w := SliceCarver.new()
 		var b := SliceCarver.new()
 		b.gold = 1.0
 		var n := maxi(2, roundi(wide / 0.42))
 		for i in n + 1: # uprights, and between them the lattice
-			w.box(Vector3(lerpf(-wide * 0.5 + 0.09, wide * 0.5 - 0.09, float(i) / n), 0, 0), Vector3(0.17, 2.8, 0.2))
-		for y in [0.02, 0.95, 1.80, 2.58]:
+			w.box(Vector3(lerpf(-wide * 0.5 + 0.09, wide * 0.5 - 0.09, float(i) / n), 0, 0), Vector3(0.17, tall, 0.2))
+		var bars := maxi(3, roundi(tall / 0.9))
+		for q in bars + 1:
+			var y := lerpf(0.02, tall - 0.22, float(q) / bars)
 			w.box(Vector3(0, y, 0), Vector3(wide, 0.22, 0.26), "diamonds", false, true, true)
 			for i in n + 1:
 				var x := lerpf(-wide * 0.5 + 0.09, wide * 0.5 - 0.09, float(i) / n)
@@ -161,15 +194,15 @@ static func leaf(on: Node3D, wide: float, lv: SliceLevel) -> void:
 
 
 ## A door of one stone, a wheel cut in it on both sides.
-static func great_stone(on: Node3D, wide: float, lv: SliceLevel) -> void:
-	var key := "stone%.2f" % wide
+static func great_stone(on: Node3D, wide: float, tall: float, lv: SliceLevel) -> void:
+	var key := "stone%.2f %.2f" % [wide, tall]
 	if not _cut.has(key):
 		var c := SliceCarver.new()
-		c.ring([[0.0, 0.0], [0.0, 0.42, "elephants"], [-0.03, 0.44], [-0.03, 2.40], [0.0, 2.42], [0.0, 2.82, "vine"], [-0.04, 2.9]], wide * 0.5, 0.21)
-		c.slab(Vector3(0, 2.9, 0), wide * 0.5, 0.2)
-		var r := minf(0.92, wide * 0.42)
+		c.ring([[0.0, 0.0], [0.0, 0.42, "elephants"], [-0.03, 0.44], [-0.03, tall - 0.4], [0.0, tall - 0.38], [0.0, tall + 0.02, "vine"], [-0.04, tall + 0.1]], wide * 0.5, 0.21)
+		c.slab(Vector3(0, tall + 0.1, 0), wide * 0.5, 0.2)
+		var r := minf(tall * 0.33, wide * 0.42)
 		for s in [-1.0, 1.0]:
-			c.at = Transform3D(Basis(Vector3.RIGHT, PI / 2 * s), Vector3(0, 1.42, 0.18 * s))
+			c.at = Transform3D(Basis(Vector3.RIGHT, PI / 2 * s), Vector3(0, tall * 0.5, 0.18 * s))
 			c.turned([[r, 0.0], [r, 0.05], [r * 0.95, 0.08, "beads"], [r * 0.62, 0.09, "petals"], [r * 0.60, 0.05], [r * 0.30, 0.06, "diamonds"], [r * 0.28, 0.10], [0.001, 0.15, "petals"]], 24, Vector3.ZERO, 0.0, false)
 		_cut[key] = c.mesh()
 	_hang(on, _cut[key], "sandstone", lv)

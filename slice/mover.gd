@@ -22,6 +22,8 @@ const GIRTH := 0.36 ## and how far when he stands or runs beside it
 var world: SliceWorld
 var state := "ground" ## ground, air, vault, wall, cliff, hoist, swim, hang, fly
 var perch: SliceWorld.Perch ## what he sits on, or null
+var slick := false ## bare rock that breaks off in his hand: he cannot even hold on (tied is set too)
+var slipped := 0.0 ## seconds since it last did so, counted down from 0.3
 var tied := false ## a camera area holds the picture: no cliff and no wall is climbed, only ledges and perches
 var pos := Vector3.ZERO
 var vel := Vector3.ZERO
@@ -527,6 +529,8 @@ func _air(h: float, stick: Vector3) -> void:
 				_grab_cliff(stick)
 			else:
 				# slide off the face until he can hold on again
+				if slick and stick != Vector3.ZERO:
+					slipped = 0.3
 				var out := Vector3(-g.x, 0, -g.y).normalized()
 				vel = Vector3(out.x * 3.0, vel.y, out.z * 3.0)
 				pos += out * 0.08
@@ -637,6 +641,9 @@ func _on_wall(h: float, stick: Vector3, screen: Vector2) -> void:
 	var v := _climb_input(h, stick, screen)
 	if state != "wall":
 		return
+	if slick:
+		slipped = 0.3
+		return let_go(3.0)
 	var side := _side(_n)
 	pos += (side * v.x + Vector3.UP * v.y) * CLIMB * h
 	# round the corner when he reaches the end of this face
@@ -704,6 +711,9 @@ func _on_cliff(h: float, stick: Vector3, screen: Vector2) -> void:
 	var v := _climb_input(h, stick, screen)
 	if state != "cliff":
 		return
+	if slick:
+		slipped = 0.3
+		return let_go(3.0)
 	var g := world.grad(pos.x, pos.z)
 	var steep := g.length()
 	if steep < SliceWorld.STEEP * 0.75:

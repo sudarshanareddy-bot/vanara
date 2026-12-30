@@ -99,6 +99,19 @@ func _ready() -> void:
 	if "part=zoom" in only:
 		await load("res://slice/tests/zoom_tests.gd").new().run(self, lv)
 		return
+	if "part=parts" in only or "part=shut" in only:
+		await main._begin()
+		if "part=shut" in only:
+			ShutTests.run(self, lv)
+		else:
+			await PartsTests.run(self, lv)
+		_done()
+		return
+	if "part=mountain" in only:
+		await main._begin()
+		await MountainTests.run(self, lv)
+		_done()
+		return
 	if "part=pieces" in only:
 		await load("res://slice/tests/pieces_tests.gd").new().run(self, lv)
 		return
