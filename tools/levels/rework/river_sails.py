@@ -68,6 +68,18 @@ for i in range(12):  # the camp at the end of the river
     q = at(S_END - 4, 0)
     folk.append({"at": p, "yaw": round(math.degrees(math.atan2(q[0] - p[0], q[1] - p[1]))) % 360, "look": tribes[i % 6][0], "tint": tribes[i % 6][1], "clip": ["Idle", "Idle_Talking", "Sitting_Idle"][i % 3]})
 
+def by(kind, s, l, turn=0):
+    return [kind, *at(s, l), turn]
+
+
+# the camp of the river tribes at the landing, and a few things on both quays
+litter = [by("fire", S_END - 5, 23.5), by("fire", S_END + 8, 26, 70), by("meal", S_END - 6.6, 22.6, 40), by("meal", S_END + 9.6, 24.8, 200), by("drum", S_END + 6, 24.6, 30),
+          by("sack", S_END - 7.5, 16.6, 20), by("sack", S_END - 6.9, 17.4, 80), by("jar", S_END - 7.9, 17.8), by("rope", S_END + 3, 9.4), by("rope", S_END - 4.5, 9.2, 50), by("sack", S_END + 7.6, 17.5), by("jar", S_END + 8.1, 16.7), by("jar", S_END + 7.3, 16.6),
+          by("post", S_END + 6.8, 8.7), by("post", S_END - 6.8, 8.7), by("rope", S0 - 5, 9.3), by("sack", S0 + 6.8, 16.6, 30), by("sack", S0 + 7.2, 15.8, 100), by("jar", S0 + 6.3, 17.0)]
+huts = []
+for s, l, size in ((S_END - 10, 29, 0.9), (S_END + 1, 32, 0.95), (S_END + 12, 31, 0.85)):  # their doors look at the river
+    p, q = at(s, l), at(S_END, 6)
+    huts.append(["hut", *p, round(math.atan2(q[0] - p[0], q[1] - p[1]), 2), size])
 banks = [[at(s, side * (R.half(s) + 5)) for s in range(4, 574, 12)] for side in (L, RT)]
 d = {
     "id": "rw_river_sails", "name": "The River of Sails", "kicker": "CHAPTER FOUR", "chapter": 4, "number": 0,
@@ -95,7 +107,7 @@ d = {
         {"do": "river_gate", "id": "gate_f", "s": S_F, "by": ["wheel_f"], "hold": 0.2, "sink": 3.6, "rise": 1.0, "eddy": 9.0, "back": 1.2, "opens": ["narrows"]},
         {"do": "river_fog", "id": "fog", "banks": FOG},
         {"do": "river_boat", "id": "boat", "s": S0, "l": 4.6, "ends": S_END, "end_l": 4.6, "sets_out": ["said:grandmother"], "rocks": ROCKS + [[isle[0], isle[1], 7.6]], "berths": [{"s": S_ISLE, "l": -6.1}], "fast": RAPIDS,
-         "speaks": "vayu", "oars_at": S_F, "oars_by": "wheel_f", "opens": ["landing"],
+         "speaks": "vayu", "moored": [[S_END + 1, -7.6, 1], [S_END + 19, 4.4, -1]], "oars_at": S_F, "oars_by": "wheel_f", "opens": ["landing"],
          "call": A("Everybody who can hold an oar, please! I can't do this one alone!")},
         {"do": "wind_speaks", "id": "vayu", "at": at(S0, 4.6), "r": 14, "when": ["extra:open_water"], "gives": False, "step": 2, "opens": ["wind_given"], "lines": [["hand", "", 0]] + S("vayu", "Gently. There are people in it.")},
         {"do": "river_mark", "id": "aboard", "s": S0 + 1.5, "opens": ["get_in"]}, {"do": "river_mark", "id": "open_water", "s": S_WIND}, {"do": "river_mark", "id": "past_fog", "s": FOG[0][1] + 6, "opens": ["fog_"]},
@@ -111,10 +123,10 @@ d = {
     "views": [],
     "lamps": [{"id": "stage", "name": "The Landing", "at": at(S0 - 6, 14.5), "wake": at(S0 - 4, 13)}, {"id": "weir", "name": "The Old Weir", "at": at(S_C + 1, 16.0), "wake": at(S_C, 13)},
               {"id": "camp", "name": "The Camp on the River", "at": at(S_END + 6, 14.5), "wake": at(S_END + 4, 13)}],
-    "folk": folk,
+    "folk": folk, "litter": litter,
     "animals": [{"kind": "elephant", "at": shore(104, L, 7)}, {"kind": "kite", "at": at(130, 0), "up": -1}, {"kind": "kite", "at": at(470, 6), "up": -1}, {"kind": "peacock", "at": shore(208, L, 7)}, {"kind": "chital", "at": shore(262, RT, 8)},
                 {"kind": "chital", "at": shore(266, RT, 9.5)}, {"kind": "macaque", "at": shore(88, RT, 7)}],
-    "buildings": [["hill_shrine", *at(isle[0] + 0.6, isle[1] - 0.6), 1.2, 0.55], ["mandapa_ruin", *shore(122, RT, 12), 2.6, 0.7], ["lamp_tower", *shore(S0 + 16, RT, 9), 0.6, 0.9], ["shrine_carved", *shore(206, RT, 11), 2.0, 0.9],
+    "buildings": huts + [["hill_shrine", *at(isle[0] + 0.6, isle[1] - 0.6), 1.2, 0.55], ["mandapa_ruin", *shore(122, RT, 12), 2.6, 0.7], ["lamp_tower", *shore(S0 + 16, RT, 9), 0.6, 0.9], ["shrine_carved", *shore(206, RT, 11), 2.0, 0.9],
                   ["pillar_carved", *shore(284, L, 6), 0.4, 1.0], ["pillar_carved", *shore(291, L, 7), 0.4, 0.8], ["elephant_stone", *shore(452, RT, 8), 4.0, 0.9], ["lamp_tower", *shore(S_END - 14, RT, 9), 0.6, 1.0]],
     "tasks": [
         {"type": "talk", "id": "t_boat", "title": "The Grandmother's Boat", "goal": "Speak with the boatwoman", "area": [*at(S0, 11), 7], "main": True, "say": "grandmother"},

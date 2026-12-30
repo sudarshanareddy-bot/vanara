@@ -57,7 +57,7 @@ static func of(level: SliceLevel) -> SliceRiverBoat:
 
 
 func first() -> Dictionary:
-	return {"s": 20.0, "l": 0.0, "ends": 0.0, "end_l": 0.0, "sets_out": [], "rocks": [], "berths": [], "fast": [], "oars_at": 0.0, "oars_by": "", "call": [], "speaks": ""}
+	return {"s": 20.0, "l": 0.0, "ends": 0.0, "end_l": 0.0, "sets_out": [], "rocks": [], "berths": [], "fast": [], "oars_at": 0.0, "oars_by": "", "call": [], "speaks": "", "moored": []}
 
 
 func keeps_clear(x: float, z: float) -> bool:
@@ -68,6 +68,7 @@ func begin() -> void:
 	_way = SliceRiverWay.of(lv.plan)
 	hull = SliceRiverHull.new()
 	add_child(hull)
+	_moor()
 	s = d.s
 	l = d.l
 	if d.ends <= 0.0:
@@ -76,7 +77,7 @@ func begin() -> void:
 	folk = SliceBoatFolk.new(self)
 	_box = lv.world.add_box(Vector2.ZERO, Vector2(SliceRiverHull.WIDE, SliceRiverHull.LONG - 0.6), 0.0, SliceWorld.WATER - 1.0, SliceWorld.WATER + SOLES)
 	_mast = lv.world.add_box(Vector2.ZERO, Vector2(0.17, 0.17), 0.0, SliceWorld.WATER, SliceWorld.WATER + SOLES + SliceRiverHull.HIGH)
-	held = [_box, _mast]
+	held.append_array([_box, _mast])
 	_view = SlicePlan.filled(SlicePlan.filled({"look": "behind", "shows": 23.0, "tilt": 14.5, "high": 4.4, "climb": true, "secs": 1.6, "half": [6.0, 11.0]}, SliceViews.LOOKS.behind), SliceViews.FIRST)
 	lv.views.list.append(_view)
 	for x in lv.extras:
@@ -460,6 +461,23 @@ func _talk(dt: float) -> void:
 	var q: Array = _speech.pop_front()
 	_speech_t = float(q[2]) + 0.3
 	lv.hud.say("Angada" if q[0] == "angada" else "Boatwoman", q[1], q[2], lv.hero if q[0] == "angada" else folk.lady)
+
+
+## The boats of the other tribes, already here: sails furled, oars laid in. "moored": [[s, l, 1 or -1: which way the bow looks]]
+func _moor() -> void:
+	for q in d.moored:
+		var o := SliceRiverHull.new()
+		o.top_level = true
+		add_child(o)
+		o.global_position = _way.at(q[0], q[1], SliceWorld.WATER)
+		o.rotation.y = _way.yaw(q[0]) + (0.0 if q[2] > 0 else PI)
+		o.sail.set_shader_parameter("full", 0.0)
+		o.sail.set_shader_parameter("flap", 0.15)
+		for oar in o.oars:
+			var side: float = oar.get_meta("side")
+			oar.rotation = Vector3(0, side * 1.52, side * 0.13)
+		o.set_meta("hangs", true)
+		held.append(lv.world.add_box(Vector2(o.global_position.x, o.global_position.z), Vector2(SliceRiverHull.WIDE, SliceRiverHull.LONG - 0.6), o.rotation.y, SliceWorld.WATER - 1.0, SliceWorld.WATER + SOLES))
 
 
 # ------------------------------------------------------------------ water round the hull

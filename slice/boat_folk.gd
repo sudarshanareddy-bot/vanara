@@ -11,6 +11,8 @@ var rowers: Array[SliceVanara] = []
 var others: Array[SliceVanara] = []
 var child: SliceVanara
 var drummer: SliceVanara
+var _dt := 0.0
+var _tuck := PackedFloat32Array([0, 0, 0, 0, 0, 0, 0, 0]) ## 1: this oar is drawn in, there is stone beside it
 var _k := 0.0 ## 0 the oars are shipped, 1 in the water
 var _t := 0.0
 var _pot := 0.6
@@ -61,6 +63,7 @@ func all() -> Array[SliceVanara]:
 
 
 func tick(dt: float, rowing: bool, fight: bool, pull := 1.0) -> void:
+	_dt = dt
 	_k = move_toward(_k, 1.0 if rowing else 0.0, dt * 0.9)
 	_t += dt / BEAT * TAU * (1.0 if rowing else 0.0)
 	for v in all():
@@ -109,9 +112,20 @@ func _row(i: int, fight: bool, pull: float) -> void:
 	# shipped: laid along the rail, blades up and aft
 	var turn := lerpf(side * 1.18, side * 0.42 * sweep, _k)
 	var low := lerpf(0.10, lerpf(0.12, -0.50, clampf(dip * 1.8, 0.0, 1.0)), _k)
+	# beside a quay, a weir or a rock each oar is laid close along the rail
+	var out := boat.global_transform.basis.x.normalized() * side
+	var ahead := boat.global_transform.basis.z.normalized()
+	var foot := Vector3(o.global_position.x, SliceWorld.WATER + 0.7, o.global_position.z)
+	var stone := false
+	for q in [[1.4, -1.0], [2.6, 1.0], [2.6, -1.6], [4.1, 0.0]]:
+		stone = stone or boat.lv.world.solid(foot + out * float(q[0]) + ahead * float(q[1]))
+	_tuck[i] = move_toward(_tuck[i], 1.0 if stone else 0.0, _dt * (2.6 if stone else 0.8))
+	var tuck := smoothstep(0.0, 1.0, _tuck[i])
+	turn = lerpf(turn, side * 1.52, tuck)
+	low = lerpf(low, 0.13, tuck)
 	o.rotation = Vector3(0, turn, side * low)
 	v.play_clip("Crouch_Idle" if fight else "Sitting_Idle", 0.3)
-	if _k < 0.05 or fight:
+	if _k < 0.05 or fight or tuck > 0.6:
 		l.bend = 0.0
 		return
 	var b := boat.global_transform.basis.orthonormalized()

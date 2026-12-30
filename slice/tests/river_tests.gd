@@ -414,6 +414,12 @@ func _shots() -> void:
 				await wait(0.1)
 				press("s_attack")
 				await wait(1.2)
+			"berth": # lying at a landing, the oars drawn in
+				b.free = false
+				b.l = float(b.d.l)
+				b._stand()
+				deck(0.0, -0.5)
+				await wait(1.5)
 			"near":
 				deck(-0.2, 1.0)
 				b.free = false
@@ -421,10 +427,10 @@ func _shots() -> void:
 			_:
 				await wait(3.2)
 		var cam: Camera3D = null
-		if how in ["near", "row", "front"]:
+		if how in ["near", "row", "front", "berth"]:
 			cam = Camera3D.new()
 			lv.add_child(cam)
-			var eye := b.to_global(Vector3(7.5, 5.2, -9.5) if how != "front" else Vector3(-7.0, 4.0, 17.0))
+			var eye := b.to_global(Vector3(9.5, 9.0, -15.0) if how == "berth" else Vector3(7.5, 5.2, -9.5) if how != "front" else Vector3(-7.0, 4.0, 17.0))
 			cam.global_transform = Transform3D(Basis(), eye).looking_at(b.to_global(Vector3(0, 2.0, -0.5)))
 			cam.fov = 42.0
 			cam.current = true
