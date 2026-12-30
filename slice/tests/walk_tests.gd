@@ -100,10 +100,12 @@ func _shoot(what: String) -> void:
 
 func _reel() -> void:
 	while is_instance_valid(lv):
+		RenderingServer.render_loop_enabled = false # only what is kept is drawn; needs --fixed-fps
 		await t._frames(_every)
 		if _rolling:
 			_small(false)
-			for i in 2:
+			RenderingServer.render_loop_enabled = true
+			for i in 3:
 				await RenderingServer.frame_post_draw
 			t.get_viewport().get_texture().get_image().save_jpg("res://shots/walk/%s_%03d.jpg" % [lv.plan.id, _shot_n], 0.85)
 			_shot_n += 1
