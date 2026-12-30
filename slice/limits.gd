@@ -2,7 +2,7 @@ class_name SliceLimits
 extends Control
 ## Which moves he has in a place, and the strip at the foot of the screen that shows them. A level's "limits":
 ##   {"at": [x, z], "half": [across, deep], "yaw", or "wide": radius, or neither: the whole level
-##    "off": ["double", "dash", "climb", "trees", "power"], "why": "The stone is wet and smooth", "when": [facts], "until": [facts]}
+##    "off": ["double", "dash", "climb", "trees", "power", "ledges" (no pulling himself up on an edge from outside a side view)], "why": "The stone is wet and smooth", "when": [facts], "until": [facts]}
 ## A camera area ("views") may have "off" and "why" too; it always takes climbing unless it says "climb": true.
 ## Nothing here knows who the player is. A dodge in a fight is never taken away.
 
@@ -79,6 +79,8 @@ func tick(dt: float) -> void:
 		off.append("climb")
 	var m := h.mover
 	m.no_double = "double" in off
+	m.no_climb = "climb" in off # until now this was only shown on the strip: he climbed all the same
+	m.no_haul = "ledges" in off and not lv.views.on_line() # inside a side view the puzzle's own steps are his
 	m.no_trees = "trees" in off
 	if here != _here:
 		_here = here

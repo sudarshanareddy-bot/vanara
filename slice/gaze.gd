@@ -78,7 +78,7 @@ func lean(cam: Camera3D, dt: float) -> void:
 	var gap := _want - now
 	var speed := clampf(gap * 4.0, -PACE, PACE)
 	_vel = move_toward(_vel, speed, 260.0 * dt)
-	if absf(gap) < 0.02 and absf(_vel) < 1.0:
+	if absf(gap) < 0.15 and absf(_vel) < 2.0: # too little to be seen
 		now = _want
 		_vel = 0.0
 	else:

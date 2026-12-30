@@ -163,6 +163,15 @@ func run(from: Node, level: SliceLevel) -> void:
 	if court == "b":
 		await _barred()
 		return
+	if court == "by":
+		await _by()
+		return
+	if court == "film":
+		await _arrival()
+		return
+	if court == "turn":
+		await _own_turn()
+		return
 	for c in [["1", "waiting", _first], ["g", "galleries", _galleries], ["2", "changing", _second], ["3", "moment", _third], ["4", "guards", _last]]:
 		if court == c[0]:
 			await _ahead(c[1])
@@ -372,6 +381,163 @@ func _strike(gong: String) -> void:
 	h.facing = atan2(g.x - h.position.x, g.z - h.position.z)
 	await _press("s_attack")
 	await t._frames(50)
+
+
+## A film of the way in (court=film, with a picture): up the road, over the paving to the lit steps, up into the side view.
+func _arrival() -> void:
+	await _ahead("galleries")
+	await t._frames(460) # the bars sink
+	await _put(lv.ground([0.0, 35.0]))
+	lv.snap_camera()
+	await t._frames(90)
+	var g := _x("gallery")
+	_every = 5
+	_rolling = true
+	_reel()
+	await _line(lv.ground([0.5, 43.0]), 0.8)
+	var foot := _m("galleries")._at(_m("galleries").d.entry)
+	await _line(foot, 0.7)
+	for i in 300:
+		if h.position.y > g.position.y + 4.0:
+			break
+		_steer(g.out(g.at_(8.0)))
+		await t._frames(2)
+	_stop()
+	await t._frames(150)
+	await _send(_x("pl1").position)
+	await t._frames(60)
+	await _along(g, 12.0, 0)
+	await t._frames(40)
+	_rolling = false
+	await t._frames(12)
+
+
+## The player's own turn of the picture (court=turn): the right stick turns it at most 30 degrees, gently, the keys go
+## with it, it drifts back, and it is off while a power is aimed, in the side view and with the setting off.
+func _own_turn() -> void:
+	await _ahead("galleries")
+	await _put(lv.ground([0.0, 30.0]))
+	lv.using_pad = true
+	await t._frames(60)
+	var gz: SliceGaze = lv.gaze
+	var before: Vector3 = -lv.cam.global_basis.z
+	var fastest := 0.0
+	Input.action_press("s_aim_right", 1.0)
+	for i in 120:
+		var was := gz.turn
+		await t._frames(1)
+		fastest = maxf(fastest, absf(rad_to_deg(gz.turn - was)) * 60.0)
+	var now: Vector3 = -lv.cam.global_basis.z
+	var turned := rad_to_deg(Vector2(before.x, before.z).angle_to(Vector2(now.x, now.z)))
+	t._check(absf(absf(turned) - 30.0) < 1.5, "the right stick turns the picture 30 degrees and no more (%.1f)" % turned)
+	t._check(now.cross(before).y > 0.0, "stick to the right: he looks to the right (%.2f)" % now.cross(before).y)
+	t._check(fastest < 75.0, "gently: %.0f degrees a second at its fastest" % fastest)
+	t._check(lv.views.ahead().dot(Vector3(now.x, 0, now.z).normalized()) > 0.999, "the keys go with the picture: up is still up")
+	var mid := lv.cam.unproject_position(h.global_position + Vector3(0, 1, 0)) / Vector2(t.get_viewport().get_visible_rect().size)
+	t._check(absf(mid.x - 0.5) < 0.12, "Angada stays in the middle of the picture (%.2f)" % mid.x)
+	Input.action_press("s_gift")
+	await t._frames(50)
+	t._check(absf(rad_to_deg(gz.turn)) < 12.0, "while the god's gift is aimed the stick is the gift's: the picture goes back (%.1f)" % rad_to_deg(gz.turn))
+	Input.action_release("s_gift")
+	await t._frames(30)
+	lv.gifts.aim.fixed = Vector3.INF
+	Input.action_release("s_aim_right")
+	await t._frames(200)
+	t._check(absf(gz.turn) < 0.001, "let go, it drifts back to the usual picture (%.2f degrees left)" % rad_to_deg(gz.turn))
+	SliceGaze.on = false
+	Input.action_press("s_aim_left", 1.0)
+	await t._frames(60)
+	t._check(gz.turn == 0.0, "switched off in the settings, the stick does not turn it")
+	SliceGaze.on = true
+	Input.action_release("s_aim_left")
+	# in the side view of the galleries it stays as it is
+	var g := _x("gallery")
+	var q: Vector3 = g.out(g.at_(8.0, g.LOW))
+	h.position = q
+	h.mover.place(q)
+	lv.views._by_hand = true
+	await t._frames(200)
+	t._check(lv.views.now.get("look") == "stage", "in the galleries the picture is the side view (%s)" % lv.views.now.get("look", "-"))
+	Input.action_press("s_aim_right", 1.0)
+	await t._frames(60)
+	t._check(gz.turn == 0.0, "and there the stick does not turn it")
+	Input.action_release("s_aim_right")
+	lv.using_pad = false
+
+
+## Can the galleries be passed by (court=by)? The real Angada, without the twin, runs and jumps at them from all
+## round: from the slope behind, from the way out, from the road. He may not get past the first leaves, nor to the wheel.
+## And set down behind the last leaves, as if he had dropped in from the roof, he still does not reach the wheel.
+func _by() -> void:
+	await _ahead("galleries")
+	var g := _x("gallery")
+	var wheel: Vector3 = _x("gw").position
+	var top: Vector3 = g.out(g.at_(38.4, g.HIGH))
+	var from: Array = []
+	for a in 12:
+		from.append(lv.ground([g.position.x + sin(a * TAU / 12) * 27.0, g.position.z + cos(a * TAU / 12) * 27.0]))
+	for u in [4.0, 12.0, 20.0, 28.0, 36.0]: # close behind its back wall, and before its front
+		for z in [-7.5, 5.0]:
+			var q: Vector3 = g.out(g.at_(u, 0, z))
+			from.append(lv.ground([q.x, q.z]))
+	for u in [41.5, 43.0]: # under its way out
+		var q: Vector3 = g.out(g.at_(u, 0, 0))
+		from.append(lv.ground([q.x, q.z]))
+	var past := 0
+	var roof := 0
+	var best := 0.0
+	for q: Vector3 in from:
+		for aim: Vector3 in [wheel, top]:
+			await _put(q)
+			var high := 0.0
+			for i in 260:
+				_steer(aim)
+				if i % 14 in [0, 4]:
+					Input.action_press("s_jump")
+				else:
+					Input.action_release("s_jump")
+				if i % 50 == 25:
+					Input.action_press("s_dodge")
+				else:
+					Input.action_release("s_dodge")
+				await t._frames(2)
+				var u: float = g.u_of(h.position)
+				var up: float = h.position.y - g.position.y
+				var inside: bool = absf((h.position - g.position).rotated(Vector3.UP, -g.yaw).z) < 2.0
+				high = maxf(high, up)
+				if OS.has_environment("BY_LOG") and i % 6 == 0 and from.find(q) == 15 and i > 50 and i < 130:
+					print("      %d %s %s off %s tied %s holds %s view %s" % [i, h.position, h.mover.state, lv.limits.off, h.mover.tied, lv.rock_holds(h.mover.pos), lv.views.now.get("look", "-")])
+				if inside and h.mover.grounded() and up > g.LOW - 0.3 and up < g.ROOF and u > 21.6 and u < 39.2:
+					past += 1
+					print("    PAST the leaves from %s: at %.1f m, %.1f up" % [q, u, up])
+					break
+				if up > g.ROOF and h.mover.grounded() and absf(u - 20.0) < 20.0 and inside:
+					roof += 1
+					print("    on the roof from %s (at %.1f m)" % [q, u])
+					break
+			best = maxf(best, high)
+			_stop()
+			Input.action_release("s_jump")
+			Input.action_release("s_dodge")
+	t._check(past == 0, "from %d places round the galleries nobody gets past their leaves without the twin (%d did; highest %.1f m)" % [from.size(), past, best])
+	t._check(roof == 0, "and nobody gets onto their roof (%d did)" % roof)
+	t._check(not _x("gw").on, "the wheel is not turned")
+	# dropped in behind the last leaves
+	_stop()
+	h.position = top
+	h.mover.place(top)
+	await t._frames(20)
+	t._check(absf(h.position.y - top.y) < 0.6, "he stands on the upper floor behind the last leaves (%s)" % h.position)
+	for i in 200:
+		_steer(wheel)
+		if i % 20 == 0:
+			Input.action_press("s_interact")
+		else:
+			Input.action_release("s_interact")
+		await t._frames(2)
+	_stop()
+	Input.action_release("s_interact")
+	t._check(not _x("gw").on and g.u_of(h.position) > 35.5, "set down behind the last leaves he does not come to the wheel: they give way to nobody from behind (he is at %.1f m)" % g.u_of(h.position))
 
 
 ## Somebody who goes to a later court first (court=b): its bars keep him out from every side, running and jumping,

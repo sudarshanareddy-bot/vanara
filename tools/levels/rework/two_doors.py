@@ -87,7 +87,7 @@ works("plate", "pu1", place(24.5), yaw=-90, up=8.2)
 works("plate", "pl2", place(27), yaw=-90, up=4.2)
 works("wheel", "gw", place(33), yaw=-90, up=8.2, opens=["galleries"])
 L.view("stage", G, (21, 3), yaw=90, shows=26, tall=14, high=2.0, off=["climb"], why="The carved stone is polished smooth")
-L.d["limits"] = [{"at": list(G), "half": [21, 7], "yaw": 90, "off": ["climb"], "why": "The carved stone is polished smooth"}]
+L.d["limits"] = [{"at": list(G), "half": [22, 9], "yaw": 90, "off": ["climb", "ledges"], "why": "The carved stone is polished smooth"}]
 L.d["keeps"] = [{"id": "galleries", "at": [r1(q) for q in place(33)]}]
 L.d["trail"] += [[0, 44, FOOT[0] - 1, FOOT[1] - 1.5, 2.6], [FOOT[0] - 1, FOOT[1] - 1.5, FOOT[0] + 4, FOOT[1] - 4.5, 2.6], [G[0], 88.5, 14, 88, 2.2]]  # paving from the road to the steps, and from the way out to the next gate
 L.step("solve", "galleries", "The Galleries of the Twins", 2, "Pass through both galleries and turn the wheel at their end", area=[G[0], G[1], 21], entry=list(FOOT), lead=True, clear=[[G[0] - 3, G[1], 8], [FOOT[0], FOOT[1], 7]],

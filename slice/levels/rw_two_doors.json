@@ -491,7 +491,7 @@
 	],
 	"land": {"middle": [0, 74], "half": [74, 96]},
 	"land_look": {"paved": 1.0, "grass": 0.75},
-	"limits": [{"at": [12, 67.5], "half": [21, 7], "yaw": 90, "off": ["climb"], "why": "The carved stone is polished smooth"}],
+	"limits": [{"at": [12, 67.5], "half": [22, 9], "yaw": 90, "off": ["climb", "ledges"], "why": "The carved stone is polished smooth"}],
 	"keeps": [{"id": "galleries", "at": [12, 80.5]}, {"id": "changing", "at": [40, 88]}, {"id": "moment", "at": [-38, 84]}],
 	"ending": {
 		"title": "THE DOOR MADE FOR TWO",
