@@ -1,0 +1,63 @@
+"""The Forbidden Hill, chapter 1, made anew. Writes slice/levels/rw_forbidden_hill.json and its story.
+Plan: Story, page "The Forbidden Hill". Run: python3 tools/levels/rework/forbidden_hill.py"""
+from kit import *
+
+# the way up: x, z, metres above the plain, half its width
+LOW = [[0, 0, 0.5, 6], [4, 16, 2, 8], [16, 36, 8, 11], [34, 62, 12, 15], [46, 82, 14, 5], [53, 92, 16, 6]]
+MID = [[71, 114, 20, 6], [84, 128, 22, 16], [83, 150, 27, 5.5], [68, 168, 36, 5.5], [54, 184, 44, 6], [46, 196, 46, 8]]
+TOP = [[46, 210, 66, 7], [46, 226, 66, 17], [40, 246, 68, 6], [32, 260, 72, 9]]
+OFF = ["done:feller"]
+
+
+trees = tree_road(LOW[1:4])
+fell = [["k_mango", 27, 56, 8.5], ["k_peepal", 35, 53, 10], ["k_mango", 43, 58, 8.5], ["k_mango", 30, 66, 8], ["k_peepal", 39, 68, 10], ["k_mango", 24, 63, 8]]
+trees = away(away(trees, [f[1:3] for f in fell], 7), [(34, 62)], 9)
+trees += tree_road(MID[:3])
+burn = []
+for i, (x, z, dx, dz, w) in enumerate(along(MID[2:], 8.0)):
+    s = 2.6 if i % 2 else -2.6
+    burn.append(["k_mango", round(x - dz * s, 1), round(z + dx * s, 1), 8.0])
+court = [["k_peepal", round(46 + 11 * math.cos(a), 1), round(227 + 11 * math.sin(a), 1), 9.5] for a in [i * math.tau / 8 + 0.2 for i in range(8)]] + [["k_banyan", 46, 227, 11.0]]
+
+d = {
+    "format": 1, "id": "rw_forbidden_hill", "name": "The Forbidden Hill", "kicker": "CHAPTER ONE", "chapter": 1, "number": 0,
+    "intro": "Before dawn, at the foot of the one hill where King Vali cannot go.",
+    "source": "Valmiki's Ramayana, Kishkindha Kanda 6, 11 and 12, and a side story", "goal": "Climb the hill",
+    "seed": 106, "realm": "hills", "land_look": {"water": "none"}, "start": [0, -4],
+    "land": {"middle": [40, 126], "half": [72, 146]},
+    "sky": {"time": "before_dawn", "weather": "mist", "changes": [{"after": "cutters", "time": "first_light", "weather": "mist"}, {"after": "pass", "time": "sunrise", "weather": "clear"}]},
+    "trail": trail(LOW, MID, TOP),
+    "country": {"hills": 1.0},
+    "mounts": [{**m, "slick": True, "until": OFF} for m in (
+        {"at": [34, 62], "wide": 46, "high": 12, "flat": 18, "step": 6},
+        {"at": [46, 82], "to": [84, 132], "wide": 44, "high": 20, "flat": 14, "step": 7},
+        {"at": [80, 152], "to": [50, 190], "wide": 60, "high": 40, "flat": 10, "step": 8},
+        {"at": [44, 226], "to": [30, 262], "wide": 64, "high": 66, "flat": 22, "step": 9},
+        {"at": [95, 175], "to": [90, 215], "wide": 40, "high": 62, "flat": 6, "step": 9, "rough": 1.4},
+        {"at": [60, 73.5], "to": [130, 25], "wide": 12, "high": 40, "flat": 6, "step": 0, "rough": 0.4},
+        {"at": [34.5, 91.5], "to": [-52, 152], "wide": 12, "high": 40, "flat": 6, "step": 0, "rough": 0.4},
+        {"at": [36, 124], "to": [88, 80], "wide": 15, "high": -20, "flat": 7, "step": 0},
+    )],
+    "climbs": [{"way": LOW, "bank": 2.5}, {"way": MID, "bank": 2.5}, {"way": TOP, "bank": 2.5}],
+    "trees": trees,
+    "extras": [
+        {"do": "stone_feet", "id": "curse", "until": OFF},
+        {"do": "grove", "id": "camp_trees", "trees": fell, "axes": ["cutters"]},
+        {"do": "pilgrim_steps", "id": "camp_steps", "way": [[39.5, 71.5], [46.5, 82.8], [53.5, 92.5]]},
+        {"do": "bones", "id": "bones", "from": [55, 94], "to": [70, 112], "skull": [66, 97]},
+        {"do": "grove", "id": "pass_trees", "trees": burn},
+        {"do": "grove", "id": "court_trees", "trees": court, "axes": ["feller"], "blows": 2},
+    ],
+    "pieces": [{"kind": "gate", "id": "stockade", "at": [46.5, 82.8], "yaw": 34, "wide": 9, "tall": 7, "when": ["done:cutters"], "keeps": [53, 92]}],
+    "views": [{"at": [1, 6], "half": [7, 9], "yaw": 20, "look": "behind", "shows": 16}],
+    "lamps": [{"id": "foot", "name": "The Border Stone", "at": [3, -2], "wake": [1, -3]}],
+    "tasks": [
+        {"type": "fight", "id": "cutters", "title": "The Woodcutters", "goal": "Drive the woodcutters out", "area": [35, 61, 15], "main": True, "guards": [
+            {"kind": "warrior", "at": [26, 50]}, {"kind": "brute", "at": [36, 57]}, {"kind": "brute", "at": [31, 63]},
+            {"kind": "warrior", "at": [39, 62]}, {"kind": "warrior", "at": [28, 60]}]},
+        {"type": "reach", "id": "crossing", "title": "The Bones", "goal": "Cross the gorge", "area": [73, 117, 5], "after": "cutters", "main": True},
+        {"type": "reach", "id": "pass", "title": "The Pass", "goal": "Up the pass", "area": [48, 194, 6], "after": "crossing", "main": True},
+        {"type": "reach", "id": "peak", "title": "The Peak", "goal": "Go to the peak", "area": [32, 258, 5], "after": "pass", "main": True},
+    ],
+}
+write(d)

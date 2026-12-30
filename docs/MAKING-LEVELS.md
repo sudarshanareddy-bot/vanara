@@ -276,6 +276,22 @@ In the file: `"grown": {"vayu": 2}`; in code `lv.gifts.grown("vayu")` tells the 
 - From the usual camera nobody sees a mountain. Give the first sight of it a camera area with `"look": "behind"`.
 - Check: `tools/check.sh mountain:<level id>` (heights, slope, a way for rakshasas to the top). Pictures: `godot --rendering-driver vulkan -- --slice-look level=<id> "at=0,0;20,44" cam=usual,low,far` saves to shots/look. Example: slice/levels/test_mountain.json.
 
+### The shortest way to a level (Reddy, 30 December: use the level builder, save tokens)
+The builder and the game read the same file: from one short plan in JSON the game makes the land, roads, water, jungle, camps and steps by itself. So write no code for them.
+1. A recipe of 60 to 150 lines, `tools/levels/rework/<name>.py` (`from kit import *`: tree_road, ring, trail, away, write), makes `slice/levels/rw_<name>.json`. Worked example: forbidden_hill.py.
+2. What the plan gives for nothing: `mounts`, `climbs`, `shape` (ground), `lines` (roads and rivers along points), `ponds`, `plants` (one stroke `{"mix": "jungle|light|river|mango|open|clear", "all": true}` or along a `way`), `buildings`, tasks with `guards`, `pieces`, `views`, `lamps`, `sky`, `animals`. Every key and example values: `slice/plan.gd` FIRST; what the builder puts there: `slice/editor/things.gd` add().
+3. `tools/try.sh <name>` runs recipe and checks in one step and prints a few lines; with `"at=x,z;x,z"` also a sheet of pictures. Look at one sheet per round, not at single pictures.
+4. Hand-made on top, and only these: the great buildings, the main puzzle, the boss, the scenes (extras and their files). Do not build with plain "block" pieces what a visitor sees.
+5. No two levels alike: other land, other light, another first picture. Do not copy a neighbour's recipe and move numbers. Do not redo what is already good.
+
+### Treetops in the play (Reddy, 30 December: "use that tree hopping mechanic smartly")
+Trees are a road and a way of fighting that only a vanara has. Only where it suits the place, each time with another twist.
+- A camp from above: 5 to 8 crowns in a ring 8 to 11 m apart, one of them over the guard who walks alone. He looks down, waits, drops, is up again unseen. A guard who looks up on his round and an archer who shoots him off his perch are the answer to it; a camp that has felled its trees must be taken another way.
+- Goals: follow somebody through the crowns without being seen, cross above a patrol, reach a prisoner from above.
+- The best finds lie on ways only a vanara can take: a crown that stands a little too high, reached from one certain tree.
+- Example: The Forbidden Hill, the woodcutters. Six trees stand in the camp (extra `grove`, `"axes": ["cutters"]`). Sitting is safe for two seconds, then a brute comes and cuts his tree in four blows; it falls away from the axe, onto whoever stands there. So he lures them under it.
+- Perches: reach from the ground 5 m, from crown to crown 12 m, up to 9 m higher. Where a leap must not lead past a gate, no tree within 14 m of it (`tools/check.sh shut:`).
+
 ### Gates and fights that cannot be passed by (`tall`, `when`, `slick`)
 - Gate and door: `"tall": 7` (a double jump rises 3.9 m; from 4 on it gives no hold and no tree grows near) and `"when": ["camp:bones"]`, facts that open it besides levers. `"keeps": [x, z]`: a place behind it, for the check.
 - `"slick": true` on a mount, or `"slick": [{"at", "to", "wide", "until": [facts]}]`: loose rock that breaks off in his hand. Ledges, trees and perches still hold. Show why (shale, polished stone, thorns). An extra can say it per place: `rock_holds(p)` -1 breaks, 1 holds in spite of all (a vine), 0 as always.
