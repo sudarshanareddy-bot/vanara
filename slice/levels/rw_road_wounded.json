@@ -80,6 +80,9 @@
   {
    "do": "wounded_road",
    "id": "road",
+   "opens": [
+    "road_done"
+   ],
    "way": [
     [
      0.0,
@@ -163,7 +166,7 @@
     ],
     [
      217.7,
-     308,
+     296,
      6.5
     ]
    ],
@@ -309,12 +312,17 @@
  "tasks": [
   {
    "type": "solve",
-   "id": "road",
+   "id": "road_done",
    "title": "The road",
    "goal": "Bring the wounded up the road",
-   "at": [
-    -12.01,
-    253.11
+   "entry": [
+    -11.38,
+    247.15
+   ],
+   "area": [
+    -11.38,
+    247.15,
+    6
    ],
    "main": true
   }

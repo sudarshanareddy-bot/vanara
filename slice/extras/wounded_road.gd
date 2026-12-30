@@ -17,6 +17,7 @@ var row: Node3D ## the people
 var legs: Array = [] ## {a, t, n, s, long}: the straight pieces of the way
 var slabs: Array = []
 var chutes: Array = []
+var held: Array = [] ## the solid pieces of the loose blocks: they lie on their piers
 var base := 0.0
 var _arrow := 1.0
 
@@ -235,6 +236,7 @@ func begin() -> void:
 			var m: float = one.s + one.long * (k + 0.5) / 8.0
 			var b := at(m)
 			one.boxes.append(lv.world.add_box(Vector2(b.x, b.z), Vector2(1.7, one.long / 16.0), n.rotation.y, 0, 1))
+		held.append_array(one.boxes)
 		slabs.append(one)
 		_tip(one)
 	for q in d.chutes:
