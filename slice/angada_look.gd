@@ -328,9 +328,11 @@ static func back_mount(sk: Skeleton3D) -> Node3D:
 	var spine := sk.get_bone_global_rest(sk.find_bone("DEF-spine.003"))
 	var hold := Node3D.new()
 	att.add_child(hold)
-	var up := Vector3(0.62, 0.78, 0.0).normalized()
-	var at := Vector3(-0.30, spine.origin.y - 0.38, spine.origin.z - 0.30)
-	hold.transform = spine.affine_inverse() * Transform3D(Basis(up.cross(Vector3.BACK).normalized(), up, Vector3.BACK).orthonormalized(), at)
+	# the shaft lies against the small of his back, the head just clears the shoulder blade
+	var up := Vector3(0.60, 0.78, -0.17).normalized()
+	var at := Vector3(-0.28, spine.origin.y - 0.44, spine.origin.z - 0.13)
+	var side := up.cross(Vector3.BACK).normalized()
+	hold.transform = spine.affine_inverse() * Transform3D(Basis(side, up, side.cross(up)), at)
 	return hold
 
 

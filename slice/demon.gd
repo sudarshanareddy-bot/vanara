@@ -901,15 +901,15 @@ func _harries(dt: float, dist: float, above: float) -> bool:
 
 ## A blow from one of Angada's companions. It hurts, and may turn him on them.
 ## They leave the last blow to Angada: the first that would kill only dazes.
-func ally_hit(by: SliceWard, amount: float, from: Vector3, power := 1.0, effect := "") -> void:
+func ally_hit(by: SliceWard, amount: float, from: Vector3, power := 1.0, effect := "", ends := false) -> void:
 	if dead or state in ["dormant", "emerge", "blink"]:
 		return
-	if amount >= hp and not _was_stunned and not kind in ["brute", "spy"]:
+	if amount >= hp and not ends and not _was_stunned and not kind in ["brute", "spy"]:
 		amount = maxf(hp - 1.0, 0.0)
 	var vexed := _vexed
 	take_hit(amount, from, power, effect, 3.0)
 	_vexed = vexed # it was not Angada
-	if randf() < 0.6:
+	if by and randf() < 0.6:
 		hate(by, randf_range(4.0, 7.0))
 
 
