@@ -10,16 +10,17 @@ func run(from: Node, level: SliceLevel) -> void:
 	await t.main._begin()
 	await t._frames(20)
 	if OS.get_cmdline_user_args().has("roofs"): # only the second half
-		lv.story.said.append("nose")
+		await _scene("nose")
 		ex("guests").finish()
 		await _secs(2.5)
+		await _scene("unmask")
 		await _over(ex("chase"))
 		return
 	for e in lv.demons:
 		e.set_physics_process(false)
 		e.position.y -= 60.0
 	var guests: SliceExtra = ex("guests")
-	lv.story.said.append("nose") # Chapala has told him
+	await _scene("nose")
 	await _secs(0.5)
 	# a clumsy one walks up to him
 	var cook: Dictionary = guests.guests[0]
@@ -54,7 +55,18 @@ func run(from: Node, level: SliceLevel) -> void:
 	t._check(guests.on, "the potter is")
 	await _secs(2.5)
 	t._check(lv.pieces.is_on("stairs"), "the way to the roofs is open")
+	await _scene("unmask")
 	await _over(ex("chase"))
+
+
+## The scene is not watched: its step is done.
+func _scene(id: String) -> void:
+	await _secs(0.5)
+	for m in lv.missions:
+		if m.id == id and not m.done:
+			m.reset() # stops it, if it has begun
+			m._finish()
+	await _secs(0.5)
 
 
 func _until(f: Callable, secs: float) -> bool:
@@ -72,7 +84,7 @@ func _talk_to(one: Dictionary, guests: SliceExtra) -> void:
 	lv.stand_at(at)
 	await _secs(0.4)
 	await tap("s_interact")
-	t._check(not guests._lines.is_empty(), "%s answers (from %s, he %s at %s; %s)" % [one.d.name, h.position, one.state, one.node.global_position, h.mover.state])
+	t._check(guests.on or not guests._lines.is_empty(), "%s answers (from %s, he %s at %s; %s)" % [one.d.name, h.position, one.state, one.node.global_position, h.mover.state])
 	await _until(func(): return guests._lines.is_empty(), 30.0)
 
 

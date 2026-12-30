@@ -3,9 +3,13 @@ extends RefCounted
 ## What the people in the story's scenes hand to each other and stand beside, made for a close camera:
 ##   golden_bundle (Sita's scarf with the knot tied)   golden_cloth (the same, open, with her jewels on it)   garland (Vali's, as it lies on his chest; garland_slim: on Sugriva's)
 ##   garland_held (over two hands)   shaft (Rama's arrow, stuck fast; its end looks to +z)   seal (Shuka's)   leaning_rock   hiding_rock   bones (Dundubhi)   sala (one of the seven)   watch_tree
+##   flowers, flowers_wide (a broad chest), flowers_held: marigolds   pearls, pearls_held   armlet_green   ring   sandal_l, sandal_r   small_mace   wrap, wrap_open (over a hand)   veena
+##   grass_blade   dish (food)   plate (covered)   blankets   cup   pack (on a back)
 ## In a scene's cast: {"look": "thing:garland"}.
 
 const GOLD := Color(0.95, 0.66, 0.20)
+const MARIGOLD := Color(0.98, 0.55, 0.06)
+const PEARL := Color(0.95, 0.93, 0.88)
 
 static var _mats := {}
 
@@ -26,18 +30,40 @@ static func make(kind: String) -> Node3D:
 		"sala": _sala(n)
 		"watch_tree": _watch_tree(n)
 		"dam_stone": _dam_stone(n)
-		"cup": _cup(n)
 		"cushions": _cushions(n)
 		"last_cloud": _last_cloud(n)
 		"mace": n.add_child(_lying_mace())
+		"flowers": _garland(n, false, [0.265, 0.205, 0.245, 0.255, 0.20, 0.19], 0.125, -0.135, 0.02, MARIGOLD)
+		"flowers_wide": _garland(n, false, [0.285, 0.265, 0.295, 0.295, 0.285, 0.25], 0.185, -0.19, 0.055, MARIGOLD)
+		"flowers_held": _garland(n, true, [], 0.0, 0.0, 0.0, MARIGOLD)
+		"pearls": _garland(n, false, [0.265, 0.235, 0.265, 0.265, 0.24, 0.22], 0.15, -0.16, 0.04, PEARL)
+		"pearls_held": _garland(n, true, [], 0.0, 0.0, 0.0, PEARL)
+		"armlet_green": _armlet(n)
+		"ring": _ring(n)
+		"sandal_l": _sandal(n, 1.0)
+		"sandal_r": _sandal(n, -1.0)
+		"small_mace": _small_mace(n)
+		"wrap": _wrap(n, false)
+		"wrap_open": _wrap(n, true)
+		"veena": _veena(n)
+		"grass_blade": _facets(n, PackedVector3Array([Vector3(-0.10, 0.004, -0.004), Vector3(0.0, 0.012, 0.006), Vector3(0.0, 0.012, -0.006), Vector3(0.0, 0.012, -0.006), Vector3(0.0, 0.012, 0.006), Vector3(0.15, 0.004, 0.0)]), _two(Color(0.36, 0.62, 0.14)))
+		"dish": _dish(n, true)
+		"plate": _dish(n, false)
+		"blankets": _blankets(n)
+		"cup": _cup(n)
+		"couch": _couch(n)
+		"clay_pot": _turned_on_a_wheel(n, [[0.0, 0.05], [0.02, 0.13], [0.12, 0.20], [0.22, 0.19], [0.29, 0.10], [0.33, 0.12], [0.33, 0.10], [0.28, 0.08]], _mat(Color(0.62, 0.32, 0.17)), 14)
+		"veena_covered": _veena_rest(n, true)
+		"veena_bare": _veena_rest(n, false)
+		"veena_cloth": _hanging(n)
+		"arrow_plain": _arrow(n)
+		"food_bundle": _body(n, [[Vector3(0, -0.02, 0), 0.10, 0.09], [Vector3(0, 0.03, 0), 0.155, 0.14], [Vector3(0, 0.10, 0), 0.14, 0.13], [Vector3(0, 0.155, 0), 0.045, 0.045], [Vector3(0, 0.19, 0), 0.085, 0.07], [Vector3(0, 0.23, 0), 0.03, 0.05]], 10, 0.10, 8, _mat(Color(0.86, 0.72, 0.42), 0.95))
+		"seat_rock": _slab(n, 0.46, 1.05, 0.42, 4)
+		"high_rock": _slab(n, 0.90, 1.5, 1.2, 6)
+		"cord": _turned_on_a_wheel(n, [[-0.012, 0.033], [-0.008, 0.040], [0.008, 0.040], [0.012, 0.033], [-0.012, 0.033]], _mat(Color(0.80, 0.22, 0.12), 0.9), 10)
+		"his_mace": _laid_mace(n)
+		"pack": _pack(n)
 	return n
-
-
-static func _cup(n: Node3D) -> void:
-	var m := MeshInstance3D.new()
-	m.mesh = SliceBronze.turned([[0.0, 0.0], [0.045, 0.0], [0.045, 0.012], [0.016, 0.03], [0.016, 0.06], [0.05, 0.085], [0.062, 0.13], [0.058, 0.135], [0.045, 0.10], [0.0, 0.085]], 16)
-	m.material_override = _mat(GOLD, 0.3, 0.9)
-	n.add_child(m)
 
 
 ## A king's bed of cushions: a low mattress and four bolsters at its head (+z).
@@ -232,7 +258,7 @@ static func _cloth(n: Node3D) -> void:
 
 ## Indra's gift to Vali: golden lotuses on a chain, to the middle of his body.
 ## front: how far his chest stands out before the joint of the neck, at every 10 cm down from it; wide: over the shoulders; nape: behind.
-static func _garland(n: Node3D, held: bool, front_: Array = [0.285, 0.265, 0.295, 0.295, 0.285, 0.25], wide := 0.185, nape := -0.19, top := 0.055) -> void:
+static func _garland(n: Node3D, held: bool, front_: Array = [0.285, 0.265, 0.295, 0.295, 0.285, 0.25], wide := 0.185, nape := -0.19, top := 0.055, of := GOLD) -> void:
 	var many := 34
 	for i in many:
 		var a := TAU * i / many
@@ -247,6 +273,14 @@ static func _garland(n: Node3D, held: bool, front_: Array = [0.285, 0.265, 0.295
 			var d := clampf(-y * 10.0, 0.0, 4.99)
 			var z := lerpf(front_[int(d)], front_[int(d) + 1], d - int(d))
 			at = Vector3(wide * sin(a) * (1.0 + 0.2 * f), y, lerpf(nape, 0.02, f / 0.22) if f < 0.22 else lerpf(0.02, z, smoothstep(0.22, 0.42, f)))
+		if of == PEARL:
+			_gem(n, at, 0.017 if i % 4 else 0.024, PEARL)
+			continue
+		if of == MARIGOLD: # heads of flowers, close together, a leaf between them
+			_gem(n, at, 0.036, MARIGOLD if i % 3 else Color(0.97, 0.80, 0.18), 0.75)
+			if i % 4 == 0:
+				_gem(n, at + Vector3(0, 0.025, 0), 0.016, Color(0.20, 0.45, 0.12), 0.5)
+			continue
 		if i % 2 == 0:
 			_gem(n, at, 0.031, GOLD, 0.55)
 			for k in 5:
@@ -276,7 +310,7 @@ static func _seal(n: Node3D) -> void:
 
 
 static func _rocks(n: Node3D, list: Array, seed_: int) -> void:
-	var m := _mat(Color(0.47, 0.44, 0.40), 0.95)
+	var m: Material = SliceBoulders._mat if SliceBoulders._mat else _mat(Color(0.47, 0.44, 0.40), 0.95) # the rock of the level
 	for i in list.size():
 		var q: Array = list[i]
 		var o := Vector3(q[0], q[1], q[2])
@@ -289,7 +323,7 @@ static func _bones(n: Node3D) -> void:
 	var m := _mat(Color(0.80, 0.75, 0.63), 0.9)
 	for i in 13: # the back
 		var z := -2.4 + i * 0.40
-		var y := 1.05 + 0.50 * sin(PI * i / 12.0)
+		var y := 0.22 + 1.33 * sin(PI * i / 12.0) # both ends lie on the ground
 		_body(n, [[Vector3(0, y - 0.13, z), 0.15, 0.13], [Vector3(0, y + 0.06, z), 0.17, 0.14], [Vector3(0, y + 0.34, z - 0.06), 0.05, 0.07]], 6, 0.10, i, m)
 		if i > 2 and i < 11: # and the ribs
 			var big := sin(PI * (i - 1) / 11.0)
@@ -343,3 +377,177 @@ static func _watch_tree(n: Node3D) -> void:
 			o = [Vector3(0.5, 5.7, 4.2), Vector3(-0.4, 5.9, 3.9), Vector3(-2.0, 5.4, -2.2), Vector3(2.0, 6.2, -2.4)][i]
 		var w := rng.randf_range(0.8, 1.4) * (0.6 if i < 4 else 1.0)
 		_body(n, [[o + Vector3(0, -w * 0.45, 0), w * 0.5, w * 0.5], [o, w, w], [o + Vector3(0, w * 0.5, 0), w * 0.75, w * 0.75], [o + Vector3(0, w * 0.8, 0), w * 0.2, w * 0.2]], 7, 0.18, i, _mat(Color(0.24, 0.42, 0.13).lightened(rng.randf() * 0.12), 0.9))
+
+
+static func _two(c: Color) -> StandardMaterial3D:
+	var m := _mat(c, 0.8).duplicate() as StandardMaterial3D
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	return m
+
+
+static func _turned_on_a_wheel(n: Node3D, rows: Array, m: Material, sides := 12) -> void:
+	_body(n, rows.map(func(r): return [Vector3(0, r[0], 0), r[1], r[1]]), sides, 0.0, 1, m)
+
+
+## Its middle is the middle of the upper arm, which stands along y.
+static func _armlet(n: Node3D) -> void:
+	var gold := _mat(GOLD, 0.25, 0.9)
+	for i in 14:
+		var a := TAU * i / 14
+		var b := TAU * (i + 1) / 14
+		for y in [-0.022, 0.022]:
+			_rod(n, Vector3(cos(a) * 0.072, y, sin(a) * 0.072), Vector3(cos(b) * 0.072, y, sin(b) * 0.072), 0.008, 0.008, gold)
+		_gem(n, Vector3(cos(a) * 0.072, 0, sin(a) * 0.072), 0.012, Color(0.04, 0.55, 0.22) if i % 2 == 0 else GOLD, 1.2)
+	_gem(n, Vector3(0, 0, 0.080), 0.024, Color(0.03, 0.60, 0.24), 1.2)
+
+
+static func _ring(n: Node3D) -> void:
+	var gold := _mat(GOLD, 0.2, 0.95)
+	for i in 12:
+		var a := TAU * i / 12
+		var b := TAU * (i + 1) / 12
+		_rod(n, Vector3(cos(a) * 0.012, sin(a) * 0.012, 0), Vector3(cos(b) * 0.012, sin(b) * 0.012, 0), 0.0028, 0.0028, gold)
+	_gem(n, Vector3(0, 0.014, 0), 0.006, Color(0.95, 0.72, 0.28), 0.7)
+
+
+## A wooden sandal with a knob for the toes. Its sole lies on y = 0, the toes look to +z.
+static func _sandal(n: Node3D, side: float) -> void:
+	var wood := _mat(Color(0.42, 0.25, 0.13), 0.7)
+	_body(n, [[Vector3(0, 0, 0), 0.044, 0.125], [Vector3(0, 0.020, 0), 0.047, 0.130], [Vector3(0, 0.024, 0), 0.040, 0.122]], 14, 0.0, 1, wood)
+	_rod(n, Vector3(side * -0.012, 0.022, 0.075), Vector3(side * -0.012, 0.055, 0.075), 0.007, 0.006, wood)
+	_gem(n, Vector3(side * -0.012, 0.060, 0.075), 0.012, GOLD)
+
+
+## Of wood, for a child of five. Its grip is in the fist, the head along +y.
+static func _small_mace(n: Node3D) -> void:
+	var wood := _mat(Color(0.55, 0.34, 0.17), 0.75)
+	_turned_on_a_wheel(n, [[-0.09, 0.012], [-0.075, 0.017], [-0.06, 0.010], [0.14, 0.012], [0.155, 0.022], [0.175, 0.045], [0.21, 0.056], [0.245, 0.046], [0.262, 0.018], [0.285, 0.004]], wood, 9)
+
+
+static func _wrap(n: Node3D, open: bool) -> void:
+	var m := _two(Color(0.74, 0.30, 0.18))
+	if not open:
+		_body(n, [[Vector3(0, 0, -0.17), 0.025, 0.02], [Vector3(0, 0.01, -0.12), 0.05, 0.045], [Vector3(0, 0.01, 0.05), 0.055, 0.05], [Vector3(0, 0.01, 0.14), 0.075, 0.065], [Vector3(0, 0, 0.21), 0.03, 0.03]], 8, 0.14, 3, m)
+		return
+	var tris := PackedVector3Array()
+	for i in 10: # it hangs over the hand on all sides
+		var a := TAU * i / 10
+		var b := TAU * (i + 1) / 10
+		var p := Vector3(cos(a), 0, sin(a))
+		var q := Vector3(cos(b), 0, sin(b))
+		var low := func(k: int) -> float: return -0.13 - 0.05 * (k % 2)
+		tris.append_array([Vector3(0, -0.012, 0), q * 0.10 + Vector3.UP * -0.010, p * 0.10 + Vector3.UP * -0.010])
+		tris.append_array([p * 0.10 + Vector3.UP * -0.010, q * 0.10 + Vector3.UP * -0.010, p * 0.145 + Vector3.UP * low.call(i)])
+		tris.append_array([q * 0.10 + Vector3.UP * -0.010, q * 0.145 + Vector3.UP * low.call((i + 1) % 10), p * 0.145 + Vector3.UP * low.call(i)])
+	_facets(n, tris, m)
+
+
+## Its body at the middle, the neck along +x.
+static func _veena(n: Node3D) -> void:
+	var wood := _mat(Color(0.45, 0.20, 0.09), 0.45)
+	var pale := _mat(Color(0.86, 0.72, 0.48), 0.6)
+	_gem(n, Vector3.ZERO, 0.135, Color(0.45, 0.20, 0.09), 0.9)
+	_gem(n, Vector3(0.0, 0.0, 0.045), 0.112, Color(0.86, 0.72, 0.48), 0.9)
+	_rod(n, Vector3(0.08, 0, 0.03), Vector3(0.86, 0, 0.03), 0.030, 0.024, wood, 8)
+	_gem(n, Vector3(0.70, -0.09, 0.0), 0.085, Color(0.62, 0.40, 0.18), 1.0)
+	_rod(n, Vector3(0.86, 0, 0.03), Vector3(0.96, -0.03, -0.03), 0.024, 0.014, wood, 8)
+	for i in 9: # frets
+		_rod(n, Vector3(0.18 + 0.065 * i, -0.022, 0.060), Vector3(0.18 + 0.065 * i, 0.022, 0.060), 0.004, 0.004, _mat(GOLD, 0.3, 0.9), 4)
+	for i in 4:
+		_rod(n, Vector3(-0.09, -0.012 + 0.008 * i, 0.115 - 0.02), Vector3(0.90, -0.012 + 0.008 * i, 0.066), 0.0012, 0.0012, pale, 3)
+
+
+static func _dish(n: Node3D, full: bool) -> void:
+	var metal := _mat(Color(0.80, 0.52, 0.26), 0.35, 0.8)
+	_turned_on_a_wheel(n, [[0.0, 0.10], [0.008, 0.135], [0.030, 0.165], [0.034, 0.158], [0.016, 0.125], [0.012, 0.01]], metal, 16)
+	if full: # bread, rice, fruit
+		for i in 3:
+			_turned_on_a_wheel(n, [[0.020 + 0.012 * i, 0.055], [0.030 + 0.012 * i, 0.060], [0.034 + 0.012 * i, 0.02]], _mat(Color(0.83, 0.63, 0.36)), 9)
+		n.get_children().slice(-3).map(func(k): k.position += Vector3(-0.055, 0, 0.02))
+		_gem(n, Vector3(0.05, 0.035, -0.03), 0.055, Color(0.95, 0.93, 0.86), 0.7)
+		_gem(n, Vector3(0.055, 0.04, 0.065), 0.030, Color(0.90, 0.50, 0.10))
+	else: # a cloth over it
+		_body(n, [[Vector3(0, 0.02, 0), 0.172, 0.172], [Vector3(0, 0.05, 0), 0.14, 0.14], [Vector3(0, 0.085, 0), 0.05, 0.06]], 11, 0.10, 5, _mat(Color(0.86, 0.80, 0.66)))
+
+
+## Folded wool, a sack of rice on top, a cord round it.
+static func _blankets(n: Node3D) -> void:
+	var tints := [Color(0.55, 0.16, 0.12), Color(0.80, 0.70, 0.50), Color(0.24, 0.30, 0.42)]
+	for i in 3:
+		_body(n, [[Vector3(0, 0.07 * i, 0), 0.235, 0.165], [Vector3(0, 0.07 * i + 0.033, 0), 0.250, 0.180], [Vector3(0, 0.07 * i + 0.066, 0), 0.235, 0.165]], 12, 0.05, i + 2, _mat(tints[i], 0.95))
+	_body(n, [[Vector3(0, 0.21, 0), 0.11, 0.09], [Vector3(0, 0.26, 0), 0.12, 0.10], [Vector3(0, 0.31, 0), 0.05, 0.05], [Vector3(0, 0.34, 0), 0.06, 0.055]], 9, 0.10, 7, _mat(Color(0.86, 0.80, 0.66)))
+	var cord := _mat(Color(0.36, 0.24, 0.12))
+	for z in [-0.172, 0.172]:
+		_rod(n, Vector3(0, 0.0, z), Vector3(0, 0.205, z), 0.009, 0.009, cord)
+
+
+static func _cup(n: Node3D) -> void:
+	_turned_on_a_wheel(n, [[0.0, 0.030], [0.008, 0.032], [0.022, 0.012], [0.045, 0.012], [0.060, 0.034], [0.105, 0.042], [0.105, 0.037], [0.065, 0.026]], _mat(GOLD, 0.25, 0.9), 12)
+
+
+## On a back: its flat side at z = 0, everything else behind it (-z).
+static func _pack(n: Node3D) -> void:
+	var cloth := _mat(Color(0.52, 0.40, 0.24), 0.95)
+	_body(n, [[Vector3(0, -0.34, -0.18), 0.17, 0.13], [Vector3(0, -0.25, -0.20), 0.24, 0.18], [Vector3(0, 0.02, -0.21), 0.26, 0.19], [Vector3(0, 0.24, -0.20), 0.22, 0.17], [Vector3(0, 0.33, -0.19), 0.08, 0.07], [Vector3(0, 0.38, -0.19), 0.11, 0.09]], 10, 0.09, 4, cloth)
+	_rod(n, Vector3(-0.32, 0.30, -0.18), Vector3(0.32, 0.30, -0.18), 0.075, 0.075, _mat(Color(0.55, 0.16, 0.12), 0.95), 9)
+	_turned_on_a_wheel(n, [[-0.45, 0.02], [-0.44, 0.09], [-0.36, 0.11], [-0.33, 0.10]], _mat(Color(0.25, 0.22, 0.20), 0.4, 0.7), 10)
+	n.get_child(-1).position = Vector3(0.16, 0, -0.34)
+
+
+## Cushions to lie on, 0.2 m high; the bolsters at +x, he who lies there looks to +z.
+static func _couch(n: Node3D) -> void:
+	var red := _mat(Color(0.50, 0.11, 0.10), 0.95)
+	_body(n, [[Vector3(0, 0.0, 0), 1.02, 0.52], [Vector3(0, 0.05, 0), 1.08, 0.57], [Vector3(0, 0.15, 0), 1.08, 0.57], [Vector3(0, 0.20, 0), 1.00, 0.50]], 14, 0.02, 3, red)
+	_rod(n, Vector3(-0.98, 0.10, 0.555), Vector3(0.98, 0.10, 0.555), 0.022, 0.022, _mat(GOLD, 0.35, 0.8))
+	for q in [[0.62, 0.33, Color(0.78, 0.50, 0.14)], [0.84, 0.44, Color(0.16, 0.30, 0.34)]]:
+		var m := _mat(q[2], 0.95)
+		_rod(n, Vector3(q[0], q[1], -0.42), Vector3(q[0], q[1], 0.42), 0.145, 0.145, m, 10)
+		for z in [-1.0, 1.0]:
+			_rod(n, Vector3(q[0], q[1], 0.42 * z), Vector3(q[0], q[1], 0.49 * z), 0.145, 0.05, m, 10)
+			_gem(n, Vector3(q[0], q[1], 0.50 * z), 0.035, GOLD)
+
+
+## The veena on a low stand, 0.75 m high, under its cloth or bare.
+static func _veena_rest(n: Node3D, covered: bool) -> void:
+	var wood := _mat(Color(0.30, 0.16, 0.08), 0.6)
+	for x in [-0.30, 0.42]:
+		for z in [-0.17, 0.17]:
+			_rod(n, Vector3(x, 0, z * 1.25), Vector3(x, 0.72, z), 0.026, 0.022, wood)
+		_rod(n, Vector3(x, 0.70, -0.21), Vector3(x, 0.70, 0.21), 0.026, 0.026, wood)
+	_rod(n, Vector3(-0.30, 0.30, 0), Vector3(0.42, 0.30, 0), 0.02, 0.02, wood)
+	if not covered:
+		var v := Node3D.new()
+		n.add_child(v)
+		_veena(v)
+		v.rotation.x = -PI / 2
+		v.position = Vector3(-0.30, 0.86, 0)
+		return
+	_body(n, [[Vector3(0.08, 0.50, 0), 0.64, 0.27], [Vector3(0.08, 0.78, 0), 0.60, 0.22], [Vector3(0.03, 0.93, 0), 0.50, 0.15], [Vector3(-0.12, 1.00, 0), 0.24, 0.09], [Vector3(-0.22, 1.02, 0), 0.06, 0.05]], 13, 0.12, 9, _mat(Color(0.36, 0.16, 0.30), 0.95))
+
+
+## A cloth that hangs from the hand that holds it.
+static func _hanging(n: Node3D) -> void:
+	_body(n, [[Vector3(0, 0.02, 0), 0.03, 0.03], [Vector3(0, -0.12, 0.01), 0.09, 0.06], [Vector3(0.01, -0.45, 0.02), 0.16, 0.08], [Vector3(0.0, -0.72, 0.01), 0.20, 0.09]], 9, 0.18, 6, _mat(Color(0.36, 0.16, 0.30), 0.95))
+
+
+## Along +z, its end at the string.
+static func _arrow(n: Node3D) -> void:
+	_rod(n, Vector3.ZERO, Vector3(0, 0, 0.80), 0.006, 0.006, _mat(Color(0.52, 0.36, 0.18)))
+	_rod(n, Vector3(0, 0, 0.80), Vector3(0, 0, 0.88), 0.016, 0.001, _mat(Color(0.62, 0.62, 0.60), 0.3, 0.9), 4)
+	for i in 3:
+		var a := TAU * i / 3.0
+		_rod(n, Vector3(cos(a), sin(a), 0) * 0.012 + Vector3(0, 0, 0.04), Vector3(cos(a), sin(a), 0) * 0.012 + Vector3(0, 0, 0.15), 0.013, 0.004, _mat(Color(0.88, 0.84, 0.74)), 3)
+
+
+## Angada's mace as it lies in the grass, its head towards +z.
+static func _laid_mace(n: Node3D) -> void:
+	var m := PolyArms.make("mace")
+	m.set_meta("dressed", true)
+	n.add_child(m)
+	m.rotation = Vector3(PI / 2, 0, 0)
+	m.position.y = 0.10
+
+
+## A rock with a flat top, so high; half its width and half its depth.
+static func _slab(n: Node3D, high: float, wide: float, deep: float, seed_: int) -> void:
+	_body(n, [[Vector3(0, -0.25, 0), wide * 1.12, deep * 1.18], [Vector3(0, high * 0.45, 0), wide * 1.10, deep * 1.12], [Vector3(0, high * 0.88, 0), wide * 1.04, deep * 1.02], [Vector3(0, high, 0), wide * 0.93, deep * 0.88]], 11, 0.07, seed_, _mat(Color(0.47, 0.44, 0.40), 0.95))

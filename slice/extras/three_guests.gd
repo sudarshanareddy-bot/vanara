@@ -3,7 +3,7 @@ extends SliceExtra
 ## goes his own way through the garden. Followed unseen, from the crowns of the trees, each shows one thing. When all is
 ## seen and said, he can be named.
 ##   "guests": [{"id", "who": whose body, "name", "at": [x, z], "face": degrees, "clip", "way": [[x, z], ...], "there": clip at its end,
-##              "says": [[who, words, secs], ...] when he is spoken to, "named": the same when he is named, "shows": the line on the screen}]
+##              "says": [[who, words, secs], ...] when he is spoken to, "named": the same when he is named (none: a scene shows it), "shows": the line on the screen}]
 ##   "spy": id, "step": the step whose goal follows what is still to do, "proof": facts needed besides, "hint": [who, words]
 ##   "clay": [words of the talk about the clay], said beside the spy once the proof is there
 
@@ -193,6 +193,9 @@ func _ask() -> void:
 			if name_it:
 				_say(g, g.d.named)
 				_caught = g.d.id == d.spy
+				if _caught and _lines.is_empty(): # a scene goes on from here
+					g.node.visible = false
+					finish()
 				_hint = 0.0
 			else:
 				_say(g, d.clay if g.d.id == d.spy and g.heard and lv.story.holds(d.proof) and not d.clay.is_empty() else g.d.says)

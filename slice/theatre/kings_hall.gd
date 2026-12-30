@@ -11,6 +11,7 @@ const WIDE := 7.0
 const TOP := 8.4
 const GAP := Vector2(5.2, 6.4) ## the doorway
 
+var night := false ## before build(): the moon in the doorway, the bowls of fire are all the light
 var env: Environment
 var doors := 1.0
 var slow := 4.0
@@ -185,6 +186,9 @@ float i=floor(p.x/5.0);float f=(fract(p.x/5.0)-0.5)*5.0;float t=-1.0+5.0*h(i);
 float dome=t+(h(i+7.0)>0.45?2.6*sqrt(max(0.0,1.0-f*f/5.0)):0.0)+(abs(f)<0.16?1.5:0.0);
 c=mix(c,vec3(0.15,0.075,0.07),step(p.y,dome));
 ALBEDO=c;}"
+	if night:
+		s.shader.code = s.shader.code.replace("vec3(1.25,0.55,0.20)", "vec3(0.045,0.07,0.13)").replace("vec3(0.42,0.27,0.40)", "vec3(0.010,0.018,0.045)").replace("vec3(1.2,0.62,0.22)", "vec3(0.10,0.13,0.20)") \
+			.replace("vec3(6.0,4.0,2.0)*smoothstep(3.6,3.2,d)", "vec3(1.5,1.7,1.9)*smoothstep(2.0,1.8,d)").replace("vec3(0.55,0.27,0.19)", "vec3(0.030,0.045,0.080)").replace("vec3(0.34,0.17,0.14)", "vec3(0.018,0.026,0.050)").replace("vec3(0.15,0.075,0.07)", "vec3(0.008,0.010,0.020)")
 	sky.material_override = s
 	sky.set_meta("dressed", true)
 	add_child(sky)
@@ -230,6 +234,14 @@ func _air() -> void:
 	env.volumetric_fog_density = 0.0022
 	env.volumetric_fog_albedo = Color(1.0, 0.85, 0.7)
 	env.volumetric_fog_ambient_inject = 0.0
+	if night:
+		_sun.light_color = Color(0.45, 0.58, 1.0)
+		_sun.light_energy = 0.55
+		_glow.light_color = Color(0.40, 0.52, 0.95)
+		_glow.light_energy = 0.25
+		env.background_color = Color(0.02, 0.03, 0.06)
+		env.ambient_light_color = Color(0.34, 0.40, 0.72)
+		env.ambient_light_energy = 0.30
 	env.volumetric_fog_length = 40.0
 
 

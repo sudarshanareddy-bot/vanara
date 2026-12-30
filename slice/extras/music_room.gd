@@ -1,20 +1,21 @@
 extends SliceExtra
 ## A find on the roofs: Tara's music room. Its door is locked, its window is open. Dust lies on everything, but not on the
 ## instrument under the cloth. He lifts the cloth, touches one string, and lays it back as it was.
-## "at": the middle, "y": the roof it stands on
+## "at": the middle, "y": the roof it stands on, "scene": the step that plays it (nothing: with the key, here)
 
 const H := 2.7 ## half its width
 const TALL := 4.0
 
 var held: Array = [] ## its walls and roof, set into the roof below: they do not hang in the air
 var _near := Node3D.new() ## the walls and the roof between him and the picture
+var _own := Node3D.new() ## the instrument that stands here: the scene brings its own
 var _cloth: MeshInstance3D
 var _string := 0
 var _t := 0.0
 
 
 func first() -> Dictionary:
-	return {"y": 0.0}
+	return {"y": 0.0, "scene": ""}
 
 
 func begin() -> void:
@@ -52,6 +53,7 @@ func begin() -> void:
 	bar.begin(Mesh.PRIMITIVE_TRIANGLES)
 	SliceBronze.block(bar, Vector3(c.x, y + 1.45, c.y - H - 0.46), Vector3(1.25, 0.07, 0.05), 0.0, 1.0, 0.02)
 	_mesh(bar.commit(), SliceBronze.bronze())
+	add_child(_own)
 	_veena(Vector3(c.x + 0.7, y + 0.42, c.y + 0.7))
 
 
@@ -79,7 +81,7 @@ func _veena(at: Vector3) -> void:
 	red.albedo_color = Color(0.42, 0.17, 0.08)
 	red.roughness = 0.35
 	for q in [[-0.55, 0.26, 1.0], [0.62, 0.20, 0.8]]:
-		var g := _mesh(SliceBronze.turned([[0.0, 0.0], [0.13, 0.02], [0.23, 0.11], [0.26, 0.22], [0.20, 0.34], [0.09, 0.40], [0.0, 0.41]], 18), red)
+		var g := _mesh(SliceBronze.turned([[0.0, 0.0], [0.13, 0.02], [0.23, 0.11], [0.26, 0.22], [0.20, 0.34], [0.09, 0.40], [0.0, 0.41]], 18), red, _own)
 		g.position = at + Vector3(q[0], 0.0, 0.0)
 		g.scale = Vector3.ONE * q[2]
 	var neck := SurfaceTool.new()
@@ -87,12 +89,12 @@ func _veena(at: Vector3) -> void:
 	SliceBronze.block(neck, at + Vector3(0.05, 0.40, 0), Vector3(0.85, 0.035, 0.06), 0.0, 1.0, 0.02)
 	for i in 14:
 		SliceBronze.block(neck, at + Vector3(-0.35 + i * 0.075, 0.445, 0), Vector3(0.006, 0.012, 0.06), 0.0, 1.3, 0.003)
-	_mesh(neck.commit(), red)
+	_mesh(neck.commit(), red, _own)
 	var strings := SurfaceTool.new()
 	strings.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for i in 5:
 		SliceBronze.block(strings, at + Vector3(0.05, 0.465, -0.04 + i * 0.02), Vector3(0.82, 0.0025, 0.0025), 0.0, 1.0, 0.001)
-	_mesh(strings.commit(), SliceBronze.bronze())
+	_mesh(strings.commit(), SliceBronze.bronze(), _own)
 	var cloth := StandardMaterial3D.new()
 	cloth.albedo_color = Color(0.62, 0.20, 0.24)
 	cloth.roughness = 0.95
@@ -114,7 +116,7 @@ func _veena(at: Vector3) -> void:
 			for v in [[i, j], [i + 1, j], [i + 1, j + 1], [i, j], [i + 1, j + 1], [i, j + 1]]:
 				st.add_vertex(p.call(v[0], v[1]))
 	st.generate_normals()
-	_cloth = _mesh(st.commit(), cloth)
+	_cloth = _mesh(st.commit(), cloth, _own)
 
 
 func tick(dt: float) -> void:
@@ -123,6 +125,12 @@ func tick(dt: float) -> void:
 	var inside := absf(off.x) < H + 0.1 and absf(off.y) < H and absf(h.position.y - d.y) < 3.0
 	_near.visible = not inside
 	_t += dt
+	if d.scene != "":
+		_own.visible = lv.played == null or not lv.played.on
+		if not on and lv.story.holds(["done:" + d.scene]):
+			finish()
+			lv.devotion.keep({"petals": 1})
+		return
 	if _string == 2 and _t > 3.4:
 		_string = 3
 		_cloth.visible = true

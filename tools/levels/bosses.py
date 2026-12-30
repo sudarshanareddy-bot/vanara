@@ -150,7 +150,7 @@ boss("vikarala", "Vikarala, the Breaker of Gates", "He came over the wall to fet
       "rush": rush(1.25, 20, open=2.6, every=8), "wall": wall_climb(3, 14), "fells": {"kind": "fells", "near": 0, "far": 60.0, "every": 9999},
       "drag": {**pull(12, "He drags you towards the pool. Get a pillar between you, or roll away", last=3.0, every=13, open=2.2), "kind": "drag", "near": 0}},
      look={"body": "brute", "right": "club", "left": "", "tall": 4.2, "radius": 1.1, "tints": ["7c5a52"]}, scale=1.5, script="vikarala", pillars=[], mire=4.6, last="The south... will bury you... son of Vali.",
-     lamps=[[-8.5, 3.0], [8.5, 6.5], [0.5, -9.0]], pool=[4.5, 7.5], high=[-1.5, 13.6, 4.4], wall="storm",
+     lamps=[[-8.5, 3.0], [8.5, 6.5], [0.5, -9.0]], pool=[4.5, 7.5], high=[-1.5, 15.0, 3.4], wall="storm",
      about="Ours, a side story, not from Valmiki's Ramayana.")
 G = lambda gift, says, hint, share=0.12: {"share": share, "by": [gift] if isinstance(gift, str) else gift, "secs": 9, "says": says, "hint": hint}
 boss("tenfaced", "The Ten-Faced Guard", "Ravana's last guard. It has one body and ten faces, and every face is a power that he stole. Above the field, the gods are watching.", 5200,
