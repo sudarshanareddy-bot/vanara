@@ -110,6 +110,14 @@ works("shrine", "cs", c(11, -1), held=["ct"])
 works("gong", "g4", c(11, -0.2), **{"with": "g3"}, opens=["moment"])
 L.step("solve", "moment", "The Court of One Moment", 3, "Let the gongs sound together", area=list(C) + [16], entry=list(c(0, -9)), clear=[list(C) + [15]],
        intro="Now he strikes when you strike.", done=("The last bar is free", "Two strokes, and only one sound."))
+# ------------------------------------------------ one court at a time: bronze bars stand round what is not yet his to enter
+def ring(m): s = screen(m); q = [s(-19.2, -14.5), s(19.2, -14.5), s(19.2, 15.3), s(-19.2, 15.3)]; return [list(q[i]) + list(q[(i + 1) % 4]) for i in range(4)]
+
+
+L.extra("twin_bars", "barsG", (-15.6, 33.2), runs=[[-22.6, 31.6, -15.6, 31.6], [-22.6, 31.6, -22.6, 34.2], [-15.6, 31.6, -15.6, 41.2], [-15.6, 41.2, -17.4, 41.2]], when=["done:waiting"], why="This gate stays shut until the first court is solved.")
+L.extra("twin_bars", "barsB", b(14.5, -14.5), runs=ring(B), when=["done:galleries"], why="This gate stays shut until the galleries are passed.")
+L.extra("twin_bars", "barsC", c(-15.3, 15.3), runs=ring(C), when=["done:changing"], why="This gate stays shut until the second court is solved.")
+L.d["keeps"] += [{"id": "changing", "at": list(B)}, {"id": "moment", "at": list(C)}]
 # ------------------------------------------------ the great door
 works("door", "great", (0, 129), yaw=180, bars=["waiting", "galleries", "changing", "moment"], opens=["door"])
 L.fight("guards", "They Come Out of the Rocks", 4, "brute archer warrior archer brute", "Defeat the guards of the door", late=True, intro="They go for whoever is nearer. Let that be him, and come from behind.")
@@ -129,8 +137,15 @@ chapala: And the seven trees?
 angada: I'll tell him tonight.
 """, goal="Speak with Laghu", dx=-1.2, dz=1.2)
 L.extra("twin_grows", "grows", steps=[
-    {"when": ["done:waiting"], "to": 2, "title": "Change places", "says": "Call him once more while he is there, and you stand where he stood."},
-    {"when": ["done:changing"], "to": 3, "title": "One blow, struck by two", "says": "When you strike, he strikes. Wherever he is."}])
+    {"when": ["done:waiting"], "to": 2, "title": "The twin has learned to change places", "says": "Call him a second time while he stands there. Now he does not come back: you and he change places."},
+    {"when": ["done:changing"], "to": 3, "title": "The twin has learned to strike with you", "says": "Whenever you strike, he strikes at the same moment, wherever he stands."}],
+    hints=[
+    {"until": ["extra:aw1"], "near": list(A) + [19], "says": ["The bars sink while somebody stands on the lotus plate. Somebody has to stay there.", "Aim at the lotus plate and send the twin to it. While he stands on it, walk into the open shrine and turn the wheel."]},
+    {"when": ["extra:aw1"], "until": ["done:waiting"], "near": list(A) + [19], "says": ["The second wheel is behind two doors. Each plate opens one of them.", "Stand on the plate in the middle. From there send the twin into the open shrine, onto the plate inside. Then go to the last shrine and turn the wheel."]},
+    {"until": ["extra:bw1"], "near": list(B) + [19], "says": ["A wheel in the open holds its door only for a moment, and a line of light shows which door. Nobody runs that fast, but the twin can stand there already.", "Send the twin to stand before the bars of the shrine at the back. Turn the wheel on the left, then call him a second time: you change places and stand before the open door."]},
+    {"when": ["extra:bw1"], "until": ["extra:cart"], "near": list(B) + [19], "says": ["The cart is too heavy for one. It has two handles.", "Take one handle and send the twin to the other. Pushed to its end, the cart is the step up to the ledge."]},
+    {"when": ["extra:bw1", "extra:cart"], "until": ["done:changing"], "near": list(B) + [19], "says": ["The wheel on the ledge opens the shrine below. The wheel inside that shrine opens the one on the ledge.", "Leave the twin before the bars of the lower shrine. Climb over the cart, turn the wheel on the ledge and change places. Go in, turn the wheel inside, and change places again."]},
+    {"until": ["done:moment"], "near": list(C) + [19], "says": ["Two gongs that belong together must sound in the same moment. When you strike, the twin strikes too.", "Send the twin to stand before one gong. Go to the other gong of the pair and strike it."]}])
 L.card("chyavana", "The Old Man Made Young", "Later tradition", "Rigveda 1.116 and Mahabharata, Vana Parva", "The Ashvins are the healers of the gods, twins who ride out before the dawn. The oldest hymns of India thank them for making the old sage Chyavana young again.\n\nThe Mahabharata tells the story whole: his young wife Sukanya had to tell her husband from the twins, for when they rose from the lake all three looked the same.", "kishkindha", [0.5, 0.5, 0.6], when=["done:waiting"])
 L.d["buildings"] += [["lamp_tower", -9, 14, 0, 1.0], ["lamp_tower", 9, 14, 0, 1.0], ["lion_seated", -5.5, 32, 3.14, 1.0], ["lion_seated", 5.5, 32, 3.14, 1.0], ["pillar_yali", -7, 100, 0, 1.0], ["pillar_yali", 7, 100, 0, 1.0], ["mandapa", 14, 22, -1.57, 0.9]]
 L.ending("The Door Made for Two", "It opens as lightly as a leaf, when two people push.")

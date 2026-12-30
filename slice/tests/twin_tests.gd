@@ -160,6 +160,9 @@ func run(from: Node, level: SliceLevel) -> void:
 			await _do(_m(id))
 		Input.action_release("s_interact")
 		t._check("ashvins" in lv.gifts.have, "the altar lends him the twin")
+	if court == "b":
+		await _barred()
+		return
 	for c in [["1", "waiting", _first], ["g", "galleries", _galleries], ["2", "changing", _second], ["3", "moment", _third], ["4", "guards", _last]]:
 		if court == c[0]:
 			await _ahead(c[1])
@@ -180,6 +183,11 @@ func _first() -> void:
 	await _send(_x("a1").position)
 	await t._frames(50)
 	t._check(_x("as1").on, "the twin holds the plate")
+	t._check(lv.gifts.label() == "Call him back", "the screen says what the button does now: %s" % lv.gifts.label())
+	var gr := _x("grows")
+	gr._stuck = 61.0
+	await t._frames(5)
+	t._check(gr._said == 1, "after a minute without progress he gets a hint")
 	await _change()
 	t._check(not is_instance_valid(lv.gifts.twin), "at his first step he comes back when he is called again")
 	await _send(_x("a1").position)
@@ -356,3 +364,64 @@ func _strike(gong: String) -> void:
 	h.facing = atan2(g.x - h.position.x, g.z - h.position.z)
 	await _press("s_attack")
 	await t._frames(50)
+
+
+## Somebody who goes to a later court first (court=b): its bars keep him out from every side, running and jumping,
+## the screen says why, the twin is not sent through, and when its turn comes the bars sink and the way is free.
+func _barred() -> void:
+	await _ahead("waiting")
+	for c in [["barsC", "moment", "changing"], ["barsB", "changing", "galleries"], ["barsG", "galleries", "waiting"]]:
+		var x := _x(c[0])
+		var m := _m(c[1])
+		var mid := m._at(m.d.area) if c[0] != "barsG" else lv.ground([-19.0, 33.2])
+		var before := x.position + (x.position - mid).normalized() * 8.0
+		before = lv.ground([before.x, before.z])
+		var from: Array = [before]
+		if c[0] != "barsG":
+			for a in 8:
+				from.append(lv.ground([mid.x + sin(a * TAU / 8) * 30.0, mid.z + cos(a * TAU / 8) * 30.0]))
+		var held := true
+		for q: Vector3 in from:
+			await _put(q)
+			for i in 70:
+				_steer(mid)
+				if i % 12 in [0, 3]:
+					Input.action_press("s_jump")
+				else:
+					Input.action_release("s_jump")
+				var was := h.position
+				await t._frames(3)
+				if held and x.crossed(q, h.position) and not x.crossed(q, was):
+					print("    through: %s -> %s, %s, vel %s" % [was, h.position, h.mover.state, h.mover.vel])
+					break
+			Input.action_release("s_jump")
+			_stop()
+			if x.crossed(q, h.position):
+				held = false
+				print("    from %s he came to %s" % [q, h.position])
+		t._check(held, "%s: running and jumping from %d sides, he stays outside" % [c[0], from.size()])
+		await _put(before)
+		lv.hud._toast_line = ""
+		x._told = false
+		await _line(x.position, 2.5)
+		await t._frames(10)
+		t._check(lv.hud._toast_line == x.d.why, "%s: the screen says why it is shut: %s" % [c[0], lv.hud._toast_line])
+		var inside := x.position + (mid - x.position).normalized() * 4.0
+		(lv.gifts as SlicePowers).aim.id = "ashvins"
+		lv.gifts.aim.fixed = inside
+		lv.gifts._plan_ashvins(h)
+		t._check(not lv.gifts.aim.ok, "%s: the twin is not sent through the bars (%s)" % [c[0], lv.gifts.why])
+		lv.gifts.aim.fixed = Vector3.INF
+	for c in [["barsG", "galleries"], ["barsB", "changing"], ["barsC", "moment"]]:
+		var x := _x(c[0])
+		var m := _m(c[1])
+		var mid := m._at(m.d.area) if c[0] != "barsG" else lv.ground([-19.0, 33.2])
+		await _put(lv.ground([0.0, 60.0]))
+		await _ahead(c[1])
+		await t._frames(420)
+		t._check(x.on and not x._move.visible, "%s: its turn has come, the bars are gone" % c[0])
+		var before := x.position + (x.position - mid).normalized() * 6.0
+		await _put(lv.ground([before.x, before.z]))
+		var inside := x.position + (mid - x.position).normalized() * 4.0
+		await _line(inside, 1.2)
+		t._check(_flat(h.position, inside) < 1.5, "%s: he walks in through the gate" % c[0])

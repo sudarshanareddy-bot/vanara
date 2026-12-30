@@ -747,6 +747,10 @@ func _plan_ashvins(h: SliceHero) -> void:
 	if absf(aim.spot.y - h.position.y) > 6.0 or lv.world.water_over(lv.ground([aim.spot.x, aim.spot.z])) > 1.0:
 		aim.ok = false
 		why = "He cannot stand there"
+	for x in lv.extras: # bars that are still shut (extras/twin_bars.gd): nobody is sent through them
+		if x.has_method("crossed") and x.crossed(h.position, aim.spot):
+			aim.ok = false
+			why = "The bars are shut"
 	aim.prey = _round(aim.spot, 9.0)
 
 
@@ -763,6 +767,13 @@ func _cast_ashvins(h: SliceHero) -> bool:
 	_twin_look = 0.35
 	_spared.clear()
 	return false # he comes without a sound: the twin is what they notice
+
+
+## What the button does while the twin stands there: the screen says it beside the god's sign (hud.gd _draw_gift).
+func label() -> String:
+	if now() != "ashvins" or not is_instance_valid(twin):
+		return ""
+	return "Call him back" if lv.plan.d.grown.has("ashvins") and grown("ashvins") < 2 else "Change places"
 
 
 func _change_places(h: SliceHero) -> void:
