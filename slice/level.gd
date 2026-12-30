@@ -2599,6 +2599,7 @@ func _lean_shot(dt: float) -> void:
 		if _shot_way == 3 and _shot_dip <= 0.0:
 			_shot_way = 0
 			_shot_k = 0.0
+			views.settle()
 			hud.fade_to(0.0, SliceViews.DIP * 1.6)
 	if _shot_k <= 0.0:
 		if was > 0.0:
