@@ -211,9 +211,10 @@ func _kindle_all() -> void:
 		q.node.add_child(f)
 		f.position.y = 1.5
 		_flames.append(f)
-	for b in ["DEF-shoulder.L", "DEF-shoulder.R", "DEF-spine.003"]:
-		var f := SliceFx.fire(0.75, b == "DEF-spine.003")
+	for b in ["DEF-upper_arm.L", "DEF-upper_arm.R", "DEF-spine.003"]:
+		var f := SliceFx.fire(1.0, b == "DEF-spine.003")
 		_on_bone(b).add_child(f)
+		f.position = Vector3(0, 0.12, -0.24) if b == "DEF-spine.003" else Vector3(0.12 if b.ends_with("L") else -0.12, 0.16, 0)
 		_flames.append(f)
 	level.audio.play_at("ignite", position, 0.0, 0.8)
 
@@ -228,7 +229,7 @@ func _put_out() -> void:
 
 ## Out of shoulders, back, arms and shins, never across his face or a joint.
 func _grow_thorns() -> void:
-	for q in [["DEF-shoulder.L", 5], ["DEF-shoulder.R", 5], ["DEF-spine.003", 7], ["DEF-forearm.L", 4], ["DEF-forearm.R", 4], ["DEF-shin.L", 3], ["DEF-shin.R", 3]]:
+	for q in [["DEF-upper_arm.L", 5], ["DEF-upper_arm.R", 5], ["DEF-spine.003", 7], ["DEF-forearm.L", 4], ["DEF-forearm.R", 4], ["DEF-shin.L", 3], ["DEF-shin.R", 3]]:
 		var on := _on_bone(q[0])
 		var side := 1.0 if String(q[0]).ends_with(".L") else -1.0
 		var st := SurfaceTool.new()
@@ -237,9 +238,9 @@ func _grow_thorns() -> void:
 		for i in int(q[1]):
 			var back := String(q[0]).begins_with("DEF-spine")
 			var out := (Vector3((i - 3) * 0.28, 0.35 + 0.1 * (i % 3), -1.0) if back else Vector3(side, 0.7 - 0.35 * i, 0.6 * sin(i * 2.1))).normalized()
-			var from := Vector3((i - 3) * 0.05, 0.08 - 0.05 * (i % 3), -0.08) if back else Vector3(0.03 * side, -0.04 * i, 0)
-			var long := 0.30 - 0.03 * (i % 3)
-			SliceMasks._horn(st, [from, from + out * long * 0.5 + Vector3(0, 0.02, 0), from + out * long + Vector3(0, 0.07, 0)], 0.032, Color(0.30, 0.24, 0.13))
+			var from := Vector3((i - 3) * 0.05, 0.10 - 0.06 * (i % 3), -0.10) if back else Vector3(0.04 * side, 0.05 - 0.05 * i, 0)
+			var long := (0.62 if back or "upper_arm" in q[0] else 0.36) - 0.05 * (i % 3) # his armour is thick: they must come out of it
+			SliceMasks._horn(st, [from, from + out * long * 0.5 + Vector3(0, 0.02, 0), from + out * long + Vector3(0, 0.07, 0)], 0.055, Color(0.17, 0.12, 0.09))
 		st.generate_normals()
 		var n := MeshInstance3D.new()
 		n.mesh = st.commit()
@@ -277,6 +278,7 @@ func _become_father() -> void:
 	_gild(meshes)
 	if _masks:
 		_masks.alone = true
+		_masks.scale = Vector3.ONE * 1.25 # no wider than his own head
 		_masks.show_stage(stage)
 	level.gifts.clear()
 	level.audio.set_combat(false)
@@ -303,6 +305,7 @@ static func put_mask(on: Skeleton3D) -> void:
 	up.basis = on.get_bone_global_rest(on.find_bone("DEF-head")).basis.orthonormalized().inverse()
 	var m := SliceMasks.new()
 	m.alone = true
+	m.scale = Vector3.ONE * 1.25
 	up.add_child(m)
 	m.show_stage(9)
 
@@ -320,6 +323,9 @@ func _tenth(dt: float) -> void:
 	_part_t += dt
 	var h: SliceHero = level.hero
 	level.audio.set_combat(false)
+	if _part_ in ["laid", "walks"] and h.arsenal: # the mace lies on the ground, so it is not on his back
+		for m in h.arsenal.models.values():
+			m.visible = false
 	match _part_:
 		"comes":
 			if _part_t > 2.6 and state == "chase":

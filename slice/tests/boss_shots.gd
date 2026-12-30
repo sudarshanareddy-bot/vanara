@@ -594,8 +594,20 @@ func _ten_faces() -> void:
 		var v := lv.boss as SliceTen
 		v._next = ""
 		v.cd = 99.0
+		if "close" in OS.get_cmdline_user_args(): # from the side, near enough to judge bodies and arms
+			var eye := func():
+				if not is_instance_valid(v):
+					return
+				var c: Vector3 = v.global_position.lerp(h.global_position, 0.3) + Vector3(0, 1.9, 0)
+				RenderingServer.camera_set_transform(lv.cam.get_camera_rid(), Transform3D(Basis(), c + Vector3(-5.2, 0.8, -5.6)).looking_at(c, Vector3.UP))
+				RenderingServer.camera_set_perspective(lv.cam.get_camera_rid(), 42.0, 0.05, 900.0)
+			RenderingServer.frame_pre_draw.connect(eye)
+			v.tree_exiting.connect(func(): RenderingServer.frame_pre_draw.disconnect(eye))
+			lv.hud.visible = false
 		await _wait(1.4)
 		v.position = lv.arena.centre
+		if "close" in OS.get_cmdline_user_args():
+			h.mover.pos = v.position + Vector3(0, 0, -3.4)
 		var to := func() -> Vector3: return ((v.position - h.position) * Vector3(1, 0, 1))
 		h.facing = 0.0
 		folder = "face_%02d" % (i + 1)
