@@ -41,6 +41,7 @@ const PICTURE := """
 shader_type spatial;
 render_mode cull_disabled, specular_disabled, skip_vertex_transform;
 #include "res://slice/mood.gdshaderinc"
+#include "res://slice/wind.gdshaderinc"
 uniform sampler2D trees : source_color, filter_linear_mipmap, repeat_disable;
 varying float shade;
 varying float round_;
@@ -53,6 +54,7 @@ void vertex() {
 	way = normalize(way + vec3(0.0001));
 	vec3 side = vec3(way.z, 0.0, -way.x);
 	vec3 w = at + (side * VERTEX.x * (INSTANCE_CUSTOM.z > 0.5 ? 1.0 : -1.0) + vec3(0.0, VERTEX.y, 0.0)) * size;
+	w += crown_sway(w, gust_at(at.xz)) * wind_force() * VERTEX.y * 1.4; // the same wind as in foliage.gdshader
 	VERTEX = (VIEW_MATRIX * vec4(w, 1.0)).xyz;
 	// a crown is round: it takes the light like a ball, not like a board
 	vec3 n = normalize(way * 0.7 + side * (UV.x - 0.5) * 1.8 + vec3(0.0, 1.3 - UV.y * 1.1, 0.0));

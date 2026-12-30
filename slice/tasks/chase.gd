@@ -10,6 +10,9 @@ extends SliceTask
 ## bird: he has taken the shape of a green bird. He flies out of reach from the ground,
 ## so Angada leaps at him, and now and then he swoops low. A blow makes him tumble,
 ## then he shoots up again: no two blows of one combo count.
+## "rests": [numbers of path points]: there he stops, out of breath, "rest" seconds, and looks round on the ground only. Whoever
+## sits in a tree over him can drop on him (one drop ends it); on foot he hears him 9 m off and runs on. He never gets
+## away then: his path is a round, and he begins it again.
 ## ambush: [[number of the path point, kind, x, z], ...]: those who bar the way.
 
 var runner: SliceDemon
@@ -24,10 +27,11 @@ var _smart := 0.0 ## a blow still smarts: he is quick and high
 var _wait := 0.0 ## he has stood at a roof's edge this long, looking back
 var _spring := 0.0 ## until he can leap again
 var _helpers: Array = []
+var _rest := 0.0 ## he still stands and gets his breath back
 
 
 func first() -> Dictionary:
-	return {"goal": "Catch the runner", "kind": "scout", "at": [0, 0], "path": [], "pace": 4.9, "blows": 3, "ambush": [], "bird": false,
+	return {"goal": "Catch the runner", "kind": "scout", "at": [0, 0], "path": [], "pace": 4.9, "blows": 3, "ambush": [], "bird": false, "rests": [], "rest": 6.0,
 		"says": "", "who": "Rakshasa scout", "away": "He got away. Look for him where you first saw him"}
 
 
@@ -43,6 +47,9 @@ func _stand() -> void:
 	runner.beat = []
 	if d.bird:
 		_feathers()
+	if not d.rests.is_empty(): # he still carries his torch: a light that can be followed through the leaves
+		lv.treewatch.lookout(runner)
+		runner.lookout = false
 	_on = false
 	_leg = 0
 	_sprung.clear()
@@ -102,6 +109,9 @@ func tick(dt: float) -> bool:
 	var to: Vector3 = runner.flee_to - runner.position
 	_spring -= dt
 	runner.flee_straight = _roof(_leg) == 2
+	if _rest > 0.0:
+		_resting(dt, far)
+		return true
 	if runner.state == "leap":
 		return true
 	if Vector2(to.x, to.z).length() < 1.1 and (d.bird or absf(to.y) < 1.5):
@@ -111,7 +121,19 @@ func tick(dt: float) -> bool:
 			_wait += dt
 			return true
 		_wait = 0.0
+		if d.rests.any(func(q): return int(q) == _leg):
+			_rest = float(d.rest)
+			runner.stop_action()
+			runner.home = runner.position
+			runner.stand_guard()
+			runner.beat = []
+			runner.strolls = false
+			_look = runner.facing
 		_leg += 1
+		if _leg >= d.path.size() and not d.rests.is_empty():
+			_leg = 0
+		if _rest > 0.0:
+			return true
 		if _leg >= d.path.size():
 			_escape()
 			return true
@@ -136,6 +158,23 @@ func tick(dt: float) -> bool:
 		runner.die((runner.position - h.position).normalized())
 	lv.hud.objective(d.goal) # how far he is stands beside it already
 	return true
+
+
+var _look := 0.0
+
+## Bent over his knees, he looks left and right, never up.
+func _resting(dt: float, far: float) -> void:
+	var h := lv.hero
+	if not h.takedown.is_empty() and h.takedown.d == runner:
+		return
+	_rest -= dt
+	runner.aware = 0.0
+	runner.facing = _look + sin(_rest * 1.3) * 0.7
+	var on_foot: bool = not h.in_crown() and h.position.y < runner.position.y + 2.5
+	if _rest <= 0.0 or on_foot and far < 9.0 or not runner.unaware():
+		_rest = 0.0
+		runner.flee_to = _spot(_leg)
+		runner._set_state("flee")
 
 
 func _flee() -> void:

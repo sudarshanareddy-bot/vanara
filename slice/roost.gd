@@ -97,7 +97,7 @@ static func _tube(st: SurfaceTool, way: Curve3D, r0: float, r1: float, u: float)
 			ring.append([at + n * r * (1.0 + 0.07 * sin(a * 3.0 + k * 9.0)), n, Vector2(float(s) / SIDES, long * k / u * 0.7)])
 		if i > 0:
 			for s in SIDES:
-				for q in [last[s], ring[s + 1], ring[s], last[s], last[s + 1], ring[s + 1]]:
+				for q in [last[s], ring[s], ring[s + 1], last[s], ring[s + 1], last[s + 1]]: # Godot's front is clockwise
 					st.set_normal(q[1])
 					st.set_uv(q[2])
 					st.add_vertex(q[0])
@@ -127,17 +127,17 @@ static func grip(h: SliceHero, firm: float) -> void:
 	var limbs := SliceLimbs.on(h.skel)
 	if p.arms.is_empty(): # the broken end of a bare trunk: both feet close together on it, the hand on its edge
 		var r := clampf(p.limb.rb if p.limb else 0.1, 0.05, 0.2)
-		limbs.aim("foot.L", p.top + sag + b * Vector3(maxf(r * 0.6, 0.06) - 0.07, 0.185, 0.02 - 0.09), firm, b * Vector3(1.0, 0.25, 0.7))
-		limbs.aim("foot.R", p.top + sag + b * Vector3(0.05 - maxf(r * 0.6, 0.06), 0.195, -0.02 - 0.06), firm, b * Vector3(-1.0, 0.25, 0.7))
+		limbs.aim("foot.L", p.top + sag + b * Vector3(maxf(r * 0.6, 0.06) - 0.07, 0.185, 0.02 - 0.09), firm, b * Vector3(0.62, 1.0, 0.55))
+		limbs.aim("foot.R", p.top + sag + b * Vector3(0.05 - maxf(r * 0.6, 0.06), 0.195, -0.02 - 0.06), firm, b * Vector3(-0.62, 1.0, 0.55))
 		if not h.weapon in ["bow", "sling", "tree"]:
 			limbs.aim("hand.L", p.top + sag + b * Vector3(0.02, 0.05, r * 0.7 + 0.06), firm, b * Vector3(1.0, 0.1, -0.4), b * Vector3(0, 0.7, 0.7), b * Vector3(0, -0.7, 0.7), 0.6)
 		return
-	for s in [["foot.L", Vector3(0.23, 0, 0.14), Vector3(0.07, -0.17, 0.09)], ["foot.R", Vector3(-0.21, 0, -0.02), Vector3(-0.05, -0.18, 0.06)]]:
+	for s in [["foot.L", Vector3(0.23, 0, 0.22), Vector3(0.07, -0.17, 0.09)], ["foot.R", Vector3(-0.21, 0, 0.10), Vector3(-0.05, -0.18, 0.06)]]:
 		# the clip has the heels up and the toes spread: only the place is new
 		var at: Vector3 = hold(p, p.top + b * (s[1] as Vector3))[0]
-		limbs.aim(s[0], at + sag + Vector3.UP * 0.015 - b * (s[2] as Vector3), firm, b * Vector3(signf(s[1].x), 0.25, 0.7))
+		limbs.aim(s[0], at + sag + Vector3.UP * 0.015 - b * (s[2] as Vector3), firm, b * Vector3(signf(s[1].x) * 0.62, 1.0, 0.55))
 	if h.weapon in ["bow", "sling", "tree"]:
 		return
 	# fingertips on the bark in front of him, the palm raised: his arm is not longer
-	var on: Vector3 = hold(p, p.top + b * Vector3(0.1, 0, 0.33))[0]
+	var on: Vector3 = hold(p, p.top + b * Vector3(0.06, 0, 0.36))[0]
 	limbs.aim("hand.L", on + sag + Vector3.UP * 0.07, firm, b * Vector3(1.0, 0.1, -0.4), b * Vector3(0, 0.7, 0.7), b * Vector3(0, -0.7, 0.7), 0.3)

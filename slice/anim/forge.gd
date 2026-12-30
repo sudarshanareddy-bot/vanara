@@ -48,6 +48,24 @@ var _mid := Vector3(0, 1.441, -0.03) ## between the shoulders
 var _ball := Vector3(0, 0.015, 0.13) ## the ball of the foot, from the place a foot is given
 var _ankle := Vector3(0, 0.089, -0.15) ## and the ankle, from the ball
 
+## What an arm can do, in degrees: how far an elbow folds, and how high it may stand over the shoulder while
+## the hand hangs below it. Who walks or runs carries his elbows low. Without this a pose with the fist near the
+## shoulder throws the elbow up beside the head, like a broken wing. Checked by tools/arms_check.gd.
+## "upright": over the shoulder as the world sees it, however far he leans (else as his chest sees it).
+const ARMS := {"fold": 140.0, "wing": 10.0, "upright": false}
+const ARMS_GOING := {"fold": 112.0, "wing": -22.0, "upright": true}
+## In the air the free hand reaches out: folded further, his gold guard lies against the armlet and the
+## arm looks broken off (seen in First Feel 2).
+const AIR := ["Leap_Up", "Leap_Fly", "Leap_Fall", "Air_Leap", "Vault_Up", "Vault_Across"]
+const AIR_FOLD := 42.0
+const GOING := ["Bound_Run", "Jog_Fwd", "Walk", "Walk_Formal", "Sprint", "Crouch_Fwd", "Polearm_Run", "Wade", "Arms_Run", "Arms_Walk", "Side_L", "Side_R"]
+
+var arms := ARMS
+## What back, neck and wrists can do, in degrees. Without it a blow that winds itself up turns the chest right round over
+## the hips, and a fist whose shaft points along the forearm breaks at the wrist. Empty: no limits. For whom: "joints" in
+## the LIFE of his file (slice/anim/people); a person needs to be looked at again when he gets it. Checked by tools/joints_check.gd.
+const JOINTS := {"back": 44.0, "neck": 78.0, "wrist": 62.0, "twist": 95.0}
+var joints := {}
 var trunk := {} ## the shape of his chest and belly (slice/anim/trunk.gd): then no empty hand goes into it
 
 var sk: Skeleton3D
@@ -197,9 +215,10 @@ func _same_ground(moments: Array, loop: float) -> Array:
 
 # ------------------------------------------------------------------ one clip
 ## loop: seconds, for a clip that goes round; then the last moment is not repeated.
-## steps: a foot that stands elsewhere in the next moment is lifted on its way there, one after the other.
 ## ground: how deep the weapon may go into the ground.
-func make(moments: Array, loop := 0.0, ground := 0.04, steps_ := false) -> Animation:
+## steps_: a foot that stands elsewhere in the next moment is lifted on its way there, one after the other,
+## if it has at least so many seconds for it (in a blow he drives himself forward over the ground); -1: never.
+func make(moments: Array, loop := 0.0, ground := 0.04, steps_ := -1.0) -> Animation:
 	var ch := _channels(_same_ground(moments, loop), loop)
 	var a := Animation.new()
 	a.length = loop if loop > 0.0 else moments[-1][0]
@@ -229,8 +248,8 @@ func make(moments: Array, loop := 0.0, ground := 0.04, steps_ := false) -> Anima
 			for part in ch[c]:
 				q.append(_through(part, t))
 			v[c] = q
-		if steps_:
-			_step(v, moments, t, loop)
+		if steps_ >= 0.0:
+			_step(v, moments, t, loop, steps_)
 		_live(v, t)
 		_fix = mended[s] if not mended.is_empty() else {}
 		var g := pose(v)
@@ -247,28 +266,12 @@ func make(moments: Array, loop := 0.0, ground := 0.04, steps_ := false) -> Anima
 	return a
 
 
-static func _step(v: Dictionary, moments: Array, t: float, loop: float) -> void:
-	var go := {}
-	for c in ["lf", "rf"]:
-		var had := moments.filter(func(m): return m[1].has(c))
-		for i in had.size() - (0 if loop > 0.0 else 1):
-			var from: float = had[i][0]
-			var to: float = had[i + 1][0] if i + 1 < had.size() else had[0][0] + loop
-			var a: Array = had[i][1][c]
-			var b: Array = had[(i + 1) % had.size()][1][c]
-			var far := Vector2(b[0] - a[0], b[1] - a[1]).length()
-			if t < from or t > to or to - from < 0.01 or far < 0.035 or a[3] > 0.02 or b[3] > 0.02 or a[4] > 60.0 or b[4] > 60.0:
-				continue
-			go[c] = [(t - from) / (to - from), a, b, far]
-	for c in go:
-		var u: float = go[c][0]
-		if go.size() > 1: # never both at once
-			u = clampf(u * 2.0 - (0.0 if c == "lf" else 1.0), 0.0, 1.0)
-		var w := smoothstep(0.0, 1.0, u)
-		for k in 5:
-			v[c][k] = lerpf(go[c][1][k], go[c][2][k], w)
-		v[c][3] += sin(PI * u) * minf(0.4 * go[c][3], 0.07)
-		v[c][4] += sin(PI * minf(u * 1.4, 1.0)) * 10.0
+## The limits for the clip of this name; before make().
+## `cuffed`: whose forearm is in a stiff gold guard up to the elbow (Angada): folded further, it swallows the elbow.
+func limit(clip: String, cuffed := false) -> void:
+	arms = (ARMS_GOING if clip in GOING else ARMS).duplicate()
+	if cuffed:
+		arms.fold = minf(arms.fold, AIR_FOLD if clip in AIR else 104.0)
 
 
 # ------------------------------------------------------------------ out of his own body
@@ -285,6 +288,9 @@ func _rings_of(g: Array[Transform3D]) -> void:
 		q.now = g[sk.find_bone(q.bone)] * (q.rest as Transform3D)
 		q.inv = (q.now as Transform3D).affine_inverse()
 		clear._rings.append(q)
+	if clear._m.has("row"): # Ravana's heads
+		clear._wall = g[sk.find_bone("DEF-head")] * (clear._m.row.rest as Transform3D)
+		clear._wall_inv = clear._wall.affine_inverse()
 
 
 func _lies_in(fist: Vector3, y: Vector3, ground: float) -> float:
@@ -372,6 +378,34 @@ func _mend(ch: Dictionary, length: float, steps: int, round_: bool, ground: floa
 	return soft
 
 
+static func _step(v: Dictionary, moments: Array, t: float, loop: float, least := 0.0) -> void:
+	var go := {}
+	for c in ["lf", "rf"]:
+		var had := moments.filter(func(m): return m[1].has(c))
+		for i in had.size() - (0 if loop > 0.0 else 1):
+			var from: float = had[i][0]
+			var to: float = had[i + 1][0] if i + 1 < had.size() else had[0][0] + loop
+			var a: Array = had[i][1][c] + REST[c].slice(had[i][1][c].size())
+			var b: Array = had[(i + 1) % had.size()][1][c]
+			b = b + REST[c].slice(b.size())
+			var far := Vector2(b[0] - a[0], b[1] - a[1]).length()
+			if t < from or t > to or to - from < maxf(0.01, least) or far < 0.035 or a[3] > 0.02 or b[3] > 0.02 or a[4] > 60.0 or b[4] > 60.0:
+				continue
+			var other: String = "rf" if c == "lf" else "lf"
+			if least > 0.0 and moments.any(func(m): return m[0] >= from - 0.01 and m[0] <= to + 0.01 and m[1].has(other) and m[1][other].size() > 3 and m[1][other][3] > 0.02): # he stands on this one
+				continue
+			go[c] = [(t - from) / (to - from), a, b, far]
+	for c in go:
+		var u: float = go[c][0]
+		if go.size() > 1: # never both at once
+			u = clampf(u * 2.0 - (0.0 if c == "lf" else 1.0), 0.0, 1.0)
+		var w := smoothstep(0.0, 1.0, u)
+		for k in 5:
+			v[c][k] = lerpf(go[c][1][k], go[c][2][k], w)
+		v[c][3] += sin(PI * u) * minf(0.4 * go[c][3], 0.07)
+		v[c][4] += sin(PI * minf(u * 1.4, 1.0)) * 10.0
+
+
 static func _v(a: Array) -> Vector3:
 	return Vector3(a[0], a[1], a[2])
 
@@ -386,9 +420,13 @@ func pose(v: Dictionary) -> Array[Transform3D]:
 	g.resize(sk.get_bone_count())
 	g[0] = _rest[0]
 	var hr := _turn(v.hr[0], v.hr[1], v.hr[2])
-	var cr := _turn(v.cr[0], v.cr[1], v.cr[2])
+	var back: float = v.cr[0] if joints.is_empty() else _soft(v.cr[0], joints.back)
+	var cr := _turn(back, v.cr[1], v.cr[2])
 	var chest := hr * cr
-	var look := _turn(v.look[0], v.look[1], v.look[2])
+	var gaze: float = v.look[0]
+	if not joints.is_empty(): # the head stays behind when the chest goes farther round than a neck does
+		gaze = v.hr[0] + back + _soft(gaze - v.hr[0] - back, joints.neck)
+	var look := _turn(gaze, v.look[1], v.look[2])
 	var part := {
 		"DEF-hips": hr,
 		"DEF-spine.001": hr * Basis(Quaternion.IDENTITY.slerp(cr.get_rotation_quaternion(), 0.30)),
@@ -428,7 +466,9 @@ func pose(v: Dictionary) -> Array[Transform3D]:
 	_arm(g, set_turn, "R", rh, rw, 1.0 - clampf(v.free[0], 0.0, 1.0), re, chest, v.ra)
 	var right := g[sk.find_bone("DEF-hand.R")]
 	var fist_at := _palm(right, "R")
-	_arm(g, set_turn, "L", lh.lerp(fist_at + rw * float(v.on[1]), on), lw if v.lw[4] > 0.0 else rw, maxf(on, clampf(v.lw[4], 0.0, 1.0)), le, chest, v.la)
+	if not joints.is_empty() and v.free[0] <= 0.0: # where his wrist lets the shaft point
+		rw = (right.basis.orthonormalized() * (_grip.R as Basis).inverse()).y.normalized()
+	_arm(g, set_turn, "L", lh.lerp(fist_at + rw * float(v.on[1]), on), lw if v.lw[4] > 0.0 else rw, maxf(on, clampf(v.lw[4], 0.0, 1.0)), le, chest, v.la, on)
 	for s in ["R", "L"]:
 		_leg(g, set_turn, s, v["rf" if s == "R" else "lf"], _v(v["rk" if s == "R" else "lk"]), clampf(v["rt" if s == "R" else "lt"][0], 0.0, 1.0))
 	for i in sk.get_bone_count(): # fingers, toes
@@ -485,7 +525,8 @@ func _palm(hand: Transform3D, s: String) -> Vector3:
 
 
 ## Shoulder, elbow, wrist: the fist arrives at `to` with the shaft along `shaft`.
-func _arm(g: Array[Transform3D], set_turn: Callable, s: String, to: Vector3, shaft: Vector3, holds: float, elbow: Vector3, chest: Basis, aim: Array) -> void:
+## `both`: how much this hand is on the other's shaft; there it must arrive, however far the elbow folds.
+func _arm(g: Array[Transform3D], set_turn: Callable, s: String, to: Vector3, shaft: Vector3, holds: float, elbow: Vector3, chest: Basis, aim: Array, both := 0.0) -> void:
 	var cl := sk.find_bone("DEF-shoulder." + s)
 	var ua := sk.find_bone("DEF-upper_arm." + s)
 	var fa := sk.find_bone("DEF-forearm." + s)
@@ -503,17 +544,22 @@ func _arm(g: Array[Transform3D], set_turn: Callable, s: String, to: Vector3, sha
 	var l1 := _rest[ua].origin.distance_to(_rest[fa].origin)
 	var l2 := _rest[fa].origin.distance_to(_rest[ha].origin)
 	var reach := 0.085 # from the wrist to the middle of the fist
+	var least := sqrt(l1 * l1 + l2 * l2 + 2.0 * l1 * l2 * cos(deg_to_rad(lerpf(arms.fold, maxf(arms.fold, ARMS.fold), both))))
+	var solve := func(w: Vector3) -> Array: # [elbow, wrist]
+		var way := w - a
+		if way.length() < least: # too near for the elbow: past the shoulder a hand goes below it
+			way += chest * Vector3(side * 0.05, -0.20, 0.04) * (1.0 - way.length() / least)
+		var d := clampf(way.length(), least, (l1 + l2) * 0.985)
+		var dir := way.normalized()
+		var along := (l1 * l1 - l2 * l2 + d * d) / (2.0 * d)
+		return [a + dir * along + _elbow(dir, elbow, chest, along, sqrt(maxf(l1 * l1 - along * along, 0.0)), d), a + dir * d]
 	var wrist := to - (to - a).normalized() * reach
 	var elb := a
 	var hand := Basis()
-	for turn in 3: # the fist hangs on the wrist, and the wrist on where the fist must be
-		var way := wrist - a
-		var d := clampf(way.length(), absf(l1 - l2) + 0.03, (l1 + l2) * 0.985)
-		var dir := way.normalized()
-		var out := (elbow - dir * elbow.dot(dir)).normalized()
-		var along := (l1 * l1 - l2 * l2 + d * d) / (2.0 * d)
-		elb = a + dir * along + out * sqrt(maxf(l1 * l1 - along * along, 0.0))
-		wrist = a + dir * d
+	for turn in 3 if joints.is_empty() else 7: # the fist hangs on the wrist, and the wrist on where the fist must be
+		var so_far: Array = solve.call(wrist)
+		elb = so_far[0]
+		wrist = so_far[1]
 		var f := (wrist - elb).normalized()
 		var free := _hinge(f, (elb - a).normalized().cross(f), chest)
 		var free_hand := free * (_rest[fa].basis.orthonormalized().inverse() * _rest[ha].basis.orthonormalized())
@@ -529,7 +575,12 @@ func _arm(g: Array[Transform3D], set_turn: Callable, s: String, to: Vector3, sha
 			var thumb := tips.cross(palm) if s == "R" else palm.cross(tips)
 			var so := Basis(thumb.cross(tips), thumb, tips) * (_grip[s] as Basis)
 			hand = Basis(hand.get_rotation_quaternion().slerp(so.get_rotation_quaternion(), clampf(aim[6], 0.0, 1.0)))
+		if not joints.is_empty():
+			hand = _wrist(free_hand, hand, f)
 		wrist = to - hand * (_rest[ha].basis.orthonormalized().inverse() * (_palm(_rest[ha], s) - _rest[ha].origin))
+	var last: Array = solve.call(wrist)
+	elb = last[0]
+	wrist = last[1]
 	var u := (elb - a).normalized()
 	var f := (wrist - elb).normalized()
 	var x := u.cross(f)
@@ -537,6 +588,9 @@ func _arm(g: Array[Transform3D], set_turn: Callable, s: String, to: Vector3, sha
 		x = -elbow.cross(u)
 	var ub := _hinge(u, x, chest)
 	var fb := _hinge(f, x, chest)
+	if not joints.is_empty(): # the last step moved the forearm a little
+		var hangs := fb * (_rest[fa].basis.orthonormalized().inverse() * _rest[ha].basis.orthonormalized())
+		hand = _wrist(hangs, Basis(hangs.get_rotation_quaternion().slerp(hand.get_rotation_quaternion(), maxf(holds, clampf(aim[6], 0.0, 1.0)))), f)
 	# the forearm takes half the turn of the wrist, as bones do
 	var rel := (fb.inverse() * hand).get_rotation_quaternion() * (_rest[fa].basis.orthonormalized().inverse() * _rest[ha].basis.orthonormalized()).get_rotation_quaternion().inverse()
 	var tw := 2.0 * atan2(rel.y, rel.w)
@@ -545,6 +599,50 @@ func _arm(g: Array[Transform3D], set_turn: Callable, s: String, to: Vector3, sha
 	g[ua] = Transform3D(ub, a)
 	g[fa] = Transform3D(fb, a + u * l1)
 	g[ha] = Transform3D(hand, a + u * l1 + f * l2)
+
+
+## As it is while it is small, and never more than `most`.
+static func _soft(x: float, most: float) -> float:
+	var free := most * 0.6
+	return x if absf(x) <= free else signf(x) * (free + (most - free) * (1.0 - exp(-(absf(x) - free) / (most - free))))
+
+
+## The hand as near to `hand` as its wrist lets it: `hangs` is how it hangs from the forearm by itself, `f` the way of the forearm.
+func _wrist(hangs: Basis, hand: Basis, f: Vector3) -> Basis:
+	var q := (hand.orthonormalized() * hangs.orthonormalized().inverse()).get_rotation_quaternion()
+	var tw := wrapf(2.0 * atan2(Vector3(q.x, q.y, q.z).dot(f), q.w), -PI, PI)
+	var bend := q * Quaternion(f, tw).inverse()
+	if bend.w < 0.0:
+		bend = -bend
+	var much := 2.0 * acos(clampf(bend.w, -1.0, 1.0))
+	if much > 0.001:
+		bend = Quaternion(bend.get_axis(), deg_to_rad(_soft(rad_to_deg(much), joints.wrist)))
+	return Basis(bend * Quaternion(f, deg_to_rad(_soft(rad_to_deg(tw), joints.twist)))) * hangs.orthonormalized()
+
+
+## From the line shoulder to wrist out to the elbow: as asked for, but turned down as far as it must be
+## so that the elbow does not stand over the shoulder. A hand that is raised takes its elbow with it.
+func _elbow(dir: Vector3, asked: Vector3, chest: Basis, along: float, off: float, d: float) -> Vector3:
+	var top_of: Vector3 = Vector3.UP if arms.upright else chest.y
+	var out := (asked - dir * asked.dot(dir)).normalized()
+	var down := dir * top_of.dot(dir) - top_of
+	var raised := smoothstep(-0.05, 0.18, dir.dot(top_of) * d)
+	var top := sin(deg_to_rad(lerpf(arms.wing, 90.0, raised))) * sqrt(along * along + off * off)
+	var high := func(o: Vector3) -> float: return (dir * along + o * off).dot(top_of)
+	if high.call(out) <= top or down.length() < 0.05:
+		return out * off
+	down = down.normalized()
+	var axis := dir
+	var way := out.signed_angle_to(down, axis)
+	var lo := 0.0
+	var hi := 1.0
+	for i in 12:
+		var m := (lo + hi) * 0.5
+		if high.call(out.rotated(axis, way * m)) > top:
+			lo = m
+		else:
+			hi = m
+	return out.rotated(axis, way * hi) * off
 
 
 ## A bone that points along `y` and folds round `x`.

@@ -17,6 +17,7 @@ var coach: SliceCoach
 var chart := SliceChart.new() ## the small map, and the picture for the large one
 var wheel: SliceWheel
 var cures: SliceCureWheel
+var wake_line: Label ## under "fallen": devotion.gd words it by chapter
 var trap_wheel: SliceTrapWheel
 var story_box: VBoxContainer
 var story_kicker: Label
@@ -228,6 +229,7 @@ func _build_death() -> void:
 	line.draw.connect(func(): SliceUi.divider(line, line.size * 0.5, 300.0, SliceUi.GOLD, 10.0))
 	box.add_child(line)
 	var b := SliceUi.label(box, "Rama's name carries you back to the last light", font_body, 27, SliceUi.LEAF_LIT, 5)
+	wake_line = b
 	for l in [a, b]:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	death_box.modulate.a = 0.0
@@ -1026,7 +1028,12 @@ func _draw_gift(at: Vector2) -> void:
 	board.draw_arc(at, 34.0, -PI / 2, -PI / 2 + TAU * minf(k, 0.999), 48, c, 4.0, true)
 	if show_buttons:
 		SliceUi.draw_glyph(board, "s_gift", at + Vector2(28, 28), 19)
-	SliceUi.draw_line(board, at + Vector2(44, -4), SliceGifts.title(g.now()), font_body, 19, Color(SliceUi.IVORY, (0.55 + 0.45 * k) * (1.0 - clampf(_eye * 2.0, 0.0, 1.0))), 5) # the word of the eye stands there too
+	var does: String = g.label() if g.has_method("label") else "" # what the button does this moment, if that is not what its name says
+	var up := Vector2(0, -30.0 * level.limits.alpha) if level.limits else Vector2.ZERO # the strip of moves lies below: the word gives way upward
+	if does != "":
+		SliceUi.draw_line(board, at + up + Vector2(44, -4), does, font_body, 23, Color(SliceUi.GOLD.lightened(0.3), 1.0 - clampf(_eye * 2.0, 0.0, 1.0)), 5)
+		return
+	SliceUi.draw_line(board, at + up + Vector2(44, -4), SliceGifts.title(g.now()), font_body, 19, Color(SliceUi.IVORY, (0.55 + 0.45 * k) * (1.0 - clampf(_eye * 2.0, 0.0, 1.0))), 5) # the word of the eye stands there too
 
 
 func _centre(ci: CanvasItem, t: String, at: Vector2, size: int, col: Color) -> void:

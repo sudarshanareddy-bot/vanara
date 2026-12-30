@@ -90,15 +90,17 @@ func tick(dt: float) -> void:
 			_long = 2.0 * maxf(q.half[0], q.half[1]) if not q.get("half", []).is_empty() else q.get("wide", 0.0) * 2.0 if q.get("wide", 0.0) > 0.0 else lv.plan.half.y * 2.0
 		else:
 			_left = 0.0
-	_t += dt
-	_left -= dt
+	var talks: bool = not lv.story.talk.is_empty() # the box of words stands there, and nobody learns moves while he listens
+	if not talks:
+		_t += dt
+		_left -= dt
 	if _t > SECS[0] and _left > 0.6 and h.position.distance_to(_in) > _long * SHARE:
 		_left = 0.6
 	if m.refused != "":
 		tried(m.refused)
 		m.refused = ""
 	_shake = maxf(0.0, _shake - dt)
-	alpha = move_toward(alpha, 1.0 if _left > 0.0 and not lv.in_scene() else 0.0, dt * 3.0)
+	alpha = move_toward(alpha, 1.0 if _left > 0.0 and not talks and not lv.in_scene() else 0.0, dt * 3.0)
 	if alpha > 0.0 or visible:
 		visible = alpha > 0.0
 		queue_redraw()

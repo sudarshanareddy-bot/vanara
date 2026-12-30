@@ -76,6 +76,7 @@ class Box:
 	var yaw: float
 	var y0: float
 	var y1: float
+	var seat: Perch ## the stem of a tree: it is never climbed, one jump brings him up here
 
 	func local(p: Vector3) -> Vector2:
 		return (Vector2(p.x, p.z) - c).rotated(yaw)
@@ -87,6 +88,24 @@ class Box:
 	func world(v: Vector2, y: float) -> Vector3:
 		var w := c + v.rotated(-yaw)
 		return Vector3(w.x, y, w.y)
+
+	## Does the straight line from a to b go through it?
+	func crosses(a: Vector3, b: Vector3) -> bool:
+		var p := local(a)
+		var q := local(b)
+		var from := 0.0
+		var to := 1.0
+		for k in 3: # the part of the line between each pair of its sides, then between foot and top
+			var u: float = p[k] if k < 2 else a.y - (y0 + y1) * 0.5
+			var w: float = (q[k] if k < 2 else b.y - (y0 + y1) * 0.5) - u
+			var side: float = h[k] if k < 2 else (y1 - y0) * 0.5
+			if absf(w) < 0.0001:
+				if absf(u) > side:
+					return false
+				continue
+			from = maxf(from, minf((-side - u) / w, (side - u) / w))
+			to = minf(to, maxf((-side - u) / w, (side - u) / w))
+		return from <= to
 
 
 var plan: SlicePlan
@@ -103,6 +122,7 @@ var feet: Array = [] ## where buildings stand: SliceBuildings.footings
 var heights := PackedFloat32Array()
 var limbs := {} ## cell -> Array[Limb]
 var boxes: Array[Box] = []
+var raised: Array[Box] = [] ## those of them that Vishvakarma's power has raised: nobody sees through them
 var perches: Array[Perch] = []
 var _perches := {} ## square of PERCH_CELL metres -> its perches
 var ring_c := Vector2.ZERO ## Vikata's ring of smoke, only during his fight
@@ -1183,6 +1203,9 @@ func way(a: Vector3, b: Vector3) -> PackedVector3Array:
 ## Can an eye at a see the point b?
 func sees(a: Vector3, b: Vector3) -> bool:
 	var v := b - a
+	for r in raised:
+		if r.crosses(a, b):
+			return false
 	var far := Vector2(v.x, v.z).length()
 	var n := int(far * SQ)
 	for i in range(1, n):

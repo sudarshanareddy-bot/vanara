@@ -255,7 +255,7 @@ func _clash(d: SliceDemon) -> void:
 	SliceFx.burst(lv, h.global_position + Vector3(0, 0.1, 0), "dust", Vector3.UP, 0.7)
 	lv.hitstop(0.15 if clean else 0.09)
 	lv.slow_motion(0.42 if clean else 0.2, 0.35 if clean else 0.55)
-	if lv.shake_enabled: # no lv.kick(): that shakes the pad as well, and the parry has a feel of its own
+	if lv.shake_enabled and not SliceViews.calm: # no lv.kick(): that shakes the pad as well, and the parry has a feel of its own
 		lv._kick += Vector3(randf_range(-1, 1), randf_range(-0.5, 0.5), randf_range(-1, 1)).normalized() * (0.34 if clean else 0.2)
 	_feel()
 	if clean:

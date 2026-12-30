@@ -25,7 +25,7 @@ const ACTIONS := [
 	["s_shield", "Rama Nama shield", "k:82", "b:13", true],
 	["s_ally", "Call companions", "k:71", "b:12", true],
 	["s_gift", "Use or aim the god's gift", "k:88", "a:4+", true],
-	["s_heal", "Medicine", "k:70", "b:2", true],
+	["s_heal", "Medicine. Hold: meditate", "k:70", "b:2", true],
 	["s_crouch", "Crouch", "k:4194326", "b:7", true],
 	["s_call", "Koel call", "k:86", "b:12", true],
 	["s_wheel", "Next weapon, or the wheel", "k:4194306", "b:14", true],
@@ -60,6 +60,19 @@ const HELD := {"s_bag": "s_map"}
 const LONG := 0.3 ## seconds after which a press of such a button counts as held
 const ALWAYS := {"s_up": KEY_UP, "s_down": KEY_DOWN, "s_left": KEY_LEFT, "s_right": KEY_RIGHT} ## the arrow keys always move him too
 
+## Ready-made layouts to choose from: only what differs from the table above.
+## The player may change any of them, and each keeps its own changes (own).
+const LAYOUTS := {
+	"kb": [{"name": "Standard"}, {"name": "Keys strike", "s_attack": "k:74", "s_heavy": "k:75", "s_parry": "k:76"}, {"name": "My own"}],
+	"pad": [
+		{"name": "Standard"},
+		{"name": "Face buttons strike", "s_attack": "b:2", "s_heavy": "b:3", "s_interact": "b:10", "s_heal": "a:5+"},
+		{"name": "Triggers strike", "s_attack": "a:5+", "s_heavy": "b:10", "s_parry": "a:4+", "s_gift": "b:9"},
+		{"name": "My own"},
+	],
+}
+const NOT_OURS := {"k:4194339": "F8 is for writing notes."} ## keys that belong to something else (notes.gd)
+
 static var pad := false ## is he played with a gamepad just now?
 static var style := "xbox" ## xbox or ps: how the pad's buttons look
 static var low := false ## is he crouching? (set by the hero)
@@ -67,7 +80,10 @@ static var aloft := false ## on a tree, hanging or in the air? (set by the hero)
 static var idle := {} ## a crouched move there is nothing to do with just now: its button keeps the standing one
 static var dead_zone := 0.2 ## how far a stick must lean before it counts
 static var strength := 0.75 ## of all that the hands feel; 0: nothing
-static var custom := {} ## "s_jump/kb" -> binding, only what the player changed
+static var slot := {"kb": 0, "pad": 0} ## the layouts in use
+static var own := {} ## "pad1" -> {"s_jump": "b:0"}: what the player changed in each layout
+static var aim_speed := 1.0 ## of the right stick, moving the spot of a god's power
+static var aim_up := 1.0 ## -1: the right stick looks and aims the other way up and down
 
 
 static func standard(action: String, on_pad: bool) -> String:
@@ -80,12 +96,26 @@ static func standard(action: String, on_pad: bool) -> String:
 static func title(action: String) -> String:
 	for a in ACTIONS:
 		if a[0] == action:
-			return a[1]
+			return SliceDevotion.plain(a[1])
 	return ""
 
 
 static func bound(action: String, on_pad: bool) -> String:
-	return custom.get(action + ("/pad" if on_pad else "/kb"), standard(action, on_pad))
+	var mine: Dictionary = own.get(_slot_key(on_pad), {})
+	if mine.has(action):
+		return mine[action]
+	var kind := "pad" if on_pad else "kb"
+	return LAYOUTS[kind][slot[kind]].get(action, standard(action, on_pad))
+
+
+static func _slot_key(on_pad: bool) -> String:
+	var kind := "pad" if on_pad else "kb"
+	return "%s%d" % [kind, slot[kind]]
+
+
+## The right stick for looking about and for moving a spot, turned over if the player wants it so.
+static func look_stick() -> Vector2:
+	return Input.get_vector("s_aim_left", "s_aim_right", "s_aim_up", "s_aim_down") * Vector2(1.0, aim_up)
 
 
 static func setup() -> void:
@@ -100,7 +130,7 @@ static func setup() -> void:
 				InputMap.action_add_event(a[0], e)
 		if ALWAYS.has(a[0]):
 			InputMap.action_add_event(a[0], to_event("k:%d" % ALWAYS[a[0]]))
-	if not custom.has("s_parry/kb"): # the thumb button of a mouse that has one
+	if bound("s_parry", false) == standard("s_parry", false) and not ACTIONS.any(func(a): return bound(a[0], false) == "m:8"): # the thumb button of a mouse that has one
 		InputMap.action_add_event("s_parry", to_event("m:8"))
 	# Godot's own menus know the D-pad but not A and B
 	for q in [["ui_accept", "b:0"], ["ui_cancel", "b:1"]]:
@@ -152,34 +182,88 @@ static func from_event(ev: InputEvent, on_pad: bool) -> String:
 	return ""
 
 
+## What giving an action this button would mean: {"no": why it cannot be} or
+## {"moves": {action: its new button}, "with": [the actions it changes places with]}.
+## Moves that share the old button come along when they could not stay beside the one that takes it.
+static func plan(action: String, code: String, on_pad: bool) -> Dictionary:
+	var old := bound(action, on_pad)
+	if code == old:
+		return {"moves": {}, "with": []}
+	if code.begins_with("k:") and int(code.substr(2)) in ALWAYS.values():
+		return {"no": "The arrow keys always move him."}
+	if NOT_OURS.has(code):
+		return {"no": NOT_OURS[code]}
+	var moves := {action: code}
+	var others := []
+	for a in ACTIONS:
+		if a[0] == action or bound(a[0], on_pad) != code or on_pad and may_share(action, a[0]):
+			continue
+		if not a[4]:
+			return {"no": "That one is always for %s." % (a[1].to_lower() if a[1] != "" else "looking and aiming")}
+		if old == "":
+			return {"no": "%s would be left with no button." % a[1]}
+		others.append(a[0])
+		moves[a[0]] = old
+	for a in ACTIONS:
+		if a[4] and not moves.has(a[0]) and old != "" and bound(a[0], on_pad) == old and others.any(func(o): return not (on_pad and may_share(o, a[0]))):
+			moves[a[0]] = code
+	return {"moves": moves, "with": others}
+
+
 ## Gives an action a new button. If another action had it, the two change
 ## places, so that nothing is ever left without a button.
 ## Returns the action that had to move, or "" if none did, or "no" if that
 ## button is spoken for.
 static func rebind(action: String, code: String, on_pad: bool) -> String:
-	var tail := "/pad" if on_pad else "/kb"
-	var old := bound(action, on_pad)
-	if code == old:
-		return ""
-	if code.begins_with("k:") and int(code.substr(2)) in ALWAYS.values():
+	var p := plan(action, code, on_pad)
+	if p.has("no"):
 		return "no"
-	var moved := ""
-	for a in ACTIONS:
-		if on_pad and may_share(action, a[0]):
-			continue # one standing, one crouched (and so on): they may share
-		if a[0] != action and bound(a[0], on_pad) == code:
-			if not a[4] or old == "": # it would be left with nothing
-				return "no"
-			custom[a[0] + tail] = old
-			moved = a[0]
-	custom[action + tail] = code
+	var k := _slot_key(on_pad)
+	if not own.has(k):
+		own[k] = {}
+	own[k].merge(p.moves, true)
 	setup()
-	return moved
+	return "" if p.with.is_empty() else p.with[0]
 
 
+## Everything as the game came, in every layout.
 static func reset() -> void:
-	custom.clear()
+	own.clear()
+	slot = {"kb": 0, "pad": 0}
 	setup()
+
+
+## The two layouts in use get their first buttons back; the others keep theirs.
+static func restore() -> void:
+	for on_pad in [false, true]:
+		own.erase(_slot_key(on_pad))
+	setup()
+
+
+static func choose(n: int, on_pad: bool) -> void:
+	slot["pad" if on_pad else "kb"] = n
+	setup()
+
+
+## What the settings file keeps, and back from it. "before" is what older versions kept.
+static func to_keep() -> Dictionary:
+	return {"slot": slot, "own": own}
+
+
+static func take_back(kept: Dictionary, before := {}) -> void:
+	slot = {"kb": 0, "pad": 0}
+	own = {}
+	for k in slot:
+		slot[k] = clampi(int(kept.get("slot", {}).get(k, 0)), 0, LAYOUTS[k].size() - 1)
+	own = kept.get("own", {}).duplicate(true)
+	if kept.is_empty():
+		for q in before: # "s_jump/kb"
+			var kind: String = q.get_slice("/", 1)
+			slot[kind] = LAYOUTS[kind].size() - 1
+			var k := "%s%d" % [kind, slot[kind]]
+			if not own.has(k):
+				own[k] = {}
+			own[k][q.get_slice("/", 0)] = before[q]
 
 
 ## Was this action pressed by this very event? A stick or trigger sends many

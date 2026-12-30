@@ -18,14 +18,34 @@ func _ready() -> void:
 	await get_tree().process_frame
 	var lv: SliceLevel = main.level
 	var only := OS.get_cmdline_user_args()
+	if "watch" in only: # which parts of the level take too long in script
+		load("res://slice/tests/speed_watch.gd").on(lv)
 	if "part=fight" in only:
 		await main._begin()
 		await _frames(5)
 		await load("res://slice/tests/fight_tests.gd").new().run(self, lv)
 		return _done()
+	if "part=speed" in only: # with level=<id>
+		await main._begin()
+		await _frames(5)
+		await load("res://slice/tests/speed_tests.gd").new().run(self, lv)
+		return _done()
+	if "part=arms" in only:
+		await main._begin()
+		await _frames(5)
+		await load("res://slice/tests/arms_tests.gd").new().run(self, lv)
+		return _done()
 	if "part=drops" in only:
 		await main._begin()
 		await load("res://slice/tests/drop_tests.gd").new().run(self, lv)
+		return _done()
+	if "part=trunks" in only:
+		await main._begin()
+		load("res://slice/tests/trunk_tests.gd").new().run(self, lv)
+		return _done()
+	if "part=sight" in only:
+		await main._begin()
+		load("res://slice/tests/sight_tests.gd").new().run(self, lv)
 		return _done()
 	if "part=crowns" in only:
 		await main._begin()
@@ -96,6 +116,11 @@ func _ready() -> void:
 	if "part=look" in only:
 		await load("res://slice/tests/look_tests.gd").new().run(self, lv)
 		return
+	if "part=camera" in only: # with level=<id>: every move of the picture while a robot plays it
+		await main._begin()
+		await _frames(5)
+		await load("res://slice/tests/camera_tests.gd").new().run(self, lv)
+		return _done()
 	if "part=views" in only:
 		await load("res://slice/tests/views_tests.gd").new().run(self, lv)
 		return
@@ -111,11 +136,21 @@ func _ready() -> void:
 	if "part=falling" in only:
 		await load("res://slice/tests/falling_tests.gd").new().run(self, lv)
 		return
+	if "part=ocean" in only: # Saagara's three steps, chapter 8
+		await load("res://slice/tests/ocean_tests.gd").new().run(self, lv)
+		return
 	if "part=beasts" in only:
 		await load("res://slice/tests/beasts_tests.gd").new().run(self, lv)
 		return
 	if "part=helpers" in only:
 		await load("res://slice/tests/helper_tests.gd").new().run(self, lv)
+		return _done()
+	if "part=music" in only: # best also with level=c5_65_court
+		await load("res://slice/tests/music_tests.gd").new().run(self, lv)
+		return _done()
+	if "part=stone" in only:
+		await main._begin()
+		await load("res://slice/tests/stone_tests.gd").new().run(self, lv)
 		return _done()
 	if "part=zoom" in only:
 		await load("res://slice/tests/zoom_tests.gd").new().run(self, lv)
@@ -139,10 +174,18 @@ func _ready() -> void:
 			await PartsTests.run(self, lv)
 		_done()
 		return
+	if "part=thrown" in only:
+		await main._begin()
+		await ThrownTests.run(self, lv)
+		_done()
+		return
 	if "part=mountain" in only:
 		await main._begin()
 		await MountainTests.run(self, lv)
 		_done()
+		return
+	if "part=golden" in only: # chapter 6, the small sun: level=test_small_sun and the levels rw_c2_25 to rw_c2_27
+		await load("res://slice/tests/golden_tests.gd").new().run(self, lv)
 		return
 	if "part=fires" in only: # with level=test_fires
 		await main._begin()
@@ -216,6 +259,10 @@ func _ready() -> void:
 		await main._begin()
 		await _frames(5)
 		await load("res://slice/tests/walk_tests.gd").new().run(self, lv)
+		return _done()
+	if "part=pace" in only: # with level=<id>: what happens, second by second
+		await main._begin()
+		await load("res://slice/tests/pace_tests.gd").new().run(self, lv)
 		return _done()
 	if "part=blows" in only: # with level=<id>: a monkey at the buttons, and is anything where nothing can be?
 		await main._begin()

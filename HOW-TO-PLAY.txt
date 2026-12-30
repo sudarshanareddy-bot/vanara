@@ -1,44 +1,59 @@
-VANARA - CONTROLS
-=================
+VANARA - HOW TO PLAY
+====================
 
-MOVE
-  WASD or arrow keys, a gamepad stick, or hold the RIGHT mouse button
-  to walk toward the pointer. 360-degree movement.
+                        Keyboard and mouse      Xbox controller
+MOVE                    W A S D or arrows       Left stick
+LOOK, AIM               Mouse                   Right stick
+JUMP                    Space                   A
+                        Press again in the air to jump twice.
+DODGE, LET GO           Shift                   B
+LIGHT ATTACK            Left click              RB
+HEAVY ATTACK            Right click             RT
+                        Hold it for a stronger blow.
+PARRY                   Z or side mouse button  LB
+                        Press just before the blow lands. Hold to block.
+USE, TALK, FINISH       E                       Y
+MEDICINE                F                       X (hold and point to choose)
+MEDITATE                Hold F                  Hold X
+                        He sits down. In a quiet moment health and focus fill.
+CROUCH                  Ctrl                    Press the left stick
+LOCK ON AN ENEMY        -                       Press the right stick
+GOD'S POWER             X (hold to aim)         LT (hold to aim)
+BHAKTI WAVE             Q                       D-pad up
+RAMA NAMA SHIELD        R                       D-pad left
+CALL COMPANIONS         G                       D-pad down
+NEXT WEAPON             Tab or mouse wheel      D-pad right
+SATCHEL                 B                       Hold Back
+MAP                     M                       Back
+LIST OF MOVES           H                       -
+PAUSE, SETTINGS         Esc                     Start
+FEEDBACK NOTE           F8                      -
+                        Stops the game: say Good, Bad, Broken or Idea, with a picture.
+PICTURE AT ONCE         F9                      -
+                        Saves a picture and the place without stopping the game.
+                        Both go into the folder "feedback" beside the game.
 
-JUMP            Space (gamepad A). Press again in the air to double jump.
-TAIL SWING      Jump next to a swing branch.
-HIDE IN A TREE  Jump into a tree. Enemies lose track of you.
-                Attack while hidden to pounce. Move to climb down.
-ATTACK          J or left click (gamepad X). Uses the weapon in your hand:
-                maces and clubs do a three-hit combo (third hit heavy);
-                the sling and bow shoot where the mouse points (keyboard
-                and gamepad: where Angada faces).
-SWITCH WEAPON   R / F or the mouse wheel (gamepad D-pad left/right).
-                The weapon bar is at the bottom right; crafted weapons
-                appear there.
-GROUND SLAM     Attack while high in the air.
-DODGE ROLL      Shift or K (gamepad B).
-USE             E (gamepad Y): talk, shake/gather trees, pick up stones,
-                light diyas (checkpoints), chant at sacred rocks,
-                spare an enemy who surrenders.
-THROW           Attack while carrying a stone.
-POWERS          Q (gamepad RB) to use, Tab (LB) to switch.
-MEDICINES       1 Banyan sap (heals slowly), 2 Neem paste (cures poison),
-                3 Sal resin (smoke hides you).
-CRAFT           C or E at a workbench.
-PAUSE           Esc or P (gamepad Start). Options (volume, full screen,
-                screen shake) are in the pause menu and on the main menu.
-LEVEL EDITOR    F2.
+TREES
+  Run at a tree and jump. One jump and he is up; trunks are not climbed.
+  Jump again to leap on to the next tree.
+  C (or press the left stick) lets him hang by his tail.
+  When a guard who has not seen you is right underneath, a red lotus marks
+  him: press E (controller Y) or attack, and he drops on him. Press jump right after to get back up.
+  Hard blows and archers can knock him out of the tree.
 
-TERRAIN
-  Mud slopes are slides: steer left and right.
-  Walk toward water and Angada leaps to the next river stone.
-  Vines climb up to high ground.
-  Cliffs block the way.
+NEW IN FIRST FEEL 4
+  Meditation: hold the medicine button without pointing. A gold Om shines
+  over him. A blow ends it. Resting at a lit lamp seats him too.
+  Nights are dark now. Fires light them and throw moving shadows.
+  The Hall of Two Doors: one court at a time, behind bronze bars. Gold lines
+  lead from each plate or wheel to its door. A hint comes after a minute.
+  The people of the story have their remade bodies; leaves are soft and move.
 
-BHAKTI (DEVOTION)
-  Light diyas, pray under the peepal, chant at sacred rocks, find lore
-  scrolls and spare enemies who surrender. Striking a foe who has
-  surrendered costs Bhakti. Bhakti levels give extra health and powers
-  (level 2: Rama Nama shield, 3: Kama-rupa, 5: Indra's thunder).
-  Missions also unlock powers (Uprooted tree after Chapter 1, and more).
+THE PLAYGROUND ("Powers playground" in the main menu)
+  1 to 9   choose a god's power
+  T        go where that power can be tried
+  G        go to the camp under the trees
+  Y        fight the boss
+
+You can change keys and buttons, and how strongly the controller shakes,
+in Settings.

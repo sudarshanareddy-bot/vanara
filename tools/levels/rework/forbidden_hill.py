@@ -11,16 +11,22 @@ RIDGE = [[34, 262, 72, 12], [18, 260.5, 72, 7], [-6, 260.5, 72, 7]]
 OFF = ["camp:boss"]
 
 
-trees = tree_road(LOW[1:4])
-fell = [["k_mango", 27, 56, 8.5], ["k_peepal", 35, 53, 10], ["k_mango", 43, 58, 8.5], ["k_mango", 30, 66, 8], ["k_peepal", 39, 68, 10], ["k_mango", 24, 63, 8]]
-trees = away(away(trees, [f[1:3] for f in fell], 7), [(34, 62)], 9)
-trees += away(tree_road(MID[:3]), [(84, 131), (74, 131), (94, 131), (84, 122), (76, 122), (92, 122)], 9)
+# the hunt: a round under the crowns, and trees over every place where the runner stops for breath
+HUNT = [["k_peepal", -1, 22.5, 9], ["k_mango", 17, 24, 9], ["k_mango", 18, 32, 9], ["k_banyan", 26, 25, 9.5], ["k_mango", 28, 35, 9], ["k_peepal", 39.5, 36, 9.5],
+        ["k_mango", 36, 44, 9], ["k_mango", 27, 46, 9], ["k_mango", 21, 39, 8.5], ["k_mango", 17, 48, 9], ["k_mango", 9, 44, 9], ["k_mango", 8, 35, 8.5], ["k_banyan", 4, 28, 9]]
+ROUND = [[9, 21], [15.5, 30.2], [25, 31], [36.2, 41.2], [26.2, 44], [10.6, 42], [4.5, 33]]
+OUT = [["k_banyan", 60.5, 99.5, 17], ["k_peepal", 51, 96, 8.5]] # out of the gorge again, for whoever fell off the bones
+trees = []
+# none of them between the camera (south-west, above) and the path: tools/check.sh sight:rw_forbidden_hill
+fell = [["k_mango", 23, 57, 8.5], ["k_mango", 43, 58, 8.5], ["k_mango", 30, 66, 8], ["k_mango", 41.5, 66, 9], ["k_mango", 24, 63, 8]]
+trees += HUNT + [["k_peepal", 47, 67, 9]]
+trees += away(away(tree_road(MID[:3]), [(84, 131), (74, 131), (94, 131), (84, 122), (76, 122), (92, 122)], 9), [(73, 112)], 2) # the last one hid the scout at the end of the bones
 burn = []
 for i, (x, z, dx, dz, w) in enumerate(along(MID[2:], 8.0)):
-    s = 2.6 if i % 2 else -2.6
+    s = -3.2 # all on the far side of the pass: on the near side they hid him and the scouts from the camera
     burn.append(["k_mango", round(x - dz * s, 1), round(z + dx * s, 1), 8.0])
 burn = [b for b in burn if b[2] < 178 or abs(b[1] - 46) > 22]
-court = [["k_banyan", 46, 229, 9.5]] + [["k_mango", round(46 + 11.5 * math.cos(a), 1), round(229 + 11.5 * math.sin(a), 1), 8.0] for a in [i * math.tau / 8 + math.tau / 16 for i in range(8)]]
+court = [["k_banyan", 46, 229, 9.5]] + [["k_mango", round(46 + 11.5 * math.cos(a), 1), round(229 + 11.5 * math.sin(a), 1), 8.0] for a in [i * math.tau / 8 + math.tau / 16 for i in (0, 1, 2, 3, 4, 4.5, 6, 7)]] # the sixth stands aside: it stood before the way in
 
 def spout(s, side):
     """A stone lion beside the pass, s metres up it."""
@@ -44,7 +50,7 @@ d = {
     "source": "Valmiki's Ramayana, Kishkindha Kanda 6, 11 and 12, and a side story", "goal": "Climb the hill",
     "seed": 106, "mix": False, "realm": "hills", "land_look": {"water": "none"}, "start": [0, -4],
     "land": {"middle": [40, 134], "half": [72, 154]},
-    "sky": {"time": "before_dawn", "weather": "mist", "changes": [{"after": "cutters", "time": "first_light", "weather": "mist"}, {"after": "pass", "time": "sunrise", "weather": "clear"}]},
+    "sky": {"time": "before_dawn", "weather": "mist", "changes": [{"after": "meet", "time": "first_light", "weather": "clear"}, {"after": "pass", "time": "sunrise", "weather": "clear"}]},
     "trail": trail(LOW, MID, TOP),
     "country": {"hills": 1.0},
     "mounts": [{**m, "slick": True, "until": OFF} for m in (
@@ -64,15 +70,17 @@ d = {
     "extras": [
         {"do": "grove", "id": "sala", "trees": TREES},
         {"do": "stage_things", "id": "peak_things", "things": THINGS},
-        {"do": "stone_feet", "id": "curse", "until": OFF},
-        {"do": "grove", "id": "camp_trees", "trees": fell, "axes": ["cutters"]},
+        {"do": "stone_feet", "id": "curse", "until": OFF, "free": [[1, -4, 15]]},
+        {"do": "grove", "id": "camp_trees", "trees": fell, "axes": ["cutters", "axe_men"]},
+        {"do": "grove", "id": "way_out", "trees": OUT, "when": ["done:cutters"]},
+        {"do": "grove", "id": "first_tree", "trees": [["k_peepal", 13.5, 15, 11]], "drops": [[0, 5.5, -1, 0.1]]},
         {"do": "pilgrim_steps", "id": "camp_steps", "way": [[39.5, 71.5], [46.5, 82.8], [53.5, 92.5]]},
-        {"do": "bones", "id": "bones", "from": [55, 94], "to": [70, 112], "skull": [66, 97]},
+        {"do": "bones", "id": "bones", "from": [55, 94], "to": [70, 112], "skull": [66, 97], "loose": [2, 3, 4, 6, 7, 8, 10, 11]},
         {"do": "stepwell", "id": "well", "at": [84, 131], "opens": ["water"]},
         {"do": "grove", "id": "pass_trees", "trees": burn},
         {"do": "fire_climb", "id": "fire", "way": [w[:2] for w in MID[2:]], "wide": 6, "grove": "pass_trees", "lighters": ["pass"], "spouts": [spout(20, 5.2), spout(40, -5.4)], "says": "They have set the pass on fire"},
         {"do": "gate_tower", "id": "tower", "at": [46, 204], "low": 46, "throws": 4.2, "ledges": [
-            [-6, 1, 2.0, ""], [0, 2, 1.7, "cracked"], [6, 3, 2.0, ""], [0.5, 4, 1.0, "head"], [-5, 5, 1.6, "cracked"], [-9.0, 5, 1.8, ""], [3.4, 6, 6.6, ""], [10.0, 4, 1.0, ""]]},
+            [-6, 1, 2.0, ""], [0, 2, 1.7, "cracked"], [6, 3, 2.0, ""], [0.5, 4, 1.0, "head"], [-5, 5, 1.6, "cracked"], [-9.2, 5, 1.8, ""], [3.4, 6, 6.6, ""], [10.0, 4, 1.0, ""]]},
         {"do": "find", "id": "swing", "at": [12.5, 33], "yaw": 40, "what": "swing", "tip": "Touch the swing", "near": 2.6, "says": "People lived here. Where did they all go?", "gives": {"petals": 1}},
         {"do": "find", "id": "small_mace", "at": [36, 203.1], "up": 59.32, "what": "mace", "smoke": True, "tip": "Pick it up", "tells": "He puts it back exactly where it lay", "gives": {"dive": 0.25}},
         {"do": "altar", "id": "altar", "at": [46, 216.5], "roots": [46, 227], "far": 17, "opens": ["washed"], "needs": ["done:water"], "says": "There. That's all I can do."},
@@ -81,30 +89,38 @@ d = {
     "pieces": [{"kind": "gate", "id": "stockade", "at": [46.5, 82.8], "yaw": 34, "wide": 9, "tall": 7, "when": ["done:cutters"], "keeps": [53, 92]}],
     "courts": [[46, 226, 14, 15]],
     "buildings": [["pillar_tall", 4.2, 2.6, 0.5, 1.0, {"high": 3.2, "stone": "granite"}]],
-    "views": [{"at": [1, 6], "half": [7, 9], "yaw": 20, "look": "behind", "shows": 16},
+    "views": [{"at": [1, 4], "half": [8, 12], "yaw": 20, "look": "behind", "shows": 16},
         {"at": [34, 258], "half": [10, 9], "yaw": 200, "look": "behind", "shows": 18},
         {"at": [84, 131], "half": [15, 3], "yaw": 0, "look": "stage", "shows": 30, "tall": 20, "cut": True, "ends": 6},
         {"at": [46, 203.1], "half": [13, 2.4], "yaw": 0, "look": "stage", "shows": 26, "tall": 25, "ends": 13, "between": [40, 65.7]}],
-    "boss": {"file": "feller", "at": [46, 229], "ring": 14.5, "wake": 14, "burnt": 0, "lamp": "court", "goal": "Defeat the Tree-Feller", "helpers": 2, "when": ["extra:altar"], "calls": "Two warriors come through the gate", "calls_none": ""},
-    "lamps": [{"id": "foot", "name": "The Border Stone", "at": [3, -2], "wake": [1, -3]}, {"id": "well", "name": "The Stepwell", "at": [77, 121], "wake": [79, 120]}, {"id": "tower", "name": "The Gate Tower", "at": [52, 198], "wake": [50, 197]}, {"id": "court", "name": "The Altar", "at": [37, 214], "wake": [39, 213]}],
+    "boss": {"takes": 150, "file": "feller", "leafy": True, "at": [46, 229], "ring": 14.5, "wake": 14, "burnt": 0, "lamp": "court", "goal": "Defeat the Tree-Feller", "helpers": 2, "when": ["extra:altar"], "calls": "Two warriors come through the gate", "calls_none": ""},
+    "lamps": [{"id": "gate", "name": "The Broken Stockade", "at": [50.5, 91], "wake": [52, 92]}, {"id": "foot", "name": "The Border Stone", "at": [3, -2], "wake": [1, -3]}, {"id": "well", "name": "The Stepwell", "at": [77, 121], "wake": [79, 120]}, {"id": "tower", "name": "The Gate Tower", "at": [52, 198], "wake": [50, 197]}, {"id": "court", "name": "The Altar", "at": [37, 214], "wake": [39, 213]}],
     "tasks": [
-        {"type": "fight", "id": "cutters", "title": "The Woodcutters", "goal": "Drive the woodcutters out", "area": [35, 61, 15], "main": True, "guards": [
-            {"kind": "warrior", "at": [26, 50]}, {"kind": "brute", "at": [36, 57]}, {"kind": "brute", "at": [31, 63]},
-            {"kind": "warrior", "at": [39, 62]}, {"kind": "warrior", "at": [28, 60]}]},
-        {"type": "reach", "id": "crossing", "title": "The Bones", "goal": "Cross the gorge", "area": [73, 117, 5], "after": "cutters", "main": True},
-        {"type": "solve", "id": "water", "title": "The Stepwell", "goal": "Bring the pot of water up from the well", "area": [84, 129, 9], "entry": [84, 126], "after": "crossing", "main": True},
+        {"type": "fight", "id": "ambush", "title": "The Foot of the Hill", "goal": "Fight off the torch-bearers", "area": [2, 2, 14], "main": True, "awake": 4.5, "guards": [
+            {"kind": "warrior", "at": [5, 12]}, {"kind": "scout", "at": [-2, 13]}, {"kind": "warrior", "at": [8, 15]}]},
+        {"type": "talk", "id": "meet", "title": "The Border Stone", "goal": "Talk to Queen Tara", "say": "border", "after": "ambush", "area": [2.4, 1.2, 4], "main": True},
+        {"type": "chase", "id": "torch", "title": "One of Those Who Burned the Grove", "goal": "Catch him from the trees", "area": [20, 32, 20], "after": "meet", "main": True, "kind": "scout", "at": [10, 19],
+            "path": ROUND, "rests": [1, 3, 4, 5], "rest": 7.0, "pace": 4.7, "blows": 4, "says": ""},
+        {"type": "fight", "id": "cutters", "title": "The Woodcutters", "goal": "Drive the woodcutters out", "area": [35, 61, 15], "after": "torch", "main": True, "guards": [
+            {"kind": "warrior", "at": [20.8, 56], "looks": [0, 90]}, {"kind": "scout", "at": [41.6, 56.2], "looks": [90, 180]}, {"kind": "warrior", "at": [35, 60], "lookout": True},
+            {"kind": "brute", "at": [30.6, 64.3], "strolls": False}, {"kind": "warrior", "at": [21.5, 63], "looks": [270, 200]}, {"kind": "scout", "at": [40.6, 65]}]},
+        {"type": "fight", "id": "axe_men", "title": "The Axe Men", "goal": "Fight off the axe men", "area": [38, 64, 24], "after": "cutters", "late": True, "awake": True, "main": True, "guards": [
+            {"kind": "brute", "at": [49, 86]}, {"kind": "warrior", "at": [51, 88]}, {"kind": "archer", "at": [53, 90]}, {"kind": "warrior", "at": [48.5, 88.5]}, {"kind": "brute", "at": [52, 91]}]},
+        {"type": "reach", "id": "crossing", "title": "The Bones", "goal": "Cross the gorge before the bones break", "area": [73, 117, 5], "after": "axe_men", "main": True, "guards": [
+            {"kind": "archer", "at": [76, 120]}, {"kind": "archer", "at": [71.5, 119]}, {"kind": "scout", "at": [74, 115]}]},
+        {"type": "solve", "id": "water", "title": "The Stepwell", "goal": "Bring the pot of water up from the well", "area": [84, 129, 9], "entry": [84, 126], "after": "crossing", "main": True, "takes": 100},
         {"type": "reach", "id": "pass", "title": "The Burning Pass", "goal": "Up the pass, faster than the fire", "area": [47, 194, 6], "after": "water", "main": True, "guards": [
             {"kind": "scout", "at": [76, 160]}, {"kind": "scout", "at": [73, 163]}, {"kind": "spy", "at": [69, 168]},
             {"kind": "scout", "at": [63, 174]}, {"kind": "scout", "at": [60, 177]}, {"kind": "spy", "at": [54, 185]}]},
         {"type": "reach", "id": "tower_top", "title": "The Gate Tower", "goal": "Climb the front of the gate", "area": [46, 209, 5], "after": "pass", "main": True},
-        {"type": "solve", "id": "washed", "title": "The Altar", "goal": "Wash the altar", "area": [46, 216.5, 6], "entry": [46, 211], "after": "tower_top", "main": True},
+        {"type": "solve", "id": "washed", "title": "The Altar", "goal": "Wash the altar", "area": [46, 216.5, 6], "entry": [46, 211], "after": "tower_top", "main": True, "takes": 15},
         {"type": "reach", "id": "peak", "title": "The Peak", "goal": "Go to the peak", "area": [33, 260, 5], "after": "boss", "main": True},
     ],
 }
 story = {
     "about": "The Forbidden Hill",
-    "cast": {"tara": [{"when": ["!said:border"], "at": [2.4, 1.2], "yaw": 235}]},
-    "talks": [{"id": "border", "who": "tara", "when": ["!said:border"], "lines": [
+    "cast": {"tara": [{"when": ["!said:border", "done:ambush"], "at": [2.4, 1.2], "yaw": 235}]},
+    "talks": [{"id": "border", "who": "tara", "when": ["!said:border", "done:ambush"], "lines": [
         ["tara", "I thought I'd find you here."],
         ["angada", "The ones who burned the grove went up there, because they know Father can't follow them. So I'm going."],
         ["tara", "You know why he can't."],

@@ -45,8 +45,8 @@ func stop() -> void:
 
 ## A light touch creeps, a full push crosses the whole reach in about a second.
 func move(real: float) -> void:
-	var rs := Input.get_vector("s_aim_left", "s_aim_right", "s_aim_up", "s_aim_down")
-	var push := rs * rs.length() * clampf(far * 1.3, 9.0, 20.0) * minf(real, 0.05)
+	var rs := SliceKeys.look_stick()
+	var push := rs * rs.length() * clampf(far * 1.3, 9.0, 20.0) * SliceKeys.aim_speed * minf(real, 0.05)
 	off += lv.views.right() * push.x + (Vector3.UP if _side_on() else lv.views.ahead()) * -push.y
 	off = off.limit_length(far)
 
@@ -63,7 +63,7 @@ func pointing() -> bool:
 func ground(top: Callable) -> Vector3:
 	var p := at()
 	if on and _side_on():
-		return Vector3(p.x, maxf(lv.world.floor_at(p + Vector3(0, 0.5, 0), 0.5, false).y, SliceCountry.WATER), p.z)
+		return Vector3(p.x, maxf(lv.world.floor_at(p + Vector3(0, 0.5, 0), 0.5, false).y, maxf(SliceCountry.WATER, lv.gifts.aim.gap(p) if lv.gifts is SlicePowers else -INF)), p.z)
 	return top.call(p)
 
 

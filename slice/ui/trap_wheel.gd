@@ -28,6 +28,10 @@ func tap() -> void:
 	hud.level.traps.lay(hud.level.hero)
 
 
+func holds() -> bool:
+	return false
+
+
 func tell(id: String) -> Array:
 	var r := SliceBag.recipe(id)
 	return [r.name, r.tell]

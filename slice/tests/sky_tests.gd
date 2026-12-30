@@ -13,10 +13,13 @@ func run(t: Node, lv: SliceLevel) -> void:
 		h.position = h.mover.pos
 	# the book
 	for time in w.book.times:
-		if time in ["cave", "dark"]: # dark on purpose: he carries his own light
+		if time in ["cave", "dark", "lightless"]: # dark on purpose: he carries his own light
 			continue
 		for kind in w.book.weathers:
 			var s := SliceWeather.sky(time, kind)
+			if time == "night": # dark since 30 Dec (Reddy: "much darker"): fires light it, the moon only shows the shapes
+				t._check(s.sky > 0.35 and s.power > 0.15, "%s, %s is dark but never black" % [time, kind])
+				continue
 			t._check(s.sky > 0.5 and s.power > 0.3, "%s, %s is never black" % [time, kind])
 	# a plain day is the light the game always had
 	stand.call(0.0, 0.0)

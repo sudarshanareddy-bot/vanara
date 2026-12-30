@@ -40,7 +40,7 @@ func _parry() -> void:
 	h.mover.pos = lv.world.in_ring(v.position + v.forward() * 3.0, 1.0)
 	h.facing = v.facing + PI
 	h.parry = SliceParry.new(h)
-	v.begin("cleave")
+	v.begin(_opt("move", "cleave"))
 	var asked := -1
 	for i in 24 * 7:
 		if v.state == "windup" and asked < v.blow_i and v.wind - v.st_t < 0.2:

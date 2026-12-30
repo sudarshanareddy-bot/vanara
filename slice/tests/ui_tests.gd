@@ -16,6 +16,7 @@ func run(tests: Node, level: SliceLevel) -> void:
 	SliceCoach.learned.clear()
 	SliceKeys.reset()
 	_words()
+	await _picture_key()
 	await _title_and_play()
 	await _pause_pages()
 	await _pad()
@@ -179,6 +180,7 @@ func _rebind() -> void:
 	t._check(SliceKeys.rebind("s_weapon1", "b:0", true) == "no" and SliceKeys.words("s_jump", true) == "A", "no move is left without a pad button")
 	SliceKeys.reset()
 	t._check(SliceKeys.words("s_jump", false) == "Space", "all back as they were")
+	_layouts()
 	for i in 90:
 		await t._frames(1)
 	# through the page itself
@@ -196,11 +198,86 @@ func _rebind() -> void:
 		t._check(row.waiting, "it waits for a button")
 		for i in 40:
 			await t._frames(1)
+		await _key(KEY_G) # the companions have it: a second press swaps
+		await t._frames(20)
 		await _key(KEY_G)
 		t._check(SliceKeys.words("s_heal", false) == "G" and not row.waiting, "G is the salve now")
+		await _swap_asks(row)
 	SliceKeys.reset()
 	main.toggle_pause()
 	await t._frames(6)
+
+
+## Two moves on one button that may not share it: "" if there are none.
+func _clash(on_pad: bool) -> String:
+	for a in SliceKeys.ACTIONS:
+		var c := SliceKeys.bound(a[0], on_pad)
+		if c == "":
+			if SliceKeys.standard(a[0], on_pad) != "":
+				return a[0] + " has none"
+			continue
+		for b in SliceKeys.ACTIONS:
+			if a[0] < b[0] and SliceKeys.bound(b[0], on_pad) == c and not (on_pad and SliceKeys.may_share(a[0], b[0])):
+				return "%s and %s on %s" % [a[0], b[0], c]
+	return ""
+
+
+## Every layout is sound, and stays so whatever is put on whatever.
+func _layouts() -> void:
+	for on_pad in [false, true]:
+		var kind := "pad" if on_pad else "kb"
+		var codes := {"b:20": 1} if on_pad else {"k:%d" % KEY_P: 1, "m:8": 1}
+		for a in SliceKeys.ACTIONS:
+			codes[SliceKeys.standard(a[0], on_pad)] = 1
+		codes.erase("")
+		for n in SliceKeys.LAYOUTS[kind].size():
+			SliceKeys.choose(n, on_pad)
+			var bad := _clash(on_pad)
+			for a in SliceKeys.ACTIONS:
+				for c in codes:
+					if not a[4] or bad != "":
+						continue
+					SliceKeys.own.clear()
+					SliceKeys.rebind(a[0], c, on_pad)
+					bad = _clash(on_pad)
+					if bad != "":
+						bad += " after %s on %s" % [a[0], c]
+			t._check(bad == "", "layout %s: no two moves on one button, whatever is changed %s" % [SliceKeys.LAYOUTS[kind][n].name, bad])
+			SliceKeys.own.clear()
+	SliceKeys.reset()
+	SliceKeys.choose(1, true)
+	SliceKeys.rebind("s_jump", "b:1", true)
+	var kept: Dictionary = str_to_var(var_to_str(SliceKeys.to_keep()))
+	SliceKeys.choose(0, true)
+	t._check(SliceKeys.words("s_jump", true) == "A" and SliceKeys.words("s_attack", true) == "RB", "the standard layout is untouched")
+	SliceKeys.reset()
+	SliceKeys.take_back(kept)
+	t._check(SliceKeys.words("s_jump", true) == "B" and SliceKeys.words("s_attack", true) == "X", "the chosen layout and its changes are kept")
+	SliceKeys.take_back({}, {"s_jump/kb": "k:%d" % KEY_P})
+	t._check(SliceKeys.words("s_jump", false) == "P" and SliceKeys.slot.kb == 2 and SliceKeys.slot.pad == 0, "changes from an older version become his own layout")
+	SliceKeys.reset()
+
+
+## A button that is taken: the row says whose it is, a second press swaps them.
+func _swap_asks(row: SliceRow) -> void:
+	SliceKeys.reset()
+	await t._frames(20)
+	await _key(KEY_ENTER)
+	await t._frames(20)
+	await _key(KEY_UP)
+	t._check(row.waiting and row.warn.contains("arrow"), "an arrow key is refused, and it says why (%s)" % row.warn)
+	await _key(KEY_SPACE)
+	t._check(row.waiting and row.warn.begins_with("Jump has it") and SliceKeys.words("s_heal", false) == "F", "a button in use is not taken at once (%s)" % row.warn)
+	await _key(KEY_SPACE)
+	t._check(not row.waiting and SliceKeys.words("s_heal", false) == "Space" and SliceKeys.words("s_jump", false) == "F", "pressed again, the two change places")
+	row.part = 1
+	await t._frames(20)
+	await _key(KEY_ENTER)
+	await t._frames(20)
+	await _push(JOY_AXIS_TRIGGER_RIGHT, 1.0)
+	t._check(row.waiting and row.warn.begins_with("Heavy attack has it") and SliceKeys.words("s_heal", true) == "X", "one squeeze of a trigger asks (%s)" % row.warn)
+	await _push(JOY_AXIS_TRIGGER_RIGHT, 1.0)
+	t._check(not row.waiting and SliceKeys.words("s_heal", true) == "RT" and SliceKeys.words("s_heavy", true) == "X", "the second squeeze swaps")
 
 
 func _wheel() -> void:
@@ -363,3 +440,22 @@ func _old_news() -> void:
 	hud._again = []
 	hud._notes = was[0]
 	hud._note_now = was[1]
+
+
+## F9: a picture note at once. The game does not stop and nothing reaches Angada.
+func _picture_key() -> void:
+	var before := SliceNotes.count()
+	var hp := h.hp
+	var ev := InputEventKey.new()
+	ev.keycode = KEY_F9
+	ev.pressed = true
+	Input.parse_input_event(ev)
+	await t._frames(8)
+	var id: String = main.notes.last_snap
+	var path := SliceNotes.folder().path_join(id + ".json")
+	t._check(id != "" and FileAccess.file_exists(path) and SliceNotes.count() == before + 1, "F9 keeps a note at once (%s)" % id)
+	t._check(not main.notes.open and not t.get_tree().paused and h.hp == hp, "and the game goes on")
+	if id != "":
+		var note: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+		t._check(note.get("words", "x") == "" and note.get("level", "") == lv.plan.id, "it holds the place and no words")
+		DirAccess.remove_absolute(path)

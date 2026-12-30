@@ -442,11 +442,13 @@ func tick(dt: float) -> void:
 		else:
 			move = Vector3.ZERO
 	elif not gather.is_empty():
-		if gather.has("stone"):
+		if gather.has("om"):
+			level.devotion.calm.seated(self, dt)
+		elif gather.has("stone"):
 			level.devotion.chant(self, dt)
 		else:
 			level.grove.work(self, dt)
-		if input_enabled and Input.is_action_just_pressed("s_dodge"):
+		if input_enabled and Input.is_action_just_pressed("s_dodge") and not gather.is_empty():
 			dodge(move if move.length() > 0.1 else forward())
 		move = Vector3.ZERO
 	elif level.traps.setting():
@@ -467,7 +469,7 @@ func tick(dt: float) -> void:
 		if gather.is_empty() and (move.length() > 0.4 or attacking() or dodge_t > 0.0):
 			PolyStance.rise(skel)
 		move = Vector3.ZERO
-	var want: Vector3 = move * SPEED * float(me.speed) * (SliceMoves.KIT[weapon].speed as float) * (SNEAK if crouching else 1.0) * (1.18 if level.bag.swift > 0.0 else 1.0) * level.loose.pace()
+	var want: Vector3 = move * SPEED * float(me.speed) * (SliceMoves.KIT[weapon].speed as float) * (SNEAK if crouching else 1.0) * (1.18 if level.bag.swift > 0.0 else 1.0) * level.loose.pace() * stone_pace
 	if dodge_t > 0.0:
 		dodge_t -= dt
 		want = dodge_dir * (14.0 * maxf(dodge_t, 0.0) / 0.45 + 5.0)
@@ -799,7 +801,7 @@ func _animate(move: Vector3, dt: float) -> void:
 				elif weapon in ["spear", "tree", "hammer"]:
 					play_clip("Polearm_Run", 0.15, pace * 0.9)
 				else:
-					play_clip("Bound_Run", 0.12, move.length() * SliceMoves.KIT[weapon].speed)
+					play_clip("run", 0.15, pace)
 				_step_t -= dt
 				if _step_t <= 0.0:
 					_step_t = 0.3
@@ -908,6 +910,7 @@ func _tick_tail(dt: float) -> void:
 		_last_facing = facing
 		if mover.state == "hang":
 			look.drag(mover.vel, basis, dt)
+		look.perched = move_toward(look.perched, 1.0 if mover.perch else 0.0, dt * 4.0)
 		look.tail_hold(mover.bough if mover.state == "hang" else {}, dt)
 		look.step(dt)
 		return
@@ -1374,7 +1377,8 @@ func _near_things() -> void:
 	elif level.world.country.in_thorns(position):
 		level.tip = "Thorns as thick as a wall. The forest lets nobody through here"
 	elif not _silent_prey().is_empty():
-		level.tip = ("[s_interact]  Drop on him" if mover.perch and _big(_silent_prey().d) else "[s_interact]  Silent takedown") + ("" if level.witnesses(_silent_prey().d).is_empty() else "   (another guard is looking!)")
+		var keys := "[s_interact]" if not in_crown() or weapon in SliceMoves.SHOOTS else "[s_interact] or [s_attack]"
+		level.tip = keys + ("  Drop on him" if mover.perch and _big(_silent_prey().d) else "  Silent takedown") + ("" if level.witnesses(_silent_prey().d).is_empty() else "   (another guard is looking!)")
 	elif hidden() and level.someone_to_call():
 		level.tip = "[s_call]  Call like a koel to draw one closer"
 	elif level.devotion.offer(self) != "":
@@ -1387,12 +1391,12 @@ func _near_things() -> void:
 	elif mover.state == "hang":
 		level.tip = "[move]  Swing      [s_jump]  Fly off      [s_hang]  Back up into the tree"
 	elif mover.perch and level.perch_hints > 0:
-		level.tip = ("[s_jump]  Leap to the next tree" if mover.perch_ahead(level.views.way(_stick())) else "[move]  Look round for the next tree") + ("" if mover.find_bough().is_empty() else "      [s_hang]  Hang by your tail")
+		level.tip = ("[s_jump]  Leap to the next tree" if mover.perch_ahead(level.views.way(_stick())) else "[move]  Look round for the next tree") + ("" if not mover.can_hang() else "      [s_hang]  Hang by your tail")
 	elif not mover.perch and mover.home() and mover.grounded():
 		level.tip = "[s_jump]  Back up into the tree"
 	elif not mover.perch and level.perch_hints > 0 and mover.grounded() and mover.perch_ahead(level.views.way(_stick())):
 		level.tip = "[s_jump]  Leap into the tree"
-	elif level.hang_hints > 0 and mover.state == "ground" and mover.floor_kind in ["limb", "perch"] and not mover.find_bough().is_empty():
+	elif level.hang_hints > 0 and mover.state == "ground" and mover.floor_kind in ["limb", "perch"] and mover.can_hang():
 		level.tip = "[s_hang]  Hang by your tail"
 	else:
 		var n: Dictionary = level.grove.near(self)
@@ -1557,12 +1561,25 @@ func tail_hang(move: Vector3) -> void:
 		return
 	if mover.state in ["ground", "air"]:
 		mover.face = forward()
-	if mover.hang(move):
+	if mover.hang(move if move.length() > 0.3 else _way_to_prey()):
 		level.hang_hints -= 1
 	elif mover.perch_ahead(move):
 		mover.vault(mover.perch_ahead(move))
 	elif mover.state in ["air", "ground", "limb"] and not (SliceKeys.pad and mover.state == "air"): # in the air the stick is pressed by accident
 		level.hud.toast("No branch within reach of his tail", true)
+
+
+## Towards the nearest one below who has not seen him: he hangs from the bough on that side.
+func _way_to_prey() -> Vector3:
+	var best := Vector3.ZERO
+	var least := 6.0
+	for d in level.demons if mover.perch else []:
+		if is_instance_valid(d) and not d.dead and d.unaware():
+			var to: Vector3 = (d.position - position) * Vector3(1, 0, 1)
+			if to.length() < least:
+				least = to.length()
+				best = to.normalized()
+	return best
 
 
 # ------------------------------------------------------------------ stealth
@@ -1598,6 +1615,7 @@ func _sneak(dt: float) -> void:
 	_sink(dt)
 
 
+var stone_pace := 1.0 ## 1 as always; less while stone weighs on his legs (extras/stone_feet.gd)
 var _shade := 0.0
 static var _shade_mat: ShaderMaterial
 
@@ -1719,9 +1737,8 @@ func _silent_prey() -> Dictionary:
 	var above := mover.state == "hang" or mover.grounded() and mover.floor_kind in ["limb", "perch"]
 	if not above:
 		return {}
-	# from a seat in a tree he sees the whole camp below and leaps a good way out; from a
-	# bough or by the tail only what stands right under him
-	var reach := DROP_FAR if mover.perch else 3.6 if mover.state != "hang" else 2.7
+	# only who stands right underneath: below the leaves of his tree, or below the bough
+	var reach := clampf(mover.perch.wide, UNDER.x, UNDER.y) if mover.perch else UNDER.x
 	var way: Vector3 = level.views.way(_stick())
 	if way.length() < 0.3:
 		way = forward()
@@ -1750,7 +1767,7 @@ func _big(d: SliceDemon) -> bool:
 	return d.heavy() or d.kind == "captain"
 
 
-const DROP_FAR := 6.0 ## metres to the side he can come down on somebody from a seat in a tree
+const UNDER := Vector2(2.7, 4.0) ## so far aside somebody still counts as underneath: by the tail, and at most from the top of a wide tree
 
 
 func _begin_takedown(q: Dictionary) -> void:
@@ -1766,7 +1783,8 @@ func _begin_takedown(q: Dictionary) -> void:
 		play_clip("Crouch_Idle", 0.15)
 		level.close_up(1.4)
 		return
-	level.close_up(2.0)
+	if not q.drop: # on the way down the camera stays back, or it flies through the crown with him
+		level.close_up(2.0)
 	if q.drop:
 		if mover.state == "hang" or mover.on_climb():
 			mover.let_go(0.0)
@@ -1809,7 +1827,7 @@ func _tick_takedown(dt: float) -> void:
 				d.take_hit(minf(d.max_hp * 0.3, 90.0), position, 2.2, "down", 60.0)
 				if not d.dead:
 					d.daze(2.4, true)
-				level.ground_impact(position, 1.0)
+				level.ground_impact(position, 0.5 if k.get("home") else 1.0) # little dust under a tree: it would hide them both
 				level.noise(position, SliceSenses.LANDING)
 			else:
 				level.silent_kill(self, d)
@@ -1982,6 +2000,7 @@ func take_hit(dmg: float, from: Vector3, magic := false) -> bool:
 	push.y = 0
 	if push.length() > 0.01 and not firm:
 		mover.shove(push.normalized() * 0.4)
+	level.devotion.calm.broken() # a blow ends his meditation
 	level.audio.play("hurt", -3.0)
 	level.hud.hurt()
 	SliceFx.burst(level, global_position + Vector3(0, 1.1, 0), "ichor", (push.normalized() + Vector3.UP * 0.4), 0.5)

@@ -61,7 +61,7 @@ func _sit(p: SliceWorld.Perch) -> void:
 
 func _drop(p: SliceWorld.Perch, kind: String) -> void:
 	await _sit(p)
-	var at := p.foot + Vector3(0.6, 0, 3.4)
+	var at := p.foot + Vector3(0.6, 0, 2.5)
 	at.y = lv.world.height(at.x, at.z)
 	var d := lv._spawn("captain" if kind == "big" else "grunt", at, "t", false)
 	d.looks = [0.0]
@@ -69,9 +69,18 @@ func _drop(p: SliceWorld.Perch, kind: String) -> void:
 	if kind == "big":
 		d.max_hp = 400.0
 		d.hp = 400.0
+	if kind == "grunt": # a little way off he is not underneath: no mark, no words
+		d.position = p.foot + Vector3(0, 0, 5.2)
+		d.position.y = lv.world.height(d.position.x, d.position.z)
+		await _wait(0.4)
+		t._check(h._silent_prey().is_empty() and not lv.canopy._prey.visible and not "takedown" in lv.tip, "5.2 m aside: nothing is offered (%s)" % lv.tip)
+		d.position = at
 	await _wait(0.2)
 	var q := h._silent_prey()
-	t._check(not q.is_empty() and q.d == d, "%s: he can be dropped on from %.1f m up, %.1f m aside" % [kind, p.top.y - at.y, 3.45])
+	if kind != "walks":
+		await _wait(0.2)
+		t._check(lv.canopy._prey.visible and "[s_interact] or [s_attack]" in lv.tip, "%s: he is marked, and the words name both buttons (%s)" % [kind, lv.tip])
+	t._check(not q.is_empty() and q.d == d, "%s: he can be dropped on from %.1f m up, %.1f m aside" % [kind, p.top.y - at.y, 2.57])
 	if q.is_empty():
 		d.queue_free()
 		lv.demons.erase(d)

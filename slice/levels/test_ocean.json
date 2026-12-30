@@ -1,0 +1,74 @@
+{
+ "format": 1,
+ "id": "test_ocean",
+ "name": "Test ocean",
+ "chapter": -1,
+ "seed": 8,
+ "realm": "shore",
+ "land": {
+  "middle": [
+   0,
+   40
+  ],
+  "half": [
+   34,
+   60
+  ]
+ },
+ "start": [
+  -20,
+  20
+ ],
+ "trail": [
+  [
+   -24,
+   0,
+   -24,
+   80,
+   5
+  ]
+ ],
+ "gift": "ocean",
+ "grown": {
+  "ocean": 3
+ },
+ "tasks": [
+  {
+   "type": "reach",
+   "id": "end",
+   "title": "End",
+   "goal": "Go",
+   "area": [
+    -22,
+    84,
+    4
+   ],
+   "main": true
+  }
+ ],
+ "extras": [
+  {
+   "do": "ocean",
+   "id": "sea",
+   "tether": 30.0,
+   "floats": [
+    {
+     "id": "a",
+     "at": [
+      -40,
+      20
+     ],
+     "yaw": 20
+    },
+    {
+     "id": "b",
+     "at": [
+      -40,
+      34
+     ],
+     "yaw": 70
+    }
+   ]
+  }
+ ]
+}

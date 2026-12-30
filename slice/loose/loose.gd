@@ -507,6 +507,20 @@ func tick(dt: float) -> void:
 					_rest(th, th.home)
 	_watch_bodies()
 	_tick_fires(dt)
+	_in_plants()
+
+
+## What rolls, lands or lies presses the plants under it; what burns scorches them (slice/brush.gd).
+func _in_plants() -> void:
+	for th: Thing in all:
+		if th.state == "rolls" and th.node:
+			var r := maxf(float(th.d.get("r", 0.3)), 0.25)
+			lv.brush.touch(th.node.global_position, th.vel, r, 1.0)
+			lv.brush.press(th.node.global_position, r, 0.85)
+		elif th.state == "lies" and th.kind == "body" and is_instance_valid(th.who):
+			lv.brush.press(th.who.global_position, 0.6, 1.0, 0.5)
+	for f in fires:
+		lv.brush.scorch(f.at, f.r)
 
 
 const WEIGHT := {"stone": 0.5, "pot": 0.35, "firepot": 0.35, "log": 2.2, "boulder": 6.0}
@@ -612,6 +626,7 @@ func _strew() -> void:
 	for c in lv.plan.d.camps:
 		if c.has("at"):
 			spots.append([c.at[0], c.at[1], 6.0, "fight"])
+	var prayers: Array = lv.plan.d.tasks.filter(func(q): return q is Dictionary and q.get("type", "") == "gift" and q.get("area", []).size() > 1).map(func(q): return Vector2(q.area[0], q.area[1]))
 	var seen := []
 	for s in spots:
 		var c := Vector2(s[0], s[1])
@@ -631,6 +646,8 @@ func _strew() -> void:
 				var a := corner + rng.randf_range(-0.35, 0.35) + (0.0 if kind == "pot" else rng.randf() * TAU) # pots stand together
 				var r: float = s[2] * rng.randf_range(0.72, 1.05)
 				var p := Vector3(c.x + sin(a) * r, 0, c.y + cos(a) * r)
+				if kind in ["boulder", "log"] and prayers.any(func(q: Vector2): return q.distance_to(c + Vector2(sin(a), cos(a)) * r) < 10.0):
+					continue # a god is called here, and the camera stands low: nothing big before him
 				if _free(p, float(book[kind].r)):
 					var th := lay(kind, lv.ground([p.x, p.z]))
 					th.placed = true
@@ -758,6 +775,8 @@ func _strike(th: Thing, d: SliceDemon, at: Vector3, share := 1.0) -> void:
 
 func _land(th: Thing, at: Vector3, struck: bool) -> void:
 	var wide: float = th.d.get("wide", 0.0)
+	lv.brush.press(at, maxf(float(th.d.get("r", 0.3)) + 0.15, 0.4), 1.0, 1.0)
+	lv.brush.touch(at, th.vel, maxf(float(th.d.get("r", 0.3)) + 0.3, 0.5), 1.0)
 	if wide > 0.0 and th.vel.length() > 3.0:
 		for d in _touching(th, at + Vector3(0, 0.4, 0), wide):
 			_strike(th, d, at + Vector3(0, 0.5, 0), 0.6)

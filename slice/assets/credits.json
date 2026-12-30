@@ -44,9 +44,16 @@
       "commercial_ok": true
     },
     {
+      "path": "slice/assets/music/*",
+      "use": "music",
+      "source": "made for Vanara by tools/audio; tabla strokes recorded by dio_333 (freesound.org), CC0, via Sonic Pi",
+      "licence": "original, owned by the project; the strokes CC0",
+      "commercial_ok": true
+    },
+    {
       "path": "slice/assets/audio/*",
-      "use": "music, ambience and sound effects",
-      "source": "synthesized for Vanara by tools/make_slice_audio.py",
+      "use": "ambience and sound effects",
+      "source": "synthesized for Vanara by tools/make_slice_audio.py and tools/audio/noises.py",
       "licence": "original, owned by the project",
       "commercial_ok": true
     },

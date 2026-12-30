@@ -84,7 +84,8 @@ A clip there with a common name ("Idle", "Walk") takes that one's place for him 
 2. `godot --headless -s res://tools/forge_manners.gd -- <name>` makes the clips on his own body. **Again after his model changes.**
 3. Look: `slice/tests/cast_film.tscn` (its first lines say how; `old` shows the common clips). A talk in a real level: `--slice-story scene=heard`.
 
-4. Check: `godot --headless -s res://tools/pose_check.gd -- <name>` finds feet in the ground or in the air, feet that slide and hands inside the body (`all`: sitting and kneeling too).
+4. Elbows: `godot --headless -s res://tools/arms_check.gd -- who=<name>` must end with "arms ok".
+5. Check: `godot --headless -s res://tools/pose_check.gd -- <name>` finds feet in the ground or in the air, feet that slide and hands inside the body (`all`: sitting and kneeling too).
    One picture of many moments: `slice/tests/pose_sheet.tscn`. A companion in a level: `--slice-allies scene=follow,fight who=<name> near` (`lame` for Laghu's limp).
 
 **What is already made.** Look here before making a movement:
@@ -98,6 +99,9 @@ A clip there with a common name ("Idle", "Walk") takes that one's place for him 
 - **Sticks** (`SliceManners.STICKS`): Laghu's and the elder's cane, Dadhimukha's goad. For what needs both hands (`DOWN`, all of festive.gd) the stick lies on the ground meanwhile.
 - **Laghu's limp**: from chapter 6 on by itself (`slice/level.gd`). In the scene where he is hurt: `SliceManners.hurt(laghu)`, and he limps from then on.
 
+- **With a child** (Laghu is 1.25 m): `Shoulder_Low`, `Give_Low`, `Bless` (hand on his head), `Hug_Low`, all 0.55 to 0.6 m apart.
+- **Carrying somebody**: `carrier.carry(laghu)`, the carrier in `Bear` or `Bear_Walk`; Laghu then lies across his arms (`Borne`). `carrier.put_down()` ends it. In a scene file: `"bears": "laghu"` with the carrier, `"clip": "Borne"` with Laghu.
+
 Heights and distances in a clip are those of a man of 1.8 m; the clip shrinks with the body.
 Empty hands are kept out of chest and belly by themselves (`slice/anim/trunk.gd` measures each body).
 
@@ -110,6 +114,9 @@ Hands belong above the chest in a talk: the text covers everything below.
 - Clips for one moment: `Notice`, `Lookout_Idle`, `Ward_Hold`, `Shield_Jolt`, `Bow_Ride`, `Bow_Loose`, `Mirror_Still`, `Ground_Reach`, `Tear_Tree`, `In_Mud`, `Stamp_L`, `Stamp_R`. Without one of his own he does the common one (`own_or` in `slice/demon.gd`).
 - Make and measure: `tools/brood.sh [names]` (feet, weapon, arms, jumps; `/tmp/brood.log`). `tools/brood_check.gd -- <name> live` measures what the game shows after `slice/clear.gd`; what counts is that this one is clean.
 - Look: `slice/tests/brood_film.tscn` on a plain floor (`who= do=Idle:3,Walk:3 out= fps=`), then `tools/sheet.sh`; in a fight `--slice-fight scene=foes foe=brute struck near quick every=4`, `scene=ranks who=captain`, `--slice-boss scene=moves boss=x level=<id> only=club far=2.4 turn=60`.
+- **Wrists, back, neck**: `"joints": true` in `LIFE` gives a body limits there (`SliceForge.JOINTS`) and a calmer `slice/clear.gd`. Measure: `godot --headless --fixed-fps 60 -s res://tools/joints_check.gd -- who=r_mahaparshva`. So far Mahaparshva and Vikata (also the Tree-Feller's body); the other bosses need it, then a look at a film strip.
+- A broad body does not hold a weapon in both hands before its belly: the arms are pressed into it. One hand, the other open at his side (`SliceBrood.broad`, `axe_lunge`).
+- Compare with an older version: `brood_film.tscn -- ... clips=/tmp/old.res` (that .res from git), `old` for the common clips.
 - What a fallen one held drops from his hand: `slice/let_go.gd`.
 - `r_mother` (chapter 11) wears the vanara mother's body until a rakshasa woman exists: then change `BODY` and make the clips again.
 

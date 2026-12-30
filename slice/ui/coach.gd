@@ -31,7 +31,8 @@ const LESSONS := [ ## the first useful one is shown
 	["body", "[s_interact]  Carry him into the leaves before he is found"],
 	["disarm", "Hold [s_interact]  to make the trap harmless"],
 	["set_trap", "[s_trap]  Set a trap at your feet. Hold it to choose"],
-	["cure", "Hold [s_heal]  to choose another medicine"],
+	["cure", "Hold [s_heal]  and point to choose another medicine"],
+	["meditate", "Hold [s_heal]  to sit down and meditate: focus fills, and heals you"],
 	["wheel", "Hold [s_wheel]  to choose another weapon"],
 	["moves", "[s_moves]  See every move, at any time"],
 ]
@@ -48,6 +49,7 @@ var _foot := 0.0 ## how high the hint hangs
 var _shown_t := 0.0
 var _idle_t := 0.0
 var _rest := {} ## lesson -> when it may be shown again
+var _times := {} ## lesson -> how often it went away unlearned
 var _clock := 0.0
 var _good := 0.0 ## the tick after he has done it
 var _from := Vector3.INF
@@ -78,7 +80,7 @@ func _process(dt: float) -> void:
 	var lv := hud.level
 	if lv == null or lv.hero == null or lv.mode != "play" or get_tree().paused:
 		return
-	visible = hud.board.visible and lv.stage != "won" and not hud._in_scene and not (lv.arena and lv.arena.intro_on()) and (lv.story == null or lv.story.talk.is_empty())
+	visible = hud.board.visible and lv.stage != "won" and not hud._in_scene and not (lv.arena and lv.arena.intro_on()) and (lv.story == null or lv.story.talk.is_empty() and lv.story._k < 0.05) # not while the camera is still on its way back from a talk
 	var real := dt / maxf(Engine.time_scale, 0.01)
 	_clock += real
 	var h := lv.hero
@@ -113,6 +115,9 @@ func _process(dt: float) -> void:
 			return
 		if _idle_t > 2.5 or _shown_t > 10.0 or not enabled or h.dead:
 			_rest[shown] = _clock + (90.0 if _shown_t > 10.0 else 6.0)
+			_times[shown] = int(_times.get(shown, 0)) + 1
+			if _times[shown] >= 2 and not shown in FIGHT: # told twice is enough: it does not come back a third time in this level
+				_rest[shown] = INF
 			shown = ""
 			_idle_t = 0.0
 		elif sooner != shown and sooner in FIGHT and not shown in FIGHT:
@@ -154,7 +159,7 @@ func _show(id: String) -> void:
 	_idle_t = 0.0
 	for q in LESSONS:
 		if q[0] == id:
-			_line = (q[1] as String).replace("[s_shield]", hud.level.devotion.shield_button()).replace("[s_ally]", hud.level.allies.button())
+			_line = SliceDevotion.plain(q[1] as String).replace("[s_shield]", hud.level.devotion.shield_button()).replace("[s_ally]", hud.level.allies.button())
 
 
 func _draw_leaf() -> void:
@@ -208,12 +213,13 @@ func _useful(id: String, h: SliceHero, lv: SliceLevel) -> bool:
 		"move": return _walked < 3.0
 		"jump": return calm and not h.flying and learned.has("move")
 		"tree": return calm and learned.has("jump") and not h.crouching and h.mover.perch == null and h.mover.perch_ahead(h.forward()) != null
-		"climb": return calm and learned.has("jump") and h.mover.state == "ground" and not h.crouching
+		"climb": return calm and not (h.level.limits and "climb" in h.level.limits.off) and learned.has("jump") and h.mover.state == "ground" and not h.crouching
 		"crouch": return calm and h.mover.grounded() and _near(h, lv, 17.0, false) > 0
 		"call": return calm and h.hidden() and _near(h, lv, 16.0, false) > 0
 		"wheel": return calm and learned.has("heavy") and learned.has("climb")
 		"gather": return calm and h.gather.is_empty() and not lv.grove.near(h).is_empty()
 		"bag": return calm and not lv.bag.could().is_empty()
+		"meditate": return calm and (h.hp < h.max_hp * 0.8 or h.bhakti < h.max_bhakti * 0.4) and h.salves < h.max_salves
 		"cure": return calm and lv.bag.cures().size() > 1 and learned.has("bag")
 		"moves": return calm and learned.has("wheel") and SliceKeys.words("s_moves") != "" # on a gamepad: Pause, More
 	return false
@@ -245,6 +251,7 @@ func _done(id: String, h: SliceHero, lv: SliceLevel) -> bool:
 		"wheel": return _weapon != "" and _weapon != h.weapon and h.weapon != "tree" and _weapon != "tree"
 		"gather": return not h.gather.is_empty()
 		"bag": return false # nor this
+		"meditate": return lv.devotion.calm.sitting()
 		"cure": return lv.bag.d.cure != "salve"
 		"moves": return false # the menu says so itself
 	return false

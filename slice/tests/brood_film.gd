@@ -2,6 +2,7 @@ extends Node3D
 ## Films rakshasas on a plain floor, each with his weapon: one row of pictures per movement.
 ##   godot --rendering-driver vulkan --fixed-fps 24 res://slice/tests/brood_film.tscn -- who=r_warrior,r_scout do=Idle:3,Walk,Notice,Boss_Cleave out=/tmp/f [size=320x300] [fps=8] [turn=40] [far=1] [high=1.0] [eye=0.2] [old]
 ## do: names of clips, "Walk:2" lasts two seconds. "old": as they moved before slice/anim/manners.gd.
+## clips=/tmp/x.res: with the movements of another version. raw: without slice/clear.gd. on=DEF-hand.R: the camera stays on that bone.
 ## Then: tools/sheet.sh /tmp/f 10      (one sheet, ten pictures across; every movement begins a new line)
 
 const ARMS := {"r_warrior": ["khadga", ""], "r_scout": ["spear", ""], "r_brute": ["club", ""], "r_archer": ["", "bow"], "r_sorcerer": ["staff", ""], "r_vikata": ["parashu", ""],
@@ -38,7 +39,15 @@ func _ready() -> void:
 			PolyDemon.give(a.skel, "gada", "L")
 		if o.has("old"):
 			PolyStance.take(a.skel, "brute" if arms[0] == "club" else "lord", a.anim)
+		if o.has("clips"):
+			var other: AnimationLibrary = ResourceLoader.load(o.clips, "", ResourceLoader.CACHE_MODE_IGNORE)
+			var lib := AnimationLibrary.new() # its own: the game's libraries are shared
+			for n in a.anim.get_animation_library("").get_animation_list():
+				lib.add_animation(n, other.get_animation(n) if other.has_animation(n) else a.anim.get_animation(n))
+			a.anim.remove_animation_library("")
+			a.anim.add_animation_library("", lib)
 		them.append(a)
+	SliceClear.off = o.has("raw")
 	var shot := 0
 	var step := maxi(1, roundi(24.0 / float(o.fps)))
 	for piece in o.do.split(","):
@@ -64,6 +73,8 @@ func _ready() -> void:
 					a.position += a.global_basis * (GOES.get(clip, Vector3(0, 0, 1)) as Vector3) * float(b.get_meta("pace")) / 24.0
 				mid += a.position / them.size()
 			mid.y = float(o.high)
+			if o.has("on"):
+				mid = them[0].skel.global_transform * them[0].skel.get_bone_global_pose(them[0].skel.find_bone(o.on)).origin
 			var d: float = (4.4 + (them.size() - 1) * 2.2) * float(o.far)
 			cam.look_at_from_position(mid + Vector3(0.0, float(o.eye), 1.0).normalized() * d, mid)
 			RenderingServer.render_loop_enabled = n % step == 0 # only the pictures that are kept are drawn (needs --fixed-fps)

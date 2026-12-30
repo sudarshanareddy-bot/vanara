@@ -28,7 +28,7 @@ func run(from: Node, lv: SliceLevel) -> void:
 	# the bones as they are drawn: feet and hands are laid on the bark after the clip
 	var bones := {}
 	h.skel.skeleton_updated.connect(func() -> void:
-		for b in ["DEF-toe.L", "DEF-toe.R", "DEF-f_middle.03.L", "DEF-hips", "DEF-foot.L", "DEF-hand.L", "DEF-upper_arm.L"]:
+		for b in ["DEF-toe.L", "DEF-toe.R", "DEF-f_middle.03.L", "DEF-hips", "DEF-shin.L", "DEF-shin.R", "DEF-thigh.L", "DEF-foot.R", "DEF-foot.L", "DEF-hand.L", "DEF-upper_arm.L"]:
 			bones[b] = (h.skel.global_transform * h.skel.get_bone_global_pose(h.skel.find_bone(b))).origin)
 	await from._frames(90)
 	for p: SliceWorld.Perch in lv.world.perches:
@@ -59,6 +59,7 @@ func run(from: Node, lv: SliceLevel) -> void:
 				for s in g:
 					print("  goal %s %.2v k %.2f new %d" % [s, g[s].at - h.position, g[s].k, g[s].new])
 				print("  toes %.2v %.2v ankle %.2v flat %s clip %s" % [bones["DEF-toe.L"] - h.position, bones["DEF-toe.R"] - h.position, bones["DEF-foot.L"] - h.position, SliceLimbs.on(h.skel).flat_feet, h.anim.current_animation])
+				print("  thigh %.2v knees %.2v %.2v ankles %.2v %.2v" % [bones["DEF-thigh.L"] - h.position, bones["DEF-shin.L"] - h.position, bones["DEF-shin.R"] - h.position, bones["DEF-foot.L"] - h.position, bones["DEF-foot.R"] - h.position])
 				print("  hips %.2v shoulder %.2v wrist %.2v" % [bones["DEF-hips"] - h.position, bones["DEF-upper_arm.L"] - h.position, bones["DEF-hand.L"] - h.position])
 			print("GRIP %s facing %.1f: left foot, right foot, hand are %s m from the bark; arms %d" % [p.kind, face, far, p.arms.size()])
 	from._check(seen.size() > 0, "kinds seen: %d" % seen.size())

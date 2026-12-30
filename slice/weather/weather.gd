@@ -43,6 +43,8 @@ var _air: SliceRain
 var _dome: SliceDome
 var _halo := -1.0
 var gust := 0.0 ## a wind that a god sends, on top of the weather's own
+static var casters := 3 ## how many fires throw shadows at once: the nearest ones (Low 1, Medium 3, High 5; level.gd)
+const SHADE_FAR := 42.0 ## and none farther from him than this
 
 
 # ------------------------------------------------------------------ the book
@@ -243,6 +245,7 @@ func tick(dt: float) -> void:
 	if _look_t <= 0.0:
 		_look_t = 0.12
 		bright = _light_on(lv.hero.global_position)
+		_shade_fires(lv.hero.global_position)
 	seen = now.sight * lerpf(now.dark, 1.0, bright)
 	if lv.hero.halo:
 		if _halo < 0.0:
@@ -295,6 +298,21 @@ func _light_on(p: Vector3) -> float:
 	return minf(sum, 1.0)
 
 
+## The nearest few fires throw shadows; the rest only shine. By day only those
+## that were made to (a camp's great fire), at night every flame may.
+func _shade_fires(p: Vector3) -> void:
+	var near := []
+	for l in get_tree().get_nodes_in_group("firelight"):
+		if l is FlickerLight:
+			l.shade = false
+			var far: float = l.global_position.distance_to(p)
+			if far < SHADE_FAR and l.is_visible_in_tree() and (l.by_day or now.night > 0.5):
+				near.append([far - l.omni_range * 0.5 - (1.5 if l.shadow_enabled else 0.0), l]) # a great fire first, and no changing to and fro
+	near.sort_custom(func(a, b): return a[0] < b[0])
+	for i in mini(casters, near.size()):
+		near[i][1].shade = true
+
+
 ## Everything he wears and holds, once.
 static func moonlit(body: Node) -> void:
 	for m in SliceActor._all(body, "MeshInstance3D"):
@@ -308,6 +326,7 @@ func _send() -> void:
 		_edge.light_energy = 2.6 * much
 		_edge.global_rotation = Vector3(deg_to_rad(-38.0), lv.cam.global_rotation.y + PI - 0.5, 0.0)
 	FlickerLight.deep = clampf((now.halo - 2.0) / 3.0, 0.0, 1.0) if now.night > 0.8 else 0.0
+	FlickerLight.night = smoothstep(0.5, 1.0, now.night) * (1.0 - FlickerLight.deep) # under the earth "deep" already does it
 	RenderingServer.global_shader_parameter_set("weather", Vector4(now.rain, wet, now.wind + gust, now.night))
 	if lv.plan.realm.dry > 0.0 or lv.plan.d.town: # no fireflies in a dead land or a street
 		var bare := now.duplicate()

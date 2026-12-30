@@ -16,6 +16,7 @@ func run(tests: Node, level: SliceLevel) -> void:
 	_clear()
 	_book()
 	await _stones()
+	await _meditation()
 	_steps()
 	_blessings()
 	await _shield()
@@ -72,6 +73,88 @@ func _enemy(kind: String, at: Vector3, group: String) -> SliceDemon:
 	return d
 
 
+## Holding the medicine button: he sits, the lotus fills, focus heals; the Om; the lamps; no name before chapter 8.
+func _meditation() -> void:
+	var md := dv.calm
+	_clear()
+	_put(lv.world.collide(dv.stones[0].position + Vector3(-6, 0, -6), 0.5).p)
+	await _wait(0.5)
+	h.hp = 40.0
+	h.bhakti = 0.0
+	h.salves = h.max_salves
+	await _tap("s_heal", 3)
+	await _wait(0.3)
+	t._check(h.salves == h.max_salves - 1 and not md.sitting(), "a short press is medicine, as before")
+	h.heal_left = 0.0
+	h.hp = 40.0
+	await _tap("s_heal", 45)
+	await _wait(0.2)
+	t._check(md.sitting() and h.salves == h.max_salves - 1, "held, he sits down and takes no medicine")
+	await _wait(3.0)
+	t._check(h.hp > 65.0 and h.bhakti > 20.0, "in quiet the lotus fills and his health returns (%d, %d)" % [h.hp, h.bhakti])
+	var high: float = md.sign.global_position.y - h.global_position.y
+	t._check(md.sign.visible and md.sign.shown > 0.9 and high > 1.0 and high < 2.3, "the Om floats over his head (%.2f m up)" % high)
+	t._check(md.sign.light.light_energy > 0.3 and md.sign.light.light_energy < 2.0, "and gives a little light by day (%.1f)" % md.sign.light.light_energy)
+	var dim := md.sign.light.light_energy
+	h.bhakti = h.max_bhakti
+	await _wait(0.1)
+	t._check(md.sign.light.light_energy > dim * 1.5, "brighter as the lotus fills")
+	h.hp = 50.0
+	h.take_hit(5.0, h.position + Vector3.FORWARD)
+	await _wait(0.1)
+	t._check(not md.sitting(), "a blow ends it")
+	await _wait(1.2)
+	t._check(not md.sign.visible, "and the Om fades")
+	h.hp = h.max_hp
+	h.bhakti = 20.0
+	await _tap("s_heal", 45)
+	await _wait(11.0)
+	t._check(not md.sitting() and h.bhakti >= h.max_bhakti, "whole again, he gets up by himself")
+	# with enemies about
+	var e := _enemy("grunt", h.position + Vector3(7, 0, 0), "a1")
+	await _wait(0.4)
+	await _tap("s_heal", 45)
+	await _wait(0.2)
+	t._check(not md.sitting(), "unhurt and hunted, he does not sit")
+	h.hp = 40.0
+	h.bhakti = 50.0
+	await _tap("s_heal", 45)
+	await _wait(2.0)
+	t._check(md.sitting() and h.hp > 50.0 and h.bhakti < 45.0, "hunted, focus turns into health (%d, %d)" % [h.hp, h.bhakti])
+	h.bhakti = 0.5
+	await _wait(0.5)
+	t._check(not md.sitting(), "no focus left: he rises")
+	e.queue_free()
+	lv.demons.clear()
+	await _wait(0.5)
+	# at a diya
+	if not lv.lamps.is_empty():
+		var l: SliceLamp = lv.lamps[0]
+		_put(lv.world.collide(l.position + Vector3(-1.2, 0, -1.2), 0.5).p)
+		await _wait(0.3)
+		l.kindle(true)
+		h.hp = 30.0
+		h.bhakti = 0.0
+		l.rest(h)
+		await _wait(0.2)
+		t._check(md.sitting() and md.lamp == l and lv.checkpoint.is_equal_approx(l.at), "at a diya he sits down, and the journey is saved")
+		await _wait(4.5)
+		t._check(h.hp >= h.max_hp and h.bhakti >= h.max_bhakti, "there health and focus fill quickly (%d, %d)" % [h.hp, h.bhakti])
+		await _wait(2.0)
+		t._check(not md.sitting(), "and he gets up")
+	# Rama is not his god yet
+	var was := SliceDevotion.rama_known
+	SliceDevotion.rama_known = false
+	var bad: Array = SliceDevotion.SILENT.keys().filter(func(k): return "Rama" in SliceDevotion.plain(k))
+	t._check(bad.is_empty() and SliceDevotion.plain("Rama Nama shield") == "Shield of stillness", "before chapter 8 no text names Rama %s" % [bad])
+	t._check(SliceDevotion.lore_of(dv.book.deeds.chant.lore) == "" and dv.stones[0].letters.visible == was, "no name on the stones, no lore of the name")
+	SliceDevotion.rama_known = true
+	t._check(SliceDevotion.plain("Rama Nama shield") == "Rama Nama shield", "from The Bridge to Lanka his name is there")
+	SliceDevotion.rama_known = was
+	_put(lv.world.collide(dv.stones[0].position + Vector3(-1, 0, -1).normalized() * 1.7, 0.5).p)
+	h.hp = h.max_hp
+
+
 ## Every line of the book fits the others.
 func _book() -> void:
 	var b := SliceDevotion.read()
@@ -96,7 +179,7 @@ func _stones() -> void:
 		var at: Vector3 = s.position + Vector3(-1, 0, -1).normalized() * 1.7
 		_put(lv.world.collide(at, 0.5).p)
 		await _wait(0.5)
-		t._check(lv.tip.contains("Chant"), "%s: %s" % [s.id, lv.tip])
+		t._check(lv.tip.contains("Chant" if SliceDevotion.rama_known else "Sit in silence"), "%s: %s" % [s.id, lv.tip])
 	var s := dv.stones[0]
 	_put(s.position + Vector3(-1, 0, -1).normalized() * 1.7)
 	await _wait(0.4)

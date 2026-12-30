@@ -19,22 +19,38 @@ static func give(h: SliceHero) -> void:
 	h.skel.add_child(m)
 
 
+## [his left fist, the nearest place on the shaft] in the pose of this moment; empty when he holds nothing for two hands.
+func _way() -> Array:
+	var a := hero.arsenal
+	if not hero.attacking() or not SHAFT.has(a.held) or a._hands_free:
+		return []
+	var sk := get_skeleton()
+	var shaft := sk.get_bone_global_pose(sk.find_bone("DEF-hand.R")) * a.grip * (a.models[a.held].get_meta("hold", Transform3D()) as Transform3D)
+	var fist := sk.get_bone_global_pose(sk.find_bone("DEF-hand.L")) * a.left.position
+	var along := shaft.basis.y.normalized()
+	var ends: Array = SHAFT[a.held]
+	return [fist, shaft.origin + along * clampf((fist - shaft.origin).dot(along), ends[0], ends[1])]
+
+
+## Does this blow have both fists on the shaft just now? (SliceClear then leaves his arms as they were made.)
+func both() -> bool:
+	var w := _way()
+	return not w.is_empty() and (w[0] as Vector3).distance_to(w[1]) < FAR
+
+
 func _process_modification_with_delta(_dt: float) -> void:
 	gap = 0.0
 	var fingers := get_skeleton().get_node_or_null("PolyFingers") as PolyFingers
 	if fingers and _closed:
 		fingers.ask.L = ""
 	_closed = false
-	var a := hero.arsenal
-	if not hero.attacking() or not SHAFT.has(a.held) or a._hands_free:
+	var w := _way()
+	if w.is_empty():
 		return
 	var sk := get_skeleton()
-	var shaft := sk.get_bone_global_pose(sk.find_bone("DEF-hand.R")) * a.grip * (a.models[a.held].get_meta("hold", Transform3D()) as Transform3D)
 	var wrist := sk.get_bone_global_pose(sk.find_bone("DEF-hand.L"))
-	var fist := wrist * a.left.position
-	var along := shaft.basis.y.normalized()
-	var ends: Array = SHAFT[a.held]
-	var at := shaft.origin + along * clampf((fist - shaft.origin).dot(along), ends[0], ends[1])
+	var fist: Vector3 = w[0]
+	var at: Vector3 = w[1]
 	gap = fist.distance_to(at)
 	var k := 1.0 - smoothstep(NEAR, FAR, gap)
 	if k > 0.0:

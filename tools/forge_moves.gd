@@ -11,6 +11,7 @@ func _init() -> void:
 	forge.setup(sk, str(ap.get_node(ap.root_node).get_path_to(sk)), ap.get_animation("Sword_Idle"))
 	var lib := AnimationLibrary.new()
 	for n in SliceBlows.CLIPS:
+		forge.limit(n, true)
 		var a := forge.make(SliceBlows.CLIPS[n].at, SliceBlows.CLIPS[n].get("loop", 0.0))
 		a.optimize(0.002, 0.004, 3)
 		lib.add_animation(n, a)

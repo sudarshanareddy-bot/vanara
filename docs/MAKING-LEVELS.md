@@ -220,6 +220,14 @@ they see less except where firelight falls on Angada. So give a night camp fires
 and dark ways round them. Numbers and colours: `slice/weather/skies.json`; a new
 hour or weather is one more entry there. A new shader that paints something
 outdoors should include `mood.gdshaderinc` and use `soaked(colour, weather.y)`.
+Night is dark (since 30 Dec): the moon only shows shapes and edges, and fires
+are the light. Every torch, lamp and camp fire made with `SliceFx.fire` or
+`FlickerLight` shines farther at night, and the nearest few to Angada throw
+soft, moving shadows (Low 1, Medium 3, High 5; weather.gd `casters`,
+level.gd `apply_quality`). So a night level NEEDS fires along its way and
+where it fights; a light made as a plain OmniLight3D takes no part in this.
+Film a fight by a fire: `-- --slice-fight scene=chain sky=night/clear fire`.
+
 Look at a place under any sky: `-- --slice-sky skies=night/clear,day/rain at=x,z`.
 
 Seasons: the prologue is in spring, before Vali's fall, so its rain is a mango
@@ -292,13 +300,33 @@ The builder and the game read the same file: from one short plan in JSON the gam
 5. Enemies: read docs/ENEMIES.md first. A fight thought out by hand: `"mix": false`. No health or damage numbers for growth.
 6. No two levels alike: other land, other light, another first picture. Do not copy a neighbour's recipe and move numbers. Do not redo what is already good.
 
+### Leaves and wind
+The leaves of mango, banyan and peepal are painted clusters (`slice/leaves.gd`, `tools/paint_leaves.py`); every plant sways by `slice/wind.gdshaderinc`, limbs and perches stand still. In a fight whole trees between camera and fighters open, wood too, down to the trunk. Trees inside a boss's ground: `"leafy": true` in `boss` keeps the leaves of all but those in front of the two. Judge a tree in half a minute: `slice/tests/tree_studio.tscn`.
+
+### He and his enemies must be seen (Reddy, 30 December: "too many trees on the way up and the monsters were tough to spot")
+The camera looks from the south-west and from above, so a tree up to 8 m south-west of a path or a guard stands in front of them. Wild trees no longer grow there (`_covers_the_way` in level.gd); the trees a file names are yours to place: beside the path on its far side, a guard on the camera's side of his tree, never behind it. `tools/check.sh sight:<level id>` walks the path and visits every guard's post, names each tree that covers something, and fails above 12% of the path or one hidden guard.
+
 ### Treetops in the play (Reddy, 30 December: "use that tree hopping mechanic smartly")
 Trees are a road and a way of fighting that only a vanara has. Only where it suits the place, each time with another twist.
 - A camp from above: 5 to 8 crowns in a ring 8 to 11 m apart, one of them over the guard who walks alone. He looks down, waits, drops, is up again unseen. A guard who looks up on his round and an archer who shoots him off his perch are the answer to it; a camp that has felled its trees must be taken another way.
 - Goals: follow somebody through the crowns without being seen, cross above a patrol, reach a prisoner from above.
 - The best finds lie on ways only a vanara can take: a crown that stands a little too high, reached from one certain tree.
 - Example: The Forbidden Hill, the woodcutters. Six trees stand in the camp (extra `grove`, `"axes": ["cutters"]`). Sitting is safe for two seconds, then a brute comes and cuts his tree in four blows; it falls away from the axe, onto whoever stands there. So he lures them under it.
+- No trunk is climbed: a crown too high for one jump (24 m) needs a lower tree beside it. A guard can be dropped on only right underneath: his place or his round must pass within 2.7 m of a bough or 3 m of the trunk.
 - Perches: reach from the ground 5 m, from crown to crown 12 m, up to 9 m higher. Where a leap must not lead past a gate, no tree within 14 m of it (`tools/check.sh shut:`).
+
+### Pace: is something going on? (Reddy, 30 December: "Bored on forbidden hills")
+`tools/check.sh pace:<level id>` plays the level at Angada's real speed, fights with the real buttons and writes the time line, second by second, to /tmp/checks/pace:<level id>.log. It fails when one of these is broken:
+- Danger, or something he can already do, within 30 seconds.
+- Nothing empty for over 20 seconds: no foe, chase, puzzle, find, race or talk near him.
+- Something new at least every 2 minutes. No talk over 90 seconds.
+What it cannot play counts with a guess: write `"takes": seconds` on a puzzle's step and on `boss` (without it 60 and 120). An extra says what it offers with `offers()` ("race with the fire"), or it counts as empty. The robot fights faster than a person: a real player needs about half as long again. It does not say whether a thing is FUN. For that:
+- One idea at a time: shown, turned round, then used under pressure (The Forbidden Hill: ground that turns to stone, first while hunting, then in a camp, then while his trees are cut down).
+- A rule of the place is felt in his hands, never only told, and it never takes the hands away: slower, heavier, yes; put back, held, never. `tools/check.sh thrown:<level id>` must pass: nothing may move him unless he falls or dies.
+- What he likes best (treetops, drops from above) comes in the first two minutes and returns in another shape.
+- Step `chase` with `"rests"`: somebody runs a round under the trees and stops for breath; one drop from above ends it.
+- Step `fight` with `"late": true, "awake": true`: a second wave that comes for him at once. Extra `grove`: `"drops"` (a tree falls for all to see), `"when"` (its crowns are barred until then).
+- Every place he can fall into has a way up again.
 
 ### Gates and fights that cannot be passed by (`tall`, `when`, `slick`)
 - Gate and door: `"tall": 7` (a double jump rises 3.9 m; from 4 on it gives no hold and no tree grows near) and `"when": ["camp:bones"]`, facts that open it besides levers. `"keeps": [x, z]`: a place behind it, for the check.
@@ -345,6 +373,26 @@ Order of calls: `first()` (defaults), `shape(world)` (change the ground), `plant
 - In a level he walks through: extra `throne_hall` (chapter 9, Ravana's Court).
 - Ways over roofs: extra `roofs` (houses, ledges, sinking lamps, archers' windows, `garden` for what stands on a roof), bells: extra `alarm_bell`; all values at the top of the files. An extra stands at `ground(at)`: one that reckons in the land's own metres sets `position = Vector3.ZERO` in `begin()`.
 
+### A calm camera (Reddy, 30 Dec: "the camera movement was pretty nauseating ... breaks perspective too often")
+
+A picture that turns often, fast or by itself makes people sick, and then they stop playing. What is known (Xbox Accessibility Guideline 117 and the comfort options of It Takes Two and Split Fiction): the player must be able to switch shake and automatic camera moves down; a turn nobody asked for is the worst kind; slow and eased is bearable, a short cut through black is better than a fast sweep; the horizon stays level; turning, tilting and zooming together is worse than any one of them.
+
+Rules for every level. `tools/check.sh camera:<level id>` plays the level with the robot, lists every move of the picture and fails where a rule is broken; `python3 tools/camera_plan.py` lists the directions of all levels without starting the game.
+
+1. One direction for a whole level, the usual one (`"yaw": 45`), wherever possible. An area that looks another way needs a reason one can name (a wall he climbs, a gallery seen from the side), and there are at most three turns in a level and one in two minutes.
+2. Areas beside each other look the same way. A road that runs north is still seen in the usual direction: `"yaw": 45, "lies": 0` (the area lies north to south, the camera looks as always). Let the areas touch, so the picture goes straight from one into the next.
+3. Eight seconds of quiet between two turns, and never straight back. `views.gd` holds a change for 4 s (`SURE`).
+4. No snapping. The game paces every flight by its size (`SliceViews.span`: 28 degrees a second of turn, 20 of tilt, eased at both ends), so `"secs"` can only make it slower. The check allows 50 degrees a second of turn and 40 of tilt at the fastest.
+5. A turn of more than 100 degrees, a shot of something far away (the great door when a bar falls) and the way back from a talk that looked the other way are not flown with "Calm camera" on: the picture closes for a fifth of a second and opens on the new one.
+6. Never a turn, a tilt and a zoom all at once at speed.
+7. An ordinary blow never shakes or zooms the picture (`level.kick` below 0.2 only shakes the pad).
+8. News from far away (a gate opens, a bar slides back) comes as words and a sound, not as a trip of the picture. The check says how often the picture closed to black, and why: rarely.
+9. He never leaves the picture (`views.gd _keep`), and no roof stands between him and the camera on the way he takes: a hall belongs behind the road, not between road and camera (south-west of it).
+10. In a boss's great moment the picture cuts there and comes back through black; it never swings round the two (`level.gd _lean_shot`, `_free_eye`).
+11. The stick keeps its meaning until he lets go of it (`views.gd _keys`; `tools/check.sh views`).
+
+"Calm camera" (settings, Comfort; on unless the player turns it off; `SliceViews.calm`) adds: no shake at all, no leaning in for a finisher, flights a quarter slower, the usual camera tilts at most 32 degrees a second for a cliff (34 for the picture as a whole, `level.gd _calm_aim`: in a leap he may slip from the middle for a moment), talks and lookouts give the picture back slowly. A boss's entrance and last blow have cameras of their own; there the check allows single cuts, but no swing and no two jumps within half a second.
+
 ### Puzzle pieces (`pieces`) and camera areas (`views`)
 `{"kind": "plate", "id": "piece1", "at": [x, z], "yaw": 180, "opens": ["piece2"], "stay": 0}`. Kinds and what each has besides, with the
 usual values: `FIRST` in `slice/pieces.gd`.
@@ -354,7 +402,7 @@ usual values: `FIRST` in `slice/pieces.gd`.
 - The Ocean: bay (`at` the middle of its shore, `yaw` from the sea to the land, `far`, `wide`, `low` how deep the water sinks, `secs`) and beast (`size`, `rings`, `blows`; on the sea floor inside a bay; on when the wave has freed it). How: `slice/bay.gd`; an example: `tools/builder_levels/sea_beasts.py`.
 - Only looks or ground: mirror (`yaw`: where the light leaves, `step`), veil, smoke, block (`wide deep high up`: also hanging; `roof` true: not drawn while he is under it), boat (`to`), sign, dark, cave.
 - Chest: `holds` {material: how many}. `gift` of the level: a god's name, and in the trial he has only that power ("" = all nine).
-- `views`: `{"look": "side", "at", "half": [across, deep], "yaw": where the camera looks, "shows", "tilt", "high", "line", "follow", "cut", "secs", "when": facts}`; `slice/views.gd`.
+- `views`: `{"look": "side", "at", "half": [across, deep], "yaw": where the camera looks, "shows", "tilt", "high", "line", "follow", "cut", "secs", "when": facts, "lies": degrees the area itself is turned when the camera looks another way}`; `slice/views.gd`.
   side = 2D, still, he keeps to the line through `at`; above = like a map; behind = low, moves along. `cut`: all before the area is cut away, like a room cut open.
 - In code: `lv.pieces.of(id)`, `.is_on(id)`, `.asked(id)`; `lv.views.right()` and `.ahead()` say what the keys mean. Check: `tools/check.sh pieces`.
 
@@ -522,3 +570,13 @@ A closing film tells its moment FIRST and ONCE. No talk, done text, lore card,
 end card or painted page of the same level may give it away or tell it again:
 end the play just before it, and hand the lore card over with
 `when=["stage:won"]`.
+
+### What the Ashvins' twin can work (chapter 2; example tools/levels/rework/two_doors.py)
+- extra `twin_works` (plate, shrine, wheel, gong, stand, great door), `twin_gallery` (two storeys for a side view), `twin_cart` (needs two to push), `twin_court` (carved walls round a court), `twin_grows` (his three steps). `SliceMason` (slice/extras/mason.gd) makes carved stone for any of them: box, turned, pillar, eave, tower, screen, lotus.
+- One court at a time (Reddy got lost in a later court, 30 December): extra `twin_bars` `{"at": the gate, "runs": [[x0, z0, x1, z1]], "when": facts, "why": one plain sentence}` stands bronze bars round what is not yet his turn; they sink for good and the picture shows the gate. Nobody climbs, jumps or sends the twin through. Robot: `tools/one_test.sh twin rw_two_doors court=b`.
+- The screen says what the button does while the twin stands (powers.gd `label()`). `twin_grows` `"hints"`: for somebody who gets no further in a place, one plain hint after a minute, a clearer one 45 s later. A shrine draws a line of gold in the floor to each plate or wheel that holds its door; it glows while that holds. The twin does not tire while he waits in an unsolved court.
+- A camera area "above" or "behind" needs `"line": false`, or he can only walk to the left and right in it; base.py `view` writes it.
+- Robot with the real power: `tools/one_test.sh twin rw_two_doors court=1` (1, g, 2, 3, 4, or nothing for all). Pictures: `WAIT=75 tools/look_quick.sh <folder> <level> "x,z;x,z,height" usual,low 640x360`, then `tools/sheet.py`. A stage picture must begin at one of its ends.
+
+## Music
+A level gets its music by itself: calm by its `realm`, drums when it comes to a fight, more drums for the boss, the Om at every lamp. Only if a level needs something else, add its id to `levels` in `slice/music.json` (`calm`, `fight`, `boss`; `""` = silence, only the land is heard). While a great scene is played there is silence. Making or changing a piece: the skill `indian-music`.
