@@ -3,7 +3,8 @@ extends RefCounted
 ## What there is to do just now, for everything that shows it: the list on the
 ## screen, the marks in the world, the small map and the large one. Never more
 ## than two at once: the next step of the journey, and one other thing. While
-## he is in the middle of one of them, only that one has marks.
+## he is in the middle of one of them, only that one has marks. A side goal
+## (slice/side.gd) is shown small and always under the main goal.
 ##
 ## The steps stand in the level's file under "journey": {do, goal, kind, at, if}.
 ## "do" is a fact of the story (slice/story.gd) that is true once it is done;
@@ -64,6 +65,7 @@ func tick(dt: float) -> void:
 	if lv.stage == "won":
 		return
 	var main := _main()
+	_offers()
 	if lv.stage == "boss":
 		main.at = []
 		list = [main]
@@ -84,7 +86,11 @@ func tick(dt: float) -> void:
 		list = [here]
 		if not main.is_empty() and main.id != here.id:
 			main.on = false
-			list.append(main)
+			if here.get("small", false): # a side goal never takes the main goal's place
+				main.plain = true
+				list = [main, here]
+			else:
+				list.append(main)
 	else:
 		if not main.is_empty():
 			list = [main]
@@ -137,13 +143,22 @@ func _also() -> Dictionary:
 	var best := {}
 	var least := INF
 	for m in lv.missions:
-		if m.done or m.waits() or m.d.main:
+		if m.done or m.waits() or m.d.main or (not m.d.side.is_empty() and not m.offered):
 			continue
 		var far := m.area_dist(hp)
 		if (m.entered or far < 4.0 or lv.story.holds(m.d.get("opens", []))) and far < least:
 			least = far
 			best = of_task(m)
 	return best
+
+
+## A side goal is offered when he comes to its place (slice/side.gd).
+func _offers() -> void:
+	for m in lv.missions:
+		if m.d.side.is_empty() or m.offered or m.waits() or not lv.story.holds(m.d.get("opens", [])):
+			continue
+		if m.entered or m.done or SliceSide.place(m).distance_to(lv.hero.position) < float(m.d.side.get("near", 9.0)):
+			SliceSide.offer(m)
 
 
 func _one(id: String, kind: String, goal: String, at: Array, state := "") -> Dictionary:
@@ -161,7 +176,9 @@ func of_task(m: SliceTask) -> Dictionary:
 	var state := ""
 	if m == busy: # what it says of itself, without its goal
 		state = "  ·  ".join(Array(lv.hud._task.trim_prefix(m.d.goal).split("  ", false)).map(func(b): return b.strip_edges()))
-	return _one("done:" + m.id, kind_of(m), m.d.goal, at, state)
+	var o := _one("done:" + m.id, kind_of(m), m.d.goal, at, state)
+	o.small = not m.d.side.is_empty()
+	return o
 
 
 func of_camp(g: String) -> Dictionary:

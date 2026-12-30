@@ -38,6 +38,13 @@ class Level(kit.Level):
         s.d["extras"].append(q)
         return q
 
+    def side(s, type, id, title, at, goal, r=6, offer=None, asks="", reward="", gives=None, bag=None, heals=0, mark=True, **k):
+        """A side goal (slice/side.gd): offered at `offer`, small under the main goal, may be left undone, gives something."""
+        side = {"offer": [r1(q) for q in (offer or at)], "asks": asks, "reward": reward, **({"gives": gives} if gives else {}), **({"bag": bag} if bag else {}), **({"heals": heals} if heals else {}), **({} if mark else {"mark": False})}
+        k = {"area": [r1(at[0]), r1(at[1]), r], "entry": [r1(at[0]), r1(at[1])], **k}
+        s.keep.append(side["offer"] + [2.5])
+        return s.step(type, id, title, 0, goal, main=False, after="", side=side, **k)
+
     def says(s, id, who, i, lines, **k):
         """A talk as the script has it: "vali: words" a line."""
         return s.talk(id, who, i, [tuple(x.strip() for x in l.split(":", 1)) for l in lines.strip().split("\n") if l.strip()], **k)

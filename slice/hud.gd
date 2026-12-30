@@ -1117,8 +1117,9 @@ func _draw_task(s: Vector2) -> void:
 	for i in level.objectives.list.size():
 		var o: Dictionary = level.objectives.list[i]
 		var a := clear * (1.0 if o.on else 0.6)
-		var goal: String = o.goal if o.on else "Then: " + o.goal
-		var big := 24 if i == 0 else 21
+		var small: bool = o.get("small", false)
+		var goal: String = ("Side goal: " + o.goal) if small else o.goal if o.on or o.get("plain", false) else "Then: " + o.goal
+		var big := 18 if small else 24 if i == 0 else 21
 		var bits: Array = [] if o.state == "" or not o.on else [o.state]
 		if o.on and not o.at.is_empty():
 			bits.append("%d m" % roundi(o.at[0].distance_to(level.hero.position)))
