@@ -1888,11 +1888,19 @@ func net_him(trap) -> void:
 
 func out_of_net(at: Vector3) -> void:
 	caught = null
+	var high := position.y - at.y
 	mover.place(at)
-	position = mover.pos
-	land_lock = 0.3
 	invuln = maxf(invuln, 1.0)
 	stop_action()
+	if high > 0.4: # he falls out of it, and lands by himself
+		mover.pos.y = at.y + high
+		mover.leave_perch()
+		mover.vel = Vector3.ZERO
+		mover.fall_from = mover.pos.y
+		position = mover.pos
+		return
+	position = mover.pos
+	land_lock = 0.3
 	play_action("Leap_Land", 1.2, 0.05)
 
 
