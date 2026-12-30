@@ -29,7 +29,8 @@ func _reach(what: String, p: Array, must := true) -> void:
 		_tell(true, "%s lies outside the land" % what, p)
 		return
 	var at := lv.ground(p)
-	if lv.world.pond_at(p[0], p[1]) > 0.0:
+	var shallow: bool = lv.plan.d.ponds.any(func(q): return q[3] <= 0.4 and Vector2(q[0] - p[0], q[1] - p[1]).length() < q[2] + 0.5) # a puddle
+	if lv.world.pond_at(p[0], p[1]) > 0.0 and not shallow:
 		_tell(must and not lv.plan.d.playground, "%s lies in the water" % what, p)
 	elif lv.world.in_stone(at + Vector3(0, 1, 0)):
 		_tell(must, "%s is inside a building or a rock" % what, p)

@@ -60,6 +60,16 @@ func crossing() -> Array:
 	return []
 
 
+## The part of the land where covers() has something to say.
+func roofs() -> Rect2:
+	return Rect2()
+
+
+## The height of a roof of its own over this place, under which no rain falls; -INF: none. (weather/rain.gd)
+func covers(_x: float, _z: float) -> float:
+	return -INF
+
+
 ## How high water of its own stands at this place (channels, basins above the river); -INF: none.
 func water_at(_p: Vector3) -> float:
 	return -INF

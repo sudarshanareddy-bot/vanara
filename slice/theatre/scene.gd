@@ -16,6 +16,8 @@ extends Node3D
 ##                 steps: he walks there, his feet keep pace with the ground; soft [secs, secs] to gather speed and to stop (0: he comes in walking); then: the clip he stands in afterwards
 ##                 mood: 0..1, his brows, for a face that can move (slice/anim/face.gd); in the shot, "speaker": whose mouth says it
 ##                 blend: secs into the clip (a cut: 0)
+##   asks         [button, words], in a shot: it waits until he presses that button ("Sit down")
+##   back         [x, z], for the whole scene: where he stands when it is over (it was played somewhere else)
 ##   cues         [[seconds, id, {as in "do"}], [seconds, "says", who, words], [seconds, "doors", 0..1, secs for the whole way]]: later in the same picture
 ##   set          a room of its own for the whole scene, not the land: "kings_hall" (slice/theatre/kings_hall.gd)
 ##                a hand's place may also be on somebody's bone: ["vali", "DEF-forearm.L", x, up, z], or {at, skin, along, grab, pole} (limbs.gd), in his own directions
@@ -51,6 +53,7 @@ var _spot := Vector3.ZERO
 var _petals: CPUParticles3D
 var _cam: Array = []
 var _far := 0.0
+var _bolt: SliceWonderStay
 var room: SliceKingsHall ## the set, if it is not played on the land
 
 
@@ -725,7 +728,12 @@ func _process(real: float) -> void:
 	if _t > 0.4:
 		for a in ["s_interact", "s_jump", "s_attack", "ui_accept"]:
 			pressed = pressed or Input.is_action_just_pressed(a)
-	if pressed or _t >= float(s.secs):
+	if s.has("asks"): # only he himself can do it: the picture waits for that button
+		pressed = _t > 0.8 and (Input.is_action_just_pressed(s.asks[0]) or Input.is_action_just_pressed("s_interact"))
+		lv.hud.prompt("[%s]  %s" % s.asks if _t > 0.8 and not pressed else "")
+		if pressed:
+			_next()
+	elif pressed or _t >= float(s.secs):
 		_next()
 
 
@@ -912,6 +920,19 @@ func _effect(f: Array) -> void:
 			_answer(int(f[3]), float(f[4]) if f.size() > 4 else 5.0)
 		"petals":
 			_rain_of_flowers()
+		"strike": # Indra, without a sound: [secs, "strike", place]
+			SliceWonder.bolt(lv, at, much)
+		"held_bolt": # lightning stays in what he holds: [secs, "held_bolt", id]
+			var w_: Node3D = figs[f[2]].get_meta("bow")
+			var box: AABB = (w_ as MeshInstance3D).mesh.get_aabb()
+			var long := box.get_longest_axis_index()
+			var tip := box.get_center()
+			tip[long] = box.position[long] if absf(box.position[long]) > absf(box.end[long]) else box.end[long]
+			tip[long] *= 0.86
+			_bolt = SliceWonder.held_bolt(lv, w_, tip)
+		"bolt_out":
+			if is_instance_valid(_bolt):
+				_bolt.end()
 		_:
 			if f[1].begins_with("sound:"):
 				lv.audio.tone(f[1].get_slice(":", 1), f[2] if f.size() > 2 and not f[2] is Array else -4.0, f[3] if f.size() > 3 else 1.0)
@@ -1076,6 +1097,9 @@ func _clear() -> void:
 		if is_instance_valid(n):
 			n.visible = true
 	_hidden.clear()
+	if is_instance_valid(_bolt):
+		_bolt.end()
+	lv.hud.prompt("")
 	if lv.events:
 		lv.events.hush(false)
 	for x in _still:

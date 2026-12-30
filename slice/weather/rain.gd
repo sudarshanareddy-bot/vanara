@@ -115,19 +115,20 @@ void fragment() {
 
 var _mats := {}
 var _nodes := {}
+var _land: ImageTexture
 
 
 func build(lv: SliceLevel) -> void:
 	var w := lv.world
 	var img := Image.create_from_data(w.wide + 1, w.deep + 1, false, Image.FORMAT_RF, _surface(lv).to_byte_array())
-	var land := ImageTexture.create_from_image(img)
+	_land = ImageTexture.create_from_image(img)
 	var q := SliceLevel.quality
 	for one in [["rain", FALL, DROPS[q]], ["rings", RING, RINGS[q]], ["flies", GLOW, FLIES]]:
 		var sh := Shader.new()
 		sh.code = one[1].replace("//LAND", "const int COUNT = %d;\n" % one[2] + LAND)
 		var mat := ShaderMaterial.new()
 		mat.shader = sh
-		mat.set_shader_parameter("land", land)
+		mat.set_shader_parameter("land", _land)
 		mat.set_shader_parameter("lies", Vector4(w.x0, w.z0, w.wide + 1, w.deep + 1))
 		var mesh := QuadMesh.new()
 		mesh.material = mat
@@ -165,7 +166,18 @@ func _surface(lv: SliceLevel) -> PackedFloat32Array:
 				var i := (z - w.z0) * (w.wide + 1) + x - w.x0
 				if x >= w.x0 and x <= w.x0 + w.wide and i >= 0 and i < out.size() and w.pond_at(x, z) > 0.0:
 					out[i] = maxf(out[i], w.pond_level[k])
+	for x: SliceExtra in lv.extras:
+		var q: Rect2 = x.roofs()
+		for j in range(maxi(int(q.position.y) - w.z0, 0), mini(int(q.end.y) - w.z0, w.deep) + 1 if q.has_area() else 0):
+			for i in range(maxi(int(q.position.x) - w.x0, 0), mini(int(q.end.x) - w.x0, w.wide) + 1):
+				var k := j * (w.wide + 1) + i
+				out[k] = maxf(out[k], x.covers(w.x0 + i, w.z0 + j))
 	return out
+
+
+## The water has risen, or a roof was built.
+func again(lv: SliceLevel) -> void:
+	_land.update(Image.create_from_data(lv.world.wide + 1, lv.world.deep + 1, false, Image.FORMAT_RF, _surface(lv).to_byte_array()))
 
 
 func show_rain(now: Dictionary) -> void:

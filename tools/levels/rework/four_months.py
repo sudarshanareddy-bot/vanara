@@ -2,9 +2,12 @@
 lightning on the old gate, islands whose dead trees fall the way they lean, and the walk to Rama's cave.
     python3 tools/levels/rework/four_months.py"""
 import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import ch3_scenes as S
 from kit import Level, shot, PRASRAVANA, KISHKINDHA
 
+YAW = 220.6  # where the cave looks: down the path
 L = Level("rw_four_months", 11, 3, "Four Months of Rain",
           [(0, 0, 6), (14, 10, 0), (26, 26, 5), (40, 34, 9), (44, 56, 0), (62, 58, 8), (80.4, 76.4, 0), (96, 92, 0), (124, 120, 9), (138, 129, 0), (150, 142, 5)],
           realm="hills", sky=("evening", "monsoon"), source="Valmiki's Ramayana, Kishkindha Kanda 27 and 28, and a side story",
@@ -41,7 +44,7 @@ d["extras"] = [
          {"way": [[111.5, 107.5, 6.4], [124, 120, 7.5]], "half": 5, "bank": 4, "rough": 1.2},
          {"way": [[124, 120, 7.5]], "half": 12, "bank": 6},
          {"way": [[124, 120, 7.5], [138, 129, 11.5], [150, 142, 16]], "half": 3.2, "bank": 6},
-         {"way": [[150, 142, 16]], "half": 7, "bank": 7}],
+         {"way": [[152, 144.4, 16]], "half": 14, "bank": 7}],
      "homes": HOMES,
      "bridges": [{"a": [45, 63.5], "b": [33.6, 72.2], "y": 0.1, "half": 1.0},
                  {"a": [55, 76.5], "b": [58.2, 96], "y": 1.7, "half": 1.3, "stone": True},
@@ -55,9 +58,8 @@ d["extras"] = [
     {"do": "leaning_tree", "id": "t_b2", "at": [80.0, 80.4], "to": [73, 93], "lost": True, "thick": 0.5},
     {"do": "leaning_tree", "id": "t_c1", "at": [92.8, 88.9], "to": [84.5, 74.0], "lost": True, "thick": 0.5},
     {"do": "leaning_tree", "id": "t_c2", "at": [109.2, 105.0], "to": [98.0, 94.0], "thick": 0.55},
-    {"do": "prompt", "id": "lifted", "at": [62, 58], "near": 9, "when": ["done:roof"], "tip": "Lift up the mace", "key": "s_gift", "does": "bolt", "gives": "indra", "opens": ["lift"]},
-    {"do": "raised_mace", "id": "raised", "at": [138, 129], "area": [140, 133, 24], "from": ["done:puddles"], "to": ["done:cave"]},
-    {"do": "prompt", "id": "sat", "at": [150, 142], "near": 9, "when": ["done:cave"], "tip": "Sit down", "does": "sit", "opens": ["sit"]},
+    {"do": "raised_mace", "id": "raised", "at": [138, 129], "area": [140, 133, 24], "from": ["done:puddles"], "to": ["done:the_cave"]},
+    {"do": "rama_cave", "id": "cave", "at": [152, 144.4], "yaw": YAW},
 ]
 d["limits"] = [{"at": [89, 85], "half": [32, 14], "yaw": 45, "off": ["double", "trees"], "why": "The storm presses you down here", "when": ["extra:children"], "until": ["done:across"]}]
 d["keeps"] = [{"id": "island1", "at": [80.4, 76.4]}, {"id": "island2", "at": [96, 92]}, {"id": "ridge", "at": [124, 120]}, {"id": "gift", "at": [150, 142]}]
@@ -83,9 +85,13 @@ L.talk("three", "elder", 5, [
     ("elder", "To Rama? Then you'll be in good hands. I met him on the hill last week, and he carried my wood for me."),
 ], title="One, two, three", place=False, goal="Speak with the old man")
 L.step("reach", "roof", "Alone in the rain", 5, "Climb the old gate", up=6.0, area=[62, 58, 7], entry=[56, 54])
-L.step("solve", "lift", "His grandfather", 5, "Lift up the mace", r=9)
+cast, shots = S.grandfather(9.1)
+L.scene("grandfather", "His grandfather", 5, cast, shots, turn=45, r=9, goal="Call out to the sky", gives="indra")
 L.step("reach", "across", "The islands", 8, "Get across to the ridge", area=[113, 109, 5], entry=[62, 66])
 L.fight("puddles", "Storm on the ridge", 8, "warrior scout warrior warrior archer warrior brute", "Drive the rakshasas off the ridge")
-L.step("solve", "sit", "The cave", 10, "Go up to the cave", r=6)
+L.step("reach", "path", "The path to the cave", 9, "Go up to the cave", r=5)
+cast, shots = S.cave()
+L.scene("the_cave", "The cave", 10, cast, shots, turn=YAW, goal="Go up to the cave", area=[142.5, 133.4, 4.5])
+d["tasks"][-1]["at"] = [152, 144.4]
 L.ending("The Rain Hill", "", kicker="Four Months of Rain")
 L.write()

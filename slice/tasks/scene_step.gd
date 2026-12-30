@@ -7,7 +7,7 @@ var _scene: SliceScene
 
 
 func first() -> Dictionary:
-	return {"cast": {}, "shots": [], "at": null, "turn": 0.0}
+	return {"cast": {}, "shots": [], "at": null, "turn": 0.0, "gives": "", "back": []}
 
 
 func tick(_dt: float) -> bool:
@@ -24,6 +24,8 @@ func tick(_dt: float) -> bool:
 		_scene.stays_dark = lv.plan.d.ending.get("quiet", false) and lv.plan.d.epilogue.is_empty() and lv.closes_with(self)
 		_scene.over.connect(func() -> void:
 			_scene = null
+			if d.gives != "": # a god's power, given in this scene
+				lv.gifts.grant(d.gives)
 			_finish())
 		var what := d.duplicate()
 		if what.at == null:
