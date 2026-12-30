@@ -92,7 +92,6 @@ var plan: SlicePlan
 var country: SliceCountry
 var land := PackedFloat32Array() ## the bare ground as it is drawn, under the boulders
 var stony := PackedByteArray() ## 1 where a boulder lies: nothing grows there
-var holds := Callable() ## (point) -> bool: may he hold on to the bare rock here? Empty: everywhere. Trees, walls, ledges and perches always hold
 var stones: Array[Dictionary] = [] ## the boulders: {kind, xf, r}
 var sea: SliceSea ## salt water; he can walk where it has opened
 var x0 := 0 ## corner of the square metres the land is kept in
@@ -430,11 +429,6 @@ func grad(x: float, z: float) -> Vector2:
 func stony_at(x: float, z: float) -> bool:
 	var k := clampi(roundi(z) - z0, 0, deep) * (wide + 1) + clampi(roundi(x) - x0, 0, wide)
 	return stony[k] == 1
-
-
-## Is the rock of the cliffs firm here, or does it break off in his hand (the dead forest)?
-func rock_holds(p: Vector3) -> bool:
-	return not holds.is_valid() or holds.call(p)
 
 
 func over_river(x: float, z: float) -> bool:

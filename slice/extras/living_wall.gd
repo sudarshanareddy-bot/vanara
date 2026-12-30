@@ -114,8 +114,6 @@ func keeps_clear(x: float, z: float) -> bool:
 # ------------------------------------------------------------------ building it
 func begin() -> void:
 	life = SliceLife.of(lv)
-	if d.all:
-		lv.world.holds = holds
 	for b in bowls.values():
 		b.at3 = Vector3(b.c.x, b.y, b.c.y)
 		b.pool = SliceWaterWork.pool(lv, b.at3, b.r * 1.18, b.y - b.deep + 0.02, b.y - 0.10)
@@ -219,9 +217,11 @@ func _lay_plug(l: Dictionary) -> void:
 
 
 # ------------------------------------------------------------------ the question the climber asks
-func holds(p: Vector3) -> bool:
-	if free:
-		return true
+func rock_holds(p: Vector3) -> int:
+	return 0 if free or not d.all else 1 if _lives(p) else -1
+
+
+func _lives(p: Vector3) -> bool:
 	for l in lips.values():
 		if not l.vines or p.y > l.top_y + 1.5 or p.y < l.base_y - 1.5:
 			continue

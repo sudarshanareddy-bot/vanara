@@ -164,6 +164,8 @@ func ground_point() -> Vector3:
 	var on_wall := lv.views.pointed(o, d)
 	if on_wall != Vector3.INF: # seen from the side: the ground under the pointer
 		return Vector3(on_wall.x, maxf(lv.world.floor_at(on_wall + Vector3(0, 0.5, 0), 0.5, false).y, SliceCountry.WATER), on_wall.z)
+	if lv.views.now.get("look", "") == "wall": # on ledges one above the other: what lies under the pointer, and a bowl nearly under it
+		return _on_a_wall(o, d, mp)
 	if d.y > -0.05:
 		return on_top(h.position + h.forward() * 7.0)
 	var y := h.position.y
@@ -172,6 +174,28 @@ func ground_point() -> Vector3:
 		p = o + d * ((y - o.y) / d.y)
 		y = on_top(p).y
 	return Vector3(p.x, y, p.z)
+
+
+const NEAR := 46.0 ## pixels at 1080 lines
+
+func _on_a_wall(o: Vector3, d: Vector3, mp: Vector2) -> Vector3:
+	var least := NEAR * lv.get_viewport().get_visible_rect().size.y / 1080.0
+	var best := Vector3.INF
+	for x in lv.extras:
+		for q: Vector3 in x.gift_spots(id):
+			var off := lv.cam.unproject_position(q).distance_to(mp)
+			if off < least and not lv.cam.is_position_behind(q):
+				least = off
+				best = q
+	if best != Vector3.INF:
+		return best
+	var k := 2.0
+	while k < 90.0:
+		var p := o + d * k
+		if p.y <= lv.height_at(p.x, p.z):
+			return Vector3(p.x, lv.height_at(p.x, p.z), p.z)
+		k += 0.25
+	return on_top(lv.hero.position + lv.hero.forward() * 7.0)
 
 
 ## The top of whatever is there: land, stone or water.

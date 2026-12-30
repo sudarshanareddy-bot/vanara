@@ -22,6 +22,9 @@ const GIRTH := 0.36 ## and how far when he stands or runs beside it
 var world: SliceWorld
 var state := "ground" ## ground, air, vault, wall, cliff, hoist, swim, hang, fly
 var perch: SliceWorld.Perch ## what he sits on, or null
+var slick := false ## bare rock that breaks off in his hand: he cannot even hold on (tied is set too)
+var holds := Callable() ## level.rock_holds: while he climbs something that lives on loose rock he does not go past its edge
+var slipped := 0.0 ## seconds since it last did so, counted down from 0.3
 var tied := false ## a camera area holds the picture: no cliff and no wall is climbed, only ledges and perches
 var pos := Vector3.ZERO
 var vel := Vector3.ZERO
@@ -290,10 +293,9 @@ func _ground(h: float, want: Vector3, stick: Vector3, busy: bool) -> void:
 	if floor_kind == "land" and want.length() > 0.1:
 		var g := world.grad(pos.x, pos.z)
 		var rise := g.dot(Vector2(want.x, want.z).normalized())
-		var firm := rise <= SliceWorld.STEEP or world.rock_holds(pos)
-		if not firm and not busy:
-			_crumbles(h, pos)
-		if rise > SliceWorld.STEEP and (laden or tied or not firm):
+		if rise > SliceWorld.STEEP and (laden or tied):
+			if slick:
+				slipped = 0.3
 			var hill := g.normalized()
 			step -= Vector3(hill.x, 0, hill.y) * maxf(0.0, step.dot(Vector3(hill.x, 0, hill.y)))
 			rise = 0.0
@@ -525,14 +527,13 @@ func _air(h: float, stick: Vector3) -> void:
 					lo = m
 			to = from.lerp(to, lo)
 			pos = to
-			var firm := world.rock_holds(pos)
-			if can_grab and not firm and stick.length() > 0.1:
-				_crumbles(h, pos)
-			if can_grab and not tied and firm and (not _through or stick != Vector3.ZERO): # letting go beside a cliff, he slides down it to the ground
+			if can_grab and not tied and (not _through or stick != Vector3.ZERO): # letting go beside a cliff, he slides down it to the ground
 				pos.y = world.height(pos.x, pos.z)
 				_grab_cliff(stick)
 			else:
 				# slide off the face until he can hold on again
+				if slick and stick != Vector3.ZERO:
+					slipped = 0.3
 				var out := Vector3(-g.x, 0, -g.y).normalized()
 				vel = Vector3(out.x * 3.0, vel.y, out.z * 3.0)
 				pos += out * 0.08
@@ -606,15 +607,6 @@ func _grab_cliff(stick: Vector3) -> void:
 	_start_climb("cliff", stick)
 
 
-var _flake := 0.0
-## Dead rock breaks off in his hand: the hero shows it, now and then, not every step.
-func _crumbles(h: float, at: Vector3) -> void:
-	_flake -= h
-	if _flake <= 0.0:
-		_flake = 0.45
-		events.append(["crumble", at.y])
-
-
 func _start_climb(s: String, stick: Vector3) -> void:
 	_held = stick.normalized() if stick.length() > 0.3 else Vector3.ZERO
 	_held_out = Vector3.ZERO
@@ -652,6 +644,9 @@ func _on_wall(h: float, stick: Vector3, screen: Vector2) -> void:
 	var v := _climb_input(h, stick, screen)
 	if state != "wall":
 		return
+	if slick:
+		slipped = 0.3
+		return let_go(3.0)
 	var side := _side(_n)
 	pos += (side * v.x + Vector3.UP * v.y) * CLIMB * h
 	# round the corner when he reaches the end of this face
@@ -719,6 +714,9 @@ func _on_cliff(h: float, stick: Vector3, screen: Vector2) -> void:
 	var v := _climb_input(h, stick, screen)
 	if state != "cliff":
 		return
+	if slick:
+		slipped = 0.3
+		return let_go(3.0)
 	var g := world.grad(pos.x, pos.z)
 	var steep := g.length()
 	if steep < SliceWorld.STEEP * 0.75:
@@ -730,12 +728,8 @@ func _on_cliff(h: float, stick: Vector3, screen: Vector2) -> void:
 		return
 	var n := Vector3(-g.x, 0, -g.y) / steep
 	_n = _n.slerp(n, clampf(h * 10.0, 0, 1)).normalized() if _n.dot(n) > -0.9 else n
-	if not world.rock_holds(pos): # what held him has died
-		_crumbles(1.0, pos)
-		let_go(1.0)
-		return
 	var flat := (-n * v.y / sqrt(1.0 + steep * steep) + _side(n) * v.x) * CLIMB * h
-	if not world.rock_holds(pos + flat): # beside the living part he does not go
+	if v.x != 0.0 and holds.is_valid() and holds.call(pos + flat * 3.0) < 0:
 		flat = -n * v.y / sqrt(1.0 + steep * steep) * CLIMB * h
 	pos += flat
 	pos.y = world.height(pos.x, pos.z)

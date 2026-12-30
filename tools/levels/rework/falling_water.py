@@ -3,7 +3,7 @@ import json, os
 OUT = os.path.join(os.path.dirname(__file__), "../../../slice/levels/rw_falling_water.json")
 
 def wall(z, deep=8.5, x=0, **k):  # the picture that looks straight at the fall and goes up with him
-    return {"look": "side", "at": [x, z], "half": [22, deep], "yaw": 0, "shows": 37, "tilt": 33, "high": 6.4,
+    return {"look": "wall", "at": [x, z], "half": [22, deep], "yaw": 0, "shows": 37, "tilt": 33, "high": 6.4,
             "line": False, "follow": True, "cut": False, "climb": True, "secs": 1.4, **k}
 
 level = {

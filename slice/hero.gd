@@ -338,7 +338,13 @@ func tick(dt: float) -> void:
 		level.tip = ""
 		return
 	_sneak(dt)
-	mover.tied = not level.views.now.is_empty() and not level.views.now.get("climb", false)
+	var holds: int = level.rock_holds(mover.pos)
+	mover.slick = holds < 0
+	mover.holds = level.rock_holds
+	mover.tied = holds < 0 or holds == 0 and level.views.ties()
+	mover.slipped = maxf(0.0, mover.slipped - dt)
+	if mover.slipped > 0.0 and randf() < dt * 30.0:
+		SliceBits.of(level).throw("shard", 3, mover.pos + Vector3(0, 1.4, 0) + mover.face * 0.4, {"spread": 60.0, "speed": [0.5, 2.0], "round": 0.6, "fall": 13.0, "life": [0.5, 0.9], "size": [0.05, 0.16], "colours": [Color(0.42, 0.38, 0.34), Color(0.30, 0.27, 0.25)]})
 	var screen := _stick()
 	# camera looks along +X+Z diagonal (yaw 45 degrees)
 	var move: Vector3 = level.views.way(screen)
@@ -622,10 +628,6 @@ func _show(what: String, v: float) -> void:
 			_end_attack()
 			dodge_t = 0.0
 			level.audio.play_at("step", mover.pos, -5.0, 0.8)
-		"crumble": # dead rock: it breaks off in his hand
-			level.audio.play_at("step", mover.pos, -7.0, 0.55)
-			SliceBits.of(level).throw("shard", 9, mover.pos + Vector3(0, 1.3, 0) - Vector3(mover.vel.x, 0, mover.vel.z).normalized() * 0.1 + forward() * 0.45, {"spread": 60.0, "speed": [0.6, 2.4], "round": 0.35, "high": 0.7, "fall": 11.0, "life": [0.5, 1.0], "size": [0.03, 0.10], "colours": [Color(0.42, 0.38, 0.34), Color(0.30, 0.27, 0.25), Color(0.52, 0.47, 0.41)]})
-			SliceFx.burst(level, mover.pos + forward() * 0.4 + Vector3(0, 1.0, 0), "dust", Vector3.DOWN, 0.6)
 		"hang":
 			stop_action()
 			_end_attack()
