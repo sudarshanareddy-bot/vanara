@@ -456,10 +456,10 @@
 			"yaw": 180.0,
 			"line": false,
 			"cut": false,
-			"tilt": 18,
+			"tilt": 9,
 			"high": 2,
 			"follow": true,
-			"shows": 16,
+			"shows": 11,
 			"when": ["done:arm", "!done:walk"]
 		},
 		{
@@ -469,10 +469,10 @@
 			"yaw": -163.3,
 			"line": false,
 			"cut": false,
-			"tilt": 18,
+			"tilt": 9,
 			"high": 2,
 			"follow": true,
-			"shows": 16,
+			"shows": 11,
 			"when": ["done:arm", "!done:walk"]
 		},
 		{
@@ -482,10 +482,10 @@
 			"yaw": 159.4,
 			"line": false,
 			"cut": false,
-			"tilt": 18,
+			"tilt": 9,
 			"high": 2,
 			"follow": true,
-			"shows": 16,
+			"shows": 11,
 			"when": ["done:arm", "!done:walk"]
 		},
 		{
@@ -495,10 +495,10 @@
 			"yaw": 169.7,
 			"line": false,
 			"cut": false,
-			"tilt": 18,
+			"tilt": 9,
 			"high": 2,
 			"follow": true,
-			"shows": 16,
+			"shows": 11,
 			"when": ["done:arm", "!done:walk"]
 		},
 		{
@@ -508,10 +508,10 @@
 			"yaw": -153.4,
 			"line": false,
 			"cut": false,
-			"tilt": 18,
+			"tilt": 9,
 			"high": 2,
 			"follow": true,
-			"shows": 16,
+			"shows": 11,
 			"when": ["done:arm", "!done:walk"]
 		}
 	],

@@ -40,8 +40,14 @@ func run(from: Node, level: SliceLevel) -> void:
 		if "asleep" in x:
 			x.asleep = true
 	var turns := 0
-	while turns < 60 and lv.stage == "roam":
+	while turns < 60 and (lv.stage == "roam" or lv.stage == "boss" and lv.plan.boss.has("when")):
 		turns += 1
+		if lv.stage == "boss": # he came out by himself, because Angada stood there already
+			await _boss()
+			await t._frames(60)
+			if lv.stage == "boss":
+				break
+			continue
 		var m := _next()
 		if m == null and lv.plan.boss.has("when") and not "boss" in lv.camps_broken: # a boss in the middle of the level
 			await _boss()
