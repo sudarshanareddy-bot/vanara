@@ -9,6 +9,8 @@
  "intro": "",
  "goal": "Bring the water back",
  "source": "Side story",
+ "story": "rw_falling_water",
+ "mix": false,
  "land": {
   "middle": [
    0,
@@ -61,9 +63,19 @@
   ]
  ],
  "sky": {
-  "time": "day",
-  "weather": "clouds",
-  "changes": []
+  "time": "morning",
+  "weather": "clear",
+  "changes": [
+   {
+    "after": "top",
+    "weather": "monsoon"
+   },
+   {
+    "after": "home",
+    "time": "evening",
+    "weather": "clear"
+   }
+  ]
  },
  "extras": [
   {
@@ -99,7 +111,8 @@
     30
    ],
    "sides": 15,
-   "back": 20,
+   "back": 13,
+   "shut": true,
    "long": 300,
    "knolls": [
     [
@@ -265,9 +278,48 @@
    ]
   },
   {
+   "do": "goes_up",
+   "id": "laghu_up",
+   "who": "laghu",
+   "lip": "la",
+   "when": [
+    "extra:la",
+    "said:skin"
+   ],
+   "to": [
+    5.4,
+    50.2
+   ]
+  },
+  {
+   "do": "grows",
+   "id": "gift",
+   "steps": [
+    {
+     "when": [
+      "extra:a"
+     ],
+     "to": 2,
+     "title": "The roots wake",
+     "says": "Where your rain runs over stone, old roots turn green and grow."
+    },
+    {
+     "when": [
+      "done:top"
+     ],
+     "to": 3,
+     "title": "The rain follows you",
+     "says": "Hold the button. The cloud goes where you point."
+    }
+   ]
+  },
+  {
    "do": "river_home",
    "id": "river",
    "then": "fall",
+   "opens": [
+    "home"
+   ],
    "pools": [
     0,
     34,
@@ -485,7 +537,7 @@
   }
  ],
  "grown": {
-  "varuna": 3
+  "varuna": 1
  },
  "views": [
   {
@@ -506,7 +558,10 @@
    "follow": true,
    "cut": false,
    "climb": true,
-   "secs": 1.4
+   "secs": 1.4,
+   "when": [
+    "!extra:river"
+   ]
   },
   {
    "look": "wall",
@@ -526,7 +581,10 @@
    "follow": true,
    "cut": false,
    "climb": true,
-   "secs": 1.4
+   "secs": 1.4,
+   "when": [
+    "!extra:river"
+   ]
   },
   {
    "look": "wall",
@@ -546,7 +604,11 @@
    "follow": true,
    "cut": false,
    "climb": true,
-   "secs": 1.4
+   "secs": 1.4,
+   "when": [
+    "done:fouled",
+    "!extra:river"
+   ]
   },
   {
    "look": "wall",
@@ -566,7 +628,10 @@
    "follow": true,
    "cut": false,
    "climb": true,
-   "secs": 1.4
+   "secs": 1.4,
+   "when": [
+    "!extra:river"
+   ]
   },
   {
    "look": "wall",
@@ -588,7 +653,87 @@
    "climb": true,
    "secs": 2.2,
    "when": [
-    "extra:river_led"
+    "extra:river_led",
+    "!extra:river"
+   ]
+  }
+ ],
+ "lamps": [
+  {
+   "id": "foot",
+   "name": "The Dry Fall",
+   "at": [
+    -7,
+    22
+   ],
+   "wake": [
+    -5.5,
+    21
+   ]
+  },
+  {
+   "id": "ledge",
+   "name": "The Second Ledge",
+   "at": [
+    -10.5,
+    71
+   ],
+   "wake": [
+    -9,
+    70
+   ]
+  },
+  {
+   "id": "spring",
+   "name": "The Old Spring",
+   "at": [
+    11,
+    108
+   ],
+   "wake": [
+    9.6,
+    108
+   ]
+  }
+ ],
+ "limits": [
+  {
+   "off": [
+    "trees"
+   ],
+   "why": "The dead branches snap off in his hands",
+   "until": [
+    "extra:river"
+   ]
+  }
+ ],
+ "keeps": [
+  {
+   "id": "ledge1",
+   "at": [
+    6,
+    50
+   ]
+  },
+  {
+   "id": "ledge2",
+   "at": [
+    6,
+    70
+   ]
+  },
+  {
+   "id": "ledge3",
+   "at": [
+    -6,
+    81
+   ]
+  },
+  {
+   "id": "plateau",
+   "at": [
+    0,
+    112
    ]
   }
  ],
@@ -596,19 +741,120 @@
   {
    "type": "reach",
    "id": "up1",
-   "title": "The first bowl",
-   "goal": "Find a way up",
+   "title": "The First Basin",
+   "goal": "Let it rain into the lowest basin, and climb",
    "area": [
     0,
-    47,
-    4
+    50,
+    6
    ],
    "entry": [
     0,
     30
    ],
+   "main": true
+  },
+  {
+   "type": "fight",
+   "id": "fouled",
+   "title": "The Fouled Basin",
+   "goal": "Drive them from the water",
+   "area": [
+    0,
+    67,
+    9
+   ],
+   "after": "up1",
    "main": true,
-   "up": 9
+   "guards": [
+    {
+     "kind": "brute",
+     "at": [
+      5,
+      69
+     ]
+    },
+    {
+     "kind": "brute",
+     "at": [
+      -7,
+      68
+     ]
+    },
+    {
+     "kind": "warrior",
+     "at": [
+      2,
+      71
+     ]
+    },
+    {
+     "kind": "warrior",
+     "at": [
+      -3,
+      71
+     ]
+    },
+    {
+     "kind": "archer",
+     "at": [
+      10,
+      72
+     ]
+    }
+   ]
+  },
+  {
+   "type": "reach",
+   "id": "up3",
+   "title": "The Cracked Basin",
+   "goal": "Find where the water must run",
+   "area": [
+    -2,
+    80.5,
+    4
+   ],
+   "after": "fouled",
+   "main": true
+  },
+  {
+   "type": "reach",
+   "id": "top",
+   "title": "The Plateau",
+   "goal": "Bring both waters together",
+   "area": [
+    0,
+    106,
+    6
+   ],
+   "after": "up3",
+   "main": true
+  },
+  {
+   "type": "solve",
+   "id": "home",
+   "title": "The River",
+   "goal": "Lead the river home from its old spring",
+   "area": [
+    4,
+    236,
+    7
+   ],
+   "after": "top",
+   "main": true
+  },
+  {
+   "type": "reach",
+   "id": "drink",
+   "title": "They Drink",
+   "goal": "Go down to the others",
+   "area": [
+    1,
+    27.5,
+    5
+   ],
+   "after": "home",
+   "main": true
   }
  ]
 }

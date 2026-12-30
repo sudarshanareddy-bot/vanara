@@ -221,6 +221,10 @@ func rock_holds(p: Vector3) -> int:
 	return 0 if free or not d.all else 1 if _lives(p) else -1
 
 
+func all_open() -> void:
+	free = true
+
+
 func _lives(p: Vector3) -> bool:
 	for l in lips.values():
 		if not l.vines or p.y > l.top_y + 1.5 or p.y < l.base_y - 1.5:

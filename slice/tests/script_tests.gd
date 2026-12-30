@@ -10,6 +10,7 @@ extends RefCounted
 ##   free x,y,z x,y,z  a camera of its own: from, at        usual          the game's camera again
 ##   is <gd>         a check: an expression that must be true; it knows lv, h, w and x (the extras by id)
 ##   do <gd>         the same, for what it does             nohud          pictures without the signs on the screen
+##   beat            every rakshasa there falls
 ##   done id         a step is passed over                  talk           whoever speaks is hurried through
 ## Drawing is off except round a picture; needs --fixed-fps, and must change if a picture needs particles that ran long.
 
@@ -155,12 +156,19 @@ func _do(o: String) -> void:
 			await t._frames(3)
 		"talk":
 			for i in 40:
-				if lv.story.talk.is_empty():
+				if lv.story.talk.is_empty() and i > 1:
 					break
 				Input.action_press("s_interact")
 				await t._frames(3)
 				Input.action_release("s_interact")
 				await t._frames(3)
+		"beat": # all rakshasas who are there fall
+			for turn in 30:
+				for q in lv.demons.duplicate():
+					q.take_hit(9999.0, h.position, 1.0)
+				await t._frames(10)
+				if lv._live_demons() == 0:
+					break
 		"is":
 			var e := Expression.new()
 			var x := {}

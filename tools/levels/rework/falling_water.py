@@ -8,13 +8,13 @@ def wall(z, deep=8.5, x=0, **k):  # the picture that looks straight at the fall 
 
 level = {
     "format": 1, "id": "rw_falling_water", "name": "The Falling Water", "chapter": -1, "gift": "varuna", "realm": "cursed", "seed": 63,
-    "intro": "", "goal": "Bring the water back", "source": "Side story",
+    "intro": "", "goal": "Bring the water back", "source": "Side story", "story": "rw_falling_water", "mix": False,
     "land": {"middle": [0, 118], "half": [44, 146]}, "start": [0, 6],
     "trail": [[0, 0, 0, 34, 5], [0, 46, 0, 54, 6], [0, 64, 0, 73, 6], [0, 82, 0, 90, 6], [0, 100, 0, 124, 6]],
-    "sky": {"time": "day", "weather": "clouds", "changes": []},
+    "sky": {"time": "morning", "weather": "clear", "changes": [{"after": "top", "weather": "monsoon"}, {"after": "home", "time": "evening", "weather": "clear"}]},
     "extras": [
         {"do": "terraces", "id": "rock", "at": [0, 0], "steps": [[40, 9], [58, 19], [76, 30], [94, 40]],
-         "half": [15, 14, 15, 17, 30], "sides": 15, "back": 20, "long": 300, "knolls": [[-9, 86, 3.6, 3.6]]},
+         "half": [15, 14, 15, 17, 30], "sides": 15, "back": 13, "shut": True, "long": 300, "knolls": [[-9, 86, 3.6, 3.6]]},
         {"do": "living_wall", "id": "fall",
          "bowls": [
              {"id": "a", "at": [0, 46], "r": 3.0},
@@ -30,7 +30,11 @@ level = {
              {"id": "lc", "from": ["c"], "over": [4, 77.5], "foot": [4, 72], "fills": "b"},
              {"id": "lc2", "from": ["c2"], "over": [-5.5, 85], "foot": [-2, 84.4], "fills": "c", "vines": False, "wide": 1.1},
              {"id": "m", "from": ["l", "r"], "needs": 2, "over": [0, 95.5], "foot": [0, 90], "plug": True, "plug_on": "r", "wide": 1.8}]},
-        {"do": "river_home", "id": "river", "then": "fall", "pools": [0, 34, 92],
+        {"do": "goes_up", "id": "laghu_up", "who": "laghu", "lip": "la", "when": ["extra:la", "said:skin"], "to": [5.4, 50.2]},
+        {"do": "grows", "id": "gift", "steps": [
+            {"when": ["extra:a"], "to": 2, "title": "The roots wake", "says": "Where your rain runs over stone, old roots turn green and grow."},
+            {"when": ["done:top"], "to": 3, "title": "The rain follows you", "says": "Hold the button. The cloud goes where you point."}]},
+        {"do": "river_home", "id": "river", "then": "fall", "opens": ["home"], "pools": [0, 34, 92],
          "ways": [
              {"id": "spring", "way": [[4, 238], [-6, 226], [-9, 214], [0, 204], [6, 198]]},
              {"id": "s1", "after": "spring", "way": [[6, 198], [18, 190], [21, 178], [13, 168], [2, 162], [-4, 156]]},
@@ -41,12 +45,22 @@ level = {
          "raids": [{"way": "spring", "at": 28, "foes": [["warrior", 14, 206], ["scout", -14, 200]]},
                    {"way": "s1", "at": 30, "foes": [["warrior", -6, 170], ["warrior", 14, 154], ["archer", -14, 166]]},
                    {"way": "s2", "at": 24, "foes": [["brute", -2, 134], ["scout", -20, 122], ["scout", 10, 122]]}]}],
-    "grown": {"varuna": 3},
-    "views": [wall(32), wall(50), wall(68), wall(86.5),
+    "grown": {"varuna": 1},
+    "views": [wall(32, when=["!extra:river"]), wall(50, when=["!extra:river"]), wall(68, when=["done:fouled", "!extra:river"]), wall(86.5, when=["!extra:river"]),
               {"look": "wall", "at": [0, 172], "half": [42, 74], "yaw": 180, "shows": 19, "tilt": 33, "high": 1.0, "line": False,
-               "follow": True, "cut": False, "climb": True, "secs": 2.2, "when": ["extra:river_led"]}],
+               "follow": True, "cut": False, "climb": True, "secs": 2.2, "when": ["extra:river_led", "!extra:river"]}],
+    "lamps": [{"id": "foot", "name": "The Dry Fall", "at": [-7, 22], "wake": [-5.5, 21]}, {"id": "ledge", "name": "The Second Ledge", "at": [-10.5, 71], "wake": [-9, 70]},
+              {"id": "spring", "name": "The Old Spring", "at": [11, 108], "wake": [9.6, 108]}],
+    "limits": [{"off": ["trees"], "why": "The dead branches snap off in his hands", "until": ["extra:river"]}],
+    "keeps": [{"id": "ledge1", "at": [6, 50]}, {"id": "ledge2", "at": [6, 70]}, {"id": "ledge3", "at": [-6, 81]}, {"id": "plateau", "at": [0, 112]}],
     "tasks": [
-        {"type": "reach", "id": "up1", "title": "The first bowl", "goal": "Find a way up", "area": [0, 47, 4], "entry": [0, 30], "main": True, "up": 9},
+        {"type": "reach", "id": "up1", "title": "The First Basin", "goal": "Let it rain into the lowest basin, and climb", "area": [0, 50, 6], "entry": [0, 30], "main": True},
+        {"type": "fight", "id": "fouled", "title": "The Fouled Basin", "goal": "Drive them from the water", "area": [0, 67, 9], "after": "up1", "main": True, "guards": [
+            {"kind": "brute", "at": [5, 69]}, {"kind": "brute", "at": [-7, 68]}, {"kind": "warrior", "at": [2, 71]}, {"kind": "warrior", "at": [-3, 71]}, {"kind": "archer", "at": [10, 72]}]},
+        {"type": "reach", "id": "up3", "title": "The Cracked Basin", "goal": "Find where the water must run", "area": [-2, 80.5, 4], "after": "fouled", "main": True},
+        {"type": "reach", "id": "top", "title": "The Plateau", "goal": "Bring both waters together", "area": [0, 106, 6], "after": "up3", "main": True},
+        {"type": "solve", "id": "home", "title": "The River", "goal": "Lead the river home from its old spring", "area": [4, 236, 7], "after": "top", "main": True},
+        {"type": "reach", "id": "drink", "title": "They Drink", "goal": "Go down to the others", "area": [1, 27.5, 5], "after": "home", "main": True},
     ],
 }
 json.dump(level, open(OUT, "w"), indent=1)

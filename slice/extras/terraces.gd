@@ -3,13 +3,14 @@ extends SliceExtra
 ## {"do": "terraces", "at": [x, z], "yaw": 0, "steps": [[metres ahead, height of the ground from there on], ...],
 ##  "half": half as wide as the valley (or a list, one for each step and one for the ground before the first),
 ##  "sides": height of the cliffs beside it above the ground there, "back": metres behind `at` where it begins,
+##  "shut": true: a cliff closes it behind `at` too, "back" metres away,
 ##  "bend": how far the middle of each edge lies behind its ends, "rough": how uneven the edges are}
 
 const FACE := 1.5 ## metres from the foot of a face to its edge
 
 
 func first() -> Dictionary:
-	return {"yaw": 0.0, "steps": [], "half": 15.0, "sides": 13.0, "back": 30.0, "bend": 2.0, "rough": 1.0, "long": 400.0, "knolls": []}
+	return {"yaw": 0.0, "steps": [], "half": 15.0, "sides": 13.0, "back": 30.0, "shut": false, "bend": 2.0, "rough": 1.0, "long": 400.0, "knolls": []}
 
 
 func shape(w: SliceWorld) -> void:
@@ -40,9 +41,11 @@ func shape(w: SliceWorld) -> void:
 			for q in d.knolls: # [x, z, radius of its top, height]: a stump of rock left standing
 				y += float(q[3]) * (1.0 - smoothstep(0.0, 1.5, p.distance_to(Vector2(q[0], q[1])) - float(q[2]) - n * 0.35))
 			var off := absf(v) - half - n * 0.9
+			if d.shut:
+				off = maxf(off, -u - float(d.back) - n * 0.9)
 			if off > 0.0: # the cliffs beside it, in two or three shelves
 				var high := float(d.sides)
 				y += high * (0.62 * smoothstep(0.0, 1.8, off) + 0.38 * smoothstep(4.0 + n, 6.5 + n, off))
 				y += w._roll.get_noise_2d(p.x, p.y) * 5.0 * smoothstep(6.0, 16.0, off)
-			var k_in := smoothstep(-float(d.back) - 12.0, -float(d.back), u) * (1.0 - smoothstep(float(d.long) - 12.0, float(d.long), u))
+			var k_in := (1.0 if d.shut else smoothstep(-float(d.back) - 12.0, -float(d.back), u)) * (1.0 - smoothstep(float(d.long) - 12.0, float(d.long), u))
 			w.heights[j * row + i] = lerpf(w.heights[j * row + i], y, k_in)

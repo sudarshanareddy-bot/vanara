@@ -280,6 +280,8 @@ func _people() -> void:
 			if want >= 0:
 				c.at = lv.world.collide(_ground(d.cast[who][want].at), 0.4).p
 			continue
+		if fig and c.get("led", false):
+			continue # a mechanic of this level moves him just now (extras/goes_up.gd)
 		if want != c.spot:
 			if fig and lv.allies.wants(who):
 				continue # he stays: in a moment he comes along

@@ -43,6 +43,8 @@ static func run(t, level: SliceLevel) -> void:
 		t._check(not me._there(shut, q.at), "%s: cannot be passed by" % q.get("id", str(q.at)))
 	if t.fails > 0:
 		me._way(gates + level.plan.d.keeps.map(func(q): return {"id": q.get("id", ""), "d": {"keeps": q.at}}))
+	for x in level.extras:
+		x.all_open()
 	me._read([], false)
 	var open := me._flood()
 	for g in gates:

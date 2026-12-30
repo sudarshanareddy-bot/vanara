@@ -101,6 +101,11 @@ func sign_at() -> Vector3:
 	return global_position
 
 
+## For the check of the ways round (part=shut): from now on everything this holds shut lets him through.
+func all_open() -> void:
+	pass
+
+
 static func make(q: Dictionary) -> SliceExtra:
 	var path := "res://slice/extras/%s.gd" % q.get("do", "")
 	if not ResourceLoader.exists(path):
