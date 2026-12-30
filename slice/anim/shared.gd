@@ -6,11 +6,12 @@ extends RefCounted
 ## Those with a way in go on by themselves ("then"):
 ##   Point, Point_Up, Point_Down, Point_Back    Stay (an arm that holds somebody back)    Namaste    Shoulder (a hand on a shoulder)
 ##   Kneel_Down > Kneel > Kneel_Up              one knee
-##   Knees_Down > Knees > Knees_Up              both, upright; Knees_Sunk: sat back on his heels; Knees_Pray; Knees_Heart: what he holds pressed to his chest
+##   Knees_Down > Knees > Knees_Up              both, upright; Knees_Sunk: sat back on his heels; Knees_Pray; Knees_Heart: what he holds pressed to his chest;
+##                                              Knees_Talk, Knees_Low (his head bowed), Knees_Take (both hands out), Knees_Hold
 ##   Feet_Down > Feet > Feet_Up                 he touches somebody's feet
 ##   Bless_Out > Bless > Bless_Back             a hand on the head of one who kneels
 ##   Lift                                       he raises one who kneels or lies before him by the shoulders
-##   Give_Out > Give > Give_Back                both hands, palms up      Take_Out > Take > Take_Home (> Heart: held at his chest)
+##   Give_Out > Give > Give_Back                both hands, palms up; Give_Low_..: down to one who kneels      Take_Out > Take > Take_Home (> Heart: held at his chest)
 ##   Hug_Out > Hug > Hug_Back                   two people, 0.50 m apart  Hug_Low: he kneels and takes a child in his arms
 ##   Sit_Down > Sit > Sit_Up, Sit_Talk, Sit_Hear, Sit_Low (the head sinks)      on the ground
 ##   Bench_Down > Bench > Bench_Up, Bench_Talk  on a stone or a wall, 0.45 m high
@@ -90,6 +91,10 @@ static func of(stand: Dictionary, how := {}) -> Dictionary:
 	c["Give_Out"] = {"then": "Give", "at": [[0.0, _o(rest, held)], [0.95 * s, _o(rest, give)]]}
 	c["Give"] = _loop(_o(rest, give), 6.0)
 	c["Give_Back"] = {"then": "Idle", "at": [[0.0, _o(rest, give)], [0.35 * s, _o(rest, _o(give, {"rh": [-0.14, -0.22, 0.45], "lh": [0.14, -0.22, 0.45]}))], [1.2 * s, rest]]}
+	var stoops := _o(rest, _o(give, {"hip": [0.0, -0.07, -0.07], "hr": [0, 17, 0], "cr": [0, 16, 0], "look": [0, 34, 0], "rh": [-0.115, -0.33, 0.46], "lh": [0.115, -0.33, 0.46], "ra": [0.12, 0.45, 1.0, 0.25, 1.0, -0.4, 1], "la": [-0.12, 0.45, 1.0, -0.25, 1.0, -0.4, 1]}))
+	c["Give_Low_Out"] = {"then": "Give_Low", "at": [[0.0, _o(rest, held)], [1.1 * s, stoops]]}
+	c["Give_Low"] = _loop(stoops, 6.0)
+	c["Give_Low_Back"] = {"then": "Idle", "at": [[0.0, stoops], [1.4 * s, rest]]}
 	c["Take_Out"] = {"then": "Take", "at": [[0.0, _whole(rest, give)], [0.95 * s, _o(rest, _o(give, {"look": [0, 13, 0]}))]]}
 	c["Take"] = _loop(_o(rest, _o(give, {"look": [0, 13, 0]})), 6.0)
 	c["Take_Home"] = {"then": "Hold", "at": [[0.0, _o(rest, _o(give, {"look": [0, 13, 0]}))], [1.0 * s, _o(rest, held)]]}
@@ -101,7 +106,7 @@ static func of(stand: Dictionary, how := {}) -> Dictionary:
 	_ways(c, "Kneel", ["Down", "", "Up"], rest, _whole(rest, kneel, true), 1.35 * s, 1.35 * s, 6.0, [[0.45, {"hip": [0.03, -0.20, 0.06], "cr": [0, 10, 0], "hr": [0, 6, 0], "look": [0, 12, 0], "lf": [0.13, 0.38, 6, 0, 0], "rf": [-0.13, -0.30, 0, 0, 48]}]])
 	# ---- on both
 	var knees := {"hip": [0.0, -0.455, 0.03], "hr": [0, 0, 0], "cr": [0, 2, 0], "look": [0, 4, 0], "lf": [0.11, -0.50, 0, 0, 72], "rf": [-0.11, -0.50, 0, 0, 72], "lk": [0.12, -1.0, 0.8], "rk": [-0.12, -1.0, 0.8]}
-	var sunk := {"hip": [0.0, -0.70, -0.20], "hr": [0, 4, 0], "cr": [0, 7, 0], "look": [0, 16, 0], "lf": [0.10, -0.62, 0, 0.055, 160], "rf": [-0.10, -0.62, 0, 0.055, 160], "lk": [0.25, 0.4, 1.0], "rk": [-0.25, 0.4, 1.0],
+	var sunk := {"hip": [0.0, -0.70, -0.20], "hr": [0, 4, 0], "cr": [0, 7, 0], "look": [0, 16, 0], "lf": [0.10, -0.62, 0, 0.028, 150], "rf": [-0.10, -0.62, 0, 0.028, 150], "lk": [0.25, 0.4, 1.0], "rk": [-0.25, 0.4, 1.0],
 		"rh": [-0.16, -0.40, 0.30], "lh": [0.16, -0.40, 0.30], "ra": [0.2, -0.25, 0.9, 0.0, -1.0, -0.2, 1], "la": [-0.2, -0.25, 0.9, 0.0, -1.0, -0.2, 1], "op": [0.7, 0.7], "re": [-0.9, -0.1, -0.5], "le": [0.9, -0.1, -0.5]}
 	var on_knees := _whole(rest, knees, true)
 	_ways(c, "Knees", ["Down", "", "Up"], rest, on_knees, 1.6 * s, 1.7 * s, 6.0, [
@@ -113,6 +118,12 @@ static func of(stand: Dictionary, how := {}) -> Dictionary:
 	c["Knees_Heart"] = {"then": "Knees_Heart_Stay", "at": [[0.0, _o(on_knees, held)], [1.3 * s, _o(on_knees, _o(heart, {"cr": [0, 9, 0], "look": [0, 27, 0]}))]]}
 	c["Knees_Heart_Stay"] = _loop(_o(on_knees, _o(heart, {"cr": [0, 9, 0], "look": [0, 27, 0]})), 5.0)
 	c["Knees_Hold"] = _loop(_o(on_knees, _o(held, {"look": [0, 24, 0]})), 6.0)
+	c["Knees_Take"] = _loop(_o(on_knees, _o(give, {"look": [0, 14, 0], "cr": [0, 9, 0], "hr": [0, 5, 0]})), 6.0)
+	c["Knees_Talk"] = _way(on_knees, 4.4 * s, [
+		[0.7 * s, {"rh": [-0.06, -0.18, 0.28], "ra": [0.88, 0.42, 0.1, 0.0, 0.05, -1.0, 1], "op": [0.6, rest.op[1]], "re": [-1.0, -0.6, 0.1], "look": [0, 12, 0], "cr": [0, 8, 0]}],
+		[1.7 * s, {"rh": [-0.22, -0.20, 0.44], "ra": [-0.1, 0.15, 1.0, 0.3, 1.0, 0.0, 1], "op": [0.9, rest.op[1]], "re": [-0.7, -0.9, -0.1], "look": [0, 0, 0], "cr": [0, 7, 0]}],
+		[2.9 * s, {"rh": [-0.24, -0.26, 0.42], "ra": [-0.1, 0.05, 1.0, 0.3, 1.0, 0.0, 1], "op": [0.9, rest.op[1]], "re": [-0.7, -0.9, -0.1], "look": [0, 5, 0], "cr": [0, 8, 0]}]])
+	c["Knees_Low"] = _loop(_o(on_knees, {"look": [0, 32, 0], "cr": [0, 14, 0]}), 5.0)
 	# ---- the feet of his father
 	var feet := _whole(rest, _o(sunk, {"hip": [0.0, -0.62, -0.26], "hr": [0, 50, 0], "cr": [0, 34, 0], "look": [0, 66, 0], "rh": [-0.12, -0.10, 0.56], "lh": [0.12, -0.10, 0.56], "ra": [0.0, 0.35, 1.0, 0.2, -0.6, 0.6, 1], "la": [0.0, 0.35, 1.0, -0.2, -0.6, 0.6, 1]}), true)
 	c["Feet_Down"] = {"then": "Feet", "at": [[0.0, rest], [0.55 * s, _o(rest, {"hip": [0.03, -0.22, 0.04], "cr": [0, 12, 0], "hr": [0, 8, 0], "look": [0, 22, 0], "lf": [0.12, 0.30, 5, 0, 0], "rf": [-0.12, -0.34, 0, 0, 52]})],
