@@ -75,7 +75,7 @@ func grant(id: String, tell := true) -> void:
 	at = have.find(id)
 	wait[id] = 0.0
 	if tell:
-		lv.hud.toast("[s_gift]  " + book()[id].does)
+		lv.hud.toast("[s_gift]  " + does(id))
 
 
 ## This gift and no other: when the gods stand by and hand him one after another.
@@ -85,7 +85,7 @@ func lend(id: String) -> void:
 	at = 0
 	wait[id] = 0.0
 	lv.audio.play("bell", -6.0)
-	lv.hud.toast("%s %s you a hand.   [s_gift]  %s" % [book()[id].god, "lend" if String(book()[id].god).ends_with("Ashvins") else "lends", book()[id].does])
+	lv.hud.toast("%s %s you a hand.   [s_gift]  %s" % [book()[id].god, "lend" if String(book()[id].god).ends_with("Ashvins") else "lends", does(id)])
 
 
 func now() -> String:
@@ -96,6 +96,14 @@ func now() -> String:
 
 func col(id := now()) -> Color:
 	return SliceRealm.col(book()[id].col) if id != "" else Color.WHITE
+
+
+## What the gift does, in the words of this moment: the twin of a level that lets him grow is first only called back,
+## then changes places, and strikes with him only at the end.
+func does(id: String) -> String:
+	if id == "ashvins" and lv.plan.d.grown.has("ashvins") and grown(id) < 3:
+		return "A golden twin stands here. Again: " + ("call him back" if grown(id) < 2 else "change places")
+	return str(book()[id].does)
 
 
 ## 0 just used, 1 ready.
@@ -216,7 +224,7 @@ func _pad_start() -> void:
 func _pad_change(step: int) -> void:
 	at = posmod(at + step, have.size())
 	lv.audio.play("click", -6.0)
-	lv.hud.toast(title(now()) + ".  " + (SlicePlayground.does(now()) if self is SlicePowers and SlicePlayground.DOES.has(now()) else str(book()[now()].does)))
+	lv.hud.toast(title(now()) + ".  " + (SlicePlayground.does(now()) if self is SlicePowers and SlicePlayground.DOES.has(now()) and not lv.plan.d.grown.has(now()) else does(now())))
 	_hide_aim()
 	pad.far = maxf(span(), 1.0)
 	pad.off = pad.off.limit_length(pad.far)
@@ -323,7 +331,7 @@ func buttons(h: SliceHero, dt: float) -> void:
 		_hold_t = -1.0
 		at = (at + 1) % have.size()
 		lv.audio.play("click", -6.0)
-		lv.hud.toast(title(now()) + ".  " + book()[now()].does)
+		lv.hud.toast(title(now()) + ".  " + does(now()))
 
 
 func use(h: SliceHero) -> bool:

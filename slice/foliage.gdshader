@@ -19,6 +19,7 @@ uniform float folds = 0.0; // leaves and twigs: CUSTOM0 = middle of the leaf, a 
 uniform float stirs = 0.0; // leaves and twigs of tall plants: how much the wind moves them
 uniform float limb = 0.0; // wood of a tree: CUSTOM0 = the middle of the limb there, and how high above the foot
 uniform float shed = 0.0; // a felled tree: how many of its leaves are gone, 0 to 1
+uniform float stiff = 1.0; // how far it gives at a touch: 1 a fern, less for a banana stem
 uniform float bows = 0.0; // low leafy plants bend when they are brushed against: how far their leaves reach, metres
 global uniform vec3 hero_chest;
 global uniform float hero_room; // how wide they fold open
@@ -30,31 +31,51 @@ varying float sick;
 varying float glad;
 varying float deep;
 varying float gone; // 1: folded away
+varying float burnt; // fire went over it
+
+// How far a leaf or a piece of wood with its middle at "mid" folds away so that he is seen: 0 not at all, 1 wholly.
+// "mine" comes back as 1 inside the tree he sits in, whose leaves stay closed under him.
+float opened(vec3 mid, vec3 eye, float wide, out float mine) {
+	vec3 dir = hero_chest - eye;
+	float len = max(length(dir), 0.01);
+	dir /= len;
+	float along = dot(mid - eye, dir);
+	mine = crown_give.w * (1.0 - smoothstep(crown_at.w, crown_at.w + 1.0, distance(mid.xz, crown_at.xz)));
+	float off = length(mid - eye - dir * along) / mix(hero_room, 0.3, mine) + wide * 0.8;
+	float over = smoothstep(0.9, 2.2, len - along) * (1.0 - smoothstep(1.5, 2.7, off));
+	// right over his body even the near ones, or he is lost in the crown
+	over = max(over, smoothstep(0.35, 1.0, len - along) * (1.0 - smoothstep(1.15, 1.9, off)));
+	// and whatever hangs close to the lens: a few leaves there would cover half the land
+	float close = min(len, 10.0) * 0.5;
+	if (eye.y > hero_chest.y + 1.0) over = max(over, 1.0 - smoothstep(close, close + 1.2, length(mid - eye) + wide * 0.8));
+	if (mid.y < crown_at.y + 0.3) over *= 1.0 - mine; // what is lower than his feet hides nothing
+	// the camera goes up and down through the crown with him: no leaf fills the picture
+	if (crown_at.w > 0.0) over = max(over, 1.0 - smoothstep(3.0, 4.2, length(mid - eye) + wide * 0.8));
+	return over;
+}
 
 void vertex() {
 	deep = UV2.x;
 	gone = 0.0;
+	burnt = 0.0;
 	bool branch = folds > 1.5; // CUSTOM0.w is how far it is from the limb it grows on
 	if (folds > 0.5 || limb > 0.5) {
 		float own = branch || limb > 0.5 ? 0.4 : CUSTOM0.w;
+		// Wood reaches wider than the leaves: a limb goes when the leaves that hang round it go, or it is left
+		// behind in the opening as loose grey pieces.
+		float wide = branch || limb > 0.5 ? -1.0 : own;
 		// each leaf knows its own middle: it folds away whole, never in dots
 		vec3 mid = (MODEL_MATRIX * vec4(CUSTOM0.xyz, 1.0)).xyz;
 		vec3 eye = CAMERA_POSITION_WORLD;
-		vec3 dir = hero_chest - eye;
-		float len = max(length(dir), 0.01);
-		dir /= len;
-		float along = dot(mid - eye, dir);
-		float mine = crown_give.w * (1.0 - smoothstep(crown_at.w, crown_at.w + 1.0, distance(mid.xz, crown_at.xz)));
-		float off = length(mid - eye - dir * along) / mix(hero_room, 0.3, mine) + own * 0.8;
-		float over = smoothstep(0.9, 2.2, len - along) * (1.0 - smoothstep(1.5, 2.7, off));
-		// right over his body even the near ones, or he is lost in the crown
-		over = max(over, smoothstep(0.35, 1.0, len - along) * (1.0 - smoothstep(1.15, 1.9, off)));
-		// and whatever hangs close to the lens: a few leaves there would cover half the land
-		float close = min(len, 10.0) * 0.5;
-		if (eye.y > hero_chest.y + 1.0) over = max(over, 1.0 - smoothstep(close, close + 1.2, length(mid - eye) + own * 0.8));
-		if (mid.y < crown_at.y + 0.3) over *= 1.0 - mine; // what is lower than his feet hides nothing
-		// the camera goes up and down through the crown with him: no leaf fills the picture
-		if (crown_at.w > 0.0) over = max(over, 1.0 - smoothstep(3.0, 4.2, length(mid - eye) + own * 0.8));
+		float mine;
+		float over = opened(mid, eye, wide, mine);
+		if (branch || limb > 0.5) {
+			// Wood that has lost the trunk under it hangs in the air: when the stem just over the part that stays
+			// is in the opening, all the wood of this tree goes with it.
+			float stays;
+			vec3 stem = vec3(MODEL_MATRIX[3].x, MODEL_MATRIX[3].y + 3.0 * length(MODEL_MATRIX[1].xyz), MODEL_MATRIX[3].z);
+			if (mid.y > stem.y - 0.5) over = max(over, opened(stem, eye, wide, stays));
+		}
 		// a tree in front of the fight opens from its lower boughs to its top, or a cap of leaves would hang in the
 		// air; and wood goes only where the leaves over it go too, or they would hang on nothing
 		float crown = MODEL_MATRIX[3].y + 3.5;
@@ -72,8 +93,14 @@ void vertex() {
 		if (branch) over = smoothstep(0.0, 0.7, over) * max(limbs, smoothstep(0.05, 1.1, CUSTOM0.w)); // a branch thins out to a point, like a twig, and never ends in a stump
 		if (limb > 0.5) over *= limbs;
 		if (shed > 0.0 && limb < 0.5) over = max(over, branch ? shed : step(own, shed));
-		VERTEX = mix(VERTEX, CUSTOM0.xyz, over);
-		gone = over;
+		// A leaf folds into its own middle, whole. Wood is not folded: its corners know different middles, and a limb
+		// half inside the opening was pulled into grey torn shreds. It stays in its shape and thins out softly instead.
+		if (branch || limb > 0.5) {
+			gone = smoothstep(0.25, 0.75, over);
+		} else {
+			VERTEX = mix(VERTEX, CUSTOM0.xyz, over);
+			gone = over;
+		}
 	}
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	bool moved = false;
@@ -111,7 +138,7 @@ void vertex() {
 		float luck = own_number(root.xz);
 		float wide = bows * length(MODEL_MATRIX[0].xyz) * 0.5;
 		vec3 lean = touched(root.xz, luck);
-		for (int i = 0; i < 4; i++) {
+		for (int i = 0; i < (brush_now.w > 0.5 ? 0 : 4); i++) {
 			vec2 side = vec2(float(i == 0) - float(i == 1), float(i == 2) - float(i == 3));
 			vec3 l = touched(root.xz + side * wide, luck);
 			l.xz = normalize(l.xz * 0.6 - side + vec2(0.001)); // away from the side he brushed
@@ -119,14 +146,29 @@ void vertex() {
 			if (abs(l.y) > abs(lean.y)) lean = l;
 		}
 		float rise = max(wp.y - root.y, 0.0);
-		float a = lean.y * mix(0.5, 0.85, luck) * smoothstep(0.0, 0.7, rise);
+		float a = lean.y * mix(0.5, 0.85, luck) * smoothstep(0.0, 0.7, rise) * stiff;
 		wp.xz += lean.xz * sin(a) * rise;
 		wp.y -= (1.0 - cos(a)) * rise;
-		// and the wind goes through it
-		float gust = gust_at(root.xz);
+		// something heavy lies on it: it is pressed down its own way, and rises slowly. Fire leaves it black and shrunk.
+		vec2 lasts = lasting(root.xz);
+		burnt = lasts.y;
 		float t = luck * 6.2832;
-		float breath = (0.05 + 0.13 * gust + 0.035 * sin(TIME * (2.2 + luck) + t)) * wind_force() * min(rise, 1.5);
-		wp.xz += (WIND_WAY * breath + vec2(sin(TIME * 3.1 + t + wp.z * 6.0), cos(TIME * 2.7 + t + wp.x * 6.0)) * (0.012 + 0.02 * gust) * min(rise * 2.0, 1.0));
+		float laid = max(lasts.x * mix(0.75, 0.35, step(0.001, stirs)), burnt * 0.3);
+		wp.xz += vec2(sin(t), cos(t)) * laid * 0.45 * rise;
+		wp.y -= laid * rise;
+		// rain weighs the leaves down, the more the farther they reach
+		wp.y -= weather.y * 0.16 * min(distance(wp.xz, root.xz), 1.0) * smoothstep(0.0, 0.5, rise);
+		if (stirs < 0.5) {
+			// and the wind goes through it
+			float gust = gust_at(root.xz);
+			float breath = (0.05 + 0.13 * gust + 0.035 * sin(TIME * (2.2 + luck) + t)) * wind_force() * min(rise, 1.5);
+			wp.xz += (WIND_WAY * breath + vec2(sin(TIME * 3.1 + t + wp.z * 6.0), cos(TIME * 2.7 + t + wp.x * 6.0)) * (0.012 + 0.02 * gust) * min(rise * 2.0, 1.0));
+			if (cut > 0.0) { // a bush takes the light as one round thing: bright on top and outside, dark at its heart
+				vec3 out_way = normalize(VERTEX - vec3(0.0, bows * 0.35, 0.0) + vec3(0.0, 0.3 * bows, 0.0));
+				NORMAL = normalize(mix(NORMAL, out_way, 0.7));
+				deep = clamp(length(VERTEX.xz) / max(bows, 0.05) * 0.6 + VERTEX.y / max(bows, 0.05) * 0.45, 0.0, 1.0);
+			}
+		}
 		moved = true;
 	}
 	if (moved) VERTEX = (inverse(MODEL_MATRIX) * vec4(wp, 1.0)).xyz;
@@ -136,13 +178,16 @@ void vertex() {
 
 void fragment() {
 	vec4 t = texture(albedo_tex, UV);
-	if (cut > 0.0 && t.a < cut || gone > 0.96) discard; // what is folded leaves no slivers
-	// a branch pressed against the lens
 	float grain = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));
+	bool wood = folds > 1.5 || limb > 0.5; // limbs, bark and branches go as a fine mist of points, all of the limb at once
+	if (cut > 0.0 && t.a < cut || gone > (wood ? grain : 0.96)) discard; // what is folded leaves no slivers
+	// a branch pressed against the lens
 	if (1.0 - smoothstep(0.7, 1.8, length(wp - CAMERA_POSITION_WORLD)) > grain) discard;
 	vec3 c = t.rgb * tint.rgb;
 	c = mix(c, vec3(0.86, 0.50, 0.24) * dot(t.rgb, vec3(0.42, 0.45, 0.13)) * 0.95, dry);
 	ALBEDO = cut > 0.0 ? drained(c, sick * 0.62, vec3(1.0, 0.88, 0.62)) * mix(1.0, 0.85, sick) : drained(c, sick * 0.4, vec3(1.0, 0.97, 0.94));
+	if (stirs <= 0.0 && bows > 0.0 && cut > 0.0) ALBEDO *= mix(0.5, 1.1, deep);
+	ALBEDO = mix(ALBEDO, vec3(0.03, 0.026, 0.022), burnt * 0.9);
 	if (stirs > 0.0 && cut > 0.0) {
 		if (!FRONT_FACING) NORMAL = -NORMAL; // a crown takes the light as one round thing, whichever way a leaf is turned
 		ALBEDO *= mix(0.42, 1.08, deep);

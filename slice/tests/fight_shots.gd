@@ -317,6 +317,29 @@ func _chain() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("secs="):
 			secs = float(a.substr(5))
+		if a.begins_with("sky="): # sky=night/clear: the same fight under another sky
+			var q := a.substr(4).split("/")
+			lv.plan.d.sky = {"time": q[0], "weather": q[1], "changes": []}
+			lv.weather.show_now(q[0], q[1])
+		if a == "fire": # a camp fire beside them, to see its light and the shadows it throws
+			var at := h.position + Vector3(3.0, 0, 4.4)
+			at.y = lv.height_at(at.x, at.z)
+			var f := SliceFx.fire(1.1)
+			f.position = at
+			lv.add_child(f)
+			for i in 4:
+				var log_ := MeshInstance3D.new()
+				var m := CylinderMesh.new()
+				m.top_radius = 0.09
+				m.bottom_radius = 0.11
+				m.height = 1.3
+				log_.mesh = m
+				var mat := StandardMaterial3D.new()
+				mat.albedo_color = Color(0.16, 0.10, 0.07)
+				log_.material_override = mat
+				log_.position = at + Vector3(0, 0.14, 0)
+				log_.rotation = Vector3(PI * 0.5 - 0.18, i * 0.8, 0)
+				lv.add_child(log_)
 	await _robot(secs)
 
 

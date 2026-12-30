@@ -228,8 +228,12 @@ func _medicine() -> void:
 	bag.d.goods = {"sap": 2, "leaf": 2}
 	t._check(bag.make("balm"), "balm is made")
 	h.hp = 30.0
-	await _press("s_heal", 0.6) # held: the wheel
+	await _press("s_heal", 0.6) # held without pointing: he sits down to meditate
 	t._check(h.salves == 1, "holding it takes nothing")
+	t._check(lv.devotion.calm.sitting(), "held without pointing, he sits down to meditate")
+	lv.devotion.calm.rise(h)
+	await _wait(0.6)
+	h.hp = 30.0
 	bag.choose("balm")
 	await _press("s_heal")
 	await _wait(6.0)

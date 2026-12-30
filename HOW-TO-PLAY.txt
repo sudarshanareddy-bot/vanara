@@ -13,7 +13,9 @@ HEAVY ATTACK            Right click             RT
 PARRY                   Z or side mouse button  LB
                         Press just before the blow lands. Hold to block.
 USE, TALK, FINISH       E                       Y
-MEDICINE                F                       X (hold to choose)
+MEDICINE                F                       X (hold and point to choose)
+MEDITATE                Hold F                  Hold X
+                        He sits down. In a quiet moment health and focus fill.
 CROUCH                  Ctrl                    Press the left stick
 LOCK ON AN ENEMY        -                       Press the right stick
 GOD'S POWER             X (hold to aim)         LT (hold to aim)
@@ -25,6 +27,11 @@ SATCHEL                 B                       Hold Back
 MAP                     M                       Back
 LIST OF MOVES           H                       -
 PAUSE, SETTINGS         Esc                     Start
+FEEDBACK NOTE           F8                      -
+                        Stops the game: say Good, Bad, Broken or Idea, with a picture.
+PICTURE AT ONCE         F9                      -
+                        Saves a picture and the place without stopping the game.
+                        Both go into the folder "feedback" beside the game.
 
 TREES
   Run at a tree and jump. One jump and he is up; trunks are not climbed.
@@ -33,6 +40,14 @@ TREES
   When a guard who has not seen you is right underneath, a red lotus marks
   him: press E (controller Y) or attack, and he drops on him. Press jump right after to get back up.
   Hard blows and archers can knock him out of the tree.
+
+NEW IN FIRST FEEL 4
+  Meditation: hold the medicine button without pointing. A gold Om shines
+  over him. A blow ends it. Resting at a lit lamp seats him too.
+  Nights are dark now. Fires light them and throw moving shadows.
+  The Hall of Two Doors: one court at a time, behind bronze bars. Gold lines
+  lead from each plate or wheel to its door. A hint comes after a minute.
+  The people of the story have their remade bodies; leaves are soft and move.
 
 THE PLAYGROUND ("Powers playground" in the main menu)
   1 to 9   choose a god's power

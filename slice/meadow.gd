@@ -181,10 +181,10 @@ func _clump_mesh(mat: Material) -> ArrayMesh:
 		var root := out * rng.randf_range(0.03, 0.17)
 		var tall := rng.randf_range(0.6, 1.0)
 		var bow := rng.randf_range(0.06, 0.2)
-		var wide := rng.randf_range(0.018, 0.028)
+		var wide := rng.randf_range(0.03, 0.046) # broad soft blades: a full clump, not wires
 		var shade := Color(rng.randf(), 0, 0)
 		var pts := []
-		for r in [[0.0, 1.0], [0.5, 0.85], [1.0, 0.0]]:
+		for r in [[0.0, 0.8], [0.5, 1.0], [1.0, 0.0]]:
 			var p: Vector3 = root + Vector3(0, r[0] * tall, 0) + out * bow * r[0] * r[0]
 			pts.append([p - side * wide * r[1], p + side * wide * r[1], r[0]])
 		for t in [[0, 0, 0, 1, 1, 1], [0, 0, 1, 1, 1, 0], [1, 0, 1, 1, 2, 0]]:

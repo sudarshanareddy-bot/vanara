@@ -24,6 +24,7 @@ extends Node
 ##   --slice-story   save pictures of talks, films and leaves of lore
 ##   --slice-mood   film the land sickening near rakshasas, and healing
 ##   --slice-sky   save pictures of every hour and weather
+##   --slice-plants   film what plants do when touched (tests/plant_shots.gd)
 ##   --slice-look   pictures of any level from any place (tests/look_shots.gd)
 ##   --slice-map   draw the level from above as a plan
 ##   --slice-print   write down where everything stands, to compare versions
@@ -42,7 +43,7 @@ var menu: SliceMenu
 var film: SliceFilm
 var paused := false
 var _played := false ## this land has been played in: whoever goes on gets a new one
-var settings := {"master": 0.9, "music": 0.75, "effects": 0.9, "fullscreen": false, "shake": true, "flashes": true, "quality": 1, "fps": false,
+var settings := {"master": 0.9, "music": 0.75, "effects": 0.9, "fullscreen": false, "shake": true, "calm": true, "flashes": true, "quality": 1, "fps": false,
 	"hints": true, "buttons": true, "text": 0, "hold_crouch": false, "vibration": 2, "dead_zone": 1, "aim_speed": 0.5, "aim_invert": false, "difficulty": 1, "camera": 0.5}
 var notes: SliceNotes ## the note key, F8
 var films := false ## a check wants to see the films
@@ -207,6 +208,9 @@ func _ready() -> void:
 		return
 	if "--slice-autoplay" in args:
 		add_child(load("res://slice/tests/autoplay.gd").new())
+		return
+	if "--slice-plants" in args:
+		add_child(load("res://slice/tests/plant_shots.gd").new())
 		return
 	if "--slice-look" in args:
 		add_child(load("res://slice/tests/look_shots.gd").new())
@@ -531,6 +535,7 @@ func _apply_settings() -> void:
 			AudioServer.set_bus_volume_db(i, linear_to_db(maxf(settings[pair[1]], 0.0001)))
 	SliceCoach.enabled = settings.hints
 	SliceWeather.flashes = settings.flashes
+	SliceViews.calm = settings.calm
 	SliceHero.hold_crouch = settings.hold_crouch
 	SliceDifficulty.level = clampi(int(settings.difficulty), 0, 2)
 	if settings.vibration is bool: # kept by an older version: on or off

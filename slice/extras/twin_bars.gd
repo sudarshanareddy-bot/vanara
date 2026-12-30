@@ -166,7 +166,7 @@ func tick(dt: float) -> void:
 	var out := Vector3(-_gate_dir.y, 0, _gate_dir.x) # the side he comes from is the one he stands nearer to
 	if out.dot(h.position - position) < 0.0:
 		out = -out
-	if _shown or h.position.distance_to(position) > 14.0: # who stands before it sees it anyway
+	if not SliceViews.calm and (_shown or h.position.distance_to(position) > 14.0): # who stands before it sees it anyway; a calm camera stays with him, the words and the sound say it
 		_shown = true
 		lv.frame_shot(position + out * 15.0 + Vector3(0, 8.0, 0), position + Vector3(0, 2.2, 0), 42.0, 1.0, 1.4)
 

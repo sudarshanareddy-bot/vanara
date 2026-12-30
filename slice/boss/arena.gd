@@ -498,6 +498,34 @@ func skip_intro() -> void:
 		intro_t = maxf(intro_t, intro_len - 0.45)
 
 
+var _film_for: Node3D
+var _film_turn := 0.0
+
+
+## How far round the lens goes so that no tree or stump stands before it or close beside it.
+func _open_side(b: Vector3, from_h: Vector3) -> float:
+	var wood: Array = level.world.perches.map(func(p): return p.foot)
+	for x in level.extras:
+		if x.get("trees") is Array and not x.trees.is_empty() and x.trees[0].has("at"):
+			wood.append_array(x.trees.map(func(t): return t.at))
+	var best := -INF
+	var turn := 0.0
+	for i in 16:
+		var a := (i / 2 + i % 2) * (1.0 if i % 2 == 0 else -1.0) * TAU / 16.0
+		var way := from_h.rotated(Vector3.UP, a)
+		var eye := b + way * 8.2 + way.cross(Vector3.UP) * 2.2
+		var room := 5.0
+		for p: Vector3 in wood:
+			var q := Geometry2D.get_closest_point_to_segment(Vector2(p.x, p.z), Vector2(b.x, b.z), Vector2(eye.x, eye.z))
+			room = minf(room, q.distance_to(Vector2(p.x, p.z)))
+		if not level.world.sees(b + Vector3(0, 2.0, 0), eye + Vector3(0, 1.0, 0)):
+			room -= 4.0
+		if room - absf(a) * 0.4 > best:
+			best = room - absf(a) * 0.4
+			turn = a
+	return turn
+
+
 ## His entrance: low by the ground, up along him as the smoke becomes a body,
 ## and back behind Angada.
 func film(cam: Camera3D, real: float) -> void:
@@ -509,11 +537,25 @@ func film(cam: Camera3D, real: float) -> void:
 	var b := _intro_for.position
 	var home := cam.global_transform
 	var from_h: Vector3 = ((level.hero.position - b) * Vector3(1, 0, 1)).normalized()
+	if _film_for != _intro_for:
+		_film_for = _intro_for
+		_film_turn = _open_side(b, from_h)
+	from_h = from_h.rotated(Vector3.UP, _film_turn)
 	var side := from_h.cross(Vector3.UP)
 	var k := smoothstep(0.0, 1.0, intro_t / (INTRO - 0.7))
-	var eye := b + from_h * lerpf(8.2, 6.8, k) + side * lerpf(2.2, 0.8, k)
+	var near := 0.8 if level.plan.boss.leafy else 1.0
+	var eye := b + from_h * lerpf(8.2, 6.8, k) * near + side * lerpf(2.2, 0.8, k)
 	eye.y = maxf(level.height_at(eye.x, eye.z) + 0.5, b.y + lerpf(0.5, 1.5, k))
 	var look := Transform3D(Basis(), eye).looking_at(b + Vector3(0, lerpf(1.9, 2.4, k), 0))
-	var blend := smoothstep(INTRO - 0.75, INTRO, intro_t)
+	var blend := smoothstep(INTRO - (1.6 if SliceViews.calm else 0.75), INTRO, intro_t)
+	if SliceViews.calm and look.basis.z.angle_to(home.basis.z) > deg_to_rad(40.0): # too far to fly back: the picture closes, and opens on the fight
+		blend = 0.0 if intro_t < INTRO else 1.0
+		if intro_t >= INTRO:
+			level.hud.fade_to(0.0, SliceViews.DIP * 1.6)
+		elif intro_t >= INTRO - SliceViews.DIP and intro_t - real < INTRO - SliceViews.DIP:
+			level.hud.fade_to(1.0, SliceViews.DIP)
 	cam.global_transform = look.interpolate_with(home, blend)
 	cam.fov = lerpf(46.0, 40.0, blend)
+	if level.plan.boss.leafy and blend < 0.5: # the leaves open before him, as they do before Angada
+		RenderingServer.global_shader_parameter_set("hero_chest", b + Vector3(0, 2.2, 0))
+		RenderingServer.global_shader_parameter_set("hero_room", 2.6)

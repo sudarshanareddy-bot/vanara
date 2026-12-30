@@ -851,8 +851,12 @@ func _swim(h: float, stick: Vector3) -> void:
 # ------------------------------------------------------------------ the tail
 ## The branch he can best hook his tail round from here, or {}.
 func find_bough(stick := Vector3.ZERO) -> Dictionary:
-	var best := {}
-	var least := INF
+	return _best_bough(_hang_places(stick))
+
+
+## Every place on a limb within his reach: [the least it can cost, point, radius, limb].
+func _hang_places(stick: Vector3) -> Array:
+	var tries := []
 	var seen := {}
 	if perch: # down through the leaves, to the lowest bough that bears him and has air beneath it
 		for l: SliceWorld.Limb in perch.limbs:
@@ -862,11 +866,9 @@ func find_bough(stick := Vector3.ZERO) -> Dictionary:
 				var p := l.at(l.length * k)
 				var r := l.r(l.length * k)
 				var out := (p - perch.top) * Vector3(1, 0, 1)
-				var cost := p.y - perch.foot.y - out.dot(stick) * 0.8 + _crowded(p, r)
-				if r < 0.42 and cost < least and _room_to_hang(p, r):
-					least = cost
-					best = {"p": p, "r": r, "axis": l.dir, "limb": l}
-		return best
+				if r < 0.42:
+					tries.append([p.y - perch.foot.y - out.dot(stick) * 0.8, p, r, l])
+		return tries
 	# from the ground he springs up to it, in the air he snatches at what is above
 	var low := -2.2
 	var high := 0.6
@@ -880,7 +882,7 @@ func find_bough(stick := Vector3.ZERO) -> Dictionary:
 		high = 3.6
 		wide = 2.6
 	elif state != "ground":
-		return {}
+		return []
 	var lead := pos + stick * 0.8 + (Vector3(vel.x, 0, vel.z) * 0.12 if state == "air" else Vector3.ZERO)
 	for i in [-1, 0, 1]:
 		for j in [-1, 0, 1]:
@@ -898,14 +900,47 @@ func find_bough(stick := Vector3.ZERO) -> Dictionary:
 					var flat := Vector2(p.x - lead.x, p.z - lead.z).length()
 					if dy < low or dy > high or flat > wide or l.r(t) > 0.42:
 						continue
-					var cost := flat + absf(dy) * 0.25
-					if cost < least:
-						cost += _crowded(p, l.r(t))
-					if cost >= least or not _room_to_hang(p, l.r(t)):
-						continue
-					least = cost
-					best = {"p": p, "r": l.r(t), "axis": l.dir, "limb": l}
+					tries.append([flat + absf(dy) * 0.25, p, l.r(t), l])
+	return tries
+
+
+## Feeling for clear air is dear (a great crown has 370 places), so the likeliest are tried
+## first, and it ends where no other can be better.
+func _best_bough(tries: Array) -> Dictionary:
+	tries.sort_custom(func(a, b): return a[0] < b[0])
+	var best := {}
+	var least := INF
+	for q in tries:
+		if q[0] >= least:
+			break
+		var cost: float = q[0] + _crowded(q[1], q[2])
+		if cost < least and _room_to_hang(q[1], q[2]):
+			least = cost
+			best = {"p": q[1], "r": q[2], "axis": q[3].dir, "limb": q[3]}
 	return best
+
+
+var _hint_of: Object ## the perch or limb the hint was last asked for
+var _hint_left := [] ## places there not felt for yet
+var _hint := false
+
+
+## May he hang by his tail from where he sits or stands? For the hint, which asks in every
+## picture: a few places are felt for each time, until one will do. (Feeling for all of them
+## each time took 0.1 s a picture in a great tree: fights fell to 9 pictures a second.)
+func can_hang() -> bool:
+	var seat: Object = perch if perch else floor_limb
+	if seat != _hint_of:
+		_hint_of = seat
+		_hint = false
+		_hint_left = _hang_places(Vector3.ZERO)
+		_hint_left.sort_custom(func(a, b): return a[0] > b[0])
+	for i in 6:
+		if _hint or _hint_left.is_empty():
+			break
+		var q: Array = _hint_left.pop_back()
+		_hint = _room_to_hang(q[1], q[2])
+	return _hint
 
 
 ## Is there clear air for a body under this branch?

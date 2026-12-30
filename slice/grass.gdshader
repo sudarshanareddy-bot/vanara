@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode cull_disabled, specular_disabled, skip_vertex_transform;
 #include "res://slice/mood.gdshaderinc"
 #include "res://slice/brush.gdshaderinc"
+#include "res://slice/wind.gdshaderinc"
 // Meadow grass. Each clump takes its root colour from the same map as the
 // ground shader, so grass and earth read as one surface. It sways in the wind
 // and bends where somebody treads on it.
@@ -15,6 +16,8 @@ varying float up;
 varying float sick;
 varying float glad;
 varying float petal;
+varying float burnt;
+varying float laid;
 
 void vertex() {
 	vec3 root = MODEL_MATRIX[3].xyz;
@@ -31,13 +34,22 @@ void vertex() {
 	w = root + (w - root) * (grown + glad * 0.35);
 	float tall = w.y - root.y;
 	// wind: long slow gusts over the meadow, a quick flutter at the tips
-	float gust = texture(mask, root.xz * 0.018 + vec2(TIME * 0.022, TIME * 0.013)).r - 0.35;
-	float flut = sin(TIME * 2.6 + root.x * 1.7 + root.z * 2.3 + UV.x * 6.0);
-	vec2 lean = vec2(0.8, 0.6) * (gust * 0.9 + flut * 0.05) * min(weather.z, 2.2) * up * up * 0.5;
-	// a clump he treads on goes over the way he went, and swings back
+	// wind: the same gusts that run through the trees, each clump a little late in its own way, a flutter at the tips
 	float luck = own_number(root.xz);
+	float gust = gust_at(root.xz - WIND_WAY * luck * 2.0);
+	float flut = sin(TIME * (2.2 + luck) + root.x * 1.7 + root.z * 2.3 + UV.x * 6.0);
+	vec2 lean = WIND_WAY * (gust * 0.62 - 0.08 + flut * (0.04 + 0.05 * gust)) * min(wind_force(), 1.6) * up * up * 0.5;
+	// a clump somebody treads on goes over the way he went, and swings back
 	vec3 trod = touched(root.xz, luck);
 	lean += trod.xz * trod.y * mix(0.45, 0.85, luck) * up;
+	// under something heavy it lies flat, each clump its own way, and rises slowly; rain weighs it down; fire leaves stubble
+	vec2 lasts = lasting(root.xz);
+	burnt = lasts.y;
+	laid = lasts.x;
+	float a = luck * 6.2832;
+	lean += vec2(sin(a), cos(a)) * lasts.x * 0.55 * up;
+	w.y -= max(tall, 0.0) * max(max(lasts.x * 0.72, weather.y * 0.16), burnt * 0.55);
+	tall = w.y - root.y;
 	w.xz += lean * max(tall, 0.0) * 1.6;
 	w.y -= (dot(lean, lean) * 0.5 + abs(trod.y) * 0.3 * up) * max(tall, 0.0);
 	VERTEX = (VIEW_MATRIX * vec4(w, 1.0)).xyz;
@@ -54,6 +66,8 @@ void fragment() {
 	NORMAL = FRONT_FACING ? NORMAL : -NORMAL;
 	vec3 c = drained(tone, sick * 0.68, vec3(1.0, 0.90, 0.66));
 	c = soaked(c, weather.y * 0.45);
+	c = mix(c, vec3(0.035, 0.03, 0.025), burnt * 0.92);
+	c = mix(c, c * 1.45 + vec3(0.035, 0.035, 0.0), laid * 0.6); // grass that lies flat shows its pale side
 	ALBEDO = petal > 0.5 ? c : c * mix(0.52, 1.75, up * up);
 	BACKLIGHT = c * 0.45 * up;
 	EMISSION = vec3(0.30, 0.42, 0.06) * glad * up * 0.6;

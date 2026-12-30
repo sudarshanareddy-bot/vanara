@@ -1391,12 +1391,12 @@ func _near_things() -> void:
 	elif mover.state == "hang":
 		level.tip = "[move]  Swing      [s_jump]  Fly off      [s_hang]  Back up into the tree"
 	elif mover.perch and level.perch_hints > 0:
-		level.tip = ("[s_jump]  Leap to the next tree" if mover.perch_ahead(level.views.way(_stick())) else "[move]  Look round for the next tree") + ("" if mover.find_bough().is_empty() else "      [s_hang]  Hang by your tail")
+		level.tip = ("[s_jump]  Leap to the next tree" if mover.perch_ahead(level.views.way(_stick())) else "[move]  Look round for the next tree") + ("" if not mover.can_hang() else "      [s_hang]  Hang by your tail")
 	elif not mover.perch and mover.home() and mover.grounded():
 		level.tip = "[s_jump]  Back up into the tree"
 	elif not mover.perch and level.perch_hints > 0 and mover.grounded() and mover.perch_ahead(level.views.way(_stick())):
 		level.tip = "[s_jump]  Leap into the tree"
-	elif level.hang_hints > 0 and mover.state == "ground" and mover.floor_kind in ["limb", "perch"] and not mover.find_bough().is_empty():
+	elif level.hang_hints > 0 and mover.state == "ground" and mover.floor_kind in ["limb", "perch"] and mover.can_hang():
 		level.tip = "[s_hang]  Hang by your tail"
 	else:
 		var n: Dictionary = level.grove.near(self)

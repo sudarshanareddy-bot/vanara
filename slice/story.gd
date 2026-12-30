@@ -23,7 +23,10 @@ var box: SliceTalkBox
 var _cast := {} ## who -> {fig, spot, called}
 var _bundles: Array = []
 var _k := 0.0 ## 0 the game's camera, 1 the talk's
+var _swing := 0.0 ## degrees between the talk's picture and the game's
+var _shut := -1.0 ## seconds since the picture began to close after a talk
 var _view := Transform3D()
+var _left := Vector3.ZERO ## where its eye stood, seen from him, when the talk ended
 var _side := 1.0
 var _quiet := 0.0 ## seconds until the next call or toast
 var _news: Array = [] ## leaves just earned, not told yet
@@ -119,11 +122,25 @@ func _hear(id: String) -> void:
 func tick(dt: float) -> void:
 	var real := dt / maxf(Engine.time_scale, 0.01)
 	_go_off(dt)
+	if not talk.is_empty() or lv.hud._in_scene:
+		if _shut >= 0.0:
+			_shut = -1.0
+			lv.hud.fade_to(0.0, SliceViews.DIP)
 	if not talk.is_empty():
 		return _talking(real)
 	if lv.hud._in_scene: # nobody comes, goes or calls while a great moment is played: he may be playing in it
 		return
-	_k = move_toward(_k, 0.0, real * 1.8)
+	if SliceViews.calm and _k > 0.0 and (_swing > 60.0 or _shut >= 0.0): # too far to fly back calmly: the picture closes, and opens on the game
+		if _shut < 0.0:
+			_shut = 0.0
+			lv.hud.fade_to(1.0, SliceViews.DIP)
+		_shut += real
+		if _shut >= SliceViews.DIP:
+			_k = 0.0
+			_shut = -1.0
+			lv.hud.fade_to(0.0, SliceViews.DIP * 1.6)
+	else:
+		_k = move_toward(_k, 0.0, real / maxf(1.4, _swing / SliceViews.TURN * 1.5) if SliceViews.calm else real * 1.8)
 	_people()
 	_quiet -= real
 	if lv.hero.dead:
@@ -598,7 +615,9 @@ func _talking(dt: float) -> void:
 	# somebody attacks: he has his hands free at once, and can talk again later
 	if h.dead or h.hp < _hp or _danger() or fig_of(talk.who) == null:
 		return _stop()
-	_k = move_toward(_k, 1.0, dt * 1.6)
+	_k = move_toward(_k, 1.0, dt * (0.8 if SliceViews.calm else 1.6))
+	if SliceViews.calm and _k < 1.0 and (at_line > 0 or _k < 0.2 and _swing > 60.0): # the next one speaks before the picture has come, or it would swing far: a cut to his face, as between any two lines
+		_k = 1.0
 	_line_t += dt
 	var to := (fig_of(talk.who).position - h.position) * Vector3(1, 0, 1)
 	if _mark != Vector3.INF:
@@ -827,8 +846,20 @@ func lean(cam: Camera3D) -> void:
 		_lit = null
 		return
 	var k := smoothstep(0.0, 1.0, _k)
-	cam.global_transform = cam.global_transform.interpolate_with(_view, k)
+	_swing = rad_to_deg(cam.global_basis.z.angle_to(_view.basis.z))
+	var him := lv.hero.global_position + Vector3.UP
+	if not SliceViews.calm:
+		cam.global_transform = cam.global_transform.interpolate_with(_view, k)
+	else: # round Angada, so that he is in the picture all the way; when he walks off at once it goes along first, and turns back second
+		if not talk.is_empty():
+			_left = _view.origin - him
+		var far := _left.length()
+		var talk_ := SliceViews._orbit(Transform3D(_view.basis, him + _left), him + _left - _view.basis.z * far)
+		var game := SliceViews._orbit(cam.global_transform, cam.global_position - cam.global_basis.z * cam.global_position.distance_to(him))
+		cam.global_transform = SliceViews._stand(SliceViews._between(game, talk_, k))
 	cam.fov = lerpf(40.0, 29.0, k)
+	if SliceViews.calm and _k < 1.0:
+		lv.views._keep(cam, lerpf(SliceViews.KEEP, 1.6, k))
 	if k > 0.3: # leaves open round the two of them
 		RenderingServer.global_shader_parameter_set("hero_room", 1.9)
 

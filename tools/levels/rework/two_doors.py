@@ -25,7 +25,8 @@ for x, z, r in (A + (13,), B + (13,), C + (13,)):
 L.d["land_look"] = {"paved": 1.0, "grass": 0.75}
 
 # ------------------------------------------------ cameras
-L.view("behind", (0, 58), (7.5, 56), yaw=0, shows=20, tilt=15)
+# One direction for the whole valley, the usual one: road and courts differ only in height. The road's strip reaches the courts, so the picture goes straight from one to the other.
+L.view("behind", (2, 58), (17, 56), yaw=45, lies=0, shows=20, tilt=15)
 for m in (A, B, C):
     L.view("above", m, (21, 14.5), yaw=45, tilt=57, shows=41, cut=False, line=False, secs=1.4)
 
@@ -147,6 +148,6 @@ L.extra("twin_grows", "grows", steps=[
     {"when": ["extra:bw1", "extra:cart"], "until": ["done:changing"], "near": list(B) + [19], "says": ["The wheel on the ledge opens the shrine below. The wheel inside that shrine opens the one on the ledge.", "Leave the twin before the bars of the lower shrine. Climb over the cart, turn the wheel on the ledge and change places. Go in, turn the wheel inside, and change places again."]},
     {"until": ["done:moment"], "near": list(C) + [19], "says": ["Two gongs that belong together must sound in the same moment. When you strike, the twin strikes too.", "Send the twin to stand before one gong. Go to the other gong of the pair and strike it."]}])
 L.card("chyavana", "The Old Man Made Young", "Later tradition", "Rigveda 1.116 and Mahabharata, Vana Parva", "The Ashvins are the healers of the gods, twins who ride out before the dawn. The oldest hymns of India thank them for making the old sage Chyavana young again.\n\nThe Mahabharata tells the story whole: his young wife Sukanya had to tell her husband from the twins, for when they rose from the lake all three looked the same.", "kishkindha", [0.5, 0.5, 0.6], when=["done:waiting"])
-L.d["buildings"] += [["lamp_tower", -9, 14, 0, 1.0], ["lamp_tower", 9, 14, 0, 1.0], ["lion_seated", -5.5, 32, 3.14, 1.0], ["lion_seated", 5.5, 32, 3.14, 1.0], ["pillar_yali", -7, 100, 0, 1.0], ["pillar_yali", 7, 100, 0, 1.0], ["mandapa", 14, 22, -1.57, 0.9]]
+L.d["buildings"] += [["lamp_tower", -9, 14, 0, 1.0], ["lamp_tower", 9, 14, 0, 1.0], ["lion_seated", -5.5, 32, 3.14, 1.0], ["lion_seated", 5.5, 32, 3.14, 1.0], ["pillar_yali", -7, 100, 0, 1.0], ["pillar_yali", 7, 100, 0, 1.0], ["mandapa", -19, 14, 1.57, 0.9]]
 L.ending("The Door Made for Two", "It opens as lightly as a leaf, when two people push.")
 L.done()

@@ -579,6 +579,7 @@ func _settings_page(box: VBoxContainer, i: int) -> void:
 			box.add_child(SliceRow.make("head", "Comfort"))
 			put.call("choice", "Text size", "text", ["Normal", "Large", "Largest"])
 			put.call("choice", "Crouch button", "hold_crouch", ["Press once", "Hold down"])
+			put.call("choice", "Calm camera (slow turns, no shake)", "calm", ["Off", "On"])
 			put.call("choice", "Camera shake on heavy hits", "shake", ["Off", "On"])
 			put.call("choice", "Lightning flashes", "flashes", ["Off", "On"])
 		1:

@@ -113,7 +113,7 @@ func run(test: Node, level: SliceLevel) -> void:
 	t._check(await _until(func(): return "Talk to Chapala" in lv.hud._prompt), "he can talk to her")
 	await _tap("s_interact")
 	t._check(not story.talk.is_empty() and not h.input_enabled, "the talk begins")
-	await t._frames(60)
+	await t._frames(110) # the calm camera takes about 1.3 s to lean in
 	t._check(story._k > 0.9 and lv.cam.global_position.distance_to(h.position) < 5.0, "the camera leans in")
 	for i in 30:
 		if story.talk.is_empty():
@@ -123,7 +123,7 @@ func run(test: Node, level: SliceLevel) -> void:
 	t._check(story.talk.is_empty() and h.input_enabled and "meet" in story.said, "it ends and he is free")
 	t._check("vali" in SliceStory.found(), "the talk leaves him a leaf of lore")
 	var before := lv.cam.global_position
-	await t._frames(80)
+	await t._frames(200) # and flies back calmly
 	t._check(story._k == 0.0 and lv.cam.global_position.distance_to(before) > 2.0, "the camera goes back")
 	t._check(await _until(func(): return lv.allies.has("chapala")), "she comes along")
 
