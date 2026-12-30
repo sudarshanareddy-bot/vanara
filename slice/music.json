@@ -1,6 +1,8 @@
 {
-	"about": "Which music plays where. Read by slice/score.gd. calm: nobody is near (\"\" = silence, only the land is heard); fight; boss. A level wins over its realm, a realm over 'always'. Pieces: slice/assets/music, made by tools/audio/pieces.py. layers: files of one length that run in step. again: a calm piece that has ended waits so many seconds before it is heard again.",
-	"always": {"calm": "jungle", "fight": "battle", "boss": "battle"},
+	"about": "Which music plays where. Read by slice/score.gd. calm: nobody is near (\"\" = silence, only the land is heard); fight; boss. A level wins over its realm, a realm over 'always'. off: pieces that wait for real instruments; silence there, or the piece named in instead. Pieces: slice/assets/music, made by tools/audio. layers: files of one length that run in step. again: a calm piece that has ended waits so many seconds before it is heard again.",
+	"off": ["jungle", "beach", "angada", "rest", "rama", "grief", "ravana", "war"],
+	"instead": {"war": "battle"},
+	"always": {"title": "tabla", "calm": "jungle", "fight": "battle", "boss": "battle"},
 	"realms": {
 		"shore": {"calm": "beach"}, "cliffs": {"calm": "beach"}, "bridge": {"calm": "beach"}, "causeway": {"calm": "beach"}, "isle": {"calm": "beach"},
 		"cave": {"calm": ""}, "golden": {"calm": ""}, "cursed": {"calm": ""},

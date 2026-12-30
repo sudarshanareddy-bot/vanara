@@ -9,6 +9,7 @@ Reddy's taste (30 Dec), before anything else:
 - ACTION = drums lead. Flute, conch, horn and voices only now and then, over them.
 - Plucked strings (sitar, veena) only in serene scenes, light and soft.
 - Rama: near silence, soft flute over tanpura, never a drum under his words. Nothing may make a sacred moment comic.
+- NO SYNTHESIZER (30 Dec, the newest word): only recorded instruments may be heard; the Om alone stays. Tunes: the real bansuri, Krishna's flute. Everybody plays in the time the tabla sets: notes begin on the beat, glides arrive on it. The pieces of `pieces.py` are computed and switched off in `slice/music.json` (`off`).
 - Nobody here can hear. Measure, say so, and let Reddy judge. Nothing is ever called "good" unheard.
 
 ## Write it down, hear it
@@ -51,7 +52,8 @@ Ragas in use, as steps above Sa:
 | Shubhapantuvarali | 0 1 3 6 7 8 11 | Ravana |
 
 ## Whole pieces
-- `pieces.py <out folder> [names]`: every piece, one function each. `Mix(n, True)` wraps round, so loops have no seam. Render several names side by side, each under a minute.
+- `drums.py <out folder>`: battle, foot scene and rakshasas near, from recorded tabla alone, also tuned down like great drums.
+- `pieces.py <out folder> [names]` (computed, not in the game): every piece, one function each. `Mix(n, True)` wraps round, so loops have no seam. Render several names side by side, each under a minute.
 - `tabla.py`: real strokes (CC0, `samples/tabla`); every hand stops its own last ring. `instruments.py`: the computed instruments and the room.
 - `check_audio.py <wav>`: tuning, bands, loudness over time, seam, strokes a second.
 - `noises.py slice/assets/audio`: rakshasas and conch. Another take of a sound is `<name>_b.wav`, `<name>_c.wav`; the game picks by chance.

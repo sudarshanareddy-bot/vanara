@@ -21,7 +21,7 @@ func run(tests: Node, level: SliceLevel) -> void:
 		heard.set_recording_active(true)
 		from = Time.get_ticks_msec()
 	_files()
-	await _is("angada", "the title", 7.0)
+	await _is(s._rule("title"), "the title", 7.0)
 	await t.main._begin()
 	s = t.main.level.audio.score
 	lv = s.lv
@@ -43,7 +43,7 @@ func run(tests: Node, level: SliceLevel) -> void:
 
 func _files() -> void:
 	var book: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://slice/music.json"))
-	var names := ["om", "rest", "near", "angada", "rama", "ravana", "tabla", "foot", "foot_end", "battle", "war"]
+	var names := ["om", "rest", "near", "tabla", "foot", "foot_end", "battle", "war"]
 	for part in ["realms", "levels"]:
 		for place in book[part]:
 			if part == "levels":
@@ -52,6 +52,8 @@ func _files() -> void:
 				if n != "" and not n in names:
 					names.append(n)
 	for n: String in names:
+		if n in book.off:
+			continue
 		var y := s._stream(n)
 		var ok := y != null and y.get_length() > 5.0
 		if y is AudioStreamSynchronized:
@@ -64,6 +66,7 @@ func _files() -> void:
 
 ## Waits until this piece is wanted and the only one heard, at full strength.
 func _is(n: String, when: String, secs := 9.0) -> void:
+	n = s._real(n)
 	var left := secs
 	while left > 0.0:
 		await t.get_tree().process_frame
@@ -101,7 +104,7 @@ func _road() -> void:
 	lv.boss_started = false
 	g.dead = true
 	await _wait(3.0)
-	t._check(s.piece == s._rule("fight"), "the drums ring on a little after the last foe")
+	t._check(s.piece == s._real(s._rule("fight")), "the drums ring on a little after the last foe")
 	lv.demons.erase(g)
 	g.queue_free()
 	await _is(calm, "calm again, after a breath", 22.0)
@@ -110,12 +113,12 @@ func _road() -> void:
 	await _is("rest", "beside the lamp, after the Om", 26.0)
 	lv.hero.position = p + Vector3(20, 0, 0)
 	await _wait(0.2)
-	t._check(s.piece == calm, "he walks on")
+	t._check(s.piece == s._real(calm), "he walks on")
 	lv.hero.position = p
 	lv.story.talk = {"who": "rama", "lines": []}
-	t._check(s.wish() == "rama", "Rama speaks")
+	t._check(s.wish() == s._real("rama"), "Rama speaks")
 	lv.story.talk = {"who": "ravana", "lines": []}
-	t._check(s.wish() == "ravana", "Ravana speaks")
+	t._check(s.wish() == s._real("ravana"), "Ravana speaks")
 	lv.story.talk = {}
 	lv.hero.dead = true
 	await _is("", "he falls", 9.0)
@@ -132,16 +135,15 @@ func _road() -> void:
 	await _wait(0.2)
 	s._wait = 0.0
 	await _wait(4.0)
-	if s.on.is_empty():
-		return
-	var pl: AudioStreamPlayer = s.on[-1].player
-	pl.seek(pl.stream.get_length() - 0.3)
-	var end := Time.get_ticks_msec() + 3000
-	while Time.get_ticks_msec() < end and not s.on.is_empty():
-		await t.get_tree().process_frame
-	t._check(s.on.is_empty() and s._wait > 30.0, "a calm piece ends and leaves room")
+	if not s.on.is_empty():
+		var pl: AudioStreamPlayer = s.on[-1].player
+		pl.seek(pl.stream.get_length() - 0.3)
+		var end := Time.get_ticks_msec() + 3000
+		while Time.get_ticks_msec() < end and not s.on.is_empty():
+			await t.get_tree().process_frame
+		t._check(s.on.is_empty() and s._wait > 30.0, "a calm piece ends and leaves room")
 	t.main.leave()
-	await _is("angada", "back at the title", 9.0)
+	await _is(s._rule("title"), "back at the title", 9.0)
 
 
 func _foot() -> void:

@@ -33,7 +33,7 @@ func _ready() -> void:
 
 ## All pieces a level may need, before it begins.
 func fetch() -> void:
-	for n: String in ["om", "rest", "near", _rule("calm"), _rule("fight"), _rule("boss")]:
+	for n: String in ["om", "rest", "near", _rule("calm"), _rule("fight"), _rule("boss")].map(_real):
 		if n != "":
 			_stream(n)
 
@@ -75,12 +75,21 @@ func _rule(what: String) -> String:
 	return ""
 
 
+## A piece that still waits for its real instruments is silence, or another.
+func _real(n: String) -> String:
+	return _book.instead.get(n, "") if n in _book.off else n
+
+
 ## What should be heard now?
 func wish() -> String:
+	return _real(_place())
+
+
+func _place() -> String:
 	if lv == null or lv.plan == null:
 		return ""
 	if lv.mode == "title":
-		return "angada"
+		return _rule("title")
 	if lv.mode == "done":
 		return "om" if _om_t > 0.0 else "rest"
 	if lv.mode != "play":

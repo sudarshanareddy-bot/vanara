@@ -100,12 +100,12 @@ Chapala and the vanara scouts were modelled for this game with tools/rakshasa/va
 
 ## Music
 
-All music is our own, made from code in `tools/audio/`. The only recordings in it are single tabla strokes (`tools/audio/samples/tabla`) by dio_333 on freesound.org, CC0, taken from the free program Sonic Pi (package sonic-pi-samples 3.2.2). Two pieces follow the speed, shape and (for the second) the outline of the tune of these tracks, which Reddy sent as models on 30 December 2026 and says are free to use. No sound of either is in the game or in this repository.
+All music is our own, made from code in `tools/audio/`. The only recordings in it are single tabla strokes (`tools/audio/samples/tabla`) by dio_333 on freesound.org, CC0, taken from the free program Sonic Pi (package sonic-pi-samples 3.2.2). The first of these tracks, and earlier the second, was a model for speed, shape and strokes. They are tracks which Reddy sent as models on 30 December 2026 and says are free to use. No sound of either is in the game or in this repository.
 
 | Our piece | Model | Source |
 |---|---|---|
 | Drums of battle, and the theme of the tabla solo | Echoes Of Battle Drums | StockTune, stocktune.com (AI-made, declared public domain by the site's terms) |
-| War | War Epic, atlasaudio, 647988 | link and licence still to be confirmed |
+| (none in the game now) | War Epic, atlasaudio, 647988 | link and licence not confirmed |
 
 ## The map of old India and Lanka (v0.46.0)
 
