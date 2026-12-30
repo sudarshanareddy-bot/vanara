@@ -12,6 +12,9 @@ var next: SliceWorld.Perch ## the marked one
 var _mark: MeshInstance3D
 var _light: ShaderMaterial
 var _k := 0.0
+var _prey: MeshInstance3D ## the same lotus, red as a hibiscus, round the feet of a guard he can drop on
+var _prey_k := 0.0
+var _prey_at := Vector3.ZERO
 var _t := 0.0
 var _held := 0.0 ## seconds the marked tree still stays marked when the stick rests
 var _tree: SliceWorld.Perch ## the one that moves
@@ -32,6 +35,10 @@ func setup(level: SliceLevel) -> void:
 	_mark.visible = false
 	_mark.set_meta("dressed", true)
 	add_child(_mark)
+	_prey = _mark.duplicate()
+	_prey.material_override = _light.duplicate()
+	_prey.material_override.set_shader_parameter("light", Color(1.0, 0.42, 0.30))
+	add_child(_prey)
 	RenderingServer.global_shader_parameter_set("crown_at", Vector4())
 	RenderingServer.global_shader_parameter_set("crown_give", Vector4())
 
@@ -86,6 +93,7 @@ func tick(dt: float) -> void:
 	RenderingServer.global_shader_parameter_set("crown_give", Vector4(_give.x, _give.y, _give.z, closed))
 	if m.perch and m.perch == _tree: # his body goes with it
 		lv.hero.position = m.perch.top + _give
+		SliceRoost.grip(lv.hero, 1.0) # after the crown gave way under him, or he hangs over the bark
 		lv.hero._shown = lv.hero.position
 	_show(m, dt)
 
@@ -93,6 +101,14 @@ func tick(dt: float) -> void:
 func _show(m: SliceMover, dt: float) -> void:
 	var h := lv.hero
 	var free: bool = lv.mode == "play" and not h.dead and h.input_enabled and not lv.in_scene() and not h.attacking()
+	var prey: Dictionary = h._silent_prey() if free and h.takedown.is_empty() and (m.perch or m.state == "hang") else {}
+	if not prey.is_empty():
+		_prey_at = prey.d.position
+	_prey_k = move_toward(_prey_k, 0.0 if prey.is_empty() else 1.0, dt * 7.0)
+	_prey.visible = _prey_k > 0.01
+	if _prey.visible:
+		_prey.global_transform = Transform3D(Basis(Vector3.UP, -_t * 0.4).scaled(Vector3.ONE * lerpf(1.0, 0.72, _prey_k)), _prey_at + Vector3(0, 0.12, 0))
+		(_prey.material_override as ShaderMaterial).set_shader_parameter("shown", smoothstep(0.0, 1.0, _prey_k))
 	var to: SliceWorld.Perch = m.perch_ahead(lv.views.way(h._stick())) if free else null
 	if m.state == "vault" and m.flown() < 0.35: # then he covers it himself
 		to = m.bound_for

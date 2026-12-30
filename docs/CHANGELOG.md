@@ -2,7 +2,15 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
-## Not in a build yet, 30 December: enemies and bosses with questions of their own
+## 0.52.0 "First Feel 1", 30 December: an in-between build for Reddy
+Reddy, 07:43 UTC: "is there an intermediate build you can drop for me?" Everything joined so far; the place to play is the powers playground, the other levels are the old ones.
+- PERCH (`roost.gd`): every tree has a real bough with a fork in its crown; the balls of his feet and his left hand lie on the bark (measured on 12 kinds: 1 to 4 cm). New squat like a langur's. The somersault is gone: one stretched leap ("he's doing a loop de loop ... goofy").
+- DROP (`hero.gd` _silent_prey, `mover.gd` way_home): from a seat he reaches a guard up to 6 m to the side; a red lotus lies round the feet of the one he would take; big ones only reel for 2.4 s; for 4 s one jump brings him back up. A hard blow or an arrow throws him out of the tree (`thrown_off`).
+- PLAYGROUND: key G (or the pause menu): a camp under eight trees, with a lookout and a captain; shield bearer, stalker and captain in the meadow.
+- Joined: new Angada, Hanuman and Vali (e59f76b), arcs and effects (73c8460), enemies (09fc924), mountains, limits, carved buildings (706c54a), bosses (5a509dd), any hero (`played.gd`).
+- Checks: `tools/check.sh drops:mango_groves crowns:mango_groves playground:playground`.
+
+## 30 December: enemies and bosses with questions of their own
 Reddy: "build it all"; enemies a real challenge, more than two at once; every boss his own question; "use that tree hopping mechanic smartly in the game for enemy camp takeouts".
 - ENEMIES (`ranks.gd`, `docs/ENEMIES.md`): shield bearer, captain, stalker, a sorcerer's ward; all grow by chapter; 2 to 4 strike at once, never in the same moment; on Normal and Hard a light blow no longer stops a blow that is on its way.
 - CAMPS AND TREES (`treewatch.gd`): nobody looks up but a lookout with torch and beam; sitting still hides; landing rustles; one strolls off alone now and then; arrows throw him down.
@@ -10,7 +18,7 @@ Reddy: "build it all"; enemies a real challenge, more than two at once; every bo
 - My choices: all numbers; kinds are mixed into old levels by themselves unless a level says `"mix": false`.
 - Checks: `tools/check.sh ranks treewatch arts fight`. How hard: `godot --headless --fixed-fps 60 -- --slice-tests part=trial`. Films: `--slice-fight scene=ranks|watch`.
 
-## Not in a build yet, 30 December: trees, camera areas, his movement
+## 30 December: trees, camera areas, his movement
 Reddy: jump straight onto a tree and from perch to perch like Monkey King; no flicker at a camera border; no climbing while the camera is switched; trees must not look goofy; animations need care.
 - TREES (`world.gd` Perch, `mover.gd` "vault", `canopy.gd`): one jump at a tree puts him on its top, the next jump on the marked tree (12 m). Climbing up trunks is gone; cliffs and ruins stay climbable. [Hang] hangs him by the tail under the crown and brings him back up, an attack dives, a dodge drops him.
 - The marker is a pale, see-through lotus. The crown bends under his weight, its leaves stay whole under him; none fill the screen when he swings back up.
@@ -21,7 +29,7 @@ Reddy: jump straight onto a tree and from perch to perch like Monkey King; no fl
 - Checks: `tools/check.sh moves1 moves2 views`. Films: `--slice-moves scene=perch|ways -- --blocky old-world`.
 - Fail the same way before this round, not mended: checks ui (10 lines), tasks, scene, beasts, doors; the robot cannot finish c1_12_spy, blocky_kishkindha, c2_27, c2_195 (its own check passes), c3_37 and c5_86, nor c5_85 without the polygon people.
 
-## Not in a build yet, 30 December: the parry, and difficulty
+## 30 December: the parry, and difficulty
 Reddy: a parry with the satisfaction of Sekiro's but easy to time, chained attacks, and a difficulty setting.
 - PARRY (`slice/parry.gd`): Z or the side mouse button, LB on the controller. A rakshasa's weapon flashes white; any press from the flash until the blow lands turns it aside. Pressed close to the blow it is a clean one: he sinks on one knee and can be finished at once with [Interact]. After any parry the next light blow hits 1.7 times as hard and carries the combo on; the heavy one throws him into the air.
 - Forgiving: a press a tenth of a second too late still counts; held, the button blocks three quarters of a blow. A slam (ring on the ground) and spells cannot be parried, only blocked or dodged.
