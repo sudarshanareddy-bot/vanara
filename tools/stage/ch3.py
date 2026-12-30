@@ -45,20 +45,20 @@ def lifted(name, t=0.0):
 # Sita is a prisoner, and she is the one who does not give in: she sits upright and still, he is the one who walks about.
 g = stage("ch3_grass", "Chapter 3, 'The blade of grass': Sita's ashoka grove (set). The great tree at [0, 0], the gate far at -z.", {
     "sita": (None, 1.5, -1.9, (0.7, -5.2), {"clip": "Sit_Far"}),
-    "ravana": ("ravana", -1.0, -13.5, (0.5, -5.2), {"clip": "Idle"}),
+    "ravana": ("ravana", -1.0, -13.5, (0.55, -5.6), {"clip": "Idle"}),
     "trijata": ("lady", 4.5, -2.9, (1.5, -1.9), {"tint": "8d9079", "size": 0.9}),
     "guard": ("lady", -4.4, -3.6, (0, -8), {"tint": "7c7486", "size": 0.98}),
     "dish": ("thing:dish", 2.3, -2.75, (0, 0)), "blade": ("thing:grass_blade", 1.18, -2.95, (9, -1), {"hidden": True})}, set="ashoka_grove:day")
 LOW_SIDE = dict(high=0.12)
 g.shot(6.0, raw([2.0, 2.6, -19.0], [0.0, 3.0, 0.0], to=[1.6, 2.3, -16.0]), fov=46)
 g.shot(4.8, raw([2.9, 0.55, -5.6], [1.9, 0.62, -2.2], to=[2.8, 0.55, -5.2]), do={"sita": {"clip": "Sit_Far"}}, fov=32)
-g.shot(5.4, raw([2.75, 1.25, 0.2], [-0.3, 1.45, -8.0], to=[2.65, 1.25, 0.0]), do={"ravana": {"walk": (0.5, -5.2), "speed": 1.55, "face": "sita"}, "guard": {"clip": "Bow_Head"}, "trijata": {"clip": "Bow_Head"}}, fov=44)
-g.shot(5.0, on("ravana", 52, 3.4, up=-0.05, high=-0.75), ("ravana", "You haven't eaten again. My cooks think it's their fault."), {"ravana": {"at": (0.5, -5.2), "face": "sita", "clip": "Talk_1"}, "guard": {"clip": "Idle"}, "trijata": {"clip": "Idle"}}, fov=36)
+g.shot(5.4, raw([2.75, 1.25, 0.2], [-0.3, 1.45, -8.0], to=[2.65, 1.25, 0.0]), do={"ravana": {"walk": (0.55, -5.6), "speed": 1.55, "face": "sita"}, "guard": {"clip": "Bow_Head"}, "trijata": {"clip": "Bow_Head"}}, fov=44)
+g.shot(5.0, on("ravana", 52, 3.4, up=-0.05, high=-0.75), ("ravana", "You haven't eaten again. My cooks think it's their fault."), {"ravana": {"at": (0.55, -5.6), "face": "sita", "clip": "Talk_1"}, "guard": {"clip": "Idle"}, "trijata": {"clip": "Idle"}}, fov=36)
 g.shot(5.4, raw([0.15, 0.95, -4.1], [1.32, 0.42, -2.35], to=[0.3, 0.85, -3.85]), do={"sita": {"clip": "Sit_Lay", "face": "ravana"}}, cues=[(2.3, "blade", {"show": True})], fov=36)
 g.shot(3.0, raw([1.9, 0.35, -2.55], [0.85, 0.75, -4.6]), ("ravana", "What's that?"), {"ravana": {"clip": "Hear_1", "eyes": [1.18, 0, -2.95]}, "sita": {"clip": "Sit"}, "blade": {"show": True}}, fov=48)
 g.shot(4.2, on("sita", -20, 1.75, high=0.08), ("sita", "That is as close as you may come."), {"sita": {"clip": "Sit_Firm", "eyes": "ravana"}}, fov=32)
 g.shot(6.6, over("sita", "ravana", -1, back=1.3, high=0.1), ("ravana", "I've got a palace of gold, and I'd give you every room in it."), {"ravana": {"clip": "Talk_2", "eyes": "sita"}}, fov=44)
-g.shot(5.8, on("ravana", -48, 3.3, up=-0.05, high=-0.7), ("ravana", "What has he got? A hut, and a bow. He isn't even a king any more."), {"ravana": {"clip": "Talk_Ask"}}, fov=36)
+g.shot(5.8, on("ravana", 38, 2.9, up=-0.05, high=-0.8), ("ravana", "What has he got? A hut, and a bow. He isn't even a king any more."), {"ravana": {"clip": "Talk_Ask"}}, fov=36)
 g.shot(6.4, on("sita", 26, 1.7, high=0.05), ("sita", "I am his wife. You could give me the whole world, and I would still be his wife."), {"sita": {"clip": "Sit_Firm"}, "ravana": {"clip": "Idle"}}, fov=32)
 g.shot(8.0, raw([3.9, 1.5, -1.0], [0.4, 1.35, -5.0], to=[3.6, 1.5, -1.2]), [(0.4, "ravana", "He doesn't know where you are. And if he did, there's an ocean between us."), (4.8, "ravana", "Nobody has ever crossed it with an army.")],
        {"ravana": {"walk": (-0.9, -5.6), "speed": 0.8}}, [(2.6, "ravana", {"clip": "Talk_1", "face": "sita"})], fov=46)
@@ -66,7 +66,7 @@ g.shot(5.8, on("sita", -24, 1.75, high=0.05), ("sita", "You waited until he was 
 g.shot(5.2, on("sita", -10, 1.45, high=0.03), ("sita", "You did not dare to meet him. You know what he can do."), fov=30)
 g.shot(3.8, on("ravana", 48, 3.0, up=-0.05, high=-0.6), None, {"ravana": {"clip": "Hear_2"}}, fov=32)
 g.shot(7.6, on("sita", 22, 1.7, high=0.05), [(0, "sita", "You can still save yourself, and everybody in this city."), (3.4, "sita", "Take me back to him and ask for his friendship. He would give it to you.")], {"sita": {"clip": "Sit_Firm"}}, fov=32)
-g.shot(8.6, on("ravana", -44, 3.3, up=-0.05, high=-0.7), [(0, "ravana", "I gave you twelve months to think about it, and they're going by."), (4.3, "ravana", "When they're over and you still say no, my cooks will cut you up for my breakfast.")], {"ravana": {"clip": "Talk_1"}}, fov=35)
+g.shot(8.6, on("ravana", 58, 3.5, up=-0.05, high=-0.7), [(0, "ravana", "I gave you twelve months to think about it, and they're going by."), (4.3, "ravana", "When they're over and you still say no, my cooks will cut you up for my breakfast.")], {"ravana": {"clip": "Talk_1"}}, fov=35)
 g.shot(5.6, raw([2.8, 1.15, 0.1], [-0.4, 1.3, -8.0], to=[2.7, 1.15, 0.0]), None, {"ravana": {"walk": (-1.8, -14.5), "speed": 1.55}, "sita": {"clip": "Sit_Firm"}}, fov=44)
 g.shot(4.6, on("sita", 30, 1.9, high=0.02), None, {"sita": {"clip": "Sit_Low"}, "ravana": {"show": False}}, fov=34)
 g.shot(7.4, raw([0.2, 1.1, -5.0], [2.3, 0.72, -2.4], to=[0.35, 1.05, -4.8]), [(1.6, "trijata", "You have to eat something, child. You'll want to be able to walk when he comes.")],
@@ -144,13 +144,13 @@ c = stage("ch3_cave", "Chapter 3, 'The cave': Rama's cave on Prasravana hill. +z
     "angada": (None, 0.2, 13.0, (0, 0), {"holds": "mace", "clip": "Charge_Held"}),
     "rama": (None, -0.3, -1.75, (0.5, 3.0), {"tint": "9db2c8", "clip": "Sit"}),
     "lakshmana": (None, -0.1, 5.4, "angada", {"bow": True}),
-    "blankets": ("thing:blankets", 1.2, -0.9, {"hidden": True})})
+    "blankets": ("thing:blankets", 1.2, -0.9, {"hidden": True}), "arrow": "arrow"})
 c.shot(5.0, raw([2.6, 2.1, 15.6], [0, 1.3, 2.0], to=[2.0, 1.9, 13.8]), None, {"angada": {"walk": (0.2, 8.4), "speed": 1.15, "then": "Charge_Held"}}, fov=42)
-c.shot(4.2, over("angada", "lakshmana", 1, back=1.0), ("lakshmana", "That's near enough. Put it down."), {"angada": {"at": (0.2, 8.4), "face": "lakshmana", "clip": "Charge_Held"}, "lakshmana": {"face": "angada", "draw": 0.6}}, fov=36)
+c.shot(4.2, over("angada", "lakshmana", 1, back=1.0), ("lakshmana", "That's near enough. Put it down."), {"angada": {"at": (0.2, 8.4), "face": "lakshmana", "clip": "Charge_Held"}, "lakshmana": {"face": "angada", "pose": ["Bow_Draw", 0.3, 0.75]}, "arrow": {"show": True, "draw": "lakshmana"}}, fov=36)
 c.shot(4.2, on("rama", 26, 2.0), ("rama", "Let him come in, Lakshmana."), {"rama": {"clip": "Sit_Talk", "eyes": "lakshmana"}}, fov=34)
 c.shot(3.8, over("angada", "lakshmana", -1, back=1.0), ("lakshmana", "Look at what he's got in his hand."), fov=34)
 c.shot(4.2, on("rama", -24, 1.8), ("rama", "I have seen it. Let him in."), {"rama": {"clip": "Sit_Hear", "eyes": "lakshmana"}}, fov=32)
-c.shot(6.6, raw([-2.6, 2.0, -4.2], [0.4, 1.4, 4.0], to=[-2.4, 1.9, -3.8]), None, {"lakshmana": {"walk": (-2.2, 5.2), "speed": 0.9, "draw": 0.0}}, [(2.6, "angada", {"walk": (0.5, 2.6), "speed": 1.6, "then": "Charge_Held"}), (3.4, "lakshmana", {"face": (0.4, 2.0)})], fov=46)
+c.shot(6.6, raw([-2.6, 2.0, -4.2], [0.4, 1.4, 4.0], to=[-2.4, 1.9, -3.8]), None, {"lakshmana": {"walk": (-2.2, 5.2), "speed": 0.9, "pose": []}, "arrow": {"show": False}}, [(2.6, "angada", {"walk": (0.5, 2.6), "speed": 1.6, "then": "Charge_Held"}), (3.4, "lakshmana", {"face": (0.4, 2.0)})], fov=46)
 c.shot(3.6, over("rama", "angada", 1, back=1.2, high=0.35), ("angada", "You knew I was coming."), {"angada": {"at": (0.5, 2.6), "face": "rama", "clip": "Charge_Held", "eyes": "rama"}, "lakshmana": {"at": (-2.2, 5.2), "face": (0.4, 2.0), "clip": "Idle"}, "rama": {"clip": "Sit", "eyes": "angada"}}, fov=40)
 c.shot(6.4, on("rama", 28, 1.9), [(0, "rama", "I heard you on the path."), (2.3, "rama", "Come in out of the rain, Angada. Sit with me.")], {"rama": {"clip": "Sit_Talk", "eyes": "angada"}}, fov=34)
 c.shot(5.0, on("angada", 30, 2.1), ("angada", "I came here with a weapon in my hand, and you offer me a seat?"), fov=36)
@@ -163,7 +163,7 @@ c.shot(8.0, on("rama", -22, 1.6), [(0, "rama", "I am sorry for your grief, with 
 c.shot(6.0, raw([-3.0, 1.6, 3.0], [0.5, 1.0, 0.2], to=[-2.85, 1.6, 2.9]), None, {"rama": {"clip": "Sit"}, "lakshmana": {"at": (-1.5, 6.2), "face": (0.4, 2.0)}}, fov=52, asks=["s_interact", "Sit down"])
 c.shot(4.0, on("angada", 40, 2.9, up=0.1), None, {"angada": {"clip": "Charge_Lower"}}, fov=44, fx=[[0.9, "bolt_out"]])
 c.shot(7.4, raw([-2.6, 1.45, 2.6], [0.8, 0.95, 0.2], to=[-2.4, 1.35, 2.3]), None, {"angada": {"walk": (1.75, 0.55), "speed": 0.95, "armed": False}}, [(3.0, "angada", {"face": (-0.3, -1.0)}), (4.0, "angada", {"clip": "Sit_Down"})], fov=48)
-c.shot(4.6, raw([0.5, 1.0, 1.2], BUNDLE, to=[0.1, 0.95, 0.7]), None, {"angada": {"at": (1.75, 0.55), "face": (-0.3, -1.0), "clip": "Sit"}}, fov=30)
+c.shot(4.6, raw([-1.55, 1.05, 0.7], BUNDLE, to=[-1.6, 0.95, 0.2]), None, {"angada": {"at": (1.75, 0.55), "face": (-0.3, -1.0), "clip": "Sit"}}, fov=30)
 c.shot(3.4, on("angada", 26, 1.9), ("angada", "That's hers."), {"angada": {"clip": "Sit_Hear", "eyes": BUNDLE}}, fov=34)
 c.shot(7.0, on("rama", 30, 1.8), [(0.6, "rama", "Yes. I listen to this rain, and I wonder whether she has a roof over her head.")], {"rama": {"clip": "Sit_Talk", "face": (0.9, 1.2), "eyes": BUNDLE}}, fov=33)
 c.shot(6.4, raw([-1.7, 1.3, 2.4], [0.9, 0.7, -0.6], to=[-1.6, 1.25, 2.3]), [(1.4, "angada", "These are for you. They're blankets. My uncle sent them.")], {"blankets": {"show": True, "from": [1.55, 0, -0.35]}, "angada": {"clip": "Sit_Talk", "eyes": "rama"}, "rama": {"clip": "Sit", "eyes": "angada"}}, [(0.5, "blankets", {"from": [1.55, 0, -0.35], "go": [0.75, 0, -1.0], "over": 0.9})], fov=44)
@@ -176,7 +176,7 @@ c.shot(7.4, on("rama", -22, 1.8), ("rama", "Your father asked me to look after y
 c.shot(5.4, raw([-1.0, 1.9, -0.9], [0.0, 1.35, 8.0], to=[-0.9, 1.85, -0.5]), None, {"angada": {"walk": (0.4, 14.5), "speed": 1.6}, "rama": {"clip": "Sit"}, "lakshmana": {"face": (0.6, 16), "clip": "Idle"}}, fov=46)
 c.shot(4.0, on("lakshmana", 26, 1.9), ("lakshmana", "He came here to kill you."), {"angada": {"show": False}, "lakshmana": {"at": (-1.5, 4.6), "face": "rama", "clip": "Talk_1", "eyes": "rama"}}, fov=34)
 c.shot(4.4, on("rama", 24, 1.8), ("rama", "He came here because he is in pain."), {"rama": {"clip": "Sit_Talk", "eyes": "lakshmana"}}, fov=32)
-c.shot(8.0, raw([2.9, 1.9, 5.4], [-0.7, 1.0, -0.4], to=[3.2, 2.1, 6.4]), [(0, "rama", "Give me one of those blankets, and take one yourself."), (4.2, "rama", "You have not slept for three nights.")], {"rama": {"clip": "Sit_Talk"}, "lakshmana": {"walk": (0.75, 1.55), "speed": 1.0}}, [(4.6, "lakshmana", {"face": "rama", "clip": "Bow_Head"})], fov=46)
+c.shot(8.0, raw([-2.6, 1.8, 3.6], [0.1, 0.95, -0.4], to=[-2.7, 2.0, 4.8]), [(0, "rama", "Give me one of those blankets, and take one yourself."), (4.2, "rama", "You have not slept for three nights.")], {"rama": {"clip": "Sit_Talk"}, "lakshmana": {"walk": (0.75, 1.55), "speed": 1.0}}, [(4.6, "lakshmana", {"face": "rama", "clip": "Bow_Head"})], fov=46)
 
 if __name__ == "__main__":
     for q in ALL.values():

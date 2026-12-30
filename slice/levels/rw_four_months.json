@@ -37,7 +37,7 @@
 			"main": true,
 			"cast": {
 				"sita": {"look": "lady", "at": [1.5, 0.0, -1.9], "face": [0.7, -5.2], "clip": "Sit_Far"},
-				"ravana": {"look": "ravana", "at": [-1.0, 0.0, -13.5], "face": [0.5, -5.2], "clip": "Idle"},
+				"ravana": {"look": "ravana", "at": [-1.0, 0.0, -13.5], "face": [0.55, -5.6], "clip": "Idle"},
 				"trijata": {"look": "lady", "at": [4.5, 0.0, -2.9], "face": [1.5, -1.9], "tint": "8d9079", "size": 0.9},
 				"guard": {"look": "lady", "at": [-4.4, 0.0, -3.6], "face": [0.0, -8.0], "tint": "7c7486", "size": 0.98},
 				"dish": {"look": "thing:dish", "at": [2.3, 0.0, -2.75], "face": [0.0, 0.0]},
@@ -60,20 +60,20 @@
 					"at": [-0.3, 1.45, -8.0],
 					"fov": 44,
 					"do": {
-						"ravana": {"go": [0.5, 0.0, -5.2], "over": 5.79, "steps": true, "soft": [0.35, 0.45], "clip": "Walk", "then": "Idle", "face": "sita"},
+						"ravana": {"go": [0.55, 0.0, -5.6], "over": 5.54, "steps": true, "soft": [0.35, 0.45], "clip": "Walk", "then": "Idle", "face": "sita"},
 						"guard": {"clip": "Bow_Head"},
 						"trijata": {"clip": "Bow_Head"}
 					}
 				},
 				{
 					"secs": 5.0,
-					"from": [3.671, 1.99, -3.974],
-					"to": [3.449, 1.99, -4.06],
-					"at": [0.5, 2.61, -5.2],
+					"from": [3.666, 1.99, -4.239],
+					"to": [3.448, 1.99, -4.334],
+					"at": [0.55, 2.61, -5.6],
 					"fov": 36,
 					"speaker": "ravana",
 					"says": ["Ravana", "You haven't eaten again. My cooks think it's their fault."],
-					"do": {"ravana": {"from": [0.5, 0.0, -5.2], "face": "sita", "clip": "Talk_1"}, "guard": {"clip": "Idle"}, "trijata": {"clip": "Idle"}}
+					"do": {"ravana": {"from": [0.55, 0.0, -5.6], "face": "sita", "clip": "Talk_1"}, "guard": {"clip": "Idle"}, "trijata": {"clip": "Idle"}}
 				},
 				{
 					"secs": 5.4,
@@ -96,8 +96,8 @@
 				},
 				{
 					"secs": 4.2,
-					"from": [1.596, 0.99, -3.647],
-					"to": [1.589, 0.99, -3.525],
+					"from": [1.671, 0.99, -3.642],
+					"to": [1.659, 0.99, -3.52],
 					"at": [1.5, 0.83, -1.9],
 					"fov": 32,
 					"speaker": "sita",
@@ -106,9 +106,9 @@
 				},
 				{
 					"secs": 6.6,
-					"from": [2.47, 2.47, -0.836],
-					"to": [2.444, 2.47, -0.923],
-					"at": [0.032, 2.64, -4.957],
+					"from": [2.404, 2.47, -0.79],
+					"to": [2.382, 2.47, -0.878],
+					"at": [0.031, 2.64, -5.366],
 					"fov": 44,
 					"speaker": "ravana",
 					"says": ["Ravana", "I've got a palace of gold, and I'd give you every room in it."],
@@ -116,9 +116,9 @@
 				},
 				{
 					"secs": 5.8,
-					"from": [-1.207, 2.04, -2.376],
-					"to": [-1.087, 2.04, -2.573],
-					"at": [0.5, 2.61, -5.2],
+					"from": [2.848, 1.94, -3.831],
+					"to": [2.687, 1.94, -3.954],
+					"at": [0.55, 2.61, -5.6],
 					"fov": 36,
 					"speaker": "ravana",
 					"says": ["Ravana", "What has he got? A hut, and a bow. He isn't even a king any more."],
@@ -126,8 +126,8 @@
 				},
 				{
 					"secs": 6.4,
-					"from": [0.344, 0.96, -3.146],
-					"to": [0.425, 0.96, -3.059],
+					"from": [0.398, 0.96, -3.195],
+					"to": [0.475, 0.96, -3.104],
 					"at": [1.5, 0.83, -1.9],
 					"fov": 32,
 					"speaker": "sita",
@@ -144,12 +144,12 @@
 					"do": {
 						"ravana": {
 							"go": [-0.9, 0.0, -5.6],
-							"over": 2.17,
+							"over": 2.16,
 							"steps": true,
 							"soft": [0.35, 0.45],
 							"clip": "Walk",
 							"then": "Idle",
-							"face": [-7.9, -7.6]
+							"face": [-8.15, -5.6]
 						}
 					},
 					"cues": [
@@ -200,8 +200,8 @@
 				},
 				{
 					"secs": 8.6,
-					"from": [-1.531, 2.04, -2.361],
-					"to": [-1.487, 2.04, -2.588],
+					"from": [2.599, 2.04, -5.659],
+					"to": [2.355, 2.04, -5.655],
 					"at": [-0.9, 2.61, -5.6],
 					"fov": 35,
 					"speaker": "ravana",
@@ -737,7 +737,8 @@
 				"angada": {"look": "runner", "at": [0.2, 0.0, 13.0], "face": [0.0, 0.0], "holds": "mace", "clip": "Charge_Held"},
 				"rama": {"look": "prince", "tint": "9db2c8", "at": [-0.3, 0.0, -1.75], "face": [0.5, 3.0], "clip": "Sit"},
 				"lakshmana": {"look": "prince", "at": [-0.1, 0.0, 5.4], "face": [0.2, 13.0], "bow": true},
-				"blankets": {"look": "thing:blankets", "at": [1.2, 0.0, -0.9], "hidden": true}
+				"blankets": {"look": "thing:blankets", "at": [1.2, 0.0, -0.9], "hidden": true},
+				"arrow": {"look": "arrow", "hidden": true}
 			},
 			"shots": [
 				{
@@ -766,7 +767,11 @@
 					"fov": 36,
 					"speaker": "lakshmana",
 					"says": ["Lakshmana", "That's near enough. Put it down."],
-					"do": {"angada": {"from": [0.2, 0.0, 8.4], "face": "lakshmana", "clip": "Charge_Held"}, "lakshmana": {"face": "angada", "draw": 0.6}}
+					"do": {
+						"angada": {"from": [0.2, 0.0, 8.4], "face": "lakshmana", "clip": "Charge_Held"},
+						"lakshmana": {"face": "angada", "pose": ["Bow_Draw", 0.3, 0.75]},
+						"arrow": {"show": true, "draw": "lakshmana"}
+					}
 				},
 				{
 					"secs": 4.2,
@@ -812,8 +817,9 @@
 							"clip": "Walk",
 							"then": "Idle",
 							"face": [-12.7, 4.2],
-							"draw": 0.0
-						}
+							"pose": []
+						},
+						"arrow": {"show": false}
 					},
 					"cues": [
 						[
@@ -960,8 +966,8 @@
 				},
 				{
 					"secs": 4.6,
-					"from": [0.5, 1.0, 1.2],
-					"to": [0.1, 0.95, 0.7],
+					"from": [-1.55, 1.05, 0.7],
+					"to": [-1.6, 0.95, 0.2],
 					"at": [-1.75, 0.45, -1.7],
 					"fov": 30,
 					"do": {"angada": {"from": [1.75, 0.0, 0.55], "face": [-0.3, -1.0], "clip": "Sit"}}
@@ -1123,9 +1129,9 @@
 				},
 				{
 					"secs": 8.0,
-					"from": [2.9, 1.9, 5.4],
-					"to": [3.2, 2.1, 6.4],
-					"at": [-0.7, 1.0, -0.4],
+					"from": [-2.6, 1.8, 3.6],
+					"to": [-2.7, 2.0, 4.8],
+					"at": [0.1, 0.95, -0.4],
 					"fov": 46,
 					"speaker": "rama",
 					"do": {
