@@ -1,0 +1,80 @@
+{
+ "about": "The Forbidden Hill",
+ "cast": {
+  "tara": [
+   {
+    "when": [
+     "!said:border"
+    ],
+    "at": [
+     2.4,
+     1.2
+    ],
+    "yaw": 235
+   }
+  ]
+ },
+ "talks": [
+  {
+   "id": "border",
+   "who": "tara",
+   "when": [
+    "!said:border"
+   ],
+   "lines": [
+    [
+     "tara",
+     "I thought I'd find you here."
+    ],
+    [
+     "angada",
+     "The ones who burned the grove went up there, because they know Father can't follow them. So I'm going."
+    ],
+    [
+     "tara",
+     "You know why he can't."
+    ],
+    [
+     "angada",
+     "Because of the curse. He killed a demon and threw the body away, and it came down beside a holy man's house. It was an accident, Mother."
+    ],
+    [
+     "tara",
+     "It was. He went there and begged to be forgiven, and the holy man wouldn't listen."
+    ],
+    [
+     "tara",
+     "He swore that your father would die if he ever set foot on that hill. And any of his people who stayed there would turn to stone."
+    ],
+    [
+     "angada",
+     "Are you going to stop me?"
+    ],
+    [
+     "tara",
+     "Could I? Stay up in the trees. The old people say the curse is in the ground, and the trees never harmed anybody."
+    ],
+    [
+     "tara",
+     "And when you get to the top, find your uncle. There are two strangers with him, and I want to know who they are."
+    ],
+    [
+     "angada",
+     "You want me to spy on Sugriva?"
+    ],
+    [
+     "tara",
+     "I want you to listen to him. Your father never would."
+    ]
+   ]
+  }
+ ],
+ "earned": [
+  {
+   "card": "matanga",
+   "when": [
+    "said:border"
+   ]
+  }
+ ]
+}

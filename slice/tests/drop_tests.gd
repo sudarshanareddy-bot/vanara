@@ -63,12 +63,10 @@ func _drop(p: SliceWorld.Perch, kind: String) -> void:
 	await _sit(p)
 	var at := p.foot + Vector3(0.6, 0, 3.4)
 	at.y = lv.world.height(at.x, at.z)
-	var d := lv._spawn("grunt", at, "t", false)
+	var d := lv._spawn("captain" if kind == "big" else "grunt", at, "t", false)
 	d.looks = [0.0]
 	d.stand_guard()
 	if kind == "big":
-		d.look = d.look.duplicate()
-		d.look.heavy = true
 		d.max_hp = 400.0
 		d.hp = 400.0
 	await _wait(0.2)

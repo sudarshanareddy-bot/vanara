@@ -21,7 +21,7 @@ const ALL := [
 		"levels": [
 			{"name": "Fire in the Sacred Grove", "parts": ["prologue"], "at": [76.5081, 15.3525]},
 			{"name": "The First Lamp of Harvest", "parts": ["mango_groves"], "at": [76.5089, 15.368]},
-			{"name": "The Forbidden Hill", "parts": ["c1_06_border"], "at": [76.5175, 15.345]}]},
+			{"name": "The Forbidden Hill", "parts": ["rw_forbidden_hill"], "at": [76.5175, 15.345]}]},
 	{"name": "The Two Brothers", "place": "The ash mound of Nimbapuram, Hampi", "at": [76.4675, 15.3269], "wide": 2.0, "god": "ashvins", "gift": "the Ashvins, the divine twins", "shrine": ["the Sister Stones", 76.4775, 15.3385],
 		"tale": "Rama comes to the vanaras for help. It costs Angada his father.",
 		"sure": "Tradition says that Vali's body was burned here. The Sister Stones are our choice for the twin gods.",
@@ -29,7 +29,7 @@ const ALL := [
 			["Valmiki's Ramayana", "Kishkindha Kanda 15", "Angada's scouts bring word that two princes of Ayodhya have come. His mother Tara begs Vali to make peace. He does not listen."],
 			["Valmiki's Ramayana", "Kishkindha Kanda 17 and 18", "Rama shoots Vali from hiding. Dying, Vali asks if that was just, and Rama answers him. Readers have argued about it for two thousand years."]],
 		"levels": [
-			{"name": "The Hall of Two Doors", "parts": ["c1_07_two_doors"], "at": [76.4613, 15.3379]},
+			{"name": "The Hall of Two Doors", "parts": ["rw_two_doors"], "at": [76.4613, 15.3379]},
 			{"name": "Brother Against Brother", "parts": ["c1_08_duel"], "at": [76.4808, 15.3322]},
 			{"name": "Farewell to Vali", "parts": ["c1_09_grief"], "at": [76.4769, 15.3171]}]},
 	{"name": "The Long Rain", "place": "Malyavanta hill, Hampi", "at": [76.5222, 15.3284], "wide": 2.0, "god": "indra", "gift": "Indra, lord of storms",

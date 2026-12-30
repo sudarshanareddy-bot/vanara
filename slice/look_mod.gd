@@ -38,7 +38,7 @@ func _process_modification() -> void:
 		var right := Vector3.UP.cross(f).normalized()
 		# the clip may hang his head ("Idle" does): whoever looks somebody in the face lifts it first
 		var face := sk.global_transform.basis.orthonormalized() * (sk.get_bone_global_pose(head).basis.get_rotation_quaternion() * sk.get_bone_global_rest(head).basis.get_rotation_quaternion().inverse() * Vector3.BACK)
-		var hangs := clampf(-asin(clampf(face.y, -1, 1)), 0.0, 0.6)
+		var hangs := clampf(-asin(clampf(face.y, -1, 1)), -0.35, 0.6) # and a chin that is up already comes down
 		turn = Quaternion(Vector3.UP, side * _k) * Quaternion(right, -(up + hangs) * _k)
 	if speaks: # small, uneven, as people nod
 		var right2 := Vector3.UP.cross(front.normalized()).normalized()

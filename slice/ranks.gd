@@ -101,6 +101,8 @@ static func shielded(d: SliceDemon, from: Vector3, power: float, effect: String,
 		d.shield_left -= 1
 	d._slide = -to.normalized() * (3.0 if d.shield_left > 0 else 6.0)
 	if d.shield_left > 0:
+		if d.anim.has_animation("Shield_Jolt") and not d.state in ["windup", "strike"]:
+			d.play_action("Shield_Jolt", 1.0, 0.03)
 		_say(lv, "shield", "His shield takes it. Parry him, get behind him, or strike hard")
 		return true
 	var w: Node3D = d.arms.get("L")
