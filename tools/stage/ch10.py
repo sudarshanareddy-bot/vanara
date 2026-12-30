@@ -73,35 +73,62 @@ s.save()
 # ================================================================== part 2, the field
 RED = {"look": "runner"}
 # ------------------------------------------------------------------ Lakshmana: +z is where the enemy stands
+# Restaged 31 Dec: 11 pictures, each with one thing to see. The blow; the stillness round him; the spear drawn
+# and broken; Rama and Sushena across him; Hanuman goes; Rama's grief; Angada's question; the mountain comes;
+# the peak by the tents; the herb and his eyes; Rama gets up. Nobody stands while he lies there, but Hanuman.
 LOW["Spear"] = 0.73
+FACE = (0.0, -0.66)   # where Lakshmana's face is when he lies
+FAR = (-10.0, -70.0)  # the way to the mountain
 s = Stage("ch10_lakshmana", "Chapter 10, 'Lakshmana'. The field in the morning, flat for 7 m; the enemy stands towards +z, the tents towards -z.", {
-    "lakshmana": (None, 0, 1.0, (0, 9), {"fallen": 1, "bed": 0.03}), "rama": (None, -0.50, -0.30, (9, -0.30), {"clip": "Spear_Grip"}),
-    "sushena": (None, 1.5, -2.9, (0, 0)), "angada": (None, 2.7, 3.2, (9, 14), {"holds": "mace"}), "hanuman": (None, 0.8, 3.2, (0, 0)), "vibhishana": (None, -1.7, 2.1, (0, 0)),
-    "spear": ("thing:spear_of_ravana", 0, -0.32, (0, 9)), "held": "thing:spear_held", "head_": "thing:spear_head", "butt": "thing:spear_butt", "peak": ("peak", -13.0, -15.0, (0, 0), {"hidden": True}),})
+    "lakshmana": (None, 0, 1.0, (0, 9), {"fallen": 1, "bed": 0.03, "hidden": True}), "lak_up": ("prince", -1.9, 0.3, (0, 1.0), {"who": "lakshmana", "bow": True}),
+    "rama": (None, -0.50, -0.30, (9, -0.30), {"clip": "Spear_Grip", "hidden": True}),
+    "sushena": (None, 0.15, -1.60, (0.1, 9), {"clip": "Knees", "hidden": True}), "angada": (None, -0.2, 3.2, FACE, {"holds": "mace", "armed": False, "clip": "Kneel", "hidden": True}),
+    "hanuman": (None, -1.0, -2.6, FACE, {"clip": "Kneel", "hidden": True}), "vibhishana": (None, 0.0, -0.7, (0, 9)),
+    "spear": ("thing:spear_of_ravana", 0, -0.32, (0, 9), {"hidden": True}), "flies": ("thing:spear_of_ravana", 0, 30, (0, -90), {"hidden": True}),
+    "held": "thing:spear_held", "head_": "thing:spear_head", "butt": "thing:spear_butt",
+    "peak": ("mountain", -12.5, -14.5, (0, 0), {"hidden": True, "size": 1.3}), "peak_air": ("mountain", -30, -200, (0, 0), {"hidden": True, "size": 1.3}),
+    "han_air": ("hanuman", -30, -200, (0, 0), {"who": "hanuman", "hidden": True, "size": 5.0}), "herb": ("prop:herb", 0.30, -0.66, (0, 0), {"hidden": True, "glow": True, "size": 0.22}),})
 s.h["lakshmana"] = 0.30
 HOLDS = {"R": ["lakshmana", "DEF-hand.R", 0.0, 0.05, 0.0], "L": ["lakshmana", "DEF-hand.R", 0.02, 0.09, 0.05]}
-ARROWS = lambda ts: [[t, "clash", [x + 2.0, 7.0, 16.0], 0.6, [x, 1.0, z]] for t, x, z in ts]
-s.shot(5.2, raw([4.3, 1.5, -0.9], [-0.1, 0.72, 0.3], to=[3.6, 1.3, -0.7]), None, {"lakshmana": {"shut": True}, "rama": {"eyes": "lakshmana"}, "sushena": {"eyes": "lakshmana"}, "hanuman": {"eyes": "lakshmana"}, "vibhishana": {"eyes": "lakshmana", "clip": "Bow_Head"}}, fov=44, heads=[],
-       fx=[[0.6, "sound:swing1", -10.0, 1.4], [1.2, "dust", [-2.6, 0.1, 3.4], 0.8], [2.4, "dust", [3.4, 0.1, 2.6], 0.8], [4.0, "dust", [-3.0, 0.1, -0.6], 0.8]])
-s.shot(4.6, raw([1.9, 1.05, 0.9], [-0.30, 0.92, -0.32], to=[1.7, 1.05, 0.75]), None, {"spear": {"show": False}, "held": {"show": True, "fist": ["rama", "R"]}, "rama": {"clip": "Spear_Draw", "eyes": None}}, fov=36, heads=["rama"],
-       fx=[[1.0, "sparks", ["rama", -0.22, 1.12, -0.10], 0.5], [1.02, "sound:hit1", -8.0, 1.3], [2.7, "sparks", ["rama", 0.18, 1.15, -0.14], 0.5], [2.72, "sound:hit1", -8.0, 1.2]])
-s.shot(2.6, raw([1.5, 1.15, -1.5], [-0.35, 0.98, -0.30], to=[1.4, 1.15, -1.4]), None, {"rama": {"clip": "Spear_Break", "blend": 0}}, [(0.60, "held", {"show": False}), (0.60, "head_", {"show": True, "fist": ["rama", "R"]}), (0.60, "butt", {"show": True, "fist": ["rama", "L"]})], fov=36, heads=["rama"], fx=[[0.60, "sound:wood", -2.0, 0.8], [0.62, "dust", [-0.05, 0.95, -0.3], 0.3]])
-s.shot(5.6, raw([0.75, 1.15, 0.95], [-0.45, 1.24, -0.30], to=[0.65, 1.15, 0.85]), ("rama", "Stay with him, all of you. Sushena. Tell me."), {"head_": {"show": False}, "butt": {"show": False}, "rama": {"clip": "Knees", "eyes": "sushena"}, "sushena": {"at": (0.72, -0.62), "face": (-0.1, -0.35), "clip": "Knees", "eyes": "lakshmana"}}, fov=34,
-       fx=[[1.6, "sparks", ["rama", 0.20, 1.10, -0.12], 0.5], [1.62, "sound:hit1", -8.0, 1.3]])
-s.shot(6.0, raw([-0.15, 1.05, 0.75], [0.70, 1.02, -0.62], to=[-0.08, 1.05, 0.68]), ("sushena", "He's breathing. His face hasn't changed. Hanuman, you know the way."), {"sushena": {"clip": "Knees_Talk"}, "rama": {"eyes": "lakshmana"}}, [(3.4, "sushena", {"clip": "Knees", "eyes": "hanuman"})], fov=34)
-s.shot(3.2, raw([-0.4, 0.7, -2.4], ["hanuman", 0, 1.0, 0]), None, {"hanuman": {"from": [0.8, 1.4, 3.2], "go": [-6.0, 22.0, -16.0], "over": 3.1, "clip": "Leap_Fly", "blend": 0, "face": (-20, -90)}}, fov=54, heads=[], fx=[[0.02, "dust", [0.8, 0.1, 3.2], 2.4], [0.03, "quake", [0.8, 0, 3.2], 0.5]])
-s.shot(7.6, raw([1.15, 1.05, 0.55], [-0.42, 1.10, -0.30], to=[1.0, 1.05, 0.45]), ("rama", "I would give Lanka and everything in it for him. What is a victory to me, if he does not see it?"), {"hanuman": {"show": False}, "rama": {"clip": "Knees_Low", "eyes": "lakshmana"}}, fov=34)
-s.shot(6.4, raw([1.35, 1.45, 2.1], [1.5, 1.15, -0.75], to=[1.3, 1.4, 1.9]), [(1.3, "angada", "Grandfather. When the herbs come. Is there one for Laghu?")],
-       {"angada": {"at": (1.95, -0.95), "face": "sushena", "eyes": "sushena", "clip": "Kneel", "armed": False}, "sushena": {"clip": "Knees", "eyes": "lakshmana"}}, fov=36, heads=["angada", "sushena"])
-s.shot(3.8, raw([-0.35, 0.95, 0.35], [0.74, 1.14, -0.62], to=[-0.28, 0.95, 0.30]), None, {}, [(1.7, "sushena", {"eyes": "angada", "face": (3.0, -1.2), "turns": 2.0})], fov=30, heads=["sushena"])
-s.shot(5.0, over("angada", "sushena", 1), ("sushena", "They only wake somebody who's still breathing, my boy."), {}, fov=34)
-s.shot(4.0, raw([1.0, 1.35, 0.35], [1.9, 1.20, -0.95], to=[1.05, 1.34, 0.25]), None, {}, [(1.5, "angada", {"clip": "Kneel", "eyes": [1.6, 0.1, -0.3], "mood": 0.7})], fov=30, heads=["angada"])
-s.shot(4.6, raw([5.0, 1.5, 6.4], [-2.5, 2.6, -5.0], to=[4.6, 1.5, 5.9]), None, {"peak": {"show": True}, "hanuman": {"show": True, "from": [-4.4, 0, -5.6], "at": (-4.4, -5.6), "face": (0, 0), "clip": "Idle", "eyes": "lakshmana"}, "vibhishana": {"clip": "Idle"}, "angada": {"at": (2.3, 0.3), "clip": "Idle", "face": "lakshmana", "eyes": "lakshmana", "mood": 0.0},
-       "rama": {"at": (-0.52, -0.38), "clip": "Knees_Hold", "eyes": "lakshmana", "hands": HOLDS}, "sushena": {"clip": "Knees_Hold", "face": (-0.1, -0.35), "eyes": "lakshmana"}}, fov=46, heads=[], sky=["evening", "clear", 0.0])
-s.shot(5.4, raw([0.42, 0.85, 0.10], [0.0, 0.22, -0.66], to=[0.38, 0.80, 0.05]), None, {}, [(1.9, "lakshmana", {"shut": False, "eyes": "rama"})], fov=34, heads=[])
-s.shot(5.0, raw([0.55, 0.62, 0.20], [0.0, 0.26, -0.62], to=[0.50, 0.60, 0.16]), ("lakshmana", "Why are you sitting here? You've got a promise to keep."), {}, fov=34, heads=[])
-s.shot(4.0, raw([0.75, 0.92, 0.35], [-0.46, 1.18, -0.36], to=[0.66, 0.92, 0.28]), None, {"rama": {"clip": "Knees_Hold"}}, fov=30, heads=["rama"])
-s.shot(5.0, raw([2.6, 1.3, 2.6], [-0.35, 1.25, -0.35], to=[2.5, 1.35, 2.4]), [(2.4, "rama", "Yes. I have.")], {"rama": {"clip": "Knees_Up", "hands": {}}, "angada": {"at": (3.4, 0.0)}}, [(2.3, "rama", {"clip": "Idle", "eyes": [6, 2, 30]})], fov=40, heads=["rama"])
+DOWN = {i: {"show": True, "eyes": "lakshmana"} for i in ("rama", "sushena", "angada", "hanuman")}
+# 0 the blow: he steps in front of Vibhishana, and the cut falls on the stroke
+s.shot(3.7, raw([5.0, 1.55, 1.6], [0.0, 1.45, 0.4], to=[4.8, 1.55, 1.5]), None, {"lak_up": {"walk": (0, 1.0), "speed": 1.7, "soft": [0.2, 0.3], "eyes": [0, 2, 40]}, "vibhishana": {"eyes": [0, 3, 40]}},
+       [(1.9, "lak_up", {"face": (0, 9), "turns": 6}), (2.75, "flies", {"show": True, "from": [0, 4.2, 34], "go": [0, 1.42, 1.25], "over": 0.85, "ease": False, "tip": 85})], fov=40, heads=["lak_up", "vibhishana"], sky=["morning", "clear", 0.0],
+       fx=[[2.75, "sound:swing1", -8.0, 0.7], [3.6, "flash", [0, 1.4, 1.2], 1.0], [3.6, "sound:hit1", -2.0, 0.7], [3.62, "quake", [0, 0, 1.0], 0.4]])
+# 1 stillness: he lies across the picture, Rama behind him with his face to us, the others on their knees at his head and feet
+s.shot(6.0, raw([5.4, 3.3, 0.9], [-0.3, 0.6, 0.45], to=[5.1, 3.1, 0.85]), None, {"lak_up": {"show": False}, "flies": {"show": False}, "lakshmana": {"show": True, "shut": True}, "spear": {"show": True}, **DOWN,
+       "vibhishana": {"at": (-1.1, 4.4), "face": FACE, "clip": "Bow_Head", "eyes": None}}, fov=42, heads=[],
+       fx=[[1.2, "dust", [-3.2, 0.1, 2.8], 0.7], [3.4, "dust", [-3.6, 0.1, -2.0], 0.7]])
+# 2 the spear: drawn, held, broken, in one picture; arrows strike his armour and he does not look up
+s.shot(8.2, raw([1.9, 1.40, -1.5], [-0.35, 1.05, -0.32], to=[1.7, 1.36, -1.4]), None, {"sushena": {"show": False}, "spear": {"show": False}, "held": {"show": True, "fist": ["rama", "R"]}, "rama": {"clip": "Spear_Draw", "eyes": None}},
+       [(5.0, "rama", {"clip": "Spear_Break"}), (5.6, "held", {"show": False}), (5.6, "head_", {"show": True, "fist": ["rama", "R"]}), (5.6, "butt", {"show": True, "fist": ["rama", "L"]})], fov=36, heads=["rama"],
+       fx=[[1.4, "sparks", ["rama", -0.22, 1.12, -0.10], 0.5], [1.42, "sound:hit1", -8.0, 1.3], [3.6, "sparks", ["rama", 0.18, 1.15, -0.14], 0.5], [3.62, "sound:hit1", -8.0, 1.2], [5.6, "sound:hit0", -2.0, 0.8], [5.62, "dust", [-0.05, 0.95, -0.3], 0.3]])
+# 3 three faces: Rama asks, Sushena at his head answers, and his calm face lies between them
+s.shot(11.6, raw([1.7, 1.15, 1.2], [-0.15, 0.72, -0.95], to=[1.6, 1.12, 1.05]), [(0.5, "rama", "Stay with him, all of you. Sushena. Tell me."), (5.4, "sushena", "He's breathing. His face hasn't changed. Hanuman, you know the way.")],
+       {"head_": {"show": False}, "butt": {"show": False}, "rama": {"clip": "Knees", "eyes": "angada"}, "sushena": {"show": True, "clip": "Knees", "eyes": "lakshmana"}},
+       [(3.0, "rama", {"eyes": "sushena", "gaze": 1.5}), (5.4, "sushena", {"clip": "Knees_Talk", "eyes": "rama"}), (5.6, "rama", {"eyes": "lakshmana", "gaze": 1.5}), (9.0, "sushena", {"clip": "Knees", "eyes": "hanuman", "gaze": 1.5}), (9.6, "hanuman", {"clip": "Kneel_Up"})], fov=40, heads=["rama", "sushena"])
+# 4 Hanuman is already in the air: he comes up over us, large, the others small behind him
+s.shot(2.5, raw([-0.2, 0.6, -6.8], ["hanuman", 0, 1.0, 0]), None, {"hanuman": {"from": [-1.0, 1.0, -2.6], "go": [-2.0, 30.0, -42.0], "over": 3.6, "clip": "Leap_Fly", "blend": 0, "face": FAR, "eyes": None}}, fov=50, heads=[], fx=[[0.02, "dust", [-1.0, 0.1, -2.6], 2.2], [0.03, "quake", [-1.0, 0, -2.6], 0.4]])
+# 5 Rama's grief: his brother's hand in his, his face whole, hardly a movement
+s.shot(8.4, raw([0.95, 0.85, -1.15], [-0.47, 1.22, -0.30], to=[0.85, 0.85, -1.05]), ("rama", "I would give Lanka and everything in it for him. What is a victory to me, if he does not see it?"),
+       {"hanuman": {"show": False}, "sushena": {"show": False}, "rama": {"at": (-0.52, -0.38), "face": (9, -0.38), "clip": "Knees_Hold", "eyes": "lakshmana", "hands": HOLDS}}, fov=30, heads=["rama"])
+# 6 Angada beside Sushena: the question, the long time, the answer, and what it does to him
+s.shot(14.0, raw([0.75, 1.2, 1.3], [0.65, 1.12, -1.7], to=[0.74, 1.18, 1.1]), [(1.0, "angada", "Grandfather. When the herbs come. Is there one for Laghu?"), (9.2, "sushena", "They only wake somebody who's still breathing, my boy.")],
+       {"angada": {"at": (1.15, -1.75), "face": (0.9, 9), "eyes": "lakshmana", "clip": "Kneel"}, "sushena": {"show": True, "clip": "Knees", "eyes": "lakshmana"}},
+       [(3.6, "angada", {"eyes": "sushena", "gaze": 1.2}), (6.6, "sushena", {"eyes": "angada", "gaze": 0.8}), (9.2, "sushena", {"clip": "Knees_Talk"}), (11.6, "sushena", {"clip": "Knees"}), (12.2, "angada", {"eyes": [1.1, 0.1, -0.6], "mood": 0.7, "gaze": 0.8})], fov=30, heads=["angada", "sushena"])
+# 7 the mountain comes: Hanuman towards us out of the morning, a whole green peak on his hand
+AIR = lambda up: {"show": True, "from": [-10.0, 29.0 + up, -26.0], "go": [-2.0, 25.0 + up, -4.0], "over": 7.0, "ease": False, "face": (4, 60)}
+s.shot(6.2, raw([8.0, 24.5, 9.0], ["peak_air", 0, 0.3, 0], to=[7.7, 24.5, 8.6]), None, {"han_air": {**AIR(0), "clip": "Leap_Fly", "blend": 0, "eyes": None}, "peak_air": AIR(6.0)}, fov=36, heads=[], sky=["morning", "clear", 0.0])
+# 8 later: the peak stands beside the tents, and they are small before it
+s.shot(5.6, raw([4.4, 1.2, 7.0], [-6.0, 4.0, -7.0], to=[4.2, 1.2, 6.6]), None, {"han_air": {"show": False}, "peak_air": {"show": False}, "peak": {"show": True},
+       "hanuman": {"show": True, "from": [-3.2, 0, -3.6], "at": (-3.2, -3.6), "face": (0, 0), "clip": "Idle", "eyes": "lakshmana"}, "angada": {"at": (-0.2, 3.2), "face": FACE, "eyes": "lakshmana", "mood": 0.0},
+       "sushena": {"clip": "Knees", "face": (0.1, 9), "eyes": "lakshmana"}, "rama": {"at": (-0.80, -0.38), "eyes": "lakshmana"}}, fov=44, heads=[], sky=["evening", "clear", 0.0])
+# 9 the herb, and his eyes: Sushena's hand holds it to his face; he sees whose hand holds his
+s.shot(9.4, raw([0.14, 1.75, -0.26], [0.06, 0.27, -0.62], to=[0.13, 1.65, -0.27]), [(4.2, "lakshmana", "Why are you sitting here? You've got a promise to keep.")],
+       {"herb": {"show": True}}, [(2.4, "lakshmana", {"shut": False, "eyes": "rama"})], fov=24, heads=[])
+# 10 Rama gets up: slowly, his face to us, then to the field
+s.shot(7.6, raw([1.5, 1.25, 1.3], [-0.78, 1.22, -0.36], to=[1.6, 1.4, 1.5], till=[-0.78, 1.86, -0.36]), [(4.6, "rama", "Yes. I have.")], {"rama": {"clip": "Knees_Hold"}},
+       [(1.6, "rama", {"clip": "Knees_Up", "hands": {}, "blend": 0.6}), (5.4, "rama", {"eyes": [6, 2, 30], "gaze": 1.2})], fov=34, heads=["rama"])
 s.save()
 
 # ------------------------------------------------------------------ The chariot of the gods

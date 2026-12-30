@@ -7,7 +7,7 @@ extends Node3D
 ##   at, turn     the middle [x, z] and which way its own +z points (degrees)
 ##   cast         id -> {look, at [x, z] or [x, up, z], face [x, z] or an id, tint, clip,
 ##                 rides: id of a chariot, bow: true, size, who: whose body he has, if not that of his own id}
-##                looks: those of vanara.gd; "chariot:indra"; "prop:drum"; "thing:garland" (slice/theatre/things.gd); "arrow", "lamp", "armlet"; "angada" is he himself
+##                looks: those of vanara.gd; "chariot:indra"; "prop:drum"; "thing:garland" (slice/theatre/things.gd); "arrow", "lamp", "armlet"; "mountain" (a whole peak torn from the earth, 9 m at size 1); "angada" is he himself
 ##   shots        one after another: {secs, from, to, at, till, fov, says [who, words], do {id: ...}, fx [...], sky, slow, dark, cut}
 ##                places: [x, up, z] from the middle, or [id, x, up, z] in somebody's own directions
 ##                from, to: where the camera stands and moves; at, till: what it looks at
@@ -18,7 +18,7 @@ extends Node3D
 ##                 mood: 0..1, his brows, for a face that can move (slice/anim/face.gd); in the shot, "speaker": whose mouth says it
 ##                 shut: his eyes are closed (until false)      falls: true, thing:empty_armour comes apart      in the cast, gilded: true: all gold, with the tenth face; mask: 0..9, one of the guard's faces, -1 all ten
 ##                 lines: 9, every: secs   thing:nine_lines wakes      tip: degrees, how a thing lies that nobody holds
-##                 blend: secs into the clip (a cut: 0)
+##                 blend: secs into the clip (a cut: 0)      gaze: how fast his look may wander to new "eyes", radians a second (1.5 calm; else at once)
 ##   cues         [[seconds, id, {as in "do"}], [seconds, "says", who, words], [seconds, "doors", 0..1, secs for the whole way]]: later in the same picture
 ##   set          a room of its own for the whole scene, not the land: "kings_hall" or "kings_hall:night" (slice/theatre/kings_hall.gd), or "ashoka_grove:<hour>", Sita's garden (slice/theatre/ashoka_grove.gd), or "ravanas_hall:<hour>" (slice/theatre/ravanas_hall.gd)
 ##                a hand's place may also be on somebody's bone: ["vali", "DEF-forearm.L", x, up, z], or {at, skin, along, grab, pole} (limbs.gd), in his own directions
@@ -166,6 +166,9 @@ func _enter(id: String, c: Dictionary) -> void:
 		fig = _armlet()
 	elif look == "peak":
 		fig = _peak()
+	elif look == "mountain":
+		fig = _mountain()
+		fig.scale = Vector3.ONE * float(c.get("size", 1.0))
 	else:
 		fig = SliceVanara.new()
 	if fig != lv.hero:
@@ -328,6 +331,81 @@ func _peak() -> Node3D:
 	l.light_energy = 3.0
 	l.omni_range = 16.0
 	l.position.y = 4.5
+	n.add_child(l)
+	return n
+
+
+## A whole mountain, torn out of the earth: green slopes, a grey crown of rock, brown
+## earth below, its trees and the glow of the healing herbs. 9 m high at size 1.
+func _mountain() -> Node3D:
+	var n := Node3D.new()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	var rows := [[-1.5, 0.4], [-0.8, 3.4], [0.0, 5.6], [1.2, 5.1], [3.0, 4.0], [5.0, 2.7], [6.8, 1.6], [8.2, 0.8], [9.0, 0.05]] # how high, how wide
+	var seg := 11
+	var pts := []
+	for r_ in rows:
+		var ring := []
+		for i in seg:
+			var a := TAU * (i + rng.randf_range(-0.25, 0.25)) / seg
+			var w: float = r_[1] * rng.randf_range(0.82, 1.15)
+			ring.append(Vector3(cos(a) * w, r_[0] + rng.randf_range(-0.3, 0.3), sin(a) * w))
+		pts.append(ring)
+	var kinds := [Color(0.34, 0.23, 0.14), Color(0.13, 0.33, 0.12), Color(0.22, 0.42, 0.15), Color(0.44, 0.43, 0.38), Color(0.6, 0.6, 0.58)] # earth, two greens, stone, the bare top
+	var tools := []
+	for k in kinds: # one surface a colour: the game's looks keep a plain colour, not one painted on the corners
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		tools.append(st)
+	for j in rows.size() - 1:
+		for i in seg:
+			var a: Vector3 = pts[j][i]
+			var b: Vector3 = pts[j][(i + 1) % seg]
+			var c: Vector3 = pts[j + 1][i]
+			var e: Vector3 = pts[j + 1][(i + 1) % seg]
+			for tri in [[a, c, b], [b, c, e]]:
+				var h: float = (tri[0].y + tri[1].y + tri[2].y) / 3.0
+				var k := 0
+				if h > 6.9:
+					k = 4
+				elif h > 0.3:
+					k = 3 if rng.randf() < 0.12 else 1 + rng.randi() % 2
+				for v in tri:
+					tools[k].add_vertex(v)
+	var mesh := ArrayMesh.new()
+	for k in kinds.size():
+		tools[k].generate_normals()
+		tools[k].commit(mesh)
+		var mat: StandardMaterial3D = SliceArsenal._mat(kinds[k], 0.95, 0.0)
+		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		mesh.surface_set_material(mesh.get_surface_count() - 1, mat)
+	var body := MeshInstance3D.new()
+	body.mesh = mesh
+	n.add_child(body)
+	var wide := func(h: float) -> float:
+		for j in rows.size() - 1:
+			if h <= rows[j + 1][0]:
+				return lerpf(rows[j][1], rows[j + 1][1], inverse_lerp(rows[j][0], rows[j + 1][0], h))
+		return 0.0
+	for i in 30: # its forest
+		var h := rng.randf_range(0.5, 6.4)
+		var a := TAU * i / 30.0 + rng.randf() * 0.4
+		var t := _little_tree(rng.randf_range(0.8, 1.5))
+		n.add_child(t)
+		t.position = Vector3(cos(a), 0, sin(a)) * wide.call(h) * 0.9 + Vector3.UP * (h - 0.15)
+		t.rotation.y = a
+	for i in 9: # the herbs, near the top
+		var h := rng.randf_range(5.6, 8.0)
+		var a := TAU * i / 9.0
+		var herb := SliceProps.make("herb", true)
+		n.add_child(herb)
+		herb.position = Vector3(cos(a), 0, sin(a)) * wide.call(h) + Vector3.UP * h
+		herb.scale = Vector3.ONE * rng.randf_range(1.8, 2.8)
+	var l := OmniLight3D.new()
+	l.light_color = Color(0.8, 1.0, 0.6)
+	l.light_energy = 2.0
+	l.omni_range = 9.0
+	l.position.y = 8.6
 	n.add_child(l)
 	return n
 
@@ -609,7 +687,7 @@ func _next() -> void:
 		if n.has("on"):
 			_now[id].on = n.on
 			_now[id].size = n.get("size", 1.0)
-		for k_ in ["in_hands", "in_arms", "worn", "fist", "came", "within", "shut", "tip"]:
+		for k_ in ["in_hands", "in_arms", "worn", "fist", "came", "within", "shut", "tip", "gaze"]:
 			if n.has(k_):
 				_now[id][k_] = n[k_]
 	for id in s.get("do", {}):
@@ -909,6 +987,7 @@ func _acts(id: String, f: Node3D, n: Dictionary, k: float, dt: float) -> void:
 			f.eyes.at = (_where(e) if e is Array else _bone(e, "DEF-head") + Vector3.UP * 0.02 if figs[e] is SliceActor else (figs[e] as Node3D).global_position) if e != null else Vector3.INF
 			if e != null: # and what he shoots at
 				f.skel.set_meta("aim_at", f.eyes.at)
+			f.eyes.pace = float(n.get("gaze", 99.0))
 			f.eyes.speaks = d.shots[_i].has("says") and d.shots[_i].get("speaker", "") == id
 	elif n.get("draw", -1) is String: # an arrow on somebody's string
 		var who: SliceActor = figs[n.draw]
