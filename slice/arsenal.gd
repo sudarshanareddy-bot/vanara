@@ -283,17 +283,21 @@ func _draw_ribbon() -> void:
 	var much: float = 1.0 if trail_limb else CLEAR.get(held, 1.0)
 	var before: Array = []
 	var cam := get_viewport().get_camera_3d()
+	var lean := Vector3.ZERO
 	var eye := cam.global_position if cam else Vector3.ZERO
 	for i in n - 1:
-		for k in (9 if i == n - 2 else 8):
-			var f := k / 8.0
+		var steps := clampi(ceili((_points[i][1] as Vector3).distance_to(_points[i + 1][1]) / 0.07), 1, 8) # as many as the curve needs
+		for k in (steps + 1 if i == n - 2 else steps):
+			var f := float(k) / steps
 			var mid: Vector3 = (_points[i][3] as Vector3).lerp(_points[i + 1][3], f)
 			var tip := _round(_points[i][1], _points[i][3], _points[i + 1][1], _points[i + 1][3], f)
 			var base := _round(_points[i][0], _points[i][3], _points[i + 1][0], _points[i + 1][3], f)
 			var life := 1.0 - clampf(lerpf(_points[i][2], _points[i + 1][2], f) / _lasts(), 0.0, 1.0)
 			var row := [mid + tip, mid + tip.lerp(base, 0.4 + 0.6 * life if _gold else 0.2 + 0.75 * life), life * much, lerpf(_points[i][4], _points[i + 1][4], f)]
 			if _gold and not before.is_empty():
-				row[1] = row[0] + _towards(row[1] - row[0], row[0] - before[0], row[0], eye, before[1] - before[0])
+				var plain: Vector3 = row[1] - row[0]
+				lean = lean.lerp(_towards(plain, row[0] - before[0], row[0], eye, before[1] - before[0]) - plain, 0.18) # little by little, or there is a step in it
+				row[1] = row[0] + plain + lean
 			if not before.is_empty():
 				for v in [[before, 1], [before, 0], [row, 0], [before, 1], [row, 0], [row, 1]]:
 					_mesh.surface_set_color(Color(trail_colour, v[0][2]))
