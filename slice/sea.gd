@@ -23,23 +23,11 @@ func _init(level: SliceLevel) -> void:
 	name = "Water"
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mesh = _sheet()
-	var foam := NoiseTexture2D.new()
-	foam.noise = FastNoiseLite.new()
-	foam.noise.frequency = 0.012
-	foam.noise.fractal_octaves = 4
-	foam.seamless = true
-	var ripple := NoiseTexture2D.new()
-	ripple.noise = foam.noise
-	ripple.seamless = true
-	ripple.as_normal_map = true
-	ripple.bump_strength = 6.0
-	var m := _mat("sea.gdshader", foam)
-	m.set_shader_parameter("ripple", ripple)
-	material_override = m
+	material_override = _mat("sea.gdshader")
 	_banks = MeshInstance3D.new()
 	_banks.mesh = _bank_mesh()
 	_banks.top_level = true
-	_banks.material_override = _mat("sea_wall.gdshader", foam)
+	_banks.material_override = _mat("sea_wall.gdshader")
 	_banks.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_banks.custom_aabb = AABB(Vector3(-2000, -50, -2000), Vector3(4000, 100, 4000))
 	_banks.visible = false
@@ -54,12 +42,8 @@ func _init(level: SliceLevel) -> void:
 		q.set_shader_parameter("walled", 1.0 if lv.plan.d.get("land", {}).has("road") and lv.plan.d.realm == "causeway" else 0.0)
 
 
-func _mat(file: String, foam: Texture2D) -> ShaderMaterial:
-	var m := ShaderMaterial.new()
-	m.shader = load("res://slice/" + file)
-	m.set_shader_parameter("foam", foam)
-	m.set_shader_parameter("deep_col", SliceRealm.vec(lv.plan.realm.deep))
-	m.set_shader_parameter("shallow_col", SliceRealm.vec(lv.plan.realm.shallow))
+func _mat(file: String) -> ShaderMaterial:
+	var m := SliceWater.mat(file, "sea")
 	_mats.append(m)
 	return m
 
