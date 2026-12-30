@@ -12,6 +12,11 @@ extends RefCounted
 ##   Hear_1, 2      while somebody else speaks                     Arms_Idle  standing with his weapon
 
 const HOLDS := {"jambavan": "sapling"} ## what he never puts down, not even to talk
+const STICKS := {"laghu_lame": "L", "old": "R", "dadhimukha": "R"} ## who leans on a walking stick, and in which hand
+## People of the crowd share a few ways of moving; "_2" is the same with left and right changed, so that neighbours are no doubles.
+const SETS := {"citizen1": "young", "citizen2": "young_2", "citizen3": "young", "scout": "young_2", "messenger": "young", "hillman1": "young", "hillman2": "young_2", "honey": "young_2",
+	"worker1": "young", "worker2": "young_2", "worker3": "young", "woman1": "woman", "woman2": "woman_2", "woman3": "woman", "maid1": "woman_2", "maid2": "woman", "mother": "woman_2",
+	"elder": "old", "hermit": "old", "pilgrim": "old", "soldier": "guard"}
 const DIR := "res://slice/assets/anim/manners/"
 const PEOPLE := "res://slice/anim/people/"
 
@@ -23,6 +28,23 @@ static func file_of(who: String) -> GDScript:
 	if not _files.has(who):
 		_files[who] = load(PEOPLE + who + ".gd") if who != "" and ResourceLoader.exists(PEOPLE + who + ".gd") else null
 	return _files[who]
+
+static var lame := false ## Laghu limps: from chapter 6 on, or once hurt() was called
+
+
+## Whose way of moving somebody has: `who` as the story calls him, `card` as his body's card is called.
+static func called(who: String, card: String) -> String:
+	if lame and "laghu" in [who, card]:
+		return "laghu_lame"
+	return who if file_of(who) else String(SETS.get(card, card))
+
+
+## From now on Laghu limps; `v`: he himself, if he is standing there.
+static func hurt(v: SliceVanara = null) -> void:
+	lame = true
+	if v and v.anim:
+		v.take_manner(called("laghu", "laghu"))
+
 
 static var _libs := {}
 static var off := "old" in OS.get_cmdline_user_args() or "old-manners" in OS.get_cmdline_user_args() ## to compare

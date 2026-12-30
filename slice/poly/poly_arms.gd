@@ -381,6 +381,17 @@ func _mace() -> void:
 	_turn([[0.040, 0.705], [0.054, 0.730], [0.030, 0.752], [0.036, 0.772], [0.020, 0.792], [0.0, 0.865]], GOLD, true, 8)
 
 
+## A walking stick: a peeled branch, a little crooked, its end worn by the road.
+func _cane() -> void:
+	var p := []
+	var w := []
+	for i in 9:
+		var t := i / 8.0
+		p.append(Vector3(sin(t * 7.0) * 0.010, lerpf(-0.88, 0.16, t), cos(t * 5.0) * 0.008))
+		w.append(lerpf(0.013, 0.019, t) + (0.004 if i in [3, 6] else 0.0))
+	_rod(p, w, Color(0.40, 0.25, 0.13), false, 6)
+
+
 ## The old bear's staff: a hill sapling with its burl left on, bound in gold, a moonstone in the fork.
 func _sapling() -> void:
 	var p := []
