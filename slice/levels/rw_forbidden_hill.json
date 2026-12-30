@@ -443,33 +443,99 @@
  "trees": [
   [
    "k_mango",
-   7.8,
-   13.7,
-   8.0
+   6,
+   11,
+   8.5
   ],
   [
    "k_peepal",
-   4.1,
-   25.9,
-   9.25
+   1.5,
+   21,
+   9
   ],
   [
    "k_mango",
-   17.0,
-   28.0,
-   10.5
+   17,
+   24,
+   9
+  ],
+  [
+   "k_mango",
+   18,
+   32,
+   9
   ],
   [
    "k_banyan",
-   13.1,
-   40.6,
-   8.625
+   26,
+   25,
+   9.5
   ],
   [
    "k_mango",
-   26.2,
-   41.9,
-   9.875
+   28,
+   35,
+   9
+  ],
+  [
+   "k_peepal",
+   39.5,
+   36,
+   9.5
+  ],
+  [
+   "k_mango",
+   36,
+   44,
+   9
+  ],
+  [
+   "k_mango",
+   27,
+   46,
+   9
+  ],
+  [
+   "k_mango",
+   21,
+   39,
+   8.5
+  ],
+  [
+   "k_peepal",
+   17,
+   48,
+   9
+  ],
+  [
+   "k_mango",
+   9,
+   44,
+   9
+  ],
+  [
+   "k_mango",
+   8,
+   35,
+   8.5
+  ],
+  [
+   "k_banyan",
+   4,
+   28,
+   9
+  ],
+  [
+   "k_mango",
+   18,
+   57,
+   8.5
+  ],
+  [
+   "k_peepal",
+   47,
+   67,
+   9
   ],
   [
    "k_mango",
@@ -2602,7 +2668,49 @@
     ]
    ],
    "axes": [
-    "cutters"
+    "cutters",
+    "axe_men"
+   ]
+  },
+  {
+   "do": "grove",
+   "id": "way_out",
+   "trees": [
+    [
+     "k_banyan",
+     60.5,
+     99.5,
+     17
+    ],
+    [
+     "k_peepal",
+     51,
+     96,
+     8.5
+    ]
+   ],
+   "when": [
+    "done:cutters"
+   ]
+  },
+  {
+   "do": "grove",
+   "id": "first_tree",
+   "trees": [
+    [
+     "k_peepal",
+     13.5,
+     15,
+     11
+    ]
+   ],
+   "drops": [
+    [
+     0,
+     5.5,
+     -1,
+     0.1
+    ]
    ]
   },
   {
@@ -2637,6 +2745,16 @@
    "skull": [
     66,
     97
+   ],
+   "loose": [
+    2,
+    3,
+    4,
+    6,
+    7,
+    8,
+    10,
+    11
    ]
   },
   {
@@ -2765,7 +2883,7 @@
      "cracked"
     ],
     [
-     -9.0,
+     -9.2,
      5,
      1.8,
      ""
@@ -2942,11 +3060,11 @@
   {
    "at": [
     1,
-    6
+    4
    ],
    "half": [
-    7,
-    9
+    8,
+    12
    ],
    "yaw": 20,
    "look": "behind",
@@ -3002,6 +3120,7 @@
   }
  ],
  "boss": {
+  "takes": 150,
   "file": "feller",
   "at": [
    46,
@@ -3020,6 +3139,18 @@
   "calls_none": ""
  },
  "lamps": [
+  {
+   "id": "gate",
+   "name": "The Broken Stockade",
+   "at": [
+    50.5,
+    91
+   ],
+   "wake": [
+    52,
+    92
+   ]
+  },
   {
    "id": "foot",
    "name": "The Border Stone",
@@ -3071,6 +3202,76 @@
  ],
  "tasks": [
   {
+   "type": "talk",
+   "id": "meet",
+   "title": "The Border Stone",
+   "goal": "Talk to Queen Tara",
+   "say": "border",
+   "area": [
+    2.4,
+    1.2,
+    4
+   ],
+   "main": true
+  },
+  {
+   "type": "chase",
+   "id": "torch",
+   "title": "One of Those Who Burned the Grove",
+   "goal": "Catch him from the trees",
+   "area": [
+    20,
+    32,
+    20
+   ],
+   "main": true,
+   "kind": "scout",
+   "at": [
+    10,
+    19
+   ],
+   "path": [
+    [
+     9,
+     21
+    ],
+    [
+     14.5,
+     28.5
+    ],
+    [
+     25,
+     31
+    ],
+    [
+     36.5,
+     39.5
+    ],
+    [
+     24.5,
+     42.5
+    ],
+    [
+     12.5,
+     41
+    ],
+    [
+     4.5,
+     33
+    ]
+   ],
+   "rests": [
+    1,
+    3,
+    4,
+    5
+   ],
+   "rest": 7.0,
+   "pace": 4.7,
+   "blows": 4,
+   "says": ""
+  },
+  {
    "type": "fight",
    "id": "cutters",
    "title": "The Woodcutters",
@@ -3080,41 +3281,123 @@
     61,
     15
    ],
+   "after": "torch",
    "main": true,
    "guards": [
     {
      "kind": "warrior",
      "at": [
-      26,
-      50
+      28.5,
+      52.5
+     ],
+     "looks": [
+      0,
+      90
      ]
     },
     {
-     "kind": "brute",
+     "kind": "scout",
      "at": [
-      36,
-      57
+      39.5,
+      54.5
+     ],
+     "looks": [
+      90,
+      180
      ]
+    },
+    {
+     "kind": "warrior",
+     "at": [
+      35,
+      60
+     ],
+     "lookout": true
     },
     {
      "kind": "brute",
      "at": [
       31,
-      63
-     ]
-    },
-    {
-     "kind": "warrior",
-     "at": [
-      39,
       62
+     ],
+     "strolls": false
+    },
+    {
+     "kind": "warrior",
+     "at": [
+      27,
+      66
+     ],
+     "looks": [
+      270,
+      200
+     ]
+    },
+    {
+     "kind": "brute",
+     "at": [
+      41,
+      63.5
+     ],
+     "strolls": false
+    },
+    {
+     "kind": "scout",
+     "at": [
+      35.5,
+      70
+     ]
+    }
+   ]
+  },
+  {
+   "type": "fight",
+   "id": "axe_men",
+   "title": "The Axe Men",
+   "goal": "Fight off the axe men",
+   "area": [
+    38,
+    64,
+    24
+   ],
+   "after": "cutters",
+   "late": true,
+   "awake": true,
+   "main": true,
+   "guards": [
+    {
+     "kind": "brute",
+     "at": [
+      49,
+      86
      ]
     },
     {
      "kind": "warrior",
      "at": [
-      28,
-      60
+      51,
+      88
+     ]
+    },
+    {
+     "kind": "archer",
+     "at": [
+      53,
+      90
+     ]
+    },
+    {
+     "kind": "warrior",
+     "at": [
+      48.5,
+      88.5
+     ]
+    },
+    {
+     "kind": "brute",
+     "at": [
+      52,
+      91
      ]
     }
    ]
@@ -3123,14 +3406,37 @@
    "type": "reach",
    "id": "crossing",
    "title": "The Bones",
-   "goal": "Cross the gorge",
+   "goal": "Cross the gorge before the bones break",
    "area": [
     73,
     117,
     5
    ],
-   "after": "cutters",
-   "main": true
+   "after": "axe_men",
+   "main": true,
+   "guards": [
+    {
+     "kind": "archer",
+     "at": [
+      76,
+      120
+     ]
+    },
+    {
+     "kind": "archer",
+     "at": [
+      71.5,
+      119
+     ]
+    },
+    {
+     "kind": "scout",
+     "at": [
+      74,
+      115
+     ]
+    }
+   ]
   },
   {
    "type": "solve",
@@ -3147,7 +3453,8 @@
     126
    ],
    "after": "crossing",
-   "main": true
+   "main": true,
+   "takes": 100
   },
   {
    "type": "reach",
@@ -3234,7 +3541,8 @@
     211
    ],
    "after": "tower_top",
-   "main": true
+   "main": true,
+   "takes": 15
   },
   {
    "type": "reach",

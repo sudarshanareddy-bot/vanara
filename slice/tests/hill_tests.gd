@@ -117,7 +117,7 @@ func _tower() -> void:
 	_put(Vector3(w.position.x, w._base + 0.1, w.position.z - 1.0))
 	await t._frames(60)
 	t._check(lv.views.now.get("look", "") == "stage", "it is seen from the side")
-	for q in [[Vector2(-2, 0), Vector2(-6, 1)], [Vector2(-4.4, 1), Vector2(0, 2)], [Vector2(1.4, 2), Vector2(6, 3)], [Vector2(4.4, 3), Vector2(0.5, 4)], [Vector2(0, 4), Vector2(-5, 5)], [Vector2(-5.5, 5), Vector2(-9.4, 5)], [Vector2(-9.4, 5), Vector2(-1.5, 6)]]:
+	for q in [[Vector2(-2, 0), Vector2(-6, 1)], [Vector2(-4.4, 1), Vector2(0, 2)], [Vector2(1.4, 2), Vector2(6, 3)], [Vector2(4.4, 3), Vector2(0.5, 4)], [Vector2(0, 4), Vector2(-5, 5)], [Vector2(-4.0, 5), Vector2(-9.2, 5)], [Vector2(-9.4, 5), Vector2(-1.5, 6)]]:
 		for l in w.ledges:
 			if l.t >= 0.0:
 				l.t = 99.0 # whole again: each leap is tried by itself

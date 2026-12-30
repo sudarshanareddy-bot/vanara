@@ -1,6 +1,8 @@
 extends SliceExtra
 ## Trees that can fall: each stands on its own, he sits in it, and an axe, a fire or a boss brings it down for good.
 ## "trees": [[kind, x, z, metres, turn], ...]. "axes": camps whose brutes cut the tree he sits in ("blows" strokes),
+## "when": facts; before they are true nobody can leap into these trees (or a tree would lead past a gate).
+## "drops": [[number of the tree, seconds after the level begins, x, z], ...] it falls by itself that way, for all to see,
 ## "after": seconds he may sit in peace. A felled tree lies where it fell and can be run along.
 
 const SECS := 1.5 ## a tree falls
@@ -11,7 +13,7 @@ var _stub: ShaderMaterial
 
 
 func first() -> Dictionary:
-	return {"trees": [], "axes": [], "blows": 4, "after": 2.0, "every": 0.9}
+	return {"trees": [], "axes": [], "blows": 4, "after": 2.0, "every": 0.9, "drops": [], "when": []}
 
 
 func keeps_clear(x: float, z: float) -> bool:
@@ -21,6 +23,20 @@ func keeps_clear(x: float, z: float) -> bool:
 func begin() -> void:
 	for q in d.trees:
 		_stand(q)
+	_bar(not d.when.is_empty())
+
+
+var _barred := false
+
+func _bar(yes: bool) -> void:
+	_barred = yes
+	for t in trees:
+		if t.perch and t.down < 0.0:
+			t.perch.closed = yes
+
+
+func stands_open() -> void:
+	_bar(false)
 
 
 func _stand(q: Array) -> void:
@@ -123,6 +139,12 @@ func tick(dt: float) -> void:
 			t.shake = maxf(0.0, t.shake - dt)
 			t.node.rotation.z = sin(t.shake * 40.0) * 0.02 * t.shake
 	_axes(dt)
+	if _barred and lv.story.holds(d.when):
+		_bar(false)
+	for q in d.drops:
+		var t: Dictionary = trees[int(q[0])]
+		if lv.elapsed > float(q[1]) and lv.elapsed < float(q[1]) + 60.0 and t.down < 0.0:
+			fell(t, Vector3(q[2], 0, q[3]))
 
 
 ## It strikes whoever stands where it falls.
@@ -156,6 +178,10 @@ func _axes(dt: float) -> void:
 			e.play_action("Sword_Attack", 1.0, 0.1)
 			bite(t, e.position, d.blows)
 			return
+
+
+func offers() -> String:
+	return "his tree is cut down" if his().get("cut", 0) > 0 else ""
 
 
 func again() -> void: # he woke at a lamp: what fell has not fallen, so that nobody can be left without a way

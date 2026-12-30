@@ -190,3 +190,7 @@ func again() -> void:
 			v.node.rotation = Vector3.ZERO
 			v.node.visible = true
 			v.limb = lv.world.add_limb(v.limb.a, v.limb.b, 0.62, 0.62)
+
+
+func offers() -> String:
+	return "bone bridge" if spine.any(func(v): return lv.hero.mover.floor_limb == v.limb) else ""
