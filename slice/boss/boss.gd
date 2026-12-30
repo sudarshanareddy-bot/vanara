@@ -626,7 +626,7 @@ func open_up(secs: float, why: String) -> void:
 	_set_state("exposed")
 	# the clip lasts as long as he is open: when he stirs, the player's time is up
 	anim.speed_scale = 1.0
-	play_action({"stuck": "Boss_Stuck", "spent": "Boss_Spent"}.get(why, "Boss_Reel"), 3.0 / maxf(secs, 0.5), 0.08 if why == "stuck" else 0.12)
+	play_action({"stuck": "Boss_Stuck", "spent": "Boss_Spent", "mud": own_or("In_Mud", "Boss_Reel")}.get(why, "Boss_Reel"), 3.0 / maxf(secs, 0.5), 0.08 if why == "stuck" else 0.12)
 	if stars == null:
 		stars = SliceFx.daze(tall())
 		add_child(stars)

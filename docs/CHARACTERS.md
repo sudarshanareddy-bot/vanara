@@ -100,6 +100,16 @@ Empty hands are kept out of chest and belly by themselves (`slice/anim/trunk.gd`
 
 Hands belong above the chest in a talk: the text covers everything below.
 
+**Rakshasas and bosses.** One file each, `slice/anim/people/r_*.gd`, `kumbhakarna.gd`, `ravana.gd`, built with `slice/anim/brood.gd`
+(how he stands and waits, walk, sidesteps, being struck, falling, blows from the windup to the follow-through).
+- A trade on a body of another kind has `const BODY` in its file and `"ways"` in `slice/rakshasa.gd` (shield bearer, stalker).
+- A blow's `hit` is the moment it lands. The game stretches the clip so that this falls on the end of the windup: the parry hangs on it, so change the movement, not the seconds.
+- Clips for one moment: `Notice`, `Lookout_Idle`, `Ward_Hold`, `Shield_Jolt`, `Bow_Ride`, `Bow_Loose`, `Mirror_Still`, `Ground_Reach`, `Tear_Tree`, `In_Mud`, `Stamp_L`, `Stamp_R`. Without one of his own he does the common one (`own_or` in `slice/demon.gd`).
+- Make and measure: `tools/brood.sh [names]` (feet, weapon, arms, jumps; `/tmp/brood.log`). `tools/brood_check.gd -- <name> live` measures what the game shows after `slice/clear.gd`; what counts is that this one is clean.
+- Look: `slice/tests/brood_film.tscn` on a plain floor (`who= do=Idle:3,Walk:3 out= fps=`), then `tools/sheet.sh`; in a fight `--slice-fight scene=foes foe=brute struck near quick every=4`, `scene=ranks who=captain`, `--slice-boss scene=moves boss=x level=<id> only=club far=2.4 turn=60`.
+- What a fallen one held drops from his hand: `slice/let_go.gd`.
+- `r_mother` (chapter 11) wears the vanara mother's body until a rakshasa woman exists: then change `BODY` and make the clips again.
+
 **A face that moves.** A model may bring the shapes `blink`, `open` and `brows` (0 to 1). `slice/characters/book.gd`
 carries them over, `slice/anim/face.gd` plays them: he blinks by himself, his mouth speaks the line in every talk and
 scene, `mood` in a scene draws his brows. Nothing has to be set up; a model without the shapes simply has none.

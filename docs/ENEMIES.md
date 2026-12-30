@@ -18,7 +18,7 @@ Code: `slice/ranks.gd` (kinds, growth, turns), `slice/treewatch.gd` (who looks u
 A good fight mixes two or three kinds that ask for different answers. One captain to a fight, one or two sorcerers.
 
 ## Growth
-By chapter, without a word in the level file: health up to 1.75 times and blows up to 1.5 times in the last chapter; pauses get shorter. At the same time strike: 2 in chapters 1 and 2, 3 from chapter 3, 4 from chapter 8; a captain adds one; Easy one fewer, Hard one more (never under 2 or over 5). Two blows never begin in the same moment. Do not add "health" or "damage" for growth again; use them only for somebody special.
+By chapter, without a word in the level file: health from 1.6 to 2 times and blows from 1.1 to 1.45 times their number in `rakshasa.gd`; pauses get shorter. At the same time strike: 2 in chapters 1 and 2, 3 from chapter 3, 4 from chapter 8; a captain adds one; Easy one fewer, Hard one more (never under 2 or over 5). Two blows never begin in the same moment. Do not add "health" or "damage" for growth again; use them only for somebody special.
 
 In a level file, at the top:
 - `"tier": 0.5` sets the place in the growth by hand (0 first chapter, 1 last).
@@ -33,3 +33,6 @@ In a level file, at the top:
 - Per guard: `"lookout": true` or `false`, `"strolls": false`.
 
 To lay out a camp for this: trees with a perch 4 to 13 m from a guard's place, so that one can stroll there; a chain of trees round the camp, not only on one side; the lookout where his beam crosses the shortest chain; the prize (captive, drum, captain) under the tree that is hardest to reach. Give one way in that needs no fight and one mistake that can still be mended (hide, wait, begin again).
+
+## How hard it is (robot of middling skill, 30 Dec: parries half of what it sees, steps aside from a quarter)
+Share of his health one fight costs, Easy / Normal / Hard: four in chapter 1: 2 / 6 / 0 to 5 %; five with captain and shield in the middle: 25 / 55 / 83 %; six of all kinds at the end: 25 / 45 / 67 %. So after a big fight a level needs healing (petals, a lamp) before the next. Measure again: `--slice-tests part=trial seeds=3`.
