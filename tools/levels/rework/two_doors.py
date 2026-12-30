@@ -143,8 +143,10 @@ chapala: And the seven trees?
 angada: I'll tell him tonight.
 """, goal="Speak with Laghu", dx=-1.2, dz=1.2)
 L.extra("twin_grows", "grows", steps=[
-    {"when": ["done:waiting"], "to": 2, "title": "The twin has learned to change places", "says": "Call him a second time while he stands there. Now he does not come back: you and he change places."},
-    {"when": ["done:changing"], "to": 3, "title": "The twin has learned to strike with you", "says": "Whenever you strike, he strikes at the same moment, wherever he stands."}],
+    {"when": ["done:waiting"], "to": 2, "title": "The twin has learned to change places", "says": "Call him a second time while he stands there. Now he does not come back: you and he change places.",
+     "news": {"kicker": "THE ASHVINS' GIFT HAS GROWN", "button": "s_gift", "was": "Call him back", "does": "Change places", "how": "Press it again while the twin stands somewhere. You and he change places.", "first": "change_places"}},
+    {"when": ["done:changing"], "to": 3, "title": "The twin has learned to strike with you", "says": "Whenever you strike, he strikes at the same moment, wherever he stands.",
+     "news": {"kicker": "THE ASHVINS' GIFT HAS GROWN", "button": "s_attack", "does": "The twin strikes with you", "how": "Send him to his place first. When you strike, he strikes at the same moment.", "first": "twin_strike"}}],
     hints=[
     {"until": ["extra:aw1"], "near": list(A) + [19], "says": ["The bars sink while somebody stands on the lotus plate. Somebody has to stay there.", "Aim at the lotus plate and send the twin to it. While he stands on it, walk into the open shrine and turn the wheel."]},
     {"when": ["extra:aw1"], "until": ["done:waiting"], "near": list(A) + [19], "says": ["The second wheel is behind two doors. Each plate opens one of them.", "Stand on the plate in the middle. From there send the twin into the open shrine, onto the plate inside. Then go to the last shrine and turn the wheel."]},
