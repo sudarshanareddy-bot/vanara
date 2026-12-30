@@ -104,6 +104,64 @@ func _gada() -> void:
 	await _wait(0.6)
 
 
+## One warrior strikes, Angada turns it aside and finishes him.
+func _parry() -> void:
+	await _spot()
+	look_at_side = Vector3(0.95, 0.22, -0.5).normalized()
+	far_off = 4.4
+	foe = _foe(Vector3(1.5, 0, 4.7), 90.0, false)
+	h.facing = PI * 0.25
+	await _robot(3.5)
+
+
+## Four of them, and he goes from one to the next without a pause.
+func _chain() -> void:
+	await _spot()
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("seed="): # the same fight again
+			seed(int(a.substr(5)))
+	for p in [Vector3(0.9, 0, 5.2), Vector3(-2.4, 0, 5.4), Vector3(-3.4, 0, 2.2), Vector3(-1.6, 0, 8.4)]:
+		_foe(p, 90.0, false)
+	var secs := 11.0
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("secs="):
+			secs = float(a.substr(5))
+	await _robot(secs)
+
+
+## Plays as a good player would: parries what comes, answers, finishes, goes on.
+func _robot(secs: float) -> void:
+	var strikes := 0
+	for i in int(secs * 24):
+		var free := h.finishing.is_empty() or h.finished()
+		var near: SliceDemon = null
+		var due := false
+		for d in lv.demons:
+			if not is_instance_valid(d) or d.dead:
+				continue
+			due = due or d.state == "windup" and d.parries() and d._windup() - d.st_t < 0.13 and d.position.distance_to(h.position) < 3.2
+			if near == null or d.position.distance_to(h.position) < near.position.distance_to(h.position):
+				near = d
+		if near == null:
+			await _frame(Vector3.ZERO)
+			continue
+		var to := ((near.position - h.position) * Vector3(1, 0, 1)).normalized()
+		if free and due and not h.parry.waiting():
+			print("frame %d: parry" % n)
+			await _press("s_parry", 1)
+		elif h._stunned() and h.finishing.is_empty() and not h.parry.waiting() and (h._stunned().state == "stunned" or h.parry.count % 2 == 1):
+			print("frame %d: finish" % n)
+			await _press("s_interact", 1)
+			if "dbg" in OS.get_cmdline_user_args():
+				print("   after: fin ", h.finishing, " move ", h.move_id, " act ", h.action, " foe ", h._stunned(), " t ", h.parry.t, " in ", h.input_enabled, " scale ", Engine.time_scale, " gather ", h.gather, " tip ", lv.tip)
+		elif free and not h.parry.waiting() and (h.parry.counter > 0.0 or i > 34) and (not h.attacking() or h.finished()) and near.position.distance_to(h.position) < 6.0:
+			strikes += 1
+			print("frame %d: strike" % n)
+			await _press("s_heavy" if h.parry.counter > 0.0 and strikes % 2 == 0 else "s_attack", 1, to)
+		else:
+			await _frame(Vector3.ZERO)
+
+
 func _ash() -> void: # how the dead go
 	await _spot()
 	var d := _foe(Vector3(2.0, 0, 5.0), 10.0)

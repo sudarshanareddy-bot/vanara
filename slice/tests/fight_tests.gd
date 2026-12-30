@@ -26,8 +26,63 @@ func run(tests: Node, level: SliceLevel) -> void:
 	await _seen_kill()
 	await _swing()
 	await _dodge_out()
+	await _parry()
 	await _on_a_head()
 	await _kinds()
+
+
+## A blow met in time is turned aside; the answer bites; held, the button blocks; each difficulty has its own room.
+func _parry() -> void:
+	for q in [[1, "clean", 0.15], [1, "met", 0.4], [1, "late", -0.06], [1, "tapped too early", 0.56], [1, "held", 0.56], [1, "none", -9.0], [0, "met", 0.6], [0, "none", -9.0], [2, "clean", 0.08], [2, "tapped too early", 0.4], [2, "none", -9.0]]:
+		SliceDifficulty.level = q[0]
+		var on: String = SliceDifficulty.KINDS[q[0]].name + ", " + q[1]
+		await _stand()
+		h.parry = SliceParry.new(h)
+		var d := _foe(Vector3(0, 0, 4.7))
+		h.facing = 0.0
+		d.cd = 0.0
+		var asked := false
+		var struck := -1.0
+		var least := h.hp ## a health petal of a slain one may mend him right after
+		for i in 240:
+			await t.get_tree().process_frame
+			least = minf(least, h.hp)
+			if struck >= 0.0:
+				struck += 1.0 / 60.0
+			elif d.state == "strike":
+				struck = 0.0
+			if not asked and (d.state == "windup" and d._windup() - d.st_t <= q[2] or q[2] < 0.0 and struck >= -q[2]):
+				asked = true
+				Input.action_press("s_parry")
+				h.parry.press()
+				if q[1] != "held":
+					Input.action_release("s_parry")
+			if d.state in ["opened", "recover"]:
+				break
+		Input.action_release("s_parry")
+		var lost := h.max_hp - (h.hp if q[1] == "late" else least)
+		var whole: float = d.dmg * SliceDifficulty.of("hurts")
+		match q[1]:
+			"clean", "met", "late":
+				t._check(d.state == "opened" and lost < 0.01, "%s: the blow is turned aside (%s, lost %.1f)" % [on, d.state, lost])
+				if q[1] != "late":
+					t._check(h.parry.clean == (q[1] == "clean") and (h._stunned() == d) == (q[1] == "clean"), "%s: only a clean one opens him to a finisher" % on)
+				var was := d.hp
+				await _press("s_attack")
+				await _wait(0.9)
+				t._check(was - d.hp > 19.0 * 1.4 / SliceDifficulty.of("endure"), "%s: the answer bites (%.0f)" % [on, was - d.hp])
+			"held":
+				t._check(d.state != "opened" and lost > 0.0 and lost < whole * 0.4, "%s: he blocks it (%.1f of %.1f)" % [on, lost, whole])
+				await _wait(0.6)
+				t._check(not h.parry.waiting() and h.anim.speed_scale > 0.0, "and his guard comes down when the button is let go")
+			_:
+				t._check(d.state != "opened" and absf(lost - whole) < 0.6, "%s: it hits him (%.1f of %.1f)" % [on, lost, whole])
+	SliceDifficulty.level = 1
+	# a slam cannot be parried
+	await _stand()
+	var s := _foe(Vector3(0, 0, 4.7))
+	s.move_name = "slam"
+	t._check(not s.parries(), "a slam gives no glint and cannot be parried")
 
 
 ## He comes down on somebody's head: he slides off beside him at once.
