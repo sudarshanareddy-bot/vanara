@@ -1,0 +1,39 @@
+"""Writes slice/levels/rw_sleeping_asura.json (chapter 5, The Sleeping Asura): a ravine up to hills that breathe, the giant,
+the blow, and the long way back.  Scenes: tools/stage/ch5.py (run it first).  python3 tools/levels/rework/sleeping_asura.py"""
+from kit import *
+
+HILL = [0, 70]  # the front of the sleeper; he lies towards +z
+at = lambda x, u: [HILL[0] + x, HILL[1] + u]
+prints = [[0.2, 15.5, 4, 2.7, "man"], [-2.6, 22.5, -6, 2.7], [1.9, 29.5, 5, 2.7], [-2.2, 36.5, -3, 2.7], [2.4, 57.5, 4, 2.7]]
+pits = [[-4.5, 46.5, 2.6], [3.8, 49.5, 2.7], [-1.0, 53.5, 2.5]]
+wall = lambda z, deep, **k: {"look": "wall", "at": [0, z], "half": [26, deep], "yaw": 0, "shows": 27, "tilt": 27, "high": 4.0, "line": False, "follow": True, "cut": False, "climb": True, "secs": 1.6, "when": ["!extra:fallen"], **k}
+low = lambda z, deep, **k: {"look": "behind", "at": [0, z], "half": [26, deep], "yaw": 0, "tilt": 13, "high": 1.9, "shows": 17, "line": False, "cut": False, "follow": True, "climb": True, "secs": 1.6, **k}
+back = lambda z, deep, **k: low(z, deep, yaw=180, tilt=17, shows=15, when=["done:one_blow"], **k)
+BEFORE = ["!done:one_blow"]
+
+level = {
+    "id": "rw_sleeping_asura", "name": "The Sleeping Asura", "chapter": -1, "gift": "varuna", "grown": {"varuna": 3}, "realm": "cursed", "seed": 71, "scatter_hills": False,
+    "intro": "", "goal": "Follow the tracks", "source": "Valmiki's Ramayana, Kishkindha Kanda 48. The blow that hits Laghu is ours", "mix": False,
+    "land": {"middle": [0, 56], "half": [40, 78]}, "start": [0, 2],
+    "trail": [],
+    "sky": {"time": "evening", "weather": "clear"},
+    "plants": [{"mix": "clear", "all": True}],
+    "extras": [
+        {"do": "ravine", "id": "ravine", "line": [[0, -4, 8], [-1, 14, 9], [1, 34, 8.5], [0, 48, 13.5], [0, 62, 9], [0, 68, 14], [0, 92, 23.5]], "prints": prints, "pits": pits,
+         "torn": [[-6.0, 20, 70, 1.15, 1], [5.6, 33, -120, 1.0, 3], [-7.4, 38, 20, 1.2, 5], [8.8, 54, -30, 1.1, 2], [-9.6, 57, 140, 1.25, 4], [-4.0, 63.5, 80, 1.0, 6]]},
+        {"do": "sleeper", "id": "sleeper", "at": HILL, "mouth": "wakes"},
+    ],
+    "views": [low(28, 38, when=BEFORE), wall(80, 14), wall(100, 8)],
+    "lamps": [{"id": "mouth", "name": "The Mouth of the Ravine", "at": [-6, 4], "wake": [-4.4, 4]}, {"id": "before", "name": "The Breathing Hills", "at": [6.4, 61], "wake": [5, 60]}],
+    "limits": [{"off": ["trees"], "why": "The dead branches snap off in his hands"}],
+    "keeps": [{"id": "shoulder", "at": at(3, 9)}, {"id": "flank", "at": at(3, 19)}, {"id": "head", "at": at(0, 34)}],
+    "tasks": [
+        {"type": "fight", "id": "feeders", "title": "The Tracks", "goal": "Drive them out of the footprints", "area": [0, 49, 12], "entry": [0, 36], "main": True, "guards":
+            [{"kind": "ghoul", "at": p} for p in ([-5, 46.3], [-3.9, 47], [3.4, 49.2], [4.4, 50], [-1.2, 53.2], [-0.4, 54])] + [{"kind": "stalker", "at": [6, 55]}]},
+        {"type": "reach", "id": "shoulder_step", "title": "The Breathing Hills", "goal": "Let it rain into the hollow while the hill breathes out, and climb onto the leaf", "area": at(-3, 8.5) + [5.5], "up": 4.5, "entry": at(-4, -4), "after": "feeders", "main": True},
+        {"type": "reach", "id": "flank_step", "title": "Hang Still", "goal": "Wake the dead roots and climb. When the hill holds its breath, hang still", "area": at(3, 19) + [5], "up": 10, "entry": at(-2, 9), "after": "shoulder_step", "main": True},
+        {"type": "reach", "id": "hand_step", "title": "The Open Hand", "goal": "Keep the rain over the hand in the gap until it is full", "area": at(0, 34.2) + [3], "up": 10, "entry": at(2, 20), "after": "flank_step", "main": True},
+    ],
+}
+story = {"about": "The Sleeping Asura", "films": {}, "cast": {}, "talks": [], "barks": []}
+write(level, story)

@@ -116,3 +116,54 @@ static func make(q: Dictionary) -> SliceExtra:
 	x.id = x.d.id
 	x.name = "Extra_%s_%s" % [q.do, x.id]
 	return x
+
+
+## A piece of ground that an extra lays itself: rows of points, `wide` in a row, with the land's own material.
+static func sheet(on: SliceLevel, pos: PackedVector3Array, col: PackedColorArray, uv: PackedVector2Array, wide: int, mat: Material, breath := PackedVector3Array()) -> MeshInstance3D:
+	var deep := pos.size() / wide
+	var idx := PackedInt32Array()
+	for j in deep - 1:
+		for i in wide - 1:
+			var a := j * wide + i
+			idx.append_array([a, a + 1, a + wide + 1, a, a + wide + 1, a + wide])
+	var tan := PackedFloat32Array()
+	for i in pos.size():
+		tan.append_array([1.0, 0.0, 0.0, 1.0])
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = pos
+	arr[Mesh.ARRAY_NORMAL] = _normals(pos, wide)
+	arr[Mesh.ARRAY_TANGENT] = tan
+	arr[Mesh.ARRAY_COLOR] = col
+	arr[Mesh.ARRAY_TEX_UV] = uv
+	arr[Mesh.ARRAY_INDEX] = idx
+	var mesh := ArrayMesh.new()
+	var shapes := []
+	if not breath.is_empty(): # a second shape it can swell into (set_blend_shape_value)
+		mesh.add_blend_shape("breath")
+		mesh.blend_shape_mode = Mesh.BLEND_SHAPE_MODE_NORMALIZED
+		var other := []
+		other.resize(3)
+		other[Mesh.ARRAY_VERTEX] = breath
+		other[Mesh.ARRAY_NORMAL] = _normals(breath, wide)
+		other[Mesh.ARRAY_TANGENT] = tan
+		shapes = [other]
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, shapes)
+	var n := MeshInstance3D.new()
+	n.mesh = mesh
+	n.material_override = mat
+	n.set_meta("dressed", true)
+	on.add_child(n)
+	return n
+
+
+static func _normals(pos: PackedVector3Array, wide: int) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	out.resize(pos.size())
+	var deep := pos.size() / wide
+	for j in deep:
+		for i in wide:
+			var x := pos[j * wide + mini(i + 1, wide - 1)] - pos[j * wide + maxi(i - 1, 0)]
+			var z := pos[mini(j + 1, deep - 1) * wide + i] - pos[maxi(j - 1, 0) * wide + i]
+			out[j * wide + i] = z.cross(x).normalized()
+	return out
