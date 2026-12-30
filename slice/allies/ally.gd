@@ -18,7 +18,7 @@ const KINDS := {
 			"down": ["My leg! Go on, I will manage."], "up": ["Thank you. I am all right.", "Back on my feet!"], "behind": ["Behind you!", "Angada, your back!"],
 			"hush": ["One is quieter than two. I will keep watch here."], "smoke": ["The smoke shuts me out! Hold on, Angada!"], "won": ["They will not come back here."]}},
 	"laghu": {"title": "Laghu", "look": "runner", "tall": 1.55, "holds": "sling", "far": true, "hp": 65.0, "dmg": 0.6, "reach": 12.0, "every": 2.3, "speed": 6.1,
-		"blows": ["k1"], "idle": "Idle", "run": "Jog_Fwd", "call": "volley", "again": 10.0, "feat": "three quick stones",
+		"blows": ["k1"], "ready": "Sword_Idle", "idle": "Idle", "run": "Jog_Fwd", "call": "volley", "again": 10.0, "feat": "three quick stones",
 		"says": {"join": ["I never miss. Almost never."], "wait": ["Here? All right."], "come": ["Right behind you!"], "call": ["Watch this!", "One, two, three!"],
 			"down": ["Ow! I am hit!"], "up": ["That was nothing.", "Do not tell my sister."], "behind": ["Prince, behind you!", "Look out!"],
 			"hush": ["I will be quiet as a leaf. Over here."], "smoke": ["I cannot see you! Angada!"], "won": ["Did you see that throw?"]}},
@@ -442,7 +442,7 @@ func _shoot_from_afar(to: Vector3, far: float, dt: float) -> void:
 			_strike()
 	else:
 		_face(to, dt, 9.0)
-		play_clip(k.idle, 0.2)
+		play_clip(k.get("ready", k.idle) if manner != "" else k.idle, 0.2)
 		if _cd <= 0.0:
 			_strike()
 

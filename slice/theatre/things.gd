@@ -1,0 +1,264 @@
+class_name SliceStageThings
+extends RefCounted
+## What the people in the story's scenes hand to each other and stand beside, made for a close camera:
+##   golden_bundle (Sita's scarf with the knot tied)   golden_cloth (the same, open, with her jewels on it)   garland (Vali's, as it lies on his chest; garland_slim: on Sugriva's)
+##   garland_held (over two hands)   shaft (Rama's arrow, stuck fast; its end looks to +z)   seal (Shuka's)   leaning_rock   hiding_rock   bones (Dundubhi)   sala (one of the seven)   watch_tree
+## In a scene's cast: {"look": "thing:garland"}.
+
+const GOLD := Color(0.95, 0.66, 0.20)
+
+static var _mats := {}
+
+
+static func make(kind: String) -> Node3D:
+	var n := Node3D.new()
+	match kind:
+		"golden_bundle": _bundle(n)
+		"golden_cloth": _cloth(n)
+		"garland": _garland(n, false)
+		"garland_slim": _garland(n, false, [0.265, 0.205, 0.245, 0.255, 0.20, 0.19], 0.145, -0.14)
+		"garland_held": _garland(n, true)
+		"shaft": _shaft(n)
+		"seal": _seal(n)
+		"leaning_rock": _rocks(n, [[0.0, 0.0, -0.62, 1.05, 1.55, 0.62], [0.95, 0.0, -0.75, 0.6, 0.8, 0.55], [-0.9, 0.0, -0.7, 0.55, 0.6, 0.5]], 3)
+		"hiding_rock": _rocks(n, [[0.0, 0.0, 0.0, 1.3, 1.25, 0.6], [1.35, 0.0, -0.1, 0.75, 0.8, 0.55], [-1.3, 0.0, 0.05, 0.6, 0.6, 0.5]], 8)
+		"bones": _bones(n)
+		"sala": _sala(n)
+		"watch_tree": _watch_tree(n)
+	return n
+
+
+static func _mat(c: Color, rough := 0.85, metal := 0.0) -> StandardMaterial3D:
+	var key := "%s %.2f %.2f" % [c.to_html(), rough, metal]
+	if not _mats.has(key):
+		_mats[key] = SliceArsenal._mat(c, rough, metal)
+	return _mats[key]
+
+
+## Flat planes, as everything beside these people has.
+static func _facets(n: Node3D, tris: PackedVector3Array, m: Material, tints := PackedColorArray()) -> MeshInstance3D:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in range(0, tris.size(), 3):
+		var nn := (tris[i + 2] - tris[i]).cross(tris[i + 1] - tris[i]).normalized()
+		for k in 3:
+			st.set_normal(nn)
+			if not tints.is_empty():
+				st.set_color(tints[i / 3])
+			st.add_vertex(tris[i + k])
+	var o := MeshInstance3D.new()
+	o.mesh = st.commit()
+	o.material_override = m
+	o.set_meta("dressed", true)
+	n.add_child(o)
+	return o
+
+
+## A body from rings of points: rows[i] = [centre, radius across, radius deep], pushed about a little.
+static func _body(n: Node3D, rows: Array, sides: int, rough_: float, seed_: int, m: Material) -> MeshInstance3D:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_
+	var at := []
+	for r in rows:
+		var ring := []
+		for i in sides:
+			var a := TAU * i / sides
+			var k := 1.0 + rng.randf_range(-rough_, rough_)
+			ring.append((r[0] as Vector3) + Vector3(sin(a) * float(r[1]) * k, rng.randf_range(-rough_, rough_) * float(r[1]) * 0.4, cos(a) * float(r[2]) * k))
+		at.append(ring)
+	var t := PackedVector3Array()
+	for j in at.size() - 1:
+		for i in sides:
+			var a: Vector3 = at[j][i]
+			var b: Vector3 = at[j][(i + 1) % sides]
+			var c: Vector3 = at[j + 1][i]
+			var e: Vector3 = at[j + 1][(i + 1) % sides]
+			t.append_array([a, c, b, b, c, e])
+	for i in sides: # both ends closed
+		t.append_array([rows[0][0], at[0][i], at[0][(i + 1) % sides]])
+		t.append_array([rows[-1][0], at[-1][(i + 1) % sides], at[-1][i]])
+	return _facets(n, t, m)
+
+
+static func _rod(n: Node3D, a: Vector3, b: Vector3, ra: float, rb: float, m: Material, sides := 6) -> void:
+	var c := CylinderMesh.new()
+	c.bottom_radius = ra
+	c.top_radius = rb
+	c.height = a.distance_to(b)
+	c.radial_segments = sides
+	c.rings = 1
+	var o := MeshInstance3D.new()
+	o.mesh = c
+	o.material_override = m
+	o.set_meta("dressed", true)
+	n.add_child(o)
+	var y := (b - a).normalized()
+	var x := y.cross(Vector3.BACK if absf(y.z) < 0.9 else Vector3.RIGHT).normalized()
+	o.transform = Transform3D(Basis(x, y, x.cross(y)), (a + b) * 0.5)
+
+
+static func _gem(n: Node3D, at: Vector3, size: float, c: Color, flat := 1.0) -> void:
+	var s := SphereMesh.new()
+	s.radius = size
+	s.height = size * 2.0 * flat
+	s.radial_segments = 8
+	s.rings = 4
+	var o := MeshInstance3D.new()
+	o.mesh = s
+	o.material_override = _mat(c, 0.25, 0.85 if c == GOLD else 0.1)
+	o.set_meta("dressed", true)
+	o.position = at
+	n.add_child(o)
+
+
+static func _bundle(n: Node3D) -> void:
+	var m := _mat(Color(0.93, 0.62, 0.15), 0.55, 0.25)
+	_body(n, [[Vector3(0, -0.055, 0), 0.05, 0.045], [Vector3(0, -0.04, 0), 0.105, 0.085], [Vector3(0, 0.005, 0), 0.125, 0.10], [Vector3(0, 0.05, 0), 0.09, 0.075], [Vector3(0, 0.075, 0), 0.03, 0.03], [Vector3(0, 0.09, 0), 0.026, 0.026]], 9, 0.10, 4, m)
+	for s in [-1.0, 1.0]: # the two ends of the knot
+		_body(n, [[Vector3(0, 0.085, 0), 0.022, 0.018], [Vector3(s * 0.05, 0.115, 0.01), 0.030, 0.012], [Vector3(s * 0.11, 0.09, 0.03), 0.040, 0.008]], 5, 0.12, 6, m)
+
+
+static func _cloth(n: Node3D) -> void:
+	var m := _mat(Color(0.93, 0.62, 0.15), 0.55, 0.25).duplicate() as StandardMaterial3D
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var t := PackedVector3Array()
+	var p := func(i: int, j: int) -> Vector3: # it lies in two hands and hangs down over them
+		var x := (i - 4) * 0.062
+		var z := (j - 3) * 0.056
+		var out := maxf(absf(x) - 0.13, 0.0)
+		var down := maxf(absf(z) - 0.09, 0.0)
+		return Vector3(x - signf(x) * out * 0.55, 0.012 - out * 1.35 - down * 1.5 + 0.010 * sin(i * 2.1 + j * 1.3), z - signf(z) * down * 0.5)
+	for i in 8:
+		for j in 6:
+			t.append_array([p.call(i, j), p.call(i + 1, j), p.call(i, j + 1), p.call(i + 1, j), p.call(i + 1, j + 1), p.call(i, j + 1)])
+	_facets(n, t, m)
+	for q in [[-0.05, 0.02, 0.036], [0.045, -0.015, 0.040], [0.0, 0.045, 0.030]]: # bracelets and anklets
+		var r := TorusMesh.new()
+		r.inner_radius = float(q[2]) - 0.006
+		r.outer_radius = float(q[2]) + 0.003
+		r.rings = 14
+		r.ring_segments = 6
+		var o := MeshInstance3D.new()
+		o.mesh = r
+		o.material_override = _mat(GOLD, 0.22, 0.9)
+		o.set_meta("dressed", true)
+		o.position = Vector3(q[0], 0.024, q[1])
+		o.rotation = Vector3(0.25 * signf(q[0]), 0, 0.2)
+		n.add_child(o)
+	for q in [[0.09, 0.03, Color(0.75, 0.04, 0.10)], [-0.09, -0.03, Color(0.10, 0.50, 0.30)], [0.01, -0.05, Color(0.92, 0.95, 1.0)], [-0.01, 0.01, Color(0.75, 0.04, 0.10)]]:
+		_gem(n, Vector3(q[0], 0.026, q[1]), 0.011, q[2])
+
+
+## Indra's gift to Vali: golden lotuses on a chain, to the middle of his body.
+## front: how far his chest stands out before the joint of the neck, at every 10 cm down from it; wide: over the shoulders; nape: behind.
+static func _garland(n: Node3D, held: bool, front_: Array = [0.285, 0.265, 0.295, 0.295, 0.285, 0.25], wide := 0.185, nape := -0.19) -> void:
+	var many := 34
+	for i in many:
+		var a := TAU * i / many
+		var at: Vector3
+		if held: # the loop hangs over two hands, one side a little lower than the other
+			var u := cos(a)
+			var front := sin(a) >= 0.0
+			at = Vector3(0.125 * u, -(0.44 if front else 0.36) * (1.0 - pow(absf(u), 2.4)), (0.035 if front else -0.03))
+		else:
+			var f := (1.0 + cos(a)) * 0.5 # 1 in front, 0 at the nape of his neck
+			var y := lerpf(0.05, 0.10, f / 0.22) if f < 0.22 else 0.10 - 0.52 * pow((f - 0.22) / 0.78, 1.1)
+			var d := clampf(-y * 10.0, 0.0, 4.99)
+			var z := lerpf(front_[int(d)], front_[int(d) + 1], d - int(d))
+			at = Vector3(wide * sin(a) * (1.0 + 0.2 * f), y, lerpf(nape, 0.02, f / 0.22) if f < 0.22 else lerpf(0.02, z, smoothstep(0.22, 0.42, f)))
+		if i % 2 == 0:
+			_gem(n, at, 0.026, GOLD, 0.55)
+			for k in 5:
+				var b := TAU * k / 5
+				_gem(n, at + Vector3(cos(b), sin(b), 0.12) * 0.021, 0.012, GOLD, 0.8)
+			if i % 6 == 0:
+				_gem(n, at + Vector3(0, 0, 0.017 if at.z > 0 else -0.017), 0.009, Color(0.75, 0.04, 0.10))
+		else:
+			_gem(n, at, 0.015, GOLD)
+
+
+static func _shaft(n: Node3D) -> void:
+	var gold := _mat(GOLD, 0.25, 0.9)
+	_rod(n, Vector3(0, 0, -0.05), Vector3(0, 0, 0.56), 0.0085, 0.0085, _mat(Color(0.55, 0.16, 0.10), 0.6))
+	_rod(n, Vector3(0, 0, 0.0), Vector3(0, 0, 0.03), 0.013, 0.011, gold)
+	_rod(n, Vector3(0, 0, 0.54), Vector3(0, 0, 0.575), 0.011, 0.011, gold)
+	var white := _mat(Color(0.93, 0.90, 0.82), 0.8).duplicate() as StandardMaterial3D
+	white.cull_mode = BaseMaterial3D.CULL_DISABLED
+	for i in 3:
+		var u := Basis(Vector3.BACK, TAU * i / 3) * Vector3.UP
+		_facets(n, PackedVector3Array([Vector3(0, 0, 0.38), Vector3(0, 0, 0.53), u * 0.045 + Vector3(0, 0, 0.53), Vector3(0, 0, 0.38), u * 0.045 + Vector3(0, 0, 0.53), u * 0.030 + Vector3(0, 0, 0.42)]), white)
+
+
+static func _seal(n: Node3D) -> void:
+	_body(n, [[Vector3(0, 0.0, 0), 0.034, 0.034], [Vector3(0, 0.016, 0), 0.036, 0.036], [Vector3(0, 0.020, 0), 0.026, 0.026]], 10, 0.02, 2, _mat(Color(0.30, 0.30, 0.32), 0.35, 0.8))
+	_gem(n, Vector3(0, 0.022, 0), 0.012, Color(0.15, 0.55, 0.20), 0.6)
+
+
+static func _rocks(n: Node3D, list: Array, seed_: int) -> void:
+	var m := _mat(Color(0.47, 0.44, 0.40), 0.95)
+	for i in list.size():
+		var q: Array = list[i]
+		var o := Vector3(q[0], q[1], q[2])
+		var h: float = q[4]
+		_body(n, [[o + Vector3(0, -0.25, 0), q[3], q[5]], [o + Vector3(0, h * 0.30, 0), float(q[3]) * 1.02, float(q[5]) * 0.98], [o + Vector3(0, h * 0.68, -0.03), float(q[3]) * 0.86, float(q[5]) * 0.84], [o + Vector3(0, h * 0.94, -0.06), float(q[3]) * 0.55, float(q[5]) * 0.60], [o + Vector3(0, h, -0.06), float(q[3]) * 0.25, float(q[5]) * 0.28]], 9, 0.11, seed_ + i * 5, m)
+
+
+## The buffalo demon Dundubhi, as the years have left him: ribs like a boat, a horned skull.
+static func _bones(n: Node3D) -> void:
+	var m := _mat(Color(0.80, 0.75, 0.63), 0.9)
+	for i in 13: # the back
+		var z := -2.4 + i * 0.40
+		var y := 1.05 + 0.50 * sin(PI * i / 12.0)
+		_body(n, [[Vector3(0, y - 0.13, z), 0.15, 0.13], [Vector3(0, y + 0.06, z), 0.17, 0.14], [Vector3(0, y + 0.34, z - 0.06), 0.05, 0.07]], 6, 0.10, i, m)
+		if i > 2 and i < 11: # and the ribs
+			var big := sin(PI * (i - 1) / 11.0)
+			for s in [-1.0, 1.0]:
+				var last := Vector3(s * 0.12, y, z)
+				for k in 5:
+					var a := PI * 0.5 - (k + 1) * 0.52
+					var next := Vector3(s * (0.25 + 0.85 * big * cos(a * 0.92)), maxf(y - 0.05 - (1.0 - sin(a)) * 0.72 * big - 0.05 * k, 0.03), z + 0.05 * k)
+					_rod(n, last, next, 0.075 - k * 0.009, 0.066 - k * 0.009, m)
+					last = next
+	var skull := Node3D.new()
+	n.add_child(skull)
+	skull.position = Vector3(0.1, 0.5, 3.0)
+	skull.rotation = Vector3(0.35, 0.2, 0.12)
+	_body(skull, [[Vector3(0, 0.0, 0.95), 0.20, 0.12], [Vector3(0, 0.05, 0.70), 0.24, 0.20], [Vector3(0, 0.14, 0.2), 0.33, 0.28], [Vector3(0, 0.24, -0.15), 0.46, 0.34], [Vector3(0, 0.22, -0.42), 0.30, 0.22]], 8, 0.05, 9, m)
+	for s in [-1.0, 1.0]:
+		var last := Vector3(s * 0.38, 0.32, -0.15)
+		for q in [[0.85, 0.36, -0.30], [1.20, 0.62, -0.25], [1.25, 1.02, -0.05]]:
+			var next := Vector3(s * q[0], q[1], q[2])
+			_rod(skull, last, next, 0.13 - last.length() * 0.055, 0.13 - next.length() * 0.055, m, 7)
+			last = next
+
+
+## A great sala tree: straight as a pillar, its crown far up.
+static func _sala(n: Node3D) -> void:
+	_body(n, [[Vector3(0, -0.3, 0), 0.95, 0.95], [Vector3(0, 0.5, 0), 0.62, 0.62], [Vector3(0, 4.0, 0), 0.50, 0.50], [Vector3(0.1, 9.0, 0), 0.36, 0.36], [Vector3(0.1, 12.5, 0), 0.15, 0.15]], 9, 0.06, 5, _mat(Color(0.36, 0.25, 0.17), 0.95))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 12
+	for i in 11:
+		var a := rng.randf() * TAU
+		var r := rng.randf_range(0.5, 2.0)
+		var o := Vector3(cos(a) * r, rng.randf_range(8.0, 13.0), sin(a) * r)
+		var w := rng.randf_range(1.2, 1.9)
+		_body(n, [[o + Vector3(0, -w * 0.45, 0), w * 0.5, w * 0.5], [o, w, w], [o + Vector3(0, w * 0.5, 0), w * 0.75, w * 0.75], [o + Vector3(0, w * 0.8, 0), w * 0.2, w * 0.2]], 7, 0.16, i, _mat(Color(0.20, 0.40, 0.13).lightened(rng.randf() * 0.14), 0.9))
+
+
+## Laghu's tree: a trunk and one broad bough at 5 metres, with leaves above and behind.
+static func _watch_tree(n: Node3D) -> void:
+	var bark := _mat(Color(0.33, 0.23, 0.16), 0.95)
+	_body(n, [[Vector3(0, -0.4, -0.9), 1.0, 1.0], [Vector3(0, 1.0, -0.9), 0.66, 0.66], [Vector3(0, 5.0, -0.9), 0.50, 0.50], [Vector3(-0.2, 10.0, -1.0), 0.32, 0.32]], 9, 0.08, 7, bark)
+	var last := Vector3(0, 4.55, -0.9)
+	for q in [[0.05, 4.72, 0.0], [0.1, 4.80, 1.0], [0.3, 5.0, 2.4], [0.4, 5.4, 3.8]]:
+		var next := Vector3(q[0], q[1], q[2])
+		_rod(n, last, next, 0.30 - 0.055 * maxf(last.z, 0.0), 0.30 - 0.055 * maxf(next.z, 0.0), bark, 8)
+		last = next
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 21
+	for i in 16:
+		var o := Vector3(rng.randf_range(-2.6, 2.6), rng.randf_range(7.6, 10.5), rng.randf_range(-3.2, 1.2))
+		if i < 4:
+			o = [Vector3(0.5, 5.7, 4.2), Vector3(-0.4, 5.9, 3.9), Vector3(-2.0, 5.4, -2.2), Vector3(2.0, 6.2, -2.4)][i]
+		var w := rng.randf_range(0.8, 1.4) * (0.6 if i < 4 else 1.0)
+		_body(n, [[o + Vector3(0, -w * 0.45, 0), w * 0.5, w * 0.5], [o, w, w], [o + Vector3(0, w * 0.5, 0), w * 0.75, w * 0.75], [o + Vector3(0, w * 0.8, 0), w * 0.2, w * 0.2]], 7, 0.18, i, _mat(Color(0.24, 0.42, 0.13).lightened(rng.randf() * 0.12), 0.9))
