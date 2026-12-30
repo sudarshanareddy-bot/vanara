@@ -2,7 +2,13 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
-## Not yet in a build: meditation with the Om (branch `claude/project-thread-m5bau5`)
+## 0.55.0 "First Feel 4", 30 December: the joined build after Reddy's third play
+Joined on `claude/project-thread-olkydo` from First Feel 3 (957788ab), each with its own entry below or in its branch's notes:
+- the remade bodies, 69 people and both bows (`mrpd9g` a241c90); Rama, Lakshmana and Rama as king keep First Feel 3's bodies.
+- soft, moving leaves (`13pbbw` 8bb8f8ae); meditation with the Om (`m5bau5` 25bec32); The Hall of Two Doors made clear (`7c2t4a` cba6b2e); dark nights with firelight and shadows (`l0tbwy` cae605b).
+- HOW-TO-PLAY.txt: meditation and a short "New in First Feel 4".
+
+## In 0.55.0: meditation with the Om (branch `claude/project-thread-m5bau5`)
 Reddy: focus builds by meditation and heals him; "just an animated icon over his head", torso size, its light on the surroundings.
 - ONE PIECE for every level: `devotion/meditation.gd` (`lv.devotion.calm`). Hold the medicine button (`s_heal`): he sits cross-legged. Quiet: lotus +10 and health +12 a second. Enemies near: only the focus he has becomes health (1.25 focus for 1 health), from 5 focus up; a blow ends it; whole again, he gets up by himself. Numbers at the top of the file.
 - THE OM: `devotion/om_sign.gd`, drawn by `tools/make_om.py` from the Om of the game's font Eczar as carved gold. Faces the camera always (never mirrored), never on the ground, brighter as the lotus fills, with a warm light on him and the land.
@@ -12,7 +18,7 @@ Reddy: focus builds by meditation and heals him; "just an animated icon over his
 - After the coordinator's look: bolder strokes; the light is a sixth by day and full at night and in caves (sky value "night"); the camera comes nearer and lower while he sits (`level.om_view`); his weapon lies farther from his knee (`arsenal.gd` lay_down). The model has no eyelids: his head is lowered. The Bhakti step "The Name" reads "Stillness" before chapter 8; lore notes that name Rama open from chapter 2.
 - Checks: `tools/check.sh bhakti save fight`. Films: `--slice-bhakti scene=om,omnight quick`.
 
-## After 0.54.0: dark nights, firelight and shadows (branch `claude/project-thread-l0tbwy`)
+## In 0.55.0: dark nights, firelight and shadows (branch `claude/project-thread-l0tbwy`)
 Reddy, 30 Dec, playing First Feel 3: "the night needs to be much darker and there should be fire and shadows ray traced".
 - NIGHT is about four times darker (`skies.json`, "night"): moon 1.45 to 0.42, sky light 1.4 to 0.42, the haze nearly black, Angada's own glow 2.2 to 1.3. The moon on the edges of people (`weather.gd` EDGE) stays. Other hours are unchanged.
 - FIRE is the light of the night (`flicker_light.gd`): every flame turns orange-gold at night, shines more than twice as bright and 85% farther. The nearest fires to Angada throw soft shadows, and the light wanders with the flame so the shadows move; they fade in and out, never pop (`weather.gd` `_shade_fires`).
