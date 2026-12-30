@@ -53,6 +53,8 @@ func _ready() -> void:
 
 
 func _alone() -> void: # nobody else in the picture
+	if _one in ["words", "helped"]:
+		return
 	for v in lv.find_children("*", "Node3D", true, false):
 		if v is SliceVanara:
 			v.visible = false
@@ -347,6 +349,45 @@ func _soles() -> void:
 			await _hold(Vector3.ZERO, 0.7)
 		print("SOLES %s at %s: %s, tipped %s" % [q, h.position, soles._off, soles._tip])
 		await _hold(Vector3(0, 0, 1), 0.5)
+
+
+## Three foes come at him and at whoever stands there for the first talk: do they help? (with "game")
+func _helped() -> void:
+	every = 16
+	lv.hud.show()
+	await _hold(Vector3.ZERO, 4.0)
+	for i in 3:
+		var d := lv._spawn("grunt", lv.hero.position + Vector3(4.0 + i * 1.5, 0, 3.0 - i * 2.0), "film", false)
+		d.visible = true
+		d.state = "chase"
+	for i in 8:
+		await _hold(Vector3.ZERO, 1.0)
+	for d in lv.demons:
+		if is_instance_valid(d):
+			print("HELPED foe life ", d.hp, " of ", d.max_hp)
+
+
+## Somebody says a line while he plays on: do the words stand over his head? (with "game")
+func _words() -> void:
+	every = 14
+	lv.hud.show()
+	await _hold(Vector3.ZERO, 3.5)
+	for who: String in lv.story._cast:
+		var fig: Node3D = lv.story.fig_of(who)
+		if not is_instance_valid(fig) or not fig.is_visible_in_tree():
+			continue
+		h.position = fig.position + Vector3(2.5, 0.2, -2.0)
+		h.mover.pos = h.position
+		await _hold(Vector3.ZERO, 1.2)
+		lv.story._say(who, "Keep behind me, prince. I can hear them among the trees.", 4.0)
+		every = 1
+		n = 0
+		await _hold(Vector3.ZERO, 0.25)
+		every = 14
+		print("WORDS ", who)
+		await _hold(Vector3.ZERO, 1.2)
+		await _hold(Vector3(1, 0, 0), 0.6) # he goes away: over the head as long as it is seen, then at the top
+		return
 
 
 ## The first talk of the level: do they look each other in the face?
