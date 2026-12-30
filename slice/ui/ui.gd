@@ -455,7 +455,7 @@ static var _icons := {}
 
 static func icon(what: String) -> Texture2D:
 	if not _icons.has(what): # kept: what is drawn must outlive the drawing
-		_icons[what] = load("res://slice/ui/icons/%s.svg" % what)
+		_icons[what] = load("res://slice/ui/icons/%s.svg" % ("hands" if what == "fists" else what))
 	return _icons[what]
 
 

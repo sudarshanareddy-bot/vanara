@@ -1,0 +1,236 @@
+{
+ "about": "Fire in the Sacred Grove, second part. Words: /mnt/project-files/script/new/chapters-1-2.md",
+ "cast": {
+  "chapala": [
+   {
+    "when": [
+     "done:tree",
+     "!said:meet"
+    ],
+    "at": [
+     1.6,
+     2.4
+    ],
+    "yaw": 205,
+    "there": true
+   },
+   {
+    "when": [
+     "done:rows",
+     "!done:watchers"
+    ],
+    "at": [
+     -28.5,
+     112
+    ],
+    "yaw": 60
+   },
+   {
+    "when": [
+     "done:watchers",
+     "!done:back"
+    ],
+    "at": [
+     -18.4,
+     103
+    ],
+    "yaw": 290
+   },
+   {
+    "when": [
+     "done:gate",
+     "!said:gate"
+    ],
+    "at": [
+     -2.4,
+     169.5
+    ],
+    "yaw": 190
+   },
+   {
+    "when": [
+     "camp:boss",
+     "!said:seal"
+    ],
+    "at": [
+     -2.6,
+     190
+    ],
+    "yaw": 40
+   }
+  ],
+  "laghu": [
+   {
+    "when": [
+     "done:watchers",
+     "!done:back"
+    ],
+    "at": [
+     -24,
+     109
+    ],
+    "yaw": 160
+   }
+  ]
+ },
+ "talks": [
+  {
+   "id": "meet",
+   "who": "chapala",
+   "when": [
+    "done:tree",
+    "!said:meet"
+   ],
+   "lines": [
+    [
+     "chapala",
+     "You came alone? I asked for soldiers."
+    ],
+    [
+     "angada",
+     "They're on their way. I'm faster. What happened here?"
+    ],
+    [
+     "chapala",
+     "Rakshasas came over the border this morning. They set fire to the grove, and they killed everybody they met on this road."
+    ],
+    [
+     "angada",
+     "Ravana's people? That can't be right. He's my father's friend."
+    ],
+    [
+     "chapala",
+     "Then your father's friend is burning down our forest. And three of my scouts are missing. One of them is Laghu."
+    ],
+    [
+     "angada",
+     "Your little brother? What was he doing out here?"
+    ],
+    [
+     "chapala",
+     "He wants to be a scout like me. I told him he could keep watch for one night. I thought nothing ever happens out here."
+    ],
+    [
+     "angada",
+     "We'll find him. Where did you see him last?"
+    ],
+    [
+     "chapala",
+     "West of the old shrine."
+    ]
+   ]
+  },
+  {
+   "id": "wall",
+   "who": "chapala",
+   "when": [
+    "done:rows",
+    "!said:wall"
+   ],
+   "lines": [
+    [
+     "chapala",
+     "They're behind that wall, all three of them. I counted eight guards."
+    ],
+    [
+     "angada",
+     "I can fight eight."
+    ],
+    [
+     "chapala",
+     "I know you can. But if they see you coming, they'll kill the boys first."
+    ],
+    [
+     "angada",
+     "Then I won't let them see me. Stay here."
+    ],
+    [
+     "chapala",
+     "If I hear Laghu scream, I'm coming in."
+    ]
+   ]
+  },
+  {
+   "id": "gate",
+   "who": "chapala",
+   "when": [
+    "done:gate",
+    "!said:gate"
+   ],
+   "lines": [
+    [
+     "chapala",
+     "The one who leads them is behind this gate. His name is Vikata. I threw my spear at him, and it went through him as if he were smoke."
+    ],
+    [
+     "angada",
+     "Then how do I hurt him?"
+    ],
+    [
+     "chapala",
+     "Wait until he swings his axe. He has to be solid for that. Hit him then."
+    ]
+   ]
+  },
+  {
+   "id": "seal",
+   "who": "chapala",
+   "when": [
+    "camp:boss",
+    "!said:seal"
+   ],
+   "lines": [
+    [
+     "chapala",
+     "That's the mark of Shuka. He's Ravana's spy."
+    ],
+    [
+     "angada",
+     "So Ravana did send them."
+    ],
+    [
+     "chapala",
+     "What are you going to tell the king?"
+    ],
+    [
+     "angada",
+     "The truth. He'll know what to do. He always does."
+    ]
+   ]
+  }
+ ],
+ "barks": [
+  {
+   "id": "b_vikata",
+   "when": [
+    "stage:boss"
+   ],
+   "who": "vikata",
+   "says": "You're Vali's boy. Does your father know you're out here?",
+   "now": true
+  },
+  {
+   "id": "b_kneels",
+   "when": [
+    "camp:boss"
+   ],
+   "who": "vikata",
+   "says": "Go home, boy. Ask your father what kind of friends he has.",
+   "now": true
+  }
+ ],
+ "earned": [
+  {
+   "card": "shuka",
+   "when": [
+    "said:seal"
+   ]
+  },
+  {
+   "card": "jewels",
+   "when": [
+    "done:tree"
+   ]
+  }
+ ]
+}
