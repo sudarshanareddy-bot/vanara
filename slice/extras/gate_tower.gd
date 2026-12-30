@@ -108,6 +108,10 @@ func _cracks(n: Node3D, w: float) -> void:
 		n.add_child(top)
 
 
+func offers() -> String:
+	return "gate tower" if ledges.any(func(l): return lv.hero.mover.grounded() and absf(lv.hero.position.y - l.y) < 0.3 and absf(position.x - l.u - lv.hero.position.x) < l.w) else ""
+
+
 ## Where one can stand: for the search robot.
 func steps() -> Array:
 	return ledges.map(func(l): return Vector3(position.x - l.u, l.y, position.z - OUT * 0.5))

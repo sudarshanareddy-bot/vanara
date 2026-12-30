@@ -50,6 +50,11 @@ func begin() -> void:
 	pass
 
 
+## What it gives him to do or to fear at this very moment ("race fire"), or "": for the time line (tools/check.sh pace:<level id>).
+func offers() -> String:
+	return ""
+
+
 ## Every frame while the game runs; not while the story speaks.
 func tick(_dt: float) -> void:
 	pass

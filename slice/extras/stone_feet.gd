@@ -2,7 +2,7 @@ extends SliceExtra
 ## Matanga's curse on Vali's son: on earth and bare rock stone creeps up his legs and makes them heavy. Trees, perches, carved
 ## stone and water carry him, and there it crumbles at once. A leap cracks a part of it, a blow that lands holds it where it
 ## is, a clean parry shakes all of it off. It only slows him: it never moves him, hurts him or holds him fast (Reddy, 30 December:
-## he was set back every few seconds and could not get anywhere; tools/check.sh thrown:<level id>). "until": facts that end it.
+## he was set back every few seconds and could not get anywhere; tools/check.sh thrown:<level id>). "until": facts that end it. "free": [[x, z, radius], ...] ground outside the curse.
 
 const FREE := 1.0 ## seconds before it weighs anything,
 const FULL := 6.0 ## and until it is at its worst
@@ -34,7 +34,7 @@ var _worn := false ## the grey lies on his body
 
 
 func first() -> Dictionary:
-	return {"until": [], "tells": "This ground turns him to stone. Trees and carved stone carry him"}
+	return {"until": [], "free": [], "tells": "This ground turns him to stone. Trees and carved stone carry him"}
 
 
 func begin() -> void:
@@ -44,6 +44,8 @@ func begin() -> void:
 
 func bites() -> bool:
 	if not d.until.is_empty() and lv.story.holds(d.until):
+		return false
+	if d.free.any(func(q): return Vector2(lv.hero.position.x - q[0], lv.hero.position.z - q[1]).length() < q[2]): # before the border
 		return false
 	if lv.extras.any(func(x): return x.has_method("carries") and x.carries(lv.hero.position)): # washed ground
 		return false

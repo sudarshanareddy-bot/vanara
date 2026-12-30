@@ -300,6 +300,19 @@ Trees are a road and a way of fighting that only a vanara has. Only where it sui
 - Example: The Forbidden Hill, the woodcutters. Six trees stand in the camp (extra `grove`, `"axes": ["cutters"]`). Sitting is safe for two seconds, then a brute comes and cuts his tree in four blows; it falls away from the axe, onto whoever stands there. So he lures them under it.
 - Perches: reach from the ground 5 m, from crown to crown 12 m, up to 9 m higher. Where a leap must not lead past a gate, no tree within 14 m of it (`tools/check.sh shut:`).
 
+### Pace: is something going on? (Reddy, 30 December: "Bored on forbidden hills")
+`tools/check.sh pace:<level id>` plays the level at Angada's real speed, fights with the real buttons and writes the time line, second by second, to /tmp/checks/pace:<level id>.log. It fails when one of these is broken:
+- Danger, or something he can already do, within 30 seconds.
+- Nothing empty for over 20 seconds: no foe, chase, puzzle, find, race or talk near him.
+- Something new at least every 2 minutes. No talk over 90 seconds.
+What it cannot play counts with a guess: write `"takes": seconds` on a puzzle's step and on `boss` (without it 60 and 120). An extra says what it offers with `offers()` ("race with the fire"), or it counts as empty. The robot fights faster than a person: a real player needs about half as long again. It does not say whether a thing is FUN. For that:
+- One idea at a time: shown, turned round, then used under pressure (The Forbidden Hill: ground that turns to stone, first while hunting, then in a camp, then while his trees are cut down).
+- A rule of the place is felt in his hands, never only told, and it never takes the hands away: slower, heavier, yes; put back, held, never. `tools/check.sh thrown:<level id>` must pass: nothing may move him unless he falls or dies.
+- What he likes best (treetops, drops from above) comes in the first two minutes and returns in another shape.
+- Step `chase` with `"rests"`: somebody runs a round under the trees and stops for breath; one drop from above ends it.
+- Step `fight` with `"late": true, "awake": true`: a second wave that comes for him at once. Extra `grove`: `"drops"` (a tree falls for all to see), `"when"` (its crowns are barred until then).
+- Every place he can fall into has a way up again.
+
 ### Gates and fights that cannot be passed by (`tall`, `when`, `slick`)
 - Gate and door: `"tall": 7` (a double jump rises 3.9 m; from 4 on it gives no hold and no tree grows near) and `"when": ["camp:bones"]`, facts that open it besides levers. `"keeps": [x, z]`: a place behind it, for the check.
 - `"slick": true` on a mount, or `"slick": [{"at", "to", "wide", "until": [facts]}]`: loose rock that breaks off in his hand. Ledges, trees and perches still hold. Show why (shale, polished stone, thorns). An extra can say it per place: `rock_holds(p)` -1 breaks, 1 holds in spite of all (a vine), 0 as always.

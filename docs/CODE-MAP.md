@@ -255,7 +255,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `small_sun.gd` 5: Surya's first step: a small sun he carries, or leaves behind, never both.
 - `stage_things.gd` 1: Things from the story's scenes (slice/theatre/things.gd) that also lie there in play; a scene brings its own, ...
 - `stepwell.gd` 10: A stepwell seen from the side: six floors down into the hill.
-- `stone_feet.gd` 2: Matanga's curse on Vali's son: on earth and bare rock stone creeps up his feet.
+- `stone_feet.gd` 4: Matanga's curse on Vali's son: on earth and bare rock stone creeps up his legs and makes them heavy.
 - `stone_gap.gd` 1: A gap in the test level: over it a raised stone stands level with its two banks, beside the last one, never ...
 - `stone_lotus.gd` 6: A lotus of stone on a tall stem.
 - `temple_door.gd` 3: A great double door of carved stone in a frame of pillars.
@@ -317,7 +317,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `alike.gd` 6: The step "alike": several look the same and one is real.
 - `bier.gd` 5: A king's pyre: sandalwood laid crosswise in even courses and, when it stands, he himself upon it, wrapped ...
 - `carry.gd` 15: The step "carry": lift things (E) and bring each to where it belongs.
-- `chase.gd` 8: The task "chase": somebody runs, and must be brought down before he is away.
+- `chase.gd` 9: The task "chase": somebody runs, and must be brought down before he is away.
 - `defend.gd` 6: The task "defend": keep a thing whole while waves of rakshasas come for it.
 - `escort.gd` 12: The task "escort": bring somebody safely along `path`.
 - `fight.gd` 1: The task "fight": drive every one of its guards out of the place.
@@ -401,6 +401,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `move_tests.gd` 11: Can he really go anywhere? Runs Angada's movement on its own, thousands of steps a second: every tree, every ...
 - `note_shots.gd` 2: Checks the note key and films its page: -- --slice-notes [shots] [level=<id>] Saves shots/slice/note.jpg
 - `ocean_tests.gd` 5: Saagara's three steps (slice/extras/ocean.gd) in the small test level: tools/check.sh ocean:test_ocean With a ...
+- `pace_tests.gd` 8: part=pace level=<id>: what happens, second by second? The walking robot goes the way at Angada's real pace, ...
 - `pad_tests.gd` 13: Plays with an Xbox controller: real button, trigger and stick events, one for every move, in every situation ...
 - `parts_tests.gd` 5: part=parts level=test_parts: the shared parts of the reworked levels, without a picture: the stage (2D), rock ...
 - `piece_shots.gd` 3: Looks at temple pieces one by one, on plain ground, with a man-sized post beside each.
@@ -436,6 +437,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `tale_tests.gd` 9: Checks of the story kit: files hold together, people come and go, talks can be had, left and interrupted, ...
 - `task_shots.gd` 8: Films The Mango Groves being played, task by task, through the real buttons.
 - `task_tests.gd` 8: The kinds of tasks, played through on The Mango Groves (part=tasks) in the order of its file.
+- `thrown_tests.gd` 3: part=thrown level=<id>: somebody careless plays: runs along the way on foot, strays off it, stops, jumps ...
 - `trap_shots.gd` 5: Films lifting, carrying, throwing and every trap, through the real buttons.
 - `trap_tests.gd` 18: Checks lifting, carrying, throwing, bodies, and every trap, through the real buttons.
 - `treewatch_tests.gd` 4: Checks how a camp behaves towards somebody in the trees (slice/treewatch.gd): part=treewatch.
