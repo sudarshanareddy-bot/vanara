@@ -5,9 +5,12 @@ extends RefCounted
 ## "keeps": [x, z] must hold him from that place while it is shut, and let him there once it is open.
 
 const UP := 3.9 ## a double jump
+const ONE := 2.1 ## where only one jump is given
+const POWERS := {"vishvakarma": [7.5, 14], "vayu": [5.0, 13], "garuda": [30.0, 40], "ocean": [5.0, 10], "ashvins": [3.9, 14], "varuna": [0.0, 8]} ## metres up and far that a power adds up to
 const FAR := 8
 var lv: SliceLevel
 var w: SliceWorld
+var gift: Array = [] ## what the power of this level adds, if it has one
 var tops := {} ## cell -> how high one stands there
 var hard := {} ## cell -> nothing holds there
 var bald := {} ## cell -> loose and steep: he slides off
@@ -20,6 +23,10 @@ static func run(t, level: SliceLevel) -> void:
 	me.w = level.world
 	var gates: Array = level.pieces.list.filter(func(p): return p.kind in ["gate", "door"]) if level.pieces else []
 	me._floating(t)
+	for g in level.gifts.have:
+		if POWERS.has(g):
+			me.gift = POWERS[g]
+			print("  with the power of %s: up to %.1f m high and %d m far" % [g, me.gift[0], me.gift[1]])
 	me._read(gates, true)
 	var shut := me._flood()
 	for m in level.plan.d.tasks:
@@ -31,8 +38,10 @@ static func run(t, level: SliceLevel) -> void:
 		if keeps.is_empty():
 			continue
 		t._check(not me._there(shut, keeps), "%s: nobody gets past it while it is shut" % g.id)
+	for q in level.plan.d.keeps: # places of a puzzle that nobody may reach before it is solved
+		t._check(not me._there(shut, q.at), "%s: cannot be passed by" % q.get("id", str(q.at)))
 	if t.fails > 0:
-		me._way(gates)
+		me._way(gates + level.plan.d.keeps.map(func(q): return {"id": q.get("id", ""), "d": {"keeps": q.at}}))
 	me._read([], false)
 	var open := me._flood()
 	for g in gates:
@@ -64,7 +73,10 @@ func _way(gates: Array) -> void:
 func _floating(t) -> void:
 	var up: Array = lv.pieces.list.filter(func(p): return p.d.get("up", 0.0) > 0.0 and p.has("box")).map(func(p): return p.box) if lv.pieces else []
 	var n := 0
+	var inner: Array = lv.extras.filter(func(x): return "held" in x).map(func(x): return x.held)
 	for b: SliceWorld.Box in w.boxes:
+		if inner.any(func(l): return b in l):
+			continue
 		if b in up or b.y1 - b.y0 < 0.05:
 			continue
 		var gap := -INF
@@ -140,6 +152,8 @@ func _flood() -> Dictionary:
 		var c: Vector2i = todo[next]
 		next += 1
 		_from(Vector3(c.x, tops[c], c.y), ways, seen, todo)
+		if not lv.plan.d.limits.is_empty() and "trees" in lv.limits.off_at(Vector3(c.x, tops[c], c.y)):
+			continue
 		for p: SliceWorld.Perch in w.near_perches(Vector3(c.x, tops[c], c.y), SliceMover.LEAP_AT):
 			if Vector2(p.foot.x - c.x, p.foot.z - c.y).length() > SliceMover.LEAP_AT or absf(p.foot.y - tops[c]) > UP:
 				continue
@@ -163,14 +177,21 @@ func _perch(first: SliceWorld.Perch, ways: Array[Vector2], seen: Dictionary, sat
 
 
 func _from(at: Vector3, ways: Array[Vector2], seen: Dictionary, todo: Array) -> void:
+	var off: Array = lv.limits.off_at(at) if not lv.plan.d.limits.is_empty() else []
+	var up := ONE if "double" in off else UP
+	var far := 5 if "double" in off else FAR
+	if not gift.is_empty() and not "power" in off:
+		up = maxf(up, gift[0])
+		far = maxi(far, gift[1])
+	var climbs := not "climb" in off
 	for a in ways:
-		for i in range(1, FAR + 1):
+		for i in range(1, far + 1):
 			var c := Vector2i(roundi(at.x + a.x * i), roundi(at.z + a.y * i))
 			if not tops.has(c):
 				break
 			var y: float = tops[c]
-			if y > at.y + UP: # only climbing helps, and only from beside it
-				if i == 1 and not hard.has(c) and not seen.has(c):
+			if y > at.y + up: # only climbing helps, and only from beside it
+				if climbs and i == 1 and not hard.has(c) and not seen.has(c):
 					seen[c] = true
 					_mark(c, Vector2i(roundi(at.x), roundi(at.z)))
 					todo.append(c)

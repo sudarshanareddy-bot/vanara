@@ -23,6 +23,7 @@ var plan: SlicePlan ## the level's file; set before this enters the tree
 var draft := false ## the editor's quick view: no wild plants, nobody plays
 var views: SliceViews ## camera areas
 var canopy: SliceCanopy ## treetops: which one he would reach, and how they give under him
+var limits: SliceLimits ## which moves he has where (limits.gd)
 var extras: Array[SliceExtra] = [] ## mechanics only this level has (extra.gd)
 var pieces: SlicePieces ## puzzle pieces, when the level has any
 var trial := false ## a level of one's own is being played: all powers, and a way back to building
@@ -241,6 +242,8 @@ func _ready() -> void:
 	views = SliceViews.new()
 	add_child(views)
 	views.setup(self)
+	limits = SliceLimits.new()
+	limits.setup(self)
 	lookouts = SliceLookouts.new()
 	add_child(lookouts)
 	lookouts.setup(self)
@@ -2168,6 +2171,7 @@ func _process(dt: float) -> void:
 	if hero:
 		hero.tick(dt)
 	views.hold(dt)
+	limits.tick(dt)
 	SlicePace.lap("Angada")
 	_turn = (_turn + 1) % 4
 	var nth := 0
