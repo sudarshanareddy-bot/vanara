@@ -1,6 +1,7 @@
 """The Forbidden Hill, chapter 1, made anew. Writes slice/levels/rw_forbidden_hill.json and its story.
 Plan: Story, page "The Forbidden Hill". Run: python3 tools/levels/rework/forbidden_hill.py"""
 from kit import *
+from forbidden_hill_peak import EPILOGUE
 
 # the way up: x, z, metres above the plain, half its width
 LOW = [[0, 0, 0.5, 6], [4, 16, 2, 8], [16, 36, 8, 11], [34, 62, 12, 15], [46, 82, 14, 5], [53, 92, 16, 6]]
@@ -17,7 +18,8 @@ burn = []
 for i, (x, z, dx, dz, w) in enumerate(along(MID[2:], 8.0)):
     s = 2.6 if i % 2 else -2.6
     burn.append(["k_mango", round(x - dz * s, 1), round(z + dx * s, 1), 8.0])
-court = [["k_banyan", 46, 229, 11.0]] + [["k_peepal", round(46 + 11 * math.cos(a), 1), round(229 + 11 * math.sin(a), 1), 9.5] for a in [i * math.tau / 8 + math.tau / 16 for i in range(8)]]
+burn = [b for b in burn if b[2] < 178 or abs(b[1] - 46) > 22]
+court = [["k_banyan", 46, 229, 9.5]] + [["k_mango", round(46 + 11.5 * math.cos(a), 1), round(229 + 11.5 * math.sin(a), 1), 8.0] for a in [i * math.tau / 8 + math.tau / 16 for i in range(8)]]
 
 def spout(s, side):
     """A stone lion beside the pass, s metres up it."""
@@ -39,8 +41,8 @@ d = {
     "format": 1, "id": "rw_forbidden_hill", "name": "The Forbidden Hill", "kicker": "CHAPTER ONE", "chapter": 1, "number": 0,
     "intro": "Before dawn, at the foot of the one hill where King Vali cannot go.",
     "source": "Valmiki's Ramayana, Kishkindha Kanda 6, 11 and 12, and a side story", "goal": "Climb the hill",
-    "seed": 106, "realm": "hills", "land_look": {"water": "none"}, "start": [0, -4],
-    "land": {"middle": [40, 126], "half": [72, 146]},
+    "seed": 106, "mix": False, "realm": "hills", "land_look": {"water": "none"}, "start": [0, -4],
+    "land": {"middle": [40, 134], "half": [72, 154]},
     "sky": {"time": "before_dawn", "weather": "mist", "changes": [{"after": "cutters", "time": "first_light", "weather": "mist"}, {"after": "pass", "time": "sunrise", "weather": "clear"}]},
     "trail": trail(LOW, MID, TOP),
     "country": {"hills": 1.0},
@@ -56,7 +58,9 @@ d = {
     )],
     "climbs": [{"way": LOW, "bank": 2.5}, {"way": MID, "bank": 2.5}, {"way": TOP, "bank": 2.5}],
     "trees": trees,
+    "epilogue": EPILOGUE,
     "extras": [
+        {"do": "grove", "id": "sala", "trees": [["k_peepal", 16 + i * 4.6, 275, 11.0, 40 * i] for i in range(7)]},
         {"do": "stone_feet", "id": "curse", "until": OFF},
         {"do": "grove", "id": "camp_trees", "trees": fell, "axes": ["cutters"]},
         {"do": "pilgrim_steps", "id": "camp_steps", "way": [[39.5, 71.5], [46.5, 82.8], [53.5, 92.5]]},
@@ -64,15 +68,20 @@ d = {
         {"do": "stepwell", "id": "well", "at": [84, 131], "opens": ["water"]},
         {"do": "grove", "id": "pass_trees", "trees": burn},
         {"do": "fire_climb", "id": "fire", "way": [w[:2] for w in MID[2:]], "wide": 6, "grove": "pass_trees", "lighters": ["pass"], "spouts": [spout(20, 5.2), spout(40, -5.4)], "says": "They have set the pass on fire"},
-        {"do": "gate_tower", "id": "tower", "at": [46, 204], "throws": 4.2, "ledges": [
-            [-6, 1, 2.0, ""], [0, 2, 1.7, "cracked"], [6, 3, 2.0, ""], [0.5, 4, 1.0, "head"], [-5, 5, 1.6, "cracked"], [-9.4, 5, 1.2, ""], [8.6, 4, 1.4, "cracked"]]},
+        {"do": "gate_tower", "id": "tower", "at": [46, 204], "low": 46, "throws": 4.2, "ledges": [
+            [-6, 1, 2.0, ""], [0, 2, 1.7, "cracked"], [6, 3, 2.0, ""], [0.5, 4, 1.0, "head"], [-5, 5, 1.6, "cracked"], [-9.0, 5, 1.8, ""], [3.4, 6, 6.6, ""], [10.0, 4, 1.0, ""]]},
+        {"do": "find", "id": "swing", "at": [12.5, 33], "yaw": 40, "what": "swing", "tip": "Touch the swing", "near": 2.6, "says": "People lived here. Where did they all go?", "gives": {"petals": 1}},
+        {"do": "find", "id": "small_mace", "at": [36, 203.1], "up": 59.32, "what": "mace", "smoke": True, "tip": "Pick it up", "tells": "He puts it back exactly where it lay", "gives": {"dive": 0.25}},
         {"do": "altar", "id": "altar", "at": [46, 216.5], "roots": [46, 227], "far": 17, "opens": ["washed"], "needs": ["done:water"], "says": "There. That's all I can do."},
         {"do": "grove", "id": "court_trees", "trees": court},
     ],
     "pieces": [{"kind": "gate", "id": "stockade", "at": [46.5, 82.8], "yaw": 34, "wide": 9, "tall": 7, "when": ["done:cutters"], "keeps": [53, 92]}],
+    "courts": [[46, 220, 11, 10]],
+    "buildings": [["pillar_tall", 4.2, 2.6, 0.5, 1.0, {"high": 3.2, "stone": "granite"}]],
     "views": [{"at": [1, 6], "half": [7, 9], "yaw": 20, "look": "behind", "shows": 16},
+        {"at": [34, 258], "half": [10, 9], "yaw": 200, "look": "behind", "shows": 18},
         {"at": [84, 131], "half": [15, 3], "yaw": 0, "look": "stage", "shows": 30, "tall": 20, "cut": True, "ends": 6},
-        {"at": [46, 202.6], "half": [13, 2.6], "yaw": 0, "look": "stage", "shows": 26, "tall": 25, "ends": 0}],
+        {"at": [46, 203.1], "half": [13, 2.4], "yaw": 0, "look": "stage", "shows": 26, "tall": 25, "ends": 13, "between": [40, 65.7]}],
     "boss": {"file": "feller", "at": [46, 229], "ring": 14.5, "wake": 14, "burnt": 0, "lamp": "court", "goal": "Defeat the Tree-Feller", "helpers": 2, "when": ["extra:altar"], "calls": "Two warriors come through the gate", "calls_none": ""},
     "lamps": [{"id": "foot", "name": "The Border Stone", "at": [3, -2], "wake": [1, -3]}, {"id": "well", "name": "The Stepwell", "at": [77, 121], "wake": [79, 120]}, {"id": "tower", "name": "The Gate Tower", "at": [52, 198], "wake": [50, 197]}, {"id": "court", "name": "The Altar", "at": [37, 214], "wake": [39, 213]}],
     "tasks": [
@@ -89,4 +98,21 @@ d = {
         {"type": "reach", "id": "peak", "title": "The Peak", "goal": "Go to the peak", "area": [33, 260, 5], "after": "boss", "main": True},
     ],
 }
-write(d)
+story = {
+    "about": "The Forbidden Hill",
+    "cast": {"tara": [{"when": ["!said:border"], "at": [2.4, 1.2], "yaw": 235}]},
+    "talks": [{"id": "border", "who": "tara", "when": ["!said:border"], "lines": [
+        ["tara", "I thought I'd find you here."],
+        ["angada", "The ones who burned the grove went up there, because they know Father can't follow them. So I'm going."],
+        ["tara", "You know why he can't."],
+        ["angada", "Because of the curse. He killed a demon and threw the body away, and it came down beside a holy man's house. It was an accident, Mother."],
+        ["tara", "It was. He went there and begged to be forgiven, and the holy man wouldn't listen."],
+        ["tara", "He swore that your father would die if he ever set foot on that hill. And any of his people who stayed there would turn to stone."],
+        ["angada", "Are you going to stop me?"],
+        ["tara", "Could I? Stay up in the trees. The old people say the curse is in the ground, and the trees never harmed anybody."],
+        ["tara", "And when you get to the top, find your uncle. There are two strangers with him, and I want to know who they are."],
+        ["angada", "You want me to spy on Sugriva?"],
+        ["tara", "I want you to listen to him. Your father never would."]]}],
+    "earned": [{"card": "matanga", "when": ["said:border"]}],
+}
+write(d, story)
