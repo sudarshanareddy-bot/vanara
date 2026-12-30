@@ -128,7 +128,7 @@ func _process(dt: float) -> void:
 	_leaf_box.modulate.a = _k
 	if _k > 0.0:
 		var foot := size.y - 250.0
-		if hud.speaking(): # words are being said there: he hangs above them
+		if hud.speaking() and Rect2(6.0, foot, _leaf_box.size.x + 20.0, 56.0).grow(10.0).intersects(hud.say_box.get_rect()): # words are being said there: he hangs above them
 			foot = minf(foot, hud.say_box.position.y - 82.0)
 		_foot = foot if _k < 0.05 else lerpf(_foot, foot, 0.2)
 		_leaf_box.position = Vector2(lerpf(6.0, 26.0, ease(_k, 0.4)), _foot)

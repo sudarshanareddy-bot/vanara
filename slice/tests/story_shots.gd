@@ -13,6 +13,7 @@ func _snap(what: String) -> void:
 	if "tell" in OS.get_cmdline_user_args():
 		return print("snap ", what, "   talk: ", lv.story.talk.get("id", "-"), "   live: ", lv._live_demons())
 	RenderingServer.render_loop_enabled = true
+	get_viewport().disable_3d = false
 	await get_tree().process_frame # the first one brings the sky, fog and shadows up to date
 	await super(what)
 
@@ -150,3 +151,33 @@ func _spots() -> void:
 	good.sort_custom(func(a, b): return a[0] < b[0])
 	for g in good.slice(0, 14):
 		print("SPOT %d, %d   bad %.1f   %.1f m out of sight" % [g[1], g[2], g[0], g[3]])
+
+
+## Any talk of any level, a picture twice a second: scene=heard level=c1_16_directions talk=ring at=0,0 [after=race]
+func _heard() -> void:
+	var o := {}
+	for a in OS.get_cmdline_user_args():
+		if "=" in a:
+			o[a.get_slice("=", 0)] = a.get_slice("=", 1)
+	var at := Vector3(float(o.at.get_slice(",", 0)), 0, float(o.at.get_slice(",", 1)))
+	if o.has("after"):
+		for m in lv.missions:
+			if m.d.id == o.after:
+				m.recall({"entered": true, "done": true})
+	at.y = lv.height_at(at.x, at.z)
+	h.mover._go("ground")
+	h.mover.floor_kind = "land"
+	await _at(at)
+	h.position = at
+	lv.snap_camera()
+	await _wait(2.2)
+	lv.story._start(lv.story.d.talks.filter(func(t): return t.id == o.talk)[0])
+	await _wait(1.0)
+	var i := 0
+	while not lv.story.talk.is_empty() and i < 40:
+		if lv.story._pick >= 0 or lv.story._line_t > 3.0:
+			lv.story._pick = -1
+			lv.story._next()
+		await _wait(0.6)
+		await _snap("%s_%02d" % [o.talk, i])
+		i += 1

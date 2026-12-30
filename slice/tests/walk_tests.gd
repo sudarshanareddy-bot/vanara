@@ -731,7 +731,7 @@ func scene(from: Node, level: SliceLevel) -> void:
 			each = int(a.substr(5))
 		elif a.begins_with("shot="):
 			first_ = int(a.substr(5))
-	var draw := DisplayServer.get_name() != "headless"
+	var draw := DisplayServer.get_name() != "headless" and not "movie" in OS.get_cmdline_user_args() # with godot --write-movie <file>: nothing but the film
 	if draw:
 		_small(true)
 	var what: Dictionary = lv.plan.d.epilogue
@@ -755,6 +755,9 @@ func scene(from: Node, level: SliceLevel) -> void:
 			m.entered = true
 			if m is SliceSceneStep and is_instance_valid(m._scene): # it had begun by itself
 				m._scene.stop()
+	for a in OS.get_cmdline_user_args(): # or a scene that belongs to no level yet: file=res://slice/stories/scenes/kings_hall.json
+		if a.begins_with("file="):
+			what = JSON.parse_string(FileAccess.get_file_as_string(a.substr(5)))
 	lv.events._people()
 	lv.stage = "won" # and nothing follows
 	for g in lv.demons:
@@ -772,6 +775,7 @@ func scene(from: Node, level: SliceLevel) -> void:
 	var ended := [false]
 	s.over.connect(func() -> void: ended[0] = true)
 	s.play(lv, what)
+	print("SCENE begins at picture ", Engine.get_process_frames())
 	var due := {}
 	var tries := 0
 	while not ended[0] and tries < 60 * 240:

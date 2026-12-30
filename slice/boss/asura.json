@@ -1,6 +1,6 @@
 {
  "about": "The nameless asura of Kishkindha Kanda 48, whom Angada takes for Ravana and fells with his palm.",
- "script": "lord",
+ "script": "arts",
  "name": "The Asura of the Dead Forest",
  "intro": "He rises among the dead trees like a hill that walks. Every one of them thinks the same name: Ravana.",
  "hp": 2800,
@@ -13,8 +13,8 @@
   "body": "brute",
   "right": "club",
   "left": "",
-  "tall": 4.2,
-  "radius": 1.1,
+  "tall": 5.6,
+  "radius": 1.4,
   "tints": [
    "8a8468"
   ],
@@ -32,8 +32,8 @@
    "opener": "tree",
    "moves": {
     "club": 4,
-    "tree": 5,
-    "slam": 4
+    "tree": 6,
+    "quake": 2
    }
   },
   {
@@ -43,25 +43,24 @@
     0.94
    ],
    "quick": 1.06,
-   "opener": "quake",
+   "opener": "tree",
    "moves": {
     "club": 3,
-    "tree2": 5,
-    "quake": 4,
-    "rush": 5,
-    "slam": 2
+    "tree": 6,
+    "quake": 3,
+    "rush": 5
    },
-   "says": "He tears two trees out of the earth",
+   "says": "He has the whole forest to throw",
    "guard": {
-    "share": 0.3,
+    "share": 0.35,
     "by": [
-     "varuna",
      "mud",
      "heavy"
     ],
+    "times": 4,
     "secs": 8,
-    "says": "He sinks to his knees in the mud! Strike!",
-    "hint": "Dead bark covers him, and no blow can reach him. Make the ground under him soft"
+    "says": "The dead bark splits! Strike!",
+    "hint": "Dead bark covers him. Let the rain fill a pit he tore open, and lead him into it"
    }
   },
   {
@@ -71,25 +70,25 @@
     0.94
    ],
    "quick": 1.19,
-   "opener": "tree3",
+   "opener": "timber3",
    "moves": {
     "club3": 4,
-    "tree3": 4,
-    "quake": 4,
-    "rush": 4,
-    "slam": 3
+    "tree": 6,
+    "timber3": 3,
+    "quake": 3,
+    "rush": 4
    },
-   "says": "The whole dead forest rises with him",
+   "says": "He no longer looks where he treads",
    "guard": {
-    "share": 0.25,
+    "share": 0.3,
     "by": [
-     "varuna",
      "mud",
      "heavy"
     ],
+    "times": 5,
     "secs": 8,
-    "says": "The mud holds him! Strike!",
-    "hint": "Let the rain fall on him again"
+    "says": "The dead bark splits! Strike!",
+    "hint": "Rain on the pits. He will walk into them"
    }
   }
  ],
@@ -97,20 +96,20 @@
   "club": {
    "kind": "swing",
    "near": 0,
-   "far": 5.0,
+   "far": 5.8,
    "blows": [
     {
      "clip": "Boss_Cleave",
      "wind": 1.0,
      "arc": 170,
-     "range": 4.6,
+     "range": 5.6,
      "dmg": 21
     },
     {
      "clip": "Boss_Back",
      "wind": 0.75,
      "arc": 170,
-     "range": 4.6,
+     "range": 5.6,
      "dmg": 19
     }
    ]
@@ -118,55 +117,44 @@
   "club3": {
    "kind": "swing",
    "near": 0,
-   "far": 5.0,
+   "far": 5.8,
    "blows": [
     {
      "clip": "Boss_Cleave",
      "wind": 0.9,
      "arc": 170,
-     "range": 4.6,
+     "range": 5.6,
      "dmg": 19
     },
     {
      "clip": "Boss_Back",
      "wind": 0.65,
      "arc": 170,
-     "range": 4.6,
+     "range": 5.6,
      "dmg": 17
     },
     {
      "clip": "Boss_Hew",
      "wind": 1.0,
      "arc": 360,
-     "range": 4.6,
+     "range": 5.6,
      "dmg": 22
     }
    ],
    "tired": 1.3
   },
   "tree": {
-   "kind": "hurl",
-   "near": 4.0,
+   "kind": "uproot",
+   "near": 0,
    "far": 40.0,
-   "wind": 0.95,
+   "wind": 1.0,
    "what": "timber",
    "shots": 1,
    "radius": 2.4,
-   "dmg": 20,
-   "every": 5
+   "dmg": 21,
+   "every": 3
   },
-  "tree2": {
-   "kind": "hurl",
-   "near": 4.0,
-   "far": 40.0,
-   "wind": 0.95,
-   "what": "timber",
-   "shots": 2,
-   "radius": 2.4,
-   "dmg": 19,
-   "every": 6
-  },
-  "tree3": {
+  "timber3": {
    "kind": "hurl",
    "near": 4.0,
    "far": 40.0,
@@ -175,17 +163,8 @@
    "shots": 3,
    "radius": 2.5,
    "dmg": 18,
-   "every": 7,
+   "every": 9,
    "open": 2.11
-  },
-  "slam": {
-   "kind": "slam",
-   "near": 0,
-   "far": 8.0,
-   "wind": 1.2,
-   "radius": 4.6,
-   "dmg": 31,
-   "open": 2.64
   },
   "quake": {
    "kind": "quake",
@@ -194,7 +173,8 @@
    "wind": 1.1,
    "rings": 1,
    "dmg": 16,
-   "every": 9
+   "every": 9,
+   "open": 1.76
   },
   "rush": {
    "kind": "rush",
@@ -238,5 +218,8 @@
   ],
   "smoke_height": 1.7
  },
+ "grove": 7,
+ "prints": true,
+ "mire": 4.8,
  "last": "I am not... the one you seek..."
 }

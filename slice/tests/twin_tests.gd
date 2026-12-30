@@ -212,6 +212,8 @@ func _galleries() -> void:
 	_stop()
 	t._check(h.position.y > g.position.y + 4.0, "up the stair")
 	t._check(lv.views.now.get("look") == "stage", "the picture turns to the side")
+	await t._frames(120)
+	print("    camera %s looks %s, he is at %s, views %s" % [lv.cam.global_position, -lv.cam.global_basis.z, h.position, lv.views.now])
 	await _send(_x("pl1").position)
 	await t._frames(40)
 	await _along(g, 24.5, 1)

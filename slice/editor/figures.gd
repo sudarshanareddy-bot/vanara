@@ -6,7 +6,8 @@ extends Node3D
 const MOST := 40 ## so many at once
 ## kind of guard -> name of the model, right hand, left hand, height
 const FOES := {"grunt": ["r_warrior", "khadga", "", 1.9], "scout": ["r_scout", "spear", "", 1.72], "archer": ["r_archer", "", "bow", 2.0],
-	"bruiser": ["r_brute", "club", "", 2.65], "spy": ["r_sorcerer", "staff", "", 1.95], "ghoul": ["r_ghoul", "", "", 1.72]}
+	"bruiser": ["r_brute", "club", "", 2.65], "spy": ["r_sorcerer", "staff", "", 1.95], "ghoul": ["r_ghoul", "", "", 1.72],
+	"shield": ["r_warrior", "khadga", "shield", 1.95], "captain": ["r_general", "parashu", "", 2.3], "stalker": ["r_scout", "khadga", "", 1.74]}
 const ARMED := {"chapala": "spear", "hanuman": "gada", "jambavan": "sapling"}
 
 var _here := {} ## "model" -> those that are made
