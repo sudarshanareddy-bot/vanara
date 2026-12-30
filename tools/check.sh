@@ -19,7 +19,9 @@ one() {
 		scene | floating) level=level=c1_16_directions ;; doors) level="levels=$DOORS" ;; esac
 	how="godot --headless"
 	[ "$part" = floating ] && how="xvfb-run -a godot --rendering-method gl_compatibility --rendering-driver opengl3 --resolution 320x200 --disable-render-loop" # the places of trees and boulders can only be read with a real picture
-	timeout "$LIMIT" $how --fixed-fps 60 -- --slice-tests part="$part" $level $EXTRA 2>&1 | awk '{ print } /SCRIPT ERROR/ && ++n > 200 { exit 9 }' >"$log" # a broken script fills the disk otherwise
+	tests="--slice-tests part=$part"
+	[ "$part" = heavy ] && tests=--slice-heavy # its own test: docs/SPEED.md
+	timeout "$LIMIT" $how --fixed-fps 60 -- $tests $level $EXTRA 2>&1 | awk '{ print } /SCRIPT ERROR/ && ++n > 200 { exit 9 }' >"$log" # a broken script fills the disk otherwise
 	code=${PIPESTATUS[0]}
 	if [ $code = 0 ] && grep -qE "(SLICE TESTS|HEAVY): PASS" "$log" && ! grep -q "SCRIPT ERROR" "$log"; then
 		echo "pass $1 ($(grep -c '^  ok ' "$log") checks)"
