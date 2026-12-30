@@ -130,12 +130,12 @@ func _quick() -> void:
 		var room := 2.0 if id == "ashvins" else 0.6
 		t._check(g.pad.what == "foe" and _flat(goes, near.position) < room, "%s: a quick press goes to the nearest foe (%s, %.1f m off)" % [id, g.pad.what, _flat(goes, near.position)])
 		var way := Vector3.FORWARD
-		for i in range(-8, 9): # level ground on the other side
+		for i in [12, -12, 9, -9, 6, -6, 3, -3, 0]: # level ground on the other side
 			var w := Vector3.FORWARD.rotated(Vector3.UP, i * 0.12)
-			if absf(lv.height_at(h.position.x + w.x * 5.6, h.position.z + w.z * 5.6) - h.position.y) < 1.0:
+			if absf(lv.height_at(h.position.x + w.x * 4.6, h.position.z + w.z * 4.6) - h.position.y) < 1.0:
 				way = w
 		_look(way) # his back to both
-		var behind := _dummy(h.position + way * 5.6)
+		var behind := _dummy(h.position + way * 4.6)
 		await t._frames(1)
 		_look(way)
 		goes = g._quick_spot(h)

@@ -323,9 +323,9 @@ func _leaks() -> void:
 ## Up into a tree with A, down on the tail and up again with L3, off with B.
 func _tree() -> void:
 	var seat: SliceWorld.Perch = null
-	for l in lv.world.limbs:
-		if l.perch and l.perch.gives() and (seat == null or l.perch.foot.distance_to(h.position) < seat.foot.distance_to(h.position)):
-			seat = l.perch
+	for p in lv.world.perches:
+		if p.gives() and not p.limbs.is_empty() and (seat == null or p.foot.distance_to(h.position) < seat.foot.distance_to(h.position)):
+			seat = p
 	t._check(seat != null, "there is a tree to sit on")
 	if seat == null:
 		return
