@@ -30,6 +30,16 @@ func _init() -> void:
 		forge.setup(v.skel, hips, fists)
 		forge.measure()
 		forge.fps = 30.0
+		if w.begins_with("r_"): # weapon and arms stay out of the body
+			forge.clear = SliceClear.new()
+			forge.clear._m = SliceClear.measure(v.skel, w)
+			var arms: Array = (load("res://slice/tests/brood_film.gd") as GDScript).get_script_constant_map().ARMS.get(w, ["", ""])
+			if arms[0] != "":
+				PolyDemon.give(v.skel, arms[0], "R")
+				var held := forge.clear._held(v.skel, "R")
+				if not held.is_empty():
+					var size: float = (held[0] as Node3D).transform.basis.y.length()
+					forge.weapon = [held[0], held[1] * size, held[2] * size]
 		var lib := AnimationLibrary.new()
 		var clips := SliceManners.of(w)
 		var done := {}
@@ -40,7 +50,7 @@ func _init() -> void:
 				continue
 			var loop: float = c.get("loop", 0.0)
 			forge.life = {} if c.has("pace") or c.has("hit") else _fitting(SliceManners.life(w), loop)
-			var a := forge.make(c.at, loop)
+			var a := forge.make(c.at, loop, 0.14 if n in ["Boss_Slam", "Boss_Stuck"] else 0.06 if n in ["Boss_Hew", "Overhead_Slam", "Boss_Spent", "Fixing_Kneeling"] else 0.0)
 			for t in a.get_track_count(): # the game makes the way of the hips longer for a taller body; ours is measured already
 				if a.track_get_type(t) == Animation.TYPE_POSITION_3D:
 					for k in a.track_get_key_count(t):
@@ -54,6 +64,8 @@ func _init() -> void:
 			done[c.at] = a
 			lib.add_animation(n, a)
 		print(w, ": ", lib.get_animation_list().size(), " clips, saved ", ResourceSaver.save(lib, SliceManners.DIR + w + ".res", ResourceSaver.FLAG_COMPRESS))
+		if forge.clear:
+			forge.clear.free()
 		v.free()
 	quit()
 
