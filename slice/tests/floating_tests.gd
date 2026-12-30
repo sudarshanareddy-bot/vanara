@@ -26,6 +26,9 @@ var _big: Array[Dictionary] = [] ## the land, hills, the roof of a cave
 
 
 func run(tests: Node, lv: SliceLevel) -> void:
+	if is_instance_valid(lv.played): # a scene that opens the level plays in a room of its own, high above the land
+		(lv.played as Node3D).set_meta("hangs", true)
+		(lv.played as Node3D).visible = false
 	_lv = lv
 	await tests._frames(30)
 	var lamp := MeshInstance3D.new() # one that hangs for certain: is it found?
