@@ -292,8 +292,9 @@ func play_clip(key: String, blend := 0.2, speed := 1.0) -> void:
 		stop_action() # he goes, or lifts his weapon: no time for that now
 		blend = maxf(blend, 0.25)
 	var n: String = {"Polearm_Idle": "Idle", "Polearm_Run": "Jog_Fwd"}.get(key, key)
-	if armed and ARMED.has(n) and anim.has_animation(ARMED[n]):
-		n = ARMED[n]
+	var held: String = ARMED.get(n, "Arms_" + n)
+	if armed and anim.has_animation(held):
+		n = held
 	if anim.has_animation(n) and anim.get_animation(n).has_meta("pace"): # his steps are as long as they are
 		speed *= float(COMMON.get(key, 1.4)) / float(anim.get_animation(n).get_meta("pace"))
 	super(n, blend, speed)
@@ -312,13 +313,18 @@ func _full_hands() -> bool:
 
 ## Is he at something that only passes the time or goes with words?
 func _own_time() -> bool:
-	return action.begins_with("Idle_") or action.begins_with("Talk_") or action.begins_with("Hear_")
+	var a := action.trim_prefix("Arms_")
+	return a.begins_with("Idle_") or a.begins_with("Talk_") or a.begins_with("Hear_")
 
 
 ## One of his own small doings: "Idle", "Talk", "Hear". `like`: "Ask", "Loud", or "" for any.
 func gesture(kind: String, like := "") -> bool:
-	if manner == "" or anim == null or action != "" and not _own_time() or _full_hands():
+	if manner == "" or anim == null or action != "" and not _own_time():
 		return false
+	if _full_hands(): # only who has learned to do it with the weapon in his hand
+		kind = "Arms_" + kind
+		if not anim.has_animation(kind + "_1"):
+			return false
 	var n := "%s_%s" % [kind, like]
 	if not anim.has_animation(n):
 		var them := []

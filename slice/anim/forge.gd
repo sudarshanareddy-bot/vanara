@@ -10,9 +10,9 @@ extends RefCounted
 ## not name goes straight from the one before to the one after. Metres and degrees, for a
 ## man of 1.8 m who looks along +Z; his left is +X.
 ##   hip  [x, y, z]      the hips, from where they are when he stands straight
-##   hr   [turn, lean, tilt]   turn: + to his left; lean: + forward; tilt: + to his right side down
+##   hr   [turn, lean, tilt]   turn: + to his left; lean: + forward; tilt: + to his left (his head goes to +X)
 ##   cr   [turn, bend, tilt]   the chest, from the hips
-##   look [turn, down]   where the face points (it does not follow the chest)
+##   look [turn, down, tilt]   where the face points (it does not follow the chest); tilt: + to his left shoulder
 ##   rh   [x, y, z]      right fist, from the middle of the shoulders, turning with the chest
 ##   rw   [x, y, z]      where the weapon points, likewise
 ##        a fourth number of 1: not turning with the chest (to keep a point on its mark);
@@ -20,7 +20,8 @@ extends RefCounted
 ##   lh   [x, y, z]      left fist, likewise
 ##   on   [0..1, m]      the left hand holds the shaft, so many metres from the right one
 ##   re, le              which way the elbows point
-##   rf, lf  [x, z, turn, up, heel]   a foot: where it stands, how high it is lifted, heel up (degrees)
+##   rf, lf  [x, z, turn, up, heel]   a foot: where it stands, how high it is lifted, heel up (degrees; past 90 he kneels on the back of his foot)
+##   rt, lt  [0..1]      the foot does not stand but hangs from its shin; then x, z and up are the place of the ankle (sitting, lying)
 ##   op   [right, left]  0 the fist is closed, 1 the hand hangs open
 ##   rk, lk              which way the knees point
 ## For people's own manners (slice/anim/manners.gd), whose hands are mostly empty:
@@ -29,12 +30,12 @@ extends RefCounted
 ##        looks, and how much of that it does; turning with the chest
 
 const REST := {
-	"hip": [0.0, -0.05, 0.0], "hr": [0.0, 4.0, 0.0], "cr": [0.0, 6.0, 0.0], "look": [0.0, 4.0],
+	"hip": [0.0, -0.05, 0.0], "hr": [0.0, 4.0, 0.0], "cr": [0.0, 6.0, 0.0], "look": [0.0, 4.0, 0.0],
 	"rh": [-0.30, -0.34, 0.24, 0.0], "rw": [-0.15, 0.55, 0.80, 0.0], "lh": [0.32, -0.36, 0.20], "on": [0.0, 0.3],
 	"re": [-0.7, -0.6, -0.5], "le": [0.7, -0.6, -0.5],
 	"op": [0.0, 0.0],
 	"free": [0.0], "ra": [0.0, 0.0, 1.0, 1.0, 0.0, 0.0, 0.0], "la": [0.0, 0.0, 1.0, -1.0, 0.0, 0.0, 0.0],
-	"rf": [-0.17, -0.12, -28.0, 0.0, 0.0], "lf": [0.15, 0.16, 12.0, 0.0, 0.0], "rk": [-0.35, 0.0, 1.0], "lk": [0.25, 0.0, 1.0],
+	"rf": [-0.17, -0.12, -28.0, 0.0, 0.0], "lf": [0.15, 0.16, 12.0, 0.0, 0.0], "rk": [-0.35, 0.0, 1.0], "lk": [0.25, 0.0, 1.0], "rt": [0.0], "lt": [0.0],
 }
 const FPS := 60.0
 
@@ -221,7 +222,7 @@ func pose(v: Dictionary) -> Array[Transform3D]:
 	var hr := _turn(v.hr[0], v.hr[1], v.hr[2])
 	var cr := _turn(v.cr[0], v.cr[1], v.cr[2])
 	var chest := hr * cr
-	var look := Basis(Vector3.UP, deg_to_rad(v.look[0])) * Basis(Vector3.RIGHT, deg_to_rad(v.look[1]))
+	var look := _turn(v.look[0], v.look[1], v.look[2])
 	var part := {
 		"DEF-hips": hr,
 		"DEF-spine.001": hr * Basis(Quaternion.IDENTITY.slerp(cr.get_rotation_quaternion(), 0.30)),
@@ -251,7 +252,7 @@ func pose(v: Dictionary) -> Array[Transform3D]:
 	var fist_at := _palm(right, "R")
 	_arm(g, set_turn, "L", lh.lerp(fist_at + rw * float(v.on[1]), on), rw, on, chest * _v(v.le), chest, v.la)
 	for s in ["R", "L"]:
-		_leg(g, set_turn, s, v["rf" if s == "R" else "lf"], _v(v["rk" if s == "R" else "lk"]))
+		_leg(g, set_turn, s, v["rf" if s == "R" else "lf"], _v(v["rk" if s == "R" else "lk"]), clampf(v["rt" if s == "R" else "lt"][0], 0.0, 1.0))
 	for i in sk.get_bone_count(): # fingers, toes
 		if g[i] == Transform3D():
 			var p := sk.get_bone_parent(i)
@@ -347,7 +348,7 @@ func _hinge(y: Vector3, x: Vector3, chest: Basis) -> Basis:
 	return Basis(x, y, x.cross(y))
 
 
-func _leg(g: Array[Transform3D], set_turn: Callable, s: String, foot: Array, knee: Vector3) -> void:
+func _leg(g: Array[Transform3D], set_turn: Callable, s: String, foot: Array, knee: Vector3, hangs := 0.0) -> void:
 	var th := sk.find_bone("DEF-thigh." + s)
 	var sh := sk.find_bone("DEF-shin." + s)
 	var fo := sk.find_bone("DEF-foot." + s)
@@ -358,7 +359,7 @@ func _leg(g: Array[Transform3D], set_turn: Callable, s: String, foot: Array, kne
 	var heel := deg_to_rad(foot[4])
 	var ball := Vector3(foot[0], float(foot[3]), foot[1]) + yaw * _ball
 	var sole := yaw * Basis(Vector3.RIGHT, heel)
-	var ankle := ball + sole * _ankle
+	var ankle := (ball + sole * _ankle).lerp(Vector3(foot[0], foot[3], foot[1]), hangs)
 	var l1 := _rest[th].origin.distance_to(_rest[sh].origin)
 	var l2 := _rest[sh].origin.distance_to(_rest[fo].origin)
 	var way := ankle - a
@@ -375,6 +376,14 @@ func _leg(g: Array[Transform3D], set_turn: Callable, s: String, foot: Array, kne
 		x = out.cross(u) * -1.0
 	g[th] = Transform3D(_hinge(u, x, Basis()), a)
 	g[sh] = Transform3D(_hinge(f, x, Basis()), kn)
-	g[fo] = Transform3D(sole * _rest[fo].basis.orthonormalized(), a + dir * d)
+	var stands := (sole * _rest[fo].basis.orthonormalized()).get_rotation_quaternion()
+	if hangs > 0.0: # and a little stretched, as a foot is that carries nothing
+		var free := g[sh].basis * _rest[sh].basis.orthonormalized().inverse() * Basis(Vector3.RIGHT, 0.45) * _rest[fo].basis.orthonormalized()
+		stands = stands.slerp(free.get_rotation_quaternion(), hangs)
+	g[fo] = Transform3D(Basis(stands), a + dir * d)
 	var to := sk.find_bone("DEF-toe." + s) # the toes stay on the ground when the heel comes up
-	g[to] = Transform3D(yaw * Basis(Vector3.RIGHT, minf(heel, 0.0)) * _rest[to].basis.orthonormalized(), g[fo] * (_rest[fo].affine_inverse() * _rest[to].origin))
+	var toes := minf(heel, 0.0) if foot[4] < 90.0 else heel * smoothstep(90.0, 135.0, foot[4])
+	var toe_turn := (yaw * Basis(Vector3.RIGHT, toes) * _rest[to].basis.orthonormalized()).get_rotation_quaternion()
+	if hangs > 0.0:
+		toe_turn = toe_turn.slerp((g[fo].basis * _rest[fo].basis.orthonormalized().inverse() * _rest[to].basis.orthonormalized()).get_rotation_quaternion(), hangs)
+	g[to] = Transform3D(Basis(toe_turn), g[fo] * (_rest[fo].affine_inverse() * _rest[to].origin))

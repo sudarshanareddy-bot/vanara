@@ -10,6 +10,8 @@ extends RefCounted
 ## him wherever the game plays it. The others:
 ##   Idle_1, 2, 3   what he does now and then while he stands      Talk_1.. with a line, Talk_Ask, Talk_Loud with ? and !
 ##   Hear_1, 2      while somebody else speaks                     Arms_Idle  standing with his weapon
+##   Arms_<name>    any of them with his weapon in his hand (the princes with the bow: SliceShared.with_bow)
+## const TEMPER := {"slow": 1.2, ...}: how he does the movements that all share, see slice/anim/shared.gd.
 
 const HOLDS := {"jambavan": "sapling"} ## what he never puts down, not even to talk
 const DIR := "res://slice/assets/anim/manners/"
@@ -77,12 +79,18 @@ static func all() -> Array:
 	return out
 
 
+## His own clips, and beneath them the movements that everybody shares (slice/anim/shared.gd).
 static func of(who: String) -> Dictionary:
+	var own := {}
 	match who:
-		"hanuman": return _hanuman()
-		"jambavan": return _jambavan()
-		"vali", "angada": return SliceStagings.of(who)
-	return file_of(who).clips() if file_of(who) else {}
+		"hanuman": own = _hanuman()
+		"jambavan": own = _jambavan()
+		"vali", "angada": own = SliceStagings.of(who)
+		_: own = file_of(who).clips() if file_of(who) else {}
+	if not own.has("Idle"):
+		return own
+	var temper: Dictionary = file_of(who).get_script_constant_map().get("TEMPER", {}) if file_of(who) else {}
+	return SliceShared.of(own.Idle.at[0][1], {"staff": who == "jambavan"}.merged(temper, true)).merged(own, true)
 
 
 ## How he breathes and keeps his balance.
