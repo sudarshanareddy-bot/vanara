@@ -834,3 +834,8 @@ My choice: some lines are ours, not Valmiki's, to join the verses: Vibhishana's 
 - Kumbhakarna is 11 m tall, and he can be climbed from every side.
 - New tail hang. Xbox controller. Tall fern round every camp, and a clear look when Angada is hidden.
 - Dust, torn grass, footprints, splashes and rings on water; he swims where it is deep.
+
+## Great fires far away (30 December, after Reddy: "epic fires but in the distance", Gondor's beacons)
+- New extra `far_fires` (slice/extras/far_fires.gd): fires on far hill tops and drawn ridges that flare up one after the other, tall smoke lit from below, glow in the haze, embers round the hero, one weak warm light from their side. Flat pictures only. How: docs/MAKING-LEVELS.md, "Great fires far away".
+- Fire in the Sacred Grove (new version, now named in slice/chapters.gd as two parts): opens at first light; a new slow picture from high over the boy's tree shows ten hills catching fire; the sun rises when the scene ends; the fires die two or three at a time after the road, the rows, the camp, the gate and Vikata. The two scorched patches on the road are smaller.
+- slice/music.json: the new files play what the old one played.

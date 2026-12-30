@@ -38,6 +38,16 @@ func run(from: Node, level: SliceLevel) -> void:
 	if film > 0:
 		DirAccess.make_dir_recursive_absolute("res://shots/grove")
 		_small(true)
+	if "vista" in OS.get_cmdline_user_args(): # the far fires as the opening scene shows them: nothing is pressed, a picture every other frame
+		DirAccess.make_dir_recursive_absolute("res://shots/grove")
+		RenderingServer.render_loop_enabled = false
+		await t._frames(636)
+		RenderingServer.render_loop_enabled = true
+		for i in 170:
+			await t._frames(2)
+			await RenderingServer.frame_post_draw
+			t.get_viewport().get_texture().get_image().save_jpg("res://shots/grove/v%03d.jpg" % i, 0.9)
+		return
 	if lv.plan.id == "rw_fire_grove_1":
 		await _hunt(film, "idle" in OS.get_cmdline_user_args())
 	else:

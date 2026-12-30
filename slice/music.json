@@ -11,6 +11,8 @@
 	},
 	"levels": {
 		"prologue": {"calm": ""},
+		"rw_fire_grove_1": {"calm": ""},
+		"rw_fire_grove": {"calm": ""},
 		"c1_08_duel": {"calm": ""},
 		"c1_09_grief": {"calm": "grief"},
 		"c1_16_directions": {"calm": "rama"},

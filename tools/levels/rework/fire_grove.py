@@ -28,14 +28,14 @@ d = {
     "source": "Side story, after Valmiki's Ramayana, Aranya Kanda 54", "goal": "Drive the rakshasas out of the grove",
     "seed": 2031, "mix": False, "realm": "jungle", "start": [0, -4],
     "land": {"middle": [-6, 98], "half": [72, 126]},
-    "sky": {"time": "sunrise", "weather": "clear", "changes": [{"after": "rows", "time": "day", "weather": "mist"}, {"after": "watchers", "time": "day", "weather": "clear"}, {"at": "boss", "time": "evening", "weather": "clouds"}, {"after": "boss", "time": "evening", "weather": "clear"}]},
+    "sky": {"time": "first_light", "weather": "clear", "changes": [{"after": "tree", "time": "sunrise"}, {"after": "rows", "time": "day", "weather": "mist"}, {"after": "watchers", "time": "day", "weather": "clear"}, {"at": "boss", "time": "evening", "weather": "clouds"}, {"after": "boss", "time": "evening", "weather": "clear"}]},
     "country": {"hills": 1.0, "places": [
         {"name": "The Forbidden Hill", "kind": "hill", "at": [40, 400], "r": 120, "h": 100, "note": "Sugriva, the king's brother, lives up there", "map": [0.5, -0.5]},
         {"name": "Kishkindha", "kind": "city", "at": [270, 190], "r": 95, "h": 54, "note": "The city of King Vali"}]},
     "trail": trail([[0, -4], [0, 26], [0, 46], [0, 92], [2, 106], [4, 134], [0, 156], [0, 176], [0, 194]], half=3.4)
         + trail([[2, 106], [-16, 106], [-31, 116]], half=2.4)
         + [[0, -2, 0, -2, 7], [0, 27, 0, 27, 11.5], [2, 106, 2, 106, 8], [-19, 104, -19, 104, 7], [*CAMP, *CAMP, 9], [0, 157, 0, 157, 11], [0, 194, 0, 194, 16.5], [-20, 9, -20, 9, 5.5], [-20, 9, -17, 34, 5]],
-    "burnt": [[0, 27, 10], [0, 157, 9]] + [[x, z, 8.5] for z in (57, 70, 83) for x in (-11, 1, 13)],
+    "burnt": [[0, 27, 7], [0, 157, 6]] + [[x, z, 8.5] for z in (57, 70, 83) for x in (-11, 1, 13)],
     "trees": crowns + road + [["k_banyan", 14, 137, 21], ["k_mango", -9.5, 24, 8.5], ["k_peepal", 8.5, 35, 9.5], ["k_peepal", -9, 150, 9.6], ["k_mango", 9.5, 160, 9], ["k_mango", -10, 163, 9]],
     "boughs": [],
     "buildings": [["gopuram_old", 15, 109, -1.2, 0.75], ["wall", -34, 126, 1.45, 0.62], ["wall", -36.5, 103, 1.75, 0.55], ["arch", 0, 175.5, 0.0, 1.5], ["elephant_stone", -5.5, 111.5, 0.9, 0.9], ["pillar_yali", 6.6, 173, 0, 1.0], ["pillar_yali", -6.6, 173, 0, 1.0]],
@@ -45,6 +45,7 @@ d = {
     "extras": [
         {"do": "grove", "id": "row_trees", "trees": row_trees},
         {"do": "water_rows", "id": "water", "rows": ROWS, "trough": 25, "ends": [53, 87], "far": -16, "rise": 4.2, "pond": [39, 70, 8.5], "grove": "row_trees", "opens": ["rows"]},
+        {"do": "far_fires", "id": "hills", "fires": [{"at": [-305, -136], "size": 1.0, "high": 30, "lit": "tree:5", "out": "road"}, {"at": [-482, -57], "size": 1.1, "high": 42, "lit": "tree:5", "out": "road"}, {"at": [-392, -362], "size": 1.2, "high": 55, "lit": "tree:5", "out": "rows"}, {"at": [-689, 2], "size": 1.3, "high": 70, "lit": "tree:5", "out": "watchers"}, {"at": [-612, -252], "size": 1.4, "high": 95, "lit": "tree:5", "out": "watchers"}, {"at": [-225, -503], "size": 1.1, "high": 50, "lit": "tree:5", "out": "rows"}, {"at": [-655, 360], "size": 1.1, "high": 50, "lit": "tree:5", "out": "gate"}, {"at": [-268, 747], "size": 1.2, "high": 55, "lit": "tree:5", "out": "boss"}, {"at": [365, 692], "size": 1.3, "high": 60, "lit": "tree:5", "out": "rows"}, {"at": [199, 662], "size": 0.9, "high": 45, "lit": "tree:5", "out": "boss"}]},
         {"do": "fawn", "id": "fawn", "at": [17, 99], "yaw": 115, "doe": [8, 101.5], "says": "There you are. She's waiting for you."}],
     "allies": [{"who": "chapala", "when": ["said:gate"]}],
     "tasks": [
