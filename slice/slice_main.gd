@@ -88,6 +88,7 @@ func _ready() -> void:
 		var poly := PolyGame.new()
 		add_child(poly)
 		poly.setup(level, not PolyGame.old_land())
+	SliceDrawn.of(level)
 	hud = SliceHud.new()
 	hud.level = level
 	add_child(hud)
