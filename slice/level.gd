@@ -413,9 +413,9 @@ func apply_quality(q: int) -> void:
 	# firelight: how many fires throw shadows, how soft, and whether the flame's wandering moves them
 	SliceWeather.casters = [1, 3, 3][q] # High had 5: with five fires near, 60 fps fell to 46 on the RTX 2060
 	FlickerLight.sway = [0.0, 1.0, 1.0][q]
-	FlickerLight.soft = [0.0, 0.0, 0.22][q]
-	FlickerLight.cube = q >= 2
-	RenderingServer.positional_soft_shadow_filter_set_quality([RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW, RenderingServer.SHADOW_QUALITY_SOFT_LOW, RenderingServer.SHADOW_QUALITY_SOFT_HIGH][q])
+	FlickerLight.soft = [0.0, 0.0, 0.0][q] # High as Medium: soft, finer fire shadows gave 37 fps among five fires on the RTX 2060 (First Feel 3: 58)
+	FlickerLight.cube = false
+	RenderingServer.positional_soft_shadow_filter_set_quality([RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW, RenderingServer.SHADOW_QUALITY_SOFT_LOW, RenderingServer.SHADOW_QUALITY_SOFT_LOW][q])
 	var vp := get_viewport()
 	if vp:
 		vp.positional_shadow_atlas_size = [2048, 4096, 4096][q]
