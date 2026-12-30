@@ -920,11 +920,11 @@ func _room_to_hang(p: Vector3, r: float) -> bool:
 ## How gladly he hangs elsewhere: by a thick limb the hook of his tail lies on top of it, and
 ## close to a trunk his legs and his cloth go into the bark.
 func _crowded(p: Vector3, r: float) -> float:
-	var worse := maxf(r - 0.12, 0.0) * 8.0
+	var worse := maxf(r - 0.12, 0.0) * 14.0
 	for down in [r + 0.3, r + 0.8, r + 1.5]:
 		var q := p - Vector3(0, down, 0)
 		var off := world.clear_wood(q, 0.55) - q
-		worse += Vector2(off.x, off.z).length() * 6.0
+		worse += Vector2(off.x, off.z).length() * 16.0
 	return worse
 
 
