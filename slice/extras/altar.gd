@@ -130,7 +130,7 @@ func free_water(quiet := false) -> void:
 		add_child(_sheet)
 		_sheet.global_position = lv.ground(d.roots) + Vector3(0, 0.05, 0)
 	if not quiet:
-		lv.audio.play_at("splash", _sheet.global_position, 4.0, 0.7)
+		lv.audio.play_at("wind", _sheet.global_position, 4.0, 0.7)
 		SliceFx.splash(lv, _sheet.global_position, 2.5)
 
 
@@ -140,7 +140,7 @@ func tick(dt: float) -> void:
 		lv.tip = "[s_interact]  Wash the altar"
 		if Input.is_action_just_pressed("s_interact"):
 			washing = 0.0
-			lv.audio.play_at("splash", position, -4.0, 1.4)
+			lv.audio.play_at("wind", position, -4.0, 1.4)
 	if washing >= 0.0 and not on:
 		washing += dt
 		_pour.emitting = washing < POURS - 0.5
