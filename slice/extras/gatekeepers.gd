@@ -89,6 +89,8 @@ func _open(q: Dictionary) -> void:
 ## Three on each side of him. They keep pace, they do not touch him, and they stop when he stops.
 func _walk(dt: float) -> void:
 	var on_now: bool = lv.story.holds(d.from) and not lv.story.holds(d.until)
+	if on_now: # an envoy comes with empty hands
+		lv.hero._hands_free(true)
 	if on_now != not _guards.is_empty():
 		if on_now:
 			for i in int(d.escort):
@@ -100,6 +102,7 @@ func _walk(dt: float) -> void:
 				_guards.append(v)
 				_was.append(v.position)
 		else:
+			lv.hero._hands_free(false)
 			for v in _guards:
 				v.queue_free()
 			_guards.clear()

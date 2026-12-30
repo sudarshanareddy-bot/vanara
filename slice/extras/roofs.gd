@@ -96,10 +96,24 @@ func _lamps() -> void:
 		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		n.set_meta("hangs", true)
 		add_child(n)
+	var far := MultiMesh.new() # their glow, so that the city shines from afar
+	far.transform_format = MultiMesh.TRANSFORM_3D
+	var quad := QuadMesh.new()
+	quad.size = Vector2.ONE * 1.3
+	far.mesh = quad
+	far.instance_count = at.size()
+	for i in at.size():
+		far.set_instance_transform(i, at[i].translated(Vector3(0, 0.15, 0)))
+	var glow := MultiMeshInstance3D.new()
+	glow.multimesh = far
+	glow.material_override = SliceFx.billboard_mat(SliceFx.halo(), true, Color(1.0, 0.52, 0.18, 0.55))
+	glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	glow.set_meta("hangs", true)
+	add_child(glow)
 	for q: Array in d.lights:
 		var l := OmniLight3D.new()
 		l.light_color = Color(1.0, 0.62, 0.3)
-		l.light_energy = 3.2
+		l.light_energy = 5.5
 		l.omni_range = q[3]
 		l.omni_attenuation = 1.1
 		l.position = Vector3(q[0], q[1], q[2])

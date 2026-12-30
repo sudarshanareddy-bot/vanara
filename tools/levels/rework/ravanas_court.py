@@ -12,7 +12,7 @@ L.d["land"] = {"middle": [36, 100], "half": [90, 200]}
 L.d["scatter_hills"] = False
 L.d["country"] = {"hills": 0.3, "places": []}
 L.d["town"] = True
-L.d["land_look"] = {"paved": 1.0, "slab": [0.80, 0.74, 0.66]}
+L.d["land_look"] = {"paved": 1.0, "slab": [0.50, 0.45, 0.42]}
 L.d["plants"] = [{"mix": "clear", "way": [[-26, 30], [26, 30]], "wide": 38}, {"mix": "clear", "way": [[-26, 90], [26, 90]], "wide": 38}, {"mix": "clear", "way": [[0, 150], [100, 150]], "wide": 45},
                  {"mix": "clear", "way": [[30, 225], [115, 225]], "wide": 45}, {"mix": "clear", "way": [[80, -78], [80, -22]], "wide": 24}]
 L.d["mounts"] = [{"at": [0, -64], "wide": 34, "high": 12, "flat": 13, "step": 0, "rough": 0.5}]
@@ -100,7 +100,7 @@ scene("inside", "A Roof Seen from Inside", (0, 8), {**six, "captain": folk("gene
     sh([3.2, 1.3, 11.6], [0.6, 1.45, 9.2], "Angada: No. That was a friend of mine. I'm sorry about your street."),
     sh([1.6, 1.6, 9.8], [4.6, 1.25, 12.8], None, to=[1.5, 1.6, 9.4], fov=34, secs=4.6, do={"child": {"go": [5.3, 0, 13.4], "over": 1.2, "steps": True, "clip": "Walk", "then": "Idle"}, "mother": {"eyes": "angada"}}),
 ], "Let them take you in", r=6)
-L.lamp("street", "The Street of Lamps", 2, -3.4, -3.5)
+L.lamp("street", "The Street of Lamps", 2, -4.7, -7.6)
 
 GATES = [("g1", 28.4, "captain1", "First captain", [
     ["captain1", "They've sent a boy! Has your king run out of men?"],
@@ -161,7 +161,7 @@ scene("friend", "The Friend of His Father", HALL, {**throne, **men, "angada": {"
     sh([-1.6, 1.8, 2.4], [0.1, 2.0, 5.6], "Ravana: We lit a fire that evening, and swore to be brothers. When I heard how he died, I had every lamp in this hall put out. For three days.", to=[-1.3, 1.8, 2.9], fov=34, do={"ravana": {"clip": "Idle"}}),
     sh([1.0, 1.4, 4.7], [-0.05, 1.42, 2.6], None, to=[0.9, 1.4, 4.5], fov=30, secs=4.0, do={"angada": {"clip": "Bow_Head_Stay", "eyes": None}}),
 ], "Walk up to the throne", r=16)
-scene("gift", "What Ravana Gives", HALL, {**low, **men, **A, "servant": {"look": "rakshasa", "at": [4.0, 9.4], "face": "angada", "size": 0.95}, "garland": {"look": "thing:garland_held", "hidden": True}}, [
+scene("gift", "What Ravana Gives", HALL, {**A, **low, **men, "servant": {"look": "rakshasa", "at": [4.0, 9.4], "face": "angada", "size": 0.95}, "garland": {"look": "thing:garland_held", "hidden": True}}, [
     sh([-2.6, 1.7, 0.6], [1.0, 1.5, 6.0], None, fov=46, secs=4.6, do={"servant": {"from": [4.6, 0, 9.0], "go": [1.7, 0, 5.2], "over": 3.8, "steps": True, "clip": "Walk_Formal", "then": "Idle", "hands": {"L": ["servant", 0.2, 1.05, 0.42], "R": ["servant", -0.2, 1.05, 0.42]}}, "garland": {"show": True, "in_hands": ["servant", "both"]}}),
     sh([-1.9, 1.7, 2.2], [0.3, 1.9, 5.6], "Ravana: A stranger shot your father from behind a tree. Your uncle paid him for it with an army. And you carry their messages.", fov=38, do={"angada": {"eyes": "garland"}, "garland": {"in_hands": ["servant", "both"]}}),
     sh([3.4, 1.7, 6.2], [0.2, 1.6, 2.6], "Ravana: Take ten thousand of my men. Go home over your bridge, and take back what belongs to you. I want nothing for it.", to=[2.6, 1.7, 5.6], fov=42,
@@ -177,7 +177,7 @@ L.d["folk"] += [{"at": [hx + 4.4, hz + 7.0], "yaw": 215, "look": "ravana", "who"
                 {"at": [hx + 2.6, hz + 8.4], "yaw": 200, "look": "ravana", "who": "ravana", "clip": "Idle", "when": ["done:everything", "!done:bends"]}]
 L.step("solve", "lay", "The Garland", 0, "It is yours, if you want it. The steps of the throne are before you", area=[hx, hz + 5, 14], entry=[hx, hz + 2], clear=[])
 onstep = {"garland": {"look": "thing:garland_held", "at": [0, 0.29, 9.65]}}
-scene("everything", "Everything", HALL, {**men, **onstep, "ravana": {"look": "ravana", "at": [1.9, 7.6], "face": "angada"}, "angada": {"at": [0, 7.6], "face": [1.9, 7.6]}}, [
+scene("everything", "Everything", HALL, {"angada": {"at": [0, 7.6], "face": [1.9, 7.6]}, **men, **onstep, "ravana": {"look": "ravana", "at": [1.9, 7.6], "face": "angada"}}, [
     sh([-1.7, 1.2, 9.6], [0.4, 1.2, 7.8], "Angada: He gave his away when he was dying. He gave it to my uncle.", fov=42),
     sh([-0.6, 1.7, 6.2], [1.9, 2.0, 7.6], "Ravana: Then he was weak at the end.", fov=36),
     sh([2.6, 1.6, 6.3], [0, 1.45, 7.6], "Angada: No. It was the hardest thing I ever saw him do.", fov=34),
@@ -199,7 +199,7 @@ L.step("foot", "foot", "The Foot", 0, "Do not strike. Let nobody move you", area
            {"who": "Indrajit", "kinds": ["warrior"], "says": "Father, let me throw him out. One man will do.", "heaves": [[1.0, 1.2], [0.9, 1.4]], "shouts": ["Your father died behind a tree!"], "fails": "The foot has not moved"},
            {"who": "Prahasta", "kinds": ["warrior", "brute", "warrior", "warrior"], "says": "Four of you. All together!", "heaves": [[1.0, 1.5], [0.7, 0.0], [0.8, 1.6]], "shouts": ["He sold his father for a crown he never got!", "Hit us, coward! Hit us!"], "fails": "Four men lie on the floor of the hall"},
            {"who": "The hall", "kinds": ["warrior", "brute", "warrior", "brute", "warrior", "warrior"], "says": "Pull! For the king!", "heaves": [[1.0, 1.7], [0.6, 1.4], [1.0, 2.2]], "shouts": ["Vali was a thief! He stole his brother's wife!", "Why don't you fight?"], "fails": "He isn't even fighting back!"}])
-scene("bends", "The King Bends Down", HALL, {**men, "ravana": {"look": "ravana", "at": [0, 8.2], "face": "angada"}, "angada": {"at": [0, 3.0], "face": [0, 20]}}, [
+scene("bends", "The King Bends Down", HALL, {"angada": {"at": [0, 3.0], "face": [0, 20]}, **men, "ravana": {"look": "ravana", "at": [0, 8.2], "face": "angada"}}, [
     sh([-3.2, 1.0, 2.0], [0, 1.3, 4.6], None, to=[-2.8, 0.9, 2.4], fov=46, secs=5.0, do={"ravana": {"from": [0, 0, 8.2], "go": [0, 0, 4.35], "over": 3.6, "steps": True, "clip": "Walk_Formal", "then": "Idle"}, "angada": {"clip": "Idle_FoldArms"}}),
     sh([-2.0, 0.55, 3.7], [0.1, 0.75, 3.9], None, to=[-1.8, 0.5, 3.7], fov=42, secs=3.8, do={"ravana": {"kneel": 1, "bend": 0.75, "hands": {"L": ["angada", 0.12, 0.2, 0.34], "R": ["angada", -0.12, 0.2, 0.34]}}}, cues=[[2.6, "angada", {"go": [0, 0, 2.35], "over": 0.7, "steps": True, "clip": "Walk", "then": "Idle"}], [2.9, "ravana", {"hands": {}}]]),
     sh([1.5, 1.2, 5.0], [0.0, 1.35, 2.5], "Angada: Not my feet. Go and touch Rama's. He'd lift you up.", fov=36, do={"ravana": {"kneel": 1, "bend": 0.5}, "angada": {"from": [0, 0, 2.35], "clip": "Idle", "eyes": "ravana"}}),
