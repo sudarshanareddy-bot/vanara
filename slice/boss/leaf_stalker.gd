@@ -11,10 +11,10 @@ const TREAD := 0.46 ## seconds between two steps
 var tree: SliceExtra
 var _phase := ""
 var _p_t := 0.0
-var _way := 1.0
-var _foot := 0.0
-var _left := 1.0
-var _gone := false
+var _round := 1.0
+var _tread_t := 0.0
+var _side_ := 1.0
+var _in_hiding := false
 var _shown := false
 
 
@@ -23,16 +23,16 @@ func lives_among(x: SliceExtra) -> void:
 
 
 func has_gone() -> bool:
-	return _gone and not _shown
+	return _in_hiding and not _shown
 
 
 func _tread_leaves(dt: float, every := TREAD) -> void:
-	_foot -= dt
-	if _foot > 0.0:
+	_tread_t -= dt
+	if _tread_t > 0.0:
 		return
-	_foot = every
-	_left = -_left
-	var at := position + forward().cross(Vector3.UP) * 0.22 * _left
+	_tread_t = every
+	_side_ = -_side_
+	var at := position + forward().cross(Vector3.UP) * 0.22 * _side_
 	at.y = level.height_at(at.x, at.z)
 	if tree:
 		tree.stir(at)
@@ -44,7 +44,7 @@ func _tread_leaves(dt: float, every := TREAD) -> void:
 func _go_leaves() -> void:
 	_go_unseen()
 	_turn_way("walk")
-	_way = -1.0 if randf() < 0.5 else 1.0
+	_round = -1.0 if randf() < 0.5 else 1.0
 
 
 func _turn_way(p: String) -> void:
@@ -53,7 +53,7 @@ func _turn_way(p: String) -> void:
 
 
 func _on_unseen(dt: float, to: Vector3, dist: float) -> void:
-	if _gone:
+	if _in_hiding:
 		return
 	if move.get("kind", "") != "leaves":
 		return super(dt, to, dist)
@@ -61,7 +61,7 @@ func _on_unseen(dt: float, to: Vector3, dist: float) -> void:
 	match _phase:
 		"walk":
 			var out := to.normalized() if to.length() > 0.1 else Vector3.FORWARD
-			var go := (out.cross(Vector3.UP) * _way + out * clampf((dist - float(move.get("round", 5.5))) * 0.5, -0.8, 0.9)).normalized()
+			var go := (out.cross(Vector3.UP) * _round + out * clampf((dist - float(move.get("round", 5.5))) * 0.5, -0.8, 0.9)).normalized()
 			var next := position + go * float(move.get("pace", 3.1)) * dt
 			var home := tree.position if tree else arena.centre
 			var keep: float = plan.stages[stage].get("near", 99.0)
@@ -71,7 +71,7 @@ func _on_unseen(dt: float, to: Vector3, dist: float) -> void:
 			var c := (next - arena.centre) * Vector3(1, 0, 1)
 			if c.length() > arena.ring_r - 1.6:
 				next = arena.centre + c.normalized() * (arena.ring_r - 1.6)
-				_way = -_way if randf() < dt * 2.0 else _way
+				_round = -_round if randf() < dt * 2.0 else _round
 			var free: Vector3 = level.world.collide(Vector3(next.x, position.y, next.z), radius).p
 			position = Vector3(free.x, level.world.height(free.x, free.z), free.z)
 			facing = atan2(go.x, go.z)
@@ -111,7 +111,7 @@ func _looses_one(to: Vector3) -> void:
 	if wall.is_empty():
 		return _on_again()
 	_turn_way("fooled")
-	_foot = 0.3
+	_tread_t = 0.3
 	_once("points", "The arrow sticks in the stone and points back at him")
 	var back := from - h.position
 	var c := Vector3(wall.box.c.x, h.position.y, wall.box.c.y)
@@ -150,7 +150,7 @@ func _to_his_knees() -> void:
 	stop_action()
 	_puff(2.4)
 	hidden = true
-	_gone = true
+	_in_hiding = true
 	_set_state("unseen")
 	knelt.emit()
 	for d in level.demons.duplicate():
@@ -162,12 +162,12 @@ func _to_his_knees() -> void:
 
 
 func take_hit(amount: float, from: Vector3, power := 1.0, effect := "", wear := 5.0) -> void:
-	if not _gone:
+	if not _in_hiding:
 		super(amount, from, power, effect, wear)
 
 
 func seen(secs := 3.4) -> void:
-	if not _gone:
+	if not _in_hiding:
 		super(secs)
 
 
