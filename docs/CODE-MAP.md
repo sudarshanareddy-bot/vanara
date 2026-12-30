@@ -38,7 +38,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `far.gd` 11: The country beyond the land he can walk: hills, forest, the river's far reaches and the places the old story ...
 - `festoon.gd` 4: A city on a day of joy.
 - `finds.gd` 6: What Angada has found of a land.
-- `flicker_light.gd` 1: A warm point light that flickers like a real flame.
+- `flicker_light.gd` 3: A warm point light that flickers like a real flame.
 - `flutter.gd` 4: Butterflies over the flower beds.
 - `fx.gd` 26: Shared look-building helpers for the dark vertical slice: particle systems (fire, smoke, embers, ichor, ash), ...
 - `gold_arc.gd` 1: The paint of the band a swung weapon leaves: pale in its heart, its own colour around that, a dark rim (so ...
@@ -383,7 +383,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `editor_shots.gd` 11: Pictures of the level editor at work, in shots/editor.
 - `editor_tests.gd` 14: The level editor, worked with mouse and keys the way a person does (part=editor).
 - `falling_tests.gd` 6: Plays The Falling Water as a person would: rains on the basins in the right order and in wrong ones, holds ...
-- `fight_shots.gd` 30: Films every weapon and the tail hang through the real buttons.
+- `fight_shots.gd` 31: Films every weapon and the tail hang through the real buttons.
 - `fight_tests.gd` 17: Checks every weapon and the tail through the real buttons.
 - `fires_tests.gd` 5: Chapter 7's fire in level=test_fires: part=fires.
 - `floating_tests.gd` 17: Looks for what hangs in the air, lies buried or carries nobody, in one level: HANGS   a piece that touches ...
@@ -512,4 +512,4 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 ## slice/weather
 - `dome.gd` 3: The sky above the trees for every hour and weather but a plain clear day, which has its photograph.
 - `rain.gd` 8: What falls and floats in the air: rain, the small rings where drops strike, and fireflies.
-- `weather.gd` 12: The sky over a level: the hour of the day and the weather, and how one turns into the next while he plays.
+- `weather.gd` 13: The sky over a level: the hour of the day and the weather, and how one turns into the next while he plays.

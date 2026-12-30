@@ -178,7 +178,8 @@ func _effects() -> void:
 	add_child(SliceShadowHand.new())
 	if not lv.plan.boss.is_empty():
 		add_child(SliceVikata.smoke_trail())
-	add_child(SliceFx.fire(0.5))
+	var flame := SliceFx.fire(1.0) # with its shadows: at night any flame may throw them (flicker_light.gd)
+	add_child(flame)
 	add_child(SliceFx.sparks(1.0))
 	add_child(SliceFx.daze(1.8))
 	for i in 6:
