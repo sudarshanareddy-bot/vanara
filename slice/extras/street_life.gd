@@ -7,7 +7,7 @@ extends SliceExtra
 ## "chats": [{"at": [x, z], "near": 8, "when": [facts], "lines": [[who, words, seconds], ...]}]   heard once, when he comes by; who = "who" of one of the people
 ## "leads": [{"id", "who": [two bodies], "way": [[x, z], ...], "when": [facts], "lines": [[metres along the way, who, words, seconds], ...]}]
 ##   they go ahead of him, wait when he falls behind, and speak where the line stands
-## "rest": {"at": [x, z, r], "when": [facts], "tip": "Sit down by the water", "opens": the step it closes}   he sits down, and the night goes by
+## "rest": {"at": [x, z, r], "yaw", "when": [facts], "tip": "Sit down by the water"}   he sits down, and the night goes by
 
 const LOOKS := 46.0 ## metres: nearer, they are there
 const MOST := 26 ## so many at once
@@ -22,6 +22,7 @@ var _quiet := 0.0
 var _dark: ColorRect
 var _rests := -1.0
 var _lamps: SliceExtra
+var _hidden := false
 
 
 func first() -> Dictionary:
@@ -97,12 +98,17 @@ func _process(dt: float) -> void:
 	if not lv.story or not lv.hero:
 		return
 	var hidden: bool = is_instance_valid(lv.played) and lv.played.on # a scene brings its own people
-	visible = not hidden
+	if hidden != _hidden: # those who stand where it is played make room
+		_hidden = hidden
+		for p in _all:
+			if p.node:
+				p.node.visible = not hidden or not _in_the_way(p.node.global_position)
 	_due -= dt
 	if _due <= 0.0:
 		_due = 0.4
 		_who_is_near()
 	if hidden:
+		_hold()
 		return
 	for p in _all:
 		if p.node:
@@ -129,6 +135,11 @@ func _who_is_near() -> void:
 		if p.node and not p in there:
 			p.node.queue_free()
 			p.node = null
+
+
+## Does he stand where a great moment is being played?
+func _in_the_way(p: Vector3) -> bool:
+	return Vector2(p.x - lv.played._mid.x, p.z - lv.played._mid.z).length() < float(lv.played.d.get("room", 5.0))
 
 
 func _live(p: Dictionary, dt: float) -> void:
@@ -303,7 +314,7 @@ func _talks(dt: float) -> void:
 		if c.t <= 0.0:
 			var l: Array = c.d.lines[c.i]
 			var by := _by_name(l[0])
-			lv.hud.say(l[0], l[1], l[2], by)
+			lv.hud.say(l[0].trim_suffix("_lame"), l[1], l[2], by)
 			if by:
 				(by as SliceVanara).gesture("Talk")
 			c.t = l[2] + 0.4
@@ -335,7 +346,7 @@ func _lead(g: Dictionary, dt: float) -> void:
 		var l: Array = g.d.lines[g.said]
 		g.said += 1
 		_quiet = l[3] + 0.3
-		lv.hud.say(l[1], l[2], l[3], _by_name(l[1]))
+		lv.hud.say(l[1].trim_suffix("_lame"), l[2], l[3], _by_name(l[1]))
 
 
 ## [the place so many metres along a way, which way it goes there]
@@ -392,8 +403,10 @@ func _night(dt: float) -> void:
 	if was < 8.0 and _rests >= 8.0: # it is dark now
 		finish()
 		h.stop_action()
+		lv.weather.show_now.call_deferred("morning", "clear")
 	if was < 9.5 and _rests >= 9.5:
-		h.input_enabled = true
+		if not (is_instance_valid(lv.played) and lv.played.on):
+			h.input_enabled = true
 	if _rests > 11.5:
 		_dark.get_parent().queue_free()
 		_dark = null

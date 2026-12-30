@@ -22,7 +22,8 @@ func shape(w: SliceWorld) -> void:
 			for s in d.river_steps:
 				var past: float = (x - s[0]) * s[3] # metres out over the water
 				if z >= s[1] and z <= s[2] and past > 0.5 and past < 24.0:
-					w.heights[k] = minf(w.heights[k], maxf(-0.45 * past - 0.6, s[4]))
+					var low := maxf(-0.45 * past - 0.3, s[4])
+					w.heights[k] = low if past < 9.0 else minf(w.heights[k], low)
 
 
 func keeps_clear(x: float, z: float) -> bool:

@@ -20,6 +20,8 @@
  },
  "land_look": {
   "water": "none",
+  "level": -2.3,
+  "bed": -5.6,
   "paved": 1.0,
   "slab": [
    0.62,
@@ -36,34 +38,59 @@
   -88
  ],
  "town": true,
+ "at_rest": true,
  "lines": [
   {
    "do": "river",
-   "wide": 44,
-   "deep": 3.2,
+   "wide": 43,
+   "deep": 2.8,
    "way": [
     [
-     -57,
-     -120,
+     -62,
+     -190,
      100
     ],
     [
-     -57,
+     -55,
+     -60,
+     100
+    ],
+    [
+     -54,
      0,
      100
     ],
     [
-     -57,
+     -54,
      60,
      100
     ],
     [
-     -57,
-     130,
+     -54,
+     120,
      100
+    ],
+    [
+     -62,
+     210,
+     130
     ]
    ]
   }
+ ],
+ "courts": [
+  [
+   7,
+   26,
+   37.2,
+   62
+  ],
+  [
+   -99,
+   50,
+   21,
+   54
+  ]
  ],
  "trail": [
   [
@@ -108,7 +135,7 @@
   "changes": [
    {
     "after": "sandals",
-    "time": "evening"
+    "time": "dusk"
    },
    {
     "after": "street",
@@ -175,46 +202,6 @@
   [
    "carved_wall",
    -27,
-   -35,
-   0.0,
-   1.0,
-   {
-    "stone": "pale"
-   }
-  ],
-  [
-   "carved_wall",
-   -31,
-   -35,
-   0.0,
-   1.0,
-   {
-    "stone": "pale"
-   }
-  ],
-  [
-   "carved_wall",
-   -35,
-   -35,
-   0.0,
-   1.0,
-   {
-    "stone": "pale"
-   }
-  ],
-  [
-   "carved_wall",
-   -39,
-   -35,
-   0.0,
-   1.0,
-   {
-    "stone": "pale"
-   }
-  ],
-  [
-   "carved_wall",
-   -43,
    -35,
    0.0,
    1.0,
@@ -655,7 +642,9 @@
    1.5708,
    1.0,
    {
-    "stone": "pale"
+    "stone": "pale",
+    "y": 0.02,
+    "steps": 12
    }
   ],
   [
@@ -665,7 +654,9 @@
    1.5708,
    1.0,
    {
-    "stone": "pale"
+    "stone": "pale",
+    "y": 0.02,
+    "steps": 12
    }
   ],
   [
@@ -675,7 +666,9 @@
    1.5708,
    1.0,
    {
-    "stone": "pale"
+    "stone": "pale",
+    "y": 0.02,
+    "steps": 12
    }
   ],
   [
@@ -685,7 +678,9 @@
    1.5708,
    1.0,
    {
-    "stone": "pale"
+    "stone": "pale",
+    "y": 0.02,
+    "steps": 12
    }
   ],
   [
@@ -695,7 +690,9 @@
    1.5708,
    1.0,
    {
-    "stone": "pale"
+    "stone": "pale",
+    "y": 0.02,
+    "steps": 12
    }
   ],
   [
@@ -705,7 +702,9 @@
    1.5708,
    1.0,
    {
-    "stone": "pale"
+    "stone": "pale",
+    "y": 0.02,
+    "steps": 12
    }
   ],
   [
@@ -715,7 +714,9 @@
    1.5708,
    1.0,
    {
-    "stone": "pale"
+    "stone": "pale",
+    "y": 0.02,
+    "steps": 12
    }
   ],
   [
@@ -725,7 +726,9 @@
    1.5708,
    1.0,
    {
-    "stone": "pale"
+    "stone": "pale",
+    "y": 0.02,
+    "steps": 12
    }
   ],
   [
@@ -735,7 +738,9 @@
    1.5708,
    1.0,
    {
-    "stone": "pale"
+    "stone": "pale",
+    "y": 0.02,
+    "steps": 12
    }
   ],
   [
@@ -765,7 +770,9 @@
    -1.5708,
    1.0,
    {
-    "stone": "pale"
+    "stone": "pale",
+    "y": 0.02,
+    "steps": 12
    }
   ],
   [
@@ -787,7 +794,9 @@
    -1.5708,
    1.0,
    {
-    "stone": "pale"
+    "stone": "pale",
+    "y": 0.02,
+    "steps": 12
    }
   ],
   [
@@ -819,7 +828,9 @@
    -1.5708,
    1.0,
    {
-    "stone": "pale"
+    "stone": "pale",
+    "y": 0.02,
+    "steps": 12
    }
   ],
   [
@@ -841,7 +852,9 @@
    -1.5708,
    1.0,
    {
-    "stone": "pale"
+    "stone": "pale",
+    "y": 0.02,
+    "steps": 12
    }
   ],
   [
@@ -863,7 +876,9 @@
    -1.5708,
    1.0,
    {
-    "stone": "pale"
+    "stone": "pale",
+    "y": 0.02,
+    "steps": 12
    }
   ],
   [
@@ -885,7 +900,9 @@
    -1.5708,
    1.0,
    {
-    "stone": "pale"
+    "stone": "pale",
+    "y": 0.02,
+    "steps": 12
    }
   ],
   [
@@ -917,7 +934,9 @@
    -1.5708,
    1.0,
    {
-    "stone": "pale"
+    "stone": "pale",
+    "y": 0.02,
+    "steps": 12
    }
   ],
   [
@@ -939,7 +958,9 @@
    -1.5708,
    1.0,
    {
-    "stone": "pale"
+    "stone": "pale",
+    "y": 0.02,
+    "steps": 12
    }
   ],
   [
@@ -961,7 +982,9 @@
    -1.5708,
    1.0,
    {
-    "stone": "pale"
+    "stone": "pale",
+    "y": 0.02,
+    "steps": 12
    }
   ],
   [
@@ -983,7 +1006,9 @@
    -1.5708,
    1.0,
    {
-    "stone": "pale"
+    "stone": "pale",
+    "y": 0.02,
+    "steps": 12
    }
   ],
   [
@@ -1015,7 +1040,9 @@
    -1.5708,
    1.0,
    {
-    "stone": "pale"
+    "stone": "pale",
+    "y": 0.02,
+    "steps": 12
    }
   ],
   [
@@ -1037,7 +1064,9 @@
    -1.5708,
    1.0,
    {
-    "stone": "pale"
+    "stone": "pale",
+    "y": 0.02,
+    "steps": 12
    }
   ],
   [
@@ -1059,7 +1088,9 @@
    -1.5708,
    1.0,
    {
-    "stone": "pale"
+    "stone": "pale",
+    "y": 0.02,
+    "steps": 12
    }
   ],
   [
@@ -1097,11 +1128,23 @@
    {
     "stone": "pale",
     "bays": [
-     4,
+     5,
      3
     ],
     "high": 6,
     "open": true
+   }
+  ],
+  [
+   "stair",
+   15.66,
+   50,
+   1.5708,
+   1.0,
+   {
+    "stone": "pale",
+    "wide": 7.0,
+    "high": 0.9
    }
   ],
   [
@@ -1113,6 +1156,195 @@
    {
     "stone": "pale"
    }
+  ],
+  [
+   "temple_red",
+   0,
+   84,
+   3.1416,
+   1.35
+  ],
+  [
+   "town_house",
+   -14,
+   73,
+   -1.5708,
+   1.0,
+   {
+    "stone": "pale",
+    "seed": 81,
+    "floors": 2
+   }
+  ],
+  [
+   "town_house",
+   14,
+   73,
+   1.5708,
+   1.0,
+   {
+    "stone": "pale",
+    "seed": 82,
+    "floors": 3
+   }
+  ],
+  [
+   "town_house",
+   13,
+   64.3,
+   0.0,
+   1.0,
+   {
+    "stone": "pale",
+    "seed": 83,
+    "floors": 2
+   }
+  ],
+  [
+   "town_house",
+   -20,
+   39,
+   3.1416,
+   1.0,
+   {
+    "stone": "pale",
+    "seed": 84,
+    "floors": 2
+   }
+  ],
+  [
+   "town_house",
+   13.6,
+   35.5,
+   3.1416,
+   1.0,
+   {
+    "stone": "pale",
+    "seed": 85,
+    "floors": 3
+   }
+  ]
+ ],
+ "garlands": [
+  [
+   -5.2,
+   4.9,
+   -23,
+   5.2,
+   4.9,
+   -23
+  ],
+  [
+   -5.2,
+   4.3,
+   -26.2,
+   5.2,
+   4.6,
+   -25.4
+  ],
+  [
+   -5.2,
+   4.9,
+   -14.6,
+   5.2,
+   4.9,
+   -14.6
+  ],
+  [
+   -5.2,
+   4.3,
+   -17.8,
+   5.2,
+   4.6,
+   -17.0
+  ],
+  [
+   -5.2,
+   4.9,
+   -6.2,
+   5.2,
+   4.9,
+   -6.2
+  ],
+  [
+   -5.2,
+   4.3,
+   -9.4,
+   5.2,
+   4.6,
+   -8.6
+  ],
+  [
+   -5.2,
+   4.9,
+   4.6,
+   5.2,
+   4.9,
+   4.6
+  ],
+  [
+   -5.2,
+   4.3,
+   1.4,
+   5.2,
+   4.6,
+   2.2
+  ],
+  [
+   -5.2,
+   4.9,
+   13,
+   5.2,
+   4.9,
+   13
+  ],
+  [
+   -5.2,
+   4.3,
+   9.8,
+   5.2,
+   4.6,
+   10.6
+  ],
+  [
+   -5.2,
+   4.9,
+   21.4,
+   5.2,
+   4.9,
+   21.4
+  ],
+  [
+   -5.2,
+   4.3,
+   18.2,
+   5.2,
+   4.6,
+   19.0
+  ],
+  [
+   -5.2,
+   4.9,
+   29.8,
+   5.2,
+   4.9,
+   29.8
+  ],
+  [
+   -5.2,
+   4.3,
+   26.6,
+   5.2,
+   4.6,
+   27.400000000000002
+  ],
+  [
+   -3.15,
+   5.0,
+   -36.9,
+   3.15,
+   5.0,
+   -36.9
   ]
  ],
  "views": [
@@ -1335,6 +1567,30 @@
      57.0
     ],
     [
+     -3.2,
+     62
+    ],
+    [
+     3.2,
+     62
+    ],
+    [
+     -3.2,
+     66
+    ],
+    [
+     3.2,
+     66
+    ],
+    [
+     -3.2,
+     70
+    ],
+    [
+     3.2,
+     70
+    ],
+    [
      -12,
      44.8
     ],
@@ -1425,11 +1681,1976 @@
     "done:river"
    ],
    "bank": -36
+  },
+  {
+   "do": "city_ground",
+   "id": "ground",
+   "at": [
+    0,
+    0
+   ],
+   "flat": [
+    [
+     -30,
+     -36,
+     56,
+     92,
+     0.0,
+     14
+    ],
+    [
+     -124,
+     -30,
+     -78,
+     112,
+     0.0,
+     10
+    ]
+   ],
+   "river_steps": [
+    [
+     -30,
+     14,
+     86,
+     -1,
+     -5.0
+    ],
+    [
+     -78,
+     -2,
+     102,
+     1,
+     -5.0
+    ]
+   ]
+  },
+  {
+   "do": "city_things",
+   "id": "things",
+   "at": [
+    0,
+    0
+   ],
+   "things": [
+    [
+     "well",
+     6.4,
+     57.4,
+     25,
+     1.0
+    ],
+    [
+     "oven",
+     8.4,
+     41.4,
+     200,
+     1.0
+    ],
+    [
+     "throne",
+     28.55,
+     50,
+     90,
+     1.0
+    ],
+    [
+     "sweets",
+     9.6,
+     45.6,
+     250,
+     1.0
+    ],
+    [
+     "sweets",
+     4.4,
+     32.6,
+     -90,
+     0.9
+    ],
+    [
+     "flag",
+     -5.6,
+     -45,
+     180,
+     1.0
+    ],
+    [
+     "flag",
+     5.6,
+     -45,
+     0,
+     1.0
+    ],
+    [
+     "flag",
+     -5.6,
+     -53,
+     180,
+     1.0
+    ],
+    [
+     "flag",
+     5.6,
+     -53,
+     0,
+     1.0
+    ],
+    [
+     "flag",
+     -5.6,
+     -61,
+     180,
+     1.0
+    ],
+    [
+     "flag",
+     5.6,
+     -61,
+     0,
+     1.0
+    ],
+    [
+     "flag",
+     -5.6,
+     -69,
+     180,
+     1.0
+    ],
+    [
+     "flag",
+     5.6,
+     -69,
+     0,
+     1.0
+    ],
+    [
+     "flag",
+     15.0,
+     44.8,
+     90,
+     1.0
+    ],
+    [
+     "flag",
+     15.0,
+     55.2,
+     90,
+     1.0
+    ]
+   ]
+  },
+  {
+   "do": "street_life",
+   "id": "life",
+   "at": [
+    0,
+    0
+   ],
+   "people": [
+    {
+     "who": "citizen1",
+     "at": [
+      -4.6,
+      -48.0
+     ],
+     "face": [
+      0,
+      -62
+     ],
+     "clip": "Idle",
+     "when": [
+      "!done:river"
+     ]
+    },
+    {
+     "who": "woman1",
+     "at": [
+      5.1,
+      -48.0
+     ],
+     "face": [
+      0,
+      -62
+     ],
+     "clip": "Clap",
+     "when": [
+      "!done:river"
+     ]
+    },
+    {
+     "who": "citizen2",
+     "at": [
+      -5.6,
+      -50.6
+     ],
+     "face": [
+      0,
+      -62
+     ],
+     "clip": "Clap",
+     "when": [
+      "!done:river"
+     ]
+    },
+    {
+     "who": "woman2",
+     "at": [
+      4.85,
+      -50.6
+     ],
+     "face": [
+      0,
+      -62
+     ],
+     "clip": "Idle",
+     "when": [
+      "!done:river"
+     ]
+    },
+    {
+     "who": "citizen3",
+     "at": [
+      -5.35,
+      -53.2
+     ],
+     "face": [
+      0,
+      -62
+     ],
+     "clip": "Clap",
+     "when": [
+      "!done:river"
+     ]
+    },
+    {
+     "who": "woman3",
+     "at": [
+      4.6,
+      -53.2
+     ],
+     "face": [
+      0,
+      -62
+     ],
+     "clip": "Clap",
+     "when": [
+      "!done:river"
+     ]
+    },
+    {
+     "who": "worker1",
+     "at": [
+      -5.1,
+      -55.8
+     ],
+     "face": [
+      0,
+      -62
+     ],
+     "clip": "Idle",
+     "when": [
+      "!done:river"
+     ]
+    },
+    {
+     "who": "maid1",
+     "at": [
+      5.6,
+      -55.8
+     ],
+     "face": [
+      0,
+      -62
+     ],
+     "clip": "Clap",
+     "when": [
+      "!done:river"
+     ]
+    },
+    {
+     "who": "citizen1",
+     "at": [
+      -4.85,
+      -58.4
+     ],
+     "face": [
+      0,
+      -62
+     ],
+     "clip": "Clap",
+     "when": [
+      "!done:river"
+     ]
+    },
+    {
+     "who": "maid2",
+     "at": [
+      5.35,
+      -58.4
+     ],
+     "face": [
+      0,
+      -62
+     ],
+     "clip": "Idle",
+     "when": [
+      "!done:river"
+     ]
+    },
+    {
+     "who": "citizen2",
+     "at": [
+      -4.6,
+      -61.0
+     ],
+     "face": [
+      0,
+      -62
+     ],
+     "clip": "Clap",
+     "when": [
+      "!done:river"
+     ]
+    },
+    {
+     "who": "woman1",
+     "at": [
+      5.1,
+      -61.0
+     ],
+     "face": [
+      0,
+      -62
+     ],
+     "clip": "Clap",
+     "when": [
+      "!done:river"
+     ]
+    },
+    {
+     "who": "citizen3",
+     "at": [
+      -5.6,
+      -63.6
+     ],
+     "face": [
+      0,
+      -62
+     ],
+     "clip": "Idle",
+     "when": [
+      "!done:river"
+     ]
+    },
+    {
+     "who": "woman2",
+     "at": [
+      4.85,
+      -63.6
+     ],
+     "face": [
+      0,
+      -62
+     ],
+     "clip": "Clap",
+     "when": [
+      "!done:river"
+     ]
+    },
+    {
+     "who": "soldier",
+     "at": [
+      -4.0,
+      -41.5
+     ],
+     "face": [
+      0,
+      -60
+     ],
+     "clip": "Idle",
+     "when": []
+    },
+    {
+     "who": "soldier",
+     "at": [
+      4.0,
+      -41.5
+     ],
+     "face": [
+      0,
+      -60
+     ],
+     "clip": "Idle",
+     "when": []
+    },
+    {
+     "who": "citizen3",
+     "at": [
+      -6.3,
+      -2.4
+     ],
+     "face": [
+      0,
+      -1.6
+     ],
+     "clip": "Drum",
+     "when": [
+      "done:sandals",
+      "!done:river"
+     ]
+    },
+    {
+     "who": "citizen1",
+     "at": [
+      -6.0,
+      -0.9
+     ],
+     "face": [
+      0,
+      -1.6
+     ],
+     "clip": "Flute",
+     "when": [
+      "done:sandals",
+      "!done:river"
+     ]
+    },
+    {
+     "who": "woman2",
+     "at": [
+      -5.0,
+      -3.4
+     ],
+     "face": [
+      0,
+      -1.6
+     ],
+     "clip": "Clap",
+     "when": [
+      "done:sandals",
+      "!done:river"
+     ]
+    },
+    {
+     "who": "elder",
+     "at": [
+      -5.2,
+      0.3
+     ],
+     "face": [
+      0,
+      -1.6
+     ],
+     "clip": "Clap",
+     "when": [
+      "done:sandals",
+      "!done:river"
+     ]
+    },
+    {
+     "who": "maid1",
+     "at": [
+      -3.6,
+      -2.6
+     ],
+     "face": [
+      -6,
+      -1.6
+     ],
+     "clip": "Dance",
+     "when": [
+      "done:sandals",
+      "!done:river"
+     ],
+     "does": "dance"
+    },
+    {
+     "who": "citizen2",
+     "at": [
+      -3.4,
+      -0.6
+     ],
+     "face": [
+      -6,
+      -1.6
+     ],
+     "clip": "Dance",
+     "when": [
+      "done:sandals",
+      "!done:river"
+     ]
+    },
+    {
+     "who": "child_human",
+     "at": [
+      -2.7,
+      -1.6
+     ],
+     "face": [
+      -6,
+      -1.6
+     ],
+     "clip": "Dance",
+     "when": [
+      "done:sandals",
+      "!done:river"
+     ]
+    },
+    {
+     "who": "woman1",
+     "at": [
+      4.0,
+      -1.0
+     ],
+     "face": [
+      -6,
+      -1.6
+     ],
+     "clip": "Clap",
+     "when": [
+      "done:sandals",
+      "!done:river"
+     ]
+    },
+    {
+     "who": "child_human",
+     "at": [
+      3.6,
+      -2.1
+     ],
+     "face": [
+      -6,
+      -1.6
+     ],
+     "clip": "Clap",
+     "when": [
+      "done:sandals",
+      "!done:river"
+     ]
+    },
+    {
+     "who": "woman3",
+     "at": [
+      4.0,
+      -11.4
+     ],
+     "face": [
+      0,
+      -12
+     ],
+     "clip": "Give",
+     "when": [
+      "done:sandals",
+      "!done:river"
+     ],
+     "holds": "dish",
+     "does": "sweet",
+     "name": "Woman",
+     "says": "Take one. Take two, they're small."
+    },
+    {
+     "who": "mother",
+     "at": [
+      -3.9,
+      16.2
+     ],
+     "face": [
+      0,
+      16
+     ],
+     "clip": "Give",
+     "when": [
+      "done:sandals",
+      "!done:river"
+     ],
+     "holds": "dish",
+     "does": "sweet",
+     "name": "Old woman",
+     "says": "Eat, eat. You've come such a long way."
+    },
+    {
+     "who": "woman1",
+     "at": [
+      7.6,
+      44.6
+     ],
+     "face": [
+      4,
+      46
+     ],
+     "clip": "Give",
+     "when": [
+      "done:sandals",
+      "!done:river"
+     ],
+     "holds": "dish",
+     "does": "sweet",
+     "name": "Woman",
+     "says": "These are for whoever brought him home."
+    },
+    {
+     "who": "child_human",
+     "at": [
+      -3.2,
+      -20
+     ],
+     "face": 0,
+     "clip": "Idle",
+     "when": [
+      "done:sandals",
+      "!done:river"
+     ],
+     "lights": true
+    },
+    {
+     "who": "child_human",
+     "at": [
+      3.0,
+      9
+     ],
+     "face": 0,
+     "clip": "Idle",
+     "when": [
+      "done:sandals",
+      "!done:river"
+     ],
+     "lights": true
+    },
+    {
+     "who": "child_human",
+     "at": [
+      -3.0,
+      30
+     ],
+     "face": 0,
+     "clip": "Idle",
+     "when": [
+      "done:sandals",
+      "!done:river"
+     ],
+     "lights": true
+    },
+    {
+     "who": "child_human",
+     "at": [
+      -15,
+      46.4
+     ],
+     "face": 0,
+     "clip": "Idle",
+     "when": [
+      "done:sandals",
+      "!done:river"
+     ],
+     "lights": true
+    },
+    {
+     "who": "child_human",
+     "at": [
+      1.7,
+      24.5
+     ],
+     "face": [
+      0,
+      20
+     ],
+     "clip": "Idle",
+     "when": [
+      "done:sandals",
+      "!done:river"
+     ],
+     "does": "tail",
+     "asks": "Is that real? May I touch it?",
+     "says": "It's warm!"
+    },
+    {
+     "who": "woman2",
+     "at": [
+      1.6,
+      -28
+     ],
+     "face": 0,
+     "clip": "Walk",
+     "when": [
+      "done:sandals",
+      "!done:river"
+     ],
+     "way": [
+      [
+       1.6,
+       -28
+      ],
+      [
+       1.9,
+       32
+      ]
+     ],
+     "pace": 0.85
+    },
+    {
+     "who": "citizen3",
+     "at": [
+      -1.7,
+      34
+     ],
+     "face": 0,
+     "clip": "Walk",
+     "when": [
+      "done:sandals",
+      "!done:river"
+     ],
+     "way": [
+      [
+       -1.7,
+       34
+      ],
+      [
+       -2.0,
+       -26
+      ]
+     ],
+     "pace": 0.9199999999999999
+    },
+    {
+     "who": "woman3",
+     "at": [
+      2.3,
+      30
+     ],
+     "face": 0,
+     "clip": "Walk",
+     "when": [
+      "done:sandals",
+      "!done:river"
+     ],
+     "way": [
+      [
+       2.3,
+       30
+      ],
+      [
+       2.4,
+       4
+      ]
+     ],
+     "pace": 0.99
+    },
+    {
+     "who": "worker1",
+     "at": [
+      -9,
+      47.5
+     ],
+     "face": 0,
+     "clip": "Walk",
+     "when": [
+      "done:sandals",
+      "!done:river"
+     ],
+     "way": [
+      [
+       -9,
+       47.5
+      ],
+      [
+       -26,
+       47.2
+      ]
+     ],
+     "pace": 0.85
+    },
+    {
+     "who": "maid1",
+     "at": [
+      3,
+      60
+     ],
+     "face": 0,
+     "clip": "Walk",
+     "when": [
+      "done:sandals",
+      "!done:river"
+     ],
+     "way": [
+      [
+       3,
+       60
+      ],
+      [
+       3.4,
+       74
+      ]
+     ],
+     "pace": 0.9199999999999999
+    },
+    {
+     "who": "citizen1",
+     "at": [
+      -26.8,
+      22
+     ],
+     "face": 0,
+     "clip": "Walk",
+     "when": [
+      "done:sandals",
+      "!done:river"
+     ],
+     "way": [
+      [
+       -26.8,
+       22
+      ],
+      [
+       -26.9,
+       44
+      ]
+     ],
+     "pace": 0.99
+    },
+    {
+     "who": "maid2",
+     "at": [
+      -27.2,
+      78
+     ],
+     "face": 0,
+     "clip": "Walk",
+     "when": [
+      "done:sandals",
+      "!done:river"
+     ],
+     "way": [
+      [
+       -27.2,
+       78
+      ],
+      [
+       -27,
+       56
+      ]
+     ],
+     "pace": 0.85
+    },
+    {
+     "who": "woman1",
+     "at": [
+      3.9,
+      5.5
+     ],
+     "face": -90,
+     "clip": "Clap",
+     "when": [
+      "done:sandals",
+      "!done:river"
+     ]
+    },
+    {
+     "who": "citizen2",
+     "at": [
+      -3.9,
+      9.6
+     ],
+     "face": 90,
+     "clip": "Idle",
+     "when": [
+      "done:sandals",
+      "!done:river"
+     ]
+    },
+    {
+     "who": "woman2",
+     "at": [
+      3.9,
+      21.5
+     ],
+     "face": -90,
+     "clip": "Idle",
+     "when": [
+      "done:sandals",
+      "!done:river"
+     ]
+    },
+    {
+     "who": "citizen3",
+     "at": [
+      -3.9,
+      26.5
+     ],
+     "face": 90,
+     "clip": "Idle",
+     "when": [
+      "done:sandals",
+      "!done:river"
+     ]
+    },
+    {
+     "who": "woman3",
+     "at": [
+      -28.8,
+      33
+     ],
+     "face": -90,
+     "clip": "Sit",
+     "when": [
+      "done:sandals",
+      "!done:river"
+     ]
+    },
+    {
+     "who": "worker1",
+     "at": [
+      -28.7,
+      34.2
+     ],
+     "face": -90,
+     "clip": "Sit",
+     "when": [
+      "done:sandals",
+      "!done:river"
+     ]
+    },
+    {
+     "who": "maid1",
+     "at": [
+      -28.8,
+      63
+     ],
+     "face": -90,
+     "clip": "Sit",
+     "when": [
+      "done:sandals",
+      "!done:river"
+     ]
+    },
+    {
+     "who": "citizen1",
+     "at": [
+      2.6,
+      72
+     ],
+     "face": 0,
+     "clip": "Namaste",
+     "when": [
+      "done:sandals",
+      "!done:river"
+     ]
+    },
+    {
+     "who": "maid2",
+     "at": [
+      -1.4,
+      73
+     ],
+     "face": 0,
+     "clip": "Namaste",
+     "when": [
+      "done:sandals",
+      "!done:river"
+     ]
+    },
+    {
+     "who": "jambavan",
+     "at": [
+      5.6,
+      55.6
+     ],
+     "face": [
+      2.6,
+      54.4
+     ],
+     "clip": "Sit",
+     "when": [
+      "done:sandals",
+      "!done:river"
+     ]
+    },
+    {
+     "who": "child_human",
+     "at": [
+      3.96,
+      53.5
+     ],
+     "face": [
+      5.6,
+      55.6
+     ],
+     "clip": "Sit",
+     "when": [
+      "done:sandals",
+      "!done:river"
+     ]
+    },
+    {
+     "who": "child_human",
+     "at": [
+      2.74,
+      52.92
+     ],
+     "face": [
+      5.6,
+      55.6
+     ],
+     "clip": "Listen",
+     "when": [
+      "done:sandals",
+      "!done:river"
+     ]
+    },
+    {
+     "who": "child_human",
+     "at": [
+      3.5,
+      53.94
+     ],
+     "face": [
+      5.6,
+      55.6
+     ],
+     "clip": "Listen",
+     "when": [
+      "done:sandals",
+      "!done:river"
+     ]
+    },
+    {
+     "who": "child_human",
+     "at": [
+      2.91,
+      54.24
+     ],
+     "face": [
+      5.6,
+      55.6
+     ],
+     "clip": "Listen",
+     "when": [
+      "done:sandals",
+      "!done:river"
+     ]
+    },
+    {
+     "who": "child_human",
+     "at": [
+      3.93,
+      55.08
+     ],
+     "face": [
+      5.6,
+      55.6
+     ],
+     "clip": "Sit",
+     "when": [
+      "done:sandals",
+      "!done:river"
+     ]
+    },
+    {
+     "who": "child_human",
+     "at": [
+      4.21,
+      56.13
+     ],
+     "face": [
+      5.6,
+      55.6
+     ],
+     "clip": "Listen",
+     "when": [
+      "done:sandals",
+      "!done:river"
+     ]
+    },
+    {
+     "who": "child_human",
+     "at": [
+      5.06,
+      56.44
+     ],
+     "face": [
+      5.6,
+      55.6
+     ],
+     "clip": "Listen",
+     "when": [
+      "done:sandals",
+      "!done:river"
+     ]
+    },
+    {
+     "who": "child_human",
+     "at": [
+      6.09,
+      57.8
+     ],
+     "face": [
+      5.6,
+      55.6
+     ],
+     "clip": "Listen",
+     "when": [
+      "done:sandals",
+      "!done:river"
+     ]
+    },
+    {
+     "who": "child_human",
+     "at": [
+      6.41,
+      57.44
+     ],
+     "face": [
+      5.6,
+      55.6
+     ],
+     "clip": "Sit",
+     "when": [
+      "done:sandals",
+      "!done:river"
+     ]
+    },
+    {
+     "who": "nila",
+     "at": [
+      6.4,
+      41.9
+     ],
+     "face": [
+      8.4,
+      41.4
+     ],
+     "clip": "Idle",
+     "when": [
+      "done:sandals",
+      "!done:river"
+     ]
+    },
+    {
+     "who": "worker2",
+     "at": [
+      7.5,
+      43.0
+     ],
+     "face": [
+      8.4,
+      41.4
+     ],
+     "clip": "Talk",
+     "when": [
+      "done:sandals",
+      "!done:river"
+     ]
+    },
+    {
+     "who": "rama",
+     "at": [
+      18.6,
+      49.4
+     ],
+     "face": -90,
+     "clip": "Idle",
+     "when": [
+      "done:sandals",
+      "!done:river"
+     ]
+    },
+    {
+     "who": "sita",
+     "at": [
+      18.6,
+      50.6
+     ],
+     "face": -90,
+     "clip": "Idle",
+     "when": [
+      "done:sandals",
+      "!done:river"
+     ]
+    },
+    {
+     "who": "lakshmana",
+     "at": [
+      19.6,
+      47.2
+     ],
+     "face": -90,
+     "clip": "Idle",
+     "when": [
+      "done:sandals",
+      "!done:river"
+     ]
+    }
+   ],
+   "chats": [
+    {
+     "at": [
+      4.0,
+      54.0
+     ],
+     "near": 7.5,
+     "when": [
+      "done:sandals",
+      "!done:river"
+     ],
+     "lines": [
+      [
+       "jambavan",
+       "And there I was, high up in the air, and Vali turned his head.",
+       4.2
+      ],
+      [
+       "jambavan",
+       "Nobody ever talks about that day, and I'm going to tell you why he did it.",
+       4.8
+      ]
+     ]
+    },
+    {
+     "at": [
+      5.0,
+      43.0
+     ],
+     "near": 6.0,
+     "when": [
+      "done:sandals",
+      "!done:river"
+     ],
+     "lines": [
+      [
+       "nila",
+       "You're building it too high.",
+       3.0
+      ]
+     ]
+    }
+   ],
+   "leads": [
+    {
+     "id": "laghu",
+     "who": [
+      "laghu_lame",
+      "chapala"
+     ],
+     "way": [
+      [
+       1.5,
+       37
+      ],
+      [
+       0.5,
+       44
+      ],
+      [
+       -6,
+       50
+      ],
+      [
+       -28.4,
+       50
+      ]
+     ],
+     "when": [
+      "done:sandals",
+      "!done:river"
+     ],
+     "lines": [
+      [
+       0.5,
+       "laghu_lame",
+       "Four thousand and twelve. Four thousand and thirteen.",
+       4.2
+      ],
+      [
+       5,
+       "chapala",
+       "What are you doing?",
+       2.2
+      ],
+      [
+       8,
+       "laghu_lame",
+       "I'm counting them.",
+       2.4
+      ],
+      [
+       37.0,
+       "laghu_lame",
+       "I give up.",
+       3.0
+      ]
+     ]
+    }
+   ],
+   "rest": {
+    "at": [
+     -30,
+     50,
+     6.5
+    ],
+    "yaw": -90,
+    "when": [
+     "done:street"
+    ],
+    "tip": "Sit down by the water"
+   },
+   "opens": [
+    "river"
+   ]
   }
  ],
  "tasks": [
   {
-   "type": "reach",
+   "at": [
+    0,
+    -62
+   ],
+   "turn": 180,
+   "cast": {
+    "rama": {
+     "look": "prince",
+     "at": [
+      0.0,
+      0.0
+     ],
+     "face": [
+      0.0,
+      -9.0
+     ]
+    },
+    "bharata": {
+     "look": "prince",
+     "at": [
+      0.0,
+      -9.0
+     ],
+     "face": [
+      0.0,
+      0.0
+     ],
+     "who": "lakshmana"
+    },
+    "left": {
+     "look": "thing:sandal_l",
+     "at": [
+      0.0,
+      0.0
+     ],
+     "hidden": true
+    },
+    "right": {
+     "look": "thing:sandal_r",
+     "at": [
+      0.0,
+      0.0
+     ],
+     "hidden": true
+    },
+    "sita": {
+     "look": "lady",
+     "at": [
+      -1.15,
+      0.75
+     ],
+     "face": [
+      0.0,
+      -9.0
+     ]
+    },
+    "lakshmana": {
+     "look": "prince",
+     "at": [
+      1.15,
+      0.85
+     ],
+     "face": [
+      0.0,
+      -9.0
+     ]
+    },
+    "sugriva": {
+     "look": "king",
+     "at": [
+      3.0,
+      0.2
+     ],
+     "face": [
+      0.0,
+      0.0
+     ]
+    },
+    "angada": {
+     "look": "runner",
+     "at": [
+      3.75,
+      0.55
+     ],
+     "face": [
+      0.0,
+      0.0
+     ]
+    },
+    "hanuman": {
+     "look": "hanuman",
+     "at": [
+      -2.6,
+      1.5
+     ],
+     "face": [
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "shots": [
+    {
+     "secs": 4.6,
+     "from": [
+      1.5,
+      1.75,
+      2.3
+     ],
+     "to": [
+      1.35,
+      1.72,
+      2.0
+     ],
+     "at": [
+      0.0,
+      1.2,
+      -5.0
+     ],
+     "fov": 40,
+     "do": {
+      "bharata": {
+       "go": [
+        0.0,
+        0.0,
+        -2.1
+       ],
+       "over": 3.0,
+       "steps": true,
+       "soft": [
+        0,
+        1.3
+       ],
+       "clip": "Jog_Fwd",
+       "then": "Idle",
+       "face": [
+        0.0,
+        32.4
+       ]
+      },
+      "left": {
+       "show": true,
+       "worn": [
+        "bharata",
+        "DEF-head",
+        0.055,
+        0.215,
+        0.0,
+        0
+       ]
+      },
+      "right": {
+       "show": true,
+       "worn": [
+        "bharata",
+        "DEF-head",
+        -0.055,
+        0.215,
+        0.0,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "secs": 4.0,
+     "from": [
+      0.634,
+      1.89,
+      0.111
+     ],
+     "to": [
+      0.59,
+      1.89,
+      -0.044
+     ],
+     "at": [
+      0.0,
+      1.81,
+      -2.1
+     ],
+     "fov": 34,
+     "do": {
+      "left": {
+       "show": true,
+       "worn": [
+        "bharata",
+        "DEF-head",
+        0.055,
+        0.215,
+        0.0,
+        0
+       ]
+      },
+      "right": {
+       "show": true,
+       "worn": [
+        "bharata",
+        "DEF-head",
+        -0.055,
+        0.215,
+        0.0,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "secs": 8.4,
+     "from": [
+      0.72,
+      2.04,
+      1.1
+     ],
+     "to": [
+      0.72,
+      2.04,
+      1.023
+     ],
+     "at": [
+      -0.296,
+      1.79,
+      -1.503
+     ],
+     "fov": 34,
+     "speaker": "bharata",
+     "says": [
+      "Bharata",
+      "They wanted me to be king. I put your sandals on the throne, and slept on the floor beside it. For fourteen years."
+     ],
+     "do": {
+      "bharata": {
+       "from": [
+        0.0,
+        0.0,
+        -1.6
+       ],
+       "clip": "Hold"
+      },
+      "left": {
+       "worn": null,
+       "in_hands": [
+        "bharata",
+        "L",
+        0,
+        0.03,
+        0.03
+       ]
+      },
+      "right": {
+       "worn": null,
+       "in_hands": [
+        "bharata",
+        "R",
+        0,
+        0.03,
+        0.03
+       ]
+      }
+     }
+    },
+    {
+     "secs": 5.0,
+     "from": [
+      -2.9,
+      1.975,
+      -0.475
+     ],
+     "to": [
+      -2.726,
+      1.975,
+      -0.475
+     ],
+     "at": [
+      0.0,
+      1.575,
+      -0.475
+     ],
+     "fov": 34,
+     "do": {
+      "bharata": {
+       "go": [
+        0.0,
+        0.0,
+        -0.95
+       ],
+       "over": 1.16,
+       "steps": true,
+       "soft": [
+        0.35,
+        0.45
+       ],
+       "clip": "Walk",
+       "then": "Hold",
+       "face": "rama"
+      }
+     },
+     "cues": [
+      [
+       1.4,
+       "bharata",
+       {
+        "clip": "Feet_Down"
+       }
+      ],
+      [
+       3.6,
+       "left",
+       {
+        "face": [
+         0.13,
+         -9.0
+        ],
+        "in_hands": null,
+        "from": [
+         0.13,
+         0,
+         -0.17
+        ]
+       }
+      ],
+      [
+       4.1,
+       "right",
+       {
+        "face": [
+         -0.13,
+         -9.0
+        ],
+        "in_hands": null,
+        "from": [
+         -0.13,
+         0,
+         -0.17
+        ]
+       }
+      ]
+     ]
+    },
+    {
+     "secs": 6.4,
+     "from": [
+      1.1,
+      0.5,
+      -1.0
+     ],
+     "to": [
+      1.1,
+      0.5,
+      -1.0
+     ],
+     "at": [
+      0.0,
+      0.22,
+      0.0
+     ],
+     "fov": 38,
+     "do": {
+      "rama": {
+       "clip": "Step_In"
+      },
+      "bharata": {
+       "clip": "Knees_Low",
+       "blend": 0
+      },
+      "left": {
+       "from": [
+        0.13,
+        0,
+        -0.17
+       ]
+      },
+      "right": {
+       "from": [
+        -0.13,
+        0,
+        -0.17
+       ]
+      }
+     }
+    },
+    {
+     "secs": 3.6,
+     "from": [
+      -2.9,
+      1.723,
+      -0.475
+     ],
+     "to": [
+      -2.726,
+      1.723,
+      -0.475
+     ],
+     "at": [
+      0.0,
+      1.513,
+      -0.475
+     ],
+     "fov": 34,
+     "do": {
+      "rama": {
+       "clip": "Lift"
+      },
+      "bharata": {
+       "clip": "Knees"
+      }
+     },
+     "cues": [
+      [
+       1.4,
+       "bharata",
+       {
+        "clip": "Knees_Up"
+       }
+      ]
+     ]
+    },
+    {
+     "secs": 6.6,
+     "from": [
+      1.6,
+      2.04,
+      1.1
+     ],
+     "to": [
+      1.6,
+      2.04,
+      1.023
+     ],
+     "at": [
+      -0.21,
+      1.79,
+      -0.767
+     ],
+     "fov": 34,
+     "speaker": "bharata",
+     "says": [
+      "Bharata",
+      "It's all still there. I've only looked after it. You can have it back now."
+     ],
+     "do": {
+      "bharata": {
+       "clip": "Talk_1"
+      },
+      "rama": {
+       "clip": "Idle"
+      }
+     }
+    },
+    {
+     "secs": 5.6,
+     "from": [
+      -2.6,
+      1.975,
+      -0.475
+     ],
+     "to": [
+      -2.444,
+      1.975,
+      -0.475
+     ],
+     "at": [
+      0.0,
+      1.765,
+      -0.475
+     ],
+     "fov": 34,
+     "do": {
+      "rama": {
+       "clip": "Shoulders_Out",
+       "hands": "shoulders:bharata"
+      },
+      "bharata": {
+       "clip": "Idle"
+      }
+     }
+    },
+    {
+     "secs": 4.8,
+     "from": [
+      4.07,
+      2.01,
+      2.465
+     ],
+     "to": [
+      4.0,
+      2.01,
+      2.433
+     ],
+     "at": [
+      3.223,
+      1.82,
+      0.107
+     ],
+     "fov": 34,
+     "speaker": "angada",
+     "says": [
+      "Angada",
+      "What is it, uncle?"
+     ],
+     "do": {
+      "sugriva": {
+       "clip": "Bow_Head"
+      },
+      "angada": {
+       "face": "sugriva",
+       "clip": "Talk_1"
+      },
+      "rama": {
+       "hands": {},
+       "clip": "Shoulders_Back"
+      }
+     }
+    },
+    {
+     "secs": 9.0,
+     "from": [
+      1.217,
+      1.92,
+      0.856
+     ],
+     "to": [
+      1.342,
+      1.92,
+      0.81
+     ],
+     "at": [
+      3.0,
+      1.84,
+      0.2
+     ],
+     "fov": 34,
+     "speaker": "sugriva",
+     "says": [
+      "Sugriva",
+      "He never asked me for the throne. Vali. When he came out of that cave, I should've got up from it at once. Before I said one word."
+     ],
+     "do": {
+      "sugriva": {
+       "clip": "Idle"
+      },
+      "angada": {
+       "clip": "Idle"
+      },
+      "rama": {
+       "clip": "Idle"
+      }
+     }
+    },
+    {
+     "secs": 4.0,
+     "from": [
+      4.6,
+      1.75,
+      1.6
+     ],
+     "to": [
+      4.6,
+      1.75,
+      1.6
+     ],
+     "at": [
+      2.0,
+      1.4,
+      -0.4
+     ],
+     "fov": 34,
+     "do": {
+      "bharata": {
+       "from": [
+        1.1,
+        0.0,
+        -0.95
+       ],
+       "go": [
+        2.35,
+        0.0,
+        -0.45
+       ],
+       "over": 1.85,
+       "steps": true,
+       "soft": [
+        0.35,
+        0.45
+       ],
+       "clip": "Walk",
+       "then": "Idle",
+       "face": "sugriva"
+      },
+      "sugriva": {
+       "face": "bharata"
+      }
+     }
+    },
+    {
+     "secs": 6.0,
+     "from": [
+      2.646,
+      1.96,
+      2.109
+     ],
+     "to": [
+      2.592,
+      1.96,
+      2.055
+     ],
+     "at": [
+      2.618,
+      1.79,
+      -0.467
+     ],
+     "fov": 34,
+     "speaker": "bharata",
+     "says": [
+      "Bharata",
+      "You're Sugriva. We were four brothers. Now we're five."
+     ],
+     "do": {
+      "bharata": {
+       "clip": "Talk_2"
+      }
+     }
+    },
+    {
+     "secs": 3.6,
+     "from": [
+      0.441,
+      1.93,
+      -0.096
+     ],
+     "to": [
+      0.495,
+      1.93,
+      -0.042
+     ],
+     "at": [
+      3.017,
+      1.82,
+      -0.068
+     ],
+     "fov": 34,
+     "do": {
+      "sugriva": {
+       "clip": "Idle"
+      },
+      "bharata": {
+       "clip": "Idle"
+      }
+     }
+    }
+   ],
+   "type": "scene",
    "id": "sandals",
    "title": "Two sandals",
    "goal": "Go with Rama to the city",
@@ -1438,7 +3659,8 @@
     -62,
     6
    ],
-   "main": true
+   "main": true,
+   "room": 9.0
   },
   {
    "type": "reach",
@@ -1454,7 +3676,7 @@
    "after": "sandals"
   },
   {
-   "type": "reach",
+   "type": "solve",
    "id": "river",
    "title": "The river",
    "goal": "",
@@ -1465,6 +3687,1656 @@
    ],
    "main": true,
    "after": "street"
+  },
+  {
+   "at": [
+    24,
+    50
+   ],
+   "turn": 90,
+   "cast": {
+    "rama": {
+     "look": "prince",
+     "at": [
+      0.5,
+      0.16,
+      4.52
+     ],
+     "face": [
+      0.5,
+      0.0
+     ],
+     "clip": "Bench",
+     "who": "rama_king"
+    },
+    "sita": {
+     "look": "lady",
+     "at": [
+      -0.5,
+      0.16,
+      4.52
+     ],
+     "face": [
+      -0.5,
+      0.0
+     ],
+     "clip": "Bench"
+    },
+    "angada": {
+     "look": "runner",
+     "at": [
+      0.0,
+      0.0
+     ],
+     "face": [
+      0.0,
+      9.0
+     ]
+    },
+    "priest": {
+     "look": "runner",
+     "at": [
+      1.55,
+      4.2
+     ],
+     "face": [
+      0.5,
+      4.5
+     ],
+     "who": "hermit",
+     "clip": "Give"
+    },
+    "jar": {
+     "look": "prop:jar",
+     "hidden": true
+    },
+    "lakshmana": {
+     "look": "prince",
+     "at": [
+      2.6,
+      4.9
+     ],
+     "face": [
+      0.0,
+      0.0
+     ]
+    },
+    "bharata": {
+     "look": "prince",
+     "at": [
+      -2.6,
+      4.9
+     ],
+     "face": [
+      0.0,
+      0.0
+     ],
+     "who": "lakshmana"
+    },
+    "sugriva": {
+     "look": "king",
+     "at": [
+      1.7,
+      0.3
+     ],
+     "face": [
+      0.0,
+      4.0
+     ]
+    },
+    "gold": {
+     "look": "thing:garland_slim",
+     "hidden": true
+    },
+    "one": {
+     "look": "thing:armlet_green",
+     "at": [
+      0.0,
+      0.0
+     ],
+     "hidden": true
+    },
+    "other": {
+     "look": "thing:armlet_green",
+     "at": [
+      0.0,
+      0.0
+     ],
+     "hidden": true
+    },
+    "hanuman": {
+     "look": "hanuman",
+     "at": [
+      -3.6,
+      -1.0
+     ],
+     "face": [
+      0.0,
+      1.5
+     ]
+    },
+    "nila": {
+     "look": "runner",
+     "at": [
+      -3.6,
+      0.1
+     ],
+     "face": [
+      0.0,
+      1.5
+     ]
+    },
+    "nala": {
+     "look": "runner",
+     "at": [
+      -3.6,
+      1.2
+     ],
+     "face": [
+      0.0,
+      1.5
+     ]
+    },
+    "jambavan": {
+     "look": "jambavan",
+     "at": [
+      3.6,
+      -1.0
+     ],
+     "face": [
+      0.0,
+      1.5
+     ]
+    },
+    "chapala": {
+     "look": "chapala",
+     "at": [
+      3.6,
+      0.1
+     ],
+     "face": [
+      0.0,
+      1.5
+     ]
+    },
+    "laghu_lame": {
+     "look": "chapala",
+     "at": [
+      3.6,
+      1.2
+     ],
+     "face": [
+      0.0,
+      1.5
+     ]
+    }
+   },
+   "shots": [
+    {
+     "secs": 6.0,
+     "from": [
+      0.3,
+      2.3,
+      -7.2
+     ],
+     "to": [
+      0.2,
+      2.1,
+      -5.4
+     ],
+     "at": [
+      0.0,
+      1.5,
+      3.4
+     ],
+     "fov": 44,
+     "do": {
+      "gold": {
+       "worn": [
+        "sugriva",
+        "DEF-spine.003",
+        0,
+        0.21,
+        0
+       ]
+      },
+      "priest": {
+       "clip": "Idle"
+      }
+     }
+    },
+    {
+     "secs": 6.6,
+     "from": [
+      -0.9,
+      1.65,
+      1.7
+     ],
+     "to": [
+      -0.75,
+      1.6,
+      2.1
+     ],
+     "at": [
+      0.1,
+      1.28,
+      4.5
+     ],
+     "fov": 34,
+     "do": {
+      "priest": {
+       "clip": "Bless",
+       "hands": "bless:rama"
+      }
+     },
+     "cues": [
+      [
+       2.6,
+       "rama",
+       {
+        "hands": {
+         "L": [
+          "sita",
+          "DEF-hand.R",
+          0,
+          0.02,
+          0
+         ]
+        }
+       }
+      ]
+     ],
+     "fx": [
+      [
+       0.3,
+       "petals",
+       [
+        0,
+        3.6,
+        4.2
+       ],
+       1.0
+      ]
+     ]
+    },
+    {
+     "secs": 5.4,
+     "from": [
+      2.5,
+      1.8,
+      -0.9
+     ],
+     "to": [
+      2.5,
+      1.8,
+      -0.9
+     ],
+     "at": [
+      0.1,
+      1.5,
+      1.7
+     ],
+     "fov": 34,
+     "do": {
+      "priest": {
+       "clip": "Idle",
+       "hands": {}
+      },
+      "rama": {
+       "from": [
+        0.3,
+        0.0,
+        2.9
+       ],
+       "go": [
+        0.0,
+        0.0,
+        0.62
+       ],
+       "over": 3.22,
+       "steps": true,
+       "soft": [
+        0.35,
+        0.45
+       ],
+       "clip": "Walk",
+       "then": "Idle",
+       "face": "angada",
+       "hands": {}
+      },
+      "one": {
+       "show": true,
+       "in_hands": [
+        "rama",
+        "R"
+       ]
+      }
+     }
+    },
+    {
+     "secs": 4.6,
+     "from": [
+      1.6,
+      2.01,
+      -1.1
+     ],
+     "to": [
+      1.6,
+      2.01,
+      -1.023
+     ],
+     "at": [
+      -0.127,
+      1.9,
+      0.492
+     ],
+     "fov": 34,
+     "speaker": "rama",
+     "says": [
+      "Rama",
+      "Do you know what your name means?"
+     ],
+     "do": {
+      "rama": {
+       "clip": "Talk_1"
+      }
+     }
+    },
+    {
+     "secs": 6.0,
+     "from": [
+      1.6,
+      2.04,
+      1.72
+     ],
+     "to": [
+      1.6,
+      2.04,
+      1.643
+     ],
+     "at": [
+      -0.127,
+      1.87,
+      0.128
+     ],
+     "fov": 34,
+     "speaker": "angada",
+     "says": [
+      "Angada",
+      "An armlet. My father told me he'd wanted something he could always wear."
+     ],
+     "do": {
+      "angada": {
+       "clip": "Talk_1"
+      },
+      "rama": {
+       "clip": "Idle"
+      }
+     }
+    },
+    {
+     "secs": 5.6,
+     "from": [
+      1.7,
+      1.75,
+      -0.75
+     ],
+     "to": [
+      1.55,
+      1.73,
+      -0.68
+     ],
+     "at": [
+      0.1,
+      1.6,
+      0.25
+     ],
+     "fov": 34,
+     "do": {
+      "rama": {
+       "clip": "Fasten_Out",
+       "hands": "fasten:angada"
+      },
+      "angada": {
+       "eyes": "rama"
+      }
+     },
+     "cues": [
+      [
+       2.6,
+       "one",
+       {
+        "in_hands": null,
+        "on": [
+         "angada",
+         "L",
+         0.5
+        ]
+       }
+      ],
+      [
+       3.6,
+       "rama",
+       {
+        "clip": "Fasten_Back",
+        "hands": {}
+       }
+      ]
+     ]
+    },
+    {
+     "secs": 6.0,
+     "from": [
+      1.6,
+      2.01,
+      -1.1
+     ],
+     "to": [
+      1.6,
+      2.01,
+      -1.023
+     ],
+     "at": [
+      -0.127,
+      1.9,
+      0.492
+     ],
+     "fov": 34,
+     "speaker": "rama",
+     "says": [
+      "Rama",
+      "He asked me to be good to you. I have thought of that every day."
+     ],
+     "do": {
+      "rama": {
+       "clip": "Talk_3"
+      },
+      "other": {
+       "show": true,
+       "on": [
+        "angada",
+        "R",
+        0.5
+       ]
+      }
+     }
+    },
+    {
+     "secs": 5.0,
+     "from": [
+      1.6,
+      2.04,
+      1.72
+     ],
+     "to": [
+      1.6,
+      2.04,
+      1.643
+     ],
+     "at": [
+      -0.127,
+      1.87,
+      0.128
+     ],
+     "fov": 34,
+     "speaker": "angada",
+     "says": [
+      "Angada",
+      "You were. Even when I didn't want you to be."
+     ],
+     "do": {
+      "angada": {
+       "clip": "Talk_2"
+      },
+      "rama": {
+       "clip": "Idle"
+      }
+     }
+    },
+    {
+     "secs": 8.6,
+     "from": [
+      3.0,
+      1.752,
+      0.31
+     ],
+     "to": [
+      2.82,
+      1.752,
+      0.31
+     ],
+     "at": [
+      0.0,
+      1.542,
+      0.31
+     ],
+     "fov": 34,
+     "speaker": "rama",
+     "do": {
+      "angada": {
+       "clip": "Knees_Down"
+      }
+     },
+     "cues": [
+      [
+       1.6,
+       "rama",
+       {
+        "clip": "Bless_Out",
+        "hands": "bless:angada"
+       }
+      ],
+      [
+       1.7,
+       "angada",
+       {
+        "clip": "Knees_Low"
+       }
+      ],
+      [
+       3.4,
+       "says",
+       "Rama",
+       "Live long, my son."
+      ]
+     ]
+    }
+   ],
+   "type": "scene",
+   "id": "his_name",
+   "title": "His name",
+   "goal": "",
+   "area": [
+    -30,
+    50,
+    30
+   ],
+   "main": true,
+   "after": "river",
+   "up": 0.92,
+   "room": 9.0
+  },
+  {
+   "at": [
+    19.2,
+    46
+   ],
+   "turn": 90,
+   "cast": {
+    "sita": {
+     "look": "lady",
+     "at": [
+      0.0,
+      3.0
+     ],
+     "face": [
+      0.0,
+      0.0
+     ]
+    },
+    "hanuman": {
+     "look": "hanuman",
+     "at": [
+      0.0,
+      0.0
+     ],
+     "face": [
+      0.0,
+      3.0
+     ]
+    },
+    "loop": {
+     "look": "thing:pearls_held",
+     "hidden": true
+    },
+    "worn": {
+     "look": "thing:pearls",
+     "hidden": true
+    },
+    "laghu_lame": {
+     "look": "chapala",
+     "at": [
+      1.5,
+      1.7
+     ],
+     "face": [
+      0.0,
+      3.0
+     ]
+    },
+    "angada": {
+     "look": "runner",
+     "at": [
+      2.4,
+      1.0
+     ],
+     "face": [
+      0.0,
+      3.0
+     ]
+    },
+    "rama": {
+     "look": "prince",
+     "at": [
+      0.5,
+      8.2
+     ],
+     "face": [
+      0.0,
+      0.0
+     ],
+     "who": "rama_king"
+    }
+   },
+   "shots": [
+    {
+     "secs": 4.4,
+     "from": [
+      -0.608,
+      2.0,
+      6.071
+     ],
+     "to": [
+      -0.53,
+      2.0,
+      6.22
+     ],
+     "at": [
+      0.5,
+      1.92,
+      8.2
+     ],
+     "fov": 34,
+     "speaker": "rama",
+     "says": [
+      "Rama",
+      "Give them to whomever you like."
+     ],
+     "do": {
+      "rama": {
+       "clip": "Talk_1"
+      },
+      "sita": {
+       "from": [
+        -0.6,
+        0.0,
+        7.4
+       ],
+       "face": "rama"
+      },
+      "loop": {
+       "show": true,
+       "in_hands": [
+        "sita",
+        "both"
+       ]
+      }
+     }
+    },
+    {
+     "secs": 5.4,
+     "from": [
+      1.9,
+      1.6,
+      -1.5
+     ],
+     "to": [
+      1.9,
+      1.6,
+      -1.5
+     ],
+     "at": [
+      0.0,
+      1.5,
+      1.6
+     ],
+     "fov": 34,
+     "do": {
+      "sita": {
+       "from": [
+        0.0,
+        0.0,
+        4.0
+       ],
+       "go": [
+        0.0,
+        0.0,
+        0.95
+       ],
+       "over": 3.94,
+       "steps": true,
+       "soft": [
+        0.35,
+        0.45
+       ],
+       "clip": "Walk",
+       "then": "Garland_Hold",
+       "face": "hanuman"
+      },
+      "hanuman": {
+       "clip": "Idle"
+      }
+     },
+     "cues": [
+      [
+       1.4,
+       "hanuman",
+       {
+        "face": [
+         -3.0,
+         0.6
+        ]
+       }
+      ],
+      [
+       3.2,
+       "hanuman",
+       {
+        "face": "sita"
+       }
+      ]
+     ]
+    },
+    {
+     "secs": 8.4,
+     "from": [
+      1.6,
+      2.01,
+      -1.1
+     ],
+     "to": [
+      1.6,
+      2.01,
+      -1.023
+     ],
+     "at": [
+      -0.21,
+      1.6,
+      0.767
+     ],
+     "fov": 34,
+     "speaker": "sita",
+     "says": [
+      "Sita",
+      "You offered to carry me home, and I said that I would rather walk. So you went and fetched somebody who built me a road."
+     ],
+     "do": {
+      "sita": {
+       "clip": "Garland_Hold"
+      }
+     }
+    },
+    {
+     "secs": 7.4,
+     "from": [
+      -3.0,
+      1.602,
+      0.475
+     ],
+     "to": [
+      -2.82,
+      1.602,
+      0.475
+     ],
+     "at": [
+      0.0,
+      1.392,
+      0.475
+     ],
+     "fov": 34,
+     "do": {
+      "hanuman": {
+       "clip": "Knees_Down"
+      }
+     },
+     "cues": [
+      [
+       1.4,
+       "hanuman",
+       {
+        "clip": "Knees_Low"
+       }
+      ],
+      [
+       1.9,
+       "sita",
+       {
+        "clip": "Garland_On_Low"
+       }
+      ],
+      [
+       4.1,
+       "loop",
+       {
+        "show": false,
+        "in_hands": null
+       }
+      ],
+      [
+       4.1,
+       "worn",
+       {
+        "show": true,
+        "worn": [
+         "hanuman",
+         "DEF-spine.003",
+         0,
+         0.21,
+         0
+        ]
+       }
+      ]
+     ]
+    },
+    {
+     "secs": 4.2,
+     "from": [
+      -0.791,
+      1.444,
+      1.837
+     ],
+     "to": [
+      -0.736,
+      1.444,
+      1.708
+     ],
+     "at": [
+      0.0,
+      1.363,
+      0.0
+     ],
+     "fov": 34,
+     "do": {
+      "sita": {
+       "from": [
+        0.75,
+        0.0,
+        2.5
+       ],
+       "face": "laghu_lame",
+       "clip": "Idle"
+      }
+     }
+    },
+    {
+     "secs": 3.8,
+     "from": [
+      3.011,
+      1.43,
+      1.609
+     ],
+     "to": [
+      2.958,
+      1.43,
+      1.665
+     ],
+     "at": [
+      0.666,
+      1.6,
+      2.246
+     ],
+     "fov": 34,
+     "speaker": "sita",
+     "says": [
+      "Sita",
+      "And you were in the tree."
+     ],
+     "do": {
+      "laghu_lame": {
+       "face": "sita"
+      },
+      "sita": {
+       "clip": "Talk_1"
+      },
+      "hanuman": {
+       "clip": "Knees_Up"
+      }
+     }
+    },
+    {
+     "secs": 4.8,
+     "from": [
+      0.756,
+      1.74,
+      4.014
+     ],
+     "to": [
+      0.809,
+      1.74,
+      3.958
+     ],
+     "at": [
+      1.241,
+      1.13,
+      1.632
+     ],
+     "fov": 34,
+     "speaker": "laghu_lame",
+     "says": [
+      "Laghu",
+      "Yes. I didn't do anything. I just told somebody."
+     ],
+     "do": {
+      "laghu_lame": {
+       "clip": "Talk_1"
+      },
+      "sita": {
+       "clip": "Idle"
+      }
+     }
+    },
+    {
+     "secs": 4.4,
+     "from": [
+      3.011,
+      1.43,
+      1.609
+     ],
+     "to": [
+      2.958,
+      1.43,
+      1.665
+     ],
+     "at": [
+      0.666,
+      1.6,
+      2.246
+     ],
+     "fov": 34,
+     "speaker": "sita",
+     "says": [
+      "Sita",
+      "That was how it began. All this."
+     ],
+     "do": {
+      "sita": {
+       "clip": "Talk_2"
+      },
+      "laghu_lame": {
+       "clip": "Idle"
+      }
+     }
+    },
+    {
+     "secs": 5.0,
+     "from": [
+      0.832,
+      1.23,
+      3.263
+     ],
+     "to": [
+      0.878,
+      1.23,
+      3.154
+     ],
+     "at": [
+      1.5,
+      1.15,
+      1.7
+     ],
+     "fov": 34,
+     "do": {
+      "laghu_lame": {
+       "clip": "Look_Up"
+      }
+     }
+    }
+   ],
+   "type": "scene",
+   "id": "pearls",
+   "title": "Pearls",
+   "goal": "",
+   "area": [
+    -30,
+    50,
+    30
+   ],
+   "main": true,
+   "after": "his_name",
+   "up": 0.92,
+   "room": 14.0
+  },
+  {
+   "at": [
+    0,
+    -45
+   ],
+   "turn": 0,
+   "cast": {
+    "rama": {
+     "look": "prince",
+     "at": [
+      0.0,
+      0.75
+     ],
+     "face": [
+      0.0,
+      0.0
+     ]
+    },
+    "angada": {
+     "look": "runner",
+     "at": [
+      0.0,
+      0.0
+     ],
+     "face": [
+      0.0,
+      0.75
+     ]
+    },
+    "his": {
+     "look": "thing:flowers",
+     "at": [
+      0.0,
+      0.0
+     ]
+    },
+    "loop": {
+     "look": "thing:flowers_held",
+     "hidden": true
+    },
+    "worn": {
+     "look": "thing:flowers",
+     "hidden": true
+    },
+    "sugriva": {
+     "look": "king",
+     "at": [
+      -3.0,
+      -5.6
+     ],
+     "face": [
+      -3.0,
+      -4.6
+     ]
+    },
+    "p1": {
+     "look": "thing:pack",
+     "at": [
+      -2.5,
+      -4.75
+     ]
+    },
+    "p2": {
+     "look": "thing:blankets",
+     "at": [
+      -3.4,
+      -4.7
+     ]
+    },
+    "p3": {
+     "look": "thing:pack",
+     "at": [
+      -3.9,
+      -5.3
+     ]
+    },
+    "hanuman": {
+     "look": "hanuman",
+     "at": [
+      2.4,
+      -9.5
+     ],
+     "face": [
+      0.0,
+      0.75
+     ]
+    },
+    "chapala": {
+     "look": "chapala",
+     "at": [
+      1.6,
+      -10.4
+     ],
+     "face": [
+      0.0,
+      0.75
+     ]
+    },
+    "jambavan": {
+     "look": "jambavan",
+     "at": [
+      -1.2,
+      -11.0
+     ],
+     "face": [
+      0.0,
+      0.75
+     ]
+    },
+    "laghu_lame": {
+     "look": "chapala",
+     "at": [
+      0.6,
+      -10.2
+     ],
+     "face": [
+      0.0,
+      0.75
+     ]
+    }
+   },
+   "shots": [
+    {
+     "secs": 4.0,
+     "from": [
+      3.4,
+      1.7,
+      -4.6
+     ],
+     "to": [
+      3.0,
+      1.7,
+      -4.0
+     ],
+     "at": [
+      0.0,
+      1.5,
+      0.6
+     ],
+     "fov": 40,
+     "do": {
+      "his": {
+       "worn": [
+        "rama",
+        "DEF-spine.003",
+        0,
+        0.21,
+        0
+       ]
+      },
+      "sugriva": {
+       "clip": "Strap"
+      }
+     }
+    },
+    {
+     "secs": 5.4,
+     "from": [
+      1.6,
+      2.04,
+      1.85
+     ],
+     "to": [
+      1.6,
+      2.04,
+      1.773
+     ],
+     "at": [
+      -0.159,
+      1.87,
+      0.15
+     ],
+     "fov": 34,
+     "speaker": "angada",
+     "says": [
+      "Angada",
+      "Let me stay here. I don't need a room. I can guard the door."
+     ],
+     "do": {
+      "angada": {
+       "clip": "Talk_1"
+      }
+     }
+    },
+    {
+     "secs": 3.2,
+     "from": [
+      1.6,
+      2.01,
+      -1.1
+     ],
+     "to": [
+      1.6,
+      2.01,
+      -1.023
+     ],
+     "at": [
+      -0.159,
+      1.9,
+      0.6
+     ],
+     "fov": 34,
+     "do": {
+      "rama": {
+       "clip": "Idle"
+      },
+      "angada": {
+       "clip": "Idle"
+      }
+     }
+    },
+    {
+     "secs": 5.4,
+     "from": [
+      1.6,
+      2.04,
+      1.85
+     ],
+     "to": [
+      1.6,
+      2.04,
+      1.773
+     ],
+     "at": [
+      -0.159,
+      1.87,
+      0.15
+     ],
+     "fov": 34,
+     "speaker": "angada",
+     "says": [
+      "Angada",
+      "He put me into your care. I wouldn't know where else to go."
+     ],
+     "do": {
+      "angada": {
+       "clip": "Talk_2"
+      }
+     }
+    },
+    {
+     "secs": 8.2,
+     "from": [
+      1.6,
+      2.01,
+      -1.1
+     ],
+     "to": [
+      1.6,
+      2.01,
+      -1.023
+     ],
+     "at": [
+      -0.159,
+      1.9,
+      0.6
+     ],
+     "fov": 34,
+     "speaker": "rama",
+     "says": [
+      "Rama",
+      "You came to me in the rain, and you stood at my back in the last battle. You will always have a door here."
+     ],
+     "do": {
+      "rama": {
+       "clip": "Talk_1"
+      },
+      "angada": {
+       "clip": "Idle"
+      }
+     }
+    },
+    {
+     "secs": 8.8,
+     "from": [
+      -2.9,
+      2.015,
+      0.375
+     ],
+     "to": [
+      -2.726,
+      2.015,
+      0.375
+     ],
+     "at": [
+      0.0,
+      1.805,
+      0.375
+     ],
+     "fov": 34,
+     "do": {
+      "rama": {
+       "clip": "Garland_Off"
+      },
+      "angada": {
+       "clip": "Idle"
+      }
+     },
+     "cues": [
+      [
+       1.3,
+       "his",
+       {
+        "worn": null,
+        "show": false
+       }
+      ],
+      [
+       1.3,
+       "loop",
+       {
+        "show": true,
+        "in_hands": [
+         "rama",
+         "both"
+        ],
+        "within": 0.01
+       }
+      ],
+      [
+       4.0,
+       "rama",
+       {
+        "clip": "Garland_On"
+       }
+      ],
+      [
+       6.3,
+       "loop",
+       {
+        "show": false
+       }
+      ],
+      [
+       6.3,
+       "worn",
+       {
+        "show": true,
+        "worn": [
+         "angada",
+         "DEF-spine.003",
+         0,
+         0.21,
+         0
+        ]
+       }
+      ]
+     ]
+    },
+    {
+     "secs": 8.8,
+     "from": [
+      1.6,
+      2.01,
+      -1.1
+     ],
+     "to": [
+      1.6,
+      2.01,
+      -1.023
+     ],
+     "at": [
+      -0.159,
+      1.9,
+      0.6
+     ],
+     "fov": 34,
+     "speaker": "rama",
+     "says": [
+      "Rama",
+      "But I know somebody who has cooked your dinner every evening for a year. He is standing over there, and he does not dare to ask you if you are coming."
+     ],
+     "do": {
+      "rama": {
+       "clip": "Talk_3"
+      }
+     }
+    },
+    {
+     "secs": 4.6,
+     "from": [
+      -0.943,
+      1.54,
+      -3.149
+     ],
+     "to": [
+      -1.087,
+      1.54,
+      -3.32
+     ],
+     "at": [
+      -3.0,
+      1.46,
+      -5.6
+     ],
+     "fov": 34,
+     "do": {
+      "sugriva": {
+       "clip": "Strap"
+      },
+      "angada": {
+       "face": "sugriva"
+      }
+     }
+    },
+    {
+     "secs": 5.6,
+     "from": [
+      3.0,
+      1.381,
+      0.375
+     ],
+     "to": [
+      2.82,
+      1.381,
+      0.375
+     ],
+     "at": [
+      0.0,
+      1.031,
+      0.375
+     ],
+     "fov": 34,
+     "do": {
+      "angada": {
+       "face": "rama",
+       "clip": "Feet_Down"
+      },
+      "rama": {
+       "clip": "Idle"
+      }
+     }
+    },
+    {
+     "secs": 8.4,
+     "from": [
+      1.1,
+      1.8,
+      -9.6
+     ],
+     "to": [
+      1.0,
+      1.8,
+      -9.9
+     ],
+     "at": [
+      0.0,
+      1.5,
+      0.0
+     ],
+     "fov": 36,
+     "do": {
+      "angada": {
+       "from": [
+        0.0,
+        0.0,
+        -0.6
+       ],
+       "go": [
+        0.0,
+        0.0,
+        -6.8
+       ],
+       "over": 4.94,
+       "steps": true,
+       "soft": [
+        0.35,
+        0.45
+       ],
+       "clip": "Walk",
+       "then": "Idle",
+       "face": [
+        0.0,
+        -37.8
+       ],
+       "blend": 0
+      }
+     },
+     "cues": [
+      [
+       5.5,
+       "angada",
+       {
+        "face": [
+         6.0,
+         -6.6
+        ]
+       }
+      ],
+      [
+       6.1,
+       "angada",
+       {
+        "face": "rama"
+       }
+      ]
+     ]
+    },
+    {
+     "secs": 7.0,
+     "from": [
+      2.2,
+      2.0,
+      -33.5
+     ],
+     "to": [
+      2.2,
+      2.2,
+      -36.0
+     ],
+     "at": [
+      0.2,
+      2.6,
+      0.0
+     ],
+     "fov": 30,
+     "do": {
+      "angada": {
+       "from": [
+        0.4,
+        0.0,
+        -26.0
+       ],
+       "go": [
+        0.4,
+        0.0,
+        -30.0
+       ],
+       "over": 3.68,
+       "steps": true,
+       "soft": [
+        0.35,
+        0.45
+       ],
+       "clip": "Walk",
+       "then": "Idle",
+       "face": [
+        0.4,
+        -50.0
+       ],
+       "blend": 0
+      },
+      "sugriva": {
+       "from": [
+        -1.0,
+        0.0,
+        -30.0
+       ],
+       "face": [
+        -1.0,
+        -60.0
+       ],
+       "clip": "Idle"
+      },
+      "hanuman": {
+       "from": [
+        2.4,
+        0.0,
+        -31.0
+       ],
+       "face": [
+        2.4,
+        -60.0
+       ]
+      },
+      "chapala": {
+       "from": [
+        -2.0,
+        0.0,
+        -31.0
+       ],
+       "face": [
+        -2.0,
+        -60.0
+       ]
+      },
+      "jambavan": {
+       "from": [
+        -2.8,
+        0.0,
+        -28.0
+       ],
+       "face": [
+        -3.0,
+        -60.0
+       ]
+      },
+      "laghu_lame": {
+       "from": [
+        1.5,
+        0.0,
+        -29.0
+       ],
+       "face": [
+        1.5,
+        -60.0
+       ]
+      },
+      "p1": {
+       "show": false
+      },
+      "p2": {
+       "show": false
+      },
+      "p3": {
+       "show": false
+      }
+     },
+     "cues": [
+      [
+       4.0,
+       "angada",
+       {
+        "face": [
+         9.0,
+         -30.0
+        ]
+       }
+      ],
+      [
+       4.6,
+       "angada",
+       {
+        "face": "rama"
+       }
+      ]
+     ]
+    }
+   ],
+   "type": "scene",
+   "id": "farewell",
+   "title": "You are needed at home",
+   "goal": "Go to the city gate",
+   "area": [
+    0,
+    -40,
+    5
+   ],
+   "main": true,
+   "after": "pearls",
+   "room": 8.0
   }
  ],
  "format": 1,

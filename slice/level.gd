@@ -2025,6 +2025,11 @@ func solemn() -> bool:
 	return plan.peace() and plan.d.ending.get("quiet", false)
 
 
+## The war is over: his mace hangs on his back and no button draws it ("at_rest": true in the level's file).
+func at_rest() -> bool:
+	return plan.d.at_rest
+
+
 ## Does the use button already mean something else here? Whatever wrote a hint
 ## that is neither his own nor a trap's comes first.
 func busy_hands(p: Vector3) -> bool:

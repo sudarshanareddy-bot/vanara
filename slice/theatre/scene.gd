@@ -3,7 +3,7 @@ extends Node3D
 ## A great moment, played on the spot by the people themselves: the arrow of
 ## Brahma, the gift of Rama, the lamps on the river. Any key goes to the next
 ## picture. In a level's file ("epilogue", or a step of type "scene"):
-##   at, turn     the middle [x, z] and which way its own +z points (degrees)
+##   at, turn, up the middle [x, z], which way its own +z points (degrees), metres of floor over the ground (a hall)
 ##   cast         id -> {look, at [x, z] or [x, up, z], face [x, z] or an id, tint, clip,
 ##                 rides: id of a chariot, bow: true, size, who: whose body he has, if not that of his own id}
 ##                looks: those of vanara.gd; "chariot:indra"; "prop:drum"; "thing:garland" (slice/theatre/things.gd); "arrow", "lamp", "armlet"; "angada" is he himself
@@ -61,7 +61,7 @@ func play(level: SliceLevel, what: Dictionary) -> void:
 	on = true
 	lv.played = self
 	lv.call_off()
-	_mid = lv.ground([d.at[0], d.at[1]])
+	_mid = lv.ground([d.at[0], d.at[1]]) + Vector3(0, d.get("up", 0.0), 0)
 	_turn = Basis(Vector3.UP, deg_to_rad(float(d.get("turn", 0.0))))
 	var h := lv.hero
 	_spot = h.position

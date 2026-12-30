@@ -15,7 +15,7 @@ def house(x, z, turn, seed, floors=2):
 # the gate, and the wall that runs on from it
 b.append(["tower_front", 0, -36, 0.0, 1.0, {"stone": "pale", "floors": 4}])
 for s in (-1, 1):
-    for k in range(9):
+    for k in range(5 if s < 0 else 9): # to the left only as far as the river
         b.append(["carved_wall", s * (11 + 4 * k), -35, 0.0, 1.0, {"stone": "pale"}])
 # the street: both rows face it, the lanes between them stay open
 n = 0
@@ -30,46 +30,134 @@ for x in (-15.5, -24):
     house(x, 63.5, 0.0, n + int(-x), 2)
 # river front: steps without a seam, a small pavilion at each end, houses behind
 for k in range(9):
-    b.append(["ghat", -30, 18 + 8 * k, S, 1.0, {"stone": "pale"}])
+    b.append(["ghat", -30, 18 + 8 * k, S, 1.0, {"stone": "pale", "y": 0.02, "steps": 12}])
 for z in (24, 76):
     b.append(["river_pavilion", -27, z, S, 1.0, {"stone": "pale"}])
 # the other bank: the city goes on there
 for k in range(13):
-    b.append(["ghat", -78, 2 + 8 * k, -S, 1.0, {"stone": "pale"}])
+    b.append(["ghat", -78, 2 + 8 * k, -S, 1.0, {"stone": "pale", "y": 0.02, "steps": 12}])
     if k % 4 == 1:
         b.append(["river_pavilion", -81, 2 + 8 * k, -S, 1.0, {"stone": "pale"}])
     house(-88 - k % 2, 2 + 8.4 * k, -S, 60 + k, 2 + k % 2)
 b.append(["temple_red", -104, 44, S, 1.3]); b.append(["stone_temple", -104, 84, S, 1.2])
 # the palace, and before it the open hall
-b.append(["pillared_hall", 24, 50, S, 1.0, {"stone": "pale", "bays": [4, 3], "high": 6, "open": True}])
+b.append(["pillared_hall", 24, 50, S, 1.0, {"stone": "pale", "bays": [5, 3], "high": 6, "open": True}])
+b.append(["stair", 15.66, 50, S, 1.0, {"stone": "pale", "wide": 7.0, "high": 0.9}])
 b.append(["palace_front", 40, 50, S, 1.0, {"stone": "pale"}])
+# the temple at the end of the street, and houses that close the square
+b.append(["temple_red", 0, 84, 3.1416, 1.35])
+house(-14, 73, -S, 81, 2); house(14, 73, S, 82, 3); house(13, 64.3, 0.0, 83, 2); house(-20, 39, 3.1416, 84, 2); house(13.6, 35.5, 3.1416, 85, 3)
 
 for z in range(-29, 35, 4):
     low += [[-HALF + 0.7, z], [HALF - 0.7, z + 2]]
 for a in range(8):
     if a not in (0, 2, 4, 6):
         low.append([round(9 * math.sin(a * math.tau / 8 + .1), 1), round(50 + 9 * math.cos(a * math.tau / 8 + .1), 1)])
+low += [[s * 3.2, z] for z in (62, 66, 70) for s in (-1, 1)]
 low += [[x, 50 + s * 5.2] for x in (-12, -17, -22) for s in (-1, 1)] + [[-28.6, z] for z in range(30, 72, 3)]
+
+
+# ---- who is there. Evening: from the two sandals until he sits down by the river
+EVE, NIGHT, DAY = ["done:sandals", "!done:river"], ["done:sandals", "!done:river"], ["done:river"]
+people, chats, leads = [], [], []
+MEN, WOMEN = ["citizen1", "citizen2", "citizen3", "worker1"], ["woman1", "woman2", "woman3", "maid1", "maid2"]
+
+
+def who(k):
+    return (WOMEN if k % 2 else MEN)[k // 2 % (len(WOMEN) if k % 2 else len(MEN))]
+
+
+def one(who_, x, z, face, clip="Idle", when=EVE, **more):
+    people.append({"who": who_, "at": [x, z], "face": face, "clip": clip, "when": when, **more})
+
+
+# they have all run out to the road: two rows, from the meadow to the gate
+for k in range(14):
+    side = 1 if k % 2 else -1
+    one(who(k), side * (4.6 + (k * 7 % 5) * 0.25), -48 - 2.6 * (k // 2), [0, -62], "Clap" if k % 3 else "Idle", ["!done:river"])
+for s in (-1, 1):
+    one("soldier", s * 4.0, -41.5, [0, -60], when=[])
+# music in the gap between the houses; whoever likes may dance
+one("citizen3", -6.3, -2.4, [0, -1.6], "Drum")
+one("citizen1", -6.0, -0.9, [0, -1.6], "Flute")
+one("woman2", -5.0, -3.4, [0, -1.6], "Clap"); one("elder", -5.2, 0.3, [0, -1.6], "Clap")
+one("maid1", -3.6, -2.6, [-6, -1.6], "Dance", does="dance"); one("citizen2", -3.4, -0.6, [-6, -1.6], "Dance"); one("child_human", -2.7, -1.6, [-6, -1.6], "Dance")
+one("woman1", 4.0, -1.0, [-6, -1.6], "Clap"); one("child_human", 3.6, -2.1, [-6, -1.6], "Clap")
+# something to eat
+one("woman3", 4.0, -11.4, [0, -12], "Give", holds="dish", does="sweet", name="Woman", says="Take one. Take two, they're small.")
+one("mother", -3.9, 16.2, [0, 16], "Give", holds="dish", does="sweet", name="Old woman", says="Eat, eat. You've come such a long way.")
+one("woman1", 7.6, 44.6, [4, 46], "Give", holds="dish", does="sweet", name="Woman", says="These are for whoever brought him home.")
+# children: three light lamps, one has a question
+for x, z in ((-3.2, -20), (3.0, 9), (-3.0, 30), (-15, 46.4)):
+    one("child_human", x, z, 0, lights=True)
+one("child_human", 1.7, 24.5, [0, 20], does="tail", asks="Is that real? May I touch it?", says="It's warm!")
+# strollers
+for k, way in enumerate(([[1.6, -28], [1.9, 32]], [[-1.7, 34], [-2.0, -26]], [[2.3, 30], [2.4, 4]], [[-9, 47.5], [-26, 47.2]], [[3, 60], [3.4, 74]], [[-26.8, 22], [-26.9, 44]], [[-27.2, 78], [-27, 56]])):
+    one(who(k + 3), *way[0], 0, "Walk", way=way, pace=0.85 + 0.07 * (k % 3))
+# doorsteps, the river front, the temple
+for k, (x, z, f, c) in enumerate(((3.9, 5.5, -90, "Clap"), (-3.9, 9.6, 90, "Idle"), (3.9, 21.5, -90, "Idle"), (-3.9, 26.5, 90, "Light_Sill"), (-28.8, 33, -90, "Sit"), (-28.7, 34.2, -90, "Sit"), (-28.8, 63, -90, "Sit"),
+                                 (2.6, 72, 0, "Namaste"), (-1.4, 73, 0, "Namaste"))):
+    one(who(k + 1), x, z, f, c if c != "Light_Sill" else "Idle")
+# Jambavan by the well, and everybody who is small
+WELL = [6.4, 57.4]
+one("jambavan", 5.6, 55.6, [2.6, 54.4], "Sit")
+for k in range(9):
+    a = 0.35 + k * 0.33 + (k % 2) * 0.1
+    r = 2.1 + 0.85 * (k % 2)
+    one("child_human", round(5.6 - r * math.sin(a + 0.55), 2), round(55.6 - r * math.cos(a - 0.35), 2), [5.6, 55.6], "Listen" if k % 4 else "Sit")
+chats.append({"at": [4.0, 54.0], "near": 7.5, "when": EVE, "lines": [["jambavan", "And there I was, high up in the air, and Vali turned his head.", 4.2], ["jambavan", "Nobody ever talks about that day, and I'm going to tell you why he did it.", 4.8]]})
+# Nila and the oven
+OVEN = [8.4, 41.4, 200]
+one("nila", 6.4, 41.9, OVEN[:2], "Idle"); one("worker2", 7.5, 43.0, OVEN[:2], "Talk")
+chats.append({"at": [5.0, 43.0], "near": 6.0, "when": EVE, "lines": [["nila", "You're building it too high.", 3.0]]})
+# Rama and Sita stand at the top of the steps of the hall and look at the lamps
+one("rama", 18.6, 49.4, -90); one("sita", 18.6, 50.6, -90); one("lakshmana", 19.6, 47.2, -90)
+# Laghu counts
+leads.append({"id": "laghu", "who": ["laghu_lame", "chapala"], "way": [[1.5, 37], [0.5, 44], [-6, 50], [-28.4, 50]], "when": EVE,
+              "lines": [[0.5, "laghu_lame", "Four thousand and twelve. Four thousand and thirteen.", 4.2], [5, "chapala", "What are you doing?", 2.2], [8, "laghu_lame", "I'm counting them.", 2.4], [37.0, "laghu_lame", "I give up.", 3.0]]})
+things = [["well", *WELL, 25, 1.0], ["oven", *OVEN, 1.0], ["throne", 28.55, 50, 90, 1.0], ["sweets", 9.6, 45.6, 250, 1.0], ["sweets", 4.4, 32.6, -90, 0.9]]
+things += [["flag", s * 5.6, z, 0 if s > 0 else 180, 1.0] for z in (-45, -53, -61, -69) for s in (-1, 1)] + [["flag", 15.0, 44.8, 90, 1.0], ["flag", 15.0, 55.2, 90, 1.0]]
+garlands = []
+for z in (-24, -15.6, -7.2, 3.6, 12, 20.4, 28.8): # from balcony to balcony
+    garlands.append([-5.2, 4.9, z + 1, 5.2, 4.9, z + 1])
+    garlands.append([-5.2, 4.3, z - 2.2, 5.2, 4.6, z - 1.4])
+garlands += [[-3.15, 5.0, -36.9, 3.15, 5.0, -36.9]]
 
 
 def behind(at, half, yaw, shows, tilt, high):
     return {"look": "behind", "at": at, "half": half, "yaw": yaw, "shows": shows, "tilt": tilt, "high": high, "climb": True}
 
 
+def scene(id_, title, file, area, at, turn, after=None, goal="", **more):
+    """A great moment from tools/stage/ch11.py, played here."""
+    q = json.load(open(os.path.join(ROOT, "slice/stories/scenes", file + ".json")))
+    return {**{k: v for k, v in q.items() if k != "about"}, "type": "scene", "id": id_, "title": title, "goal": goal, "area": area, "at": at, "turn": turn, "main": True, **({"after": after} if after else {}), **more}
+
+
 d = {"id": "rw_home_4", "name": "The Lamps of Ayodhya", "kicker": "CHAPTER ELEVEN", "intro": "Ayodhya. The king is coming home.", "goal": "Go with Rama to the city",
      "chapter": -1, "seed": 41, "realm": "garden", "source": "Valmiki's Ramayana, Yuddha Kanda 127 and 128",
-     "land": {"middle": [-28, 5], "half": [84, 100]}, "land_look": {"water": "none", "paved": 1.0, "slab": [0.62, 0.57, 0.47]}, "country": {"hills": 0.15, "places": []},
-     "start": [0, -88], "town": True,
-     "lines": [{"do": "river", "wide": 44, "deep": 3.2, "way": [[-57, -120, 100], [-57, 0, 100], [-57, 60, 100], [-57, 130, 100]]}],
+     "land": {"middle": [-28, 5], "half": [84, 100]}, "land_look": {"water": "none", "level": -2.3, "bed": -5.6, "paved": 1.0, "slab": [0.62, 0.57, 0.47]}, "country": {"hills": 0.15, "places": []},
+     "start": [0, -88], "town": True, "at_rest": True,
+     "lines": [{"do": "river", "wide": 43, "deep": 2.8, "way": [[-62, -190, 100], [-55, -60, 100], [-54, 0, 100], [-54, 60, 100], [-54, 120, 100], [-62, 210, 130]]}],
+     "courts": [[7, 26, 37.2, 62], [-99, 50, 21, 54]],
      "trail": [[0, -90, 0, 50, HALF], [0, 50, 0, 50, 10], [0, 50, -30, 50, 7], [-27, 16, -27, 84, 3.2], [0, 50, 18, 50, 8]],
-     "sky": {"time": "day", "weather": "clear", "changes": [{"after": "sandals", "time": "evening"}, {"after": "street", "time": "night"}, {"after": "river", "time": "morning"}]},
+     "sky": {"time": "day", "weather": "clear", "changes": [{"after": "sandals", "time": "dusk"}, {"after": "street", "time": "night"}, {"after": "river", "time": "morning"}]},
      "buildings": b,
+     "garlands": garlands,
      "views": [behind([0, -68], [9, 22], 0, 12, 7, 2.2),  # the gate grows before him
                behind([0, -33], [6, 13], 0, 8, 5, 1.7),  # through it, the camera too
                behind([0, 10], [8, 30], 0, 12, 9, 2.2),
                behind([-20, 50], [8, 13], 270, 14, 9, 2.2)],
-     "extras": [{"do": "free_lamps", "id": "lamps", "at": [0, 0], "low": low, "when": ["done:sandals"], "all": ["done:street"], "day": ["done:river"], "bank": -36}],
-     "tasks": [{"type": "reach", "id": "sandals", "title": "Two sandals", "goal": "Go with Rama to the city", "area": [0, -62, 6], "main": True},
+     "extras": [{"do": "free_lamps", "id": "lamps", "at": [0, 0], "low": low, "when": ["done:sandals"], "all": ["done:street"], "day": ["done:river"], "bank": -36},
+                {"do": "city_ground", "id": "ground", "at": [0, 0], "flat": [[-30, -36, 56, 92, 0.0, 14], [-124, -30, -78, 112, 0.0, 10]],
+                 "river_steps": [[-30, 14, 86, -1, -5.0], [-78, -2, 102, 1, -5.0]]},
+                {"do": "city_things", "id": "things", "at": [0, 0], "things": things},
+                {"do": "street_life", "id": "life", "at": [0, 0], "people": people, "chats": chats, "leads": leads,
+                 "rest": {"at": [-30, 50, 6.5], "yaw": -90, "when": ["done:street"], "tip": "Sit down by the water"}, "opens": ["river"]}],
+     "tasks": [scene("sandals", "Two sandals", "ch11_two_sandals", [0, -62, 6], [0, -62], 180, goal="Go with Rama to the city", room=9.0),
                {"type": "reach", "id": "street", "title": "The city of lamps", "goal": "", "area": [-22, 50, 5], "main": True, "after": "sandals"},
-               {"type": "reach", "id": "river", "title": "The river", "goal": "", "area": [-29, 50, 2], "main": True, "after": "street"}]}
+               {"type": "solve", "id": "river", "title": "The river", "goal": "", "area": [-29, 50, 2], "main": True, "after": "street"},
+               scene("his_name", "His name", "ch11_his_name", [-30, 50, 30], [24, 50], 90, after="river", up=0.92, room=9.0),
+               scene("pearls", "Pearls", "ch11_pearls", [-30, 50, 30], [19.2, 46], 90, after="his_name", up=0.92, room=14.0),
+               scene("farewell", "You are needed at home", "ch11_needed_at_home", [0, -40, 5], [0, -45], 0, after="pearls", goal="Go to the city gate", room=8.0)]}
 write(d, {})

@@ -17,7 +17,7 @@ const FIRST := {
 	"trees": [], "boughs": [], "hides": [], "rocks": [], "burning": [], "palms": [], "great": [],
 	"buildings": [], "ruins": [], "fallen": [], "stakes": [],
 	"lamps": [], "stones": [], "allies": [], "camps": [], "tasks": [], "boss": {}, "ending": {}, "animals": [], "story": "", "places": [],
-	"country": {}, "town": false, "boulders": [], "lookouts": [],
+	"country": {}, "town": false, "at_rest": false, "boulders": [], "lookouts": [],
 	"tides": [], "props": [], "silt": false, "hazards": [], "folk": [], "looms": {}, "rout": {}, "haulers": {}, "garlands": [], "courts": [], "playground": false, "player": "angada", "pieces": [], "views": [], "windows": "", "realm": "jungle", "gift": "", "powers": [], "film": "", "epilogue": {}, "duel": [],
 	"traps": [], "loose": [], "journey": [], "shape": [], "jots": [], "plants": [], "lines": [], "might": {}, "notebook": {}, "sky": {"time": "day", "weather": "clear", "changes": [], "own": {}},
 }
