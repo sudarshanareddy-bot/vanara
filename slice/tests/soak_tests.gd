@@ -151,7 +151,7 @@ func _look(dt: float) -> void:
 	var hs := func() -> String: return "%s on %s at %s%s" % [h.mover.state, h.mover.floor_kind, p, _walls(p)]
 	_lasts(h, "Angada is inside a wall", h.mover.state != "hoist" and w.in_stone(p + Vector3(0, 0.8, 0)), dt, 0.2, hs)
 	_lasts(h, "Angada is under the earth", h.mover.state == "ground" and p.y < w.height(p.x, p.z) - 0.2, dt, 0.2, hs)
-	_lasts(h, "Angada stands on air", h.mover.state == "ground" and p.y > w.floor_at(p, 0.3).y + 0.2, dt, 0.3, hs)
+	_lasts(h, "Angada stands on air", h.mover.state == "ground" and h.caught == null and p.y > w.floor_at(p, 0.3).y + 0.2, dt, 0.3, hs)
 	_lasts(h, "Angada falls without end", h.mover.state == "air" and h.mover.lift <= 0.0, dt, 6.0, hs)
 	var n := lv.demons.size()
 	for i in n:

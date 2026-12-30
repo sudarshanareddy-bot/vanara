@@ -63,6 +63,7 @@ class Perch:
 	var kind := ""
 	var limb: Limb ## the wood under it, or null
 	var limbs: Array[Limb] = []
+	var arms: Array = [] ## the ends of the fork he sits on (roost.gd); his feet hold on to it
 	var closed := false ## broken, felled or burning: nobody can sit there now
 
 	func gives() -> bool:
@@ -149,9 +150,12 @@ func _init(of: SlicePlan) -> void:
 			for a in t.arms:
 				var on: Vector2 = Vector2(t.at[0], t.at[1]) + Vector2(sin(deg_to_rad(t.yaw)), cos(deg_to_rad(t.yaw))) * a[0]
 				_channel([on.x, on.y, t.yaw, a[1]])
+	SliceMountain.lay(self)
 	SliceShape.lay(self)
 	SliceLines.lay(self)
 	SliceShape.soften(self)
+	for x in plan.extras:
+		x.shape(self)
 	for f in feet:
 		_level_off(f)
 	for p in plan.ponds:
@@ -557,6 +561,8 @@ func add_tree(pts: Array, xf: Transform3D, scale_v: float, wood := {}, crown := 
 	p.foot = p.limbs[0].a
 	p.top = xf * (crown.top as Vector3) if crown else p.limb.b
 	p.wide = float(crown.wide) * scale_v if crown else 0.6
+	for e in crown.get("arms", []):
+		p.arms.append(xf * (e as Vector3))
 	add_perch(p)
 
 
@@ -620,6 +626,8 @@ static func measure_crown(leaves: Array, pts: Array) -> Dictionary:
 		if score > best:
 			best = score
 			out = {"top": Vector3(k.x * cell, minf(sum, tops[k]), k.y * cell), "wide": wide[int(wide.size() * 0.92)]}
+	out.tops = tops
+	out.cell = cell
 	return out
 
 

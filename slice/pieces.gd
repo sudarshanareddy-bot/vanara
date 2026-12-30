@@ -61,13 +61,14 @@ const FIRST := {
 	"fire": {"look": "campfire", "lit": false, "stay": -1.0},
 	"veil": {"wide": 5.0, "stay": -1.0},
 	"spring": {"stay": -1.0},
-	"basin": {"stay": -1.0, "pours": 1, "secs": 2.6, "thirsty": false}, ## pours: clouds it takes, secs: how long each rains into it. thirsty: rain alone is lost, only running water fills it
+	"basin": {"stay": -1.0, "pours": 1, "secs": 2.6, "thirsty": false, "look": "stone"}, ## look: "stone" (hewn) or "rock" (a bowl worn into the ledge). pours: clouds it takes, secs: how long each rains into it. thirsty: rain alone is lost, only running water fills it
 	"bed": {"to": [], "wide": 3.0, "stay": -1.0, "pace": 6.0, "thirsty": false}, ## pace: metres a second the water runs
 	"root": {"to": [], "high": 4.0, "stay": -1.0},
 	"smoke": {"wide": 6.0, "deep": 3.0, "stay": 25.0},
-	"gate": {"wide": 4.0, "stay": 0.0},
-	"door": {"wide": 3.0, "stay": 0.0},
-	"block": {"wide": 4.0, "deep": 4.0, "high": 1.0, "up": 0.0, "roof": false},
+	"gate": {"wide": 4.0, "stay": 0.0, "tall": 2.8, "when": []}, ## tall: from 6 on he cannot leap over it. when: facts that open it ("camp:bones")
+	"door": {"wide": 3.0, "stay": 0.0, "tall": 2.8, "when": []},
+	"lift": {"wide": 4.0, "deep": 4.0, "high": 8.0, "secs": 5.0, "stay": 0.0, "when": []}, ## a pillar that rises "high" metres with whoever stands on it. Nothing opens it: his weight does
+	"block": {"wide": 4.0, "deep": 4.0, "high": 1.0, "up": 0.0, "roof": false, "stone": "sandstone"},
 	"boat": {"to": []},
 	"chest": {"holds": {"hardwood": 2, "rope": 2, "iron": 1}},
 	"sign": {"says": "The way"},
@@ -77,8 +78,8 @@ const FIRST := {
 	"cave": {"wide": 13.5, "high": 9.5, "door": 6.0, "tall": 5.0, "walls": true},
 }
 const ALL := {"id": "", "kind": "", "at": [0, 0], "yaw": 180.0, "opens": [], "needs": "all"}
-const SIGNS := ["plate", "lever", "sunstone", "pillar", "mill", "fire", "spring", "basin", "bed", "bay", "beast"] ## these can open others
-const OPENED := ["gate", "door", "fire", "spring", "chest", "basin", "bed", "root"] ## these can be opened by others
+const SIGNS := ["plate", "lever", "sunstone", "pillar", "mill", "fire", "spring", "basin", "bed", "bay", "beast", "lift"] ## these can open others
+const OPENED := ["gate", "door", "fire", "spring", "chest", "basin", "bed", "root", "lift"] ## these can be opened by others
 const PILLAR_R := 2.8 ## so near lightning must strike a bronze pillar
 
 
@@ -97,7 +98,7 @@ func setup(level: SliceLevel) -> void:
 	tide = SliceBay.new(self)
 	for q in lv.plan.d.pieces:
 		_add(q)
-	for x: Dictionary in lv.plan.d.pieces + lv.plan.d.camps + lv.missions.map(func(m): return m.d):
+	for x: Dictionary in lv.plan.d.pieces + lv.plan.d.camps + lv.plan.d.extras + lv.missions.map(func(m): return m.d):
 		for to in x.get("opens", []):
 			if not _from.has(to):
 				_from[to] = []
@@ -160,7 +161,7 @@ func missing(id: String) -> Array:
 
 ## Does something open this? Then nobody else can.
 func bound(p: Dictionary) -> bool:
-	return _from.has(p.id)
+	return _from.has(p.id) or not p.d.get("when", []).is_empty()
 
 
 func _solid_box(p: Dictionary, half: Vector2, y0: float, y1: float, off := Vector3.ZERO) -> Object:
@@ -230,21 +231,17 @@ const BRONZE := Color(0.80, 0.52, 0.20)
 
 # ------------------------------------------------------------------ how each is made
 func _make_plate(p: Dictionary, n: Node3D, _d: Dictionary) -> void:
-	_part(n, _rod(1.25, 0.12, 1.2, 8), _solid(ROCK.darkened(0.25)), Vector3(0, 0.03, 0))
-	p.node = _part(n, _rod(0.95, 0.2, 0.9, 8), _solid(BRONZE, 0.6, 0.45, 0.05), Vector3(0, 0.12, 0))
+	SliceOrnatePieces.put(n, "plate_rim", "sandstone", lv)
+	p.node = SliceOrnatePieces.put(n, "plate", "bronze", lv, Vector3(0, 0.12, 0), true)
 	p.low = 0.0
 
 
 func _make_lever(p: Dictionary, n: Node3D, _d: Dictionary) -> void:
-	_part(n, _rod(0.55, 0.5, 0.42, 6), _solid(ROCK), Vector3(0, 0.22, 0))
+	SliceOrnatePieces.put(n, "lever_foot", "sandstone", lv)
 	var arm := Node3D.new()
 	arm.position.y = 0.45
 	n.add_child(arm)
-	_part(arm, _rod(0.07, 1.3), _solid(WOOD.lightened(0.12)), Vector3(0, 0.6, 0))
-	var knob := SphereMesh.new()
-	knob.radius = 0.15
-	knob.height = 0.3
-	_part(arm, knob, _solid(BRONZE, 0.8, 0.3, 0.1), Vector3(0, 1.28, 0))
+	SliceOrnatePieces.put(arm, "lever_arm", "bronze", lv)
 	arm.rotation.x = -0.6
 	p.arm = arm
 	p.pulled = false
@@ -253,16 +250,14 @@ func _make_lever(p: Dictionary, n: Node3D, _d: Dictionary) -> void:
 
 func _make_mirror(p: Dictionary, n: Node3D, _d: Dictionary) -> void:
 	n.rotation.y = 0.0
-	_part(n, _rod(0.42, 0.25, 0.34), _solid(ROCK), Vector3(0, 0.12, 0))
-	_part(n, _rod(0.07, 1.1), _solid(BRONZE.darkened(0.3), 0.7, 0.4), Vector3(0, 0.6, 0))
+	SliceOrnatePieces.put(n, "mirror_foot", "sandstone", lv)
+	SliceOrnatePieces.put(n, "mirror_stem", "bronze", lv)
 	var head := Node3D.new()
-	head.position.y = 1.45
+	head.position.y = 1.75
 	n.add_child(head)
-	_part(head, _rod(0.78, 0.08, 0.78, 28), _solid(BRONZE.darkened(0.25), 0.8, 0.35), Vector3(0, 0, -0.03), Vector3(PI / 2, 0, 0))
-	var face := _part(head, _rod(0.68, 0.05, 0.68, 28), _solid(Color(1.0, 0.86, 0.55), 1.0, 0.08, 0.12), Vector3(0, 0, 0.03), Vector3(PI / 2, 0, 0))
-	for i in 12: # rays round its rim
-		var a := TAU * i / 12.0
-		_part(head, _rod(0.06, 0.24, 0.0, 4), _solid(BRONZE, 0.8, 0.35), Vector3(sin(a), cos(a), 0) * 0.88, Vector3(0, 0, -a))
+	SliceOrnatePieces.put(head, "mirror_frame", "bronze", lv)
+	var face := _part(head, _rod(0.80, 0.05, 0.80, 36), _solid(Color(1.0, 0.86, 0.55), 1.0, 0.08, 0.12), Vector3(0, 0, 0.05), Vector3(PI / 2, 0, 0))
+	face.set_meta("dressed", true)
 	head.rotation.y = p.yaw
 	p.node = head
 	p.face = face.material_override
@@ -302,25 +297,23 @@ func _opened_by_somebody(id: String) -> bool:
 
 
 func _make_sunstone(p: Dictionary, pillar: Node3D, _d: Dictionary) -> void:
-	_part(pillar, _rod(0.55, 0.9, 0.42, 6), _solid(ROCK), Vector3(0, 0.45, 0))
+	SliceOrnatePieces.put(pillar, "sun_foot", "sandstone", lv)
+	SliceOrnatePieces.put(pillar, "sun_claws", "bronze", lv)
 	var gem := SphereMesh.new()
-	gem.radius = 0.42
-	gem.height = 1.1
-	gem.radial_segments = 6
-	gem.rings = 2
+	gem.radius = 0.40
+	gem.height = 1.0
+	gem.radial_segments = 8
+	gem.rings = 3
 	var glass := _solid(Color(0.24, 0.14, 0.08), 0.2, 0.15, 0.05)
 	var g := _part(pillar, gem, glass, Vector3(0, 1.5, 0))
+	g.set_meta("dressed", true)
 	var l := SliceGlory.shine(pillar, Vector3(0, 2.0, 0), Color(1.0, 0.75, 0.36), 0.0, 20.0, true)
 	p.merge({"gem": g, "mat": glass, "light": l, "lit": 0.0})
 
 
 func _make_pillar(p: Dictionary, n: Node3D, _d: Dictionary) -> void:
-	_part(n, _rod(0.75, 0.4, 0.65, 8), _solid(ROCK), Vector3(0, 0.15, 0))
-	p.mat = _solid(BRONZE.darkened(0.15), 0.8, 0.35, 0.02)
-	_part(n, _rod(0.3, 3.0, 0.24, 10), p.mat, Vector3(0, 1.8, 0))
-	for y in [0.7, 1.8, 2.9]:
-		_part(n, _rod(0.4, 0.16, 0.4, 10), p.mat, Vector3(0, y, 0))
-	_part(n, _rod(0.34, 0.6, 0.02, 6), p.mat, Vector3(0, 3.6, 0))
+	SliceOrnatePieces.put(n, "bolt_foot", "sandstone", lv)
+	p.mat = SliceOrnatePieces.put(n, "bolt_pillar", "bronze", lv, Vector3.ZERO, true).material_override
 	p.charge = 0.0
 	_solid_box(p, Vector2(0.4, 0.4), -1.0, 3.3)
 
@@ -407,13 +400,16 @@ func _make_mill(p: Dictionary, tower: Node3D, _d: Dictionary) -> void:
 
 ## A stone bowl that Varuna's rain fills. When it runs over it fills or opens what it leads to.
 func _make_basin(p: Dictionary, n: Node3D, _d: Dictionary) -> void:
-	_part(n, _rod(1.5, 0.75, 1.75, 12), _solid(ROCK), Vector3(0, 0.3, 0))
-	_part(n, _rod(1.5, 0.05, 1.5, 12), _solid(Color(0.30, 0.22, 0.15)), Vector3(0, 0.67, 0))
-	for i in 12:
-		var a := TAU * i / 12.0
-		_part(n, _box(0.95, 0.34, 0.3), _solid(ROCK.darkened(0.12 * (i % 2))), Vector3(cos(a) * 1.72, 0.76, sin(a) * 1.72), Vector3(0, PI / 2 - a, 0))
-	p.mat = SliceDownpour.water()
-	p.node = _part(n, _rod(1.55, 0.04, 1.55, 20), p.mat, Vector3(0, 0.68, 0))
+	if _d.look == "rock":
+		var bowl := SliceWater.bowl(3.5, SliceBoulders.material(lv.ground_mask), hash(p.id) % 1000)
+		n.add_child(bowl)
+		p.mat = bowl.mat
+		p.node = bowl.water
+	else:
+		p.mat = SliceWater.mat("pool.gdshader", "spring")
+		SliceOrnatePieces.put(n, "basin", "sandstone", lv)
+		p.node = _part(n, _rod(1.55, 0.04, 1.55, 24), p.mat, Vector3(0, 0.68, 0))
+		p.node.set_meta("dressed", true)
 	p.node.visible = false
 	p.merge({"full": 0.0, "goes": false, "wet": 0.0, "cap": 0.0})
 	if _d.stay >= 0.0: # cracked: the sooner it is empty, the more cracks, and each has a dark wet foot
@@ -430,11 +426,16 @@ func _make_bed(p: Dictionary, n: Node3D, d: Dictionary) -> void:
 	n.rotation.y = 0.0
 	var to := _far_end(p)
 	p.end = to
-	_part(n, _strip(p, to, d.wide, 0.06), _paint(SliceDownpour.DRY)).set_meta("dressed", true)
-	p.mat = SliceDownpour.water()
-	p.node = _part(n, _strip(p, to, d.wide * 0.86, 0.13), p.mat)
+	var from := lv.ground(p.d.at)
+	var floor_ := func(x: float, z: float) -> float: return lv.height_at(from.x + x, from.z + z) - from.y
+	p.bed = SliceWater.bed()
+	_part(n, SliceWater.stream(SliceWater.over_land(lv, from, from + to, 0.05), d.wide * 1.25, -0.03, 8, floor_), p.bed).set_meta("dressed", true)
+	p.mat = SliceWater.mat("stream.gdshader", "spring")
+	var pts := SliceWater.over_land(lv, from, from + to, 0.20)
+	p.node = _part(n, SliceWater.stream(pts, d.wide, 0.0, 8, floor_), p.mat)
 	p.node.set_meta("dressed", true)
-	p.mat.set_shader_parameter("long", maxf(to.length(), 1.0))
+	p.long = SliceWater.length(pts)
+	p.mat.set_shader_parameter("long", p.long)
 	p.merge({"full": 0.0, "goes": false, "wet": 0.0})
 
 
@@ -444,32 +445,6 @@ func _far_end(p: Dictionary) -> Vector3:
 	if to.size() < 2:
 		return Vector3(0, 0, 8)
 	return lv.ground(to) - lv.ground(p.d.at)
-
-
-## A band along the ground from the piece to `to`.
-func _strip(p: Dictionary, to: Vector3, wide: float, over: float) -> ArrayMesh:
-	var from := lv.ground(p.d.at)
-	var flat := Vector3(to.x, 0, to.z)
-	var side := flat.normalized().cross(Vector3.UP)
-	var n := maxi(2, int(flat.length() / 0.4))
-	var st := PackedVector3Array()
-	var uv := PackedVector2Array()
-	var ix := PackedInt32Array()
-	for i in n + 1:
-		var k := float(i) / n
-		for j in 7:
-			var s := (j / 6.0 - 0.5) * wide * (1.0 + 0.16 * sin(k * flat.length() * 0.9))
-			var q := flat * k + side * s
-			var y := lv.height_at(from.x + q.x, from.z + q.z)
-			var top := y
-			for near in [flat.normalized() * 0.6, flat.normalized() * -0.6, flat.normalized() * 1.0, flat.normalized() * -1.0, side * 0.5, side * -0.5]: # down a cliff it falls before the rock, not through it
-				top = maxf(top, lv.height_at(from.x + q.x + near.x, from.z + q.z + near.z))
-			st.append(Vector3(q.x, (top if top - y > 0.35 else y) - from.y + over, q.z))
-			uv.append(Vector2(j / 6.0, k * flat.length()))
-			if i < n and j < 6:
-				var v := i * 7 + j
-				ix.append_array([v, v + 1, v + 7, v + 1, v + 8, v + 7])
-	return SliceAim._mesh(st, uv, ix)
 
 
 ## A dry root. In the rain it grows from here to `to`, `high` metres up at that end: a way up, or across.
@@ -519,48 +494,107 @@ func _make_beast(p: Dictionary, n: Node3D, _d: Dictionary) -> void:
 
 
 func _make_gate(p: Dictionary, frame: Node3D, d: Dictionary) -> void:
-	var gate := _posts(p, frame, d)
-	var wide: float = d.wide
-	for i in int(wide / 0.42) + 1:
-		_part(gate, _box(0.16, 2.8, 0.16), _solid(WOOD), Vector3(-wide * 0.5 + 0.1 + i * 0.42, 1.4, 0))
-	for y in [0.6, 2.1]:
-		_part(gate, _box(wide, 0.18, 0.24), _solid(BRONZE.darkened(0.2), 0.7, 0.4), Vector3(0, y, 0))
+	SliceOrnatePieces.leaf(_posts(p, frame, d), d.wide, d.tall, lv)
 
 
 ## The same of one great stone.
 func _make_door(p: Dictionary, frame: Node3D, d: Dictionary) -> void:
-	var gate := _posts(p, frame, d)
-	_part(gate, _box(d.wide, 2.9, 0.42), _solid(ROCK.darkened(0.12)), Vector3(0, 1.45, 0))
-	for s in [-1.0, 1.0]:
-		_part(gate, _rod(0.5, 0.06, 0.5, 20), _solid(BRONZE.darkened(0.15), 0.7, 0.4), Vector3(0, 1.6, s * 0.22), Vector3(PI / 2, 0, 0))
+	SliceOrnatePieces.great_stone(_posts(p, frame, d), d.wide, d.tall, lv)
 
 
 func _posts(p: Dictionary, frame: Node3D, d: Dictionary) -> Node3D:
 	for s in [-1.0, 1.0]:
 		var x: float = s * (d.wide * 0.5 + 0.35)
-		_part(frame, _box(0.7, 3.6, 0.8), _solid(ROCK), Vector3(x, 1.6, 0))
-		_part(frame, _box(0.9, 0.25, 1.0), _solid(BRONZE, 0.7, 0.4), Vector3(x, 3.45, 0))
-		_solid_box(p, Vector2(0.35, 0.4), -1.0, 3.4, Vector3(x, 0, 0))
+		SliceOrnatePieces.post(frame, d.tall, lv, Vector3(x, 0, 0))
+		_solid_box(p, Vector2(0.35, 0.4), -1.0, d.tall + 0.6, Vector3(x, 0, 0))
 	var gate := Node3D.new()
 	frame.add_child(gate)
 	p.gate = gate
 	p.up = 0.0
-	p.box = _solid_box(p, Vector2(d.wide * 0.5, 0.25), -1.0, 2.8)
+	p.box = _solid_box(p, Vector2(d.wide * 0.5, 0.25), -1.0, d.tall)
 	return gate
+
+
+## A tall gate that is shut gives no hold: who could climb it would never need to open it.
+func smooth(at: Vector3) -> bool:
+	for p in list:
+		if p.kind in ["gate", "door"] and p.d.tall >= 4.0 and p.up < 0.6 and at.distance_to(Vector3(p.at.x, at.y, p.at.z)) < p.d.wide * 0.5 + 5.5:
+			return true
+	return false
+
+
+## No tree so near a tall gate that he could leap over it from its crown.
+static func no_trees(plan: SlicePlan, x: float, z: float) -> bool:
+	return plan.d.pieces.any(func(q): return q.get("tall", 0.0) >= 4.0 and Vector2(x - q.at[0], z - q.at[1]).length() < q.get("wide", 4.0) * 0.5 + 12.0)
+
+
+## A square pillar that comes out of the earth and carries whoever stands on it.
+func _make_lift(p: Dictionary, n: Node3D, d: Dictionary) -> void:
+	var up := Node3D.new()
+	n.add_child(up)
+	p.node = up
+	p.up = 0.0
+	p.top = p.at.y + 0.3
+	SliceOrnatePieces.lift(up, d, lv)
+	p.box = _solid_box(p, Vector2(d.wide, d.deep) * 0.5, -1.0, 0.3)
+
+
+func _tick_lift(p: Dictionary, dt: float) -> void:
+	var on := [lv.hero] + lv.allies.bodies() + lv.demons
+	on = on.filter(func(a): return is_instance_valid(a) and absf(a.position.y - p.top) < 0.35 and absf(p.box.local(a.position).x) < p.d.wide * 0.5 and absf(p.box.local(a.position).y) < p.d.deep * 0.5)
+	_hold(p, p.asked if bound(p) else lv.hero in on and lv.hero.mover.state == "ground", dt)
+	var want := 1.0 if p.on else 0.0
+	if p.up != want and (p.up == 0.0 or p.up == 1.0):
+		lv.audio.play_at("slam", p.at, -4.0, 0.6)
+	p.up = move_toward(p.up, want, dt / maxf(p.d.secs, 0.5))
+	var top: float = p.at.y + 0.3 + p.d.high * smoothstep(0.0, 1.0, p.up)
+	for a in on: # they go up and down with it, and leap off it as from any ground
+		if a == lv.hero:
+			if a.mover.state != "ground":
+				continue
+			a.mover.pos.y = top
+		a.position.y = top
+	p.top = top
+	p.box.y1 = top
+	p.node.position.y = top - p.at.y - 0.3
+
+
+## What a save keeps of every piece that has a name: a lever stays pulled, a mirror turned, a gate open.
+const KEPT := ["held", "pulled", "yaw", "lid", "clean", "back", "goes", "full", "cap", "grown", "up", "lit", "charge", "empty"]
+
+
+func memory() -> Dictionary:
+	var out := {}
+	for p in list:
+		if p.id != "":
+			var m := {"burns": p.get("burns", false)}
+			for k in KEPT:
+				if p.has(k) and (p[k] is bool or p[k] is float or p[k] is int):
+					m[k] = clampf(p[k], -1e9, 1e9) if p[k] is float else p[k] # a file cannot hold "for ever"
+			out[p.id] = m
+	return out
+
+
+func recall(m: Dictionary) -> void:
+	for id in m:
+		var p := of(id)
+		if p.is_empty() or not m[id] is Dictionary:
+			continue
+		for k in KEPT:
+			if m[id].has(k) and p.has(k):
+				p[k] = m[id][k]
+		if p.kind == "fire" and m[id].get("burns", false) != p.burns:
+			if p.burns:
+				p.burns = false
+				p.flame.queue_free()
+			else:
+				_kindle(p, true)
 
 
 ## A block of cut stone to stand on, on the ground or hanging above it.
 func _make_block(p: Dictionary, n: Node3D, d: Dictionary) -> void:
-	var stone := StandardMaterial3D.new()
-	stone.albedo_texture = lv._tex("mossy_rock/mossy_rock_diff_1k.jpg")
-	stone.albedo_color = Color(0.92, 0.86, 0.76)
-	stone.uv1_triplanar = true
-	stone.uv1_world_triplanar = true
-	stone.uv1_scale = Vector3.ONE * 0.4
-	stone.roughness = 0.95
 	var low: float = d.up - (0.6 if d.up <= 0.0 else 0.0) # one on the ground goes a little into it
-	p.parts = [_part(n, _box(d.wide, d.up + d.high - low, d.deep), stone, Vector3(0, (d.up + d.high + low) * 0.5, 0)),
-		_part(n, _box(d.wide + 0.14, 0.14, d.deep + 0.14), _solid(ROCK.darkened(0.22), 0.0, 1.0), Vector3(0, d.up + d.high - 0.06, 0))]
+	p.parts = [SliceOrnatePieces.block(n, d, low, lv)]
 	p.box = _solid_box(p, Vector2(d.wide, d.deep) * 0.5, low, d.up + d.high)
 
 
@@ -842,7 +876,7 @@ func _process(dt: float) -> void:
 		lv.weather.hold = ["dark", "clear", 1.4] if dark else ["cave", "clear", 1.4] if under else []
 	for p in list: # first who has done his part, then what that opens
 		if p.kind in OPENED and bound(p):
-			p.asked = asked(p.id, p.d.needs)
+			p.asked = (not _from.has(p.id) or asked(p.id, p.d.needs)) and lv.story.holds(p.d.get("when", []))
 	for p in list:
 		if has_method("_tick_" + p.kind):
 			call("_tick_" + p.kind, p, dt)
@@ -887,7 +921,7 @@ func _tick_plate(p: Dictionary, dt: float) -> void:
 	_hold(p, by, dt)
 	p.low = move_toward(p.low, 1.0 if p.on else 0.0, dt * 5.0)
 	p.node.position.y = 0.12 - 0.09 * p.low
-	p.node.material_override.emission_energy_multiplier = 0.05 + 1.2 * p.low
+	p.node.material_override.set_shader_parameter("glow", Vector3(1.0, 0.52, 0.14) * 0.7 * p.low)
 
 
 func _tick_lever(p: Dictionary, dt: float) -> void:
@@ -995,13 +1029,15 @@ func _fill(p: Dictionary, dt: float, secs: float) -> void:
 func _tick_basin(p: Dictionary, dt: float) -> void:
 	_fill(p, dt, p.d.secs * maxf(p.d.pours, 1.0))
 	var left: float = clampf(p.held / p.d.stay, 0.0, 1.0) if p.d.stay > 0.0 and not p.goes and p.full >= 0.97 else 1.0
-	p.node.position.y = 0.66 + 0.24 * p.full * (0.25 + 0.75 * left) # one sees it leak
-	p.mat.set_shader_parameter("full", 1.0)
+	var k: float = p.full * (0.25 + 0.75 * left) # one sees it leak
+	p.node.position.y = lerpf(0.16, 0.645, k) if p.d.look == "rock" else lerpf(0.32, 0.88, k)
+	p.mat.set_shader_parameter("stir", 1.0 if p.goes else 0.0)
 
 
 func _tick_bed(p: Dictionary, dt: float) -> void:
 	_fill(p, dt, maxf(p.end.length() / maxf(p.d.pace, 0.5), 1.0))
 	p.mat.set_shader_parameter("full", p.full)
+	p.bed.set_shader_parameter("wet", p.full * (p.long + 1.0) if p.full > 0.0 else -1.0)
 
 
 func _tick_root(p: Dictionary, dt: float) -> void:
@@ -1052,8 +1088,7 @@ func _tick_sunstone(stone: Dictionary, dt: float) -> void:
 func _tick_pillar(p: Dictionary, dt: float) -> void:
 	p.charge = maxf(0.0, p.charge - dt)
 	p.on = p.charge > 0.0
-	p.mat.emission = Color(0.55, 0.75, 1.0) if p.on else BRONZE
-	p.mat.emission_energy_multiplier = 0.02 + (1.6 + 0.7 * sin(lv.elapsed * 31.0) * sin(lv.elapsed * 7.0)) * clampf(p.charge, 0.0, 1.0)
+	p.mat.set_shader_parameter("glow", Vector3(0.55, 0.75, 1.0) * (1.6 + 0.7 * sin(lv.elapsed * 31.0) * sin(lv.elapsed * 7.0)) * clampf(p.charge, 0.0, 1.0))
 
 
 func _tick_fire(p: Dictionary, dt: float) -> void:
@@ -1096,8 +1131,8 @@ func _tick_gate(p: Dictionary, dt: float) -> void:
 	if p.on and not was:
 		lv.audio.play_at("slam", p.at, -4.0, 0.6)
 	p.up = move_toward(p.up, 1.0 if p.on else 0.0, dt * (0.7 if p.on else 0.25))
-	p.gate.position.y = -3.0 * p.up
-	p.box.y1 = p.at.y + 2.8 - 3.0 * p.up
+	p.gate.position.y = -(p.d.tall + 0.2) * p.up
+	p.box.y1 = p.at.y + p.d.tall - (p.d.tall + 0.2) * p.up
 
 
 func _tick_door(p: Dictionary, dt: float) -> void:

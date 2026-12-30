@@ -135,6 +135,7 @@ func _carry(dt: float, _before: Vector3) -> void:
 	var near := state in ["windup", "raise", "stomp", "scoop"] and st_t > wind - 0.2 or state in ["strike", "exposed"] and st_t >= 0.0 and st_t < 0.12 and move_name in ["swing", "step", "slam"]
 	for s in streaks:
 		s.on = near and visible
+		s.colour = SliceStreak.of_boss(plan)
 	if state in ["chase", "rush"] and visible and dt > 0.0:
 		var way := (position - _stood) / dt
 		tread.tick(dt, position, way, true, false)

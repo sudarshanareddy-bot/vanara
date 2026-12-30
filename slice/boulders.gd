@@ -69,7 +69,7 @@ static func lay(w: SliceWorld) -> void:
 static func taken(plan: SlicePlan) -> Array[Vector3]:
 	var out: Array[Vector3] = []
 	for k in plan.d:
-		if not k in ["land", "trail", "hills", "ponds", "groves", "boulders", "country", "sky", "tasks", "burnt", "ruins", "shape", "jots", "plants", "lines", "notebook", "land_look"]:
+		if not k in ["land", "trail", "grown", "mounts", "climbs", "hills", "ponds", "groves", "boulders", "country", "sky", "tasks", "burnt", "ruins", "shape", "jots", "plants", "lines", "notebook", "land_look"]:
 			_gather(plan.d[k], out)
 	for p in plan.d.pieces:
 		if p.kind == "beast": # room to run round it

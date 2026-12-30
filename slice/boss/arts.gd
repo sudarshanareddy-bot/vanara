@@ -511,7 +511,7 @@ func _on_seize(dt: float, to: Vector3, dist: float) -> void:
 		if _light > 0.45:
 			var f := _fire_by(h.position)
 			SliceBits.of(level).throw("glow", 40, position + forward() * 1.4 + Vector3(0, tall() * 0.5, 0), {"spread": 90.0, "speed": [2.0, 7.0], "fall": 4.0, "life": [0.4, 0.9], "size": [0.06, 0.12], "colours": [Color(3.0, 1.5, 0.35), Color(3.0, 2.4, 1.2)]})
-			level.hud.toast("Her hand closes on the light and burns! Strike!")
+			level.hud.toast("The hand closes on the light and burns! Strike!")
 			stop_action()
 			if not guard.is_empty():
 				broken = maxf(broken, 5.0)
