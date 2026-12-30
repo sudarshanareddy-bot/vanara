@@ -12,6 +12,34 @@ extends Node3D
 ## but never below the last step he reached.
 
 const FILE := "res://slice/devotion/path.json"
+const KNOWN := 8 ## the chapter (The Bridge to Lanka) from which Rama is his god. Before it his devotion is silent: no name, no chant
+## What the screen says instead before that chapter. Every text with Rama's name in it goes through plain().
+const SILENT := {
+	"Raise the Rama Nama shield": "Raise the shield of stillness",
+	"Rama Nama shield": "Shield of stillness",
+	"Chant Rama's name": "Sit in silence",
+	"Rama's name, chanted": "A silent hour at an old stone",
+	"Chanting Rama's name at a name stone": "Sitting in silence at an old standing stone",
+	"Rama's name circles you for six seconds.": "A still light circles you for six seconds.",
+	"Rama's name carries you back to the last light": "You wake at the last light",
+}
+
+static var rama_known := false ## set when a level is built
+
+
+## A text for the screen: before chapter 8 without Rama's name.
+static func plain(text: String) -> String:
+	if rama_known:
+		return text
+	for k in SILENT:
+		text = text.replace(k, SILENT[k])
+	return text
+
+
+## A line of lore: the ones about praying Rama's name wait until he knows him.
+static func lore_of(text: String) -> String:
+	return "" if not rama_known and ("Rama's name" in text or "name of Rama" in text) else text
+
 const SHAPE := {"points": 0, "level": 0, "deeds": [], "powers": [], "broken": 0, "found": {}}
 const FAR := 2.7 ## how near he must stand to let somebody go
 const WEAK := 0.5 ## a guard with less health than this may give up
@@ -23,6 +51,7 @@ var lv: SliceLevel
 var d: Dictionary
 var stones: Array[SliceNameStone] = []
 var shield: SliceNameShield
+var calm: SliceMeditation ## sitting still, and the Om over his head
 var spared: Array[Dictionary] = [] ## rakshasas who have given up: {e, t, at, warned, gone}
 var said := {} ## the last deed, for the screen: {says, good, t}
 var shown := 0.0 ## the ring round the lotus, 0 to 1
@@ -52,6 +81,10 @@ func setup(level: SliceLevel) -> void:
 	shield = SliceNameShield.new()
 	add_child(shield)
 	shield.setup(lv)
+	calm = SliceMeditation.new()
+	add_child(calm)
+	calm.setup(lv)
+	rama_known = SliceChapters.of(lv.plan.id) >= KNOWN
 	_sum_up()
 
 
@@ -78,7 +111,7 @@ func deed(kind: String, what: String, quiet := false) -> bool:
 		return false
 	d.deeds.append(id)
 	if not quiet and not lv.plan.d.ending.get("quiet", false) and (kind != "lore" or said.is_empty()): # a leaf often comes with the deed itself
-		said = {"says": line.says, "good": true, "t": 0.0}
+		said = {"says": plain(line.says), "good": true, "t": 0.0}
 	if not quiet:
 		glow = 1.0
 	_grow(int(line.grows))
@@ -517,7 +550,7 @@ func offer(h: SliceHero) -> String:
 	if not _kneeling(h).is_empty():
 		return "[s_interact]  Let him go"
 	var s := _stone(h)
-	return "" if s == null else "[s_interact]  Chant Rama's name"
+	return "" if s == null else plain("[s_interact]  Chant Rama's name")
 
 
 func act(h: SliceHero) -> bool:
@@ -611,6 +644,7 @@ func tick(dt: float) -> void:
 	var real := dt / maxf(Engine.time_scale, 0.01)
 	var h := lv.hero
 	shield.tick(dt)
+	calm.tick(dt)
 	_tick_spared(dt)
 	_tick_trees(dt)
 	glow = maxf(0.0, glow - real * 0.7)
@@ -623,6 +657,8 @@ func tick(dt: float) -> void:
 	if _look <= 0.0:
 		_look = 0.2
 		_calm = lv.bag.calm()
+		if lv.hud and lv.hud.wake_line:
+			lv.hud.wake_line.text = plain("Rama's name carries you back to the last light")
 		_give_powers()
 	if lv.stage == "roam" and not h.dead: # at once, before the next blow of a combo
 		_watch_them()
@@ -635,7 +671,7 @@ func tick(dt: float) -> void:
 
 func _tell(n: Dictionary) -> void:
 	var h := lv.hero
-	lv.hud.note(n.kicker, n.title, n.says, 4.0)
+	lv.hud.note(n.kicker, plain(n.title), plain(n.says), 4.0)
 	lv.audio.play("conch" if n.kicker == "A new power" else "bell", -5.0, 0.0)
 	SliceFx.burst(lv, h.position + Vector3(0, 0.6, 0), "gold", Vector3.UP, 1.5)
 	SliceFx.burst(lv, h.position + Vector3(0, 3.4, 0), "blessing", Vector3.DOWN, 1.6)

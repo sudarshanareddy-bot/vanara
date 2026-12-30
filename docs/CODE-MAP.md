@@ -215,9 +215,11 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `grove.gd` 18: Gathering.
 
 ## slice/devotion
-- `devotion.gd` 22: Bhakti.
+- `devotion.gd` 24: Bhakti.
+- `meditation.gd` 4: He sits down with crossed legs and is still: the one piece every level uses.
 - `name_shield.gd` 4: The Rama Nama shield: his chant takes shape and circles him.
-- `name_stone.gd` 4: A standing stone on which someone has written Rama's name in vermilion.
+- `name_stone.gd` 5: A standing stone on which someone has written Rama's name in vermilion.
+- `om_sign.gd` 3: The golden Om over his head while he meditates: carved gold, as large as his chest, with a soft light that ...
 
 ## slice/editor
 - `boss_page.gd` 12: The boss battle on the right of the level builder: who he is, how strong and how quick, what he does in each ...
@@ -370,8 +372,8 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `craft_tests.gd` 10: Checks gathering, making, medicine and the made weapons, through the real buttons.
 - `crown_probe.gd` 4: How the treetops look where he sits, one line for each kind: --slice-tests part=crowns.
 - `crude.gd` 5: Finds every model that shows a cruder mesh of itself while the player stands near it: each is drawn as the ...
-- `devotion_shots.gd` 4: Films devotion: name stones, mercy, the shield, the great tree, the pages.
-- `devotion_tests.gd` 12: Checks Bhakti through the real buttons: deeds, steps, blessings, powers, name stones, mercy, the shield, the ...
+- `devotion_shots.gd` 5: Films devotion: name stones, mercy, the shield, the great tree, the pages.
+- `devotion_tests.gd` 16: Checks Bhakti through the real buttons: deeds, steps, blessings, powers, name stones, mercy, the shield, the ...
 - `doors_tests.gd` 6: Plays The Hall of Two Doors as a person would think it through: sends the twin, pulls, climbs over, changes ...
 - `drop_tests.gd` 4: Out of a tree onto a guard: the drop, a big one who only reels, the way back up, and how a blow throws him ...
 - `editor_shots.gd` 11: Pictures of the level editor at work, in shots/editor.
@@ -500,7 +502,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `talk_box.gd` 3: What is said in a talk: a palm leaf at the foot of the screen, the name of the one who speaks in red, and the ...
 - `trap_wheel.gd` 1: And for the traps he has made: a quick press sets the chosen one at his feet, holding the button chooses ...
 - `ui.gd` 19: The look of everything on screen: palm-leaf strips written in dark ink, as India's books were made for two ...
-- `wheel.gd` 6: The weapon wheel: hold the button, time nearly stops, point at a weapon and let go.
+- `wheel.gd` 7: The weapon wheel: hold the button, time nearly stops, point at a weapon and let go.
 
 ## slice/weather
 - `dome.gd` 3: The sky above the trees for every hour and weather but a plain clear day, which has its photograph.

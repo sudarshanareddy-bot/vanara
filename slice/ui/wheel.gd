@@ -18,6 +18,8 @@ var last := "spear" ## what he held before this one
 var _held := 0.0
 var _down := false
 var _k := 0.0
+const LONG := 0.55 ## seconds held without pointing
+var _pointed := false
 var _point := Vector2.ZERO
 var _now := ""
 
@@ -33,6 +35,19 @@ func pressed() -> bool:
 
 func items() -> Array:
 	return hud.level.hero.weapons()
+
+
+## Does holding the button on, without pointing, mean something of its own?
+func holds() -> bool:
+	return false
+
+
+func long_hold() -> void:
+	pass
+
+
+func _pointing() -> bool:
+	return Input.get_vector("s_aim_left", "s_aim_right", "s_aim_up", "s_aim_down").length() > 0.4 or Input.get_vector("s_left", "s_right", "s_up", "s_down").length() > 0.4
 
 
 func held() -> String:
@@ -89,11 +104,12 @@ func _process(dt: float) -> void:
 		_now = held()
 	var may: bool = lv.mode == "play" and not get_tree().paused and not h.dead and (h.input_enabled or open)
 	if may and not lv.wheel_open and pressed():
-		if items().size() < 2:
+		if items().size() < 2 and not holds():
 			return tap() # nothing to choose from: at once
 		_down = true
 		_held = 0.0
 		_point = Vector2.ZERO
+		_pointed = false
 	if _down:
 		_held += real
 		if not may:
@@ -104,7 +120,10 @@ func _process(dt: float) -> void:
 			else:
 				_down = false
 				tap()
-		elif not open and _held > 0.17:
+		elif holds() and _held > LONG and not _pointed:
+			_close(false) # held on without pointing at anything
+			long_hold()
+		elif not open and _held > 0.17 and items().size() > 1:
 			open = true
 			pick = items().find(held())
 			h.input_enabled = false
@@ -114,6 +133,7 @@ func _process(dt: float) -> void:
 			stick = Input.get_vector("s_left", "s_right", "s_up", "s_down")
 		var way := stick * 90.0 if SliceKeys.pad else _point
 		if way.length() > 30.0:
+			_pointed = true
 			var least := INF
 			for i in items().size():
 				var off := absf(way.angle_to(_way(i)))

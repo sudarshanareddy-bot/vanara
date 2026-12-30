@@ -1,0 +1,127 @@
+class_name SliceMeditation
+extends Node3D
+## He sits down with crossed legs and is still: the one piece every level uses.
+## Hold the medicine button. In a quiet moment the lotus fills and his health
+## returns. With enemies about he can only turn the focus he has into health,
+## and a blow ends it. At a lit diya (lamp.gd) both fill quickly and the
+## journey is saved. Over his head floats the Om (om_sign.gd). It is silent:
+## no name and no chant; only the lamps sound the Om.
+
+const FILLS := 10.0 ## focus a second, in quiet
+const MENDS := 12.0 ## health a second
+const COSTS := 1.25 ## focus for one point of health when it is not quiet
+const AT_LAMP := 34.0 ## both, a second, at a diya
+const LEAST := 5.0 ## focus he needs to begin among enemies
+
+var lv: SliceLevel
+var sign: SliceOmSign
+var lamp: SliceLamp
+var _done := 0.0
+
+
+func setup(level: SliceLevel) -> void:
+	lv = level
+	name = "Meditation"
+	sign = SliceOmSign.new()
+	add_child(sign)
+
+
+func sitting() -> bool:
+	return lv.hero != null and lv.hero.gather.has("om")
+
+
+## Is this a quiet moment? Nobody hunts him, and no boss stands before him.
+func quiet() -> bool:
+	return lv.stage == "roam" and lv.bag.calm()
+
+
+## "" if he may sit down now; otherwise what to tell the player.
+func why_not(h: SliceHero) -> String:
+	if h.dead or not h.input_enabled or not h.gather.is_empty() or not h.uproot.is_empty() or h.attacking() or h.dodge_t > 0.0 or lv.in_scene():
+		return "-"
+	if not h.mover.grounded() or h.mover.floor_kind in ["limb", "perch"] or lv.loose.busy() or lv.traps.setting():
+		return "-"
+	if quiet():
+		return ""
+	if h.hp >= h.max_hp:
+		return "Enemies are near"
+	return "" if h.bhakti >= LEAST else "No focus left"
+
+
+## The held button. True if he sat down.
+func ask(h: SliceHero) -> bool:
+	var why := why_not(h)
+	if why != "":
+		if why != "-":
+			lv.hud.toast(why, true)
+		return false
+	sit(h)
+	return true
+
+
+func sit(h: SliceHero, at: SliceLamp = null) -> void:
+	lamp = at
+	_done = 0.0
+	h._end_attack()
+	h.gather = {"om": true, "ct": 0.0}
+	h.play_action("Land_Hero", 1.0, 0.25)
+	h.anim.seek(0.42, true)
+	h.action_left = 99.0
+
+
+func rise(h: SliceHero) -> void:
+	lamp = null
+	if sitting():
+		lv.grove.stop(h)
+
+
+## A blow ends it.
+func broken() -> void:
+	if sitting():
+		rise(lv.hero)
+
+
+## From hero.gd, every frame while he sits.
+func seated(h: SliceHero, dt: float) -> void:
+	var g := h.gather
+	g.ct += dt
+	PolyStance.sit(h.skel) # legs crossed, back straight, eyes lowered, hands open on his knees
+	if h.anim.current_animation_position > 0.55:
+		h.anim.seek(0.55, true)
+		h.anim.speed_scale = 0.0
+	if g.ct > 0.5 and (h._stick().length() > 0.5 or SliceKeys.just("s_heal") or Input.is_action_just_pressed("s_attack") or Input.is_action_just_pressed("s_dodge") or Input.is_action_just_pressed("s_jump")):
+		return rise(h)
+	if g.ct < 0.6: # first he has to be down
+		return
+	var calm := quiet()
+	if lamp != null and calm:
+		h.hp = minf(h.max_hp, h.hp + AT_LAMP * dt)
+		h.bhakti = minf(h.max_bhakti, h.bhakti + AT_LAMP * dt)
+	elif calm:
+		h.hp = minf(h.max_hp, h.hp + MENDS * dt)
+		h.bhakti = minf(h.max_bhakti, h.bhakti + FILLS * dt)
+	else: # the focus he has becomes health; nothing new comes while they are near
+		var gives := minf(minf(MENDS * dt, h.max_hp - h.hp), h.bhakti / COSTS)
+		h.hp += gives
+		h.bhakti = maxf(0.0, h.bhakti - gives * COSTS)
+		if h.hp >= h.max_hp or h.bhakti <= 0.01:
+			return rise(h)
+	if h.hp >= h.max_hp:
+		h.poison = 0.0
+	if h.hp >= h.max_hp and h.bhakti >= h.max_bhakti: # whole again: a breath longer, then he gets up by himself
+		_done += dt
+		if _done > 1.6:
+			rise(h)
+
+
+func tick(dt: float) -> void:
+	var h := lv.hero
+	if h == null:
+		return
+	var on: bool = sitting() and not h.dead and h.gather.get("ct", 0.0) > 0.45
+	var crown := h.global_position + Vector3(0, 1.0, 0)
+	if on and h.skel:
+		var b := h.skel.find_bone("DEF-head")
+		if b >= 0:
+			crown = h.skel.global_transform * h.skel.get_bone_global_pose(b).origin + Vector3(0, 0.2, 0)
+	sign.tick(dt, on, h.bhakti / h.max_bhakti, crown)

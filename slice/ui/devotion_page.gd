@@ -71,6 +71,9 @@ func build(root: Control, at := "") -> void:
 func _row(r: Dictionary) -> SliceRow:
 	var row := Row.new()
 	row.kind = "good"
+	r.name = SliceDevotion.plain(r.name)
+	r.tell = SliceDevotion.plain(r.get("tell", ""))
+	r.lore = SliceDevotion.lore_of(r.get("lore", ""))
 	row.value = r
 	row.words = r.name
 	row.custom_minimum_size.y = 50.0
