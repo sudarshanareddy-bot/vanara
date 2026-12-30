@@ -5,7 +5,7 @@ extends RefCounted
 var t
 var lv: SliceLevel
 var f: SliceExtra
-const GAP := 75 ## frames between two pictures
+const GAP := 110 ## frames between two pictures
 
 var _n := 0
 var _film := ""
@@ -54,6 +54,7 @@ func _wait(secs: float) -> void:
 ## only move while something is drawn, so they run faster for the few frames before each picture. Needs --fixed-fps 60.
 func shot(file: String) -> void:
 	RenderingServer.render_loop_enabled = true
+	lv.get_parent().hud.visible = false
 	var all: Array = t.get_tree().root.find_children("*", "GPUParticles3D", true, false)
 	for p in all:
 		p.speed_scale = 9.0

@@ -28,7 +28,7 @@ func tick(dt: float) -> void:
 		return
 	if _in == 0.0:
 		SliceFx.splash(lv, Vector3(h.position.x, SliceCountry.WATER, h.position.z), 2.2)
-		lv.audio.play_at("splash", h.position, 0.0, 0.8)
+		lv.audio.play_at("slam", h.position, -4.0, 1.5)
 	_in += dt
 	if _in > 0.45:
 		_in = 0.0

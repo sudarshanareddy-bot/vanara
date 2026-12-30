@@ -21,8 +21,8 @@ void fragment() {
 	float soft = 0.015 + UV.x * 0.07;
 	float a = smoothstep(soft, -soft, s);
 	float rim = smoothstep(0.10, 0.0, abs(s)) * held;
-	ALBEDO = mix(vec3(0.006, 0.008, 0.016), vec3(0.10, 0.02, 0.22) * (1.2 + sin(TIME * 6.0 + UV.x * 14.0)), rim * 0.8);
-	ALPHA = clamp(a * mix(dark, 0.94, held) * (1.0 - UV.x * 0.25) + rim * 0.35, 0.0, 1.0);
+	ALBEDO = mix(vec3(0.006, 0.008, 0.016), vec3(0.045, 0.012, 0.10) * (1.2 + sin(TIME * 6.0 + UV.x * 14.0)), rim * 0.8);
+	ALPHA = clamp(a * mix(dark, 0.94, held) * (1.0 - UV.x * 0.25) + rim * 0.2, 0.0, 1.0);
 }
 """
 const N := 18
