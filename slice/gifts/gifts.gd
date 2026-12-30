@@ -510,7 +510,10 @@ func _use_ashvins(h: SliceHero, _dir: Vector3) -> float:
 	var beside := h.forward().cross(Vector3.UP) * (1.0 if randf() < 0.5 else -1.0)
 	var to := h.position
 	for i in 8: # a step at a time, so that he never comes out behind a wall
-		to = lv.world.walk(to, to + beside * 0.24, 0.5).p
+		var next: Vector3 = lv.world.walk(to, to + beside * 0.24, 0.5).p
+		if lv.views.on_line() or absf(lv.world.floor_at(next + Vector3(0, 0.1, 0), 0.6, false).y - h.position.y) > 0.8:
+			break # nor off the edge of what they stand on
+		to = next
 	if absf(to.y - h.position.y) < 0.8:
 		v.create_tween().tween_property(v, "position", to, 0.35).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_twin_t = 24.0
