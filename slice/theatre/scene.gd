@@ -14,6 +14,7 @@ extends Node3D
 ##                 show, draw 0..1 (the arrow on the string), size}
 ##                 grow (to this size), fallen (1 on his back, 0 he rises; the cast says it first, and with "bed" how high he lies)
 ##                 steps: he walks there, his feet keep pace with the ground; soft [secs, secs] to gather speed and to stop (0: he comes in walking); then: the clip he stands in afterwards
+##                 mood: 0..1, his brows, for a face that can move (slice/anim/face.gd); in the shot, "speaker": whose mouth says it
 ##                 blend: secs into the clip (a cut: 0)
 ##   cues         [[seconds, id, {as in "do"}], [seconds, "says", who, words], [seconds, "doors", 0..1, secs for the whole way]]: later in the same picture
 ##   set          a room of its own for the whole scene, not the land: "kings_hall" (slice/theatre/kings_hall.gd)
@@ -507,7 +508,7 @@ func _next() -> void:
 		var n: Dictionary = _now[id]
 		if n.has("go"):
 			_settle(id, n)
-		_now[id] = {"clip": n.clip, "sink": n.get("sink", 0.0), "bend": n.get("bend", 0.0), "eyes": n.get("eyes", null), "draw": n.get("draw", -1.0), "hands": n.get("hands", {}), "kneel": n.get("kneel", 0), "fallen": n.get("fallen", 0.0), "pose": n.get("pose", [])}
+		_now[id] = {"clip": n.clip, "sink": n.get("sink", 0.0), "bend": n.get("bend", 0.0), "eyes": n.get("eyes", null), "draw": n.get("draw", -1.0), "hands": n.get("hands", {}), "kneel": n.get("kneel", 0), "mood": n.get("mood", 0.0), "fallen": n.get("fallen", 0.0), "pose": n.get("pose", [])}
 		if n.has("on"):
 			_now[id].on = n.on
 			_now[id].size = n.get("size", 1.0)
@@ -530,6 +531,7 @@ func _next() -> void:
 		room.set_doors(1.0)
 	if s.has("says"):
 		lv.hud.say(s.says[0], s.says[1], float(s.secs) + 0.2)
+		_mouth(s, s.says[1])
 	elif _i > 0 and d.shots[_i - 1].has("says"):
 		lv.hud.say("", "", 0.0)
 	if s.has("sky"):
@@ -547,6 +549,13 @@ func _told(id: String, w: Dictionary) -> void:
 	_now[id].merge(w, true)
 
 
+## Whoever has a face that moves speaks the words himself.
+func _mouth(s: Dictionary, words: String) -> void:
+	var f: Variant = figs.get(s.get("speaker", ""))
+	if f is SliceActor and SliceFace.of(f.skel):
+		SliceFace.of(f.skel).say(words)
+
+
 var _cued := 0 ## how many cues of this picture are over
 
 
@@ -557,6 +566,7 @@ func _cues(s: Dictionary) -> void:
 		_cued += 1
 		if c[1] == "says":
 			lv.hud.say(c[2], c[3], float(s.secs) - _t + 0.2)
+			_mouth(s, c[3])
 		elif c[1] == "doors":
 			room.slow = float(c[3])
 			room.doors = float(c[2])
@@ -734,6 +744,8 @@ func _acts(id: String, f: Node3D, n: Dictionary, k: float, dt: float) -> void:
 			if n.get("kneel", 0) > 0: # one who kneels folds his hands before his face at most, never over his head
 				to.y = minf(to.y, _bone(id, "DEF-head").y + 0.04 * f.global_basis.y.length())
 			l.aim("hand." + side, to, 1.0)
+		if SliceFace.of(f.skel):
+			SliceFace.of(f.skel).mood = float(n.get("mood", 0.0))
 		if f is SliceVanara and f.eyes:
 			var e: Variant = n.get("eyes")
 			f.eyes.at = _where(e if e is Array else [e, 0.0, 1.6, 0.0]) if e != null else Vector3.INF

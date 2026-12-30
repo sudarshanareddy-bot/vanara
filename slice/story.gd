@@ -529,6 +529,13 @@ func _next() -> void:
 				f.play_clip("Idle", 0.35)
 				continue
 			f.play_clip(("Sitting_Talking" if sits else "Idle_Talking") if who == l[0] and String(l[1]).length() > 34 else ("Sitting_Idle" if sits else "Idle"), 0.35)
+	for who in _cast.keys() + ["angada"]: # the mouth of whom has one that moves
+		var a := lv.hero as SliceActor if who == "angada" else fig_of(who) as SliceActor
+		var face := SliceFace.of(a.skel) if a else null
+		if face and who == l[0]:
+			face.say(l[1])
+		elif face:
+			face.hush()
 	if _hero_eyes:
 		_hero_eyes.speaks = l[0] == "angada"
 	_aim()
@@ -565,6 +572,8 @@ func _stop() -> void:
 		var f := fig_of(who) as SliceVanara
 		if f:
 			f.near(false)
+			if SliceFace.of(f.skel):
+				SliceFace.of(f.skel).hush()
 			f.eyes.speaks = false
 
 

@@ -101,6 +101,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 
 ## slice/anim
 - `blows.gd` 73: The blows themselves, as moments for slice/anim/forge.gd (channels are explained there).
+- `face.gd` 3: Lets a face live: it blinks, the mouth moves with the words, the brows with the mood.
 - `forge.gd` 18: Blows made for this game, pose by pose.
 - `gait.gd` 4: Makes a walk or a run out of a person's own measures: how long his step is, how he rolls, leans and swings ...
 - `manners.gd` 33: How each of them moves, so that one knows who it is from afar: his way to stand, walk, run, speak with his ...
@@ -122,7 +123,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `vikata.gd` 11: Vikata the Smoke Captain.
 
 ## slice/characters
-- `book.gd` 16: Everybody's card and, where an artist has made one, everybody's new model.
+- `book.gd` 17: Everybody's card and, where an artist has made one, everybody's new model.
 - `check.gd` 2: Says in plain words whether a new model will work, before anybody plays with it: godot --headless --import ...
 
 ## slice/craft

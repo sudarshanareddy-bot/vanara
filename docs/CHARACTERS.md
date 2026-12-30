@@ -85,3 +85,19 @@ A clip there with a common name ("Idle", "Walk") takes that one's place for him 
 3. Look: `slice/tests/cast_film.tscn` (its first lines say how; `old` shows the common clips). A talk in a real level: `--slice-story scene=heard`.
 
 Hands belong above the chest in a talk: the text covers everything below.
+
+**A face that moves.** A model may bring the shapes `blink`, `open` and `brows` (0 to 1). `slice/characters/book.gd`
+carries them over, `slice/anim/face.gd` plays them: he blinks by himself, his mouth speaks the line in every talk and
+scene, `mood` in a scene draws his brows. Nothing has to be set up; a model without the shapes simply has none.
+
+**A scene of the script** (`slice/theatre/scene.gd`, its first lines list everything): data in
+`slice/stories/scenes/<name>.json`, the example is `kings_hall.json`. Movements made for one scene: `slice/anim/stagings.gd`.
+- `"set": "kings_hall"` plays it in a room of its own; without it, on the land.
+- `steps` with `go`: he walks there and his feet keep pace. `then`: what he does after. `soft: [0, 0]`: he is already walking when the picture begins.
+- `cues` change what somebody does, or who speaks, in the middle of a picture.
+- `hands` with `at: ["vali", "DEF-forearm.L", x, up, z]`, `skin`, `along`, `pole`: a hand on somebody's arm or shoulder.
+- See it: `-- --blocky old-world --slice-tests part=scene level=c1_08_duel take=words file=res://slice/stories/scenes/kings_hall.json each=3` (stills in `shots/scene`, 2 minutes); with `movie` and godot's `--write-movie <file.avi>` a film (14 minutes).
+
+What works without a moving face: people from behind or in profile, over a shoulder, dark against a bright door; one big movement
+to a line; a silence with the eyes on the floor; somebody who walks on while the other speaks. What does not: a long look at a
+closed mouth, hands close to the chest (they go into the armour), two people nearer than 0.95 m, somebody small behind somebody big.

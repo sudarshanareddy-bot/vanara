@@ -94,6 +94,8 @@ func _play(f: SliceVanara, part: String, t: float, pace: float, next: Dictionary
 			f._now_and_then = minf(f._now_and_then, 1.0) # no waiting for it here
 			f.play_clip("Idle", 0.3)
 		"talk", "loud", "ask":
+			if SliceFace.of(f.skel) and not SliceFace.of(f.skel).speaking():
+				SliceFace.of(f.skel).say("My lord Rama has sent me over the sea. Be brave, mother. He is coming for you!")
 			if f.manner == "":
 				f.play_clip("Idle_Talking", 0.35)
 			else:
