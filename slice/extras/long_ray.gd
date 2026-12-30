@@ -170,6 +170,7 @@ func _mirror(q: Dictionary) -> void:
 	var up := HIGH - 0.86 - tall * 0.5
 	_cut(head, "mirror_tall", {"wide": 1.4, "high": tall}, "bronze", up)
 	var sheen := SliceOrnateSun.glass()
+	sheen.cull_mode = BaseMaterial3D.CULL_DISABLED
 	sheen.emission_enabled = true
 	sheen.emission = Color(1.0, 0.74, 0.36)
 	sheen.emission_energy_multiplier = 0.05
