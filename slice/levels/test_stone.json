@@ -1,0 +1,54 @@
+{
+ "format": 1,
+ "id": "test_stone",
+ "name": "Test stone",
+ "intro": "",
+ "chapter": -1,
+ "seed": 7,
+ "realm": "hills",
+ "land": {
+  "middle": [
+   0,
+   30
+  ],
+  "half": [
+   40,
+   45
+  ]
+ },
+ "start": [
+  0,
+  0
+ ],
+ "trail": [
+  [
+   0,
+   0,
+   0,
+   60,
+   4
+  ]
+ ],
+ "country": {
+  "hills": 0.3
+ },
+ "grown": {
+  "vishvakarma": 1
+ },
+ "gift": "vishvakarma",
+ "stone_heights": [
+  0.5,
+  1.0,
+  1.5
+ ],
+ "extras": [
+  {
+   "do": "stone_gap",
+   "id": "gap"
+  }
+ ],
+ "sky": {
+  "time": "morning",
+  "weather": "clear"
+ }
+}
