@@ -7,6 +7,7 @@ extends SliceExtra
 ##   "windows": [[x, y, z, toward x, toward z], ...]: archers behind shutters. A shutter opens, light falls out, then the arrow comes
 ##   "guards":  [[kind, x, z], ...] on the roof "guards_top" metres high, there once "guards_when" is true
 ##   "wakes":   [[facts, [x, z, y]], ...]: where he wakes after a fall; the last whose facts are true
+##   "flat":    [[x0, z0, x1, z1], ...]: the ground of the city is level there
 ##   "peak":    {"at": [x, z], "top": y, "flag": id of an extra "flag"}: the golden top of the palace; a blow breaks it off
 const FLOOR := 4.0
 
@@ -19,12 +20,24 @@ var _arrows: Array = []
 var _peak: Node3D
 var _fall := -1.0
 var broken := false
+var held: Array = [] ## boxes that hang from a wall or on a pillar, on purpose (the checks ask)
 var _men: Array = []
 var _sent := false
 
 
 func first() -> Dictionary:
-	return {"roofs": [], "zone": [], "but": [], "windows": [], "peak": {}, "guards": [], "guards_top": 0.0, "guards_when": [], "wakes": [], "stone": "lanka"}
+	return {"roofs": [], "zone": [], "but": [], "windows": [], "peak": {}, "guards": [], "guards_top": 0.0, "guards_when": [], "wakes": [], "flat": [], "stone": "lanka"}
+
+
+func shape(w: SliceWorld) -> void:
+	for q: Array in d.flat:
+		for z in range(maxi(int(q[1]) - 8, w.z0), int(q[3]) + 9):
+			for x in range(maxi(int(q[0]) - 8, w.x0), int(q[2]) + 9):
+				var i := (z - w.z0) * (w.wide + 1) + x - w.x0
+				if x - w.x0 > w.wide or i >= w.heights.size():
+					continue
+				var out := maxf(maxf(q[0] - x, x - q[2]), maxf(q[1] - z, z - q[3]))
+				w.heights[i] *= smoothstep(0.0, 8.0, out)
 
 
 func keeps_clear(x: float, z: float) -> bool:
@@ -94,7 +107,7 @@ func _ledge(r: Dictionary) -> void:
 	b.slab(Vector3.ZERO, hx - 0.04, hz - 0.04, true)
 	b.slab(Vector3(0, -0.95, 0), hx - 0.5, hz - 0.5, false, true)
 	_put(b, self).position = Vector3(r.at[0], r.top, r.at[1])
-	lv.world.add_box(Vector2(r.at[0], r.at[1]), Vector2(hx, hz), 0.0, r.top - 0.6, r.top)
+	held.append(lv.world.add_box(Vector2(r.at[0], r.at[1]), Vector2(hx, hz), 0.0, r.top - 0.6, r.top))
 
 
 ## A lamp as high as a house, as they stand before the temples: its bronze dish slides on the pillar.
@@ -125,7 +138,8 @@ func _dish(r: Dictionary) -> void:
 		f.position = Vector3(sin(TAU * i / 8), 0.0, cos(TAU * i / 8)) * 1.36 + Vector3(0, 0.1, 0)
 		n.add_child(f)
 	var box := lv.world.add_box(at, Vector2(1.1, 1.1), 0.0, top - 0.5, top)
-	lv.world.add_box(at, Vector2(0.55, 0.55), 0.0, ground, top - sinks - 0.75)
+	lv.world.add_box(at, Vector2(0.55, 0.55), 0.0, ground - 0.5, top - sinks - 0.75)
+	held.append(box)
 	_dishes.append({"node": n, "box": box, "top": top, "sinks": sinks, "y": top, "at": at})
 
 

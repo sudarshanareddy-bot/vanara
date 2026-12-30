@@ -220,7 +220,7 @@ roofs += [{"id": "cw", "at": [70, CZ], "half": [1, 15], "top": 7.4}, {"id": "cn"
           {"id": "ce1", "at": [100, CZ - 9.2], "half": [1.2, 5.8], "top": 9.0}, {"id": "ce2", "at": [100, CZ + 9.2], "half": [1.2, 5.8], "top": 9.0}]
 L.d["pieces"].append({"kind": "gate", "id": "outer", "at": [100, CZ], "yaw": 90, "wide": 6.8, "tall": 7, "when": ["done:court", "extra:bell_c"]})
 flag(L, "peak_flag", ["peak"], at=(0, 131), up=15.5)
-extra(L, "roofs", "roofs", roofs=roofs, zone=[-40, 113.5, 106, 262, 11.0], but=[[69, 216, 106, 248]],
+extra(L, "roofs", "roofs", roofs=roofs, flat=[[-32, -10, 32, 116], [-34, 112, 122, 264]], zone=[-40, 113.5, 106, 262, 11.0], but=[[69, 216, 106, 248]],
       windows=[[49.9, 18.0, 178.4, -1, 0], [49.9, 20.0, 192.6, -1, 0], [49.9, 22.6, 200.2, -1, 0], [49.9, 24.0, 207.6, -1, 0]],
       peak={"at": [0, 132], "top": 13.2, "flag": "peak_flag"},
       guards=[["scout", 46, 159], ["warrior", 42, 166]], guards_top=15.0, guards_when=["done:cry"],
