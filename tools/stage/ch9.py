@@ -61,10 +61,10 @@ out = lambda x, z: {"face": (x * 5, z * 5), "at": (x, z), "clip": "Idle", "eyes"
 s.shot(6.4, raw([-6.5, 5.6, -7.5], [0, 0.4, 0], to=[-7.0, 6.6, -8.2]), None, {"hanuman": out(-3.6, 0.4), "sugriva": out(0.4, -3.9), "vibhishana": out(3.7, 0.4), "angada": out(-1.6, -3.7), "nila": out(2.8, -2.9), "chapala": out(-3.2, -2.4), "mainda": out(2.8, 3.0), "dvivida": out(-2.8, 3.2)}, fov=50)
 s.save()
 
-# ---------------------------------------------------------------- the flying chariot, 26 m above the ring, which is at z 14 seen from its rail
+# ---------------------------------------------------------------- the flying chariot, 26 m above the ring, which is at z 30 seen from its rail
 UP = 26.0
-s = Stage("ch9_pushpaka", "The Gates of Lanka, 'The flying chariot': 14 m before the ring, everybody 26 m up; the rail towards +z.", {
-    "deck": ("thing:sky_deck", 0, 0), "sita": (None, 0, 1.95, (0, 30)), "trijata": ("lady", -2.0, -0.6, "sita"), "guard1": ("rakshasa", 2.3, -1.2, "sita"), "guard2": ("rakshasa", 2.3, -2.0, "sita")}, clears=0)
+s = Stage("ch9_pushpaka", "The Gates of Lanka, 'The flying chariot': 30 m before the ring, everybody 26 m up; the rail towards +z.", {
+    "deck": ("thing:sky_deck", 0, 0), "sita": (None, 0, 1.95, (0, 30)), "trijata": ("lady", -2.0, -0.6, "sita"), "guard1": ("rakshasa", 2.3, -1.2, "sita"), "guard2": ("rakshasa", 2.3, -2.0, "sita"), "angada": (None, -0.4, 28.0, (0, 60), {"clip": "Sit"}), "mace": ("thing:his_mace", -1.15, 28.2)}, clears=0)
 s.p = {k: (v[0], v[1]) for k, v in s.p.items()}
 LIFT = {"deck": [0, UP, 0], "sita": [0, UP, 1.95], "trijata": [-2.0, UP, -0.6], "guard1": [2.3, UP, -1.2], "guard2": [1.2, UP, -2.0]}
 
@@ -74,22 +74,22 @@ def air(secs, fr, at, say=None, do=None, cues=None, to=None, fov=34, **k):
     do = {i: dict(w) for i, w in (do or {}).items()}
     if not s.d["shots"]:
         do = {i: {"from": v, **do.get(i, {})} for i, v in LIFT.items()}
-    s.shot(secs, raw(lift(fr), lift(at) if at[1] > -5 else at, to=lift(to) if to else None), say, do, cues, fov, **k)
+    s.shot(secs, raw(lift(fr), lift(at), to=lift(to) if to else None), say, do, cues, fov, **k)
 
 
 air(6.0, [0.9, 1.9, -1.4], [-0.1, 1.2, 3.0], to=[0.8, 1.9, -0.9], fov=46)
 air(4.4, [-1.5, 1.7, 1.2], [2.1, 1.5, -1.2], ("guard1", "The king wants you to see it with your own eyes."), fov=40)
-air(6.0, [0.9, 2.2, 0.9], [0, 0.4, 14.0], to=[0.8, 2.5, 1.4], fov=50)
+air(6.0, [0.9, 2.5, 2.3], [0, -25.6, 30.0], to=[0.8, 2.6, 2.5], fov=36)
 air(6.6, [1.3, 1.6, 3.9], [0, 1.55, 1.95], ("sita", "Wise men once read my hands. They said that I would never be a widow. They were all wrong."), {"sita": {"eyes": None, "clip": "Idle"}}, to=[1.2, 1.6, 3.7])
 air(3.6, [1.8, 1.6, 3.7], [-0.5, 1.5, 1.7], ("trijata", "Come here. Look properly."), {"trijata": {"from": [-1.7, UP, 0.6], "go": [-0.75, UP, 1.9], "over": 1.6, "steps": True, "clip": "Walk", "then": "Idle", "face": (0, 30)}}, fov=40)
 air(5.4, [-2.0, 1.55, 3.6], [-0.75, 1.5, 1.9], ("trijata", "I've seen many dead men, child. Their faces go out like lamps. His hasn't."), {"trijata": {"clip": "Point"}}, fov=36)
-air(3.4, [0.5, 1.8, 0.6], [-0.1, 0.6, 14.0], None, {"trijata": {"clip": "Idle"}, "sita": {"clip": "Bow_Head_Stay"}}, fov=44)
+air(3.4, [0.3, 2.5, 2.45], [0, -25.6, 30.0], None, {"trijata": {"clip": "Idle"}, "sita": {"clip": "Bow_Head_Stay"}}, fov=17)
 air(8.4, [-2.0, 1.55, 3.6], [-0.7, 1.5, 1.9], ("trijata", "And this chariot doesn't carry a widow. It wouldn't have left the ground with you. I've never told you a lie, and I'm too old to begin."), {"trijata": {"face": "sita", "clip": "Idle_Talking", "eyes": "sita"}}, fov=36)
-s.shot(5.0, raw([1.6, 1.7, 11.4], [-0.2, 0.7, 14.2], to=[1.3, 1.6, 11.8]), None, fov=42) # below: the young one at their feet
-air(2.8, [1.3, 1.6, 3.9], [0, 1.5, 1.95], ("sita", "Who is that?"), {"sita": {"clip": "Idle"}})
+s.shot(5.0, raw([1.9, 1.9, 25.4], [-0.3, 0.6, 29.0], to=[1.6, 1.8, 25.8]), None, {"trijata": {"show": False}, "sita": {"show": False}, "deck": {"show": False}, "guard1": {"show": False}, "guard2": {"show": False}}, fov=44) # below: the young one at their feet
+air(2.8, [1.3, 1.6, 3.9], [0, 1.5, 1.95], ("sita", "Who is that?"), {"deck": {"show": True}, "guard1": {"show": True}, "guard2": {"show": True}, "trijata": {"show": True}, "sita": {"show": True, "clip": "Idle"}})
 air(3.0, [-2.0, 1.55, 3.6], [-0.7, 1.5, 1.9], ("trijata", "The one who broke the roof."))
 air(3.0, [1.3, 1.6, 3.9], [0, 1.5, 1.95], ("sita", "He bowed to me."))
-air(5.4, [1.1, 1.6, 3.8], [0, 1.55, 1.95], ("sita", "Then my husband is not alone. Take me back."), {"sita": {"clip": "Idle"}}, [(1.0, "sita", {"face": "guard1"})], to=[0.9, 1.6, 3.6])
+air(5.4, [1.1, 1.6, 3.8], [0, 1.55, 1.95], ("sita", "Then my husband is not alone. Take me back."), {"sita": {"clip": "Idle"}}, to=[0.9, 1.6, 3.6])
 s.save()
 
 # ---------------------------------------------------------------- the second night, at their feet

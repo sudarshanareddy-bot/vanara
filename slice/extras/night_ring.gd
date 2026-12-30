@@ -8,7 +8,7 @@ extends SliceExtra
 ##   "herb": facts; if they hold, the healer of Lanka has sent an herb: once a round, when he is badly hurt, it heals him
 
 const FAR := 27.0
-const MOST := 5 ## so many serpents reach the ring, and the round begins again
+const MOST := 6 ## so many serpents reach the ring, and the round begins again
 
 var fires: Array = []
 var snakes: Array = []
@@ -175,6 +175,9 @@ func _feed(dt: float) -> void:
 		if _fed <= 0.0:
 			fires[by].left = 1.0
 			_feeding = -1
+			for s in snakes: # the flames leap up, and what lay in wait there flinches back into the dark
+				if absf(angle_difference(s.a, fires[by].a)) < 0.6 and s.r > d.ring + 1.0:
+					s.r = maxf(s.r, d.r + 9.0)
 			SliceFx.burst(lv, fires[by].at + Vector3(0, 1.2, 0), "sparks", Vector3.UP, 1.2)
 			lv.audio.play_at("fire", fires[by].at, 0.0, 1.0)
 

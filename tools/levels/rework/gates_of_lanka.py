@@ -97,12 +97,12 @@ rounds = []
 for n, (id, title, goal, af, q) in enumerate([
     ("watch1", "The First Hours", "Keep the fires burning, and let no serpent through", "nowhere", {"secs": 50, "serpents": 6.5, "burn": 34, "low": 1}),
     ("watch2", "The Darkest Hour", "Feed the fires. They are coming from more than one side", "watch1", {"secs": 62, "serpents": 5.5, "burn": 30, "low": 2, "foes": [[10, "scout", 60], [11, "warrior", 80], [34, "scout", 240], [35, "shield", 260]]}),
-    ("watch3", "Out of the Dark", "Laughter, and arrows from nowhere. Hold until morning", "flying", {"secs": 64, "serpents": 5.6, "burn": 30, "low": 2, "arrows": 6.0, "foes": [[8, "stalker", 120], [22, "warrior", 300], [23, "captain", 320], [46, "stalker", 30], [47, "scout", 200]]})]):
+    ("watch3", "Out of the Dark", "Laughter, and arrows from nowhere. Hold until morning", "flying", {"secs": 64, "serpents": 5.8, "burn": 33, "low": 2, "arrows": 6.0, "foes": [[8, "stalker", 120], [22, "warrior", 300], [23, "captain", 320], [46, "stalker", 30], [47, "scout", 200]]})]):
     flag(L, "f_" + id, [id], at=RING, up=3)
     rounds.append({"flag": "f_" + id, "after": ["done:" + af], **q})
     L.step("solve", id, title, 0, goal, area=[rx, rz, 18], entry=[rx, rz - 11], clear=[], after=af)
     if n == 1:
-        staged_step("ch9_pushpaka", "flying", "The Flying Chariot", (rx, rz - 14), "Look up", after="watch2", r=30)
+        staged_step("ch9_pushpaka", "flying", "The Flying Chariot", (rx, rz - 30), "Look up", after="watch2", r=46)
 extra(L, "night_ring", "ring", at=list(RING), rounds=rounds, seen=["done:nowhere"], herb=["done:healer"], ring=9.6, r=13.0)
 staged_step("ch9_watch", "watch", "The Night Watch", RING, "Sit down beside them", after="watch3", r=16)
 staged_step("ch9_wakes", "wakes", "The First to Wake", RING, "It is growing light", after="watch", r=16)
