@@ -596,7 +596,7 @@ func _next() -> void:
 	if s.has("says"):
 		lv.hud.say(s.says[0], s.says[1], float(s.secs) + 0.2)
 		_mouth(s, s.says[1])
-	elif _i > 0 and d.shots[_i - 1].has("says"):
+	elif _i > 0 and (d.shots[_i - 1].has("says") or d.shots[_i - 1].get("cues", []).any(func(c): return c[1] == "says")):
 		lv.hud.say("", "", 0.0)
 	if s.has("sky"):
 		lv.weather.hold = [s.sky[0], s.sky[1], float(s.sky[2]) if s.sky.size() > 2 else 1.0]
@@ -918,10 +918,24 @@ func _effect(f: Array) -> void:
 		"petals":
 			_rain_of_flowers()
 		_:
-			if f[1].begins_with("sound:"):
+			if f[1].begins_with("god:"): # a god's gift comes, grows or goes home (gift_light.gd): [secs, "god:come", place, 1, "vayu"]
+				_god(f, at)
+			elif f[1].begins_with("sound:"):
 				lv.audio.tone(f[1].get_slice(":", 1), f[2] if f.size() > 2 and not f[2] is Array else -4.0, f[3] if f.size() > 3 else 1.0)
 			else:
 				SliceFx.burst(self, at, f[1], Vector3.UP, much)
+
+
+## place for "god:home" is where the gift goes to; it leaves from his mace.
+func _god(f: Array, at: Vector3) -> void:
+	var left: float = d.shots[_i].secs - f[0]
+	match String(f[1]).get_slice(":", 1):
+		"grow":
+			SliceGiftLight.grow(lv, f[4])
+		"home":
+			SliceGiftLight.home(lv, f[4], lv.hero.arsenal.hot_end(), at, minf(left, 4.0))
+		_:
+			SliceGiftLight.come(lv, f[4], at, maxf(left, 2.5))
 
 
 ## A light that swells and goes.

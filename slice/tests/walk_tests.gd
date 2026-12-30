@@ -36,6 +36,9 @@ func run(from: Node, level: SliceLevel) -> void:
 			_every = int(a.substr(6))
 	if not _film.is_empty():
 		_reel()
+	for x in lv.extras: # what trees are for, tests/hill_tests.gd tries
+		if "asleep" in x:
+			x.asleep = true
 	var turns := 0
 	while turns < 60 and lv.stage == "roam":
 		turns += 1

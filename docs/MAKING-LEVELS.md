@@ -406,7 +406,7 @@ bring their own `guards`, `trees`, `rocks`, `hides`, `clear`, `fires`, `stakes`.
 | `type` | He must | Its own keys |
 |---|---|---|
 | `reach` | get there | `up`: metres above the ground |
-| `fight` | drive the guards out | `guards`, `late` true: they appear only once the step before is done (use it when a quiet talk stands on the same ground) |
+| `fight` | drive the guards out | `guards`, `more` `[[how few are left, [[kind,x,z],...], what is told], ...]`: others who come then (place them at a gate or behind a rise), `late` true: they appear only once the step before is done (use it when a quiet talk stands on the same ground) |
 | `marks` | touch every mark | `marks` `[x,z,height]`, `what` garland, mango, scared, sleepers, dolphin (caught in a net in shallow water) or a prop; the full list is at the top of `slice/tasks/marks.gd`; `secs` (0: no hurry) |
 | `chase` | bring the runner down | `kind`, `at`, `path`, `pace`, `blows`, `ambush` `[path point, kind, x,z]`, `says` |
 | `escort` | bring somebody home | `name`, `look`, `at`, `path`, `hp`, `waves` `{at: path point, guards: [[kind,x,z]]}`, `asks`, `thanks` |
