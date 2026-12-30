@@ -59,6 +59,16 @@ func _add(n: Node3D, mesh: Mesh, xf: Transform3D) -> void:
 			_cells.get_or_add(Vector2i(i, j), []).append(d)
 
 
+## Every shape that somebody may stand on, made while the level loads. In play each cost a
+## picture up to 60 ms, and as many waits for the graphics card as there are shapes (300).
+func prepare() -> void:
+	for c in _cells.values():
+		for d: Dictionary in c:
+			var id: int = d.mesh.get_instance_id()
+			if not _tm.has(id):
+				_tm[id] = d.mesh.generate_triangle_mesh()
+
+
 ## The height drawn at x, z between y + up and y - down; INF if nothing is.
 func top(x: float, z: float, y: float, up := UP, down := DOWN) -> float:
 	var w := lv.world

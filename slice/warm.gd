@@ -33,6 +33,7 @@ static func run(level: SliceLevel) -> void:
 
 
 func _make() -> void:
+	SliceDrawn.of(lv).prepare()
 	_people()
 	_effects()
 	_gods()

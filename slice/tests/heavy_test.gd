@@ -1,0 +1,232 @@
+extends Node
+## The heavy test for every build: the densest wood of a real level, as many foes as any level ever
+## has at once, two companions, blows and effects without a pause, and then the same at night among
+## five fires. Says how fast it is and fails below the floor.
+##   With a picture (on a PC with a graphics card, nothing else open):
+##     godot -- --blocky old-world --slice-heavy level=rw_forbidden_hill [size=3440x1440] [grade=2] [secs=12] [parts] [out=<folder>]
+##   Without (anywhere, only the script's time; the picture's own cost cannot be seen this way):
+##     godot --headless -- --blocky old-world --slice-heavy level=rw_forbidden_hill
+## docs/SPEED.md explains the numbers.
+
+const FOES := 14 ## no step sends more than 7 at once (30 Dec); here two such crowds have run together
+const KINDS := ["grunt", "scout", "archer", "bruiser", "spy", "sparrer", "shield", "captain", "stalker", "ghoul"]
+const FRIENDS := ["chapala", "laghu"]
+const FIRES := 5
+const BURSTS := ["ichor", "sparks", "dust", "ash", "embers", "chips", "leaves", "gold", "violet", "stones", "smoke"]
+const FLOOR := {"average": 60.0, "worst second": 30.0} ## pictures a second, on the PC
+const SCRIPT := {"average": 9.0, "one picture": 30.0} ## milliseconds of the level's own turn; the machine in the cloud is about as fast as Reddy's
+
+var o := {"size": "3440x1440", "secs": "12", "out": ""}
+var lv: SliceLevel
+var drawn := DisplayServer.get_name() != "headless"
+var bad := 0
+var at := Vector3.ZERO
+var _busy := false
+var _t := 0.0
+var _n := 0
+var _script: Array[float] = []
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	process_priority = 1000
+	for a in OS.get_cmdline_user_args():
+		if "=" in a:
+			o[a.get_slice("=", 0)] = a.get_slice("=", 1)
+	var main := get_parent()
+	main.films = false
+	await main._begin()
+	main.hud.fade.color.a = 0.0
+	lv = main.level
+	if drawn:
+		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+		Engine.max_fps = 0
+		get_window().mode = Window.MODE_WINDOWED
+		get_window().borderless = true
+		get_window().size = Vector2i(int(o.size.get_slice("x", 0)), int(o.size.get_slice("x", 1)))
+		get_window().position = Vector2i.ZERO
+		RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
+	at = _densest()
+	print("HEAVY %s at %d,%d: %d trees within 25 m, graphics %d, %s" % [lv.plan.id, at.x, at.z, lv.world.near_perches(at, 25.0).size(), SliceLevel.quality, get_viewport().get_visible_rect().size if drawn else "no picture"])
+	lv.hero.max_hp = 1e7
+	lv.hero.hp = 1e7
+	lv.hero.mover.place(at)
+	lv.hero.position = lv.hero.mover.pos
+	lv.snap_camera()
+	await _measure("wood alone", false)
+	_foes()
+	await _measure("fight by day")
+	if drawn and "parts" in OS.get_cmdline_user_args():
+		await _parts("day")
+	_night()
+	await _measure("fight at night, %d fires" % FIRES)
+	if drawn and "parts" in OS.get_cmdline_user_args():
+		await _parts("night")
+	print("HEAVY: %s (%d below the floor)" % ["PASS" if bad == 0 else "FAIL", bad])
+	get_tree().quit(1 if bad else 0)
+
+
+## Where the most trees stand round a spot on which one can fight.
+func _densest() -> Vector3:
+	var best := lv.hero.position
+	var most := -1
+	var w := lv.world
+	for x in range(int(lv.plan.middle.x - lv.plan.half.x) + 12, int(lv.plan.middle.x + lv.plan.half.x) - 12, 4):
+		for z in range(int(lv.plan.middle.y - lv.plan.half.y) + 12, int(lv.plan.middle.y + lv.plan.half.y) - 12, 4):
+			var p := lv.ground([x, z])
+			if p.y < SliceWorld.WATER + 0.5 or w.country.in_thorns(p) or not w.near_boxes(p).is_empty():
+				continue
+			var open := true
+			for i in 8:
+				var q := p + Vector3(cos(TAU * i / 8.0), 0, sin(TAU * i / 8.0)) * 5.0
+				open = open and absf(w.height(q.x, q.z) - p.y) < 2.5
+			if not open:
+				continue
+			var n := w.near_perches(p, 25.0).size()
+			if n > most:
+				most = n
+				best = p
+	return best
+
+
+func _foes() -> void:
+	for i in FOES:
+		var a := TAU * i / FOES
+		var d := lv._spawn(KINDS[i % KINDS.size()], at + Vector3(cos(a), 0, sin(a)) * (5.0 + i % 3 * 2.0), "heavy")
+		d.max_hp = 1e7 # nobody falls: the load stays the same to the end
+		d.hp = 1e7
+	for who in FRIENDS:
+		lv.allies._new(who, at + Vector3(-2, 0, -2 if who == FRIENDS[0] else 2))
+	_busy = true
+
+
+func _night() -> void:
+	lv.weather.hold = ["night", "clear", 0.1]
+	for i in FIRES:
+		var a := TAU * (i + 0.5) / FIRES
+		var f := SliceFx.fire(1.2)
+		lv.add_child(f)
+		var p := at + Vector3(cos(a), 0, sin(a)) * 6.0
+		f.position = lv.ground([p.x, p.z])
+
+
+## He runs in a circle and strikes, and something bursts somewhere all the time.
+func _process(dt: float) -> void:
+	if lv == null:
+		return
+	var sum := 0.0
+	for k in SlicePace.laps:
+		sum += SlicePace.laps[k]
+	_script.append(sum / 1000.0)
+	if not _busy or get_tree().paused:
+		return
+	_t += dt
+	if int(_t * 5.0) == _n:
+		return
+	_n = int(_t * 5.0)
+	var a := _n * 1.3
+	var p: Vector3 = lv.hero.position + Vector3(cos(a), 0, sin(a)) * 3.0
+	p.y = lv.height_at(p.x, p.z) + 0.8
+	SliceFx.burst(lv, p, BURSTS[_n % BURSTS.size()], Vector3.UP, 1.5)
+	if _n % 5 == 0:
+		SliceFx.crack(lv, p - Vector3(0, 0.75, 0), 2.0)
+		SliceFx.stain(lv, p - Vector3(0, 0.75, 0), 1.0)
+	if _n % 3 == 0:
+		lv.hero.start_attack(_n % 2 == 0)
+	if lv.hero.position.distance_to(at) > 9.0: # thrown out of the ring by a blow
+		lv.hero.mover.place(at)
+		lv.hero.position = lv.hero.mover.pos
+
+
+func _measure(what: String, counts := true) -> void:
+	for i in 90: # looks and shadows settle
+		await get_tree().process_frame
+	_script.clear()
+	var rid := get_viewport().get_viewport_rid()
+	var t0 := Time.get_ticks_usec()
+	var last := t0
+	var second := t0
+	var in_second := 0
+	var worst := INF
+	var slowest := 0.0
+	var n := 0
+	var card := 0.0
+	var until := float(o.secs) * 1e6
+	while Time.get_ticks_usec() - t0 < until if drawn else n < float(o.secs) * 60.0:
+		await get_tree().process_frame
+		var now := Time.get_ticks_usec()
+		n += 1
+		in_second += 1
+		slowest = maxf(slowest, (now - last) / 1000.0)
+		last = now
+		if now - second >= 1000000:
+			worst = minf(worst, in_second * 1e6 / (now - second))
+			second = now
+			in_second = 0
+		if drawn:
+			card += RenderingServer.viewport_get_measured_render_time_gpu(rid)
+	var most: float = _script.max()
+	var mean: float = _script.reduce(func(a, b): return a + b, 0.0) / _script.size()
+	if not drawn:
+		_say(what, "script %.1f ms a picture, at most %.0f" % [mean, most], not counts or mean <= SCRIPT.average and most <= SCRIPT["one picture"])
+		return
+	var fps := n * 1e6 / (last - t0)
+	_say(what, "%.0f a second, worst second %.0f, slowest picture %.0f ms | card %.1f ms, script %.1f, at most %.0f | %d draw calls, %.1f M triangles, %d MB" % [fps, worst, slowest, card / n, mean, most,
+		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1e6,
+		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576], not counts or fps >= FLOOR.average and worst >= FLOOR["worst second"])
+	if o.out != "":
+		get_viewport().get_texture().get_image().save_jpg("%s/heavy, %s.jpg" % [o.out, what], 0.9)
+
+
+func _say(what: String, numbers: String, ok: bool) -> void:
+	print("  %s %-26s %s" % ["ok  " if ok else "FAIL", what, numbers])
+	if not ok:
+		bad += 1
+
+
+## Everything stands still, and one thing after another is taken away: what does each cost the card?
+func _parts(when: String) -> void:
+	get_tree().paused = true
+	var env: Environment = lv.env
+	var sun: DirectionalLight3D = lv.get_node("Sun")
+	var vp := get_viewport()
+	var rid := vp.get_viewport_rid()
+	var plants := lv.get_children().filter(func(m): return m.has_meta("shades"))
+	var trees := lv.get_children().filter(func(m): return m is MultiMeshInstance3D and not m.has_meta("shades"))
+	var bodies: Array = lv.demons + lv.allies.bodies()
+	var msaa := vp.msaa_3d
+	var far := sun.directional_shadow_max_distance
+	var tries := {
+		"as it is": [func(): pass, func(): pass],
+		"no sun shadows": [func(): sun.shadow_enabled = false, func(): sun.shadow_enabled = true],
+		"sun shadows 45 m": [func(): sun.directional_shadow_max_distance = 45.0, func(): sun.directional_shadow_max_distance = far],
+		"sun shadows 2 splits": [func(): sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS, func(): sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS],
+		"no mist": [func(): env.volumetric_fog_enabled = false, func(): env.volumetric_fog_enabled = true],
+		"no glow": [func(): env.glow_enabled = false, func(): env.glow_enabled = true],
+		"no contact shade": [func(): env.ssao_enabled = false, func(): env.ssao_enabled = SliceLevel.quality > 1],
+		"edges 2x": [func(): vp.msaa_3d = Viewport.MSAA_2X, func(): vp.msaa_3d = msaa],
+		"edges off": [func(): vp.msaa_3d = Viewport.MSAA_DISABLED, func(): vp.msaa_3d = msaa],
+		"no grass": [func(): lv.meadow.hide(), func(): lv.meadow.show()],
+		"no low plants": [func(): plants.map(func(m): m.hide()), func(): plants.map(func(m): m.show())],
+		"no trees": [func(): trees.map(func(m): m.hide()), func(): trees.map(func(m): m.show())],
+		"no bodies": [func(): bodies.map(func(m): m.hide()), func(): bodies.map(func(m): m.show())],
+		"drawn at 0.8": [func(): _size(vp, 0.8), func(): _size(vp, 1.0)],
+		"drawn at 0.67": [func(): _size(vp, 0.67), func(): _size(vp, 1.0)],
+		"as it is, again": [func(): pass, func(): pass],
+	}
+	for k in tries:
+		tries[k][0].call()
+		for i in 12:
+			await get_tree().process_frame
+		var card := 0.0
+		for i in 40:
+			await get_tree().process_frame
+			card += RenderingServer.viewport_get_measured_render_time_gpu(rid)
+		print("  PART %s, %-22s card %5.2f ms" % [when, k, card / 40.0])
+		tries[k][1].call()
+	get_tree().paused = false
+
+
+func _size(vp: Viewport, k: float) -> void:
+	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR if k > 0.99 else Viewport.SCALING_3D_MODE_FSR
+	vp.scaling_3d_scale = k

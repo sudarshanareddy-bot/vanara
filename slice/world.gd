@@ -32,6 +32,7 @@ class Limb:
 	var bv: Vector3
 	var tree: Dictionary = {} ## {mesh: TriangleMesh, inv: Transform3D}
 	var perch: Perch ## where he sits when he leaps into this tree
+	var squares: Array[Vector2i] = [] ## under which squares of the land it is listed
 
 	func steep() -> bool:
 		return dir.y > LIMB_FLAT
@@ -486,7 +487,18 @@ func add_limb(a: Vector3, b: Vector3, ra: float, rb: float, prev: Limb = null) -
 			if not limbs.has(k):
 				limbs[k] = []
 			limbs[k].append(l)
+			l.squares.append(k)
 	return l
+
+
+## Wood that is gone: a felled tree, a broken bough. (To look for a crown of 124 limbs in
+## every square of the land took up to a quarter of a second.)
+func drop_limb(l: Limb) -> void:
+	if l == null:
+		return
+	for k in l.squares:
+		(limbs[k] as Array).erase(l)
+	l.squares.clear()
 
 
 static func _fit_wood(pts: Array, tm: TriangleMesh, inv: Transform3D) -> Array:

@@ -820,8 +820,9 @@ func _choose_seat() -> void:
 	_seat_up = false
 	if not flock or _rng.randf() < 0.5:
 		var best := INF
-		for c in level.world.limbs.values():
-			for l: SliceWorld.Limb in c:
+		const N := 13 # squares side by side round its home, 26 m each way: the whole forest took 27 ms
+		for q in N * N:
+			for l: SliceWorld.Limb in level.world.near_limbs(home + Vector3(q % N - N / 2, 0, q / N - N / 2) * SliceWorld.CELL):
 				var mid := l.at(l.length * 0.6)
 				var up: float = mid.y - level.height_at(mid.x, mid.z)
 				if up < 2.2 or up > 9.0 or absf(l.dir.y) > 0.6 or l in _taken:

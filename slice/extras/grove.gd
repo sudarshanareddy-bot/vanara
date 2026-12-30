@@ -107,8 +107,7 @@ func fell(t: Dictionary, way: Vector3, quiet := false) -> void:
 	if t.perch:
 		t.perch.closed = true
 		for l in t.perch.limbs:
-			for k in lv.world.limbs:
-				(lv.world.limbs[k] as Array).erase(l)
+			lv.world.drop_limb(l)
 		if lv.hero.mover.perch == t.perch:
 			lv.hero.mover.leave_perch()
 	if quiet:
@@ -206,8 +205,7 @@ func again() -> void: # he woke at a lamp: what fell has not fallen, so that nob
 	for i in trees.size():
 		var t: Dictionary = trees[i]
 		if t.down >= 0.0:
-			for k in lv.world.limbs:
-				(lv.world.limbs[k] as Array).erase(t.get("log"))
+			lv.world.drop_limb(t.get("log"))
 			t.node.queue_free()
 			trees[i] = {}
 	var gone := []

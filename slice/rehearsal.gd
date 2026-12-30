@@ -10,6 +10,7 @@ var lv: SliceLevel
 var _kinds := {}
 var _looks := {}
 var _alike := {} ## who stands there under another's look: {name: look}
+var _bodies := {} ## who comes in his own body: {name: [look, tint]}
 var _drawn := 0
 
 
@@ -20,6 +21,7 @@ static func of(level: SliceLevel) -> void:
 	r.name = "Rehearsal"
 	level.add_child(r)
 	r._gather(level.plan.d)
+	r._gather_story()
 	r._make()
 
 
@@ -43,9 +45,29 @@ func _gather(q: Variant) -> void:
 					_alike[q.who] = v
 			elif k == "cast" and v is Dictionary:
 				for id in v:
+					if v[id] is Dictionary and SliceVanara.LOOKS.has(v[id].get("look", id)): # in a scene he wears the body of his own name (scene.gd _enter)
+						var who: String = v[id].get("who", "rama_king" if id == "rama" and v[id].get("crown", false) else id)
+						if not SliceCharacters.of(who).is_empty():
+							_bodies[who] = [v[id].get("look", id), v[id].get("tint", "ffffff")]
 					if not v[id].has("look") and id != "angada":
 						_looks[id] = v[id].get("tint", "ffffff")
 			_gather(v)
+
+
+## The people of the story, who come and go by themselves, and whoever stands about in a crowd:
+## each with his own body (story.gd _enter, events.gd _people).
+func _gather_story() -> void:
+	for who in lv.story.d.cast:
+		var p: Variant = SliceStory.read("people").get(who)
+		if p is Dictionary and SliceVanara.LOOKS.has(p.get("look", "")):
+			_bodies[who] = [p.look, p.get("tint", "ffffff")]
+	var folk: Array = lv.plan.d.folk
+	for i in folk.size():
+		var look: String = folk[i].get("look", "runner")
+		var tint: String = folk[i].get("tint", "ffffff")
+		var who: String = folk[i].get("who", PolyGame.of_crowd(look, folk[i].get("tint", ""), i))
+		if who != "" and SliceVanara.LOOKS.has(look):
+			_bodies[who] = [look, tint]
 
 
 func _kind(word: String) -> void:
@@ -84,6 +106,11 @@ func _make() -> void:
 			v.set_meta("who", who)
 			add_child(v)
 			v.setup(_alike[who], Color(_looks[_alike[who]]))
+	for who in _bodies:
+		var v := SliceVanara.new()
+		v.set_meta("who", who)
+		add_child(v)
+		v.setup(_bodies[who][0], Color(_bodies[who][1]))
 	scale = Vector3.ONE * TINY
 
 

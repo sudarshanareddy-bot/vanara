@@ -177,8 +177,7 @@ func tick(dt: float) -> void:
 			v.t += dt
 		if v.t >= HOLDS:
 			v.down = 0.0
-			for k in lv.world.limbs:
-				(lv.world.limbs[k] as Array).erase(v.limb)
+			lv.world.drop_limb(v.limb)
 
 
 ## He fell in: the bones lie again as they lay, so that he can try once more.
