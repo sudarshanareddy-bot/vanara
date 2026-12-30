@@ -568,6 +568,8 @@ func tick(dt: float) -> void:
 		elif fly != Vector3.ZERO:
 			_fly(dt)
 		for m in meshes:
+			if not is_instance_valid(m): # a body part freed while he dissolves (seen in The Drowned Fort)
+				continue
 			for s in m.mesh.get_surface_count():
 				var mat := m.get_surface_override_material(s)
 				if mat is ShaderMaterial:
