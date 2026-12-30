@@ -89,6 +89,8 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `save.gd` 5: The file that keeps the player's journey: user://saves/journey.json (on Windows ...
 - `scribe.gd` 1: Writes files while the game goes on.
 - `sea.gd` 8: Salt water: the sheet itself moves.
+- `sea_beast.gd` 10: A timingila, the great fish of the old books, about 11 m long at size 1; chapter 8.
+- `sea_chain.gd` 3: An iron chain between two places, old and rusty: hang(a, b, slack).
 - `sea_life.gd` 17: The living floor of the sea along a road that has opened (extras/ocean.gd): rippled sand, coral, weed, ...
 - `sea_things.gd` 11: Bodies of what the waves carry: rafts, wrecks, giant shells.
 - `senses.gd` 3: What each kind of rakshasa notices, one line each: tune stealth here.
@@ -244,6 +246,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `bones.gd` 9: The skeleton of the buffalo demon Dundubhi, lying across a gorge as Vali's throw left it.
 - `builders.gd` 11: The host at work round a building place, only to be seen: carriers who go to and fro on a way with rocks on ...
 - `carved.gd` 10: Stone, wood, bronze, rope and cloth for the things of chapter 4, all in one hand: turned pillars with temple ...
+- `chained.gd` 15: The beasts that Ravana's people have chained to the sea floor (chapter 8).
 - `chasm.gd` 3: Cuts a chasm with sheer walls through a mountain, also through a way (climbs), and exactly as wide as written ...
 - `drawbridge.gd` 5: A bridge that stands upright by its own counterweight.
 - `find.gd` 4: Something worth finding off the road.
@@ -252,9 +255,10 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `gate_tower.gd` 8: The front of a temple gate, climbed from ledge to ledge, seen from the side view.
 - `grove.gd` 7: Trees that can fall: each stands on its own, he sits in it, and an axe, a fire or a boss brings it down for ...
 - `long_road.gd` 5: The finished road: he runs out to sea, and the host builds the bridge before his feet.
+- `makara.gd` 14: The Makara, the greatest beast of the sea, in Ravana's chains (chapter 8).
 - `mason.gd` 11: Cuts stone, bronze and wood into ornate Indian shapes for the extras of a level: carved pillars, cornices, ...
 - `names.gd` 3: A stone near the water with the names of its builders scratched where nobody will ever look.
-- `ocean.gd` 22: Saagara's ocean in chapter 8.
+- `ocean.gd` 24: Saagara's ocean in chapter 8.
 - `overheard.gd` 2: Small lines on the way: somebody says something when Angada comes by, or when he has not got on for a while.
 - `pilgrim_steps.gd` 4: An old processional stair: worn slabs laid up a slope, each a little higher than the ground, with a carved ...
 - `quarry.gd` 11: The quarry of The Smallest Builder.

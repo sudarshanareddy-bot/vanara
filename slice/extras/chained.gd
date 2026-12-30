@@ -33,7 +33,7 @@ var _came := false
 
 
 func first() -> Dictionary:
-	return {"part": "first", "yaw": 0.0, "size": 1.0, "ways": [], "anchors": [], "when": [], "out": [0, 1], "kinds": [], "mother": ""}
+	return {"part": "first", "yaw": 0.0, "size": 1.0, "ways": [], "anchors": [], "when": [], "out": [0, 1], "grows": [], "kinds": []}
 
 
 func other(part_: String) -> SliceChained:
@@ -70,10 +70,10 @@ func begin() -> void:
 	if not rings.is_empty():
 		beast.sore(zs[0])
 	if d.part == "mother":
-		oc.heavies.append({"at": func(): return beast.position if on_her_turn() else Vector3(9999, 0, 0), "r": 3.0})
+		oc.heavies.append({"at": func(): return beast.position if on_her_turn() else Vector3(9999, 0, 0), "r": 3.0, "floor": true})
 	if d.part == "calf":
 		_lay_slab()
-		oc.heavies.append({"at": func(): return _lift_at() if not loose_ else Vector3(9999, 0, 0), "r": 2.4})
+		oc.heavies.append({"at": func(): return _lift_at() if not loose_ else Vector3(9999, 0, 0), "r": 2.4, "floor": true})
 
 
 func _floor(x: float, z: float, up: float) -> Vector3:
@@ -118,7 +118,7 @@ func _lift_at() -> Vector3:
 
 # ------------------------------------------------------------------ the sea opens and closes
 func _opened(_from: Vector3, dir: Vector3, _far: float) -> void:
-	if d.part == "horn" and not on and oc.way.get("id", "") == d.ways[0][0] and lv.story.holds(d.when):
+	if d.part == "horn" and not on and oc.ours.get("id", "") == d.ways[0][0] and lv.story.holds(d.when):
 		_come(oc.road.at, dir)
 
 
@@ -173,6 +173,9 @@ func _beside() -> Vector3:
 func tick(dt: float) -> void:
 	_t += dt
 	_wait -= dt
+	for g in d.grows:
+		if lv.gifts.grown("ocean") < g[1] and lv.story.holds([g[0]]):
+			lv.gifts.grow("ocean", g[1])
 	if d.part == "horn":
 		return _keepers()
 	if beast.gone or beast.free:
@@ -322,6 +325,7 @@ func _break(r: Dictionary) -> void:
 	r.broken = true
 	r.chain.snap(lv, _ring_at(r))
 	r.collar.hide()
+	oc.hold(26.0)
 
 
 # ------------------------------------------------------------------ the keepers' road
@@ -329,8 +333,8 @@ func _come(from: Vector3, dir: Vector3) -> void:
 	_clear()
 	var side := dir.cross(Vector3.UP)
 	for i in d.kinds.size():
-		var p := from + dir * (13.0 + 3.1 * i) + side * (1.7 if i % 2 else -1.7)
-		var x: SliceDemon = lv._spawn(d.kinds[i], p, "horn", false)
+		var p: Vector3 = from + dir * (13.0 + 3.1 * i) + side * (1.7 if i % 2 else -1.7)
+		var x: SliceDemon = lv._spawn(SlicePlan.rakshasa(d.kinds[i]), p, "horn", false)
 		x.set_meta("keeps", true)
 		foes.append(x)
 	bearer = foes[-1]

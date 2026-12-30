@@ -32,7 +32,7 @@ var heavies: Array[Dictionary] = [] ## {at: Callable -> Vector3, r}: what lies t
 var guides: Array = [] ## extras that say where a wave may push what: steer(hero, dir), show_plan(), push(hero) (stones.gd)
 var guide: SliceExtra ## the one that has something to say this time
 var ways: Array[Dictionary] = [] ## roads that belong to the level: {id, a, b (at the two banks), when}; whoever points roughly along one opens exactly that one
-var way := {} ## the one he has just opened or points along: {id, at, dir}
+var ours := {} ## the one he has just opened or points along: {id, at, dir}
 var barred := "" ## not empty: something holds the road open, and this says what
 var aiming := 0 ## above 0 while he aims a wave
 var mode := "wave"
@@ -206,9 +206,9 @@ func own_plan(h: SliceHero) -> bool:
 			a.ok = barred == ""
 			pw.why = barred
 		"road":
-			way = own_way(h, a.dir)
-			if not way.is_empty():
-				a.dir = way.dir
+			ours = own_way(h, a.dir)
+			if not ours.is_empty():
+				a.dir = ours.dir
 				a.ok = true
 				return true
 			var from := _road_from(h, a.dir)
@@ -228,6 +228,8 @@ func _guess(a: SliceAim, h: SliceHero) -> String:
 		if Vector2(a.spot.x - h.position.x, a.spot.z - h.position.z).length() < 1.8 and near_sea(h.position) :
 			return "lift"
 		for q in heavies:
+			if q.get("floor", false) and not _in_road(h.position):
+				continue
 			if Vector2(q.at.call().x - a.spot.x, q.at.call().z - a.spot.z).length() < q.r + 1.2 and h.position.distance_to(q.at.call()) < LIFT_REACH + 2.0:
 				return "lift"
 	if not road.is_empty():
@@ -270,7 +272,7 @@ func own_cast(h: SliceHero) -> bool:
 		return true
 	match mode:
 		"lift": raise(pw.aim.spot)
-		"road": open(way.at if not way.is_empty() else _road_from(h, pw.aim.dir), pw.aim.dir)
+		"road": open(ours.at if not ours.is_empty() else _road_from(h, pw.aim.dir), pw.aim.dir)
 		"shut": close(_shut_way(pw.aim.dir))
 		_: send(h.position, pw.aim.dir)
 	pw.used.emit("ocean", h.position, pw.aim.dir, WAVE_FAR)
@@ -401,14 +403,18 @@ func add_way(id_: String, a: Vector3, b: Vector3, when: Array = []) -> Dictionar
 func own_way(h: SliceHero, dir: Vector3) -> Dictionary:
 	if not road.is_empty():
 		return {}
+	var best := {}
+	var most := -INF
 	for w in ways:
-		if not lv.story.holds(w.when):
+		if not lv.story.holds(w.when) or w.has("ok") and not w.ok.call():
 			continue
 		for e in w.ends:
 			var off: Vector3 = (h.position - e.at) * Vector3(1, 0, 1)
-			if off.length() < 9.0 and dir.dot(e.dir) > 0.86:
-				return {"id": w.id, "at": e.at, "dir": e.dir}
-	return {}
+			var fits: float = dir.dot(e.dir) - off.length() / 30.0
+			if off.length() < 9.0 and dir.dot(e.dir) > 0.86 and fits > most:
+				most = fits
+				best = {"id": w.id, "at": e.at, "dir": e.dir}
+	return best
 
 
 ## Only the level's own roads lead from one bank to another.
@@ -475,7 +481,7 @@ func close(way: Vector3) -> void:
 	lv.kick(0.3)
 	var was := road
 	road = {}
-	way = {}
+	ours = {}
 	barred = ""
 	if is_instance_valid(life):
 		life.drown(was.far / 9.0 + 1.0)

@@ -26,20 +26,28 @@ var _said := {}
 var _gape := 0.1
 var _bitten := false
 var _lifted := 0.0
+var _great: Node3D
+var _beam: Node3D
+var _spine := Curve3D.new()
 
 
 func first() -> Dictionary:
-	return {"shore": [0, 0], "anchor": [0, 0], "wreck": [0, 0], "way": [], "when": []}
+	return {"shore": [0, 0], "anchor": [0, 0], "wreck": [0, 0], "way": [], "back": [0, 0], "when": []}
 
 
 func begin() -> void:
 	global_transform = Transform3D.IDENTITY
 	oc = SliceOcean.of(lv)
-	oc.add_way(d.way[0], Vector3(d.way[1][0], 0, d.way[1][1]), Vector3(d.way[2][0], 0, d.way[2][1]), d.way[3])
+	oc.add_way(d.way[0], Vector3(d.way[1][0], 0, d.way[1][1]), Vector3(d.way[2][0], 0, d.way[2][1]), d.way[3])["ok"] = func(): return chain >= 1 # first the wreck
 	body = SliceBeast.new()
 	add_child(body)
 	body.set_meta("hangs", true)
 	body.hide()
+	_beam = SliceSeaThings.make("wreck", Vector3(1.5, 1.1, 3.6), 1) # what is left of it, across his teeth
+	body._head.add_child(_beam)
+	_beam.position = Vector3(0, -0.35, 2.3)
+	_beam.rotation = Vector3(0, PI / 2, 0.2)
+	_beam.hide()
 	for i in 3:
 		var c := SliceSeaChain.new(60)
 		c.scale = Vector3.ONE
@@ -47,7 +55,7 @@ func begin() -> void:
 		c.hide()
 		_chains.append(c)
 	SliceSeaChain.anchor(lv, _low(d.anchor[0], d.anchor[1]))
-	oc.heavies.append({"at": func(): return _neck() if chain == 2 and state != "sleep" else Vector3(9999, 0, 0), "r": 4.0})
+	oc.heavies.append({"at": func(): return _under() if chain == 2 and state != "sleep" else Vector3(9999, 0, 0), "r": 4.0})
 	oc.lifted.connect(func(_a, _b): _raised())
 	oc.waved.connect(_waved)
 	_mark = MeshInstance3D.new()
@@ -87,6 +95,11 @@ func _neck() -> Vector3:
 	return _base() + _dir() * 4.5 + Vector3(0, SliceCountry.WATER - _base().y, 0)
 
 
+## Where the water must rise to bear his neck; it can be reached from the bank.
+func _under() -> Vector3:
+	return _base() + _dir() * 7.5 + Vector3(0, SliceCountry.WATER - _base().y, 0)
+
+
 func _go(s: String) -> void:
 	state = s
 	_st = 0.0
@@ -102,7 +115,12 @@ func tick(dt: float) -> void:
 	_t += dt
 	_st += dt
 	if on:
-		return
+		if state != "carry":
+			state = "carry"
+			body.show()
+		return _carry(dt)
+	if state == "hand":
+		return _hand(dt)
 	if state == "sleep":
 		if lv.story.holds(d.when) and lv.hero.position.distance_to(_neck()) < 34.0:
 			body.show()
@@ -166,7 +184,6 @@ func tick(dt: float) -> void:
 		"held": # the wreck is in his teeth, his neck lies on the edge of the bank
 			_gape = 0.4
 			_to = _rest_at()
-			_wreck.at = Vector3(_to.x, _wreck.at.y, _to.z) + _dir() * 2.4
 			if _st > HELD:
 				_give_back()
 				_go("wait")
@@ -184,6 +201,9 @@ func tick(dt: float) -> void:
 	if chain == 0 and state in ["wait", "aim"] and not _wreck.is_empty() and ((_wreck.at - _reach()) * Vector3(1, 0, 1)).length() < 6.0:
 		_mark.hide()
 		_wreck.held = true
+		_wreck.node.hide()
+		_wreck.at = _base() - _dir() * 6.0
+		_beam.show()
 		lv.audio.play_at("slam", _wreck.at, 2.0, 0.7)
 		SliceBits.of(lv).throw("shard", 30, _wreck.at + Vector3(0, 1, 0), {"dir": Vector3.UP, "spread": 70.0, "speed": [3.0, 8.0], "fall": 13.0, "life": [0.6, 1.4], "size": [0.08, 0.3], "colours": [Color(0.32, 0.2, 0.11), Color(0.5, 0.36, 0.2)]})
 		lv.hud.toast("His teeth are caught in the wreck. The ring on his neck lies within reach")
@@ -199,11 +219,14 @@ func _reach() -> Vector3:
 
 func _rest_at() -> Vector3:
 	var p := Vector3(d.shore[0], 0, d.shore[1])
-	return Vector3(p.x, SliceCountry.WATER + 1.5, p.z) + _dir() * 0.8
+	p += _dir() * 4.8
+	return Vector3(p.x, lv.height_at(p.x, p.z) + 1.25, p.z)
 
 
 func _give_back() -> void:
 	_wreck.held = false
+	_wreck.node.show()
+	_beam.hide()
 	_wreck.at = _wreck.home
 
 
@@ -225,6 +248,16 @@ func _pose(dt: float) -> void:
 		var a := base.lerp(top, s)
 		var b := top.lerp(at - ahead * 1.2, s)
 		body._pts.append(a.lerp(b, s).lerp(at, smoothstep(0.86, 1.0, s)))
+	_dress(at, ahead, dt)
+	for i in 3:
+		var k: int = SliceBeast.CHAINS[i]
+		_chains[i].visible = i >= chain
+		if i >= chain:
+			var foot := _low(d.anchor[0], d.anchor[1]) + Vector3(0, 0.95, 0) if i == 1 else base + Vector3(-5.0 + 5.0 * i, 0.6, -2.0)
+			_chains[i].hang(body._pts[k] - Vector3(0, SliceBeast._thick(k), 0), foot, 0.7, _base().y)
+
+
+func _dress(at: Vector3, ahead: Vector3, dt: float) -> void:
 	body._draw_neck()
 	body._head.global_position = at
 	body._head.look_at(at - ahead, Vector3.UP)
@@ -240,10 +273,6 @@ func _pose(dt: float) -> void:
 		var k: int = SliceBeast.CHAINS[i]
 		body._chains[i].visible = i >= chain
 		body._chains[i].global_transform = Transform3D(Basis(Quaternion(Vector3.BACK, (body._pts[k + 1] - body._pts[k - 1]).normalized())).scaled(Vector3.ONE * (SliceBeast._thick(k) + 0.12) / 1.86), body._pts[k])
-		_chains[i].visible = i >= chain
-		if i >= chain:
-			var foot := _low(d.anchor[0], d.anchor[1]) + Vector3(0, 0.95, 0) if i == 1 else base + Vector3(-5.0 + 5.0 * i, 0.6, -2.0)
-			_chains[i].hang(body._pts[k] - Vector3(0, SliceBeast._thick(k), 0), foot, 0.7, _base().y)
 
 
 func struck(h: SliceHero, c: Dictionary) -> void:
@@ -261,6 +290,7 @@ func struck(h: SliceHero, c: Dictionary) -> void:
 	if took >= 5.0:
 		_open("The first chain is open")
 		oc.drop_float(_wreck)
+		_beam.hide()
 		_wreck = {}
 
 
@@ -273,7 +303,7 @@ func _open(says: String) -> void:
 
 
 func _raised() -> void:
-	if chain == 2 and state != "sleep" and oc.on_pillar(_neck(), 5.0):
+	if chain == 2 and state != "sleep" and oc.on_pillar(_under(), 5.5):
 		_go("lifted")
 		oc.pillar.stay = 14.0
 		lv.hud.toast("The water bears his neck, but the ring is too deep for any mace. Call the whole sea: a wave")
@@ -282,9 +312,59 @@ func _raised() -> void:
 ## The whole sea: the great wave of the scene that follows.
 func _waved(_from: Vector3, _dir2: Vector3, _far: float) -> void:
 	if state == "lifted":
-		chain = 3
 		_mark.hide()
+		oc._end_wave.call_deferred()
+		oc.pillar.stay = 60.0
+		lv.audio.play_at("slam", _neck(), 4.0, 0.3)
+		_go("hand")
+
+
+## One wave, higher than the bridge: it comes, stands still above them like a hand, and lays itself down.
+func _hand(dt: float) -> void:
+	if _great == null:
+		_great = SliceGlory.roller(lv, 15.0)
+		_great.rotation.y = atan2(_dir().x, _dir().z)
+	var k := smoothstep(0.0, 3.2, _st)
+	var down := smoothstep(5.0, 7.2, _st)
+	_great.global_position = _neck() - _dir() * lerpf(34.0, 7.0, k) + Vector3(0, -0.2 - 4.0 * down, 0)
+	_great.scale = Vector3(1.6, lerpf(0.6, 3.1, k) * (1.0 - 0.92 * down), 1.7)
+	SliceGodFx.sea_level(_great, 1.0 if _st < 5.4 else -(_st - 5.4) * 0.5, minf(_st, 3.0) + 0.2)
+	lv.kick(0.10 * k * (1.0 - down))
+	_to = _home() + Vector3(0, lerpf(-2.4, -5.0, down), 0)
+	_gape = 0.15
+	if _st > 5.6 and chain == 2:
+		chain = 3
+		_chains[2].snap(lv, body._pts[SliceBeast.CHAINS[2]])
+		SliceBits.of(lv).throw("drop", 160, _neck() + Vector3(0, 4, 0), {"dir": Vector3.UP, "spread": 80.0, "speed": [4.0, 11.0], "round": 5.0, "fall": 11.0, "life": [0.8, 2.0], "size": [0.06, 0.2], "colours": SliceOcean.FOAM})
+	if _st > 8.6:
+		_say("free", "Angada", "It's open. Nothing's holding you any more.", 5.0)
+	_pose(dt)
+	if _st > 7.4 and is_instance_valid(_great):
+		_great.hide()
+	if _st > 13.0: # he does not understand it at first; then he feels it
+		_great.queue_free()
+		oc.pillar.stay = 0.0
 		finish()
+
+
+## He has swum under the bridge, and bears it over the deepest place: his back on both sides of it, his head beside it.
+func _carry(dt: float) -> void:
+	var w := SliceCountry.WATER + 0.12 * sin(_t * 0.7)
+	var x: float = d.back[0]
+	var z: float = d.back[1]
+	_spine.clear_points()
+	for p in [[17, -4.5, 5], [10, -0.7, 3], [5.5, -1.9, 1], [0, -3.2, 0], [-5.5, -1.7, 0], [-9.5, -0.2, 2], [-12, 2.6, 5], [-13, 4.2, 8.5]]:
+		_spine.add_point(Vector3(x + p[0], w + p[1], z + p[2]))
+	for i in _spine.point_count:
+		var t := (_spine.get_point_position(mini(i + 1, _spine.point_count - 1)) - _spine.get_point_position(maxi(i - 1, 0))) / 6.0
+		_spine.set_point_in(i, -t)
+		_spine.set_point_out(i, t)
+	body._pts.clear()
+	for i in SliceBeast.RINGS + 1:
+		body._pts.append(_spine.sample_baked(_spine.get_baked_length() * i / SliceBeast.RINGS))
+	_gape = 0.06
+	var at: Vector3 = body._pts[-1]
+	_dress(at, (lv.hero.position + Vector3(0, 1, 0) - at).normalized().lerp(Vector3(-0.3, -0.1, 1).normalized(), 0.55).normalized(), dt)
 
 
 func again() -> void:
@@ -304,5 +384,3 @@ func recall(m: Dictionary) -> void:
 	chain = int(m.get("chain", 0))
 	for i in 3:
 		_chains[i].visible = i >= chain and state != "sleep"
-	if on:
-		body.hide()
