@@ -19,7 +19,6 @@ func run(from: Node, level: SliceLevel) -> void:
 	if not "ashvins" in lv.gifts.have:
 		lv.gifts.have.append("ashvins")
 	_snaps = "snap" in OS.get_cmdline_user_args()
-	RenderingServer.render_loop_enabled = false # nothing between two pictures is drawn; the run needs --fixed-fps
 	DirAccess.make_dir_recursive_absolute("res://shots/streets")
 	e = _m("gatehouse") as SliceEscort
 	var only := ""
@@ -38,12 +37,10 @@ func run(from: Node, level: SliceLevel) -> void:
 func snap(name_: String) -> void:
 	if not _snaps:
 		return
-	RenderingServer.render_loop_enabled = true # GPU work only for this picture
 	for i in 4:
 		await RenderingServer.frame_post_draw
 	t.get_viewport().get_texture().get_image().save_jpg("res://shots/streets/%02d_%s.jpg" % [_n, name_], 0.88)
 	_n += 1
-	RenderingServer.render_loop_enabled = false
 
 
 ## Taken as done, he and she stand where it ends.
