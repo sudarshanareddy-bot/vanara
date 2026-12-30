@@ -33,6 +33,8 @@ const SPOT := {
 	"garuda": [38, 60, "Garlands in the gorge"],
 }
 
+const GROVE := [27.5, 23.5, "A camp under the trees. [s_jump]  up into a tree. From above, [s_interact]  drops you on a guard"]
+
 var lv: SliceLevel
 var _row: Control
 var spots: SlicePieces
@@ -77,6 +79,9 @@ func _unhandled_key_input(ev: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	elif key == KEY_Y:
 		to_boss()
+		get_viewport().set_input_as_handled()
+	elif key == KEY_G:
+		go_to(GROVE)
 		get_viewport().set_input_as_handled()
 	elif key == KEY_P and gallery:
 		go_to(SlicePlaygroundGallery.ENTRY)
@@ -283,7 +288,7 @@ func _draw_row() -> void:
 		for q in [[106, 19, "Tap [s_gift]  nearest target.   Hold [s_gift]  and [aim]  aim, let go to cast"], [134, 17, "While you hold it:  [s_pick_left] [s_pick_right]  another power,  [s_dodge]  put it away.   [s_pause]  more to try"]]:
 			SliceUi.draw_line(_row, Vector2(_row.size.x * 0.5 - SliceUi.line_width(q[2], f, q[1]) * 0.5, q[0]), q[2], f, q[1], Color(SliceUi.IVORY, 0.85), 5)
 		return
-	var t := "1 to 9: choose a power.   [s_gift]  Aim, then click.   [code:k:%d]  Where to try it.   [code:k:%d]  The boss" % [KEY_T, KEY_Y]
+	var t := "1 to 9: choose a power.   [s_gift]  Aim, then click.   [code:k:%d]  Where to try it.   [code:k:%d]  The trees.   [code:k:%d]  The boss" % [KEY_T, KEY_G, KEY_Y]
 	_row.draw_rect(Rect2(_row.size.x * 0.5 - 395, 84, 790, 86), Color(SliceUi.SHADE, 0.55), true)
 	SliceUi.draw_line(_row, Vector2(_row.size.x * 0.5 - 370, 106), t, f, 19, Color(SliceUi.IVORY, 0.85), 5)
 	var u := "[code:k:%d]  Day or night.   [code:k:%d]  Start afresh.   Right mouse button puts a power away" % [KEY_N, KEY_BACKSPACE]

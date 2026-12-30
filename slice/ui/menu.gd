@@ -740,6 +740,7 @@ func ground() -> void:
 		what.call()
 	var items := [
 		["Where to try this power", go.call(func(): pg.go_to(SlicePlayground.SPOT[pg.lv.gifts.now()])), "", false, "Takes you to a place made for the power you hold."],
+		["The camp under the trees", go.call(func(): pg.go_to(SlicePlayground.GROVE)), "", false, "Leap from crown to crown and drop on the guards."],
 		["The boss", go.call(pg.to_boss), "", false, "Mahaparshva waits in the ring."],
 		["Day or night", go.call(pg.turn_night), "", false, ""],
 		["Start afresh", go.call(pg.afresh), "", false, "Everything as it was."],

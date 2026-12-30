@@ -20,7 +20,7 @@ func _ready() -> void:
 	var lv: SliceLevel = main.level
 	var own := Camera3D.new()
 	own.fov = 45.0
-	own.far = 900.0
+	own.far = 1300.0
 	add_child(own)
 	var n := 0
 	for spot in o.at.split(";"):
