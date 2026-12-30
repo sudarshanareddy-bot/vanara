@@ -7,6 +7,8 @@ const ORDER := ["hall", "beam", "cart", "gate", "rock", "twin", "field"]
 var e: SliceEscort
 var _n := 0
 var _snaps := false
+var _busy := false
+var _seen := {}
 
 
 func run(from: Node, level: SliceLevel) -> void:
@@ -20,6 +22,8 @@ func run(from: Node, level: SliceLevel) -> void:
 		lv.gifts.have.append("ashvins")
 	_snaps = "snap" in OS.get_cmdline_user_args()
 	t.get_viewport().disable_3d = _snaps
+	if _snaps and "scenes" in OS.get_cmdline_user_args():
+		t.get_tree().process_frame.connect(_see_scenes)
 	DirAccess.make_dir_recursive_absolute("res://shots/streets")
 	e = _m("gatehouse") as SliceEscort
 	var only := ""
@@ -38,12 +42,30 @@ func run(from: Node, level: SliceLevel) -> void:
 func snap(name_: String) -> void:
 	if not _snaps:
 		return
+	while _busy:
+		await t._frames(1)
+	_busy = true
 	t.get_viewport().disable_3d = false
 	for i in 4:
 		await RenderingServer.frame_post_draw
-	t.get_viewport().get_texture().get_image().save_jpg("res://shots/streets/%02d_%s.jpg" % [_n, name_], 0.88)
+	t.get_viewport().get_texture().get_image().save_jpg("res://shots/streets/%s_%02d_%s.jpg" % [lv.plan.id, _n, name_], 0.88)
 	_n += 1
 	t.get_viewport().disable_3d = true # drawn only for a picture: without a graphics card a second a frame
+	_busy = false
+
+
+## With "snap": every picture of every scene once, a good half into it.
+func _see_scenes() -> void:
+	if _busy:
+		return
+	for m in lv.missions:
+		var s: Variant = m.get("_scene")
+		if not is_instance_valid(s) or s._i < 0 or s._i >= s.d.shots.size():
+			continue
+		var key := "%s_%d_%02d" % [m.d.id, int(m.get("_part")), s._i]
+		if not _seen.has(key) and s._t > float(s.d.shots[s._i].secs) * 0.6:
+			_seen[key] = true
+			snap(key)
 
 
 ## Taken as done, he and she stand where it ends.
@@ -174,6 +196,8 @@ func _cart() -> void:
 func _gate() -> void:
 	var x := _x("inner_gate")
 	await _until(func(): return e._leg >= 5, 15.0)
+	await _go(Vector3(h.position.x - 3.0 if h.position.x < 0.0 else h.position.x + 3.0, 0, h.position.z - 0.5), 0.6) # round the cart
+	await _go(Vector3(3.0 * signf(h.position.x), 0, 89), 0.8)
 	await _go(Vector3(1.5, 0, 97), 1.0)
 	await _fight()
 	t._check(await _until(func(): return e._leg == 6, 25.0), "she stands before the gate (leg %d)" % e._leg)

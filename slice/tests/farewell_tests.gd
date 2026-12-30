@@ -15,6 +15,8 @@ func run(from: Node, level: SliceLevel) -> void:
 	lv.using_pad = false
 	_snaps = "snap" in OS.get_cmdline_user_args()
 	t.get_viewport().disable_3d = _snaps
+	if _snaps and "scenes" in OS.get_cmdline_user_args():
+		t.get_tree().process_frame.connect(_see_scenes)
 	DirAccess.make_dir_recursive_absolute("res://shots/streets")
 	var only := ""
 	for a in OS.get_cmdline_user_args():
