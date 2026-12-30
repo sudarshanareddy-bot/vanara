@@ -120,6 +120,6 @@ func _drape(at: Vector3) -> void:
 
 
 func fade() -> void:
-	var tw := create_tween()
+	var tw := create_tween().set_ignore_time_scale() # gone at once, also while a parry holds time still
 	tw.tween_method(func(v): mat.set_shader_parameter("shown", v), 1.0, 0.0, 0.18)
 	tw.tween_callback(queue_free)

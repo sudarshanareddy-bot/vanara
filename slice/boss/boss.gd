@@ -130,7 +130,7 @@ func _carry(dt: float, _before: Vector3) -> void:
 				skel.add_child(on)
 				streaks.append(SliceStreak.behind(on, 0.0, 0.26 / maxf(on.global_basis.get_scale().y, 0.001) * tall() / 1.8))
 	plant.stands = state in STANDS and lift <= 0.05
-	var near := state in ["windup", "raise", "stomp", "scoop"] and st_t > wind - 0.2 or state in ["strike", "exposed"] and st_t < 0.12 and move_name in ["swing", "step", "slam"]
+	var near := state in ["windup", "raise", "stomp", "scoop"] and st_t > wind - 0.2 or state in ["strike", "exposed"] and st_t >= 0.0 and st_t < 0.12 and move_name in ["swing", "step", "slam"]
 	for s in streaks:
 		s.on = near and visible
 	if state in ["chase", "rush"] and visible and dt > 0.0:
@@ -342,6 +342,9 @@ func turned_aside(clean: bool, _from: Vector3) -> void:
 	strain += 24.0 if clean else 14.0
 	_flare(0.0)
 	_clear_marks()
+	for s in streaks: # the blow is stopped, so nothing of it hangs in the air
+		s.on = false
+		s._rows.clear()
 	play_action("Hit_Chest", 1.3, 0.04)
 	_set_state("strike")
 	st_t = -0.12 # a breath longer until the next one

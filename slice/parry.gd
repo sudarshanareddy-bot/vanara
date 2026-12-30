@@ -247,10 +247,11 @@ func _clash(d: SliceDemon) -> void:
 	var near := at + (lv.cam.global_position - at).normalized() * 0.5
 	var side := to.normalized().cross(Vector3.UP)
 	var b := SliceBits.of(lv)
-	b.star(near, 0.75 if clean else 0.5, Color(2.8, 1.5, 0.35), 0.07) # gold, small and gone at once: the clash itself must be seen
+	var big := clampf(d.tall() / 1.9, 1.0, 1.7) # a great blow stopped throws more
+	b.star(near, (0.75 if clean else 0.5) * big, Color(2.8, 1.5, 0.35), 0.07) # gold, small and gone at once: the clash itself must be seen
 	for s in [-1.0, 1.0]: # sparks spray to both sides, as off a grindstone
-		b.throw("glow", 34 if clean else 18, at, {"dir": (side * s + Vector3.UP * 0.55).normalized(), "spread": 34.0, "speed": [3.5, 13.0 if clean else 9.0], "fall": 15.0, "drag": 2.2,
-			"life": [0.25, 0.65], "size": [0.05, 0.1], "long": 1.5, "colours": [Color(3.0, 1.7, 0.45), Color(2.6, 0.95, 0.15), Color(3.2, 2.6, 1.4)]})
+		b.throw("glow", int((34 if clean else 18) * big), at, {"dir": (side * s + Vector3.UP * 0.55).normalized(), "spread": 34.0, "speed": [3.5 * big, (13.0 if clean else 9.0) * big], "fall": 15.0, "drag": 2.2,
+			"life": [0.25, 0.65], "size": [0.05 * big, 0.1 * big], "long": 1.5, "colours": [Color(3.0, 1.7, 0.45), Color(2.6, 0.95, 0.15), Color(3.2, 2.6, 1.4)]})
 	SliceFx.burst(lv, h.global_position + Vector3(0, 0.1, 0), "dust", Vector3.UP, 0.7)
 	lv.hitstop(0.15 if clean else 0.09)
 	lv.slow_motion(0.42 if clean else 0.2, 0.35 if clean else 0.55)
