@@ -5,7 +5,7 @@ mkdir -p "$2"
 while IFS='|' read -r n title lufs air; do
   [ -f "$1/$n.wav" ] || continue
   eq="treble=g=$air:f=1800"
-  i=$(ffmpeg -nostats -hide_banner -i "$1/$n.wav" -af "$eq,ebur128" -f null - 2>&1 | awk '/^ +I:/{v=$2} END{print v}')
+  i=$(ffmpeg -nostats -hide_banner -i "$1/$n.wav" -af "$eq,ebur128" -f null - 2>&1 < /dev/null | awk '/^ +I:/{v=$2} END{print v}')
   g=$(python3 -c "print($lufs-($i))")
   ffmpeg -v error -y -i "$1/$n.wav" -af "$eq,volume=${g}dB,alimiter=limit=0.89:level=false" -b:a 192k "$2/$title.mp3" < /dev/null
   echo "$title: $(ffmpeg -nostats -hide_banner -i "$2/$title.mp3" -af ebur128=peak=true -f null - 2>&1 < /dev/null | grep -E '^ +(I|Peak):' | tr -s ' ' | tr '\n' ' ') $(ffprobe -v error -show_entries format=duration -of csv=p=0 "$2/$title.mp3")s"
