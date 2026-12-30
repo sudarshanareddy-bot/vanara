@@ -744,7 +744,7 @@ func _show(what: String, v: float) -> void:
 				action_left = 0.5
 			land_lock = 0.32
 			var power := clampf(0.9 + v * 0.09, 1.0, 2.0)
-			level.hero_strike(self, {"shape": "slam", "dive": true, "dmg": 24.0 + minf(v, 14.0) * 2.2, "range": 2.6 + power * 0.9, "power": 1.8, "poise": 20.0 + v * 2.0, "effect": "down"})
+			level.hero_strike(self, {"shape": "slam", "dive": true, "dmg": (24.0 + minf(v, 14.0) * 2.2) * (1.0 + level.devotion.value("dive")), "range": 2.6 + power * 0.9, "power": 1.8, "poise": 20.0 + v * 2.0, "effect": "down"})
 			if level.devotion.has("thunder") and _thunder_t <= Time.get_ticks_msec():
 				_thunder_t = Time.get_ticks_msec() + 5000
 				level.gifts.thunder(position)

@@ -53,7 +53,7 @@ func setup(level: SliceLevel) -> void:
 
 ## The areas of a level, with what each leaves out. A stage gets the numbers of its kind.
 static func all_of(plan: SlicePlan) -> Array:
-	return plan.d.views.map(func(v): return SlicePlan.filled(SlicePlan.filled(v, LOOKS[v.look]) if v.get("look", "") in ["stage", "wall"] else v, FIRST))
+	return plan.d.views.map(func(v): return SlicePlan.filled(SlicePlan.filled(v, LOOKS[v.look]) if v.get("look", "") in ["stage", "wall", "behind"] else v, FIRST))
 
 
 ## Does this place lie between a stage and its camera? Nothing tall grows there.
@@ -115,10 +115,14 @@ func _pick() -> Dictionary:
 	if lv.arena.up() or lv.in_scene():
 		return {}
 	var p := lv.hero.position
+	if not now.is_empty() and not _high_enough(now, p):
+		return {}
 	if not now.is_empty() and inside(now, p, EDGE if _fresh > SURE else WELL):
 		return now
 	for v in list:
 		if not v.when.is_empty() and not lv.story.holds(v.when):
+			continue
+		if not _high_enough(v, p):
 			continue
 		if v.look == "stage" and not _by_hand and now.is_empty() and float(v.half[0]) - absf((p - Vector3(v.at[0], 0, v.at[1])).dot(right_of(v))) > float(v.ends) + DEEP:
 			continue # one comes onto a stage from its left or its right end, never through the picture
@@ -128,6 +132,11 @@ func _pick() -> Dictionary:
 		elif _within(v, p, DEEP if _fresh > SURE else WELL):
 			return v
 	return {}
+
+
+## "between": [low, high]: only while his feet are so high above the plain. On top of a wall he has climbed it lets him go.
+func _high_enough(v: Dictionary, p: Vector3) -> bool:
+	return not v.has("between") or p.y > float(v.between[0]) and (p.y < float(v.between[1]) or not lv.hero.mover.grounded())
 
 
 ## Is he well inside, or in the middle of an area too narrow for that?

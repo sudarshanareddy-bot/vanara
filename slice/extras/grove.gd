@@ -31,9 +31,16 @@ func _stand(q: Array) -> void:
 	var sc: float = float(q[3]) / e.h
 	var turn := deg_to_rad(q[4] if q.size() > 4 else fposmod(q[1] * 37.0 + q[2] * 91.0, 360.0))
 	var foot: Vector3 = (e.off as Transform3D) * Vector3(wood[0][0], 0, wood[0][2])
-	var at := lv.ground([q[1], q[2]]) - Vector3(0, 0.25, 0)
+	var at := lv.ground([q[1], q[2]])
+	for a in 6: # on a slope its lowest root is in the earth too
+		at.y = minf(at.y, lv.height_at(at.x + cos(a * TAU / 6) * 0.9, at.z + sin(a * TAU / 6) * 0.9))
+	at.y -= 0.2
 	var basis_ := Basis(Vector3.UP, turn).scaled(Vector3.ONE * sc)
-	var stand := Transform3D(basis_, at - basis_ * Vector3(foot.x, 0, foot.z))
+	var low := 0.0 # some models begin a little over their own middle
+	for part in e.parts:
+		if part[0].get_aabb().size.y > 1.0:
+			low = maxf(low, ((part[1] as Transform3D) * (part[0] as Mesh).get_aabb()).position.y) if part == e.parts[0] else minf(low, maxf(0.0, ((part[1] as Transform3D) * (part[0] as Mesh).get_aabb()).position.y))
+	var stand := Transform3D(basis_, at - basis_ * Vector3(foot.x, low, foot.z))
 	var n := Node3D.new() # turns about its foot
 	n.position = at
 	add_child(n)

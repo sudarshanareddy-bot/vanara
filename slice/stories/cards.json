@@ -72,7 +72,8 @@
 		"shukafree",
 		"armlets",
 		"kingangada",
-		"sushena"
+		"sushena",
+		"chyavana"
 	],
 	"cards": {
 		"vanaras": {
@@ -650,6 +651,14 @@
 			"picture": "grove",
 			"view": [0.5, 0.5, 0.6],
 			"text": "Sushena, father of Queen Tara, is the healer of the vanara host. When Lakshmana lies as if dead on the field of Lanka, it is Sushena who feels that life has not left him, and who names the herbs that Hanuman must bring from the northern mountain.\n\nNeem, turmeric, honey and the sap of the banyan are still used in Ayurveda, India's old science of life."
+		},
+		"chyavana": {
+			"title": "The Old Man Made Young",
+			"tag": "Later tradition",
+			"where": "Rigveda 1.116 and Mahabharata, Vana Parva",
+			"picture": "kishkindha",
+			"view": [0.5, 0.5, 0.6],
+			"text": "The Ashvins are the healers of the gods, twins who ride out before the dawn. The oldest hymns of India thank them for making the old sage Chyavana young again.\n\nThe Mahabharata tells the story whole: his young wife Sukanya had to tell her husband from the twins, for when they rose from the lake all three looked the same."
 		}
 	}
 }

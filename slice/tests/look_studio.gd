@@ -4,8 +4,12 @@ extends Node3D
 ## Saved as shots/studio/<show>_<shot>.jpg. A man-sized post stands in every picture.
 
 const EYES := { # eye, target
-	"water": {"play": [Vector3(-5, 9.5, 14.0), Vector3(0, 0.6, 5.5)], "fall": [Vector3(-3.5, 3.0, 11.0), Vector3(0, 4.0, 0)], "low": [Vector3(-6, 2.0, 21.0), Vector3(2, 1.5, 4)], "bowls": [Vector3(-13, 6.5, 13.0), Vector3(-9, 0.5, 6.5)]},
+	"water": {"play": [Vector3(-5, 9.5, 14.0), Vector3(0, 0.6, 5.5)], "fall": [Vector3(-3.5, 3.0, 11.0), Vector3(0, 4.0, 0)], "side": [Vector3(6.5, 3.0, 3.6), Vector3(0, 4.0, 0.5)], "foot": [Vector3(-3.0, 2.6, 6.5), Vector3(0, 0.8, 0.8)], "low": [Vector3(-6, 2.0, 21.0), Vector3(2, 1.5, 4)], "bowls": [Vector3(-13, 6.5, 13.0), Vector3(-9, 0.5, 6.5)]},
 	"hall": {"play": [Vector3(-9, 11, -13), Vector3(0, 2.5, 0)], "near": [Vector3(-3.5, 2.2, -9), Vector3(-1, 3.2, -4)], "wall": [Vector3(9.5, 3.4, -8.5), Vector3(12, 2.0, -2)], "side": [Vector3(0, 4.5, -21), Vector3(2, 3.6, 0)]},
+	"tower": {"play": [Vector3(-4, 11, -30), Vector3(0, 12.5, 0)], "near": [Vector3(-6, 7.6, -7.5), Vector3(1, 8.6, 1)], "door": [Vector3(-5, 2.2, -9), Vector3(1, 3.2, 1)]},
+	"well": {"play": [Vector3(0, 11, -32), Vector3(0, 10.5, 0)], "near": [Vector3(-3, 5.2, -9), Vector3(-7, 4.4, 3)], "low": [Vector3(4, 2.0, -9), Vector3(6, 4.5, 3)]},
+	"town": {"play": [Vector3(-11, 5.5, -16), Vector3(-2, 3.4, 0)], "palace": [Vector3(40, 5, -26), Vector3(40, 6, 0)], "ghat": [Vector3(-26, 3.5, -16), Vector3(-24, -0.4, -2)]},
+	"rock": {"play": [Vector3(-7, 6, -17), Vector3(0, 4.6, 0)], "things": [Vector3(14, 3.5, -10), Vector3(14, 1.3, -1)]},
 	"pieces": {"play": [Vector3(0, 9, -13), Vector3(0, 0.8, 1)], "near": [Vector3(-6.5, 3.2, -8), Vector3(-4, 1.2, -1.5)], "right": [Vector3(5.0, 3.5, -9), Vector3(6, 1.3, 0)], "blocks": [Vector3(4, 6, 1), Vector3(-1, 1.5, 11)]},
 }
 var rock: ShaderMaterial
@@ -65,7 +69,7 @@ func _ready() -> void:
 			await RenderingServer.frame_post_draw
 		RenderingServer.render_loop_enabled = false
 		get_viewport().get_texture().get_image().save_jpg("res://shots/studio/%s_%s.jpg" % [show, k], 0.92)
-		print("shot ", k, " tris ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
+		print("shot ", k, " at ", Time.get_ticks_msec(), " ", " tris ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
 	get_tree().quit()
 
 
@@ -127,7 +131,8 @@ func _man(at: Vector3) -> void:
 
 
 func _height(x: float, z: float) -> float:
-	var y := 9.0 * smoothstep(1.4, -1.0, z + 1.4 * noise.get_noise_2d(x * 9.0, 3.0)) # the cliff
+	var y := 9.0 * smoothstep(0.7, -0.5, z + 1.4 * noise.get_noise_2d(x * 9.0, 3.0) * smoothstep(1.5, 4.0, absf(x))) # the cliff
+	y -= 0.9 * smoothstep(2.2, 1.3, absf(x)) * smoothstep(1.5, 0.0, z)
 	y += 0.7 * noise.get_noise_2d(x * 14.0, z * 14.0) * smoothstep(0.0, 3.0, z + 4.0) + 1.2 * noise.get_noise_3d(x * 7.0, y * 12.0, z * 7.0)
 	var bed := absf(x + 1.2 * sin(z * 0.35) - 0.4)
 	y -= 0.9 * smoothstep(2.6, 0.9, bed) * smoothstep(0.5, 2.0, z)
@@ -140,7 +145,7 @@ func _water() -> void:
 	var river := PlaneMesh.new()
 	river.size = Vector2(60, 60)
 	SliceWater._show(self, river, SliceWater.mat("river.gdshader", "river"), Vector3(0, -0.95, 32))
-	var f := SliceWater.fall(Vector3(0, 8.9, 1.0), Vector3(0, 0, 1), 9.3, 3.2)
+	var f := SliceWater.fall(Vector3(0, 8.0, -0.3), Vector3(0, 0, 1), 7.6, 3.2)
 	add_child(f)
 	var pts := PackedVector3Array()
 	for i in 40:
@@ -155,7 +160,8 @@ func _water() -> void:
 		b.position = q[0] + Vector3(0, _height(q[0].x, q[0].z), 0)
 		b.level = q[2]
 		add_child(b)
-	_man(Vector3(3.5, _height(3.5, 6), 6))
+	if not "clean" in OS.get_cmdline_user_args():
+		_man(Vector3(3.5, _height(3.5, 6), 6))
 	_man(Vector3(-9, _height(-9, 5), 5))
 
 
@@ -169,11 +175,50 @@ func _hall() -> void:
 	_man(Vector3(10, 0, -4.2))
 
 
+func _tower() -> void:
+	_land(func(_x: float, _z: float) -> float: return 0.0, 24.0, rock)
+	_ornate("tower_front", Vector3.ZERO)
+	_man(Vector3(-4.6, 0, -2.5))
+
+
+func _well() -> void:
+	_land(func(x: float, z: float) -> float: return 19.18 if absf(x) > 13.0 or z > 3.8 else -0.3, 20.0, rock)
+	_ornate("stepwell", Vector3.ZERO)
+	_man(Vector3(-8, 3.2, 0))
+
+
+func _town() -> void:
+	_ornate("town_house", Vector3(-9, 0, 0))
+	_ornate("town_house", Vector3(0, 0, 0), {"seed": 2, "floors": 3})
+	_ornate("town_house", Vector3(9.5, 0, 0), {"seed": 3, "wide": 10.0})
+	_ornate("rail", Vector3(-2, 0, -7))
+	_ornate("stair", Vector3(4, 0, -5))
+	_ornate("palace_front", Vector3(40, 0, 0))
+	_ornate("ghat", Vector3(-28, 0, 0))
+	_ornate("ghat", Vector3(-20, 0, 0))
+	_ornate("river_pavilion", Vector3(-22, 0, 2.4))
+	var g := PlaneMesh.new()
+	g.size = Vector2(110, 40)
+	SliceWater._show(self, g, SliceOrnate.stone("granite"), Vector3(40, -0.01, 12))
+	SliceWater._show(self, g, SliceWater.mat("river.gdshader", "river"), Vector3(-60, -2.1, -14))
+	_man(Vector3(-4, 0, -5.5))
+
+
+func _rock() -> void:
+	_land(func(_x: float, z: float) -> float: return 0.0 if z < 0.4 else 11.0, 24.0, rock)
+	_ornate("rock_front", Vector3.ZERO)
+	for i in 6:
+		_ornate("statue", Vector3(11 + i * 1.8, 0, -1), {"high": 3.2, "who": SliceOrnateFronts.FIGURES[i]})
+	_ornate("lotus_open", Vector3(11, 0, -4))
+	_ornate("lotus_bud", Vector3(14, 0, -4))
+
+
 func _ornate(kind: String, at: Vector3, more := {}) -> void:
 	var t0 := Time.get_ticks_msec()
 	var c := SliceOrnate.cut(kind, more)
 	var n := SliceWater._show(self, c.mesh(), SliceOrnate.stone(more.get("stone", SliceOrnate.KINDS[kind].stone)), at)
 	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	SliceOrnate.figures(n, c, SliceOrnate.stone(more.get("stone", SliceOrnate.KINDS[kind].stone)))
 	print("cut ", kind, " triangles ", c.pos.size() / 3, " in ", Time.get_ticks_msec() - t0, " ms")
 
 
