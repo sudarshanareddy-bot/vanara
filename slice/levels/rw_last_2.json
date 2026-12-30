@@ -25,7 +25,12 @@
 		[-4.8, 40.2, -6.8, 40.2, 2.1],
 		[0, 46, 0, 46, 13.0]
 	],
-	"sky": {"time": "morning", "weather": "clear", "changes": []},
+	"sky": {
+		"time": "morning",
+		"weather": "clear",
+		"changes": [{"after": "stand", "time": "dusk", "weather": "clouds"}, {"after": "boss", "time": "dusk", "weather": "clear"}],
+		"own": {"warm": 0.35, "wither": 0.75, "mist": 0.18}
+	},
 	"tasks": [
 		{
 			"type": "scene",
@@ -973,11 +978,34 @@
 		{"id": "back", "name": "At Rama's Back", "at": [7, 29], "wake": [5.0, 29.2]},
 		{"id": "after", "name": "Where the Mask Lies", "at": [-9, 37], "wake": [-7.0, 37.2]}
 	],
-	"buildings": [["split_gate", -10.6, 73.6, 2.36, 1.1], ["round_ruin", 21.9, 29.7, 0.6, 0.8]],
+	"buildings": [["terrace_ruin", -12.7, 72.9, 2.36, 1.0], ["terrace_ruin", 17.0, 23.4, 0.6, 0.8]],
 	"camps": [],
 	"places": [{"id": "start", "name": "The start", "what": "The next morning, on the field before Lanka."}],
 	"grown": {"ashvins": 3, "indra": 3, "vayu": 3, "varuna": 3, "surya": 3, "agni": 3, "ocean": 3, "garuda": 3, "vishvakarma": 3},
 	"mounts": [{"at": [28.3, 55.9], "wide": 15, "high": 5.0, "flat": 8.5, "step": 0, "to": [9.9, 74.3]}],
+	"extras": [
+		{"do": "breath", "id": "after_ten", "at": [0, 46], "when": ["done:face"]},
+		{
+			"do": "battlefield",
+			"id": "war",
+			"at": [2, 34],
+			"far": 44.0,
+			"tall": 20,
+			"low": 70,
+			"bare": [
+				[0, 0, 7],
+				[2, 10, 4],
+				[4, 20, 8],
+				[2, 31, 4],
+				[0, 38, 5],
+				[0, 46, 17.5],
+				[27.6, 56.6, 9],
+				[21.9, 62.3, 9],
+				[16.3, 67.9, 9],
+				[10.6, 73.6, 9]
+			]
+		}
+	],
 	"mix": false,
 	"boss": {
 		"file": "tenfaced",
@@ -999,15 +1027,15 @@
 		["black_banner", 16.0, -0.3, 345],
 		["arrows", 5.0, 16.4, 112],
 		["wreck", -5.9, 10.4, 327],
-		["fire", 12.9, 20.8, 351],
-		["banner", -21.4, 48.1, 279],
-		["arrows", 1.6, 32.5, 125],
-		["arrows", -0.9, 21.7, 114],
-		["chariot", -4.2, 25.1, 195],
-		["black_banner", 7.6, 22.1, 314],
-		["arrows", 13.0, -6.2, 196],
-		["wreck", -4.9, 19.2, 277],
-		["fire", -0.8, 15.5, 215]
+		["fire", -3.9, 16.7, 301],
+		["banner", -0.9, 21.7, 114],
+		["arrows", -1.5, 42.6, 13],
+		["arrows", -12.7, -5.7, 348],
+		["chariot", 8.6, 24.7, 0],
+		["black_banner", -1.0, -11.6, 149],
+		["arrows", 0.8, 3.7, 340],
+		["wreck", -4.2, 25.1, 195],
+		["fire", 13.0, -6.2, 196]
 	],
 	"country": {
 		"hills": 1,

@@ -32,6 +32,10 @@ const TALK := [[0.3, "angada", "No. I didn't.", 2.4], [3.0, "", "I'd still be al
 
 func prepare(p: Dictionary, a: SliceArena, from_stage := 0) -> void:
 	super(p, a, from_stage)
+	for m in meshes: # smoke and use have taken the shine from him
+		for i in m.get_surface_override_material_count():
+			if m.get_surface_override_material(i) is ShaderMaterial:
+				m.get_surface_override_material(i).set_shader_parameter("dull", 0.8)
 	for q in p.get("pools", []):
 		var spot: Vector3 = arena.centre + Vector3(q[0], 0, q[1])
 		_open_ground("pool", spot, q[2])

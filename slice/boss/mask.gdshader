@@ -52,7 +52,7 @@ void fragment() {
 	float crack = dead * step(0.001, abs(hash(cell) - hash(next)));
 	float deep = smoothstep(0.55, 0.12, p.z) * 0.55; // what lies further back is blacker
 	float gilt = smoothstep(0.55, 0.95, h) * smoothstep(0.42, 0.62, wear) * smoothstep(0.30, 0.55, p.z) * 0.62 * (1.0 - dead);
-	vec3 body = paint * (0.55 + 0.6 * grain) * mix(0.22, 1.0, h) * (1.0 - deep);
+	vec3 body = paint * (1.25 + 1.2 * grain) * mix(0.18, 1.0, h) * (1.0 - deep);
 	body = mix(body, vec3(0.36, 0.19, 0.045) * (0.7 + 0.5 * grain), gilt);
 	vec3 off = vec3(dot(paint, vec3(0.3, 0.6, 0.1))) * 0.16 * mix(0.4, 1.0, h) + 0.006;
 	ALBEDO = mix(mix(body, paint * 0.05, eye * (1.0 - lit)), off, dead) * (1.0 - 0.9 * crack);

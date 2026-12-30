@@ -76,5 +76,7 @@ for a, b in zip([(0, 82)] + way, way):  # low behind him, all the way
 d = json.load(open(os.path.join(SCENES, "ch10_what_he_tells.json")))
 L.d["epilogue"] = {"at": [TENT[0], TENT[1]], "turn": 0, "cast": d["cast"], "shots": d["shots"]}
 L.ending("Bring It to an End", "", quiet=True)
-L.temples((1, "hero_stone", 1.1), (2, "split_gate"))
+L.temples((1, "hero_stone", 1.1), (2, "terrace_ruin", 0.9))
+L.extra("breath", "after_twelve", GATE, when=["done:gate_fight"])  # twelve, and then the general at once
+L.extra("battlefield", "war", (1, 52), far=46.0, tall=12, low=64, bare=[[0, 0, 11], [HILL[0], HILL[1], 12], [0, 82, 15], [0, 104, 8]] + [[x, z, 4.6] for x, z in [(0, 70), (-1.5, 65), (-3, 60), (0, 52), (3, 44), (5, 33), (7, 22), (3.5, 11)]])
 L.done()
