@@ -22,6 +22,8 @@ extends SliceDemon
 
 const LOCK := 0.24 ## seconds before a blow lands when he stops turning
 
+signal knelt ## beaten, on his knees
+
 var plan := {}
 var stage := 0
 var arena: SliceArena
@@ -214,6 +216,11 @@ func _choose(dist: float) -> String:
 	return id if id != "" or _lost_for < 1.4 else _pick(dist, true)
 
 
+## Whether he can do this at all as things stand (arts.gd).
+func _can(_m: Dictionary) -> bool:
+	return true
+
+
 func _pick(dist: float, again: bool) -> String:
 	var s: Dictionary = plan.stages[stage]
 	var best := ""
@@ -222,7 +229,7 @@ func _pick(dist: float, again: bool) -> String:
 	var out_of_reach := aloft_t > 1.6
 	for id: String in s.moves:
 		var m: Dictionary = plan.moves[id]
-		if _clock_t < ready_at.get(id, 0.0) or dist < m.near and not out_of_reach or dist > m.far:
+		if not _can(m) or _clock_t < ready_at.get(id, 0.0) or dist < m.near and not out_of_reach or dist > m.far:
 			continue
 		if not again and _recent.size() > 1 and _recent[-1] == id and _recent[-2] == id:
 			continue
@@ -484,7 +491,12 @@ func _on_raise(dt: float, _to: Vector3, _dist: float) -> void:
 		var gap: Vector3 = level.hero.position - target_pos
 		if Vector2(gap.x, gap.z).length() < move.radius and gap.y < 0.9:
 			_hit_hero(move.dmg, target_pos, 13.0)
-		open_up(move.open, "stuck")
+		_slam_lands()
+
+
+## His weapon is in the ground.
+func _slam_lands() -> void:
+	open_up(move.open, "stuck")
 
 
 # ------------------------------------------------------------------ shove: he will not stand and be beaten
@@ -735,6 +747,7 @@ func _on_turn(dt: float, _to: Vector3, _dist: float) -> void:
 
 func _to_his_knees() -> void:
 	hp = 1.0
+	knelt.emit()
 	level.hud.words_low(true)
 	stop_action()
 	anim.speed_scale = 1.0
