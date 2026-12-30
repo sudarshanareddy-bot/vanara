@@ -150,7 +150,7 @@ func tick(dt: float) -> float:
 	# over a wall: flying there would tilt the picture fast and stone would hide him on the way. A calm camera closes
 	# for a moment instead (docs/MAKING-LEVELS.md, "A calm camera", rule 5).
 	var drops: bool = not _ys.is_empty() and lv.hero.position.y < _ys[0] - 2.5 # in under half a second: over an edge, not down a slope
-	if SliceViews.calm and wide > 0.35 and (drops or not _high and _span > FAR) and lv.hud.fade.color.a < 0.05:
+	if SliceViews.calm and wide > 0.12 and (drops or not _high and _span > FAR) and lv.hud.fade.color.a < 0.05:
 		_dip = SliceViews.DIP
 		lv.hud.fade_to(1.0, SliceViews.DIP)
 		return smoothstep(0.0, 1.0, wide)
