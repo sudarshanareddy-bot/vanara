@@ -26,6 +26,8 @@ var perch: SliceWorld.Perch ## what he sits on, or null
 var slick := false ## bare rock that breaks off in his hand: he cannot even hold on (tied is set too)
 var slipped := 0.0 ## seconds since it last did so, counted down from 0.3
 var no_double := false ## this place gives him one jump only (limits.gd),
+var no_climb := false ## no wall and no cliff is climbed here (limits.gd "climb"; hero.gd makes `tied` of it)
+var no_haul := false ## and here he does not pull himself up on an edge either ("ledges"): a puzzle's floors are not reached from outside
 var no_trees := false ## or no leap into a tree
 var refused := "" ## the move he has just tried in vain: double, trees, climb
 var tied := false ## a camera area holds the picture: no cliff and no wall is climbed, only ledges and perches
@@ -612,6 +614,9 @@ func _take_hold(hit: Dictionary, stick: Vector3, at := Vector3.INF) -> bool:
 	_box = b
 	_n = hit.n
 	if b.y1 - pos.y < 1.25:
+		if no_haul:
+			refused = "climb"
+			return false
 		var top := Vector3(pos.x, b.y1, pos.z) - _n * 0.75
 		var above := world.over_head(top, 1.7, b)
 		if above:
@@ -629,6 +634,9 @@ func _take_hold(hit: Dictionary, stick: Vector3, at := Vector3.INF) -> bool:
 ## reaches over the moulding and takes hold of that wall.
 func _past_the_foot(wall: SliceWorld.Box, stick: Vector3) -> bool:
 	if wall.seat or wall.y1 - pos.y < 1.25 or wall.y0 - pos.y > 1.6:
+		return false
+	if tied: # where no wall is climbed, this one is not either
+		refused = "climb"
 		return false
 	var q := wall.local(pos).abs() - wall.h
 	if maxf(q.x, q.y) > HOLD + 0.6 or not _round_the_eave(wall):

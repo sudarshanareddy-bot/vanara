@@ -244,7 +244,7 @@ func put(on: Node3D, far := 130.0) -> Array[MeshInstance3D]:
 		s.generate_normals()
 		var n := MeshInstance3D.new()
 		n.mesh = s.commit()
-		n.material_override = stuff(what)
+		n.material_override = SliceVeil.through(stuff(what))
 		n.visibility_range_end = far
 		if what == "glow":
 			n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
