@@ -25,7 +25,8 @@ for x, z, r in (A + (13,), B + (13,), C + (13,)):
 L.d["land_look"] = {"paved": 1.0, "grass": 0.75}
 
 # ------------------------------------------------ cameras
-L.view("behind", (0, 58), (7.5, 56), yaw=0, shows=20, tilt=15)
+# One direction for the whole valley, the usual one: road and courts differ only in height. The road's strip reaches the courts, so the picture goes straight from one to the other.
+L.view("behind", (0, 58), (15, 56), yaw=45, lies=0, shows=20, tilt=15)
 for m in (A, B, C):
     L.view("above", m, (21, 14.5), yaw=45, tilt=57, shows=41, cut=False, line=False, secs=1.4)
 

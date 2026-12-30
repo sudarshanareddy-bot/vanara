@@ -12,6 +12,8 @@ const CAM_WING := 24.0
 const CAM_PITCH := 49.0
 const CAM_BOSS := 42.0
 const CAM_SURVEY := 44.0 ## before a camp that has not noticed him
+const CALM_TILT := 32.0 ## degrees a second the usual camera tilts at most with "Calm camera" on
+const CALM_AIM := 34.0 ## and the picture as a whole, whatever moves the camera: a hill it must rise over, a leap off a lookout
 const CAM_DIST := 12.1 ## 15% farther back than before v0.24
 ## The player's own camera distance (Settings, Picture): 1 = the usual one. The angle stays the same.
 const CAM_NEAR := 0.7
@@ -2446,7 +2448,10 @@ func _tick_camera(dt: float) -> void:
 	_over_a_fight(dt, focus)
 	if _beneath.x > 0.0:
 		want = _beneath.x
+	var pitch_was := cam_pitch
 	cam_pitch = lerpf(cam_pitch, want, clampf(dt * ((40.0 if world.in_stone(cam.global_position) else 14.0) if want > cam_pitch else 3.0), 0, 1))
+	if SliceViews.calm and not world.in_stone(cam.global_position): # a calm camera never tilts with a jerk, not even for a cliff
+		cam_pitch = clampf(cam_pitch, pitch_was - CALM_TILT * dt, pitch_was + CALM_TILT * dt)
 	# under a bough near the ground the camera ducks beneath the leaves
 	# and it goes down with him when he drops on somebody: from above a crown hides them both
 	var over := _drop_spot(dt)
@@ -2471,7 +2476,7 @@ func _tick_camera(dt: float) -> void:
 	# step back a little when he is off the ground, to show where he can go
 	var high: float = focus.y - height_at(focus.x, focus.z)
 	var off: bool = hero.mover.on_climb() or high > 2.5
-	if _clock < _close_until:
+	if _clock < _close_until and not SliceViews.calm:
 		# leans in for a finisher or a silent kill
 		cam_dist = lerpf(cam_dist, 10.5 if stage in ["boss", "won"] else 7.2, clampf(dt / maxf(_pace_was, 0.03) * 6.0, 0, 1))
 	else:
@@ -2500,6 +2505,7 @@ func _tick_camera(dt: float) -> void:
 			_cam_pos.y = maxf(_cam_pos.y, height_at(_cam_pos.x + o.x, _cam_pos.z + o.y) + 1.2)
 	cam.global_position = _cam_pos + _kick
 	cam.look_at(_cam_focus + _kick + Vector3(0, 1.0 + wide * SliceLookouts.LIFT + mouth_view * 1.6, 0))
+	_calm_aim(dt, low)
 	# the leaves open wider where he stands on a bough or hangs from it
 	var aloft: bool = hero.mover.floor_kind in ["limb", "perch"] and hero.mover.grounded()
 	_room = lerpf(_room, 2.0 if ducks else (1.45 if aloft else (1.7 if hero.crouching else 1.5 if _in_a_fight() else 1.0)), clampf(dt * 5.0, 0, 1))
@@ -2512,6 +2518,21 @@ func _tick_camera(dt: float) -> void:
 	views.lean(cam, dt)
 	story.lean(cam)
 	_lean_shot(dt)
+
+
+var _aim_tilt := INF
+
+
+## With a calm camera he may slip from the middle of the picture for a moment; it follows him evenly instead of jerking
+## after him. The farther he slips, the quicker it follows, so that he never leaves it.
+func _calm_aim(dt: float, low: float) -> void:
+	var tilt := cam.rotation.x
+	var off := absf(tilt - _aim_tilt)
+	if not SliceViews.calm or arena.up() or _aim_tilt == INF or off > deg_to_rad(25.0): # set down somewhere else: at once
+		_aim_tilt = tilt
+		return
+	_aim_tilt = move_toward(_aim_tilt, tilt, maxf(deg_to_rad(lerpf(CALM_AIM, 200.0, low)), off * 3.5) * dt)
+	cam.rotation.x = _aim_tilt
 
 
 # ------------------------------------------------------------------ a camera of its own for a great moment
@@ -2557,10 +2578,38 @@ func cut_shot(from: Vector3, at: Vector3) -> void:
 	_shot_k = 1.0
 
 
+var _shot_way := 0 ## with a calm camera a shot of something far away is not flown to: 1 the picture closes, 2 it shows the shot, 3 it closes again
+var _shot_dip := 0.0
+
+
 func _lean_shot(dt: float) -> void:
 	_shot_new -= 1
 	var was := _shot_k
-	_shot_k = move_toward(_shot_k, 1.0 if _shot_new > 0 else 0.0, dt / maxf(Engine.time_scale, 0.1) * _shot_pace)
+	var real := dt / maxf(Engine.time_scale, 0.1)
+	var pace := _shot_pace
+	_shot_k = move_toward(_shot_k, 1.0 if _shot_new > 0 else 0.0, real * pace)
+	_shot_dip -= real
+	if _shot_way == 0 and was <= 0.0 and _shot_new > 0 and SliceViews.calm and not in_scene() and is_instance_valid(hud) and hud.has_method("fade_to") and _shot.origin.distance_to(cam.global_position) > 18.0:
+		_shot_way = 1
+		_shot_dip = SliceViews.DIP
+		hud.fade_to(1.0, SliceViews.DIP)
+	if _shot_way == 1:
+		_shot_k = 0.0
+		if _shot_dip <= 0.0:
+			_shot_way = 2
+			_shot_k = 1.0
+			was = 1.0
+			hud.fade_to(0.0, SliceViews.DIP * 1.6)
+	elif _shot_way == 2 and _shot_new <= 0:
+		_shot_way = 3
+		_shot_dip = SliceViews.DIP
+		hud.fade_to(1.0, SliceViews.DIP)
+	if _shot_way >= 2:
+		_shot_k = 1.0
+		if _shot_way == 3 and _shot_dip <= 0.0:
+			_shot_way = 0
+			_shot_k = 0.0
+			hud.fade_to(0.0, SliceViews.DIP * 1.6)
 	if _shot_k <= 0.0:
 		if was > 0.0:
 			cam.fov = 40.0
@@ -2614,7 +2663,7 @@ func kick(amount: float, feel := "quake") -> void:
 		SliceKeys.feel("quake", clampf(amount * 1.6, 0.25, 1.0))
 	elif feel != "" and feel != "quake":
 		SliceKeys.feel(feel)
-	if not shake_enabled:
+	if not shake_enabled or SliceViews.calm or amount < 0.2: # an ordinary blow never moves the picture
 		return
 	_kick += Vector3(randf_range(-1, 1), randf_range(-0.5, 0.5), randf_range(-1, 1)).normalized() * amount
 

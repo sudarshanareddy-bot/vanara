@@ -27,6 +27,10 @@ Reddy, 30 Dec, playing First Feel 3: "the night needs to be much darker and ther
 - Check `sky`: night may be dark now ("dark but never black"); "lightless" is left out like the caves (it failed before).
 - NOT MEASURED: speed on Reddy's card. Not seen: night in rain, the other night levels, a controller.
 
+## Calm camera (30 Dec, after First Feel 3; not in a build yet)
+- Reddy: the camera was nauseating. Every flight of the picture is now paced by its size and eased; big turns and far shots are a short cut through black; no shake on ordinary blows; setting "Calm camera" (on). The Hall of Two Doors keeps one direction on road and courts (9 turns became 1). Rules: MAKING-LEVELS.md "A calm camera"; check `camera:<level id>`; `tools/camera_plan.py`.
+- Mended: a side-view stage dragged Angada back when he was set down elsewhere while the picture closed (`views.gd hold`). My choice: in The Hall of Two Doors the gates and the second and third bar of the great door are told by words and sound; only the first bar is shown. About 10 black cuts became 4.
+
 ## 0.54.0 "First Feel 3", 30 December: everything from Reddy's second play
 - RUN: the hand-made run `Bound_Run` is out again, Angada runs with `Jog_Fwd` as in v0.51 (`hero.gd`). JUMP: arms nearly straight in the air (`forge.gd` AIR, AIR_FOLD).
 - **The remade characters of 30 December are in**: 69 bodies (clean jewellery that follows one bone, folded shoulder cloths, firm elbows, the bear in Jambavan's style) and both new bows, whose string now runs 17.5 cm behind the grip. Rama, Lakshmana and Rama as king keep the bodies of First Feel 3. Bharata, Trijata, the old rakshasa mother and a human child have bodies and cards (joined from 8t5gml). Everybody's movements were made again.

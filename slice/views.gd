@@ -22,12 +22,20 @@ const LOOKS := {
 }
 const EDGE := 1.0 ## so far past its edge an area still holds him,
 const DEEP := 1.5 ## and so far inside he must be before it takes him: on the border itself nothing changes
-const SURE := 1.5 ## seconds a change stands before the opposite one may follow, unless he is well past (WELL)
+const SURE := 4.0 ## seconds a change stands before the opposite one may follow, unless he is well past (WELL)
 const WELL := 3.0
 const ROOF := 5.0 ## what is higher than this above the ground is cut away in a picture from above
 
 const ROOM := 3.0 ## metres of picture beyond the area, above and below: he is seen whole at its edge
 const USUAL := 15.0 ## so far away the usual camera stands: haze is meant for that distance
+## A calm camera (docs/MAKING-LEVELS.md): a change of picture takes as long as its size asks for, eased at both ends.
+const TURN := 28.0 ## degrees a second it turns on average (half as much again at its fastest),
+const TILT := 20.0 ## tilts,
+const ZOOM := 0.45 ## and comes nearer or goes back (as a logarithm: 0.69 is twice as near)
+const BIG := 100.0 ## a turn of more degrees is not flown with "Calm camera" on: the picture closes and opens again
+const DIP := 0.22 ## seconds it takes to close
+
+static var calm := true ## the player's wish (settings, Comfort): slower flights, no shake, no leaning in
 
 var lv: SliceLevel
 var air := 1.0 ## share of the haze that is left (mood.gd): from far away one would see little else
@@ -44,6 +52,13 @@ var _near := 0.5
 var _mid := Vector3.INF
 var _want := 0.0
 var _pressed := Vector2.ZERO
+var _from := [] ## the picture a flight from one area to the next began with,
+var _fly := 1.0 ## how far that flight has come, 0 to 1,
+var _took := 1.0 ## and how many seconds it takes
+var _pace := 1.0 ## seconds for the flight from the usual picture into an area, or back
+var _dip := -1.0 ## seconds since the picture began to close for a big turn
+var dark := false ## it is closed, or opening again: what it does now nobody sees
+var _lit := 0.0
 
 
 func setup(level: SliceLevel) -> void:
@@ -87,9 +102,15 @@ func ahead() -> Vector3:
 	return Vector3(0.70710678, 0, 0.70710678).rotated(Vector3.UP, turn)
 
 
+## "lies": degrees the area itself is turned, when that is not the way its camera looks: a road that runs north, seen
+## in the usual direction. Then "half" is across and along that.
+static func _lie(v: Dictionary) -> Dictionary:
+	return {"yaw": v.lies} if v.has("lies") else v
+
+
 static func inside(v: Dictionary, p: Vector3, more := 0.0) -> bool:
 	var off := Vector3(p.x - v.at[0], 0, p.z - v.at[1])
-	return absf(off.dot(right_of(v))) < float(v.half[0]) + more and absf(off.dot(ahead_of(v))) < float(v.half[1]) + more
+	return absf(off.dot(right_of(_lie(v)))) < float(v.half[0]) + more and absf(off.dot(ahead_of(_lie(v)))) < float(v.half[1]) + more
 
 
 ## Is he kept on a line just now?
@@ -144,7 +165,7 @@ static func _within(v: Dictionary, p: Vector3, by: float) -> bool:
 	var off := Vector3(p.x - v.at[0], 0, p.z - v.at[1])
 	var a := float(v.half[0])
 	var b := float(v.half[1])
-	return absf(off.dot(right_of(v))) < a - minf(by, a * 0.35) and absf(off.dot(ahead_of(v))) < b - minf(by, b * 0.35)
+	return absf(off.dot(right_of(_lie(v)))) < a - minf(by, a * 0.35) and absf(off.dot(ahead_of(_lie(v)))) < b - minf(by, b * 0.35)
 
 
 ## No free climbing in a camera area, but where it says "climb": true.
@@ -155,6 +176,8 @@ func ties() -> bool:
 ## A stage is as deep as one line: he and whoever fights him there stand on it, so that what looks as if it met does meet.
 func hold(dt: float) -> void:
 	if now.is_empty() or now.look != "stage" or lv.hero.mounted:
+		return
+	if not inside(now, lv.hero.mover.pos, WELL): # he was set down somewhere else while the picture still closes over the stage: it may not drag him back
 		return
 	var way := ahead_of(now)
 	var mid := Vector3(now.at[0], 0, now.at[1])
@@ -272,6 +295,19 @@ static func _between(a: Array, b: Array, k: float) -> Array:
 	return [(a[0] as Vector3).lerp(b[0], k), lerp_angle(a[1], b[1], k), lerpf(a[2], b[2], k), lerpf(a[3], b[3], k)]
 
 
+## How long a change from one picture to another takes: no quicker than `secs`, and never faster than TURN, TILT and ZOOM.
+static func span(a: Array, b: Array, secs: float) -> float:
+	var turn := absf(rad_to_deg(angle_difference(a[1], b[1])))
+	var tilt := absf(rad_to_deg(b[2] - a[2]))
+	var zoom := absf(log(maxf(b[3], 0.5) / maxf(a[3], 0.5)))
+	return maxf(maxf(secs, turn / TURN), maxf(tilt / TILT, zoom / ZOOM)) * (1.25 if calm else 1.0)
+
+
+## Degrees between the directions of two areas; no area: the usual picture.
+static func turn_between(a: Dictionary, b: Dictionary) -> float:
+	return absf(rad_to_deg(angle_difference(deg_to_rad(float(a.get("yaw", 45.0))), deg_to_rad(float(b.get("yaw", 45.0))))))
+
+
 static func _stand(o: Array) -> Transform3D:
 	var flat := Vector3(sin(o[1]), 0, cos(o[1]))
 	var way: Vector3 = flat * cos(o[2]) + Vector3.DOWN * sin(o[2])
@@ -286,8 +322,31 @@ func lean(cam: Camera3D, dt: float) -> void:
 	var real := dt / maxf(Engine.time_scale, 0.1)
 	_fresh += real
 	var to := _pick()
-	if to.is_empty() != now.is_empty() or not is_same(to, now):
+	var differs := to.is_empty() != now.is_empty() or not to.is_empty() and not is_same(to, now)
+	var cut := false
+	_lit -= real
+	if _dip >= 0.0: # a big turn happens while the picture is closed
+		_dip += real
+		if _dip < DIP:
+			to = now
+			differs = false
+		else:
+			_dip = -1.0
+			_lit = DIP * 2.0
+			cut = true
+			lv.hud.fade_to(0.0, DIP * 1.6)
+	elif differs and calm and _k > 0.0 or differs and calm and not to.is_empty():
+		if turn_between(now, to) > BIG and is_instance_valid(lv.hud) and lv.hud.has_method("fade_to"):
+			_dip = 0.0
+			lv.hud.fade_to(1.0, DIP)
+			to = now
+			differs = false
+	dark = _dip >= 0.0 or _lit > 0.0
+	var usual := _orbit(cam.global_transform, cam.global_position - cam.global_basis.z * cam.global_position.distance_to(lv._cam_focus + Vector3.UP))
+	if differs:
 		_fresh = 0.0
+		if to.is_empty() and not _orb.is_empty():
+			_pace = span(_orb, usual, float(now.secs))
 		if not to.is_empty():
 			var along := lv.hero.vel.dot(right_of(to))
 			_drift = signf(along) if absf(along) > 0.5 else signf((Vector3(to.at[0], 0, to.at[1]) - lv.hero.position).dot(right_of(to)))
@@ -295,7 +354,8 @@ func lean(cam: Camera3D, dt: float) -> void:
 	_keys(real)
 	if not now.is_empty():
 		var fresh := _k <= 0.0
-		if not is_same(_shown, now):
+		var new := not is_same(_shown, now)
+		if new:
 			_shown = now
 			_mid = Vector3.INF
 		var on := lv.hero.global_position
@@ -304,11 +364,24 @@ func lean(cam: Camera3D, dt: float) -> void:
 			on = _mid
 		var p := picture(lv, now, on)
 		var want := _orbit(p.eye, p.mid, deg_to_rad(float(now.yaw)))
-		_orb = want if fresh or now.follow and _k >= 1.0 else _between(_orb, want, 1.0 - exp(-real * 5.0 / maxf(now.secs, 0.1)))
+		if new and fresh:
+			_pace = span(usual, want, float(now.secs))
+			_fly = 1.0
+		elif new: # from one area straight into the next: one flight, eased at both ends
+			_from = _orb
+			_fly = 0.0
+			_took = span(_from, want, float(now.secs))
+		if cut:
+			_k = 1.0
+			_fly = 1.0
+		_fly = move_toward(_fly, 1.0, real / maxf(_took, 0.05))
+		_orb = want if fresh or _fly >= 1.0 else _between(_from, want, smoothstep(0.0, 1.0, _fly))
 		_near = p.near
+	elif cut:
+		_k = 0.0
 	elif _k <= 0.0:
 		return
-	_k = move_toward(_k, 0.0 if now.is_empty() else 1.0, real / maxf(float(_shown.secs), 0.05))
+	_k = move_toward(_k, 0.0 if now.is_empty() else 1.0, real / maxf(_pace, 0.05))
 	_show_earth()
 	if _k <= 0.0:
 		_shown = {}
@@ -318,7 +391,6 @@ func lean(cam: Camera3D, dt: float) -> void:
 		return
 	var k := smoothstep(0.0, 1.0, _k)
 	air = lerpf(1.0, clampf(USUAL / maxf(_stand(_orb).origin.distance_to(lv.hero.global_position), 1.0), 0.2, 1.0), k)
-	var usual := _orbit(cam.global_transform, cam.global_position - cam.global_basis.z * cam.global_position.distance_to(lv._cam_focus + Vector3.UP))
 	cam.global_transform = _stand(_between(usual, _orb, k))
 	cam.global_position += lv._kick * k * 0.5
 	cam.fov = lerpf(40.0, FOV, k)
@@ -332,6 +404,8 @@ func snap() -> void:
 	_fresh = 9.0
 	air = 1.0
 	_k = 0.0
+	_fly = 1.0
+	_dip = -1.0
 	turn = 0.0
 	_want = 0.0
 	if lv.cam:
