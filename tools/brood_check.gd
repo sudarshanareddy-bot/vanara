@@ -32,10 +32,13 @@ func _init() -> void:
 		var sole := {}
 		for b in ["DEF-toe.L", "DEF-toe.R"]:
 			sole[b] = sk.get_bone_global_rest(sk.find_bone(b)).origin.y
-		for n in own.get_animation_list():
+		var names := Array(own.get_animation_list())
+		if c._m.has("row"): # his heads are in the way of the common blows too
+			names += Array(a.anim.get_animation_list()).filter(func(x: String) -> bool: return x.begins_with("Boss_") and not x in names)
+		for n: String in names:
 			if n.begins_with("Own_Fall"):
 				continue
-			var an := own.get_animation(n)
+			var an := a.anim.get_animation(n)
 			var rest: bool = SliceClear.REST.any(func(r: String) -> bool: return n.begins_with(r)) or n in ["Own_Ready", "Dizzy", "Fixing_Kneeling"]
 			var bad := {}
 			var say := func(what: String, much: float, t: float) -> void:
@@ -52,6 +55,7 @@ func _init() -> void:
 					q.now = now
 					q.inv = now.affine_inverse()
 					c._rings.append(q)
+				c._see_row(sk)
 				if live and not SliceClear.REST.any(func(r: String) -> bool: return n.begins_with(r)): # what the game does about it (slice/clear.gd)
 					var r := c._held(sk, "R")
 					c._arm(sk, "R", c._m.arm.get("R", 0.05), 0.0334)
@@ -68,6 +72,13 @@ func _init() -> void:
 				if low > 0.05 and not n in ["Jog_Fwd", "Sprint", "Boss_Lunge", "Notice"]:
 					say.call("both feet off the ground", low, t)
 				for s in ["R", "L"]:
+					if c._m.has("row"): # what still lies among the heads themselves
+						var e0 := sk.get_bone_global_pose(sk.find_bone("DEF-forearm." + s)).origin
+						var h0 := sk.get_bone_global_pose(sk.find_bone("DEF-hand." + s)).origin
+						for k in [0.2, 0.6, 1.0, 1.3]:
+							var l: Vector3 = c._wall_inv * e0.lerp(h0, k)
+							if (c._m.row.box as AABB).has_point(l):
+								say.call("arm " + s + " among his heads", minf(c._m.row.box.end.z - l.z, l.y - c._m.row.box.position.y), t)
 					var held := c._held(sk, s)
 					if not held.is_empty():
 						var x := sk.get_bone_global_pose(sk.find_bone("DEF-hand." + s)) * (held[0] as Node3D).transform
