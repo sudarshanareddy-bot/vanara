@@ -411,7 +411,7 @@ func apply_quality(q: int) -> void:
 	RenderingServer.directional_soft_shadow_filter_set_quality([RenderingServer.SHADOW_QUALITY_HARD, RenderingServer.SHADOW_QUALITY_SOFT_LOW, RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM][q])
 	RenderingServer.environment_set_volumetric_fog_volume_size(64 if q < 2 else 96, 48 if q < 2 else 64)
 	# firelight: how many fires throw shadows, how soft, and whether the flame's wandering moves them
-	SliceWeather.casters = [1, 3, 5][q]
+	SliceWeather.casters = [1, 3, 3][q] # High had 5: with five fires near, 60 fps fell to 46 on the RTX 2060
 	FlickerLight.sway = [0.0, 1.0, 1.0][q]
 	FlickerLight.soft = [0.0, 0.0, 0.22][q]
 	FlickerLight.cube = q >= 2
