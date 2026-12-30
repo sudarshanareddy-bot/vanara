@@ -45,12 +45,29 @@ void vertex() {
 	back = max((UV.y - 0.6) / 0.4, 0.0);
 }
 
+// Fish that swim by inside the wall: dark shapes, each in its own row.
+float fishes(vec2 p, float side) {
+	float row = floor(p.y / 0.95);
+	float r1 = fract(sin(row * 41.3 + side * 7.1) * 437.5);
+	float way = r1 > 0.5 ? 1.0 : -1.0;
+	float x = p.x * way - t * (0.5 + 0.7 * r1);
+	float cell = floor(x / 4.4);
+	float r2 = fract(sin(cell * 12.7 + row * 78.2 + side) * 4375.5);
+	float r3 = fract(r2 * 57.3);
+	vec2 q = vec2(mod(x, 4.4) - 1.3 - 1.8 * r2, mod(p.y, 0.95) - 0.47) / mix(0.6, 1.25, r3);
+	q.y += 0.03 * sin(q.x * 9.0 - t * 7.0);
+	float body = smoothstep(1.0, 0.72, length(q * vec2(2.7, 7.4)));
+	float tail = smoothstep(0.02, -0.02, abs(q.y) - (-0.28 - q.x) * 0.75) * step(-0.52, q.x) * step(q.x, -0.28);
+	return max(body, tail) * step(0.35, r2);
+}
+
 void fragment() {
 	float m = on_lane(wp.xz).x;
 	float run = texture(water_f, vec2(m * 0.22, wp.y * 0.10 - t * 0.10)).r; // it climbs the face without end
 	float fine = texture(water_f, vec2(m * 0.9, wp.y * 0.28 - t * 0.33)).r;
 	vec3 c = mix(deep_col * 1.5, shallow_col * 1.35 + vec3(0.0, 0.20, 0.17), smoothstep(0.25, 1.0, face) * 0.85);
 	c *= 0.72 + 0.7 * smoothstep(0.3, 0.7, run);
+	c = mix(c, deep_col * 0.75, 0.62 * fishes(vec2(m, wp.y), UV2.x) * smoothstep(0.12, 0.3, face) * (1.0 - smoothstep(0.62, 0.8, face)));
 	float crest = smoothstep(0.80, 0.97, face + (fine - 0.5) * 0.30) * (1.0 - smoothstep(0.05, 0.55, back + (fine - 0.5) * 0.4));
 	float foot = (1.0 - smoothstep(0.02, 0.20, face + (fine - 0.5) * 0.18));
 	float thread = smoothstep(0.62, 0.80, fine) * 0.30;

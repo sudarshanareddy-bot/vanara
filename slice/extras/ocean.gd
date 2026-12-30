@@ -3,7 +3,7 @@ extends SliceExtra
 ## Saagara's ocean in chapter 8. One button, three steps ("grown": {"ocean": 1 to 3}): 1 a wave that carries whatever
 ## floats, 2 a road through the sea that stands while he holds it, 3 a pillar of water that bears what lies there.
 ## The place he points to decides which of them comes; the wheel (or up and down on the pad) picks another.
-## In the file: "floats" (stones, rafts), "tether" (metres from land after which the open sea carries him back).
+## In the file: "floats" ({"kind": "stone", "raft", "wreck" or "shell", "at", "yaw", "size"}: bodies in slice/sea_things.gd), "tether" (metres from land after which the open sea carries him back).
 ## Other extras: of(lv), floats, heavies, and the signals.
 
 signal waved(from: Vector3, dir: Vector3, far: float) ## a wave has set out
@@ -34,6 +34,7 @@ var pick := "" ## what the wheel has chosen; "" lets the place decide
 var wave := {}
 var road := {} ## {at, dir, far, left, was_in}
 var pillar := {} ## {at, low, high, up, age, node, box, sinks}
+var life: SliceSeaLife ## the living floor of the road
 var _ride := {} ## the falling water carries him: {to}
 var _said := ""
 var _t := 0.0
@@ -61,6 +62,8 @@ func water() -> float:
 func begin() -> void:
 	if lv.gifts is SlicePowers:
 		(lv.gifts as SlicePowers).ways["ocean"] = self
+	if step() > 1:
+		SliceSeaLife.shapes()
 	_froth() # made now, so that the first pillar does not stop the game
 	for q: Dictionary in d.floats:
 		add_float(q)
@@ -71,7 +74,10 @@ func begin() -> void:
 func add_float(q: Dictionary) -> Dictionary:
 	var size := SliceRealm.vec(q.get("size", [2.4, 1.5, 2.4]))
 	var node: Node3D = q.get("node")
-	if node == null:
+	if node == null and SliceSeaThings.SIZES.has(q.get("kind", "")):
+		size = SliceRealm.vec(q.get("size", SliceSeaThings.SIZES[q.kind]))
+		node = SliceSeaThings.make(q.kind, size, int(q.get("look", floats.size() % 3)))
+	elif node == null:
 		var m := MeshInstance3D.new()
 		m.mesh = SliceCauseway._block()
 		m.scale = size
@@ -350,6 +356,10 @@ func open(from: Vector3, dir: Vector3, far := ROAD_FAR) -> void:
 		to += 1.0
 	road = {"at": from, "dir": dir, "far": to, "left": HOLD, "in": false}
 	lv.sea.part(from, dir, to, 9999.0, ROAD_HALF)
+	if is_instance_valid(life):
+		life.queue_free()
+	life = SliceSeaLife.new(lv, from, dir, to, ROAD_HALF)
+	lv.add_child(life)
 	lv.kick(0.35)
 	lv.audio.play_at("slam", from, 1.0, 0.35)
 	opened.emit(from, dir, to)
@@ -389,6 +399,8 @@ func close(way: Vector3) -> void:
 	lv.kick(0.3)
 	var was := road
 	road = {}
+	if is_instance_valid(life):
+		life.drown(was.far / 9.0 + 1.0)
 	shut.emit(-was.dir if home else was.dir)
 
 
