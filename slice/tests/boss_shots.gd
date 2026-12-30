@@ -256,6 +256,10 @@ func _fair() -> void:
 			SliceDifficulty.level = int(a.substr(11))
 	var gate: Vector3 = lv.plan.boss_at + Vector3(0, 0, -7)
 	_clear()
+	for m in lv.missions: # a scene at the beginning would play into the fight
+		if m is SliceSceneStep and not m.done:
+			m.reset()
+			m.done = true
 	for m in lv.missions: # what the level has given him by now
 		if m.d.type == "gift":
 			lv.gifts.grant(m.d.gives, false)

@@ -41,7 +41,7 @@ const ALL := [
 		"levels": [
 			{"name": "Four Months of Rain", "parts": ["c1_11_monsoon"], "at": [76.5136, 15.3148]},
 			{"name": "The Drowned Fort", "parts": [], "at": [76.5047, 15.3213]},
-			{"name": "A Stranger in the Palace", "parts": ["c1_12_spy"], "at": [76.5378, 15.3344]}]},
+			{"name": "A Stranger in the Palace", "parts": ["rw_stranger"], "at": [76.5378, 15.3344]}]},
 	{"name": "The Gathering Host", "place": "Anjanadri hill, Anegundi", "at": [76.4511, 15.351], "wide": 2.0, "god": "vayu", "gift": "Vayu, the Wind",
 		"tale": "Vanaras come from every mountain. Four armies will search the four quarters of the world, and Angada leads the one that goes south.",
 		"sure": "Local tradition: here Hanuman was born, the son of the Wind.",

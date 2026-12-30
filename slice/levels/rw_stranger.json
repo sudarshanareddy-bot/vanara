@@ -1320,7 +1320,7 @@
 					"at": [0.0, 1.363, 0.0],
 					"fov": 34,
 					"speaker": "angada",
-					"says": ["Angada", "So it's over? The rain?"],
+					"says": ["Angada", "So it's over for good? The rain?"],
 					"do": {"angada": {"eyes": [2, 26, 42]}}
 				},
 				{
