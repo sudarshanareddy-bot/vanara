@@ -77,7 +77,8 @@ func run(from: Node, level: SliceLevel) -> void:
 		if a.begins_with("order="):
 			order = a.substr(6)
 	if order == "trees":
-		return await trees()
+		await trees()
+		return
 	var step := 0
 	for id_ in order.split(","):
 		var k: Dictionary = v.home(id_)

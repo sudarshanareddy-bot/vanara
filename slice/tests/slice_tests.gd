@@ -110,10 +110,12 @@ func _ready() -> void:
 	if "part=rain" in only: # with level=rw_four_months [order=mill,weaver,shy]
 		await load("res://slice/tests/rain_tests.gd").new().run(self, lv)
 		return
-	if "part=parts" in only or "part=shut" in only:
+	if "part=parts" in only or "part=shut" in only or "part=well" in only:
 		await main._begin()
 		if "part=shut" in only:
 			ShutTests.run(self, lv)
+		elif "part=well" in only:
+			await WellTests.run(self, lv)
 		else:
 			await PartsTests.run(self, lv)
 		_done()

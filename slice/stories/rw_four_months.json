@@ -1,13 +1,13 @@
 {
 	"about": "Four Months of Rain",
 	"cast": {
-		"elder": [{"when": ["done:road", "!said:help"], "at": [29.5, 27.5], "yaw": 247}, {"when": ["done:children_done"], "at": [60.8, 59.0], "yaw": 260}]
+		"elder": [{"when": ["done:way_up", "!said:help"], "at": [29.5, 27.5], "yaw": 247}, {"when": ["done:children_done"], "at": [60.8, 59.0], "yaw": 260}]
 	},
 	"talks": [
 		{
 			"id": "help",
 			"who": "elder",
-			"when": ["done:road", "!said:help"],
+			"when": ["done:way_up", "!said:help"],
 			"lines": [
 				["elder", "Is anybody there? Please! The river's in the houses!"],
 				["elder", "The children were in the far houses, and I can't get to them. I can't swim."],

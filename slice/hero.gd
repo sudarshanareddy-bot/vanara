@@ -505,7 +505,10 @@ func _buttons(move: Vector3, dt: float) -> void:
 		_next_button(dt)
 	if not aims and Input.is_action_just_pressed("s_prev"):
 		_cycle(-1)
-	level.gifts.buttons(self, dt)
+	if level.limits.has("power"):
+		level.gifts.buttons(self, dt)
+	elif Input.is_action_just_pressed("s_gift"):
+		level.limits.power()
 	if not aims and SliceKeys.just("s_shield"):
 		level.devotion.raise_shield()
 	if not aims:
@@ -1762,7 +1765,7 @@ func dodge(dir: Vector3) -> void:
 		return
 	if not finishing.is_empty():
 		return
-	if dodge_cd > 0.0 or not mover.grounded():
+	if dodge_cd > 0.0 or not mover.grounded() or not level.limits.dash():
 		return
 	_end_attack()
 	parry.drop()

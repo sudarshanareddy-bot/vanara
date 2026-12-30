@@ -125,6 +125,9 @@ func _pieces(d: Dictionary) -> void:
 			for q in [p.at, p.to]:
 				if lv.height_at(q[0], q[1]) > SliceCountry.WATER - 0.3:
 					_tell(true, "The boat does not lie in water at one of its ends", q)
+	for x in d.extras: # a mechanic of its own can lead to a step too
+		for o in x.get("opens", []):
+			opened[o] = true
 	for s in d.tasks:
 		if s is Dictionary and s.type == "solve" and not opened.has(s.id):
 			_tell(true, "Nothing leads to the step \"%s\", so it can never be done. Choose a piece, press Opens, and click the step" % s.get("title", ""), s.entry)

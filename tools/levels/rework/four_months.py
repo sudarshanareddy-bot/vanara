@@ -12,9 +12,12 @@ L = Level("rw_four_months", 11, 3, "Four Months of Rain",
 d = L.d
 d["scatter_hills"] = False
 d["silt"] = True
-d["land"] = {"middle": [68, 66], "half": [100, 98]}
+d["land"] = {"middle": [70, 70], "half": [104, 104]}
 d["country"] = {"hills": 1, "places": [PRASRAVANA, KISHKINDHA]}
 d["land_look"] = {"water": "none", "level": -0.4}
+d["mounts"] = [{"at": [22, -58], "to": [184, 104], "wide": 17, "high": 30, "flat": 2, "step": 6, "rough": 1.0, "slick": True},
+               {"at": [-58, 22], "to": [104, 184], "wide": 17, "high": 34, "flat": 2, "step": 6, "rough": 1.0, "slick": True}]
+d["mounts"] += [{"at": [-66, 26], "to": [26, -66], "wide": 15, "high": 26, "flat": 2, "step": 6, "rough": 1.0, "slick": True}]
 d["trail"] = [[0, 0, 14, 10, 2.2], [14, 10, 26, 26, 2.0], [26, 26, 34, 30, 2.0], [34, 30, 46, 40, 2.4], [40, 34, 44, 56, 1.8], [46, 40, 50, 48, 2.0], [50, 48, 56, 54, 2.0], [56, 54, 62, 58, 2.2],
               [124, 120, 138, 129, 2.0], [138, 129, 150, 142, 1.8]]
 L.meadows = [[0, 0, 6], [40, 34, 10], [62, 58, 9], [124, 120, 11], [150, 142, 6]]
@@ -24,7 +27,7 @@ HOMES = [{"id": "mill", "at": [30, 76], "turn": 25, "deck": 0.7, "way": 0.1, "ra
          {"id": "shy", "at": [98, 53], "turn": 80, "deck": 4.6, "way": 4.0, "raft": []}]
 del HOMES[0]["seat"]
 d["extras"] = [
-    {"do": "rain_valley", "id": "children", "at": [62, 58], "opens": ["children_done"], "area": [20, 24, 122, 122], "bed": -2.7, "levels": [-0.4, 1.2, 2.8, 4.4],
+    {"do": "rain_valley", "id": "children", "at": [62, 58], "opens": ["children_done"], "lake": [33, 33, 138, 138, 41], "bed": -2.7, "levels": [-0.4, 1.2, 2.8, 4.4],
      "ways": [
          {"way": [[0, 0, 7], [14, 10, 7], [26, 26, 6], [31, 29, 3.2], [36, 31, 0.6]], "half": 5, "bank": 7},
          {"way": [[38, 33, 0.5], [44, 44, 0.4], [45, 56, 0.2]], "half": 9, "bank": 6},
@@ -44,7 +47,7 @@ d["extras"] = [
                  {"a": [55, 76.5], "b": [58.2, 96], "y": 1.7, "half": 1.3, "stone": True},
                  {"a": [77, 52], "b": [94.2, 53], "y": 4.0, "half": 1.2, "stone": True}],
      "safe": [61, 57, 8], "low": 8.0, "puller": [57, 61],
-     "currents": [{"a": [70, 67], "b": [79, 75], "half": 12, "back": [68, 64]}, {"a": [82, 79], "b": [94, 90], "half": 12, "back": [82.5, 78.5]}, {"a": [98, 94], "b": [110, 106], "half": 11, "back": [98, 94]}],
+     "rapids": [[66, 62, 112, 108, 14], [57, 138, 138, 57, 16]],
      "says": [["Old man", "One! Put him down by the fire, sir. The other two are still out there."], ["Old man", "Two! Only the little one now. She's in the house beyond the old water channel."], ["Old man", "One, two, three. That's all of them!"]]},
     {"do": "leaning_tree", "id": "alone", "at": [12.5, 5.0], "to": [19.5, 17.5], "alone": [4, 4, 5.5], "thick": 0.5},
     {"do": "leaning_tree", "id": "t_a", "at": [68.4, 64.4], "to": [79.4, 75.4], "thick": 0.55},
@@ -52,16 +55,18 @@ d["extras"] = [
     {"do": "leaning_tree", "id": "t_b2", "at": [80.0, 80.4], "to": [73, 93], "lost": True, "thick": 0.5},
     {"do": "leaning_tree", "id": "t_c1", "at": [92.8, 88.9], "to": [84.5, 74.0], "lost": True, "thick": 0.5},
     {"do": "leaning_tree", "id": "t_c2", "at": [109.2, 105.0], "to": [98.0, 94.0], "thick": 0.55},
-    {"do": "prompt", "id": "lifted", "at": [62, 58], "near": 9, "when": ["done:grandfather"], "tip": "Lift up the mace", "key": "s_gift", "does": "bolt", "gives": "indra", "opens": ["lift"]},
+    {"do": "prompt", "id": "lifted", "at": [62, 58], "near": 9, "when": ["done:roof"], "tip": "Lift up the mace", "key": "s_gift", "does": "bolt", "gives": "indra", "opens": ["lift"]},
     {"do": "raised_mace", "id": "raised", "at": [138, 129], "area": [140, 133, 24], "from": ["done:puddles"], "to": ["done:cave"]},
     {"do": "prompt", "id": "sat", "at": [150, 142], "near": 9, "when": ["done:cave"], "tip": "Sit down", "does": "sit", "opens": ["sit"]},
 ]
+d["limits"] = [{"at": [89, 85], "half": [32, 14], "yaw": 45, "off": ["double", "trees"], "why": "The storm presses you down here", "when": ["extra:children"], "until": ["done:across"]}]
+d["keeps"] = [{"id": "island1", "at": [80.4, 76.4]}, {"id": "island2", "at": [96, 92]}, {"id": "ridge", "at": [124, 120]}, {"id": "gift", "at": [150, 142]}]
 d["buildings"] = [["balance_gate", 62, 58, 0.78, 1.3], ["hill_shrine", 37, 25, 0.6, 0.7]]
 d["ponds"] = [[120, 118, 3.4, 0.35], [126, 123, 3.6, 0.35], [125, 114, 3.0, 0.35], [119, 124.5, 2.6, 0.3]]
 for i, (x, z) in enumerate(((0, 0), (62, 58), (124, 120))):
-    L.lamp(("road", "high", "ridge")[i], ("The Rain Road", "High Ground", "The Ridge")[i], (0, 5, 8)[i], (-3, -6, 7)[i], (3, 3, -5)[i])
+    L.lamp(("road", "high", "ridge")[i], ("The Rain Road", "High Ground", "The Ridge")[i], (0, 5, 8)[i], (-3, 3, 7)[i], (3, 7, -5)[i])
 
-L.step("reach", "road", "The Rain Road", 2, "Go up to Rama's cave", r=5)
+L.step("reach", "way_up", "The Rain Road", 2, "Go up to Rama's cave", r=5)
 L.stand("elder", 2, 3.5, 1.5)
 L.talk("help", "elder", 2, [
     ("elder", "Is anybody there? Please! The river's in the houses!"),

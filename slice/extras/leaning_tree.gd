@@ -5,7 +5,7 @@ extends SliceExtra
 ## Lying, it is a way: he runs along it. It never gets lost, so no wrong stroke can shut the way.
 
 const LEAN := 0.26 ## radians it leans before
-const REACH := 4.2 ## the bolt finds it from so far
+const REACH := 3.6 ## the bolt finds it from so far
 const BARK := "dead_tree_trunk/textures/dead_tree_trunk_diff_1k.jpg"
 const BUMPS := "dead_tree_trunk/textures/dead_tree_trunk_nor_gl_1k.jpg"
 
@@ -79,7 +79,7 @@ func begin() -> void:
 	m.material_override = _mat.duplicate()
 	m.set_meta("dressed", true)
 	add_child(m)
-	_trunk_box = lv.world.add_box(Vector2(a.x, a.z), Vector2(_r, _r) * 1.1, 0.0, a.y - 0.5, a.y + _long * 0.6)
+	_trunk_box = lv.world.add_box(Vector2(a.x, a.z), Vector2(_r, _r) * 1.1, 0.0, a.y - 1.5, a.y + _long * 0.6)
 	_show()
 
 
@@ -142,13 +142,25 @@ func _show() -> void:
 	_pivot.transform = Transform3D(Basis(_axis, _angle), Vector3(0, 0.15, 0))
 
 
+func crossing() -> Array:
+	return [] if d.lost else [d.at, d.to]
+
+
 func gift_spots(what: String) -> Array:
 	return [position] if what == "indra" and not on and not _falls else []
 
 
 func gifted(what: String, from: Vector3, _dir: Vector3, _reach: float) -> void:
 	if what == "indra" and not on and not _falls and Vector2(from.x - position.x, from.z - position.z).length() < REACH:
+		for x in lv.extras: # only the nearest one
+			if x != self and x.get_script() == get_script() and not x.on and not x._falls and Vector2(from.x - x.position.x, from.z - x.position.z).length() < Vector2(from.x - position.x, from.z - position.z).length():
+				return
 		strike()
+
+
+## Dead bark comes off in his hand: nobody climbs up here to leap across.
+func rock_holds(p: Vector3) -> int:
+	return -1 if not on and Vector2(p.x - position.x, p.z - position.z).length() < 1.6 else 0
 
 
 func strike() -> void:

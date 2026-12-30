@@ -28,7 +28,7 @@
 	"tasks": [
 		{
 			"type": "reach",
-			"id": "road",
+			"id": "way_up",
 			"title": "The Rain Road",
 			"kicker": "CHAPTER THREE",
 			"goal": "Go up to Rama's cave",
@@ -45,7 +45,7 @@
 			"goal": "Hear what the old man wants",
 			"area": [26, 26, 5.0],
 			"entry": [26, 26],
-			"after": "road",
+			"after": "way_up",
 			"main": true,
 			"say": "help",
 			"clear": [[26, 26, 5]]
@@ -165,19 +165,19 @@
 	],
 	"lamps": [
 		{"id": "road", "name": "The Rain Road", "at": [-3, 3], "wake": [-1.0, 3.2]},
-		{"id": "high", "name": "High Ground", "at": [56, 61], "wake": [58.0, 61.2]},
+		{"id": "high", "name": "High Ground", "at": [65, 65], "wake": [63.0, 65.2]},
 		{"id": "ridge", "name": "The Ridge", "at": [131, 115], "wake": [129.0, 115.2]}
 	],
 	"buildings": [["balance_gate", 62, 58, 0.78, 1.3], ["hill_shrine", 37, 25, 0.6, 0.7]],
 	"animals": [
-		{"kind": "blackbuck", "at": [113.7, 129.2]},
-		{"kind": "blackbuck", "at": [140.3, 138.6]},
-		{"kind": "macaque", "at": [60.5, 42.2]},
-		{"kind": "peacock", "at": [-6.8, 11.5]},
-		{"kind": "chital", "at": [1.5, 14.0]},
-		{"kind": "blackbuck", "at": [17.7, 3.9]},
-		{"kind": "blackbuck", "at": [12.4, 4.5]},
-		{"kind": "macaque", "at": [65.0, 74.6]},
+		{"kind": "blackbuck", "at": [117.8, 137.5]},
+		{"kind": "blackbuck", "at": [145.5, 147.5]},
+		{"kind": "macaque", "at": [62.2, 44.6]},
+		{"kind": "peacock", "at": [-8.2, 11.8]},
+		{"kind": "chital", "at": [0.5, 14.5]},
+		{"kind": "blackbuck", "at": [17.5, 3.7]},
+		{"kind": "blackbuck", "at": [66.5, 41.4]},
+		{"kind": "macaque", "at": [12.0, 4.3]},
 		{"kind": "kite", "at": [14, 10], "up": -1},
 		{"kind": "myna", "at": [40, 34], "up": -1},
 		{"kind": "kite", "at": [62, 58], "up": -1},
@@ -188,7 +188,7 @@
 	"ponds": [[120, 118, 3.4, 0.35], [126, 123, 3.6, 0.35], [125, 114, 3.0, 0.35], [119, 124.5, 2.6, 0.3]],
 	"places": [{"id": "start", "name": "The start", "what": "For four months the rain falls, and no army can march. Rama waits in a cave on Prasravana hill."}],
 	"silt": true,
-	"land": {"middle": [68, 66], "half": [100, 98]},
+	"land": {"middle": [70, 70], "half": [104, 104]},
 	"country": {
 		"hills": 1,
 		"places": [
@@ -221,13 +221,18 @@
 		]
 	},
 	"land_look": {"water": "none", "level": -0.4},
+	"mounts": [
+		{"at": [22, -58], "to": [184, 104], "wide": 17, "high": 30, "flat": 2, "step": 6, "rough": 1.0, "slick": true},
+		{"at": [-58, 22], "to": [104, 184], "wide": 17, "high": 34, "flat": 2, "step": 6, "rough": 1.0, "slick": true},
+		{"at": [-66, 26], "to": [26, -66], "wide": 15, "high": 26, "flat": 2, "step": 6, "rough": 1.0, "slick": true}
+	],
 	"extras": [
 		{
 			"do": "rain_valley",
 			"id": "children",
 			"at": [62, 58],
 			"opens": ["children_done"],
-			"area": [20, 24, 122, 122],
+			"lake": [33, 33, 138, 138, 41],
 			"bed": -2.7,
 			"levels": [-0.4, 1.2, 2.8, 4.4],
 			"ways": [
@@ -258,11 +263,7 @@
 			"safe": [61, 57, 8],
 			"low": 8.0,
 			"puller": [57, 61],
-			"currents": [
-				{"a": [70, 67], "b": [79, 75], "half": 12, "back": [68, 64]},
-				{"a": [82, 79], "b": [94, 90], "half": 12, "back": [82.5, 78.5]},
-				{"a": [98, 94], "b": [110, 106], "half": 11, "back": [98, 94]}
-			],
+			"rapids": [[66, 62, 112, 108, 14], [57, 138, 138, 57, 16]],
 			"says": [
 				["Old man", "One! Put him down by the fire, sir. The other two are still out there."],
 				["Old man", "Two! Only the little one now. She's in the house beyond the old water channel."],
@@ -280,7 +281,7 @@
 			"id": "lifted",
 			"at": [62, 58],
 			"near": 9,
-			"when": ["done:grandfather"],
+			"when": ["done:roof"],
 			"tip": "Lift up the mace",
 			"key": "s_gift",
 			"does": "bolt",
@@ -290,6 +291,18 @@
 		{"do": "raised_mace", "id": "raised", "at": [138, 129], "area": [140, 133, 24], "from": ["done:puddles"], "to": ["done:cave"]},
 		{"do": "prompt", "id": "sat", "at": [150, 142], "near": 9, "when": ["done:cave"], "tip": "Sit down", "does": "sit", "opens": ["sit"]}
 	],
+	"limits": [
+		{
+			"at": [89, 85],
+			"half": [32, 14],
+			"yaw": 45,
+			"off": ["double", "trees"],
+			"why": "The storm presses you down here",
+			"when": ["extra:children"],
+			"until": ["done:across"]
+		}
+	],
+	"keeps": [{"id": "island1", "at": [80.4, 76.4]}, {"id": "island2", "at": [96, 92]}, {"id": "ridge", "at": [124, 120]}, {"id": "gift", "at": [150, 142]}],
 	"ending": {"title": "THE RAIN HILL", "text": "", "page": "The Rain Hill", "kicker": "Four Months of Rain", "says": ""},
 	"meadows": [[0, 0, 6], [40, 34, 10], [62, 58, 9], [124, 120, 11], [150, 142, 6]],
 	"story": "rw_four_months"

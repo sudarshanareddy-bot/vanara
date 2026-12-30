@@ -50,6 +50,16 @@ func gifted(_what: String, _from: Vector3, _dir: Vector3, _reach: float) -> void
 	pass
 
 
+## Does the water here run so fast that nobody swims across it (rain_valley.gd)? The search for ways round asks too.
+func sweeps(_p: Vector3) -> bool:
+	return false
+
+
+## A way it opens once it is solved, from one place to another, each [x, z]; [] none. Only the search for ways round asks.
+func crossing() -> Array:
+	return []
+
+
 ## How high water of its own stands at this place (channels, basins above the river); -INF: none.
 func water_at(_p: Vector3) -> float:
 	return -INF

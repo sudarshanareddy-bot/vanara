@@ -3,12 +3,12 @@ extends SliceExtra
 ## the high ground to which he carries them, one at a time. The flood rises when a child is set down, never by the clock.
 ## A way he can no longer wade is not the end: a raft of house timber has jammed at that house, and the old man pulls it
 ## in by its rope once Angada stands on it with the child. Slower, never lost.
-##   "area": [x0, z0, x1, z1], "bed": height of the lake's floor
+##   "lake": [x, z, x, z, half width] from one end to the other, "bed": height of the lake's floor
 ##   "ways": [{"way": [[x, z, height], ...], "half", "bank"}]   dry land, dams, islands (one point: a round one)
 ##   "levels": the four heights of the water
 ##   "homes": [{"id", "at", "turn", "deck": height, "way": height of the way that leads there, "raft": [x, z, x, z] or [], "seat": [x, up, z]}]
 ##   "safe": [x, z, radius], "low": above this height a child counts as safe
-##   "currents": [{"a": [x, z], "b": [x, z], "half", "back": [x, z]}]  the stream between two places, and where it throws him out
+##   "rapids": [[x, z, x, z, half]]  where the flood runs too fast to swim: it carries him back to where he last stood
 ##   "after": facts that must hold before the flood begins
 
 const WADES := 0.85 ## with a child on his arms he wades so deep
@@ -18,6 +18,8 @@ var stage := 0
 var kids: Array = [] ## {d, thing, roof, safe, raft, box, node, k, rope}
 var _goal := -0.4
 var _dry := Vector3.INF
+var _stood := Vector3.INF
+var held: Array = [] ## solid pieces that stand on posts and piers (shut_tests.gd)
 var _told := 0.0
 var _count := 0
 var _sea: Node3D
@@ -26,19 +28,24 @@ var _quiet := 0.0
 
 
 func first() -> Dictionary:
-	return {"area": [0, 0, 10, 10], "bed": -2.6, "ways": [], "levels": [-0.4, 1.2, 2.8, 4.4], "homes": [], "safe": [0, 0, 5], "low": 7.0, "currents": [], "after": [], "says": []}
+	return {"lake": [0, 0, 10, 10, 10], "bed": -2.6, "ways": [], "levels": [-0.4, 1.2, 2.8, 4.4], "homes": [], "safe": [0, 0, 5], "low": 7.0, "rapids": [], "bridges": [], "puller": [], "after": [], "says": []}
 
 
 func shape(w: SliceWorld) -> void:
 	_noise.seed = 5
 	_noise.frequency = 0.11
-	var q: Array = d.area
-	for j in range(maxi(floori(q[1]) - 10 - w.z0, 0), mini(ceili(q[3]) + 10 - w.z0, w.deep) + 1):
-		for i in range(maxi(floori(q[0]) - 10 - w.x0, 0), mini(ceili(q[2]) + 10 - w.x0, w.wide) + 1):
+	var q: Array = d.lake
+	var from := Vector2(q[0], q[1])
+	var way := (Vector2(q[2], q[3]) - from).normalized()
+	var long := from.distance_to(Vector2(q[2], q[3]))
+	for j in w.deep + 1:
+		for i in w.wide + 1:
 			var p := Vector2(w.x0 + i, w.z0 + j)
-			var off := Vector2(maxf(maxf(q[0] - p.x, p.x - q[2]), 0.0), maxf(maxf(q[1] - p.y, p.y - q[3]), 0.0)).length()
-			var k := j * (w.wide + 1) + i
-			w.heights[k] = lerpf(float(d.bed) + _noise.get_noise_2d(p.x, p.y) * 0.8, w.heights[k], smoothstep(0.0, 10.0, off))
+			var u := (p - from).dot(way)
+			var off := Vector2(maxf(maxf(-u, u - long), 0.0), maxf(absf((p - from).dot(way.orthogonal())) - float(q[4]), 0.0)).length() + _noise.get_noise_2d(p.x, p.y) * 3.0
+			if off < 7.0:
+				var k := j * (w.wide + 1) + i
+				w.heights[k] = lerpf(float(d.bed) + _noise.get_noise_2d(p.x, p.y) * 0.8, w.heights[k], smoothstep(0.0, 7.0, off))
 	var tall := {} # the dry land: the highest of the ways that reach there
 	for s: Dictionary in d.ways:
 		var bank: float = s.get("bank", 4.0)
@@ -149,7 +156,7 @@ func _home(q: Dictionary) -> void:
 			var low := lv.height_at(g.x, g.z) - at.y - 0.6
 			LEAN._tube(st, [c + Vector3(0, low, 0), c + Vector3(0, low * 0.5, 0), c + Vector3(0, 0.0, 0), c + Vector3(0, 0.75 if absf(x) + absf(z) > 1.5 else -0.1, 0)], [0.17, 0.15, 0.14, 0.11], 7, 0.08)
 	_mesh(st, _wood(), Vector3.ZERO, hub)
-	lv.world.add_box(Vector2(at.x, at.z), Vector2(half, half), turn, at.y - 0.35, at.y)
+	held.append(lv.world.add_box(Vector2(at.x, at.z), Vector2(half, half), turn, at.y - 0.35, at.y))
 	var b := SliceBuildings.new()
 	hub.add_child(b)
 	var hut := (load(SliceBuildings.DIR + SliceBuildings._model("hut") + ".glb") as PackedScene).instantiate() as Node3D
@@ -216,7 +223,7 @@ func _bridge(b: Dictionary) -> void:
 				var low := lv.height_at(e.x, e.y) - 0.6
 				LEAN._tube(st, [Vector3(e.x, low, e.y), Vector3(e.x, (low + y) * 0.5, e.y), Vector3(e.x, y, e.y), Vector3(e.x, y + 0.7, e.y)], [0.12, 0.11, 0.10, 0.08], 7, 0.08)
 		_mesh(st, _wood())
-	lv.world.add_box((a + c) * 0.5, Vector2(long * 0.5, half), yaw, y - 0.42 if stone else y - 0.12, y)
+	held.append(lv.world.add_box((a + c) * 0.5, Vector2(long * 0.5, half), yaw, y - 0.42 if stone else y - 0.12, y))
 
 
 # ------------------------------------------------------------------ the rafts
@@ -292,7 +299,7 @@ func _tick_raft(k: Dictionary, dt: float) -> void:
 		if h.mover.state == "ground":
 			h.mover.pos.y = y
 	var hold := Vector3(d.safe[0], float(d.low) + 2.6, d.safe[1])
-	if d.has("puller"):
+	if not d.puller.is_empty():
 		hold = lv.ground(d.puller) + Vector3(0, 1.0, 0)
 	var tie := Vector3(at.x, y + 0.1, at.y) + Vector3(b.x - a.x, 0, b.y - a.y).normalized() * 1.7
 	k.rope.visible = k.come >= 1.0 and k.k < 0.99 and not k.get("ashore", false) and not k.safe
@@ -367,16 +374,14 @@ func tick(dt: float) -> void:
 	else:
 		_dry = Vector3.INF
 		if h.mover.state == "swim":
-			for c: Dictionary in d.currents:
-				var a := Vector2(c.a[0], c.a[1])
-				var b := Vector2(c.b[0], c.b[1])
-				var p := Vector2(h.position.x, h.position.z)
-				if p.distance_to(Geometry2D.get_closest_point_to_segment(p, a, b)) < float(c.half):
-					var to := Vector3(c.back[0] - p.x, 0, c.back[1] - p.y)
-					SliceCountry.drag = to.normalized() * minf(7.0, to.length() * 2.0)
-					if _told <= 0.0:
-						_told = 14.0
-						lv.hud.say("Angada", "The current is too strong. I'll never get across like this.", 3.0)
+			if sweeps(h.position) and _stood != Vector3.INF: # back to where he last stood
+				var to := (_stood - h.position) * Vector3(1, 0, 1)
+				SliceCountry.drag = to.normalized() * minf(7.0, to.length() * 2.0)
+				if _told <= 0.0:
+					_told = 14.0
+					lv.hud.say("Angada", "The current is too strong. I'll never get across like this.", 3.0)
+		elif h.mover.grounded() and h.position.y > SliceCountry.WATER - 0.3:
+			_stood = h.position
 	if not on and not kids.is_empty() and kids.all(func(k): return k.safe):
 		finish()
 
@@ -400,6 +405,13 @@ func _saved(k: Dictionary) -> void:
 		lv.hud.say(l[0], l[1], 4.5)
 	_set_stage(_count)
 	lv.progress.want()
+
+
+## Here the flood runs so fast that nobody swims across it.
+func sweeps(p: Vector3) -> bool:
+	if lv.height_at(p.x, p.z) > SliceCountry.WATER - 0.2:
+		return false
+	return d.rapids.any(func(r): return Geometry2D.get_closest_point_to_segment(Vector2(p.x, p.z), Vector2(r[0], r[1]), Vector2(r[2], r[3])).distance_to(Vector2(p.x, p.z)) < r[4])
 
 
 func gift_spots(_what: String) -> Array:
