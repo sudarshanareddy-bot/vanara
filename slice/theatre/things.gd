@@ -162,19 +162,19 @@ static func _garland(n: Node3D, held: bool, front_: Array = [0.285, 0.265, 0.295
 			at = Vector3(0.125 * u, -(0.44 if front else 0.36) * (1.0 - pow(absf(u), 2.4)), (0.035 if front else -0.03))
 		else:
 			var f := (1.0 + cos(a)) * 0.5 # 1 in front, 0 at the nape of his neck
-			var y := lerpf(0.05, 0.10, f / 0.22) if f < 0.22 else 0.10 - 0.52 * pow((f - 0.22) / 0.78, 1.1)
+			var y := lerpf(0.04, 0.075, f / 0.22) if f < 0.22 else 0.075 - 0.50 * pow((f - 0.22) / 0.78, 1.1)
 			var d := clampf(-y * 10.0, 0.0, 4.99)
 			var z := lerpf(front_[int(d)], front_[int(d) + 1], d - int(d))
 			at = Vector3(wide * sin(a) * (1.0 + 0.2 * f), y, lerpf(nape, 0.02, f / 0.22) if f < 0.22 else lerpf(0.02, z, smoothstep(0.22, 0.42, f)))
 		if i % 2 == 0:
-			_gem(n, at, 0.026, GOLD, 0.55)
+			_gem(n, at, 0.031, GOLD, 0.55)
 			for k in 5:
 				var b := TAU * k / 5
-				_gem(n, at + Vector3(cos(b), sin(b), 0.12) * 0.021, 0.012, GOLD, 0.8)
+				_gem(n, at + Vector3(cos(b), sin(b), 0.12) * 0.027, 0.015, GOLD, 0.8)
 			if i % 6 == 0:
 				_gem(n, at + Vector3(0, 0, 0.017 if at.z > 0 else -0.017), 0.009, Color(0.75, 0.04, 0.10))
 		else:
-			_gem(n, at, 0.015, GOLD)
+			_gem(n, at, 0.018, GOLD)
 
 
 static func _shaft(n: Node3D) -> void:
