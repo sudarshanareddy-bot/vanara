@@ -32,28 +32,60 @@ static func shake(n: MeshInstance3D, lv: SliceLevel, r: float, was: float) -> vo
 		var p := at + Vector3(cos(a), 0, sin(a)) * r
 		p.y = lv.height_at(p.x, p.z)
 		var way := Vector3(cos(a), 1.4, sin(a))
+		if p.y < SliceCountry.WATER: # over the sea it is a wave
+			p.y = SliceCountry.WATER + 0.1
+			b.throw("puff", 2, p, {"dir": way, "spread": 16.0, "speed": [1.2, 2.4], "fall": 4.0, "drag": 1.8, "life": [0.35, 0.65], "size": [0.35, 0.65], "colours": [Color(0.40, 0.46, 0.47)], "thick": 0.8})
+			b.throw("drop", 2, p, {"dir": way, "spread": 20.0, "speed": [2.4, 4.6], "fall": 11.0, "life": [0.4, 0.8], "size": [0.04, 0.09], "long": 0.8, "colours": SliceWonder.FOAM})
+			continue
 		b.throw("puff", 1, p + Vector3(0, 0.12, 0), {"dir": way, "spread": 14.0, "speed": [1.4, 2.6], "fall": 3.0, "drag": 2.2, "life": [0.25, 0.5], "size": [0.16, 0.36], "colours": [earth[0].darkened(0.25), earth[1].darkened(0.1)], "thick": 0.8})
 		if i % 2 == 0:
 			b.throw("shard", 1, p, {"dir": way, "spread": 20.0, "speed": [2.2, 4.4], "fall": 13.0, "life": [0.4, 0.7], "size": [0.07, 0.17], "spin": 2.5, "colours": [earth[0].darkened(0.35), earth[1].darkened(0.45)]})
 
 
 ## Fire that tears along a line on the ground.
-static func fire_lane(lv: SliceLevel, from: Vector3, dir: Vector3, far: float, wide: float, tint: Color) -> void:
+static func fire_lane(lv: SliceLevel, from: Vector3, dir: Vector3, far: float, wide: float, tint: Color, cold := false) -> void:
 	var b := SliceBits.of(lv)
-	var hot := Color(1.6, 0.62, 0.12).lerp(tint, 0.35)
+	var hot := tint if cold else Color(1.6, 0.62, 0.12).lerp(tint, 0.35)
 	var n := int(far / 1.0)
 	for i in n:
 		var p := from + dir * (1.4 + i * 1.0)
 		p.y = lv.height_at(p.x, p.z)
 		var late := 0.008 * i + 0.001
 		SliceWonder.later(lv, late, func() -> void:
-			b.throw("flame", 3, p + Vector3(0, 0.1, 0), {"dir": Vector3.UP + dir * 0.35, "spread": 14.0, "speed": [2.0, 4.2], "round": wide * 0.24, "fall": -1.0, "drag": 3.0, "life": [0.28, 0.55], "size": [0.36, 0.66], "colours": [hot, Color(1.5, 0.42, 0.08)]})
+			b.throw("flame", 3, p + Vector3(0, 0.1, 0), {"dir": Vector3.UP + dir * 0.35, "spread": 14.0, "speed": [2.0, 4.2], "round": wide * 0.24, "fall": -1.0, "drag": 3.0, "life": [0.28, 0.55], "size": [0.36, 0.66], "colours": [hot, hot * 0.75 if cold else Color(1.5, 0.42, 0.08)]})
 			b.throw("glow", 2, p, {"spread": 40.0, "speed": [2.0, 6.0], "round": wide * 0.3, "fall": 5.0, "drag": 1.0, "life": [0.4, 1.0], "size": [0.03, 0.06], "colours": [hot * 1.5]})
 			b.throw("puff", 1, p + Vector3(0, 0.8, 0), {"spread": 20.0, "speed": [0.8, 1.8], "round": wide * 0.3, "fall": -1.0, "drag": 1.4, "life": [0.7, 1.3], "size": [0.35, 0.7], "delay": 0.2, "colours": SMOKE, "thick": 0.6}))
 		SliceWonder.later(lv, late + 0.35, func() -> void: # it burns on a moment, low
 			b.throw("flame", 1, p, {"spread": 14.0, "speed": [0.3, 0.9], "round": wide * 0.4, "fall": -1.0, "drag": 1.5, "life": [0.4, 0.8], "size": [0.22, 0.42], "colours": [hot]}))
 	for k in 3:
-		SliceWonder.light(lv, from + dir * far * (0.15 + 0.3 * k) + Vector3(0, 1.2, 0), Color(1.0, 0.5, 0.18), 4.0, 8.0, 0.7, 0.05 + 0.08 * k)
+		SliceWonder.light(lv, from + dir * far * (0.15 + 0.3 * k) + Vector3(0, 1.2, 0), tint.clamp() if cold else Color(1.0, 0.5, 0.18), 4.0, 8.0, 0.7, 0.05 + 0.08 * k)
+
+
+## What his lanes are made of: fire, water that shoots up, lightning, or cold light.
+static func lane(lv: SliceLevel, from: Vector3, dir: Vector3, far: float, wide: float, tint: Color, id: String, who: String) -> void:
+	who = who.to_lower()
+	if id.begins_with("spout"):
+		for i in int(far / 2.4):
+			var p := from + dir * (1.6 + i * 2.4)
+			p.y = lv.height_at(p.x, p.z)
+			SliceWonder.later(lv, 0.018 * i + 0.001, func() -> void: SliceWonder.splash(lv, p, wide * 0.62))
+	elif id.begins_with("snake"):
+		fire_lane(lv, from, dir, far, wide, Color(0.42, 1.25, 0.22), true)
+	elif who.contains("indrajit") or who.contains("guardian") or id.begins_with("light"):
+		var last := from + Vector3(0, 0.9, 0)
+		for i in range(1, 6):
+			var p := from + dir * far * i / 5.0
+			p.y = lv.height_at(p.x, p.z) + 0.35
+			var a := last
+			SliceWonder.later(lv, 0.02 * i, func() -> void:
+				SliceBolt.strike(lv, a, p, wide * 0.24, 0.42, 3, tint)
+				SliceBolt.strike(lv, a, p, wide * 0.12, 0.30, 2, tint)
+				SliceWonder.crackle(lv, p, wide * 0.8, 3)
+				if i % 2:
+					SliceWonder.light(lv, p + Vector3(0, 1, 0), tint.clamp(), 4.5, 8.0, 0.45, 0.03))
+			last = p
+	else:
+		fire_lane(lv, from, dir, far, wide, tint)
 
 
 ## Something drags at him (or, away, blows against him). Called again and again while it lasts.

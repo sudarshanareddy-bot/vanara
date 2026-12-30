@@ -148,7 +148,7 @@ func _process(_dt: float) -> void:
 	for who in ["angada", "sugriva"]:
 		var f: Node3D = s.figs.get(who)
 		var hands := _hands(f)
-		_ropes[i].visible = f != null and hands != Vector3.INF and str(f.anim.current_animation).get_slice("/", 1 if "/" in str(f.anim.current_animation) else 0).begins_with("Haul")
+		_ropes[i].visible = f != null and hands != Vector3.INF and str(f.anim.current_animation).get_slice("/", 1 if "/" in str(f.anim.current_animation) else 0).begins_with("Tow")
 		if _ropes[i].visible:
 			_span(_ropes[i], hands, _wheel_at + Vector3(0.3 * signf(f.global_position.x - _wheel_at.x), 0.12, 0))
 		i += 1

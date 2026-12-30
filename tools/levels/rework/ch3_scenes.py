@@ -104,11 +104,11 @@ def dam(t):
     low, top = t - 1.55, t + 0.75
     cast = {
         "angada": {"look": "runner", "at": near, "face": [6, 0], "clip": "Idle"},
-        "sugriva": {"at": far, "face": [-6, 0], "clip": "Haul_Hold", "tint": "8f8a80"},
+        "sugriva": {"at": far, "face": [-6, 0], "clip": "Tow_Hold", "tint": "8f8a80"},
         "stone": {"look": "thing:dam_stone", "at": [0, t + 0.10, 0], "face": [0, 10]},
     }
-    hold = {"angada": {"clip": "Haul_Hold"}, "sugriva": {"clip": "Haul_Hold"}}
-    both = {"angada": {"clip": "Haul"}, "sugriva": {"clip": "Haul"}}
+    hold = {"angada": {"clip": "Tow_Hold"}, "sugriva": {"clip": "Tow_Hold"}}
+    both = {"angada": {"clip": "Tow"}, "sugriva": {"clip": "Tow"}}
     gone = {"sugriva": {"show": False}}
 
     def lift(a, b, secs=1.2, at=0.3):
@@ -117,9 +117,9 @@ def dam(t):
     bench = {"angada": {"from": sit_a, "face": [-1.6, -20], "clip": "Bench"}, "sugriva": {"from": sit_u, "face": [1.5, -20], "clip": "Bench"}}
     return cast, [
         shot(5.0, [-9.5, t + 2.6, -9.0], [0.5, t + 0.6, 0], to=[-8.6, t + 2.4, -8.2], fov=50, sky=["night", "rain"], do={**gone, "angada": {"from": [-7.6, t, 0.2], "go": near, "over": 3.4, "steps": True, "clip": "Walk", "then": "Idle", "face": [6, 0]}}),
-        shot(5.0, [-6.6, t + 1.7, -2.3], [0, t + 1.5, 0], fov=46, asks=["s_interact", "Pull on the rope"], do={**gone, "angada": {"from": near, "face": [6, 0], "clip": "Haul_Hold"}}),
-        shot(3.4, [-6.2, t + 1.5, -2.6], [-1.6, t + 1.5, 0], to=[-6.0, t + 1.5, -2.5], fov=46, speaker="angada", says=(A, "Too heavy."), do={**gone, "angada": {"clip": "Haul_Slip"}}, cues=[[0.5, "stone", {"from": [0, t + 0.10, 0], "go": [0, t + 0.24, 0], "over": 0.7}], [1.45, "stone", {"from": [0, t + 0.24, 0], "go": [0, t + 0.10, 0], "over": 0.25}]], fx=[[1.6, "sound:slam", -9.0, 0.5]]),
-        shot(4.2, [-4.9, t + 1.75, -1.5], [0.2, t + 2.3, 0], to=[-4.7, t + 1.75, -1.4], fov=42, do=hold, cues=[[1.5, "stone", {"from": [0, t + 0.10, 0], "go": [0, t + 0.42, 0], "over": 1.1}], [2.6, "stone", {"from": [0, t + 0.42, 0], "go": [0, t + 0.30, 0], "over": 0.5}], [1.3, "sugriva", {"clip": "Haul"}]]),
+        shot(5.0, [-6.6, t + 1.7, -2.3], [0, t + 1.5, 0], fov=46, asks=["s_interact", "Pull on the rope"], do={**gone, "angada": {"from": near, "face": [6, 0], "clip": "Tow_Hold"}}),
+        shot(3.4, [-6.2, t + 1.5, -2.6], [-1.6, t + 1.5, 0], to=[-6.0, t + 1.5, -2.5], fov=46, speaker="angada", says=(A, "Too heavy."), do={**gone, "angada": {"clip": "Tow_Slip"}}, cues=[[0.5, "stone", {"from": [0, t + 0.10, 0], "go": [0, t + 0.24, 0], "over": 0.7}], [1.45, "stone", {"from": [0, t + 0.24, 0], "go": [0, t + 0.10, 0], "over": 0.25}]], fx=[[1.6, "sound:slam", -9.0, 0.5]]),
+        shot(4.2, [-4.9, t + 1.75, -1.5], [0.2, t + 2.3, 0], to=[-4.7, t + 1.75, -1.4], fov=42, do=hold, cues=[[1.5, "stone", {"from": [0, t + 0.10, 0], "go": [0, t + 0.42, 0], "over": 1.1}], [2.6, "stone", {"from": [0, t + 0.42, 0], "go": [0, t + 0.30, 0], "over": 0.5}], [1.3, "sugriva", {"clip": "Tow"}]]),
         shot(4.0, [-2.3, t + 1.65, -1.9], [-4.1, t + 1.55, 0], fov=38, speaker="angada", says=(A, "Is somebody there?"), do=hold),
         shot(5.0, [-7.0, t + 2.0, -3.4], [0, t + 1.7, 0], fov=46, asks=["s_interact", "Pull with the other"], do=hold),
         shot(2.8, [-7.0, t + 2.0, -3.4], [0, t + 1.7, 0], to=[-6.4, t + 2.0, -3.6], fov=46, do=both, cues=lift(t + 0.30, t + 0.62)),

@@ -17,7 +17,7 @@ extends RefCounted
 ##   Bench_Down > Bench > Bench_Up, Bench_Talk  on a stone or a wall, 0.45 m high
 ##   Wounded, Wounded_Talk, Wounded_Give, Wounded_Sink                          against a rock
 ##   Load, Load_Walk    something on his shoulder        Bear, Bear_Walk    somebody in both arms
-##   Haul_Hold, Haul, Haul_Slip                 at a rope that comes from above and in front: holding, one long pull, it drags him back
+##   Tow_Hold, Tow, Tow_Slip                 at a rope that comes from above and in front: holding, one long pull, it drags him back
 ##   Crouch, Crouch_Point    Bow_Head (for the dead, for a queen)
 
 ## slow: 1.2 takes a fifth longer   soft: how far he bends and swings (0.8 a king)   neat: 1 knees together, small gestures (a woman in a sari)
@@ -99,9 +99,9 @@ static func of(stand: Dictionary, how := {}) -> Dictionary:
 	var rope := {"hip": [0.0, -0.13, -0.10], "hr": [0, -6, 0], "cr": [4, -9, 0], "look": [0, -12, 0], "rh": [-0.05, 0.00, 0.44], "lh": [0.05, 0.14, 0.52], "op": [0.0, 0.0], "re": [-0.9, -0.5, -0.1], "le": [0.9, -0.5, -0.1], "lf": [0.15, 0.32, 6, 0, 0], "rf": [-0.17, -0.26, -28, 0, 8]}
 	var drawn := _o(rope, {"hip": [0.0, -0.24, -0.26], "hr": [0, -14, 0], "cr": [-6, -16, 0], "look": [0, -20, 0], "rh": [-0.08, -0.20, 0.24], "lh": [0.07, -0.05, 0.34]})
 	var dragged := _o(rope, {"hip": [0.0, -0.10, 0.06], "hr": [0, 8, 0], "cr": [8, 8, 0], "rh": [-0.04, 0.12, 0.54], "lh": [0.05, 0.26, 0.58]})
-	c["Haul_Hold"] = {"loop": 3.0, "at": [[0.0, _whole(rest, rope)], [1.5, _whole(rest, _o(rope, {"cr": [4, -11, 0], "hip": [0.0, -0.145, -0.12]}))]]}
-	c["Haul"] = {"then": "Haul_Hold", "at": [[0.0, _whole(rest, rope)], [0.25, _whole(rest, _o(rope, {"cr": [6, -2, 0], "rh": [-0.05, 0.05, 0.50], "lh": [0.05, 0.20, 0.56]}))], [1.05, _whole(rest, drawn)], [1.45, _whole(rest, drawn)], [2.1, _whole(rest, rope)]]}
-	c["Haul_Slip"] = {"then": "Haul_Hold", "at": [[0.0, _whole(rest, rope)], [0.9, _whole(rest, drawn)], [1.3, _whole(rest, drawn)], [1.55, _whole(rest, dragged)], [2.3, _whole(rest, rope)]]}
+	c["Tow_Hold"] = {"loop": 3.0, "at": [[0.0, _whole(rest, rope)], [1.5, _whole(rest, _o(rope, {"cr": [4, -11, 0], "hip": [0.0, -0.145, -0.12]}))]]}
+	c["Tow"] = {"then": "Tow_Hold", "at": [[0.0, _whole(rest, rope)], [0.25, _whole(rest, _o(rope, {"cr": [6, -2, 0], "rh": [-0.05, 0.05, 0.50], "lh": [0.05, 0.20, 0.56]}))], [1.05, _whole(rest, drawn)], [1.45, _whole(rest, drawn)], [2.1, _whole(rest, rope)]]}
+	c["Tow_Slip"] = {"then": "Tow_Hold", "at": [[0.0, _whole(rest, rope)], [0.9, _whole(rest, drawn)], [1.3, _whole(rest, drawn)], [1.55, _whole(rest, dragged)], [2.3, _whole(rest, rope)]]}
 	c["Take_Out"] = {"then": "Take", "at": [[0.0, _whole(rest, give)], [0.95 * s, _o(rest, _o(give, {"look": [0, 13, 0]}))]]}
 	c["Take"] = _loop(_o(rest, _o(give, {"look": [0, 13, 0]})), 6.0)
 	c["Take_Home"] = {"then": "Hold", "at": [[0.0, _o(rest, _o(give, {"look": [0, 13, 0]}))], [1.0 * s, _o(rest, held)]]}
@@ -113,7 +113,7 @@ static func of(stand: Dictionary, how := {}) -> Dictionary:
 	_ways(c, "Kneel", ["Down", "", "Up"], rest, _whole(rest, kneel, true), 1.35 * s, 1.35 * s, 6.0, [[0.45, {"hip": [0.03, -0.20, 0.06], "cr": [0, 10, 0], "hr": [0, 6, 0], "look": [0, 12, 0], "lf": [0.13, 0.38, 6, 0, 0], "rf": [-0.13, -0.30, 0, 0, 48]}]])
 	# ---- on both
 	var knees := {"hip": [0.0, -0.455, 0.03], "hr": [0, 0, 0], "cr": [0, 2, 0], "look": [0, 4, 0], "lf": [0.11, -0.50, 0, 0, 72], "rf": [-0.11, -0.50, 0, 0, 72], "lk": [0.12, -1.0, 0.8], "rk": [-0.12, -1.0, 0.8]}
-	var sunk := {"hip": [0.0, -0.70, -0.20], "hr": [0, 4, 0], "cr": [0, 7, 0], "look": [0, 16, 0], "lf": [0.10, -0.62, 0, 0.055, 160], "rf": [-0.10, -0.62, 0, 0.055, 160], "lk": [0.25, 0.4, 1.0], "rk": [-0.25, 0.4, 1.0],
+	var sunk := {"hip": [0.0, -0.70, -0.20], "hr": [0, 4, 0], "cr": [0, 7, 0], "look": [0, 16, 0], "lf": [0.10, -0.62, 0, 0.028, 150], "rf": [-0.10, -0.62, 0, 0.028, 150], "lk": [0.25, 0.4, 1.0], "rk": [-0.25, 0.4, 1.0],
 		"rh": [-0.16, -0.40, 0.30], "lh": [0.16, -0.40, 0.30], "ra": [0.2, -0.25, 0.9, 0.0, -1.0, -0.2, 1], "la": [-0.2, -0.25, 0.9, 0.0, -1.0, -0.2, 1], "op": [0.7, 0.7], "re": [-0.9, -0.1, -0.5], "le": [0.9, -0.1, -0.5]}
 	var on_knees := _whole(rest, knees, true)
 	_ways(c, "Knees", ["Down", "", "Up"], rest, on_knees, 1.6 * s, 1.7 * s, 6.0, [
