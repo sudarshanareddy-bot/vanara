@@ -186,6 +186,8 @@ static func material(mask: Texture2D) -> ShaderMaterial:
 ## The photographs granite.gdshaderinc shades its colours with.
 static func dress(m: ShaderMaterial) -> void:
 	m.set_shader_parameter("stone_a", load("res://slice/assets/env/granite/rock_boulder_dry_diff_1k.jpg"))
+	m.set_shader_parameter("cliff_a", load("res://slice/assets/env/rock_face_03/rock_face_03_diff_1k.jpg"))
+	m.set_shader_parameter("cliff_n", load("res://slice/assets/env/rock_face_03/rock_face_03_nor_gl_1k.jpg"))
 	m.set_shader_parameter("stone_n", load("res://slice/assets/env/granite/rock_boulder_dry_nor_gl_1k.jpg"))
 
 

@@ -30,8 +30,23 @@ Reddy: "build it all"; enemies a real challenge, more than two at once; every bo
 - BOSSES (`boss/arts.gd`, `docs/BOSSES.md`): eleven bosses lose the shared slam and get moves of their own. Vikata is unchanged.
 - My choices: all numbers; kinds are mixed into old levels by themselves unless a level says `"mix": false`.
 - Checks: `tools/check.sh ranks treewatch arts fight`. How hard: `godot --headless --fixed-fps 60 -- --slice-tests part=trial`. Films: `--slice-fight scene=ranks|watch`.
+## Not in a build yet, 30 December: a richer world
+Reddy: "suck low fidelity and unpleasing to look at visuals. everything need to change ... build it all".
+- WATER (`water.gd`, shaders river, stream, fall, boil, pool, dry_bed, sea): clear water with depth, foam lace, falls that tear and turn white.
+- ORNATE BUILDINGS (`carver.gd`, `ornate*.gd`, `ornate.gdshader`): gate tower, stepwell, halls, rock temple, houses, palace, river steps; all puzzle pieces and plain blocks are carved stone now. How to use: MAKING-LEVELS.md.
+- ROCK AND EARTH (`granite.gdshaderinc`, `ground.gdshader`, taken out of level.gd): cracks and shelves, uneven stains, pebbles, fallen leaves.
+- My choices: all colours and sizes; stone figures are our own people turned to stone (never Rama, Sita, Lakshmana or Hanuman).
 
-## 30 December: trees, camera areas, his movement
+## Not in a build yet, 30 December: the mace, and an arc for every weapon
+Reddy: better attack animations for the mace, and the arc behind it as in the Hanuman trailer; effects for everybody, not only Angada.
+- THE SWINGS (`slice/anim/blows.gd`, Gada_*): deeper wind-up, hips first and the mace last, a follow-through that goes past its end and settles. The third blow is a full turn with the mace (it was a kick; my choice), the fourth he leaps into the air for, the charged one goes higher. A leaping strike has poses of its own (Gada_Dive, Gada_Crash). When each blow lands, its reach and damage are as before.
+- THE ARC (`gold_arc.gd`, drawn by `arsenal.gd`): pale heart, gold, dark rim; it tears into thin lines and is gone in about a quarter of a second. `glow` in moveset.gd says how great it is. Seen edge on, it turns a little towards the eye.
+- GREAT BLOWS (`blaze.gd`): a thin torn ring and five rising blades of light. A struck foe flashes for an instant, sparks fly the way of the weapon.
+- EVERYBODY (`streak.gd`): spear pale and narrow, palm green with leaves, hammer dusty, kicks small. Foes red, each boss his own colour (`BOSSES`), Hanuman orange.
+- Wisps of air at a dodge and a double jump; tapered tails on arrows and stones; a ring and a conch for the Rally Cry; Garuda's feather shows when it turns poison away; thinner smoke round Vikata. With much Bhakti the arc sheds gold.
+- Film: `--slice-fight scene=mace blows=four,over,turn,rise,rush,dive [near at=90] solo`, `scene=extras`. Check: `EXTRA="--blocky old-world" tools/check.sh fight allies`.
+
+## Not in a build yet, 30 December: trees, camera areas, his movement
 Reddy: jump straight onto a tree and from perch to perch like Monkey King; no flicker at a camera border; no climbing while the camera is switched; trees must not look goofy; animations need care.
 - TREES (`world.gd` Perch, `mover.gd` "vault", `canopy.gd`): one jump at a tree puts him on its top, the next jump on the marked tree (12 m). Climbing up trunks is gone; cliffs and ruins stay climbable. [Hang] hangs him by the tail under the crown and brings him back up, an attack dives, a dodge drops him.
 - The marker is a pale, see-through lotus. The crown bends under his weight, its leaves stay whole under him; none fill the screen when he swings back up.

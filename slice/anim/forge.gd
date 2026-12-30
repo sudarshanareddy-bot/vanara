@@ -197,7 +197,9 @@ func _same_ground(moments: Array, loop: float) -> Array:
 
 # ------------------------------------------------------------------ one clip
 ## loop: seconds, for a clip that goes round; then the last moment is not repeated.
-func make(moments: Array, loop := 0.0) -> Animation:
+## steps: a foot that stands elsewhere in the next moment is lifted on its way there, one after the other.
+## ground: how deep the weapon may go into the ground.
+func make(moments: Array, loop := 0.0, ground := 0.04, steps_ := false) -> Animation:
 	var ch := _channels(_same_ground(moments, loop), loop)
 	var a := Animation.new()
 	a.length = loop if loop > 0.0 else moments[-1][0]
@@ -213,6 +215,12 @@ func make(moments: Array, loop := 0.0) -> Animation:
 	a.track_set_path(ht, NodePath(prefix + ":DEF-hips"))
 	var steps := int(ceil(a.length * fps))
 	var last := {}
+	var mended := []
+	for again in 3 if clear else 0: # what softening left over is mended once more
+		var more := _mend(ch, a.length, steps, loop > 0.0, ground, mended)
+		if more.is_empty():
+			break
+		mended = more
 	for s in steps + 1:
 		var t := minf(s / fps, a.length)
 		var v := {}
@@ -221,8 +229,12 @@ func make(moments: Array, loop := 0.0) -> Animation:
 			for part in ch[c]:
 				q.append(_through(part, t))
 			v[c] = q
+		if steps_:
+			_step(v, moments, t, loop)
 		_live(v, t)
+		_fix = mended[s] if not mended.is_empty() else {}
 		var g := pose(v)
+		_fix = {}
 		for i in tracks:
 			var par := sk.get_bone_parent(i)
 			var r: Quaternion = (g[par].basis.orthonormalized().inverse() * g[i].basis.orthonormalized()).get_rotation_quaternion().normalized()
@@ -233,6 +245,131 @@ func make(moments: Array, loop := 0.0) -> Animation:
 		var root := g[sk.get_bone_parent(hips)]
 		a.position_track_insert_key(ht, t, root.affine_inverse() * g[hips].origin)
 	return a
+
+
+static func _step(v: Dictionary, moments: Array, t: float, loop: float) -> void:
+	var go := {}
+	for c in ["lf", "rf"]:
+		var had := moments.filter(func(m): return m[1].has(c))
+		for i in had.size() - (0 if loop > 0.0 else 1):
+			var from: float = had[i][0]
+			var to: float = had[i + 1][0] if i + 1 < had.size() else had[0][0] + loop
+			var a: Array = had[i][1][c]
+			var b: Array = had[(i + 1) % had.size()][1][c]
+			var far := Vector2(b[0] - a[0], b[1] - a[1]).length()
+			if t < from or t > to or to - from < 0.01 or far < 0.035 or a[3] > 0.02 or b[3] > 0.02 or a[4] > 60.0 or b[4] > 60.0:
+				continue
+			go[c] = [(t - from) / (to - from), a, b, far]
+	for c in go:
+		var u: float = go[c][0]
+		if go.size() > 1: # never both at once
+			u = clampf(u * 2.0 - (0.0 if c == "lf" else 1.0), 0.0, 1.0)
+		var w := smoothstep(0.0, 1.0, u)
+		for k in 5:
+			v[c][k] = lerpf(go[c][1][k], go[c][2][k], w)
+		v[c][3] += sin(PI * u) * minf(0.4 * go[c][3], 0.07)
+		v[c][4] += sin(PI * minf(u * 1.4, 1.0)) * 10.0
+
+
+# ------------------------------------------------------------------ out of his own body
+## For a body measured by SliceClear: weapon and arms are moved just as far as they would lie in the
+## body or in the ground, and gently, so that nothing jerks. The left hand goes with the shaft.
+var clear: SliceClear
+var weapon: Array = [] ## [node in the right hand, its lowest and highest point along the shaft]
+var _fix := {} ## what pose() moves: {"turn": the shaft, "rh", "lh", "re", "le"}, each a vector
+
+
+func _rings_of(g: Array[Transform3D]) -> void:
+	clear._rings.clear()
+	for q: Dictionary in clear._m.rings:
+		q.now = g[sk.find_bone(q.bone)] * (q.rest as Transform3D)
+		q.inv = (q.now as Transform3D).affine_inverse()
+		clear._rings.append(q)
+
+
+func _lies_in(fist: Vector3, y: Vector3, ground: float) -> float:
+	var sum := 0.0
+	for i in 12:
+		var at := lerpf(weapon[1], weapon[2], i / 11.0)
+		var p := fist + y * at
+		if absf(at) > 0.14:
+			sum += clear._out(p, 0.035, true).length()
+		sum += maxf(0.0, -ground - p.y)
+	return sum
+
+
+static func _turned(y: Vector3, by: Vector3) -> Vector3:
+	return y if by.length() < 0.001 else y.rotated(by.normalized(), by.length())
+
+
+func _mend(ch: Dictionary, length: float, steps: int, round_: bool, ground: float, so_far := []) -> Array:
+	var out := []
+	var none := {"turn": Vector3.ZERO, "rh": Vector3.ZERO, "lh": Vector3.ZERO, "re": Vector3.ZERO, "le": Vector3.ZERO}
+	var any := false
+	var before := none
+	for s in steps + 1:
+		var t := minf(s / fps, length)
+		var v := {}
+		for c in ch:
+			v[c] = ch[c].map(func(part): return _through(part, t))
+		_live(v, t)
+		_fix = so_far[s] if not so_far.is_empty() else {}
+		var g := pose(v)
+		_fix = {}
+		_rings_of(g)
+		var f := none.duplicate()
+		for side in ["R", "L"]:
+			var e := g[sk.find_bone("DEF-forearm." + side)].origin
+			var h := _palm(g[sk.find_bone("DEF-hand." + side)], side)
+			var thick: float = clear._m.arm.get(side, 0.05)
+			var off := clear._out(h, thick * 0.7, false)
+			f["rh" if side == "R" else "lh"] = off
+			var el := clear._out(e.lerp(h, 0.35), thick * 0.8, false)
+			f["re" if side == "R" else "le"] = el * 6.0
+		if not weapon.is_empty():
+			var x := g[sk.find_bone("DEF-hand.R")] * (weapon[0] as Node3D).transform
+			var y := x.basis.y.normalized()
+			var fist: Vector3 = x.origin + f.rh
+			if _lies_in(fist, y, ground) > 0.02:
+				var best := INF
+				var side := y.cross(Vector3.UP if absf(y.y) < 0.9 else Vector3.FORWARD).normalized()
+				var away := (fist - g[sk.find_bone("DEF-spine.003")].origin) * Vector3(1, 0, 1)
+				away = away.normalized()
+				for k in 9:
+					for j in 12 if k > 0 else 1:
+						var by := side.rotated(y, TAU * j / 12.0) * deg_to_rad(k * 9.0)
+						for o: Vector3 in [Vector3.ZERO, away * 0.08, away * 0.16, Vector3.UP * 0.10, (away + Vector3.UP) * 0.10]:
+							var cost := _lies_in(fist + o, _turned(y, by), ground) * 5.0 + by.length() * 0.8 + o.length() * 1.6 + (by - (before.turn as Vector3)).length() * 0.5
+							if cost < best:
+								best = cost
+								f.turn = by
+								f.rh = clear._out(x.origin, 0.04, false) + o
+		before = f
+		for k in f:
+			any = any or (f[k] as Vector3).length() > 0.004
+		out.append(f)
+	if not any:
+		return []
+	# what one moment needs, those around it prepare
+	var n := out.size()
+	var far := int(round(fps * 0.14))
+	var soft := []
+	for s in n:
+		var f := {}
+		for k in none:
+			var sum := Vector3.ZERO
+			var w := 0.0
+			for d in range(-far, far + 1):
+				var i := posmod(s + d, n - 1) if round_ and n > 1 else clampi(s + d, 0, n - 1)
+				var u: Vector3 = out[i][k]
+				var weight := (1.0 - absf(d) / (far + 1.0)) * (0.06 + u.length()) # the one that needs most counts most
+				sum += u * weight
+				w += weight
+			f[k] = sum / w
+			if not so_far.is_empty():
+				f[k] += so_far[s][k]
+		soft.append(f)
+	return soft
 
 
 static func _v(a: Array) -> Vector3:
@@ -276,14 +413,22 @@ func pose(v: Dictionary) -> Array[Transform3D]:
 	var rw := (chest * _v(v.rw).normalized()).lerp(_v(v.rw).normalized(), clampf(v.rw[3], 0.0, 1.0)).normalized()
 	var lh := _hand_at(v.lh, mid, chest)
 	var lw := (chest * _v(v.lw).normalized()).lerp(_v(v.lw).normalized(), clampf(v.lw[3], 0.0, 1.0)).normalized()
+	var re := chest * _v(v.re)
+	var le := chest * _v(v.le)
+	if not _fix.is_empty():
+		rh += _fix.rh
+		lh += _fix.lh
+		rw = _turned(rw, _fix.turn)
+		re += _fix.re
+		le += _fix.le
 	var on: float = clampf(v.on[0], 0.0, 1.0)
 	if not trunk.is_empty():
 		rh = rh.lerp(_outside(rh, g, chest, hr), clampf(v.free[0], 0.0, 1.0))
 		lh = lh.lerp(_outside(lh, g, chest, hr), 1.0 - clampf(v.lw[4], 0.0, 1.0))
-	_arm(g, set_turn, "R", rh, rw, 1.0 - clampf(v.free[0], 0.0, 1.0), chest * _v(v.re), chest, v.ra)
+	_arm(g, set_turn, "R", rh, rw, 1.0 - clampf(v.free[0], 0.0, 1.0), re, chest, v.ra)
 	var right := g[sk.find_bone("DEF-hand.R")]
 	var fist_at := _palm(right, "R")
-	_arm(g, set_turn, "L", lh.lerp(fist_at + rw * float(v.on[1]), on), lw if v.lw[4] > 0.0 else rw, maxf(on, clampf(v.lw[4], 0.0, 1.0)), chest * _v(v.le), chest, v.la)
+	_arm(g, set_turn, "L", lh.lerp(fist_at + rw * float(v.on[1]), on), lw if v.lw[4] > 0.0 else rw, maxf(on, clampf(v.lw[4], 0.0, 1.0)), le, chest, v.la)
 	for s in ["R", "L"]:
 		_leg(g, set_turn, s, v["rf" if s == "R" else "lf"], _v(v["rk" if s == "R" else "lk"]), clampf(v["rt" if s == "R" else "lt"][0], 0.0, 1.0))
 	for i in sk.get_bone_count(): # fingers, toes
@@ -411,7 +556,7 @@ func _hinge(y: Vector3, x: Vector3, chest: Basis) -> Basis:
 	return Basis(x, y, x.cross(y))
 
 
-func _leg(g: Array[Transform3D], set_turn: Callable, s: String, foot: Array, knee: Vector3, hangs := 0.0) -> void:
+func _leg(g: Array[Transform3D], set_turn: Callable, s: String, foot: Array, knee: Vector3, hangs := 0.0, once := true) -> void:
 	var th := sk.find_bone("DEF-thigh." + s)
 	var sh := sk.find_bone("DEF-shin." + s)
 	var fo := sk.find_bone("DEF-foot." + s)
@@ -450,3 +595,8 @@ func _leg(g: Array[Transform3D], set_turn: Callable, s: String, foot: Array, kne
 	if hangs > 0.0:
 		toe_turn = toe_turn.slerp((g[fo].basis * _rest[fo].basis.orthonormalized().inverse() * _rest[to].basis.orthonormalized()).get_rotation_quaternion(), hangs)
 	g[to] = Transform3D(Basis(toe_turn), g[fo] * (_rest[fo].affine_inverse() * _rest[to].origin))
+	var under := _rest[to].origin.y - g[to].origin.y
+	if hangs > 0.0:
+		under = maxf(under, _rest[fo].origin.y * 0.75 - g[fo].origin.y)
+	if once and under > 0.004: # no foot goes through the ground
+		_leg(g, set_turn, s, [foot[0], foot[1], foot[2], foot[3] + under, foot[4]], knee, hangs, false)

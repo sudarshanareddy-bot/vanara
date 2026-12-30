@@ -40,6 +40,11 @@ func run(from: Node, level: SliceLevel) -> void:
 	while turns < 60 and lv.stage == "roam":
 		turns += 1
 		var m := _next()
+		if m == null and lv.plan.boss.has("when") and not "boss" in lv.camps_broken: # a boss in the middle of the level
+			await _boss()
+			if not "boss" in lv.camps_broken:
+				break
+			continue
 		if m == null:
 			break
 		var began := lv.elapsed
@@ -54,7 +59,7 @@ func run(from: Node, level: SliceLevel) -> void:
 			m.entered = true
 			m._finish()
 		await t._frames(20)
-	if not lv.plan.boss.is_empty():
+	if not lv.plan.boss.is_empty() and not lv.plan.boss.has("when"):
 		await _boss()
 	for i in 900:
 		if lv.stage == "won":
@@ -279,6 +284,13 @@ func _do(m: SliceTask) -> void:
 				h.mover.place(h.position)
 				h.mover.pos = h.position
 			await t._frames(20)
+		"solve": # puzzles have robots of their own (well, hill, twin, ...); here only: does the way go on once it is solved?
+			await _go(m._at(m.d.entry if m.d.entry != null else m.d.area), 2.0)
+			for x in lv.extras:
+				if m.id in x.d.opens and not x.on:
+					x.recall({"on": true})
+					x.on = true
+			await t._frames(30)
 		"talk":
 			if m.d.say != "":
 				var g := m.goals()
@@ -640,7 +652,7 @@ func _boss() -> void:
 	if lv.stage != "boss":
 		return
 	var b: SliceBoss = lv.boss
-	var limit := lv.elapsed + 540.0
+	var limit := lv.elapsed + (540.0 if not lv.plan.boss.has("when") else 260.0)
 	var seen := {}
 	var idle := 0.0 # how long he has only stood there or walked
 	var worst := 0.0
@@ -677,7 +689,7 @@ func _boss() -> void:
 		await t._frames(6)
 	_stop()
 	t._check(worst < 9.0, "%s: the boss never stands idle (%.1f s at most)" % [lv.plan.id, worst])
-	t._check(lv.stage == "won", "%s: he can be beaten (%.0f s, stage %d of %d, state %s, moves seen: %s)" % [lv.plan.id, lv.elapsed - limit + 540.0, b.stage + 1 if is_instance_valid(b) else 0,
+	t._check(lv.stage == "won" or "boss" in lv.camps_broken, "%s: he can be beaten (%.0f s, stage %d of %d, state %s, moves seen: %s)" % [lv.plan.id, lv.elapsed - limit + 540.0, b.stage + 1 if is_instance_valid(b) else 0,
 		b.plan.stages.size() if is_instance_valid(b) else 0, b.state if is_instance_valid(b) else "-", ", ".join(seen.keys())])
 
 
@@ -809,8 +821,14 @@ func _one_scene(what: Dictionary, name_: String, each: int, first_: int, draw: b
 	var due := {}
 	var tries := 0
 	RenderingServer.render_loop_enabled = not draw # between two pictures nothing is drawn: that is most of the time
-	while not ended[0] and tries < 60 * 240:
+	var last_ := 999 # last=<n>: no further than this picture; drawn: sparks and dust too, which need every frame drawn
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("last="):
+			last_ = int(a.substr(5))
+	while not ended[0] and tries < 60 * 240 and s._i <= last_:
 		tries += 1
+		if "drawn" in OS.get_cmdline_user_args():
+			RenderingServer.render_loop_enabled = draw and s._i >= first_
 		await t.get_tree().process_frame
 		if ended[0] or not is_instance_valid(s) or s._ending >= 0.0 or not draw or s._i < first_:
 			continue
@@ -835,6 +853,8 @@ func _one_scene(what: Dictionary, name_: String, each: int, first_: int, draw: b
 				_small(true)
 				RenderingServer.render_loop_enabled = false
 	RenderingServer.render_loop_enabled = true
+	if not ended[0] and s._i > last_:
+		s.stop()
 	t._check(ended[0], "%s: the scene comes to its end" % lv.plan.id)
 	t._check(h.input_enabled and not h.mounted and h.visible, "%s: and he is on his own feet again" % lv.plan.id)
 

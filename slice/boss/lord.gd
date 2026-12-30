@@ -582,7 +582,7 @@ func _go_hurl() -> void:
 	blow_i = 0
 	move_name = "hurl"
 	_set_state("hurl")
-	_attack_clip("Boss_Throw")
+	_attack_clip(own_or("Tear_Tree", "Boss_Throw") if move.get("what", "stone") == "timber" else "Boss_Throw")
 
 
 ## What he is about to throw, in his left hand from the moment he tears it out.
@@ -652,7 +652,7 @@ func _on_hurl(dt: float, to: Vector3, _dist: float) -> void:
 		_bear()
 	if blow_i < int(move.shots) and st_t > wind + blow_i * 0.8:
 		if blow_i > 0:
-			play_action("Boss_Throw", 1.05, 0.12)
+			play_action(own_or("Tear_Tree", "Boss_Throw") if move.get("what", "stone") == "timber" else "Boss_Throw", 1.05, 0.12)
 			anim.seek(0.15, true)
 		var h: SliceHero = level.hero
 		_drop(h.position + h.vel * Vector3(1, 0, 1) * 0.6, move.get("what", "stone"), move.radius, move.dmg, 0.9, _load.global_position if _load else position + Vector3(0, tall() * 0.9, 0))
