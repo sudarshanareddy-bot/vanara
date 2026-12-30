@@ -84,7 +84,8 @@ A clip there with a common name ("Idle", "Walk") takes that one's place for him 
 2. `godot --headless -s res://tools/forge_manners.gd -- <name>` makes the clips on his own body. **Again after his model changes.**
 3. Look: `slice/tests/cast_film.tscn` (its first lines say how; `old` shows the common clips). A talk in a real level: `--slice-story scene=heard`.
 
-4. Check: `godot --headless -s res://tools/pose_check.gd -- <name>` finds feet in the ground or in the air, feet that slide and hands inside the body (`all`: sitting and kneeling too).
+4. Elbows: `godot --headless -s res://tools/arms_check.gd -- who=<name>` must end with "arms ok".
+5. Check: `godot --headless -s res://tools/pose_check.gd -- <name>` finds feet in the ground or in the air, feet that slide and hands inside the body (`all`: sitting and kneeling too).
    One picture of many moments: `slice/tests/pose_sheet.tscn`. A companion in a level: `--slice-allies scene=follow,fight who=<name> near` (`lame` for Laghu's limp).
 
 **What is already made.** Look here before making a movement:

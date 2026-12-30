@@ -2,7 +2,16 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
-## Not in a build yet, 30 December: trying out controls (branch `claude/project-thread-f5swpd`)
+## 0.53.0 "First Feel 2", 30 December: Angada's arms, and controls to try out
+Reddy, in the first minute of First Feel 1: "the animations are broken ... angadas arms are messed up".
+- WHAT IT WAS: the tool that makes our movements (`slice/anim/forge.gd`) put the fist where a pose asked and let the elbow go anywhere. In a run the chest leans, so "elbow back" became "elbow up": at ear height, folded shut. Nearly everybody ran so (257 faults in 50 characters).
+- Now an elbow has limits (`SliceForge.ARMS`): how far it folds, how high it stands over the shoulder while the hand hangs; walking and running stricter. Angada's folds less, because his stiff gold guards swallowed the elbow. All movements made again; the run's hands swing lower.
+- Angada's arms and weapon are kept out of his body in blows, as everybody else's already were (`SliceClear`).
+- The heavy blow is lifted a little farther from the shoulder, so that both hands stay on the mace.
+- Checks: `tools/arms_check.gd` (every clip, also in a finished game), `tools/check.sh arms:playground` (in play).
+- With it: the layouts for keys and controller, below.
+
+## Part of 0.53.0: trying out controls (branch `claude/project-thread-f5swpd`)
 Reddy: "make the controls remappable ... i want to be able to test out controls". Changing buttons existed; new is what makes trying quick.
 - LAYOUTS, top of Settings, Buttons (the controller's also on its own page): keyboard Standard, Keys strike (J, K, L), My own; controller Standard, Face buttons strike, Triggers strike, My own. Each remembers what is changed in it. Data: `LAYOUTS` in `slice/ui/keys.gd`.
 - A button that is taken: the row says whose it is, pressing it again swaps the two; one that cannot be had says why. Moves that share a button (standing, crouched) move together when they must.

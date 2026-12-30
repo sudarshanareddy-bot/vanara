@@ -8,7 +8,7 @@ extends SliceLimbs
 
 const TRUNK := ["DEF-hips", "DEF-spine.001", "DEF-spine.002", "DEF-spine.003", "DEF-head"]
 const LEGS := ["DEF-thigh.L", "DEF-thigh.R", "DEF-shin.L", "DEF-shin.R"]
-const REST := ["Idle", "Arms_", "Hear_", "Talk_", "Walk", "Jog", "Run", "Sprint", "Crouch", "Bow_Draw", "Climb", "Swim", "Sit", "Leap_", "Freefall", "Polearm_Run", "Polearm_Idle", "Rope", "Tail", "Side_", "Back_Off", "Notice"] ## clips that never need it begin so
+const REST := ["Idle", "Bound_Run", "Perch", "Wade", "Arms_", "Hear_", "Talk_", "Walk", "Jog", "Run", "Sprint", "Crouch", "Bow_Draw", "Climb", "Swim", "Sit", "Leap_", "Freefall", "Polearm_Run", "Polearm_Idle", "Rope", "Tail", "Side_", "Back_Off", "Notice"] ## clips that never need it begin so
 
 const SEEN := 38.0 ## metres: from farther away nobody sees it
 
@@ -189,6 +189,9 @@ func _process_modification_with_delta(dt: float) -> void:
 	if clip.ends_with("_Ready") and SliceManners.library(who, null) != null: # made on his own body, and the search below trembles where he only waits
 		clip = ""
 	var on := clip != "" and not REST.any(func(r: String) -> bool: return clip.begins_with(r))
+	var second := sk.get_node_or_null("SecondHand") as PolySecondHand
+	if on and second and second.both(): # made so by hand; pushing one arm out would tear his fist off the shaft
+		on = false
 	_much = move_toward(_much, 1.0 if on else 0.0, dt * 8.0)
 	if _much <= 0.0:
 		if not _ease.is_empty():

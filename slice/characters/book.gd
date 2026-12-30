@@ -90,7 +90,7 @@ static func put(skel: Skeleton3D, name: String, hands := []) -> MeshInstance3D:
 	out.skeleton = NodePath("..")
 	out.extra_cull_margin = 1.0
 	SliceFace.give(skel, out)
-	if name != "angada" and name != "kumbhakarna": # the one has his own moves, the other is climbed
+	if name != "kumbhakarna": # he is climbed
 		SliceClear.give(skel, name)
 	return out
 

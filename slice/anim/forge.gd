@@ -52,7 +52,7 @@ var _ankle := Vector3(0, 0.089, -0.15) ## and the ankle, from the ball
 ## the hand hangs below it. Who walks or runs carries his elbows low. Without this a pose with the fist near the
 ## shoulder throws the elbow up beside the head, like a broken wing. Checked by tools/arms_check.gd.
 ## "upright": over the shoulder as the world sees it, however far he leans (else as his chest sees it).
-const ARMS := {"fold": 142.0, "wing": 20.0, "upright": false}
+const ARMS := {"fold": 140.0, "wing": 10.0, "upright": false}
 const ARMS_GOING := {"fold": 112.0, "wing": -22.0, "upright": true}
 const GOING := ["Bound_Run", "Jog_Fwd", "Walk", "Walk_Formal", "Sprint", "Crouch_Fwd", "Polearm_Run", "Wade", "Arms_Run", "Arms_Walk", "Side_L", "Side_R"]
 
@@ -445,7 +445,7 @@ func pose(v: Dictionary) -> Array[Transform3D]:
 	_arm(g, set_turn, "R", rh, rw, 1.0 - clampf(v.free[0], 0.0, 1.0), re, chest, v.ra)
 	var right := g[sk.find_bone("DEF-hand.R")]
 	var fist_at := _palm(right, "R")
-	_arm(g, set_turn, "L", lh.lerp(fist_at + rw * float(v.on[1]), on), lw if v.lw[4] > 0.0 else rw, maxf(on, clampf(v.lw[4], 0.0, 1.0)), le, chest, v.la)
+	_arm(g, set_turn, "L", lh.lerp(fist_at + rw * float(v.on[1]), on), lw if v.lw[4] > 0.0 else rw, maxf(on, clampf(v.lw[4], 0.0, 1.0)), le, chest, v.la, on)
 	for s in ["R", "L"]:
 		_leg(g, set_turn, s, v["rf" if s == "R" else "lf"], _v(v["rk" if s == "R" else "lk"]), clampf(v["rt" if s == "R" else "lt"][0], 0.0, 1.0))
 	for i in sk.get_bone_count(): # fingers, toes
@@ -502,7 +502,8 @@ func _palm(hand: Transform3D, s: String) -> Vector3:
 
 
 ## Shoulder, elbow, wrist: the fist arrives at `to` with the shaft along `shaft`.
-func _arm(g: Array[Transform3D], set_turn: Callable, s: String, to: Vector3, shaft: Vector3, holds: float, elbow: Vector3, chest: Basis, aim: Array) -> void:
+## `both`: how much this hand is on the other's shaft; there it must arrive, however far the elbow folds.
+func _arm(g: Array[Transform3D], set_turn: Callable, s: String, to: Vector3, shaft: Vector3, holds: float, elbow: Vector3, chest: Basis, aim: Array, both := 0.0) -> void:
 	var cl := sk.find_bone("DEF-shoulder." + s)
 	var ua := sk.find_bone("DEF-upper_arm." + s)
 	var fa := sk.find_bone("DEF-forearm." + s)
@@ -520,7 +521,7 @@ func _arm(g: Array[Transform3D], set_turn: Callable, s: String, to: Vector3, sha
 	var l1 := _rest[ua].origin.distance_to(_rest[fa].origin)
 	var l2 := _rest[fa].origin.distance_to(_rest[ha].origin)
 	var reach := 0.085 # from the wrist to the middle of the fist
-	var least := sqrt(l1 * l1 + l2 * l2 + 2.0 * l1 * l2 * cos(deg_to_rad(arms.fold)))
+	var least := sqrt(l1 * l1 + l2 * l2 + 2.0 * l1 * l2 * cos(deg_to_rad(lerpf(arms.fold, maxf(arms.fold, ARMS.fold), both))))
 	var solve := func(w: Vector3) -> Array: # [elbow, wrist]
 		var way := w - a
 		if way.length() < least: # too near for the elbow: past the shoulder a hand goes below it
@@ -578,7 +579,7 @@ func _elbow(dir: Vector3, asked: Vector3, chest: Basis, along: float, off: float
 	var top_of: Vector3 = Vector3.UP if arms.upright else chest.y
 	var out := (asked - dir * asked.dot(dir)).normalized()
 	var down := dir * top_of.dot(dir) - top_of
-	var raised := smoothstep(-0.12, 0.16, dir.dot(top_of) * d)
+	var raised := smoothstep(-0.05, 0.18, dir.dot(top_of) * d)
 	var top := sin(deg_to_rad(lerpf(arms.wing, 90.0, raised))) * sqrt(along * along + off * off)
 	var high := func(o: Vector3) -> float: return (dir * along + o * off).dot(top_of)
 	if high.call(out) <= top or down.length() < 0.05:
