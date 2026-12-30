@@ -23,6 +23,14 @@ func _ready() -> void:
 		await _frames(5)
 		await load("res://slice/tests/fight_tests.gd").new().run(self, lv)
 		return _done()
+	if "part=drops" in only:
+		await main._begin()
+		await load("res://slice/tests/drop_tests.gd").new().run(self, lv)
+		return _done()
+	if "part=crowns" in only:
+		await main._begin()
+		await load("res://slice/tests/crown_probe.gd").new().run(self, lv)
+		return _done()
 	if "part=played" in only:
 		await main._begin()
 		await _frames(5)
@@ -135,6 +143,10 @@ func _ready() -> void:
 		await main._begin()
 		await MountainTests.run(self, lv)
 		_done()
+		return
+	if "part=fires" in only: # with level=test_fires
+		await main._begin()
+		await load("res://slice/tests/fires_tests.gd").new().run(self, lv)
 		return
 	if "part=twin" in only:
 		await main._begin()

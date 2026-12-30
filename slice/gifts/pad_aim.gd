@@ -112,6 +112,9 @@ func _things(id: String, reach: float) -> Array:
 	for x in lv.extras:
 		for p in x.gift_spots(id):
 			out.append([p, "step"])
+	if lv.gifts is SlicePowers and lv.gifts.ways.has(id):
+		for p in lv.gifts.ways[id].own_spots():
+			out.append([p, "step"])
 	var s: SlicePieces = lv.pieces
 	if s == null:
 		return out
