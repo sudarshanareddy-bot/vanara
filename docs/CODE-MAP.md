@@ -151,6 +151,9 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `waiting.gd` 6: What was changed in the level builder since the land was last made ("Generate"): how many changes, which ...
 
 ## slice/extras
+- `bones.gd` 7: The skeleton of the buffalo demon Dundubhi, lying across a gorge as Vali's throw left it.
+- `grove.gd` 6: Trees that can fall: each stands on its own, he sits in it, and an axe, a fire or a boss brings it down for ...
+- `pilgrim_steps.gd` 4: An old processional stair: worn slabs laid up a slope, each a little higher than the ground, with a carved ...
 - `stone_feet.gd` 2: Matanga's curse on Vali's son: on earth and bare rock stone creeps up his feet.
 
 ## slice/gifts
