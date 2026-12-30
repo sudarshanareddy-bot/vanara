@@ -2,6 +2,7 @@
 The way is a ring: from the black spring in the lowest hall up a broken stair, through court, aisle, shaft and turning hall,
 and out again high above the place where it began. Laghu waits below at the last mirror.
 Plan: docs/plans/chapters-5-6.md, 5."""
+from math import cos, pi, sin
 from kit6 import *
 
 rooms, ways, pits, rows, items, extras = [], [], [], [], [], []
@@ -39,7 +40,7 @@ items += [item("panel", -44.9, 20.6, size=[0.8, 5, 0.8], carve="vine"), item("sp
 ways += [way((-38, 20, 20, 1.9), (-38, 28, 22, 1.9))]
 rooms += [room(-34, 33, 16, 6, 22)]
 for u in (-41, -22):
-    items += [item("panel", u, 39.0, size=[5.0, 6.6, 0.7], carve="courses", gold=0.0), item("spires", u + 0.6, 37.9, many=4, tall=0.7, r=1.6)]
+    items += [item("panel", u, 39.0, size=[5.0, 6.6, 0.7], carve="courses", gold=0.0), item("spires", u - 0.4, 36.9, many=4, tall=0.7, r=1.1)]
 items += [item("pillar", u, 38.4, tall=7.2, thick=0.62) for u in (-45.4, -36.5, -26.6, -19)]
 # 3. the shaft
 ways += [way((-31.5, 37, 22, 2.4), (-31.5, 46, 26.5, 2.4)), way((-26, 51, 26.5, 8), (-4, 51, 26.5, 8))]
@@ -53,6 +54,9 @@ ways += [way((5, 51, 26.5, 2.8), (14, 51, 25.5, 2.8))]
 rooms += [room(21.5, 51, 10.5, 9, 25.5)]
 items += [item("pillar", u, 59.0, tall=7.0) for u in (17.5, 25.5)] + [item("pillar", 30.6, 48.5, tall=5.0), item("pillar", 12.6, 44, tall=4.6), item("bowl", 30, 43.6, 0, big=0.8)]
 items += [item("lotus_floor", 22, 50, 0, r=2.1)]
+# carved walls where the eye rests
+items += [item("panel", u, v, size=[w, h, 0.7], carve=c) for u, v, w, h, c in (
+    (21.5, 60.0, 5.6, 5.6, "sun"), (-30.4, 21.0, 5.0, 5.2, "lotus"), (-29.6, 59.0, 5.4, 5.4, "lotus"), (-5.0, 24.0, 4.6, 4.8, "vine"), (-27, -4.6, 4.2, 4.2, "lotus"))]
 # 5. down to the upper gallery, and the garden nobody looks for
 ways += [way((16, 44, 25.5, 2.7), (16, 36, 24.4, 2.6), (10, 30, 23.2, 2.6), (6, 23, 22, 2.7)), way((15, 19, 22, 2.3), (21, 19.5, 22.2, 2.3))]
 rooms += [room(26.5, 20, 6.2, 5, 22.4)]
@@ -98,6 +102,10 @@ wheels = [{"id": "w_court", "at": p(-30, 19.6), "yaw": FACE, "r": 1.3, "y": 20 +
 walls = [{"id": "f_aisle", "at": p(-31.5, 39.0), "yaw": FACE, "size": [5.0, 6.6, 0.7], "carve": "lotus", "opens": "behind"},
          {"id": "f_garden", "at": p(16.6, 19), "yaw": LEFT, "size": [5.0, 4.6, 0.6], "carve": "lotus", "opens": "garden"}]
 pools = [{"id": "p_court", "at": p(-31.6, 14), "r": 2.7}, {"id": "p_spring", "at": p(-27, -9.4), "r": 2.7, "opens": "spring"}, {"id": "p_hall", "at": p(-9.4, 2.2), "r": 2.9}]
+for q, (u, v) in zip(pools, ((-31.6, 14), (-27, -9.4), (-9.4, 2.2))):  # each water lies in a worn ring of carved stone
+    ring = [(u + (q["r"] + 0.3) * cos(pi * k / 8), v + (q["r"] + 0.3) * sin(pi * k / 8)) for k in range(16)]
+    for a, b in zip(ring, ring[1:] + ring[:1]):
+        items.append({"k": "kerb", "at": p(*a), "to": p(*b), "high": 0.12, "wide": 0.8, "down": 0.4})
 
 
 def flag(id_, **more):
@@ -147,11 +155,12 @@ write({
     "seed": 126, "mix": False, "realm": "cave", "start": p(32, -9.8),
     "land": land([(-52, -15), (39, -15), (39, 61), (-52, 61)], 6),
     "trail": [[*p(33, -9.8), *p(0, -5), 4], [*p(0, 0), *p(-28, 1.5), 4], [*p(-28, 2), *p(-38, 14), 6], [*p(-38, 14), *p(-38, 30), 3], [*p(-46, 32), *p(-20, 32), 5], [*p(-31.5, 38), *p(-31.5, 50), 3], [*p(-30, 51), *p(20, 51), 6], [*p(16, 44), *p(16, 36), 3], [*p(16, 36), *p(4, 21), 3], [*p(-14, 20), *p(14, 20), 4]],
-    "sky": {"time": "cave", "weather": "clear", "changes": [{"after": "s_spring", "time": "first_light"}]},
+    "paved": 2.0, "slab": [0.34, 0.30, 0.26], "loose": [["pot", *p(-4.6, 4.6)], ["pot", *p(-5.6, 5.4)]],
+    "sky": {"time": "sun_house", "weather": "clear", "changes": [{"after": "s_spring", "time": "glow"}]},
     "grown": {"surya": 1}, "extras": extras,
     "lamps": [{"id": "rs_hall", "name": "The Black Spring", "at": p(20, -5.6), "wake": p(17, -6.6)}, {"id": "rs_aisle", "name": "The Aisle of Walls", "at": p(-38.6, 36.6), "wake": p(-38, 34)},
               {"id": "rs_shaft", "name": "The Turning Hall", "at": p(5.4, 46), "wake": p(4, 48)}, {"id": "rs_top", "name": "Above the Great Hall", "at": p(11.6, 22.8), "wake": p(9, 21)}],
-    "views": [{"look": "behind", "at": p(10, -6.4), "half": [9, 3.6], "yaw": AWAY, "shows": 24, "tilt": 16, "high": 2.4, "line": False, "follow": True, "cut": False, "when": ["!done:t_black"]}],
+    "views": [{"look": "behind", "at": p(12, -6.4), "half": [4, 9], "yaw": LEFT, "shows": 15, "tilt": 17, "high": 2.0, "line": False, "follow": True, "cut": False, "when": ["!done:t_black"]}],
     "limits": [{"off": ["climb"], "why": "The stone is polished smooth here"}],
     "keeps": [{"id": "d1", "at": p(-38, 27)}, {"id": "f_aisle", "at": p(-31.5, 44)}, {"id": "row", "at": p(-3, 47)}, {"id": "d3", "at": p(13, 51)}, {"id": "d4", "at": p(16, 36)}, {"id": "gallery", "at": p(-6, 12)}, {"id": "top", "at": p(-6, 21)}],
     "tasks": [

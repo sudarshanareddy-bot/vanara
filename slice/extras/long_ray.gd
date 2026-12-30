@@ -51,8 +51,8 @@ void fragment() {
 	float d = length(lp) / r;
 	float here = smoothstep(clear * 1.35 - 0.02, clear * 1.35 - 0.34, d + (a - 0.5) * 0.25); // it clears from the middle outward
 	float web = pow(1.0 - clamp(abs(a - b) * 5.0, 0.0, 1.0), 5.0);
-	float film = smoothstep(0.42, 0.60, texture(noise, wp.xz * 0.5 + a * 0.2).r);
-	vec3 foul = mix(vec3(0.004, 0.005, 0.006), vec3(0.030, 0.026, 0.034), film);
+	float film = smoothstep(0.30, 0.85, texture(noise, wp.xz * 0.11 + a * 0.12).r);
+	vec3 foul = mix(vec3(0.004, 0.005, 0.006), vec3(0.018, 0.015, 0.016), film);
 	vec3 pure = mix(vec3(0.03, 0.30, 0.34), vec3(0.10, 0.55, 0.55), a) + vec3(1.0, 0.85, 0.5) * web * 0.55;
 	ALBEDO = mix(foul, pure, here);
 	EMISSION = here * (vec3(0.02, 0.16, 0.18) + vec3(1.0, 0.75, 0.35) * web * 0.35);

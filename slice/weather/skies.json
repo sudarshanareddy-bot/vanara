@@ -32,6 +32,7 @@
 			"colour": 1.0, "contrast": 1.08, "sight": 0.6, "night": 0.9, "stars": 0.0, "petals": 0.0, "pollen": 0.0, "fireflies": 0.35, "halo": 5.0,
 			"says": "Dark. Keep to the light you carry"
 		},
+		"sun_house": {"roof": 1.0, "name": "In the House of the Sun", "dome": 1.0, "top": [0.035, 0.024, 0.014], "sun": [1.0, 0.87, 0.7], "power": 0.85, "high": 62, "from": 200, "sky": 1.9, "own": 1.0, "shade": [0.5, 0.46, 0.43], "back": 0.0, "fog": [0.1, 0.07, 0.045], "fog_thick": 0.007, "mist": 0.004, "mist_col": [0.75, 0.62, 0.48], "colour": 1.0, "contrast": 1.08, "sight": 0.6, "night": 0.9, "stars": 0.0, "petals": 0.0, "pollen": 0.0, "fireflies": 0.0, "halo": 3.0, "says": "Light would go on from here, if somebody let it"},
 		"lightless": {
 			"name": "Where no light ever was", "dome": 1.0, "top": [0.004, 0.005, 0.01], "sun": [0.45, 0.58, 1.0], "power": 0.15, "high": 74, "from": 200,
 			"sky": 0.6, "own": 1.0, "shade": [0.36, 0.38, 0.44], "back": 0.0,
