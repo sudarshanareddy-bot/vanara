@@ -261,7 +261,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `small_sun.gd` 5: Surya's first step: a small sun he carries, or leaves behind, never both.
 - `stage_things.gd` 1: Things from the story's scenes (slice/theatre/things.gd) that also lie there in play; a scene brings its own, ...
 - `stepwell.gd` 10: A stepwell seen from the side: six floors down into the hill.
-- `stone_feet.gd` 4: Matanga's curse on Vali's son: on earth and bare rock stone creeps up his legs and makes them heavy.
+- `stone_feet.gd` 8: Matanga's curse on Vali's son: on earth and bare rock stone creeps up his legs and makes them heavy.
 - `stone_gap.gd` 1: A gap in the test level: over it a raised stone stands level with its two banks, beside the last one, never ...
 - `stone_lotus.gd` 6: A lotus of stone on a tall stem.
 - `temple_door.gd` 3: A great double door of carved stone in a frame of pillars.
