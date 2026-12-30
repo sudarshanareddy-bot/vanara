@@ -29,6 +29,7 @@ var folk: SliceBoatFolk
 var gates: Array[SliceRiverGate] = []
 var _way: SliceRiverWay
 var _box: SliceWorld.Box
+var held: Array = [] ## her deck and mast: solid, and carried by the water
 var _mast: SliceWorld.Box
 var _view := {}
 var _full := 0.0
@@ -75,6 +76,7 @@ func begin() -> void:
 	folk = SliceBoatFolk.new(self)
 	_box = lv.world.add_box(Vector2.ZERO, Vector2(SliceRiverHull.WIDE, SliceRiverHull.LONG - 0.6), 0.0, SliceWorld.WATER - 1.0, SliceWorld.WATER + SOLES)
 	_mast = lv.world.add_box(Vector2.ZERO, Vector2(0.17, 0.17), 0.0, SliceWorld.WATER, SliceWorld.WATER + SOLES + SliceRiverHull.HIGH)
+	held = [_box, _mast]
 	_view = SlicePlan.filled(SlicePlan.filled({"look": "behind", "shows": 23.0, "tilt": 14.5, "high": 4.4, "climb": true, "secs": 1.6, "half": [6.0, 11.0]}, SliceViews.LOOKS.behind), SliceViews.FIRST)
 	lv.views.list.append(_view)
 	for x in lv.extras:

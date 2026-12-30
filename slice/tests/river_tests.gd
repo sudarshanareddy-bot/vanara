@@ -6,7 +6,7 @@ var b: SliceRiverBoat
 
 
 func _parts() -> Array:
-	return ["play", "begin", "chain", "isle", "weir", "fog", "lower", "narrows", "alone", "rail"]
+	return ["play", "begin", "chain", "isle", "weir", "fog", "lower", "narrows", "alone", "rail", "keep"]
 
 
 func run(from: Node, level: SliceLevel) -> void:
@@ -21,6 +21,14 @@ func run(from: Node, level: SliceLevel) -> void:
 		t._check(true, "pictures")
 		return
 	await super(from, level)
+
+
+## For pictures the game steps at 20 frames a second (--fixed-fps 20): a frame costs half a second without a graphics card.
+func wait(secs: float) -> void:
+	if "only=shots" in OS.get_cmdline_user_args():
+		await t._frames(maxi(1, int(secs * 20.0)))
+	else:
+		await super(secs)
 
 
 ## Puts him on deck, z towards the bow, x to the left.
@@ -253,8 +261,10 @@ func _alone() -> void:
 		var g := b.gates[q[0]]
 		await wait(6.0)
 		for i in 5:
-			await walk_to(-1.4, 0.5)
+			# from the bow for wheel_e: behind the mast the same wind fills the sail, and that is the answer there
+			await walk_to(4.2 if q[1] == "wheel_e" else -1.4, 0.9)
 			await hold(mill(q[1]), func(): return g.k[0] >= 1.0, 6.0)
+			await walk_to(-1.4, 0.9)
 			await hold(func(): return along(), func(): return g.on, 4.0)
 			await wait(1.0)
 		t._check(not g.on, "%s: haste alone does not do it (s %.1f)" % [q[1], b.s])
@@ -263,6 +273,26 @@ func _alone() -> void:
 	await sail_to(488.0, 9.0)
 	await hold(mill("wheel_f"), func(): return b.gates[3].on, 9.0)
 	t._check(not b.gates[3].on, "and speed does not either (s %.1f)" % b.s)
+
+
+## What is saved comes back, and who wakes at a lamp is put on deck again.
+func _keep() -> void:
+	await _start(258.0)
+	var m: Dictionary = JSON.parse_string(JSON.stringify(b.memory()))
+	b.s = 44.0
+	b.free = false
+	b._stand()
+	h.position = lv.plan.start
+	h.mover.place(h.position)
+	b.recall(m)
+	await wait(0.6)
+	t._check(absf(b.s - 258.0) < 3.0 and b.aboard, "the boat and he are where they were (s %.1f, aboard %s)" % [b.s, b.aboard])
+	h.position = lv.plan.start
+	h.mover.place(h.position)
+	h._shown = h.position
+	b.again()
+	await wait(0.6)
+	t._check(b.aboard and h.mover.grounded(), "after a fall he wakes on deck")
 
 
 func _rail() -> void:
@@ -294,8 +324,9 @@ func _rail() -> void:
 ## Pictures: only=shots at=90,152 [do=sail|look|mill|row|usual|side|near] film. Saved to shots/river/<s>_<do>.jpg
 func _shots() -> void:
 	DirAccess.make_dir_recursive_absolute("res://shots/river")
-	RenderingServer.render_loop_enabled = false
+	RenderingServer.render_loop_enabled = false # needs --fixed-fps; only the last frames before a picture are drawn
 	_n = -1
+	print("SHOT begins ", Time.get_ticks_msec())
 	var places := []
 	var how := "sail"
 	for a in OS.get_cmdline_user_args():
@@ -339,11 +370,13 @@ func _shots() -> void:
 			cam.global_transform = Transform3D(Basis(), eye).looking_at(b.to_global(Vector3(0, 2.0, -0.5)))
 			cam.fov = 42.0
 			cam.current = true
+		print("SHOT there ", Time.get_ticks_msec())
 		RenderingServer.render_loop_enabled = true
-		for i in 5:
+		for i in 3:
 			await t._frames(1)
 		await RenderingServer.frame_post_draw
 		t.get_viewport().get_texture().get_image().save_jpg("res://shots/river/%04d_%s.jpg" % [int(s), how], 0.88)
+		print("SHOT made ", Time.get_ticks_msec())
 		RenderingServer.render_loop_enabled = false
 		press("s_attack", false)
 		if cam:

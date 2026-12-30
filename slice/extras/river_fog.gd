@@ -28,12 +28,15 @@ uniform sampler2D depth_tex : hint_depth_texture, filter_nearest;
 void fragment() {
 	vec2 p = UV * 2.0 - 1.0;
 	float n = texture(noise, UV * 0.45 + vec2(luck * 7.0 + TIME * 0.012, luck * 3.0)).r;
-	float a = smoothstep(1.0, 0.15, length(p) + (n - 0.5) * 0.75);
+	float fine = texture(noise, UV * 1.3 + vec2(luck * 11.0 - TIME * 0.02, luck * 5.0)).r;
+	n = mix(n, fine, 0.35);
+	float a = smoothstep(1.0, 0.0, length(p) + (n - 0.4) * 1.1);
+	a *= smoothstep(1.0, 0.8, length(p)); // the card's own edge never shows
 	float d = texture(depth_tex, SCREEN_UV).r;
 	vec4 v = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, d, 1.0);
-	a *= smoothstep(0.0, 1.8, VERTEX.z - v.z / v.w); // it does not end in a line on water and rock
-	ALBEDO = col * (0.92 + 0.16 * n);
-	ALPHA = a * much * 0.62;
+	a *= smoothstep(0.0, 2.6, VERTEX.z - v.z / v.w); // it does not end in a line on water and rock
+	ALBEDO = col * (0.80 + 0.26 * n + 0.10 * (1.0 - UV.y));
+	ALPHA = a * much * 0.5;
 }
 """
 
@@ -57,8 +60,13 @@ func begin() -> void:
 			var h := way.half(s)
 			var l := -h + 0.5
 			while l < h:
-				for y in [0.7, 2.3]:
-					_puffs.append({"p": way.at(s + rng.randf_range(-1.2, 1.2), l + rng.randf_range(-1.2, 1.2), SliceWorld.WATER + y + rng.randf_range(-0.3, 0.6)), "k": 1.0, "t": 0.0, "size": rng.randf_range(3.6, 5.4)})
+				# thin and low at both ends of a bank and by the shore, high in the middle
+				var deep := minf(smoothstep(-2.0, 12.0, s - float(b[0])), smoothstep(-2.0, 12.0, float(b[1]) - s))
+				deep *= 0.55 + 0.45 * smoothstep(h, h - 5.0, absf(l))
+				for y in [0.5, 2.1, 3.9]:
+					if rng.randf() > deep * 1.25 or y > 0.6 + 4.2 * deep:
+						continue
+					_puffs.append({"p": way.at(s + rng.randf_range(-2.0, 2.0), l + rng.randf_range(-2.0, 2.0), SliceWorld.WATER + y + rng.randf_range(-0.3, 0.6)), "k": 1.0, "t": 0.0, "size": rng.randf_range(3.4, 6.4)})
 				l += 3.0
 			s += 3.0
 	_mm = MultiMesh.new()
