@@ -77,6 +77,7 @@ func shape(w: SliceWorld) -> void:
 					w.heights[j * row + i] = q[5]
 
 
+## (the ragged edge of a shaft lies under its kerb, 1.8 m wide)
 func keeps_clear(x: float, z: float) -> bool:
 	return floor_near(Vector2(x, z)).x < 1.5
 

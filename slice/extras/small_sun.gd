@@ -16,6 +16,7 @@ var lotuses: Array[StoneLotus] = []
 var rows: Array = [] ## the same, row by row
 var reach := R
 var _s := {}
+var _pressed := -1.0
 var _orb: MeshInstance3D
 var _core: ShaderMaterial
 var _pop := 0.0
@@ -108,7 +109,8 @@ func _hand() -> Vector3:
 func own_power(h: SliceHero, _dt: float) -> bool:
 	if not shines():
 		return false
-	if Input.is_action_just_pressed("s_gift"):
+	if Input.is_action_just_pressed("s_gift") and lv.elapsed > _pressed + 0.12:
+		_pressed = lv.elapsed
 		press(h)
 	return true
 

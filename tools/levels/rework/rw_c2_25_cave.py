@@ -17,15 +17,15 @@ rooms += [room(-27, 20, 11, 8, 37)]
 pits += [room(-26, 20, 3.4, 13, 22)]
 rows += [row(-28.3, 20, -23.7, 20, 37.0, 14, 2.3)]
 items += kerbs(-26, 20, 3.4, 8)
-items += [item("spires", -34, 26, many=5, tall=3.6, r=1.6), item("spires", -19, 13.6, many=5, tall=2.6, r=1.4), item("pillar", -30.6, 24.6, tall=6.2),
-          item("pillar", -21.4, 24.6, tall=6.2), item("pillar", -21.4, 15.4, tall=6.2)]
+items += [item("spires", -34, 26, many=5, tall=3.6, r=1.6), item("spires", -19, 13.6, many=5, tall=2.6, r=1.4), item("pillar", -32.2, 24.6, tall=6.2),
+          item("pillar", -19.9, 24.6, tall=6.2)]
 # 2. the wide gap: the light has to stay in the middle
 ways += [way((-18, 20, 37), (-9, 15, 33, 3))]
 rooms += [room(4, 14, 14, 9, 33)]
 pits += [room(4, 14, 6.6, 14, 17)]
 rows += [row(-1.0, 14, 9.0, 14, 33.0, 15, 2.5)]
 items += kerbs(4, 14, 6.6, 9)
-items += [item("pillar", -4.4, 19.0, tall=6.6), item("pillar", 12.4, 19.0, tall=6.6), item("pillar", 12.4, 9.0, tall=6.6),
+items += [item("pillar", -5.4, 19.0, tall=6.6), item("pillar", 13.3, 19.0, tall=6.6),
           item("spires", -7, 8, many=4, tall=2.2, r=1.3), item("spires", 15, 20.5, many=5, tall=3.4, r=1.5)]
 # 3. the shaft of eyes
 ways += [way((17, 14, 33, 3), (21, 14, 32, 2.6), (27, 13, 30, 3))]
@@ -33,12 +33,12 @@ rooms += [room(35, 12, 9.5, 10, 30), room(37, 26.6, 5.0, 3.6, 37)]
 items += [item("spires", 28, 19.5, many=5, tall=4.2, r=1.5), item("spires", 41.6, 4.2, many=5, tall=2.4, r=1.6),
           item("pillar", 31.4, 21.0, tall=7.2), item("pillar", 42.6, 21.0, tall=7.2),
           item("figure", 40.6, 28.2, who="jambavan", clip="Idle", big=1.35, bronze=False)]
-items += kerbs(37, 26.6, 5.0, 3.6, 0.2, "n")
+items += kerbs(37, 26.6, 5.0, 3.6, 0.2, "n", 8.0)
 # 4. down and round, towards the camera
 ways += [way((44, 11, 30, 3), (50, 9, 29), (52, 1, 26.5), (50, -7, 23), (44, -13, 19.5), (38, -14, 18, 3))]
 rooms += [room(25, -14, 13.5, 10, 18), room(33, -2.6, 4.2, 2.6, 18)]
 items += [item("hands", 33, -0.6, size=[7.6, 2.8]), item("lotus_floor", 18, -14, 0, r=2.7),
-          item("spires", 36, -21, many=5, tall=2.4, r=1.6), item("spires", 23, -5.6, many=6, tall=3.8, r=1.5), item("pillar", 14.6, -9.0, tall=6.4), item("pillar", 14.6, -19.0, tall=6.4),
+          item("spires", 36, -21, many=5, tall=2.4, r=1.6), item("spires", 23, -5.6, many=6, tall=3.8, r=1.5), item("pillar", 14.6, -9.0, tall=6.4),
           item("pillar", 21.6, -8.0, tall=6.4)]
 # 5. two gaps and an island where something lives
 ways += [way((13, -14, 18, 2.8), (6, -16, 15.5, 3), (1, -17, 14, 3.4))]
@@ -46,7 +46,7 @@ rooms += [room(-13, -18, 17, 9, 14)]
 pits += [room(-3.2, -18, 6.0, 15, -2), room(-22.8, -18, 6.0, 15, -2)]
 rows += [row(1.3, -18, -7.7, -18, 14.0, 15, 2.25), row(-18.3, -18, -27.3, -18, 14.0, 15, 2.25)]
 items += kerbs(-3.2, -18, 6.0, 9) + kerbs(-22.8, -18, 6.0, 9)
-items += [item("pillar", 4.4, -12.6, tall=6.4), item("pillar", -10.4, -11.4, tall=6.4), item("pillar", -15.6, -11.4, tall=6.4), item("spires", -13, -24.6, many=5, tall=2.0, r=1.3)]
+items += [item("pillar", 5.6, -12.2, tall=6.4), item("pillar", -11.8, -11.8, tall=6.4), item("pillar", -14.2, -11.8, tall=6.4), item("spires", -13, -24.6, many=5, tall=2.0, r=1.3)]
 # 6. the narrow way (low camera), then the long hall and a golden light
 ways += [way((-29, -18, 14, 2.6), (-35, -18, 13.2, 1.9), (-46, -18, 9, 1.9), (-50, -18, 8, 3))]
 rooms += [room(-65, -18, 16, 10.5, 8)]
@@ -95,6 +95,10 @@ extras = [
     {"do": "flag", "id": "hall_free", "when": ["done:hall"]},
     {"do": "ornaments", "id": "deco", "items": items, "gold": 0.28, "tint": [0.50, 0.45, 0.40], "worms": 150},
 ]
+for i, w in enumerate([  # the old processional way of the temple, worn, from hall to hall
+        [(-54, 20), (-47, 20), (-37.5, 20), (-31.6, 20)], [(-20.4, 20), (-17.5, 19.8), (-9, 15), (-4.8, 14)], [(12.8, 14), (17.0, 14)], [(20, 14), (27, 13), (31, 11.6), (43, 11)],
+        [(46, 10.6), (50, 9), (52, 1), (50, -7), (44, -13), (38, -14), (21.6, -14)], [(10.4, -14.6), (6, -16), (4.8, -17.6)], [(-29.4, -18), (-61, -18)], [(-69, -18), (-81, -18)], [(-84, -18), (-94, -18)]]):
+    extras.append({"do": "pilgrim_steps", "id": "old_way%d" % i, "way": [p(*q) for q in w], "wide": 3.0})
 write({
     "id": "rw_c2_25_cave", "name": "The Lightless Cave",
     "intro": "They are dying of thirst again. A bird flew out of the hill this morning, and its wings were wet.",

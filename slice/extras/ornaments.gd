@@ -42,7 +42,7 @@ func _kerb(n: Node3D, q: Dictionary, m: ShaderMaterial) -> void:
 	var b := Vector3(q.to[0], a.y, q.to[1])
 	n.rotation = Vector3.ZERO
 	n.global_position = Vector3.ZERO
-	Carved.kerb(n, a, b, m, lv, float(q.get("high", 0.16)))
+	Carved.kerb(n, a, b, m, lv, float(q.get("high", 0.16)), float(q.get("wide", 0.62)), float(q.get("down", 0.9)))
 
 
 func _panel(n: Node3D, q: Dictionary, m: ShaderMaterial) -> void:

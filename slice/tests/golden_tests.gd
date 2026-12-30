@@ -191,11 +191,12 @@ func _tour() -> void:
 		if k.d.do == "flag" and k.id in ["inside", "sun_up"]:
 			k.finish()
 	lv.weather.show_now(o.get("sky", "lightless"), "clear")
+	await frames(400) # the title is gone
 	var n := 0
 	for s in str(o.at).split(";"):
 		await put(float(s.get_slice(",", 0)), float(s.get_slice(",", 1)))
 		if o.has("alone") or s.get_slice_count(",") > 2 and sun:
 			sun.how = "hand"
 		await frames(50)
-		await snap("t%02d" % n)
+		await snap("%st%02d" % [o.get("tag", ""), n])
 		n += 1

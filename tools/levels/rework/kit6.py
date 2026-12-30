@@ -36,15 +36,15 @@ def item(k, u, v, turn=FACE, **more):
     return {"k": k, "at": p(u, v), "turn": turn, **more}
 
 
-def kerbs(u, v, hu, hv, high=0.16, sides="lr"):
+def kerbs(u, v, hu, hv, high=0.12, sides="lr", down=16.0):
     """Carved edges along a shaft: l and r are its left and right side, f and n far and near."""
-    e = 0.31
+    e = 0.88
     out = []
     ends = {"l": ((u - hu - e, v - hv), (u - hu - e, v + hv)), "r": ((u + hu + e, v - hv), (u + hu + e, v + hv)),
             "f": ((u - hu, v + hv + e), (u + hu, v + hv + e)), "n": ((u - hu, v - hv - e), (u + hu, v - hv - e))}
     for s in sides:
         a, b = ends[s]
-        out.append({"k": "kerb", "at": p(*a), "to": p(*b), "high": high})
+        out.append({"k": "kerb", "at": p(*a), "to": p(*b), "high": high, "wide": 1.8, "down": down})
     return out
 
 

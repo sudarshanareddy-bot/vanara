@@ -326,16 +326,19 @@ static func disc_mesh(r: float) -> ArrayMesh:
 
 
 ## The edge of a shaft: carved slabs from a to b, with a small lotus post where two meet. Solid, low, no hindrance.
-static func kerb(on: Node3D, a: Vector3, b: Vector3, m: ShaderMaterial, lv: SliceLevel = null, high := 0.22) -> void:
+static func kerb(on: Node3D, a: Vector3, b: Vector3, m: ShaderMaterial, lv: SliceLevel = null, high := 0.22, wide := 0.62, down := 0.9) -> void:
 	var way := b - a
 	var turn := atan2(-way.z, way.x)
 	var n := maxi(roundi(way.length() / 2.4), 1)
 	for i in n:
 		var p := a.lerp(b, (i + 0.5) / n)
-		panel(on, Vector3(way.length() / n - 0.02, high + 0.9, 0.62), p + Vector3(0, high * 0.5 - 0.45, 0), as_(m, "frieze"), turn)
+		panel(on, Vector3(way.length() / n - 0.02, high + 0.9, wide), p + Vector3(0, high * 0.5 - 0.45, 0), as_(m, "frieze"), turn)
+		if down > 0.9: # the shaft is lined with cut stone, a band of vines below the edge
+			panel(on, Vector3(way.length() / n, down - 0.9, wide - 0.16), p + Vector3(0, -(down + 0.9) * 0.5, 0), as_(m, "courses"), turn)
+			panel(on, Vector3(way.length() / n - 0.02, 0.7, wide), p + Vector3(0, -2.6, 0), as_(m, "vine"), turn)
 	if lv:
 		var c := (a + b) * 0.5
-		lv.world.add_box(Vector2(c.x, c.z), Vector2(way.length() * 0.5, 0.31), turn, a.y - 1.0, a.y + high)
+		lv.world.add_box(Vector2(c.x, c.z), Vector2(way.length() * 0.5, wide * 0.5), turn, a.y - maxf(down, 1.0), a.y + high)
 
 
 ## A bowl on a foot; with fire: it burns, softly.
