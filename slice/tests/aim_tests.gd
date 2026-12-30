@@ -256,6 +256,7 @@ func _old_powers() -> void:
 ## Pictures of aiming with the pad, as the player sees it.
 func _shots() -> void:
 	DirAccess.make_dir_recursive_absolute("res://shots/aim")
+	t.get_viewport().disable_3d = false
 	t.get_window().size = Vector2i(1280, 720)
 	for q in [["indra", -13, 16.5, Vector3(4.0, 0, 3.0)], ["varuna", 38, 27, Vector3(-4.5, 0, 5.0)]]:
 		await _stand(q[1], q[2])
@@ -264,7 +265,7 @@ func _shots() -> void:
 		await _lean(LT, 1.0)
 		await t._frames(14)
 		lv.gifts.pad.off = q[3]
-		await t._frames(90)
+		await t._frames(20)
 		await RenderingServer.frame_post_draw
 		t.get_viewport().get_texture().get_image().save_png("res://shots/aim/%s.png" % q[0])
 		print("snap ", q[0])
