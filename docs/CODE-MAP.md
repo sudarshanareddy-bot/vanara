@@ -24,7 +24,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `chapters.gd` 15: The eleven chapters of the journey and their 35 levels, in order: name, tale, the god whose gift belongs to ...
 - `clear.gd` 16: Keeps arms and weapons out of the body while somebody strikes.
 - `country.gd` 9: The country a level lies in: Kishkindha, inland.
-- `demon.gd` 62: Rakshasas of the slice: "grunt" (warrior with a khadga), "scout" (darts in with a spear), "bruiser" ...
+- `demon.gd` 67: Rakshasas of the slice: "grunt" (warrior with a khadga), "scout" (darts in with a spear), "bruiser" ...
 - `difficulty.gd` 1: Easy, normal, hard: chosen in Settings, changeable at any moment, also in the middle of a fight.
 - `dolphin.gd` 6: A dolphin caught in a net at the water's edge.
 - `events.gd` 11: What happens to the land itself while a level is played: water that rises and falls, rocks and arrows that ...
@@ -40,7 +40,8 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `hero.gd` 66: Angada.
 - `hud.gd` 63: What stands on the screen while he plays: health as a row of saffron petals, Bhakti as a lotus, the weapon in ...
 - `lamp.gd` 8: A diya on a small stone shrine by the trail.
-- `level.gd` 166: Builds a level from its file (plan.gd): ground, cliffs, trees, ruins, river, fires, light.
+- `let_go.gd` 3: What a dying one held: it leaves his hand, turns in the air as a stick does, strikes the ground and lies ...
+- `level.gd` 167: Builds a level from its file (plan.gd): ground, cliffs, trees, ruins, river, fires, light.
 - `limbs.gd` 9: Puts hands and feet exactly where they belong, whatever clip is playing: a grip on a giant's shoulder, two ...
 - `lines.gd` 7: Roads and rivers laid along a few points in the level builder ("lines" in a level's file): {"do": path | ...
 - `litter.gd` 1: What a battle leaves lying about: broken chariots, standards, arrows in the ground, small fires.
@@ -65,7 +66,8 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `playground_gallery.gd` 8: The gallery of the powers playground: everybody of the game stands here at his true height, with his name at ...
 - `pond.gd` 4: Still water in the meadow, knee-deep: lotus on it, rushes round it, rings where Angada wades.
 - `progress.gd` 7: What of a journey is remembered, and how the land is put back when it goes on.
-- `rakshasa.gd` 19: The enemy kit: a rakshasa is a body, a weapon for each hand and a way to fight.
+- `rakshasa.gd` 20: The enemy kit: a rakshasa is a body, a weapon for each hand and a way to fight.
+- `ranks.gd` 11: Ordinary enemies: how strong they are in which chapter, how many strike at once, who comes with whom, and ...
 - `realm.gd` 2: What kind of land a level lies in: jungle, cursed wood, cave, shore, bridge, Lanka...
 - `rehearsal.gd` 3: Before the level begins, everybody who will appear in it has been made once and drawn once, too small to be ...
 - `round.gd` 13: One full round of the level builder that a finished build does by itself, with mouse and key events, as a ...
@@ -73,7 +75,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `save.gd` 5: The file that keeps the player's journey: user://saves/journey.json (on Windows ...
 - `scribe.gd` 1: Writes files while the game goes on.
 - `sea.gd` 9: Salt water: the sheet itself moves.
-- `senses.gd` 2: What each kind of rakshasa notices, one line each: tune stealth here.
+- `senses.gd` 3: What each kind of rakshasa notices, one line each: tune stealth here.
 - `serpent.gd` 12: The serpents of Indrajit, each one a single faceted body along a path, with a hooded head.
 - `shape.gd` 4: Ground shaped by hand in the level builder ("shape" in a level's file): each entry is one stroke of the ...
 - `slice_main.gd` 19: Entry point of the dark build: title screen over the live burning grove, options, pause menu, the Prologue ...
@@ -88,6 +90,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `thicket.gd` 10: Hiding places with a purpose.
 - `tops.gd` 3: How high things are, so that the sign of an objective floats over the top of whatever stands there: over a ...
 - `tread.gd` 7: What the ground does under someone's feet: dust on the trail, torn blades in the grass, mud by the water, ...
+- `treewatch.gd` 9: A camp and somebody in the trees above it: who looks up, what they hear, who strolls off alone.
 - `vanara.gd` 17: One of Angada's people: a furred body made by tools/rakshasa/vanaras.py, a tail that moves by itself, eyes ...
 - `vault.gd` 5: The roof of a cave: rock overhead that comes down behind the walls on every side, with stones hanging from it.
 - `views.gd` 12: Camera areas ("views" in a level's file): while Angada is inside one, the picture is the one chosen for it: ...
@@ -101,15 +104,37 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 
 ## slice/anim
 - `blows.gd` 73: The blows themselves, as moments for slice/anim/forge.gd (channels are explained there).
+- `brood.gd` 21: The rakshasas' movements, built from a few measures of each kind: how he stands, how he waits for a blow, how ...
 - `face.gd` 3: Lets a face live: it blinks, the mouth moves with the words, the brows with the mood.
-- `forge.gd` 18: Blows made for this game, pose by pose.
+- `forge.gd` 22: Blows made for this game, pose by pose.
 - `gait.gd` 4: Makes a walk or a run out of a person's own measures: how long his step is, how he rolls, leans and swings ...
 - `manners.gd` 34: How each of them moves, so that one knows who it is from afar: his way to stand, walk, run, speak with his ...
 - `stagings.gd` 12: Movements made for one scene of the story, line by line, and how the people in it stand and walk.
 
+## slice/anim/people
+- `kumbhakarna.gd` 6: Kumbhakarna: a mountain that has just been woken.
+- `r_archer.gd` 4: The rakshasa archer: cold, straight and patient.
+- `r_asura.gd` 5: The Asura of the dead forest: old as a hill, and lonely.
+- `r_brute.gd` 8: The rakshasa brute: a hill of meat.
+- `r_ghoul.gd` 5: The ghoul: a body that something else moves.
+- `r_guardian.gd` 3: Hema's Golden Guardian: not alive, but made, and made well.
+- `r_indrajit.gd` 3: Indrajit, who has bound the king of the gods: a prince who has never had to try.
+- `r_mahaparshva.gd` 2: Mahaparshva, the last general: forty years of war in one body.
+- `r_narantaka.gd` 2: Narantaka, the lancer: a rider also on foot.
+- `r_scout.gd` 7: The rakshasa scout: thin, quick, never still.
+- `r_seizer.gd` 6: Chhayagrahi, who holds men by their shadows: she moves as things do under water.
+- `r_shuka.gd` 2: Shuka, whom the curse pulls apart: every movement begins as one thing and ends as another.
+- `r_sorcerer.gd` 4: The sorcerer: he does not walk, he comes nearer.
+- `r_ten.gd` 2: The Ten-Faced Guard: one body and ten wills.
+- `r_vajra.gd` 3: Vajradamshtra, Diamond Tusk: he fights to be looked at.
+- `r_vikarala.gd` 2: Vikarala, the Breaker of Gates: everything he does begins with the shoulder.
+- `r_vikata.gd` 2: Vikata, the Smoke Captain: a butcher who enjoys his work.
+- `r_warrior.gd` 7: The rakshasa warrior: a raider who has never lost.
+- `ravana.gd` 6: Ravana, king of Lanka: he has beaten gods and knows it.
+
 ## slice/boss
 - `arena.gd` 20: The ground a boss is fought on: a wall of smoke that holds the fight in, pillars to climb (and for him to run ...
-- `arts.gd` 35: What a lord can do besides lord.gd: the moves that ask a question no other boss asks.
+- `arts.gd` 36: What a lord can do besides lord.gd: the moves that ask a question no other boss asks.
 - `beast.gd` 20: Makara, the beast of the deep: a crocodile's jaws, an elephant's trunk, a fish's scales.
 - `boss.gd` 26: The boss kit.
 - `entrance.gd` 7: How a boss comes on: a short film of his own, played on the spot.
@@ -233,6 +258,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `boss_player.gd` 15: Robot players who fight Vikata with the real buttons only, to see whether he is fair.
 - `boss_shots.gd` 18: Films Vikata, one power at a time, or lets a robot player fight him.
 - `boss_tests.gd` 11: Checks for the boss kit and Vikata: part=boss, or side by side with half=1 and half=2.
+- `brood_film.gd` 4: Films rakshasas on a plain floor, each with his weapon: one row of pictures per movement.
 - `builder_tests.gd` 18: Checks of the level builder's own parts: saving by itself, the name of the file, the notebook, what is handed ...
 - `careless_tests.gd` 6: A careless person with a pad: goes up to everybody, breaks talks off, opens the satchel in the middle of a ...
 - `cast_film.gd` 7: Films people side by side on a plain floor: standing, listening, talking, walking, running, fighting.
@@ -249,7 +275,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `editor_shots.gd` 11: Pictures of the level editor at work, in shots/editor.
 - `editor_tests.gd` 14: The level editor, worked with mouse and keys the way a person does (part=editor).
 - `falling_tests.gd` 6: Plays The Falling Water as a person would: rains on the basins in the right order and in wrong ones, holds ...
-- `fight_shots.gd` 25: Films every weapon and the tail hang through the real buttons.
+- `fight_shots.gd` 28: Films every weapon and the tail hang through the real buttons.
 - `fight_tests.gd` 17: Checks every weapon and the tail through the real buttons.
 - `goal_tests.gd` 4: What the screen asks for: one step at a time, in order, and never a crowd.
 - `group_shot.gd` 4: The picture of the home and loading screen: the seven of the story together, from our own figures, in our own ...
@@ -272,6 +298,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `poly_shots.gd` 16: The polygonal skin beside the game as it is: the same places, the same moment.
 - `rak_row.gd` 8: The rakshasas in flat planes, side by side in evening light, with the weapons they carry.
 - `rakshasa_studio.gd` 5: Plain studio pictures of the rakshasas, to judge them without the jungle.
+- `ranks_tests.gd` 6: Checks for the special rakshasas and the growth through the game (slice/ranks.gd): part=ranks.
 - `reel.gd` 8: Every movement of Angada, through the real buttons, from where the game's camera stands, laid out frame by ...
 - `save_tests.gd` 12: Checks saving: -- --slice-tests part=save The checks that need the game to really close and open again are in ...
 - `sea_tests.gd` 3: Level builder 4 (part=sea): the sea on a chosen side, water that a lever lets rise, rocks that fall once a ...
@@ -281,6 +308,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `slice_tests.gd` 20: Automated checks for the slice.
 - `soak_tests.gd` 8: A monkey at the buttons: it runs, jumps, climbs, strikes, throws and dodges without any plan, in any level, ...
 - `speed_shot.gd` 4: How fast the game draws on one graphics setting, always from the same places, and what each thing costs.
+- `stage.gd` 1: A plain chequered floor (half a metre a square) under an even sun, for looking at people.
 - `stealth_player.gd` 12: A stand-in for a sensible first-time player of the Eight Watchers.
 - `stealth_shots.gd` 6: Films sneaking and the Eight Watchers, seen by the game's own camera.
 - `stealth_tests.gd` 12: Checks sneaking, hiding, the guards' senses and the Eight Watchers.
@@ -293,6 +321,8 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `task_tests.gd` 8: The kinds of tasks, played through on The Mango Groves (part=tasks) in the order of its file.
 - `trap_shots.gd` 5: Films lifting, carrying, throwing and every trap, through the real buttons.
 - `trap_tests.gd` 18: Checks lifting, carrying, throwing, bodies, and every trap, through the real buttons.
+- `treewatch_tests.gd` 4: Checks how a camp behaves towards somebody in the trees (slice/treewatch.gd): part=treewatch.
+- `trial_tests.gd` 4: Measures how hard ordinary fights are: a robot of middling skill meets three camps, on every difficulty.
 - `ui_shots.gd` 10: Pictures of every screen, sign and hint, as the player sees them.
 - `ui_tests.gd` 14: Checks the menus, the buttons and the lessons through real key, mouse and pad events: -- --slice-tests part=ui
 - `views_tests.gd` 7: Level builder 4 (part=views): the three kinds of camera area, placed in the builder and played with the keys: ...
