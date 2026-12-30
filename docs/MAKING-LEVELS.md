@@ -342,7 +342,7 @@ usual values: `FIRST` in `slice/pieces.gd`.
 - In code: `lv.pieces.of(id)`, `.is_on(id)`, `.asked(id)`; `lv.views.right()` and `.ahead()` say what the keys mean. Check: `tools/check.sh pieces`.
 
 ### Ornate buildings (`slice/ornate*.gd`)
-Never a plain block. `"buildings": [[kind, x, z, turn, size, {options}]]`; the front looks to -z at turn 0. Options for all: `stone` (sandstone, pale, granite, red, lanka = white marble and gold, marble, dark, cave, bronze, wood), `up` (metres above the ground), `y` (exact height), `solid` false (looks only: you set the boxes).
+Never a plain block. `"buildings": [[kind, x, z, turn, size, {options}]]`; the front looks to -z at turn 0. Options for all: `stone` (sandstone, pale, granite, red, lanka = white marble and gold, marble, dark, cave, bronze, gold, wood), `up` (metres above the ground), `y` (exact height), `solid` false (looks only: you set the boxes).
 
 | kind | options (usual value) | what it is |
 |---|---|---|
@@ -356,6 +356,10 @@ Never a plain block. `"buildings": [[kind, x, z, turn, size, {options}]]`; the f
 | `ghat` | long 8, steps 10, rise 0.28, run 0.62 | river steps down towards -z from y = 0, no seam side by side |
 | `river_pavilion` | wide 3.6, high 3 | small domed roof on pillars |
 | `statue` | high 3, who guardian, guardian2, maiden, maiden2, vanara, king | figure under a parasol he can stand on |
+| `bronze_hands` | high 2.6 | bronze woman who holds out open hands, rays behind her; `.lamps[0]` = where the small sun lies |
+| `mirror_foot` + `mirror_tall` | wide 1.7, high 2.7 (the same for both) | tall bronze mirror; put the second as a node of its own and turn it. Its face: `SliceOrnateSun.mirror_face(options)` with `SliceOrnateSun.glass()`; `.lamps[0]` = where the ray strikes; it looks to -z |
+| `golden_tree` | high 5, seed 1..n, leaves 12 | tree of gold, 15,000 triangles: few seeds, many places |
+| `floor_slab` | wide 2, thick 0.35, stone marble | slab with a gilt lotus, top at 0; 2.02 m apart |
 | `pillar_tall`, `lotus_open`, `lotus_bud` | high 5 / wide 2 | |
 
 - In code: `SliceOrnate.cut(kind, options)` gives the carver: `.mesh()`, `.solids`, `.lamps` (places for small lamps), `.perches`, `.mouths` (where a spout spits). Material: `SliceOrnate.stone(stone, lv)`.

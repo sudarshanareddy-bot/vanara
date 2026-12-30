@@ -10,6 +10,8 @@ const EYES := { # eye, target
 	"tower": {"play": [Vector3(-4, 11, -30), Vector3(0, 12.5, 0)], "near": [Vector3(-6, 7.6, -7.5), Vector3(1, 8.6, 1)], "door": [Vector3(-5, 2.2, -9), Vector3(1, 3.2, 1)]},
 	"well": {"play": [Vector3(0, 11, -32), Vector3(0, 10.5, 0)], "near": [Vector3(-3, 5.2, -9), Vector3(-7, 4.4, 3)], "low": [Vector3(4, 2.0, -9), Vector3(6, 4.5, 3)]},
 	"town": {"play": [Vector3(-11, 5.5, -16), Vector3(-2, 3.4, 0)], "palace": [Vector3(40, 5, -26), Vector3(40, 6, 0)], "ghat": [Vector3(-26, 3.5, -16), Vector3(-24, -0.4, -2)]},
+	"sun": {"play": [Vector3(-1, 5.0, -11), Vector3(0.5, 1.7, 0)], "hands": [Vector3(-7.0, 2.3, -4.2), Vector3(-5.4, 1.6, 0)], "mirror": [Vector3(-3.4, 2.4, -4.6), Vector3(-1.2, 1.7, 0)], "tree": [Vector3(3.2, 3.4, -7), Vector3(4.6, 3.0, 0)]},
+	"three": {"play": [Vector3(-13, 14, -26), Vector3(0, 8.0, 0)]},
 	"rock": {"play": [Vector3(-7, 6, -17), Vector3(0, 4.6, 0)], "things": [Vector3(14, 3.5, -10), Vector3(14, 1.3, -1)]},
 	"pieces": {"play": [Vector3(0, 9, -13), Vector3(0, 0.8, 1)], "near": [Vector3(-6.5, 3.2, -8), Vector3(-4, 1.2, -1.5)], "right": [Vector3(5.0, 3.5, -9), Vector3(6, 1.3, 0)], "blocks": [Vector3(4, 6, 1), Vector3(-1, 1.5, 11)]},
 }
@@ -207,6 +209,39 @@ func _town() -> void:
 	SliceWater._show(self, g, SliceOrnate.stone("granite"), Vector3(40, -0.01, 12))
 	SliceWater._show(self, g, SliceWater.mat("river.gdshader", "river"), Vector3(-60, -2.1, -14))
 	_man(Vector3(-4, 0, -5.5))
+
+
+func _sun() -> void:
+	_land(func(_x: float, _z: float) -> float: return -0.36, 20.0, rock)
+	for i in 7:
+		for j in 3:
+			_ornate("floor_slab", Vector3(i * 2.02 - 6.0, 0, j * 2.02 - 3.0))
+	_ornate("bronze_hands", Vector3(-5.4, 0, 0))
+	var ball := SphereMesh.new()
+	ball.radius = 0.11
+	ball.height = 0.22
+	var m := StandardMaterial3D.new()
+	m.emission_enabled = true
+	m.emission = Color(1.0, 0.7, 0.3)
+	m.emission_energy_multiplier = 5.0
+	var at: Vector3 = SliceOrnate.cut("bronze_hands").lamps[0] + Vector3(-5.4, 0, 0)
+	SliceWater._show(self, ball, m, at)
+	var l := OmniLight3D.new()
+	l.light_color = Color(1.0, 0.75, 0.4)
+	l.light_energy = 1.5
+	l.position = at + Vector3(0, 0.2, -0.2)
+	add_child(l)
+	_ornate("mirror_foot", Vector3(-1.2, 0, 0))
+	_ornate("mirror_tall", Vector3(-1.2, 0, 0))
+	SliceWater._show(self, SliceOrnateSun.mirror_face(SliceOrnate.KINDS.mirror_tall), SliceOrnateSun.glass(), Vector3(-1.2, 0, 0))
+	_ornate("golden_tree", Vector3(4.6, 0, 0))
+	_ornate("golden_tree", Vector3(9.0, 0, 3), {"seed": 2, "high": 6.0})
+
+
+func _three() -> void:
+	_land(func(_x: float, _z: float) -> float: return 0.0, 24.0, rock)
+	_ornate("pillared_hall", Vector3.ZERO, {"bays": [4, 3], "floors": 3, "open": true})
+	_man(Vector3(-3, 0.9, -5.6))
 
 
 func _rock() -> void:

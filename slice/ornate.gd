@@ -15,6 +15,7 @@ const STONES := {
 	"dark": {"tint": Color(0.40, 0.33, 0.36), "age": 0.12, "polish": 0.45, "gold": 1.0},
 	"marble": {"tint": Color(1.75, 1.62, 1.42), "age": 0.0, "polish": 0.7, "gold": 1.0},
 	"bronze": {"tint": Color(0.9, 0.7, 0.5), "age": 0.0, "gold": 1.0, "leaf": Color(0.52, 0.30, 0.11)},
+	"gold": {"tint": Color(1.0, 0.72, 0.35), "age": 0.0, "gold": 1.0, "leaf": Color(1.0, 0.66, 0.20), "alive": 0.0},
 	"wood": {"tint": Color(1.5, 1.05, 0.74), "age": 0.25, "alive": 0.0, "from": "dark_wooden_planks"},
 	"cave": {"tint": Color(1.10, 0.94, 0.76), "age": 0.15, "alive": 0.0},
 }
@@ -33,6 +34,11 @@ const KINDS := {
 	"palace_front": {"wide": 34.0, "deep": 9.0, "floors": 3, "stone": "pale"},
 	"ghat": {"long": 8.0, "steps": 10, "rise": 0.28, "run": 0.62, "stone": "pale"},
 	"river_pavilion": {"wide": 3.6, "high": 3.0, "stone": "pale"},
+	"bronze_hands": {"high": 2.6, "stone": "bronze"},
+	"mirror_foot": {"wide": 1.7, "high": 2.7, "stone": "sandstone"},
+	"mirror_tall": {"wide": 1.7, "high": 2.7, "stone": "bronze"},
+	"golden_tree": {"high": 5.0, "seed": 1, "leaves": 12, "stone": "gold"},
+	"floor_slab": {"wide": 2.0, "thick": 0.35, "stone": "marble"},
 	"lotus_open": {"wide": 2.0, "stone": "sandstone"},
 	"lotus_bud": {"wide": 2.0, "stone": "sandstone"},
 }
@@ -205,6 +211,9 @@ static func cut(kind: String, more := {}) -> SliceCarver:
 		var c := SliceCarver.new()
 		if kind in ["tower_front", "stepwell", "rock_front", "statue"]:
 			Callable(SliceOrnateFronts, kind).call(c, o, _gilt(o))
+		elif kind in ["bronze_hands", "mirror_foot", "mirror_tall", "golden_tree", "floor_slab"]:
+			c.gold = _gilt(o) if kind != "floor_slab" else 0.0
+			Callable(SliceOrnateSun, kind).call(c, o, _gilt(o))
 		elif kind in ["town_house", "palace_front", "ghat", "river_pavilion", "stair", "rail"]:
 			Callable(SliceOrnateTown, kind).call(c, o, _gilt(o))
 		else:
