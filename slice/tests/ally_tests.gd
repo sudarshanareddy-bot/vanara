@@ -205,6 +205,10 @@ func run(test: Node, level: SliceLevel) -> void:
 	c.foe = null
 	t._check(await _until(func(): return not al.stones.is_empty(), 6.0), "his sling reaches far")
 	t._check(await _until(func(): return d.hp < d.max_hp, 3.0), "and hits")
+	d.hate(l.ward, 5.0)
+	t._check(d.prey != l.ward, "nobody goes for a child")
+	l.position = d.position + Vector3(2.0, 0, 0)
+	t._check(await _until(func(): return l.position.distance_to(d.position) > 6.0, 5.0), "he keeps well back from them (%.1f m)" % l.position.distance_to(d.position))
 	l.call_cd = 0.0
 	var before := d.hp
 	await _press("s_ally")

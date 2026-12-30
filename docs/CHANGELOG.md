@@ -2,21 +2,52 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
-## Not in a build yet, 30 December: a richer world
-Reddy: "suck low fidelity and unpleasing to look at visuals. everything need to change ... build it all".
-- WATER (`water.gd`, shaders river, stream, fall, boil, pool, dry_bed, sea): clear water with depth, foam lace, falls that tear and turn white.
-- TOP OF THE FALLS (Reddy: "looks weird"): the water comes out of a pool in a worn bed of rock, is parted by boulders and bends over a round edge.
-- ORNATE BUILDINGS (`carver.gd`, `ornate*.gd`, `ornate.gdshader`): gate tower, stepwell, halls, rock temple, houses, palace, river steps; all puzzle pieces and plain blocks are carved stone now. How to use: MAKING-LEVELS.md.
-- ROCK AND EARTH (`granite.gdshaderinc`, `ground.gdshader`, taken out of level.gd): cracks and shelves, uneven stains, pebbles, fallen leaves.
-- My choices: all colours and sizes; stone figures are our own people turned to stone (never Rama, Sita, Lakshmana or Hanuman).
+## Not in a build yet, 30 December: old mistakes mended (branch `claude/project-thread-308zk7`)
+Reddy, 30 Dec: clipping and floating are to be looked after everywhere in the game; in "protect" tasks the others must not stand and watch; the funeral and Hanuman's kneeling must be dignified.
+- FEET (`drawn.gd`, `anim/soles.gd`): everybody's soles stand on what is really drawn: stairs, roofs, boulders, slopes; the hips sink with the lower foot. Only the picture changes, never where he stands for the game.
+- CHECK `floating:<level id>` finds pieces in the air, buried things and people off the floor. `tools/fit_blocks.gd` fitted the solid shapes of the buildings to their models.
+- The camera never ends inside a hill (the "torn rock" was the hill seen from inside). He no longer runs on the spot against a wall.
+- FRIENDS (`allies/helper.gd`): people of the story, townsfolk and those he escorts fight if they can and step behind him if they cannot; Rama and Lakshmana shoot, and nobody strikes them. `"fights": false` on an escort turns it off.
+- HANUMAN kneels with his hands joined before his face. At a funeral (`level.solemn()`) Angada walks with the fire and carries no mace.
+- WORDS stand over the speaker's head while he is in the picture (`hud.gd _words_over`), else at the top.
+- NIGHT: moonlight along the edges of rakshasas (`weather.gd _edge`).
+- KUBERA'S gift is gone; his chariot stays in the story of the raiders.
+- `tools/check.sh` knows by itself which level ui, tasks, scene, beasts, doors, playground need; those all pass.
+- My choices: the distances at which friends fight, the edge light, the walk at the funeral.
 
-## Not in a build yet, 30 December: enemies and bosses with questions of their own
+## 0.52.0 "First Feel 1", 30 December: an in-between build for Reddy
+Reddy, 07:43 UTC: "is there an intermediate build you can drop for me?" Everything joined so far; the place to play is the powers playground, the other levels are the old ones.
+- PERCH (`roost.gd`): every tree has a real bough with a fork in its crown; the balls of his feet and his left hand lie on the bark (measured on 12 kinds: 1 to 4 cm). New squat like a langur's. The somersault is gone: one stretched leap ("he's doing a loop de loop ... goofy").
+- DROP (`hero.gd` _silent_prey, `mover.gd` way_home): from a seat he reaches a guard up to 6 m to the side; a red lotus lies round the feet of the one he would take; big ones only reel for 2.4 s; for 4 s one jump brings him back up. A hard blow or an arrow throws him out of the tree (`thrown_off`).
+- PLAYGROUND: key G (or the pause menu): a camp under eight trees, with a lookout and a captain; shield bearer, stalker and captain in the meadow.
+- Joined: new Angada, Hanuman and Vali (e59f76b), arcs and effects (73c8460), enemies (09fc924), mountains, limits, carved buildings (706c54a), bosses (5a509dd), any hero (`played.gd`).
+- Checks: `tools/check.sh drops:mango_groves crowns:mango_groves playground:playground`.
+
+## 30 December: enemies and bosses with questions of their own
 Reddy: "build it all"; enemies a real challenge, more than two at once; every boss his own question; "use that tree hopping mechanic smartly in the game for enemy camp takeouts".
 - ENEMIES (`ranks.gd`, `docs/ENEMIES.md`): shield bearer, captain, stalker, a sorcerer's ward; all grow by chapter; 2 to 4 strike at once, never in the same moment; on Normal and Hard a light blow no longer stops a blow that is on its way.
 - CAMPS AND TREES (`treewatch.gd`): nobody looks up but a lookout with torch and beam; sitting still hides; landing rustles; one strolls off alone now and then; arrows throw him down.
 - BOSSES (`boss/arts.gd`, `docs/BOSSES.md`): eleven bosses lose the shared slam and get moves of their own. Vikata is unchanged.
 - My choices: all numbers; kinds are mixed into old levels by themselves unless a level says `"mix": false`.
 - Checks: `tools/check.sh ranks treewatch arts fight`. How hard: `godot --headless --fixed-fps 60 -- --slice-tests part=trial`. Films: `--slice-fight scene=ranks|watch`.
+## Not in a build yet, 30 December: a richer world
+Reddy: "suck low fidelity and unpleasing to look at visuals. everything need to change ... build it all".
+- WATER (`water.gd`, shaders river, stream, fall, boil, pool, dry_bed, sea): clear water with depth, foam lace, falls that tear and turn white.
+- TOP OF THE FALLS (Reddy: "looks weird"): the water comes out of a pool in a worn bed of rock, is parted by boulders and bends over a round edge.
+- SKY (`weather/dome.gd`): clouds with a sunlit side, sun and moon, blue mountains beyond every land level; haze that shines towards the sun. No hole in the sky any more when a camera sees only near things.
+- HOUSE OF THE SUN (`ornate_sun.gd`): bronze hands, tall mirror, golden trees, gilt slabs.
+- ORNATE BUILDINGS (`carver.gd`, `ornate*.gd`, `ornate.gdshader`): gate tower, stepwell, halls, rock temple, houses, palace, river steps; all puzzle pieces and plain blocks are carved stone now. How to use: MAKING-LEVELS.md.
+- ROCK AND EARTH (`granite.gdshaderinc`, `ground.gdshader`, taken out of level.gd): cracks and shelves, uneven stains, pebbles, fallen leaves.
+- My choices: all colours and sizes; stone figures are our own people turned to stone (never Rama, Sita, Lakshmana or Hanuman).
+
+## Not in a build yet, 30 December: the mace, and an arc for every weapon
+Reddy: better attack animations for the mace, and the arc behind it as in the Hanuman trailer; effects for everybody, not only Angada.
+- THE SWINGS (`slice/anim/blows.gd`, Gada_*): deeper wind-up, hips first and the mace last, a follow-through that goes past its end and settles. The third blow is a full turn with the mace (it was a kick; my choice), the fourth he leaps into the air for, the charged one goes higher. A leaping strike has poses of its own (Gada_Dive, Gada_Crash). When each blow lands, its reach and damage are as before.
+- THE ARC (`gold_arc.gd`, drawn by `arsenal.gd`): pale heart, gold, dark rim; it tears into thin lines and is gone in about a quarter of a second. `glow` in moveset.gd says how great it is. Seen edge on, it turns a little towards the eye.
+- GREAT BLOWS (`blaze.gd`): a thin torn ring and five rising blades of light. A struck foe flashes for an instant, sparks fly the way of the weapon.
+- EVERYBODY (`streak.gd`): spear pale and narrow, palm green with leaves, hammer dusty, kicks small. Foes red, each boss his own colour (`BOSSES`), Hanuman orange.
+- Wisps of air at a dodge and a double jump; tapered tails on arrows and stones; a ring and a conch for the Rally Cry; Garuda's feather shows when it turns poison away; thinner smoke round Vikata. With much Bhakti the arc sheds gold.
+- Film: `--slice-fight scene=mace blows=four,over,turn,rise,rush,dive [near at=90] solo`, `scene=extras`. Check: `EXTRA="--blocky old-world" tools/check.sh fight allies`.
 
 ## Not in a build yet, 30 December: trees, camera areas, his movement
 Reddy: jump straight onto a tree and from perch to perch like Monkey King; no flicker at a camera border; no climbing while the camera is switched; trees must not look goofy; animations need care.
@@ -27,9 +58,9 @@ Reddy: jump straight onto a tree and from perch to perch like Monkey King; no fl
 - "Valmiki's Ramayana" wherever the epic is meant.
 - My choices: distances (5 m from the ground, 12 m between trees), [Hang] for the tail.
 - Checks: `tools/check.sh moves1 moves2 views`. Films: `--slice-moves scene=perch|ways -- --blocky old-world`.
-- Fail the same way before this round, not mended: checks ui (10 lines), tasks, scene, beasts, doors; the robot cannot finish c1_12_spy, blocky_kishkindha, c2_27, c2_195 (its own check passes), c3_37 and c5_86, nor c5_85 without the polygon people.
+- Fail the same way before this round, not mended: the robot cannot finish c1_12_spy, blocky_kishkindha, c2_27, c2_195 (its own check passes), c3_37 and c5_86, nor c5_85 without the polygon people.
 
-## Not in a build yet, 30 December: the parry, and difficulty
+## 30 December: the parry, and difficulty
 Reddy: a parry with the satisfaction of Sekiro's but easy to time, chained attacks, and a difficulty setting.
 - PARRY (`slice/parry.gd`): Z or the side mouse button, LB on the controller. A rakshasa's weapon flashes white; any press from the flash until the blow lands turns it aside. Pressed close to the blow it is a clean one: he sinks on one knee and can be finished at once with [Interact]. After any parry the next light blow hits 1.7 times as hard and carries the combo on; the heavy one throws him into the air.
 - Forgiving: a press a tenth of a second too late still counts; held, the button blocks three quarters of a blow. A slam (ring on the ground) and spells cannot be parried, only blocked or dodged.

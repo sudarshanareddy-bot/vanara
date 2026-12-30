@@ -229,6 +229,8 @@ proper comes after Vali's fall, when Rama waits out the rains on Prasravana hill
 
 ### Companions (`allies`)
 
+Laghu is a child of about ten (`"child": true` in `slice/allies/ally.gd`): in a fight he stays behind Angada, watches, warns and now and then uses his sling; no enemy and no arrow goes for him. Never plan a fight that needs him.
+
 `{"who": "chapala", "when": ["said:meet"]}` joins as soon as the story has got
 that far (the same facts as in a story file; several lines for one companion:
 whichever comes first). With `"at": [x,z]` and `"yaw"` they stand there and wait
@@ -265,6 +267,11 @@ stones nearby. Never one where he wakes, or in the middle of a talk.
 ### A chapter built around its god's power (first rule)
 The land asks for the power, the power grows in three steps through the chapter (same button, larger effect), each step opens a new way to solve things, and the biggest puzzle and the boss need all three. The player should think "of course, that fits". One god's power at a time. The steps for every chapter: /mnt/project-files/rework/the-split.md.
 In the file: `"grown": {"vayu": 2}`; in code `lv.gifts.grown("vayu")` tells the step and `lv.gifts.grow("vayu", 3)` raises it. What a step does beyond the usual power lives in the level's extras (`gifted(...)`).
+
+Things that move, two or three kinds for each power, met alone, then together, then in the main puzzle: /mnt/project-files/rework/movable-things.md (Reddy, 30 December).
+
+### Things worth finding off the road (extra `find`)
+`{"do": "find", "id": "swing", "at": [x, z], "what": "swing" | "mace" | a prop, "tip": "Touch the swing", "says": his words, "tells": a quiet line, "smoke": true, "up": metres over the plain, "gives": {"petals": 1}}`. No arrow points to it: put something odd where he sees it from a treetop. What it gives stays with him for good (petals, dive, mend ...: `value()` in slice/devotion/devotion.gd). One or two a level, each says something about him or his people.
 
 ### Mountains (`mounts`, `climbs`)
 `mounts`: `{"at": [x, z], "to": [x, z] (a ridge; leave out for a single peak), "wide": metres from the middle to the foot, "high": up to about 60, "flat": radius of the top, "step": height of one terrace (0 = a smooth slope), "rough"}`.
@@ -327,6 +334,11 @@ Nothing hangs above the ground or sinks into it, no pieces pass through each oth
 What only one level needs goes into its own file `slice/extras/<name>.gd`, which begins with `extends SliceExtra`; nobody edits level.gd for it. The level names it: `"extras": [{"do": "<name>", "id": "...", "at": [x, z], "opens": ["gate_1"], ...}]`, and all its lines are in `d`.
 Order of calls: `first()` (defaults), `shape(world)` (change the ground), `plant()` and `keeps_clear(x, z)` (before the jungle grows), `begin()` (build), `tick(dt)`, `gifted(what, from, dir, reach)` (a god's power was used), `struck(hero, move)`, `again()` (he woke at a lamp), `memory()` and `recall()` (the save).
 `finish()` says its part is done: what it `opens` hears of it (gates, doors, a step `solve` with that id), and `"extra:<id>"` is a fact for any `when`. Examples: slice/extras/stone_feet.gd.
+
+### Sita's ashoka grove (one place, used in chapters 3, 7, 8, 9 and 10)
+- In a scene: `"set": "ashoka_grove:<hour>"`, hour day, evening, night, first_light or morning. It is a room of its own with its own sky, so it can be shown from the middle of any level. Places are metres from the foot of the great simshapa tree.
+- In a level he walks through: `"extras": [{"do": "ashoka_grove", "id": "grove", "at": [x, z], "turn": 0, "lamps": 1, "room": 37}]` in realm `garden`; 72 m square, real trees to sit in, walls and gate. `lv.extras` ... `.grove.lit = 0..1` dims the lamps.
+- Where things are (`PLACES` in `slice/theatre/ashoka_grove.gd`): Sita's seat `[1.5, 0, -1.9]`, the bark to lean on `[0.55, 0, -1.25]`, whoever speaks with her `[0, 0, -5]`, gate `[0, 0, -31]`, lotus tank `[14, 0, 3]`, pavilion `[0, 0, 23]`. Everything within 6 m of the tree is free. Good cameras: from `[-3, 1.5, -6]` to Sita; the first sight of the place from `[2, 2.6, -19]` to `[0, 3.2, 0]`.
 
 ### Puzzle pieces (`pieces`) and camera areas (`views`)
 `{"kind": "plate", "id": "piece1", "at": [x, z], "yaw": 180, "opens": ["piece2"], "stay": 0}`. Kinds and what each has besides, with the

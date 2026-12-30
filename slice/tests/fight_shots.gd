@@ -171,11 +171,13 @@ func _extras() -> void:
 	h.equip("bow")
 	print("frame %d: arrow" % n)
 	await _press("s_attack", 2)
-	await _wait(1.2)
+	await _wait(0.5)
+	lv.hero_shot(h.position + Vector3(0, 1.4, 0), h.position + Vector3(6, 1.0, 6), SliceMoves.M.b2.merged({"charge": 1.0}))
+	await _wait(0.8)
 	print("frame %d: rally" % n)
 	h.equip("gada")
 	lv.allies.rally()
-	SliceBlaze.at(lv, h.position, 2.0) # also when nobody is with him here
+	SliceBlaze.at(lv, h.position, 2.4, false) # also when nobody is with him here
 	await _wait(0.7)
 	print("frame %d: feather" % n)
 	h.feather()
@@ -252,7 +254,10 @@ func _ranks() -> void:
 		if a.begins_with("who="):
 			who = Array(a.substr(4).split(","))
 	for k in who:
+		folder = "rank_" + k
+		DirAccess.make_dir_recursive_absolute("res://shots/moves/" + folder)
 		await _spot()
+		n = 0
 		seed(5)
 		h.max_hp = 500.0
 		h.hp = 500.0
@@ -659,7 +664,10 @@ func _foes() -> void:
 		if not a.begins_with("foe="):
 			continue
 		for k in a.substr(4).split(","):
+			folder = "foe_" + k # each kind has his own folder, so that several can be filmed at once
+			DirAccess.make_dir_recursive_absolute("res://shots/moves/" + folder)
 			await _spot(Vector3(0, 0, 3.0))
+			n = 0
 			h.max_hp = 4000.0
 			h.hp = 4000.0
 			var far := k in ["archer", "spy"]

@@ -51,11 +51,31 @@ func keeps_clear(x: float, z: float) -> bool:
 
 
 func begin() -> void:
+	position = Vector3.ZERO
 	_mid = Vector3(d.at[0], float(d.high) - 6 * FLOOR, d.at[1])
 	var w := lv.world
 	var at2 := Vector2(d.at[0], d.at[1])
-	if d.look and SliceOrnate.new().has_method("_stepwell"):
+	if d.look:
 		SliceOrnate.raise(self, lv, ["stepwell", at2.x, at2.y, 0.0, 1.0, {"y": _mid.y, "solid": false}])
+		var cut := SliceOrnate.cut("stepwell", {"solid": false})
+		for i in cut.lamps.size(): # small lamps in its niches: every third gives light
+			var at3 := Vector3(at2.x, _mid.y, at2.y) + (cut.lamps[i] as Vector3)
+			SliceFx.carried_fire(self, at3 + Vector3(0, 0.12, 0), 0.30, false)
+			if i % 2 == 0:
+				var l := OmniLight3D.new()
+				l.light_color = Color(1.0, 0.70, 0.38)
+				l.light_energy = 2.6
+				l.omni_range = 7.5
+				add_child(l)
+				l.position = at3 + Vector3(0, 0.5, -1.6)
+		var day := SpotLight3D.new() # daylight falls down the shaft
+		day.light_color = Color(0.80, 0.90, 1.0)
+		day.light_energy = 9.0
+		day.spot_range = 30.0
+		day.spot_angle = 24.0
+		add_child(day)
+		day.position = _mid + Vector3(0, 6 * FLOOR + 6.0, -1.0)
+		day.rotation.x = -PI * 0.5
 	w.add_box(at2, Vector2(WIDE, DEEP), 0.0, _mid.y - 1.0, _mid.y)
 	for q in LEDGES:
 		held.append(w.add_box(at2 + Vector2(q[1] * (WIDE + SHAFT) * 0.5, 0), Vector2((WIDE - SHAFT) * 0.5, DEEP), 0.0, _mid.y + q[0] * FLOOR - 0.5, _mid.y + q[0] * FLOOR))
@@ -92,12 +112,7 @@ func begin() -> void:
 	_box = w.add_box(at2, Vector2(SHAFT - 0.05, DEEP - 0.1), 0.0, _mid.y - 0.5, _mid.y + 0.4)
 	_water = MeshInstance3D.new()
 	_water.mesh = BoxMesh.new()
-	var wet := StandardMaterial3D.new()
-	wet.albedo_color = Color(0.10, 0.42, 0.44, 0.62)
-	wet.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	wet.roughness = 0.08
-	wet.metallic_specular = 0.9
-	_water.material_override = wet
+	_water.material_override = SliceWater.mat("pool.gdshader", "spring")
 	add_child(_water)
 	_beam = Node3D.new()
 	add_child(_beam)
@@ -115,7 +130,8 @@ func begin() -> void:
 	for i in LIONS.size():
 		_jets.append(_jet(i))
 	if not on:
-		pot = lv.loose.cargo("water", "The altar's pot", _mid + Vector3(1.6, 0.45, -0.4), 0.7)
+		pot = lv.loose.cargo("water", "The altar's pot", _mid + Vector3(1.6, 0.30, -0.4), 0.7)
+		pot.node.set_meta("hangs", true) # it stands on the raft
 		pot.d.leap = false
 	_settle()
 

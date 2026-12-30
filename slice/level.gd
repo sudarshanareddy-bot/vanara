@@ -113,6 +113,7 @@ func _ready() -> void:
 	if plan == null:
 		plan = SlicePlan.open("prologue")
 	checkpoint = plan.start
+	SliceManners.lame = SliceChapters.of(plan.id) >= 6 # Laghu was hurt at the end of chapter 5
 	if draft: # the level builder builds the land again and again: trees once made ready are kept
 		var kind := str(plan.realm)
 		if not _ready_trees.has(kind):
@@ -279,7 +280,7 @@ func _ready() -> void:
 			(gifts as SlicePowers).spots = pieces
 	for x in extras:
 		add_child(x)
-		x.position = ground(x.d.at)
+		x.position = ground(x.d.at) if x.d.at != [0, 0] else Vector3.ZERO # without a place of its own it counts in the land's metres
 		x.begin()
 	SliceRehearsal.of(self)
 
@@ -1156,6 +1157,9 @@ func _room_for_tree(x: float, z: float, gap := 4.5) -> bool:
 
 
 ## A living tree he can climb: the model, and its wood in the solid world.
+var barren := false ## while true, what is planted bears no fruit (ashokas have the mango's leaves)
+
+
 func _grow(kind: String, pos: Vector3, tall: float, yaw: float, room := 4.5) -> void:
 	if not plan.dry() and pos.y < SliceWorld.WATER + 0.2: # an arm of the sea has come here
 		return
@@ -1176,7 +1180,7 @@ func _grow(kind: String, pos: Vector3, tall: float, yaw: float, room := 4.5) -> 
 	_mm_add(kind, at, tall, yaw)
 	var stand := Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * sc), at) * (e.off as Transform3D)
 	world.add_tree(wood, stand, sc, _wood_of(kind, e), _crown_of(kind, e))
-	if grove.wants(kind): # its fruit hangs from the outer, higher limbs
+	if grove.wants(kind) and not barren: # its fruit hangs from the outer, higher limbs
 		var crown := []
 		for p in wood:
 			var q := stand * Vector3(p[0], p[1], p[2])
@@ -1215,6 +1219,12 @@ func _crown_of(kind: String, e: Dictionary) -> Dictionary:
 		var back := (e.off as Transform3D).affine_inverse()
 		var leaves: Array = e.parts.filter(func(p): return p[0].surface_get_material(0).resource_name.ends_with("leaves")).map(func(p): return [p[0], back * p[1]])
 		_crowns[kind] = SliceWorld.measure_crown(leaves, _wood(kind))
+		if not _crowns[kind].is_empty():
+			var trunk: Array = e.parts.filter(func(p): return not p[0].surface_get_material(0).resource_name.ends_with("leaves") and not p[0].surface_get_material(0).resource_name.ends_with("branches"))
+			if not trunk.is_empty():
+				_crowns[kind].merge(SliceRoost.make(kind, _wood(kind), _crowns[kind], float(e.h) / 9.0, trunk[0][0].surface_get_material(0)), true)
+	if _crowns[kind].has("mesh") and not e.has("seat"):
+		e.seat = [_crowns[kind].mesh, e.off]
 	return _crowns[kind]
 
 
@@ -1542,7 +1552,7 @@ func _mm_build() -> void:
 				var list: Array = cells[k]
 				if tree and not draft: # farther off, a picture of it stands in its place
 					add_child(SliceFar.pictures(list.map(func(xf): return {"kind": "k_mango" if name == "k_neem" else name, "at": xf.origin, "tall": xf.basis.y.length() * e.h}), SliceFar.NEAR))
-				for part in e.parts:
+				for part in e.parts + ([e.seat] if e.has("seat") else []):
 					var mm := MultiMesh.new()
 					mm.transform_format = MultiMesh.TRANSFORM_3D
 					mm.mesh = _see_through(part[0], name, _limbs(e.parts)) if tree or name in TALL or name.begins_with("k_") or name in LITTLE else part[0]
