@@ -305,7 +305,7 @@ func throw_stone(a: SliceAlly, at: SliceDemon, dmg: float, effect: String) -> vo
 	m.mesh = q
 	m.material_override = SliceArsenal._mat(Color(0.42, 0.38, 0.33), 0.9)
 	add_child(m)
-	m.global_position = a.position + Vector3(0, 1.45, 0) + a.forward() * 0.4
+	m.global_position = a.position + Vector3(0, a.tall() * 0.85, 0) + a.forward() * 0.4
 	stones.append({"node": m, "from": m.global_position, "at": at, "t": 0.0, "secs": maxf(m.global_position.distance_to(at.position) / 24.0, 0.05), "by": a, "dmg": dmg, "effect": effect, "to": at.position + Vector3(0, 1.1, 0)})
 	lv.audio.play_at("swing2", a.position, -9.0, 1.8)
 

@@ -1,0 +1,41 @@
+{
+	"about": "Chapter 2, 'The gate hall', after the button that never fills: 'Yes. He's good.' to the closed gate.",
+	"set": "kings_hall", "at": [0, 0], "turn": 0,
+	"cast": {
+		"vali": {"look": "king", "at": [0.35, -9.7], "face": [0, -30], "size": 1.07},
+		"garland": {"look": "thing:garland"},
+		"angada": {"look": "runner", "at": [-0.6, -6.6], "face": "vali"},
+		"tara": {"look": "queen", "at": [1.6, -6.4], "face": "vali"}
+	},
+	"shots": [
+		{"secs": 5.4, "from": [-1.9, 1.65, -10.8], "to": [-1.7, 1.62, -10.4], "at": [-0.5, 1.48, -6.6], "fov": 28, "speaker": "angada",
+			"do": {"garland": {"worn": ["vali", "DEF-spine.003", 0, 0.20900000631809235, -0.0]}, "vali": {"from": [0.8, 0, -10.1], "clip": "Hall_Over"}, "angada": {"clip": "Hall_Good", "blend": 0}},
+			"cues": [[2.8, "says", "Angada", "Yes. He's good."]]},
+		{"secs": 3.4, "from": [2.3, 1.5, -11.6], "to": [2.2, 1.5, -11.5], "at": [0.1, 1.62, -9.0], "fov": 36, "speaker": "vali",
+			"do": {"vali": {"from": [0.35, 0, -9.7], "clip": "Idle"}}, "cues": [[0.4, "says", "Vali", "Good men have come to this gate before."], [1.6, "vali", {"face": "tara", "turns": 2}]]},
+		{"secs": 4.4, "from": [-0.35, 1.6, -9.6], "to": [-0.3, 1.58, -9.3], "at": [1.2, 1.42, -7.7], "fov": 34, "speaker": "tara", "says": ["Tara", "Then give your brother his wife back, and let him come home."],
+			"do": {"tara": {"from": [1.2, 0, -7.8], "face": "vali", "clip": "Talk_2", "blend": 0, "eyes": "vali"}, "angada": {"from": [-1.6, 0, -6.6]}, "vali": {"from": [0.35, 0, -9.7], "face": "tara"}}},
+		{"secs": 4.2, "from": [2.35, 1.5, -7.3], "to": [2.2, 1.5, -7.4], "at": [0.3, 1.6, -9.6], "fov": 34, "speaker": "vali", "says": ["Vali", "He shut me in a cave and left me there to die, Tara."],
+			"do": {"vali": {"clip": "Hall_Stubborn", "blend": 0}}},
+		{"secs": 4.4, "from": [-0.55, 1.75, -11.1], "to": [-0.45, 1.72, -10.95], "at": [0.85, 1.42, -8.45], "fov": 36, "heads": ["tara"], "speaker": "tara", "says": ["Tara", "He thought you were dead already. You never let him finish."],
+			"do": {"tara": {"from": [1.0, 0, -8.45], "clip": "Talk_3", "blend": 0.0}, "vali": {"clip": "Idle", "blend": 0}, "angada": {"from": [-2.4, 0, -5.2]}},
+			"cues": [[2.6, "vali", {"clip": "Bow_Head"}]]},
+		{"secs": 6.8, "from": [1.9, 1.35, -12.0], "to": [1.75, 1.35, -11.8], "at": [0.1, 1.55, -9.4], "fov": 36, "speaker": "vali",
+			"do": {"vali": {"face": [1.6, 0, -11.9], "clip": "Bow_Head_Stay", "blend": 0, "turns": 2}, "tara": {"from": [-1.0, 0, -7.6]}},
+			"cues": [[1.5, "vali", {"clip": "Idle", "blend": 0.8}], [2.1, "says", "Vali", "I'm not going to kill him. I'll knock him down, and he'll run back to his hill, and it'll be over."]]},
+		{"secs": 5.6, "from": [-1.75, 1.6, -5.9], "to": [-1.6, 1.6, -6.05], "at": [0.35, 1.5, -8.9], "fov": 34, "speaker": "vali",
+			"do": {"vali": {"from": [0.35, 0, -8.6], "face": "angada", "clip": "Idle", "blend": 0, "turns": 2.5, "eyes": "angada"}, "angada": {"from": [-0.35, 0, -6.6], "face": "vali", "clip": "Hall_Wait"}, "tara": {"from": [1.9, 0, -7.2]}},
+			"cues": [[1.0, "says", "Vali", "One day you'll wear this, and then you'll understand."]]},
+		{"secs": 6.0, "from": [2.45, 1.5, -7.1], "to": [2.2, 1.5, -7.1], "at": [-0.2, 1.52, -7.0], "fov": 36, "speaker": "vali",
+			"do": {"vali": {"from": [-0.1, 0, -7.55], "face": "angada", "clip": "Hall_Hand", "blend": 0, "eyes": null, "hands": "shoulder:angada"}, "angada": {"from": [-0.35, 0, -6.6], "clip": "Hall_Son", "blend": 0}, "tara": {"from": [-1.9, 0, -6.3], "face": "vali", "eyes": "vali"}},
+			"cues": [[0.8, "says", "Vali", "Stay with your mother. I'll be back before dinner gets cold."]]},
+		{"secs": 4.6, "from": [-1.6, 1.35, -4.6], "to": [-1.5, 1.4, -4.9], "at": [0.0, 1.6, -11], "fov": 36,
+			"do": {"vali": {"from": [-0.1, 0, -7.9], "face": [0, 0, -30], "go": [0, 0, -14.0], "over": 4.6, "steps": true, "soft": [0.3, 0], "clip": "Walk", "blend": 0, "hands": {}}, "angada": {"clip": "Idle", "blend": 0}, "tara": {"from": [1.15, 0, -6.4]}}},
+		{"secs": 8.6, "from": [0.75, 1.5, -10.2], "to": [0.6, 1.5, -9.4], "at": [0.15, 1.45, -6.5], "fov": 34, "speaker": "tara",
+			"do": {"vali": {"from": [0.2, 0, -14.2], "face": [0, 0, -40], "go": [0.4, 0, -24], "over": 7.0, "steps": true, "soft": [0, 0], "clip": "Walk"}, "angada": {"face": [0.1, 0, -15], "clip": "Hall_Left", "blend": 0}, "tara": {"from": [0.85, 0, -6.1], "face": [0.4, 0, -15], "clip": "Idle", "eyes": null}},
+			"cues": [[0.8, "doors", 0.0, 4.0], [4.9, "tara", {"face": "angada", "turns": 2, "eyes": "angada"}], [5.6, "says", "Tara", "Is there anything you didn't tell him, Angada?"]]},
+		{"secs": 4.4, "from": [-1.1, 1.5, -8.3], "to": [-1.05, 1.5, -8.1], "at": [-0.25, 1.5, -6.5], "fov": 30, "speaker": "angada",
+			"do": {"angada": {"face": [0.1, 0, -15], "clip": "Idle", "blend": 0}, "tara": {"from": [0.75, 0, -5.9]}},
+			"cues": [[1.7, "says", "Angada", "No."], [2.4, "angada", {"clip": "Bow_Head"}]]}
+	]
+}
