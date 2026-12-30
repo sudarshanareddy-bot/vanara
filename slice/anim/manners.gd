@@ -112,6 +112,7 @@ static func of(who: String) -> Dictionary:
 		_: own = file_of(who).clips() if file_of(who) else {}
 	if not own.has("Idle"):
 		return own
+	own.merge(SliceWaterStagings.of(who, own.Idle.at[0][1]), true)
 	var temper: Dictionary = file_of(who).get_script_constant_map().get("TEMPER", {}) if file_of(who) else {}
 	var stand: Dictionary = own.Idle.at[0][1]
 	var all_do := SliceShared.of(stand, {"staff": who == "jambavan"}.merged(temper, true))

@@ -1,5 +1,7 @@
 """Writes slice/levels/rw_falling_water.json (chapter 5, The Falling Water).  python3 tools/levels/rework/falling_water.py"""
-import json, os
+import json, os, sys
+sys.path.insert(0, os.path.dirname(__file__))
+from falling_water_scenes import drinks_last, stand_still, they_drink
 OUT = os.path.join(os.path.dirname(__file__), "../../../slice/levels/rw_falling_water.json")
 
 def wall(z, deep=8.5, x=0, **k):  # the picture that looks straight at the fall and goes up with him
@@ -35,7 +37,7 @@ level = {
         {"do": "fish_stone", "id": "fish", "at": [-13.5, 47.6], "yaw": 84, "card": "fishstone", "when": ["extra:river"], "pool": ["fall", "la"]},
         {"do": "water_wheel", "id": "weir", "at": [-13.9, 148.1], "yaw": 210, "r": 1.6, "river": ["river", "s2", 14],
          "gate": {"at": [-18.1, 147.2], "yaw": 30, "wide": 6.4, "high": 2.6, "secs": 4}, "block": {"at": [-12.7, 150.1], "yaw": 45, "to": [-9.6, 147.6]}},
-        {"do": "goes_up", "id": "laghu_up", "who": "laghu", "lip": "la", "when": ["extra:la", "said:skin"], "to": [5.4, 50.2]},
+        {"do": "goes_up", "id": "laghu_up", "who": "laghu", "lip": "la", "when": ["extra:la", "done:skin"], "to": [5.4, 50.2]},
         {"do": "grows", "id": "gift", "steps": [
             {"when": ["extra:a"], "to": 2, "title": "The roots wake", "says": "Where your rain runs over stone, old roots turn green and grow."},
             {"when": ["done:top"], "to": 3, "title": "The rain follows you", "says": "Hold the button. The cloud goes where you point."}]},
@@ -60,13 +62,15 @@ level = {
     "limits": [{"off": ["trees"], "why": "The dead branches snap off in his hands", "until": ["extra:river"]}],
     "keeps": [{"id": "ledge1", "at": [6, 50]}, {"id": "ledge2", "at": [6, 70]}, {"id": "ledge3", "at": [-6, 81]}, {"id": "plateau", "at": [0, 112]}],
     "tasks": [
-        {"type": "reach", "id": "up1", "title": "The First Basin", "goal": "Let it rain into the lowest basin, and climb", "area": [0, 50, 6], "entry": [0, 30], "main": True},
-        {"type": "fight", "id": "fouled", "title": "The Fouled Basin", "goal": "Drive them from the water", "area": [0, 67, 9], "after": "up1", "main": True, "guards": [
+        {"type": "scene", "id": "skin", "title": "A Leader Drinks Last", "goal": "Go to the others", "area": [0, 28, 6.5], "main": True, **drinks_last},
+        {"type": "reach", "id": "up1", "title": "The First Basin", "goal": "Let it rain into the lowest basin, and climb", "area": [0, 50, 6], "entry": [0, 30], "after": "skin", "main": True},
+        {"type": "scene", "id": "still", "title": "Stand Still", "goal": "Go to Laghu", "area": [2, 50.3, 5], "after": "up1", "main": True, **stand_still},
+        {"type": "fight", "id": "fouled", "title": "The Fouled Basin", "goal": "Drive them from the water", "area": [0, 67, 9], "after": "still", "main": True, "guards": [
             {"kind": "brute", "at": [5, 69]}, {"kind": "brute", "at": [-7, 68]}, {"kind": "warrior", "at": [2, 71]}, {"kind": "warrior", "at": [-3, 71]}, {"kind": "archer", "at": [10, 72]}]},
         {"type": "reach", "id": "up3", "title": "The Cracked Basin", "goal": "Find where the water must run", "area": [-2, 80.5, 4], "after": "fouled", "main": True},
         {"type": "reach", "id": "top", "title": "The Plateau", "goal": "Bring both waters together", "area": [0, 106, 6], "after": "up3", "main": True},
         {"type": "solve", "id": "home", "title": "The River", "goal": "Lead the river home from its old spring", "area": [4, 236, 7], "after": "top", "main": True},
-        {"type": "reach", "id": "drink", "title": "They Drink", "goal": "Go down to the others", "area": [1, 27.5, 5], "after": "home", "main": True},
+        {"type": "scene", "id": "drink", "title": "They Drink", "goal": "Go down to the others", "area": [0, 30.5, 6], "after": "home", "main": True, **they_drink},
     ],
 }
 json.dump(level, open(OUT, "w"), indent=1)

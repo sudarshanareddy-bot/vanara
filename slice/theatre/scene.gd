@@ -19,7 +19,7 @@ extends Node3D
 ##   cues         [[seconds, id, {as in "do"}], [seconds, "says", who, words], [seconds, "doors", 0..1, secs for the whole way]]: later in the same picture
 ##   set          a room of its own for the whole scene, not the land: "kings_hall" (slice/theatre/kings_hall.gd)
 ##                a hand's place may also be on somebody's bone: ["vali", "DEF-forearm.L", x, up, z], or {at, skin, along, grab, pole} (limbs.gd), in his own directions
-##   fx           [seconds, kind, place, strength]: kinds of fx.gd, and shaft and lamp (with a colour), hills (fires answer from so many hills, within so many seconds), flash, quake, clash, sound:<name>, petals, lamps
+##   fx           [seconds, kind, place, strength]: kinds of fx.gd, and shaft and lamp (with a colour), hills (fires answer from so many hills, within so many seconds), flash, quake, clash, sound:<name>, petals, lamps, splash, rings (on water)
 
 signal over
 
@@ -67,6 +67,8 @@ func play(level: SliceLevel, what: Dictionary) -> void:
 		_hide(w)
 	if h.shadow:
 		h.shadow.visible = false
+	if d.cast.has(lv.hero.me.who) and not d.cast[lv.hero.me.who].get("look", lv.hero.me.who) in ["player", lv.hero.me.who]: # his double plays
+		_hide(h)
 	for n in lv.story._cast.values():
 		_hide(n.get("fig"))
 	for a in lv.allies.band:
@@ -830,6 +832,10 @@ func _effect(f: Array) -> void:
 			_answer(int(f[3]), float(f[4]) if f.size() > 4 else 5.0)
 		"petals":
 			_rain_of_flowers()
+		"splash": # somebody falls into water, or beats it: [secs, "splash", place, strength]
+			SliceWaterWork.splash(lv, at, much)
+		"rings": # rings run out over the water: [secs, "rings", place, how wide]
+			SliceWaterWork.ring(self, at, much)
 		_:
 			if f[1].begins_with("sound:"):
 				lv.audio.tone(f[1].get_slice(":", 1), f[2] if f.size() > 2 and not f[2] is Array else -4.0, f[3] if f.size() > 3 else 1.0)

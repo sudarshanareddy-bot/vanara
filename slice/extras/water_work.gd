@@ -224,3 +224,45 @@ static func rim(lv: SliceLevel, at: Vector2, r: float, free: Array, luck: int, s
 
 
 static var _lumps := {}
+
+
+## Somebody falls into it.
+static func splash(lv: SliceLevel, at: Vector3, much: float) -> void:
+	var b := SliceBits.of(lv)
+	b.throw("drop", int(34 * much), at, {"dir": Vector3.UP, "spread": 48.0, "speed": [1.6 * sqrt(much), 4.2 * sqrt(much)], "round": 0.28, "fall": 9.0, "life": [0.4, 0.8], "size": [0.02, 0.055], "colours": [Color(0.82, 0.92, 1.0)]})
+	b.throw("puff", int(6 * much), at, {"dir": Vector3.UP, "spread": 60.0, "speed": [0.4, 1.2], "round": 0.3, "fall": 1.0, "drag": 1.0, "life": [0.4, 0.8], "size": [0.2, 0.4], "colours": [Color(0.85, 0.92, 0.95, 0.5)]})
+	ring(lv, at, 1.6 * sqrt(much))
+	lv.audio.play_at("step", at, 2.0, 0.6)
+
+
+## One ring that runs out over the water, r metres wide at its end.
+static func ring(on: Node3D, at: Vector3, r: float) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var line := [[0.82, 0.0], [0.93, 1.0], [0.97, 0.35], [1.0, 0.0]]
+	for i in 48:
+		var a := Vector3(cos(TAU * i / 48.0), 0, sin(TAU * i / 48.0))
+		var b := Vector3(cos(TAU * (i + 1) / 48.0), 0, sin(TAU * (i + 1) / 48.0))
+		for k in line.size() - 1:
+			for q in [[a, line[k]], [b, line[k]], [b, line[k + 1]], [a, line[k]], [b, line[k + 1]], [a, line[k + 1]]]:
+				st.set_normal(Vector3.UP)
+				st.set_color(Color(1, 1, 1, q[1][1]))
+				st.add_vertex(q[0] * float(q[1][0]))
+	var m := StandardMaterial3D.new()
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.vertex_color_use_as_albedo = true
+	m.albedo_color = Color(0.88, 0.95, 0.97, 0.55)
+	m.roughness = 0.1
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var n := MeshInstance3D.new()
+	n.mesh = st.commit()
+	n.material_override = m
+	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	n.set_meta("dressed", true)
+	on.add_child(n)
+	n.global_position = at
+	n.scale = Vector3.ONE * 0.1
+	var t := n.create_tween().set_parallel()
+	t.tween_property(n, "scale", Vector3(r, 1.0, r), 0.9 + r * 0.35).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	t.tween_property(m, "albedo_color:a", 0.0, 0.9 + r * 0.35).set_ease(Tween.EASE_IN)
+	t.chain().tween_callback(n.queue_free)
