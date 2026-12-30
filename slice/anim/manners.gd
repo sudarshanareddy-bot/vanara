@@ -14,6 +14,12 @@ extends RefCounted
 ## const TEMPER := {"slow": 1.2, ...}: how he does the movements that all share, see slice/anim/shared.gd.
 
 const HOLDS := {"jambavan": "sapling"} ## what he never puts down, not even to talk
+const STICKS := {"laghu_lame": ["L", "cane"], "elder": ["R", "cane"], "dadhimukha": ["R", "goad"]} ## who has a stick, in which hand, and which
+const DOWN := ["Sit", "Bench", "Knee", "Feet", "Hug", "Wounded", "Give", "Take", "Heart", "Namaste", "Lift", "Bow_Hands"] ## what they can't do with it in the hand
+## People of the crowd share a few ways of moving; "_2" is the same with left and right changed, so that neighbours are no doubles.
+const SETS := {"citizen1": "young", "citizen2": "young_2", "citizen3": "young", "scout": "young_2", "messenger": "young", "hillman1": "young", "hillman2": "young_2", "honey": "young_2",
+	"worker1": "young", "worker2": "young_2", "worker3": "young", "woman1": "woman", "woman2": "woman_2", "woman3": "woman", "maid1": "woman_2", "maid2": "woman", "mother": "woman_2",
+	"hermit": "elder", "pilgrim": "elder", "soldier": "guard"}
 const DIR := "res://slice/assets/anim/manners/"
 const PEOPLE := "res://slice/anim/people/"
 
@@ -25,6 +31,23 @@ static func file_of(who: String) -> GDScript:
 	if not _files.has(who):
 		_files[who] = load(PEOPLE + who + ".gd") if who != "" and ResourceLoader.exists(PEOPLE + who + ".gd") else null
 	return _files[who]
+
+static var lame := false ## Laghu limps: from chapter 6 on, or once hurt() was called
+
+
+## Whose way of moving somebody has: `who` as the story calls him, `card` as his body's card is called.
+static func called(who: String, card: String) -> String:
+	if lame and "laghu" in [who, card]:
+		return "laghu_lame"
+	return who if file_of(who) else String(SETS.get(card, card))
+
+
+## From now on Laghu limps; `v`: he himself, if he is standing there.
+static func hurt(v: SliceVanara = null) -> void:
+	lame = true
+	if v and v.anim:
+		v.take_manner(called("laghu", "laghu"))
+
 
 static var _libs := {}
 static var off := "old" in OS.get_cmdline_user_args() or "old-manners" in OS.get_cmdline_user_args() ## to compare
@@ -90,7 +113,21 @@ static func of(who: String) -> Dictionary:
 	if not own.has("Idle"):
 		return own
 	var temper: Dictionary = file_of(who).get_script_constant_map().get("TEMPER", {}) if file_of(who) else {}
-	return SliceShared.of(own.Idle.at[0][1], {"staff": who == "jambavan"}.merged(temper, true)).merged(own, true)
+	var stand: Dictionary = own.Idle.at[0][1]
+	var all_do := SliceShared.of(stand, {"staff": who == "jambavan"}.merged(temper, true))
+	if STICKS.has(who): # for some things he lays the stick down (slice/vanara.gd)
+		var bare := stand.duplicate()
+		var hangs := [0.31, -0.62, 0.08]
+		for c in ["rw", "lw", "free"]:
+			bare.erase(c)
+		bare.merge({"free": [1.0], "op": [0.5, 0.5]} , true)
+		bare["rh" if STICKS[who][0] == "R" else "lh"] = [-hangs[0] if STICKS[who][0] == "R" else hangs[0], hangs[1], hangs[2]]
+		var without := SliceShared.of(bare, temper)
+		for n in without:
+			if DOWN.any(func(d): return n.begins_with(d)):
+				without[n]["bare"] = true
+				all_do[n] = without[n]
+	return all_do.merged(own, true)
 
 
 ## How he breathes and keeps his balance.
