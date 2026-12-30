@@ -11,14 +11,16 @@ var h: SliceHero
 var own := Camera3D.new()
 var cam := ""
 var n := 0
+var into := "take" ## folder under shots (dir=): two runs at once need two
 
 
 func _ready() -> void:
-	var o := {"do": "shot", "size": "960x540"}
+	var o := {"do": "shot", "size": "960x540", "dir": "take"}
 	for a in OS.get_cmdline_user_args():
 		if "=" in a:
 			o[a.get_slice("=", 0)] = a.substr(a.find("=") + 1)
-	DirAccess.make_dir_recursive_absolute("res://shots/take")
+	DirAccess.make_dir_recursive_absolute("res://shots/" + o.dir)
+	into = o.dir
 	get_window().size = Vector2i(int(o.size.get_slice("x", 0)), int(o.size.get_slice("x", 1)))
 	RenderingServer.render_loop_enabled = false # needs --fixed-fps
 	var main := get_parent()
@@ -152,7 +154,7 @@ func _shot(name_: String, frames := 3) -> void:
 	RenderingServer.render_loop_enabled = true
 	for i in frames:
 		await RenderingServer.frame_post_draw
-	get_viewport().get_texture().get_image().save_jpg("res://shots/take/%02d%s.jpg" % [n, "_" + name_ if name_ != "" else ""], 0.9)
+	get_viewport().get_texture().get_image().save_jpg("res://shots/%s/%02d%s.jpg" % [into, n, "_" + name_ if name_ != "" else ""], 0.9)
 	RenderingServer.render_loop_enabled = false
 	n += 1
 	print("TAKE %d at %.1f s" % [n, Time.get_ticks_msec() / 1000.0])

@@ -140,3 +140,66 @@ def dam(t):
         shot(5.4, [-6.7, t + 1.55, -1.1], [-4.4, t + 1.55, 0], fov=36, speaker="angada", says=(A, "You should tie that rope twice. It'll slip."), do={"angada": {"from": [-4.4, t, 0], "face": [-20, 0], "clip": "Idle"}}),
         shot(6.4, [-8.6, t + 2.6, -6.4], [0.6, t + 0.5, 0], to=[-9.2, t + 2.9, -7.0], fov=44, do={"angada": {"from": [-4.4, t, 0], "face": [-20, 0], "go": [-9.5, t, 0.3], "over": 4.2, "steps": True, "clip": "Walk"}, "sugriva": {"from": [1.9, t, 0.1], "face": [0, 0], "clip": "Kneel"}}),
     ]
+
+
+def grass():
+    """Sita in the ashoka grove of Lanka, a room of its own (set "ashoka_grove:day"). The great tree is at (0, 0), the gate far at -z.
+    She is a prisoner, and she is the one who does not give in: she sits upright, he is the one who walks about."""
+    S, V, T = "Sita", "Ravana", "Trijata"
+    seat, stop = [1.5, 0, -1.9], [0.55, 0, -4.7]
+    cast = {
+        "sita": {"at": seat, "face": [0.6, -6], "clip": "Sit_Far"},
+        "ravana": {"at": [-1.5, -13.5], "face": [0, 0], "clip": "Idle"},
+        "trijata": {"look": "lady", "tint": "8d9079", "size": 0.9, "at": [4.6, 0, -2.6], "face": [1.5, -1.9], "clip": "Idle"},
+        "guard": {"look": "lady", "tint": "7c7486", "size": 0.98, "at": [-4.2, 0, -3.4], "face": [0, -8], "clip": "Idle"},
+        "dish": {"look": "prop:meal", "at": [2.75, 0, -2.75], "face": [0, 0], "size": 0.8},
+    }
+    her = dict(fov=32, speaker="sita")
+    him = dict(fov=34, speaker="ravana")
+    return cast, [
+        shot(6.0, [2.0, 2.6, -19.0], [0.0, 3.0, 0.0], to=[1.6, 2.3, -16.0], fov=46),
+        shot(4.6, [3.9, 0.75, -4.3], [2.1, 0.5, -2.2], to=[3.7, 0.72, -4.0], fov=34, do={"sita": {"clip": "Sit_Far"}}),
+        shot(5.0, [2.6, 1.2, -0.4], [-0.4, 1.5, -9.0], fov=46, do={"ravana": {"from": [-1.5, 0, -13.5], "go": stop, "over": 6.4, "steps": True, "clip": "Walk", "then": "Idle", "face": "sita"}, "guard": {"clip": "Bow_Head"}, "trijata": {"clip": "Bow_Head"}}),
+        shot(4.8, [-0.3, 1.55, -2.9], [0.55, 1.85, -4.7], to=[-0.2, 1.55, -3.0], says=(V, "You haven't eaten again. My cooks think it's their fault."), do={"ravana": {"from": stop, "face": "sita", "clip": "Talk_1"}}, **him),
+        shot(6.4, [0.1, 0.95, -3.9], [1.35, 0.55, -2.2], to=[0.25, 0.85, -3.6], fov=34, do={"sita": {"clip": "Grass", "face": "ravana"}}),
+        shot(2.8, [2.7, 1.1, -2.6], [0.55, 1.7, -4.7], says=(V, "What's that?"), do={"ravana": {"clip": "Hear_1", "eyes": [1.1, 0.0, -2.9]}}, **him),
+        shot(4.2, [0.15, 0.95, -3.5], [1.5, 0.85, -1.9], to=[0.25, 0.95, -3.35], says=(S, "That is as close as you may come."), do={"sita": {"clip": "Sit_Firm", "eyes": "ravana"}}, **her),
+        shot(6.6, [3.2, 1.0, -0.7], [0.55, 1.6, -4.7], to=[3.0, 1.0, -0.9], fov=42, speaker="ravana", says=(V, "I've got a palace of gold, and I'd give you every room in it."), do={"ravana": {"clip": "Talk_2"}}),
+        shot(5.8, [-0.4, 1.6, -3.0], [0.55, 1.85, -4.7], says=(V, "What has he got? A hut, and a bow. He isn't even a king any more."), do={"ravana": {"clip": "Talk_Ask"}}, **him),
+        shot(6.4, [0.3, 0.95, -3.3], [1.5, 0.85, -1.9], to=[0.45, 0.95, -3.1], says=(S, "I am his wife. You could give me the whole world, and I would still be his wife."), do={"sita": {"clip": "Sit_Firm", "eyes": "ravana"}}, **her),
+        shot(7.6, [-2.6, 1.5, -1.2], [0.9, 1.2, -4.0], to=[-2.3, 1.5, -1.0], fov=44, speaker="ravana", says=(V, "He doesn't know where you are. And if he did, there's an ocean between us."), do={"ravana": {"from": stop, "go": [-1.0, 0, -5.2], "over": 2.6, "steps": True, "clip": "Walk", "then": "Talk_1", "face": "sita"}}, cues=[[4.4, "says", V, "Nobody has ever crossed it with an army."]]),
+        shot(5.8, [0.0, 1.0, -3.4], [1.5, 0.88, -1.9], to=[0.2, 0.98, -3.15], says=(S, "You waited until he was away from the house, and then you came for me."), do={"sita": {"clip": "Sit_Firm", "eyes": "ravana"}}, **her),
+        shot(5.4, [0.35, 0.98, -3.1], [1.5, 0.9, -1.9], to=[0.5, 0.96, -2.95], fov=28, speaker="sita", says=(S, "You did not dare to meet him. You know what he can do.")),
+        shot(3.6, [0.2, 1.5, -3.9], [-1.0, 1.85, -5.2], to=[0.1, 1.5, -4.0], fov=30, do={"ravana": {"from": [-1.0, 0, -5.2], "face": "sita", "clip": "Hear_2"}}),
+        shot(6.4, [0.1, 0.95, -3.4], [1.5, 0.86, -1.9], says=(S, "You can still save yourself, and everybody in this city. Take me back to him and ask for his friendship."), do={"sita": {"clip": "Sit_Firm", "eyes": "ravana"}}, cues=[[4.6, "says", S, "He would give it to you."]], **her),
+        shot(8.4, [0.6, 1.35, -3.6], [-1.0, 1.8, -5.2], to=[0.3, 1.35, -3.8], says=(V, "I gave you twelve months to think about it, and they're going by."), do={"ravana": {"clip": "Talk_1"}}, cues=[[4.2, "says", V, "When they're over and you still say no, my cooks will cut you up for my breakfast."]], **him),
+        shot(5.4, [3.0, 1.0, -0.6], [-0.6, 1.4, -7.5], to=[2.8, 0.95, -0.7], fov=44, do={"ravana": {"from": [-1.0, 0, -5.2], "go": [-1.6, 0, -14.0], "over": 6.0, "steps": True, "clip": "Walk"}, "sita": {"clip": "Sit_Firm", "eyes": "ravana"}}),
+        shot(4.4, [0.3, 0.85, -3.6], [1.5, 0.7, -1.9], to=[0.4, 0.8, -3.4], fov=34, do={"sita": {"clip": "Sit_Low"}, "ravana": {"show": False}}),
+        shot(7.0, [0.0, 1.05, -4.4], [2.4, 0.75, -2.2], to=[0.2, 1.0, -4.2], fov=42, speaker="trijata", says=(T, "You have to eat something, child. You'll want to be able to walk when he comes."), do={"trijata": {"from": [4.6, 0, -2.6], "go": [3.5, 0, -2.3], "over": 1.4, "steps": True, "clip": "Walk", "then": "Kneel", "face": "sita"}}, cues=[[2.2, "dish", {"from": [2.75, 0, -2.75], "go": [2.15, 0, -2.5], "over": 0.8}]]),
+        shot(5.6, [0.6, 0.85, -3.7], [1.7, 0.7, -2.0], to=[0.7, 0.82, -3.5], fov=34, do={"sita": {"clip": "Sit_Hear", "eyes": "trijata"}}, cues=[[2.6, "sita", {"clip": "Sit_Talk", "eyes": [2.15, 0.1, -2.5]}]]),
+    ]
+
+
+def blankets(t):
+    """A roof terrace of the palace in the rain, t above the ground: Sugriva stands under the edge of the pavilion, Angada in the rain at the wall."""
+    U, A = "Sugriva", "Angada"
+    cast = {
+        "sugriva": {"at": [-1.0, t, 0.4], "face": [1.4, 0], "clip": "Hold"},
+        "angada": {"look": "runner", "at": [1.3, t, -0.2], "face": [9, -2], "clip": "Idle"},
+        "bundle": {"look": "prop:sack", "at": [-0.5, t + 0.9, 0.3], "size": 0.55},
+        "plate": {"look": "prop:meal", "at": [2.2, t, 1.7], "face": [0, 0], "size": 0.7},
+    }
+    held = {"in_hands": ["bundle", "both", 0, -0.1, 0.22, 0]}
+    return cast, [
+        shot(4.6, [3.6, t + 0.55, 3.1], [2.1, t + 0.25, 1.6], to=[3.3, t + 0.6, 2.9], fov=36, do={"sugriva": held}),
+        shot(4.0, [2.9, t + 1.55, 1.3], [-1.0, t + 1.6, 0.4], fov=38, speaker="sugriva", says=(U, "You haven't eaten again.")),
+        shot(3.0, [2.8, t + 1.5, -1.5], [1.3, t + 1.6, -0.2], fov=36, speaker="angada", says=(A, "You wanted to see me."), do={"angada": {"clip": "Hear_1"}}),
+        shot(6.6, [2.3, t + 1.6, -1.0], [-1.0, t + 1.55, 0.4], to=[2.0, t + 1.6, -0.9], fov=36, speaker="sugriva", says=(U, "Yes. Rama and his brother are living in a cave on the hill, and it's getting cold up there."), do={"angada": {"from": [1.3, t, -0.2], "face": "sugriva"}}, cues=[[4.0, "says", U, "I'd like you to take them these."]]),
+        shot(3.0, [-2.0, t + 1.6, 1.3], [1.3, t + 1.6, -0.2], fov=34, speaker="angada", says=(A, "You've got servants.")),
+        shot(7.0, [1.9, t + 1.55, -1.1], [-1.0, t + 1.6, 0.4], to=[1.6, t + 1.55, -1.0], fov=34, speaker="sugriva", says=(U, "I do. But your father asked him to be good to you, and you've never spoken to him."), cues=[[4.4, "says", U, "I thought you might want to."]]),
+        shot(5.0, [-2.8, t + 2.0, -2.4], [4.0, t + 1.6, 1.4], to=[-2.6, t + 2.0, -2.2], fov=44, do={"angada": {"from": [1.3, t, -0.2], "face": [12, 5], "clip": "Hear_2"}}),
+        shot(4.2, [0.2, t + 1.6, -2.6], [0.1, t + 1.3, 0.1], fov=40, speaker="angada", says=(A, "I'll go now."), do={"angada": {"from": [0.1, t, 0.1], "face": "sugriva", "clip": "Take"}, "sugriva": {"clip": "Give", "in_hands": None}}, cues=[[0.0, "bundle", {"show": False}]]),
+        shot(3.4, [1.8, t + 1.55, -0.9], [-1.0, t + 1.6, 0.4], fov=34, speaker="sugriva", says=(U, "Why do you need that?"), do={"angada": {"from": [1.6, t, -0.4], "face": [9, 1], "holds": "mace", "clip": "Mace_Low"}, "sugriva": {"clip": "Idle"}}),
+        shot(4.2, [3.2, t + 1.5, -0.2], [1.6, t + 1.65, -0.4], fov=34, speaker="angada", says=(A, "There are rakshasas on the road.")),
+        shot(5.6, [-3.6, t + 2.1, 2.4], [1.6, t + 0.9, 0.2], to=[-3.4, t + 2.0, 2.2], fov=46, do={"angada": {"from": [1.6, t, -0.4], "go": [6.6, t, -1.0], "over": 3.6, "steps": True, "clip": "Walk"}, "sugriva": {"from": [-1.0, t, 0.4], "go": [1.5, t, 1.4], "over": 2.6, "steps": True, "clip": "Walk", "then": "Idle", "face": "plate"}}),
+    ]

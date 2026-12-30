@@ -61,13 +61,23 @@ d["extras"] = [
     {"do": "raised_mace", "id": "raised", "at": [138, 129], "area": [140, 133, 24], "from": ["done:puddles"], "to": ["done:the_cave"]},
     {"do": "rama_cave", "id": "cave", "at": [152, 144.4], "yaw": YAW},
 ]
+PALACE = [160, -20]  # a roof terrace of the palace, only for the scene "The blankets": behind the hills, he never gets there
+px, pz = PALACE
+d["extras"].append({"do": "fort_ground", "id": "palace_roof", "bank": 1.0, "floors": [[px - 11, pz - 9, px + 9, pz + 9, 16]], "slabs": [[px - 10.6, pz - 8.6, px + 8.6, pz + 8.6]],
+                    "fronts": [[px - 11, pz - 9, px - 11, pz + 9, 4, 16], [px + 9, pz - 9, px + 9, pz + 9, 4, 16], [px - 11, pz - 9, px + 9, pz - 9, 4, 16], [px - 11, pz + 9, px + 9, pz + 9, 4, 16]],
+                    "rails": [[px + 8.6, pz - 8.6, px + 8.6, pz + 8.6, 16], [px - 10.6, pz - 8.6, px + 8.6, pz - 8.6, 16], [px - 10.6, pz + 8.6, px + 8.6, pz + 8.6, 16]]})
 d["limits"] = [{"at": [89, 85], "half": [32, 14], "yaw": 45, "off": ["double", "trees"], "why": "The storm presses you down here", "when": ["extra:children"], "until": ["done:across"]}]
 d["keeps"] = [{"id": "island1", "at": [80.4, 76.4]}, {"id": "island2", "at": [96, 92]}, {"id": "ridge", "at": [124, 120]}, {"id": "gift", "at": [150, 142]}]
-d["buildings"] = [["balance_gate", 62, 58, 0.78, 1.3], ["hill_shrine", 37, 25, 0.6, 0.7]]
+d["buildings"] = [["balance_gate", 62, 58, 0.78, 1.3], ["hill_shrine", 37, 25, 0.6, 0.7], ["pillared_hall", px - 5.5, pz + 0.5, 90, 1, {"bays": [2, 1], "high": 4.0}]]
 d["ponds"] = [[120, 118, 3.4, 0.35], [126, 123, 3.6, 0.35], [125, 114, 3.0, 0.35], [119, 124.5, 2.6, 0.3]]
 for i, (x, z) in enumerate(((0, 0), (62, 58), (124, 120))):
     L.lamp(("road", "high", "ridge")[i], ("The Rain Road", "High Ground", "The Ridge")[i], (0, 5, 8)[i], (-3, 3, 7)[i], (3, 7, -5)[i])
 
+cast, shots = S.grass()
+L.scene("grass", "The blade of grass", 0, cast, shots, goal="Lanka", r=30, set="ashoka_grove:day")
+cast, shots = S.blankets(0)
+L.scene("blankets", "The blankets", 0, cast, shots, goal="The palace of Kishkindha", r=30, back=[0, 0])
+d["tasks"][-1]["at"] = PALACE
 L.step("reach", "way_up", "The Rain Road", 2, "Go up to Rama's cave", r=5)
 L.stand("elder", 2, 3.5, 1.5)
 L.talk("help", "elder", 2, [

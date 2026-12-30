@@ -27,6 +27,348 @@
 	"sky": {"time": "evening", "weather": "monsoon", "changes": []},
 	"tasks": [
 		{
+			"type": "scene",
+			"id": "grass",
+			"title": "The blade of grass",
+			"kicker": "CHAPTER THREE",
+			"goal": "Lanka",
+			"area": [0, 0, 30],
+			"entry": [0, 0],
+			"main": true,
+			"cast": {
+				"sita": {"look": "lady", "at": [1.5, 0, -1.9], "face": [0.6, -6], "clip": "Sit_Far"},
+				"ravana": {"look": "ravana", "at": [-1.5, -13.5], "face": [0, 0], "clip": "Idle"},
+				"trijata": {"look": "lady", "tint": "8d9079", "size": 0.9, "at": [4.6, 0, -2.6], "face": [1.5, -1.9], "clip": "Idle"},
+				"guard": {"look": "lady", "tint": "7c7486", "size": 0.98, "at": [-4.2, 0, -3.4], "face": [0, -8], "clip": "Idle"},
+				"dish": {"look": "prop:meal", "at": [2.75, 0, -2.75], "face": [0, 0], "size": 0.8}
+			},
+			"shots": [
+				{"secs": 6.0, "from": [2.0, 2.6, -19.0], "at": [0.0, 3.0, 0.0], "to": [1.6, 2.3, -16.0], "fov": 46},
+				{
+					"secs": 4.6,
+					"from": [3.9, 0.75, -4.3],
+					"at": [2.1, 0.5, -2.2],
+					"to": [3.7, 0.72, -4.0],
+					"fov": 34,
+					"do": {"sita": {"clip": "Sit_Far"}}
+				},
+				{
+					"secs": 5.0,
+					"from": [2.6, 1.2, -0.4],
+					"at": [-0.4, 1.5, -9.0],
+					"fov": 46,
+					"do": {
+						"ravana": {"from": [-1.5, 0, -13.5], "go": [0.55, 0, -4.7], "over": 6.4, "steps": true, "clip": "Walk", "then": "Idle", "face": "sita"},
+						"guard": {"clip": "Bow_Head"},
+						"trijata": {"clip": "Bow_Head"}
+					}
+				},
+				{
+					"secs": 4.8,
+					"from": [-0.3, 1.55, -2.9],
+					"at": [0.55, 1.85, -4.7],
+					"to": [-0.2, 1.55, -3.0],
+					"says": ["Ravana", "You haven't eaten again. My cooks think it's their fault."],
+					"do": {"ravana": {"from": [0.55, 0, -4.7], "face": "sita", "clip": "Talk_1"}},
+					"fov": 34,
+					"speaker": "ravana"
+				},
+				{
+					"secs": 6.4,
+					"from": [0.1, 0.95, -3.9],
+					"at": [1.35, 0.55, -2.2],
+					"to": [0.25, 0.85, -3.6],
+					"fov": 34,
+					"do": {"sita": {"clip": "Grass", "face": "ravana"}}
+				},
+				{
+					"secs": 2.8,
+					"from": [2.7, 1.1, -2.6],
+					"at": [0.55, 1.7, -4.7],
+					"says": ["Ravana", "What's that?"],
+					"do": {"ravana": {"clip": "Hear_1", "eyes": [1.1, 0.0, -2.9]}},
+					"fov": 34,
+					"speaker": "ravana"
+				},
+				{
+					"secs": 4.2,
+					"from": [0.15, 0.95, -3.5],
+					"at": [1.5, 0.85, -1.9],
+					"to": [0.25, 0.95, -3.35],
+					"says": ["Sita", "That is as close as you may come."],
+					"do": {"sita": {"clip": "Sit_Firm", "eyes": "ravana"}},
+					"fov": 32,
+					"speaker": "sita"
+				},
+				{
+					"secs": 6.6,
+					"from": [3.2, 1.0, -0.7],
+					"at": [0.55, 1.6, -4.7],
+					"to": [3.0, 1.0, -0.9],
+					"says": ["Ravana", "I've got a palace of gold, and I'd give you every room in it."],
+					"fov": 42,
+					"speaker": "ravana",
+					"do": {"ravana": {"clip": "Talk_2"}}
+				},
+				{
+					"secs": 5.8,
+					"from": [-0.4, 1.6, -3.0],
+					"at": [0.55, 1.85, -4.7],
+					"says": ["Ravana", "What has he got? A hut, and a bow. He isn't even a king any more."],
+					"do": {"ravana": {"clip": "Talk_Ask"}},
+					"fov": 34,
+					"speaker": "ravana"
+				},
+				{
+					"secs": 6.4,
+					"from": [0.3, 0.95, -3.3],
+					"at": [1.5, 0.85, -1.9],
+					"to": [0.45, 0.95, -3.1],
+					"says": ["Sita", "I am his wife. You could give me the whole world, and I would still be his wife."],
+					"do": {"sita": {"clip": "Sit_Firm", "eyes": "ravana"}},
+					"fov": 32,
+					"speaker": "sita"
+				},
+				{
+					"secs": 7.6,
+					"from": [-2.6, 1.5, -1.2],
+					"at": [0.9, 1.2, -4.0],
+					"to": [-2.3, 1.5, -1.0],
+					"says": ["Ravana", "He doesn't know where you are. And if he did, there's an ocean between us."],
+					"fov": 44,
+					"speaker": "ravana",
+					"do": {
+						"ravana": {
+							"from": [0.55, 0, -4.7],
+							"go": [-1.0, 0, -5.2],
+							"over": 2.6,
+							"steps": true,
+							"clip": "Walk",
+							"then": "Talk_1",
+							"face": "sita"
+						}
+					},
+					"cues": [[4.4, "says", "Ravana", "Nobody has ever crossed it with an army."]]
+				},
+				{
+					"secs": 5.8,
+					"from": [0.0, 1.0, -3.4],
+					"at": [1.5, 0.88, -1.9],
+					"to": [0.2, 0.98, -3.15],
+					"says": ["Sita", "You waited until he was away from the house, and then you came for me."],
+					"do": {"sita": {"clip": "Sit_Firm", "eyes": "ravana"}},
+					"fov": 32,
+					"speaker": "sita"
+				},
+				{
+					"secs": 5.4,
+					"from": [0.35, 0.98, -3.1],
+					"at": [1.5, 0.9, -1.9],
+					"to": [0.5, 0.96, -2.95],
+					"says": ["Sita", "You did not dare to meet him. You know what he can do."],
+					"fov": 28,
+					"speaker": "sita"
+				},
+				{
+					"secs": 3.6,
+					"from": [0.2, 1.5, -3.9],
+					"at": [-1.0, 1.85, -5.2],
+					"to": [0.1, 1.5, -4.0],
+					"fov": 30,
+					"do": {"ravana": {"from": [-1.0, 0, -5.2], "face": "sita", "clip": "Hear_2"}}
+				},
+				{
+					"secs": 6.4,
+					"from": [0.1, 0.95, -3.4],
+					"at": [1.5, 0.86, -1.9],
+					"says": ["Sita", "You can still save yourself, and everybody in this city. Take me back to him and ask for his friendship."],
+					"do": {"sita": {"clip": "Sit_Firm", "eyes": "ravana"}},
+					"cues": [[4.6, "says", "Sita", "He would give it to you."]],
+					"fov": 32,
+					"speaker": "sita"
+				},
+				{
+					"secs": 8.4,
+					"from": [0.6, 1.35, -3.6],
+					"at": [-1.0, 1.8, -5.2],
+					"to": [0.3, 1.35, -3.8],
+					"says": ["Ravana", "I gave you twelve months to think about it, and they're going by."],
+					"do": {"ravana": {"clip": "Talk_1"}},
+					"cues": [[4.2, "says", "Ravana", "When they're over and you still say no, my cooks will cut you up for my breakfast."]],
+					"fov": 34,
+					"speaker": "ravana"
+				},
+				{
+					"secs": 5.4,
+					"from": [3.0, 1.0, -0.6],
+					"at": [-0.6, 1.4, -7.5],
+					"to": [2.8, 0.95, -0.7],
+					"fov": 44,
+					"do": {
+						"ravana": {"from": [-1.0, 0, -5.2], "go": [-1.6, 0, -14.0], "over": 6.0, "steps": true, "clip": "Walk"},
+						"sita": {"clip": "Sit_Firm", "eyes": "ravana"}
+					}
+				},
+				{
+					"secs": 4.4,
+					"from": [0.3, 0.85, -3.6],
+					"at": [1.5, 0.7, -1.9],
+					"to": [0.4, 0.8, -3.4],
+					"fov": 34,
+					"do": {"sita": {"clip": "Sit_Low"}, "ravana": {"show": false}}
+				},
+				{
+					"secs": 7.0,
+					"from": [0.0, 1.05, -4.4],
+					"at": [2.4, 0.75, -2.2],
+					"to": [0.2, 1.0, -4.2],
+					"says": ["Trijata", "You have to eat something, child. You'll want to be able to walk when he comes."],
+					"fov": 42,
+					"speaker": "trijata",
+					"do": {
+						"trijata": {"from": [4.6, 0, -2.6], "go": [3.5, 0, -2.3], "over": 1.4, "steps": true, "clip": "Walk", "then": "Kneel", "face": "sita"}
+					},
+					"cues": [[2.2, "dish", {"from": [2.75, 0, -2.75], "go": [2.15, 0, -2.5], "over": 0.8}]]
+				},
+				{
+					"secs": 5.6,
+					"from": [0.6, 0.85, -3.7],
+					"at": [1.7, 0.7, -2.0],
+					"to": [0.7, 0.82, -3.5],
+					"fov": 34,
+					"do": {"sita": {"clip": "Sit_Hear", "eyes": "trijata"}},
+					"cues": [[2.6, "sita", {"clip": "Sit_Talk", "eyes": [2.15, 0.1, -2.5]}]]
+				}
+			],
+			"turn": 0.0,
+			"at": [0, 0],
+			"set": "ashoka_grove:day",
+			"clear": [[0, 0, 6]]
+		},
+		{
+			"type": "scene",
+			"id": "blankets",
+			"title": "The blankets",
+			"kicker": "CHAPTER THREE",
+			"goal": "The palace of Kishkindha",
+			"area": [0, 0, 30],
+			"entry": [0, 0],
+			"after": "grass",
+			"main": true,
+			"cast": {
+				"sugriva": {"look": "king", "tint": "f2d2a4", "at": [-1.0, 0, 0.4], "face": [1.4, 0], "clip": "Hold"},
+				"angada": {"look": "runner", "at": [1.3, 0, -0.2], "face": [9, -2], "clip": "Idle"},
+				"bundle": {"look": "prop:sack", "at": [-0.5, 0.9, 0.3], "size": 0.55},
+				"plate": {"look": "prop:meal", "at": [2.2, 0, 1.7], "face": [0, 0], "size": 0.7}
+			},
+			"shots": [
+				{
+					"secs": 4.6,
+					"from": [3.6, 0.55, 3.1],
+					"at": [2.1, 0.25, 1.6],
+					"to": [3.3, 0.6, 2.9],
+					"fov": 36,
+					"do": {"sugriva": {"in_hands": ["bundle", "both", 0, -0.1, 0.22, 0]}}
+				},
+				{
+					"secs": 4.0,
+					"from": [2.9, 1.55, 1.3],
+					"at": [-1.0, 1.6, 0.4],
+					"says": ["Sugriva", "You haven't eaten again."],
+					"fov": 38,
+					"speaker": "sugriva"
+				},
+				{
+					"secs": 3.0,
+					"from": [2.8, 1.5, -1.5],
+					"at": [1.3, 1.6, -0.2],
+					"says": ["Angada", "You wanted to see me."],
+					"fov": 36,
+					"speaker": "angada",
+					"do": {"angada": {"clip": "Hear_1"}}
+				},
+				{
+					"secs": 6.6,
+					"from": [2.3, 1.6, -1.0],
+					"at": [-1.0, 1.55, 0.4],
+					"to": [2.0, 1.6, -0.9],
+					"says": ["Sugriva", "Yes. Rama and his brother are living in a cave on the hill, and it's getting cold up there."],
+					"fov": 36,
+					"speaker": "sugriva",
+					"do": {"angada": {"from": [1.3, 0, -0.2], "face": "sugriva"}},
+					"cues": [[4.0, "says", "Sugriva", "I'd like you to take them these."]]
+				},
+				{
+					"secs": 3.0,
+					"from": [-2.0, 1.6, 1.3],
+					"at": [1.3, 1.6, -0.2],
+					"says": ["Angada", "You've got servants."],
+					"fov": 34,
+					"speaker": "angada"
+				},
+				{
+					"secs": 7.0,
+					"from": [1.9, 1.55, -1.1],
+					"at": [-1.0, 1.6, 0.4],
+					"to": [1.6, 1.55, -1.0],
+					"says": ["Sugriva", "I do. But your father asked him to be good to you, and you've never spoken to him."],
+					"fov": 34,
+					"speaker": "sugriva",
+					"cues": [[4.4, "says", "Sugriva", "I thought you might want to."]]
+				},
+				{
+					"secs": 5.0,
+					"from": [-2.8, 2.0, -2.4],
+					"at": [4.0, 1.6, 1.4],
+					"to": [-2.6, 2.0, -2.2],
+					"fov": 44,
+					"do": {"angada": {"from": [1.3, 0, -0.2], "face": [12, 5], "clip": "Hear_2"}}
+				},
+				{
+					"secs": 4.2,
+					"from": [0.2, 1.6, -2.6],
+					"at": [0.1, 1.3, 0.1],
+					"says": ["Angada", "I'll go now."],
+					"fov": 40,
+					"speaker": "angada",
+					"do": {"angada": {"from": [0.1, 0, 0.1], "face": "sugriva", "clip": "Take"}, "sugriva": {"clip": "Give", "in_hands": null}},
+					"cues": [[0.0, "bundle", {"show": false}]]
+				},
+				{
+					"secs": 3.4,
+					"from": [1.8, 1.55, -0.9],
+					"at": [-1.0, 1.6, 0.4],
+					"says": ["Sugriva", "Why do you need that?"],
+					"fov": 34,
+					"speaker": "sugriva",
+					"do": {"angada": {"from": [1.6, 0, -0.4], "face": [9, 1], "holds": "mace", "clip": "Mace_Low"}, "sugriva": {"clip": "Idle"}}
+				},
+				{
+					"secs": 4.2,
+					"from": [3.2, 1.5, -0.2],
+					"at": [1.6, 1.65, -0.4],
+					"says": ["Angada", "There are rakshasas on the road."],
+					"fov": 34,
+					"speaker": "angada"
+				},
+				{
+					"secs": 5.6,
+					"from": [-3.6, 2.1, 2.4],
+					"at": [1.6, 0.9, 0.2],
+					"to": [-3.4, 2.0, 2.2],
+					"fov": 46,
+					"do": {
+						"angada": {"from": [1.6, 0, -0.4], "go": [6.6, 0, -1.0], "over": 3.6, "steps": true, "clip": "Walk"},
+						"sugriva": {"from": [-1.0, 0, 0.4], "go": [1.5, 0, 1.4], "over": 2.6, "steps": true, "clip": "Walk", "then": "Idle", "face": "plate"}
+					}
+				}
+			],
+			"turn": 0.0,
+			"at": [160, -20],
+			"back": [0, 0],
+			"clear": [[0, 0, 6]]
+		},
+		{
 			"type": "reach",
 			"id": "way_up",
 			"title": "The Rain Road",
@@ -34,6 +376,7 @@
 			"goal": "Go up to Rama's cave",
 			"area": [26, 26, 5],
 			"entry": [26, 26],
+			"after": "blankets",
 			"main": true,
 			"clear": [[26, 26, 5]]
 		},
@@ -642,7 +985,7 @@
 		{"id": "high", "name": "High Ground", "at": [65, 65], "wake": [63.0, 65.2]},
 		{"id": "ridge", "name": "The Ridge", "at": [131, 115], "wake": [129.0, 115.2]}
 	],
-	"buildings": [["balance_gate", 62, 58, 0.78, 1.3], ["hill_shrine", 37, 25, 0.6, 0.7]],
+	"buildings": [["balance_gate", 62, 58, 0.78, 1.3], ["hill_shrine", 37, 25, 0.6, 0.7], ["pillared_hall", 154.5, -19.5, 90, 1, {"bays": [2, 1], "high": 4.0}]],
 	"animals": [
 		{"kind": "blackbuck", "at": [117.8, 137.5]},
 		{"kind": "blackbuck", "at": [145.5, 147.5]},
@@ -751,7 +1094,16 @@
 		{"do": "leaning_tree", "id": "t_c1", "at": [92.8, 88.9], "to": [84.5, 74.0], "lost": true, "thick": 0.5},
 		{"do": "leaning_tree", "id": "t_c2", "at": [109.2, 105.0], "to": [98.0, 94.0], "thick": 0.55},
 		{"do": "raised_mace", "id": "raised", "at": [138, 129], "area": [140, 133, 24], "from": ["done:puddles"], "to": ["done:the_cave"]},
-		{"do": "rama_cave", "id": "cave", "at": [152, 144.4], "yaw": 220.6}
+		{"do": "rama_cave", "id": "cave", "at": [152, 144.4], "yaw": 220.6},
+		{
+			"do": "fort_ground",
+			"id": "palace_roof",
+			"bank": 1.0,
+			"floors": [[149, -29, 169, -11, 16]],
+			"slabs": [[149.4, -28.6, 168.6, -11.4]],
+			"fronts": [[149, -29, 149, -11, 4, 16], [169, -29, 169, -11, 4, 16], [149, -29, 169, -29, 4, 16], [149, -11, 169, -11, 4, 16]],
+			"rails": [[168.6, -28.6, 168.6, -11.4, 16], [149.4, -28.6, 168.6, -28.6, 16], [149.4, -11.4, 168.6, -11.4, 16]]
+		}
 	],
 	"limits": [
 		{
