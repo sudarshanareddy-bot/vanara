@@ -12,6 +12,9 @@ Reddy, 30 Dec: clipping and floating are to be looked after everywhere in the ga
 - WORDS stand over the speaker's head while he is in the picture (`hud.gd _words_over`), else at the top.
 - NIGHT: moonlight along the edges of rakshasas (`weather.gd _edge`).
 - KUBERA'S gift is gone; his chariot stays in the story of the raiders.
+- AFTER A TALK people walk until head, feet and shadow are out of the picture (`story.gd _go_off`). Before, they were gone while the feet were still seen.
+- NO SPOILERS on the powers page: a gift the story has not brought yet reads "Not found yet", without name or lore (`ui/devotion_page.gd`); what is not in the game is not listed.
+- No tall dark band for one picture when somebody begins to speak (`hud.gd`).
 - `tools/check.sh` knows by itself which level ui, tasks, scene, beasts, doors, playground need; those all pass.
 - My choices: the distances at which friends fight, the edge light, the walk at the funeral.
 

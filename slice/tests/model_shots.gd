@@ -53,7 +53,7 @@ func _ready() -> void:
 
 
 func _alone() -> void: # nobody else in the picture
-	if _one in ["words", "helped"]:
+	if _one in ["words", "helped", "goes"]:
 		return
 	for v in lv.find_children("*", "Node3D", true, false):
 		if v is SliceVanara:
@@ -418,11 +418,6 @@ func _goes() -> void:
 			break
 		var g: Dictionary = lv.story._going[0]
 		print("GOES %.1f s at %s, plays %s, seen %s" % [g.t, g.fig.position, g.fig.anim.current_animation, lv.cam.is_position_in_frustum(g.fig.global_position + Vector3(0, 1, 0))])
-		if i in [1, 4]:
-			lv.cam.current = true
-			await RenderingServer.frame_post_draw
-			await RenderingServer.frame_post_draw
-			get_viewport().get_texture().get_image().save_jpg("%s/goes_%d.jpg" % [to, i], 0.85)
 	print("GOES left to go: ", lv.story._going.size())
 
 
