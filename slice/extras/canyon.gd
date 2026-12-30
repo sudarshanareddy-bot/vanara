@@ -2,7 +2,7 @@ extends SliceExtra
 ## A dry river canyon cut into high ground: arms that fork and join, walls of flaking shale that nobody can climb, and the
 ## signs water has left, by which the living arm is told from the dead one.
 ##   ways:  [{"way": [[x, z, height, half width], ...], "stones": "round" (water ran here), "sharp" (it never did), "both",
-##            "roots": true (dead roots reach down for the water), "line": true (a pale line on the rock: so high it stood)}]
+##            "roots": true (dead roots reach down for the water), "drift": true (bleached sticks along the walls, thrown up by high water)}]
 ##   rooms: [[x, z, radius, height]]   walls: how high the rock stands over the bed
 ##   cliff: [z, metres]: from this z on the rock is so much higher still (a dry fall)
 
@@ -67,11 +67,17 @@ func rock_holds(_p: Vector3) -> int:
 	return 0 if d.holds else -1
 
 
+## Trees stand on the heights and at the foot of the walls, not in the bed, where they would hide him.
+func keeps_clear(x: float, z: float) -> bool:
+	return floor_near(Vector2(x, z)).x < 1.0
+
+
 # ------------------------------------------------------------------ the signs of the water
 func begin() -> void:
 	_rng.seed = 48
 	var soft: Array[Transform3D] = []
 	var hard: Array[Transform3D] = []
+	var wood: Array[Transform3D] = []
 	for q in d.ways:
 		for i in q.way.size() - 1:
 			var a := Vector2(q.way[i][0], q.way[i][1])
@@ -84,9 +90,10 @@ func begin() -> void:
 				_strew(a, b, half * 0.85, hard, false)
 			if q.get("roots", false):
 				_roots(a, b)
-		if q.get("line", false):
-			_line(q.way)
+		if q.get("drift", false):
+			_drift(q.way, wood)
 	_lay(soft, _pebble(), ROUND_COLOURS)
+	_lay(wood, _stick(), [Color(0.60, 0.56, 0.50), Color(0.50, 0.46, 0.41), Color(0.68, 0.64, 0.56)])
 	_lay(hard, _shard(), [Color(0.33, 0.28, 0.25), Color(0.42, 0.35, 0.30), Color(0.27, 0.24, 0.23)])
 
 
@@ -204,45 +211,35 @@ func _root(from: Vector2, to: Vector2, r: float) -> void:
 	lv.add_child(n)
 
 
-## A pale line on both walls, always at the same height above the bed: so high the river stood.
-func _line(way: Array) -> void:
+## What the river threw up when it stood high: bleached sticks in a row along the foot of both walls.
+func _drift(way: Array, out: Array[Transform3D]) -> void:
+	for i in way.size() - 1:
+		var a := Vector2(way[i][0], way[i][1])
+		var b := Vector2(way[i + 1][0], way[i + 1][1])
+		var on := (b - a).normalized()
+		for s: float in [-1.0, 1.0]:
+			for j in int(a.distance_to(b) * 9.0):
+				var c := a + on * _rng.randf() * a.distance_to(b)
+				var side: Vector2 = on.orthogonal() * s
+				var k := 1.0
+				while k < 12.0 and lv.height_at(c.x + side.x * k, c.y + side.y * k) < floor_near(c).y + 0.55:
+					k += 0.2
+				var p := c + side * (k - 0.75 + _rng.randfn(0.0, 0.16))
+				var y := lv.height_at(p.x, p.y)
+				if k > 11.0 or absf(lv.height_at(p.x + side.x * 0.4, p.y + side.y * 0.4) - y) > 0.5:
+					continue
+				var long := _rng.randf_range(0.25, 0.95)
+				var bas := Basis.from_euler(Vector3(_rng.randfn(0.0, 0.10), atan2(on.x, on.y) + _rng.randfn(0.0, 0.45), 0)).scaled_local(Vector3(0.035, 0.035, long * 0.5) * (1.0 + _rng.randf() * 0.7))
+				out.append(Transform3D(bas, Vector3(p.x, y + 0.04 + _rng.randf() * 0.08, p.y)))
+
+
+static func _stick() -> Mesh:
+	var c := CylinderMesh.new()
+	c.top_radius = 0.6
+	c.bottom_radius = 1.0
+	c.height = 2.0
+	c.radial_segments = 6
+	c.rings = 1
 	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var any := false
-	for s: float in [-1.0, 1.0]:
-		var last := []
-		for i in way.size() - 1:
-			var a := Vector2(way[i][0], way[i][1])
-			var b := Vector2(way[i + 1][0], way[i + 1][1])
-			var out := (b - a).normalized().orthogonal() * s
-			for j in int(a.distance_to(b) / 0.5) + 1:
-				var c := a.lerp(b, minf(j * 0.5 / a.distance_to(b), 1.0))
-				var now := []
-				var bed := floor_near(c).y
-				for h: float in [1.55, 1.80]:
-					var k := 1.0
-					while k < 14.0 and lv.height_at(c.x + out.x * k, c.y + out.y * k) < bed + h:
-						k += 0.1
-					if k >= 13.9:
-						break
-					var p := c + out * (k - 0.05)
-					now.append(Vector3(p.x, bed + h, p.y))
-				if now.size() == 2 and last.size() == 2 and now[0].distance_to(last[0]) < 1.1:
-					any = true
-					for v in [last[0], last[1], now[0], now[0], last[1], now[1]]:
-						st.set_normal(Vector3(-out.x, 0.5, -out.y).normalized())
-						st.add_vertex(v)
-				last = now
-	if not any:
-		return
-	var n := MeshInstance3D.new()
-	n.mesh = st.commit()
-	var m := StandardMaterial3D.new()
-	m.albedo_color = Color(0.93, 0.90, 0.82, 0.75)
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.cull_mode = BaseMaterial3D.CULL_DISABLED
-	m.roughness = 1.0
-	n.material_override = m
-	n.set_meta("dressed", true)
-	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	lv.add_child(n)
+	st.append_from(c, 0, Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3.ZERO))
+	return st.commit()

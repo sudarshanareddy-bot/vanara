@@ -82,7 +82,6 @@
   "changes": [
    {
     "after": "old_ones",
-    "time": "evening",
     "weather": "clear"
    }
   ]
@@ -298,7 +297,7 @@
      ],
      "stones": "round",
      "roots": true,
-     "line": true
+     "drift": true
     },
     {
      "way": [
@@ -538,7 +537,7 @@
     110.3,
     86.3
    ],
-   "high": 24
+   "high": 42
   },
   {
    "do": "dead_ring",
@@ -608,7 +607,7 @@
     11
    ],
    "yaw": 45,
-   "tilt": 15,
+   "tilt": 7,
    "high": 2,
    "shows": 15,
    "line": false,
@@ -691,10 +690,7 @@
    "follow": true,
    "cut": false,
    "climb": true,
-   "secs": 2.0,
-   "when": [
-    "done:terraces"
-   ]
+   "secs": 2.0
   }
  ],
  "lamps": [

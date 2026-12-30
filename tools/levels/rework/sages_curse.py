@@ -29,7 +29,7 @@ canyon = {"do": "canyon", "id": "canyon", "walls": 13, "cliff": [214, 40],
               {"way": W((30, 0, 0, 5.5), (42, 12, 0, 4.6), (52, 17, 0, 5)), "stones": "sharp"},
               {"way": W((50, -6, 0, 5), (60, 3, 0, 4.6), (69, 2, 0, 5)), "stones": "both", "roots": True},
               {"way": W((50, -6, 0, 5), (59, -18, 0, 4.6), (67, -24, 0, 5)), "stones": "both"},
-              {"way": W((69, 2, 0, 5), (79, -7, 0, 4.6), (91, -2, 0, 5), (105, 0, 0, 6)), "stones": "round", "roots": True, "line": True},
+              {"way": W((69, 2, 0, 5), (79, -7, 0, 4.6), (91, -2, 0, 5), (105, 0, 0, 6)), "stones": "round", "roots": True, "drift": True},
               {"way": W((69, 2, 0, 5), (78, 14, 0, 4.6), (87, 19, 0, 5)), "stones": "round", "roots": True},
               {"way": W((105, 0, 0, 6), (118, 0, 0, 5.5), (134, 0, 0, 8)), "stones": "round"},
               {"way": stair}]}
@@ -44,13 +44,13 @@ level = {
     "intro": "", "goal": "Follow the dead river", "source": "Valmiki's Ramayana, Kishkindha Kanda 48, and a side story", "story": "rw_sages_curse", "mix": False,
     "land": {"middle": [46, 99], "half": [80, 133]}, "start": P(0),
     "trail": path([P(0), P(13), P(30)], 2.6) + path([P(118), P(134)], 3) + [P(105) + P(105) + [8]] + [P(134) + P(134) + [9]] + [[X, 100, X, 112, 4], [X, 190, X, 204, 6]],
-    "sky": {"time": "day", "weather": "clouds", "changes": [{"after": "old_ones", "time": "evening", "weather": "clear"}]},
+    "sky": {"time": "day", "weather": "clouds", "changes": [{"after": "old_ones", "weather": "clear"}]},
     "plants": [{"mix": "light", "all": True}],
     "extras": [
         canyon,
         {"do": "river_stairs", "id": "stairs", "at": [X, 114], "waits": [X, 111.8], "locks": locks, "riders": ["jambavan", "messenger", "soldier"],
          "when": ["extra:well_given"], "boat": "extra:boat", "opens": ["old_ones"]},
-        {"do": "dead_giant", "id": "banyan", "at": P(139, -17), "high": 24},
+        {"do": "dead_giant", "id": "banyan", "at": P(139, -17), "high": 42},
         {"do": "dead_ring", "id": "ring", "at": P(67, -24), "r": 6.6},
         {"do": "toy_boat", "id": "boat", "at": P(54, 20)},
         {"do": "last_sip", "id": "shoot", "at": P(92, 1.6)},
@@ -58,11 +58,11 @@ level = {
         {"do": "dry_well", "id": "well", "at": well, "when": ["said:bow"], "talk": "ask", "opens": ["stones"], "title": "The rain",
          "says": "It falls where you lay it, and dry things remember that they were alive."}],
     "views": [
-        {"look": "behind", "at": P(5), "half": [9, 11], "yaw": 45, "tilt": 15, "high": 2, "shows": 15, "line": False, "cut": False, "follow": True},
+        {"look": "behind", "at": P(5), "half": [9, 11], "yaw": 45, "tilt": 7, "high": 2, "shows": 15, "line": False, "cut": False, "follow": True},
         {"look": "behind", "at": P(60, -2), "half": [38, 44], "yaw": 45, "tilt": 36, "high": 1.5, "shows": 19, "line": False, "cut": False, "follow": True, "secs": 1.4},
         {"look": "behind", "at": P(126, 0), "half": [22, 22], "yaw": 45, "tilt": 30, "high": 1.5, "shows": 20, "line": False, "cut": False, "follow": True, "secs": 1.4},
         {"look": "wall", "at": [X, 150], "half": [14, 41], "yaw": 0, "shows": 25, "tilt": 40, "high": 3.0, "line": False, "follow": True, "cut": False, "climb": True, "secs": 1.6},
-        {"look": "wall", "at": [X, 204], "half": [15, 12], "yaw": 0, "shows": 24, "tilt": 24, "high": 4.0, "line": False, "follow": True, "cut": False, "climb": True, "secs": 2.0, "when": ["done:terraces"]}],
+        {"look": "wall", "at": [X, 204], "half": [15, 12], "yaw": 0, "shows": 24, "tilt": 24, "high": 4.0, "line": False, "follow": True, "cut": False, "climb": True, "secs": 2.0}],
     "lamps": [{"id": "edge", "name": "The Rim of the Canyon", "at": P(9, -3.4), "wake": P(8, -1.6)}, {"id": "bed", "name": "The Last Cistern", "at": P(93, -5), "wake": P(93, -3)},
               {"id": "hut", "name": "The Boy's Hut", "at": P(124, 6), "wake": P(124, 4)}, {"id": "sill", "name": "The River Stair", "at": [X - 8.5, 153], "wake": [X - 6.8, 153]},
               {"id": "head", "name": "The Head of the Canyon", "at": [X + 9.5, 190], "wake": [X + 7.8, 190]}],
@@ -95,7 +95,7 @@ UP = ["extra:stairs"]
 story = {
     "about": "The Sage's Curse", "films": {},
     "cast": {
-        "laghu": [at(P(6, 2.2), 200, ["!said:knots"]), at(P(130, -5.5), 200, ["done:breakers", "!said:bow"]), at(P(131, 7.5), 220, ["extra:well", "!said:ask"])],
+        "laghu": [at(P(4.2, 1.6), 215, ["!said:knots"]), at(P(130, -5.5), 200, ["done:breakers", "!said:bow"]), at(P(131, 7.5), 220, ["extra:well", "!said:ask"])],
         "jambavan": [at(P(7.4, 0.2), 215, ["!done:river"]), at([X, 107.5], 200, BASE), at([X, 189.6], 180, UP, walks=True)],
         "hanuman": [at(P(8.6, 2.8), 215, ["!done:river"]), at([X + 6.5, 105.5], 220, BASE), at([X - 7, 194], 160, UP)],
         "chapala": [at(P(5.6, -2.6), 225, ["!done:river"]), at([X - 6.5, 104.5], 150, BASE), at([X + 7, 195], 200, UP)],
@@ -103,7 +103,7 @@ story = {
         "soldier": [at([X + 1.9, 108.8], 190, BASE), at([X + 1.9, 189.6], 180, UP, walks=True)],
     },
     "talks": [
-        {"id": "knots", "who": "laghu", "near": 5.0, "when": ["!said:knots"], "calls": "That's twenty knots.", "lines": says("""
+        {"id": "knots", "who": "laghu", "near": 6.0, "when": ["!said:knots"], "calls": "That's twenty knots.", "lines": says("""
 laghu: That's twenty knots. We've got ten days left.
 angada: I can count, Laghu.
 laghu: Why is everything dead here?

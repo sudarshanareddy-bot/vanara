@@ -24,6 +24,7 @@ var riders: Array = []
 var life: SliceLife
 var _rng := RandomNumberGenerator.new()
 var _boat: Node3D
+var _lifts := false
 
 
 func first() -> Dictionary:
@@ -569,11 +570,17 @@ func sign_at() -> Vector3:
 
 
 func all_open() -> void:
-	for l in locks: # for the search robot: water stands in all of them
-		l.raft.y1 = l.floor + RISE - 0.1
-		if l.gate:
-			lv.world.boxes.erase(l.gate)
-			l.gate = null
+	_lifts = true
+
+
+## For the search robot: the leaves on their way up, once the water is his.
+func steps() -> Array:
+	var out := []
+	if _lifts:
+		for l in locks:
+			for k in 4:
+				out.append(l.mid + Vector3(0, 0.06 + k * (RISE - 0.1) / 3.0, 0))
+	return out
 
 
 func memory() -> Dictionary:

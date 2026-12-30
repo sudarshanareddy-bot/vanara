@@ -8,10 +8,10 @@
      "!said:knots"
     ],
     "at": [
-     2.7,
-     5.8
+     1.8,
+     4.1
     ],
-    "yaw": 200,
+    "yaw": 215,
     "there": true
    },
    {
@@ -205,7 +205,7 @@
   {
    "id": "knots",
    "who": "laghu",
-   "near": 5.0,
+   "near": 6.0,
    "when": [
     "!said:knots"
    ],
