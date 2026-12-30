@@ -40,6 +40,11 @@ func shape(w: SliceWorld) -> void:
 	for b in bowls.values():
 		_dig(w, b)
 	for l in lips.values():
+		if l.fills == "" and l.vines: # where water falls on earth it wears a pool
+			var c: Vector2 = l.base + Vector2(l.out.x, l.out.z) * 1.7
+			l.hollow = {"c": c, "r": 2.3, "deep": 0.6, "y": w.height(c.x, c.y)}
+			_dig(w, l.hollow)
+	for l in lips.values():
 		for id_ in l.from:
 			_groove(w, bowls[id_].c, l.edge, bowls[id_].y, bowls[id_].r * 0.6)
 		if l.fills != "":
@@ -145,6 +150,9 @@ func _build_lip(l: Dictionary) -> void:
 	l.fall = SliceWaterWork.flow(lv, pts, l.side, l.wide * 1.15, true)
 	var on: Vector2 = bowls[l.fills].c if l.fills != "" else l.base + Vector2(l.out.x, l.out.z) * 3.5
 	var from := Vector2(pts[-1].x, pts[-1].z)
+	if l.has("hollow"):
+		on = l.hollow.c
+		l.water = SliceWaterWork.pool(lv, Vector3(on.x, l.hollow.y, on.y), 2.3 * 1.18, l.hollow.y - 0.55, l.hollow.y - 0.08)
 	if l.fills != "":
 		on += (from - on).normalized() * bowls[l.fills].r * 0.7
 	l.ends = SliceWaterWork.flow(lv, _along_ground(from, on), l.side, 1.9, false)
@@ -320,7 +328,9 @@ func _tick_lip(l: Dictionary, dt: float) -> void:
 	l.flows = come
 	l.fall.run = 1.0 if come >= l.needs else 0.42 if come > 0 else 0.0
 	var down: bool = l.fall.there()
-	l.ends.run = 1.0 if down else 0.0
+	l.ends.run = 1.0 if down and not l.has("hollow") else 0.0
+	if l.has("hollow"):
+		l.water.level = move_toward(l.water.level, 1.0 if down else 0.0, dt / (2.0 if down else 12.0))
 	if down and not l.runs:
 		life.wake(l.low_end + l.out * 1.5, l.wide + 3.0)
 	l.runs = down
@@ -406,8 +416,13 @@ func all_wakes() -> void:
 	for b in bowls.values():
 		b.holds = -1.0
 		b.wet = 4.0
+	var above := Vector3.ZERO
+	var under := Vector3(0, INF, 0)
 	for l in lips.values():
 		l.woke = true
+		above = l.top if l.top.y > above.y else above
+		under = l.low_end if l.low_end.y < under.y else under
+	life.wake_line(above, under + (under - above) * Vector3(0.3, 0, 0.3), 17.0, 5.0) # the green runs down the whole valley
 	finish()
 
 

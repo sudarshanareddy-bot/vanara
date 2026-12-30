@@ -2,6 +2,13 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
+## Not in a build yet, 30 December: chapter 5, The Falling Water
+Reddy: rain, vines as the way up and the puzzle stay, all else new.
+- Four dry faces, each a puzzle of where the water runs (`extras/living_wall.gd`, `vines.gd`, `terraces.gd`), then he leads the river home with a cloud that follows his hand (`extras/river_home.gd`, step 3 of Varuna in `powers.gd`). Green comes back wherever water is (`life.gd`), at the end the whole valley.
+- Shared: `extras/grows.gd` (any god's power grows inside a level), `extras/goes_up.gd` (somebody climbs before his eyes), `part=script` (plays any level by a list of orders), water is no longer black on machines without Vulkan.
+- My choices: all numbers; dead branches break until the river is home, so no trees as a way round; dry golden morning, green evening.
+- Checks: `tools/check.sh plan:rw_falling_water shut:rw_falling_water floating:rw_falling_water`.
+
 ## Not in a build yet, 30 December: enemies and bosses with questions of their own
 Reddy: "build it all"; enemies a real challenge, more than two at once; every boss his own question; "use that tree hopping mechanic smartly in the game for enemy camp takeouts".
 - ENEMIES (`ranks.gd`, `docs/ENEMIES.md`): shield bearer, captain, stalker, a sorcerer's ward; all grow by chapter; 2 to 4 strike at once, never in the same moment; on Normal and Hard a light blow no longer stops a blow that is on its way.
