@@ -1,5 +1,5 @@
 extends RefCounted
-## Films effects on a small yard and lays the pictures on one sheet: part=fx level=test_fx one=vayu,indra [step=3] [night] [every=2] [many=12] [from=0] [near|low|mace] [out=/tmp/fx]
+## Films effects on a small yard and lays the pictures on one sheet: part=fx level=test_fx one=vayu,indra [step=3] [night] [every=2] [many=12] [from=0] [near|low|mace] [at=x,z] [out=/tmp/fx]
 ## Run it with a screen and --fixed-fps 24. A name is a function _do_<name> here. The camera is the game's own; "near" goes to a third of the way.
 
 var t: Node
@@ -37,9 +37,12 @@ func run(test: Node, level: SliceLevel) -> void:
 	var many := int(arg("many", "12"))
 	var every := int(arg("every", "2"))
 	for one in arg("one", "vayu").split(","):
-		await clear(Vector2(0, 14))
+		var spot := arg("at", "0,14").split_floats(",")
+		await clear(Vector2(spot[0], spot[1]))
 		if one.get_slice("_", 0) in ["come", "grow", "home"]:
 			_gift(one.get_slice("_", 0), one.get_slice("_", 1))
+		elif one.begins_with("scene_"):
+			_scene_of(one.trim_prefix("scene_"))
 		elif one.begins_with("burst_"):
 			SliceFx.burst(lv, lv.ground([1.5, 16]) + Vector3(0, 0.8, 0), one.trim_prefix("burst_"), Vector3.UP, 1.0)
 		else:
@@ -59,7 +62,8 @@ func run(test: Node, level: SliceLevel) -> void:
 		if "mace" in words:
 			eye.fov = 30.0
 			eye.look_at_from_position(h.arsenal.hot_end() + Vector3(0.9, 0.4, 0.9), h.arsenal.hot_end())
-		eye.make_current()
+		if not one.begins_with("scene_"):
+			eye.make_current()
 		await t._frames(int(arg("from", "0")))
 		var sheet: Image = null
 		for i in many:
@@ -361,3 +365,48 @@ func _do_falls() -> void:
 
 func _do_impact() -> void:
 	lv.ground_impact(lv.ground([2, 17]), 1.6)
+
+
+func _do_plunge() -> void:
+	SliceFx.splash(lv, lv.ground([1.5, 16]), 1.4)
+
+
+func _lane(id: String, who: String) -> void:
+	for a in [-0.45, 0.35]:
+		SliceDread.lane(lv, lv.ground([1, 21]), Vector3(0, 0, -1).rotated(Vector3.UP, a), 20.0, 1.8, SliceStreak.of_boss({"name": who}), id, who)
+
+
+func _do_spout() -> void:
+	_lane("spout", "Chhayagrahi")
+
+
+func _do_snakes() -> void:
+	_lane("snakes", "Indrajit")
+
+
+func _do_lightning() -> void:
+	_lane("lanes", "Indrajit")
+
+
+## The whole default gift scene, three shots, with its own camera: one=scene_vayu many=9 every=24
+func _scene_of(id: String) -> void:
+	var n := SliceGiftStep.new()
+	n.lv = lv
+	n.d = {"gives": id, "says": SliceGifts.book()[id].pray, "area": [h.position.x, h.position.z, 3.0], "done": {}}
+	var s := SliceScene.new()
+	lv.add_child(s)
+	s.play(lv, n.answer())
+
+
+func _do_marks() -> void: # what is left of the plain rings: aim, traps, noise, the shield of the name
+	var i := 0
+	for c in [Color(1.0, 0.78, 0.35), Color(1.0, 0.62, 0.2), Color(0.6, 1.0, 0.45), Color(0.75, 0.9, 1.0)]:
+		var q := PlaneMesh.new()
+		q.size = Vector2(2.4, 2.4)
+		var n := MeshInstance3D.new()
+		n.mesh = q
+		n.material_override = SliceFx.ring_mat(c)
+		(n.material_override as ShaderMaterial).set_shader_parameter("fill", 0.5 if i == 2 else 0.0)
+		lv.add_child(n)
+		n.global_position = lv.ground([-3.5 + i * 2.6, 17]) + Vector3(0, 0.15, 0)
+		i += 1
