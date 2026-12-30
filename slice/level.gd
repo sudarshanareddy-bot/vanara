@@ -1296,6 +1296,7 @@ func _mm_load(name: String) -> void:
 			for i in g.size():
 				var xf := _rel_xform(inst, g[i])
 				parts.append([g[i].mesh, xf])
+				_places[g[i].mesh] = xf
 				var bb: AABB = xf * g[i].mesh.get_aabb()
 				box = bb if i == 0 else box.merge(bb)
 			var off := Transform3D(Basis(), -Vector3(box.get_center().x, box.position.y, box.get_center().z))
@@ -1324,6 +1325,7 @@ const LUSH := ["flower_gazania", "shrub_sorrel_01", "calathea_orbifolia_01", "k_
 const DEEP := 7.0 ## this far from every path the jungle grows tall, and hides him
 const HIDING := ["k_monstera1", "k_monstera2", "k_monstera3", "shrub_04", "pachira_aquatica_01"] ## big enough to crouch under
 var _clear := {}
+var _places := {} ## mesh -> where it sits in its model, before the model is put on its feet
 
 
 ## The same plant, drawn so that it opens up in front of Angada.
@@ -1332,7 +1334,8 @@ func _see_through(mesh: Mesh, name: String, wood: Mesh = null) -> Mesh:
 	if _clear.has(mesh):
 		return _clear[mesh]
 	var tall := name in TREES or name in TALL # the rest are too low to hide him
-	var out := _with_leaf_middles(mesh, wood) if tall else mesh.duplicate() as ArrayMesh
+	var out := _with_leaf_middles(mesh, wood, name) if tall else mesh.duplicate() as ArrayMesh
+	var painted: Dictionary = SliceLeaves.KINDS.get(name, {})
 	for i in out.get_surface_count():
 		var m := out.surface_get_material(i) as BaseMaterial3D
 		if m == null:
@@ -1348,8 +1351,15 @@ func _see_through(mesh: Mesh, name: String, wood: Mesh = null) -> Mesh:
 		sm.set_shader_parameter("tint", m.albedo_color * (BARKS.get(name, Color.WHITE) if name in CAST and not leafy else TINTS.get(name, Color(0.6, 0.76, 0.5) if leafy else Color.WHITE) if ours else Color.WHITE if name in LITTLE else Color(0.66, 0.9, 0.42) if leafy else Color.WHITE))
 		if leafy and not name in LITTLE:
 			sm.set_shader_parameter("tint", sm.get_shader_parameter("tint") * SliceRealm.col(plan.realm.leaf))
+		if leafy and not painted.is_empty():
+			sm.set_shader_parameter("albedo_tex", load(SliceLeaves.PICTURES % painted.picture))
+			sm.set_shader_parameter("normal_tex", null)
+			sm.set_shader_parameter("orm_tex", null)
+			sm.set_shader_parameter("tint", painted.tint * SliceRealm.col(plan.realm.leaf))
+		sm.set_shader_parameter("stirs", 1.0 if tall and _folds(m) else 0.0)
+		sm.set_shader_parameter("limb", 1.0 if _is_limb(m, name) else 0.0)
 		sm.set_shader_parameter("dry", float(plan.realm.dry) if leafy else 0.0)
-		sm.set_shader_parameter("cut", maxf(m.alpha_scissor_threshold, 0.3) if leafy else 0.0)
+		sm.set_shader_parameter("cut", 0.0 if not leafy else maxf(m.alpha_scissor_threshold, 0.3) if painted.is_empty() else 0.3)
 		sm.set_shader_parameter("folds", (2.0 if m.resource_name.ends_with("cast_branches") else 1.0) if tall and _folds(m) else 0.0)
 		sm.set_shader_parameter("bows", _reach(out) if leafy and not tall else 0.0)
 		sm.set_shader_parameter("keeps", 0.65 if name == "k_ixora" else 0.0) # its red still says "hide here"
@@ -1380,18 +1390,30 @@ func _folds(m: BaseMaterial3D) -> bool:
 	return m.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED or m.resource_name.ends_with("branches")
 
 
+## The solid wood of a tree: where a fight or he himself is seen through a crown, its limbs go with the leaves.
+func _is_limb(m: BaseMaterial3D, name: String) -> bool:
+	return m != null and name in TREES and not _folds(m)
+
+
 const BRANCH_LENGTH := 0.8 ## as cut by tools/prepare_plants.py
 
 
 ## Copies a plant's mesh, telling every corner of a leaf where that leaf's
 ## middle is. Keeps the simpler far-away versions of the mesh.
-func _with_leaf_middles(mesh: ArrayMesh, wood: Mesh = null) -> ArrayMesh:
+func _with_leaf_middles(mesh: ArrayMesh, wood: Mesh = null, name := "") -> ArrayMesh:
 	var out := ArrayMesh.new()
 	for s in mesh.get_surface_count():
 		var m := mesh.surface_get_material(s) as BaseMaterial3D
 		var arrays := mesh.surface_get_arrays(s)
+		var leafy := m != null and m.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED
+		var hung := leafy and name in SliceLeaves.KINDS
+		if hung:
+			arrays = SliceLeaves.hung(arrays, name)
 		var vs: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 		var flags := 0
+		if _is_limb(m, name):
+			arrays[Mesh.ARRAY_CUSTOM0] = SliceLeaves.marrow(vs, _wood(name), (_places.get(mesh, Transform3D()) as Transform3D).affine_inverse())
+			flags = Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
 		if m and _folds(m):
 			var ix: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
 			var root := PackedInt32Array(range(vs.size()))
@@ -1455,9 +1477,11 @@ func _with_leaf_middles(mesh: ArrayMesh, wood: Mesh = null) -> ArrayMesh:
 				mids[i * 4 + 2] = c.z
 				mids[i * 4 + 3] = fposmod(root[i] * 0.618034, 1.0) if heart.is_empty() else grown[i]
 			arrays[Mesh.ARRAY_CUSTOM0] = mids
+			if leafy:
+				SliceLeaves.soften(arrays, mids)
 			flags = Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
 		var lods := {}
-		for l in RenderingServer.mesh_get_surface(mesh.get_rid(), s).get("lods", []):
+		for l in [] if hung else RenderingServer.mesh_get_surface(mesh.get_rid(), s).get("lods", []):
 			var raw: PackedByteArray = l.index_data
 			var list := PackedInt32Array()
 			if vs.size() <= 65536:
@@ -2356,6 +2380,11 @@ func _over_a_fight(dt: float, focus: Vector3) -> void:
 	# and the leaves over the two of them draw back like a curtain
 	if arena.up():
 		_open = 0.0
+		if plan.boss.leafy and boss and is_instance_valid(boss): # trees stand in his ground: they keep their leaves, but for those before the two
+			var gap := boss.position.distance_to(hero.position) # not the camera's focus: that hangs between the two already
+			var mid := (hero.position + boss.position) * 0.5
+			_open_at = mid if _open_at.distance_to(mid) > 25.0 else _open_at.lerp(mid, clampf(dt * 3.0, 0, 1))
+			RenderingServer.global_shader_parameter_set("fight_ring", Vector4(_open_at.x, arena.centre.y, _open_at.z, 1.2 + maxf(0.0, gap * 0.5 - 2.5)))
 		return
 	var crown := foe != Vector3.INF and foe.distance_to(focus) < 9.0
 	var prey := Vector3.INF

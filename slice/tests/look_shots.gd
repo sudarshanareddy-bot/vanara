@@ -29,6 +29,12 @@ func _ready() -> void:
 	own.fov = 45.0
 	own.far = 1300.0
 	add_child(own)
+	if o.has("boss"): # boss=1: the fight with the boss of this level has begun
+		lv.arena.told["intro"] = true
+		lv.hero.mover.put(lv.ground([float(o.at.get_slice(",", 0)), float(o.at.get_slice(",", 1))])) if lv.hero.mover.has_method("put") else lv.hero.set("position", lv.ground([float(o.at.get_slice(",", 0)), float(o.at.get_slice(",", 1))]))
+		lv._start_boss()
+		lv.plan.d.sky = {"time": o.get("hour", "sunrise"), "weather": "clear", "changes": []}
+		lv.weather.show_now(o.get("hour", "sunrise"), "clear")
 	var n := 0
 	for spot in o.at.split(";"):
 		var at := lv.ground([float(spot.get_slice(",", 0)), float(spot.get_slice(",", 1))])
@@ -56,6 +62,8 @@ func _ready() -> void:
 						own.look_at_from_position(at - to * float(o.back) + Vector3(0, float(o.back) * 0.55, 0), at)
 					own.make_current()
 				await get_tree().process_frame
+			if o.has("boss"):
+				print("LOOK he %.1v %s, boss %.1v, open at %.1v, camera %.1v" % [lv.hero.position, lv.hero.mover.state, lv.boss.position, lv._open_at, lv.cam.position])
 			main.hud.visible = o.get("hud", "") != ""
 			await RenderingServer.frame_post_draw
 			get_viewport().get_texture().get_image().save_jpg("res://shots/look%s/%02d_%s.jpg" % [o.to, n, cam.get_slice(":", 0) if not ":" in cam else "own"], 0.88)

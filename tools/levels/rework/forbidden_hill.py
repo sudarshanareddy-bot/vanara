@@ -92,7 +92,7 @@ d = {
         {"at": [34, 258], "half": [10, 9], "yaw": 200, "look": "behind", "shows": 18},
         {"at": [84, 131], "half": [15, 3], "yaw": 0, "look": "stage", "shows": 30, "tall": 20, "cut": True, "ends": 6},
         {"at": [46, 203.1], "half": [13, 2.4], "yaw": 0, "look": "stage", "shows": 26, "tall": 25, "ends": 13, "between": [40, 65.7]}],
-    "boss": {"takes": 150, "file": "feller", "at": [46, 229], "ring": 14.5, "wake": 14, "burnt": 0, "lamp": "court", "goal": "Defeat the Tree-Feller", "helpers": 2, "when": ["extra:altar"], "calls": "Two warriors come through the gate", "calls_none": ""},
+    "boss": {"takes": 150, "file": "feller", "leafy": True, "at": [46, 229], "ring": 14.5, "wake": 14, "burnt": 0, "lamp": "court", "goal": "Defeat the Tree-Feller", "helpers": 2, "when": ["extra:altar"], "calls": "Two warriors come through the gate", "calls_none": ""},
     "lamps": [{"id": "gate", "name": "The Broken Stockade", "at": [50.5, 91], "wake": [52, 92]}, {"id": "foot", "name": "The Border Stone", "at": [3, -2], "wake": [1, -3]}, {"id": "well", "name": "The Stepwell", "at": [77, 121], "wake": [79, 120]}, {"id": "tower", "name": "The Gate Tower", "at": [52, 198], "wake": [50, 197]}, {"id": "court", "name": "The Altar", "at": [37, 214], "wake": [39, 213]}],
     "tasks": [
         {"type": "fight", "id": "ambush", "title": "The Foot of the Hill", "goal": "Fight off the torch-bearers", "area": [2, 2, 14], "main": True, "awake": 4.5, "guards": [

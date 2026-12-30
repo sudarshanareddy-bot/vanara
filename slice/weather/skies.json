@@ -67,10 +67,10 @@
 			"east": [1.0, 0.52, 0.34]
 		},
 		"sunrise": {
-			"name": "Sunrise", "dome": 1.0, "top": [0.36, 0.52, 0.80], "sun": [1.0, 0.64, 0.28], "power": 2.5, "high": 20, "from": 205,
+			"name": "Sunrise", "dome": 1.0, "top": [0.36, 0.52, 0.80], "sun": [1.0, 0.77, 0.50], "power": 2.5, "high": 20, "from": 205,
 			"sky": 0.85, "own": 0.5, "shade": [0.66, 0.66, 0.86], "back": 1.0,
-			"fog": [0.96, 0.76, 0.54], "fog_thick": 0.0026, "mist": 0.005, "mist_col": [1.0, 0.82, 0.56],
-			"colour": 1.2, "contrast": 1.1, "sight": 1.0, "night": 0.0, "petals": 1.0, "pollen": 1.0, "fireflies": 0.0, "halo": 1.0,
+			"fog": [0.90, 0.79, 0.67], "fog_thick": 0.0026, "mist": 0.005, "mist_col": [1.0, 0.89, 0.74],
+			"colour": 1.14, "contrast": 1.1, "sight": 1.0, "night": 0.0, "petals": 1.0, "pollen": 1.0, "fireflies": 0.0, "halo": 1.0,
 			"east": [1.0, 0.66, 0.28]
 		},
 		"night": {
