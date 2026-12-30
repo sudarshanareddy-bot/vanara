@@ -109,6 +109,8 @@ func go_on() -> void:
 	for m in lv.missions:
 		if r.missions.get(m.id) is Dictionary:
 			m.recall(r.missions[m.id])
+	if lv.pieces and r.missions.get("extra:pieces") is Dictionary:
+		lv.pieces.recall(r.missions["extra:pieces"])
 	for x in lv.extras:
 		if x.id != "" and r.missions.get("extra:" + x.id) is Dictionary:
 			x.recall(r.missions["extra:" + x.id])
@@ -200,6 +202,8 @@ func save(show := false) -> void:
 	r.missions = {}
 	for m in lv.missions:
 		r.missions[m.id] = m.memory()
+	if lv.pieces:
+		r.missions["extra:pieces"] = lv.pieces.memory()
 	for x in lv.extras:
 		if x.id != "":
 			r.missions["extra:" + x.id] = x.memory()

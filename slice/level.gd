@@ -922,7 +922,7 @@ func _dress() -> void:
 				continue
 			var d := shape_dist(Vector2(px, pz))
 			var open_: bool = plan.d.meadows.any(func(m): return Vector2(px - m[0], pz - m[1]).length() < m[2])
-			if open_ or missions.any(func(m): return m.keeps_clear(px, pz)) or extras.any(func(x_): return x_.keeps_clear(px, pz)):
+			if open_ or missions.any(func(m): return m.keeps_clear(px, pz)) or extras.any(func(x_): return x_.keeps_clear(px, pz)) or SliceViews.before_stage(plan, px, pz) or SlicePieces.no_trees(plan, px, pz):
 				_meadow(pos, d, r, size, yaw, patch.get_noise_2d(px * 2.2, pz * 2.2) * 1.8, rng, corruption_at(px, pz) > 0.45)
 				continue
 			var cor := corruption_at(px, pz)
@@ -2240,6 +2240,7 @@ func _process(dt: float) -> void:
 	SlicePace.begin()
 	if hero:
 		hero.tick(dt)
+	views.hold(dt)
 	SlicePace.lap("Angada")
 	_turn = (_turn + 1) % 4
 	var nth := 0
@@ -2755,12 +2756,34 @@ func _group_left(g: String) -> int:
 	return n
 
 
+var _plays: Variant = null ## whom the player plays now, as the level wrote it
+
+
+## A step of the level may hand the player somebody else to play (played.gd).
+func _who_plays() -> void:
+	var now: Variant = SlicePlayed.now(self)
+	var fresh := _plays == null # just opened: he stands where he should already
+	if not fresh and (typeof(now) == typeof(_plays) and now == _plays or not story.talk.is_empty()):
+		return
+	_plays = now
+	if fresh or now is String or not now.has("at"):
+		hero.become(now)
+		return
+	hero.input_enabled = false
+	await hud.fade_to(1.0, 0.5).finished
+	hero.become(now)
+	stand_at(Vector3(now.at[0], 0, now.at[1]))
+	hud.fade_to(0.0, 0.8)
+	hero.input_enabled = true
+
+
 func _tick_stage(dt: float) -> void:
 	if hero.dead:
 		return
 	var hp := hero.global_position
 	var busy := false
 	objectives.busy = null
+	_who_plays()
 	for m in missions:
 		if not m.waits() and m.tick(dt):
 			busy = true
@@ -4109,6 +4132,17 @@ func _yields(a: SliceActor) -> float:
 	if a is SliceDemon and (a as SliceDemon).group == "boss":
 		return 0.0
 	return clampf(pow(0.5 / maxf(a.radius, 0.1), 2.0), 0.3, 1.0)
+
+
+## Can he climb the bare rock here? -1: it breaks off in his hand, 1: he can even in a camera area, 0: as always.
+func rock_holds(p: Vector3) -> int:
+	var best := -1 if SliceMountain.crumbles(self, p) or pieces and pieces.smooth(p) else 0
+	for x in extras:
+		var says := x.rock_holds(p)
+		if says > 0:
+			return 1
+		best = mini(best, says)
+	return best
 
 
 func _separate() -> void:

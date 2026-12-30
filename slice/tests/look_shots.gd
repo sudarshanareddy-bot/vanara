@@ -30,6 +30,8 @@ func _ready() -> void:
 				if i == int(o.wait) - 4:
 					RenderingServer.render_loop_enabled = true
 				lv.hero.mover.put(at) if lv.hero.mover.has_method("put") else lv.hero.set("position", at)
+				if i % 20 == 19 and lv.views.now.is_empty():
+					lv.views.snap() # he stands in a camera area at once
 				if cam != "usual":
 					var yaw := deg_to_rad(float(o.turn))
 					var to := Vector3(sin(yaw), 0, cos(yaw))
