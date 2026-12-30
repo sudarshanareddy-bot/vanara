@@ -33,7 +33,7 @@ level = {
              {"id": "lc2", "from": ["c2"], "over": [-5.5, 85], "foot": [-2, 84.4], "fills": "c", "vines": False, "wide": 1.1},
              {"id": "m", "from": ["l", "r"], "needs": 2, "over": [0, 95.5], "foot": [0, 90], "plug": True, "plug_on": "r", "wide": 1.8}]},
         {"do": "water_wheel", "id": "wheel", "at": [-9, 57.0], "yaw": 180, "r": 1.7, "up": 0.3, "fall": ["fall", "lb1"],
-         "lift": {"at": [-9.2, 48.0], "yaw": 90, "wide": 2.6, "deep": 2.8, "high": 5.5, "secs": 6}},
+         "lift": {"at": [-9.2, 48.0], "yaw": 90, "wide": 2.6, "deep": 2.8, "high": 5.5, "secs": 6, "landing": -1.9}},
         {"do": "fish_stone", "id": "fish", "at": [-13.5, 47.6], "yaw": 84, "card": "fishstone", "when": ["extra:river"], "pool": ["fall", "la"]},
         {"do": "water_wheel", "id": "weir", "at": [-13.9, 148.1], "yaw": 210, "r": 1.6, "river": ["river", "s2", 14],
          "gate": {"at": [-18.1, 147.2], "yaw": 30, "wide": 6.4, "high": 2.6, "secs": 4}, "block": {"at": [-12.7, 150.1], "yaw": 45, "to": [-9.6, 147.6]}},

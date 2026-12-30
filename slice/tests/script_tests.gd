@@ -5,6 +5,7 @@ extends RefCounted
 ##   at x,z          put him there (on the ground)          rain x,z       use his power there
 ##   wait secs       let the game run                       run x,y secs   hold the stick (right, up on the screen)
 ##   lead x,z x,z .. the walking rain (step 3 of Varuna) goes along these places, he behind it
+##   padlead x,z ..  the same with the sticks of a controller
 ##   jump            press jump (twice: double)             up secs        climb: hold up and jump now and then
 ##   until <gd>      wait until it is true ("until lv.played != null": a scene has begun)
 ##   shot name       a picture, shots/script/<tag>_<name>   say            where he is, and what the extras report()
@@ -111,6 +112,28 @@ func _do(o: String) -> void:
 			Input.action_release("s_attack")
 			await t._frames(3)
 			g.aim.fixed = Vector3.INF
+		"padlead": # x,z x,z ... : the same with the two sticks of a controller, the button held
+			var g := lv.gifts as SlicePowers
+			SliceKeys.pad = true
+			Input.action_press("s_gift")
+			await t._frames(10)
+			for q in rest.split(" "):
+				var to := lv.ground(_nums(q))
+				for i in 900:
+					var off := (to - g.pad.at()) * Vector3(1, 0, 1)
+					if off.length() < 0.8:
+						break
+					var way := Vector2(off.dot(lv.views.right()), off.dot(lv.views.ahead())).limit_length(1.0) * 0.55
+					for a in [["s_aim_right", way.x], ["s_aim_left", -way.x], ["s_aim_up", way.y], ["s_aim_down", -way.y]]:
+						Input.action_press(a[0], maxf(a[1], 0.0))
+					var walk := (g.pad.at() - h.position) * Vector3(1, 0, 1)
+					_hold(Vector2(walk.dot(lv.views.right()), walk.dot(lv.views.ahead())).limit_length(1.0) if walk.length() > 5.0 else Vector2.ZERO)
+					await t.get_tree().process_frame
+				print("  pad: spot ", g.pad.at().snapped(Vector3.ONE * 0.1), " for ", q, ", cloud ", g._walk.size() > 0)
+			for a in ["s_aim_right", "s_aim_left", "s_aim_up", "s_aim_down", "s_gift"]:
+				Input.action_release(a)
+			_hold(Vector2.ZERO)
+			await t._frames(3)
 		"near": # near x,z,r: what is drawn there in many copies, by mesh and height
 			var c := _nums(rest)
 			var seen := {}
@@ -148,9 +171,12 @@ func _do(o: String) -> void:
 			await _shoot(rest)
 		"until": # an expression becomes true (60 seconds at most)
 			var e := Expression.new()
-			e.parse(rest, ["lv", "h", "w"])
+			var x := {}
+			for q in lv.extras:
+				x[q.id] = q
+			e.parse(rest, ["lv", "h", "w", "x"])
 			for i in 3600:
-				if e.execute([lv, h, lv.world], self) == true:
+				if e.execute([lv, h, lv.world, x], self) == true:
 					break
 				await t.get_tree().process_frame
 		"free":

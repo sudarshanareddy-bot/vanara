@@ -4,7 +4,8 @@ extends SliceExtra
 ##   "at": where it stands, "yaw": which way the water leaves it, "r": its size
 ##   "fall": [id of a living_wall, lip]     this water falls on it; or
 ##   "river": [id of a river_home, way, metres]  the head of the river has come so far
-##   "lift": {"at", "wide", "deep", "high", "secs"}   a platform goes up and down as long as it turns, and waits at both ends
+##   "lift": {"at", "wide", "deep", "high", "secs"}   a platform goes up and down as long as it turns, and waits at both ends;
+##           "landing": metres of fixed bridge that lead on from its front (minus: from its back) at the upper stop
 ##   "gate": {"at", "yaw", "wide", "high", "secs"}    it raises a stone gate that shuts the river ("weirs" in river_home)
 ##   "block": {"at", "yaw", "to": [x, z]}: a hewn stone has been wedged into it, with dead roots under it: rain wakes them, they lift it over to `to`
 ## The wheel winds while water turns it; without water what it holds sinks back, slowly. Nothing can get stuck.
@@ -169,7 +170,7 @@ static func _span(n: MeshInstance3D, a: Vector3, b: Vector3) -> void:
 
 
 func _build_lift() -> void:
-	var q: Dictionary = SlicePlan.filled(d.lift, {"at": [0, 0], "yaw": d.yaw, "wide": 2.6, "deep": 2.6, "high": 5.0, "secs": 5.0})
+	var q: Dictionary = SlicePlan.filled(d.lift, {"at": [0, 0], "yaw": d.yaw, "wide": 2.6, "deep": 2.6, "high": 5.0, "secs": 5.0, "landing": 0.0})
 	d.lift = q
 	var at := lv.ground(q.at)
 	_y = at.y + 0.16
@@ -207,6 +208,19 @@ func _build_lift() -> void:
 			var z0 := (l - 0.2) * lerpf(1.0, 0.55, k)
 			beam(st, Vector3(x, (head - at.y) * k, -z0), Vector3(x, (head - at.y) * k, z0), 0.12, 0.12))
 	_wooden(frame, func(st: SurfaceTool) -> void: beam(st, Vector3(-w - 0.5, head - at.y + 0.17, 0), Vector3(w + 0.5, head - at.y + 0.17, 0), 0.22, 0.22))
+	if q.landing != 0.0: # a short bridge from the platform to the rock, fixed at the height where it stops
+		var way := signf(q.landing)
+		var end := l + absf(q.landing)
+		var deck := _y - at.y + float(q.high) - 0.02
+		_wooden(frame, func(st: SurfaceTool) -> void:
+			for i in int(ceilf((end - l) / 0.34)):
+				var z := way * minf(l + 0.24 + i * 0.34, end - 0.1)
+				beam(st, Vector3(-0.85, deck - 0.05, z), Vector3(0.85, deck - 0.05, z), 0.29, 0.09)
+			for x: float in [-0.62, 0.62]:
+				beam(st, Vector3(x, deck - 0.17, way * (l + 0.1)), Vector3(x, deck - 0.17, way * end), 0.14, 0.15)
+				beam(st, Vector3(x, deck - 1.5, way * (end - 0.2)), Vector3(x, deck - 0.2, way * (l + 0.35)), 0.13, 0.13))
+		var mid := frame.to_global(Vector3(0, 0, way * (l + end) * 0.5 + way * 0.04))
+		lv.world.add_box(Vector2(mid.x, mid.z), Vector2(0.85, (end - l) * 0.5 - 0.02), deg_to_rad(q.yaw), at.y + deck - 0.22, at.y + deck)
 	_over = [frame.to_global(Vector3(-w + 0.1, head - at.y + 0.06, 0)), frame.to_global(Vector3(w - 0.1, head - at.y + 0.06, 0))]
 	for i in 5:
 		_rope()
