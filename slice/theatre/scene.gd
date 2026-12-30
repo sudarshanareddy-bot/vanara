@@ -537,6 +537,7 @@ func _next() -> void:
 			_look(f, w.face, 1.0)
 		if w.has("act"):
 			f.play_action(w.act, float(w.get("speed", 1.0)), 0.15)
+	lv.hud.scene(true, s.has("waits"))
 	_cued = 0
 	if room and _i == 0:
 		room.set_doors(1.0)

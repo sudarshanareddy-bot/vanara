@@ -2,6 +2,7 @@ extends SliceExtra
 ## Clefts across a way, and loose slabs of rock that can lie over them. Who jumps does not need them; who carries somebody does (bearer.gd).
 ##   clefts: {"at": [x, z], "yaw": the way that crosses it (degrees), "wide": metres to cross, "half": metres it runs to each side,
 ##           "floor": height of its bed above the plain}
+##   rim:    {"x", "z": [from, to], "fall"}: from this x on the land only falls towards its end at the sea, so that no teeth stand up there
 ##   slabs:  {"id", "at": [x, z] the foot of a standing one, or the middle of a lying one, "yaw", "long", "wide", "thick", "level": height of its top,
 ##           "kind": "stand"  a blow throws it over, away from him who strikes: along yaw, over the cleft
 ##                   "slide"  it lies over one cleft and can be drawn along yaw by "way" metres, over the next, and back again}
@@ -14,7 +15,7 @@ var slabs := {}
 
 
 func first() -> Dictionary:
-	return {"clefts": [], "slabs": [], "says": "Draw the slab across"}
+	return {"clefts": [], "rim": {}, "slabs": [], "says": "Draw the slab across"}
 
 
 static func _dir(yaw: float) -> Vector3:
@@ -22,6 +23,11 @@ static func _dir(yaw: float) -> Vector3:
 
 
 func shape(w: SliceWorld) -> void:
+	if not d.rim.is_empty():
+		for z in range(int(d.rim.z[0]), int(d.rim.z[1]) + 1):
+			var row: int = (z - w.z0) * (w.wide + 1) - w.x0
+			for x in range(int(d.rim.x) + 1, w.x0 + w.wide + 1):
+				w.heights[row + x] = minf(w.heights[row + x], w.heights[row + x - 1] - float(d.rim.fall) * (1.0 + 0.4 * sin(x * 2.3 + z * 0.9)))
 	for c in d.clefts:
 		var ahead := _dir(c.yaw)
 		var side := Vector3(ahead.z, 0, -ahead.x)

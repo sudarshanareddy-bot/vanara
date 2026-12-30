@@ -64,7 +64,7 @@ L.extra("clefts", "way_down", clefts=[cleft(C0, C1, c_mid, GAP, 9.5), cleft(B0, 
         slabs=[standing("first", C0, C1, c_mid, 16.4, 1),   # he comes from C1: it stands before the cleft
                standing("second", B0, B1, b_mid, 9.2, -1),  # he comes from B1: it stands behind the cleft
                {"id": "third", "kind": "slide", "at": list(on(A0, A1, high)), "yaw": heading(A1, A0), "long": SLAB, "wide": 2.8, "thick": 0.6, "level": 2.72, "way": round((high - low) * la, 2)}])
-L.extra("clefts", "hermitage", clefts=[cleft(U0, U1, ulow, GAP, 13), cleft(U0, U1, uhigh, GAP - 1.6, 15)],
+L.extra("clefts", "hermitage", rim={"x": 30, "z": [96, 187], "fall": 0.55}, clefts=[cleft(U0, U1, ulow, GAP, 13), cleft(U0, U1, uhigh, GAP - 1.6, 15)],
         slabs=[{"id": "fourth", "kind": "slide", "at": list(on(U0, U1, uhigh)), "yaw": heading(U1, U0), "long": SLAB, "wide": 2.8, "thick": 0.6, "level": 23.62, "way": round((uhigh - ulow) * lu, 2)}])
 STONES = [[40, 10, 2.2, 1.2], [46.5, 13.5, 2.0, 1.6], [53, 10, 1.9, 2.2], [59.5, 14, 1.8, 2.7], [66, 10.5, 1.8, 3.2], [72.5, 14.5, 2.4, 3.8]]
 d["stacks"] = [[58, -14, 3.2, 4], [82, 34, 5, 8], [70, 44, 3.4, 5], [96, -10, 4, 6], [52, 40, 2.6, 2.2]]

@@ -33,6 +33,8 @@ var _fresh := true
 var _trees: Array = []
 var _winds: Array = []
 var _fish: Array = []
+var _clouds: Array = []
+var _birds: Array = []
 var _rock: Node3D
 var _surasa: Node3D
 var _city: Node3D
@@ -105,6 +107,7 @@ func tick(dt: float) -> void:
 	if act == OVER:
 		return
 	_friends(dt)
+	_heaven(dt)
 	_draw_man(dt)
 	_picture(dt)
 	var h := lv.hero
@@ -140,6 +143,9 @@ func _start() -> void:
 	_veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_layer.add_child(_veil)
 	_fresh = true
+	lv.hud.scene(true, true) # the picture is his; only the line with the buttons stays
+	lv.weather.hold = ["morning", "clear", 3.0]
+	_lay_sky()
 	_go(PRESS)
 	say("press")
 
@@ -184,8 +190,9 @@ func _leap() -> void:
 		var n := SliceSeaWonders.torn_tree(lv, kind, randf_range(6.0, 9.5))
 		add_child(n)
 		var a := TAU * i / 15.0 * 2.0
-		var off := Vector3(-14.0 - (i % 5) * 8.0, -3.0 + sin(a) * 9.0, cos(a) * (9.0 + (i % 4) * 5.0))
-		_trees.append({"n": n, "off": off, "late": 0.12 * i, "spin": Vector3(randf_range(-0.5, 0.5), randf_range(-0.9, 0.9), randf_range(-0.5, 0.5)), "p": Vector3(off.x * 0.5, _from.y - 5.0, off.z), "sinks": 13.0 + i * 0.85, "v": Vector3.ZERO, "gone": false})
+		var side := 1.0 if i % 2 == 0 else -1.0
+		var off := Vector3(-6.0 + (i % 5) * 11.0, -9.0 + (i * 7 % 15), side * (11.0 + (i * 5 % 4) * 5.5)) # round about him, and the way ahead free
+		_trees.append({"n": n, "off": off, "late": 0.12 * i, "spin": Vector3(randf_range(-0.5, 0.5), randf_range(-0.9, 0.9), randf_range(-0.5, 0.5)), "p": Vector3(off.x * 0.3 - 8.0, _from.y - 5.0, off.z), "sinks": 13.0 + i * 0.85, "v": Vector3.ZERO, "gone": false})
 	lv.world.flung = true
 
 
@@ -230,6 +237,61 @@ func _friends(dt: float) -> void:
 		if q.p.y < -14.0:
 			n.queue_free()
 			_trees.erase(q)
+
+
+# ------------------------------------------------------------------ the sky round about
+const EVERY := 34.0 ## metres of his way for each cloud
+
+
+func _lay_sky() -> void:
+	SliceSeaWonders.cloud(1.0, 0).free()
+	for i in 26:
+		var n := SliceSeaWonders.cloud(randf_range(26.0, 60.0), 300 + i)
+		add_child(n)
+		n.rotation.y = randf() * TAU
+		_clouds.append({"n": n, "p": _cloud_at(i, 40.0 + i * EVERY)})
+	for i in 9: # white birds that fly with him for a while, in two lines
+		var n := SliceSeaWonders.bird(i * 1.3)
+		add_child(n)
+		n.rotation.y = atan2(_ahead.x, _ahead.z)
+		n.scale = Vector3.ONE * 1.9
+		_birds.append({"n": n, "off": Vector3(34.0 - absf(i - 4) * 3.2, 5.0 + absf(i - 4) * 0.5, -11.0 + (i - 4) * 2.7)})
+
+
+## Most stand far to both sides or low over the water; one in five he can fly through.
+func _cloud_at(i: int, x: float) -> Vector3:
+	var side := 1.0 if i % 2 == 0 else -1.0
+	if i % 5 == 0:
+		return Vector3(x, randf_range(20.0, 46.0), randf_range(-14.0, 14.0))
+	return Vector3(x, randf_range(4.0, 64.0), side * randf_range(38.0, 150.0))
+
+
+func _heaven(dt: float) -> void:
+	lv.views.air = lerpf(lv.views.air, 0.16, 1.0 - exp(-dt * 1.2)) # over the open sea he sees as far as the sky
+	var dusk := 1.0 if act == EVENING else 0.0
+	_dusk = move_toward(_dusk, dusk, dt / 9.0)
+	var sun: Vector3 = (lv.get_node("Sun") as Node3D).global_basis.z
+	SliceSeaWonders.cloud_light(Color(1.0, 0.98, 0.94).lerp(Color(1.25, 0.82, 0.48), _dusk), Color(0.66, 0.77, 0.90).lerp(Color(0.62, 0.42, 0.52), _dusk), sun)
+	for i in _clouds.size():
+		var q: Dictionary = _clouds[i]
+		if q.p.x < pos.x - 60.0:
+			q.p = _cloud_at(i, q.p.x + _clouds.size() * EVERY)
+		q.n.visible = act not in [PRESS, INSIDE] and not (act == MAINAKA and absf(q.p.x - _rock_x) < 130.0 and absf(q.p.z) < 100.0) and not (act in [SURASA, OUT] and absf(q.p.z) < 45.0)
+		q.n.position = at(q.p)
+	for i in _birds.size():
+		var q: Dictionary = _birds[i]
+		q.n.visible = act in [SEA, MORE, EVENING]
+		var to: Vector3 = Vector3(pos.x, clampf(pos.y, 10.0, 50.0), pos.z * 0.6) + q.off + Vector3(sin(_all * 0.5 + i) * 1.6, sin(_all * 0.8 + i * 2.0) * 1.1, cos(_all * 0.4 + i) * 1.2)
+		if not q.has("p") or absf(q.p.x - to.x) > 90.0:
+			q.p = to + Vector3(0, 0, -60.0)
+		q.p.x = to.x
+		q.p = q.p.lerp(to, 1.0 - exp(-dt * 0.9))
+		q.n.position = at(q.p)
+	if act in [SEA, EVENING] and _t < 14.0 and Engine.get_process_frames() % 4 == 0: # the gods let flowers rain on him (Sundara Kanda 1)
+		SliceBits.of(lv).throw("leaf", 3, man.position + _ahead * randf_range(24.0, 60.0) + _side * randf_range(-16.0, 16.0) + Vector3(0, 9, 0), {"dir": -_ahead + Vector3.DOWN * 0.3, "spread": 25.0, "speed": [1.0, 4.0], "round": 5.0, "fall": 0.25, "drag": 0.6, "life": [1.6, 2.6], "size": [0.16, 0.30], "spin": 0.9, "colours": [Color(1.0, 0.62, 0.72), Color(1.0, 0.86, 0.42), Color(1.0, 0.97, 0.92)]})
+
+
+var _dusk := 0.0
 
 
 # ------------------------------------------------------------------ over the open sea
@@ -566,6 +628,10 @@ func _finish_it() -> void:
 	w.tween_callback(func() -> void:
 		for c in get_children():
 			c.queue_free()
+		_clouds.clear()
+		_birds.clear()
+		lv.views.air = 1.0
+		lv.hud.scene(false)
 		h.visible = true
 		h.mounted = false
 		h.input_enabled = true

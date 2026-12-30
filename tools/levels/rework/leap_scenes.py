@@ -100,7 +100,7 @@ def write(L, g):
         p("angada: It wasn't Sugriva, and it wasn't Rama. I could have stopped him, and I didn't.", near("angada", 1, 1.6)),
         p("angada: I've been angry with everybody else for so long, and then I broke that boy's leg.", near("angada", -1, 1.6), do={"angada": {"clip": "Sit_Low"}}),
         p("", wide([-3.6, 1.1, 2.8], [0.8, 1.0, 0.4], [-3.2, 1.1, 3.0], None, 40), 5.0),
-        p("angada: Would he have stayed at home, if I'd told him?", near("angada", 1, 1.7), do={"angada": {"face": "jambavan", "clip": "Sit_Talk"}}),
+        p("angada: Would he have stayed at home, if I'd told him?", {"from": [-1.0, 1.15, 2.6], "at": ["angada", 0, 0.86, 0], "fov": 32, "speaker": "angada"}, do={"angada": {"face": "jambavan", "clip": "Sit_Talk"}}),
         p("jambavan: I don't know. He was as stubborn as a mule. Perhaps he'd have gone all the same.", near("jambavan", -1, 2.0)),
         p("jambavan: You'll never know, Angada. That's the hard part, and I can't take it from you.", over("angada", "jambavan", 1, 1.4)),
         p("jambavan: I'll tell you something now, and it isn't a story. I was your father's oldest friend, and I was there on the day when he drove his brother out.", near("jambavan", 1, 2.1), do={"jambavan": {"face": [1.0, 9], "turns": 1.5}, "angada": {"clip": "Sit_Hear"}}),
@@ -108,16 +108,16 @@ def write(L, g):
         p("jambavan: So I know what it's like to say too little. That makes two of us.", wide([0.7, 1.2, -3.4], [0.7, 0.8, 6], [0.7, 1.2, -3.0], None, 40), 7.0),
         # ------------------------------------------------ the day when Vali lost a fight
         p("jambavan: I never told you how it ended. That day when your father lost.", near("jambavan", 1, 2.0), sky=["before_dawn", "clear"], dark=True),
-        p("angada: You always said it was a long story.", near("angada", -1, 1.8), do={"angada": {"clip": "Sit_Talk"}}),
+        p("angada: You always said it was a long story.", {"from": [-1.7, 1.15, 1.7], "at": ["angada", 0, 0.86, 0], "fov": 32, "speaker": "angada"}, do={"angada": {"clip": "Sit_Talk"}}),
         p("jambavan: It's a short one. I was the man he was fighting. He had me up in the air, and the whole city was shouting.", near("jambavan", -1, 2.1), do={"angada": {"face": "jambavan"}}),
         p("jambavan: And then somewhere behind the crowd a small child fell off a wall and began to cry. It was you. You were three.", over("angada", "jambavan", 1, 1.4)),
         p("jambavan: He turned his head. That was all I needed. I put him flat on his back, in front of everybody.", near("jambavan", 1, 2.0), do={"jambavan": {"face": "angada"}}),
-        p("jambavan: He didn't even look at me. He ran through all those people, and picked you up. He'd forgotten there was a fight.", near("angada", 1, 1.7), speaker="jambavan", do={"angada": {"clip": "Sit_Hear"}}),
-        p("angada: He never told me that.", near("angada", 1, 1.5)),
+        p("jambavan: He didn't even look at me. He ran through all those people, and picked you up. He'd forgotten there was a fight.", {"from": [-1.0, 1.15, 2.6], "at": ["angada", 0, 0.86, 0], "fov": 32, "speaker": "angada"}, speaker="jambavan", do={"angada": {"clip": "Sit_Hear"}}),
+        p("angada: He never told me that.", {"from": [-1.0, 1.15, 2.6], "at": ["angada", 0, 0.86, 0], "fov": 32, "speaker": "angada"}),
         p("jambavan: No. They laughed at him. The next morning he took you into the training yard, and taught you that thing he always said.", near("jambavan", -1, 2.0)),
         p("jambavan: If somebody can move you, you've already lost. I think he was telling it to himself.", wide([-3.0, 1.1, 3.3], [0.85, 1.0, 0.3], [-2.6, 1.1, 3.4], None, 40)),
         p("jambavan: I beat Vali, you see. I'm the only one who ever did. I've never bragged about it, and you know what I'm like.", near("jambavan", 1, 2.0), sky=["first_light", "clear", 1.0]),
-        p("", near("angada", -1, 1.7), 3.6, do={"angada": {"clip": "Sit_Low"}}),  # he laughs, then his head sinks
+        p("", {"from": [-1.7, 1.15, 1.7], "at": ["angada", 0, 0.86, 0], "fov": 32, "speaker": "angada"}, 3.6, do={"angada": {"clip": "Sit_Low"}}),  # he laughs, then his head sinks
         p("", wide([0.7, 1.4, -3.4], [0.7, 0.8, 7], [0.7, 1.8, -4.6], None, 42), 6.5, do={"jambavan": {"face": "angada", "hands": {"L": {"at": ["angada", "DEF-shoulder.R", -0.05, 0.10, -0.06], "firm": 0.9}}}}),
     ], turn=90, goal="Sit down with the others", sky={"time": "sunrise", "weather": "clear"}, r=9)
 
@@ -130,7 +130,7 @@ def write(L, g):
     SEATED.clear()
     SEATED.update(["chapala", "laghu", "hanuman", "nila", "jambavan"])
     q = L.scene("morning", "In the Morning", CAMP, ring2, [
-        p("angada: Chapala. You asked me on the mango hill whether I'd told my father about the seven trees.", wide([-3.0, 1.5, 3.4], [-5.8, 1.1, 0.8], [-3.2, 1.5, 3.0], None, 38), sky=["sunrise", "clear"]),
+        p("angada: Chapala. You asked me on the mango hill whether I'd told my father about the seven trees.", wide([-3.3, 1.7, 4.2], [-5.9, 0.75, 0.9], [-3.5, 1.7, 3.9], None, 42), sky=["sunrise", "clear"]),
         p("angada: I said yes. It wasn't true.", near("angada", 1, 1.9), 4.2),
         p("chapala: I know.", near("chapala", -1, 1.9), 3.2, do={"chapala": {"face": "angada", "turns": 3.0}}),
         p("angada: You know?", near("angada", 1, 1.8), 2.8),
@@ -147,9 +147,9 @@ def write(L, g):
         p("angada: I know.", {"from": ["laghu", -0.4, 0.95, -0.9], "at": ["angada", 0, 0.95, 0], "fov": 34}, 2.8),
         p("laghu: I'm still angry with you.", near("laghu", 1, 1.6), 3.6),
         p("angada: Yes.", {"from": ["laghu", 0.4, 0.95, -0.9], "at": ["angada", 0, 0.95, 0], "fov": 32}, 2.8),
-        p("laghu: But you can't just sit here either. Get up.", wide([-6.0, 1.2, 3.0], [-6.9, 0.85, 0.6], [-6.1, 1.15, 2.8], None, 36), do={"laghu": {"clip": "Sit_Up", "face": "angada"}}, cues=[[1.3, "laghu", {"clip": "Give"}]]),
-        p("", wide([-6.1, 1.15, 2.8], [-6.9, 0.9, 0.6], None, None, 34), 3.0, waits="Take his hand"),
-        p("", wide([-5.2, 1.3, 3.4], [-6.9, 1.0, 0.6], [-4.6, 1.8, 4.6], None, 40), 4.6, do={"angada": {"clip": "Knees_Up"}, "laghu": {"clip": "Give"}}, cues=[[1.2, "angada", {"clip": "Idle"}], [1.8, "laghu", {"clip": "Idle"}]]),
+        p("laghu: But you can't just sit here either. Get up.", wide([-8.7, 1.2, -1.7], [-6.95, 0.9, 0.55], [-8.6, 1.15, -1.5], None, 38), do={"laghu": {"clip": "Sit_Up", "face": "angada"}}, cues=[[1.3, "laghu", {"clip": "Give"}]]),
+        p("", wide([-8.6, 1.15, -1.5], [-6.95, 0.9, 0.55], None, None, 38), 3.0, waits="Take his hand"),
+        p("", wide([-8.7, 1.3, -1.8], [-6.95, 1.0, 0.55], [-9.4, 1.8, -3.2], None, 42), 4.6, do={"angada": {"clip": "Knees_Up"}, "laghu": {"clip": "Give"}}, cues=[[1.2, "angada", {"clip": "Idle"}], [1.8, "laghu", {"clip": "Idle"}]]),
     ], turn=90, goal="Go to Chapala", sky={"time": "morning", "weather": "clear"})
     for w in q["shots"]:
         if not isinstance(w["from"][0], str): w["on_land"] = True
@@ -173,7 +173,7 @@ def write(L, g):
     # ---------------------------------------------------------------- up on the ledge
     up = {"angada": {"at": [0.4, -3.0], "face": [0, 0]}, "sampati": {"look": "vulture", "tint": "9a8f88", "size": 1.5, "at": [0, 0], "face": "angada", "pose": ["grow", 0.0, 0.0]}}
     st = {"pose": ["grow", 0.0, 0.02]}
-    nearS = lambda s=1, d=4.4: {"from": ["sampati", 1.3 * s, 1.5, d * 0.75], "at": ["sampati", 0, 1.35, 0.3], "fov": 34}
+    nearS = lambda s=1, d=2.6: {"from": ["sampati", 1.3 * s, 1.5, d * 0.75], "at": ["sampati", 0, 1.35, 0.3], "fov": 42}
     L.lamp("ledge", "Sampati's Ledge", LEDGE, 4, -3)
     L.scene("brother", "Sampati", LEDGE, up, [
         p("", wide([3.6, 1.0, -5.0], [0, 1.5, 0], [3.0, 1.0, -4.6], None, 44), 3.6, do={"sampati": st}),
@@ -291,7 +291,7 @@ def write(L, g):
     hx, hz = g["hx"], g["hz"]
     U0, U1 = g["U0"], g["U1"]
     L.d["buildings"] += [["hut", hx - 5.2, hz + 7.6, 2.6, 0.8]]
-    L.extra("giant", "tall", at=(14, 168), yaw=90, size=5.0, who="hanuman", when=["done:remembers"], until=["done:leap"], hides=["farewell"], quakes=["!done:farewell"])
+    L.extra("giant", "tall", at=(14, 168), yaw=90, size=5.0, who="hanuman", when=["done:remembers"], until=["done:farewell"], quakes=["!done:farewell"])
     L.extra("bearer", "people", at=(hx, hz), when=["done:remembers"], why="He has somebody in his arms", opens=["off"], folk=[
         {"id": "child", "look": "runner", "who": "child", "name": "The child", "size": 1.0, "heavy": False, "at": [U1[0] + 1.6, U1[1] + 1.6], "yaw": 220, "to": [L.way[LEDGE][0] + 2.0, L.way[LEDGE][1] + 0.5], "near": 3.0, "sits": "Sit", "lift": "Lift the child", "whom": "the child", "says": "Is that big man angry with us?", "there": "Grandfather is still up there!"},
         {"id": "hermit", "look": "runner", "who": "hermit", "name": "The hermit", "heavy": True, "at": [hx - 1.6, hz + 4.0], "yaw": 200, "to": [L.way[LEDGE][0] - 1.5, L.way[LEDGE][1] + 1.0], "near": 3.0, "sits": "Sit", "lift": "Lift the old man", "says": "Take the child first. I'm old, I've seen mountains fall.", "there": "Forty years I've sat on that mountain. I never saw it move."}])
@@ -305,7 +305,7 @@ def write(L, g):
     # ---------------------------------------------------------------- the farewell on the summit
     SEATED.clear()
     big = {"angada": {"at": [-0.6, -5.2], "face": [0, 2]}, "hanuman": {"at": [0, 2.0], "face": "angada", "size": 5.0}}
-    hs = lambda s=1, d=2.4: {"from": ["hanuman", 0.75 * s, 1.35, d], "at": ["hanuman", 0, 1.58, 0], "fov": 36, "speaker": "hanuman"}
+    hs = lambda s=1, d=2.4: {"from": ["hanuman", 0.75 * s, 0.95, d], "at": ["hanuman", 0, 1.14, 0], "fov": 36, "speaker": "hanuman"}
     low = {"bend": 0.55, "clip": "Kneel"}
     L.scene("farewell", "The Summit", TOP, big, [
         p("", {"from": [-3.6, 0.7, -10.5], "at": [0, 4.6, 2], "to": [-3.0, 0.6, -8.8], "fov": 58}, 4.4, do={"angada": {"eyes": [0, 8, 2]}}, fx=[[0.6, "quake", 0.4], [0.7, "dust", [3, 0.1, 1], 2.0]]),

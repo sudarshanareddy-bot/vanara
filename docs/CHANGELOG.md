@@ -2,6 +2,12 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
+## Not in a build yet, 30 December: Hanuman's Leap, new
+Chapter 7, first level, from nothing: ten scenes of the new script, Sampati carried down his cliff (the way has to be made with slabs of rock), the breaking stones in the surf, the hermit and the child on the cracking mountain, and the leap as Hanuman: Mainaka, Surasa, the golden city.
+- Shared: carrying (`hero.bears`, `mover.careful`), limits "jump" and "strike", walls that change their size are listed anew (`world.moved`), scenes that wait for the player, Jambavan can sit.
+- My choices: no enemy but one small band on the beach; Surasa's jaws give 7 seconds, and she opens again if he is late.
+- Not yet: `slice/chapters.gd` still names the old parts; put `rw_hanumans_leap` there when the levels are joined.
+
 ## Not in a build yet, 30 December: enemies and bosses with questions of their own
 Reddy: "build it all"; enemies a real challenge, more than two at once; every boss his own question; "use that tree hopping mechanic smartly in the game for enemy camp takeouts".
 - ENEMIES (`ranks.gd`, `docs/ENEMIES.md`): shield bearer, captain, stalker, a sorcerer's ward; all grow by chapter; 2 to 4 strike at once, never in the same moment; on Normal and Hard a light blow no longer stops a blow that is on its way.

@@ -61,15 +61,15 @@ void fragment() {
 """
 const WIND := """
 shader_type spatial;
-render_mode unshaded, blend_add, cull_disabled, depth_draw_never, fog_disabled;
+render_mode unshaded, cull_disabled, depth_draw_never, fog_disabled, shadows_disabled;
 uniform float glow = 1.0;
 void fragment() {
 	float run = fract(UV.x * 5.0 - TIME * 1.3);
 	float body = smoothstep(0.0, 0.7, run) * smoothstep(1.0, 0.85, run);
 	float side = 1.0 - abs(UV.y - 0.5) * 2.0;
 	float ends = smoothstep(0.0, 0.08, UV.x) * smoothstep(1.0, 0.9, UV.x);
-	ALBEDO = vec3(1.0, 0.93, 0.74);
-	ALPHA = (0.10 + 0.5 * body) * side * side * ends * glow;
+	ALBEDO = mix(vec3(1.0, 0.97, 0.88), vec3(1.35, 1.12, 0.62), body);
+	ALPHA = (0.16 + 0.74 * body) * side * side * ends * glow;
 }
 """
 
@@ -216,6 +216,86 @@ static func _blossom() -> Mesh:
 		m.cull_mode = BaseMaterial3D.CULL_DISABLED
 		_bloom.surface_set_material(0, m)
 	return _bloom
+
+
+# ------------------------------------------------------------------ clouds and birds
+const CLOUD := """
+shader_type spatial;
+render_mode unshaded, depth_draw_never, shadows_disabled, fog_disabled;
+uniform vec3 lit : source_color = vec3(1.0, 0.98, 0.94);
+uniform vec3 shade : source_color = vec3(0.66, 0.76, 0.88);
+uniform vec3 sunward = vec3(0.3, 0.8, 0.2);
+varying vec3 n;
+void vertex() { n = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz); }
+void fragment() {
+	float face = clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0);
+	float sun = clamp(dot(n, normalize(sunward)) * 0.55 + 0.5, 0.0, 1.0);
+	ALBEDO = mix(shade, lit, smoothstep(0.15, 0.85, sun));
+	ALPHA = smoothstep(0.02, 0.62, face) * 0.88 * smoothstep(3.0, 26.0, -VERTEX.z); // one flies into it as into mist
+}
+"""
+const WINGS := """
+shader_type spatial;
+render_mode cull_disabled, fog_disabled;
+uniform float late = 0.0;
+void vertex() {
+	float beat = sin(TIME * 7.0 + late) * smoothstep(-0.6, 0.6, sin(TIME * 0.9 + late));
+	VERTEX.y += abs(VERTEX.x) * abs(VERTEX.x) * beat * 0.75 + abs(VERTEX.x) * 0.12;
+}
+void fragment() { ALBEDO = mix(vec3(0.97, 0.96, 0.93), vec3(0.16, 0.16, 0.18), smoothstep(0.80, 0.86, UV.x)); ROUGHNESS = 0.8; }
+"""
+static var _cloudy: ShaderMaterial
+
+
+## The colours of all clouds here: at noon white and blue, in the evening gold and rose.
+static func cloud_light(lit: Color, shade: Color, sunward: Vector3) -> void:
+	if _cloudy:
+		_cloudy.set_shader_parameter("lit", lit)
+		_cloudy.set_shader_parameter("shade", shade)
+		_cloudy.set_shader_parameter("sunward", sunward)
+
+
+## A heap of cloud, about "wide" metres across, flat below.
+static func cloud(wide: float, seed_: int) -> Node3D:
+	if _cloudy == null:
+		_cloudy = shader(CLOUD)
+	var n := Node3D.new()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_
+	var ball := SphereMesh.new()
+	ball.radial_segments = 20
+	ball.rings = 10
+	for i in 9:
+		var out := rng.randf_range(-1.0, 1.0)
+		var r := wide * lerpf(0.27, 0.13, absf(out)) * rng.randf_range(0.8, 1.2)
+		var m := _mi(n, ball, _cloudy)
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		m.position = Vector3(out * wide * 0.45, r * 0.55, rng.randf_range(-0.14, 0.14) * wide)
+		m.scale = Vector3(r * 2.3, r * 1.5, r * 2.0)
+	return n
+
+
+## A sea bird with narrow wings, two metres from tip to tip; it looks along +z.
+static func bird(late: float) -> Node3D:
+	var n := Node3D.new()
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var add := func(a: Array) -> void:
+		for q in a:
+			st.set_uv(Vector2(absf(q[0]), 0))
+			st.add_vertex(Vector3(q[0], q[1], q[2]))
+	for s in [-1.0, 1.0]:
+		add.call([[0.0, 0.0, 0.20], [s * 0.5, 0.0, 0.16], [0.0, 0.0, -0.10]])
+		add.call([[s * 0.5, 0.0, 0.16], [s * 0.5, 0.0, -0.10], [0.0, 0.0, -0.10]])
+		add.call([[s * 0.5, 0.0, 0.16], [s * 1.0, 0.0, -0.12], [s * 0.5, 0.0, -0.10]])
+		add.call([[0.0, 0.05, 0.42], [s * 0.07, 0.0, 0.1], [0.0, 0.0, -0.45]])
+		add.call([[0.0, -0.06, 0.1], [s * 0.07, 0.0, 0.1], [0.0, 0.0, -0.45]])
+		add.call([[0.0, -0.06, 0.1], [s * 0.07, 0.0, 0.1], [0.0, 0.05, 0.42]])
+	st.generate_normals()
+	var m := shader(WINGS).duplicate() as ShaderMaterial
+	m.set_shader_parameter("late", late)
+	_mi(n, st.commit(), m).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return n
 
 
 # ------------------------------------------------------------------ the winds

@@ -1,6 +1,7 @@
 extends RefCounted
 ## part=leap level=rw_hanumans_leap: is there a way round the clefts for one who carries somebody? Every place he can come to
 ## on foot (SliceMover.sure) is searched, first without the slabs and then with them. The robot with the buttons is walk:<id>.
+## film=down,surf,off,leap every=200: these steps alone, played by the robot, with pictures in shots/leap (start with --fixed-fps 60).
 
 const STEP := 0.5
 var lv: SliceLevel
@@ -8,6 +9,10 @@ var lv: SliceLevel
 
 func run(t: Node, level: SliceLevel) -> void:
 	lv = level
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("film="):
+			await film(t, a.substr(5).split(","))
+			return
 	await t.main._begin()
 	await t._frames(10)
 	var way: Variant
@@ -70,3 +75,61 @@ func flood(from: Vector3) -> Dictionary:
 			seen[n] = lv.world.floor_at(b, SliceWorld.STEP_UP, false).y
 			all.append(n)
 	return seen
+
+
+# ------------------------------------------------------------------ pictures of the puzzles, as they are played
+func film(t: Node, steps: Array) -> void:
+	RenderingServer.render_loop_enabled = false
+	DirAccess.make_dir_recursive_absolute("res://shots/leap")
+	await t.main._begin()
+	var every := 200
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("every="):
+			every = int(a.substr(6))
+	var walker: Variant = load("res://slice/tests/walk_tests.gd").new()
+	walker.t = t
+	walker.lv = lv
+	walker.h = lv.hero
+	lv.using_pad = true
+	lv.hero.max_hp = 99999.0
+	lv.hero.hp = 99999.0
+	for m in lv.missions:
+		if m is SliceSceneStep:
+			m.d.area = [9999, 9999, 1]
+			if is_instance_valid(m._scene):
+				m._scene.stop()
+	await t._frames(5)
+	for id in steps:
+		var step: SliceTask = null
+		for m in lv.missions:
+			m.done = step == null and m.id != id
+			if m.id == id:
+				step = m
+		var spot := lv.ground([step.d.entry[0], step.d.entry[1]])
+		lv.hero.position = spot
+		lv.hero.mover.place(spot)
+		lv.snap_camera()
+		await t._frames(20)
+		print("FILM ", id, " as ", lv.hero.me.who, " at ", lv.hero.position)
+		var going := [true]
+		_reel(t, id, every, going)
+		await load("res://slice/tests/robots/%s.gd" % lv.plan.id).new().solve(walker, step)
+		going[0] = false
+		await t._frames(every)
+	t._done()
+
+
+func _reel(t: Node, id: String, every: int, going: Array) -> void:
+	var n := 0
+	t.get_viewport().disable_3d = true
+	while going[0]:
+		await t._frames(every)
+		print("picture ", n, " after ", Time.get_ticks_msec() / 1000, " s")
+		t.get_viewport().disable_3d = false
+		RenderingServer.render_loop_enabled = true
+		for i in 2:
+			await RenderingServer.frame_post_draw
+		t.get_viewport().get_texture().get_image().save_jpg("res://shots/leap/%s_%03d.jpg" % [id, n], 0.88)
+		RenderingServer.render_loop_enabled = false
+		t.get_viewport().disable_3d = true
+		n += 1
