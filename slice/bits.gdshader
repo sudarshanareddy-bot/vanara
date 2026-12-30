@@ -8,8 +8,9 @@ uniform float now = 0.0;
 uniform int shape = 0;
 varying vec3 tint;
 varying float fade;
-varying vec3 round_; // of a puff: away from its middle, as if it were a ball
+varying vec3 round_; // of a ring: which way from its middle, and its luck
 varying float band; // of a ring: 0 at its rims, 1 on its crest
+varying float old; // 0 born, 1 gone
 varying float lit; // dust and foam let the light through, so they are never dark
 
 mat3 turn(vec3 axis, float a) {
@@ -29,11 +30,13 @@ void vertex() {
 	float low = MODEL_MATRIX[2].z;
 	vec3 at = MODEL_MATRIX[3].xyz;
 	float k = t / life;
+	old = clamp(k, 0.0, 1.0);
+	round_ = vec3(0.0);
 	float luck = INSTANCE_CUSTOM.x;
 	tint = max(COLOR.r, max(COLOR.g, COLOR.b)) > 1.001 ? COLOR.rgb : pow(COLOR.rgb, vec3(2.2)); // light is given as it is, paint as one picks it
 	vec3 p = VERTEX;
 	vec3 n = NORMAL;
-	lit = shape == 0 ? 0.3 : shape == 3 ? 0.2 : shape == 5 ? 0.22 : 0.0;
+	lit = shape == 3 ? 0.2 : shape == 5 ? 0.22 : 0.0;
 	fade = 1.0 - smoothstep(0.55, 1.0, k);
 	if (t < 0.0 || k >= 1.0) {
 		VERTEX = vec3(0.0, 0.0, 10.0); // behind the eye
@@ -48,6 +51,7 @@ void vertex() {
 			float r = size * e;
 			float crest = p.y > 0.5 && p.y < 1.5 ? 1.0 : 0.0;
 			vec3 d = vec3(p.x, 0.0, p.z);
+			round_ = vec3(p.x, luck, p.z);
 			band = clamp(1.0 - abs(p.y - 1.0), 0.0, 1.0);
 			p = d * max(r + (p.y - 1.0) * wide, 0.0) + vec3(0.0, 0.02 + crest * wide * 1.5 - 0.3 * smoothstep(0.5, 0.8, k), 0.0);
 			n = normalize(d * (NORMAL.y == 0.0 && VERTEX.y > 1.0 ? 1.0 : 0.3) + vec3(0.0, 1.0, 0.0));
@@ -70,11 +74,7 @@ void vertex() {
 			float a = luck * 40.0 + INSTANCE_CUSTOM.y * 6.283 * s;
 			float big;
 			mat3 m = turn(axis, a);
-			if (shape == 0) { // puffs swell and then melt away
-				big = smoothstep(0.0, 0.22, k) * (0.75 + 0.5 * k) * sqrt(max(1.0 - k * k * k, 0.0)) * (1.0 - smoothstep(0.55, 1.0, k) * 0.75);
-				big *= 1.45;
-				tint *= mix(1.0, 0.82, k);
-			} else if (shape == 4) { // the flash is there at once and shrinks into itself
+			if (shape == 4) { // the flash is there at once and shrinks into itself
 				big = (k < 0.25 ? mix(0.55, 1.0, k * 4.0) : 1.0 - pow((k - 0.25) / 0.75, 1.5));
 				m = turn(axis, luck * 40.0);
 				tint = mix(vec3(3.0), tint, clamp(length(p) * 1.6 + k * 0.6, 0.0, 1.0));
@@ -90,7 +90,6 @@ void vertex() {
 			big *= smoothstep(0.3, 4.5, distance(at + way, CAMERA_POSITION_WORLD)); // none grows huge before the lens
 			p = m * p * size * big + way;
 			n = m * n;
-			round_ = (VIEW_MATRIX * vec4(m * normalize(VERTEX), 0.0)).xyz;
 		}
 		vec4 w = VIEW_MATRIX * vec4(at + p, 1.0);
 		VERTEX = w.xyz;

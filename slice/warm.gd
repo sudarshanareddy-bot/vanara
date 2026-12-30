@@ -203,19 +203,21 @@ func _gods() -> void:
 	if lv.gifts is SlicePowers:
 		_new_gods()
 	var quad := QuadMesh.new()
-	for k in ["gust", "front"]:
-		_show(quad, SliceGodFx._mat(k, Color(0, 0, 0, 0)))
 	for code in [SliceDownpour.FALL, SliceDownpour.MUD]:
 		var m := SliceDownpour.mat(code)
 		m.set_shader_parameter("gone", 1.0)
 		_show(quad, m)
 	_show(SliceDownpour.tuft(), SliceDownpour.mat(SliceDownpour.SPROUT))
-	for k in ["beam", "sign", "stroke", "shaft", "dawn", "glow"]:
+	for k in ["beam", "shaft", "dawn", "glow"]:
 		_show(quad, SliceGodFx._mat(k, Color(0, 0, 0, 0), "blend_add"))
-	_show(SliceGodFx._front(60.0), SliceGodFx._mat("front", Color(0, 0, 0, 0))) # these lie on shapes of their own
-	_show(SliceGodFx._streams(), SliceGodFx._mat("gust", Color(0, 0, 0, 0)))
-	for k in ["dawn", "stroke"]:
-		_show(_bare(), SliceGodFx._mat(k, Color(0, 0, 0, 0), "blend_add"))
+	_show(_bare(), SliceGodFx._mat("dawn", Color(0, 0, 0, 0), "blend_add"))
+	SliceFlow.new().coil(0.3, 0.0, 0.3, 1.0, 1.0, 0.0, 0.1).lay(self, global_position, Color.BLACK, 0.0, {"much": 0.01}) # they lie on shapes of their own
+	SliceBolt.strike(self, global_position, global_position + Vector3(0.002, 0.002, 0), 0.0001, 2.0)
+	var block := SliceWonder.stone_block(lv, 1.2)
+	add_child(block)
+	_show(_bare(), SliceGround.paint())
+	_show(quad, SliceDownpour.mat(SliceRainCloud.CLOUD))
+	_show(quad, SliceDownpour.mat(SliceWaterPillar.CODE))
 	_show(_bare(), SliceStealthView.fan_mat())
 	var sea := SliceGodFx.sea(lv, Vector3.ZERO, 0.01, Vector3.ONE)
 	sea.reparent(self, false)
@@ -225,7 +227,6 @@ func _new_gods() -> void:
 	var quad := QuadMesh.new()
 	for k in ["sun", "ray", "pool"]:
 		_show(quad, SliceGlory.mat(k, Color(0, 0, 0, 0)))
-	_show(SliceGlory.ball_mesh(), SliceGlory.mat("ball"))
 	var aim := (lv.gifts as SlicePowers).aim
 	for n in [aim._area, aim._reach]:
 		_show(_bare(), n.material_override)
