@@ -43,6 +43,8 @@ func begin() -> void:
 		rings.append([lerpf(0.185, 0.145, k) * rng.randf_range(0.95, 1.05), k * 5.6])
 	m.at = Transform3D(Basis(Vector3.RIGHT, PI / 2), Vector3(0, 0, -2.8))
 	m.turned("wood", Vector3.ZERO, [[0.0, 0.0]] + rings + [[0.0, 5.6]], 14)
+	for q in [[-0.012, 0.0, rings[0][0]], [5.6, 5.612, rings[-1][0]]]: # freshly cut: the pale wood shows at both ends
+		m.turned("pale", Vector3.ZERO, [[0.0, q[0]], [q[2] * 0.9, q[0]], [q[2] * 0.9, q[1]], [0.0, q[1]]], 14)
 	m.at = Transform3D()
 	for q in [[-1.3, 0.9, 0.16], [0.7, -0.7, 0.13], [1.9, 2.4, 0.12]]: # stumps of boughs
 		var out := Vector3(cos(q[1]), sin(q[1]), 0.35).normalized()
@@ -82,7 +84,7 @@ func tick(dt: float) -> void:
 		0:
 			_him.play_clip("Idle", 0.3)
 			_look(h.position, dt)
-			if _near_end(h.position) and h.mover.grounded():
+			if _near_end(h.position) and h.mover.grounded() and lv.loose.held == null:
 				lv.tip = "[s_interact]  Lift the log"
 				if Input.is_action_just_pressed("s_interact") and h.input_enabled:
 					if h.position.distance_to(_his) < h.position.distance_to(_mine):
@@ -118,7 +120,7 @@ func tick(dt: float) -> void:
 		3:
 			_look(_mine, dt)
 			_him.play_clip("Idle", 0.35)
-			if h.position.distance_to(_mine) < 1.7 and h.mover.grounded():
+			if h.position.distance_to(_mine) < 1.7 and h.mover.grounded() and lv.loose.held == null: # not with a stone over his head
 				lv.tip = "[s_interact]  Lift it together"
 				if Input.is_action_just_pressed("s_interact") and h.input_enabled:
 					state = 4
@@ -192,6 +194,7 @@ func _carry(dt: float) -> void:
 	var along := (_mine - _his) * Vector3(1, 0, 1)
 	_him.facing = lerp_angle(_him.facing, atan2(along.x, along.z), clampf(dt * 8.0, 0.0, 1.0))
 	_him.rotation.y = _him.facing
+	_make_room(dt)
 	_lie()
 	_hands(h)
 	if _up >= 1.0 and Vector2(((_mine + _his) * 0.5 - goal).x, ((_mine + _his) * 0.5 - goal).z).length() < 3.0:
@@ -199,6 +202,22 @@ func _carry(dt: float) -> void:
 		if Input.is_action_just_pressed("s_interact"):
 			_down = true
 			lv.loose.yoke = 0.05
+
+
+## Whoever walks along with them keeps clear of the log: it hangs as high as a head.
+func _make_room(dt: float) -> void:
+	var a := Vector2(_his.x, _his.z)
+	var b := Vector2(_mine.x, _mine.z)
+	var way := (b - a).normalized()
+	for q in lv.allies.band:
+		var p := Vector2(q.position.x, q.position.z)
+		var near_ := Geometry2D.get_closest_point_to_segment(p, a - way * 0.8, b + way * 0.8)
+		var off := p - near_
+		if off.length() >= 1.1 or q.leaping():
+			continue
+		var out := off.normalized() if off.length() > 0.05 else way.orthogonal()
+		var to: Vector3 = lv.world.walk(q.position, q.position + Vector3(out.x, 0, out.y) * minf(3.0 * dt, 1.1 - off.length()), 0.35).p
+		q.position = Vector3(to.x, q.position.y, to.z)
 
 
 func _hands(h: SliceHero) -> void:

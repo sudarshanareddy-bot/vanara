@@ -60,7 +60,7 @@
 		"time": "first_light",
 		"weather": "mist",
 		"changes": [
-			{"after": "morning", "time": "morning", "weather": "mist"},
+			{"after": "morning", "time": "morning", "weather": "clear"},
 			{"after": "flowers", "time": "day", "weather": "clouds"},
 			{"after": "fire", "time": "dusk", "weather": "clear"},
 			{"after": "lamps", "time": "dusk", "weather": "clouds"}
@@ -279,13 +279,14 @@
 			"look": "behind",
 			"at": [31, 211],
 			"half": [7, 7],
-			"yaw": -38,
+			"yaw": -72,
 			"line": false,
 			"cut": false,
-			"tilt": 13,
+			"tilt": 15,
 			"high": 2.8,
 			"follow": true,
-			"shows": 15
+			"shows": 15,
+			"climb": true
 		},
 		{
 			"look": "behind",

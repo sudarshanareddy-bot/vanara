@@ -16,7 +16,7 @@ L.extra("twin_grows", "silent", ends=["!camp:none"])
 L.lamp("palace", "The Palace Steps", 0, 5, 3)
 L.lamp("field", "The Field", 4, 5, -3)
 L.lamp("river", "The River Steps", 6, 6.3, 2.4)
-L.view("behind", HILL, (7, 7), yaw=-38, shows=15, tilt=13, high=2.8)  # over the field to the river and the isle
+L.view("behind", HILL, (7, 7), yaw=-72, shows=15, tilt=15, high=2.8, climb=True)  # over the field to the river and the isle
 L.view("behind", (-24, 214), (34, 26), yaw=-48, shows=17, tilt=9, high=2.6, when=["done:sandalwood"])
 L.view("behind", (STEPS[0], STEPS[1] + 6), (8, 8.5), yaw=-14, shows=13, tilt=16, high=2.4, when=["done:fire"])
 L.d["allies"] = [{"who": "chapala", "when": ["done:morning"], "until": ["done:sandalwood"]}]
@@ -60,7 +60,7 @@ L.extra("river_lamps", "four", (STEPS[0], WATER), places=[[STEPS[0] + x, WATER] 
 L.step("solve", "lamps", "Four Lamps", 6, "Set the lamps on the river", area=list(STEPS) + [16])
 L.step("scene", "four_months", "Four Months", 6, "Go up the steps", plays=["four_months"], at=list(STEPS), area=list(STEPS) + [5])
 L.step("scene", "plate", "The Plate", 6, "Sit down by the river", plays=["the_plate"], at=list(STEPS), area=list(STEPS) + [9])
-L.d["sky"]["changes"] = [{"after": "morning", "time": "morning", "weather": "mist"}, {"after": "flowers", "time": "day", "weather": "clouds"}, {"after": "fire", "time": "dusk", "weather": "clear"}, {"after": "lamps", "time": "dusk", "weather": "clouds"}]
+L.d["sky"]["changes"] = [{"after": "morning", "time": "morning", "weather": "clear"}, {"after": "flowers", "time": "day", "weather": "clouds"}, {"after": "fire", "time": "dusk", "weather": "clear"}, {"after": "lamps", "time": "dusk", "weather": "clouds"}]
 L.d["animals"] = [["deer", HILL[0] - 3, HILL[1] + 4, 2]] if False else []
 L.card("sandyisle", "The Pyre on the Sand", "Valmiki's Ramayana", "Kishkindha Kanda 25", "In Valmiki's Ramayana Vali is carried out of the city on a litter, and the pyre is built on a sandy bank of the mountain river. Angada lights it and walks round his father, against the way of the sun, as one does for the dead. Then they all go down to the water and offer some of it to him.\n\nThe log, the lamps on the river and the memories are ours.", "kishkindha", [0.5, 0.5, 0.6], when=["done:fire"])
 L.card("crownprince", "The Crown Prince", "Valmiki's Ramayana", "Kishkindha Kanda 26", "Sugriva is crowned king, and at Rama's word he makes Angada crown prince. Rama himself doesn't enter the city: he has promised his father to live in the forest for fourteen years. He waits in a cave until the rains have ended.\n\nTara and the covered plate are ours.", "kishkindha", [0.5, 0.4, 0.6], when=["done:plate"])
