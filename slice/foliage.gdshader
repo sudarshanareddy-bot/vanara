@@ -43,6 +43,8 @@ void vertex() {
 		float close = min(len, 10.0) * 0.5;
 		if (eye.y > hero_chest.y + 1.0) over = max(over, 1.0 - smoothstep(close, close + 1.2, length(mid - eye) + own * 0.8));
 		if (mid.y < crown_at.y + 0.3) over *= 1.0 - mine; // what is lower than his feet hides nothing
+		// the camera goes up and down through the crown with him: no leaf fills the picture
+		if (crown_at.w > 0.0) over = max(over, 1.0 - smoothstep(3.0, 4.2, length(mid - eye) + own * 0.8));
 		if (fight_ring.w > 0.0 && mid.y > fight_ring.y + 1.2 && eye.y > mid.y + 0.05) {
 			vec3 to = mid - eye;
 			vec2 lands = eye.xz + to.xz * (eye.y - fight_ring.y - 1.0) / -to.y; // what this leaf would hide
