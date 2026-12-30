@@ -776,6 +776,9 @@ func scene(from: Node, level: SliceLevel) -> void:
 			m.entered = true
 			if m is SliceSceneStep and is_instance_valid(m._scene): # it had begun by itself
 				m._scene.stop()
+	for x in lv.extras: # what he has solved by then stands solved: the beacons burn
+		if not x.on and x.d.opens.any(func(o): return lv._mission(o) != null and lv._mission(o).done):
+			x.recall({"on": true})
 	var files := [] # or scenes that belong to no level yet: file=res://slice/stories/scenes/the_reason.json,the_goodbye  "bare": only the people, on a plain floor (quick)
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("file="):
@@ -795,7 +798,7 @@ func scene(from: Node, level: SliceLevel) -> void:
 	if "bare" in OS.get_cmdline_user_args():
 		_bare()
 	if files.is_empty():
-		await _one_scene(what, "", each, first_, draw)
+		await _one_scene(what, "%s_%s" % [lv.plan.id, take if take != "" else "end"], each, first_, draw)
 	for f: String in files:
 		var path := f if f.begins_with("res://") else "res://slice/stories/scenes/%s.json" % f
 		await _one_scene(JSON.parse_string(FileAccess.get_file_as_string(path)), path.get_file().get_basename(), each, first_, draw)

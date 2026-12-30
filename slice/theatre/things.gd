@@ -41,9 +41,7 @@ static func make(kind: String) -> Node3D:
 			l.position.y = 0.3
 			n.add_child(l)
 		"wild_fire": # burning wreckage that creeps over the sand; "grow" lets it bow down or rise
-			n.add_child(SliceFx.fire(1.25, true))
-			n.add_child(SliceFx.fire(0.8, false))
-			n.get_child(1).position = Vector3(0.15, 0, 0.8)
+			n = WildFire.new()
 		"tail_fire": n.add_child(SliceFx.fire(0.55, true))
 		"splinter": _splinter(n)
 		"plate": _plate(n, true)
@@ -52,6 +50,33 @@ static func make(kind: String) -> Node3D:
 		"campfire": _campfire(n)
 		"seat_log": _seat_log(n)
 	return n
+
+
+## Tongues of fire that live in the world keep their size when their node is scaled; so the size is handed to them.
+class WildFire extends Node3D:
+	var _was := -1.0
+
+	func _init() -> void:
+		add_child(SliceFx.fire(1.25, true))
+		add_child(SliceFx.fire(0.8, false))
+		get_child(1).position = Vector3(0.15, 0, 0.8)
+
+	func _process(_dt: float) -> void:
+		var k := scale.x
+		if is_equal_approx(k, _was):
+			return
+		_was = k
+		for f in get_children():
+			var big := 1.25 if f.get_index() == 0 else 0.8
+			var m: ParticleProcessMaterial = (f.get_child(0) as GPUParticles3D).process_material
+			m.scale_min = 0.6 * k
+			m.scale_max = 1.2 * k
+			m.gravity.y = 1.6 * big * k
+			m.initial_velocity_min = 0.6 * big * k
+			m.initial_velocity_max = 1.4 * big * k
+			for l in f.get_children():
+				if l is FlickerLight:
+					l.base_energy = 2.6 * big * (0.35 + 0.65 * k)
 
 
 static func _mat(c: Color, rough := 0.85, metal := 0.0) -> StandardMaterial3D:

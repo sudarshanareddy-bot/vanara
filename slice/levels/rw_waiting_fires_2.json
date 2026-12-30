@@ -32,7 +32,7 @@
   84
  ],
  "sky": {
-  "time": "night",
+  "time": "late_night",
   "weather": "clear"
  },
  "player": {
@@ -291,6 +291,26 @@
  "camps": [],
  "mix": false,
  "powers": [],
+ "views": [
+  {
+   "look": "behind",
+   "at": [
+    0,
+    68
+   ],
+   "half": [
+    54,
+    32
+   ],
+   "yaw": 180,
+   "tilt": 20,
+   "high": 1.6,
+   "shows": 13,
+   "line": false,
+   "cut": false,
+   "follow": true
+  }
+ ],
  "extras": [
   {
    "do": "ashoka_grove",
