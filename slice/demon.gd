@@ -452,7 +452,7 @@ func wake() -> void:
 		return
 	SliceFx.burst(level, global_position + Vector3(0, 0.3, 0), "ash", Vector3.UP, 1.0 if kind != "brute" else 2.2)
 	if kind == "spy":
-		SliceFx.burst(level, global_position + Vector3(0, 1, 0), "violet", Vector3.UP, 1.0)
+		SliceDread.veil(level, global_position, 1.8, SliceDread.HEX, 0.9)
 	level.audio.play_at("roar" if kind == "brute" else ("growl%d" % (randi() % 2)), global_position, 0.0 if kind == "brute" else -4.0, 1.0 if kind != "spy" else 1.5)
 
 
@@ -827,6 +827,8 @@ func tick(dt: float) -> void:
 				elif kind == "brute" and cd <= 0.0 and dist < 9.0 and randf() < dt * 0.9:
 					_start_slam()
 		"windup":
+			if kind == "spy" and move_name == "cast" and fmod(st_t, 0.05) < dt:
+				SliceDread.gathers(level, position + forward() * 0.55 + Vector3(0, 1.35, 0), clampf(st_t / _windup(), 0.0, 1.0))
 			if kind != "archer" or st_t < _windup() - 0.22: # he lets go where he last aimed
 				turn_towards(to_hero, dt, 4.0 if heavy() else 9.0)
 			play_clip("idle", 0.15)
@@ -1338,7 +1340,7 @@ func hero_hit(amount: float) -> void:
 
 
 func blink() -> void:
-	SliceFx.burst(level, global_position + Vector3(0, 1, 0), "violet", Vector3.UP, 1.0)
+	SliceDread.veil(level, global_position, 1.8, SliceDread.HEX, 0.9)
 	level.audio.play_at("ward", global_position, -10.0, 1.6)
 	var hero_p: Vector3 = level.hero.global_position
 	for i in 8:
@@ -1352,7 +1354,7 @@ func blink() -> void:
 	_set_state("blink")
 	visible = false
 	cd = 1.2
-	SliceFx.burst(level, global_position + Vector3(0, 1, 0), "violet", Vector3.UP, 0.8)
+	SliceDread.veil(level, global_position, 1.8, SliceDread.HEX, 0.8)
 
 
 func _set_state(s: String) -> void:
