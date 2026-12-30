@@ -79,7 +79,7 @@ func run(from) -> void:
 	var last_state := ""
 	var began := _now()
 	var stage := 0
-	while lv.stage != "won" and _now() < limit:
+	while lv.stage != "won" and not "boss" in lv.camps_broken and _now() < limit:
 		var b := lv.boss as SliceBoss
 		if h.dead:
 			falls += 1
@@ -112,7 +112,7 @@ func run(from) -> void:
 	var b2 = lv.boss
 	if lv.stage != "won" and is_instance_valid(b2):
 		print("OPEN boss %s %.1f s at %s, hero %s at %s hp %.0f input %s mounted %s" % [b2.state, b2.st_t, b2.position, h.mover.state, h.position, h.hp, h.input_enabled, h.mounted])
-	print("PLAY skill=%s seed=%d won=%s secs=%.0f falls=%d in_stage=%s stages_at=%s lost=%.0f hits=%s tally=%s left=%.0f" % [skill, number, lv.stage == "won", _now() - began, falls, fell_in, stage_at, lost, hits, b2.tally if is_instance_valid(b2) else {}, b2.hp if is_instance_valid(b2) else 0.0])
+	print("PLAY skill=%s seed=%d won=%s secs=%.0f falls=%d in_stage=%s stages_at=%s lost=%.0f hits=%s tally=%s left=%.0f" % [skill, number, (lv.stage == "won" or "boss" in lv.camps_broken), _now() - began, falls, fell_in, stage_at, lost, hits, b2.tally if is_instance_valid(b2) else {}, b2.hp if is_instance_valid(b2) else 0.0])
 
 
 func _flat(v: Vector3) -> Vector3:

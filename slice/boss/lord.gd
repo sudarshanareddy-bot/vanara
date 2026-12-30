@@ -582,7 +582,7 @@ func _go_hurl() -> void:
 	blow_i = 0
 	move_name = "hurl"
 	_set_state("hurl")
-	_attack_clip("Boss_Throw")
+	_attack_clip(own_or("Tear_Tree", "Boss_Throw") if move.get("what", "stone") == "timber" else "Boss_Throw")
 
 
 ## What he is about to throw, in his left hand from the moment he tears it out.
@@ -652,7 +652,7 @@ func _on_hurl(dt: float, to: Vector3, _dist: float) -> void:
 		_bear()
 	if blow_i < int(move.shots) and st_t > wind + blow_i * 0.8:
 		if blow_i > 0:
-			play_action("Boss_Throw", 1.05, 0.12)
+			play_action(own_or("Tear_Tree", "Boss_Throw") if move.get("what", "stone") == "timber" else "Boss_Throw", 1.05, 0.12)
 			anim.seek(0.15, true)
 		var h: SliceHero = level.hero
 		_drop(h.position + h.vel * Vector3(1, 0, 1) * 0.6, move.get("what", "stone"), move.radius, move.dmg, 0.9, _load.global_position if _load else position + Vector3(0, tall() * 0.9, 0))
@@ -692,7 +692,7 @@ func _drop(at: Vector3, what: String, r: float, much: float, secs: float, from: 
 	level.add_child(n)
 	var up := at + Vector3(randf_range(-3, 3), 24, randf_range(-3, 3)) if from == Vector3.INF else from
 	n.position = up
-	_things.append({"node": n, "mark": m, "from": up, "to": at, "t": 0.0, "secs": secs, "r": r, "dmg": much, "arc": 0.0 if from == Vector3.INF else 5.0, "arrow": what == "arrow"})
+	_things.append({"node": n, "mark": m, "from": up, "to": at, "t": 0.0, "secs": secs, "r": r, "dmg": much, "arc": 0.0 if from == Vector3.INF else 5.0, "arrow": what == "arrow", "fire": what == "fire"})
 
 
 func _fly_things(dt: float) -> void:
@@ -705,6 +705,8 @@ func _fly_things(dt: float) -> void:
 			q.node.basis = Basis(Quaternion(Vector3.UP, (p - q.node.position).normalized())).scaled(Vector3.ONE * 1.7)
 		elif not q.arrow:
 			q.node.rotate_x(dt * 5.0)
+		if q.fire:
+			SliceDread.comet(level, p, q.node.position + Vector3(0, 0.01, 0), q.r * 0.6)
 		q.node.position = p
 		if k >= 1.0:
 			_things.erase(q)
@@ -712,6 +714,10 @@ func _fly_things(dt: float) -> void:
 			q.node.queue_free()
 			if q.arrow:
 				SliceFx.burst(level, q.to + Vector3(0, 0.1, 0), "dust", Vector3.UP, 0.5)
+			elif q.fire:
+				SliceWonder.fireburst(level, q.to, q.r)
+				level.kick(0.15)
+				level.audio.play_at("ignite", q.to, 0.0, 0.8)
 			else:
 				level.ground_impact(q.to, clampf(q.r * 0.4, 0.5, 1.4))
 			var h: SliceHero = level.hero
@@ -745,28 +751,15 @@ func _on_quake(dt: float, to: Vector3, _dist: float) -> void:
 func _ring_out() -> void:
 	blow_i += 1
 	level.ground_impact(position + forward() * 1.2, 1.4)
-	var m := MeshInstance3D.new()
-	var t := TorusMesh.new()
-	t.inner_radius = 0.9
-	t.outer_radius = 1.0
-	t.rings = 48
-	t.ring_segments = 6
-	m.mesh = t
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.albedo_color = Color(1.0, 0.45, 0.12, 0.85)
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	m.material_override = mat
-	level.add_child(m)
-	m.position = Vector3(position.x, arena.centre.y + 0.3, position.z)
+	var m := SliceDread.quake(level, Vector3(position.x, arena.centre.y, position.z), arena.ring_r * 1.6, SliceStreak.of_boss(plan))
 	_rings.append({"node": m, "r": 1.0, "hit": false, "dmg": move.dmg, "id": move_id})
 
 
 func _run_rings(dt: float) -> void:
 	for q in _rings.duplicate():
+		var was: float = q.r
 		q.r += dt * 11.0
-		q.node.scale = Vector3(q.r, 3.0, q.r)
+		SliceDread.shake(q.node, level, q.r, was)
 		var h: SliceHero = level.hero
 		var far := Vector2(h.position.x - q.node.position.x, h.position.z - q.node.position.z).length()
 		if not q.hit and absf(far - q.r) < 0.7 and h.mover.grounded() and h.position.y - level.height_at(h.position.x, h.position.z) < 0.8:
@@ -807,7 +800,7 @@ func _on_lanes(_dt: float, to: Vector3, dist: float) -> void:
 	for m in marks:
 		var yaw: float = m.get_meta("yaw")
 		var dir := Vector3(sin(yaw), 0, cos(yaw))
-		SliceGodFx.fire_line(level, position, dir, 26.0, move.wide)
+		SliceDread.lane(level, position, dir, 26.0, move.wide, SliceStreak.of_boss(plan), move_id, plan.name)
 		if to.dot(dir) > 0.0 and absf(to.dot(dir.cross(Vector3.UP))) < move.wide * 0.5 + 0.3 and dist < 26.0 and level.hero.position.y - position.y < 1.8:
 			_hit_hero(move.dmg, position)
 	level.kick(0.3)
@@ -845,7 +838,8 @@ func _go_copies() -> void:
 		c.set_meta("copy", true)
 		level.demons.append(c)
 		c.wake()
-		c.died.connect(func(_x): SliceFx.burst(level, c.position + Vector3(0, 1.4, 0), "ash", Vector3.UP, 1.6))
+		c.died.connect(func(_x): SliceDread.false_one(level, c.position, 1.6, SliceStreak.of_boss(plan)))
+		SliceDread.veil(level, p, tall() * 0.8, SliceStreak.of_boss(plan), 0.7)
 		for m in c.meshes:
 			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		for m in SliceActor._all(c, "MeshInstance3D"):
@@ -876,7 +870,7 @@ func _mime(_c: SliceDemon) -> void:
 func _end_copies() -> void:
 	for c in _copies:
 		if is_instance_valid(c) and not c.dead:
-			SliceFx.burst(level, c.position + Vector3(0, 1.4, 0), "ash", Vector3.UP, 1.6)
+			SliceDread.veil(level, c.position, tall() * 0.8, SliceStreak.of_boss(plan), 0.8)
 			level.demons.erase(c)
 			c.queue_free()
 	_copies.clear()
@@ -912,8 +906,8 @@ func _on_pull(dt: float, to: Vector3, dist: float) -> void:
 		var free: bool = _stone_between(h.position)
 		if not free and h.mover.grounded() and h.dodge_t <= 0.0:
 			h.mover.shove(-to.normalized() * float(move.get("force", 4.2)) * dt * (-1.0 if away else 1.0))
-		if fmod(st_t, 0.1) < dt:
-			SliceFx.burst(level, position.lerp(h.position, randf()) + Vector3(0, 0.2, 0), "ash" if not away else "dust", (-to if not away else to).normalized(), 0.6)
+		if fmod(st_t, 0.2) < dt:
+			SliceDread.drag(level, h.position, position, SliceStreak.of_boss(plan), away)
 		if not away and dist < 2.4 and _t2 <= 0.0:
 			_t2 = 1.0
 			_hit_hero(move.dmg, position)
@@ -947,7 +941,9 @@ func _go_summon() -> void:
 	var who: Array = move.who
 	for i in who.size():
 		var a := TAU * i / who.size() + randf()
-		level._spawn(SlicePlan.rakshasa(who[i]), arena.centre + Vector3(cos(a), 0, sin(a)) * arena.ring_r * 0.75, "boss")
+		var there: Vector3 = arena.centre + Vector3(cos(a), 0, sin(a)) * arena.ring_r * 0.75
+		level._spawn(SlicePlan.rakshasa(who[i]), there, "boss")
+		SliceDread.called(level, Vector3(there.x, level.height_at(there.x, there.z), there.z), SliceStreak.of_boss(plan))
 	if move.has("says"):
 		level.hud.toast(move.says)
 

@@ -40,6 +40,11 @@ func run(from: Node, level: SliceLevel) -> void:
 	while turns < 60 and lv.stage == "roam":
 		turns += 1
 		var m := _next()
+		if m == null and lv.plan.boss.has("when") and not "boss" in lv.camps_broken: # a boss in the middle of the level
+			await _boss()
+			if not "boss" in lv.camps_broken:
+				break
+			continue
 		if m == null:
 			break
 		var began := lv.elapsed
@@ -54,7 +59,7 @@ func run(from: Node, level: SliceLevel) -> void:
 			m.entered = true
 			m._finish()
 		await t._frames(20)
-	if not lv.plan.boss.is_empty():
+	if not lv.plan.boss.is_empty() and not lv.plan.boss.has("when"):
 		await _boss()
 	for i in 900:
 		if lv.stage == "won":
@@ -282,6 +287,13 @@ func _do(m: SliceTask) -> void:
 				h.mover.place(h.position)
 				h.mover.pos = h.position
 			await t._frames(20)
+		"solve": # puzzles have robots of their own (well, hill, twin, ...); here only: does the way go on once it is solved?
+			await _go(m._at(m.d.entry if m.d.entry != null else m.d.area), 2.0)
+			for x in lv.extras:
+				if m.id in x.d.opens and not x.on:
+					x.recall({"on": true})
+					x.on = true
+			await t._frames(30)
 		"talk":
 			if m.d.say != "":
 				var g := m.goals()
@@ -643,7 +655,7 @@ func _boss() -> void:
 	if lv.stage != "boss":
 		return
 	var b: SliceBoss = lv.boss
-	var limit := lv.elapsed + 540.0
+	var limit := lv.elapsed + (540.0 if not lv.plan.boss.has("when") else 260.0)
 	var seen := {}
 	var idle := 0.0 # how long he has only stood there or walked
 	var worst := 0.0
@@ -680,7 +692,7 @@ func _boss() -> void:
 		await t._frames(6)
 	_stop()
 	t._check(worst < 9.0, "%s: the boss never stands idle (%.1f s at most)" % [lv.plan.id, worst])
-	t._check(lv.stage == "won", "%s: he can be beaten (%.0f s, stage %d of %d, state %s, moves seen: %s)" % [lv.plan.id, lv.elapsed - limit + 540.0, b.stage + 1 if is_instance_valid(b) else 0,
+	t._check(lv.stage == "won" or "boss" in lv.camps_broken, "%s: he can be beaten (%.0f s, stage %d of %d, state %s, moves seen: %s)" % [lv.plan.id, lv.elapsed - limit + 540.0, b.stage + 1 if is_instance_valid(b) else 0,
 		b.plan.stages.size() if is_instance_valid(b) else 0, b.state if is_instance_valid(b) else "-", ", ".join(seen.keys())])
 
 
@@ -780,7 +792,13 @@ func scene(from: Node, level: SliceLevel) -> void:
 		await _one_scene(what, "", each, first_, draw)
 	for f: String in files:
 		var path := f if f.begins_with("res://") else "res://slice/stories/scenes/%s.json" % f
-		await _one_scene(JSON.parse_string(FileAccess.get_file_as_string(path)), path.get_file().get_basename(), each, first_, draw)
+		var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+		for a in OS.get_cmdline_user_args(): # at=x,z[,turn]: another spot of this level than the scene's own
+			if a.begins_with("at="):
+				var p := a.substr(3).split_floats(",")
+				data.at = [p[0], p[1]]
+				data.turn = p[2] if p.size() > 2 else float(data.get("turn", 0.0))
+		await _one_scene(data, path.get_file().get_basename(), each, first_, draw)
 
 
 ## Of the level only its light is left, and a floor: what matters is the people.
@@ -811,6 +829,7 @@ func _one_scene(what: Dictionary, name_: String, each: int, first_: int, draw: b
 	print("SCENE begins at picture ", Engine.get_process_frames())
 	var due := {}
 	var tries := 0
+	var watch := SliceSceneWatch.new(s, name_) if "watch" in OS.get_cmdline_user_args() else null # what looks wrong only while they move
 	RenderingServer.render_loop_enabled = not draw # between two pictures nothing is drawn: that is most of the time
 	var last_ := 999 # last=<n>: no further than this picture; drawn: sparks and dust too, which need every frame drawn
 	for a in OS.get_cmdline_user_args():
@@ -821,6 +840,8 @@ func _one_scene(what: Dictionary, name_: String, each: int, first_: int, draw: b
 		if "drawn" in OS.get_cmdline_user_args():
 			RenderingServer.render_loop_enabled = draw and s._i >= first_
 		await t.get_tree().process_frame
+		if watch and not ended[0] and is_instance_valid(s) and s._ending < 0.0:
+			watch.see()
 		if ended[0] or not is_instance_valid(s) or s._ending >= 0.0 or not draw or s._i < first_:
 			continue
 		var secs: float = what.shots[s._i].secs
@@ -844,6 +865,8 @@ func _one_scene(what: Dictionary, name_: String, each: int, first_: int, draw: b
 				_small(true)
 				RenderingServer.render_loop_enabled = false
 	RenderingServer.render_loop_enabled = true
+	if watch:
+		watch.tell()
 	if not ended[0] and s._i > last_:
 		s.stop()
 	t._check(ended[0], "%s: the scene comes to its end" % lv.plan.id)

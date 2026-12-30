@@ -330,6 +330,11 @@ func _with_prop(what: String) -> void:
 			_prop = PolyArms.make("drum")
 			model.add_child(_prop)
 			_prop.position = Vector3(0, 0.40, 0.27)
+		"veena": # across the lap, its neck at the left shoulder
+			_prop = SliceStageThings.make("veena")
+			model.add_child(_prop)
+			_prop.position = Vector3(-0.16, 0.36, 0.30)
+			_prop.rotation = Vector3(0, deg_to_rad(12), deg_to_rad(38))
 
 
 ## For some things he needs both hands: then the stick lies beside him.

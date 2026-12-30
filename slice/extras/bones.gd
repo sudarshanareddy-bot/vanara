@@ -107,7 +107,7 @@ func _rib(n: Node3D, at: Vector3, out: Vector3, way: Vector3, tall: float, whole
 func _skull(at: Vector3) -> void:
 	var n := Node3D.new()
 	add_child(n)
-	n.position = at + Vector3(0, 0.35, 0)
+	n.position = at - Vector3(0, 0.75, 0)
 	n.rotation = Vector3(0.10, d.get("skull_turn", 40.0) * PI / 180.0, 0.16)
 	# z, height of its middle, half width, half height, how flat its brow
 	var form := [[-2.7, 1.9, 0.5, 0.6], [-2.3, 2.0, 1.25, 1.15], [-1.5, 2.1, 1.75, 1.35], [-0.6, 2.05, 1.85, 1.4], [0.2, 1.9, 1.55, 1.3], [1.0, 1.65, 1.15, 1.1], [2.0, 1.35, 0.95, 0.9], [3.1, 1.05, 0.85, 0.72], [3.9, 0.85, 0.9, 0.55], [4.4, 0.75, 0.6, 0.35]]

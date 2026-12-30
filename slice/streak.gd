@@ -5,7 +5,7 @@ extends MeshInstance3D
 ##   var s := SliceStreak.behind(weapon, 0.5, 1.2)    from here to there along its shaft
 ##   s.on = true                                      while the blow is under way
 
-const FADE := 0.18
+var fade := 0.18 ## seconds it lasts
 
 var on := false
 var colour := Color(1.1, 0.86, 0.6):
@@ -49,8 +49,8 @@ func _init() -> void:
 
 
 ## Each boss his own colour, all of them hot or sick: never Angada's gold.
-const BOSSES := {"vikata": Color(1.1, 0.30, 0.95), "vikarala": Color(1.35, 0.36, 0.10), "asura": Color(0.62, 0.95, 0.22), "indrajit": Color(0.45, 0.62, 1.5), "guardian": Color(0.75, 0.85, 1.0),
-	"chhayagrahi": Color(0.30, 0.95, 0.80), "shuka": Color(0.45, 1.0, 0.30), "vajra": Color(0.55, 1.05, 1.35), "kumbhakarna": Color(1.3, 0.24, 0.14), "narantaka": Color(1.5, 0.16, 0.30), "mahaparshva": Color(1.4, 0.42, 0.20), "ten-faced": Color(1.5, 0.12, 0.10)}
+const BOSSES := {"vikata": Color(0.46, 0.13, 0.80), "vikarala": Color(1.35, 0.36, 0.10), "asura": Color(0.42, 0.70, 0.10), "indrajit": Color(0.20, 0.36, 1.35), "guardian": Color(0.75, 0.85, 1.0),
+	"chhayagrahi": Color(0.12, 0.60, 0.50), "shuka": Color(0.22, 0.70, 0.12), "vajra": Color(0.28, 0.75, 1.15), "kumbhakarna": Color(1.3, 0.24, 0.14), "narantaka": Color(1.5, 0.16, 0.30), "mahaparshva": Color(1.4, 0.42, 0.20), "ten-faced": Color(1.5, 0.12, 0.10)}
 const DANGER := Color(1.5, 0.28, 0.12) ## every other foe
 
 
@@ -65,21 +65,6 @@ static func of_boss(plan: Dictionary) -> Color:
 ## What every streak is made of: slice/gold_arc.gd, with little light in its heart.
 static func paint(tint := DANGER) -> ShaderMaterial:
 	return SliceGoldArc.paint(0.25, tint)
-
-
-## Wisps of air behind somebody who darts away: three thin lines for as long as they are `on`.
-static func wisps(body: Node3D) -> Array[SliceStreak]:
-	var out: Array[SliceStreak] = []
-	for p in [Vector3(-0.22, 0.45, 0), Vector3(0.24, 0.8, 0), Vector3(-0.1, 1.2, 0)]:
-		var m := Node3D.new()
-		body.add_child(m)
-		m.position = p
-		m.rotation.z = 0.8 # seen from the side and when he goes straight up
-		var s := behind(m, 0.0, 0.10)
-		s.colour = Color(0.86, 0.94, 1.0)
-		s.strength = 0.75
-		out.append(s)
-	return out
 
 
 ## The tail of an arrow or a stone, along +z from where it is: broad at its head, a point at its end.
@@ -121,7 +106,7 @@ func _process(dt: float) -> void:
 	_drawn = true
 	for r in _rows:
 		r[1] += dt
-	while not _rows.is_empty() and _rows[0][1] > FADE:
+	while not _rows.is_empty() and _rows[0][1] > fade:
 		_rows.pop_front()
 	if on and is_instance_valid(_of):
 		var x := _of.global_transform
@@ -135,10 +120,11 @@ func _process(dt: float) -> void:
 	_im.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
 	var was: Array = []
 	for i in n - 1:
-		for k in (9 if i == n - 2 else 8):
-			var f := k / 8.0
+		var steps := clampi(ceili(((_rows[i][0] as Transform3D) * Vector3(0, to, 0)).distance_to((_rows[i + 1][0] as Transform3D) * Vector3(0, to, 0)) / 0.09), 1, 8) # as many as the curve needs
+		for k in (steps + 1 if i == n - 2 else steps):
+			var f := float(k) / steps
 			var x: Transform3D = (_rows[i][0] as Transform3D).interpolate_with(_rows[i + 1][0], f) # round, however few pictures there are
-			var row := [x * Vector3(0, from, 0), x * Vector3(0, to, 0), 1.0 - clampf(lerpf(_rows[i][1], _rows[i + 1][1], f) / FADE, 0.0, 1.0), lerpf(_rows[i][2], _rows[i + 1][2], f)]
+			var row := [x * Vector3(0, from, 0), x * Vector3(0, to, 0), 1.0 - clampf(lerpf(_rows[i][1], _rows[i + 1][1], f) / fade, 0.0, 1.0), lerpf(_rows[i][2], _rows[i + 1][2], f)]
 			row[0] = (row[1] as Vector3).lerp(row[0], 0.35 + 0.65 * row[2]) # it narrows as it dies
 			if not was.is_empty():
 				for v in [[was, 0], [was, 1], [row, 1], [was, 0], [row, 1], [row, 0]]:

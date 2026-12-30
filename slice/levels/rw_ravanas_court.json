@@ -42,7 +42,7 @@
 				"angada": {"at": [1.2, -3.4], "face": [0, 40]},
 				"sugriva": {"look": "king", "at": [-3.0, 0.4], "face": [0, 4]},
 				"vibhishana": {"look": "prince", "tint": "6a86a0", "at": [2.9, 2.6], "face": [0, 4]},
-				"plate": {"look": "thing:plate"},
+				"plate": {"look": "thing:plate_king"},
 				"rock": {"look": "thing:seat_log", "at": [-3.9, 1.7], "face": [-3, 4]}
 			},
 			"shots": [
@@ -1075,7 +1075,7 @@
 				"rama": {"look": "prince", "at": [-1.45, -1.45], "face": [0, 0], "clip": "Sit"},
 				"angada": {"at": [2.0, 3.4], "face": [0, 0]},
 				"sugriva": {"look": "king", "at": [3.8, -2.0], "face": [1.9, 0.6]},
-				"plate": {"look": "thing:plate"},
+				"plate": {"look": "thing:plate_king"},
 				"food": {"look": "thing:plate_open", "hidden": true},
 				"jambavan": {"look": "jambavan", "at": [-4.2, 3.8], "face": [0, 0]},
 				"laghu": {"look": "runner", "at": [-3.0, 4.2], "face": [0, 0]}
