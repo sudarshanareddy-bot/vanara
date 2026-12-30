@@ -271,7 +271,7 @@ func _do(p: Dictionary) -> void:
 	var n: SliceVanara = p.node
 	p.met = true
 	h.input_enabled = false
-	h.velocity = Vector3.ZERO
+	h.mover.vel = Vector3.ZERO
 	match p.d.does:
 		"sweet":
 			h.turn_towards(n.global_position - h.position, 1.0, 30.0)
@@ -285,15 +285,22 @@ func _do(p: Dictionary) -> void:
 			n.play_clip("Tug", 0.3)
 			_busy = {"p": p, "t": 4.2}
 		"dance":
-			_busy = {"p": p, "t": _act(h, ["Dance"], 1.0)}
+			_act(h, ["Dance"], 1.0)
+			h.action_left = 7.2 # twelve beats
+			_busy = {"p": p, "t": 7.2}
 			h.anim.seek(fposmod(_clock, h.anim.current_animation_length), true)
 	_say(p, p.d.get("says", ""), 3.8)
 
 
+## His own way of doing it comes first: the player's body carries only the clips it needs in play, the rest is fetched here.
 func _act(h: SliceHero, clips: Array, speed: float) -> float:
+	if not h.anim.has_animation_library("own"):
+		var file: String = SliceManners.DIR + h.me.who + ".res"
+		h.anim.add_animation_library("own", load(file) if ResourceLoader.exists(file) else AnimationLibrary.new())
 	for c in clips:
-		if h.anim.has_animation(c):
-			return h.play_action(c, speed, 0.25)
+		for n in ["own/" + c, c]:
+			if h.anim.has_animation(n):
+				return h.play_action(n, speed, 0.25)
 	return 1.0
 
 
@@ -389,7 +396,7 @@ func _hold() -> void:
 func _sit_down() -> void:
 	var h := lv.hero
 	h.input_enabled = false
-	h.velocity = Vector3.ZERO
+	h.mover.vel = Vector3.ZERO
 	h.rotation.y = deg_to_rad(float(d.rest.get("yaw", h.rotation_degrees.y)))
 	_act(h, ["Sit_Down"], 1.0)
 	_rests = 0.0
@@ -407,8 +414,8 @@ func _night(dt: float) -> void:
 	var was := _rests
 	_rests += dt
 	var h := lv.hero
-	if h.action == "" and _rests < 8.0 and h.anim.has_animation("Sit"):
-		h.play_action("Sit", 1.0, 0.2)
+	if h.action == "" and _rests < 8.0:
+		_act(h, ["Sit"], 1.0)
 	_dark.color.a = smoothstep(4.5, 7.5, _rests) * (1.0 - smoothstep(9.5, 11.5, _rests))
 	if was < 8.0 and _rests >= 8.0: # it is dark now
 		finish()

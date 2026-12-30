@@ -60,7 +60,7 @@ low += [[x, 50 + s * 5.2] for x in (-12, -17, -22) for s in (-1, 1)] + [[-28.6, 
 # ---- who is there. Evening: from the two sandals until he sits down by the river
 EVE, NIGHT, DAY = ["done:sandals", "!done:river"], ["done:sandals", "!done:river"], ["done:river"]
 people, chats, leads = [], [], []
-MEN, WOMEN = ["citizen1", "citizen2", "citizen3", "worker1"], ["woman1", "woman2", "woman3", "maid1", "maid2"]
+MEN, WOMEN = ["citizen1", "citizen2", "citizen3", "worker1"], ["woman1", "woman2", "woman3"]
 
 
 def who(k):
@@ -81,11 +81,11 @@ for s in (-1, 1):
 one("citizen3", -6.3, -2.4, [0, -1.6], "Drum")
 one("citizen1", -6.0, -0.9, [0, -1.6], "Flute")
 one("woman2", -5.0, -3.4, [0, -1.6], "Clap"); one("elder", -5.2, 0.3, [0, -1.6], "Clap")
-one("maid1", -3.6, -2.6, [-6, -1.6], "Dance", does="dance"); one("citizen2", -3.4, -0.6, [-6, -1.6], "Dance"); one("child_human", -2.7, -1.6, [-6, -1.6], "Dance")
+one("woman2", -3.6, -2.6, [-6, -1.6], "Dance", does="dance"); one("citizen2", -3.4, -0.6, [-6, -1.6], "Dance"); one("child_human", -2.7, -1.6, [-6, -1.6], "Dance")
 one("woman1", 4.0, -1.0, [-6, -1.6], "Clap"); one("child_human", 3.6, -2.1, [-6, -1.6], "Clap")
 # something to eat
 one("woman3", 4.0, -11.4, [0, -12], "Give", holds="dish", does="sweet", name="Woman", says="Take one. Take two, they're small.")
-one("mother", -3.9, 16.2, [0, 16], "Give", holds="dish", does="sweet", name="Old woman", says="Eat, eat. You've come such a long way.")
+one("woman3", -3.9, 16.2, [0, 16], "Give", holds="dish", does="sweet", name="Old woman", says="Eat, eat. You've come such a long way.")
 one("woman1", 7.6, 44.6, [4, 46], "Give", holds="dish", does="sweet", name="Woman", says="These are for whoever brought him home.")
 # children: three light lamps, one has a question
 for x, z in ((-3.2, -20), (3.0, 9), (-3.0, 30), (-15, 46.4)):

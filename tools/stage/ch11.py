@@ -58,7 +58,7 @@ s.shot(8.4, over("rama", "bharata", -1), ("bharata", "They wanted me to be king.
 s.shot(5.0, two("rama", "bharata", 1, up=-0.35), None, {"bharata": {"walk": (0, -0.95), "speed": 0.8, "then": "Hold", "face": "rama"}},
        [(1.4, "bharata", {"clip": "Feet_Down"}), (3.6, "left", {"in_hands": None, "from": [0.13, 0, -0.17], "face": [0.13, -9]}), (4.1, "right", {"in_hands": None, "from": [-0.13, 0, -0.17], "face": [-0.13, -9]})])
 s.shot(6.4, raw([1.1, 0.5, -1.0], [0, 0.22, 0.0]), None, {"rama": {"clip": "Step_In"}, "bharata": {"clip": "Knees_Low", "blend": 0}, "left": {"from": [0.13, 0, -0.17]}, "right": {"from": [-0.13, 0, -0.17]}}, fov=38)
-s.shot(3.6, two("rama", "bharata", 1), None, {"rama": {"clip": "Lift"}, "bharata": {"clip": "Knees"}}, [(1.4, "bharata", {"clip": "Knees_Up"})])
+s.shot(3.6, raw([-0.75, 1.95, 1.75], [0, 1.25, -0.9]), None, {"rama": {"clip": "Lift"}, "bharata": {"clip": "Knees"}}, [(1.4, "bharata", {"clip": "Knees_Up"})])
 s.shot(6.6, over("rama", "bharata", -1), ("bharata", "It's all still there. I've only looked after it. You can have it back now."), {"bharata": {"clip": "Talk_1"}, "rama": {"clip": "Idle"}})
 s.shot(5.6, two("rama", "bharata", 1, 2.6), None, {"rama": {"clip": "Shoulders_Out", "hands": "shoulders:bharata"}, "bharata": {"clip": "Idle"}})
 s.shot(4.8, over("angada", "sugriva", 1), ("angada", "What is it, uncle?"), {"sugriva": {"clip": "Bow_Head"}, "angada": {"face": "sugriva", "clip": "Talk_1"}, "rama": {"hands": {}, "clip": "Shoulders_Back"}})
@@ -80,7 +80,7 @@ s.shot(8.8, two("rama", "angada", 1), None, {"rama": {"clip": "Garland_Off"}, "a
        (6.3, "loop", {"show": False}), (6.3, "worn", {"show": True, "worn": ["angada", CHEST, 0, 0.21, 0]})])
 s.shot(8.8, over("angada", "rama", 1), ("rama", "But I know somebody who has cooked your dinner every evening for a year. He is standing over there, and he does not dare to ask you if you are coming."), {"rama": {"clip": "Talk_3"}})
 s.shot(4.6, on("sugriva", 40, 3.2), None, {"sugriva": {"clip": "Strap"}, "angada": {"face": "sugriva"}})
-s.shot(5.6, raw([-3.5, 1.35, 0.7], [0, 0.98, 0.3], to=[-3.3, 1.35, 0.7]), None, {"angada": {"face": "rama", "clip": "Feet_Down"}, "rama": {"clip": "Idle"}})
+s.shot(5.6, raw([-4.4, 1.6, -2.6], [0, 1.02, 0.4], to=[-4.2, 1.6, -2.45]), None, {"angada": {"face": "rama", "clip": "Feet_Down"}, "rama": {"clip": "Idle"}})
 s.shot(8.4, raw([1.1, 1.8, -9.6], [0, 1.5, 0.0], to=[1.0, 1.8, -9.9]), None, {"angada": {"at": (0, -0.6), "blend": 0, "walk": (0, -6.8), "speed": 1.35}}, [(5.5, "angada", {"face": (6, -6.6)}), (6.1, "angada", {"face": "rama"})], fov=36)
 s.shot(7.0, raw([2.2, 2.0, -33.5], [0.2, 2.6, 0.0], to=[2.2, 2.2, -36.0]), None, {"angada": {"at": (0.4, -26), "walk": (0.4, -30), "speed": 1.2, "then": "Idle", "blend": 0}, "sugriva": {"at": (-1.0, -30), "face": (-1, -60), "clip": "Idle"}, "hanuman": {"at": (2.4, -31), "face": (2.4, -60)}, "chapala": {"at": (-2.0, -31), "face": (-2, -60)}, "jambavan": {"at": (-2.8, -28), "face": (-3, -60)}, "laghu_lame": {"at": (1.5, -29), "face": (1.5, -60)},
         "p1": {"show": False}, "p2": {"show": False}, "p3": {"show": False}}, [(4.0, "angada", {"face": (9, -30)}), (4.6, "angada", {"face": "rama"})], fov=30)

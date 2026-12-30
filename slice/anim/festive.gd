@@ -15,7 +15,7 @@ extends RefCounted
 const BEAT := 0.6
 const MUSIC := ["Light_Low", "Light_Sill", "Clap", "Dance", "Flute", "Drum", "Bench_Taste", "Bench_Pass", "Bench_Shell", "Rail"]
 const TABLE := ["Light_Low", "Light_Sill", "Clap", "Bench_Taste", "Bench_Pass", "Rail"]
-const WHO := {"young": MUSIC, "young_2": MUSIC, "elder": MUSIC, "guard": ["Clap", "Light_Sill", "Rail"],
+const WHO := {"angada": ["Clap", "Dance"], "young": MUSIC, "young_2": MUSIC, "elder": MUSIC, "guard": ["Clap", "Light_Sill", "Rail"],
 	"woman": ["Light_Low", "Light_Sill", "Clap", "Dance", "Bench_Taste", "Bench_Pass", "Bench_Shell", "Rail"], "woman_2": ["Light_Low", "Light_Sill", "Clap", "Dance", "Bench_Taste", "Bench_Pass", "Bench_Shell", "Rail"],
 	"child": ["Light_Low", "Clap", "Dance", "Look_Up", "Tug", "Listen", "Bench_Taste", "Borne"],
 	"chapala": TABLE + ["Dance"], "laghu": TABLE + ["Dance", "Borne"], "laghu_lame": TABLE + ["Borne"], "dadhimukha": TABLE, "nila": TABLE, "nala": TABLE + ["Dance"], "mainda": TABLE + ["Dance"], "dvivida": TABLE + ["Dance"], "sushena": TABLE, "gandhamadana": TABLE}
