@@ -329,6 +329,16 @@ static func swings(p: Dictionary, s := {}) -> Dictionary:
 	return c
 
 
+## The lookout: the torch held up and away from his eyes, the head back, from one treetop to the next.
+static func looks_up(p: Dictionary) -> Dictionary:
+	var up := over(p, {"lh": [0.42, 0.10, 0.34], "le": [0.9, -0.6, 0.0], "la": [0.25, 0.25, 0.95, -1.0, 0.0, 0.2, 0.9], "op": [0.0, 0.0], "cr": [0, -10, 0], "look": [0, -26]})
+	return still(up, 5.6, [
+		[1.2, {"look": [18, -30], "cr": [6, -11, 0], "lh": [0.46, 0.14, 0.32]}],
+		[2.2, {"look": [22, -20], "cr": [8, -8, 0], "lh": [0.47, 0.13, 0.32]}],
+		[3.4, {"look": [-14, -24], "cr": [-6, -10, 0], "lh": [0.36, 0.12, 0.38]}],
+		[4.4, {"look": [-22, -34], "cr": [-8, -13, 0], "lh": [0.34, 0.17, 0.38]}]])
+
+
 ## Beaten: down on one knee, the weapon under his fist to hold him, the head hanging. slice/boss/boss.gd keeps him there from 1.6 on.
 static func kneels(p: Dictionary, other := {}) -> Dictionary:
 	var a := whole(p)

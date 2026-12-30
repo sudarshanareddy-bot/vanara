@@ -1109,7 +1109,11 @@ func play_clip(key: String, blend := 0.2, speed_ := 1.0) -> void:
 
 
 func _stands_as() -> String:
-	return "Idle" if state in AT_EASE else "Own_Ready"
+	if ward_on and anim.has_animation("Ward_Hold"):
+		return "Ward_Hold"
+	if state in AT_EASE:
+		return "Lookout_Idle" if lookout and anim.has_animation("Lookout_Idle") else "Idle"
+	return "Own_Ready"
 
 
 ## A movement made for one moment of one of them, or what the others do there.
@@ -1119,7 +1123,7 @@ func own_or(his: String, common: String) -> String:
 
 ## Now and then, on guard, he does something of his own.
 func _pass_the_time(dt: float) -> void:
-	if manner == "" or action != "":
+	if manner == "" or action != "" or lookout:
 		return
 	_ease_t -= dt
 	if _ease_t <= 0.0:

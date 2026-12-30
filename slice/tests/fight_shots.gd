@@ -174,7 +174,10 @@ func _ranks() -> void:
 		if a.begins_with("who="):
 			who = Array(a.substr(4).split(","))
 	for k in who:
+		folder = "rank_" + k
+		DirAccess.make_dir_recursive_absolute("res://shots/moves/" + folder)
 		await _spot()
+		n = 0
 		seed(5)
 		h.max_hp = 500.0
 		h.hp = 500.0

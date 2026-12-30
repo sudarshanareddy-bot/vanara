@@ -34,6 +34,8 @@ func _ready() -> void:
 		for i in 2:
 			if arms[i] != "":
 				PolyDemon.give(a.skel, arms[i], ["R", "L"][i])
+		if o.has("torch"): # something in the left hand, as the lookout has
+			PolyDemon.give(a.skel, "gada", "L")
 		if o.has("old"):
 			PolyStance.take(a.skel, "brute" if arms[0] == "club" else "lord", a.anim)
 		them.append(a)
