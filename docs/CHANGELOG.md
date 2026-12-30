@@ -29,7 +29,7 @@ Reddy, 30 Dec, playing First Feel 3: "the night needs to be much darker and ther
 
 ## Calm camera (30 Dec, after First Feel 3; not in a build yet)
 - Reddy: the camera was nauseating. Every flight of the picture is now paced by its size and eased; big turns and far shots are a short cut through black; no shake on ordinary blows; setting "Calm camera" (on). The Hall of Two Doors keeps one direction on road and courts (9 turns became 1). Rules: MAKING-LEVELS.md "A calm camera"; check `camera:<level id>`; `tools/camera_plan.py`.
-- Mended: a side-view stage dragged Angada back when he was set down elsewhere while the picture closed (`views.gd hold`). My choice: in The Hall of Two Doors the gates and the second and third bar of the great door are told by words and sound; only the first bar is shown. About 10 black cuts became 4.
+- Mended: a side-view stage dragged Angada back when he was set down elsewhere while the picture closed (`views.gd hold`). My choice: in The Hall of Two Doors the gates and the bars of the great door are told by words and sound. About 10 black cuts became 2. A boss's great moment cuts and never swings; Angada never leaves the picture; the hall beside the road moved to the other side, where its roof hides nobody.
 
 ## After 0.54.0: stone legs and whole crowns (branch `claude/project-thread-syscd7`, on muyp7r 37c692e)
 - The curse on The Forbidden Hill (`slice/extras/stone_feet.gd`): the stone on his legs was a light grey that came out white, like cloth. Now grey-brown rock in pieces with dark cracks, a little moss and a jagged edge; it leaves piece by piece with falling shards. Colours in that shader are linear: keep them dark. The pattern is measured from him and turned with him ("here", "turn").

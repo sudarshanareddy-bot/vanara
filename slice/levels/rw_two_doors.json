@@ -202,7 +202,7 @@
 		["lion_seated", 5.5, 32, 3.14, 1.0],
 		["pillar_yali", -7, 100, 0, 1.0],
 		["pillar_yali", 7, 100, 0, 1.0],
-		["mandapa", 14, 22, -1.57, 0.9]
+		["mandapa", -19, 14, 1.57, 0.9]
 	],
 	"animals": [
 		{"kind": "blackbuck", "at": [17.6, 29.7]},
@@ -237,8 +237,8 @@
 	"views": [
 		{
 			"look": "behind",
-			"at": [0, 58],
-			"half": [15, 56],
+			"at": [2, 58],
+			"half": [17, 56],
 			"yaw": 45,
 			"line": false,
 			"cut": false,

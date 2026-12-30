@@ -33,6 +33,7 @@ const TURN := 28.0 ## degrees a second it turns on average (half as much again a
 const TILT := 20.0 ## tilts,
 const ZOOM := 0.45 ## and comes nearer or goes back (as a logarithm: 0.69 is twice as near)
 const BIG := 100.0 ## a turn of more degrees is not flown with "Calm camera" on: the picture closes and opens again
+const KEEP := 0.8 ## of half the picture: no farther from its middle he ever is in an area, nor while it flies
 const DIP := 0.22 ## seconds it takes to close
 
 static var calm := true ## the player's wish (settings, Comfort): slower flights, no shake, no leaning in
@@ -394,8 +395,36 @@ func lean(cam: Camera3D, dt: float) -> void:
 	cam.global_transform = _stand(_between(usual, _orb, k))
 	cam.global_position += lv._kick * k * 0.5
 	cam.fov = lerpf(40.0, FOV, k)
+	var most := KEEP # on the way out of a court or onto the road he comes to the middle again soon: he must see where he runs
+	if now.is_empty():
+		most = lerpf(0.15, KEEP, k)
+	elif now.follow and _fly < 1.0:
+		most = lerpf(KEEP, 0.15, smoothstep(0.0, 1.0, _fly))
+	_keep(cam, most)
 	cam.near = lerpf(0.5, _near, smoothstep(0.8, 1.0, _k)) # both ways: a cut-away wall must not flash back
 	RenderingServer.global_shader_parameter_set("hero_room", 1.9)
+
+
+## The picture never leaves him behind, whether it flies or an area still holds it: it slides along with him, without turning, so that he stays
+## inside its middle part.
+func _keep(cam: Camera3D, most := KEEP) -> void:
+	var p := cam.global_transform.affine_inverse() * (lv.hero.global_position + Vector3.UP)
+	if p.z > -1.0:
+		return
+	var tall := -p.z * tan(deg_to_rad(cam.fov) * 0.5)
+	var wide := tall * 16.0 / 9.0
+	cam.global_position += cam.global_basis.x * (p.x - clampf(p.x, -wide * most, wide * most)) + cam.global_basis.y * (p.y - clampf(p.y, -tall * most * 0.8, tall * most))
+	cam.global_position.y = maxf(cam.global_position.y, lv.height_at(cam.global_position.x, cam.global_position.z) + 1.5)
+
+
+## The picture is closed just now (a shot is over): what still flies has arrived when it opens.
+func settle() -> void:
+	_fresh = 9.0
+	_fly = 1.0
+	if _pick().is_empty():
+		now = {}
+	if _k > 0.0:
+		_k = 0.001 if now.is_empty() else 1.0
 
 
 ## At once, without a flight: after a fall, or when he is put somewhere.

@@ -193,6 +193,6 @@ func film(cam: Camera3D, t: float) -> void:
 	var look_from := home if on == "angada" else from
 	var look := at(s.at, look_from).lerp(at(s.get("till", s.at), look_from), k)
 	var view := Transform3D(Basis(), eye).looking_at(look)
-	var blend := smoothstep(arena.intro_len - 0.75, arena.intro_len, t)
+	var blend := smoothstep(arena.intro_len - (1.6 if SliceViews.calm else 0.75), arena.intro_len, t)
 	cam.global_transform = view.interpolate_with(back, blend)
 	cam.fov = lerpf(lerpf(s.get("fov", 46.0), s.get("zoom", s.get("fov", 46.0)), k), 40.0, blend)
