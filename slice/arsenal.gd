@@ -89,6 +89,13 @@ func free_hands(yes: bool) -> void:
 		_arrange()
 
 
+var laid_aside := false: ## he came without weapons
+	set(yes):
+		if yes != laid_aside:
+			laid_aside = yes
+			_arrange()
+
+
 var _laid: Node3D ## the weapon he laid beside him
 
 
@@ -122,6 +129,9 @@ func _arrange() -> void:
 	for n in models:
 		var m: Node3D = models[n]
 		if is_instance_valid(_laid):
+			m.visible = false
+			continue
+		if laid_aside:
 			m.visible = false
 			continue
 		var in_fist: bool = n == held and not _hands_free

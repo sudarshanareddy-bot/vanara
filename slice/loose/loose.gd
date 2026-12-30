@@ -273,6 +273,8 @@ func pace() -> float:
 		return 1.0
 	if _lift_t < 1.0 or _throw_t >= 0.0:
 		return 0.12
+	if held.kind == "cargo" and lv.solemn(): # nobody runs to a pyre
+		return minf(held.d.pace, 0.36)
 	return held.d.pace
 
 

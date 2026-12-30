@@ -29,6 +29,11 @@ var action := "" ## one-shot clip currently playing (attack, hit, roll, death)
 var action_left := 0.0
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_READY:
+		add_to_group("bodies") # SliceDrawn sets their soles on the ground
+
+
 func load_model(path: String, scale_v: float) -> void:
 	model = (load(path) as PackedScene).instantiate()
 	if path == AnimLib.BASE:

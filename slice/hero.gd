@@ -332,6 +332,7 @@ func _hands_free(yes: bool) -> void:
 		return
 	if yes and weapon == "tree":
 		drop_palm()
+	arsenal.laid_aside = level.solemn()
 	arsenal.free_hands(yes)
 
 
@@ -781,6 +782,8 @@ func _animate(move: Vector3, dt: float) -> void:
 				var pace: float = SPEED / 3.6 * move.length() * SliceMoves.KIT[weapon].speed
 				if tread and tread.depth > 0.4 and level.loose.held == null:
 					play_clip("Wade", 0.22, clampf(vel.length() / 1.7, 0.7, 1.9))
+				elif level.loose.held and level.solemn():
+					play_clip("walk", 0.3, clampf(vel.length() / 1.4, 0.7, 1.5))
 				elif level.loose.held:
 					play_clip("run", 0.15, pace * maxf(level.loose.pace(), 0.35))
 				elif weapon in ["spear", "tree", "hammer"]:

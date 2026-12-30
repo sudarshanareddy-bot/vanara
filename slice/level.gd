@@ -2153,6 +2153,11 @@ func back_to_light() -> void:
 	snap_camera()
 
 
+## A day of mourning: no enemies, no weapons, no hurry.
+func solemn() -> bool:
+	return plan.peace() and plan.d.ending.get("quiet", false)
+
+
 ## Does the use button already mean something else here? Whatever wrote a hint
 ## that is neither his own nor a trap's comes first.
 func busy_hands(p: Vector3) -> bool:
@@ -2549,6 +2554,9 @@ func _tick_camera(dt: float) -> void:
 		var mp := deg_to_rad(lerpf(cam_pitch, 20.0, mouth_view))
 		var mf := cam_dist + 2.0 * mouth_view
 		_cam_pos = _cam_focus + Vector3(-0.7071 * cos(mp), 0, -0.7071 * cos(mp)) * mf + Vector3(0, mf * sin(mp), 0)
+	if mouth_view <= 0.0: # never inside a hill: there he sees torn slivers of rock and holes between them
+		for o in [Vector2.ZERO, Vector2(1, 1), Vector2(-1, -1)]:
+			_cam_pos.y = maxf(_cam_pos.y, height_at(_cam_pos.x + o.x, _cam_pos.z + o.y) + 1.2)
 	cam.global_position = _cam_pos + _kick
 	cam.look_at(_cam_focus + _kick + Vector3(0, 1.0 + wide * SliceLookouts.LIFT + mouth_view * 1.6, 0))
 	# the leaves open wider where he stands on a bough or hangs from it
@@ -2818,6 +2826,7 @@ func _spawn(kind: String, p: Vector3, g: String, wake_now := true, who: SliceDem
 		progress.placed[d.get_meta("post")] = true
 	demons.append(d)
 	d.visible = false
+	SliceWeather.moonlit(d)
 	if wake_now:
 		get_tree().create_timer(randf_range(0.0, 0.7)).timeout.connect(func():
 			if is_instance_valid(d):
