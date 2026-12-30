@@ -45,8 +45,10 @@ func _gather(q: Variant) -> void:
 					_alike[q.who] = v
 			elif k == "cast" and v is Dictionary:
 				for id in v:
-					if v[id] is Dictionary and v[id].get("look", "") in ["", id] and SliceVanara.LOOKS.has(id): # in a scene he wears the body of his own name
-						_bodies["rama_king" if id == "rama" and v[id].get("crown", false) else id] = [id, v[id].get("tint", "ffffff")]
+					if v[id] is Dictionary and SliceVanara.LOOKS.has(v[id].get("look", id)): # in a scene he wears the body of his own name (scene.gd _enter)
+						var who: String = v[id].get("who", "rama_king" if id == "rama" and v[id].get("crown", false) else id)
+						if not SliceCharacters.of(who).is_empty():
+							_bodies[who] = [v[id].get("look", id), v[id].get("tint", "ffffff")]
 					if not v[id].has("look") and id != "angada":
 						_looks[id] = v[id].get("tint", "ffffff")
 			_gather(v)
