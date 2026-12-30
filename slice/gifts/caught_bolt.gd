@@ -8,6 +8,7 @@ const HIT := 85.0
 
 var lv: SliceLevel
 var left := 0.0 ## seconds it still stays
+var glows := 0.0 ## seconds it only shines: Indra's gift on the way to the cave
 var _light: OmniLight3D
 var _next := 0.0
 var _hum := 0.0
@@ -66,19 +67,21 @@ func strikes(d: SliceDemon) -> void:
 
 func clear() -> void:
 	left = 0.0
+	glows = 0.0
 
 
 func tick(dt: float) -> void:
 	var h := lv.hero
 	left = maxf(0.0, left - dt)
-	visible = left > 0.0
-	if left <= 0.0:
+	glows = maxf(0.0, glows - dt)
+	visible = left > 0.0 or glows > 0.0
+	if not visible:
 		_light.light_energy = 0.0
 		return
 	var end := h.arsenal.hot_end()
 	global_position = end
-	var low := clampf(left / 4.0, 0.0, 1.0) # in its last seconds it flickers
-	var flick := 0.75 + 0.25 * sin(left * 43.0) * sin(left * 17.0)
+	var low := clampf(maxf(left, glows * 8.0) / 4.0, 0.0, 1.0) # in its last seconds it flickers
+	var flick := 0.75 + 0.25 * sin(lv.elapsed * 43.0) * sin(lv.elapsed * 17.0)
 	_light.light_energy = (4.5 if low >= 1.0 else 4.5 * (0.35 + 0.65 * absf(sin(left * 6.0)))) * flick
 	_next -= dt
 	if _next <= 0.0:
@@ -94,7 +97,7 @@ func tick(dt: float) -> void:
 		_hum = 1.1
 		lv.audio.play_at("ward", end, -10.0, 1.7)
 	var g := lv.gifts as SlicePowers
-	if g and g.in_water(h.position) and h.mover.state in ["ground", "swim"]:
+	if left > 0.0 and g and g.in_water(h.position) and h.mover.state in ["ground", "swim"]:
 		_quench(g)
 
 

@@ -79,6 +79,7 @@ var _last_facing := 0.0
 var mover: SliceMover
 var parry := SliceParry.new(self) ## turns a blow aside (parry.gd)
 var _dive_streak := 0.0 ## how long the streak of a leaping strike still hangs in the air once he is down
+var reined := 1.0 ## what holds him back in this one frame: deep channels, a walk he may not hurry (extras set it anew each time)
 var land_lock := 0.0 ## a heavy landing roots him for a moment
 var shadow: MeshInstance3D ## shows where he will come down
 
@@ -404,7 +405,8 @@ func tick(dt: float) -> void:
 		if gather.is_empty() and (move.length() > 0.4 or attacking() or dodge_t > 0.0):
 			PolyStance.rise(skel)
 		move = Vector3.ZERO
-	var want: Vector3 = move * SPEED * (SliceMoves.KIT[weapon].speed as float) * (SNEAK if crouching else 1.0) * (1.18 if level.bag.swift > 0.0 else 1.0) * level.loose.pace()
+	var want: Vector3 = move * SPEED * (SliceMoves.KIT[weapon].speed as float) * (SNEAK if crouching else 1.0) * (1.18 if level.bag.swift > 0.0 else 1.0) * level.loose.pace() * reined
+	reined = 1.0
 	if dodge_t > 0.0:
 		dodge_t -= dt
 		want = dodge_dir * (14.0 * maxf(dodge_t, 0.0) / 0.45 + 5.0)
