@@ -34,7 +34,7 @@ var _passes := 0
 var _shied := 0
 var _spike: Array = [] ## where they will come up
 var _standing: Array = [] ## {node, box, t}
-var _strip: MeshInstance3D ## Angada's shadow while she reaches for it
+var _strip: SliceShadowHand ## Angada's shadow while she reaches for it
 var _light := 0.0
 var _shots := 0
 var _calm := 0.0
@@ -342,7 +342,7 @@ func _sinks_in(q: Dictionary, words: String, why: String) -> void:
 func _lightning_through(q: Dictionary) -> void:
 	if state in ["exposed", "turn", "stunned", "held", "emerge"]:
 		return
-	SliceBits.of(level).wave(q.at + Vector3(0, 0.15, 0), q.r * 1.2, Color(1.2, 1.6, 2.6), 0.5, true, 0.9)
+	SliceWonder.crackle(level, q.at + Vector3(0, 0.15, 0), q.r * 1.2, 9)
 	level.hud.toast("The water carries the lightning into him! Strike!")
 	if not guard.is_empty():
 		broken = maxf(broken, 6.0)
@@ -476,17 +476,7 @@ func _go_seize() -> void:
 	action_left = 9.0
 	level.audio.play_at("roar", position, -4.0, 0.55)
 	level.hud.toast(move.get("says", "She reaches for your shadow! Keep a fire between you and her"))
-	_strip = MeshInstance3D.new()
-	var q := QuadMesh.new()
-	q.size = Vector2(0.9, 1.0)
-	q.orientation = PlaneMesh.FACE_Y
-	_strip.mesh = q
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.albedo_color = Color(0.01, 0.01, 0.03, 0.78)
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	_strip.material_override = mat
+	_strip = SliceShadowHand.new()
 	level.add_child(_strip)
 
 
@@ -497,9 +487,7 @@ func _on_seize(dt: float, to: Vector3, dist: float) -> void:
 	var way := _shadow_way(to) # to runs from her to him, so -to is her side
 	var towards := way.angle_to(-to) < deg_to_rad(75.0)
 	var long := clampf(st_t / wind, 0.15, 1.0) * (minf(dist, 9.0) if towards else 5.0)
-	var mid := h.position + way * long * 0.5
-	_strip.global_transform = Transform3D(Basis(Vector3.UP, atan2(way.x, way.z)).scaled(Vector3(1, 1, long)), Vector3(mid.x, level.height_at(mid.x, mid.z) + 0.1, mid.z))
-	(_strip.material_override as StandardMaterial3D).albedo_color = Color(0.01, 0.01, 0.03, 0.78) if towards else Color(0.25, 0.12, 0.02, 0.5)
+	_strip.reach(level, h.position, way, long, towards, SliceStreak.of_boss(plan))
 	if st_t < wind:
 		return
 	if st_t > wind + move.get("last", 3.6):
@@ -935,7 +923,7 @@ func _bang(at: Vector3) -> void:
 	tw.tween_method(m.fill, 0.0, 1.0, 0.75)
 	tw.tween_callback(func() -> void:
 		m.fade()
-		SliceBits.of(level).throw("shard", 40, at + Vector3(0, 0.8, 0), {"spread": 90.0, "speed": [4.0, 9.0], "fall": 12.0, "life": [0.5, 1.0], "size": [0.08, 0.2], "spin": 3.0, "colours": [Color(1.7, 1.2, 0.3), Color(1.3, 0.8, 0.16)]})
+		SliceDread.false_one(level, at, r, SliceStreak.of_boss(plan).lerp(Color(1.5, 1.05, 0.35), 0.6))
 		level.audio.play_at("bell", at, 2.0, 1.6)
 		if not dead and _flat_far(level.hero.position, at) < r and level.hero.position.y - at.y < 1.5 and level.hero.take_hit(much, at) and tally.has("copies"):
 			tally.copies[1] += 1)
