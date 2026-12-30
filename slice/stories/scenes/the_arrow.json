@@ -1,5 +1,5 @@
 {
-	"about": "Chapter 1, The Forbidden Hill, 'The arrow'. Same clearing as the_golden_bundle. The scene brings the bones [-1.6, -2.6], the seven sala trees in a line towards -z from [4.5, -9] to [4.5, -33] (hide the level's own, or leave these out of the cast and give the place of yours), and Angada's rock [0.4, 5.2]. A hillside behind the trees is wanted.",
+	"about": "Chapter 1, The Forbidden Hill, 'The arrow'. Same clearing as golden_bundle. The scene brings the bones [-1.6, -2.6], the seven sala trees in a line towards -z from [4.5, -9] to [4.5, -33] (hide the level's own, or leave these out of the cast and give the place of yours), and Angada's rock [0.4, 5.2]. A hillside behind the trees is wanted.",
 	"at": [0, 0], "turn": 0,
 	"cast": {
 		"hide": {"look": "thing:hiding_rock", "at": [0.4, 5.2]},
