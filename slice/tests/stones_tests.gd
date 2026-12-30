@@ -4,9 +4,9 @@ extends "res://slice/tests/ocean_tests.gd"
 
 const WAY := {">": Vector2i(1, 0), "<": Vector2i(-1, 0), "v": Vector2i(0, 1), "^": Vector2i(0, -1)}
 const SOLVED := { # where it lies, and which way it is pushed
-	"first_days": [[2, 1, ">"], [0, 1, ">"], [6, 1, "v"], [6, 2, "<"], [7, 1, "<"], [6, 1, "v"], [6, 2, "<"]],
-	"torn": [[2, 1, ">"], [2, 2, "v"], [2, 3, ">"], [6, 2, "^"], [6, 1, "<"], [7, 2, "<"], [1, 3, ">"], [1, 1, "v"], [1, 3, ">"]],
-	"last_gap": [[6, 1, "<"], [7, 1, "<"], [7, 2, "^"], [7, 1, "<"], [1, 2, ">"], [0, 3, ">"], [2, 3, "^"], [2, 2, ">"], [6, 3, "<"], [7, 3, "<"], [0, 2, ">"]]}
+	"first_days_x": [[2, 1, ">"], [0, 1, ">"], [6, 1, "v"], [6, 2, "<"], [7, 1, "<"], [6, 1, "v"], [6, 2, "<"]],
+	"torn_x": [[2, 1, ">"], [2, 2, "v"], [2, 3, ">"], [6, 2, "^"], [6, 1, "<"], [7, 2, "<"], [1, 3, ">"], [1, 1, "v"], [1, 3, ">"]],
+	"last_gap_x": [[6, 1, "<"], [7, 1, "<"], [7, 2, "^"], [7, 1, "<"], [1, 2, ">"], [0, 3, ">"], [2, 3, "^"], [2, 2, ">"], [6, 3, "<"], [7, 3, "<"], [0, 2, ">"]]}
 
 
 func run(from: Node, level: SliceLevel) -> void:
@@ -72,12 +72,12 @@ func _stretch(id: String) -> void:
 		await snap(id, 1.0)
 	t._check(s.stones.all(func(o): return not o.laid and o.cell == o.home), "%s: every stone at home" % id)
 	var todo: Array = SOLVED[id]
-	if id == "last_gap": # the last stone too early: it goes home again
+	if id == "last_gap_x": # the last stone too early: it goes home again
 		await _push(s, todo[-1], false)
 		t._check(s.stones.all(func(o): return not o.laid and o.cell == o.home), "%s: too early, it comes back" % id)
 	for i in todo.size():
 		await _push(s, todo[i])
-		if i == 0 and id == "first_days": # a heavy blow, and it is loose; the save keeps what lies
+		if i == 0 and id == "first_days_x": # a heavy blow, and it is loose; the save keeps what lies
 			var m: Dictionary = JSON.parse_string(JSON.stringify(s.memory()))
 			s.struck(h, {"dmg": 30.0})
 			await _secs(3.5)
@@ -85,13 +85,13 @@ func _stretch(id: String) -> void:
 			s.recall(m)
 			t._check(s.stones.filter(func(o): return o.laid).size() == 1, "%s: the save lays it again" % id)
 	t._check(s.on, "%s: closed in %d pushes" % [id, s.pushes])
-	if id == "last_gap":
+	if id == "last_gap_x":
 		t._check(not s.loose.is_empty(), "the last one rocks")
 		s.d.still = []
 		s.steady()
 		t._check(s.loose.is_empty(), "and lies still with the sand")
 	for z in range(int(s.d.at[1]), int(s.d.at[1]) + (s.rows.size() - 1) * 4, 1): # one can walk over it
-		var x: float = {"first_days": 0.0, "torn": 3.4, "last_gap": 0.0}[id]
+		var x: float = {"first_days_x": 0.0, "torn_x": 3.4, "last_gap_x": 0.0}[id]
 		var y: float = lv.world.floor_at(Vector3(x, 1.0, minf(z, s.d.at[1] + (s.rows.size() - 1) * 3.4)), 0.0, false).y - SliceCountry.WATER
 		if y < 0.3:
 			t._check(false, "%s: a hole at z %d (%.1f)" % [id, z, y])

@@ -31,13 +31,13 @@ C = ["SSSSSSSSS", "#.#BBB11.", "42.BBB#1.", "2..#BB13.", "SSSSSSSSS"]
 L.extra("shoals", "banks", list=[[0, 87, 25, 14.5, 1.0], [0, 121, 22, 9.5, 1.0], [0, 147, 17, 6.5, 0.9]])
 L.extra("ocean", "sea", floats=[{"id": "w1", "kind": "wreck", "at": [-30, 104], "yaw": 30, "size": [3.4, 2.8, 9.0]}, {"id": "sh1", "kind": "shell", "at": [27, 71], "yaw": 60}])
 GRIDS = [("first_days", (0, 64), A), ("torn", (0, 100), B), ("last_gap", (0, 128), C)]
-L.extra("stones", "first_days", GRIDS[0][1], map=A, when=["done:first_stone"], opens=["first_days"])
-L.extra("stones", "torn", GRIDS[1][1], map=B, built=True, breaks=["entered:raid2"], when=["done:raid2"], opens=["torn"])
-L.extra("stones", "last_gap", GRIDS[2][1], map=C, when=["done:torn"], still=["said:sand"], opens=["last_gap"])
+L.extra("stones", "first_days_x", GRIDS[0][1], map=A, when=["done:first_stone"], opens=["first_days"])
+L.extra("stones", "torn_x", GRIDS[1][1], map=B, built=True, breaks=["entered:raid2"], when=["done:raid2"], opens=["torn"])
+L.extra("stones", "last_gap_x", GRIDS[2][1], map=C, when=["done:torn"], still=["said:sand"], opens=["last_gap"])
 for id, (x, z), m in GRIDS:
     d = (len(m) - 1) * 3.4
     L.view("above", (x, z + d / 2), (17, d / 2 + 3.0), yaw=0, shows=36, tilt=56, cut=False, line=False, secs=1.4)
-L.extra("long_road", "road", **{"from": 150.5}, to=302, x=0, half=5.0, when=["said:rain"], opens=["road"],
+L.extra("long_road", "road_x", **{"from": 150.5}, to=302, x=0, half=5.0, when=["said:rain"], opens=["road"],
         days=["The first day: fourteen leagues", "The second day: twenty leagues", "The third day: twenty-one leagues", "The fourth day: twenty-two leagues", "The fifth day: twenty-three leagues"])
 L.view("behind", (0, 226), (9, 77), yaw=0, shows=17, tilt=13, high=1.6)
 
@@ -100,7 +100,7 @@ L.extra("slow_walk", "walk", way=[list(p) for p in WALK], when=["done:first_days
     ["laghu", "Chapala says you carry my basket back to the front of the line at night, so that it's my turn sooner."], ["angada", "Chapala talks too much."],
     ["laghu", "It hurts less when it's warm."], ["angada", "That's good."]])
 L.step("solve", "slow", "The Evening", SHOAL, "Walk out along the bridge with Laghu", area=[0, 60, 7], entry=[0, 58], clear=[])
-L.step("scene", "edge", "The Evening", SHOAL, "Walk out along the bridge with Laghu", area=[-11, 97, 12], at=[-11.9, 101.0], floor=True, clear=[], sky={"time": "dusk", "weather": "clear"},
+L.step("scene", "edge", "The Evening", SHOAL, "Walk out along the bridge with Laghu", area=[-11, 97, 12], at=[-11.9, 101.4], floor=True, clear=[], sky={"time": "dusk", "weather": "clear"},
        cast=kit.players({"laghu": {"at": [0.55, 0.0], "face": [0.55, 9], "clip": "Bench"}, "angada": {"look": "runner", "at": [-0.55, 0.0], "face": [-0.55, 9], "clip": "Bench"}}),
        shots=[
            shot(6.4, [2.7, 1.0, 2.9], [0.1, 0.55, 0.1], to=[2.4, 1.0, 2.8], fov=38, says=("Laghu", "I'm not angry every day any more. Only some days."), speaker="laghu", do={"laghu": {"eyes": [2, 0, 9]}, "angada": {"eyes": [-1, 0, 12]}}, cues=[[4.4, "angada", {"eyes": "laghu"}]]),

@@ -323,7 +323,7 @@
 			"entry": [0, 87],
 			"after": "slow",
 			"main": true,
-			"at": [-11.9, 101.0],
+			"at": [-11.9, 101.4],
 			"floor": true,
 			"clear": [],
 			"cast": {
@@ -727,7 +727,7 @@
 		},
 		{
 			"do": "stones",
-			"id": "first_days",
+			"id": "first_days_x",
 			"at": [0, 64],
 			"map": ["SSSSSSSSS", "1.1BBN21.", "...#BB.##", "SSSSSSSSS"],
 			"when": ["done:first_stone"],
@@ -735,7 +735,7 @@
 		},
 		{
 			"do": "stones",
-			"id": "torn",
+			"id": "torn_x",
 			"at": [0, 100],
 			"map": ["SSSSSSSSS", ".23B#B.R.", "..1##B11.", ".2.BBB#.#", "SSSSSSSSS"],
 			"built": true,
@@ -745,7 +745,7 @@
 		},
 		{
 			"do": "stones",
-			"id": "last_gap",
+			"id": "last_gap_x",
 			"at": [0, 128],
 			"map": ["SSSSSSSSS", "#.#BBB11.", "42.BBB#1.", "2..#BB13.", "SSSSSSSSS"],
 			"when": ["done:torn"],
@@ -754,7 +754,7 @@
 		},
 		{
 			"do": "long_road",
-			"id": "road",
+			"id": "road_x",
 			"at": [0, 0],
 			"from": 150.5,
 			"to": 302,
