@@ -14,8 +14,6 @@ static func run(t, lv: SliceLevel) -> void:
 	for d in lv.demons: # here only the land and its rules are tried
 		d.visible = false
 	lv.demons.clear()
-	if "shot" in OS.get_cmdline_user_args():
-		RenderingServer.render_loop_enabled = false # needs --fixed-fps 60
 	var way: Array = lv.plan.d.get("trail", [])
 	var at := 0
 	var thrown: Array = []
@@ -58,12 +56,6 @@ static func run(t, lv: SliceLevel) -> void:
 			stood = h.position.y
 		if step > FAR and was.y > stood - 3.0 and not h.dead and not lv.in_scene() and lv.story.talk.is_empty():
 			thrown.append("%.0f s: %.1f m, from %s to %s" % [i / 60.0, step, was.round(), h.position.round()])
-		if "shot" in OS.get_cmdline_user_args() and h.stone_pace < 0.82 and i % 30 == 0 and h.mover.state == "ground": # what the curse looks like
-			RenderingServer.render_loop_enabled = true
-			for k in 4:
-				await RenderingServer.frame_post_draw
-			lv.get_viewport().get_texture().get_image().save_jpg("/tmp/stone.jpg", 0.92)
-			return
 		was = h.position
 		most = maxf(most, h.position.distance_to(began))
 	for a in keys + ["s_jump"]:
