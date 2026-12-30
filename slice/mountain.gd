@@ -26,9 +26,12 @@ static func lay(w: SliceWorld) -> void:
 				continue
 			var y := w.heights[j * row + i]
 			var up := 0.0
+			var down := 0.0
 			for m: Dictionary in mounts:
-				up = maxf(up, _rise(w, m, p))
-			y += up * dry
+				var r := _rise(w, m, p)
+				up = maxf(up, r)
+				down = minf(down, r)
+			y += (up + down) * dry
 			for c: Dictionary in climbs:
 				var on := along(c.way, p)
 				if on.x < float(c.bank) + 0.01:
@@ -44,6 +47,13 @@ static func _rise(w: SliceWorld, m: Dictionary, p: Vector2) -> float:
 	if far >= float(m.wide):
 		return 0.0
 	var k := 1.0 - clampf((far - float(m.flat)) / maxf(float(m.wide) - float(m.flat), 1.0), 0.0, 1.0)
+	if float(m.high) < 0.0: # a gorge or a shaft: the same downward, its bed is "flat" wide
+		var pit := m.duplicate()
+		pit.high = -float(m.high)
+		pit.at = [0.0, 0.0]
+		pit.to = []
+		pit.rough = 0.0
+		return -_rise(w, pit, Vector2(far, 0.0))
 	var y := float(m.high) * k
 	var step: float = m.step
 	if step <= 0.0:
@@ -52,6 +62,18 @@ static func _rise(w: SliceWorld, m: Dictionary, p: Vector2) -> float:
 	var n := floorf(y / step + 0.001)
 	var f := y / step - n
 	return minf((n + f * 0.12 + 0.88 * smoothstep(0.62, 0.86, f)) * step, m.high)
+
+
+## Loose rock that no hand can hold: the level's "slick" places, and every mount that says "slick": true.
+static func crumbles(lv: SliceLevel, p: Vector3) -> bool:
+	for s: Dictionary in lv.plan.d.slick + lv.plan.d.mounts.filter(func(m): return m.get("slick", false)):
+		var a := Vector2(s.at[0], s.at[1])
+		var q := Vector2(p.x, p.z)
+		var to: Array = s.get("to", [])
+		var near := a if to.is_empty() else Geometry2D.get_closest_point_to_segment(q, a, Vector2(to[0], to[1]))
+		if q.distance_to(near) < float(s.get("wide", 30.0)) + 1.0 and (s.get("until", []).is_empty() or not lv.story.holds(s.until)):
+			return true
+	return false
 
 
 ## Metres beside a way (negative or 0 on it), and how high it lies there.
