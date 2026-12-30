@@ -584,7 +584,7 @@
 		{"id": "hill", "name": "Below Laghu's Hill", "at": [8, 121], "wake": [6.0, 121.2]}
 	],
 	"buildings": [
-		["pillared_hall", 0, 240, 0, 1.5, {"stone": "lanka", "bays": [5, 2], "open": true, "high": 7}],
+		["pillared_hall", 0, 240, 0, 1.5, {"stone": "lanka", "bays": [5, 2], "open": true, "high": 7, "solid": false}],
 		["lanka_gate", 0, 214, 3.14, 1.0],
 		["lanka_wall", -13.6, 214, 3.14, 1.0],
 		["lanka_wall", 13.6, 214, 3.14, 1.0],

@@ -5,12 +5,19 @@ extends RefCounted
 
 var t: Node
 var lv: SliceLevel
+var shots := false ## with a screen and the word "shots": pictures in shots/waking
 
 
 func run(tests: Node, level: SliceLevel) -> void:
 	t = tests
 	lv = level
 	SliceKeys.pad = false
+	shots = "shots" in OS.get_cmdline_user_args()
+	if shots: # only the last frames before a picture are drawn: needs --fixed-fps
+		t.get_viewport().disable_3d = false
+		t.get_window().size = Vector2i(960, 540)
+		RenderingServer.render_loop_enabled = false
+		DirAccess.make_dir_recursive_absolute("res://shots/waking")
 	_done(["home", "brother", "truth", "breath"]) # before it begins: else the first scene plays
 	if lv.mode != "play":
 		lv.start_play()
@@ -70,8 +77,10 @@ func _lines() -> void:
 	_stand(a.place(0, -2))
 	await t._frames(120)
 	t._check(a.runs.size() > 3 and not a.on, "the host runs through the notch (%d)" % a.runs.size())
+	await _shot("a1_notch")
 	await _take(a, 0.0, 3.0)
 	await t._frames(240)
+	await _shot("a2_notch_shut")
 	t._check(a.on, "one man closes the notch")
 	if not a.on:
 		print("      men ", a.men.map(func(m): return [m.u, m.firm, m.state]), a.gaps(true))
@@ -81,7 +90,9 @@ func _lines() -> void:
 	_stand(b.place(0, -2))
 	await t._frames(150)
 	t._check(await _take(b, 0.0, 3.0), "somebody can be taken in the middle")
-	await t._frames(60 * 11)
+	await t._frames(150)
+	await _shot("b1_alone")
+	await t._frames(60 * 11 - 150)
 	t._check(not b.on and b.men.all(func(m): return m.state == "swept"), "alone in the middle he is swept away (%d left)" % b.men.size())
 	var tries := 0
 	var began: float = lv.elapsed
@@ -93,6 +104,10 @@ func _lines() -> void:
 			continue
 		await _take(b, minf(g[0][0] + 3.0, g[0][1] - 0.5), 1.5)
 		await t._frames(40)
+		if tries == 2:
+			await _shot("b2_two")
+	await t._frames(150)
+	await _shot("b3_shut")
 	t._check(b.on, "from the rock outwards the line closes: %d taken, %d s" % [tries, lv.elapsed - began])
 	# the hill
 	_done(["hunted"])
@@ -109,6 +124,7 @@ func _lines() -> void:
 	await _take(c, 5.6, 2.0)
 	await t._frames(60 * 9)
 	t._check(c.men.all(func(m): return m.state == "swept"), "before Laghu's hill stands, nobody holds there")
+	await _shot("c1_hill")
 	_done(["stays"])
 	tries = 0
 	began = lv.elapsed
@@ -121,6 +137,8 @@ func _lines() -> void:
 		var q: Array = g[-1] if tries % 2 else g[0]
 		await _take(c, q[0] + 3.0 if q[0] > 0.0 else q[1] - 3.0, 2.0)
 		await t._frames(40)
+	await t._frames(150)
+	await _shot("c2_shut")
 	t._check(c.on, "from the hill to both sides it closes: %d taken, %d s" % [tries, lv.elapsed - began])
 	if not c.on:
 		print("      men ", c.men.map(func(m): return [snappedf(m.u, 0.1), m.bear, m.firm, m.state]), c.gaps(true))
@@ -148,7 +166,9 @@ func _ropes() -> void:
 	var w := _x("wagon")
 	_stand(w.stones[0].at + Vector3(-2, 0, -2))
 	await t._frames(60)
+	await _shot("d1_wagon")
 	await _heave(w, 0)
+	await _shot("d2_stone")
 	t._check(w.stones[0].state == "stands", "the small stone stands")
 	_stand(w.end_of(0) + Vector3(0.8, 0, 0))
 	await t._frames(3)
@@ -158,6 +178,7 @@ func _ropes() -> void:
 	await t._frames(3)
 	await _press()
 	t._check(await _until(func(): return w.on, 4.0), "round the stone it holds the wagon")
+	await _shot("d3_holds")
 	await t._frames(120)
 	_done(["s_wagon", "t_ropes", "mountain"])
 	_stand(lv.plan.boss_at - Vector3(0, 0, 25))
@@ -167,6 +188,7 @@ func _ropes() -> void:
 	var x := _x("ropes")
 	var g: SliceGiant = lv.boss
 	await t._frames(30)
+	await _shot("e1_giant")
 	# blows alone
 	var full: float = g.hp
 	for i in 30:
@@ -175,8 +197,14 @@ func _ropes() -> void:
 	t._check(not g._may_climb(lv.hero), "he cannot be climbed while he stands")
 	# hands alone
 	await _bind(x, g, 0, -1, -1)
+	await t._frames(60)
+	await _shot("e2_hands")
 	t._check(await _until(func(): return x.teams[0].state == "lies", 5.0) and g.bound.is_empty(), "hands alone are dragged along")
 	for stage in 3:
+		if "last" in OS.get_cmdline_user_args() and stage < 2: # only the third
+			g._turn_stage()
+			await _until(func(): return g.state == "chase", 8.0)
+			continue
 		var from: float = lv.elapsed
 		t._check(g.stage == stage, "stage %d begins" % (stage + 1))
 		if stage < 2:
@@ -185,6 +213,8 @@ func _ropes() -> void:
 				await _heave(x, i)
 				await _bind(x, g, k, i, -1)
 				t._check(g.bound.size() == k + 1, "leg %d is bound" % (k + 1))
+				await t._frames(30)
+				await _shot("f%d_bound_%d" % [stage, k])
 		else:
 			var i := _near_stone(x, g)
 			await _heave(x, i)
@@ -194,8 +224,12 @@ func _ropes() -> void:
 			await _until(func(): return x.towers.any(func(o): return o.at.distance_to(g.position) < 19.0), 5.0)
 			var o := 0 if x.towers[0].at.distance_to(g.position) < x.towers[1].at.distance_to(g.position) else 1
 			await _bind(x, g, 1, -1, o)
+			await t._frames(100)
+			await _shot("f2_tower")
 			t._check(await _until(func(): return x.towers[o].down >= 1.0, 5.0), "the tower comes down")
-		t._check(await _until(func(): return g.kneeling() and g.state == "rest", 6.0), "he is on his knees")
+		t._check(await _until(func(): return g._kneels > 0.0 and g.state == "rest", 6.0), "he is on his knees")
+		await t._frames(40)
+		await _shot("g%d_knees" % stage)
 		await _climb(g)
 		t._check(await _until(func(): return g.stage > stage or g.state == "held" or g.dead, 4.0), "the wound is struck, %d s for this stage" % (lv.elapsed - from))
 		await _until(func(): return g.state in ["chase", "recover", "held", "dead"], 8.0)
@@ -225,6 +259,8 @@ func _bind(x: SliceExtra, g: SliceGiant, team: int, stone: int, tower: int) -> v
 		_stand(f + Vector3(sin(a), 0, cos(a)) * 3.4)
 		await t._frames(1)
 		n += 1
+		if n == 60:
+			await _shot("f%d_round_%d" % [g.stage, team])
 	t._check(x.wound, "round his leg after %.1f s" % (n / 60.0))
 	var to: Vector3 = x.end_of(team) if stone < 0 and tower < 0 else x.stones[stone].at if stone >= 0 else x.towers[tower].at
 	_stand(to + (g.position - to).normalized() * (1.8 if stone >= 0 else 2.6))
@@ -241,8 +277,11 @@ func _climb(g: SliceGiant) -> void:
 	var h := lv.hero
 	var stage := g.stage
 	var tries := 0
+	var seen := false
 	while g.stage == stage and g.state != "held" and not g.dead and tries < 60 * 60:
 		tries += 1
+		if tries % 90 == 0 and "say" in OS.get_cmdline_user_args():
+			print("      climb ", g.state, " kneels ", snappedf(g._kneels, 0.1), " at ", g.at, " scar ", g._scar(), " hits ", g._hits, " shake ", snappedf(g._shake, 0.1), " dangle ", g._dangle)
 		if not g.rider:
 			for a in ["s_up", "s_down", "s_left", "s_right", "s_attack"]:
 				Input.action_release(a)
@@ -265,6 +304,9 @@ func _climb(g: SliceGiant) -> void:
 					Input.action_press(q[0])
 				else:
 					Input.action_release(q[0])
+			if near and not seen:
+				seen = true
+				await _shot("h%d_wound" % stage)
 			if near:
 				if g._charge < 0.85:
 					Input.action_press("s_attack")
@@ -273,3 +315,15 @@ func _climb(g: SliceGiant) -> void:
 		await t._frames(1)
 	for a in ["s_up", "s_down", "s_left", "s_right", "s_attack", "s_interact"]:
 		Input.action_release(a)
+
+
+func _shot(name_: String) -> void:
+	if not shots:
+		return
+	RenderingServer.render_loop_enabled = true
+	for i in 4:
+		await t.get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	t.get_viewport().get_texture().get_image().save_jpg("res://shots/waking/%s.jpg" % name_, 0.9)
+	RenderingServer.render_loop_enabled = false
+	await t._frames(1)

@@ -34,7 +34,7 @@ L.scene("home", "Go Home and Rest", 0, {
 # ------------------------------------------------ The brother who sleeps: at night, in the yard behind the wall
 HALL = (0, 224)
 K = 15.0  # where he sits
-L.d["buildings"] += [["pillared_hall", 0, 240, 0, 1.5, {"stone": "lanka", "bays": [5, 2], "open": True, "high": 7}]]
+L.d["buildings"] += [["pillared_hall", 0, 240, 0, 1.5, {"stone": "lanka", "bays": [5, 2], "open": True, "high": 7, "solid": False}]]
 L.extra("feast", "supper", (0, 222))
 L.scene("brother", "The Brother Who Sleeps", 0, {
     "kumbhakarna": {"at": [0, 5], "face": [0, -20], "clip": "Idle"}, "ravana": {"look": "ravana", "at": [0.8, -9.5], "face": [0, 5], "armed": False},
