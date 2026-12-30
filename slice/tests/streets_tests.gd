@@ -81,6 +81,13 @@ func _until(what: Callable, secs: float) -> bool:
 	return what.call()
 
 
+## Struck from behind, so that no shield helps.
+func _slay() -> void:
+	for f in lv.demons:
+		if is_instance_valid(f) and not f.dead and f.position.distance_to(h.position) < 16.0:
+			f.take_hit(99999.0, f.position - Vector3(sin(f.rotation.y), 0, cos(f.rotation.y)) * 1.5)
+
+
 func _fight() -> void:
 	for i in 40:
 		_slay()
@@ -223,8 +230,10 @@ func _rock() -> void:
 		if e.done:
 			break
 		if e.who and is_instance_valid(e.who):
-			await _go(e.who.position + Vector3(-1.5, 0, 0), 2.0)
+			await _go(Vector3(0, 0, 141), 2.0)
 		await t._frames(20)
+	if not e.done:
+		print("    she %s leg %d of %d, he %s, foes %s" % [e.who.position, e._leg, e.d.path.size(), h.position, lv.demons.filter(func(q): return is_instance_valid(q) and not q.dead).map(func(q): return [q.position, q.state])])
 	t._check(e.done, "mother and child are in the house of stone")
 	await snap("saved")
 

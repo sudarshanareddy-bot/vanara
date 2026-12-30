@@ -5,8 +5,12 @@ L = Level("brothers", 2, "Brother Against Brother", [(0, 2, 7), (0, 22, 6), (0, 
           source="Valmiki's Ramayana, Kishkindha Kanda 14 to 24", intro="Sugriva has come back to the gate, and he is shouting for a fight.", goal="Reach your father", grown={"ashvins": 3})
 land(L, slick=True)
 L.d["start"] = [0, 0]
-houses(L, -1, [12, 21, 30, 52, 61, 70, 79, 88, 97, 119, 128], 1)
+for side in (-1, 1):
+    houses(L, side, [-15, -6, 3], 3 + side)
+    houses(L, side, [36.5, 45.5, 103.5, 112.5], 2, off=18.5)  # the back of the side lanes
+houses(L, -1, [12, 21, 30, 52, 61, 70, 79, 88, 97, 119, 128, 137, 146], 1)
 houses(L, 1, [12, 21, 30, 52, 61, 70, 79, 88, 97, 119, 128], 6)
+houses(L, 1, [137], 4, off=17)
 L.d["buildings"].append(["pillared_hall", 13, 147, math.pi / 2, 1.0, {"bays": [2, 2], "high": 4.4, "stone": "granite"}])
 L.keep.append([13, 147, 7])
 L.extra("brothers", "fight", CRAG, face=[0, 40], until=["done:gatehouse"])
@@ -35,7 +39,8 @@ L.step("escort", "gatehouse", "The House of Stone", 1, "Take the mother and her 
        clear=[[0, z, 7] for z in range(20, 152, 9)], sky={"time": "dusk", "weather": "clouds"})
 L.step("scene", "twin_goes", "Only His Son", 6, "Go to the city gate", plays=["twin_goes"], area=[0, 156, 5])
 L.d["pieces"].append({"kind": "gate", "id": "city", "at": [0, GATE + 3.4], "yaw": 180, "wide": 6.4, "tall": 7, "when": ["done:twin_goes"], "stay": -1})
-L.d["limits"] = [{"at": [0, 162], "half": [14, 7], "yaw": 0, "off": ["climb", "double", "power"], "why": "The stone of the city gate is polished smooth", "until": ["done:twin_goes"]}]
+L.d["limits"] = [{"at": [0, 66], "half": [60, 84], "yaw": 0, "off": ["climb", "double", "trees"], "why": "The whole city shakes under the brothers. No wall gives a hold", "until": ["done:twin_goes"]},
+                 {"at": [0, 160], "half": [32, 11], "yaw": 0, "off": ["climb", "double", "trees", "power"], "why": "The stone of the city gate is polished smooth", "until": ["done:twin_goes"]}]
 L.d["keeps"] = [{"id": "gatehouse", "at": [0, 186]}]
 L.step("reach", "silence", "The Silence", 7, "Run to your father", area=[0, 186, 5], entry=[0, 170])
 L.step("scene", "words", "The Field", 8, "Go to your father", plays=["the_reason", "garland_1", "garland_walk", "garland_2", "the_goodbye"], at=list(FIELD), turn=-90, area=list(FIELD) + [15])

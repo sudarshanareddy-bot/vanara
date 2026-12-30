@@ -133,6 +133,9 @@ func tick(dt: float) -> void:
 			_posts[i].rotation.z = 0.05 * _lean[i] * sin(lv.elapsed * 30.0)
 	if not _broken:
 		var h := lv.hero
+		var twin := lv.gifts.twin
+		if is_instance_valid(twin) and lv.gifts.get("_twin_goal") == Vector3.INF and (_near(twin.position, 0) or _near(twin.position, 1)):
+			lv.gifts.set("_twin_foe", null) # whoever waits behind the rock does not draw him away
 		if (_near(h.position, 0) or _near(h.position, 1)) and is_instance_valid(lv.gifts.twin) and (_near(lv.gifts.twin.position, 0) or _near(lv.gifts.twin.position, 1)):
 			lv.tip = "[s_attack]  Strike together"
 			lv.gifts.set("_twin_t", maxf(float(lv.gifts.get("_twin_t")), 6.0))

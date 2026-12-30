@@ -9,14 +9,14 @@ ISLE = (-31, 226)  # the sandy isle with the pyre
 STEPS = (-17, 219)  # the top of the river steps
 
 
-def houses(L, side, zs, seed, skip=()):
+def houses(L, side, zs, seed, skip=(), off=11.4):
     """A row of town houses, their fronts on the street. side: -1 left, 1 right."""
     for i, z in enumerate(zs):
         if z in skip:
             continue
         floors = [2, 3, 2, 3, 2][(seed + i) % 5]
-        L.d["buildings"].append(["town_house", side * (11.4 + (seed + i) % 2 * 0.5), z, side * math.pi / 2, 1.0, {"wide": 8.4, "deep": 8.0, "floors": floors, "seed": 1 + (seed + i) % 5, "stone": ["pale", "sandstone", "sandstone", "pale", "red"][(seed + i) % 5]}])  # five houses, over and over: each is cut once
-        L.keep.append([side * 11.4, z, 7])
+        L.d["buildings"].append(["town_house", side * (off + (seed + i) % 2 * 0.5), z, side * math.pi / 2, 1.0, {"wide": 8.4, "deep": 8.0, "floors": floors, "seed": 1 + (seed + i) % 5, "stone": ["pale", "sandstone", "sandstone", "pale", "red"][(seed + i) % 5]}])  # five houses, over and over: each is cut once
+        L.keep.append([side * off, z, 7])
 
 
 def land(L, slick=False):
@@ -36,5 +36,5 @@ def land(L, slick=False):
     L.keep += [[0, 200, 17]]
     L.d["land_look"] = {"paved": 1.0, "grass": 0.8}
     L.d["country"] = {"hills": 1, "places": kit.FAR[1]}
-    L.d["buildings"] += [["palace_front", 0, -30, math.pi, 1.0, {"wide": 30}], ["tower_front", 0, GATE + 4, 0, 1.0, {"wide": 15, "door": 6, "floors": 4, "gaps": False}]]
+    L.d["buildings"] += [["palace_front", 0, -30, math.pi, 1.0, {"wide": 30}], ["tower_front", 0, GATE + 4, 0, 1.0, {"wide": 22, "door": 6, "floors": 4, "gaps": False}]]
     L.keep += [[0, -30, 18], [0, GATE + 4, 11]]
