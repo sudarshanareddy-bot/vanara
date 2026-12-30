@@ -9,7 +9,7 @@ func button() -> String:
 
 
 func pressed() -> bool:
-	return SliceKeys.just("s_trap")
+	return SliceKeys.just("s_trap") and not hud.level.gifts.aiming()
 
 
 func items() -> Array:

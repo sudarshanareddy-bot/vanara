@@ -130,7 +130,7 @@ func _carry(dt: float, _before: Vector3) -> void:
 				skel.add_child(on)
 				streaks.append(SliceStreak.behind(on, 0.0, 0.26 / maxf(on.global_basis.get_scale().y, 0.001) * tall() / 1.8))
 	plant.stands = state in STANDS and lift <= 0.05
-	var near := state in ["windup", "raise", "stomp", "scoop"] and st_t > wind - 0.2 or state in ["strike", "exposed"] and st_t < 0.12 and move_name in ["swing", "step", "slam"]
+	var near := state in ["windup", "raise", "stomp", "scoop"] and st_t > wind - 0.2 or state in ["strike", "exposed"] and st_t >= 0.0 and st_t < 0.12 and move_name in ["swing", "step", "slam"]
 	for s in streaks:
 		s.on = near and visible
 	if state in ["chase", "rush"] and visible and dt > 0.0:
@@ -302,12 +302,15 @@ func _warn(dt: float, to: Vector3, rate := 6.0) -> bool:
 	_flare(k)
 	for m in marks:
 		m.fill(k)
+	if not _white and parries() and st_t >= wind - SliceParry.lead():
+		_white = true
+		SliceParry.glint(self)
 	if st_t < wind - LOCK:
 		turn_towards(to, dt, rate)
 	elif not _glint:
 		_glint = true
-		if arms.has("R"):
-			level.spark(arms.R.global_transform * Vector3(0, 0.6, 0), 1.6)
+		if arms.has("R") and not parries(): # red: get out of the way
+			SliceBits.of(level).star(arms.R.global_transform * Vector3(0, 0.6, 0), 0.9, Color(3.0, 0.25, 0.1), 0.2)
 	return st_t >= wind
 
 
@@ -325,8 +328,31 @@ func _hit_hero(amount: float, from: Vector3, push := 0.0, way := Vector3.ZERO) -
 
 
 # ------------------------------------------------------------------ swing: a chain of blows
+## His swings flash white and can be parried; everything else is to be dodged.
+func parries() -> bool:
+	return state == "windup" and move_name == "swing"
+
+
+var _white := false ## the flash that says so has been seen
+var _parried := 0 ## blows of this swing that Angada has turned aside
+
+## Every blow of a swing turned aside, and he stands open. Each one alone shakes his footing.
+func turned_aside(clean: bool, _from: Vector3) -> void:
+	_parried += 1
+	strain += 24.0 if clean else 14.0
+	_flare(0.0)
+	_clear_marks()
+	for s in streaks: # the blow is stopped, so nothing of it hangs in the air
+		s.on = false
+		s._rows.clear()
+	play_action("Hit_Chest", 1.3, 0.04)
+	_set_state("strike")
+	st_t = -0.12 # a breath longer until the next one
+
+
 func _go_swing() -> void:
 	blow_i = 0
+	_parried = 0
 	_chain = _otherwise(move.blows) if move_id == _swung else move.blows
 	_swung = "" if move_id == _swung else move_id
 	_draw_back(_chain[0])
@@ -356,6 +382,7 @@ func _draw_back(b: Dictionary) -> void:
 	blow = b
 	wind = b.wind / quick * randf_range(0.82, 1.24) # now quick, now held back
 	_glint = false
+	_white = false
 	_struck = false
 	move_name = "swing"
 	_set_state("windup")
@@ -388,14 +415,24 @@ func _swing_lands(to: Vector3, dist: float) -> void:
 	if dist < blow.range + 0.25 and before and above < 1.5:
 		if is_instance_valid(lured):
 			level.gifts.lure_hit(blow.dmg)
+		elif parries() and level.hero.parry.meets(self):
+			return
 		else:
-			_hit_hero(blow.dmg, position, 10.0 if blow.clip == "Boss_Hew" else 0.0)
+			var had: float = level.hero.hp
+			if _hit_hero(blow.dmg, position, 10.0 if blow.clip == "Boss_Hew" else 0.0) and move_name == "swing":
+				level.hero.parry.struck_by(self, had - level.hero.hp)
 	_set_state("strike")
 
 
 func _on_strike(_dt: float, _to: Vector3, _dist: float) -> void:
 	_flare(maxf(0.0, 1.0 - st_t * 4.0))
 	if st_t < 0.28:
+		return
+	if _parried >= _chain.size():
+		_parried = 0
+		level.hud.toast("Every blow parried! Strike now")
+		level.audio.play_at("roar", position, -4.0, 1.2)
+		open_up(2.2, "parry")
 		return
 	_after_blow()
 

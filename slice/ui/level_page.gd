@@ -329,7 +329,7 @@ func choose(name_: String) -> void:
 	menu._writing(_tale, p.title if told else SliceChapters.HIDDEN, 32, SliceUi.RED).add_theme_font_override("font", SliceUi.title_font())
 	if told:
 		menu._writing(_tale, p.d.intro, 21)
-		menu._writing(_tale, "From the Ramayana: " + p.d.source if p.d.source.begins_with("Valmiki") else "A story of our own, set in the Ramayana" if p.d.source.to_lower().begins_with("side story") else p.d.source, 17, SliceUi.INK_SOFT)
+		menu._writing(_tale, "From " + p.d.source if p.d.source.begins_with("Valmiki") else "A story of our own, set in the Ramayana" if p.d.source.to_lower().begins_with("side story") else p.d.source, 17, SliceUi.INK_SOFT)
 	var said := PackedStringArray()
 	if going:
 		var run := SliceSave.fit(_pr.run(), SliceProgress.RUN)

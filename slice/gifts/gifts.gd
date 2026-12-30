@@ -31,6 +31,10 @@ var _held: Array = [] ## {who, t, y, at, off}: hanging in the sea
 var _wing_fx: Node3D
 var _fire_fx: Node3D
 var _hold_t := -1.0
+var pad: SlicePadAim ## the spot he moves with the right stick, and what a quick press goes to
+var _pad_t := -1.0 ## how long the button has been held without aiming yet
+var _after := false ## the attack button that sent it is still down: it must not strike too
+var _sight: SliceAim ## shows that spot, for the powers of this file (powers.gd has its own)
 var silent := false ## the gods do not answer
 
 
@@ -46,6 +50,7 @@ static func title(id: String) -> String:
 
 func setup(level: SliceLevel) -> void:
 	lv = level
+	pad = SlicePadAim.new(level)
 
 
 ## A journey begins or goes on: what does he hold?
@@ -96,6 +101,8 @@ func ready_share() -> float:
 
 
 func clear() -> void:
+	if pad:
+		_pad_stop()
 	silent = false
 	burns = 0.0
 	wings = 0.0
@@ -124,7 +131,147 @@ func clear() -> void:
 
 ## Does he aim a power just now, so that the mouse is not for blows? (powers.gd)
 func aiming() -> bool:
-	return false
+	return pad.on or _after
+
+
+# ------------------------------------------------------------------ with a gamepad
+const TAP := 0.2 ## a press shorter than this is a quick one
+## How far each power of this file reaches when it is aimed at a place. Those not named need no aiming.
+const SPAN := {"surya": 17.0, "indra": 14.0, "vayu": 9.0, "varuna": 9.0, "vishvakarma": 8.0, "ocean": 9.0, "kubera": 9.0}
+
+
+## How far the power he holds now can be aimed, or 0 when it works at once.
+func span() -> float:
+	return SPAN.get(now(), 0.0)
+
+
+## May he begin to aim, or would the power fail anyway?
+func _ready_to(h: SliceHero) -> bool:
+	return not h.dead and not silent and wait.get(now(), 0.0) <= 0.0
+
+
+## Hold: the right stick moves the spot, letting go sends the power there (so does an attack).
+## A quick press sends it by itself to the nearest foe or to what it is meant for.
+## Dodge puts it away. With several gifts the D-pad changes them while the button is held.
+func _pad_buttons(h: SliceHero, dt: float) -> void:
+	var real := dt / maxf(Engine.time_scale, 0.01)
+	if pad.on:
+		pad.move(real)
+		if have.size() > 1:
+			var step := int(Input.is_action_just_pressed("s_pick_right")) - int(Input.is_action_just_pressed("s_pick_left"))
+			if step != 0:
+				_pad_change(step)
+		if Input.is_action_just_pressed("s_dodge"):
+			_pad_stop()
+			lv.audio.play("click", -12.0)
+		elif not Input.is_action_pressed("s_gift") or Input.is_action_just_pressed("s_attack") or Input.is_action_just_pressed("s_heavy"):
+			_after = Input.is_action_pressed("s_attack") or Input.is_action_pressed("s_heavy")
+			_pad_cast(h)
+		return
+	if Input.is_action_just_pressed("s_gift"):
+		if have.size() == 1 and span() <= 0.0 or have.size() == 1 and not _ready_to(h):
+			use(h) # nothing to aim, or it says itself why it cannot be
+			return
+		_pad_t = 0.0
+	if _pad_t < 0.0:
+		return
+	_pad_t += real
+	if not Input.is_action_pressed("s_gift"):
+		_pad_t = -1.0
+		_quick(h)
+	elif _pad_t > TAP or Input.get_vector("s_aim_left", "s_aim_right", "s_aim_up", "s_aim_down").length() > 0.35:
+		_pad_t = -1.0
+		_pad_start()
+
+
+func _pad_start() -> void:
+	pad.start(maxf(span(), 1.0), pad.best(now(), span()))
+	if span() > 0.0:
+		_show_aim()
+
+
+func _pad_change(step: int) -> void:
+	at = posmod(at + step, have.size())
+	lv.audio.play("click", -6.0)
+	lv.hud.toast(title(now()) + ".  " + (SlicePlayground.does(now()) if self is SlicePowers and SlicePlayground.DOES.has(now()) else str(book()[now()].does)))
+	_hide_aim()
+	pad.far = maxf(span(), 1.0)
+	pad.off = pad.off.limit_length(pad.far)
+	if span() > 0.0:
+		_show_aim()
+
+
+func _pad_stop() -> void:
+	pad.stop()
+	_pad_t = -1.0
+	_hide_aim()
+
+
+func _pad_cast(h: SliceHero) -> void:
+	pad.pinned = pad.at()
+	_send(h)
+	pad.pinned = SlicePadAim.NEVER
+	_pad_stop()
+
+
+func _quick(h: SliceHero) -> void:
+	if span() > 0.0:
+		pad.pinned = _quick_spot(h)
+	if _send(h) and span() > 0.0 and pad.what != "":
+		_mark_choice(pad.pinned)
+	pad.pinned = SlicePadAim.NEVER
+
+
+func _send(h: SliceHero) -> bool:
+	return use(h)
+
+
+func _quick_spot(h: SliceHero) -> Vector3:
+	var p := pad.best(now(), span())
+	return p if p != SlicePadAim.NEVER else h.position + h.forward() * minf(span() * 0.5, 5.0)
+
+
+## One short ring where the quick press went, so that he sees what was chosen.
+func _mark_choice(p: Vector3) -> void:
+	SliceBits.of(lv).wave(Vector3(p.x, maxf(p.y, SliceCountry.WATER) + 0.1, p.z), 1.6, Color(col(), 1.0) * 1.5, 0.45, true, 0.5)
+
+
+func _show_aim() -> void:
+	if _sight == null:
+		_sight = SliceAim.new()
+		lv.add_child(_sight)
+		_sight.setup(lv)
+	_sight.start(now())
+	var c := col()
+	c.s = minf(1.0, c.s * 1.5 + 0.12)
+	_sight.colour(c)
+
+
+func _hide_aim() -> void:
+	if _sight:
+		_sight.stop()
+
+
+func _tick_sight() -> void:
+	if not pad.on:
+		return
+	var h := lv.hero
+	if h.dead or lv.mode != "play" or lv.in_scene() or not h.input_enabled or not SliceKeys.pad:
+		_pad_stop()
+		return
+	if _sight == null or not _sight.on:
+		return
+	var far := span()
+	_sight.point(far, 0.5)
+	_sight.reach(far)
+	match now():
+		"surya": _sight.area("fan", h.position, {"far": far, "arc": 26.0}, _sight.dir)
+		"vayu": _sight.area("fan", h.position, {"far": far, "arc": 90.0}, _sight.dir)
+		"kubera": _sight.area("lane", h.position, {"far": far, "wide": 2.0}, _sight.dir)
+		"indra": _sight.area("ring", _sight.spot, {"far": 3.0})
+		"varuna": _sight.area("ring", _sight.spot, {"far": RAIN_R})
+		"ocean": _sight.area("ring", _sight.spot, {"far": SEA_R})
+		_: _sight.area("ring", _sight.spot, {"far": 1.2})
 
 
 ## A blow meant for him fell on what an enemy took for him.
@@ -135,6 +282,9 @@ func lure_hit(_dmg: float) -> void:
 # ------------------------------------------------------------------ the button
 func buttons(h: SliceHero, dt: float) -> void:
 	if have.is_empty():
+		return
+	if SliceKeys.pad:
+		_pad_buttons(h, dt)
 		return
 	if Input.is_action_just_pressed("s_gift"):
 		_hold_t = 0.0
@@ -170,6 +320,7 @@ func use(h: SliceHero) -> bool:
 		h.facing = atan2(dir.x, dir.z)
 		h.play_action("Spell_Simple_Shoot", 1.7, 0.08)
 	SliceGodFx.sign_of(h, id, col(id))
+	SliceKeys.feel(id if SliceKeys.FEEL.has(id) else "wave")
 	var reach: float = call("_use_" + id, h, dir)
 	var from := h.position
 	if id == "varuna": # it happens where the cloud bursts, on every side of it
@@ -245,9 +396,6 @@ func _use_indra(h: SliceHero, dir: Vector3) -> float:
 	var to := lv.aim_point() - h.position
 	to.y = 0.0
 	var spot := h.position + (dir * clampf(to.length(), 2.0, 14.0))
-	var near := _before(h, dir, 15.0, 50.0)
-	if lv.using_pad and not near.is_empty():
-		spot = near[0].position
 	bolt(spot)
 	var first: Array = lv.demons.filter(func(d): return is_instance_valid(d) and not d.dead and d.position.distance_to(spot) < 3.0 + d.radius)
 	var done := []
@@ -429,7 +577,7 @@ var _boss_mud := 0.0 ## seconds until a boss can be held again
 
 func _use_varuna(h: SliceHero, dir: Vector3) -> float:
 	var to := (lv.aim_point() - h.position) * Vector3(1, 0, 1)
-	var spot := h.position + dir * clampf(to.length(), 3.0, 9.0)
+	var spot := h.position + dir * clampf(to.length(), 0.5 if pad.pointing() else 3.0, 9.0)
 	spot.y = maxf(lv.height_at(spot.x, spot.z), SliceCountry.WATER)
 	rain_on(spot)
 	return RAIN_R
@@ -552,7 +700,7 @@ func _slab(size: Vector3, c: Color, rough := 0.9) -> MeshInstance3D:
 
 
 func _use_vishvakarma(h: SliceHero, dir: Vector3) -> float:
-	var p := h.position + dir * 1.9
+	var p := h.position + dir * (1.9 if not pad.pointing() else clampf(((lv.aim_point() - h.position) * Vector3(1, 0, 1)).length(), 1.9, SPAN.vishvakarma))
 	var floor_y: float = lv.world.floor_at(p + Vector3(0, 1.6, 0), 0.0, false).y
 	var top := maxf(floor_y, h.position.y) + 1.25
 	if top - lv.height_at(p.x, p.z) > 6.5 or top - floor_y < 0.4:
@@ -819,6 +967,9 @@ func share(d: SliceDemon, c: Dictionary) -> float:
 # ------------------------------------------------------------------ every frame
 func tick(dt: float) -> void:
 	var real := dt / maxf(Engine.time_scale, 0.01)
+	_tick_sight()
+	if _after and not Input.is_action_pressed("s_attack") and not Input.is_action_pressed("s_heavy"):
+		_after = false
 	for k in wait:
 		wait[k] = maxf(0.0, wait[k] - real)
 	var raining: bool = lv.weather.now.get("rain", 0.0) > 0.4

@@ -22,6 +22,7 @@ static var own_dist := 1.0
 var plan: SlicePlan ## the level's file; set before this enters the tree
 var draft := false ## the editor's quick view: no wild plants, nobody plays
 var views: SliceViews ## camera areas
+var canopy: SliceCanopy ## treetops: which one he would reach, and how they give under him
 var pieces: SlicePieces ## puzzle pieces, when the level has any
 var trial := false ## a level of one's own is being played: all powers, and a way back to building
 var missions: Array[SliceTask] = [] ## the tasks of its file
@@ -123,6 +124,8 @@ func _ready() -> void:
 		_globals_made = true
 		RenderingServer.global_shader_parameter_add("hero_chest", RenderingServer.GLOBAL_VAR_TYPE_VEC3, Vector3(0, -1000, 0))
 		RenderingServer.global_shader_parameter_add("hero_room", RenderingServer.GLOBAL_VAR_TYPE_FLOAT, 1.0)
+		RenderingServer.global_shader_parameter_add("crown_at", RenderingServer.GLOBAL_VAR_TYPE_VEC4, Vector4())
+		RenderingServer.global_shader_parameter_add("crown_give", RenderingServer.GLOBAL_VAR_TYPE_VEC4, Vector4())
 	SliceMood.declare()
 	RenderingServer.global_shader_parameter_set("fight_ring", Vector4())
 	audio = SliceAudio.new()
@@ -225,6 +228,9 @@ func _ready() -> void:
 	add_child(weather)
 	weather.setup(self)
 	mood.setup(self)
+	canopy = SliceCanopy.new()
+	add_child(canopy)
+	canopy.setup(self)
 	views = SliceViews.new()
 	add_child(views)
 	views.setup(self)
@@ -282,6 +288,8 @@ func ground(at: Array) -> Vector3:
 func aim_point() -> Vector3:
 	if using_pad or cam == null or not is_inside_tree():
 		var rs := Input.get_vector("s_aim_left", "s_aim_right", "s_aim_up", "s_aim_down")
+		if gifts.pad and gifts.pad.pointing():
+			return gifts.pad.at()
 		if mark.on():
 			return mark.foe.global_position
 		if rs.length() > 0.3:
@@ -1292,7 +1300,7 @@ func _grow(kind: String, pos: Vector3, tall: float, yaw: float, room := 4.5) -> 
 	var at := pos - side - Vector3(0, 0.2, 0)
 	_mm_add(kind, at, tall, yaw)
 	var stand := Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * sc), at) * (e.off as Transform3D)
-	world.add_tree(wood, stand, sc, _wood_of(kind, e))
+	world.add_tree(wood, stand, sc, _wood_of(kind, e), _crown_of(kind, e))
 	if grove.wants(kind): # its fruit hangs from the outer, higher limbs
 		var crown := []
 		for p in wood:
@@ -1321,6 +1329,18 @@ func _wood_of(kind: String, e: Dictionary) -> Dictionary:
 				_woods[kind] = SliceWorld.measure_bark(_wood(kind), part[0], (e.off as Transform3D).affine_inverse() * part[1], not kind in CAST)
 				_woods[kind].kind = kind
 	return _woods[kind]
+
+
+static var _crowns := {}
+
+
+## Where he sits on top of this kind of tree, in the space of its wood.
+func _crown_of(kind: String, e: Dictionary) -> Dictionary:
+	if not _crowns.has(kind):
+		var back := (e.off as Transform3D).affine_inverse()
+		var leaves: Array = e.parts.filter(func(p): return p[0].surface_get_material(0).resource_name.ends_with("leaves")).map(func(p): return [p[0], back * p[1]])
+		_crowns[kind] = SliceWorld.measure_crown(leaves, _wood(kind))
+	return _crowns[kind]
 
 
 var _mm := {}
@@ -2389,6 +2409,8 @@ func _pitch_clear(focus: Vector3, a: float, ruins := false) -> bool:
 
 ## Before a boss the eye sinks a little: he stands up against the smoke, as tall as he is.
 func _lowest() -> float:
+	if canopy.up() and not arena.up(): # over the treetops he sees where they lead
+		return 42.0
 	return CAM_BOSS if arena.up() and arena.giant() <= 0.0 else lerpf(CAM_PITCH, CAM_SURVEY, smoothstep(0.0, 1.0, _survey))
 
 
@@ -2541,7 +2563,7 @@ func _tick_camera(dt: float) -> void:
 	cam_pitch = lerpf(cam_pitch, want, clampf(dt * ((40.0 if world.in_stone(cam.global_position) else 14.0) if want > cam_pitch else 3.0), 0, 1))
 	# under a bough near the ground the camera ducks beneath the leaves
 	var ducks: bool = hero.mover.state == "hang" and hero.mover.bough.p.y - height_at(focus.x, focus.z) < 6.0
-	_duck = move_toward(_duck, 1.0 if ducks else 0.0, dt / maxf(Engine.time_scale, 0.1) * 1.8)
+	_duck = move_toward(_duck, 1.0 if ducks else 0.0, dt / maxf(Engine.time_scale, 0.1) * (3.0 if canopy.up() else 1.8))
 	var low := smoothstep(0.0, 1.0, _duck)
 	if ducks:
 		if _duck_for != hero.mover.bough.p:
@@ -2549,6 +2571,8 @@ func _tick_camera(dt: float) -> void:
 			_duck_view = _clear_view(_duck_for)
 		var floor_y := height_at(focus.x, focus.z)
 		focus.y = floor_y + (hero.mover.bough.p.y - floor_y) * 0.5 - 0.9
+	if hero.mover.state == "vault": # the picture rises ahead of him, out of the leaves
+		focus.y = lerpf(focus.y, hero.mover.bound_for.top.y, 0.75)
 	# step back a little when he is off the ground, to show where he can go
 	var high: float = focus.y - height_at(focus.x, focus.z)
 	var off: bool = hero.mover.on_climb() or high > 2.5
@@ -2556,7 +2580,7 @@ func _tick_camera(dt: float) -> void:
 		# leans in for a finisher or a silent kill
 		cam_dist = lerpf(cam_dist, 10.5 if stage in ["boss", "won"] else 7.2, clampf(dt / maxf(_pace_was, 0.03) * 6.0, 0, 1))
 	else:
-		cam_dist = lerpf(cam_dist, minf(_beneath.y, usual_dist()) if _beneath.y > 0.0 else usual_dist() + ((1.5 if hero.flying else 0.0) + arena.back() + (3.0 if off and hero.mover.state != "hang" else (2.5 if hero.crouching else 4.9 * smoothstep(0.0, 1.0, _survey)))) / maxf(own_dist, 1.0), clampf(dt * (1.6 if cam_dist > usual_dist() - 0.5 else 4.0), 0, 1))
+		cam_dist = lerpf(cam_dist, minf(_beneath.y, usual_dist()) if _beneath.y > 0.0 else usual_dist() + ((1.5 if hero.flying else 0.0) + arena.back() + (canopy.back() if canopy.up() else 3.0 if off and hero.mover.state != "hang" else (2.5 if hero.crouching else 4.9 * smoothstep(0.0, 1.0, _survey)))) / maxf(own_dist, 1.0), clampf(dt * (1.6 if cam_dist > usual_dist() - 0.5 else 4.0), 0, 1))
 	focus += mark.peek(dt) + _look_ahead(dt)
 	var follow := Vector3(6, 6.0 + absf(hero.mover.vel.y) * 0.4, 6) * dt
 	_cam_focus = Vector3(lerpf(_cam_focus.x, focus.x, minf(follow.x, 1)), lerpf(_cam_focus.y, focus.y, minf(follow.y, 1)), lerpf(_cam_focus.z, focus.z, minf(follow.z, 1)))
@@ -2586,6 +2610,7 @@ func _tick_camera(dt: float) -> void:
 	if low > 0.0: # and behind him too, so that no sprig hangs between him and the guard
 		chest += (chest - _cam_pos).normalized() * 1.1 * low
 	RenderingServer.global_shader_parameter_set("hero_chest", chest)
+	canopy.tick(dt)
 	views.lean(cam, dt)
 	story.lean(cam)
 	_lean_shot(dt)
@@ -2685,8 +2710,12 @@ func snap_camera() -> void:
 	views.snap()
 
 
-func kick(amount: float) -> void:
-	SliceKeys.buzz(minf(amount * 1.4, 0.7), minf(amount * 1.8, 0.9), clampf(0.08 + amount * 0.35, 0.08, 0.35))
+## The picture shakes, and the hands feel it: `feel` is a pattern of SliceKeys.FEEL, "" for none.
+func kick(amount: float, feel := "quake") -> void:
+	if feel == "quake" and amount >= 0.1: # the many small tremors are for the eye only
+		SliceKeys.feel("quake", clampf(amount * 1.6, 0.25, 1.0))
+	elif feel != "" and feel != "quake":
+		SliceKeys.feel(feel)
 	if not shake_enabled:
 		return
 	_kick += Vector3(randf_range(-1, 1), randf_range(-0.5, 0.5), randf_range(-1, 1)).normalized() * amount
@@ -3066,7 +3095,7 @@ func hero_strike(h: SliceHero, c: Dictionary) -> void:
 		noise(h.global_position, SliceSenses.FIGHT)
 		var big: bool = c.dmg >= 28.0
 		hitstop(0.19 if killed and hard else 0.15 if hard else 0.11 if killed else 0.075)
-		kick(0.42 if big else 0.32 if hard else 0.14)
+		kick(0.42 if big else 0.32 if hard else 0.14, "finish" if killed and hard else "heavy" if big or hard else "light")
 		if hard:
 			_shock(h, c, center)
 	if slam and h.mover.grounded(): # the ground feels it, whoever is there
@@ -3641,6 +3670,7 @@ func rustle(at: Vector3, power := 1.0) -> void:
 
 # ------------------------------------------------------------------ time and camera
 var tip := "" ## what the hero can do here, shown at the foot of the screen
+var perch_hints := 8 ## and how he gets about in the trees
 var hang_hints := 6 ## how often the tail key is still explained
 var _clock := 0.0 ## seconds as the player feels them, slow motion or not
 var _slow_until := 0.0
@@ -3986,12 +4016,21 @@ func _tick_bolts(dt: float) -> void:
 			bolts.erase(bd)
 			continue
 		var hit := false
-		if not hero.dead and b.global_position.distance_to(hero.global_position + Vector3(0, 1.0, 0)) < 0.8:
+		if bd.has("back"): # struck back by a parry: it is Angada's now
+			for d in demons:
+				if is_instance_valid(d) and not d.dead and d.visible and not d.look.has("friend") and b.global_position.distance_to(d.global_position + Vector3(0, d.tall() * 0.55, 0)) < 0.7 + d.radius:
+					spark(b.global_position, 1.0)
+					d.take_hit(bd.dmg * 3.0 / SliceDifficulty.of("endure"), hero.global_position, 1.6, "down", 8.0)
+					hit = true
+					break
+		elif not hero.dead and b.global_position.distance_to(hero.global_position + Vector3(0, 1.0, 0)) < 1.3 and hero.parry.returns(bd):
+			continue
+		elif not hero.dead and b.global_position.distance_to(hero.global_position + Vector3(0, 1.0, 0)) < 0.8:
 			hit = hero.take_hit(bd.dmg, b.global_position, bd.fx == "violet")
 			if hit or hero.invuln > 0.0:
 				hit = true
 		var gp := b.global_position
-		hit = hit or allies.stops(gp, bd.dmg)
+		hit = hit or not bd.has("back") and allies.stops(gp, bd.dmg)
 		var stops: bool = bd.life < 2.9 and world.solid(gp)
 		if not hit and stops and bd.fx == "dust": # it stays where it went in, and quivers
 			_stick(b, bd.dir)

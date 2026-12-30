@@ -339,6 +339,7 @@ func tick(dt: float) -> void:
 		level.tip = ""
 		return
 	_sneak(dt)
+	mover.tied = not level.views.now.is_empty()
 	var screen := _stick()
 	# camera looks along +X+Z diagonal (yaw 45 degrees)
 	var move: Vector3 = level.views.way(screen)
@@ -391,7 +392,8 @@ func tick(dt: float) -> void:
 	elif input_enabled:
 		_near_things()
 		_said = level.tip
-		_buttons(move, dt)
+		if _was_free: # the press that ended a talk is no jump and no blow
+			_buttons(move, dt)
 	if skel and arsenal:
 		arsenal.lay_down(PolyStance.seated(skel), self)
 	if skel and PolyStance.seated(skel): # he has to stand up before he can go anywhere
@@ -419,10 +421,13 @@ func tick(dt: float) -> void:
 		_going = _going.move_toward(want, dt * (38.0 if want.length() > was else 30.0))
 		if was > 4.6 and want.length() < 0.5 and not _skids: # he digs his heels in
 			_skids = true
+			if not weapon in ["spear", "tree", "hammer"] and level.loose.held == null and not crouching and action == "":
+				play_action("Run_Stop", 1.0, 0.06)
 			SliceTread.step(level, mover.pos + _going.normalized() * 0.3, -_going, 1.5, tread.wet if tread else 0.0)
 		elif want.length() > 0.5:
 			_skids = false
 		want = _going
+	_was_free = input_enabled
 	if attacking():
 		_tick_attack(dt)
 	if weapon == "bow" and attacking() and not hit_done:
@@ -431,7 +436,7 @@ func tick(dt: float) -> void:
 		skel.remove_meta("aim_at")
 	if stride: # whoever shoots or throws while he goes somewhere, walks there
 		var free: bool = mover.grounded() and dodge_t <= 0.0 and land_lock <= 0.0 and move.length() > 0.1 and finishing.is_empty()
-		stride.walk(dt, want, free and (mv.get("shape", "") == "shot" if attacking() else action != "" and not action in ["Leap_Land", "Land_Hero", "Leap_Up", "Tumble"]))
+		stride.walk(dt, want, free and (mv.get("shape", "") == "shot" if attacking() else action != "" and not action in ["Leap_Land", "Land_Hero", "Leap_Up", "Air_Roll", "Run_Stop"]))
 	mover.tick(dt, want, move, screen, dodge_t > 0.0 or attacking() or land_lock > 0.0 or not uproot.is_empty() or not gather.is_empty(), Input.is_action_pressed("s_jump"))
 	for e in mover.events:
 		_show(e[0], e[1])
@@ -449,6 +454,7 @@ func tick(dt: float) -> void:
 func _buttons(move: Vector3, dt: float) -> void:
 	SliceKeys.low = crouching
 	SliceKeys.idle["s_trap"] = level.bag.traps().is_empty()
+	SliceKeys.aloft = mover.state in ["hang", "limb", "air"] or mover.grounded() and mover.floor_kind in ["limb", "perch"]
 	if level.loose.buttons(self, move):
 		return
 	if _finish_wish > 0.0:
@@ -462,13 +468,15 @@ func _buttons(move: Vector3, dt: float) -> void:
 	if Input.is_action_just_pressed("s_interact") and _act():
 		return
 	if hold_crouch:
-		crouch(Input.is_action_pressed("s_crouch"))
-	elif Input.is_action_just_pressed("s_crouch"):
+		crouch(Input.is_action_pressed("s_crouch") and not (SliceKeys.pad and SliceKeys.aloft))
+	elif SliceKeys.just("s_crouch"):
 		crouch(not crouching)
 	if SliceKeys.just("s_call"):
 		bird_call()
-	if Input.is_action_just_pressed("s_hang"):
+	if SliceKeys.just("s_hang"):
 		tail_hang(move)
+	if SliceKeys.pad and Input.is_action_just_pressed("s_lock"):
+		level.mark.toggle(self)
 	var aims: bool = level.gifts.aiming() # the mouse belongs to a god's power now
 	if Input.is_action_just_pressed("s_parry"):
 		parry.press()
@@ -484,14 +492,16 @@ func _buttons(move: Vector3, dt: float) -> void:
 	if not aims and Input.is_action_just_pressed("s_prev"):
 		_cycle(-1)
 	level.gifts.buttons(self, dt)
-	if SliceKeys.just("s_shield"):
+	if not aims and SliceKeys.just("s_shield"):
 		level.devotion.raise_shield()
-	_wave_button(dt)
-	if Input.is_action_just_pressed("s_dodge"):
+	if not aims:
+		_wave_button(dt)
+	if Input.is_action_just_pressed("s_dodge") and not (aims and SliceKeys.pad and move.length() < 0.3): # standing still, it only puts the power away
 		dodge(move if move.length() > 0.1 else forward())
 
 
 var _finish_wish := 0.0 ## a finisher asked for in the middle of a blow
+var _was_free := true ## did he have his hands free a moment ago?
 var _said := "" ## the hint he gave himself last
 
 
@@ -556,7 +566,7 @@ func jump(move: Vector3) -> void:
 		_end_attack()
 		land_lock = 0.0
 		stop_action()
-	var from_bamboo: bool = mover.state == "limb" and mover._limb != null and str(mover._limb.tree.get("kind", "")) == "k_bamboo" or mover.grounded() and mover.floor_kind in ["limb", "perch"] and mover.floor_limb != null and str(mover.floor_limb.tree.get("kind", "")) == "k_bamboo"
+	var from_bamboo: bool = mover.grounded() and mover.floor_kind in ["limb", "perch"] and mover.floor_limb != null and str(mover.floor_limb.tree.get("kind", "")) == "k_bamboo"
 	var hold := mover.pos
 	if not mover.jump(move):
 		mover.press_jump()
@@ -571,6 +581,20 @@ func jump(move: Vector3) -> void:
 		level.grove.spring(hold, -mover.vel * Vector3(1, 0, 1))
 
 
+## Once over in the air, rolled up tight: 1 forwards, -1 backwards.
+func _flip(way: float) -> void:
+	play_action("Air_Roll", 1.0, 0.04)
+	_turn_way = way
+	_turn_t = 0.0
+
+
+const TURN := 0.42 ## seconds that takes
+var _turn_way := 0.0 ## 0: he does not turn over
+var _turn_t := 0.0
+var _lean := Vector2.ZERO ## into a bend, and forward or back as he gains or loses speed (radians)
+var _plain := Basis() ## how he would stand without either
+
+
 ## What each thing the mover did looks and sounds like.
 func _show(what: String, v: float) -> void:
 	match what:
@@ -578,8 +602,20 @@ func _show(what: String, v: float) -> void:
 			play_action("Leap_Up", 1.0, 0.05)
 			level.audio.play_at("swing1", global_position, -12.0, 0.8)
 			SliceFx.burst(level, mover.pos + Vector3(0, 0.1, 0), "dust", Vector3.UP, 0.5)
+		"vault": # up into a tree, or from one to the next
+			_end_attack()
+			crouch(false)
+			dodge_t = 0.0
+			play_action("Vault_Roll" if mover.spin > 0.0 else "Vault_Up", 1.0 / maxf(v, 0.1), 0.06)
+			action_left = v
+			level.audio.play_at("swing2", global_position, -7.0, 0.95)
+			level.canopy.leave(mover)
+		"perch":
+			play_action("Perch_Land", 1.0, 0.05)
+			SliceKeys.feel("tree")
+			level.canopy.land(mover)
 		"double":
-			play_action("Tumble", 2.9, 0.05)
+			_flip(1.0)
 			level.audio.play_at("swing2", global_position, -8.0, 1.25)
 			SliceFx.burst(level, mover.pos + Vector3(0, 0.3, 0), "gold", Vector3.DOWN, 0.5)
 		"grab", "bound":
@@ -596,11 +632,12 @@ func _show(what: String, v: float) -> void:
 			level.audio.play_at("swing0", mover.pos, -12.0, 0.7)
 			level.rustle(v_pos())
 		"taut": # the branch takes his weight
+			SliceKeys.feel("tree")
 			level.audio.play_at("step", mover.pos, -6.0, 0.5)
 			level.rustle(v_pos())
 			SliceFx.burst(level, v_pos() + Vector3(0, -0.2, 0), "leaves", Vector3.DOWN, 0.35)
 		"fling":
-			play_action("Backflip" if v > 6.0 else "Tumble", 2.9, 0.08)
+			_flip(-1.0 if v > 6.0 else 1.0)
 			level.audio.play_at("swing2", global_position, -7.0, 1.1)
 		"hoist":
 			play_action("Leap_Up", 1.4, 0.08)
@@ -613,12 +650,15 @@ func _show(what: String, v: float) -> void:
 			if not takedown.is_empty():
 				return
 			level.audio.play_at("step", mover.pos, -4.0, 0.7)
+			if mover.floor_kind in ["limb", "perch"]:
+				SliceKeys.feel("tree")
 			if v > 5.0:
 				# the hero landing: one knee, one fist, the ground answers
 				play_action("Land_Hero", 1.7, 0.05)
 				anim.seek(0.42, true)
 				action_left = 0.42
 				land_lock = 0.24
+				SliceKeys.feel("ground")
 				level.ground_impact(mover.pos, clampf(v / 10.0, 0.6, 1.3))
 				level.noise(mover.pos, SliceSenses.LANDING)
 			elif v > 1.2:
@@ -663,11 +703,16 @@ func _animate(move: Vector3, dt: float) -> void:
 		"hang":
 			play_clip("Tail_Hang" if takedown.is_empty() else "Rope_Hang", 0.25, 1.0 if takedown.is_empty() else 0.5)
 		"ground":
+			if mover.perch:
+				if move.length() > 0.1:
+					turn_towards(move, dt, 12.0)
+				play_clip("Perch", 0.25)
+				return
 			if dodge_t > 0.0 or not uproot.is_empty() or not gather.is_empty():
 				return
 			if move.length() > 0.1 and land_lock <= 0.0:
 				turn_towards(move, dt, 16.0)
-				if action in ["Leap_Land", "Land_Hero", "Leap_Up", "Tumble"]:
+				if action in ["Leap_Land", "Land_Hero", "Leap_Up", "Air_Roll", "Run_Stop"]:
 					stop_action()
 				if crouching:
 					play_clip("Crouch_Fwd", 0.2, 1.7 * move.length())
@@ -680,7 +725,7 @@ func _animate(move: Vector3, dt: float) -> void:
 				elif weapon in ["spear", "tree", "hammer"]:
 					play_clip("Polearm_Run", 0.15, pace * 0.9)
 				else:
-					play_clip("run", 0.15, pace)
+					play_clip("Bound_Run", 0.12, move.length() * SliceMoves.KIT[weapon].speed)
 				_step_t -= dt
 				if _step_t <= 0.0:
 					_step_t = 0.3
@@ -693,10 +738,10 @@ func _animate(move: Vector3, dt: float) -> void:
 			if move.length() > 0.1:
 				turn_towards(move, dt, 9.0)
 			play_clip("Freefall" if mover.vel.y < -17.0 else ("Leap_Fly" if mover.vel.y > -3.0 else "Leap_Fall"), 0.18)
-		"limb", "wall", "cliff":
+		"wall", "cliff":
 			var v := mover.climbing
 			var way := v.y if absf(v.y) > 0.1 else absf(v.x)
-			play_clip("Climb_Trunk" if mover.state == "limb" and mover.girth() < 0.3 else "Climb_Wall", 0.15, clampf(way * 2.6, -2.6, 4.5))
+			play_clip("Climb_Wall", 0.15, clampf(way * 2.6, -2.6, 4.5))
 			_step_t -= dt * absf(way)
 			if _step_t <= 0.0:
 				_step_t = 0.26
@@ -713,6 +758,29 @@ func _animate(move: Vector3, dt: float) -> void:
 				play_clip("Swim_Idle", 0.3)
 
 
+var _plain_set := false
+
+
+## The body's own play on top of where it points: the turn of a second jump, and leaning into the run.
+func _swayed(b: Basis, dt: float) -> Basis:
+	if _turn_way != 0.0:
+		_turn_t += dt
+		if _turn_t >= TURN or mover.state != "air" or mover.plunging or attacking():
+			_turn_way = 0.0
+		else:
+			return Basis(b.x, _turn_way * TAU * smoothstep(0.0, 1.0, _turn_t / TURN)) * b
+	var want := Vector2.ZERO
+	if mover.grounded() and mover.perch == null and not attacking() and dodge_t <= 0.0 and dt > 0.0:
+		var pace := clampf(_going.length() / SPEED, 0.0, 1.2)
+		want = Vector2(clampf(angle_difference(_last_facing, facing) / dt * 0.035, -0.24, 0.24) * pace, clampf((pace - _pace) / dt * 0.03, -0.2, 0.16))
+		_pace = pace
+	_lean = _lean.lerp(want, clampf(dt * 9.0, 0.0, 1.0))
+	return (b * Basis(Vector3.BACK, -_lean.x) * Basis(Vector3.RIGHT, _lean.y)).orthonormalized() if _lean.length() > 0.002 else b
+
+
+var _pace := 0.0
+
+
 ## Puts the body where the mover says, leaning with whatever he is climbing.
 func _pose(dt: float) -> void:
 	position = mover.pos
@@ -720,24 +788,28 @@ func _pose(dt: float) -> void:
 		var f := mover.face
 		if Vector2(f.x, f.z).length() > 0.05:
 			facing = atan2(f.x, f.z)
-	elif mover.state == "hang":
+	elif mover.state in ["hang", "vault"]:
 		facing = atan2(mover.face.x, mover.face.z)
-	var before := basis.orthonormalized()
+	var before := _plain.orthonormalized() if _plain_set else basis.orthonormalized()
 	tick_common(dt)
 	var up := mover.up
 	var ahead := forward()
 	ahead = (ahead - up * ahead.dot(up)).normalized()
-	if mover.state == "hang":
+	if mover.state in ["hang", "vault"]:
 		ahead = (mover.chest - up * mover.chest.dot(up)).normalized()
 	elif before.y.dot(up) < -0.8:
 		# coming out of a hang he turns over forwards, not in any odd direction
 		before = Basis(before.x, 0.35) * before
 	var target := Basis(up.cross(ahead).normalized(), up, ahead)
-	var k := clampf(dt * (14.0 if mover.grounded() else (24.0 if mover.on_climb() else (60.0 if mover.state == "hang" else 11.0))), 0, 1)
+	var k := clampf(dt * (14.0 if mover.grounded() else (24.0 if mover.on_climb() else (60.0 if mover.state in ["hang", "vault"] else 11.0))), 0, 1)
 	if mover.grounded() and before.y.dot(Vector3.UP) > 0.999:
 		k = 1.0
-	basis = before.slerp(target, k).orthonormalized()
-	if mover.state in ["air", "hoist"]:
+	_plain = before.slerp(target, k).orthonormalized()
+	_plain_set = true
+	basis = _swayed(_plain, dt)
+	if mover.state == "vault":
+		facing = atan2(mover.face.x, mover.face.z)
+	if mover.state in ["air", "hoist", "vault"]:
 		# off the ground he turns about his middle, not about his feet
 		position = mover.pos + (up - basis.y) * SliceMover.HIPS
 	if mover.state == "swim":
@@ -766,7 +838,6 @@ func _tick_tail(dt: float) -> void:
 		look.speed = clampf(vel.length() / SPEED, 0.0, 1.0) if not mover.on_climb() else 0.35
 		look.turn = angle_difference(_last_facing, facing) / maxf(dt, 0.001)
 		_last_facing = facing
-		look.gripping = mover.state == "limb"
 		if mover.state == "hang":
 			look.drag(mover.vel, basis, dt)
 		look.tail_hold(mover.bough if mover.state == "hang" else {}, dt)
@@ -792,7 +863,7 @@ func start_attack(heavy := false) -> void:
 	if weapon == "bow" and arrows <= 0:
 		level.hud.toast("He is out of arrows for a moment")
 		return
-	if mover.state == "swim" or mover.state == "hoist":
+	if mover.state in ["swim", "hoist", "vault"]:
 		return
 	if mover.on_climb():
 		# springs off the bark into a diving blow
@@ -802,6 +873,12 @@ func start_attack(heavy := false) -> void:
 		return
 	if not shoots:
 		crouch(false)
+	if mover.perch and not shoots: # down out of the leaves, weapon first
+		if not _silent_prey().is_empty():
+			_begin_takedown(_silent_prey())
+			return
+		level.canopy.leave(mover)
+		mover.leave_perch()
 	if mover.state == "hang" and not shoots:
 		if not _silent_prey().is_empty():
 			_begin_takedown(_silent_prey())
@@ -1009,7 +1086,7 @@ func _step_attack(h: float) -> void:
 				_aim_on()
 			if charge >= 1.0 and not _charged_fx:
 				_charged_fx = true
-				SliceKeys.buzz(0.5, 0.0, 0.12)
+				SliceKeys.feel("ready")
 				SliceFx.burst(level, arsenal.tip() if arsenal else global_position, "gold", Vector3.UP, 0.5)
 				level.audio.play_at("bell", global_position, -10.0, 1.4)
 	else:
@@ -1222,8 +1299,12 @@ func _near_things() -> void:
 		var p: Dictionary = level.palm_near(position)
 		level.tip = "[s_interact]  Tear out the palm" if not p.great else "[s_interact]  Uproot the great palm" if level.devotion.has("tree") else level.devotion.how("tree")
 	elif mover.state == "hang":
-		level.tip = "[move]  Swing      [s_jump]  Fly off      [s_hang]  Climb back up"
-	elif level.hang_hints > 0 and mover.state in ["ground", "limb"] and mover.floor_kind in ["limb", "perch"] and not mover.find_bough().is_empty():
+		level.tip = "[move]  Swing      [s_jump]  Fly off      [s_hang]  Back up into the tree"
+	elif mover.perch and level.perch_hints > 0:
+		level.tip = ("[s_jump]  Leap to the next tree" if mover.perch_ahead(level.views.way(_stick())) else "[move]  Look round for the next tree") + ("" if mover.find_bough().is_empty() else "      [s_hang]  Hang by your tail")
+	elif not mover.perch and level.perch_hints > 0 and mover.grounded() and mover.perch_ahead(level.views.way(_stick())):
+		level.tip = "[s_jump]  Leap into the tree"
+	elif level.hang_hints > 0 and mover.state == "ground" and mover.floor_kind in ["limb", "perch"] and not mover.find_bough().is_empty():
 		level.tip = "[s_hang]  Hang by your tail"
 	else:
 		var n: Dictionary = level.grove.near(self)
@@ -1388,10 +1469,10 @@ func tail_hang(move: Vector3) -> void:
 		mover.face = forward()
 	if mover.hang(move):
 		level.hang_hints -= 1
-	elif level.using_pad and level.mark.take(self): # no bough: he fixes his eye on one foe
-		pass
-	elif mover.state in ["air", "ground", "limb"]:
-		level.hud.toast("No branch and no enemy near" if level.using_pad else "No branch within reach of his tail", true)
+	elif mover.perch_ahead(move):
+		mover.vault(mover.perch_ahead(move))
+	elif mover.state in ["air", "ground", "limb"] and not (SliceKeys.pad and mover.state == "air"): # in the air the stick is pressed by accident
+		level.hud.toast("No branch within reach of his tail", true)
 
 
 # ------------------------------------------------------------------ stealth
@@ -1410,11 +1491,11 @@ func hidden() -> bool:
 
 ## Among the boughs of a tree, or hanging from one.
 func in_crown() -> bool:
-	return mover.state in ["hang", "limb"] or mover.grounded() and mover.floor_kind in ["limb", "perch"]
+	return mover.state == "hang" or mover.grounded() and mover.floor_kind in ["limb", "perch"]
 
 
 func _sneak(dt: float) -> void:
-	if crouching and (mover.on_climb() or mover.state in ["swim", "hang", "hoist"]):
+	if crouching and (mover.on_climb() or mover.state in ["swim", "hang", "hoist", "vault"]):
 		crouching = false
 	var in_leaves: bool = crouching and mover.grounded() and mover.floor_kind in ["land", "box"] and not attacking() and dodge_t <= 0.0 and level.world.cover_at(position.x, position.z)
 	if in_leaves and hide_t == 0.0:
@@ -1643,6 +1724,13 @@ func dodge(dir: Vector3) -> void:
 	if mover.on_climb() or mover.state == "hang":
 		mover.let_go()
 		return
+	if mover.state == "vault":
+		return
+	if mover.perch: # he lets himself fall out of the tree
+		level.canopy.leave(mover)
+		mover.leave_perch()
+		mover.vel = dir.normalized() * 3.0
+		return
 	if not finishing.is_empty():
 		return
 	if dodge_cd > 0.0 or not mover.grounded():
@@ -1671,6 +1759,7 @@ func bhakti_wave() -> void:
 		return
 	bhakti -= 40.0
 	power_cd = 1.0
+	SliceKeys.feel("wave")
 	_end_attack()
 	if mover.grounded():
 		play_action("Spell_Simple_Shoot", 1.6, 0.05)
@@ -1743,7 +1832,7 @@ func take_hit(dmg: float, from: Vector3, magic := false) -> bool:
 	crouch(false)
 	last_hit = Time.get_ticks_msec() / 1000.0
 	flash(0.7)
-	SliceKeys.buzz(clampf(dmg / 30.0, 0.25, 0.8), clampf(dmg / 22.0, 0.3, 1.0), 0.22)
+	SliceKeys.feel("hurt", clampf(dmg / 24.0, 0.45, 1.0))
 	if not attacking() and dodge_t <= 0.0 and mover.grounded() and not firm:
 		play_action("Hit_Chest", 1.6, 0.05)
 	var push := global_position - from

@@ -3,8 +3,8 @@ extends RefCounted
 ## Writes a leaf of lore on a menu's sheet: the painting, the title, where it
 ## is told (Valmiki, Later tradition or Side story) and the words.
 
-const TAG := {"Valmiki": Color("a3271a"), "Later tradition": Color("1f6a5a"), "Side story": Color("8a5a12")}
-const ABOUT := {"Valmiki": "told in Valmiki's Ramayana", "Later tradition": "from later tellings and customs", "Side story": "made up for this game"}
+const TAG := {"Valmiki's Ramayana": Color("a3271a"), "Later tradition": Color("1f6a5a"), "Side story": Color("8a5a12")}
+const ABOUT := {"Valmiki's Ramayana": "told in Valmiki's Ramayana", "Later tradition": "from later tellings and customs", "Side story": "made up for this game"}
 
 
 static func write(box: VBoxContainer, id: String, tall := 300.0) -> void:
@@ -28,9 +28,12 @@ static func write(box: VBoxContainer, id: String, tall := 300.0) -> void:
 	head.custom_minimum_size.y = 58
 	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	head.draw.connect(func():
-		SliceUi.draw_line(head, Vector2(4, 34), d.title, SliceUi.title_font(), 36, SliceUi.RED)
 		var f := SliceUi.body_font()
 		var w := f.get_string_size(d.tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x + 26.0
+		var big := 36 # a long title grows smaller, so that it ends before the seal
+		while big > 20 and SliceUi.title_font().get_string_size(d.title, HORIZONTAL_ALIGNMENT_LEFT, -1, big).x > head.size.x - w - 24.0:
+			big -= 1
+		SliceUi.draw_line(head, Vector2(4, 34), d.title, SliceUi.title_font(), big, SliceUi.RED)
 		var r := Rect2(head.size.x - w - 4, 18, w, 32) # the seal: how far it can be trusted
 		head.draw_style_box(SliceUi.box(TAG[d.tag], 5), r)
 		SliceUi.draw_line(head, r.position + Vector2(13, 17), d.tag, f, 20, SliceUi.LEAF_LIT))

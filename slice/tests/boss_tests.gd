@@ -23,6 +23,7 @@ func run(tests: Node, level: SliceLevel) -> void:
 		await _varied()
 		await _smoke_and_flesh()
 		await _open_in_time()
+		await _parried()
 	if not "half=1" in OS.get_cmdline_user_args():
 		await _strained()
 		await _stages()
@@ -289,6 +290,33 @@ func _the_flood() -> void:
 	_put(lv.plan.boss_at)
 	await _secs(8.0, func(): return v.state == "exposed")
 	t._check(v.state == "exposed", "when the smoke is spent, so is he (%s)" % v.state)
+
+
+## Every blow of a swing turned aside: he stands open. One missed: he goes on.
+func _parried() -> void:
+	for miss in [false, true]:
+		var v := await _fight(0)
+		h.hp = h.max_hp
+		h.parry = SliceParry.new(h)
+		v.begin("cleave" if v.plan.moves.has("cleave") else v.plan.moves.keys().filter(func(q): return v.plan.moves[q].kind == "swing")[0])
+		var blows: int = v._chain.size()
+		var asked := -1
+		var flashed := 0
+		for i in 600:
+			await _frames(1)
+			_put(v.position + v.forward() * 2.6)
+			if v.state == "windup" and asked < v.blow_i and v.wind - v.st_t < 0.3:
+				asked = v.blow_i
+				flashed += int(v._white)
+				if not (miss and v.blow_i == 0):
+					h.parry.press()
+			if v.state in ["exposed", "recover", "chase"]:
+				break
+		t._check(flashed == blows, "each of his %d blows flashes white (%d)" % [blows, flashed])
+		if miss:
+			t._check(v.state != "exposed" and h.parry.count == blows - 1, "one blow not parried, and he does not open up (%s, %d)" % [v.state, h.parry.count])
+		else:
+			t._check(v.state == "exposed" and h.hp == h.max_hp and h.parry.count == blows, "every blow of the swing parried, he stands open (%s, %d of %d)" % [v.state, h.parry.count, blows])
 
 
 func _the_end() -> void:

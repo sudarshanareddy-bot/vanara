@@ -6,11 +6,11 @@ from kit import level, shot, Level, KISHKINDHA, RISHYAMUKHA
 @level
 def raiders():
     L = Level("c6_94_raiders", 94, 6, "The Treasures of a Hundred Cities", [(0, 0, 8), (14, 14, 7), (4, 34, 9), (-14, 46, 8), (-2, 66, 8), (12, 80, 9)], realm="hills", sky=("morning", "rain"),
-              source="Side story, and Valmiki, Uttara Kanda 15", intro="Ravana is dead, but some of his captains have fled into the hills with the treasures of a hundred cities.", goal="Recover the stolen treasures")
+              source="Side story, and Valmiki's Ramayana, Uttara Kanda 15", intro="Ravana is dead, but some of his captains have fled into the hills with the treasures of a hundred cities.", goal="Recover the stolen treasures")
     L.film("opening",
-           ("ravana", [0.5, 0.5, 0.6], [0.5, 0.45, 0.9], "Valmiki, Yuddha Kanda 109 to 112", "They burned Ravana on sandalwood, with the honours of a king. Vibhishana lit the fire with his own hand. Angada stood beside Vibhishana until it was out. He knew what it was to light such a fire."),
-           ("search", [0.5, 0.45, 0.5], [0.5, 0.4, 0.8], "Valmiki, Yuddha Kanda 114 to 118", "Sita came to Rama. So that no one on earth might ever doubt her, she walked into the fire before gods and men, and Agni himself bore her out of it, unhurt, and gave her back to him. The flowers in her hair had not withered."),
-           ("grove", [0.5, 0.5, 0.5], [0.5, 0.45, 0.9], "Valmiki, Yuddha Kanda 120", "\"Ask what you will,\" said Indra to Rama. \"Let those who died for me live again,\" said Rama. A rain fell from heaven. All over the field the vanaras rose, as if from sleep. And by the southern gate, Laghu opened his eyes."))
+           ("ravana", [0.5, 0.5, 0.6], [0.5, 0.45, 0.9], "Valmiki's Ramayana, Yuddha Kanda 109 to 112", "They burned Ravana on sandalwood, with the honours of a king. Vibhishana lit the fire with his own hand. Angada stood beside Vibhishana until it was out. He knew what it was to light such a fire."),
+           ("search", [0.5, 0.45, 0.5], [0.5, 0.4, 0.8], "Valmiki's Ramayana, Yuddha Kanda 114 to 118", "Sita came to Rama. So that no one on earth might ever doubt her, she walked into the fire before gods and men, and Agni himself bore her out of it, unhurt, and gave her back to him. The flowers in her hair had not withered."),
+           ("grove", [0.5, 0.5, 0.5], [0.5, 0.45, 0.9], "Valmiki's Ramayana, Yuddha Kanda 120", "\"Ask what you will,\" said Indra to Rama. \"Let those who died for me live again,\" said Rama. A rain fell from heaven. All over the field the vanaras rose, as if from sleep. And by the southern gate, Laghu opened his eyes."))
     L.d["sky"] = {"time": "morning", "weather": "rain", "changes": []}
     L.build("gopuram_old", 2, -14, -6, 1.2, 0.8)
     L.build("pillar_carved", 3, -8, 3, 0.4, 0.9)
@@ -29,14 +29,14 @@ def raiders():
     ], calls="My prince. I am strong enough to walk.", others=[("chapala", -2.2, 2)])
     L.ally("laghu")
     L.ally("chapala")
-    L.card("boon", "Indra's Gift", "Valmiki", "Yuddha Kanda 120", "After the victory Indra offers Rama a wish. Rama asks for the vanaras and bears who died for him: let them stand up again, whole and without wounds, and let there be roots, fruit and clear rivers wherever they live, even out of season.\n\nIndra says that it is a great thing to ask. And then they rise, astonished, like people who have slept.", "grove", [0.5, 0.45, 0.7])
+    L.card("boon", "Indra's Gift", "Valmiki's Ramayana", "Yuddha Kanda 120", "After the victory Indra offers Rama a wish. Rama asks for the vanaras and bears who died for him: let them stand up again, whole and without wounds, and let there be roots, fruit and clear rivers wherever they live, even out of season.\n\nIndra says that it is a great thing to ask. And then they rise, astonished, like people who have slept.", "grove", [0.5, 0.45, 0.7])
     L.fight("captain1", "The First Captain", 1, "warrior scout warrior archer", "Defeat the captain on the road", done=("The captain flees", "Let him go. He has no king to fight for any more."))
     L.step("marks", "scared", "The Young Raiders", 2, "Speak with the frightened raiders", what="scared", people="rakshasa", stays=5.0, marks=[L.at(2, -4, 2), L.at(2, 4, 3), L.at(2, 0, 5)], each=[["Young raider", "Kill me quickly, prince. I will not beg."], ["Young raider", "Is it true? Vibhishana is king, and there is no more war?"], ["Laghu", "The war is over. No one will hurt you. Go home to your mothers."]], done=("Three more who will live", "The best victory is the one in which no one falls. His father never told him that. He knows it now."))
     L.fight("captain2", "The Last Captain", 3, "brute brute sorcerer archer warrior", "Defeat the last captain", done=("It is finished", "You wait for the next enemy to come out of the trees. None comes. The war is over."))
     L.step("carry", "treasure", "The Stolen Treasures", 4, "Gather the stolen treasures", items=[L.at(3, -3, 3), L.at(3, 3, 3), L.at(4, -4, -3), L.at(4, 4, -3)], to=[L.at(4, -2, 3) + [0], L.at(4, 0, 4) + [0], L.at(4, 2, 3) + [0], L.at(4, 4, 2) + [0]], what="chest", name="A stolen chest", pace=0.7,
            each=[["laghu", "It bears the seal of Kubera, Ravana's own brother. Ravana robbed his own house first."], ["chapala", "These were a bride's. She was taken on her wedding day."], ["laghu", "Cups and lamps. Somebody's home."]], done=("All of it is returned", "All but one clay cup. A green bird has taken it, and flown out over the sea."))
     L.step("gift", "kubera", "The Lord of Treasures", 5, "Give thanks", area=L.at(5, 0, 3) + [5], gives="kubera", says="All this my brother took from me, and you give it back without asking for a reward. I am Kubera. Take my chariot, Pushpaka, for this one evening. It goes where your heart goes.", sky={"time": "evening", "weather": "clear"}, done=("Kubera's chariot", "It is made of flowers and gold, and it waits for you like a living thing."))
-    L.card("pushpaka", "The Flying Chariot", "Valmiki", "Uttara Kanda 15", "Pushpaka, \"the flowery one\", was made by Vishvakarma and belonged to Kubera, lord of treasures. Kubera was Ravana's elder half-brother and the first king of Lanka. Ravana drove him out and took the city and the chariot from him.\n\nAfter the war Rama flies home in it, and then sends it back to its owner.", "council", [0.5, 0.35, 0.5])
+    L.card("pushpaka", "The Flying Chariot", "Valmiki's Ramayana", "Uttara Kanda 15", "Pushpaka, \"the flowery one\", was made by Vishvakarma and belonged to Kubera, lord of treasures. Kubera was Ravana's elder half-brother and the first king of Lanka. Ravana drove him out and took the city and the chariot from him.\n\nAfter the war Rama flies home in it, and then sends it back to its owner.", "council", [0.5, 0.35, 0.5])
     L.ending("The Clay Cup", "\"That was Shuka,\" says Laghu. \"He was a man of prayer once. Where will he go now, prince?\"")
     L.temples((1, "well"), (2, "mandapa_ruin"), (4, "lamp_tower"), (5, "hill_shrine"))
     return L
@@ -72,10 +72,10 @@ def laststand():
 @level
 def coronation():
     L = Level("c6_99_coronation", 99, 6, "The Lamps of Ayodhya", [(0, 0, 7), (15, 17, 5), (0, 37, 6), (-17, 49, 5.5), (0, 68, 11)], realm="garden", paved=1, wide=5.2, slab=[0.62, 0.56, 0.47], sky=("evening", "clear"),
-              source="Valmiki, Yuddha Kanda 121 to 128", intro="After fourteen years the king has come home. All Ayodhya is waiting for him, with its lamps unlit.", goal="Prepare the crowning of Rama")
+              source="Valmiki's Ramayana, Yuddha Kanda 121 to 128", intro="After fourteen years the king has come home. All Ayodhya is waiting for him, with its lamps unlit.", goal="Prepare the crowning of Rama")
     L.film("opening",
-           ("search", [0.5, 0.5, 0.6], [0.5, 0.4, 0.95], "Valmiki, Yuddha Kanda 121 to 123", "They flew home in Kubera's chariot, and Rama showed Sita the bridge, and the hill where he had waited for the rains to end. At Kishkindha she asked that Tara and all the vanara queens should come with them. Tara held her son's face between her hands, and did not speak."),
-           ("council", [0.5, 0.5, 0.5], [0.5, 0.45, 0.9], "Valmiki, Yuddha Kanda 125 to 127", "For fourteen years Bharata had refused the throne, and set Rama's sandals upon it, and slept upon the ground. Now he ran to meet his brother. Angada saw them embrace. He looked at Sugriva, and Sugriva was weeping. He, too, had had a brother."))
+           ("search", [0.5, 0.5, 0.6], [0.5, 0.4, 0.95], "Valmiki's Ramayana, Yuddha Kanda 121 to 123", "They flew home in Kubera's chariot, and Rama showed Sita the bridge, and the hill where he had waited for the rains to end. At Kishkindha she asked that Tara and all the vanara queens should come with them. Tara held her son's face between her hands, and did not speak."),
+           ("council", [0.5, 0.5, 0.5], [0.5, 0.45, 0.9], "Valmiki's Ramayana, Yuddha Kanda 125 to 127", "For fourteen years Bharata had refused the throne, and set Rama's sandals upon it, and slept upon the ground. Now he ran to meet his brother. Angada saw them embrace. He looked at Sugriva, and Sugriva was weeping. He, too, had had a brother."))
     L.d["country"] = {"hills": 0.4, "places": [dict(KISHKINDHA, name="Ayodhya", note="Ayodhya, the city that no enemy has ever conquered")]}
     L.d["halls"] = [{"at": L.at(4), "deep": 12, "wide": 9, "cloth": "c4700c", "stone": "a89878", "face": False}]
     L.d["trail"].append([0, 58, 0, 80, 9])
@@ -135,7 +135,7 @@ def coronation():
         shot(4.5, ["tara", 1.0, 1.6, 1.9], ["tara", 0, 1.5, 0], to=["tara", 0.8, 1.6, 1.6], fov=36, do={"sita": {"clip": "Idle"}, "tara": {"eyes": "angada"}, "angada": {"kneel": 0, "clip": "Idle", "face": [0, -4]}}),
         shot(6.5, [0.6, 1.0, 1.2], ["angada", 0, 1.5, 0], to=[0.9, 2.6, -4.4], till=[0, 1.7, 6], fov=44, do={"angada": {"kneel": 0, "clip": "Idle", "face": [0, -4]}, "rama": {"clip": "Idle", "face": [0, -4]}, "sugriva": {"eyes": "angada"}}, fx=[[0.4, "sound:conch", -3.0, 1.1]], says=("The people of Ayodhya", "Glory to Rama! Glory to the son of Vali!")),
     ], goal="Go to Rama")
-    L.card("armlets", "Angada's Angadas", "Valmiki", "Yuddha Kanda 128", "Rama is crowned with water brought from the four seas and five hundred rivers. Then he gives gifts. Sugriva receives a golden garland, shining like the rays of the sun, and Angada a pair of armlets, set with cat's-eyes and jewels like moonbeams.\n\nThe Sanskrit word for an armlet worn on the upper arm is angada. Sita gives her own pearls to Hanuman.", "council", [0.5, 0.5, 0.55])
+    L.card("armlets", "Angada's Angadas", "Valmiki's Ramayana", "Yuddha Kanda 128", "Rama is crowned with water brought from the four seas and five hundred rivers. Then he gives gifts. Sugriva receives a golden garland, shining like the rays of the sun, and Angada a pair of armlets, set with cat's-eyes and jewels like moonbeams.\n\nThe Sanskrit word for an armlet worn on the upper arm is angada. Sita gives her own pearls to Hanuman.", "council", [0.5, 0.5, 0.55])
     L.ending("His Own Name", "Tara turns the golden armlet to the light, and reads her son's name in it. \"Your father sees this,\" she says.")
     doors = L.street(0, 4, rows=2, people="prince:f0d8c0 lady:f0d8c0 lady prince:d8b898 lady:e8c8a8 prince:fff0e0 lady:f0d8c0 prince".split())
     shine = [d["front"] for d in reversed(doors) if d["seen"]]  # a lamp before each door that he sees, from the throne back to the gate
@@ -147,7 +147,7 @@ def coronation():
 @level
 def homecoming():
     L = Level("c6_100_home", 100, 6, "Home to Kishkindha", [(0, 0, 10), (16, 16, 9), (2, 36, 9), (-16, 48, 9), (-4, 70, 9), (12, 84, 8), (2, 104, 9)], realm="jungle", sky=("morning", "clear"),
-              source="Valmiki, Yuddha Kanda 128 and Uttara Kanda 108, and a side story", intro="Kishkindha holds the games of victory, in honour of the living and of the dead.", goal="Celebrate with your people")
+              source="Valmiki's Ramayana, Yuddha Kanda 128 and Uttara Kanda 108, and a side story", intro="Kishkindha holds the games of victory, in honour of the living and of the dead.", goal="Celebrate with your people")
     L.d["country"] = {"hills": 1, "places": [dict(KISHKINDHA, at=[190, 150]), RISHYAMUKHA]}
     L.build("hall", 0, 0, -18, 0.0, 0.9)
     L.build("hut", 1, 13, 3, -1.5, 1.0)
@@ -205,7 +205,7 @@ def homecoming():
         ("angada", "Then keep it for a long time."),
         ("sugriva", "To Vali."),
     ], place=False, title="Two Brothers, One Son", calls="Angada. Will you sit with me?")
-    L.card("kingangada", "What Came After", "Valmiki", "Uttara Kanda 108", "Years later, when Rama's time on earth came to its end, Sugriva wished to go with him. Before he left he made Angada king of Kishkindha.\n\nThat is the last that Valmiki tells of him: the boy whose father was shot from behind a tree, who sat down on a beach to die, whose foot nobody could move. He became king, and he was given the kingdom by the uncle he had once feared the most.", "kishkindha", [0.5, 0.45, 0.8])
+    L.card("kingangada", "What Came After", "Valmiki's Ramayana", "Uttara Kanda 108", "Years later, when Rama's time on earth came to its end, Sugriva wished to go with him. Before he left he made Angada king of Kishkindha.\n\nThat is the last that Valmiki tells of him: the boy whose father was shot from behind a tree, who sat down on a beach to die, whose foot nobody could move. He became king, and he was given the kingdom by the uncle he had once feared the most.", "kishkindha", [0.5, 0.45, 0.8])
     L.step("marks", "last_run", "The Race to the River", 5, "Run!", what="garland", secs=45, begin="Race the children to the river", rival={"name": "The children", "look": "runner", "tint": "e0b070"}, marks=[L.at(5, 3, 5), L.at(5, -4, 8), L.at(6, 5, -6), L.at(6, 0, 0), L.at(6, -4, 1), L.at(6, 0, 2.5)], late="They were faster. Run again", done=("You are the first at the river", "He is laughing, and he is weeping, and the children are all round him."))
     L.d["ponds"] = [L.at(6, 0, 11) + [8, 0.9]]
     L.ending("Home", "The road is open to you. Every place can be visited again.", kicker="Son of Vali")

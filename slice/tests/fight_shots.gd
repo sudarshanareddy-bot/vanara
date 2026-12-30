@@ -161,6 +161,32 @@ func _parry() -> void:
 	await _robot(3.5)
 
 
+## What a parry does to an arrow, a scout, and a big one with somebody beside him.
+func _kinds() -> void:
+	SliceDemon.doubles = 0.0
+	for a in [["archer", Vector3(-0.6, 0, 11.5), 2.6], ["scout", Vector3(1.2, 0, 7.0), 2.4], ["bruiser", Vector3(0.6, 0, 6.4), 3.4]]:
+		await _spot()
+		seed(5)
+		var d := lv._spawn(a[0], a[1], "film", false)
+		d.visible = true
+		d.state = "chase"
+		d.cd = 0.1
+		if a[0] == "bruiser":
+			_foe(Vector3(-1.6, 0, 6.0), 58.0)
+		h.parry = SliceParry.new(h)
+		var pressed := 0
+		for i in int(a[2] * 24):
+			var due := is_instance_valid(d) and d.state == "windup" and d.parries() and d._windup() - d.st_t < 0.13
+			due = due or lv.bolts.any(func(q): return not q.has("back") and q.node.global_position.distance_to(h.position) < 6.0)
+			if due and pressed < i - 14:
+				pressed = i
+				print("%s frame %d: parry" % [a[0], n])
+				await _press("s_parry", 1)
+			else:
+				await _frame(Vector3.ZERO)
+		print("%s: parried %d, hp %d, he %s" % [a[0], h.parry.count, h.hp, d.state if is_instance_valid(d) else "gone"])
+
+
 ## Four of them, and he goes from one to the next without a pause.
 func _chain() -> void:
 	await _spot()

@@ -20,7 +20,9 @@ const ROPE_MAX := 1.35 ## how much tail there is between the branch and his hips
 const GIRTH := 0.36 ## and how far when he stands or runs beside it
 
 var world: SliceWorld
-var state := "ground" ## ground, air, limb, wall, cliff, hoist, swim
+var state := "ground" ## ground, air, vault, wall, cliff, hoist, swim, hang, fly
+var perch: SliceWorld.Perch ## what he sits on, or null
+var tied := false ## a camera area holds the picture: no cliff and no wall is climbed, only ledges and perches
 var pos := Vector3.ZERO
 var vel := Vector3.ZERO
 var across := Vector3(-0.70710678, 0, 0.70710678) ## to the right on the screen; a camera area turns it (views.gd)
@@ -48,8 +50,6 @@ var _in := 1.0 ## 0..1 while he drops into the hang
 var _in_from := Transform3D()
 var chest := Vector3.BACK ## which way his chest points while he hangs
 
-var _limb: SliceWorld.Limb
-var _t := 0.0
 var _n := Vector3.BACK ## outwards from what he is climbing
 var _box: SliceWorld.Box
 var _eave := false ## he has just swung round the edge of a roof
@@ -68,20 +68,19 @@ var _jump_held := false
 
 func place(p: Vector3) -> void:
 	pos = p
-	pos.y = world.floor_at(p + Vector3(0, 0.5, 0), 0.5).y
+	var f := world.floor_at(p + Vector3(0, 0.5, 0), 0.5)
+	pos.y = f.y
 	safe = pos
 	vel = Vector3.ZERO
 	up = Vector3.UP
 	_go("ground")
+	floor_kind = f.kind
+	floor_limb = f.limb
+	perch = f.get("perch")
 
 
 func on_climb() -> bool:
-	return state in ["limb", "wall", "cliff"]
-
-
-## How thick the wood is that he holds.
-func girth() -> float:
-	return _limb.r(_t) if _limb else 0.0
+	return state in ["wall", "cliff"]
 
 
 var laden := false ## his arms are full: brushing a tree or a rock he does not climb it (a jump at it still does)
@@ -103,6 +102,126 @@ func tick(dt: float, want: Vector3, stick: Vector3, screen: Vector2, busy: bool,
 		_step(h, want, stick, screen, busy)
 
 
+# ------------------------------------------------------------------ perches
+const LEAP_AT := 5.0 ## so near its trunk he leaps into a tree
+const LEAP_ON := 12.0 ## and so far from one perch to the next
+var bound_for: SliceWorld.Perch ## while he flies there
+var _arc := {} ## that flight: from, to, up (seconds), all (seconds), v (speed up), g
+var _arc_t := 0.0
+var _through := false ## he has let himself fall out of a tree: no bough catches him before the ground
+var spin := 0.0 ## somersaults in that flight
+
+
+## The perch a jump that way would bring him to, or null.
+func perch_ahead(stick: Vector3) -> SliceWorld.Perch:
+	if state == "vault" or on_climb() or state in ["swim", "hang", "hoist", "fly"] or laden or plunging or diving:
+		return null
+	if perch == null and floor_limb and floor_limb.perch and state == "ground" and floor_kind in ["limb", "perch"]:
+		return floor_limb.perch # on a bough among the leaves: out at the top
+	var way := Vector3(stick.x, 0, stick.z)
+	var held := way.length() > 0.2
+	way = way.normalized() if held else Vector3(face.x, 0, face.z).normalized()
+	var best: SliceWorld.Perch = null
+	var least := INF
+	for p: SliceWorld.Perch in world.near_perches(pos, LEAP_ON):
+		if p == perch or not p.gives():
+			continue
+		var to := ((p.top if perch else p.foot) - pos) * Vector3(1, 0, 1)
+		var far := to.length()
+		var cost := 0.0
+		if perch: # from one to the next: whichever lies best that way
+			var off := way.angle_to(to)
+			if far < 1.5 or far > LEAP_ON or off > 0.85 or p.top.y - pos.y > 9.0:
+				continue
+			cost = far * 0.5 + off * 9.0
+		else: # up from the ground: the trunk he runs at
+			var ahead := to.dot(way)
+			var beside := absf(to.cross(way).y)
+			if ahead < 0.0 or far > (LEAP_AT if held else 3.0) or beside > 0.7 + far * 0.22 or p.top.y - pos.y < 1.5 or p.top.y - pos.y > 24.0:
+				continue
+			cost = far + beside * 1.5
+		if cost < least and _clear_to(p):
+			least = cost
+			best = p
+	return best
+
+
+func _arc_to(p: SliceWorld.Perch) -> Dictionary:
+	var from := pos
+	var over := (1.5 + 0.07 * Vector2(p.top.x - from.x, p.top.z - from.z).length()) if perch else 1.3
+	var peak := maxf(from.y, p.top.y) + over
+	var g_up := 34.0 if perch else 52.0
+	var v := sqrt(2.0 * g_up * (peak - from.y))
+	var rise := v / g_up
+	var fall := sqrt(2.0 * (peak - p.top.y) / 34.0)
+	return {"from": from, "to": p.top, "up": rise, "all": rise + fall, "v": v, "g": g_up, "peak": peak, "late": 1.0 if perch else 1.7}
+
+
+static func _on_arc(a: Dictionary, t: float) -> Vector3:
+	var k := clampf(t / float(a.all), 0.0, 1.0)
+	var flat: Vector3 = (a.from as Vector3).lerp(a.to, pow(k, a.late))
+	var y: float = a.from.y + a.v * t - 0.5 * a.g * t * t if t < a.up else a.peak - 17.0 * (t - a.up) * (t - a.up)
+	return Vector3(flat.x, y, flat.z)
+
+
+## No rock and no wall on the way there.
+func _clear_to(p: SliceWorld.Perch) -> bool:
+	var a := _arc_to(p)
+	for i in range(1, 9):
+		var q := _on_arc(a, a.all * i / 9.0) + Vector3(0, 0.9, 0)
+		if world.height(q.x, q.z) > q.y or world.in_stone(q):
+			return false
+	return world.in_ring(p.top, 0.5).distance_to(p.top) < 0.1
+
+
+func vault(p: SliceWorld.Perch) -> void:
+	_arc = _arc_to(p)
+	_arc_t = 0.0
+	spin = 1.0 if perch and Vector2(p.top.x - pos.x, p.top.z - pos.z).length() > 5.0 else 0.0
+	var out := (p.top - pos) * Vector3(1, 0, 1)
+	if out.length() > 0.3:
+		face = out.normalized()
+	else:
+		face = Vector3(face.x, 0, face.z).normalized()
+	chest = face
+	bough = {}
+	aim_at = Vector3.INF
+	_go("vault")
+	bound_for = p
+	_buffer = 0.0
+	events.append(["vault", _arc.all])
+
+
+## How much of the flight to a perch lies behind him, 0 to 1.
+func flown() -> float:
+	return _arc_t / float(_arc.all) if state == "vault" else 0.0
+
+
+func _vault(h: float) -> void:
+	_arc_t += h
+	var was := pos
+	pos = _on_arc(_arc, _arc_t)
+	vel = (pos - was) / h
+	# one turn forwards about his middle, done before he comes down
+	var k: float = _arc_t / _arc.all
+	var turn := Quaternion(Vector3.UP.cross(face).normalized(), TAU * spin * smoothstep(0.16, 0.8, k))
+	up = turn * Vector3.UP
+	chest = turn * face
+	if k >= 1.0:
+		var p := bound_for
+		pos = p.top
+		up = Vector3.UP
+		_sit(p)
+
+
+func _sit(p: SliceWorld.Perch) -> void:
+	_go("ground")
+	floor_kind = "perch"
+	floor_limb = p.limb
+	perch = p
+	events.append(["perch", 0.0])
+
+
 func _step(h: float, want: Vector3, stick: Vector3, screen: Vector2, busy: bool) -> void:
 	_no_grab = maxf(0.0, _no_grab - h)
 	_coyote = maxf(0.0, _coyote - h)
@@ -121,18 +240,18 @@ func _step(h: float, want: Vector3, stick: Vector3, screen: Vector2, busy: bool)
 	match state:
 		"ground": _ground(h, want, stick, busy)
 		"air": _air(h, stick)
-		"limb": _on_limb(h, stick, screen)
 		"wall": _on_wall(h, stick, screen)
 		"cliff": _on_cliff(h, stick, screen)
 		"hoist": _on_hoist(h)
 		"swim": _swim(h, stick)
 		"hang": _hang(h, stick)
 		"fly": _fly(h, stick)
+		"vault": _vault(h)
+	if state == "vault":
+		return
 	pos = world.in_ring(world.country.held(from, pos), 0.5)
 	if state == "hoist":
 		pos.y = maxf(pos.y, world.height(pos.x, pos.z) - 0.05)
-	if state == "limb": # a bough that dips to a ledge must not take his feet into it
-		pos.y = maxf(pos.y, world.height(pos.x, pos.z) - 0.1)
 	if not pos.is_finite() or pos.y < SliceWorld.BED - 5.0:
 		place(safe)
 
@@ -140,6 +259,10 @@ func _step(h: float, want: Vector3, stick: Vector3, screen: Vector2, busy: bool)
 func _go(s: String) -> void:
 	state = s
 	diving = false
+	perch = null
+	bound_for = null
+	if s != "air":
+		_through = false
 	_push_t = 0.0
 	if s == "ground":
 		jumps_left = 1
@@ -160,11 +283,14 @@ func _ground(h: float, want: Vector3, stick: Vector3, busy: bool) -> void:
 	if _buffer > 0.0 and not busy:
 		jump(stick)
 		return
+	if perch: # he sits; the stick only says where to next
+		pos = pos.lerp(perch.top, minf(12.0 * h, 1.0))
+		return
 	var step := want * h
 	if floor_kind == "land" and want.length() > 0.1:
 		var g := world.grad(pos.x, pos.z)
 		var rise := g.dot(Vector2(want.x, want.z).normalized())
-		if rise > SliceWorld.STEEP and laden:
+		if rise > SliceWorld.STEEP and (laden or tied):
 			var hill := g.normalized()
 			step -= Vector3(hill.x, 0, hill.y) * maxf(0.0, step.dot(Vector3(hill.x, 0, hill.y)))
 			rise = 0.0
@@ -196,7 +322,7 @@ func _ground(h: float, want: Vector3, stick: Vector3, busy: bool) -> void:
 				if hit.n == Vector3.ZERO and world.touched.steep():
 					hit.n = push.normalized()
 					hit.limb = world.touched
-	if hit.n != Vector3.ZERO and not busy and not laden and stick.dot(-hit.n) > 0.2:
+	if hit.n != Vector3.ZERO and hit.limb == null and not busy and not laden and stick.dot(-hit.n) > 0.2:
 		_push_t += h
 		if _push_t > 0.14 and _take_hold(hit, stick):
 			return
@@ -213,6 +339,7 @@ func _ground(h: float, want: Vector3, stick: Vector3, busy: bool) -> void:
 	pos = Vector3(to.x, f.y, to.z)
 	floor_kind = f.kind
 	floor_limb = f.limb
+	perch = f.get("perch")
 	if f.kind == "land" and world.grad(pos.x, pos.z).length() < 0.8 and pos.y > SliceWorld.WATER:
 		safe = pos
 	if world.sunk(pos):
@@ -245,6 +372,10 @@ func press_jump() -> void:
 
 ## Returns true when a jump, double jump or leap from a climb began.
 func jump(stick: Vector3) -> bool:
+	var tree := perch_ahead(stick)
+	if tree:
+		vault(tree)
+		return true
 	match state:
 		"ground":
 			_leave(stick * AIR_SPEED, JUMP, "jump")
@@ -276,7 +407,7 @@ func jump(stick: Vector3) -> bool:
 			if world.country.wet(pos.x, pos.z) < 13.0 and not world.country.beyond(pos.x, pos.z):
 				_leave(stick * SWIM, 8.0, "jump")
 				return true
-		"limb", "wall", "cliff":
+		"wall", "cliff":
 			var away := stick.length() > 0.3 and _held == Vector3.ZERO and stick.normalized().dot(_n) > -0.35
 			if away:
 				_no_grab = 0.25
@@ -325,7 +456,8 @@ func plunge(aim: Vector3) -> bool:
 	air_t = 0.0
 	fall_from = pos.y
 	var flat := Vector3(aim.x - pos.x, 0, aim.z - pos.z)
-	vel = flat.limit_length(6.0) * 1.8 + Vector3.UP * 4.0
+	var fall := maxf(pos.y - aim.y, 0.0) / 26.0 + 0.2 # from high up he comes down further away
+	vel = flat.limit_length(maxf(6.0, minf(fall * 17.0, 10.0))) / maxf(fall, 0.555) + Vector3.UP * 4.0
 	return true
 
 
@@ -365,7 +497,11 @@ func _air(h: float, stick: Vector3) -> void:
 		if out.length() > 0.45: # deep in the wood, let go from a swing: he slides out, and is not thrown
 			hit.p = to + out.normalized() * 0.12
 		to = Vector3(hit.p.x, to.y, hit.p.z)
-		if can_grab and (stick.dot(-hit.n) > 0.25 or vel.dot(-hit.n) > 2.5) and _take_hold(hit, stick, to):
+		if can_grab and hit.limb and hit.limb.perch and hit.limb.perch.gives() and stick.dot(-hit.n) > 0.25 and _clear_to(hit.limb.perch):
+			pos = to
+			vault(hit.limb.perch) # a leap at a trunk ends in its crown
+			return
+		if can_grab and hit.limb == null and (stick.dot(-hit.n) > 0.25 or vel.dot(-hit.n) > 2.5) and _take_hold(hit, stick, to):
 			return
 		var into := vel.dot(hit.n)
 		if into < 0.0:
@@ -386,7 +522,7 @@ func _air(h: float, stick: Vector3) -> void:
 					lo = m
 			to = from.lerp(to, lo)
 			pos = to
-			if can_grab:
+			if can_grab and not tied and (not _through or stick != Vector3.ZERO): # letting go beside a cliff, he slides down it to the ground
 				pos.y = world.height(pos.x, pos.z)
 				_grab_cliff(stick)
 			else:
@@ -404,14 +540,18 @@ func _air(h: float, stick: Vector3) -> void:
 		_go("swim")
 		return
 	if vel.y <= 0.0:
-		var f := world.floor_at(Vector3(to.x, from.y, to.z), 0.12)
+		var f := world.floor_at(Vector3(to.x, from.y, to.z), 0.12, not plunging and not _through) # a dive goes through the leaves
 		if to.y <= f.y:
 			pos = Vector3(to.x, f.y, to.z)
 			floor_kind = f.kind
 			floor_limb = f.limb
+			var seat: SliceWorld.Perch = f.get("perch")
 			var height_fallen := fall_from - pos.y
 			var was := plunging
 			_go("ground")
+			if seat and not was:
+				_sit(seat)
+				return
 			events.append(["slam" if was else "land", height_fallen])
 			return
 	pos = to
@@ -423,14 +563,6 @@ func _take_hold(hit: Dictionary, stick: Vector3, at := Vector3.INF) -> bool:
 		pos = at
 	else:
 		pos = Vector3(hit.p.x, pos.y, hit.p.z)
-	if hit.limb:
-		_limb = hit.limb
-		while _limb.prev and pos.y < _limb.a.y - 0.2:
-			_limb = _limb.prev
-		_t = clampf((pos.y - _limb.a.y) / maxf(_limb.dir.y, 0.1), 0.0, _limb.length)
-		_n = hit.n
-		_start_climb("limb", stick)
-		return true
 	var b: SliceWorld.Box = hit.box
 	if b == null:
 		return false
@@ -443,6 +575,8 @@ func _take_hold(hit: Dictionary, stick: Vector3, at := Vector3.INF) -> bool:
 			return _past_the_foot(above, stick)
 		_haul(top)
 		return true
+	if tied:
+		return false
 	_start_climb("wall", stick)
 	return true
 
@@ -497,96 +631,6 @@ func _climb_input(h: float, stick: Vector3, screen: Vector2) -> Vector2:
 func _side(n: Vector3) -> Vector3:
 	var s := Vector3.UP.cross(n).normalized()
 	return s if s.dot(across) >= 0.0 else -s
-
-
-## Where the climb goes on: thick branches first, then the way the player leans.
-func _next_limb(from: SliceWorld.Limb, stick: Vector3) -> SliceWorld.Limb:
-	var pick: SliceWorld.Limb = null
-	var best := -INF
-	for l in from.nexts:
-		var s := l.rb * 2.0 + l.dir.dot(from.dir) + (l.dir.dot(stick) if _held == Vector3.ZERO else 0.0) * 0.8
-		if s > best:
-			best = s
-			pick = l
-	return pick
-
-
-## The bark in front of him, so far above his feet.
-func _bark_at(above: float, stick: Vector3) -> Vector3:
-	var l := _limb
-	var t := _t + above
-	while t > l.length and not l.nexts.is_empty():
-		var n := _next_limb(l, stick)
-		if not n.steep():
-			break
-		t -= l.length
-		l = n
-	var out := (_n - l.dir * _n.dot(l.dir)).normalized()
-	return l.at(t) + out * l.skin(t, out)
-
-
-func _on_limb(h: float, stick: Vector3, screen: Vector2) -> void:
-	var v := _climb_input(h, stick, screen)
-	if state != "limb":
-		return
-	# round the trunk; with nothing pressed he eases round to where we see him,
-	# and on a leaning branch to its upper side
-	var turn := 0.0
-	if absf(v.x) > 0.1:
-		turn = v.x * 3.0 * h * (1.0 if Vector3.UP.cross(_n).dot(_side(_n)) > 0.0 else -1.0)
-	else:
-		var lean := Vector3(-_limb.dir.x, 0, -_limb.dir.z)
-		var best := Vector3(-0.7071, 0, -0.7071) * 0.35 + lean * 1.5
-		var a := Vector3(_n.x, 0, _n.z).signed_angle_to(best, Vector3.UP)
-		turn = clampf(a, -1.0, 1.0) * 3.5 * h
-	_n = _n.rotated(Vector3.UP, turn)
-	_t += v.y * CLIMB * h
-	while _t > _limb.length:
-		if _limb.nexts.is_empty():
-			break
-		var over := _t - _limb.length
-		var pick := _next_limb(_limb, stick)
-		if not pick.steep():
-			_haul(pick.at(minf(0.5, pick.length * 0.5)) + Vector3.UP * pick.ra)
-			return
-		_limb = pick
-		_t = over
-	if _limb.nexts.is_empty() and _t > _limb.length - 1.0 and v.y > 0.0:
-		_haul(_limb.b)
-		return
-	while _t < 0.0:
-		if _limb.prev == null:
-			_t = 0.0
-			break
-		_limb = _limb.prev
-		_t += _limb.length
-	# his body lies along the bark from shins to chest, clear of any bulge
-	var low := _bark_at(0.15, stick)
-	var mid := _bark_at(0.75, stick)
-	var high := _bark_at(1.35, stick)
-	var d := (high - low).normalized()
-	var out := (_n - d * _n.dot(d)).normalized()
-	var bulge := maxf(0.0, (mid - low.lerp(high, 0.5)).dot(out))
-	var want := low - d * 0.15 + out * (HOLD + bulge)
-	var was := pos
-	pos = pos.lerp(want, clampf(h * 18.0, 0, 1))
-	up = up.lerp(d, clampf(h * 9.0, 0, 1)).normalized() if up.dot(d) > -0.9 else d
-	d = up
-	# where trunks fork or bend, the rest of him must clear them as well
-	for again in 2:
-		for lift in [1.5, 1.2, 0.85, 0.5, 0.2]:
-			var ball: Vector3 = pos + d * lift
-			pos += world.clear_wood(ball, 0.32 if lift > 1.0 else 0.28) - ball
-	# a fork may ask for a sudden change of place: he swings there, never jumps
-	pos = was.move_toward(pos, (12.0 if _bound > 0.0 else 4.6) * h)
-	face = -out
-	var g := world.height(pos.x, pos.z)
-	if pos.y < g + 0.05:
-		pos.y = g
-		if v.y < 0.0:
-			_stand()
-	elif v.y < 0.0 and _limb.prev == null and _t <= 0.0:
-		_stand()
 
 
 func _on_wall(h: float, stick: Vector3, screen: Vector2) -> void:
@@ -690,6 +734,7 @@ func _stand() -> void:
 		pos.y = f.y
 		floor_kind = f.kind
 		floor_limb = f.limb
+		perch = f.get("perch")
 
 
 ## Pulls himself up onto a ledge or the end of a branch.
@@ -724,7 +769,7 @@ func _on_hoist(h: float) -> void:
 func _fly(h: float, stick: Vector3) -> void:
 	up = Vector3.UP
 	var low := maxf(world.height(pos.x, pos.z), SliceWorld.WATER) + 1.2
-	var rise := 7.5 if Input.is_action_pressed("s_jump") else -7.5 if Input.is_action_pressed("s_crouch") else 0.0
+	var rise := 7.5 if Input.is_action_pressed("s_jump") else -7.5 if Input.is_action_pressed("s_crouch") or Input.is_action_pressed("s_dodge") else 0.0
 	vel = vel.lerp(stick * 12.0 + Vector3(0, rise, 0), clampf(h * 3.0, 0, 1))
 	var to := pos + vel * h
 	var hit := world.collide(to, GIRTH)
@@ -758,6 +803,19 @@ func find_bough(stick := Vector3.ZERO) -> Dictionary:
 	var best := {}
 	var least := INF
 	var seen := {}
+	if perch: # down through the leaves, to the lowest bough that bears him and has air beneath it
+		for l: SliceWorld.Limb in perch.limbs:
+			if absf(l.dir.y) > 0.8 or minf(l.ra, l.rb) < 0.035 or l.length < 0.25:
+				continue
+			for k in [0.3, 0.6, 0.9]:
+				var p := l.at(l.length * k)
+				var r := l.r(l.length * k)
+				var out := (p - perch.top) * Vector3(1, 0, 1)
+				var cost := p.y - perch.foot.y - out.dot(stick) * 0.8
+				if r < 0.42 and cost < least and _room_to_hang(p, r):
+					least = cost
+					best = {"p": p, "r": r, "axis": l.dir, "limb": l}
+		return best
 	# from the ground he springs up to it, in the air he snatches at what is above
 	var low := -2.2
 	var high := 0.6
@@ -770,8 +828,6 @@ func find_bough(stick := Vector3.ZERO) -> Dictionary:
 		low = 0.3
 		high = 3.6
 		wide = 2.6
-	elif state == "limb":
-		high = 2.4
 	elif state != "ground":
 		return {}
 	var lead := pos + stick * 0.8 + (Vector3(vel.x, 0, vel.z) * 0.12 if state == "air" else Vector3.ZERO)
@@ -913,6 +969,11 @@ func _drop_from_bough() -> void:
 func climb_back() -> void:
 	if state != "hang" or _in < 1.0:
 		return
+	if bough.limb.perch and bough.limb.perch.gives():
+		var to: SliceWorld.Perch = bough.limb.perch
+		pos = pos + up * HIPS - Vector3(0, HIPS, 0)
+		up = Vector3.UP
+		return vault(to)
 	var p: Vector3 = bough.p
 	var top := p + Vector3(0, bough.r, 0)
 	_n = -face
@@ -926,6 +987,8 @@ func climb_back() -> void:
 
 func leave_perch() -> void:
 	_go("air")
+	_through = true
+	jumps_left = 1
 	_no_grab = 0.6
 
 

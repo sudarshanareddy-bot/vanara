@@ -15,8 +15,8 @@ const ALL := [
 		"tale": "Ravana has carried Sita away. His spy hunts everyone who saw it, and the hunt leads into Kishkindha, the kingdom of the vanaras.",
 		"sure": "Valmiki names Kishkindha. Tradition finds it at Hampi, and shows the forbidden hill there too, Matanga hill.",
 		"lore": [
-			["Valmiki", "Kishkindha Kanda 6", "Carried through the sky, Sita sees five vanaras on a hill here. She lets her jewels fall among them, wrapped in golden silk."],
-			["Valmiki", "Kishkindha Kanda 11", "Vali flings a dead demon a whole league, and its blood falls on Matanga's hermitage. Since the sage's curse he may not set foot on that hill, so his brother Sugriva is safe there."],
+			["Valmiki's Ramayana", "Kishkindha Kanda 6", "Carried through the sky, Sita sees five vanaras on a hill here. She lets her jewels fall among them, wrapped in golden silk."],
+			["Valmiki's Ramayana", "Kishkindha Kanda 11", "Vali flings a dead demon a whole league, and its blood falls on Matanga's hermitage. Since the sage's curse he may not set foot on that hill, so his brother Sugriva is safe there."],
 			["Side story", "An invention of this game", "Shuka the spy sets fire to the sacred grove."]],
 		"levels": [
 			{"name": "Fire in the Sacred Grove", "parts": ["prologue"], "at": [76.5081, 15.3525]},
@@ -26,8 +26,8 @@ const ALL := [
 		"tale": "Rama comes to the vanaras for help. It costs Angada his father.",
 		"sure": "Tradition says that Vali's body was burned here. The Sister Stones are our choice for the twin gods.",
 		"lore": [
-			["Valmiki", "Kishkindha Kanda 15", "Angada's scouts bring word that two princes of Ayodhya have come. His mother Tara begs Vali to make peace. He does not listen."],
-			["Valmiki", "Kishkindha Kanda 17 and 18", "Rama shoots Vali from hiding. Dying, Vali asks if that was just, and Rama answers him. Readers have argued about it for two thousand years."]],
+			["Valmiki's Ramayana", "Kishkindha Kanda 15", "Angada's scouts bring word that two princes of Ayodhya have come. His mother Tara begs Vali to make peace. He does not listen."],
+			["Valmiki's Ramayana", "Kishkindha Kanda 17 and 18", "Rama shoots Vali from hiding. Dying, Vali asks if that was just, and Rama answers him. Readers have argued about it for two thousand years."]],
 		"levels": [
 			{"name": "The Hall of Two Doors", "parts": ["c1_07_two_doors"], "at": [76.4613, 15.3379]},
 			{"name": "Brother Against Brother", "parts": ["c1_08_duel"], "at": [76.4808, 15.3322]},
@@ -36,7 +36,7 @@ const ALL := [
 		"tale": "For four months of rain no army can march. Rama waits on his hill, and the river rises.",
 		"sure": "Tradition says that Rama waited out the rains on this hill.",
 		"lore": [
-			["Valmiki", "Kishkindha Kanda 27 and 28", "Rama and Lakshmana live in a cave on Prasravana hill for the four months of rain. Rama describes it: clouds like stairs to the sun, frogs like drums."],
+			["Valmiki's Ramayana", "Kishkindha Kanda 27 and 28", "Rama and Lakshmana live in a cave on Prasravana hill for the four months of rain. Rama describes it: clouds like stairs to the sun, frogs like drums."],
 			["Later tradition", "Hampi, to this day", "People show the place on Malyavanta hill, where a temple of Rama stands."]],
 		"levels": [
 			{"name": "Four Months of Rain", "parts": ["c1_11_monsoon"], "at": [76.5136, 15.3148]},
@@ -46,8 +46,8 @@ const ALL := [
 		"tale": "Vanaras come from every mountain. Four armies will search the four quarters of the world, and Angada leads the one that goes south.",
 		"sure": "Local tradition: here Hanuman was born, the son of the Wind.",
 		"lore": [
-			["Valmiki", "Kishkindha Kanda 37 and 39", "Vanaras come from the whole earth, gold, white, dark as eye-black and red as the morning. Jambavan brings his bears."],
-			["Valmiki", "Kishkindha Kanda 44", "Rama gives Hanuman a ring with his own name on it, as a sign for Sita. Angada leads the party that goes south."],
+			["Valmiki's Ramayana", "Kishkindha Kanda 37 and 39", "Vanaras come from the whole earth, gold, white, dark as eye-black and red as the morning. Jambavan brings his bears."],
+			["Valmiki's Ramayana", "Kishkindha Kanda 44", "Rama gives Hanuman a ring with his own name on it, as a sign for Sita. Angada leads the party that goes south."],
 			["Later tradition", "Anegundi, to this day", "On this hill, people say, Anjana gave birth to Hanuman."]],
 		"levels": [
 			{"name": "The March of the Bears", "parts": ["c1_14_armies"], "at": [76.4448, 15.3605]},
@@ -57,18 +57,18 @@ const ALL := [
 		"tale": "A sage's curse has killed a whole forest. The search party goes through it without water, and one month is all they have.",
 		"sure": "Valmiki names the Kaveri on the road south. The falls are our choice; his dead forest lies nearer the Vindhya hills.",
 		"lore": [
-			["Valmiki", "Kishkindha Kanda 48", "The searchers cross a land where trees have neither leaves nor fruit. The sage Kandu lost his ten year old son there, and in his anger he cursed the forest."],
-			["Side story", "An invention of this game", "In Valmiki nobody lifts the curse. Here Angada brings the water back."]],
+			["Valmiki's Ramayana", "Kishkindha Kanda 48", "The searchers cross a land where trees have neither leaves nor fruit. The sage Kandu lost his ten year old son there, and in his anger he cursed the forest."],
+			["Side story", "An invention of this game", "In Valmiki's Ramayana nobody lifts the curse. Here Angada brings the water back."]],
 		"levels": [
 			{"name": "The Sage's Curse", "parts": ["c2_19_cursed"], "at": [77.35, 12.65]},
 			{"name": "The Falling Water", "parts": ["c2_195_falling_water"], "at": [77.78, 12.12]},
 			{"name": "The Sleeping Asura", "parts": ["c2_20_asura"], "at": [78.35, 11.65]}]},
 	{"name": "The Golden Cave", "place": "Krishnapuram, at the foot of the southern hills", "at": [77.55, 9.2], "wide": 2.6, "god": "surya", "gift": "Surya, the Sun", "shrine": ["Suryanar temple, near Kumbakonam", 79.4778, 11.0297],
 		"tale": "A cave without light, and a golden palace inside it. Whoever goes in does not find the way out alone.",
-		"sure": "Local tradition shows the cave here. In Valmiki it lies near the Vindhya hills. The house of the Sun is our invention.",
+		"sure": "Local tradition shows the cave here. In Valmiki's Ramayana it lies near the Vindhya hills. The house of the Sun is our invention.",
 		"lore": [
-			["Valmiki", "Kishkindha Kanda 50", "Birds come out of a dark cave, dripping wet. The thirsty vanaras go in, holding on to one another, for a whole league."],
-			["Valmiki", "Kishkindha Kanda 51 and 52", "Inside lies a golden palace. Svayamprabha, \"she who shines by herself\", feeds them and leads them out with their eyes covered."]],
+			["Valmiki's Ramayana", "Kishkindha Kanda 50", "Birds come out of a dark cave, dripping wet. The thirsty vanaras go in, holding on to one another, for a whole league."],
+			["Valmiki's Ramayana", "Kishkindha Kanda 51 and 52", "Inside lies a golden palace. Svayamprabha, \"she who shines by herself\", feeds them and leads them out with their eyes covered."]],
 		"levels": [
 			{"name": "The Lightless Cave", "parts": ["c2_25_cave"], "at": [77.42, 9.28]},
 			{"name": "The House of the Sun", "parts": ["c2_27_house_of_the_sun"], "at": [77.85, 9.42]},
@@ -77,8 +77,8 @@ const ALL := [
 		"tale": "The land ends here. Hanuman leaps for Lanka, and Angada must keep the others alive until he returns.",
 		"sure": "Valmiki names Mahendra as the mountain of the leap. The fires on the shore are our invention.",
 		"lore": [
-			["Valmiki", "Kishkindha Kanda 53 to 63", "The month is over and Sita is not found. Angada sits down on the shore to fast until death. Then Sampati, the old vulture, tells them where she is, and his burned wings grow again."],
-			["Valmiki", "Sundara Kanda 1", "Hanuman presses down on Mount Mahendra. Water bursts from the rock, the trees drop all their flowers, and he leaps for Lanka."]],
+			["Valmiki's Ramayana", "Kishkindha Kanda 53 to 63", "The month is over and Sita is not found. Angada sits down on the shore to fast until death. Then Sampati, the old vulture, tells them where she is, and his burned wings grow again."],
+			["Valmiki's Ramayana", "Sundara Kanda 1", "Hanuman presses down on Mount Mahendra. Water bursts from the rock, the trees drop all their flowers, and he leaps for Lanka."]],
 		"levels": [
 			{"name": "Hanuman's Leap", "parts": ["c2_31_sampati", "c2_32_leap", "c3_33_mahendra"], "at": [77.42, 8.62]},
 			{"name": "The Waiting Fires", "parts": [], "at": [77.62, 8.1]},
@@ -88,8 +88,8 @@ const ALL := [
 		"tale": "A hundred yojanas of sea lie between Rama and Sita. The vanaras build a road across it.",
 		"sure": "Valmiki tells of the bridge. Its line of shoals is still there today.",
 		"lore": [
-			["Valmiki", "Yuddha Kanda 21 and 22", "Three nights Rama waits for the sea to let him pass. When he strings his bow, Saagara, the Ocean, rises and promises to bear a bridge."],
-			["Valmiki", "Yuddha Kanda 22", "Nala builds it in five days, a hundred yojanas long. Angada carries Lakshmana across."],
+			["Valmiki's Ramayana", "Yuddha Kanda 21 and 22", "Three nights Rama waits for the sea to let him pass. When he strings his bow, Saagara, the Ocean, rises and promises to bear a bridge."],
+			["Valmiki's Ramayana", "Yuddha Kanda 22", "Nala builds it in five days, a hundred yojanas long. Angada carries Lakshmana across."],
 			["Later tradition", "Told all over India", "The stones floated because Rama's name was written on them."]],
 		"levels": [
 			{"name": "Rama and the Ocean", "parts": ["c4_50_message", "c4_52_anger"], "at": [79.22, 9.3]},
@@ -100,9 +100,9 @@ const ALL := [
 		"tale": "Angada carries one last offer of peace to Ravana. Then the gates open.",
 		"sure": "Valmiki names Lanka. That Ravana sat on this rock is a story of our own time.",
 		"lore": [
-			["Valmiki", "Yuddha Kanda 41", "Angada goes over the wall alone with Rama's last message: give back Sita, or fight. Ravana orders his men to seize him."],
+			["Valmiki's Ramayana", "Yuddha Kanda 41", "Angada goes over the wall alone with Rama's last message: give back Sita, or fight. Ravana orders his men to seize him."],
 			["Later tradition", "Ramcharitmanas, Lanka Kanda", "He sets down his foot in Ravana's court, and no champion can move it."],
-			["Valmiki", "Yuddha Kanda 50", "Serpent arrows bind Rama and Lakshmana until Garuda comes."]],
+			["Valmiki's Ramayana", "Yuddha Kanda 50", "Serpent arrows bind Rama and Lakshmana until Garuda comes."]],
 		"levels": [
 			{"name": "Ravana's Court", "parts": ["c5_65_court", "c5_66_roof"], "at": [80.76, 7.96]},
 			{"name": "The Gates of Lanka", "parts": ["c5_67_firstday", "c5_68_serpents"], "at": [80.35, 8.25]},
@@ -112,8 +112,8 @@ const ALL := [
 		"tale": "Ravana wakes his brother Kumbhakarna, and the earth shakes under his feet. When he has fallen, only Indrajit and Ravana are left.",
 		"sure": "Later tradition: this hill is a piece of the mountain of herbs that Hanuman carried.",
 		"lore": [
-			["Valmiki", "Yuddha Kanda 66", "The vanaras run from the giant. Angada stops them: have you forgotten who you are? In the end they stand."],
-			["Valmiki", "Yuddha Kanda 107 and 108", "Rama's arrow goes through Ravana's heart. \"Enmity ends with death,\" he says, and lets Vibhishana mourn his brother."]],
+			["Valmiki's Ramayana", "Yuddha Kanda 66", "The vanaras run from the giant. Angada stops them: have you forgotten who you are? In the end they stand."],
+			["Valmiki's Ramayana", "Yuddha Kanda 107 and 108", "Rama's arrow goes through Ravana's heart. \"Enmity ends with death,\" he says, and lets Vibhishana mourn his brother."]],
 		"levels": [
 			{"name": "The Waking Giant", "parts": ["c5_76_rally", "c5_78_kumbha"], "at": [81.2, 7.42]},
 			{"name": "The Road of the Wounded", "parts": ["c5_79_narantaka"], "at": [81.15, 8.3]},
@@ -123,8 +123,8 @@ const ALL := [
 		"tale": "The war is over. Now everyone must be brought home: Rama to Ayodhya, and Angada to Kishkindha.",
 		"sure": "Valmiki tells of the flight home, over the bridge and Kishkindha to Ayodhya.",
 		"lore": [
-			["Valmiki", "Yuddha Kanda 128", "Rama is crowned in Ayodhya. He gives Angada a pair of armlets, set with cat's-eyes and jewels like moonbeams."],
-			["Valmiki", "Uttara Kanda 108", "Years later Sugriva makes Angada king of Kishkindha."]],
+			["Valmiki's Ramayana", "Yuddha Kanda 128", "Rama is crowned in Ayodhya. He gives Angada a pair of armlets, set with cat's-eyes and jewels like moonbeams."],
+			["Valmiki's Ramayana", "Uttara Kanda 108", "Years later Sugriva makes Angada king of Kishkindha."]],
 		"levels": [
 			{"name": "The Lamps of Ayodhya", "parts": ["c6_99_coronation", "c6_100_home"], "at": [82.2, 26.8]}]},
 ]
