@@ -28,6 +28,7 @@ static func make(kind: String) -> Node3D:
 		"squirrel": return SliceSquirrel.new()
 		"name_stone": n.add_child(_name_stone())
 		"load_rock": _rocks(n, [[0.0, -0.06, 0.0, 0.24, 0.27, 0.21]], 5)
+		"basket": n.add_child(_basket())
 		"flat_stone": _rocks(n, [[0.0, -0.05, 0.0, 0.24, 0.255, 0.19]], 7)
 	return n
 
@@ -291,4 +292,34 @@ static func _name_stone() -> Node3D:
 		l.position = q[0]
 		l.rotation = q[1]
 		n.add_child(l)
+	return n
+
+
+## A small basket of split cane, full of pebbles, 0.34 m wide.
+static func _basket() -> Node3D:
+	var n := Node3D.new()
+	var st := SliceSeaThings.new()
+	st.st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.line = -99.0
+	var ring := func(y: float, r: float, thick: float, c: Color) -> void:
+		for i in 14:
+			var a := TAU * i / 14.0
+			var b := TAU * (i + 1) / 14.0
+			st.pole(Vector3(cos(a) * r, y, sin(a) * r), Vector3(cos(b) * r, y, sin(b) * r), thick, thick, c, 5, false)
+	for k in 7:
+		ring.call(0.015 + k * 0.026, 0.115 + 0.055 * sin(k / 6.0 * PI * 0.5), 0.016, Color(0.62, 0.44, 0.22) if k % 2 else Color(0.50, 0.33, 0.15))
+	ring.call(0.195, 0.172, 0.021, Color(0.42, 0.26, 0.11))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4
+	for i in 22:
+		var a := rng.randf() * TAU
+		var r := 0.135 * sqrt(rng.randf())
+		var p := Vector3(cos(a) * r, 0.175 + 0.05 * (1.0 - r / 0.135), sin(a) * r)
+		var s := rng.randf_range(0.018, 0.034)
+		st.pole(p - Vector3(0, s, 0), p + Vector3(0, s * 0.6, 0), s * 1.1, s * 0.7, Color(0.55, 0.52, 0.47).lightened(rng.randf_range(-0.2, 0.25)), 6)
+	var m := MeshInstance3D.new()
+	m.mesh = st.st.commit()
+	m.material_override = SliceStrand._skin(0.9)
+	m.set_meta("dressed", true)
+	n.add_child(m)
 	return n

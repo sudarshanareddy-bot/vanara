@@ -6,6 +6,7 @@ extends SliceExtra
 const PACE := 1.12
 
 var fig: SliceVanara
+var _basket: Array = []
 var _way: Array = []
 var _long := 0.0
 var _gone := 0.0
@@ -44,6 +45,12 @@ func _come() -> void:
 	lv.add_child(fig)
 	var p: Dictionary = SliceStory.read("people")[d.who]
 	fig.setup(p.look, Color(p.get("tint", "ffffff")))
+	var on_ := BoneAttachment3D.new() # his basket hangs at his hip, on the side away from Angada
+	on_.bone_name = "DEF-hips"
+	fig.skel.add_child(on_)
+	var b := SliceStageThings.make("basket")
+	fig.add_child(b)
+	_basket = [on_, b]
 	_stand(0.0)
 	fig.rotation.y = atan2(_spot(0.0)[1].x, _spot(0.0)[1].y)
 
@@ -53,6 +60,9 @@ func _stand(m: float) -> void:
 	var dir := Vector3(q[1].x, 0, q[1].y)
 	var p := Vector3(q[0].x, 0, q[0].y) - dir.cross(Vector3.UP) * float(d.left)
 	p.y = lv.world.floor_at(Vector3(p.x, SliceCountry.WATER + 3.0, p.z), 0.0, false).y if m > 0.0 else lv.world.floor_at(Vector3(p.x, 30.0, p.z), 0.0, false).y
+	if not _basket.is_empty():
+		var hip: Vector3 = fig.to_local(_basket[0].global_position)
+		_basket[1].position = hip + Vector3(0.235, -0.02, 0.05)
 	fig.position = Vector3(p.x, lerpf(fig.position.y, p.y, 0.25) if _live and m > 0.0 else p.y, p.z)
 
 

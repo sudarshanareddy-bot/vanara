@@ -74,7 +74,7 @@ func begin() -> void:
 				x += size.x * 0.99
 				if tier == int(q[4]) - 1 and rng.randf() < 0.3:
 					continue
-				var deep := 1.2 if tier == 0 else 0.0
+				var deep := 4.5 if tier == 0 else 0.0
 				size.y += deep
 				p.y -= deep * 0.5
 				var b := on_ * Basis(Vector3.UP, rng.randf_range(-0.03, 0.03))

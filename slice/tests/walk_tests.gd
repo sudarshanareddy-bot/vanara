@@ -164,7 +164,7 @@ func _reel() -> void:
 			_small(false)
 			for i in 2:
 				await RenderingServer.frame_post_draw
-			t.get_viewport().get_texture().get_image().save_jpg("res://shots/walk/%s_%03d.jpg" % [lv.plan.id, _shot_n], 0.85)
+			t.get_viewport().get_texture().get_image().save_jpg("res://shots/walk/%s_%s_%03d.jpg" % [lv.plan.id, _film[0], _shot_n], 0.85)
 			_shot_n += 1
 			_small(true)
 

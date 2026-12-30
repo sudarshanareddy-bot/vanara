@@ -607,8 +607,31 @@ func steady() -> void:
 	if loose.is_empty():
 		return
 	loose.f.up = 0.0
+	_sand(loose.cell)
 	loose = {}
 	lv.audio.play("bell", -8.0, 0.0)
+
+
+## Pebbles and sand in the cracks round the last stone, where Laghu has emptied his basket.
+func _sand(c: Vector2i) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 12
+	var all: Array = []
+	for v in DIRS:
+		if not still(c + v):
+			continue
+		var mid := place(c) + Vector3(v.x, 0, v.y) * CELL * 0.5
+		for i in 46:
+			var p := mid + Vector3(v.y, 0, v.x) * rng.randf_range(-1.35, 1.35) + Vector3(v.x, 0, v.y) * rng.randf_range(-0.14, 0.14)
+			var k := rng.randf_range(0.05, 0.13)
+			all.append(Transform3D(Basis.from_euler(Vector3(rng.randf() * 3.0, rng.randf() * 6.0, 0)) * Basis.from_scale(Vector3(k, k * 0.7, k * 0.9)), p + Vector3(0, 0.66 + rng.randf_range(-0.05, 0.05), 0)))
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.62, 0.55, 0.44)
+	m.roughness = 0.95
+	var mm := SliceBoulders.many(SliceCauseway._block(), all, m)
+	mm.set_meta("dressed", true)
+	add_child(mm)
+	SliceFx.burst(lv, place(c) + Vector3(0, 1.0, 0), "dust", Vector3.UP, 0.6)
 
 
 # ------------------------------------------------------------------ built from the start, torn out by a rakshasa
@@ -705,6 +728,8 @@ func recall(m: Dictionary) -> void:
 			_lay(s)
 		if s.n == 4 and m.get("loose", false):
 			loose = s
+		elif s.n == 4 and s.laid:
+			_sand(s.cell)
 
 
 func sign_at() -> Vector3:

@@ -22,6 +22,9 @@ func run(from: Node, level: SliceLevel) -> void:
 	await t.main._begin()
 	await t._frames(20)
 	oc = SliceOcean.of(lv)
+	if "rush" in OS.get_cmdline_user_args():
+		await _rush()
+		return t._done()
 	for t_ in lv.missions: # nobody disturbs him
 		t_.set_process(false)
 	for id in SOLVED:
@@ -95,3 +98,35 @@ func _stretch(id: String) -> void:
 		var y: float = lv.world.floor_at(Vector3(x, 1.0, minf(z, s.d.at[1] + (s.rows.size() - 1) * 3.4)), 0.0, false).y - SliceCountry.WATER
 		if y < 0.3:
 			t._check(false, "%s: a hole at z %d (%.1f)" % [id, z, y])
+
+
+## One who only runs, jumps and dashes south, and does nothing that is asked: how far does he get, and does it count?
+func _rush() -> void:
+	var walker = preload("res://slice/tests/walk_tests.gd").new()
+	walker.t = t
+	walker.lv = lv
+	walker.h = h
+	for from: Vector2 in [Vector2(0, -30), Vector2(0, 60), Vector2(0, 98), Vector2(-14, 98), Vector2(0, 126)]:
+		h.mover.place(lv.world.collide(lv.ground([from.x, from.y]), 0.5).p)
+		h.position = h.mover.pos
+		var far := h.position.z
+		var last := ""
+		for i in 420:
+			h.hp = h.max_hp
+			walker._steer(h.position + Vector3(0.6 * sin(i * 0.05), 0, 6))
+			if i % 14 == 0:
+				Input.action_press("s_jump")
+			elif i % 14 == 5:
+				Input.action_release("s_jump")
+			elif i % 14 == 7:
+				Input.action_press("s_dodge")
+			elif i % 14 == 9:
+				Input.action_release("s_dodge")
+			await t._frames(3)
+			far = maxf(far, h.position.z)
+			last = h.mover.state
+		print("  from %s he gets to z %.0f, and is at %s in the end (%s)" % [from, far, h.position.round(), last])
+	walker._stop()
+	var done: Array = lv.missions.filter(func(m): return m.done).map(func(m): return m.id)
+	t._check(done.is_empty(), "who only rushes has done nothing: %s" % [done])
+	t._check(lv.stage == "roam" and h.position.y > SliceCountry.WATER - 3.0, "and the level is still in order")

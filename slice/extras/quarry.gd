@@ -49,7 +49,7 @@ func _heart() -> void:
 	_rock.position = Vector3(-lies.get_center().x, -1.0 - lies.position.y, -lies.get_center().z)
 	_rock.set_meta("dressed", true)
 	add_child(_rock)
-	_lump = lv.world.add_box(Vector2(position.x, position.z), Vector2(2.6, 2.4), 0.3, position.y - 1.0, position.y + 4.6)
+	_lump = lv.world.add_box(Vector2(position.x, position.z), Vector2(2.6, 2.4), 0.3, position.y - 1.0, position.y + 5.1)
 	var tm := mesh.generate_triangle_mesh()
 	var inv := _rock.transform.affine_inverse()
 	var hit_at := func(a: float, y: float) -> Vector3: # where a line towards the middle meets the stone, on his side of it
@@ -268,7 +268,7 @@ func recall(m: Dictionary) -> void:
 			_gone()
 		else:
 			_rock.visible = true
-			_lump.y1 = position.y + 4.6
+			_lump.y1 = position.y + 5.1
 		return
 	for i in _parts.size():
 		var up: bool = on or i < m.get("parts", []).size() and m.parts[i]
