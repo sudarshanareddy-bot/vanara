@@ -274,11 +274,11 @@ func _lord(b: SliceLord, to: Vector3) -> bool:
 			elif b._struck_gold < 2:
 				await s._frame(_flat(to))
 			else:
-				await s._press("s_interact", 3, Vector2.ZERO)
+				await s._press("s_interact", 3)
 		elif b._part_ == "walks":
 			await s._frame(_flat(to))
 		else:
-			await s._frame(Vector2.ZERO)
+			await s._frame(Vector3.ZERO)
 		return true
 	# a guard that has to be broken
 	if not b.guard.is_empty() and b.broken <= 0.0 and b.state in ["chase", "recover", "exposed", "stunned"]:
