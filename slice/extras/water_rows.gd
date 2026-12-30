@@ -147,6 +147,8 @@ func _row(q: Dictionary) -> void:
 	for i in int((x0 - x1 - 3.0) / 3.7): # dry leaves and roots burn along it, on this side and that
 		var x := x0 - 3.0 - i * 3.7
 		var side := -1.0 if i % 2 else 1.0
+		if r.stone > 0.0 and absf(x0 - x - r.stone) < 3.4: # room to strike at the stone
+			continue
 		var f := SliceFx.fire(0.85 + 0.25 * sin(i * 2.1 + z), i % 4 == 1)
 		add_child(f)
 		f.position = Vector3(x, lv.height_at(x, z + side * 2.0), z + side * 2.0)
@@ -219,7 +221,7 @@ func _rock(at_: Vector3) -> Node3D:
 	m.box("stone", Vector3(0.75, -0.1, 0.35), Vector3(0.7, 0.6, 0.8), 0.1, 0.5)
 	m.box("stone", Vector3(0.7, -0.1, -0.5), Vector3(0.6, 0.45, 0.6), 0.1, 1.1)
 	m.put(n)
-	n.set_meta("box", lv.world.add_box(Vector2(at_.x, at_.z), Vector2(0.65, 0.95), 0.25, at_.y, at_.y + 1.25))
+	n.set_meta("box", lv.world.add_box(Vector2(at_.x, at_.z), Vector2(0.65, 0.95), 0.25, at_.y - 0.4, at_.y + 1.25))
 	return n
 
 

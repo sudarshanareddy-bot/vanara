@@ -38,7 +38,7 @@ d = {
     "burnt": [[0, 27, 10], [-2, 70, 26], [0, 157, 9]],
     "trees": crowns + road + [["k_banyan", 14, 137, 21], ["k_mango", -9.5, 24, 8.5], ["k_peepal", 8.5, 35, 9.5], ["k_peepal", -9, 150, 9.6], ["k_mango", 9.5, 160, 9], ["k_mango", -10, 163, 9]],
     "boughs": [],
-    "buildings": [["gopuram_old", 15, 109, -1.2, 0.75], ["wall", -34, 126, 1.45, 0.62], ["wall", -36.5, 103, 1.75, 0.55], ["arch", 0, 175.5, 0.0, 1.5], ["nandi", -4.5, 100.5, 0.4, 0.9], ["pillar_yali", 6.6, 173, 0, 1.0], ["pillar_yali", -6.6, 173, 0, 1.0]],
+    "buildings": [["gopuram_old", 15, 109, -1.2, 0.75], ["wall", -34, 126, 1.45, 0.62], ["wall", -36.5, 103, 1.75, 0.55], ["arch", 0, 175.5, 0.0, 1.5], ["elephant_stone", -5.5, 111.5, 0.9, 0.9], ["pillar_yali", 6.6, 173, 0, 1.0], ["pillar_yali", -6.6, 173, 0, 1.0]],
     "stakes": [[-7, 33], [7, 21], [-44, 112], [-60, 126], [-6, 166], [7, 151]],
     "animals": [{"kind": "peacock", "at": [7, 112]}, {"kind": "macaque", "at": [-7, -5]}, {"kind": "kite", "at": [12, 60], "up": -1}, {"kind": "kite", "at": [-20, 120], "up": -1}],
     "lamps": [{"id": "edge", "name": "The Edge of the Grove", "at": [3.6, 12], "wake": [1.4, 11]}, {"id": "shrine", "name": "The Old Lamp Shrine", "at": [4, 107], "wake": [3, 103.5], "great": True}, {"id": "smoke", "name": "The Old Stone Gate", "at": [4.6, 170], "wake": [2, 167]}],

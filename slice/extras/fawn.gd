@@ -30,7 +30,7 @@ func begin() -> void:
 		m.bar("wood", out * 0.95 + Vector3(0, 0.88, 0), out * 1.45 + Vector3(0, -0.25, 0), 0.17, 7)
 	m.turned("wood", Vector3(0, 1.0, 0), [[0.0, 0.0], [0.62, 0.0], [0.55, 0.3], [0.5, 0.9], [0.42, 1.15], [0.2, 1.0], [0.0, 1.0]], 9)
 	m.put(self)
-	lv.world.add_box(Vector2(position.x, position.z), Vector2(0.5, 0.5), rotation.y, position.y + 0.9, position.y + 2.0)
+	lv.world.add_box(Vector2(position.x, position.z), Vector2(0.35, 0.35), rotation.y, position.y - 0.2, position.y + 2.0)
 	if on:
 		return
 	_doe = lv._animal({"kind": "chital", "at": d.doe})

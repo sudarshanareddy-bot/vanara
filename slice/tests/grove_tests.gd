@@ -55,7 +55,11 @@ func _hunt(film: int, idle: bool) -> void:
 	t._check(lv.story.holds(["done:wakes"]), "the opening scene ends")
 	if film > 0:
 		await _pic("_rock")
-	await _press("s_jump", 3)
+	for i in 8:
+		if x.act != x.WAITS:
+			break
+		await _press("s_jump", 3)
+		await t._frames(10)
 	t._check(x.act == x.NEARS, "jump takes him into the air")
 	var was: int = x.act
 	var times := {}
@@ -129,5 +133,77 @@ func _hunt(film: int, idle: bool) -> void:
 	t._check(lv.played == null and lv.stage == "won", "and closes the part")
 
 
-func _rows(film: int, only: String) -> void:
-	pass
+## The burning rows with the real buttons: first sluice; the second one's stone; the third only when the others are shut.
+func _rows(film: int, _only: String) -> void:
+	var x := _x("water")
+	h.max_hp = 99999.0
+	h.hp = 99999.0
+	for i in 200:
+		if x._grove:
+			break
+		await t._frames(2)
+	for m in lv.missions: # straight to the rows
+		if m.id in ["tree", "t_meet", "road"]:
+			m.done = true
+	lv.story.said.append("meet")
+	for q in lv.demons:
+		if is_instance_valid(q) and q.position.z < 60.0:
+			q.take_hit(99999.0, h.position)
+	if lv.played:
+		for i in 300:
+			if lv.played == null:
+				break
+			await _press("s_interact", 2)
+			await t._frames(4)
+	t._check(x._grove != null and x.rows.all(func(r): return r.trees.size() == 4), "each row has its four trees")
+	t._check(x.rows.all(func(r): return r.trees.all(func(q): return q.tree.perch == null or q.tree.perch.closed)), "nobody can sit in a burning tree")
+	await _put(lv.ground([4, 49]))
+	if film > 0:
+		await _pic("_rows_before")
+	await _sluice(x, 0)
+	await _secs(12)
+	t._check(x.rows[0].out, "the first sluice puts the first row out")
+	if film > 0:
+		await _pic("_row1_out")
+	t._check(x.rows[0].trees.any(func(q): return q.tree.perch and not q.tree.perch.closed), "and its trees can be sat in again")
+	await _sluice(x, 2)
+	await _secs(6)
+	t._check(not x.rows[2].out and x.rows[2].front < 0.1, "the highest sluice stays dry while a lower one is open")
+	await _sluice(x, 1)
+	await _secs(9)
+	t._check(not x.rows[1].out and x.rows[1].front > 5.0, "the stone holds the water back")
+	if film > 0:
+		await _pic("_stone")
+	for i in 12:
+		if x.rows[1].stone < 0.0:
+			break
+		await _put(x.rows[1].rock.position + Vector3(0, 0.6, 2.0))
+		h.facing = PI
+		await _press("s_attack", 3)
+		await _secs(0.7)
+	print("      he %.1v, stone %.1v, hits %d, %s attacking %s hurt %s" % [h.position, x.rows[1].rock.position, x.rows[1].hits, h.mover.state, h.attacking(), h.input_enabled])
+	t._check(x.rows[1].stone < 0.0, "his blows break it")
+	await _secs(9)
+	t._check(x.rows[1].out and not x.rows[2].out, "the second row goes out, the third still burns")
+	await _sluice(x, 1)
+	await _secs(6)
+	t._check(not x.rows[2].out, "one lower sluice shut is not enough")
+	await _sluice(x, 0)
+	await _secs(14)
+	if film > 0:
+		await _pic("_row3")
+	t._check(x.rows[2].out and x.on, "with both shut the trough fills and the third row goes out")
+	await _secs(2)
+	t._check(lv._mission("rows").done, "the step is done")
+
+
+func _secs(s: float) -> void:
+	await t._frames(int(s * 60.0))
+
+
+func _sluice(x: SliceExtra, i: int) -> void:
+	var r: Dictionary = x.rows[i]
+	var was: bool = r.open
+	await _put(lv.ground([x.d.trough - 2.9, r.z]))
+	await _press("s_interact", 3)
+	t._check(r.open != was, "sluice %d turns" % (i + 1))
