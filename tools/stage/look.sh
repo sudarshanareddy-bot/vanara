@@ -7,7 +7,7 @@ EACH=$1; shift; mkdir -p shots/scene; BARE=bare; [ -n "$LAND" ] && BARE=
 for f in "$@"; do
 	rm -f shots/scene/${f}_[0-9]*
 	(log=/tmp/look_$f.log; : > $log
-	timeout 280 xvfb-run -a -s "-screen 0 1280x720x24" godot --rendering-driver vulkan --fixed-fps 24 --resolution 640x360 -- --blocky old-world --slice-tests part=scene level=${LEVEL:-c1_08_duel} take=words file=$f each=$EACH at=${AT:-0,0} $BARE watch $MORE >> $log 2>&1 &
+	timeout 280 xvfb-run -a -s "-screen 0 1280x720x24" godot --rendering-driver vulkan --fixed-fps 24 --resolution 640x360 -- --blocky old-world --slice-tests part=scene level=${LEVEL:-c1_08_duel} take=${TAKE:-words} file=$f each=$EACH at=${AT:-0,0} $BARE watch $MORE >> $log 2>&1 &
 	run=$!
 	while kill -0 $run 2>/dev/null && ! grep -q '^SLICE TESTS' $log; do sleep 1; done
 	sleep 3; kill $run 2>/dev/null # it sometimes hangs when it should close
