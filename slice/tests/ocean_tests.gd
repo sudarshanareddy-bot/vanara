@@ -16,7 +16,8 @@ func run(from: Node, level: SliceLevel) -> void:
 	film = "film" in OS.get_cmdline_user_args()
 	if film:
 		DirAccess.make_dir_recursive_absolute("res://shots/ocean")
-		t.get_window().size = Vector2i(960, 540)
+		t.get_window().size = Vector2i(640, 360)
+		t.get_viewport().disable_3d = true
 	await t.main._begin()
 	await t._frames(20)
 	oc = SliceOcean.of(lv)
@@ -25,13 +26,22 @@ func run(from: Node, level: SliceLevel) -> void:
 	while lv.height_at(edge, 20) > SliceCountry.WATER - 0.3 and edge > -80.0:
 		edge -= 0.5
 	print("  shore at x %.1f, depth 10 m out %.1f, 20 m %.1f, 35 m %.1f" % [edge, lv.height_at(edge - 10, 20), lv.height_at(edge - 20, 20), lv.height_at(edge - 35, 20)])
-	await _wave(edge)
-	await _road(edge)
+	if not "leg=lift" in OS.get_cmdline_user_args():
+		await _wave(edge)
+		await _road(edge)
+	elif film:
+		await _at(edge + 1.0, 45)
+		await cast(Vector3(edge - 12, 0, 45), "road")
+		await _secs(2.2)
+		await _go(edge - 12, 45)
+		await snap("road")
+		oc.close(-oc.road.dir)
+		await _secs(6.0)
 	await _lift(edge)
 	t._done()
 
 
-## Pictures are slow without a graphics card: film with --fixed-fps 20, then a second has 20 frames.
+## Pictures are slow without a graphics card: film with --fixed-fps 20 (a second has 20 frames); between pictures nothing in 3D is drawn.
 func _secs(s: float) -> void:
 	for i in maxi(int(s * (20.0 if film else 60.0)), 1):
 		h.hp = h.max_hp
@@ -41,8 +51,11 @@ func _secs(s: float) -> void:
 func snap(what: String, secs := 0.0) -> void:
 	await _secs(secs)
 	if film:
+		t.get_viewport().disable_3d = false
+		await t._frames(2)
 		await RenderingServer.frame_post_draw
 		t.get_viewport().get_texture().get_image().save_jpg("res://shots/ocean/%02d_%s.jpg" % [_n, what], 0.9)
+		t.get_viewport().disable_3d = true
 	_n += 1
 
 

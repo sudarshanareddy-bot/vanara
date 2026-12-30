@@ -11,7 +11,7 @@ vec3 place(vec2 q) {
 	float a = q.x * 6.28318;
 	float k = clamp(q.y / 0.8, 0.0, 1.0);
 	float y = k * high;
-	float w = r * (0.92 + 0.55 * exp(-y * 1.1) + 0.16 * smoothstep(high - 0.9, high, y));
+	float w = r * (0.90 + 0.30 * exp(-y * 1.8) + 0.05 * smoothstep(high - 0.7, high, y));
 	w *= 1.0 + 0.05 * sin(a * 5.0 + y * 1.3 - t * 3.0) + 0.03 * sin(a * 11.0 - y * 2.1 + t * 4.6);
 	if (q.y > 0.8) {
 		float c = (q.y - 0.8) / 0.2;
@@ -34,13 +34,14 @@ void fragment() {
 	float run = texture(foam, vec2(UV.x * 2.0, up * 0.11 - t * 0.55)).r;
 	float fine = texture(foam, vec2(UV.x * 5.0 + 0.3, up * 0.30 - t * 1.05)).r;
 	float ring = texture(foam, vec2(UV.x * 3.0, v * 6.0 + t * 0.25)).r;
-	vec3 c = mix(vec3(0.012, 0.10, 0.135), vec3(0.05, 0.36, 0.36), clamp(up / max(high, 0.5), 0.0, 1.0)) * (0.75 + 0.7 * smoothstep(0.3, 0.7, run));
-	float white = side * smoothstep(0.58, 0.74, fine) * 0.55;
-	white = max(white, smoothstep(1.3, 0.0, up + (fine - 0.5) * 1.4) * 0.9);
-	white = max(white, smoothstep(0.55, 0.0, abs(high - up) + (run - 0.5) * 0.9) * side);
-	white = max(white, (1.0 - side) * smoothstep(0.42, 0.62, ring) * 0.85);
+	vec3 c = mix(vec3(0.0, 0.20, 0.20), vec3(0.02, 0.52, 0.46), clamp(up / max(high, 0.5), 0.0, 1.0)) * (0.75 + 0.7 * smoothstep(0.3, 0.7, run));
+	float white = side * max(smoothstep(0.52, 0.66, fine) * 0.75, smoothstep(0.55, 0.62, run) * 0.6);
+	white = max(white, (1.0 - smoothstep(0.1, 1.5, up + (fine - 0.5) * 2.6)) * 0.95);
+	white = max(white, (1.0 - smoothstep(0.0, 0.55, abs(high - up) + (run - 0.5) * 0.9)) * side);
+	white = max(white, (1.0 - side) * smoothstep(0.44, 0.56, ring) * 0.85);
 	ALBEDO = mix(c, vec3(0.64, 0.73, 0.72), clamp(white, 0.0, 1.0));
-	ROUGHNESS = 0.1 + 0.6 * white;
-	SPECULAR = 0.45;
-	ALPHA = mix(0.90, 0.98, white);
+	EMISSION = c * 0.5 * (1.0 - white); // light comes through it
+	ROUGHNESS = 0.45 + 0.4 * white;
+	SPECULAR = 0.05;
+	ALPHA = mix(0.88, 0.98, white) * smoothstep(0.15, 0.7, up + (fine - 0.5) * 1.6); // its foot is lost in the sea
 }

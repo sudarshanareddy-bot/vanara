@@ -59,6 +59,7 @@ func water() -> float:
 
 
 func begin() -> void:
+	_froth() # made now, so that the first pillar does not stop the game
 	for q: Dictionary in d.floats:
 		add_float(q)
 
@@ -394,7 +395,7 @@ func _tick_road(dt: float) -> void:
 		if in_it: # the walls are water, he cannot go through them
 			var off: Vector3 = lv.hero.position - road.at
 			var side: Vector3 = (road.dir as Vector3).cross(Vector3.UP)
-			var room: float = lv.sea.gap(off.dot(road.dir)) - 0.55
+			var room: float = lv.sea.gap(off.dot(road.dir)) - 0.95
 			var over: float = absf(off.dot(side)) - room
 			if over > 0.0 and lv.hero.position.y < water():
 				lv.hero.mover.shove(-side * signf(off.dot(side)) * over)
@@ -453,7 +454,7 @@ func raise(at: Vector3, high := LIFT_HIGH, stay := LIFT_STAY) -> void:
 	n.custom_aabb = AABB(Vector3(-4, -1, -4), Vector3(8, 14, 8))
 	var m := ShaderMaterial.new()
 	m.shader = load("res://slice/extras/ocean_lift.gdshader")
-	m.set_shader_parameter("foam", (lv.sea.material_override as ShaderMaterial).get_shader_parameter("foam"))
+	m.set_shader_parameter("foam", _froth())
 	m.set_shader_parameter("r", LIFT_R)
 	n.material_override = m
 	n.set_meta("dressed", true)
@@ -462,6 +463,19 @@ func raise(at: Vector3, high := LIFT_HIGH, stay := LIFT_STAY) -> void:
 	pillar = {"at": Vector3(at.x, low, at.z), "low": low, "high": high, "up": 0.0, "age": 0.0, "stay": stay, "node": n, "full": false,
 		"box": lv.world.add_box(Vector2(at.x, at.z), Vector2.ONE * LIFT_R * 0.8, 0.0, low - 2.0, low)}
 	lv.audio.play_at("slam", at, 0.0, 0.6)
+
+
+static var _noise: NoiseTexture2D
+
+
+static func _froth() -> Texture2D:
+	if _noise == null:
+		_noise = NoiseTexture2D.new()
+		_noise.noise = FastNoiseLite.new()
+		_noise.noise.frequency = 0.012
+		_noise.noise.fractal_octaves = 4
+		_noise.seamless = true
+	return _noise
 
 
 func top() -> float:
