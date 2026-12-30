@@ -42,6 +42,8 @@ var armed := false ## holds his weapon: then he stands, walks and runs with it
 var _now_and_then := 6.0 ## seconds until he does something of his own while he stands
 var _fresh := true ## has not stood yet: a crowd must not breathe all at once
 var _stick: Node3D ## the walking stick in his hand
+var _prop: Node3D ## a flute, a drum
+var _prop_is := ""
 var _laid: Node3D ## and the same on the ground beside him
 var _asked := "" ## what the game last asked him to play
 var wakeful := false ## one whose steps are felt even when nobody sees him
@@ -309,6 +311,26 @@ func take_manner(whose: String) -> bool:
 	return own != null
 
 
+## What a movement is done with, the flute or the drum, is there as long as the movement is.
+func _with_prop(what: String) -> void:
+	if what == _prop_is:
+		return
+	_prop_is = what
+	if _prop and is_instance_valid(_prop):
+		_prop.queue_free()
+	_prop = null
+	match what:
+		"flute": # in his right fist
+			var o := PolyArms.make("flute")
+			SliceRakshasa.hold(skel, o, "R", 1.0)
+			_prop = o.get_parent()
+			_prop.name = "Prop"
+		"drum": # across his lap
+			_prop = PolyArms.make("drum")
+			model.add_child(_prop)
+			_prop.position = Vector3(0, 0.40, 0.27)
+
+
 ## For some things he needs both hands: then the stick lies beside him.
 func _lay_stick(down: bool) -> void:
 	if down == (_laid != null):
@@ -401,6 +423,8 @@ func _process(dt: float) -> void:
 	_doze()
 	if dozing:
 		return
+	if manner != "" and anim.current_animation != "":
+		_with_prop(anim.get_animation(anim.current_animation).get_meta("prop", ""))
 	if _stick:
 		_lay_stick(anim.current_animation != "" and anim.get_animation(anim.current_animation).has_meta("bare"))
 	if action != "":
