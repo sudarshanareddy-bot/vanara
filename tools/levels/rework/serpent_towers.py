@@ -6,6 +6,7 @@ L = Level("rw_serpent_towers", 69, 5, "The Serpent Towers", [(0, 0, 10), (-2, -2
           source="Valmiki's Ramayana, Yuddha Kanda 50, and a side story", intro="Two nights they have lain bound. Then a wind comes from the sea.", goal="Stay with Rama and Lakshmana")
 L.d["land"] = {"middle": [60, 50], "half": [130, 110]}
 L.d["scatter_hills"] = False
+L.d["country"] = {"hills": 0.1, "places": []}  # above the clouds nothing but sky
 L.d["start"] = [0, -12]
 L.lamp("field", "Where the Brothers Lay", 0, 6, -5)
 
@@ -32,8 +33,8 @@ flag(L, "first_tower", ["t1"], **up("c"))
 flag(L, "bigger_ones", ["t2"], **up("nest"))
 flag(L, "smallest", ["t3"], **up("high"))
 flag(L, "fallen", ["t4"], at=(140, 108), up=62)
-extra(L, "wings", "wings", under=9.0)
-extra(L, "sky_towers", "sky", start="a", clouds=7.0,
+extra(L, "wings", "wings", under=16.0)
+extra(L, "sky_towers", "sky", start="a", clouds=13.0,
       tops=[{"id": k, "at": [x, z], "r": r, "top": y} for k, x, z, r, y in TOPS],
       holes=[{"id": "h1", "on": "b", "off": [4.0, 2.5], "grate": True},
              {"id": "h2", "on": "c", "off": [-5.2, 1.0], "grate": True}, {"id": "h3", "on": "c", "off": [1.0, 5.6]}, {"id": "h4", "on": "c", "off": [5.6, -1.5]},

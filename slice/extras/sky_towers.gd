@@ -444,19 +444,9 @@ func _nest() -> void:
 	e.position = at
 	for i in int(d.nest.young):
 		var small: bool = i == int(d.nest.young) - 1
-		var b := (load("res://slice/assets/wildlife/eagle.glb") as PackedScene).instantiate() as Node3D
+		var b := SliceProps.make("chick")
 		add_child(b)
-		var box := AABB()
-		for m: MeshInstance3D in SliceActor._all(b, "MeshInstance3D", []):
-			box = box.merge(m.get_aabb()) if box.size != Vector3.ZERO else m.get_aabb()
-		b.scale = Vector3.ONE * (0.62 if small else 0.95) / maxf(box.size.y, 0.05)
-		var p: AnimationPlayer = b.find_child("AnimationPlayer", true, false)
-		if p:
-			var list := p.get_animation_list()
-			for a in list:
-				if "dle" in a:
-					p.get_animation(a).loop_mode = Animation.LOOP_LINEAR
-					p.play(a)
+		b.scale = Vector3.ONE * (1.5 if small else 2.3)
 		var place := at + Vector3([0.8, -0.8, 0.0][i % 3], 0.45, [0.2, 0.4, -0.9][i % 3])
 		b.position = place
 		young.append({"node": b, "small": small, "state": "nest", "place": place})
@@ -586,6 +576,8 @@ func _tick_great(dt: float) -> void:
 			for i in 1 + g.hits:
 				lv.spawn_bolt(c, h.position + Vector3(0, 0.8, 0) + h.mover.vel * (c.distance_to(h.position) / 24.0) + Vector3(randf_range(-2, 2), randf_range(-1, 1), randf_range(-2, 2)) * i, 10.0)
 			lv.audio.play_at("bolt", c, 0.0, 0.7)
+	if wings.spread and not wings.folded and g.hurt <= 0.0 and h.position.y > c.y + 14.0 and Vector2(h.position.x - c.x, h.position.z - c.z).length() < 14.0:
+		lv.tip = "[s_dodge]  Fold your wings"
 	if wings.folded and g.hurt <= 0.0 and h.position.y < c.y + 3.5 and h.position.y > c.y - 5.0 and Vector2(h.position.x - c.x, h.position.z - c.z).length() < 4.2:
 		if wings.height_fallen() < 12.0:
 			wings.bounce(7.0)
@@ -716,7 +708,7 @@ func _carry(dt: float) -> void:
 	var h := lv.hero
 	if _going.is_empty():
 		for q in d.moves:
-			var here: bool = h.position.y < 9.0 if q.from == "ground" else h.position.y > 9.0 if q.from == "sky" else h.mover.grounded() and h.position.distance_to(tops[q.from]) < 9.0
+			var here: bool = h.position.y < 14.0 if q.from == "ground" else h.position.y > 14.0 if q.from == "sky" else h.mover.grounded() and h.position.distance_to(tops[q.from]) < 9.0
 			if here and lv.story.holds(q.when):
 				_wait += dt
 				if _wait > float(q.get("secs", 1.5)):

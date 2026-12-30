@@ -16,10 +16,10 @@ func play(walker, towers: SliceSkyTowers, m: SliceTask) -> bool:
 	lv = x.lv
 	h = lv.hero
 	for i in 240:
-		if h.position.y > 15.0:
+		if h.position.y > 19.0:
 			break
 		await w.t._frames(1)
-	w.t._check(h.position.y > 15.0, "Garuda sets him on the first tower")
+	w.t._check(h.position.y > 19.0, "Garuda sets him on the first tower")
 	match m.id:
 		"t1":
 			await fly("b")
@@ -122,7 +122,8 @@ func fly(to: String, dive := false) -> void:
 		if i == 45 or i == 130:
 			await w._shoot("fly_%s_%d" % [to, i])
 		if i < 120 and x.wings.spread and Vector2(h.position.x, h.position.z).distance_to(g) < 14.0: # first out from beside the great tower
-			_stick(Vector2.ZERO)
+			var out := wrapf(atan2(h.position.x - g.x, h.position.z - g.y) - x.wings.heading, -PI, PI)
+			_stick(Vector2(-clampf(out * 2.0, -1, 1), 0))
 			continue
 		var v := goal - h.position
 		var far := Vector2(v.x, v.z).length()

@@ -29,6 +29,9 @@ var _flare := 0.0
 var _from := 0.0
 var _caught := 0.0
 var _core := Vector3.ZERO
+var _still = null ## how his body stood before he lay down on the air
+var _tilt := Vector2.ZERO
+var _told := false
 
 
 func first() -> Dictionary:
@@ -89,6 +92,9 @@ func _open() -> void:
 	_wear()
 	_view.yaw = rad_to_deg(heading)
 	_view.tilt = 15.0
+	if not _told and h.input_enabled:
+		_told = true
+		lv.hud.toast("Steer left and right. Forward: faster and lower. [s_jump]  Close the wings", true)
 	lv.audio.play_at("swing2", h.position, 0.0, 0.5)
 	SliceFx.burst(lv, h.position + Vector3(0, 1, 0), "gold", Vector3.UP, 0.8)
 
@@ -103,8 +109,9 @@ func _close() -> void:
 	folded = false
 	lv.hero.mover.diving = false
 	_view.at = [9e5, 9e5]
-	if lv.hero.skel:
-		lv.hero.skel.rotation.z = 0.0
+	if lv.hero.skel and _still != null:
+		lv.hero.skel.transform = _still
+		_still = null
 
 
 func again() -> void:
@@ -126,7 +133,7 @@ func tick(dt: float) -> void:
 	_flare = maxf(_flare - dt, 0.0)
 	if is_instance_valid(carries):
 		m.laden = true
-		carries.global_position = h.position + Vector3(0, 1.45, 0) - h.forward() * 0.42
+		carries.global_position = h.position + Vector3(0, 1.32, 0) + h.forward() * (0.15 if spread else -0.34)
 		carries.rotation.y = h.facing
 	if not has() or h.dead:
 		if spread:
@@ -192,7 +199,18 @@ func _fly(dt: float, h: SliceHero, m: SliceMover) -> void:
 	_look(dt, 15.0 - clampf(_rise, -4.0, 6.0) * 1.2)
 	SliceGifts.flap(_fx, lv.elapsed * (0.9 if lift > 0.0 else 0.35), 0.28 if lift > 0.0 else 0.12)
 	if h.skel:
-		h.skel.rotation.z = lerpf(h.skel.rotation.z, _bank * 0.5, clampf(dt * 5.0, 0, 1))
+		_lean(h, 1.05 if lift <= 0.0 else 0.8, _bank * 0.55, dt)
+
+
+## He lies in the air: turned about his hips, forward and into the bend.
+func _lean(h: SliceHero, forward: float, side: float, dt: float) -> void:
+	if _still == null:
+		_still = h.skel.transform
+		_tilt = Vector2.ZERO
+	_tilt = _tilt.lerp(Vector2(forward, side), clampf(dt * 5.0, 0, 1))
+	var hips := Vector3(0, 1.0, 0)
+	var b := Basis(Vector3.RIGHT, _tilt.x) * Basis(Vector3.UP, 0.0) * Basis(Vector3.BACK, _tilt.y)
+	h.skel.transform = Transform3D(b, hips - b * hips) * _still
 
 
 ## How fast the air rises here; 0: it does not. Only from the second step on.
@@ -213,6 +231,8 @@ func _fall(dt: float, h: SliceHero, m: SliceMover, s: Vector2) -> void:
 	m.fall_from = m.pos.y
 	h.facing = heading
 	_look(dt, 62.0)
+	if h.skel:
+		_lean(h, 2.3, 0.0, dt)
 	if is_instance_valid(_fx):
 		for q in [["L", 1.0], ["R", -1.0]]:
 			(_fx.get_node(q[0]) as Node3D).rotation.z = lerpf((_fx.get_node(q[0]) as Node3D).rotation.z, q[1] * -1.35, clampf(dt * 9.0, 0, 1))

@@ -267,9 +267,10 @@ def wl_top(s):
     for i in range(16):  # great petals under the edge
         m = Matrix.Rotation(math.tau * i / 16, 4, "Z") @ Matrix.Translation((0, -6.9, 35.0)) @ Matrix.Rotation(-.62, 4, "X")
         s.turned(0, 0, [(.1, -1.7), (.75, -.6), (.85, .3), (.5, 1.2), (.05, 1.7)], 8, 1 if i % 2 else 0, True, sy=.3, at=m)
-    for r, w, g in ((7.3, .3, 1), (4.6, .16, 1), (1.9, .16, 1)):  # inlay: rings and a lotus of gold in the floor
-        s.turned(0, 0, [(r - w, 40.0), (r - w, 40.03), (r, 40.03), (r, 40.0)], 40, g)
-        s.turned(0, 0, [(r - w - .02, 39.9), (r - w - .02, 40.035)], 40, 0)
+    for r, w in ((7.3, .3), (4.75, .14), (1.8, .14)):  # inlay: rings and a lotus of gold in the floor
+        n = 40
+        c = [(math.cos(math.tau * i / n), math.sin(math.tau * i / n)) for i in range(n)]
+        s.add([(x * (r - w), y * (r - w), 40.04) for x, y in c] + [(x * r, y * r, 40.04) for x, y in c], [(i, i + n, (i + 1) % n + n, (i + 1) % n) for i in range(n)], 1)
     for i in range(12):
         a = Matrix.Rotation(math.tau * i / 12, 4, "Z")
         s.add([(0, 1.9, 40.05), (.62, 3.2, 40.05), (0, 4.5, 40.05), (-.62, 3.2, 40.05)], [(0, 1, 2, 3)], 1, at=a)
