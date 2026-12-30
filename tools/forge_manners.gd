@@ -45,6 +45,7 @@ func _init() -> void:
 					forge.weapon = [held[0], held[1] * size, held[2] * size]
 		var lib := AnimationLibrary.new()
 		var clips := SliceManners.of(w)
+		forge.joints = SliceForge.JOINTS if SliceManners.life(w).get("joints", false) else {}
 		if not foe: # (a rakshasa is measured all round by SliceClear)
 			SliceTrunk.fit(v, clips)
 			forge.trunk = SliceTrunk.trunk(v)
