@@ -26,6 +26,7 @@ var _k := 0.0 ## 0 the game's camera, 1 the talk's
 var _swing := 0.0 ## degrees between the talk's picture and the game's
 var _shut := -1.0 ## seconds since the picture began to close after a talk
 var _view := Transform3D()
+var _left := Vector3.ZERO ## where its eye stood, seen from him, when the talk ended
 var _side := 1.0
 var _quiet := 0.0 ## seconds until the next call or toast
 var _news: Array = [] ## leaves just earned, not told yet
@@ -844,8 +845,18 @@ func lean(cam: Camera3D) -> void:
 		return
 	var k := smoothstep(0.0, 1.0, _k)
 	_swing = rad_to_deg(cam.global_basis.z.angle_to(_view.basis.z))
-	cam.global_transform = cam.global_transform.interpolate_with(_view, k)
+	var him := lv.hero.global_position + Vector3.UP
+	if not talk.is_empty() or not SliceViews.calm:
+		_left = _view.origin - him
+		cam.global_transform = cam.global_transform.interpolate_with(_view, k)
+	else: # he walks off at once: the picture goes along with him first, and turns back to its usual place second
+		var far := _left.length()
+		var talk_ := SliceViews._orbit(Transform3D(_view.basis, him + _left), him + _left - _view.basis.z * far)
+		var game := SliceViews._orbit(cam.global_transform, cam.global_position - cam.global_basis.z * cam.global_position.distance_to(him))
+		cam.global_transform = SliceViews._stand(SliceViews._between(game, talk_, k))
 	cam.fov = lerpf(40.0, 29.0, k)
+	if talk.is_empty() and SliceViews.calm:
+		lv.views._keep(cam)
 	if k > 0.3: # leaves open round the two of them
 		RenderingServer.global_shader_parameter_set("hero_room", 1.9)
 

@@ -90,6 +90,8 @@ func _report() -> void:
 	var snaps := 0
 	var cuts := 0
 	var great := 0
+	var whirls := 0
+	var last_cut := -INF
 	var all_three := 0
 	var played := 0.0
 	for i in range(1, rows.size()):
@@ -108,6 +110,11 @@ func _report() -> void:
 		if absf(turn) > 9.0 or absf(tilt) > 9.0: # a cut: nothing moves in it, so it harms nobody, but in plain play it has no business
 			if moment:
 				cuts += 1
+				if a[0] - last_cut < 0.5:
+					whirls += 1
+					if whirls % 20 == 1:
+						print("    whirl at %.1f s: turn %.0f tilt %.0f %s" % [a[0], turn, tilt, b[6]])
+				last_cut = a[0]
 			else:
 				snaps += 1
 			if not open.is_empty():
@@ -159,7 +166,9 @@ func _report() -> void:
 				if signf(m[2]) != signf(last_turn[2]):
 					back += 1
 			last_turn = m
-	print("  great moments (a boss, a shot of its own): %d cuts, %d fast moves; listed, not judged" % [cuts, great])
+	print("  great moments (a boss, a shot of its own): %d cuts, %d fast moves" % [cuts, great])
+	t._check(whirls == 0, "the picture never swings round or jumps twice within half a second, not even in a fight (%d frames)" % whirls)
+	t._check(moves.filter(func(m): return m[5] > 100.0 or m[6] > 100.0).is_empty(), "nor does it turn or tilt faster than 100 degrees a second in one")
 	print("  the picture closed to black %d times: %s" % [_blacks.size(), ", ".join(_blacks)])
 	print("  stone or a roof stood before him for %.1f s:%s" % [_hid / 60.0, _hid_at])
 	t._check(_lost < 15, "he never leaves the picture (%.1f s:%s)" % [_lost / 60.0, _lost_at])

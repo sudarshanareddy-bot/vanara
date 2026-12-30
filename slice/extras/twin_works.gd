@@ -497,9 +497,9 @@ func _tick_door(dt: float) -> void:
 		if open and not b.seen:
 			b.seen = true
 			if lv.elapsed > 3.0:
-				if not SliceViews.calm or _bars.all(func(o): return o == b or not o.seen):
+				if not SliceViews.calm:
 					show_bar(i)
-				else: # he has seen once what a finished court does here: the picture stays with him
+				else: # the picture stays with him; words and the sound say it
 					lv.hud.toast("A bar slides back from the great door", true)
 		if open and b.off < 1.0 and (_look < 2.2 or i != _look_bar):
 			if b.off == 0.0:
