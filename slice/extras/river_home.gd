@@ -10,8 +10,8 @@ extends SliceExtra
 ##   "then": id of the living_wall whose bowls all wake when the river is there
 
 const PACE := 4.6 ## metres a second the head runs on
-const NEAR := 6.5 ## so near the cloud must be
-const STAYS := {"stone": 10.0, "earth": 2.5}
+const NEAR := 9.0 ## so near the cloud must be
+const STAYS := {"stone": 12.0, "earth": 2.5}
 const SINKS := 1.6
 
 var ways := {}
@@ -70,8 +70,6 @@ func _bed(w: SliceWorld, y: Dictionary) -> void:
 			if off < half + 3.0:
 				var k := j * row + i
 				var deep: float = float(d.deep) * (1.0 - smoothstep(half - 0.6, half + 2.2, off))
-				if y.ends:
-					deep *= 1.0
 				w.heights[k] = minf(w.heights[k], was[k] - deep)
 
 

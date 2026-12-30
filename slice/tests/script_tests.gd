@@ -91,6 +91,9 @@ func _do(o: String) -> void:
 			Input.action_press("s_attack")
 			var spot := lv.ground(_nums(rest.get_slice(" ", 0)))
 			for q in rest.split(" "):
+				if q.ends_with("s"): # so many seconds he rains on the same place
+					await t._frames(int(q.to_float() * 60))
+					continue
 				var to := lv.ground(_nums(q))
 				while Vector2(spot.x - to.x, spot.z - to.z).length() > 0.2:
 					spot = spot.move_toward(Vector3(to.x, spot.y, to.z), 4.2 / 60.0)
