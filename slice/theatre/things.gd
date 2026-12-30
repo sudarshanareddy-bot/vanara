@@ -1,7 +1,8 @@
 class_name SliceStageThings
 extends RefCounted
 ## What the people in the story's scenes hand to each other and stand beside, made for a close camera:
-##   golden_bundle (Sita's scarf with the knot tied)   golden_cloth (the same, open, with her jewels on it)   garland (Vali's, as it lies on his chest; garland_slim: on Sugriva's)
+##   golden_bundle (Sita's scarf with the knot tied)   plate (Sugriva's, covered; plate_open: rice on it; lid)   campfire   seat_log
+##   golden_cloth (the same, open, with her jewels on it)   garland (Vali's, as it lies on his chest; garland_slim: on Sugriva's)
 ##   garland_held (over two hands)   shaft (Rama's arrow, stuck fast; its end looks to +z)   seal (Shuka's)   leaning_rock   hiding_rock   bones (Dundubhi)   sala (one of the seven)   watch_tree
 ##   oil_jug (small, of clay, held at its belly; pours towards -z)   splinter (a burning stick of pine, held at its lower end)
 ## In a scene's cast: {"look": "thing:garland"}.
@@ -17,7 +18,7 @@ static func make(kind: String) -> Node3D:
 		"golden_bundle": _bundle(n)
 		"golden_cloth": _cloth(n)
 		"garland": _garland(n, false)
-		"garland_slim": _garland(n, false, [0.265, 0.205, 0.245, 0.255, 0.20, 0.19], 0.145, -0.14)
+		"garland_slim": _garland(n, false, [0.265, 0.205, 0.245, 0.255, 0.20, 0.19], 0.125, -0.135, 0.02)
 		"garland_held": _garland(n, true)
 		"shaft": _shaft(n)
 		"seal": _seal(n)
@@ -28,6 +29,11 @@ static func make(kind: String) -> Node3D:
 		"watch_tree": _watch_tree(n)
 		"oil_jug": _oil_jug(n)
 		"splinter": _splinter(n)
+		"plate": _plate(n, true)
+		"plate_open": _plate(n, false)
+		"lid": SliceArsenal._lathe(n, [[0.20, 0.0], [0.205, 0.02], [0.17, 0.09], [0.08, 0.13], [0.02, 0.14], [0.03, 0.17], [0.0, 0.19]], _mat(GOLD, 0.35, 0.8), 18)
+		"campfire": _campfire(n)
+		"seat_log": _seat_log(n)
 	return n
 
 
@@ -154,7 +160,7 @@ static func _cloth(n: Node3D) -> void:
 
 ## Indra's gift to Vali: golden lotuses on a chain, to the middle of his body.
 ## front: how far his chest stands out before the joint of the neck, at every 10 cm down from it; wide: over the shoulders; nape: behind.
-static func _garland(n: Node3D, held: bool, front_: Array = [0.285, 0.265, 0.295, 0.295, 0.285, 0.25], wide := 0.185, nape := -0.19) -> void:
+static func _garland(n: Node3D, held: bool, front_: Array = [0.285, 0.265, 0.295, 0.295, 0.285, 0.25], wide := 0.185, nape := -0.19, top := 0.055) -> void:
 	var many := 34
 	for i in many:
 		var a := TAU * i / many
@@ -165,19 +171,19 @@ static func _garland(n: Node3D, held: bool, front_: Array = [0.285, 0.265, 0.295
 			at = Vector3(0.125 * u, -(0.44 if front else 0.36) * (1.0 - pow(absf(u), 2.4)), (0.035 if front else -0.03))
 		else:
 			var f := (1.0 + cos(a)) * 0.5 # 1 in front, 0 at the nape of his neck
-			var y := lerpf(0.05, 0.10, f / 0.22) if f < 0.22 else 0.10 - 0.52 * pow((f - 0.22) / 0.78, 1.1)
+			var y := lerpf(0.03, top, f / 0.22) if f < 0.22 else top - 0.48 * pow((f - 0.22) / 0.78, 1.1)
 			var d := clampf(-y * 10.0, 0.0, 4.99)
 			var z := lerpf(front_[int(d)], front_[int(d) + 1], d - int(d))
 			at = Vector3(wide * sin(a) * (1.0 + 0.2 * f), y, lerpf(nape, 0.02, f / 0.22) if f < 0.22 else lerpf(0.02, z, smoothstep(0.22, 0.42, f)))
 		if i % 2 == 0:
-			_gem(n, at, 0.026, GOLD, 0.55)
+			_gem(n, at, 0.031, GOLD, 0.55)
 			for k in 5:
 				var b := TAU * k / 5
-				_gem(n, at + Vector3(cos(b), sin(b), 0.12) * 0.021, 0.012, GOLD, 0.8)
+				_gem(n, at + Vector3(cos(b), sin(b), 0.12) * 0.027, 0.015, GOLD, 0.8)
 			if i % 6 == 0:
 				_gem(n, at + Vector3(0, 0, 0.017 if at.z > 0 else -0.017), 0.009, Color(0.75, 0.04, 0.10))
 		else:
-			_gem(n, at, 0.015, GOLD)
+			_gem(n, at, 0.018, GOLD)
 
 
 static func _shaft(n: Node3D) -> void:
@@ -302,3 +308,41 @@ static func _splinter(n: Node3D) -> void:
 	var f := SliceFx.fire(0.10, true)
 	f.position.y = 0.40
 	n.add_child(f)
+
+
+## The plate that Sugriva carries to Angada every evening.
+static func _plate(n: Node3D, covered: bool) -> void:
+	SliceArsenal._lathe(n, [[0.0, 0.0], [0.17, 0.0], [0.235, 0.03], [0.24, 0.045], [0.17, 0.02], [0.0, 0.015]], _mat(GOLD, 0.35, 0.8), 20)
+	if covered:
+		var lid := make("lid")
+		lid.position.y = 0.03
+		n.add_child(lid)
+		return
+	SliceArsenal._lathe(n, [[0.13, 0.015], [0.12, 0.05], [0.07, 0.085], [0.0, 0.095]], _mat(Color(0.93, 0.89, 0.78)), 12)
+	for q in [[0.15, 0.04, Color(0.75, 0.42, 0.08)], [-0.14, 0.07, Color(0.32, 0.42, 0.12)]]:
+		var b := SliceArsenal._lathe(n, [[0.055, 0.015], [0.05, 0.045], [0.0, 0.055]], _mat(q[2]), 10)
+		b.position = Vector3(q[0], 0, q[1])
+
+
+static func _campfire(n: Node3D) -> void:
+	for i in 9:
+		var a := TAU * i / 9.0
+		_body(n, [[Vector3(sin(a) * 0.5, -0.06, cos(a) * 0.5), 0.13, 0.13], [Vector3(sin(a) * 0.5, 0.06, cos(a) * 0.5), 0.14, 0.12], [Vector3(sin(a) * 0.48, 0.13, cos(a) * 0.48), 0.05, 0.05]], 6, 0.03, i + 3, _mat(Color(0.33, 0.31, 0.29)))
+	for i in 4:
+		var a := TAU * i / 4.0 + 0.3
+		SliceTask._rod(Vector3(sin(a) * 0.38, 0.04, cos(a) * 0.38), Vector3(-sin(a) * 0.08, 0.26, -cos(a) * 0.08), 0.05, _mat(Color(0.16, 0.09, 0.05)), n)
+	var f := SliceFx.fire(0.7, false)
+	f.position.y = 0.1
+	n.add_child(f)
+	var l := OmniLight3D.new()
+	l.light_color = Color(1.0, 0.6, 0.28)
+	l.light_energy = 4.0
+	l.omni_range = 9.0
+	l.position.y = 1.0
+	n.add_child(l)
+
+
+static func _seat_log(n: Node3D) -> void:
+	SliceTask._rod(Vector3(-1.1, 0.2, 0), Vector3(1.1, 0.2, 0), 0.23, _mat(Color(0.27, 0.18, 0.11)), n)
+	for s in [-1.0, 1.0]:
+		SliceTask._rod(Vector3(s * 1.1, 0.2, 0), Vector3(s * 1.115, 0.2, 0), 0.19, _mat(Color(0.62, 0.45, 0.28)), n)

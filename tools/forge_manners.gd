@@ -39,7 +39,7 @@ func _init() -> void:
 			var loop: float = c.get("loop", 0.0)
 			forge.life = {} if c.has("pace") or c.has("hit") or c.get("still", false) else _fitting(SliceManners.life(w), loop)
 			forge.fps = 30.0 if c.has("hit") or c.has("pace") or c.has("beat") else 15.0
-			var a := forge.make(c.at, loop)
+			var a := forge.make(c.at, loop, not c.has("pace") and not "Blow" in n)
 			for t in a.get_track_count(): # the game makes the way of the hips longer for a taller body; ours is measured already
 				if a.track_get_type(t) == Animation.TYPE_POSITION_3D:
 					for k in a.track_get_key_count(t):

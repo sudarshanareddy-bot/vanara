@@ -24,6 +24,9 @@ const GRANITE := {"made": 1.0, "wall": ROCK, "bumps": ROCK_BUMPS, "tint": Color(
 const GRANITE_OLD := {"made": 1.0, "wall": ROCK, "bumps": ROCK_BUMPS, "tint": Color(1.0, 0.94, 0.84), "age": 0.85}
 const DRIP := {"made": 1.0, "wall": ROCK, "bumps": ROCK_BUMPS, "tint": Color(1.35, 1.12, 0.86), "age": 0.0}
 const SANDSTONE := {"made": 1.0, "wall": ROCK, "bumps": ROCK_BUMPS, "tint": Color(0.98, 0.60, 0.40), "age": 0.45}
+const WHITE := {"made": 1.0, "own_colour": true, "wall": ROCK, "bumps": ROCK_BUMPS, "tint": Color(1.85, 1.76, 1.62), "age": 0.03, "plain": 0.55} ## Lanka of white stone and gold (tools/make_lanka_pieces.py)
+const NIGHTSTONE := {"made": 1.0, "own_colour": true, "wall": ROCK, "bumps": ROCK_BUMPS, "tint": Color(0.40, 0.39, 0.46), "age": 0.03}
+const WHITE_HOUSE := {"made": 1.0, "own_colour": true, "wall": ROCK, "bumps": ROCK_BUMPS, "tint": Color(1.85, 1.76, 1.62), "age": 0.03, "plain": 0.6, "house": 1.0, "leaf": 1.0, "trim": Color(1.55, 1.42, 1.25)}
 const LANKA := {"made": 1.0, "own_colour": true, "wall": ROCK, "bumps": ROCK_BUMPS, "tint": Color(0.52, 0.45, 0.47), "age": 0.12}
 
 ## Scans and models whose blocks were measured by tools/prepare_props.py and
@@ -45,6 +48,8 @@ const SCANS := {
 	"mandapa": GRANITE, "mandapa_ruin": GRANITE_OLD, "hill_shrine": GRANITE, "gopuram": GRANITE, "gopuram_old": GRANITE_OLD, "tower_b": GRANITE, "lamp_tower": GRANITE, "lamp_shrine": GRANITE_OLD, "well": GRANITE_OLD,
 	"balance_gate": GRANITE, "steps": GRANITE_OLD, "tank": GRANITE, "court_wall": GRANITE, "court_wall_broken": GRANITE_OLD, "cave": GRANITE_OLD, "dripstone": DRIP, "cave_column": DRIP,
 	"lanka_wall": LANKA, "lanka_gate": LANKA, "lanka_tower": LANKA, "lanka_hall": LANKA,
+	"wl_wall": WHITE, "wl_bastion": WHITE, "wl_gate": WHITE, "wl_tower": WHITE, "wl_front": WHITE, "wl_bell": WHITE, "wl_hall": WHITE, "wl_top": NIGHTSTONE, "wl_dark": NIGHTSTONE,
+	"wl_house_a": WHITE_HOUSE, "wl_house_b": WHITE_HOUSE, "wl_house_c": WHITE_HOUSE,
 	# Ayodhya: lime plaster, rose and ochre washes
 	"house_a": {"made": 1.0, "own_colour": true, "wall": ROCK, "bumps": ROCK_BUMPS, "tint": Color(1.75, 1.64, 1.38), "age": 0.12, "plain": 0.85, "house": 1.0, "leaf": 0.0, "trim": Color(1.22, 1.08, 0.90)},
 	"house_b": {"made": 1.0, "own_colour": true, "wall": ROCK, "bumps": ROCK_BUMPS, "tint": Color(1.62, 1.22, 0.92), "age": 0.12, "plain": 0.85, "house": 1.0, "leaf": 0.0, "trim": Color(1.12, 0.80, 0.60)},
@@ -64,7 +69,7 @@ static var _blocks := {}
 
 
 ## The levels know the towers by their old names; the pieces come from tools/make_temple_pieces.py.
-const DRAWN := {"gopuram": "gate_tower", "gopuram_old": "old_temple", "tower_b": "slim_tower", "palace_tower": "slim_tower", "hut": "village_hut", "lanka_temple": "demon_temple", "tower_a": "slim_tower", "tower_c": "gate_tower", "relief_wall": "court_wall_broken"}
+const DRAWN := {"gopuram": "gate_tower", "gopuram_old": "old_temple", "tower_b": "slim_tower", "palace_tower": "slim_tower", "hut": "village_hut", "lanka_temple": "demon_temple", "tower_a": "slim_tower", "tower_c": "gate_tower", "relief_wall": "court_wall_broken", "wl_hall": "lanka_hall", "wl_dark": "wl_tower", "wl_house_a": "house_a", "wl_house_b": "house_b", "wl_house_c": "house_c"}
 
 
 ## Two peoples may build after one plan.
@@ -134,7 +139,7 @@ func _dress(lv: SliceLevel, n: Node3D, kind: String) -> void:
 		m.visibility_range_end = 110.0
 		if kind.begins_with("house_"):
 			homes.append(m)
-		elif kind.begins_with("lanka_house_") and lv.plan.d.sky.get("time", "day") in ["night", "dusk"]:
+		elif (kind.begins_with("lanka_house_") or kind.begins_with("wl_")) and lv.plan.d.sky.get("time", "day") in ["night", "dusk"]:
 			m.set_instance_shader_parameter("lit", 0.55 + 0.45 * absf(sin(n.position.x * 7.0 + n.position.z * 3.0)))
 		for i in m.mesh.get_surface_count():
 			m.set_surface_override_material(i, _stone(lv, m.mesh.surface_get_material(i), KINDS.get(kind, SCANS.get(kind, {}))))

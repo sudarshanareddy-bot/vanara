@@ -1,0 +1,20 @@
+{
+	"about": "The Serpent Towers",
+	"cast": {"lakshmana": [{"when": ["done:t4"], "at": [-0.8, -21.2], "yaw": 236}]},
+	"talks": [
+		{
+			"id": "nights",
+			"who": "lakshmana",
+			"when": ["done:t4", "!said:nights"],
+			"lines": [
+				["lakshmana", "How long did I sleep?"],
+				["angada", "Two nights."],
+				["lakshmana", "Were you here the whole time?"],
+				["angada", "No. I had nothing to do, so I came by now and then."],
+				["lakshmana", "You're a bad liar."],
+				["angada", "Yes. I've given it up."]
+			]
+		}
+	],
+	"earned": [{"card": "garuda", "when": ["done:arrive"]}]
+}

@@ -17,7 +17,7 @@
 			"do": {"tara": {"from": [1.2, 0, -7.8], "face": "vali", "clip": "Talk_2", "blend": 0, "eyes": "vali"}, "angada": {"from": [-1.6, 0, -6.6]}, "vali": {"from": [0.35, 0, -9.7], "face": "tara"}}},
 		{"secs": 4.2, "from": [2.35, 1.5, -7.3], "to": [2.2, 1.5, -7.4], "at": [0.3, 1.6, -9.6], "fov": 34, "speaker": "vali", "says": ["Vali", "He shut me in a cave and left me there to die, Tara."],
 			"do": {"vali": {"clip": "Hall_Stubborn", "blend": 0}}},
-		{"secs": 4.4, "from": [-1.7, 1.5, -8.3], "to": [-1.6, 1.5, -8.35], "at": [0.6, 1.5, -9.0], "fov": 40, "heads": ["tara", "vali"], "speaker": "tara", "says": ["Tara", "He thought you were dead already. You never let him finish."],
+		{"secs": 4.4, "from": [-0.55, 1.75, -11.1], "to": [-0.45, 1.72, -10.95], "at": [0.85, 1.42, -8.45], "fov": 36, "heads": ["tara"], "speaker": "tara", "says": ["Tara", "He thought you were dead already. You never let him finish."],
 			"do": {"tara": {"from": [1.0, 0, -8.45], "clip": "Talk_3", "blend": 0.0}, "vali": {"clip": "Idle", "blend": 0}, "angada": {"from": [-2.4, 0, -5.2]}},
 			"cues": [[2.6, "vali", {"clip": "Bow_Head"}]]},
 		{"secs": 6.8, "from": [1.9, 1.35, -12.0], "to": [1.75, 1.35, -11.8], "at": [0.1, 1.55, -9.4], "fov": 36, "speaker": "vali",

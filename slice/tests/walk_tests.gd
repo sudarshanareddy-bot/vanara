@@ -816,8 +816,14 @@ func _one_scene(what: Dictionary, name_: String, each: int, first_: int, draw: b
 	var due := {}
 	var tries := 0
 	RenderingServer.render_loop_enabled = not draw # between two pictures nothing is drawn: that is most of the time
-	while not ended[0] and tries < 60 * 240:
+	var last_ := 999 # last=<n>: no further than this picture; drawn: sparks and dust too, which need every frame drawn
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("last="):
+			last_ = int(a.substr(5))
+	while not ended[0] and tries < 60 * 240 and s._i <= last_:
 		tries += 1
+		if "drawn" in OS.get_cmdline_user_args():
+			RenderingServer.render_loop_enabled = draw and s._i >= first_
 		await t.get_tree().process_frame
 		if ended[0] or not is_instance_valid(s) or s._ending >= 0.0 or not draw or s._i < first_:
 			continue
@@ -842,6 +848,8 @@ func _one_scene(what: Dictionary, name_: String, each: int, first_: int, draw: b
 				_small(true)
 				RenderingServer.render_loop_enabled = false
 	RenderingServer.render_loop_enabled = true
+	if not ended[0] and s._i > last_:
+		s.stop()
 	t._check(ended[0], "%s: the scene comes to its end" % lv.plan.id)
 	t._check(h.input_enabled and not h.mounted and h.visible, "%s: and he is on his own feet again" % lv.plan.id)
 
