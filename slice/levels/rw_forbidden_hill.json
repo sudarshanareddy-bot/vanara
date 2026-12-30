@@ -2624,6 +2624,13 @@
    "id": "curse",
    "until": [
     "camp:boss"
+   ],
+   "free": [
+    [
+     1,
+     -4,
+     15
+    ]
    ]
   },
   {
@@ -3202,11 +3209,48 @@
  ],
  "tasks": [
   {
+   "type": "fight",
+   "id": "foot",
+   "title": "The Foot of the Hill",
+   "goal": "Fight off the torch-bearers",
+   "area": [
+    2,
+    2,
+    14
+   ],
+   "main": true,
+   "awake": 4.5,
+   "guards": [
+    {
+     "kind": "warrior",
+     "at": [
+      5,
+      12
+     ]
+    },
+    {
+     "kind": "scout",
+     "at": [
+      -2,
+      13
+     ]
+    },
+    {
+     "kind": "warrior",
+     "at": [
+      8,
+      15
+     ]
+    }
+   ]
+  },
+  {
    "type": "talk",
    "id": "meet",
    "title": "The Border Stone",
    "goal": "Talk to Queen Tara",
    "say": "border",
+   "after": "foot",
    "area": [
     2.4,
     1.2,
@@ -3224,6 +3268,7 @@
     32,
     20
    ],
+   "after": "foot",
    "main": true,
    "kind": "scout",
    "at": [

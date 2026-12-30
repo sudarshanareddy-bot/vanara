@@ -31,7 +31,8 @@ func begin() -> void:
 	var b := lv.ground(d.to) + Vector3(0, 0.1, 0)
 	var way := ((b - a) * Vector3(1, 0, 1)).normalized()
 	var side := way.cross(Vector3.UP)
-	var at := func(k: float) -> Vector3: return a.lerp(b, k) + Vector3(0, sin(k * PI) * 1.6 + sin(k * 9.0) * 0.25, 0) + side * sin(k * 4.0) * 0.7
+	# at both ends its back lies level with the earth, and rises gently, so that he walks onto it (it was a wall that held him)
+	var at := func(k: float) -> Vector3: return a.lerp(b, k) + Vector3(0, pow(sin(k * PI), 2.0) * 0.8 + sin(k * 9.0) * 0.1 * sin(k * PI) - 0.62 * maxf(0.0, 1.0 - minf(k, 1.0 - k) * 3.0), 0) + side * sin(k * 4.0) * 0.7
 	for i in COUNT:
 		var p: Vector3 = at.call(float(i) / COUNT)
 		var q: Vector3 = at.call(float(i + 1) / COUNT)
