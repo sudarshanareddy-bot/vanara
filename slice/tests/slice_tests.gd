@@ -147,6 +147,10 @@ func _ready() -> void:
 	if "part=golden" in only: # chapter 6, the small sun: level=test_small_sun and the levels rw_c2_25 to rw_c2_27
 		await load("res://slice/tests/golden_tests.gd").new().run(self, lv)
 		return
+	if "part=fires" in only: # with level=test_fires
+		await main._begin()
+		await load("res://slice/tests/fires_tests.gd").new().run(self, lv)
+		return
 	if "part=twin" in only:
 		await main._begin()
 		await load("res://slice/tests/twin_tests.gd").new().run(self, main.level)

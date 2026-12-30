@@ -50,7 +50,7 @@ var _asked := "" ## what the game last asked him to play
 var wakeful := false ## one whose steps are felt even when nobody sees him
 var dozing := false
 var bare: bool: ## a person: no fur, no tail
-	get: return LOOKS[look].get("bare", false)
+	get: return LOOKS.get(look, {}).get("bare", false)
 var _path: Array = []
 var _t := 0.0
 var _gone := Callable()
