@@ -2,6 +2,14 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
+## Not in a build yet, 30 December: Ravana's Court (branch `claude/project-thread-ncqqy8`)
+Chapter 9's first level, made from nothing: `tools/levels/rework/ravanas_court.py`, played as `rw_ravanas_court`.
+- THE HALL (`theatre/ravanas_hall.gd`): the one throne hall of the game, for scenes and to walk through (`extras/throne_hall.gd`), by night and by day.
+- THE STREET (`extras/gatekeepers.gd`): an envoy between guards; three captains, a wrong word costs ground, never a dead end.
+- THE FOOT (`tasks/foot.gd`, `still`): he wins by doing nothing; striking is the temptation.
+- THE ROOFS (`extras/roofs.gd`): roofs, ledges, hanging lamps that sink, archers in windows, flowers and pavilions; who falls stands on the last roof again. THE BELLS (`extras/alarm_bell.gd`): the rope's peg, and the bell on whoever stands beneath.
+- My choices: the captains' order, the three bells, the clay army on the palace roof, where the fights are.
+
 ## Not in a build yet, 30 December: old mistakes mended (branch `claude/project-thread-308zk7`)
 Reddy, 30 Dec: clipping and floating are to be looked after everywhere in the game; in "protect" tasks the others must not stand and watch; the funeral and Hanuman's kneeling must be dignified.
 - FEET (`drawn.gd`, `anim/soles.gd`): everybody's soles stand on what is really drawn: stairs, roofs, boulders, slopes; the hips sink with the lower foot. Only the picture changes, never where he stands for the game.

@@ -1163,9 +1163,9 @@
 					"cues": [
 						[1.4, "plate", {"show": false}],
 						[1.4, "food", {"show": true, "in_hands": ["angada", "L", 0.02, 0.03, 0.05]}],
-						[1.4, "angada", {"hands": {"L": ["angada", 0.12, 0.95, 0.45]}}],
-						[2.8, "angada", {"hands": {"L": ["angada", 0.12, 0.95, 0.45], "R": ["angada", -0.02, 1.0, 0.42]}}],
-						[4.2, "angada", {"hands": {"L": ["angada", 0.12, 0.95, 0.45], "R": ["angada", -0.04, 1.32, 0.3]}}]
+						[1.4, "angada", {"hands": {"L": ["angada", 0.13, 0.58, 0.36]}}],
+						[2.8, "angada", {"hands": {"L": ["angada", 0.13, 0.58, 0.36], "R": ["angada", -0.03, 0.66, 0.36]}}],
+						[4.2, "angada", {"hands": {"L": ["angada", 0.13, 0.58, 0.36], "R": ["angada", -0.04, 1.32, 0.3]}}]
 					],
 					"secs": 6.0
 				},
@@ -1183,7 +1183,7 @@
 					"from": [0.4, 1.1, 1.9],
 					"at": [2.2, 1.0, 0.2],
 					"fov": 40,
-					"do": {"food": {"show": true, "in_hands": ["angada", "L", 0.02, 0.03, 0.05]}, "angada": {"hands": {"L": ["angada", 0.12, 0.95, 0.45]}}},
+					"do": {"food": {"show": true, "in_hands": ["angada", "L", 0.02, 0.03, 0.05]}, "angada": {"hands": {"L": ["angada", 0.13, 0.58, 0.36]}}},
 					"says": ["Angada", "There's too much salt in it."],
 					"speaker": "angada",
 					"secs": 3.7
@@ -1207,8 +1207,8 @@
 					"secs": 3.3
 				},
 				{
-					"from": [5.2, 1.5, -2.2],
-					"at": [3.0, 1.4, -0.4],
+					"from": [2.7, 1.45, 1.5],
+					"at": [3.65, 1.42, -0.9],
 					"fov": 34,
 					"do": {"sugriva": {"face": [1.9, 0.6]}},
 					"says": ["Sugriva", "Your father asked me to make sure you eat. He didn't ask the cook."],
@@ -1220,18 +1220,18 @@
 					"at": [2.1, 0.9, 0.3],
 					"fov": 36,
 					"do": {"angada": {"eyes": [1.6, 0.8, 0.0]}},
-					"cues": [[2.4, "angada", {"go": [1.25, 0, 1.0], "over": 1.0}]],
+					"cues": [[2.4, "angada", {"go": [1.57, 0, 1.12], "over": 1.0}]],
 					"secs": 4.6
 				},
 				{
-					"from": [-2.3, 1.4, -0.4],
-					"at": [2.1, 1.0, 0.2],
+					"from": [-1.9, 1.3, 1.9],
+					"at": [1.8, 0.85, 0.5],
 					"fov": 40,
 					"do": {
-						"angada": {"from": [1.25, 0, 1.0], "eyes": "sugriva"},
+						"angada": {"from": [1.57, 0, 1.12], "eyes": "sugriva"},
 						"sugriva": {
 							"from": [3.0, 0, -0.5],
-							"go": [2.45, 0, 0.0],
+							"go": [1.93, 0, -0.02],
 							"over": 1.6,
 							"steps": true,
 							"clip": "Walk",
@@ -1239,7 +1239,7 @@
 							"face": [0, 0]
 						}
 					},
-					"to": [-2.7, 1.5, -0.7],
+					"to": [-2.4, 1.45, 2.3],
 					"says": ["Angada", "Sit down, uncle."],
 					"speaker": "angada",
 					"secs": 8.0
