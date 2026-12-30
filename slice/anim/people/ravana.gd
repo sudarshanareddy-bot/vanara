@@ -12,11 +12,11 @@ static func clips() -> Dictionary:
 		"rh": [-0.38, -0.56, 0.12], "re": [-0.8, 0.0, -0.6], "lh": [0.30, -0.36, 0.13], "le": [1.0, 0.0, -0.5], "op": [0.35, 0.0],
 		"rf": [-0.15, 0.03, -20], "lf": [0.17, 0.05, 24]}
 	var ready := B.over(stand, {"hip": [0.0, -0.09, 0.0], "hr": [-14, 4, 0], "cr": [-12, 4, 0], "look": [0, -2], "rh": [-0.42, -0.22, 0.30], "lh": [0.34, -0.10, 0.42], "op": [0.0, 0.3], "lf": [0.20, 0.18, 16], "rf": [-0.20, -0.16, -34]})
-	var c: Dictionary = B.common({"stand": stand, "ready": ready, "heavy": 0.5, "wait": 7.6, "guard": 2.8,
+	var c: Dictionary = B.boss({"stand": stand, "ready": ready, "heavy": 0.5, "wait": 7.6, "guard": 2.8,
 		"wait_moves": [[2.6, {"look": [-10, -6], "cr": [1, -5, 0]}], [5.0, {"look": [9, -3], "cr": [6, -4, 0]}]],
 		"walk": {"pace": 1.15, "round": 1.24, "carry": 0.62, "wide": 0.10, "out": 14.0, "lift": 0.09, "low": 0.03, "bob": 0.018, "roll": 0.028, "twist": 8.0, "chest": 9.0, "tilt": 2.0, "lean": 0.0, "bend": -5.0, "nod": -4.0, "sway": [0.12, 0.05, 0.05]},
 		"run": {"pace": 3.6, "round": 0.84, "lean": 10.0}})
-	for n in ["Boss_Reel", "OverhandThrow", "Dizzy"]:
+	for n in ["OverhandThrow", "Dizzy"]:
 		c.erase(n)
 	c["Idle_1"] = B.little(stand, 5.2, [ # he looks over all of them, slowly, from one end to the other
 		[1.3, {"hr": [12, -2, 0], "cr": [16, -6, 0], "look": [26, -4]}],

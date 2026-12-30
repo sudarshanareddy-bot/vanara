@@ -19,7 +19,7 @@ const DOWN := ["Sit", "Bench", "Knee", "Feet", "Hug", "Wounded", "Give", "Take",
 ## People of the crowd share a few ways of moving; "_2" is the same with left and right changed, so that neighbours are no doubles.
 const SETS := {"rama_king": "rama", "citizen1": "young", "citizen2": "young_2", "citizen3": "young", "scout": "young_2", "messenger": "young", "hillman1": "young", "hillman2": "young_2", "honey": "young_2",
 	"worker1": "young", "worker2": "young_2", "worker3": "young", "woman1": "woman", "woman2": "woman_2", "woman3": "woman", "maid1": "woman_2", "maid2": "woman", "mother": "woman_2",
-	"hermit": "elder", "pilgrim": "elder", "soldier": "guard"}
+	"child_human": "child", "hermit": "elder", "pilgrim": "elder", "soldier": "guard"}
 const DIR := "res://slice/assets/anim/manners/"
 const PEOPLE := "res://slice/anim/people/"
 
