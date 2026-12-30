@@ -7,7 +7,7 @@ var _scene: SliceScene
 
 
 func first() -> Dictionary:
-	return {"cast": {}, "shots": [], "at": null, "turn": 0.0, "gives": "", "back": []}
+	return {"cast": {}, "shots": [], "at": null, "turn": 0.0, "gives": "", "to": 0, "back": []}
 
 
 func tick(_dt: float) -> bool:
@@ -26,6 +26,8 @@ func tick(_dt: float) -> bool:
 			_scene = null
 			if d.gives != "": # a god's power, given in this scene
 				lv.gifts.grant(d.gives)
+				if int(d.to) > 0: # so far it has grown with it
+					lv.gifts.grow(d.gives, int(d.to))
 			_finish())
 		var what := d.duplicate()
 		if what.at == null:

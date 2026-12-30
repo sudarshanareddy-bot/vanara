@@ -88,7 +88,7 @@ func _floating(t) -> void:
 		for q in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1), Vector2.ZERO]:
 			var p := b.world(b.h * q * 0.95, b.y0)
 			gap = maxf(gap, b.y0 - w.height(p.x, p.z))
-		if gap < 0.06 or w.boxes.any(func(o): return o != b and o.y1 > b.y0 - 0.1 and o.y0 < b.y0 and o.local(Vector3(b.c.x, 0, b.c.y)).abs().x < o.h.x + b.h.x and o.local(Vector3(b.c.x, 0, b.c.y)).abs().y < o.h.y + b.h.y):
+		if gap < 0.06 or w.boxes.any(func(o): return o != b and o.y1 > b.y0 - 0.5 and o.y0 < b.y0 and o.local(Vector3(b.c.x, 0, b.c.y)).abs().x < o.h.x + b.h.x and o.local(Vector3(b.c.x, 0, b.c.y)).abs().y < o.h.y + b.h.y):
 			continue
 		n += 1
 		if n <= 12:

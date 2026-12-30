@@ -68,3 +68,75 @@ def cave():
         shot(4.4, [0.9, 1.15, 1.0], [-0.3, 1.0, -1.75], fov=32, speaker="rama", says=(R, "He came here because he is in pain."), do={"rama": {"clip": "Sit_Talk", "eyes": "lakshmana"}}),
         shot(7.6, [3.4, 1.9, 5.2], [-0.8, 1.0, -0.4], to=[3.9, 2.1, 6.4], fov=44, speaker="rama", says=(R, "Give me one of those blankets, and take one yourself."), do={"rama": {"clip": "Sit_Talk"}, "lakshmana": {"go": [-0.2, 0, 0.9], "over": 4.0, "steps": True, "clip": "Walk", "then": "Idle"}}, cues=[[4.0, "says", R, "You have not slept for three nights."]]),
     ]
+
+
+def mace_roof():
+    """On the terrace beside the bell tower. The tower stands 6 m off, at +x and a little to +z."""
+    A = "Angada"
+    cast = {"angada": {"look": "runner", "at": [0, 0], "face": [6, 5], "holds": "mace", "clip": "Mace_Low"}}
+    tower = [6.0, 14.0, 5.0]
+    return cast, [
+        shot(4.4, [-3.4, 1.0, -3.8], [3.4, 6.5, 3.4], to=[-3.0, 0.9, -3.3], fov=58, do={"angada": {"clip": "Mace_Low"}}, fx=[[1.4, "strike", tower, 0.9], [1.4, "flash", [0, 0, 0], 0.4], [1.5, "sound:bell", -6.0, 0.72]]),
+        shot(3.2, [1.7, 1.45, 2.6], [0, 1.6, 0], fov=36, do={"angada": {"clip": "Hear_1", "eyes": tower}}, fx=[[1.7, "flash", [0, 0, 0], 0.3], [1.8, "sound:bell", -9.0, 0.80]]),
+        shot(5.0, [2.4, 1.0, 3.3], [0, 1.6, 0], fov=42, asks=["s_gift", "Lift up the mace"], do={"angada": {"clip": "Mace_Low"}}),
+        shot(5.4, [2.7, 0.6, 3.7], [0, 2.1, 0], to=[2.2, 0.6, 3.1], fov=46, do={"angada": {"clip": "Charge_Held", "blend": 0.5}}, fx=[[1.0, "strike", ["angada", -0.35, 2.7, 0.0], 1.0], [1.0, "flash", [0, 0, 0], 0.6], [1.05, "held_bolt", "angada"], [1.2, "sound:bell", -8.0, 0.72]]),
+        shot(5.6, [-1.2, 1.9, 1.9], [-0.25, 2.1, 0], to=[-1.0, 1.95, 1.7], fov=34, says=("Indra", "It will stay with you now, until you step into the water."), do={"angada": {"clip": "Charge_Held"}}),
+        shot(4.6, [-3.0, 2.6, -4.6], [0.5, 1.2, 5], to=[-2.7, 2.5, -4.1], fov=48, says=("Chapala", "It's still in there. Angada, please don't touch anybody."), do={"angada": {"clip": "Charge_Held"}}),
+    ]
+
+
+def gate_falls():
+    """In the gate house, beside the bronze heart (0, 0, 0). The iron gate stands at (26, 0, 3) and looks to -z."""
+    cast = {"angada": {"look": "runner", "at": [0.2, -1.7], "face": [0, 0], "holds": "mace", "clip": "Charge_Held"}}
+    return cast, [
+        shot(3.4, [1.9, 0.9, -3.4], [0.1, 1.9, -1.0], to=[1.7, 0.9, -3.0], fov=44, speaker="angada", says=("Angada", "Grandfather! Now!"), do={"angada": {"clip": "Charge_Held"}}, fx=[[0.0, "held_bolt", "angada"], [2.6, "bolt_out"], [2.6, "flash", [0, 0, 0], 0.7], [2.7, "sound:slam", -2.0, 0.4]]),
+        shot(3.6, [19.0, -1.0, -24.0], [26.5, 8.0, 3.0], to=[20.0, -1.0, -21.5], fov=60, sky=["evening", "thunder", 0.5], fx=[[0.2, "strike", [22.0, 14.0, 3.0], 1.0], [0.8, "strike", [31.0, 14.0, 3.0], 1.0], [0.2, "flash", [0, 0, 0], 0.6]]),
+        shot(5.2, [13.5, 4.5, -15.0], [27.0, 1.5, 1.0], to=[13.0, 5.5, -17.5], fov=58),
+        shot(4.6, [-22.0, 13.0, -60.0], [6.5, 14.5, -47.0], to=[-20.0, 13.4, -60.5], fov=50, fx=[[0.2, "sound:bell", -3.0, 0.72], [0.9, "sound:bell", -4.0, 0.84], [1.6, "sound:bell", -3.0, 0.72], [2.3, "sound:bell", -5.0, 0.96], [3.0, "sound:bell", -4.0, 0.84]]),
+    ]
+
+
+def dam(t):
+    """The old dam at night. The gap is at (0, 0), the top of the dam lies t above the middle. Angada stands on the bank side (-x),
+    Sugriva beyond the hanging stone (+x). Neither sees the other before the lightning."""
+    A, U = "Angada", "Sugriva"
+    near, far = [-4.1, t, 0], [4.1, t, 0]
+    low, top = t - 1.55, t + 0.75
+    cast = {
+        "angada": {"look": "runner", "at": near, "face": [6, 0], "clip": "Idle"},
+        "sugriva": {"at": far, "face": [-6, 0], "clip": "Haul_Hold", "tint": "8f8a80"},
+        "stone": {"look": "thing:dam_stone", "at": [0, t + 0.10, 0], "face": [0, 10]},
+    }
+    hold = {"angada": {"clip": "Haul_Hold"}, "sugriva": {"clip": "Haul_Hold"}}
+    both = {"angada": {"clip": "Haul"}, "sugriva": {"clip": "Haul"}}
+    gone = {"sugriva": {"show": False}}
+
+    def lift(a, b, secs=1.2, at=0.3):
+        return [[at, "stone", {"from": [0, a, 0], "go": [0, b, 0], "over": secs}]]
+    sit_a, sit_u = [-1.6, t, -0.62], [1.5, t, -0.62]
+    bench = {"angada": {"from": sit_a, "face": [-1.6, -20], "clip": "Bench"}, "sugriva": {"from": sit_u, "face": [1.5, -20], "clip": "Bench"}}
+    return cast, [
+        shot(5.0, [-9.5, t + 2.6, -9.0], [0.5, t + 0.6, 0], to=[-8.6, t + 2.4, -8.2], fov=50, sky=["night", "rain"], do={**gone, "angada": {"from": [-7.6, t, 0.2], "go": near, "over": 3.4, "steps": True, "clip": "Walk", "then": "Idle", "face": [6, 0]}}),
+        shot(5.0, [-6.6, t + 1.7, -2.3], [0, t + 1.5, 0], fov=46, asks=["s_interact", "Pull on the rope"], do={**gone, "angada": {"from": near, "face": [6, 0], "clip": "Haul_Hold"}}),
+        shot(3.4, [-6.2, t + 1.5, -2.6], [-1.6, t + 1.5, 0], to=[-6.0, t + 1.5, -2.5], fov=46, speaker="angada", says=(A, "Too heavy."), do={**gone, "angada": {"clip": "Haul_Slip"}}, cues=[[0.5, "stone", {"from": [0, t + 0.10, 0], "go": [0, t + 0.24, 0], "over": 0.7}], [1.45, "stone", {"from": [0, t + 0.24, 0], "go": [0, t + 0.10, 0], "over": 0.25}]], fx=[[1.6, "sound:slam", -9.0, 0.5]]),
+        shot(4.2, [-4.9, t + 1.75, -1.5], [0.2, t + 2.3, 0], to=[-4.7, t + 1.75, -1.4], fov=42, do=hold, cues=[[1.5, "stone", {"from": [0, t + 0.10, 0], "go": [0, t + 0.42, 0], "over": 1.1}], [2.6, "stone", {"from": [0, t + 0.42, 0], "go": [0, t + 0.30, 0], "over": 0.5}], [1.3, "sugriva", {"clip": "Haul"}]]),
+        shot(4.0, [-2.3, t + 1.65, -1.9], [-4.1, t + 1.55, 0], fov=38, speaker="angada", says=(A, "Is somebody there?"), do=hold),
+        shot(5.0, [-7.0, t + 2.0, -3.4], [0, t + 1.7, 0], fov=46, asks=["s_interact", "Pull with the other"], do=hold),
+        shot(2.8, [-7.0, t + 2.0, -3.4], [0, t + 1.7, 0], to=[-6.4, t + 2.0, -3.6], fov=46, do=both, cues=lift(t + 0.30, t + 0.62)),
+        shot(5.0, [-3.0, t + 0.8, -6.4], [0, t + 1.8, 0], fov=50, asks=["s_interact", "Pull"], do=hold),
+        shot(2.8, [-3.0, t + 0.8, -6.4], [0, t + 1.8, 0], to=[-2.6, t + 0.8, -6.4], fov=50, do=both, cues=lift(t + 0.62, t + 0.95)),
+        shot(5.0, [-5.4, t + 2.2, 2.6], [0.2, t + 1.6, 0], fov=46, asks=["s_interact", "Once more"], do=hold),
+        shot(4.6, [-1.8, t + 0.5, -5.6], [0, t + 0.6, 0], to=[-1.5, t + 0.5, -5.2], fov=52, do=both, cues=[*lift(t + 0.95, t + 1.15), [1.9, "stone", {"from": [0, t + 1.15, 0], "go": [0, low, 0], "over": 1.3}]], fx=[[3.2, "sound:slam", 0.0, 0.38], [3.2, "quake", [0, t, 0], 0.5]]),
+        shot(4.6, [-5.6, t + 1.75, 1.3], [4.1, t + 1.5, 0], to=[-5.4, t + 1.75, 1.2], fov=30, do={"stone": {"from": [0, low, 0]}, "angada": {"from": near, "face": [6, 0], "clip": "Idle"}, "sugriva": {"from": far, "face": [-6, 0], "clip": "Idle"}}, fx=[[0.9, "strike", [16.0, t + 9.0, 16.0], 1.0], [0.9, "flash", [0, t, 0], 0.7], [1.7, "flash", [0, t, 0], 0.35]], speaker="angada", says=(A, "It's you.")),
+        shot(6.2, [2.2, t + 1.6, -1.6], [4.1, t + 1.6, 0], to=[2.4, t + 1.6, -1.5], fov=36, speaker="sugriva", says=(U, "It's always been this stone that comes loose. I told him it was too small."), do={"sugriva": {"clip": "Talk_1"}}),
+        shot(4.6, [-2.3, t + 1.6, -1.6], [-4.1, t + 1.6, 0], fov=36, speaker="angada", says=(A, "Do they know in the palace that you're out here?")),
+        shot(6.2, [2.4, t + 1.55, -1.5], [4.1, t + 1.6, 0], to=[2.6, t + 1.55, -1.4], fov=34, speaker="sugriva", says=(U, "They think I'm in bed. A king isn't supposed to stand in the river at night."), do={"sugriva": {"clip": "Talk_2"}}),
+        shot(5.4, [-1.0, t + 1.3, -7.2], [0, t + 0.6, 0], to=[-0.6, t + 1.3, -6.6], fov=42, do=bench),
+        shot(6.0, [0.1, t + 1.0, -2.7], [1.5, t + 0.75, -0.4], fov=36, speaker="sugriva", says=(U, "Your father and I built this. I was about your age."), do={"sugriva": {"clip": "Bench_Talk"}}),
+        shot(7.4, [3.9, t + 0.95, -2.8], [0.2, t + 0.65, -0.5], to=[3.5, t + 0.95, -2.9], fov=38, speaker="sugriva", says=(U, "He carried the stones, and I told him where to put them. He used to say it was the other way round.")),
+        shot(4.4, [-0.4, t + 0.9, -2.4], [-1.6, t + 0.75, -0.4], to=[-0.6, t + 0.9, -2.2], fov=30, do={"angada": {"clip": "Bench"}}),
+        shot(4.0, [0.2, t + 0.95, -2.5], [1.5, t + 0.75, -0.4], fov=34, speaker="sugriva", says=(U, "Have you eaten today?"), do={"sugriva": {"clip": "Bench"}}),
+        shot(4.2, [-6.4, t + 1.5, -2.6], [-1.6, t + 0.9, -0.2], fov=40, speaker="angada", says=(A, "I'm going home."), do={"angada": {"clip": "Bench_Up"}}, cues=[[2.0, "angada", {"from": [-1.9, t, -0.1], "go": [-4.4, t, 0], "over": 2.0, "steps": True, "clip": "Walk", "then": "Idle"}]]),
+        shot(5.4, [-6.7, t + 1.55, -1.1], [-4.4, t + 1.55, 0], fov=36, speaker="angada", says=(A, "You should tie that rope twice. It'll slip."), do={"angada": {"from": [-4.4, t, 0], "face": [-20, 0], "clip": "Idle"}}),
+        shot(6.4, [-8.6, t + 2.6, -6.4], [0.6, t + 0.5, 0], to=[-9.2, t + 2.9, -7.0], fov=44, do={"angada": {"from": [-4.4, t, 0], "face": [-20, 0], "go": [-9.5, t, 0.3], "over": 4.2, "steps": True, "clip": "Walk"}, "sugriva": {"from": [1.9, t, 0.1], "face": [0, 0], "clip": "Kneel"}}),
+    ]

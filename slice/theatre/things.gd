@@ -25,7 +25,32 @@ static func make(kind: String) -> Node3D:
 		"bones": _bones(n)
 		"sala": _sala(n)
 		"watch_tree": _watch_tree(n)
+		"dam_stone": _dam_stone(n)
 	return n
+
+
+## The block that is missing in the old dam, a rope tied crosswise round it. Its foot is at 0.
+static func _dam_stone(n: Node3D) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	SliceBronze.block(st, Vector3(0, 0.78, 0), Vector3(1.48, 0.77, 1.05), 0.0, 0.85, 0.07)
+	var m := MeshInstance3D.new()
+	m.mesh = st.commit()
+	var grey := StandardMaterial3D.new()
+	grey.albedo_color = Color(0.40, 0.37, 0.33)
+	grey.roughness = 0.8
+	grey.vertex_color_use_as_albedo = true
+	m.material_override = grey
+	n.add_child(m)
+	var hemp := _mat(Color(0.42, 0.33, 0.21), 0.95)
+	for q in [[Vector3(0, 0.78, 0), Vector3(3.04, 1.62, 0.07)], [Vector3(0, 0.78, 0), Vector3(0.07, 1.62, 2.18)]]:
+		var b := BoxMesh.new()
+		b.size = q[1]
+		var r := MeshInstance3D.new()
+		r.mesh = b
+		r.material_override = hemp
+		r.position = q[0]
+		n.add_child(r)
 
 
 static func _mat(c: Color, rough := 0.85, metal := 0.0) -> StandardMaterial3D:

@@ -57,7 +57,7 @@ canopy(-14, 95, 2.0)
 d["limits"] = [{"at": [0, 66], "half": [26, 86], "off": ["climb", "trees"], "why": "The old stones are covered in wet slime"}]
 d["extras"] = [
     {"do": "fort_ground", "id": "ground", "bank": 1.0,
-     "floors": [[-54, -16, 50, 175, -2.7, 5], [-9, -42, 9, -15, 2.6, 6], [-X, -14, X, E + 4, Y], [2, 82, X, 100, UP, 0.5]],
+     "floors": [[-54, -16, 50, 175, -2.7, 5], [-9, -42, 9, -15, 2.6, 6], [9, -42, 20, -17, 1.6, 4], [-X, -14, X, E + 4, Y], [2, 82, X, 100, UP, 0.5]],
      
      "slabs": [[-X + 0.6, -13.6, X - 0.6, 81], [-X + 0.6, 81, 1.4, 101.6], [2.4, 82.4, X - 0.6, 99.6], [-X + 0.6, 102, X - 0.6, E + 3]],
      "fronts": [[-X, -14, -X, E + 4, -3.4, Y], [X, -14, X, E + 4, -3.4, Y], [2, 82, 2, 100, Y - 0.4, UP], [X, 82, X, 100, Y - 0.4, UP], [2, 100, X, 100, Y - 0.4, UP], [2, 82, X, 82, Y - 0.4, UP], [-X, -14, -4, -14, -3.4, Y], [4, -14, X, -14, -3.4, Y]],
@@ -81,9 +81,19 @@ d["extras"] = [
           carts=[{"id": "q", "way": [[-13.6, 116], [15.6, 116]], "stops": [2.6, 27.0], "start": 15.0, "y": Y}],
           pillars=[{"id": "er1", "at": [13.4, 122], "in": "er", "stay": 45}, {"id": "el1", "at": [-11, 121], "in": "el", "stay": 45}],
           hearts=[{"id": "he", "at": [6, 139], "stay": 45}], signs=[6, 135.0, 180, Y + 8.4]),
-    {"do": "bells", "id": "bells", "at": [13, 92], "ys": [4.6, 9.6, 14.6], "top": 21.0, "until": ["extra:fd"], "ring": ["extra:fe"], "board": [6, 95]},
-    {"do": "iron_gate", "id": "iron", "at": [32.5, 142], "yaw": 180, "wide": 28, "tall": 14, "behind": 7, "long": 42, "after": ["extra:fe"]},
+    {"do": "bells", "id": "bells", "at": [13, 92], "ys": [5.3, 10.6, 15.9], "top": 21.0, "until": ["done:roof"], "ring": ["extra:fe"], "board": [6, 95]},
+    {"do": "iron_gate", "id": "iron", "at": [32.5, 142], "yaw": 180, "wide": 28, "tall": 14, "behind": 7, "long": 42, "after": ["extra:fe"], "holds": 3.5},
 ]
+d["extras"] += [
+    {"do": "old_dam", "id": "dam", "at": [24, -21], "from": 17, "to": 50, "crown": 1.6, "bed": -2.7},
+    {"do": "twin_grows", "id": "grows", "god": "indra", "name": "INDRA", "steps": [
+        {"when": ["extra:fa"], "to": 2, "title": "It goes where the water goes", "says": "The lightning now runs through water, to everybody who is standing in it, friend or enemy. So look first."}]},
+]
+HINTS = {"fa": {"slow": ["chapala", "There's bronze under that roof, too."]}, "fb": {"slow": ["laghu", "It takes a while until it's all run off again. I've counted."]},
+         "fc": {"slow": ["laghu", "I can hear it running out somewhere."], "lost": ["laghu", "It's all gone out into the river! Now the fish have got it."]},
+         "fd": {"slow": ["chapala", "There's no water anywhere near that one."]}}
+for e in d["extras"]:
+    e.update({"hints": HINTS[e["id"]]} if e["id"] in HINTS else {})
 for i, (z, n) in enumerate(((-32, "The Fort Road"), (-4, "The First Court"), (45.5, "The Pool"), (105, "The Gate House"))):
     d["lamps"].append({"id": ("road", "court", "pool", "gatehouse")[i], "name": n, "at": [(-4, -13, -8, -13)[i], z], "wake": [(-2, -11, -6, -11)[i], z + 0.5]})
 
@@ -103,12 +113,26 @@ steps = [("ga", "fa", "The pillar under the roof", 2, "Light the bronze pillar")
          ("gd", "fd", "The light he carries", 5, "Bring the lightning to the bronze heart"), ("lock", "fe", "The iron gate", 6, "Light the three locks of the iron gate")]
 last = "first"
 for gate, x, title, i, goal in steps:
+    if gate == "gd":
+        L.step("reach", "terrace", "The bell tower", 5, "Go up to the bell tower", after=last, area=[9, 90, 8], entry=[-4, 86], up=4.0)
+        L.talk("winning", "laghu", 5, [("laghu", "Somebody was winning here."), ("angada", "And then they were called to the wall, and nobody came back to finish it."), ("laghu", "Now he's won.")],
+               title="The game on the floor", main=False, place=False, stay=False)
+        cast, shots = S.mace_roof()
+        L.scene("roof", "The light he carries", 5, cast, shots, goal="Stand beside the bell tower", gives="indra", to=3, area=[7, 87, 3.0], entry=[4, 86], after="terrace")
+        d["tasks"][-1]["at"] = [7, 87]
+        last = "roof"
     q = L.step("solve", "s_" + gate, title, i, goal, after=last)
     last = "s_" + gate
     for e in d["extras"]:
         if e["id"] == x:
             e["opens"] = e["opens"] + ["s_" + gate]
 L.last = last
+cast, shots = S.gate_falls()
+L.scene("gate_falls", "Grandfather", 7, cast, shots, goal="The iron gate", area=[6, 139, 12], entry=[6, 134])
+d["tasks"][-1]["at"] = [6, 139]
+cast, shots = S.dam(4.3)
+L.scene("the_dam", "The dam", 7, cast, shots, goal="Go down to the old dam", area=[6, 139, 30], entry=[6, 134], back=[14, -27])
+d["tasks"][-1]["at"] = [24, -21]
 d["camps"] = [{"id": "poolside", "at": [0, 60], "guards": [{"kind": k, "at": p} for k, p in (("warrior", [-7, 60]), ("scout", [4, 65]), ("warrior", [7, 58]), ("warrior", [-3, 65]))]},
               {"id": "yard", "at": [0, 122], "guards": [{"kind": k, "at": p} for k, p in (("brute", [4, 124]), ("warrior", [-6, 124]), ("archer", [9, 118]))]}]
 L.ending("The Drowned Fort", "")

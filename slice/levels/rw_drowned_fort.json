@@ -77,6 +77,107 @@
 			"clear": [[0, 60, 10]]
 		},
 		{
+			"type": "reach",
+			"id": "terrace",
+			"title": "The bell tower",
+			"kicker": "CHAPTER THREE",
+			"goal": "Go up to the bell tower",
+			"area": [9, 90, 8],
+			"entry": [-4, 86],
+			"after": "s_gc",
+			"main": true,
+			"up": 4.0,
+			"clear": [[-8, 90, 6]]
+		},
+		{
+			"type": "talk",
+			"id": "t_winning",
+			"title": "The game on the floor",
+			"kicker": "CHAPTER THREE",
+			"goal": "Speak with Laghu",
+			"area": [-8, 90, 6],
+			"entry": [-8, 90],
+			"after": "terrace",
+			"say": "winning",
+			"clear": [[-8, 90, 6]]
+		},
+		{
+			"type": "scene",
+			"id": "roof",
+			"title": "The light he carries",
+			"kicker": "CHAPTER THREE",
+			"goal": "Stand beside the bell tower",
+			"area": [7, 87, 3.0],
+			"entry": [4, 86],
+			"after": "terrace",
+			"main": true,
+			"cast": {"angada": {"look": "runner", "at": [0, 0], "face": [6, 5], "holds": "mace", "clip": "Mace_Low"}},
+			"shots": [
+				{
+					"secs": 4.4,
+					"from": [-3.4, 1.0, -3.8],
+					"at": [3.4, 6.5, 3.4],
+					"to": [-3.0, 0.9, -3.3],
+					"fov": 58,
+					"do": {"angada": {"clip": "Mace_Low"}},
+					"fx": [[1.4, "strike", [6.0, 14.0, 5.0], 0.9], [1.4, "flash", [0, 0, 0], 0.4], [1.5, "sound:bell", -6.0, 0.72]]
+				},
+				{
+					"secs": 3.2,
+					"from": [1.7, 1.45, 2.6],
+					"at": [0, 1.6, 0],
+					"fov": 36,
+					"do": {"angada": {"clip": "Hear_1", "eyes": [6.0, 14.0, 5.0]}},
+					"fx": [[1.7, "flash", [0, 0, 0], 0.3], [1.8, "sound:bell", -9.0, 0.8]]
+				},
+				{
+					"secs": 5.0,
+					"from": [2.4, 1.0, 3.3],
+					"at": [0, 1.6, 0],
+					"fov": 42,
+					"asks": ["s_gift", "Lift up the mace"],
+					"do": {"angada": {"clip": "Mace_Low"}}
+				},
+				{
+					"secs": 5.4,
+					"from": [2.7, 0.6, 3.7],
+					"at": [0, 2.1, 0],
+					"to": [2.2, 0.6, 3.1],
+					"fov": 46,
+					"do": {"angada": {"clip": "Charge_Held", "blend": 0.5}},
+					"fx": [
+						[1.0, "strike", ["angada", -0.35, 2.7, 0.0], 1.0],
+						[1.0, "flash", [0, 0, 0], 0.6],
+						[1.05, "held_bolt", "angada"],
+						[1.2, "sound:bell", -8.0, 0.72]
+					]
+				},
+				{
+					"secs": 5.6,
+					"from": [-1.2, 1.9, 1.9],
+					"at": [-0.25, 2.1, 0],
+					"to": [-1.0, 1.95, 1.7],
+					"says": ["Indra", "It will stay with you now, until you step into the water."],
+					"fov": 34,
+					"do": {"angada": {"clip": "Charge_Held"}}
+				},
+				{
+					"secs": 4.6,
+					"from": [-3.0, 2.6, -4.6],
+					"at": [0.5, 1.2, 5],
+					"to": [-2.7, 2.5, -4.1],
+					"says": ["Chapala", "It's still in there. Angada, please don't touch anybody."],
+					"fov": 48,
+					"do": {"angada": {"clip": "Charge_Held"}}
+				}
+			],
+			"turn": 0.0,
+			"at": [7, 87],
+			"gives": "indra",
+			"to": 3,
+			"clear": [[-8, 90, 6]]
+		},
+		{
 			"type": "solve",
 			"id": "s_gd",
 			"title": "The light he carries",
@@ -84,7 +185,7 @@
 			"goal": "Bring the lightning to the bronze heart",
 			"area": [-8, 90, 6],
 			"entry": [-8, 90],
-			"after": "s_gc",
+			"after": "roof",
 			"main": true,
 			"clear": [[-8, 90, 6]]
 		},
@@ -99,6 +200,311 @@
 			"after": "s_gd",
 			"main": true,
 			"clear": [[0, 118, 9]]
+		},
+		{
+			"type": "scene",
+			"id": "gate_falls",
+			"title": "Grandfather",
+			"kicker": "CHAPTER THREE",
+			"goal": "The iron gate",
+			"area": [6, 139, 12],
+			"entry": [6, 134],
+			"after": "s_lock",
+			"main": true,
+			"cast": {"angada": {"look": "runner", "at": [0.2, -1.7], "face": [0, 0], "holds": "mace", "clip": "Charge_Held"}},
+			"shots": [
+				{
+					"secs": 3.4,
+					"from": [1.9, 0.9, -3.4],
+					"at": [0.1, 1.9, -1.0],
+					"to": [1.7, 0.9, -3.0],
+					"says": ["Angada", "Grandfather! Now!"],
+					"fov": 44,
+					"speaker": "angada",
+					"do": {"angada": {"clip": "Charge_Held"}},
+					"fx": [[0.0, "held_bolt", "angada"], [2.6, "bolt_out"], [2.6, "flash", [0, 0, 0], 0.7], [2.7, "sound:slam", -2.0, 0.4]]
+				},
+				{
+					"secs": 3.6,
+					"from": [19.0, -1.0, -24.0],
+					"at": [26.5, 8.0, 3.0],
+					"to": [20.0, -1.0, -21.5],
+					"fov": 60,
+					"sky": ["evening", "thunder", 0.5],
+					"fx": [[0.2, "strike", [22.0, 14.0, 3.0], 1.0], [0.8, "strike", [31.0, 14.0, 3.0], 1.0], [0.2, "flash", [0, 0, 0], 0.6]]
+				},
+				{"secs": 5.2, "from": [13.5, 4.5, -15.0], "at": [27.0, 1.5, 1.0], "to": [13.0, 5.5, -17.5], "fov": 58},
+				{
+					"secs": 4.6,
+					"from": [-22.0, 13.0, -60.0],
+					"at": [6.5, 14.5, -47.0],
+					"to": [-20.0, 13.4, -60.5],
+					"fov": 50,
+					"fx": [
+						[0.2, "sound:bell", -3.0, 0.72],
+						[0.9, "sound:bell", -4.0, 0.84],
+						[1.6, "sound:bell", -3.0, 0.72],
+						[2.3, "sound:bell", -5.0, 0.96],
+						[3.0, "sound:bell", -4.0, 0.84]
+					]
+				}
+			],
+			"turn": 0.0,
+			"at": [6, 139],
+			"clear": [[6, 138, 5]]
+		},
+		{
+			"type": "scene",
+			"id": "the_dam",
+			"title": "The dam",
+			"kicker": "CHAPTER THREE",
+			"goal": "Go down to the old dam",
+			"area": [6, 139, 30],
+			"entry": [6, 134],
+			"after": "gate_falls",
+			"main": true,
+			"cast": {
+				"angada": {"look": "runner", "at": [-4.1, 4.3, 0], "face": [6, 0], "clip": "Idle"},
+				"sugriva": {"look": "king", "tint": "8f8a80", "at": [4.1, 4.3, 0], "face": [-6, 0], "clip": "Haul_Hold"},
+				"stone": {"look": "thing:dam_stone", "at": [0, 4.3999999999999995, 0], "face": [0, 10]}
+			},
+			"shots": [
+				{
+					"secs": 5.0,
+					"from": [-9.5, 6.9, -9.0],
+					"at": [0.5, 4.8999999999999995, 0],
+					"to": [-8.6, 6.699999999999999, -8.2],
+					"fov": 50,
+					"sky": ["night", "rain"],
+					"do": {
+						"sugriva": {"show": false},
+						"angada": {"from": [-7.6, 4.3, 0.2], "go": [-4.1, 4.3, 0], "over": 3.4, "steps": true, "clip": "Walk", "then": "Idle", "face": [6, 0]}
+					}
+				},
+				{
+					"secs": 5.0,
+					"from": [-6.6, 6.0, -2.3],
+					"at": [0, 5.8, 0],
+					"fov": 46,
+					"asks": ["s_interact", "Pull on the rope"],
+					"do": {"sugriva": {"show": false}, "angada": {"from": [-4.1, 4.3, 0], "face": [6, 0], "clip": "Haul_Hold"}}
+				},
+				{
+					"secs": 3.4,
+					"from": [-6.2, 5.8, -2.6],
+					"at": [-1.6, 5.8, 0],
+					"to": [-6.0, 5.8, -2.5],
+					"says": ["Angada", "Too heavy."],
+					"fov": 46,
+					"speaker": "angada",
+					"do": {"sugriva": {"show": false}, "angada": {"clip": "Haul_Slip"}},
+					"cues": [
+						[0.5, "stone", {"from": [0, 4.3999999999999995, 0], "go": [0, 4.54, 0], "over": 0.7}],
+						[1.45, "stone", {"from": [0, 4.54, 0], "go": [0, 4.3999999999999995, 0], "over": 0.25}]
+					],
+					"fx": [[1.6, "sound:slam", -9.0, 0.5]]
+				},
+				{
+					"secs": 4.2,
+					"from": [-4.9, 6.05, -1.5],
+					"at": [0.2, 6.6, 0],
+					"to": [-4.7, 6.05, -1.4],
+					"fov": 42,
+					"do": {"angada": {"clip": "Haul_Hold"}, "sugriva": {"clip": "Haul_Hold"}},
+					"cues": [
+						[1.5, "stone", {"from": [0, 4.3999999999999995, 0], "go": [0, 4.72, 0], "over": 1.1}],
+						[2.6, "stone", {"from": [0, 4.72, 0], "go": [0, 4.6, 0], "over": 0.5}],
+						[1.3, "sugriva", {"clip": "Haul"}]
+					]
+				},
+				{
+					"secs": 4.0,
+					"from": [-2.3, 5.949999999999999, -1.9],
+					"at": [-4.1, 5.85, 0],
+					"says": ["Angada", "Is somebody there?"],
+					"fov": 38,
+					"speaker": "angada",
+					"do": {"angada": {"clip": "Haul_Hold"}, "sugriva": {"clip": "Haul_Hold"}}
+				},
+				{
+					"secs": 5.0,
+					"from": [-7.0, 6.3, -3.4],
+					"at": [0, 6.0, 0],
+					"fov": 46,
+					"asks": ["s_interact", "Pull with the other"],
+					"do": {"angada": {"clip": "Haul_Hold"}, "sugriva": {"clip": "Haul_Hold"}}
+				},
+				{
+					"secs": 2.8,
+					"from": [-7.0, 6.3, -3.4],
+					"at": [0, 6.0, 0],
+					"to": [-6.4, 6.3, -3.6],
+					"fov": 46,
+					"do": {"angada": {"clip": "Haul"}, "sugriva": {"clip": "Haul"}},
+					"cues": [[0.3, "stone", {"from": [0, 4.6, 0], "go": [0, 4.92, 0], "over": 1.2}]]
+				},
+				{
+					"secs": 5.0,
+					"from": [-3.0, 5.1, -6.4],
+					"at": [0, 6.1, 0],
+					"fov": 50,
+					"asks": ["s_interact", "Pull"],
+					"do": {"angada": {"clip": "Haul_Hold"}, "sugriva": {"clip": "Haul_Hold"}}
+				},
+				{
+					"secs": 2.8,
+					"from": [-3.0, 5.1, -6.4],
+					"at": [0, 6.1, 0],
+					"to": [-2.6, 5.1, -6.4],
+					"fov": 50,
+					"do": {"angada": {"clip": "Haul"}, "sugriva": {"clip": "Haul"}},
+					"cues": [[0.3, "stone", {"from": [0, 4.92, 0], "go": [0, 5.25, 0], "over": 1.2}]]
+				},
+				{
+					"secs": 5.0,
+					"from": [-5.4, 6.5, 2.6],
+					"at": [0.2, 5.9, 0],
+					"fov": 46,
+					"asks": ["s_interact", "Once more"],
+					"do": {"angada": {"clip": "Haul_Hold"}, "sugriva": {"clip": "Haul_Hold"}}
+				},
+				{
+					"secs": 4.6,
+					"from": [-1.8, 4.8, -5.6],
+					"at": [0, 4.8999999999999995, 0],
+					"to": [-1.5, 4.8, -5.2],
+					"fov": 52,
+					"do": {"angada": {"clip": "Haul"}, "sugriva": {"clip": "Haul"}},
+					"cues": [
+						[0.3, "stone", {"from": [0, 5.25, 0], "go": [0, 5.449999999999999, 0], "over": 1.2}],
+						[1.9, "stone", {"from": [0, 5.449999999999999, 0], "go": [0, 2.75, 0], "over": 1.3}]
+					],
+					"fx": [[3.2, "sound:slam", 0.0, 0.38], [3.2, "quake", [0, 4.3, 0], 0.5]]
+				},
+				{
+					"secs": 4.6,
+					"from": [-5.6, 6.05, 1.3],
+					"at": [4.1, 5.8, 0],
+					"to": [-5.4, 6.05, 1.2],
+					"says": ["Angada", "It's you."],
+					"fov": 30,
+					"do": {
+						"stone": {"from": [0, 2.75, 0]},
+						"angada": {"from": [-4.1, 4.3, 0], "face": [6, 0], "clip": "Idle"},
+						"sugriva": {"from": [4.1, 4.3, 0], "face": [-6, 0], "clip": "Idle"}
+					},
+					"fx": [[0.9, "strike", [16.0, 13.3, 16.0], 1.0], [0.9, "flash", [0, 4.3, 0], 0.7], [1.7, "flash", [0, 4.3, 0], 0.35]],
+					"speaker": "angada"
+				},
+				{
+					"secs": 6.2,
+					"from": [2.2, 5.9, -1.6],
+					"at": [4.1, 5.9, 0],
+					"to": [2.4, 5.9, -1.5],
+					"says": ["Sugriva", "It's always been this stone that comes loose. I told him it was too small."],
+					"fov": 36,
+					"speaker": "sugriva",
+					"do": {"sugriva": {"clip": "Talk_1"}}
+				},
+				{
+					"secs": 4.6,
+					"from": [-2.3, 5.9, -1.6],
+					"at": [-4.1, 5.9, 0],
+					"says": ["Angada", "Do they know in the palace that you're out here?"],
+					"fov": 36,
+					"speaker": "angada"
+				},
+				{
+					"secs": 6.2,
+					"from": [2.4, 5.85, -1.5],
+					"at": [4.1, 5.9, 0],
+					"to": [2.6, 5.85, -1.4],
+					"says": ["Sugriva", "They think I'm in bed. A king isn't supposed to stand in the river at night."],
+					"fov": 34,
+					"speaker": "sugriva",
+					"do": {"sugriva": {"clip": "Talk_2"}}
+				},
+				{
+					"secs": 5.4,
+					"from": [-1.0, 5.6, -7.2],
+					"at": [0, 4.8999999999999995, 0],
+					"to": [-0.6, 5.6, -6.6],
+					"fov": 42,
+					"do": {
+						"angada": {"from": [-1.6, 4.3, -0.62], "face": [-1.6, -20], "clip": "Bench"},
+						"sugriva": {"from": [1.5, 4.3, -0.62], "face": [1.5, -20], "clip": "Bench"}
+					}
+				},
+				{
+					"secs": 6.0,
+					"from": [0.1, 5.3, -2.7],
+					"at": [1.5, 5.05, -0.4],
+					"says": ["Sugriva", "Your father and I built this. I was about your age."],
+					"fov": 36,
+					"speaker": "sugriva",
+					"do": {"sugriva": {"clip": "Bench_Talk"}}
+				},
+				{
+					"secs": 7.4,
+					"from": [3.9, 5.25, -2.8],
+					"at": [0.2, 4.95, -0.5],
+					"to": [3.5, 5.25, -2.9],
+					"says": ["Sugriva", "He carried the stones, and I told him where to put them. He used to say it was the other way round."],
+					"fov": 38,
+					"speaker": "sugriva"
+				},
+				{
+					"secs": 4.4,
+					"from": [-0.4, 5.2, -2.4],
+					"at": [-1.6, 5.05, -0.4],
+					"to": [-0.6, 5.2, -2.2],
+					"fov": 30,
+					"do": {"angada": {"clip": "Bench"}}
+				},
+				{
+					"secs": 4.0,
+					"from": [0.2, 5.25, -2.5],
+					"at": [1.5, 5.05, -0.4],
+					"says": ["Sugriva", "Have you eaten today?"],
+					"fov": 34,
+					"speaker": "sugriva",
+					"do": {"sugriva": {"clip": "Bench"}}
+				},
+				{
+					"secs": 4.2,
+					"from": [-6.4, 5.8, -2.6],
+					"at": [-1.6, 5.2, -0.2],
+					"says": ["Angada", "I'm going home."],
+					"fov": 40,
+					"speaker": "angada",
+					"do": {"angada": {"clip": "Bench_Up"}},
+					"cues": [[2.0, "angada", {"from": [-1.9, 4.3, -0.1], "go": [-4.4, 4.3, 0], "over": 2.0, "steps": true, "clip": "Walk", "then": "Idle"}]]
+				},
+				{
+					"secs": 5.4,
+					"from": [-6.7, 5.85, -1.1],
+					"at": [-4.4, 5.85, 0],
+					"says": ["Angada", "You should tie that rope twice. It'll slip."],
+					"fov": 36,
+					"speaker": "angada",
+					"do": {"angada": {"from": [-4.4, 4.3, 0], "face": [-20, 0], "clip": "Idle"}}
+				},
+				{
+					"secs": 6.4,
+					"from": [-8.6, 6.9, -6.4],
+					"at": [0.6, 4.8, 0],
+					"to": [-9.2, 7.199999999999999, -7.0],
+					"fov": 44,
+					"do": {
+						"angada": {"from": [-4.4, 4.3, 0], "face": [-20, 0], "go": [-9.5, 4.3, 0.3], "over": 4.2, "steps": true, "clip": "Walk"},
+						"sugriva": {"from": [1.9, 4.3, 0.1], "face": [0, 0], "clip": "Kneel"}
+					}
+				}
+			],
+			"turn": 0.0,
+			"at": [24, -21],
+			"back": [14, -27],
+			"clear": [[6, 138, 5]]
 		}
 	],
 	"lamps": [
@@ -216,7 +622,13 @@
 			"do": "fort_ground",
 			"id": "ground",
 			"bank": 1.0,
-			"floors": [[-54, -16, 50, 175, -2.7, 5], [-9, -42, 9, -15, 2.6, 6], [-18.0, -14, 18.0, 152, 2.0], [2, 82, 18.0, 100, 7.0, 0.5]],
+			"floors": [
+				[-54, -16, 50, 175, -2.7, 5],
+				[-9, -42, 9, -15, 2.6, 6],
+				[9, -42, 20, -17, 1.6, 4],
+				[-18.0, -14, 18.0, 152, 2.0],
+				[2, 82, 18.0, 100, 7.0, 0.5]
+			],
 			"slabs": [[-17.4, -13.6, 17.4, 81], [-17.4, 81, 1.4, 101.6], [2.4, 82.4, 17.4, 99.6], [-17.4, 102, 17.4, 151]],
 			"fronts": [
 				[-18.0, -14, -18.0, 152, -3.4, 2.0],
@@ -254,7 +666,8 @@
 			"opens": ["ga", "s_ga"],
 			"runs": [{"id": "a0", "way": [[-17, 1], [0, 1], [0, 9]], "y": 2.0}],
 			"pillars": [{"id": "pa", "at": [0, 9], "in": "a0"}],
-			"signs": [0, 13.2, 180, 9.6]
+			"signs": [0, 13.2, 180, 9.6],
+			"hints": {"slow": ["chapala", "There's bronze under that roof, too."]}
 		},
 		{
 			"do": "fort_water",
@@ -268,7 +681,8 @@
 			],
 			"wheels": [{"id": "w", "at": [0, 32]}],
 			"pillars": [{"id": "pl", "at": [9, 35], "in": "bl"}, {"id": "pr", "at": [-9, 35], "in": "br"}],
-			"signs": [0, 41.2, 180, 9.6]
+			"signs": [0, 41.2, 180, 9.6],
+			"hints": {"slow": ["laghu", "It takes a while until it's all run off again. I've counted."]}
 		},
 		{
 			"do": "fort_water",
@@ -283,7 +697,11 @@
 			"basins": [{"id": "pool", "at": [0, 60], "half": [11, 8], "y": 1.0, "high": 0.85, "secs": 8, "from": ["c9"], "sinks_when": {"dr": 0}}],
 			"wheels": [{"id": "dr", "at": [14.5, 60], "says": "Turn the drain"}],
 			"pillars": [{"id": "c1", "at": [-6, 63], "in": "pool"}, {"id": "c2", "at": [6, 63], "in": "pool"}, {"id": "c3", "at": [0, 57], "in": "pool"}],
-			"signs": [0, 77.2, 180, 9.6]
+			"signs": [0, 77.2, 180, 9.6],
+			"hints": {
+				"slow": ["laghu", "I can hear it running out somewhere."],
+				"lost": ["laghu", "It's all gone out into the river! Now the fish have got it."]
+			}
 		},
 		{"do": "chain_lift", "id": "lift", "at": [-0.1, 86], "high": 5.0, "drum": [-6.5, 83.6], "wide": 3.8, "deep": 3.8},
 		{
@@ -292,7 +710,8 @@
 			"at": [-14, 95],
 			"opens": ["gd", "s_gd"],
 			"hearts": [{"id": "hd", "at": [-14, 95]}],
-			"signs": [-8, 101.2, 180, 9.6]
+			"signs": [-8, 101.2, 180, 9.6],
+			"hints": {"slow": ["chapala", "There's no water anywhere near that one."]}
 		},
 		{
 			"do": "fort_water",
@@ -315,13 +734,39 @@
 			"do": "bells",
 			"id": "bells",
 			"at": [13, 92],
-			"ys": [4.6, 9.6, 14.6],
+			"ys": [5.3, 10.6, 15.9],
 			"top": 21.0,
-			"until": ["extra:fd"],
+			"until": ["done:roof"],
 			"ring": ["extra:fe"],
 			"board": [6, 95]
 		},
-		{"do": "iron_gate", "id": "iron", "at": [32.5, 142], "yaw": 180, "wide": 28, "tall": 14, "behind": 7, "long": 42, "after": ["extra:fe"]}
+		{
+			"do": "iron_gate",
+			"id": "iron",
+			"at": [32.5, 142],
+			"yaw": 180,
+			"wide": 28,
+			"tall": 14,
+			"behind": 7,
+			"long": 42,
+			"after": ["extra:fe"],
+			"holds": 3.5
+		},
+		{"do": "old_dam", "id": "dam", "at": [24, -21], "from": 17, "to": 50, "crown": 1.6, "bed": -2.7},
+		{
+			"do": "twin_grows",
+			"id": "grows",
+			"god": "indra",
+			"name": "INDRA",
+			"steps": [
+				{
+					"when": ["extra:fa"],
+					"to": 2,
+					"title": "It goes where the water goes",
+					"says": "The lightning now runs through water, to everybody who is standing in it, friend or enemy. So look first."
+				}
+			]
+		}
 	],
 	"ending": {"title": "THE DROWNED FORT", "text": "", "page": "The Drowned Fort", "kicker": "The Drowned Fort", "says": ""},
 	"meadows": [[0, -34, 6]],

@@ -2,7 +2,8 @@ extends SliceExtra
 ## The iron gate that shuts the river: two bronze-bound leaves between towers, behind them the river stands `behind` metres
 ## high and spurts through every crack. When everything that opens it is done (its id is opened like a gate, or `after`
 ## facts hold), it breaks, falls, and the flood runs off.
-##   "at", "yaw" (its outer side looks there), "wide", "tall", "behind": height of the water above the river, "long": how far it reaches back
+##   "at", "yaw" (its outer side looks there), "wide", "tall", "behind": height of the water above the river, "long": how far it reaches back,
+##   "holds": seconds it still stands after that (a scene begins meanwhile; it falls in the scene too)
 
 var _leaves: Array = []
 var _lake: MeshInstance3D
@@ -10,13 +11,14 @@ var _lake_mat: ShaderMaterial
 var _jets: Array = []
 var _t := -1.0
 var _y := 0.0
+var _wait := 0.0
 var _boxes: Array = []
 var _spray := 0.0
 var _sheet: MeshInstance3D
 
 
 func first() -> Dictionary:
-	return {"yaw": 180.0, "wide": 20.0, "tall": 13.0, "behind": 6.0, "long": 60.0, "after": []}
+	return {"yaw": 180.0, "wide": 20.0, "tall": 13.0, "behind": 6.0, "long": 60.0, "after": [], "holds": 0.0}
 
 
 func _far(p: Vector3) -> Vector3:
@@ -95,6 +97,10 @@ func tick(dt: float) -> void:
 			for j in 2:
 				_spurt(_jets[randi() % _jets.size()], 6.5, 4)
 		if not d.after.is_empty() and lv.story.holds(d.after):
+			_t = -0.5
+			_wait += dt
+			if _wait < float(d.holds):
+				return
 			_t = 0.0
 			finish()
 		return
@@ -121,6 +127,12 @@ func tick(dt: float) -> void:
 			if i % 3 == 0:
 				SliceBits.of(lv).throw("puff", 1, to_global(Vector3(randf_range(-0.5, 0.5) * float(d.wide), 0.6, randf_range(1.0, 9.0))), {"dir": global_basis * Vector3(0, 0.4, 1), "spread": 40.0, "speed": [2.0, 6.0], "fall": 0.6, "drag": 1.0, "life": [0.8, 1.7], "size": [0.8, 2.2], "colours": [Color(0.80, 0.78, 0.74, 0.5)]})
 	_lake.position.y = lerpf(float(d.behind), -0.05, smoothstep(1.4, 13.0, _t))
+
+
+## The story may speak while it falls.
+func _process(dt: float) -> void:
+	if lv and is_instance_valid(lv.played) and lv.played.on:
+		tick(dt)
 
 
 func recall(m: Dictionary) -> void:

@@ -9,6 +9,7 @@ extends SliceExtra
 ##   "wheels":  [{"id", "at", "yaw", "state": 0, "says"}]   turned by hand, two positions
 ##   "carts":   [{"id", "way", "stops", "start"}]         a trough on wheels in a sunken track that closes a gap (water_cart.gd); "when" asks at which stop it stands
 ##   "pillars": [{"id", "at", "in": run or basin, "stay"}]  bronze; a roof over one keeps the sky from it
+##   "hints":   {"lost": [who, words], "slow": [who, words]}  said once: when a stroke runs off to the river; after a minute here without the end
 ##   "hearts":  [{"id", "at", "stay"}]                      bronze that no water reaches: only the mace can bring it
 ##   "signs":   [x, z, yaw, height] a row of bronze lotuses, one for each lock, that glow with them
 ## When all pillars and hearts glow at the same time, its part is done (finish()).
@@ -68,10 +69,11 @@ var locks: Array = [] ## pillars and hearts: {d, id, at, mat, charge, light, kin
 var lost := 0 ## how often the lightning ran off to the river, for the hints
 var _signs: Array = []
 var _thrown := false
+var _here := 0.0 ## seconds he has been at it
 
 
 func first() -> Dictionary:
-	return {"runs": [], "basins": [], "wheels": [], "carts": [], "pillars": [], "hearts": [], "signs": [], "kerbs": true, "hurts": 12.0}
+	return {"runs": [], "basins": [], "wheels": [], "carts": [], "pillars": [], "hearts": [], "signs": [], "kerbs": true, "hints": {}, "hurts": 12.0}
 
 
 # ------------------------------------------------------------------ the ground
@@ -201,6 +203,7 @@ func _make_run(q: Dictionary) -> void:
 	mat.set_shader_parameter("noise", SliceArena._smoke())
 	var node := _node(SliceAim._mesh(st, uv, ix), mat)
 	node.extra_cull_margin = 4.0
+	node.set_meta("hangs", true) # water in a channel lies under the floor: the search for buried things passes it by
 	runs[q.id] = {"d": q, "way": q.way, "wide": wide, "long": long, "front": 0.0, "level": 0.0, "node": node, "mat": mat, "glow": 0.0, "hint": 0.0, "y": float(q.y), "ends": false}
 	if d.kerbs:
 		_kerbs(q, wide)
@@ -437,6 +440,15 @@ func _make_wheel(q: Dictionary) -> void:
 
 func _make_signs() -> void:
 	var yaw := deg_to_rad(float(d.signs[2]))
+	var st := SurfaceTool.new() # the carved lintel they are let into, from one side of the gateway to the other
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var wide: float = d.signs[4] if d.signs.size() > 4 else 3.0
+	var in_ := Vector3(0, 0, -0.62).rotated(Vector3.UP, yaw)
+	var mid := Vector3(d.signs[0], d.signs[3], d.signs[1]) + in_
+	SliceBronze.block(st, mid, Vector3(wide, 0.85, 0.62), yaw, 0.95, 0.05)
+	SliceBronze.block(st, mid + Vector3(0, 0.98, 0), Vector3(wide + 0.1, 0.14, 0.78), yaw, 1.05, 0.05)
+	SliceBronze.block(st, mid - Vector3(0, 0.90, 0), Vector3(wide, 0.09, 0.70), yaw, 1.05, 0.04)
+	_node(st.commit(), SliceBronze.stone(lv))
 	var n := locks.size()
 	for i in n:
 		var off := Vector3((i - (n - 1) * 0.5) * 1.5, 0, 0).rotated(Vector3.UP, yaw)
@@ -640,6 +652,12 @@ func turn(id_: String) -> void:
 func tick(dt: float) -> void:
 	_flow(dt)
 	var h := lv.hero
+	if not on and not d.hints.is_empty() and h.position.distance_to(lv.ground(d.at)) < 18.0:
+		_here += dt
+		if _here > 60.0:
+			_hint("slow")
+		if lost > 0:
+			_hint("lost")
 	for id_ in wheels:
 		var w: Dictionary = wheels[id_]
 		if w.has("cart"):
@@ -662,6 +680,12 @@ func tick(dt: float) -> void:
 			l.charge = 99.0
 		finish()
 	_draw(dt)
+
+
+func _hint(which: String) -> void:
+	if d.hints.has(which):
+		lv.story._say(d.hints[which][0], d.hints[which][1], 5.0)
+		d.hints.erase(which)
 
 
 func _draw(dt: float) -> void:

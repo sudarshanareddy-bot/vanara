@@ -28,17 +28,27 @@ func begin() -> void:
 		var k: float = 1.15 * float(d.size) / box.size.y
 		n.scale = Vector3.ONE * k
 		n.position.y = -box.end.y * k
+		var hook := CylinderMesh.new() # the iron it hangs from, up into the ceiling
+		hook.top_radius = 0.05
+		hook.bottom_radius = 0.05
+		hook.height = 0.5
+		var o := MeshInstance3D.new()
+		o.mesh = hook
+		o.material_override = SliceBronze.bronze(true)
+		o.set_meta("dressed", true)
+		add_child(o)
+		o.global_position = hub.global_position + Vector3(0, 0.22, 0)
 		_bells.append(hub)
 	_tip = Vector3(d.at[0], y + float(d.top), d.at[1])
 	var rod := CylinderMesh.new()
 	rod.top_radius = 0.02
 	rod.bottom_radius = 0.09
-	rod.height = 2.6
+	rod.height = 4.4
 	var r := MeshInstance3D.new()
 	r.mesh = rod
 	r.material_override = SliceBronze.bronze(false)
 	add_child(r)
-	r.global_position = _tip - Vector3(0, 1.3, 0)
+	r.global_position = _tip - Vector3(0, 2.2, 0)
 	if not d.board.is_empty():
 		_board(lv.ground(d.board))
 
