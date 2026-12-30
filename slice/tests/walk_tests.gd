@@ -829,6 +829,9 @@ func scene(from: Node, level: SliceLevel) -> void:
 		if a.begins_with("file="):
 			files = Array(a.substr(5).split(","))
 	lv.events._people()
+	for x in lv.extras:
+		if x.d.get("when", []) == ["done:" + take]: # what comes only after it
+			x.d.when = ["done:never"]
 	for x in lv.extras: # a bridge that was laid before this lies there
 		if x.d.opens.any(func(o): return lv._mission(o) != null and lv._mission(o).done):
 			x.solved()
@@ -890,6 +893,11 @@ func _one_scene(what: Dictionary, name_: String, each: int, first_: int, draw: b
 		if "drawn" in OS.get_cmdline_user_args():
 			RenderingServer.render_loop_enabled = draw and s._i >= first_
 		await t.get_tree().process_frame
+		for a in OS.get_cmdline_user_args(): # bones=rama: where his hands, knees and head are in each picture, from the middle of the scene
+			if a.begins_with("bones=") and not ended[0] and is_instance_valid(s) and s._ending < 0.0 and s._i >= first_ and s._t > what.shots[s._i].secs * 0.7 and not due.has("bones%d" % s._i):
+				due["bones%d" % s._i] = true
+				for b in ["DEF-hand.R", "DEF-f_middle.01.R", "DEF-hand.L", "DEF-shin.L", "DEF-shin.R", "DEF-head"]:
+					print("  %d %s %s" % [s._i, b, s._turn.inverse() * (s._bone(a.substr(6), b) - s._mid)])
 		if ended[0] or not is_instance_valid(s) or s._ending >= 0.0 or not draw or s._i < first_:
 			continue
 		var secs: float = what.shots[s._i].secs

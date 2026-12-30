@@ -98,7 +98,7 @@ func tick(dt: float) -> void:
 		var back: bool = m.at > home
 		var q := _on(m.way, 2.0 * home - m.at if back else m.at)
 		var dir: Vector2 = -q[1] if back else q[1]
-		var side := Vector2(-dir.y, dir.x) * (0.85 + m.off)
+		var side: Vector2 = Vector2(-dir.y, dir.x) * (0.85 + float(m.off))
 		var p: Vector2 = q[0] + side
 		var far := Vector2(h.x, h.z).distance_to(p)
 		var shows: bool = far < FAR and lv.story.holds(m.when)
@@ -125,7 +125,7 @@ func tick(dt: float) -> void:
 		m.f.position = m.f.position.lerp(_floor(p), clampf(dt * 8.0, 0, 1))
 		m.f.rotation.y = lerp_angle(m.f.rotation.y, atan2(dir.x, dir.y), clampf(dt * 4.0, 0, 1))
 		m.rock.visible = not back
-		m.rock.position = Vector3(-0.30, 1.72, 0.02) * (1.0 if LOOKS[m.i % LOOKS.size()] != "bear" else 1.12)
+		m.rock.position = Vector3(-0.29, 1.85, 0.08) * (1.0 if LOOKS[m.i % LOOKS.size()] != "bear" else 1.12)
 		m.f.play_clip(("Load_Walk" if m.v > 0.3 else "Load") if not back else ("Walk" if m.v > 0.3 else "Idle"), 0.3)
 	for t in _teams:
 		_team(t, dt, h)

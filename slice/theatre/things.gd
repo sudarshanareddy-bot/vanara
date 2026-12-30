@@ -27,7 +27,8 @@ static func make(kind: String) -> Node3D:
 		"watch_tree": _watch_tree(n)
 		"squirrel": return SliceSquirrel.new()
 		"name_stone": n.add_child(_name_stone())
-		"load_rock": _rocks(n, [[0.0, -0.32, 0.0, 0.46, 0.72, 0.40]], 5)
+		"load_rock": _rocks(n, [[0.0, -0.06, 0.0, 0.24, 0.27, 0.21]], 5)
+		"flat_stone": _rocks(n, [[0.0, -0.05, 0.0, 0.24, 0.255, 0.19]], 7)
 	return n
 
 

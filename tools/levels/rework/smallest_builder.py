@@ -3,7 +3,7 @@ Puzzles: tools/levels/stones/find.cpp found and proved them; slice/extras/stones
 from base import *
 
 kit.CHAPTER.setdefault(8, "CHAPTER EIGHT")
-kit.FAR.setdefault(8, [kit.LANKA])
+kit.FAR.setdefault(8, [])
 QUARRY, BEND, BEACH, SHOAL, SHOAL2, REEF = range(1, 7)
 L = Level("smallest_builder", 8, "The Smallest Builder", [(0, -34, 6), (0, -6, 8), (0, 24, 0), (0, 50, 9), (0, 87, 0), (0, 121, 0), (0, 146, 0)], number=26, realm="shore", sky=("morning", "clear"),
           source="Valmiki's Ramayana, Yuddha Kanda 22, and later tradition", intro="Nala is to build a bridge across the sea. A hundred leagues, and the first stone is not laid yet.",
@@ -69,24 +69,24 @@ L.step("scene", "first_stone", "The First Stone", BEACH, "Go down to the beach",
        cast=kit.players({
            "nala": {"at": [-2.6, 2.4], "face": "rama", "clip": "Idle"},
            "rama": {"at": [-4.3, 1.5], "face": "nala", "unarmed": True},
-           "angada": {"at": [0.2, -0.9], "face": [0, 9], "clip": "Idle"},
+           "angada": {"look": "runner", "at": [0.2, -0.9], "face": [0, 9], "clip": "Idle"},
            "stone": {"look": "thing:name_stone", "at": [0, 1.7]},
            "bear": {"at": [-7.6, -1.6], "face": [0, 4]}, "nila": {"at": [-6.4, -2.6], "face": [0, 4]}, "jambavan": {"at": [4.2, -1.4], "face": [0, 4]},
-           **{"v%d" % i: {"look": "runner", "tint": ("b89060", "c8a878", "a87850", "d0b890")[i % 4], "at": [-10 + i * 2.9 + (i % 2) * 0.7, -4.4 - (i * 7 % 3) * 1.1], "face": [0, 5]} for i in range(8)}}),
+           **{"v%d" % i: {"look": "runner", "tint": ("b89060", "c8a878", "a87850", "d0b890")[i % 4], "at": [-11 + i * 1.55 + (i % 2) * 0.5, -4.2 - (i * 7 % 5) * 1.2], "face": [0, 5]} for i in range(16)}}),
        shots=[
-           shot(5.2, [-7.6, 1.9, 6.4], [-2.4, 1.2, 1.2], to=[-7.1, 1.85, 6.0], fov=42, says=("Nala", "I've written your name on it. I hope you don't mind."), speaker="nala", do={"nala": {"clip": "Talk_1", "eyes": "rama"}, "rama": {"eyes": "nala"}}),
+           shot(5.2, [-7.6, 1.9, 6.4], [-2.4, 1.2, 1.2], to=[-7.1, 1.85, 6.0], fov=42, says=("Nala", "I've written your name on it. I hope you don't mind."), speaker="nala", do={"nala": {"clip": "Talk_1", "face": "rama", "eyes": "rama"}, "rama": {"face": "nala", "eyes": "nala"}}),
            shot(3.6, [-2.35, 1.66, 3.7], [-4.3, 1.58, 1.5], to=[-2.4, 1.66, 3.6], fov=34, says=("Rama", "Why my name?"), speaker="rama", do={"rama": {"clip": "Hear_1", "eyes": "nala"}}),
            shot(5.6, [-4.7, 1.62, 0.2], [-2.6, 1.42, 2.4], to=[-4.6, 1.62, 0.3], fov=34, says=("Nala", "My hand was shaking. When I write it, it stops."), speaker="nala", do={"nala": {"clip": "Talk_2", "eyes": [-2.4, 0.8, 3.0]}}, cues=[[3.2, "nala", {"eyes": "rama"}]]),
-           shot(4.4, [5.2, 1.9, 5.8], [0, 0.9, 2.2], to=[5.4, 1.9, 6.6], till=[0, 0.7, 4.2], fov=46, do={
+           shot(4.4, [-3.9, 1.7, -3.0], [0, 0.95, 1.2], to=[-4.1, 1.7, -2.0], till=[0, 0.8, 2.8], fov=46, do={
                "angada": {"from": [0, 0, -0.55], "face": [0, 0, 30], "clip": "Walk", "steps": True, "go": [0, 0, 1.9], "over": 4.0, "soft": [0.8, 0.5], "bend": 0.35, "blend": 0, "hands": {"L": ["stone", 0.32, 1.25, -1.56], "R": ["stone", -0.32, 1.25, -1.56]}},
                "stone": {"go": [0, 0.01, 4.4], "over": 4.0}, "nala": {"face": [0, 0, 6], "clip": "Idle", "eyes": "stone"}, "rama": {"face": [0, 0, 6], "clip": "Idle", "eyes": "stone"}}),
            shot(3.4, [3.9, 0.9, 9.6], [0.1, 0.1, 5.6], to=[4.0, 0.9, 9.8], fov=46, do={"stone": {"from": [0, 0, 4.4], "go": [0, -5.0, 7.0], "over": 1.7, "falls": True}, "angada": {"hands": {}, "bend": 0.0, "clip": "Idle", "blend": 0.4}},
                 fx=[[0.75, "sound:splash"]]),
            shot(3.8, [-1.0, 1.55, 6.2], [-3.4, 1.25, 1.4], to=[-1.2, 1.55, 5.9], fov=40, do={"nala": {"clip": "Bow_Head", "eyes": None}, "stone": {"show": False}, "rama": {"eyes": [0, -1, 8]}}),
            shot(5.4, [3.6, 0.6, 12.6], [0, -0.4, 7.4], to=[3.1, 0.6, 12.0], fov=44, do={"stone": {"show": True, "from": [0, -5.0, 7.4], "go": [0, -2.0 + Q, 7.4], "over": 4.2}, "angada": {"eyes": [0, 0, 7.4]}, "nala": {"clip": "Idle", "eyes": [0, 0, 7.4]}}),
-           shot(6.4, [4.6, 1.7, 9.8], [0, 0.9, 6.0], to=[4.2, 1.6, 10.6], till=[0, 0.8, 7.4], fov=44, do={"nala": {"from": [0, 0, 3.4], "face": [0, 0, 30], "clip": "Walk", "steps": True, "go": [0, 0, 7.4], "over": 4.2, "soft": [0.6, 0.5], "then": "Idle", "blend": 0}, "angada": {"from": [-1.9, 0, 3.4], "face": "nala", "eyes": "nala"}},
+           shot(6.4, [4.6, 1.7, 9.8], [0, 0.9, 6.0], to=[4.2, 1.6, 10.6], till=[0, 0.8, 7.4], fov=44, do={"nala": {"from": [0, 0, 3.4], "face": [0, 0, 30], "clip": "Walk", "steps": True, "go": [0, 0.001, 7.4], "over": 4.2, "soft": [0.6, 0.5], "then": "Idle", "blend": 0}, "angada": {"from": [-2.6, 0, 3.0], "face": "nala", "eyes": "nala"}},
                 cues=[[4.8, "nala", {"from": [0, 0, 7.4], "go": [0, 0.45, 7.4], "over": 0.28}], [5.1, "nala", {"from": [0, 0.45, 7.4], "go": [0, 0.001, 7.4], "over": 0.24, "falls": True}]]),
-           shot(5.0, [1.3, 1.9, 12.4], [-0.8, 1.1, 1.0], to=[1.6, 2.3, 13.4], fov=50, do={"nala": {"face": [-3, 0, -9], "clip": "Cheer", "blend": 0.2}, **{"v%d" % i: {"clip": "Cheer", "blend": 0.15 * (i % 3)} for i in range(8)}, "nila": {"clip": "Cheer"}, "bear": {"clip": "Cheer"}, "angada": {"face": [0, 0, 7], "clip": "Idle", "eyes": "nala"}, "rama": {"eyes": "nala"}}),
+           shot(3.4, [1.3, 1.9, 12.4], [-0.8, 1.1, 1.0], to=[1.6, 2.3, 13.4], fov=50, do={"nala": {"face": [-3, 0, -9], "clip": "Cheer", "blend": 0.2}, **{"v%d" % i: {"clip": "Cheer", "blend": 0.15 * (i % 3)} for i in range(16)}, "nila": {"clip": "Cheer"}, "bear": {"clip": "Cheer"}, "angada": {"face": [0, 0, 7], "clip": "Idle", "eyes": "nala"}, "rama": {"eyes": "nala"}}),
        ])
 
 # ------------------------------------------------ the first days
@@ -101,7 +101,7 @@ L.extra("slow_walk", "walk", way=[list(p) for p in WALK], when=["done:first_days
     ["laghu", "It hurts less when it's warm."], ["angada", "That's good."]])
 L.step("solve", "slow", "The Evening", SHOAL, "Walk out along the bridge with Laghu", area=[0, 60, 7], entry=[0, 58], clear=[])
 L.step("scene", "edge", "The Evening", SHOAL, "Walk out along the bridge with Laghu", area=[-11, 97, 12], at=[-11.9, 101.0], floor=True, clear=[], sky={"time": "dusk", "weather": "clear"},
-       cast=kit.players({"laghu": {"at": [0.55, 0.0], "face": [0.55, 9], "clip": "Bench"}, "angada": {"at": [-0.55, 0.0], "face": [-0.55, 9], "clip": "Bench"}}),
+       cast=kit.players({"laghu": {"at": [0.55, 0.0], "face": [0.55, 9], "clip": "Bench"}, "angada": {"look": "runner", "at": [-0.55, 0.0], "face": [-0.55, 9], "clip": "Bench"}}),
        shots=[
            shot(6.4, [2.7, 1.0, 2.9], [0.1, 0.55, 0.1], to=[2.4, 1.0, 2.8], fov=38, says=("Laghu", "I'm not angry every day any more. Only some days."), speaker="laghu", do={"laghu": {"eyes": [2, 0, 9]}, "angada": {"eyes": [-1, 0, 12]}}, cues=[[4.4, "angada", {"eyes": "laghu"}]]),
            shot(6.0, [0.6, 1.5, -3.6], [0, 0.9, 6], to=[0.5, 1.9, -4.4], fov=46, do={"laghu": {"eyes": [1, 1, 40]}, "angada": {"eyes": [-1, 1, 40]}}),
@@ -123,14 +123,15 @@ L.stand("nala", SHOAL2, -5.5, 5.4, face=(0, 134), there=True)
 L.step("solve", "last_gap", "The Last Gap", SHOAL2, "Close the last gap", area=[0, 134, 22], entry=[0, 124], clear=[], done=("One stone is loose", "It fits, but it will not lie still."))
 L.leave("nala")
 X, Z = -3.4, 131.4  # the middle of the scene: the stone before the last one
+TOP = 0.205
 CR = [0.0, 0.02, 1.72]  # the crack
 L.step("scene", "squirrel", "The Smallest One", SHOAL2, "Look at the loose stone", area=[0, 127, 12], at=[X, Z], floor=True, clear=[],
        cast=kit.players({
            "rama": {"at": [2.9, -0.7], "face": [0, 1.6], "unarmed": True}, "bear": {"at": [1.5, 1.9], "face": [-9, 1.7]},
-           "angada": {"at": [3.9, 1.5], "face": [0, 1.6], "clip": "Load"}, "jambavan": {"at": [5.0, 0.9], "face": [0, 1.6]},
-           "rock": {"look": "thing:load_rock", "at": [3.9, 1.9, 1.5]}, "sq": {"look": "thing:squirrel", "at": [0.5, 0, -7.2], "size": 1.25}}),
+           "angada": {"look": "runner", "at": [3.9, 1.5], "face": [0, 1.6], "clip": "Load"}, "jambavan": {"at": [5.0, 0.9], "face": [0, 1.6]},
+           "rock": {"look": "thing:load_rock", "at": [3.80, 1.86, 1.20]}, "low": {"look": "thing:flat_stone", "at": [0.86, 0, 0.04]}, "sq": {"look": "thing:squirrel", "at": [0.5, 0, -7.2], "size": 1.25}}),
        shots=[
-           shot(4.4, [2.2, 0.5, -8.3], [0.4, 0.1, -6.6], to=[2.0, 0.45, -8.0], fov=36, do={"sq": {"clip": "Shake"}},
+           shot(4.4, [1.0, 0.32, -7.9], [0.42, 0.1, -7.0], to=[0.9, 0.32, -7.8], till=[0.3, 0.1, -5.8], fov=34, do={"sq": {"clip": "Shake"}, "angada": {"clip": "Load"}},
                 cues=[[1.8, "sq", {"go": [0.2, 0, -3.2], "over": 2.4, "face": [0, 0, 9], "ease": False}]]),
            shot(4.6, [-1.9, 0.55, 0.0], [0.05, 0.08, 1.4], to=[-1.7, 0.5, 0.1], fov=34, do={"sq": {"from": [0.1, 0, -1.6], "go": [0.0, 0, 1.35], "over": 1.7, "face": [0, 0, 9], "ease": False}},
                 cues=[[2.1, "sq", {"clip": "Shake"}]], fx=[[2.2, "sand", CR, 0.4]]),
@@ -140,10 +141,11 @@ L.step("scene", "squirrel", "The Smallest One", SHOAL2, "Look at the loose stone
                 cues=[[1.6, "sq", {"clip": "Shake"}], [3.2, "sq", {"face": [0, 0, -9], "go": [0.3, 0, -3.4], "over": 1.9, "ease": False}]], fx=[[1.7, "sand", CR, 0.4]]),
            shot(3.6, [-0.4, 1.7, 0.4], [1.6, 1.62, 1.9], to=[-0.3, 1.7, 0.5], fov=36, says=("Bear", "That's only a bit of sand, my lord."), speaker="bear", do={"bear": {"clip": "Talk_1", "face": "rama", "eyes": "rama"}, "sq": {"show": False}}),
            shot(7.0, [0.9, 1.6, 1.0], [2.8, 1.58, -0.7], to=[1.1, 1.6, 0.8], fov=32, says=("Rama", "Yes. It has carried as much as it can."), speaker="rama", do={"rama": {"clip": "Idle", "eyes": "bear"}}, cues=[[3.6, "says", "Rama", "You and I have not done more than that."]]),
-           shot(6.0, [-1.9, 0.75, 1.9], [0.6, 0.65, 0.3], to=[-1.6, 0.7, 1.7], fov=38, do={"rama": {"from": [1.35, 0, 0.1], "face": [-2, 0, 0.5], "clip": "Kneel_Down", "blend": 0, "eyes": "sq"}, "sq": {"show": True, "from": [-0.6, 0, -2.4], "go": [0.15, 0, 0.35], "over": 2.0, "wait": 1.2, "face": "rama", "ease": False}, "bear": {"from": [2.6, 0, 1.9], "face": "sq"}},
-                cues=[[2.6, "rama", {"clip": "Small_Friend"}]]),
-           shot(6.4, [-0.9, 0.75, 1.5], [0.75, 0.55, 0.25], to=[-0.75, 0.7, 1.3], fov=30, do={"rama": {"clip": "Small_Stroke", "blend": 0.5}, "sq": {"clip": "Low"}}, cues=[[2.2, "sq", {"clip": "Stripes"}]]),
-           shot(5.6, [0.0, 0.95, 1.5], [1.25, 1.05, 0.1], to=[0.05, 0.95, 1.4], fov=36, says=("Rama", "Thank you, my little friend."), speaker="rama", do={"rama": {"clip": "Small_Friend", "blend": 0.5, "eyes": "sq"}, "sq": {"clip": "Idle"}}),
+           shot(6.6, [-1.75, 0.8, -1.15], [0.8, 0.78, 0.1], to=[-1.25, 0.72, -0.9], till=[0.8, 0.62, 0.1], fov=42, do={"rama": {"from": [1.35, 0, 0.1], "face": [-2, 0, 0.5], "clip": "Kneel_Down", "blend": 0, "eyes": "sq"}, "sq": {"show": True, "from": [-1.5, 0, 1.2], "go": [0.5, 0, 0.06], "over": 1.5, "wait": 1.4, "face": "rama", "ease": False}, "bear": {"from": [2.9, 0, 2.3], "face": "sq"}},
+                cues=[[2.4, "rama", {"clip": "Small_Friend", "blend": 0.8}], [3.6, "sq", {"go": [0.70, TOP, 0.05], "over": 0.35, "face": "rama"}]]),
+           shot(6.4, [0.18, 0.92, -0.72], [0.84, 0.30, 0.05], to=[0.24, 0.86, -0.64], fov=34, do={"rama": {"clip": "Small_Stroke", "blend": 0.5}, "sq": {"from": [0.86, TOP, 0.035], "face": [9, 0, 0.0], "clip": "Low"}}, cues=[[2.4, "sq", {"clip": "Stripes"}]]),
+           shot(5.6, [-0.95, 0.62, -0.95], [0.8, 0.66, 0.1], to=[-0.85, 0.62, -0.88], fov=42, says=("Rama", "Thank you, my little friend."), speaker="rama", do={"rama": {"clip": "Small_Friend", "blend": 0.5, "eyes": "sq"}, "sq": {"from": [0.70, TOP, 0.05], "face": "rama", "clip": "Idle"}}),
+           shot(4.4, [1.9, 1.62, 0.7], [4.0, 1.5, 1.35], to=[2.1, 1.62, 0.75], fov=38, do={"angada": {"clip": "Load", "eyes": "rama"}, "jambavan": {"face": "angada", "eyes": "angada"}, "rama": {"from": [1.35, 0, -1.6]}}),
        ])
 L.stand("rama", SHOAL2, 3.0, 4.6, face=(-3.4, 134), there=True)
 L.stand("jambavan", SHOAL2, 5.4, 3.4, face=(0, 134), there=True)
