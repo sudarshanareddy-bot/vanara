@@ -182,6 +182,7 @@ static func _bough(n: Node3D, p: Vector3, way: Vector3, reach: float, lift: Arra
 		var q: Vector3 = p + way.rotated(Vector3.UP, r.randf_range(-0.5, 0.5)) * reach + Vector3(0, reach * lift[k] * r.randf_range(0.6, 1.4), 0)
 		_rod(n, p, q, thick, thick * 0.74, "bark")
 		thick *= 0.74
+		var was := p
 		p = q
 		if k == 0:
 			continue
@@ -193,7 +194,7 @@ static func _bough(n: Node3D, p: Vector3, way: Vector3, reach: float, lift: Arra
 		clump.scale = Vector3(1.0, 0.8, 1.0) * r.randf_range(0.85, 1.35)
 		n.add_child(clump)
 		for hang in roots:
-			var from := p + Vector3(r.randf_range(-0.5, 0.5), 0, r.randf_range(-0.5, 0.5))
+			var from := was.lerp(p, r.randf_range(0.35, 1.0)) # out of the bough itself
 			_rod(n, from - Vector3(r.randf_range(-0.2, 0.2), from.y * r.randf_range(0.25, 0.75), 0), from, 0.012, 0.03, "bark")
 
 
@@ -328,6 +329,8 @@ void fragment() {
 			code = code.replace("ALBEDO = COLOR.rgb;", "ALBEDO = texture(bark, UV * vec2(1.0, 0.6)).rgb * vec3(1.0, 0.88, 0.8);").replace("BACKLIGHT = COLOR.rgb * 0.5;", "")
 			m.set_shader_parameter("bark", load("res://slice/assets/env/dead_tree_trunk/textures/dead_tree_trunk_diff_1k.jpg"))
 		m.shader = SliceArena._made(code)
+		if not wood:
+			m.set_meta("leafy", true) # tests/floating_tests.gd: loose leaves are one head
 		_clumps[name] = m
 	return _clumps[name]
 

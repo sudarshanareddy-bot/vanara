@@ -24,6 +24,12 @@ func _ready() -> void:
 	if o.has("done"):
 		var due: Array = lv.weather.due()
 		lv.weather.show_now(due[0], due[1])
+	if o.has("heights"): # heights=x0,z0,x1,z1,step: how high the ground lies there, and nothing else (works headless)
+		var q := Array(o.heights.split(",")).map(func(v): return int(v))
+		for z in range(q[1], q[3] + 1, q[4]):
+			print("z %4d " % z, " ".join(PackedStringArray(range(q[0], q[2] + 1, q[4]).map(func(x): return "%5.1f" % lv.height_at(x, z)))))
+		get_tree().quit()
+		return
 	var own := Camera3D.new()
 	own.fov = 45.0
 	own.far = 1300.0
