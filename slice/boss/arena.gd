@@ -63,6 +63,15 @@ func _raise_pillar(q: Array, kind := "drum") -> void:
 		m.position.y = (y0 + y1) * 0.5
 		m.rotation.y = d[3]
 		node.add_child(m)
+	if kind in ["trunk", "banyan"]: # a tree is not climbed: he leaps on top of it
+		var seat := SliceWorld.Perch.new()
+		seat.top = Vector3(q[0], mine[1].y1, q[1])
+		seat.foot = node.position
+		seat.wide = 0.6
+		seat.kind = "stump"
+		level.world.add_perch(seat)
+		for b in mine:
+			b.seat = seat
 	pillars.append({"node": node, "boxes": mine, "at": node.position, "turn": node.rotation, "hurt": 0, "top": mine[-1].y1, "down": false})
 
 
@@ -97,6 +106,10 @@ func struck(box) -> void:
 			tw.tween_property(n, "quaternion", Quaternion(axis, 0.07) * Quaternion(n.basis.get_rotation_quaternion()), 0.12)
 			return
 		p.down = true
+		if p.boxes[0].seat:
+			p.boxes[0].seat.closed = true
+			if level.hero.mover.perch == p.boxes[0].seat:
+				level.hero.mover.leave_perch()
 		for b in p.boxes:
 			level.world.boxes.erase(b)
 		var h: SliceHero = level.hero
@@ -120,6 +133,8 @@ func _mend() -> void:
 		p.node.rotation = p.turn
 		if p.down:
 			p.down = false
+			if p.boxes[0].seat:
+				p.boxes[0].seat.closed = false
 			level.world.boxes.append_array(p.boxes)
 
 

@@ -1375,7 +1375,8 @@ func _near_things() -> void:
 	elif level.world.country.in_thorns(position):
 		level.tip = "Thorns as thick as a wall. The forest lets nobody through here"
 	elif not _silent_prey().is_empty():
-		level.tip = ("[s_interact]  Drop on him" if mover.perch and _big(_silent_prey().d) else "[s_interact]  Silent takedown") + ("" if level.witnesses(_silent_prey().d).is_empty() else "   (another guard is looking!)")
+		var keys := "[s_interact]" if not in_crown() or weapon in SliceMoves.SHOOTS else "[s_interact] or [s_attack]"
+		level.tip = keys + ("  Drop on him" if mover.perch and _big(_silent_prey().d) else "  Silent takedown") + ("" if level.witnesses(_silent_prey().d).is_empty() else "   (another guard is looking!)")
 	elif hidden() and level.someone_to_call():
 		level.tip = "[s_call]  Call like a koel to draw one closer"
 	elif level.devotion.offer(self) != "":
@@ -1558,12 +1559,25 @@ func tail_hang(move: Vector3) -> void:
 		return
 	if mover.state in ["ground", "air"]:
 		mover.face = forward()
-	if mover.hang(move):
+	if mover.hang(move if move.length() > 0.3 else _way_to_prey()):
 		level.hang_hints -= 1
 	elif mover.perch_ahead(move):
 		mover.vault(mover.perch_ahead(move))
 	elif mover.state in ["air", "ground", "limb"] and not (SliceKeys.pad and mover.state == "air"): # in the air the stick is pressed by accident
 		level.hud.toast("No branch within reach of his tail", true)
+
+
+## Towards the nearest one below who has not seen him: he hangs from the bough on that side.
+func _way_to_prey() -> Vector3:
+	var best := Vector3.ZERO
+	var least := 6.0
+	for d in level.demons if mover.perch else []:
+		if is_instance_valid(d) and not d.dead and d.unaware():
+			var to: Vector3 = (d.position - position) * Vector3(1, 0, 1)
+			if to.length() < least:
+				least = to.length()
+				best = to.normalized()
+	return best
 
 
 # ------------------------------------------------------------------ stealth
@@ -1721,9 +1735,8 @@ func _silent_prey() -> Dictionary:
 	var above := mover.state == "hang" or mover.grounded() and mover.floor_kind in ["limb", "perch"]
 	if not above:
 		return {}
-	# from a seat in a tree he sees the whole camp below and leaps a good way out; from a
-	# bough or by the tail only what stands right under him
-	var reach := DROP_FAR if mover.perch else 3.6 if mover.state != "hang" else 2.7
+	# only who stands right underneath: below the leaves of his tree, or below the bough
+	var reach := clampf(mover.perch.wide, UNDER.x, UNDER.y) if mover.perch else UNDER.x
 	var way: Vector3 = level.views.way(_stick())
 	if way.length() < 0.3:
 		way = forward()
@@ -1752,7 +1765,7 @@ func _big(d: SliceDemon) -> bool:
 	return d.heavy() or d.kind == "captain"
 
 
-const DROP_FAR := 6.0 ## metres to the side he can come down on somebody from a seat in a tree
+const UNDER := Vector2(2.7, 4.0) ## so far aside somebody still counts as underneath: by the tail, and at most from the top of a wide tree
 
 
 func _begin_takedown(q: Dictionary) -> void:

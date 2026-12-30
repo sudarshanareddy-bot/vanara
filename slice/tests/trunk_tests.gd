@@ -15,8 +15,9 @@ func run(t: Node, lv: SliceLevel) -> void:
 	var sat := 0
 	var all: Array = w.perches
 	var each := maxi(1, all.size() / 60)
-	for i in range(0, all.size(), each):
-		var p: SliceWorld.Perch = all[i]
+	var stumps := all.filter(func(q): return q.kind == "stump")
+	for p: SliceWorld.Perch in stumps + range(0, all.size(), each).map(func(i): return all[i]):
+		var got := false
 		for k in 8:
 			var d := Vector3(cos(k * TAU / 8), 0, sin(k * TAU / 8))
 			for how in ["run", "jump", "double"]:
@@ -31,7 +32,7 @@ func run(t: Node, lv: SliceLevel) -> void:
 					m.tick(DT, d * SliceMover.SPEED, d, Vector2.ZERO, false, true)
 					m.events.clear()
 					if m.state in ["wall", "cliff", "hoist"]:
-						var stone: bool = m.state == "cliff" or m._box != null and m._box in w.near_boxes(m.pos)
+						var stone: bool = m.state == "cliff" or m._box != null and m._box.seat == null
 						if stone:
 							rock += 1
 							var key := "%s at %s %.0v" % [m.state, p.kind, p.foot]
@@ -41,7 +42,10 @@ func run(t: Node, lv: SliceLevel) -> void:
 						break
 					if m.perch:
 						sat += 1
+						got = got or m.perch == p
 						break
+		if p.kind == "stump":
+			t._check(got, "one jump brings him onto the stem at %.1v" % p.foot)
 	t._check(tries > 0, "%d runs and leaps at %d trees: %d ended in the crown, %d on rock or masonry beside it" % [tries, ceili(all.size() / float(each)), sat, rock])
 	for k in held:
 		print("    ", k, " x", held[k])

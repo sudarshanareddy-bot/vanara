@@ -81,7 +81,10 @@ func tick(dt: float) -> void:
 	while left > 0.0:
 		var h := minf(left, 1.0 / 90.0)
 		left -= h
-		var rest := Vector3(0, -0.16, 0) if m.perch and m.perch == _tree else Vector3.ZERO
+		if _tree and _tree.kind == "stump": # a dead stem does not give
+			_speed = Vector3.ZERO
+			_give = Vector3.ZERO
+		var rest := Vector3(0, -0.16, 0) if m.perch and m.perch == _tree and _tree.kind != "stump" else Vector3.ZERO
 		_speed += ((rest - _give) * STIFF - _speed * DAMP) * h
 		_give += _speed * h
 	_give = _give.limit_length(0.8)
