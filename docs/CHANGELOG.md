@@ -2,6 +2,10 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
+## After 0.54.0: stone legs and whole crowns (branch `claude/project-thread-syscd7`, on muyp7r 37c692e)
+- The curse on The Forbidden Hill (`slice/extras/stone_feet.gd`): the stone on his legs was a light grey that came out white, like cloth. Now grey-brown rock in pieces with dark cracks, a little moss and a jagged edge; it leaves piece by piece with falling shards. Colours in that shader are linear: keep them dark. The pattern is measured from him and turned with him ("here", "turn").
+- Tree crowns that open before the camera (`slice/foliage.gdshader`): wood is no longer pulled to its middle (limbs half inside the opening became grey torn shreds). Limbs, bark and branches keep their shape and thin out as fine points; they reach wider than leaves ("wide"), and when the stem just above the part that stays is in the opening, all wood of that tree goes (function `opened`). Dead stems (`_dead_tree`) have no leaf data and never fold.
+
 ## After 0.54.0: plants that answer (branch `claude/project-thread-muyp7r`, on 13pbbw 8bb8f8ae)
 Reddy, 30 Dec: "same treatment for vegetation and also its interactions with the physics with the objects in the game", and: the bending once caused the "fish lens".
 - THE RULE, kept: a plant moves only when something really touches it, the way that thing moves, and each plant in its own time. Nothing is pushed away round anybody, nothing travels with him, the ground and the picture are never bent. Checked on film (walking, stopping, turning in the grass of The Forbidden Hill, play camera and long lens): no disc, no ring.
