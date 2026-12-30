@@ -7,6 +7,13 @@ Reddy: "build it all"; no way round, nothing floats, the power is the puzzle.
 - One light, five people: carry the small sun, leave it, call it back. Stone lotuses open in it, creatures turn to stone in it and serve as stairs and weights, the others walk only where it shines. Level `rw_c2_25_cave`, recipe `tools/levels/rework/rw_c2_25_cave.py`, parts in `slice/extras/` (halls, small_sun, stone_lotus, dark_ones, party, temple_door, last_water, flag, ornaments, carved).
 - My choices: a fall costs 4 life and puts him back at the edge; the rock cannot be climbed here; seven ghouls in the long hall.
 - Checks: `tools/check.sh plan:rw_c2_25_cave shut:rw_c2_25_cave floating:rw_c2_25_cave`; a robot plays it: `tools/golden/par.sh rw_c2_25_cave "" "do=careless stage=0 seed=1"` (stages 0 to 4). Pictures: `tools/golden/tour.sh rw_c2_25_cave "u,v;u,v"`.
+## Not in a build yet, 30 December: a richer world
+Reddy: "suck low fidelity and unpleasing to look at visuals. everything need to change ... build it all".
+- WATER (`water.gd`, shaders river, stream, fall, boil, pool, dry_bed, sea): clear water with depth, foam lace, falls that tear and turn white.
+- TOP OF THE FALLS (Reddy: "looks weird"): the water comes out of a pool in a worn bed of rock, is parted by boulders and bends over a round edge.
+- ORNATE BUILDINGS (`carver.gd`, `ornate*.gd`, `ornate.gdshader`): gate tower, stepwell, halls, rock temple, houses, palace, river steps; all puzzle pieces and plain blocks are carved stone now. How to use: MAKING-LEVELS.md.
+- ROCK AND EARTH (`granite.gdshaderinc`, `ground.gdshader`, taken out of level.gd): cracks and shelves, uneven stains, pebbles, fallen leaves.
+- My choices: all colours and sizes; stone figures are our own people turned to stone (never Rama, Sita, Lakshmana or Hanuman).
 
 ## Not in a build yet, 30 December: enemies and bosses with questions of their own
 ## Not in a build yet, 30 December: old mistakes mended (branch `claude/project-thread-308zk7`)

@@ -13,7 +13,7 @@ extends SliceExtra
 ##   pools:   {"id", "at", "r", "opens": flag}: black water that clears where the ray passes over it.
 
 const Flag := preload("res://slice/extras/flag.gd")
-const HIGH := 1.75 ## metres above the floor the light runs
+const HIGH := 1.85 ## metres above the floor the light runs
 const NEAR := 2.6
 const WIDE := 1.5 ## so far beside the ray its light still counts
 const PACE := 2.0 ## of a mirror on wheels
@@ -117,70 +117,30 @@ static func _bronze(shine := 0.35) -> StandardMaterial3D:
 
 
 # ------------------------------------------------------------------ what stands there
-## A bronze servant of the sun on a carved foot, both hands held out like a bowl.
+static var _cuts := {}
+
+
+## One of the carved pieces of the House of the Sun (ornate_sun.gd), hung on a node; its lamp (the place of the light) comes back.
+func _cut(on_: Node3D, kind: String, more: Dictionary, stone_: String, up := 0.0) -> Vector3:
+	var key := [kind, more]
+	if not _cuts.has(key):
+		var c := SliceOrnate.cut(kind, more)
+		_cuts[key] = [c.mesh(), c.lamps[0] if not c.lamps.is_empty() else Vector3.ZERO]
+	Carved._put(on_, _cuts[key][0], SliceOrnate.stone(stone_, lv), Vector3(0, up, 0))
+	return _cuts[key][1] + Vector3(0, up, 0)
+
+
+## A bronze servant of the sun, both hands held out for what is laid in them.
 func _hand(q: Dictionary) -> void:
 	var n := Node3D.new()
 	add_child(n)
 	n.global_position = lv.ground(q.at)
-	n.rotation.y = deg_to_rad(float(q.yaw))
-	Carved._put(n, Carved.turned([[1.05, -0.4], [1.05, 0.10], [0.98, 0.16], [0.80, 0.22], [0.80, 0.30]], 12), _stone("vine"))
-	var f := SliceVanara.new()
-	n.add_child(f)
-	f.setup("prince")
-	f.position.y = 0.30
-	f.scale = Vector3.ONE * 1.12
-	f.play_clip("Idle", 0.0)
-	f.anim.seek(0.4, true)
-	f.anim.speed_scale = 0.0
-	f.set_meta("hangs", true)
-	var metal := _bronze()
-	for x in SliceActor._all(f, "MeshInstance3D"):
-		x.material_override = metal
-	var bowl := Carved._put(n, Carved.turned([[0.02, -0.16], [0.14, -0.14], [0.27, -0.05], [0.34, 0.06], [0.31, 0.06], [0.24, -0.02], [0.02, -0.08]], 20), Carved.stone(1.0, "beads", Color(0.6, 0.45, 0.3), 1.0), Vector3(0, HIGH - 0.22, 0.72))
-	bowl.rotation.y = 0.0
-	var halo := Carved._put(n, Carved.disc_mesh(0.62), Carved.stone(1.0, "sun", Color(0.6, 0.45, 0.3), 1.0), Vector3(0, 2.02, -0.32), PI)
-	var halo2 := Carved._put(n, Carved.disc_mesh(0.62), Carved.stone(1.0, "sun", Color(0.6, 0.45, 0.3), 1.0), Vector3(0, 2.02, -0.34))
+	n.rotation.y = deg_to_rad(float(q.yaw)) + PI
+	var lamp := _cut(n, "bronze_hands", {"high": HIGH / 0.812}, "bronze")
 	var p := n.global_position
-	var b := lv.world.add_box(Vector2(p.x, p.z), Vector2(0.75, 0.75), n.rotation.y, p.y - 1.0, p.y + 2.6)
-	_mine[b] = true
+	_mine[lv.world.add_box(Vector2(p.x, p.z), Vector2(0.72, 0.72), n.rotation.y, p.y - 1.0, p.y + 2.6)] = true
 	var way := dir_of(float(q.yaw))
-	hands.append({"d": q, "id": q.id, "at": p + Vector3(0, HIGH, 0) + way * 0.72, "foot": p, "way": way, "node": n, "fig": f, "halo": [halo, halo2], "lit": 0.0})
-	_reach_out.call_deferred(hands[-1])
-
-
-## His two hands under the bowl.
-func _reach_out(h: Dictionary) -> void:
-	var sk: Skeleton3D = h.fig.skel
-	if sk == null:
-		return
-	for s in ["L", "R"]:
-		var up := sk.find_bone("DEF-upper_arm." + s)
-		var low := sk.find_bone("DEF-forearm." + s)
-		var hand := sk.find_bone("DEF-hand." + s)
-		if up < 0 or low < 0 or hand < 0:
-			return
-		var to: Vector3 = h.at + Vector3(0, -0.24, 0) + h.way.cross(Vector3.UP) * (0.17 if s == "R" else -0.17) - h.way * 0.10
-		_bend(sk, up, low, hand, sk.global_transform.affine_inverse() * to, sk.global_transform.basis.inverse() * Vector3.DOWN)
-
-
-## Two bones reach a point; `pole`: where the elbow points. (skeleton space)
-static func _bend(sk: Skeleton3D, a: int, b: int, c: int, to: Vector3, pole: Vector3) -> void:
-	var pa := sk.get_bone_global_pose(a)
-	var pb := sk.get_bone_global_pose(b)
-	var pc := sk.get_bone_global_pose(c)
-	var la := pa.origin.distance_to(pb.origin)
-	var lb := pb.origin.distance_to(pc.origin)
-	var way := to - pa.origin
-	var far := clampf(way.length(), 0.05, (la + lb) * 0.995)
-	var x := (la * la - lb * lb + far * far) / (2.0 * far)
-	var side := (pole - way.normalized() * pole.dot(way.normalized())).normalized()
-	var elbow := pa.origin + way.normalized() * x + side * sqrt(maxf(la * la - x * x, 0.0))
-	pa.basis = Basis(Quaternion((pb.origin - pa.origin).normalized(), (elbow - pa.origin).normalized())) * pa.basis
-	sk.set_bone_global_pose(a, pa)
-	pb = sk.get_bone_global_pose(b)
-	pc = sk.get_bone_global_pose(c)
-	pb.basis = Basis(Quaternion((pc.origin - pb.origin).normalized(), (to - pb.origin).normalized())) * pb.basis
-	sk.set_bone_global_pose(b, pb)
+	hands.append({"d": q, "id": q.id, "at": p + Vector3(0, HIGH, 0) + way * -lamp.z, "foot": p, "way": way, "node": n, "lit": 0.0})
 
 
 func _mirror(q: Dictionary) -> void:
@@ -194,39 +154,26 @@ func _mirror(q: Dictionary) -> void:
 		_cart(n, m)
 	else:
 		n.global_position = lv.ground(q.at)
-		SliceOrnatePieces.put(n, "mirror_foot", "sandstone", lv)
-	SliceOrnatePieces.put(n, "mirror_stem", "bronze", lv)
+		_cut(n, "mirror_foot", {"wide": 1.4}, "sandstone")
 	m.node = n
 	var at := n.global_position + Vector3(0, HIGH, 0)
+	if q.has("aim_at"): # where on its rail its turns are measured
+		at = m.rail[0].lerp(m.rail[1], float(q.aim_at)) + Vector3(0, HIGH, 0)
 	for s in q.sets:
 		if s is Dictionary:
-			var c := at
-			m.sets.append(((_spot_at(s.to) - c).normalized() - (c - _spot_at(s.from)).normalized()).normalized())
+			m.sets.append(((_spot_at(s.to) - at).normalized() - (at - _spot_at(s.from)).normalized()).normalized())
 		else:
 			m.sets.append(dir_of(float(s)))
 	var head := Node3D.new()
-	head.position.y = HIGH
 	n.add_child(head)
-	SliceOrnatePieces.put(head, "mirror_frame", "bronze", lv)
-	var face := MeshInstance3D.new()
-	var disc := CylinderMesh.new()
-	disc.top_radius = 0.80
-	disc.bottom_radius = 0.80
-	disc.height = 0.05
-	disc.radial_segments = 40
-	face.mesh = disc
-	face.rotation.x = PI / 2
-	face.position.z = 0.05
-	var sheen := StandardMaterial3D.new()
-	sheen.albedo_color = Color(1.0, 0.86, 0.55)
-	sheen.metallic = 1.0
-	sheen.roughness = 0.10
+	var tall := 1.98 if m.rail.is_empty() else 1.60
+	var up := HIGH - 0.86 - tall * 0.5
+	_cut(head, "mirror_tall", {"wide": 1.4, "high": tall}, "bronze", up)
+	var sheen := SliceOrnateSun.glass()
 	sheen.emission_enabled = true
 	sheen.emission = Color(1.0, 0.74, 0.36)
-	sheen.emission_energy_multiplier = 0.12
-	face.material_override = sheen
-	face.set_meta("dressed", true)
-	head.add_child(face)
+	sheen.emission_energy_multiplier = 0.05
+	Carved._put(head, SliceOrnateSun.mirror_face({"wide": 1.4, "high": tall}), sheen, Vector3(0, up, 0))
 	m.head = head
 	m.face = sheen
 	head.quaternion = _facing(m)
@@ -236,15 +183,13 @@ func _mirror(q: Dictionary) -> void:
 	mirrors.append(m)
 
 
-static func _turned_to(normal: Vector3) -> Quaternion:
-	return Basis.looking_at(-normal, Vector3.UP).get_rotation_quaternion()
-
-
+## How its frame stands: it turns on its foot and does not lean, however the light goes up or down.
 func _facing(m: Dictionary) -> Quaternion:
-	return (m.node.global_transform.basis.get_rotation_quaternion().inverse() * _turned_to(m.sets[m.now])).normalized()
+	var n: Vector3 = m.sets[m.now]
+	return Quaternion(Vector3.UP, wrapf(atan2(-n.x, -n.z) - m.node.rotation.y, -PI, PI))
 
 
-## A little chariot of the sun: a carved car, four spoked wheels, two bronze horses' heads would be too much here.
+## A little chariot of the sun: a carved car on four spoked wheels.
 func _cart(n: Node3D, m: Dictionary) -> void:
 	var way: Vector3 = (m.rail[1] - m.rail[0]) * Vector3(1, 0, 1)
 	n.rotation.y = atan2(way.x, way.z)
@@ -272,8 +217,6 @@ func _cart(n: Node3D, m: Dictionary) -> void:
 			rim.set_meta("dressed", true)
 			hub.add_child(rim)
 			m.spokes.append(hub)
-	var stem := Carved._put(n, Carved.turned([[0.42, 0.70], [0.36, 0.76], [0.20, 0.80]], 12), _stone("beads"))
-	stem.set_meta("dressed", true)
 
 
 ## Two bronze grooves in the floor, and a small lotus where a mirror settles.
@@ -532,7 +475,7 @@ func tick(dt: float) -> void:
 	_shine(dt)
 	for m: Dictionary in mirrors:
 		m.glow = move_toward(m.glow, 1.0 if m in reached else 0.0, dt * 4.0)
-		m.face.emission_energy_multiplier = 0.12 + 2.6 * m.glow
+		m.face.emission_energy_multiplier = 0.05 + 2.2 * m.glow
 	for w: Dictionary in wheels:
 		_tick_wheel(w, dt)
 	for h: Dictionary in hands:
@@ -756,9 +699,6 @@ func _shine(dt: float) -> void:
 		_spot.look_at(path[-1] - back, Vector3.UP if absf(back.y) < 0.95 else Vector3.RIGHT)
 		if randf() < dt * 14.0:
 			SliceBits.of(lv).throw("glow", 1, path[-1] + back * 0.2, {"spread": 80.0, "speed": [0.2, 0.9], "round": 0.5, "high": 0.4, "fall": -0.4, "life": [0.6, 1.5], "size": [0.02, 0.05], "colours": [Color(3.0, 2.2, 0.8)]})
-	for q: Dictionary in hands:
-		for x: MeshInstance3D in q.halo:
-			x.rotation.z += dt * (0.5 if held >= 0 and hands[held] == q or q in reached else 0.0)
 
 
 func _along(s: float) -> Vector3:

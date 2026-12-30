@@ -201,6 +201,31 @@ func _long_ray() -> void:
 
 
 # ------------------------------------------------------------------ places written as in tools/levels/rework/kit6.py: u right, v up the picture
+## do=still at=u,v;u,v : he stands there; with a light laid into hand "h" and mirrors as in "m=id:now:place,..."
+func _still() -> void:
+	var sun = extra("small_sun")
+	var ray = extra("long_ray")
+	sun.give()
+	for f in str(o.get("flags", "")).split(",", false):
+		for x in lv.extras:
+			if x.id == f:
+				x.finish()
+	await frames(300)
+	for q in str(o.get("m", "")).split(",", false):
+		ray.recall({"on": true, "mirrors": [[q.get_slice(":", 0), int(q.get_slice(":", 1)), float(q.get_slice(":", 2))]]})
+	if o.has("h"):
+		sun.how = "hands"
+		ray.held = int(o.h)
+		sun.at = ray.hands[int(o.h)].at
+	var n := 0
+	for s in str(o.at).split(";"):
+		await put(float(s.get_slice(",", 0)), float(s.get_slice(",", 1)))
+		await frames(int(o.get("wait", "80")))
+		print("    path %s" % [ray.path.map(func(q): return [snappedf((q.z - q.x) * 0.7071, 0.1), snappedf((q.z + q.x) * 0.7071, 0.1), snappedf(q.y, 0.1)])])
+		await snap("%ss%02d" % [o.get("tag", ""), n])
+		n += 1
+
+
 func at(u: float, v: float) -> Vector3:
 	return lv.ground([(v - u) * sqrt(0.5), (v + u) * sqrt(0.5)])
 

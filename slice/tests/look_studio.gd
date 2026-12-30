@@ -4,11 +4,14 @@ extends Node3D
 ## Saved as shots/studio/<show>_<shot>.jpg. A man-sized post stands in every picture.
 
 const EYES := { # eye, target
-	"water": {"play": [Vector3(-5, 9.5, 14.0), Vector3(0, 0.6, 5.5)], "fall": [Vector3(-3.5, 3.0, 11.0), Vector3(0, 4.0, 0)], "side": [Vector3(6.5, 3.0, 3.6), Vector3(0, 4.0, 0.5)], "foot": [Vector3(-3.0, 2.6, 6.5), Vector3(0, 0.8, 0.8)], "low": [Vector3(-6, 2.0, 21.0), Vector3(2, 1.5, 4)], "bowls": [Vector3(-13, 6.5, 13.0), Vector3(-9, 0.5, 6.5)]},
+	"water": {"play": [Vector3(-5, 9.5, 14.0), Vector3(0, 0.6, 5.5)], "fall": [Vector3(-3.5, 3.0, 11.0), Vector3(0, 4.0, 0)], "side": [Vector3(6.5, 3.0, 3.6), Vector3(0, 4.0, 0.5)], "brink": [Vector3(-4.5, 9.8, 6.5), Vector3(0, 7.4, -0.8)], "top": [Vector3(-3.2, 10.6, -7.5), Vector3(0.4, 7.7, -0.5)], "foot": [Vector3(-3.0, 2.6, 6.5), Vector3(0, 0.8, 0.8)], "low": [Vector3(-6, 2.0, 21.0), Vector3(2, 1.5, 4)], "bowls": [Vector3(-13, 6.5, 13.0), Vector3(-9, 0.5, 6.5)]},
+	"skies": {"sun": [Vector3(0, 2, 0), Vector3(0, 0, 0)]},
 	"hall": {"play": [Vector3(-9, 11, -13), Vector3(0, 2.5, 0)], "near": [Vector3(-3.5, 2.2, -9), Vector3(-1, 3.2, -4)], "wall": [Vector3(9.5, 3.4, -8.5), Vector3(12, 2.0, -2)], "side": [Vector3(0, 4.5, -21), Vector3(2, 3.6, 0)]},
 	"tower": {"play": [Vector3(-4, 11, -30), Vector3(0, 12.5, 0)], "near": [Vector3(-6, 7.6, -7.5), Vector3(1, 8.6, 1)], "door": [Vector3(-5, 2.2, -9), Vector3(1, 3.2, 1)]},
 	"well": {"play": [Vector3(0, 11, -32), Vector3(0, 10.5, 0)], "near": [Vector3(-3, 5.2, -9), Vector3(-7, 4.4, 3)], "low": [Vector3(4, 2.0, -9), Vector3(6, 4.5, 3)]},
 	"town": {"play": [Vector3(-11, 5.5, -16), Vector3(-2, 3.4, 0)], "palace": [Vector3(40, 5, -26), Vector3(40, 6, 0)], "ghat": [Vector3(-26, 3.5, -16), Vector3(-24, -0.4, -2)]},
+	"sun": {"play": [Vector3(-1, 5.0, -11), Vector3(0.5, 1.7, 0)], "hands": [Vector3(-7.0, 2.3, -4.2), Vector3(-5.4, 1.6, 0)], "mirror": [Vector3(-3.4, 2.4, -4.6), Vector3(-1.2, 1.7, 0)], "tree": [Vector3(3.2, 3.4, -7), Vector3(4.6, 3.0, 0)]},
+	"three": {"play": [Vector3(-13, 14, -26), Vector3(0, 8.0, 0)]},
 	"rock": {"play": [Vector3(-7, 6, -17), Vector3(0, 4.6, 0)], "things": [Vector3(14, 3.5, -10), Vector3(14, 1.3, -1)]},
 	"pieces": {"play": [Vector3(0, 9, -13), Vector3(0, 0.8, 1)], "near": [Vector3(-6.5, 3.2, -8), Vector3(-4, 1.2, -1.5)], "right": [Vector3(5.0, 3.5, -9), Vector3(6, 1.3, 0)], "blocks": [Vector3(4, 6, 1), Vector3(-1, 1.5, 11)]},
 }
@@ -58,6 +61,10 @@ func _ready() -> void:
 			var f := a.substr(4).split_floats(",")
 			eyes = {"eye": [Vector3(f[0], f[1], f[2]), Vector3(f[3], f[4], f[5])]}
 			shots = []
+	if show == "skies":
+		await _look_at_skies(cam)
+		get_tree().quit()
+		return
 	for k in eyes:
 		if not shots.is_empty() and not k in shots:
 			continue
@@ -145,7 +152,7 @@ func _water() -> void:
 	var river := PlaneMesh.new()
 	river.size = Vector2(60, 60)
 	SliceWater._show(self, river, SliceWater.mat("river.gdshader", "river"), Vector3(0, -0.95, 32))
-	var f := SliceWater.fall(Vector3(0, 8.0, -0.3), Vector3(0, 0, 1), 7.6, 3.2)
+	var f := SliceWater.fall(Vector3(0, 8.0, -0.3), Vector3(0, 0, 1), 7.6, 3.2, rock)
 	add_child(f)
 	var pts := PackedVector3Array()
 	for i in 40:
@@ -154,7 +161,7 @@ func _water() -> void:
 		pts.append(Vector3(x, minf(_height(x, z) + 0.42, INF if i == 0 else pts[i - 1].y - 0.005), z))
 	var m := SliceWater.mat("stream.gdshader", "spring")
 	m.set_shader_parameter("long", SliceWater.length(pts))
-	SliceWater._show(self, SliceWater.stream(pts, 3.4, 0.0), m)
+	SliceWater._show(self, SliceWater.stream(pts, 3.4, 0.0, 12, _height), m)
 	for q in [[Vector3(-7, 0, 5), 4.0, 1.0], [Vector3(-11.5, 0, 8), 3.2, 0.45]]:
 		var b := SliceWater.bowl(q[1], rock, int(q[1] * 10))
 		b.position = q[0] + Vector3(0, _height(q[0].x, q[0].z), 0)
@@ -162,7 +169,7 @@ func _water() -> void:
 		add_child(b)
 	if not "clean" in OS.get_cmdline_user_args():
 		_man(Vector3(3.5, _height(3.5, 6), 6))
-	_man(Vector3(-9, _height(-9, 5), 5))
+		_man(Vector3(-9, _height(-9, 5), 5))
 
 
 func _hall() -> void:
@@ -202,6 +209,39 @@ func _town() -> void:
 	SliceWater._show(self, g, SliceOrnate.stone("granite"), Vector3(40, -0.01, 12))
 	SliceWater._show(self, g, SliceWater.mat("river.gdshader", "river"), Vector3(-60, -2.1, -14))
 	_man(Vector3(-4, 0, -5.5))
+
+
+func _sun() -> void:
+	_land(func(_x: float, _z: float) -> float: return -0.36, 20.0, rock)
+	for i in 7:
+		for j in 3:
+			_ornate("floor_slab", Vector3(i * 2.02 - 6.0, 0, j * 2.02 - 3.0))
+	_ornate("bronze_hands", Vector3(-5.4, 0, 0))
+	var ball := SphereMesh.new()
+	ball.radius = 0.11
+	ball.height = 0.22
+	var m := StandardMaterial3D.new()
+	m.emission_enabled = true
+	m.emission = Color(1.0, 0.7, 0.3)
+	m.emission_energy_multiplier = 5.0
+	var at: Vector3 = SliceOrnate.cut("bronze_hands").lamps[0] + Vector3(-5.4, 0, 0)
+	SliceWater._show(self, ball, m, at)
+	var l := OmniLight3D.new()
+	l.light_color = Color(1.0, 0.75, 0.4)
+	l.light_energy = 1.5
+	l.position = at + Vector3(0, 0.2, -0.2)
+	add_child(l)
+	_ornate("mirror_foot", Vector3(-1.2, 0, 0))
+	_ornate("mirror_tall", Vector3(-1.2, 0, 0))
+	SliceWater._show(self, SliceOrnateSun.mirror_face(SliceOrnate.KINDS.mirror_tall), SliceOrnateSun.glass(), Vector3(-1.2, 0, 0))
+	_ornate("golden_tree", Vector3(4.6, 0, 0))
+	_ornate("golden_tree", Vector3(9.0, 0, 3), {"seed": 2, "high": 6.0})
+
+
+func _three() -> void:
+	_land(func(_x: float, _z: float) -> float: return 0.0, 24.0, rock)
+	_ornate("pillared_hall", Vector3.ZERO, {"bays": [4, 3], "floors": 3, "open": true})
+	_man(Vector3(-3, 0.9, -5.6))
 
 
 func _rock() -> void:
@@ -265,3 +305,25 @@ func _pieces() -> void:
 		P.block(n.call(q[0], q[1]), {"wide": q[2], "deep": q[3], "high": q[4], "up": q[5]}, q[5] - (0.6 if q[5] == 0.0 else 0.0), null)
 	_man(Vector3(3.4, 0, -1.5))
 	_man(Vector3(-5, 0, 9))
+
+
+func _skies() -> void:
+	_land(func(x: float, z: float) -> float: return 0.6 * noise.get_noise_2d(x * 4.0, z * 4.0), 24.0, rock)
+
+
+## Every hour in clear weather and a few in others, towards the sun (and away from it: `back`).
+func _look_at_skies(cam: Camera3D) -> void:
+	var dome := SliceDome.new()
+	add_child(dome)
+	dome._ridges = 1.0
+	await (dome._mat.get_shader_parameter("noise") as NoiseTexture2D).changed
+	for q in ["day/clear", "morning/clear", "evening/clear", "sunrise/clear", "first_light/clear", "dusk/clear", "night/clear", "morning/clouds", "day/monsoon"]:
+		var s := SliceWeather.sky(q.get_slice("/", 0), q.get_slice("/", 1))
+		dome.show_sky(s)
+		var way := Vector3(sin(deg_to_rad(s.from)), 0, cos(deg_to_rad(s.from))) * (-1.0 if "back" in OS.get_cmdline_user_args() else 1.0)
+		cam.look_at_from_position(Vector3(0, 3, 0), way.rotated(Vector3.UP, 0.35) * 10 + Vector3(0, 4.7, 0))
+		RenderingServer.render_loop_enabled = true
+		for i in 2:
+			await RenderingServer.frame_post_draw
+		RenderingServer.render_loop_enabled = false
+		get_viewport().get_texture().get_image().save_jpg("res://shots/studio/sky_%s.jpg" % q.replace("/", "_"), 0.92)

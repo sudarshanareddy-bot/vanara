@@ -11,6 +11,7 @@ uniform float lip = 1.2; // metres it runs over the rock before it drops
 uniform float shred = 0.0; // 0: the body of it, 1: what has torn loose in front
 uniform float seed = 0.0;
 uniform float tears = 4.0; // metres until it is torn right through
+uniform vec4 parts[2]; // rocks at the edge that part it: where across, half as wide, metres until it has closed again
 varying vec3 wp;
 varying float torn;
 varying float lx; // the streaks fall straight, whatever the edges do
@@ -30,7 +31,7 @@ void vertex() {
 	float lost = textureLod(water_f, vec2(seed + 0.13, UV.y * 0.055), 2.0).b - 0.5;
 	float left = textureLod(water_f, vec2(seed + 0.41, UV.y * 0.085), 1.0).b;
 	float right = textureLod(water_f, vec2(seed + 0.77, UV.y * 0.085), 1.0).b;
-	VERTEX.x += (lost * min(0.8, 0.5 / w + 0.2) + mix(left, -right, UV.x) * w * 0.24) * smoothstep(0.0, 1.6, UV.y);
+	VERTEX.x += (lost * min(0.8, 0.5 / w + 0.2) + mix(left, -right, UV.x) * w * 0.24) * smoothstep(0.0, 2.5, UV2.y);
 	lx = VERTEX.x;
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
@@ -74,21 +75,55 @@ void fragment() {
 	float thin = smoothstep(1.2, 0.3, wide);
 	float need = mix(0.05 + 0.25 * thin, mix(0.41, 0.62, shred) + 0.17 * thin, torn);
 	float cover = smoothstep(need, need + mix(0.06, 0.17, torn), mass) * smoothstep(0.0, 0.5, head) * smoothstep(0.0, 0.06, bank) * smoothstep(0.1, 0.7, UV.y);
+	float ahead = lip - UV.y; // metres before the edge
+	float cut = 1.0; // the lee of the rocks
+	float rim = 0.0;
+	for (int i = 0; i < 2; i++) {
+		float shut = 1.0 - clamp(down / parts[i].z, 0.0, 1.0);
+		float off = abs(x - parts[i].x) - parts[i].y * sqrt(shut) + (big - 0.5) * 0.9 * torn + (texture(water_f, vec2(seed + parts[i].x, down * 0.11)).b - 0.5) * 0.7 * smoothstep(0.0, 1.0, down);
+		float on = step(ahead, 0.1) * step(0.01, shut) * step(0.01, parts[i].y);
+		cut = min(cut, mix(1.0, smoothstep(0.0, 0.16, off), on));
+		rim = max(rim, on * smoothstep(0.55, 0.05, off) * shut);
+	}
+	cover *= cut;
 	cover *= mix(1.0, smoothstep(0.02, 0.35, torn), shred);
 	// air in it: none at the lip, first in the thick ropes and at the edges, then everywhere
 	float white = smoothstep(1.02 - 0.80 * smoothstep(0.0, 0.75, torn), 1.22 - 0.62 * torn, d + 0.30 * (1.0 - side) + 0.10 * fine);
-	white = max(white, smoothstep(0.15, 0.8, torn) * 0.72);
+	white = max(white, smoothstep(0.15, 0.8, torn) * mix(0.12, 0.85, smoothstep(0.40, 0.80, d)));
+	// it gathers and tears at once where the bed is rough: streaks begin before the edge
+	float hurry = smoothstep(2.2, -0.3, ahead);
+	white = max(white, hurry * smoothstep(0.66 - 0.22 * hurry - 0.2 * rim, 0.95 - 0.2 * rim, fine * 0.6 + big * 0.5));
+	white = max(white, rim * smoothstep(0.35, 0.7, fine + 0.15));
 	vec2 bump = vec2(-dx * 2.6, dy * 1.2) * (0.30 + torn);
 	vec3 seen = textureLod(screen_tex, SCREEN_UV + bump * 0.05, 1.0).rgb * exp(-drinks * 0.35);
 	vec3 across = normalize(cross(vec3(0.0, 1.0, 0.0), NORMAL) + vec3(1e-4));
 	NORMAL = normalize((FRONT_FACING ? NORMAL : -NORMAL) + across * bump.x + vec3(0.0, bump.y, 0.0));
-	float hollow = smoothstep(0.34, 0.78, d); // between the ropes it is darker and bluer
-	vec3 foam = mix(vec3(0.29, 0.39, 0.43), vec3(0.76, 0.80, 0.80), hollow) * (0.86 + 0.22 * fine);
+	float hollow = smoothstep(0.42, 0.98, d); // between the ropes it is darker and bluer
+	vec3 foam = mix(vec3(0.13, 0.25, 0.28), vec3(0.56, 0.63, 0.65), hollow * (0.55 + 0.45 * smoothstep(0.30, 0.60, fine))) * (0.80 + 0.30 * fine);
 	vec3 glass = own(0.12);
+	glass += vec3(0.012, 0.055, 0.060) * torn; // blue-green where it is still whole
 	ALBEDO = mix(glass, foam, white);
 	EMISSION = seen * (1.0 - white) * vec3(0.72, 0.84, 0.82);
 	BACKLIGHT = vec3(0.16, 0.21, 0.21) * (1.0 - hollow * 0.6);
 	ROUGHNESS = mix(0.06, 0.85, white);
 	SPECULAR = mix(0.5, 0.2, white);
+	if (ahead > -0.4) { // the brook before the edge: one sees its bed; foam where it meets rock
+		float brook = smoothstep(-0.4, 0.5, ahead);
+		vec3 dir = normalize((MODEL_MATRIX * vec4(0.0, 0.0, 1.0, 0.0)).xyz);
+		vec2 flow = dir.xz * mix(2.6, 0.7, smoothstep(0.0, 3.0, ahead));
+		vec2 s = waves_at(wp.xz * 1.6, flow * 1.6, TIME) * mix(0.9, 0.5, smoothstep(0.0, 3.0, ahead)) + rings(wp.xz, TIME, weather.x);
+		float deep, path;
+		vec3 below = through(SCREEN_UV, INV_PROJECTION_MATRIX, INV_VIEW_MATRIX, VERTEX, wp, s, TIME, deep, path);
+		float shore = smoothstep(0.22, 0.0, deep);
+		float f = lace(wp.xz * 1.5, flow * 1.5, TIME, clamp(0.12 + 0.45 * shore + 0.55 * hurry * hurry, 0.0, 0.85));
+		f = max(f * 0.9, white * hurry);
+		vec3 up = normalize((VIEW_MATRIX * vec4(-s.x, 1.0, -s.y, 0.0)).xyz);
+		NORMAL = normalize(mix(NORMAL, up, brook * 0.8));
+		ALBEDO = mix(ALBEDO, mix(own(max(path, 0.2)), foam, f), brook);
+		EMISSION = mix(EMISSION, below * (1.0 - f), brook);
+		ROUGHNESS = mix(ROUGHNESS, mix(0.08, 0.8, f), brook);
+		BACKLIGHT *= 1.0 - brook;
+		cover = mix(cover, smoothstep(0.0, 0.05, deep) * smoothstep(0.0, 0.5, head) * (1.0 - shred), brook);
+	}
 	ALPHA = cover * mix(1.0, 0.80, shred) * mix(1.0, 0.72, smoothstep(1.0, 0.4, wide));
 }

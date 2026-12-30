@@ -6,7 +6,7 @@ deco += [item("pillar", u, 6.6, tall=7) for u in (-10, -3, 4)]
 write({
     "id": "test_long_ray", "name": "The Long Ray (test)", "intro": "", "goal": "", "chapter": -1, "realm": "cave", "seed": 61, "mix": False,
     "start": p(-9, -3), "land": land([(-14, -9), (40, 9)], 14), "trail": [[*p(-6, 0), *p(6, 0), 8]],
-    "sky": {"time": "glow", "weather": "clear", "changes": []}, "grown": {"surya": 1},
+    "sky": {"time": "cave", "weather": "clear", "changes": []}, "grown": {"surya": 1},
     "extras": [
         {"do": "halls", "id": "halls", "rooms": [room(0, 0, 13, 8, 6), room(32, 0, 5, 6, 6)], "ways": [way((12, 0, 6, 6), (28, 0, 6, 6))], "pits": [room(20, 0, 7, 10, -6)]},
         {"do": "small_sun", "id": "sun", "rows": [{**row(13.8, 0, 26.2, 0, 6, 12), "strong": True}]},
