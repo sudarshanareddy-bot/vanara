@@ -768,6 +768,8 @@ func scene(from: Node, level: SliceLevel) -> void:
 		for m in lv.missions: # a scene that follows in the same room must not begin over this one
 			if later and m is SliceSceneStep:
 				m.d.area = [1.0e6, 1.0e6, 1.0]
+			elif later: # nor does the step after it lay hands on him meanwhile (the four who seize him did)
+				m.d.after = "never"
 			later = later or m.id == take
 	else:
 		for m in lv.missions: # the end of the level: everything is done

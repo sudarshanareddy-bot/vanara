@@ -318,6 +318,9 @@ func _thrown() -> void:
 		SliceLimbs.on(m.skel).rest()
 		var away: Vector3 = _ahead.rotated(Vector3.UP, float(m.get_meta("fan")) * 1.3 + 0.25) * randf_range(3.2, 4.0) - _side * 1.2
 		m.play_action("Hit_Knockback", 0.9, 0.08)
+		var lands: Vector3 = m.position + away - _spot # nobody comes to lie in the way before him, where the king walks next, nor under those who stand and watch
+		var wide := lands.dot(_ahead.cross(Vector3.UP))
+		away += _ahead.cross(Vector3.UP) * ((1.0 if wide >= 0.0 else -1.0) * clampf(absf(wide), 1.7, 3.6) - wide) + _ahead * (clampf(lands.dot(_ahead), 0.4, 3.4) - lands.dot(_ahead))
 		var tw := m.create_tween()
 		tw.tween_property(m, "position", m.position + away, 0.7).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 		tw.tween_callback(func() -> void:

@@ -150,14 +150,14 @@ low = {"ravana": {"look": "ravana", "at": [0, 5.6], "face": "angada"}}
 A = {"angada": {"at": [0, 2.6], "face": [0, 20]}}
 scene("friend", "The Friend of His Father", HALL, {**throne, **men, "angada": {"at": [0, -9], "face": [0, 20]}}, [
     sh([0.0, 1.5, -15.5], [0, 5.4, 12], None, to=[0, 1.7, -12.5], fov=62, secs=6.5, do={"angada": {"from": [0, 0, -9.5], "go": [0, 0, -1.6], "over": 6.5, "steps": True, "clip": "Walk", "soft": [0, 0]}}),
-    sh([4.8, 1.3, 4.0], [-1.0, 1.5, 2.2], "Ravana: They send me monkeys now. What do they call you?", to=[4.4, 1.3, 3.6], fov=46, speaker="ravana", do={"angada": {"from": [0, 0, 0], "go": [0, 0, 2.6], "over": 2.2, "steps": True, "clip": "Walk", "soft": [0, 0.4], "then": "Idle", "eyes": "ravana"}}, cues=[[0.1, "sound", "laugh"]][:0]),
+    sh([4.8, 1.3, 4.0], [-1.0, 1.5, 2.2], "Ravana: They send me monkeys now. What do they call you?", to=[4.4, 1.3, 3.6], fov=46, speaker="ravana", heads=["angada"], do={"angada": {"from": [0, 0, 0], "go": [0, 0, 2.6], "over": 2.2, "steps": True, "clip": "Walk", "soft": [0, 0.4], "then": "Idle", "eyes": "ravana"}}, cues=[[0.1, "sound", "laugh"]][:0]),
     sh([1.1, 1.45, 5.0], [-0.05, 1.45, 2.6], "Angada: Angada. I'm Vali's son.", fov=34),
-    sh([-3.4, 2.0, 5.2], [0.2, 2.9, 14], None, to=[-3.2, 1.7, 3.4], fov=48, secs=8.0, do={"ravana": {"from": [0, 2.0, 14.6], "go": [0, 0.0, 5.6], "over": 7.4, "steps": True, "clip": "Walk_Formal", "then": "Idle", "blend": 0}, "angada": {"eyes": "ravana"}}),
+    sh([-3.4, 2.0, 5.2], [0.1, 2.5, 11], None, to=[-3.2, 1.8, 3.4], fov=48, secs=8.0, heads=["ravana"], do={"ravana": {"from": [0, 2.0, 14.6], "go": [0, 0.0, 5.6], "over": 7.4, "steps": True, "clip": "Walk_Formal", "then": "Idle", "blend": 0}, "angada": {"eyes": "ravana"}}),
     sh([-1.7, 1.75, 1.5], [0.15, 2.0, 5.6], "Ravana: You have his shoulders. Did he ever tell you how we met?", fov=38, do={"ravana": {"eyes": "angada", "from": [0, 0, 5.6], "clip": "Idle"}}),
     sh([1.2, 1.6, 5.2], [-0.05, 1.45, 2.6], "Angada: He said he was praying, and you came from behind.", fov=34),
     sh([-1.9, 1.7, 1.9], [0.1, 1.95, 5.6], "Ravana: I wanted to fight him! He put me under his arm like a loaf of bread, and went on praying. At four different seas!", to=[-1.7, 1.7, 2.2], fov=40, do={"ravana": {"clip": "Idle_Talking"}}),
     sh([1.2, 1.55, 4.8], [0, 1.45, 2.6], "Angada: He said you kicked.", fov=32),
-    sh([-3.6, 1.7, 3.6], [0, 1.6, 4.2], None, fov=44, secs=4.2, do={"ravana": {"clip": "Idle"}}, cues=[[2.0, "ravana", {"clip": "Idle_Talking"}]]),
+    sh([-4.8, 1.8, 3.9], [0, 1.75, 4.1], None, fov=44, secs=4.2, heads=["ravana", "angada"], do={"ravana": {"clip": "Idle"}}, cues=[[2.0, "ravana", {"clip": "Idle_Talking"}]]),
     sh([-1.6, 1.8, 2.4], [0.1, 2.0, 5.6], "Ravana: We lit a fire that evening, and swore to be brothers. When I heard how he died, I had every lamp in this hall put out. For three days.", to=[-1.3, 1.8, 2.9], fov=34, do={"ravana": {"clip": "Idle"}}),
     sh([1.0, 1.4, 4.7], [-0.05, 1.42, 2.6], None, to=[0.9, 1.4, 4.5], fov=30, secs=4.0, do={"angada": {"clip": "Bow_Head_Stay", "eyes": None}}),
 ], "Walk up to the throne", r=16)
@@ -201,12 +201,17 @@ L.step("foot", "foot", "The Foot", 0, "Do not strike. Let nobody move you", area
            {"who": "Indrajit", "kinds": ["warrior"], "says": "Father, let me throw him out. One man will do.", "heaves": [[1.0, 1.2], [0.9, 1.4]], "shouts": ["Your father died behind a tree!"], "fails": "The foot has not moved"},
            {"who": "Prahasta", "kinds": ["warrior", "brute", "warrior", "warrior"], "says": "Four of you. All together!", "heaves": [[1.0, 1.5], [0.7, 0.0], [0.8, 1.6]], "shouts": ["He sold his father for a crown he never got!", "Hit us, coward! Hit us!"], "fails": "Four men lie on the floor of the hall"},
            {"who": "The hall", "kinds": ["warrior", "brute", "warrior", "brute", "warrior", "warrior"], "says": "Pull! For the king!", "heaves": [[1.0, 1.7], [0.6, 1.4], [1.0, 2.2]], "shouts": ["Vali was a thief! He stole his brother's wife!", "Why don't you fight?"], "fails": "He isn't even fighting back!"}])
-scene("bends", "The King Bends Down", HALL, {"angada": {"at": [0, 3.0], "face": [0, 20]}, **men, "ravana": {"look": "ravana", "at": [0, 8.2], "face": "angada"}}, [
-    sh([-3.2, 1.0, 2.0], [0, 1.3, 4.6], None, to=[-2.8, 0.9, 2.4], fov=46, secs=5.0, do={"ravana": {"from": [0, 0, 8.2], "go": [0, 0, 4.35], "over": 3.6, "steps": True, "clip": "Walk_Formal", "then": "Idle"}, "angada": {"clip": "Idle_FoldArms"}}),
-    sh([-4.4, 1.0, 3.2], [0, 1.05, 3.7], None, to=[-4.1, 1.0, 3.3], fov=44, secs=4.4, do={"ravana": {"kneel": 1, "bend": 0.75, "hands": {"L": ["angada", 0.12, 0.2, 0.34], "R": ["angada", -0.12, 0.2, 0.34]}}}, cues=[[3.0, "angada", {"from": [0, 0, 3.0], "go": [0, 0, 2.35], "over": 0.7, "steps": True, "clip": "Walk", "then": "Idle"}], [3.3, "ravana", {"hands": {}}]]),
-    sh([2.5, 1.3, 3.1], [-0.2, 1.4, 2.4], "Angada: Not my feet. Go and touch Rama's. He'd lift you up.", fov=36, do={"ravana": {"kneel": 1, "bend": 0.5}, "angada": {"from": [0, 0, 2.35], "clip": "Idle", "eyes": "ravana"}}),
+watch = {"indrajit": {"look": "indrajit", "at": [6.0, 9.0], "face": [0, 3]}, "prahasta": {"look": "general", "at": [-4.6, 7.6], "face": [0, 3]}}  # where they stood during the foot
+scene("bends", "The King Bends Down", HALL, {"angada": {"at": [0, 3.0], "face": [0, 20]}, **watch, "ravana": {"look": "ravana", "at": [2.6, 8.4], "face": "angada"}}, [
+    # one long picture from the side: the king comes, bends down, and the prince takes his foot away; the hall watches
+    sh([-6.2, 1.25, 4.3], [0, 1.25, 4.3], None, to=[-5.4, 1.15, 3.9], fov=40, secs=10.6,
+       do={"ravana": {"from": [2.6, 0, 8.4], "go": [0, 0, 4.35], "over": 4.4, "steps": True, "clip": "Walk_Formal", "then": "Idle", "face": "angada"}, "angada": {"clip": "Idle_FoldArms", "eyes": "ravana"}},
+       cues=[[5.0, "ravana", {"kneel": 1, "bend": 0.75, "hands": {"L": ["angada", 0.12, 0.2, 0.34], "R": ["angada", -0.12, 0.2, 0.34]}}],
+             [8.0, "angada", {"from": [0, 0, 3.0], "go": [0, 0, 2.35], "over": 0.7, "steps": True, "clip": "Walk", "then": "Idle"}], [8.3, "ravana", {"hands": {}}]]),
+    sh([2.4, 1.0, 4.4], [0, 1.45, 2.35], "Angada: Not my feet. Go and touch Rama's. He'd lift you up.", to=[2.2, 1.0, 4.3], fov=36, do={"ravana": {"kneel": 1, "bend": 0.5}, "angada": {"from": [0, 0, 2.35], "clip": "Idle", "eyes": "ravana"}}),
     sh([-3.8, 1.6, -0.6], [0.1, 1.5, 4.4], None, to=[-3.6, 1.6, -0.4], fov=44, secs=4.6, do={"ravana": {"kneel": 0, "bend": 0, "eyes": None}}),
-    sh([-1.5, 1.7, 2.0], [0.1, 2.0, 4.4], "Ravana: Seize him!", fov=36, secs=2.6, do={"ravana": {"eyes": "angada", "clip": "Idle_Talking"}}),
+    # his face from below, the gold of his hall over him
+    sh([0.8, 0.8, 2.9], [0.05, 2.15, 4.35], "Ravana: Seize him!", fov=36, secs=3.0, do={"ravana": {"eyes": "angada", "clip": "Idle"}}),
 ], "Stand still", r=16)
 L.step("seized", "seize", "Four Against One", 0, "Let them take hold of you", area=[hx, hz + 2.4, 8], entry=[hx, hz], clear=[], hint="Leap, with all four of them")
 
