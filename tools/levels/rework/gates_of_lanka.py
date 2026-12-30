@@ -7,13 +7,14 @@ from kit import *  # noqa
 
 SC = os.path.join(HERE, "../../../slice/stories/scenes")
 RING = (0, -12)
-L = Level("rw_gates_of_lanka", 67, 5, "The Gates of Lanka", [(0, -66, 8), (0, -40, 6), (0, -12, 12), (0, 14, 8), (0, 28, 6)], realm="lanka", sky=("sunrise", "clear"), wide=5.0,
+L = Level("rw_gates_of_lanka", 67, 5, "The Gates of Lanka", [(0, -66, 8), (0, -40, 6), (0, -12, 12), (0, 14, 8), (0, 28, 6)], realm="lanka", sky=("morning", "clear"), wide=5.0,
           source="Valmiki's Ramayana, Yuddha Kanda 37 and 42 to 49. Laghu's cloths, the healer and Angada's watch are ours", intro="Four gates, and an army in front of each. The south gate is Angada's.", goal="Break open the south gate")
 L.d["land"] = {"middle": [0, 6], "half": [74, 92]}
 L.d["scatter_hills"] = False
 L.d["country"] = {"hills": 0.4, "places": []}
 L.d["town"] = True
 L.d["mix"] = False
+L.d["land_look"] = {"grass": 0.8, "low_a": [0.10, 0.17, 0.05], "low_b": [0.20, 0.30, 0.09], "earth": [0.86, 0.88, 0.66]}  # the green plain before the city
 L.d["mounts"] = [{"at": [-12, -68], "to": [12, -68], "wide": 26, "high": 13, "flat": 11, "step": 0, "rough": 0.5}]
 L.d["climbs"] = [{"way": [[0, -58, 13, 3], [0, -50, 8, 3.2], [0, -42, 3, 3.4], [0, -34, 0, 4]], "bank": 2.5}]
 L.d["start"] = [0, -70]
@@ -32,13 +33,13 @@ def staged_step(name, id, title, at, goal, r=7, turn=0, **k):
 B.append(["tower_front", 0, 57, 0, 0.8, {"stone": "lanka", "floors": 5, "door": 5.4, "gaps": False, "solid": False}])
 for s in (-1, 1):
     for i in range(6):
-        B.append(["carved_wall", s * (13.5 + 11.6 * i), 57.5, 0, 1.0, {"stone": "lanka", "long": 11.6, "high": 11.0}])
+        B.append(["carved_wall", s * (13.5 + 11.6 * i), 57.5, 0, 1.0, {"stone": "lanka", "long": 11.6, "high": 11.5, "up": -0.5}])
     for i, x in enumerate((19, 42, 64)):
         B.append(["tower_front", s * x, 72 + 3 * (i % 2), 0, 0.62, {"stone": "lanka", "floors": 5 + i % 2, "door": 5.0, "gaps": False, "solid": False}])
     for i, x in enumerate((9, 30, 53)):
         B.append(["town_house", s * x, 68, 0, 1.6, {"stone": "lanka", "wide": 10.0, "deep": 8.0, "floors": 3, "seed": i + 1 + (s > 0) * 3}])
 B.append(["palace_front", 0, 84, 0, 1.5, W])
-L.keep += [[x, 28, 14] for x in (-38, 0, 38)] + [[0, z, 14] for z in range(-34, 40, 10)]
+L.keep += [[x, 28, 14] for x in (-38, 13, 43)] + [[0, z, 14] for z in range(-34, 40, 10)]
 
 # ------------------------------------------------------------------ before it begins
 staged_step("ch9_before", "before", "Before It Begins", (0, -66), "Go to Rama")
@@ -50,30 +51,30 @@ for i, (x, z, look) in enumerate([(-8, -38, "runner"), (-10, -35, "elder"), (8, 
     L.d["folk"].append({"at": [x, z], "yaw": 10 * i - 20, "look": look, "clip": "Idle", "when": ["done:before", "!done:nowhere"]})
 
 # ------------------------------------------------------------------ the three bastions
-FORTS = [("b_east", 38, "east", "The Eastern Bastion", "Sun and Cloud", "The sun is in their eyes until a cloud comes. Run when they are blind", "clouds", 205),
-         ("b_mid", 0, "middle", "The Middle Bastion", "The Glare of the Gate", "The golden gate throws the light down on the field. Turn it back at them", "gate", 180),
+FORTS = [("b_east", 43, "east", "The Eastern Bastion", "Sun and Cloud", "The sun is in their eyes until a cloud comes. Run when they are blind", "clouds", 205),
+         ("b_mid", 13, "middle", "The Middle Bastion", "The Glare of the Gate", "The golden gate throws the light down on the field. Turn it back at them", "gate", 180),
          ("b_west", -38, "west", "The Western Bastion", "The Low Sun", "The sun stands low behind you. Hand its light on from shield to shield", "low", 165)]
 forts = []
 before = "before"
 for id, x, step, title, done_, goal, light, sun in FORTS:
     flag(L, id, [step], at=(x, 28), up=10)
-    L.step("solve", step, title, 0, goal, area=[x, 6, 24], entry=[x * 0.9, -4], clear=[], after=before, done=(done_, ""))
+    L.step("solve", step, title, 0, goal, area=[x, 6, 24], entry=[x * 0.9, -5], clear=[], after=before, done=(done_, ""))
     forts.append({"id": id, "at": [x, 28], "after": ["done:" + before], "light": light, "sun": sun, "men": ["archer", "warrior", "captain"] if light != "clouds" else ["archer", "warrior", "scout"]})
     before = step
 forts[2]["from"] = "w1"
-shields = [{"id": "m1", "at": [-13, 0], "of": "b_mid", "aims": [[-22, 16], "b_mid", [4, -14]], "first": 0}, {"id": "m2", "at": [13, 4], "of": "b_mid", "aims": [[24, 20], [2, -10], "b_mid"], "first": 0},
+shields = [{"id": "m1", "at": [-13, 0], "of": "b_mid", "aims": [[-22, 16], "b_mid", [4, -14]], "first": 0}, {"id": "m2", "at": [21, 3], "of": "b_mid", "aims": [[34, 14], [6, -10], "b_mid"], "first": 0},
            {"id": "w1", "at": [-14, -8], "of": "b_west", "aims": [[-10, 14], "w2", [-30, -20]], "first": 0}, {"id": "w2", "at": [-45, 5], "of": "b_west", "aims": [[-60, 16], [-30, 14], "b_west"], "first": 0}]
-covers = [[34, 0, 8], [41, 9, -10], [35, 15, 6], [-6, 6, -10], [7, 12, 12], [-3, 16, 4], [-33, 2, 0], [-41, 6, 8], [-46, 9, 25], [-35, 14, -8]]
-extra(L, "sun_bastions", "light", at=[0, 0], bastions=forts, shields=shields, spots=["m1", "m2"], covers=covers, falls=["done:west"], laghu=LAGHU, moat=[40, 54], gate=55.0, bank=39.0)
+covers = [[40, 0, 8], [46, 9, -10], [40, 15, 6], [5, 5, -14], [13, 11, 10], [8, 17, -8], [-33, 2, 0], [-41, 6, 8], [-46, 9, 25], [-35, 14, -8]]
+extra(L, "sun_bastions", "light", at=[0, 0], bastions=forts, shields=shields, spots=["m1", "m2"], covers=covers, falls=["done:west"], laghu=LAGHU, moat=[40, 53], gate=55.0, bank=39.0)
 L.d["keeps"] = [{"id": "gate", "at": [0, 60]}]
 L.lamp("field", "The Middle of the Field", 2, -9, 0)
 for x, z in ((40, -8), (-24, -2)):  # stragglers between the bastions
     L.d["camps"].append({"id": "c%d" % (x + 40), "at": [x, z], "burnt": 0, "guards": [{"kind": k, "at": [x + 3 * i - 3, z + (i % 2) * 2]} for i, k in enumerate(["warrior", "scout"] if x > 0 else ["shield", "warrior", "scout"])]})
 
 # the healer: a find under the ruined house beside the eastern bastion
-B.append(["pillared_hall", 56, 20, -math.pi / 2, 0.9, {"stone": "lanka", "bays": [2, 2], "high": 4, "roof": False}])
-B.append(["stair", 56, 20, 0, 1.0, {"stone": "lanka", "wide": 2, "high": 0.6}])
-staged_step("ch9_healer", "healer", "Somebody Is Scolding", (52, 20), "Somebody is scolding under the ruined house", r=3.5, main=False, after="east")
+B.append(["pillared_hall", 61, 20, -math.pi / 2, 0.9, {"stone": "lanka", "bays": [2, 2], "high": 4, "roof": False}])
+B.append(["stair", 61, 20, 0, 1.0, {"stone": "lanka", "wide": 2, "high": 0.6}])
+staged_step("ch9_healer", "healer", "Somebody Is Scolding", (57, 20), "Somebody is scolding under the ruined house", r=3.5, main=False, after="east")
 
 # ------------------------------------------------------------------ the gate opens the wrong way
 L.step("line", "gate", "The Gate Opens", 3, "They are coming out. Drive them back to their gate", after="west", area=[0, 10, 16], entry=[0, -8], **{"from": [0, -4], "to": [0, 30]}, wide=14, kinds=["warrior", "shield", "scout", "archer", "warrior", "captain", "brute", "sorcerer"], most=5, need=18,
@@ -106,9 +107,9 @@ extra(L, "night_ring", "ring", at=list(RING), rounds=rounds, seen=["done:nowhere
 staged_step("ch9_watch", "watch", "The Night Watch", RING, "Sit down beside them", after="watch3", r=16)
 staged_step("ch9_wakes", "wakes", "The First to Wake", RING, "It is growing light", after="watch", r=16)
 L.d["lamps"][-1]["at"] = [11, 4]
-L.d["sky"]["changes"] += [{"after": "before", "time": "morning"}, {"after": "east", "time": "day"}, {"after": "middle", "time": "evening"}, {"after": "gate", "time": "dusk"}, {"after": "chariot", "time": "night"},
+L.d["sky"]["changes"] += [{"after": "east", "time": "day"}, {"after": "middle", "time": "evening"}, {"after": "gate", "time": "dusk"}, {"after": "chariot", "time": "night"},
                           {"at": "flying", "time": "first_light"}, {"at": "watch3", "time": "night"}, {"after": "watch", "time": "sunrise"}]
-L.d["limits"] = [{"at": [0, 47], "half": [74, 7], "off": ["climb", "double"], "why": "The walls of the moat are polished smooth", "yaw": 0}]
+L.d["limits"] = [{"at": [0, 46.5], "half": [74, 6.5], "off": ["climb", "double"], "why": "The walls of the moat are polished smooth", "yaw": 0}]
 L.d["views"] = [{"look": "behind", "at": [0, -46], "half": [14, 13], "yaw": 0, "tilt": 12, "high": 2.6, "shows": 20, "line": False, "cut": False, "follow": True}]
 L.card("fourgates", "The Serpent Arrows", "Valmiki's Ramayana", "Yuddha Kanda 44 to 49", "Angada destroys Indrajit's chariot, and Indrajit makes himself invisible and binds Rama and Lakshmana with arrows that are serpents. Sita is flown over the field in the chariot Pushpaka. Trijata sees that the brothers are alive: the chariot would not carry a widow, and she has never told a lie.\n\nLaghu's cloths, the healer in the cellar and Angada's watch are our own.", "angada", [0.5, 0.5, 0.6], when=["done:wakes"])
 L.ending("Nobody Goes Home", "The circle only moves closer together. And high above the clouds, something with great wings has turned towards Lanka.", quiet=True)

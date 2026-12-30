@@ -24,10 +24,9 @@
 		[0, 28, 0, 28, 4.3]
 	],
 	"sky": {
-		"time": "sunrise",
+		"time": "morning",
 		"weather": "clear",
 		"changes": [
-			{"after": "before", "time": "morning"},
 			{"after": "east", "time": "day"},
 			{"after": "middle", "time": "evening"},
 			{"after": "gate", "time": "dusk"},
@@ -177,8 +176,8 @@
 			"title": "The Eastern Bastion",
 			"kicker": "CHAPTER FIVE",
 			"goal": "The sun is in their eyes until a cloud comes. Run when they are blind",
-			"area": [38, 6, 24],
-			"entry": [34.2, -4],
+			"area": [43, 6, 24],
+			"entry": [38.7, -5],
 			"after": "before",
 			"main": true,
 			"done": {"title": "Sun and Cloud", "lore": ""},
@@ -190,8 +189,8 @@
 			"title": "The Middle Bastion",
 			"kicker": "CHAPTER FIVE",
 			"goal": "The golden gate throws the light down on the field. Turn it back at them",
-			"area": [0, 6, 24],
-			"entry": [0.0, -4],
+			"area": [13, 6, 24],
+			"entry": [11.700000000000001, -5],
 			"after": "east",
 			"main": true,
 			"done": {"title": "The Glare of the Gate", "lore": ""},
@@ -204,7 +203,7 @@
 			"kicker": "CHAPTER FIVE",
 			"goal": "The sun stands low behind you. Hand its light on from shield to shield",
 			"area": [-38, 6, 24],
-			"entry": [-34.2, -4],
+			"entry": [-34.2, -5],
 			"after": "middle",
 			"main": true,
 			"done": {"title": "The Low Sun", "lore": ""},
@@ -216,10 +215,10 @@
 			"title": "Somebody Is Scolding",
 			"kicker": "CHAPTER FIVE",
 			"goal": "Somebody is scolding under the ruined house",
-			"area": [52, 20, 3.5],
-			"entry": [52, 17],
+			"area": [57, 20, 3.5],
+			"entry": [57, 17],
 			"after": "east",
-			"at": [52, 20],
+			"at": [57, 20],
 			"clear": [],
 			"turn": 0,
 			"set": "cellar",
@@ -464,15 +463,13 @@
 				},
 				{
 					"secs": 4.0,
-					"from": [0.46, 2.01, -2.5],
-					"to": [0.46, 2.01, -2.423],
-					"at": [-0.625, 1.52, 3.115],
+					"from": [0.5, 2.01, -2.5],
+					"to": [0.5, 2.01, -2.423],
+					"at": [-0.553, 1.52, 2.312],
 					"fov": 34,
-					"do": {
-						"indrajit": {"go": [0.0, 0.0, 3.2], "over": 1.49, "steps": true, "soft": [0.35, 0.45], "clip": "Walk", "then": "Idle", "face": "angada"}
-					},
+					"do": {"indrajit": {"clip": "Idle"}},
 					"cues": [[2.2, "indrajit", {"show": false}]],
-					"fx": [[2.15, "smoke", [0, 1.1, 3.2], 1.6]]
+					"fx": [[2.15, "smoke", [0, 1.1, 2.4], 1.6]]
 				},
 				{
 					"secs": 3.6,
@@ -573,7 +570,7 @@
 					"do": {
 						"angada": {
 							"go": [-0.6, 0.0, -3.0],
-							"over": 1.81,
+							"over": 2.12,
 							"steps": true,
 							"soft": [0.35, 0.45],
 							"clip": "Walk",
@@ -903,7 +900,7 @@
 					"at": [-0.7, 0.75, 0.3],
 					"fov": 34,
 					"speaker": "rama",
-					"do": {"rama": {"eyes": [0.95, 0.6]}},
+					"do": {"rama": {"eyes": [0.95, 0.2, 0.6]}},
 					"cues": [[2.2, "says", "Rama", "Lakshmana."]],
 					"heads": ["rama"]
 				},
@@ -945,33 +942,7 @@
 					"fov": 34,
 					"do": {"rama": {"clip": "Wounded"}, "angada": {"clip": "Sit"}}
 				},
-				{
-					"secs": 6.6,
-					"from": [-6.5, 5.0, -7.5],
-					"to": [-7.2, 6.6, -8.4],
-					"at": [0.0, 0.6, 0.0],
-					"fov": 50,
-					"do": {
-						"sugriva": {
-							"go": [-1.9, 0.0, 1.8],
-							"over": 2.19,
-							"steps": true,
-							"soft": [0.35, 0.45],
-							"clip": "Walk",
-							"then": "Idle",
-							"face": [-9.0, 9.0]
-						},
-						"hanuman": {
-							"go": [1.9, 0.0, 1.8],
-							"over": 2.19,
-							"steps": true,
-							"soft": [0.35, 0.45],
-							"clip": "Walk",
-							"then": "Idle",
-							"face": [9.0, 9.0]
-						}
-					}
-				}
+				{"secs": 6.6, "from": [-6.5, 5.0, -7.5], "to": [-7.2, 6.6, -8.4], "at": [0.0, 0.6, 0.0], "fov": 50}
 			]
 		}
 	],
@@ -983,24 +954,24 @@
 	],
 	"buildings": [
 		["tower_front", 0, 57, 0, 0.8, {"stone": "lanka", "floors": 5, "door": 5.4, "gaps": false, "solid": false}],
-		["carved_wall", -13.5, 57.5, 0, 1.0, {"stone": "lanka", "long": 11.6, "high": 11.0}],
-		["carved_wall", -25.1, 57.5, 0, 1.0, {"stone": "lanka", "long": 11.6, "high": 11.0}],
-		["carved_wall", -36.7, 57.5, 0, 1.0, {"stone": "lanka", "long": 11.6, "high": 11.0}],
-		["carved_wall", -48.3, 57.5, 0, 1.0, {"stone": "lanka", "long": 11.6, "high": 11.0}],
-		["carved_wall", -59.9, 57.5, 0, 1.0, {"stone": "lanka", "long": 11.6, "high": 11.0}],
-		["carved_wall", -71.5, 57.5, 0, 1.0, {"stone": "lanka", "long": 11.6, "high": 11.0}],
+		["carved_wall", -13.5, 57.5, 0, 1.0, {"stone": "lanka", "long": 11.6, "high": 11.5, "up": -0.5}],
+		["carved_wall", -25.1, 57.5, 0, 1.0, {"stone": "lanka", "long": 11.6, "high": 11.5, "up": -0.5}],
+		["carved_wall", -36.7, 57.5, 0, 1.0, {"stone": "lanka", "long": 11.6, "high": 11.5, "up": -0.5}],
+		["carved_wall", -48.3, 57.5, 0, 1.0, {"stone": "lanka", "long": 11.6, "high": 11.5, "up": -0.5}],
+		["carved_wall", -59.9, 57.5, 0, 1.0, {"stone": "lanka", "long": 11.6, "high": 11.5, "up": -0.5}],
+		["carved_wall", -71.5, 57.5, 0, 1.0, {"stone": "lanka", "long": 11.6, "high": 11.5, "up": -0.5}],
 		["tower_front", -19, 72, 0, 0.62, {"stone": "lanka", "floors": 5, "door": 5.0, "gaps": false, "solid": false}],
 		["tower_front", -42, 75, 0, 0.62, {"stone": "lanka", "floors": 6, "door": 5.0, "gaps": false, "solid": false}],
 		["tower_front", -64, 72, 0, 0.62, {"stone": "lanka", "floors": 5, "door": 5.0, "gaps": false, "solid": false}],
 		["town_house", -9, 68, 0, 1.6, {"stone": "lanka", "wide": 10.0, "deep": 8.0, "floors": 3, "seed": 1}],
 		["town_house", -30, 68, 0, 1.6, {"stone": "lanka", "wide": 10.0, "deep": 8.0, "floors": 3, "seed": 2}],
 		["town_house", -53, 68, 0, 1.6, {"stone": "lanka", "wide": 10.0, "deep": 8.0, "floors": 3, "seed": 3}],
-		["carved_wall", 13.5, 57.5, 0, 1.0, {"stone": "lanka", "long": 11.6, "high": 11.0}],
-		["carved_wall", 25.1, 57.5, 0, 1.0, {"stone": "lanka", "long": 11.6, "high": 11.0}],
-		["carved_wall", 36.7, 57.5, 0, 1.0, {"stone": "lanka", "long": 11.6, "high": 11.0}],
-		["carved_wall", 48.3, 57.5, 0, 1.0, {"stone": "lanka", "long": 11.6, "high": 11.0}],
-		["carved_wall", 59.9, 57.5, 0, 1.0, {"stone": "lanka", "long": 11.6, "high": 11.0}],
-		["carved_wall", 71.5, 57.5, 0, 1.0, {"stone": "lanka", "long": 11.6, "high": 11.0}],
+		["carved_wall", 13.5, 57.5, 0, 1.0, {"stone": "lanka", "long": 11.6, "high": 11.5, "up": -0.5}],
+		["carved_wall", 25.1, 57.5, 0, 1.0, {"stone": "lanka", "long": 11.6, "high": 11.5, "up": -0.5}],
+		["carved_wall", 36.7, 57.5, 0, 1.0, {"stone": "lanka", "long": 11.6, "high": 11.5, "up": -0.5}],
+		["carved_wall", 48.3, 57.5, 0, 1.0, {"stone": "lanka", "long": 11.6, "high": 11.5, "up": -0.5}],
+		["carved_wall", 59.9, 57.5, 0, 1.0, {"stone": "lanka", "long": 11.6, "high": 11.5, "up": -0.5}],
+		["carved_wall", 71.5, 57.5, 0, 1.0, {"stone": "lanka", "long": 11.6, "high": 11.5, "up": -0.5}],
 		["tower_front", 19, 72, 0, 0.62, {"stone": "lanka", "floors": 5, "door": 5.0, "gaps": false, "solid": false}],
 		["tower_front", 42, 75, 0, 0.62, {"stone": "lanka", "floors": 6, "door": 5.0, "gaps": false, "solid": false}],
 		["tower_front", 64, 72, 0, 0.62, {"stone": "lanka", "floors": 5, "door": 5.0, "gaps": false, "solid": false}],
@@ -1008,8 +979,8 @@
 		["town_house", 30, 68, 0, 1.6, {"stone": "lanka", "wide": 10.0, "deep": 8.0, "floors": 3, "seed": 5}],
 		["town_house", 53, 68, 0, 1.6, {"stone": "lanka", "wide": 10.0, "deep": 8.0, "floors": 3, "seed": 6}],
 		["palace_front", 0, 84, 0, 1.5, {"stone": "lanka"}],
-		["pillared_hall", 56, 20, -1.5707963267948966, 0.9, {"stone": "lanka", "bays": [2, 2], "high": 4, "roof": false}],
-		["stair", 56, 20, 0, 1.0, {"stone": "lanka", "wide": 2, "high": 0.6}]
+		["pillared_hall", 61, 20, -1.5707963267948966, 0.9, {"stone": "lanka", "bays": [2, 2], "high": 4, "roof": false}],
+		["stair", 61, 20, 0, 1.0, {"stone": "lanka", "wide": 2, "high": 0.6}]
 	],
 	"palms": [
 		[11.0, -67.9],
@@ -1078,6 +1049,7 @@
 	"country": {"hills": 0.1, "places": []},
 	"town": true,
 	"mix": false,
+	"land_look": {"grass": 0.8, "low_a": [0.1, 0.17, 0.05], "low_b": [0.2, 0.3, 0.09], "earth": [0.86, 0.88, 0.66]},
 	"mounts": [{"at": [-12, -68], "to": [12, -68], "wide": 26, "high": 13, "flat": 11, "step": 0, "rough": 0.5}],
 	"climbs": [{"way": [[0, -58, 13, 3], [0, -50, 8, 3.2], [0, -42, 3, 3.4], [0, -34, 0, 4]], "bank": 2.5}],
 	"plants": [
@@ -1087,16 +1059,16 @@
 		{"mix": "clear", "way": [[-70, 70], [70, 70]], "wide": 40}
 	],
 	"extras": [
-		{"do": "flag", "id": "b_east", "at": [38, 28], "opens": ["east"], "up": 10},
-		{"do": "flag", "id": "b_mid", "at": [0, 28], "opens": ["middle"], "up": 10},
+		{"do": "flag", "id": "b_east", "at": [43, 28], "opens": ["east"], "up": 10},
+		{"do": "flag", "id": "b_mid", "at": [13, 28], "opens": ["middle"], "up": 10},
 		{"do": "flag", "id": "b_west", "at": [-38, 28], "opens": ["west"], "up": 10},
 		{
 			"do": "sun_bastions",
 			"id": "light",
 			"at": [0, 0],
 			"bastions": [
-				{"id": "b_east", "at": [38, 28], "after": ["done:before"], "light": "clouds", "sun": 205, "men": ["archer", "warrior", "scout"]},
-				{"id": "b_mid", "at": [0, 28], "after": ["done:east"], "light": "gate", "sun": 180, "men": ["archer", "warrior", "captain"]},
+				{"id": "b_east", "at": [43, 28], "after": ["done:before"], "light": "clouds", "sun": 205, "men": ["archer", "warrior", "scout"]},
+				{"id": "b_mid", "at": [13, 28], "after": ["done:east"], "light": "gate", "sun": 180, "men": ["archer", "warrior", "captain"]},
 				{
 					"id": "b_west",
 					"at": [-38, 28],
@@ -1109,15 +1081,15 @@
 			],
 			"shields": [
 				{"id": "m1", "at": [-13, 0], "of": "b_mid", "aims": [[-22, 16], "b_mid", [4, -14]], "first": 0},
-				{"id": "m2", "at": [13, 4], "of": "b_mid", "aims": [[24, 20], [2, -10], "b_mid"], "first": 0},
+				{"id": "m2", "at": [21, 3], "of": "b_mid", "aims": [[34, 14], [6, -10], "b_mid"], "first": 0},
 				{"id": "w1", "at": [-14, -8], "of": "b_west", "aims": [[-10, 14], "w2", [-30, -20]], "first": 0},
 				{"id": "w2", "at": [-45, 5], "of": "b_west", "aims": [[-60, 16], [-30, 14], "b_west"], "first": 0}
 			],
 			"spots": ["m1", "m2"],
-			"covers": [[34, 0, 8], [41, 9, -10], [35, 15, 6], [-6, 6, -10], [7, 12, 12], [-3, 16, 4], [-33, 2, 0], [-41, 6, 8], [-46, 9, 25], [-35, 14, -8]],
+			"covers": [[40, 0, 8], [46, 9, -10], [40, 15, 6], [5, 5, -14], [13, 11, 10], [8, 17, -8], [-33, 2, 0], [-41, 6, 8], [-46, 9, 25], [-35, 14, -8]],
 			"falls": ["done:west"],
 			"laghu": [-6.0, 0, -61.0],
-			"moat": [40, 54],
+			"moat": [40, 53],
 			"gate": 55.0,
 			"bank": 39.0
 		},
@@ -1158,7 +1130,7 @@
 	],
 	"keeps": [{"id": "gate", "at": [0, 60]}],
 	"boss": {"file": "indrajit_gate", "at": [0, -12], "ring": 15.0, "burnt": 0, "lamp": "field", "goal": "Break Indrajit's chariot", "when": ["done:gate"]},
-	"limits": [{"at": [0, 47], "half": [74, 7], "off": ["climb", "double"], "why": "The walls of the moat are polished smooth", "yaw": 0}],
+	"limits": [{"at": [0, 46.5], "half": [74, 6.5], "off": ["climb", "double"], "why": "The walls of the moat are polished smooth", "yaw": 0}],
 	"views": [
 		{
 			"look": "behind",

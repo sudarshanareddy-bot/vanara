@@ -78,6 +78,12 @@ func build() -> void:
 	env.ssao_enabled = true
 
 
+## At once, without swinging.
+func set_doors(k: float) -> void:
+	doors = k
+	_open = k
+
+
 func _put(c: SliceCarver, mat: Material) -> void:
 	var m := MeshInstance3D.new()
 	m.mesh = c.mesh()

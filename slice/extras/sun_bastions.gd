@@ -31,10 +31,11 @@ var _bronze: Material
 var _white: Node3D
 var _red: Node3D
 var _told := {}
+var _was: Variant
 
 
 func first() -> Dictionary:
-	return {"bastions": [], "shields": [], "spots": [], "each": 6.5, "covers": [], "gate": 55.0, "bank": 39.0, "moat": [40, 54], "falls": [], "laghu": [0, 0, 0]}
+	return {"bastions": [], "shields": [], "spots": [], "each": 6.5, "covers": [], "gate": 55.0, "bank": 39.0, "moat": [40, 54], "falls": [], "laghu": [0, 0, 0], "marble_by_day": Vector3(1.08, 1.04, 0.98)}
 
 
 func shape(w: SliceWorld) -> void:
@@ -54,6 +55,8 @@ func begin() -> void:
 	position = Vector3.ZERO
 	_stone = SliceOrnate.stone("lanka", lv)
 	_bronze = SliceOrnate.stone("bronze", lv)
+	_was = (_stone as ShaderMaterial).get_shader_parameter("tint")
+	(_stone as ShaderMaterial).set_shader_parameter("tint", d.marble_by_day) # its usual white is meant for night and glares in the sun
 	for b: Dictionary in d.bastions:
 		_fort(b)
 	for q: Array in d.covers:
@@ -64,6 +67,11 @@ func begin() -> void:
 	_great_bridge()
 	_white = _cloth(Color(0.96, 0.95, 0.9), -0.7)
 	_red = _cloth(Color(0.75, 0.06, 0.04), 0.7)
+
+
+func _exit_tree() -> void:
+	if _stone: # the material is shared with every other level
+		(_stone as ShaderMaterial).set_shader_parameter("tint", _was)
 
 
 func _made(c: SliceCarver, mat: Material, at: Vector3, on_: Node3D = self) -> MeshInstance3D:
@@ -505,6 +513,15 @@ func recall(m: Dictionary) -> void:
 			_man(f)
 	if not d.falls.is_empty() and lv.story.holds(d.falls):
 		_bridge_down(true)
+
+
+## Who falls into the moat is put back on its bank (for tools/check.sh shut).
+func swallows(p: Vector3) -> bool:
+	return p.y < -1.6 and p.z > d.moat[0] - 1.0 and p.z < d.moat[1] + 1.0
+
+
+func rock_holds(p: Vector3) -> int:
+	return -1 if p.z > d.moat[0] - 1.0 and p.z < d.moat[1] + 5.0 else 0
 
 
 func sign_at() -> Vector3:
