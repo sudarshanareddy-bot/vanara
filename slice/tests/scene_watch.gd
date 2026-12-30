@@ -28,6 +28,8 @@ func _note(id: String, what: String, much: float) -> void:
 
 
 func see() -> void:
+	if _i < 0 and "heads" in OS.get_cmdline_user_args():
+		heads()
 	if s._i != _i:
 		_i = s._i
 		_old.clear()
@@ -103,6 +105,16 @@ func see() -> void:
 			var c: Vector3 = here[ids[j]]["DEF-spine.003"].origin
 			if a.distance_to(c) < 0.42:
 				_note("%s and %s" % [ids[i], ids[j]], "inside", a.distance_to(c))
+
+
+## How high everybody's eyes are when he stands, for tools/stage/stage.py ("heads" on the command line).
+func heads() -> void:
+	var l := []
+	for id: String in s.figs:
+		var f: Node = s.figs[id]
+		if f is SliceActor and f.skel and f.skel.find_bone("DEF-head") >= 0:
+			l.append('"%s": %.2f' % [id, (f.skel.get_bone_global_rest(f.skel.find_bone("DEF-head")).origin.y + 0.10) * f.skel.global_basis.y.length()])
+	print("HEADS ", ", ".join(l))
 
 
 func tell() -> void:

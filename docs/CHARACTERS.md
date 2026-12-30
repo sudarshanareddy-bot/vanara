@@ -91,6 +91,7 @@ A clip there with a common name ("Idle", "Walk") takes that one's place for him 
 - `slice/anim/gestures.gd`: about 30 gestures (give, shrug, ask, count, chin, hips, Wave, Cheer ...); `SliceGestures.fill` gives a person those that suit him.
 - `slice/anim/shared.gd`: everybody can do these (point, kneel, hug, sit, bench, hold out and take, wounded, carry).
 - `slice/anim/festive.gd`: lamps, clapping, dancing, flute, drum, table, rail, a child that looks up, tugs, listens. `WHO` there says who has which. Flute and drum appear by themselves (`"prop"`).
+- `slice/anim/giving.gd`: an armlet fastened, a garland or pearls from neck to neck, sandals, a cloth unwrapped, a ring, a rope hauled, a hand laid on a head at the rock, the veena, bread, the mace to the sky. Its first lines list them; add a name to `WHO` and make that person's clips again.
 - **People of a crowd** need no file: `SliceManners.SETS` gives each card one of young, young_2, woman, woman_2, guard, elder (_2 is the mirror image); children have `child`.
 - **Sticks** (`SliceManners.STICKS`): Laghu's and the elder's cane, Dadhimukha's goad. For what needs both hands (`DOWN`, all of festive.gd) the stick lies on the ground meanwhile.
 - **Laghu's limp**: from chapter 6 on by itself (`slice/level.gd`). In the scene where he is hurt: `SliceManners.hurt(laghu)`, and he limps from then on.
@@ -99,6 +100,16 @@ Heights and distances in a clip are those of a man of 1.8 m; the clip shrinks wi
 Empty hands are kept out of chest and belly by themselves (`slice/anim/trunk.gd` measures each body).
 
 Hands belong above the chest in a talk: the text covers everything below.
+
+**Rakshasas and bosses.** One file each, `slice/anim/people/r_*.gd`, `kumbhakarna.gd`, `ravana.gd`, built with `slice/anim/brood.gd`
+(how he stands and waits, walk, sidesteps, being struck, falling, blows from the windup to the follow-through).
+- A trade on a body of another kind has `const BODY` in its file and `"ways"` in `slice/rakshasa.gd` (shield bearer, stalker).
+- A blow's `hit` is the moment it lands. The game stretches the clip so that this falls on the end of the windup: the parry hangs on it, so change the movement, not the seconds.
+- Clips for one moment: `Notice`, `Lookout_Idle`, `Ward_Hold`, `Shield_Jolt`, `Bow_Ride`, `Bow_Loose`, `Mirror_Still`, `Ground_Reach`, `Tear_Tree`, `In_Mud`, `Stamp_L`, `Stamp_R`. Without one of his own he does the common one (`own_or` in `slice/demon.gd`).
+- Make and measure: `tools/brood.sh [names]` (feet, weapon, arms, jumps; `/tmp/brood.log`). `tools/brood_check.gd -- <name> live` measures what the game shows after `slice/clear.gd`; what counts is that this one is clean.
+- Look: `slice/tests/brood_film.tscn` on a plain floor (`who= do=Idle:3,Walk:3 out= fps=`), then `tools/sheet.sh`; in a fight `--slice-fight scene=foes foe=brute struck near quick every=4`, `scene=ranks who=captain`, `--slice-boss scene=moves boss=x level=<id> only=club far=2.4 turn=60`.
+- What a fallen one held drops from his hand: `slice/let_go.gd`.
+- `r_mother` (chapter 11) wears the vanara mother's body until a rakshasa woman exists: then change `BODY` and make the clips again.
 
 **A face that moves.** A model may bring the shapes `blink`, `open` and `brows` (0 to 1). `slice/characters/book.gd`
 carries them over, `slice/anim/face.gd` plays them: he blinks by himself, his mouth speaks the line in every talk and
@@ -117,6 +128,10 @@ scene, `mood` in a scene draws his brows. Nothing has to be set up; a model with
 - Sizes of cloth and garlands follow the body: measure the new chest when a model changes (`garland` is Vali's, `garland_slim` Sugriva's).
 - `heads: [ids]`: whose heads must be whole in the picture. `eyes`: a person, a place, or null; it follows a seated head too.
 - An arrow or anything that flies past its aim needs a `face` far beyond it, or it turns round at the end.
+- **Write a scene** in `tools/stage/ch<n>.py` (helpers: `tools/stage/stage.py`, example `ch11.py`): it knows where everybody stands and how tall he is, so a camera is `over("angada", "rama")` or `two("sita", "hanuman")`, and a walk is `"walk": (x, z)`. The older scenes were written by hand.
+- **Watch it move without pictures** (15 seconds, `--headless`): the word `watch` names feet that slide, float or sink, jerks, people inside each other, somebody who kneels and gets up again. `heads` prints eye heights. `at=x,z,turn` plays it on another spot of the level.
+- A clip that is over is not played twice: he goes on to what follows it, a gesture ends in the way he stands, kneels or sits. Only Talk and Hear go round.
+- A small thing in the fist: `fist: [id, "R"]`. An armlet: `on: [id, "L", 0.5]`. Somebody without a body of his own: `who` in the cast (Bharata has Lakshmana's until his comes).
 - Try scenes on a bare floor, several in one run, nothing drawn between two pictures: `part=scene level=c1_08_duel take=words file=garland_1,garland_2 each=2 bare`; `shot=8 last=10` only those, `drawn` when sparks and dust matter.
 - **Chapters 1 and 2**, in order: boy_in_the_tree, boys_are_back, golden_bundle, the_arrow, gate_hall_1, gate_hall_2, the_reason, garland_1, garland_2, the_goodbye, morning, four_months. Each file's `about` says what ground it needs.
 

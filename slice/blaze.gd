@@ -2,18 +2,18 @@ class_name SliceBlaze
 extends MeshInstance3D
 ## The light of a great blow on the ground: one thin golden ring that runs out, and a
 ## circle of curved blades that rise and are gone in a third of a second.
-##   SliceBlaze.at(level, where, 1.0)
+##   SliceBlaze.at(level, where, 1.0)      false after it: the ring alone
 
 const LASTS := 0.36
 
 var _t := 0.0
-static var _made: ArrayMesh
+static var _made := {}
 static var _mat: ShaderMaterial
 
 
-static func at(level: SliceLevel, where: Vector3, size: float) -> void:
+static func at(level: SliceLevel, where: Vector3, size: float, blades := true) -> void:
 	var b := SliceBlaze.new()
-	b.mesh = shape()
+	b.mesh = shape(blades)
 	b.material_override = paint()
 	b.cast_shadow = SHADOW_CASTING_SETTING_OFF
 	level.add_child(b)
@@ -40,9 +40,9 @@ static func paint() -> ShaderMaterial:
 
 
 ## UV.x across, UV.y along; COLOR.r 1 for a blade, 0 for the ring; COLOR.g its luck.
-static func shape() -> ArrayMesh:
-	if _made:
-		return _made
+static func shape(blades := true) -> ArrayMesh:
+	if _made.has(blades):
+		return _made[blades]
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var quad := func(a: Array, b: Array, c: Color) -> void: # a, b: [left, right, along]
@@ -58,7 +58,7 @@ static func shape() -> ArrayMesh:
 		quad.call(row[0], row[1], Color(0, 0, 0))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
-	for k in 5:
+	for k in (5 if blades else 0):
 		var a0 := TAU * (k + rng.randf_range(-0.2, 0.2)) / 5.0
 		var tall := rng.randf_range(0.8, 1.35)
 		var turn := rng.randf_range(0.7, 1.0)
@@ -75,6 +75,7 @@ static func shape() -> ArrayMesh:
 			if i > 0:
 				quad.call(before, row, Color(1, (k * 3 % 5) / 5.0, 0))
 			before = row
-	_made = st.commit()
-	_made.custom_aabb = AABB(Vector3(-4, -1, -4), Vector3(8, 4, 8))
-	return _made
+	var made := st.commit()
+	made.custom_aabb = AABB(Vector3(-4, -1, -4), Vector3(8, 4, 8))
+	_made[blades] = made
+	return made
