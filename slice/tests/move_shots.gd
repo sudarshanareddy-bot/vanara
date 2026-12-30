@@ -28,6 +28,8 @@ var _parts := {} ## deepest per state and bone
 
 
 func _ready() -> void:
+	RenderingServer.render_loop_enabled = false # only the pictures that are kept are drawn: needs --fixed-fps
+	get_viewport().disable_3d = true
 	var size := Vector2i(1280, 720)
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("scene="):

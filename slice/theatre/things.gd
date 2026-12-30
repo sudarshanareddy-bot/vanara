@@ -199,7 +199,7 @@ static func _seal(n: Node3D) -> void:
 
 
 static func _rocks(n: Node3D, list: Array, seed_: int) -> void:
-	var m := _mat(Color(0.47, 0.44, 0.40), 0.95)
+	var m: Material = SliceBoulders._mat if SliceBoulders._mat else _mat(Color(0.47, 0.44, 0.40), 0.95) # the rock of the level
 	for i in list.size():
 		var q: Array = list[i]
 		var o := Vector3(q[0], q[1], q[2])
@@ -212,7 +212,7 @@ static func _bones(n: Node3D) -> void:
 	var m := _mat(Color(0.80, 0.75, 0.63), 0.9)
 	for i in 13: # the back
 		var z := -2.4 + i * 0.40
-		var y := 1.05 + 0.50 * sin(PI * i / 12.0)
+		var y := 0.22 + 1.33 * sin(PI * i / 12.0) # both ends lie on the ground
 		_body(n, [[Vector3(0, y - 0.13, z), 0.15, 0.13], [Vector3(0, y + 0.06, z), 0.17, 0.14], [Vector3(0, y + 0.34, z - 0.06), 0.05, 0.07]], 6, 0.10, i, m)
 		if i > 2 and i < 11: # and the ribs
 			var big := sin(PI * (i - 1) / 11.0)

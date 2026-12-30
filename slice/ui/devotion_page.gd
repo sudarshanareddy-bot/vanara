@@ -49,6 +49,11 @@ func build(root: Control, at := "") -> void:
 	box.add_child(SliceRow.make("head", "Powers from the epic"))
 	for p in book.powers:
 		var built: bool = p.get("built", true)
+		if not built: # nothing the game cannot do yet
+			continue
+		if not dv.has(p.id) and str(p.by.get("done", "")).begins_with("level:"): # its name would tell what is to come
+			box.add_child(_row({"sort": "power", "id": p.id, "icon": "lotus", "name": "Not found yet", "have": false, "later": "", "tell": "The story still has to bring him this one.", "lore": "", "p": p, "secret": true}))
+			continue
 		var row := _row({"sort": "power", "id": p.id, "icon": p.get("icon", "lotus"), "name": p.name, "have": dv.has(p.id), "later": "" if built else p.when, "tell": p.tell, "lore": p.get("lore", ""), "p": p})
 		box.add_child(row)
 		if p.id == at:
@@ -185,7 +190,7 @@ func _draw_side() -> void:
 
 func _power_lines(r: Dictionary, y: float, s: Vector2, f: Font, _t: Font) -> float:
 	var p: Dictionary = r.p
-	if r.later != "":
+	if r.later != "" or r.get("secret", false):
 		return y
 	var use: String = dv.shield_button() if r.id == "shield" else p.use
 	SliceUi.draw_line(_side, Vector2(48, y + 8), use, f, 28, SliceUi.INK)
