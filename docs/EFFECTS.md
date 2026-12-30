@@ -39,5 +39,5 @@ Each god in his own way, as the script tells it; quiet, no signs in the air, no 
 - Film: `one=come_vayu,grow_indra,home_agni low`; `one=lines mace`.
 
 ## Bosses and sorcerers (`boss/dread.gd`)
-Colour: `SliceStreak.of_boss(plan)`; sorcerers `SliceDread.HEX`. `quake` + `shake` (ring on the ground), `fire_lane`, `drag` (pull; away: storm), `veil` (turns to smoke), `called` (helpers), `false_one`, `comet`, `gathers`; `SliceShadowHand.reach`; `SliceHexBolt`. Only looks: who is hit is decided in lord.gd, arts.gd, demon.gd.
-Film: `one=quake,lanes,pull,storm,seize,veil,called,falseone,comet,hex`; the world: `one=burst_dust` (any kind), `bhakti,struck,falls,impact,plunge`.
+Colour: `SliceStreak.of_boss(plan)`; sorcerers `SliceDread.HEX`. `quake` + `shake` (ring on the ground), `lane` (fire, water, snakes, lightning by boss), `drag` (pull; away: storm), `veil` (turns to smoke), `called` (helpers), `false_one`, `comet`, `gathers`; `SliceShadowHand.reach`; `SliceHexBolt`. Only looks: who is hit is decided in lord.gd, arts.gd, demon.gd.
+Film: `one=quake,lanes,spout,snakes,lightning,pull,storm,seize,veil,called,falseone,comet,hex`; the world: `one=burst_dust` (any kind), `bhakti,struck,falls,impact,plunge`.

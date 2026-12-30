@@ -41,6 +41,8 @@ func run(test: Node, level: SliceLevel) -> void:
 		await clear(Vector2(spot[0], spot[1]))
 		if one.get_slice("_", 0) in ["come", "grow", "home"]:
 			_gift(one.get_slice("_", 0), one.get_slice("_", 1))
+		elif one.begins_with("scene_"):
+			_scene_of(one.trim_prefix("scene_"))
 		elif one.begins_with("burst_"):
 			SliceFx.burst(lv, lv.ground([1.5, 16]) + Vector3(0, 0.8, 0), one.trim_prefix("burst_"), Vector3.UP, 1.0)
 		else:
@@ -60,7 +62,8 @@ func run(test: Node, level: SliceLevel) -> void:
 		if "mace" in words:
 			eye.fov = 30.0
 			eye.look_at_from_position(h.arsenal.hot_end() + Vector3(0.9, 0.4, 0.9), h.arsenal.hot_end())
-		eye.make_current()
+		if not one.begins_with("scene_"):
+			eye.make_current()
 		await t._frames(int(arg("from", "0")))
 		var sheet: Image = null
 		for i in many:
@@ -366,3 +369,30 @@ func _do_impact() -> void:
 
 func _do_plunge() -> void:
 	SliceFx.splash(lv, lv.ground([1.5, 16]), 1.4)
+
+
+func _lane(id: String, who: String) -> void:
+	for a in [-0.45, 0.35]:
+		SliceDread.lane(lv, lv.ground([1, 21]), Vector3(0, 0, -1).rotated(Vector3.UP, a), 20.0, 1.8, SliceStreak.of_boss({"name": who}), id, who)
+
+
+func _do_spout() -> void:
+	_lane("spout", "Chhayagrahi")
+
+
+func _do_snakes() -> void:
+	_lane("snakes", "Indrajit")
+
+
+func _do_lightning() -> void:
+	_lane("lanes", "Indrajit")
+
+
+## The whole default gift scene, three shots, with its own camera: one=scene_vayu many=9 every=24
+func _scene_of(id: String) -> void:
+	var n := SliceGiftStep.new()
+	n.lv = lv
+	n.d = {"gives": id, "says": SliceGifts.book()[id].pray, "area": [h.position.x, h.position.z, 3.0], "done": {}}
+	var s := SliceScene.new()
+	lv.add_child(s)
+	s.play(lv, n.answer())
