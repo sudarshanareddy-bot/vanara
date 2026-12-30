@@ -80,7 +80,7 @@ Everybody shares one set of clips. Who has a set of his own is in `slice/anim/ma
 stands, what he does now and then, how he speaks with his hands and listens, his walk, run and blows.
 A clip there with a common name ("Idle", "Walk") takes that one's place for him everywhere.
 
-1. Write the moments (channels: `slice/anim/forge.gd`; walks and runs from a few measures: `slice/anim/gait.gd`), add him to `all()`, `of()` and `life()`.
+1. Give him a file of his own, `slice/anim/people/<who>.gd`, with `static func clips()`, `const LIFE`, `const BLOWS` (patterns: Hanuman and Jambavan in `slice/anim/manners.gd`). Channels: `slice/anim/forge.gd`; walks and runs from a few measures: `slice/anim/gait.gd`. A leaning chest carries the hands down with it: measure, or aim about 0.14 m higher.
 2. `godot --headless -s res://tools/forge_manners.gd -- <name>` makes the clips on his own body. **Again after his model changes.**
 3. Look: `slice/tests/cast_film.tscn` (its first lines say how; `old` shows the common clips). A talk in a real level: `--slice-story scene=heard`.
 

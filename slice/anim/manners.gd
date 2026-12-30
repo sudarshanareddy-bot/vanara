@@ -4,6 +4,8 @@ extends RefCounted
 ## speak with his hands, listen, wait for a blow and give one. Moments for slice/anim/forge.gd,
 ## walks from slice/anim/gait.gd.
 ##   godot --headless -s res://tools/forge_manners.gd [-- hanuman,jambavan]     writes slice/assets/anim/manners/<who>.res
+## Everybody after the first four has a file of his own, slice/anim/people/<who>.gd, found by its name:
+##   static func clips() -> Dictionary    as _hanuman() below     const LIFE := {...}     const BLOWS := {...} (as below, for one)
 ## A clip with the name of a common one ("Idle", "Walk", "Jog_Fwd", "Gada_Ready") takes its place for
 ## him wherever the game plays it. The others:
 ##   Idle_1, 2, 3   what he does now and then while he stands      Talk_1.. with a line, Talk_Ask, Talk_Loud with ? and !
@@ -11,6 +13,16 @@ extends RefCounted
 
 const HOLDS := {"jambavan": "sapling"} ## what he never puts down, not even to talk
 const DIR := "res://slice/assets/anim/manners/"
+const PEOPLE := "res://slice/anim/people/"
+
+static var _files := {}
+
+
+## His own file, null if he has none.
+static func file_of(who: String) -> GDScript:
+	if not _files.has(who):
+		_files[who] = load(PEOPLE + who + ".gd") if who != "" and ResourceLoader.exists(PEOPLE + who + ".gd") else null
+	return _files[who]
 
 static var _libs := {}
 static var off := "old" in OS.get_cmdline_user_args() or "old-manners" in OS.get_cmdline_user_args() ## to compare
@@ -36,7 +48,10 @@ static func library(who: String, common: AnimationLibrary) -> AnimationLibrary:
 
 ## A blow of his own in place of the common one of that name ("" if he has none).
 static func blow(who: String, id: String) -> Dictionary:
-	return {} if off else BLOWS.get(who, {}).get(id, {})
+	if off:
+		return {}
+	var f := file_of(who)
+	return (f.get_script_constant_map().get("BLOWS", {}) if f else BLOWS.get(who, {})).get(id, {})
 
 
 # like SliceMoves.M: from, hit, to are seconds in the clip
@@ -55,7 +70,11 @@ const BLOWS := {
 
 
 static func all() -> Array:
-	return ["hanuman", "jambavan", "vali", "angada"]
+	var out := ["hanuman", "jambavan", "vali", "angada"]
+	for f in DirAccess.get_files_at(PEOPLE) if DirAccess.dir_exists_absolute(PEOPLE) else PackedStringArray():
+		if f.ends_with(".gd"):
+			out.append(f.trim_suffix(".gd"))
+	return out
 
 
 static func of(who: String) -> Dictionary:
@@ -63,11 +82,13 @@ static func of(who: String) -> Dictionary:
 		"hanuman": return _hanuman()
 		"jambavan": return _jambavan()
 		"vali", "angada": return SliceStagings.of(who)
-	return {}
+	return file_of(who).clips() if file_of(who) else {}
 
 
 ## How he breathes and keeps his balance.
 static func life(who: String) -> Dictionary:
+	if file_of(who):
+		return file_of(who).get_script_constant_map().get("LIFE", {})
 	return {
 		"hanuman": {"breath": 3.0, "deep": 1.0, "sway": 6.0, "wide": 0.010},
 		"jambavan": {"breath": 4.0, "deep": 1.7, "sway": 8.0, "wide": 0.020},
