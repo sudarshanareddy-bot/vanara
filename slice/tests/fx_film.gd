@@ -396,3 +396,17 @@ func _scene_of(id: String) -> void:
 	var s := SliceScene.new()
 	lv.add_child(s)
 	s.play(lv, n.answer())
+
+
+func _do_marks() -> void: # what is left of the plain rings: aim, traps, noise, the shield of the name
+	var i := 0
+	for c in [Color(1.0, 0.78, 0.35), Color(1.0, 0.62, 0.2), Color(0.6, 1.0, 0.45), Color(0.75, 0.9, 1.0)]:
+		var q := PlaneMesh.new()
+		q.size = Vector2(2.4, 2.4)
+		var n := MeshInstance3D.new()
+		n.mesh = q
+		n.material_override = SliceFx.ring_mat(c)
+		(n.material_override as ShaderMaterial).set_shader_parameter("fill", 0.5 if i == 2 else 0.0)
+		lv.add_child(n)
+		n.global_position = lv.ground([-3.5 + i * 2.6, 17]) + Vector3(0, 0.15, 0)
+		i += 1

@@ -560,18 +560,24 @@ static func ring_mat(col: Color, soft := 0.15) -> ShaderMaterial:
 	if sh.code == "":
 		sh.code = """
 shader_type spatial;
-render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled;
+render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled;
 uniform vec4 col : source_color;
 uniform float fill = 0.0;
 uniform float thick = 0.12;
 uniform float alpha = 1.0;
 void fragment() {
-	float r = length(UV - vec2(0.5)) * 2.0;
-	float edge = smoothstep(1.0, 1.0 - thick, r) * smoothstep(1.0 - thick * 2.5, 1.0 - thick, r);
+	vec2 p = UV - vec2(0.5);
+	float w = atan(p.y, p.x);
+	// drawn by hand: its line swells, thins out and is broken here and there
+	float hand = sin(w * 3.0 + 0.7) * 0.5 + sin(w * 7.0 - 1.3) * 0.3 + sin(w * 17.0 + 2.1) * 0.2;
+	float r = length(p) * 2.0 * (1.0 + 0.018 * hand);
+	float t = thick * (0.42 + 0.26 * hand);
+	float d = abs(r - (1.0 - thick * 1.2));
+	float line = smoothstep(t, t * 0.35, d) * smoothstep(-0.95, -0.55, hand);
+	float rim = smoothstep(t * 1.7, t * 0.9, d);
 	float inner = step(r, fill) * 0.35 * (1.0 - r * 0.3);
-	float a = (edge + inner) * alpha;
-	ALBEDO = col.rgb * a;
-	ALPHA = a;
+	ALBEDO = mix(col.rgb * 0.28, col.rgb, clamp(line + inner, 0.0, 1.0));
+	ALPHA = clamp(line * 0.9 + rim * 0.3 + inner, 0.0, 0.92) * alpha;
 }
 """
 	var m := ShaderMaterial.new()
