@@ -17,11 +17,14 @@ extends RefCounted
 ##   Ring_Off > Ring_Hold       Ring_Low   he puts it into the hands of one who kneels       Knees_Brow > Knees_Brow_Stay    what he holds lies against his forehead
 ##   Open_Hand > Open_Hand_Stay     a fist before him, and it opens      Mace_Up > Mace_Up_Stay     the mace to the sky
 ##   Sit_Lay     sitting, she lays something small on the ground     Sit_Eat     a piece of bread
+##   Loll > Loll_Talk, Loll_Down > Loll_Sleep, Loll_Up > Loll_Sat    half lying on thing "couch", a cup in the right hand; he lies down; he wakes and sits up (stand 0.2 m high)
+##   Cup_Take > Cup_Hold, Cup_Down     he bends to the sleeper, takes the cup, sets it on the floor
+##   Palm > Palm_Stay   a flat hand held out into the rain     Clap_Once    two hands, one clap
 ##   Tip_Back    a pack that is too heavy nearly pulls him over      Veena   sitting, with the instrument across the lap
 
 const WHO := {
 	"rama": ["Fasten", "Garland", "Shoulders", "Step_In", "Ring"], "sita": ["Garland", "Sit_Lay", "Sit_Eat"], "tara": ["Hand", "Uncover", "Veena"],
-	"sugriva": ["Unwrap", "Strap", "Tear", "Haul", "Scratch", "Measure"], "angada": ["Weigh", "Stroke", "Measure", "Scratch", "Haul", "Shake", "Open_Hand", "Mace_Up", "Unwrap", "Hand"],
+	"sugriva": ["Unwrap", "Strap", "Tear", "Haul", "Scratch", "Measure", "Loll"], "shuka": ["Palm", "Bench_Palm", "Clap_Once"], "angada": ["Cup", "Kneel_Lay", "Palm", "Weigh", "Stroke", "Measure", "Scratch", "Haul", "Shake", "Open_Hand", "Mace_Up", "Unwrap", "Hand"],
 	"hanuman": ["Knees_Brow", "Haul"], "laghu": ["Tip_Back"], "laghu_lame": ["Tip_Back"], "lakshmana": ["Shoulders"],
 }
 
@@ -141,6 +144,38 @@ static func of(who: String, stand: Dictionary, all_do: Dictionary, how := {}) ->
 		for i in 8:
 			beat.append([0.6 * i, _o(play, {"op": [0.35 if i % 2 == 0 else 0.7, 0.35 + 0.1 * (i % 3)], "rh": [-0.17 + 0.012 * (i % 2), -0.36 - 0.02 * (i % 2), 0.30], "lh": [0.33 - 0.02 * [0, 0, 1, 2, 3, 2, 1, 1][i], -0.12 - 0.03 * [0, 0, 1, 2, 3, 2, 1, 1][i], 0.27], "look": [16 - 3 * [0, 0, 0, 1, 2, 2, 1, 0][i], 20, 4 - [0, 0, 1, 2, 2, 1, 0, 0][i]], "cr": [6, 7 + [0, 0, 1, 1, 2, 1, 1, 0][i], -4]})])
 		c["Veena"] = {"loop": 4.8, "prop": "veena", "at": beat}
+	# ---- on cushions, at his ease
+	var loll := SliceShared._whole(rest, {"hip": [0.0, -0.78, -0.04], "hr": [0, -14, 20], "cr": [0, 12, -4], "look": [0, 8, -4], "lt": [1.0], "rt": [0.0], "lf": [-0.10, 0.34, 0, 0.075, 0], "rf": [-0.24, 0.34, -16, 0, 0], "lk": [1.0, 0.10, 0.4], "rk": [-0.35, 1.0, 0.35],
+		"rh": [-0.24, -0.26, 0.42], "ra": [0.35, 0.15, 1.0, 0.9, 0.1, 0.0, 1], "lh": [0.36, -0.36, 0.26], "la": [-0.35, -0.1, 0.9, 0.0, -1.0, 0.0, 1], "op": [0.35, 0.6], "re": [-0.9, -0.6, -0.1], "le": [0.9, -0.5, -0.4]}, true)
+	c["Loll"] = {"loop": 7.0, "at": [[0.0, loll], [3.0, _o(loll, {"look": [5, 10, -2]})], [5.0, _o(loll, {"look": [-3, 6, -5], "cr": [0, 13, -5]})]]}
+	c["Loll_Talk"] = SliceShared._way(loll, 4.4, [[0.8, {"rh": [-0.34, -0.12, 0.42], "cr": [-4, 9, -5], "look": [0, 2, -6]}], [1.9, {"rh": [-0.42, -0.14, 0.38], "cr": [-7, 9, -5], "look": [-4, 4, -4]}], [3.0, {"rh": [-0.30, -0.20, 0.42], "look": [2, 7, -5]}]])
+	var sleeps := _o(loll, {"hip": [-0.10, -0.76, -0.04], "hr": [0, 0, 66], "cr": [0, 8, 6], "look": [0, 14, 12], "rh": [-0.06, -0.40, 0.34], "ra": [0.5, -0.4, 0.8, 0.8, 0.2, 0.1, 1], "lh": [0.08, 0.06, 0.32], "la": [-0.5, 0.6, 0.4, 0.0, 0.0, -1.0, 1], "op": [0.4, 0.8], "le": [0.4, -0.8, 0.4], "rf": [-0.20, 0.42, -16, 0, 0], "rk": [-0.25, 1.0, 0.5]})
+	c["Loll_Down"] = {"then": "Loll_Sleep", "at": [[0.0, loll], [0.9, _o(loll, {"look": [6, 26, 4], "cr": [4, 14, 2], "hr": [0, -8, 30]})], [2.4, _o(sleeps, {"look": [0, 12, 8]})], [3.4, sleeps]]}
+	c["Loll_Sleep"] = {"loop": 5.0, "at": [[0.0, sleeps], [2.2, _o(sleeps, {"cr": [0, 7, 8]})]]}
+	var sat := _o(loll, {"hip": [0.0, -0.78, 0.0], "hr": [0, -2, 0], "cr": [0, 14, 0], "look": [0, 10, 0], "rh": [-0.22, -0.44, 0.36], "ra": [0.1, -0.5, 0.9, 0.0, -1.0, -0.2, 1], "op": [0.6, 0.6], "lh": [0.38, -0.50, 0.04], "la": [0.2, -0.4, 0.8, 0.0, -1.0, 0.0, 1], "le": [0.9, 0.0, -0.6]})
+	c["Loll_Up"] = {"then": "Loll_Sat", "at": [[0.0, sleeps], [0.8, _o(sleeps, {"look": [0, 2, 6]})], [2.0, _o(sat, {"hr": [0, 4, 14], "look": [0, 16, 0]})], [2.9, sat]]}
+	c["Loll_Sat"] = SliceShared._loop(sat, 6.0)
+	c["Loll_Rise"] = {"then": "Idle", "at": [[0.0, _o(rest, {"hip": [0.0, -0.58, -0.22], "hr": [0, 8, 0], "cr": [0, 14, 0], "look": [0, 10, 0], "lf": [0.15, 0.24, 8, 0, 0], "rf": [-0.17, 0.12, -10, 0, 0], "rh": [-0.24, -0.40, 0.34], "lh": [0.24, -0.40, 0.34], "op": [0.6, 0.6]})],
+		[0.9, _o(rest, {"hip": [0.0, -0.36, 0.0], "hr": [0, 26, 0], "cr": [0, 14, 0], "look": [0, 6, 0], "lf": [0.15, 0.24, 8, 0, 0], "rf": [-0.17, 0.10, -10, 0, 0], "op": [0.6, 0.6]})], [1.9, rest]]}
+	# ---- the cup of one who has fallen asleep
+	var reach := {"hip": [0.0, -0.22, -0.08], "hr": [0, 24, 0], "cr": [8, 18, 0], "look": [0, 34, 0], "lf": [0.14, 0.24, 8, 0, 0], "rf": [-0.14, -0.16, -10, 0, 26], "rh": [-0.08, -0.32, 0.48], "ra": [0.2, -0.5, 0.9, 0.9, 0.2, 0.0, 1], "op": [0.7, 0.6], "re": [-1.0, -0.2, -0.1]}
+	var has := {"look": [0, 22, 0], "cr": [0, 6, 0], "rh": [-0.14, -0.24, 0.34], "ra": [0.35, 0.15, 1.0, 0.9, 0.1, 0.0, 1], "op": [0.3, rest.op[1]], "re": [-0.9, -0.7, -0.2]}
+	c["Cup_Take"] = {"then": "Cup_Hold", "at": [[0.0, rest], [1.2, _o(rest, reach)], [1.6, _o(rest, _o(reach, {"op": [0.3, 0.6]}))], [2.8, _o(rest, has)]]}
+	c["Cup_Hold"] = SliceShared._loop(_o(rest, has), 5.0)
+	var floor_ := {"hip": [0.0, -0.46, -0.08], "hr": [0, 26, 0], "cr": [6, 22, 0], "look": [0, 34, 0], "lf": [0.14, 0.26, 8, 0, 0], "rf": [-0.14, -0.28, -8, 0, 58], "rh": [-0.10, -0.50, 0.40], "ra": [0.2, -0.3, 1.0, 0.9, 0.2, 0.0, 1], "op": [0.3, 0.6], "re": [-1.0, 0.0, -0.1]}
+	c["Cup_Down"] = {"then": "Idle", "at": [[0.0, _o(rest, has)], [1.5, _o(rest, floor_)], [2.0, _o(rest, _o(floor_, {"op": [0.8, 0.6]}))], [3.4, rest]]}
+	if all_do.has("Kneel"):
+		var knee: Dictionary = all_do["Kneel"].at[0][1]
+		var lays_ := {"hr": [0, 22, 0], "cr": [10, 22, 0], "look": [0, 30, 0], "rh": [-0.12, -0.34, 0.50], "op": [0.1, 0.6], "re": [-1.0, -0.2, -0.1]}
+		c["Kneel_Lay"] = {"then": "Kneel", "at": [[0.0, knee], [1.2, _o(knee, lays_)], [1.5, _o(knee, _o(lays_, {"op": [0.7, 0.6]}))], [2.8, knee]]}
+	# ---- the rain on his hand; a clap
+	var flat_ := {"cr": [8, 4, 0], "hr": [0, 2, 0], "look": [-8, 16, 0], "lh": [0.20, -0.12, 0.48], "la": [0.0, 0.05, 1.0, -0.1, 1.0, 0.0, 1], "op": [rest.op[0], 0.9], "le": [0.8, -0.9, -0.1]}
+	c["Palm"] = {"then": "Palm_Stay", "at": [[0.0, rest], [1.2, _o(rest, flat_)]]}
+	if all_do.has("Bench"):
+		c["Bench_Palm"] = SliceShared._way(all_do["Bench"].at[0][1], 4.4, [[1.1, _o(flat_, {"cr": [0, 10, 0]})], [3.4, _o(flat_, {"cr": [0, 10, 0], "look": [-6, 20, 0]})]])
+	c["Palm_Stay"] = SliceShared._loop(_o(rest, flat_), 5.0)
+	var claps := {"cr": [0, 4, 0], "look": [0, -4, 0], "rh": [-0.03, 0.04, 0.36], "lh": [0.03, 0.04, 0.36], "ra": [0.2, 0.9, 0.3, 1, 0, 0, 1], "la": [-0.2, 0.9, 0.3, -1, 0, 0, 1], "op": [0.9, 0.9], "free": [1.0], "re": [-1.0, -0.6, 0.0], "le": [1.0, -0.6, 0.0]}
+	c["Clap_Once"] = SliceShared._way(rest, 1.8, [[0.5, _o(claps, {"rh": [-0.24, 0.06, 0.32], "lh": [0.24, 0.06, 0.32]})], [0.65, claps], [0.9, claps]])
 	# ---- a pack that is bigger than he is
 	var carry := {"rh": [-0.16, -0.12, 0.20], "lh": [0.16, -0.12, 0.20], "ra": [0.5, 0.3, 0.0, 0.0, 0.0, -1.0, 1], "la": [-0.5, 0.3, 0.0, 0.0, 0.0, -1.0, 1], "op": [0.1, 0.1], "re": [-1.0, -0.6, 0.0], "le": [1.0, -0.6, 0.0], "cr": [0, 12, 0], "hr": [0, 6, 0], "look": [0, -8, 0]}
 	c["Tip_Back"] = SliceShared._way(_o(rest, carry), 3.4, [[0.45, {"cr": [0, -10, 0], "hr": [0, -9, 0], "hip": [0.0, -0.09, -0.09], "look": [0, 12, 0], "rf": [-0.15, -0.22, -20, 0, 8]}], [0.9, {"cr": [3, -8, 3], "hr": [0, -6, 0], "hip": [0.02, -0.12, -0.11], "look": [0, 8, 0], "rf": [-0.15, -0.22, -20, 0, 0]}], [1.6, {"cr": [0, 18, 0], "hr": [0, 9, 0], "hip": [0.0, -0.07, 0.02], "rf": [-0.15, -0.22, -20, 0, 10]}]])
