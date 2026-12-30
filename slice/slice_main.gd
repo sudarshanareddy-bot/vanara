@@ -42,7 +42,7 @@ var film: SliceFilm
 var paused := false
 var _played := false ## this land has been played in: whoever goes on gets a new one
 var settings := {"master": 0.9, "music": 0.75, "effects": 0.9, "fullscreen": false, "shake": true, "flashes": true, "quality": 1, "fps": false,
-	"hints": true, "buttons": true, "text": 0, "hold_crouch": false, "vibration": true, "dead_zone": 1, "camera": 0.5}
+	"hints": true, "buttons": true, "text": 0, "hold_crouch": false, "vibration": true, "dead_zone": 1, "difficulty": 1, "camera": 0.5}
 var notes: SliceNotes ## the note key, F8
 var films := false ## a check wants to see the films
 var _testing := false ## filmed or checked by a script: keeps nothing, never pauses by itself
@@ -503,6 +503,7 @@ func _apply_settings() -> void:
 	SliceWeather.flashes = settings.flashes
 	SliceHero.hold_crouch = settings.hold_crouch
 	SliceKeys.vibrates = settings.vibration
+	SliceDifficulty.level = clampi(int(settings.difficulty), 0, 2)
 	SliceLevel.set_own_dist(settings.camera)
 	var zone: float = [0.12, 0.2, 0.32][int(settings.dead_zone)]
 	if not is_equal_approx(zone, SliceKeys.dead_zone):

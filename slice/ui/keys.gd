@@ -17,6 +17,7 @@ const ACTIONS := [
 	["s_dodge", "Dodge, or let go", "k:4194325", "b:1", true],
 	["s_attack", "Light attack", "m:1", "b:10", true],
 	["s_heavy", "Heavy attack", "m:2", "a:5+", true],
+	["s_parry", "Parry, or hold to block", "k:90", "b:9", true],
 	["s_interact", "Interact, finish, take down", "k:69", "b:3", true],
 	["s_hang", "Hang by the tail, or lock on to an enemy", "k:67", "a:4+", true],
 	["s_power", "Bhakti Wave", "k:81", "b:11", true],
@@ -88,6 +89,8 @@ static func setup() -> void:
 				InputMap.action_add_event(a[0], e)
 		if ALWAYS.has(a[0]):
 			InputMap.action_add_event(a[0], to_event("k:%d" % ALWAYS[a[0]]))
+	if not custom.has("s_parry/kb"): # the thumb button of a mouse that has one
+		InputMap.action_add_event("s_parry", to_event("m:8"))
 	# Godot's own menus know the D-pad but not A and B
 	for q in [["ui_accept", "b:0"], ["ui_cancel", "b:1"]]:
 		var e := to_event(q[1])

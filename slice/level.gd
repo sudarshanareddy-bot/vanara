@@ -2218,6 +2218,7 @@ func _process(dt: float) -> void:
 		return
 	elapsed += dt
 	_clock += dt / maxf(Engine.time_scale, 0.01)
+	_pace_was = Engine.time_scale
 	_set_pace()
 	SlicePace.begin()
 	if hero:
@@ -2575,7 +2576,7 @@ func _tick_camera(dt: float) -> void:
 	var off: bool = hero.mover.on_climb() or high > 2.5
 	if _clock < _close_until:
 		# leans in for a finisher or a silent kill
-		cam_dist = lerpf(cam_dist, 10.5 if stage in ["boss", "won"] else 7.2, clampf(dt / maxf(Engine.time_scale, 0.1) * 6.0, 0, 1))
+		cam_dist = lerpf(cam_dist, 10.5 if stage in ["boss", "won"] else 7.2, clampf(dt / maxf(_pace_was, 0.03) * 6.0, 0, 1))
 	else:
 		cam_dist = lerpf(cam_dist, minf(_beneath.y, usual_dist()) if _beneath.y > 0.0 else usual_dist() + ((1.5 if hero.flying else 0.0) + arena.back() + (canopy.back() if canopy.up() else 3.0 if off and hero.mover.state != "hang" else (2.5 if hero.crouching else 4.9 * smoothstep(0.0, 1.0, _survey)))) / maxf(own_dist, 1.0), clampf(dt * (1.6 if cam_dist > usual_dist() - 0.5 else 4.0), 0, 1))
 	focus += mark.peek(dt) + _look_ahead(dt)
@@ -3119,6 +3120,7 @@ func _hurt(d: SliceDemon, c: Dictionary, share: float, from: Vector3, at: Vector
 	share *= gifts.share(d, c)
 	if not c.get("gift", false):
 		share *= SliceMoves.suits(h.weapon, d.kind)
+	share /= SliceDifficulty.of("endure")
 	var raw: float = c.dmg * share * randf_range(0.9, 1.1) * (1.9 if crit else 1.0)
 	var before: float = d.hp
 	d.take_hit(raw, from, c.power, c.get("effect", ""), c.get("poise", 5.0))
@@ -3661,6 +3663,7 @@ var hang_hints := 6 ## how often the tail key is still explained
 var _clock := 0.0 ## seconds as the player feels them, slow motion or not
 var _slow_until := 0.0
 var _slow := 1.0
+var _pace_was := 1.0 ## the pace dt was measured at: a blow may change it in the middle of a frame
 var _close_until := 0.0
 
 
@@ -4001,12 +4004,21 @@ func _tick_bolts(dt: float) -> void:
 			bolts.erase(bd)
 			continue
 		var hit := false
-		if not hero.dead and b.global_position.distance_to(hero.global_position + Vector3(0, 1.0, 0)) < 0.8:
+		if bd.has("back"): # struck back by a parry: it is Angada's now
+			for d in demons:
+				if is_instance_valid(d) and not d.dead and d.visible and not d.look.has("friend") and b.global_position.distance_to(d.global_position + Vector3(0, d.tall() * 0.55, 0)) < 0.7 + d.radius:
+					spark(b.global_position, 1.0)
+					d.take_hit(bd.dmg * 3.0 / SliceDifficulty.of("endure"), hero.global_position, 1.6, "down", 8.0)
+					hit = true
+					break
+		elif not hero.dead and b.global_position.distance_to(hero.global_position + Vector3(0, 1.0, 0)) < 1.3 and hero.parry.returns(bd):
+			continue
+		elif not hero.dead and b.global_position.distance_to(hero.global_position + Vector3(0, 1.0, 0)) < 0.8:
 			hit = hero.take_hit(bd.dmg, b.global_position, bd.fx == "violet")
 			if hit or hero.invuln > 0.0:
 				hit = true
 		var gp := b.global_position
-		hit = hit or allies.stops(gp, bd.dmg)
+		hit = hit or not bd.has("back") and allies.stops(gp, bd.dmg)
 		var stops: bool = bd.life < 2.9 and world.solid(gp)
 		if not hit and stops and bd.fx == "dust": # it stays where it went in, and quivers
 			_stick(b, bd.dir)

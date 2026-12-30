@@ -41,6 +41,10 @@ var beat: Array = [] ## two places a guard walks between
 var stars: Node3D ## round his head while he is dazed
 var glanced := false ## the last blow only caught him on its way to another
 var seized := false ## held by Angada: he moves the body now
+static var doubles := 0.3 ## how often a warrior strikes twice in a row
+var _again := false ## his second blow is still to come
+var at_mercy := false ## a clean parry: he may be finished at once
+var _glinted := false ## his weapon has flashed before this blow
 var tired := false ## his club is stuck: a longer moment to hit him
 var poise := 0.0 ## Vikata's balance: heavy blows wear it down
 var fly := Vector3.ZERO ## speed while a blow carries him through the air
@@ -790,6 +794,9 @@ func tick(dt: float) -> void:
 				turn_towards(to_hero, dt, 4.0 if heavy() else 9.0)
 			play_clip("idle", 0.15)
 			_flare(clampf(st_t / _windup(), 0, 1))
+			if not _glinted and st_t >= _windup() - SliceParry.lead() and parries():
+				_glinted = true
+				SliceParry.glint(self)
 			if arrow:
 				_nock(hero)
 			if telegraph:
@@ -798,7 +805,11 @@ func tick(dt: float) -> void:
 			if st_t >= _windup():
 				_strike(to_hero, dist)
 		"strike":
-			if st_t > 0.45:
+			if _again and st_t > 0.3: # the second one follows at once, with a warning of its own
+				_again = false
+				_set_state("windup")
+				_attack_clip(_another_blow())
+			elif st_t > 0.45:
 				_set_state("recover")
 		"recover":
 			_flare(0.0)
@@ -809,6 +820,13 @@ func tick(dt: float) -> void:
 				tired = false
 				stop_action()
 				_set_state("chase")
+		"opened": # his blow was turned aside: he reels, and sinks on one knee
+			_flare(0.0)
+			if st_t > (2.3 if at_mercy else 1.7):
+				at_mercy = false
+				stop_action()
+				_set_state("chase")
+				cd = randf_range(0.5, 1.0)
 		"exposed":
 			play_clip("Dizzy", 0.15)
 			if st_t > (2.6 if _broken else 1.8):
@@ -1032,6 +1050,7 @@ func _choose_attack(dist: float) -> void:
 		_start_slam()
 		return
 	move_name = "sweep_r" if heavy() else "claw"
+	_again = kind == "grunt" and not look.is_empty() and randf() < doubles
 	_set_state("windup")
 	if not look.is_empty():
 		_attack_clip(_another_blow())
@@ -1085,6 +1104,7 @@ func _strike(to_hero: Vector3, dist: float) -> void:
 		move_name = "claw"
 		cd = randf_range(2.2, 3.6)
 		level.throw_stone(global_position + Vector3(0, 1.7, 0) + forward() * 0.4, whom() + Vector3(0, 0.9, 0), dmg * 0.7)
+		SliceParry.glint(self)
 		level.audio.play_at("swing1", global_position, -6.0, 0.9)
 		return
 	cd = randf_range(0.9, 1.6) * (0.75 if enraged else 1.0) / level.fury_of(group)
@@ -1101,6 +1121,7 @@ func _strike(to_hero: Vector3, dist: float) -> void:
 		if archer and archer.busy > 0.5: # from the string, along the line he aimed
 			out = archer.from + archer.way * 0.3
 		level.loose_arrow(out, target_pos, dmg)
+		SliceParry.glint(self)
 		level.audio.play_at("swing1", global_position, -4.0, 1.7)
 		cd = randf_range(1.5, 2.4)
 		return
@@ -1136,7 +1157,56 @@ func _strike(to_hero: Vector3, dist: float) -> void:
 		if is_instance_valid(lured):
 			level.gifts.lure_hit(dmg)
 			return
-		hero.take_hit(dmg * (1.25 if enraged else 1.0) * level.fury_of(group), global_position)
+		if parries() and hero.parry.meets(self):
+			return
+		var had := hero.hp
+		if hero.take_hit(dmg * (1.25 if enraged else 1.0) * level.fury_of(group), global_position) and parries():
+			hero.parry.struck_by(self, had - hero.hp)
+
+
+## Can the blow he is drawing back for be parried? A slam, a stone or a spell cannot.
+func parries() -> bool:
+	return melee() and not move_name in ["slam", "throw", "kick"] and group != "boss"
+
+
+## Angada has turned his blow aside.
+func turned_aside(clean: bool, from: Vector3) -> void:
+	_leave_ground_marks()
+	var off := (global_position - from) * Vector3(1, 0, 1)
+	if _again: # only the first of two: he staggers, and comes on
+		play_action("Hit_Chest", 1.6, 0.03)
+		_set_state("strike")
+		_slide = off.normalized() * 3.0
+		return
+	if kind == "scout": # so light that it throws him on his back
+		mercy = 1.0
+		_set_state("launched")
+		fly = off.normalized() * 4.5 + Vector3.UP * 4.6
+		play_action("Hit_Knockback", 1.3, 0.03)
+		action_left = 9.0
+		return
+	if heavy():
+		_into_a_neighbour()
+	at_mercy = clean and not heavy() and not look.has("friend")
+	_set_state("opened")
+	cd = 1.0
+	var away := (global_position - from) * Vector3(1, 0, 1)
+	if away.length() > 0.01:
+		facing = atan2(-away.x, -away.z)
+		_slide = away.normalized() * (2.0 if heavy() else 8.0)
+	play_action("Boss_Reel", 1.3 if at_mercy else 1.7, 0.03)
+
+
+## A big one's weapon flies wide, into whoever stands beside him.
+func _into_a_neighbour() -> void:
+	var beside: SliceDemon = null
+	for d in level.demons:
+		if d != self and is_instance_valid(d) and not d.dead and d.visible and not d.look.has("friend") and not d.state in ["dormant", "emerge", "blink"] and d.group != "boss" \
+				and d.position.distance_to(position) < reach + 1.2 and (beside == null or d.position.distance_to(position) < beside.position.distance_to(position)):
+			beside = d
+	if beside:
+		level.spark(beside.global_position + Vector3(0, 1.1, 0), 1.4)
+		beside.take_hit(dmg * 1.6, global_position, 2.0, "down")
 
 
 func hero_hit(amount: float) -> void:
@@ -1166,6 +1236,7 @@ func blink() -> void:
 
 func _set_state(s: String) -> void:
 	state = s
+	_glinted = false
 	st_t = 0.0
 	_been_at = Vector3.INF
 	_been_t = 0.0
@@ -1668,7 +1739,7 @@ func take_hit(amount: float, from: Vector3, power := 1.0, effect := "", wear := 
 		amount *= 1.5 # caught unawares
 		known = from
 		rouse()
-	if state == "exposed":
+	if state in ["exposed", "opened"]:
 		amount *= 1.7
 	elif state in ["pinned", "launched", "down"]:
 		amount *= 1.25

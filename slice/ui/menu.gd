@@ -8,6 +8,7 @@ const MOVES := [
 	["Move", [
 		["[move]", "Walk and run"],
 		["[s_jump]", "Jump; again in the air for a double jump"],
+		["[s_parry]", "Parry when his weapon flashes, then strike. Hold: block"],
 		["[s_dodge]", "Dodge: nothing can hit you. Climbing: let go"],
 		["[s_jump]", "Run at a tree: leap to its top, then on to the marked tree"],
 		["[move]", "Walk into a cliff or ruin to climb it"],
@@ -27,7 +28,7 @@ const MOVES := [
 		["[s_interact]", "Let an enemy go who has given up"],
 	]],
 	["Weapons", [
-		["[s_wheel]", "Hold: choose. Tap: back to the last one"],
+		["[s_wheel]", "Hold: choose another weapon"],
 		["[wheel]", "Next weapon"],
 		["[s_heavy]", "Spear: throw it. Walk over it to pick it up"],
 		["[s_heavy]", "Sling: hold for a far, hard shot"],
@@ -559,6 +560,9 @@ func _settings_page(box: VBoxContainer, i: int) -> void:
 		return r
 	match i:
 		0:
+			box.add_child(SliceRow.make("head", "How hard it is"))
+			put.call("choice", "Difficulty", "difficulty", SliceDifficulty.KINDS.map(func(k): return k.name))
+			box.add_child(SliceRow.make("note", "How hard enemies hit, how much they endure, and how much time you have to parry. Change it whenever you like."))
 			box.add_child(SliceRow.make("head", "Help while you play"))
 			put.call("choice", "Teach me the moves as I play", "hints", ["No", "Yes"])
 			put.call("choice", "Button hints on screen", "buttons", ["Hidden", "Shown"])
