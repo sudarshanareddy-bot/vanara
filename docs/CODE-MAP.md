@@ -316,7 +316,7 @@ Over 25 KB: never open the file whole; `grep -n '^func' <file>`, then read only 
 - `carry.gd` 15: The step "carry": lift things (E) and bring each to where it belongs.
 - `chase.gd` 8: The task "chase": somebody runs, and must be brought down before he is away.
 - `defend.gd` 6: The task "defend": keep a thing whole while waves of rakshasas come for it.
-- `escort.gd` 13: The task "escort": bring somebody safely along `path`.
+- `escort.gd` 14: The task "escort": bring somebody safely along `path`.
 - `fight.gd` 1: The task "fight": drive every one of its guards out of the place.
 - `flight.gd` 10: The step "flight": wings carry him (Garuda) through rings in the air.
 - `foot.gd` 11: The step "foot": Angada sets his foot down before a king's throne, and the champions of the hall kneel one ...

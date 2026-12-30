@@ -2,6 +2,11 @@
 
 Newest first. One entry for each round of work. "My choice" marks what Claude decided without asking; say the word and it changes.
 
+## Not in a build yet, 30 December: Brother Against Brother and Farewell to Vali (branch `claude/project-thread-7ybsj8`)
+- Both built from nothing on one land (`tools/levels/rework/kishkindha.py`). BROTHER AGAINST BROTHER: the hall, a mother and her child under the brothers' fight (beam, roofed cart, grating, wedged rock, each for two), the twin's parting, the field. FAREWELL: three places he loved, a log for two bearers, the pyre, four lamps, the plate, first rain. No fight in it.
+- The twin and people in Angada's care walk round what stands in their line.
+- My choice: no climbing, double jump or trees in the streets while the brothers fight. Not checked: most pictures, a human hand, speed on Reddy's PC.
+
 ## Not in a build yet, 30 December: effects (branch `claude/project-thread-thobwz`)
 Reddy, 30 Dec: "pay attention to effects animations (not just for angada) throughout the game". How and with what calls: `docs/EFFECTS.md`; film any of them with `part=fx`.
 - POWERS of the nine gods drawn new in three steps each (`gifts/wonder.gd`): one style, no hoops, no white blots.

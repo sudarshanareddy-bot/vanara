@@ -3,7 +3,7 @@ from kishkindha import *
 
 HILL = (31, 211)  # the mango hill beside the field
 LOG = (13, 192)
-WATER = STEPS[1] + 10.5  # the lowest dry step
+WATER = STEPS[1] + 12.6  # the lowest dry step
 L = Level("farewell", 2, "Farewell to Vali", [(0, 2, 7), (10, 41, 5), (0, 164, 0), HILL + (8,), LOG + (6,), (ISLE[0] + 5, ISLE[1] + 2, 11), STEPS + (8,)], number=9, realm="garden", sky=("first_light", "mist"),
           source="Valmiki's Ramayana, Kishkindha Kanda 25 and 26", intro="Vali is dead. His son has to light the fire.", goal="Say goodbye to your father", grown={"ashvins": 3})
 land(L, gaps=True)
@@ -17,6 +17,7 @@ L.lamp("palace", "The Palace Steps", 0, 5, 3)
 L.lamp("field", "The Field", 4, -4, 3)
 L.lamp("river", "The River Steps", 6, 6, -4)
 L.view("behind", (-24, 214), (34, 26), yaw=-48, shows=17, tilt=9, high=2.6, when=["done:sandalwood"])
+L.view("behind", (STEPS[0], STEPS[1] + 6), (8, 8.5), yaw=-14, shows=13, tilt=16, high=2.4, when=["done:fire"])
 L.d["allies"] = [{"who": "chapala", "when": ["done:morning"], "until": ["done:sandalwood"]}]
 
 L.step("scene", "morning", "The Morning", 0, "Go to your mother", plays=["morning"], area=[0, 0, 9])
@@ -54,7 +55,7 @@ L.step("scene", "laid", "The Pyre", 5, "Go to your father", plays=["the_pyre"], 
 L.step("solve", "fire", "The Fire", 5, "Light the fire", area=at(5, 2) + [12])
 
 # ------------------------------------------------ the river at dusk
-L.extra("river_lamps", "four", (STEPS[0], WATER), places=[[STEPS[0] + x, WATER] for x in (-4.2, -1.4, 1.4, 4.2)], out=[-1, 0.35], last="Good night, Father.", before=["done:fire"], opens=["lamps"])
+L.extra("river_lamps", "four", (STEPS[0], WATER), places=[[STEPS[0] + x, WATER] for x in (-5.4, -3.2, -1.0, 1.2)], out=[-1, 0.35], last="Good night, Father.", before=["done:fire"], opens=["lamps"])
 L.step("solve", "lamps", "Four Lamps", 6, "Set the lamps on the river", area=list(STEPS) + [16])
 L.step("scene", "four_months", "Four Months", 6, "Go up the steps", plays=["four_months"], at=list(STEPS), area=list(STEPS) + [5])
 L.step("scene", "plate", "The Plate", 6, "Sit down by the river", plays=["the_plate"], at=list(STEPS), area=list(STEPS) + [9])

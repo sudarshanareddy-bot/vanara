@@ -53,8 +53,8 @@ def land(L, slick=False, gaps=False):
     L.climb(STEPS + (BANK, 7.5), (STEPS[0], STEPS[1] + 3.6, BANK, 7.5), (STEPS[0], STEPS[1] + 5.4, BANK - 0.95, 7.5), (STEPS[0], STEPS[1] + 11.4, BANK - 3.65, 7.5), (STEPS[0], STEPS[1] + 14, BANK - 3.7, 7.5), path=False, bank=3)  # under the steps, half a metre lower
     L.d["lines"] = [{"do": "river", "wide": 22, "deep": 2.2, "way": [[-90, 246, 100], [-62, 243, 90], [-40, 243, 80], [-17, 245.5, 100], [6, 246, 100], [30, 247, 100], [70, 246, 100]]},
                      {"do": "river", "wide": 6, "deep": 0.55, "way": [[-29, 236, 100], [-32.5, 226, 100], [-33, 216, 100], [-42, 209, 100], [-56, 212, 100], [-66, 232, 120]]}]
-    L.extra("ghat_bed", "steps", (STEPS[0], STEPS[1] + 4.0), long=14, steps=11, top=BANK)
-    L.d["buildings"].append(["ghat", STEPS[0], STEPS[1] + 4.0, math.pi, 1.0, {"long": 14, "steps": 11}])
+    L.extra("ghat_bed", "steps", (STEPS[0], STEPS[1] + 6.2), long=14, steps=11, top=BANK)
+    L.d["buildings"].append(["ghat", STEPS[0], STEPS[1] + 6.2, math.pi, 1.0, {"long": 14, "steps": 11, "y": BANK}])
     L.keep += [[0, 200, 17], STEPS + (9,), ISLE + (12,)]
     L.d["land_look"] = {"paved": 1.0, "grass": 0.8, "sand": -6.6, "sand_col": [0.98, 0.84, 0.60]}
     L.d["country"] = {"hills": 1, "places": kit.FAR[1]}

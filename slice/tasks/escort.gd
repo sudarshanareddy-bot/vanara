@@ -288,6 +288,10 @@ func set_out() -> void:
 	lv.audio.play("click", -6.0)
 
 
+var _side := 0.0
+var _side_t := 0.0
+
+
 func _walk(dt: float) -> void:
 	var to := _at(d.path[_leg])
 	var v := (to - who.position) * Vector3(1, 0, 1)
@@ -302,7 +306,18 @@ func _walk(dt: float) -> void:
 				next = way[1]
 			v = (next - who.position) * Vector3(1, 0, 1)
 	v = v.normalized()
-	var at := lv.world.walk(who.position, who.position + v * float(d.pace) * dt, 0.35).p as Vector3
+	var step := float(d.pace) * dt
+	_side_t -= dt
+	if _side_t > 0.0: # round a stone that is smaller than the squares of the way
+		v = v.rotated(Vector3.UP, _side)
+	var at := lv.world.walk(who.position, who.position + v * step, 0.35).p as Vector3
+	if Vector2(at.x - who.position.x, at.z - who.position.z).length() < step * 0.3:
+		for a: float in [1.0, -1.0, 1.6, -1.6, 2.3, -2.3]:
+			var free: Vector3 = lv.world.walk(who.position, who.position + v.rotated(Vector3.UP, a) * 1.2, 0.35).p
+			if Vector2(free.x - who.position.x, free.z - who.position.z).length() > 0.9:
+				_side = a
+				_side_t = 0.5
+				break
 	who.position = Vector3(at.x, lv.world.floor_at(at + Vector3(0, 0.6, 0), 0.0, false).y, at.z)
 	who.facing = lerp_angle(who.facing, atan2(v.x, v.z), clampf(dt * 7.0, 0, 1))
 	who.rotation.y = who.facing

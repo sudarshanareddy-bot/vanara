@@ -176,7 +176,7 @@
 		{"id": "river", "name": "The River Steps", "at": [-11, 214], "wake": [-13.0, 214.2]}
 	],
 	"buildings": [
-		["ghat", -17, 222.0, 3.141592653589793, 1.0, {"long": 14, "steps": 11}],
+		["ghat", -17, 224.2, 3.141592653589793, 1.0, {"long": 14, "steps": 11, "y": -4.6}],
 		["palace_front", 0, -30, 3.141592653589793, 1.0, {"wide": 30}],
 		["tower_front", 0, 164, 0, 1.0, {"wide": 22, "door": 6, "floors": 2, "gaps": true}],
 		["town_house", -11.4, -15, -1.5707963267948966, 1.0, {"wide": 8.4, "deep": 8.0, "floors": 2, "seed": 3, "stone": "sandstone"}],
@@ -287,10 +287,23 @@
 			"follow": true,
 			"shows": 17,
 			"when": ["done:sandalwood"]
+		},
+		{
+			"look": "behind",
+			"at": [-17, 224],
+			"half": [8, 8.5],
+			"yaw": -14,
+			"line": false,
+			"cut": false,
+			"tilt": 16,
+			"high": 2.4,
+			"follow": true,
+			"shows": 13,
+			"when": ["done:fire"]
 		}
 	],
 	"extras": [
-		{"do": "ghat_bed", "id": "steps", "at": [-17, 222.0], "long": 14, "steps": 11, "top": -4.6},
+		{"do": "ghat_bed", "id": "steps", "at": [-17, 224.2], "long": 14, "steps": 11, "top": -4.6},
 		{"do": "twin_grows", "id": "silent", "at": [0, 0], "ends": ["!camp:none"]},
 		{
 			"do": "flower_place",
@@ -369,8 +382,8 @@
 		{
 			"do": "river_lamps",
 			"id": "four",
-			"at": [-17, 228.5],
-			"places": [[-21.2, 228.5], [-18.4, 228.5], [-15.6, 228.5], [-12.8, 228.5]],
+			"at": [-17, 230.6],
+			"places": [[-22.4, 230.6], [-20.2, 230.6], [-18.0, 230.6], [-15.8, 230.6]],
 			"out": [-1, 0.35],
 			"last": "Good night, Father.",
 			"before": ["done:fire"],

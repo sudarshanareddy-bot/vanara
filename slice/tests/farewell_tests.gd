@@ -51,6 +51,8 @@ func _stand(x: float, z: float) -> void:
 
 func _flowers() -> void:
 	print("    steps: " + " ".join(range(216, 236).map(func(z): return "%d:%.1f" % [z, lv.world.height(-17, z)])))
+	print("    solids: ", lv.world.boxes.filter(func(b): return absf(b.c.x + 17.0) < 0.6 and b.c.y > 215.0 and b.c.y < 240.0).map(func(b): return "z%.1f h%.1f y%.2f-%.2f" % [b.c.y, b.h.y, b.y0, b.y1]))
+	print("    floor: ", range(220, 232).map(func(z): return "%.2f" % lv.world.floor_at(Vector3(-14.0, 60, z), 0.0, false).y))
 	for q in [["yard", 1.6, 0.3], ["roof", 0.0, -1.3], ["hill", -1.3, 0.0]]:
 		var x := _x(q[0])
 		await _stand(x.position.x + q[1], x.position.z + q[2])
